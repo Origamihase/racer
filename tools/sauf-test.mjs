@@ -123,7 +123,8 @@ for (const p of FR) {
 }
 ok(gegen > 20, `nur ${gegen} Gegenproben`);
 ok(vorHalt > 6, `nur ${vorHalt} Orte mit Haltestelle`);
-// Luxemburg schreibt „excepté“, Belgien ebenso: Dort und überall sonst steht keins
+// Belgien schreibt „excepté“ (police.be, „Excepté circulation locale“), für Luxemburg fehlt ein Beleg: Dort und überall sonst
+// steht keins
 for (const name of ['Luxemburg', 'Brüssel', 'Saarbrücken', 'Barcelona', 'Fulda']) {
   const p = places.find((q) => q.name === name);
   ok(p && !townPlan(stadt, abschnitt(p)).sauf, `${name}: dort steht ein „SAUF“-Schild`);

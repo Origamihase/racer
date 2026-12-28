@@ -3,6 +3,7 @@
 // wirklich gibt:
 //   bus        Halteverbot, „SAUF BUS“ (Foto des Eigentümers; Vorschrift für die Beschilderung, 4. Teil, Artikel 50-1)
 //   riverains  Parkverbot, „SAUF RIVERAINS“, außer Anwohner (digischool.fr, „Les panneaux de stationnement interdit sauf riverains“)
+// Nur in Frankreich: In Belgien heißt es „excepté“ (police.be, „Excepté circulation locale“), für Luxemburg fehlt ein Beleg.
 // Im Wissensarchiv kommt das Wort auf keinem Schild vor: Niemand im Spiel sagt etwas dazu.
 //
 // saufStellen sucht im fertigen Ortsplan freie Plätze am rechten Bordstein (rein rechnerisch, ohne three.js), am Plan ändert
