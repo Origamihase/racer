@@ -164,10 +164,11 @@ for (const a of ARTEN) {
 }
 
 // --- 7. Naturstein ------------------------------------------------------------------------------------------------------------
-// (alle Steine gleich hell, so ist dunkel überall die Fuge)
+// Alle Steine gleich hell, so ist dunkel überall die Fuge. Die Rüttel-Probe wiederholt beide Abschnitte einzeln.
 const { cwWurf } = U;
-U.cwWurf = (p) => [0.5, 0.5, cwWurf(p)[2]];
+const gleichHell = (p) => [0.5, 0.5, cwWurf(p)[2]];
 for (const a of NATUR.slice(0, 2)) {
+  U.cwWurf = gleichHell;
   const px = [0.01, 0.01];
   const bruch = a.art === BRUCHSTEIN;
   /** Mitten der Fugen auf einer Linie: ort(t) für t = 0 … bis. */
@@ -212,8 +213,10 @@ for (const a of NATUR.slice(0, 2)) {
   }
   ok(kreuz < 0.1 * alle && drei < 0.02 * alle, `${a.name}: ${pct(kreuz / alle)} der senkrechten Fugen laufen in die nächste Reihe weiter, ${pct(drei / alle)} durch drei Reihen`);
   console.log(`7. ${a.name}: Steine ${schmal.toFixed(2)} bis ${breit.toFixed(2)} mal so breit und ${Math.min(...hoehen).toFixed(2)} bis ${Math.max(...hoehen).toFixed(2)} mal so hoch wie im Mittel, ${pct(kreuz / alle)} Kreuzfugen`);
+  U.cwWurf = cwWurf;
 }
 {
+  U.cwWurf = gleichHell;
   // Eckquader: Von der Kante aus lang und kurz im Wechsel, auf der anderen Wand umgekehrt, dahinter eine ganze Fuge. Und sie
   // sind heller als die Mauer
   const { lang, kurz, saum } = STEINE.ecke;
@@ -228,8 +231,8 @@ for (const a of NATUR.slice(0, 2)) {
   }
   const mittel = (weg) => Array.from({ length: 60 }, (_, i) => an(weg, 60 + 2 * i, 0)).reduce((x, y) => x + y) / 60;
   ok(mittel(0.4) > mittel(1.7) + 0.06, `Eckquader sind nur um ${pct(mittel(0.4) - mittel(1.7))} heller als die Mauer`);
+  U.cwWurf = cwWurf;
 }
-U.cwWurf = cwWurf;
 
 // --- 4. Auf den Häusern -----------------------------------------------------------------------------------------------------
 const vs = shader.vertexShader;
