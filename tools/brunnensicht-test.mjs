@@ -9,6 +9,8 @@
 //      in UNSICHTBAR. Das Eis liegt nach oben gewickelt (sonst im Dunkeln) und nicht doppelt.
 //   3. Texte (game/brunnentexte.js): Kein Becken am Ziehbrunnen, kein Strahl an einem Brunnen ohne Strahl, und an einem
 //      Brunnen, der nicht an ist, sagt Mini Adam nichts über laufendes Wasser (ziel.js: auch der eigene Gruß trocken).
+//   4. Der Fußball in Seesen sieht nach Fußball aus (der Besitzer, 28.12.2026: „Eher nach Eiscreme mit Schokosplittern
+//      drauf.“): zwölf schwarze Fünfecke und zwanzig weiße Sechsecke, rundum geschlossen, und nichts steht heraus.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 
@@ -29,6 +31,9 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
+const { Bau } = await import('../src/world/kit/citycore.js');
+const { ORTSBRUNNEN } = await import('../src/world/kit/brunnen-katalog.js');
+const { SKULPTUREN } = await import('../src/world/kit/brunnen-skulpturen.js');
 const { applyZustand, zustandSicht, rinnsalBahn, trisOf } = await import('../src/world/kit/brunnen-zustand.js');
 const { allPasses, kleidKey } = await import('../src/world/kit/brunnenpass.js');
 const { places, townLen } = await import('../src/map/graph.js');
@@ -810,6 +815,73 @@ const TRINKT = /\btrinken\b|\babkühlen\b/i;
   ok(/const own = T && !abroad \? fit\(ohneTV\(this\.tvTrocken\(T\.mega\)/.test(ziel), 'ziel.js: Mini Adams eigener Gruß spricht an einem Brunnen, der aus ist, von laufendem Wasser');
 }
 
-console.log(`Brunnensicht: ${KINDS.length} Arten (Dächer von unten, Zustände aus Augenhöhe), Texte an ${places.length} Orten`);
+// --- 4. Der Fußball ------------------------------------------------------------------------------------------------
+{
+  /** Was am Ball nicht stimmt: zeichne(b) baut ihn um (0, r, 0). */
+  const maengel = (zeichne, r, lod) => {
+    const b = new Bau({ lod });
+    zeichne(b);
+    const { p, c } = b.F;
+    const felder = { schwarz: [], weiss: [] };
+    let [raum, innen, aussen] = [0, Infinity, 0];
+    const [u, v, w] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    for (let i = 0; i < p.length; i += 9) {
+      [u, v, w].forEach((e, k) => e.set(p[i + 3 * k], p[i + 3 * k + 1] - r, p[i + 3 * k + 2]));
+      for (const e of [u, v, w]) [innen, aussen] = [Math.min(innen, e.length()), Math.max(aussen, e.length())];
+      // Raumwinkel des Dreiecks von der Mitte aus (van Oosterom und Strackee), nach außen gewickelt zählt er positiv
+      const [a, d, e] = [u.length(), v.length(), w.length()];
+      raum += 2 * Math.atan2(u.dot(v.clone().cross(w)), a * d * e + u.dot(v) * e + u.dot(w) * d + v.dot(w) * a);
+      const hell = c[i];
+      const liste = hell < 0.05 ? felder.schwarz : hell > 0.5 ? felder.weiss : null;
+      liste?.push([u, v, w].map((q) => q.toArray().map((x) => Math.round(x * 1e4)).join()));
+    }
+    // zusammenhängende Stücke einer Farbe, je Stück die Zahl seiner Randkanten: Fünf- und Sechseck
+    const stuecke = (dreiecke) => {
+      const chef = new Map();
+      const oben = (k) => {
+        while (chef.get(k) !== k) k = chef.get(k);
+        return k;
+      };
+      for (const t of dreiecke) {
+        for (const k of t) if (!chef.has(k)) chef.set(k, k);
+        for (const k of t) chef.set(oben(k), oben(t[0]));
+      }
+      const kanten = new Map();
+      for (const t of dreiecke) for (let k = 0; k < 3; k++) {
+        const name = [t[k], t[(k + 1) % 3]].sort().join('|');
+        kanten.set(name, [(kanten.get(name)?.[0] ?? 0) + 1, oben(t[0])]);
+      }
+      const rand = new Map([...chef.keys()].map((k) => [oben(k), 0]));
+      for (const [n, k] of kanten.values()) if (n === 1) rand.set(k, rand.get(k) + 1);
+      return [...rand.values()];
+    };
+    const fehlt = [];
+    if (aussen > r * 1.001 || innen < r * 0.96) fehlt.push(`Punkte von ${(innen / r).toFixed(2)} bis ${(aussen / r).toFixed(2)} Halbmessern um die Mitte`);
+    if (Math.abs(raum - 4 * Math.PI) > 0.01) fehlt.push(`deckt ${(raum / 4 / Math.PI).toFixed(2)} der Kugel`);
+    if (lod === 0) {
+      for (const [farbe, zahl, ecken] of [['schwarz', 12, 5], ['weiss', 20, 6]]) {
+        const st = stuecke(felder[farbe]);
+        if (st.length !== zahl || st.some((n) => n !== 2 * ecken)) fehlt.push(`${farbe}: ${st.length} Felder mit ${[...new Set(st)].join(', ')} Randkanten statt ${zahl} mit ${2 * ecken}`);
+      }
+    } else if (felder.schwarz.length !== 60 || felder.weiss.length !== 120) fehlt.push(`${felder.schwarz.length} schwarze und ${felder.weiss.length} weiße Dreiecke statt 60 und 120`);
+    return fehlt;
+  };
+  for (const lod of [0, 1]) {
+    const fehlt = maengel(SKULPTUREN.fussball.draw, SKULPTUREN.fussball.h / 2, lod);
+    ok(!fehlt.length, `Fußball (${lod ? 'fern' : 'nah'}): ${fehlt.join('; ')}`);
+  }
+  // Gegenprobe: der alte Ball, eine weiße Kugel mit elf schwarzen Noppen
+  const alt = maengel(({ F }) => {
+    F.ball(0, 0.25, 0, 0.25, 0xf4f1ea, { ws: 14, hs: 8 });
+    for (let i = 0; i < 10; i++) F.ball(0.218 * Math.sin(i * 0.628), 0.25 + 0.093 * (-1) ** i, 0.218 * Math.cos(i * 0.628), 0.072, 0x23262b, { ws: 5, hs: 4 });
+    F.ball(0, 0.47, 0, 0.081, 0x23262b);
+  }, 0.25, 0);
+  ok(alt.length === 3, `Fußball: Die Prüfung erkennt die Kugel mit Noppen nicht (${alt.join('; ')})`);
+  const halb = maengel(({ F }) => F.ball(0, 0.25, 0, 0.25, 0xf4f1ea, { ws: 14, hs: 8, lat: [0, Math.PI / 2] }), 0.25, 1);
+  ok(halb.some((m) => m.startsWith('deckt 0.5')), `Fußball: Die Prüfung merkt nicht, dass eine Hälfte fehlt (${halb.join('; ')})`);
+  ok(ORTSBRUNNEN.Seesen.fig === 'fussball' && ORTSBRUNNEN.Seesen.bau.ball, 'Seesen: Auf dem Euro-Trinkbrunnen liegt kein Fußball mehr');
+}
+
+console.log(`Brunnensicht: ${KINDS.length} Arten (Dächer von unten, Zustände aus Augenhöhe), Texte an ${places.length} Orten, der Fußball in Seesen`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);
 process.exit(fails ? 1 : 0);

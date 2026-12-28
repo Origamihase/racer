@@ -47,7 +47,11 @@ function trink(b, { dach, sockel: fuss, nase, ball, sprudel, pavillon }) {
     F.cyl(0, 2.54, 0, 2.71, 0.07, 0.86, PAL.conifer[0], { seg: 8, a0: PI / 8, bottom: true });
     F.torus(0, 2.52, 0, 2.51, 0.081, CITY.wood, { seg: 8, a0: PI / 8 });
   }
-  if (ball) figureAt(b, 0, 1.78, z, 0, 0.61);
+  if (ball) {
+    // Der Ball ruht in einem Ring auf der Säule
+    F.torus(0, 1.82, z, 0.19, 0.035, c);
+    figureAt(b, 0, 1.78, z, 0, 0.8);
+  }
   if (sprudel) for (let i = 0; i < 9; i++) F.ball(0.27 * Math.sin(i), 0.94 + i * 0.14, z + 0.2, 0.1 + (i % 3) * 0.04, 0x48a8d7);
   b.at(0, 0, 0.34, 0, () => becken(b, 0.91, y));
   if (nase) {
@@ -57,7 +61,7 @@ function trink(b, { dach, sockel: fuss, nase, ball, sprudel, pavillon }) {
     for (let i = 0; i < 8; i++) F.rod(p(i), p(i + 1), 0.077, c, { seg: 10 });
     bogen(b, p(8), [0, -0.3, 0.09], y);
   } else b.at(0, 0, z + 0.17, 0, () => spout(b, 0, 0, 1.11, y, { len: -0.32 - z, v: 0.64, col: c }));
-  return [y, pavillon ? 3.44 : ball ? 2.43 : sprudel ? 2.21 : h + 0.21, true];
+  return [y, pavillon ? 3.44 : ball ? 2.62 : sprudel ? 2.21 : h + 0.21, true];
 }
 function labyrinth(b, o, rnd) {
   const { F } = b;

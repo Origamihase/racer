@@ -33,6 +33,7 @@ Osterschmuck hängt von zwei Wochen vor bis zwei Wochen nach Ostern, Adventsschm
 
 - Perth hatte denselben Trinkbrunnen wie Gersfeld, nur mit Hut und goldenen Ringen. Jetzt steht dort der Weavers Well, eine Quelle am Rand der Stadt mit einer niedrigen Mauer rundum. Das Foto zeigt die runden Decksteine mit weißen Flechten, den Durchgang hinten, die Steinbank und die helle Platte mit den gekreuzten Linien über dem Auslauf. Sie erinnern an das Zeichen der Weberzunft von Perth mit seinen [drei Weberschiffchen](https://www.psns.org.uk/wp-content/uploads/2024/04/Fothergill-Whats-in-a-name_.pdf). Die schwache waagrechte Linie unten fehlt im Spiel, mit ihr sah das Zeichen von weitem aus wie ein Stern. Die Mauer ist im Spiel niedriger, damit man vom Wagen hineinsieht. Auf dem Foto verdeckt sie den Fuß der Quelle, der Trog ist deshalb ergänzt.
 - In Gersfeld hat der Nasenbrunnen ein glatt gebogenes Rohr wie die [Nasoni in Rom](https://www.turismoroma.it/en/page/nasoni-fountains-rome), nach denen er heißt. Vorher bestand es aus zwei Stücken mit einem klaffenden Knick („Bei diesem Brunnen ist das Rohr kaputt.“, der Eigentümer am selben Tag).
+- In Seesen liegt auf dem Euro-Trinkbrunnen ein richtiger Fußball mit zwölf schwarzen Fünfecken, zwanzig weißen Sechsecken und Nähten. Vorher steckten schwarze Noppen in einer weißen Kugel („Eher nach Eiscreme mit Schokosplittern drauf.“, der Eigentümer, 28.12.2026). Das Original ist eine schlanke, oben schräg abgeschnittene Säule aus Edelstahl, das Wasser kommt aus der schrägen Fläche. Becken und Ball sind im Spiel ergänzt, der Ball erinnert an die Aktion zur EM 2024.
 
 ## Fünfte Recherche
 
@@ -243,7 +244,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Schlüchtern | Distelrasen-Brunnen | [Foto](https://commons.wikimedia.org/wiki/File:Distelrasen_Brunnen_Schluechtern.jpg) |
 | Schriesheim | Weinlese | [Foto](https://commons.wikimedia.org/wiki/File:Heidelberger_Stra%C3%9Fe_10_%28Schriesheim%29.JPG) |
 | Schwangau | Schwan im Grünen | [Foto](https://commons.wikimedia.org/wiki/File:HohenSchwangauBrunnen2.jpg) |
-| Seesen | Euro-Trinkbrunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/12361718024) |
+| Seesen | Euro-Trinkbrunnen † | [Fotos der Stadt Seesen](https://stadtverwaltung-seesen.de/index.php?FID=3000.29781.1&ModID=7&object=tx%2C3000.5) · [OpenStreetMap](https://www.openstreetmap.org/node/12361718024) |
 | Siegen | Rubensbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Rubensbrunnen_Siegen.jpg) |
 | Singen (Hohentwiel) | Narrenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Singen_-_Hohgarten_-_Narrenbrunnen_01_ies.jpg) |
 | Sinsheim - Reihen | Lindenbrunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/2612442007) |
