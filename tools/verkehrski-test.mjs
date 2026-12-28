@@ -3623,6 +3623,40 @@ function teil4() {
       ok(g2.vorn > 10 && g2.noch > 5, `${wo}, Gegenprobe (jeder hält sich für den Letzten): Vorn warnte nur ${f1(g2.vorn)} s lang einer`);
     }
 
+    // (1b) Ein Wagen rollt noch in die Lücke, aber der dahinter steht schon. Der bisher Letzte darf
+    // nicht weiter warnen, bis auch der dazwischen steht (Verschiebung 11, „quer“, Keim 2).
+    // Gegenprobe: Der stehende Wagen auf der Nachbarspur oder jenseits der Lücke beendet den Stau hier nicht.
+    for (const gegen of [false, true]) {
+      for (const wo of ['dahinter', 'daneben', 'abgesetzt']) {
+        const B = buehne();
+        const stelle = (d, lane, kmh) => {
+          const o = { wunsch: 60, bleibt: true };
+          const c = gegen ? B.gegen(400 + d, lane, kmh, o) : B.auto(-d, lane, kmh, o);
+          c.halt = kmh === 0;
+          return c;
+        };
+        stelle(0, 2, 0);
+        const vorn = stelle(9, 2, 0);
+        B.spiele(1);
+        const lage = `Stauende ${gegen ? 'auf der Gegenfahrbahn ' : ''}mit stehendem Wagen ${wo}`;
+        ok(vorn.blink === 2, `${lage}: Der Letzte warnt anfangs nicht`);
+        const rollt = stelle(39, 2, 12);
+        const hinten = stelle(wo === 'abgesetzt' ? 120 : 57, wo === 'daneben' ? 3 : 2, 0);
+        let noch = 0;
+        let dunkel = 0;
+        B.spiele(6, () => {
+          if (vorn.blink === 2) noch += DT;
+          if ((wo === 'dahinter' ? hinten : rollt).blink !== 2) dunkel += DT;
+        });
+        ok(rollt.speed > 0.3, `${lage}: Der Hintermann rollt nicht mehr`);
+        if (wo === 'dahinter') {
+          ok(noch > 2.9 && noch < 3.2 && !dunkel, `${lage}: Vorn noch ${f1(noch)} s Warnblinker, hinten ${f1(dunkel)} s dunkel`);
+        } else {
+          ok(noch > 5.9, `${lage}: Der bisher Letzte warnte nur ${f1(noch)} s`);
+        }
+      }
+    }
+
     // (2) Der Letzte will hinaus: Hinter dem stehenden Mini Adam steht einer und möchte nach links. Zehn Sekunden lang
     // kann er nicht, so lange warnt er; dann zieht er hinaus und zeigt vorher die Richtung, mindestens 0,9 s lang (so
     // lange blinken die Achtsamen vor jedem Wechsel). Gegenprobe: Zeigt er stattdessen seinen Wunsch, warnt er nie.
