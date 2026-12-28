@@ -58,7 +58,10 @@ console.log('2. Seltener:');
   // kein Jubeln mit dem Arm mehr: weder bei Spenden noch am Ziel (nur raiseBottle am Ladestopp nutzt die Geste)
   const gameSrc = gameSource();
   const mini = src('models/miniAdam.js');
-  ok(!/gesture\('cheer'\)/.test(main) && RAISES.spende === null && !RAISES.ziel, 'main.js: kein Jubeln mit dem Arm');
+  // (in den Erlebnissen an der Parklücke steht der Wagen, und er ist ausgestiegen: Dort darf er die Arme hochreißen)
+  const erlebnisse = ['gifhorn', 'massage'].map((f) => src(`scenes/${f}.js`)).join('\n');
+  const jubelt = (text) => (text.match(/gesture\('cheer'\)/g) ?? []).length;
+  ok(jubelt(main) === jubelt(erlebnisse) && RAISES.spende === null && !RAISES.ziel, 'main.js: kein Jubeln mit dem Arm');
   ok((mini.match(/gesture\('cheer'\)/g) || []).length === 1 && /raiseBottle\(\) \{[^]*?mimic\.gesture\('cheer'\);/.test(mini), 'miniAdam.js: die Faust geht nur mit dem Bananensaft hoch');
   ok(/once\('juice'[^\n]*\n\s*a\.raiseBottle\(\);/.test(main) && (main.match(/raiseBottle\(/g) || []).length === 1, 'main.js: Bananensaft nur im Ladestopp (im Stand)');
   ok(/case 'donation':[^]*?setMood\('nod'/.test(main) && /case 'cheer':[^]*?setMood\('joy'/.test(main) && (gameSrc.match(/onMood\('cheer'/g) || []).length === 1, 'Spende: Nicken, Ziel: Freudenhüpfer');

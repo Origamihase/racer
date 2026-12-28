@@ -691,13 +691,20 @@ export const PLAKATE = [
   { n: 'Was das hier alles nicht ist', s: 'Aufzug|Kamin|Grillhütte|Sauna|Toilette', bg: '#fdfbf5', fg: '#2b2e34', art: 'liste', ort: 'Marburg', q: 'FrbtZZxtuB4?t=652' },
 ];
 
-/** Schilder der Fans am Ziel und auf den Plätzen (world/kit/people.js SIGNS): t Text, „|“ trennt die Zeilen. */
+/** Länder, in denen Englisch Amtssprache oder die Sprache der meisten ist (cc der Orte auf der Karte). */
+export const ENGLISCH = new Set(['US', 'GB', 'IE', 'CA', 'MT', 'ZA']);
+
+/**
+ * Schilder der Fans am Ziel und auf den Plätzen (world/kit/people.js SIGNS): t Text, „|“ trennt die Zeilen. en: So steht es
+ * im englischsprachigen Raum (ENGLISCH), überall sonst bleibt t.
+ */
 export const FANSCHILDER = [
   // Kölner Karneval, geworfen wird Popcorn: „Nächstes Mal bauen wir so große Schilder, wo draufsteht: Bitte kein Popcorn
   // mehr.“
   { t: 'Bitte kein|Popcorn mehr!', bg: '#fff3d6', fg: '#a82a1a', q: 'pCal9GzbbYg?t=117' },
-  // vor dem Stadion: „1. Liga, SkylineTV! Das müsst ihr wissen.“
-  { t: '1. Liga,|SkylineTV!', bg: '#1f5fae', fg: '#fdfbf5', q: 'AtOnP6baL8c?t=435' },
+  // vor dem Stadion: „1. Liga, SkylineTV! Das müsst ihr wissen.“ (Wunsch des Eigentümers, 28.12.2026: im
+  // englischsprachigen Raum „1st League“, nur dort)
+  { t: '1. Liga,|SkylineTV!', en: '1st League,|SkylineTV!', bg: '#1f5fae', fg: '#fdfbf5', q: 'AtOnP6baL8c?t=435' },
   // Mann in Ingolstadt: „Meine Stadt, Ingolstadt, bringt mich ins Fernsehen.“
   { t: 'Meine Stadt bringt|mich ins Fernsehen', bg: '#fdfbf5', fg: '#2f5f43', q: 'iFPh4Q1aXaY?t=1722' },
   // im eigenen Bällebad im Einkaufszentrum: „Tanzen mit Adam? Wer hat das denn geschrieben?“

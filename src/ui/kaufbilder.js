@@ -1,10 +1,8 @@
 // Von tools/mitbringsel-bilder.mjs geschrieben, nicht von Hand ändern: wo auf docs/mitbringsel.webp welches Mitbringsel liegt.
 const BOGEN = {
-  datei: 'mitbringsel.webp?v=5f7dc7a9',
+  datei: 'mitbringsel.webp?v=e5a43a9e',
   spalten: 8,
   dinge: [
-    'einkaufswagen',
-    'guthabenkarte',
     'kekse',
     'erdbeerkuchen',
     'tortenboden',

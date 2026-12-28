@@ -22,7 +22,7 @@ import { CHARGE, chargeOf, linksBucht, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from './schranke.js';
 import { laFamilaOf, laFamilaRaten } from './lafamila.js';
-import { edDebevicsRaten } from './eddebevics.js';
+import { ERLEBNIS_BAU } from './erlebnisse.js';
 import { camerasOf } from './blitzer.js';
 import { automatOf, automatFrei } from './kaugummi.js';
 import { TOWN_SIGN_IN, TOWN_SIGN_X } from './signplan.js';
@@ -37,6 +37,7 @@ import { feldtag, natur, schneedecke } from '../jahreszeit.js';
 import { gegendVon } from './gegend.js';
 import { heute, istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
+import { ERLEBNIS_ORTE } from '../../data-erlebnisse.js';
 import { ladenWunsch } from '../kit/ladenwahl.js';
 import { vorstadtWunsch } from './vorstadt.js';
 import { inHuelle, ohneWurf } from '../../util.js';
@@ -473,10 +474,11 @@ export class Towns {
       it.famila = yield* laFamilaRaten(K, famila);
       group.add(it.famila.group);
     }
-    // das Lokal an der Parklücke von Chicago (eddebevics.js): Innenraum, Schrift und Personal
-    if (plan.markt?.laden === 'edDebevics' && plan.markt.huetten.length) {
-      it.ed = yield* edDebevicsRaten(K, plan.markt.huetten[0]);
-      group.add(it.ed.group);
+    // ein Erlebnis an der Parklücke (erlebnisse.js), etwa Ed Debbie’s in Chicago: was es dazu im Ort braucht, und die Leute
+    const erlebnis = sec.kind === 'stadt' && plan.markt?.huetten.length ? ERLEBNIS_ORTE[places[sec.place].key] : null;
+    if (erlebnis) {
+      it.erlebnis = yield* ERLEBNIS_BAU[erlebnis](K, plan, it, this.gradAn(places[sec.place]));
+      group.add(it.erlebnis.group);
     }
   }
 
@@ -510,9 +512,9 @@ export class Towns {
     return null;
   }
 
-  /** Ed Debbie’s (eddebevics.js edDebevicsRaten), wenn die Ortsdurchfahrt sec gebaut ist und eines hat. */
-  ed(sec) {
-    for (const t of this.items.values()) if (t.sec === sec && t.group && t.ed) return t.ed;
+  /** Was zum Erlebnis an der Parklücke gehört (erlebnisse.js), wenn die Ortsdurchfahrt sec gebaut ist und eines hat. */
+  erlebnis(sec) {
+    for (const t of this.items.values()) if (t.sec === sec && t.group && t.erlebnis) return t.erlebnis;
     return null;
   }
 
@@ -532,7 +534,7 @@ export class Towns {
     // geteilte Geometrien des Baukastens bleiben; frei wird, was eigens für diesen Ort verschmolzen wurde
     this.kit.release(t.group);
     t.charge?.dispose();
-    t.ed?.dispose();
+    t.erlebnis?.dispose();
   }
 
   reset() {
@@ -598,7 +600,7 @@ export class Towns {
       if (here && d0 < ALIVE) {
         g.update(t, -d0, this.kamera && augeIn(g, this.kamera, this.spiegel));
         it.famila?.update(t, -d0);
-        it.ed?.update(t, -d0);
+        it.erlebnis?.update(t, -d0);
       }
       // Auch die offene Platzseite reicht im Nachbarzweig weit über den Ort hinaus,
       // an der Ostsee 370 m. Ufer und Boot immer gemeinsam ein- und ausblenden.

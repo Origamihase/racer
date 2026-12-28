@@ -879,7 +879,7 @@ export class Audio {
   }
 
   /**
-   * Die Musik bei Ed Debbie’s (game/eddebevics.js), ein eigener Boogie in C über zwölf Takte: laufender Bass, Schlagzeug, ein
+   * Die Musik bei Ed Debbie’s (game/erlebnis.js), ein eigener Boogie in C über zwölf Takte: laufender Bass, Schlagzeug, ein
    * paar Töne Melodie. laut: 0 leise nebenbei … 1 aufgedreht, dann kommen Melodie und Becken dazu. Läuft er schon, ändert
    * sich nur, wie laut er ist: Jede Note fragt erst, wenn sie an der Reihe ist. stopMusik beendet ihn.
    */
@@ -914,6 +914,71 @@ export class Audio {
     }
     this.musik(noten);
     this.dinerStueck = this.stuecke.at(-1);
+  }
+
+  /**
+   * Das Kinderauto vor der Großfamilie in Gifhorn (data-erlebnis-gifhorn.js): eine eigene kleine Melodie wie aus einer
+   * Spieldose, G-Dur, acht Takte, etwas scheppernd, darunter brummt der Motor im Takt. Sie läuft, bis stopMusik sie beendet
+   * (die Fahrt ist zu Ende), sonst gut eine halbe Minute.
+   */
+  kinderauto() {
+    if (!this.ready) return;
+    const schlag = 60 / 152;
+    const hz = (n) => 392 * 2 ** (n / 12); // Halbtöne über dem g1
+    // je Takt vier Viertel, ein Paar sind zwei Achtel
+    const melodie = [
+      [0, 4, 7, 4], [[9, 7], 4, 7, null], [5, 9, [12, 9], 5], [[7, 5], 2, 4, null],
+      [0, 4, 7, [12, 11]], [9, 5, 9, null], [[7, 9], 7, [5, 4], 2], [0, [4, 7], 12, null],
+    ];
+    const bass = [0, 0, 5, 7, 0, 5, 7, 0];
+    const noten = [];
+    for (let takt = 0; takt < 8 * 3; takt++) {
+      const t0 = takt * 4 * schlag;
+      const b = bass[takt % 8];
+      for (let i = 0; i < 4; i++) {
+        const t = t0 + i * schlag;
+        noten.push(this.musikTon(t, hz(b - 24 + (i % 2 ? 7 : 0)), schlag * 0.4, 'triangle', 0.045));
+        if (i % 2) noten.push(this.musikTon(t, hz(b + 4), schlag * 0.22, 'square', 0.005), this.musikTon(t, hz(b + 7), schlag * 0.22, 'square', 0.005));
+        const n = melodie[takt % 8][i];
+        for (const [k, ton] of (Array.isArray(n) ? n : [n]).entries()) {
+          if (ton === null) continue;
+          // (ein zweiter Ton knapp daneben: So klingt ein Lautsprecher, den schon viele Kinder gehört haben)
+          noten.push(this.musikTon(t + k * schlag * 0.5, hz(ton + 12), schlag * 0.8, 'triangle', 0.05), this.musikTon(t + k * schlag * 0.5, hz(ton + 24.12), schlag * 0.35, 'sine', 0.016));
+        }
+      }
+      for (let i = 0; i < 8; i++) noten.push(this.musikTon(t0 + i * schlag * 0.5, 58 + 6 * (i % 2), schlag * 0.5, 'sawtooth', 0.009));
+    }
+    this.musik(noten);
+  }
+
+  /**
+   * Die Massagemaschine in San Francisco (data-erlebnis-massage.js): Der Strahl prasselt auf die Folie, hin und her, darunter brummt
+   * die Pumpe. stark: 0 sanft, 1 voll aufgedreht. Läuft sie schon, ändert sich nur das. stopMusik stellt sie ab.
+   */
+  wassermassage(stark = 0) {
+    this.strahlStark = stark;
+    if (!this.ready || this.stuecke.includes(this.strahlStueck)) return;
+    const L = (sanft, voll) => sanft + (voll - sanft) * this.strahlStark;
+    const noten = [];
+    const takt = 0.16;
+    for (let i = 0; i < 60 / takt; i++) {
+      // (er fährt hin und her: mal heller, mal dumpfer)
+      const hell = 0.5 + 0.5 * Math.sin(i * takt * 2.4);
+      const versatz = OPTIK.random();
+      noten.push([i * takt, (when, out) => this.noiseBurst(0.24, L(0.016, 0.045) * (0.8 + 0.4 * hell), { type: 'bandpass', freq: L(1500, 1900) + 1300 * hell, q: 0.8, when, out, versatz })]);
+      if (i % 2 === 0) noten.push([i * takt, (when, out) => this.tone(L(54, 74), takt * 1.9, 'sawtooth', L(0.006, 0.014), when, null, out)]);
+    }
+    this.musik(noten);
+    this.strahlStueck = this.stuecke.at(-1);
+  }
+
+  /** Etwas Kleines fällt durch ein Gitter: ein Klick, eine Pause, tief unten ein Platsch. */
+  plumps() {
+    if (!this.ready) return;
+    this.tone(2100, 0.05, 'triangle', 0.06);
+    this.tone(2700, 0.04, 'triangle', 0.04, 0.09);
+    this.noiseBurst(0.3, 0.09, { type: 'bandpass', freq: 900, slideTo: 320, q: 1.6, when: 0.62 });
+    this.tone(330, 0.16, 'sine', 0.07, 0.62, 140);
   }
 
   // --- Musik (MUSIK) ---------------------------------------------------------------------------

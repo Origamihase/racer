@@ -195,6 +195,11 @@ export class Speech {
       stand: [/Seraphina/i, /Amala/i, /Marlene/i, /Vicki/i, ...FEMALE],
       // (die Kellnerin bei Ed Debbie’s ebenso: nie dieselbe Stimme wie das Sprachstudio daneben, wo es mehrere gibt)
       kellnerin: [/Amala/i, /Marlene/i, /Vicki/i, /Petra/i, /Seraphina/i, ...FEMALE],
+      // (in Gifhorn: die Kundin und die beiden Partypeople, eine Frau und ein Mann, wie sie dort stehen)
+      mitarbeiterin: [/Seraphina/i, /Amala/i, /Vicki/i, /Petra/i, ...FEMALE],
+      kundin: [/Hedda/i, /Petra/i, /Marlene/i, ...FEMALE],
+      partypeople: [/Vicki/i, /Amala/i, /Katja/i, /Seraphina/i, ...FEMALE],
+      partypeople2: [/Yannick/i, /Florian/i, /Killian/i, /Christoph/i, ...MALE, /Google Deutsch/i],
       // der Hausmeister der Großfamilie: auch ein Mann, wo das Gerät mehrere hat, nicht derselbe
       hausmeister: [/Ralf/i, /Bernd/i, /Klaus/i, /Stefan/i, /Kasper/i, ...MALE, /Google Deutsch/i],
       // die Stadtpolizei im Abspann nach der Verhaftung (data.js STADTPOLIZEI): eine Männerstimme, wo es eine gibt –

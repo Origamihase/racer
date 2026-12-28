@@ -79,8 +79,8 @@ export const DEFAULT_SAVE = {
   // das Sprachstudio beides nicht mehr (der Eigentümer, 27.12.2026)
   kannEinparken: false,
   kenntKaufmenue: false,
-  // Besuche bei Ed Debbie’s in Chicago (game/eddebevics.js): Beim nächsten geschieht etwas anderes
-  edBesuche: 0,
+  // Wie oft er jedes Erlebnis schon hatte (data-erlebnisse.js, game/erlebnis.js): Beim nächsten Besuch geschieht etwas anderes
+  erlebnisse: {},
   // Beginn des zuletzt begonnenen Streams (ms, Game.streamT; gedaechtnis.js stempelStream) – wie album.js addEpisode ihn
   // an jede seiner Folgen schreibt: So weiß das Sprachstudio beim nächsten Start, welche Folgen der letzte Stream hatte
   // (Audit 11 R5-K1, 19.12.2026); null: unbekannt (ein Stand von vorher – das Studio sagt dann nichts dazu). Zwei Tabs:
@@ -137,7 +137,7 @@ function cleanZahlen(raw, def, counters = false) {
  * Spur-Euro. Sie fallen beim Laden still weg (beim nächsten Speichern sind sie fort); Guthaben, Käufe, Album,
  * besuchte Orte, Einstellungen und die übrigen Rekorde bleiben.
  */
-const RETIRED = { top: ['mode', 'seenIntro'], best: ['distance'], stats: ['totalKm', 'leftLaneEuro'] };
+const RETIRED = { top: ['mode', 'seenIntro', 'edBesuche'], best: ['distance'], stats: ['totalKm', 'leftLaneEuro'] };
 
 /**
  * Die Einstellungen aus dem Speicher: Jede bekannte Einstellung muss den richtigen Typ und einen erlaubten Wert haben
@@ -245,7 +245,8 @@ export function parseSave(raw) {
       jubelOffen: data.jubelOffen === true,
       kannEinparken: data.kannEinparken === true,
       kenntKaufmenue: data.kenntKaufmenue === true,
-      edBesuche: Number.isInteger(data.edBesuche) && data.edBesuche > 0 ? data.edBesuche : 0,
+      // (edBesuche: So hieß der Zähler für Ed Debbie’s am 28.12.2026)
+      erlebnisse: cleanZahlen({ ...(data.edBesuche > 0 && { edDebevics: data.edBesuche }), ...part(data.erlebnisse) }, {}, true),
       // (ältere Stände kennen sie nicht: Noch keine war zu hören)
       gehoert: Array.isArray(data.gehoert) ? data.gehoert.filter((k) => typeof k === 'string' && k.length <= 8).slice(-GEHOERT_MAX) : [],
       // (ältere Stände kennen ihn nicht, ebenso alles außer einer Zahl: unbekannt)
@@ -658,7 +659,7 @@ function gleich(a, b) {
 const EIGEN = new Set(['pending', 'settings', 'wid', 'vv', 'n']);
 
 /** Felder aus Zählern je Schlüssel: Zwei Tabs führen sie als Unterschied zusammen (mergeSave, zaehler). */
-const ZAEHLER = new Set(['stats', 'visits', 'geboten', 'upgrades', 'stamm', 'kaugummi']);
+const ZAEHLER = new Set(['stats', 'visits', 'geboten', 'upgrades', 'stamm', 'kaugummi', 'erlebnisse']);
 
 /** Derselbe Zwischenstand (Stream, Zahlen, Zeit)? */
 export const samePending = (a, b) => gleich(cleanStream(a), cleanStream(b));

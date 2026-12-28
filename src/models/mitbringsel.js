@@ -393,7 +393,7 @@ function zahlenblatt() {
 let druck;
 let stoffe = null;
 /** Materialien der Dinge, einmal für alle: für die gebogene Welt, mit Eckfarben. */
-const stoff = () => (stoffe ??= {
+export const stoff = () => (stoffe ??= {
   get zahlen() {
     return druck ??= W.std({ map: zahlenblatt(), roughness: 0.65 });
   },

@@ -5,6 +5,7 @@ import { places, edges, edgeLen } from '../src/map/graph.js';
 import { loadLandscape } from '../src/map/landscape.js';
 import { stelleTag, heute, istZeitAm, istZeit, passtZumTag, ostersonntag } from '../src/game/festzeit.js';
 import { MARKT_ORTE, marktzeit } from '../src/data-weihnachtsmarkt.js';
+import { ERLEBNIS_ORTE } from '../src/data-erlebnisse.js';
 import { MARKT } from '../src/game/gags.js';
 import { townPlan, Towns } from '../src/world/xxl/towns.js';
 import { buchtOf } from '../src/world/xxl/plan.js';
@@ -218,7 +219,8 @@ for (const [t, wahl] of [[heiligabend, 'datum'], [tag(7, 15), 'datum'], [heiliga
     spiel.step(0.1);
     druck(spiel);
     assert.equal(!plan.markt.laden, markt, key + ' ' + wahl);
-    assert.equal(spiel.g.markt.run?.laden, markt ? MARKT : plan.markt.laden, key + ' Einkauf');
+    // (wo die Stadt eine besondere Erinnerung hat, geschieht das ganze Jahr diese: data-erlebnisse.js)
+    assert.equal(spiel.g.markt.run?.laden, ERLEBNIS_ORTE[key] ?? (markt ? MARKT : plan.markt.laden), key + ' Einkauf');
   }
   console.log(new Date(t).toDateString(), wahl, markt ? '33 Weihnachtsmärkte' : '33 normale Läden', 'mit Einkauf');
 }

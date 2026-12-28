@@ -91,6 +91,11 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Absicht unfreundlich ist. Mini Adam setzt sich ans Fenster und bekommt einen Papierhut, einen Burger und viele
   Beleidigungen. Am Schluss suchst du auf der Rechnung sein Trinkgeld aus, und dort gilt: je unfreundlicher, desto mehr. Die
   ersten drei Besuche sind verschieden, und was am Tisch gesprochen wird, stammt aus Adams Besuch.
+- **Erlebnisse statt Mitleidskauf:** Verbindet eine Stadt eine besondere Erinnerung mit SkylineTV LIVE, passiert an ihrer
+  Parklücke genau das. In **Gifhorn** fährt Mini Adam vor der Großfamilie Kinderauto für einen Euro und rollt in einer
+  Schlange aus leeren Einkaufswagen über den Parkplatz. In **San Francisco** legt er sich in die Massagemaschine mit dem
+  Wasserstrahl. Was mit dem Euro wird und wohin der Strahl fährt, suchst du am Rand aus. Beim nächsten Besuch läuft es anders
+  weiter. Alle anderen Orte behalten ihren Mitleidskauf.
 - **Automaten-TV:** In jedem dritten deutschen Ort steht ein Kaugummiautomat am Straßenrand. Halte daneben und drücke
   <kbd>E</kbd>. Mini Adam zieht zum Beispiel fünf Kaugummis. Ist ein roter dabei? Tippe links für Ja oder rechts für Nein
   (A/D, Pfeiltasten, Steuerkreuz oder direkt auf die Antwort). Der Chat wettet mit Kanalpunkten. Tippst du richtig,

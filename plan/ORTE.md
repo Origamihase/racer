@@ -153,6 +153,26 @@ der [Homepage](https://www.eddebevics.com/), das Bild in der [Wikipedia](https:/
 
 Frei gewählt sind die Lage im Ort, die Straßenseite mit dem zweiten Eckfenster (dort soll man vom Wagen aus hineinsehen) und das Parkschild. Das Personal ist erfunden.
 
+### San Francisco · Wassermassage
+
+Der Stand an der Parklücke zeigt die Massagemaschine vom Pier, in der Adam am 01.01.2022 lag ([Video, 8:39](https://youtu.be/DveQdqttqB8?t=519)). Von ihr selbst haben wir kein Foto. Wie solche Maschinen arbeiten, beschreiben zwei Betreiber:
+[Fragen und Antworten](https://aquamassageky.com/faq/) und [eine Praxis](https://www.juarezchiropractic.com/aqua-massage), beide gelesen am 28.12.2026. Eine Marke steht nirgends im Spiel.
+
+| Teil | Woher | Wie vereinfacht |
+| --- | --- | --- |
+| Liege, man liegt angezogen auf dem Bauch, der Kopf schaut heraus | beide Seiten, Video | kurze Liege mit Polster für Kinn und Hände |
+| Deckel mit wasserdichter Folie, die sich auf den Rücken legt | beide Seiten | halb offen, damit man die Folie und das Wasser sieht. In echt ist er zu |
+| Bogen mit Düsen, er fährt vom Nacken bis zu den Füßen | 36 pulsierende Strahlen laut der ersten Seite | sieben Düsen |
+| Zweites, stärkeres Gerät („Mähdrescher“) | Video 10:35 | dieselbe Maschine mit rotem Streifen und zwei Bögen |
+| 10 Minuten 30 $, 20 Minuten 40 $ | Video 8:52 („so 30, 40 Dollar“), 9:12 | Preistafel an der Rückwand |
+| Gully mit Gitter | Video 12:23 | rund, auf dem Platz vor dem Stand |
+
+Ausgedacht sind der Pavillon aus Holz mit blauem Dach, das Schild WATER MASSAGE, das Parkschild und die Mitarbeiterin.
+
+### Gifhorn · Kinderauto
+
+Das Kinderauto und die Einkaufswagen stehen bei der [Großfamilie](../src/world/kit/lafamila.js) am Brunnenplatz. Das Vorbild ist das Video vom [28.09.2017](https://youtu.be/XsAC2aZgJEk?t=3274), Form und Farben sind ausgedacht, ein Automat mit Münzkasten für einen Euro.
+
 ## Einen Ort ergänzen
 
 1. Einen Schlüssel aus der Karte wählen. Bei einem neuen Platz in `ortsbilder.js` die Teile von links nach rechts anordnen. In [ortsbild-bau.js](../src/world/kit/ortsbild-bau.js) stehen die Bauformen, in [ortsbild-motive.js](../src/world/kit/ortsbild-motive.js) die Spezialmodelle. Bei Häusern ist die Höhe die Traufe, bei Türmen die Spitze. Die Vorderseite zeigt nach +z.

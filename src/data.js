@@ -341,7 +341,7 @@ export const INCOME = {
   Wetten: 'Wette',
 };
 // Abzüge stehen in der Abrechnung ganz unten
-export const FINES = ['Bußgeld', 'Verwarngeld', 'Strafe Polizei Gifhorn', 'Schäden', 'Ladestrom', 'Mitleidskäufe', 'Ed Debbie’s', 'Kaugummiautomat'];
+export const FINES = ['Bußgeld', 'Verwarngeld', 'Strafe Polizei Gifhorn', 'Schäden', 'Ladestrom', 'Mitleidskäufe', 'Ed Debbie’s', 'Kinderauto', 'Wassermassage', 'Kaugummiautomat'];
 
 /**
  * Reise: An jedem erreichten Ziel kommt die Werkstatt-Rechnung der Runde (game.js settleRound). bump: Euro je
@@ -1161,6 +1161,12 @@ export const VOICES = {
   stand: { label: 'Am Stand', pitch: 1.0, rate: 1.16 },
   // die Kellnerin bei Ed Debbie’s in Chicago (data-eddebevics.js): schnell und genervt
   kellnerin: { label: 'Kellnerin', pitch: 1.06, rate: 1.14 },
+  // vor der Großfamilie in Gifhorn (data-erlebnis-gifhorn.js): die Kundin mit dem Einkaufswagen und zwei Partypeople
+  kundin: { label: 'Kundin', pitch: 0.95, rate: 1.1 },
+  partypeople: { label: 'Partypeople', pitch: 1.12, rate: 1.12 },
+  partypeople2: { label: 'Partypeople', pitch: 1.0, rate: 1.14 },
+  // die Mitarbeiterin an der Massagemaschine in San Francisco (data-erlebnis-massage.js)
+  mitarbeiterin: { label: 'Mitarbeiterin', pitch: 1.04, rate: 1.06 },
   // der Hausmeister der Großfamilie (data-lafamila.js): laut und in Fahrt
   hausmeister: { label: 'Der Hausmeister der Großfamilie', pitch: 0.7, rate: 1.2 },
 };

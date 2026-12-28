@@ -521,6 +521,9 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
 .kauf-tafel.rechnung .kauf-wort { background: #c8322b; color: #fff; }
 .kauf-tafel.rechnung .kg-los { background: #0000001f; }
 .kauf-tafel.rechnung .kg-los i { background: #f0c069; }
+/* … und bei den anderen Erlebnissen (art 'erlebnis'): was Mini Adam als Nächstes tut, ohne Bild und ohne Preis */
+.hud .kauf-tafel.erlebnis .kauf-waren { grid-template-rows: repeat(var(--waren, 3), minmax(0, 74px)); }
+.hud .kauf-tafel.erlebnis .kauf-ware { grid-template: "name preis" minmax(0, 1fr) / minmax(0, 1fr) auto; padding-inline: 14px; }
 /* der Streifen der Untertitel steht so lange links neben ihr, hochkant über ihr, und der Hinweis eines Rahmens wartet */
 .hud.kg-an .bottom-strip { left: var(--kg-links, 14px); right: calc(var(--kg-rechts) + 10px); max-width: none; }
 .hud.kg-an.tafel-streifen .bottom-strip { right: 12px; bottom: calc(var(--kg-unten) + 8px); }

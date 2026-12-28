@@ -16,7 +16,6 @@ import { GESCHAEFT, SCHLIMMER } from './data-weihnachtsmarkt.js';
  * verkehrt herum da.
  */
 export const LADEN_ARTEN = {
-  laFamila: { ein: 'die Großfamilie', name: 'Die Großfamilie', teil: 0 },
   shopBakery: { ein: 'eine Bäckerei', name: 'Bäckerei', teil: 3 },
   shopIce: { ein: 'eine Eisdiele', name: 'Eisdiele', teil: 2 },
   shopCafe: { ein: 'ein Café', name: 'Café', teil: 2 },
@@ -43,8 +42,6 @@ export const LADEN_ORTE = {
   Bludenz: { laden: 'shopBakery', t: ['eine Tüte Kekse'] },
   Weingarten: { laden: 'shopBakery', t: ['ein Lebkuchenherz'] },
   Darmstadt: { laden: 'shopIce', t: ['einmal Himmelblau'] },
-  // Der erste Eintrag ist der Kauf von damals, den das Studio nennt. Die Karte kennt der Chat aus New York.
-  Gifhorn: { laden: 'laFamila', ersetzt: 'shopIce', t: ['einen kostenfreien Einkaufswagen', 'eine Guthabenkarte'] },
   Augsburg: { laden: 'shopIce', t: ['eine Zuckerwatte'] },
   // (dort kaufte er auch Verkehrsschilder, Seifenblasen und ein Pizza-Eis, aber Bananensaft ist Bananensaft)
   Buxtehude: { laden: 'shopCafe', t: ['eine Menge Bananensaft'] },
@@ -84,14 +81,6 @@ export const LADEN_ORTE = {
   'SkylineTV-LIVE-Stadt': { laden: 'scambetrug', t: ['eine Scambetrugstüte'], erdacht: true },
 };
 
-/**
- * Kein Laden, sondern ein ganzes Lokal an der Parklücke: Dort kauft niemand etwas über den Tresen, dort wird man besucht
- * (data-eddebevics.js, game/eddebevics.js). „In Chicago muss der Parkplatz für Ed Debevic’s sein“ (der Eigentümer, 28.12.2026).
- * In der Verteilung der Läden (ladenwahl.js) zählt der Ort weiter wie vorher, sonst wählten andere Orte neu.
- */
-export const LOKALE = { edDebevics: { name: 'Ed Debbie’s' } };
-export const LOKAL_ORTE = { Chicago: 'edDebevics' };
-
 // Sätze, die Adam zu Mitleidskäufen gesagt hat und die in jeden Laden passen (GESCHAEFT, SCHLIMMER: data-weihnachtsmarkt.js)
 const SCHREIEN = 'Hier schreien einige Sachen wirklich nach ein paar Mitleidskäufen.'; // qB0bojQho3Y 10:31
 const UEBERLEGT = 'Ja, ich habe auch gerade überlegt, ob wir einen Mitleidskauf machen.'; // hhPOoKabqu0 24:54
@@ -107,14 +96,6 @@ const GEWISSEN = '… irgendwas muss ich doch jetzt kaufen. Mein Gewissen.'; // 
  * hat (SCAMTUETE).
  */
 export const LADEN_SZENE = {
-  'einen kostenfreien Einkaufswagen': {
-    ding: 'einkaufswagen', rede: [['adam', 'Ich würde wahnsinnig gerne jemandem einen Einkaufswagen abkaufen …', 'chat'], ['adam', 'Hallo, ich kaufe Ihnen den ab.']],
-    dazu: 'Ich habe jetzt noch einen Euro übrig.', q: 'XsAC2aZgJEk?t=3669 hsQVikM5sw8?t=304 hsQVikM5sw8?t=275 XsAC2aZgJEk?t=3593',
-  },
-  'eine Guthabenkarte': {
-    ding: 'guthabenkarte', rede: [['adam', 'Kann ich mit … Guthabenkarte bezahlen?'], ['adam', 'Ich nehme die Kreditkarte.']],
-    dazu: 'Also alles, was man braucht, um irgendwas zu kaufen.', q: 'kXXd296H_pE?t=275 XsAC2aZgJEk?t=2881',
-  },
   // --- Bäckerei
   'einen Tortenboden': {
     ding: 'tortenboden', rede: [['adam', '… ich soll den Tortenboden ganz links nehmen. Was kostet der?'], ['stand', 'Vier fünfzig.']], dazu: 'Kann man den so pur essen?',

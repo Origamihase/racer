@@ -47,9 +47,9 @@ Math.random = () => {
   return saat();
 };
 
-const { BANNER, FANSCHILDER, FILME, LAEDEN, PLAKATE } = await import('../src/data-aufschriften.js');
+const { BANNER, ENGLISCH, FANSCHILDER, FILME, LAEDEN, PLAKATE } = await import('../src/data-aufschriften.js');
 const { GRUNDFELDER, PLAKAT_ARTEN, SCHILD_ARTEN, SCHILD_FELDER, schildGruppe, schildReihe, schildwahl, zeichneBanner } = await import('../src/world/kit/schilder.js');
-const { atlasUV, cityCore, composeGeo } = await import('../src/world/kit/citycore.js');
+const { atlasFelder, atlasUV, cityCore, composeGeo } = await import('../src/world/kit/citycore.js');
 const { isModellstadt, MODELLSTADT } = await import('../src/world/kit/ortsprofil.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
@@ -61,7 +61,13 @@ const bilder = bildpruefer(ok, PIKTOGRAMME);
 const feldVon = new Map(SCHILD_FELDER.map(([key, x, y, w, h]) => [key, [x, y, w, h]]));
 /** Der Eintrag zu einem Feld: 'laden:3' → LAEDEN[3] */
 const EINTRAEGE = { laden: LAEDEN, film: FILME, plakat: PLAKATE, fan: FANSCHILDER };
-const eintrag = (key) => EINTRAEGE[key.split(':')[0]]?.[+key.split(':')[1]] ?? null;
+const eintrag = (key) => {
+  const [art, i, en] = key.split(':');
+  const f = EINTRAEGE[art]?.[+i] ?? null;
+  return f && en ? { ...f, t: f.en } : f;
+};
+/** Dasselbe Schild auf Deutsch: 'fan:1:en' → 'fan:1' */
+const deutsch = (key) => key.replace(/:en$/, '');
 const ORTE = places.filter((p) => !isModellstadt(p));
 const GRUPPEN = [...new Set([...GRUNDFELDER.map((g) => schildGruppe(g)), 'film'])];
 
@@ -69,19 +75,17 @@ const GRUPPEN = [...new Set([...GRUNDFELDER.map((g) => schildGruppe(g)), 'film']
 const kern = cityCore(W);
 const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.image.width >= 1024).map.image;
 {
-  ok(SCHILD_FELDER.length === LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length && feldVon.size === SCHILD_FELDER.length, `${feldVon.size} Felder für ${LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length} Aufschriften`);
+  ok(SCHILD_FELDER.length === LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length + FANSCHILDER.filter((f) => f.en).length && feldVon.size === SCHILD_FELDER.length, `${feldVon.size} Felder für ${LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length} Aufschriften`);
   ok(blatt.width === blatt.height && blatt.width <= 2048, `das Blatt misst ${blatt.width} × ${blatt.height}: Mehr als 2.048 kann nicht jedes Gerät`);
-  const kaesten = [...feldVon].map(([key, [x, y, w, h]]) => [key, [x, y, x + w, y + h]]);
-  // Die beiden festen Schriftzüge unter den Plakaten teilen sich die letzten 64 Pixel Höhe.
-  for (const key of ['s:laFamila', 's:kurhaus']) {
-    const [u, v, r, o] = atlasUV(key);
-    const feld = [u * blatt.width, (1 - o) * blatt.height, r * blatt.width, (1 - v) * blatt.height];
-    kaesten.push([key, feld.map((p, i) => p + (i < 2 ? -4 : 4))]);
-    if (key === 's:kurhaus') pruefe(blatt, 'Kurhaus Wiesbaden', [['AQUIS MATTIACIS', 17]], feld);
+  // alle Felder, auch die von Hand gesetzten (citycore.js ATLAS_FIXED)
+  const kaesten = atlasFelder().map(([key, x, y, w, h]) => [key, [x, y, x + w, y + h]]);
+  ok([...feldVon].every(([key, [x, y, w, h]]) => kaesten.some(([k, a]) => k === key && a.join() === [x, y, x + w, y + h].join())), 'eine Aufschrift liegt nicht, wo sie gemalt wird');
+  {
+    const [, [x0, y0, x1, y1]] = kaesten.find(([key]) => key === 's:kurhaus');
+    pruefe(blatt, 'Kurhaus Wiesbaden', [['AQUIS MATTIACIS', 17]], [x0 + 4, y0 + 4, x1 - 4, y1 - 4]);
   }
   kaesten.forEach(([key, a], i) => {
     ok(a[0] >= 0 && a[1] >= 0 && a[2] <= blatt.width && a[3] <= blatt.height, `Feld ${key} ragt über das Blatt hinaus`);
-    ok(!ueber(a, [0, 0, 1024, 1024]), `Feld ${key} liegt im alten Teil des Blatts`);
     for (const [k2, b] of kaesten.slice(0, i)) ok(!ueber(a, b), `die Felder ${key} und ${k2} überlappen`);
   });
   const mass = (key) => {
@@ -89,7 +93,7 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
     return [Math.round((u1 - u0) * blatt.width), Math.round((v1 - v0) * blatt.height)].join(' × ');
   };
   for (const gruppe of GRUPPEN) {
-    const masse = new Set([...schildReihe(ORTE[0], gruppe), ...GRUNDFELDER.filter((g) => schildGruppe(g, gruppe === 'film') === gruppe)].map(mass));
+    const masse = new Set([...schildReihe(ORTE[0], gruppe), ...schildReihe(ORTE.find((p) => p.cc === 'US'), gruppe), ...GRUNDFELDER.filter((g) => schildGruppe(g, gruppe === 'film') === gruppe)].map(mass));
     ok(masse.size === 1, `Gruppe ${gruppe}: Felder verschieden groß (${[...masse].join(', ')})`);
   }
 }
@@ -129,7 +133,7 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
   const abstand = (a, b) => (b.lat - a.lat) ** 2 + ((b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180)) ** 2;
   const naechster = ORTE.map((a, i) => ORTE.reduce((best, b, j) => (j !== i && (best < 0 || abstand(a, b) < abstand(a, ORTE[best])) ? j : best), -1));
   for (const gruppe of GRUPPEN) {
-    const reihen = ORTE.map((p) => schildReihe(p, gruppe));
+    const reihen = ORTE.map((p) => schildReihe(p, gruppe).map(deutsch));
     const alle = [...new Set(reihen.flat())];
     ok(alle.length >= 4, `Gruppe ${gruppe}: nur ${alle.length} Aufschriften`);
     reihen.forEach((r, i) => ok(r.length === alle.length && new Set(r).size === r.length, `${ORTE[i].key}, ${gruppe}: nicht jede Aufschrift genau einmal`));
@@ -145,6 +149,18 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
       ok(n >= (0.4 * ORTE.length) / alle.length, `Gruppe ${gruppe}: ${k} hängt nur in ${n} Orten vorn`);
     }
   }
+  // (Wunsch des Eigentümers, 28.12.2026: „1st League“ statt „1. Liga“, aber nur im englischsprachigen Raum)
+  FANSCHILDER.forEach((f, i) => {
+    if (!f.en) return;
+    ok(f.en !== f.t, `„${f.t}“: auf Englisch steht dasselbe da`);
+    for (const p of ORTE) {
+      const soll = 'fan:' + i + (ENGLISCH.has(p.cc) ? ':en' : '');
+      const da = schildReihe(p, 'fan').filter((k) => deutsch(k) === 'fan:' + i);
+      ok(da.join() === soll, `${p.key} (${p.cc}): dort steht „${da.map((k) => eintrag(k).t)}“`);
+    }
+  });
+  ok(FANSCHILDER.find((f) => f.t === '1. Liga,|SkylineTV!')?.en === '1st League,|SkylineTV!', '„1. Liga, SkylineTV!“ hat keine englische Fassung');
+  for (const cc of ENGLISCH) ok(ORTE.some((p) => p.cc === cc), `ENGLISCH: Im Land ${cc} liegt kein Ort`);
   const koeln = places.find((p) => p.key === 'Köln');
   const [a, b] = [schildwahl(koeln), schildwahl({ key: koeln.key, name: koeln.name })];
   const haeuser = Array.from({ length: 30 }, () => ({}));

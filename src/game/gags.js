@@ -8,6 +8,7 @@
 // Was in der Mysterybox, im Paket und im Laden steckt (data-funde.js), zieht ein Stapel aus dem eigenen Bereich
 // 'fundstuecke' (zufall.js): Jedes Fundstück kommt einmal dran, bevor sich eines wiederholt.
 import { BOTS, SCHOENNBRUN, GAGS, viewerNameAt, fillTemplate, canBuy } from '../data.js';
+import { OHNE_MITLEIDSKAUF } from '../data-erlebnisse.js';
 import { MARKT_KAUF } from '../data-weihnachtsmarkt.js';
 import { fmtCent, fmtNum, kontoStand } from '../util.js';
 import { folge, stapel, verteilt, zufall } from '../zufall.js';
@@ -562,7 +563,7 @@ export class StreamGags {
     M.still += dt;
     if (M.still < MITLEID.stand || g.t < M.next) return;
     const sec = g.world.trip().section;
-    if (sec.kind !== 'stadt' || M.towns.has(ortKey(sec)) || g.kaugummi?.ahead?.(MITLEID.szene)) return;
+    if (sec.kind !== 'stadt' || OHNE_MITLEIDSKAUF.has(places[sec.place]?.key) || M.towns.has(ortKey(sec)) || g.kaugummi?.ahead?.(MITLEID.szene)) return;
     const shop = this.shopAt(sec, g.player.s - sec.s0);
     if (!shop) return;
     const dinge = this.angebot(shop, sec.place);
