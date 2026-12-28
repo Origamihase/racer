@@ -20,7 +20,7 @@
 //      auch wenn noch jemand spricht. Wer dort langsam wird, hört danach noch einmal, wo er anhalten und welche Taste er
 //      drücken soll. Kein Satz beginnt, der nicht mehr stimmt, und keiner kommt zu oft.
 //   (Dasselbe für die Läden, die sonst dort stehen: tools/platzladen-test.mjs. Womit beide prüfen: tools/lib/parkluecke.mjs.)
-import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, neben, nimm as nimmtWunsch, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
+import { FREMD, LAGEN, HALTE, PLAETZE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, neben, nimm as nimmtWunsch, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
 
 const { LADEN_SZENE } = await import('../src/data-platzladen.js');
 const { places } = await import('../src/map/graph.js');
@@ -392,6 +392,18 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   const HA = await import('../src/world/kit/haltung.js');
   const { leuteIn } = await import('./lib/figuren.mjs');
   for (const [sec, plan] of [...plaene].filter(([k]) => typeof k === 'object' && !ERLEBNIS_ORTE[places[k.place].key])) bilderAm(ok, sec, plan);
+  // Flache Ware am rechten Ende liegt im Bild am tiefsten. Auf einem kurzen Handy lag die Mitte des Teekerzenhalters schon in
+  // der Tafel (Rüttel-Probe, 28.12.2026, Katowice: nur bei dieser Auslosung).
+  {
+    const { angebot } = Marktkauf.prototype;
+    const { sec, plan } = plaene.get('Katowice');
+    for (const flach of ['einen Teekerzenhalter', 'drei Würste', 'zehn Zimtsterne']) {
+      const drei = ['einen kleinen Stern', 'ein hässliches Schild', flach].map((t) => einkaeufe.find((e) => e.t === t));
+      Marktkauf.prototype.angebot = () => drei;
+      bilderAm(ok, sec, plan, [PLAETZE(sec)[0]]);
+    }
+    Marktkauf.prototype.angebot = angebot;
+  }
 
   // Wer an der Hütte steht, mit den echten Menschen des Orts (je Hüttenart einer): Solange Mini Adam einkauft, sieht er ihn
   // an, nicht den Wagen, und winkt nicht. Danach geht es weiter wie vorher

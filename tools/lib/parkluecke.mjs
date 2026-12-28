@@ -578,7 +578,7 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
           }
           ok(sichtbar, `${ort}, er sucht aus ${wo} (${fall}): „${w.dinge[k].name}“ ragt über den freien Rand`);
         }
-        ok(orte.every((p) => frei(p, 0.06)) && Math.min(...seiten) > x0 - 0.15 && Math.max(...seiten) < x1 + 0.06 && orte.every((p, k) => !k || p[0] > orte[k - 1][0] + 0.05), `${ort}, er sucht aus ${wo} (${fall}): Die Waren liegen bei ${orte.map((p) => p?.map((q) => q.toFixed(2)))}, von ${Math.min(...seiten).toFixed(2)} bis ${Math.max(...seiten).toFixed(2)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}`);
+        ok(orte.every((p) => frei(p, 0.06)) && Math.min(...seiten) > x0 - 0.15 && Math.max(...seiten) < x1 + 0.06 && orte.every((p, k) => !k || p[0] > orte[k - 1][0] + 0.05), `${ort}, er sucht aus ${wo} (${fall}): Die Waren (${w.dinge.map((d) => d.name)}) liegen bei ${orte.map((p) => p?.map((q) => q.toFixed(2)))}, von ${Math.min(...seiten).toFixed(2)} bis ${Math.max(...seiten).toFixed(2)}, frei ist ${[x0, x1, y0, y1].map((q) => q.toFixed(2))}`);
         const verdeckt = mkRun.auslage.findIndex((q) => ware(auge, mitte(q.ding)));
         ok(verdeckt < 0, `${ort}, er sucht aus ${wo} (${fall}): Vor „${w.dinge[verdeckt]?.name}“ liegt etwas von der Hütte`);
       };

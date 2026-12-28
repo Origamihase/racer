@@ -48,7 +48,8 @@ export function insFreie(fov, quer, tiefe = null, breit = 0) {
       F.left += 16 * eng + 14 * tiefe * (1 - THREE.MathUtils.smoothstep(W, 375, 390));
       // Bei drei breiten Waren reicht die erste auch auf 390 px bis an Pause.
       F.left += Math.max(0, 12 - 16 * eng) * breit;
-      zurueck = Math.max(zurueck, 0.05 * kurz + eng * (0.28 - 0.21 * kurz));
+      // Zwischen seinen Augen und einer flachen Ware am rechten Ende (Teekerzenhalter, Würste) ist auf kurzen Handys kaum Höhe.
+      zurueck = Math.max(zurueck, 0.2 * kurz + eng * (0.28 - 0.36 * kurz));
     } else {
       // Auf Tablets reicht die Tafel weit ins Bild, selbst wenn Mini Adam viel Platz über dem Kopf hat.
       zurueck += 0.15 * kurz;
