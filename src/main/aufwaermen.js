@@ -146,6 +146,8 @@ export function warmPrograms() {
     // jedes Programm so, wie das erste Bild es braucht: Welt und Facecam zeichnen in ein Render-Ziel (ohne Tone-Mapping,
     // linear – ohne das gebundene Ziel übersetzte das erste Bild die ganze Welt noch einmal), Cockpit und Quads direkt
     m.sky.far.warm(renderer, scene, tesla.root);
+    // das Schilderblatt für Orte, in denen kein Deutsch gesprochen wird (kit/schilder-sprachen.js)
+    cityKit().core.blaetter.vorwaermen(renderer);
     // die Tafeln des Fangbodens (xxl/fangboden.js) rechnen eigene Programme in eigene Ziele
     xxl.fang.warm(renderer);
     // Die drei kleinen Baken vor der ersten Ausfahrt stehen beim Bau oft schon im Nahbereich.

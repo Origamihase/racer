@@ -8,7 +8,8 @@
 //   sonst eines, das in den Nachbarorten nicht vorn hängt; danach kommen alle anderen der Reihe nach, bevor sich eines
 //   wiederholt.
 // - Die SkylineTV-LIVE-Stadt behält ihre eigenen Schilder (modellstadt.js).
-import { FANSCHILDER, FILME, LAEDEN, PLAKATE, aufDeutsch } from '../../data-aufschriften.js';
+import { eintragWort, schildSprache, spracheVon } from '../../aufschriften/sprachen.js';
+import { FANSCHILDER, FILME, LAEDEN, PLAKATE } from '../../data-aufschriften.js';
 import { places } from '../../map/graph.js';
 import { FARBEN, nameszug } from '../../models/lafamila.js';
 import { css, dunkel, piktogramm, ton } from '../../models/piktogramme.js';
@@ -81,7 +82,7 @@ function name(c, f, [x, y, w, h], symbole, { schrift, farbe = f.fg, max, rand = 
   const feld = [x0 + z + luecke, y, b + 1, h];
   if (schreib) schreib(feld, px);
   else setze(c, f.n, feld, { schrift, farbe, max: px, links: true, rand, randBreite });
-  GESETZT.set(f.n, { x: feld[0], y: y + h / 2, schrift, px });
+  if (schildSprache() === 'de') GESETZT.set(f.n, { x: feld[0], y: y + h / 2, schrift, px });
 }
 
 /** Leuchtschrift Buchstabe für Buchstabe; aus: Nummern der kaputten Buchstaben. */
@@ -200,7 +201,7 @@ export const PLAKAT_ARTEN = {
   bild(c, [x, y, w, h], f) {
     grund(c, f.bg, [x, y, w, h]);
     const cx = x + w / 2;
-    if (hashString(f.n) % 2 || !f.s) {
+    if (hashString(f.deutsch ?? f.n) % 2 || !f.s) {
       // (oben die Überschrift, eine kurze lässt dem Bild mehr Platz; ohne Zeile am Fuß rückt es nach unten)
       const kurz = !/[ -]/.test(f.n);
       setze(c, f.n, [x + 5, y + 5, w - 10, kurz ? 34 : f.s ? 60 : 82], { schrift: SCHRIFTEN.fett, farbe: f.fg, zeilen: f.s ? 3 : 4, max: 25 });
@@ -254,7 +255,7 @@ export const PLAKAT_ARTEN = {
     c.rotate(0.22);
     qr(c, f.fg, -31, -31, 62, 23);
     c.restore();
-    setze(c, f.s, [x + 5, y + h - 28, w - 10, 24], { schrift: SCHRIFTEN.klar, farbe: ROT, max: 17 });
+    setze(c, f.s, [x + 5, y + h - 28, w - 10, 24], { schrift: SCHRIFTEN.klar, farbe: ROT, zeilen: 2, max: 17 });
   },
   // freie Werbefläche: gestrichelter Rand, Diagonalen
   leer(c, [x, y, w, h], f) {
@@ -267,7 +268,7 @@ export const PLAKAT_ARTEN = {
     linie(c, ton(f.fg, 0.55), 1.5, [d, b], [a, e]);
     c.fillStyle = f.bg;
     c.fillRect(x + 4, y + 52, w - 8, 80);
-    setze(c, f.n, [x + 6, y + 54, w - 12, 30], { schrift: SCHRIFTEN.fett, farbe: f.fg, max: 26 });
+    setze(c, f.n, [x + 6, y + 54, w - 12, 30], { schrift: SCHRIFTEN.fett, farbe: f.fg, zeilen: 2, max: 26 });
     setze(c, f.s, [x + 10, y + 86, w - 20, 44], { schrift: SCHRIFTEN.klar, farbe: f.fg, zeilen: 3, max: 16 });
   },
   // Liste, vor jeder Zeile ein rotes Kreuz
@@ -328,7 +329,7 @@ function zacken(c, farbe, r) {
 /** Pappschild eines Fans: von Hand beschrieben, jedes ein wenig schief. stern: Farbe eines Sterns hinter der Schrift. */
 function pappe(c, [x, y, w, h], f) {
   grund(c, f.bg, [x, y, w, h]);
-  const k = hashString(f.t);
+  const k = hashString(f.deutsch ?? f.t);
   for (let i = 0; i < 9; i++) linie(c, ton(f.bg, dunkel(f.bg) ? 0.05 : -0.04), 2, [x + (i + 0.5) * (w / 9), y - 8], [x + (i + 0.5) * (w / 9), y + h + 8]);
   c.save();
   c.translate(x + w / 2, y + h / 2);
@@ -386,8 +387,8 @@ export const GRUNDFELDER = [...new Set(LAEDEN.map((f) => f.an)), ...ALTE_PLAKATE
 /** [Schlüssel, x, y, w, h, Zeichenfunktion (c, x, y, w, h, symbole)] je Aufschrift. */
 export const SCHILD_FELDER = [];
 /**
- * Je Gruppe (Ladenart, 'plakat', 'film', 'fan') die Felder, die sich dort abwechseln: { key, ort, en }. en: das Feld, das
- * außerhalb des deutschen Sprachraums an die Stelle von key tritt.
+ * Je Gruppe (Ladenart, 'plakat', 'film', 'fan') die Felder, die sich dort abwechseln: { key, ort, nurDeutsch }. nurDeutsch:
+ * Dieses Schild hängt nur, wo es auf Deutsch dasteht.
  */
 const GRUPPEN = new Map();
 {
@@ -395,28 +396,21 @@ const GRUPPEN = new Map();
   for (const [mass, { frei }] of Object.entries(PLAETZE)) {
     plaetze[mass] = frei.flatMap(([x, y, spalten, zeilen]) => Array.from({ length: spalten * zeilen }, (_, i) => [x + (i % spalten) * PLAETZE[mass].w, y + Math.floor(i / spalten) * PLAETZE[mass].h]));
   }
-  const setzeFeld = (gruppe, mass, key, ort, zeichne) => {
+  const setzeFeld = (gruppe, mass, key, { ort, nurDeutsch }, zeichne) => {
     const platz = plaetze[mass].shift();
     if (!platz) throw new Error(`Schilder-Atlas: kein Platz mehr für ${key} (${mass})`);
     SCHILD_FELDER.push([key, platz[0], platz[1], PLAETZE[mass].w, PLAETZE[mass].h, zeichne]);
     if (!GRUPPEN.has(gruppe)) GRUPPEN.set(gruppe, []);
-    GRUPPEN.get(gruppe).push({ key, ort });
+    GRUPPEN.get(gruppe).push({ key, ort, nurDeutsch });
   };
   // die Schilder von früher wechseln sich mit ab
   for (const an of new Set(LAEDEN.map((f) => f.an))) GRUPPEN.set(an, [{ key: an }]);
   GRUPPEN.set('plakat', ALTE_PLAKATE.map((key) => ({ key })));
   GRUPPEN.set('fan', ALTE_FANSCHILDER.map((key) => ({ key })));
-  LAEDEN.forEach((f, i) => setzeFeld(f.an, LANG.has(f.an) ? 'lang' : 'mittel', 'laden:' + i, f.ort, (c, x, y, w, h, symbole) => SCHILD_ARTEN[f.art ?? 'band'](c, [x, y, w, h], f, symbole)));
-  FILME.forEach((f, i) => setzeFeld('film', 'plakat', 'film:' + i, f.ort, (c, x, y, w, h) => PLAKAT_ARTEN[f.art ?? 'film'](c, [x, y, w, h], f)));
-  PLAKATE.forEach((f, i) => setzeFeld('plakat', 'plakat', 'plakat:' + i, f.ort, (c, x, y, w, h) => PLAKAT_ARTEN[f.art ?? 'bild'](c, [x, y, w, h], f)));
-  FANSCHILDER.forEach((f, i) => setzeFeld('fan', 'fan', 'fan:' + i, f.ort, (c, x, y, w, h) => pappe(c, [x, y, w, h], f)));
-  FANSCHILDER.forEach((f, i) => {
-    if (!f.en) return;
-    const key = 'fan:' + i;
-    const felder = GRUPPEN.get('fan');
-    setzeFeld('fan', 'fan', key + ':en', null, (c, x, y, w, h) => pappe(c, [x, y, w, h], { ...f, t: f.en }));
-    felder.find((g) => g.key === key).en = felder.pop().key; // (kein weiteres Schild, sondern dasselbe auf Englisch)
-  });
+  LAEDEN.forEach((f, i) => setzeFeld(f.an, LANG.has(f.an) ? 'lang' : 'mittel', 'laden:' + i, f, (c, x, y, w, h, symbole) => SCHILD_ARTEN[f.art ?? 'band'](c, [x, y, w, h], eintragWort(f), symbole)));
+  FILME.forEach((f, i) => setzeFeld('film', 'plakat', 'film:' + i, f, (c, x, y, w, h) => PLAKAT_ARTEN[f.art ?? 'film'](c, [x, y, w, h], eintragWort(f))));
+  PLAKATE.forEach((f, i) => setzeFeld('plakat', 'plakat', 'plakat:' + i, f, (c, x, y, w, h) => PLAKAT_ARTEN[f.art ?? 'bild'](c, [x, y, w, h], eintragWort(f))));
+  FANSCHILDER.forEach((f, i) => setzeFeld('fan', 'fan', 'fan:' + i, f, (c, x, y, w, h) => pappe(c, [x, y, w, h], eintragWort(f))));
 }
 
 /** Gruppe, aus der ein Grundfeld seine Aufschrift bekommt; film: Die Plakate am Kino kündigen Filme an. */
@@ -489,6 +483,7 @@ function vorneJeOrt() {
       if (v[i] >= 0) continue;
       const last = felder.map(() => 0);
       for (const [j, gewicht] of nachbarn[i]) if (v[j] >= 0) last[v[j]] += gewicht;
+      if (spracheVon(places[i]) !== 'de') felder.forEach((f, k) => f.nurDeutsch && (last[k] = Infinity));
       const wenig = Math.min(...last);
       const frei = last.flatMap((n, k) => (n === wenig ? [k] : []));
       v[i] = frei[hashString(gruppe + ' ' + places[i].key) % frei.length];
@@ -499,17 +494,18 @@ function vorneJeOrt() {
 }
 
 /**
- * Reihenfolge der Schilder einer Gruppe an einem Ort: die Fundstücke des Orts, das vordere, dann alle anderen.
- * Außerhalb des deutschen Sprachraums steht ein Fanschild auf Englisch da, wenn es das gibt.
+ * Reihenfolge der Schilder einer Gruppe an einem Ort: die Fundstücke des Orts, das vordere, dann alle anderen. Welche
+ * Sprache darauf steht, entscheidet das Blatt des Orts (schilder-sprachen.js).
  */
 export function schildReihe(place, gruppe) {
-  const felder = GRUPPEN.get(gruppe);
+  const alle = GRUPPEN.get(gruppe);
+  const felder = spracheVon(place) === 'de' ? alle : alle.filter((f) => !f.nurDeutsch);
   const key = place.key ?? place.name ?? 'Ort';
   const i = places.findIndex((p) => p.key === key);
   const rest = shuffle([...felder], mulberry32(hashString(`Schilder ${gruppe} ${key}`)));
   const zuerst = felder.filter((f) => f.ort && f.ort === key);
-  if (!zuerst.length && i >= 0) zuerst.push(felder[vorneJeOrt().get(gruppe)[i]]);
-  return [...zuerst, ...rest.filter((f) => !zuerst.includes(f))].map((f) => (f.en && !aufDeutsch(place) ? f.en : f.key));
+  if (!zuerst.length && i >= 0) zuerst.push(alle[vorneJeOrt().get(gruppe)[i]]);
+  return [...zuerst, ...rest.filter((f) => !zuerst.includes(f))].map((f) => f.key);
 }
 
 /**

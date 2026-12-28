@@ -14,6 +14,8 @@ import { FAR_LAYER } from '../farshadow.js';
 import { PAL, BACKSTEINE, REET } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, MARKT_FELD, SCHILD_FELDER } from './schilder.js';
+import { schildSprache, wort } from '../../aufschriften/sprachen.js';
+import { Schilderblaetter } from './schilder-sprachen.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
 import { css } from '../../models/piktogramme.js';
 import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, STOFFDACH, REETDACH, KUPPEL, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
@@ -315,7 +317,8 @@ function drawSymbol(ctx, x, y, w, h, kind) {
     ctx.fillStyle = c;
     ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
   };
-  const letter = (t, c, size = h * 0.66) => {
+  const letter = (text, c, size = h * 0.66) => {
+    const t = wort(text);
     ctx.fillStyle = c;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -435,7 +438,7 @@ function drawPoster(ctx, x, y, w, h, kind) {
     fest: ['#ffd98a', '#e5483a', 'Stadtfest', 'am Brunnen'],
     floh: ['#d8ecf5', '#3f6fa8', 'Flohmarkt', 'jeden Sonntag'],
     live: ['#3a3f47', '#fdfbf5', 'Mini Adam', 'heute LIVE!'],
-  }[kind];
+  }[kind].map(wort);
   ctx.fillStyle = P[0];
   ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
   ctx.fillStyle = P[1];
@@ -469,7 +472,8 @@ function drawPoster(ctx, x, y, w, h, kind) {
 }
 
 /** Pappschilder der Fans. */
-function drawFan(ctx, x, y, w, h, [a, b, bg, fg]) {
+function drawFan(ctx, x, y, w, h, texte) {
+  const [a, b, bg, fg] = texte.map(wort);
   ctx.fillStyle = bg;
   ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
   ctx.fillStyle = fg;
@@ -488,7 +492,7 @@ function drawFan(ctx, x, y, w, h, [a, b, bg, fg]) {
 
 const TINTE = '#3a3f47'; // Schrift der Fan-Schilder
 const NACHTBLAU = '#34466b';
-const S = (text, bg, fg, icon) => (ctx, x, y, w, h) => drawSign(ctx, x, y, w, h, { text, bg, fg, icon });
+const S = (text, bg, fg, icon) => (ctx, x, y, w, h) => drawSign(ctx, x, y, w, h, { text: wort(text), bg, fg, icon });
 // [Schlüssel, Breite, Höhe, Zeichenfunktion]; die Reihenfolge bestimmt die Lage im Atlas (Regalverfahren).
 const ATLAS_ITEMS = [
   // lange Ladenschilder
@@ -614,8 +618,9 @@ const drawers = new Map();
   }
 }
 
+const FELDER = [...cells];
 /** Alle Felder des Atlas: [Schlüssel, x, y, w, h] in Pixeln, samt dem Rand um jedes. */
-export const atlasFelder = () => [...cells].map(([key, c]) => [key, c.x - PAD, c.y - PAD, c.w + 2 * PAD, c.h + 2 * PAD]);
+export const atlasFelder = () => FELDER.map(([key, c]) => [key, c.x - PAD, c.y - PAD, c.w + 2 * PAD, c.h + 2 * PAD]);
 /** UV-Rechteck [u0, v0, u1, v1] eines Atlas-Felds (v0 = Unterkante). */
 export function atlasUV(key) {
   const c = cells.get(key);
@@ -814,24 +819,31 @@ export function* vorrechnen(g, schilder = true) {
   }
 }
 
+/** Das Feld Nummer i (in der Reihenfolge von atlasFelder) malen. */
+function maleFeld(ctx, i) {
+  const [key, c] = FELDER[i];
+  drawers.get(key)(ctx, c.x, c.y, c.w, c.h, ICONS);
+}
+// was zwischen und neben den Schildern liegt: Aus der Ferne mischt es sich in ihren Rand
+const ATLAS_GRUND = '#fdfbf5';
 let atlasTex = null;
 function atlasTexture() {
   if (atlasTex) return atlasTex;
   const cv = document.createElement('canvas');
   cv.width = cv.height = ATLAS;
   const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#fdfbf5';
+  ctx.fillStyle = ATLAS_GRUND;
   ctx.fillRect(0, 0, ATLAS, ATLAS);
-  for (const [key, c] of cells) {
+  const felder = atlasFelder().map(([, ...feld]) => feld);
+  felder.forEach(([x, y, w, h], i) => {
     ctx.save();
     ctx.beginPath();
-    ctx.rect(c.x - PAD, c.y - PAD, c.w + 2 * PAD, c.h + 2 * PAD);
+    ctx.rect(x, y, w, h);
     ctx.clip();
-    drawers.get(key)(ctx, c.x, c.y, c.w, c.h, ICONS);
+    maleFeld(ctx, i);
     ctx.restore();
-  }
+  });
   // im Linksverkehr dreht sich jedes Feld an seinem Platz zurück (schrift.js)
-  const felder = [...cells.values()].map((c) => [c.x - PAD, c.y - PAD, c.w + 2 * PAD, c.h + 2 * PAD]);
   atlasTex = schriftTextur(new THREE.CanvasTexture(cv), felder);
   atlasTex.colorSpace = THREE.SRGBColorSpace;
   atlasTex.anisotropy = 8;
@@ -900,6 +912,8 @@ export function cityCore(F) {
     // Bodenflecken: Material erst beim ersten Ort (siehe fleck), bis dahin nur die Regenstärke
     let fleck = null;
     let regen = 0;
+    // Scheiben, Rahmen und Schilder; map: der deutsche Atlas oder das Blatt einer anderen Sprache (schilder-sprachen.js)
+    const glanz = (map) => scheiben(fensterlicht(soften(F.std({ vertexColors: true, map, roughness: 0.42, metalness: 0, envMapIntensity: 0.8, ...FRONT }))));
     c = {
       F,
       // Schatten von den Vorderseiten: mit dem großen Bias der Sonne (≈ 0,2 m) bliebe sonst unter jedem Dachüberstand
@@ -907,7 +921,8 @@ export function cityCore(F) {
       // weich (curve.js): Kronen, Büsche und Figuren mit weichem Lichtübergang und Kantenlicht, Kontakt-AO am Fuß
       matte: weich(soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })), { aussen: true }),
       pluesch: plueschStoff(F),
-      glossy: scheiben(fensterlicht(soften(F.std({ vertexColors: true, map: atlasTexture(), roughness: 0.42, metalness: 0, envMapIntensity: 0.8, ...FRONT })))),
+      glossy: glanz(atlasTexture()),
+      blaetter: new Schilderblaetter({ groesse: ATLAS, grund: ATLAS_GRUND, felder: atlasFelder().map(([, ...feld]) => feld), zeichne: maleFeld, stoff: glanz }),
       water: waterMaterial(F, uWater, uShow),
       // Leuchtendes (Ampel, Lichterketten): ohne Licht und Schatten, damit es auch im Schatten leuchtet
       glow: F.basic({ vertexColors: true }),
@@ -945,7 +960,10 @@ export function cityCore(F) {
  * das Material unter key im Cache. Jeder Aufruf zählt einen Nutzer; gibt release() den letzten frei, gehen Material,
  * Textur und Leinwand (die Schilder jedes Orts, an dem der Stream vorbeikommt, blieben sonst bis zum Ende im Speicher).
  */
-export function textMaterial(core, key, w, h, draw, { side = THREE.FrontSide } = {}) {
+export function textMaterial(core, schluessel, w, h, draw, { side = THREE.FrontSide } = {}) {
+  // (an einem Ort im Ausland zeichnet draw seine Wörter in der Landessprache: aufschriften/sprachen.js wort)
+  const lang = schildSprache();
+  const key = lang === 'de' ? schluessel : schluessel + '|' + lang;
   let m = core.textMats.get(key);
   if (!m) {
     const cv = document.createElement('canvas');

@@ -25,7 +25,7 @@ import { camerasAlong } from './world/xxl/blitzer.js';
 import { Sky } from './world/sky.js';
 import { Scenery } from './world/scenery.js';
 import { CurveSigns, gridBusy, profileLayout } from './world/kit/curvesigns.js';
-import { naviLayout } from './world/xxl/towns.js';
+import { cityKit, naviLayout } from './world/xxl/towns.js';
 import { PopStand, POP_STAND } from './world/xxl/popstand.js';
 import { BUCHT } from './world/xxl/charge.js';
 import { Traffic } from './world/traffic.js';
@@ -573,6 +573,7 @@ function setSpiegel(on) {
   game.player.spiegel = on;
   sky.mirror = on;
   schriftSpiegeln(on);
+  cityKit().core.blaetter.hochladen();
 }
 function spiegelTick() {
   const tr = xxl.trip;

@@ -43,8 +43,8 @@ export function tafeln(plan) {
   function finde(p) {
     return p && plan.items.find((it) => it.name === p.name && it.x === p.x && it.z === p.z);
   }
-  const pfosten = LOKALE[plan.markt.laden]?.schild ?? (plan.markt.laden ? 'platzParken' : 'xmasParken');
-  const parken = finde({ ...bucht.schild, name: pfosten });
+  const schilder = plan.markt.laden ? [LOKALE[plan.markt.laden]?.schild ?? 'platzParken'] : ['xmasParken', 'xmasParkenPortugal', 'xmasParkenPolen'];
+  const parken = schilder.map((name) => finde({ ...bucht.schild, name })).find(Boolean);
   const p = parken ? raster(parken, [parken.name === 'platzParkenEd' ? 3.44 : 3.28, 0.32, 0.32, 0.05]) : null;
   const dach = finde(huetten[0]);
   if (plan.markt.laden) {
@@ -56,10 +56,11 @@ export function tafeln(plan) {
     };
   }
   const tafel = finde(schild);
-  const gifhorn = tafel?.name === 'xmasSchildGifhorn';
+  // (Mitte und halber Abstand der Zeilen: „WEIHNACHTSMARKT“ hat eine, Gifhorn drei, der Markt in Polen zwei)
+  const [mitte, zeile] = { xmasSchildGifhorn: [5.97, 0.72], xmasSchildPolen: [5.76, 0.55] }[tafel?.name] ?? [5.85, 0.23];
   return {
     parken: p,
-    tafel: tafel && raster(tafel, [gifhorn ? 5.97 : 5.85, tafel.fp.hw * 0.8, gifhorn ? 0.72 : 0.23, 0.068]),
+    tafel: tafel && raster(tafel, [mitte, tafel.fp.hw * 0.8, zeile, 0.068]),
     dach: raster(dach, ZEICHEN[dach.name.replace(/Warm$/, '')]),
   };
 }
@@ -69,7 +70,7 @@ export function koerper(plan, info) {
     const { name, fp, y } = it;
     const art = info(name).kind;
     // Ein Lichterbogen ist kein Brett bis zum Asphalt. Seine beiden Masten stehen im Plan.
-    const boden = name === 'xmasBogen' ? 4.7 : name === 'xmasSchildGifhorn' ? 4.9 : name.startsWith('xmasSchild') ? 5.3 : 0;
+    const boden = name === 'xmasBogen' ? 4.7 : /^xmasSchild(Gifhorn|Polen)$/.test(name) ? 4.9 : name.startsWith('xmasSchild') ? 5.3 : 0;
     return { it, fp: art === 'lamp' ? fp.thin ?? fp : fp, unten: y + boden, oben: y + fp.h };
   });
 }

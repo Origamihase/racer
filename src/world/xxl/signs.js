@@ -15,6 +15,8 @@ import { cityKit } from './towns.js';
 import { buildAutomat } from '../../models/kaugummiautomat.js';
 import { STREET } from '../kit/layout.js';
 import { schriftTextur, schriftFeld, sammleFelder } from '../../schrift.js';
+import { spracheBei } from './landessprache.js';
+import { inSprache, wort } from '../../aufschriften/sprachen.js';
 
 const FONT = '"DIN Alternate", "Arial Narrow", Arial, sans-serif';
 const BLUE = '#1452a8';
@@ -166,18 +168,18 @@ function boardTexture(b, wM, hM, k = 1) {
   }
   ctx.fillStyle = WHITE;
   ctx.font = `bold ${Math.round(headH * 0.62)}px ${FONT}`;
-  fitText(ctx, b.head, hx, pad - 6 + headH / 2, w - pad - hx);
+  fitText(ctx, wort(b.head), hx, pad - 6 + headH / 2, w - pad - hx);
   let y = pad + headH + rowH / 2;
   for (const r of b.rows) {
     let x = pad + 4;
-    if (r.road) x += shield(ctx, r.road, r.kind, x, y, rowH * 0.74) + 18;
+    if (r.road) x += shield(ctx, wort(r.road), r.kind, x, y, rowH * 0.74) + 18;
     else if (r.kind === 'park') {
       plugBox(ctx, x, y - rowH * 0.37, rowH * 0.74);
       x += rowH * 0.74 + 18;
     }
     ctx.fillStyle = WHITE;
     ctx.font = `bold ${Math.round(rowH * 0.66)}px ${FONT}`;
-    fitText(ctx, r.text, x, y + 2, w - pad - x);
+    fitText(ctx, wort(r.text), x, y + 2, w - pad - x);
     y += rowH;
   }
   ctx.font = `bold ${Math.round(rowH * 0.66)}px ${FONT}`;
@@ -199,8 +201,8 @@ function parkTexture(name, dist, wM, hM) {
   plugBox(ctx, pad, pad, ps);
   ctx.fillStyle = WHITE;
   ctx.font = `bold ${Math.round(0.36 * PX)}px ${FONT}`;
-  fitText(ctx, 'Ladepark', pad + ps + 24, pad + ps / 2 + 2, w - pad * 2 - ps - 24);
-  const place = name.replace(/^Ladepark /, '');
+  fitText(ctx, wort('Ladepark'), pad + ps + 24, pad + ps / 2 + 2, w - pad * 2 - ps - 24);
+  const place = wort(name.replace(/^Ladepark /, ''));
   ctx.font = `bold ${Math.round(0.4 * PX)}px ${FONT}`;
   fitText(ctx, place, pad + 4, pad + ps + 0.38 * PX, w - pad * 2 - 8);
   ctx.font = `bold ${Math.round(0.3 * PX)}px ${FONT}`;
@@ -220,7 +222,7 @@ function postTexture(texts, wM, hM) {
   plugBox(ctx, (w - ps) / 2, 22, ps);
   ctx.fillStyle = WHITE;
   ctx.font = `bold ${Math.round(0.19 * PX)}px ${FONT}`;
-  fitText(ctx, texts[0], w / 2, 22 + ps + 0.15 * PX, w - 40, 'center');
+  fitText(ctx, wort(texts[0]), w / 2, 22 + ps + 0.15 * PX, w - 40, 'center');
   ctx.font = `bold ${Math.round(0.17 * PX)}px ${FONT}`;
   fitText(ctx, texts[1], w / 2, h - 22 - 0.1 * PX, w - 40, 'center');
   return toTexture(c);
@@ -247,7 +249,7 @@ function steleTexture(texts, wM, hM) {
   ctx.fillStyle = WHITE;
   ctx.strokeStyle = WHITE;
   ctx.font = `bold ${Math.round(0.15 * PX)}px ${FONT}`;
-  fitText(ctx, texts[1], w / 2, h - pad - foot + 0.12 * PX, w - 2 * pad, 'center');
+  fitText(ctx, wort(texts[1]), w / 2, h - pad - foot + 0.12 * PX, w - 2 * pad, 'center');
   const ay = h - pad - 0.2 * PX;
   ctx.lineWidth = 0.07 * PX;
   ctx.lineCap = 'round';
@@ -270,7 +272,7 @@ function steleTexture(texts, wM, hM) {
   ctx.translate(w / 2, (top + bottom) / 2);
   ctx.rotate(-Math.PI / 2);
   ctx.font = `bold ${Math.round(0.5 * PX)}px ${FONT}`;
-  fitText(ctx, texts[0], 0, 4, bottom - top, 'center');
+  fitText(ctx, wort(texts[0]), 0, 4, bottom - top, 'center');
   ctx.restore();
   return toTexture(c);
 }
@@ -291,7 +293,7 @@ function tableTexture(rows, wM, hM) {
     ctx.font = `bold ${Math.round(Math.min(rowH * 0.64, 0.4 * PX))}px ${FONT}`;
     const kw = fitText(ctx, r.km + ' km', w - pad, y, w * 0.3, 'right');
     ctx.font = `bold ${Math.round(Math.min(rowH * 0.64, 0.4 * PX))}px ${FONT}`;
-    fitText(ctx, r.name, pad + 6, y, w - 2 * pad - kw - 30);
+    fitText(ctx, wort(r.name), pad + 6, y, w - 2 * pad - kw - 30);
   });
   return toTexture(c);
 }
@@ -306,7 +308,7 @@ function exitTexture(wM, hM) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = WHITE;
   ctx.font = `bold ${Math.round(h * 0.42)}px ${FONT}`;
-  fitText(ctx, 'Ausfahrt', 28, h / 2 + 2, w - 28 - h * 0.95);
+  fitText(ctx, wort('Ausfahrt'), 28, h / 2 + 2, w - 28 - h * 0.95);
   // Pfeil
   const ax = w - h * 0.62;
   const ay = h * 0.6;
@@ -339,7 +341,7 @@ function aufTexture(road, towards, wM, hM) {
   pictogram(ctx, 'ausfahrt', pad + sh + 14, h * 0.32 - h * 0.15, h * 0.3);
   ctx.fillStyle = WHITE;
   ctx.font = `bold ${Math.round(h * 0.26)}px ${FONT}`;
-  fitText(ctx, towards, pad, h * 0.72, w - 2 * pad - h * 0.3);
+  fitText(ctx, wort(towards), pad, h * 0.72, w - 2 * pad - h * 0.3);
   // Pfeil geradeaus rechts unten
   const ax = w - pad - h * 0.1;
   ctx.strokeStyle = WHITE;
@@ -365,7 +367,7 @@ function townTexture(name, end, wM, hM) {
   plate(ctx, w, h, YELLOW, INK, 7);
   ctx.textBaseline = 'middle';
   ctx.fillStyle = INK;
-  const lines = splitName(name);
+  const lines = splitName(wort(name));
   const lh = (h - 60) / lines.length;
   const size = Math.round(Math.min(lh * 0.7, h * 0.36));
   lines.forEach((ln, i) => {
@@ -480,7 +482,7 @@ function layout0(e) {
     case 'ladestele':
       return { w: CHARGE.stele.w, h: CHARGE.stele.h, y: CHARGE.stele.y, posts: [0] };
     default: {
-      const two = splitName(e.texts[0]).length > 1;
+      const two = splitName(inSprache(spracheBei(e), () => wort(e.texts[0]))).length > 1;
       return { w: 1.55, h: two ? 1.15 : 0.92, y: 1.3, posts: [-0.5, 0.5] };
     }
   }
@@ -491,6 +493,10 @@ function layout0(e) {
  * Schriftfelder zurück (die Pfeile zeigen im Bild zur linken Ausfahrt), alle anderen Tafeln ganz.
  */
 function textureOf(e, L) {
+  return inSprache(spracheBei(e), () => tafelTextur(e, L));
+}
+
+function tafelTextur(e, L) {
   if (e.kind !== 'vorweg' && e.kind !== 'ausfahrt') return schriftTextur(zeichne(e, L));
   let t = null;
   const zellen = sammleFelder(() => (t = zeichne(e, L)));
@@ -517,6 +523,9 @@ function zeichne(e, L) {
       return townTexture(e.texts[0], e.kind === 'ortsende', L.w, L.h);
   }
 }
+
+/** Die Textur der Tafel zum Eintrag e, wie sie dort steht (tools/landessprache-test.mjs). */
+export const tafelBild = (e) => textureOf(e, layout(e));
 
 /** Arten, die diese Klasse selbst baut (die übrigen stehen nur im Log). */
 const BUILDS = new Set(['vorweg', 'tafel', 'ladepark', 'ausfahrt', 'auffahrt', 'ort', 'ortsende', 'ladesaeule', 'ladestele', 'blitzer', 'kaugummi']);
@@ -653,7 +662,7 @@ export class Signs {
    * heranfahrenden Wagen. Die Ziehung (scenes/kaugummi.js) findet ihn über automat(key).
    */
   buildAutomat(e) {
-    const A = buildAutomat(e.automat);
+    const A = buildAutomat(e.automat, spracheBei(e));
     A.group.position.set(e.x, STREET.top, -e.s);
     return { entry: e, frame: e.frame, group: A.group, mat: null, automat: A };
   }

@@ -208,7 +208,7 @@ if (!nur || 'carVanSurf'.includes(nur)) {
 // FREI: Einkaufswagen ohne Gestell (der Markt steht in keinem Ort), Container zwischen den Riegeln des Hochregals
 // (die verdecken die Lücke), Leuchten an Seilen, die nicht gezeichnet sind, und Wagenkästen ohne Boden, 5 cm über ihren
 // Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort nichts, was sie trägt).
-const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post', 'xmasBogen', 'xmasSchild', 'xmasSchildNuernberg', 'xmasSchildGifhorn', 'stromleitung']);
+const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post', 'xmasBogen', 'xmasSchild', 'xmasSchildNuernberg', 'xmasSchildGifhorn', 'xmasSchildPortugal', 'xmasSchildPolen', 'stromleitung']);
 // Auch diese Teile mitmessen, damit eine neue Lücke nicht unbegrenzt groß werden kann.
 // Größte freie Ausdehnung in Metern im 12,5-cm-Raster von schwebt.
 const FREI = new Map([

@@ -36,7 +36,7 @@ const huetteVon = (name, markt) => name + (markt.schnee ? '' : 'Warm');
  * entstünden am ersten Markt einer Fahrt zwei Dutzend neue auf einmal.
  */
 export const marktBausteine = (markt) => (markt.laden ? ladenBausteine(markt) : [
-  ...HUETTEN.map((name) => huetteVon(name, markt)), 'xmasTree', 'xmasTisch', markt.schild, 'xmasMast', 'xmasBogen', 'xmasLichtmast', 'xmasParken',
+  ...HUETTEN.map((name) => huetteVon(name, markt)), 'xmasTree', 'xmasTisch', markt.schild, 'xmasMast', 'xmasBogen', 'xmasLichtmast', markt.parken,
   ...WIRTE, ...(markt.warm ? [...GAESTE_WARM, ...AM_TISCH_WARM] : [...GAESTE, ...AM_TISCH]), ...(markt.bucht ? BUCHT_AUTOS : []), ...markt.extra,
 ]);
 
@@ -218,7 +218,7 @@ export function planMarkt(plan, markt, h) {
   const stoert = kettenImWeg(plan.items, { infoOf, aabb, touches, top, sx, len: strasse.len });
   const freigehalten = (h.ketten ?? []).flatMap((u) => mx.map((x) => huelleBei(KETTE.mast, x, u)));
   stoert.unten.push(...freigehalten);
-  const parken = bucht && buchtPlan(plan, bucht, { platz, h, schild: 'xmasParken', kleid, unten: stoert.unten, gehalten: h.ketten ? freigehalten : null });
+  const parken = bucht && buchtPlan(plan, bucht, { platz, h, schild: markt.parken, kleid, unten: stoert.unten, gehalten: h.ketten ? freigehalten : null });
   /** Die beiden Masten einer Kette bei u. */
   const masten = (u) => mx.map((x) => add('xmasLichtmast', x, top, -u, 0));
   const boegen = h.ketten ?? kettenStellen({

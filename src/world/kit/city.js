@@ -23,6 +23,7 @@ import { lebenPlanen, tageszeit } from './stadtleben.js';
 import { vorstadtLeben } from './vorstadt-leben.js';
 import { standwagen } from './standwagen.js';
 import { schildwahl } from './schilder.js';
+import { inSprache, spracheVon } from '../../aufschriften/sprachen.js';
 import { planVorstadt } from './vorstadt-plan.js';
 import { amStueck, inHuelle, ohneWurf } from '../../util.js';
 import { planOrt, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
@@ -365,6 +366,8 @@ export function createCityKit(F, { bend = null } = {}) {
      * Zielbrunnen, versteckt: nur in einer Folge mit ihm, scenes/tv.js); mit plan.river group.river
      * (Wasser, Kaimauern und Straßenbrücke, river.js); group.schilder, welche Aufschrift wo hängt (schilder.js
      * schildwahl: [{ it, feld, lage }], vollständig, sobald keine Fernfassung mehr fehlt).
+     * land: { cc, key } des Orts, dessen Sprache auf den Schildern steht (Ladeparks, Terminals und Vorstädte haben selbst
+     * kein Land); ohne: der Ort des Plans.
      * lazy: die verschmolzenen Stücke und die Wahrzeichen entstehen erst mit group.step() (eines je Aufruf, zuerst
      * alle Fernfassungen, dann die nahen vom Ortsbeginn an; true, solange noch etwas fehlt; group.pending zählt den
      * Rest, group.pendingFar die fehlenden Fernfassungen): eine Großstadt braucht am Stück über 100 ms. group.stueck()
@@ -373,20 +376,34 @@ export function createCityKit(F, { bend = null } = {}) {
      */
     buildTown: (plan, opts) => amStueck(kit.ortsBau(plan, opts)),
     /** buildTown als Generator, in Teilen (xxl/raten.js). Bricht man ihn ab (return), ist frei, was er schon angelegt hatte. */
-    *ortsBau(plan, opts) {
+    *ortsBau(plan, opts = {}) {
       const root = new THREE.Group();
       let steht = false;
       try {
-        yield* kit.aufbau(root, plan, opts);
+        // Was auf den Schildern steht, richtet sich nach dem Land (aufschriften/sprachen.js), auch in den späteren Stücken
+        const sprache = spracheVon(opts.land ?? plan.place);
+        const inLandessprache = (fn) => inSprache(sprache, fn);
+        yield* inHuelle(inLandessprache, kit.aufbau(root, plan, { ...opts, sprache }));
+        const { stueck, step } = root;
+        root.stueck = () => inHuelle(inLandessprache, stueck());
+        root.step = () => inLandessprache(step);
         steht = true;
         return root;
       } finally {
         if (!steht) release(root);
       }
     },
-    /** Der Ort zu plan in root (buildTown), in Teilen. */
-    *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false, grad = 17, uhr = 840, laub } = {}) {
+    /** Der Ort zu plan in root (buildTown), in Teilen; sprache: die der Schilder, in ihr läuft er auch (ortsBau). */
+    *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false, grad = 17, uhr = 840, laub, sprache = 'de' } = {}) {
       root.name = 'Ort ' + plan.place.name;
+      // Wo kein Deutsch gesprochen wird, hängen die Schilder in der Landessprache: Das Blatt dazu ist fertig, ehe das erste
+      // Haus dasteht (schilder-sprachen.js), und gehört dem Ort, bis er abgebaut wird
+      const blatt = sprache === 'de' ? null : core.blaetter.nimm(sprache);
+      if (blatt) {
+        root.userData.unref = () => core.blaetter.lass(blatt);
+        yield* core.blaetter.malen(blatt);
+      }
+      const aufsBlatt = () => blatt && root.traverse((o) => o.material === core.glossy && (o.material = blatt.stoff));
       const winter = winterbeet(grad, plan.place.lat);
       // je Stück ein Auftrag; was in Teilen geht, gibt einen Generator zurück (root.stueck)
       const farJobs = [];
@@ -663,6 +680,7 @@ export function createCityKit(F, { bend = null } = {}) {
       root.stueck = function* () {
         const bau = jobs[0]?.();
         if (bau) yield* bau;
+        aufsBlatt();
         jobs.shift();
         root.pending = jobs.length;
         root.pendingFar = Math.max(0, jobs.length - nearJobs.length);
@@ -691,6 +709,7 @@ export function createCityKit(F, { bend = null } = {}) {
         padBounds(g);
         root.fans.add(g);
       }
+      aufsBlatt();
       yield;
       // carU: Ort des Wagens längs der Straße (m ab Ortsbeginn), auge: wo die Kamera steht (leben.js lebenRaten): Die
       // Menschen vor ihr sind am genauesten gezeichnet

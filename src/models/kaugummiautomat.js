@@ -9,6 +9,8 @@
 // Kammer), sind eigene Netze; alles andere ist je Material zu einem Netz verschmolzen (wenige Zeichenaufrufe).
 import * as THREE from 'three';
 import { schriftTextur } from '../schrift.js';
+import { ohneWurf } from '../util.js';
+import { centWort, inSprache, wort } from '../aufschriften/sprachen.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
@@ -150,28 +152,33 @@ function drawLabel(ctx, kind, [x0, y0, w, h]) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.font = 'bold 30px Arial, "Liberation Sans", sans-serif';
-  ctx.fillText(`${Math.round(K.preis * 100)} Cent`, x0 + w / 2, y0 + 33);
+  ctx.fillText(centWort(Math.round(K.preis * 100)), x0 + w / 2, y0 + 33);
   ctx.fillStyle = '#222';
   ctx.font = 'bold 19px Arial, "Liberation Sans", sans-serif';
-  ctx.fillText(K.name, x0 + w / 2, y0 + 56, w - 12);
+  ctx.fillText(wort(K.name), x0 + w / 2, y0 + 56, w - 12);
   ctx.strokeStyle = '#999';
   ctx.lineWidth = 2;
   ctx.strokeRect(x0 + 1, y0 + 1, w - 2, h - 2);
 }
 
-let atlasTex = null;
-function atlas() {
+const atlanten = new Map(); // je Sprache der Schilder (aufschriften/sprachen.js)
+function atlas(lang) {
+  let atlasTex = atlanten.get(lang);
   if (atlasTex) return atlasTex;
   const c = document.createElement('canvas');
   c.width = ATLAS.w;
   c.height = ATLAS.h;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#777';
-  ctx.fillRect(0, 0, ATLAS.w, ATLAS.h);
-  for (const k of KINDS) {
-    drawWindow(ctx, k, winRect(k));
-    drawLabel(ctx, k, labelRect(k));
+  // (die Fenster sind überall dieselben und teuer: das nächste Blatt nimmt sie vom deutschen)
+  if (lang !== 'de') ctx.drawImage(atlas('de').image, 0, 0);
+  else {
+    ctx.fillStyle = '#777';
+    ctx.fillRect(0, 0, ATLAS.w, ATLAS.h);
+    for (const k of KINDS) drawWindow(ctx, k, winRect(k));
   }
+  inSprache(lang, () => {
+    for (const k of KINDS) drawLabel(ctx, k, labelRect(k));
+  });
   // Dachschild: weiß mit roter Schrift
   const [rx, ry, rw, rh] = ATLAS.roof;
   ctx.fillStyle = '#f6f3ea';
@@ -180,11 +187,12 @@ function atlas() {
   ctx.font = 'bold italic 50px Arial, "Liberation Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Kaugummi', rx + rw / 2, ry + rh / 2 + 3);
+  ctx.fillText(inSprache(lang, () => wort('Kaugummi')), rx + rw / 2, ry + rh / 2 + 3, rw - 16);
   // Linksverkehr: die Schilder drehen sich an ihrem Platz zurück (schrift.js)
   atlasTex = schriftTextur(new THREE.CanvasTexture(c), [...KINDS.map((k) => labelRect(k)), ATLAS.roof]);
   atlasTex.colorSpace = THREE.SRGBColorSpace;
   atlasTex.anisotropy = 8;
+  atlanten.set(lang, atlasTex);
   return atlasTex;
 }
 
@@ -200,6 +208,14 @@ function printPlane(w, h, rect, x, y, z) {
   return g;
 }
 
+const druck = (lang) => W.std({ map: atlas(lang), roughness: 0.22, metalness: 0.05 });
+/** Material der bedruckten Teile mit Schildern in der Sprache lang, je Sprache einmal. */
+function druckIn(lang) {
+  const { print } = parts();
+  if (!print.has(lang)) print.set(lang, ohneWurf(() => druck(lang)));
+  return print.get(lang);
+}
+
 let shared = null;
 function parts() {
   if (shared) return shared;
@@ -207,7 +223,7 @@ function parts() {
   const chrome = W.std({ color: 0xd2d6da, metalness: 0.85, roughness: 0.28, glanz: true });
   const zinc = W.std({ color: 0x9aa1a6, metalness: 0.6, roughness: 0.5, glanz: true });
   const dark = W.std({ color: 0x141414, roughness: 0.8 });
-  const print = W.std({ map: atlas(), roughness: 0.22, metalness: 0.05 });
+  const print = new Map([['de', druck('de')]]);
   const paint = {};
   for (const [k, c] of Object.entries(GEHAEUSE)) paint[k] = W.std({ color: c, metalness: 0.35, roughness: 0.38 });
   // Drehgriff: Nabe und Griffbalken (dreht um z), Klappe: hängt an ihrer Oberkante (dreht um x)
@@ -234,10 +250,10 @@ function ballMat(f) {
 }
 
 /**
- * Baut den Automaten a (automatOf in kaugummi.js). Ergebnis: { group, kammer(i) → { x, knob (Mesh), flap (Mesh),
+ * Baut den Automaten a (automatOf in kaugummi.js), seine Schilder in der Sprache lang. Ergebnis: { group, kammer(i) → { x, knob (Mesh), flap (Mesh),
  * front: z der Front, y: Unterkante }, ball(i, f, caps) → Mesh in der Ausgabe von Kammer i, breite, hoehe }.
  */
-export function buildAutomat(a) {
+export function buildAutomat(a, lang = 'de') {
   const P = parts();
   const T = TEIL;
   const n = a.kammern.length;
@@ -288,7 +304,7 @@ export function buildAutomat(a) {
     geo.zinc.push(new THREE.SphereGeometry(0.031, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(px, postH, -d / 2 - 0.045));
     for (const sy of [y0 + 0.12, y0 + h - 0.1]) geo.zinc.push(new THREE.CylinderGeometry(0.036, 0.036, 0.03, 16).translate(px, sy, -d / 2 - 0.045));
   }
-  const mats = { paint: P.paint[a.farbe] || P.paint.rot, chrome: P.chrome, zinc: P.zinc, dark: P.dark, print: P.print };
+  const mats = { paint: P.paint[a.farbe] || P.paint.rot, chrome: P.chrome, zinc: P.zinc, dark: P.dark, print: druckIn(lang) };
   for (const [k, list] of Object.entries(geo)) {
     if (!list.length) continue;
     const g = merge(list);

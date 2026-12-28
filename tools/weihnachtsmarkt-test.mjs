@@ -64,7 +64,7 @@ const ok = (c, msg) => {
 };
 const city = createCityKit(W);
 const HUETTE = /^xmas(Gluehwein|Lebkuchen|Sterne|Mandeln)(Warm)?$/;
-const STRASSE = /^xmas(Bogen|Lichtmast|Parken)$/; // was am Bordstein steht, nicht auf dem Platz
+const STRASSE = /^xmas(Bogen|Lichtmast|Parken\w*)$/; // was am Bordstein steht, nicht auf dem Platz
 const BODEN = /^(pavement|plaza|lawn)/;
 
 // --- 1. Orte und Kalender --------------------------------------------------------------------------------------------
@@ -336,7 +336,7 @@ for (const key of orte) {
     amGasse += gassen.some(([a, q]) => a < B.u1 + 12 && q > B.u1) ? 1 : 0;
     // davor das Parkschild
     const anfang = davor.length ? von(davor[0]) : B.u0;
-    const parken = neu.filter((it) => it.name === 'xmasParken');
+    const parken = neu.filter((it) => it.name === marktOf(p).parken);
     ok(parken.length === 1 && parken[0].x - parken[0].fp.hw > STREET.curbR + 0.2 && parken[0].x + parken[0].fp.hw < BUCHT_RAND && anfang + parken[0].z > 0.3 && anfang + parken[0].z < 2.6, `${wo}: ${parken.length} Parkschilder, ${parken.map((it) => (anfang + it.z).toFixed(1))} m vor dem ersten Auto`);
     // die Hütte, an der Mini Adam einkauft: vorn frei, wo er auf seiner Kiste steht und wo die Kamera hinschaut
     const kauf = H.find((it) => it.x === M.huetten[0].x && it.z === M.huetten[0].z);
