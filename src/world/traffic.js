@@ -496,6 +496,15 @@ export class Traffic {
     return this.cars.some((c) => c.weg);
   }
 
+  /**
+   * Hat Mini Adam erst weit hinter der Ladesäule gehalten, steht der Hintermann womöglich schon
+   * im Rückweg. Mit dem Bremsweg bis zum Stand rechnen, dazu ein Bild Reaktionszeit (15 Hz).
+   */
+  imRueckweg(s, bis) {
+    return this.cars.filter((c) => c.weg && c.s < s &&
+      c.s + c.len / 2 + c.speed / 15 + c.speed ** 2 / (2 * FAHRER.sicher) > bis);
+  }
+
   /** Wer auf unserer Straße hinter sPlayer fährt und für den fort(c) gilt, ist weg: Dort läuft eine Szene (main/fahrt.js). */
   hinterFrei(sPlayer, fort) {
     this.cars = this.cars.filter((c) => {

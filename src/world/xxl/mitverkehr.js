@@ -15,7 +15,9 @@
 import { J, PROFILES } from '../../game/trip.js';
 import { ROAD } from '../../textures.js';
 import { smoothstep } from '../../util.js';
-import { buchtOf, squareOf } from './plan.js';
+import { PARK, POST } from '../../map/parks.js';
+import { ladeGrenze, linksBucht } from './charge.js';
+import { buchtOf, POST_ZONE, squareOf } from './plan.js';
 import { parkZiel } from './parkfahrt.js';
 import { schrankeOf } from './schranke.js';
 
@@ -32,6 +34,7 @@ export class UnsereStrasse {
   /** @param {object} xxl die Welt (world.js XxlWorld): ihre Fahrt trip, die Scherungen shear und die Orte towns */
   constructor(xxl) {
     this.xxl = xxl;
+    this.ladeHalt = null; // stop.js, bis der Wagen nach dem Laden wieder ganz in der Spur ist
   }
 
   /**
@@ -118,7 +121,20 @@ export class UnsereStrasse {
    * world.hold im Ort, und die freie Strecke fürs Zurücksetzen bleibt dieselbe.
    */
   rangierHalt(P) {
+    if (this.ladeHalt !== null) return this.ladeHalt;
     const sec = this.abschnitt(P.s);
+    if (sec && !sec.charged && !sec.start && P.speed < 12) {
+      const post = sec.kind === 'park' ? PARK : sec.postS !== undefined ? sec.postAt || POST : null;
+      const u = P.s - sec.s0;
+      if (post && u >= post.u - POST_ZONE.back && u <= post.halt + POST_ZONE.ahead) {
+        // Von 20 m vor bis 16 m hinter der Bucht wächst die Lücke je Meter um 38 cm.
+        // Von 6 bis 12 m/s nimmt der Zuschlag wieder ab. Auch bei langsamer Vorbeifahrt
+        // muss der Hintermann weiterrollen.
+        const bis = ladeGrenze(post.u, linksBucht(sec), P);
+        const platz = Math.min(36, Math.max(0, u - bis + 20)) * 0.38;
+        return P.s - P.len / 2 - platz * (1 - smoothstep(6, 12, P.speed));
+      }
+    }
     const b = buchtOf(sec);
     if (!b || P.s < b.s0) return Infinity;
     const ziel = parkZiel(b);
