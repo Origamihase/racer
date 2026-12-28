@@ -189,7 +189,7 @@ const GEHT = {
 /** Plätze, die es nur in der Szene gibt. */
 Object.assign(PLATZ, {
   tischWeg: [TISCH.x + 0.24, TISCH.y, TISCH.z + 0.04, 1.25, 'sitzt'],
-  tischSpiegel: [TISCH.x + 0.03, TISCH.y, TISCH.z + 0.2, Math.PI - 0.15, 'steht'],
+  tischSpiegel: [TISCH.x - 0.2, TISCH.y, TISCH.z + 0.1, 1.9, 'sitzt'],
   beimVorn: [-0.24, CAFE.boden, 1.36, 0.5, 'sitzt'],
   bodenVorn: [-0.42, CAFE.boden, 1.42, -0.6, 'sitzt'],
 });
@@ -223,10 +223,11 @@ function katzen(R, tut, ts) {
       // Der Inhaber hebt sie hoch und legt sie Mini Adam auf den Rücken
       const auf = tut === 'uebergabe' ? smoothstep(1.6, 2.3, ts) : 1;
       const hoch = tut === 'uebergabe' ? smoothstep(0.35, 1.1, ts) : 1;
-      const s = vonAdam(0.07, lerp(0.46, 0.4, E.phi / BEUGT), -0.19 + 0.03 * (E.phi / BEUGT));
+      // (aufrecht liegt sie auf seiner rechten Schulter, ihr Kopf neben seinem)
+      const s = vonAdam(lerp(-0.1, 0.07, E.phi / BEUGT), lerp(0.46, 0.4, E.phi / BEUGT), -0.19 + 0.03 * (E.phi / BEUGT));
       const v = PLATZ.beimVorn;
       root.position.set(lerp(lerp(v[0], -0.1, hoch), s.x, auf), lerp(lerp(v[1], 0.92, hoch), s.y, auf) + 0.12 * Math.sin(auf * Math.PI), lerp(lerp(v[2], 1.3, hoch), s.z, auf));
-      root.rotation.y = dreh(v[3], E.adam.root.rotation.y + Math.PI / 2, auf);
+      root.rotation.y = dreh(v[3], E.adam.root.rotation.y - Math.PI / 2, auf);
       kat.haltung(hoch < 0.15 ? 'sitzt' : 'liegt');
       ziel = kam;
       if (tut === 'strahlt') o.zu = smoothstep(1.2, 1.5, ts);
@@ -262,7 +263,8 @@ function katzen(R, tut, ts) {
       }
     }
     // wohin sie schaut und was sie dabei macht
-    if (k0(tut, 'zeigtChat', 'alleDa', 'spiegelt') && tut !== 'spiegelt') ziel = kam;
+    // (beim Warten auf die Wahl schauen alle in die Kamera)
+    if (R.phase === 'wahl' || k0(tut, 'zeigtChat', 'alleDa', 'gurkeEgal', 'gurkeSchlaeft', 'schlange', 'empfiehlt', 'winkt')) ziel = kam;
     if (name === 'rot') {
       if (tut === 'schnuppert') ziel = vonAdam(0.13, 0.62, 0.24).toArray();
       if (tut === 'bittet' || tut === 'erklaert') ziel = Math.sin(ts * 1.2) > 0.2 ? gesicht : [-2, 0.6, 3];
@@ -280,8 +282,10 @@ function katzen(R, tut, ts) {
       if (tut === 'spiegelt') {
         o.pfote = pfoteHoch(ts);
         o.schief = 0.4 * kopfSchief(ts);
-        ziel = gesicht;
+        // (halb zu ihm, halb zur Kamera)
+        ziel = [0.05, 1.0, -0.16];
       }
+      if (tut === 'winkt') o.pfote = smoothstep(0.2, 0.5, ts) * (0.86 + 0.14 * Math.sin(t * 9));
       if (tut === 'frisst') ziel = vonAdam(-0.05, 0.5, 0.35).toArray();
     }
     if (tut === 'chillt' && name !== 'schwarz') o.zu = smoothstep(0.6, 1.4, ts - KATZEN.indexOf(name) * 0.12);

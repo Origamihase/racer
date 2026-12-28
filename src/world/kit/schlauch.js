@@ -1,5 +1,5 @@
-// Weiche Körper aus einem Stück: ein Netz aus Ringen (haut) und ein Schlauch entlang einer Bahn (schlauch). Damit sind die Katzen in
-// München (katze.js) und der Bulle mit den Cowboyhüten in Fort Worth (bulle.js) gebaut.
+// Weiche Körper aus einem Stück: ein Netz aus Ringen (haut) und ein Schlauch entlang einer Bahn (schlauch). Damit ist der Bulle mit den
+// Cowboyhüten in Fort Worth (bulle.js) gebaut.
 import * as THREE from 'three';
 
 const TAU = Math.PI * 2;
