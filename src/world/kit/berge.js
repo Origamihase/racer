@@ -8,6 +8,7 @@
 // sich in Teilen (Generatoren, citycore.js vorbauen): Nach jedem yield darf das Bild weiterlaufen. Die Höhen werden einmal
 // am Gitter gerechnet, Bäume und Wege lesen sie aus dem fertigen Netz ab. Streuung kommt aus dem Ort (wurfAn), nie aus der
 // Zufallsfolge des Spiels.
+import { HANG, RINDE } from '../../curve.js';
 import { inHuelle } from '../../util.js';
 import { PAL, wurfAn } from './citycore.js';
 import { frei } from './stil.js';
@@ -218,7 +219,11 @@ export function* gelaende(b, xs, zs, hf, cf, kf, { closed = [], kantig = new Set
   yield;
   for (const [c, I] of farben) {
     if (!kantig.has(c)) {
-      b.F._tris(P, N, I, c, { umlauf: true }, K);
+      // Nur der weiche Boden. Das Schneefeld am Gipfel behält auch im Winter
+      // seine eigene Zeichnung, die Felswände darunter bleiben frei.
+      const boden = () => b.F._tris(P, N, I, c, { umlauf: true }, K);
+      if (c === ALP.schnee) boden();
+      else b.organisch(boden, HANG);
       continue;
     }
     // Fels: jede Fläche für sich, ein wenig heller oder dunkler als die nächste
@@ -395,6 +400,33 @@ export function weg(b, netz, pts, w, farbe, mauer) {
   };
 }
 
+// Kleine, kahle Bäume auf dem Hang. Je Stamm und vier Astgabeln in einem Netz,
+// 27 Dreiecke pro Baum (die Sommerkrone hat 30). Nah und fern dieselben Zweige.
+function winterholz(b, netz, liste) {
+  const P = [], I = [];
+  // Dreieckiger Querschnitt am Ansatz, oben läuft der Ast spitz aus.
+  const ast = (x, y, z, r, dx, dy, dz) => {
+    const s = P.length / 3;
+    P.push(x + r, y, z, x - r * 0.5, y, z + r * 0.866, x - r * 0.5, y, z - r * 0.866, x + dx, y + dy, z + dz);
+    I.push(s, s + 3, s + 1, s + 1, s + 3, s + 2, s + 2, s + 3, s);
+  };
+  for (const [x, z, r, h] of liste) {
+    const y = netz.hoehe(x, z);
+    const dreh = TAU * wurfAn(x, z, 31);
+    ast(x, y - 0.45, z, r * 0.13, 0, h + 0.45, 0);
+    for (let k = 0; k < 4; k++) {
+      const a = dreh + k * 2.4;
+      const fuss = y + h * (0.18 + 0.1 * k);
+      const weite = r * (0.62 + 0.22 * wurfAn(x, z, 38 + k));
+      const dx = Math.cos(a) * weite, dz = Math.sin(a) * weite;
+      const dy = h * (0.54 - 0.04 * k);
+      ast(x, fuss, z, r * 0.09, dx, dy, dz);
+      ast(x + dx * 0.54, fuss + dy * 0.54, z + dz * 0.54, r * 0.05, dz * 0.28, h * 0.36, -dx * 0.28);
+    }
+  }
+  b.organisch(() => b.F._tris(P, null, I, PAL.trunk), RINDE);
+}
+
 /**
  * Geschlossener Mischwald auf allen Stellen, an denen das Gelände die Farbe wald hat. feld = [x0, x1, z0, z1]: Keine
  * Krone ragt darüber hinaus; weite = Abstand der Bäume (nach ihm richtet sich ihre Größe: die Kronen berühren sich),
@@ -402,6 +434,7 @@ export function weg(b, netz, pts, w, farbe, mauer) {
  */
 export function* bewalde(b, netz, [x0, x1, z0, z1], weite, wald, { nadel = 0.12, platz = () => false } = {}) {
   const laub = [];
+  const kahl = [];
   const spitz = [];
   const r = 0.86 * weite;
   for (const [x, z, w] of streu(x0, x1, z0, z1, weite)) {
@@ -412,10 +445,14 @@ export function* bewalde(b, netz, [x0, x1, z0, z1], weite, wald, { nadel = 0.12,
     // nie jemand
     if (netz.hoehe(Math.max(x - 1.8 * weite, x0), Math.min(z + 1.2 * weite, z1)) > y + 1.2 * weite) continue;
     if (w < nadel) spitz.push([x, z, weite * (1.4 + 0.7 * wurfAn(x, z, 15))]);
-    else laub.push([x, z, weite * (0.58 + 0.2 * w), weite * (0.72 + 0.36 * w)]);
+    else {
+      const baeume = b.berglaub === undefined || wurfAn(x, z, 37) < b.berglaub ? laub : kahl;
+      baeume.push([x, z, weite * (0.58 + 0.2 * w), weite * (0.72 + 0.36 * w)]);
+    }
   }
   yield;
-  laubwald(b, netz, laub);
+  if (laub.length) laubwald(b, netz, laub);
+  if (kahl.length) winterholz(b, netz, kahl);
   yield;
   fichten(b, netz, spitz);
 }

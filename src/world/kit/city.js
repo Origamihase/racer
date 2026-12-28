@@ -9,7 +9,7 @@ import { createTownKit } from './town.js';
 import { createStreetKit, ortsbaum } from './street.js';
 import { createFountainKit } from './fountains.js';
 import { createPeopleKit, FANS, WALTE, filmt } from './people.js';
-import { createLandmarkKit, createSchlossKit, landmarkFor } from './landmarks.js';
+import { createLandmarkKit, ortsWahrzeichen, landmarkFor } from './landmarks.js';
 import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
 import { buildRiver } from './river.js';
 import { platzseite } from './platzseite.js';
@@ -619,7 +619,7 @@ export function createCityKit(F, { bend = null } = {}) {
         const moving = (obj) => {
           if (obj.userData.update) anim.push(obj);
         };
-        const bausatz = it.name === 'schloss' ? createSchlossKit(F, plan.place.key ?? plan.place.name) : landmarks;
+        const bausatz = ortsWahrzeichen(F, landmarks, it.name, plan.place, laub);
         const steht = function* (far, at) {
           moving(level(lod, yield* wahrzeichenRaten(bausatz, it.name, far), at));
         };
