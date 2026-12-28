@@ -14,7 +14,7 @@
 // Die Hülle ist ein Baustein des Orts (platzladen-plan.js stellt ihn auf). Innenraum, Schrift und Personal kommen aus
 // world/xxl/eddebevics.js: Sie leuchten, tanzen und spielen beim Besuch mit.
 import { PAL, mix } from './citycore.js';
-import { leuchtschrift } from './leuchtschrift.js';
+import { leuchtschrift, zeilenbreite } from './leuchtschrift.js';
 import { frei } from './stil.js';
 
 const TAU = Math.PI * 2;
@@ -80,8 +80,8 @@ function huelle(b) {
   const { F } = b;
   const near = !b.lod;
   const { w, d, wand } = ED;
-  // Boden und Stufe; das Schachbrett liegt darauf (drinnen)
-  F.box(0, 0, 0, w, ED.boden - 0.012, d, PAL.concrete, { skip: 'b' });
+  // Boden und Stufe; das Schachbrett liegt darauf (drinnen). Ein Stück hinter den Wänden, sonst flimmert ihr Fuß
+  F.box(0, 0, 0, w - 0.06, ED.boden - 0.012, d - 0.06, PAL.concrete, { skip: 'b' });
   // Front: Fenster, zwischen dem dritten und vierten ein geschlossenes Feld (die Legende), die Tür, eins mit dem Warnschild
   b.at(0, 0, T - wand / 2, 0, () => {
     for (const [i, j] of [[0, 1], [1, 2], [2, 3], [6, 7]]) fensterfront(b, FRONT[i], FRONT[j]);
@@ -116,7 +116,8 @@ function huelle(b) {
   // Blende, Attika, Dach
   // (über der Decke massiv, darunter nur ein Rand: Drinnen reicht der Blick bis zur Decke)
   const zu = ED.decke + 0.03;
-  F.box(0, zu, 0, w, ED.dach - zu, d, C.blende, { skip: 'tb' });
+  // (mit Unterseite: Solange der Innenraum noch fehlt, sähe man sonst durch die Fenster hinauf in den Himmel)
+  F.box(0, zu, 0, w, ED.dach - zu, d, C.blende, { skip: 't' });
   for (const s of [-1, 1]) {
     F.box(0, ED.band, s * (T - wand / 2), w, zu - ED.band, wand, C.blende, { skip: 't' });
     F.box(s * (H - wand / 2), ED.band, 0, wand, zu - ED.band, d - 2 * wand, C.blende, { skip: 'tfk' });
@@ -133,10 +134,16 @@ function huelle(b) {
   }
   fahne(b);
   if (near) {
-    // Neon oben in den Fenstern, hinter dem Rahmen
-    b.at(0, 0, T - wand - 0.12, 0, () => {
-      leuchtschrift(b, 'MALTS', -0.65, 2.3, 0, 0.32, C.neonWeiss, { dick: 0.06 });
+    // Neon oben in den Fenstern: Es hängt an dünnen Stangen am Rahmen
+    b.at(0, 0, T - wand - 0.05, 0, () => {
+      const haengt = (x, y) => F.rod([x, y, -0.02], [x, ED.fenster, 0.08], 0.011, PAL.darkMetal, { seg: 5 });
+      const [x, y, h] = [-0.65, 2.26, 0.32];
+      const halb = zeilenbreite('MALTS', h) / 2;
+      leuchtschrift(b, 'MALTS', x, y, 0, h, C.neonWeiss, { dick: 0.06 });
+      F.rod([x - halb - 0.03, y + h + 0.02, -0.02], [x + halb + 0.03, y + h + 0.02, -0.02], 0.013, PAL.darkMetal, { seg: 5, caps: true });
+      for (const s of [-1, 1]) haengt(x + s * halb * 0.8, y + h + 0.01);
       pfeil(b, 5.85, 2.2);
+      for (const q of [-0.3, 0.72]) haengt(5.85 + q, 2.32);
     });
   }
   return { w, d, h: ED.fahne.y1 + 0.2, zeichenX: ED.fahne.x, zeichenZ: ED.fahne.z + ED.fahne.dick / 2, steht: { breit: w, tief: d, rand: 0.6 }, regendach: { halb: H, hinten: -T, vorn: T, h: ED.dach }, fleck: [w + 0.4, d + 0.4] };
