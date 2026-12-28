@@ -3,6 +3,7 @@
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, fmtBetrag, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
 import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus, fmtClock } from '../../util.js';
+import { J } from '../trip.js';
 import { FRIST } from '../frist.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { TV, SCHNITT } from '../../world/xxl/brunnentv.js';
@@ -132,6 +133,22 @@ export const ZIEL_TEXT = {
 
 export class ZielPart {
   // --- Navi ------------------------------------------------------------------------
+  /** Kann ein Gebot OMIs gesagte Richtung noch ändern, oder steht ihre Berichtigung noch aus?
+   * Der Countdown für Lava wartet die ganze Zeit, das Studio erst kurz vor der Entscheidung. */
+  ausfahrtOffen(vorlauf = Infinity) {
+    if (!this.exitSaidPlan) return false;
+    const nx = this.world.trip().nextExit();
+    if (!nx || nx.fork !== this.exitSaid || nx.kind === 'ende') return false;
+    if (nx.dist >= J.lock) return nx.dist - J.lock <= vorlauf;
+    return nx.dist >= J.decel && nx.plan !== this.exitSaidPlan;
+  }
+
+  /** In den letzten acht Fahrsekunden vor der Gebotssperre kann ein neuer Stimmungsbericht
+   * OMIs Berichtigung verdrängen. Beim Anhalten muss das Studio nicht auf die Weiterfahrt warten. */
+  stimmungWartet() {
+    return this.auction.phase === 'offen' && this.player.speed > 0 && this.ausfahrtOffen(8 * this.player.speed);
+  }
+
   /**
    * OMI nennt die nächste Ausfahrt am ersten Vorwegweiser, wie das Schild am Rand: „Nächste Ausfahrt: Hanau-Nord in
    * 1000 Metern.“ – und sagt dazu, ob die Route dort abfährt oder auf der Autobahn bleibt. Ruhig (EXIT_CALL): Eine

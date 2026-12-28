@@ -15,7 +15,7 @@ import { untag } from './parts/stream.js';
  */
 export const STUDIO_HOST = [
   't', 'oha', 'money', 'chat', 'chatLine', 'chatRnd', 'neuerName', 'later', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging',
-  'voiceUntil', 'speech', 'audio', 'ui', 'automat', 'dsHold', 'halt', 'navi', 'folgeIn',
+  'voiceUntil', 'speech', 'audio', 'ui', 'automat', 'dsHold', 'halt', 'navi', 'folgeIn', 'stimmungWartet',
 ];
 
 /**
@@ -245,6 +245,8 @@ export class Studio {
     // (gleich beginnt eine Folge, ein neuer Satz käme nicht mehr zu Ende: Das Studio hebt ihn sich auf, speech.js
     // FOLGE_HALTEN)
     if (g.folgeIn?.() < STUDIO_VOR_FOLGE) return;
+    // Nur die Stimmung aufschieben. Die Uhr bleibt fällig, der Satz wird erst danach ausgewählt.
+    if (mood && g.stimmungWartet?.()) return;
     let text;
     // der Grund, den der Satz nennt (why), und seine Teile mit ihren Stichworten (roh): Beides muss noch stimmen, wenn der
     // Satz dran ist – sonst entfällt er

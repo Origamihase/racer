@@ -2118,6 +2118,47 @@ function folgenMitschreiben(game, log, seed, episodes) {
   console.log(`  Neue im Chat: ${vorgestellt} in 60 Minuten stellen sich vor, einer antwortet jedem, ${begruesstVomStudio} begrüßt das Sprachstudio (${newViewer.length} Vorstellungen, ${willkommen.length} Begrüßungen)`);
 }
 
+// --- Bei einem späten Gebot braucht OMI Platz für die Berichtigung (#541) ---------------------------------------------
+// Nur der Stimmungsbericht wartet. Die Grenze gehört noch zur offenen Strecke (Trip.rePlan).
+{
+  const { J } = await import('../src/game/trip.js');
+  const v = 50;
+  for (const [lage, wartet] of [
+    ['acht Sekunden', true], ['an der Grenze', true], ['Berichtigung offen', true],
+    ['weiter weg', false], ['steht', false], ['rückwärts', false], ['Zuschlag', false],
+    ['nichts gesagt', false], ['andere Gabelung', false], ['Autobahnende', false],
+    ['verbindlich', false], ['Dank', false],
+  ]) {
+    const { game: g, trip, p } = makeStream({ seed: 12 });
+    g.t = 100;
+    g.auction.phase = lage === 'Zuschlag' ? 'fest' : 'offen';
+    p.speed = lage === 'steht' ? 0 : lage === 'rückwärts' ? -1 : v;
+    const nx = { fork: {}, kind: 'ausfahrt', plan: 'exit', dist: J.lock + v * 8 };
+    if (lage === 'weiter weg') nx.dist++;
+    if (lage === 'an der Grenze' || p.speed <= 0) nx.dist = J.lock;
+    if (lage === 'verbindlich' || lage === 'Berichtigung offen') nx.dist = J.lock - 1;
+    if (lage === 'Berichtigung offen') nx.plan = 'stay';
+    if (lage === 'Autobahnende') nx.kind = 'ende';
+    trip.nextExit = () => nx;
+    g.exitSaid = lage === 'andere Gabelung' ? {} : nx.fork;
+    g.exitSaidPlan = lage === 'nichts gesagt' ? null : 'exit';
+    const studio = g.studio;
+    studio.reset(0, 100);
+    if (lage === 'Dank') studio.extra = { kind: 'alter', amount: 111.11, name: 'Test', until: g.t + 30 };
+    const saetze = [];
+    g.speech.say = (text) => (saetze.push(text), 5);
+    studio.update();
+    ok(saetze.length === (wartet ? 0 : 1), `Studio vor der Ausfahrt (${lage}): ${saetze.length} Sätze`);
+    if (lage === 'Dank') ok(saetze[0]?.includes('Test'), 'Dank vor der Ausfahrt durch die Stimmung verdrängt');
+    if (!wartet) continue;
+    ok(studio.due <= 0, 'Aufgeschobene Stimmung gilt als gelesen');
+    nx.dist = J.lock - 1;
+    g.exitSaidPlan = nx.plan;
+    studio.update();
+    ok(saetze.length === 1 && studio.due > 0, `Stimmung nach der Entscheidung (${lage}) fehlt`);
+  }
+}
+
 // --- Schnittstelle des Sprachstudios ---------------------------------------------------------------------------------
 // Die Klasse Studio (src/game/studio.js) liest vom Spiel nur, was STUDIO_HOST nennt – und die Liste nennt nichts Überflüssiges.
 {
