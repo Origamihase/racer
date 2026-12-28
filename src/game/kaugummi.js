@@ -214,6 +214,7 @@ export class Kaugummi {
     this.done = new WeakSet(); // Ortsdurchfahrten, deren Automat in diesem Stream schon dran war
     this.hint = false;
     this.hintT = -99;
+    this.entfernung = null;
     this.tipped = new WeakSet(); // Ortsdurchfahrten, deren Automat schon vorweg angesagt ist
     this.kartonSaid = false;
     this.atv = false; // Automaten-TV war in diesem Stream schon dran (oder ist entfallen)
@@ -321,8 +322,14 @@ export class Kaugummi {
    */
   tickTipp() {
     const g = this.g;
-    if (!this.free()) return;
-    const o = this.ahead(TIPP.at);
+    const o = this.free() ? this.ahead(TIPP.at) : null;
+    // Der Hinweis kann noch hinter einer Verwarnung warten. Nur diesen einen zurücknehmen,
+    // damit „Taste K“ und „Kein Kleingeld“ mit demselben Schlüssel stehen bleiben.
+    if (this.entfernung) {
+      const { hinweis, sec } = this.entfernung;
+      if (!hinweis.gone && (o?.sec !== sec || o.d <= 0)) hinweis.drop();
+      if (hinweis.gone) this.entfernung = null;
+    }
     if (!o || o.d < TIPP.mindestens || this.tipped.has(o.sec)) return;
     this.tipped.add(o.sec);
     // ohne Kleingeld für die billigste Wette hier kein Tipp (die Runde ginge ohnehin nicht los)
@@ -330,7 +337,8 @@ export class Kaugummi {
     const bezahlbar = () => canBuy(kontoStand(g.save?.wallet, g.money), billig);
     if (!bezahlbar()) return;
     const m = Math.round(o.d / 10) * 10;
-    g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m, k: hinweisTaste('kaugummi', g.device, true) }), 'info', 'kaugummi', null, FRIST.weg);
+    const hinweis = g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m, k: hinweisTaste('kaugummi', g.device, true) }), 'info', 'kaugummi', null, FRIST.weg);
+    if (hinweis?.drop) this.entfernung = { hinweis, sec: o.sec };
     const name = viewerNameAt(this.n++);
     const echt = o.a.echt && KG_TEXT.tippEcht[o.a.echt];
     this.say(echt || this.pick(KG_TEXT.tipp), name);

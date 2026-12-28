@@ -768,6 +768,23 @@ for (const lage of ['Pause', 'kurz', 'Megafon', 'Funkloch', 'vorbei', 'kein Geld
   const { installHud } = await import('./lib/fakedom.mjs');
   installHud();
   const { UI } = await import('../src/ui/ui.js');
+  // Nach dem Funkloch bleiben bei 100 km/h noch 61 m. Hinter einer Verwarnung kam der
+  // Hinweis erst, als der Automat schon hinter dem Wagen lag. Ohne sie blieb er dort stehen.
+  for (const warnung of [false, true]) {
+    const A = anfahrt({ name: 'Gifhorn', d0: 61, v: 100 / 3.6 });
+    const hud = new UI(document.createElement('div'));
+    A.g.ui = hud;
+    if (warnung) hud.toast('🚓 Verwarngeld', 'bad');
+    A.kg.update();
+    ok((warnung ? hud.notices[0] : hud.notice)?.key === 'kaugummi', 'Gifhorn: Tipp vor dem Automaten fehlt');
+    let vorbei = 0;
+    for (let i = 0; i < 180; i++) {
+      A.fahr(1 / 30);
+      hud.tickNotices(1 / 30);
+      if (A.trip.s >= A.stopS && hud.notice?.key === 'kaugummi') vorbei++;
+    }
+    ok(vorbei === 0, 'Gifhorn: Entfernung ' + (warnung ? 'nach Verwarnung ' : '') + 'noch ' + vorbei + ' Bilder hinter dem Automaten');
+  }
   for (const w of KG_WETTEN) {
     for (const [druck, wallet, money] of [[false, 0, 50], [true, 0, 50], [false, 0, 0.05], [false, -5, 0]]) {
       const H = runde(w.nr, { wallet, money });
