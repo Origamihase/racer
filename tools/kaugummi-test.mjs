@@ -643,9 +643,14 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
 }
 // In die kurze Pause vor dem Tipp passt noch eine Ansage mit Vorrang. Das Studio entscheidet erst
 // nach ihr, ob es noch für den ganzen Satz, die Kurzfassung oder nur den Chat reicht.
-for (const lage of ['Pause', 'kurz', 'Megafon', 'Funkloch', 'vorbei', 'kein Geld']) {
+for (const lage of ['Pause', 'kurz', 'Megafon', 'Funkloch', 'vorbei', 'kein Geld', 'knapp', 'reicht']) {
   mitStimme(({ spricht, takt }) => {
-    const { g, kg, trip, log } = anfahrt({ name: 'Gifhorn', d0: 149, wallet: 200 });
+    // Bei 50 km/h und 131,4 m reicht die Schätzung gerade so. Im Takt von 60 Bildern
+    // bleiben nach dem letzten Wort aber nur 2,994 s. Mit 136 m geht der kurze Satz noch.
+    const grenze = lage === 'knapp' || lage === 'reicht';
+    const d0 = lage === 'knapp' ? 131.4 : lage === 'reicht' ? 136 : 149;
+    const { g, kg, trip, log } = anfahrt({ name: 'Gifhorn', d0, wallet: 200 });
+    if (grenze) kg.n = 734; // Frieda1983
     const saetze = spricht(g);
     const zeilen = [];
     let toene = 0;
@@ -660,11 +665,12 @@ for (const lage of ['Pause', 'kurz', 'Megafon', 'Funkloch', 'vorbei', 'kein Geld
     const pick = kg.pick.bind(kg);
     kg.pick = (list) => list === KG_TEXT.studio ? list[0] : pick(list);
     // Bei drei Sekunden Reaktion passen noch 1,4 s Wartezeit vor den langen Satz.
-    const v = 149 / (1.35 * estimateSpeech(lang, VOICES.sprachstudio.rate) + 3 + 1.4);
+    const v = grenze ? 50 / 3.6 : d0 / (1.35 * estimateSpeech(lang, VOICES.sprachstudio.rate) + 3 + 1.4);
     g.player.speed = v;
     g.speech.say('Wir sind live.', 'adam');
     g.t += 2;
     takt();
+    const amAutomaten = g.t + d0 / v;
     kg.tickTipp();
     ok(g.speech.satzPause && g.speech.queue.length === 1, lage + ': Tipp wartet in der Satzpause');
     if (lage === 'kurz') g.speech.say('Akku voll.', 'board', { priority: true });
@@ -677,8 +683,9 @@ for (const lage of ['Pause', 'kurz', 'Megafon', 'Funkloch', 'vorbei', 'kein Geld
       trip.s += v / 60;
       takt();
     }
-    const will = lage === 'Pause' ? lang : lage === 'kurz' ? kurz : null;
+    const will = lage === 'Pause' ? lang : lage === 'kurz' || lage === 'reicht' ? kurz : null;
     const tipps = saetze.filter((s) => s.voice.startsWith('sprachstudio'));
+    ok(tipps.every((t) => t.bis !== null && t.bis + 3 < amAutomaten), lage + ': keine drei Sekunden mehr zum Reagieren');
     ok(log.chat.length === 1 && log.chat[0].who === name && log.toast.length === 1, lage + ': Chat und Rand genau einmal');
     ok(tipps.length === Number(!!will) && (tipps[0]?.text ?? null) === will && (!will || tipps[0].ganz), lage + ': falscher oder verspäteter Tipp');
     ok(zeilen.length === tipps.length && (zeilen[0] ?? null) === will && toene === 2 * tipps.length, lage + ': Untertitel und Gong passen nicht zur Stimme');

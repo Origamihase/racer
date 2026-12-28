@@ -324,7 +324,7 @@ export class Kaugummi {
     const g = this.g;
     const o = this.free() ? this.ahead(TIPP.at) : null;
     // Der Hinweis kann noch hinter einer Verwarnung warten. Nur diesen einen zurücknehmen,
-    // damit „Taste K“ und „Kein Kleingeld“ mit demselben Schlüssel stehen bleiben.
+    // damit die Taste am Automaten und „Kein Kleingeld“ mit demselben Schlüssel stehen bleiben.
     if (this.entfernung) {
       const { hinweis, sec } = this.entfernung;
       if (!hinweis.gone && (o?.sec !== sec || o.d <= 0)) hinweis.drop();
@@ -347,20 +347,22 @@ export class Kaugummi {
     // Wie bei der Ausfahrt 35 % längere Sprechzeit einplanen, danach noch drei Sekunden zum Reagieren.
     const satz = fillTemplate(this.pick(KG_TEXT.studio), { name });
     const kurz = fillTemplate(KG_TEXT.studio[1], { name });
-    const passend = (text, meter, pause) => {
+    // Auch beim zweiten Blick die Viertelsekunde Spielraum lassen. Das Satzende fällt
+    // zwischen zwei Spielschritte, und das Tempo kann beim Gasgeben etwas schwanken.
+    const passend = (text, meter) => {
       const v = Math.max(0, g.player.speed);
-      const reicht = (t) => meter > v * (pause + 1.35 * estimateSpeech(aussprache(t), VOICES.sprachstudio.rate) + 3);
+      const reicht = (t) => meter > v * (SATZ_PAUSE + 1.35 * estimateSpeech(aussprache(t), VOICES.sprachstudio.rate) + 3);
       return reicht(text) ? text : reicht(kurz) ? kurz : null;
     };
-    const vorab = passend(satz, o.d, SATZ_PAUSE);
+    const vorab = passend(satz, o.d);
     if (!vorab) return;
     // In der Satzpause kann z. B. das Megafon vorziehen. Direkt vor dem Gong noch einmal
-    // nach demselben Automaten sehen. Die Pause ist jetzt vorbei, der Name bleibt derselbe.
+    // nach demselben Automaten sehen. Der Name bleibt derselbe.
     g.studio.tipp(vorab, () => {
       if (!this.free() || !bezahlbar()) return null;
       const jetzt = this.ahead(TIPP.at);
       if (jetzt?.sec !== o.sec || jetzt.d < TIPP.mindestens) return null;
-      return passend(vorab, jetzt.d, 0);
+      return passend(vorab, jetzt.d);
     });
   }
 
