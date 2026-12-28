@@ -24,6 +24,7 @@
 // 8. Bleibt die Laune lange dieselbe, sagt das Sprachstudio sie trotzdem jede Minute an und wiederholt dabei keinen Satz
 //    vor ANSAGE.sperre: Ist ein Topf erschöpft, nimmt es einen anderen zur selben Stufe (Rüttel-Probe 23.12.2026).
 import { readFileSync } from 'node:fs';
+import { amBrunnen } from './lib/brunnenhalt.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { SYNC_CODE, syncCode, trollCode } from '../src/game/synccode.js';
 import { ANSAGE, Studio } from '../src/game/studio.js';
@@ -253,26 +254,38 @@ console.log('6. Sync-Code nicht beim Halt am Brunnen:');
   ok(faelle >= 3, `nur ${faelle} von 4 Streams mit Halt am Brunnen und Folge danach (der Fall prüft nichts)`);
   // (b) Halt ohne Folge (am Brunnen vorbeigerollt): Er wartet und ruft danach; dauert der Halt länger als
   // SYNC_CODE.warten, entfällt er. Gegenprobe: ohne Halt ruft er.
-  const lage = (haltS, nachS) => {
-    const S = makeStream({ driver: DRIVERS.mittel, seed: 7 });
-    const g = S.game;
-    S.step(40);
-    g.halt = haltS > 0 ? { sec: null } : null;
+  const vorbei = (lang) => {
+    const S = amBrunnen();
+    const { game: g, p, arrival, schritt, DT } = S;
+    const { b, pass } = arrival.fenster(arrival.pending);
     const n0 = S.log.say.length;
     g.syncRuf();
-    S.step(haltS);
+    // Langer Halt: erst hinter dem Fenster bremsen, wo Zurücksetzen noch möglich ist.
+    if (lang) {
+      for (let i = 0; i < (SYNC_CODE.warten + 3) / DT; i++) {
+        if (p.s <= b) schritt(0.25, 0);
+        else schritt(0, p.speed > 0 ? 1 : 0);
+      }
+      ok(p.s > b && p.s < pass && g.halt && arrival.pending, 'Nicht hinter dem Brunnen gewartet');
+    }
+    for (let i = 0; i < 6 / DT && g.halt; i++) schritt(0.25, 0);
+    ok(p.s > pass && !arrival.pending && !g.halt && !g.navi.stopping && !g.tv, 'Am Brunnen vorbei, aber der Halt endet nicht');
     const imHalt = rufe(S, n0).length;
-    g.halt = null;
-    S.step(nachS);
+    S.step(SYNC_CODE.warten + 2);
     return { imHalt, danach: rufe(S, n0).length - imHalt };
   };
-  const kurz = lage(5, SYNC_CODE.warten + 2);
-  ok(kurz.imHalt === 0 && kurz.danach === 1, `Halt 5 s, dann vorbei: ${kurz.imHalt} Rufe im Halt, ${kurz.danach} danach (erwartet 0 und 1)`);
-  const lang = lage(SYNC_CODE.warten + 3, 10);
+  const kurz = vorbei(false);
+  ok(kurz.imHalt === 0 && kurz.danach === 1, `Vorbeigefahren: ${kurz.imHalt} Rufe im Halt, ${kurz.danach} danach (erwartet 0 und 1)`);
+  const lang = vorbei(true);
   ok(lang.imHalt === 0 && lang.danach === 0, `Halt länger als ${SYNC_CODE.warten} s: ${lang.imHalt} Rufe im Halt, ${lang.danach} danach (erwartet keinen)`);
-  const ohne = lage(0, SYNC_CODE.warten + 2);
-  ok(ohne.imHalt + ohne.danach === 1, `Gegenprobe ohne Halt: ${ohne.imHalt + ohne.danach} Rufe (der Fall prüft nichts)`);
-  console.log(`  ${faelle} Streams mit Halt am Brunnen und Folge: kein Ruf · Halt 5 s: ${kurz.imHalt}/${kurz.danach} · Halt ${SYNC_CODE.warten + 3} s: ${lang.imHalt}/${lang.danach} · ohne Halt: ${ohne.imHalt + ohne.danach}`);
+  const frei = makeStream({ driver: DRIVERS.mittel, seed: 7 });
+  frei.step(40);
+  const anfang = frei.log.say.length;
+  frei.game.syncRuf();
+  frei.step(SYNC_CODE.warten + 2);
+  const ohne = rufe(frei, anfang).length;
+  ok(ohne === 1, `Gegenprobe ohne Halt: ${ohne} Rufe (der Fall prüft nichts)`);
+  console.log(`  ${faelle} Streams mit Halt am Brunnen und Folge: kein Ruf · vorbei: ${kurz.imHalt}/${kurz.danach} · Halt über ${SYNC_CODE.warten} s: ${lang.imHalt}/${lang.danach} · ohne Halt: ${ohne}`);
 }
 
 // --- 7. Regen auf Wunsch (Rüttel-Probe, 22.12.2026) --------------------------------------------------------------------
@@ -301,11 +314,12 @@ console.log('7. Regen auf Wunsch:');
     // ob er noch zählt, und fragt nicht)
     const unklar = starts.some((t) => Math.abs(g.t - t - 3600) < 3);
     const voll = starts.filter((t) => g.t - t < 3600).length;
-    // (der Wunsch ist sofort fällig; wunschTick wartet nur eine Folge, ein Laden oder ein Funkloch ab. Es zählt, wie viele
-    // Schauer es waren, als er an der Reihe war)
+    // Beim Laden kann der Regen von selbst einsetzen, während die Antwort noch wartet.
+    // Der Schauer erfüllt den Wunsch schon und zählt bei der Antwort bereits zur Stunde.
     const w = wuensche.at(-1);
     if (w && !w.t && !g.wunschOffen) {
       Object.assign(w, { t: g.t, voll, unklar });
+      w.schon = starts.at(-1) > w.gestellt;
       w.erfuellt = (g.stats.wuensche?.regen || 0) > w.regen;
       w.zeile = S.log.chat.slice(w.n).some((m) => m.name === w.name && WUNSCH.nicht.some((l) => m.text.startsWith(l.split('{')[0])));
       w.frei = w.voll < REGEN.stunde;
@@ -331,9 +345,9 @@ console.log('7. Regen auf Wunsch:');
   const fertig = wuensche.filter((w) => w.t && !w.unklar);
   const ja = fertig.filter((w) => w.erfuellt);
   const nein = fertig.filter((w) => !w.erfuellt);
-  // erfüllt heißt: Es fängt binnen 20 s an – und nur, solange noch ein Schauer frei war; sonst sagt es der Wünschende
-  for (const w of ja) ok(w.frei && starts.some((t) => t >= w.t - 1 && t <= w.t + 20), `Wunsch um ${w.gestellt.toFixed(0)} s: „erfüllt“ nach ${w.voll} Schauern in dieser Stunde, Beginne ${starts.map((t) => t.toFixed(0)).join(', ')} s`);
-  for (const w of nein) ok(!w.frei && w.zeile, `Wunsch um ${w.gestellt.toFixed(0)} s: nicht erfüllt nach ${w.voll} Schauern in dieser Stunde, Zeile des Wünschenden ${w.zeile}`);
+  // Blieb es bis zur Antwort trocken, braucht es noch einen freien Schauer und Regen binnen 20 s.
+  for (const w of ja) ok(w.schon || (w.frei && starts.some((t) => t > w.t && t <= w.t + 20)), `Wunsch um ${w.gestellt.toFixed(0)} s: „erfüllt“ nach ${w.voll} Schauern in dieser Stunde, Beginne ${starts.map((t) => t.toFixed(0)).join(', ')} s`);
+  for (const w of nein) ok(!w.schon && !w.frei && w.zeile, `Wunsch um ${w.gestellt.toFixed(0)} s: nicht erfüllt nach ${w.voll} Schauern in dieser Stunde, Zeile des Wünschenden ${w.zeile}`);
   ok(ja.length >= 5 && nein.length >= 20, `${ja.length} erfüllte und ${nein.length} unerfüllte Wünsche (der Fall prüft nichts)`);
   ok(gefragt.frei >= 40 && angeboten.frei >= 5, `Regen angeboten, solange noch einer frei ist: ${angeboten.frei} von ${gefragt.frei} (der Fall prüft nichts)`);
   ok(gefragt.voll >= 200 && angeboten.voll === 0, `Regen angeboten, obwohl es schon ${REGEN.stunde}-mal geregnet hat: ${angeboten.voll} von ${gefragt.voll}`);

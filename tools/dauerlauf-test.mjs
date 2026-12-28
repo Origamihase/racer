@@ -34,22 +34,17 @@ const ok = (cond, msg) => {
   if (failed <= 30) console.error('✗ ' + msg);
 };
 
-// Felder, die groß sein dürfen, mit Grund. Pfad ab game, * = beliebiger Name.
-const DARF_WACHSEN = [
-  [/^quote\.[va]$/, 'Einschaltquote des Abspanns: alle fünf Sekunden eine Zahl und ihre Sendezeit (je 720 je Stunde)'],
-  [/^routelog\./, 'Logbuch der Route für die Karte des Abspanns (routelog.js dünnt selbst aus)'],
-  [/^(supporters|thanks|donors|bidders|gifters|vips|raids)\b/, 'Namen für „Danke an“ im Abspann: je Zuschauer ein Eintrag'],
-  [/^stamm\./, 'Stammzuschauer und ihr Gedächtnis: begrenzt durch die Zahl der Namen'],
-  [/^schrieb$/, 'wer in diesem Stream schon etwas geschrieben hat (stream.js neuerName, R70-A4): je Zuschauer ein Name, etwa 2500 je Stunde'],
-  [/^(visited|trip\.visited)\b/, 'besuchte Orte dieses Streams'],
-  [/^bill\b|^damageLog\b|^fines\b/, 'Posten der Abrechnung: je Schaden oder Bußgeld einer'],
-  [/^album\b/, 'BrunnenTV-Album: je Folge ein Eintrag (ALBUM_MAX)'],
-  [/^travel\.trip\.policy\b/, 'Routentabelle zum Navi-Ziel (graph.js routeGoal): je Zustand der Karte ein Eintrag, feste Größe; ohne Ziel null'],
-  [/^travel\.trip\.(postRoute|stopRoute)\b/, 'Routentabelle zum geplanten Ladestopp (Park, Abstecher zur Ladesäule eines Orts): feste Größe wie policy; ohne Stopp null'],
-  [/^chatWann$/, 'wann jeder Satz zuletzt im Chat stand (game.js chatLine): je Satz der Vorräte höchstens ein Eintrag, nie ein fertiger Text mit Namen (wiederholung-test, Teil 4)'],
-  [/^nebenbeiT$/, 'wann jede Randbemerkung zu einem Betrag zuletzt kam (game.js nebenbei): je Satz aus CHAT.alter15, alter30, alter42, alter100, alter1234 und alter1337 ein Eintrag'],
-  [/^navi\.list$/, 'Orte, auf die gerade geboten werden kann (WorldNavi.candidates): jedes Mal neu, höchstens alle Orte der Karte; in Übersee nur die Orte dort und die Flüge heim, zurück in Europa wieder fast alle'],
-];
+// Nur diese Listen dürfen wachsen. Ein ganzes Teilobjekt wie stamm auszunehmen würde
+// auch eine versehentlich je Bild gefüllte neue Liste darin durchlassen.
+const DARF_WACHSEN = new Set([
+  'quote.v', 'quote.a', // Einschaltquote und Sendezeit: je 720 je Stunde
+  'route.secs', 'route.marks', // Abschnitte, Folgen und Ladestopps auf der Karte des Abspanns
+  'fans.abos', 'fans.vips', 'schrieb', // Zuschauer dieses Streams, je Name ein Eintrag pro Liste
+  'travel.trip.visited', // besuchte Ziele dieses Streams
+  'travel.trip.policy.next', 'travel.trip.postRoute.next', // Routentabellen zum Ziel oder zum Ladestopp, je ein Eintrag pro Zustand der Karte
+  'chatWann', // wann jeder Satz zuletzt kam, höchstens ein Eintrag je Vorlage (wiederholung-test)
+  'navi.list', // Gebotsziele: in Übersee wenige, zurück in Europa wieder fast alle
+]);
 
 /** Alle Zahlen und Größen im Zustand: geht durch eigene Felder bis depth Ebenen, ohne Funktionen und ohne die Welt. */
 function scan(root, depth, visit) {
@@ -168,7 +163,7 @@ for (let n = 0; n < N; n++) {
     for (const [p, v] of groessen()) {
       const a = drittel.get(p) ?? 0;
       if (v < 400 || v < a * 2.2) continue;
-      if (DARF_WACHSEN.some(([re]) => re.test(p))) continue;
+      if (DARF_WACHSEN.has(p)) continue;
       ok(false, `${wer}: game.${p} wächst über den Stream: ${a} Einträge nach einem Drittel, ${v} am Ende`);
     }
   }
@@ -185,6 +180,23 @@ for (let n = 0; n < N; n++) {
   } catch (e) {
     ok(false, `${wer}: Game.end wirft: ${e.stack.split('\n').slice(0, 3).join(' | ')}`);
   }
+}
+// Die Größen vor dem Filtern prüfen. Auch ein kurzer Lauf ohne Gebot und Ladestopp
+// soll die Ausnahmen prüfen, ohne dass wir auf eine bestimmte Fahrt angewiesen sind.
+{
+  const { game, trip, step } = makeStream({ seed: 1 });
+  step(1);
+  const listen = new Set();
+  const zaehle = () => scan(game, 4, (p, art) => {
+    if (art === 'size') listen.add(p);
+  });
+  trip.setTarget(1);
+  zaehle();
+  trip.setStop(0);
+  zaehle();
+  trip.setPost(0, true);
+  zaehle();
+  for (const p of DARF_WACHSEN) ok(listen.has(p), `DARF_WACHSEN: game.${p} ist keine gemessene Liste`);
 }
 console.log(`Dauerlauf: ${N} Streams, ${(sekunden / 3600).toFixed(1)} Spielstunden, ${zeilen} Textzeilen geprüft in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 console.log(failed ? `${failed} Befunde (von ${checks} Prüfungen)` : `${checks} Prüfungen grün`);

@@ -1,5 +1,37 @@
 # Übergabe für Claude Code
 
+## Lauf 49 · Wahrzeichen und Prüfstände
+
+[Aufteilung](https://github.com/Origamihase/racer/issues/541#issuecomment-8143130902) mit [#565](https://github.com/Origamihase/racer/pull/565), [#566](https://github.com/Origamihase/racer/pull/566) und [#567](https://github.com/Origamihase/racer/pull/567). Die beiden Änderungen aus #541 betreffen nur die Prüfstände.
+
+### Wahrzeichen nach den Fotos ([#548](https://github.com/Origamihase/racer/issues/548))
+
+- Aus dem Wagen waren einige Wahrzeichen kaum am Vorbild zu erkennen. Über den Fenstern fehlten Figuren, Geländer und Uhren. Der erste Entwurf gab allen 18 Schlössern die Farben und den Mittelbau von Mannheim.
+- Die Bauteile und die Fotobelege stehen in [ORTE.md](ORTE.md). Beim Schloss wählt der Ort Wand, Einfassung und Dach. Die Uhr sitzt nur in Mannheim. Am Freiburger Münster hat die Südseite zwei Fenster mit einer Figur dazwischen, die Nordseite drei Fenster. In Wiesbaden sitzt das Wappen im Giebelfeld und die Schrift auf dem Fries.
+- Auf `63b02027` waren Build, ESLint und sieben Prüfstände grün. Die 54 Pläne der 18 Schlossorte hatten vor und nach der Änderung dieselben 45.091 Einträge. `schilder` und `wandflaechen` bestanden die Rüttel-Probe mit 1, 2 und 3 und 2.450 weitere Durchläufe. [Die ersten Ansichten](https://github.com/Origamihase/racer/tree/19deaf3618ea078e53cd17374edb0746f9c005ad/vorbilder) und [sechs Bilder zur Durchsicht](https://github.com/Origamihase/racer/tree/6a307c1772e8a46cab9ee197c74460c60da22ccd/abgleich) zeigen die Änderungen.
+- [Claude hat die Bilder und die Leistung geprüft](https://github.com/Origamihase/racer/issues/548#issuecomment-8143130682). Auf dem Adreno X1-85 bei 1920 × 1080 blieb die Zahl der Zeichenaufrufe gleich. Die Differenz von −0,19 bis +0,21 ms pro Bild lag innerhalb der Messschwankung. Anschließend haben wir in Schwetzingen den Putz im Schatten etwas aufgehellt. Im Abgleich aller 36 Nah- und Fernformen blieben die Dreiecke und die Wandfarben der übrigen 17 Orte gleich.
+- Offen bleiben die Silhouetten in Hannover, Magdeburg und Mainz. Eigene Schlossformen gehören zu #535, der Schnee auf den Dächern zu #533.
+
+### Brunnenhalt in Hanau
+
+[Sechs Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8134675904). Fünf Prüfstände setzten den Halt von Hand, teils ohne Ort. Nun führt `tools/lib/brunnenhalt.mjs` die Fahrt bis kurz vor den Platz in Hanau. Der Wagen fährt über den Zielpunkt. Navi, Ankunft und Gebote reagieren im normalen Ablauf. Auch der absichtlich fehlschlagende Zuhörer erhält sein Ereignis aus der Welt.
+
+Alle sechs absichtlich eingesetzten Fehler fielen erst mit der Korrektur auf. Darunter waren ein gesperrter Rückwärtsgang auf der Anfahrt und eine wirkungslose Ladetaste am Brunnen. Ohne Eingriff waren alle zehn Prüfstände und die Rüttel-Probe mit 1, 2, 3 und 9.356 weiteren Läufen grün. Die Fahrt vor Hanau ist für diese Prüfung abgekürzt.
+
+Beim [Entwurf zu Hanau](https://github.com/Origamihase/racer/pull/566#issuecomment-8144676235) fiel mit Verschiebung 8 der Regenwunsch durch, ebenso auf `9bae117c`. Der fünfte Schauer kam beim Laden von selbst. Als der Wunsch bestätigt wurde, verlangte der Prüfstand Platz für einen weiteren. Jetzt zählt der beobachtete Beginn nach dem Wunsch bis zur Antwort. Blieb es trocken, braucht es weiter einen freien Platz und Regen binnen 20 Sekunden. Mit 8 bestehen alle 9.742 Prüfungen. Die Gegenproben mit verspätetem oder fehlendem Regen, falscher Absage und sechstem Schauer schlagen an. Das Spiel blieb dabei unverändert.
+
+### Ausnahmen in den Prüfständen
+
+[Sechs offene Listen aus Lauf 17](https://github.com/Origamihase/racer/issues/305#issuecomment-8060996645) zu [#541](https://github.com/Origamihase/racer/issues/541). Der Dauerlauf ließ jede wachsende Liste unter den Stammzuschauern durch. Das Fahrtenbuch und die Zuschauer des Abspanns suchte er noch unter alten Namen. Nun gibt es nur zwölf einzelne, wirklich gelesene Pfade. Die sechs Vorräte zu den Spendenbeträgen haben zusammen 54 Sätze. Die Tabelle dafür kann die Grenze von 400 im Spiel gar nicht erreichen. Eine eingesetzte Liste mit 1.200 Einträgen fällt jetzt auch dort auf. Ziel, Ladepark und Abstecher zur Säule kommen auch in einem kurzen Lauf vor der Schlussprüfung dran.
+
+Alle sieben Sonderfälle in `ortsbau` brauchen die Ausnahme noch. Jetzt wird auch dort die Größe gemessen. `baumarten` prüft die Steine und jeden Eintrag für Mittel- und Fernformen. `stream-leck` verlangt pro Ausnahmemuster beim Neustart ein eigenes Feld. In `verkehrski` müssen alle 22 Grenzwerte in den Vergleichen vorkommen. Eine Angabe in einer Fehlermeldung reicht nicht. Wird nur der Vergleich der Notbremsungen durch true ersetzt, blieb der Prüfstand bisher bei 351 von 351 grün. Jetzt meldet er genau den fehlenden Vergleich. Der einzelne Aufruf von Teil 1 bleibt grün.
+
+Bei einem erfundenen Eintrag blieben bisher alle sechs Listen grün. Im Dauerlauf fielen von vier Listen mit 1.200 Einträgen nach einer Minute drei auf, jetzt alle vier. Spiel und Grenzwerte der Verkehrs-KI bleiben gleich.
+
+Die Wiederholung des Neustarts mit Verschiebung 5 verglich ihre beiden Fahrten mit der frischen Fahrt aus Verschiebung 4. Das ergab schon am Start 205 falsche Abweichungen. Im ganzen Prüfstand mit 5 stimmten alle 1.133 Felder und die 952 Meldungen nach beiden Neustarts überein. Jetzt entsteht die Vergleichsfahrt im selben Abschnitt wie die beiden Neustarts. Gegenprobe im Abschnitt ab Zeile 324 mit Verschiebung 4 und Wiederholung ab 5.
+
+Die [Messwerte und Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8140450880) betreffen die fünf geänderten Prüfstände. Ob sich die zulässige Zahl der Eingriffe im Verkehr auf null setzen lässt, prüfen wir separat.
+
 ## Lauf 48 · Baustellenwarnung und Megafon ([#541](https://github.com/Origamihase/racer/issues/541))
 
 - **Baustelle.** Hinter einer Navi-Ansage blieben bei 261 km/h noch 656 m. Beim bisherigen Wortlaut war die Durchsage zu spät fertig. OMI prüft vor und nach dem Gong, wie viel Zeit bis zur Verengung bleibt. Der lange Satz hat Vorrang, bei wenig Zeit folgt „Baustelle! Rechts einordnen.“ Im Linksverkehr wechselt die Seite. Reicht das auch mit der kurzen Fassung nicht, warnt der Rand. Die vorige Stimme spricht zu Ende.

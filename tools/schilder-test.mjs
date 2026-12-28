@@ -72,6 +72,13 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
   ok(SCHILD_FELDER.length === LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length && feldVon.size === SCHILD_FELDER.length, `${feldVon.size} Felder für ${LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length} Aufschriften`);
   ok(blatt.width === blatt.height && blatt.width <= 2048, `das Blatt misst ${blatt.width} × ${blatt.height}: Mehr als 2.048 kann nicht jedes Gerät`);
   const kaesten = [...feldVon].map(([key, [x, y, w, h]]) => [key, [x, y, x + w, y + h]]);
+  // Die beiden festen Schriftzüge unter den Plakaten teilen sich die letzten 64 Pixel Höhe.
+  for (const key of ['s:laFamila', 's:kurhaus']) {
+    const [u, v, r, o] = atlasUV(key);
+    const feld = [u * blatt.width, (1 - o) * blatt.height, r * blatt.width, (1 - v) * blatt.height];
+    kaesten.push([key, feld.map((p, i) => p + (i < 2 ? -4 : 4))]);
+    if (key === 's:kurhaus') pruefe(blatt, 'Kurhaus Wiesbaden', [['AQUIS MATTIACIS', 17]], feld);
+  }
   kaesten.forEach(([key, a], i) => {
     ok(a[0] >= 0 && a[1] >= 0 && a[2] <= blatt.width && a[3] <= blatt.height, `Feld ${key} ragt über das Blatt hinaus`);
     ok(!ueber(a, [0, 0, 1024, 1024]), `Feld ${key} liegt im alten Teil des Blatts`);

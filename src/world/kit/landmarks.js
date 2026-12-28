@@ -34,7 +34,7 @@ export { terrainEdges } from './wahrzeichen-formen.js';
 // Wahrzeichen im Ausland und weitere Sammelsätze stehen in abroad.js und nutzen dieselben Werkzeuge
 registerAbroad({
   landmark, loft, prism, spire, bands, slots, chamfer, rrect, ngon, circle, grow, move, river, truss,
-  antenna, dial, galleryMill, millSails, gothicSpire, pinnacle, lancet, merlons, castleHouse, roundTower, containers, crane,
+  antenna, dial, goldDial, galleryMill, millSails, gothicSpire, pinnacle, lancet, merlons, castleHouse, roundTower, containers, crane,
   cargoPlane, strandkorb, wheelStand, wheelRotor, robedFigure,
 });
 // die zweite Runde für Orte in Deutschland steht in heimat.js
@@ -116,4 +116,14 @@ export function landmarkFor(place) {
 
 export function createLandmarkKit(F) {
   return makeKit(F, defs);
+}
+
+// Mehrere Schlösser können gleichzeitig in Sicht sein. Im Plan und bei der
+// Platzwahl heißen alle „schloss“. Die beiden Geometrien gehören aber dem Ort.
+export function createSchlossKit(F, ort) {
+  const def = defs.schloss;
+  return makeKit(F, { schloss: { ...def, make(b, lod) {
+    b.ort = ort;
+    return def.make(b, lod);
+  } } });
 }

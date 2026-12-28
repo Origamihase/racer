@@ -346,27 +346,38 @@ function back(g, sec, each) {
 }
 
 {
-  // während BrunnenTV läuft (tv): kein R, auch wenn der Spieler die Bremse hält; auf dem Weg zum Halt am Brunnen
-  // (halt) dagegen schon – wer zu weit gerollt ist, setzt zurück (Game.update gibt reverse wie hier)
-  for (const key of ['halt', 'tv']) {
-    const g = stream(41);
-    const { game, p } = g;
-    play(g, 2, { throttle: 1 });
-    play(g, 8, { brake: 1 });
-    game.money = 100;
-    const g2 = stream(41);
-    play(g2, 2, { throttle: 1 });
-    g2.game[key] = key === 'halt' ? { sec: null, still: 0 } : { n: 1, place: 0, t0: g2.game.t, until: g2.game.t + 999, busy: true };
-    if (key === 'halt') g2.game.navi.stopping = false;
-    let r = false;
-    const n = Math.round(6 / DT);
-    for (let i = 0; i < n; i++) {
-      g2.p.battery = 100;
-      g2.p.update(DT, { steer: 0, throttle: 0, brake: 1 }, { reverse: !g2.game.tv });
-      if (g2.p.gear === 'R') r = true;
+  // Wie im normalen Spiel hält der Fahrer die Bremse über den Stand hinaus.
+  const g = stream(41);
+  play(g, 2, { throttle: 1 });
+  play(g, 8, { brake: 1 });
+  ok(g.p.gear === 'R', 'Im normalen Spiel legt die gehaltene Bremse kein R ein');
+}
+
+{
+  // Am echten Brunnen zu weit rollen, auf die Bremse treten, zurück ins Fenster
+  // und mit Strom anhalten. Dieselbe Bremse darf den Wagen in der Folge nicht mehr bewegen.
+  const { amBrunnen } = await import('./lib/brunnenhalt.mjs');
+  const { game: g, p, arrival, schritt, sec } = amBrunnen();
+  const ende = arrival.fenster(arrival.pending).b;
+  for (let i = 0; i < 90 && p.s < ende + 2; i++) schritt(0.25, 0);
+  ok(p.s > ende && g.halt, 'Wagen nicht am Brunnen vorbeigerollt');
+  let rueckwaerts = false;
+  for (let i = 0; i < 180 && g.halt && p.s > ende - 1.6; i++) {
+    schritt(0, 1);
+    rueckwaerts ||= p.gear === 'R';
+  }
+  const zurueck = rueckwaerts && p.s < ende;
+  ok(zurueck, 'Kein R auf dem Weg zum Halt am Brunnen');
+  if (zurueck) {
+    for (let i = 0; i < 30 && !g.tv; i++) schritt(1, 0);
+    const folge = g.tv, stand = p.s;
+    let inFolgeR = false;
+    for (let i = 0; i < 90; i++) {
+      schritt(0, 1);
+      inFolgeR ||= p.gear === 'R';
     }
-    ok(r === (key === 'halt'), key === 'halt' ? 'Kein R auf dem Weg zum Halt am Brunnen' : `R während ${key}`);
-    ok(p.gear === 'R', 'Im normalen Spiel legt die gehaltene Bremse kein R ein');
+    ok(folge?.place === sec.place && folge === g.tv, 'Nach dem Zurücksetzen fehlt die Folge am Ziel');
+    ok(!inFolgeR && Math.abs(p.s - stand) < 0.01, 'R oder Bewegung während BrunnenTV');
   }
 }
 
