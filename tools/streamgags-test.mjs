@@ -814,8 +814,8 @@ function fakeGame(secs, { gate = true } = {}) {
       const bezahlt = kasse.gags.kaufe(laden, ding, ort);
       const text = kasse.toasts.pop();
       ok(text && chars(text) <= chars(LONGEST_NOTICE), `Mitleidskauf: „${text}“ übersteigt den Platz für „${LONGEST_NOTICE}“`);
-      // Der Wagen ist eigentlich gratis. Für den Gag kauft Adam ihn jemandem für einen Euro ab. Zwei Namen sind am Rand zu lang
-      const was = { 'einen kostenfreien Einkaufswagen': 'einen Einkaufswagen', 'ein Herz mit der Kröte': 'ein Krötenherz' }[ding.t] ?? ding.t;
+      // Der Wagen ist eigentlich gratis. Für den Gag kauft Adam ihn jemandem für einen Euro ab. Drei Namen sind am Rand zu lang
+      const was = { 'einen kostenfreien Einkaufswagen': 'Einkaufswagen', 'eine Guthabenkarte': 'Guthabenkarte', 'ein Herz mit der Kröte': 'ein Krötenherz' }[ding.t] ?? ding.t;
       ok(bezahlt === (ding.preis ?? hi) && text === `🛍️ Mitleidskauf ${wo}: ${was} · −${fmtCent(bezahlt)}`, `Mitleidskauf: falscher Beleg „${text}“`);
     }
   }

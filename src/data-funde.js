@@ -184,8 +184,8 @@ export const LAEDEN = {
  */
 export const EINKAEUFE = [
   // Am Rand steht nur der Artikel. Dass der Wagen eigentlich gratis ist, verrät der Chat.
-  { laden: 'laFamila', ort: 'Gifhorn', t: 'einen kostenfreien Einkaufswagen', kurz: 'einen Einkaufswagen', name: 'Einkaufswagen', preis: 1, c: 'Dabei sind die hier „komplett umsonst“ 🛒😂', q: 'XsAC2aZgJEk?t=3669 hsQVikM5sw8?t=304 hsQVikM5sw8?t=275 XsAC2aZgJEk?t=3593' },
-  { laden: 'laFamila', ort: 'Gifhorn', t: 'eine Guthabenkarte', c: 'Mit so einer wollte Adam in New York bezahlen 💳😂', q: 'kXXd296H_pE?t=275 XsAC2aZgJEk?t=2881' },
+  { laden: 'laFamila', ort: 'Gifhorn', t: 'einen kostenfreien Einkaufswagen', kurz: 'Einkaufswagen', name: 'Einkaufswagen', preis: 1, c: 'Dabei sind die hier „komplett umsonst“ 🛒😂', q: 'XsAC2aZgJEk?t=3669 hsQVikM5sw8?t=304 hsQVikM5sw8?t=275 XsAC2aZgJEk?t=3593' },
+  { laden: 'laFamila', ort: 'Gifhorn', t: 'eine Guthabenkarte', kurz: 'Guthabenkarte', c: 'Mit so einer wollte Adam in New York bezahlen 💳😂', q: 'kXXd296H_pE?t=275 XsAC2aZgJEk?t=2881' },
   // Er wollte nur wissen, welche die leckersten sind. Dann kam der Preis: „Ich dachte, wir sind nicht in der Schweiz oder so“
   { laden: 'shopBakery', t: 'eine Tüte Kekse', c: 'Teure Kekse! Adam: „Der teuerste Mitleidskauf, den wir jetzt in den letzten Tagen hatten“ 🍪💸', q: 'ynuKJTaPL-g?t=58' },
   { laden: 'shopBakery', t: 'einen Erdbeerkuchen', c: 'Der Chat war sich weitgehend einig 🍓', q: 'DpMZB71JMDM?t=500' },
