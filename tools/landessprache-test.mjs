@@ -411,6 +411,17 @@ function liesBild(bild, lang, wo) {
   male('fr');
   document.createElement = vorher;
   blaetter.renderer = null;
+
+  // Zwei fremde Sprachen zugleich: Unterwegs entsteht ein zweites Blatt. Seine leere Leinwand geht nicht mit auf die
+  // Grafikkarte (gemessen ein Bild von 54 ms beim ersten Stück), malen bringt sie danach in Stücken
+  const angelegt = [];
+  const A = fremdeFolien();
+  A.renderer = { copyTextureToTexture: () => {}, initTexture: (t) => angelegt.push([t, t.source.dataReady]) };
+  const [eins, zwei] = [A.nimm('fr'), A.nimm('es')];
+  ok(eins !== zwei && angelegt.some(([t, voll]) => t === zwei.tex && voll === false) && zwei.tex.source.dataReady, `Das zweite Blatt der Wagen geht am Stück auf die Grafikkarte (${angelegt.map((a) => a[1])})`);
+  A.lass(eins);
+  A.lass(zwei);
+  A.renderer = null;
   ok(hoch === 16 && folge.length === 32 && folge.every((n, i) => n === (i % 2 ? 'drawImage' : 'clearRect')), `${hoch} Stücke hochgeladen: ${folge.slice(0, 4)}`);
   ok(felder.every(([, ...f]) => flaechen.some((q) => q.join() === f.join())), 'Unter einem Feld fehlt der Grund: Sein Rand mischt sich aus der Ferne dunkel');
 }
