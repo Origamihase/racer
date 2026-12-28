@@ -1,5 +1,28 @@
 # Übergabe für Claude Code
 
+## Gassen und Haltestellen · Lauf 53
+
+[Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Klinker](https://github.com/Origamihase/racer/issues/532#issuecomment-8167372706) · [Haltestellen](https://github.com/Origamihase/racer/issues/541#issuecomment-8133199764)
+
+### Klinkerfassaden in der Großstadt (#532)
+
+- Beim Bauen ging die Angabe zum Mauerwerk verloren. Alle 39 Klinkertürme in den 19 betroffenen Durchfahrten blieben glatt. Bei einer roten Prüffarbe erhielt umgekehrt ein runder Büroturm Klinker. Das fiel auf, als sich durch die Gassen die Stichprobe von `steine` änderte.
+- Die Nah- und Fernform übernehmen jetzt die Materialangaben aus `make`. Der Klinkerturm und der Turm mit Kupferdach tragen in jeder ihrer eigenen Farben Backstein. Die übrigen Hochhäuser bleiben glatt.
+- `steine` prüft alle 16 Arten in beiden Formen mit ihren eigenen Farben. Von den 100 Modell- und Farbkombinationen waren zwölf falsch. Alle 386 gesetzten Hochhäuser behalten Typ, Farbe und Position. Beim Vergleich von 1.708 Ortsplänen samt 411.999 Personen blieb auch die Zufallsfolge gleich. In Chromium änderte sich bei 16 Bildpaaren mit Stadtmaterialien nur die Nahansicht der beiden Klinkermodelle bei Tag und Nacht. Im gebauten Spiel in Chicago sieht man das Mauerwerk von oben. Aus dem Cockpit sind beide Aufnahmen pixelgleich. Die Stichprobe und ihre Grenzen bleiben unverändert.
+- In der Rüttel-Probe von `steine` fiel die Fuge in Reihe 67 nur bei einzelnen Wiederholungen durch. Beide Natursteinabschnitte setzen die Helligkeit jetzt selbst vor jeder Messung und stellen sie danach zurück. Das Spiel ändert sich dadurch nicht.
+
+### Seitenwände an Gassen (#532)
+
+- Manche Seitenwände zeigten zur Gasse nur glatten Putz. Bei Läden führt die Wand jetzt die Bänder der Vorderseite weiter und zeigt ein oder zwei Schaufenster mit passender Ware. In Tokio läuft der Holzsockel um die Ecke. Beim elf Meter tiefen Haus rücken die Fenster 60 cm nach innen, damit der Efeu dazwischenpasst.
+- [16 Bildpaare bei Tag und Nacht](https://github.com/Origamihase/racer/tree/649949b52fb987fa896ab4d9f96776e316893461/gassen) und [Messung auf dem Laptop](https://github.com/Origamihase/racer/issues/532#issuecomment-8143197849). Von 597 Paaren auf derselben Straßenseite haben noch 70 die gleiche Fensteranordnung im Erdgeschoss, vorher 400. `haeuser` prüft unter anderem 1.696 Seiten an Gassen in 427 Orten.
+- Offen bleiben die Seiten der Reihenhäuser am Platz in Karlsruhe und Weimar und die Farbe der Giebel bei Mansarden.
+
+### Bus und Straßenbahn (#541, #604)
+
+- In 17 Städten stand am Bushäuschen „Tram“. Diese Haltestellen haben jetzt nur das H. Der schmale Mast der Vorstadt bleibt ein eigenes Modell. Barcelona bekommt seine Straßenbahnhalte und behält die Küste.
+- [Acht Bildpaare aus Chicago und Barcelona](https://github.com/Origamihase/racer/tree/649949b52fb987fa896ab4d9f96776e316893461/haltestellen). In Chicago ändern sich in der Nahaufnahme nur die 1.325 Bildpunkte beim Schild unter dem H. `steckbrief` liest die Schilder von beiden Seiten in Nah- und Fernform in 101 Orten. `gehende` prüft auch Wartende an den neuen Haltestellen.
+- Vor einem französischen Bushäuschen soll „SAUF BUS“ an derselben Stelle stehen wie vor dem baugleichen Straßenbahnhalt. In `sauf` tauscht eine Gegenprobe nur das Modell aus. Ohne `cityBusStop` in `HALT` ändert sich die Platzierung in 18 von 20 Fällen. Mit dem zusätzlichen Eintrag bleibt es stehen.
+
 ## Stadtszenen · Kamera beim Bezahlen und bei zweizeiligen Geboten
 
 [#576](https://github.com/Origamihase/racer/issues/576) · [Chicago und schmale Spalten](https://github.com/Origamihase/racer/pull/599#issuecomment-8163195702) · [Hochformat](https://github.com/Origamihase/racer/pull/599#issuecomment-8163575694) · [Chicago vorher und nachher, 640 × 360](https://github.com/Origamihase/racer/tree/2a67157eff9551bfef306962180c0ee5323fc36e/chicago)
