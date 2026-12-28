@@ -31,6 +31,7 @@ const { createFountainKit } = await import('../src/world/kit/fountains.js');
 const { passOf } = await import('../src/world/kit/brunnenpass.js');
 const { places } = await import('../src/map/graph.js');
 const { createTownKit } = await import('../src/world/kit/town.js');
+const { HOCHHAUS_MASSE } = await import('../src/world/kit/hochhaus-liste.js');
 const { createLandmarkKit } = await import('../src/world/kit/landmarks.js');
 
 let checks = 0;
@@ -330,6 +331,20 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     }
     return alle ? mit / alle : null;
   };
+  // Hochhäuser haben eigene Farben. Klinker und der Turm mit Kupferdach tragen in jeder davon Steine.
+  // Auch bei einer roten Prüffarbe bleiben die anderen Türme glatt, etwa das runde Bürohaus in Tokio.
+  const klinker = new Set(['hochKlinker', 'hochKupfer']);
+  for (const name of klinker) ok(HOCHHAUS_MASSE[name], `${name} fehlt in der Liste der Hochhäuser`);
+  for (const name of Object.keys(HOCHHAUS_MASSE)) for (const fern of [false, true]) {
+    const { info, tint } = town.geo(name, fern);
+    const wie = `${name} (${fern ? 'fern' : 'nah'})`;
+    ok(tint && info.tints?.length >= 2, `${wie}: Wand oder Farbpalette fehlt`);
+    ok(info.material === true && info.backstein === klinker.has(name), `${wie}: Baustoff fehlt oder ist falsch`);
+    for (const farbe of info.tints) {
+      const flaeche = anteil(composeGeo([{ g: { tint, info }, tint: farbe }]).matte, BACKSTEIN);
+      ok(klinker.has(name) ? flaeche > 0.95 : flaeche === 0, `${wie}: In 0x${farbe.toString(16)} sind ${pct(flaeche)} der Wand aus Backstein`);
+    }
+  }
   const zahl = { stein: 0, nie: 0, dach: 0, bunt: 0 };
   for (const name of HAEUSER) for (const fern of [false, true]) {
     const g = town.geo(name, fern);
