@@ -154,11 +154,13 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     ['Er wurde 1776 in Rastatt vollendet.', 'Er wurde siebzehnhundertsechsundsiebzig in Raschtatt vollendet.'],
     ['Das Rathaus (1899) steht noch.', 'Das Rathaus (achtzehnhundertneunundneunzig) steht noch.'],
     ['Er wurde 1776.', 'Er wurde siebzehnhundertsechsundsiebzig.'],
-    // (eine Ordnungszahl bleibt: „unser elfhundertdrei. Stream“, gefunden von Codex)
-    ...['Das ist unser 1103. Stream zusammen.', 'Köln, zum 1234. Mal.', 'Er steht seit 1904 hier.', 'Das sind 1.776 Meter.', 'Es ist 11:30 Uhr.', 'Sie kostet 1500,50 €.', 'Der Code A1500 gilt.', 'Ein Weg von 15000 Metern.'].map((x) => [x, x]),
+    // (eine Ordnungszahl bleibt, „unser elfhundertdrei. Stream“, und eine Menge auch: „Noch fünfzehnhundert Meter“, beides gefunden von Codex)
+    ...['Das ist unser 1103. Stream zusammen.', 'Köln, zum 1234. Mal.', 'Er kostet 1500 €.', '„1213 Abonnenten.“', 'Er steht seit 1904 hier.', 'Das sind 1.776 Meter.', 'Es ist 11:30 Uhr.', 'Sie kostet 1500,50 €.', 'Der Code A1500 gilt.', 'Ein Weg von 15000 Metern.'].map((x) => [x, x]),
   ]) gleich(aussprache(satz), soll, 'Jahr');
   for (let n = 1100; n < 1900; n++) {
     gleich(aussprache(`Das ist unser ${n}. Stream zusammen.`), `Das ist unser ${n}. Stream zusammen.`, 'Ordnungszahl');
+    for (const mass of ['Meter', 'Metern', 'Kilometer', 'km', 'm', 'Zuschauer', 'Euro', '€', 'kWh']) gleich(aussprache(`Noch ${n} ${mass}!`), `Noch ${n} ${mass}!`, 'Menge');
+    for (const wort of ['mit', 'mal', 'kam', 'gebaut', 'und']) gleich(aussprache(`Er wurde ${n} ${wort} …`), `Er wurde ${zahlwort(n)} ${wort} …`, 'Jahr');
     gleich(aussprache(`Er steht seit ${n}.`), `Er steht seit ${zahlwort(n)}.`, 'Jahr am Satzende');
   }
 
