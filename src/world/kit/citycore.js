@@ -824,13 +824,15 @@ function maleFeld(ctx, i) {
   const [key, c] = FELDER[i];
   drawers.get(key)(ctx, c.x, c.y, c.w, c.h, ICONS);
 }
+// was zwischen und neben den Schildern liegt: Aus der Ferne mischt es sich in ihren Rand
+const ATLAS_GRUND = '#fdfbf5';
 let atlasTex = null;
 function atlasTexture() {
   if (atlasTex) return atlasTex;
   const cv = document.createElement('canvas');
   cv.width = cv.height = ATLAS;
   const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#fdfbf5';
+  ctx.fillStyle = ATLAS_GRUND;
   ctx.fillRect(0, 0, ATLAS, ATLAS);
   const felder = atlasFelder().map(([, ...feld]) => feld);
   felder.forEach(([x, y, w, h], i) => {
@@ -920,7 +922,7 @@ export function cityCore(F) {
       matte: weich(soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })), { aussen: true }),
       pluesch: plueschStoff(F),
       glossy: glanz(atlasTexture()),
-      blaetter: new Schilderblaetter({ groesse: ATLAS, felder: atlasFelder().map(([, ...feld]) => feld), zeichne: maleFeld, stoff: glanz }),
+      blaetter: new Schilderblaetter({ groesse: ATLAS, grund: ATLAS_GRUND, felder: atlasFelder().map(([, ...feld]) => feld), zeichne: maleFeld, stoff: glanz }),
       water: waterMaterial(F, uWater, uShow),
       // Leuchtendes (Ampel, Lichterketten): ohne Licht und Schatten, damit es auch im Schatten leuchtet
       glow: F.basic({ vertexColors: true }),

@@ -350,6 +350,24 @@ function liesBild(bild, lang, wo) {
     return x === Math.floor(fx) && y === Math.floor(fy) && bild.width >= w && zeile[0] === bild.width - 1 && zeile[bild.width - 1] === 0;
   }), 'Im Linksverkehr steht ein Feld nicht seitenverkehrt an seinem Platz');
   schriftSpiegeln(false);
+
+  // Hochladen (Durchsicht von #600): Die kleine Leinwand der Stücke ist jedes Mal leer, sonst blieben unter durchsichtigen
+  // Stellen Farben des vorigen Stücks. Und jedes Feld bekommt zuerst den Grund des deutschen Atlas, ebenfalls deckend.
+  const folge = [];
+  const vorher = document.createElement;
+  document.createElement = (...a) => {
+    const c = vorher(...a);
+    for (const n of ['clearRect', 'drawImage']) c.getContext('2d')[n] = () => folge.push(n);
+    return c;
+  };
+  let hoch = 0;
+  blaetter.renderer = { copyTextureToTexture: () => hoch++ };
+  const flaechen = zaehle(b.ctx, 'fillRect');
+  male('fr');
+  document.createElement = vorher;
+  blaetter.renderer = null;
+  ok(hoch === 16 && folge.length === 32 && folge.every((n, i) => n === (i % 2 ? 'drawImage' : 'clearRect')), `${hoch} Stücke hochgeladen: ${folge.slice(0, 4)}`);
+  ok(felder.every(([, ...f]) => flaechen.some((q) => q.join() === f.join())), 'Unter einem Feld fehlt der Grund: Sein Rand mischt sich aus der Ferne dunkel');
 }
 
 console.log(fails ? `\n${fails} von ${checks} Prüfungen fehlgeschlagen` : `Schilder im Ausland: ${checks} Prüfungen bestanden (${FREMD.length} Orte, ${SPRACHEN.length} Sprachen, ${gelesen.size} verschiedene Texte gelesen)`);

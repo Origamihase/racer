@@ -19,6 +19,7 @@ export class Schilderblaetter {
   /**
    * @param {object} o
    * @param {number} o.groesse Kantenlänge des Atlas in px
+   * @param {string} o.grund Farbe unter und zwischen den Feldern, wie im deutschen Atlas
    * @param {Array} o.felder [[x, y, w, h] …] aller Felder samt Rand
    * @param {Function} o.zeichne (ctx, i): das Feld Nummer i malen, in der Sprache, die gerade gilt
    * @param {Function} o.stoff (textur) → das Material der Schilder mit dieser Textur
@@ -33,12 +34,15 @@ export class Schilderblaetter {
     return ohneWurf(() => {
       const cv = document.createElement('canvas');
       cv.width = cv.height = this.o.groesse;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = this.o.grund;
+      ctx.fillRect(0, 0, cv.width, cv.height);
       const tex = schriftTextur(new THREE.CanvasTexture(cv), this.o.felder);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
       // fertig: so viele Felder stehen schon in der Sprache da; oben: so viele Stücke sind hochgeladen
       // (willReadFrequently: malen liest nach jedem Feld einen Punkt zurück)
-      const blatt = { sprache: null, nutzer: 0, fertig: 0, oben: 0, ctx: cv.getContext('2d', { willReadFrequently: true }), tex, stoff: this.o.stoff(tex) };
+      const blatt = { sprache: null, nutzer: 0, fertig: 0, oben: 0, ctx, tex, stoff: this.o.stoff(tex) };
       this.alle.push(blatt);
       return blatt;
     });
@@ -74,7 +78,7 @@ export class Schilderblaetter {
 
   /** Das Blatt fertig beschreiben und hochladen, in Teilen. Bricht ein Ort ab, macht der nächste dort weiter. */
   *malen(blatt) {
-    const { felder, zeichne, groesse } = this.o;
+    const { felder, zeichne, groesse, grund } = this.o;
     while (blatt.fertig < felder.length) {
       const i = blatt.fertig++;
       const [x, y, w, h] = felder[i];
@@ -83,7 +87,8 @@ export class Schilderblaetter {
       ctx.beginPath();
       ctx.rect(x, y, w, h);
       ctx.clip();
-      ctx.clearRect(x, y, w, h);
+      ctx.fillStyle = grund;
+      ctx.fillRect(x, y, w, h);
       inSprache(blatt.sprache, () => zeichne(ctx, i));
       ctx.restore();
       // Der Browser merkt sich das Gemalte nur und führt es erst aus, wenn jemand die Leinwand liest. Ohne diesen einen Punkt
@@ -112,6 +117,8 @@ export class Schilderblaetter {
       this.stueck = { ctx: cv.getContext('2d'), tex: ohneWurf(() => new THREE.CanvasTexture(cv)), ort: new THREE.Vector2() };
     }
     const [x, y] = [(k % n) * STUECK, Math.floor(k / n) * STUECK];
+    // (leeren: Wo das neue Stück durchsichtig ist, bliebe sonst das vorige stehen)
+    this.stueck.ctx.clearRect(0, 0, STUECK, STUECK);
     this.stueck.ctx.drawImage(tex.image, x, y, STUECK, STUECK, 0, 0, STUECK, STUECK);
     tex.mipmapsAutoUpdate = k === n * n - 1;
     // (die unterste Zeile der Textur ist die unterste der Leinwand)
