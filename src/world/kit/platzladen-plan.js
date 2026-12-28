@@ -18,8 +18,10 @@ const DAVOR = { halb: 1.9, von: 1.4, bis: 5.4 };
 const RUECKT = 0.4;
 
 // Ed Debbie’s in Chicago (eddebevics.js) ist ein ganzes Lokal: Es hat eigene Maße (info.steht: breit, tief, rand – so weit
-// hinter dem Rand des Platzes beginnt es), sein Personal kommt aus world/xxl/eddebevics.js, und das Parkschild nennt es.
-const LOKALE = { edDebevics: { name: 'platzEdDebevics', schild: 'platzParkenEd' } };
+// hinter dem Rand des Platzes beginnt es), sein Personal kommt aus world/xxl/eddebevics.js, und das Parkschild nennt es. Mit dem
+// Stand der Massagemaschine in San Francisco ist es genauso (wassermassage.js, world/xxl/wassermassage.js). Beide sind Erlebnisse
+// (data-erlebnisse.js).
+export const LOKALE = { edDebevics: { name: 'platzEdDebevics', schild: 'platzParkenEd' }, wassermassage: { name: 'platzMassage', schild: 'platzParkenMassage' } };
 
 /** So viele Meter vor seiner Fensterfront steht nichts, auch nicht die Fangruppe (layout.js fanSpot). */
 const VOR_FENSTER = 4.5;

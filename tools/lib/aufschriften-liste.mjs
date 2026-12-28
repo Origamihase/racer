@@ -85,7 +85,7 @@ export function tabelle() {
     'Archiv steht.',
   ];
   for (const [name, titel, wo] of LISTEN) {
-    out.push(...abschnitt(titel, wo, 'Aufschrift | Anlass', A[name].map((f, i) => ({ text: klartext(f), dazu: (warum[name][i] ?? '') + (f.ort ? ` Hängt zuerst in ${f.ort}.` : ''), q: f.q }))));
+    out.push(...abschnitt(titel, wo, 'Aufschrift | Anlass', A[name].map((f, i) => ({ text: klartext(f), dazu: (warum[name][i] ?? '') + (f.ort ? ` Hängt zuerst in ${f.ort}.` : '') + (f.en ? ` Im englischsprachigen Raum: ${klartext({ t: f.en })}` : ''), q: f.q }))));
   }
   out.push(...abschnitt('Deppenapostroph', 'Was der Chat zu den falschen Apostrophen auf den Ladenschildern sagt. {wort} ist das, was auf dem Schild steht, {seite} rechts oder links. Aus [`src/data-apostroph.js`](../src/data-apostroph.js).', 'Zeile | Wann', deppenapostroph()));
   out.push(...abschnitt('Die Großfamilie', 'Der Supermarkt mit dem überdachten Parkplatz in Gifhorn und sein Hausmeister. In „…“ steht nur, was wörtlich gefallen ist; {ort}, {km}, {name} und {betrag} füllt das Spiel. Aus [`src/data-lafamila.js`](../src/data-lafamila.js).', 'Zeile | Wann', laFamila()));

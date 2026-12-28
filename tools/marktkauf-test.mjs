@@ -20,7 +20,7 @@
 //      auch wenn noch jemand spricht. Wer dort langsam wird, hört danach noch einmal, wo er anhalten und welche Taste er
 //      drücken soll. Kein Satz beginnt, der nicht mehr stimmt, und keiner kommt zu oft.
 //   (Dasselbe für die Läden, die sonst dort stehen: tools/platzladen-test.mjs. Womit beide prüfen: tools/lib/parkluecke.mjs.)
-import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, neben, nimm as nimmtWunsch, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
+import { FREMD, LAGEN, HALTE, PLAETZE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, neben, nimm as nimmtWunsch, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
 
 const { LADEN_SZENE } = await import('../src/data-platzladen.js');
 const { places } = await import('../src/map/graph.js');
@@ -33,6 +33,7 @@ const { WAY } = await import('../src/game/parts/ziel.js');
 const { setKeyLayout } = await import('../src/ui/controls.js');
 const { ANSAGE } = await import('../src/game/studio.js');
 const { MARKT } = await import('../src/game/gags.js');
+const { ERLEBNIS_ORTE } = await import('../src/data-erlebnisse.js');
 const { MARKT_ORTE, MARKT_STUDIO, MARKT_SZENE, MARKT_KAUF } = await import('../src/data-weihnachtsmarkt.js');
 const { EINKAEUFE } = await import('../src/data-funde.js');
 const { VOICES } = await import('../src/data.js');
@@ -79,6 +80,8 @@ ok(doppelt('Adam: „Ein Stand für Mitleidskäufe“ 🛍️', ['Ein Stand für
 // --- 2. Parklücke: jeder Ort ------------------------------------------------------------------------------------------
 ok(!/kleingeld/i.test(JSON.stringify([KAUF_TEXT, MARKT_SZENE, LADEN_SZENE])), 'Bei Kartenzahlung ist noch von Kleingeld die Rede');
 const orte = Object.keys(MARKT_ORTE);
+/** … ohne Gifhorn: Dort kauft er nichts, das Studio sagt das Erlebnis an (erlebnisse-test). */
+const kaufOrte = orte.filter((key) => !ERLEBNIS_ORTE[key]);
 const plaene = new Map();
 const enge = { hinein: Infinity, hinaus: Infinity }; // so nah kommt er den parkenden Autos dabei höchstens
 for (const key of orte) {
@@ -96,9 +99,11 @@ for (const key of orte) {
     ok(!S.g.markt.run && druck(S) === 'einparken' && S.g.automat, `${wo}: Nur die Taste soll das Einparken starten`);
     ok(!druck(S) && S.g.markt.run.phase === 'einparken', `${wo}: zweiter Tastendruck während des Einparkens`);
     const erlaubt = einkaeufe.filter((e) => e.ort === key);
-    const zuKaufen = S.g.markt.run.wahl.auswahl;
+    // (in Gifhorn kauft er nichts, dort beginnt das Erlebnis: gifhorn-test, erlebnisse-test)
+    const erlebt = ERLEBNIS_ORTE[key];
+    const zuKaufen = erlebt ? [] : S.g.markt.run.wahl.auswahl;
     // (hat Adam dort mindestens drei Dinge gefunden, gibt es nur die, sonst ist immer eins davon dabei)
-    ok(!erlaubt.length || (erlaubt.length > 2 ? zuKaufen.every((e) => erlaubt.includes(e)) : zuKaufen.length > 1 && zuKaufen.some((e) => erlaubt.includes(e))), `${wo}: Zu kaufen gibt es ${zuKaufen.map((e) => e.t)}, gefunden hat Adam dort ${erlaubt.map((e) => e.t)}`);
+    ok(erlebt ? S.g.markt.run.laden === erlebt && !S.g.markt.run.wahl : !erlaubt.length || (erlaubt.length > 2 ? zuKaufen.every((e) => erlaubt.includes(e)) : zuKaufen.length > 1 && zuKaufen.some((e) => erlaubt.includes(e))), `${wo}: Zu kaufen gibt es ${zuKaufen.map((e) => e.t)}, gefunden hat Adam dort ${erlaubt.map((e) => e.t)}`);
     for (const [name, s, x, v] of [['in der Lücke', mitte, BUCHT.x, 0], ['Gegenspur', mitte, 5.75, 0], ['davor', b.s0 - 0.1, 9, 0], ['dahinter', b.s1 + 0.1, 9, 0], ['im Rollen', mitte, 9, 1], ['rückwärts', mitte, 9, -1]]) {
       const T = neben(sec, plan, s, x);
       T.g.player.speed = v;
@@ -224,8 +229,9 @@ console.log(`Parklücke in ${orte.length} Orten geprüft, zwischen den Autos ble
   }
 }
 
-// --- 3. Ablauf: alle 22 Einkäufe, mit der echten Sprachausgabe auf der Uhr des Spiels -------------------------------------
-const orteMit = [...new Set(einkaeufe.map((e) => e.ort))];
+// --- 3. Ablauf: alle Einkäufe, mit der echten Sprachausgabe auf der Uhr des Spiels -------------------------------------
+// (die drei Würste aus Gifhorn gibt es nur auf anderen kleinen Märkten, dort kauft er nichts)
+const orteMit = [...new Set(einkaeufe.map((e) => e.ort))].filter((key) => !ERLEBNIS_ORTE[key]);
 const laengen = [];
 for (const lage of LAGEN) {
   for (const e of einkaeufe) {
@@ -385,7 +391,19 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   const { GELENK } = await import('../src/world/kit/figur.js');
   const HA = await import('../src/world/kit/haltung.js');
   const { leuteIn } = await import('./lib/figuren.mjs');
-  for (const [sec, plan] of [...plaene].filter(([k]) => typeof k === 'object')) bilderAm(ok, sec, plan);
+  for (const [sec, plan] of [...plaene].filter(([k]) => typeof k === 'object' && !ERLEBNIS_ORTE[places[k.place].key])) bilderAm(ok, sec, plan);
+  // Flache Ware am rechten Ende liegt im Bild am tiefsten. Auf einem kurzen Handy lag die Mitte des Teekerzenhalters schon in
+  // der Tafel (Rüttel-Probe, 28.12.2026, Katowice: nur bei dieser Auslosung).
+  {
+    const { angebot } = Marktkauf.prototype;
+    const { sec, plan } = plaene.get('Katowice');
+    for (const flach of ['einen Teekerzenhalter', 'drei Würste', 'zehn Zimtsterne']) {
+      const drei = ['einen kleinen Stern', 'ein hässliches Schild', flach].map((t) => einkaeufe.find((e) => e.t === t));
+      Marktkauf.prototype.angebot = () => drei;
+      bilderAm(ok, sec, plan, [PLAETZE(sec)[0]]);
+    }
+    Marktkauf.prototype.angebot = angebot;
+  }
 
   // Wer an der Hütte steht, mit den echten Menschen des Orts (je Hüttenart einer): Solange Mini Adam einkauft, sieht er ihn
   // an, nicht den Wagen, und winkt nicht. Danach geht es weiter wie vorher
@@ -545,7 +563,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   const hoert = (T) => T.saetze.map((z) => z.was).join();
   let knapp = Infinity;
   let rechtzeitig = Infinity;
-  for (const key of orte) {
+  for (const key of kaufOrte) {
     // vorbeigefahren: Der Markt ist angesagt, bevor man bremsen müsste. Hinein lotst das Studio nur, wer langsam fährt
     for (const kmh of [15, 30, 50, 70, 100, 130]) {
       const T = tour(key, kmh, { dauer: 1900 / kmh });
@@ -575,7 +593,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   ok(rechtzeitig > 0, `Der Wagen steht schon ${(-rechtzeitig).toFixed(1)} s, bis das Studio die Taste gesagt hat`);
   // Wer hart bremst, den Lotsen verpasst oder sich Zeit lässt, hört höchstens einen Satz, und immer beginnt die Szene. Redet
   // jemand, bis der Wagen steht, sagt das Studio nur noch, was er drücken muss
-  for (const key of orte) {
+  for (const key of kaufOrte) {
     for (const geraet of Object.keys(GERAETE)) {
       const T = tour(key, 40, { parkt: true, drueckt: 40, dauer: 110, geraet, fremd: [[90, Array(4).fill(FREMD).join(' ')]] });
       const wo = `${key}, jemand redet, bis der Wagen steht (${geraet})`;
@@ -584,7 +602,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     }
   }
   // Es plaudert nicht vor der Lücke: Sonst wäre es noch mitten im Satz, wenn er wissen will, wo er anhalten soll
-  for (const key of orte) {
+  for (const key of kaufOrte) {
     for (const kmh of [25, 40, 60]) {
       const T = tour(key, kmh, { parkt: true, plaudert: true });
       const wo = `${key}, aus ${kmh} km/h eingeparkt, während das Studio plaudert`;

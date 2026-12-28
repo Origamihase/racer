@@ -7,9 +7,9 @@
 //      nächsten Ort steht ein anderer. Andenken gibt es am Meer (und in Basel), Schilder aus einzelnen Buchstaben nicht im
 //      Linksverkehr: Dort ist das Bild gespiegelt.
 //   2. Platz: Er steht wirklich im Ort (die ersten Pläne hatten ihn im Text, aber nicht auf dem Platz), darin jemand, der
-//      verkauft, davor das Parkschild und Platz für Mini Adam und seine Kiste. In Chicago ist es Ed Debbie’s, ein ganzes Lokal:
-//      Sein Personal steht drin (world/xxl/eddebevics.js), vor den Fenstern ist frei. Er steckt in nichts und verdeckt keinen
-//      Brunnen. Die Lücke ist frei und liegt, wo die Straße sie erwartet, nicht vor einer Gasse (Hagen, Siegen). Nebenbei kauft
+//      verkauft, davor das Parkschild und Platz für Mini Adam und seine Kiste. In Chicago ist es Ed Debbie’s, ein ganzes
+//      Lokal, in San Francisco der Stand mit der Massagemaschine: Ihr Personal kommt aus world/xxl, davor ist frei. In Gifhorn
+//      ist er nur Kulisse. Er steckt in nichts und verdeckt keinen Brunnen. Die Lücke ist frei und liegt, wo die Straße sie erwartet, nicht vor einer Gasse (Hagen, Siegen). Nebenbei kauft
 //      Mini Adam dort nichts ein.
 //   3. Fahrt: Der Wagen kommt hinein und wieder hinaus, ohne ein Auto, den Bordstein oder die Mittellinie zu berühren.
 //   4. Bild: Jede Kamera der Szene sieht, wen sie zeigen soll, im Fenster wie auf dem Handy.
@@ -28,9 +28,10 @@ const { STREET, aabb, sightBlockers } = await import('../src/world/kit/layout.js
 const { profileOf } = await import('../src/world/kit/ortsprofil.js');
 const { nachbarschaft } = await import('../src/world/kit/schilder.js');
 const { ladenOf } = await import('../src/world/kit/ladenwahl.js');
-const { ladenBaustein } = await import('../src/world/kit/platzladen-plan.js');
+const { LOKALE, ladenBaustein } = await import('../src/world/kit/platzladen-plan.js');
 const { BAUWEISEN } = await import('../src/world/kit/platzladen.js');
-const { LADEN_ARTEN, LADEN_ORTE, LOKALE, LOKAL_ORTE, ladenDinge } = await import('../src/data-platzladen.js');
+const { LADEN_ARTEN, LADEN_ORTE, ladenDinge } = await import('../src/data-platzladen.js');
+const { ERLEBNISSE, ERLEBNIS_ORTE, KULISSE } = await import('../src/data-erlebnisse.js');
 const { MITLEID, StreamGags } = await import('../src/game/gags.js');
 
 let fehler = 0;
@@ -50,9 +51,10 @@ const zahl = Object.fromEntries(Object.keys(LADEN_ARTEN).map((art) => [art, 0]))
 const { nachbarn } = nachbarschaft();
 for (const [i, p] of places.entries()) {
   const laden = ladenOf(p);
-  // „In Chicago muss der Parkplatz für Ed Debevic’s sein“ (der Eigentümer, 28.12.2026): Dort wird nichts gekauft (eddebevics-test)
-  if (LOKAL_ORTE[p.key]) {
-    ok(laden === LOKAL_ORTE[p.key] && LOKALE[laden], `${p.key}: ${laden} statt ${LOKAL_ORTE[p.key]}`);
+  // Wo es ein Erlebnis gibt (Chicago, Gifhorn, San Francisco), wird nichts gekauft (erlebnisse-test)
+  const erlebnis = ERLEBNIS_ORTE[p.key];
+  if (erlebnis) {
+    ok(ERLEBNISSE[erlebnis] && laden === (KULISSE[p.key]?.laden ?? erlebnis) && !LADEN_ORTE[p.key], `${p.key}: ${laden} statt ${erlebnis}`);
     continue;
   }
   const fest = LADEN_ORTE[p.key];
@@ -65,7 +67,7 @@ for (const [i, p] of places.entries()) {
   for (const [j, gewicht] of nachbarn[i]) if (gewicht === 1024 && j > i) ok(ladenOf(places[j]) !== laden || (fest && LADEN_ORTE[places[j].key]), `${p.key} und ${places[j].key} haben beide ${art.ein}`);
 }
 // (am Meer liegen nur gut dreißig Orte, dort teilt sich der Andenkenstand mit allen anderen)
-ok(places.length === 427 && Object.entries(zahl).every(([art, n]) => art === 'laFamila' ? n === 1 : n >= (LADEN_ARTEN[art].kueste ? 5 : 25)), `${places.length} Orte: ${JSON.stringify(zahl)}`);
+ok(places.length === 427 && Object.entries(zahl).every(([art, n]) => n >= (LADEN_ARTEN[art].kueste ? 5 : 25)), `${places.length} Orte: ${JSON.stringify(zahl)}`);
 
 // --- 2. bis 4. jeder Ort ---------------------------------------------------------------------------------------------
 const enge = { hinein: Infinity, hinaus: Infinity };
@@ -84,11 +86,11 @@ for (const [i, p] of places.entries()) for (const start of i % 4 ? [false] : [fa
   const [h] = M?.huetten ?? [];
   const laden = h && plan.items.find((it) => it.name === h.name && it.x === h.x && it.z === h.z);
   const lokal = LOKALE[M?.laden];
-  ok(laden && plan.items.filter((it) => /^platz[A-Z]\w*@/.test(it.name) || it.name === 'platzEdDebevics').length === 1, `${wo}: kein Laden im Ort`);
+  ok(laden && plan.items.filter((it) => /^platz[A-Z]\w*@/.test(it.name) || Object.values(LOKALE).some((l) => l.name === it.name)).length === 1, `${wo}: kein Laden im Ort`);
   if (!laden) continue;
   const bau = h.name.split('@')[1];
   if (!lokal) bauweisen.add(bau);
-  ok(M.laden === ladenOf(p) && h.name === (lokal ? 'platzEdDebevics' : ladenBaustein(M.laden, bau)) && !M.baum && !M.schild && !M.boegen.length, `${wo}: ${h.name} statt ${ladenOf(p)}`);
+  ok(M.laden === ladenOf(p) && h.name === (lokal ? lokal.name : ladenBaustein(M.laden, bau)) && !M.baum && !M.schild && !M.boegen.length, `${wo}: ${h.name} statt ${ladenOf(p)}`);
   const [sq] = plan.squares;
   ok(laden.ry === 0 && laden.fp.cx - laden.fp.hw > STREET.curbR + sq.d0 && laden.fp.cx + laden.fp.hw < STREET.curbR + sq.d1 && -laden.fp.cz > sq.u0 && -laden.fp.cz < sq.u1, `${wo}: Der Laden steht nicht auf dem Platz oder schaut nicht zum heranfahrenden Wagen`);
   ok(lokal || plan.items.some((it) => /^markt_/.test(it.name) && Math.abs(it.x - h.x) < 0.5 && Math.abs(it.z - h.z) < 0.2), `${wo}: Hinter dem Tresen steht niemand`);
@@ -103,7 +105,7 @@ for (const [i, p] of places.entries()) for (const start of i % 4 ? [false] : [fa
   if (einfahrt) gassen.push([einfahrt.s0 - sec.s0, einfahrt.s1 - sec.s0]);
   ok(!gassen.some(([a, q]) => a < B.u1 && q > B.u0), `${wo}: Die Parklücke liegt vor einer Gasse oder Einfahrt`);
   // das Parkschild davor (am Start der SkylineTV-LIVE-Stadt ist dafür kein Platz: Dort steht der Papphaufen)
-  const parken = plan.items.filter((it) => it.name === (lokal ? 'platzParkenEd' : 'platzParken'));
+  const parken = plan.items.filter((it) => it.name === (lokal?.schild ?? 'platzParken'));
   const anfang = Math.min(B.u0, ...B.autos.map((a) => a.u0));
   const ohneSchild = start && p.key === 'SkylineTV-LIVE-Stadt';
   ok(parken.length === (ohneSchild ? 0 : 1) && (ohneSchild || (parken[0].x === B.schild.x && anfang + parken[0].z > 0.3 && anfang + parken[0].z < 2.6)), `${wo}: ${parken.length} Parkschilder, ${parken.map((it) => (anfang + it.z).toFixed(1))} m vor dem ersten Auto`);
@@ -133,7 +135,7 @@ for (const [i, p] of places.entries()) for (const start of i % 4 ? [false] : [fa
   for (const u of [halt - ZIEL_FENSTER.before, halt, halt + ZIEL_FENSTER.after, B.u0, B.u1, B.u1 + MITLEID.szene]) ok(nebenbei(u) === null, `${wo}: bei ${(u - B.u0).toFixed(0)} m kauft er nebenbei bei ${nebenbei(u)}`);
   const halte = HALTE(b);
   rangiert(ok, wo, sec, plan, [halte[0], halte[4]], enge);
-  if (!lokal) bilderAm(ok, sec, plan, [PLAETZE(sec)[i % 2]]);
+  if (!ERLEBNIS_ORTE[p.key]) bilderAm(ok, sec, plan, [PLAETZE(sec)[i % 2]]);
 }
 ok(TEIL || bauweisen.size === BAUWEISEN.length, `Bauweisen: ${[...bauweisen]}`);
 console.log(`Läden an der Parklücke: ${plaene} Ortspläne, ${Object.entries(zahl).map(([art, n]) => `${n} × ${LADEN_ARTEN[art].name}`).join(', ')}; ${paare} Paare auf Schnitte geprüft, zwischen den Autos bleiben ${enge.hinein.toFixed(2)} m beim Einparken und ${enge.hinaus.toFixed(2)} m beim Ausparken`);

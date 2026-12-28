@@ -1,11 +1,11 @@
-// Der Besuch bei Ed Debbie’s in Chicago (game/eddebevics.js, Sätze und Einstellungen: data-eddebevics.js). Mini Adam sitzt auf
+// Der Besuch bei Ed Debbie’s in Chicago (game/erlebnis.js, Sätze und Einstellungen: data-eddebevics.js). Mini Adam sitzt auf
 // einer Sitzerhöhung am ersten Tisch, gleich am Fenster zur Parklücke: Hinter ihm sieht man seinen Tesla stehen. Die Kellnerin
 // kommt an den Tisch, schimpft, setzt ihm den Papierhut auf, bringt Burger, Nachtisch und die zerknüllte Rechnung, und beim
 // lauten Lied tanzt das ganze Lokal. Lokal und Personal gehören zum Ort (world/xxl/eddebevics.js), alles andere bringt die
 // Szene mit (models/eddebevics.js).
 //
-// scenes/marktkauf.js ruft hier an (mkBegin, mkPlace, mkStop), wenn hinter der Lücke das Lokal steht. Welcher Schritt gerade
-// läuft, sagt run.schritt: bild wählt die Einstellung (ED_SHOTS), tut, was die beiden dabei tun (TUT).
+// Kamera, Schnitt und Licht macht erlebnis.js für alle Erlebnisse, hier steht nur, was es in diesem gibt (ED_SZENE). Welcher Schritt
+// gerade läuft, sagt run.schritt: bild wählt die Einstellung (ED_SHOTS), tut, was die beiden dabei tun (TUT).
 //
 // Redet er mit den Zuschauern (zu: 'chat'), schaut er in die Kamera, sonst sieht er die Kellnerin an.
 import * as THREE from 'three';
@@ -15,12 +15,10 @@ import { genervt, tanzen } from '../world/xxl/eddebevics.js';
 import { buildMiniAdam } from '../models/miniAdam.js';
 import { ED_DINGE, buildEdDing, buildPapierhut, hell } from '../models/eddebevics.js';
 import { kartenzahlung } from '../models/kartenzahlung.js';
-import { ED_TAKT } from '../game/eddebevics.js';
-import { curvePoint } from '../curve.js';
+import { TAKT } from '../game/erlebnis.js';
 import { clamp, smoothstep } from '../util.js';
 import { m } from './context.js';
-import { aussteigen, playerCam } from './aussteigen.js';
-import { engesFeld, insFreie, insMittelfeld } from './freiblick.js';
+import { greift, hand, lauf, redet as redetGerade } from './erlebnis-spiel.js';
 
 const { H } = HA;
 const mix = THREE.MathUtils.lerp;
@@ -38,12 +36,7 @@ const PLATZ = {
   sundae: [-5.62, 2.3, 0.6], brownie: [-5.65, 2.3, 1.4], bon: [-5.68, 2.38, 1.25], leser: [-5.76, 2.1, -1.45],
 };
 
-/**
- * Einstellungen im Rahmen des Lokals (Ursprung: Mitte der Grundfläche, +z zur Front, −x zur Parklücke): pos, look, fov (Grad
- * hoch), quer (so viele Grad mindestens breit, fürs Hochformat), felder (stattdessen, wo zwei zu sehen sind: so breit ist es
- * zwischen den Feldern am Rand), hin: dorthin gleitet die Kamera, solange die Einstellung steht, blick: und so weit ihr Ziel. hoch: Im Hochformat
- * steht sie woanders, sonst passen die beiden nicht nebeneinander ins Bild.
- */
+/** Einstellungen (Felder: erlebnis.js) im Rahmen des Lokals: Ursprung in der Mitte der Grundfläche, +z zur Front, −x zur Parklücke. */
 export const ED_SHOTS = {
   aussen: { pos: [-1.2, 2.0, 11.2], look: [-2.7, 2.75, 1.5], fov: 50, quer: 44, hin: [-3.0, -0.3, -4.9], blick: [-2.2, -1.2, 0.6], dauer: 4.6 },
   kommt: { pos: [-6.98, 1.62, 1.72], look: [-3.4, 1.28, 1.35], fov: 50, quer: 44, hin: [0.12, -0.03, 0] },
@@ -63,38 +56,32 @@ export const ED_SHOTS = {
   usa: { pos: [-5.52, 1.14, 3.0], look: [-5.28, 1.56, 1.14], fov: 48, quer: 38, hin: [0.02, 0.02, -0.14] },
   rechnung: { pos: [-5.06, 1.36, 2.38], look: [-6.2, 1.2, 2.43], fov: 43, quer: 36, hin: [-0.1, -0.02, 0] },
   // (links steht das Info-Feld, rechts die Rechnung: Dazwischen müssen beide Platz haben)
-  wartet: { pos: [-4.3, 1.58, 3.05], look: [-5.96, 1.18, 1.86], fov: 50, quer: 54, hin: [-0.06, 0, 0], hoch: NACHBAR },
+  wartet: { pos: [-4.3, 1.58, 3.05], look: [-5.96, 1.18, 1.86], fov: 50, quer: 54, tafel: true, hin: [-0.06, 0, 0], hoch: NACHBAR },
   kasse: { pos: [-4.95, 1.52, 2.86], look: [-5.98, 1.02, 2.28], fov: 42, quer: 38, hin: [-0.06, -0.02, 0] },
 };
-/** Die Leuchte des Wagens kommt mit ins Lokal und hängt über dem Tisch: So hell bei Tag und bei Nacht, von und zu. */
-export const ED_LICHT = { tag: 3.8, nacht: 3.8, von: [-5.35, 2.05, 2.75], zu: [-6.15, 1.1, 2.4] };
+/** Die Leuchte hängt über dem Tisch. */
+const ED_LICHT = { tag: 3.8, nacht: 3.8, von: [-5.35, 2.05, 2.75], zu: [-6.15, 1.1, 2.4] };
 /** Bei der Party (Sekunden): So lange geht das Licht an, und dann kommt der zweite Blick. */
 const PARTY = { an: 0.35, schnitt: 2.7 };
 /** Wann die Kamera an den kleinsten Eisbecher heranspringt (Sekunden). */
 const LUPE = 1.35;
 
-// on und run stehen in mkRun (scenes/marktkauf.js), hier, was nur dieser Besuch braucht: ed – das Lokal, rahmen (hängt an ihm):
-// Mini Adam, Tisch und Hut, schritt – der zuletzt begonnene, da – seit wann sie welches Ding bringt, weg – seit wann der Korb und
+// ed – das Lokal, rahmen (hängt an ihm): Mini Adam, Tisch und Hut, da – seit wann sie welches Ding bringt, weg – seit wann der Korb und
 // leer – seit wann alles abgeräumt ist, rief – sie ruft gerade zur Theke, geht – ihr Weg { von, nach, ab, dauer }, hutAb – seit wann er den Hut bekommt, bunt 0 … 1
-const E = { ed: null, rahmen: null, adam: null, hut: null, ding: {}, karte: null, leser: null, licht: null, schritt: null, da: {}, weg: null, leer: null, rief: false, geht: null, hutAb: null, bunt: 0, warm: false, shot: '', shotT: 0 };
-const L = new THREE.Vector3();
-const hand = (side) => ({ side, pos: new THREE.Vector3(), k: 1, palm: new THREE.Vector3() });
+const E = { ed: null, rahmen: null, adam: null, hut: null, ding: {}, karte: null, leser: null, licht: null, da: {}, weg: null, leer: null, rief: false, geht: null, hutAb: null, bunt: 0 };
 const links = hand(-1); // zum Fenster
 const rechts = hand(1); // zum Gang, wo die Kellnerin steht
 
 /** Ein Punkt des Lokals in Mini Adams Körper. */
 const inAdam = ([x, y, z]) => [SITZ[2] - z, y - SITZ[1], x - SITZ[0]];
-/** Seit wie vielen Sekunden läuft der Schritt? */
-const lauf = (R) => m.game.t - R.seit;
 
-function bauen() {
+function bauen(rahmen) {
+  E.rahmen = rahmen;
   E.adam = buildMiniAdam({ curved: true, seed: 23 });
   E.adam.setPose('drive');
   // (seine Beine liegen unter dem Tisch)
   E.adam.root.position.set(...SITZ);
   E.adam.root.rotation.y = Math.PI / 2;
-  E.rahmen = new THREE.Group();
-  E.rahmen.name = 'Besuch bei Ed Debbie’s';
   E.rahmen.add(E.adam.root);
   for (const name of ED_DINGE) {
     const d = (E.ding[name] = buildEdDing(name));
@@ -109,28 +96,21 @@ function bauen() {
   sitz.rotation.y = Math.PI / 2;
 }
 
-/** Der Wagen parkt gleich ein: Mini Adam und sein Tisch kommen ins Lokal ed. */
-export function edBegin(r, ed) {
-  if (!E.rahmen) bauen();
+/** Mini Adam und sein Tisch kommen ins Lokal ed. */
+function beginnt(ed) {
   E.hut?.removeFromParent();
   E.hut = buildPapierhut(ed.blatt.map, ed.feld('hut'));
-  Object.assign(E, { ed, schritt: null, da: {}, weg: null, leer: null, rief: false, geht: null, hutAb: null, bunt: 0, warm: false, shot: '', shotT: 0 });
-  E.rahmen.visible = false;
+  Object.assign(E, { ed, da: {}, weg: null, leer: null, rief: false, geht: null, hutAb: null, bunt: 0 });
   E.rahmen.add(E.hut);
-  ed.group.add(E.rahmen);
-  for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = new THREE.Vector3();
   stelle('fern');
   ed.leute.kellnerin.spiele(kellnerin);
 }
 
-export function edStop() {
-  const { ed } = E;
-  if (!ed) return;
+function endet(ed) {
   ed.bunt(0);
   Object.assign(ed.leute.kellnerin, { miene: 'boese', redet: 0 });
   for (const w of Object.values(ed.leute)) w.spiele(null);
   E.karte.visible = false;
-  E.rahmen.removeFromParent();
   E.ed = null;
 }
 
@@ -353,16 +333,11 @@ function hut(R) {
 }
 
 // --- Mini Adam -------------------------------------------------------------------------------------------------------
-const greift = (h, x, y, z, px, py, pz) => {
-  h.pos.set(x, y, z);
-  h.palm.set(px, py, pz).normalize();
-};
 function adamSitzt(R) {
   const { adam } = E;
   const g = m.game;
-  const S = R.satz;
   const s = R.schritt;
-  const redet = S?.wer === 'adam' && S.von !== null && g.t < S.von + S.dur ? smoothstep(0, 0.3, g.t - S.von) * smoothstep(0, 0.3, S.von + S.dur - g.t) : 0;
+  const redet = redetGerade(R, 'adam');
   const w = m.worldT * 4.4;
   const tut = R.phase === 'besuch' || R.phase === 'danach' ? s?.tut : R.phase;
   const ts = lauf(R);
@@ -395,13 +370,13 @@ function adamSitzt(R) {
     for (const h of [links, rechts]) greift(h, mix(h.pos.x, h.side * 0.22, k), mix(h.pos.y, 0.68 + 0.03 * Math.sin(m.worldT * 9 + h.side), k), mix(h.pos.z, 0.12, k), 0, 0.2, 1);
   } else if (tut === 'zahlt') {
     // Karte ans Gerät, bis es piept, dann zurück
-    const nach = g.t - R.phaseT - ED_TAKT.karte;
+    const nach = g.t - R.phaseT - TAKT.karte;
     const hebt = smoothstep(-0.75, -0.45, nach) * (1 - smoothstep(0.3, 0.6, nach));
     const tippt = smoothstep(-0.5, -0.1, nach) * (1 - smoothstep(0.1, 0.35, nach));
     const [lx, , lz] = inAdam([PLATZ.leser[0], 0, PLATZ.leser[1]]);
     greift(rechts, mix(0.13, lx - 0.02, hebt), mix(ty, 0.56, hebt) - 0.07 * tippt, mix(tz, Math.min(0.27, lz - 0.14), hebt), 0, -1 + 0.4 * hebt, 0.3 - 0.2 * tippt);
   }
-  E.karte.visible = R.phase === 'zahlt' && g.t - R.phaseT > 0.12 && g.t - R.phaseT < ED_TAKT.karte + 0.4;
+  E.karte.visible = R.phase === 'zahlt' && g.t - R.phaseT > 0.12 && g.t - R.phaseT < TAKT.karte + 0.4;
   E.leser.visible = R.phase === 'zahlt';
   E.leser.position.set(PLATZ.leser[0], TISCH, PLATZ.leser[1]);
   E.leser.rotation.y = PLATZ.leser[2];
@@ -422,69 +397,24 @@ function adamSitzt(R) {
   if (tut === 'schuettelt') adam.head.rotation.y += 0.32 * Math.sin(m.worldT * 11) * smoothstep(0, 0.2, ts);
 }
 
-// --- Kamera ------------------------------------------------------------------------------------------------------------
-function kamera(name) {
-  const schmal = m.camera.aspect < 0.9 || (name === 'wartet' && engesFeld());
-  const s = schmal ? { ...ED_SHOTS[name], ...ED_SHOTS[name].hoch } : ED_SHOTS[name];
-  if (E.shot !== name) {
-    E.shot = name;
-    E.shotT = m.game.t;
-  }
-  const k = smoothstep(0, s.dauer ?? 3.2, m.game.t - E.shotT);
-  E.rahmen.updateWorldMatrix(true, false);
-  const ort = (v, [x, y, z]) => curvePoint(v.set(x, y, z).applyMatrix4(E.rahmen.matrixWorld));
-  ort(m.camera.position, s.pos.map((v, i) => v + s.hin[i] * k));
-  m.camera.lookAt(ort(L, s.blick ? s.look.map((v, i) => v + s.blick[i] * k) : s.look));
-  if (name === 'wartet') insFreie(s.fov, s.quer);
-  else if (s.felder && !schmal) insMittelfeld(s.fov, s.felder);
-  else {
-    m.setFov(s.fov, s.quer);
-    // (im Hochformat liegen oben die Hinweise und unten der Untertitel: Die Gesichter rücken ein Stück höher)
-    m.camera.rotateX(-0.05 * (1 - smoothstep(0.7, 1.4, m.camera.aspect)));
-  }
-  ort(m.tesla.cabinLight.userData.woanders, ED_LICHT.von);
-  ort(m.tesla.cabinLight.target.userData.woanders, ED_LICHT.zu);
-}
-
+// --- Bild --------------------------------------------------------------------------------------------------------------
 /** Welche Einstellung jetzt dran ist. */
 function bild(R) {
   if (R.phase === 'aus') return 'aussen';
   if (R.phase === 'wahl') return 'wartet';
   if (R.phase === 'zahlt') return 'kasse';
   const s = R.schritt;
-  if (!s) return E.shot || 'aussen';
+  if (!s) return null;
   if (s.tut === 'nah') return 'trocken';
   if (s.tut === 'sundae' && lauf(R) > LUPE) return 'lupe';
   return s.tut === 'party' && lauf(R) > PARTY.schnitt ? 'party2' : s.bild;
 }
 
-/** Nach der Welt (mkPlace): Kamera, Figuren und Tisch dieses Bilds. Ergebnis: { inside } (Kamera im Cockpit). */
-export function edPlace(r, dt) {
-  const R = r.run;
-  const g = m.game;
-  if (R.phase === 'einparken' || R.phase === 'ausparken') {
-    E.rahmen.visible = false;
-    m.fxState.fade = 0;
-    r.inside = playerCam(dt);
-    return { inside: r.inside };
-  }
-  const outside = aussteigen(R.phase, g.t - R.phaseT, r.tuer);
-  E.rahmen.visible = outside;
-  if (!outside) {
-    r.inside = playerCam(dt);
-    return { inside: r.inside };
-  }
-  r.inside = false;
-  m.drone.init = false;
-  if (R.schritt && R.schritt !== E.schritt) {
-    E.schritt = R.schritt;
-    beginne(R.schritt, R);
-  }
+/** Figuren und Tisch dieses Bilds. */
+function zeichne(R, { dt, probe }) {
   // Discolicht: an mit dem Lied, danach klingt es langsam aus
   const an = R.schritt?.tut === 'party' && R.phase === 'besuch';
   E.bunt = clamp(E.bunt + (an ? dt / PARTY.an : -dt / 0.8), 0, 1);
-  // Einmal im Dunkeln alles mitzeichnen, gleich nach dem Schnitt: Sonst ruckelt das Bild, wenn die Grafikkarte es zum ersten Mal sieht
-  const probe = R.phase === 'aus' && m.fxState.fade > 0.8 && !E.warm;
   E.ed.bunt(probe ? 1 : E.bunt);
   hell(E.ed.hell() * 0.62);
   const { kollege } = E.ed.leute;
@@ -494,7 +424,7 @@ export function edPlace(r, dt) {
   hut(R);
   adamSitzt(R);
   if (probe) for (const d of [...Object.values(E.ding), E.hut, E.karte, E.leser]) d.visible = true;
-  else E.warm = true;
-  kamera(bild(R));
-  return { inside: false };
 }
+
+/** Diese Szene für erlebnis.js. */
+export const ED_SZENE = { name: 'Besuch bei Ed Debbie’s', shots: ED_SHOTS, licht: ED_LICHT, bauen, beginnt, endet, schritt: beginne, bild, zeichne };

@@ -89,7 +89,7 @@ const ort = (key) => {
 const imLaden = EINKAEUFE.filter((e) => e.laden !== MARKT && LADEN_SZENE[e.t]);
 {
   const arten = Object.keys(LADEN_ARTEN);
-  ok(arten.every((art) => LAEDEN[art] && ladenDinge(art, art === 'laFamila' ? 'Gifhorn' : '').length) && imLaden.every((e) => arten.includes(e.laden)) && new Set(imLaden.map((e) => e.t)).size === Object.keys(LADEN_SZENE).length,
+  ok(arten.every((art) => LAEDEN[art] && ladenDinge(art, '').length) && imLaden.every((e) => arten.includes(e.laden)) && new Set(imLaden.map((e) => e.t)).size === Object.keys(LADEN_SZENE).length,
     `${imLaden.length} Einkäufe in ${arten.length} Läden, ${Object.keys(LADEN_SZENE).length} Szenen`);
   for (const e of imLaden) {
     const szene = LADEN_SZENE[e.t];
@@ -174,7 +174,8 @@ const tuete = imLaden.find((e) => LADEN_SZENE[e.t].auspacken);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 100);
   const p = new THREE.Vector3();
   const [mitte, RAD] = [THREE.MathUtils.smoothstep, Math.PI / 180];
-  ok(namen.length === 6 * Object.keys(LADEN_ARTEN).length, `${namen.length} Läden mit Bauweise`);
+  // (dazu der Stand der Großfamilie in Gifhorn, dort nur Kulisse)
+  ok(namen.length === 6 * Object.keys(ARTEN).length, `${namen.length} Läden mit Bauweise`);
   const hoch = new Map(namen.map((n) => [n, flaechen(city.street.geo(n)).flatMap((t) => t.p).filter((q) => q[1] > 2.9)]));
   for (const [wo, B, H] of [['im Fenster', 1920, 1080], ['auf dem Handy quer', 844, 390], ['auf dem Handy', 390, 844], ['auf dem Tablet', 1024, 768]]) {
     camera.aspect = B / H;

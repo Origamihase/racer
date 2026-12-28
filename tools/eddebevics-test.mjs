@@ -22,8 +22,9 @@ const { ED } = await import('../src/world/kit/eddebevics.js');
 const { STREET } = await import('../src/world/kit/layout.js');
 const { ladenOf } = await import('../src/world/kit/ladenwahl.js');
 const { buchtOf } = await import('../src/world/xxl/plan.js');
-const { ED_AKTE, ED_BESUCHE, ED_OHNE, ED_RECHNUNG, ED_STUDIO, ED_TEXT, ED_TRINKGELD } = await import('../src/data-eddebevics.js');
-const { ED_HOECHSTENS, ED_POSTEN, ED_TAKT } = await import('../src/game/eddebevics.js');
+const { ED_AKTE, ED_BESUCHE, ED_DEBBIES, ED_OHNE, ED_RECHNUNG, ED_STUDIO, ED_TEXT, ED_TRINKGELD } = await import('../src/data-eddebevics.js');
+const { TAKT, hoechstens } = await import('../src/game/erlebnis.js');
+const [ED_HOECHSTENS, ED_POSTEN] = [hoechstens(ED_DEBBIES), ED_DEBBIES.posten];
 const { KAUF, KAUF_TEXT } = await import('../src/game/marktkauf.js');
 const { FINES, VOICES } = await import('../src/data.js');
 const { ORTE_CHAT } = await import('../src/data-orte-chat.js').then((d) => ({ ORTE_CHAT: JSON.stringify(d) }));
@@ -63,7 +64,7 @@ const ENDEN = [...ED_TRINKGELD, ED_OHNE];
       ok(s.t ? VOICES[s.w] && ['adam', 'kellnerin'].includes(s.w) && vorlesbar(s.t) && belegt(s.q) : s.dauer > 0, `${name}: „${s.t}“ (${s.w}, ${s.q}) lässt sich nicht vorlesen oder hat keinen Beleg`);
       ok(s.zu === undefined || (s.zu === 'chat' && s.w === 'adam'), `${name}: „${s.t}“ sagt ${s.w} zu ${s.zu}`);
     }
-    ok(teile.schritte.filter((s) => s.chat).length === 1 && teile.chat.length >= 2 && teile.chat.length <= ED_TAKT.chat.length, `${name}: ${teile.chat.length} Zeilen im Chat, sie beginnen bei ${teile.schritte.filter((s) => s.chat).length} Schritten`);
+    ok(teile.schritte.filter((s) => s.chat).length === 1 && teile.chat.length >= 2 && teile.chat.length <= TAKT.chat.length, `${name}: ${teile.chat.length} Zeilen im Chat, sie beginnen bei ${teile.schritte.filter((s) => s.chat).length} Schritten`);
     for (const c of teile.chat) {
       zeilen.push(c.t);
       ok(c.t.length <= 92 && (belegt(c.q) || c.q.startsWith('https://')), `${name}: Der Chat schreibt „${c.t}“ (${c.t.length} Zeichen, ${c.q})`);
@@ -110,7 +111,7 @@ function besuch([lage, tempo, stumm, vorher], { sec = FAHRT, n = 0, nimmt = null
     const { g, log, trip } = S;
     const musik = [];
     Object.assign(g.audio, { diner: (laut) => musik.push(laut), stopMusik: () => musik.push('aus') });
-    g.save.edBesuche = n;
+    g.save.erlebnisse = { edDebevics: n };
     const b = buchtOf(sec);
     trip.s = (b.s0 + b.s1) / 2 + 3;
     g.player.x = 9;
@@ -153,7 +154,7 @@ function besuch([lage, tempo, stumm, vorher], { sec = FAHRT, n = 0, nimmt = null
     drin = beginn.ein - beginn.aus;
     ok(tafel > 0 && radio > 0 && !g.markt.besuch.drin, `${wo}: Tafel ${tafel}, drin ${radio}`);
     const ende = nimmt === null ? ED_OHNE : ED_TRINKGELD[nimmt];
-    if (nimmt === null) ok(Math.abs(beginn.zahlt - beginn.wahl - ED_TAKT.bedenkzeit - ED_TAKT.zeigt) < 0.2, `${wo}: Ohne Wahl geht es nach ${(beginn.zahlt - beginn.wahl).toFixed(1)} s weiter`);
+    if (nimmt === null) ok(Math.abs(beginn.zahlt - beginn.wahl - TAKT.bedenkzeit - TAKT.zeigt) < 0.2, `${wo}: Ohne Wahl geht es nach ${(beginn.zahlt - beginn.wahl).toFixed(1)} s weiter`);
     // Untertitel: jeder Satz einmal und der Reihe nach, keiner beginnt, bevor der davor gesagt ist
     const akte = ED_BESUCHE[n % 3].map((a) => ED_AKTE[a]);
     const soll = [...akte.flatMap((a) => a.schritte), ...ende.danach].filter((s) => s.t);
@@ -164,9 +165,20 @@ function besuch([lage, tempo, stumm, vorher], { sec = FAHRT, n = 0, nimmt = null
     const chat = [...akte, ende].flatMap((a) => a.chat.map((c) => c.t));
     ok(chat.every((t) => log.chat.filter((x) => x.text === t).length === 1) && log.chat.length === chat.length, `${wo}: Es fehlt ${chat.filter((t) => !log.chat.some((x) => x.text === t))}, zu viel ist ${log.chat.filter((x) => !chat.includes(x.text)).map((x) => x.text)}`);
     ok(!log.studio.some((x) => x.text === KAUF_TEXT.menue), `${wo}: Das Studio erklärt das Menü des Mitleidskaufs`);
+    // Die Stimme kann auch auf den vorigen Satz warten. Erst mit dem Untertitel beginnt die Zeit für die Reaktion.
+    // Der Prüfstand holt die fälligen Zeilen alle 50 ms ab (spiel in lib/parkluecke.mjs).
+    for (const akt of [...akte, ende]) {
+      const anlass = (akt.schritte ?? akt.danach).find((s) => s.chat);
+      if (!anlass?.t) continue;
+      const ab = log.adam.find((x) => x.text === anlass.t)?.t;
+      akt.chat.forEach(({ t }, k) => {
+        const zeit = log.chat.find((x) => x.text === t)?.t;
+        ok(zeit >= ab + TAKT.chat[k] - 1e-6 && zeit <= ab + TAKT.chat[k] + 0.051, `${wo}: Reaktion auf „${anlass.t}“ um ${zeit?.toFixed(2)}, erwartet ${(ab + TAKT.chat[k]).toFixed(2)} s`);
+      });
+    }
     // die Kasse: einmal, Rechnung und Trinkgeld zusammen
     const summe = ED_RECHNUNG + ende.euro;
-    ok(Math.abs(100 - g.money - summe) < 1e-9 && g.breakdown[ED_POSTEN] === -summe && !g.breakdown.Mitleidskäufe && !g.gags.mitleid.n && log.zahlungen === 1 && g.save.edBesuche === n + 1, `${wo}: ${100 - g.money} € statt ${summe}, Abrechnung ${JSON.stringify(g.breakdown)}, ${log.zahlungen} Zahlungen, ${g.save.edBesuche} Besuche`);
+    ok(Math.abs(100 - g.money - summe) < 1e-9 && g.breakdown[ED_POSTEN] === -summe && !g.breakdown.Mitleidskäufe && !g.gags.mitleid.n && log.zahlungen === 1 && g.save.erlebnisse.edDebevics === n + 1, `${wo}: ${100 - g.money} € statt ${summe}, Abrechnung ${JSON.stringify(g.breakdown)}, ${log.zahlungen} Zahlungen, ${g.save.erlebnisse.edDebevics} Besuche`);
     const bon = log.toast.filter((x) => x.key === 'mitleid');
     ok(bon.length === 1 && (ende.euro ? bon[0].text.includes(fmtEuro(ende.euro)) : bon[0].text === ED_TEXT.ohne), `${wo}: Am Rand steht danach ${bon.map((x) => x.text)}`);
     // die Musik: Sie läuft leise, wird aufgedreht, wieder leiser und bleibt im Lokal
@@ -256,8 +268,8 @@ for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' 
   for (const [n, nimmt] of [[0, 1], [1, 2], [2, 0], [3, null]]) {
     const S = neben(FAHRT, plan, buchtOf(FAHRT).s0 + 7.6, 9, {});
     const { g } = S;
-    g.save.edBesuche = n;
-    Object.assign(m, { game: Object.assign(g, { over: null }), xxl: { town: () => ({ plan, group: gruppe }), towns: { ed: () => ed } } });
+    g.save.erlebnisse = { edDebevics: n };
+    Object.assign(m, { game: Object.assign(g, { over: null }), xxl: { town: () => ({ plan, group: gruppe }), towns: { erlebnis: () => ed } } });
     m.fxState.fade = 0;
     S.step(0.1);
     druck(S);
