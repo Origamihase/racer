@@ -486,6 +486,8 @@ function drawFan(ctx, x, y, w, h, [a, b, bg, fg]) {
   }
 }
 
+const TINTE = '#3a3f47'; // Schrift der Fan-Schilder
+const NACHTBLAU = '#34466b';
 const S = (text, bg, fg, icon) => (ctx, x, y, w, h) => drawSign(ctx, x, y, w, h, { text, bg, fg, icon });
 // [Schlüssel, Breite, Höhe, Zeichenfunktion]; die Reihenfolge bestimmt die Lage im Atlas (Regalverfahren).
 const ATLAS_ITEMS = [
@@ -493,7 +495,7 @@ const ATLAS_ITEMS = [
   ['inn', 512, 64, S('Gasthof Zum Goldenen Mikro', '#2f5f43', '#f0c04a')],
   ['books', 512, 64, S('Buchhandlung Lesezeichen', '#2d5d6b', '#fff3d6', 'book')],
   ['travel', 512, 64, S('Reisebüro Immer Woanders', '#3f8fd0', '#fdfbf5', 'cloud')],
-  ['hotel', 512, 64, S('Hotel Goldener Brunnen', '#34466b', '#f0c04a')],
+  ['hotel', 512, 64, S('Hotel Goldener Brunnen', NACHTBLAU, '#f0c04a')],
   ['toys', 512, 64, S('Spielwaren Plüsch & Co.', '#f08a2c', '#fdfbf5', 'heart')],
   ['doner', 512, 64, S('Döner · Imbiss · Pommes', '#e5483a', '#ffd98a')],
   ['market', 512, 64, S('Frischemarkt Wolke 7', '#3f8fd0', '#fdfbf5', 'cloud')],
@@ -501,7 +503,7 @@ const ATLAS_ITEMS = [
   // mittlere Ladenschilder (je zwei) und daneben ein kurzes
   ['bakery', 384, 64, S('Bäckerei Bimmel', '#8a5a3c', '#fff3d6', 'bell')],
   ['ice', 384, 64, S('Eiscafé Elsa', '#f4a6c0', '#fdfbf5', 'cone')],
-  ['s:hotel', 256, 64, S('HOTEL', '#34466b', '#f0c04a')],
+  ['s:hotel', 256, 64, S('HOTEL', NACHTBLAU, '#f0c04a')],
   ['kiosk', 384, 64, S('Kiosk Ehrenmensch', '#2f8f4e', '#fdfbf5', 'heart')],
   ['pharmacy', 384, 64, S('Apotheke am Brunnen', '#fdfbf5', '#2f8f4e', 'cross')],
   ['s:kino', 256, 64, S('KINO', '#b5523b', '#ffd98a', 'star')],
@@ -510,7 +512,7 @@ const ATLAS_ITEMS = [
   ['s:rathaus', 256, 64, S('RATHAUS', '#fff3d6', '#6b4a36')],
   ['veg', 384, 64, S('Obst & Gemüse Dachs', '#ffe1a8', '#2f8f4e')],
   ['cafe', 384, 64, S('Café Bananensaft', '#ffd23f', '#6b4a36', 'cup')],
-  ['s:bahnhof', 256, 64, S('BAHNHOF', '#fdfbf5', '#34466b')],
+  ['s:bahnhof', 256, 64, S('BAHNHOF', '#fdfbf5', NACHTBLAU)],
   ['hair', 384, 64, S('Friseur Haarmonie', '#b07cc6', '#fdfbf5')],
   ['cinema', 384, 64, S('Skyline-Lichtspiele', '#b5523b', '#ffd98a', 'star')],
   ['s:schule', 256, 64, S('SCHULE', '#fff3d6', '#3f6fa8')],
@@ -532,10 +534,10 @@ const ATLAS_FIXED = [
   ['p:fest', 0, 768, 128, 192, (c, x, y, w, h) => drawPoster(c, x, y, w, h, 'fest')],
   ['p:floh', 128, 768, 128, 192, (c, x, y, w, h) => drawPoster(c, x, y, w, h, 'floh')],
   ['p:live', 256, 768, 128, 192, (c, x, y, w, h) => drawPoster(c, x, y, w, h, 'live')],
-  ['f:hallo', 384, 768, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['Hallo', 'Mini Adam!', '#fff3d6', '#3a3f47'])],
-  ['f:danke', 544, 768, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['Danke Adam', '♥', '#fdfbf5', '#3a3f47'])],
-  ['f:ehre', 384, 864, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['Ehrenmensch!', '', '#ffd23f', '#3a3f47'])],
-  ['f:live', 544, 864, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['LIVE', '♥', '#3a3f47', '#fdfbf5'])],
+  ['f:hallo', 384, 768, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['Hallo', 'Mini Adam!', '#fff3d6', TINTE])],
+  ['f:danke', 544, 768, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['Danke Adam', '♥', '#fdfbf5', TINTE])],
+  ['f:ehre', 384, 864, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['Ehrenmensch!', '', '#ffd23f', TINTE])],
+  ['f:live', 544, 864, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['LIVE', '♥', TINTE, '#fdfbf5'])],
   // Unter dem Schriftzug der Großfamilie nutzt die Inschrift die letzten 128 × 32 Pixel.
   ['s:kurhaus', 1920, 1632, 128, 32, (ctx, x, y, w, h) => {
     ctx.fillStyle = '#fff';
@@ -551,7 +553,7 @@ const ATLAS_FIXED = [
   }],
   ['s:markthalle', 0, 960, 256, 64, S('MARKTHALLE', '#fff3d6', '#b5523b')],
   ['s:zoo', 256, 960, 128, 64, S('ZOO', '#4fae6a', '#fdfbf5')],
-  ['s:hafen', 384, 960, 256, 64, S('HAFEN', '#34466b', '#fdfbf5')],
+  ['s:hafen', 384, 960, 256, 64, S('HAFEN', NACHTBLAU, '#fdfbf5')],
   // Kleine Sonnenkachel im letzten freien Quadrat neben dem Hafenschild.
   ['sonne', 640, 960, 64, 64, (ctx, x, y, w, h) => {
     ctx.translate(x + w / 2, y + h / 2);
