@@ -284,15 +284,7 @@ function ersterStream(h) {
 
 // --- 1. bis 3.: frisch gegen den zweiten Stream ---------------------------------------------------------------------
 const FAHRT = 600; // so lange fahren beide nach dem Start Bild für Bild nebeneinander her (3.)
-const frisch = makeGame();
-frisch.game.startTitle(); // (wie main.js boot: Das Spiel steht im Titel, bevor der erste Stream beginnt)
-beginne(frisch);
-const zFrisch = zustand(frisch.game);
-fahre(frisch, FAHRT);
-const logFrisch = frisch.log.slice();
-const zFrischDanach = zustand(frisch.game);
-
-for (const weg of ['Ende, Titel, Start', 'Neustart aus der Pause']) {
+function vergleicheNeustart(weg, zFrisch, logFrisch, zFrischDanach) {
   const vorher = fails;
   const h = makeGame();
   h.game.startTitle();
@@ -309,7 +301,15 @@ for (const weg of ['Ende, Titel, Start', 'Neustart aus der Pause']) {
   const z = zustand(g);
   const diff = unterschiede(zFrisch, z);
   ok(!diff.length, `${weg}: ${diff.length} Felder anders als im frischen Spiel nach dem Start:\n    ${diff.slice(0, 25).join('\n    ')}`);
-  const marken = alteMarken(zustand(g, true));
+  // Auch eine leere Liste oder ein Wert, der bei diesem Keim zufällig gleich blieb, ist ein
+  // echtes Feld. Jedes Muster braucht aber einen eigenen Pfad im ungekürzten Zustand.
+  const ganz = zustand(g, true);
+  const pfade = [...ganz.keys()];
+  BLEIBT_RE.forEach((re, i) => {
+    const eigen = pfade.some((p) => re.test(p) && !BLEIBT_RE.some((r, j) => i !== j && r.test(p)));
+    ok(eigen, `${weg}: BLEIBT „${BLEIBT[i][0]}“ trifft kein eigenes Feld nach dem Start`);
+  });
+  const marken = alteMarken(ganz);
   ok(!marken.length, `${weg}: ${marken.length} Zeitmarken des alten Streams liegen in der Zukunft der neuen Spielzeit (t = ${g.t}):\n    ${marken.slice(0, 25).join('\n    ')}`);
   fahre(h, FAHRT);
   const i = h.log.findIndex((l, k) => l !== logFrisch[k]);
@@ -317,6 +317,20 @@ for (const weg of ['Ende, Titel, Start', 'Neustart aus der Pause']) {
   const nachher = unterschiede(zFrischDanach, zustand(g));
   ok(!nachher.length, `${weg}: Nach ${FAHRT} s Fahrt ${nachher.length} Felder anders als im frischen Spiel:\n    ${nachher.slice(0, 15).join('\n    ')}`);
   if (fails === vorher) console.log(`  ${weg}: ${z.size} Felder wie im frischen Spiel, keine alte Zeitmarke (${alt.length} vor dem Start), ${logFrisch.length} Meldungen in ${FAHRT} s gleich`);
+}
+
+// Bei jeder Rüttel-Wiederholung müssen der frische Stream und beide Neustarts dieselbe
+// Verschiebung haben. Ein Vergleich mit der ersten Fahrt meldete schon bei 4 → 5 über 200 Lecks.
+{
+  const frisch = makeGame();
+  frisch.game.startTitle(); // (wie main.js boot: Das Spiel steht im Titel, bevor der erste Stream beginnt)
+  beginne(frisch);
+  const zFrisch = zustand(frisch.game);
+  fahre(frisch, FAHRT);
+  const logFrisch = frisch.log.slice();
+  const zFrischDanach = zustand(frisch.game);
+  for (const weg of ['Ende, Titel, Start', 'Neustart aus der Pause']) vergleicheNeustart(weg, zFrisch, logFrisch, zFrischDanach);
+  gegenprobe(frisch, zFrisch);
 }
 console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
 
@@ -647,7 +661,7 @@ function resetLuecken(quellen) {
 }
 
 // --- Gegenprobe: Ein eingebautes Leck und eine alte Zeitmarke fallen auf, BLEIBT nimmt genau seine Felder aus ------
-{
+function gegenprobe(frisch, zFrisch) {
   const z = new Map(zFrisch);
   z.set('game.akku.recheck', SPRUNG + 5);
   z.set('game.radioT', 0);

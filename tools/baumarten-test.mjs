@@ -50,6 +50,7 @@ const FEIN = { kiefer: 586, buche: 552, birke: 640, weide: 656, kopfweide: 512, 
 ok(beimBau === 0, `der Bau aller ${ARTEN.length + SACHEN.length} Formen zieht keine Zahl aus der Zufallsfolge des Spiels (${beimBau})`);
 const attribute = Object.keys(neuePflanze('decid').attributes).sort().join();
 const HART = new Set(['fels', 'felsturm']); // Stein: im Stoff der Häuser, ohne weiche Teile (cwForm)
+for (const name of HART) ok(Object.hasOwn(GEO, name), `HART: Stein „${name}“ fehlt im Bau`);
 for (const [name, g] of Object.entries(GEO)) {
   const F = g.userData.formen;
   const n = F.map((f) => (f ? f.count / 3 : 0));
@@ -301,6 +302,14 @@ const MEHR = {
   roeschen: [{ flEin: 0.14, nur: 0.51, heSonne: 0.07, lo: 0.63, hi: 1.47, farbe: 0.025 }, { flEin: 0.24, nur: 0.59, heSonne: 0.2, lo: 0.7, hi: 1.57, farbe: 0.09 }, 'aus 13 schmalen Kerzen werden 6 und 3 breite'],
   polter: [{ heSonne: 0.1, hi: 1.5, lo: 0.75, farbe: 0.04 }, {}, 'von hinten und von der Seite kaum etwas zu sehen'],
 };
+// Nur gemessene Übergänge dürfen eine Ausnahme haben. Ein weggefallener Baum, zwei inzwischen
+// gleiche Formen oder ein Schreibfehler im Messwert würden sonst unten gar nicht verglichen.
+for (const [name, [mittel, fern]] of Object.entries(MEHR)) {
+  const F = GEO[name]?.userData.formen;
+  const werte = [mittel, fern].flatMap((teil, i) => Object.keys(teil).map((k) => [i, k]));
+  ok(werte.length > 0 && werte.every(([i, k]) => F?.[i + 1] && F[i + 1] !== F[i] && Object.hasOwn(GRENZE[i], k)),
+    `MEHR: ${name} – Form oder Messwert fehlt (${werte.map(([i, k]) => (i ? 'fern' : 'mittel') + '.' + k).join(', ')})`);
+}
 // Die feinste Form darf kaum abweichen: Sie wechselt 40 m vor dem Auge (bei einem großen Baum 80), dort sieht man alles
 const GRENZE_FEIN = { fl: 0.025, flEin: 0.045, nur: 0.07, he: 0.025, heSonne: 0.05, lo: 0.88, hi: 1.12, farbe: 0.02 };
 const zahl = { fl: 'Fläche', flEin: 'Fläche einzeln', nur: 'nur eine Form', he: 'Helligkeit', heSonne: 'Helligkeit je Sonnenstand', lo: 'am dunkelsten', hi: 'am hellsten', farbe: 'Farbe' };
