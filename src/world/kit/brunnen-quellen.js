@@ -193,7 +193,7 @@ function pavillon(b, pass) {
   kreis(n, r, (x, z) => {
     F.lathe(x, 0.09, z, [[0.21, 0], [0.21, 0.22], [0.14, 0.31], [0.14, 2.46], [0.22, 2.52], [0.22, 2.64]], alt ? STONE : PAL.steel, { seg: 10 });
   }, a0);
-  F.lathe(0, 2.68, 0, [[r + 0.4, 0], [r + 0.39, 0.18], [r + 0.17, 0.21], [0.23, alt ? 1.34 : 0.39]], alt ? CITY.slate : PAL.conifer[0], { seg: n, a0, bottom: true, facet: true });
+  b.dach(() => F.lathe(0, 2.68, 0, [[r + 0.4, 0], [r + 0.39, 0.18], [r + 0.17, 0.21], [0.23, alt ? 1.34 : 0.39]], alt ? CITY.slate : PAL.conifer[0], { seg: n, a0, bottom: true, facet: true }));
   if (alt) F.ball(0, 4.1, 0, 0.21, CITY.gold);
   if (alt) {
     becken(b, 1.45, wy, n);
