@@ -211,7 +211,7 @@ export function registerAlpenSueden(T) {
     F.box(tx, 26, tz, 7.2, 0.6, 7.2, C.cream);
     F.box(tx, 26.6, tz, 5.4, 4, 5.4, C.stone);
     if (near) for (let k = 0; k < 4; k++) b.at(tx, 0, tz, (k * Math.PI) / 2, () => G.extrude(arch(0, 1.4, 27.2, 2.6, 6), 2.7, 2.73, C.dark, { caps: 'f', sides: false }));
-    F.lathe(tx, 30.6, tz, [[3.3, 0], [3.5, 1.0], [2.9, 2.6], [1.2, 4.4], [0.8, 5.6], [1.3, 6.4], [0.7, 8.0], [0.12, 9.6]], C.copper, { seg: near ? 12 : 8, g: [0.88, 1.08], bottom: true });
+    F.kuppel(tx, 30.6, tz, [[3.3, 0], [3.5, 1.0], [2.9, 2.6], [1.2, 4.4], [0.8, 5.6], [1.3, 6.4], [0.7, 8.0], [0.12, 9.6]], C.copper, { seg: near ? 12 : 8, g: [0.88, 1.08], bottom: true });
     F.ball(tx, 40.4, tz, 0.4, C.gold, { ws: 6, hs: 4 });
     // schmale Nachbarhäuser
     houseRow(b, -11, fz, [[3, 13, C.ochre, 'x']], { d: 12 });
@@ -353,7 +353,7 @@ export function registerAlpenSueden(T) {
           pinnacle(b, tx + Math.sin(a) * 5.3, tz + Math.cos(a) * 5.3, y0 + 40, y0 + 43, 0.8, 2.6, C.wallDark);
         }
       } else {
-        F.lathe(tx, y0 + 42, tz, [[5.0, 0], [5.1, 0.6], [4.7, 2.6], [3.5, 4.6], [1.7, 6.0], [0.3, 6.7]], C.cap, { seg: near ? 16 : 8, g: [0.86, 1.08], bottom: true });
+        F.kuppel(tx, y0 + 42, tz, [[5.0, 0], [5.1, 0.6], [4.7, 2.6], [3.5, 4.6], [1.7, 6.0], [0.3, 6.7]], C.cap, { seg: near ? 16 : 8, g: [0.86, 1.08], bottom: true });
         F.ball(tx, y0 + 48.9, tz, 0.5, C.gold, { ws: 6, hs: 4 });
       }
     }
@@ -557,7 +557,7 @@ export function registerAlpenSueden(T) {
     b.gable(10, cy + 13, cz - 9, 18, 18, 4.5, C.roof, { axis: 'z', oe: 0.4, og: 0.4, ridge: near });
     for (const s of [-1, 1]) {
       F.box(10 + s * 11.5, cy, cz - 2.5, 5, 21, 5, C.church, { g: [0.88, 1.04], skip: 'b' });
-      F.lathe(10 + s * 11.5, cy + 21, cz - 2.5, [[3.0, 0], [2.6, 1.6], [1.4, 3.2], [0.15, 4.0]], C.roof, { seg: near ? 10 : 6, bottom: true });
+      F.kuppel(10 + s * 11.5, cy + 21, cz - 2.5, [[3.0, 0], [2.6, 1.6], [1.4, 3.2], [0.15, 4.0]], C.roof, { seg: near ? 10 : 6, bottom: true });
       b.at(10 + s * 11.5, 0, cz, 0, () => darkArch(b, 0, cy + 15, 1.6, 3.0));
     }
     b.at(10, 0, cz, 0, () => darkArch(b, 0, cy, 2.6, 4.4));

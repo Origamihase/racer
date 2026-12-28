@@ -40,7 +40,7 @@ function basilika(b, { x0, x1, z, mb, mh, mf, sb, sh, sf, joche, oben = joche, w
     // Pultdach an der Wand des Mittelschiffs, mit etwas Überstand an der Traufe
     b.at(0, 0, z, -Math.PI / 2, () => {
       const [innen, aussen] = [mb / 2, mb / 2 + sb + 0.35];
-      F.extrude([[s * innen, sh], [s * aussen, sh - 0.12], [s * aussen, sh + 0.12], [s * innen, sf]], -x1 - 0.05, -x0 + 0.05, seitendach);
+      b.dach(() => F.extrude([[s * innen, sh], [s * aussen, sh - 0.12], [s * aussen, sh + 0.12], [s * innen, sf]], -x1 - 0.05, -x0 + 0.05, seitendach));
     });
   }
   const dx = l / joche;
@@ -127,7 +127,7 @@ export const domGreifswald = klinker(bauwerk(28, 14, 43.4, b => {
     // runde Ecktürme am Übergang
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.at(sx * 3.55, 0, sz * 3.55, 0, () => {
       F.lathe(0, 14.6, 0, [[0.5, 0], [1.2, 1], [1.2, 5.6]], stein, { seg: lod ? 8 : 12, top: false });
-      F.lathe(0, 20.1, 0, [[1.42, 0], [1.42, 0.25], [1.05, 0.8], [0.8, 1.5], [0.3, 2.3], [0.08, 3.4]], haube, { seg: lod ? 8 : 12, bottom: true });
+      F.kuppel(0, 20.1, 0, [[1.42, 0], [1.42, 0.25], [1.05, 0.8], [0.8, 1.5], [0.3, 2.3], [0.08, 3.4]], haube, { seg: lod ? 8 : 12, bottom: true });
     });
     // Achteck in zwei Geschossen, jede Seite mit zwei hohen Blenden
     const r = 4.05;
@@ -141,7 +141,7 @@ export const domGreifswald = klinker(bauwerk(28, 14, 43.4, b => {
     });
     // Haube, Laterne, Haube, Laterne, Spitze
     const kante = { seg: 8, facet: true, a0: TAU / 16, bottom: true };
-    F.lathe(0, 27.54, 0, [[4.75, 0], [4.8, 0.3], [4.45, 0.75], [3.6, 1.5], [3.3, 2.2], [3.05, 3], [2.3, 3.7], [1.9, 4.1]], haube, kante);
+    F.kuppel(0, 27.54, 0, [[4.75, 0], [4.8, 0.3], [4.45, 0.75], [3.6, 1.5], [3.3, 2.2], [3.05, 3], [2.3, 3.7], [1.9, 4.1]], haube, kante);
     const laterne = (y, h, q, dick) => {
       for (let i = 0; i < 8; i++) {
         const a = TAU / 16 + (i * TAU) / 8;
@@ -149,9 +149,9 @@ export const domGreifswald = klinker(bauwerk(28, 14, 43.4, b => {
       }
     };
     laterne(31.6, 2.3, 1.5, 0.17);
-    F.lathe(0, 33.9, 0, [[2, 0], [2.05, 0.25], [1.65, 0.6], [1.75, 1.15], [1.4, 1.8], [0.85, 2.3], [0.7, 2.6]], haube, kante);
+    F.kuppel(0, 33.9, 0, [[2, 0], [2.05, 0.25], [1.65, 0.6], [1.75, 1.15], [1.4, 1.8], [0.85, 2.3], [0.7, 2.6]], haube, kante);
     laterne(36.5, 1.5, 0.52, 0.1);
-    F.lathe(0, 38, 0, [[0.95, 0], [0.92, 0.2], [0.55, 0.55], [0.6, 0.9], [0.3, 1.3], [0.12, 2.8], [0.05, 4]], P.patina, kante);
+    F.kuppel(0, 38, 0, [[0.95, 0], [0.92, 0.2], [0.55, 0.55], [0.6, 0.9], [0.3, 1.3], [0.12, 2.8], [0.05, 4]], P.patina, kante);
     b.at(0, 42, 0, 0, () => kreuz(b, 0, 1.4));
   });
 }), ...GREIFSWALD);

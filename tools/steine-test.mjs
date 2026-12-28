@@ -22,8 +22,10 @@ import { installDom } from './lib/fakedom.mjs';
 import { rechner } from './lib/glsl.mjs';
 
 installDom();
-const { W, weich, weichheit, formWert, rundmauer, steineImViertel, verband, DACH, BACKSTEIN, BRUCHSTEIN, QUADER, GROSS, ECKE, RINDE, STEINE } = await import('../src/curve.js');
+const { W, weich, weichheit, formWert, rundmauer, steineImViertel, verband, DACH, STOFFDACH, REETDACH, KUPPEL, BACKSTEIN, BRUCHSTEIN, QUADER, GROSS, ECKE, RINDE, NADEL, STEINE } = await import('../src/curve.js');
 const { Bau, composeGeo, dachart, PAL, CITY } = await import('../src/world/kit/citycore.js');
+const { backe } = await import('../src/world/kit/dorfbau.js');
+const { BAUTEN } = await import('../src/world/kit/dorfbauten.js');
 const { WALLS, ROOFS } = await import('../src/world/kit/steckbrief.js');
 const { createTownKit } = await import('../src/world/kit/town.js');
 const { createLandmarkKit } = await import('../src/world/kit/landmarks.js');
@@ -343,7 +345,7 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     }
     if (g.roof) {
       const an = (roof, art) => anteil(composeGeo([{ g: { roof: g.roof, info }, roof }]).matte, art);
-      const [ziegel, kupfer, reet] = [an(ROOFS.ziegel, DACH), an(ROOFS.kupfer, 0), an(ROOFS.reet, RINDE)];
+      const [ziegel, kupfer, reet] = [an(ROOFS.ziegel, DACH), an(ROOFS.kupfer, info.glatt ? 0 : STOFFDACH), an(ROOFS.reet, REETDACH)];
       // (info.glatt: Was sonst das Dach ist, sind hier die bunten Balkone und Bänder eines flachen Hauses der Vorstadt,
       // siedlung.js. Auf ihnen liegen keine Ziegel und kein Reet, und ein schräges Dach darf ein solches Haus nicht haben)
       const da = info.glatt ? 0 : 1;
@@ -368,6 +370,51 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     return { ziegel, falsch };
   };
   const kit = createLandmarkKit(W);
+  // Auf dem Rathaus und den beiden Eckpavillons lag im Winter kein Schnee.
+  // Nur die geneigten großen Flächen messen, ohne Schmuck und Laterne.
+  for (const fern of [false, true]) {
+    const pruefe = (name, teil, passt, min, art = STOFFDACH, neigung = schraeg) => {
+      const flaechen = [...dreiecke(kit.geo(name, fern).fixed)].filter(d => neigung(d) && d.fl > 1 && passt(d.p));
+      const m2 = flaechen.reduce((summe, d) => summe + d.fl, 0);
+      ok(m2 > min && flaechen.every(d => d.f.every(f => weichheit(f) === art)), name + (fern ? ' fern' : ' nah') + ': ' + teil + ' ohne Schneefläche');
+    };
+    pruefe('schloss', 'Mansarddächer', p => p.every(([, y]) => y >= 14), 1980);
+    // Die 22 Gauben (je 1,70 m im Quadrat) stehen nur in der Nahansicht auf dem Schloss.
+    if (!fern) pruefe('schloss', 'Gaubendächer', p => p.every(([, y]) => y > 16), 63, STOFFDACH,
+      d => d.N[1] > 0.99 && Math.abs(d.fl - 1.7 * 1.7 / 2) < 0.0001);
+    // Das Dach des Stadions steigt auf 18 m nur 2,4 m an. Die Oberseite liegt über
+    // der normalen Grenze für Dachschrägen. Unterseite und Ränge bleiben frei.
+    pruefe('stadion', 'Dachring', p => p.some(([, y]) => y === 25) && p.some(([, y]) => y > 27.39), 7200, STOFFDACH, d => d.N[1] > 0.98);
+    // Die Zickzackmuster in Wien und Basel werden Feld für Feld gezeichnet.
+    // Auch frei geformte Dächer aus Dreiecken oder Prismen brauchen die Schneeschicht.
+    // In Wien stehen auch die Spitzen der beiden Heidentürme in diesem Bereich.
+    // Nur den beiden Dachschrägen vom 35,96 m hohen First bis zur Traufe folgen.
+    pruefe('stephansdom', 'Zickzackdach', p => p.every(([, y, z]) => y >= 14.87 && Math.abs(y - 35.96 + Math.abs(z + 24.8) * (34 / 17.6)) < 0.01), 2500);
+    pruefe('baslerMuenster', 'Zickzackdach', p => p.every(([x, y, z]) => Math.abs(x) < 10.61 && y >= 19.49 && y < 29 && z < -47.7), 1000);
+    pruefe('elbphilharmonie', 'Wellendach', p => p.every(([, y]) => y > 67.9), 1200);
+    pruefe('flughafen', 'Halle', p => p.every(([x, y]) => x < 27 && y >= 11 && y < 15), 850);
+    pruefe('platz-Alsdorf', 'Sheddach', p => p.every(([x, y]) => x < -2.5 && y > 11.5 && y < 14), 145);
+    pruefe('bremerRathaus', 'Kupferdach', p => p.every(([, y, z]) => y >= 15 && z <= -11) && p.some(([, y]) => y > 24), 1100);
+    pruefe('kurhaus', 'Dach über den Säulen', p => p.every(([x, y, z]) => Math.abs(x) < 10.24 && y > 12.82 && y < 17.01 && z > -6.46), 105);
+    pruefe('kurhaus', 'Eckpavillons', p => p.every(([x, y]) => Math.abs(x) > 28 && y > 11), 270);
+    pruefe('kurhaus', 'Kuppel', p => p.every(([, y]) => y > 17.5 && y < 22.8), 225, KUPPEL);
+    // An der Wasserburg, den Seitenschiffen und an den Turmhauben kommen die
+    // Flächen direkt aus dem Modell. Der gemeinsame Dachbau erreicht sie nicht.
+    pruefe('platz-Erlensee', 'Wasserburg', p => p.every(([, y]) => y > 10 && y < 16.1), 240);
+    pruefe('freiburgerMuenster', 'Seitenschiffe', p => p.every(([x, y]) => Math.abs(x) > 6 && y > 11 && y < 17), 650);
+    pruefe('magdeburgerDom', 'Seitenschiffe', p => p.every(([x, y]) => Math.abs(x) > 5.85 && y > 16 && y < 21), 840);
+    // Über den Südflügeln stehen zwei steile Kupferdächer mit einer Laterne.
+    // Auf ihnen liegt Schnee wie auf einem Dach, auf der Kuppel nur auf der Rundung oben.
+    pruefe('neuesRathaus', 'Hauptkuppel', p => p.every(([x, y]) => Math.abs(x) < 9 && y > 41 && y < 58), 470, KUPPEL);
+    for (const seite of [-1, 1]) {
+      const turm = seite < 0 ? 'linker Südturm' : 'rechter Südturm';
+      pruefe('neuesRathaus', turm, p => p.every(([x, y]) => x * seite > 27 && y > 35.55 && y < 41.63), 95);
+      pruefe('neuesRathaus', turm + ', Laterne', p => p.every(([x, y]) => x * seite > 28 && y > 45.28 && y < 47.82), 15);
+    }
+    pruefe('frauenkirche', 'Hauben', p => p.every(([, y]) => y > 65 && y < 80), 420, KUPPEL);
+    pruefe('fuldaerDom', 'Vierung', p => p.every(([x, y]) => Math.abs(x) < 9.1 && y > 34 && y < 45), 140, KUPPEL);
+    pruefe('wasserturmMannheim', 'Kuppeldach', p => p.every(([, y]) => y > 38.7 && y < 47), 300, KUPPEL);
+  }
   let [mit, bunt, anders] = [0, [], []];
   for (const name of kit.list()) {
     const [nah, fern] = [messen(kit.geo(name)), messen(kit.geo(name, true))];
@@ -383,7 +430,7 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
   ok(!anders.length, `Nah und fern verschieden viel Ziegeldach: ${anders.slice(0, 8).join(', ')}`);
 }
 {
-  // Aus Blei oder Stoff (glatt) trägt ein Dach nichts, auch wenn seine Farbe danach aussieht; nur glatte haben die drei Bänder
+  // Blei und Stoff tragen Schnee, aber keine Ziegel. Nur glatte Dächer haben die drei Bänder.
   const dach = (col, o) => {
     const b = new Bau();
     b.gable(0, 3, 0, 8, 6, 3, col, o);
@@ -394,8 +441,37 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     return { arten: [...new Set(teile.map((d) => d.art))].join(), n: teile.length };
   };
   const [ziegel, blei, kupfer] = [dach(PAL.roof[0]), dach(PAL.roof[0], { glatt: true }), dach(CITY.copper)];
-  ok(ziegel.arten === String(DACH) && blei.arten === '0' && kupfer.arten === '0', `Satteldach und Walmdach: Ziegel ${ziegel.arten}, glatt ${blei.arten}, Kupfer ${kupfer.arten}`);
+  ok(ziegel.arten === String(DACH) && blei.arten === String(STOFFDACH) && kupfer.arten === String(STOFFDACH), `Satteldach und Walmdach: Ziegel ${ziegel.arten}, glatt ${blei.arten}, Kupfer ${kupfer.arten}`);
   ok(kupfer.n === ziegel.n + 12 && blei.n === kupfer.n, `Unter den Ziegeln liegen noch Bänder (${ziegel.n} Dreiecke, glatt ${kupfer.n})`);
+}
+
+// Der äußere Baustein kann bereits Ziegel oder Gras vorgeben. Die Schneedecke
+// darf im Sommer weder die Turmgiebel noch das Dach des Speichers glätten.
+for (const [name, ab, soll] of [
+  ['feldsteinkirche', 9.8, DACH], ['kaesbissen', 13.2, DACH],
+  ['treppengiebel', 10.6, DACH], ['friesenkirche', 13.2, DACH], ['stabbur', 4.9, NADEL],
+]) {
+  const { baue, dach } = BAUTEN[name];
+  for (const stufe of [0, 1, 2]) {
+    const teile = [...dreiecke(backe(baue, dach, stufe))].filter((d) =>
+      schraeg(d) && d.fl > 1 && d.p.every(([x, y]) => y > ab && (name === 'stabbur' || x < -4)));
+    const m2 = teile.reduce((summe, d) => summe + d.fl, 0);
+    ok(m2 > 50 && teile.every((d) => d.f.every((f) => weichheit(f) === soll)), name + ' Stufe ' + stufe + ' verliert den Dachbelag');
+  }
+}
+{
+  // Die Stirnflächen der drei Bänder am gemauerten Giebel bleiben aus Backstein.
+  const b = new Bau();
+  b.mauerwerk([PAL.roof[0]], () => b.gable(0, 3, 0, 8, 6, 3, PAL.roof[0]));
+  const stirn = [...dreiecke(b.F.geometry())].filter((d) => steht(d) && d.p.every(([, y]) => y > 5.9));
+  ok(stirn.length > 0 && stirn.every((d) => d.art === BACKSTEIN), 'Der gemauerte Giebel verliert die Backsteine am First');
+}
+
+// Dorfhäuser bekommen ihre endgültige Dachfarbe erst beim Zusammenfügen in backe().
+for (const stufe of [0, 1, 2]) for (const [farbe, soll] of [[ROOFS.kupfer, STOFFDACH], [0xffffff, STOFFDACH], [ROOFS.ziegel, DACH], [ROOFS.reet, REETDACH]]) {
+  const geo = backe(b => b.hip(0, 4, 0, 8, 6, 3, 0xffffff, { part: b.R }), farbe, stufe);
+  const flaechen = [...dreiecke(geo)].filter(schraeg);
+  ok(flaechen.length >= 4 && flaechen.every(d => d.art === soll), 'Dorf, Stufe ' + stufe + ': falscher Belag für ' + farbe);
 }
 
 // --- 6. Bauwerke aus Backstein und Naturstein ----------------------------------------------------------------------------------

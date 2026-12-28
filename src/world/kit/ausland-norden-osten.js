@@ -86,7 +86,7 @@ export function registerNordenOsten(T) {
       for (const x of [-3, 0, 3]) darkArch(b, x, y0 + 63.6, 1.8, 5.6, C.dark);
     });
     F.box(tx, y0 + 70.2, tz, 12.4, 0.8, 12.4, C.copperDark);
-    F.lathe(tx, y0 + 71, tz, [[5.8, 0], [5.0, 2.4], [3.0, 4.4], [1.6, 5.4], [1.0, 6.4], [0.5, 9.8]], C.copper, { seg: near ? 12 : 8, g: [0.88, 1.06] });
+    F.kuppel(tx, y0 + 71, tz, [[5.8, 0], [5.0, 2.4], [3.0, 4.4], [1.6, 5.4], [1.0, 6.4], [0.5, 9.8]], C.copper, { seg: near ? 12 : 8, g: [0.88, 1.06] });
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * TAU + 0.4;
       F.rod([tx, y0 + 80.4, tz], [tx + Math.sin(a) * 1.0, y0 + 81.4, tz + Math.cos(a) * 1.0], 0.12, C.gold, { seg: 4 });
@@ -177,14 +177,14 @@ export function registerNordenOsten(T) {
       if (i % 2 === 0) b.at(Math.sin(am) * rm, 0, dz + Math.cos(am) * rm, am, () => darkArch(b, 0, y0 + 22, 1.4, 4.2, C.pane));
     }
     F.cyl(0, y0 + 29.6, dz, 9.4, 9.4, 0.4, C.whiteDark, { seg: near ? 16 : 10 });
-    F.lathe(0, y0 + 30, dz, [[9.4, 0], [9.2, 2.4], [8.0, 6], [6.0, 9], [3.2, 11.2], [1.5, 11.8]], C.green, { seg: near ? 20 : 12, g: [0.9, 1.06], bottom: true });
+    F.kuppel(0, y0 + 30, dz, [[9.4, 0], [9.2, 2.4], [8.0, 6], [6.0, 9], [3.2, 11.2], [1.5, 11.8]], C.green, { seg: near ? 20 : 12, g: [0.9, 1.06], bottom: true });
     F.cyl(0, y0 + 41.6, dz, 1.5, 1.4, 3.2, C.white, { seg: 10 });
-    F.lathe(0, y0 + 44.8, dz, [[1.9, 0], [1.4, 1.2], [0.3, 2.2]], C.green, { seg: 10, bottom: true });
+    F.kuppel(0, y0 + 44.8, dz, [[1.9, 0], [1.4, 1.2], [0.3, 2.2]], C.green, { seg: 10, bottom: true });
     F.ball(0, y0 + 47.3, dz, 0.45, C.gold, { ws: 6, hs: 4 });
     // vier kleine Eckkuppeln
     for (const [x, z] of [[-13.5, -42.5], [13.5, -42.5], [-13.5, -57.5], [13.5, -57.5]]) {
       F.cyl(x, y0 + 18, z, 2.4, 2.4, 4.2, C.white, { seg: near ? 12 : 8, top: false });
-      F.lathe(x, y0 + 22.2, z, [[2.7, 0], [2.4, 1.4], [1.4, 2.6], [0.4, 3.2]], C.green, { seg: near ? 12 : 8, bottom: true });
+      F.kuppel(x, y0 + 22.2, z, [[2.7, 0], [2.4, 1.4], [1.4, 2.6], [0.4, 3.2]], C.green, { seg: near ? 12 : 8, bottom: true });
       F.ball(x, y0 + 25.6, z, 0.3, C.gold, { ws: 6, hs: 3 });
     }
     return { w: 80, d: 90, h: 57 };
@@ -307,9 +307,9 @@ export function registerNordenOsten(T) {
     // Kuppelkirche links, schlanker Turm rechts
     F.box(-14, top, -64, 18, 14, 24, C.stone, { g: [0.86, 1.04], skip: 'b' });
     F.cyl(-14, top + 14, -62, 6.4, 6.4, 6, C.stoneLight, { seg: near ? 16 : 10, top: false });
-    F.lathe(-14, top + 20, -62, [[7.0, 0], [6.6, 2.6], [5.0, 5.6], [2.6, 7.6], [1.0, 8.2]], C.dome, { seg: near ? 16 : 10, g: [0.86, 1.08], bottom: true });
+    F.kuppel(-14, top + 20, -62, [[7.0, 0], [6.6, 2.6], [5.0, 5.6], [2.6, 7.6], [1.0, 8.2]], C.dome, { seg: near ? 16 : 10, g: [0.86, 1.08], bottom: true });
     F.cyl(-14, top + 28.2, -62, 1.0, 0.9, 2.4, C.stoneLight, { seg: 8 });
-    F.lathe(-14, top + 30.6, -62, [[1.2, 0], [0.2, 1.6]], C.dome, { seg: 8, bottom: true });
+    F.kuppel(-14, top + 30.6, -62, [[1.2, 0], [0.2, 1.6]], C.dome, { seg: 8, bottom: true });
     F.box(16, top, -58, 5, 22, 5, C.stoneLight, { g: [0.88, 1.04], skip: 'b' });
     spire(F, ngon(8, 2.9, Math.PI / 8, 0, 0, 16, -58), top + 22, top + 40, C.stoneLight, { ax: 16, az: -58, bottom: true });
     // zwei bunte Fischerboote
@@ -414,7 +414,7 @@ export function registerNordenOsten(T) {
       } else {
         // niedriger Turm: Renaissancehaube mit Laterne
         F.box(tx, h, -12, 8.6, 0.6, 8.6, C.brickLight);
-        F.lathe(tx, h + 0.6, -12, [[4.6, 0], [4.2, 2.2], [2.4, 4.0], [1.2, 4.6], [1.2, 6.4], [1.8, 7.0], [0.9, 8.4], [0.15, 10]], C.copper, { seg: near ? 12 : 8, g: [0.88, 1.06], bottom: true });
+        F.kuppel(tx, h + 0.6, -12, [[4.6, 0], [4.2, 2.2], [2.4, 4.0], [1.2, 4.6], [1.2, 6.4], [1.8, 7.0], [0.9, 8.4], [0.15, 10]], C.copper, { seg: near ? 12 : 8, g: [0.88, 1.06], bottom: true });
         F.ball(tx, h + 10.3, -12, 0.3, C.gold, { ws: 6, hs: 3 });
       }
     }
@@ -477,7 +477,7 @@ export function registerNordenOsten(T) {
       dial(b, 0, y0 + 40, 2.2);
       lancet(b, 0, y0 + 24, 2.4, 9, C.dark);
     });
-    F.lathe(tx, y0 + 52, tz, [[7.0, 0], [6.4, 3], [4.0, 6], [2.4, 7.4], [2.4, 9.4], [3.0, 10.4], [1.6, 13], [0.3, 17]], C.roofG, { seg: near ? 12 : 8, g: [0.88, 1.08], bottom: true });
+    F.kuppel(tx, y0 + 52, tz, [[7.0, 0], [6.4, 3], [4.0, 6], [2.4, 7.4], [2.4, 9.4], [3.0, 10.4], [1.6, 13], [0.3, 17]], C.roofG, { seg: near ? 12 : 8, g: [0.88, 1.08], bottom: true });
     F.ball(tx, y0 + 17.3 + 52, tz, 0.6, C.gold, { ws: 6, hs: 4 });
     for (const sz of [-86, -98]) {
       F.box(31, y0, sz, 6, 30, 6, C.stone, { g: [0.84, 1.04], skip: 'b' });

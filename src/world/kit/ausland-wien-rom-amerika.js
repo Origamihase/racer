@@ -72,20 +72,22 @@ export function registerWienRomAmerika(T) {
   /** Dachfläche mit Zickzackband (Stephansdom): Rechteck a–b–c–d (a, b Traufe; d, c First) in nu × nv Feldern. */
   function chevronRoof(b, a, bq, c, d, nu, nv, cols, o = {}) {
     const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
-    for (let j = 0; j < nv; j++) {
-      for (let i = 0; i < nu; i++) {
-        const u0 = i / nu;
-        const u1 = (i + 1) / nu;
-        const v0 = j / nv;
-        const v1 = (j + 1) / nv;
-        const p = (u, v) => lerp(lerp(a, bq, u), lerp(d, c, u), v);
-        // Zickzack: Band nach der Höhe, quer verschoben um den Abstand zur nächsten Zacke
-        const um = (u0 + u1) / 2;
-        const zig = Math.abs(((um * (o.teeth ?? 6)) % 1) - 0.5) * 2;
-        const band = Math.floor(((v0 + v1) / 2) * (o.bands ?? 5) + zig * 0.9);
-        b.F.quad(p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1), cols[((band % cols.length) + cols.length) % cols.length], { g: [0.9, 1.04] });
+    b.dach(() => {
+      for (let j = 0; j < nv; j++) {
+        for (let i = 0; i < nu; i++) {
+          const u0 = i / nu;
+          const u1 = (i + 1) / nu;
+          const v0 = j / nv;
+          const v1 = (j + 1) / nv;
+          const p = (u, v) => lerp(lerp(a, bq, u), lerp(d, c, u), v);
+          // Zickzack: Band nach der Höhe, quer verschoben um den Abstand zur nächsten Zacke
+          const um = (u0 + u1) / 2;
+          const zig = Math.abs(((um * (o.teeth ?? 6)) % 1) - 0.5) * 2;
+          const band = Math.floor(((v0 + v1) / 2) * (o.bands ?? 5) + zig * 0.9);
+          b.F.quad(p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1), cols[((band % cols.length) + cols.length) % cols.length], { g: [0.9, 1.04] });
+        }
       }
-    }
+    });
   }
   landmark('stephansdom', { places: ['Wien'], slot: 'skyline', title: 'Stephansdom', strahler: 0 }, (b) => {
     const { F, G } = b;
@@ -123,7 +125,7 @@ export function registerWienRomAmerika(T) {
       chevronRoof(b, [D0, eh, zc + wd / 2 + 0.6], [D1, eh, zc + wd / 2 + 0.6], [D1, eh + rh, zc], [D0, eh + rh, zc], nu, nv, cols);
       chevronRoof(b, [D1, eh, zc - wd / 2 - 0.6], [D0, eh, zc - wd / 2 - 0.6], [D0, eh + rh, zc], [D1, eh + rh, zc], nu, nv, cols);
       for (const [x, sgn] of [[L0, -1], [L1, 1]]) {
-        b.at(x, 0, zc, (sgn * Math.PI) / 2, () => F.extrude([[-wd / 2 - 0.6, eh], [wd / 2 + 0.6, eh], [0, eh + rh]], -0.4, 0, C.stone));
+        b.at(x, 0, zc, (sgn * Math.PI) / 2, () => b.dach(() => F.extrude([[-wd / 2 - 0.6, eh], [wd / 2 + 0.6, eh], [0, eh + rh]], -0.4, 0, C.stone)));
       }
       // Südturm (136 m): quadratisch, verjüngt sich in Stufen, schlanke Spitze mit Fialen
       const tx = -8;
@@ -147,7 +149,7 @@ export function registerWienRomAmerika(T) {
       const nx = -8;
       const nz = zc - wd / 2 - 5.5;
       prism(F, chamfer(14, 14, 1.2, nx, nz), 0, 60, C.stone, { g: [0.85, 1.02] });
-      F.lathe(nx, 60, nz, [[6.5, 0], [6.5, 2], [4.2, 6], [1.2, 9], [0.2, 11]], C.copper, { seg: near ? 12 : 8 });
+      F.kuppel(nx, 60, nz, [[6.5, 0], [6.5, 2], [4.2, 6], [1.2, 9], [0.2, 11]], C.copper, { seg: near ? 12 : 8 });
       // Westfront mit Riesentor und zwei Heidentürmchen
       b.at(L0, 0, zc, -Math.PI / 2, () => {
         F.box(0, 0, 1.5, 20, 30, 3, C.stone, { g: [0.85, 1.02] });
@@ -290,7 +292,7 @@ export function registerWienRomAmerika(T) {
         }
       }
       F.cyl(cx, 46, dz, 24, 24, 2, C.travLight, { seg: near ? 28 : 14, bottom: true });
-      F.lathe(cx, 48, dz, [[23, 0], [22.6, 6], [20.5, 14], [16.5, 22], [10.5, 28.5], [5, 31.5]], C.dome, { seg: near ? 28 : 14, g: [0.92, 1.1] });
+      F.kuppel(cx, 48, dz, [[23, 0], [22.6, 6], [20.5, 14], [16.5, 22], [10.5, 28.5], [5, 31.5]], C.dome, { seg: near ? 28 : 14, g: [0.92, 1.1] });
       if (near) for (let i = 0; i < 16; i++) {
         const a = (i / 16) * TAU;
         const rib = [[23, 0], [22.6, 6], [20.5, 14], [16.5, 22], [10.5, 28.5], [5, 31.5]];
@@ -301,12 +303,12 @@ export function registerWienRomAmerika(T) {
         }
       }
       F.cyl(cx, 79.5, dz, 4.2, 4.2, 7, C.travLight, { seg: near ? 12 : 8, top: false });
-      F.lathe(cx, 86.5, dz, [[4.6, 0], [3.6, 2.2], [1.2, 4.6], [0.4, 6.4]], C.dome, { seg: near ? 12 : 8, bottom: true });
+      F.kuppel(cx, 86.5, dz, [[4.6, 0], [3.6, 2.2], [1.2, 4.6], [0.4, 6.4]], C.dome, { seg: near ? 12 : 8, bottom: true });
       F.ball(cx, 93.2, dz, 0.9, C.gold, { ws: 8, hs: 4 });
       // seitliche kleine Kuppeln
       for (const s of [-1, 1]) {
         F.cyl(cx + s * 34, 33.6, dz + 12, 6, 6, 5, C.trav, { seg: 10, top: false });
-        F.lathe(cx + s * 34, 38.6, dz + 12, [[6.4, 0], [5.4, 3], [2.4, 6], [0.4, 7.4]], C.dome, { seg: 10 });
+        F.kuppel(cx + s * 34, 38.6, dz + 12, [[6.4, 0], [5.4, 3], [2.4, 6], [0.4, 7.4]], C.dome, { seg: 10 });
       }
     });
     return { w: 105, d: 112, h: 66 };
