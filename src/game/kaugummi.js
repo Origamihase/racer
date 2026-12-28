@@ -343,7 +343,9 @@ export class Kaugummi {
       const jetzt = this.free() && bezahlbar() ? this.ahead(TIPP.at) : null;
       return jetzt?.sec === o.sec && jetzt.d >= TIPP.mindestens ? hinweisText(jetzt.d) : null;
     };
-    const hinweis = g.ui.toast(hinweisText(o.d), 'info', 'kaugummi', null, { ...FRIST.weg, wortlaut });
+    // Nach der Mysterybox kann die drei Sekunden alte Zahl schon falsch sein, der Tipp aber noch passen.
+    // Nur mit neu gemessener Entfernung darf er so lange warten wie der Hinweis auf eine Taste.
+    const hinweis = g.ui.toast(hinweisText(o.d), 'info', 'kaugummi', null, { ...FRIST.jetzt, sofort: true, wortlaut });
     if (hinweis?.drop) this.entfernung = { hinweis, sec: o.sec };
     const name = viewerNameAt(this.n++);
     const echt = o.a.echt && KG_TEXT.tippEcht[o.a.echt];

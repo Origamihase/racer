@@ -375,8 +375,8 @@ export class StreamPart {
     this.burst(CHAT.sammelDone, 3, 2.5);
     switch (S.id) {
       case 'hupen':
-        // (Mini Adams eigene Hupe, ferngesteuert: Der Rand sagt, wer da hupt)
-        this.ui.toast('📯 Hupkonzert vom Chat: Mini Adams Hupe dreimal', 'info', 'hupe', null, FRIST.jetzt);
+        // Die drei Huptöne beginnen gleich. Vor einer wartenden Abstimmung erklären, wer hupt.
+        this.ui.toast('📯 Hupkonzert vom Chat: Mini Adams Hupe dreimal', 'info', 'hupe', null, { ...FRIST.jetzt, sofort: true });
         for (let i = 0; i < 3; i++) this.later(0.5 + i * 0.45, () => this.audio.horn());
         break;
       case 'kofferraum':
