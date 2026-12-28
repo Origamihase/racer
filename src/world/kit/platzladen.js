@@ -9,7 +9,9 @@
 // dem Ladenschild, den Waren und einem großen Zeichen am Giebel oder auf dem Dach (platzladen-waren.js).
 import { PAL, CITY, mix } from './citycore.js';
 import { BACKSTEIN } from '../../curve.js';
+import { LETTERN } from './ladenlettern.js';
 import { LICHT, leuchtschrift } from './leuchtschrift.js';
+import { ladenBaustein } from './platzladen-plan.js';
 import { edDebevics } from './eddebevics.js';
 import { massageZeichen, wassermassage } from './wassermassage.js';
 import { ARTEN, LADEN, REGAL, REGAL_Z, TAFEL, rund } from './platzladen-waren.js';
@@ -224,7 +226,7 @@ const BAUWEISE = {
 };
 
 // --- Laden -----------------------------------------------------------------------------------------------------------
-function laden(b, bau, art) {
+function laden(b, bau, art, lettern) {
   const { F } = b;
   const { w, h, t } = LADEN;
   const platz = BAUWEISE[bau](b, art);
@@ -233,7 +235,8 @@ function laden(b, bau, art) {
   b.awning(0, 2.47, w - 0.12, ausladung, 0.2, a, c);
   if (art.schild) b.board(0, 2.54, art.schild[1], art.schild[0]);
   else {
-    const [text, hoch, tafel, schrift] = art.lettern;
+    const [text, hoch] = lettern;
+    const [tafel, schrift] = art.lettern;
     F.rbox(0, 2.54, 0.05, TAFEL.w, 0.42, 0.09, 0.02, tafel, { seg: 1, bottom: true });
     leuchtschrift(b, text, 0, 2.54 + (0.42 - hoch) / 2 - (text.includes('Ü') ? 0.02 : 0), 0.103, hoch, schrift, { teil: F, dick: TAFEL.dick });
   }
@@ -288,7 +291,12 @@ export function platzladen(prop) {
   // Mitte der Grundfläche im Ursprung, wie bei der Hütte (weihnachtsmarkt.js)
   const shift = (LADEN.t - 0.2) / 2;
   for (const [name, art] of Object.entries(ARTEN)) {
-    for (const bau of BAUWEISEN) prop(`platz${name}@${bau}`, 'market', (b) => laden(b, bau, art), { tints: PAL.wall, shift });
+    // (steht der Name aus Buchstaben da, gibt es den Laden je Sprache: ladenlettern.js)
+    for (const bau of BAUWEISEN) {
+      for (const [lang, lettern] of Object.entries(LETTERN[name.toLowerCase()] ?? { de: null })) {
+        prop(ladenBaustein(name, bau, lang), 'market', (b) => laden(b, bau, art, lettern), { tints: PAL.wall, shift });
+      }
+    }
   }
   prop('platzParken', 'market', (b) => parkschild(b));
   prop('platzParkenMassage', 'market', (b) => parkschild(b, massageZeichen));

@@ -18,6 +18,7 @@ import { bauFeld } from './kit/baufeld.js';
 import { neuePflanze } from './kit/baeume.js';
 import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend, leereForm } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
+import { inSprache, wort } from '../aufschriften/sprachen.js';
 import { zeichneBanner } from './kit/schilder.js';
 import { frei } from './kit/stil.js';
 import { bakenBetween, gelbRand, gelbLeit, gelbDecke, bauStil, BAU_FARBE } from './baustelle-plan.js';
@@ -362,6 +363,8 @@ export class Scenery {
     // die Welt beschriftet die Schilderbrücken (COMMON.md 9: kein Zufallstext auf Schildern): gantryTexts(sSign) →
     // {a, b} (Zeilen {left, right} der beiden Tafeln) oder null (dann steht dort keine Schilderbrücke)
     this.gantryTexts = () => null;
+    // Sprache der Schilder bei s (xxl/world.js, aufschriften/sprachen.js)
+    this.schildSprache = () => 'de';
     // Bezugspunkt der Instanzen (REANCHOR)
     this.ref = 0;
 
@@ -1341,6 +1344,7 @@ export class Scenery {
         break;
       case 'elsa': {
         obj = this.acquire('elsaStatue', () => this.makeElsaStatue());
+        obj.userData.schild.map = this.elsaSchild(this.schildSprache(r.s));
         // wo am Rand schon etwas steht (Navi-Ziel neben Schild oder Wand), weiter draußen in alter Größe
         r.spot = this.statueFree(r.s, r) ? ELSA_STATUE : ELSA_FAR;
         obj.position.set(r.spot.x, 0, z);
@@ -1548,14 +1552,15 @@ export class Scenery {
     return g;
   }
 
-  /** Beide Tafeln mit festen Zeilen beschriften ({a, b} aus gantryTexts). */
+  /** Beide Tafeln mit festen Zeilen beschriften ({a, b} aus gantryTexts), im Ausland mit den Namen von dort. */
   labelGantryWith(g, t, sSign) {
     g.userData.sSign = sSign;
     g.userData.texts = t;
     const [a, b] = g.userData.panels;
     for (const [m, rows] of [[a, t.a], [b, t.b]]) {
       if (m.map) m.map.dispose();
-      m.map = signTexture(rows, { w: 768, h: 288, arrows: null });
+      const zeilen = inSprache(this.schildSprache(sSign), () => rows.map((r) => ({ ...r, left: wort(r.left) })));
+      m.map = signTexture(zeilen, { w: 768, h: 288, arrows: null });
       m.needsUpdate = true;
     }
   }
@@ -1672,7 +1677,8 @@ export class Scenery {
     const kalt = ort && winterbeet(Math.round(temperatur(this.kalender, ort.lat, ort.lon, ort.h)), ort.lat, this.kalender.datum);
     geo.setDrawRange(0, kalt ? ohne : geo.index.count);
     const { banner, tuch } = b.userData;
-    zeichneBanner(tuch, tuch.canvas.width, tuch.canvas.height, BANNER[Math.floor(rnd() * BANNER.length)].t);
+    const spruch = BANNER[Math.floor(rnd() * BANNER.length)].t;
+    inSprache(this.schildSprache(s), () => zeichneBanner(tuch, tuch.canvas.width, tuch.canvas.height, wort(spruch)));
     schriftNeu(banner.material.map);
     banner.position.x = -12 + rnd() * 20;
   }
@@ -2387,16 +2393,7 @@ export class Scenery {
     elsa.scale.setScalar(4.2);
     elsa.position.y = 1.2;
     elsa.rotation.y = -0.6;
-    const tex = this.canvasTex('elsaSign', 512, 160, (ctx, w, h) => {
-      ctx.fillStyle = '#1d3f9a';
-      roundRect(ctx, 0, 0, w, h, 20);
-      ctx.fill();
-      ctx.fillStyle = '#f2c230';
-      ctx.font = 'bold 66px Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('👑 Elsa grüßt!', w / 2, h / 2 + 3);
-    });
+    const tex = this.elsaSchild('de');
     // Das Schild schmiegt sich an den Sockel: ein Stück Kegelmantel über vier Sockelflächen, die Ecken
     // auf den Sockelecken, damit es überall gleich weit (≈ 2 cm) vor dem Stein sitzt. Mitte bei
     // -π/5 ≈ -0.6, also unter Elsas Blick zur Straße. Die Textur läuft mit dem Winkel, von außen
@@ -2412,7 +2409,23 @@ export class Scenery {
     sign.position.y = signY;
     g.add(ped, elsa, sign);
     g.userData.animate = (t) => animateElsa(elsa, t);
+    g.userData.schild = sign.material;
     return g;
+  }
+
+  /** „Elsa grüßt!“ am Sockel in der Sprache lang, je Sprache einmal gemalt. */
+  elsaSchild(lang) {
+    const male = () => this.canvasTex(lang === 'de' ? 'elsaSign' : 'elsaSign:' + lang, 512, 160, (ctx, w, h) => {
+      ctx.fillStyle = '#1d3f9a';
+      roundRect(ctx, 0, 0, w, h, 20);
+      ctx.fill();
+      ctx.fillStyle = '#f2c230';
+      ctx.font = 'bold 66px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(inSprache(lang, () => wort('👑 Elsa grüßt!')), w / 2, h / 2 + 3, w - 36);
+    });
+    return lang === 'de' ? male() : ohneWurf(male);
   }
 
   /** Blitzer auslösen (weißer Blitz an der Säule). */

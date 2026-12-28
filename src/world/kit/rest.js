@@ -6,6 +6,7 @@
 // Mitte ihrer Grundfläche im Ursprung (centre). Alles hält eine Nahaufnahme aus 2–4 m in 1,2 m Höhe aus.
 import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textPanel, textMaterial, fitFont, FONT, Bau, compose } from './citycore.js';
+import { schildSprache, wort } from '../../aufschriften/sprachen.js';
 import { CAR_TYPES } from '../../models/autotypen.js';
 
 const TAU = Math.PI * 2;
@@ -256,8 +257,9 @@ function drawBoard(c, w, h, t) {
   if (t.title) {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    fitFont(c, t.title, Math.round(h * 0.17), w - 6 * m);
-    c.fillText(t.title, w / 2, y + h * 0.1);
+    const title = wort(t.title);
+    fitFont(c, title, Math.round(h * 0.17), w - 6 * m);
+    c.fillText(title, w / 2, y + h * 0.1);
     y += h * 0.22;
     c.fillRect(m * 2.2, y, w - 4.4 * m, Math.max(3, h * 0.012));
     y += h * 0.05;
@@ -786,11 +788,11 @@ defs.pizza_automat = {
       c.fillStyle = '#c8322b';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      fitFont(c, 'DEFEKT', Math.round(ch * 0.42), cw * 0.86);
-      c.fillText('DEFEKT', cw / 2, ch * 0.42);
+      fitFont(c, wort('DEFEKT'), Math.round(ch * 0.42), cw * 0.86);
+      c.fillText(wort('DEFEKT'), cw / 2, ch * 0.42);
       c.fillStyle = '#333';
-      fitFont(c, 'Sorry!', Math.round(ch * 0.2), cw * 0.8);
-      c.fillText('Sorry!', cw / 2, ch * 0.78);
+      fitFont(c, wort('Sorry!'), Math.round(ch * 0.2), cw * 0.8);
+      c.fillText(wort('Sorry!'), cw / 2, ch * 0.78);
     });
     note.position.set(-0.1, 1.0, d / 2 + 0.009);
     note.rotation.z = -0.12;
@@ -1227,12 +1229,14 @@ function drawPrice(c, w, h, price) {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillStyle = '#8fe0c6';
-  fitFont(c, 'Ladepreis', Math.round(h * 0.085), w * 0.8);
-  c.fillText('Ladepreis', w / 2, h * 0.17);
+  fitFont(c, wort('Ladepreis'), Math.round(h * 0.085), w * 0.8);
+  c.fillText(wort('Ladepreis'), w / 2, h * 0.17);
   c.fillRect(w * 0.3, h * 0.245, w * 0.4, Math.max(2, Math.round(h * 0.008)));
   c.fillStyle = '#f6fbff';
-  fitFont(c, price.num, Math.round(h * 0.3), w * 0.86);
-  c.fillText(price.num, w / 2, h * 0.5);
+  // (im Englischen steht ein Punkt vor den Cents)
+  const num = schildSprache() === 'en' ? price.num.replace(',', '.') : price.num;
+  fitFont(c, num, Math.round(h * 0.3), w * 0.86);
+  c.fillText(num, w / 2, h * 0.5);
   c.fillStyle = '#d4e6ee';
   fitFont(c, price.unit, Math.round(h * 0.11), w * 0.86);
   c.fillText(price.unit, w / 2, h * 0.76);

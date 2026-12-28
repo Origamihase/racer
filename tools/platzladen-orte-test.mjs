@@ -28,6 +28,8 @@ const { STREET, aabb, sightBlockers } = await import('../src/world/kit/layout.js
 const { profileOf } = await import('../src/world/kit/ortsprofil.js');
 const { nachbarschaft } = await import('../src/world/kit/schilder.js');
 const { ladenOf } = await import('../src/world/kit/ladenwahl.js');
+const { spracheVon } = await import('../src/aufschriften/sprachen.js');
+const { letternIn } = await import('../src/world/kit/ladenlettern.js');
 const { LOKALE, ladenBaustein } = await import('../src/world/kit/platzladen-plan.js');
 const { BAUWEISEN } = await import('../src/world/kit/platzladen.js');
 const { LADEN_ARTEN, LADEN_ORTE, ladenDinge } = await import('../src/data-platzladen.js');
@@ -90,7 +92,7 @@ for (const [i, p] of places.entries()) for (const start of i % 4 ? [false] : [fa
   if (!laden) continue;
   const bau = h.name.split('@')[1];
   if (!lokal) bauweisen.add(bau);
-  ok(M.laden === ladenOf(p) && h.name === (lokal ? lokal.name : ladenBaustein(M.laden, bau)) && !M.baum && !M.schild && !M.boegen.length, `${wo}: ${h.name} statt ${ladenOf(p)}`);
+  ok(M.laden === ladenOf(p) && h.name === (lokal ? lokal.name : ladenBaustein(M.laden, bau, letternIn(M.laden, spracheVon(p)))) && !M.baum && !M.schild && !M.boegen.length, `${wo}: ${h.name} statt ${ladenOf(p)}`);
   const [sq] = plan.squares;
   ok(laden.ry === 0 && laden.fp.cx - laden.fp.hw > STREET.curbR + sq.d0 && laden.fp.cx + laden.fp.hw < STREET.curbR + sq.d1 && -laden.fp.cz > sq.u0 && -laden.fp.cz < sq.u1, `${wo}: Der Laden steht nicht auf dem Platz oder schaut nicht zum heranfahrenden Wagen`);
   ok(lokal || plan.items.some((it) => /^markt_/.test(it.name) && Math.abs(it.x - h.x) < 0.5 && Math.abs(it.z - h.z) < 0.2), `${wo}: Hinter dem Tresen steht niemand`);

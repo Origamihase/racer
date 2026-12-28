@@ -5,6 +5,7 @@
 // einer Texttafel je Text (Leinwand einmal gemalt, im Cache); alles andere ist Instanz-Geometrie.
 import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
+import { wort } from '../../aufschriften/sprachen.js';
 import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, flowerBed, bike, baumStamm, astZiele } from './parts.js';
 import { strauss, rasen } from './blumen.js';
 import { schirmstaender } from './schirmstaender.js';
@@ -565,8 +566,8 @@ defs.countdownAmpel.extras = (kit) => {
     c.fillStyle = '#ffffff';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    fitFont(c, 'Grün kaufen', Math.round(h * 0.12), w * 0.9);
-    c.fillText('Grün kaufen', w / 2, h * 0.1);
+    fitFont(c, wort('Grün kaufen'), Math.round(h * 0.12), w * 0.9);
+    c.fillText(wort('Grün kaufen'), w / 2, h * 0.1);
     // QR-Muster aus einem festen Zufall: drei Ecken-Marken, dazwischen Punkte
     const n = 21;
     const q = (w * 0.66) / n;
@@ -587,8 +588,8 @@ defs.countdownAmpel.extras = (kit) => {
       c.fillRect(x0 + (ci + 2) * q, y0 + (cj + 2) * q, 3 * q, 3 * q);
     }
     c.fillStyle = '#111';
-    fitFont(c, '5 Cent', Math.round(h * 0.11), w * 0.9);
-    c.fillText('5 Cent', w / 2, h * 0.92);
+    fitFont(c, wort('5 Cent'), Math.round(h * 0.11), w * 0.9);
+    c.fillText(wort('5 Cent'), w / 2, h * 0.92);
   });
   qr.position.set(0, A.qr.y + A.qr.h / 2, 0.083);
   out.push(qr);
@@ -599,13 +600,13 @@ defs.countdownAmpel.extras = (kit) => {
     c.fillStyle = '#c8322b';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    fitFont(c, 'TOMBOLA!', Math.round(h * 0.15), w * 0.9);
-    c.fillText('TOMBOLA!', w / 2, h * 0.13);
+    fitFont(c, wort('TOMBOLA!'), Math.round(h * 0.15), w * 0.9);
+    c.fillText(wort('TOMBOLA!'), w / 2, h * 0.13);
     c.fillStyle = '#2a2a2a';
-    fitFont(c, 'Tolle Gewinne!', Math.round(h * 0.1), w * 0.9);
-    c.fillText('Tolle Gewinne!', w / 2, h * 0.3);
+    fitFont(c, wort('Tolle Gewinne!'), Math.round(h * 0.1), w * 0.9);
+    c.fillText(wort('Tolle Gewinne!'), w / 2, h * 0.3);
     c.font = `${Math.round(h * 0.07)}px ${FONT}`;
-    c.fillText('Jetzt anrufen:', w / 2, h * 0.45);
+    c.fillText(wort('Jetzt anrufen:'), w / 2, h * 0.45);
     c.font = `bold ${Math.round(h * 0.075)}px ${FONT}`;
     c.fillText('0190 …', w / 2, h * 0.55);
     // Abreißstreifen unten

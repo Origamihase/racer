@@ -7,8 +7,11 @@
 // oder gleich vor seinem Tresen steht (dort kauft Mini Adam ein, scenes/marktkauf.js), nie ein Brunnen oder eine Laterne.
 import { BREIT, TIEF, BUCHT_AUTOS, buchtPlan, sichtAufLaden, davor, kleidung, platzPlan } from './bucht-plan.js';
 
-/** Baustein des Ladens (platzladen.js): seine Art und die Bauweise des Orts, etwa „platzBakery@holz“. */
-export const ladenBaustein = (laden, bau) => `platz${laden.replace(/^shop/, '').replace(/^./, (c) => c.toUpperCase())}@${bau}`;
+/**
+ * Baustein des Ladens (platzladen.js): seine Art und die Bauweise des Orts, etwa „platzBakery@holz“, bei einem Namen aus Buchstaben
+ * im Ausland dazu dessen Sprache (ladenlettern.js), etwa „platzScambetrug@putz@fr“.
+ */
+export const ladenBaustein = (laden, bau, lang = 'de') => `platz${laden.replace(/^shop/, '').replace(/^./, (c) => c.toUpperCase())}@${bau}${lang === 'de' ? '' : '@' + lang}`;
 // Wer dort verkauft und wer zuschaut (Kleidung nach der Temperatur: garderobe.js)
 const WIRTE = ['markt_stand', 'markt_stand', 'markt_wave'];
 const KUNDEN = ['frau_stand', 'mann_stand', 'oma_stand', 'opa_stand', 'frau2_stand', 'kind_stand'];
@@ -27,18 +30,18 @@ export const LOKALE = { edDebevics: { name: 'platzEdDebevics', schild: 'platzPar
 const VOR_FENSTER = 4.5;
 
 /** Die Bausteine, nach deren Maßen planLaden fragt (weihnachtsmarkt-plan.js marktBausteine). */
-export const ladenBausteine = ({ laden, bau }) => {
+export const ladenBausteine = ({ laden, bau, lettern }) => {
   const lokal = LOKALE[laden];
-  return lokal ? [lokal.name, lokal.schild, ...BUCHT_AUTOS] : [ladenBaustein(laden, bau), 'platzParken', ...WIRTE, ...KUNDEN, ...BUCHT_AUTOS];
+  return lokal ? [lokal.name, lokal.schild, ...BUCHT_AUTOS] : [ladenBaustein(laden, bau, lettern), 'platzParken', ...WIRTE, ...KUNDEN, ...BUCHT_AUTOS];
 };
 
 /**
- * Stellt den Laden auf den Hauptplatz. markt: { laden (Art), bau (Bauweise), wand, dach (Farben des Orts), bucht ({ u0, u1,
+ * Stellt den Laden auf den Hauptplatz. markt: { laden (Art), bau (Bauweise), lettern (Sprache der Buchstaben), wand, dach (Farben des Orts), bucht ({ u0, u1,
  * rand, sicht }) }, h: siehe planMarkt.
  * Ergebnis: plan.markt = { laden, u0, u1, baum: null, huetten: [{ name, x, z, ry }], schild: null, boegen: [], bucht } (bei einem Lokal
  * dazu fenster: die Fläche davor, in der niemand steht), gebaut wie das des Weihnachtsmarkts; ohne Platz bleibt huetten leer.
  */
-export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
+export function planLaden(plan, { laden, bau, lettern, wand, dach, bucht }, h) {
   const { sq, rnd, add, sx, top, infoOf } = h;
   const platz = platzPlan(plan, h);
   platz.raeume(bucht);
@@ -46,7 +49,7 @@ export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
   // Ein Brunnen, ein Wahrzeichen und eine Laterne bleiben, alles andere darf gehen
   const lose = (it) => it.fountain === undefined && !/^fountain/.test(it.name) && infoOf(it.name).kind !== 'landmark' && (istBaum(it) || !it.fp.thin);
   const lokal = LOKALE[laden];
-  const name = lokal?.name ?? ladenBaustein(laden, bau);
+  const name = lokal?.name ?? ladenBaustein(laden, bau, lettern);
   const { breit, tief, rand } = lokal ? infoOf(name).steht : { breit: BREIT, tief: TIEF, rand: 0.9 };
   const z = -(sq.u1 - tief / 2 - 0.25);
   let haus = null;

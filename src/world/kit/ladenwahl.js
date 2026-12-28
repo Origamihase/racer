@@ -6,6 +6,8 @@ import { ERLEBNIS_ORTE, KULISSE } from '../../data-erlebnisse.js';
 import { places } from '../../map/graph.js';
 import { linksIn } from '../../map/linksverkehr.js';
 import { hashString, mulberry32 } from '../../util.js';
+import { spracheVon } from '../../aufschriften/sprachen.js';
+import { letternIn } from './ladenlettern.js';
 import { profileOf } from './ortsprofil.js';
 import { BACKSTEINE } from './palette.js';
 import { nachbarschaft } from './schilder.js';
@@ -58,7 +60,7 @@ export function ladenOf(place) {
   return wahl[place.i];
 }
 
-/** Was der Ortsplan von ihm wissen muss (platzladen-plan.js planLaden): { laden, bau, wand, dach } in den Farben des Orts. */
+/** Was der Ortsplan von ihm wissen muss (platzladen-plan.js planLaden): { laden, bau, lettern, wand, dach } in den Farben des Orts. */
 export function ladenWunsch(place) {
   const { looks, walls, roofs } = profileOf(place);
   const zufall = mulberry32(hashString('Laden ' + place.key));
@@ -66,5 +68,6 @@ export function ladenWunsch(place) {
   let waende = bau === 'holz' ? HOLZ : walls;
   if (bau === 'backstein') waende = walls.filter((c) => STEINE.has(c));
   if (!waende.length) waende = BACKSTEINE.backstein;
-  return { laden: ladenOf(place), bau, wand: waende[Math.floor(zufall() * waende.length)], dach: weighted(roofs, zufall()) };
+  const laden = ladenOf(place);
+  return { laden, bau, lettern: letternIn(laden, spracheVon(place)), wand: waende[Math.floor(zufall() * waende.length)], dach: weighted(roofs, zufall()) };
 }

@@ -14,6 +14,7 @@
 // (Verfolger 3,3 m, Orbit höchstens 4,8 m; camera/orbit.js ORBIT.yMax): die Querträger hängen bis 5,15 m herab.
 import * as THREE from 'three';
 import { PAL, mix, makeKit, textPanel, fitFont, Bau, compose } from './citycore.js';
+import { wort } from '../../aufschriften/sprachen.js';
 import { riverWater, mitUfer, uferlos } from './river.js';
 import { TERM } from './terminalplan.js';
 import { RINDE } from '../../curve.js';
@@ -397,7 +398,7 @@ defs.checkin_dach = {
   },
   /** opts: { title (Text auf dem Band zur Einfahrt), col (Farbe des Bands) } */
   extras(kit, o = {}) {
-    const title = o.title ?? 'Abfertigung';
+    const title = wort(o.title ?? 'Abfertigung');
     const col = '#' + (o.col ?? 0x2f6fb0).toString(16).padStart(6, '0');
     const m = textPanel(kit.core, 'term-dach:' + title + col, 9.0, 0.5, 512, (c, cw, ch) => {
       c.fillStyle = col;
@@ -483,7 +484,7 @@ defs.terminalhaus = {
   },
   /** opts: { title (Name über dem Eingang, z. B. 'Fährterminal'), col (Farbe des Bands) } */
   extras(kit, o = {}) {
-    const title = o.title ?? 'Terminal';
+    const title = wort(o.title ?? 'Terminal');
     const col = '#' + (o.col ?? 0x2f6fb0).toString(16).padStart(6, '0');
     const m = textPanel(kit.core, 'term-haus:' + title + col, 16, 1.0, 512, (c, cw, ch) => {
       c.fillStyle = col;
@@ -621,7 +622,7 @@ defs.frachthalle = {
   },
   /** opts: { title (über dem Tor, z. B. 'Luftfracht'), col (Farbe des Bands) } */
   extras(kit, o = {}) {
-    const title = o.title ?? 'Luftfracht';
+    const title = wort(o.title ?? 'Luftfracht');
     const col = '#' + (o.col ?? 0xf08a2c).toString(16).padStart(6, '0');
     const m = textPanel(kit.core, 'term-halle:' + title + col, 16, 1.5, 512, (c, cw, ch) => {
       c.fillStyle = col;

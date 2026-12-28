@@ -266,14 +266,14 @@ function sectionSigns0(trip, secs, sec, out, opts) {
     if (opts.tables !== false) {
       const s = tableS(sec);
       const rows = tableAt(secs, s);
-      if (rows.length) push('tafel', s, AB_SIGN_X, 1, tableTexts(rows), { keyPart: 'a' + sec.de + '@' + Math.round(sec.s0), rows });
+      if (rows.length) push('tafel', s, AB_SIGN_X, 1, tableTexts(rows), { keyPart: 'a' + sec.de + '@' + Math.round(sec.s0), node: sec.node, rows });
     }
     return out;
   }
   if (sec.kind === 'auf' && sec.de >= 0) {
     const road = deRoad(sec.de).label;
     const towards = deTowards(sec.de).name;
-    push('auffahrt', sec.s0 + AUF_SIGN_IN, AUF_SIGN_X, 1, [road, towards], { keyPart: 'u' + sec.de + '@' + sec.node, road, towards });
+    push('auffahrt', sec.s0 + AUF_SIGN_IN, AUF_SIGN_X, 1, [road, towards], { keyPart: 'u' + sec.de + '@' + sec.node, node: sec.node, road, towards });
   }
   if (sec.kind === 'stadt' && sec.place >= 0) {
     const name = places[sec.place].name;

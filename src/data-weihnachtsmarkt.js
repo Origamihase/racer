@@ -8,12 +8,12 @@ import { ORT_CHAT } from './data-orte-chat.js';
 
 /**
  * Schlüssel: places[].key (map/data.js). schild: Baustein der Leuchtschrift (world/kit/weihnachtsmarkt.js, sonst
- * „WEIHNACHTSMARKT“), huetten: höchstens so viele, warm: nie Schnee, Gäste ohne Mütze, extra: was dort noch liegt, ruhig:
- * siehe MARKT_STUDIO.
+ * „WEIHNACHTSMARKT“), parken: das Schild an der Parklücke dazu (sonst „MARKT“), huetten: höchstens so viele, warm: nie
+ * Schnee, Gäste ohne Mütze, extra: was dort noch liegt, ruhig: siehe MARKT_STUDIO.
  */
 export const MARKT_ORTE = {
   Bochum: { q: '23.11.2017, „erster Weihnachtsmarkt in der Geschichte von SkylineTV LIVE“ (Wiki, iuLY_5R3ZRc)' },
-  Krakau: { q: '27.11. und 14.12.2017, der erste im Ausland (Wiki, p99TA1oYoVY)' },
+  Krakau: { schild: 'xmasSchildPolen', parken: 'xmasParkenPolen', q: '27.11. und 14.12.2017, der erste im Ausland (Wiki, p99TA1oYoVY)' },
   // (dort gründete er den „kleinsten Weihnachtsmarkt Deutschlands“: ein Stand auf einer Hundewiese)
   Gifhorn: { schild: 'xmasSchildGifhorn', huetten: 1, q: '29.11.2018, „kleinster Weihnachtsmarkt Deutschlands“ (Wiki, QFg1HIviH9Q 0:11)' },
   Magdeburg: { ruhig: true, q: '13.12.2018 und 26.12.2019 (Wiki, f5Xm8FcgHcM)' },
@@ -32,7 +32,7 @@ export const MARKT_ORTE = {
   Bludenz: { q: '28.11.2022 (Wiki, ynuKJTaPL-g)' },
   Feldkirch: { q: '28.11.2022 (Wiki, ynuKJTaPL-g)' },
   'Rüdesheim': { q: '01.12.2022 (Wiki, KFcfbK3_UnU)' },
-  Lissabon: { warm: true, q: '21.12.2022 (Wiki)' },
+  Lissabon: { schild: 'xmasSchildPortugal', parken: 'xmasParkenPortugal', warm: true, q: '21.12.2022 (Wiki)' },
   Leipzig: { ruhig: true, q: '22.12.2022 (Wiki)' },
   'Köln': { q: '23.12.2022 (Wiki)' },
   Weimar: { q: '05.01.2023 (Wiki)' },
@@ -41,8 +41,8 @@ export const MARKT_ORTE = {
   'Düsseldorf': { q: '25.11.2023 und 07.12.2024 (Wiki)' },
   Schlitz: { q: '10.12.2023 (Wiki)' },
   // („das erste Mal in meinem Leben … auf einem Markt, in dem eine Hitze ist“)
-  Funchal: { warm: true, q: '31.12.2023 (Wiki, aW3LTbZewEs 7:29)' },
-  Katowice: { q: '10.02.2024 (Wiki)' },
+  Funchal: { schild: 'xmasSchildPortugal', parken: 'xmasParkenPortugal', warm: true, q: '31.12.2023 (Wiki, aW3LTbZewEs 7:29)' },
+  Katowice: { schild: 'xmasSchildPolen', parken: 'xmasParkenPolen', q: '10.02.2024 (Wiki)' },
   Braunschweig: { q: '24.11.2024 (Wiki)' },
   Helgoland: { q: '14.12.2024 (Wiki)' },
   Speyer: { q: 'Januar 2025 (5UPO34y5bkY)' },
@@ -69,7 +69,7 @@ export function marktzeit(t, wahl) {
 export function marktOf(place, zeit = 'winter') {
   const m = MARKT_ORTE[place?.key];
   if (!m || !zeit) return null;
-  return { schild: m.schild ?? 'xmasSchild', huetten: m.huetten, warm: !!m.warm, schnee: !m.warm && zeit === 'winter', extra: m.extra ?? [] };
+  return { schild: m.schild ?? 'xmasSchild', parken: m.parken ?? 'xmasParken', huetten: m.huetten, warm: !!m.warm, schnee: !m.warm && zeit === 'winter', extra: m.extra ?? [] };
 }
 
 /**

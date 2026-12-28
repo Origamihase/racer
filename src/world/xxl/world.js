@@ -43,6 +43,7 @@ import { Anschluesse } from './anschluss.js';
 import { Raten } from './raten.js';
 import { Fernnetze } from './fernnetze.js';
 import { onAnschluss } from './anschlussplan.js';
+import { spracheBei } from './landessprache.js';
 import { Signs } from './signs.js';
 import { tableAt, tableS } from './signplan.js';
 import {
@@ -88,6 +89,7 @@ export class XxlWorld {
     scenery.dorf = (s, side) => this.sceneryDorf(s, side);
     // keine Zufallstexte auf Schildern (COMMON.md 9): die Schilderbrücken tragen Entfernungstafeln aus der Fahrt
     scenery.gantryTexts = (s) => this.gantryTexts(s);
+    scenery.schildSprache = (s) => this.schildSprache(s);
     this.ground = new Ground(this.root);
     // seine Farbe in der Gegend, durch die der Wagen gerade fährt (bodenfarbe.js)
     this.bodenfarbe = new Bodenfarbe(BODEN);
@@ -842,6 +844,12 @@ export class XxlWorld {
       if (s1 > a && s0 < b) return true;
     }
     return false;
+  }
+
+  /** Sprache der Schilder an der Autobahn der Ansicht bei s. */
+  schildSprache(s) {
+    const sec = this.view?.secs.find((c) => s >= c.s0 && s < c.s1);
+    return sec ? spracheBei(sec) : 'de';
   }
 
   /**

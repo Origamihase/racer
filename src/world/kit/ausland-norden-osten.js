@@ -3,6 +3,7 @@
 // Aus abroad.js gelöst; dieselben Regeln wie dort. abroad.js ruft die Teile der Reihe nach auf und reicht die Werkzeuge
 // von landmarks.js (T) und die Helfer der Teile davor herein.
 import { PAL, CITY, mix, textPanel, fitFont } from './citycore.js';
+import { wort } from '../../aufschriften/sprachen.js';
 import { ALP, bewalde, gelaende, linien, rausch } from './berge.js';
 import { arch } from './town.js';
 import { ballTree } from './parts.js';
@@ -213,8 +214,8 @@ export function registerNordenOsten(T) {
         ctx.fillStyle = '#fdfbf5';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        fitFont(ctx, 'Polarkreis', Math.round(ch * 0.4), cw - 60);
-        ctx.fillText('Polarkreis', cw / 2, ch * 0.38);
+        fitFont(ctx, wort('Polarkreis'), Math.round(ch * 0.4), cw - 60);
+        ctx.fillText(wort('Polarkreis'), cw / 2, ch * 0.38);
         fitFont(ctx, '66° 33′ N', Math.round(ch * 0.26), cw - 60);
         ctx.fillText('66° 33′ N', cw / 2, ch * 0.74);
       });
