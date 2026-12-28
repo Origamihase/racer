@@ -178,6 +178,12 @@ for (const [war, ist] of [[undefined, 0], [2, 2], [-1, 0], [1.5, 1], ['3', 3], [
 }
 // (am 28.12.2026 hieß der Zähler für Ed Debbie’s noch edBesuche)
 ok(parseSave(JSON.stringify({ ...DEFAULT_SAVE, erlebnisse: undefined, edBesuche: 2 })).erlebnisse.edDebevics === 2, 'edBesuche geht beim Laden verloren');
+// (gefunden von Codex am 28.12.2026: Ein beschädigter Zähler warf den ganzen Spielstand weg)
+{
+  const s = parseSave(JSON.stringify({ wallet: 123.45, stats: { runs: 55 }, edBesuche: { toString: 0 } }));
+  ok(s?.wallet === 123.45 && s.stats.runs === 55 && !s.erlebnisse.edDebevics, 'Ein beschädigter alter Zähler verwirft den übrigen Spielstand');
+  for (const kaputt of [true, 1.5, -2, 'zwei']) ok(!parseSave(JSON.stringify({ ...DEFAULT_SAVE, erlebnisse: undefined, edBesuche: kaputt })).erlebnisse.edDebevics, `edBesuche ${kaputt} zählt als Besuch`);
+}
 for (const kaputt of [null, 3, 'kinderauto', [2]]) {
   const { erlebnisse } = parseSave(JSON.stringify({ ...DEFAULT_SAVE, erlebnisse: kaputt }));
   ok(Object.keys(erlebnisse).length === 0, `erlebnisse ${JSON.stringify(kaputt)} wird ${JSON.stringify(erlebnisse)}`);
