@@ -133,6 +133,13 @@ export function deckel(b, farbe) {
 export const DUESEN = [-1.02, -0.68, -0.34, 0, 0.34, 0.68, 1.02];
 export const BOGEN = { halb: M.b / 2 - 0.085, hoch: M.deckel - 0.075 };
 
+/** Je Düse, wo ihr Strahl beginnt [y, z], und wohin er zielt: zur Mitte des Rückens (Einheitsvektor). */
+export const STRAHLEN = DUESEN.map((a) => {
+  const von = bogenPunkt(a, BOGEN.halb - 0.05, BOGEN.hoch - 0.05);
+  const hin = [0.2 - von[0], -von[1] * 0.8];
+  return { von, hin: hin.map((v) => v / Math.hypot(...hin)) };
+});
+
 /** Der Bogen mit den Düsen: Ursprung auf der Liege unter seiner Mitte. */
 export function duesenbogen(b, farbe) {
   const { F } = b;
@@ -143,27 +150,32 @@ export function duesenbogen(b, farbe) {
   for (const a of DUESEN) {
     const [y, z] = bogenPunkt(a, BOGEN.halb, BOGEN.hoch);
     const [ny, nz] = [Math.cos(a), Math.sin(a)];
-    F.rod([0, y + 0.012 * ny, z + 0.012 * nz], [0, y - 0.05 * ny, z - 0.05 * nz], 0.015, C.chrom, { seg: 7, caps: true });
+    F.rod([0, y - 0.004 * ny, z - 0.004 * nz], [0, y - 0.05 * ny, z - 0.05 * nz], 0.015, C.chrom, { seg: 7, caps: true });
   }
   for (const s of [-1, 1]) F.box(0, bogenPunkt(1.38, 1, BOGEN.hoch)[0] - 0.05, s * (BOGEN.halb * Math.sin(1.38) + 0.03), 0.1, 0.06, 0.04, PAL.darkMetal);
 }
 
-/** Das Wasser aus den Düsen: Ursprung wie duesenbogen. stark: viermal so viele, dicke Strahlen, und es spritzt. */
-export function strahlen(b, stark, zufall) {
-  const { W } = b;
-  for (const [k, a] of DUESEN.entries()) {
-    if (!stark && k % 2) continue;
-    const [y, z] = bogenPunkt(a, BOGEN.halb - 0.05, BOGEN.hoch - 0.05);
-    // (zur Mitte des Rückens, schnell genug, dass man keinen Bogen sieht)
-    const [dy, dz] = [0.2 - y, -z * 0.8];
-    const trifft = 0.36 - 0.16 * Math.abs(a);
-    const l = Math.hypot(dy, dz);
-    const v = stark ? 5.4 : 3.6;
-    for (const x of stark ? [-0.035, 0.035] : [0]) {
-      W.jet([x, y, z], [x * 8, (dy / l) * v, (dz / l) * v], trifft, stark ? 0.017 : 0.011, JET, { n: 5, seg: 7, r1: stark ? 0.034 : 0.018, ph: k * 1.3 + x * 20, pulse: 0.3 });
-    }
-    W.drops([0, trifft - 0.01, z * 0.4], [0, stark ? 1.45 : 0.8, z * 1.6], trifft - 0.06, stark ? 12 : 4, JET, zufall, { size: stark ? 0.02 : 0.013, spread: stark ? 0.6 : 0.4 });
-  }
+/**
+ * Das Wasser einer Düse in drei Teilen. Wie weit der Strahl reicht, weiß erst xxl/wassermassage.js: Er endet auf der Folie, und die
+ * liegt in jedem Bild anders. (Der Eigentümer, 28.12.2026: „Das Wasser bei der Massage sollte übrigens nicht durch die Folie, sondern
+ * nur darauf.“) strahl: von (0, 1, 0) gerade hinunter in den Ursprung, einen Meter lang und dort auf seine Länge gestaucht. stark: zwei
+ * dicke statt eines dünnen.
+ */
+export function strahl(b, stark) {
+  for (const x of stark ? [-0.032, 0.032] : [0]) b.W.jet([x, 1, 0], [0, -60, 0], 0, stark ? 0.017 : 0.011, JET, { n: 4, seg: 7, r1: stark ? 0.027 : 0.016, speed: stark ? 5 : 3.4, pulse: 0 });
+  // (die Gischt am Ende kommt mit dem Aufprall, sonst stauchte er sie mit)
+  b.gischt.length = 0;
+}
+/** Wo er auftrifft: +y steht senkrecht auf der Folie. Gischt, und das Wasser läuft in Ringen auseinander. */
+export function gischt(b, stark) {
+  const r = stark ? 0.062 : 0.034;
+  for (const x of stark ? [-0.032, 0.032] : [0]) b.W.kugel(x, 0.001, 0, r, r * 0.6, JET, { flat: true, kind: 4, flow: [0, 0, 0, x * 30] }, 0);
+  for (const ph of stark ? [0, 0.33, 0.66] : [0, 0.5]) b.W.splash(0, 0.006, 0, 0.02, stark ? 0.085 : 0.055, JET, { w: 0.007, T: 0.55, ph });
+}
+/** Und was davon wegspritzt: +y ist oben, die Folie fällt nach +z ab. steil: Die Tropfen fliegen weiter von ihr weg. */
+export function spritzer(b, stark, steil, zufall) {
+  const v = steil ? [0, stark ? 1.05 : 0.7, stark ? 0.8 : 0.55] : [0, stark ? 1.3 : 0.8, stark ? 0.2 : 0.1];
+  b.W.drops([0, 0.012, 0], v, steil ? -0.05 : 0.008, stark ? 10 : 4, JET, zufall, { size: stark ? 0.015 : 0.011, spread: stark ? 0.2 : 0.14 });
 }
 
 /** Parkschild vor der Lücke, unter dem P: jemand liegt, darüber drei Tropfen (platzladen.js parkschild). */

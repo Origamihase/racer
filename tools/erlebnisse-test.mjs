@@ -222,7 +222,8 @@ const BILD = {
 };
 /**
  * Unter der Folie bleibt er trocken: Nichts von ihm schaut hindurch, auch wenn der Strahl sie eindrückt oder die Füße strampeln, und kein
- * Bogen fährt aus der Maschine heraus oder steht mit den Füßen in der Folie.
+ * Bogen fährt aus der Maschine heraus oder steht mit den Füßen in der Folie. Das Wasser bleibt oben: Jeder Strahl endet auf der Folie
+ * (nicht darunter und nicht darüber), und die Tropfen spritzen von ihr weg.
  */
 function folieDicht(ort, adam, tut, was) {
   const folie = ort.group.getObjectByName('Folie');
@@ -260,6 +261,49 @@ function folieDicht(ort, adam, tut, was) {
     });
   }
   ok(tief > 0 && tief < 9, `${was}: Ein Bogen steht ${(-tief * 100).toFixed(1)} cm unter der Folie`);
+  // (zwischen den Ecken des Netzes liegt die Folie gerade: Es zählt die höchste oder die tiefste Ecke im Umkreis von weit Maschen)
+  const ueber = (o, wie, weit = 0) => {
+    folie.worldToLocal(o.localToWorld(p));
+    const [a, b] = [((p.x - x0) / (x1 - x0)) * (reihen - 1), ((p.z - z0) / (z1 - z0)) * (spalten - 1)];
+    if (a < 0 || a > reihen - 1 || b < 0 || b > spalten - 1) return null;
+    const h = [];
+    for (let i = Math.max(0, Math.floor(a) - weit); i <= Math.min(reihen - 1, Math.ceil(a) + weit); i++) {
+      for (let k = Math.max(0, Math.floor(b) - weit); k <= Math.min(spalten - 1, Math.ceil(b) + weit); k++) h.push(array[(i * spalten + k) * 3 + 1]);
+    }
+    return p.y - wie(...h);
+  };
+  let enden = 0;
+  let [drunter, drueber] = [9, -9];
+  const tropfen = { alle: 0, tief: 0 };
+  for (const bogen of boegen) {
+    for (const w of bogen.children.filter((o) => /^Wasser/.test(o.name) && o.visible)) {
+      for (const o of w.children) {
+        if (o.name === 'Strahl') {
+          enden++;
+          p.set(0, 0, 0);
+          drunter = Math.min(drunter, ueber(o, Math.min));
+          p.set(0, 0, 0);
+          drueber = Math.max(drueber, ueber(o, Math.max));
+        } else if (o.name === 'Spritzer') {
+          o.traverse((q) => {
+            const { position, aFlow, uv } = q.geometry?.attributes ?? {};
+            for (let i = 0; i < (position?.count ?? 0); i += 6) {
+              for (let k = 0; k <= 1; k += 0.125) {
+                const s = k * uv.getX(i);
+                p.set(aFlow.getX(i) * s, 0.012 + aFlow.getY(i) * s - 4.905 * s * s, aFlow.getZ(i) * s);
+                const u = ueber(q, Math.min, 1);
+                tropfen.alle++;
+                if (u !== null && u < -0.02) tropfen.tief++;
+              }
+            }
+          });
+        }
+      }
+    }
+  }
+  ok(enden >= 4 && drunter > -0.004 && drueber < 0.02, `${was}: ${enden} Strahlen enden ${(-drunter * 100).toFixed(1)} cm unter bis ${(drueber * 100).toFixed(1)} cm über der Folie`);
+  // (fliegt einer gegen den Buckel daneben, ist er dahinter nicht zu sehen: Das darf nur selten sein)
+  ok(tropfen.alle > 0 && tropfen.tief < tropfen.alle * 0.12, `${was}: ${tropfen.tief} von ${tropfen.alle} Tropfen fliegen unter die Folie`);
 }
 const FENSTER = [['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180]];
 const strahl = new THREE.Raycaster();
