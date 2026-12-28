@@ -31,6 +31,7 @@ const { createFountainKit } = await import('../src/world/kit/fountains.js');
 const { passOf } = await import('../src/world/kit/brunnenpass.js');
 const { places } = await import('../src/map/graph.js');
 const { createTownKit } = await import('../src/world/kit/town.js');
+const { HOCHHAUS_MASSE } = await import('../src/world/kit/hochhaus-liste.js');
 const { createLandmarkKit } = await import('../src/world/kit/landmarks.js');
 
 let checks = 0;
@@ -163,10 +164,11 @@ for (const a of ARTEN) {
 }
 
 // --- 7. Naturstein ------------------------------------------------------------------------------------------------------------
-// (alle Steine gleich hell, so ist dunkel überall die Fuge)
+// Alle Steine gleich hell, so ist dunkel überall die Fuge. Die Rüttel-Probe wiederholt beide Abschnitte einzeln.
 const { cwWurf } = U;
-U.cwWurf = (p) => [0.5, 0.5, cwWurf(p)[2]];
+const gleichHell = (p) => [0.5, 0.5, cwWurf(p)[2]];
 for (const a of NATUR.slice(0, 2)) {
+  U.cwWurf = gleichHell;
   const px = [0.01, 0.01];
   const bruch = a.art === BRUCHSTEIN;
   /** Mitten der Fugen auf einer Linie: ort(t) für t = 0 … bis. */
@@ -211,8 +213,10 @@ for (const a of NATUR.slice(0, 2)) {
   }
   ok(kreuz < 0.1 * alle && drei < 0.02 * alle, `${a.name}: ${pct(kreuz / alle)} der senkrechten Fugen laufen in die nächste Reihe weiter, ${pct(drei / alle)} durch drei Reihen`);
   console.log(`7. ${a.name}: Steine ${schmal.toFixed(2)} bis ${breit.toFixed(2)} mal so breit und ${Math.min(...hoehen).toFixed(2)} bis ${Math.max(...hoehen).toFixed(2)} mal so hoch wie im Mittel, ${pct(kreuz / alle)} Kreuzfugen`);
+  U.cwWurf = cwWurf;
 }
 {
+  U.cwWurf = gleichHell;
   // Eckquader: Von der Kante aus lang und kurz im Wechsel, auf der anderen Wand umgekehrt, dahinter eine ganze Fuge. Und sie
   // sind heller als die Mauer
   const { lang, kurz, saum } = STEINE.ecke;
@@ -227,8 +231,8 @@ for (const a of NATUR.slice(0, 2)) {
   }
   const mittel = (weg) => Array.from({ length: 60 }, (_, i) => an(weg, 60 + 2 * i, 0)).reduce((x, y) => x + y) / 60;
   ok(mittel(0.4) > mittel(1.7) + 0.06, `Eckquader sind nur um ${pct(mittel(0.4) - mittel(1.7))} heller als die Mauer`);
+  U.cwWurf = cwWurf;
 }
-U.cwWurf = cwWurf;
 
 // --- 4. Auf den Häusern -----------------------------------------------------------------------------------------------------
 const vs = shader.vertexShader;
@@ -330,6 +334,20 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     }
     return alle ? mit / alle : null;
   };
+  // Hochhäuser haben eigene Farben. Klinker und der Turm mit Kupferdach tragen in jeder davon Steine.
+  // Auch bei einer roten Prüffarbe bleiben die anderen Türme glatt, etwa das runde Bürohaus in Tokio.
+  const klinker = new Set(['hochKlinker', 'hochKupfer']);
+  for (const name of klinker) ok(HOCHHAUS_MASSE[name], `${name} fehlt in der Liste der Hochhäuser`);
+  for (const name of Object.keys(HOCHHAUS_MASSE)) for (const fern of [false, true]) {
+    const { info, tint } = town.geo(name, fern);
+    const wie = `${name} (${fern ? 'fern' : 'nah'})`;
+    ok(tint && info.tints?.length >= 2, `${wie}: Wand oder Farbpalette fehlt`);
+    ok(info.material === true && info.backstein === klinker.has(name), `${wie}: Baustoff fehlt oder ist falsch`);
+    for (const farbe of info.tints) {
+      const flaeche = anteil(composeGeo([{ g: { tint, info }, tint: farbe }]).matte, BACKSTEIN);
+      ok(klinker.has(name) ? flaeche > 0.95 : flaeche === 0, `${wie}: In 0x${farbe.toString(16)} sind ${pct(flaeche)} der Wand aus Backstein`);
+    }
+  }
   const zahl = { stein: 0, nie: 0, dach: 0, bunt: 0 };
   for (const name of HAEUSER) for (const fern of [false, true]) {
     const g = town.geo(name, fern);
