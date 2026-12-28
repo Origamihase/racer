@@ -1,8 +1,8 @@
 // Auf der Baustelle muss auch das Heck zwischen den Baken bleiben. Ein Lkw auf seiner Spurmitte
 // kann mit seiner letzten Ecke durch das Schild fahren, wenn er nur seitlich mit der Spur versetzt wird.
 import assert from 'node:assert/strict';
-import { Beobachter, buehne } from './lib/verkehrslabor.mjs';
-import { BAU_LEN, bakenBetween, bauGasse } from '../src/world/baustelle-plan.js';
+import { Beobachter, LANE, buehne } from './lib/verkehrslabor.mjs';
+import { BAU, BAU_LEN, bakenBetween, bauGasse } from '../src/world/baustelle-plan.js';
 
 const baken = bakenBetween(0, BAU_LEN + 1);
 const s0 = 1730;
@@ -56,4 +56,33 @@ for (const spur of [2, 3]) {
   // in der Zeichnung oder in der Messung weichen sie um fast 3 Grad voneinander ab.
   assert(beob.m.gierFehler < 0.05, `Spur ${spur}: ${beob.m.gierFehler}° neben dem Weg`);
   console.log(`✓ ${wo}: mindestens ${eng.toFixed(3)} m Luft`);
+}
+
+// Am Ende geht zuerst die linke Reihe auseinander. Beim Zurückfahren nach rechts
+// und nach dem Megafonruf schwenkt das Heck noch in die Baken hinter dem Fahrer.
+{
+  const letzte = baken.filter((b) => b.side === 1).at(-1);
+  const auslauf = BAU_LEN - BAU.out;
+  for (const [spur, u, ruf] of [[2, auslauf, false], [2, auslauf, true], [3, auslauf, true], [3, letzte.u + 2, true]]) {
+    const spieler = { s: s0 + u - 60, x: LANE(spur), speed: 0, v: 0, len: 4.7, w: 1.9 };
+    const B = buehne({ spieler });
+    B.tr.work = { s0 };
+    const c = B.auto(s0 + u, spur, 5, { kind: 'lkw', wunsch: 84, bleibt: ruf });
+    if (!ruf) c.decideIn = 0;
+    const sofort = ruf && B.tr.megafon(spieler);
+    let eng = Infinity, danach = null;
+    B.spiele(30, () => {
+      const ort = c.s - s0;
+      for (const b of baken) {
+        if (Math.abs(b.u - ort) < c.len) eng = Math.min(eng, abstand(c, ort, b));
+      }
+      if (ruf && danach === null && ort > letzte.u + c.len) danach = B.tr.megafon(spieler);
+      if (ort > BAU_LEN + 50) return false;
+    });
+    const lage = `Lkw auf Spur ${spur} ab ${u} m ${ruf ? 'mit Megafon' : 'von selbst'}`;
+    assert(eng > 0 && Number.isFinite(eng), `${lage}: ${eng.toFixed(3)} m zur nächsten Bake`);
+    if (ruf) assert(!sofort && danach === 1, `${lage}: ${sofort} machen gleich Platz, ${danach} nach der letzten rechten Bake`);
+    assert.equal(c.lane, spur === 2 ? 3 : 2, `${lage}: Nach den Baken muss der Spurwechsel möglich sein`);
+  }
+  console.log('✓ Das Lkw-Heck bleibt beim Spurwechsel am Baustellenende frei, mit und ohne Megafon');
 }
