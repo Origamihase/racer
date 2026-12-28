@@ -113,6 +113,7 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     gleich(aussprache(`Danke an ${name}!`), `Danke an ${soll}!`, 'Name');
     gleich(aussprache(`Danke an ${soll}!`), `Danke an ${soll}!`, 'Name, noch einmal');
   }
+  gleich(aussprache('Danke an xX_Blinker_Xx und xX_Bremse_Xx!'), 'Danke an Blinker und Bremse!', 'zwei Namen');
   // ein Eintrag mit Punkt gilt nur vor dem Punkt, und „Ii“ in Finnland ist keine römische Zwei
   gleich(lautschrift('Das macht er selbst. Von selbst geht es nicht.'), 'Das macht er selpst. Von selbst geht es nicht.', 'am Satzende');
   gleich(lautschrift('Ladestopp: Ladepark Ii. Ludwig II. grüßt.'), 'Ladestopp: Ladepark Ieh. Ludwig II. grüßt.', 'Ii');
@@ -152,8 +153,14 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
   for (const [satz, soll] of [
     ['Er wurde 1776 in Rastatt vollendet.', 'Er wurde siebzehnhundertsechsundsiebzig in Raschtatt vollendet.'],
     ['Das Rathaus (1899) steht noch.', 'Das Rathaus (achtzehnhundertneunundneunzig) steht noch.'],
-    ...['Er steht seit 1904 hier.', 'Das sind 1.776 Meter.', 'Es ist 11:30 Uhr.', 'Sie kostet 1500,50 €.', 'Der Code ist A1500.', 'Ein Weg von 15000 Metern.'].map((x) => [x, x]),
-  ]) gleich(lautschrift(satz), soll, 'Jahr');
+    ['Er wurde 1776.', 'Er wurde siebzehnhundertsechsundsiebzig.'],
+    // (eine Ordnungszahl bleibt: „unser elfhundertdrei. Stream“, gefunden von Codex)
+    ...['Das ist unser 1103. Stream zusammen.', 'Köln, zum 1234. Mal.', 'Er steht seit 1904 hier.', 'Das sind 1.776 Meter.', 'Es ist 11:30 Uhr.', 'Sie kostet 1500,50 €.', 'Der Code A1500 gilt.', 'Ein Weg von 15000 Metern.'].map((x) => [x, x]),
+  ]) gleich(aussprache(satz), soll, 'Jahr');
+  for (let n = 1100; n < 1900; n++) {
+    gleich(aussprache(`Das ist unser ${n}. Stream zusammen.`), `Das ist unser ${n}. Stream zusammen.`, 'Ordnungszahl');
+    gleich(aussprache(`Er steht seit ${n}.`), `Er steht seit ${zahlwort(n)}.`, 'Jahr am Satzende');
+  }
 
   // unverändert: Ordnungszahlen, Daten, Uhrzeiten, Beträge, Zahlen mitten im Satz
   for (const satz of [
