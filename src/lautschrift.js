@@ -202,7 +202,7 @@ export const LAUTSCHRIFT = {
   'cuvilly': 'Küwieji',
   'cypress': 'Seipress',
   'dalsjöfors': 'Dalschöfors',
-  "debevic's": 'Debbewicks',
+  "debbie's": 'Debbis',
   'diemelsee': 'Diehmelsee',
   'dießen': 'Dihßen',
   'dinxperlo': 'Dinks-Perlo',

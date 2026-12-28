@@ -28,7 +28,7 @@
 //
 // In den kleinen Läden am Straßenrand kauft er weiter still ein, wenn der Wagen davor stehen bleibt (gags.js updateMitleid).
 //
-// In Chicago steht hinter der Lücke Ed Debevic’s (LOKAL_ORTE): Ansage und Einparken sind dieselben, aber dort kauft er nichts,
+// In Chicago steht hinter der Lücke Ed Debbie’s (LOKAL_ORTE): Ansage und Einparken sind dieselben, aber dort kauft er nichts,
 // er geht essen. Was dann geschieht, steht in eddebevics.js (besuch).
 //
 // Eigener Zufall: Wer nie die Aktionstaste drückt, hat denselben Stream wie ohne sie. Reine Logik ohne Grafik (läuft unter Node,
@@ -606,7 +606,7 @@ export class Marktkauf {
   }
 
   /**
-   * wer ('adam' oder 'stand', wer dort verkauft, 'kellnerin' bei Ed Debevic’s; auch die Stimme heißt so, data.js VOICES) sagt text, mit Untertitel, zu: den Leuten am Stand oder den Zuschauern ('chat'), danach richten sich Blick und
+   * wer ('adam' oder 'stand', wer dort verkauft, 'kellnerin' bei Ed Debbie’s; auch die Stimme heißt so, data.js VOICES) sagt text, mit Untertitel, zu: den Leuten am Stand oder den Zuschauern ('chat'), danach richten sich Blick und
    * Kamera. Reden noch andere aus, wartet der Satz auf sie (gesagt: höchstens KAUF.stumm).
    */
   sag(wer, text, zu = 'stand') {
@@ -625,7 +625,7 @@ export class Marktkauf {
 
   /**
    * Ist der Satz zu Ende gesprochen? Meldet sich die Stimme zweimal hintereinander nicht (sie beginnt nicht oder sagt nie, dass sie
-   * fertig ist), wartet danach niemand mehr lange auf sie: Bei Ed Debevic’s säße Mini Adam sonst fast drei Minuten.
+   * fertig ist), wartet danach niemand mehr lange auf sie: Bei Ed Debbie’s säße Mini Adam sonst fast drei Minuten.
    */
   gesagt() {
     const g = this.g;

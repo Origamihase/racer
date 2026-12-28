@@ -17,7 +17,7 @@ const DAVOR = { halb: 1.9, von: 1.4, bis: 5.4 };
 /** Steht am Platz des Ladens eine Laterne, rückt er weiter vom Gehweg weg, in diesen Schritten. */
 const RUECKT = 0.4;
 
-// Ed Debevic’s in Chicago (eddebevics.js) ist ein ganzes Lokal: Es hat eigene Maße (info.steht: breit, tief, rand – so weit
+// Ed Debbie’s in Chicago (eddebevics.js) ist ein ganzes Lokal: Es hat eigene Maße (info.steht: breit, tief, rand – so weit
 // hinter dem Rand des Platzes beginnt es), sein Personal kommt aus world/xxl/eddebevics.js, und das Parkschild nennt es.
 const LOKALE = { edDebevics: { name: 'platzEdDebevics', schild: 'platzParkenEd' } };
 

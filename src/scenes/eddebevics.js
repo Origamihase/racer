@@ -1,4 +1,4 @@
-// Der Besuch bei Ed Debevic’s in Chicago (game/eddebevics.js, Sätze und Einstellungen: data-eddebevics.js). Mini Adam sitzt auf
+// Der Besuch bei Ed Debbie’s in Chicago (game/eddebevics.js, Sätze und Einstellungen: data-eddebevics.js). Mini Adam sitzt auf
 // einer Sitzerhöhung am ersten Tisch, gleich am Fenster zur Parklücke: Hinter ihm sieht man seinen Tesla stehen. Die Kellnerin
 // kommt an den Tisch, schimpft, setzt ihm den Papierhut auf, bringt Burger, Nachtisch und die zerknüllte Rechnung, und beim
 // lauten Lied tanzt das ganze Lokal. Lokal und Personal gehören zum Ort (world/xxl/eddebevics.js), alles andere bringt die
@@ -94,7 +94,7 @@ function bauen() {
   E.adam.root.position.set(...SITZ);
   E.adam.root.rotation.y = Math.PI / 2;
   E.rahmen = new THREE.Group();
-  E.rahmen.name = 'Besuch bei Ed Debevic’s';
+  E.rahmen.name = 'Besuch bei Ed Debbie’s';
   E.rahmen.add(E.adam.root);
   for (const name of ED_DINGE) {
     const d = (E.ding[name] = buildEdDing(name));

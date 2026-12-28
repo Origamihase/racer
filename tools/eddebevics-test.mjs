@@ -1,4 +1,4 @@
-// Ed Debevic’s in Chicago (der Eigentümer, 28.12.2026: „In Chicago muss der Parkplatz für Ed Debevic’s sein. … Es wird kein
+// Ed Debbie’s in Chicago (der Eigentümer, 28.12.2026: „In Chicago muss der Parkplatz für Ed Debevic’s sein. … Es wird kein
 // Mitleidskauf, sonder ein Besuch der besonderen Art.“ und „Die Unfreundlichkeit ist Absicht :)“). Geprüft:
 //
 //   1. Texte: Jeder Satz hat seine Stelle im Video vom 17.07.2024, lässt sich vorlesen und passt in den Untertitel. Zitiert der
@@ -79,7 +79,7 @@ const ENDEN = [...ED_TRINKGELD, ED_OHNE];
   ok(ED_BESUCHE.every((b, i) => b.filter((n) => !ED_BESUCHE[(i + 1) % 3].includes(n)).length >= 2), 'Zwei Besuche hintereinander sind sich zu ähnlich');
   // „Je unfreundlicher, desto besser“: Das Trinkgeld steigt damit, wie schlimm sie war
   ok(ED_TRINKGELD.every((t, i) => !i || t.euro > ED_TRINKGELD[i - 1].euro) && ED_HOECHSTENS === ED_RECHNUNG + ED_TRINKGELD.at(-1).euro && FINES.includes(ED_POSTEN), `Trinkgeld ${ED_TRINKGELD.map((t) => t.euro)}, Abrechnung ${ED_POSTEN}`);
-  for (const t of ED_STUDIO) ok(t.length <= 95 && t.includes('Ed Debevic’s') && !/Mitleid/.test(t), `Sprachstudio: „${t}“`);
+  for (const t of ED_STUDIO) ok(t.length <= 95 && t.includes('Ed Debbie’s') && !/Mitleid/.test(t), `Sprachstudio: „${t}“`);
 }
 
 // --- 2. Ort ----------------------------------------------------------------------------------------------------------
@@ -179,7 +179,7 @@ function besuch([lage, tempo, stumm, vorher], { sec = FAHRT, n = 0, nimmt = null
 const dauern = [];
 for (const [i, lage] of LAGEN.entries()) for (const n of i ? [i % 3] : [0, 1, 2]) dauern.push([lage[0], besuch(lage, { n, nimmt: [null, 0, 1, 2][(i + n) % 4], sec: n === 1 ? START : FAHRT })]);
 // (wie geschätzt gesprochen gut anderthalb Minuten samt Trinkgeld; stumm oder langsam darf es länger dauern)
-for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' ? 105 : 140), `${lage}: ${s.toFixed(0)} s bei Ed Debevic’s`);
+for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' ? 105 : 140), `${lage}: ${s.toFixed(0)} s bei Ed Debbie’s`);
 
 // Kein Geld: Der Rand sagt, warum es nicht geht, und es gibt keinen Knopf
 {
@@ -198,7 +198,7 @@ for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' 
   druck(S);
   for (let k = 0; k < 4000 && S.g.markt.run.schritt?.tut !== 'party'; k++) S.step(0.05);
   ok(S.g.markt.besuch.drin && musik.at(-1) === 1, 'Das laute Lied kommt nicht');
-  // solange er dort sitzt, erinnert sich der Chat nicht an Ed Debevic’s: Er sieht es ja gerade
+  // solange er dort sitzt, erinnert sich der Chat nicht an Ed Debbie’s: Er sieht es ja gerade
   ok(EreignissePart.prototype.ortChat.call(S.g) === '', 'Der Chat erzählt von Chicago, während Mini Adam dort am Tisch sitzt');
   S.g.markt.cutShort();
   ok(musik.at(-1) === 'aus' && S.g.player.x === 9 && S.g.money === 100 && !S.g.breakdown[ED_POSTEN], `Abbruch: Musik ${musik}, x ${S.g.player.x}, ${S.g.money} €`);
@@ -264,7 +264,7 @@ for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' 
     const R = g.markt.run;
     ok(mkBegin(R), 'Die Szene beginnt nicht');
     ok(mkLicht(0) > 1 && mkLicht(1) > 1, `Über dem Tisch hängt kein Licht: ${mkLicht(0)}, ${mkLicht(1)}`);
-    const rahmen = () => ed.group.children.find((o) => o.name === 'Besuch bei Ed Debevic’s');
+    const rahmen = () => ed.group.children.find((o) => o.name === 'Besuch bei Ed Debbie’s');
     const adam = () => rahmen().children[0];
     let kopfA = null;
     adam().traverse((o) => (kopfA ??= /head|kopf/i.test(o.name) ? o : null));
@@ -341,10 +341,10 @@ for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' 
       }
     }
     mkStop();
-    ok(!ed.group.children.some((o) => o.name === 'Besuch bei Ed Debevic’s'), 'Mini Adam bleibt nach dem Besuch im Lokal sitzen');
+    ok(!ed.group.children.some((o) => o.name === 'Besuch bei Ed Debbie’s'), 'Mini Adam bleibt nach dem Besuch im Lokal sitzen');
   }
   ok(schoten > 600 && gesehen.size === 7, `${schoten} Bilder, gesehen: ${[...gesehen]}`);
-  console.log(`Ed Debevic’s: ${dauern.map(([lage, s]) => `${lage} ${s.toFixed(0)} s`).join(', ')}; ${schoten} Bilder angesehen`);
+  console.log(`Ed Debbie’s: ${dauern.map(([lage, s]) => `${lage} ${s.toFixed(0)} s`).join(', ')}; ${schoten} Bilder angesehen`);
 }
 
 console.log(`eddebevics-test: ${geprueft} Punkte geprüft, ${fehler} Fehler`);

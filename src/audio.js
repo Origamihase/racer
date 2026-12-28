@@ -879,7 +879,7 @@ export class Audio {
   }
 
   /**
-   * Die Musik bei Ed Debevic’s (game/eddebevics.js), ein eigener Boogie in C über zwölf Takte: laufender Bass, Schlagzeug, ein
+   * Die Musik bei Ed Debbie’s (game/eddebevics.js), ein eigener Boogie in C über zwölf Takte: laufender Bass, Schlagzeug, ein
    * paar Töne Melodie. laut: 0 leise nebenbei … 1 aufgedreht, dann kommen Melodie und Becken dazu. Läuft er schon, ändert
    * sich nur, wie laut er ist: Jede Note fragt erst, wenn sie an der Reihe ist. stopMusik beendet ihn.
    */

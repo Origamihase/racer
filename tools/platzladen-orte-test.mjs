@@ -7,7 +7,7 @@
 //      nächsten Ort steht ein anderer. Andenken gibt es am Meer (und in Basel), Schilder aus einzelnen Buchstaben nicht im
 //      Linksverkehr: Dort ist das Bild gespiegelt.
 //   2. Platz: Er steht wirklich im Ort (die ersten Pläne hatten ihn im Text, aber nicht auf dem Platz), darin jemand, der
-//      verkauft, davor das Parkschild und Platz für Mini Adam und seine Kiste. In Chicago ist es Ed Debevic’s, ein ganzes Lokal:
+//      verkauft, davor das Parkschild und Platz für Mini Adam und seine Kiste. In Chicago ist es Ed Debbie’s, ein ganzes Lokal:
 //      Sein Personal steht drin (world/xxl/eddebevics.js), vor den Fenstern ist frei. Er steckt in nichts und verdeckt keinen
 //      Brunnen. Die Lücke ist frei und liegt, wo die Straße sie erwartet, nicht vor einer Gasse (Hagen, Siegen). Nebenbei kauft
 //      Mini Adam dort nichts ein.

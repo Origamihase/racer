@@ -510,7 +510,7 @@ export class Towns {
     return null;
   }
 
-  /** Ed Debevic’s (eddebevics.js edDebevicsRaten), wenn die Ortsdurchfahrt sec gebaut ist und eines hat. */
+  /** Ed Debbie’s (eddebevics.js edDebevicsRaten), wenn die Ortsdurchfahrt sec gebaut ist und eines hat. */
   ed(sec) {
     for (const t of this.items.values()) if (t.sec === sec && t.group && t.ed) return t.ed;
     return null;
