@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import { Bau, compose, fitFont, textMaterial } from './citycore.js';
 import { STREET, aabb, segHitsBox, sightBlockers, steleBlockers } from './layout.js';
 import { hashKey } from './ortsprofil.js';
+import { PAL } from './palette.js';
+import { css } from '../../models/piktogramme.js';
 import { sunUniforms } from '../../curve.js';
 
 /**
@@ -121,8 +123,8 @@ export function saufStellen(plan, info, masten = []) {
 }
 
 // --- Bauen --------------------------------------------------------------------------------------------------------------
-const STAHL = 0x9aa3ab;
-const [BLAU, ROT, WEISS, TINTE] = ['#2560bd', '#dc2a2f', '#fdfdfb', '#16181c'];
+const STAHL = PAL.steel;
+const [BLAU, ROT, WEISS, TINTE] = [PAL.signBlue, PAL.red, PAL.marking, PAL.ink].map(css);
 const PX = 512; // Kantenlänge des Bilds: je Art eine Spalte, oben das runde Schild, darunter die Tafel
 const ARTEN = ['bus', 'riverains'];
 const MASS = PX / 2 / SAUF.d; // Pixel je Meter
@@ -232,7 +234,7 @@ export function saufSchilder(core, stellen) {
   const bild = new THREE.Mesh(geo, mat);
   bild.receiveShadow = true;
   // Verkehrszeichen werfen das Abblendlicht zurück, wie die Tafeln der Straße (xxl/signs.js), und leuchten auch im Schatten
-  bild.onBeforeRender = () => mat.color.setScalar(1.35 + 2.85 * sunUniforms.uLampe.value);
+  bild.onBeforeRender = () => mat.color.setScalar(1.35 + 1.6 * sunUniforms.uLampe.value);
   g.add(bild);
   g.userData.tris = (g.userData.tris ?? 0) + idx.length / 3;
   return g;
