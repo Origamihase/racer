@@ -10,6 +10,7 @@
 //   Sätze der Folge warten nie, und keiner wartet länger als FOLGE_HALTEN.max.
 // - Im simulierten Stream (sprache-probe.mjs messen) bricht der Beginn einer Folge keinen Satz mehr ab.
 import { messen } from './sprache-probe.mjs';
+import { amBrunnen } from './lib/brunnenhalt.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { Speech, FOLGE_HALTEN, STALE } from '../src/speech.js';
 import { TEMPO_GRUND, FOLGE_ANHALTEN, untag } from '../src/game/game.js';
@@ -149,26 +150,16 @@ function ok(cond, msg) {
     ok(!(g.causeTrue('langsam') && g.causeTrue('tempo')), `Mit ${v} km/h stimmt „langsam“ und zugleich „Tempo“`);
   }
 
-  // folgeIn: in der Folge 0, am Zielpunkt gleich, sonst nach dem Navi
-  const halt0 = g.halt;
-  g.halt = { sec: null };
-  ok(g.folgeIn() === FOLGE_ANHALTEN, `folgeIn am Zielpunkt: ${g.folgeIn()}`);
-  g.halt = halt0;
-  const tv0 = g.tv;
-  g.tv = { n: 1 };
-  ok(g.folgeIn() === 0, 'folgeIn in der Folge');
-  g.tv = tv0;
-
   // das Studio: Der Grund „langsam“ wird nicht genannt, wenn er schon nicht mehr stimmt …
   const langsam = new Set(STUDIO.why.down.langsam.map(untag));
   const grundIn = (text) => [...langsam].some((s) => text.includes(s));
-  const studioSatz = (setup, dir = 'down', why = 'langsam', wurf = 0.01) => {
+  const studioSatz = (setup, dir = 'down', why = 'langsam', wurf = 0.01, spiel = g) => {
     const sp = new Speech();
-    g.speech = sp;
-    g.eco.poke(dir === 'up' ? 0.95 : 0.05);
-    g.eco.causes = { up: {}, down: {}, [dir]: { [why]: 1 } };
+    spiel.speech = sp;
+    spiel.eco.poke(dir === 'up' ? 0.95 : 0.05);
+    spiel.eco.causes = { up: {}, down: {}, [dir]: { [why]: 1 } };
     setup?.(sp);
-    const st = g.studio;
+    const st = spiel.studio;
     st.due = 0;
     st.last = -100;
     st.until = 0;
@@ -177,8 +168,8 @@ function ok(cond, msg) {
     st.extra = null;
     st.liste = null; // (die fünf Jobs, die es unterwegs vorliest)
     st.whyT.clear();
-    g.voiceUntil = 0;
-    g.dsHold = 0;
+    spiel.voiceUntil = 0;
+    spiel.dsHold = 0;
     const r0 = Math.random;
     Math.random = keinWuerfel(() => wurf);
     try {
@@ -214,13 +205,13 @@ function ok(cond, msg) {
   ok(!sp.current && weg === 1, `Der veraltete Satz kommt trotzdem: ${sp.current?.text}`);
   clearTimeout(sp.haltTimer);
   sp.stopAll();
-  // das Studio fängt kurz vor einer Folge gar nicht erst an
-  kmh(80);
-  const halt1 = g.halt;
-  g.halt = { sec: null };
-  sp = studioSatz();
+  // Von der Ankunft bis in die Folge. Das Studio ist fällig, fängt aber am Zielpunkt keinen Satz mehr an.
+  const { game: ort, schritt, sec } = amBrunnen();
+  ok(ort.folgeIn() === FOLGE_ANHALTEN, `folgeIn am Zielpunkt: ${ort.folgeIn()}`);
+  sp = studioSatz(null, 'down', 'langsam', 0.01, ort);
   ok(!sp.current && !sp.queue.length, `Das Studio beginnt am Zielpunkt: ${sp.current?.text}`);
-  g.halt = halt1;
+  for (let i = 0; i < 60 && !ort.tv; i++) schritt(0, 1);
+  ok(ort.tv?.place === sec.place && ort.folgeIn() === 0, 'folgeIn in der Folge am Ziel');
   sp.stopAll();
 
   // Gründe, die vorbeigehen, während das Studio noch schlecht oder gut gelaunt davon spricht (Code-Audit 11 R73-A3,

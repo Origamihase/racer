@@ -359,15 +359,15 @@ if (welt) {
   // ein Bild mit zwei Ereignissen der Fahrt und dem Halt am Brunnen ('rest')
   let spritze = true;
   const T = xxl.trip;
+  const { vorDemBrunnen } = await import('./lib/brunnenhalt.mjs');
+  const ort = vorDemBrunnen(T);
+  W.p.s = T.s;
+  W.step(ort.spotS - T.s + 1, 6);
+  ok(xxl.arrival.pending?.sec === ort, 'XxlWorld: Halt am Brunnen nicht erreicht');
   const tripUpdate = T.update;
   T.update = function (...a) {
     const ev = tripUpdate.apply(this, a);
     return spritze ? [...ev, { type: 'probe', n: 1 }, { type: 'probe', n: 2 }] : ev;
-  };
-  const ankunft = xxl.arrival.update;
-  xxl.arrival.update = function (...a) {
-    const r = ankunft.apply(this, a);
-    return spritze ? { type: 'rest', place: -1, sec: null } : r;
   };
   let fertig = false;
   const ju = xxl.junctions.update;
@@ -380,12 +380,13 @@ if (welt) {
   xxl.on((e) => {
     if (e.type !== 'probe' && e.type !== 'rest') return;
     got.a.push(name(e));
+    if (e.type === 'rest') ok(e.sec === ort && e.place === ort.place, 'XxlWorld: Halt am falschen Brunnen');
     if (e.n === 1) throw new Error('Probe: Zuhörer');
   });
   xxl.on((e) => (e.type === 'probe' || e.type === 'rest') && got.b.push(name(e)));
   let flog = null;
   try {
-    W.step(10, 30);
+    W.step(0.01, 0.1); // steht im Fenster: Arrival meldet nach den beiden Proben „rest“
   } catch (e) {
     flog = e;
   }
