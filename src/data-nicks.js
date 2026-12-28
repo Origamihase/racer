@@ -94,6 +94,17 @@ const ZIER = [(w) => `xX_${w}_Xx`, (w) => `x${w}x`, (w) => `TheReal${w}`, (w) =>
 /** Alle Wortteile, an denen nameBreak einen Namen trennen darf (Wort + kleingeschriebene Endung). */
 export const NICK_TEILE = [...new Set([...THEMA, ...WORT, ...DING, ...HERKUNFT, ...TIER, ...BERUF])];
 
+/**
+ * Namen, die ihre Wörter klein aneinanderschreiben, mit einer Naht dazwischen, so wie eine Stimme sie lesen soll
+ * (lautschrift.js): „Handkäsoma“ → „Handkäs-Oma“ (sonst buchstabiert sie es), „dachsmithut“ → „DachsMitHut“, „iamigel“ →
+ * „Ei ämm Igel“. Mit einem großen Buchstaben an der Naht („KrümelKarl“) findet lautschrift sie selbst.
+ */
+export const NICK_NAHT = new Map([
+  ...THEMA.flatMap((t) => ENDUNG.filter((e) => /^[a-zäöüß]{3}/.test(e)).map((e) => [t + e, `${t}-${e[0].toUpperCase()}${e.slice(1)}`])),
+  ...TIER.flatMap((t) => TIER_MIT.filter((m) => m[0] !== '_').map((m) => [(t + m).toLowerCase(), t + m])),
+  ...[...WORT, ...TIER].map((w) => [`iam${w.toLowerCase()}`, `Ei ämm ${w}`]),
+]);
+
 const jahr = (r) => 1955 + Math.floor(r() * 55); // 1955–2009
 const p = (r, arr) => arr[Math.floor(r() * arr.length)];
 const vorname = (r) => p(r, VORNAME);

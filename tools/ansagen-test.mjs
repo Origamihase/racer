@@ -2118,6 +2118,47 @@ function folgenMitschreiben(game, log, seed, episodes) {
   console.log(`  Neue im Chat: ${vorgestellt} in 60 Minuten stellen sich vor, einer antwortet jedem, ${begruesstVomStudio} begrüßt das Sprachstudio (${newViewer.length} Vorstellungen, ${willkommen.length} Begrüßungen)`);
 }
 
+// --- Bei einem späten Gebot braucht OMI Platz für die Berichtigung (#541) ---------------------------------------------
+// Nur der Stimmungsbericht wartet. Die Grenze gehört noch zur offenen Strecke (Trip.rePlan).
+{
+  const { J } = await import('../src/game/trip.js');
+  const v = 50;
+  for (const [lage, wartet] of [
+    ['acht Sekunden', true], ['an der Grenze', true], ['Berichtigung offen', true],
+    ['weiter weg', false], ['steht', false], ['rückwärts', false], ['Zuschlag', false],
+    ['nichts gesagt', false], ['andere Gabelung', false], ['Autobahnende', false],
+    ['verbindlich', false], ['Dank', false],
+  ]) {
+    const { game: g, trip, p } = makeStream({ seed: 12 });
+    g.t = 100;
+    g.auction.phase = lage === 'Zuschlag' ? 'fest' : 'offen';
+    p.speed = lage === 'steht' ? 0 : lage === 'rückwärts' ? -1 : v;
+    const nx = { fork: {}, kind: 'ausfahrt', plan: 'exit', dist: J.lock + v * 8 };
+    if (lage === 'weiter weg') nx.dist++;
+    if (lage === 'an der Grenze' || p.speed <= 0) nx.dist = J.lock;
+    if (lage === 'verbindlich' || lage === 'Berichtigung offen') nx.dist = J.lock - 1;
+    if (lage === 'Berichtigung offen') nx.plan = 'stay';
+    if (lage === 'Autobahnende') nx.kind = 'ende';
+    trip.nextExit = () => nx;
+    g.exitSaid = lage === 'andere Gabelung' ? {} : nx.fork;
+    g.exitSaidPlan = lage === 'nichts gesagt' ? null : 'exit';
+    const studio = g.studio;
+    studio.reset(0, 100);
+    if (lage === 'Dank') studio.extra = { kind: 'alter', amount: 111.11, name: 'Test', until: g.t + 30 };
+    const saetze = [];
+    g.speech.say = (text) => (saetze.push(text), 5);
+    studio.update();
+    ok(saetze.length === (wartet ? 0 : 1), `Studio vor der Ausfahrt (${lage}): ${saetze.length} Sätze`);
+    if (lage === 'Dank') ok(saetze[0]?.includes('Test'), 'Dank vor der Ausfahrt durch die Stimmung verdrängt');
+    if (!wartet) continue;
+    ok(studio.due <= 0, 'Aufgeschobene Stimmung gilt als gelesen');
+    nx.dist = J.lock - 1;
+    g.exitSaidPlan = nx.plan;
+    studio.update();
+    ok(saetze.length === 1 && studio.due > 0, `Stimmung nach der Entscheidung (${lage}) fehlt`);
+  }
+}
+
 // --- Schnittstelle des Sprachstudios ---------------------------------------------------------------------------------
 // Die Klasse Studio (src/game/studio.js) liest vom Spiel nur, was STUDIO_HOST nennt – und die Liste nennt nichts Überflüssiges.
 {
@@ -2403,6 +2444,48 @@ function folgenMitschreiben(game, log, seed, episodes) {
   console.log(`  Streamende: Der Abschiedssatz spricht aus, dann der Abspann (${zeilen.join(', ')})`);
 }
 
+// --- Nach dem letzten Wort der Berichtigung noch hinüberkommen (#541) -----------------------------------------------
+// Aus 300 Fahrten mit Gebot kurz vor J.lock. Die Meter zählen nach dem Warten und dem Gong, bei Beginn des Satzes.
+{
+  const { RUEBER } = await import('../src/game/trip.js');
+  const { exitLine, EXIT_CALL } = await import('../src/game/parts/ziel.js');
+  const { estimateSpeech, aussprache } = await import('../src/speech.js');
+  const { game: g, trip, p } = makeStream({ seed: 388 });
+  const fork = {};
+  g.exitSaid = fork;
+  for (const [name, plan, road, wechsel, kmh, dist, kurz] of [
+    ['Kreuz Feuchtwangen/Crailsheim', 'exit', 'A6', false, 200, 256, 'Dort fahren wir ab.'],
+    ['Danzig', 'stay', 'S7', true, 215, 260, 'Geradeaus, S7.'],
+    ['Barcelona', 'stay', 'AP-7', true, 218, 259, 'Geradeaus, AP-7.'],
+    ['Kreuz Meckenheim', 'stay', 'A61', true, 261, 389, 'Geradeaus, A61.'],
+    ['Dreieck Drammetal', 'stay', 'A7', false, 180, 274, 'Geradeaus, A7.'],
+    ['Dreieck Drammetal', 'stay', 'A7', false, 180, 310, 'Wir bleiben auf der A7.'],
+    // „A siebenundsechzig“ dauert deutlich länger als die drei Zeichen auf dem Schild.
+    ['Dreieck Rüsselsheim', 'stay', 'A67', false, 215, 360, 'Geradeaus, A67.'],
+    ['Dreieck Rüsselsheim', 'stay', 'A67', true, 215, 360, 'Geradeaus, A67.'],
+    ['Dreieck Ahlhorner Heide', 'stay', 'A1', true, 233, 480, 'Geradeaus weiter auf die A1.'],
+  ]) {
+    const nx = { fork, name, plan, road, wechsel, dist, kind: name === 'Danzig' ? 'ausfahrt' : 'kreuz', no: 5 };
+    trip.nextExit = () => nx;
+    const ask = { fork };
+    p.speed = kmh / 3.6;
+    g.exitSaidPlan = plan === 'stay' ? 'exit' : 'stay';
+    const voll = exitLine(nx);
+    const text = g.exitWording(ask, true);
+    ok(text === kurz && ask.plan === plan, name + ': Berichtigung „' + text + '“');
+    ok(dist / p.speed - estimateSpeech(text, DATA.VOICES.board.rate) >= RUEBER, name + ': Nach „' + text + '“ fehlt Zeit zum Einordnen');
+    if (road === 'A67') {
+      const rest = dist / p.speed - 1.35 * estimateSpeech(aussprache(text), DATA.VOICES.board.rate);
+      ok(rest >= RUEBER, name + ': Nach der gesprochenen Nummer bleiben nur ' + rest.toFixed(2) + ' s');
+    }
+    ok(g.exitWording(ask, false) === voll && voll.includes(name), name + ': Erstansage gekürzt');
+    p.speed = 10;
+    ok(g.exitWording(ask, true) === voll, name + ': Berichtigung auch bei genügend Zeit gekürzt');
+    nx.dist = EXIT_CALL.fix - 1;
+    ok(g.exitWording(ask, true) === null, name + ': Berichtigung nach Beginn des Verzögerungsstreifens');
+  }
+}
+
 // --- OMIs Ausfahrt-Ansage nach einem Gebot ----------------------------------------------------------------------------
 // (Audit 8, Befund N2, 16.12.2026) OMI nennt die nächste Ausfahrt am ersten Vorwegweiser samt Plan („Dort fahren wir
 // ab.“ / „Wir bleiben auf der A66.“). Ein Gebot bis J.lock davor plant den Zweig neu; drehte es den Plan dort, blieb ihr
@@ -2435,7 +2518,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const { SATZ_PAUSE, GONG } = await import('../src/speech.js');
   ok(EXIT_CALL.fix === J.decel && EXIT_CALL.fix < J.lock && EXIT_CALL.late > J.lock, `Ausfahrt-Ansage: EXIT_CALL.fix ${EXIT_CALL.fix} m ist nicht der Beginn des Verzögerungsstreifens (J.decel ${J.decel}) vor J.lock ${J.lock}`);
   const T = DATA.BOARD.exit;
-  const planIn = (text) => (text.includes(T.take) ? 'exit' : [T.stay, T.weiter].some((t) => text.includes(t.split('{')[0])) ? 'stay' : null);
+  const planIn = (text) => (text.includes(T.take) ? 'exit' : [T.stay, T.weiter, T.weiterKurz].some((t) => text.includes(t.split('{')[0])) ? 'stay' : null);
   const ANSAGE = /^(Nächste Ausfahrt|Als Nächstes): /;
   // gesagt: Gabelungen mit einem Satz OMIs, gedreht: davon drehte die Route dort einmal gegen ihn, korrigiert: und sie
   // sagte es; spaet: die Route drehte sich zuletzt so spät, dass nach dem Gong keine Richtigstellung mehr vor
@@ -2472,9 +2555,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
   performance.now = Date.now;
   try {
-    // (achtzehn Saaten; fehlt danach einer der drei seltenen Fälle, fahren weitere: Je Lauf kommt jeder nur drei- bis
-    // zwanzigmal vor. Rüttel-Probe, 22.12.2026)
-    for (let seed = 1; seed <= 18 || (seed <= 36 && !(N.spaet && N.ersetzt && N.zurueck)); seed++) {
+    // Mindestens 18 Streams. Späte Änderungen und Ersetzungen zählen wir wie bisher. Die seltene
+    // Rücknahme einer noch laufenden Ansage prüfen wir danach in beiden Richtungen eigens.
+    for (let seed = 1; seed <= 18 || (seed <= 36 && !(N.spaet && N.ersetzt)); seed++) {
       saaten++;
       const S = makeStream({ seed, endless: true, driver: DRIVERS.mittel });
       const g = S.game;
@@ -2490,6 +2573,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // je Gabelung: OMIs Sätze dazu (Plan, Wortlaut, Meter davor, zu Ende oder zurückgenommen, Untertitel), wie sich der
       // Plan der Route dort drehte (und wer da gerade sprach), wo das Gebot des Prüfstands kommt (null: gekommen)
       const saetze = new Map();
+      // Nach dem Gong kann eine Berichtigung nur noch aus der Richtung bestehen.
+      // Auch dann gehört sie zur Ausfahrt und zählt nicht als andere Stimme.
+      const ansagen = new Set();
       const drehungen = new Map();
       const drehte = new Set();
       const gebot = new Map();
@@ -2497,6 +2583,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       sp.say = (text, voice, o = {}) => {
         const nx = ANSAGE.test(text) && trip.nextExit();
         if (!nx) return say0(text, voice, o);
+        ansagen.add(o.wortlaut);
         const s = { fork: nx.fork, title: nx.title, plan: null, text, d: 0, ende: false, weg: false, sub: null };
         const start = (d, wort = text) => {
           Object.assign(s, { plan: planIn(wort), text: wort, d: nx.fork.s - trip.s });
@@ -2551,7 +2638,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
           let w = W.at(-1);
           if (!w || w.plan !== nx0.plan) {
             const cur = sp.current;
-            w = { plan: nx0.plan, dist: nx0.dist, t: g.t, cur, andere: cur && !ANSAGE.test(cur.text) ? cur.voiceKey : null, ende: null, frueh: null };
+            w = { plan: nx0.plan, dist: nx0.dist, t: g.t, cur, andere: cur && !ansagen.has(cur.opts.wortlaut) ? cur.voiceKey : null, ende: null, frueh: null };
             drehungen.set(nx0.fork, [...W, w]);
           }
           if (w.andere && w.ende === null && sp.current !== w.cur) w.ende = g.t;
@@ -2603,6 +2690,35 @@ function folgenMitschreiben(game, log, seed, episodes) {
         tick(S.DT * 1000);
       }
     }
+    // #541, Rüttel 5. Mit der kurzen Berichtigung kam die Rücknahme in 36 Streams kein einziges Mal
+    // mehr vor. Das Studio spricht beim Vorwegweiser noch. Der Satz beginnt nach dem Gong, im
+    // Verzögerungsstreifen läuft er noch. Nur wenn die Richtung kippt, muss er samt Untertitel weg.
+    for (const dreht of [false, true]) {
+      clock.timers.length = 0;
+      const { game: g, trip, p } = makeStream({ seed: 1 });
+      const sp = new Speech();
+      g.speech = sp;
+      const nx = { fork: {}, name: 'Kreuz Feuchtwangen/Crailsheim', kind: 'kreuz', plan: 'exit', exit: true, dist: EXIT_CALL.late, road: 'A6' };
+      trip.nextExit = () => nx;
+      g.later = (s, fn) => setTimeout(fn, 1000 * s);
+      g.ui.nomi = (text, t) => ({ text, t });
+      p.speed = 261 / 3.6;
+      sp.say('Der Chat hat Spaß. Mehrere wollen schon einen Clip.', 'sprachstudio', { dauer: 2.8 });
+      g.exitCall();
+      for (let i = 0; i < 300 && nx.dist >= EXIT_CALL.fix; i++) {
+        nx.dist -= p.speed / 30;
+        g.t += 1 / 30;
+        tick(1000 / 30);
+      }
+      const alt = sp.current;
+      const zeile = g.exitLaut?.line;
+      ok(nx.dist < EXIT_CALL.fix && alt && !alt.imGong && alt.text.includes(T.take) && zeile?.text === alt.text && zeile.t > 0, 'Ausfahrt-Ansage: Satz und Untertitel fehlen vor der Rücknahme');
+      if (dreht) Object.assign(nx, { plan: 'stay', exit: false });
+      g.exitCall();
+      if (dreht) ok(!sp.current && zeile?.t === 0, 'Ausfahrt-Ansage: alter Satz oder Untertitel nach der Rücknahme noch da');
+      else ok(sp.current === alt && zeile?.t > 0, 'Ausfahrt-Ansage: gültige Richtung zurückgenommen');
+      sp.stopAll();
+    }
   } finally {
     Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout });
     Date.now = saved.now;
@@ -2611,7 +2727,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   }
   ok(!falsch.length, `Ausfahrt-Ansage: ${falsch.length}× sagt OMI an einer Gabelung, was die Route nicht tut:\n    ${falsch.slice(0, 8).join('\n    ')}`);
   // (zu wenig Stoff, oder die Ausnahmen nehmen überhand: Dann prüft der Stand nicht mehr, wofür er da ist)
-  ok(N.gesagt >= 120 && N.gebote >= 100 && N.gedreht >= 100 && N.korrigiert >= 90 && N.spaet >= 1 && N.ersetzt >= 1 && N.zurueck >= 1, `Ausfahrt-Ansage: Prüfstand prüft zu wenig (${JSON.stringify(N)})`);
+  ok(N.gesagt >= 120 && N.gebote >= 100 && N.gedreht >= 100 && N.korrigiert >= 90 && N.spaet >= 1 && N.ersetzt >= 1, `Ausfahrt-Ansage: Prüfstand prüft zu wenig (${JSON.stringify(N)})`);
   // (Gemessen in sieben Läufen: 5 bis 12 %, im Schnitt 10 % von rund 140 Gabelungen, ein Standardfehler sind 2,5 %.
   // Bis zum 22.12.2026 waren 15 % erlaubt, das hätte der Zufall allein in jeder zehnten Nacht überschritten)
   ok(N.spaet + N.besetzt <= 0.25 * N.gedreht, `Ausfahrt-Ansage: An ${N.spaet + N.besetzt} von ${N.gedreht} gedrehten Gabelungen ging keine Richtigstellung mehr (${JSON.stringify(N)})`);

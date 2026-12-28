@@ -2,10 +2,13 @@
 // deutsch ausgesprochen. Könnten wir, ähnlich wie beim Sync-Code am Anfang zwar das richtige Wort schreiben, aber für das
 // TTS eine Lautschrift für Sprachdurchsagen wie diese verwenden?“ und „Bei 5 Jobs wird "200." nicht als zweihundert punkt
 // sondern als zweihunderste ausgesprochen“; am 26.12.2026: „"Mitleidskäufe" wird leider falsch ausgesprochen. TTS scheitert
-// an äu“ und „"Mitleidskauf" wird richtig ausgesprochen“). Geprüft:
+// an äu“ und „"Mitleidskauf" wird richtig ausgesprochen“; am 28.12.2026: „"Tieflader" wird falsch ausgesprochen. Vielleicht
+// hilft der TTS ein Bindestrich (Tief-Lader)“). Geprüft:
 // 1. Jede Stimme bekommt die Lautschrift, Untertitel und geschätzte Dauer bleiben die des richtig geschriebenen Satzes.
 // 2. Gemeint sind ganze Wörter, groß oder klein, auch vor und nach einem Bindestrich, und ein zweites Mal ändert nichts.
-// 3. Eine Zahl am Ende eines Satzes wird ein Wort; Ordnungszahlen, Daten, Uhrzeiten und Beträge bleiben.
+//    Namen aus dem Chat, die ihre Wörter aneinanderschreiben, bekommen Abstände, und kein anderes Wort.
+// 3. Eine Zahl am Ende eines Satzes und ein Jahr vor 1900 werden ein Wort; Ordnungszahlen, Daten, Uhrzeiten und Beträge
+//    bleiben.
 // 4. In Streams und in allen Texten des Spiels endet kein gesprochener Satz mehr mit einer Ziffer vor dem Punkt.
 //   node tools/lautschrift-test.mjs
 import { readFileSync } from 'node:fs';
@@ -44,6 +47,8 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     ['Danke an DJ_Jonas78. Zum 3. Mal!', 'Danke an Die-Dscheh Jonas achtundsiebzig. Zum 3. Mal!'],
     ['Ein Stand für Mitleidskäufe.', 'Ein Stand für Mitleids-Käufe.'],
     ['Zeit für einen Mitleidskauf!', 'Zeit für einen Mitleidskauf!'],
+    ['Hupe den Brunnen auf dem Tieflader an.', 'Hupe den Brunnen auf dem Tief-Lader an.'],
+    ['Danke an TanteKrümel!', 'Danke an Tante Krümel!'],
   ];
   try {
     for (const voice of Object.keys(VOICES))
@@ -98,6 +103,17 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     gleich(lautschrift(satz), soll, 'äu');
     gleich(lautschrift(soll), soll, 'äu, noch einmal');
   }
+  // Namen aus dem Chat: „TanteKrümel“ liest eine Stimme halb buchstabiert, „xX_Blinker_Xx“ als „zwanzig Blinker zwanzig“
+  for (const [name, soll] of [
+    ['TanteKrümel', 'Tante Krümel'], ['OtterImPyjamaTV', 'Otter Im PyjamaTV'], ['xX_Blinker_Xx', 'Blinker'], ['xWischerx', 'Wischer'],
+    ['Handkäsoma', 'Handkäs-Oma'], ['dachsmithut', 'Dax Mit Hut'], ['iamigel', 'Ei ämm Igel'],
+    // (was sie so schon richtig liest, bleibt ganz: „YouTube“, „kWh“, „FullHD“, ein Name mit „TV“ am Ende)
+    ...['BrunnenTV', 'YouTube', 'YouTuber', 'kWh', 'FullHD', 'DomZe', 'Igel', 'OMI', 'NOMI'].map((n) => [n, n]),
+  ]) {
+    gleich(aussprache(`Danke an ${name}!`), `Danke an ${soll}!`, 'Name');
+    gleich(aussprache(`Danke an ${soll}!`), `Danke an ${soll}!`, 'Name, noch einmal');
+  }
+  gleich(aussprache('Danke an xX_Blinker_Xx und xX_Bremse_Xx!'), 'Danke an Blinker und Bremse!', 'zwei Namen');
   // ein Eintrag mit Punkt gilt nur vor dem Punkt, und „Ii“ in Finnland ist keine römische Zwei
   gleich(lautschrift('Das macht er selbst. Von selbst geht es nicht.'), 'Das macht er selpst. Von selbst geht es nicht.', 'am Satzende');
   gleich(lautschrift('Ladestopp: Ladepark Ii. Ludwig II. grüßt.'), 'Ladestopp: Ladepark Ieh. Ludwig II. grüßt.', 'Ii');
@@ -133,6 +149,21 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     ['Danke, user1234567. Danke!', 'Danke, user eins zwei drei vier fünf sechs sieben. Danke!'],
   ]) gleich(zahlAmSatzende(satz), soll, 'Zahl am Satzende');
 
+  // ein Jahr vor 1900 mitten im Satz: sonst „eintausendsiebenhundertsechsundsiebzig“
+  for (const [satz, soll] of [
+    ['Er wurde 1776 in Rastatt vollendet.', 'Er wurde siebzehnhundertsechsundsiebzig in Raschtatt vollendet.'],
+    ['Das Rathaus (1899) steht noch.', 'Das Rathaus (achtzehnhundertneunundneunzig) steht noch.'],
+    ['Er wurde 1776.', 'Er wurde siebzehnhundertsechsundsiebzig.'],
+    // (eine Ordnungszahl bleibt, „unser elfhundertdrei. Stream“, und eine Menge auch: „Noch fünfzehnhundert Meter“, beides gefunden von Codex)
+    ...['Das ist unser 1103. Stream zusammen.', 'Köln, zum 1234. Mal.', 'Er kostet 1500 €.', '„1213 Abonnenten.“', 'Er steht seit 1904 hier.', 'Das sind 1.776 Meter.', 'Es ist 11:30 Uhr.', 'Sie kostet 1500,50 €.', 'Der Code A1500 gilt.', 'Ein Weg von 15000 Metern.'].map((x) => [x, x]),
+  ]) gleich(aussprache(satz), soll, 'Jahr');
+  for (let n = 1100; n < 1900; n++) {
+    gleich(aussprache(`Das ist unser ${n}. Stream zusammen.`), `Das ist unser ${n}. Stream zusammen.`, 'Ordnungszahl');
+    for (const mass of ['Meter', 'Metern', 'Kilometer', 'km', 'm', 'Zuschauer', 'Euro', '€', 'kWh']) gleich(aussprache(`Noch ${n} ${mass}!`), `Noch ${n} ${mass}!`, 'Menge');
+    for (const wort of ['mit', 'mal', 'kam', 'gebaut', 'und']) gleich(aussprache(`Er wurde ${n} ${wort} …`), `Er wurde ${zahlwort(n)} ${wort} …`, 'Jahr');
+    gleich(aussprache(`Er steht seit ${n}.`), `Er steht seit ${zahlwort(n)}.`, 'Jahr am Satzende');
+  }
+
   // unverändert: Ordnungszahlen, Daten, Uhrzeiten, Beträge, Zahlen mitten im Satz
   for (const satz of [
     'Das ist unser 3. Stream zusammen.', 'Köln, zum 5. Mal. Wir sind hier schon Stammgäste.', 'Der 1. FC Brunnen-Fanclub hat 6 Mitglieder.', 'Neu: 1. FC Brunnen-Fanclub!',
@@ -165,7 +196,7 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
   const kommtVor = new Map(Object.keys(LAUTSCHRIFT).map((w) => [w, 0]));
   for (const f of dateien('src').filter((f) => f !== 'src/lautschrift.js'))
     for (const { text, zeile } of zeichenketten(readFileSync(new URL('../' + f, import.meta.url), 'utf8'))) {
-      const klein = text.toLowerCase().replace(/’/g, "'");
+      const klein = text.toLowerCase().replace(/’/g, "'").replace(/_/g, ' ');
       for (const w of kommtVor.keys()) if (klein.includes(w)) kommtVor.set(w, kommtVor.get(w) + 1);
       if (!/[a-zäöüß]{2} /.test(text) || !VORLAGE.test(text)) continue;
       vorlagen++;

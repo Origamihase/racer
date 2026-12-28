@@ -26,7 +26,7 @@ import { ROAD } from '../textures.js';
 import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
 import { clamp, lerp, rand, chance, smoothstep } from '../util.js';
-import { BAU, BAU_LEN, bauShift, bauShiftRate, bauLeftLogical } from './baustelle-plan.js';
+import { BAU, BAU_LEN, bakenBetween, bauShift, bauShiftRate, bauLeftLogical } from './baustelle-plan.js';
 import { zufall, mitZufall } from '../zufall.js';
 import { KMH, FAHRER, fahrerFuer, vmaxVon, freieFahrt, beschleunigung, vorSpielerFrei, spielerBeschl, sichtweite } from './fahrer.js';
 
@@ -977,8 +977,8 @@ export class Traffic {
 
   /**
    * Das Ende eines Staus (WARN): Steht in der Schlange einer, warnt ihr Letzter, auch wenn er selbst noch rollt. Er
-   * bleibt dabei (c.ende), bis vor ihm alle wieder schneller rollen als AUS.kriech oder der Nächste angekommen ist: Der
-   * steht hinter ihm, oder er kriecht heran und warnt selbst. So ist das Stauende nie dunkel, und mitten in der Schlange
+   * bleibt dabei (c.ende), bis vor ihm alle wieder schneller rollen als AUS.kriech oder hinter ihm in der Schlange
+   * einer steht oder warnend herankriecht. So ist das Stauende nie dunkel, und mitten in der Schlange
    * schaltet niemand den Warnblinker ein, auch nicht im Stop and go. Wer hinauszieht, ist nicht mehr der Letzte.
    * Mini Adam ist im Stau einer wie alle: Ist er der Letzte, warnt sein Tesla (P.blink, main.js).
    */
@@ -1006,9 +1006,13 @@ export class Traffic {
   /** Ist c gerade der Letzte eines Staus (stauende)? */
   letzter(R, c) {
     const stau = c.speed < WARN.fliesst && !(c.change && !c.change.rueck) && this.stauVor(R, c, c.ende ? AUS.kriech : STAND_V);
-    const h = stau ? this.reihe(R, c, -1) : null;
-    const angekommen = !!h && (h.speed < STAND_V || (h.speed < AUS.kriech && h.blink === 2));
-    return stau && (!h || (c.ende && !angekommen));
+    if (!stau) return false;
+    // Ist hinter dem bisherigen Letzten schon jemand angekommen, kann der Wagen dazwischen
+    // noch zur Lücke aufschließen. Das Ende ist auch dann schon weiter hinten.
+    for (let h = this.reihe(R, c, -1); h; h = this.reihe(R, h, -1, c.lane)) {
+      if (!c.ende || h.speed < STAND_V || (h.speed < AUS.kriech && h.blink === 2)) return false;
+    }
+    return true;
   }
 
   /** Ist in der Schlange vor c einer langsamer als v? */
@@ -1936,7 +1940,7 @@ export class Traffic {
     const W = R.ours ? this.work : null;
     if (W && c.lane < 2 && c.s > W.s0 - WORK.ordnen && c.s < W.s0 + BAU_LEN) return; // vor der Baustelle ebenso (towardsWork)
     // in der Gasse der Baustelle bleibt jeder auf seiner Spur (zwei schmale Spuren, in der Mitte verschwenkt)
-    if (inBaugasse(W, c.s)) return;
+    if (inBaugasse(W, c)) return;
     const L = c.lane;
     const k = f.a / 1.6; // (träge Fahrzeuge rechnen im Verhältnis ihrer Beschleunigung: Sonst wechselte ein Lkw nie)
     const hier = this.umfeld(R, c, L, _u0);
@@ -2573,7 +2577,7 @@ export class Traffic {
     for (const c of this.cars) {
       const ds = c.s - player.s;
       if (ds > 0 && ds < 160 && Math.abs(c.x - P.x) < 2.6 && !c.change && c.lane <= 3 && !c.halt) {
-        if (vomRufAusgenommen(c) || inBaugasse(this.work, c.s)) continue;
+        if (vomRufAusgenommen(c) || inBaugasse(this.work, c)) continue;
         // Vor der letzten Ausfahrt wie in decide: nur noch nach rechts. Links endet die Spur womöglich während des Wechsels.
         const ende = this.end && c.s > this.end.fs - END_ROOM;
         // nur auf freie Nachbarspuren ausweichen; bei Gleichstand lieber nach rechts
@@ -2741,9 +2745,15 @@ function vomRufAusgenommen(c) {
   return c.behavior === 'elefant' || c.behavior === 'begleit' || c.behavior === 'schwer';
 }
 
-/** In der schmalen Gasse bleibt jeder auf seiner Spur, auch wenn Mini Adam ruft. */
-function inBaugasse(W, s) {
-  return W && s > W.s0 - WORK.gasse && s < W.s0 + BAU_LEN - BAU.out;
+// Bei 670 m öffnet sich die Gasse links, rechts stehen noch bis 712 m Baken.
+// Die letzte aus demselben Plan wie die Szenerie nehmen, samt Fuß (bis 36 cm beim Fass).
+const BAKEN_ENDE = bakenBetween(BAU_LEN - BAU.out, BAU_LEN).reduce(
+  (ende, b) => b.side > 0 ? b.u + 0.4 : ende, BAU_LEN - BAU.out,
+);
+
+/** Erst wenn auch das ausschwenkende Heck an den Baken vorbei ist, darf er Platz machen. */
+function inBaugasse(W, c) {
+  return W && c.s > W.s0 - WORK.gasse && c.s - c.len / 2 <= W.s0 + BAKEN_ENDE;
 }
 
 /** Höchsttempo vor und in der Baustelle: sanft herunter auf WORK.v, dahinter wieder frei. */

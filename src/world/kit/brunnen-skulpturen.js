@@ -3,8 +3,15 @@ import { CITY, PAL } from './citycore.js';
 
 const { gold, wood, ink } = CITY;
 const { stone, darkMetal: eisen, steel } = PAL;
+const norm = (v) => {
+  const l = Math.hypot(...v);
+  return v.map((w) => w / l);
+};
 const form = (name, h, draw) => ({ name, h, draw });
 const seiten = [-1, 1];
+// Naht und schwarze Felder des Fußballs
+const NAHT = 0x8d9096;
+const LEDER = 0x23262b;
 
 function vogel(F, y, z, r, schnabel) {
   F.ball(0, y, z, r, stone);
@@ -18,6 +25,79 @@ function vierbeiner(F, h) {
     F.ball(k * 0.18, 0.05, l * 0.38, 0.092, eisen, { sy: 0.64 });
   }
 }
+
+// Die 32 Felder eines Fußballs als Eckenlisten auf der Einheitskugel: Kappt man die zwölf Ecken eines Ikosaeders auf einem
+// Drittel jeder Kante, werden aus ihnen Fünfecke (schwarz) und aus seinen zwanzig Dreiecken Sechsecke (weiß). Das erste
+// Fünfeck schaut nach vorn und ein wenig nach oben.
+const BALLFELDER = (() => {
+  const [vorn, hoch] = [Math.cos(0.35), Math.sin(0.35)];
+  const spitze = (h, a) => {
+    const q = Math.sqrt(1 - h * h);
+    const [x, y] = [q * Math.sin(a), q * Math.cos(a)];
+    return [x, y * vorn + h * hoch, h * vorn - y * hoch];
+  };
+  const kreis = (h, a0) => [0, 1, 2, 3, 4].map((i) => spitze(h, a0 + (i * 2 * Math.PI) / 5));
+  const [v, o, u, h] = [[spitze(1, 0)], kreis(Math.sqrt(0.2), 0), kreis(-Math.sqrt(0.2), Math.PI / 5), [spitze(-1, 0)]];
+  const auf = (a, b) => norm(a.map((w, i) => 2 * w + b[i]));
+  const fuenf = (m, rund) => rund.map((n) => auf(m, n));
+  const sechs = (a, b, c) => [auf(a, b), auf(b, a), auf(b, c), auf(c, b), auf(c, a), auf(a, c)];
+  const felder = [{ schwarz: true, ecken: fuenf(v[0], o) }, { schwarz: true, ecken: fuenf(h[0], u) }];
+  for (let i = 0; i < 5; i++) {
+    const [n, z] = [(i + 1) % 5, (i + 4) % 5];
+    felder.push(
+      { schwarz: true, ecken: fuenf(o[i], [v[0], o[n], u[i], u[z], o[z]]) },
+      { schwarz: true, ecken: fuenf(u[i], [h[0], u[z], o[i], o[n], u[n]]) },
+      { ecken: sechs(v[0], o[i], o[n]) },
+      { ecken: sechs(h[0], u[i], u[n]) },
+      { ecken: sechs(o[i], u[i], o[n]) },
+      { ecken: sechs(u[i], u[n], o[n]) },
+    );
+  }
+  return felder;
+})();
+
+/**
+ * Fußball um (0, r, 0): jedes Feld leicht gewölbt, dazwischen eine vertiefte Naht. Die Felder liegen in der Kugel, nichts
+ * steht heraus. (Bis zum 28.12.2026 steckten elf schwarze Kugeln in einer weißen; Michael: „Eher nach Eiscreme mit
+ * Schokosplittern drauf.“) Aus der Ferne (nah: false) flache Felder ohne Naht.
+ */
+function lederball(F, r, nah) {
+  for (const { schwarz, ecken } of BALLFELDER) {
+    const mitte = norm(ecken.reduce((s, e) => s.map((w, i) => w + e[i]), [0, 0, 0]));
+    const rand = nah ? ecken.flatMap((e, i) => [e, norm(e.map((w, j) => w + ecken[(i + 1) % ecken.length][j]))]) : ecken;
+    const n = rand.length;
+    const P = [0, r, 0].map((w, i) => w + mitte[i] * r);
+    const N = [...mitte];
+    // t: Anteil des Wegs von der Mitte des Felds zum Rand, k: Abstand vom Mittelpunkt des Balls, kipp: Wölbung im Licht
+    const ring = (t, k, kipp) => {
+      for (const e of rand) {
+        const d = norm(e.map((w, i) => mitte[i] + (w - mitte[i]) * t));
+        P.push(d[0] * r * k, r + d[1] * r * k, d[2] * r * k);
+        N.push(...norm(d.map((w, i) => w + (w - mitte[i]) * kipp)));
+      }
+    };
+    const band = (a, b) => rand.flatMap((_, i) => {
+      const j = (i + 1) % n;
+      return [a + i, b + i, b + j, a + i, b + j, a + j];
+    });
+    const faecher = rand.flatMap((_, i) => [0, 1 + i, 1 + ((i + 1) % n)]);
+    const farbe = schwarz ? LEDER : CITY.ivory;
+    if (!nah) {
+      ring(1, 1, 0);
+      F.mesh(P, N, faecher, farbe);
+      continue;
+    }
+    const innen = schwarz ? 0.95 : 0.96;
+    ring(0.6, 1, 0);
+    ring(innen, 0.993, 0.5);
+    F.mesh(P, N, [...faecher, ...band(1, 1 + n)], farbe);
+    P.length = N.length = 0;
+    ring(innen, 0.993, 0);
+    ring(1, 0.972, 0);
+    F.mesh(P, N, band(0, n), NAHT);
+  }
+}
+
 export const SKULPTUREN = {
   putto: form('Putto', 1, ({ F }) => {
     // Flaches Relief mit Locken und einem Gefäß vor der Brust.
@@ -73,11 +153,7 @@ export const SKULPTUREN = {
     }
     F.ball(-0.15, 0.87, 0.01, 0.118, CITY.leaf, { sx: 1.97, sy: 0.57 });
   }),
-  fussball: form('Fußball', 0.5, ({ F }) => {
-    F.ball(0, 0.25, 0, 0.25, CITY.ivory, { ws: 14, hs: 8 });
-    for (let i = 0; i < 10; i++) F.ball(0.218 * Math.sin(i * 0.628), 0.25 + 0.093 * (-1) ** i, 0.218 * Math.cos(i * 0.628), 0.072, ink, { ws: 5, hs: 4 });
-    F.ball(0, 0.47, 0, 0.081, ink);
-  }),
+  fussball: form('Fußball', 0.5, ({ F, lod }) => lederball(F, 0.25, !lod)),
   prisma: form('Prisma', 2, ({ F }) => {
     F.cyl(0, 0, 0, 0.26, 0.13, 1.81, PAL.water, { seg: 4, facet: true });
     F.cyl(0, 1.81, 0, 0.13, 0, 0.19, 0xd3f9ff, { seg: 4, facet: true });
