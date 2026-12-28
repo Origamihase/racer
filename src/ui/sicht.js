@@ -25,7 +25,7 @@ export const HOMES = {
   brunnentv: 'Streifen unten: Bauchbinde der Sendung, in der Folge über dem Untertitel (hochkant darunter)',
   wertung: 'nur in der Folge: rechter Rand unter dem Chat; niedrige und schmale Fenster quer: Ecke unten rechts, der Streifen unten links daneben; hochkant: im Streifen unten über dem Untertitel',
   automatentafel: 'nur am Kaugummiautomaten, wo der Wagen steht: rechter Rand unter dem Chat; niedrige und schmale Fenster quer: Ecke unten rechts, der Streifen unten links daneben; hochkant: am unteren Rand, der Streifen darüber',
-  kauftafel: 'nur beim Einparken zum Mitleidskauf und danach, bis Mini Adam am Tresen steht: an derselben Stelle wie die Tafel am Kaugummiautomaten',
+  kauftafel: 'nur beim Einparken zum Mitleidskauf und danach, bis Mini Adam am Tresen steht, und bei Ed Debevic’s, solange er das Trinkgeld aussucht: an derselben Stelle wie die Tafel am Kaugummiautomaten',
   kamera: 'Streifen unten: Schildchen der Kamera, solange dort niemand spricht',
   funkloch: 'im Chat-Feld (ohne Chat: als Hinweis im Streifen oben)',
   gluecksrad: 'linker Rand zwischen Info-Feld und Facecam; ist dort kein Platz, im Chat-Feld, und der Chat ist so lange weg',
@@ -174,6 +174,9 @@ export function tafelMasse(W, H, narrow = isNarrow(W, H)) {
   const height = platz === 'streifen' ? zwischen(0.38 * H, 216, 380) : Math.min(platz === 'ecke' ? 300 : 620, H - oben - rand);
   return { platz, left: W - rand - width, top: platz === 'chat' ? oben : H - rand - height, width, height };
 }
+
+/** Der Streifen zwischen Info-Feld (links oben) und Chat (rechts oben): { left, right }. Hochkant ist es die ganze Breite. */
+export const zwischenFeldern = (W, H) => (portrait(W, H) ? { left: 0, right: W } : { left: 2 * PAD + infoWidth(W, H), right: W - 2 * PAD - chatWidth(W, H) });
 
 /**
  * Was vom Bild neben der Tafel frei bleibt, zwischen ihr, Info-Feld, Hinweis oben und Untertitel (eine Zeile oben, zwei

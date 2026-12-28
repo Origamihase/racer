@@ -157,8 +157,8 @@ export function rangiert(ok, wo, sec, plan, lagen, enge) {
     const gang = new Set();
     const lenkrad = { hinein: [0, 0], hinaus: [0, 0] };
     let steht = false;
-    // (das Auspacken der Scambetrugstüte dauert mit)
-    T.step(75, (g) => {
+    // (das Auspacken der Scambetrugstüte dauert mit, der Besuch bei Ed Debevic’s über eine Minute)
+    T.step(T.g.markt.run?.besuch ? 150 : 75, (g) => {
       const r = g.markt.run;
       if (!r) return;
       if (r.geparkt) {

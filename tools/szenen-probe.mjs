@@ -5,7 +5,7 @@
 //
 //   npm run szenen                       (braucht docs/game.js: npm run build)
 //   npm run szenen -- --bilder ORDNER    legt die Bilder ab (Kontaktbögen je Szene und je Brunnenart)
-//   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter, nacht, markt (mit Komma mehrere)
+//   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter, nacht, markt, ed (mit Komma mehrere)
 //
 // Geprüft wird, im echten Spiel (Licht, Schatten, Shader, Kameras der Szenen):
 // 1. BrunnenTV am Ziel (Gelnhausen, Regenbogen erzwungen): Die Folge beginnt, wenn der Wagen am Brunnen hält; der Brunnen
@@ -28,6 +28,8 @@
 // 7. Weihnachtsmarkt (20. Dezember, Frankfurt am Main): Nach BrunnenTV Sport läuft der Mitleidskauf vom
 //    Einparken bis zum Ausparken. Seine Bilder zeigen etwas, und Mini Adam mit seinen Kisten ist in jeder Einstellung zu
 //    sehen, beim Bezahlen und beim Zeigen groß. Gegenprobe im Lauf: dasselbe Bild ohne ihn. Danach darf der Wagen weiter.
+// 8. Ed Debevic’s in Chicago: ein ganzer Besuch, die Sätze vorgespult, vom Einparken bis zum Ausparken. Mini Adam und sein Tisch sind
+//    im Bild (Gegenprobe: dasselbe Bild ohne sie), die Rechnung steht nur beim Trinkgeld am Rand, und kein Shader entsteht erst dort.
 // In jeder Szene darf das Bild beim Kameraschnitt dunkel werden, höchstens eine Sekunde am Stück.
 // Und überall: Die Seite wirft keinen Fehler.
 //
@@ -201,18 +203,18 @@ async function blenden(s, erwartet) {
   }
 }
 
-/** Navi-Ziel setzen (auch einen schon besuchten Ort) und bis kurz vor seinen Brunnenplatz springen. */
-function zumZiel([name, davor]) {
+/** Navi-Ziel setzen (auch einen schon besuchten Ort) und bis kurz vor seinen Brunnenplatz springen, weit: höchstens so viele Meter. */
+function zumZiel([name, davor, weit = 40000]) {
   const i = __MA.orte.findIndex((p) => p.name === name);
   const v = __MA.trip.visited;
   if (v.includes(i)) v.splice(v.indexOf(i), 1);
   window.__szZiel(name);
   // Auf dem Weg nach Gelnhausen liegen weitere Plätze. Vor jedem nächsten Sprung
   // den bisherigen Haltepunkt passieren und den tatsächlich erreichten Ort prüfen.
-  let r = __MA.xxl.warpTo('spot', davor, 40000);
-  for (let k = 0; k < 8 && r && __MA.trip.section.place !== i; k++) {
+  let r = __MA.xxl.warpTo('spot', davor, weit);
+  for (let k = 0; k < (weit > 40000 ? 60 : 8) && r && __MA.trip.section.place !== i; k++) {
     __MA.xxl.warp(2);
-    r = __MA.xxl.warpTo('spot', davor, 40000);
+    r = __MA.xxl.warpTo('spot', davor, weit);
   }
   if (__MA.trip.section.place !== i || __MA.trip.section.kind !== 'stadt') return null;
   __MA.xxl.auto = true;
@@ -849,6 +851,88 @@ async function markt() {
   }
 }
 
+// --- 8. Ed Debevic’s in Chicago --------------------------------------------------------------------------------------
+async function ed() {
+  const t0 = Date.now();
+  const s = await oeffne({ keim: 5, datum: Date.UTC(2026, 9, 20, 12) });
+  await einrichten(s);
+  try {
+    if (!ok((await s.ev(zumZiel, ['Chicago', 45, 1500000])) !== null, 'Ed Debevic’s: Der Brunnenplatz von Chicago liegt nicht auf dem Weg')) return;
+    await s.setzen();
+    const laden = await s.ev(() => {
+      const sec = __MA.trip.section;
+      const b = __MA.game.markt.bucht(sec);
+      __MA.xxl.auto = false;
+      __MA.xxl.zustand({ force: 'an' });
+      __MA.game.money = Math.max(__MA.game.money, 100);
+      if (b) __MA.xxl.standAt((b.s0 + b.s1) / 2);
+      return b && __MA.game.markt.laden(sec);
+    });
+    await s.schritt(0.7);
+    if (!ok(laden === 'edDebevics' && await s.ev(() => __MA.game.markt.bereit), `Ed Debevic’s: An der Parklücke von Chicago steht ${laden}, oder sie bietet nichts an`)) return;
+    await s.page.keyboard.press('e');
+    await s.schritt(0.2);
+    // Das Einparken und die langen Sätze sind vorgespult: Jeder Schritt steht eine Sekunde lang da
+    await s.ev(() => (__MA.game.markt.run.phaseT = __MA.game.t - __MA.game.markt.run.fahrt.ein + 0.3));
+    const lage = () => s.ev(() => {
+      const R = __MA.game.markt.run;
+      return R && { ph: R.phase, i: R.i, tut: R.schritt?.tut, tafel: !document.querySelector('.kauf-tafel').classList.contains('hidden') };
+    });
+    const adam = (an) => s.ev((v) => __MA.scene.traverse((o) => {
+      if (o.name === 'Besuch bei Ed Debevic’s') o.visible = v;
+    }), an);
+    const bilder = [];
+    const gross = {};
+    const reihe = new Set();
+    let L = await lage();
+    for (let k = 0; k < 90 && L; k++) {
+      if (!reihe.has(L.ph)) reihe.add(L.ph);
+      ok(L.tafel === (L.ph === 'wahl'), `Ed Debevic’s: Die Rechnung am Rand steht in ${L.ph} ${L.tafel ? 'da' : 'nicht da'}`);
+      const name = L.ph === 'besuch' ? L.tut : L.ph;
+      if (['hut', 'burger', 'party', 'zeigt', 'wahl'].includes(name) && !(name in gross)) {
+        await s.schritt(name === 'party' ? 3 : 1);
+        const mit = await s.bild(1);
+        await adam(false);
+        gross[name] = anders(mit, await s.bild(1));
+        await adam(true);
+        ok(farben(mit) > 20, `Ed Debevic’s, ${name}: Das Bild wirkt leer`);
+        bilder.push(mit);
+      }
+      if (L.ph === 'wahl') {
+        // das dritte Trinkgeld von oben
+        // (zwischen zwei Tastendrücken ein Schritt des Spiels, sonst zählen sie als einer)
+        for (let i = 0; i < 3; i++) {
+          await s.page.keyboard.press('ArrowDown');
+          await s.schritt(0.1);
+        }
+        await s.page.keyboard.press('e');
+        for (let i = 0; i < 20 && (await lage()).ph === 'wahl'; i++) await s.schritt(0.2);
+      } else {
+        // (gesagt ist gesagt: gleich der nächste Schritt)
+        await s.ev(() => {
+          const R = __MA.game.markt.run;
+          if (R?.phase !== 'besuch' && R?.phase !== 'danach') return;
+          if (R.satz) R.satz.ende = true;
+          R.seit -= 9;
+          R.stille -= 9;
+        });
+        await s.schritt(L.ph === 'besuch' || L.ph === 'danach' ? 0.7 : 0.3);
+      }
+      L = await lage();
+    }
+    ok([...reihe].join() === 'einparken,aus,besuch,wahl,zahlt,danach,ein,ausparken' && !L, `Ed Debevic’s: Der Besuch läuft so ab: ${[...reihe]}${L ? ` und endet nicht (${JSON.stringify(L)})` : ''}`);
+    const nachher = await s.ev(() => [__MA.game.breakdown['Ed Debevic’s'], __MA.markt.on]);
+    ok(nachher[0] === -48 && !nachher[1], `Ed Debevic’s: gebucht sind ${nachher[0]} €, Szene ${nachher[1] ? 'läuft noch' : 'aus'}`);
+    for (const [name, min] of [['hut', 0.12], ['burger', 0.018], ['party', 0.012], ['zeigt', 0.12], ['wahl', 0.006]]) ok(gross[name] >= min, `Ed Debevic’s, ${name}: Mini Adam und sein Essen füllen ${pct(gross[name] ?? 0)} des Bilds, mindestens sollen es ${pct(min)} sein`);
+    ablegen('ed', bilder);
+    ok(!s.fehler.length, `Ed Debevic’s: Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
+    await programme(s, 'Ed Debevic’s');
+    console.log(`✓ Ed Debevic’s (Chicago): ${Object.entries(gross).map(([ph, g]) => `${ph} ${pct(g)}`).join(', ')} (${sek(t0)})`);
+  } finally {
+    await s.zu();
+  }
+}
+
 // --- Lauf ----------------------------------------------------------------------------------------------------------
 if (teil('folge') || teil('buehne') || teil('laden') || teil('kaugummi')) {
   const s = await oeffne({ keim: 3 });
@@ -871,6 +955,7 @@ if (teil('folge') || teil('buehne') || teil('laden') || teil('kaugummi')) {
 if (teil('winter')) await winter();
 if (teil('nacht')) await nacht();
 if (teil('markt')) await markt();
+if (teil('ed')) await ed();
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden (${sek(t00)})`);
 if (fails) process.exit(1);

@@ -509,6 +509,18 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
 .hud.tafel-ecke .kauf-tafel.drei .kauf-ware b { font-size: 14px; line-height: 1; text-wrap: wrap; }
 .kauf-tafel.allein :is(.kauf-balken, small) { display: none; }
 .hud .kauf-tafel.allein .kauf-ware { grid-template: "bild name preis" minmax(0, 1fr) / var(--hoch) minmax(0, 1fr) auto; }
+/* Bei Ed Debevic’s dieselbe Tafel als zerknitterter Kassenzettel (kauftafel.js art 'rechnung'): Trinkgeld statt Waren, ohne Bild */
+.kauf-tafel.rechnung { color: #2b2420; border-color: #c8322b; box-shadow: 0 8px 26px #0d08036e;
+  background: linear-gradient(112deg, #0000 46%, #b7a98a38 47%, #fff8 49%, #0000 56%), linear-gradient(63deg, #0000 30%, #b7a98a30 31%, #fff9 33%, #0000 41%), linear-gradient(153deg, #0000 68%, #b7a98a38 69%, #fff8 71%, #0000 78%), #fbf5e6; }
+.kauf-tafel.rechnung .kg-kopf { color: #b3231d; }
+.hud .kauf-tafel.rechnung .kauf-waren { grid-template-rows: repeat(var(--waren, 3), minmax(0, 74px)); }
+.hud .kauf-tafel.rechnung .kauf-ware { grid-template: "name preis" minmax(0, 1fr) / minmax(0, 1fr) auto; padding-inline: 14px; background: #fffdf6b0; border: 2px dashed #b9a98c; }
+.hud .kauf-tafel.rechnung .kauf-ware.zeiger { color: #2c2016; background: #ffe9a8; border: 2px solid #e2931b; box-shadow: 0 0 0 2px #e2931b; }
+.hud .kauf-tafel.rechnung.fest .kauf-ware.zeiger { background: #ddf7d9; border-color: #4fb863; box-shadow: 0 0 0 2px #4fb863; }
+.kauf-tafel.rechnung .kauf-preis { font-size: 20px; font-weight: 850; }
+.kauf-tafel.rechnung .kauf-wort { background: #c8322b; color: #fff; }
+.kauf-tafel.rechnung .kg-los { background: #0000001f; }
+.kauf-tafel.rechnung .kg-los i { background: #f0c069; }
 /* der Streifen der Untertitel steht so lange links neben ihr, hochkant über ihr, und der Hinweis eines Rahmens wartet */
 .hud.kg-an .bottom-strip { left: var(--kg-links, 14px); right: calc(var(--kg-rechts) + 10px); max-width: none; }
 .hud.kg-an.tafel-streifen .bottom-strip { right: 12px; bottom: calc(var(--kg-unten) + 8px); }

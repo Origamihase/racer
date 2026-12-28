@@ -403,13 +403,16 @@ const stoff = () => (stoffe ??= {
   glas: W.std({ color: 0xe8f4ff, roughness: 0.08, transparent: true, opacity: 0.24, depthWrite: false }),
 });
 
-/** Das Mitbringsel ding (MITBRINGSEL) als Gruppe, je Stoff ein Netz. */
-export function buildMitbringsel(ding) {
+/** Das Mitbringsel ding (MITBRINGSEL) als Gruppe. */
+export const buildMitbringsel = (ding) => netze('Mitbringsel ' + ding, DINGE[ding](new Bau()), stoff());
+
+/** Was bau gesammelt hat, als Gruppe name: je Stoff ein Netz (material: matt, glanz, licht, glas und was sonst vorkommt). */
+export function netze(name, bau, material) {
   const g = new THREE.Group();
-  g.name = 'Mitbringsel ' + ding;
-  for (const [art, liste] of Object.entries(DINGE[ding](new Bau()).teile)) {
+  g.name = name;
+  for (const [art, liste] of Object.entries(bau.teile)) {
     if (!liste.length) continue;
-    const mesh = new THREE.Mesh(mergeGeometries(liste), stoff()[art]);
+    const mesh = new THREE.Mesh(mergeGeometries(liste), material[art]);
     for (const q of liste) q.dispose();
     mesh.name = art;
     mesh.castShadow = art === 'matt' || art === 'glanz';

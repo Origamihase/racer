@@ -22,6 +22,7 @@ import { CHARGE, chargeOf, linksBucht, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from './schranke.js';
 import { laFamilaOf, laFamilaRaten } from './lafamila.js';
+import { edDebevicsRaten } from './eddebevics.js';
 import { camerasOf } from './blitzer.js';
 import { automatOf, automatFrei } from './kaugummi.js';
 import { TOWN_SIGN_IN, TOWN_SIGN_X } from './signplan.js';
@@ -472,6 +473,11 @@ export class Towns {
       it.famila = yield* laFamilaRaten(K, famila);
       group.add(it.famila.group);
     }
+    // das Lokal an der Parklücke von Chicago (eddebevics.js): Innenraum, Schrift und Personal
+    if (plan.markt?.laden === 'edDebevics' && plan.markt.huetten.length) {
+      it.ed = yield* edDebevicsRaten(K, plan.markt.huetten[0]);
+      group.add(it.ed.group);
+    }
   }
 
   /** Am Ort von it (mit g.pending) weiterbauen: now: alles, was fehlt, sonst in Raten am nächsten Stück. */
@@ -504,6 +510,12 @@ export class Towns {
     return null;
   }
 
+  /** Ed Debevic’s (eddebevics.js edDebevicsRaten), wenn die Ortsdurchfahrt sec gebaut ist und eines hat. */
+  ed(sec) {
+    for (const t of this.items.values()) if (t.sec === sec && t.group && t.ed) return t.ed;
+    return null;
+  }
+
   sweep() {
     for (const [key, t] of this.items) {
       if (this.want.has(key)) continue;
@@ -520,6 +532,7 @@ export class Towns {
     // geteilte Geometrien des Baukastens bleiben; frei wird, was eigens für diesen Ort verschmolzen wurde
     this.kit.release(t.group);
     t.charge?.dispose();
+    t.ed?.dispose();
   }
 
   reset() {
@@ -585,6 +598,7 @@ export class Towns {
       if (here && d0 < ALIVE) {
         g.update(t, -d0, this.kamera && augeIn(g, this.kamera, this.spiegel));
         it.famila?.update(t, -d0);
+        it.ed?.update(t, -d0);
       }
       // Auch die offene Platzseite reicht im Nachbarzweig weit über den Ort hinaus,
       // an der Ostsee 370 m. Ufer und Boot immer gemeinsam ein- und ausblenden.
