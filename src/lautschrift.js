@@ -582,8 +582,9 @@ const WORT = new RegExp(`[${BUCHSTABE}]+`, 'g');
 const abstand = (wort) => (LAUTSCHRIFT[wort.toLowerCase()] ? wort : (NICK_NAHT.get(wort) ?? wort).replace(NAHT, '$1 '));
 // Ein Jahr mitten im Satz: „wurde 1776 vollendet“ liest sie als „eintausendsiebenhundertsechsundsiebzig“, erst ab 1900 stimmt
 // es. (Mit einem Punkt dahinter ist es hier immer eine Ordnungszahl, „unser 1103. Stream“: Am Ende eines Satzes hat
-// zahlAmSatzende schon ein Wort daraus gemacht)
-const JAHR = new RegExp(`(^|[^${BUCHSTABE}\\d.,:/_-])(1[1-8]\\d\\d)(?![.\\d]|[,:/]\\d)`, 'g');
+// zahlAmSatzende schon ein Wort daraus gemacht. Und vor einem Hauptwort oder einer Einheit ist es kein Jahr, sondern eine
+// Menge: „Noch 1500 Meter“, „1213 Abonnenten“)
+const JAHR = new RegExp(`(^|[^${BUCHSTABE}\\d.,:/_-])(1[1-8]\\d\\d)(?![.\\d]|[,:/]\\d|\\s*(?:[A-ZÄÖÜ€%]|(?:[kc]?m|kg|kWh?)(?![${BUCHSTABE}])))`, 'g');
 
 /**
  * Der Satz, wie eine Stimme ihn lesen soll. Gemeint sind ganze Wörter, groß oder klein, auch in Wörtern mit Bindestrich
