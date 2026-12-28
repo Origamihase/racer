@@ -61,6 +61,7 @@ export const UNSICHTBAR = {
  *   Bodendüsen ohne Becken (Büsum, Mellieha, Osijek, Rumia, Rust): leer sähe aus wie aus, und kein Rand trägt den Schuh
  *   hohe Schalen (Feldkirch, Fulda, Vaduz, Èze): das Wasser liegt über Augenhöhe hinter dem Schalenrand, leer sieht man nicht
  *   Zürich: die Rosen liegen dicht an dicht über dem Wasser
+ *   Seesen: Die Säule ist oben schräg und hat kein Becken, der Schuh schwebte über der Spitze
  */
 export const UNSICHTBAR_ORT = {
   'Büsum': ['kaputt', 'leer'],
@@ -68,6 +69,7 @@ export const UNSICHTBAR_ORT = {
   Osijek: ['kaputt', 'leer'],
   Rumia: ['kaputt', 'leer'],
   Rust: ['kaputt', 'leer'],
+  Seesen: ['kaputt'],
   Feldkirch: ['leer', 'gefroren'],
   Fulda: ['leer'],
   Vaduz: ['leer'],

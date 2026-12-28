@@ -9,6 +9,10 @@
 //      in UNSICHTBAR. Das Eis liegt nach oben gewickelt (sonst im Dunkeln) und nicht doppelt.
 //   3. Texte (game/brunnentexte.js): Kein Becken am Ziehbrunnen, kein Strahl an einem Brunnen ohne Strahl, und an einem
 //      Brunnen, der nicht an ist, sagt Mini Adam nichts über laufendes Wasser (ziel.js: auch der eigene Gruß trocken).
+//   4. Der Trinkbrunnen in Seesen sieht aus wie auf den Fotos der Stadt (der Besitzer, 28.12.2026: „Wie das Original wäre
+//      immer besser“): eine schlanke Säule, oben schräg abgeschnitten, kein Becken.
+//   5. Der Fußball daneben sieht nach Fußball aus (der Besitzer am selben Tag: „Eher nach Eiscreme mit Schokosplittern
+//      drauf.“): zwölf schwarze Fünfecke und zwanzig weiße Sechsecke, rundum geschlossen, und nichts steht heraus.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 
@@ -29,6 +33,10 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
+const { Bau } = await import('../src/world/kit/citycore.js');
+const { ORTSBRUNNEN } = await import('../src/world/kit/brunnen-katalog.js');
+const { SKULPTUREN } = await import('../src/world/kit/brunnen-skulpturen.js');
+const { TRINKSTELLEN } = await import('../src/world/kit/brunnen-trinkstellen.js');
 const { applyZustand, zustandSicht, rinnsalBahn, trisOf } = await import('../src/world/kit/brunnen-zustand.js');
 const { allPasses, kleidKey } = await import('../src/world/kit/brunnenpass.js');
 const { places, townLen } = await import('../src/map/graph.js');
@@ -768,6 +776,13 @@ console.log(`Rinnsal: ${rinnsale} Brunnen, Strahlen: ${strahlen} landen im Wasse
   const witz = 'Was macht denn dieser Brunnen in Rex? Der steht doch sonst in Petersberg!';
   ok(texte.omi.includes(witz) && sage('an', 0) === witz && sage('an', 0.99) === witz, 'Rex: OMI verpasst ihre Pointe');
   ok(sage('gefroren', 0) !== witz, 'Rex: OMI übersieht das Eis');
+  // Genauso in Seesen: Ohne die Geschichte zur EM 2024 fragt man sich, was der Ball an der Säule soll. („Zusammen mit der
+  // Geschichte zur EM passt der Fußball und der Brunnen :)“, der Besitzer, 28.12.2026)
+  const seesen = folgeTexte(places.find((p) => p.key === 'Seesen'));
+  for (const zufall of [0, 0.5, 0.99]) {
+    const satz = ZielPart.prototype.brunnenOmi.call(spiel, { texte: seesen, zustand: 'an', n: 7, rng: () => zufall });
+    ok(/Fußball/.test(satz) && /EM 2024/.test(satz) && /Trinkbrunnen/.test(satz), `Seesen: OMI erklärt den Fußball nicht („${satz}“)`);
+  }
 }
 const STRAHL = /strahl|fontäne|spritz|sprudel|sprüh|düse|speit|spuckt/i;
 for (const p of jedesKleid(places)) {
@@ -810,6 +825,158 @@ const TRINKT = /\btrinken\b|\babkühlen\b/i;
   ok(/const own = T && !abroad \? fit\(ohneTV\(this\.tvTrocken\(T\.mega\)/.test(ziel), 'ziel.js: Mini Adams eigener Gruß spricht an einem Brunnen, der aus ist, von laufendem Wasser');
 }
 
-console.log(`Brunnensicht: ${KINDS.length} Arten (Dächer von unten, Zustände aus Augenhöhe), Texte an ${places.length} Orten`);
+// --- 4. Die Säule in Seesen ------------------------------------------------------------------------------------------
+{
+  const min = (punkte, k) => punkte.reduce((m, e) => Math.min(m, e[k]), Infinity);
+  const max = (punkte, k) => punkte.reduce((m, e) => Math.max(m, e[k]), -Infinity);
+  /** Was an einem Brunnen (bauen(b), nah oder fern) nicht zu den Fotos aus Seesen passt. */
+  const maengel = (bauen, lod) => {
+    const b = new Bau({ lod });
+    bauen(b);
+    const ecken = (p) => Array.from({ length: p.length / 3 }, (_, i) => p.slice(3 * i, 3 * i + 3));
+    const [stein, wasser] = [[...ecken(b.F.p), ...ecken(b.G.p)], ecken(b.W.p)];
+    // Das Stück in Bauchhöhe sagt, wo die Säule steht und wie dick sie ist.
+    const bauch = stein.filter((_, i) => {
+      const t = stein.slice(i - (i % 3), i - (i % 3) + 3);
+      return min(t, 1) < 0.9 && max(t, 1) > 0.7;
+    });
+    const [x0, x1, z0, z1] = [0, 2].flatMap((k) => [min(bauch, k), max(bauch, k)]);
+    const [mx, mz, dick] = [(x0 + x1) / 2, (z0 + z1) / 2, Math.max(x1 - x0, z1 - z0)];
+    const weit = (e) => Math.hypot(e[0] - mx, e[2] - mz);
+    const fehlt = [];
+    if (!(dick < 0.4)) fehlt.push(`${dick.toFixed(2)} m dick`);
+    // Neben der Säule liegt alles flach im Pflaster: kein Becken, kein Rand, nichts daneben
+    const hoch = max(stein.filter((e) => weit(e) > 0.2), 1);
+    if (hoch > 0.15) fehlt.push(`neben der Säule ${hoch.toFixed(2)} m hoch`);
+    // Schräge: Der höchste Punkt liegt am Rand, der Rand gegenüber deutlich tiefer
+    const rand = stein.filter((e) => e[1] > 1 && weit(e) > 0.15);
+    const spitze = rand.reduce((a, e) => (e[1] > a[1] ? e : a), [mx, 0, mz]);
+    const gegenueber = rand.filter((e) => (e[0] - mx) * (spitze[0] - mx) + (e[2] - mz) * (spitze[2] - mz) < -0.8 * weit(e) * weit(spitze));
+    const gefaelle = spitze[1] - max(gegenueber, 1);
+    if (!(gefaelle > 0.3 && gefaelle < 0.6)) fehlt.push(`oben ${gefaelle.toFixed(2)} m Gefälle`);
+    // Der Strahl kommt aus der Schräge: höher als ihr unterer Rand, tiefer als die Spitze, auf der tiefen Seite hinunter
+    const strahl = max(wasser, 1);
+    const fern = wasser.reduce((a, e) => (weit(e) > weit(a) ? e : a), [mx, 0, mz]);
+    if (!(strahl > spitze[1] - gefaelle && strahl < spitze[1] + 0.05)) fehlt.push(`Strahl bis ${strahl.toFixed(2)} m bei ${spitze[1].toFixed(2)} m Säule`);
+    if (!((fern[0] - mx) * (spitze[0] - mx) + (fern[2] - mz) * (spitze[2] - mz) < 0)) fehlt.push('das Wasser läuft über die hohe Kante');
+    // Die Schrift liegt ganz außen auf dem Blech, sonst fehlen von unten Striche (aus der Ferne ist sie nicht gebaut)
+    const schrift = ecken(b.F.p).filter((e, i) => e[1] > 0.15 && e[1] < 1.2 && weit(e) < 0.2 && b.F.c[3 * i] < 0.05);
+    const mitten = Array.from({ length: schrift.length / 3 }, (_, i) => [0, 1, 2].map((k) => (schrift[3 * i][k] + schrift[3 * i + 1][k] + schrift[3 * i + 2][k]) / 3));
+    if (lod === 0 && mitten.length < 60) fehlt.push(`nur ${mitten.length} Dreiecke Schrift`);
+    if (mitten.some((e) => weit(e) < dick / 2)) fehlt.push('die Schrift steckt im Blech');
+    return fehlt;
+  };
+  ok(ORTSBRUNNEN.Seesen.bau.typ === 'edelstahl', 'Seesen: Der Euro-Trinkbrunnen ist nicht mehr die Säule von den Fotos');
+  for (const lod of [0, 1]) {
+    const fehlt = maengel((b) => TRINKSTELLEN.edelstahl(b, {}), lod);
+    ok(!fehlt.length, `Seesen (${lod ? 'fern' : 'nah'}): ${fehlt.join('; ')}`);
+  }
+  // Gegenprobe: die gerade Säule mit Becken, die früher auch in Seesen stand
+  const gerade = maengel((b) => TRINKSTELLEN.trink(b, {}), 0);
+  ok(gerade.some((m) => m.startsWith('neben der Säule')) && gerade.some((m) => m.includes('Gefälle')), `Seesen: Die Prüfung erkennt Becken und gerade Säule nicht (${gerade.join('; ')})`);
+}
+
+// --- 5. Der Fußball ------------------------------------------------------------------------------------------------
+{
+  /** Was am Ball nicht stimmt: zeichne(b) baut ihn um (0, r, 0). */
+  const maengel = (zeichne, r, lod) => {
+    const b = new Bau({ lod });
+    zeichne(b);
+    const { p, c } = b.F;
+    const felder = { schwarz: [], weiss: [] };
+    // jede Kante je Richtung: Der Ball ist dicht, wenn jede einmal hin und einmal zurück läuft, auch an den Nähten
+    const wege = new Map();
+    let [raum, innen, aussen] = [0, Infinity, 0];
+    const [u, v, w] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    for (let i = 0; i < p.length; i += 9) {
+      [u, v, w].forEach((e, k) => e.set(p[i + 3 * k], p[i + 3 * k + 1] - r, p[i + 3 * k + 2]));
+      for (const e of [u, v, w]) [innen, aussen] = [Math.min(innen, e.length()), Math.max(aussen, e.length())];
+      // Raumwinkel des Dreiecks von der Mitte aus (van Oosterom und Strackee), nach außen gewickelt zählt er positiv
+      const [a, d, e] = [u.length(), v.length(), w.length()];
+      raum += 2 * Math.atan2(u.dot(v.clone().cross(w)), a * d * e + u.dot(v) * e + u.dot(w) * d + v.dot(w) * a);
+      const ecken = [u, v, w].map((q) => q.toArray().map((x) => Math.round(x * 1e6)).join());
+      ecken.forEach((e, k) => {
+        const weg = `${e}|${ecken[(k + 1) % 3]}`;
+        wege.set(weg, (wege.get(weg) ?? 0) + 1);
+      });
+      const hell = c[i];
+      const liste = hell < 0.05 ? felder.schwarz : hell > 0.5 ? felder.weiss : null;
+      liste?.push(ecken);
+    }
+    // zusammenhängende Stücke einer Farbe, je Stück die Zahl seiner Randkanten: Fünf- und Sechseck
+    const stuecke = (dreiecke) => {
+      const chef = new Map();
+      const oben = (k) => {
+        while (chef.get(k) !== k) k = chef.get(k);
+        return k;
+      };
+      for (const t of dreiecke) {
+        for (const k of t) if (!chef.has(k)) chef.set(k, k);
+        for (const k of t) chef.set(oben(k), oben(t[0]));
+      }
+      const kanten = new Map();
+      for (const t of dreiecke) for (let k = 0; k < 3; k++) {
+        const name = [t[k], t[(k + 1) % 3]].sort().join('|');
+        kanten.set(name, [(kanten.get(name)?.[0] ?? 0) + 1, oben(t[0])]);
+      }
+      const rand = new Map([...chef.keys()].map((k) => [oben(k), 0]));
+      for (const [n, k] of kanten.values()) if (n === 1) rand.set(k, rand.get(k) + 1);
+      return [...rand.values()];
+    };
+    const fehlt = [];
+    const offen = [...wege].filter(([weg, n]) => n !== 1 || !wege.has(weg.split('|').reverse().join('|'))).length;
+    if (offen) fehlt.push(`${offen} offene Kanten`);
+    if (aussen > r * 1.001 || innen < r * 0.96) fehlt.push(`Punkte von ${(innen / r).toFixed(2)} bis ${(aussen / r).toFixed(2)} Halbmessern um die Mitte`);
+    if (Math.abs(raum - 4 * Math.PI) > 0.01) fehlt.push(`deckt ${(raum / 4 / Math.PI).toFixed(2)} der Kugel`);
+    if (lod === 0) {
+      for (const [farbe, zahl, ecken] of [['schwarz', 12, 5], ['weiss', 20, 6]]) {
+        const st = stuecke(felder[farbe]);
+        if (st.length !== zahl || st.some((n) => n !== 2 * ecken)) fehlt.push(`${farbe}: ${st.length} Felder mit ${[...new Set(st)].join(', ')} Randkanten statt ${zahl} mit ${2 * ecken}`);
+      }
+    } else if (felder.schwarz.length !== 60 || felder.weiss.length !== 120) fehlt.push(`${felder.schwarz.length} schwarze und ${felder.weiss.length} weiße Dreiecke statt 60 und 120`);
+    return fehlt;
+  };
+  for (const lod of [0, 1]) {
+    const fehlt = maengel(SKULPTUREN.fussball.draw, SKULPTUREN.fussball.h / 2, lod);
+    ok(!fehlt.length, `Fußball (${lod ? 'fern' : 'nah'}): ${fehlt.join('; ')}`);
+  }
+  // Gegenprobe: der alte Ball, eine weiße Kugel mit elf schwarzen Noppen
+  const alt = maengel(({ F }) => {
+    F.ball(0, 0.25, 0, 0.25, 0xf4f1ea, { ws: 14, hs: 8 });
+    for (let i = 0; i < 10; i++) F.ball(0.218 * Math.sin(i * 0.628), 0.25 + 0.093 * (-1) ** i, 0.218 * Math.cos(i * 0.628), 0.072, 0x23262b, { ws: 5, hs: 4 });
+    F.ball(0, 0.47, 0, 0.081, 0x23262b);
+  }, 0.25, 0);
+  ok(alt.length === 3, `Fußball: Die Prüfung erkennt die Kugel mit Noppen nicht (${alt.join('; ')})`);
+  const halb = maengel(({ F }) => F.ball(0, 0.25, 0, 0.25, 0xf4f1ea, { ws: 14, hs: 8, lat: [0, Math.PI / 2] }), 0.25, 1);
+  ok(halb.some((m) => m.startsWith('deckt 0.5')), `Fußball: Die Prüfung merkt nicht, dass eine Hälfte fehlt (${halb.join('; ')})`);
+  // und der neue Ball, dem ein einziges Dreieck einer Naht fehlt (Gegenprobe von Codex, 28.12.2026)
+  let naht = 0;
+  const loch = maengel(({ F, lod }) => {
+    const mesh = (P, N, idx, farbe) => F.mesh(P, N, farbe === 0x8d9096 && !naht++ ? idx.slice(3) : idx, farbe);
+    SKULPTUREN.fussball.draw({ F: { mesh }, lod });
+  }, 0.25, 0);
+  ok(naht === 32 && loch.join() === '3 offene Kanten', `Fußball: Die Prüfung merkt nicht, dass ein Stück Naht fehlt (${naht} Nähte, ${loch.join('; ')})`);
+  ok(ORTSBRUNNEN.Seesen.fig === 'fussball' && ORTSBRUNNEN.Seesen.bau.ball, 'Seesen: Neben dem Euro-Trinkbrunnen liegt kein Fußball mehr');
+  // „Mach den Fußball aber kleiner“ (der Besitzer, 28.12.2026): so groß wie ein echter, auf dem Pflaster, frei neben Säule und Wasser
+  {
+    const ort = places.find((p) => p.name === 'Seesen').key;
+    const obj = kit.forPlace(allPasses().get(ort), ort, 0);
+    const stein = dreiecke(obj).flatMap((t) => t.slice(0, 3).map((e) => new THREE.Vector3(...e)));
+    const wasser = obj.children.find((m) => m.material === kit.core.water).geometry;
+    const pool = new THREE.Box3().setFromPoints(trisOf(wasser.index ? wasser.toNonIndexed() : wasser, 0).map((e) => new THREE.Vector3(...e)));
+    obj.userData.unref?.();
+    // Um die Säule herum ragt nur der Ball aus dem Pflaster.
+    const kasten = (punkte) => new THREE.Box3().setFromPoints(punkte);
+    const saeule = kasten(stein.filter((e) => e.y > 0.6));
+    const mitte = kasten(stein.filter((e) => e.y > 0.13 && !saeule.containsPoint(new THREE.Vector3(e.x, 1, e.z)))).getCenter(new THREE.Vector3());
+    const ball = kasten(stein.filter((e) => e.y > 0.0885 && Math.hypot(e.x - mitte.x, e.z - mitte.z) < 0.25));
+    const mass = ball.getSize(new THREE.Vector3()).toArray();
+    ok(mass.every((d) => d > 0.2 && d < 0.27), `Fußball in Seesen: ${mass.map((d) => d.toFixed(2)).join(' × ')} m groß`);
+    ok(ball.min.y < 0.1, `Fußball in Seesen: Er schwebt auf ${ball.min.y.toFixed(3)} m, das Pflaster liegt auf 0,088 m`);
+    for (const [was, teil] of [['der Säule', saeule], ['dem Wasser', pool]]) ok(!teil.clone().expandByScalar(0.03).intersectsBox(new THREE.Box3(ball.min.clone().setY(0), ball.max.clone().setY(2))), `Fußball in Seesen: Er steckt in ${was}`);
+  }
+}
+
+console.log(`Brunnensicht: ${KINDS.length} Arten (Dächer von unten, Zustände aus Augenhöhe), Texte an ${places.length} Orten, die Säule und der Fußball in Seesen`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);
 process.exit(fails ? 1 : 0);
