@@ -2928,7 +2928,7 @@ export const ORT_CHAT = {
     'San Francisco! Wie oft wollte Adam 2022 in die Twitch-Zentrale? Mehrmals 😅',
     'Spiral-Rolltreppen in San Francisco. Adam als Bauherr: „Haben Sie runde Rolltreppen?“ 😂',
     'San Francisco 2022: Kopfhörer für 100 Euro, und plopp, ab in den Gully 🎧',
-    'Massage am Pier: „Du musst halt ausblenden, wie viel Geld du gerade dafür bezahlst.“ 💆',
+    'San Francisco 2022: Ein selbstfahrendes Auto kommt, und Adam ruft: „Ich will mit dir fahren!“ 🚗',
     'Tag eins in San Francisco endete „mit reichlich Scam-Bedrohung“ 🎰',
     'Golden Gate Bridge? „Sieht real gar nicht mal so schlecht aus“ 🌉',
     'San Francisco: Adam lobt den Winterdienst, besser als in Seattle. Es schneit dort nie ❄️',

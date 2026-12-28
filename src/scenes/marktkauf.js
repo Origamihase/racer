@@ -31,7 +31,7 @@ import { clamp, smoothstep } from '../util.js';
 import { m } from './context.js';
 import { aussteigen, playerCam } from './aussteigen.js';
 import { engesFeld, insFreie } from './freiblick.js';
-import { edBegin, edPlace, edStop, ED_LICHT } from './eddebevics.js';
+import { erlebnisBegin, erlebnisLicht, erlebnisPlace, erlebnisStop } from './erlebnis.js';
 
 /**
  * Kameras im Rahmen der Hütte (Ursprung: ihre Mitte am Boden, +z von der Front weg zum heranfahrenden Wagen, der Wagen
@@ -80,7 +80,7 @@ export const MK_STAND = {
  */
 export const MK_LICHT = { nacht: 3, tresen: { von: [0.4, 1.98, 0.5], zu: [0, 1.15, 1.62] }, ding: { von: [-0.75, 2, 2.95], zu: [0, 1.12, 1.65] } };
 /** Wie hell die Leuchte des Wagens (main.js cabinLight) in dieser Szene ist, nacht: 0 Tag … 1 Nacht. */
-export const mkLicht = (nacht) => (mkRun.run?.besuch ? ED_LICHT.tag + (ED_LICHT.nacht - ED_LICHT.tag) * nacht : MK_LICHT.nacht * nacht);
+export const mkLicht = (nacht) => (mkRun.run?.besuch ? erlebnisLicht(nacht) : MK_LICHT.nacht * nacht);
 /**
  * Das Auspacken (Sekunden ab dem Augenblick, in dem die Tüte aufgeht): raus – so lange springt das Ding heraus und in seine
  * Hände, fall – dann lässt er die Tüte los. So weit vorn (z in seinem Körper) landet sie, vor seiner Kiste.
@@ -102,9 +102,9 @@ export const MK_WAGEN = { grad: 16, rand: 9 };
 // seit wann, wirt: wo hinter dem Tresen jemand steht (x), mensch: wer das ist (kit/leben.js), miene: für welchen Augenblick die
 // Miene schon gesetzt ist, erste: ihre erste Einstellung, fans: die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, karte, leser, licht: bei der
 // ersten Szene gebaut, ding: das Mitbringsel dieser Szene (ab der Entscheidung, nimm), inhalt: was in ihm steckt (Scambetrugstüte), auslage: die
-// Waren zur Wahl auf dem Tresen ({ ding, x, y, z, seit }), versatz: so weit liegt ihre Mitte neben ihm, tiefe: Zuschlag für tiefe Waren von 0 bis 1, da: Sind die Waren gebaut? sp: −1, wenn Mini Adam
+// Waren zur Wahl auf dem Tresen ({ ding, x, y, z, seit }), versatz: so weit liegt ihre Mitte neben ihm, tiefe und breit: Zuschlag für tiefe Waren und eine breite Reihe von 0 bis 1, da: Sind die Waren gebaut? sp: −1, wenn Mini Adam
 // zurückgespiegelt ist (Linksverkehr)
-export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, tiefe: 0, da: false, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, karte: null, leser: null, licht: null };
+export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, tiefe: 0, breit: 0, da: false, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, karte: null, leser: null, licht: null };
 const L = new THREE.Vector3();
 const P = new THREE.Vector3();
 const INV = new THREE.Matrix4();
@@ -158,7 +158,7 @@ export function mkBegin(run) {
   const r = mkRun;
   Object.assign(r, { on: true, run, inside: m.view === 'cockpit', tuer: {}, shot: '', shotT: 0, miene: '', fans: null });
   if (run.besuch) {
-    edBegin(r, m.xxl.towns.ed(run.sec));
+    erlebnisBegin(r, m.xxl.towns.erlebnis(run.sec));
     return true;
   }
   if (!r.adam) bauen(r);
@@ -219,6 +219,7 @@ function waren(r) {
   // Schmale Waren brauchen mehr Platz dazwischen, sonst fallen sie im Bild zusammen.
   const abstand = r.auslage.map((a, i, alle) => i ? Math.max(luecke, mitte - (alle[i - 1].b + a.b) / 2) : 0);
   let rand = r.auslage.reduce((summe, a, i) => summe + a.b + abstand[i], 0) / 2;
+  r.breit = smoothstep(0.32, 0.37, rand);
   const { x } = r.adam.root.position;
   const huette = R.huette.name.replace('Warm', '');
   r.versatz = Math.max(MK_AUSLAGE.von[huette] + rand || -9, Math.min(MK_AUSLAGE.bis[huette] - rand || 9, x)) - x;
@@ -286,7 +287,7 @@ export function mkTick() {
 
 export function mkStop() {
   const r = mkRun;
-  if (r.run?.besuch) edStop();
+  if (r.run?.besuch) erlebnisStop();
   if (r.fans) r.fans.visible = true;
   if (r.mensch) r.mensch.kunde = null;
   for (const ding of [r.ding, r.inhalt, ...r.auslage.map((a) => a.ding)]) {
@@ -299,7 +300,7 @@ export function mkStop() {
   if (r.karte) r.karte.visible = false;
   if (r.licht) r.licht.material.color.setHex(0xffad37);
   for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = null;
-  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, tiefe: 0, da: false, sp: 1 });
+  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, tiefe: 0, breit: 0, da: false, sp: 1 });
   m.tesla.adam.root.visible = true;
 }
 
@@ -372,7 +373,7 @@ function kamera(name, dauer) {
   if (waehlt) {
     // Beim Heranfahren brauchen die Schokobananen am rechten Ende des Tresens bis zu vier Grad mehr Platz.
     const drehung = s === MK_SHOTS.auswahl && r.run.laden === MARKT ? 4 * smoothstep(0.16, 1, k) : 0;
-    insFreie(s.fov + (s === MK_SHOTS.auswahl ? 3 * r.tiefe : 0), s.quer + s.breiter * Math.abs(r.versatz) + drehung, r.tiefe);
+    insFreie(s.fov + (s === MK_SHOTS.auswahl ? 3 * r.tiefe : 0), s.quer + s.breiter * Math.abs(r.versatz) + drehung, r.tiefe, r.breit);
   } else m.camera.rotateX((1 - quer) * (s.neigung ?? 0.13));
   // nachts leuchtet die Lampe aus dem Wagen (main.js cabinLight): vom Tresen her, beim Zeigen von vorn
   const l = MK_LICHT[name] || MK_LICHT.tresen;
@@ -426,7 +427,7 @@ function auspacken(r, R, tp, offen, y, z) {
 /** Nach der Welt: Kamera, Figur und Mitbringsel dieses Bilds. Ergebnis: { inside } (Kamera im Cockpit). */
 export function mkPlace(dt) {
   const r = mkRun;
-  if (r.run.besuch) return edPlace(r, dt);
+  if (r.run.besuch) return erlebnisPlace(r, dt);
   const R = r.run;
   const g = m.game;
   const tp = g.t - R.phaseT;

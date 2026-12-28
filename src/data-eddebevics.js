@@ -10,8 +10,9 @@
 // Er redet mit den Zuschauern und schaut in die Kamera, sonst redet er mit
 // ihr und sieht sie an · bild – die Einstellung, tut – was dabei geschieht (beides:
 // scenes/eddebevics.js) · dauer – so viele Sekunden dauert der Schritt mindestens, ohne t genau so lange ·
-// chat: Ab hier schreibt der Chat die Zeilen dieses Akts · q: der Beleg, in derselben Schreibweise wie in
-// src/data-aufschriften.js. Wann was dran ist, steht in game/eddebevics.js. Prüfstand: tools/eddebevics-test.mjs.
+// ton: ['diner', wie laut] – die Musik im Lokal · chat: Ab hier schreibt der Chat die Zeilen dieses Akts · q: der Beleg, in
+// derselben Schreibweise wie in src/data-aufschriften.js. Alle Felder stehen in data-erlebnisse.js, wann was dran ist, in
+// game/erlebnis.js. Prüfstand: tools/eddebevics-test.mjs.
 
 const V = 'MZrSvK8ITH8?t=';
 const [ADAM, SIE] = ['adam', 'kellnerin'];
@@ -20,7 +21,7 @@ export const ED_AKTE = {
   loser: {
     schritte: [
       { w: ADAM, t: 'Ich bin hungrig und dachte, ich kann hier was essen.', bild: 'aussen', tut: 'wartet', q: V + 22 },
-      { w: SIE, t: 'Was ist los, Loser? Willkommen bei Ed Debbie’s!', bild: 'kommt', tut: 'kommt', chat: true, q: V + 55 },
+      { w: SIE, t: 'Was ist los, Loser? Willkommen bei Ed Debbie’s!', bild: 'kommt', tut: 'kommt', ton: ['diner', 0], chat: true, q: V + 55 },
       { bild: 'adam', tut: 'staunt', dauer: 0.9 },
     ],
     chat: [
@@ -32,7 +33,7 @@ export const ED_AKTE = {
   benommen: {
     schritte: [
       { w: ADAM, t: 'Hab ich mich schon schlecht benommen?', bild: 'aussen', tut: 'wartet', q: V + 189 },
-      { w: SIE, t: 'Natürlich. Du bist durch die Tür gelaufen.', bild: 'kommt', tut: 'kommt', chat: true, q: V + 190 },
+      { w: SIE, t: 'Natürlich. Du bist durch die Tür gelaufen.', bild: 'kommt', tut: 'kommt', ton: ['diner', 0], chat: true, q: V + 190 },
       { bild: 'adam', tut: 'staunt', dauer: 0.9 },
     ],
     chat: [
@@ -125,8 +126,8 @@ export const ED_AKTE = {
       { w: ADAM, t: 'Die Musik ist ja ziemlich laut. Das gehört ja so, oder?', bild: 'zwei', tut: 'fragt', q: V + 419 },
       { w: SIE, t: 'Er will die Musik ein bisschen lauter!', bild: 'ruft', tut: 'ruft', q: V + 430 },
       { w: ADAM, t: 'No, no, no!', bild: 'adam', tut: 'schuettelt', q: V + 433 },
-      { bild: 'party', tut: 'party', dauer: 5.4, chat: true },
-      { w: ADAM, t: 'Warum schreit hier alle zwei Minuten irgendein anderer Mitarbeiter rum?', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 370 },
+      { bild: 'party', tut: 'party', ton: ['diner', 1], dauer: 5.4, chat: true },
+      { w: ADAM, t: 'Warum schreit hier alle zwei Minuten irgendein anderer Mitarbeiter rum?', zu: 'chat', bild: 'adam', tut: 'erzaehlt', ton: ['diner', 0.4], q: V + 370 },
     ],
     chat: [
       { t: 'LAUTER!!! 🔊🔊🔊', q: V + 430 },
@@ -228,13 +229,21 @@ export const ED_STUDIO = [
 
 export const ED_TEXT = {
   name: 'Ed Debbie’s',
-  sie: 'Kellnerin',
   // (am Rand, wenn er bezahlt hat: {t} das Trinkgeld)
   bezahlt: '🍔 Ed Debbie’s: Rechnung und {t} Trinkgeld',
   ohne: '🍔 Ed Debbie’s: Rechnung bezahlt, kein Trinkgeld',
   arm: '🍔 Für Ed Debbie’s reicht die Streamkasse nicht',
-  frage: 'Wie viel Trinkgeld?',
-  regel: 'Hier gilt: je unfreundlicher, desto mehr!',
-  gibt: 'Mini Adam gibt {t} Trinkgeld',
-  sonst: 'sonst gibt er keins',
+};
+
+/** Das Erlebnis (data-erlebnisse.js): Beim Trinkgeld steht am Rand die Rechnung, und bezahlt wird mit Karte. */
+export const ED_DEBBIES = {
+  name: ED_TEXT.name, zeichen: '🍔', posten: ED_TEXT.name, leute: { kellnerin: 'Kellnerin' }, akte: ED_AKTE, studio: ED_STUDIO, arm: ED_TEXT.arm,
+  besuche: ED_BESUCHE.map((akte) => [...akte, { wahl: 'trinkgeld' }]),
+  wahlen: {
+    trinkgeld: {
+      art: 'rechnung', kopf: ED_TEXT.name, wo: 'Rechnung: {r}', frage: 'Wie viel Trinkgeld?', regel: 'Hier gilt: je unfreundlicher, desto mehr!',
+      tippe: 'Tippe das Trinkgeld an', nimmt: 'gibt', ergebnis: 'Mini Adam gibt {t} Trinkgeld', sonst: 'sonst gibt er keins',
+      dinge: ED_TRINKGELD, ohne: ED_OHNE, karte: { rechnung: ED_RECHNUNG, bezahlt: ED_TEXT.bezahlt, ohne: ED_TEXT.ohne },
+    },
+  },
 };

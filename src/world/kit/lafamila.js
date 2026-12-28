@@ -60,30 +60,42 @@ const stehend = ([i, s, typ, lack]) => ({
 
 // hier stehen die Kiste und das Kinderauto an der Kante des Brunnenplatzes (m quer zur Mitte)
 const KISTE = -12.6;
-const KINDERAUTO = -5.6;
+export const KINDERAUTO = { x: -5.6, z: -0.95 };
+/** Das Lenkrad des Kinderautos in seinem Rahmen: Mitte, Neigung (rad) und Halbmesser. */
+export const KINDERLENKRAD = { x: 0.05, y: 0.97, kipp: 0.9, r: 0.11 };
 
-/** Das Kinderauto für 1 Euro: ein runder roter Wagen auf seinem Sockel, daneben der Münzkasten. */
+/** Das Kinderauto für 1 Euro: der Sockel, das Gestell für die Tafel und der Münzkasten. Darauf sitzt kinderwagen. */
 function kinderauto(b) {
   const { F } = b;
   F.rbox(0, 0, 0, 1.5, 0.3, 0.95, 0.12, PAL.darkMetal, { seg: 2 });
-  if (b.lod > 0) {
-    F.box(0, 0.42, 0, 1.3, 0.5, 0.7, PAL.red);
-    return;
-  }
-  F.cyl(0, 0.3, 0, 0.16, 0.16, 0.16, PAL.steel, { seg: 8 });
-  // Wagen in Fahrtrichtung +x: Haube, Sitz, Heck; vier Räder, Scheinwerfer, Lenkrad
-  F.rbox(0, 0.46, 0, 1.36, 0.34, 0.72, 0.2, PAL.red, { seg: 3, prof: [[0, 0], [0, 0.24], [0.06, 0.34]] });
-  F.rbox(-0.42, 0.78, 0, 0.36, 0.2, 0.62, 0.12, PAL.red, { seg: 3, prof: [[0, 0], [0, 0.12], [0.06, 0.2]] });
-  F.box(-0.12, 0.8, 0, 0.3, 0.02, 0.44, CITY.woodDark);
-  b.xf([0.2, 0.8, 0], [0, 0, 0.5], 1, () => F.box(0, 0, 0, 0.03, 0.26, 0.52, PAL.glass));
-  b.xf([0.08, 0.98, 0], [0, 0, 0.9], 1, () => F.torus(0, 0, 0, 0.11, 0.02, PAL.ink, { seg: 10, tube: 4 }));
-  for (const z of [-0.36, 0.36]) {
-    for (const x of [-0.42, 0.42]) F.extrude(rund(0.17, 12, x, 0.5), z - 0.05, z + 0.05, PAL.ink);
-    F.ball(0.68, 0.64, z * 0.62, 0.075, PAL.signYellow, { ws: 6, hs: 4 });
-  }
+  if (b.lod > 0) return;
   F.box(-0.98, 0, 0.1, 0.24, 1.05, 0.24, PAL.signYellow);
   for (const x of [-0.55, 0.55]) F.rod([x, 0.2, -0.52], [x, 2.25, -0.52], 0.035, PAL.steel, { seg: 6, caps: true });
   F.box(-0.98, 0.78, 0.225, 0.1, 0.14, 0.02, PAL.ink);
+}
+
+/**
+ * … und der runde rote Wagen selbst, er fährt nach +x. Er ist nicht im Wahrzeichen verbaut: Er schaukelt, wenn jemand einen Euro
+ * einwirft (world/xxl/kinderauto.js). Ursprung: Mitte des Sockels am Boden.
+ */
+export function kinderwagen(b) {
+  const { F } = b;
+  F.cyl(0, 0.27, 0, 0.16, 0.16, 0.22, PAL.steel, { seg: 12 });
+  // Haube, Sitz, Heck; vier Räder, Scheinwerfer, Lenkrad
+  F.rbox(0, 0.46, 0, 1.36, 0.34, 0.72, 0.2, PAL.red, { seg: 5, bottom: true, prof: [[0, 0], [0, 0.24], [0.06, 0.34]] });
+  F.rbox(-0.42, 0.78, 0, 0.36, 0.2, 0.62, 0.12, PAL.red, { seg: 5, prof: [[0, 0], [0, 0.12], [0.06, 0.2]] });
+  F.box(-0.12, 0.8, 0, 0.3, 0.02, 0.44, CITY.woodDark);
+  // (nur der Rahmen der Scheibe: Hinter einer Fläche sähe man weder das Lenkrad noch seine Hände)
+  for (const z of [-0.24, 0.24]) F.rod([0.2, 0.78, z], [0.09, 1.04, z], 0.016, PAL.steel, { seg: 8, caps: true });
+  F.rod([0.09, 1.04, -0.25], [0.09, 1.04, 0.25], 0.016, PAL.steel, { seg: 8, caps: true });
+  b.xf([KINDERLENKRAD.x, KINDERLENKRAD.y, 0], [0, 0, KINDERLENKRAD.kipp], 1, () => F.torus(0, 0, 0, KINDERLENKRAD.r, 0.02, PAL.ink, { seg: 18, tube: 6 }));
+  for (const z of [-0.36, 0.36]) {
+    for (const x of [-0.42, 0.42]) {
+      F.extrude(rund(0.17, 20, x, 0.5), z - 0.05, z + 0.05, PAL.ink);
+      F.extrude(rund(0.075, 14, x, 0.5), z - 0.06, z + 0.06, PAL.steel);
+    }
+    F.ball(0.68, 0.64, z * 0.62, 0.075, PAL.signYellow, { ws: 10, hs: 7 });
+  }
 }
 
 function markt(b) {
@@ -213,7 +225,7 @@ function markt(b) {
 
   // --- Vor dem Parkplatz, links vom Baum: die letzten Weißkohle und das Kinderauto (rechts stehen die Marktstände) -----------
   b.at(KISTE, top, -0.95, 0, () => kohlkiste(b));
-  b.at(KINDERAUTO, top, -0.95, 0, () => kinderauto(b));
+  b.at(KINDERAUTO.x, top, KINDERAUTO.z, 0, () => kinderauto(b));
   return { w: M.w, d: M.d, h: H + 6.4 };
 }
 
@@ -269,10 +281,9 @@ landmark('laFamila', {
         rahmen(ctx, w, h, PAL.ink, CITY.woodDark, h * 0.06);
         setze(ctx, 'Die letzten Weißkohle', [w * 0.05, h * 0.1, w * 0.9, h * 0.8], { schrift: SCHRIFTEN.comic, farbe: css(PAL.marking), max: h * 0.5, zeilen: 2 });
       }),
-      tafel('kinderauto', 1.7, 0.9, 512, KINDERAUTO, STREET.top + 1.85, -1.42, 0, (ctx, w, h) => {
+      tafel('kinderauto', 1.7, 0.9, 512, KINDERAUTO.x, STREET.top + 1.85, -1.42, 0, (ctx, w, h) => {
         rahmen(ctx, w, h, PAL.signYellow, PAL.red, h * 0.05);
-        setze(ctx, '1 €', [w * 0.05, h * 0.06, w * 0.9, h * 0.58], { schrift: SCHRIFTEN.fett, farbe: css(PAL.red), max: h * 0.58 });
-        setze(ctx, 'Auch für Erwachsene', [w * 0.05, h * 0.64, w * 0.9, h * 0.28], { schrift: SCHRIFTEN.rund, farbe: css(PAL.ink), max: h * 0.26 });
+        setze(ctx, '1 €', [w * 0.05, h * 0.1, w * 0.9, h * 0.8], { schrift: SCHRIFTEN.fett, farbe: css(PAL.red), max: h * 0.78 });
       }),
     ];
   },

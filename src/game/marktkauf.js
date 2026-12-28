@@ -28,16 +28,17 @@
 //
 // In den kleinen Läden am Straßenrand kauft er weiter still ein, wenn der Wagen davor stehen bleibt (gags.js updateMitleid).
 //
-// In Chicago steht hinter der Lücke Ed Debbie’s (LOKAL_ORTE): Ansage und Einparken sind dieselben, aber dort kauft er nichts,
-// er geht essen. Was dann geschieht, steht in eddebevics.js (besuch).
+// Wo die Stadt eine besondere Erinnerung bietet (data-erlebnisse.js ERLEBNIS_ORTE), sind Ansage und Einparken dieselben, aber dort
+// kauft er nichts, er erlebt etwas: In Chicago geht er essen, in Gifhorn fährt er Kinderauto. Was dann geschieht, steht in
+// erlebnis.js (besuch).
 //
 // Eigener Zufall: Wer nie die Aktionstaste drückt, hat denselben Stream wie ohne sie. Reine Logik ohne Grafik (läuft unter Node,
 // tools/marktkauf-test.mjs), die Szene dazu baut scenes/marktkauf.js.
 import { places } from '../map/graph.js';
 import { fillTemplate, viewerNameAt, shopLocked, GAGS, VOICES } from '../data.js';
 import { LAEDEN, MITLEID_FUER, MITLEID_GEGEN, NICHTS_CHAT, NICHTS_SATZ, SCAMTUETE, SCAM_DANACH, SCAM_DAVOR, warenname } from '../data-funde.js';
-import { LADEN_ARTEN, LADEN_ORTE, LADEN_STUDIO, LADEN_SZENE, LOKALE, ladenDinge } from '../data-platzladen.js';
-import { ED_STUDIO, ED_TEXT } from '../data-eddebevics.js';
+import { LADEN_ARTEN, LADEN_ORTE, LADEN_STUDIO, LADEN_SZENE, ladenDinge } from '../data-platzladen.js';
+import { ERLEBNISSE, ERLEBNIS_ORTE } from '../data-erlebnisse.js';
 import { MARKT_KAUF, MARKT_ORTE, MARKT_STUDIO, MARKT_SZENE } from '../data-weihnachtsmarkt.js';
 import { clamp, kontoStand } from '../util.js';
 import { folge, stapel, wuerfel } from '../zufall.js';
@@ -51,7 +52,7 @@ import { Kaufwahl, WAHL, waehle } from './kaufwahl.js';
 import { FRIST } from './frist.js';
 import { MITLEID, MARKT, angebotAmOrt } from './gags.js';
 import { KG_TEXT } from './kaugummi.js';
-import { EdBesuch, ED_HOECHSTENS } from './eddebevics.js';
+import { Erlebnis } from './erlebnis.js';
 import { ANSAGE } from './studio.js';
 
 /**
@@ -138,9 +139,9 @@ export const KAUF_TEXT = {
 
 const MINI_ADAM = 'Mini Adam';
 /** So heißt am Rand, was hinter der Lücke steht. */
-const nameVon = (laden) => (laden === MARKT ? 'Weihnachtsmarkt' : (LOKALE[laden] ?? LADEN_ARTEN[laden]).name);
-/** Wer dort verkauft (rede 'stand'): sein Name im Untertitel, „Am Stand“ oder „In der Bäckerei“. */
-const verkauft = (laden) => (laden === MARKT ? 'Am Stand' : LOKALE[laden] ? ED_TEXT.sie : LAEDEN[laden][0].replace(/^./, (c) => c.toUpperCase()));
+const nameVon = (laden) => (laden === MARKT ? 'Weihnachtsmarkt' : (ERLEBNISSE[laden] ?? LADEN_ARTEN[laden]).name);
+/** Wer dort mit der Stimme wer spricht: sein Name im Untertitel, „Am Stand“, „In der Bäckerei“ oder „Kellnerin“. */
+const verkauft = (laden, wer) => (laden === MARKT ? 'Am Stand' : ERLEBNISSE[laden]?.leute[wer] ?? LAEDEN[laden][0].replace(/^./, (c) => c.toUpperCase()));
 /** Die Szene zum Einkauf what aus diesem Laden. */
 const szeneVon = (laden, what) => (laden === MARKT ? MARKT_SZENE : LADEN_SZENE)[what.t];
 
@@ -159,7 +160,7 @@ export class Marktkauf {
   /** g: das Spiel (Game). */
   constructor(g) {
     this.g = g;
-    this.besuch = new EdBesuch(this);
+    this.besuch = new Erlebnis(this);
     this.reset(1);
   }
 
@@ -207,12 +208,13 @@ export class Marktkauf {
   }
 
   /**
-   * Was in der Ortsdurchfahrt sec hinter der Parklücke steht: MARKT (die Hütten des Weihnachtsmarkts) oder die Art des Ladens
-   * (data-platzladen.js LADEN_ARTEN); null, wenn dort nichts Platz hat oder der Ort noch nicht geplant ist.
+   * Was es in der Ortsdurchfahrt sec an der Parklücke gibt: das Erlebnis des Orts (data-erlebnisse.js), sonst MARKT (die Hütten des
+   * Weihnachtsmarkts) oder die Art des Ladens (data-platzladen.js LADEN_ARTEN); null, wenn dort nichts Platz hat oder der Ort
+   * noch nicht geplant ist.
    */
   laden(sec) {
     const markt = this.g.world.town?.(sec)?.plan.markt;
-    return markt?.huetten.length ? markt.laden ?? MARKT : null;
+    return markt?.huetten.length ? ERLEBNIS_ORTE[places[sec.place].key] ?? markt.laden ?? MARKT : null;
   }
 
   /** Die Parklücke der Ortsdurchfahrt sec, wenn dahinter etwas steht, sonst null. */
@@ -225,7 +227,7 @@ export class Marktkauf {
   laut(sec) {
     if (!this.lautstark.has(sec)) {
       const { t } = this.g;
-      const ja = this.laden(sec) === MARKT || !!LOKALE[this.laden(sec)] || !!LADEN_ORTE[places[sec.place].key] || t - this.lautT >= LAUT.pause;
+      const ja = this.laden(sec) === MARKT || !!ERLEBNISSE[this.laden(sec)] || !!LADEN_ORTE[places[sec.place].key] || t - this.lautT >= LAUT.pause;
       this.lautstark.set(sec, ja);
       if (ja) this.lautT = t;
     }
@@ -282,7 +284,8 @@ export class Marktkauf {
 
   /** Reicht das Geld für das, was es an der Lücke von sec gibt? */
   kannHin(sec) {
-    return LOKALE[this.laden(sec)] ? this.g.gags.kannZahlen(ED_HOECHSTENS) : this.angebot(sec).length > 0;
+    const laden = this.laden(sec);
+    return ERLEBNISSE[laden] ? this.besuch.kannHin(laden) : this.angebot(sec).length > 0;
   }
 
   /** Der Hinweis zur Taste gilt nur im Stand. Beim Weiterfahren verschwindet er wieder. */
@@ -306,7 +309,7 @@ export class Marktkauf {
     // Ohne Angebot gibt es keinen Knopf. Den Grund schon beim Anhalten nennen.
     if (hier && !genug && !this.arm.has(hier.sec)) {
       this.arm.add(hier.sec);
-      g.ui.toast(LOKALE[this.laden(hier.sec)] ? ED_TEXT.arm : shopLocked(kontoStand(g.save?.wallet, g.money)) ? KAUF_TEXT.minus : KAUF_TEXT.kasse, 'bad', 'marktkauf');
+      g.ui.toast(ERLEBNISSE[this.laden(hier.sec)]?.arm ?? (shopLocked(kontoStand(g.save?.wallet, g.money)) ? KAUF_TEXT.minus : KAUF_TEXT.kasse), 'bad', 'marktkauf');
     }
     if (hier || !genug || this.tipped.has(o.sec)) return;
     if (Math.abs(g.player.speed) < PARK.langsam || (o.d >= PARK.nah && this.laut(o.sec))) {
@@ -369,7 +372,8 @@ export class Marktkauf {
     const { key } = places[sec.place];
     if (was !== 'vorn') return (MARKT_ORTE[key]?.ruhig ? MARKT_STUDIO.ruhig : MARKT_STUDIO)[was];
     if (this.laden(sec) === MARKT) return MARKT_STUDIO.vorn;
-    if (LOKALE[this.laden(sec)]) return ED_STUDIO;
+    const erlebnis = ERLEBNISSE[this.laden(sec)];
+    if (erlebnis) return erlebnis.studio;
     // (kamen die Sätze für die Orte mit Adams eigenem Einkauf gerade erst, tut es auch einer für alle)
     const { hier, vorn } = LADEN_STUDIO;
     return LADEN_ORTE[key] && !LADEN_ORTE[key].erdacht && hier.some((l) => this.frisch(l)) ? hier : vorn;
@@ -414,7 +418,7 @@ export class Marktkauf {
   start({ sec, b }) {
     const g = this.g;
     const laden = this.laden(sec);
-    const mehr = LOKALE[laden] ? this.besuch.plane() : this.einkauf(sec, laden);
+    const mehr = ERLEBNISSE[laden] ? this.besuch.plane(laden) : this.einkauf(sec, laden);
     if (!mehr) return null;
     this.done.add(sec);
     if (g.save) g.save.kannEinparken = true;
@@ -606,10 +610,11 @@ export class Marktkauf {
   }
 
   /**
-   * wer ('adam' oder 'stand', wer dort verkauft, 'kellnerin' bei Ed Debbie’s; auch die Stimme heißt so, data.js VOICES) sagt text, mit Untertitel, zu: den Leuten am Stand oder den Zuschauern ('chat'), danach richten sich Blick und
-   * Kamera. Reden noch andere aus, wartet der Satz auf sie (gesagt: höchstens KAUF.stumm).
+   * wer ('adam' oder 'stand', wer dort verkauft; bei einem Erlebnis, wer in leute steht; auch die Stimme heißt so, data.js VOICES)
+   * sagt text, mit Untertitel, zu: den Leuten dort oder den Zuschauern ('chat'), danach richten sich Blick und Kamera. Reden noch andere aus, wartet der Satz auf sie (gesagt: höchstens KAUF.stumm).
+   * beimStart läuft einmal mit dem Untertitel, auch wenn gesagt für eine stumme Stimme einspringt.
    */
-  sag(wer, text, zu = 'stand') {
+  sag(wer, text, zu = 'stand', beimStart = null) {
     const g = this.g;
     const R = this.run;
     const S = { wer, text, zu, at: g.t, von: null, dur: 0 };
@@ -617,7 +622,8 @@ export class Marktkauf {
       if (S.von !== null) return;
       S.von = g.t;
       S.dur = dur;
-      g.ui.adam(text, dur + KAUF.pause, wer === 'adam' ? MINI_ADAM : verkauft(R.laden));
+      g.ui.adam(text, dur + KAUF.pause, wer === 'adam' ? MINI_ADAM : verkauft(R.laden, wer));
+      beimStart?.();
     };
     R.satz = S;
     g.speech?.say?.(text, wer, { scene: true, wortlaut: () => (this.run === R && R.satz === S && S.von === null ? text : null), onStart: S.los });

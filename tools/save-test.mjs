@@ -171,10 +171,16 @@ for (const k of ['kannEinparken', 'kenntKaufmenue']) {
     ok(loadSave()[k] === false, `${k} ${JSON.stringify(v)}: geladen ${JSON.stringify(loadSave()[k])}`);
   }
 }
-// Der wievielte Besuch bei Ed Debbie’s der nächste ist (game/eddebevics.js, 28.12.2026): eine ganze Zahl, sonst der erste
-for (const [war, ist] of [[undefined, 0], [2, 2], [-1, 0], [1.5, 0], ['3', 0], [null, 0]]) {
-  const { edBesuche } = parseSave(JSON.stringify({ ...DEFAULT_SAVE, edBesuche: war }));
-  ok(edBesuche === ist, `edBesuche ${war} wird ${edBesuche} statt ${ist}`);
+// Der wievielte Besuch eines Erlebnisses der nächste ist (game/erlebnis.js, 28.12.2026): eine ganze Zahl, sonst der erste
+for (const [war, ist] of [[undefined, 0], [2, 2], [-1, 0], [1.5, 1], ['3', 3], ['x', 0], [null, 0]]) {
+  const { erlebnisse } = parseSave(JSON.stringify({ ...DEFAULT_SAVE, erlebnisse: { kinderauto: war } }));
+  ok((erlebnisse.kinderauto ?? 0) === ist, `erlebnisse.kinderauto ${war} wird ${erlebnisse.kinderauto} statt ${ist}`);
+}
+// (am 28.12.2026 hieß der Zähler für Ed Debbie’s noch edBesuche)
+ok(parseSave(JSON.stringify({ ...DEFAULT_SAVE, erlebnisse: undefined, edBesuche: 2 })).erlebnisse.edDebevics === 2, 'edBesuche geht beim Laden verloren');
+for (const kaputt of [null, 3, 'kinderauto', [2]]) {
+  const { erlebnisse } = parseSave(JSON.stringify({ ...DEFAULT_SAVE, erlebnisse: kaputt }));
+  ok(Object.keys(erlebnisse).length === 0, `erlebnisse ${JSON.stringify(kaputt)} wird ${JSON.stringify(erlebnisse)}`);
 }
 // der Beginn des letzten Streams (save.letzterStream, gedaechtnis.js; Audit 11 R5-K1, 19.12.2026): Ältere Stände kennen
 // ihn nicht – unbekannt (null; das Studio nennt dann keine Folgen „vom letzten Mal“); eine Zahl übersteht Laden und

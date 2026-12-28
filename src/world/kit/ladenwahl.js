@@ -1,7 +1,8 @@
 // Welcher Laden an der Parklücke eines Orts steht und in welcher Bauweise: je Ort fest, ohne Würfel des Spiels. Zuerst der
 // Laden, in dem Adam dort wirklich etwas gekauft hat (data-platzladen.js LADEN_ORTE). Alle anderen Orte wählen der Reihe
 // nach, jeder nach seinem nächsten Nachbarn: So steht im nächsten Ort auf dem Weg ein anderer.
-import { LADEN_ARTEN, LADEN_ORTE, LOKAL_ORTE } from '../../data-platzladen.js';
+import { LADEN_ARTEN, LADEN_ORTE } from '../../data-platzladen.js';
+import { ERLEBNIS_ORTE, KULISSE } from '../../data-erlebnisse.js';
 import { places } from '../../map/graph.js';
 import { linksIn } from '../../map/linksverkehr.js';
 import { hashString, mulberry32 } from '../../util.js';
@@ -29,7 +30,7 @@ function alleWaehlen() {
   const { nachbarn, folge } = nachbarschaft();
   // Ein örtlicher Ersatz wie die Großfamilie zählt in der Verteilung noch wie der alte Laden.
   // Sonst wählen auch Orte weit hinter Gifhorn wegen der veränderten Häufigkeit neu.
-  const fest = places.map((p) => LADEN_ORTE[p.key]);
+  const fest = places.map((p) => KULISSE[p.key] ?? LADEN_ORTE[p.key]);
   const w = fest.map((ort) => ort?.ersetzt ?? ort?.laden ?? null);
   const arten = Object.entries(LADEN_ARTEN).filter(([, a]) => a.teil > 0);
   // je Art: wie viele Orte sie haben, und wie viele sie nach ihrem Anteil hätten
@@ -48,10 +49,10 @@ function alleWaehlen() {
     hat[w[i]]++;
     for (const [art, a] of geht) soll[art] += a.teil / teile;
   }
-  return w.map((art, i) => LOKAL_ORTE[places[i].key] ?? fest[i]?.laden ?? art);
+  return w.map((art, i) => fest[i]?.laden ?? ERLEBNIS_ORTE[places[i].key] ?? art);
 }
 
-/** Der Laden an der Parklücke des Orts place (places[…]): Schlüssel aus LADEN_ARTEN, in Chicago das Lokal (LOKALE). */
+/** Der Laden an der Parklücke des Orts place (places[…]): Schlüssel aus LADEN_ARTEN oder ein Erlebnis (data-erlebnisse.js). */
 export function ladenOf(place) {
   wahl ??= alleWaehlen();
   return wahl[place.i];

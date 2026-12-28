@@ -41,7 +41,7 @@ export const GERAEUSCHE = [
   // der Wischer: immer im Regen
   ...[['wiperStrain'], ['wiperStutter', 3], ['wiperTwitch'], ['wiperSweep'], ['wiperGiveUp'], ['wiperClack'], ['whoosh']].map((tun) => ({ tun, lagen: REGEN })),
   // im Stand: Wagen, Ladesäule, Kaugummiautomat, Brunnen, Menüs
-  ...[['gear', 'D'], ['gear', 'R'], ['unplug'], ['tuer'], ['click'], ['kgAussteigen'], ['kgEinsteigen'], ['kgMuenze'], ['kgMuenze', true], ['kgRaste'], ['kgHalt'], ['kgTreffer'], ['kgFall'], ['kgFall', false, true], ['kgLeer'], ['kgKlappe'], ['kgKlappeZu'], ['kgScam'], ['kgJa'], ['kgNein'], ['brunnenBlubb'], ['brunnenJingle'], ['schoennbrunHymne'], ['wasserspiel', 3, 0.2], ['diner', 0], ['diner', 1]].map((tun) => ({ tun, lagen: STAND })),
+  ...[['gear', 'D'], ['gear', 'R'], ['unplug'], ['tuer'], ['click'], ['kgAussteigen'], ['kgEinsteigen'], ['kgMuenze'], ['kgMuenze', true], ['kgRaste'], ['kgHalt'], ['kgTreffer'], ['kgFall'], ['kgFall', false, true], ['kgLeer'], ['kgKlappe'], ['kgKlappeZu'], ['kgScam'], ['kgJa'], ['kgNein'], ['brunnenBlubb'], ['brunnenJingle'], ['schoennbrunHymne'], ['wasserspiel', 3, 0.2], ['diner', 0], ['diner', 1], ['kinderauto'], ['wassermassage', 0], ['wassermassage', 1], ['plumps']].map((tun) => ({ tun, lagen: STAND })),
   // was mitläuft
   { name: 'Klappern, leicht beschädigt', fahrt: { rattle: 1 }, lagen: ['Tempo 50'], db: 0, von: ['rattle'] },
   { name: 'Klappern, schwer beschädigt', fahrt: { rattle: 3 }, lagen: ['Tempo 100'], db: 1, von: ['rattle'] },
@@ -53,6 +53,11 @@ export const GERAEUSCHE = [
 export const KEINE_GERAEUSCHE = new Set(['constructor', 'suspend', 'resume', 'init', 'aufbauen', 'level', 'setEnabled', 'update', 'env', 'hornWave', 'clipGeraet', 'unlockClip', 'wololo', 'duckFor', 'stopMusik', 'musik', 'musikTon', 'musikRauschen', 'musikLegen', 'musikTakt', 'musikAus']);
 /** Bausteine, aus denen die Geräusche bestehen, und die einzelnen Tropfen im Regen (tick): Sie klingen nie für sich. */
 const BAUSTEINE = new Set(['tone', 'noiseBurst', 'beep', 'tick']);
+/** Welche der methoden von Audio ein Geräusch machen, das hier niemand misst. */
+export const ohneLage = (methoden) => {
+  const geprueft = new Set(GERAEUSCHE.flatMap((g) => g.von || (g.tun ? [g.tun[0]] : [])));
+  return methoden.filter((m) => !KEINE_GERAEUSCHE.has(m) && !BAUSTEINE.has(m) && !geprueft.has(m));
+};
 
 /** In der Seite: rendert alles und gibt je Geräusch und Lage den Abstand zur Hörschwelle zurück (dB). */
 async function messen({ lagen, geraeusche }) {
@@ -168,8 +173,7 @@ async function messen({ lagen, geraeusche }) {
 export async function hoerProbe(page, melde = () => {}) {
   const { erg, methoden } = await page.evaluate(messen, { lagen: LAGEN, geraeusche: GERAEUSCHE });
   const befunde = [];
-  const geprueft = new Set(GERAEUSCHE.flatMap((g) => g.von || (g.tun ? [g.tun[0]] : [])));
-  for (const m of methoden) if (!KEINE_GERAEUSCHE.has(m) && !BAUSTEINE.has(m) && !geprueft.has(m)) befunde.push(`Audio.${m} fehlt in der Hörprobe (tools/lib/hoerprobe.mjs GERAEUSCHE): Wo muss man es hören?`);
+  for (const m of ohneLage(methoden)) befunde.push(`Audio.${m} fehlt in der Hörprobe (tools/lib/hoerprobe.mjs GERAEUSCHE): Wo muss man es hören?`);
   for (const g of erg) {
     melde(`${g.name} · ${g.lage}: ${g.db.toFixed(1)} dB über der Hörschwelle (mindestens ${g.soll}), Spitze ${g.spitze.toFixed(2)}`);
     if (!(g.db >= g.soll)) befunde.push(`${g.name} ist bei ${g.lage} nicht zu hören: ${g.db.toFixed(1)} dB über der Hörschwelle, mindestens ${g.soll} (src/audio.js)`);

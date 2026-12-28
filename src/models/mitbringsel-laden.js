@@ -3,7 +3,6 @@
 // Pommes, sieben Gummipilze, die Waffel verkehrt herum im Eisbecher, das Buch ohne ein einziges Wort. Die Quellen stehen in den
 // Daten. Rahmen und Maße: mitbringsel.js, Werkzeug: mitbringsel-bau.js.
 import * as THREE from 'three';
-import { GIFHORN } from './mitbringsel-gifhorn.js';
 import { folge } from '../zufall.js';
 import { PAL } from '../world/kit/palette.js';
 import { Bau, F, TAU, blatt, eck, fragezeichen, karte, papiertuete, ringe, rund, schale, stern, ton, verforme } from './mitbringsel-bau.js';
@@ -156,7 +155,6 @@ export function froschkopf(b, s, z) {
 
 // --- Die Einkäufe ----------------------------------------------------------------------------------------------------
 export const LADEN_DINGE = {
-  ...GIFHORN,
   // --- Bäckerei
   // der ganz linke im Regal: Biskuit mit gewelltem Rand, innen noch leer
   tortenboden: (b) => {
@@ -817,7 +815,6 @@ export const LADEN_DINGE = {
 
 /** Wie er es hält (mitbringsel.js haltVon). */
 export const LADEN_HALT = {
-  einkaufswagen: { halb: 0.08, tief: 0.047 }, guthabenkarte: { halb: 0.084, tief: 0.004 },
   tortenboden: { halb: 0.135, tief: 0.02 }, brezel: { halb: 0.12, tief: 0.04 }, kekse: { halb: 0.08, tief: 0.04 },
   himmelblau: { halb: 0.035, tief: 0.02 }, zuckerwatte: { halb: 0.03, tief: 0.02 }, zweikugeln: { halb: 0.066, tief: 0.04 },
   bananensaft: { halb: 0.064, tief: 0.06 }, kakao: { halb: 0.066, tief: 0.045 }, baumgetraenk: { halb: 0.058, tief: 0.05 },

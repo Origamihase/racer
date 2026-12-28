@@ -8,7 +8,7 @@
 //   sonst eines, das in den Nachbarorten nicht vorn hängt; danach kommen alle anderen der Reihe nach, bevor sich eines
 //   wiederholt.
 // - Die SkylineTV-LIVE-Stadt behält ihre eigenen Schilder (modellstadt.js).
-import { FANSCHILDER, FILME, LAEDEN, PLAKATE } from '../../data-aufschriften.js';
+import { ENGLISCH, FANSCHILDER, FILME, LAEDEN, PLAKATE } from '../../data-aufschriften.js';
 import { places } from '../../map/graph.js';
 import { FARBEN, nameszug } from '../../models/lafamila.js';
 import { css, dunkel, piktogramm, ton } from '../../models/piktogramme.js';
@@ -365,7 +365,8 @@ const PLAETZE = {
   lang: { w: 512, h: 64, frei: [[1024, 0, 2, 16]] },
   mittel: { w: 384, h: 64, frei: [[0, 1024, 5, 10]] },
   plakat: { w: 128, h: 192, frei: [[1920, 1024, 1, 3], [0, 1664, 12, 2]] },
-  fan: { w: 160, h: 96, frei: [[1536, 1664, 3, 4]] },
+  // (das letzte neben den kurzen Schriftzügen, citycore.js ATLAS_FIXED)
+  fan: { w: 160, h: 96, frei: [[1536, 1664, 3, 4], [768, 640, 1, 1]] },
 };
 // Der Rest unter den drei Plakaten am rechten Rand reicht für den Schriftzug. Kein zweiter Atlas.
 export const MARKT_FELD = ['s:laFamila', 1920, 1600, 128, 32, (ctx, x, y, w, h) => {
@@ -384,7 +385,10 @@ export const GRUNDFELDER = [...new Set(LAEDEN.map((f) => f.an)), ...ALTE_PLAKATE
 
 /** [Schlüssel, x, y, w, h, Zeichenfunktion (c, x, y, w, h, symbole)] je Aufschrift. */
 export const SCHILD_FELDER = [];
-/** Je Gruppe (Ladenart, 'plakat', 'film', 'fan') die Felder, die sich dort abwechseln: { key, ort }. */
+/**
+ * Je Gruppe (Ladenart, 'plakat', 'film', 'fan') die Felder, die sich dort abwechseln: { key, ort, en }. en: das Feld, das im
+ * englischsprachigen Raum an die Stelle von key tritt.
+ */
 const GRUPPEN = new Map();
 {
   const plaetze = {};
@@ -406,6 +410,13 @@ const GRUPPEN = new Map();
   FILME.forEach((f, i) => setzeFeld('film', 'plakat', 'film:' + i, f.ort, (c, x, y, w, h) => PLAKAT_ARTEN[f.art ?? 'film'](c, [x, y, w, h], f)));
   PLAKATE.forEach((f, i) => setzeFeld('plakat', 'plakat', 'plakat:' + i, f.ort, (c, x, y, w, h) => PLAKAT_ARTEN[f.art ?? 'bild'](c, [x, y, w, h], f)));
   FANSCHILDER.forEach((f, i) => setzeFeld('fan', 'fan', 'fan:' + i, f.ort, (c, x, y, w, h) => pappe(c, [x, y, w, h], f)));
+  FANSCHILDER.forEach((f, i) => {
+    if (!f.en) return;
+    const key = 'fan:' + i;
+    const felder = GRUPPEN.get('fan');
+    setzeFeld('fan', 'fan', key + ':en', null, (c, x, y, w, h) => pappe(c, [x, y, w, h], { ...f, t: f.en }));
+    felder.find((g) => g.key === key).en = felder.pop().key; // (kein weiteres Schild, sondern dasselbe auf Englisch)
+  });
 }
 
 /** Gruppe, aus der ein Grundfeld seine Aufschrift bekommt; film: Die Plakate am Kino kündigen Filme an. */
@@ -487,7 +498,10 @@ function vorneJeOrt() {
   return vorne;
 }
 
-/** Reihenfolge der Schilder einer Gruppe an einem Ort: die Fundstücke des Orts, das vordere, dann alle anderen. */
+/**
+ * Reihenfolge der Schilder einer Gruppe an einem Ort: die Fundstücke des Orts, das vordere, dann alle anderen. Im
+ * englischsprachigen Raum steht ein Fanschild auf Englisch da, wenn es das gibt.
+ */
 export function schildReihe(place, gruppe) {
   const felder = GRUPPEN.get(gruppe);
   const key = place.key ?? place.name ?? 'Ort';
@@ -495,7 +509,7 @@ export function schildReihe(place, gruppe) {
   const rest = shuffle([...felder], mulberry32(hashString(`Schilder ${gruppe} ${key}`)));
   const zuerst = felder.filter((f) => f.ort && f.ort === key);
   if (!zuerst.length && i >= 0) zuerst.push(felder[vorneJeOrt().get(gruppe)[i]]);
-  return [...zuerst, ...rest.filter((f) => !zuerst.includes(f))].map((f) => f.key);
+  return [...zuerst, ...rest.filter((f) => !zuerst.includes(f))].map((f) => (f.en && ENGLISCH.has(place.cc) ? f.en : f.key));
 }
 
 /**

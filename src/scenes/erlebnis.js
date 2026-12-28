@@ -1,0 +1,140 @@
+// Das Bild zu den Erlebnissen an der Parklücke (game/erlebnis.js, data-erlebnisse.js): aussteigen, Kamera, Licht und was jede
+// dieser Szenen gleich macht. Was in welcher Stadt zu sehen ist, steht in einer Datei je Erlebnis (SZENEN). scenes/marktkauf.js ruft
+// hier an (mkBegin, mkPlace, mkStop).
+//
+// Eine Szene: { name (so heißt ihr Rahmen), shots, licht, bauen(rahmen) – einmal, wenn sie zum ersten Mal gebraucht wird: Mini Adam
+// und seine Sachen, beginnt(ort, R) – der Wagen parkt gleich ein: ort ist, was towns.js dazu gebaut hat, endet(ort), schritt(s, R) – ein
+// neuer Schritt beginnt, bild(R) – der Name der Einstellung (keiner: die letzte bleibt), zeichne(R, { dt, probe }) – alles stellen; probe: einmal im
+// Dunkeln alles zeigen, sonst ruckelt das Bild, wenn die Grafikkarte es zum ersten Mal sieht }.
+//
+// Einstellungen (shots) stehen im Rahmen des Orts (ort.group): pos, look, fov (Grad hoch), quer (so viele Grad mindestens breit,
+// fürs Hochformat), felder (stattdessen, wo zwei zu sehen sind: so breit ist es zwischen den Feldern am Rand), hin: dorthin gleitet
+// die Kamera, solange die Einstellung steht, blick: und so weit ihr Ziel, dauer: in so vielen Sekunden. hoch: Im Hochformat steht sie
+// woanders. tafel: Rechts steht die Tafel, das Ziel kommt in die freie Fläche daneben. bei: Alle Orte zählen ab einem Punkt, der sich
+// bewegt (szene.bei(name)).
+// licht: für diese Einstellung ein anderes als sonst in der Szene.
+// frei (an der Szene): [x, z, Radius] im Rahmen des Orts. Dort ist in dieser Zeit keiner von den Leuten der Stadt zu sehen: Sie liefen
+// sonst zwischen Kamera und Mini Adam durch.
+// Licht: Die Leuchte des Wagens kommt mit (eine Lampe mehr übersetzte jedes Material neu): so hell bei Tag und bei Nacht, von und zu.
+// Sie reicht nur 2,2 m weit; im Freien steht sie weiter weg: weit (m) und winkel (halber Kegel).
+import * as THREE from 'three';
+import { curvePoint } from '../curve.js';
+import { smoothstep } from '../util.js';
+import { m } from './context.js';
+import { aussteigen, playerCam } from './aussteigen.js';
+import { engesFeld, insFreie, insMittelfeld } from './freiblick.js';
+import { ED_SZENE } from './eddebevics.js';
+import { GIFHORN_SZENE } from './gifhorn.js';
+import { MASSAGE_SZENE } from './massage.js';
+
+/** Je Erlebnis (data-erlebnisse.js) seine Szene. */
+export const SZENEN = { edDebevics: ED_SZENE, kinderauto: GIFHORN_SZENE, wassermassage: MASSAGE_SZENE };
+
+// szene: die laufende, rahmen: je Szene ihr Rahmen, ort: was towns.js gebaut hat, schritt: der zuletzt begonnene, warm: Im Dunkeln war
+// schon alles zu sehen, shot, shotT: Einstellung und seit wann, leuchte: wie weit und breit die des Wagens sonst scheint
+const E = { szene: null, rahmen: new Map(), ort: null, schritt: null, warm: false, shot: '', shotT: 0, leuchte: null };
+const L = new THREE.Vector3();
+
+/** Der Wagen parkt gleich ein: Mini Adam und seine Sachen kommen an den Ort. */
+export function erlebnisBegin(r, ort) {
+  const szene = SZENEN[r.run.laden];
+  let rahmen = E.rahmen.get(szene);
+  if (!rahmen) {
+    rahmen = new THREE.Group();
+    rahmen.name = szene.name;
+    szene.bauen(rahmen);
+    E.rahmen.set(szene, rahmen);
+  }
+  Object.assign(E, { szene, ort, schritt: null, warm: false, shot: '', shotT: 0 });
+  const { cabinLight } = m.tesla;
+  E.leuchte ??= [cabinLight.distance, cabinLight.angle];
+  rahmen.visible = false;
+  ort.group.add(rahmen);
+  for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = new THREE.Vector3();
+  szene.beginnt(ort, r.run);
+}
+
+/** Die Leute der Stadt (kit/leben.js) lassen den Platz der Szene frei, solange sie zu sehen ist. */
+function platzDa(an) {
+  const { szene, ort } = E;
+  const leben = ort.group.parent?.leben;
+  if (!leben || !szene.frei) return;
+  const [x, z, r] = szene.frei;
+  L.set(x, 0, z).applyEuler(ort.group.rotation).add(ort.group.position);
+  leben.userData.frei = an ? { x: L.x, u: -L.z, r } : null;
+}
+
+export function erlebnisStop() {
+  const { szene, ort } = E;
+  if (!szene) return;
+  platzDa(false);
+  [m.tesla.cabinLight.distance, m.tesla.cabinLight.angle] = E.leuchte;
+  szene.endet(ort);
+  E.rahmen.get(szene).removeFromParent();
+  E.szene = E.ort = null;
+}
+
+/** Wie hell die Leuchte des Wagens in dieser Szene ist, nacht: 0 Tag … 1 Nacht. */
+export const erlebnisLicht = (nacht) => {
+  const { tag, nacht: n } = E.szene?.shots[E.shot]?.licht ?? E.szene?.licht ?? { tag: 0, nacht: 0 };
+  return tag + (n - tag) * nacht;
+};
+
+/** Die Kamera geht in die Einstellung name. */
+function kamera(name) {
+  const { szene } = E;
+  const s0 = szene.shots[name];
+  const schmal = m.camera.aspect < 0.9 || (s0.tafel && engesFeld());
+  const s = schmal ? { ...s0, ...s0.hoch } : s0;
+  if (E.shot !== name) {
+    E.shot = name;
+    E.shotT = m.game.t;
+  }
+  const k = smoothstep(0, s.dauer ?? 3.2, m.game.t - E.shotT);
+  const rahmen = E.rahmen.get(szene);
+  rahmen.updateWorldMatrix(true, false);
+  const [bx, by, bz] = s.bei ? szene.bei(s.bei) : [0, 0, 0];
+  const ort = (v, [x, y, z]) => curvePoint(v.set(x + bx, y + by, z + bz).applyMatrix4(rahmen.matrixWorld));
+  ort(m.camera.position, s.pos.map((v, i) => v + s.hin[i] * k));
+  m.camera.lookAt(ort(L, s.blick ? s.look.map((v, i) => v + s.blick[i] * k) : s.look));
+  if (s.tafel) insFreie(s.fov, s.quer);
+  else if (s.felder && !schmal) insMittelfeld(s.fov, s.felder);
+  else {
+    m.setFov(s.fov, s.quer);
+    // (im Hochformat liegen oben die Hinweise und unten der Untertitel: Die Gesichter rücken ein Stück höher)
+    m.camera.rotateX(-0.05 * (1 - smoothstep(0.7, 1.4, m.camera.aspect)));
+  }
+  const licht = s.licht ?? szene.licht;
+  m.tesla.cabinLight.distance = licht.weit ?? E.leuchte[0];
+  m.tesla.cabinLight.angle = licht.winkel ?? E.leuchte[1];
+  ort(m.tesla.cabinLight.userData.woanders, licht.von);
+  ort(m.tesla.cabinLight.target.userData.woanders, licht.zu);
+}
+
+/** Nach der Welt (mkPlace): Kamera, Figuren und Dinge dieses Bilds. Ergebnis: { inside } (Kamera im Cockpit). */
+export function erlebnisPlace(r, dt) {
+  const R = r.run;
+  const { szene } = E;
+  const rahmen = E.rahmen.get(szene);
+  let outside = false;
+  if (R.phase === 'einparken' || R.phase === 'ausparken') m.fxState.fade = 0;
+  else outside = aussteigen(R.phase, m.game.t - R.phaseT, r.tuer);
+  if (rahmen.visible !== outside) platzDa(outside);
+  rahmen.visible = outside;
+  if (!outside) {
+    r.inside = playerCam(dt);
+    return { inside: r.inside };
+  }
+  r.inside = false;
+  m.drone.init = false;
+  if (R.schritt && R.schritt !== E.schritt) {
+    E.schritt = R.schritt;
+    szene.schritt(R.schritt, R);
+  }
+  // (gleich nach dem Schnitt, solange das Bild noch dunkel ist)
+  const probe = R.phase === 'aus' && m.fxState.fade > 0.8 && !E.warm;
+  szene.zeichne(R, { dt, probe });
+  if (!probe) E.warm = true;
+  kamera(szene.bild(R) || E.shot || Object.keys(szene.shots)[0]);
+  return { inside: false };
+}
