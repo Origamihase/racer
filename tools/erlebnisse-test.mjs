@@ -35,6 +35,8 @@ const { ERLEBNIS_BAU } = await import('../src/world/xxl/erlebnisse.js');
 const { KASSE } = await import('../src/world/kit/kasse.js');
 const { BAD } = await import('../src/world/kit/baellebad.js');
 const { BALLEN, RING } = await import('../src/world/kit/bullenring.js');
+const { KORB, WIESE } = await import('../src/world/kit/ballon.js');
+const { KISTE } = await import('../src/world/xxl/ballon.js');
 const { BAUM, CAFE, KISSEN, REGALE, STUEHLE, THEKE, TISCH } = await import('../src/world/kit/katzencafe.js');
 
 let fehler = 0;
@@ -47,6 +49,11 @@ const ok = (c, msg) => {
   }
 };
 const nur = process.argv[2];
+// (sonst prüfte ein Schreibfehler nichts und meldete „0 Fehler“ – gefunden von Codex, 28.12.2026)
+if (nur && !Object.hasOwn(ERLEBNISSE, nur)) {
+  console.log(`FEHLER: Ein Erlebnis „${nur}“ gibt es nicht. Es gibt: ${Object.keys(ERLEBNISSE).join(', ')}`);
+  process.exit(1);
+}
 const ALLE = Object.entries(ERLEBNISSE).filter(([key]) => !nur || key === nur);
 
 // --- 1. Texte --------------------------------------------------------------------------------------------------------
@@ -278,6 +285,22 @@ const BILD = {
     // (der Kopf mit den Hörnern darf ihm vor dem Bauch sein, aber nicht vor den Augen)
     davor: (ort) => [ort.bulle.root],
     bleibt: ['cowboy'],
+  },
+  ballon: {
+    festes: (plan) => {
+      const { x, z, ry } = plan.markt.huetten[0];
+      return [['platzBallon', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
+    },
+    koepfe: (ort) => ({ pilot: [ort.pilot.fig, 1.55] }),
+    dinge: (suche) => ({
+      haelt: suche('handy'), telefon: suche('handy'), spricht: suche('handy'), zeigtDose: suche('Ballon am Himmel: dose'), beruhigt: suche('Ballon am Himmel: dose'), staunt: suche('Ballon am Himmel: schrauber'),
+      bittet: suche('falsch'), nimmt: suche('falsch'), falsch: suche('falsch'), feuerDa: suche('feuerzeug'), feuer: suche('feuerzeug'), eimerDa: suche('eimer'), guss: suche('eimer'), erde: suche('erde'), erdeDrauf: suche('erde'), ueberreicht: suche('urkunde'), ehre: suche('urkunde'),
+    }),
+    dazu: ballonOrdnung,
+    immer: ballonFaehrt,
+    // (Rand, Riemen und Gestell des Korbs dürfen vor seinem Bauch sein, aber nicht vor den Augen)
+    davor: (ort) => [ort.fahrt],
+    bleibt: ['pilot'],
   },
 };
 /**
@@ -537,6 +560,61 @@ function bullenOrdnung(ort, adam, tut, was) {
   if (tut === 'unterschreibt') {
     const q = ort.sachen.stift.position;
     ok(Math.abs(q.y - RING.boden - BALLEN.h) < 0.03 && Math.abs(q.x - BALLEN.x) < BALLEN.b / 2 && Math.abs(q.z - BALLEN.z) < BALLEN.t / 2, `${was}: Der Stift schreibt nicht auf dem Heuballen`);
+  }
+}
+const tiefster = new THREE.Vector3();
+/** Die tiefste Stelle des Korbs über der Wiese (m). */
+function korbUnten(ort) {
+  const korb = ort.fahrt.children.find((o) => o.name === 'korb');
+  let tief = 99;
+  korb.traverse((o) => {
+    const p = o.geometry?.attributes.position;
+    for (let i = 0; p && i < p.count; i += 7) tief = Math.min(tief, ort.group.worldToLocal(o.localToWorld(tiefster.fromBufferAttribute(p, i))).y - WIESE.boden);
+  });
+  return tief;
+}
+/** Der Korb sinkt nie in die Wiese ein, und von Bild zu Bild fährt er, ohne zu springen (nur beim Schnitt ist er gleich woanders). */
+const zuletzt = { ort: null, was: '', hoch: 0 };
+function ballonFaehrt(ort, was) {
+  const { y } = ort.fahrt.position;
+  const satz = was.replace(/ nach .*/, '');
+  if (zuletzt.ort === ort && zuletzt.was === satz) ok(Math.abs(y - zuletzt.hoch) < 0.3, `${was}: Der Ballon springt ${(y - zuletzt.hoch).toFixed(2)} m`);
+  Object.assign(zuletzt, { ort, was: satz, hoch: y });
+  if (y < 1) ok(korbUnten(ort) > -0.012, `${was}: Der Korb steckt ${(-korbUnten(ort) * 100).toFixed(1)} cm in der Wiese`);
+}
+/**
+ * In Warstein fährt der Ballon wirklich: Oben ist er über den Dächern, am Boden steht er auf der Wiese. Mini Adam steht dabei auf der Kiste und
+ * der Pilot auf der Platte, keiner steckt im anderen oder im Rand. Die Erde liegt auf der Mütze, und was er in der Hand hat, ist auch dort.
+ */
+function ballonOrdnung(ort, adam, tut, was) {
+  const oben = ['haelt', 'guckt', 'fragtHuepfen', 'winktAb', 'huepft', 'rappt', 'verbeugt', 'geniesst', 'zeigtDose', 'beruhigt', 'staunt'].includes(tut);
+  const amBoden = ['begruesst', 'wartet', 'klettert', 'heiss', 'eng', 'gut', 'bittet', 'nimmt', 'falsch', 'hilfe', 'keinBock', 'feuer', 'guss', 'erde', 'ehre', 'spricht'].includes(tut);
+  const hoch = ort.fahrt.position.y - WIESE.boden;
+  ok(!oben || (hoch > 22 && hoch < 26), `${was}: Der Ballon ist ${hoch.toFixed(1)} m hoch`);
+  ok(!amBoden || Math.abs(korbUnten(ort)) < 0.012, `${was}: Der Korb steht ${(korbUnten(ort) * 100).toFixed(1)} cm über der Wiese`);
+  const imKorb = (o, y = 0) => ort.fahrt.worldToLocal(o.localToWorld(new THREE.Vector3(0, y, 0)));
+  const drin = oben || ['heiss', 'eng', 'steigt', 'ruhig', 'sinkt', 'zaehlt', 'hebtNochmal', 'butterweich', 'dachte', 'gut'].includes(tut);
+  const p = imKorb(adam);
+  const q = imKorb(ort.pilot.fig);
+  if (drin) {
+    ok(Math.abs(p.x) < KORB.w / 2 - 0.2 && Math.abs(p.z) < KORB.d / 2 - 0.1, `${was}: Mini Adam steht im Rand des Korbs (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`);
+    ok(tut === 'huepft' || Math.abs(p.y - KORB.platte - KISTE.h) < 0.1, `${was}: Mini Adam schwebt ${((p.y - KORB.platte - KISTE.h) * 100).toFixed(0)} cm über seiner Kiste`);
+    ok(Math.abs(q.y - KORB.platte) < 0.02 && Math.abs(q.x) < KORB.w / 2 - 0.2, `${was}: Der Pilot steht nicht im Korb (${q.toArray().map((x) => x.toFixed(2))})`);
+  } else if (tut !== 'klettert') {
+    ok(Math.abs(p.x) > KORB.w / 2 + 0.15 || Math.abs(p.z) > KORB.d / 2 + 0.15, `${was}: Mini Adam steckt im Korb`);
+  }
+  ok(Math.hypot(p.x - q.x, p.z - q.z) > 0.5, `${was}: Mini Adam und der Pilot stecken ineinander (${Math.hypot(p.x - q.x, p.z - q.z).toFixed(2)} m)`);
+  const kopf = adam.getObjectByName('head');
+  // (der Pilot ist größer: Redet Mini Adam mit ihm, schaut er zu ihm hoch, nicht auf seine Schuhe)
+  if (['fragtHuepfen', 'erklaert', 'keinBock'].includes(tut) && / nach 1\.[5-9]/.test(was)) ok(kopf.rotation.x < 0.05, `${was}: Mini Adam schaut auf die Schuhe des Piloten (${kopf.rotation.x.toFixed(2)})`);
+  if (tut === 'erdeDrauf') {
+    const e = kopf.worldToLocal(ort.sachen.erde.getWorldPosition(new THREE.Vector3()));
+    ok(ort.sachen.erde.visible && e.y > 0.3 && e.y < 0.36 && Math.hypot(e.x, e.z) < 0.05, `${was}: Die Erde liegt nicht auf der Mütze (${e.toArray().map((x) => x.toFixed(2))})`);
+  }
+  for (const [n, wann] of [['handy', ['haelt', 'spricht']], ['falsch', ['falsch', 'hilfe']], ['urkunde', ['ehre']]]) {
+    if (!wann.includes(tut)) continue;
+    const d = adam.worldToLocal(ort.sachen[n].getWorldPosition(new THREE.Vector3()));
+    ok(ort.sachen[n].visible && d.length() < 0.85 && d.z > 0.15, `${was}: ${n} ist nicht in seiner Hand (${d.toArray().map((x) => x.toFixed(2))})`);
   }
 }
 /**

@@ -203,6 +203,7 @@ export class Speech {
       // der Kunde an Kasse 2 in Königsbrunn: ein Mann, der nicht klingt wie Mini Adam neben ihm, wo es mehrere gibt
       baellemeister: [/Conrad/i, /Killian/i, /Christoph/i, ...MALE, /Google Deutsch/i],
       cowboy: [/Bernd/i, /Ralf/i, /Conrad/i, /Killian/i, ...MALE, /Google Deutsch/i],
+      pilot: [/Christoph/i, /Yannick/i, /Killian/i, ...MALE, /Google Deutsch/i],
       katzenwirt: [/Florian/i, /Jonas/i, /Christoph/i, ...MALE, /Google Deutsch/i],
       kunde: [/Killian/i, /Christoph/i, /Yannick/i, /Conrad/i, ...MALE, /Google Deutsch/i],
       // der Hausmeister der Großfamilie: auch ein Mann, wo das Gerät mehrere hat, nicht derselbe

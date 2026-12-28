@@ -23,8 +23,8 @@ const RUECKT = 0.4;
 // Ed Debbie’s in Chicago (eddebevics.js) ist ein ganzes Lokal: Es hat eigene Maße (info.steht: breit, tief, rand – so weit
 // hinter dem Rand des Platzes beginnt es), sein Personal kommt aus world/xxl/eddebevics.js, und das Parkschild nennt es. Mit dem
 // Stand der Massagemaschine in San Francisco (wassermassage.js), dem Supermarkt in Königsbrunn (kasse.js), dem Bällebad in Leuna
-// (baellebad.js), dem Katzencafé in München (katzencafe.js) und dem Bullenring in Fort Worth (bullenring.js) ist es genauso. Alle sind
-// Erlebnisse (data-erlebnisse.js).
+// (baellebad.js), dem Katzencafé in München (katzencafe.js), dem Bullenring in Fort Worth (bullenring.js) und der Ballonwiese in
+// Warstein (ballon.js) ist es genauso. Alle sind Erlebnisse (data-erlebnisse.js).
 export const LOKALE = {
   edDebevics: { name: 'platzEdDebevics', schild: 'platzParkenEd' },
   wassermassage: { name: 'platzMassage', schild: 'platzParkenMassage' },
@@ -32,6 +32,7 @@ export const LOKALE = {
   baellebad: { name: 'platzBaellebad', schild: 'platzParkenBad' },
   katzencafe: { name: 'platzKatzencafe', schild: 'platzParkenKatze' },
   bulle: { name: 'platzBullenring', schild: 'platzParkenBulle' },
+  ballon: { name: 'platzBallon', schild: 'platzParkenBallon' },
 };
 
 /** So viel Luft bleibt rund um ein Lokal (m): Ein Sonnenschirm genau an seiner Ecke berührte es sonst (Königsbrunn). */

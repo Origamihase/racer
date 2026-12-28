@@ -1132,6 +1132,54 @@ export class Audio {
     this.musik(noten);
   }
 
+  // --- Der Heißluftballon in Warstein (data-erlebnis-ballon.js) ---
+  /**
+   * 0: Der Brenner faucht. 1: Der Korb setzt auf, nach einem Drittel einer Sekunde. 2: Mini Adams Lied, ein eigener ruhiger Takt mit ein paar
+   * hellen Tönen (höchstens eine halbe Minute). 3: Ein Eimer Wasser wird ausgekippt. 4: Es zischt, wo das Feuer den Plüsch berührt.
+   */
+  ballon(was = 0) {
+    if (!this.ready) return;
+    if (was === 1) {
+      this.noiseBurst(0.3, 0.2, { type: 'lowpass', freq: 520, slideTo: 110, when: 0.33 });
+      this.tone(115, 0.24, 'sine', 0.17, 0.33, 50);
+      // die Weide knarzt
+      for (let i = 0; i < 4; i++) this.tone(420 + 90 * (i % 2), 0.07, 'sawtooth', 0.012, 0.42 + i * 0.09, 300);
+      return;
+    }
+    if (was === 3) {
+      this.noiseBurst(1.3, 0.13, { type: 'bandpass', freq: 1500, slideTo: 620, q: 0.6, when: 0.75 });
+      for (let i = 0; i < 14; i++) this.tone(700 + 520 * ((i * 0.37) % 1), 0.06, 'sine', 0.03 * (1 - i / 18), 1.0 + i * 0.11, 380 + 300 * ((i * 0.61) % 1));
+      return;
+    }
+    if (was === 4) {
+      this.noiseBurst(1.0, 0.07, { type: 'highpass', freq: 3800, slideTo: 6500, when: 1.0 });
+      this.noiseBurst(0.12, 0.1, { type: 'bandpass', freq: 2400, slideTo: 900, when: 0.1 });
+      return;
+    }
+    if (was === 0) {
+      // erst zischt das Gas, dann faucht die Flamme, zuletzt fällt sie zusammen
+      this.noiseBurst(0.2, 0.07, { type: 'highpass', freq: 3200, when: 0 });
+      this.noiseBurst(2.3, 0.2, { type: 'lowpass', freq: 900, slideTo: 420, when: 0.08 });
+      this.noiseBurst(2.1, 0.09, { type: 'bandpass', freq: 1500, slideTo: 900, q: 0.8, when: 0.1 });
+      return;
+    }
+    const schlag = 60 / 88;
+    const hz = (n) => 220 * 2 ** (n / 12); // Halbtöne über dem a
+    const stufe = [0, -4, 3, -2];
+    const melodie = [[12, null, 15, 19, null, 15, 12, null], [12, null, 15, 20, null, 19, 15, null], [15, null, 19, 22, null, 19, 15, 12], [14, null, 17, 22, 19, null, 14, null]];
+    const noten = [];
+    for (let takt = 0; takt < 11; takt++) {
+      const t0 = takt * 4 * schlag;
+      const b = stufe[takt % 4];
+      for (const [i, n] of melodie[takt % 4].entries()) if (n !== null) noten.push(this.musikTon(t0 + (i * schlag) / 2, hz(n), schlag * 0.6, 'triangle', 0.028));
+      for (const n of [0, 7, takt % 4 === 0 ? 15 : 16]) noten.push(this.musikTon(t0, hz(b + n), schlag * 3.6, 'sine', 0.016));
+      for (const i of [0, 1.5, 2.5]) noten.push(this.musikTon(t0 + i * schlag, hz(b - 24), schlag * 0.5, 'triangle', 0.085));
+      for (const i of [1, 3]) noten.push(this.musikRauschen(t0 + i * schlag, 0.13, 0.06, 1700));
+      for (let i = 0; i < 8; i++) noten.push(this.musikRauschen(t0 + (i * schlag) / 2 + (i % 2 ? 0.045 : 0), 0.035, 0.018, 6500));
+    }
+    this.musik(noten);
+  }
+
   // --- Das Bällebad in Leuna (data-erlebnis-baellebad.js) ---
   /** Plastikbälle klackern aneinander. sprung 0: jemand wühlt darin, 1: jemand springt hinein; ab: so viele Sekunden später. */
   baelle(sprung = 0, ab = 0) {

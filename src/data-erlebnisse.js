@@ -28,14 +28,15 @@ import { KASSE_BESUCH } from './data-erlebnis-kasse.js';
 import { BAELLEBAD_BESUCH } from './data-erlebnis-baellebad.js';
 import { KATZENCAFE_BESUCH } from './data-erlebnis-katzencafe.js';
 import { BULLE_BESUCH } from './data-erlebnis-bulle.js';
+import { BALLON_BESUCH } from './data-erlebnis-ballon.js';
 
-export const ERLEBNISSE = { edDebevics: ED_DEBBIES, kinderauto: GIFHORN, wassermassage: MASSAGE_BESUCH, kasse2: KASSE_BESUCH, baellebad: BAELLEBAD_BESUCH, katzencafe: KATZENCAFE_BESUCH, bulle: BULLE_BESUCH };
+export const ERLEBNISSE = { edDebevics: ED_DEBBIES, kinderauto: GIFHORN, wassermassage: MASSAGE_BESUCH, kasse2: KASSE_BESUCH, baellebad: BAELLEBAD_BESUCH, katzencafe: KATZENCAFE_BESUCH, bulle: BULLE_BESUCH, ballon: BALLON_BESUCH };
 
 /**
  * Wo es welches gibt (Schlüssel: places[].key), das ganze Jahr: Steht in so einem Ort gerade der Weihnachtsmarkt an der Lücke, ist er
  * dort Kulisse. In der Verteilung der Läden (ladenwahl.js) zählen die Orte weiter wie vorher, sonst wählten andere Orte neu.
  */
-export const ERLEBNIS_ORTE = { Chicago: 'edDebevics', Gifhorn: 'kinderauto', 'San Francisco': 'wassermassage', Königsbrunn: 'kasse2', Leuna: 'baellebad', München: 'katzencafe', 'Fort Worth': 'bulle' };
+export const ERLEBNIS_ORTE = { Chicago: 'edDebevics', Gifhorn: 'kinderauto', 'San Francisco': 'wassermassage', Königsbrunn: 'kasse2', Leuna: 'baellebad', München: 'katzencafe', 'Fort Worth': 'bulle', Warstein: 'ballon' };
 
 /**
  * Meist gehört dem Erlebnis das Haus an der Lücke. laden: Hier steht dort etwas anderes, nur zum Anschauen (kit/platzladen-waren.js

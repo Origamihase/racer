@@ -1175,6 +1175,8 @@ export const VOICES = {
   katzenwirt: { label: 'Inhaber', pitch: 0.95, rate: 1.0 },
   // der Cowboy am Hebel in Fort Worth (data-erlebnis-bulle.js): tief und langsam
   cowboy: { label: 'Cowboy', pitch: 0.62, rate: 0.9 },
+  // der Pilot des Heißluftballons in Warstein (data-erlebnis-ballon.js): ein freundlicher Westfale, den nichts aus der Ruhe bringt
+  pilot: { label: 'Pilot', pitch: 0.86, rate: 1.05 },
   // der Hausmeister der Großfamilie (data-lafamila.js): laut und in Fahrt
   hausmeister: { label: 'Der Hausmeister der Großfamilie', pitch: 0.7, rate: 1.2 },
 };
