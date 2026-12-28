@@ -19,10 +19,20 @@ const RUECKT = 0.4;
 
 // Ed Debbie’s in Chicago (eddebevics.js) ist ein ganzes Lokal: Es hat eigene Maße (info.steht: breit, tief, rand – so weit
 // hinter dem Rand des Platzes beginnt es), sein Personal kommt aus world/xxl/eddebevics.js, und das Parkschild nennt es. Mit dem
-// Stand der Massagemaschine in San Francisco ist es genauso (wassermassage.js, world/xxl/wassermassage.js). Beide sind Erlebnisse
-// (data-erlebnisse.js).
-export const LOKALE = { edDebevics: { name: 'platzEdDebevics', schild: 'platzParkenEd' }, wassermassage: { name: 'platzMassage', schild: 'platzParkenMassage' } };
+// Stand der Massagemaschine in San Francisco (wassermassage.js), dem Supermarkt in Königsbrunn (kasse.js), dem Bällebad in Leuna
+// (baellebad.js), dem Katzencafé in München (katzencafe.js) und dem Bullenring in Fort Worth (bullenring.js) ist es genauso. Alle sind
+// Erlebnisse (data-erlebnisse.js).
+export const LOKALE = {
+  edDebevics: { name: 'platzEdDebevics', schild: 'platzParkenEd' },
+  wassermassage: { name: 'platzMassage', schild: 'platzParkenMassage' },
+  kasse2: { name: 'platzKasse', schild: 'platzParkenKasse' },
+  baellebad: { name: 'platzBaellebad', schild: 'platzParkenBad' },
+  katzencafe: { name: 'platzKatzencafe', schild: 'platzParkenKatze' },
+  bulle: { name: 'platzBullenring', schild: 'platzParkenBulle' },
+};
 
+/** So viel Luft bleibt rund um ein Lokal (m): Ein Sonnenschirm genau an seiner Ecke berührte es sonst (Königsbrunn). */
+const LUFT = 0.1;
 /** So viele Meter vor seiner Fensterfront steht nichts, auch nicht die Fangruppe (layout.js fanSpot). */
 const VOR_FENSTER = 4.5;
 
@@ -49,10 +59,11 @@ export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
   const name = lokal?.name ?? ladenBaustein(laden, bau);
   const { breit, tief, rand } = lokal ? infoOf(name).steht : { breit: BREIT, tief: TIEF, rand: 0.9 };
   const z = -(sq.u1 - tief / 2 - 0.25);
+  const luft = lokal ? LUFT : 0;
   let haus = null;
   for (let d = sq.d0 + rand + breit / 2; !haus && d + breit / 2 <= sq.d1 - 0.2; d += RUECKT) {
     const x = sx(1, d);
-    platz.weicht(x, z, breit, tief, lose);
+    platz.weicht(x, z, breit + luft, tief + luft, lose);
     haus = stelle(name, x, z, 0, lokal ? {} : { tint: wand, roof: dach });
   }
   const huetten = [];
@@ -60,7 +71,7 @@ export function planLaden(plan, { laden, bau, wand, dach, bucht }, h) {
   if (haus) huetten.push({ name, x: haus.x, z: haus.z, ry: haus.ry });
   // Vor den Fenstern bleibt frei: Man soll vom Wagen aus hineinsehen
   const fenster = haus && lokal ? [haus.x - breit / 2, haus.x + breit / 2, haus.z + tief / 2, haus.z + tief / 2 + VOR_FENSTER] : null;
-  if (fenster) platz.weicht(haus.x, haus.z + (tief + VOR_FENSTER) / 2, breit, VOR_FENSTER, (it) => it !== haus && lose(it));
+  if (fenster) platz.weicht(haus.x, haus.z + (tief + VOR_FENSTER) / 2, breit + luft, VOR_FENSTER, (it) => it !== haus && lose(it));
   if (haus && !lokal) {
     const [vx, vz] = davor(haus, 0, (DAVOR.von + DAVOR.bis) / 2);
     // (sein eigener Tresen ragt in diese Fläche)

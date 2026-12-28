@@ -31,6 +31,10 @@ const { m } = await import('../src/scenes/context.js');
 const { mkBegin, mkPlace, mkStop } = await import('../src/scenes/marktkauf.js');
 const { SZENEN } = await import('../src/scenes/erlebnis.js');
 const { ERLEBNIS_BAU } = await import('../src/world/xxl/erlebnisse.js');
+const { KASSE } = await import('../src/world/kit/kasse.js');
+const { BAD } = await import('../src/world/kit/baellebad.js');
+const { BALLEN, RING } = await import('../src/world/kit/bullenring.js');
+const { BAUM, CAFE, KISSEN, REGALE, STUEHLE, THEKE, TISCH } = await import('../src/world/kit/katzencafe.js');
 
 let fehler = 0;
 let geprueft = 0;
@@ -158,7 +162,8 @@ function besuch(key, E, [lage, tempo, stumm, vorher], n, nimmt, start) {
     ok(Math.abs(100 - g.money - summe) < 1e-9 && (g.breakdown[E.posten] ?? 0) === (summe ? -summe : 0) && !g.breakdown.Mitleidskäufe && !g.gags.mitleid.n && g.save.erlebnisse[key] === n + 1, `${wo}: ${100 - g.money} € statt ${summe}, Abrechnung ${JSON.stringify(g.breakdown)}, ${g.save.erlebnisse[key]} Besuche`);
     ok(log.toast.filter((x) => x.key === 'mitleid').map((x) => x.text).join('|') === kauf.map((z) => z.t).join('|'), `${wo}: Am Rand steht ${log.toast.filter((x) => x.key === 'mitleid').map((x) => x.text)}`);
     // Musik und Geräusche: Was er einschaltet, ist danach aus
-    const tonSoll = D.flatMap((a) => a.schritte).filter((s) => s.ton).map((s) => s.ton.join());
+    // (das Klingeln der Kasse zählt parkluecke.mjs schon bei den Zahlungen)
+    const tonSoll = D.flatMap((a) => a.schritte).filter((s) => s.ton && s.ton[0] !== 'kasse').map((s) => s.ton.join());
     ok(toene.map((x) => x.join()).filter((x) => tonSoll.includes(x)).length >= tonSoll.length && toene.at(-1)?.[0] === 'stopMusik', `${wo}: Töne ${toene.join(' | ')}`);
     ok(log.welt.filter((x) => x[0] === 'hold').length === 1 && log.welt.filter((x) => x === 'release').length === 1 && g.player.gear === 'D', `${wo}: Der Wagen steht danach noch`);
     ok(!log.toast.some((x) => x.key === 'marktkauf' && x.t > beginn.weg), `${wo}: Nach dem Besuch lädt der Rand noch einmal ein`);
@@ -218,6 +223,58 @@ const BILD = {
     dinge: (suche) => ({ karte: suche('LIVE-Kreditkarte'), empoert: suche('Zerknülltes Papier') }),
     dazu: folieDicht,
     bleibt: ['mitarbeiterin'],
+  },
+  kasse2: {
+    festes: (plan) => {
+      const { x, z, ry } = plan.markt.huetten[0];
+      return [['platzKasse', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
+    },
+    koepfe: (ort) => ({ kunde: [ort.er.fig, 1.48] }),
+    dinge: (suche) => ({ pomelo: suche('Pomelo'), gurke: suche('Gurke'), dose: suche('Makrelenfilet'), treue: suche('Treuepunkte'), wein: suche('Wein'), schuettet: suche('Münzberg'), pause: suche('PAUSE'), sagt: suche('Mikrofon'), rechnet: suche('Getränkekasten') }),
+    dazu: warenOrdnung,
+    bleibt: ['kunde'],
+  },
+  baellebad: {
+    festes: (plan) => {
+      const { x, z, ry } = plan.markt.huetten[0];
+      return [['platzBaellebad', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
+    },
+    koepfe: (ort) => ({ baellemeister: [ort.meister.fig, 1.5], kunde: [ort.gast.fig, 1.5] }),
+    dinge: () => ({}),
+    dazu: baelleOrdnung,
+    bleibt: ['baellemeister', 'kunde'],
+  },
+  katzencafe: {
+    festes: (plan) => {
+      const { x, z, ry } = plan.markt.huetten[0];
+      return [['platzKatzencafe', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
+    },
+    koepfe: (ort) => ({ katzenwirt: [ort.wirt.fig, 1.55] }),
+    dinge: (suche) => ({
+      besetzt: suche('Katze rot'), bittet: suche('Katze rot'), raeumt: suche('Katze rot'), schnuppert: suche('Katze rot'), erklaert: suche('Katze rot'), gebueckt: suche('Katze rot'), strahlt: suche('Katze rot'), klaut: suche('Katze rot'),
+      kommtRunter: suche('Katze schwarz'), frisst: suche('Katze grau'), aua: suche('Katze grau'), gurkeLiegt: suche('gurke'), gurkeSchlaeft: suche('Katze grau'), yogaKatze: suche('Katze grau'), spiegelt: suche('Katze grau'), wagenKatze: suche('Katze tiger'),
+      serviert: suche('tasse'), heimlich: suche('tasse'), pause: suche('dose'), wagenRollt: suche('Kinderwagen'),
+    }),
+    dazu: katzenOrdnung,
+    // (eine Katze darf ihm vor dem Bauch sitzen, aber nicht vor den Augen)
+    davor: (ort) => Object.values(ort.katzen).map((k) => k.root),
+    bleibt: ['katzenwirt'],
+  },
+  bulle: {
+    festes: (plan) => {
+      const { x, z, ry } = plan.markt.huetten[0];
+      return [['platzBullenring', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
+    },
+    koepfe: (ort) => ({ cowboy: [ort.cowboy.fig, 1.6] }),
+    dinge: (suche) => ({
+      begruesst: suche('Hut amerika'), hut: suche('Hut amerika'), dankt: suche('Hut amerika'), wirftHut: suche('Hut amerika'),
+      mustert: suche('Kopf'), klopft: suche('Kopf'), klammert: suche('Kopf'), huepft: suche('Rumpf'), haengt: suche('Rumpf'), breit: suche('Kopf'), erschrickt: suche('Kopf'),
+      stapel: suche('stapel'), unterschreibt: suche('stift'), suchtHut: suche('Hut neutral'), zuschaut: suche('Cowboy'),
+    }),
+    dazu: bullenOrdnung,
+    // (der Kopf mit den Hörnern darf ihm vor dem Bauch sein, aber nicht vor den Augen)
+    davor: (ort) => [ort.bulle.root],
+    bleibt: ['cowboy'],
   },
 };
 /**
@@ -306,6 +363,159 @@ function folieDicht(ort, adam, tut, was) {
   // (fliegt einer gegen den Buckel daneben, ist er dahinter nicht zu sehen: Das darf nur selten sein)
   ok(tropfen.alle > 0 && tropfen.tief < tropfen.alle * 0.12, `${was}: ${tropfen.tief} von ${tropfen.alle} Tropfen fliegen unter die Folie`);
 }
+/**
+ * An der Kasse liegt alles, wie es liegen kann: Keine Ware steckt im Tresen, in der Kasse oder in einer anderen, sobald sie zur Ruhe
+ * gekommen ist. Der Kassenbon wächst beim Storno bis auf den Boden und führt nie durch den Tresen.
+ */
+function warenOrdnung(ort, adam, tut, was) {
+  const p = new THREE.Vector3();
+  const ruht = [];
+  ort.group.traverse((o) => {
+    if (!['Milch', 'Brot', 'Nudeln', 'Pomelo', 'Gurke', 'Makrelenfilet', 'Wein', 'Wasserflasche', 'Getränkekasten', 'Warentrenner'].includes(o.name) || !o.visible) return;
+    o.updateMatrixWorld(true);
+    // (im Rahmen des Markts: die Ecken des Dings von oben gesehen)
+    const kasten = new THREE.Box3();
+    o.traverse((q) => {
+      if (q.geometry) kasten.union(new THREE.Box3().setFromBufferAttribute(q.geometry.attributes.position));
+    });
+    const ecken = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, c]) => {
+      ort.group.worldToLocal(o.localToWorld(p.set(a ? kasten.max.x : kasten.min.x, 0, c ? kasten.max.z : kasten.min.z)));
+      return [p.x, p.z];
+    });
+    const unten = o.position.y;
+    const wer = { name: o.name, ecken, unten, oben: unten + kasten.max.y };
+    const drauf = ecken.some(([x, z]) => x > KASSE.x0 && x < KASSE.x1 && z > KASSE.z - KASSE.t / 2 && z < KASSE.z + KASSE.t / 2);
+    ok(!drauf || unten > KASSE.oben - 0.012 || tut === 'weg', `${was}: ${o.name} steckt ${((KASSE.oben - unten) * 100).toFixed(1)} cm im Tresen`);
+    // (in der Hand kippt manches)
+    if (Math.abs(o.rotation.x) < 0.01 && !(tut === 'weg' && o.name === 'Wein')) ruht.push(wer);
+  });
+  // die Kasse mit Bildschirm und Drucker steht fest
+  ruht.push({ name: 'Kasse', ecken: [[-0.86, -0.14], [-0.6, -0.14], [-0.6, 0.06], [-0.86, 0.06]], unten: KASSE.oben, oben: 9 }, { name: 'Drucker', ecken: [[-1.0, -0.13], [-0.86, -0.13], [-0.86, 0.04], [-1.0, 0.04]], unten: KASSE.oben, oben: KASSE.oben + 0.12 });
+  if (['legt', 'scannt', 'rast', 'makrele', 'einsortiert'].includes(tut) || / nach (0|1\.[0-3])/.test(was)) return;
+  for (const [i, a] of ruht.entries()) {
+    for (const b of ruht.slice(0, i)) {
+      const hoch = Math.min(a.oben, b.oben) - Math.max(a.unten, b.unten);
+      const tief = Math.min(hoch, ueberlappt(a.ecken, b.ecken));
+      ok(tief < 0.025, `${was}: ${a.name} steckt ${(tief * 100).toFixed(1)} cm in ${b.name}`);
+    }
+  }
+  const bon = ort.group.getObjectByName('Kassenbon').geometry.attributes.position.array;
+  let innen = 0;
+  let unten = 9;
+  for (let i = 0; i < bon.length; i += 3) {
+    unten = Math.min(unten, bon[i + 1]);
+    if (bon[i + 1] < KASSE.oben - 0.002 && bon[i + 1] > KASSE.boden && bon[i + 2] < KASSE.z + KASSE.t / 2) innen++;
+  }
+  ok(!innen && unten > KASSE.boden, `${was}: Der Kassenbon führt durch den Tresen (${innen} Ecken) oder den Boden (${unten.toFixed(2)} m)`);
+}
+/**
+ * Im Katzencafé steht jede Katze auf etwas (außer sie springt, wird getragen oder liegt im Kinderwagen), keine steckt in einer anderen
+ * oder in Mini Adam, und auf seiner Schulter liegt sie an ihm.
+ */
+function katzenOrdnung(ort, adam, tut, was) {
+  const da = Object.entries(ort.katzen).filter(([, k]) => k.root.visible).map(([name, k]) => ({ name, wie: k.wie, p: k.root.position }));
+  const flaechen = [CAFE.boden, TISCH.y, THEKE.y, KISSEN.y, BAUM.y, STUEHLE[0].y, ...REGALE.map((r) => r.y)];
+  const getragen = ['uebergabe', 'gebueckt', 'beruhigt', 'fragtNach', 'richtetAuf', 'strahlt'].includes(tut) ? 'rot' : /^wagen/.test(tut) ? 'tiger' : null;
+  const [ax, ay, az] = adam.position.toArray();
+  for (const [i, { name, wie, p }] of da.entries()) {
+    if (name === getragen || wie === 'steht') continue;
+    const luft = Math.min(...flaechen.map((y) => Math.abs(p.y - y)));
+    ok(luft < 0.02, `${was}: Die Katze ${name} schwebt ${(luft * 100).toFixed(0)} cm`);
+    ok(Math.hypot(p.x - ax, p.z - az) > 0.27 || p.y > ay + 1 || p.y + 0.4 < ay, `${was}: Die Katze ${name} steckt in Mini Adam`);
+    for (const { name: n, p: q } of da.slice(i + 1)) ok(n === getragen || p.distanceTo(q) > 0.27, `${was}: Die Katzen ${name} und ${n} stecken ineinander`);
+  }
+  if (['gebueckt', 'beruhigt', 'fragtNach', 'strahlt'].includes(tut)) {
+    const hals = adam.localToWorld(new THREE.Vector3(0, 0.5, 0));
+    ort.group.worldToLocal(hals);
+    const weit = hals.distanceTo(ort.katzen.rot.root.position);
+    ok(weit > 0.12 && weit < 0.32, `${was}: Die Katze liegt ${(weit * 100).toFixed(0)} cm neben seinem Hals`);
+  }
+}
+/**
+ * Beim Bullenreiten hat jeder Hut genau einen Platz: Auf jedem Kopf sitzt höchstens einer, der fliegende landet auf dem Bullen und bleibt dort bis zum
+ * nächsten Besuch. Wer oben sitzt, sitzt auf der Decke und nicht im Bullen, und wer gefallen ist, liegt auf der Matte im Ring.
+ */
+function bullenOrdnung(ort, adam, tut, was) {
+  const huete = Object.entries(ort.huete).filter(([, h]) => h.visible);
+  const kopf = adam.getObjectByName('head');
+  const auf = { adam: huete.filter(([, h]) => h.parent === kopf), bulle: huete.filter(([, h]) => h.parent === ort.bulle.kopf), cowboy: huete.filter(([n]) => ort.traegt(n) === 'cowboy') };
+  ok(auf.adam.length <= 1 && auf.bulle.length <= 1 && auf.cowboy.length === 1, `${was}: Hüte ${JSON.stringify(Object.fromEntries(Object.entries(auf).map(([w, l]) => [w, l.map(([n]) => n)])))}`);
+  const ohne = ['dankt', 'hand', 'erklaert', 'stolz', 'breit', 'ohneHut', 'staunt', 'einsicht', 'unschluessig'].includes(tut);
+  ok(ohne ? auf.bulle.length === 1 && !auf.adam.length : tut === 'sturz' || tut === 'setztAuf' || tut === 'wirftHut' || auf.adam.length === 1, `${was}: Auf Mini Adams Kopf ${auf.adam.length}, auf dem des Bullen ${auf.bulle.length} Hüte`);
+  const sitz = ort.bulle.leib.worldToLocal(adam.localToWorld(new THREE.Vector3(0, 0.155, 0)));
+  if (['sucht', 'klammert', 'huepft', 'freihaendig', 'langsam', 'haengt', 'ueberrascht'].includes(tut)) {
+    const r = Math.hypot(sitz.x, sitz.y);
+    ok(r > 0.24 && r < 0.6 && Math.abs(sitz.z) < 0.3, `${was}: Er sitzt ${r.toFixed(2)} m über der Mitte des Bullen, ${sitz.z.toFixed(2)} m vor ihr`);
+  }
+  if (tut === 'dankt') {
+    const p = adam.position;
+    const kopfda = ort.group.worldToLocal(kopf.localToWorld(new THREE.Vector3(0, 0.15, 0)));
+    for (const [wer, q] of [['Rumpf', p], ['Kopf', kopfda]]) ok(Math.hypot(q.x - RING.x, q.z - RING.z) < RING.r && q.y > RING.matte && q.y < 0.6, `${was}: Sein ${wer} liegt nicht auf der Matte (${q.x.toFixed(2)}, ${q.y.toFixed(2)}, ${q.z.toFixed(2)})`);
+  }
+  if (tut === 'unterschreibt') {
+    const q = ort.sachen.stift.position;
+    ok(Math.abs(q.y - RING.boden - BALLEN.h) < 0.03 && Math.abs(q.x - BALLEN.x) < BALLEN.b / 2 && Math.abs(q.z - BALLEN.z) < BALLEN.t / 2, `${was}: Der Stift schreibt nicht auf dem Heuballen`);
+  }
+}
+/**
+ * Im Bällebad bleibt jeder Ball in seinem Becken (nur im Flug ist er höher), keiner steckt in jemandem, und die Bälle schließen sich: Nirgends
+ * ist ein Loch, durch das man den Boden sieht. Sortiert liegt in jeder Ecke nur eine Farbe, die fünfte in der Mitte.
+ */
+function baelleOrdnung(ort, adam, tut, was) {
+  const orte = ort.baelle.orte();
+  const oben = orte.filter((b) => !b.lage);
+  const { r } = BAD;
+  const drin = orte.filter(({ becken, ort: [x, , z] }) => {
+    const B = BAD[becken];
+    return x > B.x0 + r - 1e-3 && x < B.x1 - r + 1e-3 && z > B.z0 + r - 1e-3 && z < B.z1 - r + 1e-3;
+  });
+  const fliegt = ['springt', 'dreht', 'gastSpringt', 'schiesstHoch', 'steigt'].includes(tut);
+  ok(fliegt || drin.length === orte.length, `${was}: ${orte.length - drin.length} Bälle liegen außerhalb ihres Beckens`);
+  if (fliegt || / nach 0\./.test(was)) return;
+  const hoch = Math.max(...oben.map((b) => b.ort[1] - BAD[b.becken].y));
+  ok(hoch < 0.16, `${was}: Ein Ball schwebt ${(hoch * 100).toFixed(0)} cm über den anderen`);
+  const p = new THREE.Vector3();
+  const wer = [adam.getObjectByName('torso') ?? adam, ort.meister.fig, ort.gast.fig].map((o) => ort.group.worldToLocal(o.getWorldPosition(p)).toArray());
+  // (von oben gesehen: So nah kommt einem kein Ball, der auf der Oberfläche liegt)
+  for (const [i, [kx, ky, kz]] of wer.entries()) {
+    const B = [BAD.gross, BAD.klein].find((q) => kx > q.x0 && kx < q.x1 && kz > q.z0 && kz < q.z1);
+    if (!B || ky > B.y - 0.1 || (i === 0 && ky < -0.15) || tut === 'sortiert') continue;
+    const nah = Math.min(...oben.map((b) => Math.hypot(b.ort[0] - kx, b.ort[2] - kz)));
+    ok(nah > 0.12 && nah < 0.34, `${was}: Der nächste Ball ist ${(nah * 100).toFixed(0)} cm neben der Mitte von ${['Mini Adam', 'Bällemeister', 'Gast'][i]}`);
+  }
+  // (beim Sortieren rollt erst die obere Lage, dann die untere: Es zählt, dass überall eine von beiden liegt)
+  const deckt = tut === 'sortiert' ? orte : oben;
+  let loch = 0;
+  for (const B of [BAD.gross, BAD.klein]) {
+    for (let x = B.x0 + r; x < B.x1 - r; x += 0.05) {
+      for (let z = B.z0 + r; z < B.z1 - r; z += 0.05) {
+        if (wer.some(([kx, , kz]) => Math.hypot(x - kx, z - kz) < 0.45)) continue;
+        loch = Math.max(loch, Math.min(...deckt.map((b) => Math.hypot(b.ort[0] - x, b.ort[2] - z))));
+      }
+    }
+  }
+  ok(loch < 0.095, `${was}: Zwischen den Bällen klafft ein Loch, ${(loch * 100).toFixed(1)} cm bis zum nächsten`);
+  if (!['zweifelt', 'zaehlt'].includes(tut)) return;
+  const { x0, x1, z0, z1 } = BAD.gross;
+  const farben = [[x0, z0], [x1, z0], [x0, z1], [x1, z1], [(x0 + x1) / 2 + 0.05, (z0 + z1) / 2]].map(([x, z]) => {
+    const hier = oben.filter((b) => b.becken === 'gross' && Math.hypot(b.ort[0] - x, b.ort[2] - z) < 0.4);
+    return new Set(hier.map((b) => b.farbe));
+  });
+  ok(farben.every((f, i) => f.size === 1 || i === 4) && new Set(farben.slice(0, 4).map((f) => [...f][0])).size === 4 && farben[4].has(4), `${was}: In den Ecken und der Mitte liegen ${farben.map((f) => [...f].join('+'))}`);
+}
+/** So weit überlappen sich zwei Vierecke (von oben gesehen), 0: gar nicht. */
+function ueberlappt(a, b) {
+  let weit = 9;
+  for (const v of [a, b]) {
+    for (let i = 0; i < 2; i++) {
+      const [dx, dz] = [v[i + 1][0] - v[i][0], v[i + 1][1] - v[i][1]];
+      const l = Math.hypot(dx, dz);
+      const [A, B] = [a, b].map((e) => e.map(([x, z]) => (x * dx + z * dz) / l));
+      weit = Math.min(weit, Math.max(0, Math.min(Math.max(...A), Math.max(...B)) - Math.max(Math.min(...A), Math.min(...B))));
+    }
+  }
+  return weit;
+}
 const FENSTER = [['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180]];
 const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
@@ -342,6 +552,18 @@ for (const [key, E] of NEUE) {
     strahl.near = 0.02;
     strahl.far = auge.distanceTo(p) - 0.1;
     return strahl.intersectObjects(raum, false).length > 0;
+  };
+  /** Von Nase und Augen verdeckt höchstens eins jemand, der gerade davor sitzt. */
+  const gesicht = (kopf) => {
+    const vorn = B0.davor?.(ort).filter((o) => o.visible) ?? [];
+    auge.setFromMatrixPosition(m.camera.matrixWorld);
+    return [[0, 0.17, 0.2], [-0.075, 0.24, 0.16], [0.075, 0.24, 0.16]].filter((o) => {
+      const p = kopf.localToWorld(new THREE.Vector3(...o));
+      strahl.set(auge, p.clone().sub(auge).normalize());
+      strahl.near = 0.02;
+      strahl.far = auge.distanceTo(p) - 0.05;
+      return strahl.intersectObjects(vorn, true).length === 0;
+    }).length > 1;
   };
   const gesehen = new Set();
   const viele = Math.max(...Object.values(E.wahlen).map((w) => w.dinge.length));
@@ -420,6 +642,7 @@ for (const [key, E] of NEUE) {
           ok(s.w === 'adam' || koepfe[s.w][0].visible, `${was}: ${s.w} ist nicht da`);
         }
         if (R.phase === 'wahl') zeigt('adam', kopf('adam'));
+        if (R.phase === 'wahl' || s?.w === 'adam') ok(gesicht(kopfAdam), `${was}: Mini Adams Gesicht ist verdeckt`);
         const ding = dinge[s?.tut ?? R.phase];
         if (ding && wann === 2) {
           const o = ding();

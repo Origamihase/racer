@@ -12,6 +12,10 @@ import { BACKSTEIN } from '../../curve.js';
 import { LICHT, leuchtschrift } from './leuchtschrift.js';
 import { edDebevics } from './eddebevics.js';
 import { massageZeichen, wassermassage } from './wassermassage.js';
+import { kasse2, kasseZeichen } from './kasse.js';
+import { baellebad, badZeichen } from './baellebad.js';
+import { katzencafe, katzenZeichen } from './katzencafe.js';
+import { bullenZeichen, bullenring } from './bullenring.js';
 import { ARTEN, LADEN, REGAL, REGAL_Z, TAFEL, rund } from './platzladen-waren.js';
 
 const TAU = Math.PI * 2;
@@ -292,6 +296,14 @@ export function platzladen(prop) {
   }
   prop('platzParken', 'market', (b) => parkschild(b));
   prop('platzParkenMassage', 'market', (b) => parkschild(b, massageZeichen));
+  prop('platzParkenKasse', 'market', (b) => parkschild(b, kasseZeichen));
+  prop('platzParkenBad', 'market', (b) => parkschild(b, badZeichen));
+  prop('platzParkenKatze', 'market', (b) => parkschild(b, katzenZeichen));
+  prop('platzParkenBulle', 'market', (b) => parkschild(b, bullenZeichen));
   edDebevics(prop);
   wassermassage(prop);
+  kasse2(prop);
+  baellebad(prop);
+  katzencafe(prop);
+  bullenring(prop);
 }

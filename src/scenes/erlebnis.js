@@ -26,9 +26,13 @@ import { engesFeld, insFreie, insMittelfeld } from './freiblick.js';
 import { ED_SZENE } from './eddebevics.js';
 import { GIFHORN_SZENE } from './gifhorn.js';
 import { MASSAGE_SZENE } from './massage.js';
+import { KASSE_SZENE } from './kasse.js';
+import { BAELLEBAD_SZENE } from './baellebad.js';
+import { KATZENCAFE_SZENE } from './katzencafe.js';
+import { BULLE_SZENE } from './bulle.js';
 
 /** Je Erlebnis (data-erlebnisse.js) seine Szene. */
-export const SZENEN = { edDebevics: ED_SZENE, kinderauto: GIFHORN_SZENE, wassermassage: MASSAGE_SZENE };
+export const SZENEN = { edDebevics: ED_SZENE, kinderauto: GIFHORN_SZENE, wassermassage: MASSAGE_SZENE, kasse2: KASSE_SZENE, baellebad: BAELLEBAD_SZENE, katzencafe: KATZENCAFE_SZENE, bulle: BULLE_SZENE };
 
 // szene: die laufende, rahmen: je Szene ihr Rahmen, ort: was towns.js gebaut hat, schritt: der zuletzt begonnene, warm: Im Dunkeln war
 // schon alles zu sehen, shot, shotT: Einstellung und seit wann, leuchte: wie weit und breit die des Wagens sonst scheint

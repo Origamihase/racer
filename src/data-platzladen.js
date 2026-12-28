@@ -49,7 +49,6 @@ export const LADEN_ORTE = {
   Miami: { laden: 'shopCafe', t: ['ein Baumgetränk'] },
   Dortmund: { laden: 'shopKiosk', t: ['eine gemischte Tüte'] },
   Dettenheim: { laden: 'shopKiosk', t: ['ein warmes Trinkpäckchen'] },
-  'München': { laden: 'shopKiosk', t: ['indische Kekse'] },
   'Frankfurt am Main': { laden: 'shopBooks', t: ['einen lustigen Krimi'] },
   Ravensburg: { laden: 'shopFlowers', t: ['eine Blume ohne Topf'] },
   Bern: { laden: 'shopToys', t: ['zwei Sammelkarten', 'eine Okarina'] },

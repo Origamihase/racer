@@ -1,5 +1,7 @@
-// Was die Szenen der Erlebnisse (erlebnis.js) gemeinsam brauchen: Mini Adams Hände, wer gerade redet, und seit wann ein Schritt läuft.
+// Was die Szenen der Erlebnisse (erlebnis.js) gemeinsam brauchen: Mini Adams Hände und die der Leute dort, wer gerade redet, und seit wann
+// ein Schritt läuft.
 import * as THREE from 'three';
+import * as HA from '../world/kit/haltung.js';
 import { smoothstep } from '../util.js';
 import { m } from './context.js';
 
@@ -16,6 +18,15 @@ export const greiftZu = (h, k, x, y, z, px, py, pz) => {
   h.palm.lerp(ZIEL.set(px, py, pz), k).normalize();
 };
 const ZIEL = new THREE.Vector3();
+/** Eine Hand (seite 1 links, −1 rechts) von jemandem dort (wer: { fig, K }) geht im Anteil w zu einem Punkt der Szene. */
+export function reicht(h, wer, seite, [x, y, z], w) {
+  const { K, fig } = wer;
+  const [dx, dz] = [x - fig.position.x, z - fig.position.z];
+  const [s, c] = [Math.sin(fig.rotation.y), Math.cos(fig.rotation.y)];
+  const a = [(seite * (dx * c - dz * s) - K.schulterX) / K.arm, (y - fig.position.y - K.yS) / K.arm, (dx * s + dz * c) / K.arm];
+  const l = Math.max(1, Math.hypot(...a) / 0.96);
+  HA.hand(h, seite, a[0] / l, a[1] / l, a[2] / l, 0.7, -0.75, -0.2, w);
+}
 
 /** Seit wie vielen Sekunden läuft der Schritt? */
 export const lauf = (R) => m.game.t - R.seit;

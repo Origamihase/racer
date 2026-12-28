@@ -6,9 +6,17 @@
 import { edDebevicsRaten } from './eddebevics.js';
 import { kinderautoRaten } from './kinderauto.js';
 import { wassermassageRaten } from './wassermassage.js';
+import { kasseRaten } from './kasse.js';
+import { baellebadRaten } from './baellebad.js';
+import { katzencafeRaten } from './katzencafe.js';
+import { bullenringRaten } from './bullenring.js';
 
 export const ERLEBNIS_BAU = {
   edDebevics: (kit, plan) => edDebevicsRaten(kit, plan.markt.huetten[0]),
   kinderauto: kinderautoRaten,
   wassermassage: (kit, plan, it, grad) => wassermassageRaten(kit, plan.markt.huetten[0], grad),
+  kasse2: (kit, plan, it, grad) => kasseRaten(kit, plan.markt.huetten[0], grad),
+  baellebad: (kit, plan) => baellebadRaten(kit, plan.markt.huetten[0]),
+  katzencafe: (kit, plan) => katzencafeRaten(kit, plan.markt.huetten[0]),
+  bulle: (kit, plan) => bullenringRaten(kit, plan.markt.huetten[0]),
 };

@@ -110,8 +110,24 @@ export async function messeLaeden() {
   const { MASSAGE } = await import('../../src/world/kit/wassermassage.js');
   const blende = [MASSAGE.h + 0.22, 2.05, 0.1, MASSAGE.d / 2 + 0.1];
   ladenTafeln.set('platzMassage', { tafel: blende, dach: blende });
+  // Königsbrunn: ebenso SUPERMARKT
+  const { KASSE } = await import('../../src/world/kit/kasse.js');
+  const name = [KASSE.h + 0.33, 1.9, 0.18, KASSE.d / 2 + 0.05];
+  ladenTafeln.set('platzKasse', { tafel: name, dach: name });
+  // Leuna: ebenso BÄLLEBAD
+  const { BAD } = await import('../../src/world/kit/baellebad.js');
+  const bunt = [BAD.h + 0.32, 1.9, 0.18, BAD.d / 2 + 0.05];
+  ladenTafeln.set('platzBaellebad', { tafel: bunt, dach: bunt });
+  // München: ebenso KATZENCAFÉ
+  const { CAFE } = await import('../../src/world/kit/katzencafe.js');
+  const katze = [CAFE.h + 0.31, 1.8, 0.17, CAFE.d / 2 + 0.05];
+  ladenTafeln.set('platzKatzencafe', { tafel: katze, dach: katze });
+  // Fort Worth: BULL RIDING über dem Tor
+  const { RING } = await import('../../src/world/kit/bullenring.js');
+  const tor = [RING.h + 0.34, 2.0, 0.17, RING.d / 2 - 0.02];
+  ladenTafeln.set('platzBullenring', { tafel: tor, dach: tor });
   platzladen((name, typ, bauen, opt) => {
-    if (/^platz(Parken|EdDebevics|Massage)/.test(name)) return;
+    if (/^platz(Parken|EdDebevics|Massage|Kasse|Baellebad|Katzencafe|Bullenring)/.test(name)) return;
     const art = ARTEN[name.slice(5, name.indexOf('@'))];
     const b = new Bau();
     const [w, h] = art.schild ? [art.schild[1], art.schild[1] / atlasAspect(art.schild[0])] : [TAFEL.w, 0.42];

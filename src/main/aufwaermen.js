@@ -106,6 +106,15 @@ export function warmPrograms() {
   fest.frustumCulled = false;
   fest.position.set(0, -50, 0);
   warmGroup.add(fest);
+  // und glänzende Teile, jedes in seiner eigenen Farbe: die Bälle in Leuna (xxl/baellebad.js). Sonst entstünde ihr
+  // Programm erst, wenn der Ort in Sicht kommt oder der Besuch beginnt (Szenen-Probe, 28.12.2026)
+  const glanz = new THREE.InstancedMesh(haus.geometry, cityKit().core.glossy, 1);
+  glanz.setMatrixAt(0, new THREE.Matrix4());
+  glanz.setColorAt(0, new THREE.Color(1, 1, 1));
+  glanz.receiveShadow = true;
+  glanz.frustumCulled = false;
+  glanz.position.set(0, -50, 0);
+  warmGroup.add(glanz);
   // der Regenbogen einer Folge BrunnenTV (Audit 9, Befund LF3, 16.12.2026): Jede Folge baut ihn mit eigenem Material
   // und gibt es an ihrem Ende frei, three.js mit ihm sein Programm – es entstand in jeder Folge mit Regenbogen neu,
   // mitten in der Kamerafahrt. Das Material dieses Musters bleibt (wie das ausgestanzte der Schattenwerfer): So behält
@@ -188,6 +197,7 @@ export function warmPrograms() {
   haus.geometry.dispose();
   haus.dispose();
   fest.dispose();
+  glanz.dispose();
   schatten.dispose();
   scenery.warmDone(warmScenery);
   pickups.warmDone(warmPickup);

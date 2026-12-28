@@ -5,8 +5,8 @@
 //
 //   npm run szenen                       (braucht docs/game.js: npm run build)
 //   npm run szenen -- --bilder ORDNER    legt die Bilder ab (Kontaktbögen je Szene und je Brunnenart)
-//   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter, nacht, markt, ed, gifhorn, massage (mit
-//                                        Komma mehrere); szenen: alles bis markt, erlebnisse: die Besuche danach
+//   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter, nacht, markt, ed, gifhorn, massage, kasse,
+//                                        baellebad, katzen, bulle (mit Komma mehrere); szenen: alles bis markt, erlebnisse: die Besuche danach
 //
 // Geprüft wird, im echten Spiel (Licht, Schatten, Shader, Kameras der Szenen):
 // 1. BrunnenTV am Ziel (Gelnhausen, Regenbogen erzwungen): Die Folge beginnt, wenn der Wagen am Brunnen hält; der Brunnen
@@ -29,7 +29,8 @@
 // 7. Weihnachtsmarkt (20. Dezember, Frankfurt am Main): Nach BrunnenTV Sport läuft der Mitleidskauf vom
 //    Einparken bis zum Ausparken. Seine Bilder zeigen etwas, und Mini Adam mit seinen Kisten ist in jeder Einstellung zu
 //    sehen, beim Bezahlen und beim Zeigen groß. Gegenprobe im Lauf: dasselbe Bild ohne ihn. Danach darf der Wagen weiter.
-// 8. Erlebnisse an der Parklücke (Ed Debbie’s in Chicago, das Kinderauto in Gifhorn, die Wassermassage in San Francisco): je ein
+// 8. Erlebnisse an der Parklücke (Ed Debbie’s in Chicago, das Kinderauto in Gifhorn, die Wassermassage in San Francisco, Kasse 2 in Königsbrunn, das
+//    Bällebad in Leuna): je ein
 //    ganzer Besuch, die Sätze vorgespult, vom Einparken bis zum Ausparken. Mini Adam und seine Sachen sind im Bild (Gegenprobe:
 //    dasselbe Bild ohne sie), die Tafel steht nur bei der Entscheidung am Rand, und kein Shader entsteht erst dort.
 // In jeder Szene darf das Bild beim Kameraschnitt dunkel werden, höchstens eine Sekunde am Stück.
@@ -872,6 +873,26 @@ const BESUCHE = {
   massage: {
     name: 'Wassermassage', ort: 'San Francisco', laden: 'wassermassage', rahmen: 'Die Wassermassage: Besuch', tasten: 2, posten: 'Wassermassage', euro: -30,
     folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { zeigt: 0.015, stark: 0.08, kitzelt: 0.09, karte: 0.04, wahl: 0.015 }, lang: {},
+  },
+  // (die Kasse kostet nichts: Er arbeitet dort)
+  kasse: {
+    name: 'Kasse 2', ort: 'Königsbrunn', laden: 'kasse2', rahmen: 'Kasse 2: Besuch', tasten: 2, posten: 'Mitleidskäufe', euro: undefined,
+    folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { bereit: 0.004, pomelo: 0.08, rechnet: 0.05, treue: 0.08, wahl: 0.015 }, lang: {},
+  },
+  // (der Eintritt ist geschenkt)
+  baellebad: {
+    name: 'Bällebad', ort: 'Leuna', laden: 'baellebad', rahmen: 'Das Bällebad: Besuch', tasten: 2, posten: 'Mitleidskäufe', euro: undefined,
+    folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { begruesst: 0.006, wirft: 0.08, tastet: 0.02, umarmt: 0.04, wahl: 0.015 }, lang: {},
+  },
+  // (Kuchen und Schokolade waren geschenkt)
+  katzen: {
+    name: 'Katzencafé', ort: 'München', laden: 'katzencafe', rahmen: 'Das Katzencafé: Besuch', tasten: 1, posten: 'Mitleidskäufe', euro: undefined,
+    folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { bittet: 0.02, schnuppert: 0.03, gebueckt: 0.03, strahlt: 0.05, wahl: 0.015 }, lang: {},
+  },
+  // (den Hut haben die Zuschauer bezahlt, und was der Ritt gekostet hat, sagt das Video nicht)
+  bulle: {
+    name: 'Bullenreiten', ort: 'Fort Worth', laden: 'bulle', rahmen: 'Der Bulle: Besuch', tasten: 1, posten: 'Mitleidskäufe', euro: undefined,
+    folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { hut: 0.03, unterschreibt: 0.03, freihaendig: 0.03, sturz: 0.008, hand: 0.03, wahl: 0.015 }, lang: {},
   },
 };
 async function besuch({ name: wer, ort, laden: soll, rahmen, tasten, posten, euro, folge, groesse, lang }) {
