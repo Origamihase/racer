@@ -339,7 +339,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   const { Raten } = await import('../src/world/xxl/raten.js');
   const { cityCore } = await import('../src/world/kit/citycore.js');
   const matt = new THREE.MeshBasicMaterial();
-  const bau = new Anschluesse({ raten: new Raten(), mats: { asphalt: matt, asphaltUnder: matt, grass: matt, mark: matt, rail: matt } });
+  const bau = new Anschluesse({ raten: new Raten(), mats: { asphalt: matt, asphaltUnder: matt, grass: matt, mark: matt, yellow: matt, rail: matt } });
   const orte = {};
   for (const e of graph.edges) for (const de of [e.i * 2, e.i * 2 + 1]) {
     if (graph.deKind(de) !== 'ab') continue;

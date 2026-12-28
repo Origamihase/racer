@@ -171,7 +171,14 @@ const { Raten } = await import('../src/world/xxl/raten.js');
 const { flaechen, blick, verkehrt } = await import('./lib/ebenen.mjs');
 const stoff = (side) => new THREE.MeshBasicMaterial({ side });
 const eins = stoff(THREE.FrontSide);
-const bau = new Anschluesse({ raten: new Raten(), mats: { asphalt: eins, asphaltUnder: eins, grass: eins, mark: eins, rail: stoff(THREE.DoubleSide) } });
+const gelb = stoff(THREE.FrontSide);
+const bau = new Anschluesse({ raten: new Raten(), mats: { asphalt: eins, asphaltUnder: eins, grass: eins, mark: eins, yellow: gelb, rail: stoff(THREE.DoubleSide) } });
+// Die gelbe Linie muss auch beim gebauten Anschluss aus den Straßenmaterialien kommen (#541).
+for (const cc of ['US', 'FI']) {
+  const plan = plans.find((a) => a.cc === cc && a.yellow && a.strands.some((s) => s.centre === 'dash'));
+  const linie = plan && bau.build(plan).group.getObjectByProperty('material', gelb);
+  ok(linie?.geometry.hasAttribute('aMark'), `${cc}: gelbe Mittellinie fehlt oder hat ihr eigenes Material`);
+}
 const gebaut = {};
 for (const a of plans) {
   const art = `${a.bridge.type}, ${a.form}`;
