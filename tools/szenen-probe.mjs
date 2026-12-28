@@ -892,7 +892,7 @@ const BESUCHE = {
   // (den Hut haben die Zuschauer bezahlt, und was der Ritt gekostet hat, sagt das Video nicht)
   bulle: {
     name: 'Bullenreiten', ort: 'Fort Worth', laden: 'bulle', rahmen: 'Der Bulle: Besuch', tasten: 1, posten: 'Mitleidskäufe', euro: undefined,
-    folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { hut: 0.03, unterschreibt: 0.03, freihaendig: 0.03, sturz: 0.008, hand: 0.03, wahl: 0.015 }, lang: {},
+    folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { hut: 0.03, unterschreibt: 0.03, huepft: 0.03, sturz: 0.008, hand: 0.03, wahl: 0.015 }, lang: {},
   },
 };
 async function besuch({ name: wer, ort, laden: soll, rahmen, tasten, posten, euro, folge, groesse, lang }) {

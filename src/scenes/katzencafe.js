@@ -38,10 +38,10 @@ const VOR_DEM_CAFE = { tag: 3, nacht: 12, weit: 6.5, winkel: 0.95, von: [-0.6, 2
 export const KATZENCAFE_SHOTS = {
   totale: { pos: [-1.7, 1.3, 6.3], look: [0, 1.78, 0], fov: 54, quer: 46, hin: [0.2, 0.05, -0.8], dauer: 4.6, hoch: { pos: [-1.0, 1.4, 7.5], look: [0.05, 2.15, 0], quer: 58 } },
   leer: { pos: [-1.15, 1.5, 4.0], look: [0.05, 1.12, -0.4], fov: 52, quer: 52, hin: [0.12, 0.02, -0.5], dauer: 4 },
-  stuhl: { pos: [0.12, 1.2, 1.3], look: [-0.56, 0.8, -0.42], fov: 40, felder: 40, hin: [-0.08, 0, -0.1] },
+  stuhl: { pos: [0.08, 1.17, 1.12], look: [-0.55, 0.81, -0.42], fov: 38, felder: 38, hin: [-0.08, 0, -0.1] },
   beide: { pos: [-1.75, 1.42, 1.85], look: [0.2, 1.0, -0.38], fov: 50, felder: 50, hin: [0.12, 0, -0.08] },
   tisch: { pos: [-0.31, 1.14, 1.5], look: [-0.25, 0.92, -0.3], fov: 38, quer: 38, hin: [0.02, 0, -0.12] },
-  tischWeit: { pos: [-1.15, 1.42, 1.5], look: [0.05, 0.98, -0.35], fov: 50, felder: 48, hin: [0.1, 0, -0.1] },
+  tischWeit: { pos: [-1.1, 1.4, 1.42], look: [0.02, 0.97, -0.35], fov: 46, felder: 46, hin: [0.1, 0, -0.1] },
   mikro: { pos: [-0.3, 1.06, 1.12], look: [-0.25, 0.93, -0.16], fov: 42, quer: 42, hin: [0.02, 0, -0.06] },
   oben: { pos: [-0.72, 0.95, 1.05], look: [0.05, 1.45, -1.0], fov: 60, quer: 50, hin: [0.03, 0.02, -0.05] },
   beleidigt: { pos: [-0.3, 1.12, 1.4], look: [-0.19, 0.9, -0.2], fov: 40, quer: 40, hin: [0.03, 0, -0.1] },
@@ -56,7 +56,7 @@ export const KATZENCAFE_SHOTS = {
   yoga: { pos: [-0.2, 1.0, 3.35], look: [-0.06, 0.86, 1.0], fov: 42, felder: 44, hin: [0.05, 0, -0.14], licht: VOR_DEM_CAFE },
   gurke: { pos: [-0.38, 1.14, 1.34], look: [-0.19, 0.82, 0.0], fov: 40, quer: 40, hin: [0.03, -0.02, -0.08] },
   wagen: { pos: [-0.6, 1.35, 5.2], look: [-0.75, 0.82, 2.0], fov: 42, felder: 44, hin: [0.05, 0, -0.2], licht: { ...VOR_DEM_CAFE, von: [-0.6, 2.8, 5.0], zu: [-0.9, 0.6, 2.2] } },
-  wartetErst: { pos: [-0.31, 1.2, 1.56], look: [-0.25, 0.9, -0.3], fov: 40, quer: 40, tafel: true, hin: [0.03, 0, -0.08] },
+  wartetErst: { pos: [-0.31, 1.18, 1.46], look: [-0.25, 0.92, -0.3], fov: 38, quer: 37, tafel: true, hin: [0.03, 0, -0.08] },
   wartetDann: { pos: [-0.31, 1.14, 1.26], look: [-0.25, 0.94, -0.36], fov: 38, quer: 38, tafel: true, hin: [0.03, 0, -0.08] },
 };
 
