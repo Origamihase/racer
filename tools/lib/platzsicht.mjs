@@ -41,7 +41,7 @@ export function tafeln(plan) {
   function finde(p) {
     return p && plan.items.find((it) => it.name === p.name && it.x === p.x && it.z === p.z);
   }
-  const parken = finde({ ...bucht.schild, name: plan.markt.laden ? 'platzParken' : 'xmasParken' }) ?? finde({ ...bucht.schild, name: 'platzParkenEd' });
+  const parken = [plan.markt.laden ? 'platzParken' : 'xmasParken', 'platzParkenEd', 'platzParkenMassage'].map((name) => finde({ ...bucht.schild, name })).find(Boolean);
   const p = parken ? raster(parken, [parken.name === 'platzParkenEd' ? 3.44 : 3.28, 0.32, 0.32, 0.05]) : null;
   const dach = finde(huetten[0]);
   if (plan.markt.laden) {
@@ -106,8 +106,12 @@ export async function messeLaeden() {
     tafel: [(ED.band + ED.dach) / 2, ED.w * 0.3, 0.3, ED.d / 2 + 0.1],
     dach: [(y0 + y1) / 2, w * 0.35, (y1 - y0) * 0.35, z + dick / 2, x],
   });
+  // San Francisco: WATER MASSAGE auf der Blende ist beides
+  const { MASSAGE } = await import('../../src/world/kit/wassermassage.js');
+  const blende = [MASSAGE.h + 0.22, 2.05, 0.1, MASSAGE.d / 2 + 0.1];
+  ladenTafeln.set('platzMassage', { tafel: blende, dach: blende });
   platzladen((name, typ, bauen, opt) => {
-    if (/^platz(Parken|EdDebevics)/.test(name)) return;
+    if (/^platz(Parken|EdDebevics|Massage)/.test(name)) return;
     const art = ARTEN[name.slice(5, name.indexOf('@'))];
     const b = new Bau();
     const [w, h] = art.schild ? [art.schild[1], art.schild[1] / atlasAspect(art.schild[0])] : [TAFEL.w, 0.42];

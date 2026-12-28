@@ -25,7 +25,7 @@ export const HOMES = {
   brunnentv: 'Streifen unten: Bauchbinde der Sendung, in der Folge über dem Untertitel (hochkant darunter)',
   wertung: 'nur in der Folge: rechter Rand unter dem Chat; niedrige und schmale Fenster quer: Ecke unten rechts, der Streifen unten links daneben; hochkant: im Streifen unten über dem Untertitel',
   automatentafel: 'nur am Kaugummiautomaten, wo der Wagen steht: rechter Rand unter dem Chat; niedrige und schmale Fenster quer: Ecke unten rechts, der Streifen unten links daneben; hochkant: am unteren Rand, der Streifen darüber',
-  kauftafel: 'nur beim Einparken zum Mitleidskauf und danach, bis Mini Adam am Tresen steht, und bei Ed Debbie’s, solange er das Trinkgeld aussucht: an derselben Stelle wie die Tafel am Kaugummiautomaten',
+  kauftafel: 'nur beim Einparken zum Mitleidskauf und danach, bis Mini Adam am Tresen steht, und bei einem Erlebnis (Ed Debbie’s, Gifhorn), solange der Spieler aussucht, was er tut: an derselben Stelle wie die Tafel am Kaugummiautomaten',
   kamera: 'Streifen unten: Schildchen der Kamera, solange dort niemand spricht',
   funkloch: 'im Chat-Feld (ohne Chat: als Hinweis im Streifen oben)',
   gluecksrad: 'linker Rand zwischen Info-Feld und Facecam; ist dort kein Platz, im Chat-Feld, und der Chat ist so lange weg',

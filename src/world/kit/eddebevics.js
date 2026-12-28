@@ -1,6 +1,6 @@
 // Ed Debbie’s, das Lokal an der Parklücke von Chicago (Wunsch des Eigentümers, 28.12.2026: „In Chicago muss der Parkplatz für
 // Ed Debevic’s sein. … Es wird kein Mitleidskauf, sonder ein Besuch der besonderen Art.“). Am 17.07.2024 war Adam dort
-// (youtu.be/MZrSvK8ITH8). Den Namen hier haben wir uns ausgedacht (siehe data-eddebevics.js), das Personal ist mit Absicht unfreundlich. Was dort passiert, spielt game/eddebevics.js.
+// (youtu.be/MZrSvK8ITH8). Den Namen hier haben wir uns ausgedacht (siehe data-eddebevics.js), das Personal ist mit Absicht unfreundlich. Was dort passiert, spielt game/erlebnis.js.
 //
 // Vorbild ist das Lokal, in dem er saß: 159 E Ohio Street, das Erdgeschoss eines höheren Hauses (offen seit 2021), nicht der
 // alte Bau in der Wells Street. Im Ort steht es vor dem Bürohaus, neben der Parklücke. Was woher kommt, steht in

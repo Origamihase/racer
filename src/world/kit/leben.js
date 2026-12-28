@@ -986,6 +986,7 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
   /** Wie weit jeder vom Auge weg ist (alle: auch die, bei denen das nur alle paar Bilder nötig ist). */
   const messen = (t, a, alle) => {
     const lang = Math.hypot(a.rx, a.ru) || 1;
+    const { frei } = group.userData;
     for (let i = 0; i < n; i++) {
       const w = ws[i];
       if (!alle && w.d > 60 && (i + bild) % 4) continue;
@@ -995,8 +996,14 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
       }
       if (w.bahn) aufBahn(w, t, ORT);
       else if (w.weg) gang(w, t, ORT);
-      const dx = (w.bahn ? ORT.x : w.x) - a.x;
-      const du = (w.bahn || w.weg ? ORT.u : w.u) - a.u;
+      const x = w.bahn ? ORT.x : w.x;
+      const u = w.bahn || w.weg ? ORT.u : w.u;
+      if (frei && Math.hypot(x - frei.x, u - frei.u) < frei.r) {
+        w.d = Infinity;
+        continue;
+      }
+      const dx = x - a.x;
+      const du = u - a.u;
       const d = Math.sqrt(dx * dx + du * du);
       const vorn = (dx * a.rx + du * a.ru) / lang;
       w.hinter = vorn < (w.hinter ? -0.7 : -1.5);
@@ -1135,6 +1142,8 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
   update(0, carU);
   group.userData.update = update;
   group.userData.leute = ws;
+  // { x, u, r }: In diesem Kreis ist gerade keiner zu sehen (eine Szene spielt dort, scenes/erlebnis.js)
+  group.userData.frei = null;
   group.userData.info = { n, animated: true, figuren: schrank.size };
   return group;
 }

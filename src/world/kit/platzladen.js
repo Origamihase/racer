@@ -11,6 +11,7 @@ import { PAL, CITY, mix } from './citycore.js';
 import { BACKSTEIN } from '../../curve.js';
 import { LICHT, leuchtschrift } from './leuchtschrift.js';
 import { edDebevics } from './eddebevics.js';
+import { massageZeichen, wassermassage } from './wassermassage.js';
 import { ARTEN, LADEN, REGAL, REGAL_Z, TAFEL, rund } from './platzladen-waren.js';
 
 const TAU = Math.PI * 2;
@@ -252,7 +253,7 @@ function laden(b, bau, art) {
  * Herz. Die Unterkante liegt über den Köpfen. Schauseite +z, zum heranfahrenden Wagen; Ursprung in der Mitte am Boden.
  */
 const PARKEN = { y: 2.86, s: 0.84, tafel: 2.36, mast: 0.055 };
-function parkschild(b) {
+function parkschild(b, zeichen = tasche) {
   const { F, G } = b;
   const near = b.lod === 0;
   const { y, s, tafel, mast } = PARKEN;
@@ -261,8 +262,13 @@ function parkschild(b) {
   F.rbox(0, y - 0.05, 0, s + 0.1, s + 0.1, 0.09, 0.03, WEISS, { bottom: true, seg: near ? 2 : 1 });
   G.sign(0, y, 0.05, s, 'y:park');
   F.rbox(0, tafel, 0, s + 0.1, 0.42, 0.09, 0.03, WEISS, { bottom: true, seg: near ? 2 : 1 });
+  zeichen(b, tafel);
+  return { w: s + 0.14, d: 0.42, h: hoch };
+}
+function tasche(b, tafel) {
+  const { F } = b;
   F.extrude([[-0.15, tafel + 0.05], [0.15, tafel + 0.05], [0.18, tafel + 0.27], [-0.18, tafel + 0.27]], 0.045, 0.062, PAL.signBlue, { caps: 'f' });
-  if (near) {
+  if (!b.lod) {
     // Henkel und Herz
     b.xf([0, tafel + 0.27, 0.053], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.075, 0.013, PAL.signBlue, { seg: 10, tube: 4, a0: Math.PI / 2, a1: Math.PI * 1.5 }));
     const herz = Array.from({ length: 16 }, (_, i) => {
@@ -271,7 +277,6 @@ function parkschild(b) {
     });
     b.at(0, tafel + 0.165, 0, 0, () => F.extrude(herz, 0.062, 0.07, WEISS, { caps: 'f', sides: false }));
   }
-  return { w: s + 0.14, d: 0.42, h: hoch };
 }
 
 /** Die Bauweisen, in denen es jeden Laden gibt (ladenwahl.js), und die Arten (platzladen-plan.js ladenBaustein). */
@@ -285,6 +290,8 @@ export function platzladen(prop) {
   for (const [name, art] of Object.entries(ARTEN)) {
     for (const bau of BAUWEISEN) prop(`platz${name}@${bau}`, 'market', (b) => laden(b, bau, art), { tints: PAL.wall, shift });
   }
-  prop('platzParken', 'market', parkschild);
+  prop('platzParken', 'market', (b) => parkschild(b));
+  prop('platzParkenMassage', 'market', (b) => parkschild(b, massageZeichen));
   edDebevics(prop);
+  wassermassage(prop);
 }

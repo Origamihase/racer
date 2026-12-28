@@ -26,6 +26,7 @@ import { buchtOf } from '../src/world/xxl/plan.js';
 import { EINKAEUFE, MITLEID_FUER, MITLEID_GEGEN, NICHTS_CHAT, NICHTS_SATZ, warenname } from '../src/data-funde.js';
 import { LADEN_ORTE, LADEN_SZENE } from '../src/data-platzladen.js';
 import { MARKT_ORTE, MARKT_SZENE } from '../src/data-weihnachtsmarkt.js';
+import { ERLEBNIS_ORTE } from '../src/data-erlebnisse.js';
 import { MARKT } from '../src/game/gags.js';
 import { KAUF, KAUF_TEXT, doppelt } from '../src/game/marktkauf.js';
 import { STIMMZETTEL, WAHL, prozente, waehle } from '../src/game/kaufwahl.js';
@@ -248,12 +249,15 @@ const berlin = ort('Berlin', 'shopVeg', 1);
 const amStand = berlin.g.markt.angebot(berlin.sec);
 assert.ok(amStand.length > 1 && amStand.some((e) => e.t === 'eine Berliner Birne'), 'In Berlin gibt es keine Auswahl neben der Birne');
 
-// Alle Orte mit festem Kauf und alle 33 Weihnachtsmärkte, auch bei kleinem Budget.
+// Alle Orte mit festem Kauf und alle Weihnachtsmärkte, auf denen er etwas kauft (in Gifhorn gibt es stattdessen das Kinderauto,
+// erlebnisse-test), auch bei kleinem Budget.
+const MAERKTE = Object.keys(MARKT_ORTE).filter((key) => !ERLEBNIS_ORTE[key]);
+assert.equal(MAERKTE.length, 32);
 for (const [key, { laden }] of Object.entries(LADEN_ORTE)) {
   kaufe(key, laden, anzahl + solo);
   kaufe(key, laden, anzahl + solo, 3);
 }
-for (const key of Object.keys(MARKT_ORTE)) kaufe(key, MARKT, anzahl + solo);
+for (const key of MAERKTE) kaufe(key, MARKT, anzahl + solo);
 assert.ok(anzahl > 30 && solo > 0 && fragen > 3);
 assert.ok(einstiege.size >= 2);
 
@@ -394,7 +398,7 @@ assert.ok(einstiege.size >= 2);
 
 // --- 6. Wechsel der Auswahl, Gewinnanteil der örtlichen Artikel und ein eigener Zufall -------------------------------------
 let orte = 0;
-for (const [key, laden] of [...Object.entries(LADEN_ORTE).map(([key, o]) => [key, o.laden]), ...Object.keys(MARKT_ORTE).map((key) => [key, MARKT])]) {
+for (const [key, laden] of [...Object.entries(LADEN_ORTE).map(([key, o]) => [key, o.laden]), ...MAERKTE.map((key) => [key, MARKT])]) {
   const t = vonHier(key, laden);
   const { g, sec } = ort(key, laden, 11);
   const dinge = g.markt.angebot(sec);
@@ -403,8 +407,8 @@ for (const [key, laden] of [...Object.entries(LADEN_ORTE).map(([key, o]) => [key
   const nurHier = laden !== MARKT || t.length > 2;
   assert.ok(nurHier ? dinge.every((e) => !e.ort || e.ort === key) : dinge.length > 2 + t.length, `${key}: ${dinge.map((e) => e.t)}`);
   if (dinge.length < 2) {
-    // (nur bei der Großfamilie und an der Scambetrugstüte steht fest, was es gibt)
-    assert.ok(laden === 'scambetrug' || laden === 'laFamila', `${key}: nichts zu wählen`);
+    // (nur an der Scambetrugstüte steht fest, was es gibt)
+    assert.ok(laden === 'scambetrug', `${key}: nichts zu wählen`);
     continue;
   }
   let vorher = '';

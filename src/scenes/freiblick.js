@@ -26,10 +26,10 @@ export function insMittelfeld(fov, quer) {
 /**
  * Nach camera.lookAt: den Bildwinkel fov (Grad hoch) und quer (so viele Grad mindestens breit) stellen und die Kamera so drehen,
  * dass ihr Ziel in der Mitte der freien Fläche neben der Tafel liegt (sicht.js tafelFrei). quer gilt darum für diese Fläche: Sie
- * ist schmaler als das Fenster. Am Tresen gibt tiefe (0 bis 1) den Platzbedarf der längsten Ware an.
+ * ist schmaler als das Fenster. Am Tresen gibt tiefe (0 bis 1) den Platzbedarf der längsten Ware an, breit (0 bis 1) den der Reihe.
  * Beim Kaugummiautomaten (null) bleibt der Ausschnitt unverändert.
  */
-export function insFreie(fov, quer, tiefe = null) {
+export function insFreie(fov, quer, tiefe = null, breit = 0) {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const F = tafelFrei(W, H);
@@ -46,6 +46,8 @@ export function insFreie(fov, quer, tiefe = null) {
       // Auf 320 px Breite braucht die erste Ware Platz neben Pause. Für tiefe Schalen gilt das bis knapp 390 px.
       const eng = 1 - THREE.MathUtils.smoothstep(W, 320, 375);
       F.left += 16 * eng + 14 * tiefe * (1 - THREE.MathUtils.smoothstep(W, 375, 390));
+      // Bei drei breiten Waren reicht die erste auch auf 390 px bis an Pause.
+      F.left += Math.max(0, 12 - 16 * eng) * breit;
       zurueck = Math.max(zurueck, 0.05 * kurz + eng * (0.28 - 0.21 * kurz));
     } else {
       // Auf Tablets reicht die Tafel weit ins Bild, selbst wenn Mini Adam viel Platz über dem Kopf hat.

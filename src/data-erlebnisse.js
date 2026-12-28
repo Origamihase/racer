@@ -1,0 +1,46 @@
+// Erlebnisse an der Parklücke: Wo eine Stadt eine besondere Erinnerung an SkylineTV LIVE hat, kauft Mini Adam dort nichts, er
+// erlebt sie noch einmal. Der Eigentümer, 28.12.2026: „Ich hätte mehr Erlebnisse, wie Ed Debbie’s, aus dem Wissensarchiv im
+// Spiel. Der Mitleidskauf soll Standard sein. Wenn aber eine Stadt eine besondere Erinnerung bietet, soll dieses Erlebnis
+// eingebaut werden. In Gifhorn sollte dies auch schon der Fall sein.“ Um 13:23 kam dazu: „In San Francisco soll es beim Parkplatz
+// die Massage geben. (Die Massagemaschine mit dem Wasserstrahl)“
+//
+// Gespielt wird es von
+// game/erlebnis.js, das Bild macht scenes/erlebnis.js mit einer Datei je Erlebnis, Häuser und Leute baut
+// world/xxl/erlebnisse.js. Prüfstände: tools/erlebnisse-test.mjs (alle), tools/eddebevics-test.mjs (Chicago genauer).
+//
+// Ein Eintrag:
+//   name – so heißt es am Rand und beim Zuwachs an Zuschauern, zeichen – das Symbol davor
+//   leute – wer außer Mini Adam spricht: { Stimme (data.js VOICES): Name im Untertitel }
+//   akte – { Name: { schritte, chat } }. Ein Schritt: w – wer spricht, t – was (beides fehlt, wenn nur etwas geschieht), zu –
+//     'chat': Er redet mit den Zuschauern und schaut in die Kamera · bild – die Einstellung, tut – was dabei geschieht (beides:
+//     die Szene) · dauer – so viele Sekunden dauert der Schritt mindestens, ohne t genau so lange · ton – [Name, …]: Dann ruft
+//     das Spiel audio[Name](…) auf · zahlt – { euro, t }: so viel kostet es, und das steht am Rand · chat: true – ab hier
+//     schreibt der Chat die Zeilen dieses Akts · q – der Beleg, in derselben Schreibweise wie in src/data-aufschriften.js
+//   wahlen – { Name: … }, wo der Spieler etwas aussucht (game/erlebnis.js beschreibt die Felder)
+//   besuche – je Besuch die Folge der Akte. Ein Eintrag { wahl: Name } ist eine Entscheidung des Spielers. Beim ersten Besuch
+//     kommt der erste, dann der nächste, nach dem letzten wieder der erste.
+//   posten – die Zeile der Abrechnung (data.js FINES), wenn es etwas kostet
+//   studio – was das Sprachstudio sagt, wenn der Wagen auf die Lücke zufährt, arm – der Rand, wenn das Geld nicht reicht
+import { ED_DEBBIES } from './data-eddebevics.js';
+import { GIFHORN } from './data-erlebnis-gifhorn.js';
+import { MASSAGE_BESUCH } from './data-erlebnis-massage.js';
+
+export const ERLEBNISSE = { edDebevics: ED_DEBBIES, kinderauto: GIFHORN, wassermassage: MASSAGE_BESUCH };
+
+/**
+ * Wo es welches gibt (Schlüssel: places[].key), das ganze Jahr: Steht in so einem Ort gerade der Weihnachtsmarkt an der Lücke, ist er
+ * dort Kulisse. In der Verteilung der Läden (ladenwahl.js) zählen die Orte weiter wie vorher, sonst wählten andere Orte neu.
+ */
+export const ERLEBNIS_ORTE = { Chicago: 'edDebevics', Gifhorn: 'kinderauto', 'San Francisco': 'wassermassage' };
+
+/**
+ * Meist gehört dem Erlebnis das Haus an der Lücke. Hier steht dort etwas anderes, nur zum Anschauen: laden – was
+ * (kit/platzladen-waren.js ARTEN), ersetzt – als was es in der Verteilung zählt.
+ */
+export const KULISSE = { Gifhorn: { laden: 'laFamila', ersetzt: 'shopIce' } };
+
+/**
+ * Hier gibt es überhaupt keinen Mitleidskauf, auch nicht still am Straßenrand (gags.js updateMitleid). Der Eigentümer, 28.12.2026:
+ * „Einen Mitleidskauf soll es auch in Gifhorn nicht geben, da wir hier besondere Erlebnisse und Erinnerungen haben.“
+ */
+export const OHNE_MITLEIDSKAUF = new Set(['Gifhorn']);
