@@ -58,8 +58,8 @@
     durchsage: 'Treffen sich zwei Scheibenwischer. Fragt der eine: Na, wie läuft’s? Sagt der andere: Hin und her.',
     megafon: 'Achtung! Hier fährt ein Plüschmann. Bitte nicht streicheln!',
   };
-  // Mini Adams längster Satz am Weihnachtsmarkt (data-weihnachtsmarkt.js MARKT_SZENE; sicht-test vergleicht)
-  const AM_STAND = 'Hier hab ich zum Beispiel einen schönen Teekerzenhalter für zwei fünfzig.';
+  // Mini Adams längster Satz beim Mitleidskauf (MARKT_SZENE, data-platzladen.js LADEN_SZENE; sicht-test vergleicht)
+  const AM_STAND = 'Ich kaufe ein USB-Kabel, weil ich das zum zehnten Mal irgendwie verranzt habe …';
   const BREIT = 'Achtung, Achtung. Der automatische Scheibenwischer befindet sich weiterhin in der Beta-Phase.';
   // OMIs Gruß beim Losfahren (scenes/start.js CHARGE_LINES.greet), der in den ersten Sekunden neben „So steuerst du“ steht
   const GRUSS = 'Hallo Mini Adam! Akku voll, gute Fahrt!';
