@@ -28,6 +28,7 @@ const ctx = new Proxy({}, {
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
 
 const { W } = await import('../src/curve.js');
+const { spaetFrei } = await import('../src/world/kit/stil.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const L = await import('../src/world/kit/layout.js');
@@ -118,6 +119,9 @@ for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 
     city.release(obj);
   }
 }
+// Eine Farbe ist überall dieselbe: Mischt ein Baustein (mix) aus freien Farben genau eine, die andere als eigene Zahl tragen und
+// die der Stilfilter dort schon verändert hat, sähen diese danach anders aus als davor (28.12.2026: das Tower-Dach am Flughafen)
+ok(!spaetFrei.size, `Diese Farben tragen die einen Bausteine gefiltert und die anderen frei: ${[...spaetFrei].map((x) => `0x${x.toString(16)}`).join(', ')} – beim Mischen den Anteil etwas ändern`);
 // die Rastanlage als Ganzes (mit ihrem Boden)
 {
   const rest = city.buildRest(city.planRest({ name: 'Hanau', title: 'Rasthof Prüfung', seed: 4 }));

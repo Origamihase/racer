@@ -223,7 +223,10 @@ for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' 
   ok(augen >= 24, `Die Augen der Kellnerin sind von ganz nah eckig (je ${augen} Ecken)`);
 }
 {
-  const FENSTER = [['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180]];
+  const FENSTER = [
+    ['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180],
+    ['langes Handy', 390, 920], ['kurzes Handy', 375, 553], ['sehr kurzes Handy', 320, 512], ['Quadrat', 512, 512],
+  ];
   const plan = PLAN.get(FAHRT);
   const [haus] = plan.markt.huetten;
   const gruppe = new THREE.Group();

@@ -34,7 +34,7 @@ export const LADE = { x: -0.72, y: K.oben - 0.17, z: K.z - K.t / 2 };
 export const STUHL = { x: -0.25, y: 0.79, z: -0.36 };
 
 // Bunte Packungen im Regal: nur Farben, keine Marke
-const PACKUNG = [PAL.awning[0], PAL.awning[1], PAL.awning[2], PAL.awning[3], PAL.wall[1], PAL.wall[5], PAL.chalk, PAL.door[2], PAL.crown[1], PAL.orange, PAL.lavendel[1]];
+const PACKUNG = [PAL.awning[0], PAL.awning[1], PAL.awning[2], PAL.awning[3], PAL.wall[1], PAL.wall[5], PAL.birch, PAL.door[2], PAL.crown[1], PAL.orange, PAL.lavendel[1]];
 const wuerfel = (i) => {
   const v = Math.sin(i * 127.1 + 3.7) * 43758.5453;
   return v - Math.floor(v);

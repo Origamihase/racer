@@ -49,14 +49,14 @@ export const MASSAGE_SHOTS = {
   liegt: { pos: [-2.15, 1.75, 1.75], look: [-0.1, 1.02, -0.15], fov: 42, quer: 40, hin: [0.2, -0.05, -0.15] },
   kopf: { pos: [-2.0, 1.2, 0.42], look: [-0.78, 1.06, -0.1], fov: 38, quer: 34, hin: [0.12, 0, -0.04] },
   seite: { pos: [-0.75, 1.5, 1.45], look: [-0.3, 1.05, -0.1], fov: 44, quer: 40, hin: [0.25, -0.03, -0.1] },
-  fuesse: { pos: [0.3, 1.45, 0.95], look: [-0.2, 0.98, -0.1], fov: 40, quer: 36, hin: [-0.08, -0.04, -0.06], hoch: { pos: [0.55, 1.95, 1.65], look: [-0.5, 1.0, -0.1], quer: 42 } },
+  fuesse: { pos: [0.3, 1.45, 0.95], look: [-0.2, 0.98, -0.1], fov: 40, quer: 60, hin: [-0.08, -0.04, -0.06], hoch: { pos: [0.55, 1.95, 1.65], look: [-0.5, 1.0, -0.1], quer: 42 } },
   andere: { pos: [-1.0, 1.75, 1.4], look: [-0.2, 1.08, -0.1], fov: 44, quer: 40, hin: [0.3, -0.1, -0.05] },
-  wartet: { pos: [-1.95, 1.4, 0.95], look: [-0.6, 1.04, -0.1], fov: 40, quer: 38, tafel: true, hin: [0.08, 0, -0.04] },
+  wartet: { pos: [-1.95, 1.4, 0.95], look: [-0.6, 1.04, -0.1], fov: 40, quer: 38, tafel: true, hin: [0.08, 0, -0.04], hoch: { look: [-0.6, 1.12, -0.1] } },
   zahlt: { pos: [0.0, 1.38, 2.85], look: [0.32, 1.18, 1.0], fov: 40, felder: 44, hin: [0.05, 0, -0.18], hoch: { quer: 38 } },
   neu: { pos: [-1.55, 0.78, 4.55], look: [-1.25, 0.78, 2.7], fov: 42, quer: 38, hin: [0.05, 0, -0.18], licht: VOR_DEM_STAND },
   loch: { pos: [GULLY.x + 0.24, 0.6, GULLY.z + 0.62], look: [GULLY.x, 0.04, GULLY.z - 0.04], fov: 38, quer: 34, hin: [-0.03, -0.06, -0.05], dauer: 1.6, licht: VOR_DEM_STAND },
   gully: { pos: [GULLY.x + 0.42, 0.62, GULLY.z + 1.25], look: [GULLY.x + 0.01, 0.28, GULLY.z - 0.42], fov: 40, quer: 36, hin: [-0.05, 0, -0.1], licht: VOR_DEM_STAND },
-  wartetGully: { pos: [GULLY.x + 0.35, 0.72, GULLY.z + 1.2], look: [GULLY.x, 0.22, GULLY.z - 0.35], fov: 36, quer: 34, tafel: true, hin: [-0.05, 0, -0.08], licht: VOR_DEM_STAND },
+  wartetGully: { pos: [GULLY.x + 0.35, 0.72, GULLY.z + 1.2], look: [GULLY.x, 0.22, GULLY.z - 0.35], fov: 36, quer: 34, tafel: true, hin: [-0.05, 0, -0.08], hoch: { look: [GULLY.x, 0.27, GULLY.z - 0.35] }, licht: VOR_DEM_STAND },
 };
 
 // ort – was der Ort dazu gebaut hat, rahmen, adam, kiste, karte, leser, licht (sein Lämpchen), hoerer (der Kopfhörer), papier – was er

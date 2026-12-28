@@ -20,9 +20,10 @@
 import * as THREE from 'three';
 import { curvePoint } from '../curve.js';
 import { smoothstep } from '../util.js';
+import { portrait, tafelFrei } from '../ui/sicht.js';
 import { m } from './context.js';
 import { aussteigen, playerCam } from './aussteigen.js';
-import { engesFeld, insFreie, insMittelfeld } from './freiblick.js';
+import { engesFeld, gehZurueck, insFreie, insMittelfeld } from './freiblick.js';
 import { ED_SZENE } from './eddebevics.js';
 import { GIFHORN_SZENE } from './gifhorn.js';
 import { MASSAGE_SZENE } from './massage.js';
@@ -84,11 +85,17 @@ export const erlebnisLicht = (nacht) => {
   return tag + (n - tag) * nacht;
 };
 
+/** So viele Meter über und unter dem Ziel der Kamera bleiben neben der Tafel mindestens frei: Da passt ein ganzer Kopf hinein. */
+const KOPF = 0.32;
+/** Ist neben der Tafel weniger frei (Bildpunkte), schaut die Kamera auch im Querformat höher (hoch), auf den Kopf. */
+const NIEDRIG = 100;
 /** Die Kamera geht in die Einstellung name. */
 function kamera(name) {
   const { szene } = E;
   const s0 = szene.shots[name];
-  const schmal = m.camera.aspect < 0.9 || (s0.tafel && engesFeld());
+  const [W, H] = [window.innerWidth, window.innerHeight];
+  const F = tafelFrei(W, H);
+  const schmal = portrait(W, H) || (s0.tafel && (engesFeld() || F.bottom - F.top < NIEDRIG));
   const s = schmal ? { ...s0, ...s0.hoch } : s0;
   if (E.shot !== name) {
     E.shot = name;
@@ -101,9 +108,11 @@ function kamera(name) {
   const ort = (v, [x, y, z]) => curvePoint(v.set(x + bx, y + by, z + bz).applyMatrix4(rahmen.matrixWorld));
   ort(m.camera.position, s.pos.map((v, i) => v + s.hin[i] * k));
   m.camera.lookAt(ort(L, s.blick ? s.look.map((v, i) => v + s.blick[i] * k) : s.look));
-  if (s.tafel) insFreie(s.fov, s.quer);
+  const weg = m.camera.position.distanceTo(L);
+  if (s.tafel) insFreie(gehZurueck(F, s.fov, s.quer, weg, KOPF), s.quer);
   else if (s.felder && !schmal) insMittelfeld(s.fov, s.felder);
   else {
+    gehZurueck({ left: 0, right: W, top: 0, bottom: H }, s.fov, s.quer ?? 41, weg);
     m.setFov(s.fov, s.quer);
     // (im Hochformat liegen oben die Hinweise und unten der Untertitel: Die Gesichter rücken ein Stück höher)
     m.camera.rotateX(-0.05 * (1 - smoothstep(0.7, 1.4, m.camera.aspect)));

@@ -24,6 +24,20 @@ export function insMittelfeld(fov, quer) {
 }
 
 /**
+ * Vor insFreie und setFov: Auf einem Handy mit 390 × 844 Punkten sind beim größten Bildwinkel (78°, main/kameras.js) 41° quer zu sehen.
+ * Ist das Feld F noch schmaler oder so niedrig, dass halb Meter über und unter dem Ziel nicht hineinpassen, geht die Kamera so weit zurück,
+ * bis dort genauso viel zu sehen ist. d: so weit ist das Ziel weg. Ergebnis: der Bildwinkel fov, wenn nötig größer.
+ */
+export function gehZurueck(F, fov, quer, d, halb = 0) {
+  const H = window.innerHeight;
+  const breit = (Math.tan(Math.min(quer, 41) / 2 / RAD2DEG) * H) / (F.right - F.left);
+  const hoch = ((halb / d) * H) / (F.bottom - F.top);
+  const weit = Math.max(breit, hoch) / Math.tan(39 / RAD2DEG);
+  if (weit > 1) m.camera.translateZ(d * (weit - 1));
+  return Math.min(78, Math.max(fov, 2 * RAD2DEG * Math.atan(hoch)));
+}
+
+/**
  * Nach camera.lookAt: den Bildwinkel fov (Grad hoch) und quer (so viele Grad mindestens breit) stellen und die Kamera so drehen,
  * dass ihr Ziel in der Mitte der freien Fläche neben der Tafel liegt (sicht.js tafelFrei). quer gilt darum für diese Fläche: Sie
  * ist schmaler als das Fenster. Am Tresen gibt tiefe (0 bis 1) den Platzbedarf der längsten Ware an, breit (0 bis 1) den der Reihe.

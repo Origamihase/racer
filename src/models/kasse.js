@@ -70,9 +70,9 @@ export const WAREN = { milch: 0.09, brot: 0.055, nudeln: 0.09, pomelo: 0.09, gur
 const NAMEN = { milch: 'Milch', brot: 'Brot', nudeln: 'Nudeln', pomelo: 'Pomelo', gurke: 'Gurke', dose: 'Makrelenfilet', wein: 'Wein', flasche: 'Wasserflasche' };
 
 /** Alle Waren: { Schlüssel: Gruppe }. */
-export const buildWaren = () => Object.fromEntries(Object.entries(BAUEN).map(([key, fn]) => {
+export const buildWaren = () => Object.fromEntries(Object.keys(BAUEN).map((key) => {
   const b = new Bau();
-  fn(b);
+  BAUEN[key](b);
   return [key, netze(NAMEN[key], b, stoff())];
 }));
 
