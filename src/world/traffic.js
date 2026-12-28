@@ -1367,6 +1367,12 @@ export class Traffic {
     if (c.weg && this.strasse) {
       const luft = this.strasse.schranke(c.s, WEG.schranke) - c.len / 2;
       if (luft > 0 && luft < Infinity) acc = Math.min(acc, beschleunigung(f, v, v0, luft, 0, 0, f.T * Tn));
+      // Nicht mit vorziehen, wenn Mini Adam gleich rückwärts in die Lücke fährt. Wer schon
+      // näher steht, wartet dort. Für den zusätzlichen Platz höchstens mit FAHRER.sicher bremsen.
+      if (c.s < this.P.s) {
+        const frei = this.strasse.rangierHalt(this.P) - c.s - c.len / 2;
+        if (frei < Infinity) acc = Math.min(acc, Math.max(-FAHRER.sicher, beschleunigung(f, v, v0, frei, Math.max(0, this.P.speed), 0, f.T * Tn)));
+      }
     }
     // (angehalten von der Polizei: game.js arrest)
     if (c.halt) acc = Math.min(acc, -6);
