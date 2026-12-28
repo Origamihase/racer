@@ -93,6 +93,26 @@ Für die beiden langen Seiten zeigen die [Ansicht von der Elbe](https://commons.
 die Gliederung der Fassade. Hinten ist vom Fahrweg aus nur ein Teil der Glaskrone zu sehen. Dafür genügen große Felder. Wie auf dem
 [Nachtfoto](https://commons.wikimedia.org/wiki/File:Elbphilharmonie.P1105317.jpg) leuchtet nur ein Teil der Scheiben.
 
+### Chicago · Ed Debevic’s
+
+Das Lokal an der Parklücke ist das, in dem Adam am 17.07.2024 saß: 159 E Ohio Street, das Erdgeschoss eines höheren Hauses, offen seit 2021. Angesehen wurden das [Video](https://youtu.be/MZrSvK8ITH8), die Bilder
+der [Homepage](https://www.eddebevics.com/), das Bild in der [Wikipedia](https://en.wikipedia.org/wiki/Ed_Debevic%27s) und die [Aufnahmen auf Commons](https://commons.wikimedia.org/w/index.php?search=%22Ed+Debevic%27s%22&title=Special:MediaSearch&type=image)
+(dort auch das ältere Lokal in der Wells Street, das kein Vorbild war).
+
+| Teil | Woher | Wie vereinfacht |
+| --- | --- | --- |
+| Fensterfront in Alurahmen, dunkler Sockel, Band aus lila leuchtendem Milchglas | Foto der Straßenseite | vier breite Scheiben und die Tür, ohne die Stockwerke darüber: Dort steht im Spiel das Bürohaus |
+| Rote Fahne mit weißen Buchstaben quer zum Gehweg, Glühbirnen an den Kanten | Foto der Straßenseite | an der Ecke zur Parklücke, etwas breiter |
+| Rotes Warnschild und gelbes Schild mit der Legende neben der Tür | Video 0:00, Foto des Eingangs | Wortlaut des Warnschilds in den Schriften des Spiels, von der Legende nur die Überschrift |
+| Neon oben im Fenster: „MALTS“, gelber Pfeil mit Glühbirnen | Foto der Straßenseite | zwei der Schriften |
+| Schachbrettboden, blau-weiße Bänke an weißen Tischen, rote Stühle, Theke mit roten Hockern | Fotos vom Gastraum, Video | drei Sitzecken, eine Theke |
+| Rosa Decke mit rotem Feld, Discokugel, weiße Kugellampen | Fotos vom Gastraum | eine Kugel |
+| „Eat & Get Out“ in Neon auf Türkis, der Schriftzug mit der Fliege vor Rautenblech, „EAT AT ED’S“ auf Gelb, das Wandbild „EAT DRINK LEAVE“ | Fotos der Wände | neu gesetzt mit den Schriften des Spiels, das Wandbild als einfache Zeichnung |
+| Papierhut mit dem Namen | Video 1:11, Fotos der Homepage | rot auf Weiß |
+| Burger im Korb, Eisbecher, Brownie, zerknüllte Rechnung | Video 2:56, 8:31, 11:48, 14:00 | Burger, Eisbecher und Brownie nach den Modellen von Codex |
+
+Frei gewählt sind die Lage im Ort, die Straßenseite mit dem zweiten Eckfenster (dort soll man vom Wagen aus hineinsehen) und das Parkschild. Das Personal ist erfunden.
+
 ## Einen Ort ergänzen
 
 1. Einen Schlüssel aus der Karte wählen. Bei einem neuen Platz in `ortsbilder.js` die Teile von links nach rechts anordnen. In [ortsbild-bau.js](../src/world/kit/ortsbild-bau.js) stehen die Bauformen, in [ortsbild-motive.js](../src/world/kit/ortsbild-motive.js) die Spezialmodelle. Bei Häusern ist die Höhe die Traufe, bei Türmen die Spitze. Die Vorderseite zeigt nach +z.

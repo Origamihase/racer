@@ -10,6 +10,7 @@
 import { PAL, CITY, mix } from './citycore.js';
 import { BACKSTEIN } from '../../curve.js';
 import { LICHT, leuchtschrift } from './leuchtschrift.js';
+import { edDebevics } from './eddebevics.js';
 import { ARTEN, LADEN, REGAL, REGAL_Z, TAFEL, rund } from './platzladen-waren.js';
 
 const TAU = Math.PI * 2;
@@ -285,4 +286,5 @@ export function platzladen(prop) {
     for (const bau of BAUWEISEN) prop(`platz${name}@${bau}`, 'market', (b) => laden(b, bau, art), { tints: PAL.wall, shift });
   }
   prop('platzParken', 'market', parkschild);
+  edDebevics(prop);
 }

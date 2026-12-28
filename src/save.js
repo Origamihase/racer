@@ -79,6 +79,8 @@ export const DEFAULT_SAVE = {
   // das Sprachstudio beides nicht mehr (der Eigentümer, 27.12.2026)
   kannEinparken: false,
   kenntKaufmenue: false,
+  // Besuche bei Ed Debevic’s in Chicago (game/eddebevics.js): Beim nächsten geschieht etwas anderes
+  edBesuche: 0,
   // Beginn des zuletzt begonnenen Streams (ms, Game.streamT; gedaechtnis.js stempelStream) – wie album.js addEpisode ihn
   // an jede seiner Folgen schreibt: So weiß das Sprachstudio beim nächsten Start, welche Folgen der letzte Stream hatte
   // (Audit 11 R5-K1, 19.12.2026); null: unbekannt (ein Stand von vorher – das Studio sagt dann nichts dazu). Zwei Tabs:
@@ -243,6 +245,7 @@ export function parseSave(raw) {
       jubelOffen: data.jubelOffen === true,
       kannEinparken: data.kannEinparken === true,
       kenntKaufmenue: data.kenntKaufmenue === true,
+      edBesuche: Number.isInteger(data.edBesuche) && data.edBesuche > 0 ? data.edBesuche : 0,
       // (ältere Stände kennen sie nicht: Noch keine war zu hören)
       gehoert: Array.isArray(data.gehoert) ? data.gehoert.filter((k) => typeof k === 'string' && k.length <= 8).slice(-GEHOERT_MAX) : [],
       // (ältere Stände kennen ihn nicht, ebenso alles außer einer Zahl: unbekannt)

@@ -31,6 +31,7 @@ import { clamp, smoothstep } from '../util.js';
 import { m } from './context.js';
 import { aussteigen, playerCam } from './aussteigen.js';
 import { engesFeld, insFreie } from './freiblick.js';
+import { edBegin, edPlace, edStop, ED_LICHT } from './eddebevics.js';
 
 /**
  * Kameras im Rahmen der Hütte (Ursprung: ihre Mitte am Boden, +z von der Front weg zum heranfahrenden Wagen, der Wagen
@@ -78,6 +79,8 @@ export const MK_STAND = {
  * Wagens mit, denn eine Lampe mehr übersetzte jedes Material neu (models/tesla.js cabinLight).
  */
 export const MK_LICHT = { nacht: 3, tresen: { von: [0.4, 1.98, 0.5], zu: [0, 1.15, 1.62] }, ding: { von: [-0.75, 2, 2.95], zu: [0, 1.12, 1.65] } };
+/** Wie hell die Leuchte des Wagens (main.js cabinLight) in dieser Szene ist, nacht: 0 Tag … 1 Nacht. */
+export const mkLicht = (nacht) => (mkRun.run?.besuch ? ED_LICHT.tag + (ED_LICHT.nacht - ED_LICHT.tag) * nacht : MK_LICHT.nacht * nacht);
 /**
  * Das Auspacken (Sekunden ab dem Augenblick, in dem die Tüte aufgeht): raus – so lange springt das Ding heraus und in seine
  * Hände, fall – dann lässt er die Tüte los. So weit vorn (z in seinem Körper) landet sie, vor seiner Kiste.
@@ -154,6 +157,10 @@ export function mkBegin(run) {
   if (!ort) return false;
   const r = mkRun;
   Object.assign(r, { on: true, run, inside: m.view === 'cockpit', tuer: {}, shot: '', shotT: 0, miene: '', fans: null });
+  if (run.besuch) {
+    edBegin(r, m.xxl.towns.ed(run.sec));
+    return true;
+  }
   if (!r.adam) bauen(r);
   const h = run.huette;
   r.sp = SPIEGEL.on ? -1 : 1;
@@ -279,6 +286,7 @@ export function mkTick() {
 
 export function mkStop() {
   const r = mkRun;
+  if (r.run?.besuch) edStop();
   if (r.fans) r.fans.visible = true;
   if (r.mensch) r.mensch.kunde = null;
   for (const ding of [r.ding, r.inhalt, ...r.auslage.map((a) => a.ding)]) {
@@ -418,6 +426,7 @@ function auspacken(r, R, tp, offen, y, z) {
 /** Nach der Welt: Kamera, Figur und Mitbringsel dieses Bilds. Ergebnis: { inside } (Kamera im Cockpit). */
 export function mkPlace(dt) {
   const r = mkRun;
+  if (r.run.besuch) return edPlace(r, dt);
   const R = r.run;
   const g = m.game;
   const tp = g.t - R.phaseT;
