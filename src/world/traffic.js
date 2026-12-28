@@ -977,8 +977,8 @@ export class Traffic {
 
   /**
    * Das Ende eines Staus (WARN): Steht in der Schlange einer, warnt ihr Letzter, auch wenn er selbst noch rollt. Er
-   * bleibt dabei (c.ende), bis vor ihm alle wieder schneller rollen als AUS.kriech oder der Nächste angekommen ist: Der
-   * steht hinter ihm, oder er kriecht heran und warnt selbst. So ist das Stauende nie dunkel, und mitten in der Schlange
+   * bleibt dabei (c.ende), bis vor ihm alle wieder schneller rollen als AUS.kriech oder hinter ihm in der Schlange
+   * einer steht oder warnend herankriecht. So ist das Stauende nie dunkel, und mitten in der Schlange
    * schaltet niemand den Warnblinker ein, auch nicht im Stop and go. Wer hinauszieht, ist nicht mehr der Letzte.
    * Mini Adam ist im Stau einer wie alle: Ist er der Letzte, warnt sein Tesla (P.blink, main.js).
    */
@@ -1006,9 +1006,13 @@ export class Traffic {
   /** Ist c gerade der Letzte eines Staus (stauende)? */
   letzter(R, c) {
     const stau = c.speed < WARN.fliesst && !(c.change && !c.change.rueck) && this.stauVor(R, c, c.ende ? AUS.kriech : STAND_V);
-    const h = stau ? this.reihe(R, c, -1) : null;
-    const angekommen = !!h && (h.speed < STAND_V || (h.speed < AUS.kriech && h.blink === 2));
-    return stau && (!h || (c.ende && !angekommen));
+    if (!stau) return false;
+    // Ist hinter dem bisherigen Letzten schon jemand angekommen, kann der Wagen dazwischen
+    // noch zur Lücke aufschließen. Das Ende ist auch dann schon weiter hinten.
+    for (let h = this.reihe(R, c, -1); h; h = this.reihe(R, h, -1, c.lane)) {
+      if (!c.ende || h.speed < STAND_V || (h.speed < AUS.kriech && h.blink === 2)) return false;
+    }
+    return true;
   }
 
   /** Ist in der Schlange vor c einer langsamer als v? */
