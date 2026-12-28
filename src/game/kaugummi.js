@@ -336,8 +336,14 @@ export class Kaugummi {
     const billig = Math.min(...this.wettenFor(o.a).map((w) => Kaugummi.kosten(w)));
     const bezahlbar = () => canBuy(kontoStand(g.save?.wallet, g.money), billig);
     if (!bezahlbar()) return;
-    const m = Math.round(o.d / 10) * 10;
-    const hinweis = g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m, k: hinweisTaste('kaugummi', g.device, true) }), 'info', 'kaugummi', null, FRIST.weg);
+    const hinweisText = (d) => fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m: Math.round(d / 10) * 10, k: hinweisTaste('kaugummi', g.device, true) });
+    // Nach einer Verwarnung kann der Automat schon viel näher sein. Die Zahl beim
+    // Einblenden einmal neu holen, dann bleibt sie zum Lesen stehen.
+    const wortlaut = () => {
+      const jetzt = this.free() && bezahlbar() ? this.ahead(TIPP.at) : null;
+      return jetzt?.sec === o.sec && jetzt.d >= TIPP.mindestens ? hinweisText(jetzt.d) : null;
+    };
+    const hinweis = g.ui.toast(hinweisText(o.d), 'info', 'kaugummi', null, { ...FRIST.weg, wortlaut });
     if (hinweis?.drop) this.entfernung = { hinweis, sec: o.sec };
     const name = viewerNameAt(this.n++);
     const echt = o.a.echt && KG_TEXT.tippEcht[o.a.echt];

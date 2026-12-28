@@ -775,6 +775,27 @@ for (const lage of ['Pause', 'kurz', 'Megafon', 'Funkloch', 'vorbei', 'kein Geld
   const { installHud } = await import('./lib/fakedom.mjs');
   installHud();
   const { UI } = await import('../src/ui/ui.js');
+  // Der Abstand zählt erst, wenn der Tipp zu lesen ist. Fällt er aus, kommt der
+  // nächste Hinweis im selben Bild. Genau 25 m reichen noch, danach kein Zähler.
+  for (const rest of [109, 25, 24.9]) {
+    const A = anfahrt({ name: 'Gifhorn', d0: TIPP.at, v: 50 / 3.6 });
+    const hud = A.g.ui = new UI(document.createElement('div'));
+    const strafe = hud.toast('🚓 Verwarngeld', 'bad');
+    A.kg.update();
+    const tipp = hud.notices[0];
+    const neu = hud.toast('Raid');
+    A.trip.s = A.stopS - rest;
+    strafe.drop();
+    if (rest < 25) {
+      ok(tipp.gone && hud.notice === neu, `Gifhorn: Tipp bei ${rest} m statt des nächsten Hinweises`);
+    } else {
+      const meter = Number(/in (\d+) m/.exec(hud.notice?.text)?.[1]);
+      ok(hud.notice === tipp && Math.abs(meter - rest) <= 5, `Gifhorn: ${meter} m bei ${rest} m Rest`);
+      A.fahr(1);
+      hud.tickNotices(1);
+      ok(hud.notice === tipp && tipp.text.includes(`in ${meter} m`), 'Gifhorn: Die sichtbare Zahl zählt mit');
+    }
+  }
   // Nach dem Funkloch bleiben bei 100 km/h noch 61 m. Hinter einer Verwarnung kam der
   // Hinweis erst, als der Automat schon hinter dem Wagen lag. Ohne sie blieb er dort stehen.
   for (const warnung of [false, true]) {

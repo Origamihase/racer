@@ -842,12 +842,13 @@ export class UI {
    * gerade gezeigten – für Meldungen, die ein Zustand sind und keine Schlange (etwa was das Navi zum Ziel sagt).
    * frist: Er gilt nur jetzt (game/frist.js FRIST), geht darum vor und wartet höchstens so viele Sekunden. sofort: Er löst
    * den gezeigten so schnell ab wie Dringendes. steht: Er ist ein Angebot und steht bis zum Ende der Frist; verdrängt ihn
-   * vorher etwas, kommt er danach wieder.
+   * vorher etwas, kommt er danach wieder. wortlaut: Text vor dem ersten Anzeigen noch einmal bestimmen
+   * (etwa den Abstand zum Automaten). Bei null entfällt der Hinweis.
    * Rückgabe: { drop() } nimmt ihn vorzeitig weg, ob er wartet oder steht; t ist, wie lange er steht, hold, wie lange
    * ihn nur Dringendes ablöst (beides lässt sich setzen), gone, ob er schon weg ist.
    */
-  toast(text, kind = 'info', key = '', parts = null, { frist = 0, sofort = false, steht = false } = {}) {
-    const n = { text, kind, key, parts, frist, sofort, steht, t: NOTICE.read, hold: 0, age: 0, wait: 0, gone: false, drop: () => this.dropNotice(n) };
+  toast(text, kind = 'info', key = '', parts = null, { frist = 0, sofort = false, steht = false, wortlaut = null } = {}) {
+    const n = { text, kind, key, parts, frist, sofort, steht, wortlaut, t: NOTICE.read, hold: 0, age: 0, wait: 0, gone: false, drop: () => this.dropNotice(n) };
     if (key) this.dropKey(key);
     einreihen(this.notices, n);
     // zu viele wartende Tipps: der älteste entfällt
@@ -876,7 +877,20 @@ export class UI {
     if (this.notice && this.notice.key === key) this.dropNotice(this.notice);
   }
 
-  nextNotice() {
+  nextNotice(aktuell = null) {
+    // Verfällt der nächste Hinweis, zählt wieder die Lesezeit vor seinem Nachfolger.
+    // Ohne Nachfolger bleibt der aktuelle Hinweis für seine volle Zeit stehen.
+    while (this.notices[0]?.wortlaut) {
+      const tipp = this.notices[0];
+      const text = tipp.wortlaut();
+      if (text != null) {
+        tipp.text = text;
+        tipp.wortlaut = null;
+        break;
+      }
+      this.notices.shift().gone = true;
+      if (aktuell && aktuell.age < standzeit(aktuell, this.notices[0])) return;
+    }
     const n = (this.notice = this.notices.shift() || null);
     this.noticeEl.textContent = '';
     if (!n) return;
@@ -901,16 +915,16 @@ export class UI {
     if (!n) return;
     n.age += dt;
     if (n.age < standzeit(n, this.notices[0])) return;
+    this.nextNotice(n);
+    if (this.notice === n) return;
     if (n.steht && n.wait + n.age < n.frist) {
       // Der wartende Hinweis ist jetzt dran. Erst danach das Angebot einreihen, auch wenn es früher abläuft.
       n.wait += n.age;
       n.age = 0;
-      this.nextNotice();
       einreihen(this.notices, n);
       return;
     }
     n.gone = true;
-    this.nextNotice();
   }
 
   /**

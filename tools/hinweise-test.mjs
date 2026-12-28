@@ -16,6 +16,7 @@ import * as espree from 'espree';
 import { FRIST } from '../src/game/frist.js';
 import { TIPP } from '../src/game/kaugummi.js';
 import { WETTE } from '../src/game/wetten.js';
+import { seiten, SPIEGEL } from '../src/map/linksverkehr.js';
 import { findPlace } from '../src/map/graph.js';
 import { autoTarget } from '../src/world/xxl/plan.js';
 import { installHud } from './lib/fakedom.mjs';
@@ -155,6 +156,42 @@ const CHAOS = ['🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'inf
   ok(Q.seit(neu) < 1.3 && Q.sek(neu) > 3.5, `„in 150 m“ kam nach ${Q.seit(neu).toFixed(1)} s und stand ${Q.sek(neu).toFixed(1)} s`);
 }
 {
+  // Auch der aktualisierte Satz geht durch die Fassade für Linksverkehr.
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const ab = main.indexOf('const uiFacade = {');
+  const R = rand();
+  const ui = new Function('ui', 'seiten', main.slice(ab, main.indexOf('\n};', ab) + 3) + '\nreturn uiFacade;')(R.hud, seiten);
+  const a = ui.toast('Verwarnung', 'bad');
+  const b = ui.toast('150 m rechts', 'info', '', null, { ...FRIST.weg, wortlaut: () => '110 m rechts' });
+  SPIEGEL.on = true;
+  a.drop();
+  SPIEGEL.on = false;
+  ok(R.da(b) && b.text === '110 m links', `Beim Einblenden im Linksverkehr: „${b.text}“`);
+}
+{
+  // Ein verfallener Tipp darf weder ein Gebot noch eine Verwarnung verkürzen.
+  for (const art of ['info', 'bad']) {
+    const R = rand();
+    const aktuell = R.hud.toast('Aktuell', art);
+    const alt = R.hud.toast('Zu spät', 'info', '', null, { ...FRIST.weg, wortlaut: () => null });
+    R.lauf(4);
+    ok(alt.gone && !R.zeiten.has(alt) && R.sek(aktuell) >= 3.5 && !R.hud.noticeBusy(), `${art} stand wegen eines verfallenen Tipps nur ${R.sek(aktuell).toFixed(1)} s`);
+  }
+}
+{
+  // Läuft ein Angebot, darf ein inzwischen verfallener Tipp ihm kein Bild wegnehmen.
+  // Auch eine gewöhnliche Nachricht dahinter bleibt bis zum Ende des Angebots in der Schlange.
+  for (const danach of [false, true]) {
+    const R = rand();
+    const wette = R.hud.toast('🎲 Wette', 'info', 'wette', null, FRIST.angebot(6));
+    const alt = R.hud.toast('Veraltet', 'info', '', null, { ...FRIST.weg, wortlaut: () => null });
+    if (danach) R.hud.toast('Raid');
+    R.lauf(6.2);
+    ok(alt.gone && !R.zeiten.has(alt) && R.sek(wette) >= 5.9, `Verfallener Tipp unterbricht das Angebot (mit Raid: ${danach})`);
+    ok((R.hud.notice?.text || '') === (danach ? 'Raid' : ''), 'Nach dem Angebot stockt der Rand');
+  }
+}
+{
   // warten mehr als vier Neuigkeiten, entfällt die älteste, nicht der Hinweis auf eine Taste davor
   const R = rand();
   R.hud.toast('💥 Noch 2 Karosserie-Punkte', 'bad');
@@ -240,7 +277,7 @@ const CHAOS = ['🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'inf
       if (p.ab === null && p.n.gone && p.n.wait >= p.n.frist) summe.verfallen.push(`${fahrer} ${seed}, ${p.at.toFixed(0)} s: „${p.n.text}“`);
       if (p.weg !== null) {
         summe.automaten++;
-        ok(p.weg < 60, `${fahrer} ${seed}, ${p.at.toFixed(0)} s: „${p.n.text}“ stand am Rand, als es noch ${(150 - p.weg).toFixed(0)} m waren`);
+        ok(Math.abs(p.weg) <= 5, `${fahrer} ${seed}, ${p.at.toFixed(0)} s: „${p.n.text}“ stand am Rand, mit ${p.weg.toFixed(1)} m Abweichung`);
       }
       if (/Annehmen: Hupen/.test(p.n.text) && p.at < 3600 - WETTE.offer) {
         summe.wetten++;
@@ -251,7 +288,7 @@ const CHAOS = ['🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'inf
   }
   ok(summe.verfallen.length === 0, `wartete, bis die Frist vorbei war: ${summe.verfallen.join(' · ')}`);
   ok(summe.wetten > 20 && summe.wetteSek / summe.wetten > WETTE.offer * 0.8, `${summe.wetten} Wetten, im Mittel ${(summe.wetteSek / summe.wetten).toFixed(1)} von ${WETTE.offer} s zu sehen`);
-  console.log(`  drei Streams: ${summe.mit} Hinweise mit Frist, ${summe.wetten} Wetten im Mittel ${(summe.wetteSek / summe.wetten).toFixed(1)} von ${WETTE.offer} s zu sehen, ${summe.automaten} × „Kaugummiautomat in 150 m“`);
+  console.log(`  drei Streams: ${summe.mit} Hinweise mit Frist, ${summe.wetten} Wetten im Mittel ${(summe.wetteSek / summe.wetten).toFixed(1)} von ${WETTE.offer} s zu sehen, ${summe.automaten} × Entfernung zum Kaugummiautomaten`);
 }
 
 // --- 4. Entfernung bei der ersten Anzeige ----------------------------------------------------------------------------------------
@@ -277,16 +314,18 @@ for (const [ort, kmh, touch] of [['Alsfeld', 30, false], ['Gifhorn', 50, true], 
   g.player.speed = kmh / 3.6;
   R.hud.toast(...GEBOT);
   R.hud.toast(...CHAOS);
-  let rest = null;
+  let rest = null, meter = null;
   for (let i = 0; i < 6 / DT; i++) {
     sim.step(DT);
     R.lauf(DT);
-    if (R.hud.notice?.text.includes('Kaugummiautomat in 150 m')) {
+    const treffer = /Kaugummiautomat in (\d+) m/.exec(R.hud.notice?.text);
+    if (treffer) {
+      meter = Number(treffer[1]);
       rest = nah()?.d;
       break;
     }
   }
-  ok(rest > 90 && rest <= 150, `${ort}: „in 150 m“ bei Tempo ${kmh} ${rest == null ? 'nicht angezeigt' : `bei ${rest.toFixed(1)} m`}`);
+  ok(rest > 90 && rest <= TIPP.at && Math.abs(rest - meter) <= 5, `${ort}: „in ${meter} m“ bei Tempo ${kmh} ${rest == null ? 'nicht angezeigt' : `bei ${rest.toFixed(1)} m`}`);
 }
 
 console.log(`hinweise-test: ${checks - fails}/${checks} Prüfungen bestanden`);
