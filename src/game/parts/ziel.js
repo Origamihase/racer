@@ -3,6 +3,7 @@
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, fmtBetrag, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
 import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus, fmtClock } from '../../util.js';
+import { RUEBER } from '../trip.js';
 import { FRIST } from '../frist.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { TV, SCHNITT } from '../../world/xxl/brunnentv.js';
@@ -62,15 +63,23 @@ export function fountainIn(t) {
 // stale: so viele Sekunden darf die Ansage warten (ein laufender Satz redet aus), dann stimmen die Meter nicht mehr
 export const EXIT_CALL = { at: 1000, late: 700, gap: 90, stale: 4, fix: 250 };
 /** OMIs Satz zur nächsten Ausfahrt (trip.nextExit): Name wie auf dem Schild, Meter in Worten, was die Route dort tut. */
-export function exitLine(nx) {
+export function exitLine(nx, tempoBerichtigung = 0) {
   const L = BOARD.exit;
   const d = Math.max(50, Math.round(nx.dist / 50) * 50) + ' Metern';
   // die Nummer der Ausfahrt wie im Kästchen der Tafel vor dem Namen („Nächste Ausfahrt: 6 Hanau in 1000 Metern.“)
   const head = fillTemplate(L[nx.kind], { name: nx.kind === 'ausfahrt' && nx.no ? nx.no + ' ' + nx.name : nx.name, d });
-  if (nx.plan === 'exit' && nx.kind !== 'ende') return head + ' ' + L.take;
+  if (nx.kind === 'ende' || (nx.plan !== 'exit' && nx.plan !== 'stay')) return head;
   // (Code-Audit 11 R72-A4: An 260 von 1.718 Gabelungen geht geradeaus eine andere Autobahn weiter. OMI blieb dort „auf der
   // A7“, während der Wagen noch auf der A5 fuhr)
-  return nx.plan === 'stay' ? head + ' ' + fillTemplate(nx.wechsel ? L.weiter : L.stay, { road: nx.road }) : head;
+  const richtung = nx.plan === 'exit' ? L.take : fillTemplate(nx.wechsel ? L.weiter : L.stay, { road: nx.road });
+  const satz = head + ' ' + richtung;
+  if (tempoBerichtigung <= 0) return satz;
+  // Die Gabelung kennt der Fahrer schon. Nach dem Gong müssen noch der Satz und der Spurwechsel
+  // hineinpassen. Am Kreuz Feuchtwangen/Crailsheim kam „Dort fahren wir ab.“ 42 m zu spät (#541).
+  const zeit = nx.dist / tempoBerichtigung - RUEBER;
+  if (estimateSpeech(satz, VOICES.board.rate) * SPEECH_SLACK <= zeit) return satz;
+  if (nx.plan === 'stay' && nx.wechsel && estimateSpeech(richtung, VOICES.board.rate) * SPEECH_SLACK > zeit) return fillTemplate(L.weiterKurz, { road: nx.road });
+  return richtung;
 }
 // Erste Runde: Fährt der Wagen schon im Zielort, wartet das nächste Gebot – höchstens so viele Sekunden nach der
 // Einfahrt (wer dort parkt, statt zum Brunnen zu fahren, hält die Bieter nicht ewig auf)
@@ -244,7 +253,7 @@ export class ZielPart {
       return null;
     }
     ask.plan = nx.plan;
-    return exitLine(nx);
+    return exitLine(nx, fix ? this.player.speed : 0);
   }
 
   /** Die Ansage ask beginnt (line: ihr Untertitel, d: ihre Dauer): Von nun an hat OMI ihren Plan dort gesagt. */
