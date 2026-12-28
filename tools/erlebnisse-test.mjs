@@ -222,7 +222,7 @@ const BILD = {
 };
 /**
  * Unter der Folie bleibt er trocken: Nichts von ihm schaut hindurch, auch wenn der Strahl sie eindrückt oder die Füße strampeln, und kein
- * Bogen fährt aus der Maschine heraus.
+ * Bogen fährt aus der Maschine heraus oder steht mit den Füßen in der Folie.
  */
 function folieDicht(ort, adam, tut, was) {
   const folie = ort.group.getObjectByName('Folie');
@@ -248,6 +248,18 @@ function folieDicht(ort, adam, tut, was) {
   ok(hoch > -9 && hoch < 0.004, `${was}: Mini Adam schaut ${(hoch * 100).toFixed(1)} cm durch die Folie`);
   const boegen = ort.group.children.flatMap((g) => g.children).filter((o) => o.name === 'Düsen' && o.visible);
   ok(boegen.length === (tut === 'maeher' ? 2 : 1) && boegen.every((o) => o.position.x > x0 && o.position.x < x1), `${was}: Bögen bei ${boegen.map((o) => o.position.x.toFixed(2))}`);
+  // (die Füße der Bögen stehen neben ihm: Unter der Folie schaute sonst eine Ecke hervor)
+  let tief = 9;
+  for (const bogen of boegen) {
+    bogen.getObjectByName('Bogen').traverse((o) => {
+      for (let i = 0; i < (o.geometry?.attributes.position.count ?? 0); i++) {
+        folie.worldToLocal(o.localToWorld(p.fromBufferAttribute(o.geometry.attributes.position, i)));
+        const [a, b] = [Math.round(((p.x - x0) / (x1 - x0)) * (reihen - 1)), Math.round(((p.z - z0) / (z1 - z0)) * (spalten - 1))];
+        if (p.y < 0.1 && a >= 0 && a < reihen && b >= 0 && b < spalten) tief = Math.min(tief, p.y - array[(a * spalten + b) * 3 + 1]);
+      }
+    });
+  }
+  ok(tief > 0 && tief < 9, `${was}: Ein Bogen steht ${(-tief * 100).toFixed(1)} cm unter der Folie`);
 }
 const FENSTER = [['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180]];
 const strahl = new THREE.Raycaster();

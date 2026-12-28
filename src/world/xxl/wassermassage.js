@@ -12,6 +12,7 @@ import { einzelnerRaten } from '../kit/leben.js';
 import { kleide } from '../kit/garderobe.js';
 import { koerper } from '../kit/figur.js';
 import * as HA from '../kit/haltung.js';
+import { formWert } from '../../curve.js';
 import { css } from '../../models/piktogramme.js';
 import { SCHRIFTEN, setze } from '../../schriftsatz.js';
 import { clamp, ohneWurf, smoothstep } from '../../util.js';
@@ -29,8 +30,8 @@ export const GULLY = { x: -1.75, z: 2.95, r: 0.3 };
 
 // Mini Adam von hinten: Höhe an seinem Körper, halbe Breite, so hoch ist der Rücken über der Liege (gemessen an models/miniAdam.js)
 const RUECKEN = [[-0.11, 0.1, 0], [-0.03, 0.17, 0.26], [0.03, 0.185, 0.285], [0.12, 0.18, 0.28], [0.18, 0.18, 0.285], [0.24, 0.195, 0.325], [0.32, 0.215, 0.352], [0.4, 0.22, 0.356], [0.5, 0.245, 0.352]];
-const NX = 56;
-const NZ = 24;
+const NX = 76;
+const NZ = 40;
 
 function umriss(y) {
   let i = 0;
@@ -48,7 +49,7 @@ export function folieHoch(x, z, { da, t, boegen, kitzelt = 0 }) {
   const y = LIEGT.x - x;
   const [halb, hoch] = umriss(y);
   const q = Math.abs(z) / halb;
-  let h = (hoch + 0.03 + Math.max(0, y) * LIEGT.brust) * (1 - smoothstep(0.62, 1.5, q));
+  let h = (hoch + 0.038 + Math.max(0, y) * LIEGT.brust) * (1 - smoothstep(0.74, 1.34, q));
   // zwei Beine: dazwischen ein Tal
   if (y < 0.2) h *= 1 - 0.34 * Math.exp(-((z / 0.04) ** 2)) * (1 - smoothstep(0.12, 0.2, y));
   // die Fersen stehen hoch
@@ -61,7 +62,7 @@ export function folieHoch(x, z, { da, t, boegen, kitzelt = 0 }) {
     const mitte = 1 - smoothstep(0.5, 1.1, Math.abs(z) / (M.b / 2 - 0.08));
     druck += k * mitte * (0.024 * Math.exp(-((d / 0.05) ** 2)) * (0.8 + 0.2 * Math.sin(t * 31 + z * 40)) + 0.0075 * Math.sin(d * 70 - t * 30 * Math.sign(d)) * Math.exp(-Math.abs(d) * 9));
   }
-  return Math.max(0.002, h - Math.min(0.021, druck)) + 0.007;
+  return Math.max(0.002, h - Math.min(0.02, druck)) + 0.007;
 }
 
 /** Die Folie: oben und unten je ein Netz (n Ecken), denn das Material des Baukastens zeigt nur die Vorderseite. */
@@ -71,14 +72,13 @@ function folienNetz(material) {
   const P = new Float32Array(n * 6);
   const F = new Float32Array(n * 6);
   const idx = [];
-  const blau = new THREE.Color(C.folie);
+  const ton = new THREE.Color(C.folie).toArray();
   const [l, b] = [M.x1 - M.x0 - 0.07, M.b - 0.05];
   for (let i = 0; i <= NX; i++) {
     for (let k = 0; k <= NZ; k++) {
       const o = i * (NZ + 1) + k;
       P[o * 3] = M.x0 + 0.02 + (i / NX) * l;
       P[o * 3 + 2] = (k / NZ - 0.5) * b;
-      blau.toArray(F, o * 3);
       if (i < NX && k < NZ) {
         const [a, c, d, e] = [o, o + 1, o + NZ + 2, o + NZ + 1];
         idx.push(a, c, d, a, d, e, n + a, n + d, n + c, n + a, n + e, n + d);
@@ -86,20 +86,27 @@ function folienNetz(material) {
     }
   }
   P.copyWithin(n * 3, 0, n * 3);
-  F.copyWithin(n * 3, 0, n * 3);
   g.setAttribute('position', new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage));
-  g.setAttribute('color', new THREE.BufferAttribute(F, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(F, 3).setUsage(THREE.DynamicDrawUsage));
+  // (weich wie Stoff, curve.js WEICH)
+  g.setAttribute('cwForm', new THREE.BufferAttribute(new Float32Array(n * 2).fill(formWert(null, 1)), 1));
   g.setIndex(idx);
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3((M.x0 + M.x1) / 2, 0.2, 0), 1.2);
   const netz = new THREE.Mesh(g, material);
   netz.name = 'Folie';
   netz.position.z = M.b / 2;
-  netz.receiveShadow = true;
+  // (Schatten nimmt sie keine an: Am Fuß der steilen Hänge werden daraus Zacken. Dafür ist sie unten in den Falten dunkler)
+  netz.receiveShadow = false;
   /** p: folieHoch. */
   netz.userData.stelle = (p) => {
-    for (let o = 0; o < n; o++) P[o * 3 + 1] = P[(n + o) * 3 + 1] = folieHoch(P[o * 3], P[o * 3 + 2], p);
-    g.attributes.position.needsUpdate = true;
+    for (let o = 0; o < n; o++) {
+      const h = folieHoch(P[o * 3], P[o * 3 + 2], p);
+      P[o * 3 + 1] = P[(n + o) * 3 + 1] = h;
+      const hell = 0.62 + 0.38 * smoothstep(0, 0.24, h);
+      for (let k = 0; k < 3; k++) F[o * 3 + k] = F[(n + o) * 3 + k] = hell * ton[k];
+    }
+    g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true;
     g.computeVertexNormals();
   };
   return netz;

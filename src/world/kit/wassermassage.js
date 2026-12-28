@@ -138,13 +138,14 @@ export function duesenbogen(b, farbe) {
   const { F } = b;
   const n = 12;
   const p = (i) => bogenPunkt(-1.38 + (i / n) * 2.76, BOGEN.halb, BOGEN.hoch);
-  for (let i = 0; i < n; i++) F.rod([0, ...p(i)], [0, ...p(i + 1)], 0.02, farbe, { seg: 8, caps: true });
+  for (let i = 0; i < n; i++) F.rod([0, ...p(i)], [0, ...p(i + 1)], 0.02, farbe, { seg: 8, caps: i === 0 || i === n - 1 });
+  for (let i = 1; i < n; i++) F.ball(0, ...p(i), 0.02, farbe, { ws: 8, hs: 5 });
   for (const a of DUESEN) {
     const [y, z] = bogenPunkt(a, BOGEN.halb, BOGEN.hoch);
     const [ny, nz] = [Math.cos(a), Math.sin(a)];
     F.rod([0, y + 0.012 * ny, z + 0.012 * nz], [0, y - 0.05 * ny, z - 0.05 * nz], 0.015, C.chrom, { seg: 7, caps: true });
   }
-  for (const s of [-1, 1]) F.box(0, bogenPunkt(1.38, 1, BOGEN.hoch)[0] - 0.05, s * (BOGEN.halb * Math.sin(1.38)), 0.1, 0.06, 0.05, PAL.darkMetal);
+  for (const s of [-1, 1]) F.box(0, bogenPunkt(1.38, 1, BOGEN.hoch)[0] - 0.05, s * (BOGEN.halb * Math.sin(1.38) + 0.03), 0.1, 0.06, 0.04, PAL.darkMetal);
 }
 
 /** Das Wasser aus den Düsen: Ursprung wie duesenbogen. stark: viermal so viele, dicke Strahlen, und es spritzt. */
