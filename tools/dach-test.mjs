@@ -371,7 +371,7 @@ function regenAmDach(wo, y) {
     const s = s0 - markt.z;
     const towns = new Map([['Gifhorn', { sec, plan, path: weg }]]);
     const Q = { towns, path: weg, lo: s - 30, hi: s + 70 };
-    const wo = 'La Famila ' + (start ? 'am Start' : 'auf der Durchfahrt');
+    const wo = 'Großfamilie ' + (start ? 'am Start' : 'auf der Durchfahrt');
     D.collect(Q);
     regen.update(1 / 30, 0, { speed: 0, s, camX: 9, intensity: 1, roofs: D });
     const u = regen.uniforms;
