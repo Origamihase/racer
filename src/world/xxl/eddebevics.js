@@ -240,7 +240,7 @@ const INNEN = [
 const HAUT = [0xf2c9a0, 0xc98b62, 0xe0ac7e];
 export const PERSONAL = {
   kellnerin: {
-    s: 0.98, statur: 0.98, art: 'f', haar: 'wellen', hut: 'muetze', bommel: false, mund: false, oben: 'weste', aermel: 'kurz', unten: 'rock', rockLang: 0.8, schuh: 'sneaker', schuerze: true,
+    s: 0.98, statur: 0.98, art: 'f', haar: 'wellen', hut: 'muetze', bommel: false, mund: false, portraet: true, oben: 'weste', aermel: 'kurz', unten: 'rock', rockLang: 0.8, schuh: 'sneaker', schuerze: true,
     farben: { oben: 0xb9bcc8, zweit: 0x2c2c33, haut: HAUT[0], haar: 0x4a3324, hut: 0x7d4bb0, hut2: 0x9a6bcb, hose: 0x33343c, schuh: 0xf6f4ee, schuerze: 0xe85a9c },
   },
   taenzerin: {

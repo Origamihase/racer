@@ -16,7 +16,8 @@ import { HALTE, LAGEN, abschnitt, city, druck, mitUhr, neben, rangiert, spiel, v
 const THREE = await import('three');
 const { places } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
-const { edDebevicsRaten } = await import('../src/world/xxl/eddebevics.js');
+const { edDebevicsRaten, PERSONAL } = await import('../src/world/xxl/eddebevics.js');
+const { FACH, figurNetz } = await import('../src/world/kit/figur.js');
 const { ED } = await import('../src/world/kit/eddebevics.js');
 const { STREET } = await import('../src/world/kit/layout.js');
 const { ladenOf } = await import('../src/world/kit/ladenwahl.js');
@@ -204,6 +205,11 @@ for (const [lage, s] of dauern) ok(s > 60 && s < (lage === 'geschätzte Stimme' 
 }
 
 // --- 4. Bild ---------------------------------------------------------------------------------------------------------
+{
+  // Ihr Gesicht füllt in „Unfreundlich.“ das ganze Bild: Dort zählt niemand die Ecken ihrer Augen (Menschen auf der Straße haben zehn)
+  const augen = figurNetz(PERSONAL.kellnerin, 2).teile.reduce((n, t) => n + t.i.filter((e, k) => k % 3 === 0 && t.f[e] === FACH.auge).length, 0) / 2;
+  ok(augen >= 24, `Die Augen der Kellnerin sind von ganz nah eckig (je ${augen} Ecken)`);
+}
 {
   const FENSTER = [['Fenster', 1920, 1080], ['kleines Fenster', 1280, 720], ['Handy hochkant', 390, 844], ['Handy quer', 844, 390], ['Tablet', 820, 1180]];
   const plan = PLAN.get(FAHRT);

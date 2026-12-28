@@ -611,7 +611,7 @@ const MASSE = ['s', 'statur', 'art', 'bauch'];
 const TEILE = {
   beine: { bau: beine, von: [...MASSE, 'oben', 'unten', 'schuh', 'rockLang', 'eng', 'weit'] },
   rumpf: { bau: (N, K, nah) => (rumpf(N, K, nah), arme(N, K, nah)), von: [...MASSE, 'oben', 'unten', 'aermel', 'handschuh', 'rockLang', 'eng'] },
-  kopf: { bau: kopf, von: ['s', 'haar', 'hut', 'bart', 'brille', 'braue', 'mund', 'bommel'] },
+  kopf: { bau: kopf, von: ['s', 'haar', 'hut', 'bart', 'brille', 'braue', 'mund', 'bommel', 'portraet'] },
   zubehoer: { bau: zubehoer, von: [...MASSE, 'schal', 'rucksack', 'umhaenge', 'tasche', 'stock', 'schirm', 'telefon', 'gitarre', 'ballon'] },
   riemen: { bau: riemen, von: [...MASSE, 'oben', 'unten', 'rucksack', 'umhaenge', 'guertel', 'stern'], nur: ['rucksack', 'umhaenge', 'guertel', 'stern'] },
   schuerze: { bau: schuerze, von: [...MASSE, 'schuerze', 'oben', 'unten', 'schal'], nur: ['schuerze'] },
@@ -1122,6 +1122,9 @@ function kopf(N, K, nah) {
     for (let i = 0; i < lat.length - 1; i++) N.vier(e[i][j], e[i][j1], e[i + 1][j1], e[i + 1][j]);
   }
   K.fein = nah === 2;
+  // look.portraet: Dieses Gesicht füllt auch einmal das ganze Bild (die Kellnerin bei Ed Debevic’s, xxl/eddebevics.js). Augen und
+  // Nase sind dann wirklich rund, sonst zählt man ihre Ecken.
+  K.portraet = K.fein && !!look.portraet;
   if (nah) N.kleinteile(() => gesicht(N, K));
   else augenFern(N, K);
   haare(N, K, nah);
@@ -1173,11 +1176,11 @@ function auflage(N, K, az, la, auf, f, pts, { mitte = null, k = 1, kippen = 0, r
 }
 /** Knopf bei az, la (Grad): eine glänzende Kuppel mit den Halbachsen rx, ry, in der Mitte hoch über dem Kopf, darauf oben ein Glanzpunkt. */
 function knopf(N, K, az, la, [rx, ry], f, hoch = 0.06) {
-  const { fein, hr: r } = K;
-  const A = anlage(K, az, la, fein ? 1.008 : 0.985);
-  N.kuppe(J.kopf, A, [rx * r, ry * r], hoch * r, f, { n: fein ? 10 : 8, tief: fein ? 0.5 / r : 0 });
+  const { fein, portraet, hr: r } = K;
+  const A = anlage(K, az, la, portraet ? 1.014 : fein ? 1.008 : 0.985);
+  N.kuppe(J.kopf, A, [rx * r, ry * r], hoch * r, f, { n: portraet ? 28 : fein ? 10 : 8, tief: fein ? 0.5 / r : 0 });
   const { p, w, u, v } = A;
-  const glanz = ellipse(0.046, 0.05, fein ? 8 : 5, 0.3).map(([a, b]) => {
+  const glanz = ellipse(0.046, 0.05, portraet ? 18 : fein ? 8 : 5, 0.3).map(([a, b]) => {
     const [x, y] = [a - 0.055, b + 0.075];
     const auf = hoch * (1 - (x / rx) ** 2 - (y / ry) ** 2) + 0.012;
     return N.ecke(J.kopf, ...[0, 1, 2].map((i) => p[i] + (u[i] * x + v[i] * y + w[i] * auf) * r), ...w, F.glanz, 1, true);
@@ -1218,7 +1221,7 @@ function gesicht(N, K) {
   }
   // Näschen: ein kleiner gestopfter Ball
   const n = amKopf(K, 0, -8, fein ? 1.03 : 0.99);
-  N.kugel(J.kopf, n.p, [K.hr * 0.135, K.hr * 0.115, K.hr * 0.13], F.nase, { ws: fein ? 7 : 5, hs: fein ? 3 : 2, lat: [fein ? -75 : -45, 90] });
+  N.kugel(J.kopf, n.p, [K.hr * 0.135, K.hr * 0.115, K.hr * 0.13], F.nase, K.portraet ? { ws: 18, hs: 9, lat: [-85, 90] } : { ws: fein ? 7 : 5, hs: fein ? 3 : 2, lat: [fein ? -75 : -45, 90] });
   if (look.bart !== 'voll' && look.mund !== false) auflage(N, K, 0, -28, 0.995, F.mund, sichel(kind ? 0.18 : 0.2, 0.08, 0.055, fein ? 8 : 4), { band: true });
   if (look.brille) {
     // Brille: zwei runde Gläser in einem dunklen Rand, ein Steg
