@@ -2449,7 +2449,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
 {
   const { RUEBER } = await import('../src/game/trip.js');
   const { exitLine, EXIT_CALL } = await import('../src/game/parts/ziel.js');
-  const { estimateSpeech } = await import('../src/speech.js');
+  const { estimateSpeech, aussprache } = await import('../src/speech.js');
   const { game: g, trip, p } = makeStream({ seed: 388 });
   const fork = {};
   g.exitSaid = fork;
@@ -2458,7 +2458,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ['Danzig', 'stay', 'S7', true, 215, 260, 'Geradeaus, S7.'],
     ['Barcelona', 'stay', 'AP-7', true, 218, 259, 'Geradeaus, AP-7.'],
     ['Kreuz Meckenheim', 'stay', 'A61', true, 261, 389, 'Geradeaus, A61.'],
-    ['Dreieck Drammetal', 'stay', 'A7', false, 180, 274, 'Wir bleiben auf der A7.'],
+    ['Dreieck Drammetal', 'stay', 'A7', false, 180, 274, 'Geradeaus, A7.'],
+    ['Dreieck Drammetal', 'stay', 'A7', false, 180, 310, 'Wir bleiben auf der A7.'],
+    // „A siebenundsechzig“ dauert deutlich länger als die drei Zeichen auf dem Schild.
+    ['Dreieck Rüsselsheim', 'stay', 'A67', false, 215, 360, 'Geradeaus, A67.'],
+    ['Dreieck Rüsselsheim', 'stay', 'A67', true, 215, 360, 'Geradeaus, A67.'],
     ['Dreieck Ahlhorner Heide', 'stay', 'A1', true, 233, 480, 'Geradeaus weiter auf die A1.'],
   ]) {
     const nx = { fork, name, plan, road, wechsel, dist, kind: name === 'Danzig' ? 'ausfahrt' : 'kreuz', no: 5 };
@@ -2470,6 +2474,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const text = g.exitWording(ask, true);
     ok(text === kurz && ask.plan === plan, name + ': Berichtigung „' + text + '“');
     ok(dist / p.speed - estimateSpeech(text, DATA.VOICES.board.rate) >= RUEBER, name + ': Nach „' + text + '“ fehlt Zeit zum Einordnen');
+    if (road === 'A67') {
+      const rest = dist / p.speed - 1.35 * estimateSpeech(aussprache(text), DATA.VOICES.board.rate);
+      ok(rest >= RUEBER, name + ': Nach der gesprochenen Nummer bleiben nur ' + rest.toFixed(2) + ' s');
+    }
     ok(g.exitWording(ask, false) === voll && voll.includes(name), name + ': Erstansage gekürzt');
     p.speed = 10;
     ok(g.exitWording(ask, true) === voll, name + ': Berichtigung auch bei genügend Zeit gekürzt');

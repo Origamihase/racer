@@ -17,7 +17,7 @@ import { DS } from '../durchsagen.js';
 import { SYNC_CODE } from '../synccode.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
-import { estimateSpeech, SATZ_PAUSE, GONG } from '../../speech.js';
+import { aussprache, estimateSpeech, SATZ_PAUSE, GONG } from '../../speech.js';
 import { TROEDEL } from './stream.js';
 import { ortsspende } from '../spendentexte.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
@@ -76,9 +76,12 @@ export function exitLine(nx, tempoBerichtigung = 0) {
   if (tempoBerichtigung <= 0) return satz;
   // Die Gabelung kennt der Fahrer schon. Nach dem Gong müssen noch der Satz und der Spurwechsel
   // hineinpassen. Am Kreuz Feuchtwangen/Crailsheim kam „Dort fahren wir ab.“ 42 m zu spät (#541).
-  const zeit = nx.dist / tempoBerichtigung - RUEBER;
-  if (estimateSpeech(satz, VOICES.board.rate) * SPEECH_SLACK <= zeit) return satz;
-  if (nx.plan === 'stay' && nx.wechsel && estimateSpeech(richtung, VOICES.board.rate) * SPEECH_SLACK > zeit) return fillTemplate(L.weiterKurz, { road: nx.road });
+  // „A67“ am Satzende wird zu „A siebenundsechzig“. Bis zum nächsten Bild
+  // einen kleinen Spielraum lassen, auch wenn es geradeaus dieselbe Autobahn bleibt.
+  const zeit = nx.dist / tempoBerichtigung - RUEBER - 0.05;
+  const passt = (text) => estimateSpeech(aussprache(text), VOICES.board.rate) * SPEECH_SLACK <= zeit;
+  if (passt(satz)) return satz;
+  if (nx.plan === 'stay' && !passt(richtung)) return fillTemplate(L.weiterKurz, { road: nx.road });
   return richtung;
 }
 // Erste Runde: Fährt der Wagen schon im Zielort, wartet das nächste Gebot – höchstens so viele Sekunden nach der
