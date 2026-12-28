@@ -44,6 +44,7 @@ const { LETTERN } = await import('../src/world/kit/ladenlettern.js');
 const { ladenWunsch } = await import('../src/world/kit/ladenwahl.js');
 const { folien, fremdeFolien } = await import('../src/models/aufschriften.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
+const { SAUF } = await import('../src/world/kit/sauf.js');
 const { parkPlan, townPlan } = await import('../src/world/xxl/towns.js');
 const { COST, deRoad, deTo, deTowards, edges, nodes, places, townLen } = await import('../src/map/graph.js');
 const { PARKS } = await import('../src/map/parks.js');
@@ -96,6 +97,8 @@ function darf(lang) {
       .concat(edges.filter((e) => COST.transit[e.kind]).flatMap((e) => [e.a, e.b].map((n) => `${deRoad(e.i * 2).label} nach ${nodes[n].name}`)));
     const alle = [...Object.keys(WOERTER), ...namen].map((t) => uebersetzt(t, lang));
     for (const [, n] of Object.entries(KAMMER)) alle.push(inSprache(lang, () => centWort(Math.round(n.preis * 100))));
+    // („SAUF BUS“ steht nur in Frankreich: tools/sauf-test.mjs)
+    if (lang === 'fr') alle.push(...Object.values(SAUF.zeilen).flat());
     erlaubt.set(lang, [...alle, ...UEBERALL].join('\n').replaceAll('|', ' ').replaceAll('\u00a0', ' ').toLowerCase());
   }
   return erlaubt.get(lang);
