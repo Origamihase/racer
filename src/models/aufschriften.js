@@ -7,6 +7,10 @@
 // - Alles Kleinere steht einmal auf einem gemeinsamen Blatt (folien): Tafeln der Transporter, Bänder der Wohnmobile,
 //   Aufkleber und Kennzeichen. Jede Aufschrift hat ihr Material mit einem Blick auf ihr Feld (schrift.js schriftBlick):
 //   eine Textur auf der Grafikkarte statt einer je Kennzeichen.
+// - Im Ausland stehen sie in der Landessprache da (Wunsch des Eigentümers, 28.12.2026, #603; Texte: aufschriften/fahrzeuge.js):
+//   Planen und Heckportale in der Sprache, in der man sie zeichnet (inSprache), die Folien auf einem zweiten Blatt
+//   (fremdeFolien). Die Aufmachung richtet sich nach dem deutschen Text und bleibt überall dieselbe.
+import { eintragWort, wort } from '../aufschriften/sprachen.js';
 import { W } from '../curve.js';
 import { schriftBlick, schriftTextur } from '../schrift.js';
 import { SCHRIFTEN, setze } from '../schriftsatz.js';
@@ -14,6 +18,7 @@ import { leinwandTextur, zeichneKennzeichen } from '../textures.js';
 import { hashString } from '../util.js';
 import { AUFKLEBER, KENNZEICHEN, TRANSPORTER, WOHNMOBILE } from '../data-aufschriften.js';
 import { PAL } from '../world/kit/palette.js';
+import { Schilderblaetter } from '../world/kit/schilder-sprachen.js';
 import { nameszug, parkplatzZeile } from './lafamila.js';
 import { css, dunkel, piktogramm, ton } from './piktogramme.js';
 
@@ -70,7 +75,8 @@ function felge(ctx, x, y, r, farbe) {
 }
 
 /**
- * Aufmachungen: Funktion (ctx, f) je Name (f.art); das Feld ist PLANE_B × 256, „klassisch“ zeichnet in der Leinwand.
+ * Aufmachungen: Funktion (ctx, f, original) je Name (f.art), f mit den Texten in der Sprache, die gerade gezeichnet wird, original
+ * mit den deutschen; das Feld ist PLANE_B × 256, „klassisch“ zeichnet in der Leinwand.
  */
 export const PLANEN_ARTEN = {
   // die Aufmachung der ersten zwölf Firmen: großer schräger Name, Spruch, Balken unten
@@ -82,10 +88,10 @@ export const PLANEN_ARTEN = {
     setze(ctx, f.s, [60, h * 0.72 - 24, w - 120, 48], { schrift: SCHRIFTEN.klar, farbe: spruchFarbe(f), max: 34 });
   },
   // Bild auf einer Seite, Name und Spruch daneben; drei Formen im Wechsel (nach dem Namen, also je Firma immer gleich)
-  bild(ctx, f) {
+  bild(ctx, f, original) {
     const B = PLANE_B;
-    const form = hashString(f.n) % 3;
-    const schrift = [SCHRIFTEN.fett, SCHRIFTEN.schmal, SCHRIFTEN.rund][hashString(f.s) % 3];
+    const form = hashString(original.n) % 3;
+    const schrift = [SCHRIFTEN.fett, SCHRIFTEN.schmal, SCHRIFTEN.rund][hashString(original.s) % 3];
     let feld;
     let mx;
     if (form === 0) {
@@ -226,7 +232,7 @@ export function zeichnePlane(ctx, f) {
   falten(ctx, f.bg);
   ctx.save();
   if (art !== 'klassisch') ctx.scale(PLANE_PX.w / PLANE_B, 1);
-  PLANEN_ARTEN[art](ctx, f);
+  PLANEN_ARTEN[art](ctx, eintragWort(f), f);
   ctx.restore();
 }
 
@@ -272,11 +278,11 @@ export function zeichneHeck(ctx, f, zeile) {
   ctx.lineWidth = 6;
   ctx.strokeRect(sx + 8, sy + 8, sw - 16, sh - 16);
   const schrift = [SCHRIFTEN.fett, SCHRIFTEN.rund, SCHRIFTEN.schmal, SCHRIFTEN.klar][hashString(zeile) % 4];
-  setze(ctx, zeile, [sx + 22, sy + 20, sw - 44, sh - 40], { schrift, farbe: TINTE, zeilen: 4, max: 62 });
+  setze(ctx, wort(zeile), [sx + 22, sy + 20, sw - 44, sh - 40], { schrift, farbe: TINTE, zeilen: 4, max: 62 });
   // die Firma darunter, auf einem Streifen in ihrer Farbe
   ctx.fillStyle = f.fg;
   ctx.fillRect(12, 252, B - 24, 42);
-  setze(ctx, f.n, [24, 254, B - 48, 38], { schrift: SCHRIFTEN.klar, farbe: dunkel(f.fg) ? WEISS : TINTE, max: 30 });
+  setze(ctx, wort(f.n), [24, 254, B - 48, 38], { schrift: SCHRIFTEN.klar, farbe: dunkel(f.fg) ? WEISS : TINTE, max: 30 });
   // Konturmarkierung rot-weiß unten
   for (let i = 0; i < 11; i++) {
     ctx.fillStyle = i % 2 ? WEISS : ROT;
@@ -288,7 +294,7 @@ export function zeichneHeck(ctx, f, zeile) {
 // ---------------------------------------------------------------------------
 // Das Blatt der Folien
 
-/** Breite des Blatts und Rand um jedes Feld (px): In der Ferne mischt die Grafikkarte sonst die Nachbarn hinein. */
+/** Kantenlänge des Blatts und Rand um jedes Feld (px): In der Ferne mischt die Grafikkarte sonst die Nachbarn hinein. */
 const BLATT = 2048;
 const RAND = 6;
 
@@ -319,7 +325,8 @@ function zeichneTransporter(ctx, f, x, y) {
   const F = FELDER.transporter;
   const [, , sw, sh] = F.seite;
   // (lange Wörter in der schmalen Schrift: so bleiben sie von der Nebenspur lesbar)
-  const lang = Math.max(...f.n.split(/[ -]/).map((w) => w.length)) > 14;
+  const { n, s } = eintragWort(f);
+  const lang = Math.max(...n.split(/[ -]/).map((w) => w.length)) > 14;
   const schrift = f.comic ? SCHRIFTEN.comic : lang ? SCHRIFTEN.schmal : SCHRIFTEN.fett;
   const klein = f.comic ? SCHRIFTEN.comic : SCHRIFTEN.klar;
   grund(ctx, f.bg, x, y, sw, sh);
@@ -333,14 +340,14 @@ function zeichneTransporter(ctx, f, x, y) {
   const oben = f.tv ? 24 : 6;
   if (f.tv) live(ctx, x + sw - 74, y + 6, 66, 19);
   const hoch = f.tv ? 42 : 56;
-  setze(ctx, f.n, [tx, y + oben, tw, hoch], { schrift, farbe: f.fg, max: 44, zeilen: 2, links: true, abstand: 1 });
-  setze(ctx, f.s, [tx, y + oben + hoch + 2, tw, 114 - oben - hoch - 6], { schrift: klein, farbe: f.fg, max: 21, zeilen: 2, links: true, abstand: 1.1 });
+  setze(ctx, n, [tx, y + oben, tw, hoch], { schrift, farbe: f.fg, max: 44, zeilen: 2, links: true, abstand: 1 });
+  setze(ctx, s, [tx, y + oben + hoch + 2, tw, 114 - oben - hoch - 6], { schrift: klein, farbe: f.fg, max: 21, zeilen: 2, links: true, abstand: 1.1 });
   // Heck
   const [hx, hy, hw, hh] = F.heck;
   grund(ctx, f.bg, x + hx + RAND, y + hy, hw - RAND, hh);
   ctx.fillStyle = f.ak;
   ctx.fillRect(x + hx, y + hy + hh - 8, hw + RAND, 8 + RAND);
-  setze(ctx, f.n, [x + hx + 10, y + hy + 5, hw - 20, hh - 18], { schrift, farbe: f.fg, max: 40, zeilen: 2, abstand: 1 });
+  setze(ctx, n, [x + hx + 10, y + hy + 5, hw - 20, hh - 18], { schrift, farbe: f.fg, max: 40, zeilen: 2, abstand: 1 });
 }
 
 /** Band eines Wohnmobils: links die Seite, rechts das Heck. */
@@ -350,13 +357,13 @@ function zeichneWohnmobil(ctx, f, x, y) {
   grund(ctx, f.bg, x, y, sw, sh);
   ctx.fillStyle = f.fg;
   for (const dy of [5, sh - 8]) ctx.fillRect(x - RAND, y + dy, sw + RAND, 3);
-  setze(ctx, f.t, [x + 18, y + 9, sw - 36, sh - 18], { schrift: SCHRIFTEN.rund, farbe: f.fg, max: 36 });
+  setze(ctx, wort(f.t), [x + 18, y + 9, sw - 36, sh - 18], { schrift: SCHRIFTEN.rund, farbe: f.fg, max: 36 });
   const [hx, hy, hw, hh] = F.heck;
   grund(ctx, f.bg, x + hx + RAND, y + hy, hw - RAND, hh);
   ctx.strokeStyle = f.fg;
   ctx.lineWidth = 3;
   ctx.strokeRect(x + hx + 6, y + hy + 5, hw - 12, hh - 10);
-  setze(ctx, f.t, [x + hx + 14, y + hy + 10, hw - 28, hh - 20], { schrift: SCHRIFTEN.rund, farbe: f.fg, max: 30, zeilen: 3, abstand: 1.05 });
+  setze(ctx, wort(f.t), [x + hx + 14, y + hy + 10, hw - 28, hh - 20], { schrift: SCHRIFTEN.rund, farbe: f.fg, max: 30, zeilen: 3, abstand: 1.05 });
 }
 
 // Aufmachung der Aufkleber im Wechsel: Grund, Schrift, Rand, Schriftart
@@ -372,7 +379,7 @@ function zeichneAufkleber(ctx, f, i, x, y) {
   ctx.strokeStyle = rand;
   ctx.lineWidth = 3;
   ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
-  setze(ctx, f.t, [x + 14, y + 10, w - 28, h - 20], { schrift, farbe: fg, max: 40, abstand: 1.02 });
+  setze(ctx, wort(f.t), [x + 14, y + 10, w - 28, h - 20], { schrift, farbe: fg, max: 40, abstand: 1.02 });
 }
 
 /** Alle Folien mit ihrem Schlüssel: { key, w, h, zellen: [[x, y, w, h] …] im Feld, zeichne(ctx, x, y) }. */
@@ -426,21 +433,27 @@ export function legeAus(liste, breite = BLATT) {
 // aufgesetzte Teile rücken ein paar Stufen der Tiefe nach vorn (wie AUF in models/vehicles.js)
 const AUF = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -4 };
 
+const zellenVon = (f) => f.zellen.map(([x, y, w, h]) => [f.x + x, f.y + y, w, h]);
+/** Das Material einer Aufschrift auf dem Blatt tex: ihr Feld [x, y, w, h], ohne Feld das ganze Blatt. */
+const folienStoff = (tex, feld) => W.std({ map: feld ? schriftBlick(tex, feld) : tex, roughness: 0.6, ...AUF });
+/** Material je Folie der Liste: Map Schlüssel → Material. */
+const stoffe = (tex, liste) => new Map(liste.map((f) => [f.key, folienStoff(tex, [f.x, f.y, f.w, f.h])]));
+
 let blatt = null;
 /**
- * Alle Folien: { tex, felder: Map Schlüssel → Feld, stoff: Map Schlüssel → Material }. Beim ersten Aufruf gezeichnet,
- * samt aller Blicke (schrift.js schriftBlick: sie müssen vor dem ersten Bild da sein). In ohneWurf aufrufen.
+ * Alle Folien: { tex, liste (Felder), felder: Map Schlüssel → Feld, stoff: Map Schlüssel → Material, ganz: Material mit dem
+ * ganzen Blatt (stehende Wagen, world/kit/standwagen.js) }. Beim ersten Aufruf gezeichnet, samt aller Blicke (schrift.js
+ * schriftBlick: sie müssen vor dem ersten Bild da sein). In ohneWurf aufrufen.
  */
 export function folien() {
   if (blatt) return blatt;
   const liste = alleFolien();
-  const hoch = legeAus(liste);
+  legeAus(liste);
   const c = document.createElement('canvas');
-  c.width = BLATT;
-  c.height = hoch;
+  c.width = c.height = BLATT;
   const ctx = c.getContext('2d');
   ctx.fillStyle = css(PAL.granite);
-  ctx.fillRect(0, 0, BLATT, hoch);
+  ctx.fillRect(0, 0, BLATT, BLATT);
   for (const f of liste) {
     ctx.save();
     // (nichts malt über den Rand seines Felds hinaus)
@@ -450,13 +463,36 @@ export function folien() {
     f.zeichne(ctx, f.x, f.y);
     ctx.restore();
   }
-  const zellen = liste.flatMap((f) => f.zellen.map(([x, y, w, h]) => [f.x + x, f.y + y, w, h]));
-  const tex = schriftTextur(leinwandTextur(c), zellen);
-  const felder = new Map(liste.map((f) => [f.key, f]));
-  const stoff = new Map(liste.map((f) => [f.key, W.std({ map: schriftBlick(tex, [f.x, f.y, f.w, f.h]), roughness: 0.6, ...AUF })]));
-  blatt = { tex, felder, stoff };
+  const tex = schriftTextur(leinwandTextur(c), liste.flatMap(zellenVon));
+  blatt = { tex, liste, felder: new Map(liste.map((f) => [f.key, f])), stoff: stoffe(tex, liste), ganz: folienStoff(tex) };
   return blatt;
 }
 
-/** Material einer Folie: art 't' Transporter, 'w' Wohnmobil, 'a' Aufkleber, 'k' Kennzeichen; undefined: gibt es nicht. */
-export const folie = (art, text) => folien().stoff.get(art + ':' + text);
+/** Wagen des Verkehrs mit einer Folie von einem fremden Blatt (models/vehicles.js): Solange einer damit fährt, bleibt es, wie es ist. */
+export const FREMDE_WAGEN = new Set();
+let fremde = null;
+/**
+ * Die Blätter für das Ausland (world/kit/schilder-sprachen.js): dieselben Felder an denselben Stellen, die Texte in der
+ * Landessprache. blatt.stoff: { stoff, ganz } wie bei folien; Kennzeichen des Verkehrs kommen immer vom deutschen Blatt.
+ */
+export function fremdeFolien() {
+  if (fremde) return fremde;
+  const { liste } = folien();
+  const texte = liste.filter((f) => !f.key.startsWith('k:'));
+  fremde = new Schilderblaetter({
+    groesse: BLATT,
+    grund: css(PAL.granite),
+    felder: liste.map((f) => [f.x - RAND, f.y - RAND, f.w + 2 * RAND, f.h + 2 * RAND]),
+    zellen: (i) => zellenVon(liste[i]),
+    zeichne: (ctx, i) => liste[i].zeichne(ctx, liste[i].x, liste[i].y),
+    stoff: (tex) => ({ stoff: stoffe(tex, texte), ganz: folienStoff(tex) }),
+    belegt: (b) => [...FREMDE_WAGEN].some((v) => v.inUse && v.blatt === b),
+  });
+  return fremde;
+}
+
+/**
+ * Material einer Folie: art 't' Transporter, 'w' Wohnmobil, 'a' Aufkleber, 'k' Kennzeichen, text ihr deutscher Text, auf
+ * dem Blatt fremd (fremdeFolien) oder dem deutschen; undefined: gibt es nicht.
+ */
+export const folie = (art, text, fremd = null) => (fremd?.stoff ?? folien()).stoff.get(art + ':' + text);

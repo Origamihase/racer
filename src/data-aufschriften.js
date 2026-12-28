@@ -17,8 +17,10 @@
 /**
  * Planen der Sattelzüge (models/vehicles.js): n Firma, s Spruch, bg Plane, fg Akzent, bild Piktogramm
  * (models/piktogramme.js), art Aufmachung (models/aufschriften.js PLANEN_ARTEN; ohne: „klassisch“, wie bis zum
- * 22.12.2026), zeit nur dann unterwegs (game/festzeit.js). Die ersten zwölf in dieser Reihenfolge lassen und ohne zeit
- * (sie stehen von Anfang an auf den Planen; tools/fernverkehr-test.mjs und autobau-test.mjs nehmen die erste).
+ * 22.12.2026), zeit nur dann unterwegs (game/festzeit.js). nurDeutsch: Den Witz gibt es nur auf Deutsch, im Ausland kommt
+ * der Lkw nicht dazu. Alle anderen Texte der Fahrzeuge brauchen ihre Übersetzung (aufschriften/fahrzeuge.js). Die ersten
+ * zwölf in dieser Reihenfolge lassen und ohne zeit (sie stehen von Anfang an auf den Planen; tools/fernverkehr-test.mjs
+ * und autobau-test.mjs nehmen die erste).
  */
 export const SPEDITIONEN = [
   { n: 'Plüsch-Logistik', s: 'Wir liefern Mini Adams in ganz Deutschland', bg: '#ffffff', fg: '#c8102e', q: 'spiel' },
@@ -101,7 +103,7 @@ export const SPEDITIONEN = [
   { n: 'Achtung, das ist eine Wand', s: 'Der beste Text, den es auf einer Wand zu bestaunen gibt', bg: '#a34a33', fg: '#f1e9da', art: 'mauer', q: 'Ww0mdnYFp9E?t=690' },
   // So nannte sich 2018 jemand beim Spenden, damit Adam es vorliest: „Danke, Kleinvieh macht auch Mett, für die 2,95 Euro.
   // Wohl kalkuliert, vielen Dank.“
-  { n: 'Kleinvieh', s: 'macht auch Mett', bg: '#ffe3ea', fg: '#a83258', bild: 'kleinvieh', art: 'bild', q: 'CcC1Kzms8r4?t=15807' },
+  { n: 'Kleinvieh', nurDeutsch: true, s: 'macht auch Mett', bg: '#ffe3ea', fg: '#a83258', bild: 'kleinvieh', art: 'bild', q: 'CcC1Kzms8r4?t=15807' },
   // Potsdam, vor einem Schaufenster voller Fernseher. Adam hat eine Universalfernbedienung dabei und liest die Anleitung vor:
   // „Schalten Sie Ihr Fernsehgerät ein. … Standby genügt nicht. Wieso nicht?“
   { n: 'Standby genügt nicht', s: 'Schalten Sie Ihr Fernsehgerät ein', bg: '#e4e9f7', fg: '#2b3f8c', bild: 'fernbedienung', art: 'bild', q: 'f1jqNVUH5Co?t=8265' },
@@ -266,7 +268,7 @@ export const WOHNMOBILE = [
 
 /**
  * Aufkleber auf der Heckscheibe der Pkw: höchstens zwei kurze Zeilen (|). nur: nur bei diesem Anfang des Kennzeichens
- * ('GF') oder dieser Lackfarbe ('blau').
+ * ('GF') oder dieser Lackfarbe ('blau'). nurDeutsch: siehe SPEDITIONEN.
  */
 export const AUFKLEBER = [
   // ein echter Aufkleber aus der Tauschrunde: „leicht verdellt leider, mit der Aufschrift: Ich frag für einen Freund“
@@ -326,7 +328,7 @@ export const AUFKLEBER = [
   // am Mikrofon des Autoscooters: „Meine Damen und Herren, ab sofort jede Fahrt nur 1 Euro! … War Spaß, war Spaß.“
   { t: 'Jede Fahrt|nur 1 Euro!', q: '3B4N3bsBl7s?t=1735' },
   // „Deswegen auch das Kürzel GF für Geschäftsführer.“
-  { t: 'GF wie|Geschäftsführer', nur: 'GF', q: 'XsAC2aZgJEk?t=2648' },
+  { t: 'GF wie|Geschäftsführer', nurDeutsch: true, nur: 'GF', q: 'XsAC2aZgJEk?t=2648' },
   // „ins Taxi gesetzt und sagen: Folgen Sie dem blauen Wagen! Und wir warten, bis ein blauer Wagen vorbeikommt.“
   { t: 'Folgen Sie dem|blauen Wagen!', nur: 'blau', q: 'GRBA3CXbrhk?t=12263' },
   // Tipp für Straßenmusiker: „Schreib einfach auf das Schild: Brauche ganz dringend Gitarrenunterricht. Dann spenden die Leute.“

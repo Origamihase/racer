@@ -6,6 +6,7 @@
 // Ein Blatt für alle Sprachen: Es entsteht beim Laden leer und wird neu beschrieben, sobald ein Ort mit einer anderen
 // Sprache in Sicht kommt, Feld für Feld in Raten (xxl/raten.js), und danach in Stücken hochgeladen. So kostet kein Bild
 // der Fahrt eine neue Textur. Nur wenn zwei fremde Sprachen zugleich gebraucht werden, kommt ein weiteres Blatt dazu.
+// Die Aufschriften der Fahrzeuge (models/aufschriften.js fremdeFolien) stehen auf eigenen Blättern derselben Art.
 import * as THREE from 'three';
 import { inSprache } from '../../aufschriften/sprachen.js';
 import { schriftTextur, schriftZelle } from '../../schrift.js';
@@ -23,9 +24,11 @@ export class Schilderblaetter {
    * @param {Array} o.felder [[x, y, w, h] …] aller Felder samt Rand
    * @param {Function} o.zeichne (ctx, i): das Feld Nummer i malen, in der Sprache, die gerade gilt
    * @param {Function} o.stoff (textur) → das Material der Schilder mit dieser Textur
+   * @param {Function} [o.zellen] (i) → [[x, y, w, h] …], was sich im Feld i für sich zurückspiegelt (Linksverkehr); ohne: das Feld
+   * @param {Function} [o.belegt] (blatt) → braucht es noch jemand, der es nicht mit nimm geholt hat?
    */
   constructor(o) {
-    this.o = o;
+    this.o = { zellen: (i) => [o.felder[i]], belegt: () => false, ...o };
     this.alle = [];
     this.renderer = null;
   }
@@ -37,13 +40,20 @@ export class Schilderblaetter {
       const ctx = cv.getContext('2d', { willReadFrequently: true });
       ctx.fillStyle = this.o.grund;
       ctx.fillRect(0, 0, cv.width, cv.height);
-      const tex = schriftTextur(new THREE.CanvasTexture(cv), this.o.felder);
+      const tex = schriftTextur(new THREE.CanvasTexture(cv), this.o.felder.flatMap((_, i) => this.o.zellen(i)));
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
       // fertig: so viele Felder stehen schon in der Sprache da; oben: so viele Stücke sind hochgeladen
       // (willReadFrequently: malen liest nach jedem Feld einen Punkt zurück)
       const blatt = { sprache: null, nutzer: 0, fertig: 0, oben: 0, ctx, tex, stoff: this.o.stoff(tex) };
       this.alle.push(blatt);
+      // Unterwegs (zwei fremde Sprachen zugleich) nur den Platz auf der Grafikkarte anlegen: Die Leinwand ist noch leer, und
+      // malen bringt gleich jedes Stück. Beim ersten Stück ginge sie sonst ganz hinüber, in einem Bild
+      if (this.renderer) {
+        tex.source.dataReady = false;
+        this.renderer.initTexture(tex);
+        tex.source.dataReady = true;
+      }
       return blatt;
     });
   }
@@ -65,7 +75,7 @@ export class Schilderblaetter {
    * braucht, gibt es mit lass zurück.
    */
   nimm(lang) {
-    const frei = () => this.alle.find((b) => !b.nutzer) ?? this.neu();
+    const frei = () => this.alle.find((b) => !b.nutzer && !this.o.belegt(b)) ?? this.neu();
     const blatt = this.alle.find((b) => b.sprache === lang) ?? frei();
     if (blatt.sprache !== lang) Object.assign(blatt, { sprache: lang, fertig: 0, oben: 0 });
     blatt.nutzer++;
@@ -78,7 +88,7 @@ export class Schilderblaetter {
 
   /** Das Blatt fertig beschreiben und hochladen, in Teilen. Bricht ein Ort ab, macht der nächste dort weiter. */
   *malen(blatt) {
-    const { felder, zeichne, groesse, grund } = this.o;
+    const { felder, zeichne, zellen, groesse, grund } = this.o;
     while (blatt.fertig < felder.length) {
       const i = blatt.fertig++;
       const [x, y, w, h] = felder[i];
@@ -94,7 +104,7 @@ export class Schilderblaetter {
       // Der Browser merkt sich das Gemalte nur und führt es erst aus, wenn jemand die Leinwand liest. Ohne diesen einen Punkt
       // hingen alle Felder am ersten Stück, das hochgeht: ein Bild von 50 ms, kurz vor dem Ort
       ctx.getImageData?.(x, y, 1, 1);
-      schriftZelle(blatt.tex, felder[i]);
+      for (const zelle of zellen(i)) schriftZelle(blatt.tex, zelle);
       yield;
     }
     const n = groesse / STUECK;

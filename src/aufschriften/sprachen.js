@@ -2,6 +2,7 @@
 // Österreich, Deutschland, Südtirol, Liechtenstein und der Schweiz wählen.“, „Im Zweifel lieber englisch“, „In Frankreich
 // muss zB alles französisch beschildert sein“. Ohne Abhängigkeiten von der Grafik.
 import { aufDeutsch } from '../data-aufschriften.js';
+import { FAHRZEUGE } from './fahrzeuge.js';
 import { BRUECKENBANNER, CENT, GEWAESSER, MUSTER, ORTSNAMEN, TAFELN } from './strasse.js';
 import { TEXTE } from './texte.js';
 
@@ -25,7 +26,7 @@ export function spracheVon(ort) {
 }
 
 /** Alle Aufschriften mit ihren Übersetzungen (tools/landessprache-test.mjs). */
-export const WOERTER = { ...TAFELN, ...BRUECKENBANNER, ...TEXTE };
+export const WOERTER = { ...TAFELN, ...BRUECKENBANNER, ...TEXTE, ...FAHRZEUGE };
 const VORNE = Object.keys(MUSTER);
 
 /**
@@ -56,7 +57,7 @@ export function inSprache(lang, fn) {
   }
 }
 /**
- * Ein Eintrag aus LAEDEN, FILME, PLAKATE oder FANSCHILDER in der Sprache, die gerade gezeichnet wird. deutsch: sein
+ * Ein Eintrag aus src/data-aufschriften.js (Läden, Plakate, Fahrzeuge …) in der Sprache, die gerade gezeichnet wird. deutsch: sein
  * deutscher Text, nach ihm richtet sich die Aufmachung, die in jeder Sprache dieselbe ist. aus: die kaputten Buchstaben
  * eines Leuchtschilds, etwa an derselben Stelle des Namens.
  */

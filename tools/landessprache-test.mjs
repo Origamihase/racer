@@ -42,6 +42,7 @@ const { schriftSpiegeln } = await import('../src/schrift.js');
 const { atlasFelder, cityCore } = await import('../src/world/kit/citycore.js');
 const { LETTERN } = await import('../src/world/kit/ladenlettern.js');
 const { ladenWunsch } = await import('../src/world/kit/ladenwahl.js');
+const { folien, fremdeFolien } = await import('../src/models/aufschriften.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { parkPlan, townPlan } = await import('../src/world/xxl/towns.js');
 const { COST, deRoad, deTo, deTowards, edges, nodes, places, townLen } = await import('../src/map/graph.js');
@@ -50,6 +51,7 @@ const { tafelBild } = await import('../src/world/xxl/signs.js');
 const { boardOf, sectionSigns } = await import('../src/world/xxl/signplan.js');
 const { spracheBei } = await import('../src/world/xxl/landessprache.js');
 const { XxlWorld } = await import('../src/world/xxl/world.js');
+const { WAGEN_VORAUS, WagenSprache } = await import('../src/world/xxl/wagensprache.js');
 const { Trip } = await import('../src/game/trip.js');
 const { AUTOMAT, KAMMER } = await import('../src/world/xxl/kaugummi.js');
 const { buildAutomat } = await import('../src/models/kaugummiautomat.js');
@@ -76,7 +78,7 @@ const EINTRAEGE = { laden: LAEDEN, film: FILME, plakat: PLAKATE, fan: FANSCHILDE
     for (const [l, u] of Object.entries(s)) ok(u.split('|').length <= Math.max(2, t.split('|').length), `„${t}“ auf ${l}: ${u.split('|').length} Zeilen`);
   }
   // Umlaute und ß sind im Englischen und Französischen ein vergessenes Wort (Namen aus dem Archiv bleiben)
-  const NAMEN = /BrunnenTV|Walte|Siegen|döner/i;
+  const NAMEN = /BrunnenTV|Walte|Siegen|döner|Schönnbrun/i;
   for (const [t, s] of Object.entries(WOERTER)) for (const l of ['en', 'fr']) if (s[l] && !NAMEN.test(s[l])) ok(!/[äöüßÄÖÜ]/.test(s[l]), `„${t}“ auf ${l}: „${s[l]}“`);
   for (const p of FREMD) ok(SPRACHEN.includes(spracheVon(p)), `${p.key}: Sprache ${spracheVon(p)}`);
   ok(spracheVon({ cc: 'BE', name: 'Antwerpen' }) === 'nl' && spracheVon({ cc: 'BE', key: 'Brüssel' }) === 'fr', 'In Flandern gilt nicht Niederländisch');
@@ -156,17 +158,20 @@ const stadt = createCityKit(W);
 function bilderAn(obj) {
   const da = new Set();
   obj.traverse((o) => {
-    // (die Aufschriften der Lieferwagen fahren mit dem Wagen durch alle Länder und bleiben deutsch: models/aufschriften.js)
-    for (const m of [].concat(o.material ?? [])) if (m?.map?.image?.texte && !(m.map.image.width === 2048 && m.map.image.height < 2048)) da.add(m.map.image);
+    for (const m of [].concat(o.material ?? [])) if (m?.map?.image?.texte) da.add(m.map.image);
   });
   return da;
 }
 const gelesen = new Set();
-/** Liest jede Schrift an obj, außer auf den Schilderblättern: Die sind in 2. gelesen, hier zählt ihre Sprache. */
+/**
+ * Liest jede Schrift an obj, außer auf den Schilderblättern (in 2. gelesen) und denen der Fahrzeuge (tools/aufschriften-test.mjs):
+ * Dort zählt ihre Sprache.
+ */
 function lies(obj, lang, wo) {
   for (const bild of bilderAn(obj)) {
-    const blatt = blaetter.alle.find((b) => b.tex.image === bild);
+    const blatt = [...blaetter.alle, ...fremdeFolien().alle].find((b) => b.tex.image === bild);
     if (bild === kern.glossy.map.image) ok(lang === 'de', `${wo}: Dort hängt das deutsche Schilderblatt`);
+    else if (bild === folien().tex.image) ok(lang === 'de', `${wo}: Dort stehen Wagen mit deutschen Aufschriften`);
     else if (blatt) ok(blatt.sprache === lang, `${wo}: Dort hängt das Blatt für ${blatt.sprache}, gesprochen wird ${lang}`);
     else liesBild(bild, lang, wo);
   }
@@ -268,6 +273,14 @@ function liesBild(bild, lang, wo) {
       const ist = XxlWorld.prototype.schildSprache.call({ view: { secs: [sec] } }, s);
       ok(ist === soll(s), `${wo}: Banner bei ${s - sec.s0} m auf ${ist}, die Grenze liegt bei ${sec.borderS - sec.s0} m`);
     }
+    // neue Wagen im Verkehr (#603): die Sprache des Lands dort, wo sie auftauchen; beim ersten Mal sofort
+    const bauten = [];
+    const wagen = new WagenSprache({ trip: { cur: { sections: [sec] } }, raten: { neu: (gen, sofort) => bauten.push(sofort) && { offen: false } } });
+    for (const s of [sec.s0, sec.borderS - WAGEN_VORAUS - 1, sec.borderS - WAGEN_VORAUS, sec.s1 - 1]) {
+      wagen.update(s);
+      ok(wagen.lang === soll(Math.max(sec.s0, s) + WAGEN_VORAUS), `${wo}: Neue Wagen bei ${s - sec.s0} m sind auf ${wagen.lang} beschriftet`);
+    }
+    ok(bauten[0] === true && bauten.slice(1).every((x) => x === false), `${wo}: Das Blatt der Wagen entsteht am Start nicht sofort oder später am Stück (${bauten})`);
     for (const t of sectionSigns(trip, trip.cur.sections, sec, [])) {
       ok(spracheBei(t) === soll(t.s), `${wo}: Tafel „${t.kind}“ bei ${Math.round(t.s - sec.s0)} m auf ${spracheBei(t)}, die Grenze liegt bei ${sec.borderS - sec.s0} m`);
       // („ende“ und „anfang“ stehen nur im Plan, signs.js baut sie nicht)

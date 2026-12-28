@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { W } from '../curve.js';
 import { ohneWurf } from '../util.js';
 import { fernMuster } from '../models/fernform.js';
+import { fremdeFolien } from '../models/aufschriften.js';
 import { polizeiMuster } from '../models/vehicles.js';
 import { standMuster } from '../world/kit/standwagen.js';
 import { buildSchranke } from '../world/xxl/schranke.js';
@@ -148,6 +149,8 @@ export function warmPrograms() {
     m.sky.far.warm(renderer, scene, tesla.root);
     // das Schilderblatt für Orte, in denen kein Deutsch gesprochen wird (kit/schilder-sprachen.js)
     cityKit().core.blaetter.vorwaermen(renderer);
+    // und das für die Aufschriften der Fahrzeuge dort (models/aufschriften.js)
+    ohneWurf(fremdeFolien).vorwaermen(renderer);
     // die Tafeln des Fangbodens (xxl/fangboden.js) rechnen eigene Programme in eigene Ziele
     xxl.fang.warm(renderer);
     // Die drei kleinen Baken vor der ersten Ausfahrt stehen beim Bau oft schon im Nahbereich.

@@ -665,7 +665,7 @@ export function createCityKit(F, { bend = null } = {}) {
       }
       // alle stehenden Fahrzeuge (standwagen.js): eigene Netze, je Bild nach dem Abstand in der Form des Verkehrs
       if (wagen.length) {
-        const g = standwagen(wagen, { pad: BEND_PAD, ort: plan.place.key ?? plan.place.name, carU: lazy ? -Infinity : null });
+        const g = standwagen(wagen, { pad: BEND_PAD, ort: plan.place.key ?? plan.place.name, sprache, carU: lazy ? -Infinity : null });
         farJobs.push(function* () {
           yield* g.fern();
           root.add(g.group);

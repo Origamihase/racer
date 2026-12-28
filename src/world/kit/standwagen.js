@@ -13,15 +13,15 @@
 //   aus ist. bild zeichnet das Hauptbild (dort fehlen die nahen), rest alles andere (Spiegel, Facecam, Fotos).
 // - fern: ebenso die Fernform.
 // - schatten: die Hülle der Fernform aller Wagen, nur für die beiden Schattenkarten.
-// - schrift: Kennzeichen, Aufkleber und Tafeln vom Blatt der Folien (models/aufschriften.js).
+// - schrift: Kennzeichen, Aufkleber und Tafeln vom Blatt der Folien (models/aufschriften.js), im Ausland in der Landessprache.
 import * as THREE from 'three';
-import { CURVE_FUSS, W } from '../../curve.js';
+import { CURVE_FUSS } from '../../curve.js';
 import { CAR_TYPES } from '../../models/autotypen.js';
 import { lkwNetz, pkwNetz } from '../../models/autobau.js';
-import { folien } from '../../models/aufschriften.js';
+import { folien, fremdeFolien } from '../../models/aufschriften.js';
 import { aufkleberNetz, tafelNetz } from '../../models/schriftflaechen.js';
 import { SPALTEN, INSASSEN_SPALTEN, fernMuster, standMaterial, standV } from '../../models/fernform.js';
-import { AUF, KLEBER, fernZoom, kleberPasst } from '../../models/vehicles.js';
+import { KLEBER, fernZoom, kleberPasst } from '../../models/vehicles.js';
 import { AUFKLEBER, KENNZEICHEN, TRANSPORTER, WOHNMOBILE } from '../../data-aufschriften.js';
 import { ohneWurf, shuffle } from '../../util.js';
 import { FAR_LAYER } from '../farshadow.js';
@@ -148,9 +148,10 @@ export const standForm = (typ, form) => formen(typ)[form]();
 
 /**
  * Kennzeichen, Aufkleber und Firmen für die Wagen ws, fest je Ort: Jede Liste kommt gemischt einmal dran, bevor sich etwas
- * wiederholt (wie im Verkehr, models/vehicles.js neuBeschriften). Was ein Wagen schon mitbringt, bleibt.
+ * wiederholt (wie im Verkehr, models/vehicles.js neuBeschriften). Was ein Wagen schon mitbringt, bleibt. fremd: Der Ort spricht
+ * kein Deutsch.
  */
-function beschriften(ws, ort) {
+function beschriften(ws, ort, fremd) {
   const rnd = rng(hashKey('Stehende Wagen ' + ort));
   const reihum = (liste) => {
     const l = shuffle([...liste], rnd);
@@ -179,7 +180,7 @@ function beschriften(ws, ort) {
     w.platte ??= w.tafel?.platte ?? platte().t;
     if (w.typ === 'lkw' || w.tafel) continue;
     const mit = rnd() < KLEBER.anteil;
-    if (w.aufkleber === undefined) w.aufkleber = mit ? aufkleber((a) => kleberPasst(a, w.farbe, w.platte)) : null;
+    if (w.aufkleber === undefined) w.aufkleber = mit ? aufkleber((a) => !(fremd && a.nurDeutsch) && kleberPasst(a, w.farbe, w.platte)) : null;
   }
 }
 
@@ -319,9 +320,8 @@ class Reihe {
   }
 }
 
-let SCHRIFT = null;
 /** Material aller Aufschriften: das ganze Blatt der Folien, sonst wie die Folien des Verkehrs (dasselbe Programm). */
-const schriftStoff = () => (SCHRIFT ??= W.std({ map: folien().tex, roughness: 0.6, ...AUF }));
+const schriftStoff = () => folien().ganz;
 
 /**
  * Für das Vorwärmen beim Laden (main/aufwaermen.js): je ein winziges Dreieck mit den Materialien der Wagen und ihrer
@@ -352,15 +352,15 @@ function nahStoff(farbe) {
 /**
  * Alle stehenden Fahrzeuge eines Orts. liste: [{ typ, x, y, z, ry, farbe }] im Rahmen des Orts (Front des Wagens −z, wie im
  * Verkehr), dazu nach Wunsch platte, aufkleber und tafel (Einträge aus data-aufschriften.js). ort: Danach verteilen sich
- * die Aufschriften. pad: So viel größer sind die Hüllkugeln (city.js BEND_PAD). Ergebnis: { group, fern, nah }, zwei
+ * die Aufschriften, sprache: In ihr stehen sie da ('de', 'fr' …). pad: So viel größer sind die Hüllkugeln (city.js BEND_PAD). Ergebnis: { group, fern, nah }, zwei
  * Arbeiten in Teilen (xxl/raten.js): Nach fern steht der Ort da, wie man ihn von weitem sieht, nah holt die mittlere und
  * die volle Form dazu. Danach stellt group.userData.update(t, carU, auge) in jedem Bild die Formen ein (auge: siehe
  * xxl/towns.js augeIn; carU null: kein Wagen, dann zeigen alle die mittlere Form).
  */
-export function standwagen(liste, { pad = 14, ort = '', carU = null } = {}) {
+export function standwagen(liste, { pad = 14, ort = '', sprache = 'de', carU = null } = {}) {
   const ws = liste.map((w) => ({ ...w, u: -w.z, c: Math.cos(w.ry), s: Math.sin(w.ry), zeile: 0, stufe: 2, platz: -1, vorn: 0, d: Infinity }))
     .sort((a, b) => a.u - b.u || a.x - b.x);
-  beschriften(ws, ort);
+  beschriften(ws, ort, sprache !== 'de');
   // (die Zeile der Palette zu seiner Farbe; die erste baut die Palette)
   ohneWurf(() => {
     for (const w of ws) w.zeile = Math.round(standV(w.farbe) * 65535);
@@ -466,7 +466,28 @@ export function standwagen(liste, { pad = 14, ort = '', carU = null } = {}) {
     return { attr: E.attribute(), stuecke };
   }
 
+  // Ihr Blatt für das Ausland gehört diesen Wagen, bis der Ort sie abbaut (citycore.js release: unref)
+  let blatt = null;
+  const gibZurueck = () => {
+    if (blatt) fremdeFolien().lass(blatt);
+    blatt = null;
+  };
   function* baueFern() {
+    let fertig = false;
+    try {
+      if (sprache !== 'de') {
+        blatt = fremdeFolien().nimm(sprache);
+        yield* fremdeFolien().malen(blatt);
+      }
+      yield* baueWagen();
+      group.userData.unref = gibZurueck;
+      fertig = true;
+    } finally {
+      if (!fertig) gibZurueck();
+    }
+  }
+
+  function* baueWagen() {
     const f = yield* ecken(ws, 'fern');
     yield;
     const s = yield* schrift();
@@ -475,7 +496,7 @@ export function standwagen(liste, { pad = 14, ort = '', carU = null } = {}) {
     yield;
     ohneWurf(() => {
       netze.fern = dazu(new Reihe('Stehende Wagen fern', f.attr, standMaterial(), f.stuecke), (d) => d);
-      netze.schrift = dazu(new Reihe('Kennzeichen stehender Wagen', s.attr, schriftStoff(), s.stuecke), (d) => d);
+      netze.schrift = dazu(new Reihe('Kennzeichen stehender Wagen', s.attr, blatt?.stoff.ganz ?? schriftStoff(), s.stuecke), (d) => d);
       schatten = new Reihe('Schatten stehender Wagen', h.attr, standMaterial(), h.stuecke, { immer: true });
       umgreife(schatten.g, ws, pad);
       const { mesh } = schatten;

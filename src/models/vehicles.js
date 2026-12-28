@@ -10,7 +10,8 @@ import { schriftTextur, schriftNeu } from '../schrift.js';
 import { zufall, stapel } from '../zufall.js';
 import { istZeit } from '../game/festzeit.js';
 import { SPEDITIONEN, HECKZEILEN, TRANSPORTER, WOHNMOBILE, AUFKLEBER, KENNZEICHEN } from '../data-aufschriften.js';
-import { PLANE_PX, HECK_PX, zeichnePlane, zeichneHeck, folien, folie } from './aufschriften.js';
+import { FREMDE_WAGEN, PLANE_PX, HECK_PX, zeichnePlane, zeichneHeck, folien, folie, fremdeFolien } from './aufschriften.js';
+import { inSprache } from '../aufschriften/sprachen.js';
 import { anzeigeNetz, aufkleberNetz, polizeiNetz, tafelNetz } from './schriftflaechen.js';
 import { planeFern, seiten, fernMaterialien, fernRuecklichter, POLIZEI_LACK, RAD_MASS } from './fernform.js';
 import { CAR_TYPES } from './autotypen.js';
@@ -57,6 +58,33 @@ const NAECHSTE = {
   aufkleber: stapel(WURF, AUFKLEBER),
   kennzeichen: stapel(WURF, KENNZEICHEN),
 };
+
+// Womit die nächsten Wagen beschriftet werden (#603): die Sprache des Lands, durch das die Fahrt gerade führt, und ihr Blatt
+// der Folien (aufschriften.js fremdeFolien; null: das deutsche)
+const LAND = { sprache: 'de', blatt: null };
+/**
+ * Ab jetzt kommen neue Wagen in der Sprache lang in den Verkehr, in Teilen (xxl/raten.js): Erst wenn das Blatt dasteht, gilt sie.
+ * Wer schon fährt, behält seine Aufschriften. Bis dahin tragen auch neue noch die Sprache von vorher.
+ */
+export function* beschrifteAuf(lang) {
+  const alt = LAND.blatt;
+  if (lang === 'de') Object.assign(LAND, { sprache: lang, blatt: null });
+  else {
+    const blaetter = fremdeFolien();
+    const blatt = blaetter.nimm(lang);
+    let fertig = false;
+    try {
+      yield* blaetter.malen(blatt);
+      fertig = true;
+    } finally {
+      if (!fertig) blaetter.lass(blatt);
+    }
+    Object.assign(LAND, { sprache: lang, blatt });
+  }
+  if (alt) fremdeFolien().lass(alt);
+}
+/** Passt der Eintrag f (data-aufschriften.js) in das Land, durch das die Fahrt gerade führt? */
+const passtInsLand = (f) => LAND.sprache === 'de' || !f.nurDeutsch;
 
 // ---------------------------------------------------------------------------
 // Gemeinsame Materialien
@@ -341,7 +369,7 @@ function planeAuf(platz) {
     const side = W.std({ map: schriftTextur(leinwandTextur(seite)), roughness: 0.7 });
     const rear = W.std({ map: schriftTextur(leinwandTextur(heck)), roughness: 0.7 });
     const plain = W.std({ color: new THREE.Color(firma.bg), roughness: 0.75 });
-    m.planen.set(platz, { seite, heck, mats: [side, plain, rear], fern: [side, rear], firma, zeile: null, nutzer: new Set() });
+    m.planen.set(platz, { seite, heck, mats: [side, plain, rear], fern: [side, rear], firma, zeile: null, sprache: 'de', nutzer: new Set() });
   }
   return m.planen.get(platz);
 }
@@ -356,8 +384,10 @@ const wartend = [];
 export function planenZeichnen() {
   const p = wartend.shift();
   if (!p) return;
-  zeichnePlane(p.seite.getContext('2d'), p.firma);
-  zeichneHeck(p.heck.getContext('2d'), p.firma, p.zeile);
+  inSprache(p.sprache, () => {
+    zeichnePlane(p.seite.getContext('2d'), p.firma);
+    zeichneHeck(p.heck.getContext('2d'), p.firma, p.zeile);
+  });
   p.mats[1].color.set(p.firma.bg);
   schriftNeu(p.mats[0].map);
   schriftNeu(p.mats[2].map);
@@ -599,10 +629,13 @@ export class Vehicle {
    * Neue Aufschriften, wenn der Wagen in den Verkehr kommt (world/traffic.js und world/xxl/gegenverkehr.js acquire):
    * Kennzeichen, dazu Plane und Heckportal des Sattelzugs, Tafel des Transporters (in der Farbe der Firma) oder des
    * Wohnmobils, Aufkleber auf etwa jeder zehnten Heckscheibe. Polizei, Schwertransport und sein Begleitfahrzeug behalten
-   * ihre. Gewürfelt im eigenen Bereich „beschriftung“ (zufall.js).
+   * ihre. Gewürfelt im eigenen Bereich „beschriftung“ (zufall.js). In der Sprache des Lands (beschrifteAuf).
    */
   neuBeschriften() {
     if (!this.fern) return;
+    this.blatt = LAND.blatt;
+    if (this.blatt && (this.tafel || this.kleber)) FREMDE_WAGEN.add(this);
+    else FREMDE_WAGEN.delete(this);
     if (this.trailer) this.neuePlane();
     let platte = null;
     if (this.tafel) {
@@ -613,7 +646,7 @@ export class Vehicle {
     platte ??= NAECHSTE.kennzeichen().t;
     this.beschrifte({ kennzeichen: platte });
     if (this.kleber) {
-      this.beschrifte({ aufkleber: WURF.chance(KLEBER.anteil) ? NAECHSTE.aufkleber((a) => kleberPasst(a, this.farbe, platte)) : null });
+      this.beschrifte({ aufkleber: WURF.chance(KLEBER.anteil) ? NAECHSTE.aufkleber((a) => passtInsLand(a) && kleberPasst(a, this.farbe, platte)) : null });
     }
   }
 
@@ -624,7 +657,7 @@ export class Vehicle {
   beschrifte({ kennzeichen, tafel, aufkleber }) {
     if (kennzeichen) this.plate.material = plateMaterial(kennzeichen);
     if (tafel) {
-      this.tafel.material = ohneWurf(() => (tafel.n ? folie('t', tafel.n) : folie('w', tafel.t)));
+      this.tafel.material = ohneWurf(() => (tafel.n ? folie('t', tafel.n, this.blatt) : folie('w', tafel.t, this.blatt)));
       this.tafel.visible = true;
       if (tafel.lack !== undefined) this.lackiere(tafel.lack);
       this.company = tafel.n;
@@ -632,7 +665,7 @@ export class Vehicle {
     if (aufkleber !== undefined) {
       this.beklebt = !!aufkleber;
       this.kleber.visible = this.beklebt;
-      if (aufkleber) this.kleber.material = ohneWurf(() => folie('a', aufkleber.t));
+      if (aufkleber) this.kleber.material = ohneWurf(() => folie('a', aufkleber.t, this.blatt));
     }
   }
 
@@ -661,8 +694,9 @@ export class Vehicle {
     }
     // (nie eine Firma, die gerade auf einem anderen Lkw unterwegs ist, und der allerletzte Weihnachtsbaum nur im Advent)
     const unterwegs = new Set([...mats().planen.values()].filter((q) => q !== p && [...q.nutzer].some((v) => v.inUse)).map((q) => q.firma));
-    p.firma = NAECHSTE.spedition((f) => !unterwegs.has(f) && istZeit(f.zeit));
+    p.firma = NAECHSTE.spedition((f) => !unterwegs.has(f) && istZeit(f.zeit) && passtInsLand(f));
     p.zeile = NAECHSTE.heckzeile().t;
+    p.sprache = LAND.sprache;
     this.company = p.firma.n;
     if (!wartend.includes(p)) wartend.push(p);
   }
