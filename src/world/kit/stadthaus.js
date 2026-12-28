@@ -552,6 +552,34 @@ export function stadthaus(b, p) {
       if (p.plakat) wandplakat(b, m, p.plakat);
     }, p.eck > 0 ? 'r' : 'l');
   }
+  // In der Gasse setzt sich der Laden an dieser Ecke fort. Das Haus bestimmt die
+  // Fensterteilung auch in der Ferne, ohne einen neuen Wurf bei der Ortsplanung.
+  if (p.seitenwand) b.sides(w, d, () => {
+    const rechts = p.seitenwand === 'r';
+    const geschaeft = p.laeden?.[rechts ? p.laeden.length - 1 : 0];
+    const variante = p.variante % 3;
+    const schmal = variante === 1;
+    const schaufenster = Math.max(2.2, Math.min(variante ? 3.4 : 4, p.achse * [1.55, 1.04, 1.28][variante]));
+    for (let f = 0; f < floors; f++) {
+      const unten = f === 0;
+      const y = unten ? SCHWELLE + 0.65 : m.boden(f) + brust;
+      const h = unten ? 2.1 : wh;
+      const breite = unten ? schaufenster : Math.min(ww, schmal ? 1.65 : 2.7);
+      const achsen = unten ? (variante === 0 ? 1 : 2) : floors > 10 || variante === 0 ? 2 : 3;
+      for (let i = 0; i < achsen; i++) {
+        const x = d * ((i + 0.5) / achsen - 0.5);
+        if (unten && gang && d / 2 + (rechts ? x : -x) < gang + breite / 2 + 0.2) continue;
+        const shop = unten && !!geschaeft;
+        if (near) fenster(b, x, y, breite, h, {
+          frame: shop ? p.ladenrahmen ?? p.rahmen : p.rahmen, shop, auslage: shop && AUSLAGE[geschaeft],
+          flat: true, sprossen: unten ? 0 : sprossen,
+        });
+        else b.G.rect(x, y, 0.015, breite, h, FENSTER.glas, { g: [1.12, 0.7], licht: shop || b.brennt(x, y), glas: b.fensterWahl(x, y) });
+      }
+    }
+    // Nur das Gurtgesims der Vorderseite läuft um die Ecke.
+    if (near && p.gurt !== false) b.F.rect(0, y1 - 0.34, 0.016, d - 0.04, 0.3, p.gesims, { g: [0.68, 1.06] });
+  }, p.seitenwand);
   // Nach der niedrigen Altstadt ragt oft die obere Hälfte der Seitenwand frei über die Nachbardächer.
   // Unten bleibt die Brandwand geschlossen. Oben sieht man das Treppenhaus und die Fugen der Geschosse.
   if (p.stufe) b.sides(w, d, () => {
@@ -652,6 +680,19 @@ function streifen(b, x, y, w, h) {
   b.G.rect(x, y, 0.02, w, h, FENSTER.glas, { g: [1.1, 0.72], licht: b.brennt(x, y), glas: b.fensterWahl(x, y) });
   if (!b.lod) b.G.rect(x, y + h * 0.5, 0.04, w, 0.35, FASSADE.beton);
 }
+
+// Silhouetten auf dem Regal im seitlichen Schaufenster. Flache Schachteln in
+// der Pizzeria, schmale Buchrücken, bunte Spielzeugkisten. Breite, Höhe, Farbe.
+const AUSLAGE = {
+  bakery: [0.52, 0.19, 0xe7a352], hair: [0.16, 0.44, 0xb5dfd4],
+  ice: [0.26, 0.27, 0xffc7cf], books: [0.16, 0.48, 0xbe5345],
+  doner: [0.28, 0.42, 0xdd793f], kiosk: [0.27, 0.34, 0x96a6d9],
+  pharmacy: [0.2, 0.34, 0x90d6b7], flowers: [0.36, 0.52, 0xf18aab],
+  bank: [0.34, 0.5, 0x5790be], travel: [0.48, 0.61, 0x55c6e0],
+  cafe: [0.32, 0.24, 0xf6e0bb], veg: [0.54, 0.25, 0x87bf50],
+  toys: [0.36, 0.38, 0xffad33], pizza: [0.58, 0.12, 0xf2cf94],
+  driving: [0.41, 0.48, 0xf68940], electro: [0.52, 0.36, 0x8597ae],
+};
 
 // die beiden Läden eines Hauses, in der Reihenfolge von NAMEN: der erste ist der seines Namens (danach sucht das Spiel einen
 // Laden)
@@ -1599,6 +1640,10 @@ for (const [look, kleid] of Object.entries(KLEID)) {
         region: look,
         make: (b) => stadthaus(b, haus),
       };
+      for (const [ende, seitenwand] of [['-platz', 'r'], ['-kai', 'l']]) {
+        if (eck && (ende === '-kai' || eck > 0)) continue;
+        STADTHAEUSER[key + ende] = { ...STADTHAEUSER[key], statt: key, make: b => stadthaus(b, { ...haus, seitenwand, variante: nr }) };
+      }
       if (!eck && SCHWELLE + p.gh + (p.floors - 2) * p.fh >= 18) {
         STADTHAEUSER[key + '-stufe'] = { ...STADTHAEUSER[key], statt: key, make: (b) => stadthaus(b, { ...haus, stufe: true }) };
       }
