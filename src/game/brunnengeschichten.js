@@ -1042,9 +1042,12 @@ export const GESCHICHTEN = {
   },
   'Seesen': {
     mega: ['Anpfiff, Seesen!', 'Hallo, Euro-Trinkbrunnen!'],
-    chat: ['Ein Fußball auf der Trinksäule'],
-    omi: ['Der Ball liegt schon bereit. Erst noch ein Schluck für die zweite Halbzeit.'],
-    fakt: 'Der Seesener Euro-Trinkbrunnen gehört zur Aktion Ein Spiel – ein Trinkbrunnen zur EM 2024.',
+    chat: ['Ein Fußball neben der Trinksäule'],
+    // (OMI erzählt es jedes Mal, sonst fragt man sich, was der Ball hier soll: Der Eigentümer, 28.12.2026: „Zusammen mit
+    // der Geschichte zur EM passt der Fußball und der Brunnen :)“)
+    omi: ['Der Fußball erinnert an die EM 2024. Damals gab es zu jedem Spiel einen Trinkbrunnen.'],
+    omiPointe: true,
+    fakt: 'Zur Fußball-EM 2024 gab es für jedes der 51 Spiele einen Trinkbrunnen. Einen davon hat Seesen gewonnen.',
   },
   'Siegen': {
     mega: ['Ein Gruß an Rubens!', 'Hallo, Rubensbrunnen!'],
