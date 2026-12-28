@@ -691,19 +691,25 @@ export const PLAKATE = [
   { n: 'Was das hier alles nicht ist', s: 'Aufzug|Kamin|Grillhütte|Sauna|Toilette', bg: '#fdfbf5', fg: '#2b2e34', art: 'liste', ort: 'Marburg', q: 'FrbtZZxtuB4?t=652' },
 ];
 
-/** Länder, in denen Englisch Amtssprache oder die Sprache der meisten ist (cc der Orte auf der Karte). */
-export const ENGLISCH = new Set(['US', 'GB', 'IE', 'CA', 'MT', 'ZA']);
+/**
+ * Steht ein Schild an diesem Ort (places[]) auf Deutsch da? Der Eigentümer, 28.12.2026: „Ich würde deutsch nur in Österreich,
+ * Deutschland, Südtirol, Liechtenstein und der Schweiz wählen.“ und „Im Zweifel lieber englisch“. Aus Südtirol ist noch kein Ort auf der
+ * Karte: Käme eine seiner acht Städte dazu, wäre sie hier schon richtig.
+ */
+export const aufDeutsch = (place) => DEUTSCHSPRACHIG.has(place.cc) || (place.cc === 'IT' && SUEDTIROL.has(place.key));
+const DEUTSCHSPRACHIG = new Set(['DE', 'AT', 'CH', 'LI']);
+const SUEDTIROL = new Set(['Bozen', 'Brixen', 'Bruneck', 'Glurns', 'Klausen', 'Leifers', 'Meran', 'Sterzing']);
 
 /**
  * Schilder der Fans am Ziel und auf den Plätzen (world/kit/people.js SIGNS): t Text, „|“ trennt die Zeilen. en: So steht es
- * im englischsprachigen Raum (ENGLISCH), überall sonst bleibt t.
+ * überall, wo kein Deutsch gesprochen wird (aufDeutsch).
  */
 export const FANSCHILDER = [
   // Kölner Karneval, geworfen wird Popcorn: „Nächstes Mal bauen wir so große Schilder, wo draufsteht: Bitte kein Popcorn
   // mehr.“
   { t: 'Bitte kein|Popcorn mehr!', bg: '#fff3d6', fg: '#a82a1a', q: 'pCal9GzbbYg?t=117' },
-  // vor dem Stadion: „1. Liga, SkylineTV! Das müsst ihr wissen.“ (Wunsch des Eigentümers, 28.12.2026: im
-  // englischsprachigen Raum „1st League“, nur dort)
+  // vor dem Stadion: „1. Liga, SkylineTV! Das müsst ihr wissen.“ (Wunsch des Eigentümers, 28.12.2026:
+  // „1st League“, außer im deutschen Sprachraum)
   { t: '1. Liga,|SkylineTV!', en: '1st League,|SkylineTV!', bg: '#1f5fae', fg: '#fdfbf5', q: 'AtOnP6baL8c?t=435' },
   // Mann in Ingolstadt: „Meine Stadt, Ingolstadt, bringt mich ins Fernsehen.“
   { t: 'Meine Stadt bringt|mich ins Fernsehen', bg: '#fdfbf5', fg: '#2f5f43', q: 'iFPh4Q1aXaY?t=1722' },
