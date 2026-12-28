@@ -2267,7 +2267,14 @@ export class Traffic {
     const seite = Math.sign(quer * roll);
     if (!seite) return k;
     // (1,5 rad: In einem langen Bild dreht sich ein Schneller rechnerisch weiter, als ein Tangens reicht)
-    const reicht = Math.abs(roll) * Math.tan(clamp(seite * c.gier + drehbar(c, roll), 0, 1.5));
+    const weg = Math.abs(roll);
+    let reicht = weg * Math.tan(clamp(seite * c.gier + drehbar(c, roll), 0, 1.5));
+    if (c.auf !== null && ch.from === 4 && ch.to === 3) {
+      // Beim Anfahren schwenkt das Heck zur Planke (road.js), beim Zurückziehen die Nase.
+      // Wie bei lenken: Schritt plus halbe Länge mal Neigung müssen in die freie Breite passen.
+      const frei = Math.max(0, ROAD.right + 0.55 - 0.05 - c.x - c.w / 2);
+      reicht = Math.min(reicht, frei * weg / (c.len / 2 + weg));
+    }
     if (Math.abs(quer) <= reicht) return k;
     return reicht > 0 ? stufeInv(clamp((c.x + Math.sign(quer) * reicht - x0) / (x1 - x0), 0, 1)) : ch.k;
   }
@@ -2461,8 +2468,12 @@ export class Traffic {
 
   /** Auf dem Beschleunigungsstreifen, über den er auffährt: nach links auf die Autobahn, bevor der Streifen endet (c.auf). */
   einfaedeln(R, c) {
-    if (c.lane === 4) this.einordnen(R, c, (s) => s > c.auf, false, -1);
-    else if (!c.change) c.auf = null;
+    if (c.lane === 4) {
+      // Nach dem Halt im Stau muss ein Sattelzug noch ganz hinüberkommen. Zum Weg im
+      // Kriechen eine halbe Länge Reserve, weil er an der Planke flacher ansetzt (nachDerNase).
+      const vorlauf = c.truck ? kriechWeg(c, DAUER[1][0]) + c.len / 2 : 0;
+      this.einordnen(R, c, (s) => s > c.auf - vorlauf, false, -1);
+    } else if (!c.change) c.auf = null;
   }
 
   /** Auf unserer Straße in der Spurmitte bleiben, weg Meter weiter, oder für Mini Adam nach rechts rücken (WEG.platz). */
@@ -2523,6 +2534,8 @@ export class Traffic {
     if (c.behavior === 'begleit') b = 2;
     else if (ch) b = ch.rueck ? 0 : ch.to < ch.from ? -1 : 1;
     else if (c.pflicht !== null) b = c.pflicht < c.lane ? -1 : 1;
+    // Nach der Auffahrt weiterblinken, auch wenn einordnen das Ende des Streifens noch nicht sieht.
+    else if (c.auf !== null && c.lane === 4) b = -1;
     else if (c.will !== null) b = c.will < c.lane ? -1 : 1;
     else if (c.draengt) b = -1;
     else if (c.weg && this.t < c.platzBis) b = 1;

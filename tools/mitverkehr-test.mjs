@@ -23,6 +23,7 @@ const { CenterScreen } = await import('../src/cockpit/screen.js');
 const { StreamPart } = await import('../src/game/parts/stream.js');
 const { Traffic, WEG } = await import('../src/world/traffic.js');
 const { UNSERE, UnsereStrasse } = await import('../src/world/xxl/mitverkehr.js');
+const { AB_RAIL } = await import('../src/world/xxl/roadkit.js');
 const { autoTarget } = await import('../src/world/xxl/world.js');
 const { J, PROFILES } = await import('../src/game/trip.js');
 const { squareOf } = await import('../src/world/xxl/plan.js');
@@ -391,8 +392,11 @@ const dauer = (name, t0) => bericht.push(`${name} ${f1((performance.now() - t0) 
         }
         const a = auf.get(c.id);
         if (!a || a.s !== null) continue;
-        if (c.auf !== null) a.ende = c.auf;
-        else a.s = c.s;
+        if (c.auf !== null) {
+          a.ende = c.auf;
+          // Auch im ersten Bild auf der Autobahn und bis er die Spur gewechselt hat.
+          if (c.lane === 4) c.v.blinkDir === -1 ? blinkt++ : stumm++;
+        } else a.s = c.s;
         if (c.speed < 5) a.steht++;
       }
     },
@@ -402,6 +406,41 @@ const dauer = (name, t0) => bericht.push(`${name} ${f1((performance.now() - t0) 
   ok(drauf.length >= 6 && drauf.every((a) => a.s !== null && a.s < a.ende && !a.steht), `Auffahrt: Nicht alle fädeln auf dem Beschleunigungsstreifen ein (${drauf.map((a) => `${a.kind} ${a.s === null ? 'gar nicht' : f1(a.ende - a.s, 0) + ' m vor seinem Ende'}${a.steht ? ', steht' : ''}`).join('; ')})`);
   ok(blinkt > 100 && stumm === 0, `Auffahrt: in ${stumm} von ${blinkt + stumm} Bildern ohne Blinker nach links`);
   dauer('Auffahrt', t0);
+}
+
+// Die rechte Spur steht bis hinter das Ende des Beschleunigungsstreifens. Sobald der Stau
+// abfließt, darf beim Anfahren weder das Heck in die Planke noch der Zug über das Ende geraten.
+for (const kind of ['lkw', 'schwer']) for (const hz of [30, 120]) {
+  zufallKeim(1);
+  const tr = new Traffic(W.scene, null);
+  tr.passive = true;
+  const p = { s: -35, x: ROAD.laneCenter(1), speed: 0, v: 0, len: 4.7, w: 1.9 };
+  const c = tr.spawn(0, 4, { kind, speed: 70 * KMH, v0: 86 * KMH, careless: false });
+  c.auf = J.accel;
+  const stau = [];
+  for (let s = 40; s <= J.accel + 30; s += 20) {
+    const lkw = tr.spawn(s, 3, { kind: 'lkw', behavior: 'kolonne', speed: 0, v0: 82 * KMH });
+    lkw.halt = true;
+    stau.push(lkw);
+  }
+  let stand = false, rand = 0, luft = Infinity;
+  for (let i = 1; i <= 80 * hz && c.auf !== null; i++) {
+    if (i === 30 * hz) {
+      stand = c.lane === 4 && c.speed < 0.1;
+      for (const lkw of stau) lkw.halt = false;
+    }
+    tr.update(1 / hz, i / hz, p, { difficulty: 0, leftOpen: false, rain: 0 });
+    const a = c.v.group.rotation.y;
+    rand = Math.max(rand, c.x + c.w / 2 * Math.cos(a) + c.len / 2 * Math.abs(Math.sin(a)));
+    for (const lkw of stau) {
+      if (Math.abs(lkw.x - c.x) < (lkw.w + c.w) / 2) luft = Math.min(luft, Math.abs(lkw.s - c.s) - (lkw.len + c.len) / 2);
+    }
+  }
+  const lage = `Auffahrt im Stau, ${kind} bei ${hz} Hz`;
+  ok(stand && c.auf === null && c.lane === 3 && c.s < J.accel, `${lage}: gewartet ${stand}, zuletzt Spur ${c.lane} bei ${f1(c.s)} m`);
+  ok(rand < AB_RAIL && luft > 0, `${lage}: ${f1(AB_RAIL - rand, 3)} m zur Planke, ${f1(luft)} m zum Nachbarn`);
+  tr.reset();
+  W.scene.remove(tr.group);
 }
 
 // --- 4. Auf der Rampe: Das Megafon macht niemanden langsamer (überholen geht dort nicht; wer Platz macht, führe sonst
