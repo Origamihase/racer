@@ -47,7 +47,7 @@ function vilbel(b) {
     if (!b.lod) kreis(8, 0.145, (dx, dz, t, i) => blossom(b, x + dx * 1.4, 1.07 + 0.05 * (i % 3), z + dz * 1.4, 0.13, i % 2 ? PAL.red : CITY.leaf));
     spout(b, a, 0.37, 1.07, wy, { len: 0.22, v: 0.95, r: 0.025 });
   }, Math.PI / 6);
-  F.lathe(0, 3.54, 0, [[1.93, 0], [2.05, 0.1], [2.05, 0.3], [2.16, 0.36], [1.7, 0.54], [1, 0.69], [0.25, 0.79]], [STONE, STONE, STONE, PATINA, PATINA, PATINA], { seg: 32, bottom: true });
+  F.kuppel(0, 3.54, 0, [[1.93, 0], [2.05, 0.1], [2.05, 0.3], [2.16, 0.36], [1.7, 0.54], [1, 0.69], [0.25, 0.79]], [STONE, STONE, STONE, PATINA, PATINA, PATINA], { seg: 32, bottom: true });
   return [wy, 4.33];
 }
 

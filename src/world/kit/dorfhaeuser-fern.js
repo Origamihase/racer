@@ -571,5 +571,5 @@ function silo(b, x, z, r, h, col, haube) {
   const n = b.weit ? 8 : b.lod ? 12 : 20;
   b.F.cyl(x, 0, z, r, r, h, col, { seg: n, top: false, g: [0.84, 1.04] });
   if (!b.lod) for (let y = 1.6; y < h - 0.5; y += 1.6) b.F.cyl(x, y, z, r + 0.03, r + 0.03, 0.1, mix(col, 0x000000, 0.18), { seg: n, top: false });
-  b.F.lathe(x, h, z, [[r + 0.08, 0], [r * 0.92, r * 0.42], [r * 0.6, r * 0.78], [r * 0.2, r * 0.96], [0, r]], haube, { seg: n, g: [0.86, 1.05] });
+  b.F.kuppel(x, h, z, [[r + 0.08, 0], [r * 0.92, r * 0.42], [r * 0.6, r * 0.78], [r * 0.2, r * 0.96], [0, r]], haube, { seg: n, g: [0.86, 1.05] });
 }

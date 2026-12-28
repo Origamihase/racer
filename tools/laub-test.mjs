@@ -15,7 +15,7 @@ import { installDom } from './lib/fakedom.mjs';
 import { rechner, GLSL } from './lib/glsl.mjs';
 
 installDom();
-const { W, weich, sunUniforms, formWert, weichheit, FIGUR, STANDBILD, NADEL, RINDE, REETDACH, DACH, WIESE, KUPPEL, STOFFDACH } = await import('../src/curve.js');
+const { W, weich, sunUniforms, formWert, weichheit, FIGUR, STANDBILD, NADEL, RINDE, REETDACH, DACH, WIESE, KUPPEL, STOFFDACH, HANG, HECKE } = await import('../src/curve.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { neuePflanze } = await import('../src/world/kit/baeume.js');
 const { createStreetKit } = await import('../src/world/kit/street.js');
@@ -79,13 +79,13 @@ const ORT = [3.21, 1.13, 7.45];
  * Ein Bildpunkt auf einer Fläche mit der Normalen n: { farbe, orte: wo er die Karte liest }. karte: ihre vier Kanäle.
  * grad: das Kennzeichen (curve.js formWert), ton: Farbe der Fläche, ort: Ort im Modell mal KORN.
  */
-const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, schnee = 0, karte = [0.5, 0.5, 0.5, 0.5] } = {}) => {
+const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, schnee = 0, oben = n[1], karte = [0.5, 0.5, 0.5, 0.5] } = {}) => {
   const a = normalize(cross(n, Math.abs(n[1]) < 0.9 * Math.hypot(...n) ? [0, 1, 0] : [1, 0, 0]));
   const b = normalize(cross(n, a));
   const orte = [];
   const steht = grad !== FIGUR; // (Menschen und Tiere haben keinen Ort, curve.js WEICH_BEGIN)
   const farbe = muster({
-    vCw: [weichheit(formWert(3, grad)), 3, 1, 0],
+    vCw: [weichheit(formWert(3, grad)), 3, 1 - Math.max(oben, 0), 0],
     vCwSchnee: schnee,
     cwWeiss: weiss,
     cwSchneeflecken: () => flecken({ vCwSchnee: schnee, vCwGerade: ort, uSchneeWeg: 0, uCloudTex: () => karte }),
@@ -165,14 +165,43 @@ const KUGEL = Array.from({ length: 1500 }, (_, i) => {
     const eis = wert(KUPPEL, 1), frei = wert(KUPPEL, 0);
     ok(y < 0.26 ? eis === frei : eis > frei && eis < wert(STOFFDACH, 1), 'Schnee auf der Kuppel bei Neigung ' + y);
   }
+  // Zwei benachbarte Dreiecke an derselben Kante einer runden Haube
+  // (Schwetzingen). Die geglättete Normale ist dort auf beiden Seiten gleich.
+  const rand = (art, y) => punkt(art, [Math.sqrt(1 - y * y), y, 0], { oben: 0.53, schnee: 1 }).farbe[2];
+  ok(rand(KUPPEL, 0.15) === rand(KUPPEL, 0.8), 'Schneestufe an der Kuppel');
+  ok(rand(STOFFDACH, 0.15) < rand(STOFFDACH, 0.8), 'Die Dachkante wurde mit geglättet');
   // Im Sommer behält Reet die Halme. Eine grüne Metallfläche bleibt glatt.
-  for (const [art, vorher] of [[REETDACH, RINDE], [STOFFDACH, 0], [KUPPEL, 0]]) {
+  for (const [art, vorher] of [[REETDACH, RINDE], [STOFFDACH, 0], [KUPPEL, 0], [HANG, 0], [HECKE, 0]]) {
     const n = [0.6, 0.8, 0], o = { ton: [0.14, 0.27, 0.21] };
     const alt = punkt(vorher, n, o), neu = punkt(art, n, o);
     ok(alt.farbe.every((v, i) => v === neu.farbe[i]) && JSON.stringify(alt.orte) === JSON.stringify(neu.orte), 'Sommerbelag verändert');
   }
   const wiese = (g) => punkt(WIESE, [0, 1, 0], { schnee: 0.6, karte: [0.5, g, 0.5, 0.5] }).farbe[2];
   ok(wiese(0.08) > 1 && wiese(0.92) < 0.5, 'Auf dem Rasen fehlen die Schneeflecken');
+  for (const art of [HANG, HECKE]) {
+    ok(weichheit(formWert(3, art, true)) === art, 'Strahlerlicht ändert die Schneekennung');
+  }
+  // Schräge Portalböschung im Vergleich zu Stamm, Wand und Unterseite.
+  const hang = [0.8, 0.6, 0];
+  for (const [n, ton, liegt] of [[hang, LAUB_FARBE, true], [hang, RINDE_FARBE, false],
+    [[1, 0, 0], LAUB_FARBE, false], [[0, -1, 0], LAUB_FARBE, false]]) {
+    const soll = liegt ? weiss : punkt(RINDE, n, { ton }).farbe;
+    ok(punkt(RINDE, n, { ton, schnee: 1 }).farbe.every((v, i) => Math.abs(v - soll[i]) < 1e-6), 'Schnee am Tunnelportal oder Stamm');
+  }
+  // Bis ins Tal dieselben Flecken wie auf dem Feld, auch am steilen Hang.
+  for (const ort of [ORT, [45, 0, 0], [130, 0, 0]]) for (const wert of [0.08, 0.92]) {
+    const n = [0.96, 0.28, 0], karte = [0.5, wert, 0.5, 0.5];
+    const boden = punkt(HANG, n, { karte, ort }).farbe;
+    for (const schnee of [0.35, 0.6, 1]) {
+      const anteil = flecken({ vCwSchnee: schnee, vCwGerade: ort, uSchneeWeg: 0, uCloudTex: () => karte });
+      const ist = punkt(HANG, n, { schnee, karte, ort }).farbe;
+      ok(ist.every((v, i) => Math.abs(v - boden[i] - (weiss[i] - boden[i]) * anteil) < 1e-6), 'Am Hang taut die Decke anders als im Tal');
+    }
+  }
+  for (const n of [[0, 1, 0], [1, 0, 0], [0, -1, 0]]) {
+    const soll = n[1] > 0 ? weiss : punkt(HECKE, n).farbe;
+    ok(punkt(HECKE, n, { schnee: 1 }).farbe.every((v, i) => Math.abs(v - soll[i]) < 1e-6), 'Schnee auf der Hecke bei Neigung ' + n[1]);
+  }
   // Jede Fläche von Laub und Nadelbäumen liest die Karte an einem einzigen Ort, das Muster hängt nach unten und ist wenig gezogen
   const D = 1e-3;
   const zeile = [];

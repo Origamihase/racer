@@ -1,5 +1,22 @@
 # Übergabe für Claude Code
 
+## Lauf 52 · Winter in den Bergen und auf den Dächern
+
+[Aufteilung](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Vier Bildpaare aus dem Cockpit](https://github.com/Origamihase/racer/tree/42b15d1a7e7567223f02b635a958b85622a9e376/bergschnee)
+
+### [#580](https://github.com/Origamihase/racer/pull/580) · Bergwiesen und Herrenhausen ([#537](https://github.com/Origamihase/racer/issues/537#issuecomment-8148699730))
+
+- Auf den Bergen war der Waldboden noch grün, obwohl im Tal Schnee lag. Die Bergwiesen und der Waldboden bekommen dieselbe Schneedecke wie die Wiese davor. Wie viel liegen bleibt, hängt von der Temperatur im Ort ab. Steiler Fels und vorhandene Schneefelder behalten ihre Zeichnung. Der Mischwald folgt dem Blattfall der Buchen. Immergrüne bleiben stehen.
+- Formhecken in Herrenhausen tragen den Schnee oben. Am 20. Januar waren in den 53 betroffenen Orten alle 54 Berge in beiden Entfernungen erfasst. Die Prüfung aller Bausteine fand außerdem unbedeckte Böschungen am Tunnelportal und auf den Bergen der Modellstadt.
+- `bergschnee`, `rasen` und `laub` messen die Flächen und die Schneedecke. Im Juli blieben die Aufnahmen in Berchtesgaden, Grindelwald, Schwangau und Bacharach bytegleich. In Kapstadt herrscht dann Südwinter. Die zehn Wetterlagen an allen 366 Tagen des Schaltjahrs 2028 ergeben dort im Spiel keine Schneedecke. Der Tafelberg hat kein eigenes Höhenwetter.
+- In Bacharach stehen am Weg zur Burg je nach Entfernung 98 oder 101 kahle Bäume. Die Auswahl der Standorte ist dieselbe wie bisher. Eine einheitliche Messung des Abstands zum Weg ist als Nacharbeit vorgeschlagen.
+
+### [#581](https://github.com/Origamihase/racer/pull/581) · Turmhauben und Brunnendächer ([#533](https://github.com/Origamihase/racer/issues/533#issuecomment-8148012705))
+
+- Die Kegel mit Ortsfarbe hatten beim Einfärben schon ihren Belag erhalten. Fest gefärbten Hauben, Wassertanks und kleinen Dächern fehlte die Kennung. Am Kochbrunnen in Wiesbaden tragen nun beide Hauben Schnee. Die Rippen und die goldene Kugel bleiben sichtbar.
+- An einer Kuppel wechselt die Neigung für die Schneedecke jetzt stetig zwischen den Profilringen. Die Knicke anderer Dächer bleiben erhalten. Die Augsburger Zirbelnuss ist Schmuck und blieb unverändert.
+- `steine` misst 47 Fälle am fertigen Haus, am Brunnen und am Silo. Zuvor schlugen 41 fehl. `laub` prüft den Übergang zwischen zwei verschieden steilen Dreiecken an derselben Kante. [Beide Bildpaare](https://github.com/Origamihase/racer/tree/37eb62d813c9208216a5794e99436691ee8b8668/turmhauben) zeigen die Änderung. Ohne Schnee blieben die Bilder bytegleich. Die Farbe der Brandwände bleibt bei #532. Waagerechte Flachdächer bleiben zurückgestellt.
+
 ## Lauf 50 · Dachschnee, Markierungen, BrunnenTV und Auffahrt
 
 [Aufteilung](https://github.com/Origamihase/racer/issues/541#issuecomment-8143130902) auf dem Stand von #570. Die Lücke in Chicago gehört weiter zu Ed Debbie’s. Die getrennten Versuche zum Spurwechsel am Baustellenende und zum Warnblinker am Stauende bleiben im Labor.

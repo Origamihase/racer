@@ -9,7 +9,7 @@
 //
 // Dieselben Regeln wie in town.js: Mitte der Vorderkante im Ursprung, schaut nach +z, reicht nach −z. Wände in T (Farbe
 // des Orts), Dachflächen in R (Dachfarbe des Orts), Fenster, Türen und Schilder in G, der Rest in F.
-import { PAL, CITY, FENSTER, atlasAspect, mix } from './citycore.js';
+import { PAL, CITY, FENSTER, atlasAspect, dachbelag, mix } from './citycore.js';
 import { DOORS, R, WHITE, onion, schildBreite, shopFront } from './haus-bau.js';
 import { BACKSTEINE, FASSADE } from './palette.js';
 import { ECKNAMEN, NAMEN } from './grossstadt-plan.js';
@@ -320,7 +320,7 @@ function wasserturm(b, m, x) {
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) F.box(x + sx * 0.95, m.dach, z + sz * 0.95, 0.18, 2.1, 0.18, EISEN, { skip: 'bt' });
   F.box(x, m.dach + 2.1, z, 2.5, 0.16, 2.5, EISEN);
   F.lathe(x, m.dach + 2.26, z, [[1.45, 0], [1.4, 3]], 0x8a6a4e, { seg: near ? 12 : 7, top: false, g: [0.86, 1.05] });
-  F.lathe(x, m.dach + 5.26, z, [[1.62, 0], [0, 1.25]], 0x6f5a48, { seg: near ? 12 : 7, bottom: true, g: [0.8, 1.05] });
+  b.dach(() => F.lathe(x, m.dach + 5.26, z, [[1.62, 0], [0, 1.25]], 0x6f5a48, { seg: near ? 12 : 7, bottom: true, g: [0.8, 1.05] }));
   m.h = Math.max(m.h, m.dach + 6.6);
 }
 
@@ -634,9 +634,10 @@ function eckturm(b, m, { ueber = 2.6, haube = 'kegel', col, wand } = {}) {
   const D = col === undefined ? b.R : F;
   const c = col ?? WHITE;
   const seg = near ? 12 : 8;
-  if (haube === 'kegel') D.lathe(x, y1 + 0.27, z, [[r + 0.22, 0], [r * 0.42, r * 1.5], [0, r * 2.9]], c, { seg: 8, a0: Math.PI / 8, facet: true, g: [0.82, 1.06] });
-  else if (haube === 'kuppel') D.lathe(x, y1 + 0.27, z, [[r + 0.12, 0], [r * 1.08, r * 0.45], [r * 0.8, r * 0.95], [r * 0.3, r * 1.3], [0.12, r * 1.45]], c, { seg, g: [0.82, 1.06] });
-  else D.lathe(x, y1 + 0.27, z, onion(r * 0.86, r * 2.5).slice(0, -1), c, { seg, g: [0.82, 1.06] });
+  // Für den Kegel im Ortston legt composeGeo den Belag erst beim Einfärben fest.
+  if (haube === 'kegel') b.dach(() => D.lathe(x, y1 + 0.27, z, [[r + 0.22, 0], [r * 0.42, r * 1.5], [0, r * 2.9]], c, { seg: 8, a0: Math.PI / 8, facet: true, g: [0.82, 1.06] }), D === b.R ? 0 : dachbelag(c));
+  else if (haube === 'kuppel') D.kuppel(x, y1 + 0.27, z, [[r + 0.12, 0], [r * 1.08, r * 0.45], [r * 0.8, r * 0.95], [r * 0.3, r * 1.3], [0.12, r * 1.45]], c, { seg, g: [0.82, 1.06] });
+  else D.kuppel(x, y1 + 0.27, z, onion(r * 0.86, r * 2.5).slice(0, -1), c, { seg, g: [0.82, 1.06] });
   const spitze = y1 + 0.27 + r * (haube === 'kegel' ? 2.85 : haube === 'kuppel' ? 1.4 : 2.2);
   F.cyl(x, spitze, z, 0.07, 0.03, 1.5, CITY.gold, { seg: 5 });
   m.h = Math.max(m.h, spitze + 1.5);

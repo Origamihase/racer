@@ -2,6 +2,7 @@
 // Sammelsätze (Schloss mit Garten, Stadion, Autozug, Grenzposten, Passhütte, Zoo-Eingang).
 // Aus abroad.js gelöst; dieselben Regeln wie dort. abroad.js ruft die Teile der Reihe nach auf und reicht die Werkzeuge
 // von landmarks.js (T) und die Helfer der Teile davor herein.
+import { HECKE } from '../../curve.js';
 import { mix, textPanel, fitFont } from './citycore.js';
 import { bewalde, gelaende, linien, rausch } from './berge.js';
 import { ELEFANT, GIRAFFE, tierNetz } from './tiere.js';
@@ -38,7 +39,7 @@ export function registerAuslandSammel(T) {
   const MED = { grass: 0xb9b47c, grass2: 0x8c9a5a, white: 0xf7f3ea, cream: 0xf3e6c8, ochre: 0xecd3a2, roof: 0xc8664a, shutter: [0x3f7ab8, 0x3f8f6a, 0x5aa8b0], cypress: 0x3f6f4a, dark: 0x6a5a4c };
   /** Zypresse: schlanker dunkler Kegel. */
   function cypress(b, x, y, z, h) {
-    b.F.lathe(x, y, z, [[0.5, 0], [0.9, h * 0.2], [0.75, h * 0.6], [0.1, h]], MED.cypress, { seg: b.lod ? 5 : 8, bottom: true, g: [0.85, 1.08] });
+    b.organisch(() => b.F.lathe(x, y, z, [[0.5, 0], [0.9, h * 0.2], [0.75, h * 0.6], [0.1, h]], MED.cypress, { seg: b.lod ? 5 : 8, bottom: true, g: [0.85, 1.08] }), HECKE);
   }
   landmark('mittelmeerDorf', { places: ['Monaco', 'Èze', 'Céret', 'Calella', 'Caldes de Malavella', 'Celrà', 'Borrassà'], slot: 'skyline', far: true, title: 'Weißes Dorf am Hang' }, function* (b) {
     const { F, G } = b;
@@ -123,8 +124,8 @@ export function registerAuslandSammel(T) {
       const yy = 0.6 + i * h * 0.15;
       b.at(x, 0, z + 0.2 - (0.07 * yy) / (h * 0.75) + 0.01, 0, () => G.rect((i % 2) * 0.06 - 0.03, y + yy, 0, 0.14, 0.07, FIN.birchMark));
     }
-    F.ball(x, y + h * 0.72, z, h * 0.22, FIN.leaf, { ws: near ? 8 : 6, hs: near ? 5 : 3, sy: 1.25, g: [0.85, 1.1] });
-    if (near) F.ball(x + h * 0.12, y + h * 0.62, z + 0.3, h * 0.15, FIN.leaf2, { ws: 6, hs: 4 });
+    b.organisch(() => F.ball(x, y + h * 0.72, z, h * 0.22, FIN.leaf, { ws: near ? 8 : 6, hs: near ? 5 : 3, sy: 1.25, g: [0.85, 1.1] }), HECKE);
+    if (near) b.organisch(() => F.ball(x + h * 0.12, y + h * 0.62, z + 0.3, h * 0.15, FIN.leaf2, { ws: 6, hs: 4 }), HECKE);
   }
   landmark('saunaSee', { places: ['Jämsä', 'Kajaani', 'Kuopio', 'Lahti', 'Suonenjoki', 'Turku'], slot: 'skyline', title: 'Sauna am See' }, (b) => {
     const { F, G, L } = b;
@@ -156,7 +157,7 @@ export function registerAuslandSammel(T) {
       const x = -36 + ((i * 29) % 72);
       const z = -41 - ((i * 13) % 11);
       const h = 9 + (i % 4) * 1.8;
-      for (let k = 0; k < 3; k++) F.lathe(x, 0.6 + h * k * 0.24, z, [[h * (0.3 - k * 0.07), 0], [0.1, h * 0.42]], k % 2 ? C.spruce : C.spruce2, { seg: near ? 8 : 5, bottom: true });
+      for (let k = 0; k < 3; k++) b.organisch(() => F.lathe(x, 0.6 + h * k * 0.24, z, [[h * (0.3 - k * 0.07), 0], [0.1, h * 0.42]], k % 2 ? C.spruce : C.spruce2, { seg: near ? 8 : 5, bottom: true }), HECKE);
     }
     return { w: 80, d: 54, h: 15 };
   });
@@ -200,7 +201,7 @@ export function registerAuslandSammel(T) {
       if (near) b.organisch(() => {
         for (const [dx, dz, w, d] of [[0, -7.6, 34, 0.8], [0, 7.6, 34, 0.8], [-16.6, 0, 0.8, 14.4], [16.6, 0, 0.8, 14.4]]) F.rbox(s * 24 + dx, 0.16, -12 + dz, w, 0.9, d, 0.3, C.hedge, { seg: 2 });
       }, true);
-      for (const dx of [-10, 0, 10]) F.ball(s * 24 + dx, 1.3, -12, 1.2, C.hedge2, { ws: 8, hs: 5, sy: 1.1 });
+      for (const dx of [-10, 0, 10]) b.organisch(() => F.ball(s * 24 + dx, 1.3, -12, 1.2, C.hedge2, { ws: 8, hs: 5, sy: 1.1 }), HECKE);
     }
     pond(b, 0, -12, 8, 8, 0.1, C.water, C.white);
     W.jet([0, 0.3, -12], [0, 7, 0], 0.32, 0.14, 0xe2f3ff, { apex: true, n: near ? 8 : 3, seg: near ? 7 : 4, r1: 0.17, ph: 1.3, pulse: 0.35 });

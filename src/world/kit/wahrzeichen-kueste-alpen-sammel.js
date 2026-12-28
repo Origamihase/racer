@@ -2,6 +2,7 @@
 // Alpen (Gipfelkreuz) und die Sammelsätze (Kirmes, Zeche, Flughafen; die Burgen auf dem Berg stehen in burgen.js).
 // Aus landmarks.js gelöst; dieselben Regeln wie dort (Kopf von landmarks.js), angemeldet mit landmark()
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
+import { HECKE } from '../../curve.js';
 import { CITY, mix } from './citycore.js';
 import { arch } from './town.js';
 import { TAU, ngon, grow, scaleP, loft } from './wahrzeichen-formen.js';
@@ -178,7 +179,7 @@ landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchttu
     const z = -6 - ((i * 23) % 34);
     const y = netz.hoehe(x, z);
     if (y < 2.4 || Math.hypot(x - 8, z + 22) < 6 || Math.hypot(x + 6, z + 18) < 6) continue;
-    F.cyl(x, y - 0.1, z, 0.55, 0.05, 1.0, i % 3 ? C.grass : C.duneGrass, { seg: 5 });
+    b.organisch(() => F.cyl(x, y - 0.1, z, 0.55, 0.05, 1.0, i % 3 ? C.grass : C.duneGrass, { seg: 5 }), HECKE);
   }
   F.box(0, 0, -64, 100, 0.12, 16, C.sand, { skip: 'b' });
   W.poolRect(0, 0.08, -90, 120, 36, C.sea, { rings: 0.05 });
