@@ -59,32 +59,29 @@ const NAECHSTE = {
   kennzeichen: stapel(WURF, KENNZEICHEN),
 };
 
-// Womit die nächsten Wagen beschriftet werden (#603): die Sprache des Lands, durch das die Fahrt gerade führt, und ihr Blatt
-// der Folien (aufschriften.js fremdeFolien; null: das deutsche)
-const LAND = { sprache: 'de', blatt: null };
-/**
- * Ab jetzt kommen neue Wagen in der Sprache lang in den Verkehr, in Teilen (xxl/raten.js): Erst wenn das Blatt dasteht, gilt sie.
- * Wer schon fährt, behält seine Aufschriften. Bis dahin tragen auch neue noch die Sprache von vorher.
- */
-export function* beschrifteAuf(lang) {
-  const alt = LAND.blatt;
-  if (lang === 'de') Object.assign(LAND, { sprache: lang, blatt: null });
-  else {
-    const blaetter = fremdeFolien();
-    const blatt = blaetter.nimm(lang);
-    let fertig = false;
-    try {
-      yield* blaetter.malen(blatt);
-      fertig = true;
-    } finally {
-      if (!fertig) blaetter.lass(blatt);
-    }
-    Object.assign(LAND, { sprache: lang, blatt });
+// Fremde Sprachen, in denen gerade neue Wagen beschriftet werden können (#603), und ihr Blatt der Folien (aufschriften.js
+// fremdeFolien). Welche das sind, bestimmt xxl/wagensprache.js; das deutsche Blatt liegt immer bereit.
+const BEREIT = new Map();
+/** Das Blatt der Sprache lang zeichnen, in Teilen (xxl/raten.js). Erst wenn es dasteht, bekommt es ein neuer Wagen. */
+export function* blattHolen(lang) {
+  const blaetter = fremdeFolien();
+  const blatt = blaetter.nimm(lang);
+  let fertig = false;
+  try {
+    yield* blaetter.malen(blatt);
+    fertig = true;
+  } finally {
+    if (!fertig) blaetter.lass(blatt);
   }
-  if (alt) fremdeFolien().lass(alt);
+  BEREIT.set(lang, blatt);
 }
-/** Passt der Eintrag f (data-aufschriften.js) in das Land, durch das die Fahrt gerade führt? */
-const passtInsLand = (f) => LAND.sprache === 'de' || !f.nurDeutsch;
+/** Neue Wagen brauchen die Sprache lang nicht mehr. Wer schon damit fährt, behält seine Aufschriften (FREMDE_WAGEN). */
+export function blattLassen(lang) {
+  fremdeFolien().lass(BEREIT.get(lang));
+  BEREIT.delete(lang);
+}
+/** Passt der Eintrag f (data-aufschriften.js) in ein Land mit der Sprache lang? */
+const passtInsLand = (f, lang) => lang === 'de' || !f.nurDeutsch;
 
 // ---------------------------------------------------------------------------
 // Gemeinsame Materialien
@@ -629,14 +626,15 @@ export class Vehicle {
    * Neue Aufschriften, wenn der Wagen in den Verkehr kommt (world/traffic.js und world/xxl/gegenverkehr.js acquire):
    * Kennzeichen, dazu Plane und Heckportal des Sattelzugs, Tafel des Transporters (in der Farbe der Firma) oder des
    * Wohnmobils, Aufkleber auf etwa jeder zehnten Heckscheibe. Polizei, Schwertransport und sein Begleitfahrzeug behalten
-   * ihre. Gewürfelt im eigenen Bereich „beschriftung“ (zufall.js). In der Sprache des Lands (beschrifteAuf).
+   * ihre. Gewürfelt im eigenen Bereich „beschriftung“ (zufall.js). lang: die Sprache des Lands, in dem er dazukommt (steht
+   * ihr Blatt noch nicht bereit, sind Tafel und Aufkleber deutsch).
    */
-  neuBeschriften() {
+  neuBeschriften(lang = 'de') {
     if (!this.fern) return;
-    this.blatt = LAND.blatt;
+    this.blatt = BEREIT.get(lang) ?? null;
     if (this.blatt && (this.tafel || this.kleber)) FREMDE_WAGEN.add(this);
     else FREMDE_WAGEN.delete(this);
-    if (this.trailer) this.neuePlane();
+    if (this.trailer) this.neuePlane(lang);
     let platte = null;
     if (this.tafel) {
       const t = this.kind === 'transporter' ? NAECHSTE.transporter() : NAECHSTE.wohnmobil();
@@ -646,7 +644,7 @@ export class Vehicle {
     platte ??= NAECHSTE.kennzeichen().t;
     this.beschrifte({ kennzeichen: platte });
     if (this.kleber) {
-      this.beschrifte({ aufkleber: WURF.chance(KLEBER.anteil) ? NAECHSTE.aufkleber((a) => passtInsLand(a) && kleberPasst(a, this.farbe, platte)) : null });
+      this.beschrifte({ aufkleber: WURF.chance(KLEBER.anteil) ? NAECHSTE.aufkleber((a) => passtInsLand(a, lang) && kleberPasst(a, this.farbe, platte)) : null });
     }
   }
 
@@ -674,7 +672,7 @@ export class Vehicle {
    * nächsten Bildern, planenZeichnen). Trägt noch ein anderer Lkw im Verkehr seine Plane, zieht er auf einen freien Platz
    * um; ist keiner frei (mehr als PLANEN Lkw zugleich), behält er sie.
    */
-  neuePlane() {
+  neuePlane(lang) {
     if (typeof this.platz !== 'number') return;
     const frei = (k) => ![...planeAuf(k).nutzer].some((v) => v !== this && v.inUse);
     let platz = this.platz;
@@ -694,9 +692,9 @@ export class Vehicle {
     }
     // (nie eine Firma, die gerade auf einem anderen Lkw unterwegs ist, und der allerletzte Weihnachtsbaum nur im Advent)
     const unterwegs = new Set([...mats().planen.values()].filter((q) => q !== p && [...q.nutzer].some((v) => v.inUse)).map((q) => q.firma));
-    p.firma = NAECHSTE.spedition((f) => !unterwegs.has(f) && istZeit(f.zeit) && passtInsLand(f));
+    p.firma = NAECHSTE.spedition((f) => !unterwegs.has(f) && istZeit(f.zeit) && passtInsLand(f, lang));
     p.zeile = NAECHSTE.heckzeile().t;
-    p.sprache = LAND.sprache;
+    p.sprache = lang;
     this.company = p.firma.n;
     if (!wartend.includes(p)) wartend.push(p);
   }

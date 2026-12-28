@@ -39,8 +39,9 @@ const stadt = createCityKit(W);
 const abschnitt = (p, start) => {
   const len = townLen(p.pop);
   const spot = spotIn(len);
-  return start ? { kind: 'stadt', place: p.i, node: 0, s0: 0, s1: Math.max(len, 500), spotS: 0, start: true, frame: 7 }
-    : { kind: 'stadt', place: p.i, node: 0, s0: 5000, s1: 5000 + len, spotS: 5000 + spot, postAt: postAt(p.i, len, spot), frame: 7 };
+  // (der Startort wie in game/trip.js: Der Wagen steht 300 m hinter dem Ortsanfang)
+  return start ? { kind: 'stadt', place: p.i, node: p.node, s0: -300, s1: Math.max(len, 500) - 300, spotS: 0, start: true, frame: 7 }
+    : { kind: 'stadt', place: p.i, node: p.node, s0: 5000, s1: 5000 + len, spotS: 5000 + spot, postAt: postAt(p.i, len, spot), frame: 7 };
 };
 
 /** Wie hoch die Krone eines Baums beginnt (m), gemessen an seiner Form ab 1 m um den Stamm und über dem Beet; anderes: 99. */

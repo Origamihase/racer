@@ -189,6 +189,7 @@ export class Gegenverkehr {
     this.cars = [];
     this.events = [];
     this.next = 0; // nächster Abstand (m), ab dem einer nachkommt
+    this.spracheBei = null; // (s) => Sprache des Lands dort, für die Aufschriften neuer Wagen (main/fahrt.js); null: deutsch
     // Solange eine Folge BrunnenTV läuft (main/fahrt.js platzFrei): (c) => kann der Wagen c jetzt verschwinden, ohne dass
     // es jemand sieht? Sonst null
     this.folge = null;
@@ -197,7 +198,8 @@ export class Gegenverkehr {
     this.stats = { spawned: 0, crashes: 0, headOn: 0, max: 0 };
   }
 
-  acquire(kind) {
+  /** Ein Fahrzeug aus dem Vorrat, das bei s auf die Straße kommt. */
+  acquire(kind, s) {
     const list = this.pool.get(kind) || [];
     this.pool.set(kind, list);
     let v = list.find((x) => !x.inUse);
@@ -211,7 +213,7 @@ export class Gegenverkehr {
     v.setBrake?.(false);
     v.setBlink?.(0);
     v.formNeu = true; // (Fernform: nimmt beim nächsten Bild die Form seiner Seite der Schwelle, Vehicle.formNach)
-    v.neuBeschriften?.(); // (Plane, Tafel, Aufkleber, Kennzeichen; würfelt im eigenen Bereich)
+    v.neuBeschriften?.(this.spracheBei?.(s)); // (Plane, Tafel, Aufkleber, Kennzeichen; würfelt im eigenen Bereich)
     return v;
   }
 
@@ -285,7 +287,7 @@ export class Gegenverkehr {
     const kind = twoWay(sec);
     const rnd = this.rnd;
     const k = pickW(GEGEN.kinds[kind], rnd);
-    const v = this.acquire(k);
+    const v = this.acquire(k, s);
     const pace = rnd();
     // m: Neigung seiner Bahn (bahn), rad: gefahrene Meter für die Räder (wie s, im Bogen um eine Insel mehr)
     // f: sein Fahrer (fahrer.js: Abstand, Beschleunigung), acc: Beschleunigung im letzten Bild (der Hintermann liest sie)

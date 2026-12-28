@@ -233,7 +233,7 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
 
 // --- 5. Verkehr ---------------------------------------------------------------------------------------------------
 {
-  const { beschrifteAuf, CAR_TYPES, COLORS, planenZeichnen, prewarmVehicles, Vehicle } = await import('../src/models/vehicles.js');
+  const { blattHolen, blattLassen, CAR_TYPES, COLORS, planenZeichnen, prewarmVehicles, Vehicle } = await import('../src/models/vehicles.js');
   for (const f of TRANSPORTER) ok(COLORS.some(([c]) => c === f.lack), `Transporter „${f.n}“: Farbe 0x${f.lack.toString(16)} fährt sonst niemand`);
   prewarmVehicles(0);
   zufallKeim(2212);
@@ -352,12 +352,20 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
   const s2 = stand();
   const [w1, l1] = [wuerfe, leinwaende];
   const alleWagen = [...wagen, ...lkw];
-  const los = (v) => {
+  // (welche Blätter bereitliegen und welcher Wagen welche Sprache bekommt: tools/landessprache-test.mjs)
+  let land = 'de';
+  const los = (v, lang = land) => {
     v.inUse = true;
-    v.neuBeschriften();
+    v.neuBeschriften(lang);
   };
   const lauf = (g) => {
     for (const _ of g); // eslint-disable-line no-unused-vars
+  };
+  /** Weiter in ein anderes Land: Das Blatt seiner Sprache kommt dazu, das vorige wird frei. */
+  const reise = (lang) => {
+    if (lang !== 'de') lauf(blattHolen(lang));
+    if (land !== 'de') blattLassen(land);
+    land = lang;
   };
   /** Was an v steht: { blatt, material } der Tafel oder des Aufklebers, vom Lkw die Sprache seiner Plane. */
   const schriftVon = (v) => {
@@ -370,11 +378,12 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
     return da.includes(uebersetzt(f.s, lang).replace(/[ \u00a0]/g, ''));
   };
   for (const v of alleWagen) v.inUse = false;
-  const warten = beschrifteAuf('fr');
+  const warten = blattHolen('fr');
   warten.next();
-  los(wagen[0]);
+  los(wagen[0], 'fr');
   ok(schriftVon(wagen[0]) === 'de', 'Das französische Blatt ist noch nicht fertig, und schon fährt ein Wagen damit');
   lauf(warten);
+  land = 'fr';
   const bunt = wagen.filter((v) => v.tafel);
   const fuer = (lang) => {
     for (let i = 0; i < 60; i++) {
@@ -396,19 +405,19 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
   ok(!gewuerfelt && s3.every((v, i) => v - s2[i] === leer[i]), `beim Beschriften im Ausland entstand etwas Neues (${s3.map((v, i) => v - s2[i] - leer[i])}) oder zog eine Zahl aus Math.random (${gewuerfelt})`);
   // über die Grenze nach Spanien: Wer schon fährt, bleibt französisch, bis er aus dem Verkehr ist
   const vorher = bunt.map((v) => [v.tafel.material, v.tafel.material.map.image.texte.length]);
-  lauf(beschrifteAuf('es'));
+  reise('es');
   ok(blaetter.alle.length === 2 && bunt.every((v, i) => v.tafel.material === vorher[i][0] && v.tafel.material.map.image.texte.length === vorher[i][1]), 'An der Grenze ändert sich die Schrift eines fahrenden Wagens');
   fuer('es');
   // … und das Blatt, das niemand mehr braucht, ist wieder frei: Zwei reichen für jede Reise
   for (const lang of ['pt', 'es', 'fr', 'nl', 'de', 'en']) {
-    lauf(beschrifteAuf(lang));
+    reise(lang);
     if (lang !== 'de') fuer(lang);
     else for (const v of wagen) los(v);
   }
   ok(blaetter.alle.length === 2, `${blaetter.alle.length} fremde Blätter nach acht Ländern`);
   ok(FREMDE_WAGEN.size === wagen.length, `${FREMDE_WAGEN.size} von ${wagen.length} Wagen tragen ein fremdes Blatt`);
   // ein Abbruch gibt das Blatt zurück
-  const halb = beschrifteAuf('it');
+  const halb = blattHolen('it');
   halb.next();
   halb.return();
   ok(blaetter.alle.reduce((n, b) => n + b.nutzer, 0) === 1, 'Ein abgebrochener Wechsel behält sein Blatt');
@@ -423,7 +432,7 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
   ok(zellen.length === soll.length && soll.every((z) => zellen.includes(z)), `Linksverkehr: ${zellen.length} von ${soll.length} Flächen gespiegelt`);
   blaetter.lass(g);
   schriftSpiegeln(false);
-  lauf(beschrifteAuf('de'));
+  reise('de');
 
   // eine bestimmte Firma (Prüfbilder) bleibt
   const fest = new Vehicle('lkw', { company: 5 });
