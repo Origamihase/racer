@@ -1,9 +1,9 @@
-// La Famila im Stream (data-lafamila.js): Kommt der Wagen in Gifhorn auf den Markt zu, ruft dessen Lautsprecher einen
+// Der Supermarkt „Die Großfamilie“ im Stream (data-lafamila.js): Kommt der Wagen in Gifhorn auf den Markt zu, ruft dessen Lautsprecher einen
 // lustigen Namen aus. Dann steht der Hausmeister am Bordstein (world/xxl/lafamila.js), fuchtelt und ruft seinen legendären
 // Satz, und die „Frequenzen“ sind weg: Rauschen, kein Chat, kein Radio. Drei Sekunden später sagt OMI den Kompromiss, der
-// Hausmeister winkt, und unten rechts erscheint ein Selfie vor La Famila (main/selfie.js). Wer ihm hupt, gibt ihm fünf
+// Hausmeister winkt, und unten rechts erscheint ein Selfie vor der Großfamilie (main/selfie.js). Wer ihm hupt, gibt ihm fünf
 // Sterne. Ist Gifhorn das Ziel, hat er das letzte Wort der Folge BrunnenTV: Kaum ist „Schöner Brunnen!“ gerufen, soll die
-// Kamera aus (nachRuf). In allen anderen Orten fragt ab und zu einer, ob es dort auch ein La Famila gibt.
+// Kamera aus (nachRuf). In allen anderen Orten fragt ab und zu einer, ob es dort auch eine Großfamilie gibt.
 //
 // Unterwegs erkennt der Chat den Lkw des Markts und den Transporter des Hausmeisters. Bei dem heißt es: bloß nicht hupen!
 // Hupt Mini Adam trotzdem oder einer aus dem Chat per Fernsteuerung, ruft der Hausmeister seinen Satz auch von dort, und die
@@ -334,7 +334,7 @@ export class LaFamila {
   }
 
   // --- In allen anderen Orten ------------------------------------------------------------------------------------------
-  /** „Gibt es hier ein La Famila?“ Zwei oder drei im Chat reden darüber. */
+  /** „Gibt es hier eine Großfamilie?“ Zwei oder drei im Chat reden darüber. */
   fragt(sec) {
     const g = this.g;
     const F = FAMILA.frage;
@@ -353,7 +353,7 @@ export class LaFamila {
   }
 
   // --- Unterwegs -------------------------------------------------------------------------------------------------------
-  /** Fährt der Lkw von La Famila oder der Transporter des Hausmeisters vor Mini Adam? Jeden erkennt der Chat einmal im Stream. */
+  /** Fährt der Lkw der Großfamilie oder der Transporter des Hausmeisters vor Mini Adam? Jeden erkennt der Chat einmal im Stream. */
   schaut() {
     const g = this.g;
     const W = FAMILA.wagen;

@@ -195,7 +195,7 @@ export class Speech {
       stand: [/Seraphina/i, /Amala/i, /Marlene/i, /Vicki/i, ...FEMALE],
       // (die Kellnerin bei Ed Debbie’s ebenso: nie dieselbe Stimme wie das Sprachstudio daneben, wo es mehrere gibt)
       kellnerin: [/Amala/i, /Marlene/i, /Vicki/i, /Petra/i, /Seraphina/i, ...FEMALE],
-      // der Hausmeister von La Famila: auch ein Mann, wo das Gerät mehrere hat, nicht derselbe
+      // der Hausmeister der Großfamilie: auch ein Mann, wo das Gerät mehrere hat, nicht derselbe
       hausmeister: [/Ralf/i, /Bernd/i, /Klaus/i, /Stefan/i, /Kasper/i, ...MALE, /Google Deutsch/i],
       // die Stadtpolizei im Abspann nach der Verhaftung (data.js STADTPOLIZEI): eine Männerstimme, wo es eine gibt –
       // zuerst die bekannten, dann jede, die MALE kennt. (Code-Audit 11 R43-D1, 20.12.2026: Die Liste kannte nur sechs

@@ -1,4 +1,4 @@
-// Walte und der Hausmeister von La Famila: Eine Szene stellt sie, nicht der Ort, deshalb zeichnet das Spiel sie für sich
+// Walte und der Hausmeister der Großfamilie: Eine Szene stellt sie, nicht der Ort, deshalb zeichnet das Spiel sie für sich
 // (src/world/kit/leben.js einzelnerRaten). Als alle anderen aus Plüsch waren, standen die beiden noch als kantige Puppen mit
 // steifen Armen da (Michael, 23.12.2026: „Menschliche und tierische NPCs sollen mehr nach Plüsch aussehen“).
 //   node tools/einzelne-test.mjs   (Teil von npm test)
@@ -127,7 +127,7 @@ let gezogen = 0;
 Math.random = () => (gezogen++, wurf());
 const lage = laFamilaOf(sek);
 const F = buildLaFamila(city, lage);
-ok(gezogen === 0, `La Famila zieht beim Bau ${gezogen} Zahlen aus Math.random`);
+ok(gezogen === 0, `Die Großfamilie zieht beim Bau ${gezogen} Zahlen aus Math.random`);
 Math.random = wurf;
 const mann = F.group.children.find((c) => c.name.startsWith('Hausmeister'));
 const K = koerper(HAUSMEISTER);

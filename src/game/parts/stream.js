@@ -457,7 +457,7 @@ export class StreamPart {
     this.discord?.update(dt);
     this.kleine.update(dt);
     for (const k in T) T[k] -= dt;
-    // (hat der Hausmeister von La Famila seinen Auftritt, wartet der Raid: Mittendrin ist der Chat knapp drei Sekunden weg)
+    // (hat der Hausmeister der Großfamilie seinen Auftritt, wartet der Raid: Mittendrin ist der Chat knapp drei Sekunden weg)
     if (T.raid <= 0 && !this.gags.famila.laeuft) this.raid();
     for (const { id, name, zeichen, jubel: jubelt, danke } of RAIDER) {
       if (T[id] > 0) continue;

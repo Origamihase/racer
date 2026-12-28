@@ -111,7 +111,7 @@ export const SPEDITIONEN = [
   // Im ersten Stream aus Gifhorn wollte der Chat unbedingt in den Supermarkt, und Adam staunte davor: „Krass, oder?
   // Überdachter Parkplatz.“ Im Spiel steht der Markt am Brunnenplatz von Gifhorn (world/kit/lafamila.js), sein Lkw fährt
   // überall
-  { n: 'La Famila', s: 'Krass, oder? Überdachter Parkplatz.', bg: '#f4efe4', fg: '#205439', art: 'laFamila', q: 'XsAC2aZgJEk?t=2870' },
+  { n: 'Die Großfamilie', s: 'Krass, oder? Überdachter Parkplatz.', bg: '#f4efe4', fg: '#205439', art: 'laFamila', q: 'XsAC2aZgJEk?t=2870' },
 ];
 
 /** Heckportale der Sattelzüge, unabhängig von der Firma (wer dahinter hängt, liest genau das). */
@@ -237,7 +237,7 @@ export const TRANSPORTER = [
   // weniger Priorität: ein warmes Fußbad“
   { n: 'Warmes Fußbad', s: 'Eine von ungefähr 10.000 Business-Ideen', bg: '#fbe4d5', fg: '#8a3b2a', ak: '#3f8fd0', lack: 0xf2f3f0, bild: 'fussbad', q: 'iEuybtca6M8?t=1593' },
   // Der Hausmeister des Supermarkts in Gifhorn verlangte 2019, dass Adam die Kamera ausmacht und alles löscht: „Sie löschen
-  // jetzt alle Frequenzen!“ Im Spiel steht er vor La Famila (world/xxl/lafamila.js), sein Wagen fährt überall
+  // jetzt alle Frequenzen!“ Im Spiel steht er vor der Großfamilie (world/xxl/lafamila.js), sein Wagen fährt überall
   { n: 'Der Hausmeister', s: 'Sie löschen jetzt alle Frequenzen!', bg: '#f4efe4', fg: '#205439', ak: '#205439', lack: 0x3f7f5f, bild: 'funk', platte: 'FR-EQ 1', q: 'ptA5QyqOMfQ?t=7648' },
 ];
 
@@ -401,7 +401,7 @@ export const KENNZEICHEN = [
   { t: 'RE-GI 3', q: 'XPobwL75B_Q?t=4356' },
   // „145 Eskalatoren sind gerade live dabei.“
   { t: 'ES-KA 145', q: 'jn-wmgW15JA?t=16158' },
-  // der Hausmeister von La Famila: „Sie löschen jetzt alle Frequenzen!“
+  // der Hausmeister der Großfamilie: „Sie löschen jetzt alle Frequenzen!“
   { t: 'FR-EQ 1', q: 'ptA5QyqOMfQ?t=7648' },
 ];
 

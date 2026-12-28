@@ -6,7 +6,7 @@ export const ANDENKEN = {
   // belegt: 0HELCCdt_1w (Graz 14.09.2017) 7:28 und 12:32 (Bilanz 16:40)
   Graz: { name: 'schirmstaender', satz: 'An einem einzigen Regenabend in Graz gingen Adam gleich zwei Schirme kaputt. ☔' },
   // belegt: hwIbo9D8WAI (Gifhorn 10.05.2018) 25:55
-  Gifhorn: { name: 'hundeplatz', satz: 'Vor La Famila gibt es laut Adam sogar „einen Parkplatz für Hunde“ 🐶' },
+  Gifhorn: { name: 'hundeplatz', satz: 'Vor der Großfamilie gibt es laut Adam sogar „einen Parkplatz für Hunde“ 🐶' },
   // belegt: H-UyQWIEqDo (Augsburg 02.11.2017) 10:15 und 10:22
   Augsburg: { name: 'platzkatze', satz: 'Mitten im Ratschlag lief hier eine Katze durchs Bild. Erst mal die Katze begrüßen! 🐈' },
   // belegt: y5eaT0EBdb0 (Hannover 17.12.2022) 1:04 und 1:24

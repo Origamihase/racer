@@ -38,7 +38,7 @@ export const INSIDER_ORTE = {
   Kassel: { special: 'elsa', note: 'Elsa besuchen, das Spirit-Animal von SkylineTV LIVE.' },
   Dortmund: { special: 'bude', note: 'Zur richtigen Currywurstbude. Diesmal ganz sicher. Und Phoenix West liegt auch hier.' },
   Norderstedt: { special: 'malte', note: 'Walte abholen. Die Bahn fällt mal wieder aus.' },
-  Gifhorn: { special: 'gifhorn', note: 'Zum überdachten Parkplatz von La Famila. Historisch bedeutsam.' },
+  Gifhorn: { special: 'gifhorn', note: 'Zum überdachten Parkplatz der Großfamilie. Historisch bedeutsam.' },
   Siegen: { special: 'siegen', note: 'Wurde schon oft gespendet. Setzt sich fast nie durch.' },
   Eisenach: { note: 'Zur Wartburg: Dort gibt es einen Automaten mit 0-Euro-Geldscheinen.' },
   Haunetal: { note: 'Zur Burg Hauneck, dem ersten Ziel, das 2022 wirklich erreicht wurde.' },
@@ -900,7 +900,7 @@ export const CHAT = {
     'Folge des Jahres 🏆', 'Was für ein Brunnen ❤', 'Mehr BrunnenTV!!!', 'Der Brunnen hat sich gefreut 💦',
     'Herr Schönnbrun 👏👏👏', 'Ich bin gerührt 🥹⛲', 'Hallo Mama, guck mal, BrunnenTV! 👋', 'Brunnen des Tages ⛲'],
   elsaKassel: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Kassel ist Elsa-Stadt 👑🐟', 'Grüß Elsa von uns!'],
-  gifhornOrt: ['Gifhorn! Historisch bedeutsam 😂', 'Polizei Gifhorn grüßt bestimmt gleich 👮', 'Da ist La Famila! „Überdachter Parkplatz“ 🛒'],
+  gifhornOrt: ['Gifhorn! Historisch bedeutsam 😂', 'Polizei Gifhorn grüßt bestimmt gleich 👮', 'Da ist die Großfamilie! „Überdachter Parkplatz“ 🛒'],
   crash: ['Rezeption!', 'Uff 🙈', 'Polizei Gifhorn ist informiert 🚓', 'Hat das die Polizei Gifhorn gesehen? 🚓', 'Blechschaden!',
     'Zum Glück hat das niemand im Stream gesehen 😂', 'Eskalation! 😂', 'Spielstopp! 🛑'],
   // frontal in den Gegenverkehr (Game.onCrash, ev.headOn): Schreck und Werkstatt, nie Verletzungen
@@ -950,7 +950,7 @@ export const CHAT = {
     'Die Gewahrsamszelle kennt er ja schon von der Führung 2018 😂', 'Jetzt bitte kooperieren! „Ich habe kooperiert“, Gifhorn 2018',
     'Zu seiner eigenen Sicherheit ist der Stream jetzt vorbei 🚓', 'Ausgerechnet die Polizei Gifhorn 😱'],
   funkloch: ['F', 'F', 'F', 'Ton f', '/cam2', 'F', 'Bild weg?', 'F', 'Nur Notrufe, zwei Striche 📵',
-    'Lösch alle Frequenzen! 📡', 'Mehr SIM-Karten! 📶', 'War das wieder der Hausmeister von La Famila? 📡'],
+    'Lösch alle Frequenzen! 📡', 'Mehr SIM-Karten! 📶', 'War das wieder der Hausmeister aus Gifhorn? 📡'],
   funklochBack: ['✔️', '✔️', '✔️ Bild ist wieder da', 'Da ist es wieder ✔️', 'IST DAS LIVE?? 🤨',
     'Funkloch vorbei. Tschüss, du Betrüger!', 'Und wir streamen wieder in Full HD! 🎶'],
   // ein Funkloch, aber die Satellitenschüssel ist an Bord
@@ -1161,8 +1161,8 @@ export const VOICES = {
   stand: { label: 'Am Stand', pitch: 1.0, rate: 1.16 },
   // die Kellnerin bei Ed Debbie’s in Chicago (data-eddebevics.js): schnell und genervt
   kellnerin: { label: 'Kellnerin', pitch: 1.06, rate: 1.14 },
-  // der Hausmeister von La Famila (data-lafamila.js): laut und in Fahrt
-  hausmeister: { label: 'Der Hausmeister von La Famila', pitch: 0.7, rate: 1.2 },
+  // der Hausmeister der Großfamilie (data-lafamila.js): laut und in Fahrt
+  hausmeister: { label: 'Der Hausmeister der Großfamilie', pitch: 0.7, rate: 1.2 },
 };
 
 // ---------------------------------------------------------------------------
@@ -1674,7 +1674,7 @@ export const DURCHSAGEN = [
   { voice: 'kevin', text: 'Linke Spur frei, Chat dabei, Mini Adam fährt wie ein Profi!', when: 'links ab faehrt sauber' },
   // … und die Memes aus Wiki, Medien und Podcast (data-memes.js): Rollstuhl-Holger wartet in Hamburg (der Witz ist das
   // Warten, nie der Rollstuhl), Kanzler Adams erstes Gesetz und die Entschuldigungspflicht (Podcast, ohne Parteien),
-  // lustige Namen über den Lautsprecher von La Famila in Gifhorn (Podcast; zwei weitere ruft der Markt selbst aus,
+  // lustige Namen über den Lautsprecher der Großfamilie in Gifhorn (Podcast; zwei weitere ruft der Markt selbst aus,
   // data-lafamila.js)
   { voice: 'kassandra', text: 'Achtung, Achtung. Rollstuhl-Holger wartet immer noch in Hamburg. Bitte abholen!' },
   { voice: 'kassandra', text: 'Mitteilung: Rollstuhl-Holger wartet seit dem Miniatur Wunderland. Er hat Geduld.' },
@@ -1683,10 +1683,10 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Hamburg, Mini Adam! Holst du endlich Rollstuhl-Holger ab? Er wartet schon so lange.', when: 'hamburg' },
   { voice: 'william', text: 'Erstes Gesetz von Kanzler Adam: Ab sofort wird unterwegs nur noch in Vier K gestreamt!' },
   { voice: 'kassandra', text: 'Zweites Gesetz von Kanzler Adam: Wer etwas Falsches schreibt, muss sich entschuldigen. Höflich.' },
-  { voice: 'kassandra', text: 'Durchsage bei La Famila: Herr Lade Säule, bitte zur Kasse drei. Herr Lade Säule, bitte.', when: 'gifhorn ort' },
-  { voice: 'kassandra', text: 'Durchsage bei La Famila: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
+  { voice: 'kassandra', text: 'Durchsage bei der Großfamilie: Herr Lade Säule, bitte zur Kasse drei. Herr Lade Säule, bitte.', when: 'gifhorn ort' },
+  { voice: 'kassandra', text: 'Durchsage bei der Großfamilie: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
   // (die hier gab es wirklich, zu hören am 10.05.2018 in Gifhorn: hwIbo9D8WAI, 1:45:34)
-  { voice: 'kassandra', text: 'Hier spricht die Polizei Gifhorn. Meiden Sie bitte den Parkplatz von La Famila.', when: 'gifhorn' },
+  { voice: 'kassandra', text: 'Hier spricht die Polizei Gifhorn. Meiden Sie bitte den überdachten Parkplatz.', when: 'gifhorn' },
   { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda advent' },
   { voice: 'kevin', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier offen' },
   // … und echte Durchsagen aus dem Stream: die der Eigentümer kennt (28.11.2026) und die häufigen aus dem Wiki
@@ -2042,7 +2042,7 @@ export const BOARD = {
   // beim Funkloch der Reihe nach (Game.funklochN): Leipzig 2018 und die 15 SIM-Karten eines Streams 2026, der Titel
   // seiner Biografie aus dem Podcast, und einer, der wirklich alle Frequenzen löschen lassen wollte (data-lafamila.js)
   funkloch: ['Verbindung schwach. Mobilfunk wird neu gebündelt.', 'Verbindung schwach. Alle fünfzehn SIM-Karten werden neu gebündelt.',
-    'Funkloch. Dreizehn SIM-Karten waren nicht genug.', 'Funkloch. Der Hausmeister von La Famila war es diesmal nicht.'],
+    'Funkloch. Dreizehn SIM-Karten waren nicht genug.', 'Funkloch. Der Hausmeister aus Gifhorn war es diesmal nicht.'],
   reverse: 'Rückwärtsgang eingelegt.',
   reverseEnd: 'Weiter zurück geht es hier nicht. Bitte wieder vorwärtsfahren.',
 };

@@ -6,7 +6,7 @@ import { Bau, F, karte } from './mitbringsel-bau.js';
 const BLECH = 0xcfd3d6;
 
 export const GIFHORN = {
-  // La Famila in Gifhorn. Der kleine Wagen liegt quer in beiden Händen.
+  // Die Großfamilie in Gifhorn. Der kleine Wagen liegt quer in beiden Händen.
   einkaufswagen: (b) => {
     const g = new Bau();
     const stange = (a, z) => g.schnur([a, z], 0.003, BLECH, { stuecke: 1 });

@@ -2,7 +2,7 @@
 // Name = Art_Haltung, z. B. 'oma_sit'. Ein Plan (layout.js) stellt sie hin wie jeden anderen Baustein, gezeichnet werden sie
 // aber nicht von hier: Der Ort nimmt sie aus dem Plan und lässt sie leben (leben.js), jeden mit eigener Kleidung. Was hier
 // gebaut wird, ist dieselbe Figur (figur.js, garderobe.js) in einer festen Haltung (haltung.js), für Prüfstände und alles,
-// was ohne leben.js auskommt. Dazu die Steckbriefe der beiden, die eine Szene stellt: Walte und der Hausmeister von La Famila.
+// was ohne leben.js auskommt. Dazu die Steckbriefe der beiden, die eine Szene stellt: Walte und der Hausmeister der Großfamilie.
 // Oberteil im Eimer T (Instanzfarbe), alles andere in F, Schilder in G. Ursprung: Boden zwischen den Füßen (sitzend:
 // Boden unter der Hüfte, die Sitzfläche liegt in 0,475 m Höhe wie bei der Bank), Blick nach +z.
 import { CITY, PAL, makeKit } from './citycore.js';
@@ -175,7 +175,7 @@ defs.walte = {
 };
 
 /**
- * Der Hausmeister von La Famila (Wunsch des Eigentümers, 22.12.2026; world/xxl/lafamila.js): Blaumann, Schiebermütze und
+ * Der Hausmeister der Großfamilie (Wunsch des Eigentümers, 22.12.2026; world/xxl/lafamila.js): Blaumann, Schiebermütze und
  * Schürze („Ich kenne Hausmeister … auch immer so eine Schürze“, youtu.be/pybrIitrUk8?t=4428). Eine freundliche
  * Spielfigur, kein Abbild: Der echte ist eine Privatperson.
  */

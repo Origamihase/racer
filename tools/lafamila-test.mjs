@@ -1,4 +1,4 @@
-// Prüft La Famila in Gifhorn und seinen Hausmeister (src/data-lafamila.js, src/game/lafamila.js, src/world/xxl/lafamila.js):
+// Prüft die Großfamilie in Gifhorn und ihren Hausmeister (src/data-lafamila.js, src/game/lafamila.js, src/world/xxl/lafamila.js):
 // node tools/lafamila-test.mjs
 // - Vorrat: Jede Zeile hat ihren Beleg im Wissensarchiv, ist nach dem Füllen fertig und passt in den Chat. Der echte Name
 //   der Kette steht in keinem Text des Spiels.
@@ -11,8 +11,8 @@
 // - Ist Gifhorn das Ziel, hat er das letzte Wort der Folge BrunnenTV, und sie hat keine Rubrik, die OMIs Satz bräuchte. Wer
 //   bald darauf wiederkommt, dem winkt er nur.
 // - Fünf Sterne: Hupen neben ihm zählt einmal je Stream, woanders nicht.
-// - In den anderen Orten fragt der Chat ab und zu nach La Famila: nie in Gifhorn, selten, und jedes Gespräch passt zum Ort.
-// - Unterwegs erkennt der Chat den Lkw von La Famila und den Transporter des Hausmeisters, jeden einmal je Stream: wenn er
+// - In den anderen Orten fragt der Chat ab und zu nach der Großfamilie: nie in Gifhorn, selten, und jedes Gespräch passt zum Ort.
+// - Unterwegs erkennt der Chat den Lkw der Großfamilie und den Transporter des Hausmeisters, jeden einmal je Stream: wenn er
 //   lesbar vor Mini Adam fährt, nicht dahinter, nicht zu weit weg und nicht verdeckt.
 // - Beim Transporter warnt der Chat vor dem Hupen, wenn die Hupe gerade niemand anderem gilt. Hupt Mini Adam trotzdem, ruft
 //   der Hausmeister, und die Frequenzen sind weg, höchstens alle 15 Minuten; genauso, wenn einer aus dem Chat per
@@ -91,15 +91,14 @@ for (const f of T.frage) {
 ok(VOICES.hausmeister && VOICES.kassandra, 'eine Stimme fehlt');
 for (const t of [T.tipp, T.warnung]) for (const [, f] of t.matchAll(/\{(\w+)\}/g)) ok(f === 'taste', `„${t}“: {${f}} füllt hier niemand`);
 
-// Der echte Name der Kette steht in keinem Text: Der Markt heißt überall „La Famila“, wie im Spiel
+// Der echte Name der Kette steht in keinem Text, auch nicht der alte Parodiename: Der Markt heißt überall „Die Großfamilie“
+// (der Eigentümer, 28.12.2026: „Wir sollten hier auch nicht den originalen Namen verwenden“)
 let genannt = 0;
 for (const f of dateien('src')) {
   for (const { text, zeile } of zeichenketten(readFileSync(new URL('../' + f, import.meta.url), 'utf8'))) {
     // (Kennungen – 'laFamila', './lafamila.js' – liest niemand)
-    for (const m of text.matchAll(/(?<![\w/])(La[ -])?famil(?:a|ia)(?!\w|\.js)/gi)) {
-      genannt++;
-      ok(/^La[ -]Famila$/.test(m[0]), `${f}:${zeile}: „${text}“ – im Spiel heißt der Markt „La Famila“`);
-    }
+    ok(!/(?<![\w/])(La[ -])?famil(?:a|ia)(?!\w|\.js)/i.test(text), `${f}:${zeile}: „${text}“ – im Spiel heißt der Markt „Die Großfamilie“`);
+    if (/Großfamilie/.test(text)) genannt++;
   }
 }
 ok(genannt >= 15, `nur ${genannt} Nennungen gefunden, die Suche sieht nicht richtig hin`);
@@ -123,7 +122,7 @@ const K = createCityKit(W);
       ok(h >= 0.03 && m.material.polygonOffset && m.material.polygonOffsetUnits < 0, 'Bodenmarkierung ohne Abstand und Tiefenversatz bei ' + [x, h, z]);
     }
   }
-  ok(linien.size === 24 && streifen.size === 12, 'La Famila braucht zwölf Buchtenlinien und sechs Zebrastreifen');
+  ok(linien.size === 24 && streifen.size === 12, 'Die Großfamilie braucht zwölf Buchtenlinien und sechs Zebrastreifen');
   ok(nadel.size === 1, 'Die Nadel muss aus aneinanderliegenden Flächen auf einer Höhe bestehen');
   K.release(markt);
 }
@@ -137,11 +136,11 @@ const plan = townPlan(K, S0);
 {
   const L = laFamilaOf(S0);
   const platz = plan.squares.find((q) => q.kind === 'main');
-  ok(L && Math.abs(L.mitte - (platz.u0 + platz.u1) / 2) < 1 && Math.abs(squareOf(S0).s - L.mitte) < 1e-6, 'La Famila: Die Mitte ist nicht die des Brunnenplatzes');
+  ok(L && Math.abs(L.mitte - (platz.u0 + platz.u1) / 2) < 1 && Math.abs(squareOf(S0).s - L.mitte) < 1e-6, 'Großfamilie: Die Mitte ist nicht die des Brunnenplatzes');
   ok(L.u > plan.goal && L.u < plan.goal + 25 && L.s === L.u, `der Hausmeister steht bei u ${L.u}, der Wagen hält bei ${plan.goal}`);
-  ok(plan.items.some((it) => it.name === 'laFamila'), 'in Gifhorn steht kein La Famila');
+  ok(plan.items.some((it) => it.name === 'laFamila'), 'in Gifhorn steht keine Großfamilie');
   for (const p of places) if (p !== GIFHORN) ok(laFamilaOf(sektion(p, 0)) === null, `${p.name}: ein zweiter Hausmeister`);
-  ok(laFamilaOf(null) === null && laFamilaOf({ kind: 'land' }) === null, 'La Famila auf der Landstraße');
+  ok(laFamilaOf(null) === null && laFamilaOf({ kind: 'land' }) === null, 'Die Großfamilie auf der Landstraße');
   // Hausmeister, Verbotsschild und Pylon stehen frei von allem, was dort steht, auch vom Laden an der Parkbucht
   // (data-platzladen.js) und vom kleinsten Weihnachtsmarkt Deutschlands (data-weihnachtsmarkt.js), auf der Durchfahrt und
   // dort, wo die Fahrt in Gifhorn beginnt
@@ -188,7 +187,7 @@ const plan = townPlan(K, S0);
   let gezogen = 0;
   Math.random = () => (gezogen++, wurf());
   const F = buildLaFamila(K, L);
-  ok(gezogen === 0, `vor La Famila zieht der Bau ${gezogen} Zahlen aus Math.random`);
+  ok(gezogen === 0, `vor der Großfamilie zieht der Bau ${gezogen} Zahlen aus Math.random`);
   gezogen = 0;
   const teile = F.group.children.length;
   let drauf = 0;
@@ -612,7 +611,7 @@ for (let saat = 1; saat <= 120; saat++) {
       fragen++;
       const f = T.frage.find((q) => neu.every((e, j) => e.text === (q.z[j] ?? '').replace('{ort}', p.name).replace('{km}', fmtNum(Math.round(distKm(GIFHORN.lat, GIFHORN.lon, p.lat, p.lon))))));
       ok(!!f && neu.length === f.z.length && neu.every((e) => e.art === 'chat'), `${wo}, ${p.name}: ${neu.map((e) => e.text).join(' | ')}`);
-      ok(p.key !== MODELLSTADT, `${wo}: Frage nach La Famila in der SkylineTV-LIVE-Stadt`);
+      ok(p.key !== MODELLSTADT, `${wo}: Frage nach der Großfamilie in der SkylineTV-LIVE-Stadt`);
       ok(f?.ausser !== p.key && (!f?.nur || f.nur === p.key), `${wo}: „${f?.z[0]}“ passt nicht nach ${p.name}`);
       ok(!f?.bis || (g.clock % 1440 < f.bis + 3 && g.clock % 1440 >= 480), `${wo}: „${f?.z[0]}“ um ${Math.floor((g.clock % 1440) / 60)} Uhr`);
       ok(new Set(neu.map((e) => e.name)).size === neu.length, `${wo}: Jemand antwortet sich selbst`);
@@ -636,7 +635,7 @@ for (const [was, stelle] of [['Folge', (g) => (g.tv = {})], ['Laden', (g) => (g.
   g.hin(orte[0], 0);
   g.player.s += 60;
   g.famila.update(false);
-  ok(!g.log.length && !g.later_.length, 'eine Frage nach La Famila mitten im Gespräch über ein Ladenschild');
+  ok(!g.log.length && !g.later_.length, 'eine Frage nach der Großfamilie mitten im Gespräch über ein Ladenschild');
   g.famila.update(true);
   ok(g.log.length === 1 && g.later_.length, 'danach fragt auch keiner');
 }
@@ -644,7 +643,7 @@ Math.random = echt;
 
 // --- 7. Unterwegs --------------------------------------------------------------------------------------------------------
 {
-  // der echte Verkehr: ein Sattelzug, der die Plane von La Famila trägt, und der Transporter mit der Tafel des Hausmeisters
+  // der echte Verkehr: ein Sattelzug, der die Plane der Großfamilie trägt, und der Transporter mit der Tafel des Hausmeisters
   const verkehr = new Traffic({ add() {} }, { emit() {} });
   const hole = (kind, firma, lane = 2) => {
     const c = verkehr.spawn(0, lane, { kind });
@@ -654,7 +653,7 @@ Math.random = echt;
     ok(c.v.company === firma, `kein ${kind} trägt die Aufschrift „${firma}“`);
     return c;
   };
-  const lkw = hole('lkw', 'La Famila');
+  const lkw = hole('lkw', 'Die Großfamilie');
   const bus = hole('transporter', 'Der Hausmeister');
   // sein Warnblinker, mitten in der Fahrt: 2 s lang, es sei denn, der Transporter warnblinkt ohnehin schon länger
   for (const schon of [0, 5]) {
@@ -760,7 +759,7 @@ Math.random = echt;
   // (und ein Pkw davor stört nicht: Darüber hinweg liest man ihn)
   const flach = { s: 12, x: bus.x, len: 4.5, w: 1.9, v: { height: 1.5 } };
   ok(von(naeherVon(neu(bus.x), bus, 60, 32, { davor: [flach] }), 'chat').length === 2, 'ein Pkw verdeckt den Hausmeister');
-  // wäre in einem anderen Ort gerade die Frage nach La Famila dran, kommt sie erst, wenn das eine Weile her ist
+  // wäre in einem anderen Ort gerade die Frage nach der Großfamilie dran, kommt sie erst, wenn das eine Weile her ist
   {
     const g = spiel(6, 5000);
     g.hin(orte[0], 0);
@@ -770,7 +769,7 @@ Math.random = echt;
     ok(da.length === 2, `in ${orte[0].name} sagt der Chat zum Lkw: ${da.map((e) => e.text).join(' | ')}`);
     while (g.log.length === 2 && g.t < 5200) g.tick(0);
     const pause = g.log[2]?.t - da[0]?.t;
-    ok(pause >= FAMILA.wagen.ruhe - 1 && pause < FAMILA.wagen.ruhe + 5, `nach dem Lkw fragt ${pause?.toFixed(0)} s später jemand nach La Famila`);
+    ok(pause >= FAMILA.wagen.ruhe - 1 && pause < FAMILA.wagen.ruhe + 5, `nach dem Lkw fragt ${pause?.toFixed(0)} s später jemand nach der Großfamilie`);
   }
   // redet der Chat gerade über ein Ladenschild, wartet er damit
   {
@@ -778,7 +777,7 @@ Math.random = echt;
     g.traffic = { cars: [lkw], shiftAt: () => 0 };
     lkw.s = 20 + lkw.len / 2;
     g.famila.update(false);
-    ok(!g.log.length && !g.later_.length, 'La Famila mitten im Gespräch über ein Ladenschild');
+    ok(!g.log.length && !g.later_.length, 'Die Großfamilie mitten im Gespräch über ein Ladenschild');
     g.famila.update(true);
     ok(g.log.length === 1 && g.later_.length === 1, 'danach erkennt ihn auch keiner');
   }
@@ -942,7 +941,7 @@ Math.random = echt;
     ok(von(naeherVon(g, bus, 60, 0, { nach: 12 }), 'tipp').length === 1, 'eine Viertelstunde nach Gifhorn erkennt ihn auch keiner');
   }
   Math.random = echt;
-  // Bei der Wiederholung soll La Famila wieder frei sein. Zwei Lkw
+  // Bei der Wiederholung soll die Großfamilie wieder frei sein. Zwei Lkw
   // derselben Firma lässt der Verkehr nicht gleichzeitig auf die Straße.
   verkehr.reset();
 }

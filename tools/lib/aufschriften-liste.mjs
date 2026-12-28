@@ -46,7 +46,7 @@ function deppenapostroph() {
   ];
 }
 
-/** La Famila in Gifhorn und sein Hausmeister (src/data-lafamila.js): { text, dazu: wann, q }. */
+/** Die Großfamilie in Gifhorn und ihr Hausmeister (src/data-lafamila.js): { text, dazu: wann, q }. */
 function laFamila() {
   const T = LAFAMILA_TEXT;
   const zeilen = (liste, dazu) => liste.map((l) => ({ text: l.t, dazu, q: l.q }));
@@ -88,6 +88,6 @@ export function tabelle() {
     out.push(...abschnitt(titel, wo, 'Aufschrift | Anlass', A[name].map((f, i) => ({ text: klartext(f), dazu: (warum[name][i] ?? '') + (f.ort ? ` Hängt zuerst in ${f.ort}.` : ''), q: f.q }))));
   }
   out.push(...abschnitt('Deppenapostroph', 'Was der Chat zu den falschen Apostrophen auf den Ladenschildern sagt. {wort} ist das, was auf dem Schild steht, {seite} rechts oder links. Aus [`src/data-apostroph.js`](../src/data-apostroph.js).', 'Zeile | Wann', deppenapostroph()));
-  out.push(...abschnitt('La Famila', 'Der Supermarkt mit dem überdachten Parkplatz in Gifhorn und sein Hausmeister. In „…“ steht nur, was wörtlich gefallen ist; {ort}, {km}, {name} und {betrag} füllt das Spiel. Aus [`src/data-lafamila.js`](../src/data-lafamila.js).', 'Zeile | Wann', laFamila()));
+  out.push(...abschnitt('Die Großfamilie', 'Der Supermarkt mit dem überdachten Parkplatz in Gifhorn und sein Hausmeister. In „…“ steht nur, was wörtlich gefallen ist; {ort}, {km}, {name} und {betrag} füllt das Spiel. Aus [`src/data-lafamila.js`](../src/data-lafamila.js).', 'Zeile | Wann', laFamila()));
   return out.join('\n') + '\n';
 }

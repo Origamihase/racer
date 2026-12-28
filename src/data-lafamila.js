@@ -1,4 +1,4 @@
-// La Famila und sein Hausmeister: was Lautsprecher, Hausmeister, OMI und der Chat dazu sagen. Wann: src/game/lafamila.js,
+// Die Großfamilie und ihr Hausmeister: was Lautsprecher, Hausmeister, OMI und der Chat dazu sagen. Wann: src/game/lafamila.js,
 // der Markt: src/world/kit/lafamila.js, der Hausmeister und das Schild an der Straße: src/world/xxl/lafamila.js.
 //
 // Michael, 22.12.2026: „La Famila darf ich Spiel auch nicht fehlen. Check wieder das Wissensarchiv für weitere Infos.“ und
@@ -7,8 +7,10 @@
 // Wolfsburg, für Kapstadt, und in New York wollte er mit der Guthabenkarte bezahlen. Der Hausmeister kam heraus, nachdem
 // Adam im Markt „lustigen Namen“ hatte ausrufen lassen, und verlangte etwas technisch Anspruchsvolles.
 //
-// Er ist eine Privatperson: Er hat hier keinen Namen, alles bleibt freundlich, und nichts erzählt, was danach kam. „La
-// Famila“ ist ein Parodiename; wie der echte Markt heißt, steht in keinem Spieltext, auch nicht in einem Zitat.
+// Er ist eine Privatperson: Er hat hier keinen Namen, alles bleibt freundlich, und nichts erzählt, was danach kam. Wie
+// der echte Markt heißt, steht in keinem Spieltext, auch nicht in einem Zitat. „La Famila“ war dem Eigentümer noch zu nah dran,
+// seit dem 28.12.2026 heißt er „Die Großfamilie“ („Die Großfamilie ist besser :)“). Außerhalb von Gifhorn steht „Supermarkt“ dabei,
+// sonst denkt man an Verwandte, und wo die Polizei spricht oder jemand eskaliert, heißt es „der überdachte Parkplatz“.
 //
 // t: die Zeile, z: ein Gespräch, jede Zeile von jemand anderem · q: der Beleg, in derselben Schreibweise wie in
 // src/data-aufschriften.js · {ort}, {km}: der Ort, in dem der Wagen gerade ist, und wie weit es bis Gifhorn ist (Luftlinie) ·
@@ -17,7 +19,7 @@
 // Prüfstand: tools/lafamila-test.mjs.
 
 /** So heißen die Sprecher über ihren Untertiteln. */
-export const SPRECHER = { ausruf: 'Lautsprecher von La Famila', mann: 'Der Hausmeister von La Famila' };
+export const SPRECHER = { ausruf: 'Lautsprecher der Großfamilie', mann: 'Der Hausmeister der Großfamilie' };
 
 export const LAFAMILA_TEXT = {
   /**
@@ -81,11 +83,11 @@ export const LAFAMILA_TEXT = {
     { t: 'Sehr netter Hausmeister, gerne wieder ⭐⭐⭐⭐⭐', q: 'aVsY4G8am8Q?t=643' },
   ],
   zweck: 'Fünf Sterne für den Hausmeister',
-  james: { t: '{name} gibt dem Hausmeister von La Famila fünf Sterne: {betrag}! ⭐⭐⭐⭐⭐', q: 'aVsY4G8am8Q?t=643' },
+  james: { t: '{name} gibt dem Hausmeister der Großfamilie fünf Sterne: {betrag}! ⭐⭐⭐⭐⭐', q: 'aVsY4G8am8Q?t=643' },
 
   /** Das Selfie (main/selfie.js): „Warte mal, ich muss ein Selfie machen, das geht nicht anders.“ */
   selfie: {
-    titel: 'Selfie vor La Famila', zeile: '„Das geht nicht anders.“', q: 'XsAC2aZgJEk?t=3163',
+    titel: 'Selfie vor der Großfamilie', zeile: '„Das geht nicht anders.“', q: 'XsAC2aZgJEk?t=3163',
     chat: [
       { t: '„Warte mal, ich muss ein Selfie machen“ 🤳', q: 'XsAC2aZgJEk?t=3163' },
       { t: 'Selfie mit Hausmeister! 🤳😂', q: 'XsAC2aZgJEk?t=3163' },
@@ -98,12 +100,12 @@ export const LAFAMILA_TEXT = {
    * vor Mini Adam, erkennt ihn der Chat. Beim Hausmeister heißt es: bloß nicht hupen.
    */
   wagen: {
-    'La Famila': [
-      { z: ['Da fährt La Famila! 🛒', '„Krass, oder?“ 😂'], q: 'XsAC2aZgJEk?t=2870' },
-      { z: ['Ein Lkw von La Famila! 🛒', '„Eigentlich müssen wir rein, aus Prinzip“ 😂'], q: 'XsAC2aZgJEk?t=411' },
-      { z: ['Vor uns fährt La Famila! 🛒', 'Hinterher! Wo der hinfährt, gibt es einen überdachten Parkplatz 😂'], q: 'XsAC2aZgJEk?t=2870' },
+    'Die Großfamilie': [
+      { z: ['Da fährt die Großfamilie! 🛒', '„Krass, oder?“ 😂'], q: 'XsAC2aZgJEk?t=2870' },
+      { z: ['Ein Lkw der Großfamilie! 🛒', '„Eigentlich müssen wir rein, aus Prinzip“ 😂'], q: 'XsAC2aZgJEk?t=411' },
+      { z: ['Vor uns fährt die Großfamilie! 🛒', 'Hinterher! Wo der hinfährt, gibt es einen überdachten Parkplatz 😂'], q: 'XsAC2aZgJEk?t=2870' },
       // Wolfsburg, 2018, beim Kicken: „FC Bayern“ hatte Adam als FC dieses Warenhauses verstanden. „Schöne Mannschaft, gesponsert von …“
-      { z: ['Da fährt der Sponsor vom FC La Famila! ⚽🛒', '„Schöne Mannschaft“ 😂'], q: '6d8w-vcrk18?t=13738' },
+      { z: ['Da fährt der Sponsor vom FC Großfamilie! ⚽🛒', '„Schöne Mannschaft“ 😂'], q: '6d8w-vcrk18?t=13738' },
     ],
     'Der Hausmeister': [
       { z: ['Das ist der Hausmeister! 😱', 'Nicht hupen, sonst löscht er alle Frequenzen! 📡😂'], q: 'ptA5QyqOMfQ?t=7648' },
@@ -112,7 +114,7 @@ export const LAFAMILA_TEXT = {
     ],
   },
   /** Dasselbe am Rand, damit jeder weiß, was er gerade nicht drücken soll. */
-  warnung: '📡 Der Hausmeister von La Famila! Bloß nicht hupen ({taste})!',
+  warnung: '📡 Der Hausmeister der Großfamilie! Bloß nicht hupen ({taste})!',
   /**
    * Hupt es trotzdem, ruft er seinen Satz (ruf) auch von dort. wer: nur, wenn Mini Adam selbst gehupt hat ('adam') oder einer
    * aus dem Chat per Fernsteuerung ('chat').
@@ -131,27 +133,25 @@ export const LAFAMILA_TEXT = {
   ],
 
   /**
-   * In anderen Orten fragt ab und zu einer nach La Famila. ausser, nur: Ort (places[].key; ausser: wo der Chat ohnehin davon
+   * In anderen Orten fragt ab und zu einer nach der Großfamilie. ausser, nur: Ort (places[].key; ausser: wo der Chat ohnehin davon
    * erzählt, data-orte-chat.js) · bis: nur bis zu dieser Uhrzeit (Minuten ab Mitternacht), ab 8 Uhr.
    */
   frage: [
     // Potsdam, 2018: „Family meinst du, oder?“
-    { z: ['Habt ihr hier eigentlich ein La Famila?', 'Family meinst du, oder?', 'Nee, La Famila! 🛒'], ausser: 'Potsdam', q: 'f1jqNVUH5Co?t=3395' },
+    { z: ['Habt ihr hier eigentlich den Supermarkt Großfamilie?', 'Family meinst du, oder?', 'Nee, Großfamilie! 🛒'], ausser: 'Potsdam', q: 'f1jqNVUH5Co?t=3395' },
     // Wolfsburg, 2018, ein Passant: „Nö, in Gifhorn.“ Darauf Adam zu ihm:
-    { z: ['Gibt es hier ein La Famila?', 'Nö, in Gifhorn.', '„Das ist eine lange Geschichte“, und ein bisschen Insider 😅'], ausser: 'Wolfsburg', q: '6d8w-vcrk18?t=4859' },
+    { z: ['Gibt es hier den Supermarkt Großfamilie? 🛒', 'Nö, in Gifhorn.', '„Das ist eine lange Geschichte“, und ein bisschen Insider 😅'], ausser: 'Wolfsburg', q: '6d8w-vcrk18?t=4859' },
     // „was halt Kapstadt dringend braucht“
-    { z: ['Was {ort} dringend braucht, ist ein La Famila 🛒', 'Das hat Adam über Kapstadt auch schon gesagt 😂'], ausser: 'Kapstadt', q: 'UpscqyLN138?t=2375' },
-    // Gifhorn, 2017: Vorn oder hinten betont? „Ja, das ist die Frage. Haben wir auch schon den ganzen Tag gefragt.“
-    { z: ['Wie spricht man La Famila eigentlich aus? 🤔', '„Ja, das ist die Frage.“', 'Haben wir uns in Gifhorn auch schon den ganzen Tag gefragt 😂'], q: 'XsAC2aZgJEk?t=2073' },
+    { z: ['Was {ort} dringend braucht, ist der Supermarkt Großfamilie 🛒', 'Das hat Adam über Kapstadt auch schon gesagt 😂'], ausser: 'Kapstadt', q: 'UpscqyLN138?t=2375' },
     // New York, 2024, an der Kasse
-    { z: ['Kann man hier mit der Guthabenkarte von La Famila bezahlen? 💳', 'Hat Adam in New York auch gefragt. Dann nahm er die Kreditkarte 😂'], ausser: 'New York City', q: 'kXXd296H_pE?t=275' },
+    { z: ['Kann man hier mit der Guthabenkarte vom Supermarkt Großfamilie bezahlen? 💳', 'Hat Adam in New York auch gefragt. Dann nahm er die Kreditkarte 😂'], ausser: 'New York City', q: 'kXXd296H_pE?t=275' },
     // Gifhorn, 2017, ein Zuschauer: „lieber weiter und in … eskalieren“
-    { z: ['Bis La Famila sind es nur {km} km Luftlinie 📏', 'Lieber weiter und bei La Famila eskalieren! 🛒'], q: 'XsAC2aZgJEk?t=1956' },
+    { z: ['Bis zum Supermarkt Großfamilie sind es nur {km} km Luftlinie 📏', 'Lieber weiter und auf dem Parkplatz eskalieren! 🛒'], q: 'XsAC2aZgJEk?t=1956' },
     // Gifhorn, 2017, Adam: „… hat bis 21 Uhr auf. Sehr gut“
-    { z: ['Hat La Famila eigentlich noch auf? 🕘', 'Bis 21 Uhr, steht groß dran 🛒'], bis: 1230, q: 'XsAC2aZgJEk?t=1959' },
+    { z: ['Hat der Supermarkt Großfamilie eigentlich noch auf? 🕘', 'Bis 21 Uhr, steht groß dran 🛒'], bis: 1230, q: 'XsAC2aZgJEk?t=1959' },
     // „Ich habe mal aus Spaß … gepostet: Lass mal Usertreffen machen“, und es meldeten sich erstaunlich viele
-    { z: ['Lass mal Usertreffen machen! Vor La Famila in Gifhorn 🛒', 'Ich wäre dabei! 🙋', 'Nee, lieber in NRW 😂'], q: '9gUbPeF9DaI?t=4363' },
+    { z: ['Lass mal Usertreffen machen! Vor dem Supermarkt Großfamilie in Gifhorn 🛒', 'Ich wäre dabei! 🙋', 'Nee, lieber in NRW 😂'], q: '9gUbPeF9DaI?t=4363' },
     // Wolfsburg, 2018: „In Süddeutschland zum Beispiel, in Frankfurt“ kenne er keins
-    { z: ['Gibt es in Frankfurt ein La Famila?', 'Adam kennt hier keins 😔', 'Dann ab nach Gifhorn! 🛒'], nur: 'Frankfurt am Main', q: '6d8w-vcrk18?t=4877' },
+    { z: ['Gibt es in Frankfurt den Supermarkt Großfamilie?', 'Adam kennt hier keinen 😔', 'Dann ab nach Gifhorn! 🛒'], nur: 'Frankfurt am Main', q: '6d8w-vcrk18?t=4877' },
   ],
 };

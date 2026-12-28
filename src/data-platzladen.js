@@ -16,7 +16,7 @@ import { GESCHAEFT, SCHLIMMER } from './data-weihnachtsmarkt.js';
  * verkehrt herum da.
  */
 export const LADEN_ARTEN = {
-  laFamila: { ein: 'La Famila', name: 'La Famila', teil: 0 },
+  laFamila: { ein: 'die Großfamilie', name: 'Die Großfamilie', teil: 0 },
   shopBakery: { ein: 'eine Bäckerei', name: 'Bäckerei', teil: 3 },
   shopIce: { ein: 'eine Eisdiele', name: 'Eisdiele', teil: 2 },
   shopCafe: { ein: 'ein Café', name: 'Café', teil: 2 },
@@ -289,7 +289,7 @@ export const LADEN_STUDIO = {
     'Hier schreien einige Sachen nach einem Mitleidskauf! Rechts am Brunnen, eine Parklücke ist noch frei.', // qB0bojQho3Y 10:31
   ],
   hier: [
-    'Hier ging es schon mal um {t}! Rechts am Brunnen ist {ein}, davor ist eine Parklücke frei.',
+    'Hier ging es mal um {t}! Rechts am Brunnen ist {ein}, davor ist eine Parklücke frei.',
     'Mitleidskauf! Hier ging es schon mal um {t}. Rechts hinter dem Brunnen ist eine Parklücke frei.',
   ],
 };

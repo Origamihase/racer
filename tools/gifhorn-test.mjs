@@ -1,4 +1,4 @@
-// Gifhorn behält seinen Weihnachtsmarkt. Am selben Parkplatz öffnet danach La Famila.
+// Gifhorn behält seinen Weihnachtsmarkt. Am selben Parkplatz öffnet danach die Großfamilie.
 import assert from 'node:assert/strict';
 import { abschnitt, city } from './lib/parkluecke.mjs';
 import { places } from '../src/map/graph.js';

@@ -149,7 +149,7 @@ export class Game {
    *   world: { trip(): die Fahrt über die echte Karte (trip.js), stopping(): bremst der Wagen gerade zum Halt am Brunnen
    *   des Ziels?, release(): der Wagen am Brunnen darf weiterfahren, square(sec) und town(sec): Brunnenplatz und Ort
    *   einer Ortsdurchfahrt für die BrunnenTV-Szene, gate(sec, k): die Bezahlschranke eines Orts stellen (gags.js; fehlt
-   *   sie, gibt es keine), hausmeister(sec, haltung): Der Hausmeister von La Famila fuchtelt ('wild') oder winkt ('nett';
+   *   sie, gibt es keine), hausmeister(sec, haltung): Der Hausmeister der Großfamilie fuchtelt ('wild') oder winkt ('nett';
    *   lafamila.js; fehlt es, bleibt er still) }. Geboten wird auf echte Orte (WorldNavi): Jedes Gebot setzt das
    *   Ziel der Fahrt, das Navi im Auto zeigt sie (src/map), und die Ankunft meldet onTrip am Brunnenplatz.
    *   touchUI: Das Bild zeigt Touch-Knöpfe (Handy, Tablet), der Hinweis zum Ladestopp nennt dann den Knopf.
@@ -272,7 +272,7 @@ export class Game {
   }
 
   /**
-   * … und schweigt es gerade ganz? Der Hausmeister von La Famila löscht auch die Frequenz des Radios (lafamila.js), und bei Ed
+   * … und schweigt es gerade ganz? Der Hausmeister der Großfamilie löscht auch die Frequenz des Radios (lafamila.js), und bei Ed
    * Debbie’s spielt das Lokal seine eigene Musik (eddebevics.js).
    */
   get radioStumm() {

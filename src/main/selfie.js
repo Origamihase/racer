@@ -1,4 +1,4 @@
-// Das Selfie vor La Famila (game/lafamila.js, Wunsch des Eigentümers vom 22.12.2026): Solange das Bild weg ist, springt Mini
+// Das Selfie vor der Großfamilie (game/lafamila.js, Wunsch des Eigentümers vom 22.12.2026): Solange das Bild weg ist, springt Mini
 // Adam aus dem Wagen und stellt sich mit dem Hausmeister vor den Markt, wie damals in Gifhorn: „Warte mal, ich muss ein
 // Selfie machen, das geht nicht anders.“ (28.09.2017, youtu.be/XsAC2aZgJEk, 52:43). Aufgenommen wird es im nächsten Bild
 // vor der Welt (bild.js), die Figur ist nur auf dem Foto zu sehen.
@@ -41,7 +41,7 @@ function adam() {
 }
 
 /**
- * Stellt cam vor den Markt und alle ins Bild, dann zeichnet fn(). famila: was vor La Famila steht (xxl.towns.famila).
+ * Stellt cam vor den Markt und alle ins Bild, dann zeichnet fn(). famila: was vor der Großfamilie steht (xxl.towns.famila).
  */
 export function mitSelfie(cam, famila, fn) {
   const S = SELFIE;

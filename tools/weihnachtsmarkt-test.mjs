@@ -24,7 +24,7 @@
 //      Kiste (Teil von 3; die Szene selbst und das Ein- und Ausparken prüft marktkauf-test).
 //  10. Davor und dahinter parken Autos wie überall im Ort (der Besitzer: „Bei den Weihnachtsmärkten sollen einige Autos
 //      parken.“): gerade auf dem Streifen am Bordstein, eines gleich vor der Lücke (in Gifhorn keines, dort steht der
-//      Hausmeister von La Famila), mit denen des Orts wenigstens drei gleich hinter dem Platz, keines vor einer Gasse oder
+//      Hausmeister der Großfamilie), mit denen des Orts wenigstens drei gleich hinter dem Platz, keines vor einer Gasse oder
 //      Einfahrt, keines zu dicht am nächsten; vor dem ersten steht das Parkschild (Teil von 3 und 4).
 import { readFileSync } from 'node:fs';
 import { koerper, messe, tafeln } from './lib/platzsicht.mjs';

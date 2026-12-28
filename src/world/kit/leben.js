@@ -793,7 +793,7 @@ function fleckNetz(core, n) {
 }
 
 /**
- * Jemand für sich, den eine Szene stellt und nicht der Ort: Walte hinter dem Zielbrunnen (city.js), der Hausmeister vor La Famila
+ * Jemand für sich, den eine Szene stellt und nicht der Ort: Walte hinter dem Zielbrunnen (city.js), der Hausmeister vor der Großfamilie
  * (xxl/lafamila.js). Er ist aus demselben Stoff und hat dieselben Formen wie alle, je Form ein Netz, von denen eines zu sehen
  * ist. look: Steckbrief (people.js), pad: wie bei lebenRaten. Ergebnis: Gruppe, er steht in ihrem Ursprung und schaut nach +z, mit
  * userData.zeige(h, d, hub): in der Haltung h (haltung.js), wie ihn das Auge aus d Metern sieht, hub Meter über dem Boden.

@@ -1,4 +1,4 @@
-// Stadt-Baukasten, Teil Wahrzeichen: „La Famila“, der Supermarkt am Brunnenplatz von Gifhorn (Wunsch des Eigentümers,
+// Stadt-Baukasten, Teil Wahrzeichen: „Die Großfamilie“, der Supermarkt am Brunnenplatz von Gifhorn (Wunsch des Eigentümers,
 // 22.12.2026). Er ist die Rückwand des Hauptplatzes und damit das, was das Navi-Ziel im Stream wirklich war: ein
 // überdachter Parkplatz. Eine Parodie, kein Nachbau, ohne Logo und ohne die Farben einer echten Kette (Name und Farben:
 // models/lafamila.js).
@@ -28,7 +28,7 @@ import { css } from '../../models/piktogramme.js';
 import { SCHRIFTEN, setze } from '../../schriftsatz.js';
 import { sunUniforms } from '../../curve.js';
 
-/** Der Ort, in dem La Famila steht (Schlüssel der Karte). */
+/** Der Ort, in dem die Großfamilie steht (Schlüssel der Karte). */
 export const LAFAMILA_ORT = 'Gifhorn';
 
 /** Maße (m): der Parkplatz vorn, dahinter der Markt; z = 0 ist die Rückkante des Brunnenplatzes. */
@@ -232,7 +232,7 @@ const rahmen = (ctx, w, h, grund, rand, dick) => {
 };
 
 landmark('laFamila', {
-  places: [LAFAMILA_ORT], slot: 'square', title: 'La Famila', wagen: PARKT.map(stehend),
+  places: [LAFAMILA_ORT], slot: 'square', title: 'Die Großfamilie', wagen: PARKT.map(stehend),
   extras: (kit) => {
     const tafel = (key, w, h, px, x, y, z, ry, malen) => {
       const m = textPanel(kit.core, 'lafamila:' + key, w, h, px, malen);

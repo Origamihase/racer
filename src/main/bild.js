@@ -110,7 +110,7 @@ let albumCanvas = null;
 export let albumLast = null; // zuletzt aufgenommen (Prüfbilder, __MA.album): { n, pose (Blickwinkel), chars, type, stored, ms }
 
 // das Spiel bestellt ein Foto: vom Blitzer ({ kmh, clock, limit }, ui.photo), von einem gefundenen Schild ({ schild },
-// ui.beweisfoto) oder das Selfie vor La Famila ({ selfie: Ortsdurchfahrt, fertig(url) }); aufgenommen wird es im nächsten
+// ui.beweisfoto) oder das Selfie vor der Großfamilie ({ selfie: Ortsdurchfahrt, fertig(url) }); aufgenommen wird es im nächsten
 // Bild vor der Welt (renderFrame)
 let photoRequest = null;
 export function requestPhoto(o) {
@@ -474,7 +474,7 @@ function takeBeweis(schild) {
   encodePicture(photoCanvas, 'image/jpeg', 0.82).then((url) => m.ui.beweisfoto(url, schild.titel, schild.ort));
 }
 
-/** Das Selfie vor La Famila in der Ortsdurchfahrt selfie (selfie.js); fertig(url) bekommt es, sobald es kodiert ist. */
+/** Das Selfie vor der Großfamilie in der Ortsdurchfahrt selfie (selfie.js); fertig(url) bekommt es, sobald es kodiert ist. */
 function takeSelfie({ selfie, fertig }) {
   const { renderer, tesla, photoCam } = m;
   const famila = m.xxl.towns.famila(selfie);

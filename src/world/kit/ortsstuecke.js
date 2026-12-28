@@ -90,7 +90,7 @@ function waschroller({ F, lod }) {
   return { w: 1.25, d: 1.25, h: 1.65, fleck: [1.4, 1.4] };
 }
 
-// Bern. Der Einkaufswagen ist der von La Famila, einmal quer zum Blick.
+// Bern. Der Einkaufswagen ist der von der Großfamilie, einmal quer zum Blick.
 function lanwagen(b) {
   const { F } = b;
   b.xf([0, 0, 0], [0, 1.24, 0], 1.27, () => {

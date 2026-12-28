@@ -195,7 +195,7 @@ export function squareAhead(r) {
 export const FOUNTAIN = { radius: (place) => (places[place] ? islandRadius(places[place]) : SQUARE.r) };
 /**
  * Fahrt beginnt mitten im Ort: so weit (m) vor dem Startpunkt liegt dort die Mitte des Brunnenplatzes (rechts, vom Start aus
- * zu sehen). In Gifhorn weiter weg: Am Start redet zuerst Mini Adam, und wenn danach der Hausmeister von La Famila ruft
+ * zu sehen). In Gifhorn weiter weg: Am Start redet zuerst Mini Adam, und wenn danach der Hausmeister der Großfamilie ruft
  * (lafamila.js), soll der Wagen noch auf ihn zufahren (78: Bei anderen Werten steht vom Start aus eine Laterne vor dem
  * Brunnen, tools/citykit-test.mjs).
  */

@@ -537,7 +537,7 @@ const ATLAS_FIXED = [
   ['f:danke', 544, 768, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['Danke Adam', '♥', '#fdfbf5', '#3a3f47'])],
   ['f:ehre', 384, 864, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['Ehrenmensch!', '', '#ffd23f', '#3a3f47'])],
   ['f:live', 544, 864, 160, 96, (c, x, y, w, h) => drawFan(c, x, y, w, h, ['LIVE', '♥', '#3a3f47', '#fdfbf5'])],
-  // Unter dem Schriftzug von La Famila nutzt die Inschrift die letzten 128 × 32 Pixel.
+  // Unter dem Schriftzug der Großfamilie nutzt die Inschrift die letzten 128 × 32 Pixel.
   ['s:kurhaus', 1920, 1632, 128, 32, (ctx, x, y, w, h) => {
     ctx.fillStyle = '#fff';
     ctx.fillRect(x - PAD, y - PAD, w + 2 * PAD, h + 2 * PAD);

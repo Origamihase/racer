@@ -124,7 +124,7 @@ function wartet(Klasse) {
     'in einer Folge BrunnenTV': (g, an) => (g.folgeIn = () => (an ? 0 : Infinity)),
     'kurz vor einer Folge': (g, an) => (g.folgeIn = () => (an ? 6 : 60)),
     'am Automaten oder beim Einkauf': (g, an) => (g.automat = an ? {} : null),
-    'beim Hausmeister von La Famila': (g, an) => (g.gags.famila.laeuft = an),
+    'beim Hausmeister der Großfamilie': (g, an) => (g.gags.famila.laeuft = an),
     'kurz vor einem großen Raid': (g, an) => (g.crewT.raid = an ? 55 : 65),
     '35 Sekunden vor dem gewünschten Raid': (g, an) => (g.wunschOffen = { kind: 'raid', ok: true, gast: g.grosse.raider, at: g.t + (an ? 35 : 65) }),
     'kurz nach einem großen Raid': (g, an) => (g.raidT = g.t - (an ? 55 : 65)),
@@ -252,7 +252,7 @@ for (const [fahrer, seed, opts] of [['zuegig', 41, {}], ['mittel', 52, { charge:
   const klein0 = g.kleine.raid.bind(g.kleine);
   g.kleine.raid = () => {
     const vorher = g.viewers;
-    const x = { t: g.t, lage: [g.tv && 'BrunnenTV', g.automat && 'Automat', g.gags.famila.laeuft && 'La Famila', g.funkloch > 0 && 'Funkloch'].filter(Boolean), miene: [], leute: 0 };
+    const x = { t: g.t, lage: [g.tv && 'BrunnenTV', g.automat && 'Automat', g.gags.famila.laeuft && 'Großfamilie', g.funkloch > 0 && 'Funkloch'].filter(Boolean), miene: [], leute: 0 };
     const mood = g.onMood;
     g.onMood = (...a) => x.miene.push(a[0]);
     klein0();
@@ -274,7 +274,7 @@ for (const [fahrer, seed, opts] of [['zuegig', 41, {}], ['mittel', 52, { charge:
   summe.min += g.t / 60;
 
   // die großen: im Takt, dazwischen viele kleine. (Ein Wunsch aus dem Wunschbrunnen holt einen nach vorn, der Hausmeister
-  // von La Famila hält ihn eine halbe Minute auf)
+  // der Großfamilie hält ihn eine halbe Minute auf)
   ok(gross.length === RAIDER.length && g.crewT.raid === Infinity, `${V}: ${gross.length} große Raids in ${fmt(g.t / 60)} min`);
   gross.forEach((x, i) => {
     const wunsch = log.toast.some((m) => m.text.startsWith('⛲ Wunsch erfüllt: ein Raid von ') && m.t <= x.t && m.t > x.t - 10);
