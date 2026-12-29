@@ -232,7 +232,7 @@ export const ECHT = {
   'Altdorf bei Nürnberg': {
     mega: ['Wallenstein, grüß dich!', 'Hallo, Wallensteinbrunnen!'],
     chat: ['Mit Federhut zum BrunnenTV'],
-    omi: ['Der Hut hat eine breite Krempe. Die lange Feder daran ist kaum zu übersehen.'],
+    omi: ['Wallenstein hat Gesellschaft im Wasser. Seine Feder ist trotzdem am höchsten.'],
     fakt: 'Der Wallensteinbrunnen in Altdorf steht vor dem Gebäude der Polizeiwache.',
   },
   'Amsterdam': {
@@ -243,26 +243,26 @@ export const ECHT = {
   },
   'Arnhem': {
     mega: ['Eine Libelle im Anflug!', 'Hallo, AKU-fontein!'],
-    chat: ['Die Flügel berühren das Wasser gar nicht'],
-    omi: ['Vier schmale Flügel über dem Wasser. Hinter der Libelle führt eine Galerie entlang.'],
+    chat: ['Eine Libelle am langen Pfeiler'],
+    omi: ['Vier schmale Flügel und ein hoher Pfeiler. Die Libelle hat den besten Platz am Becken.'],
     fakt: 'Die AKU-fontein auf dem Arnheimer Willemsplein wurde 1961 eingeweiht. Ihre Figur heißt Libelle.',
   },
   'Bad Arolsen': {
     mega: ['Grüße in die Große Allee!', 'Hallo, Kreuslerbrunnen!'],
-    chat: ['Die Blätter fangen das Wasser auf'],
-    omi: ['Über dem runden Rand sind drei Blätter versetzt angeordnet. Sie bilden kleine Schalen.'],
+    chat: ['Ein Brunnen mit eingebauter Bank'],
+    omi: ['Links eine Bank, rechts eine Bank. In der Mitte schaut ein Gesicht aus dem Stein.'],
     fakt: 'Der Kreuslerbrunnen steht an der Großen Allee in Bad Arolsen und ist als Kulturdenkmal erfasst.',
   },
   'Bad Godesberg': {
     mega: ['Zwei Quellen zur Wahl!', 'Hallo, Draitschbrunnen an der Brunnenallee!'],
-    chat: ['Zwei Becher für den Chat'],
-    omi: ['Im Pavillon stehen zwei kleine Becher. Über jedem sitzt ein eigener Wasserhahn.'],
+    chat: ['Zwei Hähne, ein Pavillon'],
+    omi: ['Zwei Hähne hinter der offenen Seite. Ich nehme von jedem einen Schluck.'],
     fakt: 'Seit 1977 gibt es an der Godesberger Brunnenallee einen Pavillon für den Ausschank beider Mineralwässer.',
   },
   'Bad Orb': {
     mega: ['Das Rad überrascht mich!', 'Hallo, Rad am Marktbrunnen!'],
-    chat: ['Da fehlt ja das zweite Rad 🚲'],
-    omi: ['Ein Rad mit sechs Speichen. Es sitzt oben auf der Säule und dreht sich keinen Millimeter.'],
+    chat: ['Ein goldenes Rad da oben ☸️'],
+    omi: ['Ein Rad mit sechs Speichen. Es sitzt oben auf dem Pfeiler und dreht sich keinen Millimeter.'],
     fakt: 'Das Rad aus der Zeit des Erzstifts Mainz schmückt auch den Bad Orber Marktbrunnen.',
   },
   'Bad Salzschlirf': {
@@ -303,8 +303,8 @@ export const ECHT = {
   },
   'Bludenz': {
     mega: ['Grüß Gott, Bludenz!', 'Hallo, Nepomukbrunnen!'],
-    chat: ['Das Kreuz liegt schräg am Arm'],
-    omi: ['Nepomuk auf der schmalen Säule. Unten liegt der lange Trog quer zu uns.'],
+    chat: ['Blumen zu Füßen von Nepomuk 🌸'],
+    omi: ['Acht Ecken und vier lange Rohre. Nepomuk behält von oben alles im Blick.'],
     fakt: 'Johann Ladner gestaltete den Bludenzer Nepomukbrunnen von 1730.',
   },
   'Bremerhaven': {
@@ -322,7 +322,7 @@ export const ECHT = {
   'Bühl': {
     mega: ['Grüße in den Stadtgarten!', 'Hallo, Stadtgarten-Brunnen!'],
     chat: ['Hier reicht ein halber Großherzog'],
-    omi: ['Bart, Kopf und Schultern aus Bronze. Die Büste steht auf einem hohen Sockel.'],
+    omi: ['Zwei Treppen führen zum Großherzog. Das Wasser nimmt den Weg dazwischen.'],
     fakt: 'Der Brunnen im Bühler Stadtgarten trägt eine Bronzebüste von Großherzog Friedrich I. von Baden.',
   },
   'Callenberg': {
@@ -345,8 +345,8 @@ export const ECHT = {
   },
   'Davos': {
     mega: ['Hals- und Beinbruch!', 'Hallo, Skistürze-Brunnen!'],
-    chat: ['Zwei Ski, aber wo ist die Piste? ⛷'],
-    omi: ['Kopf voraus ins Wasser. Die beiden Ski zeigen schon in verschiedene Richtungen.'],
+    chat: ['Das tut schon beim Zusehen weh ⛷'],
+    omi: ['In jeder Wabe stürzt einer. Da bleibe ich lieber bei vier Rädern.'],
     fakt: 'Davos hat dem Skifahren auch einen Brunnen mit dem Namen Skistürze gewidmet.',
   },
   'Dreieich': {
@@ -369,8 +369,8 @@ export const ECHT = {
   },
   'Eschborn': {
     mega: ['Hallo, Eschborn!', 'Hallo, Dorfbrunnen zur Ersterwähnung!'],
-    chat: ['Ein Baum mitten im Brunnen 🌿'],
-    omi: ['Unter den Blättern der Esche liegen zwei schmale Tröge. Jeder hat seinen eigenen Auslauf.'],
+    chat: ['Das Wasser springt unter dem Bogen'],
+    omi: ['Der Bogen kommt nur auf einer Seite an. Auf der anderen hört er einfach auf.'],
     fakt: 'Der Eschborner Dorfbrunnen erinnert an die erste Erwähnung als Aschenbrunne im Jahr 770.',
   },
   'Flörsheim am Main': {
@@ -398,10 +398,10 @@ export const ECHT = {
     fakt: 'Auf dem Geiselwinder Marktplatz steht der heilige Johannes Nepomuk auf dem Johannisbrunnen.',
   },
   'Horn-Bad Meinberg': {
-    mega: ['Willkommen im Kurpark!', 'Hallo, Brunnenhaus von 1768!'],
-    chat: ['Acht Seiten hat das Häuschen'],
-    omi: ['Das Dach und der Brunnen darunter haben beide acht Ecken.'],
-    fakt: 'Im Zentrum des historischen Kurparks in Bad Meinberg stand ab 1768 ein achteckiges Brunnenhaus.',
+    mega: ['Willkommen im Kurpark!', 'Hallo, Brunnentempel!'],
+    chat: ['Ein runder Tempel für ein Glas Wasser'],
+    omi: ['Zwölf Säulen tragen das grüne Dach. Darunter steht das Wasser im Glas.'],
+    fakt: 'Im Zentrum des Kurparks in Bad Meinberg stand schon ab 1768 ein Brunnenhaus. Das erste war achteckig.',
   },
   'Idstein': {
     mega: ['Wer guckt denn da?', 'Hallo, Laufbrunnen in Heftrich!'],
@@ -424,7 +424,7 @@ export const ECHT = {
   'Kleve': {
     mega: ['Hals lang, Kleve!', 'Hallo, Schwanenbrunnen!'],
     chat: ['Der Schwan ist der Chef im Hof'],
-    omi: ['Er hält den Hals im Bogen. Zu beiden Seiten liegen die großen Flügel eng am Körper.'],
+    omi: ['Zwei Schalen, und obendrauf reckt der Schwan den Hals. Er hat die bessere Aussicht.'],
     fakt: 'Im Innenhof der Klever Schwanenburg steht der Schwanenbrunnen von Alfred Sabisch.',
   },
   'Königsbrunn': {
@@ -441,8 +441,8 @@ export const ECHT = {
   },
   'Landshut': {
     mega: ['Die Kappe sitzt!', 'Hallo, Narrenbrunnen an der Altstadt!'],
-    chat: ['Schellen an der Mütze und am Brunnen!'],
-    omi: ['Die kleinen Kugeln am Rand sehen aus wie die Schellen an der Narrenkappe.'],
+    chat: ['Der Narr hat das letzte Wort'],
+    omi: ['Ein Narr aus Bronze über dem dunklen Becken. Der lacht auch bei Regen.'],
     fakt: 'Am Landshuter Narrenbrunnen zweigt die Ländgasse von der Altstadt ab.',
   },
   'Lörrach': {
@@ -465,8 +465,8 @@ export const ECHT = {
   },
   'Paderborn': {
     mega: ['Hallo, Neptun!', 'Hallo, Neptun am Dom!'],
-    chat: ['Der Dreizack sieht aus wie eine riesige Gabel'],
-    omi: ['Neptuns Dreizack ragt über die Wasserbögen. Den würde ich beim Tauchen gut festhalten.'],
+    chat: ['Neptun im Wellengang 🌊'],
+    omi: ['Unter Neptun türmen sich die Wellen aus Bronze. Mir reicht schon das Spritzwasser.'],
     fakt: 'Josef Rikus gestaltete den Neptunbrunnen vor dem Paderborner Dom.',
   },
   'Pfronten': {
@@ -490,7 +490,7 @@ export const ECHT = {
   'Rattenberg': {
     mega: ['Guten Tag, Notburga!', 'Hallo, Notburgabrunnen!'],
     chat: ['Mitten in der Stadt schon Erntezeit 🌾'],
-    omi: ['Die Ähren stehen höher als die Hand. Mit der anderen hält Notburga die Sichel.'],
+    omi: ['Roter Stein unten, Notburga oben. Die Sichel hält sie immer noch griffbereit.'],
     fakt: 'Der Stadtbrunnen in der Rattenberger Hassauerstraße ist der heiligen Notburga gewidmet.',
   },
   'Rendsburg': {
@@ -531,8 +531,8 @@ export const ECHT = {
   },
   'Soltau': {
     mega: ['Ja, ich will!', 'Hallo, Heiratsbrunnen!'],
-    chat: ['Wer hat die Ringe? 💍'],
-    omi: ['Die beiden Ringe greifen ineinander. Zum Tauschen sind sie vermutlich etwas groß.'],
+    chat: ['Die beiden haben Ja gesagt 💍'],
+    omi: ['Die zwei stehen mitten im Wasser. Kalte Füße hat trotzdem keiner bekommen.'],
     fakt: 'Karlheinz Goedtke schuf den Soltauer Heiratsbrunnen 1978 am Hagen.',
   },
   'Speyer': {
@@ -542,9 +542,9 @@ export const ECHT = {
     fakt: 'Seit 1953 gehört der Brezelbub von Karl Wex zum Handwerkerbrunnen am Speyerer Königsplatz.',
   },
   'Timmendorfer Strand': {
-    mega: ['Moin, Seepferdchen!', 'Hallo, Seepferdchenbrunnen!'],
-    chat: ['Der Schwanz kringelt sich ein 🐚'],
-    omi: ['Ein Pferdekopf, eine Rückenflosse und unten eine kleine Spirale. Fehlt nur das Meer.'],
+    mega: ['Moin, Seepferdchen!', 'Hallo, ihr drei Seepferdchen!'],
+    chat: ['Gleich drei Seepferdchen 🐚'],
+    omi: ['Drei Seepferdchen und ringsum sprudelt es. Fehlt nur das Meer.'],
     fakt: 'Der Seepferdchenbrunnen steht im Neuen Kurpark am Timmendorfer Strand.',
   },
   'Traben-Trarbach': {
@@ -592,7 +592,7 @@ export const ECHT = {
   'Amman': {
     mega: ['Marhaba, Amman!', 'Hallo, Nymphäum von Philadelphia!'],
     chat: ['Wie eine Bühne für das Wasser'],
-    omi: ['Hinter dem langen Becken öffnen sich drei hohe Nischen. Ich sehe noch die Säulen.'],
+    omi: ['Drei große Nischen und viele kleine. Dahinter könnte sich der ganze Chat verstecken.'],
     fakt: 'Das römische Nymphäum ist heute nur teilweise erhalten. Amman hieß in der Antike Philadelphia.',
   },
   'Anaheim': {
@@ -878,10 +878,10 @@ export const ECHT = {
     fakt: 'Cor van Kralingens Wassertiere standen schon vor dem Brunnen auf dem Hofplein.',
   },
   'Saarbrücken': {
-    mega: ['Zwei Schilde für St. Johann!', 'Hallo, Marktbrunnen von 1602!'],
-    chat: ['Mit beiden Händen ausgebucht 🛡️'],
-    omi: ['Der Mann trägt an jedem Arm einen Schild. Zum Winken bleibt ihm keine Hand mehr frei.'],
-    fakt: 'Das ist der Vorgänger des heutigen Marktbrunnens. 1602 trug seine Figur die Schilde des Grafen und von St. Johann.',
+    mega: ['Salü, Saarbrücken!', 'Hallo, Marktbrunnen St. Johann!'],
+    chat: ['Das Gitter ist ja ein Kunstwerk'],
+    omi: ['In der Mitte ragt ein Obelisk auf. Vier Schalen außen fangen das Wasser.'],
+    fakt: 'Der Brunnen am St. Johanner Markt entstand 1759 und 1760. Oben auf dem Vorgänger von 1602 stand ein Mann mit zwei Schilden.',
   },
   'Schweinfurt': {
     mega: ['Ruhig, Brauner!', 'Hallo, Rossbändiger-Brunnen!'],
@@ -1731,8 +1731,8 @@ export const STOFF = {
 export const STOFF_EXTRA = {
   pyramidenkopf: 'Beton und Gusseisen', loeschen: 'Holz', bedriegertjes: 'Pflaster und Metall', jurakalk: 'Jurakalkstein',
   kanalrohr: 'Beton', alteLiebe: 'Ziegel', eisenplatten: 'Gusseisen', eisen: 'Gusseisen', rhein: 'Gusseisen', linden: 'Gusseisen',
-  fem: 'Granit, Bronze und Klinker', wagenstern: 'Granit', schnecke: 'Mosaik und Metall', grossherzog: 'Stein und Bronze',
-  ausschank: 'Metall und Stein', trinken: 'Stein und Metall', bruchstein: 'Bruchstein', stranduhr: 'Stein und Metall',
+  fem: 'Granit, Bronze und Klinker', wagenstern: 'Granit', schnecke: 'Mosaik und Metall',
+  trinken: 'Stein und Metall', bruchstein: 'Bruchstein', stranduhr: 'Stein und Metall',
   fluke: 'Stahl', arion: 'Metall und Stein', lok: 'Metall', steble: 'Gusseisen und Bronze',
   eola: 'Glas und Metall', doerfchen: 'Holz und Stein', syrenka: 'Granit und Bronze', marsch: 'Basalt und Bronze',
   gitter: 'Sandstein und Eisen', andreaskreuz: 'Marmor', janus: 'Backstein und Bronze', tempel: 'Marmor',

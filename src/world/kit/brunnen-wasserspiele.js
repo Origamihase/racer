@@ -19,17 +19,6 @@ function bedriegertjes(b, pass, rnd) {
   return [0.145, 3.08];
 }
 
-function libelle(b) {
-  const wy = 0.33;
-  becken(b, 3.41, wy, 0, 0.64, 0.48);
-  for (let i = -4; i <= 4; i++) b.F.box(i * 0.76, 0.09, -1.96, 0.16, 2.26, 0.24, STONE);
-  b.F.box(0, 2.28, -1.96, 6.63, 0.26, 1.09, STONE);
-  for (const x of [-2.32, 2.32]) b.F.box(x, 0.38, -1.67, 1.43, 0.14, 0.42, CITY.wood);
-  figureAt(b, 0, wy - 0.04, 0.47, 0.16, 2.39);
-  kreis(12, 2.56, (x, z) => bogenduese(b, x, z * 0.57 + 0.48, wy, [-x * 0.5, 3.86, -z * 0.31]));
-  return [wy, 2.93];
-}
-
 function fem(b, pass, rnd) {
   const wy = 0.39;
   for (let i = 0; i < 5; i++) {
@@ -186,6 +175,6 @@ function park(b, pass, rnd) {
 }
 
 export const WASSERSPIELE = {
-  bedriegertjes, libelle, fem, wagenstern, schnecke, kanalrohr, paradies, titan,
-  adderley: park, casilda: park, iris: park, stranduhr: park, wohnhof: park, allee: park,
+  bedriegertjes, fem, wagenstern, schnecke, kanalrohr, paradies, titan,
+  adderley: park, casilda: park, iris: park, stranduhr: park, wohnhof: park,
 };

@@ -78,6 +78,10 @@ export const UNSICHTBAR_ORT = {
   Hamburg: ['kaputt'], // die Düse steht mitten auf dem Ponton, dort tröpfelt nichts ins Wasser
   Hannover: ['kaputt'], // ebenso auf dem Tuffhügel
   'Èze': ['leer'],
+  'Bad Arolsen': ['leer'], // der schmale Trog steht vor der Bank, von seinem Boden sieht man fast nichts
+  Kleve: ['leer'], // das Wasser steht in einer Schale über Augenhöhe
+  Eschborn: ['kaputt'], // die Düsen liegen knapp über dem Wasser, von dort rinnt nichts
+  Scharbeutz: ['kaputt'], // ebenso am Fuß der Klingen
 };
 export const unsichtbar = (kind, z, key = '') => !!(UNSICHTBAR[kind]?.includes(z) || UNSICHTBAR_ORT[key]?.includes(z));
 

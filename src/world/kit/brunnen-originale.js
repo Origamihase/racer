@@ -6,6 +6,7 @@ import { PATINA } from './brunnen-familie2.js';
 import { kreis, bogen, duese, figur, schale } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
 import { ORIGINALE2 } from './brunnen-originale2.js';
+import { ORIGINALE3 } from './brunnen-originale3.js';
 import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, zaun, zaunLinie, schaft, speier, delfin, blumenkranz, teller, rosette, relief, wappen } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
@@ -515,5 +516,5 @@ export const ORIGINALE = {
   Aachen: aachen, Wuppertal: wuppertal, Erfurt: erfurt, Ludwigsburg: ludwigsburg, London: london, 'New York City': newyork,
   Danzig: danzig, Braunschweig: braunschweig, Heidelberg: heidelberg, Bern: bern, 'Frankfurt am Main': frankfurt,
   Flensburg: flensburg, Görlitz: goerlitz, Stuttgart: stuttgart, Würzburg: wuerzburg, Bamberg: bamberg, Dresden: dresden,
-  Koblenz: koblenz, Lüneburg: lueneburg, ...ORIGINALE2,
+  Koblenz: koblenz, Lüneburg: lueneburg, ...ORIGINALE2, ...ORIGINALE3,
 };

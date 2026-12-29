@@ -112,39 +112,24 @@ function doerfchen(b) {
   return [0.47, 2.61];
 }
 
-function bogenwand(b, pass) {
-  const janus = pass.extra === 'janus';
+function janus(b) {
   const F = b.F;
-  const wy = janus ? 0.42 : 0.59;
-  becken(b, 3.52, wy, 0, janus ? 0.55 : 0.68, janus ? 0 : 0.45);
-  const z = janus ? 0 : -0.61;
-  const r = janus ? 0.52 : 0.87;
-  const h = janus ? 1.25 : 2.57;
-  if (!janus) {
-    F.rbox(0, 0.08, z - 0.63, 6.24, 3.92, 0.7, 0.069, STONE);
-    F.box(0, 3.98, z - 0.44, 6.45, 0.21, 1.21, STONE);
-  }
-  for (let i = janus ? -2 : -1; i <= (janus ? 2 : 1); i++) {
+  const wy = 0.42;
+  becken(b, 3.52, wy, 0, 0.55, 0);
+  const r = 0.52;
+  const h = 1.25;
+  for (let i = -2; i <= 2; i++) {
     const x = i * (2 * r + 0.27);
-    if (!janus) {
-      F.box(x, wy, z - 0.28, r * 2, h - wy, 0.09, CITY.slate);
-      F.disc(x, h, z - 0.24, r, CITY.slate);
-    }
-    b.xf([x, h, z], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, r + 0.055, 0.14, SAND, { a0: Math.PI / 2, a1: 1.5 * Math.PI, seg: 20 }));
+    b.xf([x, h, 0], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, r + 0.055, 0.14, SAND, { a0: Math.PI / 2, a1: 1.5 * Math.PI, seg: 20 }));
     for (const k of [-1, 1]) {
-      const u = x + k * (r + 0.136);
-      if (k === 1 || i === (janus ? -2 : -1)) F.cyl(u, 0.09, z, 0.19, 0.17, h - 0.01, STONE, { seg: janus ? 4 : 14 });
-      if (k < 0 && !janus) continue;
-      const y = janus ? 1.95 : 1.86;
-      F.rod([x, y, z - 0.24], [x, y, z + k * 0.34], 0.062, PATINA);
-      bogen(b, [x, y, z + k * 0.34], [-0.22 * x, 0.21, k * (janus ? 0.91 : 2.2)], wy);
+      if (k === 1 || i === -2) F.cyl(x + k * (r + 0.136), 0.09, 0, 0.19, 0.17, h - 0.01, STONE, { seg: 4 });
+      F.rod([x, 1.95, -0.24], [x, 1.95, k * 0.34], 0.062, PATINA);
+      bogen(b, [x, 1.95, k * 0.34], [-0.22 * x, 0.21, k * 0.91], wy);
     }
   }
-  if (janus) {
-    F.box(0, 1.85, 0, 6.89, 0.34, 0.58, STONE);
-    F.cyl(0, 2.17, 0, 0.66, 0.59, 0.27, SAND);
-    figureAt(b, 0, 2.44, 0, 0, 1.76);
-  }
+  F.box(0, 1.85, 0, 6.89, 0.34, 0.58, STONE);
+  F.cyl(0, 2.17, 0, 0.66, 0.59, 0.27, SAND);
+  figureAt(b, 0, 2.44, 0, 0, 1.76);
   return [wy, 4.27];
 }
 
@@ -370,7 +355,7 @@ function stagioni(b) {
 export const ANLAGEN = {
   felsen, stollen, zielkugel, lok, doerfchen, durance, arles, poseidon, fluke, hofplein, lagune, rawa, wagen, stagioni,
   seemaerchen: pferde, ross: pferde, leopold: pferde, martin: pferde,
-  janus: bogenwand, nymphaeum: bogenwand,
+  janus,
   kohl: etagen, riesen: etagen, rossio: etagen, steble: etagen,
   bergen: see, jubilee: see, breiavatnet: see, eola: see,
 };

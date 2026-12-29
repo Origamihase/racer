@@ -2,7 +2,7 @@
 
 Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und Wasserbild orientieren sich an den Vorbildern. Steinfarben, Höhen, Strahlzahlen und Figurengruppen sind für die Spielwelt vereinfacht. Die Wertung misst das Modell. Historische Angaben im Chat beziehen sich auf das Original.
 
-Für 317 der 427 Orte ist der Aufbau der Anlage anhand von Fotos, Plänen oder Beschreibungen nachvollziehbar. 109 weitere Einträge tragen ein †. Hier ist nur ein Teil belegt, etwa der Standort, der Name oder die Nutzung einer Wasserstelle. Form und Schmuck sind dann weitgehend frei gestaltet. Die Liste umfasst auch historische Brunnen, technische Anlagen und Quellen. In Rex stammt das Vorbild aus Petersberg.
+Für 338 der 427 Orte ist der Aufbau der Anlage anhand von Fotos, Plänen oder Beschreibungen nachvollziehbar. 88 weitere Einträge tragen ein †. Hier ist nur ein Teil belegt, etwa der Standort, der Name oder die Nutzung einer Wasserstelle. Form und Schmuck sind dann weitgehend frei gestaltet. Die Liste umfasst auch historische Brunnen, technische Anlagen und Quellen. In Rex stammt das Vorbild aus Petersberg.
 
 Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und Titel zusammen. Für künftige Ziele ohne Vorlage gibt es weiterhin freie Entwürfe mit den beiden Farben aus dem Spielwappen.
 
@@ -26,6 +26,15 @@ Osterschmuck hängt von zwei Wochen vor bis zwei Wochen nach Ostern, Adventsschm
 | Hilpoltstein | Osterkrone | [Foto](https://commons.wikimedia.org/wiki/File:Osterbrunnen_vor_dem_Rathaus_Hilpoltstein.JPG) vom 16. April 2011, acht Tage vor Ostern | Marktbrunnen mit dem Brunnenmännlein: [Bronzefigur von 1560 aus der Gießerei Pankraz und Georg Labenwolf auf der Säule in der Mitte](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Hilpoltstein), auf dem Schild das Nürnberger Wappen, [daneben kleiner das der Stadt](https://www.komoot.com/highlight/6072414) |
 | Sosberg | Sosberger Adventsbrunnen | [29. November 2021](https://sosberg.de/advent-advent): „Der Platz am Brunnen leuchtet wieder weihnachtlich“ | der Trog. Säule und Rohre sind frei ergänzt, auf dem Foto verdeckt sie die Leuchtkrone † |
 | Zürich | Rosenbrunnen | [31. März bis 7. April 2026](https://swissfamilyfun.com/zurich-rose-fountains/), die Woche um Ostern | derselbe Brunnen ohne Rosen, [sechs Meter im Durchmesser und fast vier Meter hoch](https://en.wikipedia.org/wiki/M%C3%BCnsterhof) |
+
+## Achte Recherche
+
+Am 29.12.2026 sind die Einträge mit † bei Wikimedia Commons nachgesehen. Zu 21 Orten gibt es dort Fotos, die zeigen, wie der Brunnen wirklich aussieht. 19 davon sind danach neu gebaut ([brunnen-originale3.js](../src/world/kit/brunnen-originale3.js)), in Petra und Kapstadt passte das Modell schon. Die Fotos stehen in den Ortszeilen.
+
+- In Eschborn schwingt sich jetzt der Bogen von 1970 über das Becken, vorher standen dort zwei erfundene Tröge unter einer Esche. In Davos stürzen die Skifahrer in den Waben unter dem Zeltdach. In Timmendorfer Strand sind es drei Seepferdchen, in Scharbeutz drei Klingen aus Stein statt eines Fischs. Die Eheringe in Soltau und die Schellen am Beckenrand in Landshut waren erfunden und sind weg.
+- In Saarbrücken steht der heutige Brunnen von 1759 und 1760 mit Schmiedegitter, Obelisk und vier Schalen. Sein Vorgänger von 1602 ist nur noch im Text erwähnt. In Bad Meinberg ist der runde Tempel im Kurpark das Vorbild, das achteckige Haus von 1768 bleibt als Geschichte.
+- Ergänzt sind die Becken vor dem Denkmal in Bad Arolsen und um das Quellglas in Bad Meinberg sowie das Wasser am Fuß der Klingen in Scharbeutz. Auf den Fotos ist dort keins zu erkennen. Amman folgt dem Modell vor Ort, von der Wand stehen heute nur Teile. Das Ostergrün auf dem Foto aus Landshut ist weggelassen.
+- Ohne brauchbares Foto bleiben unter anderem Lörrach (das Foto zeigt einen anderen, modernen Brunnen), Malmö, Newport Beach, Wüstenrot und Königsbrunn (nur andere Brunnen), Wyk (nur die Seehunde neben dem Brunnen) und Nürburg (eine Rundmauer mit Holztür, Wasser ist nicht zu sehen). Gar keinen Treffer gab es für Alsdorf, Bad Salzschlirf, Binz, Callenberg, Geiselwind, Jakobsbad, Pfronten, Rendsburg, Schneverdingen, Soest, Stavanger, Vohenstrauß und Zgorzelec, ebenso für die meisten Einträge, die nur aus OpenStreetMap bekannt sind.
 
 ## Siebte Recherche
 
@@ -235,7 +244,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Palma | Font de les Tortugues | [mapquest.com](https://www.mapquest.com/es/la-fuente-de-las-tortugas-525339729) |
 | Perth (Schottland) | Weavers Well | [Foto](https://commons.wikimedia.org/wiki/File:Spring_at_Woodlands_-_geograph.org.uk_-_1228503.jpg) vom 30. März 2009 · [OpenStreetMap](https://www.openstreetmap.org/node/698800112) |
 | Petersberg | Petrus im Kreis | [OpenStreetMap](https://www.openstreetmap.org/node/13955923887) · [Luftbild HVBG](https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.71159816%2C50.55794248%2C9.71209404%2C50.55825752&WIDTH=530&HEIGHT=530&FORMAT=image%2Fjpeg&STYLES=&LAYERS=he_dop20_rgb) |
-| Petra | Nymphäum von Petra † | [madainproject.com](https://madainproject.com/nymphaeum_%28petra%29) · [Foto](https://commons.wikimedia.org/wiki/File:Nymphaeum_Petra_Jordan1275.jpg) |
+| Petra | Nymphäum von Petra | [madainproject.com](https://madainproject.com/nymphaeum_%28petra%29) · [Foto](https://commons.wikimedia.org/wiki/File:Nymphaeum_Petra_Jordan1275.jpg) · [Foto](https://commons.wikimedia.org/wiki/File:Petra_Nymphaeum_2399.jpg) |
 | Pfungstadt | Wasserzeile † | [OpenStreetMap](https://www.openstreetmap.org/way/1479813876) |
 | Pohlheim | Grüninger Dorfpumpe † | [OpenStreetMap](https://www.openstreetmap.org/node/1568390986) |
 | Pont-de-l'Isère | Am 45. Breitengrad † | [whereitsfree.com](https://whereitsfree.com/france/pont-de-l-isere-26/eau-potable) · [OpenStreetMap](https://www.openstreetmap.org/node/4858513671) |
@@ -251,7 +260,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Rüdersdorf bei Berlin | Kronenachteck † | [OpenStreetMap](https://www.openstreetmap.org/way/321907894) |
 | Sankt Tönis | Maart-Pomp | [toenisvorst.de](https://www.toenisvorst.de/service-portal-und-verwaltung/pressemeldungen/erster-trinkwasserbrunnen-toenisvorst-ist-eroeffnet) |
 | Santo Domingo Este | Dos fuentes † | [OpenStreetMap](https://www.openstreetmap.org/way/227021100) · [OpenStreetMap](https://www.openstreetmap.org/way/227021098) |
-| Scharbeutz | Ostseeplatz-Brunnen † | [ostseepoints.de](https://ostseepoints.de/listing/ostseeplatz-brunnen-scharbeutz-378) |
+| Scharbeutz | Ostseeplatz-Brunnen | [ostseepoints.de](https://ostseepoints.de/listing/ostseeplatz-brunnen-scharbeutz-378) · [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_Ostseeplatz_Scharbeutz_1.jpg) |
 | Schlitz | Bornschorsch | [schlitz.de](https://www.schlitz.de/tourismus/historisches-erleben/historischer-stadtrundgang/9b-marktbrunnen/) |
 | Schlüchtern | Distelrasen-Brunnen | [Foto](https://commons.wikimedia.org/wiki/File:Distelrasen_Brunnen_Schluechtern.jpg) |
 | Schriesheim | Weinlese | [Foto](https://commons.wikimedia.org/wiki/File:Heidelberger_Stra%C3%9Fe_10_%28Schriesheim%29.JPG) |
@@ -317,59 +326,59 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 | Ort | Name im Spiel | Vorlage |
 | --- | --- | --- |
 | Alsdorf | Karnevalsbrunnen † | [Alsdorf](https://de.wikipedia.org/wiki/Alsdorf) |
-| Altdorf bei Nürnberg | Wallensteinbrunnen † | [Altdorf bei Nürnberg](https://de.wikipedia.org/wiki/Altdorf_bei_N%C3%BCrnberg) |
+| Altdorf bei Nürnberg | Wallensteinbrunnen | [Altdorf bei Nürnberg](https://de.wikipedia.org/wiki/Altdorf_bei_N%C3%BCrnberg) · [Foto](https://commons.wikimedia.org/wiki/File:Altdorf_bei_N%C3%BCrnberg_-_Wallensteinbrunnen_-_1.jpg) |
 | Amsterdam | Fontein Haarlemmerplein | [Fontein Haarlemmerplein](https://nl.wikipedia.org/wiki/Fontein_Haarlemmerplein) |
-| Arnhem | AKU-fontein † | [Willemsplein (Arnhem)](https://nl.wikipedia.org/wiki/Willemsplein_%28Arnhem%29) |
-| Bad Arolsen | Kreuslerbrunnen † | [Liste der Kulturdenkmäler in Bad Arolsen](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Bad_Arolsen) |
-| Bad Godesberg | Draitschbrunnen an der Brunnenallee † | [Draitschbrunnen](https://de.wikipedia.org/wiki/Draitschbrunnen) |
-| Bad Orb | Rad am Marktbrunnen † | [Bad Orb](https://de.wikipedia.org/wiki/Bad_Orb) |
+| Arnhem | AKU-fontein | [Willemsplein (Arnhem)](https://nl.wikipedia.org/wiki/Willemsplein_%28Arnhem%29) · [Foto](https://commons.wikimedia.org/wiki/File:Arnhem_-_AKU_Fontein_Willemsplein.JPG) |
+| Bad Arolsen | Kreuslerbrunnen | [Liste der Kulturdenkmäler in Bad Arolsen](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Bad_Arolsen) · [Foto](https://commons.wikimedia.org/wiki/File:Kreuslerbrunnen_%28Bad_Arolsen%29.jpg) |
+| Bad Godesberg | Draitschbrunnen an der Brunnenallee | [Draitschbrunnen](https://de.wikipedia.org/wiki/Draitschbrunnen) · [Foto](https://commons.wikimedia.org/wiki/File:Brunnenausschank_wp.jpg) |
+| Bad Orb | Rad am Marktbrunnen | [Bad Orb](https://de.wikipedia.org/wiki/Bad_Orb) · [Foto](https://commons.wikimedia.org/wiki/File:Bad_Orb,_Marktplatz,_Marktbrunnen-20170126-002.jpg) |
 | Bad Salzschlirf | Bonifaziusbrunnen † | [Bad Salzschlirf](https://de.wikipedia.org/wiki/Bad_Salzschlirf) |
 | Bad Windsheim | Schöner Brunnen am Weinmarkt | [Liste der Baudenkmäler in Bad Windsheim](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Bad_Windsheim) |
 | Baden-Baden | Wasserkunstanlage Paradies | [Wasserkunstanlage Paradies](https://de.wikipedia.org/wiki/Wasserkunstanlage_Paradies) |
 | Bilbao | Fuente de Doña Casilda | [Doña Casilda Iturrizar park](https://en.wikipedia.org/wiki/Do%C3%B1a_Casilda_Iturrizar_park) |
 | Binz | Brunnen an der Normaluhr † | [Binz](https://de.wikipedia.org/wiki/Binz) |
 | Bischofsheim in der Rhön | Eisenplatten am Markt | [Bischofsheim an der Rhön](https://de.wikipedia.org/wiki/Bischofsheim_an_der_Rh%C3%B6n) |
-| Bludenz | Nepomukbrunnen † | [Bludenz](https://de.wikipedia.org/wiki/Bludenz) |
+| Bludenz | Nepomukbrunnen | [Bludenz](https://de.wikipedia.org/wiki/Bludenz) · [Foto](https://commons.wikimedia.org/wiki/File:Bludenz_Nepomukbrunnen.JPG) |
 | Bremerhaven | Großer Wagen am Stadtpark | [Liste der Brunnen der Stadt Bremerhaven](https://de.wikipedia.org/wiki/Liste_der_Brunnen_der_Stadt_Bremerhaven) |
 | Béziers | Fontaine du Titan | [Plateau des poètes (Béziers)](https://fr.wikipedia.org/wiki/Plateau_des_po%C3%A8tes_%28B%C3%A9ziers%29) |
-| Bühl | Stadtgarten-Brunnen † | [Bühl](https://de.wikipedia.org/wiki/B%C3%BChl) |
+| Bühl | Stadtgarten-Brunnen | [Bühl](https://de.wikipedia.org/wiki/B%C3%BChl) · [Foto](https://commons.wikimedia.org/wiki/File:Buehl-Stadtgarten-Brunnenanlage_und_Denkmal_f%C3%BCr_Gro%C3%9Fherzog_Friedrich_von_Baden-08-2023-gje.jpg) |
 | Callenberg | Kunz von Kaufungen † | [Callenberg](https://de.wikipedia.org/wiki/Callenberg) |
 | Coburg | Spenglersbrunnen | [Marktplatz (Coburg)](https://de.wikipedia.org/wiki/Marktplatz_%28Coburg%29) |
 | Cuxhaven | Ziegelbrunnen an der Alten Liebe | [Liste der Brunnen in Cuxhaven](https://de.wikipedia.org/wiki/Liste_der_Brunnen_in_Cuxhaven) |
-| Davos | Skistürze-Brunnen † | [Davos](https://de.wikipedia.org/wiki/Davos) |
+| Davos | Skistürze-Brunnen | [Davos](https://de.wikipedia.org/wiki/Davos) · [Foto](https://commons.wikimedia.org/wiki/File:Davos_%E2%80%93_Evang._%E2%80%93ref._Kirche_und_Skist%C3%BCrze-Brunnen_-_panoramio.jpg) |
 | Dreieich | Schneckenbrunnen in Buchschlag | [Liste der Kulturdenkmäler in Dreieich](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Dreieich) |
 | Eckernförde | Gefion im Kurpark † | [Gefion (Schiff, 1844)](https://de.wikipedia.org/wiki/Gefion_%28Schiff,_1844%29) |
 | Eltville am Rhein | Ziehbrunnen in der Kirchgasse | [Liste der Kulturdenkmäler in Eltville am Rhein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Eltville_am_Rhein) |
-| Eschborn | Dorfbrunnen zur Ersterwähnung † | [Eschborn](https://de.wikipedia.org/wiki/Eschborn) |
+| Eschborn | Dorfbrunnen zur Ersterwähnung | [Eschborn](https://de.wikipedia.org/wiki/Eschborn) · [Foto](https://commons.wikimedia.org/wiki/File:Eschborn_-_Brunnen.jpg) |
 | Flörsheim am Main | Berliner Brunnen am Main | [Flörsheim am Main](https://de.wikipedia.org/wiki/Fl%C3%B6rsheim_am_Main) |
 | Friedrichshafen | Brunnen mit vier Stelen | [Friedrichshafen](https://de.wikipedia.org/wiki/Friedrichshafen) |
 | Friedrichstadt | Brunnenhäuschen am Markt | [Friedrichstadt](https://de.wikipedia.org/wiki/Friedrichstadt) |
 | Geiselwind | Johannisbrunnen † | [Geiselwind](https://de.wikipedia.org/wiki/Geiselwind) |
-| Horn-Bad Meinberg | Brunnenhaus von 1768 † | [Horn-Bad Meinberg](https://de.wikipedia.org/wiki/Horn-Bad_Meinberg) |
+| Horn-Bad Meinberg | Brunnentempel im Kurpark | [Horn-Bad Meinberg](https://de.wikipedia.org/wiki/Horn-Bad_Meinberg) · [Foto](https://commons.wikimedia.org/wiki/File:Bad_Meinberg_Kurpark_Brunnenhaus.jpg) |
 | Idstein | Laufbrunnen in Heftrich | [Liste der Kulturdenkmäler in Idstein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Idstein) |
 | Jakobsbad | Jakobsbrunnen am Kronberg † | [Jakobsbad](https://de.wikipedia.org/wiki/Jakobsbad) |
-| Kapstadt | Adderley Street Fountain † | [Adderley Street](https://en.wikipedia.org/wiki/Adderley_Street) |
-| Kleve | Schwanenbrunnen † | [Kleve](https://de.wikipedia.org/wiki/Kleve) |
+| Kapstadt | Adderley Street Fountain | [Adderley Street](https://en.wikipedia.org/wiki/Adderley_Street) · [Foto](https://commons.wikimedia.org/wiki/File:Adderley_Street_Fountain.jpg) |
+| Kleve | Schwanenbrunnen | [Kleve](https://de.wikipedia.org/wiki/Kleve) · [Foto](https://commons.wikimedia.org/wiki/File:Kleve_Schlo%C3%9Fberg_Schwanenbrunnen_Alfred_Sabisch_PM21-01.jpg) |
 | Königsbrunn | Brunnen an der Hochstiftstraße † | [Königsbrunn](https://de.wikipedia.org/wiki/K%C3%B6nigsbrunn) |
 | Lahnstein | Eiserner Pumpbrunnen | [Liste der Kulturdenkmäler in Lahnstein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Lahnstein) |
-| Landshut | Narrenbrunnen an der Altstadt † | [Altstadt (Landshut)](https://de.wikipedia.org/wiki/Altstadt_%28Landshut%29) |
+| Landshut | Narrenbrunnen an der Altstadt | [Altstadt (Landshut)](https://de.wikipedia.org/wiki/Altstadt_%28Landshut%29) · [Foto](https://commons.wikimedia.org/wiki/File:Narrenbrunnen,_Landshut,_Alemania,_2024-03-31,_DD_33.jpg) |
 | Lörrach | Marktbrunnen aus Jurakalk † | [Lörracher Skulpturenweg](https://de.wikipedia.org/wiki/L%C3%B6rracher_Skulpturenweg) |
 | Malmö | Fem fontäner och ett klot † | [Gustav Adolfs torg, Malmö](https://sv.wikipedia.org/wiki/Gustav_Adolfs_torg,_Malm%C3%B6) |
 | Newport Beach | Iris Fountain † | [Fashion Island](https://en.wikipedia.org/wiki/Fashion_Island) |
-| Paderborn | Neptun am Dom † | [Paderborn](https://de.wikipedia.org/wiki/Paderborn) |
+| Paderborn | Neptun am Dom | [Paderborn](https://de.wikipedia.org/wiki/Paderborn) · [Foto](https://commons.wikimedia.org/wiki/File:Neptunbrunnen_Paderborn-2.jpg) |
 | Pfronten | Burgbrunnen auf Falkenstein † | [Liste der Baudenkmäler in Pfronten](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Pfronten) |
 | Prien am Chiemsee | Katharina am Markt | [Liste der Baudenkmäler in Prien am Chiemsee](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Prien_am_Chiemsee) |
 | Rastatt | Bernhardusbrunnen | [Bernhardusbrunnen](https://de.wikipedia.org/wiki/Bernhardusbrunnen) |
-| Rattenberg | Notburgabrunnen † | [Liste der denkmalgeschützten Objekte in Rattenberg (Tirol)](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Rattenberg_%28Tirol%29) |
+| Rattenberg | Notburgabrunnen | [Liste der denkmalgeschützten Objekte in Rattenberg (Tirol)](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Rattenberg_%28Tirol%29) · [Foto](https://commons.wikimedia.org/wiki/File:Rattenberg_-_Notburga-Brunnen_1.jpg) |
 | Rendsburg | Gerhard-Brunnen † | [Rendsburg](https://de.wikipedia.org/wiki/Rendsburg) |
 | Reutte (Österreich) | Florian am Kög | [Liste der denkmalgeschützten Objekte in Reutte](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Reutte) |
 | Rüdesheim | Säulenpumpe am Rhein | [Liste der Kulturdenkmäler in Rüdesheim am Rhein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_R%C3%BCdesheim_am_Rhein) |
 | Schneverdingen | Stadtbrunnen in der Heide † | [Schneverdingen](https://de.wikipedia.org/wiki/Schneverdingen) |
 | Seefeld in Tirol | Maria am Dorfplatz | [Liste der denkmalgeschützten Objekte in Seefeld in Tirol](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Seefeld_in_Tirol) |
 | Soest | Freiligrath-Brunnen † | [Soest](https://de.wikipedia.org/wiki/Soest) |
-| Soltau | Heiratsbrunnen † | [Soltau](https://de.wikipedia.org/wiki/Soltau) |
+| Soltau | Heiratsbrunnen | [Soltau](https://de.wikipedia.org/wiki/Soltau) · [Foto](https://commons.wikimedia.org/wiki/File:Soltau_-_Hagen_-_Heiratsbrunnen_03_ies.jpg) |
 | Speyer | Brezelbrunnen | [Liste der Kulturdenkmäler in Speyer](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Speyer) |
-| Timmendorfer Strand | Seepferdchenbrunnen † | [Timmendorfer Strand](https://de.wikipedia.org/wiki/Timmendorfer_Strand) |
+| Timmendorfer Strand | Seepferdchenbrunnen | [Timmendorfer Strand](https://de.wikipedia.org/wiki/Timmendorfer_Strand) · [Foto](https://commons.wikimedia.org/wiki/File:Seepferdchen-Brunnen_Timmendorfer_Strand.jpg) |
 | Traben-Trarbach | Ziehbrunnen von 1754 | [Liste der Kulturdenkmäler in Traben-Trarbach](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Traben-Trarbach) |
 | Uelzen | Friedrich-Ebert-Brunnen † | [Uelzen](https://de.wikipedia.org/wiki/Uelzen) |
 | Ulrichstein | Dorfbrunnen bei den Linden | [Ulrichstein](https://de.wikipedia.org/wiki/Ulrichstein) |
@@ -380,11 +389,11 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 
 ## Zweite Recherche
 
-Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücken zeigt die Fassung von 1602 mit den zwei Schilden. In Amman ist das Nymphäum als funktionierender Brunnen zu sehen. Vom Original sind heute nur Teile erhalten. Anaheim greift die farbigen Wasserreihen auf. Die Spielmodelle vereinfachen die Figurengruppen und den Verlauf der Strahlen. Wo nur ein Motiv überliefert ist, etwa bei der Fontäne im Breiavatnet, ist der übrige Aufbau frei gestaltet.
+Diese 60 Vorbilder ersetzen frühere freie Entwürfe. In Amman ist das Nymphäum als funktionierender Brunnen zu sehen. Vom Original sind heute nur Teile erhalten. Anaheim greift die farbigen Wasserreihen auf. Die Spielmodelle vereinfachen die Figurengruppen und den Verlauf der Strahlen. Wo nur ein Motiv überliefert ist, etwa bei der Fontäne im Breiavatnet, ist der übrige Aufbau frei gestaltet.
 
 | Ort | Name im Spiel | Vorlage |
 | --- | --- | --- |
-| Amman | Nymphäum von Philadelphia † | [Nymphaeum (Amman)](https://en.wikipedia.org/wiki/Nymphaeum_%28Amman%29) |
+| Amman | Nymphäum von Philadelphia | [Nymphaeum (Amman)](https://en.wikipedia.org/wiki/Nymphaeum_%28Amman%29) · [Foto](https://commons.wikimedia.org/wiki/File:Model_of_the_Nymphaeum_in_Amman,_2024.jpg) |
 | Anaheim | Farben der Lagune † | [World of Color](https://en.wikipedia.org/wiki/World_of_Color) |
 | Arles | Fontaine de l’Obélisque | [Obélisque d'Arles](https://en.wikipedia.org/wiki/Ob%C3%A9lisque_d'Arles) |
 | Aschaffenburg | Ziehbrunnen im Dörfchen | [Liste der Baudenkmäler in Aschaffenburg](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Aschaffenburg) |
@@ -432,7 +441,7 @@ Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücke
 | Prag | Kohlova kašna | [Kohlova kašna](https://cs.wikipedia.org/wiki/Kohlova_ka%C5%A1na) |
 | Regensburg | Justitiabrunnen am Haidplatz | [Justitiabrunnen (Regensburg)](https://de.wikipedia.org/wiki/Justitiabrunnen_%28Regensburg%29) |
 | Rotterdam | Hofpleinfontein | [Hofpleinfontein](https://nl.wikipedia.org/wiki/Hofpleinfontein) |
-| Saarbrücken | Marktbrunnen von 1602 † | [St. Johanner Markt](https://de.wikipedia.org/wiki/St._Johanner_Markt) |
+| Saarbrücken | Marktbrunnen St. Johann | [St. Johanner Markt](https://de.wikipedia.org/wiki/St._Johanner_Markt) · [Foto](https://commons.wikimedia.org/wiki/File:Marktbrunnen_St._Johanner_Markt_Saarbruecken.jpg) · [Regionalverband Saarbrücken](https://www.regionalverband-saarbruecken.de/fileadmin/RVSBR/Kultur_Tourismus/Downloads/F%C3%BChrungen_Saarbr%C3%BCcker_Schloss/StengelProm_2019_EN.pdf) |
 | Schweinfurt | Rossbändiger-Brunnen | [Denkmäler und Brunnen in Schweinfurt](https://de.wikipedia.org/wiki/Denkm%C3%A4ler_und_Brunnen_in_Schweinfurt) |
 | Schwetzingen | Arionbrunnen | [Schloss Schwetzingen](https://de.wikipedia.org/wiki/Schloss_Schwetzingen) |
 | Stade | Fischerbrunnen | [Stade](https://de.wikipedia.org/wiki/Stade) |

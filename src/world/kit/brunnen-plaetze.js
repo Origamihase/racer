@@ -9,27 +9,16 @@ const STOCK = {
   kelchtrog: [2.16, 8, 0.83, 2.14, 0.48, 2, 1.73],
   weinmarkt: [2.28, 8, 0.61, 2.58, 0.46, 4, 1.59],
   johannis: [1.71, 6, 0.56, 1.52, 0.41, 2, 1.41],
-  aehren: [2.24, 10, 0.58, 1.72, 0.42, 3, 1.91],
   medaillon: [2.84, 8, 0.71, 2.71, 0.67, 4, 1.97],
-  schellen: [2.94, 12, 0.48, 1.58, 0.53, 6, 1.91],
   alaaf: [3.23, 0, 0.53, 1.68, 0.64, 5, 1.91],
-  halskrause: [2.46, 6, 0.8, 2.31, 0.64, 3, 1.67],
   kunz: [2.12, 8, 0.43, 1.39, 0.71, 2, 2.06],
-  dom: [3.12, 0, 0.44, 1.47, 0.67, 0, 2.14],
   bug: [2.75, 0, 0.56, 1.77, 0.51, 2, 1.74],
-  schwan: [2.24, 0, 0.41, 0.61, 0.8, 0, 1.91],
-  flosse: [2.66, 0, 0.48, 0.92, 0.59, 0, 2.66],
   loeschen: [1.93, 8, 0.63, 1.41, 0.71, 2, 1.64],
   dichter: [1.91, 4, 0.51, 1.53, 0.51, 1, 1.6],
   urkunde: [2.69, 8, 0.57, 2.01, 0.68, 4, 1.91],
-  grossherzog: [2.72, 0, 0.56, 2.71, 0.67, 2, 1.21],
-  orberrad: [2.44, 6, 0.77, 1.74, 0.54, 4, 1.21],
   verband: [2.57, 0, 0.46, 1.16, 0.79, 2, 1.62],
-  sturz: [2.37, 0, 0.45, 0.48, 0.61, 0, 2.46],
-  heirat: [2.26, 0, 0.45, 0.63, 0.82, 0, 1.81],
   heide: [2.5, 0, 0.52, 1.14, 0.63, 4, 1.43],
   banner: [2.41, 8, 0.81, 2.45, 0.53, 4, 1.53],
-  schilde: [2.29, 6, 0.66, 2.73, 0.72, 3, 1.81],
   andreaskreuz: [1.71, 8, 0.61, 2.01, 0.38, 4, 1.24],
   gitter: [2.68, 8, 0.64, 2.71, 0.52, 4, 1.65],
   barbara: [2.02, 8, 0.63, 1.72, 0.54, 2, 1.48],
@@ -87,7 +76,6 @@ function markt(b, pass, rnd) {
     kreis(8, fuss * 0.83, (x, z) => F.cyl(x, wy, z, 0.081, 0.077, h - wy - 0.08, SAND));
   }
   if (typ === 'dichter') F.box(0.038, h + 0.48, 0.44, 0.051, 0.55, 0.031, PAL.red);
-  if (typ === 'schellen') kreis(12, r - 0.11, (x, z) => F.ball(x, wy + 0.19, z, 0.113, CITY.gold), Math.PI / 12);
   if (typ === 'medaillon') {
     F.ball(0, 2.01, 0.49, 0.33, CITY.gold, { sz: 0.25 });
     F.ball(0, 2.06, 0.57, 0.135, STONE);
@@ -108,8 +96,6 @@ function markt(b, pass, rnd) {
     F.rod([0, wy, 0.57], [0, h + 0.24, 1.51], 0.11, CITY.woodDark);
   }
   if (typ === 'heide') kreis(16, 2.39, (x, z, a) => figureAt(b, x, wy + 0.1, z, a, 0.34));
-  if (typ === 'dom' || typ === 'flosse') kreis(typ === 'dom' ? 12 : 7, r - 0.48, (x, z) => bogenduese(b, x, z, wy, [-0.57 * x, 4.65, -0.57 * z]));
-  if (typ === 'sturz' || typ === 'schwan' || typ === 'heirat') kreis(typ === 'sturz' ? 15 : typ === 'schwan' ? 9 : 11, 1.61, (x, z, a, i) => duese(b, x, z, wy, 0.19 + (i % 3) * 0.16, rnd, 0.035));
   kreis(aus, 0, (x, z, a) => {
     const y = Math.min(wy + 0.65, h - 0.21);
     const speier = ['banner', 'vierroehren', 'gitter', 'simson', 'barbara'].includes(typ);
@@ -118,7 +104,7 @@ function markt(b, pass, rnd) {
     const oben = typ === 'horn' || typ === 'ludwig';
     spout(b, a, ra, oben ? h - 0.22 : y, oben ? wy + 0.56 + (typ === 'horn' ? 0.36 : 0.6) : wy, { len: oben ? 0.21 : 0.38, v: oben ? 0.74 : Math.min(r * 0.74, (r * (n ? Math.cos(Math.PI / n) : 1) - ra - 0.72) * 2.36), col: speier ? PATINA : IRON });
   }, typ === 'bug' ? Math.PI / 2 : 0);
-  const a = typ === 'horn' ? 0.42 : typ === 'schwan' ? 0.94 : typ === 'flosse' ? -0.31 : 0;
+  const a = typ === 'horn' ? 0.42 : 0;
   figureAt(b, 0, h, typ === 'bug' ? 0.81 : 0, a, figurH);
   return [wy, h + figurH * 1.37];
 }

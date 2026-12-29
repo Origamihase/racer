@@ -172,7 +172,7 @@ export const ORTSBRUNNEN = {
   'Rüdersdorf bei Berlin': { name: 'Kronenachteck', kinds: ['fountainStar'], fig: 'rosette', stone: 'weiss', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'rund', e: 8, r: 2.44, h: 2.19, n: 4, krone: true } },
   'Sankt Tönis': { name: 'Maart-Pomp', kinds: ['fountainPump'], fig: 'rohr', stone: 'grau', mat: 'dunkel', extra: 'ortsmodell', stoff: 'Edelstahl', bau: { typ: 'trink', dach: true } },
   'Santo Domingo Este': { name: 'Dos fuentes', kinds: ['fountainGrand'], fig: 'rosette', stone: 'muschel', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'paarfontaenen' } },
-  'Scharbeutz': { name: 'Ostseeplatz-Brunnen', kinds: ['fountainRing'], fig: 'fisch', stone: 'blaustein', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'stock', r: 2.41, e: 0, h: 1.46, f: 1.25, n: 5, rund: true } },
+  'Scharbeutz': { name: 'Ostseeplatz-Brunnen', kinds: ['fountainObelisk'], fig: null, stone: 'basalt', extra: 'ortsmodell', bau: { typ: 'original' } },
   'Schlitz': { name: 'Bornschorsch', kinds: ['fountainMarket'], fig: 'georg', stone: 'muschel', mat: 'rotstein', extra: 'ortsmodell', bau: { typ: 'original' } },
   'Schlüchtern': { name: 'Distelrasen-Brunnen', kinds: ['fountainTrough'], fig: 'rohr', stone: 'rot', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'wand', motiv: 'quader' } },
   'Schriesheim': { name: 'Weinlese', kinds: ['fountainMarket'], fig: 'winzer', stone: 'rot', mat: 'stein', extra: 'ortsmodell', bau: { typ: 'lese' } },

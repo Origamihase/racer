@@ -1012,8 +1012,8 @@ export const GESCHICHTEN = {
   },
   'Scharbeutz': {
     mega: ['Moin vom Ostseeplatz!', 'Hallo, Ostseeplatz-Brunnen!'],
-    chat: ['Ein Fisch im Kreis der Bögen'],
-    omi: ['Der Fisch steht über den fünf Rohren. Für einen Sprung ins Meer ist es zu weit.'],
+    chat: ['Drei Klingen aus Stein'],
+    omi: ['Drei schmale Steine, und jeder biegt sich ein wenig. Das muss der Wind von der Ostsee sein.'],
     fakt: 'Der Brunnen am Ostseeplatz in Scharbeutz liegt nahe der Promenade.',
   },
   'Schlitz': {

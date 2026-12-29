@@ -18,7 +18,7 @@ export function trog(b, x, z, w, d, y, farbe = STONE) {
 function lauf(b, pass) {
   const typ = pass.extra;
   const F = b.F;
-  const wy = typ === 'bruecke' ? 0.69 : typ === 'pilgrim' ? 0.52 : 0.59;
+  const wy = typ === 'pilgrim' ? 0.52 : 0.59;
   if (typ === 'feldstein') {
     // Die Seiten des Granittrogs laufen an beiden Enden in Halbkreisen aus.
     const r = 0.71;
@@ -52,22 +52,12 @@ function lauf(b, pass) {
     b.at(0, 0, -1.16, 0, () => spout(b, 0, 0.06, 1.93, 1.49, { len: 0.51, v: 0.92 }));
     return [1.49, 2.01];
   }
-  if (typ === 'esche') {
-    figureAt(b, 0, 0.08, 0, 0, 2.89);
-    for (const k of [-1, 1]) {
-      trog(b, k * 1.28, 0, 1.64, 0.96, wy);
-      spout(b, k * Math.PI / 2, 0.17, 1.17, wy, { len: 0.61, v: 1.21 });
-    }
-    return [wy, 3.19];
-  }
   const holz = typ === 'pilgrim';
   trog(b, 0, 0, holz ? 3.36 : 4.12, holz ? 0.86 : 1.41, wy, holz ? CITY.wood : STONE);
-  if (typ === 'bruecke' || typ === 'jurakalk') {
-    const h = typ === 'bruecke' ? 1.88 : 0.53;
-    if (h > wy) sockel(b, 0, 0, h, 0.46, 8);
-    figureAt(b, 0, h, 0, 0, h > wy ? 1.43 : 1.57);
-    for (const k of [-1, 1]) spout(b, k * Math.PI / 2, h > wy ? 0.32 : 0.16, 1.28, wy, { len: 0.38, v: 1.41 });
-    return [wy, h + 1.82];
+  if (typ === 'jurakalk') {
+    figureAt(b, 0, 0.53, 0, 0, 1.57);
+    for (const k of [-1, 1]) spout(b, k * Math.PI / 2, 0.16, 1.28, wy, { len: 0.38, v: 1.41 });
+    return [wy, 2.35];
   }
   if (holz) {
     for (const k of [-1, 1]) for (const x of [0.83, 1.33]) F.box(x * k, 0.14, 0, 0.057, 0.59, 0.91, IRON);
@@ -183,35 +173,6 @@ function ecken(b, pass) {
   return [wy, doppel ? 1.97 : 2.54];
 }
 
-function pavillon(b, pass) {
-  const F = b.F;
-  const alt = pass.extra === 'kurpark';
-  const n = alt ? 8 : 6;
-  const r = alt ? 2.38 : 2.07;
-  const a0 = Math.PI / n + (alt ? 0 : 0.23);
-  const wy = 0.73;
-  kreis(n, r, (x, z) => {
-    F.lathe(x, 0.09, z, [[0.21, 0], [0.21, 0.22], [0.14, 0.31], [0.14, 2.46], [0.22, 2.52], [0.22, 2.64]], alt ? STONE : PAL.steel, { seg: 10 });
-  }, a0);
-  b.dach(() => F.lathe(0, 2.68, 0, [[r + 0.4, 0], [r + 0.39, 0.18], [r + 0.17, 0.21], [0.23, alt ? 1.34 : 0.39]], alt ? CITY.slate : PAL.conifer[0], { seg: n, a0, bottom: true, facet: true }));
-  if (alt) F.ball(0, 4.1, 0, 0.21, CITY.gold);
-  if (alt) {
-    becken(b, 1.45, wy, n);
-    sockel(b, 0, 0, 1.07, 0.24);
-    figureAt(b, 0, 1.07, 0, 0, 0.46);
-    kreis(4, 0, (x, z, a) => spout(b, a, 0.18, 1.02, wy, { len: 0.21, v: 1.35 }));
-  } else {
-    trog(b, 0, 0, 2.8, 1.09, wy);
-    for (const x of [-0.67, 0.67]) {
-      F.cyl(x, wy, -0.39, 0.049, 0.042, 0.79, IRON);
-      b.at(x, 0, -0.39, 0, () => spout(b, 0, 0.07, 1.51, wy, { len: 0.24, v: 0.36 }));
-      F.cyl(x, wy - 0.16, 0.08, 0.18, 0.18, 0.18, STONE);
-      figureAt(b, x, wy + 0.02, 0.08, 0, 0.31);
-    }
-  }
-  return [wy, alt ? 4.37 : 3.19];
-}
-
 function trinken(b) {
   const F = b.F;
   F.lathe(0, 0, 0, [[0.43, 0.09], [0.43, 0.24], [0.22, 0.32], [0.21, 0.78], [0.68, 0.93], [0.68, 1.09], [0.51, 1.09], [0.41, 0.97]], STONE, { seg: 24 });
@@ -223,8 +184,8 @@ function trinken(b) {
 }
 
 export const QUELLEN = {
-  taufe: lauf, feldstein: lauf, pyramidenkopf: lauf, pilgrim: lauf, esche: lauf, bruecke: lauf, jurakalk: lauf, heilquelle: lauf,
+  taufe: lauf, feldstein: lauf, pyramidenkopf: lauf, pilgrim: lauf, jurakalk: lauf, heilquelle: lauf,
   eisen: pumpe, rhein: pumpe, linden: pumpe,
   bruchstein: schacht, sprueche: schacht, burgmauer: schacht, siedler: schacht, kirchgasse: schacht,
-  alteLiebe: ecken, eisenplatten: ecken, kurpark: pavillon, ausschank: pavillon, trinken,
+  alteLiebe: ecken, eisenplatten: ecken, trinken,
 };
