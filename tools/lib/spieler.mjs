@@ -50,7 +50,17 @@ export function spieler([typ, keim]) {
       S.buch.push([Math.round(S.t), 'Neustart', `${S.guthaben} € + ${g.interim().money} € = ${save.wallet} €`]);
     }
     S.guthaben = save.wallet;
+    S.gebucht = null;
     return starte.call(g, save);
+  };
+  /** Der Stream ist zu Ende und gebucht: stimmt das Guthaben? Gleich im nächsten Bild, denn im Abspann führt ein Knopf in den Shop. */
+  const abrechnung = () => {
+    const o = g.over;
+    if (S.guthaben === null || S.gebucht === o || !o?.booked) return;
+    S.gebucht = o;
+    const soll = Math.round((S.guthaben + o.money) * 100) / 100;
+    if (Math.abs(soll - M.save.wallet) > 0.011) mangel('Geld', `Der Stream endete (${o.reason}) mit ${o.money} €, am Guthaben stehen ${M.save.wallet} € statt ${soll} €`);
+    S.buch.push([Math.round(S.t), 'Stream zu Ende', `(${o.reason}) ${o.money} €, Guthaben ${M.save.wallet} €`]);
   };
 
   // --- Ohren und Augen: jede Zeile im Chat, jeder Hinweis und jeder gesprochene Satz, zum Lesen und auf kaputte Stellen geprüft
@@ -310,7 +320,9 @@ export function spieler([typ, keim]) {
       zaehle('Zustand ' + stand);
     }
     const R = M.renderer.info;
-    for (const [k, v] of Object.entries({ geometrien: R.memory.geometries, texturen: R.memory.textures, programme: R.programs?.length ?? 0, knoten: document.getElementsByTagName('*').length })) S.hoch[k] = Math.max(S.hoch[k] || 0, v);
+    // (ohne den Inhalt der Menüs: Der Shop allein hat über tausend Elemente, wächst aber nicht)
+    const knoten = document.getElementsByTagName('*').length - document.querySelectorAll('.screen *').length;
+    for (const [k, v] of Object.entries({ geometrien: R.memory.geometries, texturen: R.memory.textures, programme: R.programs?.length ?? 0, knoten })) S.hoch[k] = Math.max(S.hoch[k] || 0, v);
   }
 
   let takt = 0;
@@ -318,6 +330,7 @@ export function spieler([typ, keim]) {
   S.vor = (dt) => {
     S.t += dt;
     for (const [code, bis] of S.unten) if (S.t >= bis) lass(code);
+    abrechnung();
     if (M.menus.open) {
       for (const c of ['ArrowUp', 'ArrowDown']) lass(c);
       menue(dt);

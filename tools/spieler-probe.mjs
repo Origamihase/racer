@@ -90,8 +90,7 @@ async function spiele(name) {
     for (const m of r.maengel) rot.push(`${m.art} (${m.t} s, ${m.wo}): ${m.text}`);
     return r;
   };
-  const konto = () => s.ev(() => ({ wallet: __MA.save.wallet, kasse: __MA.game.money, laeuft: __MA.game.running && !__MA.game.over, vorher: window.__SPIELER.guthaben, state: __MA.state, over: __MA.game.over ? { money: __MA.game.over.money, grund: __MA.game.over.reason, booked: !!__MA.game.over.booked } : null, interim: __MA.game.running ? __MA.game.interim().money : 0 }));
-  let abgerechnet = false; // der Stream, dessen Abrechnung gerade steht, ist geprüft
+  const konto = () => s.ev(() => ({ wallet: __MA.save.wallet, kasse: __MA.game.money || 0, laeuft: __MA.game.running && !__MA.game.over, state: __MA.state }));
   let naechstesNeu = NEU * 60;
   await einziehen(KEIM * 1000 + 1);
   for (let t = 0; t < MINUTEN * 60; ) {
@@ -122,13 +121,6 @@ async function spiele(name) {
     }
     await abholen();
     const k = await konto();
-    if (k.laeuft) abgerechnet = false;
-    if (!k.laeuft && k.over?.booked && k.vorher !== null && !abgerechnet) {
-      const soll = Math.round((k.vorher + k.over.money) * 100) / 100;
-      if (Math.abs(soll - k.wallet) > 0.011) rot.push(`${t} s: Der Stream endete (${k.over.grund}) mit ${k.over.money} €, am Guthaben stehen ${k.wallet} € statt ${soll} €`);
-      buch.push(`${uhr(t)}  Stream zu Ende (${k.over.grund}): ${k.over.money} €, Guthaben ${k.wallet} €`);
-      abgerechnet = true;
-    }
     if (t === 1800) knoten = hoch.knoten;
     if (t % 600 === 0) ablegen();
     if (t % 600 === 0) console.log(`  ${typ.name}, Minute ${t / 60}: ${r.state}, ${r.km.toFixed(1)} km, Guthaben ${k.wallet} €, Kasse ${Math.round(k.kasse * 100) / 100} €, bis ${hoch.geometrien} Geometrien, ${hoch.texturen} Texturen, ${hoch.knoten} Elemente (${Math.round((Date.now() - t0) / 1000)} s)`);
@@ -150,7 +142,6 @@ async function spiele(name) {
       if (nach.visits < vor.visits) rot.push(`${t} s: nach dem Neuladen nur noch ${nach.visits} statt ${vor.visits} besuchte Orte`);
       buch.push(`${uhr(t)}  neu geladen: ${vor.wallet} € + ${vor.offen} € = ${nach.wallet} €`);
       if (nach.offen) rot.push(`${t} s: nach dem Neuladen steht der alte Stream noch offen`);
-      abgerechnet = false;
     }
     if (rot.length > 12 || s.fehler.length > 40) break;
   }
