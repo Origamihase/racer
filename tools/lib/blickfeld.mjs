@@ -1,7 +1,7 @@
 // Was eine Kamera nicht sehen kann, zeichnet sie nicht (src/world/blickfeld.js). Ob dabei nie etwas fehlt, sieht man nur am
 // Bild: Denselben Stand einmal so zeichnen und einmal mit allem, dann jedes Zielbild der Welt Punkt für Punkt vergleichen
 // (Welt, Rückspiegel, Seitenfenster, Facecam, Rückfahrkamera; Halb-Fließkomma, vor der Komposition).
-// Läuft in der Seite (tools/welt-probe.mjs, Prüfung 11): s.ev(blickVergleich, mitFacecam).
+// Läuft in der Seite (tools/welt-probe.mjs --facecam, Prüfung 11): s.ev(blickVergleich, mitFacecam).
 
 /** { ziele: [[Breite, Höhe], …], weg, gefragt, anders: [{ breite, hoehe, punkte, wo: [x, y] }], schuld: [Name des Netzes, …] } */
 export function blickVergleich(mitFacecam) {
@@ -41,13 +41,14 @@ export function blickVergleich(mitFacecam) {
     }
     return anders;
   };
-  __MA.blickfeld = false;
-  const alles = zeichne();
-  __MA.blickfeld = true;
-  zeichne(); // (was sich seit dem letzten Bild geändert hat, geht einmal durch)
+  // (zuerst weglassen: Was seit dem letzten Bild neu ist, geht dabei einmal durch, danach zählt es)
+  zeichne();
   __MA.blickZahl; // eslint-disable-line no-unused-expressions -- setzt den Zähler zurück
   const ohne = zeichne();
   const { weg, gefragt } = __MA.blickZahl;
+  __MA.blickfeld = false;
+  const alles = zeichne();
+  __MA.blickfeld = true;
   const anders = vergleiche(alles, ohne);
   const schuld = [];
   if (anders.length) {
@@ -70,4 +71,63 @@ export function blickVergleich(mitFacecam) {
     for (const o of netze) schuld.push(`${o.name || o.type} in ${o.parent?.name || 'einer Gruppe'}`);
   }
   return { ziele: ohne.map((z) => [z.breite, z.hoehe]), weg, gefragt, anders, schuld };
+}
+
+/**
+ * Dasselbe für die Reihenfolge am Bildschirm: Seit dem 29.12.2026 zeichnet das Cockpit zuerst und das Weltbild füllt, was es
+ * frei lässt (main/bild.js renderCockpit). Hier derselbe Stand noch einmal in der Reihenfolge von vorher, das Weltbild zuerst
+ * auf dem ganzen Schirm und das Cockpit darüber: { punkte, breite, hoehe, wo }, 0 Punkte dürfen abweichen.
+ */
+export function rangVergleich() {
+  const R = __MA.renderer;
+  const T = __MA.THREE;
+  const gl = R.getContext();
+  const innen = __MA.cockpit.scene;
+  const lies = () => {
+    __MA.redraw();
+    R.setRenderTarget(null);
+    const [breite, hoehe] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
+    const daten = new Uint8Array(breite * hoehe * 4);
+    gl.readPixels(0, 0, breite, hoehe, gl.RGBA, gl.UNSIGNED_BYTE, daten);
+    return { breite, hoehe, daten };
+  };
+  lies();
+  const neu = lies();
+  const weltbild = innen.getObjectByName('Weltbild');
+  // (neue Teile von three.js würfeln ihre Kennung: nicht aus der Zufallsfolge des Spiels)
+  const wurf = Math.random;
+  Math.random = () => 0.5;
+  const zuerst = new T.Scene();
+  zuerst.add(new T.Mesh(weltbild.geometry, weltbild.material));
+  zuerst.children[0].frustumCulled = false;
+  const kamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  Math.random = wurf;
+  const zeichne = R.render;
+  let mal = 0;
+  R.render = function (szene, cam) {
+    if (szene !== innen) return zeichne.call(R, szene, cam);
+    mal++;
+    weltbild.visible = false;
+    const klar = R.autoClear;
+    zeichne.call(R, zuerst, kamera);
+    R.autoClear = false;
+    R.clearDepth();
+    zeichne.call(R, szene, cam);
+    R.autoClear = klar;
+    weltbild.visible = true;
+  };
+  let alt;
+  try {
+    alt = lies();
+  } finally {
+    R.render = zeichne;
+  }
+  let punkte = 0;
+  let wo = null;
+  for (let p = 0; p < alt.daten.length; p += 4) {
+    if (alt.daten[p] === neu.daten[p] && alt.daten[p + 1] === neu.daten[p + 1] && alt.daten[p + 2] === neu.daten[p + 2]) continue;
+    punkte++;
+    wo ??= [(p / 4) % alt.breite, alt.hoehe - 1 - Math.floor(p / 4 / alt.breite)];
+  }
+  return { punkte, wo, mal, breite: alt.breite, hoehe: alt.hoehe };
 }

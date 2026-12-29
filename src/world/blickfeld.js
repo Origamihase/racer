@@ -29,6 +29,7 @@ let an = true;
 export function setBlickfeld(on) {
   an = !!on;
 }
+export const blickfeldAn = () => an;
 /** Zähler (?debug: __MA.blickZahl): gefragte und weggelassene Netze, gerechnete Hüllkugeln, seit dem letzten Abruf. */
 export const blickZahl = { gefragt: 0, weg: 0, kugeln: 0 };
 
