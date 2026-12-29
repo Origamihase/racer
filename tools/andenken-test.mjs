@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
-import { ANDENKEN } from '../src/data-andenken.js';
+import { ANDENKEN, andenkenAm } from '../src/data-andenken.js';
+import { ANDENKEN_WECHSEL } from '../src/data-andenken-wechsel.js';
 
 installDom();
 const THREE = await import('three');
@@ -17,26 +18,41 @@ const { linksIn } = await import('../src/map/linksverkehr.js');
 
 const stadt = new Towns(new THREE.Group());
 const K = stadt.kit;
-const namen = new Set(Object.values(ANDENKEN).map((a) => a.name));
-// jeder Ort hat sein eigenes Stück, und es werden nicht weniger
-assert.equal(namen.size, Object.keys(ANDENKEN).length);
-assert(namen.size >= 53);
+// Große Städte haben zwei Stücke, die sich von Stream zu Stream abwechseln: [Ort, Stück, Nummer des Streams]
+const alle = [ANDENKEN, ANDENKEN_WECHSEL].flatMap((liste, nr) => Object.entries(liste).map(([ort, stueck]) => [ort, stueck, nr]));
+const namen = new Set(alle.map(([, a]) => a.name));
+// jeder Ort hat seine eigenen Stücke, und es werden nicht weniger
+assert.equal(namen.size, alle.length);
+assert(Object.keys(ANDENKEN).length >= 53 && Object.keys(ANDENKEN_WECHSEL).length >= 26);
+for (const [ort, zweites] of Object.entries(ANDENKEN_WECHSEL)) {
+  assert(ANDENKEN[ort], ort + ' hat ein zweites Stück, aber kein erstes');
+  assert.deepEqual([undefined, 0, 1, 2, 3].map((nr) => andenkenAm(ort, nr)), [ANDENKEN[ort], ANDENKEN[ort], zweites, ANDENKEN[ort], zweites], ort + ' wechselt nicht');
+}
+assert.equal(andenkenAm('Gifhorn', 1), ANDENKEN.Gifhorn, 'ohne zweites Stück bleibt das erste');
+assert.equal(andenkenAm('Entenhausen', 1), undefined);
+// Der Weg der Nummer: Spielstand (abgerechnete Streams), Spiel, Orte der Welt. Sie muss vor dem Bau der Orte stehen.
+const quelle = (datei) => readFileSync(new URL('../src/' + datei, import.meta.url), 'utf8');
+assert(quelle('game/game.js').includes('this.streamNr = save.stats?.runs || 0;'), 'Das Spiel zählt die Streams nicht mit');
+const fahrt = quelle('main/fahrt.js').split('export function xxlStart')[1];
+const nummer = fahrt.indexOf('xxl.towns.streamNr = title ? 0 : game.streamNr;');
+assert(nummer > 0 && nummer < fahrt.indexOf('xxl.reset('), 'Die Orte kennen den Stream erst nach ihrem Bau');
 const funde = (ort) => ort.plan.items.filter((i) => namen.has(i.name));
 const fehler = [];
 // Beim Bauen in Teilen: „node tools/andenken-test.mjs 2/4“ nimmt jeden vierten Ort. Ohne Angabe kommen alle dran.
 const [teil, von] = (process.argv[2] ?? '1/1').split('/').map(Number);
 assert(teil >= 1 && teil <= von);
-const orte = Object.entries(ANDENKEN).filter((_, i) => i % von === teil - 1);
+const orte = alle.filter((_, i) => i % von === teil - 1);
 // Vorbeifahren, Rückfahrt und zweiter Besuch hängen nicht am Ort: Den ganzen Ablauf fährt nur jeder achte (alle dauerten 200 s, #536).
-const ganz = new Set(orte.filter(([ort], i) => i % 8 === 0 || ['Berlin', 'Graz', 'Gifhorn', 'Augsburg'].includes(ort)).map(([ort]) => ort));
-for (const [ort, { name, satz }] of orte) {
+const ganz = new Set(orte.filter(([ort], i) => i % 8 === 0 || ['Berlin', 'Graz', 'Gifhorn', 'Augsburg'].includes(ort)).map(([, a]) => a.name));
+for (const [ort, { name, satz }, nr] of orte) {
   for (const monat of [7, 12]) {
     const ms = +new Date(2026, monat - 1, monat === 7 ? 13 : 20, 12);
     stelleTag(ms);
     stadt.reset();
     stadt.marktzeit = marktzeit(ms);
+    stadt.streamNr = nr;
     try {
-      if (ganz.has(ort)) vorbeifahren(stadt, ort, 1000);
+      if (ganz.has(name)) vorbeifahren(stadt, ort, 1000);
       const an = anfahrt(stadt, ort, 4000);
       const { sec, plan } = an;
       const [it] = funde(an);
@@ -44,7 +60,7 @@ for (const [ort, { name, satz }] of orte) {
       assert.equal(funde(an).length, 1);
       const alt = townPlan(K, sec, stadt.marktzeit);
       assert.deepEqual(plan.markt, alt.markt, 'Einkauf und Parkbucht');
-      if (ort !== 'Berlin') {
+      if (name !== 'benchSofa') {
         const [links, rechts, hinten, vorn] = aabb(it.fp);
         assert(links >= STREET.curbR && rechts < STREET.curbR + 2.45 && vorn - hinten < 2.4, 'Abstand zum Bordstein');
         assert(-it.z < plan.fountains[0].u - 8 && -it.z > plan.fountains[0].u - 15, 'in Fahrtrichtung vor dem Brunnen');
@@ -67,7 +83,7 @@ for (const [ort, { name, satz }] of orte) {
       const chat = [];
       const tr = { section: sec };
       let aktuell;
-      const g = { world: { trip: () => tr, town: () => aktuell }, ortUsed: new Set(), chat: (text, wer) => chat.push({ text, wer }) };
+      const g = { streamNr: nr, world: { trip: () => tr, town: () => aktuell }, ortUsed: new Set(), chat: (text, wer) => chat.push({ text, wer }) };
       const bei = (meter) => {
         tr.s = sec.spotS - meter;
         StreamPart.prototype.andenkenChat.call(g);
@@ -83,13 +99,13 @@ for (const [ort, { name, satz }] of orte) {
       assert.equal(chat.length, 1, 'ein Satz bei Anfahrt, Stehen und Zurücksetzen');
       assert.equal(chat[0].text, satz);
       assert(chat[0].wer);
-      if (!ganz.has(ort)) continue;
+      if (!ganz.has(name)) continue;
       stadt.begin();
       stadt.sweep();
       assert.equal(funde(anfahrt(stadt, ort, 4000))[0]?.name, name, 'Rückfahrt nach Neuaufbau');
       assert.equal(funde(anfahrt(stadt, ort, 8000)).length, 0, 'zweiter Besuch');
     } catch (e) {
-      fehler.push(ort + ' ' + monat + ' ' + e.message.slice(0, 170) + ' ' + e.stack.match(/andenken-test.mjs:\d+/)?.[0]);
+      fehler.push(ort + ' ' + name + ' ' + monat + ' ' + e.message.slice(0, 170) + ' ' + e.stack.match(/andenken-test.mjs:\d+/)?.[0]);
     }
   }
 }
@@ -118,7 +134,7 @@ const kit = new URL('../src/world/kit/', import.meta.url);
 let zahlen = 0;
 // Im Linksverkehr zeichnet das Spiel die Welt gespiegelt. Gemalte Zeichen stehen dort nur richtig herum, wenn das Stück sie
 // seitenverkehrt malt (in Liverpool standen die Fragezeichen auf dem Zettel verkehrt herum, #536)
-const links = new Set(Object.keys(ANDENKEN).filter((ort) => linksIn(places.find((p) => p.name === ort)?.cc)).map((ort) => ANDENKEN[ort].name));
+const links = new Set(alle.filter(([ort]) => linksIn(places.find((p) => p.name === ort)?.cc)).map(([, a]) => a.name));
 assert(links.size >= 8, 'Stücke in Orten mit Linksverkehr: ' + links.size);
 let verkehrt = 0;
 for (const datei of readdirSync(kit).filter((d) => d.startsWith('ortsstuecke'))) {
@@ -156,4 +172,4 @@ for (const fern of [false, true]) {
 stadt.reset();
 stelleTag(null);
 assert.deepEqual(fehler, []);
-console.log('✓', orte.length, 'Orte im Sommer und Advent, erste Anfahrt, Parkbucht, Grundfläche und Chat, davon', ganz.size, 'mit Vorbeifahrt, Rückfahrt und zweitem Besuch');
+console.log('✓', orte.length, 'Stücke im Sommer und Advent, erste Anfahrt, Parkbucht, Grundfläche und Chat, davon', ganz.size, 'mit Vorbeifahrt, Rückfahrt und zweitem Besuch');

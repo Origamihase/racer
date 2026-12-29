@@ -6,6 +6,7 @@ import { ANDENKEN_SUEDWEST } from './data-andenken-suedwest.js';
 import { ANDENKEN_KLEINORTE } from './data-andenken-kleinorte.js';
 import { ANDENKEN_KLEINORTE2 } from './data-andenken-kleinorte2.js';
 import { ANDENKEN_KLEINORTE3 } from './data-andenken-kleinorte3.js';
+import { ANDENKEN_WECHSEL } from './data-andenken-wechsel.js';
 
 // Kleine Fundstücke aus den Streams. 'name' ist das gebaute Stück im Ortsplan.
 // Erst beim Heranfahren an dieses Stück kommt der Satz im Chat (stream.js).
@@ -129,3 +130,9 @@ export const ANDENKEN = {
   ...ANDENKEN_KLEINORTE2,
   ...ANDENKEN_KLEINORTE3,
 };
+
+/**
+ * Welches Stück in diesem Stream am Platz steht. nr: wie viele Streams schon abgerechnet sind (Game.start). Große Städte haben zwei
+ * Stücke und zeigen sie abwechselnd, überall sonst bleibt es bei dem einen. Ohne Zufall: Kein Wurf verschiebt den übrigen Stream.
+ */
+export const andenkenAm = (ort, nr = 0) => (nr % 2 && ANDENKEN_WECHSEL[ort]) || ANDENKEN[ort];

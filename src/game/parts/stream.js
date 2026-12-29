@@ -1,7 +1,7 @@
 // Teil der Regie einer Fahrt (Game, game.js): Zuschauer, Spenden und Chat: Zufriedenheit, Trödeladam, Sammelaktionen,
 // Crew, „5 Cent, wenn du …“, Jobs.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { ANDENKEN } from '../../data-andenken.js';
+import { andenkenAm } from '../../data-andenken.js';
 import { ABBRUCH } from '../../data-memes.js';
 import { ABBRUCH_RULE } from '../memes.js';
 import { CHAT, CREW, CREW_LINES, viewerName, viewerNameAt, fillTemplate, fmtBetrag } from '../../data.js';
@@ -598,7 +598,7 @@ export class StreamPart {
     if (weg > 39 || weg < 0) return;
     const plan = this.world.town?.(sec)?.plan;
     if (!plan?.andenken) return;
-    const stueck = ANDENKEN[plan.place.key];
+    const stueck = andenkenAm(plan.place.key, this.streamNr);
     if (stueck?.name !== plan.andenken || this.ortUsed.has(stueck.satz)) return;
     this.ortUsed.add(stueck.satz);
     this.chat(stueck.satz, viewerNameAt(sec.place * 7919));
