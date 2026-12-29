@@ -25,8 +25,8 @@ function addHouse(name, kind, tints, p, extra) {
     kind,
     tints,
     far: true,
-    make: (b, lod, platz, platzLinks) => {
-      const info = house(b, { ...p, roofTint: true, platz, platzLinks });
+    make: (b, lod, platz, platzseiten) => {
+      const info = house(b, { ...p, roofTint: true, platz, platzseiten });
       if (extra) extra(b, info);
       return info;
     },
@@ -43,7 +43,7 @@ addHouse('timberHouse2', 'village', [WALLS[0], WALLS[6], WALLS[5]], { w: 10, d: 
 // --- Dorf: besondere Häuser ----------------------------------------------------------------------------------
 defs.farm = {
   kind: 'village', tints: [WALLS[6], WALLS[0], WALLS[1]], far: true,
-  make(b) {
+  make(b, lod, platz) {
     const { F, G } = b;
     const near = b.lod === 0;
     // Wohnhaus links, Hoftor in der Mauer, Scheune rechts
@@ -70,6 +70,11 @@ defs.farm = {
       b.at(0, 0, -bd / 2, Math.PI / 2, () => F.extrude([[-bd / 2, bh], [bd / 2, bh], [0, bh + rh]], -bw / 2 + 0.01, bw / 2 - 0.01, CITY.wood, { sides: false }));
       b.gable(0, bh, -bd / 2, bw, bd, rh, PAL.roof[4], { axis: 'x' });
       if (near) for (let x = -bw / 2 + 0.6; x < bw / 2 - 0.3; x += 0.6) G.rect(x, 0.5, 0.008, 0.035, bh - 0.5, CITY.woodDark);
+      // Zwei Fenster im hölzernen Vorbau an der freien Seite der Scheune.
+      if (platz) b.at(5.9, 0, -bd / 2, Math.PI / 2, () => {
+        F.box(0, 1.25, -0.22, 4.9, 1.95, 0.44, CITY.woodDark, { skip: 'k' });
+        for (const x of [-1.12, 1.12]) b.win(x, 1.58, 1.56, 1.23, { cross: 2, frame: PAL.frame, flat: true });
+      });
       // Scheunentor mit Kreuzstreben
       G.box(0, 0.2, 0.04, 3.9, 3.5, 0.08, PAL.frame, { skip: 'kb' });
       for (const s of [-1, 1]) {
@@ -679,7 +684,7 @@ defs.school = {
 
 defs.cinema = {
   kind: 'town', tints: tints(1, 4, 0, 2), far: true,
-  make(b, lod, platz, platzLinks) {
+  make(b, lod, platz, platzseiten) {
     const { T, F, G } = b;
     const near = b.lod === 0;
     const w = 12;
@@ -717,7 +722,7 @@ defs.cinema = {
         }
       }
       for (const y of [1.45, 6.85]) G.rect(0, y, 0.02, d - 0.5, 0.2, CITY.ink);
-    }, platzLinks ? 'l' : 'r');
+    }, platzseiten);
     // roter Teppich: Oberkante 1 cm über dem Gehweg (STREET.top 0,12). Genau auf Gehweghöhe zeichneten Teppich und
     // Gehweg um die Wette, er flimmerte (Michaels Testfahrt 16.12.2026)
     if (near) F.box(0, 0, 1.2, 5, 0.13, 2.4, PAL.red, { skip: 'b', k: 0.9 });
@@ -1209,8 +1214,8 @@ for (const [name, H0] of Object.entries(HOUSES)) {
       far: true,
       shop: defs[name].shop,
       region,
-      make: (b, lod, platz, platzLinks) => {
-        const info = regionalHouse(b, platz ? { ...p, platz, platzLinks } : p);
+      make: (b, lod, platz, platzseiten) => {
+        const info = regionalHouse(b, platz ? { ...p, platz, platzseiten } : p);
         if (H0.extra && !p.setback) H0.extra(b, info);
         // Baustoff statt Anstrich (Backstein, Schiefer, Sandstein, Holz): der Ort färbt ihn nicht in seine Palette
         return MATERIAL.has(r.tints) ? { ...info, material: true } : info;
@@ -1219,12 +1224,15 @@ for (const [name, H0] of Object.entries(HOUSES)) {
   }
 }
 
+defs['farm-platz'] = { ...defs.farm, statt: 'farm', make: (b, lod) => defs.farm.make(b, lod, true) };
+
 // Erst wenn am Platz gebraucht, baut das Kit die Fassung mit freier Stirnwand.
 // „statt“ erhält die Zufallsfolge des ursprünglichen Hauses auch bei früherem Vorbau.
 for (const [name, def] of Object.entries(defs)) {
   if (name !== 'cinema' && !HOUSES[name.split('@')[0]]?.p.terrace) continue;
-  for (const ende of ['-platz', '-kai']) {
-    defs[name + ende] = { ...def, statt: name, make: (b, lod) => def.make(b, lod, def.region ?? 'default', ende === '-kai') };
+  // Ein einzelnes Haus zwischen Brunneninsel und Durchblick steht auf beiden Seiten frei.
+  for (const [ende, seite] of [['-platz', 'r'], ['-kai', 'l'], ['-kai-platz', 'rl']]) {
+    defs[name + ende] = { ...def, statt: name, make: (b, lod) => def.make(b, lod, def.region ?? 'default', seite) };
   }
 }
 

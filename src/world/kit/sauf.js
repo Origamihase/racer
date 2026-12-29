@@ -39,7 +39,7 @@ export const saufHoehe = (art) => STREET.top + SAUF.y + SAUF.tafel[art] + SAUF.l
 const welche = (len) => (len < 400 ? ['bus'] : len < 1000 ? ['bus', 'riverains'] : ['bus', 'riverains', 'bus', 'riverains']);
 const touches = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
 const HAUS = new Set(['village', 'shop', 'town', 'city', 'region']);
-const HALT = new Set(['busStop', 'tramStop']);
+const HALT = new Set(['busStop', 'cityBusStop', 'tramStop']);
 /** Bäume, deren Krone tiefer hängt als das Schild. */
 const NIEDRIG = new Set(['treeObst']);
 // Von hier aus (Meter vor dem Schild) liest man es aus dem Wagen

@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { STECKBRIEFE as DE_E } from '../src/world/kit/steckbriefe-de.js';
 import { STECKBRIEFE as AUS_E } from '../src/world/kit/steckbriefe-ausland.js';
 import { checkEntry, LOOK_KEYS } from '../src/world/kit/steckbrief.js';
-import { profileOf } from '../src/world/kit/layout.js';
+import { installDom } from './lib/fakedom.mjs';
+import { profileOf, sizeOf } from '../src/world/kit/layout.js';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const places = JSON.parse(readFileSync(join(hier, 'map', 'netz.json'), 'utf8')).places;
@@ -72,6 +73,68 @@ for (const [key] of de) {
   zahl.set(k, [...(zahl.get(k) ?? []), key]);
 }
 for (const [k, ks] of zahl) if (ks.length > 12) fehler.push(`${ks.length} Orte mit ${k}: ${ks.join(', ')}`);
+
+// Haltestellen, Stand Dezember 2026. Straßen- und Stadtbahnen nach Stadt bzw. Netz:
+// https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems
+// Bad Godesberg gehört zur Stadtbahn Bonn (https://en.wikipedia.org/wiki/Bonn_Stadtbahn).
+// Barcelona, T4 bis Verdaguer im Eixample: https://www.barcelona.cat/mobilitat/en/means-of-transport/tram
+const bahn = new Set([
+  'Amsterdam', 'Augsburg', 'Bad Godesberg', 'Barcelona', 'Basel', 'Berlin', 'Bern', 'Bielefeld', 'Bilbao', 'Bochum',
+  'Bonn', 'Braunschweig', 'Bremen', 'Brüssel', 'Chemnitz', 'Danzig', 'Darmstadt', 'Detroit', 'Dortmund', 'Dresden',
+  'Dublin', 'Düsseldorf', 'Erfurt', 'Essen', 'Frankfurt (Oder)', 'Frankfurt am Main', 'Freiburg im Breisgau', 'Genf',
+  'Gera', 'Graz', 'Görlitz', 'Göteborg', 'Halle an der Saale', 'Hannover', 'Heidelberg', 'Helsinki', 'Houston',
+  'Innsbruck', 'Karlsruhe', 'Kassel', 'Katowice', 'Krakau', 'Köln', 'Leipzig', 'Lissabon', 'London', 'Los Angeles',
+  'Ludwigshafen', 'Luxemburg', 'Magdeburg', 'Mailand', 'Mainz', 'Mannheim', 'Marseille', 'Montpellier',
+  'Mülheim an der Ruhr', 'München', 'Nizza', 'Nürnberg', 'Osaka', 'Osijek', 'Oslo', 'Palermo', 'Paris', 'Portland',
+  'Potsdam', 'Prag', 'Rom', 'Rostock', 'Rotterdam', 'Saarbrücken', 'San Francisco', 'Seattle', 'Stockholm',
+  'Straßburg', 'Stuttgart', 'Tokio', 'Trondheim', 'Turin', 'Valencia', 'Warschau', 'Wien', 'Würzburg', 'Zürich',
+]);
+// Am gezeigten Ort kein regulärer Tramhalt. Die Museumsbahn in Malmö fährt saisonal,
+// die Stadtbahn im Großraum Kopenhagen am Ring 3, die auf Mallorca in Sóller, nicht in Palma.
+// https://www.mss.se/trafik · https://dinletbane.dk/en/about-us/ · https://trendesoller.com/eng/
+const bus = new Set([
+  'Amman', 'Anaheim', 'Chicago', 'Fort Worth', 'Jerewan', 'Kapstadt', 'Kopenhagen', 'Liverpool', 'Malmö', 'Miami',
+  'Monterrey', 'New York City', 'Orlando', 'Palma', 'Santo Domingo Este', 'Vancouver', 'Vilnius',
+]);
+installDom();
+const { W } = await import('../src/curve.js');
+const { createCityKit } = await import('../src/world/kit/city.js');
+const { atlasUV } = await import('../src/world/kit/citycore.js');
+const { places: orte, townLen, spotIn } = await import('../src/map/graph.js');
+const { townPlan } = await import('../src/world/xxl/towns.js');
+const city = createCityKit(W);
+// Das Wartehäuschen aus dem Dorf hat eine andere Bodenplatte. Im gemeinsamen
+// Verzeichnis darf der Stadthalt den Baustein des Dorfes nicht überschreiben.
+if (city.kitOf('busShelter') !== city.town || city.street.list().includes('busShelter')) fehler.push('Dorfwartehaus durch Stadthalt ersetzt');
+if (city.info('busStop').w !== 0.7) fehler.push('Der schmale Haltemast der Vorstadt muss bleiben');
+const zeichen = (g, feld, seite) => {
+  const { normal, uv } = g.gloss.attributes;
+  const [u, v, bisU, bisV] = atlasUV(feld);
+  for (let i = 0; i < uv.count; i++) {
+    if (normal.getZ(i) * seite > 0.99 && uv.getX(i) >= u && uv.getX(i) <= bisU && uv.getY(i) >= v && uv.getY(i) <= bisV) return true;
+  }
+  return false;
+};
+const gesehen = new Set();
+for (const p of orte) {
+  const name = p.name;
+  if (!bahn.has(name) && !bus.has(name) && sizeOf(p.pop) !== 'gross' && !profileOf(p).tram && !profileOf(p).bushalt) continue;
+  const len = townLen(p.pop);
+  const plan = townPlan(city, { kind: 'stadt', place: p.i, s0: 0, s1: len, spotS: spotIn(len) });
+  const halte = plan.items.filter(it => it.name === 'tramStop' || it.name === 'cityBusStop');
+  if (halte.length) gesehen.add(name);
+  if (!bahn.has(name) && !bus.has(name) && halte.length) fehler.push(name + ': Haltestelle ohne Beleg');
+  for (const art of new Set(halte.map(it => it.name))) for (const fern of [false, true]) {
+    const g = city.kitOf(art).geo(art, fern);
+    for (const seite of [1, -1]) {
+      if (!zeichen(g, 'y:bus', seite)) fehler.push(name + ': H-Schild fehlt');
+      if (zeichen(g, 'y:tram', seite) !== bahn.has(name)) fehler.push(name + ': falsches Tramschild an ' + art);
+    }
+  }
+}
+for (const name of [...bahn, ...bus]) if (!gesehen.has(name)) fehler.push(name + ': Haltestelle fehlt');
+if (!prof('Barcelona').kueste) fehler.push('Barcelona hat seine Küste verloren');
+console.log(`${gesehen.size} Orte mit Haltestellen auf Tram- und H-Schilder geprüft`);
 
 console.log(`${de.length} deutsche Orte, ${aus.length} im Ausland (${fremd} mit eigener Bauweise), ${paare} Nachbarpaare, ${zahl.size} Grundmischungen`);
 if (fehler.length) { console.error(fehler.join('\n')); console.error(`${fehler.length} Fehler`); process.exit(1); }

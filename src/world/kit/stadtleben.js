@@ -450,7 +450,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
         }
         dazu(arten[k], x, u, it.ry - (sx * Math.PI) / 2, 'sitzt', { y: it.y + 0.025, mit: { gruppe: `cafe${it.z}`, laut: k, blick: 0 } });
       }
-    } else if (it.name === 'tramStop') {
+    } else if (it.name === 'tramStop' || it.name === 'cityBusStop') {
       const c = Math.cos(it.ry);
       const s = Math.sin(it.ry);
       const an = (x, z) => [it.x + x * c + z * s, -(it.z - x * s + z * c)];
