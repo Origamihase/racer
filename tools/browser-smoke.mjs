@@ -33,6 +33,10 @@ const fehler = [];
 // Titel. Auf „load“ zu warten, mit Playwrights Frist von 30 s, brach auf der Software-Grafik der CI ab (Code-Audit 10,
 // Befund P3: „Neu laden mitten im Stream“, page.reload: Timeout 30000ms exceeded, dreimal).
 const NAV = { waitUntil: 'commit', timeout: 90_000 };
+// „Losfahren“ wartet, bis alle Programme der Grafikkarte da sind (main/aufwaermen.js, seit 29.12.2026 läuft das unter dem
+// Titel weiter): auf der Software-Grafik der CI bis zu 50 s, vorher steckte die Zeit im Warten auf den Titel. Auch der Klick
+// selbst: Playwright meldet ihn erst als fertig, wenn die Seite wieder antwortet.
+const LOS = 180_000;
 let schritt = '';
 const pruefe = (ok, was) => {
   if (!ok) throw new Error(was);
@@ -518,7 +522,7 @@ try {
   await page.keyboard.up('Enter');
   await unberuehrt('gehaltenes Enter');
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 5000 });
+  await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
   console.log('✓ Rückfrage beim Zurücksetzen: Doppelklick und gehaltenes Enter löschen nichts');
   // Speicher voll (Code-Audit 11, Befund B1, 19.12.2026): Nahm localStorage keinen Spielstand mehr (die Herkunft teilt
   // ihr Kontingent mit anderen Seiten), lief das Spiel still weiter, und nach dem Neuladen war der Stream fort. Jetzt
@@ -724,8 +728,8 @@ try {
   // Zahlen, und die Liste der Knöpfe war höher als das Fenster (tools/lib/menutext.mjs)
   const eng = await titelAmRechner(pageTitel);
   pruefe(!eng.length, `Titel am Rechner: ${eng.join(' · ')}`);
-  await pageTitel.click('.screen-title [data-action="start"]');
-  await pageTitel.waitForFunction(() => __MA.state === 'charge' || __MA.state === 'drive', null, { timeout: 60_000, polling: 250 });
+  await pageTitel.click('.screen-title [data-action="start"]', { timeout: LOS });
+  await pageTitel.waitForFunction(() => __MA.state === 'charge' || __MA.state === 'drive', null, { timeout: LOS, polling: 250 });
   const begonnen = await pageTitel.evaluate(() => __MA.save.start);
   pruefe(begonnen === ziel, `der Titel nannte Start ${ziel}, der Stream beginnt in ${begonnen}`);
   await pageTitel.close();
@@ -846,9 +850,9 @@ try {
     await pA.goto(seite, NAV);
     await pA.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
     await pA.evaluate(() => __MA.tips?.stop?.());
-    await pA.click('.screen-title button:has-text("Losfahren")');
+    await pA.click('.screen-title button:has-text("Losfahren")', { timeout: LOS });
     const st = await pA
-      .waitForFunction(() => (__MA.state === 'charge' || __MA.state === 'drive') && __MA.state, null, { timeout: 30_000, polling: 250 })
+      .waitForFunction(() => (__MA.state === 'charge' || __MA.state === 'drive') && __MA.state, null, { timeout: LOS, polling: 250 })
       .then((h) => h.jsonValue())
       .catch(() => pA.evaluate(() => __MA.state));
     await ctxA.close();

@@ -207,29 +207,33 @@ function umplanen(name) {
 function gleich(a, b) {
   return a.size === b.size && [...a].every((g) => b.has(g));
 }
-abzweig(1097);
-const anfang = spur().sichtbar;
-for (let i = 0; i < 3; i++) {
-  umplanen('Gelnhausen');
-  const dazwischen = [...strassen()].filter((g) => !anfang.has(g));
-  assert(dazwischen.length, 'Kein Ersatz gebaut');
-  for (const g of dazwischen) g.addEventListener('dispose', frei);
-  for (let j = 0; j < i; j++) {
+// Auch bei der abschnittsweisen Rüttel-Probe müssen die Vergleichsnetze aus
+// derselben Fahrt stammen. Der Neustart am Ende gibt sie alle frei.
+{
+  abzweig(1097);
+  const anfang = spur().sichtbar;
+  for (let i = 0; i < 3; i++) {
+    umplanen('Gelnhausen');
+    const dazwischen = [...strassen()].filter((g) => !anfang.has(g));
+    assert(dazwischen.length, 'Kein Ersatz gebaut');
+    for (const g of dazwischen) g.addEventListener('dispose', frei);
+    for (let j = 0; j < i; j++) {
+      bild();
+      assert(gleich(anfang, spur().sichtbar), 'Alte Spur beim Vorladen unterbrochen');
+    }
+    umplanen('Köln');
     bild();
-    assert(gleich(anfang, spur().sichtbar), 'Alte Spur beim Vorladen unterbrochen');
+    assert(gleich(anfang, spur().sichtbar), 'Rückkehr zur Ausgangsstrecke mit Lücken');
+    assert(dazwischen.every((g) => weg.has(g)), 'Ein verworfener Abschnitt blieb zurück');
   }
-  umplanen('Köln');
+  umplanen('Gelnhausen');
   bild();
-  assert(gleich(anfang, spur().sichtbar), 'Rückkehr zur Ausgangsstrecke mit Lücken');
-  assert(dazwischen.every((g) => weg.has(g)), 'Ein verworfener Abschnitt blieb zurück');
+  const aenderung = strassen();
+  for (const g of aenderung) g.addEventListener('dispose', frei);
+  X.reset();
+  assert([...aenderung].every((g) => weg.has(g)), 'Neustart lässt vorbereitete Stücke übrig');
+  assert(!X.raten.netze.wechsel.size, 'Nach dem Neustart läuft der Wechsel weiter');
 }
-umplanen('Gelnhausen');
-bild();
-const aenderung = strassen();
-for (const g of aenderung) g.addEventListener('dispose', frei);
-X.reset();
-assert([...aenderung].every((g) => weg.has(g)), 'Neustart lässt vorbereitete Stücke übrig');
-assert(!X.raten.netze.wechsel.size, 'Nach dem Neustart läuft der Wechsel weiter');
 
 for (const fest of [true, false]) {
   abzweig(1097);

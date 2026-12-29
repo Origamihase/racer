@@ -102,10 +102,11 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
 
     schritt = '„Losfahren“';
     await page.evaluate(() => __MA.tips?.stop?.());
-    if (handy) await page.tap('.screen-title [data-action="start"]');
-    else await page.click('.screen-title [data-action="start"]');
-    // (wer gleich losfährt, wartet noch auf die letzten Programme der Grafikkarte, main/aufwaermen.js)
-    await page.waitForFunction(() => ['charge', 'drive'].includes(__MA.state), null, { timeout: 120_000, polling: 250 });
+    // (wer gleich losfährt, wartet noch auf die letzten Programme der Grafikkarte, main/aufwaermen.js; der Klick selbst
+    // gilt erst als fertig, wenn die Seite wieder antwortet)
+    if (handy) await page.tap('.screen-title [data-action="start"]', { timeout: 180_000 });
+    else await page.click('.screen-title [data-action="start"]', { timeout: 180_000 });
+    await page.waitForFunction(() => ['charge', 'drive'].includes(__MA.state), null, { timeout: 180_000, polling: 250 });
     await page.evaluate(() => __MA.skipIntro());
     await page.waitForFunction(() => __MA.state === 'drive', null, { timeout: 120_000, polling: 250 });
     ok(`„Losfahren“ ${handy ? 'angetippt' : 'angeklickt'}, die Fahrt läuft`);
