@@ -36,6 +36,8 @@ export const GEHOERT_MAX = 400;
  */
 export const GELESEN_MAX = 2500;
 export const SPUR = 4;
+/** So viele Gäste eines Erlebnisses merkt sich der Spielstand (gaesteDran): mehr, als es Discord-Fans gibt (data-discord.js DISCORD_NAMEN). */
+export const GAESTE_MAX = 200;
 
 export const DEFAULT_SAVE = {
   wallet: 0,
@@ -88,6 +90,10 @@ export const DEFAULT_SAVE = {
   kenntKaufmenue: false,
   // Wie oft er jedes Erlebnis schon hatte (data-erlebnisse.js, game/erlebnis.js): Beim nächsten Besuch geschieht etwas anderes
   erlebnisse: {},
+  // Welche Fans in dieser Runde schon zu Gast waren (Anzeigenamen, der letzte am Ende; game/erlebnis.js): In Speyer bekommt jeder einmal einen
+  // Glückskeks, bevor jemand den zweiten bekommt. Zwei Tabs: Es gilt die Liste dessen, der sie zuletzt geändert hat (mergeSave, wie jedes
+  // einfache Feld)
+  gaesteDran: [],
   // Beginn des zuletzt begonnenen Streams (ms, Game.streamT; gedaechtnis.js stempelStream) – wie album.js addEpisode ihn
   // an jede seiner Folgen schreibt: So weiß das Sprachstudio beim nächsten Start, welche Folgen der letzte Stream hatte
   // (Audit 11 R5-K1, 19.12.2026); null: unbekannt (ein Stand von vorher – das Studio sagt dann nichts dazu). Zwei Tabs:
@@ -258,6 +264,8 @@ export function parseSave(raw) {
       kenntKaufmenue: data.kenntKaufmenue === true,
       // (edBesuche: So hieß der Zähler für Ed Debbie’s am 28.12.2026)
       erlebnisse: cleanZahlen({ ...(Number.isInteger(data.edBesuche) && data.edBesuche > 0 && { edDebevics: data.edBesuche }), ...part(data.erlebnisse) }, {}, true),
+      // (ältere Stände kennen sie nicht: Noch niemand war da)
+      gaesteDran: Array.isArray(data.gaesteDran) ? data.gaesteDran.filter((k) => typeof k === 'string' && k.length <= 60).slice(-GAESTE_MAX) : [],
       // (ältere Stände kennen sie nicht: Noch keine war zu hören)
       gehoert: Array.isArray(data.gehoert) ? data.gehoert.filter((k) => typeof k === 'string' && k.length <= 8).slice(-GEHOERT_MAX) : [],
       // (ältere Stände kennen sie nicht: Noch keine stand im Chat)

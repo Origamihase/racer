@@ -19,12 +19,13 @@ const { townPlan } = await import('../src/world/xxl/towns.js');
 const { buchtOf } = await import('../src/world/xxl/plan.js');
 const { ERLEBNISSE, ERLEBNIS_ORTE, KULISSE, OHNE_MITLEIDSKAUF } = await import('../src/data-erlebnisse.js');
 const { LADEN_ORTE } = await import('../src/data-platzladen.js');
-const { TAKT, hoechstens } = await import('../src/game/erlebnis.js');
+const { TAKT, hoechstens, nachDemBesuch, naechsteGaeste } = await import('../src/game/erlebnis.js');
 const { KAUF, KAUF_TEXT } = await import('../src/game/marktkauf.js');
 const { FINES, VOICES } = await import('../src/data.js');
 const { ORTE_CHAT } = await import('../src/data-orte-chat.js').then((d) => ({ ORTE_CHAT: JSON.stringify(d) }));
 const { Speech } = await import('../src/speech.js');
 const { waehle } = await import('../src/game/kaufwahl.js');
+const { mulberry32 } = await import('../src/util.js');
 const { gradAmOrt } = await import('../src/world/temperatur.js');
 const { kalender } = await import('../src/world/jahreszeit.js');
 const { tafelFrei } = await import('../src/ui/sicht.js');
@@ -48,6 +49,7 @@ const { KISTE } = await import('../src/world/xxl/ballon.js');
 const { ZETTEL } = await import('../src/data-erlebnis-kekse.js');
 const { THEKE: KEKSTHEKE, TONNE, WAND } = await import('../src/world/kit/kekse.js');
 const { KARTON } = await import('../src/world/xxl/kekse.js');
+const { SCHILD, schildMass } = await import('../src/world/xxl/keksgaeste.js');
 const { BAUM, CAFE, KISSEN, REGALE, STUEHLE, THEKE, TISCH } = await import('../src/world/kit/katzencafe.js');
 
 let fehler = 0;
@@ -73,6 +75,8 @@ const belegt = (q) => /^([\w-]{11}\?t=\d{1,5}|wiki:\S+)( |$)/.test(q ?? '') || q
 const TABU = /fssRLdvwYOA|qbkuRuKslQg/;
 ok(Object.keys(ERLEBNIS_ORTE).every((k) => places.some((p) => p.key === k) && ERLEBNISSE[ERLEBNIS_ORTE[k]] && !LADEN_ORTE[k]) && Object.keys(ERLEBNISSE).every((e) => Object.values(ERLEBNIS_ORTE).includes(e)), `Orte: ${JSON.stringify(ERLEBNIS_ORTE)}`);
 ok([...Object.keys(KULISSE), ...OHNE_MITLEIDSKAUF].every((k) => ERLEBNIS_ORTE[k]), 'Kulisse oder Verzicht in einem Ort ohne Erlebnis');
+// ({gast} ist der Name eines Fans: Der Satz muss auch mit dem längsten noch in den Untertitel passen)
+const mitGast = (E, t) => t?.replace('{gast}', [...(E.gaeste?.namen ?? [''])].sort((a, b) => b.length - a.length)[0]);
 for (const [key, E] of ALLE) {
   const shots = SZENEN[key].shots;
   const zeilen = [];
@@ -82,7 +86,7 @@ for (const [key, E] of ALLE) {
     const wo = `${key}, ${name}`;
     for (const s of schritte) {
       ok(shots[s.bild], `${wo}: Die Einstellung ${s.bild} gibt es nicht`);
-      ok(s.t ? VOICES[s.w] && (s.w === 'adam' || E.leute[s.w]) && vorlesbar(s.t) && belegt(s.q) && !TABU.test(s.q) : s.dauer > 0, `${wo}: „${s.t}“ (${s.t?.length} Zeichen, ${s.w}, ${s.q}) lässt sich nicht vorlesen oder hat keinen Beleg`);
+      ok(s.t ? VOICES[s.w] && (s.w === 'adam' || E.leute[s.w]) && vorlesbar(mitGast(E, s.t)) && belegt(s.q) && !TABU.test(s.q) : s.dauer > 0, `${wo}: „${s.t}“ (${s.t?.length} Zeichen, ${s.w}, ${s.q}) lässt sich nicht vorlesen oder hat keinen Beleg`);
       ok(s.zu === undefined || (s.zu === 'chat' && s.w === 'adam'), `${wo}: „${s.t}“ sagt ${s.w} zu ${s.zu}`);
       ok(!s.zahlt || (s.zahlt.euro && s.zahlt.t.length <= 62), `${wo}: ${JSON.stringify(s.zahlt)}`);
     }
@@ -96,8 +100,15 @@ for (const [key, E] of ALLE) {
   const doppelt = zeilen.filter((t, i) => zeilen.indexOf(t) !== i);
   ok(key === 'edDebevics' || !doppelt.length, `${key}: zweimal im Chat: ${doppelt}`);
   const namen = Object.keys(E.akte);
-  ok(E.besuche.length >= 2 && namen.every((n) => E.besuche.some((b) => b.includes(n))), `${key}: Besuche ${JSON.stringify(E.besuche)}`);
+  ok(E.besuche.length >= 2 && namen.every((n) => E.besuche.some((b) => b.includes(n)) || E.gaeste?.akte.includes(n)), `${key}: Besuche ${JSON.stringify(E.besuche)}`);
   ok(E.besuche.every((b, i) => b.filter((n) => typeof n === 'string' && !E.besuche[(i + 1) % E.besuche.length].includes(n)).length >= 2), `${key}: Zwei Besuche hintereinander sind sich zu ähnlich`);
+  if (E.gaeste) {
+    const { namen: fans, je, akte } = E.gaeste;
+    ok(new Set(fans).size === fans.length && new Set(akte).size === akte.length && akte.length > 2 * je && fans.length > 2 * je, `${key}: ${fans.length} Gäste, ${akte.length} Akte für sie`);
+    ok(E.besuche.every((b) => Array.from({ length: je }, (_, i) => i).every((i) => b.filter((x) => x.gast === i).length === 1)), `${key}: Nicht bei jedem Besuch kommen ${je} Gäste`);
+    ok(akte.every((a) => E.akte[a].schritte.filter((s) => s.t?.includes('{gast}')).length === 1 && E.akte[a].schritte.every((s) => !s.t || s.w === 'adam')), `${key}: Einem Gast fehlt sein Name, oder jemand anderes als Mini Adam spricht mit ihm`);
+    ok(namen.every((n) => akte.includes(n) || !JSON.stringify(E.akte[n]).includes('{gast}')) && !JSON.stringify(E.wahlen).includes('{gast}'), `${key}: {gast} steht in einem Akt ohne Gast`);
+  }
   ok(hoechstens(E) === 0 || (FINES.includes(E.posten) && E.arm?.length <= 62), `${key}: bis ${hoechstens(E)} €, Abrechnung ${E.posten}`);
   for (const [n, w] of Object.entries(E.wahlen)) {
     ok(w.dinge.length >= 2 && w.dinge.length <= 3 && w.ohne && w.kopf && w.wo && w.frage.length <= 32 && (key === 'edDebevics' || (w.nichts && w.dinge.every((d) => d.was.length <= 28))), `${key}: Die Tafel ${n}: ${w.frage}, ${w.dinge.map((d) => d.was)}`);
@@ -105,14 +116,43 @@ for (const [key, E] of ALLE) {
   for (const t of E.studio) ok(t.length <= 95 && /Parklücke/.test(t) && !/Mitleid/.test(t), `${key}, Sprachstudio: „${t}“ (${t.length} Zeichen)`);
 }
 
+// Die Gäste wechseln sich ab (der Eigentümer, 29.12.2026: „Die Leute sollen sich abwechseln.“): Niemand kommt zum zweiten Mal, bevor alle da
+// waren, nie jemand zweimal hintereinander, und wer neu auf die Liste kommt, ist noch in derselben Runde dran.
+for (const [key, E] of ALLE.filter(([, e]) => e.gaeste)) {
+  const { namen, je } = E.gaeste;
+  for (let saat = 1; saat <= 12; saat++) {
+    const random = mulberry32(saat);
+    let dran = [];
+    let runde = [];
+    let letzte = [];
+    for (let n = 0; n < 3 * namen.length; n++) {
+      const liste = n < namen.length ? namen : [...namen, 'Neu im Discord'];
+      const kommt = naechsteGaeste(liste, dran, je, random);
+      const wo = `${key}, Gäste, Saat ${saat}, Besuch ${n + 1}`;
+      ok(kommt.length === je && new Set(kommt).size === je && kommt.every((x) => liste.includes(x) && !letzte.includes(x)), `${wo}: ${kommt} nach ${letzte}`);
+      const fehlen = liste.filter((x) => !runde.includes(x));
+      ok(kommt.every((x) => fehlen.includes(x)) || fehlen.every((x) => kommt.includes(x)), `${wo}: ${kommt} kommt noch einmal, obwohl ${fehlen.length} noch nie da waren`);
+      runde = fehlen.every((x) => kommt.includes(x)) ? [...kommt] : [...runde, ...kommt];
+      dran = nachDemBesuch(liste, dran, kommt);
+      letzte = kommt;
+    }
+  }
+  const erste = new Set(Array.from({ length: 40 }, (_, i) => naechsteGaeste(namen, [], je, mulberry32(i * 77 + 5))[0]));
+  ok(erste.size > 12, `${key}: Die Ersten sind fast immer dieselben (${[...erste]})`);
+}
+
 // --- 2. Ablauf -------------------------------------------------------------------------------------------------------
 const NEUE = ALLE.filter(([key]) => key !== 'edDebevics');
 const ortVon = (key) => places.find((p) => ERLEBNIS_ORTE[p.key] === key);
-/** Was in einem Besuch der Reihe nach geschieht: nimmt – je Entscheidung die Nummer, null: keine. */
-function drehbuch(E, n, nimmt) {
+/** Was in einem Besuch der Reihe nach geschieht: nimmt – je Entscheidung die Nummer, null: keine, gaeste – die Namen der Gäste. */
+function drehbuch(E, n, nimmt, gaeste) {
   const teile = [];
   for (const x of E.besuche[n % E.besuche.length]) {
     if (typeof x === 'string') teile.push(E.akte[x]);
+    else if (x.gast !== undefined) {
+      const { schritte, chat } = E.akte[E.gaeste.akte[(n * E.gaeste.je + x.gast) % E.gaeste.akte.length]];
+      teile.push({ schritte: schritte.map((s) => (s.t ? { ...s, t: s.t.replace('{gast}', () => gaeste[x.gast]) } : s)), chat });
+    }
     else {
       const w = E.wahlen[x.wahl];
       const d = nimmt === null ? w.ohne : w.dinge[nimmt];
@@ -159,7 +199,7 @@ function besuch(key, E, [lage, tempo, stumm, vorher], n, nimmt, start) {
     });
     speech.stopAll();
     ok(beginn.weg && !g.markt.besuch.drin && tafel > 0 === E.besuche[n % E.besuche.length].some((x) => x.wahl), `${wo}: Der Besuch endet nicht, Tafel ${tafel}`);
-    const D = drehbuch(E, n, nimmt);
+    const D = drehbuch(E, n, nimmt, g.save.gaesteDran);
     const soll = D.flatMap((a) => a.schritte).filter((s) => s.t);
     ok(log.adam.map((x) => x.text).join('|') === soll.map((s) => s.t).join('|') && log.adam.every((x, i) => x.name === (soll[i].w === 'adam' ? 'Mini Adam' : E.leute[soll[i].w])), `${wo}: ${log.adam.map((x) => `${x.name}: ${x.text}`).join(' | ')}`);
     ok(log.adam.every((x, i) => !i || x.t >= log.adam[i - 1].t + log.adam[i - 1].dur - KAUF.pause - 0.06), `${wo}: Zwei Sätze überlappen sich`);
@@ -191,7 +231,8 @@ function besuch(key, E, [lage, tempo, stumm, vorher], n, nimmt, start) {
 }
 for (const [key, E] of NEUE) {
   for (const [i, lage] of LAGEN.entries()) {
-    for (let n = 0; n < E.besuche.length; n++) {
+    // (mit Gästen, bis jeder ihrer Akte einmal dran war)
+    for (let n = 0; n < Math.max(E.besuche.length, Math.ceil((E.gaeste?.akte.length ?? 0) / (E.gaeste?.je ?? 1))); n++) {
       const viele = Math.max(...Object.values(E.wahlen).map((w) => w.dinge.length));
       for (let k = 0; k <= viele; k++) if (!i || (k + n + i) % 3 === 0) besuch(key, E, lage, n, k === viele ? null : k, !!(n % 2));
     }
@@ -319,17 +360,17 @@ const BILD = {
       const { x, z, ry } = plan.markt.huetten[0];
       return [['platzKekse', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
     },
-    koepfe: (ort) => ({ keksfan: [ort.leute.keksfan.fig, 1.46], keksherr: [ort.leute.keksherr.fig, 1.39], keksfrau: [ort.leute.keksfrau.fig, 1.42], mrmanno: [ort.leute.mrmanno.fig, 1.46] }),
+    koepfe: (ort) => ({ keksfan: [ort.leute.keksfan.fig, 1.46], keksherr: [ort.leute.keksherr.fig, 1.39], keksfrau: [ort.leute.keksfrau.fig, 1.42], gast1: [ort.leute.gast1.fig, 1.44], gast2: [ort.leute.gast2.fig, 1.44] }),
     dinge: (suche) => {
       const zettel = () => Object.keys(ZETTEL).map((n) => suche(`Zettel: ${n}`)()).find((o) => o.visible);
       return {
-        zeigtKeks: suche('keks'), zeigtZettel: suche('brett'), sucht: suche('brett'), wahl: suche('brett'), fragtBild: suche('handy'), foto: suche('handy'), liest: zettel, haeltWeg: zettel, liestVor: zettel, liestSelbst: zettel,
+        zeigtKeks: suche('keks'), zeigtZettel: suche('brett'), sucht: suche('brett'), wahl: suche('brett'), fragtBild: suche('handy'), foto: suche('handy'), prueftAkku: suche('handy'), liest: zettel, haeltWeg: zettel, liestVor: zettel, liestSelbst: zettel,
         nimmtLetzten: suche('keks'), gibtHund: suche('knochen'), traegtKarton: suche('karton'), platt: suche('karton'), liebtTonne: suche('karton'),
       };
     },
     dazu: keksOrdnung,
     immer: pappeUnterDenFuessen,
-    bleibt: ['keksfan', 'keksherr', 'keksfrau', 'mrmanno'],
+    bleibt: ['keksfan', 'keksherr', 'keksfrau', 'gast1', 'gast2'],
   },
 };
 /**
@@ -812,7 +853,7 @@ function pappeUnterDenFuessen(ort, was) {
 }
 /**
  * In Speyer steht auf dem Zettel genau das, was vorgelesen wird, und er schaut in die Kamera. Es gibt immer nur einen davon und höchstens
- * einen ganzen Keks. An dem für Mrmanno86 hängt sein Namensschild, in der Kamera zu lesen, bis er wieder geht. Niemand steckt in der Theke, in der Tonne oder in jemand anderem, und wer liest, hat den Zettel zwischen den Händen.
+ * einen ganzen Keks. An dem für einen Gast aus dem Discord hängt sein Namensschild, in der Kamera zu lesen, bis er wieder geht, und nur seines. Niemand steckt in der Theke, in der Tonne oder in jemand anderem, und wer liest, hat den Zettel zwischen den Händen.
  */
 function keksOrdnung(ort, adam, tut, was) {
   const { sachen: D, leute } = ort;
@@ -835,17 +876,23 @@ function keksOrdnung(ort, adam, tut, was) {
       ok(d.z > 0.2 && d.z < 0.62 && Math.abs(d.x) < 0.3, `${was}: Der Zettel ist nicht vor dem, der ihn hält (${d.toArray().map((x) => x.toFixed(2))})`);
     }
   }
-  const mitName = leute.mrmanno.fig.visible && ['zeigtName', 'gibtName', 'haeltWeg', 'liestVor', 'nett', 'andereMuetze'].includes(tut);
-  if (tut !== 'gibtName' || seit < 0.3 || seit > 0.6) ok(D.anhaenger.visible === (mitName && (tut !== 'gibtName' || seit > 0.4)), `${was}: Das Namensschild ist ${D.anhaenger.visible ? 'zu sehen' : 'weg'}`);
+  const { gast } = m.game.markt.run.schritt;
+  const { gaeste } = m.game.markt.run;
+  ok(gaeste.every(({ name }, i) => leute[`gast${i + 1}`].fig.name === 'Gast: ' + name), `${was}: Am Stand sind ${leute.gast1.fig.name} und ${leute.gast2.fig.name}`);
+  const schilder = [leute.gast1.schild, leute.gast2.schild];
+  const da2 = schilder.filter((o) => o.visible);
+  if (tut !== 'gibtName' || seit < 0.3 || seit > 0.6) ok(da2.length === +(gast !== undefined && (tut !== 'gibtName' || seit > 0.4)) && da2.every((o) => o === schilder[gast]), `${was}: Zu sehen sind die Schilder ${da2.map((o) => o.name)}`);
   // (die Schnur liegt nur um den ganzen Keks)
-  ok(D.schlinge.visible === (D.anhaenger.visible && D.keks.visible), `${was}: Die Schnur um den Keks ist ${D.schlinge.visible ? 'zu sehen' : 'weg'}`);
-  if (D.anhaenger.visible && !(tut === 'haeltWeg' || tut === 'gibtName')) {
-    const n = new THREE.Vector3(0, 0, 1).transformDirection(D.anhaenger.matrixWorld);
-    const mitte = new THREE.Vector3(0, -0.18, 0).applyMatrix4(D.anhaenger.matrixWorld);
+  ok(D.schlinge.visible === (da2.length > 0 && D.keks.visible), `${was}: Die Schnur um den Keks ist ${D.schlinge.visible ? 'zu sehen' : 'weg'}`);
+  if (da2.length && !(tut === 'haeltWeg' || tut === 'gibtName')) {
+    const [o] = da2;
+    const n = new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld);
+    const mitte = new THREE.Vector3(0, -0.18, 0).applyMatrix4(o.matrixWorld);
     ok(n.dot(p.setFromMatrixPosition(m.camera.matrixWorld).sub(mitte).normalize()) > 0.45, `${was}: Das Namensschild schaut an der Kamera vorbei`);
     // (alle vier Ecken)
-    for (const [x, y] of [[-0.15, -0.14], [0.15, -0.14], [-0.15, -0.218], [0.15, -0.218]]) {
-      const e = new THREE.Vector3(x, y, 0).applyMatrix4(D.anhaenger.matrixWorld).project(m.camera);
+    const { w } = schildMass(gaeste[gast].name);
+    for (const [x, y] of [-1, 1].flatMap((s) => [SCHILD.oben, SCHILD.oben + SCHILD.h].map((tief) => [(s * w) / 2, -tief]))) {
+      const e = new THREE.Vector3(x, y, 0).applyMatrix4(o.matrixWorld).project(m.camera);
       ok(Math.abs(e.x) < 0.99 && Math.abs(e.y) < 0.99 && e.z < 1, `${was}: Eine Ecke des Namensschilds ist nicht im Bild (${e.x.toFixed(2)}, ${e.y.toFixed(2)})`);
     }
   }
@@ -993,8 +1040,9 @@ for (const [key, E, tag] of ZEITEN) {
   };
   const gesehen = new Set();
   const viele = Math.max(...Object.values(E.wahlen).map((w) => w.dinge.length));
-  for (let lauf = 0; lauf < Math.max(E.besuche.length, viele + 1); lauf++) {
-    const nimmt = lauf === viele ? null : lauf;
+  // (mit Gästen jeder Besuch mit jeder Entscheidung: So kommt auch jeder ihrer Akte an jede Stelle)
+  for (let lauf = 0; lauf < (E.gaeste ? E.besuche.length * (viele + 1) : Math.max(E.besuche.length, viele + 1)); lauf++) {
+    const nimmt = lauf % (viele + 1) === viele ? null : lauf % (viele + 1);
     const S = neben(sec, plan, buchtOf(sec).s0 + 7.6, 9, {});
     const { g } = S;
     g.save.erlebnisse = { [key]: lauf };

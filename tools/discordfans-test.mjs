@@ -4,16 +4,18 @@
 //   ihrem Moment (schnell erst nach DISCORD_CFG.fuer Sekunden über DISCORD_CFG.kmh; folge erst, wenn die Folge vorbei
 //   ist); die Antwort von moonshiner1949 folgt auf Selinach1999_. Auch freie Spielsätze sind möglich.
 // - Was sie geben (gibt): nur wer da ist, alle können VIP werden, so stehen sie im Abspann.
-// - Der Keksgast (KEKSGAST, Issue 645): Er bekommt in Speyer bei jedem Besuch einen Keks mit seinem Namen und sagt selbst kein Wort.
+// - Zu Gast am Keksstand in Speyer (Issue 657): alle aus den Listen, jeder Name steht auf seinem Schild und klingt vorgelesen wie ein Name.
+//   Mini Adam nennt sie, sie selbst sagen kein Wort: Einen Satz von ihnen gibt es dort nicht.
 // - Eigener Zufall: Nichts davon zieht aus Math.random; im Spiel nimmt eine Spende, ein Abo oder ein VIP den Namen erst
 //   nach dem gewürfelten (stream.js), so bleibt der übrige Stream gleich.
 import { readFileSync } from 'node:fs';
 import { nameBreak } from '../src/data.js';
 import { thanksGroups } from '../src/ui/abspann.js';
-import { DISCORD_ANTWORTEN, DISCORD_CFG, DISCORD_CHAT, DISCORD_HERZEN, DISCORD_VIPS, KEKSGAST, liesFanNamen } from '../src/data-discord.js';
-import { KEKSE_BESUCH } from '../src/data-erlebnis-kekse.js';
+import { DISCORD_ANTWORTEN, DISCORD_CFG, DISCORD_CHAT, DISCORD_NAMEN, DISCORD_VIPS, liesFanNamen } from '../src/data-discord.js';
+import { ERLEBNISSE } from '../src/data-erlebnisse.js';
 import { StreamPart } from '../src/game/parts/stream.js';
 import { DiscordFans } from '../src/game/discordfans.js';
+import { schreibbar } from '../src/world/kit/leuchtschrift.js';
 
 let failed = 0;
 let checks = 0;
@@ -45,18 +47,6 @@ for (const [name, text] of Object.entries(WOERTLICH)) {
   const a = alleAntworten.find((x) => x.name === name);
   ok(a && a.text.includes(text), `${name}: nicht wörtlich (${a && a.text})`);
 }
-// Der Eigentümer, 29.12.2026: „Mini Adam soll sie verteilen und ihm geben“. Der Name ist genau so geschrieben wie im Discord.
-const GAST = 'Mrmanno86';
-const kekse = KEKSE_BESUCH.besuche.map((b) => b.flatMap((a) => (typeof a === 'string' ? KEKSE_BESUCH.akte[a].schritte : [])));
-ok(KEKSGAST.name === GAST && ![...DISCORD_HERZEN, ...DISCORD_VIPS.map((f) => f.name), ...DISCORD_ANTWORTEN.map((f) => f.name)].includes(GAST), 'Der Keksgast heißt anders oder schreibt im Chat, was er nie geschrieben hat');
-for (const [i, schritte] of kekse.entries()) {
-  const nennt = schritte.filter((s) => s.t?.includes(GAST));
-  const bekommt = schritte.filter((s) => s.tut === 'gibtName').length;
-  ok(nennt.length === 1 && nennt[0].w === 'adam' && bekommt === 1, `Speyer, Besuch ${i + 1}: ${nennt.length} Mal mit Namen, ${bekommt} Kekse für ihn`);
-}
-ok(new Set(kekse.map((l) => l.find((s) => s.tut === 'liestVor' && s.wovon)?.t)).size === kekse.length, 'Er bekommt bei jedem Besuch denselben Zettel');
-ok(!Object.keys(KEKSE_BESUCH.leute).some((w) => /manno/i.test(w)) && !Object.values(KEKSE_BESUCH.leute).includes(GAST), 'Der Keksgast redet: Einen Satz von ihm gibt es nicht');
-ok(liesFanNamen(`${GAST}, hier`) === `${KEKSGAST.laut}, hier` && !/\d/.test(KEKSGAST.laut), `Die Stimme liest „${liesFanNamen(GAST)}“`);
 // Anzeigenamen nach den Bildschirmfotos bis zum 25.12.2026, unabhängig von der Auswahl im Spiel.
 const HERZEN = ['Sash', 'Beathlin', 'Kante', 'chi a na aaa', 'Humpalumb', 'Selinach1999_', 'AmyTess', 'The__Micha__', 'CoiNiki', 'Vivi81', 'Sven', 'kaffee_mit_milc'];
 const DAUMEN = ['OrigamiHase', 'Mainz'];
@@ -72,8 +62,40 @@ for (const [i, name] of NEU.entries()) {
   ok(fan?.reaktion === '💚' && !fan.wann && !fan.text, name + ' braucht sein grünes Herz und keine eigene Antwort');
   ok(vipNamen[i]?.name === name && nameBreak(name).replace(/[\u00ad\u200b]/g, '') === name, name + ' im Abspann oder Chat verändert');
 }
+// Mrmanno86 fragte im Discord nach dem Stream mit den Glückskeksen. Der Eigentümer, 29.12.2026, auf die Frage, ob er wie die anderen auch im
+// Chat und im Abspann vorkommen soll: „ja, bitte“. Eine Reaktion von ihm gibt es nicht, also schickt er keine.
+const OHNE = ['Mrmanno86'];
+for (const name of OHNE) {
+  const fan = DISCORD_VIPS.find((f) => f.name === name);
+  ok(fan && !fan.reaktion && !fan.wann && !fan.text, name + ' fehlt oder schickt etwas, das er nie geschickt hat');
+  ok(thanksGroups({ vips: [name] }).find((g) => g.id === 'vips')?.names[0].name === name, name + ' fehlt im Abspann');
+}
 const REAKTIONEN = [['❤', HERZEN], ['👍', DAUMEN], ['💚', GRUEN]];
-const ALLE = new Set([...HERZEN, ...DAUMEN, ...GRUEN, ...Object.keys(WOERTLICH)]);
+const ALLE = new Set([...HERZEN, ...DAUMEN, ...GRUEN, ...OHNE, ...Object.keys(WOERTLICH)]);
+ok(DISCORD_NAMEN.length === ALLE.size && DISCORD_NAMEN.every((n) => ALLE.has(n)), `DISCORD_NAMEN: ${DISCORD_NAMEN.length} statt ${ALLE.size}`);
+
+// Zu Gast bei einem Erlebnis. Der Eigentümer, 29.12.2026: „Die Leute sollen sich abwechseln.“ Wer wann kommt, prüft erlebnisse-test.
+const mitGaesten = Object.entries(ERLEBNISSE).filter(([, E]) => E.gaeste);
+ok(mitGaesten.some(([key]) => key === 'glueckskekse'), 'Am Keksstand ist niemand aus dem Discord zu Gast');
+for (const [key, E] of mitGaesten) {
+  ok([...E.gaeste.namen].sort().join() === [...ALLE].sort().join(), `${key}: Nicht alle Discord-Fans kommen dran, oder jemand Fremdes`);
+  // Genannt wird, wer gerade da ist, und nur von Mini Adam. Fest im Text steht kein Name, sonst käme derselbe wieder jedes Mal.
+  const saetze = [...Object.values(E.akte).flatMap((a) => [...a.schritte, ...(a.chat ?? [])]), ...Object.values(E.wahlen).flatMap((w) => [...w.dinge, w.ohne].flatMap((d) => d.danach))].filter((s) => s.t);
+  for (const { t, w } of saetze) {
+    ok(!t.includes('{gast}') || w === 'adam', `${key}: ${w ?? 'Der Chat'} nennt den Gast: „${t}“`);
+    const fest = OHNE.concat(HERZEN, GRUEN, DAUMEN).find((n) => t.includes(n));
+    ok(!fest, `${key}: ${fest} steht fest im Text: „${t}“`);
+  }
+  ok(!Object.entries(E.leute).flat().some((x) => ALLE.has(x)), `${key}: Einer der Gäste redet, einen Satz von ihm gibt es nicht`);
+}
+for (const name of ALLE) {
+  const schild = schreibbar(name);
+  ok(/[A-Za-z]{2}/.test(schild) && name.normalize('NFKC').includes(schild.trim()), `${name}: Auf dem Schild steht „${schild}“`);
+  // Was die Stimme liest: keine Ziffern, Unterstriche und Zeichen, die sie buchstabiert oder verschluckt
+  const stimme = liesFanNamen(`${name}, hier`);
+  ok(stimme.endsWith(', hier'), `${name}: Die Stimme liest „${stimme}“`);
+}
+ok(liesFanNamen('Mrmanno86, hier') === 'Mister Manno sechsundachtzig, hier', `Die Stimme liest „${liesFanNamen('Mrmanno86')}“`);
 // Die Zahl der Gäste passt zur Größe der Liste. Nicht jeden Abend alle und keinen bevorzugen.
 const anteil = (DISCORD_CFG.come[0] + DISCORD_CFG.come[1]) / (2 * ALLE.size);
 ok(anteil > 0.35 && anteil < 0.36, 'Anteil je Fan und Stream ' + anteil);

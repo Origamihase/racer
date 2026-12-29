@@ -38,7 +38,8 @@ globalThis.localStorage = {
     box.delete(k);
   },
 };
-const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, BROKEN_KEY_NEU, livePending, PENDING_LIVE_MS, SETTLED_MAX, mergeSave, sameSave, saveDelta, applyDelta, cleanVv, parseSave, PIC_KEY, MEGAFON_PRICE, refundMegafon, GONE_MAX } = await import('../src/save.js');
+const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, BROKEN_KEY_NEU, livePending, PENDING_LIVE_MS, SETTLED_MAX, mergeSave, sameSave, saveDelta, applyDelta, cleanVv, parseSave, PIC_KEY, MEGAFON_PRICE, refundMegafon, GONE_MAX, GAESTE_MAX } = await import('../src/save.js');
+const { DISCORD_NAMEN } = await import('../src/data-discord.js');
 const put = (v) => box.set(KEY, typeof v === 'string' ? v : JSON.stringify(v));
 /** Felder der klassischen Autobahn, die kein geladener Stand mehr trägt (save.js RETIRED). */
 const RETIRED = { top: ['mode', 'seenIntro'], best: ['distance'], stats: ['totalKm', 'leftLaneEuro'] };
@@ -187,6 +188,17 @@ ok(parseSave(JSON.stringify({ ...DEFAULT_SAVE, erlebnisse: undefined, edBesuche:
 for (const kaputt of [null, 3, 'kinderauto', [2]]) {
   const { erlebnisse } = parseSave(JSON.stringify({ ...DEFAULT_SAVE, erlebnisse: kaputt }));
   ok(Object.keys(erlebnisse).length === 0, `erlebnisse ${JSON.stringify(kaputt)} wird ${JSON.stringify(erlebnisse)}`);
+}
+// Wer als Gast eines Erlebnisses schon da war (game/erlebnis.js nachDemBesuch, #657): Es übersteht Laden und Speichern, sonst käme nach jedem Start derselbe
+{
+  const s = loadSave();
+  s.gaesteDran = ['Becca', '🎄 ⭐zinnia⭐ 🎄'];
+  ok(storeSave(s) && same(loadSave().gaesteDran, ['Becca', '🎄 ⭐zinnia⭐ 🎄']), `gaesteDran übersteht Laden und Speichern nicht: ${JSON.stringify(loadSave().gaesteDran)}`);
+  ok(GAESTE_MAX > DISCORD_NAMEN.length, `gaesteDran fasst nur ${GAESTE_MAX} von ${DISCORD_NAMEN.length} Gästen: Dann käme mancher zweimal, bevor alle da waren`);
+  for (const [war, ist] of [[undefined, 0], [null, 0], [7, 0], ['Becca', 0], [[1, 'Becca', null, 'x'.repeat(61)], 1], [Array(GAESTE_MAX + 5).fill('Sven'), GAESTE_MAX]]) {
+    const { gaesteDran } = parseSave(JSON.stringify({ ...DEFAULT_SAVE, gaesteDran: war }));
+    ok(Array.isArray(gaesteDran) && gaesteDran.length === ist, `gaesteDran ${JSON.stringify(war)?.slice(0, 40)}: ${JSON.stringify(gaesteDran)?.slice(0, 40)}`);
+  }
 }
 // der Beginn des letzten Streams (save.letzterStream, gedaechtnis.js; Audit 11 R5-K1, 19.12.2026): Ältere Stände kennen
 // ihn nicht – unbekannt (null; das Studio nennt dann keine Folgen „vom letzten Mal“); eine Zahl übersteht Laden und
