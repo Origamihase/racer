@@ -864,18 +864,21 @@ function baumfeuerwerk(b) {
   F.rod([0, 1.24, -0.32], [0, 1.24, -0.355], 0.16, PAL.glassDark, { seg: lod ? 9 : 20, caps: true });
   F.rbox(0.34, 1.65, 0, 0.3, 0.05, 0.09, 0.02, PAL.darkMetal);
   L.ball(-0.56, 1.53, 0.078, 0.026, rot, { ...klein, sz: 0.4, ...schein });
-  // Feuerwerk: drei Kugeln aus Strahlen, die der Baum halb verdeckt
+  // Feuerwerk: drei Kugeln aus Strahlen, die der Baum halb verdeckt. Was ganz hinter dem Laub läge, entsteht gar nicht erst
+  const laub = [[0, 1.32, 0.17], [-0.15, 1.2, 0.14], [0.15, 1.2, 0.15], [0.01, 1.16, 0.14]];
+  const frei = (u, v) => laub.every(([x, y, r]) => Math.hypot(u - x, v - y) > r);
   for (const [x, y, r, c, n] of [[-0.36, 1.35, 0.2, PAL.signYellow, 12], [0.33, 1.38, 0.18, PAL.blossom[0], 11], [0.02, 1.36, 0.2, PAL.wall[3], 12]]) {
     const m = lod ? 6 : n;
     for (let i = 0; i < m; i++) {
       const w = (i / m) * 6.283 + x;
+      if (!frei(x + 0.9 * r * Math.cos(w), y + 0.9 * r * Math.sin(w))) continue;
       L.rod([x + 0.05 * Math.cos(w), y + 0.05 * Math.sin(w), 0.08], [x + r * Math.cos(w), y + r * Math.sin(w), 0.08], 0.006, c, { r1: 0.013, seg: 4, caps: true, ...schein });
     }
-    L.ball(x, y, 0.08, 0.022, weiss, { ...klein, sz: 0.4, ...schein });
+    if (frei(x, y)) L.ball(x, y, 0.08, 0.022, weiss, { ...klein, sz: 0.4, ...schein });
   }
   // der Baum im Bild
   F.rbox(0.0, 0.905, 0.082, 0.1, 0.26, 0.022, 0.008, holz);
-  for (const [x, y, r] of [[0, 1.32, 0.17], [-0.15, 1.2, 0.14], [0.15, 1.2, 0.15], [0.01, 1.16, 0.14]]) F.ball(x, y, 0.085, r, PAL.crown[2], { ...rund, sz: 0.16 });
+  for (const [x, y, r] of laub) F.ball(x, y, 0.085, r, PAL.crown[2], { ...rund, sz: 0.16 });
   F.box(0, 0.9, 0.078, 1.25, 0.05, 0.016, PAL.crown[2]);
   // Kabel zum Akku
   rohr(F, [[0.52, 0.9, -0.07], [0.6, 0.5, -0.12], [0.5, 0.2, -0.05], [0.52, 0.12, 0.12]], 0.014, tinte, 5);

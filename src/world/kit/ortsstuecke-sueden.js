@@ -371,7 +371,7 @@ function snackwand({ F, L, lod }) {
   const baellchen = (x, y, z) => { for (const [u, v] of [[-0.075, 0.04], [0, 0.04], [0.075, 0.04], [-0.037, 0.105], [0.037, 0.105]]) kugel(F, x + u, y + v, z, 0.042, PAL.kuerbis[0], rund); };
   const tasche = (x, y, z) => { F.extrude(bogen(x, y + 0.01, 0.12, 0, Math.PI, 8), z - 0.03, z + 0.03, pappe); if (!lod) for (const [u, v] of bogen(x, y + 0.01, 0.11, 0.2, 2.94, 6)) kugel(F, u, v, z + 0.03, 0.016, PAL.kuerbis[0], klein); };
   const inhalt = [kroket, burger, tasche, baellchen, baellchen, tasche, null, kroket, burger, kroket, baellchen, tasche];
-  inhalt.forEach((was, i) => {
+  for (const [i, was] of inhalt.entries()) {
     const [x, y] = [-0.525 + (i % 4) * 0.35, 1.1 - Math.floor(i / 4) * 0.38];
     // helles Fach mit Rahmen, dahinter das Licht
     L.box(x, y + 0.02, 0.174, 0.27, 0.26, 0.01, PAL.haze, schein);
@@ -382,7 +382,7 @@ function snackwand({ F, L, lod }) {
     // Griff und Münzschlitz
     if (was && !lod) kugel(F, x + 0.145, y + 0.13, 0.293, 0.02, tinte, klein);
     if (!lod) F.box(x - 0.09, y - 0.045, 0.176, 0.05, 0.014, 0.012, senf);
-  });
+  }
   // ein Fach steht offen und ist leer: Hier war jemand schneller
   F.bau.xf([-0.525 + 0.7 - 0.145, 0.725, 0.285], [0, -1.15, 0], 1, () => {
     for (const s of [0, 1]) F.box(0.02 + s * 0.23, 0, 0, 0.03, 0.29, 0.02, chrom);

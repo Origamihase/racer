@@ -385,7 +385,7 @@ function pizzaautomat({ F, L, lod }) {
   F.rbox(-0.12, 0.05, -0.1, 0.84, 0.36, 0.62, 0.02, PAL.fir);
   F.rbox(-0.12, 0.4, -0.1, 0.82, 0.03, 0.6, 0.01, chrom);
   // helles Innenleben
-  L.box(-0.12, 0.43, -0.385, 0.79, 1.05, 0.012, PAL.haze, schein);
+  for (const i of [-1, 0, 1]) L.box(-0.12 + i * 0.2633, 0.43, -0.385, 0.2633, 1.05, 0.012, PAL.haze, schein);
   L.box(-0.12, 1.47, -0.1, 0.7, 0.025, 0.12, weiss, { flat: true });
   // Markise und Pizzastück obenauf
   const n = 7;
