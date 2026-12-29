@@ -19,6 +19,9 @@ const stab = { seg: 5, caps: true };
 // leuchtet von selbst, bei Tag etwas gedämpft
 const schein = { flat: true, k: 0.82 };
 
+/** Kugel mit genau so vielen Teilen, wie angegeben. Viermal so groß gesetzt wie gebaut: Kleine Kugeln macht fein() nicht feiner. */
+const kugel = (b, x, y, z, r, farbe, o) => b.xf([x, y, z], [0, 0, 0], 4, () => b.F.ball(0, 0, 0, r / 4, farbe, { ...o, fest: true }));
+
 /** Knopfaugen mit Lichtpunkt bei [±x, y, z]. */
 function augen({ F, lod }, x, y, z, r) {
   for (const s of [-1, 1]) {
@@ -138,16 +141,16 @@ function schachkamel(b) {
     F.ball(-0.4, 0.38, -0.1, 0.33, fell, { ...rund, sx: 1.3, sy: 0.86, sz: 0.8 });
     // zwei Höcker mit Schopf
     for (const x of [-0.61, -0.26]) {
-      F.ball(x, 0.64, -0.1, 0.17, fell, { ...rund, sy: 1.35, sz: 0.85 });
-      F.ball(x - 0.01, 0.82, -0.1, 0.085, dunkel, { ...rund, sy: 0.9 });
+      kugel(b, x, 0.64, -0.1, 0.17, fell, { ...rund, sy: 1.35, sz: 0.85, ...(lod ? {} : { ws: 14, hs: 8 }) });
+      kugel(b, x - 0.01, 0.82, -0.1, 0.085, dunkel, { ws: lod ? 7 : 10, hs: lod ? 4 : 6, sy: 0.9 });
     }
     // Beine untergeschlagen
     for (const [x, z] of [[-0.6, 0.16], [-0.08, 0.17], [-0.6, -0.34], [-0.08, -0.34]]) {
-      F.ball(x, 0.15, z, 0.13, fell, { ...rund, sx: 1.5, sy: 0.95, sz: 0.75 });
-      F.ball(x + 0.17, 0.065, z + 0.02, 0.066, dunkel, { ...rund, sx: 1.3, sy: 0.98 });
+      kugel(b, x, 0.15, z, 0.13, fell, { ...rund, sx: 1.5, sy: 0.95, sz: 0.75, ...(lod ? {} : { ws: 12, hs: 7 }) });
+      kugel(b, x + 0.17, 0.065, z + 0.02, 0.066, dunkel, { ...rund, sx: 1.3, sy: 0.98, ...(lod ? klein : { ws: 9, hs: 5 }) });
     }
     // der Hals im Bogen, oben der Kopf
-    rohr(F, [[-0.1, 0.42, -0.1], [0.06, 0.46, -0.09], [0.17, 0.62, -0.08], [0.18, 0.85, -0.07], [0.15, 1.1, -0.06]], (t) => 0.17 - 0.085 * Math.min(1, t * 1.25), fell, lod ? 6 : 8);
+    rohr(F, [[-0.1, 0.42, -0.1], [0.06, 0.46, -0.09], [0.17, 0.62, -0.08], [0.18, 0.85, -0.07], [0.15, 1.1, -0.06]], (t) => 0.17 - 0.085 * Math.min(1, t * 1.25), fell, lod ? 5 : 7);
     if (!lod) for (const [y, x, r] of [[0.52, 0.18, 0.05], [0.62, 0.255, 0.05], [0.44, 0.09, 0.05]]) F.ball(x, y, -0.08, r, dunkel, { ...rund, sy: 1.4 });
     rohr(F, [[-0.79, 0.42, -0.1], [-0.83, 0.32, -0.08], [-0.81, 0.2, -0.05]], 0.022, fell, 5);
     F.ball(-0.8, 0.17, -0.04, 0.04, dunkel, { ...klein, sy: 1.3 });
@@ -191,7 +194,7 @@ function schachkamel(b) {
   const figur = (i, j, h, farbe, art) => {
     const [x, z] = feld(i, j);
     if (lod) return void F.cyl(x, 0.56, z, 0.026, 0.012, h, farbe, { seg: 4 });
-    F.lathe(x, 0.562, z, [[0.027, 0], [0.026, 0.014], [0.011, 0.03], [0.01, h * 0.7], [0.018, h * 0.75]], farbe, { seg: 6 });
+    F.lathe(x, 0.562, z, [[0.027, 0], [0.024, 0.016], [0.01, 0.034], [0.018, h * 0.75]], farbe, { seg: 6 });
     F.ball(x, 0.562 + h * 0.85, z, h * 0.17 + 0.004, farbe, klein);
     if (art) {
       F.box(x, 0.562 + h, z, 0.01, 0.034, 0.01, farbe);
@@ -422,14 +425,14 @@ function pizzaautomat({ F, L, lod }) {
   // davor der leere Karton, Deckel auf
   const [kx, kz] = [0.42, 0.36];
   F.bau.at(kx, 0, kz, -0.35, () => {
-    F.rbox(0, 0, 0, 0.6, 0.02, 0.5, 0.008, hellholz);
+    F.rbox(0, 0, 0, 0.6, 0.036, 0.5, 0.008, hellholz);
     for (const s of [-1, 1]) {
       F.box(s * 0.29, 0.015, 0, 0.018, 0.075, 0.485, hellholz);
       F.box(0, 0.015, s * 0.24, 0.56, 0.07, 0.018, hellholz);
     }
-    F.disc(0, 0.024, 0, 0.17, PAL.earth, { seg: lod ? 8 : 18, up: true });
+    F.disc(0, 0.04, 0, 0.17, PAL.earth, { seg: lod ? 8 : 18, up: true });
     // ein paar Krümel sind alles
-    if (!lod) for (const [x, z] of [[-0.05, 0.05], [0.09, -0.04], [0.03, 0.12]]) F.ball(x, 0.032, z, 0.016, PAL.kuerbis[1], klein);
+    if (!lod) for (const [x, z] of [[-0.05, 0.05], [0.09, -0.04], [0.03, 0.12]]) F.ball(x, 0.046, z, 0.016, PAL.kuerbis[1], klein);
     F.bau.xf([0, 0.075, -0.25], [-0.32, 0, 0], 1, () => {
       F.rbox(0, 0, 0, 0.6, 0.5, 0.02, 0.008, hellholz);
       // auf dem Deckel innen eine gemalte Pizza
@@ -749,11 +752,11 @@ function vergessenesseil(b) {
       vier(F, innen(i, -1), innen(i + 1, -1), innen(i + 1, 1), innen(i, 1), i > 2 ? weiss : hellholz);
     }
     for (let j = 0; j < stufen.length - 1; j++) vier(F, pk(0, -1, j), pk(0, 1, j), pk(0, 1, j + 1), pk(0, -1, j + 1), farbe(j));
-    for (const s of [-1, 1]) rohr(F, spant.map(([x, bo, ho]) => [x, ho, s * bo]), 0.02, PAL.chalk, lod ? 4 : 5);
+    for (const s of [-1, 1]) rohr(F, spant.map(([x, bo, ho]) => [x, ho, s * bo]), 0.02, PAL.chalk, lod ? 3 : 5);
     F.rod([-0.44, 0.29, -0.23], [-0.44, 0.29, 0.23], 0.02, PAL.chalk, stab);
     // Windschutzscheibe, Lenkrad, Bank
     for (const s of [-1, 1]) vier(F, [0.36, 0.33, 0], [0.24, 0.3, s * 0.19], [0.2, 0.43, s * 0.17], [0.3, 0.46, 0], PAL.skyHorizon);
-    b.xf([0.17, 0.36, 0.09], [0, Math.PI / 2, 0], 1, () => b.xf([0, 0, 0], [0.4, 0, 0], 1, () => ring(F, 0, 0, 0, 0.06, 0.011, tinte)));
+    if (!lod) b.xf([0.17, 0.36, 0.09], [0, Math.PI / 2, 0], 1, () => b.xf([0, 0, 0], [0.4, 0, 0], 1, () => ring(F, 0, 0, 0, 0.06, 0.011, tinte)));
     F.rod([0.24, 0.29, 0.09], [0.17, 0.36, 0.09], 0.012, tinte, stab);
     F.rbox(-0.08, 0.13, 0, 0.13, 0.11, 0.33, 0.03, hellholz);
     // die Box, die schon an Bord ist
@@ -797,43 +800,43 @@ function brillenschlange(b) {
   F.rbox(0, 0.29, 0.36, 1.26, 0.05, 0.36, 0.02, senf);
   [rot, blau, gruen, PAL.orange].forEach((c, i) => {
     const x = -0.42 + i * 0.28;
-    F.cyl(x, 0.335, 0.36, 0.1, 0.1, 0.02, tinte, { seg: lod ? 8 : 16 });
-    L.ball(x, 0.35, 0.36, 0.082, c, { ...rund, sy: 0.62, flat: true });
+    F.cyl(x, 0.335, 0.36, 0.1, 0.1, 0.02, tinte, { seg: lod ? 8 : 14 });
+    L.ball(x, 0.35, 0.36, 0.082, c, { ws: lod ? 7 : 14, hs: lod ? 3 : 5, fest: true, sy: 0.62, flat: true });
     // Punkte statt Buchstaben: Antwort eins bis vier
-    if (!lod) for (let k = 0; k <= i; k++) F.rod([x + (k - i / 2) * 0.05, 0.17, 0.508], [x + (k - i / 2) * 0.05, 0.17, 0.518], 0.018, weiss, { seg: 8, caps: true });
+    if (!lod) for (let k = 0; k <= i; k++) F.rod([x + (k - i / 2) * 0.05, 0.17, 0.508], [x + (k - i / 2) * 0.05, 0.17, 0.518], 0.018, weiss, { seg: 6, caps: true });
   });
   b.organisch(() => {
     // zusammengerollter Leib, drei Lagen
-    for (const [r, y, d] of [[0.37, 0.105, 0.105], [0.285, 0.265, 0.092], [0.2, 0.4, 0.08]]) F.lathe(0, y - d, -0.18, [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const w = -Math.PI / 2 + (i * Math.PI) / 8; return [r + d * 1.05 * Math.cos(w), d + d * Math.sin(w)]; }).filter((_, i) => !lod || i % 2 === 0), haut, { seg: lod ? 10 : 26, sz: 0.88 });
-    if (!lod) for (let i = 0; i < 12; i++) { const w = i * 0.524; F.ball(0.46 * Math.sin(w), 0.13, -0.18 + 0.4 * Math.cos(w), 0.042, PAL.fir, { ...klein, sy: 1.2 }); }
+    for (const [r, y, d] of [[0.37, 0.105, 0.105], [0.285, 0.265, 0.092], [0.2, 0.4, 0.08]]) F.lathe(0, y - d, -0.18, [0, 1, 2, 3, 4, 5, 6].map((i) => { const w = -Math.PI / 2 + (i * Math.PI) / 6; return [r + d * 1.05 * Math.cos(w), d + d * Math.sin(w)]; }).filter((_, i) => !lod || i % 2 === 0), haut, { seg: lod ? 9 : 24, sz: 0.88 });
+    if (!lod) for (let i = 0; i < 10; i++) { const w = i * 0.628; kugel(b, 0.46 * Math.sin(w), 0.13, -0.18 + 0.4 * Math.cos(w), 0.042, PAL.fir, { ws: 6, hs: 4, sy: 1.2 }); }
     // Schwanzspitze
-    rohr(F, [[0.36, 0.1, -0.3], [0.52, 0.09, -0.22], [0.6, 0.12, -0.08], [0.6, 0.24, -0.04]], (t) => 0.075 - 0.055 * t, haut, 7);
+    rohr(F, [[0.36, 0.1, -0.3], [0.52, 0.09, -0.22], [0.6, 0.12, -0.08], [0.6, 0.24, -0.04]], (t) => 0.075 - 0.055 * t, haut, 6);
     // Hals und Haube
-    rohr(F, [[0.0, 0.42, -0.24], [0.02, 0.62, -0.26], [0.0, 0.85, -0.2], [0, 1.08, -0.12]], (t) => 0.115 - 0.02 * t, haut, 8);
+    rohr(F, [[0.0, 0.42, -0.24], [0.02, 0.62, -0.26], [0.0, 0.85, -0.2], [0, 1.08, -0.12]], (t) => 0.115 - 0.02 * t, haut, lod ? 5 : 7);
     F.ball(0, 0.86, -0.2, 0.3, haut, { ...rund, sx: 1.0, sy: 1.12, sz: 0.3 });
     F.ball(0, 0.82, -0.155, 0.2, bauch, { ...rund, sx: 0.68, sy: 1.45, sz: 0.36 });
     if (!lod) for (let i = 0; i < 5; i++) F.rod([-0.085 + Math.abs(i - 2) * 0.012, 0.64 + i * 0.085, -0.088], [0.085 - Math.abs(i - 2) * 0.012, 0.64 + i * 0.085, -0.088], 0.012, PAL.kuerbis[1], stab);
     // Kopf
-    F.ball(0, 1.15, -0.06, 0.18, haut, { ...rund, sx: 1.1, sy: 0.88, sz: 1.08 });
-    F.ball(0, 1.095, 0.07, 0.13, haut, { ...rund, sx: 1.15, sy: 0.66, sz: 0.95 });
+    kugel(b, 0, 1.15, -0.06, 0.18, haut, { ...rund, sx: 1.1, sy: 0.88, sz: 1.08, ...(lod ? {} : { ws: 16, hs: 9 }) });
+    kugel(b, 0, 1.095, 0.07, 0.13, haut, { ...rund, sx: 1.15, sy: 0.66, sz: 0.95, ...(lod ? {} : { ws: 14, hs: 7 }) });
     for (const s of [-1, 1]) F.ball(s * 0.04, 1.125, 0.185, 0.011, tinte, klein);
-    for (const s of [-1, 1]) F.ball(s * 0.088, 1.205, 0.06, 0.062, weiss, { ...rund, sz: 0.8 });
+    for (const s of [-1, 1]) kugel(b, s * 0.088, 1.205, 0.06, 0.062, weiss, { ws: lod ? 7 : 10, hs: lod ? 4 : 6, sz: 0.8 });
     for (const s of [-1, 1]) F.ball(s * 0.08, 1.2, 0.105, 0.032, tinte, { ...klein, sz: 0.6 });
     if (!lod) for (const s of [-1, 1]) F.ball(s * 0.08 - 0.01, 1.214, 0.123, 0.011, weiss, klein);
     // Lächeln und Zunge
-    rohr(F, [[-0.1, 1.09, 0.135], [-0.05, 1.062, 0.18], [0, 1.052, 0.192], [0.05, 1.062, 0.18], [0.1, 1.09, 0.135]], 0.009, PAL.fir, 5);
+    rohr(F, [[-0.1, 1.09, 0.135], [-0.05, 1.062, 0.18], [0, 1.052, 0.192], [0.05, 1.062, 0.18], [0.1, 1.09, 0.135]], 0.009, PAL.fir, lod ? 3 : 5);
   }, FIGUR);
   rohr(F, [[0.03, 1.05, 0.18], [0.035, 1.03, 0.25], [0.04, 1.0, 0.28]], 0.012, rot, lod ? 3 : 5);
   // die Brille, groß und rot
   for (const s of [-1, 1]) {
-    ring(F, s * 0.1, 1.2, 0.135, 0.09, 0.016, rot, lod ? 7 : 10);
+    ring(F, s * 0.1, 1.2, 0.135, 0.09, 0.016, rot, lod ? 6 : 10);
     rohr(F, [[s * 0.188, 1.21, 0.13], [s * 0.215, 1.215, 0.02], [s * 0.2, 1.2, -0.12]], 0.012, rot, 5);
   }
   rohr(F, [[-0.02, 1.215, 0.14], [0, 1.228, 0.147], [0.02, 1.215, 0.14]], 0.014, rot, 5);
   // die Quizfrage: ein Fragezeichen auf dem Schild daneben
   F.cyl(-0.56, 0.0, 0.02, 0.022, 0.022, 0.86, chrom, { seg: 6 });
-  F.rod([-0.56, 0.98, 0.0], [-0.56, 0.98, 0.04], 0.17, PAL.marine, { seg: lod ? 9 : 22, caps: true });
-  rohr(F, [[-0.61, 1.03, 0.046], [-0.6, 1.065, 0.046], [-0.555, 1.078, 0.046], [-0.515, 1.05, 0.046], [-0.525, 1.005, 0.046], [-0.558, 0.98, 0.046], [-0.56, 0.945, 0.046]], 0.014, senf, 5);
+  F.rod([-0.56, 0.98, 0.0], [-0.56, 0.98, 0.04], 0.17, PAL.marine, { seg: lod ? 9 : 20, caps: true });
+  rohr(F, [[-0.61, 1.03, 0.046], [-0.6, 1.065, 0.046], [-0.555, 1.078, 0.046], [-0.515, 1.05, 0.046], [-0.525, 1.005, 0.046], [-0.558, 0.98, 0.046], [-0.56, 0.945, 0.046]], 0.014, senf, lod ? 3 : 5);
   F.ball(-0.56, 0.905, 0.046, 0.018, senf, klein);
   return { w: 1.5, d: 1.26, h: 1.4, fleck: [1.3, 1.0] };
 }
@@ -914,11 +917,11 @@ function technoelefant(b) {
     for (const s of [-1, 1]) {
       F.cyl(s * 0.21, 0, -0.2, 0.15, 0.13, 0.3, haut, { seg: lod ? 7 : 14 });
       // Ohren, groß und innen rosa
-      F.ball(s * 0.42, 1.08, -0.2, 0.27, haut, { ...rund, sx: 0.95, sy: 1.12, sz: 0.24 });
-      F.ball(s * 0.43, 1.07, -0.165, 0.2, PAL.wall[5], { ...rund, sx: 0.92, sy: 1.12, sz: 0.24 });
+      kugel(b, s * 0.42, 1.08, -0.2, 0.27, haut, { ...rund, sx: 0.95, sy: 1.12, sz: 0.24, ...(lod ? {} : { ws: 16, hs: 8 }) });
+      kugel(b, s * 0.43, 1.07, -0.165, 0.2, PAL.wall[5], { ...rund, sx: 0.92, sy: 1.12, sz: 0.24, ...(lod ? {} : { ws: 16, hs: 8 }) });
       // Arme auf den Platten
-      rohr(F, [[s * 0.3, 0.62, -0.12], [s * 0.42, 0.66, 0.06], [s * 0.4, 0.58, 0.26]], (t) => 0.1 - 0.02 * t, haut, 8);
-      if (!lod) for (const q of [-1, 0, 1]) F.ball(s * 0.4 + q * 0.04, 0.55, 0.33 - Math.abs(q) * 0.012, 0.02, weiss, klein);
+      rohr(F, [[s * 0.3, 0.62, -0.12], [s * 0.42, 0.66, 0.06], [s * 0.4, 0.58, 0.26]], (t) => 0.1 - 0.02 * t, haut, 7);
+      if (!lod) for (const q of [-1, 0, 1]) kugel(b, s * 0.4 + q * 0.04, 0.55, 0.33 - Math.abs(q) * 0.012, 0.02, weiss, { ws: 6, hs: 4 });
     }
     F.ball(0, 1.06, -0.12, 0.3, haut, { ...rund, sy: 0.98, sz: 0.95 });
     // Rüssel in der Luft
@@ -931,10 +934,10 @@ function technoelefant(b) {
       rohr(F, [[s * 0.08, 0.9, 0.14], [s * 0.11, 0.84, 0.2], [s * 0.13, 0.83, 0.24]], (t) => 0.028 - 0.016 * t, PAL.chalk, 5);
     }
     // Farbkleckse
-    if (!lod) for (const [x, y, z, r, c] of [[-0.12, 1.31, -0.02, 0.06, PAL.orange], [0.1, 1.33, -0.1, 0.05, rot], [0, 1.27, 0.08, 0.05, senf], [-0.22, 1.24, -0.05, 0.045, gruen], [0.26, 0.6, -0.0, 0.055, senf], [-0.26, 0.56, 0.0, 0.055, rot]]) F.ball(x, y, z, r, c, { ...rund, sz: 0.55, sy: 0.6 });
+    if (!lod) for (const [x, y, z, r, c] of [[-0.12, 1.31, -0.02, 0.06, PAL.orange], [0.1, 1.33, -0.1, 0.05, rot], [0, 1.27, 0.08, 0.05, senf], [-0.22, 1.24, -0.05, 0.045, gruen], [0.26, 0.6, -0.0, 0.055, senf], [-0.26, 0.56, 0.0, 0.055, rot]]) kugel(b, x, y, z, r, c, { ws: 9, hs: 5, sz: 0.55, sy: 0.6 });
   }, FIGUR);
   // Kopfhörer
-  rohr(F, [[-0.31, 1.12, -0.1], [-0.27, 1.32, -0.12], [-0.12, 1.42, -0.13], [0.12, 1.42, -0.13], [0.27, 1.32, -0.12], [0.31, 1.12, -0.1]], 0.032, tinte, 7);
+  rohr(F, [[-0.31, 1.12, -0.1], [-0.27, 1.32, -0.12], [-0.12, 1.42, -0.13], [0.12, 1.42, -0.13], [0.27, 1.32, -0.12], [0.31, 1.12, -0.1]], 0.032, tinte, 6);
   for (const s of [-1, 1]) {
     F.rod([s * 0.27, 1.08, -0.06], [s * 0.37, 1.08, -0.04], 0.115, tinte, { seg: lod ? 8 : 16, caps: true });
     L.rod([s * 0.365, 1.08, -0.04], [s * 0.38, 1.08, -0.038], 0.07, PAL.signYellow, { seg: lod ? 8 : 16, caps: true, ...schein });
@@ -971,8 +974,8 @@ function wuerfelpreise(b) {
       continue;
     }
     F.rod([x, y, rz - 0.08], [x, y, rz + 0.08], 0.01, chrom, stab);
-    F.rbox(x, y - 0.13, rz, 0.11, 0.055, 0.1, 0.015, c);
-    F.rbox(x, y - 0.03, rz, 0.12, 0.025, 0.11, 0.01, c);
+    F.box(x, y - 0.13, rz, 0.11, 0.055, 0.1, c);
+    F.box(x, y - 0.03, rz, 0.12, 0.025, 0.11, c);
     for (const q of [-1, 1]) F.rod([x + q * 0.045, y - 0.08, rz], [x + q * 0.045, y - 0.02, rz], 0.008, chrom, stab);
     L.ball(rx + 0.42 * Math.cos(w + 0.39), ry + 0.42 * Math.sin(w + 0.39), rz + 0.085, 0.022, [PAL.brass, PAL.orange, PAL.skyTop][i % 3], { ...klein, flat: true });
   }
@@ -985,7 +988,7 @@ function wuerfelpreise(b) {
       if (lod && k) return;
       const dreh = [[0, 0, 0], [0, Math.PI / 2, 0], [-Math.PI / 2, 0, 0], [0, -Math.PI / 2, 0]][k];
       b.xf([0, g / 2, 0], dreh, 1, () => {
-        for (const [u, v] of bild[n]) F.rod([u * o, v * o, g * 0.48], [u * o, v * o, g * 0.507], g * 0.095, punkt, { seg: lod ? 4 : 10, caps: true });
+        for (const [u, v] of bild[n]) F.rod([u * o, v * o, g * 0.48], [u * o, v * o, g * 0.507], g * 0.095, punkt, { seg: lod ? 4 : 8, caps: true });
       });
     });
   });
@@ -1011,7 +1014,7 @@ function wuerfelpreise(b) {
   });
   // unter dem Tisch die Kiste mit dem Rest
   F.rbox(-0.25, 0, 0.02, 0.5, 0.22, 0.34, 0.015, PAL.wood);
-  if (!lod) for (const [x, h, c] of [[-0.42, 0.12, blau], [-0.33, 0.16, rot], [-0.26, 0.1, senf], [-0.16, 0.14, gruen], [-0.08, 0.1, PAL.orange]]) F.rbox(x, 0.2, 0.02, 0.06, h, 0.26, 0.008, c);
+  if (!lod) for (const [x, h, c] of [[-0.42, 0.12, blau], [-0.33, 0.16, rot], [-0.26, 0.1, senf], [-0.16, 0.14, gruen], [-0.08, 0.1, PAL.orange]]) F.box(x, 0.2, 0.02, 0.06, h, 0.26, c);
   return { w: 1.64, d: 0.92, h: 1.68, fleck: [1.5, 0.8] };
 }
 
@@ -1078,12 +1081,11 @@ function riesenschaf(b) {
   const { F, lod } = b;
   const wolle = PAL.chalk;
   const gesicht = PAL.walnut;
-  // eine Locke; doppelt so groß gesetzt wie gebaut, sonst wird sie unnötig fein
-  const locke = (x, y, z, r) => b.xf([x, y, z], [0, 0, 0], 2, () => F.ball(0, 0, 0, r / 2, wolle, klein));
+  const locke = (x, y, z, r) => kugel(b, x, y, z, r, wolle, lod ? klein : { ws: 9, hs: 6 });
   b.organisch(() => {
     // Beine und Bauch: Das Schaf sitzt
     F.ball(-0.08, 0.56, -0.08, 0.5, wolle, { ...rund, sx: 1.0, sy: 1.02, sz: 0.9 });
-    const locken = lod ? 10 : 28;
+    const locken = lod ? 6 : 25;
     for (let i = 0; i < locken; i++) {
       // gleichmäßig über die Kugel verteilt
       const y = 1 - (2 * (i + 0.5)) / locken;
@@ -1093,17 +1095,17 @@ function riesenschaf(b) {
       locke(-0.08 + 0.45 * r * Math.sin(w), 0.57 + 0.46 * y, -0.08 + 0.4 * r * Math.cos(w), lod ? 0.2 : 0.15);
     }
     for (const s of [-1, 1]) {
-      F.ball(-0.08 + s * 0.27, 0.15, 0.32, 0.14, gesicht, { ...rund, sx: 0.85, sy: 0.95, sz: 1.3 });
+      kugel(b, -0.08 + s * 0.27, 0.15, 0.32, 0.14, gesicht, { ...rund, sx: 0.85, sy: 0.95, sz: 1.3, ...(lod ? {} : { ws: 12, hs: 7 }) });
       F.ball(-0.08 + s * 0.27, 0.15, 0.49, 0.085, PAL.wall[5], { ...rund, sy: 1.1, sz: 0.4 });
-      F.ball(-0.08 + s * 0.45, 0.52, 0.2, 0.11, gesicht, { ...rund, sx: 0.8, sy: 1.5 });
+      kugel(b, -0.08 + s * 0.45, 0.52, 0.2, 0.11, gesicht, { ...rund, sx: 0.8, sy: 1.5, ...(lod ? {} : { ws: 12, hs: 7 }) });
       // Schlappohren
-      F.ball(-0.08 + s * 0.35, 1.18, 0.14, 0.13, gesicht, { ...rund, sx: 1.35, sy: 0.6, sz: 0.5 });
-      F.ball(-0.08 + s * 0.36, 1.172, 0.175, 0.09, PAL.wall[5], { ...rund, sx: 1.35, sy: 0.55, sz: 0.4 });
+      kugel(b, -0.08 + s * 0.35, 1.18, 0.14, 0.13, gesicht, { ...rund, sx: 1.35, sy: 0.6, sz: 0.5, ...(lod ? {} : { ws: 12, hs: 7 }) });
+      kugel(b, -0.08 + s * 0.36, 1.172, 0.175, 0.09, PAL.wall[5], { ...rund, sx: 1.35, sy: 0.55, sz: 0.4, ...(lod ? {} : { ws: 12, hs: 7 }) });
     }
     // Kopf mit Lockenmütze
     F.ball(-0.08, 1.15, 0.16, 0.27, gesicht, { ...rund, sx: 0.95, sy: 1.02, sz: 0.95 });
-    F.ball(-0.08, 1.05, 0.33, 0.15, PAL.earth, { ...rund, sx: 1.05, sy: 0.75, sz: 0.75 });
-    for (const [x, y, z, r] of [[0, 1.41, 0.12, 0.14], [-0.15, 1.37, 0.14, 0.12], [0.15, 1.37, 0.14, 0.12], [0.07, 1.36, 0.27, 0.1], [-0.07, 1.36, 0.27, 0.1], [0, 1.35, -0.04, 0.17]]) locke(-0.08 + x, y, z, r);
+    kugel(b, -0.08, 1.05, 0.33, 0.15, PAL.earth, { ...(lod ? rund : { ws: 14, hs: 8 }), sx: 1.05, sy: 0.75, sz: 0.75 });
+    for (const [x, y, z, r] of [[0, 1.41, 0.12, 0.14], [-0.15, 1.37, 0.14, 0.12], [0.15, 1.37, 0.14, 0.12], [0.07, 1.36, 0.27, 0.1], [-0.07, 1.36, 0.27, 0.1], [0, 1.35, -0.04, 0.17]].slice(lod ? 1 : 0)) locke(-0.08 + x, y, z, r);
     for (const s of [-1, 1]) {
       F.ball(-0.08 + s * 0.105, 1.2, 0.385, 0.05, weiss, { ...rund, sy: 1.15, sz: 0.5 });
       F.ball(-0.08 + s * 0.098, 1.195, 0.408, 0.031, tinte, { ...klein, sy: 1.15, sz: 0.5 });
@@ -1114,8 +1116,8 @@ function riesenschaf(b) {
     // zum Größenvergleich ein gewöhnlicher Teddy
     const [tx, tz] = [0.6, 0.36];
     const br = PAL.kuerbis[1];
-    F.ball(tx, 0.105, tz, 0.095, br, { ...rund, sy: 1.1 });
-    F.ball(tx, 0.255, tz, 0.08, br, rund);
+    kugel(b, tx, 0.105, tz, 0.095, br, { ws: lod ? 7 : 11, hs: lod ? 4 : 7, sy: 1.1 });
+    kugel(b, tx, 0.255, tz, 0.08, br, { ws: lod ? 7 : 11, hs: lod ? 4 : 7 });
     F.ball(tx, 0.238, tz + 0.066, 0.035, PAL.hay, { ...klein, sy: 0.8 });
     F.ball(tx, 0.25, tz + 0.1, 0.011, tinte, klein);
     for (const s of [-1, 1]) {

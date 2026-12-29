@@ -4,9 +4,9 @@ Je Ort: was im Stream zu sehen oder zu hören ist, mit Stelle, und was daraus im
 
 | Ort | Stelle | Im Stream | Im Spiel |
 |---|---|---|---|
-| Ludwigsburg | lO2fVi53ztY (Ludwigsburg 08.02.2018) 9:45 bis 10:00 | Vorschlag aus dem Chat: einen 3D-Drucker drucken. Der wird etwas kleiner und druckt wieder einen kleineren, wie bei den ineinander gesteckten Puppen. | `druckerdrucker`: vier 3D-Drucker ineinander, jeder druckt gerade den nächsten. |
+| Ludwigsburg | lO2fVi53ztY (Ludwigsburg 08.02.2018) 9:45 bis 10:00 | Einer schlägt vor, einen 3D-Drucker zu drucken. Der wird etwas kleiner und druckt wieder einen kleineren, wie bei den ineinander gesteckten Puppen. | `druckerdrucker`: vier 3D-Drucker ineinander, jeder druckt gerade den nächsten. |
 | Weingarten | EDj1s8gKIN8 (Weingarten 25.05.2017) 24:17 | Adam erzählt, in Weingarten halte eine Bobbahn, und fragt, ob die echt ist. Gemeint ist die Regionalbahn mit dem passenden Kürzel. | `bobhalt`: ein Bob auf Eis an einer Haltestelle mit Schild und Fahrplan. Das Kürzel steht nirgends. |
-| Darmstadt | Sjnbu_zuts4 (Darmstadt 20.04.2017) 1:29:25 bis 1:29:40 | Gebot im Chat: 50 €, wenn Adam in der nächsten Stunde ein sprechendes Kamel findet und mit ihm Schach spielt. | `schachkamel`: ein liegendes Kamel am Schachtisch, vor dem Maul ein Mikrofon. |
+| Darmstadt | Sjnbu_zuts4 (Darmstadt 20.04.2017) 1:29:25 bis 1:29:40 | Gebot: 50 €, wenn Adam in der nächsten Stunde ein sprechendes Kamel findet und mit ihm Schach spielt. | `schachkamel`: ein liegendes Kamel am Schachtisch, vor dem Maul ein Mikrofon. |
 | Hanau | 5WrMvEulhHk (Hanau 01.03.2025) 32:38 | Adam will die Wurst essen und zugleich unterhalten. Er gibt das Mikrofon ab und isst. | `wurstmikro`: das Mikrofon im Brötchen, die Bratwurst im Mikrofonständer. |
 | Nürburg | bpzrwyqJ38g (Nürburg 02.06.2023) 9:23 bis 9:28 | Ein Besucher geht zum Umziehen „nach Hause“, gemeint ist das Zelt. | `zeltzuhause`: ein Zelt mit Fußmatte, Hausschuhen, Lampe und Briefkasten. |
 | Dettenheim | JSuTsiSuUBg (Dettenheim 10.07.2023) 36:03 bis 36:06 | Adam zeigt auf Plastikstühle in einer alten Garage und nennt sie die originalen, wahrscheinlich. | `plastikstuhl`: ein weißer Plastikstuhl auf dem Museumssockel, rotes Seil, Schild mit Fragezeichen. |
