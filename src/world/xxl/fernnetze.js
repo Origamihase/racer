@@ -17,7 +17,9 @@ export class Fernnetze {
   // Verschiedene Abschnitte teilen sich ein Instanznetz. Eine neue Bestellung
   // von ganz nah hat Vorrang, auch wenn die erste aus der Ferne kam.
   wartet(mesh) {
-    return this.einzeln.has(mesh);
+    // Bei −Infinity kommt das Netz sicher im nächsten Bild. Bis dahin bleibt die
+    // Maske hier hinterlegt, auch wenn die Bäume vorher noch einmal umziehen.
+    return this.einzeln.get(mesh)?.ab > -Infinity;
   }
 
   vormerken(root, ab) {

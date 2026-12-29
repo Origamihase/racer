@@ -176,7 +176,7 @@ const ok = (c, msg) => {
   ok(buchen(q).layers.mask, 'Nach einem neuen Ziel steht der Wald in einem anderen Rahmen und fehlt erst einmal');
   // Ziele Schlag auf Schlag: Das Netz, in dem er jetzt steht, wartet noch auf andere Bäume, oder darauf, dass es überhaupt
   // drankommt (leer geräumt, bevor es zu sehen war). Er kommt trotzdem gleich
-  for (const leer of [false, true]) {
+  for (const [leer, zweimal] of [[false, false], [true, false], [true, true]]) {
     const davor = new THREE.Group();
     szene.add(davor);
     for (let n = 0; n < 12; n++) davor.add(new THREE.Mesh(leereForm(), new THREE.MeshBasicMaterial()));
@@ -188,7 +188,14 @@ const ok = (c, msg) => {
     bild();
     ok(f.wartet(buchen(r)) && !r.zuSehen(f)[PROP.bucheWinter], 'Das Netz wartet nicht mehr, der Fall prüft nichts');
     r.fill(leer ? [a] : [b, a], 0, f, leer ? [da] : [r.zuSehen(f), da]);
-    bild();
+    // Zweiter Wechsel noch vor demselben Bild. Die Freigabe muss mit dem Baum weiterziehen.
+    if (zweimal) {
+      const t = new PropSet(szene);
+      t.fill([a], 0, f, [r.zuSehen(f)]);
+      r.fill([], 0, f);
+      bild();
+      ok(buchen(t).layers.mask, 'Die Buchen fehlen nach zwei Umzügen vor demselben Bild');
+    } else bild();
     ok(buchen(r).layers.mask && !f.wartet(buchen(r)), `Der Wald zieht in ein Netz um, das ${leer ? 'leer geräumt' : 'mit anderen Bäumen'} noch wartet, und fehlt erst einmal`);
     for (let n = 0; n < 6; n++) bild();
   }
