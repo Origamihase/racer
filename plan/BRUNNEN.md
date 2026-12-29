@@ -310,7 +310,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Witzenhausen | Kump † | [OpenStreetMap](https://www.openstreetmap.org/node/417311089) |
 | Wolfsburg | Pfauenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Wolfsburg_Pfauenbrunnen.jpg) |
 | Wurster Nordseeküste | Ebbe und Flut † | [OpenStreetMap](https://www.openstreetmap.org/node/6335447654) |
-| Wyk auf Föhr | Seehund-Brunnen † | [OpenStreetMap](https://www.openstreetmap.org/way/1178285185) · [tripadvisor.com](https://www.tripadvisor.com/Attraction_Review-g1053755-d8670310-Reviews-Rathaus_Mit_Seehundbrunnen-Wyk_auf_Foehr_Foehr_North_Friesian_Islands_Schleswig_.html) |
+| Wyk auf Föhr | Seehund-Brunnen | [OpenStreetMap](https://www.openstreetmap.org/way/1178285185) · [tripadvisor.com](https://www.tripadvisor.com/Attraction_Review-g1053755-d8670310-Reviews-Rathaus_Mit_Seehundbrunnen-Wyk_auf_Foehr_Foehr_North_Friesian_Islands_Schleswig_.html) · [Foto](https://www.ferienhaus-insel-foehr.de/fotos-von-wyk.html) |
 | Wächtersbach | Schlossfontäne | [komoot.com](https://www.komoot.com/de-de/highlight/6686366) |
 | Zernez | Trinkbrunnen von Zernez | [Foto](https://commons.wikimedia.org/wiki/File:Trinkbrunnen_in_Zernez.jpg) |
 | Zilshausen | Laufbrunnen am Backes | [zilshausen.de](https://www.zilshausen.de/seite/469627/erinnerungen.html) |
@@ -325,18 +325,18 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 
 | Ort | Name im Spiel | Vorlage |
 | --- | --- | --- |
-| Alsdorf | Karnevalsbrunnen † | [Alsdorf](https://de.wikipedia.org/wiki/Alsdorf) |
+| Alsdorf | Karnevalsbrunnen | [Alsdorf](https://de.wikipedia.org/wiki/Alsdorf) · [Foto](https://www.festkomitee-alsdorf.de/karnevalsbrunnen.htm) · [Foto 2](http://www.alsdorf-online.de/fotosausalsdorf/sehenswuerdigkeiten/strasse.php/Karnevalsbrunnen) |
 | Altdorf bei Nürnberg | Wallensteinbrunnen | [Altdorf bei Nürnberg](https://de.wikipedia.org/wiki/Altdorf_bei_N%C3%BCrnberg) · [Foto](https://commons.wikimedia.org/wiki/File:Altdorf_bei_N%C3%BCrnberg_-_Wallensteinbrunnen_-_1.jpg) |
 | Amsterdam | Fontein Haarlemmerplein | [Fontein Haarlemmerplein](https://nl.wikipedia.org/wiki/Fontein_Haarlemmerplein) |
 | Arnhem | AKU-fontein | [Willemsplein (Arnhem)](https://nl.wikipedia.org/wiki/Willemsplein_%28Arnhem%29) · [Foto](https://commons.wikimedia.org/wiki/File:Arnhem_-_AKU_Fontein_Willemsplein.JPG) |
 | Bad Arolsen | Kreuslerbrunnen | [Liste der Kulturdenkmäler in Bad Arolsen](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Bad_Arolsen) · [Foto](https://commons.wikimedia.org/wiki/File:Kreuslerbrunnen_%28Bad_Arolsen%29.jpg) |
 | Bad Godesberg | Draitschbrunnen an der Brunnenallee | [Draitschbrunnen](https://de.wikipedia.org/wiki/Draitschbrunnen) · [Foto](https://commons.wikimedia.org/wiki/File:Brunnenausschank_wp.jpg) |
 | Bad Orb | Rad am Marktbrunnen | [Bad Orb](https://de.wikipedia.org/wiki/Bad_Orb) · [Foto](https://commons.wikimedia.org/wiki/File:Bad_Orb,_Marktplatz,_Marktbrunnen-20170126-002.jpg) |
-| Bad Salzschlirf | Bonifaziusbrunnen † | [Bad Salzschlirf](https://de.wikipedia.org/wiki/Bad_Salzschlirf) |
+| Bad Salzschlirf | Bonifaziusbrunnen | [Bad Salzschlirf](https://de.wikipedia.org/wiki/Bad_Salzschlirf) · [Foto](https://www.badsalzschlirf.de/aktuelles/presse/sachstand-bonifaziusbrunnen-ein-schwieriger-fall-vor-der-klaerung/) |
 | Bad Windsheim | Schöner Brunnen am Weinmarkt | [Liste der Baudenkmäler in Bad Windsheim](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Bad_Windsheim) |
 | Baden-Baden | Wasserkunstanlage Paradies | [Wasserkunstanlage Paradies](https://de.wikipedia.org/wiki/Wasserkunstanlage_Paradies) |
 | Bilbao | Fuente de Doña Casilda | [Doña Casilda Iturrizar park](https://en.wikipedia.org/wiki/Do%C3%B1a_Casilda_Iturrizar_park) |
-| Binz | Brunnen an der Normaluhr † | [Binz](https://de.wikipedia.org/wiki/Binz) |
+| Binz | Brunnen an der Normaluhr | [Binz](https://de.wikipedia.org/wiki/Binz) · [Foto](https://niessen-la.de/portfolio/hauptstrasse-binz/) |
 | Bischofsheim in der Rhön | Eisenplatten am Markt | [Bischofsheim an der Rhön](https://de.wikipedia.org/wiki/Bischofsheim_an_der_Rh%C3%B6n) |
 | Bludenz | Nepomukbrunnen | [Bludenz](https://de.wikipedia.org/wiki/Bludenz) · [Foto](https://commons.wikimedia.org/wiki/File:Bludenz_Nepomukbrunnen.JPG) |
 | Bremerhaven | Großer Wagen am Stadtpark | [Liste der Brunnen der Stadt Bremerhaven](https://de.wikipedia.org/wiki/Liste_der_Brunnen_der_Stadt_Bremerhaven) |
@@ -347,13 +347,13 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 | Cuxhaven | Ziegelbrunnen an der Alten Liebe | [Liste der Brunnen in Cuxhaven](https://de.wikipedia.org/wiki/Liste_der_Brunnen_in_Cuxhaven) |
 | Davos | Skistürze-Brunnen | [Davos](https://de.wikipedia.org/wiki/Davos) · [Foto](https://commons.wikimedia.org/wiki/File:Davos_%E2%80%93_Evang._%E2%80%93ref._Kirche_und_Skist%C3%BCrze-Brunnen_-_panoramio.jpg) |
 | Dreieich | Schneckenbrunnen in Buchschlag | [Liste der Kulturdenkmäler in Dreieich](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Dreieich) |
-| Eckernförde | Gefion im Kurpark † | [Gefion (Schiff, 1844)](https://de.wikipedia.org/wiki/Gefion_%28Schiff,_1844%29) |
+| Eckernförde | Gefion-Brunnen | [Gefion (Schiff, 1844)](https://de.wikipedia.org/wiki/Gefion_%28Schiff,_1844%29) · [Foto](https://de.wikipedia.org/wiki/Gefion-Brunnen_(Eckernf%C3%B6rde)) |
 | Eltville am Rhein | Ziehbrunnen in der Kirchgasse | [Liste der Kulturdenkmäler in Eltville am Rhein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Eltville_am_Rhein) |
 | Eschborn | Dorfbrunnen zur Ersterwähnung | [Eschborn](https://de.wikipedia.org/wiki/Eschborn) · [Foto](https://commons.wikimedia.org/wiki/File:Eschborn_-_Brunnen.jpg) |
 | Flörsheim am Main | Berliner Brunnen am Main | [Flörsheim am Main](https://de.wikipedia.org/wiki/Fl%C3%B6rsheim_am_Main) |
 | Friedrichshafen | Brunnen mit vier Stelen | [Friedrichshafen](https://de.wikipedia.org/wiki/Friedrichshafen) |
 | Friedrichstadt | Brunnenhäuschen am Markt | [Friedrichstadt](https://de.wikipedia.org/wiki/Friedrichstadt) |
-| Geiselwind | Johannisbrunnen † | [Geiselwind](https://de.wikipedia.org/wiki/Geiselwind) |
+| Geiselwind | Johannisbrunnen | [Geiselwind](https://de.wikipedia.org/wiki/Geiselwind) · [Foto](https://de.wikipedia.org/wiki/Johannisbrunnen_(Geiselwind)) · [Foto 2](https://www.steigerwaldtourismus.com/steigerwald/orte/geiselwind) |
 | Horn-Bad Meinberg | Brunnentempel im Kurpark | [Horn-Bad Meinberg](https://de.wikipedia.org/wiki/Horn-Bad_Meinberg) · [Foto](https://commons.wikimedia.org/wiki/File:Bad_Meinberg_Kurpark_Brunnenhaus.jpg) |
 | Idstein | Laufbrunnen in Heftrich | [Liste der Kulturdenkmäler in Idstein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Idstein) |
 | Jakobsbad | Jakobsbrunnen am Kronberg † | [Jakobsbad](https://de.wikipedia.org/wiki/Jakobsbad) |
@@ -362,20 +362,20 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 | Königsbrunn | Brunnen an der Hochstiftstraße † | [Königsbrunn](https://de.wikipedia.org/wiki/K%C3%B6nigsbrunn) |
 | Lahnstein | Eiserner Pumpbrunnen | [Liste der Kulturdenkmäler in Lahnstein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Lahnstein) |
 | Landshut | Narrenbrunnen an der Altstadt | [Altstadt (Landshut)](https://de.wikipedia.org/wiki/Altstadt_%28Landshut%29) · [Foto](https://commons.wikimedia.org/wiki/File:Narrenbrunnen,_Landshut,_Alemania,_2024-03-31,_DD_33.jpg) |
-| Lörrach | Marktbrunnen aus Jurakalk † | [Lörracher Skulpturenweg](https://de.wikipedia.org/wiki/L%C3%B6rracher_Skulpturenweg) |
-| Malmö | Fem fontäner och ett klot † | [Gustav Adolfs torg, Malmö](https://sv.wikipedia.org/wiki/Gustav_Adolfs_torg,_Malm%C3%B6) |
-| Newport Beach | Iris Fountain † | [Fashion Island](https://en.wikipedia.org/wiki/Fashion_Island) |
+| Lörrach | Marktbrunnen aus Jurakalk | [Lörracher Skulpturenweg](https://de.wikipedia.org/wiki/L%C3%B6rracher_Skulpturenweg) · [Foto](https://loerrach-stadtwege.de/station/marktbrunnen/) |
+| Malmö | Fem fontäner och ett klot | [Gustav Adolfs torg, Malmö](https://sv.wikipedia.org/wiki/Gustav_Adolfs_torg,_Malm%C3%B6) · [Foto](http://sivertlindblom.se/folio/offentliga-arbeten/exteriorer/gustav-adolfs-torg-malmo-2002/) |
+| Newport Beach | Iris Fountain | [Fashion Island](https://en.wikipedia.org/wiki/Fashion_Island) · [Foto](https://www.youtube.com/watch?v=rpPCZhsk80A) |
 | Paderborn | Neptun am Dom | [Paderborn](https://de.wikipedia.org/wiki/Paderborn) · [Foto](https://commons.wikimedia.org/wiki/File:Neptunbrunnen_Paderborn-2.jpg) |
 | Pfronten | Burgbrunnen auf Falkenstein † | [Liste der Baudenkmäler in Pfronten](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Pfronten) |
 | Prien am Chiemsee | Katharina am Markt | [Liste der Baudenkmäler in Prien am Chiemsee](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Prien_am_Chiemsee) |
 | Rastatt | Bernhardusbrunnen | [Bernhardusbrunnen](https://de.wikipedia.org/wiki/Bernhardusbrunnen) |
 | Rattenberg | Notburgabrunnen | [Liste der denkmalgeschützten Objekte in Rattenberg (Tirol)](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Rattenberg_%28Tirol%29) · [Foto](https://commons.wikimedia.org/wiki/File:Rattenberg_-_Notburga-Brunnen_1.jpg) |
-| Rendsburg | Gerhard-Brunnen † | [Rendsburg](https://de.wikipedia.org/wiki/Rendsburg) |
+| Rendsburg | Gerhard-Brunnen | [Rendsburg](https://de.wikipedia.org/wiki/Rendsburg) · [Foto](https://www.architektur-bildarchiv.de/image/Gerhard-Brunnen-Rendsburg-137538.html) |
 | Reutte (Österreich) | Florian am Kög | [Liste der denkmalgeschützten Objekte in Reutte](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Reutte) |
 | Rüdesheim | Säulenpumpe am Rhein | [Liste der Kulturdenkmäler in Rüdesheim am Rhein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_R%C3%BCdesheim_am_Rhein) |
-| Schneverdingen | Stadtbrunnen in der Heide † | [Schneverdingen](https://de.wikipedia.org/wiki/Schneverdingen) |
+| Schneverdingen | Stadtbrunnen mit Baumstumpf | [Schneverdingen](https://de.wikipedia.org/wiki/Schneverdingen) · [Foto](https://www.mueller-belecke.de/pages/gallery/stadtbrunnen53.html) · [Foto 2](https://www.schneverdingen.de/desktopdefault.aspx/tabid-7272/13706_read-53577/) |
 | Seefeld in Tirol | Maria am Dorfplatz | [Liste der denkmalgeschützten Objekte in Seefeld in Tirol](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Seefeld_in_Tirol) |
-| Soest | Freiligrath-Brunnen † | [Soest](https://de.wikipedia.org/wiki/Soest) |
+| Soest | Freiligrath-Brunnen | [Soest](https://de.wikipedia.org/wiki/Soest) · [Foto](https://commons.wikimedia.org/wiki/Category:Freiligrath_Gedenkbrunnen_(Soest)) · [Foto 2](https://wikimapia.org/30540542/de/Freiligrathbrunnen) |
 | Soltau | Heiratsbrunnen | [Soltau](https://de.wikipedia.org/wiki/Soltau) · [Foto](https://commons.wikimedia.org/wiki/File:Soltau_-_Hagen_-_Heiratsbrunnen_03_ies.jpg) |
 | Speyer | Brezelbrunnen | [Liste der Kulturdenkmäler in Speyer](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Speyer) |
 | Timmendorfer Strand | Seepferdchenbrunnen | [Timmendorfer Strand](https://de.wikipedia.org/wiki/Timmendorfer_Strand) · [Foto](https://commons.wikimedia.org/wiki/File:Seepferdchen-Brunnen_Timmendorfer_Strand.jpg) |

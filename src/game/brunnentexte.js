@@ -225,9 +225,9 @@ export const ECHT = {
   ...GESCHICHTEN,
   'Alsdorf': {
     mega: ['Alaaf, Alsdorf!', 'Hallo, Karnevalsbrunnen!'],
-    chat: ['Ein ganzer Kreis für den Karneval 🎉'],
-    omi: ['Um die Narrenkappe herum geht die Parade. Eine kleine Figur folgt der nächsten.'],
-    fakt: 'Zum Alsdorfer Karneval gehört sogar ein eigener Brunnen.',
+    chat: ['Ein ganzes Schiff voller Narren 🎉'],
+    omi: ['Der Narr steht ganz oben im Mast. Von da sieht er als Erster, wo es Kamelle gibt.'],
+    fakt: 'Den Karnevalsbrunnen in Alsdorf schuf der Bildhauer Bonifatius Stirnberg.',
   },
   'Altdorf bei Nürnberg': {
     mega: ['Wallenstein, grüß dich!', 'Hallo, Wallensteinbrunnen!'],
@@ -267,8 +267,8 @@ export const ECHT = {
   },
   'Bad Salzschlirf': {
     mega: ['Zum Wohl, Bad Salzschlirf!', 'Hallo, Bonifaziusbrunnen!'],
-    chat: ['Da hängt ein kleiner Becher'],
-    omi: ['Der Becher hängt an einer Kette neben der Quelle. So bleibt er sogar bei uns im Bild.'],
+    chat: ['Einmal zapfen, bitte!'],
+    omi: ['Rote Fliesen, ein weißes Bild im Kranz und ein Hahn. So fein wird hier gezapft.'],
     fakt: 'Der 1746 erbohrte Bonifaziusbrunnen trug zum Ruf von Salzschlirf als Heilbad bei.',
   },
   'Bad Windsheim': {
@@ -291,8 +291,8 @@ export const ECHT = {
   },
   'Binz': {
     mega: ['Wie spät ist es in Binz?', 'Hallo, Brunnen an der Normaluhr!'],
-    chat: ['Die Uhr hat Meerblick'],
-    omi: ['Direkt hinter dem Brunnen steht die Uhr. Zwei Zeiger, zwölf Striche, kein Wecker.'],
+    chat: ['Die Uhr steht mittendrin'],
+    omi: ['Links Wasser, rechts Wasser und dazwischen die Uhr. Zu spät kommt hier keiner.'],
     fakt: 'Am Ende der Binzer Hauptstraße treffen an der Strandpromenade Brunnen und Normaluhr aufeinander.',
   },
   'Bischofsheim in der Rhön': {
@@ -356,9 +356,9 @@ export const ECHT = {
     fakt: 'Bernd Rosenheim entwarf den Schneckenbrunnen mit seinen Wasserterrassen für Dreieich-Buchschlag.',
   },
   'Eckernförde': {
-    mega: ['Land in Sicht, Gefion!', 'Hallo, Gefion im Kurpark!'],
-    chat: ['Sie steht ganz vorn am Bug ⚓'],
-    omi: ['Die Figur lehnt sich über den Schiffsbug. Einen Mast braucht dieses Schiff nicht mehr.'],
+    mega: ['Land in Sicht, Gefion!', 'Hallo, Gefion-Brunnen!'],
+    chat: ['Zwei Fische spucken um die Wette 🐟'],
+    omi: ['Gefion hat ihre Söhne gleich mitgebracht. Von da oben haben alle drei gute Sicht.'],
     fakt: 'Am Gefion-Brunnen in Eckernförde steht eine Kopie der Galionsfigur der Fregatte Gefion.',
   },
   'Eltville am Rhein': {
@@ -393,7 +393,7 @@ export const ECHT = {
   },
   'Geiselwind': {
     mega: ['Hallo, Nepomuk!', 'Hallo, Johannisbrunnen!'],
-    chat: ['Die Sterne am Kopf sind winzig'],
+    chat: ['Zwei Rohre für einen langen Trog'],
     omi: ['Ein Kranz aus Sternen um den Kopf und das Kreuz in der Hand. Das ist Nepomuk.'],
     fakt: 'Auf dem Geiselwinder Marktplatz steht der heilige Johannes Nepomuk auf dem Johannisbrunnen.',
   },
@@ -448,19 +448,19 @@ export const ECHT = {
   'Lörrach': {
     mega: ['Grüße aus Lörrach!', 'Hallo, Marktbrunnen aus Jurakalk!'],
     chat: ['Der helle Stein leuchtet richtig'],
-    omi: ['Heller Kalkstein bis zur Spitze. Auf beiden Seiten ragt ein Rohr über den Rand.'],
+    omi: ['Heller Kalkstein bis zur Spitze. Drei lange Rohre reichen weit über das Wasser.'],
     fakt: 'Urs Bargetzi nahm für Lörrachs Marktbrunnen von 1838 einen Brunnen am Basler Münsterberg zum Vorbild.',
   },
   'Malmö': {
     mega: ['Hej, Malmö!', 'Hallo, Fem fontäner och ett klot!'],
     chat: ['Fünf Fontänen und eine Kugel'],
-    omi: ['Fünf kleine Fontänen stehen in einer Reihe. Die Kugel hält sich aus dem Wasser heraus.'],
+    omi: ['Fünf kleine Fontänen stehen im Bogen. Die Kugel hält sich aus dem Wasser heraus.'],
     fakt: 'Sivert Lindblom gestaltete für den Gustav Adolfs torg in Malmö fünf Fontänen und eine Kugel.',
   },
   'Newport Beach': {
-    mega: ['Augen auf für die Iris!', 'Hallo, Iris Fountain!'],
-    chat: ['Ein Auge aus Wasser 👁'],
-    omi: ['Zwei farbige Ringe laufen um eine dunkle Mitte. Die Düsen sitzen wie Wimpern am Rand.'],
+    mega: ['Eine Blüte unter Wasser!', 'Hallo, Iris Fountain!'],
+    chat: ['Am Grund liegt eine Blume 🌸'],
+    omi: ['Zwölf Blätter aus Mosaik liegen unter Wasser. Gießen muss diese Blume keiner.'],
     fakt: 'Die Iris Fountain entstand in einem runden Hof im Einkaufszentrum Fashion Island in Newport Beach.',
   },
   'Paderborn': {
@@ -494,9 +494,9 @@ export const ECHT = {
     fakt: 'Der Stadtbrunnen in der Rattenberger Hassauerstraße ist der heiligen Notburga gewidmet.',
   },
   'Rendsburg': {
-    mega: ['Moin, Graf Gerhard!', 'Hallo, Gerhard-Brunnen!'],
-    chat: ['Der Graf hat eine Urkunde dabei'],
-    omi: ['Die Rolle hält der Graf mit beiden Händen. Ob da auch die Regeln für BrunnenTV stehen?'],
+    mega: ['Moin, Rendsburg!', 'Hallo, Gerhard-Brunnen!'],
+    chat: ['Ganz in Grün bis zur goldenen Spitze'],
+    omi: ['Ein Kirchturm im Kleinformat, nur mit Wasser drumherum. Zum Läuten fehlt die Glocke.'],
     fakt: 'Die Inschrift am Rendsburger Schlossplatz erinnert an Graf Gerhard und den Nikolaustag 1339.',
   },
   'Reutte (Österreich)': {
@@ -512,10 +512,10 @@ export const ECHT = {
     fakt: 'Eine gusseiserne Pumpe gehörte um 1900 zur öffentlichen Wasserversorgung in Rüdesheim am Rhein.',
   },
   'Schneverdingen': {
-    mega: ['Moin, Schneverdingen!', 'Hallo, Stadtbrunnen in der Heide!'],
-    chat: ['Die Heide blüht am Brunnenrand'],
-    omi: ['Die kleinen Blüten am Rand leuchten violett. In der Mitte steht ein buschiger Zweig.'],
-    fakt: 'Frijo Müller-Belecke schuf den Stadtbrunnen in Schneverdingen.',
+    mega: ['Moin, Schneverdingen!', 'Hallo, Stadtbrunnen mit Baumstumpf!'],
+    chat: ['Aus dem Baumstumpf sprudelt es 🌳'],
+    omi: ['Einer stemmt einen ganzen Findling. Mir reicht schon der Korb mit den Getränken.'],
+    fakt: 'Frijo Müller-Beleckes Stadtbrunnen in Schneverdingen wurde am 12. Oktober 1996 eingeweiht.',
   },
   'Seefeld in Tirol': {
     mega: ['Servus, Seefeld!', 'Hallo, Maria am Dorfplatz!'],
@@ -525,8 +525,8 @@ export const ECHT = {
   },
   'Soest': {
     mega: ['Ein Gedicht für Soest!', 'Hallo, Freiligrath-Brunnen!'],
-    chat: ['Jetzt liest er uns etwas vor 📖'],
-    omi: ['Das Buch ist aufgeschlagen. Zwischen den Seiten läuft ein Band bis über den Einband.'],
+    chat: ['Ein Brunnen mit eigenem Dach'],
+    omi: ['Vier Pfeiler tragen das Dach, und oben schaut der Dichter aus seinem runden Rahmen.'],
     fakt: 'Georg Hengstenbergs Sandsteinbrunnen für Ferdinand Freiligrath wurde 1910 in Soest enthüllt.',
   },
   'Soltau': {

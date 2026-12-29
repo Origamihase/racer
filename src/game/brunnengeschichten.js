@@ -1321,8 +1321,8 @@ export const GESCHICHTEN = {
   },
   'Wyk auf Föhr': {
     mega: ['Moin, kleine Seehunde!', 'Hallo, Seehund-Brunnen!'],
-    chat: ['Die Robben auf dem flachen Stein'],
-    omi: ['Die Seehunde haben sich den flachsten Stein gesucht. Von da ist der Weg ins Wasser kurz.'],
+    chat: ['Drei Robben auf dem Hügel'],
+    omi: ['Ringsum läuft das Wasser im Kreis. Die Seehunde schauen lieber vom Trockenen aus zu.'],
     fakt: 'Beim Wyker Rathaus auf Föhr steht ein Seehundbrunnen.',
   },
   'Wächtersbach': {

@@ -223,7 +223,7 @@ export const ORTSBRUNNEN = {
   'Witzenhausen': { name: 'Kump', kinds: ['fountainTrough'], fig: 'kirschen', stone: 'rot', mat: 'bunt', extra: 'ortsmodell', bau: { typ: 'stock', r: 2.04, e: 0, h: 1.57, f: 0.86, n: 4 } },
   'Wolfsburg': { name: 'Pfauenbrunnen', kinds: ['fountainRing'], fig: 'pfau', stone: 'grau', mat: 'bunt', extra: 'ortsmodell', bau: { typ: 'pfau' } },
   'Wurster Nordseeküste': { name: 'Ebbe und Flut', kinds: ['fountainCascade'], fig: 'rosette', stone: 'blaustein', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'flut' } },
-  'Wyk auf Föhr': { name: 'Seehund-Brunnen', kinds: ['fountainRing'], fig: 'robbe', stone: 'blaustein', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'robben' } },
+  'Wyk auf Föhr': { name: 'Seehund-Brunnen', kinds: ['fountainRing'], fig: 'robbe', stone: 'blaustein', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'original' } },
   'Wächtersbach': { name: 'Schlossfontäne', kinds: ['fountainRing'], fig: 'rosette', stone: 'gelb', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'rund', r: 3.17, h: 1.58, n: 6, sz: 0.89, teich: true } },
   'Zernez': { name: 'Trinkbrunnen von Zernez', kinds: ['fountainTrough'], fig: 'rohr', stone: 'weiss', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'wand', motiv: 'zernez' } },
   'Zilshausen': { name: 'Laufbrunnen am Backes', kinds: ['fountainMarket'], fig: 'rohr', stone: 'grau', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'backes' } },
