@@ -72,6 +72,7 @@ export const stopRun = {
 };
 /** Meldet die Szene beim Spiel an (main.js, einmal beim Laden). */
 export function hookStop() {
+  m.xxl.arrival.vorlaufFrei = (sec) => m.traffic.vorlaufFrei(m.game.player, sec);
   m.game.onCharge = (c) => stopBegin(c);
 }
 

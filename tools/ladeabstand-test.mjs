@@ -8,7 +8,7 @@ import { Trip } from '../src/game/trip.js';
 import * as kamera from '../src/main/kameras.js';
 import { findPlace } from '../src/map/graph.js';
 import { setSceneContext } from '../src/scenes/context.js';
-import { stopBegin, stopPlace, stopRun, stopTick } from '../src/scenes/stop.js';
+import { hookStop, stopBegin, stopPlace, stopRun, stopTick } from '../src/scenes/stop.js';
 import { mulberry32 } from '../src/util.js';
 import { BUCHT, STOP, ladeGrenze, stopPlan } from '../src/world/xxl/charge.js';
 import { UnsereStrasse } from '../src/world/xxl/mitverkehr.js';
@@ -35,8 +35,8 @@ setSceneContext(m);
 const kasten = (p, x, s, yaw) => new OBB(new Vector3(x, 0, s), new Vector3(p.w / 2, 1, p.len / 2),
   new Matrix3().setFromMatrix4(new Matrix4().makeRotationY(yaw)));
 let bilder = 0;
-function fahrt(view, kind, hz, versatz, eng = false, front = null, gier = 0) {
-  const name = [view, kind, hz, versatz, eng, front, gier, BUCHT.zwang].join('/');
+function fahrt(view, kind, hz, versatz, eng = false, front = null, gier = 0, lkwVorn = false) {
+  const name = [view, kind, hz, versatz, eng, front, gier, lkwVorn, BUCHT.zwang].join('/');
   const dt = 1 / hz;
   const { P, tr, auto, env } = buehne();
   const arrival = new Arrival();
@@ -45,10 +45,12 @@ function fahrt(view, kind, hz, versatz, eng = false, front = null, gier = 0) {
   tr.strasse = new UnsereStrasse({ trip, shear, arrival, towns: { items: new Map() } });
   const halt = sec.s0 + sec.postAt.halt + (versatz ?? 0);
   const v = 20 / 3.6;
-  const steht = eng || front !== null;
+  const steht = eng || front !== null || lkwVorn;
   const los = steht ? halt : halt - 50;
   let t = 0, zeit = 0;
   Object.assign(m, { view, traffic: tr, game: { player: P, akku: { sceneT: () => zeit } } });
+  m.xxl.arrival = arrival;
+  hookStop();
   const wagen = (d, art) => {
     const c = auto(los - d, 4, steht ? 0 : 20, { kind: art, wunsch: 85 });
     c.x = tr.wegSpur(c.s);
@@ -98,7 +100,24 @@ function fahrt(view, kind, hz, versatz, eng = false, front = null, gier = 0) {
       folger.gier = gier;
     }
   }
-  const ort = arrival.charge({ section: sec, s: P.s, x: P.x, stop: -1, post: -1 }, 0);
+  // Wolfsburg: 24 m vor dem Haltepunkt steht Adam 5 m hinter einem Lkw. Ohne Prüfung
+  // des Vorrollwegs fuhr er beim Laden mitten durch den langsam anfahrenden Lkw.
+  const davor = lkwVorn ? wagen(-22, 'lkw') : null;
+  if (davor) {
+    davor.s = P.s + (P.len + davor.len) / 2 + 5;
+    davor.x = tr.wegSpur(davor.s);
+  }
+  const stand = { section: sec, s: P.s, x: P.x, stop: -1, post: -1 };
+  let ort = arrival.charge(stand, 0);
+  if (davor) {
+    assert(!ort && plan.creep, name + ' rollt zu früh los');
+    for (let i = 0; !ort && i < hz * 20; i++) {
+      assert(arrival.wartet && !arrival.held && !sec.charged, name + ' bucht beim Warten');
+      fahre(halt, 0);
+      ort = arrival.update(stand, [], P.speed, t);
+    }
+    assert(tr.cars.includes(davor) && davor.s - davor.len / 2 >= halt + 24 + P.len / 2 + 0.5, name + ' Lkw noch im Weg');
+  }
   assert(ort && ort.sec === sec, name + ' keine Ladesäule');
   m.game.charging = { ...ort, plan };
   stopBegin(m.game.charging);
@@ -143,6 +162,7 @@ try {
     BUCHT.zwang = links;
     for (const view of ['cockpit', 'drone']) for (const [kind, hz] of [['kombi', 30], ['lkw', 15]]) {
       for (const versatz of [null, -20, 0, 5]) fahrt(view, kind, hz, versatz);
+      fahrt(view, kind, hz, -24, false, null, 0, true);
       fahrt(view, 'kombi', hz, 0, true);
       fahrt(view, 'kombi', hz, 8, false, 0.054, 0.000472);
       // Die Ecke steht 63 cm vor der Grenze. Gerade wäre der Weg frei, schräg reicht die Reserve nicht.

@@ -80,7 +80,7 @@ const g = {
   akku: {
     stopOffer: () => true,
     chargeOffer: () => g.akku.hint,
-    chargeHere: () => { if (g.akku.hint) log.push('laden'); return g.akku.hint; },
+    chargeHere: () => { if (g.akku.hint) log.push(g.akku.wartet ? 'ladeabbruch' : 'laden'); return g.akku.hint; },
     planStop: () => log.push('ladestopp'),
   },
   markt: { press: () => log.push('einparken') },
@@ -88,7 +88,8 @@ const g = {
   kaugummi: { press: () => log.push('kaugummi') },
 };
 const setze = (art) => {
-  g.akku.hint = art === 'laden';
+  g.akku.wartet = art === 'ladeabbruch';
+  g.akku.hint = art === 'laden' || g.akku.wartet;
   g.wayHint = art === 'brunnen';
   g.markt.bereit = art === 'einparken';
   g.kaugummi.hint = art === 'kaugummi';
