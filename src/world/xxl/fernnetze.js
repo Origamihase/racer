@@ -5,6 +5,23 @@ import { NAH } from './raten.js';
 
 const JE_BILD = 3;
 
+// Die Straßen aus roadkit.js haben je Belag eine eigene Geometrie aus Float32-Attributen
+// und einer Indexliste. Auch bei gleicher Länge kann z. B. eine Markierung anders verlaufen.
+function dieselbenWerte(a, b) {
+  if (a === b) return true;
+  if (!a || !b || a.itemSize !== b.itemSize || a.normalized !== b.normalized) return false;
+  const x = a.array, y = b.array;
+  if (x.constructor !== y.constructor || x.length !== y.length) return false;
+  for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+  return true;
+}
+
+function gleicheForm(a, b) {
+  const namen = Object.keys(a.attributes);
+  return namen.length === Object.keys(b.attributes).length && dieselbenWerte(a.index, b.index)
+    && namen.every((k) => dieselbenWerte(a.attributes[k], b.attributes[k]));
+}
+
 export class Fernnetze {
   constructor() {
     this.neu = [];
@@ -12,6 +29,20 @@ export class Fernnetze {
     this.offen = [];
     this.texturen = new WeakSet();
     this.s = Infinity;
+  }
+
+  // Bei einem neuen Ziel wechselt manchmal nur der Schlüssel der Auffahrt (#549). Die Puffer
+  // der unveränderten Beläge bleiben auf der Grafikkarte. dropPiece räumt dafür den unbenutzten
+  // Ersatz ab. Nur die direkten Straßenflächen vergleichen, der Brunnen hat eigene Freigaben.
+  uebernimmBelag(vorher, jetzt) {
+    const frei = vorher.group.children.filter((m) => m.isMesh && m !== vorher.fountain);
+    for (const m of jetzt.group.children) {
+      if (!m.isMesh || m === jetzt.fountain) continue;
+      const i = frei.findIndex((o) => o.material === m.material && o.castShadow === m.castShadow && gleicheForm(o.geometry, m.geometry));
+      if (i < 0) continue;
+      const [alt] = frei.splice(i, 1);
+      [m.geometry, alt.geometry] = [alt.geometry, m.geometry];
+    }
   }
 
   // Verschiedene Abschnitte teilen sich ein Instanznetz. Eine neue Bestellung

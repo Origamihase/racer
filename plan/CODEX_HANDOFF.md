@@ -26,6 +26,15 @@
 
 Das [Vorrollen an der Ladesäule](https://github.com/Origamihase/racer/issues/541#issuecomment-8166687284) hat einen eigenen Ablauf und bleibt offen.
 
+## Zielwechsel bei Hanau und Hamburg · Lauf 56
+
+[Messung beim Zielwechsel #549](https://github.com/Origamihase/racer/issues/549#issuecomment-8182777105)
+
+- Bei Hanau (988 m, Köln → Gelnhausen) wechselte der Rahmen der Abzweigung. Gleiche Positionen, Farben und Pläne von 379 Pflanzen blieben ungenutzt. Bei Hamburg (1.224 m, Berlin → Bremen) änderte sich der Schlüssel der Auffahrt, alle 13 Straßennetze blieben gleich.
+- Die neuen Stücke übernehmen die Geometrien der unveränderten Beläge. Nur ein vollständig abgelöster Rahmen mit denselben Plänen gibt seinen Bewuchs samt Bezugspunkt weiter. Wird neu gepflanzt, zählt die erste Änderung je Art in den Daten, die tatsächlich auf die Grafikkarte kommen.
+- `fernwechsel-test` prüft beide Fahrten, Änderungen an Farben, Positionen, Markierungen und Indizes sowie die Freigabe. In acht Fahrten mit 96 Zielvergaben und 672 Bildern stimmten die Straßen, die Zufallsfolge und alle 1.447.943 verglichenen Instanzen mit dem Ausgangsstand überein.
+- In Hanau bei 1.097 m ändert sich auch das dritte Stück. Der Austausch solcher größeren Abschnitte über mehrere Bilder und die Messung der Bildzeiten auf dem Laptop stehen noch aus.
+
 ## Rückweg, Parkansage und Flimmeranalyse · Lauf 54
 
 [Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Drei Absicherungen nach #610 und #616](https://github.com/Origamihase/racer/issues/534)

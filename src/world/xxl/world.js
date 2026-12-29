@@ -408,8 +408,14 @@ export class XxlWorld {
       (path, drawn) => signGroups.push([path.sections, drawn]),
     );
     const alte = [];
+    const ersetzt = new Set();
     for (const [key, p] of this.pieces) {
       if (want.has(key)) continue;
+      const neu = neue.find((q) => q.a === p.a && q.b === p.b && !ersetzt.has(q));
+      if (neu) {
+        this.raten.netze.uebernimmBelag(p, neu);
+        ersetzt.add(neu);
+      }
       alte.push(p);
       this.dropPiece(p);
       this.pieces.delete(key);
@@ -523,13 +529,40 @@ export class XxlWorld {
       if (fv.propSig === sig) continue;
       fv.propSig = sig;
       if (!fv.props) fv.props = new PropSet(fv.track);
+      const wechsel = liste.some((p) => ersetzt.has(p));
+      if (wechsel && this.uebernimmBewuchs(fv, liste, alte, keep)) continue;
       // Der Bezugspunkt bleibt stehen, solange er nah ist: kommt ein Stück hinzu oder fällt eines weg (am Horizont,
       // beim Wechsel der Autobahn), bekommen alle übrigen Bäume bitgleich dieselben Matrizen wie vorher. Ein neuer
       // Bezugspunkt verschiebt sie um Rundungsreste der float32-Matrizen (einzelne Pixel an Kanten flackern).
       if (fv.propRef === null || Math.abs(s - fv.propRef) > PROP_REANCHOR) fv.propRef = Math.round(s);
-      fv.props.fill(liste.map((p) => p.props), fv.propRef, this.raten.netze, liste.map((p) => p.da));
+      fv.props.fill(liste.map((p) => p.props), fv.propRef, this.raten.netze, liste.map((p) => p.da), wechsel);
     }
     this.frames.releaseExcept(keep);
+  }
+
+  // In Hanau bekommt derselbe Wald einen neuen Rahmen. Nur einen vollständig abgelösten
+  // Rahmen mit genau denselben Plänen übernehmen. Schon das dritte Stück kann abweichen.
+  uebernimmBewuchs(fv, liste, alte, keep) {
+    if (fv.propRef !== null) return false;
+    const p = alte.find((q) => q.a === liste[0].a && !keep.has(q.frame));
+    if (!p) return false;
+    const vor = this.frames.get(p.frame);
+    if (!vor?.props || vor.propRef === null || Math.abs(this.s - vor.propRef) > PROP_REANCHOR) return false;
+    const teile = alte.filter((q) => q.frame === p.frame);
+    if (teile.length !== liste.length || vor.propSig !== teile.map((q) => q.key).sort().join(',')) return false;
+    for (const [j, q] of teile.entries()) {
+      const neu = liste[j];
+      if (q.a !== neu.a || q.b !== neu.b || q.props.length !== neu.props.length || !q.props.every((v, i) => v === neu.props[i])) return false;
+    }
+    // Auch den Bezugspunkt behalten, damit dieselben Matrizen weiterhin genau passen.
+    // Der bisherige Rahmen geht mit dem leeren Satz in den Vorrat zurück.
+    [fv.props, vor.props] = [vor.props, fv.props];
+    fv.props.group.visible = vor.props.group.visible;
+    fv.track.add(fv.props.group);
+    vor.track.add(vor.props.group);
+    fv.propRef = vor.propRef;
+    vor.propRef = null;
+    return true;
   }
 
   /**
