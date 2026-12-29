@@ -11,10 +11,13 @@
 //   await __blitz.laden()                                  frisches Spiel, stumm, Grafik „Hoch“; Spielstände bleiben unberührt
 //   __blitz.los([['Köln', 'Bonn', 0, 9000]], { karten: 2 }) Strecken [von, nach, ab Meter, bis Meter]
 //   __blitz.liste()                                        Stand und Funde, `__blitz.halt = true` hält an
+// Auch bei los(): regen 0 … 1, schnee, uhr (Minuten ab Mitternacht), bau (Baustelle, sobald eine passt), ziele (alle so viele
+// Bilder ein neues Navi-Ziel), bleib (an jeder Ausfahrt vorbei). Jahreszeit: laden(17, 1920, 1080, { jahreszeit: 'sommer' }).
 //   __blitz.zeig(0)                                        Fund 0 groß: davor, das Bild, danach
 // Ein Stand vor dem Merge: vor laden() einmal `await __blitz.commit('<ganzer Commit>')`, er muss nur gepusht sein.
 // Vier Prüfungen:
 //   oben    welches Netz ist an jedem Bildpunkt vorn? Gemeldet wird, was wenige Bilder lang oben, da oder weg ist.
+//           (nurOben: allein diese Prüfung, ohne das Bild selbst. So geht es auch ohne Grafikkarte, etwa mit SwiftShader)
 //   farbe   Flächen, deren Farbe nur wenige Bilder lang anders ist und die nicht bloß vorbeiziehen
 //   karten  (jedes n-te Bild) beide Schattenkarten gegen denselben Stand, bei dem nach jedem Durchgang gewartet wurde: Jeder
 //           Unterschied ist ein Fehler der Karte oder des Treibers. Ohne Pausen gezeichnet stimmen die Karten, der Fehler
@@ -102,7 +105,7 @@
     B.spiel = blob(`${basis}src/main.js`);
     return `${quelle.size} Module`;
   };
-  B.laden = async (keim = 17, breite = 1920, hoehe = 1080) => {
+  B.laden = async (keim = 17, breite = 1920, hoehe = 1080, einst = {}) => {
     B.stand = 'lädt';
     B.rahmen?.remove();
     const f = (B.rahmen = document.createElement('iframe'));
@@ -118,7 +121,7 @@
     if (w.AudioContext) w.AudioContext.prototype.resume = () => Promise.resolve();
     await lader(keim, w);
     const M = (B.M = w.__MA);
-    for (const [was, wert] of [['sound', false], ['speech', false], ['quality', 'hoch']]) M.menus.h.setting(was, wert);
+    for (const [was, wert] of Object.entries({ sound: false, speech: false, quality: 'hoch', ...einst })) M.menus.h.setting(was, wert);
     M.tips?.stop?.();
     fahrbereit(M);
     M.xxl.auto = true;
@@ -615,6 +618,10 @@
     M.xxl.auto = true;
     g.battery = 1;
     M.rain(o.regen || 0);
+    M.xxl.choose(o.bleib ? 'stay' : null);
+    if (o.uhr != null) g.clock = o.uhr;
+    if (o.schnee) g.kalender = { ...g.kalender, los: -9 };
+    if (o.bau) g.bau.next = 0;
     M.step(0.2, 1 / 30);
     W.raten.ms = 4;
     p.v = p.speed = 22;
@@ -624,7 +631,7 @@
     const { M } = B;
     const [ob, fa, ka] = B.pruefer;
     const p = M.game.player;
-    const { takt = 16.7, dt = 1 / 60, karten: jedes = 0, luft = 1, ohneOben, ohneFarbe } = o;
+    const { takt = 16.7, dt = 1 / 60, karten: jedes = 0, luft = 1, ziele = 0, ohneOben, ohneFarbe, nurOben } = o;
     B.hin(von, nach, ab, o);
     for (const x of B.pruefer) x.neu();
     let steht = 0;
@@ -633,11 +640,15 @@
       while (takt && performance.now() < t);
       t = Math.max(t + takt, performance.now());
       B.vor?.(q);
+      if (ziele && q % ziele === ziele - 1) M.xxl.target(M.orte[Math.floor(B.w.Math.random() * M.orte.length)].name);
       ka.vor();
-      M.step(dt, dt);
+      const R = M.renderer;
+      const { render } = R;
+      if (nurOben) R.render = () => {};
+      try { M.step(dt, dt); } finally { R.render = render; }
       steht = p.speed < 0.5 ? steht + 1 : 0;
       M.game.battery = Math.max(M.game.battery, 0.5);
-      if (!ohneFarbe || jedes) fa.nach();
+      if (!nurOben && (!ohneFarbe || jedes)) fa.nach();
       if (jedes && q % jedes === 0) ka.paar(B.letztes, fa);
       if (!ohneOben) ob.nach();
       B.n++;
