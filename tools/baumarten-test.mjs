@@ -43,7 +43,7 @@ const DREIECKE = {
   kiefer: [348, 120, 46], buche: [314, 120, 46], birke: [368, 136, 46], weide: [350, 152, 46], kopfweide: [308, 104, 38],
   saeule: [180, 88, 46], pinie: [330, 120, 46], olive: [254, 88, 46], obst: [338, 88, 38], laerche: [172, 126, 54],
   totholz: [174, 62, 30], palme: [408, 104, 78], kaktus: [357, 165, 81],
-  fels: [160, 40, 0], felsturm: [480, 120, 120], heide: [175, 48, 12], schilf: [150, 86, 18], roeschen: [130, 54, 27], stumpf: [72, 72, 0], polter: [442, 262, 0],
+  fels: [160, 40, 0], felsturm: [480, 120, 120], heide: [175, 48, 12], schilf: [150, 86, 18], roeschen: [130, 54, 27], roeschenWinter: [130, 54, 27], stumpf: [72, 72, 0], polter: [442, 262, 0],
 };
 // Dreiecke der feinsten Form (geometry.userData.fein, ganz nah): alle Bäume aus runden Laubbüscheln haben eine
 const FEIN = { kiefer: 586, buche: 552, birke: 640, weide: 656, kopfweide: 512, saeule: 350, pinie: 568, olive: 424, obst: 508 };
@@ -300,6 +300,7 @@ const MEHR = {
   heide: [{ flEin: 0.12, he: 0.035, heSonne: 0.08 }, { flEin: 0.22, nur: 0.3, heSonne: 0.22, hi: 1.55, farbe: 0.04 }, 'aus runden Polstern werden spitze'],
   schilf: [{ flEin: 0.16, nur: 0.51 }, { flEin: 0.27, nur: 0.76, lo: 0.52, hi: 1.7, farbe: 0.045 }, 'aus 17 schmalen Halmen werden 9 und 3 breite'],
   roeschen: [{ flEin: 0.14, nur: 0.51, heSonne: 0.07, lo: 0.63, hi: 1.47, farbe: 0.025 }, { flEin: 0.24, nur: 0.59, heSonne: 0.2, lo: 0.7, hi: 1.57, farbe: 0.09 }, 'aus 13 schmalen Kerzen werden 6 und 3 breite'],
+  roeschenWinter: [{ flEin: 0.14, nur: 0.58, heSonne: 0.09, lo: 0.55, hi: 1.7, farbe: 0.025 }, { flEin: 0.22, nur: 0.66, heSonne: 0.165, lo: 0.6, hi: 1.95, farbe: 0.04 }, 'dieselben Kerzen, dürr und schmaler'],
   polter: [{ heSonne: 0.1, hi: 1.5, lo: 0.75, farbe: 0.04 }, {}, 'von hinten und von der Seite kaum etwas zu sehen'],
 };
 // Nur gemessene Übergänge dürfen eine Ausnahme haben. Ein weggefallener Baum, zwei inzwischen

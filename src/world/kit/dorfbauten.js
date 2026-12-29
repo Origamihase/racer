@@ -12,6 +12,18 @@ import { hausRaten, sofort } from './dorfbau.js';
 export const BAUTEN = { ...HAEUSER, ...KIRCHEN, ...GARTEN };
 
 /**
+ * Was Blumen trägt und deshalb an einem kalten Ort anders aussieht (winterblumen.js winterbeet): die Häuser mit Geranien an Laube
+ * und Balkon und das Beet. Ihre Winterfassung ist ein eigener Bau mit dem Namen winterform(name), im Grundriss derselbe.
+ * tools/gartenjahr-test.mjs prüft, dass hier keiner fehlt.
+ */
+export const BLUMENBAUTEN = ['chaumiere', 'gorskihaus', 'fachwerkgiebel', 'moselhaus', 'waldlerhaus', 'einfirsthof', 'allgaeuer', 'schwarzwaldhof', 'bernerhaus', 'beet'];
+const WINTERFORM = new Map(BLUMENBAUTEN.map((n) => [n, `${n}Winter`]));
+const SOMMERFORM = new Map(BLUMENBAUTEN.map((n) => [`${n}Winter`, n]));
+export const winterform = (name) => WINTERFORM.get(name) ?? name;
+/** Die Namen aller Bauten, auch der Winterfassungen. */
+export const BAUNAMEN = [...Object.keys(BAUTEN), ...SOMMERFORM.keys()];
+
+/**
  * Häuser und Kirchen biegen sich nicht mit der Straße (curve.js CURVE_STEIF), sonst steckten in einer Kurve ihre Fenster in
  * der Wand. Zäune, Hecken und Mauern schon: Dort schließt ein Stück ans nächste an. userData.steif: so weit reicht der Bau
  * waagrecht um seinen Fuß, für die Hüllen der Reihen (rowcull.js).
@@ -32,8 +44,10 @@ const fertig = new Map();
  */
 export function* bautenRaten(name) {
   if (fertig.has(name)) return;
-  const geo = yield* hausRaten(BAUTEN[name].baue, BAUTEN[name].dach, BAUTEN[name].fein);
-  if (!fertig.has(name)) fertig.set(name, GARTEN[name] ? geo : steif(geo));
+  const art = SOMMERFORM.get(name) ?? name;
+  const { baue, dach, fein } = BAUTEN[art];
+  const geo = yield* hausRaten(baue, dach, fein, art !== name);
+  if (!fertig.has(name)) fertig.set(name, GARTEN[art] ? geo : steif(geo));
 }
 /** Steht der Bau name schon? */
 export const gebaut = (name) => fertig.has(name);

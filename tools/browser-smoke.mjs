@@ -68,7 +68,7 @@ try {
       const st = document.querySelector('.load-status');
       if (st) new MutationObserver(() => st.dataset.fehler && (window.__ladeFehler = st.textContent)).observe(st, { attributes: true, childList: true });
     });
-    // die Shader-Programme genau am Ende des Aufwärmens (Marke ma:compiled in main.js boot), vor dem ersten Bild
+    // die Shader-Programme genau am Ende des Aufwärmens (Marke ma:compiled, main/aufwaermen.js), vor dem ersten Bild der Fahrt
     const mark = performance.mark.bind(performance);
     performance.mark = (n, ...a) => {
       if (n === 'ma:compiled' && window.__MA) {
@@ -89,10 +89,16 @@ try {
   const ladeFehler = await page.evaluate(() => window.__ladeFehler);
   pruefe(!ladeFehler, `Das Ladebild meldete beim Laden einen Fehler: ${ladeFehler}`);
   console.log(`✓ Titelbild nach ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  // Shader-Programme nach dem Laden (boot übersetzt sie vorab; später darf keins mehr mitten in der Fahrt entstehen). Der
-  // Stand von genau dem Ende des Aufwärmens, nicht von jetzt: Hier hat der Titel meist schon Bilder gezeichnet, auf dem
-  // Server oft noch keins – was erst das erste Bild übersetzte (das Kopier-Rechteck der Leinwände), zählte dann nur
-  // dort als „erst in der Fahrt übersetzt“ (Audit 11, Runde 18). So zählt es hier wie dort.
+
+  schritt = 'Fahrt starten';
+  await page.evaluate(() => {
+    __MA.tips?.stop?.();
+    __MA.start();
+    __MA.skipIntro();
+  });
+  // Shader-Programme vor der Fahrt (main/aufwaermen.js übersetzt sie vor und unter dem Titel, der Start holt den Rest nach;
+  // später darf keins mehr mitten in der Fahrt entstehen). Der Stand von genau dem Ende des Aufwärmens, nicht von jetzt:
+  // Was erst ein Bild der Fahrt übersetzte, zählte sonst je nach Rechner mit oder nicht (Audit 11, Runde 18)
   const programme = () => page.evaluate(() => __MA.renderer.info.programs.map((p) => p.cacheKey));
   const beimLaden = await page.evaluate(() => window.__programmeGeladen);
   pruefe(Array.isArray(beimLaden) && beimLaden.length > 0, 'Prüfung: kein Stand der Shader-Programme am Ende des Aufwärmens (Marke ma:compiled)');
@@ -106,12 +112,6 @@ try {
   // (24.12.2026: Beides entstand erst mit dem ersten Navi-Ziel, und auf dem Laptop des Besitzers stockte die Fahrt dabei)
   pruefe(await page.evaluate(() => window.__naviGeladen), 'Beim Aufwärmen wurde die Karte des Navis nicht vorbereitet (cockpit.screen.vorwaermen)');
 
-  schritt = 'Fahrt starten';
-  await page.evaluate(() => {
-    __MA.tips?.stop?.();
-    __MA.start();
-    __MA.skipIntro();
-  });
   await page.waitForFunction(() => __MA.state === 'drive', null, { timeout: 30_000 });
   const a = await lies();
   console.log(`✓ Fahrt läuft (${a.kmh.toFixed(0)} km/h)`);
@@ -610,16 +610,32 @@ try {
   });
   // nach vorn, wie ein Tab, den man gerade öffnet: Hinten bremst Chromium Zeitgeber und Bilder
   await page2.bringToFront();
+  // Er fährt los, sobald sein Titel steht. Dann fehlen noch Programme der Grafikkarte (main/aufwaermen.js, 29.12.2026): Es
+  // steht am Knopf, und die Fahrt beginnt erst, wenn alle da sind
+  await page2.addInitScript(() => {
+    const mark = performance.mark.bind(performance);
+    const los = () => {
+      const { wallet, streamNote: note, pending } = __MA.save;
+      const knopf = document.querySelector('.screen-title [data-action="start"]');
+      __MA.tips?.stop?.();
+      knopf.click();
+      window.__losGleich = { wallet, note, pending, knopf: knopf.textContent, state: __MA.state };
+    };
+    performance.mark = (n, ...a) => {
+      if (n === 'ma:frame') setTimeout(los);
+      return mark(n, ...a);
+    };
+  });
   await page2.goto(seite, NAV);
   // (beide Tabs auf Software-Grafik: der zweite lädt in der CI deutlich langsamer als der erste)
-  await page2.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
-  const zweit = await page2.evaluate(() => ({ wallet: __MA.save.wallet, note: __MA.save.streamNote, pending: __MA.save.pending }));
+  await page2.waitForFunction(() => window.__losGleich, null, { timeout: 240_000, polling: 500 });
+  const zweit = await page2.evaluate(() => window.__losGleich);
+  pruefe(zweit.state === 'title' && /Gleich geht’s los/.test(zweit.knopf), `„Losfahren“ gleich beim ersten Titelbild: Zustand ${zweit.state}, am Knopf steht „${zweit.knopf}“`);
   pruefe(zweit.wallet === vorher.wallet && !zweit.note && zweit.pending && zweit.pending.tab === vorher.pending.tab, `2. Tab bucht den laufenden Stream: ${JSON.stringify(zweit)}`);
-  await page2.evaluate(() => {
-    __MA.tips?.stop?.();
-    __MA.start();
-    __MA.skipIntro();
-  });
+  await page2.waitForFunction(() => ['charge', 'drive'].includes(__MA.state), null, { timeout: 180_000, polling: 250 });
+  const [bereit, los] = await page2.evaluate(() => ['ma:compiled', 'ma:start'].map((n) => performance.getEntriesByName(n)[0]?.startTime));
+  pruefe(bereit <= los, `Die Fahrt beginnt, bevor alle Programme der Grafikkarte da sind: bereit ${bereit}, los ${los}`);
+  await page2.evaluate(() => __MA.skipIntro());
   // der Zwischenstand gilt erst für einen laufenden Stream (die Fahrt beginnt im nächsten Bild)
   await page2.waitForFunction(() => __MA.state === 'drive' && __MA.game.running, null, { timeout: 180_000, polling: 250 }).catch(async (e) => {
     throw new Error(`2. Tab fährt nicht los: ${e.message.split('\n')[0]} · ${JSON.stringify(await stand(page2))}`);
