@@ -796,10 +796,11 @@ function fleckNetz(core, n) {
  * Jemand für sich, den eine Szene stellt und nicht der Ort: Walte hinter dem Zielbrunnen (city.js), der Hausmeister vor der Großfamilie
  * (xxl/lafamila.js). Er ist aus demselben Stoff und hat dieselben Formen wie alle, je Form ein Netz, von denen eines zu sehen
  * ist. look: Steckbrief (people.js), pad: wie bei lebenRaten. Ergebnis: Gruppe, er steht in ihrem Ursprung und schaut nach +z, mit
- * userData.zeige(h, d, hub): in der Haltung h (haltung.js), wie ihn das Auge aus d Metern sieht, hub Meter über dem Boden.
+ * userData.zeige(h, d, hub, t): in der Haltung h (haltung.js), wie ihn das Auge aus d Metern sieht, hub Meter über dem Boden. Hat er
+ * einen Hund (look.hund), sitzt der links vor ihm; t – Zeit für Rute und Kopf, userData.hund(B, K) stellt seine Gelenke noch anders.
  */
 export function* einzelnerRaten(core, look, { pad = 14 } = {}) {
-  const w = { look, K: koerper(look), farben: fachFarben(look.farben) };
+  const w = { look, K: koerper(look), farben: fachFarben(look.farben), gross: 1, seed: 7 };
   const formen = [];
   for (const art of NETZE.slice(0, VORN - 1)) {
     const g = yield* figurRaten(look, art.lod);
@@ -817,10 +818,11 @@ export function* einzelnerRaten(core, look, { pad = 14 } = {}) {
   }
   const group = ohneWurf(() => new THREE.Group());
   group.add(...formen.map((T) => T.mesh), fl.mesh);
-  group.userData.zeige = (h, d = 0, hub = 0) => {
+  group.userData.zeige = (h, d = 0, hub = 0, t = 0) => {
     const T = formen.find((q) => d < q.bis * (q.mesh.visible ? q.bleibt : 1)) ?? formen.at(-1);
     for (const q of formen) q.mesh.visible = q === T;
-    stelleAuf(w, h, VORNE, 0);
+    stelleAuf(w, h, VORNE, t);
+    group.userData.hund?.(B, w.K);
     setze(1, 0, hub, 0);
     let v = 0;
     for (const teil of T.teile) {
@@ -831,7 +833,7 @@ export function* einzelnerRaten(core, look, { pad = 14 } = {}) {
   };
   return group;
 }
-const VORNE = { yaw: 0 };
+const VORNE = { yaw: 0, p: 0, geht: 0, dreht: 0 };
 
 /** Alle Menschen eines Orts als bewegte Gruppe, am Stück (für Prüfstände). */
 export const baueLeben = (core, leute, o) => amStueck(lebenRaten(core, leute, o));
