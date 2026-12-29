@@ -751,6 +751,8 @@ const ZU_KLEIN = [
   // Bei 529 × 240 reicht die Rechnung genau bis zum Info-Feld. Daneben bleibt ein Pixel oder gar keiner.
   [528, 240], [529, 240], [529, 242], [530, 240], [535, 248], [321, 320],
 ];
+/** Nur für die Wahl: Fenster, in denen neben der Tafel eine schmale Spalte oder ein niedriger Streifen bleibt. Mini Adam gehört hinein. */
+const WAHL_ENG = [['schmale Spalte', 800, 768], ['Streifen', 600, 360], ['niedriger Streifen', 560, 345], ['sehr niedriger Streifen', 520, 300]];
 const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
 globalThis.window = {};
@@ -857,7 +859,7 @@ for (const [key, E] of NEUE) {
         B0.dazu(ort, adam, R.schritt.tut, `${key}, Besuch ${lauf + 1}, „${R.schritt.t ?? R.schritt.tut}“ nach ${seit.toFixed(1)} s`);
       }
       const s = erzaehlt ? R.schritt : null;
-      for (const [wo, B, H] of FENSTER) {
+      for (const [wo, B, H] of R.phase === 'wahl' ? [...FENSTER, ...WAHL_ENG] : FENSTER) {
         Object.assign(window, { innerWidth: B, innerHeight: H });
         m.camera.aspect = B / H;
         const { inside } = mkPlace(0);
@@ -882,7 +884,7 @@ for (const [key, E] of NEUE) {
           ok(s.w === 'adam' || koepfe[s.w][0].visible, `${was}: ${s.w} ist nicht da`);
         }
         if (s?.w === 'adam') pruefeAugen(ok, was, kopfAdam, m.camera, B, H);
-        if (R.phase === 'wahl') zeigt('adam', kopf('adam'));
+        if (R.phase === 'wahl') zeigt('adam', kopf('adam'), F.bottom - F.top < 60 ? 4 : 8);
         if (R.phase === 'wahl' || s?.w === 'adam') ok(gesicht(kopfAdam), `${was}: Mini Adams Gesicht ist verdeckt`);
         const ding = dinge[s?.tut ?? R.phase];
         if (ding && wann === 2) {

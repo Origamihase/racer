@@ -68,7 +68,11 @@ export const KEKSE_SHOTS = {
   tonne: { pos: [1.3, 1.12, 2.4], look: [1.68, 0.7, -0.6], fov: 42, felder: 42, hin: [0.02, 0, -0.14], licht: RECHTS },
   geht: { pos: [-0.7, 1.1, 4.0], look: [-0.9, 0.86, 0.5], fov: 42, quer: 42, hin: [-0.06, 0, -0.1] },
   wartet: { pos: [-0.72, 1.5, 0.9], look: [-0.88, 1.34, -0.8], fov: 40, quer: 40, tafel: true, hin: [-0.02, 0, -0.08] },
-  wartetFrau: { pos: [0.24, 1.24, 1.95], look: [-0.34, 1.05, -0.4], fov: 40, quer: 40, tafel: true, hin: [-0.02, 0, -0.1], hoch: { look: [-0.5, 1.34, -0.6] } },
+  // (die Frau mit dem Hund steht rechts neben ihm. Ist neben der Tafel nur wenig frei, zeigt die Kamera im Querformat vor allem ihn)
+  wartetFrau: {
+    pos: [0.24, 1.24, 1.95], look: [-0.34, 1.05, -0.4], fov: 40, quer: 40, tafel: true, hin: [-0.02, 0, -0.1], hoch: { look: [-0.5, 1.34, -0.6] },
+    imQuerformat: (F, hoehe) => (F.left === 0 || F.right - F.left < 0.45 * hoehe) && { look: [-0.86, 1.34, -0.8] },
+  },
 };
 
 // ort – was der Ort dazu gebaut hat, adam, wo – sein Platz, akt – der laufende (nach einer Wahl noch der davor), dran – wer dran ist,

@@ -90,8 +90,8 @@ export const erlebnisLicht = (nacht) => {
 
 /** So viele Meter über und unter dem Ziel der Kamera bleiben neben der Tafel mindestens frei: Da passt ein ganzer Kopf hinein. */
 const KOPF = 0.32;
-/** Ist neben der Tafel weniger frei (Bildpunkte), schaut die Kamera auch im Querformat höher (hoch), auf den Kopf. */
-const NIEDRIG = 100;
+/** Ist neben der Tafel weniger frei (Bildpunkte), schaut die Kamera auch im Querformat höher (hoch), auf den Kopf (600 × 360: 118 frei). */
+const NIEDRIG = 120;
 /** Die Kamera geht in die Einstellung name. */
 function kamera(name) {
   const { szene } = E;
