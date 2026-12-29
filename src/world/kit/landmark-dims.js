@@ -326,7 +326,7 @@ export const LANDMARK_DIMS = {
   "platz-Lappland": {"w":23,"d":13,"h":17},
   "platz-Lauterbrunnen": {"w":29,"d":12,"h":33},
   "platz-Leipzig": {"w":47.8,"d":12.4,"h":19.4},
-  "platz-Lissabon": {"w":41,"d":16,"h":14.9},
+  "platz-Lissabon": {"w":41,"d":16,"h":15.1},
   "platz-Liverpool": {"w":34,"d":11,"h":32},
   "platz-Ludwigsburg": {"w":33,"d":11,"h":24},
   "platz-Ludwigshafen": {"w":35,"d":11,"h":34},
