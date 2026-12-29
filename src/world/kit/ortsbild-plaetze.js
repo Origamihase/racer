@@ -2,7 +2,7 @@
 // Schlossturm mit St. Lambertus in Düsseldorf und die Kolonnaden mit dem Papstpalast am Petersplatz.
 // Quellen, Fotos und was vereinfacht ist, stehen Teil für Teil in plan/ORTE.md.
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
-import { PAL as P } from './palette.js';
+import { DECKE, FASSADE, HOLZ, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { bauwerk, klinker, quader } from './ortsbild-bau.js';
 import { arch, archWin } from './haus-bau.js';
@@ -55,7 +55,7 @@ function ziffern(b, text, x, y, h, farbe) {
 // Zürich, das Fraumünster von Norden, wie man es am Brunnen auf dem Münsterhof sieht: links der schlanke Turm mit der grünen Nadel aus
 // Kupfer, daneben die Stirn des Querhauses mit dem hohen Fenster, rechts das Langhaus mit Obergaden, Seitenschiff und Strebepfeilern.
 // Das Münster ist etwa halb so groß wie in echt, der Chor zur Limmat und die Seite zum Kreuzgang fehlen.
-const ZUERICH = { stein: 0xc4b9a1, turm: 0xb9ad93, hell: 0xdbd1bb, gesims: 0x968a74, dach: 0x564840, kupfer: 0x55b8ab, holz: 0x8a5a35 };
+const ZUERICH = { stein: FASSADE.kalk, turm: FASSADE.muschel, hell: FASSADE.duene, gesims: STEIN.bruch, dach: mix(DECKE.pech, FASSADE.nussbaum, 0.4), kupfer: mix(P.awning[2], P.water, 0.6), holz: HOLZ.braun };
 export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
   const { F, G, lod } = b;
   const { stein, turm, hell, gesims, dach, kupfer, holz } = ZUERICH;
@@ -107,7 +107,7 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
     masswerk(b, -0.2, 4.3, 1.5, 4.5, 3, hell, 0.2);
     for (const s of [-1, 1]) b.at(s * (bq / 2 - 0.35), 0, 0, 0, () => strebepfeiler(b, [[0.9, 0], [0.9, 4], [0.55, 4.7], [0.55, 6.2], [0, 7.2]], 0.72, stein));
     F.extrude([[-3.3, 0], [2.2, 0], [2.2, 0.4], [-3.3, 0.4]], 0, 0.12, gesims, { caps: 'f' });
-    b.at(0, 0, 0, -Math.PI / 2, () => F.extrude([[0, 4.15], [1, 3.45], [1, 3.55], [0, 4.28]], -2.6, 3.35, 0x98a4aa));
+    b.at(0, 0, 0, -Math.PI / 2, () => F.extrude([[0, 4.15], [1, 3.45], [1, 3.55], [0, 4.28]], -2.6, 3.35, DECKE.blech));
     F.extrude(arch(1.15, 1.7, 0, 2.95, n, true), 0, 0.1, hell, { caps: 'f' });
     b.at(0, 0, 0.09, 0, () => loch(b, 1.15, 0, 1.25, 2.6, true, holz));
     loch(b, -0.7, 1.5, 0.6, 1.15);
@@ -159,7 +159,7 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
 // Düsseldorf, der Burgplatz: rechts der runde Schlossturm mit seinem achteckigen Aufbau und der Laube aus rotem Sandstein, dahinter links
 // St. Lambertus mit dem gedrehten Helm, davor die Häuser an der Rheinseite. Der Schlossturm hat etwa zwei Drittel seiner echten
 // Größe, der Kirchturm die Hälfte wie die übrigen Kirchen. Das Kirchenschiff liegt wie auf dem Foto hinter den Häusern und fehlt.
-const DUESSELDORF = { creme: 0xefe4cd, sockel: 0xcdbd9f, rot: 0x855145, dach: 0x4b4541, ziegel: 0x9a604e, rosa: 0xb47c69, patina: 0x5f9080, tuff: 0x857867, schiefer: 0x3f434b };
+const DUESSELDORF = { creme: FASSADE.creme, sockel: FASSADE.kalk, rot: DECKE.braun, dach: DECKE.pech, ziegel: FASSADE.klinker, rosa: STEIN.rotsand, patina: DECKE.blechgruen, tuff: DECKE.schindel, schiefer: P.darkMetal };
 export const schlossturmDuesseldorf = klinker(quader(bauwerk(31, 16.7, 37.6, b => {
   const { F, G, lod } = b;
   const { creme, sockel, rot, dach, ziegel, rosa, patina, tuff, schiefer } = DUESSELDORF;
@@ -173,14 +173,14 @@ export const schlossturmDuesseldorf = klinker(quader(bauwerk(31, 16.7, 37.6, b =
     const ring = (y, h, vor, farbe) => F.lathe(0, y, 0, [[R - 0.1, 0], [R + vor, 0.02], [R + vor, h], [R - 0.1, h + 0.12]], farbe, { seg, top: false });
     ring(4.35, 0.16, 0.12, mix(rot, sockel, 0.5));
     ring(8.15, 0.16, 0.12, mix(rot, sockel, 0.5));
-    if (!lod) for (const y of [7.75, 11.45]) ring(y, 0.08, 0.03, 0xd9b35c);
+    if (!lod) for (const y of [7.75, 11.45]) ring(y, 0.08, 0.03, P.field[1]);
     ring(11.75, 0.2, 0.2, rot);
     F.lathe(0, 12.05, 0, [[R - 0.1, 0], [R + 0.36, 0], [R + 0.36, 0.2], [R - 0.3, 0.5]], rot, { seg, top: false });
     // kleine Fenster über dem Sockel, gerahmte Fenster zum Rhein
     for (const a of [-0.35, 0.95]) b.at(0, 0, 0, a, () => b.at(0, 0, R + 0.01, 0, () => { F.box(0, 1.75, 0, 0.42, 0.62, 0.1, rot, { skip: 'k' }); F.rect(0, 1.83, 0.06, 0.26, 0.46, DUNKEL); }));
     for (const y of [4.6, 8.4]) b.at(0, 0, 0, -1.45, () => b.at(0, 0, R - 0.05, 0, () => { F.box(0, y, 0.04, 1.4, 2.2, 0.24, rot, { skip: 'k' }); b.at(0, 0, 0.17, 0, () => b.win(0, y + 0.2, 0.8, 1.6, { frame: rot, cross: 1, sill: false })); }));
     // die lange Fahne des Museums, ohne Schrift
-    b.at(0, 0, 0, -0.62, () => { F.box(0, 4.7, R + 0.55, 0.6, 5.1, 0.05, 0x4c4a4c); for (const y of [4.75, 9.72]) F.box(0, y, R + 0.25, 0.05, 0.05, 0.7, DUNKEL); });
+    b.at(0, 0, 0, -0.62, () => { F.box(0, 4.7, R + 0.55, 0.6, 5.1, 0.05, P.darkMetal); for (const y of [4.75, 9.72]) F.box(0, y, R + 0.25, 0.05, 0.05, 0.7, DUNKEL); });
 
     // Vorbau am Eingang: vier Säulen mit Gebälk und Balustrade, darüber das große gerahmte Fenster
     b.at(0, 0, 0, 0.6, () => {
@@ -226,7 +226,7 @@ export const schlossturmDuesseldorf = klinker(quader(bauwerk(31, 16.7, 37.6, b =
       }
       // Laube: je zwei Bogenfenster in rotem Sandstein, darüber der helle Fries
       b.at(0, 0, -0.22, 0, () => {
-        for (const s of [-1, 1]) archWin(b, s * 0.68, 16.95, 1, 2, { frame: mix(rot, 0xffffff, 0.12), pane: P.glassDark, fw: 0.14, licht: b.brennt(s, 17 + i) });
+        for (const s of [-1, 1]) archWin(b, s * 0.68, 16.95, 1, 2, { frame: mix(rot, P.chalk, 0.12), pane: P.glassDark, fw: 0.14, licht: b.brennt(s, 17 + i) });
         F.box(0, 16.74, 0.1, 0.24, 1.5, 0.2, rot, { skip: 'kb' });
         F.box(0, 19.4, 0.04, 2.6, 0.38, 0.12, creme, { skip: 'k' });
       });
@@ -235,7 +235,7 @@ export const schlossturmDuesseldorf = klinker(quader(bauwerk(31, 16.7, 37.6, b =
     kranz(19.86, 0.2, 0.2, rot);
     b.dach(() => loft(F, [[achteck(r + 0.5), 20.02], [achteck(r + 0.56), 20.14], [achteck(0.08), 22]], dach, { bottom: true }));
     // Wetterfahne: der Bläser mit seiner langen Trompete
-    const fahne = 0x8aa39a;
+    const fahne = DECKE.kupfer;
     F.cyl(0, 21.9, 0, 0.05, 0.04, 1.5, DUNKEL, { seg: 5 });
     F.box(-0.12, 22.7, 0, 0.3, 0.75, 0.06, fahne);
     F.box(-0.42, 22.95, 0.01, 0.55, 0.3, 0.05, fahne);
@@ -308,7 +308,7 @@ export const schlossturmDuesseldorf = klinker(quader(bauwerk(31, 16.7, 37.6, b =
 // Vatikanstadt, der Petersplatz vom Brunnen aus nach Norden: die geschwungenen Kolonnaden mit den Heiligen auf der Balustrade, darin der
 // Mittelbau mit dem Wappen Alexanders VII., dahinter der Apostolische Palast mit seinen Fensterreihen. In echt stehen vier Säulenreihen
 // hintereinander, hier zwei vor einer dunklen Wand. Von den Statuen steht wie in echt eine über jeder Säule.
-const PETERSPLATZ = { travertin: 0xe0d5be, hell: 0xece3d1, schatten: 0x80695a, putz: 0xcbb8a0, fries: 0xc9a560, dach: 0x94806c };
+const PETERSPLATZ = { travertin: FASSADE.duene, hell: FASSADE.creme, schatten: DECKE.holzschindel, putz: FASSADE.rosenstein, fries: P.maisfahne, dach: STEIN.bruch };
 export const kolonnadenVatikan = bauwerk(42, 17, 20.6, b => {
   const { F, G, lod } = b;
   const { travertin, hell, schatten, putz, fries, dach } = PETERSPLATZ;
