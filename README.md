@@ -194,7 +194,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 | Scheibenwischer von Hand | X | X | 🌧️ |
 | Megafon | H | Y | 📢 |
 | Aktion (für den Mitleidskauf neben der freien Parklücke anhalten) | E | RB | 🅿️ Einparken |
-| Laden und Ladestopp planen | E oder L | RB oder LB | 🔌 Jetzt laden / Ladestopp einplanen |
+| Laden und Ladestopp planen | E oder L | RB oder LB | 🔌 Jetzt laden / Ladestopp einplanen / ✕ Abbrechen |
 | BrunnenTV unterwegs (neben einem Brunnen anhalten) | E oder B | RB | ⛲ BrunnenTV hier |
 | Kaugummiautomat | E oder K | RB | 🍬 Kaugummi ziehen |
 | Mitleidskauf: Ware aussuchen (die Aktionstaste nimmt sie) | ↑ ↓ oder W S | Steuerkreuz ↑ ↓ | Ware antippen |
