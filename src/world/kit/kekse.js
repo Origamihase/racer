@@ -22,7 +22,7 @@ export const TRITT = { x: -1.0, z: -0.86, w: 0.7, d: 0.52, h: 0.66 };
 /** Die Rückwand und das Dach darüber, vorn hängt das Schild: Höhen über dem Platz. */
 export const WAND = { x: -1.45, z: -1.52, w: 2.5, h: 2.6 };
 export const DACH = { hinten: 2.66, vorn: 2.42, tief: 1.75 };
-export const SCHILD = { x: -1.45, y: 2.42, z: 0.24, w: 2.5, h: 0.46 };
+export const SCHILD = { x: -1.45, y: 2.42, z: 0.2, w: 2.5, h: 0.46 };
 /** Der breite Mülleimer rechts: Mitte, Maße. */
 export const TONNE = { x: 2.16, z: -1.02, w: 1.06, d: 0.66, h: 0.86 };
 
