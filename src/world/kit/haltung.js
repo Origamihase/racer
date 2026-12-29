@@ -844,7 +844,7 @@ export function filmen(h, t, w, seed = 1, beide = true) {
 }
 
 /** So hoch (m) hält jemand mit den Maßen K ein Schild an seiner Unterkante, und so weit vor der Körpermitte. */
-export const schildOrt = (K) => [K.yS + 0.88 * K.arm, 0.3 * K.arm];
+export const schildOrt = (K) => [K.yS + 0.9 * K.arm, 0.16 * K.arm];
 /**
  * Ein Schild über den Kopf halten. Die Tafel steht fest (schildOrt), der Körper federt darunter: Er verschiebt sich nur, dreht
  * sich nicht, und die Hände gehen den Weg der Schultern zurück. So bleiben sie genau an der Unterkante.
@@ -857,9 +857,9 @@ export function schildhalten(h, K, t, seed = 1) {
   h[H.fL] = 0.03;
   h[H.fR] = -0.03;
   const [y, z] = schildOrt(K);
-  // (die Arme so weit außen und der Kopf nur so weit gedreht, dass kein Ellbogen vor dem Gesicht steht)
-  for (const sx of [1, -1]) hand(h, sx, 0.28 - (sx * h[H.px] * q) / K.arm, (y - K.yS - h[H.py] * q) / K.arm, z / K.arm, 1, -0.4, -0.2);
-  umsehen(h, t, seed, 0.35);
+  // (die Arme so weit außen, die Ellbogen so weit hinten und der Kopf nur so weit gedreht, dass nichts vor dem breiten Gesicht steht)
+  for (const sx of [1, -1]) hand(h, sx, 0.39 - (sx * h[H.px] * q) / K.arm, (y - K.yS - h[H.py] * q) / K.arm, z / K.arm, 1, 0, -2);
+  umsehen(h, t, seed, 0.25);
   return h;
 }
 
