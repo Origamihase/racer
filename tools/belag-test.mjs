@@ -8,8 +8,11 @@
 // 1. Wo zwei Fahrbahnen übereinander liegen, trennen sie mindestens LUFT.
 // 2. Wo der tiefere Asphalt zu sehen ist, liegt kein Bankett höher als er. Es bliebe nur durch seinen Versatz dahinter, und der
 //    reicht erst ab drei Metern vor der Kamera: Neben dem Wagen wüchse Gras über die Sperrfläche.
+// 3. Eine einmündende Straße (roadkit.js stubInto) setzt an unserem Rand an, mit denselben Ecken. Sonst läge sie unter unserer
+//    Straße, oder in Kurven klaffte ein Spalt.
 import { makeWorld, THREE } from './lib/xxlwelt.mjs';
 import { installDebug } from '../src/world/xxl/debug.js';
+import { buildPiece, stubOf } from '../src/world/xxl/roadkit.js';
 import { R_SAG } from '../src/game/course.js';
 
 let checks = 0;
@@ -113,10 +116,50 @@ function pruefe(ort) {
     }
   }
 }
+// 3. Kanten der Dreiecke auf unserem Rand, von rechts (unsere Straße) und von links (die einmündende)
+let stummel = 0;
+const fertig = new Set();
+function naht(sec, prev, next) {
+  const st = stubOf(sec, prev, next);
+  const art = st && `${sec.kind} ${sec.profile} ${st.at}`;
+  if (!st || fertig.has(art)) return;
+  fertig.add(art);
+  const [m0, m1] = [st.mund[0], st.mund.at(-1)];
+  const [a, b] = [Math.max(sec.s0, st.a - 12), Math.min(sec.s1, st.b + 12)];
+  for (const grenze of [null, st.s + 1, st.s - 1.3]) { // auch wenn mitten in der Mündung ein Stück Straße endet
+    const kanten = { rechts: new Set(), links: new Set() };
+    for (const [von, bis] of grenze === null ? [[a, b]] : [[a, grenze], [grenze, b]]) {
+      buildPiece(mats, sec, prev, next, von, bis, false).traverse((o) => {
+        if (o.material !== mats.asphalt) return;
+        for (const d of dreiecke(o)) for (let i = 0; i < 3; i++) {
+          const [p, q, r] = [d[i], d[(i + 1) % 3], d[(i + 2) % 3]].map(([x, , z]) => ({ x, s: -z }));
+          const rand = (p.s + q.s) / 2 < st.cut ? st.near : st.far;
+          if (Math.abs(p.x - rand) > 1e-4 || Math.abs(q.x - rand) > 1e-4 || Math.min(p.s, q.s) < m0 - 1e-3 || Math.max(p.s, q.s) > m1 + 1e-3) continue;
+          kanten[r.x > rand ? 'rechts' : 'links'].add([p.s, q.s].sort((u, w) => u - w).map((s) => s.toFixed(3)).join(' bis '));
+        }
+      });
+    }
+    stummel++;
+    const [re, li] = [kanten.rechts, kanten.links].map((k) => [...k].sort().join(', '));
+    ok(kanten.rechts.size >= 3 && re === li, `Einmündung ${art}${grenze === null ? '' : ', geteilt'}: Unser Rand hat die Kanten ${re}, die einmündende Straße ${li}`);
+  }
+}
+
 for (const [ziel, halte] of [['Hanau', ['merge', 'exit', 'land']], ['Köln', ['exit']], ['London', ['exit', 'end', 'begin', 'merge']], ['Innsbruck', ['exit', 'land', 'conn']]]) {
   M.xxl.target(ziel);
-  for (const halt of halte) if (M.xxl.warpTo(halt, 60, 4e5)) pruefe(`${ziel}, ${halt}`);
+  for (const halt of halte) {
+    if (!M.xxl.warpTo(halt, 60, 4e5)) continue;
+    pruefe(`${ziel}, ${halt}`);
+    W.xxl.trip.cur.sections.forEach((c, i, l) => naht(c, l[i - 1], l[i + 1]));
+  }
 }
+// (die dritte Art, hinter der letzten Ausfahrt vor dem Ziel, ist erst geplant, wenn sie nahe ist)
+M.xxl.target('Alsdorf');
+for (let k = 0; k < 400 && fertig.size < 3; k++) {
+  W.step(200, 30);
+  W.xxl.trip.cur.sections.forEach((c, i, l) => naht(c, l[i - 1], l[i + 1]));
+}
+ok(stummel === 9, `Nur ${stummel / 3} Arten von Einmündungen gefunden`);
 ok(orte >= 9, `Nur ${orte} der Stellen gefunden`);
 ok(ueber > 1000 && frei > 1000, `Zu wenig gefunden: ${ueber.toFixed(0)} m² Fahrbahn über Fahrbahn, ${frei.toFixed(0)} m² tieferer Asphalt frei`);
 // (am Ende der Autobahn liegt der 8 cm breite Rand der Rampe frei, der sonst unter ihr steckt)

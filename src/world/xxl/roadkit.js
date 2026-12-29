@@ -65,8 +65,9 @@ const stubCache = new WeakMap();
  * Zubringer, Zubringer → Auffahrt), biegt die Gegenspur in eine kleine zweispurige Straße links ab bzw. kommt aus
  * ihr; an der Verbindungsfahrbahn (Rampe → Verbindung) bringt eine einspurige Straße links die linke Spur.
  * {s: Mitte der Mündung, w, two, at: 'start' | 'end', near/far: linker Asphaltrand unserer Straße vor/hinter der
- * Mündung, R, a/b: Mündung samt Ausrundungen, cut: dort springt unser Rand von near auf far (unter dem Stummel),
- * x0: Anfang unter unserer Straße, x1: Ende zwischen den Bäumen, wait: x der Wartelinie, inA/inB: ihre Spanne}.
+ * Mündung, R, a/b: Mündung samt Ausrundungen, cut: dort springt unser Rand von near auf far, mund: Stützstellen der
+ * Mündung (unser Rand und der Stummel teilen sie sich, siehe stubInto), x1: Ende zwischen den Bäumen, wait: x der
+ * Wartelinie, inA/inB: ihre Spanne}.
  * Abschnittskoordinaten von sec; prev/next dürfen fehlen, wenn die Frage nur die andere Seite betrifft.
  */
 export function stubOf(sec, prev, next) {
@@ -86,10 +87,10 @@ export function stubOf(sec, prev, next) {
   const near = at === 'start' ? ramp : own;
   const far = at === 'start' ? own : ramp;
   const s = at === 'start' ? sec.s0 + w / 2 + R : sec.s1 - w / 2 - R;
+  const cut = at === 'start' ? s + w / 2 - 0.25 : s - w / 2 + 0.25;
   const st = {
     s, w, two, at, near, far, R, a: s - w / 2 - R, b: s + w / 2 + R,
-    cut: at === 'start' ? s + w / 2 - 0.25 : s - w / 2 + 0.25,
-    x0: Math.max(near, far) + 0.3, x1: Math.min(near, far) - STUB.len,
+    cut, mund: [s - w / 2, cut - 0.01, cut + 0.01, s, s + w / 2].sort((p, q) => p - q), x1: Math.min(near, far) - STUB.len,
     wait: near - 0.25, inA: s - w / 2, inB: two ? s : s + w / 2,
   };
   stubCache.set(sec, st);
@@ -748,7 +749,11 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
     extra.push(sq.s0 - WEITUNG, sq.s0, sq.s1, sq.s1 + WEITUNG, c.a, c.b);
   }
   const st = stubOf(sec, prev, next);
-  if (st) extra.push(st.a, st.b, st.cut - 0.01, st.cut + 0.01);
+  if (st) {
+    // an der Mündung nur ihre eigenen Stützstellen: Dort setzt der Stummel an unserem Rand an
+    for (let i = ss.length - 2; i > 0; i--) if (ss[i] > st.mund[0] && ss[i] < st.mund.at(-1)) ss.splice(i, 1);
+    extra.push(st.a, ...st.mund, st.b);
+  }
   // Einfahrt des Ladeparks (charge.js): der Bordstein rechts ist dort abgesenkt, mit Übergängen davor und dahinter
   const dw = chargeOf(sec)?.drive ?? null;
   if (dw) extra.push(dw.s0 - dw.ramp, dw.s0, dw.s1, dw.s1 + dw.ramp);
@@ -840,7 +845,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
       // Bankette durch. Läge auch er tiefer, wüchse neben dem Wagen Gras über die Sperrfläche
       const keil = (i) => (uOf(ss[i]) <= NOSE_U ? Math.max(rows[i][0], E[i]) : E[i]);
       band(asph, (i) => E[i], keil, ASPHALT_TILE, aBase, (i) => keil(i - 1) > E[i - 1] || keil(i) > E[i]);
-      band(under, (i) => Math.min(rows[i][0], E[i] - 0.08), (i) => (uOf(ss[i]) <= NOSE_U ? Math.min(E[i] + 0.05, rows[i][1]) : Math.min(rows[i][0], E[i] - 0.08)), ASPHALT_TILE, aBase);
+      band(under, (i) => Math.min(rows[i][0], E[i] - 0.08), (i) => (uOf(ss[i]) <= NOSE_U ? Math.min(E[i] + 0.005, rows[i][1]) : Math.min(rows[i][0], E[i] - 0.08)), ASPHALT_TILE, aBase);
     } else if (sq) {
       // der Brunnenplatz ist über die ganze Breite gepflastert, davor und dahinter Asphalt
       const inPlaza = (i) => plaza((ss[i - 1] + ss[i]) / 2);
@@ -867,7 +872,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
   if (sq && sq.s >= sa && sq.s < sb) islandInto(solid, cobble, sq.x, -(sq.s - sRef), sq.r, ISLAND_H);
 
   // --- Stummel (einmündende Straße links) ---------------------------------------------------------------------------
-  if (st && st.s >= sa && st.s < sb) stubInto(under, marks, grass, st, sRef, prev, sec, next);
+  if (st && st.s >= sa && st.s < sb) stubInto(asph, marks, grass, st, sRef, prev, sec, next, ss);
 
   // --- Fahrstreifen-Ende: die linke Spur der Verbindungsfahrbahn endet vor der Auffahrt (taperLen) -------------------
   // drei Verschwenkungspfeile in der endenden Spur zeigen schräg nach rechts, dann läuft der Rand zusammen
@@ -1291,10 +1296,10 @@ export function upQuad(buf, a, b, c, d) {
 }
 
 /**
- * Stummel: Asphalt (unter unserer Straße, Schicht 'under'), Eckausrundungen, Bankette, Rand- und Mittellinien,
- * Wartelinie und Dreieck „Vorfahrt gewähren“ für die Einmündung (Abschnittskoordinaten, Bezug sRef).
+ * Stummel: Asphalt, Eckausrundungen, Bankette, Rand- und Mittellinien, Wartelinie und Dreieck „Vorfahrt gewähren“ für die
+ * Einmündung (Abschnittskoordinaten, Bezug sRef; ss: Stützstellen des Stücks).
  */
-function stubInto(asph, marks, grass, st, sRef, prev, sec, next) {
+function stubInto(asph, marks, grass, st, sRef, prev, sec, next, ss) {
   const tile = ASPHALT_TILE;
   const base = uvBase(sRef, tile);
   const gBase = uvBase(sRef, 7);
@@ -1303,10 +1308,18 @@ function stubInto(asph, marks, grass, st, sRef, prev, sec, next) {
   const { w, R } = st;
   const sN = st.s - w / 2; // nahe Kante (kleineres s)
   const sF = st.s + w / 2;
-  // Fahrbahn des Stummels
-  const xs = [];
-  for (let k = 0; k <= 8; k++) xs.push(st.x0 + ((st.x1 - st.x0) * k) / 8);
-  for (let k = 1; k < xs.length; k++) upQuad(asph, Va(xs[k - 1], sN), Va(xs[k], sN), Va(xs[k], sF), Va(xs[k - 1], sF));
+  // Fahrbahn des Stummels. Sie setzt an unserem Rand an, an denselben Stützstellen wie er. Unter unserer Straße lägen zwei
+  // Beläge auf gleicher Höhe und tauschten von Bild zu Bild die Plätze (ground.js UNTER_Y)
+  const fest = (s) => st.mund.some((m) => Math.abs(m - s) < 0.005);
+  const stellen = [...st.mund, ...ss.filter((s) => s > sN && s < sF && !fest(s))].sort((p, q) => p - q);
+  const xi = Math.min(st.near, st.far) - 1;
+  let vor = null;
+  for (const s of stellen) {
+    const reihe = [Va(s < st.cut ? st.near : st.far, s)];
+    for (let k = 0; k <= 8; k++) reihe.push(Va(xi + ((st.x1 - xi) * k) / 8, s));
+    if (vor) for (let k = 1; k < reihe.length; k++) upQuad(asph, vor[k - 1], vor[k], reihe[k], reihe[k - 1]);
+    vor = reihe;
+  }
   // Eckausrundungen (Fächer von der Ecke aus) und Bankett-Viertelkreise außen herum (Breite vw wie das Bankett der
   // Straße, die dort an die Ecke stößt)
   const N = 14;
