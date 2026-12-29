@@ -13,7 +13,7 @@ Je Ort: was im Stream zu sehen oder zu hören ist, mit Stelle, und was daraus im
 | Binz | `bauschildwc` | [12.04.2018](https://youtu.be/GxoBgkmQ68M?t=2350) | Vorgelesen bei 39:10 bis 39:17, noch einmal im Zusammenschnitt SEtlRc4L1Oo bei 3:05. Das Bild auf dem Schild ist frei gestaltet, Fördertext und Beteiligte sind nur Striche. |
 | Wacken | `rasenmaeher` | [03.08.2024](https://youtu.be/DEDUCnEXSjw?t=225) | Gratis Rasen mähen ohne Anleitung (3:45 bis 4:19). Die Hörner sind die Zutat des Spiels. |
 | Bad Sassendorf | `baronskorb` | [09.09.2023](https://youtu.be/vjdKsrctiBo?t=1385) | Taufe nach der Ballonfahrt: keine Hausarbeit mehr, der Müll bleibt oben (23:05 bis 23:13). Der Titel mit Bad Sassendorf fällt bei 25:00. Der Landeplatz im Feld ist nicht sicher und kommt deshalb nicht vor. |
-| Bremen | `zauberschwein` | [Upload 24.01.2017](https://youtu.be/ooln78a8Hw0?t=1445) | Vorgestellt im Laden (24:05 bis 24:13). Zylinder, Tisch und Zauberstab sind die Zutat des Spiels. |
+| Bremen | `zauberschwein` | [Upload 24.01.2017](https://youtu.be/ooln78a8Hw0?t=1445) | Vorgestellt beim Rundgang (24:05 bis 24:13). Zylinder, Tisch und Zauberstab sind die Zutat des Spiels. |
 | Mittweida | `orangeturbine` | [10.09.2024](https://youtu.be/WCrGngpaXGk?t=699) | Frage und Antwort bei 11:39. |
 | Bottrop | `spassmesser` | [18.10.2025](https://youtu.be/jJMREOaqysk?t=658) | Bilanz nach der Achterbahn ab 7:23, nach dem Freifallturm bei 10:58. Der Park bleibt ungenannt. |
 | Lübeck | `taubennest` | [17.05.2018](https://youtu.be/20GHZq0RCY8?t=388) | Aussicht vom Turm der Petrikirche, Frage nach der Taube und Hinweis auf den Naturschutz bei 6:28. Das Schild ist die Zutat des Spiels. |

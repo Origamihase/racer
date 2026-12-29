@@ -30,7 +30,7 @@ export const ANDENKEN_NORDWEST = {
   // belegt: v7vaRUgBeNw (Münster 20.09.2018) 1:47 bis 1:56
   'Münster': { name: 'radknaeuel', satz: 'So viele Fahrräder in Münster! Und dann hieß es, das sei heute „echt sehr sehr wenig“ 🚲' },
   // belegt: ilYym2LFz14 (Bröllin 26.04.2026) 10:49 bis 10:55
-  'Bröllin': { name: 'pokalbruch', satz: 'Der Pokal für den Erfinder von IRL! In Bröllin kaum überreicht, und schon hieß es: „Er ist kaputt“ 🏆' },
+  'Bröllin': { name: 'pokalbruch', satz: 'Ein Pokal für den Erfinder von IRL! In Bröllin kaum überreicht, schon hieß es: „Er ist kaputt“ 🏆' },
   // belegt: dcHRftNgLNA (Alsdorf 31.10.2024) 10:30
   Alsdorf: { name: 'teddypflaster', satz: 'Grusel im Bergwerk von Alsdorf, und Adam ruft: „Teddy hat noch mehr Aua jetzt“. Pflaster drauf 🧸' },
   // belegt: 4Fkmi5RofwM (Dassow 26.03.2024) 23:56 bis 24:11
@@ -46,7 +46,7 @@ export const ANDENKEN_NORDWEST = {
   // belegt: IBSfCCOd8pU (Norderstedt 17.01.2019) 10:05 bis 10:12
   Norderstedt: { name: 'friseurigel', satz: 'Frisch vom Friseur in Norderstedt: „ich bin kein Igel mehr“. Der Nächste ist gerade dran 🦔' },
   // belegt: ECO7ILiDVKM (Scharbeutz 22.11.2025) 10:42
-  Scharbeutz: { name: 'nassersack', satz: 'Wettrutschen in Scharbeutz, und über Adam hieß es: „Der liegt wie so ein nasser Sack auf der Bahn“ 💦' },
+  Scharbeutz: { name: 'nassersack', satz: 'Wettrutschen in Scharbeutz, Urteil über Adam: „Der liegt wie so ein nasser Sack auf der Bahn“ 💦' },
   // belegt: RGbLlH2SLKc (Stade 05.07.2018) 0:21 bis 0:50
   Stade: { name: 'nudelstrauss', satz: 'In der Nudelschmiede in Stade gibt es Blumensträuße aus Nudeln. Bitte nicht gießen, nur kochen 🍝' },
   // belegt: iuLY_5R3ZRc (Bochum 23.11.2017) 8:47
