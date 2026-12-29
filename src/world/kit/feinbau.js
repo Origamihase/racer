@@ -7,7 +7,7 @@ const stufe = (r, stufen, sonst) => stufen.find(([ab]) => r >= ab)?.[1] ?? sonst
 const UMFANG = [[0.3, 24], [0.15, 18], [0.06, 13], [0.025, 8], [0, 6]];
 const HOEHE = [[0.2, 12], [0.1, 9], [0.045, 6], [0.02, 4]];
 
-/** Ein Stück mit feiner Nahform. Wer drei oder vier Seiten angibt, meint eine Latte: Die bleibt eckig. fest: genau die angegebenen Teile. */
+/** Ein Stück mit feiner Nahform. Wer drei oder vier Seiten angibt, meint eine Latte: Die bleibt eckig. fest: die angegebenen Lagen bleiben, nur rundum wird es feiner. */
 export const fein = (bau) => (b, lod) => {
   if (b.lod) return bau(b, lod);
   const { F, L } = b;
