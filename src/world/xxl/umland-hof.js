@@ -19,8 +19,8 @@ import { eckpunkte, grundriss, lueckeZu } from './dorf.js';
 const RAUM = { innen: 29.5, aussen: 66, u0: 296, u1: 512 };
 /** Links rückt die Zeile hier an die Straße: Was näher hinter ihr liegt, verdecken ihre Dächer. */
 const VERDECKT = { u: 337, x: -38 };
-/** Hier führt der Gartenweg hinter den Höfen der Häuserzeile entlang (rechts, vom Kirchplatz bis zur Nebenstraße). */
-const WEG = { pts: [[31.2, 327], [32.6, 334], [33, 345], [33, 420], [32.9, 460], [33.1, 498], [36, 512]], breit: 1.9 };
+/** Hier führt der Gartenweg hinter den Höfen der Häuserzeile entlang (rechts, vom Pflaster des Platzes bis zur Nebenstraße). */
+const WEG = { pts: [[30.8, 324.6], [31.3, 327], [32.6, 334], [33, 345], [33, 420], [32.9, 460], [33.1, 498], [36, 512]], breit: 1.9 };
 const PFLASTER = [0.74, 0.7, 0.65];
 const KIES = [0.8, 0.73, 0.6];
 /** Oberkante der Wege und Terrassen: knapp über den Rasenstücken des Orts (kit/street.js lawn, 12 cm). */
@@ -421,8 +421,15 @@ export function* hofPlanRaten(items, { bauten = [], linien = [], monat = 6, schn
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     return [x, u, (b[0] - a[0]) / l, (b[1] - a[1]) / l];
   });
-  plan.linien.push({ L: weg, breit: WEG.breit, rgb: KIES, hoch: OBEN - 0.01 });
+  plan.linien.push({ L: weg, breit: WEG.breit, rgb: KIES, hoch: OBEN - 0.02 });
   strecke(weg, WEG.breit);
+  /** Wo die äußere Kante des Gartenwegs bei u liegt (er macht einen Bogen), null: Dort gibt es ihn nicht. */
+  const kante = (u) => {
+    const i = weg.findIndex((e) => e[1] >= u);
+    if (i < 1) return null;
+    const [[xa, ua], [xb, ub]] = [weg[i - 1], weg[i]];
+    return xa + ((u - ua) / (ub - ua)) * (xb - xa) + WEG.breit / 2;
+  };
 
   const alte = items.filter((it) => it.tiefe && HINTERHAEUSER[it.name] && nah(it.fp.cx, -it.fp.cz) && Math.abs(it.fp.cx) > 20)
     .sort((a, b) => b.z - a.z);
@@ -444,11 +451,15 @@ export function* hofPlanRaten(items, { bauten = [], linien = [], monat = 6, schn
     const { cols, doorI } = hinterRaster(p);
     const lx = p.tor ? 0 : -p.w / 2 + (p.w / cols) * (doorI + 0.5);
     const u = -(it.z - lx * Math.sin(it.ry));
-    const von = 33 + WEG.breit / 2 - 0.1;
+    const breit = p.tor ? 2.6 : 1.3;
+    // (an der Stelle, an der er am weitesten innen liegt: So bleibt nirgends ein Spalt)
+    const k = [-breit / 2, 0, breit / 2].map((v) => kante(u + v));
+    if (k.includes(null)) continue;
+    const von = Math.min(...k) - 0.1;
     if (it.x - von < 0.6) continue;
     const L = [[von, u, 1, 0], [it.x + 0.05, u, 1, 0]];
-    plan.linien.push({ L, breit: p.tor ? 2.6 : 1.3, rgb: PFLASTER, hoch: OBEN });
-    strecke(L, p.tor ? 2.6 : 1.3);
+    plan.linien.push({ L, breit, rgb: PFLASTER, hoch: OBEN });
+    strecke(L, breit);
   }
   let [nr, schuppen] = [0, 0];
   for (const { it, p, seiten } of plan.haeuser) {

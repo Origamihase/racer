@@ -88,7 +88,7 @@ function bodenVon({ attributes: { position: P }, index: { array: I } }) {
 
 // --- 6. Die Häuser unter dem Korb ----------------------------------------------------------------------------------------------------------------
 /** hof: der Plan (umland-hof.js), U: das Umland, group: was davon gebaut ist, plan: der Ort. */
-function hoefe(hof, U, group, plan, monat, was, land) {
+function hoefe(hof, U, group, plan, monat, was, land, strassen) {
   ok(group, `${was}: Es gibt keine Höfe`);
   // (alle Ecken, sortiert nach Kästchen von 4 m)
   const kasten = new Map();
@@ -160,6 +160,15 @@ function hoefe(hof, U, group, plan, monat, was, land) {
     for (const [f, bx, bu] of [...U.dinge, ...U.wald]) ok(Math.hypot(bx - x, bu - u) > (f === 'hecke' || f === 'jaegerzaun' ? 0.25 : 0.5) + Math.min(...DINGE[w].mass) / 2, `${wo} steht in: ${f}`);
     for (const { L } of U.linien) for (const [lx, lu] of L) ok(Math.hypot(lx - x, lu - u) > 0.4 + Math.min(...DINGE[w].mass) / 2 || lueckeZu({ d: lx, s: lu, a: [0.1, 0], b: [0, 0.1] }, o) > 0, `${wo} steht auf einem Weg`);
   }
+  // Jeder Weg zu einer Haustür beginnt am Gartenweg, auch im Bogen (Codex, 29.12.2026: Beim ersten Haus fehlten 1,60 m), und endet am Haus
+  const wege = bodenVon(strassen);
+  const zuwege = hof.linien.slice(1);
+  for (const it of alte) if (it.x > 34 && it.x < 45 && -it.z > AUGE.u) ok(zuwege.some(({ L: [, [x1, u1]] }) => Math.abs(it.x - x1) < 0.2 && Math.abs(-it.z - u1) < 6), `${was}: Zu ${it.name} bei (${it.x.toFixed(1)}, ${(-it.z).toFixed(1)}) führt kein Weg`);
+  for (const { L: [[x0, u0], [x1, u1]], breit } of zuwege) {
+    for (const v of [-0.48, 0, 0.48]) ok(wege(x0 - 0.05, u0 + v * breit) !== null, `${was}: Der Weg zur Haustür bei (${x1.toFixed(1)}, ${u1.toFixed(1)}) beginnt in der Wiese`);
+    ok(alte.some((it) => Math.abs(it.x - x1) < 0.2 && Math.abs(-it.z - u1) < 6), `${was}: Der Weg bei (${x1.toFixed(1)}, ${u1.toFixed(1)}) führt zu keinem Haus`);
+  }
+
   // Jedes Ding steht auf dem Boden, der dort gebaut ist (Codex, 29.12.2026: 82 von 93 Dingen schwebten 9 cm über der Wiese, weil es hinter den
   // Höfen nur wenige Rasenstücke gibt): jedes einzeln gebaut, seine tiefsten Ecken gegen das Netz der Wiesen und die Rasenstücke des Orts
   const wiese = bodenVon(land);
@@ -294,7 +303,7 @@ for (const [monat, tag] of [[0, 20], [4, 5], [6, 10], [9, 20], [11, 10]]) {
     ok(rand > 200 && kanten.size > 8000, `Das Netz hat ${kanten.size} Kanten, ${rand} davon am Rand`);
   }
 
-  hoefe(U.hof, U, L.group.getObjectByName('Höfe und Gärten'), plan, monat, was, L.group.getObjectByName('Felder und Hügel').geometry);
+  hoefe(U.hof, U, L.group.getObjectByName('Höfe und Gärten'), plan, monat, was, ...['Felder und Hügel', 'Nebenstraßen und Wege'].map((n) => L.group.getObjectByName(n).geometry));
 
   // Jahreszeit
   const kuehe = zahl(U, 'schwarzbunt', 'rind');
