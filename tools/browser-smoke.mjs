@@ -449,7 +449,10 @@ try {
     pruefe(/neu laden/.test(h.lange) && !h.danach, `Grafik-Kontext bleibt weg: kein Hinweis aufs Neuladen, oder er bleibt danach stehen: ${JSON.stringify(h)}`);
     const k1 = await lies();
     await page.evaluate(() => __MA.resume());
-    await faehrt(k1.km, 'nach dem Kontextverlust fährt der Wagen nicht weiter');
+    // Auch nach der Wiederherstellung muss die Software-Grafik die Programme neu aufbauen.
+    // Das fertige Bild abholen, bevor die nächste Probe ihren Fehler auslöst.
+    await faehrt(k1.km, 'nach dem Kontextverlust fährt der Wagen nicht weiter', 120_000);
+    await page.screenshot({ timeout: 120_000 });
     console.log('✓ Kontextverlust pausiert, sagt warum (nach 5 s: neu laden), nimmt kein Bild aus der leeren Leinwand, danach geht es weiter');
   }
 
@@ -459,7 +462,6 @@ try {
 
   // (zuletzt: Der Fehlerkasten erscheint, wenn ein Bild wirft, und das Spiel fährt danach weiter – src/ui/errorbox.js)
   schritt = 'Fehlerkasten';
-  const k2 = await lies();
   await page.evaluate(() => {
     const g = __MA.game;
     const u = g.update;
@@ -472,8 +474,11 @@ try {
   await page.waitForSelector('.errbox', { timeout: 20_000 });
   const kasten = await page.textContent('.errbox');
   pruefe(/Bild: Probe/.test(kasten) && /Stand /.test(kasten), `Fehlerkasten: ${kasten}`);
+  const k2 = await lies();
   await faehrt(k2.km + 3, 'nach dem Fehler fährt der Wagen nicht weiter');
-  fehler.length = 0;
+  // Nur die absichtliche Meldung von reportError darf in der Liste stehen, kein zweiter Fehler.
+  pruefe(fehler.length === 1 && fehler[0].split('\n')[0] === 'Konsole: [Bild] Error: Probe', 'Erwartet wurde nur der absichtliche Bildfehler');
+  fehler.pop();
   console.log('✓ Fehlerkasten erscheint, danach geht es weiter');
 
   // Neu laden mitten im Stream (Audit 9, Befund ZS1, 16.12.2026): Die neue Seite hielt den Zwischenstand, den die alte
