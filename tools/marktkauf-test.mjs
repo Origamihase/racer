@@ -37,7 +37,7 @@ const { ERLEBNIS_ORTE } = await import('../src/data-erlebnisse.js');
 const { MARKT_ORTE, MARKT_STUDIO, MARKT_SZENE, MARKT_KAUF } = await import('../src/data-weihnachtsmarkt.js');
 const { EINKAEUFE } = await import('../src/data-funde.js');
 const { VOICES } = await import('../src/data.js');
-const { estimateSpeech, Speech } = await import('../src/speech.js');
+const { aussprache, estimateSpeech, SATZ_PAUSE, Speech } = await import('../src/speech.js');
 const { aktion } = await import('../src/game/aktion.js');
 const { makeStream } = await import('./stream-sim.mjs');
 
@@ -466,6 +466,8 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
 // --- 7. Das Sprachstudio sagt den Markt an und lotst in die Lücke ---------------------------------------------------------
 {
   const sek = (text) => estimateSpeech(text, VOICES.sprachstudio.rate);
+  // Auch eine um 35 % längere Lesung samt Satzpause soll drei Sekunden zum Reagieren lassen.
+  const restzeit = (text, bis) => bis - 1.35 * Math.max(sek(text), sek(aussprache(text))) - SATZ_PAUSE;
   // Jeder Satz so, wie ihn die Stimme sagt: mit der Taste des Geräts, auf dem Handy mit dem Namen des Knopfs
   const GERAETE = {
     Tastatur: { druck: 'drück E' },
@@ -488,6 +490,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     else ok(new RegExp((was === 'rein' ? 'Lücke.* Halt daneben an und |Halt neben der Lücke an und ' : '^(?!.*Halt ).*') + GERAETE[geraet].druck, 'i').test(text) && !/ P\b/.test(text), `„${text}“ sagt nicht, wo er anhalten und was er drücken soll`);
   }
   ok(new Set(vorlagen.map((v) => v.l)).size === vorlagen.length, 'ein Satz des Studios steht zweimal da');
+  for (const text of ['Parklücke am Weihnachtsmarkt!', 'Weihnachtsmarkt! Parklücke!']) SAETZE.set(text, { was: 'vorn' });
   /**
    * Eine Fahrt mit der echten Sprachausgabe von ab Metern vor der Lücke an, mit kmh. parkt: Er bremst mit brems m/s² und
    * drückt daneben die Aktionstaste (drueckt: erst nach so vielen Sekunden). fremd: [Meter vor der Lücke, Satz, Vorrang],
@@ -559,6 +562,10 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       ok(z.t === 0 || nach < 0 || nach > sek(z.text) - 0.2, `${wo}: „${z.text}“ läuft beim Einparken weiter`);
     }
     if (vorn) {
+      if (vorn.v * 3.6 >= PARK.kmh) {
+        const rest = restzeit(vorn.text, (b.s0 - vorn.s) / vorn.v);
+        ok(rest >= 3, `${wo}: Nach „${vorn.text}“ bleiben nur ${rest.toFixed(2)} s bis zur Lücke`);
+      }
       const bleibt = (b.s0 + b.s1) / 2 - vorn.s - vorn.v * sek(vorn.text);
       ok(vorn.v === 0 || bleibt > -0.5, `${wo}: „${vorn.text}“ endet ${(-bleibt).toFixed(0)} m hinter der Lücke`);
     }
@@ -628,8 +635,52 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       }
     }
   }
+  const spaet = tour('Weimar', 130, { fremd: [[445, FREMD]] });
+  passt('Weimar mit 130 km/h nach der Durchsage', spaet);
+  ok(hoert(spaet) === 'vorn', 'Weimar: Kurzansage fehlt');
   const nie = [...SAETZE.keys()].filter((text) => !gehoert.has(text));
   ok(!nie.length, `nie zu hören: ${nie}`);
+  // Bis das Studio sprechen darf, kann sich die Zeit bis zur Lücke in beide Richtungen ändern.
+  for (const key of Object.keys(ERLEBNIS_ORTE)) {
+    const ort = abschnitt(places.find((p) => p.key === key), false);
+    const plan = townPlan(city, ort, '');
+    const { g, trip } = spiel([ort], () => plan, { money: 3000, seed: 1, speech: new Speech() });
+    const m = g.markt;
+    const ziel = buchtOf(ort).s0;
+    let auftrag;
+    g.studio.hinweis = (text, opts) => {
+      auftrag = { text, ...opts };
+      return 1;
+    };
+    g.player.speed = 10;
+    trip.s = ziel - 200;
+    m.ansage();
+    const lang = auftrag.text;
+    ok(auftrag.wortlaut() === lang, `${key}: Der ursprüngliche Satz passt noch`);
+    trip.s = ziel - 65;
+    const kurz = auftrag.wortlaut();
+    ok(kurz && /Parklücke/.test(kurz) && !/undefined|[{}]/.test(kurz) && restzeit(kurz, 6.5) >= 3, `${key}: Unpassende Kurzansage „${kurz}“`);
+    if (key === 'Chicago') ok(kurz === 'Parklücke bei Ed Debbie’s!', 'Die kurze Ansage muss das Lokal in Chicago nennen');
+    trip.s = ziel - 59;
+    ok(auftrag.wortlaut() === null, `${key}: Weniger als sechs Sekunden bis zur Lücke`);
+    auftrag.weg();
+    ok(!m.wartet && !m.gesprochen.has(ort) && m.frisch(kurz), `${key}: Ungesagter Satz gesperrt`);
+    trip.s = ziel - 65;
+    m.ansage();
+    g.player.speed = 2;
+    ok(auftrag.text === kurz && auftrag.wortlaut() === lang, `${key}: Nach dem Bremsen passt der volle Satz wieder`);
+    auftrag.weg();
+    g.player.speed = 10;
+    for (const s of [kurz, 'Rechts ist eine Parklücke frei!', 'Parklücke rechts!']) m.zuletzt.set(s, g.t);
+    auftrag = null;
+    m.ansage();
+    ok(!auftrag, `${key}: Alle passenden kurzen Sätze sind gesperrt`);
+    g.t += ANSAGE.sperre;
+    m.ansage();
+    ok(auftrag?.wortlaut() === kurz, `${key}: Die Kurzfassung müsste wieder frei sein`);
+    auftrag?.los(kurz);
+    ok(m.gesprochen.has(ort) && !m.frisch(kurz) && m.frisch(lang), `${key}: Nur die gesprochene Fassung sperren`);
+  }
   // Auf der linken Spur kann er nicht einparken: Dort sagt es nur, was es gibt. Ebenso, wenn nach der Ansage etwas
   // dazwischenkommt oder er schon weiß, wie es geht. Dann hält es auch die anderen nicht länger auf
   for (const [name, o] of [
