@@ -3,8 +3,9 @@
 import { PAL } from './citycore.js';
 
 export function schirmstaender(b) {
-  schirme(b);
-  return { w: 1.1, d: 1.1, h: 1, fleck: [0.78, 0.78] };
+  // anderthalbmal so groß wie echt, sonst übersieht man ihn neben den anderen Stücken
+  b.xf([0, 0, 0], [0, 0, 0], 1.5, () => schirme(b));
+  return { w: 1.62, d: 1.3, h: 1.5, fleck: [1.1, 1.1] };
 }
 
 function schirme(b) {
@@ -12,7 +13,7 @@ function schirme(b) {
   const nah = b.lod === 0;
   const seg = nah ? 8 : 6;
   const profil = nah ? [[0.21, 0], [0.21, 0.045], [0.16, 0.07], [0.2, 0.4], [0.17, 0.4], [0.16, 0.32]] : [[0.16, 0], [0.2, 0.4]];
-  F.lathe(0, 0, 0, profil, PAL.petrol, { seg });
+  F.lathe(0, 0, 0, profil, PAL.patina, { seg });
   if (nah) F.lathe(0, 0.365, 0, [[0.201, 0], [0.202, 0.035]], PAL.brass, { seg, top: false });
 
   for (const s of [-1, 1]) {
