@@ -1,5 +1,21 @@
 # Übergabe für Claude Code
 
+## Nachtrag zu Lauf 56 und zur Browser-Probe
+
+[Lauf 56 #650](https://github.com/Origamihase/racer/pull/650) · [Prüfungen](https://github.com/Origamihase/racer/actions/runs/52567752003) · [Veröffentlichung](https://github.com/Origamihase/racer/actions/runs/52584382501)
+
+- `#642` mit dem Dom zu Speyer fuhr auf `d22267dc` mit. Die HUD-Probe wartet nach dem Anfahren weitere 350 ms und prüft, dass das Ladebild weg ist. Damit zählt sie die unsichtbare Schrift beim Ausblenden nicht mehr als Hindernis. Alle 2.576 Messungen gelangen, eine absichtlich deckende Fläche fiel weiter auf.
+- Die Steuerungsübersicht und die Ladezeile nennen auch „Abbrechen“ beim Warten vor der Säule. Sieben Fenstergrößen in Chromium, Firefox und WebKit geprüft. In `fernwechsel-test` gehören die verglichenen Netze zur selben Fahrt. Auch mit Verschiebungen 5 bis 12 blieb der Prüfstand grün.
+- Alle 23 Prüfungen für `9cdc1c3f` bestanden nach einer Wiederholung der Browser-Probe. Veröffentlicht als `a60a9d6f`. Spiel und CSS auf Pages stimmen mit dem eigenen Build überein.
+
+### Browser-Probe · `codex/browser-fahrt`
+
+[Erster Lauf und Gegenprobe](https://github.com/Origamihase/racer/pull/650#issuecomment-8194284512) · [Absprache](https://github.com/Origamihase/racer/pull/650#issuecomment-8194366628)
+
+- Die Software-Grafik konnte beim ersten Bild die ganzen 30 Sekunden für die Fahrt verbrauchen. Erst ein Bild vom Browser abholen, auch nach Rückkehr des Grafikkontexts. Für fünf Meter Fahrt und drei Meter nach dem Bildfehler bleiben je 30 Sekunden. Nach dem Fehler erneut per Pfeiltaste Strom geben. Bei vollem Speicher wartet der echte Klick auf das fertig eingeblendete ⓘ in der Pause.
+- Erst nach der sichtbaren Fehlermeldung die drei Meter zählen. Nur die eine erwartete Konsolenmeldung entfernen. Ein zweiter Fehler fiel vorher unter den Tisch. Die Gegenproben mit zusätzlicher, doppelter oder fehlender Meldung, falschem Text und ausbleibender Fahrt schlagen an.
+- Lokal mit Chromium bis zum Wechsel zwischen zwei Tabs geprüft. Im folgenden Titeltest nach dem Klick einmal die Frist erreicht. Einzeln zeigte der Titel in 13 Formaten den neuen Stand, der Stream begann in Hanau. Der vollständige Lauf mit den Änderungen steht noch aus. Am Spiel ändert dieser Zweig nichts.
+
 ## Bauzeit der Straße und des Brunnens · Lauf 56
 
 [Kurze Hänger beim Fahren #549](https://github.com/Origamihase/racer/issues/549) · [Gegenprobe mit zwei Reihenfolgen](https://github.com/Origamihase/racer/issues/549#issuecomment-8179997006)
