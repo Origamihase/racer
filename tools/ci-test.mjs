@@ -78,6 +78,7 @@ const NACH_VORAB = {
 };
 const NACH_ROT = [
   ['ruettel.yml', 'melden', 'meldet das Ergebnis der Nacht im Issue, gerade wenn die Prüfstände rot waren; prüft selbst nichts'],
+  ['dauertest.yml', 'melden', 'meldet das Ergebnis der Nacht im Issue, gerade wenn ein Spieler etwas fand; prüft selbst nichts'],
 ];
 // Jobs von ci.yml, an denen Pages nicht hängt: [Job, Grund]
 const FREIWILLIG = [

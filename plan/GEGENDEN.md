@@ -634,8 +634,9 @@ Copernicus Sentinel data 2019–2021), [ESA WorldCover 2021](https://esa-worldco
 
 Wo es im Code steht: `src/world/xxl/bodenfarbe-daten.js` sind die Messwerte, geschrieben von `tools/map/bodenfarbe.mjs`.
 `src/world/xxl/bodenfarbe.js` macht daraus Farben und mischt sie an der Grenze zweier Gegenden, 600 Meter davor bis 600 Meter
-dahinter. Der Boden (`ground.js`), Böschungen und Flussufer, die Grasbüschel, die Weiden und die Hügel am Horizont nehmen
-alle dieselbe Farbe an. `tools/bodenfarbe-test.mjs` prüft sie und auch die Listen hier.
+dahinter. Ändert sich unterwegs der Weg, etwa an einer Abfahrt, geht die alte Farbe auf 600 Metern in die neue über. Der
+Boden (`ground.js`), Böschungen und Flussufer, die Grasbüschel, die Weiden und die Hügel am Horizont nehmen alle dieselbe
+Farbe an. `tools/bodenfarbe-test.mjs` prüft sie und auch die Listen hier.
 
 ### Die Wiesenblumen
 

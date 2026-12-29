@@ -60,22 +60,6 @@ function dublette(b) {
   return [0, 2.08, true];
 }
 
-function trinity(b) {
-  const { F } = b;
-  F.rbox(0, 0.09, 0, 2.74, 0.19, 1.67, 0.033, PAL.curb);
-  F.lathe(-0.49, 0, -0.15, [[0.38, 0.28], [0.38, 0.49], [0.57, 0.61], [0.63, 0.82], [0.63, 2.01], [0.54, 2.23], [0.33, 2.36], [0.06, 2.39]], blau);
-  F.torus(-0.49, 1.44, -0.15, 0.636, 0.031, PAL.marine);
-  F.cyl(-0.49, 2.35, -0.15, 0.066, 0.066, 0.14, steel);
-  F.cyl(0.82, 0.28, 0.21, 0.17, 0.17, 0.96, steel);
-  flansch(b, 0.82, 0.39, 0.21, 0.32);
-  flansch(b, 0.82, 1.18, 0.21, 0.28);
-  F.rod([-0.51, 0.84, 0.21], [0.82, 0.84, 0.21], 0.084, steel);
-  F.cyl(0.82, 1.28, 0.21, 0.051, 0.051, 0.32, IRON);
-  figureAt(b, 0.82, 1.48, 0.21, 0, 0.47);
-  ventil(b, 0.38, 1.15, 0.21, red);
-  return [0, 2.51, true];
-}
-
 function prora(b) {
   const { F } = b;
   F.cyl(0, 0.09, 0, 1.67, 1.55, 0.31, PAL.granite);
@@ -91,4 +75,4 @@ function prora(b) {
   return [0, 0.85, true];
 }
 
-export const TECHNIK = { fassung, dublette, trinity, prora };
+export const TECHNIK = { fassung, dublette, prora };

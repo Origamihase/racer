@@ -1,32 +1,23 @@
 // Kleine Anlagen mit eigener räumlicher Anordnung und ortsspezifischen Ausläufen.
 import { CITY, PAL, mix } from './citycore.js';
-import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
+import { STONE, SURF, figureAt, spout } from './brunnen-formen.js';
 import { kreis, becken, bogen, duese, figur, sockel, schale } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
-import { tub } from './parts.js';
 
 const paar = [-1, 1];
 const { PI } = Math;
 
-function rechteck(b, { w, d, nx, n, h, vorbau }, rnd) {
-  if (d < 0.5) {
-    b.F.box(0, 0.1, 0, w, 0.36, d, STONE);
-    for (const k of paar) {
-      b.F.box(0, 0.46, k * (d - 0.06) / 2, w, 0.15, 0.06, STONE);
-      b.F.box(k * (w - 0.06) / 2, 0.46, 0, 0.06, 0.15, d - 0.12, STONE);
-    }
-    b.W.poolRect(0, 0.53, 0, w - 0.12, d - 0.12, SURF);
-  } else trog(b, 0, 0, w, d, 0.53);
-  if (vorbau) trog(b, 0, -d / 2 - 0.23, w * 0.38, 0.79, 0.39);
+function rechteck(b, { w, d, nx, n, h }, rnd) {
+  trog(b, 0, 0, w, d, 0.53);
   for (let i = 0; i < nx; i++) for (let j = 0; j < n; j++) {
     const x = (w - 0.54) * ((i + 0.5) / nx - 0.5);
     const z = (d - 0.54) * ((j + 0.5) / n - 0.5);
-    figureAt(b, x, 0.53, z, 0, d < 0.5 ? 0.05 : 0.07);
+    figureAt(b, x, 0.53, z, 0, 0.07);
     duese(b, x, z, 0.53, h * (1 - 0.18 * Math.abs(x + z)), rnd);
   }
   return [0.53, h + 0.73];
 }
-function trink(b, { dach, sockel: fuss, nase, sprudel, pavillon }) {
+function trink(b, { dach, sockel: fuss, nase }) {
   const { F } = b;
   const c = nase ? PAL.petrol : PAL.steel;
   const y = 0.48;
@@ -39,15 +30,9 @@ function trink(b, { dach, sockel: fuss, nase, sprudel, pavillon }) {
     F.extrude([[-0.26, h], [0.26, h], [-0.26, h + 0.23]], z - 0.27, z + 0.27, PAL.steel);
     F.ball(0, 1.1, z - 0.3, 0.071, 0x289ac9);
   } else {
-    F.cyl(0, 0.12, z, 0.35, 0.25, h, sprudel ? STONE : c);
+    F.cyl(0, 0.12, z, 0.35, 0.25, h, c);
     for (const t of [0.25, 1.46, 1.59]) F.torus(0, t, z, t < 1 ? 0.35 : 0.28, 0.039, c);
   }
-  if (pavillon) {
-    kreis(8, 2.26, (x, dz) => F.cyl(x, 0.13, dz, 0.081, 0.081, 2.44, CITY.wood), PI / 8);
-    F.cyl(0, 2.54, 0, 2.71, 0.07, 0.86, PAL.conifer[0], { seg: 8, a0: PI / 8, bottom: true });
-    F.torus(0, 2.52, 0, 2.51, 0.081, CITY.wood, { seg: 8, a0: PI / 8 });
-  }
-  if (sprudel) for (let i = 0; i < 9; i++) F.ball(0.27 * Math.sin(i), 0.94 + i * 0.14, z + 0.2, 0.1 + (i % 3) * 0.04, 0x48a8d7);
   b.at(0, 0, 0.34, 0, () => becken(b, 0.91, y));
   if (nase) {
     // Die Nase ist ein Rohr aus einem Stück: gerade heraus und vorn im Bogen nach unten
@@ -56,7 +41,7 @@ function trink(b, { dach, sockel: fuss, nase, sprudel, pavillon }) {
     for (let i = 0; i < 8; i++) F.rod(p(i), p(i + 1), 0.077, c, { seg: 10 });
     bogen(b, p(8), [0, -0.3, 0.09], y);
   } else b.at(0, 0, z + 0.17, 0, () => spout(b, 0, 0, 1.11, y, { len: -0.32 - z, v: 0.64, col: c }));
-  return [y, pavillon ? 3.44 : sprudel ? 2.21 : h + 0.21, true];
+  return [y, h + 0.21, true];
 }
 
 // Die Buchstaben auf der Edelstahlsäule: Striche in einem Feld von 0,6 Breite und 1 Höhe
@@ -166,13 +151,6 @@ function ziegen(b) {
   }
   return [0.53, 2.69];
 }
-function robben(b, o, rnd) {
-  becken(b, 2.81, 0.39, 0, 0.84);
-  b.F.ball(0, 0.36, -0.42, 1.68, STONE, { sy: 0.2, sz: 0.62, ws: 9, hs: 5 });
-  for (const k of paar) figureAt(b, k * 0.67, 0.62, -0.44, -k * 0.93, k === 1 ? 1.46 : 1.16);
-  for (let i = -2; i <= 2; i++) duese(b, i * 0.68, 1.22, 0.39, 0.24 + 0.12 * Math.abs(i), rnd);
-  return [0.39, 2.11, true];
-}
 function see(b, o, rnd) {
   becken(b, 3.69, 0.34, 0, 0.73);
   for (const k of paar) for (const s of paar) {
@@ -246,16 +224,6 @@ function rinne(b) {
   b.at(-0.29, 0, 0, PI / 2, () => spout(b, 0, 0, 0.89, 0.42, { len: 0.27 }));
   return [0.42, 1.74, true];
 }
-function drei(b) {
-  trog(b, 0, 0.44, 4.23, 1.74, 0.58);
-  b.F.rbox(0, 0.11, -0.62, 4.59, 1.91, 0.51, 0.12, STONE);
-  for (const x of [-1.25, 0, 1.25]) b.at(x, 0, -0.38, 0, () => {
-    b.F.ball(0, 1.47, 0, 0.23, IRON, { sz: 0.43 });
-    spout(b, 0, 0, 1.47, 0.58, { col: CITY.gold, v: 0.94 });
-  });
-  for (const k of paar) tub(b, k * 2.46, 0.11, 0.46, 0.31);
-  return [0.58, 2.07, true];
-}
 function dorfwand(b) {
   const { F } = b;
   F.rbox(0, 0.11, -0.74, 2.11, 2.48, 0.47, 0.08, STONE);
@@ -269,7 +237,7 @@ function dorfwand(b) {
   return [1.46, 3.94, true];
 }
 export const TRINKSTELLEN = {
-  rechteck, trink, edelstahl, labyrinth, ziegen, robben, see, rose, zwei, nadeln, krug, regenbaum, winkel, rinne, drei, dorfwand,
+  rechteck, trink, edelstahl, labyrinth, ziegen, see, rose, zwei, nadeln, krug, regenbaum, winkel, rinne, dorfwand,
 };
 
 // Der Alligator liegt halb im Wasser vor dem Baum in Kissimmee.

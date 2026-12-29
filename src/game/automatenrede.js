@@ -16,11 +16,11 @@ import { ANZAHL, farbwort } from './kaugummiwetten.js';
 export const REDE = { auf: 0.5, auftakt: 2.4, pause: 0.25, laenger: 2.5, prompt: 1.1, ausgang: 1.5 };
 
 export const KG_REDE = {
-  ankunft: 'Kaugummiautomat haben wir hier.',
+  ankunft: 'Guckt mal, ein Kaugummiautomat!',
   nochmal: ['Wir gehen in die zweite Runde, einfach nur des Spaßes wegen.', 'Okay, wir drehen nochmal.'],
-  scamErste: 'Scambetrug direkt beim ersten Mal, Partypeople!',
-  scam: ['Es dreht sich gut, aber es ist nichts passiert.', 'Doppelter Scambetrug!', 'Es ist ein Scambetrugsautomat!'],
-  doppelt: 'Zwei auf einmal, wie in Dillich!',
+  scamErste: 'Nichts drin! Scambetrug direkt beim ersten Mal, Partypeople!',
+  scam: ['Es dreht sich gut, aber es kommt nichts raus.', 'Wieder nichts. Doppelter Scambetrug!', 'Es ist ein Scambetrugsautomat!'],
+  doppelt: 'Zwei Kaugummis auf einmal, zum Preis von einem!',
 };
 
 /** Eine Antwort für die Tafel und die Stimme, auch bei vorzeitiger Entscheidung. */

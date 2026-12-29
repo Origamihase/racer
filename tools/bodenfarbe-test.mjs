@@ -17,7 +17,7 @@ import { installDom } from './lib/fakedom.mjs';
 installDom();
 const THREE = await import('three');
 const { edges, edgeLen, nodes, places } = await import('../src/map/graph.js');
-const { Trip } = await import('../src/game/trip.js');
+const { J, Trip } = await import('../src/game/trip.js');
 const { loadLandscape } = await import('../src/map/landscape.js');
 const { GEGENDEN } = await import('../src/world/xxl/gegend.js');
 const { JAHR, SOMMER } = await import('../src/world/xxl/bodenfarbe-daten.js');
@@ -178,6 +178,45 @@ console.log('3. Fahrt');
     ok(alt.some((v, i) => Math.abs(v - ziel[i]) > 0.01) && version === neu.version, 'Gegenprobe mit zwei verschiedenen Böden bei gleicher Wegversion');
     ok(ist.every((v, i) => Math.abs(v - ziel[i]) < 1e-9), `Erlensee → Weingarten mit ${reset ? 'Trip.reset' : 'neuem Trip'} zeigt sofort die Bodenfarbe von Weingarten`);
   }
+}
+
+// Echte Fahrten samt Abfahrten: Beim Abbiegen liegt voraus auf einmal eine andere Straße, und hinten fällt gefahrene weg. Bis zum
+// 29.12.2026 sprang die Farbe dann in einem Bild um bis zu 0,11 (Abfahrten auf dem Weg nach München), hier in 2 m höchstens 0,006.
+{
+  const { naturUniforms } = await import('../src/curve.js');
+  let sprung = [0];
+  let wechsel = 0;
+  let abfahrten = 0;
+  let ueber = 0;
+  for (const [von, nach, monat, tag] of [['Erlensee', 'München', 3, 28], ['Erlensee', 'München', 0, 20], ['Stuer', 'Hamburg', 3, 28], ['Grindelwald', 'Erlensee', 0, 20]]) {
+    const [a, b] = [von, nach].map((k) => places.find((p) => p.key === k));
+    const trip = new Trip({ start: a.node, place: a.i, rng: mulberry32(44) });
+    trip.setTarget(b.i);
+    const B = new Bodenfarbe(new THREE.Matrix3());
+    B.kalender = kalender(+new Date(2027, monat, tag, 12));
+    let x = J.L0;
+    let vor = null;
+    for (let n = 0, da = false; n < 40000 && !da; n++) {
+      const { section: c, cur, version } = trip;
+      const s = trip.s + 2;
+      const f = c.fork;
+      if (c.kind !== 'ab') x = J.L0;
+      else if (f && !f.taken && f.s - s < J.decel - 20) x = trip.planFor(f) === 'exit' ? J.L0 : 5.625;
+      else if (s - c.s0 > J.accel) x = 5.625;
+      const q = trip.profile(s);
+      x = Math.min(Math.max(x, q.xmin), q.xmax);
+      da = trip.update(s, x).some((e) => e.type === 'arrive');
+      if (trip.cur !== cur) abfahrten++;
+      if (trip.version !== version) wechsel++;
+      B.update(trip, s);
+      const jetzt = [...B.jetzt().farbe, B.gruen, B.laub, B.frisch, ...naturUniforms.uWiese.value.toArray().slice(0, 3)];
+      const d = vor ? Math.max(...jetzt.map((v, i) => Math.abs(v - vor[i]))) : 0;
+      if (d > sprung[0]) sprung = [d, `${von} → ${nach} bei ${Math.round(s)} m`];
+      if ([B.gruen, B.laub, B.frisch].some((v) => !(v > -1e-9 && v < 1 + 1e-9))) ueber++;
+      vor = jetzt;
+    }
+  }
+  ok(abfahrten >= 6 && wechsel > 100 && sprung[0] < 0.006 && !ueber, `auf ${abfahrten} Abfahrten und bei ${wechsel} Änderungen des Wegs springt keine Farbe (höchstens ${sprung[0].toFixed(4)} auf 2 m, ${sprung[1]})`);
 }
 
 // --- 4. Nähte ----------------------------------------------------------------------------------------------------------

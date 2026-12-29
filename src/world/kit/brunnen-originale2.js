@@ -602,7 +602,7 @@ function badsalzig(b) {
     F.box(k * 1.3, 2.28, -1.15, 0.075, 0.16, 0.075, IRON);
   }
   b.xf([0, 2.58, -0.12], [-0.135, 0, 0], 1, () => {
-    F.box(0, 0, 0, 2.95, 0.11, 2.55, PAL.steel, { bottom: true });
+    b.dach(() => F.box(0, 0, 0, 2.95, 0.11, 2.55, PAL.steel, { bottom: true }));
     F.box(0, -0.035, 0, 2.8, 0.035, 2.42, wood, { bottom: true, top: false });
   });
   // Bank an der Seite

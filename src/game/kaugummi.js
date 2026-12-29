@@ -77,7 +77,7 @@ export const KG_TEXT = {
   tipp: [
     'Da vorne rechts hängt ein Kaugummiautomat! 🍬',
     'Kaugummiautomat in Sicht, gleich rechts! Kanalpunkte bereit? 🍬',
-    'Tipp: Gleich rechts kommt ein Kaugummiautomat, wie der Tipp vom Straßenfotografen für Dillich 📸',
+    'Kleiner Tipp: Gleich rechts kommt ein Kaugummiautomat 📸',
     'Rechts! Ein Kaugummiautomat! Anhalten, Mini Adam 🍬',
   ],
   tippEcht: {
@@ -153,7 +153,7 @@ export const KG_TEXT = {
   ja: ['Kanalpunkte auf Ja ausgezahlt 🎉', 'Ja! Wer hätte das gedacht 😮'],
   nein: ['Nein, wie alle sechs Wetten in Dillich 😄', 'Kanalpunkte auf Nein ausgezahlt 😎', '„Nicht verzagen, nochmal wagen.“ 🍀'], // c5ParSIlrFY 2:33
   passant: '🍬 Ein Passant fragt nach der Kameratechnik und bekommt Kaugummis.',
-  reutlingen: ['Und wenn jemand fragt: Wir kommen aus Reutlingen 😄'],
+  reutlingen: ['Und wenn jemand fragt, woher wir sind: aus Reutlingen. Hat Adam in Dillich auch behauptet 😄'],
 };
 
 /**

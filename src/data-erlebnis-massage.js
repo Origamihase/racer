@@ -2,8 +2,8 @@
 // es beim Parkplatz die Massage geben. (Die Massagemaschine mit dem Wasserstrahl)“
 //
 // Am 01.01.2022 kam Adam am Pier an so einer Maschine vorbei (youtu.be/DveQdqttqB8, ab 8:39): Man legt sich angezogen hinein,
-// eine Folie hält das Wasser ab, und Düsen fahren vom Nacken bis zu den Füßen darüber. Jeder Satz ist dort gefallen, gekürzt ist
-// mancher, erfunden keiner. Mit der Mitarbeiterin sprach er Englisch, das steht hier auf Deutsch. Gleich danach fiel ihm der
+// eine Folie hält das Wasser ab, und Düsen fahren vom Nacken bis zu den Füßen darüber. Die Sätze sind dort gefallen, die in eigenen
+// Worten tragen frei: true (data-erlebnisse.js). Mit der Mitarbeiterin sprach er Englisch, das steht hier auf Deutsch. Gleich danach fiel ihm der
 // Kopfhörer in einen Gully (zweiter Besuch).
 //
 // Wie die Maschine hieß, steht nirgends: Auf dem Stand steht nur WATER MASSAGE. Den Satz „wie viel Geld du gerade dafür bezahlst“
@@ -20,9 +20,9 @@ const AUS = ['stopMusik'];
 const akte = {
   ankunft: {
     schritte: [
-      { w: ADAM, t: 'Was ist das denn? Das sieht sehr interessant.', zu: 'chat', bild: 'totale', tut: 'zeigt', q: V + 519 },
-      { w: ADAM, t: 'Was kostet der Spaß? Ach, das waren so 30, 40 Dollar.', zu: 'chat', bild: 'preis', tut: 'erzaehlt', chat: true, q: V + 532 },
-      { w: ADAM, t: 'Die Zuschauer haben mich überzeugt, dass eine Aquamassage unausweichlich ist.', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 536 },
+      { w: ADAM, t: 'Was ist das denn? Eine Massage mit Wasser! Das sieht interessant aus.', zu: 'chat', bild: 'totale', tut: 'zeigt', q: V + 519 },
+      { w: ADAM, t: 'Und was kostet der Spaß? Ach, so 30 Dollar.', zu: 'chat', bild: 'preis', tut: 'erzaehlt', chat: true, q: V + 532 },
+      { w: ADAM, t: 'Die Zuschauer haben mich überzeugt, dass diese Massage unausweichlich ist.', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 536 },
     ],
     chat: [
       { t: 'Rein da, rein da! 💦', q: V + 535 },
@@ -31,11 +31,11 @@ const akte = {
   },
   sanft: {
     schritte: [
-      { w: SIE, t: 'Das geht von zehn bis zwanzig Minuten.', bild: 'sie', tut: 'fragt', q: V + 552 },
-      { w: ADAM, t: 'Ja, zehn Minuten ist gut.', bild: 'fragt', tut: 'fragt', q: V + 561 },
+      { w: SIE, t: 'Hallo! Möchtest du zehn oder zwanzig Minuten?', bild: 'sie', tut: 'fragt', q: V + 552 },
+      { w: ADAM, t: 'Zehn Minuten sind gut.', bild: 'fragt', tut: 'fragt', q: V + 561 },
       { bild: 'liegt', tut: 'zu', dauer: 1.9 },
       { w: ADAM, t: 'Es fühlt sich nicht unangenehm an.', zu: 'chat', bild: 'kopf', tut: 'sanft', ton: SANFT, q: V + 580 },
-      { w: ADAM, t: 'Ich sag, wie es ist: Wir brauchen es härter.', zu: 'chat', bild: 'kopf', tut: 'sanft', q: V + 579 },
+      { w: ADAM, t: 'Aber ich sag, wie es ist: Wir brauchen es härter.', zu: 'chat', bild: 'kopf', tut: 'sanft', q: V + 579 },
       { bild: 'seite', tut: 'stark', dauer: 1.6, ton: STARK },
       { w: ADAM, t: 'Auf einmal von Level 20 auf Level 1000!', zu: 'chat', bild: 'kopf', tut: 'stark', chat: true, q: V + 589 },
     ],
@@ -46,9 +46,9 @@ const akte = {
   },
   gut: {
     schritte: [
-      { w: ADAM, t: 'Ist das gut, wird im Chat gefragt.', zu: 'chat', bild: 'kopf', tut: 'sanft', ton: SANFT, chat: true, q: V + 646 },
+      { w: ADAM, t: 'Ist das gut, wird im Chat gefragt. Fragt mich das, wenn es vorbei ist!', zu: 'chat', bild: 'kopf', tut: 'sanft', ton: SANFT, chat: true, q: V + 646 },
       { bild: 'liegt', tut: 'auf', dauer: 1.5, ton: AUS },
-      { w: SIE, t: 'Wie war es?', bild: 'sie', tut: 'fragt', q: V + 687 },
+      { w: SIE, t: 'So, fertig! Wie war es?', bild: 'sie', tut: 'fragt', q: V + 687 },
       { w: ADAM, t: 'Es war sehr entspannend, ja.', bild: 'fragt', tut: 'fragt', q: V + 688 },
       { w: ADAM, t: 'Ich würde mit Karte bezahlen.', bild: 'zahlt', tut: 'karte', zahlt: KARTE, q: V + 701 },
     ],
@@ -69,12 +69,12 @@ const akte = {
   },
   nochmal: {
     schritte: [
-      { w: SIE, t: 'Das geht von zehn bis zwanzig Minuten.', bild: 'sie', tut: 'fragt', q: V + 552 },
-      { w: ADAM, t: 'Ist das für die Beine?', bild: 'fragt', tut: 'fragt', q: V + 526 },
+      { w: SIE, t: 'Da bist du ja wieder! Noch mal zehn Minuten?', frei: true, bild: 'sie', tut: 'fragt', q: V + 552 },
+      { w: ADAM, t: 'Ja, aber diesmal bitte nicht an die Füße!', frei: true, bild: 'fragt', tut: 'fragt', q: V + 657 },
       { bild: 'liegt', tut: 'zu', dauer: 1.9 },
-      { w: ADAM, t: 'Junge, was hat sie angemacht?', zu: 'chat', bild: 'kopf', tut: 'stark', ton: STARK, chat: true, q: V + 641 },
+      { w: ADAM, t: 'Junge, was hat sie denn da angemacht?', zu: 'chat', bild: 'kopf', tut: 'stark', ton: STARK, chat: true, q: V + 641 },
       { bild: 'seite', tut: 'stark', dauer: 1.8 },
-      { w: ADAM, t: 'Oh, das Wasser ist viel wärmer.', zu: 'chat', bild: 'kopf', tut: 'stark', q: V + 639 },
+      { w: ADAM, t: 'Oh, das Wasser ist heute viel wärmer.', zu: 'chat', bild: 'kopf', tut: 'stark', q: V + 639 },
     ],
     chat: [
       { t: 'Er liegt schon wieder drin 😂💦', q: V + 641 },
@@ -84,8 +84,8 @@ const akte = {
   aspekte: {
     schritte: [
       { w: ADAM, t: 'Du musst halt ausblenden, wie viel Geld du gerade dafür bezahlst.', zu: 'chat', bild: 'kopf', tut: 'sanft', ton: SANFT, q: V + 648 },
-      { w: ADAM, t: 'Und dass er ab und zu mal die Füße kitzelt.', zu: 'chat', bild: 'fuesse', tut: 'fuesse', q: V + 652 },
-      { w: ADAM, t: 'Das sind die zwei schlimmsten Aspekte hierbei.', zu: 'chat', bild: 'kopf', tut: 'sanft', chat: true, q: V + 655 },
+      { w: ADAM, t: 'Und dass die Maschine ab und zu mal die Füße kitzelt.', zu: 'chat', bild: 'fuesse', tut: 'fuesse', q: V + 652 },
+      { w: ADAM, t: 'Das sind die zwei schlimmsten Aspekte daran.', zu: 'chat', bild: 'kopf', tut: 'sanft', chat: true, q: V + 655 },
       { bild: 'liegt', tut: 'auf', dauer: 1.5, ton: AUS },
       { w: ADAM, t: 'Ich würde mit Karte bezahlen.', bild: 'zahlt', tut: 'karte', zahlt: KARTE, q: V + 701 },
     ],
@@ -96,9 +96,9 @@ const akte = {
   },
   gully: {
     schritte: [
-      { w: ADAM, t: 'Ich bin ein neuer Mensch.', zu: 'chat', bild: 'neu', tut: 'faellt', q: V + 719 },
+      { w: ADAM, t: 'Ich bin ein neuer Mensch! Ich bin wie neugeboren.', zu: 'chat', bild: 'neu', tut: 'faellt', q: V + 733 },
       { bild: 'loch', tut: 'plumps', dauer: 1.5, ton: ['plumps'] },
-      { w: ADAM, t: 'Ja, der ist jetzt wirklich weg, oder?', zu: 'chat', bild: 'gully', tut: 'sucht', chat: true, q: 'https://clips.twitch.tv/BumblingAssiduousStorkNerfRedBlaster-Hdkiw2_J4XsVCSmp 0:13' },
+      { w: ADAM, t: 'Oh nein, mein Kopfhörer! Der ist jetzt wirklich weg, oder?', zu: 'chat', bild: 'gully', tut: 'sucht', chat: true, q: 'https://clips.twitch.tv/BumblingAssiduousStorkNerfRedBlaster-Hdkiw2_J4XsVCSmp 0:13' },
     ],
     chat: [
       { t: 'Der Kopfhörer liegt im Gully! Genau wie 2022 😱', q: V + 750 },
@@ -116,34 +116,34 @@ const strahl = {
       was: 'Den Rücken massieren',
       danach: [
         { bild: 'seite', tut: 'ruecken', dauer: 1.8 },
-        { w: ADAM, t: 'So, wenn es am Rücken ist, ist es angenehm.', zu: 'chat', bild: 'kopf', tut: 'ruecken', chat: true, q: V + 595 },
+        { w: ADAM, t: 'So am Rücken ist es richtig angenehm.', zu: 'chat', bild: 'kopf', tut: 'ruecken', chat: true, q: V + 595 },
       ],
       chat: [{ t: 'Endlich entspannt er sich 😌💦', q: V + 595 }, { t: 'Genau da lassen! Bloß nicht zu den Füßen 😂', q: V + 600 }],
     },
     {
       was: 'Zu den Füßen fahren',
       danach: [
-        { w: ADAM, t: 'Jetzt geht es wieder unten an die Füße.', zu: 'chat', bild: 'fuesse', tut: 'fuesse', q: V + 600 },
+        { w: ADAM, t: 'Jetzt geht es unten an die Füße.', zu: 'chat', bild: 'fuesse', tut: 'fuesse', q: V + 600 },
         { w: ADAM, t: 'Oh, das kitzelt, das kitzelt!', bild: 'kopf', tut: 'kitzelt', chat: true, q: V + 608 },
-        { w: ADAM, t: 'Der soll die Füße nicht machen! Komm hoch, komm hoch!', bild: 'fuesse', tut: 'kitzelt', q: V + 657 },
-        { w: ADAM, t: 'Sei eine brave Maschine.', bild: 'kopf', tut: 'ruecken', q: V + 664 },
+        { w: ADAM, t: 'Nein, die Füße soll sie nicht machen! Komm hoch, komm hoch!', bild: 'fuesse', tut: 'kitzelt', q: V + 657 },
+        { w: ADAM, t: 'So ist gut. Sei eine brave Maschine.', bild: 'kopf', tut: 'ruecken', q: V + 664 },
       ],
       chat: [{ t: 'Nicht die Fußsohlen! 😂😂😂', q: V + 600 }, { t: 'Er redet der Maschine gut zu 😂', q: V + 664 }],
     },
     {
       was: 'Das andere Gerät nehmen',
       danach: [
-        { w: ADAM, t: 'Okay Leute, wir wechseln mal das Gerät.', zu: 'chat', bild: 'kopf', tut: 'sanft', ton: SANFT, q: V + 630 },
+        { w: ADAM, t: 'Okay, Partypeople, wir wechseln mal das Gerät.', zu: 'chat', bild: 'kopf', tut: 'sanft', ton: SANFT, q: V + 630 },
         { bild: 'andere', tut: 'maeher', dauer: 1.8, ton: STARK },
         { w: ADAM, t: 'Alter, die hat den Mähdrescher angemacht!', zu: 'chat', bild: 'kopf', tut: 'maeher', chat: true, q: V + 635 },
-        { w: ADAM, t: 'Oh, das Wasser ist viel wärmer.', zu: 'chat', bild: 'kopf', tut: 'maeher', q: V + 639 },
+        { w: ADAM, t: 'Und das Wasser ist hier viel wärmer.', zu: 'chat', bild: 'kopf', tut: 'maeher', q: V + 639 },
       ],
       chat: [{ t: 'Mähdrescher 😂😂😂', q: V + 635 }, { t: 'Das andere Gerät war wohl für Lastwagen 🚛💦', q: V + 635 }],
     },
   ],
   ohne: {
     danach: [
-      { w: ADAM, t: 'Halt, wieder die Füße!', bild: 'fuesse', tut: 'fuesse', q: V + 622 },
+      { w: ADAM, t: 'Halt, nicht an die Füße!', bild: 'fuesse', tut: 'fuesse', q: V + 622 },
       { w: ADAM, t: 'Oh, das kitzelt, das kitzelt!', bild: 'kopf', tut: 'kitzelt', chat: true, q: V + 608 },
     ],
     chat: [{ t: 'Keiner lenkt, und prompt geht es an die Füße 😂', q: V + 622 }],
@@ -159,30 +159,30 @@ const holen = {
       was: 'Am Deckel ziehen',
       danach: [
         { bild: 'gully', tut: 'zieht', dauer: 1.5 },
-        { w: ADAM, t: 'Das ist so fest. Hey, die haben das verschweißt!', zu: 'chat', bild: 'gully', tut: 'zieht', chat: true, q: V + 747 },
+        { w: ADAM, t: 'Der Deckel sitzt so fest. Hey, die haben das verschweißt!', zu: 'chat', bild: 'gully', tut: 'zieht', chat: true, q: V + 747 },
       ],
       chat: [{ t: 'Verschweißt! Da ist er wohl nicht der Erste 😂', q: V + 750 }, { t: 'Man bräuchte ganz dünne, sehr lange Arme 😂', q: V + 760 }],
     },
     {
-      was: 'Den weißen Punkt angeln',
+      was: 'Nach dem weißen Punkt angeln',
       danach: [
+        { w: ADAM, t: 'Ihr seht da unten einen weißen Punkt? Ist das mein Kopfhörer?', zu: 'chat', bild: 'gully', tut: 'sucht', q: V + 769 },
         { bild: 'loch', tut: 'angelt', dauer: 1.6 },
-        { w: ADAM, t: 'Ihr wollt, dass ich Müll hier rausfische?', zu: 'chat', bild: 'gully', tut: 'angelt', chat: true, q: V + 777 },
-        { w: ADAM, t: 'Was wollt ihr mir für einen Müll andrehen eigentlich?', zu: 'chat', bild: 'gully', tut: 'empoert', q: V + 777 },
+        { w: ADAM, t: 'Das ist ja Müll! Was wollt ihr mir denn da andrehen?', zu: 'chat', bild: 'gully', tut: 'empoert', chat: true, q: V + 777 },
       ],
-      chat: [{ t: 'Da, der weiße Punkt! Direkt vor deinem Fuß! 👀', q: V + 772 }, { t: 'Es war Müll. Wir waren uns so sicher 😂', q: V + 777 }],
+      chat: [{ t: 'Der weiße Punkt war Müll. Wir waren uns so sicher 😂', q: V + 777 }, { t: 'Er sah wirklich aus wie ein Kopfhörer 👀🎧', q: V + 772 }],
     },
     {
       was: 'Um Hilfe rufen',
       danach: [
         { w: ADAM, t: 'Oh, hallo, San Francisco! I need help.', bild: 'neu', tut: 'ruft', chat: true, q: V + 751 },
-        { w: ADAM, t: 'Das ist tatsächlich mehrere Meter tiefer.', zu: 'chat', bild: 'gully', tut: 'sucht', q: V + 760 },
+        { w: ADAM, t: 'Das geht da tatsächlich mehrere Meter runter.', zu: 'chat', bild: 'gully', tut: 'sucht', q: V + 760 },
       ],
       chat: [{ t: 'Ganz San Francisco schaut weg 😂', q: V + 752 }, { t: 'HELP! 🆘🎧', q: V + 753 }],
     },
   ],
   ohne: {
-    danach: [{ w: ADAM, t: 'Meine halbe Technik da in so einem Gully.', zu: 'chat', bild: 'gully', tut: 'sucht', chat: true, q: V + 787 }],
+    danach: [{ w: ADAM, t: 'Meine halbe Technik liegt jetzt da unten im Gully.', zu: 'chat', bild: 'gully', tut: 'sucht', chat: true, q: V + 787 }],
     chat: [{ t: 'Mach’s gut, kleiner Kopfhörer 🎧😢', q: V + 787 }],
   },
 };

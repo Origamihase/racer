@@ -44,8 +44,8 @@ for (const [ort, m] of [['Hanau', 1600], ['Eisenach', 1600], ['Berlin', 1200], [
   for (let s = 0; s < m; s += 1.5) W.step(1.5, 30);
 }
 // (kleine wie die Kilometertafeln kosten auf beiden Wegen wenig, zählen aber mit: Sie kommen am häufigsten)
-// xxl/signs.js: bis #634 gemergt ist, ändert Codex dort (Befund am PR)
-const gezaehlt = blaetter.filter((b) => b.art && b.wer[0] !== 'world/xxl/signs.js');
+const gezaehlt = blaetter.filter((b) => b.art);
+ok(gezaehlt.some((b) => b.wer[0] === 'world/xxl/signs.js'), 'keine Tafel aus world/xxl/signs.js in der Fahrt');
 const langsam = gezaehlt.filter((b) => b.art === 'karte');
 const wo = new Map();
 for (const b of langsam) wo.set(`${b.wer[0]} (${b.n.width} × ${b.n.height}, ${b.fahrt})`, 1);

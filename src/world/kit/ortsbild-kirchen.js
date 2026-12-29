@@ -8,11 +8,11 @@ import { arch, archWin } from './haus-bau.js';
 import { loft, ngon, spire } from './wahrzeichen-formen.js';
 
 const TAU = Math.PI * 2;
-const achteck = r => ngon(8, r, TAU / 16); // flache Seiten zeigen nach vorn, hinten und zur Seite
-const FLACH = Math.cos(TAU / 16); // Abstand dieser Seiten von der Mitte, Umkreis 1
+export const achteck = r => ngon(8, r, TAU / 16); // flache Seiten zeigen nach vorn, hinten und zur Seite
+export const FLACH = Math.cos(TAU / 16); // Abstand dieser Seiten von der Mitte, Umkreis 1
 
 /** n-mal um die Senkrechte, r vor der Mitte: fn(i) baut in der Wandebene, +z zeigt nach außen. */
-const rundum = (b, n, r, fn, a0 = 0) => {
+export const rundum = (b, n, r, fn, a0 = 0) => {
   for (let i = 0; i < n; i++) b.at(0, 0, 0, a0 + (i * TAU) / n, () => b.at(0, 0, r, 0, () => fn(i)));
 };
 

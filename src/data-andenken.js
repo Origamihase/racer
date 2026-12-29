@@ -1,3 +1,9 @@
+import { ANDENKEN_NORDEN } from './data-andenken-norden.js';
+import { ANDENKEN_UEBERSEE } from './data-andenken-uebersee.js';
+import { ANDENKEN_SUEDEN } from './data-andenken-sueden.js';
+import { ANDENKEN_NORDWEST } from './data-andenken-nordwest.js';
+import { ANDENKEN_SUEDWEST } from './data-andenken-suedwest.js';
+
 // Kleine Fundstücke aus den Streams. 'name' ist das gebaute Stück im Ortsplan.
 // Erst beim Heranfahren an dieses Stück kommt der Satz im Chat (stream.js).
 export const ANDENKEN = {
@@ -83,4 +89,37 @@ export const ANDENKEN = {
   Düsseldorf: { name: 'baerchenpflanze', satz: 'Thymian mit Grapefruit! In Düsseldorf hatte Adam das Gefühl, da wächst eine Pflanze aus Gummibärchen 🌱' },
   // belegt: CwcATwClfWg (Bamberg 31.08.2017) 1:20:55 und 1:28:45
   Bamberg: { name: 'entenfenster', satz: 'Der Entenladen in Bamberg war zu. Adam bot am Telefon „20 Euro für eine Ente“, geholfen hat es nicht 🦆' },
+  // Ab hier die vierte Reihe (kit/ortsstuecke-4.js).
+  // belegt: jSAhkodse5Q (Mainz 30.07.2023) 24:28, 24:37 und 25:01
+  Mainz: { name: 'regiestuhl', satz: 'In Mainz wurde ein Regiestuhl verschenkt und gleich wieder eingesammelt. Es fehlte noch die Unterschrift 🎬' },
+  // belegt: Kw387jcei5E (Valletta 07.06.2018) 24:15 bis 24:25
+  Valletta: { name: 'kartenkatzen', satz: 'Die Katzen in Valletta sind zutraulich, und eine kann Kundenpflege: „sie nimmt die Karte“ 🐈' },
+  // belegt: er_-avMUSic (Frankfurt am Main, Buchmesse 21.10.2023) 9:22
+  'Frankfurt am Main': { name: 'bandeins', satz: 'Adam hatte nur die Fortsetzung. In Frankfurt kam Band eins dazu, „endlich schließt sich der Kreis“ 📚' },
+  // belegt: 3B4N3bsBl7s (Wiesbaden 13.07.2025) 18:07 bis 18:29
+  Wiesbaden: { name: 'uhrenautomat', satz: 'Bolivien, Kuba, Argentinien, alles Nieten! Am Automaten in Wiesbaden lernt man wenigstens Flaggen ⌚' },
+  // belegt: kXc8jkQ2MP0 (New York City 28.02.2024) 21:53 bis 22:10
+  'New York City': { name: 'verdecktewerbung', satz: 'Eine Werbefläche am Times Square, und dann stehen zwei größere davor. Seht ihr den Geburtstagsgruß? 🎂' },
+  // belegt: 6d8w-vcrk18 (Wolfsburg 21.06.2018) 3:54
+  Wolfsburg: { name: 'linie380', satz: 'Am Bahnhof in Wolfsburg fährt laut Tafel die 380 nach Wolfsburg. Wer steigt mit ein? 🚌' },
+  // belegt: --P9hE3NgmM (Essen 06.10.2024) 8:14
+  Essen: { name: 'gummibrett', satz: 'Adams Urteil über das Brettspiel in Essen: „ein Spiel mit unfassbar leckeren Gummibärchen“ 🎲' },
+  // belegt: EDj1s8gKIN8 (Ravensburg 25.05.2017) 1:28:07
+  Ravensburg: { name: 'filmfehler', satz: 'Die Treppe in Ravensburg sind wir doch gerade schon gelaufen! „Voll der Filmfehler“ 🎬' },
+  // belegt: N8Bt2GhCdHg (Kiel 21.06.2025) 13:12 bis 13:32
+  Kiel: { name: 'handypokale', satz: 'Die Trophäensammlung vom Fahrgeschäft in Kiel: lauter Handys, die nie jemand abgeholt hat 🏆' },
+  // belegt: zpNCJGnCemE (Landshut 13.07.2017) 8:27
+  Landshut: { name: 'handtuchplatz', satz: 'Muss man in Landshut um sechs Uhr früh ein Handtuch auf die Tribüne legen? Adam hat nachgefragt ⏰' },
+  // belegt: yHwhxv_Gzxk (Palma 30.08.2018) 21:00
+  Palma: { name: 'baumstrom', satz: 'Auf dem Markt in Palma kam der Strom aus dem Baum. So stellt sich Adam auch einen Livestream vor 🌳' },
+  // belegt: t0DozIeITSU (Hameln 09.03.2025) 16:07 bis 16:23
+  Hameln: { name: 'reinwachsritter', satz: 'Zu großes Schwert fürs Kind? Manche Väter am Marktstand in Hameln sagen dann: „die wachsen da rein“ 🗡️' },
+  // belegt: SCftwqZKT1U (Fulda 12.02.2024) 27:48
+  Fulda: { name: 'nesthut', satz: 'Beim Rosenmontagszug in Fulda hat Adam es gesehen: „ein ganzes Vogelnest auf dem Kopf“ 🐦' },
+  // Ab hier nach Gegenden, jede in ihrer eigenen Datei.
+  ...ANDENKEN_NORDEN,
+  ...ANDENKEN_UEBERSEE,
+  ...ANDENKEN_SUEDEN,
+  ...ANDENKEN_NORDWEST,
+  ...ANDENKEN_SUEDWEST,
 };

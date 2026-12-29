@@ -54,7 +54,7 @@ const BLEIBT = {
     rahmen: 'was die Szene an die Hütte stellt, beim ersten Einkauf gebaut (abgenommen: geprüft)',
     adam: 'die Figur, hängt im Rahmen', karton: 'hängt im Rahmen', kiste: 'hängt im Rahmen',
     karte: 'die Karte an der Hand (versteckt: geprüft)', leser: 'hängt im Rahmen (abgenommen: geprüft)',
-    licht: 'am Lesegerät (wieder orange: geprüft)',
+    licht: 'am Lesegerät (wieder orange: geprüft)', von: 'Matrix, nimm schreibt sie, wenn ihm jemand die Ware reicht',
   },
 };
 

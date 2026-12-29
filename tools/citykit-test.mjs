@@ -331,7 +331,10 @@ for (const row of PLACES) {
   ok(real('Tokio').kind === 'fountainGrand' && real('Tokio').fig === 'kelch', 'Tokio: Figur passt nicht');
   ok(!all.some((p) => table.get(p.key).fig === 'manneken' && p.name !== 'Brüssel'), 'Manneken Pis gibt es nur in Brüssel');
   const top = Math.max(...figs.values());
-  ok(withFig >= all.length * 0.9 && figs.size >= 30 && top <= all.length * 0.12, `Figuren zu gleichförmig: ${withFig} mit Figur, ${figs.size} verschiedene, häufigste ${top}×`);
+  // (Nach einem Foto gebaut darf ein Brunnen ohne Figur sein: In Eschborn, Saarbrücken und Scharbeutz steht im Original
+  // keine. Dass solche Brunnen sich trotzdem unterscheiden, misst brunnengleich-test an der Form.)
+  const nachFoto = all.filter((p) => !table.get(p.key).fig && [table.get(p.key).extra, table.get(p.key).bau?.typ].includes('original')).length;
+  ok(withFig >= (all.length - nachFoto) * 0.9 && figs.size >= 30 && top <= all.length * 0.12, `Figuren zu gleichförmig: ${withFig} mit Figur, ${figs.size} verschiedene, häufigste ${top}×`);
   console.log(`Ortsbrunnen: ${seen.size} verschiedene (Art|Figur|Stein) bei ${all.length} Orten, ${withFig} mit Figur aus ${figs.size} Figuren (häufigste ${top}×)`);
 }
 // Nebenbrunnen (Besitzer, 27.11.2026: „Mehr Abwechslung ist immer gut.“): Trinkbrunnen, Teich und Wasserspiel haben

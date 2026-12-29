@@ -15,6 +15,12 @@ const { townPlan } = await import('../src/world/xxl/towns.js');
 const { LANDMARK_DIMS } = await import('../src/world/kit/landmark-dims.js');
 const bauwerke = await import('../src/world/kit/ortsbild-bauwerke.js');
 const kirchen = await import('../src/world/kit/ortsbild-kirchen.js');
+const gross = await import('../src/world/kit/ortsbild-grossstadt.js');
+const plaetze = await import('../src/world/kit/ortsbild-plaetze.js');
+const schau = await import('../src/world/kit/ortsbild-schauseiten.js');
+const giebel = await import('../src/world/kit/ortsbild-giebel.js');
+const fronten = await import('../src/world/kit/ortsbild-fronten.js');
+const { arch } = await import('../src/world/kit/haus-bau.js');
 const city = createCityKit(W);
 
 function form(name, fern) {
@@ -103,20 +109,51 @@ const UMRISSE = {
   // Von Norden: links die Apsis, je zwei Türme an Chor und Westbau, dazwischen Himmel über dem Langhaus. Die Kuppel der Vierung
   // ist aus Kupfer, die über dem Westbau aus Stein, und der Westbau trägt gelbe und rote Lagen
   Speyer: { teil: kirchen.domSpeyer, hoch: 32.4, da: [[-14.6, 25], [-14.6, 30], [12.95, 24], [12.95, 27.8], [-8.85, 16.5], [-8.85, 22.5], [-20.7, 5], [3, 14.5], [18.1, 14], [18.1, 20.3]], frei: [[3, 17], [8.5, 20], [-11.9, 22], [-17.4, 18], [-21.4, 11], [15.3, 21], [21.4, 17]], farben: [[-14.6, 29, 'graugruen'], [12.95, 27, 'graugruen'], [-8.85, 21, 'graugruen'], [3, 14.5, 'graugruen'], [18.1, 20.3, 'sandgelb'], [-14.6, 12.7, 'sandrot'], [-8.1, 5.9, 'sandrot'], [16.3, 5.5, 'sandgelb']], nah: [[16.3, 6.05, 'sandrot']] },
+  // Links der hohe Turm mit Uhr und Glockenspiel, rechts der Schaugiebel zwischen zwei dunklen Türmchen, ganz links der Eckturm.
+  // Rechts vom Turm liegt der First weit darunter
+  München: { teil: gross.rathausMuenchen, hoch: 39.4, da: [[-10.75, 37], [-10.75, 31.5], [-10.75, 27], [-12.5, 23], [-9, 23], [-13.1, 17], [-8.4, 17], [-22.1, 16.5], [-0.2, 14.3], [3, 13.3], [11.55, 15.5], [7.35, 15], [15.75, 15], [23.05, 13.5]], frei: [[-13.4, 24], [-8.1, 24], [-12.7, 31], [-8.8, 31], [-19, 15.5], [3, 15.5], [9.5, 17], [13.6, 17], [19, 15.5]], farben: [[-10.75, 12.65, 'graugruen'], [-10.7, 23.8, 'blau'], [2.6, 7.35, 'beige'], [19.5, 9.3, 'sandrot'], [3.7, 9.3, 'sandrot'], [-19.4, 9.3, 'beige'], [7.35, 14, 'schwarz'], [13.2, 12.4, 'sandgelb']] },
+  // Staffelgiebel mit dem schlanken Türmchen und der grünen Haube, davor der rote Michaelschor mit Uhr und Kaiser über der Vorhalle
+  Nürnberg: { teil: gross.frauenkircheNuernberg, hoch: 39.8, da: [[0, 37.2], [0, 35], [1.4, 31.5], [-1.4, 31.5], [5.5, 21.5], [-5.5, 21.5], [9.9, 18.3], [-9.9, 18.3], [12.4, 8], [-12.4, 8], [6.35, 12]], frei: [[2.4, 34], [-2.4, 34], [6.7, 25], [-6.7, 25], [10.9, 20.5], [-10.9, 20.5], [13.2, 13.5], [-13.2, 13.5]], farben: [[0.3, 37.2, 'graugruen'], [2.6, 20.6, 'weinrot'], [0.75, 22.8, 'blaugrau'], [0, 19.95, 'gelb'], [6.35, 12, 'rot'], [9.8, 15.5, 'beige'], [0.1, 13, 'blaugrau']] },
+  // Der Block kragt oben am weitesten aus, darunter die Glaswand mit schrägen Kanten, daneben je zwei weiße Stützen und die flachen Anbauten
+  Leipzig: { teil: gross.gewandhausLeipzig, hoch: 19.2, da: [[0.5, 18], [-17, 16], [17, 16], [-17.9, 12], [17.9, 12], [16.6, 6], [-16.6, 6], [21, 5.5], [-21, 5.5]], frei: [[-19, 12], [19, 12], [22.5, 7.5], [-22.5, 7.5], [-18.4, 18], [18.4, 18]], farben: [[0.5, 16, 'sandgelb'], [16.7, 6, 'beige'], [-16.7, 6, 'beige'], [16.1, 1.2, 'rot'], [2.46, 5, 'braun'], [0.5, 12.8, 'beige'], [2.46, 16, 'beige']] },
+  // Links die schlanke Nadel über Uhr und Giebel, daneben das gewalmte Querhaus, rechts das Langhaus mit dem niedrigeren Seitenschiff
+  Zürich: { teil: plaetze.fraumuensterZuerich, hoch: 40.1, da: [[-12.4, 36], [-12.4, 30], [-14.2, 22.4], [-10.6, 22.4], [-14.4, 12], [-10.4, 16], [-6.25, 13], [7.3, 12.5], [7.3, 8.3], [16.6, 7.8], [-16, 4]], frei: [[-14, 27], [-10.8, 27], [-15.3, 14], [-9.3, 13.4], [-6.25, 15.2], [7.3, 14.6], [17.5, 12], [17.6, 6]], farben: [[-12.4, 30, 'gruen'], [-12.1, 20.39, 'schwarz'], [-13.6, 11, 'beige'], [7.3, 12, 'braun'], [3, 6.2, 'braun'], [-9, 8, 'beige']] },
+  // Rechts der runde Turm mit Achteck und roter Laube, links dahinter der gedrehte Helm zwischen vier Ecktürmchen, davor niedrige Häuser
+  Düsseldorf: { teil: plaetze.schlossturmDuesseldorf, hoch: 37.6, da: [[9.4, 21.4], [5.6, 18], [13.2, 18], [5.4, 7], [13.4, 7], [12.5, 2], [-7.7, 34], [-7.6, 27], [-10, 14], [-5.3, 14], [-9.95, 22], [-5.45, 22], [-13.4, 5.6], [-0.5, 8.6]], frei: [[4, 12], [14.8, 12], [-10.4, 27], [-5, 27], [3.6, 9], [-13, 9], [6, 21.6], [12.8, 21.6]], farben: [[9.4, 10.4, 'beige'], [9.4, 13.4, 'beige'], [9.4, 15.12, 'sandrot'], [10.1, 19.22, 'sandrot'], [-7.6, 27, 'schwarz'], [-7.7, 14.6, 'braun'], [-13.45, 5.2, 'rot'], [1.8, 8.4, 'graugruen']] },
+  // Säule an Säule trägt das Gebälk, darauf stehen die Heiligen vor dem Himmel, rechts das Wappen, links dahinter der Palast
+  Vatikanstadt: { teil: plaetze.kolonnadenVatikan, hoch: 20.4, da: [[-11.5, 18], [-19.5, 16], [-3.2, 16], [0.04, 11.4], [2.68, 11.4], [5.29, 11.4], [12.37, 12.6], [20.24, 11.4], [0.04, 5], [20.24, 5], [0.6, 8.6]], frei: [[1.36, 11], [4, 11], [18.9, 11.2], [-1.3, 16], [6, 15], [12.37, 15], [21.6, 5]], farben: [[-11.5, 15.62, 'hell'], [-11.5, 11.7, 'beige'], [-11.5, 18.5, 'sandgelb'], [0.04, 5, 'beige']] },
+  // Breiter Bau mit rotem Walmdach, davor der Tempel: helle Säulen vor dunklen Türen, auf dem Giebel der Dichter zwischen zwei Musen
+  Lissabon: { teil: schau.theaterLissabon, hoch: 15.1, da: [[0.1, 14.1], [-9, 14.4], [9, 14.4], [-19.6, 11], [19.6, 11], [-15, 12.6], [15, 12.6]], frei: [[-17.5, 14], [17.5, 14], [-20.9, 4], [20.9, 4], [-12, 15], [12, 15]], farben: [[-12, 13.2, 'rot'], [1.15, 4.6, 'hell'], [3.35, 4.6, 'hell'], [2.2, 2.2, 'schwarz'], [0.1, 9.6, 'beige'], [-14.62, 5.5, 'hell'], [0.1, 13.6, 'hell']] },
+  // Rechts der hohe Turm mit Zifferblatt und kupferner Haube, links der geschweifte Giebel, dahinter der grüne Dachreiter
+  Wuppertal: { teil: schau.rathausElberfeld, hoch: 42, da: [[9.1, 41], [9.1, 37.3], [9.1, 34.2], [7.6, 28.2], [10.6, 28.2], [6.5, 20], [11.7, 20], [-11.7, 18.5], [-10.4, 24], [-2, 15.5], [4.33, 15.5], [-14.6, 8], [14.6, 8]], frei: [[6.4, 31.5], [11.8, 31.5], [5.6, 20], [12.6, 20], [-13.6, 17.4], [-8.2, 19.6], [-11.7, 23], [0.5, 19], [15.6, 5], [7.9, 35.4], [10.3, 35.4]], farben: [[8.6, 26.4, 'hell'], [9.1, 29.4, 'braun'], [-10.4, 21.2, 'graugruen'], [6.9, 14.5, 'schwarz'], [-2.2, 14.8, 'braun'], [-3.82, 8, 'sandgelb'], [-6.2, 8.5, 'blaugrau'], [9.4, 1.2, 'schwarz']] },
+  // Staffelgiebel mit sieben Stufen und der Spitze obendrauf, links über die Gasse die Lauben, rechts das Haus mit den grünen Läden und dem Schornstein
+  'Freiburg im Breisgau': { teil: giebel.kornhausFreiburg, hoch: 23.2, da: [[0.45, 22.8], [0.5, 20.5], [5.7, 14], [-4.8, 14], [8, 10.8], [-7.1, 10.8], [-15, 13.5], [12.4, 14.5], [18.8, 14.5], [16, 16.6]], frei: [[-8.4, 6], [3.3, 20.3], [-2.4, 20.3], [6.8, 14], [-5.9, 14], [-15, 16], [12.4, 17]], farben: [[2.4, 5.5, 'hell'], [0.5, 6.4, 'sandrot'], [8, 3, 'sandrot'], [-3.4, 1.5, 'blaugrau'], [-15.3, 3.4, 'beige'], [11.35, 6.5, 'gruen'], [18.77, 7.6, 'sandgelb'], [-15.3, 13, 'braun']] },
+  // Rechts und links der geschweifte Giebel, links davor der Treppenturm mit der Uhr, oben der offene Glockenturm mit der Zwiebelhaube
+  Darmstadt: { teil: giebel.rathausDarmstadt, hoch: 20.2, da: [[8.8, 18], [8.8, 16.5], [5.5, 11.5], [12.1, 11.5], [-9.75, 18], [-7.8, 16.8], [0.45, 18.4], [1.2, 16.3], [-3, 14]], frei: [[5.9, 15.9], [11.7, 15.9], [-3, 16], [0.8, 16.8], [-6.4, 16], [15.4, 8]], farben: [[5, 8, 'beige'], [-7.55, 12.85, 'hell'], [3.1, 1.2, 'schwarz'], [3.1, 5.6, 'rot'], [0, 12.5, 'schwarz'], [5.08, 11, 'sandrot'], [0.45, 17.8, 'schwarz']] },
+  // Zwei Giebel mit Voluten, dazwischen der offene Dachreiter, rechts Tor und Haus, dahinter der Kirchturm mit Uhr
+  'Bad Hersfeld': { teil: giebel.rathausHersfeld, hoch: 23.6, da: [[-12.85, 21.1], [-16.26, 16.4], [1.46, 16.4], [-2.05, 21.1], [-7.35, 22.3], [-7.3, 20.5], [-12.8, 17], [-2, 17], [6.4, 20.8], [6.4, 17], [12.6, 10], [5.15, 4.6]], frei: [[-15.6, 19.5], [-10.2, 20.3], [0.8, 19.5], [-4.6, 20.3], [2.5, 21], [12.6, 13], [15, 15]], farben: [[-9.5, 9.6, 'beige'], [-17.9, 5, 'sandrot'], [-5.35, 2, 'braun'], [-12.8, 19.3, 'schwarz'], [5.2, 15.4, 'hell'], [7.4, 16, 'schwarz'], [12.6, 9.5, 'schiefer'], [13.9, 1.5, 'rot'], [-7.4, 15, 'blaugrau']] },
+  // Lange blaue Front mit weißen Pilastern, in der Mitte der Giebel mit dem Wappen und davor die Halle mit sechs Pfeilern
+  Helsinki: { teil: fronten.rathausHelsinki, hoch: 17.6, da: [[0.2, 13], [20.2, 10.9], [-20.2, 10.9], [14.5, 12.6], [-14.5, 12.6], [1.2, 16.6]], frei: [[19.4, 12.6], [-19.4, 12.6], [3, 14], [-1.5, 16.6]], farben: [[8.3, 7.4, 'blaugrau'], [-8.3, 7.4, 'blaugrau'], [19.2, 7, 'hell'], [3.21, 8, 'hell'], [1.34, 3, 'hell'], [6.7, 3, 'hell'], [9.3, 5.4, 'blaugrau'], [10.35, 0.5, 'sandgelb'], [0.3, 0.6, 'braun'], [2.6, 11.8, 'hell'], [0.35, 12.15, 'blau'], [0, 12.4, 'gelb']] },
+  // Niedrige Halle mit elf Bögen, der mittlere am höchsten, darüber das geknickte Gesims und der Saalbau in drei Stufen
+  Jerewan: { teil: schau.museumJerewan, hoch: 20.4, da: [[0.1, 20.1], [6, 19], [-6, 19], [7.7, 16], [-7.7, 16], [20, 10.6], [-20, 10.6], [0.1, 12.6]], frei: [[7.4, 19.3], [-7.4, 19.3], [9.7, 14], [-9.7, 14], [21.4, 5], [-21.4, 5], [15, 11.8], [-15, 11.8]], farben: [[1.7, 4, 'braun'], [6.1, 3, 'braun'], [12.9, 4.5, 'braun'], [-12.9, 4.5, 'braun'], [14.4, 6.8, 'beige'], [3.4, 9.6, 'beige'], [0.1, 15.4, 'blaugrau']] },
 };
 /** Farbtöne der Bauwerke, gemessen an der Farbe der Ecken (linear, 0 bis 1). */
 const TON = {
   schwarz: c => Math.max(...c) < 0.14,
   hell: c => Math.min(...c) > 0.6,
+  schiefer: c => Math.max(...c) < 1.4 * Math.min(...c) && Math.max(...c) < 0.3,
   grau: c => Math.max(...c) < 1.3 * Math.min(...c) && Math.min(...c) > 0.15 && Math.max(...c) < 0.6,
   beige: ([r, g, b]) => r > g && g > b && r < 2.5 * b && r > 0.2,
   rot: ([r, g, b]) => r > 2.5 * g && r > 3 * b,
+  weinrot: ([r, g, b]) => r > 2.2 * g && r < 3.2 * g && g > 1.1 * b,
   sandrot: ([r, g, b]) => r > 1.75 * g && r < 2.6 * g && g > 1.2 * b,
   sandgelb: ([r, g, b]) => r > 1.2 * g && r < 1.75 * g && g > 1.2 * b,
   gelb: ([r, g, b]) => r > g && g > 3 * b && r < 3 * g,
   gruen: ([r, g, b]) => g > 3 * r && g > b,
   graugruen: ([r, g, b]) => g > 1.3 * r && g < 3 * r && g > b,
   blau: ([r, g, b]) => b > 2 * g && b > 3 * r,
+  blaugrau: ([r, g, b]) => b > 1.2 * r && g > 1.1 * r && b < 2 * g,
+  braun: ([r, g, b]) => r > g && g > b && r < 0.2,
 };
 
 /** Dreiecke des Bauwerks in der Ansicht: je drei Ecken [quer, hoch, nach vorn] und die Farbe. */
@@ -140,6 +177,19 @@ function vorn([a, b, c], x, y) {
   const f = links(a, b, ...c);
   const teile = [links(b, c, x, y), links(c, a, x, y), links(a, b, x, y)];
   return Math.abs(f) > 1e-6 && teile.every(t => t * f > 0) ? (teile[0] * a[2] + teile[1] * b[2] + teile[2] * c[2]) / f : null;
+}
+
+// Ein Spitzbogen hat seine Spitze genau über der Mitte und ist links wie rechts gleich. Bis zum 29.12.2026 saß die höchste
+// Ecke daneben, der Bogen war schief und zu niedrig
+for (const [w, h] of [[1.4, 2.6], [0.5, 1.15], [3, 5.7], [4, 2.2], [2, 1.2]]) {
+  for (const n of [3, 4, 5, 6, 8]) {
+    const rand = arch(7, w, 2, h, n, true);
+    const wo = `Spitzbogen ${w} × ${h}, ${n} Teile`;
+    const spitze = rand.filter(([, y]) => y > 2 + h - 1e-9);
+    assert.ok(spitze.length === 1 && Math.abs(spitze[0][0] - 7) < 1e-9 && Math.abs(spitze[0][1] - 2 - h) < 1e-9, wo + ': Die Spitze sitzt nicht über der Mitte oder nicht auf der Höhe');
+    assert.ok(rand.every(([x, y]) => rand.some(([u, v]) => Math.abs(u + x - 14) < 1e-9 && Math.abs(v - y) < 1e-9)), wo + ': links und rechts sind verschieden');
+    assert.ok(rand.every(([x, y]) => Math.abs(x - 7) < w / 2 + 1e-9 && y > 2 - 1e-9), wo + ': ragt über die Öffnung hinaus');
+  }
 }
 
 for (const [ort, soll] of Object.entries(UMRISSE)) {

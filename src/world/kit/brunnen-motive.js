@@ -91,16 +91,10 @@ export const MOTIVE = {
     }
     F.ball(0, 0.19, 0.23, 0.16, darkMetal, { sz: 1.4 });
   }),
-  taufe: motiv('Taufstein', 0.95, ({ F }) => F.lathe(0, 0, 0, [[0.61, 0], [0.59, 0.13], [0.31, 0.22], [0.31, 0.39], [0.84, 0.6], [0.91, 0.95], [0.73, 0.95], [0.66, 0.67]], stone, { seg: 8, facet: true })),
   feldstein: motiv('Findling', 0.81, ({ F }) => F.ball(0, 0.32, 0, 0.49, stone, { ws: 7, hs: 5, sx: 0.83, sz: 0.76 })),
   zierstock: motiv('Brunnenstock', 1.49, ({ F }) => {
     F.lathe(0, 0, 0, [[0.27, 0], [0.27, 0.15], [0.17, 0.18], [0.15, 0.91], [0.24, 1.01], [0.24, 1.12], [0.12, 1.16]], stone, { seg: 8, facet: true });
     F.ball(0, 1.3, 0, 0.19, stone);
-  }),
-  jakob: motiv('Pilgerstab', 1.89, (b) => {
-    b.F.cyl(0, 0, 0, 0.052, 0.052, 1.81, wood);
-    b.F.ball(0, 1.81, 0, 0.088, wood);
-    for (let i = -4; i <= 4; i++) b.xf([0, 1, 0.08], [0, 0, i * 0.257], 1, () => b.F.ball(0, 0.19, 0, 0.072, weiss, { sy: 2.7 }));
   }),
   stern: motiv('Stern des Großen Wagens', 0.24, ({ F }) => F.ball(0, 0, 0, 0.24, ink, { lat: [0, Math.PI / 2], ws: 12, hs: 6 })),
   spirale: motiv('Spirale', 1.24, ({ F }) => {

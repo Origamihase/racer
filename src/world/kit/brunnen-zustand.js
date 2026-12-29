@@ -36,12 +36,21 @@ function ohneIndex(geo, wer) {
 }
 
 /** Kopie der Wasser-Geometrie mit nur den Dreiecken, für die keep(kind) stimmt (still: Wellenringe aus). */
+/** Steht das Dreieck ab Ecke v steil? Dann ist es Wasser, das über eine Stufe oder an einer Wand hinabläuft, kein Becken. */
+function steil(P, v) {
+  const [a, b, c] = [v * 3, v * 3 + 3, v * 3 + 6];
+  const [ux, uy, uz] = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]];
+  const [wx, wy, wz] = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
+  const [nx, ny, nz] = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
+  return Math.abs(ny) < 0.95 * Math.hypot(nx, ny, nz);
+}
 function filterWater(geo, keep, still = false) {
   ohneIndex(geo, 'filterWater');
   const kd = geo.attributes.aKind.array;
   const n = geo.attributes.position.count;
   const take = [];
-  for (let v = 0; v < n; v += 3) if (keep(kd[v])) take.push(v);
+  const P = geo.attributes.position.array;
+  for (let v = 0; v < n; v += 3) if (keep(kd[v]) && !(still && steil(P, v))) take.push(v);
   if (!take.length) return null;
   const out = new THREE.BufferGeometry();
   for (const [name, attr] of Object.entries(geo.attributes)) {
@@ -67,13 +76,13 @@ function filterWater(geo, keep, still = false) {
 }
 
 /** Die Dreiecke einer Wasserart als Liste von Eckpunkten [x, y, z] (je drei ein Dreieck). Geprüft im durchsicht-test. */
-export function trisOf(geo, kind) {
+export function trisOf(geo, kind, lage = null) {
   ohneIndex(geo, 'trisOf');
   const kd = geo.attributes.aKind.array;
   const P = geo.attributes.position.array;
   const out = [];
   for (let v = 0; v < kd.length; v += 3) {
-    if (kd[v] !== kind) continue;
+    if (kd[v] !== kind || (lage && (lage === 'steil') !== steil(P, v))) continue;
     for (let j = 0; j < 3; j++) out.push([P[(v + j) * 3], P[(v + j) * 3 + 1], P[(v + j) * 3 + 2]]);
   }
   return out;
@@ -402,6 +411,34 @@ function eis(b, obj, geo, pool0, rnd) {
   }
 }
 
+/** Wasser, das über eine Stufe fällt, erstarrt zu einem Vorhang aus Eis: die Fläche etwas weiter vorn, davor Zapfen. */
+function eisfall(b, tris, rnd) {
+  const { F } = b;
+  const P = [];
+  for (let i = 0; i < tris.length; i += 3) {
+    const [p, q, r] = tris.slice(i, i + 3);
+    const [u, w] = [q.map((v, k) => v - p[k]), r.map((v, k) => v - p[k])];
+    let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const A = Math.hypot(...n);
+    if (A < 1e-7) continue;
+    // (nach vorn weist die Seite, die das Wasser zeigt; eine schräge Bahn schaut nach oben)
+    n = n.map((v) => (v / A) * 0.02);
+    P.push(...[p, q, r].flatMap((e) => e.map((v, k) => v + n[k])));
+    const oben = Math.max(p[1], q[1], r[1]);
+    const hoch = oben - Math.min(p[1], q[1], r[1]);
+    if (Math.abs(n[1]) > 0.004) continue; // (auf einer schrägen Bahn hängen keine Zapfen)
+    for (let j = 0, m = Math.min(4, Math.round(A * 5 + rnd())); j < m; j++) {
+      const l = Math.min(0.5, hoch * (0.5 + rnd() * 0.45));
+      let [s, t] = [rnd(), rnd()];
+      if (s + t > 1) [s, t] = [1 - s, 1 - t];
+      const e = [0, 1, 2].map((k) => p[k] + u[k] * s + w[k] * t + n[k] * 1.5);
+      // (von der Spitze hinauf, er hängt an der Kante, über die das Wasser fiel)
+      if (l > 0.05) F.lathe(e[0], oben - l, e[2], [[0.004, 0], [0.035, l]], mix(ICE, 0xffffff, 0.3), { seg: 6, top: false });
+    }
+  }
+  if (P.length) F.mesh(P, null, Array.from({ length: P.length / 3 }, (_, i) => i), ICE, { k: 1.05 });
+}
+
 /** Ein Turnschuh, der zum Trocknen oben liegt (Tidenbrunnen Wilhelmshaven): Sohle, Schaft, Schnürung. */
 function shoe(b, x, y, z, ry) {
   const { F } = b;
@@ -644,7 +681,7 @@ export function applyZustand(obj, z, core, isl) {
       if (next) water.geometry = next;
       else obj.remove(water);
     }
-    const pool = trisOf(geo, POOL);
+    const pool = trisOf(geo, POOL, 'flach');
     if (z === 'leer' && pool.length) {
       // der Boden des Beckens, etwas tiefer als das Wasser stand: feucht und dunkel, ein paar Blätter
       stein = steinDreiecke(obj);
@@ -660,7 +697,10 @@ export function applyZustand(obj, z, core, isl) {
         if (p) b.at(p.x, p.y + 0.005, p.z, rnd() * 6.3, () => b.F.box(0, 0, 0, 0.09, 0.004, 0.14, LEAF[i % 3]));
       }
     }
-    if (z === 'gefroren') eis(b, obj, geo, pool, rnd);
+    if (z === 'gefroren') {
+      eis(b, obj, geo, pool, rnd);
+      eisfall(b, trisOf(geo, POOL, 'steil'), rnd);
+    }
     if (z === 'kaputt') {
       // ein Rinnsal aus der ersten Düse, die hoch genug sitzt
       stein = steinDreiecke(obj);

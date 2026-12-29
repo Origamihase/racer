@@ -126,7 +126,7 @@ let gross = 0;
   const neu = createCityKit(W); // (noch hat keiner seine Ecken geteilt)
   const wahl = namen.filter((name, i) => i % 9 === 0).map((name) => [name, neu.kitOf(name).geo(name)]);
   // die Zielbrunnen der Orte sind die größten Bausteine, allen voran das Mikrofon der SkylineTV-LIVE-Stadt
-  for (const p of places.filter((q) => q.i % 60 === 0 || ['SkylineTV-LIVE-Stadt', 'Schneverdingen', 'Zürich'].includes(q.key))) {
+  for (const p of places.filter((q) => q.i % 60 === 0 || ['SkylineTV-LIVE-Stadt', 'Chicago', 'Zürich'].includes(q.key))) {
     const name = neu.fountains.ortsbrunnen(passOf(p), p.key);
     if (name) wahl.push([name, neu.fountains.geo(name)]);
   }

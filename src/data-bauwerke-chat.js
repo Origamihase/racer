@@ -1,6 +1,6 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
-// (world/kit/ortsbild-bauwerke.js und ortsbild-kirchen.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
-// am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
+// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js und
+// -fronten.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
 // jeder „hier“ stehen. An mehreren dieser Bauwerke war Adam nie, dann erinnert die Zeile an etwas Verwandtes: an die Miniatur
@@ -10,6 +10,10 @@
 //
 // Schlüssel: places[].key (map/data.js), wie in data-orte-chat.js.
 export const BAUWERK_CHAT = {
+  'Bad Hersfeld': [
+    'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
+    'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18
+  ],
   Birx: [
     'Martin-Luther-Kirche! Luther laut Stream 2017: „Er hämmerte seine Prothesen an die Wand“ 🔨😂', // raFqj8-ygZ0 3:08:07
   ],
@@ -21,17 +25,36 @@ export const BAUWERK_CHAT = {
     'Hier bellen die Hunde mit dem Schwanz! Kommt von den Kirchenglocken, lernte Adam 2017 🔔🐕', // xiTq20NvYaM 31:59
     'Oben auf dem Turm von St. Petri sitzt ein Drache. IceDrache, bist du das? 🐉', // Wiki IceDragon (Sprachstudio)
   ],
+  Darmstadt: [
+    'Marktplatz! 2017 wollte Adam hier „ganz laut schreien, ich habe 1000 Abonnenten“ 📣😂', // Sjnbu_zuts4 1:19:05
+    'Standesamt! Adam 2024: „Bin bei jemandem auch schon über das Standesamt reingekommen“ 💍😂', // AtOnP6baL8c 0:32
+  ],
   Dassow: [
     'St. Nikolai, das Haus vom Nikolaus! Adam 2026 dazu: „Boah, da gibt\'s keine Lösung für“ ✏️🏠', // CP-taJM775s 17:44
+  ],
+  Düsseldorf: [
+    'Laut Sage hat der Teufel den Turm verdreht! In Lübeck sollte er 2018 Boxershorts anziehen 😈🩲', // 20GHZq0RCY8 24:47 bis 25:33
+    'Altstadt! 2018 hieß es hier im Stream: „Wir sind jetzt auf dem Weg von der Altstadt weg“ 🧭😂', // mfL9SKugyqo 1:32:50
   ],
   Eschborn: [
     'Da steht der große Bruder! In klein bekam Adam so einen 2026 geschenkt, für Mini Adam 🪑❤️', // im9BUIO-bAs 17:03 bis 17:16
     'Den Stuhl gab\'s 2026 auch in klein. Adam: „Nennt man das schon Fehlproduktion?“ 🪑😂', // im9BUIO-bAs 16:52
   ],
+  'Freiburg im Breisgau': [
+    'Kein Pixelfehler! Adam 2018: „Es ist nur einfach eine generelle Treppchenbildung“ 😂', // iFPh4Q1aXaY 33:18
+  ],
   Greifswald: [
     'Auf dem Dom St. Nikolai hingen 2018 Antennen fürs Freifunk-WLAN. Empfang von oben 📡⛪', // aNI0JC6-m9M 1:23:17
     'Eine Antenne auf dem Dom störte mal die Amateurfunker. Freifunk hat es 2018 live gebeichtet 📡', // aNI0JC6-m9M 1:26:05
     'Am Dom lief Adam 2018 im Regen vorbei. Hier begrüßt die Uni ihre Erstsemester ⛪🎓', // aNI0JC6-m9M 59:41 bis 1:00:30
+  ],
+  Helsinki: [
+    'Sechs Pfeiler! So zählte Adam 2023 in Helsinki nach: „2, 4, 6, ja, ja, das ist es“ 🏛️', // XRwjv__9TuI 34:58
+    'Blau! Adam 2023: „In Finnland gehört es zur breiten Tradition, blaue Fenster zu benutzen“ 💙', // XRwjv__9TuI 33:49
+  ],
+  Jerewan: [
+    'Im Museum hier liegen 400.000 Stücke. Auf dem Markt hieß es 2025: „Alles kostet 1.000“ 🏺😂', // scseaZ5VoeQ 8:35
+    'Alte Schätze! Adam 2025 hier beim Handeln: „Nicht, dass ich damit einen Fluch auslöse“ 🏺😱', // scseaZ5VoeQ 15:46
   ],
   'Key West': [
     '90 Meilen bis Kuba! Adam 2024: YouTube könnte man glatt erzählen, wir hätten dort gestreamt 🌴😂', // ci4FQHyDId4 24:40
@@ -48,9 +71,26 @@ export const BAUWERK_CHAT = {
     'Der Kölner Dom! Ach nee. Den gab\'s im Stream auch schon in Düsseldorf, Hamburg und Marburg ⛪😂', // mfL9SKugyqo 1:18:11, Ki-YHZHriUw 1:25, FrbtZZxtuB4 9:46
     'Ein Dom ohne Riesenrad? In Hamburg stand eins, und Adam durfte es 2025 sogar steuern 🎡⛪', // pgo5rmDcsbI 10:40
   ],
+  Leipzig: [
+    'Ein Konzerthaus! Adam 2018 als „SkylineTV.fm“: „Klassik läuft am besten, das ist echt cool“ 🎻', // f5Xm8FcgHcM 17:16
+    'Zum Glück keine Oper! Adam 2018: „Die sollen spielen, aber die sollen keine Lieder einbauen“ 🎻😂', // xno3XUE_zvc 30:20
+  ],
+  Lissabon: [
+    'Das Theater! In Braunschweig fragte Adam 2024 ganz oben: „Seid ihr Leute, die beleuchten?“ 🎭', // hTPANuVQmSE 4:04
+    'Auf dem Dach steht ein Dichter. In Braunschweig stand 2024 oben im Theater das Catering 🎭🥪', // hTPANuVQmSE 4:06
+  ],
   Malente: [
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
     'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
+  ],
+  München: [
+    'Das neue Rathaus sieht älter aus als das alte! Fiel 2017 schon im Stream auf 🏛️😂', // jxYlIGuXPlo 2:14:10
+    '43 Glocken im Turm! In Bochum gab\'s 2017 fünf Euro fürs Läuten: „ich brauche beide Hände“ 🔔😂', // iuLY_5R3ZRc 0:27
+    'Achtung, Maut! 2017 hieß es: Das Pflaster hier klopften die Römer, zahlbar nur in Gulden 😂', // jxYlIGuXPlo 2:12:09
+  ],
+  Nürnberg: [
+    'Um 12 kommt hier der Kaiser raus, und alle laufen dreimal herum. Haben wir 2018 gelernt ⏰👑', // 15dMc9rcCLo 56:10
+    'Die Figuren an der Uhr machen „Nussstulle, Nussstulle“. Steht so in keinem Reiseführer 🔔', // 15dMc9rcCLo 1:02:12
   ],
   'Santo Domingo Este': [
     'Ein Leuchtturm für Kolumbus! In Stavanger hieß 2023 ein Bus Columbus, und der fuhr von allein 🚌', // XRwjv__9TuI 1:57:14 bis 1:57:37
@@ -68,11 +108,23 @@ export const BAUWERK_CHAT = {
     'Bitte stecken lassen! Solange die Schwerter im Fels sind, bleibt Skandinavien friedlich ⚔️🕊️', // XRwjv__9TuI 1:59:37
     'Neben den Schwertern gibt\'s jedes Jahr ein Wikingerfest. Hat Adam 2023 vom Guide gelernt ⚔️🛶', // XRwjv__9TuI 2:00:31
   ],
+  Vatikanstadt: [
+    '140 Heilige auf dem Dach! Adam 2022: „Chat, wer ist das da oben?“ Such dir einen aus 🗿😂', // b2Pq4dgkSMg 1:12
+    'Alle schauen zu den Statuen hoch. Im Stream 2022 hieß es: „Boah, das sind einige Stühle“ 🪑😂', // b2Pq4dgkSMg 0:52
+  ],
+  Wuppertal: [
+    'Rathaus und Schwebebahn: am selben Tag eingeweiht! SkylineTV fuhr 2019 mit der Bahn 🚝👑', // Wiki 07.11.2019
+    'Ein Rathaus! Rathaussturm 2025: „Das Rathaus ist besetzt. Haben wir Forderungen?“ 🏰🎉', // vi9jLkqra8A 10:00
+  ],
   Wüstenrot: [
     'Eine Burg! In Hameln kaufte Adam 2025 ein Schwert und hieß dann „Adam Lord von Wolke“ 🏰⚔️', // t0DozIeITSU 15:36 bis 16:46
   ],
   Zgorzelec: [
     'Kulturhaus! Adam über verschiedene Kulturen: „Du kommst aus Bayern, ich stream in Full HD“ 😂', // 9gUbPeF9DaI 3:16:35
     '„Kultur im Stream aus Genf: Fehlanzeige“, hieß es 2019. Zgorzelec hat ein ganzes Haus voll 🏛️', // lWgjPuVdPhs 3:58
+  ],
+  Zürich: [
+    'Das ist das Fraumünster! Adam stand 2022 am Großmünster, das ist drüben über dem Fluss ⛪😂', // O5l2BqdxN4k 6:03
+    'Vom Großmünster hat man laut Stream 2022 „eine wundervolle Sicht“. Auf die grüne Spitze hier 😎⛪', // O5l2BqdxN4k 6:08
   ],
 };

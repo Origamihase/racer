@@ -17,18 +17,18 @@
  * dem Podcast, die Fleetball-WM aus Buxtehude 2017).
  */
 export const MEME_CHAT = [
-  'Was machen eigentlich deine drei Kinder? Und die zwei Atomkraftwerke? ☢️',
-  'Sag dem Kaktus, er soll billiger werden 🌵',
-  'Ich komme übrigens aus Reutlingen. Nur damit ihr Bescheid wisst 😄',
-  'Kriegt der Hase heute wieder einen eigenen Sitzplatz? 🐇',
-  'Kopfhörer gut festhalten, nicht dass sie wieder im Gulli landen 🎧',
-  'Krabbencocktail-Chips für Mini Adam! 🦀',
-  '[ort spaet] Wer knipst hier die Laternen aus? Superkraft! 🏮',
-  'Walte nimmt bestimmt wieder das bessere Hotelzimmer. Sparfuchs 🦊',
-  'Hab gerade Elsa im Fernseher im Schaufenster gesehen. Elsa-Inception 🐟📺',
-  'Titel der Biografie: »13 SIM-Karten waren nicht genug«. Ich kauf sie sofort 📖',
-  'Gab es die Fleetball-WM eigentlich wirklich? 🏸',
-  'Was hat Kanzler Adam eigentlich als Zweites beschlossen? 😄',
+  'Adam hat angeblich drei Kinder und zwei Atomkraftwerke. Wie geht es denen? ☢️',
+  'Der sprechende Kaktus vom Flohmarkt sollte „Mach mich billiger“ sagen. Wollte er nicht 🌵',
+  'Falls jemand fragt: Wir kommen aus Reutlingen. Hat Adam am Automaten auch behauptet 😄',
+  'Im Zug nach Nizza hatte ein Hase einen eigenen Sitzplatz. Ist hier noch einer frei? 🐇',
+  'Kopfhörer festhalten! In San Francisco ist Adam einer in den Gulli gefallen 🎧',
+  'In London gibt es Chips mit Krabbencocktail-Geschmack. Mini Adam, probierst du? 🦀',
+  '[ort spaet] Eine Handbewegung, und die Laterne geht aus. Das ist eine Superkraft! 🏮',
+  'Walte hat bestimmt wieder das bessere Hotelzimmer, und billiger war es auch. Sparfuchs 🦊',
+  'Wisst ihr noch? Adam filmte einen Fernseher, auf dem er selbst lief. Elsa-Inception 🐟📺',
+  'Adams Biografie soll »13 SIM-Karten waren nicht genug« heißen. Ich kauf sie sofort 📖',
+  'Fleetball-WM, mit zwei Frisbees und einem Ball. Gab es die wirklich? 🏸',
+  'Wäre Adam Kanzler, gäbe es überall Vier K. Und was käme als Zweites? 😄',
   // König Knolli raidet gerade (Instagram 20.05.2026)
   '[knolli] Proben wir heute wieder den Tigerangriff? 🐯',
   '[knolli] König Knolli, Tigerangriff auf drei! 🐯👑',
@@ -56,8 +56,8 @@ export const MEME_CHAT = [
   '[fulda] Bauchbinde bereithalten: »Gleich geht es weiter« 😂',
   '[fulda] Fulda hat sich ja mit Glühwein entschuldigt ☕❤',
   // Bonn 11.05.2017: der KiBa, der nie ausgegeben wurde
-  '[bonn] Wo bleibt eigentlich der KiBa für den Herrn aus Bonn? 🍹',
-  '[bonn] Die KiBa-Schuld von 2017 ist immer noch offen!',
+  '[bonn] Adam sollte 2017 in Bonn einem Herrn einen KiBa ausgeben. Der wartet noch heute 🍹',
+  '[bonn] Ein KiBa für Bonn, seit 2017 überfällig. Kirsche, Banane, Mahnung 🍒🍌',
   // Dortmund: scharfe Currywurst, danach die Pappe ablecken, der Eimer Wasser (Dresden 2017, Berlin)
   '[dortmund] Nach der scharfen Wurst die Pappe ablecken! Der Eimer Wasser steht bereit 🌶️🪣',
   // SkylineTV-LIVE-Stadt (Adams erträumte Modellbahnstadt, Hamburg 29.03.2018 im Miniatur Wunderland, 4:38:55: „ganz
@@ -87,7 +87,7 @@ export const MEME_CHAT = [
   '[tv] An fremden Türen klingeln konnte er schon als Kind. BrunnenTV ist nur die Fortsetzung 🚪⛲',
   '[tv] Klinkenputzen für den Brunnen. Profi am Werk 😄',
   // im Ort: die Ein-Guide-Regel und die „Strafe“ Schuh zubinden (Siegen 08.11.2018)
-  '[ort] Ein-Guide-Regel! Wer zuerst winkt, dem wird der Schuh gebunden 👟',
+  '[ort] Nur ein Guide pro Ort! Wer trotzdem mitläuft, dem bindet Adam den Schuh zu 👟😂',
   // die Bürstenfrau (Grüne Woche 2026 und Haus-Garten-Freizeit Leipzig, 07.02.2026: ihre Bürstenliste in einem Atemzug,
   // Adams Frage, ob er der Erste sei, der sie bis zum Ende gehört hat, die Bürstenbürste); ohne Namen, immer freundlich
   'Hausbürsten, Gartenbürsten, Freizeitbürsten, Messebürsten … BÜRSTEN~ 🧹',
@@ -145,7 +145,7 @@ export const MEME_CHAT = [
 
 /** Frage und Antwort, je Stream einmal: Physalis heißt jedes Mal anders (Bielefeld „Mirabellen“, Potsdam „Äpfel“). */
 export const MEME_PAARE = [
-  ['[laden] Sind das da drüben Mirabellen? 🍑', 'Nein, Äpfel.', 'Das ist Physalis 😂'],
+  ['[laden] Weiß noch jemand, wie Adam in Bielefeld seine Physalis genannt hat?', 'Mirabellen! 🍑', 'Und in Potsdam dann Äpfel 😂'],
   ['Wer hat eigentlich die meisten Zooms gezählt? 🔍', 'Ich führe seit Augsburg 2017 Liste 📋'],
 ];
 
@@ -315,7 +315,7 @@ export const ZOOM = ['Zoom Nr. {n}! 🔍', 'ZOOM {n} 🔍', 'Zoom Nummer {n}, ic
 
 /** Das Fleetball-Set im Kofferraum (Buxtehude 15.06.2017, 28 Euro, reiste mit und kam fast nie zum Einsatz). */
 export const FLEETBALL = {
-  chat: ['Ist das da hinten das Fleetball-Set?! 🏸', 'Das Fleetball-Set für 28 Euro fährt immer noch mit 😂', 'Fleetball-Set gesichtet!'],
+  chat: ['Ist das da hinten das Fleetball-Set?! 🏸', 'Das Fleetball-Set für 28 Euro fährt immer noch mit 😂', 'Fleetball-Set gesichtet! Zwei Scheiben, ein Ball, und keiner spielt 😅'],
   streit: ['Die Fleetball-WM gab es wirklich!', 'Fleetball-WM? Nie gehört 🤔', 'Einmal ausgepackt seit 2017 😂', 'Wann wird endlich gespielt? 🏸'],
 };
 

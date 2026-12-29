@@ -1,6 +1,7 @@
 // Bauteile der Originale (brunnen-originale.js, brunnen-originale2.js): Stufen, vieleckige und gelappte Becken, Gitter,
 // Säulen, Delfine, Reliefs. Alle Höhen in Metern über dem Platz, +z weist zum Wagen, das Pflaster liegt bei 0,1.
-import { CITY, PAL } from './citycore.js';
+import { KUPPEL } from '../../curve.js';
+import { CITY, PAL, dachbelag } from './citycore.js';
 import { TAU, STONE, IRON, SURF, FLOOR, basin, bowl, mask, statueRecol } from './brunnen-formen.js';
 import { kreis, bogen } from './brunnen-bauteile.js';
 import { blossom } from './parts.js';
@@ -16,6 +17,8 @@ export function roh(b, fn) {
   fn();
   b.recol = rc;
 }
+/** fn baut ein Dach in dieser Farbe: Schiefer und Ziegel bekommen ihre Platten, Blech bleibt glatt, und im Winter liegt Schnee darauf. */
+export const dachhaut = (b, farbe, fn) => b.dach(fn, farbe === 'kuppel' ? KUPPEL : dachbelag(farbe));
 /** fn ganz in Bronze, Patina oder hellem Stein bauen (Fassungen wie bei den Figuren). */
 export function erz(b, mat, fn) {
   const rc = b.recol;
@@ -226,4 +229,78 @@ export function relief(b, y, w, h, col = STONE, i = 0) {
 export function wappen(b, x, y, z, h, col = STONE) {
   const w = h * 0.4;
   b.F.extrude([[x - w, y + h / 2], [x - w, y - h * 0.05], [x - w * 0.6, y - h * 0.36], [x, y - h / 2], [x + w * 0.6, y - h * 0.36], [x + w, y - h * 0.05], [x + w, y + h / 2]].reverse(), z - 0.02, z + 0.05, col);
+}
+
+/**
+ * Wasser in beliebiger Form auf Höhe y: Punkte [x, z] und Dreiecke (von oben gegen den Uhrzeigersinn). Den Abstand jedes Punkts
+ * zum Beckenrand (Kanten, die nur zu einem Dreieck gehören) misst sie selbst, danach färbt der Shader. Dafür wird das Netz
+ * einmal feiner: Der Grat zwischen zwei Ufern liegt sonst zu tief.
+ */
+export function wasserNetz(b, y, punkte, dreiecke, o = {}) {
+  const pts = [...punkte];
+  const wie = new Map();
+  const kante = (p, q) => (p < q ? `${p},${q}` : `${q},${p}`);
+  for (let i = 0; i < dreiecke.length; i += 3) {
+    const [p, q, r] = dreiecke.slice(i, i + 3);
+    for (const k of [kante(p, q), kante(q, r), kante(r, p)]) wie.set(k, (wie.get(k) ?? 0) + 1);
+  }
+  const rand = [...wie].filter(([, n]) => n === 1).map(([k]) => k.split(',').flatMap((i) => punkte[i]));
+  const weit = ([x, z]) => Math.min(...rand.map(([ax, az, bx, bz]) => {
+    const [dx, dz] = [bx - ax, bz - az];
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - ax - t * dx, z - az - t * dz);
+  }));
+  const mitten = new Map();
+  const mitte = (p, q) => {
+    const k = kante(p, q);
+    if (!mitten.has(k)) mitten.set(k, pts.push([(pts[p][0] + pts[q][0]) / 2, (pts[p][1] + pts[q][1]) / 2]) - 1);
+    return mitten.get(k);
+  };
+  const idx = [];
+  const fein = (p, q, r) => {
+    const [a, c, d] = [mitte(p, q), mitte(q, r), mitte(r, p)];
+    idx.push(p, a, d, a, q, c, d, c, r, a, c, d);
+  };
+  for (let i = 0; i < dreiecke.length; i += 3) {
+    const [p, q, r] = dreiecke.slice(i, i + 3);
+    if ([p, q, r].some((k) => weit(pts[k]) > 0.001)) { fein(p, q, r); continue; }
+    // (in einer Ecke liegen alle drei Punkte am Rand)
+    const m = pts.push([(pts[p][0] + pts[q][0] + pts[r][0]) / 3, (pts[p][1] + pts[q][1] + pts[r][1]) / 3]) - 1;
+    fein(p, q, m); fein(q, r, m); fein(r, p, m);
+  }
+  const ecken3 = pts.map((e) => [...e, weit(e)]);
+  b.W.poolNetz(0, y, 0, ecken3, idx, Math.max(...ecken3.map((e) => e[2])), SURF, o);
+}
+
+/** Wasser in einem Umriss (gegen den Uhrzeigersinn), den man von mitte aus ganz sieht. */
+export function wasserUmriss(b, y, eckig, mitte, o = {}) {
+  // (lange Seiten in Stücke, damit der Abstand auch vor ihrer Mitte stimmt)
+  const umriss = eckig.flatMap(([x, z], i) => {
+    const [qx, qz] = eckig[(i + 1) % eckig.length];
+    const m = Math.ceil(Math.hypot(qx - x, qz - z) / 1);
+    return Array.from({ length: m }, (_, k) => [x + ((qx - x) * k) / m, z + ((qz - z) * k) / m]);
+  });
+  const n = umriss.length;
+  const ringe = b.lod ? [1, 0.6] : [1, 0.84, 0.55, 0.3];
+  const punkte = [mitte, ...ringe.flatMap((f) => umriss.map(([x, z]) => [mitte[0] + (x - mitte[0]) * f, mitte[1] + (z - mitte[1]) * f]))];
+  const idx = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    ringe.forEach((_, r) => {
+      const [p, q] = [1 + r * n + i, 1 + r * n + j];
+      if (r === ringe.length - 1) idx.push(0, p, q);
+      else idx.push(p, q, q + n, p, q + n, p + n);
+    });
+  }
+  wasserNetz(b, y, punkte, idx, o);
+}
+
+/** Wasser in einem Stück eines Rings von r0 bis r1, von a0 bis a1 (0 = vorn, wächst nach rechts). */
+export function wasserRing(b, y, r0, r1, a0, a1, o = {}) {
+  const rand = (r1 - r0) / 2 / r1; // (an den Enden so weit vom Ufer wie die Mitte)
+  const m = Math.max(1, Math.round((a1 - a0) * (b.lod ? 2.5 : 7)));
+  const winkel = [a0, ...Array.from({ length: m + 1 }, (_, i) => a0 + rand + ((a1 - a0 - 2 * rand) * i) / m), a1];
+  const idx = [];
+  winkel.forEach((_, i) => { if (i) for (const r of [0, 1]) idx.push(i * 3 - 3 + r, i * 3 - 2 + r, i * 3 + 1 + r, i * 3 - 3 + r, i * 3 + 1 + r, i * 3 + r); });
+  wasserNetz(b, y, winkel.flatMap((a) => [r0, (r0 + r1) / 2, r1].map((r) => [r * sin(a), r * cos(a)])), idx, o);
 }
