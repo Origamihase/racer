@@ -2,7 +2,7 @@
 // Brunnen mit der richtigen Figur glich, während der echte ganz anders aufgebaut ist. Quellen in plan/BRUNNEN.md.
 import { CITY, PAL } from './citycore.js';
 import { DECKE } from './palette.js';
-import { TAU, STONE, IRON, SURF, JET, figureAt, spout, fountainJet } from './brunnen-formen.js';
+import { TAU, STONE, IRON, SURF, JET, FLOOR, figureAt, spout, fountainJet } from './brunnen-formen.js';
 import { kreis, bogen, figur } from './brunnen-bauteile.js';
 import { plushFigure } from './plueschfigur.js';
 import { grau, roh, erz, stufen, wanne, seiten, ecken, delfin, passbecken, relief, rosette, teller, wappen } from './brunnen-original-teile.js';
@@ -371,9 +371,8 @@ function krakau(b) {
       bb.F.ball(c[0], c[1] + r * 0.55, c[2] - r * 0.1, r * 0.86, grau(190), { ws: 10, hs: 4, lat: [0, PI / 2] });
     },
   }, (bb) => {
-    // das hochgestellte Bein ruht auf einem Buch
-    bb.F.box(0.1, 0.16, 0.3, 0.24, 0.1, 0.32, grau(140), { bottom: true });
-    bb.F.box(0.1, 0, 0.24, 0.12, 0.17, 0.14, grau(130), { bottom: true });
+    // das angezogene Bein ruht auf einem Block
+    bb.F.frust(0.1, 0, 0.24, 0.24, 0.2, 0.2, 0.26, 0.26, grau(140), { bottom: true });
   });
   kreis(4, 0.76, (x, z, a) => bogen(b, [x, oben + 0.02, z], [sin(a) * 0.34, 0.08, cos(a) * 0.34], wy, 0.028), PI / 4);
   return [wy, 5.0];
@@ -1054,9 +1053,113 @@ function freising(b) {
   return [wy, 5.2];
 }
 
+/** Baum aus Bronze, 1,05 m hoch: krummer Stamm, Äste, dichte Krone. */
+function bronzebaum(b, i) {
+  const { F } = b;
+  const o = { ws: b.lod ? 5 : 6, hs: 3 };
+  const k = i % 2 ? 1 : -1;
+  F.rod([0, 0, 0], [0.05 * k, 0.4, 0], 0.075, grau(130), { r1: 0.05, seg: 5 });
+  F.rod([0.05 * k, 0.4, 0], [-0.03 * k, 0.72, 0], 0.05, grau(130), { r1: 0.035, seg: 5 });
+  if (!b.lod) for (const [x, z] of [[0.2, 0.08], [-0.2, 0.06], [0.02, -0.2]]) F.rod([0.05 * k, 0.4, 0], [x, 0.68, z], 0.035, grau(130), { r1: 0.02, seg: 4 });
+  F.ball(0.17, 0.74, 0.05, 0.19, grau(185), { ...o, sy: 0.72 });
+  F.ball(-0.17, 0.76, 0.03, 0.18, grau(170), { ...o, sy: 0.75 });
+  F.ball(0, 0.88, -0.04, 0.2, grau(200), { ...o, sy: 0.8 });
+}
+// Vigelands Fontene: sechs Männer tragen die Schale, das Wasser fällt in zwei Vorhängen. Auf den Ecken des dunklen Beckens stehen die Baumgruppen.
+function oslo(b, pass, rnd) {
+  const { F } = b;
+  const wy = 0.62;
+  const [w, t] = [2.86, 0.5];
+  // quadratisches Becken mit den Relieftafeln
+  F.box(0, 0.09, 0, 2 * w + 0.16, 0.14, 2 * w + 0.16, STONE, { k: 0.52 });
+  F.box(0, 0.22, 0, 2 * (w - t), 0.03, 2 * (w - t), STONE, { k: 0.6 });
+  for (let i = 0; i < 4; i++) b.at(0, 0, 0, i * PI / 2, () => {
+    F.box(0, 0.23, w - t / 2, i % 2 ? 2 * (w - t) : 2 * w, 0.48, t, STONE, { k: 0.62 });
+    F.box(0, 0.71, w - t / 2 + 0.03, i % 2 ? 2 * (w - t) - 0.06 : 2 * w + 0.12, 0.06, t + 0.06, STONE, { k: 0.74, bottom: true });
+    const n = b.lod ? 0 : 5;
+    for (let j = 0; j < n; j++) b.at((j - (n - 1) / 2) * 1.08, 0, w, 0, () => {
+      F.box(0, 0.28, 0, 0.9, 0.37, 0.03, STONE, { k: 0.74, bottom: true });
+      for (const k of [-1, 1]) {
+        F.ball(k * 0.2, 0.42, 0.02, 0.085, STONE, { ws: 6, hs: 2, sz: 0.35, sy: 1.2, k: 0.84 });
+        F.ball(k * (0.2 - 0.05 * (j % 2)), 0.57, 0.02, 0.05, STONE, { ws: 5, hs: 2, sz: 0.5, k: 0.84 });
+      }
+    });
+  });
+  b.W.poolRect(0, wy, 0, 2 * (w - t), 2 * (w - t), SURF, { hit: 1.6 });
+  // runde Trommel, über deren Rand der zweite Vorhang fällt
+  F.lathe(0, 0, 0, [[1.44, 0.24], [1.44, 0.96], [1.56, 1.02], [1.56, 1.12], [1.38, 1.13], [1.36, 1.02], [0.02, 1.01]], STONE, { seg: b.lod ? 16 : 40, top: false, bottom: true, ks: [0.5, 0.66, 0.72, 0.8, 0.8, 0.6, 0.6] });
+  b.W.pool(0, 1.08, 0, 1.37, SURF, { hit: 1.2, seg: b.lod ? 16 : 32 });
+  kreis(b.lod ? 10 : 26, 1.56, (x, z, a) => faden(b, [x, 1.13, z], [sin(a) * 0.32, 0.05, cos(a) * 0.32], wy, 0.05), 0.12);
+  // sechs Riesen und die Schale
+  erz(b, 'dunkel', () => F.lathe(0, 0, 0, [[0.95, 1.02], [0.9, 1.2], [0.72, 1.26]], grau(110), { seg: b.lod ? 10 : 20 }));
+  kreis(6, 0.62, (x, z, a) => figureAt(b, x, 1.24, z, a, 1.24));
+  const schale = { seg: b.lod ? 16 : 40 };
+  erz(b, 'dunkel', () => F.lathe(0, 0, 0, [[0.3, 2.3], [0.95, 2.36], [1.42, 2.52], [1.66, 2.74], [1.7, 2.84], [1.58, 2.85], [1.5, 2.7], [0.02, 2.66]], grau(165), { ...schale, bottom: true, top: false, ks: [0.7, 0.74, 0.84, 0.96, 1.05, 1.08, 0.85, 0.8] }));
+  b.W.pool(0, 2.79, 0, 1.55, SURF, { hit: 0.8, ...schale });
+  kreis(b.lod ? 12 : 30, 1.7, (x, z, a) => faden(b, [x, 2.86, z], [sin(a) * 0.2, 0.05, cos(a) * 0.2], wy, 0.045));
+  quell(b, 0, 0, 2.79, 0.42, rnd, 0.09);
+  // zwanzig Bäume, fünf auf jeder Ecke
+  erz(b, 'dunkel', () => {
+    const e = w - t / 2;
+    for (const kx of [-1, 1]) for (const kz of [-1, 1]) for (const [i, [dx, dz]] of [[0, 0], [0.52, 0], [1.02, 0], [0, 0.52], [0, 1.02]].entries()) b.at(kx * (e - dx), 0.76, kz * (e - dz), i * 1.3 + kx, () => bronzebaum(b, i));
+  });
+  return [wy, 3.5];
+}
+
+// Sergelfontänen: ein Becken in Form einer Superellipse, im Boden runde Oberlichter. In der Mitte steht der dunkle Pfeiler aus gestapeltem Glas.
+function stockholm(b, pass, rnd) {
+  const { F, G } = b;
+  const wy = 0.36;
+  const n = b.lod ? 24 : 60;
+  const linie = (a, c) => Array.from({ length: n }, (_, i) => {
+    const w = (i / n) * TAU;
+    const q = (v) => Math.sign(v) * Math.abs(v) ** 0.8;
+    return [a * q(cos(w)), c * q(sin(w))];
+  });
+  const [aussen, innen] = [linie(3.95, 3.1), linie(3.62, 2.77)];
+  b.xf([0, 0, 0], [-PI / 2, 0, 0], 1, () => {
+    F.extrude(aussen, 0.09, 0.5, STONE, { holes: [innen] });
+    F.extrude(innen, 0.09, 0.15, FLOOR);
+  });
+  const e = [[0, 0, 2.8], ...innen.map(([x, y]) => [x, -y, 0])];
+  b.W.poolNetz(0, wy, 0, e, Array.from({ length: n }, (_, i) => [0, i + 1, ((i + 1) % n) + 1]).flat(), 2.8, SURF, { hit: 1.6, rings: 0.8 });
+  const duesen = [];
+  kreis(b.lod ? 8 : 14, 1, (x, z) => duesen.push([x * 2.55, z * 1.9]), 0.22);
+  // Oberlichter: runde Glaslinsen, die knapp aus dem Wasser schauen
+  if (!b.lod) roh(b, () => {
+    for (let i = -4; i <= 4; i++) for (let j = -3; j <= 3; j++) {
+      const [x, z] = [i * 0.74 + (j % 2 ? 0.37 : 0), j * 0.72];
+      if (Math.abs(x / 3.25) ** 2.5 + Math.abs(z / 2.4) ** 2.5 > 1 || Math.hypot(x, z) < 0.95 || duesen.some(([u, v]) => Math.hypot(x - u, z - v) < 0.27)) continue;
+      F.cyl(x, 0.14, z, 0.17, 0.17, 0.24, PAL.steel, { seg: 12, k: 0.9 });
+      G.ball(x, 0.375, z, 0.13, PAL.glass, { ws: 10, hs: 2, sy: 0.35, lat: [0, PI / 2] });
+    }
+  });
+  // Pfeiler: Lage um Lage aus Glas, dazwischen schmale Fugen aus Stahl
+  roh(b, () => {
+    F.box(0, 0.14, 0, 1.3, 0.34, 1.3, PAL.darkMetal);
+    const m = b.lod ? 6 : 17;
+    const h = 5.4 / m;
+    for (let i = 0; i < m; i++) {
+      const y = 0.48 + i * h;
+      G.box(0, y, 0, 0.98, h * 0.84, 0.98, i % 3 === 1 ? PAL.petrol : PAL.glassDark, { k: 0.9 + 0.1 * (i % 2), bottom: true });
+      F.box(0, y + h * 0.84, 0, 0.86, h * 0.16, 0.86, PAL.steel, { k: 0.8 });
+      if (!b.lod) for (const k of [-1, 1]) for (const q of [-0.25, 0, 0.25]) {
+        G.box(q, y + 0.02, k * 0.495, 0.03, h * 0.8, 0.04, PAL.glass, { bottom: true });
+        G.box(k * 0.495, y + 0.02, q, 0.04, h * 0.8, 0.03, PAL.glass, { bottom: true });
+      }
+    }
+  });
+  // Fontänen rundum
+  for (const [x, z] of duesen) {
+    F.cyl(x, 0.15, z, 0.07, 0.05, 0.42, PAL.steel, { seg: 7 });
+    fountainJet(b, x, 0.57, z, 1.25, wy, rnd, { r: 0.045, drops: b.lod ? 2 : 9, spread: 0.2 });
+  }
+  return [wy, 5.9];
+}
+
 export const ORIGINALE4 = {
   Bonn: bonn, Buxtehude: buxtehude, Bielefeld: bielefeld, Dreieich: dreieich, Worms: worms, Luxemburg: luxemburg, Krakau: krakau,
   Karlsruhe: karlsruhe, Cochem: cochem, Gera: gera, Langen: langen, Schwetzingen: schwetzingen, Weimar: weimar,
   Nizza: nizza, Turin: turin, Salzburg: salzburg, Passau: passau, Bayreuth: bayreuth, 'Bad Windsheim': windsheim, 'Prien am Chiemsee': prien,
-  Marseille: marseille, Idstein: idstein, Freising: freising,
+  Marseille: marseille, Idstein: idstein, Freising: freising, Oslo: oslo, Stockholm: stockholm,
 };

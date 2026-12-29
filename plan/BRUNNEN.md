@@ -327,13 +327,13 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 | --- | --- | --- |
 | Alsdorf | Karnevalsbrunnen † | [Alsdorf](https://de.wikipedia.org/wiki/Alsdorf) |
 | Altdorf bei Nürnberg | Wallensteinbrunnen | [Altdorf bei Nürnberg](https://de.wikipedia.org/wiki/Altdorf_bei_N%C3%BCrnberg) · [Foto](https://commons.wikimedia.org/wiki/File:Altdorf_bei_N%C3%BCrnberg_-_Wallensteinbrunnen_-_1.jpg) |
-| Amsterdam | Fontein Haarlemmerplein | [Fontein Haarlemmerplein](https://nl.wikipedia.org/wiki/Fontein_Haarlemmerplein) |
+| Amsterdam | Fontein Haarlemmerplein | [Fontein Haarlemmerplein](https://nl.wikipedia.org/wiki/Fontein_Haarlemmerplein) · [Foto](https://commons.wikimedia.org/wiki/File:2023_Fontein_Haarlemmerplein,_Asd_%282%29.jpg) |
 | Arnhem | AKU-fontein | [Willemsplein (Arnhem)](https://nl.wikipedia.org/wiki/Willemsplein_%28Arnhem%29) · [Foto](https://commons.wikimedia.org/wiki/File:Arnhem_-_AKU_Fontein_Willemsplein.JPG) |
 | Bad Arolsen | Kreuslerbrunnen | [Liste der Kulturdenkmäler in Bad Arolsen](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Bad_Arolsen) · [Foto](https://commons.wikimedia.org/wiki/File:Kreuslerbrunnen_%28Bad_Arolsen%29.jpg) |
 | Bad Godesberg | Draitschbrunnen an der Brunnenallee | [Draitschbrunnen](https://de.wikipedia.org/wiki/Draitschbrunnen) · [Foto](https://commons.wikimedia.org/wiki/File:Brunnenausschank_wp.jpg) |
 | Bad Orb | Rad am Marktbrunnen | [Bad Orb](https://de.wikipedia.org/wiki/Bad_Orb) · [Foto](https://commons.wikimedia.org/wiki/File:Bad_Orb,_Marktplatz,_Marktbrunnen-20170126-002.jpg) |
 | Bad Salzschlirf | Bonifaziusbrunnen † | [Bad Salzschlirf](https://de.wikipedia.org/wiki/Bad_Salzschlirf) |
-| Bad Windsheim | Schöner Brunnen am Weinmarkt | [Liste der Baudenkmäler in Bad Windsheim](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Bad_Windsheim) |
+| Bad Windsheim | Schöner Brunnen am Weinmarkt | [Liste der Baudenkmäler in Bad Windsheim](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Bad_Windsheim) · [Foto](https://commons.wikimedia.org/wiki/File:Bad_Windsheim,_Weinmarkt,_Brunnen-20160821-001.jpg) |
 | Baden-Baden | Wasserkunstanlage Paradies | [Wasserkunstanlage Paradies](https://de.wikipedia.org/wiki/Wasserkunstanlage_Paradies) |
 | Bilbao | Fuente de Doña Casilda | [Doña Casilda Iturrizar park](https://en.wikipedia.org/wiki/Do%C3%B1a_Casilda_Iturrizar_park) |
 | Binz | Brunnen an der Normaluhr † | [Binz](https://de.wikipedia.org/wiki/Binz) |
@@ -346,7 +346,7 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 | Coburg | Spenglersbrunnen | [Marktplatz (Coburg)](https://de.wikipedia.org/wiki/Marktplatz_%28Coburg%29) |
 | Cuxhaven | Ziegelbrunnen an der Alten Liebe | [Liste der Brunnen in Cuxhaven](https://de.wikipedia.org/wiki/Liste_der_Brunnen_in_Cuxhaven) |
 | Davos | Skistürze-Brunnen | [Davos](https://de.wikipedia.org/wiki/Davos) · [Foto](https://commons.wikimedia.org/wiki/File:Davos_%E2%80%93_Evang._%E2%80%93ref._Kirche_und_Skist%C3%BCrze-Brunnen_-_panoramio.jpg) |
-| Dreieich | Schneckenbrunnen in Buchschlag | [Liste der Kulturdenkmäler in Dreieich](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Dreieich) |
+| Dreieich | Schneckenbrunnen in Buchschlag | [Liste der Kulturdenkmäler in Dreieich](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Dreieich) · [Foto](https://commons.wikimedia.org/wiki/File:Buchschlag,_Schneckenbrunnen.jpg) |
 | Eckernförde | Gefion im Kurpark † | [Gefion (Schiff, 1844)](https://de.wikipedia.org/wiki/Gefion_%28Schiff,_1844%29) |
 | Eltville am Rhein | Ziehbrunnen in der Kirchgasse | [Liste der Kulturdenkmäler in Eltville am Rhein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Eltville_am_Rhein) |
 | Eschborn | Dorfbrunnen zur Ersterwähnung | [Eschborn](https://de.wikipedia.org/wiki/Eschborn) · [Foto](https://commons.wikimedia.org/wiki/File:Eschborn_-_Brunnen.jpg) |
@@ -355,7 +355,7 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 | Friedrichstadt | Brunnenhäuschen am Markt | [Friedrichstadt](https://de.wikipedia.org/wiki/Friedrichstadt) |
 | Geiselwind | Johannisbrunnen † | [Geiselwind](https://de.wikipedia.org/wiki/Geiselwind) |
 | Horn-Bad Meinberg | Brunnentempel im Kurpark | [Horn-Bad Meinberg](https://de.wikipedia.org/wiki/Horn-Bad_Meinberg) · [Foto](https://commons.wikimedia.org/wiki/File:Bad_Meinberg_Kurpark_Brunnenhaus.jpg) |
-| Idstein | Laufbrunnen in Heftrich | [Liste der Kulturdenkmäler in Idstein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Idstein) |
+| Idstein | Laufbrunnen in Heftrich | [Liste der Kulturdenkmäler in Idstein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Idstein) · [Foto](https://commons.wikimedia.org/wiki/File:Heftrich_Brunnen.JPG) |
 | Jakobsbad | Jakobsbrunnen am Kronberg † | [Jakobsbad](https://de.wikipedia.org/wiki/Jakobsbad) |
 | Kapstadt | Adderley Street Fountain | [Adderley Street](https://en.wikipedia.org/wiki/Adderley_Street) · [Foto](https://commons.wikimedia.org/wiki/File:Adderley_Street_Fountain.jpg) |
 | Kleve | Schwanenbrunnen | [Kleve](https://de.wikipedia.org/wiki/Kleve) · [Foto](https://commons.wikimedia.org/wiki/File:Kleve_Schlo%C3%9Fberg_Schwanenbrunnen_Alfred_Sabisch_PM21-01.jpg) |
@@ -367,7 +367,7 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 | Newport Beach | Iris Fountain † | [Fashion Island](https://en.wikipedia.org/wiki/Fashion_Island) |
 | Paderborn | Neptun am Dom | [Paderborn](https://de.wikipedia.org/wiki/Paderborn) · [Foto](https://commons.wikimedia.org/wiki/File:Neptunbrunnen_Paderborn-2.jpg) |
 | Pfronten | Burgbrunnen auf Falkenstein † | [Liste der Baudenkmäler in Pfronten](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Pfronten) |
-| Prien am Chiemsee | Katharina am Markt | [Liste der Baudenkmäler in Prien am Chiemsee](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Prien_am_Chiemsee) |
+| Prien am Chiemsee | Katharina am Markt | [Liste der Baudenkmäler in Prien am Chiemsee](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Prien_am_Chiemsee) · [Foto](https://commons.wikimedia.org/wiki/File:Marktbrunnen_%28Prien_a._Chiemsee%29.JPG) |
 | Rastatt | Bernhardusbrunnen | [Bernhardusbrunnen](https://de.wikipedia.org/wiki/Bernhardusbrunnen) |
 | Rattenberg | Notburgabrunnen | [Liste der denkmalgeschützten Objekte in Rattenberg (Tirol)](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Rattenberg_%28Tirol%29) · [Foto](https://commons.wikimedia.org/wiki/File:Rattenberg_-_Notburga-Brunnen_1.jpg) |
 | Rendsburg | Gerhard-Brunnen † | [Rendsburg](https://de.wikipedia.org/wiki/Rendsburg) |
@@ -400,59 +400,59 @@ Diese 60 Vorbilder ersetzen frühere freie Entwürfe. In Amman ist das Nymphäum
 | Bad Hersfeld | Lullusbrunnen | [Bad Hersfeld](https://de.wikipedia.org/wiki/Bad_Hersfeld) |
 | Bad Homburg vor der Höhe | Elisabethenbrunnen | [Elisabethenbrunnen](https://de.wikipedia.org/wiki/Elisabethenbrunnen) |
 | Bergen | Fontäne im Lille Lungegårdsvann | [Lille Lungegårdsvann](https://no.wikipedia.org/wiki/Lille_Lungeg%C3%A5rdsvann) |
-| Bielefeld | Merkurbrunnen | [Alter Markt (Bielefeld)](https://de.wikipedia.org/wiki/Alter_Markt_%28Bielefeld%29) |
+| Bielefeld | Merkurbrunnen | [Alter Markt (Bielefeld)](https://de.wikipedia.org/wiki/Alter_Markt_%28Bielefeld%29) · [Foto](https://commons.wikimedia.org/wiki/File:Bielefeld_Merkurbrunnen.jpg) |
 | Bochum | Lokomobile | [Liste von Brunnen in Bochum](https://de.wikipedia.org/wiki/Liste_von_Brunnen_in_Bochum) |
-| Bonn | Martinsbrunnen am Münster | [Martinsbrunnen (Bonn)](https://de.wikipedia.org/wiki/Martinsbrunnen_%28Bonn%29) |
-| Buxtehude | Has’-und-Igel-Brunnen | [Buxtehude](https://de.wikipedia.org/wiki/Buxtehude) |
+| Bonn | Martinsbrunnen am Münster | [Martinsbrunnen (Bonn)](https://de.wikipedia.org/wiki/Martinsbrunnen_%28Bonn%29) · [Foto](https://commons.wikimedia.org/wiki/File:Martinsbrunnen-bonn-02.jpg) |
+| Buxtehude | Has’-und-Igel-Brunnen | [Buxtehude](https://de.wikipedia.org/wiki/Buxtehude) · [Foto](https://commons.wikimedia.org/wiki/File:Fritz_Fleer_Has-und-Igel-Brunnen_%281968%29.JPG) |
 | Chemnitz | Saxoniabrunnen | [Saxoniabrunnen](https://de.wikipedia.org/wiki/Saxoniabrunnen) |
-| Cochem | Martinsbrunnen am Markt | [Cochem](https://de.wikipedia.org/wiki/Cochem) |
+| Cochem | Martinsbrunnen am Markt | [Cochem](https://de.wikipedia.org/wiki/Cochem) · [Foto](https://commons.wikimedia.org/wiki/File:Cochem_marktplatz_fountain.JPG) |
 | Céret | Fontaine des Neuf Jets | [Fontaine des Neuf Jets](https://fr.wikipedia.org/wiki/Fontaine_des_Neuf_Jets) |
 | Dortmund | Bläserbrunnen | [Alter Markt (Dortmund)](https://de.wikipedia.org/wiki/Alter_Markt_%28Dortmund%29) |
 | Erlangen | Hugenottenbrunnen | [Schlossgarten (Erlangen)](https://de.wikipedia.org/wiki/Schlossgarten_%28Erlangen%29) |
 | Essen | Kugel am Kennedyplatz | [Liste von Brunnen in Essen](https://de.wikipedia.org/wiki/Liste_von_Brunnen_in_Essen) |
 | Frankfurt (Oder) | Sieben-Raben-Brunnen | [Sieben-Raben-Brunnen](https://de.wikipedia.org/wiki/Sieben-Raben-Brunnen) |
-| Freising | Andreasbrunnen | [Liste der Baudenkmäler in Freising](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Freising) |
+| Freising | Andreasbrunnen | [Liste der Baudenkmäler in Freising](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Freising) · [Foto](https://commons.wikimedia.org/wiki/File:Andreasbrunnen_%28Freising%29_-_2024-05_-_p04.jpg) |
 | Fritzlar | Rolandsbrunnen | [Fritzlar](https://de.wikipedia.org/wiki/Fritzlar) |
-| Gera | Simsonbrunnen | [Simsonbrunnen (Gera)](https://de.wikipedia.org/wiki/Simsonbrunnen_%28Gera%29) |
+| Gera | Simsonbrunnen | [Simsonbrunnen (Gera)](https://de.wikipedia.org/wiki/Simsonbrunnen_%28Gera%29) · [Foto](https://commons.wikimedia.org/wiki/File:Marktplatz_in_Gera_mit_Simsonbrunnen,_Th%C3%BCringen_2H1A0251WI.jpg) |
 | Graz | Erzherzog-Johann-Brunnen | [Erzherzog-Johann-Denkmal (Graz)](https://de.wikipedia.org/wiki/Erzherzog-Johann-Denkmal_%28Graz%29) |
 | Göteborg | Poseidon am Götaplatsen | [Poseidon med brunnskar](https://sv.wikipedia.org/wiki/Poseidon_med_brunnskar) |
 | Herford | Neustädter Brunnen | [Herford](https://de.wikipedia.org/wiki/Herford) |
 | Ingolstadt | Ludwigsbrunnen | [Liste der Baudenkmäler in Ingolstadt](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Ingolstadt) |
 | Innsbruck | Leopoldsbrunnen | [Leopoldsbrunnen](https://de.wikipedia.org/wiki/Leopoldsbrunnen) |
-| Karlsruhe | Großherzog-Ludwig-Brunnen | [Marktplatz (Karlsruhe)](https://de.wikipedia.org/wiki/Marktplatz_%28Karlsruhe%29) |
+| Karlsruhe | Großherzog-Ludwig-Brunnen | [Marktplatz (Karlsruhe)](https://de.wikipedia.org/wiki/Marktplatz_%28Karlsruhe%29) · [Foto](https://commons.wikimedia.org/wiki/File:Gro%C3%9Fherzog_Ludwig_Brunnen.JPG) |
 | Katowice | Rawa am Rynek | [Rynek w Katowicach](https://pl.wikipedia.org/wiki/Rynek_w_Katowicach) |
-| Krakau | Studzienka Żaka | [Plac Mariacki w Krakowie](https://pl.wikipedia.org/wiki/Plac_Mariacki_w_Krakowie) |
+| Krakau | Studzienka Żaka | [Plac Mariacki w Krakowie](https://pl.wikipedia.org/wiki/Plac_Mariacki_w_Krakowie) · [Foto](https://commons.wikimedia.org/wiki/File:Fontanna_%C5%BBaka_na_Placu_Mariackim_w_Krakowie,_20240706_1933_0594.jpg) |
 | Kuopio | Veljmies | [Veljmies](https://fi.wikipedia.org/wiki/Veljmies) |
 | Landsberg am Lech | Maria am Hauptplatz | [Liste der Baudenkmäler in Landsberg am Lech](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Landsberg_am_Lech) |
-| Langen | Vierröhrenbrunnen | [Vierröhrenbrunnen (Langen)](https://de.wikipedia.org/wiki/Vierr%C3%B6hrenbrunnen_%28Langen%29) |
+| Langen | Vierröhrenbrunnen | [Vierröhrenbrunnen (Langen)](https://de.wikipedia.org/wiki/Vierr%C3%B6hrenbrunnen_%28Langen%29) · [Foto](https://commons.wikimedia.org/wiki/File:2020_Vierr%C3%B6hrenbrunnen_Langen.jpg) |
 | Lissabon | Fonte do Rossio | [Rossio](https://en.wikipedia.org/wiki/Rossio) |
 | Liverpool | Steble Fountain | [Steble Fountain](https://en.wikipedia.org/wiki/Steble_Fountain) |
 | Ludwigshafen | Lutherbrunnen | [Lutherbrunnen (Ludwigshafen)](https://de.wikipedia.org/wiki/Lutherbrunnen_%28Ludwigshafen%29) |
-| Luxemburg | Hämmelsmarsch-Brunnen | [Hämmelsmarsch-Brunnen](https://de.wikipedia.org/wiki/H%C3%A4mmelsmarsch-Brunnen) |
+| Luxemburg | Hämmelsmarsch-Brunnen | [Hämmelsmarsch-Brunnen](https://de.wikipedia.org/wiki/H%C3%A4mmelsmarsch-Brunnen) · [Figuren](https://www.atlasobscura.com/places/hammelsmarsch-fountain) · [Becken](https://commons.wikimedia.org/wiki/File:Luxembourg,_fontaine_H%C3%A4mmelsmarsch_%28101%29.jpg) |
 | Lübeck | Timmermann-Brunnen | [Otto Timmermann](https://de.wikipedia.org/wiki/Otto_Timmermann) |
 | Lüneburg | Lunabrunnen | [Lüneburg](https://de.wikipedia.org/wiki/L%C3%BCneburg) |
-| Marseille | Fontaine du Palais Longchamp | [Palais Longchamp](https://en.wikipedia.org/wiki/Palais_Longchamp) |
+| Marseille | Fontaine du Palais Longchamp | [Palais Longchamp](https://en.wikipedia.org/wiki/Palais_Longchamp) · [Foto](https://commons.wikimedia.org/wiki/File:Marseille_Palais_Longchamp_Face_Ouest_Cascade_5.jpg) |
 | Monterrey | Fuente de Neptuno | [Fuente de Neptuno (Monterrey)](https://es.wikipedia.org/wiki/Fuente_de_Neptuno_%28Monterrey%29) |
 | Nîmes | Fontaine Pradier | [Fontaine Pradier](https://fr.wikipedia.org/wiki/Fontaine_Pradier) |
 | Orlando | Linton E. Allen Memorial Fountain | [Lake Eola Park](https://en.wikipedia.org/wiki/Lake_Eola_Park) |
-| Oslo | Vigelands Fontene | [Fontenen i Vigelandsanlegget](https://no.wikipedia.org/wiki/Fontenen_i_Vigelandsanlegget) |
+| Oslo | Vigelands Fontene | [Fontenen i Vigelandsanlegget](https://no.wikipedia.org/wiki/Fontenen_i_Vigelandsanlegget) · [Foto](https://commons.wikimedia.org/wiki/File:Vigeland_Fountain.JPG) |
 | Osnabrück | Haarmannsbrunnen | [Haarmannsbrunnen](https://de.wikipedia.org/wiki/Haarmannsbrunnen) |
-| Passau | Wittelsbacherbrunnen | [Wittelsbacherbrunnen (Passau)](https://de.wikipedia.org/wiki/Wittelsbacherbrunnen_%28Passau%29) |
+| Passau | Wittelsbacherbrunnen | [Wittelsbacherbrunnen (Passau)](https://de.wikipedia.org/wiki/Wittelsbacherbrunnen_%28Passau%29) · [Foto](https://commons.wikimedia.org/wiki/File:Wittelsbacherbrunnen_Passau.jpg) |
 | Prag | Kohlova kašna | [Kohlova kašna](https://cs.wikipedia.org/wiki/Kohlova_ka%C5%A1na) |
 | Regensburg | Justitiabrunnen am Haidplatz | [Justitiabrunnen (Regensburg)](https://de.wikipedia.org/wiki/Justitiabrunnen_%28Regensburg%29) |
 | Rotterdam | Hofpleinfontein | [Hofpleinfontein](https://nl.wikipedia.org/wiki/Hofpleinfontein) |
 | Saarbrücken | Marktbrunnen St. Johann | [St. Johanner Markt](https://de.wikipedia.org/wiki/St._Johanner_Markt) · [Foto](https://commons.wikimedia.org/wiki/File:Marktbrunnen_St._Johanner_Markt_Saarbruecken.jpg) · [Regionalverband Saarbrücken](https://www.regionalverband-saarbruecken.de/fileadmin/RVSBR/Kultur_Tourismus/Downloads/F%C3%BChrungen_Saarbr%C3%BCcker_Schloss/StengelProm_2019_EN.pdf) |
 | Schweinfurt | Rossbändiger-Brunnen | [Denkmäler und Brunnen in Schweinfurt](https://de.wikipedia.org/wiki/Denkm%C3%A4ler_und_Brunnen_in_Schweinfurt) |
-| Schwetzingen | Arionbrunnen | [Schloss Schwetzingen](https://de.wikipedia.org/wiki/Schloss_Schwetzingen) |
+| Schwetzingen | Arionbrunnen | [Schloss Schwetzingen](https://de.wikipedia.org/wiki/Schloss_Schwetzingen) · [Foto](https://commons.wikimedia.org/wiki/File:Schloss_Schwetzingen_-_Arionbrunnen_01.jpg) |
 | Stade | Fischerbrunnen | [Stade](https://de.wikipedia.org/wiki/Stade) |
 | Stavanger | Fontäne im Breiavatnet † | [Breiavatnet](https://en.wikipedia.org/wiki/Breiavatnet) |
 | Straßburg | Fontaine de Janus | [Fontaine de Janus](https://fr.wikipedia.org/wiki/Fontaine_de_Janus) |
-| Turin | Fontana Angelica | [Fontana Angelica](https://it.wikipedia.org/wiki/Fontana_Angelica) |
+| Turin | Fontana Angelica | [Fontana Angelica](https://it.wikipedia.org/wiki/Fontana_Angelica) · [Foto](https://commons.wikimedia.org/wiki/File:Torino_-_Fontana_Angelica.jpg) |
 | Turku | Harmonia | [Harmonia (veistos)](https://fi.wikipedia.org/wiki/Harmonia_%28veistos%29) |
 | Vancouver | Jubilee Fountain | [Lost Lagoon](https://en.wikipedia.org/wiki/Lost_Lagoon) |
 | Warschau | Syrenka am Altstadtmarkt | [Mermaid of Warsaw](https://en.wikipedia.org/wiki/Mermaid_of_Warsaw) |
 | Wetzlar | Eisenmarktbrunnen | [Wetzlar](https://de.wikipedia.org/wiki/Wetzlar) |
-| Worms | Siegfriedbrunnen | [Siegfriedbrunnen (Worms)](https://de.wikipedia.org/wiki/Siegfriedbrunnen_%28Worms%29) |
+| Worms | Siegfriedbrunnen | [Siegfriedbrunnen (Worms)](https://de.wikipedia.org/wiki/Siegfriedbrunnen_%28Worms%29) · [Foto](https://commons.wikimedia.org/wiki/File:Worms_Siegfriedbrunnen_01_%28fcm%29.jpg) |
 | Überlingen | Bodenseereiter | [Bodenseereiter](https://de.wikipedia.org/wiki/Bodenseereiter) |
 
 ## Erste Recherche
@@ -463,7 +463,7 @@ Diese 60 Vorbilder ersetzen frühere freie Entwürfe. In Amman ist das Nymphäum
 | Bad Vilbel | Friedrich-Karl-Sprudel | [Bad Vilbel](https://de.wikipedia.org/wiki/Bad_Vilbel) |
 | Barcelona | Font Màgica | [Magic Fountain of Montjuïc](https://en.wikipedia.org/wiki/Magic_Fountain_of_Montju%C3%AFc) |
 | Basel | Fasnachtsbrunnen | [Fasnachts-Brunnen](https://de.wikipedia.org/wiki/Fasnachts-Brunnen) |
-| Bayreuth | Markgrafenbrunnen | [Markgrafenbrunnen](https://de.wikipedia.org/wiki/Markgrafenbrunnen) |
+| Bayreuth | Markgrafenbrunnen | [Markgrafenbrunnen](https://de.wikipedia.org/wiki/Markgrafenbrunnen) · [Foto](https://commons.wikimedia.org/wiki/File:Markgrafenbrunnen_Bayreuth_1.jpg) |
 | Bensheim | Georg am Markt | [Marktplatz (Bensheim)](https://de.wikipedia.org/wiki/Marktplatz_%28Bensheim%29) |
 | Berchtesgaden | Löwe am Marktbrunnen | [Bglwiki](https://bgl.wiki/bgl/Marktbrunnen_Berchtesgaden) · [Foto](https://commons.wikimedia.org/wiki/File:Berchtesgaden,_Marktbrunnen,_8.jpeg) · [Wappenlöwe](https://commons.wikimedia.org/wiki/File:WLM_2017_L%C3%B6we_des_Markbrunnens_Berchtesgaden.jpg) |
 | Bremen | Neptun am Domshof | [Neptunbrunnen (Bremen)](https://de.wikipedia.org/wiki/Neptunbrunnen_%28Bremen%29) |
@@ -501,7 +501,7 @@ Diese 60 Vorbilder ersetzen frühere freie Entwürfe. In Amman ist das Nymphäum
 | Monaco | Fontaine de la place d’Armes | [Place d’Armes](https://commons.wikimedia.org/wiki/File:The_Fountain,_Place_d%60Armes,_Monaco_-_panoramio.jpg) |
 | Montpellier | Les Trois Grâces | [Fontaine des Trois Grâces (Montpellier)](https://fr.wikipedia.org/wiki/Fontaine_des_Trois_Gr%C3%A2ces_%28Montpellier%29) |
 | New York City | Bethesda Fountain | [Bethesda Terrace and Fountain](https://en.wikipedia.org/wiki/Bethesda_Terrace_and_Fountain) |
-| Nizza | Fontaine du Soleil | [Place Masséna](https://fr.wikipedia.org/wiki/Place_Mass%C3%A9na) |
+| Nizza | Fontaine du Soleil | [Place Masséna](https://fr.wikipedia.org/wiki/Place_Mass%C3%A9na) · [Foto](https://commons.wikimedia.org/wiki/File:Fountain_at_the_Mass%C3%A9na_Square_in_Nice_%288842121856%29.jpg) · [mit Apollo](https://hekint.org/2025/04/17/the-mythology-of-the-sun-fountain-in-nice-france/) |
 | Palermo | Fontana Pretoria | [Fontana Pretoria](https://en.wikipedia.org/wiki/Fontana_Pretoria) |
 | Paris | Wallace-Brunnen | [Wallace-Brunnen](https://de.wikipedia.org/wiki/Wallace-Brunnen) |
 | Portland | Keller Fountain | [Keller Fountain Park](https://en.wikipedia.org/wiki/Keller_Fountain_Park) |
@@ -511,11 +511,11 @@ Diese 60 Vorbilder ersetzen frühere freie Entwürfe. In Amman ist das Nymphäum
 | San Francisco | Vaillancourt Fountain | [Vaillancourt Fountain](https://en.wikipedia.org/wiki/Vaillancourt_Fountain) |
 | Santa Monica | Trinkbrunnen am Pier | [Santa Monica Daily Press mit Foto von Brandon Wise](https://smdp.com/news/brief-new-fountain-fills-bottles/) |
 | Seattle | International Fountain | [International Fountain](https://en.wikipedia.org/wiki/International_Fountain) |
-| Stockholm | Sergelfontänen | [Sergels torg](https://sv.wikipedia.org/wiki/Sergels_torg) |
+| Stockholm | Sergelfontänen | [Sergels torg](https://sv.wikipedia.org/wiki/Sergels_torg) · [Foto](https://commons.wikimedia.org/wiki/File:Sergels_torg.jpg) |
 | Trier | Petrusbrunnen | [Petrusbrunnen (Trier)](https://de.wikipedia.org/wiki/Petrusbrunnen_%28Trier%29) |
 | Valencia | Fuente del Turia | [Plaza de la Virgen (Valencia)](https://es.wikipedia.org/wiki/Plaza_de_la_Virgen_%28Valencia%29) |
 | Vatikanstadt | Madernos Brunnen | [Fountains of St. Peter's Square](https://en.wikipedia.org/wiki/Fountains_of_St._Peter's_Square) |
-| Weimar | Fontäne am Belvedere | [Große Fontäne (Belvedere Weimar)](https://de.wikipedia.org/wiki/Gro%C3%9Fe_Font%C3%A4ne_%28Belvedere_Weimar%29) |
+| Weimar | Fontäne am Belvedere | [Große Fontäne (Belvedere Weimar)](https://de.wikipedia.org/wiki/Gro%C3%9Fe_Font%C3%A4ne_%28Belvedere_Weimar%29) · [Foto](https://commons.wikimedia.org/wiki/File:Weimar_-_2016-09-22_-_Belvedere,_gro%C3%9Fe_Font%C3%A4ne_%28008%29.jpg) |
 | Wilhelmshaven | Wasserspiel am Theaterplatz | [Theaterplatz](https://commons.wikimedia.org/wiki/File:Gro%C3%9Fer_Springbrunnen_auf_dem_Theaterplatz.jpg) |
 | Wuppertal | Jubiläumsbrunnen | [Jubiläumsbrunnen (Wuppertal)](https://de.wikipedia.org/wiki/Jubil%C3%A4umsbrunnen_%28Wuppertal%29) |
 | Würzburg | Frankoniabrunnen | [Frankoniabrunnen](https://de.wikipedia.org/wiki/Frankoniabrunnen) |
@@ -535,17 +535,17 @@ Bei diesen Orten gab es schon vor der ersten Recherche einen benannten Brunnen. 
 - [Chicago · Buckingham Fountain](https://en.wikipedia.org/wiki/Buckingham_Fountain)
 - [Frankfurt am Main · Gerechtigkeitsbrunnen (Frankfurt am Main)](https://de.wikipedia.org/wiki/Gerechtigkeitsbrunnen_%28Frankfurt_am_Main%29)
 - [Genf · Jet d’eau](https://de.wikipedia.org/wiki/Jet_d%E2%80%99eau)
-- Hanau · [Architektur-Bildarchiv, Marktbrunnen](https://www.architektur-bildarchiv.de/image/Marktbrunnen-Hanau-28518.html)
+- Hanau · [Architektur-Bildarchiv, Marktbrunnen](https://www.architektur-bildarchiv.de/image/Marktbrunnen-Hanau-28518.html) · [Foto](https://commons.wikimedia.org/wiki/File:Hanau-Neustadt_-_Marktbrunnen_SW.png)
 - Kassel · [Stadt Kassel, Kaskaden](https://www.kassel.de/buerger/kunst_und_kultur/parks_und_gaerten/wilhelmshoehe/wasserspiele/station-2-kaskaden.php) · [Herkules](https://de.wikipedia.org/wiki/Herkules_%28Kassel%29)
 - [Kopenhagen · Gefion Fountain](https://en.wikipedia.org/wiki/Gefion_Fountain)
 - [Köln · Heinzelmännchenbrunnen](https://de.wikipedia.org/wiki/Heinzelm%C3%A4nnchenbrunnen)
 - [Mainz · Marktbrunnen (Mainz)](https://de.wikipedia.org/wiki/Marktbrunnen_%28Mainz%29)
 - [München · Fischbrunnen (München)](https://de.wikipedia.org/wiki/Fischbrunnen_%28M%C3%BCnchen%29)
 - [Nürnberg · Schöner Brunnen (Nürnberg)](https://de.wikipedia.org/wiki/Sch%C3%B6ner_Brunnen_%28N%C3%BCrnberg%29)
-- [Rom · Trevi Fountain](https://en.wikipedia.org/wiki/Trevi_Fountain)
-- [Salzburg · Residenzbrunnen](https://en.wikipedia.org/wiki/Residenzbrunnen)
+- [Rom · Trevi Fountain](https://en.wikipedia.org/wiki/Trevi_Fountain) · [Foto](https://commons.wikimedia.org/wiki/File:Fuente_de_Trevi,_Roma,_Italia,_2022-09-15,_DD_02.jpg)
+- [Salzburg · Residenzbrunnen](https://en.wikipedia.org/wiki/Residenzbrunnen) · [Foto](https://commons.wikimedia.org/wiki/File:Residenzbrunnen_at_Residenzplatz,_Salzburg_%28Ank_Kumar,_Infosys_Limited%29_04.jpg)
 - [Stuttgart · Galateabrunnen (Stuttgart)](https://de.wikipedia.org/wiki/Galateabrunnen_%28Stuttgart%29)
-- [Valletta · Tritons’ Fountain](https://en.wikipedia.org/wiki/Tritons%E2%80%99_Fountain)
+- [Valletta · Tritons’ Fountain](https://en.wikipedia.org/wiki/Tritons%E2%80%99_Fountain) · [Foto](https://commons.wikimedia.org/wiki/File:Fuente_del_Trit%C3%B3n,_La_Valeta,_isla_de_Malta,_Malta,_2021-08-25,_DD_179.jpg)
 - [Wien · Hochstrahlbrunnen](https://de.wikipedia.org/wiki/Hochstrahlbrunnen)
 - [Wiesbaden · Kochbrunnen](https://de.wikipedia.org/wiki/Kochbrunnen)
 

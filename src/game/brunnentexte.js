@@ -273,8 +273,8 @@ export const ECHT = {
   },
   'Bad Windsheim': {
     mega: ['Kaiser Karl, guten Tag!', 'Hallo, Schöner Brunnen am Weinmarkt!'],
-    chat: ['Die Kugeln am Gitter!'],
-    omi: ['Ein Kaiser über acht Ecken. Die Kugeln am Rand glänzen zwischen den Gitterstäben.'],
+    chat: ['Das Gitter hat lauter Rauten!'],
+    omi: ['Der Kaiser steht hoch auf der glatten Säule. Um das Becken läuft ein Gitter aus Rauten.'],
     fakt: 'Am Bad Windsheimer Weinmarkt steht seit 1904 eine Kopie der Figur Karls VI.',
   },
   'Baden-Baden': {
@@ -350,9 +350,9 @@ export const ECHT = {
     fakt: 'Davos hat dem Skifahren auch einen Brunnen mit dem Namen Skistürze gewidmet.',
   },
   'Dreieich': {
-    mega: ['Immer der Spirale nach!', 'Hallo, Schneckenbrunnen in Buchschlag!'],
-    chat: ['Die Treppe rollt sich ein 🐌'],
-    omi: ['Stufe für Stufe geht es in einer Spirale bergab. Am Rand liegen kleine Mosaiksteine.'],
+    mega: ['Die Schnecke hat Vorfahrt!', 'Hallo, Schneckenbrunnen in Buchschlag!'],
+    chat: ['Eine Schnecke aus Metall 🐌'],
+    omi: ['Lauter blaue und grüne Steinchen. Das Wasser läuft von einem Becken ins nächste.'],
     fakt: 'Bernd Rosenheim entwarf den Schneckenbrunnen mit seinen Wasserterrassen für Dreieich-Buchschlag.',
   },
   'Eckernförde': {
@@ -404,9 +404,9 @@ export const ECHT = {
     fakt: 'Im Zentrum des Kurparks in Bad Meinberg stand schon ab 1768 ein Brunnenhaus. Das erste war achteckig.',
   },
   'Idstein': {
-    mega: ['Wer guckt denn da?', 'Hallo, Laufbrunnen in Heftrich!'],
-    chat: ['Der Kopf ist der Wasserhahn 🦁'],
-    omi: ['Oben eine kleine Pyramide, darunter der Tierkopf. Der Trog ist ein langes Rechteck.'],
+    mega: ['Wasser marsch in Heftrich!', 'Hallo, Laufbrunnen in Heftrich!'],
+    chat: ['Der Brunnen trägt einen Spitzhut 😄'],
+    omi: ['Oben ein spitzes Dach, darunter das Rohr. Vorn am Trog zähle ich drei verzierte Felder.'],
     fakt: 'In der Wilhelmstraße in Idstein-Heftrich ersetzte ein Betontrog den alten Trog aus Gusseisen.',
   },
   'Jakobsbad': {
@@ -632,9 +632,9 @@ export const ECHT = {
     fakt: 'Die 2004 eröffnete Fontäne im achteckigen See von Bergen hat 21 Düsen und 36 Scheinwerfer.',
   },
   'Bielefeld': {
-    mega: ['Post für Merkur!', 'Hallo, Merkurbrunnen!'],
-    chat: ['Der Helm hat Flügel!'],
-    omi: ['Der Götterbote trägt Flügel am Helm. So kommt er schneller durch die Stadt als wir.'],
+    mega: ['Merkur hebt ab!', 'Hallo, Merkurbrunnen!'],
+    chat: ['Der fliegt ja auf einem Ring 😮'],
+    omi: ['Der Götterbote liegt waagerecht in der Luft. Ich bekomme schon vom Zusehen Rücken.'],
     fakt: 'Der Merkurbrunnen zog vom Alten Markt auf den Bunnemannplatz um.',
   },
   'Bochum': {
@@ -652,7 +652,7 @@ export const ECHT = {
   'Buxtehude': {
     mega: ['Ich bin schon da!', 'Hallo, Has’-und-Igel-Brunnen!'],
     chat: ['Der Igel gewinnt schon wieder 🦔'],
-    omi: ['Der Hase spitzt die Ohren. Der kleine Igel ist schon am Ziel und wartet.'],
+    omi: ['Der Hase fliegt über den Acker. An jedem Ende wartet ein Igel und ist schon da.'],
     fakt: 'Fritz Fleer gestaltete den Has’-und-Igel-Brunnen in Buxtehude 1968.',
   },
   'Chemnitz': {
@@ -664,7 +664,7 @@ export const ECHT = {
   'Cochem': {
     mega: ['Hallo an der Mosel!', 'Hallo, Martinsbrunnen am Markt!'],
     chat: ['Martin teilt seinen Mantel'],
-    omi: ['Der Reiter beugt sich zum Mann am Boden. Das ist die Geschichte vom geteilten Mantel.'],
+    omi: ['Das Pferd steht auf den Hinterbeinen. Martin teilt trotzdem in Ruhe seinen Mantel.'],
     fakt: 'Die Bronzefigur des heiligen Martin vor dem Cochemer Rathaus stammt von 1935.',
   },
   'Céret': {
@@ -711,8 +711,8 @@ export const ECHT = {
   },
   'Gera': {
     mega: ['Hallo, Löwenbändiger!', 'Hallo, Simsonbrunnen!'],
-    chat: ['Oben sitzt noch ein Löwe 🦁'],
-    omi: ['Die Mähne gehört dem Löwen, die Locken darüber gehören Simson.'],
+    chat: ['Der Löwe spuckt im hohen Bogen 🦁'],
+    omi: ['Simson hält den Löwen fest. Das Wasser schießt dem Löwen vor Schreck aus dem Maul.'],
     fakt: 'Der Simsonbrunnen stand früher in einer Ecke des Geraer Markts. Erst 1823 rückte er in die Mitte.',
   },
   'Graz': {
@@ -748,7 +748,7 @@ export const ECHT = {
   'Karlsruhe': {
     mega: ['Hoheit, guten Tag!', 'Hallo, Großherzog-Ludwig-Brunnen!'],
     chat: ['Ludwig hat den Logenplatz'],
-    omi: ['Über der breiten Schale begrüßt uns der Großherzog. Ich winke mit dem Scheibenwischer.'],
+    omi: ['Vier Löwenköpfe spucken Wasser. Ganz oben grüßt der Großherzog, und ich winke zurück.'],
     fakt: 'Der Brunnen mit dem Standbild des Großherzogs steht im Süden des Karlsruher Marktplatzes.',
   },
   'Katowice': {
@@ -759,8 +759,8 @@ export const ECHT = {
   },
   'Krakau': {
     mega: ['Hallo, junger Gelehrter!', 'Hallo, Studzienka Żaka!'],
-    chat: ['Der Student hat Lesestoff dabei 📚'],
-    omi: ['Der junge Mann hält sein Buch dicht an sich. Die Seiten sollen wohl trocken bleiben.'],
+    chat: ['Der hockt da oben ganz bequem 😮'],
+    omi: ['Der Bursche verschränkt die Arme und schaut herunter. Der hat Zeit, der Student.'],
     fakt: 'Die Figur am Marienplatz in Krakau geht auf ein Detail am Altar von Veit Stoß zurück.',
   },
   'Kuopio': {
@@ -777,8 +777,8 @@ export const ECHT = {
   },
   'Langen': {
     mega: ['Vier Rohre, volle Kraft!', 'Hallo, Vierröhrenbrunnen!'],
-    chat: ['Ein Tierkopf pro Röhre'],
-    omi: ['Vier Köpfe am Brunnenstock, vier Rohre und weiter oben der hessische Löwe.'],
+    chat: ['Die Rohre sind ja riesig lang 😮'],
+    omi: ['Vier lange Rohre, vier Wappen und ganz oben ein Löwe. Der passt auf das Wasser auf.'],
     fakt: 'Der Langener Sandsteinbrunnen von 1553 war der Endpunkt einer hölzernen Wasserleitung.',
   },
   'Lissabon': {
@@ -856,7 +856,7 @@ export const ECHT = {
   'Passau': {
     mega: ['Grüße an drei Flüsse!', 'Hallo, Wittelsbacherbrunnen!'],
     chat: ['Die kleinen Engel unter Maria 👼'],
-    omi: ['Über den drei kleinen Engeln steht Maria. Die Delfine bleiben eine Etage tiefer.'],
+    omi: ['Über den drei kleinen Engeln steht Maria. Zu ihren Füßen läuft die große Schale über.'],
     fakt: 'Der Brunnenschmuck am Passauer Residenzplatz erinnert an Donau, Inn und Ilz.',
   },
   'Prag': {
@@ -916,7 +916,7 @@ export const ECHT = {
   'Turin': {
     mega: ['Buongiorno, Torino!', 'Hallo, Fontana Angelica!'],
     chat: ['Alle vier Jahreszeiten auf einmal'],
-    omi: ['Vier Figuren am Wasser. Die beiden in der Mitte machen es sich im Liegen bequem.'],
+    omi: ['Zwei Riesen gießen von oben. Die beiden Damen am Rand bleiben zum Glück trocken.'],
     fakt: 'Die Fontana Angelica von Giovanni Riva zeigt die vier Jahreszeiten.',
   },
   'Turku': {
@@ -945,8 +945,8 @@ export const ECHT = {
   },
   'Worms': {
     mega: ['Siegfried, Schwert hoch!', 'Hallo, Siegfriedbrunnen!'],
-    chat: ['Das Dach hat sieben Seiten!'],
-    omi: ['Ich habe zweimal gezählt. Sieben Stützen tragen die Kuppel unter Siegfried.'],
+    chat: ['Sogar das Becken hat sieben Ecken!'],
+    omi: ['Ich habe zweimal gezählt. Unten sieben Bögen, oben sieben Rippen und ein Siegfried.'],
     fakt: 'Vor dem Haus zur Münze erinnert der siebeneckige Brunnen an Siegfried den Drachentöter.',
   },
   'Überlingen': {
@@ -1323,8 +1323,8 @@ export const ECHT = {
   },
   Weimar: {
     mega: ['Grüße nach Belvedere!', 'Hallo Weimar!'],
-    chat: ['Das kleine Becken davor 😍'],
-    omi: ['Im kleinen Becken vorn sammelt sich, was oben über den Rand läuft.'],
+    chat: ['Ein Strahl bis in den Himmel 😍'],
+    omi: ['Ein kleiner Felsen, ein einziger Strahl. Mehr braucht ein Teich nicht zum Angeben.'],
     fakt: 'Der Schirmteich liefert den Wasserdruck für die Große Fontäne im Park Belvedere.',
   },
   'Frankfurt am Main': {
@@ -1425,7 +1425,7 @@ export const ECHT = {
   },
   Salzburg: {
     mega: ['Servus Salzburg! BrunnenTV!', 'Residenzbrunnen, servus!'],
-    chat: ['Servus! 🇦🇹', 'Vier Pferde rund um die Schale! 🐴', 'BrunnenTV ist ein seriöses Format 🧐'],
+    chat: ['Servus! 🇦🇹', 'Vier Pferde springen aus dem Felsen! 🐴', 'BrunnenTV ist ein seriöses Format 🧐'],
     omi: ['Der Residenzbrunnen ist einer der größten Barockbrunnen nördlich der Alpen.'],
     fakt: 'Der Residenzbrunnen gilt als größter Barockbrunnen nördlich der Alpen 🐴',
   },
