@@ -41,8 +41,8 @@ export const FARBWETTEN = [
   farbwette('weiss', 11, 2), farbwette('blau', 12, 2), farbwette('orange', 10, 2),
 ];
 export const DILLICH = [
-  wette(1, 1, 'rot', 1, 'Ist der nächste gezogene Kaugummi ein roter?', 'Ein roter Kaugummi'),
-  wette(3, 15, null, 1, 'Ist unter fünfzehn Ziehungen mindestens ein Scambetrug dabei?', 'Ein Scambetrug in fünfzehn Zügen'),
+  wette(1, 1, 'rot', 1, 'Ist der nächste Kaugummi ein roter?', 'Ein roter Kaugummi'),
+  wette(3, 15, null, 1, 'Kommt bei fünfzehn Ziehungen mindestens einmal nichts heraus? Das wäre Scambetrug.', 'Ein Scambetrug in fünfzehn Zügen'),
   wette(4, 20, 'weiss', 5, 'Sind unter zwanzig Ziehungen mindestens fünf weiße Kaugummis dabei?', 'Fünf weiße Kaugummis'),
 ];
 export const KG_WETTEN = [...FARBWETTEN, ...DILLICH];

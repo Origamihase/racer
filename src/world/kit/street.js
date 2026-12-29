@@ -14,6 +14,13 @@ import { messedrache } from './messedrache.js';
 import { ortsstuecke } from './ortsstuecke.js';
 import { ortsstuecke2 } from './ortsstuecke-2.js';
 import { ortsstuecke3 } from './ortsstuecke-3.js';
+import { ortsstuecke4 } from './ortsstuecke-4.js';
+import { ortsstueckeNorden } from './ortsstuecke-norden.js';
+import { ortsstueckeUebersee } from './ortsstuecke-uebersee.js';
+import { ortsstueckeSueden } from './ortsstuecke-sueden.js';
+import { ortsstueckeNordwest } from './ortsstuecke-nordwest.js';
+import { ortsstueckeSuedwest } from './ortsstuecke-suedwest.js';
+import { fein, ring as reif, schlaufe } from './feinbau.js';
 import { platzkatze } from './platzkatze.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
@@ -752,28 +759,57 @@ prop('bench', 'seat', (b) => {
 });
 // Beim Bänkezählen in Berlin fragte der Chat nach dem Sofa hinten links (21.01.2017, sczCF5oOubM?t=5018).
 // Sitzhöhe und Grundfläche der Holzbank, zwei Polster und eine geknöpfte Lehne.
-prop('benchSofa', 'seat', (b) => {
+prop('benchSofa', 'seat', fein((b) => {
   const { F } = b;
   const nah = b.lod === 0;
   const stoff = mix(PAL.red, PAL.marine, 0.24);
   const kissen = mix(stoff, 0xffbaa1, 0.18);
+  const naht = mix(stoff, PAL.ink, 0.35);
   function polsterTeil(x, y, z, w, h, d, r, farbe) {
     if (!nah) return F.box(x, y, z, w, h, d, farbe);
     F.rbox(x, y, z, w, h, d, r, farbe, {
-      prof: [[0.035, 0], [0, 0.04], [0, h - 0.045], [0.035, h]], ks: [0.72, 0.92, 1, 1.08], seg: 2, bottom: true,
+      prof: [[0.03, 0], [0.008, 0.012], [0, 0.04], [0, h - 0.05], [0.01, h - 0.018], [0.035, h]], ks: [0.72, 0.86, 0.95, 1, 1.05, 1.08], seg: 4, bottom: true,
     });
   }
   // Unter den Knien endet das Polster 15 cm vor der Hüfte. Die Füße haben darunter Platz zum Baumeln.
   polsterTeil(0, 0.12, -0.11, 1.94, 0.22, 0.46, 0.08, stoff);
   polsterTeil(0, 0.3, -0.27, 1.86, 0.65, 0.155, 0.07, stoff);
   for (const s of [-1, 1]) {
-    polsterTeil(s * 0.875, 0.26, -0.064, 0.245, 0.415, 0.48, 0.115, stoff);
+    polsterTeil(s * 0.875, 0.26, -0.064, nah ? 0.19 : 0.245, nah ? 0.36 : 0.415, 0.48, nah ? 0.05 : 0.115, stoff);
     polsterTeil(s * 0.38, 0.325, -0.025, 0.755, 0.15, 0.35, 0.06, kissen);
-    for (const z of [-0.25, 0.055]) F.box(s * 0.83, 0, z, 0.1, 0.14, 0.1, PAL.walnut);
-    if (nah) for (const x of [0.18, 0.54]) F.ball(s * x, 0.73, -0.19, 0.024, PAL.brass, { ws: 6, hs: 4, sz: 0.4 });
+    if (!nah) {
+      for (const z of [-0.25, 0.055]) F.box(s * 0.83, 0, z, 0.1, 0.14, 0.1, PAL.walnut);
+      continue;
+    }
+    // gerollte Armlehnen, vorn ein Knopf in der Mitte; gedrechselte Füße
+    F.rod([s * 0.875, 0.6, -0.3], [s * 0.875, 0.6, 0.178], 0.115, stoff, { seg: 20, caps: true });
+    reif(F, s * 0.875, 0.6, 0.176, 0.103, 0.011, naht, 12);
+    F.ball(s * 0.875, 0.6, 0.18, 0.024, PAL.brass, { ws: 8, hs: 4, sz: 0.5 });
+    for (const z of [-0.25, 0.055]) F.lathe(s * 0.83, 0, z, [[0.032, 0], [0.05, 0.03], [0.034, 0.055], [0.062, 0.1], [0.062, 0.14]], PAL.walnut, { seg: 10 });
+    // Keder rings um beide Kanten des Sitzkissens
+    for (const y of [0.352, 0.452]) {
+      const [hx, hz, q] = [0.374, 0.167, 0.055];
+      const p = [];
+      for (const [ex, ez, w0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i < 4; i++) {
+        const w = (w0 + i / 3) * (Math.PI / 2);
+        p.push([s * 0.38 + ex * (hx - q) + q * Math.cos(w), y, -0.025 + ez * (hz - q) + q * Math.sin(w)]);
+      }
+      schlaufe(F, p, 0.0075, naht, 5);
+    }
+  }
+  // die Lehne ist in Rauten geheftet: oben vier Knöpfe, unten versetzt fünf, dazwischen Falten
+  if (nah) {
+    const reihe = (n, y) => Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * 0.35, y]);
+    const [oben, mitte] = [reihe(4, 0.8), reihe(5, 0.6)];
+    for (const [x, y] of [...oben, ...mitte]) if (Math.abs(x) < 0.75) F.ball(x, y, -0.19, 0.022, PAL.brass, { ws: 8, hs: 4, sz: 0.45 });
+    for (const [x, y] of oben) {
+      F.rod([x, y, -0.194], [x, 0.93, -0.196], 0.006, naht, { seg: 5, caps: true });
+      for (const [u, v] of mitte) if (Math.abs(u - x) < 0.2) F.rod([x, y, -0.194], [u, v, -0.194], 0.006, naht, { seg: 5, caps: true });
+    }
+    F.rod([-0.9, 0.905, -0.2], [0.9, 0.905, -0.2], 0.008, naht, { seg: 6, caps: true });
   }
   return { w: 2.0, d: 0.7, h: 0.95, fleck: [2.3, 1.05] };
-});
+}));
 prop('benchPark', 'seat', (b) => {
   const { F } = b;
   const w = 1.8;
@@ -923,11 +959,7 @@ prop('phoneBox', 'small', (b) => phoneBooth(b, false), { tints: [PAL.signYellow]
 prop('phoneBoxRed', 'small', (b) => phoneBooth(b, true), { tints: [0xd23a2c] });
 
 // --- Grün ---------------------------------------------------------------------------------------------------------
-prop('schirmstaender', 'small', schirmstaender);
-prop('platzkatze', 'small', platzkatze);
-prop('hundeplatz', 'small', hundeplatz);
-prop('messedrache', 'small', messedrache);
-for (const [name, bau] of Object.entries({ ...ortsstuecke, ...ortsstuecke2, ...ortsstuecke3 })) prop(name, 'small', bau);
+for (const [name, bau] of Object.entries({ schirmstaender, platzkatze, hundeplatz, messedrache, ...ortsstuecke, ...ortsstuecke2, ...ortsstuecke3, ...ortsstuecke4, ...ortsstueckeNorden, ...ortsstueckeUebersee, ...ortsstueckeSueden, ...ortsstueckeNordwest, ...ortsstueckeSuedwest })) prop(name, 'small', fein(bau));
 prop('flowerTub', 'green', (b) => {
   tub(b, 0, 0, 0, 0.5);
   return { w: 1.1, d: 1.1, h: 1.0, fleck: [1.45, 1.45] };

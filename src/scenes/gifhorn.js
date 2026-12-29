@@ -72,7 +72,7 @@ export const GIFHORN_SHOTS = {
   wartet: {
     pos: [KX + 1.15, 1.58, 0.5], look: [KX - 0.1, 1.32, KZ], fov: 46, quer: 50, tafel: true, hin: [-0.05, 0, -0.04], hoch: { look: [KX - 0.1, 1.4, KZ] },
     // Bleibt neben der Tafel nur ein niedriger Streifen (631 × 362), schaut sie höher, sonst säße er halb unter dem Chat
-    imQuerformat: (F) => F.left === 0 && F.bottom - F.top > 48 && F.bottom - F.top < 180 && { look: [KX - 0.1, 1.42, KZ] },
+    imQuerformat: (F) => F.left === 0 && F.bottom - F.top > 48 && F.bottom - F.top < 180 && { look: [KX - 0.1, 1.45, KZ] },
   },
   kundin: { pos: [-2.75, 1.5, 4.0], look: [-2.95, 1.22, 0.95], fov: 44, felder: 48, hin: [-0.05, 0, -0.2], licht: VOR_DEM_DACH, hoch: { pos: [-0.5, 1.62, 3.5], look: [-3.05, 1.2, 0.95], quer: 40 } },
   geht: { pos: [-2.55, 1.42, 2.75], look: [-4.05, 1.13, 0.95], fov: 42, quer: 38, hin: [0.1, 0, 0.12], licht: VOR_DEM_DACH },

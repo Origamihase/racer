@@ -46,6 +46,7 @@ const ERLAUBT = [
   ['src/world/kit/figur.js', 'Object.entries(lod === 3 ? TEILE_WEIT : TEILE)) {', 'Körperteile einer Figur beim Bau (feste Tabelle): Wirft eins, fehlt die Figur ganz – ein Fehler beim Aufbau, keine Warteschlange'],
   ['src/world/kit/figur.js', 'for (const teil of look.hut ? H.hut : H.teile) teil(N, K, nah);', 'Teile einer Frisur beim Bau (feste Tabelle): wie die Körperteile'],
   ['src/world/kit/leben.js', 'for (const T of netze) T.at.position.onUpload(() =>', 'meldet je Netz einen Hörer bei three.js an (onUpload der Geometrie) – hier wird kein Rückruf gerufen'],
+  ['src/world/kit/ortsstuecke-sueden.js', 'for (const [i, was] of inhalt.entries()) {', 'Speisen in den Fächern des Automaten beim Bau (feste Tabelle im selben Baustein): wie die Körperteile einer Figur'],
   ['src/map/navroute.js', 'const P = [pen.x, pen.y]; tries[t](P);', 'Versuche einer Wegrechnung (eigene Funktionen, der Reihe nach probiert) – keine Rückrufe anderer'],
   ['src/map/navroute.js', 'const P = [x0, y0]; tries[t](P);', 'Versuche einer Wegrechnung (eigene Funktionen, der Reihe nach probiert) – keine Rückrufe anderer'],
   ['src/map/navroute.js', 'const Q = [pen.x, pen.y]; tries[t](Q);', 'Versuche einer Wegrechnung (eigene Funktionen, der Reihe nach probiert) – keine Rückrufe anderer'],

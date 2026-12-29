@@ -143,6 +143,9 @@ export class Bodenfarbe {
     this.laub = 1; // so viele Laubbäume tragen hier Blätter
     this.frisch = 0; // so jung sind die Blätter
     this.summe = new Float64Array(15);
+    this.alt = this.summe; // das Mittel im Bild, bevor der Weg im Umkreis zuletzt ein anderer wurde
+    this.ab = -Infinity; // dort war das
+    this.s = NaN; // so weit war der Wagen im letzten Bild
   }
 
   /** Gegend bei s auf dem Weg trip.cur; vor dem Anfang und hinter dem Ende gilt sein erster und letzter Abschnitt. */
@@ -161,15 +164,45 @@ export class Bodenfarbe {
     return gegendBei(base, Math.min(Math.max(s, sec.s0), sec.s1) - base.s0);
   }
 
-  /** Einmal je Bild: Wagen bei s auf der Fahrt trip. Nur vom Ort abhängig, nicht vom Tempo. */
+  /**
+   * Einmal je Bild: Wagen bei s auf der Fahrt trip. Nur vom Ort abhängig, nicht vom Tempo. Ändert sich unterwegs der Weg (eine
+   * Abfahrt, ein neues Ziel, hinten fällt Straße weg), sind andere Stellen im Umkreis: Die alte Farbe geht auf WEITE Metern in
+   * die neue über, statt in einem Bild umzuspringen.
+   */
   update(trip, s) {
     // Nach einem Startortwechsel kann der neue Weg dieselbe Versionsnummer haben.
+    let vorher = null;
     if (trip.cur !== this.weg || trip.version !== this.version || this.kalender !== this.tag) {
+      const weiter = this.kalender === this.tag && Math.abs(s - this.s) < TAKT && (trip.cur === this.weg || !!trip.cur.fork);
+      if (weiter) vorher = { stellen: this.stellen, summe: this.summe.slice() };
+      else this.ab = -Infinity;
       this.weg = trip.cur;
       this.version = trip.version;
       this.tag = this.kalender;
-      this.stellen.clear();
+      this.stellen = new Map();
     }
+    this.s = s;
+    const S = this.mische(trip, s);
+    if (vorher && [...vorher.stellen].some(([k, { key, laub, frisch }]) => {
+      const st = this.stellen.get(k);
+      return st && (st.key !== key || st.laub !== laub || st.frisch !== frisch);
+    })) {
+      this.alt = vorher.summe;
+      this.ab = s;
+    }
+    const weg = Math.abs(s - this.ab) / WEITE;
+    if (weg < 1) for (let i = 0; i < 15; i++) S[i] += (0.5 + 0.5 * Math.cos(Math.PI * weg)) * (this.alt[i] - S[i]);
+    this.ziel.set(S[0], S[1], S[2], S[3], S[4], S[5], S[6], S[7], S[8]);
+    [this.gruen, this.laub, this.frisch] = [S[9], S[13], S[14]];
+    // Rasen und Laub der Bausteine bringen ihre Farbe mit (kit/): Sie werden um so viel anders wie die Wiese seit dem Sommer
+    const { farbe } = this.jetzt();
+    const [r, g, b] = farbe.map((v, i) => v / S[10 + i]);
+    naturUniforms.uWiese.value.set(r, g, b, Math.max(Math.abs(r - 1), Math.abs(g - 1), Math.abs(b - 1)) > 0.02 ? farbe[0] / farbe[1] : 0);
+    naturUniforms.uLaub.value.fromArray(JUNG).sub(EINS).multiplyScalar(this.frisch).add(EINS);
+  }
+
+  /** Mittel aller Stellen um s, die nahen zählen am meisten: Matrix, Bewuchs, Farbe im Sommer, Laub und junges Laub. */
+  mische(trip, s) {
     const S = this.summe.fill(0);
     const k0 = Math.ceil((s - WEITE) / TAKT);
     const k1 = Math.floor((s + WEITE) / TAKT);
@@ -194,13 +227,7 @@ export class Bodenfarbe {
       summe += w;
     }
     for (let i = 0; i < 15; i++) S[i] /= summe;
-    this.ziel.set(S[0], S[1], S[2], S[3], S[4], S[5], S[6], S[7], S[8]);
-    [this.gruen, this.laub, this.frisch] = [S[9], S[13], S[14]];
-    // Rasen und Laub der Bausteine bringen ihre Farbe mit (kit/): Sie werden um so viel anders wie die Wiese seit dem Sommer
-    const { farbe } = this.jetzt();
-    const [r, g, b] = farbe.map((v, i) => v / S[10 + i]);
-    naturUniforms.uWiese.value.set(r, g, b, Math.max(Math.abs(r - 1), Math.abs(g - 1), Math.abs(b - 1)) > 0.02 ? farbe[0] / farbe[1] : 0);
-    naturUniforms.uLaub.value.fromArray(JUNG).sub(EINS).multiplyScalar(this.frisch).add(EINS);
+    return S;
   }
 
   /** Die Farbe am Wagen für die Hügel am Horizont (sky.js setSkyline): ihr Ton, der Bewuchs und die Wiese der Kachel. */

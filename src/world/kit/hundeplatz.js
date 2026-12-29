@@ -1,15 +1,19 @@
 // Beim Wiedersehen in Gifhorn entdeckt Adam einen Parkplatz für Hunde (10.05.2018, hwIbo9D8WAI?t=1555).
 // Die kleine Parkbucht, die Pfote und der Wassernapf sind unsere Darstellung davon.
 import { PAL } from './citycore.js';
+import { weicheBahn } from './feinbau.js';
 
 function pfote(b, farbe) {
   // Der Ballen besteht aus zwei Hälften mit einer kleinen Kerbe unten. Vier leicht gespreizte Zehen.
   const rand = [[0, -0.162], [0.105, -0.185], [0.15, -0.164], [0.164, -0.112], [0.148, -0.066], [0.06, 0.02], [0, 0.038]];
-  const links = rand.map(([x, y]) => [-x, y, 0]);
-  b.G.poly(links.reverse(), farbe);
-  b.G.poly(rand.map(([x, y]) => [x, y, 0]), farbe);
+  const weich = b.lod ? rand : weicheBahn(rand, 4);
+  const links = weich.map(([x, y]) => [-x, y, 0]);
+  // Fächer um einen Punkt in der Mitte: Die Kerbe unten bleibt, auch wenn der Rand rund ist
+  const faecher = (p) => p.slice(1).forEach((q, i) => b.G.tri([0, -0.07, 0], p[i], q, farbe));
+  faecher(links.reverse());
+  faecher(weich.map(([x, y]) => [x, y, 0]));
   for (const s of [-1, 1]) {
-    const zehe = () => b.G.disc(0, 0, 0, 0.052, farbe, { seg: 10 });
+    const zehe = () => b.G.disc(0, 0, 0, 0.052, farbe, { seg: b.lod ? 10 : 18 });
     b.xf([0.07 * s, 0.13, 0], [0, 0, -0.16 * s], [1, 1.5, 1], zehe);
     b.xf([0.175 * s, 0.038, 0], [0, 0, -0.52 * s], [1, 1.3, 1], zehe);
   }

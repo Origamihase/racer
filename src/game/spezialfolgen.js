@@ -77,10 +77,10 @@ export const STICKSTOFF = {
   name: 'BrunnenTV Spezial: Brunnen ohne Wasser',
   icon: '🧪',
   gruss: ['Ein Brunnen ohne Wasser!', 'Heute: Stickstoff statt Wasser!'],
-  omi: ['Ein Brunnen ohne Wasser, und das sieht trotzdem so aus. Oh, vorbei.', 'Stickstoff statt Wasser. Schön, solange es dampft. Oh, vorbei.'],
+  omi: ['Das war Stickstoff. Ein Brunnen ohne Wasser, und er sieht trotzdem so aus. Oh, vorbei.', 'Stickstoff statt Wasser. Schön, solange es dampft. Oh, vorbei.'],
   chat: ['STICKSTOFF 🧪', 'Wo hat er den Stickstoff her?! 😂', 'Labor-Vibes 🧪'],
   // nach dem Nebel
-  chatNach: ['Oh, vorbei 😢', 'So wie mit Anneliese 😂', 'Vorbei! 😭'],
+  chatNach: ['Oh, vorbei 😢', 'Der schönste Nebel, und schon vorbei 😂', 'Vorbei! 😭'],
   // nur an Brunnen, die heute leer sind (tv.zustand, Herrn Schönnbruns Suche), so oft. Nicht an einem, der nur aus
   // ist: Dessen Becken steht voll Wasser, und „Ein Brunnen ohne Wasser“ wäre falsch (Michael, 17.12.2026, Bild aus
   // Haidt: „aber er hat doch Wasser“). Die Chance ist dafür höher als früher (0,4 an aus oder leer).
@@ -159,7 +159,7 @@ export const SPRACHEN = [
     name: 'Luxemburgische Version',
     gruss: ['Das ist eine schöne Bure, der Luxemburgische!', 'Willkommen! Eine schöne Bure hier!'],
     omi: ['Luxemburgisch-Versuch beendet. Mini Adams Fazit: „Ich weiß nichts, keine Sprache.“'],
-    chat: ['Ich weiß nichts, keine Sprache 😂', 'Bure?! 😂', 'Luxemburgisch, Stufe eins 😂', 'Moien! 🇱🇺'],
+    chat: ['Ich weiß nichts, keine Sprache 😂', 'Bure heißt wohl Brunnen 😂', 'Luxemburgisch, Stufe eins 😂', 'Moien! 🇱🇺'],
   },
   {
     key: 'niederlande',

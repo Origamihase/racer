@@ -4,7 +4,7 @@ import { STONE, IRON, spout, figureAt } from './brunnen-formen.js';
 import { becken, kreis, figur, sockel, bogen } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
 import { tub, moss } from './parts.js';
-import { krone, wiese } from './blumen.js';
+import { wiese } from './blumen.js';
 import { RINDE } from '../../curve.js';
 
 const { PI } = Math;
@@ -32,21 +32,7 @@ function wand(b, { motiv: m }) {
     b.at(1.59, 0, 0, -PI / 2, () => spout(b, 0, 0.21, 1.61, 0.83, { len: 0.51 }));
     return [0.83, 2.61];
   }
-  if (m === 'wald' || m === 'frosch') {
-    const frog = m === 'frosch';
-    trog(b, 0, 0.54, frog ? 2.42 : 3.79, 1.32, y);
-    mauer(b, -0.49, 2.21, 1.77, 5, 3);
-    for (const k of [-1, 1]) {
-      b.at(k * 1.37, 0, -0.062, k * 0.85, () => mauer(b, 0, 1.38, 1.21, 4, 2));
-      krone(b, [[k * 1.54, 1.14, -0.71, 0.63]]);
-    }
-    if (frog) {
-      b.xf([0, 1.07, -0.28], [-PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.61, 0.138, STONE, { a0: -PI / 2, a1: PI / 2 }));
-      figureAt(b, 0, 0.96, -0.16, 0, 0.49);
-    }
-    z = -0.23;
-    lauf = 1.13;
-  } else if (m === 'pingler' || m === 'wemb') {
+  if (m === 'pingler' || m === 'wemb') {
     becken(b, r, y, 0, 0.74, 0.33);
     if (m === 'pingler') {
       F.rbox(0, 0.17, -0.97, 1.91, 2.88, 0.49, 0.13, STONE);

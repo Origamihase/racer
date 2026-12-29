@@ -10,7 +10,7 @@ import {
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET, upgradeStufen,
 } from '../data.js';
 import { berufFor } from '../data-berufe.js';
-import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
+import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock, hashString } from '../util.js';
 import { zufallKeim, folge } from '../zufall.js';
 import { Player } from './player.js';
 import { FRIST } from './frist.js';
@@ -39,6 +39,7 @@ import { Marktkauf } from './marktkauf.js';
 import { Baustelle, BAUSTELLE } from './baustelle.js';
 import { BAU_LEN } from '../world/baustelle-plan.js';
 import { Verkehrsmuster } from './muster.js';
+import { GELESEN_MAX, SPUR } from '../save.js';
 import { startMemory, stempelStream, rekordMemory, GEDAECHTNIS } from './gedaechtnis.js';
 import { Akku } from './akku.js';
 import { Studio, ANSAGE } from './studio.js';
@@ -97,6 +98,15 @@ export const FOLGE_ANHALTEN = 3;
  */
 const CHAT_ALT = 0.4;
 const CHAT_EBEN = 14;
+/** Das Merkmal einer Chatzeile im Spielstand (save.gelesen): SPUR Zeichen, einmal berechnet. */
+const spuren = new Map();
+const spur = (line) => {
+  let m = spuren.get(line);
+  if (m === undefined) spuren.set(line, m = (hashString(line) % 36 ** SPUR).toString(36).padStart(SPUR, '0'));
+  return m;
+};
+/** Die Sätze aus dem Anteil CHAT_ALT, der am längsten zurückliegt (wann: als wievielter der Satz kam). */
+const aelteste = (saetze, wann) => saetze.sort((a, b) => wann(a) - wann(b)).slice(0, Math.ceil(saetze.length * CHAT_ALT));
 /** Eine Randbemerkung zu einem Betrag (nebenbei) kommt frühestens nach so vielen Sekunden wieder. */
 const NEBENBEI_RUHE = 900;
 /**
@@ -426,6 +436,8 @@ export class Game {
     // welcher Satz als wievielter aus einem Vorrat kam (chatLine)
     this.chatWann = new Map();
     this.chatNr = 0;
+    // … und was in den Streams davor im Chat stand, das älteste zuerst (save.gelesen): Merkmal → als wievielter
+    this.chatFrueher = new Map(((save.gelesen || '').match(new RegExp(`.{${SPUR}}`, 'g')) || []).map((m, i) => [m, i]));
     // Welche Zeile der Chat aus einem Vorrat nimmt, würfelt sein eigener Zufall: So verschiebt eine neue Zeile in
     // data-chat.js nicht alles, was danach im Stream geschieht (Prüfstände; Michaels Wunsch nach 5000 Zeilen, 08.12.)
     this.chatRnd = folge(((this.stammSeed ?? this.streamT) ^ 0xc4a7) >>> 0);
@@ -803,9 +815,11 @@ export class Game {
   /**
    * Eine Zeile aus dem Vorrat. Jeder Satz kommt einmal dran, bevor sich einer wiederholt, und danach einer von denen, die
    * am längsten nicht im Chat standen – zweimal derselbe Satz untereinander sähe nach einem Fehler aus. Kurze Rufe („F“)
-   * dürfen sich häufen, die merkt sich der Chat nicht.
+   * dürfen sich häufen, die merkt sich der Chat nicht. Was in den letzten Streams schon dran war, wartet, solange der
+   * Vorrat etwas anderes hat (save.gelesen).
    * (22.12.2026: Vorher merkte er sich nur die letzten 14 Sätze. Von rund 440 Randbemerkungen in einer Stunde waren nur
-   * rund 300 verschieden, einzelne kamen bis zu sechsmal.)
+   * rund 300 verschieden, einzelne kamen bis zu sechsmal. 29.12.2026: Jeder Stream begann ohne Gedächtnis. Wer zwei zu
+   * zwölf Minuten hintereinander spielte, las im zweiten jeden vierten Satz noch einmal, bei über 4000 im Vorrat.)
    */
   chatLine(pool, ruhe = 0) {
     // (nur Sätze, die gerade stimmen: FACTS. Danach zählt der Satz, wie er im Chat steht: Derselbe kann in zwei Vorräten
@@ -823,17 +837,32 @@ export class Game {
       const saetze = fits.filter((l) => l.length > 3 && !(ruhe && this.chatNr - wann.get(l) < ruhe));
       if (!saetze.length) return '';
       let dran = saetze.filter((l) => !wann.has(l));
-      if (!dran.length) {
-        dran = saetze.sort((a, b) => wann.get(a) - wann.get(b)).slice(0, Math.ceil(saetze.length * CHAT_ALT));
+      if (dran.length) {
+        const alt = this.chatFrueher;
+        const neu = alt.size ? dran.filter((l) => !alt.has(spur(l))) : dran;
+        dran = neu.length ? neu : aelteste(dran, (l) => alt.get(spur(l)));
+      } else {
+        dran = aelteste(saetze, (l) => wann.get(l));
         // (keiner der letzten 14 Sätze, solange ein anderer passt)
         const frisch = dran.filter((l) => !this.eben(l));
         if (frisch.length) dran = frisch;
       }
       line = dran[Math.floor(rnd() * dran.length)];
       wann.set(line, ++this.chatNr);
+      this.merkeZeile(spur(line));
     }
     // (auch die Stadt eines Grußes würfelt der Zufall des Chats: fillTemplate fände sonst eine Lücke und würfelte selbst)
     return line.replace(/\{city\}/g, () => CHAT_CITIES[Math.floor(rnd() * CHAT_CITIES.length)]);
+  }
+
+  /** Eine Zeile steht im Chat: Ihr Merkmal m kommt ans Ende von save.gelesen (wie Durchsagen.merke). */
+  merkeZeile(m) {
+    if (!this.save) return;
+    const alt = this.save.gelesen || '';
+    // (in Schritten von SPUR suchen: Dieselben vier Zeichen können auch über einer Grenze stehen)
+    let i = alt.indexOf(m);
+    while (i % SPUR > 0) i = alt.indexOf(m, i + 1);
+    this.save.gelesen = ((i < 0 ? alt : alt.slice(0, i) + alt.slice(i + SPUR)) + m).slice(-GELESEN_MAX * SPUR);
   }
 
   /** Stand der Satz eben erst im Chat, unter den letzten CHAT_EBEN, die er aus einem Vorrat nahm? */

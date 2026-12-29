@@ -11,7 +11,7 @@
 //
 // Die Grafik rechnet die CPU (SwiftShader): ein Bild von 640 × 360 dauert rund eine Sekunde. Bilder deshalb klein
 // halten und zählen.
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import { PNG } from 'pngjs';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -26,6 +26,15 @@ export const DOCS = join(HIER, '..', '..', 'docs');
 /** Vor dem ersten Script der Seite: fester Zufall und eine Uhr, die sich anhalten lässt (window.__UHR.halt()). */
 function vorab([keim, datum]) {
   let a = keim >>> 0;
+  // (neu geladen, neuLaden: ein anderer Zufall. Mit demselben bekäme der Tab dieselbe Kennung wie vor dem Laden, main/tabs.js,
+  // und hielte den Zwischenstand des alten Streams für seinen eigenen, statt ihn zu buchen)
+  try {
+    const mal = Number(sessionStorage.getItem('__geladen') || 0);
+    sessionStorage.setItem('__geladen', mal + 1);
+    a = (a + mal * 7919) >>> 0;
+  } catch {
+    /* ohne Speicher immer derselbe */
+  }
   // gezählt (welt-probe: zufall.json, der Bilderbogen vergleicht die Zahl mit main); was in ohneWurf (src/util.js)
   // entsteht, zieht aus einer eigenen Folge und zählt nicht
   window.__ZUFALL = 0;
@@ -106,13 +115,15 @@ function vorab([keim, datum]) {
  * Bild anders), fahrt (false: am Titel stehen bleiben), ton (false: stumm), datum (die feste Uhr der Seite in ms, sonst
  * der 29.11.2026, 12 Uhr UTC: ein Sommer-Stream – die Szenen-Probe stellt den Dezember ein, für Frost und Eis), punkte
  * (false: die Probe sucht kaputte Bildpunkte selbst; sonst steht jeder, den bild() findet, unter den Fehlern der Seite),
- * beimLaden (zusätzliche Funktion im Browser vor dem ersten Script, etwa für die Grafikgrenzen der Welt-Probe).
+ * beimLaden (zusätzliche Funktion im Browser vor dem ersten Script, etwa für die Grafikgrenzen der Welt-Probe), handy (mit
+ * Touch, wie auf dem Handy), browser ('webkit': die Technik von Safari, sonst Chromium), ohneNetz (true: keine Anfrage ins
+ * Internet – sonst hörte eine Probe stundenlang bei echten Radiosendern zu).
  */
 export async function oeffne(opt = {}) {
   const { docs = DOCS } = opt;
   const index = join(resolve(docs), 'index.html');
   if (!existsSync(join(resolve(docs), 'game.js'))) throw new Error(`${join(docs, 'game.js')} fehlt: zuerst „npm run build“`);
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  const browser = opt.browser === 'webkit' ? await webkit.launch() : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
   try {
     return await spielseite(browser, index, opt);
   } catch (e) {
@@ -125,10 +136,12 @@ export async function oeffne(opt = {}) {
 
 async function spielseite(browser, index, opt) {
   const { keim = 1, breite = 640, hoehe = 360, hud = false, fahrt = true, datum = Date.UTC(2026, 10, 29, 12), punkte = true } = opt;
-  const page = await (await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 1 })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 1, ...(opt.handy ? { hasTouch: true, isMobile: true } : {}) })).newPage();
   const fehler = [];
   let bilder = 0;
-  page.on('pageerror', (e) => fehler.push(`Seitenfehler: ${e.message}`));
+  if (opt.ohneNetz) await page.route(/^https?:/, (weg) => weg.abort());
+  // („ResizeObserver loop …“ meldet WebKit als Fehler, obwohl nichts kaputt ist: safari-probe.mjs)
+  page.on('pageerror', (e) => /ResizeObserver loop/.test(e.message) || fehler.push(`Seitenfehler: ${e.message}`));
   // (auch Warnungen der Grafik: WebGL und three.js melden ihre Fehler so – lib/konsole.mjs)
   page.on('console', (m) => {
     if (zeigtFehler(m)) fehler.push(`Konsole: ${m.text()}`);
@@ -249,6 +262,11 @@ async function spielseite(browser, index, opt) {
       return ev(([f, a]) => {
         __MA.camHook = f ? ((g) => (c, m) => g(c, m, a))(new Function(`return (${f})`)()) : null;
       }, [fn ? fn.toString() : null, arg]);
+    },
+    /** Die Seite neu laden, bis der Titel wieder steht (der Spielstand bleibt). */
+    async neuLaden() {
+      await page.reload({ waitUntil: 'commit', timeout: 90_000 });
+      await page.waitForFunction(() => window.__MA && __MA.state === 'title' && performance.getEntriesByName('ma:frame').length, null, { timeout: 120_000, polling: 250 });
     },
     async zu() {
       await browser.close();

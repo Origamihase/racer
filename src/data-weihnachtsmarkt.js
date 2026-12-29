@@ -224,88 +224,126 @@ export const MARKT_KAUF = [
 // Drei Sätze, die Adam zu Mitleidskäufen gesagt hat und die an jeden Stand passen, auch an die Läden (data-platzladen.js)
 export const GESCHAEFT = 'Ich würde gerne diesen Mitleidskauf hier machen.'; // y5eaT0EBdb0 2:19
 export const SCHLIMMER = 'Also es gab schon mal schlimmere Mitleidskäufe, finde ich.'; // 3-VHUGBulVs 2:45
-export const STAND = '… ich kann nie von so einem Stand weggehen, ohne was zu kaufen.'; // scseaZ5VoeQ 4:54
+export const STAND = 'Ich kann nie von so einem Stand weggehen, ohne was zu kaufen.'; // scseaZ5VoeQ 4:54
 /**
  * Der Einkauf als Szene (der Besitzer am 22.12.2026: „In dieser Szene steht Mini Adam wieder auf einer Kiste und führt
  * einen Mitleidskauf durch.“; game/marktkauf.js): was dabei gesprochen wird, je Einkauf in data-funde.js (EINKAEUFE, laden
- * 'weihnachtsmarkt', sein Text t). Jeder Satz ist wirklich so gefallen, meist an dem Stand, an dem Adam genau das gekauft
- * hat. rede: vor dem Kauf, je Satz wer ('adam' oder 'stand': die Leute dort) und was. Mini Adam redet dabei mit den Leuten am
- * Stand und sieht sie an, die Kamera zeigt beide. Hat er den Satz im Video zu den Zuschauern gesagt, steht dahinter 'chat',
- * dann schaut er in die Kamera (scenes/marktkauf.js). dazu: Mini Adam, wenn er es in die Kamera hält, das gilt immer den
- * Zuschauern. Das Gespräch davor ist dann vorbei: Diesen Satz versteht man allein mit dem, was man sieht, und ein Witz, der das
- * Gespräch braucht, gehört ganz in rede (der Eigentümer, 28.12.2026, zu „Ich dachte, das wäre genau andersrum“: „Ich versteh
- * den Spruch ohne Kontext nicht“). Die Zuschauer duzt er (der Eigentümer, 24.12.2026: „Adam duzt natürlich“); am Stand hat er
- * oft gesiezt, solche Sätze gehören in rede, ohne 'chat'. „…“ steht, wo der echte Satz weitergeht (eine Marke, ein halber
- * Satz). ding: was er in der Hand hat (models/mitbringsel.js). Was der Chat dazu schreibt (c in EINKAEUFE), wiederholt keinen dieser Sätze.
+ * 'weihnachtsmarkt', sein Text t).
+ *
+ * rede: vor dem Kauf, je Satz wer ('adam' oder 'stand': die Leute dort) und was. Da ist die Ware schon ausgesucht und liegt vor
+ * ihm: Niemand sucht sie, fragt, ob es sie gibt, bestellt etwas anderes oder überlegt noch. Ein Satz antwortet auf den davor (der
+ * Eigentümer, 29.12.2026, zum Elch, den Mini Adam nach der Wahl noch suchte: „extrem hölzern und ziemlich sinnbefreit“). Mini
+ * Adam redet mit den Leuten am Stand und sieht sie an, die Kamera zeigt beide. Sagt er den Satz den Zuschauern, steht
+ * dahinter 'chat', dann schaut er in die Kamera (scenes/marktkauf.js).
+ *
+ * dazu: Mini Adam, wenn er es in die Kamera hält, das gilt immer den Zuschauern. Das Gespräch davor ist dann vorbei: Diesen
+ * Satz versteht man allein mit dem, was man sieht, und ein Witz, der das Gespräch braucht, gehört ganz in rede (der Eigentümer,
+ * 28.12.2026, zu „Ich dachte, das wäre genau andersrum“: „Ich versteh den Spruch ohne Kontext nicht“).
+ *
+ * Woher die Sätze sind (der Eigentümer, 29.12.2026: „Nutze das Wissensarchiv, setze aber kein Wissen vorraus“, „Finde den
+ * Sweetspot zwischen Zitat/Meme und 'unsinnig und/oder hölzern'“): Mini Adam sagt, was Adam an einem Stand oder in einem Laden
+ * gesagt hat, die Stelle steht darüber. Füllwörter, halbe Sätze und Marken fallen weg, damit man es beim ersten Hören
+ * versteht. Die Leute am Stand antworten mit dem, was dort gesagt wurde, oder mit einem kurzen Alltagssatz: dem Preis (wie in
+ * EINKAEUFE), einer Rückfrage, einem Ja. Mehr wird ihnen nicht in den Mund gelegt.
+ *
+ * Die Zuschauer duzt er (der Eigentümer, 24.12.2026: „Adam duzt natürlich“); am Stand hat er oft gesiezt, solche Sätze gehören
+ * in rede, ohne 'chat'. ding: was er in der Hand hat (models/mitbringsel.js). Was der Chat dazu schreibt (c in EINKAEUFE, oder
+ * hier, wenn jene Zeile nicht mehr passt), wiederholt keinen dieser Sätze.
  */
 export const MARKT_SZENE = {
-  // rJJsTw6PGz8 4:21
-  'einen kleinen Stern': { ding: 'stern', rede: [['adam', 'Ist das der günstigste?'], ['stand', 'Nein, wir haben die kleinen, 3 Euro.']], dazu: SCHLIMMER },
+  // rJJsTw6PGz8 4:15, 4:23; WR8rOduG4tA 14:39
+  'einen kleinen Stern': {
+    ding: 'stern', rede: [['adam', 'Ich brauche dringend einen Stern.'], ['stand', 'Den kleinen? Drei Euro.'], ['adam', 'Nehme ich. Sehen Sie ihn als gekauft an.']], dazu: SCHLIMMER,
+  },
   // rJJsTw6PGz8 5:53
   'einen Kinderpunsch': {
     ding: 'punsch', rede: [['adam', 'Ich hätte gerne einmal Punsch, alkoholfrei.'], ['stand', 'Kinderpunsch.'], ['adam', 'Ach so, das heißt der Kinderpunsch.']], dazu: STAND,
   },
-  // rJJsTw6PGz8 10:30, 10:43; empfohlen hat er sie in nDh92KoOLdU 3:07:31
+  // WR8rOduG4tA 14:25, 14:33 (vor einem anderen Becher); Ku4PjFMt8CM 10:26; empfohlen hat er sie in nDh92KoOLdU 3:07:31
   'eine Schokobanane': {
-    ding: 'schokobanane', rede: [['adam', 'Verfügen Sie über sogenannte Ladenhüter?'], ['adam', 'Haben Sie so eine Banane einfach mit Schokoüberzug?']],
-    dazu: '… Schokobanane kann ich übrigens empfehlen, auch echt cool.',
+    ding: 'schokobanane', rede: [['adam', 'Dann würde ich das mal nehmen. Und was ist, wenn es nicht schmeckt?'], ['stand', 'Geschmäcker sind verschieden.']],
+    dazu: 'Schokobanane kann ich übrigens empfehlen, auch echt cool.',
   },
-  // rJJsTw6PGz8 4:09 (damals noch mit „Leute“ am Ende, die Zuseher heißen im Spiel aber Partypeople), 12:20
-  'ein hässliches Schild': { ding: 'schild', rede: [['adam', 'Ein Stand für Mitleidskäufe.', 'chat']], dazu: 'Das ist schon sehr primitiv, das gefällt mir schon sehr gut.' },
-  // ynuKJTaPL-g 0:58, 1:00, 1:07
+  // rJJsTw6PGz8 11:59, 12:20; WR8rOduG4tA 14:39
+  'ein hässliches Schild': {
+    ding: 'schild', rede: [['adam', 'Ich glaube nicht, dass hier wirklich großer Umsatz ist.', 'chat'], ['adam', 'Nehme ich. Sehen Sie es als gekauft an.']],
+    dazu: 'Das ist schon sehr primitiv, das gefällt mir schon sehr gut.',
+  },
+  // ynuKJTaPL-g 1:02, 1:10, 1:07; der Preis: 1:19
   'zehn Zimtsterne': {
-    ding: 'zimtsterne', rede: [['adam', 'Was sind die leckersten Kekse, die Sie haben?'], ['stand', '… natürlich die Zimtsterne.']],
-    dazu: 'Anscheinend ist das ein bisschen teurer, als ich dachte, ehrlich gesagt.',
+    ding: 'zimtsterne', rede: [['adam', 'Oh, die würde ich käuflich erwerben.'], ['stand', 'Zehn Euro.'], ['adam', 'Jetzt muss ich erst mal klarkommen.']],
+    dazu: 'Das ist ein bisschen teurer, als ich dachte, ehrlich gesagt.',
   },
-  // ynuKJTaPL-g 7:28 (auf dem Schild: 2,50 €), 7:43
-  'einen Teekerzenhalter': { ding: 'teekerze', rede: [['adam', 'Hier hab ich zum Beispiel einen schönen Teekerzenhalter für zwei fünfzig.', 'chat']], dazu: 'Typisch weihnachtlicher Artikel auf jeden Fall.' },
+  // ynuKJTaPL-g 7:34, 7:38, 7:43; c: 7:28 (auf dem Schild: 2,50 €)
+  'einen Teekerzenhalter': {
+    ding: 'teekerze', rede: [['adam', 'Das ist so mit Korken?'], ['stand', 'Ja, das ist mit Korken.'], ['adam', 'Ja, das ist cool.']], dazu: 'Typisch weihnachtlicher Artikel auf jeden Fall.',
+    c: 'Für 2,50 € am Stand entdeckt: „… einen schönen Teekerzenhalter“ 🕯️🍾',
+  },
   // ynuKJTaPL-g 10:53, 7:25
-  'drei Schokobananen': { ding: 'schokobananen', rede: [['adam', 'Drei Schokobananen hätte ich gerne.']], dazu: 'Wir fördern die Wirtschaft hier.' },
-  // f5Xm8FcgHcM 6:03, 6:34 (die Schnitzeljagd in Magdeburg)
+  'drei Schokobananen': {
+    ding: 'schokobananen', rede: [['adam', 'Drei Schokobananen hätte ich gerne.'], ['stand', 'Alle drei für dich?'], ['adam', 'Ja.']], dazu: 'Wir fördern die Wirtschaft hier.',
+  },
+  // KFcfbK3_UnU 14:58, 15:12, 15:00, 15:10; Rk8wBt3yK2A 19:30 (dort war es eine Schüssel mit Rentier)
   'einen Elch': {
-    ding: 'elch', rede: [['adam', 'Ich suche den Elch. Hat jemand den Elch gesehen?']], dazu: 'Ich habe den Elch gefunden, das macht mich sehr froh.',
+    ding: 'elch', rede: [['adam', 'Was kostet denn hier so ein Elch?'], ['stand', 'Fünfzehn.'], ['adam', 'Okay, Deal.']], dazu: 'Der Elch gefällt mir gut. Den nehme ich für mich zu Hause.',
   },
-  // KFcfbK3_UnU 16:41: Wer das Quiz gewonnen hatte, wollte nur ein kleines Herz („Ich bin ein kleiner Mensch“). Adam fand, kleine
-  // Menschen brauchen gerade große. dazu: EDj1s8gKIN8 41:41
+  // EDj1s8gKIN8 39:35, 39:44, 39:47, 41:41
   'ein Lebkuchenherz': {
-    ding: 'herz', rede: [['adam', 'Kleine Menschen brauchen kleine Lebkuchenherzen?'], ['stand', 'Ja.'], ['adam', 'Ich dachte, das wäre genau andersrum.']],
-    dazu: 'Also, ich habe dieses Herz ja auch selbst gekauft.',
+    ding: 'herz', rede: [['adam', 'Das nehme ich.'], ['stand', 'Soll ich einpacken oder geht es so?'], ['adam', 'Haben Sie eine Tüte? Ich schäme mich ein bisschen dafür.']],
+    dazu: 'Also, ich habe dieses Herz ja auch selbst gekauft.', c: 'Wer sich sein Lebkuchenherz selbst kauft, kriegt wenigstens das richtige ❤️😂',
   },
-  // KFcfbK3_UnU 17:25, 18:00, 17:57
+  // KFcfbK3_UnU 17:52, 17:55, 18:00, 17:57
   'etwas zum Umklappen': {
-    ding: 'wende', rede: [['adam', 'Bleiben Sie offen, bleiben Sie offen. Wir kommen mit Umsatz.'], ['adam', 'Okay, dann nehmen wir den.']],
+    ding: 'wende', rede: [['adam', 'Und die andere Seite?'], ['stand', 'Das ist zum Umklappen.'], ['adam', 'Ah, so. Okay, dann nehmen wir den.']],
     dazu: 'Da kannst du immer deine Stimmung visualisieren, damit jeder Bescheid weiß.',
   },
-  // aW3LTbZewEs 8:36, 8:39
-  'ein schwarzes Schaf': { ding: 'schaf', rede: [['adam', '… lass uns auf Krampf noch irgendwas kaufen, was zwei Euro kostet.', 'chat']], dazu: 'Hier, das schwarze Schaf der Familie.' },
-  // aW3LTbZewEs 7:45, 8:20
+  // aW3LTbZewEs 8:36, 8:15, 8:39
+  'ein schwarzes Schaf': {
+    ding: 'schaf', rede: [['adam', 'Was kostet das?'], ['stand', 'Zwei Euro.'], ['adam', 'Da kann man wirklich nichts sagen. Dann nehme ich das.']], dazu: 'Hier, das schwarze Schaf der Familie.',
+  },
+  // aW3LTbZewEs 8:20, 8:21, 8:25, 7:45
   'Kopfhörer aus Wachs': {
-    ding: 'kopfhoerer', rede: [['adam', 'Was mir auffällt: total günstig.', 'chat']], dazu: '… guck mal, wie geil.',
+    ding: 'kopfhoerer', rede: [['adam', 'Guck mal, wie geil. Kopfhörer als Wachsfigur.', 'chat'], ['stand', 'Fünf Euro.'], ['adam', 'Die nehme ich.']], dazu: 'Was mir auffällt: total günstig.',
   },
-  // aW3LTbZewEs 8:59, 9:01
+  // aW3LTbZewEs 8:50, 8:55, 9:01, 8:59
   'Croissant-Ohrringe': {
-    ding: 'croissant', rede: [['adam', 'Ich such ein progressives Geschenk.']], dazu: '… ich nehme die Croissant-Dinger.',
+    ding: 'croissant', rede: [['adam', 'Wie geil ist das denn? Ohrringe mit Croissants.'], ['stand', 'Sieben Euro.'], ['adam', 'Ja, komm, ich nehme die Croissant-Dinger.']], dazu: 'Das ist mal ein progressives Geschenk.',
   },
-  // aW3LTbZewEs 8:42, 9:17
-  'einen Weihnachtsmann': { ding: 'haekel', rede: [['adam', 'Noch mal ein bisschen Basteleien unterstützen, Chat.', 'chat']], dazu: 'Das ist wirklich einer der schönsten Weihnachtsmänner, die ich jemals …' },
-  'gebrannte Mandeln': { ding: 'mandeln', rede: [['adam', GESCHAEFT]], dazu: STAND },
-  'eine Handvoll Lose': { ding: 'lose', rede: [['adam', GESCHAEFT]], dazu: SCHLIMMER },
-  // rJJsTw6PGz8 4:09, QFg1HIviH9Q 5:55
-  'drei Würste': { ding: 'wuerste', rede: [['adam', 'Ein Stand für Mitleidskäufe.', 'chat']], dazu: 'Ich würde diese drei Würste verschenken.' },
-  // f5Xm8FcgHcM 10:24, 10:28 (am Fotoautomaten; „ich schenke Ihnen das einfach mal“, 11:04, galt den Leuten auf der Karte)
-  'eine Postkarte': { ding: 'postkarte', rede: [['adam', 'Guck mal da, wie schön, oder?', 'chat']], dazu: 'Kein Grußtext, ist mir zu teuer.' },
-  // Ku4PjFMt8CM 10:24, 10:26
-  'eine Schneekugel': { ding: 'schneekugel', rede: [['adam', 'Da weiß ich gar nicht, wo ich mich entscheiden soll.'], ['stand', 'Kommt drauf an, Geschmäcker sind verschieden.']], dazu: SCHLIMMER },
-  // nhZaoI9wXOE 12:12
+  // aW3LTbZewEs 9:27, 9:21, 9:17; c: 11:12
+  'einen Weihnachtsmann': {
+    ding: 'haekel', rede: [['adam', 'Hallo, ich will diesen.'], ['adam', 'Da ist man zufrieden, wenn der wegkommt, ne?'], ['stand', 'Ganz genau.']],
+    dazu: 'Das ist einer der schönsten Weihnachtsmänner, die ich je gesehen habe.', c: 'In Funchal hat danach auch jemand gestaunt: „Oh, wie süß. Das ist gehäkelt, oder?“ 🎅❤️',
+  },
+  // iuLY_5R3ZRc 1:37, sczCF5oOubM 20:00
+  'gebrannte Mandeln': { ding: 'mandeln', rede: [['adam', 'Dann nehme ich das. Aber ich brauche noch die Quittung.'], ['stand', 'Kein Problem.']], dazu: STAND },
+  // nDh92KoOLdU 2:26:42; Rk8wBt3yK2A 14:49, 14:54
+  'eine Handvoll Lose': { ding: 'lose', rede: [['adam', 'Ich würde gerne Lose kaufen.'], ['stand', 'Jedes Los gewinnt!'], ['adam', 'Okay, diesem Aufruf folge ich.']], dazu: SCHLIMMER },
+  // -aQL1RtnzYk 11:08, QFg1HIviH9Q 5:55
+  'drei Würste': {
+    ding: 'wuerste', rede: [['adam', 'Kann ich mit Karte bezahlen?'], ['stand', 'Oh, ja.'], ['adam', 'Dann nehme ich die drei Würste.']], dazu: 'Ich würde diese drei Würste verschenken.',
+  },
+  // f5Xm8FcgHcM 10:24, 10:28, 11:08 (am Fotoautomaten; er wollte sie den Leuten auf der Karte schenken)
+  'eine Postkarte': {
+    ding: 'postkarte', rede: [['adam', 'Guck mal da, wie schön, oder?', 'chat'], ['stand', 'Mit Grußtext?'], ['adam', 'Kein Grußtext, ist mir zu teuer.']], dazu: 'Ist vielleicht eine schöne Erinnerung.',
+  },
+  // Ku4PjFMt8CM 10:12, 10:26, 10:28, 10:16
+  'eine Schneekugel': {
+    ding: 'schneekugel', rede: [['adam', 'Das ist mal die heftigste Schneekugel!'], ['stand', 'Geschmäcker sind verschieden.'], ['adam', 'Das ist gut, sonst gäbe es ja nur einen Stand.']],
+    dazu: 'Ich habe mal überlegt, Schneekugeln zu sammeln.', c: 'Einmal schütteln, und schon haben wir weiße Weihnachten ❄️🎄',
+  },
+  // nhZaoI9wXOE 12:12, 12:14, 12:15; WR8rOduG4tA 14:33
   'Rettich-Mandeln': {
-    ding: 'rettich', rede: [['adam', GESCHAEFT]], dazu: 'Rettichgeschmack-Mandeln gibt es. Das würde mich ja mal interessieren.',
+    ding: 'rettich', rede: [['adam', 'Mit Rettichgeschmack?'], ['stand', 'Ja, Mandeln mit Rettichgeschmack.'], ['adam', 'Das würde mich interessieren.']], dazu: 'Und was ist, wenn es nicht schmeckt?',
   },
-  // 5UPO34y5bkY 20:41, 20:44, 20:45, 21:07
+  // 5UPO34y5bkY 20:41, 20:44, 20:50, 21:07 (ausverkauft war dort die Sorte mit Sahne)
   'eine Bananenwaffel': {
-    ding: 'waffel', rede: [['adam', 'Hallo, ich hätte gerne eine Waffel mit … Sahne.'], ['stand', 'Keine mehr.'], ['adam', 'Ja, nehme ich Bananen …']],
-    dazu: '… es sieht doch geil aus.',
+    ding: 'waffel', rede: [['adam', 'Ich hätte gerne eine Waffel mit Bananen und Sahne.'], ['stand', 'Sahne haben wir keine mehr.'], ['adam', 'Soll ich das an der Preisliste durchstreichen?']],
+    dazu: 'Es sieht doch geil aus.',
   },
-  'einen Waffel-Crêpe': { ding: 'crepe', rede: [['adam', GESCHAEFT]], dazu: SCHLIMMER },
+  // y5eaT0EBdb0 2:19, Hy8dqfKvJkU 4:05:25, UOBSMzpMcIM 2:30:00
+  'einen Waffel-Crêpe': {
+    ding: 'crepe', rede: [['adam', GESCHAEFT], ['stand', 'Bitte?'], ['adam', 'Einen nehme ich auf jeden Fall.']], dazu: SCHLIMMER,
+  },
 };
 
 /**

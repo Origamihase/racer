@@ -132,6 +132,9 @@ const ERZAEHLT = new Set([
   'Ja, sofort die Kamera aus und sofort alles löschen! Sie löschen jetzt alle Frequenzen!',
   'Hier sehen Sie einen Adam …, der sich gerade bereit macht für seinen 50-Meter-Sprint durch den Brunnen',
   'Ganz schön rutschig im Brunnen, empfehle ich nicht.',
+  // so fiel es im Video, im Spiel steht es kürzer oder mit einem Anlass davor (#652)
+  'Genauso unmöglich wie Sie sind', 'dass mein Herz hier definitiv an Kasse 2 hängt', 'Es wurde gerannt am Beckenrand.',
+  'Gibt es auch ein Übergabeprotokoll?', 'Guck mal, die fliegen auch nach 10 Sekunden runter.', 'lieber gar nicht', 'dass die Zuckerdose untergeht',
   // die Entwicklung im README
   'GitHub Actions', 'Pages', 'COMMON.md §9',
 ]);
