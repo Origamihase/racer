@@ -304,7 +304,7 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
     ok(new Set(zwoelf.map((v) => v.platz)).size === 12 && new Set(zwoelf.map((v) => v.company)).size === 12, `Runde ${runde}: ${new Set(zwoelf.map((v) => v.company)).size} Firmen auf zwölf Lkw`);
     for (; schritte < 40; schritte++) {
       const vorher = lkw.reduce((n, v) => n + v.trailer.material[0].map.image.texte.length, 0);
-      planenZeichnen();
+      planenZeichnen(true);
       const neu = lkw.reduce((n, v) => n + v.trailer.material[0].map.image.texte.length, 0) - vorher;
       // (Name und Spruch einer Plane, höchstens von drei Lkw geteilt – 14 Lkw auf zwölf Plätzen)
       ok(neu <= 3 * 4, `ein Schritt hat ${neu} Zeilen gezeichnet`);
@@ -394,7 +394,7 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
       const kleber = wagen.filter((v) => v.beklebt).map((v) => v.kleber.material);
       ok(!deutsch.some((f) => f.nurDeutsch && f.t && kleber.includes(folie('a', f.t, v0(lang)))), `${lang}: Ein deutscher Aufkleber klebt auf einem Pkw`);
     }
-    for (let i = 0; i < 14; i++) planenZeichnen();
+    for (let i = 0; i < 14; i++) planenZeichnen(true);
     for (const v of lkw) ok(planeIn(v, lang), `${lang}: Auf der Plane von „${v.company}“ steht der Spruch nicht in dieser Sprache`);
   };
   const v0 = (lang) => blaetter.alle.find((b) => b.sprache === lang);
@@ -422,11 +422,11 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
   for (const fremde of [0, 1]) {
     for (const v of alleWagen) v.inUse = false;
     lkw.slice(0, 12).forEach((v, i) => los(v, i < fremde ? 'fr' : 'de'));
-    for (let i = 0; i < 14; i++) planenZeichnen();
+    for (let i = 0; i < 14; i++) planenZeichnen(true);
     const davor = lkw.slice(0, 12).map(plane);
     const s4 = stand();
     for (const v of lkw.slice(12)) los(v, 'fr');
-    for (let i = 0; i < 14; i++) planenZeichnen();
+    for (let i = 0; i < 14; i++) planenZeichnen(true);
     ok(stand().every((v, i) => v - s4[i] === leer[i]), 'Für den dreizehnten Lkw entstand unterwegs etwas Neues');
     ok(lkw.slice(0, 12).every((v, i) => plane(v).every((x, j) => x === davor[i][j])), 'Der dreizehnte Lkw ändert die Plane eines anderen');
     for (const v of lkw.slice(12)) {
@@ -437,8 +437,24 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
   // … und beim nächsten Mal hat auch er wieder eine eigene
   for (const v of alleWagen) v.inUse = false;
   for (const v of [...lkw].reverse()) los(v, 'fr');
-  for (let i = 0; i < 14; i++) planenZeichnen();
+  for (let i = 0; i < 14; i++) planenZeichnen(true);
   ok(lkw.every((v) => planeIn(v, 'fr')) && new Set(lkw.map((v) => v.company)).size === 12, 'Ein Lkw mit weißer Plane bekommt keine neue');
+  // Im Verkehr (ohne sofort) wartet die erste Plane sechs Bilder, danach kommt in jedem zweiten Aufruf eine (#549): In dem
+  // Bild, in dem die Lkw dazukommen, bauen schon Straße und Schilder
+  {
+    for (const v of alleWagen) v.inUse = false;
+    for (const v of lkw.slice(0, 12)) los(v, 'de');
+    const zeilen = () => lkw.slice(0, 12).reduce((n, v) => n + v.trailer.material[0].map.image.texte.length, 0);
+    const wann = [];
+    for (let i = 0; i < 60; i++) {
+      const vorher = zeilen();
+      planenZeichnen();
+      if (zeilen() !== vorher) wann.push(i);
+    }
+    ok(wann.length === 12, `im Verkehr ${wann.length} statt 12 Planen gezeichnet`);
+    ok(wann[0] >= 12, `die erste Plane kommt schon im Aufruf ${wann[0]}`);
+    ok(wann.every((x, i) => !i || x - wann[i - 1] >= 2), `zwei Planen in aufeinanderfolgenden Aufrufen (${wann})`);
+  }
   // ein Abbruch gibt das Blatt zurück
   const halb = blattHolen('it');
   halb.next();

@@ -31,11 +31,12 @@ const WAND = { halme: 1.15, blaetter: 1.5 };
  * je Viereck viereck(ecken, farben, us, v, n) auf: vier Ecken [d, s, y] mit d, dem Abstand vom Rand der Straße, reihum so,
  * dass die Vorderseite in Richtung der Normale n = [x, y, z] zeigt (die Fahrt geht nach −z); farben (sRGB) und us
  * (Texturkoordinate quer zu den Reihen) je Ecke.
+ * kalender: der Tag der Fahrt, danach ist das Gras grün oder fahl.
  * bezug: Die Texturkoordinaten zählen von hier, um ganze Reihen zurückgezogen (bei 1000 km hatten float32-Zahlen nur noch
  * eine Achtel Reihe Auflösung); schritt, quer: so lang und so breit sind die Stücke höchstens; weit: siehe blockAb. Ist f nur
  * ein Stück eines Felds, sagt f.saat, wo das ganze beginnt: Alle Stücke haben denselben Ton.
  */
-export function feldFlaechen(f, C, a, b, { bezug = 0, schritt = 8, quer = FELD_QUER, weit = 1 }, viereck) {
+export function feldFlaechen(f, C, a, b, { bezug = 0, schritt = 8, quer = FELD_QUER, weit = 1, kalender = null }, viereck) {
   const { side, along } = f;
   const setze = (E, farben, us, v, n) => {
     // Vorderseite nach außen: Lag der Acker mit der Rückseite oben, kehrte DoubleSide die Normale nach unten, und er blieb
@@ -47,7 +48,7 @@ export function feldFlaechen(f, C, a, b, { bezug = 0, schritt = 8, quer = FELD_Q
     else viereck(E.reverse(), [...farben].reverse(), us.reverse(), v, n);
   };
   const saat = f.saat ?? f.s0;
-  const oben = ton(C.wiese ? { rgb: wiesenTon(C, f.key) } : C, saat, f.d0);
+  const oben = ton(C.wiese ? { rgb: wiesenTon(C, f.key, kalender) } : C, saat, f.d0);
   const dv = blockAb(f, C, weit);
   const teile = (von, bis, hoechstens) => {
     const n = Math.max(1, Math.ceil((bis - von) / hoechstens - 1e-9));

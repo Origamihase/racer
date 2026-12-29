@@ -3,7 +3,7 @@
 // Anlass („Grafik weiter verbessern“, 22.12.2026): Jede Anschlussstelle, jede Flussbrücke und jeder Fluss neben der Straße
 // entstand auf einen Schlag, anderthalb Kilometer vor dem Wagen, und hielt dabei das Bild 20 bis 140 ms an. Seitdem
 // entstehen sie in Teilen. Das darf man nur daran merken, dass nichts mehr stockt:
-// 1. Raten selbst, mit gestellter Uhr: je Bild so viele Teile, wie in die Zeit passen, mindestens einer, und keiner mehr,
+// 1. Raten selbst, mit gestellter Uhr: je Bild so viele Teile, wie nach dem Straßenbau in die Zeit passen, und keiner mehr,
 //    wenn sie verbraucht ist; nahe Bauten sofort ganz; steht die Uhr (Proben im Browser), alles im selben Bild; ein
 //    aufgegebener Bau baut nicht weiter, räumt auf und hält die übrigen nicht auf. Was ein Besitzer selbst einteilt (die
 //    Orte, tools/ortsraten-test.mjs), bekommt nur, was die anderen vom Bild übrig lassen.
@@ -20,7 +20,8 @@
 //    nicht. Wer mitten im Bau abräumt, räumt alles ab, und gebaut wird daran nichts mehr.
 import { leereForm } from '../src/world/kit/shapes.js';
 import { Fernnetze } from '../src/world/xxl/fernnetze.js';
-import { makeWorld, ziele, THREE } from './lib/xxlwelt.mjs';
+import { makeWorld, ziele, THREE, G } from './lib/xxlwelt.mjs';
+import { squareOf } from '../src/world/xxl/plan.js';
 import { Raten, NAH, RATE_MS } from '../src/world/xxl/raten.js';
 import { ROW } from '../src/world/rowcull.js';
 
@@ -256,6 +257,15 @@ const ok = (c, msg) => {
   ok(bild(R) === 'a4 a5' && a.offen, `zweites Bild: „${log.join(' ')}“: ein Teil, der länger dauert als die Zeit eines Bilds, geht noch, danach keiner mehr`);
   ok(bild(R) === 'a6 b0 b1' && !a.offen && !b.offen, `drittes Bild: „${log.join(' ')}“: der älteste Bau zuerst, dann der nächste`);
   ok(bild(R) === '', 'es wird weitergebaut, obwohl alles steht');
+  // Schon angefangene und neu angemeldete Bauten teilen sich den Rest mit dem Ort.
+  R.takt(2);
+  const weg = R.neu(bauen('w', [1, 1, 1]), false);
+  ok(weg.offen && log.join(' ') === 'w0 w1', 'nach zwei Millisekunden Straße bleiben nur zwei Millisekunden übrig');
+  log.length = 0;
+  R.takt(5);
+  const haus = R.neu(bauen('h', [1]), false);
+  ok(!log.length && weg.offen && haus.offen, 'nach fünf Millisekunden Straße darf auch ein neuer Bau noch nicht anfangen');
+  ok(bild(R) === 'w2 h0' && !weg.offen && !haus.offen, 'im nächsten Bild müssen die wartenden Teile in Reihenfolge drankommen');
   // nahe Bauten: alles im selben Bild, auch wenn die Zeit verbraucht ist, und ohne die anderen vorzuziehen
   R.takt();
   const c = R.neu(bauen('c', [5, 5, 5]), false);
@@ -369,11 +379,31 @@ function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
   const T = xxl.trip;
   const naechstes = ziele(keim);
   T.setTarget(naechstes(), true);
+  // Ein Straßenstück braucht in Celle schon die ganze Zeit des Bilds (#549). Auch vorher darf kein
+  // aufschiebbarer Teil dazukommen. Nahe Bauten laufen über fertig, die zählen hier nicht.
+  let strasse = 0, teileAufZeit = 0, strassenbilder = 0, doppelt = 0;
+  const { buildPiece } = xxl;
+  xxl.buildPiece = (...args) => {
+    const p = buildPiece.apply(xxl, args);
+    strasse++;
+    uhr += RATE_MS;
+    return p;
+  };
+  const { miss } = R;
+  R.miss = (bau) => {
+    teileAufZeit++;
+    miss.call(R, bau);
+  };
   const ende = W.p.s + km * 1000;
   for (let bild = 1; W.p.s < ende; bild++) {
     teile.length = 0;
     amOrt = 0;
+    strasse = teileAufZeit = 0;
     W.step(schritt, 36);
+    if (strasse) {
+      strassenbilder++;
+      if (teileAufZeit) doppelt++;
+    }
     if ((T.visited.length && T.target < 0) || bild % wechsel === 0) T.setTarget(naechstes(), true);
     for (const [art, quelle] of Object.entries(arten)) {
       for (const [key, it] of quelle.items) {
@@ -384,7 +414,81 @@ function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
   }
   Math.random = random;
   performance.now = now;
-  return { W, fertig, arten };
+  return { W, fertig, arten, strassenbilder, doppelt };
+}
+
+// In Uelzen baut die Welt das Straßenstück erneut, sobald die anschließende Landstraße feststeht (#549).
+// Den Brunnen nur einmal, in einem eigenen Bild, und spätestens an der Nahgrenze aufstellen.
+{
+  const { now } = performance;
+  let uhr = 0;
+  performance.now = () => uhr;
+  try {
+    const W = makeWorld({ traffic: false, gegen: false });
+    const X = W.xxl;
+    const R = X.raten;
+    const celle = G.places.find((p) => p.key === 'Celle');
+    const ziel = G.places.find((p) => p.key === 'Uelzen');
+    const { buildPiece, makeFountain } = X;
+    let gebaut = 0;
+    let abgebaut = 0;
+    X.buildPiece = (...args) => {
+      uhr++;
+      return buildPiece.apply(X, args);
+    };
+    X.makeFountain = (opts) => {
+      const f = makeFountain(opts);
+      if (opts.place === ziel.i) {
+        gebaut++;
+        uhr += RATE_MS;
+        const weg = f.userData.dispose;
+        f.userData.dispose = () => {
+          abgebaut++;
+          weg();
+        };
+      }
+      return f;
+    };
+    const bisZumPlatz = (ms) => {
+      R.ms = ms;
+      W.start(celle);
+      X.trip.setTarget(ziel.i, true);
+      X.advance(W.p, 2070);
+      while (W.p.s < 2400) {
+        W.step(5, 36);
+        for (const p of X.pieces.values()) {
+          if (p.sec.place !== ziel.i) continue;
+          const sq = squareOf(p.sec);
+          if (sq && p.a <= sq.s && sq.s < p.b) return p;
+        }
+      }
+      throw new Error('Das Straßenstück am Brunnen in Uelzen fehlt');
+    };
+    X.zustandCfg = { force: 'gefroren' };
+    const p = bisZumPlatz(RATE_MS);
+    ok(!p.fountain && !gebaut, 'Uelzen baut den Brunnen im Bild der Straße');
+    const zustand = X.zustandOf(p.sec);
+    W.step(5, 36);
+    const f = p.fountain;
+    ok(f && R.zeit === RATE_MS && gebaut === 1, 'Uelzen baut den Brunnen nicht in der nächsten Rate');
+    ok(f && zustand === 'gefroren' && f.userData.zustand === zustand, 'der Zustand des Brunnens ändert sich beim Bau');
+    while (W.p.s < 2600) W.step(5, 36);
+    const steht = !p.group.parent && f?.parent?.parent && X.square(p.sec)?.object === f;
+    ok(steht && gebaut === 1 && !abgebaut, 'beim neuen Nachbarn verschwindet der Brunnen oder entsteht noch einmal');
+    const leer = bisZumPlatz(0);
+    ok(abgebaut === 1 && !leer.fountain, 'der alte Brunnen bleibt oder der neue kommt zu früh');
+    W.step(leer.a - NAH - W.p.s - 1, 36);
+    ok(!leer.fountain, 'ohne Zeit beginnt der Brunnen vor der Nahgrenze');
+    W.step(1, 36);
+    ok(leer.fountain && gebaut === 2, 'an der Nahgrenze fehlt der Brunnen zwischen zwei Abgleichen');
+    bisZumPlatz(0);
+    X.reset();
+    R.ms = RATE_MS;
+    X.update(X.trip.s, X.trip.x, 0);
+    ok(gebaut === 2 && abgebaut === 2, 'nach dem Neustart kommt ein aufgegebener Brunnen nach');
+  } finally {
+    performance.now = now;
+  }
 }
 
 const KEIM = 12;
@@ -479,6 +583,8 @@ fahre(KEIM, 3, Infinity); // was es nur einmal gibt (Wasser, Schilder), entsteht
 const sofort = fahre(KEIM, KM, Infinity);
 const { n, jeBild } = mitzaehlen();
 const raten = fahre(KEIM, KM, 1, jeBild);
+ok(raten.strassenbilder > 0, 'die Fahrt prüft kein Bild mit einem neuen Straßenstück');
+ok(!raten.doppelt, `${raten.doppelt} Bilder bauen noch an der Ferne, obwohl das Straßenstück die ganze Zeit braucht`);
 const nie = mitzaehlen();
 const ohneZeit = fahre(KEIM, KM, 0, nie.jeBild);
 

@@ -38,6 +38,7 @@ import * as THREE from 'three';
 import { planenZeichnen, Vehicle } from '../../models/vehicles.js';
 import { PROFILES } from '../../game/trip.js';
 import { XXL_BEHIND, SQUARE, squareOf } from './plan.js';
+import { bogenKontakt } from './gegenbogen.js';
 import { appearScale, augenAbstand, brakeLight } from '../traffic.js';
 import { VIEW_BEHIND } from '../road.js';
 import { fahrerFuer, beschleunigung, freieFahrt } from '../fahrer.js';
@@ -152,6 +153,22 @@ export function inselBahn(q, s, x, out) {
   return out;
 }
 export const inselKruemmung = (q, x) => (6 * (x - (q.aL + SQUARE.loop / 2))) / (q.r + SQUARE.run) ** 2;
+
+// Auch das ausschwenkende Heck muss am stehenden Tesla vorbeipassen (#541). Nur der
+// Teil des Bogens in Reichweite zählt, für den gedrehten Wagen bis zur halben Diagonale.
+// Die äußere Ecke liegt höchstens |m| mal eine halbe Wagenlänge neben der Spurmitte
+// plus der halben Breite. Das Maximum von x + |m| * len / 2 auf der halben Inselbahn
+// liegt bei u (Ableitung von inselBahn), begrenzt auf den erreichbaren Abschnitt.
+function ausschlag(q, x, s, len, c) {
+  const L = q.r + SQUARE.run;
+  const d = Math.abs(s - q.s);
+  const h = (len + Math.hypot(c.len, c.w)) / 2;
+  if (d >= L + h) return -Infinity;
+  const u = (L - c.len + Math.hypot(L, c.len)) / 2;
+  const y = Math.max(d - h, Math.min(u, d + h));
+  const bahn = inselBahn(q, q.s + y, x, _bahn);
+  return bahn.x + Math.abs(bahn.m) * c.len / 2;
+}
 
 /**
  * Höchsttempo bei s vor und auf dem Bogen um die Insel q (Mitte der Gegenspur x): Bis der Platz beginnt, ist er so langsam,
@@ -336,6 +353,7 @@ export class Gegenverkehr {
     // fahren: dem Vordermann (zum Spieler hin) folgen, vor dem Spieler in der eigenen Spur bremsen
     const W = GEGEN.warten;
     const secP = this.allowed(path, sP); // (seine Gegenspur neben dem Spieler, null: Dort ist keine)
+    const insel = secP?.kind === 'stadt' ? squareOf(secP) : null;
     this.cars.sort((a, b) => a.s - b.s);
     for (let i = 0; i < this.cars.length; i++) {
       const c = this.cars[i];
@@ -368,6 +386,7 @@ export class Gegenverkehr {
         const xA = this.bahn(path, this.abschnittBei(path, secP, a), a, _bahn).x;
         const xB = this.bahn(path, this.abschnittBei(path, secP, b), b, _bahn).x;
         spur = Math.max(xA, xB);
+        if (insel) spur = Math.max(spur, ausschlag(insel, oncomingX(secP), sP, player.len, c));
       }
       const luft = player.x - player.w / 2 - (spur + c.w / 2);
       const inLane = luft < GEGEN.clear;
@@ -429,8 +448,18 @@ export class Gegenverkehr {
       const dx = c.x - player.x;
       const ds = c.s - sP;
       const half = (c.len + player.len) / 2;
-      const latOverlap = (c.w + player.w) / 2 - Math.abs(dx);
-      const lonOverlap = half - Math.abs(ds);
+      const breit = (c.w + player.w) / 2;
+      let latOverlap = breit - Math.abs(dx);
+      let lonOverlap = half - Math.abs(ds);
+      if (c.m) {
+        const nah = Math.abs(ds) < half + breit && Math.abs(dx) < half + breit;
+        const kontakt = nah && bogenKontakt(player, c, dx, ds);
+        if (!kontakt) {
+          c.hit = false;
+          continue;
+        }
+        ({ latOverlap, lonOverlap } = kontakt);
+      }
       if (latOverlap > 0.08 && lonOverlap > 0.05) {
         // von vorn: Ein Bild zuvor war er noch voraus und lag der Länge nach nicht über dem Wagen
         const before = c.sPrev - sPrev;

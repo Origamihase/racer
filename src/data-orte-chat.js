@@ -3129,7 +3129,6 @@ export const ORT_CHAT = {
     'Speyer 2025: Fan will ein Foto, zieht den Keks: „Nein, du bekommst kein Foto“ 🥠',
     'Speyer: Am Stand ist Brezel falsch geschrieben. Für Adam klar, warum da keiner kauft 🥨',
     'Speyer, 5. Januar: Adam wollte nichts Süßes mehr. Gilt erst ab chinesischem Neujahr 🧇',
-    'Adam in Speyer über den Dom: „das Einzige, also eines der vielen Sachen, die Sie haben“ ⛪😅',
     'Speyers Weihnachtsmarkt geht bis in den Januar: „ein Anwärter auf den spätesten …“ 🎄',
   ],
   'St. Goar': [

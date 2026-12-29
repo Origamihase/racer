@@ -98,7 +98,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Bällebad und bekommt Ärger mit dem Bällemeister. In **München** ist er zu Gast bei sechs Katzen, und eine davon sitzt schon auf
   seinem Stuhl. In **Fort Worth** unterschreibt er 80 Seiten Haftungsausschluss und steigt auf den mechanischen Bullen. In
   **Warstein** hebt er mit dem Heißluftballon ab und wird danach getauft. In **Speyer** verteilt er Glückskekse mit fiesen
-  Sprüchen und weiß dank Spickzettel, was in welchem steckt. Wie es weitergeht, suchst du am Rand aus. Beim nächsten Besuch
+  Sprüchen und weiß dank Spickzettel, was in welchem steckt. Auch Mrmanno86 aus dem Discord bekommt einen. Wie es weitergeht, suchst du am Rand aus. Beim nächsten Besuch
   läuft es anders. Alle anderen Orte behalten ihren Mitleidskauf.
 - **Automaten-TV:** In jedem dritten deutschen Ort steht ein Kaugummiautomat am Straßenrand. Halte daneben und drücke
   <kbd>E</kbd>. Mini Adam zieht zum Beispiel fünf Kaugummis. Ist ein roter dabei? Tippe links für Ja oder rechts für Nein
@@ -194,7 +194,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 | Scheibenwischer von Hand | X | X | 🌧️ |
 | Megafon | H | Y | 📢 |
 | Aktion (für den Mitleidskauf neben der freien Parklücke anhalten) | E | RB | 🅿️ Einparken |
-| Laden und Ladestopp planen | E oder L | RB oder LB | 🔌 Jetzt laden / Ladestopp einplanen |
+| Laden und Ladestopp planen | E oder L | RB oder LB | 🔌 Jetzt laden / Ladestopp einplanen / ✕ Abbrechen |
 | BrunnenTV unterwegs (neben einem Brunnen anhalten) | E oder B | RB | ⛲ BrunnenTV hier |
 | Kaugummiautomat | E oder K | RB | 🍬 Kaugummi ziehen |
 | Mitleidskauf: Ware aussuchen (die Aktionstaste nimmt sie) | ↑ ↓ oder W S | Steuerkreuz ↑ ↓ | Ware antippen |

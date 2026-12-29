@@ -105,7 +105,7 @@ const nichts = () => {};
 const tesla = { adam: { root: new THREE.Group() }, cabinLight: { userData: {}, target: { userData: {} } }, setWindow: nichts, seatMegaphone: nichts };
 const m = {
   xxl, traffic: null, gegen: { reset: nichts, update: () => [] }, pickups: { reset: nichts, applyShear: nichts, group: { visible: false } }, popStand: { reset: nichts },
-  scenery: { reset: nichts, invalidate: nichts }, sky: { setSkyline: nichts }, camera: new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 3000), tesla,
+  scenery: { reset: nichts, wechsel: nichts, invalidate: nichts }, sky: { setSkyline: nichts }, camera: new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 3000), tesla,
   game: { player: null, policeCar: null, clock: 600, streamT: 0, aussen: 15, running: true, dropRoadside: nichts }, state: 'drive', shownInside: true, startId: null, DEBUG: false, worldT: 0,
 };
 setSceneContext(m);

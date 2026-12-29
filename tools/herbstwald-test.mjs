@@ -32,7 +32,7 @@ assert.ok(reihen(winter).a.some(([art]) => art === 'bucheWinter'), 'Im Dezember 
 const laubholz = 'laub eiche jungeiche esche ahorn linde buche jungbuche platane erle birke moorbirke zwergbirke espe plantagenpappel weide kopfweide obst eberesche pappel laerche'.split(' ');
 for (const name of Object.keys(ART)) {
   const [art, , form] = auswahl({ [name]: 1 }, () => 0.5, winter);
-  assert.equal(form, art.t + (laubholz.includes(name) ? 'Winter' : ''), name);
+  assert.equal(form, art.t + (laubholz.includes(name) || name === 'weidenroeschen' ? 'Winter' : ''), name);
 }
 const bunt = ort(tag(10, 20));
 const gruenOrt = ort(tag(7, 15));
@@ -44,10 +44,10 @@ for (const name of Object.keys(ART)) {
   const [art, farbe, form] = auswahl({ [name]: 1 }, () => 0, bunt);
   assert.equal(art, ART[name]);
   const imJuli = auswahl({ [name]: 1 }, () => 0, gruenOrt)[1];
-  if (art.t === 'roeschen') assert.notEqual(farbe, imJuli, name);
+  if (name === 'alpenrose') assert.notEqual(farbe, imJuli, name);
   else assert.equal(farbe, imJuli, name);
   const wechsel = ['buche', 'jungbuche', 'birke', 'moorbirke', 'zwergbirke'].includes(name);
-  assert.equal(form, wechsel ? art.t + 'Herbst' : art.t, name);
+  assert.equal(form, wechsel ? art.t + 'Herbst' : name === 'weidenroeschen' ? 'roeschenWinter' : art.t, name);
 }
 
 // Im Gebirge ist die Färbung früher, am Kap im anderen Halbjahr. Zu beliebigen

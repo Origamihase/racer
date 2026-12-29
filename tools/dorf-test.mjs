@@ -41,7 +41,9 @@ const { EINGANG } = await import('../src/world/kit/dorfeingang.js');
 const { GARTEN, ZAEUNE } = await import('../src/world/kit/dorfgarten.js');
 const { KIRCHEN } = await import('../src/world/kit/dorfkirchen.js');
 const { WAND, DACHTON, DorfBau, eingangVon } = await import('../src/world/kit/dorfbau.js');
-const { DORF, FLUR, WALD, stueckKosten } = await import('../src/world/xxl/pflanzen.js');
+const { DORF: ALLE, FLUR, WALD, grundform, stueckKosten } = await import('../src/world/xxl/pflanzen.js');
+/** Jeder Bau einmal; ALLE nennt auch die Winterfassungen der Häuser mit Blumen (gartenjahr-test.mjs). */
+const DORF = Object.keys(BAUTEN);
 const { Scenery, onBridgeLand } = await import('../src/world/scenery.js');
 
 let fails = 0;
@@ -168,7 +170,7 @@ console.log(`1. ${Object.keys(GEGENDEN).length} Gegenden, ${SCHLUESSEL.length} D
   ok(!ohne.length && !zuviel.length && !fremd.length, `jede Gegend hat ihr Dorf, und alles darin gibt es (ohne: ${kurz(ohne)}; ohne Gegend: ${kurz(zuviel)}; unbekannt: ${kurz(fremd)})`);
   const uebrig = [...DORF.filter((n) => !da.has(n)), ...Object.keys(D.FORMEN).filter((f) => !SCHLUESSEL.some((k) => f in D.DOERFER[k].form)), ...Object.keys(D.PUTZ).filter((p) => !SCHLUESSEL.some((k) => D.DOERFER[k].putz === p))];
   ok(!uebrig.length, `alles, was gebaut ist, steht irgendwo (übrig: ${kurz(uebrig)})`);
-  const doppelt = DORF.filter((n) => WALD.filter((m) => m === n).length > 1 || FLUR.has(n));
+  const doppelt = ALLE.filter((n) => WALD.filter((m) => m === n).length > 1 || FLUR.has(n));
   ok(!doppelt.length, `kein Haus heißt wie eine Pflanze oder ein Tier (${kurz(doppelt)})`);
   const viele = SCHLUESSEL.filter((k) => D.dorfVon(k).arten.filter((n) => !GARTEN[n]).length > 7 || D.dorfVon(k).arten.length > 12);
   ok(!viele.length, `kein Dorf braucht mehr als 7 Formen für seine Häuser und 5 für seine Gärten (${kurz(viele)})`);
@@ -235,21 +237,22 @@ console.log('2. Vorbild');
 
 // --- 3. Modelle --------------------------------------------------------------------------------------------------------
 console.log('3. Modelle');
-const netze = new Map(DORF.map((n) => [n, dorfbaute(n)]));
+const netze = new Map(ALLE.map((n) => [n, dorfbaute(n)]));
 {
   const falsch = [];
   const teuer = [];
   const dunkel = [];
   let [summe, zahl] = [[0, 0, 0], 0];
   for (const [name, g] of netze) {
+    const art = grundform(name);
     const { position: P, normal: N, color: C, cwForm: W, fenster: F } = g.attributes;
     const U = g.userData;
     // (Kirche und Wasserturm stehen einmal im Dorf, Häuser und Gärten oft)
-    const zeichnet = KIRCHEN[name] || /^wasser/.test(name) ? [4300, 1400, 560] : GARTEN[name] ? [900, 260, 90] : [5200, 1300, 370];
+    const zeichnet = KIRCHEN[art] || /^wasser/.test(art) ? [4300, 1400, 560] : GARTEN[art] ? [900, 260, 90] : [5200, 1300, 370];
     if (![P, N, C, W, F].every((A) => A && A.count === P.count && [...A.array].every(Number.isFinite))) falsch.push(`${name}: Attribute`);
     if (!U.formen?.every((f) => f?.count > 0)) falsch.push(`${name}: ${U.formen?.length} Formen`);
     const tri = U.formen.map((f) => f.count / 3);
-    if (!GARTEN[name]) {
+    if (!GARTEN[art]) {
       tri.forEach((t, i) => (summe[i] += t));
       zahl++;
     }
@@ -273,7 +276,7 @@ const netze = new Map(DORF.map((n) => [n, dorfbaute(n)]));
         box[3] = Math.max(box[3], z);
       }
     });
-    const [w, t] = BAUTEN[name].mass;
+    const [w, t] = BAUTEN[art].mass;
     const ueber = Math.max(-box[0] - w / 2, box[1] - w / 2, -box[2] - t / 2, box[3] - t / 2);
     const leer = Math.min(w / 2 + box[0], w / 2 - box[1], t / 2 + box[2], t / 2 - box[3]);
     if (ueber > 0.45) falsch.push(`${name} ragt ${ueber.toFixed(1)} m aus seinem Grundriss`);
@@ -282,7 +285,7 @@ const netze = new Map(DORF.map((n) => [n, dorfbaute(n)]));
     // Nachts brennt in jeder Form dasselbe Licht: Was fern leuchtet, gibt es auch nah
     const fremd = [1, 2].flatMap((i) => [...nummern[i]].filter((m) => !nummern[0].has(m)));
     if (fremd.length > nummern[0].size * 0.25) dunkel.push(`${name}: ${fremd.length} von ${nummern[0].size}`);
-    if (HAEUSER.includes(name) && nummern[0].size < 2 && /haus|hof|halle|giebel|cottage|villa/.test(name)) dunkel.push(`${name} ohne Fenster`);
+    if (HAEUSER.includes(art) && nummern[0].size < 2 && /haus|hof|halle|giebel|cottage|villa/.test(name)) dunkel.push(`${name} ohne Fenster`);
   }
   ok(!falsch.length, `alle ${netze.size} Modelle stehen mit dem Fuß im Boden auf ihrem Grundriss, jede Ecke weiß, ob sie Wand, Dach oder Fenster ist (${kurz([...new Set(falsch)], 4)})`);
   ok(!teuer.length, `ein Haus hat im Schnitt ${summe.map((v) => Math.round(v / zahl)).join(', ')} Dreiecke (nah, ab 120 m, ab 300 m), keins zu viele (${kurz(teuer)})`);
@@ -296,10 +299,11 @@ const netze = new Map(DORF.map((n) => [n, dorfbaute(n)]));
   const eng = [Infinity, Infinity, Infinity];
   let glas = 0;
   for (const [name, g] of netze) {
-    if (GARTEN[name] ? g.attributes.cwSteifA : !g.attributes.cwSteifA || !(g.userData.steif > 1)) biegt.push(name);
-    if (GARTEN[name]) continue;
+    const garten = GARTEN[grundform(name)];
+    if (garten ? g.attributes.cwSteifA : !g.attributes.cwSteifA || !(g.userData.steif > 1)) biegt.push(name);
+    if (garten) continue;
     for (const i of [0, 1, 2]) {
-      const r = fensterVon(BAUTEN[name], i);
+      const r = fensterVon(BAUTEN[grundform(name)], i);
       glas += r.zahl;
       eng[i] = Math.min(eng[i], r.eng);
       if (r.zu) stecken.push(`${name} Form ${i}: ${r.zu} von ${r.zahl}`);

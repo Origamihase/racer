@@ -6,7 +6,10 @@
 //
 // Jeder Satz ist dort gefallen, gekürzt ist mancher, erfunden keiner. Aus „Haben Sie das?“ wird beim Herd „Hast du das?“, weil ihn hier ein
 // Fan bekommt. Die Kekse waren umsonst (12:10), darum kosten sie auch hier nichts. Der Stand ist ausgedacht: Adam trug sie in einer Kiste
-// herum. Die Felder stehen in data-erlebnisse.js, bild und tut in scenes/kekse.js. Prüfstand: tools/erlebnisse-test.mjs.
+// herum. Mrmanno86 ist ein echter Mensch aus dem Discord (data-discord.js KEKSGAST) und bekommt bei jedem Besuch einen Keks. Mini Adam sagt
+// seinen Namen dazu und liest ihm den Zettel vor, er selbst sagt nichts: Erfunden wird ihm kein Satz. Die Felder stehen in data-erlebnisse.js, bild und tut in scenes/kekse.js. Prüfstand: tools/erlebnisse-test.mjs.
+
+import { KEKSGAST } from './data-discord.js';
 
 const [ADAM, FAN, HERR, FRAU] = ['adam', 'keksfan', 'keksherr', 'keksfrau'];
 const V = '5UPO34y5bkY?t=';
@@ -30,6 +33,19 @@ const akte = {
       { t: 'Glückskekse, nur ohne das Glück 🥠😈', q: V + 5 },
       { t: 'Ein Spickzettel für Kekse. Der Mann ist vorbereitet 📝🥠', q: V + 12 },
       { t: 'Professionell hergestellt, professionell gemein 👌🥠', q: V + 26 },
+    ],
+  },
+  danke: {
+    schritte: [
+      { w: ADAM, t: `${KEKSGAST.name}, hier ist auch ein Keks für dich.`, bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 302 },
+      { w: ADAM, t: 'Glaub mal nicht, dass ich den für dich individualisiert habe.', bild: 'beide', tut: 'gibtName', chat: true, q: V + 303 },
+      { bild: 'beide', tut: 'haeltWeg', wovon: 'danke', dauer: 1.6, ton: KNACK },
+      { w: ADAM, t: 'Danke für deine Hilfe heute.', bild: 'spruchVor', tut: 'liestVor', wovon: 'danke', dauer: 3.2, q: V + 305 },
+      { w: ADAM, t: 'Mensch, was bin ich aber nett.', bild: 'beide', tut: 'nett', q: V + 310 },
+    ],
+    chat: [
+      { t: 'Da hängt ein Namensschild dran 😂🥠', q: V + 303 },
+      { t: 'Völlig unironisch nett? Von einem dieser Kekse? 🤨💚', q: V + 308 },
     ],
   },
   fan: {
@@ -71,6 +87,19 @@ const akte = {
     chat: [
       { t: 'Content vor Glück. Immer 🎬🥠', q: V + 510 },
       { t: 'Der Keks hat sein Bestes gegeben. Morgen dann 🍀🥠', q: V + 526 },
+    ],
+  },
+  muetze: {
+    schritte: [
+      { w: ADAM, t: `${KEKSGAST.name}, dieser Keks ist für dich.`, bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 1177 },
+      { bild: 'beide', tut: 'gibtName', dauer: 2.6 },
+      { bild: 'beide', tut: 'haeltWeg', wovon: 'muetze', dauer: 1.6, ton: KNACK },
+      { w: ADAM, t: 'Deine schwarze Mütze wird dir viel Glück bringen.', bild: 'spruchVor', tut: 'liestVor', wovon: 'muetze', dauer: 3.4, chat: true, q: V + 460 },
+      { w: ADAM, t: 'Das machen wir alles in der Postproduction anders.', bild: 'beide', tut: 'andereMuetze', q: V + 469 },
+    ],
+    chat: [
+      { t: 'Schwarz? Die Mütze ist dunkelblau 😂', q: V + 467 },
+      { t: 'Dunkelblau bringt bestimmt auch Glück 🍀', q: V + 467 },
     ],
   },
   dame: {
@@ -198,6 +227,7 @@ export const ZETTEL = {
   foto: ['NEIN, DU BEKOMMST', 'KEIN FOTO.'], herd: ['DU HAST DEN HERD', 'ANGELASSEN.'], platz: ['DIES IST EIN PLATZHALTER.', 'BITTE NICHT VORLESEN.'],
   anderer: ['DEIN GLÜCK BEFINDET SICH', 'IN EINEM ANDEREN KEKS.'], brille: ['NEHMEN SIE NÄCHSTES MAL', 'IHRE LESEBRILLE MIT.'], morgen: ['DU WIRST MORGEN GLÜCK HABEN,', 'ABER HEUTE HAST DU NUR DIESEN KEKS.'],
   gewinn: ['HERZLICHEN GLÜCKWUNSCH,', 'SIE HABEN 0 EURO GEWONNEN.'], startup: ['DEIN START-UP', 'WIRD SCHEITERN.'], erfolg: ['DEIN WEG ZUM ERFOLG IST DIE', 'SCHLANGE ZUM GLÜHWEINSTAND.'],
+  danke: ['DANKE FÜR', 'DEINE HILFE HEUTE.'], muetze: ['DEINE SCHWARZE MÜTZE WIRD', 'DIR VIEL GLÜCK BRINGEN.'],
   gehen: ['AN DEINER STELLE WÜRDE ICH', 'JETZT EINFACH GEHEN.'],
 };
 
@@ -207,8 +237,8 @@ export const KEKSE_BESUCH = {
   leute: { [FAN]: 'Fan', [HERR]: 'Passant', [FRAU]: 'Passantin' },
   akte, wahlen: { fan, dame },
   besuche: [
-    ['sprueche', 'fan', { wahl: 'fan' }, 'brille'],
-    ['zweiter', 'dame', { wahl: 'dame' }, 'pappe', 'letzter'],
+    ['sprueche', 'danke', 'fan', { wahl: 'fan' }, 'brille'],
+    ['zweiter', 'muetze', 'dame', { wahl: 'dame' }, 'pappe', 'letzter'],
   ],
   studio: [
     'Rechts ist eine Parklücke frei. Daneben gibt es Glückskekse. Das Glück ist nicht garantiert.', // 5UPO34y5bkY 4:15

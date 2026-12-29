@@ -200,8 +200,13 @@ vec3 fels(float fern, vec4 rau, float w, float t, float s, float seite) {
 // Farbe des Hangs: art = (Bogen, Gipfelmaß, Gewicht von Flur und Wald, Höhe), land = (Wald, Fels, Schnee, Höhe 0 … 1),
 // sonne = (längs des Hangs, von vorn), px = Meter je Bildpunkt; w = wie hell dort nachts ein Fenster leuchtet
 uniform float uDecke;
+// Laubwald: x = so viele Bäume sind kahl, y = so jung ist das Laub (sky.js laubwald)
+uniform vec2 uWald;
 vec4 hang(vec3 farbe, vec4 art, vec4 land, vec2 sonne, float px) {
+  vec3 kahl = vec3(0.105, 0.082, 0.058);
   // Auch das Grün auf dem Kamm und die ferne Kette übernehmen die örtliche Schneedecke.
+  // (die Kronen auf dem Kamm sind Misch- und Nadelwald: Kahl wird davon die Hälfte)
+  if (land.x > 2.9) farbe = mix(farbe, kahl * (0.5 + 3.5 * farbe.g), 0.5 * uWald.x);
   float hell = land.x > 2.9 ? .32 + .94 * farbe.g : .69 + .68 * farbe.g;
   farbe = mix(farbe, farbe * vec3(.27,.24,.25) + vec3(.79,.84,.95) * hell, uDecke);
   vec2 q = art.xw;
@@ -235,10 +240,11 @@ vec4 hang(vec3 farbe, vec4 art, vec4 land, vec2 sonne, float px) {
   if (art.z == 0.0) return vec4(boden * licht, 0.0);
   // unter den Kronen dunkel; aus der Ferne (Spiegel) nur noch die Fläche des Walds, im Mittel gleich hell
   float innen = smoothstep(0.5, 0.53, dicht);
-  vec3 c = mix(boden, mix(vec3(0.046, 0.158, 0.042), vec3(.25,.33,.41), uDecke), innen);
+  vec3 c = mix(boden, mix(mix(vec3(0.046, 0.158, 0.042), kahl, 0.5 * uWald.x), vec3(.25,.33,.41), uDecke), innen);
   if (px < 6.0) {
     vec4 b = baeume(q, land, sonne.x, px);
-    vec3 laub = mix(vec3(0.018, 0.09, 0.034), mix(vec3(0.16, 0.37, 0.075), vec3(0.07, 0.28, 0.1), b.w), b.y * b.y);
+    vec3 blatt = mix(vec3(0.16, 0.37, 0.075) * mix(vec3(1.0), vec3(1.6, 1.25, 0.9), uWald.y), 2.1 * kahl, uWald.x);
+    vec3 laub = mix(vec3(0.018, 0.09, 0.034), mix(blatt, vec3(0.07, 0.28, 0.1), b.w), b.y * b.y);
     vec3 nah = mix(mix(boden * (1.0 - 0.45 * b.z), vec3(0.022, 0.095, 0.034), innen), laub, b.x);
     vec3 ast = mix(vec3(.085,.136,.183),vec3(.69,.78,.88),smoothstep(.13,.96,b.y));
     nah = mix(nah, mix(mix(boden * (1.0 - 0.39*b.z),vec3(.119,.177,.237),innen),ast,b.x), uDecke);

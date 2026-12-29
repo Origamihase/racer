@@ -19,9 +19,9 @@ export class Raten {
     this.zeit = 0; // in diesem Bild schon verbraucht (ms)
   }
 
-  /** Zu Beginn jedes Bilds: an den angefangenen Bauten weiterbauen, mindestens einen Teil. */
-  takt() {
-    this.zeit = 0;
+  /** Die Straße hat Vorrang. Mit der übrigen Zeit dieses Bilds an den angefangenen Bauten weiterbauen. */
+  takt(verbraucht = 0) {
+    this.zeit = verbraucht;
     this.weiter();
   }
 

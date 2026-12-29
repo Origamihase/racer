@@ -200,6 +200,29 @@ const r = gleich(stueck);
 ok(!r.fehler, `Ortsstück aus 60 Bausteinen: mit Index nicht dasselbe Bild (${r.fehler})`);
 if (r.ecken) zeilen.push(`Ortsstück aus 60 Bausteinen ${r.ecken[0]} → ${r.ecken[1]} Ecken`);
 
+// Die schrägen Flächen einer Mansarde tragen das Dachmaterial. Ihre beiden senkrechten
+// Stirnseiten gehören dagegen zur Fassade, auch in der Fernform und beim Pariser Knickdach.
+for (const name of ['shopBooks@gruenderzeit-platz', 'shopBooks@barock-platz', 'shopBakery@gruenderzeit-gross', 'shopBakery@haussmann-gross']) {
+  for (const fern of [false, true]) {
+    const g = city.town.geo(name, fern);
+    const seiten = new Set();
+    let schraegen = 0;
+    for (const teil of ['tint', 'roof']) {
+      const pos = g[teil].attributes.position;
+      for (let i = 0; i < pos.count; i += 3) {
+        const y = [pos.getY(i), pos.getY(i + 1), pos.getY(i + 2)];
+        if (Math.min(...y) < g.info.h - 6 || Math.max(...y) - Math.min(...y) < 2.1) continue;
+        const x = [pos.getX(i), pos.getX(i + 1), pos.getX(i + 2)];
+        const z = [pos.getZ(i), pos.getZ(i + 1), pos.getZ(i + 2)];
+        if (teil === 'roof' && Math.max(...x) - Math.min(...x) > 4) schraegen++;
+        if (Math.max(...x) - Math.min(...x) > 1e-4 || Math.abs(Math.abs(x[0]) - g.info.w / 2) > 0.045 || Math.max(...z) - Math.min(...z) < 4) continue;
+        seiten.add(teil + Math.sign(x[0]));
+      }
+    }
+    ok(seiten.size === 2 && seiten.has('tint1') && seiten.has('tint-1') && schraegen >= 4, `${name} (fern=${fern}): Mansarde mit ${[...seiten]} und ${schraegen} schrägen Dachdreiecken`);
+  }
+}
+
 // Vom Hauptplatz aus sieht man die rechte Hausseite des nächsten Hauses der Zeile.
 // Aus den Dreiecken der tatsächlich gewählten Fassung lesen, ob es dort große Scheiben gibt
 // und ob dieselben Fenster auch nach dem Wechsel zur Fernform leuchten.
@@ -223,7 +246,8 @@ function platzfenster(g, seite = 1) {
 
 {
   const { townPlan, islandOf } = await import('../src/world/xxl/towns.js');
-  const { places, townLen } = await import('../src/map/graph.js');
+  const { places, spotIn, townLen } = await import('../src/map/graph.js');
+  const { PARK_STOP_AFTER, postAt } = await import('../src/map/parks.js');
   const { STREET } = await import('../src/world/kit/layout.js');
   const kahl = [];
   const reihe = (plan, side) => {
@@ -237,10 +261,13 @@ function platzfenster(g, seite = 1) {
     if (nah.glas < 4 || fern.glas < 4) kahl.push(stelle + ' (' + it.name + ')');
     ok(nah.an === fern.an, stelle + ' Lichtwechsel an ' + it.name);
   };
-  let waende = 0, linkerRand = 0, luecken = 0, gassen = 0;
+  let waende = 0, vorInsel = 0, linkerRand = 0, luecken = 0, gassen = 0;
   for (const p of places) {
     const len = townLen(p.pop);
-    const sec = { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(0.6 * len) };
+    // Wie bei Trip.addVisits. Die Position der Säule entscheidet auch, welches Haus an der Insel steht.
+    const spot = spotIn(len);
+    const post = postAt(p.i, len, spot);
+    const sec = { kind: 'stadt', place: p.i, node: p.node, s0: 1000, s1: 1000 + len, spotS: 1000 + spot, postAt: post, postS: 1000 + post.halt - PARK_STOP_AFTER };
     const plan = townPlan(city, sec), insel = islandOf(sec);
     const platz = plan.squares.find((q) => q.kind === 'main');
     const zeile = plan.items.filter((it) => Math.abs(it.x - STREET.curbR - STREET.pave) < 0.1 && it.ry === -Math.PI / 2
@@ -248,9 +275,12 @@ function platzfenster(g, seite = 1) {
     const haus = zeile[0];
     ok(haus, p.name + ' ohne erstes Haus nach dem Platz');
     if (!haus) continue;
-    const ufer = plan.platzseite;
     const links = reihe(plan, -1);
-    const davor = ufer && links.findLast((i) => -i.z < insel.u0);
+    const davor = insel && links.findLast((i) => -i.z < insel.u0);
+    if (davor) {
+      vorInsel++;
+      offen(davor, 1, p.name + ' vor der Brunneninsel');
+    }
     const danach = insel && links.find((i) => -i.z > insel.u1);
     if (danach) {
       linkerRand++;
@@ -313,8 +343,9 @@ function platzfenster(g, seite = 1) {
   ok(luecken >= 30, luecken + ' Sichtlücken geprüft');
   ok(waende === places.length, `${waende} von ${places.length} Hauptplätzen geprüft`);
   ok(linkerRand >= 425, `Nur ${linkerRand} linke Wände geprüft`);
-  ok(!kahl.length, `${kahl.length} von ${waende + linkerRand + luecken + gassen} freien Seitenwänden ohne Fenster, darunter ${kahl.slice(0, 8).join(', ')}`);
-  zeilen.push(`${places.length} Hauptplätze, ${waende} rechte und ${linkerRand} linke Wände und ${luecken} Seiten an Sichtlücken, ${gassen} Seiten an Gassen`);
+  ok(vorInsel > 400, `Nur ${vorInsel} Häuser vor der Brunneninsel geprüft`);
+  ok(!kahl.length, `${kahl.length} von ${waende + vorInsel + linkerRand + luecken + gassen} freien Seitenwänden ohne Fenster, darunter ${kahl.slice(0, 8).join(', ')}`);
+  zeilen.push(`${places.length} Hauptplätze, ${vorInsel} Wände vor der Brunneninsel, ${waende} rechte und ${linkerRand} linke Wände und ${luecken} Seiten an Sichtlücken, ${gassen} Seiten an Gassen`);
 }
 
 // Die Sichtprobe in Tokio, Chicago und Portland. Die Breite und Lage jeder
