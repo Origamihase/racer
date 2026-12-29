@@ -25,7 +25,7 @@
 //    gezählte Stammgast genau einmal.
 // 2b. Zufallsabläufe mit Zurücksetzen: Am Ende zählt genau, was eine Seite in der Zeit des Spielstands tat, die am Ende
 //    gilt (zweite Durchsicht der Folge zu Audit 9, 17.12.2026).
-// 3. Die Sperre je Tab.
+// 3. Die Sperre je Tab. 3b, 3c. Das Laden: Der Start schreibt, bevor das Spiel steht, und ein anderer Tab schreibt dazwischen.
 // 4. Statisch: Außer save.js und main/tabs.js schreibt niemand im Spiel den Spielstand (storeSave, localStorage).
 // node tools/tabs-test.mjs
 import { readFileSync, readdirSync } from 'node:fs';
@@ -34,7 +34,8 @@ import { fileURLToPath } from 'node:url';
 import { mulberry32 } from '../src/util.js';
 import { Tabs, TAB_LOCK } from '../src/main/tabs.js';
 import { speicherFehlt } from '../src/ui/speicherhinweis.js';
-import { loadSave, resetSave, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN, countEpisode } from '../src/save.js';
+import { loadSave, resetSave, refundMegafon, settlePending, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN, countEpisode } from '../src/save.js';
+import { upcomingStart } from '../src/game/starts.js';
 import { STAMM } from '../src/data.js';
 import { stempelStream } from '../src/game/gedaechtnis.js';
 
@@ -415,7 +416,6 @@ class Seite {
   boot() {
     const w = this.w;
     this.save = loadSave();
-    this.settings = this.save.settings;
     this.tabs = new Tabs(this.save, {
       id: this.name,
       locks: w.locks === 'verweigert' ? VERWEIGERT : w.locks ? w.locksFor(this) : null,
@@ -443,6 +443,7 @@ class Seite {
     // wie main.js beim Laden: buchen, was liegen blieb, und den Spielstand schreiben
     if (this.tabs.recover()) this.tabs.write();
     this.tabs.write();
+    this.settings = this.save.settings;
   }
   values() {
     const g = this.game;
@@ -1847,6 +1848,66 @@ for (const locks of ['halten', null]) {
     });
     ok(!fehler && !gerufen.length, `${label(locks)}: Beim Laden (${was}) ruft Tabs Haken des Spiels, das es noch nicht gibt: ${gerufen.join(', ')}${fehler ? ` – ${fehler.message}` : ''}`);
   }
+}
+
+// --- 3c. Laden: Der Spielstand wird mehrmals gelesen, und dazwischen schreibt ein anderer Tab -----------------------------
+// loadSave, der Bau von Tabs und der erste Schreibvorgang lesen je für sich. Kam ein neuer Stand zwischen dem ersten und dem
+// zweiten Lesen an, oder scheiterte nur das erste, überschrieb der Start ihn mit dem alten: 100 € statt 2837,77 €, und der
+// offene Zwischenstand war fort. Kam er zwischen dem zweiten und dem dritten an, griff der Start auf Einstellungen zu, die es
+// noch nicht gab, und das Spiel lud nie. Hier läuft der Startabschnitt aus main.js selbst, der Speicher liefert je Lesen,
+// was dort stand. (Von Codex gefunden, 29.12.2026, https://github.com/Origamihase/racer/issues/540)
+{
+  const quelle = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const teil = /^const save = loadSave\(\);$[\s\S]*?^(?:let )?settings = save\.settings;$/m.exec(quelle);
+  ok(!!teil && teil[0].includes('new Tabs(') && teil[0].includes('upcomingStart(save)'), 'Der Startabschnitt von main.js (loadSave bis settings) ist nicht zu finden');
+  const start = new Function(
+    'loadSave', 'Tabs', 'refundMegafon', 'upcomingStart', 'speicherAnzeige', 'IS_TOUCH', 'emojisErsetzen', 'document',
+    `${teil ? teil[0] : ''}\nreturn { save, settings, tabs, startId };`,
+  );
+  const zwischen = { money: 2737.77, distance: 5500, peakViewers: 40, naviReached: 1, crashes: 0, tab: 'vor', at: 1, since: 1, gone: true, lk: 1 };
+  const stand = (o) => ({ ...structuredClone(DEFAULT_SAVE), era: 'e1', vv: { x: 3 }, n: 3, wid: 'x', visits: { Hanau: 1, Fulda: 2 }, ...o });
+  const alt = stand({ wallet: 100, settings: { ...DEFAULT_SAVE.settings, volume: 0.2 } });
+  const fertig = stand({ wallet: 2837.77, n: 4, vv: { x: 4 }, visits: { Hanau: 1, Fulda: 3 }, settings: { ...DEFAULT_SAVE.settings, volume: 0.7 } });
+  const offen = { ...alt, n: 4, vv: { x: 4 }, pending: zwischen, settings: fertig.settings };
+  const WIRFT = Symbol('SecurityError');
+  const echt = globalThis.localStorage;
+  for (const [was, neu] of [['fertig gebucht', fertig], ['mit offenem Zwischenstand', offen]]) {
+    const A = JSON.stringify(alt);
+    const B = JSON.stringify(neu);
+    // was die ersten Lesevorgänge liefern, danach immer B oder was der Start selbst geschrieben hat
+    for (const [wann, folge] of [['nichts dazwischen', [B]], ['vor dem zweiten Lesen', [A, B]], ['vor dem dritten Lesen', [A, A, B]], ['das erste Lesen leer', [null, B]], ['das erste Lesen scheitert', [WIRFT, B]], ['das zweite Lesen scheitert', [B, WIRFT, B]]]) {
+      let box = B;
+      let i = 0;
+      globalThis.localStorage = {
+        getItem: (k) => {
+          if (k !== SAVE_KEY) return null;
+          const v = i < folge.length ? folge[i++] : box;
+          if (v === WIRFT) throw Object.assign(new Error('Zugriff verweigert'), { name: 'SecurityError' });
+          return v;
+        },
+        setItem: (k, v) => {
+          if (k !== SAVE_KEY) return;
+          box = v;
+          i = folge.length;
+        },
+        removeItem: () => {},
+      };
+      const fall = `Laden, ein anderer Tab schreibt (${was}, ${wann})`;
+      try {
+        const seite = start(loadSave, Tabs, refundMegafon, upcomingStart, () => {}, false, () => {}, { getElementById: () => null });
+        const da = loadSave();
+        // (steht der Zwischenstand noch offen, bucht ihn der nächste Tab, der ihn sieht)
+        settlePending(da);
+        ok(da.wallet === 2837.77, `${fall}: Am Ende stehen ${da.wallet} € im Guthaben statt 2837,77 €`);
+        ok(da.visits.Fulda === neu.visits.Fulda, `${fall}: Fulda hat ${da.visits.Fulda} Besuche statt ${neu.visits.Fulda}`);
+        ok(seite.settings === seite.save.settings && seite.settings.volume === 0.7 && da.settings.volume === 0.7, `${fall}: Es gelten nicht die Einstellungen des neuen Stands`);
+        ok(da.startNext === seite.startId, `${fall}: Der gezogene Startort steht nicht im Speicher`);
+      } catch (e) {
+        ok(false, `${fall}: Das Spiel startet nicht: ${e.message}`);
+      }
+    }
+  }
+  globalThis.localStorage = echt;
 }
 
 // --- 4. statisch: Wer schreibt den Spielstand? ---------------------------------------------------------------------------

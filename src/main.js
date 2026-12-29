@@ -101,6 +101,9 @@ const QUALITY = {
 };
 const DEBUG = /[?&]debug/.test(location.search);
 const save = loadSave();
+// Die Einstellungen dieses Tabs: Sie gelten, sobald der Spielstand beim Laden fertig gelesen und geschrieben ist (unten).
+// Bis dahin null, denn schon beim ersten Schreiben kann der Stand eines anderen Tabs dazukommen (main/tabs.js reload)
+let settings = null;
 // Scheitert Speichern, sagt es auf Handy und Tablet außerhalb der Menüs ein kurzer Hinweis oben statt der Zeile unten
 // rechts, wo dort die Pedale liegen (src/ui/speicherhinweis.js; schon vor dem ersten Schreibvorgang gleich hier)
 speicherAnzeige({ touch: IS_TOUCH });
@@ -134,6 +137,7 @@ if (megafonBack || recovered) tabs.write();
 // Startort des nächsten Streams (game/starts.js): zufällig gezogen, nie der vom letzten Mal, oder auf der Karte gewählt;
 // im Titel wartet der Wagen schon dort
 let startId = tabs.write(() => upcomingStart(save));
+settings = save.settings;
 let shopRefund = 0;
 let mapHudT = 0; // die Navi-Zeile des HUD folgt der Fahrt viermal je Sekunde
 let turnIns = null; // ihre letzte Ansage (NavModel.instruction), auch für die Tipps der ersten Minuten
@@ -141,7 +145,6 @@ let turnIns = null; // ihre letzte Ansage (NavModel.instruction), auch für die 
 // ---------------------------------------------------------------------------
 const app = document.getElementById('app');
 const loadingEl = document.getElementById('loading');
-let settings = save.settings;
 let tempoFeel = true; // Tempo-Gefühl aus den Fahr-Einstellungen (applyDrive, speedFov)
 
 function qualityPreset() {
