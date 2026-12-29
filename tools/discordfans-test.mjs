@@ -4,12 +4,14 @@
 //   ihrem Moment (schnell erst nach DISCORD_CFG.fuer Sekunden über DISCORD_CFG.kmh; folge erst, wenn die Folge vorbei
 //   ist); die Antwort von moonshiner1949 folgt auf Selinach1999_. Auch freie Spielsätze sind möglich.
 // - Was sie geben (gibt): nur wer da ist, alle können VIP werden, so stehen sie im Abspann.
+// - Der Keksgast (KEKSGAST, Issue 645): Er bekommt in Speyer bei jedem Besuch einen Keks mit seinem Namen und sagt selbst kein Wort.
 // - Eigener Zufall: Nichts davon zieht aus Math.random; im Spiel nimmt eine Spende, ein Abo oder ein VIP den Namen erst
 //   nach dem gewürfelten (stream.js), so bleibt der übrige Stream gleich.
 import { readFileSync } from 'node:fs';
 import { nameBreak } from '../src/data.js';
 import { thanksGroups } from '../src/ui/abspann.js';
-import { DISCORD_ANTWORTEN, DISCORD_CFG, DISCORD_CHAT, DISCORD_VIPS } from '../src/data-discord.js';
+import { DISCORD_ANTWORTEN, DISCORD_CFG, DISCORD_CHAT, DISCORD_HERZEN, DISCORD_VIPS, KEKSGAST, liesFanNamen } from '../src/data-discord.js';
+import { KEKSE_BESUCH } from '../src/data-erlebnis-kekse.js';
 import { StreamPart } from '../src/game/parts/stream.js';
 import { DiscordFans } from '../src/game/discordfans.js';
 
@@ -43,6 +45,18 @@ for (const [name, text] of Object.entries(WOERTLICH)) {
   const a = alleAntworten.find((x) => x.name === name);
   ok(a && a.text.includes(text), `${name}: nicht wörtlich (${a && a.text})`);
 }
+// Der Eigentümer, 29.12.2026: „Mini Adam soll sie verteilen und ihm geben“. Der Name ist genau so geschrieben wie im Discord.
+const GAST = 'Mrmanno86';
+const kekse = KEKSE_BESUCH.besuche.map((b) => b.flatMap((a) => (typeof a === 'string' ? KEKSE_BESUCH.akte[a].schritte : [])));
+ok(KEKSGAST.name === GAST && ![...DISCORD_HERZEN, ...DISCORD_VIPS.map((f) => f.name), ...DISCORD_ANTWORTEN.map((f) => f.name)].includes(GAST), 'Der Keksgast heißt anders oder schreibt im Chat, was er nie geschrieben hat');
+for (const [i, schritte] of kekse.entries()) {
+  const nennt = schritte.filter((s) => s.t?.includes(GAST));
+  const bekommt = schritte.filter((s) => s.tut === 'gibtName').length;
+  ok(nennt.length === 1 && nennt[0].w === 'adam' && bekommt === 1, `Speyer, Besuch ${i + 1}: ${nennt.length} Mal mit Namen, ${bekommt} Kekse für ihn`);
+}
+ok(new Set(kekse.map((l) => l.find((s) => s.tut === 'liestVor' && s.wovon)?.t)).size === kekse.length, 'Er bekommt bei jedem Besuch denselben Zettel');
+ok(!Object.keys(KEKSE_BESUCH.leute).some((w) => /manno/i.test(w)) && !Object.values(KEKSE_BESUCH.leute).includes(GAST), 'Der Keksgast redet: Einen Satz von ihm gibt es nicht');
+ok(liesFanNamen(`${GAST}, hier`) === `${KEKSGAST.laut}, hier` && !/\d/.test(KEKSGAST.laut), `Die Stimme liest „${liesFanNamen(GAST)}“`);
 // Anzeigenamen nach den Bildschirmfotos bis zum 25.12.2026, unabhängig von der Auswahl im Spiel.
 const HERZEN = ['Sash', 'Beathlin', 'Kante', 'chi a na aaa', 'Humpalumb', 'Selinach1999_', 'AmyTess', 'The__Micha__', 'CoiNiki', 'Vivi81', 'Sven', 'kaffee_mit_milc'];
 const DAUMEN = ['OrigamiHase', 'Mainz'];
