@@ -3055,7 +3055,7 @@ export const TEXTE = {
   },
   'Bitte kein|Popcorn mehr!': {
     en: 'No more|popcorn please!',
-    fr: 'Plus de popcorn,|s’il vous plaît !',
+    fr: 'Assez de popcorn,|s’il vous plaît !',
     es: '¡No más|palomitas!',
     it: 'Basta popcorn,|per favore!',
     nl: 'Geen popcorn|meer, graag!',

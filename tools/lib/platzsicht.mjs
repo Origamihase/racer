@@ -43,7 +43,7 @@ export function tafeln(plan) {
   function finde(p) {
     return p && plan.items.find((it) => it.name === p.name && it.x === p.x && it.z === p.z);
   }
-  const schilder = plan.markt.laden ? [LOKALE[plan.markt.laden]?.schild ?? 'platzParken'] : ['xmasParken', 'xmasParkenPortugal', 'xmasParkenPolen'];
+  const schilder = plan.markt.laden ? [LOKALE[plan.markt.laden]?.schild ?? 'platzParken'] : ['xmasParken', 'xmasParkenPortugal', 'xmasParkenPolen', ...Object.values(LOKALE).map((l) => l.schild)];
   const parken = schilder.map((name) => finde({ ...bucht.schild, name })).find(Boolean);
   const p = parken ? raster(parken, [parken.name === 'platzParkenEd' ? 3.44 : 3.28, 0.32, 0.32, 0.05]) : null;
   const dach = finde(huetten[0]);
@@ -61,7 +61,8 @@ export function tafeln(plan) {
   return {
     parken: p,
     tafel: tafel && raster(tafel, [mitte, tafel.fp.hw * 0.8, zeile, 0.068]),
-    dach: raster(dach, ZEICHEN[dach.name.replace(/Warm$/, '')]),
+    // (auf dem Markt in Speyer ist der Stand mit den Glückskeksen die erste Hütte)
+    dach: raster(dach, ladenTafeln.get(dach.name)?.dach ?? ZEICHEN[dach.name.replace(/Warm$/, '')]),
   };
 }
 

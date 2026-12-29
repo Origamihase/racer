@@ -33,8 +33,12 @@ const { mkBegin, mkPlace, mkStop } = await import('../src/scenes/marktkauf.js');
 const { SZENEN } = await import('../src/scenes/erlebnis.js');
 const { ERLEBNIS_BAU } = await import('../src/world/xxl/erlebnisse.js');
 const { KASSE } = await import('../src/world/kit/kasse.js');
+const { KINDERLENKRAD } = await import('../src/world/kit/lafamila.js');
 const { BAD } = await import('../src/world/kit/baellebad.js');
-const { BALLEN, RING } = await import('../src/world/kit/bullenring.js');
+const { ANZEIGE, BALLEN, RING } = await import('../src/world/kit/bullenring.js');
+const { zeilenbreite } = await import('../src/world/kit/leuchtschrift.js');
+const { LOKALE } = await import('../src/world/kit/platzladen-plan.js');
+const { MARKT_ORTE } = await import('../src/data-weihnachtsmarkt.js');
 const { KORB, WIESE, brenner, himmelsBallon } = await import('../src/world/kit/ballon.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { RINDE, weichheit } = await import('../src/curve.js');
@@ -227,6 +231,7 @@ const BILD = {
     },
     koepfe: (ort) => ({ kundin: [ort.kundin.fig, 1.42], partypeople: [ort.leute[0].fig, 1.5], partypeople2: [ort.leute[1].fig, 1.55] }),
     dinge: (suche) => ({ karte: suche('LIVE-Kreditkarte'), guthaben: suche('Guthabenkarte'), muenzen: suche('Ein Euro'), euro: suche('Ein Euro'), wahl: suche('Ein Euro'), pfand: suche('Ein Euro'), wartet: suche('Ein Euro') }),
+    dazu: amKinderlenkrad,
   },
   wassermassage: {
     festes: (plan) => {
@@ -325,6 +330,26 @@ const BILD = {
     bleibt: ['keksfan', 'keksherr', 'keksfrau'],
   },
 };
+/**
+ * Im Kinderauto liegt jede Hand auf ihrer Seite am Kranz des Lenkrads (außer die rechte zeigt den Euro oder die linke winkt), und kein Arm verschwindet im
+ * Bauch. Bis zum 29.12.2026 kreuzten sich die Arme: Man sah zwei Stummel an den Schultern und beide Hände vor dem Bauch.
+ */
+function amKinderlenkrad(ort, adam, tut, was) {
+  if (!['sitzt', 'faehrt', 'stockt', 'aus', 'euro', 'wahl'].includes(tut)) return;
+  const { x, y, kipp, r } = KINDERLENKRAD;
+  const mitte = new THREE.Vector3(x, y, 0);
+  const achse = new THREE.Vector3(-Math.sin(kipp), Math.cos(kipp), 0);
+  for (const [name, seite] of [['armL', -1], ['armR', 1]]) {
+    const knochen = adam.getObjectByName(name).skeleton.bones;
+    const [ellbogen, hand] = knochen.slice(1).map((o) => adam.worldToLocal(o.getWorldPosition(new THREE.Vector3())));
+    ok(ellbogen.x * seite > 0.13, `${was}: Der Ellbogen von ${name} steckt im Bauch (${(ellbogen.x * seite * 100).toFixed(0)} cm neben der Mitte)`);
+    if ((seite < 0 && (tut === 'euro' || tut === 'wahl')) || (seite > 0 && hand.y > 0.6)) continue;
+    const p = ort.auto.worldToLocal(knochen[2].getWorldPosition(new THREE.Vector3())).sub(mitte);
+    const hoch = p.dot(achse);
+    const vomKranz = Math.hypot(hoch, Math.sqrt(Math.max(0, p.lengthSq() - hoch * hoch)) - r);
+    ok(hand.x * seite > 0.05 && vomKranz < 0.05, `${was}: Die Hand von ${name} ist ${(vomKranz * 100).toFixed(1)} cm neben dem Kranz des Lenkrads, ${(hand.x * seite * 100).toFixed(0)} cm auf ihrer Seite`);
+  }
+}
 /**
  * Unter der Folie bleibt er trocken: Nichts von ihm schaut hindurch, auch wenn der Strahl sie eindrückt oder die Füße strampeln, und kein
  * Bogen fährt aus der Maschine heraus oder steht mit den Füßen in der Folie. Das Wasser bleibt oben: Jeder Strahl endet auf der Folie
@@ -563,6 +588,14 @@ function katzenOrdnung(ort, adam, tut, was) {
  * nächsten Besuch. Wer oben sitzt, sitzt auf der Decke und nicht im Bullen, und wer gefallen ist, liegt auf der Matte im Ring.
  */
 function bullenOrdnung(ort, adam, tut, was) {
+  const ziffern = ort.group.children.filter((o) => o.name === 'Ziffer').map((o) => {
+    o.geometry.computeBoundingBox();
+    return o.geometry.boundingBox.clone().translate(o.position);
+  });
+  const { b, sec } = ANZEIGE;
+  const luft = ANZEIGE.x + sec.x - zeilenbreite('SEC', sec.h) / 2 - 0.1 * sec.h - Math.max(...ziffern.map((k) => k.max.x));
+  const rand = Math.min(b / 2 - sec.x - zeilenbreite('SEC', sec.h) / 2 - 0.1 * sec.h, Math.min(...ziffern.map((k) => k.min.x)) - ANZEIGE.x + b / 2);
+  ok(ziffern.length === 14 && luft > 0.03 && rand > 0.01, `${was}: Anzeige: ${ziffern.length} Striche, zwischen Ziffer und „SEC“ ${(luft * 100).toFixed(1)} cm, zum Rand ${(rand * 100).toFixed(1)} cm`);
   const huete = Object.entries(ort.huete).filter(([, h]) => h.visible);
   const kopf = adam.getObjectByName('head');
   const auf = { adam: huete.filter(([, h]) => h.parent === kopf), bulle: huete.filter(([, h]) => h.parent === ort.bulle.kopf), cowboy: huete.filter(([n]) => ort.traegt(n) === 'cowboy') };
@@ -886,10 +919,14 @@ const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
 globalThis.window = {};
 let schoten = 0;
-for (const [key, E] of NEUE) {
+// In Orten mit Weihnachtsmarkt (Gifhorn, Speyer) noch einmal im Advent: Steht dort ein anderes Haus an der Lücke, passt die Szene nicht hinein
+const ZEITEN = NEUE.flatMap(([key, E]) => ['', ...(MARKT_ORTE[ortVon(key).key] ? ['winter'] : [])].map((zeit) => [key, E, zeit]));
+ok(nur || ZEITEN.some((z) => z[2]), 'Kein Erlebnis im Advent geprüft');
+for (const [key, E, zeit] of ZEITEN) {
   const place = ortVon(key);
   const sec = abschnitt(place, false);
-  const plan = townPlan(city, sec);
+  const plan = townPlan(city, sec, zeit);
+  ok(!!plan.markt.laden === !zeit && (!LOKALE[key] || plan.markt.huetten[0].name === LOKALE[key].name), `${key}${zeit ? ' im Advent' : ''}: An der Lücke steht ${plan.markt.huetten[0]?.name}`);
   const gruppe = new THREE.Group();
   gruppe.position.z = buchtOf(sec).s0 + 7.6 - sec.s0;
   const it = plan.markt.huetten[0];

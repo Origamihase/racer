@@ -1,5 +1,5 @@
 // Der Bullenring in Fort Worth (kit/bullenring.js), soweit er sich bewegt: der Bulle, der Cowboy am Hebel, die Hüte zum Aussuchen, der
-// Haftungsausschuss und die Anzeige mit den Sekunden. Alles steht im Rahmen des Rings (Ursprung in der Mitte der Grundfläche auf dem
+// Haftungsausschluss und die Anzeige mit den Sekunden. Alles steht im Rahmen des Rings (Ursprung in der Mitte der Grundfläche auf dem
 // Platz). Gespielt wird es von scenes/bulle.js, sonst dreht sich der Bulle gemächlich und schaut, wer vorbeifährt.
 import * as THREE from 'three';
 import { STREET } from '../kit/layout.js';
@@ -17,7 +17,7 @@ export const COWBOY = { x: 1.86, z: 0.3, ry: -0.75 };
 export const COWBOY_HUT = { x: 1.12, z: -1.3, ry: 0.55 };
 /** Wo ein Hut liegt, bis ihn jemand nimmt: auf dem Brett (die drei zum Aussuchen). */
 export const AUF_DEM_BRETT = { nachschub: [BRETT.x[0], BRETT.y, BRETT.z], neutral: [BRETT.x[1], BRETT.y, BRETT.z], ballon: [BRETT.x[2], BRETT.y, BRETT.z] };
-/** Der Haftungsausschuss auf dem Heuballen: der Stapel und das Blatt zum Unterschreiben. 80 Seiten (12:44), dick wie ein Telefonbuch. */
+/** Der Haftungsausschluss auf dem Heuballen: der Stapel und das Blatt zum Unterschreiben. 80 Seiten (12:44), dick wie ein Telefonbuch. */
 export const PAPIER = { stapel: [BALLEN.x - 0.27, 0.05 + BALLEN.h, BALLEN.z], hoch: 0.34, blatt: [BALLEN.x + 0.13, 0.05 + BALLEN.h, BALLEN.z + 0.02] };
 /** So passt ein Hut für Mini Adam auf den Kopf des Cowboys. */
 const HUT_COWBOY = 0.94;
@@ -117,11 +117,11 @@ function bauen(core, haus, look, fig, bulle, huete) {
     return b.done({}).light;
   });
   const striche = [];
-  for (const [i, x] of [-0.21, 0.0].entries()) {
+  for (const [i, x] of ANZEIGE.ziffern.entries()) {
     for (const [sx, sy, quer] of STRICHE) {
       const o = new THREE.Mesh(strich[quer], core.glow);
       o.name = 'Ziffer';
-      o.position.set(ANZEIGE.x + x - 0.02 + sx, ANZEIGE.y + 0.05 + sy - (quer ? 0.013 : 0.0575), ANZEIGE.z + 0.012);
+      o.position.set(ANZEIGE.x + x + sx, ANZEIGE.y + 0.05 + sy - (quer ? 0.013 : 0.0575), ANZEIGE.z + 0.012);
       group.add(o);
       striche.push([o, i]);
     }

@@ -35,7 +35,7 @@ export const ERLEBNISSE = { edDebevics: ED_DEBBIES, kinderauto: GIFHORN, wasserm
 
 /**
  * Wo es welches gibt (Schlüssel: places[].key), das ganze Jahr: Steht in so einem Ort gerade der Weihnachtsmarkt an der Lücke, ist er
- * dort Kulisse. In der Verteilung der Läden (ladenwahl.js) zählen die Orte weiter wie vorher, sonst wählten andere Orte neu.
+ * dort Kulisse; ein Erlebnis mit eigenem Stand (kit/platzladen-plan.js LOKALE, etwa in Speyer) ist dann seine erste Hütte. In der Verteilung der Läden (ladenwahl.js) zählen die Orte weiter wie vorher, sonst wählten andere Orte neu.
  */
 export const ERLEBNIS_ORTE = { Chicago: 'edDebevics', Gifhorn: 'kinderauto', 'San Francisco': 'wassermassage', Königsbrunn: 'kasse2', Leuna: 'baellebad', München: 'katzencafe', 'Fort Worth': 'bulle', Warstein: 'ballon', Speyer: 'glueckskekse' };
 

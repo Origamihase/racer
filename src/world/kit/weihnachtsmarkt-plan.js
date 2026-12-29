@@ -8,7 +8,7 @@
 // und Parkschild: bucht-plan.js. Außerhalb der Marktzeit und in allen anderen Orten steht an seiner Stelle ein Laden
 // (platzladen-plan.js).
 import { BREIT, TIEF, BODEN, BUCHT_AUTOS, LATERNEN, LUFT, buchtPlan, sichtAufLaden, davor, kleidung, platzPlan } from './bucht-plan.js';
-import { ladenBausteine, planLaden } from './platzladen-plan.js';
+import { LOKALE, erlebnisBausteine, ladenBausteine, planLaden, stelleErlebnis } from './platzladen-plan.js';
 
 /** Was dem Markt weicht: Obst, Blumen und Backwaren, das Café mit dem Sonnenschirm, der Maibaum */
 const SOMMER = new Set(['stallFruit', 'stallFlowers', 'stallBakery', 'cafeSet', 'maypole']);
@@ -37,7 +37,7 @@ const huetteVon = (name, markt) => name + (markt.schnee ? '' : 'Warm');
  */
 export const marktBausteine = (markt) => (markt.laden ? ladenBausteine(markt) : [
   ...HUETTEN.map((name) => huetteVon(name, markt)), 'xmasTree', 'xmasTisch', markt.schild, 'xmasMast', 'xmasBogen', 'xmasLichtmast', markt.parken,
-  ...WIRTE, ...(markt.warm ? [...GAESTE_WARM, ...AM_TISCH_WARM] : [...GAESTE, ...AM_TISCH]), ...(markt.bucht ? BUCHT_AUTOS : []), ...markt.extra,
+  ...WIRTE, ...(markt.warm ? [...GAESTE_WARM, ...AM_TISCH_WARM] : [...GAESTE, ...AM_TISCH]), ...(markt.bucht ? BUCHT_AUTOS : []), ...markt.extra, ...erlebnisBausteine(markt.erlebnis),
 ]);
 
 /**
@@ -93,7 +93,8 @@ export function kettenStellen({ strasse, bucht, sx, touches, stoert, frei }) {
 
 /**
  * Stellt den Markt auf den Hauptplatz sq des Plans plan. markt: { schild (Baustein der Leuchtschrift), huetten (höchstens so
- * viele), warm (Gäste ohne Mütze und Schal), schnee (auf den Dächern), extra ([Baustein]: was dort noch liegt), bucht ({ u0, u1,
+ * viele), warm (Gäste ohne Mütze und Schal), schnee (auf den Dächern), extra ([Baustein]: was dort noch liegt), erlebnis (data-erlebnisse.js: Hat es
+ * einen eigenen Stand, ist der die erste Hütte), bucht ({ u0, u1,
  * rand, sicht }: Parklücke am Bordstein rechts bis rand, world/xxl/marktbucht.js, sicht: davor parkt kein Auto; oder nichts) }.
  * h: was der Ortsplan weiß und kann: { sq, uc, centre (Baustein der Platzmitte oder null: Hauptbrunnen), md (Abstand der Mitte vom Bordstein), rnd, add, sx,
  *   toRoad, top, aabb, touches, frei(it) (Regeln des Orts: Brunnen, Fluss, Stele, Masten), fans() (hat die Fangruppe am
@@ -101,7 +102,7 @@ export function kettenStellen({ strasse, bucht, sx, touches, stoert, frei }) {
  *   leer ([{ side, u0, u1 }]: dort steht nichts am Bordstein, Einfahrten und Querstraßen) }, ketten ([u]: Stellen für
  *   Lichterketten, die der Ortsplan in der Allee einer Großstadt schon freihält, kettenStellen; fehlt: der Markt sucht sie) }.
  * Ergebnis: plan.markt = { u0, u1 (Platz, längs der Straße), warm, baum, huetten: [{ name, x, z, ry }], schild, boegen: [u],
- *   bucht: { u0, u1, schild, autos: [{ name, u0, u1 }] } oder null }. An der ersten Hütte kauft Mini Adam ein (game/marktkauf.js): Ihre Gäste stehen
+ *   fenster (nur beim Stand eines Erlebnisses: die Fläche davor, in der niemand steht), bucht: { u0, u1, schild, autos: [{ name, u0, u1 }] } oder null }. An der ersten Hütte kauft Mini Adam ein (game/marktkauf.js): Ihre Gäste stehen
  *   an den Seiten, vor dem Tresen ist Platz für ihn und seine Kiste.
  */
 export function planMarkt(plan, markt, h) {
@@ -131,19 +132,22 @@ export function planMarkt(plan, markt, h) {
   // der Front zur Straße, erst rechts vom Baum, dann links von ihm
   const plaetze = [];
   const uEnde = sq.u1 - TIEF / 2 - 0.25;
+  // (vorn am Gehweg steht der Stand des Erlebnisses, wenn der Ort eines hat, daneben die erste Hütte)
+  const stand = stelleErlebnis(platz, markt.erlebnis, h, (it) => it === baum);
   // (steht nur eine da, rückt sie ein Stück vom Gehweg weg: Ihr Schild ist breiter als sie)
-  const dErste = sq.d0 + 0.9 + BREIT / 2 + (markt.huetten === 1 ? 1.2 : 0);
+  const dErste = stand ? stand.haus.x - sx(1, 0) + stand.breit / 2 + GANG + BREIT / 2 : sq.d0 + 0.9 + BREIT / 2 + (markt.huetten === 1 ? 1.2 : 0);
   for (let d = dErste; d + BREIT / 2 <= sq.d1 - 0.2; d += RASTER) plaetze.push([sx(1, d), -uEnde, 0]);
   // (hinter ihnen stehen in der Großstadt Läden: vorbau, so weit rücken sie vor deren Markisen)
   const dHinten = sq.d1 - TIEF / 2 - 0.35 - (h.vorbau ?? 0);
   for (let u = uc + 4.3; u + BREIT / 2 < uEnde - TIEF / 2 - 0.6; u += RASTER) plaetze.push([sx(1, dHinten), -u, toRoad(1)]);
   for (let u = uc - 4.3; u - BREIT / 2 > sq.u0 + 0.6; u -= RASTER) plaetze.push([sx(1, dHinten), -u, toRoad(1)]);
-  const huetten = [];
+  const huetten = stand ? [stand.haus] : [];
   const erste = Math.floor(rnd() * HUETTEN.length);
   const farbe = Math.floor(rnd() * HUETTENFARBEN);
   const reihe = plaetze.filter((p) => p[2] === 0).length;
   plaetze.forEach(([x, z, ry], i) => {
     if (huetten.length >= (markt.huetten ?? 9)) return;
+    if (stand && touches([x - BREIT / 2, x + BREIT / 2, z - BREIT / 2, z + BREIT / 2], stand.fenster)) return;
     if (i < reihe) weicht(x, z, BREIT, TIEF);
     const k = huetten.length;
     const name = huetteVon(HUETTEN[(erste + k) % HUETTEN.length], markt);
@@ -154,7 +158,7 @@ export function planMarkt(plan, markt, h) {
 
   // Das Schild über den Hütten am Ende des Platzes, zum heranfahrenden Wagen. Seine zwei Masten stehen in den Lücken
   // zwischen den Hütten (oder gleich neben der letzten), möglichst in der Mitte der Reihe
-  const vorn = huetten.filter((it) => it.ry === 0);
+  const vorn = huetten.filter((it) => it.ry === 0 && it !== stand?.haus);
   let schild = null;
   if (vorn.length) {
     const breit = infoOf(markt.schild).w;
@@ -181,6 +185,8 @@ export function planMarkt(plan, markt, h) {
   const lose = []; // Gäste und Tische in der Reihenfolge, in der sie kamen
   const dazu = (it) => it && lose.push(it);
   for (const [i, it] of huetten.entries()) {
+    // (am Stand eines Erlebnisses steht Mini Adam, und seine Gäste bringt es mit)
+    if (it === stand?.haus) continue;
     // (steht in der Hütte: darum ohne Prüfung)
     const [wx, wz] = davor(it, -0.15 + rnd() * 0.5, -0.05);
     const wirt = WIRTE[(i + erste) % WIRTE.length];
@@ -218,7 +224,7 @@ export function planMarkt(plan, markt, h) {
   const stoert = kettenImWeg(plan.items, { infoOf, aabb, touches, top, sx, len: strasse.len });
   const freigehalten = (h.ketten ?? []).flatMap((u) => mx.map((x) => huelleBei(KETTE.mast, x, u)));
   stoert.unten.push(...freigehalten);
-  const parken = bucht && buchtPlan(plan, bucht, { platz, h, schild: markt.parken, kleid, unten: stoert.unten, gehalten: h.ketten ? freigehalten : null });
+  const parken = bucht && buchtPlan(plan, bucht, { platz, h, schild: stand ? LOKALE[markt.erlebnis].schild : markt.parken, kleid, unten: stoert.unten, gehalten: h.ketten ? freigehalten : null });
   /** Die beiden Masten einer Kette bei u. */
   const masten = (u) => mx.map((x) => add('xmasLichtmast', x, top, -u, 0));
   const boegen = h.ketten ?? kettenStellen({
@@ -235,6 +241,6 @@ export function planMarkt(plan, markt, h) {
     add('xmasBogen', (mx[0] + mx[1]) / 2, top, -u, 0).fp.thin = mast.fp;
   }
 
-  plan.markt = { u0: sq.u0, u1: sq.u1, warm: markt.warm, baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen, bucht: parken };
+  plan.markt = { ...(stand ? { fenster: stand.fenster } : {}), u0: sq.u0, u1: sq.u1, warm: markt.warm, baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen, bucht: parken };
   if (parken && huetten.length) sichtAufLaden(plan, huetten[0], bucht, platz, h);
 }

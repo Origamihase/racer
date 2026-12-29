@@ -98,7 +98,9 @@ const P = new THREE.Vector3();
 function bauen(rahmen) {
   E.rahmen = rahmen;
   E.adam = buildMiniAdam({ curved: true, seed: 28 });
-  const lenkrad = new THREE.Matrix4().makeRotationX(Math.PI / 2 - KINDERLENKRAD.kipp);
+  // (von ihm aus gesehen, wie im Tesla: +x zu seiner rechten Hand, +z zu ihm. Ohne die halbe Drehung griff jede Hand auf die
+  // andere Seite, und beide Arme steckten im Bauch)
+  const lenkrad = new THREE.Matrix4().makeRotationX(Math.PI / 2 - KINDERLENKRAD.kipp).multiply(new THREE.Matrix4().makeRotationY(Math.PI));
   E.adam.setWheel(lenkrad.setPosition(0, KINDERLENKRAD.y - SITZ[1], KINDERLENKRAD.x - SITZ[0]), KINDERLENKRAD.r);
   E.kiste = buildKiste();
   E.karte = kartenzahlung(E.adam.armL.userData.skin.material).karte;

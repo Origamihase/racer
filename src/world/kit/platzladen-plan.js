@@ -41,11 +41,49 @@ const LUFT = 0.1;
 /** So viele Meter vor seiner Fensterfront steht nichts, auch nicht die Fangruppe (layout.js fanSpot). */
 const VOR_FENSTER = 4.5;
 
+/** Die Bausteine zum Erlebnis laden, wenn es einen eigenen Stand hat, sonst keine. */
+export const erlebnisBausteine = (laden) => (LOKALE[laden] ? [LOKALE[laden].name, LOKALE[laden].schild] : []);
+
 /** Die Bausteine, nach deren Maßen planLaden fragt (weihnachtsmarkt-plan.js marktBausteine). */
-export const ladenBausteine = ({ laden, bau, lettern }) => {
+export const ladenBausteine = ({ laden, bau, lettern }) => (LOKALE[laden] ? [...erlebnisBausteine(laden), ...BUCHT_AUTOS] : [ladenBaustein(laden, bau, lettern), 'platzParken', ...WIRTE, ...KUNDEN, ...BUCHT_AUTOS]);
+
+// Ein Brunnen, ein Wahrzeichen und eine Laterne bleiben, alles andere darf gehen
+const loseIn = (platz, infoOf) => (it) => it.fountain === undefined && !/^fountain/.test(it.name) && infoOf(it.name).kind !== 'landmark' && (platz.istBaum(it) || !it.fp.thin);
+
+/**
+ * Stellt den Baustein name (Maße: breit, tief, rand – so weit hinter dem Rand des Platzes beginnt er) ans Ende des Platzes, mit der Front zum heranfahrenden Wagen;
+ * was lose(it) erfüllt, weicht. Ergebnis: das Haus oder null.
+ */
+function stelleVorn(platz, { sq, sx }, name, { breit, tief, rand }, lose, luft, farben) {
+  const z = -(sq.u1 - tief / 2 - 0.25);
+  for (let d = sq.d0 + rand + breit / 2; d + breit / 2 <= sq.d1 - 0.2; d += RUECKT) {
+    const x = sx(1, d);
+    platz.weicht(x, z, breit + luft, tief + luft, lose);
+    const haus = platz.stelle(name, x, z, 0, farben);
+    if (haus) return haus;
+  }
+  return null;
+}
+
+/** Vor den Fenstern eines Lokals bleibt frei: Man soll vom Wagen aus hineinsehen. Ergebnis: die Fläche davor. */
+function raeumeDavor(platz, haus, { breit, tief }, lose) {
+  platz.weicht(haus.x, haus.z + (tief + VOR_FENSTER) / 2, breit + LUFT, VOR_FENSTER, (it) => it !== haus && lose(it));
+  return [haus.x - breit / 2, haus.x + breit / 2, haus.z + tief / 2, haus.z + tief / 2 + VOR_FENSTER];
+}
+
+/**
+ * Hat das Erlebnis laden des Orts einen eigenen Stand, dann ist der auf dem Weihnachtsmarkt die erste Hütte (weihnachtsmarkt-plan.js): Darin spielt
+ * seine Szene, in eine Markthütte passte sie nicht. bleibt(it): Das weicht ihm nicht. Ergebnis: { haus, breit, fenster } oder null.
+ */
+export function stelleErlebnis(platz, laden, h, bleibt) {
   const lokal = LOKALE[laden];
-  return lokal ? [lokal.name, lokal.schild, ...BUCHT_AUTOS] : [ladenBaustein(laden, bau, lettern), 'platzParken', ...WIRTE, ...KUNDEN, ...BUCHT_AUTOS];
-};
+  if (!lokal) return null;
+  const { steht } = h.infoOf(lokal.name);
+  const lose = loseIn(platz, h.infoOf);
+  const weicht = (it) => !bleibt(it) && lose(it);
+  const haus = stelleVorn(platz, h, lokal.name, steht, weicht, LUFT, {});
+  return haus && { haus, breit: steht.breit, fenster: raeumeDavor(platz, haus, steht, weicht) };
+}
 
 /**
  * Stellt den Laden auf den Hauptplatz. markt: { laden (Art), bau (Bauweise), lettern (Sprache der Buchstaben), wand, dach (Farben des Orts), bucht ({ u0, u1,
@@ -54,29 +92,19 @@ export const ladenBausteine = ({ laden, bau, lettern }) => {
  * dazu fenster: die Fläche davor, in der niemand steht), gebaut wie das des Weihnachtsmarkts; ohne Platz bleibt huetten leer.
  */
 export function planLaden(plan, { laden, bau, lettern, wand, dach, bucht }, h) {
-  const { sq, rnd, add, sx, top, infoOf } = h;
+  const { sq, rnd, add, top, infoOf } = h;
   const platz = platzPlan(plan, h);
   platz.raeume(bucht);
-  const { istBaum, stelle } = platz;
-  // Ein Brunnen, ein Wahrzeichen und eine Laterne bleiben, alles andere darf gehen
-  const lose = (it) => it.fountain === undefined && !/^fountain/.test(it.name) && infoOf(it.name).kind !== 'landmark' && (istBaum(it) || !it.fp.thin);
+  const { stelle } = platz;
+  const lose = loseIn(platz, infoOf);
   const lokal = LOKALE[laden];
   const name = lokal?.name ?? ladenBaustein(laden, bau, lettern);
-  const { breit, tief, rand } = lokal ? infoOf(name).steht : { breit: BREIT, tief: TIEF, rand: 0.9 };
-  const z = -(sq.u1 - tief / 2 - 0.25);
-  const luft = lokal ? LUFT : 0;
-  let haus = null;
-  for (let d = sq.d0 + rand + breit / 2; !haus && d + breit / 2 <= sq.d1 - 0.2; d += RUECKT) {
-    const x = sx(1, d);
-    platz.weicht(x, z, breit + luft, tief + luft, lose);
-    haus = stelle(name, x, z, 0, lokal ? {} : { tint: wand, roof: dach });
-  }
+  const steht = lokal ? infoOf(name).steht : { breit: BREIT, tief: TIEF, rand: 0.9 };
+  const haus = stelleVorn(platz, h, name, steht, lose, lokal ? LUFT : 0, lokal ? {} : { tint: wand, roof: dach });
   const huetten = [];
   const kleid = kleidung(infoOf, rnd);
   if (haus) huetten.push({ name, x: haus.x, z: haus.z, ry: haus.ry });
-  // Vor den Fenstern bleibt frei: Man soll vom Wagen aus hineinsehen
-  const fenster = haus && lokal ? [haus.x - breit / 2, haus.x + breit / 2, haus.z + tief / 2, haus.z + tief / 2 + VOR_FENSTER] : null;
-  if (fenster) platz.weicht(haus.x, haus.z + (tief + VOR_FENSTER) / 2, breit + luft, VOR_FENSTER, (it) => it !== haus && lose(it));
+  const fenster = haus && lokal ? raeumeDavor(platz, haus, steht, lose) : null;
   if (haus && !lokal) {
     const [vx, vz] = davor(haus, 0, (DAVOR.von + DAVOR.bis) / 2);
     // (sein eigener Tresen ragt in diese Fläche)

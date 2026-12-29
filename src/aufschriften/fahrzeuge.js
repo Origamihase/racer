@@ -801,7 +801,7 @@ export const FAHRZEUGE = {
     en: 'Dried Fruit',
     fr: 'Fruits Secs',
     es: 'Fruta Deshidratada',
-    it: 'Frutta Secca',
+    it: 'Frutta Essiccata',
     nl: 'Gedroogd Fruit',
     pl: 'Suszone Owoce',
     pt: 'Fruta Seca',

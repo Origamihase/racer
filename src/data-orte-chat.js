@@ -1037,7 +1037,7 @@ export const ORT_CHAT = {
     'Adam vs. Azubis in Flörsheim. Der Lehrvertrag für Adam liegt noch in der Schublade 📄',
   ],
   'Fort Worth': [
-    'Fort Worth: 80 Seiten Haftungsausschuss für den Bullen, dann sofort runter 🤠',
+    'Fort Worth: 80 Seiten Haftungsausschluss für den Bullen, dann sofort runter 🤠',
     'Fort Worth, wo Adam zum „Touristendulli“ mit Hut wurde 😂',
     'Fort Worth, Texas: Adam dankt mitten zwischen den Rindern dem Bauern Horst 🐂',
     'Fort Worth, Adam und sein Cowboyhut: „Ich vergesse diesen Hut nach zwei Sekunden.“ 🤠😂',

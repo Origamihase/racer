@@ -5,6 +5,7 @@
 // schreibt, steht unten (MARKT_CHAT).
 import { feste } from './game/festzeit.js';
 import { ORT_CHAT } from './data-orte-chat.js';
+import { ERLEBNIS_ORTE } from './data-erlebnisse.js';
 
 /**
  * Schlüssel: places[].key (map/data.js). schild: Baustein der Leuchtschrift (world/kit/weihnachtsmarkt.js, sonst
@@ -45,6 +46,7 @@ export const MARKT_ORTE = {
   Katowice: { schild: 'xmasSchildPolen', parken: 'xmasParkenPolen', q: '10.02.2024 (Wiki)' },
   Braunschweig: { q: '24.11.2024 (Wiki)' },
   Helgoland: { q: '14.12.2024 (Wiki)' },
+  // (die erste Hütte ist dort der Stand mit den Glückskeksen aus demselben Video, data-erlebnisse.js)
   Speyer: { q: 'Januar 2025 (5UPO34y5bkY)' },
   Essen: { q: 'November 2025, Steele (nhZaoI9wXOE)' },
   'Nürnberg': { schild: 'xmasSchildNuernberg', q: '14.12.2025, Christkindlesmarkt (Wiki, Ku4PjFMt8CM)' },
@@ -69,7 +71,7 @@ export function marktzeit(t, wahl) {
 export function marktOf(place, zeit = 'winter') {
   const m = MARKT_ORTE[place?.key];
   if (!m || !zeit) return null;
-  return { schild: m.schild ?? 'xmasSchild', parken: m.parken ?? 'xmasParken', huetten: m.huetten, warm: !!m.warm, schnee: !m.warm && zeit === 'winter', extra: m.extra ?? [] };
+  return { schild: m.schild ?? 'xmasSchild', parken: m.parken ?? 'xmasParken', huetten: m.huetten, warm: !!m.warm, schnee: !m.warm && zeit === 'winter', extra: m.extra ?? [], erlebnis: ERLEBNIS_ORTE[place.key] ?? null };
 }
 
 /**

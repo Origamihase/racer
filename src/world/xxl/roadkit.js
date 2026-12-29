@@ -19,6 +19,7 @@ import { STREET, profileOf } from '../kit/layout.js';
 import { PAVES } from '../kit/steckbrief.js';
 import { TROCKEN_MAX } from '../dach.js';
 import { places } from '../../map/graph.js';
+import { secLinks } from '../../map/linksverkehr.js';
 import { PAVEMENT } from '../kit/street.js';
 import { squareOf, squareWeight, kitTown, buchtOf } from './plan.js';
 import { chargeOf, kerbAt } from './charge.js';
@@ -868,7 +869,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
       if (vorher && tiefe[i - 1] + tiefe[i] > 0.001) strip.quad(vorher[0], vorher[1], paar[1], paar[0]);
       vorher = paar;
     }
-    buchtMarken(marks, bucht, X[0].aR, sa, sb, sRef);
+    buchtMarken(marks, bucht, X[0].aR, sa, sb, sRef, secLinks(sec));
   }
 
   // --- Brunneninsel: runder Bordstein, gepflastert (der Brunnen selbst kommt von world.js) ------------------------
@@ -1222,10 +1223,10 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
 /**
  * Markierungen der Parklücke b in einem Stück [sa, sb]: gestrichelte Kante zur Fahrbahn (xr) und ein weißes P, lang gezogen
  * wie jede Schrift auf der Straße, damit man es vom Fahrersitz aus liest. Jeder Strich gehört in das Stück, in dem seine
- * Mitte liegt.
+ * Mitte liegt. links: Linksverkehr. Dort zeichnet das Bild die Welt gespiegelt (world/spiegel.js), das P liegt darum andersherum.
  */
 const P_MARKE = { x: 11.62, w: 1.15, s: 6.8, h: 3.6, hw: 0.13 };
-function buchtMarken(marks, b, xr, sa, sb, sRef) {
+export function buchtMarken(marks, b, xr, sa, sb, sRef, links = false) {
   const hier = (s) => s >= sa && s < sb;
   const n = Math.round((b.s1 - b.s0) / 1.8);
   const je = (b.s1 - b.s0) / n;
@@ -1236,15 +1237,16 @@ function buchtMarken(marks, b, xr, sa, sb, sRef) {
   const P = P_MARKE;
   const s0 = b.s0 + P.s;
   if (!hier(s0)) return;
-  markLine(marks, [[P.x, s0], [P.x, s0 + P.h]], P.hw, 1, 1, sRef);
+  const quer = (dx) => P.x + (links ? P.w - dx : dx);
+  markLine(marks, [[quer(0), s0], [quer(0), s0 + P.h]], P.hw, 1, 1, sRef);
   // der Bauch: oben am Stamm nach rechts, im Halbkreis (längs gestreckt) zurück
   const r = P.h * 0.27;
-  const bauch = [[P.x, s0 + P.h - P.hw]];
+  const bauch = [[quer(0), s0 + P.h - P.hw]];
   for (let i = 0; i <= 10; i++) {
     const a = (i / 10) * Math.PI;
-    bauch.push([P.x + P.w * 0.45 + Math.sin(a) * P.w * 0.55, s0 + P.h - P.hw - r + Math.cos(a) * r]);
+    bauch.push([quer(P.w * 0.45 + Math.sin(a) * P.w * 0.55), s0 + P.h - P.hw - r + Math.cos(a) * r]);
   }
-  bauch.push([P.x, s0 + P.h - P.hw - 2 * r]);
+  bauch.push([quer(0), s0 + P.h - P.hw - 2 * r]);
   markLine(marks, bauch, P.hw, 1, 1, sRef);
 }
 

@@ -379,6 +379,45 @@ await loadLandscape();
   console.log(`  Schrift auf Fahrzeugen: ${schrift.length} Leinwände mit Schrift an ${autos.length} Fahrzeugen geprüft, Laufschrift in beiden Richtungen neu beschrieben`);
 }
 
+// --- 6b. Das weiße P auf dem Boden der Parklücke ------------------------------------------------------------------
+// (Durchsicht, 29.12.2026, im Bild aus London gefunden) Es ist gemalt wie ein Strich der Fahrbahn und hängt an keinem Schilderblatt:
+// Im Linksverkehr stand es in Spiegelschrift da. Gebaut wird die Straße jedes Orts mit Lücke, gemessen, auf welcher Seite des Stamms der
+// Bauch im Bild liegt.
+{
+  const { buildPiece } = await import('../src/world/xxl/roadkit.js');
+  const { buchtOf } = await import('../src/world/xxl/plan.js');
+  const { townLen } = G;
+  const stoffe = new Proxy({ pave: () => ({}) }, { get: (t, k) => (t[k] ??= { name: String(k), isMaterial: true }) });
+  const falsch = [];
+  const zahl = { links: 0, rechts: 0 };
+  for (const p of G.places) {
+    const links = LINKS.has(p.cc);
+    if (!links && p.i % 25) continue;
+    const len = townLen(p.pop);
+    const sec = { kind: 'stadt', profile: 'stadt', link: {}, place: p.i, node: p.node, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
+    const b = buchtOf(sec);
+    if (!b) continue;
+    // Die Lücke beginnt am Stück: 6,8 m weiter liegt das P, 3,6 m lang, zwischen Fahrbahn und Gehweg
+    const xs = { stamm: [], alles: [] };
+    buildPiece(stoffe, sec, null, null, b.s0, b.s0 + 14, false).traverse((o) => {
+      if (!o.isMesh || o.material !== stoffe.mark) return;
+      const P = o.geometry.attributes.position;
+      for (let i = 0; i < P.count; i++) {
+        const s = -P.getZ(i);
+        if (P.getX(i) < STREET.curbR + 0.2 || P.getX(i) > STREET.curbR + 2.6 || s < 6.5 || s > 10.7) continue;
+        xs.alles.push(P.getX(i));
+        if (s < 7.3) xs.stamm.push(P.getX(i)); // (unten ist nur der Stamm)
+      }
+    });
+    const mitte = (l) => (Math.min(...l) + Math.max(...l)) / 2;
+    const bild = links ? -1 : 1; // (world/spiegel.js)
+    if (xs.stamm.length < 2 || (mitte(xs.alles) - mitte(xs.stamm)) * bild < 0.3) falsch.push(`${p.key} (${xs.stamm.length} Punkte)`);
+    zahl[links ? 'links' : 'rechts']++;
+  }
+  ok(!falsch.length && zahl.links >= 10 && zahl.rechts > 10, `Das P in der Parklücke in Spiegelschrift: ${falsch.join(', ')} (${zahl.links} Orte im Linksverkehr, ${zahl.rechts} andere)`);
+  console.log(`  Das P in der Parklücke steht richtig herum: ${zahl.links} Orte im Linksverkehr, ${zahl.rechts} andere`);
+}
+
 // --- 7. Seiten am eigenen Wagen: Schaden, Kopfruck, Ansage ------------------------------------------------------
 // (Audit 9, Befund FP2, 16.12.2026) Die Simulation rechnet im Linksverkehr seitenverkehrt, gezeichnet wird gespiegelt,
 // der eigene Wagen aber zurückgespiegelt (main.js setSpiegel: tesla.root.scale.x = −1). Was die Simulation an einer
@@ -977,7 +1016,7 @@ console.log('11. BrunnenTV durchs Fenster auf der Seite des Brunnens:');
   for (const cc of ['DE', 'GB']) {
     const p = G.places.find((q) => G.nodes[q.node] && G.nodes[q.node].cc === cc && q.pop >= 20000);
     const len = G.townLen(p.pop);
-    const sec = { kind: 'stadt', place: p.i, node: p.node, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
+    const sec = { kind: 'stadt', profile: 'stadt', link: {}, place: p.i, node: p.node, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
     const sq = squareOf(sec);
     const f = { x: sq.x - J.L0, z: -(sq.s - sq.stop) };
     const links = secLinks(sec);
