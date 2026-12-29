@@ -112,7 +112,7 @@ export const WOLKEN = 5;
  * wo({ x, y, z, ry }), steht() – stellt ihn dorthin, wo der Ballon jetzt ist, spiele(fn) – fn(h, t) stellt die Haltung }, sachen – { Name: Ding, tropfen: […], wolken: […], flaemmchen }, ruhe() – alles wie vor
  * dem Besuch, spielt(an), probe() – einmal alles zeigen, umland – was man von oben sieht (umland.js), nur beim Besuch da, update(t, u des Wagens), dispose }.
  */
-export function* ballonRaten(kit, plan, kalender) {
+export function* ballonRaten(kit, plan, kalender, grad) {
   const haus = plan.markt.huetten[0];
   const { core } = kit;
   const look = kleide('mann', 31, 17);
@@ -142,7 +142,7 @@ export function* ballonRaten(kit, plan, kalender) {
     });
     yield;
   }
-  const umland = yield* inHuelle(ohneWurf, umlandRaten(plan, kalender));
+  const umland = yield* inHuelle(ohneWurf, umlandRaten(plan, kalender, core, grad));
   return ohneWurf(() => bauen(core, haus, look, fig, teil, T, himmel, umland));
 }
 
