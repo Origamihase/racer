@@ -10,6 +10,9 @@
 //    reicht erst ab drei Metern vor der Kamera: Neben dem Wagen wüchse Gras über die Sperrfläche.
 // 3. Eine einmündende Straße (roadkit.js stubInto) setzt an unserem Rand an, mit denselben Ecken. Sonst läge sie unter unserer
 //    Straße, oder in Kurven klaffte ein Spalt.
+// 4. Keine Ecke einer Fahrbahn oder eines Banketts liegt mitten auf der Kante des Nachbarn. Die Straße biegt sich erst in der
+//    Grafikkarte, zwischen verschiedenen Ecken bliebe eine Ritze, in der für ein Bild der Boden aufblitzt (bei London waren es
+//    in 23 Bildern hintereinander zusammen 1.858 Bildpunkte).
 import { makeWorld, THREE } from './lib/xxlwelt.mjs';
 import { installDebug } from '../src/world/xxl/debug.js';
 import { buildPiece, stubOf } from '../src/world/xxl/roadkit.js';
@@ -45,7 +48,7 @@ function dreiecke(o) {
     const d = [ecke(t), ecke(t + 1), ecke(t + 2)];
     d.flaeche = Math.abs((d[1][0] - d[0][0]) * (d[2][2] - d[0][2]) - (d[2][0] - d[0][0]) * (d[1][2] - d[0][2])) / 2;
     d.o = o;
-    if (d.flaeche > 1e-4) out.push(d);
+    if (d.flaeche > 1e-6) out.push(d);
   }
   return out;
 }
@@ -92,6 +95,8 @@ function pruefe(ort) {
   // (die Autobahn hört im Shader an ihrem Anfang und Ende auf, ihr Netz läuft weiter: road.js uXxlClip)
   const [ab, bis] = W.road.zoneU.uXxlClip.value.toArray();
   const da = (o, z) => (o !== W.road.road && o.material !== W.road.grassMat) || (-z >= ab && -z <= bis);
+  // (ohne die Autobahn, sie teilt ihr Netz selbst und hat an ihrem Rand einen Streifen darunter, und ohne Brücken über uns)
+  naehte(ort, [...strassen, ...gras].filter((d) => d.o !== W.road.road && d.o.material !== W.road.grassMat && d.every((e) => Math.abs(e[1]) < RAUM)));
   const [fahrbahn, bankett] = [strassen, gras].map(karte).map((k) => (x, z) => k(x, z).filter(([, o]) => da(o, z)));
   for (const d of strassen) {
     const [p, q, r] = d;
@@ -116,6 +121,45 @@ function pruefe(ort) {
     }
   }
 }
+// 4. Kanten ohne Gegenstück mit denselben Ecken; liegen zwei davon aufeinander, ist ihre Naht verschieden geteilt
+const BOGEN = 110; // engster Radius einer Straße (course.js)
+const offeneNaehte = new Map(); // zwischen wem → wo zuerst
+let kantenzahl = 0;
+function naehte(ort, netze) {
+  const offen = new Map();
+  const name = (q) => q.map((c) => Math.round(c * 5000)).join(' ');
+  for (const d of netze) {
+    const [p, q, r] = d;
+    const e = (q[0] - p[0]) * (r[2] - p[2]) > (q[2] - p[2]) * (r[0] - p[0]) ? [p, q, r] : [p, r, q]; // alle gleich herum
+    for (let i = 0; i < 3; i++) {
+      const [a, b] = [e[i], e[(i + 1) % 3]];
+      kantenzahl++;
+      if (offen.get(`${name(b)}|${name(a)}`)?.pop()) continue;
+      const k = `${name(a)}|${name(b)}`;
+      if (!offen.has(k)) offen.set(k, []);
+      offen.get(k).push({ a, b, o: d.o });
+    }
+  }
+  const raster = new Map();
+  for (const e of [...offen.values()].flat()) for (let z = Math.floor(Math.min(e.a[2], e.b[2])); z <= Math.max(e.a[2], e.b[2]); z++) {
+    if (!raster.has(z)) raster.set(z, []);
+    raster.get(z).push(e);
+  }
+  for (const [z, liste] of raster) for (const e of liste) for (const f of liste) {
+    if (f === e || z !== Math.floor(Math.min(e.a[2], e.b[2]))) continue;
+    const [dx, dz] = [e.b[0] - e.a[0], e.b[2] - e.a[2]];
+    const L = Math.hypot(dx, dz);
+    const lage = (q) => [((q[0] - e.a[0]) * dx + (q[2] - e.a[2]) * dz) / L, Math.abs((q[0] - e.a[0]) * dz - (q[2] - e.a[2]) * dx) / L, Math.abs(q[1] - e.a[1])];
+    const [[ta, qa, ha], [tb, qb, hb]] = [f.a, f.b].map(lage);
+    // auf derselben Geraden, gleich hoch, entgegengesetzt, mindestens 2 cm nebeneinander
+    if (Math.max(qa, qb, ha, hb) > 0.002 || Math.min(ta, L) - Math.max(tb, 0) < 0.02) continue;
+    // so weit klafft es im engsten Bogen; quer zur Fahrt bleibt die Kante gerade, dort trennt beide nur die Rundung
+    const mm = Math.max(...[ta, tb].filter((t) => t > 0 && t < L).map((t) => (t * (L - t) * (dz / L) ** 2 * 1000) / (2 * BOGEN)), 0);
+    const quer = Math.abs(dz) < 0.02 * L && ![e, f].some((k) => k.o.material === mats.grass); // (Gras neben Gras: Dort sieht man nur dasselbe Grün)
+    const was = [wo(e.o), wo(f.o)].sort().join(' und ');
+    if ((mm > 1 || quer) && !offeneNaehte.has(was)) offeneNaehte.set(was, `${ort}: ${(-e.a[2]).toFixed(1)} m voraus, ${quer ? 'quer' : `${mm.toFixed(1)} mm`}`);
+  }
+}
 // 3. Kanten der Dreiecke auf unserem Rand, von rechts (unsere Straße) und von links (die einmündende)
 const fertig = new Set();
 function naht(sec, prev, next) {
@@ -123,10 +167,10 @@ function naht(sec, prev, next) {
   const art = st && `${sec.kind} ${sec.profile} ${st.at}`;
   if (!st || fertig.has(art)) return;
   fertig.add(art);
-  const [m0, m1] = [st.mund[0], st.mund.at(-1)];
   const [a, b] = [Math.max(sec.s0, st.a - 12), Math.min(sec.s1, st.b + 12)];
-  // auch wenn mitten in der Mündung ein Stück Straße endet, genau an einer ihrer Stützstellen oder knapp daneben
-  for (const grenze of [null, st.s + 1, st.s - 1.3, st.cut, ...st.mund.flatMap((m) => [m - 0.003, m, m + 0.003])]) {
+  // auch wenn mitten in der Mündung oder ihrer Ausrundung ein Stück Straße endet, genau an einer Stützstelle oder knapp daneben
+  const grenzen = [st.s + 1, st.s - 1.3, st.a + 1.7, st.b - 1.7, st.cut, ...st.rand.flatMap((m) => [m - 0.003, m, m + 0.003])].filter((g) => g > a + 1 && g < b - 1);
+  for (const grenze of [null, ...grenzen]) {
     const kanten = { rechts: new Set(), links: new Set() };
     for (const [von, bis] of grenze === null ? [[a, b]] : [[a, grenze], [grenze, b]]) {
       buildPiece(mats, sec, prev, next, von, bis, false).traverse((o) => {
@@ -134,13 +178,15 @@ function naht(sec, prev, next) {
         for (const d of dreiecke(o)) for (let i = 0; i < 3; i++) {
           const [p, q, r] = [d[i], d[(i + 1) % 3], d[(i + 2) % 3]].map(([x, , z]) => ({ x, s: -z }));
           const rand = (p.s + q.s) / 2 < st.cut ? st.near : st.far;
-          if (Math.abs(p.x - rand) > 1e-4 || Math.abs(q.x - rand) > 1e-4 || Math.min(p.s, q.s) < m0 - 0.006 || Math.max(p.s, q.s) > m1 + 0.006) continue;
-          kanten[r.x > rand ? 'rechts' : 'links'].add([p.s, q.s].sort((u, w) => u - w).map((s) => s.toFixed(3)).join(' bis '));
+          if (Math.abs(p.x - rand) > 1e-4 || Math.abs(q.x - rand) > 1e-4) continue;
+          const [von, bis] = [p.s, q.s].sort((u, w) => u - w);
+          if (von < st.a - 0.006 || bis > st.b + 0.006 || bis < st.a + 0.006 || von > st.b - 0.006) continue; // (davor und dahinter ist sie nicht mehr da)
+          kanten[r.x > rand ? 'rechts' : 'links'].add([von, bis].map((s) => s.toFixed(3)).join(' bis '));
         }
       });
     }
     const [re, li] = [kanten.rechts, kanten.links].map((k) => [...k].sort().join(', '));
-    ok(kanten.rechts.size >= 3 && re === li, `Einmündung ${art}${grenze === null ? '' : `, geteilt bei ${(grenze - m0).toFixed(3)} m`}: Unser Rand hat die Kanten ${re}, die einmündende Straße ${li}`);
+    ok(kanten.rechts.size >= 7 && re === li, `Einmündung ${art}${grenze === null ? '' : `, geteilt ${(grenze - st.a).toFixed(3)} m nach ihrem Anfang`}: Unser Rand hat die Kanten ${re}, die einmündende Straße ${li}`);
   }
 }
 
@@ -164,7 +210,9 @@ for (let k = 0; k < 400 && fertig.size < 3; k++) {
 ok(fertig.size === 3, `Nur ${fertig.size} Arten von Einmündungen gefunden`);
 ok(orte >= 16, `Nur ${orte} der Stellen gefunden`);
 ok(ueber > 1000 && frei > 1000, `Zu wenig gefunden: ${ueber.toFixed(0)} m² Fahrbahn über Fahrbahn, ${frei.toFixed(0)} m² tieferer Asphalt frei`);
+ok(kantenzahl > 2e5, `Nur ${kantenzahl} Kanten angesehen`);
+for (const [was, stelle] of offeneNaehte) ok(false, `${was}: Naht verschieden geteilt (zuerst ${stelle})`);
 // (am Ende der Autobahn liegt der 8 cm breite Rand der Rampe frei, der sonst unter ihr steckt: 1,2 m² je Stelle)
 for (const [was, e] of [...summe].sort()) ok(e.m2 < (/Bankett/.test(was) ? 1.5 : 1), `${was}, ${e.m2.toFixed(1)} m² (zuerst ${e.stelle})`);
-console.log(`belag-test: ${checks} Prüfungen an ${orte} Stellen, ${ueber.toFixed(0)} m² Fahrbahn über Fahrbahn, ${fails} Fehler`);
+console.log(`belag-test: ${checks} Prüfungen an ${orte} Stellen, ${ueber.toFixed(0)} m² Fahrbahn über Fahrbahn, ${kantenzahl} Kanten, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

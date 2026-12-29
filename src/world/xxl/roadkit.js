@@ -39,6 +39,8 @@ export const AB_EDGE = 10.5; // Asphaltrand der Autobahn (ROAD.right)
 export const AB_RAIL = 11.05; // Schutzplanke der Autobahn (ROAD.right + 0.55)
 const VERGE_KEEP = 1.4; // so weit behält das Bankett seinen Ton, dann läuft es bis zur Außenkante in den Boden aus
 const VERGE_FADE = 12; // über so viele Meter blendet es an einem freien Abschnittsende aus
+/** Bankett der Breite w quer, Meter vom Rand des Asphalts: 2 cm unter ihm, bis zu der Reihe, die seinen Ton behält, Außenkante. */
+const bankettReihen = (w) => [0.02, 0.02 - Math.min(VERGE_KEEP, (w + 0.02) * 0.4), -w];
 const EXIT_T = 60; // so lang wird aus dem Standstreifen die Rampe (und am Ende der Auffahrt umgekehrt)
 
 // der Standstreifen der Autobahn (Verzögerungs- bzw. Beschleunigungsstreifen) als Querschnitt: Linien wie in der
@@ -65,8 +67,8 @@ const stubCache = new WeakMap();
  * Zubringer, Zubringer → Auffahrt), biegt die Gegenspur in eine kleine zweispurige Straße links ab bzw. kommt aus
  * ihr; an der Verbindungsfahrbahn (Rampe → Verbindung) bringt eine einspurige Straße links die linke Spur.
  * {s: Mitte der Mündung, w, two, at: 'start' | 'end', near/far: linker Asphaltrand unserer Straße vor/hinter der
- * Mündung, R, a/b: Mündung samt Ausrundungen, cut: dort springt unser Rand von near auf far, mund: Stützstellen der
- * Mündung (unser Rand und der Stummel teilen sie sich, siehe stubInto), x1: Ende zwischen den Bäumen, wait: x der
+ * Mündung, R, a/b: Mündung samt Ausrundungen, cut: dort springt unser Rand von near auf far, rand: Stützstellen von a
+ * bis b (unser Rand und der Stummel teilen sie sich, siehe stubInto), x1: Ende zwischen den Bäumen, wait: x der
  * Wartelinie, inA/inB: ihre Spanne}.
  * Abschnittskoordinaten von sec; prev/next dürfen fehlen, wenn die Frage nur die andere Seite betrifft.
  */
@@ -88,9 +90,10 @@ export function stubOf(sec, prev, next) {
   const far = at === 'start' ? own : ramp;
   const s = at === 'start' ? sec.s0 + w / 2 + R : sec.s1 - w / 2 - R;
   const cut = at === 'start' ? s + w / 2 - 0.25 : s - w / 2 + 0.25;
+  const [a, b] = [s - w / 2 - R, s + w / 2 + R];
   const st = {
-    s, w, two, at, near, far, R, a: s - w / 2 - R, b: s + w / 2 + R,
-    cut, mund: [s - w / 2, cut - 0.01, cut + 0.01, s, s + w / 2].sort((p, q) => p - q), x1: Math.min(near, far) - STUB.len,
+    s, w, two, at, near, far, R, a, b,
+    cut, rand: [a, a + R / 2, s - w / 2, cut - 0.01, cut + 0.01, s, s + w / 2, b - R / 2, b].sort((p, q) => p - q), x1: Math.min(near, far) - STUB.len,
     wait: near - 0.25, inA: s - w / 2, inB: two ? s : s + w / 2,
   };
   stubCache.set(sec, st);
@@ -750,9 +753,9 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
   }
   const st = stubOf(sec, prev, next);
   if (st) {
-    // an der Mündung nur ihre eigenen Stützstellen: Dort setzt der Stummel an unserem Rand an
-    for (let i = ss.length - 2; i > 0; i--) if (ss[i] > st.mund[0] && ss[i] < st.mund.at(-1)) ss.splice(i, 1);
-    extra.push(st.a, ...st.mund, st.b);
+    // an der Mündung samt Ausrundungen nur ihre eigenen Stützstellen: Dort setzt der Stummel an unserem Rand an
+    for (let i = ss.length - 2; i > 0; i--) if (ss[i] > st.a && ss[i] < st.b) ss.splice(i, 1);
+    extra.push(...st.rand);
   }
   // Einfahrt des Ladeparks (charge.js): der Bordstein rechts ist dort abgesenkt, mit Übergängen davor und dahinter
   const dw = chargeOf(sec)?.drive ?? null;
@@ -1304,56 +1307,65 @@ function stubInto(asph, marks, grass, st, sRef, prev, sec, next, ss) {
   const base = uvBase(sRef, tile);
   const gBase = uvBase(sRef, 7);
   const Va = (x, s) => asph.vert(x, 0, -(s - sRef), 0, 1, 0, x / tile, (s - base) / tile);
-  const Vg = (x, s) => grass.vert(x, 0, -(s - sRef), 0, 1, 0, x / 7, (s - gBase) / 7);
+  const Vg = (x, s, gnd) => grass.vert(x, 0, -(s - sRef), 0, 1, 0, x / 7, (s - gBase) / 7, gnd);
   const { R } = st;
-  // Fahrbahn des Stummels. Sie setzt an unserem Rand an, an denselben Stützstellen wie er. Unter unserer Straße lägen zwei
-  // Beläge auf gleicher Höhe und tauschten von Bild zu Bild die Plätze (ground.js UNTER_Y).
-  // (endet das Stück keine 5 mm neben einer Stelle der Mündung, hat unser Rand dort nur dieses Ende, siehe buildPiece)
-  const mund = st.mund.map((m) => ss.find((s) => Math.abs(m - s) <= 0.005) ?? m);
-  const [sN, sF] = [mund[0], mund.at(-1)]; // nahe Kante (kleineres s), ferne Kante
-  const stellen = [...mund, ...ss.filter((s) => s > sN && s < sF && !mund.includes(s))].sort((p, q) => p - q);
+  // Der Stummel setzt an unserem Rand an, Mündung und Ausrundungen an denselben Stützstellen wie er: Unter unserer Straße
+  // lägen zwei Beläge auf gleicher Höhe und tauschten von Bild zu Bild die Plätze (ground.js UNTER_Y), und zwischen
+  // verschiedenen Stützstellen klaffte im Bogen eine haarfeine Ritze, in der für ein Bild der Boden aufblitzt.
+  // (endet das Stück keine 5 mm neben einer Stelle, hat unser Rand dort nur dieses Ende, siehe buildPiece)
+  const eigen = st.rand.map((m) => ss.find((s) => Math.abs(m - s) <= 0.005) ?? m);
+  const [a, , sN] = eigen; // Anfang der Ausrundung, nahe Kante der Mündung (kleineres s)
+  const [sF, , b] = eigen.slice(-3); // ferne Kante, Ende der Ausrundung
+  const stellen = [...eigen, ...ss.filter((s) => s > a && s < b && !eigen.includes(s))].sort((p, q) => p - q);
   const nah = (s) => s < st.cut || (s === st.cut && st.at === 'end'); // wie crossSection
+  // quer von unserem Rand weg, dabei auch die Stellen, an denen die Ausrundungen enden
   const xi = Math.min(st.near, st.far) - 1;
+  const quer = [...new Set([st.near - R, st.far - R, ...Array.from({ length: 9 }, (_, k) => xi + ((st.x1 - xi) * k) / 8)])].sort((p, q) => q - p);
   let vor = null;
   for (const s of stellen) {
-    const reihe = [Va(nah(s) ? st.near : st.far, s)];
-    for (let k = 0; k <= 8; k++) reihe.push(Va(xi + ((st.x1 - xi) * k) / 8, s));
+    if (s < sN || s > sF) continue;
+    const reihe = [nah(s) ? st.near : st.far, ...quer].map((x) => Va(x, s));
     if (vor) for (let k = 1; k < reihe.length; k++) upQuad(asph, vor[k - 1], vor[k], reihe[k], reihe[k - 1]);
     vor = reihe;
   }
-  // Eckausrundungen (Fächer von der Ecke aus) und Bankett-Viertelkreise außen herum (Breite vw wie das Bankett der
-  // Straße, die dort an die Ecke stößt)
+  // Eckausrundungen (Fächer von der Ecke aus) und Bankett um sie herum und am Stummel entlang (Breite vw wie das Bankett
+  // der Straße, die dort an die Ecke stößt)
   const N = 14;
   const nearQ = st.at === 'start' ? prev : sec;
   const farQ = st.at === 'start' ? sec : next;
   const vwOf = (q) => Math.min(R - 1, q ? VIS[q.profile].verge || VERGE : VERGE);
-  const corner = (ex, es, sg, vw) => {
-    // Ecke (ex, es); Kreismitte (ex − R, es + sg·R); sg = −1 nahe Ecke (Kreis bei kleinerem s), +1 ferne Ecke
+  const corner = (ex, es, cs, vw) => {
+    // Ecke (ex, es); Kreismitte (cx, cs), cs = a: nahe Ecke (Kreis bei kleinerem s), cs = b: ferne Ecke
     const cx = ex - R;
-    const cs = es + sg * R;
-    const P = Va(ex, es);
-    let prevA = -1;
-    let prevG = null;
-    for (let k = 0; k <= N; k++) {
+    const r = Math.sign(es - cs);
+    // Bogen von unserem Rand (k = 0) bis zum Rand des Stummels (k = N), d Meter weiter außen als der Asphalt
+    const bogen = (k, d) => {
+      if (k === 0) return [ex + d, cs];
+      if (k === N) return [cx, es + r * d];
       const t = (k / N) * Math.PI * 0.5;
-      const px = cx + R * Math.cos(t);
-      const ps = cs - sg * R * Math.sin(t);
-      const A = Va(px, ps);
-      if (prevA >= 0) upTri(asph, P, prevA, A);
-      prevA = A;
-      const gx = cx + (R - vw) * Math.cos(t);
-      const gs = cs - sg * (R - vw) * Math.sin(t);
-      const G = [Vg(px, ps), Vg(gx, gs)];
-      if (prevG) upQuad(grass, prevG[0], prevG[1], G[1], G[0]);
-      prevG = G;
+      return [cx + (R + d) * Math.cos(t), cs + (es - cs + r * d) * Math.sin(t)];
+    };
+    const ecke = Va(ex, es);
+    // die beiden geraden Kanten von der Ecke weg, mit den Stützstellen unseres Rands und des Stummels
+    const laengs = stellen.filter((s) => r * (es - s) > 0).sort((p, q) => r * (q - p)).map((s) => Va(ex, s));
+    const seitlich = quer.filter((x) => x < ex && x >= cx).map((x) => Va(x, es));
+    let vorher = null;
+    let gras = null;
+    for (let k = 0; k <= N; k++) {
+      const A = k === 0 ? laengs.at(-1) : k === N ? seitlich.at(-1) : Va(...bogen(k, 0));
+      if (k === 1) [ecke, ...laengs].forEach((v, i, l) => i && upTri(asph, A, l[i - 1], v));
+      else if (k === N) [ecke, ...seitlich].forEach((v, i, l) => i && upTri(asph, vorher, l[i - 1], v));
+      else if (k > 1) upTri(asph, ecke, vorher, A);
+      vorher = A;
+      const reihe = bankettReihen(vw).map((d, i) => Vg(...bogen(k, d), i > 1 ? 1 : 0));
+      if (gras) for (let i = 1; i < 3; i++) upQuad(grass, gras[i - 1], gras[i], reihe[i], reihe[i - 1]);
+      gras = reihe;
     }
+    const ende = bankettReihen(vw).map((d, i) => Vg(st.x1, es + r * d, i > 1 ? 1 : 0));
+    for (let i = 1; i < 3; i++) upQuad(grass, gras[i - 1], gras[i], ende[i], ende[i - 1]);
   };
-  corner(st.near, sN, -1, vwOf(nearQ));
-  corner(st.far, sF, 1, vwOf(farQ));
-  // Bankette entlang des Stummels
-  for (const [s0, s1, xe] of [[sN - vwOf(nearQ), sN + 0.02, st.near], [sF - 0.02, sF + vwOf(farQ), st.far]]) {
-    upQuad(grass, Vg(xe - R, s0), Vg(st.x1, s0), Vg(st.x1, s1), Vg(xe - R, s1));
-  }
+  corner(st.near, sN, a, vwOf(nearQ));
+  corner(st.far, sF, b, vwOf(farQ));
   // Randlinien: um die Ecke von unserer Randlinie in die des Stummels
   const eoff = (q) => (q ? VIS[q.profile].eL - VIS[q.profile].aL : 0.25);
   const edge = (ex, es, sg, off) => {
