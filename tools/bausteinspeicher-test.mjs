@@ -9,6 +9,7 @@
 // 3. Ein Ort, der noch steht und erst zum Teil gebaut ist, verliert nichts, auch wenn viele weitere geplant werden.
 // 4. Alles sieht genauso aus wie ohne Wegräumen, auch ein Ort, in den man zurückkommt, und die Zufallsfolge des Spiels läuft
 //    genauso.
+// 5. Der eigene Brunnen eines Orts geht mit ihm, und umsonst vorbereitet verschiebt er die Zufallsfolge nicht.
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { installDom } from './lib/fakedom.mjs';
@@ -20,6 +21,9 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { makeKit, naechsterOrt, stumm } = await import('../src/world/kit/citycore.js');
 const { places } = await import('../src/map/graph.js');
+const { Towns } = await import('../src/world/xxl/towns.js');
+const { squareOf, brunnenRadius } = await import('../src/world/xxl/plan.js');
+const { passOf } = await import('../src/world/kit/brunnenpass.js');
 
 let zahl = 0;
 let falsch = 0;
@@ -86,6 +90,43 @@ wuerfel(1);
   stiller.geo('leise');
   Math.random = w;
   ok(einmal > 0 && n === einmal, `Die gestundeten Würfe: ${einmal} nachgezogen, beim zweiten Abruf noch ${n - einmal}`);
+}
+
+// --- 5. Ortsbrunnen ----------------------------------------------------------------------------------------------------
+// Jeder Ort hat seinen eigenen, der mit ihm geht. Sein Garten, den sich alle mit denselben Maßen teilen, hielt den ersten
+// davon für immer fest (29 Stück, 21 MB). Und wer im letzten Augenblick vor dem Ort abbog, zahlte dessen Würfe später doppelt.
+{
+  const t = new Towns(null);
+  const F = t.kit.fountains;
+  const spuren = [];
+  const besuch = (place, vorab) => {
+    const sec = { kind: 'stadt', place, s0: 1000, s1: 1500, spotS: 1300 };
+    const it = { sec };
+    if (vorab) for (const _ of t.brunnenVorab(it)) { /* alle Raten */ }
+    if (vorab === 'umsonst') return void F.unref(it.brunnen);
+    let n = 0;
+    const w = Math.random;
+    Math.random = () => (n++, w());
+    const obj = t.fountain({ r: brunnenRadius(squareOf(sec)), place });
+    Math.random = w;
+    const { def } = obj.userData.info;
+    if (def) spuren.push([def, new WeakRef(F.geo(def))]);
+    obj.userData.dispose();
+    if (it.brunnen) F.unref(it.brunnen);
+    return n;
+  };
+  const eigene = places.filter((p) => p.cc === 'DE' && F.ortsbrunnen(passOf(p), p.key)).slice(0, 40);
+  for (const p of eigene) besuch(p.i); // (der erste Besuch baut auch den Garten, der bleibt)
+  for (const p of eigene) {
+    const vorher = besuch(p.i);
+    besuch(p.i, 'umsonst');
+    const dann = besuch(p.i);
+    ok(vorher > 0 && dann === vorher, `${p.name}: Der Brunnen zieht ${dann} Zahlen statt ${vorher}, wenn er davor einmal umsonst vorbereitet war`);
+  }
+  await new Promise((r) => setTimeout(r, 0));
+  aufraeumen();
+  const da = spuren.filter(([, ref]) => ref.deref());
+  ok(spuren.length === 120 && !da.length, `${da.length} von ${spuren.length} Ortsbrunnen, die niemand mehr sieht, hält noch jemand fest: ${da.slice(0, 5).map((x) => x[0])}`);
 }
 
 // --- 2. bis 4. Orte ----------------------------------------------------------------------------------------------------

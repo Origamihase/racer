@@ -3411,7 +3411,7 @@ export function makeKit(F, defs) {
     /**
      * Ein Stück des Wahrzeichens name freigegeben (release): Steht keins mehr in der Welt, gehen seine Fassungen
      * (nah, fern, drehende Teile) aus dem Cache. Ein Wahrzeichen gehört einem Ort, die nächste Gegend braucht es nicht
-     * (Frankfurt allein hält rund 2 MB); kommt man wieder hin, entsteht es neu.
+     * (Frankfurt allein hält rund 2 MB); kommt man wieder hin, entsteht es neu und zieht seine Würfe dabei selbst (schuld).
      */
     unref(name) {
       const n = (refs.get(name) || 0) - 1;
@@ -3420,7 +3420,7 @@ export function makeKit(F, defs) {
         return;
       }
       refs.delete(name);
-      for (const m of [cache, halb, zuletzt, wuerfe]) for (const key of [...m.keys()]) if (key.startsWith(name + '|') || key.startsWith(name + ':spin')) m.delete(key);
+      for (const m of [cache, halb, zuletzt, wuerfe, schuld]) for (const key of [...m.keys()]) if (key.startsWith(name + '|') || key.startsWith(name + ':spin')) m.delete(key);
     },
     /**
      * Bausteine wegräumen, die zuletzt vor dem Ort Nummer vor gebraucht wurden (naechsterOrt), und ihre Namen nennen. Bis zum
