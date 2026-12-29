@@ -157,17 +157,30 @@ export class PropSet {
     this.cull = new RowCull();
   }
 
-  /** lists: Pläne (siehe addProp); sRef: Bezugspunkt (die Instanzen stehen relativ dazu, kleine Zahlen). */
-  fill(lists, sRef, netze) {
+  /** Welche Arten hier zu sehen sind: alle, deren Netz nicht mehr auf sein erstes Bild wartet (fernnetze.js). */
+  zuSehen(netze) {
+    return this.meshes.map((m) => !!m?.visible && !netze.wartet(m));
+  }
+
+  /**
+   * lists: Pläne (siehe addProp); sRef: Bezugspunkt (die Instanzen stehen relativ dazu, kleine Zahlen). netze: Neue Netze
+   * weit voraus kommen über mehrere Bilder verteilt (fernnetze.js). da: je Plan, welche Arten seines Stücks schon zu sehen
+   * waren (zuSehen der Ansicht, in der es stand), nichts bei einem ganz neuen. Warten darf nur, was noch nie zu sehen war:
+   * Ein Netz entsteht auch, wenn eine Art mehr Platz braucht oder ein neues Ziel den Rahmen wechselt, und dann fehlten die
+   * Bäume, die schon dastanden, für ein paar Bilder (#534).
+   */
+  fill(lists, sRef, netze, da) {
     const pruefen = [];
     const S = sharedGeo();
     const counts = new Array(TYPES.length).fill(0);
+    const stand = new Uint8Array(TYPES.length); // Arten, von denen schon etwas zu sehen war
     // Reihen: ROW Meter Strecke je Reihe, die erste dort, wo das hinterste Stück beginnt
     let row0 = Infinity;
     let row1 = -Infinity;
-    for (const L of lists) {
+    for (const [j, L] of lists.entries()) {
       for (let i = 0; i < L.length; i += STRIDE) {
         counts[L[i]]++;
+        if (da?.[j]?.[L[i]]) stand[L[i]] = 1;
         const row = Math.floor(L[i + 3] / ROW);
         if (row < row0) row0 = row;
         if (row > row1) row1 = row;
@@ -177,6 +190,7 @@ export class PropSet {
     this.cull.reset(rows);
     for (let t = 0; t < TYPES.length; t++) {
       let m = this.meshes[t];
+      let warte = !!m && !!netze?.wartet(m); // sein Netz war noch in keinem Bild
       if (m && m.instanceMatrix.count < counts[t]) {
         this.group.remove(m);
         m.dispose();
@@ -195,9 +209,14 @@ export class PropSet {
         m.name = 'XXL-' + TYPES[t];
         m.setColorAt(0, _c.setRGB(1, 1, 1));
         this.group.add(m);
-        if (netze) pruefen.push(m);
-      } else if (m && counts[t] && netze?.wartet(m)) pruefen.push(m);
+        warte = !!netze;
+      }
       if (!m) continue;
+      if (warte && counts[t]) {
+        // (das Netz kann noch auf andere Bäume warten, wenn welche dazukommen, die in einem anderen Rahmen schon dastanden)
+        if (stand[t]) netze.vormerken(m, -Infinity);
+        else pruefen.push(m);
+      }
       // (Arten einer anderen Gegend stehen auf null: Sie sollen auch keinen leeren Zeichenaufruf kosten)
       m.visible = counts[t] > 0;
       m.count = m.userData.rowTotal = counts[t];
