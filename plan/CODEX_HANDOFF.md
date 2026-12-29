@@ -2,6 +2,10 @@
 
 ## Gassen und Haltestellen · Lauf 53
 
+[Klinker #612](https://github.com/Origamihase/racer/pull/612) · [Gassen #613](https://github.com/Origamihase/racer/pull/613) · [Haltestellen #614](https://github.com/Origamihase/racer/pull/614)
+
+Die drei Entwürfe gehören in dieser Reihenfolge zusammen. Die Gassen ändern die Stichprobe von `steine` und machen den Fehler am runden Büroturm sichtbar. Die Anpassung für „SAUF BUS“ ergänzt den Haltestellenentwurf im gemeinsamen Zweig.
+
 [Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Klinker](https://github.com/Origamihase/racer/issues/532#issuecomment-8167372706) · [Haltestellen](https://github.com/Origamihase/racer/issues/541#issuecomment-8133199764)
 
 ### Klinkerfassaden in der Großstadt (#532)
