@@ -282,10 +282,10 @@ const GRENZEN = {
   // weil er sonst in einem anderen gesteckt hätte (sein Netz unter dem Seil). Neu 0 bis 1 (davor 0 bis 4); alt 129
   // bis 185 – dort hielt das Netz die Wagen auseinander, nicht der Abstandsregler.
   ruecksetzer: 20,
-  // So oft stecken in allen Lagen zusammen zwei Wagen unserer Richtung ineinander: mehr als 20 cm quer und 30 cm
-  // längs überdeckt, nach dem Netz. Neu 0; alt 0 bis 9 (hinter dem ganz links stehenden Mini Adam; sonst trennte auch
-  // dort das Netz fast alle). Die Gegenprobe ist die gebaute Lage auf der Rampe (unten): Dort griff das Netz nicht.
-  ineinander: 3,
+  // Nach dem Netz darf kein Wagen in einem anderen stecken (mehr als 20 cm quer und 30 cm längs überdeckt).
+  // Anders als beim Versetzen oben ist schon ein Paar ein Fehler. 0 in allen 13 Läufen mit Verschiebung 0 bis 12,
+  // früher 0 bis 9. Die Gegenprobe ist die gebaute Lage auf der Rampe (unten).
+  ineinander: 0,
   // So lange steht ein Wagen höchstens am Stück (s), je Lage. Ein Verkehr, der sich festgefahren hat, steht bis zum
   // Ende des Laufs (600 s): Nur das sieht diese Grenze. Neu höchstens 44. Wo sich der Verkehr vor dem Zweiten Blick
   // festfuhr, gilt darunter eine eigene Grenze (stehenLinks, stehenQuer).
@@ -466,7 +466,7 @@ function teil2() {
   for (const [name, r] of alle) ok(r.pingpongAchtsamPct <= grenze('pendeln'), `${name}: ${f1(r.pingpongAchtsamPct)} % der Spurwechsel achtsamer Fahrer führen gleich wieder zurück (Grenze ${GRENZEN.pendeln} %)`);
   // die Gegenfahrbahn fährt nicht durcheinander hindurch (alt: rot)
   for (const [name, r] of alle) ok(r.roh.geister === 0, `${name}: auf der Gegenfahrbahn steckten ${r.roh.geister}-mal zwei Wagen ineinander`);
-  // und in unserer Richtung auch nicht (am alten Stand nicht rot: Dort trennte das Netz sie – siehe GRENZEN)
+  // und in unserer Richtung auch nicht
   {
     const n = alle.reduce((q, [, r]) => q + r.roh.ineinander, 0);
     zeige(`in unserer Richtung steckten ${n}-mal zwei Wagen ineinander`);
