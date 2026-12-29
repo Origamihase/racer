@@ -6,9 +6,15 @@ import { smoothstep } from '../../util.js';
 
 const SPUR = 9;
 const R = 12; // Mit diesem Radius bleibt auch die ausschwenkende Front auf unserer Seite der Straße.
+const WINKEL = Math.acos(1 - (BUCHT.x - SPUR) / (2 * R));
 
 /** Mitte des Wagens nach dem Einparken, noch im voll geöffneten Stück des Bordsteins. */
 export const parkZiel = (b) => b.s1 - BUCHT.raus - 5;
+
+const bogenStart = (b) => parkZiel(b) + 2 * R * Math.sin(WINKEL);
+
+/** Wagenmitte beim Einlegen von R. Je weiter seitlich er steht, desto mehr Weg braucht er zum Einscheren. */
+export const parkHalt = (b, s, x) => Math.max(bogenStart(b) + DOCK.lead, s + Math.sqrt(6 * CHARGE.R * Math.abs(SPUR - x)));
 
 /** Wie weit der Bug des Hintermanns vor darf. rechts ist seine rechte Kante samt Toleranz.
  * Im letzten Bogen fährt die Wagenmitte auf einem Kreis mit Radius² = R² + rear². Beim letzten
@@ -26,12 +32,10 @@ export function parkGrenze(b, p, rechts) {
  */
 export function parkfahrt(b, s, x) {
   const ziel = parkZiel(b);
-  const winkel = Math.acos(1 - (BUCHT.x - SPUR) / (2 * R));
-  const bogen = winkel * R;
-  const wende = ziel + 2 * R * Math.sin(winkel);
-  // Je weiter der Wagen seitlich versetzt steht, desto mehr Weg braucht er zum Einscheren.
+  const bogen = WINKEL * R;
+  const wende = bogenStart(b);
   const dx = SPUR - x;
-  const halt = Math.max(wende + DOCK.lead, s + Math.sqrt(6 * CHARGE.R * Math.abs(dx)));
+  const halt = parkHalt(b, s, x);
   const vor = creepPath(s, halt, x);
   const gerade = halt - wende;
   const len = gerade + 2 * bogen;
