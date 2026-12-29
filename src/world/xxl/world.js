@@ -40,7 +40,7 @@ import { herdeRaten } from '../kit/weidetiere.js';
 import { bautenRaten } from '../kit/dorfbauten.js';
 import { Junctions, SPERRE, closeLine } from './junction.js';
 import { Anschluesse } from './anschluss.js';
-import { Raten } from './raten.js';
+import { NAH, Raten } from './raten.js';
 import { Fernnetze } from './fernnetze.js';
 import { onAnschluss } from './anschlussplan.js';
 import { spracheBei } from './landessprache.js';
@@ -116,6 +116,7 @@ export class XxlWorld {
     this.boards = []; // s der Tafeln am Rand der gezeichneten Autobahn (Szenerie hält dort Abstand)
     this.shear = new Map();
     this.pieces = new Map();
+    this.offeneBrunnen = new Set();
     this.abgleiche = 0; // so oft hat sync die Stücke abgeglichen (saum.js)
     this.wantKeys = new Set();
     this.events = [];
@@ -237,8 +238,9 @@ export class XxlWorld {
     this.s = s;
     const ev = T.update(s, x, Number.isFinite(speed) ? speed : 0);
     this.events = ev;
-    this.raten.takt();
-    if (T.version !== this.version || s >= this.nextSync || ev.length) this.sync();
+    const sofort = this.version < 0 || !Number.isFinite(speed);
+    if (T.version !== this.version || s >= this.nextSync || ev.length) this.sync(sofort);
+    else this.bautakt(sofort);
     T.shearsInto(this.shear);
     for (let i = 0; i < ev.length; i++) this.emit(ev[i]);
     const rest = this.arrival.update(T, ev, speed, time);
@@ -359,7 +361,7 @@ export class XxlWorld {
   }
 
   // --- Abgleich -----------------------------------------------------------------------------------------------
-  sync() {
+  sync(sofort) {
     const T = this.trip;
     const s = this.s;
     this.abgleiche++;
@@ -373,7 +375,7 @@ export class XxlWorld {
     }
     const lo = s - XXL_BEHIND;
     const hi = s + AHEAD;
-    this.baueVoraus(hi + VORAUS);
+    let strassenzeit = 0;
     // Welche Pflanzen eines Stücks sind gerade zu sehen? Sie dürfen im nächsten Bild nicht fehlen, wohin sie dieser Abgleich
     // auch stellt (forest.js fill)
     for (const p of this.pieces.values()) p.da = this.frames.get(p.frame)?.props?.zuSehen(this.raten.netze);
@@ -395,7 +397,9 @@ export class XxlWorld {
         drawnSecs.add(sec);
         const p = this.pieces.get(key);
         if (!p) {
+          const anfang = performance.now();
           const q = this.buildPiece(key, path, sec, prev, next, ch, forest);
+          strassenzeit += performance.now() - anfang;
           this.pieces.set(key, q);
           neue.push(q);
         } else {
@@ -411,7 +415,6 @@ export class XxlWorld {
     for (const [key, p] of this.pieces) {
       if (want.has(key)) continue;
       alte.push(p);
-      this.dropPiece(p);
       this.pieces.delete(key);
     }
     // Ein ganz neues Stück weit voraus wartet auf sein erstes Bild (fernnetze.js). Nach einem neuen Ziel entsteht aber auch
@@ -421,7 +424,23 @@ export class XxlWorld {
       const alt = alte.find((q) => q.a < p.b && q.b > p.a);
       if (alt) p.da = alt.da;
       else this.raten.netze.vormerken(p.group, p.a);
+      if (!p.insel) continue;
+      // In Uelzen ändert sich nur der Nachbar. Der Brunnen steht schon, wenn das Stück neu entsteht.
+      const vor = alte.find((q) => q.fountain && q.a === p.a && q.insel === p.insel && q.zcfg === this.zustandCfg);
+      if (vor) {
+        p.fountain = vor.fountain;
+        p.zcfg = vor.zcfg;
+        p.group.add(p.fountain);
+        vor.fountain = null;
+      } else if (alt?.fountain) {
+        // Auch bei einem anderen Brunnen darf ein schon besetzter Platz kein Bild leer bleiben.
+        strassenzeit += this.baueBrunnen(p);
+      } else this.offeneBrunnen.add(p);
     }
+    for (const p of alte) this.dropPiece(p);
+    // Erst jetzt steht fest, wie viel Zeit für die Ferne bleibt. Auch baueVoraus kann über neu sofort loslegen.
+    this.bautakt(sofort, strassenzeit);
+    this.baueVoraus(hi + VORAUS);
     this.towns.sweep();
     // Brücken: auf allen gezeichneten Straßen (fremde Wege eingeschlossen: ihr Wasser endet vor unserer Straße)
     for (const sec of drawnSecs) {
@@ -561,17 +580,37 @@ export class XxlWorld {
     this.planProps(props, mulberry32(seed), rand, sec, prev, next, ch, forest);
     // der Brunnen steht im Stück, das die Mitte der Insel enthält
     const sq = squareOf(sec);
-    let fountain = null;
-    if (sq && sq.s >= ch.a && sq.s < ch.b) {
-      fountain = this.makeFountain({ r: brunnenRadius(sq), place: sec.place, seed: hashString(secSeedKey(sec)), heading: sq.heading, zcfg: this.zustandCfg });
-      fountain.position.set(sq.x, ISLAND_H, -(sq.s - ch.a));
-      fountain.rotation.y = sq.heading;
-      group.add(fountain);
+    const insel = sq && sq.s >= ch.a && sq.s < ch.b ? sq : null;
+    return { key, sec, path, frame: sec.frame, group, props, rand, saum: new Map(), a: ch.a, b: ch.b, insel, fountain: null };
+  }
+
+  // Ein Brunnen kann allein eine ganze Rate brauchen. Weit voraus bekommt er das erste Bild ohne
+  // Straßenbau. Die Nahgrenze gilt auch zwischen zwei Abgleichen, Start und Sprung bleiben vollständig.
+  bautakt(sofort, zeit = 0) {
+    for (const p of this.offeneBrunnen) {
+      if (!sofort && p.a - this.s > NAH && this.raten.ms !== Infinity && (zeit > 0 || !this.raten.ms)) continue;
+      zeit += this.baueBrunnen(p);
+      this.offeneBrunnen.delete(p);
+      // Bei einem neuen Stück kommt er mit dessen Gruppe, bei einem späteren Bau einzeln.
+      if (p.group.parent) this.raten.netze.vormerken(p.fountain, p.a);
     }
-    return { key, sec, path, frame: sec.frame, group, props, rand, saum: new Map(), a: ch.a, b: ch.b, fountain };
+    this.raten.takt(zeit);
+  }
+
+  baueBrunnen(p) {
+    const anfang = performance.now();
+    const { insel: sq, sec } = p;
+    p.zcfg = this.zustandCfg;
+    const f = this.makeFountain({ r: brunnenRadius(sq), place: sec.place, seed: hashString(secSeedKey(sec)), heading: sq.heading, zcfg: p.zcfg });
+    f.position.set(sq.x, ISLAND_H, -(sq.s - p.a));
+    f.rotation.y = sq.heading;
+    p.group.add(f);
+    p.fountain = f;
+    return performance.now() - anfang;
   }
 
   dropPiece(p) {
+    this.offeneBrunnen.delete(p);
     if (p.fountain) {
       // geteilte Geometrien des Brunnens bleiben; was eigens für ihn entstand, räumt er selbst ab
       p.group.remove(p.fountain);

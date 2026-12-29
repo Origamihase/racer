@@ -1,5 +1,16 @@
 # Übergabe für Claude Code
 
+## Bauzeit der Straße und des Brunnens · Lauf 56
+
+[Kurze Hänger beim Fahren #549](https://github.com/Origamihase/racer/issues/549) · [Gegenprobe mit zwei Reihenfolgen](https://github.com/Origamihase/racer/issues/549#issuecomment-8179997006)
+
+- In Celle konnte der Bau eines Ortsteils unmittelbar auf ein neues Straßenstück folgen. Auf dem Weg von Eisenach nach Erfurt kam ein Teil der Anschlussstelle schon vor der Straße dran.
+- `XxlWorld.sync` misst jedes neue Straßenstück. `bautakt` gibt die verbrauchte Zeit an `Raten.takt`. Erst danach kommen die Warteliste und die Vorarbeiten für Herden und Dörfer dran. Was in der Nähe sofort stehen muss, wartet weiterhin nie.
+- `raten-test` stellt die Uhr beim Straßenbau vor und zählt auf 40 km die Bilder mit zusätzlicher aufschiebbarer Arbeit. Vorher 60, jetzt 0. Nur die Warteliste wieder vorzuziehen ergibt 30, nur die Vorarbeiten vorzuziehen 2. In zehn weiteren Fahrten mit gestellter Uhr blieb es in allen 102 Bildern mit neuem Straßenbau bei 0.
+- In Uelzen entstand derselbe Brunnen zweimal. Bei 130 km/h und 60 Schritten pro Sekunde kam er bei Streckenmeter 2160 mit dem Straßenstück. Bei 2560 wechselte nur der Nachbar, doch die Welt baute ihn erneut. Jetzt steht er im nächsten freien Bild und zieht beim Austausch des Straßenstücks mit um. Die Zeit dafür zählt vor den übrigen Bauten. Ein neuer Zustand und ein Neustart behalten keinen alten Brunnen.
+- `raten-test` prüft auch den zugefrorenen Brunnen, die Nahgrenze zwischen zwei Abgleichen und das Aufgeben vor Baubeginn. In vier Vergleichen nach 4,1 km von Celle nach Uelzen und von Eisenach nach Erfurt blieben die Daten der sichtbaren 3D-Netze gleich (130 km/h bei 60 und 200 km/h bei 24 Schritten pro Sekunde).
+- Offen bleiben die Textur vor Erfurt und das Ersetzen der Netze beim Zielwechsel. Nach Lauf 56 misst Claude die Bildzeiten auf dem Laptop.
+
 ## Einparken, Stauende und Kaufmenü · Lauf 55
 
 [Aufteilung nach der Durchsicht von Lauf 54](https://github.com/Origamihase/racer/issues/541#issuecomment-8177982558) · [Unabhängige Prüfung von #625](https://github.com/Origamihase/racer/pull/625#issuecomment-8178169146)
