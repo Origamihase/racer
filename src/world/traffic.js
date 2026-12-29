@@ -513,10 +513,17 @@ export class Traffic {
     return this.cars.some((c) => c.weg);
   }
 
-  /** Wer steht beim Einlegen von R im Rückweg zur Säule? Bei schrägen Wagen die ganze Breite freihalten. */
+  /** Wer steht beim Einlegen von R im Rückweg zur Säule? Bei schräg rollenden Wagen die ganze Breite freihalten. */
   imRueckweg(p, { sec, plan }) {
     const eng = this.cars.filter((c) => {
       if (!c.weg || c.s >= p.s) return false;
+      if (c.gier !== 0 && c.speed === 0 && c.vz === 0) {
+        const sin = Math.abs(Math.sin(c.gier));
+        const cos = Math.abs(Math.cos(c.gier));
+        const rechts = c.x + (c.w * cos + c.len * sin) / 2;
+        const vorn = c.s + (c.len * cos + c.w * sin) / 2;
+        return vorn > sec.s0 + ladeGrenze(plan.u, plan.links, p, rechts);
+      }
       const rechts = c.gier === 0 ? c.x + c.w / 2 : null;
       return bugBeiHalt(c) > sec.s0 + ladeGrenze(plan.u, plan.links, p, rechts);
     });

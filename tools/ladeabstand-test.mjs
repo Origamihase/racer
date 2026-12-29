@@ -35,8 +35,8 @@ setSceneContext(m);
 const kasten = (p, x, s, yaw) => new OBB(new Vector3(x, 0, s), new Vector3(p.w / 2, 1, p.len / 2),
   new Matrix3().setFromMatrix4(new Matrix4().makeRotationY(yaw)));
 let bilder = 0;
-function fahrt(view, kind, hz, versatz, eng = false, front = null) {
-  const name = [view, kind, hz, versatz, eng, front, BUCHT.zwang].join('/');
+function fahrt(view, kind, hz, versatz, eng = false, front = null, gier = 0) {
+  const name = [view, kind, hz, versatz, eng, front, gier, BUCHT.zwang].join('/');
   const dt = 1 / hz;
   const { P, tr, auto, env } = buehne();
   const arrival = new Arrival();
@@ -91,6 +91,12 @@ function fahrt(view, kind, hz, versatz, eng = false, front = null) {
     folger.s = sec.s0 + ladeGrenze(plan.u, plan.links, P) + front - folger.len / 2;
     folger.x = tr.wegSpur(folger.s);
     folger.speed = 0;
+    if (gier) {
+      // Nach dem Megafon bleibt er rechts neben dem Bogen leicht schräg stehen.
+      folger.x = 9.6882;
+      folger.quer = folger.x - tr.wegSpur(folger.s);
+      folger.gier = gier;
+    }
   }
   const ort = arrival.charge({ section: sec, s: P.s, x: P.x, stop: -1, post: -1 }, 0);
   assert(ort && ort.sec === sec, name + ' keine Ladesäule');
@@ -138,6 +144,9 @@ try {
     for (const view of ['cockpit', 'drone']) for (const [kind, hz] of [['kombi', 30], ['lkw', 15]]) {
       for (const versatz of [null, -20, 0, 5]) fahrt(view, kind, hz, versatz);
       fahrt(view, 'kombi', hz, 0, true);
+      fahrt(view, 'kombi', hz, 8, false, 0.054, 0.000472);
+      // Die Ecke steht 63 cm vor der Grenze. Gerade wäre der Weg frei, schräg reicht die Reserve nicht.
+      fahrt(view, 'kombi', hz, 8, true, 0.63, -0.045);
       for (const plus of [-1, 5]) {
         fahrt(view, kind, hz, plus, false, kind === 'kombi' ? 1 : 0.5);
         fahrt(view, kind, hz, plus, true, 3.5);
