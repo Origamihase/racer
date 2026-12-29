@@ -14,7 +14,9 @@
 
 - Die Software-Grafik konnte beim ersten Bild die ganzen 30 Sekunden für die Fahrt verbrauchen. Erst ein Bild vom Browser abholen, auch nach Rückkehr des Grafikkontexts. Für fünf Meter Fahrt und drei Meter nach dem Bildfehler bleiben je 30 Sekunden. Nach dem Fehler erneut per Pfeiltaste Strom geben. Bei vollem Speicher wartet der echte Klick auf das fertig eingeblendete ⓘ in der Pause.
 - Erst nach der sichtbaren Fehlermeldung die drei Meter zählen. Nur die eine erwartete Konsolenmeldung entfernen. Ein zweiter Fehler fiel vorher unter den Tisch. Die Gegenproben mit zusätzlicher, doppelter oder fehlender Meldung, falschem Text und ausbleibender Fahrt schlagen an.
-- Lokal mit Chromium bis zum Wechsel zwischen zwei Tabs geprüft. Im folgenden Titeltest nach dem Klick einmal die Frist erreicht. Einzeln zeigte der Titel in 13 Formaten den neuen Stand, der Stream begann in Hanau. Der vollständige Lauf mit den Änderungen steht noch aus. Am Spiel ändert dieser Zweig nichts.
+- Nach dem Neuladen stand der Titel schon da, während Chromium noch die Grafikprogramme vorbereitete. Die Rückfrage bekam Eingaben teils erst nach Ablauf der 30 Sekunden. Vor dem Öffnen der Einstellungen auf `ma:compiled` warten und ein Bild abholen. Die Frist für den Doppelklick bleibt. Auch bei gehaltenem Enter muss die Rückfrage sichtbar sein und der Spielstand erhalten bleiben.
+- Der Zwischenstand nach `pagehide` muss zur laufenden Abrechnung passen. Nach Neuladen und Tabwechsel das Guthaben auf den Cent prüfen. Im dritten Tab erst die Buchung und den Empfang des geänderten Zeitstempels abwarten, dann prüfen, ob der Titel stehen geblieben ist.
+- Gegenproben mit verschlucktem Doppelklick oder Enter, veraltetem Zwischenstand, fehlendem oder zusätzlichem Cent, offener Buchung und ausgebliebenem Speicherereignis wurden vorher übersehen und fallen jetzt auf. Der zweite Tab startet weiterhin sofort. Am Spiel ändert dieser Zweig nichts.
 
 ## Bauzeit der Straße und des Brunnens · Lauf 56
 

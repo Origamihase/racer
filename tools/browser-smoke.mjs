@@ -69,7 +69,8 @@ try {
   let t0 = Date.now();
   // (der Lader in index.html meldet nur, wenn game.js geladen, aber nie gelaufen ist – nie bei einem gewöhnlichen
   // Laden; das Ladebild ist nach dem Titel fort, darum merkt sich die Seite, was es bis dahin sagte)
-  await page.context().addInitScript(() => {
+  // Nur im ersten Tab prüfen wir jede Zeichnung der Grafikkarte. Die anderen Tabs laden ohne diese Messung.
+  await page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
       const st = document.querySelector('.load-status');
       if (st) new MutationObserver(() => st.dataset.fehler && (window.__ladeFehler = st.textContent)).observe(st, { attributes: true, childList: true });
@@ -88,7 +89,7 @@ try {
       return mark(n, ...a);
     };
   });
-  await page.context().addInitScript(mitschreiben);
+  await page.addInitScript(mitschreiben);
   await page.goto(seite, NAV);
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 });
   pruefe(await page.isVisible('.screen-title'), 'Titelbild ist nicht sichtbar');
@@ -489,12 +490,14 @@ try {
   // Browser die Sperre der alten Seite freigibt (src/main/tabs.js) – genau einmal, und der Titel sagt es. (Angehalten:
   // So schreibt die alte Seite beim Verlassen dieselben Zahlen wie hier.)
   schritt = 'Neu laden mitten im Stream';
-  await page.evaluate(() => {
+  const betrag = await page.evaluate(() => {
     __MA.pause();
     window.dispatchEvent(new Event('pagehide'));
+    return __MA.game.interim().money;
   });
   const alt = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   pruefe(alt.pending && Number.isFinite(alt.pending.money), `kein Zwischenstand vor dem Neuladen: ${JSON.stringify(alt.pending)}`);
+  pruefe(alt.pending.money === betrag, `veralteter Zwischenstand vor dem Neuladen: ${alt.pending.money} statt ${betrag} €`);
   t0 = Date.now();
   // (nicht auf „load“ warten, mit Playwrights Frist von 30 s: Auf der Software-Grafik der CI baut die Seite oft länger,
   // und der Schritt brach dreimal dort ab – Code-Audit 10, Befund P3, 18.12.2026. Wie beim verdeckten Tab: nur bis die
@@ -508,7 +511,7 @@ try {
   });
   const frisch = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   const soll = Math.round((alt.wallet + alt.pending.money) * 100) / 100;
-  pruefe(Math.abs(frisch.wallet - soll) < 0.011 && frisch.stats.runs === alt.stats.runs + 1 && !frisch.pending, `nach dem Neuladen nicht genau einmal gebucht: Guthaben ${frisch.wallet} statt ${soll}, Streams ${alt.stats.runs} → ${frisch.stats.runs}, offen ${JSON.stringify(frisch.pending)}`);
+  pruefe(frisch.wallet === soll && frisch.stats.runs === alt.stats.runs + 1 && !frisch.pending, `nach dem Neuladen nicht genau einmal gebucht: Guthaben ${frisch.wallet} statt ${soll}, Streams ${alt.stats.runs} → ${frisch.stats.runs}, offen ${JSON.stringify(frisch.pending)}`);
   const titel = await page.textContent('.screen-title');
   pruefe(/Voriger Stream ohne Abspann gebucht/.test(titel), 'der Titel sagt nicht, dass der Stream gebucht ist');
   console.log(`✓ neu geladen mitten im Stream: gebucht (${alt.pending.money} €), der Titel sagt es (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
@@ -517,6 +520,10 @@ try {
   // (der Browser klickt bei jeder Wiederholung) bestätigten die Rückfrage gleich mit, und alles war gelöscht. Hier lassen
   // beide den Spielstand stehen (src/ui/menus.js confirmClick; ein eigener Klick bestätigt, prüft tools/menues-test.mjs).
   schritt = 'Rückfrage beim Zurücksetzen';
+  // Der Titel steht schon, während die übrigen Grafikprogramme entstehen. Erst ein fertiges
+  // Bild danach abholen, damit der Doppelklick und die Wiederholungen von Enter nicht darauf warten.
+  await page.waitForFunction(() => performance.getEntriesByName('ma:compiled').length > 0, null, { timeout: LOS, polling: 500 });
+  await page.screenshot({ timeout: 120_000 });
   const gesichert = () => page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   const einstellungen = async () => {
     await page.click('.screen-title [data-action="settings"]');
@@ -524,6 +531,7 @@ try {
   };
   const unberuehrt = async (was) => {
     await page.waitForTimeout(300);
+    pruefe(await page.isVisible('.screen-settings [data-action="reset"][data-confirm="1"]'), `${was} stellt keine Rückfrage`);
     const s = await gesichert();
     pruefe(s && s.wallet === frisch.wallet && s.stats.runs === frisch.stats.runs, `${was} löscht den Spielstand: ${JSON.stringify(s && { wallet: s.wallet, runs: s.stats.runs })}`);
   };
@@ -681,14 +689,14 @@ try {
     .waitForFunction(
       ([geld, runs]) => {
         const s = JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1'));
-        return Math.abs(s.wallet - geld) < 0.011 && s.stats.runs === runs;
+        return s.wallet === geld && s.stats.runs === runs;
       },
       [sollGeld, vorher.stats.runs + 1],
       { timeout: 20_000, polling: 250 },
     )
     .catch(() => {});
   const nachher = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
-  pruefe(Math.abs(nachher.wallet - sollGeld) < 0.011 && nachher.stats.runs === vorher.stats.runs + 1, `1. Tab nicht genau einmal gebucht (nach bis zu 20 s): vorher ${vorher.wallet} + ${erst.money}, jetzt ${nachher.wallet}, Streams ${vorher.stats.runs} → ${nachher.stats.runs}`);
+  pruefe(nachher.wallet === sollGeld && nachher.stats.runs === vorher.stats.runs + 1, `1. Tab nicht genau einmal gebucht (nach bis zu 20 s): vorher ${vorher.wallet} + ${erst.money}, jetzt ${nachher.wallet}, Streams ${vorher.stats.runs} → ${nachher.stats.runs}`);
   pruefe(nachher.pending && nachher.pending.tab !== vorher.pending.tab, 'der Zwischenstand des 2. Tabs fehlt');
   await page2.close();
   console.log('✓ zwei Tabs: der zweite bucht nichts doppelt, der erste endet gebucht');
@@ -715,7 +723,7 @@ try {
   await pageTitel.waitForFunction(() => window.__MA && __MA.state === 'title' && __MA.menus.current === 'title', null, { timeout: 240_000, polling: 500 });
   await pageTitel.evaluate(() => __MA.tips?.stop?.());
   // (der Zwischenstand des geschlossenen 2. Tabs ist dann gebucht: Danach ändert sich das Guthaben nur noch hier)
-  await pageTitel.waitForFunction(() => !__MA.save.pending, null, { timeout: 30_000, polling: 250 }).catch(() => {});
+  await pageTitel.waitForFunction(() => !__MA.save.pending, null, { timeout: 30_000, polling: 250 });
   await pageTitel.waitForTimeout(1000);
   const titelText = () => pageTitel.evaluate(() => document.querySelector('.screen-title .title-stats').textContent);
   const zuvor = await pageTitel.evaluate(() => ({ wallet: __MA.save.wallet, start: __MA.save.startNext }));
@@ -730,7 +738,8 @@ try {
     localStorage.setItem('mini-adam-tesla-navi-v1', JSON.stringify(s));
     return s.letzterStream;
   });
-  await pageTitel.waitForFunction((t) => __MA.save.letzterStream === t, stempel, { timeout: 20_000, polling: 250 }).catch(() => {});
+  // Die alte Zeile bliebe auch dann stehen, wenn das Speicherereignis nie ankäme.
+  await pageTitel.waitForFunction((t) => __MA.save.letzterStream === t, stempel, { timeout: 20_000, polling: 250 });
   pruefe(await pageTitel.evaluate(() => document.querySelector('.screen-title .title-stats').dataset.alt === '1'), 'ein Schreibvorgang ohne gezeigte Änderung baut den Titel neu auf');
   await page.evaluate(([ziel]) => {
     const s = JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1'));
