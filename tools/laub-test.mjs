@@ -90,6 +90,8 @@ const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, schnee = 0, oben = n[1], 
     cwWeiss: weiss,
     cwSchneeflecken: () => flecken({ vCwSchnee: schnee, vCwGerade: ort, uSchneeWeg: 0, uCloudTex: () => karte }),
     cwSteine: (f) => f, // (Ziegel und Backsteine: steine-test)
+    uLaub: [1, 1, 1], // (Sommer; das junge Laub und die Wiesen übers Jahr: licht-test)
+    uWiese: [1, 1, 1, 0],
     vCwOrt: steht ? ort : [0, 0, 0],
     dFdx: () => a.map((v) => (steht ? v * 1e-3 : 0)),
     dFdy: () => b.map((v) => (steht ? v * 1e-3 : 0)),

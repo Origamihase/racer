@@ -561,7 +561,7 @@ const OUTSIDE = { inside: false };
 {
   const main = mainSource();
   ok(main.includes('const auto = new AutoViews(quality.pr);') && /auto\.reset\(quality\.pr\);\s*pixelRatio = quality\.pr;/.test(main), 'main.js: Start und neue Einstellung (Stand und Schärfe von vorn)');
-  ok(/function adaptResolution\(dt\) \{\s*(\/\/[^\n]*\n\s*)*if \(!quality\.auto \|\| state === 'loading' \|\| paused\) return false;/.test(main), 'main.js: gemessen wird nur in „Auto“, nicht beim Laden, nicht in der Pause');
+  ok(/function adaptResolution\(dt\) \{\s*(\/\/[^\n]*\n\s*)*if \(!quality\.auto \|\| state === 'loading' \|\| !warmFertig\(\) \|\| paused\) return false;/.test(main), 'main.js: gemessen wird nur in „Auto“, nicht beim Laden, nicht solange noch Programme entstehen, nicht in der Pause');
   ok(main.includes("const light = shownInside && (state !== 'drive' || ui.facecamAway);") && main.includes('if (auto.tick(dt, Math.min(window.devicePixelRatio || 1, 1.5), shownInside, light, drawn) && auto.pixelRatio !== pixelRatio) {'), 'main.js: tick in jedem Bild mit der gezeigten Ansicht; Cockpit ohne Facecam zählt als leichter');
   ok(/&& auto\.pixelRatio !== pixelRatio\) \{\s*pixelRatio = auto\.pixelRatio;\s*onResize\(\);/.test(main), 'main.js: neue Schärfe über onResize');
   ok(main.includes('const mirrorEvery = () => (quality.auto ? AUTO_MIRROR[auto.level] : quality.mirrorEvery);') && main.includes("const sideOn = () => settings.quality !== 'niedrig' && !(quality.auto && auto.level >= 2);"), 'main.js: Rückspiegel-Takt und Seitenfenster folgen in „Auto“ der Stufe des Cockpits, sonst der Einstellung');
@@ -577,21 +577,22 @@ const OUTSIDE = { inside: false };
   };
   ok(
     body('adaptResolution') ===
-      "if (!quality.auto || state === 'loading' || paused) return false; const light = shownInside && (state !== 'drive' || ui.facecamAway); if (auto.tick(dt, Math.min(window.devicePixelRatio || 1, 1.5), shownInside, light, drawn) && auto.pixelRatio !== pixelRatio) { pixelRatio = auto.pixelRatio; onResize(); } return auto.still;",
+      "if (!quality.auto || state === 'loading' || !warmFertig() || paused) return false; const light = shownInside && (state !== 'drive' || ui.facecamAway); if (auto.tick(dt, Math.min(window.devicePixelRatio || 1, 1.5), shownInside, light, drawn) && auto.pixelRatio !== pixelRatio) { pixelRatio = auto.pixelRatio; onResize(); } return auto.still;",
     'main.js: adaptResolution tut genau das und nichts sonst',
   );
   ok(
     body('frame') ===
-      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { let still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) { if (still && stopRun.hindernisse && game.akku.sceneT() < stopRun.c.plan.c + STOP.shift) { auto.stop(); still = false; } step(dt, { render: !mapOpen && !still && i === steps - 1, t: pollAt[i] }); } drawn = !mapOpen && !still; messeBild(now, drawn); } catch (e) { reportError(e, 'Bild'); }",
+      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const dauer = dt * 1000; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { if (!warmFertig()) { if (losWartet && menus.current !== 'title') losWartet = false; if (losWartet) warmSchritt(clamp(dauer, 400, 2000)); else if (titelFrei) warmSchritt(clamp(dauer / 2, 8, 1000)); } if (losWartet && warmFertig()) { losWartet = false; startRun(); } let still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) { if (still && stopRun.hindernisse && game.akku.sceneT() < stopRun.c.plan.c + STOP.shift) { auto.stop(); still = false; } step(dt, { render: !mapOpen && !still && i === steps - 1, t: pollAt[i] }); } drawn = !mapOpen && !still; messeBild(now, drawn); } catch (e) { reportError(e, 'Bild'); }",
     'main.js: frame rechnet in Schritten von höchstens 1/20 s (keine Zeitlupe), zeichnet nur den letzten und ruft die Regel vor dem Zeichnen',
   );
   // An der Säule kann ein einziges Bild den Schnitt abdecken. Die Taktprobe will ausgerechnet
   // dieses Bild überspringen, auch wenn erst der erste von fünf Schritten die Szene beginnt.
-  const bild = new Function('auto', 'stopRun', 'game', 'step', 'stepTimes', 'STOP', `
+  const bild = new Function('auto', 'stopRun', 'game', 'step', 'stepTimes', 'STOP', 'warmFertig', 'warmSchritt', `
     const DEBUG = false, window = {}, menus = {}, input = {}, pollAt = [], quality = { auto: true };
     const paused = false, shownInside = true, state = 'drive', ui = {};
     const messeBild = () => {}, requestAnimationFrame = () => {}, reportError = e => { throw e; };
-    let last = 0, drawn = true, pixelRatio = 1;
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), titelFrei = true;
+    let last = 0, drawn = true, pixelRatio = 1, losWartet = false;
     function adaptResolution(dt) { ${body('adaptResolution')} }
     return function frame(now) { ${body('frame')} };
   `);
@@ -609,13 +610,29 @@ const OUTSIDE = { inside: false };
         t = 0;
       } else t += dt;
       if (render) zeiten.push(t);
-    }, stepTimes, STOP);
+    }, stepTimes, STOP, () => true);
     const ms = taste ? 250 : 180;
     frame(ms);
     ok(eng ? zeiten.length === 1 && near(zeiten[0], STOP.shift / 2) && !auto.still : !zeiten.length && auto.still,
       'Taktprobe beim Ladestopp: nur mit Hindernis das schwarze Bild zeichnen, Taste im ersten Schritt: ' + taste);
     frame(ms * 2);
     ok(zeiten.at(-1) > STOP.shift / 2 + 1 / 8, 'nach dem Schnitt wieder ein sichtbares Bild');
+  }
+  // Solange am Titel noch Programme entstehen (main/aufwaermen.js), dauert jedes Bild so lange, wie das eben dauert: Jedes
+  // Bild wird gezeichnet, und „Auto“ zählt keins davon (#539, 29.12.2026)
+  {
+    const auto = new AutoViews();
+    let gemessen = 0;
+    let gemalt = 0;
+    const ticks = [];
+    auto.tick = () => (gemessen++, false);
+    let rest = 5;
+    const frame = bild(auto, { c: { plan: { c: 0 } }, hindernisse: null }, { akku: { sceneT: () => 9 } }, (dt, { render }) => (gemalt += render ? 1 : 0), stepTimes, STOP, () => rest <= 0, (ms) => {
+      rest--;
+      ticks.push(ms);
+    });
+    for (let i = 1; i <= 8; i++) frame(i * 200);
+    ok(gemalt === 8 && gemessen === 4 && ticks.length === 5 && ticks.every((ms) => ms === 100), `Während am Titel Programme entstehen: ${gemalt} von 8 Bildern gezeichnet, ${gemessen}-mal gemessen, Stücke ${ticks}`);
   }
   // eine neue Zeichenfläche ist leer: Die Taktprobe endet, das nächste Bild wird gezeichnet
   ok(/\n {2}auto\.stop\(\);[^\n]*\n {2}renderer\.setPixelRatio\(pixelRatio\);/.test(main), 'main.js: onResize beendet die Taktprobe');
