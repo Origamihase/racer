@@ -4,7 +4,7 @@ export const ANDENKEN_NORDEN = {
   // belegt: 1Nlgg8Q7lFk (Gelbensande 10.08.2017, danach der Bonusstream in Rostock) 18:51 bis 18:59
   Rostock: { name: 'fastvierburger', satz: 'Vier Burger hatte Adam in Rostock mit dem Chat gewettet. Geschafft hat er fast vier 🍔' },
   // belegt: XRwjv__9TuI (Kopenhagen 25.04.2023) 5:10 bis 5:50
-  Kopenhagen: { name: 'kopfschild', satz: 'Ein Schild in Kopenhagen stieß ständig irgendwo an. Adams Rat: „mach dir doch keinen Kopf“ 🤕' },
+  Kopenhagen: { name: 'kopfschild', satz: 'Ein Schild in Kopenhagen stieß ständig irgendwo an. Adam tröstete es: Mach dir doch keinen Kopf 🤕' },
   // belegt: XRwjv__9TuI (Oslo 29.04.2023) 47:19 bis 47:35
   Oslo: { name: 'trollnase', satz: 'Der Troll in Oslo sollte hässlich sein. Adam fand ihn süß, denn: „der hat meine Nase“ 👃' },
   // belegt: XRwjv__9TuI (Trondheim 30.04.2023) 58:08 bis 58:36
@@ -32,7 +32,7 @@ export const ANDENKEN_NORDEN = {
   // belegt: XRwjv__9TuI (Stockholm 27.04.2023) 15:25 bis 16:08
   Stockholm: { name: 'riesenwaffel', satz: 'Waffel in Stockholm: mit Schokosoße und „extra groß“. Der Chat wollte es ja so 🧇' },
   // belegt: XRwjv__9TuI (Turku 28.04.2023) 39:45 bis 39:54
-  Turku: { name: 'loeschpaar', satz: 'Zwei kleine Feuerlöscher am leeren Stand in Turku. Adam: „süßer geht\'s ja wohl nicht“ 🧯' },
+  Turku: { name: 'loeschpaar', satz: `Zwei kleine Feuerlöscher am leeren Stand in Turku. Adam: „süßer geht's ja wohl nicht“ 🧯` },
   // belegt: 3Bz2WAeyeXI (Greifswald 26.04.2018) 15:20 bis 15:59
   Greifswald: { name: 'pollerlift', satz: 'Über diese Brücke in Greifswald dürfen nur Anwohner. Den Rest hebt der Poller hoch 🚗' },
   // belegt: CP-taJM775s (Wurster Nordseeküste 18.07.2026) 32:47 bis 33:00

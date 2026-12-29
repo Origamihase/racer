@@ -16,6 +16,8 @@ const hellholz = PAL.wood;
 const stein = PAL.granite;
 const rund = { ws: 8, hs: 5 };
 const klein = { ws: 5, hs: 3 };
+// Lichtpunkte, Sommersprossen, Nieten: so klein, dass die feine Teilung niemand sieht
+const punkt = { ws: 5, hs: 3, fest: true };
 const winzig = { ws: 6, hs: 4 };
 const stab = { seg: 5, caps: true };
 // leuchtet von selbst, bei Tag etwas gedämpft
@@ -76,13 +78,13 @@ function leib(F, stationen, farbe, seg = 12, e = 2) {
 function augen(F, lod, x, y, z, r) {
   for (const s of [-1, 1]) {
     F.ball(s * x, y, z, r, tinte, { ...klein, sy: 1.15, sz: 0.6 });
-    if (!lod) F.ball(s * x - r * 0.3, y + r * 0.45, z + r * 0.5, r * 0.32, weiss, klein);
+    if (!lod) F.ball(s * x - r * 0.3, y + r * 0.45, z + r * 0.5, r * 0.32, weiss, punkt);
   }
 }
 
 /** Halbe Kugel, Wölbung nach +z: Backen, Nasen, Flecken. tief: wie weit sie vorsteht, im Verhältnis zum Halbmesser. */
 function kuppe(b, x, y, z, r, farbe, { hoch = 1, tief = 1 } = {}) {
-  const n = b.lod ? 2 : r < 0.06 ? 3 : 4;
+  const n = b.lod ? 2 : 3;
   // halb so groß gebaut und doppelt gezeigt: die Teilung richtet sich nach dem Halbmesser
   b.xf([x, y, z], [Math.PI / 2, 0, 0], 2, () => b.F.lathe(0, 0, 0, reihe(n + 1, (i) => [(r / 2) * Math.cos((i / n) * 1.5708), (r / 2) * tief * Math.sin((i / n) * 1.5708)]), farbe, { seg: b.lod ? 6 : r < 0.06 ? 8 : 12, crease: -1, sz: hoch }));
 }
@@ -207,32 +209,32 @@ function kopfschild(b) {
 // Ein Troll, 1,1 m hoch: dicke Nase, spitze Ohren, wilde Haare, Schwanz mit Quaste
 function troll(b, { fell, haar, kittel, dame }) {
   const { F, lod } = b;
-  const k = lod ? winzig : rund;
   b.organisch(() => {
     for (const s of [-1, 1]) {
-      b.xf([s * 0.12, 0.07, 0.07], [0, 0, 0], 2, () => F.ball(0, 0, 0, 0.05, fell, { ...(lod ? winzig : { ws: 11, hs: 6 }), sy: 0.7, sz: 1.5 }));
+      b.xf([s * 0.12, 0.07, 0.07], [0, 0, 0], 2, () => F.ball(0, 0, 0, 0.05, fell, { ...(lod ? klein : { ws: 9, hs: 6, fest: true }), sy: 0.7, sz: 1.5 }));
       F.rod([s * 0.11, 0.08, 0], [s * 0.1, 0.28, 0], 0.07, fell, { seg: 7 });
     }
     F.lathe(0, 0.2, 0, dame ? [[0.27, 0], [0.25, 0.1], [0.2, 0.25], [0.15, 0.36]] : [[0.17, 0], [0.24, 0.1], [0.22, 0.24], [0.15, 0.36]], kittel, { seg: lod ? 8 : 16, bottom: true, sz: 0.9 });
-    F.ball(0, 0.75, 0.01, 0.235, fell, { ...rund, sx: 1.12, sy: 0.95 });
+    F.ball(0, 0.75, 0.01, 0.235, fell, { ...(lod ? winzig : { ws: 17, hs: 8, fest: true }), sx: 1.12, sy: 0.95 });
     // Nase, Backen, Augen unter dicken Brauen
     kuppe(b, 0, 0.73, 0.22, 0.1, PAL.wall[2], { tief: 1.75 });
     for (const s of [-1, 1]) {
       kuppe(b, s * 0.145, 0.685, 0.13, 0.08, fell, { tief: 1.25 });
       kuppe(b, s * 0.095, 0.82, 0.195, 0.044, weiss, { tief: 0.6 });
       kuppe(b, s * 0.09, 0.82, 0.216, 0.026, tinte, { tief: 0.6 });
-      if (!lod) F.ball(s * 0.09 - 0.008, 0.832, 0.23, 0.008, weiss, klein);
+      if (!lod) F.ball(s * 0.09 - 0.008, 0.832, 0.23, 0.008, weiss, punkt);
       F.rod([s * 0.05, 0.9, 0.2], [s * 0.15, 0.882, 0.175], dame ? 0.012 : 0.02, haar, stab);
       // spitze Ohren zur Seite
       F.rod([s * 0.23, 0.76, 0], [s * 0.42, 0.86, -0.03], 0.065, fell, { r1: 0.008, seg: lod ? 5 : 9, caps: true });
       if (!lod) F.rod([s * 0.25, 0.77, 0.03], [s * 0.37, 0.835, 0.005], 0.036, PAL.wall[2], { r1: 0.005, seg: 7, caps: true });
     }
     // breites Grinsen, ein Zahn steht hoch
-    rohr(F, [[-0.12, 0.63, 0.19], [0, 0.592, 0.236], [0.12, 0.635, 0.19]], 0.013, tinte, 5);
+    if (lod) F.rod([-0.12, 0.62, 0.2], [0.12, 0.62, 0.2], 0.014, tinte, stab);
+    else rohr(F, [[-0.12, 0.63, 0.19], [0, 0.592, 0.236], [0.12, 0.635, 0.19]], 0.013, tinte, 5);
     if (!lod) F.rbox(0.045, 0.6, 0.236, 0.034, 0.036, 0.016, 0.005, weiss);
     // Haare: Büschel in alle Richtungen
     const n = lod ? 5 : 10;
-    b.xf([0, 0.83, -0.045], [0, 0, 0], 2, () => F.ball(0, 0, 0, 0.1075, haar, { ...(lod ? winzig : { ws: 13, hs: 6 }), sx: 1.1, sy: 0.85, lat: [-0.5, 1.571] }));
+    b.xf([0, 0.83, -0.045], [0, 0, 0], 2, () => F.ball(0, 0, 0, 0.1075, haar, { ...(lod ? winzig : { ws: 13, hs: 5, fest: true }), sx: 1.1, sy: 0.85, lat: [-0.5, 1.571] }));
     for (let i = 0; i < n; i++) {
       const w = (i / n) * TAU;
       const hoch = i % 2 ? 0.34 : 0.22;
@@ -241,20 +243,20 @@ function troll(b, { fell, haar, kittel, dame }) {
     F.rod([0, 0.93, -0.03], [0.03, 1.2, -0.05], 0.08, haar, { r1: 0.006, seg: 6, caps: true });
     // Schwanz mit Quaste
     if (!lod) rohr(F, [[0, 0.3, -0.19], [0.12, 0.2, -0.3], [0.36, 0.34, -0.22]], 0.022, fell, 5);
-    F.ball(0.37, 0.38, -0.215, 0.05, haar, { ...k, sy: 1.5 });
+    F.ball(0.37, 0.38, -0.215, 0.05, haar, { ...(lod ? klein : { ws: 8, hs: 5, fest: true }), sy: 1.5 });
   }, FIGUR);
 }
 
 const arm = (F, punkte, farbe, hand) => {
   rohr(F, F.fein ? punkte : punkte.filter((_, i) => i !== 1), 0.05, farbe, 6);
-  F.ball(...punkte[punkte.length - 1], 0.059, hand, F.fein ? rund : winzig);
+  F.ball(...punkte[punkte.length - 1], 0.059, hand, F.fein ? { ws: 10, hs: 6, fest: true } : winzig);
 };
 
 // Oslo. Der eine Troll im Laden hat Adams Nase, die andere hat schöne Augen.
 function trollnase(b) {
   const { F, lod } = b;
   F.rbox(0, 0, -0.04, 1.6, 0.15, 0.9, 0.16, stein, { prof: [[0, 0], [0, 0.1], [0.05, 0.15]] });
-  for (const [x, z, r] of [[-0.7, 0.26, 0.09], [0.68, 0.3, 0.1], [0.05, -0.36, 0.12]]) b.xf([x, 0.15, z], [0, 0, 0], 2, () => F.ball(0, 0, 0, r / 2, PAL.conifer[0], { ...(lod ? klein : rund), sy: 0.45, laub: true }));
+  for (const [x, z, r] of [[-0.7, 0.26, 0.09], [0.68, 0.3, 0.1]]) b.xf([x, 0.15, z], [0, 0, 0], 2, () => F.ball(0, 0, 0, r / 2, PAL.conifer[0], { ...(lod ? klein : rund), sy: 0.45, laub: true }));
   const [fell, hell] = [PAL.rindeKiefer[1], PAL.kuerbis[1]];
   b.xf([-0.36, 0.14, 0], [0, 0.28, 0], 1.08, () => {
     troll(b, { fell, haar: PAL.walnut, kittel: PAL.awning[1] });
@@ -279,11 +281,11 @@ function trollnase(b) {
   // Fliegenpilz zwischen den beiden
   for (const [x, z, h] of [[0.02, 0.24, 0.17], [-0.08, 0.31, 0.1]]) {
     F.cyl(x, 0.14, z, 0.028, 0.02, h, weiss, { seg: 7 });
-    F.ball(x, 0.13 + h, z, h * 0.5, rot, { ...(lod ? klein : rund), sy: 0.75, lat: [0, 1.571] });
+    F.ball(x, 0.13 + h, z, h * 0.5, rot, { ...(lod ? klein : { ws: 13, hs: 4, fest: true }), sy: 0.75, lat: [0, 1.571] });
     F.disc(x, 0.131 + h, z, h * 0.4, PAL.chalk, { seg: 8, up: true });
-    if (!lod) for (const w of [0.2, 1.6, 2.9, 4.4]) F.ball(x + h * 0.33 * Math.sin(w), 0.13 + h * 1.27, z + h * 0.33 * Math.cos(w), h * 0.07, weiss, klein);
+    if (!lod && h > 0.15) for (const w of [0.2, 1.6, 2.9, 4.4]) F.ball(x + h * 0.33 * Math.sin(w), 0.13 + h * 1.27, z + h * 0.33 * Math.cos(w), h * 0.07, weiss, punkt);
   }
-  return { w: 1.7, d: 1.0, h: 1.52, fleck: [1.6, 0.9] };
+  return { w: 1.74, d: 1.0, h: 1.52, fleck: [1.6, 0.9] };
 }
 
 // Trondheim. Ein QR-Code wie ein Gemälde im Museum, und dahinter war nur ein Video.
@@ -378,7 +380,7 @@ function blubberhai(b) {
   for (let i = 0; i < n; i++) {
     const w = (i / n) * TAU + 0.2;
     const r = 0.1 + 0.035 * ((i * 7) % 4) / 3;
-    b.xf([0.65 * Math.sin(w), 0.13 + (r - 0.1), 0.55 * Math.cos(w)], [0, i * 1.3, 0], 3, () => F.ball(0, 0, 0, (r + 0.02) / 3, i % 3 ? stein : PAL.stone, lod ? winzig : { ws: 10, hs: 5, sx: 1.2, sy: 1.05 }));
+    b.xf([0.65 * Math.sin(w), 0.13 + (r - 0.1), 0.53 * Math.cos(w)], [0, i * 1.3, 0], 3, () => F.ball(0, 0, 0, (r + 0.02) / 3, i % 3 ? stein : PAL.stone, lod ? winzig : { ws: 10, hs: 5, sx: 1.2, sy: 1.05 }));
   }
   for (const [w, r] of [[2.2, 0.09], [4.4, 0.08]]) F.ball(0.66 * Math.sin(w), 0.27, 0.56 * Math.cos(w), r, PAL.conifer[0], { ...rund, sy: 0.5, laub: true });
   // Wellenringe um den Hai
@@ -417,7 +419,7 @@ function blubberhai(b) {
     F.ball(x, y, z, r, PAL.skyHorizon, lod ? klein : rund);
     if (!lod) F.ball(x - r * 0.35, y + r * 0.5, z + r * 0.62, r * 0.25, weiss, klein);
   }
-  return { w: 1.68, d: 1.42, h: 1.08, fleck: [1.4, 1.2] };
+  return { w: 1.68, d: 1.4, h: 1.08, fleck: [1.4, 1.2] };
 }
 
 // Bergen. Die Ziege hat das letzte Mikrofonkabel zwischen den Zähnen.
@@ -733,11 +735,11 @@ function sparwasserfall(b) {
   const k = lod ? winzig : rund;
   F.rbox(0, 0, 0, 1.64, 0.08, 1.04, 0.16, PAL.grass[1]);
   // Felswand aus geschichteten Blöcken, links und rechts vom Wasser höher
-  const fels = [[-0.68, 0.06, -0.14, 0.36, 0.52, 0.56, 0.1], [-0.7, 0.56, -0.17, 0.32, 0.5, 0.48, -0.08], [-0.67, 1.04, -0.19, 0.3, 0.44, 0.42, 0.12], [-0.38, 0.06, -0.22, 0.46, 0.56, 0.48, 0.04], [-0.4, 0.6, -0.25, 0.42, 0.52, 0.42, -0.05], [-0.38, 1.1, -0.24, 0.42, 0.48, 0.44, 0],
+  const fels = [[-0.63, 0.06, -0.14, 0.36, 0.52, 0.56, 0.1], [-0.65, 0.56, -0.17, 0.32, 0.5, 0.48, -0.08], [-0.64, 1.04, -0.19, 0.3, 0.44, 0.42, 0.12], [-0.38, 0.06, -0.22, 0.46, 0.56, 0.48, 0.04], [-0.4, 0.6, -0.25, 0.42, 0.52, 0.42, -0.05], [-0.38, 1.1, -0.24, 0.42, 0.48, 0.44, 0],
    
-    [-0.08, 0.06, -0.12, 0.34, 0.46, 0.58, -0.1], [-0.06, 0.5, -0.17, 0.3, 0.46, 0.5, 0.09], [-0.1, 0.94, -0.2, 0.27, 0.42, 0.42, -0.12], [-0.76, 0.06, 0.16, 0.2, 0.34, 0.28, 0.3], [0.08, 0.06, 0.1, 0.2, 0.26, 0.26, 0.5]];
+    [-0.08, 0.06, -0.12, 0.34, 0.46, 0.58, -0.1], [-0.06, 0.5, -0.17, 0.3, 0.46, 0.5, 0.09], [-0.1, 0.94, -0.2, 0.27, 0.42, 0.42, -0.12], [-0.71, 0.06, 0.16, 0.2, 0.34, 0.28, 0.3], [0.08, 0.06, 0.1, 0.2, 0.26, 0.26, 0.5]];
   fels.forEach(([x, y, z, w, h, d, r], i) => b.xf([x, y, z], [0, r, 0], 1, () => F.rbox(0, 0, 0, w, h, d, 0.06, [1, 4, 7, 10].includes(i) ? PAL.stone : stein, { prof: lod ? [[0, 0], [0.03, h]] : [[0.02, 0], [0, h * 0.25], [0.012, h - 0.05], [0.05, h]], seg: lod ? 1 : 2 })));
-  for (const [x, y, z, r] of [[-0.7, 1.46, -0.18, 0.13], [-0.1, 1.34, -0.2, 0.12], [-0.77, 0.4, 0.17, 0.09]]) F.ball(x, y, z, r, PAL.grass[1], { ...k, sy: 0.5, laub: true });
+  for (const [x, y, z, r] of [[-0.7, 1.46, -0.18, 0.13], [-0.1, 1.34, -0.2, 0.12], [-0.72, 0.4, 0.17, 0.09]]) F.ball(x, y, z, r, PAL.grass[1], { ...k, sy: 0.5, laub: true });
   for (const [x, y, z, h] of [[-0.74, 1.48, -0.24, 0.3], [-0.06, 1.35, -0.26, 0.26]]) {
     F.rod([x, y - 0.03, z], [x, y + 0.08, z], 0.018, holz, { seg: 5 });
     F.lathe(x, y + 0.04, z, [[0.09, 0], [0.045, h * 0.45], [0.066, h * 0.45], [0.001, h]], PAL.conifer[0], { seg: lod ? 6 : 10 });
@@ -831,7 +833,7 @@ function eisfuesse(b) {
     leib(F, [[-0.23, 1.4, 0, 0.02, 0.04], [-0.16, 1.42, 0, 0.055, 0.075], [0.02, 1.43, 0, 0.07, 0.08], [0.17, 1.41, 0, 0.05, 0.07], [0.23, 1.395, 0, 0.02, 0.04]], weiss, lod ? 6 : 12);
     for (const [x, h] of [[-0.17, 0.14], [-0.11, 0.09], [0.02, 0.16], [0.1, 0.1], [0.165, 0.18]]) F.rod([x, 0.3, 0.02], [x, 0.3 - h, 0.02], 0.022, PAL.skyHorizon, { r1: 0.002, seg: 6, caps: true });
   });
-  return { w: 1.7, d: 1.28, h: 1.5, fleck: [1.5, 1.1] };
+  return { w: 1.7, d: 1.36, h: 1.52, fleck: [1.5, 1.1] };
 }
 
 // Stockholm. Eine Waffel mit Erdbeeren und Schokosoße, in extra groß.
@@ -897,7 +899,7 @@ function loeschpaar(b) {
     const a = (i / (lod ? 16 : 36)) * TAU;
     return [m * Math.sin(a) ** 3, m * (0.8125 * Math.cos(a) - 0.3125 * Math.cos(2 * a) - 0.125 * Math.cos(3 * a) - 0.0625 * Math.cos(4 * a)) + 0.06];
   });
-  b.xf([0, 0, 0.02], [-Math.PI / 2, 0, 0], 1, () => {
+  b.xf([0, 0, -0.05], [-Math.PI / 2, 0, 0], 1, () => {
     F.extrude(herz(0.72), 0, 0.045, PAL.blossom[0]);
     F.extrude(herz(0.63), 0.04, 0.06, PAL.wall[5]);
   });
@@ -935,7 +937,7 @@ function loeschpaar(b) {
     F.rod([x, 0.05, z], [x, h, z], 0.008, gruen, { seg: 5 });
     b.xf([x, h + m * 0.9, z - 0.012], [0, 0, 0], 1, () => F.extrude(herz(m).map(([p, q]) => [p, q - 0.06]), 0, 0.026, PAL.awning[0]));
   }
-  return { w: 1.5, d: 1.4, h: 1.32, fleck: [1.3, 1.0] };
+  return { w: 1.5, d: 1.36, h: 1.38, fleck: [1.3, 1.0] };
 }
 
 // Greifswald. Die Brücke ist nur für Anwohner. Wer schnell hinterherfährt, den hebt der Poller hoch.
@@ -997,7 +999,7 @@ function pfandsack(b) {
   };
   haut(F, [-0.98, -0.8, -0.45, 0, 0.45, 0.8, 0.98].map((h) => reihe(lod ? 9 : 16, (i) => huelle((i / (lod ? 9 : 16)) * TAU, h, 0.86))), PAL.skyHorizon);
   const farben = [gruen, PAL.skyTop, PAL.orange, weiss, PAL.timber, rot, PAL.skyHorizon, senf];
-  const n = lod ? 16 : 46;
+  const n = lod ? 15 : 40;
   for (let i = 0; i < n; i++) {
     const h = 0.93 - (1.8 * (i + 0.5)) / n;
     const a = i * 2.39996;
@@ -1012,15 +1014,15 @@ function pfandsack(b) {
   }
   // Netz: Längs- und Querseile, oben zusammengebunden
   const m = lod ? 5 : 8;
-  for (let i = 0; i < m; i++) rohr(F, (lod ? [-0.9, 0, 0.9] : [-0.97, -0.6, 0, 0.6, 0.97]).map((h) => huelle((i / m) * TAU + 0.2, h, 1.03)), 0.008, PAL.signBlue, 4);
-  if (!lod) for (const h of [-0.5, 0.05, 0.55]) rohr(F, reihe(9, (i) => huelle((i / 8) * TAU, h, 1.03)), 0.008, PAL.signBlue, 4);
+  for (let i = 0; i < m; i++) if (Math.cos((i / m) * TAU + 0.2) > -0.6) rohr(F, (lod ? [-0.9, 0, 0.9] : [-0.97, -0.6, 0, 0.6, 0.97]).map((h) => huelle((i / m) * TAU + 0.2, h, 1.03)), 0.008, PAL.signBlue, 4);
+  if (!lod) for (const h of [-0.35, 0.35]) rohr(F, reihe(9, (i) => huelle((i / 8) * TAU, h, 1.03)), 0.008, PAL.signBlue, 4);
   F.lathe(0, cy + ry - 0.03, cz, [[0.15, 0], [0.06, 0.07], [0.055, 0.11], [0.12, 0.2], [0.14, 0.25], [0.05, 0.22]], PAL.skyHorizon, { seg: lod ? 7 : 14 });
   F.lathe(0, cy + ry + 0.045, cz, [[0.062, 0], [0.072, 0.012], [0.072, 0.03], [0.062, 0.042]], PAL.signBlue, { seg: lod ? 7 : 12 });
   // ein paar sind schon herausgefallen
   for (const [x, z, w, c] of [[-0.62, 0.3, 0.5, gruen], [0.66, 0.24, 2.2, PAL.orange]]) b.xf([x, 0.105, z], [Math.PI / 2, 0, w], 1, () => F.lathe(0, -0.12, 0, [[0.045, 0], [0.055, 0.012], [0.055, 0.14], [0.02, 0.2], [0.02, 0.225], [0.026, 0.226], [0.026, 0.25]], [c, c, c, c, weiss, weiss], { seg: lod ? 5 : 9, bottom: true, crease: -1 }));
   // Bewegungsmelder über der Tür
   L.ball(0, 1.47, -0.225, 0.026, rot, { ...klein, ...schein });
-  return { w: 1.72, d: 1.1, h: 1.66, fleck: [1.6, 1.0] };
+  return { w: 1.72, d: 1.22, h: 1.66, fleck: [1.6, 1.0] };
 }
 
 // Kuopio. Die Sirene auf dem Dach schlägt Alarm, der Elch steht trotzdem neben der Tür.
@@ -1060,7 +1062,7 @@ function elchsirene(b) {
   // der Elch, halb hinter dem Haus hervor
   const [fell, hell] = [PAL.timber, PAL.rindePalme[0]];
   b.organisch(() => {
-    b.xf([0.36, 0.06, -0.04], [0, -1.22, 0], 1, () => {
+    b.xf([0.35, 0.06, -0.05], [0, -1.28, 0], 1, () => {
       leib(F, [[-0.46, 0.66, 0, 0.06, 0.05], [-0.43, 0.66, 0, 0.15, 0.12], [-0.28, 0.66, 0, 0.19, 0.165], [-0.05, 0.68, 0, 0.2, 0.17], [0.1, 0.73, 0, 0.23, 0.165], [0.2, 0.76, 0, 0.18, 0.13], [0.25, 0.78, 0, 0.09, 0.07]], fell, lod ? 8 : 16);
       for (const [x, z] of [[-0.36, 0.09], [-0.34, -0.09], [0.1, 0.09], [0.12, -0.09]]) {
         F.rod([x, 0.62, z], [x, 0.3, z], 0.068, fell, { r1: 0.04, seg: 7, caps: true });
@@ -1092,7 +1094,7 @@ function elchsirene(b) {
     F.rod([x, 0.05, z], [x, 0.18, z], 0.028, holz, { seg: 5 });
     F.lathe(x, 0.14, z, [[0.13, 0], [0.07, q * 0.35], [0.1, q * 0.35], [0.045, q * 0.68], [0.07, q * 0.68], [0.001, q]], PAL.conifer[0], { seg: lod ? 6 : 10 });
   }
-  return { w: 1.72, d: 1.16, h: 1.56, fleck: [1.6, 1.0] };
+  return { w: 1.76, d: 1.36, h: 1.56, fleck: [1.6, 1.0] };
 }
 
 // Jämsän seutukunta. Das Schneemobil fährt los wie eine Rakete, die Ski bleiben stecken.
