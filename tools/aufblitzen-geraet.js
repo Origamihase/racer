@@ -535,6 +535,14 @@
       }
       return e;
     };
+    // Ein Ortsstück wechselt zwischen naher und ferner Form erst, wenn die Kamera des Bilds es zeichnet (THREE.LOD). Die
+    // weite Karte kommt davor und zeigt es ein Bild lang in der alten. Für den Vergleich steht die Form schon vorher fest.
+    const weit = M.sky.far;
+    const zeichne = weit.render;
+    weit.render = (...a) => {
+      M.scene.traverseVisible((o) => { if (o.isLOD) o.update(M.camera); });
+      return zeichne.apply(weit, a);
+    };
     // Gegenprobe: __blitz.ohne = true nimmt den ersten Aufruf der Karten (farshadow.js, kartenAnfang) heraus
     const erster = M.scene.getObjectByName('Kartenanfang');
     const zahl = (B.karten = { mit: { n: 0, nah: 0, fern: 0 }, ohne: { n: 0, nah: 0, fern: 0 } });
