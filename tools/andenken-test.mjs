@@ -20,7 +20,11 @@ assert.equal(namen.size, Object.keys(ANDENKEN).length);
 assert(namen.size >= 53);
 const funde = (ort) => ort.plan.items.filter((i) => namen.has(i.name));
 const fehler = [];
-for (const [ort, { name, satz }] of Object.entries(ANDENKEN)) {
+// Beim Bauen in Teilen: „node tools/andenken-test.mjs 2/4“ nimmt jeden vierten Ort. Ohne Angabe kommen alle dran.
+const [teil, von] = (process.argv[2] ?? '1/1').split('/').map(Number);
+assert(teil >= 1 && teil <= von);
+const orte = Object.entries(ANDENKEN).filter((_, i) => i % von === teil - 1);
+for (const [ort, { name, satz }] of orte) {
   for (const monat of [7, 12]) {
     const ms = +new Date(2026, monat - 1, monat === 7 ? 13 : 20, 12);
     stelleTag(ms);
@@ -115,4 +119,4 @@ for (const fern of [false, true]) {
 stadt.reset();
 stelleTag(null);
 assert.deepEqual(fehler, []);
-console.log('✓', namen.size, 'Orte im Sommer und Advent, Vorbeifahrt, erste Anfahrt, Rückfahrt, Parkbucht, Grundfläche und Chat');
+console.log('✓', orte.length, 'Orte im Sommer und Advent, Vorbeifahrt, erste Anfahrt, Rückfahrt, Parkbucht, Grundfläche und Chat');
