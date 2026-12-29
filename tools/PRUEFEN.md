@@ -812,6 +812,9 @@ passt:
   dabei stand vor ihr schon ihr eigenes „Nächste Ausfahrt“ an (11, 36 und 58). Jetzt zählt der Satz, der wirklich direkt
   vor ihr kommt. `hymne` fand nach der Fähre 60 s lang keine Lücke (59) und nimmt dann die nächste Fähre. Und `radar`
   hielt den vorgelesenen Job mit dem Blitzer für eine verbotene Vorwarnung (6).
+- **Der geschriebene ist nicht der gesprochene Satz.** `laden2` suchte den Satz des Sprachstudios im Protokoll der Stimme
+  nach seinem Text. Enthält er ein Wort mit Lautschrift (`aussprache` in `speech.js`), bekommt die Stimme einen anderen Text,
+  und die Prüfung fand ihn nicht (Verschiebung 8, 30.12.2026). Sie merkt sich jetzt den Satz selbst.
 - **Der Stream davor spricht noch.** In `laden2` teilen sich drei Teile eines Abschnitts eine gestellte Uhr und ein Gerät,
   das immer nur einen Satz spricht. Mit der Verschiebung 90 war am Ende des ersten Teils noch eine Durchsage dran. Ihr
   Zeitgeber meldete sich im nächsten und brach dort den Satz ab, der höflich ausreden sollte (gefunden von Codex,
