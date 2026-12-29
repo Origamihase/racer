@@ -102,9 +102,9 @@ function rohrnetz(F, bahn, r, farbe, seg, zu) {
   if (!zu) for (const [p, t] of [[bahn[0], 0], [bahn[n - 1], 1]]) if (dick(t) > 0.003) F.ball(...p, dick(t), farbe, { ws: 6, hs: 3 });
 }
 
-/** Rohr durch mehrere Punkte: nah ein weicher Bogen aus einem Stück, fern gerade Stäbe mit einer Kugel in jeder Biegung. */
-export function rohr(F, punkte, r, farbe, seg = 5) {
-  if (F.fein) return void rohrnetz(F, weicheBahn(punkte, punkte.length === 2 ? 1 : Math.max(2, Math.min(5, Math.round(24 / punkte.length)))), r, farbe, Math.max(6, seg), false);
+/** Rohr durch mehrere Punkte: nah ein weicher Bogen aus einem Stück (teile: Schritte je Abschnitt), fern gerade Stäbe mit einer Kugel in jeder Biegung. */
+export function rohr(F, punkte, r, farbe, seg = 5, teile = Math.max(2, Math.min(5, Math.round(24 / punkte.length)))) {
+  if (F.fein) return void rohrnetz(F, weicheBahn(punkte, punkte.length === 2 ? 1 : teile), r, farbe, Math.max(6, seg), false);
   const dick = typeof r === 'function' ? r : () => r;
   const m = punkte.length - 1;
   for (let i = 1; i <= m; i++) {
@@ -137,6 +137,8 @@ const PINSEL = {
   1: [[[0.1, 0.74], [0.36, 1]], [[0.36, 1], [0.36, 0]]],
   2: [[[0.05, 0.76], [0.16, 0.95], [0.36, 1], [0.55, 0.86], [0.52, 0.62], [0.3, 0.34], [0.05, 0.02]], [[0.05, 0.02], [0.6, 0.02]]],
   3: [[[0.06, 0.88], [0.28, 1], [0.52, 0.88], [0.5, 0.64], [0.26, 0.54]], [[0.26, 0.54], [0.53, 0.46], [0.57, 0.2], [0.34, 0], [0.04, 0.1]]],
+  7: [[[0.05, 1], [0.58, 1]], [[0.58, 1], [0.24, 0]]],
+  8: [[[0.31, 0.54], [0.1, 0.66], [0.1, 0.88], [0.31, 1], [0.52, 0.88], [0.52, 0.66], [0.31, 0.54], [0.06, 0.36], [0.07, 0.12], [0.31, 0], [0.55, 0.12], [0.56, 0.36], [0.34, 0.53]]],
   // Einheiten: An einem Preis steht die Währung, an einem Gewicht das Gramm (Hinweis des Eigentümers, 29.12.2026)
   '€': [[[0.6, 0.86], [0.44, 0.98], [0.26, 0.92], [0.15, 0.72], [0.12, 0.5], [0.15, 0.28], [0.26, 0.08], [0.44, 0.02], [0.6, 0.14]], [[0, 0.6], [0.48, 0.6]], [[0, 0.4], [0.44, 0.4]]],
   $: [[[0.56, 0.78], [0.44, 0.91], [0.22, 0.92], [0.07, 0.76], [0.16, 0.58], [0.31, 0.5], [0.48, 0.42], [0.56, 0.24], [0.43, 0.09], [0.2, 0.08], [0.06, 0.22]], [[0.31, 1.07], [0.31, -0.07]]],
@@ -145,6 +147,9 @@ const PINSEL = {
   c: [[[0.52, 0.52], [0.32, 0.62], [0.12, 0.5], [0.07, 0.3], [0.14, 0.09], [0.33, 0], [0.54, 0.1]]],
   t: [[[0.24, 0.9], [0.24, 0.5], [0.25, 0.16], [0.36, 0], [0.52, 0.04]], [[0.05, 0.62], [0.47, 0.62]]],
   g: [[[0.48, 0.5], [0.3, 0.62], [0.12, 0.52], [0.08, 0.3], [0.2, 0.1], [0.38, 0.12], [0.48, 0.28]], [[0.49, 0.62], [0.49, 0.2], [0.46, -0.16], [0.28, -0.28], [0.1, -0.2]]],
+  k: [[[0.12, 1], [0.12, 0]], [[0.5, 0.62], [0.14, 0.27]], [[0.24, 0.36], [0.54, 0]]],
+  m: [[[0.02, 0.62], [0.02, 0]], [[0.02, 0.46], [0.16, 0.62], [0.31, 0.48], [0.31, 0]], [[0.31, 0.46], [0.46, 0.62], [0.6, 0.48], [0.6, 0]]],
+  ' ': [],
   s: [[[0.5, 0.5], [0.32, 0.62], [0.12, 0.52], [0.16, 0.38], [0.32, 0.31], [0.48, 0.22], [0.5, 0.08], [0.3, 0], [0.09, 0.1]]],
 };
 /** Zahl oder Einheit in runden Zügen, Mitte x, Unterkante y, h hoch. */

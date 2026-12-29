@@ -107,7 +107,7 @@ for (const name of namen) for (const fern of [false, true]) {
 // „1060“ (Hinweis des Eigentümers, 29.12.2026: „Hier fehlt das Eurozeichen“). Wer eine Zahl ohne Einheit malt, sagt hier, warum.
 const OHNE_EINHEIT = {
   bandeins: 'Nummer des Bandes', linie380: 'Nummer der Linie', filmfehler: 'Nummer der Klappe', handypokale: 'erster Platz',
-  frischemuenzen: 'Jahr', bobhalt: 'Startnummer',
+  frischemuenzen: 'Jahr', bobhalt: 'Startnummer', royalmuetze: 'Spielkarte',
 };
 const VON_HAND = { fischjuwelen: '€', skatekasse: 'Fr.', zweikilotuete: 'g und kg' };
 const kit = new URL('../src/world/kit/', import.meta.url);
@@ -118,7 +118,7 @@ for (const datei of readdirSync(kit).filter((d) => d.startsWith('ortsstuecke')))
     const texte = [...stueck.matchAll(/(?:pinselzahl|ziffern)\(\w+, '([^']+)'/g)].map((m) => m[1]);
     if (!texte.some((t) => /\d/.test(t))) continue;
     zahlen++;
-    if (!texte.some((t) => /[€$:]|zł|ct|^[gs]$/.test(t)) && !OHNE_EINHEIT[name] && !VON_HAND[name]) fehler.push(name + ': Zahl ohne Einheit: ' + texte.join(' '));
+    if (!texte.some((t) => /[€$:]|zł|ct|km|^[gs]$/.test(t)) && !OHNE_EINHEIT[name] && !VON_HAND[name]) fehler.push(name + ': Zahl ohne Einheit: ' + texte.join(' '));
   }
 }
 assert(zahlen >= 12, 'Zahlen an den Stücken: ' + zahlen);
