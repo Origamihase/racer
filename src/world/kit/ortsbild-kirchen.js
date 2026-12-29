@@ -2,7 +2,8 @@
 // in plan/ORTE.md. Türme haben 0,4- bis 0,5-fache Höhe wie die übrigen Wahrzeichen, die Kirchenschiffe sind kürzer als in echt.
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { PAL as P } from './palette.js';
-import { bauwerk, klinker } from './ortsbild-bau.js';
+import { mix } from './citycore.js';
+import { bauwerk, klinker, quader } from './ortsbild-bau.js';
 import { arch, archWin } from './haus-bau.js';
 import { loft, ngon, spire } from './wahrzeichen-formen.js';
 
@@ -346,17 +347,17 @@ export const nikolaiDassow = klinker(bauwerk(16, 16, 22, b => {
 // roten Dach, am Ende der gedrungene Turm mit einem Aufsatz aus Schiefer, sechseckiger Spitze, Knauf, Kreuz und Hahn.
 export const lutherBirx = bauwerk(17, 11, 16.6, b => {
   const { F, G, lod } = b;
-  const quader = 0xb9a08e;
+  const stein = 0xb9a08e;
   const hell = 0xd8c7b2;
   const schiefer = 0x4b4f57;
   const z = -5.4;
   const [x0, x1] = [-7.6, 3.2];
   const l = x1 - x0;
   const xm = (x0 + x1) / 2;
-  F.box(xm, 0, z, l, 5.6, 7.4, quader, { skip: 'tb', g: [0.88, 1.05] });
+  F.box(xm, 0, z, l, 5.6, 7.4, stein, { skip: 'tb', g: [0.88, 1.05] });
   F.box(xm, 0, z, l + 0.3, 0.7, 7.7, P.granite, { skip: 'b' });
   F.box(xm, 5.3, z, l + 0.2, 0.32, 7.6, hell);
-  b.gable(xm, 5.6, z, l, 7.4, 4.4, 0xa8513a, { axis: 'x', giebel: quader, og: 0.2, oe: 0.4 });
+  b.gable(xm, 5.6, z, l, 7.4, 4.4, 0xa8513a, { axis: 'x', giebel: stein, og: 0.2, oe: 0.4 });
   b.at(xm, 0, z + 3.7, 0, () => {
     for (const x of [-3.5, 0, 3.5]) fensterpaar(b, x, 1.7, 2.9, hell);
     if (!lod) for (const x of [-1.75, 1.75]) F.box(x, 0, 0.1, 0.5, 5.3, 0.22, hell, { skip: 'bk' });
@@ -364,7 +365,7 @@ export const lutherBirx = bauwerk(17, 11, 16.6, b => {
   b.at(x0, 0, z, -Math.PI / 2, () => fensterpaar(b, 0, 1.9, 2.8, hell));
   // Turm am Ende
   b.at(5.5, 0, z, 0, () => {
-    F.box(0, 0, 0, 5, 8.8, 5, quader, { skip: 'b', g: [0.86, 1.05] });
+    F.box(0, 0, 0, 5, 8.8, 5, stein, { skip: 'b', g: [0.86, 1.05] });
     F.box(0, 0, 0, 5.3, 0.7, 5.3, P.granite, { skip: 'b' });
     for (const s of [-1, 1]) for (const v of [-1, 1]) F.box(s * 2.35, 0.7, v * 2.35, 0.7, 8.1, 0.7, hell, { skip: 'b' });
     F.box(0, 8.6, 0, 5.4, 0.35, 5.4, hell);
@@ -385,3 +386,176 @@ export const lutherBirx = bauwerk(17, 11, 16.6, b => {
     });
   });
 });
+
+// Speyer, der Kaiserdom, von Norden: links der Chor mit der runden Apsis, rechts der gelb und rot gebänderte Westbau, durch den man
+// hineingeht. Vier Türme mit grünen Falthelmen und zwei Kuppeln, die achteckige aus Kupfer über der Vierung und eine aus Stein über
+// dem Westbau. Unter allen Traufen läuft die Zwerggalerie um. Die Höhen sind 0,44-fach, das Langhaus ist auf ein Viertel gekürzt.
+const SPEYER = [0xab7763, 0xd0ac88, 0xbd8a72];
+export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
+  const { F, G, lod } = b;
+  const [rot, gelb, band] = SPEYER;
+  const sims = 0xcfab92;
+  const glas = 0x2b363d;
+  const loch = 0x3b2a27;
+  const kupfer = 0x7fb8a2;
+  const stein = 0xb09a80; // die Kuppel über dem Westbau
+  const z = -8.5;
+  const zug = { g: [0.88, 1.05] };
+  const fenster = (x, y, w, h, fw = 0.12) => archWin(b, x, y, w, h, { frame: sims, pane: glas, cross: 0, fw });
+  /** Offene Bögen nebeneinander in der Wandebene: n Stück, zusammen w breit, je h hoch. */
+  const boegen = (x, y, n, w, h) => {
+    if (lod && n > 3) return F.rect(x, y, 0.02, w, h * 0.92, mix(loch, rot, 0.3));
+    for (let i = 0; i < n; i++) F.extrude(arch(x + ((i + 0.5) / n - 0.5) * w, (w / n) * 0.74, y, h, lod ? 3 : 5), 0.014, 0.02, loch, { caps: 'f', sides: false });
+  };
+  /** Zwerggalerie unter der Traufe auf einer Wand der Breite w: Bögen auf kleinen Säulen über einem hellen Sims. */
+  const galerie = (w, y) => {
+    F.box(0, y - 0.2, 0.07, w, 0.2, 0.14, sims);
+    boegen(0, y, Math.round((w - 0.5) / 0.52), w - 0.5, 1.25);
+  };
+  /** Giebelfeld mit Blenden, die zur Mitte hin höher werden. */
+  const blenden = (y, w, h) => {
+    if (!lod) for (const [k, f] of [[-2, 0.3], [-1, 0.55], [0, 0.8], [1, 0.55], [2, 0.3]]) F.extrude(arch(k * w * 0.13, w * 0.1, y, h * f, 5), 0.014, 0.02, mix(rot, loch, 0.45), { caps: 'f', sides: false });
+  };
+  const lisenen = (h, ...xs) => { for (const x of xs) F.box(x, 0, 0.05, 0.5, h, 0.14, band, { skip: 'bk' }); };
+
+  // Langhaus: zwölf Fenster oben, zwölf unten
+  const [x0, x1] = [-5, 14.6];
+  const xl = (x0 + 11.3) / 2;
+  const lang = 11.3 - x0;
+  F.box((x0 + x1) / 2, 0, z, x1 - x0, 12.4, 6, rot, { ...zug, skip: 'tb' });
+  b.gable((x0 + x1) / 2, 12.4, z, x1 - x0, 6, 3.5, kupfer, { axis: 'x', og: 0, oe: 0.3 });
+  for (const s of [-1, 1]) {
+    F.box(xl, 0, z + s * 4.6, lang, 5.4, 3.2, rot, { ...zug, skip: 'b' });
+    b.at(0, 0, z, -Math.PI / 2, () => b.dach(() => F.extrude([[s * 3, 5.4], [s * 6.5, 5.3], [s * 6.5, 5.5], [s * 3, 6.8]], -11.35, -x0, kupfer)));
+  }
+  b.at(xl, 0, z + 3, 0, () => {
+    galerie(lang, 10.95);
+    for (let i = 0; i < 12; i++) fenster((i - 5.5) * (lang / 12), 7.4, 0.62, 2.3, 0.09);
+  });
+  b.at(xl, 0, z + 6.2, 0, () => {
+    F.box(0, 0, 0.06, lang, 0.6, 0.12, band, { skip: 'bk' });
+    F.box(0, 4.95, 0.06, lang, 0.2, 0.12, sims);
+    for (let i = 0; i < 12; i++) fenster((i - 5.5) * (lang / 12), 2.1, 0.58, 1.9, 0.09);
+  });
+
+  // Querhaus mit dem Giebel zur Straße, darauf das Achteck der Vierung mit seiner Kuppel
+  const xq = -8.85;
+  F.box(xq, 0, z, 7.7, 12.4, 16.4, rot, { ...zug, skip: 'tb' });
+  b.gable(xq, 12.4, z, 7.7, 16.4, 3.6, kupfer, { axis: 'z', giebel: rot, og: 0.12, oe: 0.3 });
+  b.at(xq, 0, z + 8.2, 0, () => {
+    F.box(0, 0, 0.08, 7.8, 0.7, 0.16, band, { skip: 'bk' });
+    lisenen(10.75, -3.6, 0, 3.6);
+    galerie(7.7, 10.95);
+    for (const x of [-1.8, 1.8]) for (const y of [3, 7]) fenster(x, y, 0.95, 2.3, 0.24);
+    F.box(0, 12.35, 0.07, 7.7, 0.2, 0.14, sims);
+    blenden(12.75, 7.7, 3.2);
+  });
+  for (const s of [-1, 1]) b.at(xq + s * 3.85, 0, z + 5.6, (s * Math.PI) / 2, () => { if (s > 0) { galerie(4.6, 10.95); fenster(0, 7, 0.95, 2.3, 0.24); } });
+  b.at(xq, 0, z, 0, () => {
+    const r = 3.2;
+    loft(F, [[achteck(r), 13], [achteck(r), 19]], rot, { top: false, g: [0.94, 1.05] });
+    for (const y of [17.1, 18.85]) loft(F, [[achteck(r + 0.14), y], [achteck(r + 0.14), y + 0.2]], sims, { bottom: true });
+    rundum(b, 8, r * FLACH, () => boegen(0, 17.45, 4, 2.1, 1.2));
+    F.kuppel(0, 19.05, 0, [[3.4, 0], [3.38, 0.55], [3.15, 1.6], [2.65, 2.65], [1.85, 3.55], [0.95, 4.1], [0.25, 4.35]], kupfer, { seg: 8, facet: true, a0: TAU / 16, bottom: true });
+    kreuz(b, 23.4, 1.3);
+  });
+
+  // Chor und Apsis
+  F.box(-15.65, 0, z, 5.9, 12.4, 6.6, rot, { ...zug, skip: 'tb' });
+  b.gable(-15.65, 12.4, z, 5.9, 6.6, 3.4, kupfer, { axis: 'x', rueckgiebel: rot, og: 0.1, oe: 0.2 });
+  const rund = r => Array.from({ length: 11 }, (_, i) => [-18.6 - Math.sin((i * Math.PI) / 10) * r, z - Math.cos((i * Math.PI) / 10) * r]);
+  loft(F, [[rund(2.95), 0], [rund(2.95), 9.4]], rot, { top: false, g: [0.88, 1.05] });
+  loft(F, [[rund(3.05), 0], [rund(3.05), 0.7]], band);
+  b.dach(() => loft(F, [[rund(3.15), 9.3], [rund(3.15), 9.5], [rund(0.02), 12.7]], kupfer, { bottom: true, top: false }));
+  for (let i = 0; i < 5; i++) b.at(-18.6, 0, z, -((i + 0.5) * Math.PI) / 5, () => b.at(0, 0, 2.95 * Math.cos(Math.PI / 20), 0, () => {
+    boegen(0, 7.95, 3, 1.55, 1.15);
+    if (i % 2 === 0) fenster(0, 3.3, 0.6, 2.4, 0.16);
+  }));
+
+  // Westbau aus gelbem Sandstein mit roten Lagen
+  const xw = 18.1;
+  if (lod) F.box(xw, 0, z, 7, 12.4, 15.2, mix(gelb, band, 0.3), { ...zug, skip: 'tb' });
+  else for (let i = 0; i < 24; i++) {
+    const [y0, y1] = [Math.floor(i / 2) * 1.033 + (i % 2 ? 0.7 : 0), Math.floor(i / 2) * 1.033 + (i % 2 ? 1.033 : 0.7)];
+    F.box(xw, y0, z, 7, y1 - y0, 15.2, i % 2 ? band : gelb, { skip: 'tb' });
+  }
+  b.gable(xw, 12.4, z, 7, 15.2, 3.4, kupfer, { axis: 'z', giebel: gelb, og: 0.12, oe: 0.25 });
+  for (const s of [-1, 1]) b.at(xw, 0, z + s * 7.6, s > 0 ? 0 : Math.PI, () => {
+    if (s < 0) return;
+    F.box(0, 0, 0.08, 7.1, 0.7, 0.16, gelb, { skip: 'bk' });
+    F.box(0, 6.4, 0.07, 7, 0.26, 0.14, sims);
+    for (const x of [-3.25, 3.25]) F.box(x, 0, 0.05, 0.5, 10.75, 0.14, gelb, { skip: 'bk' });
+    galerie(7, 10.95);
+    fenster(0, 7.4, 0.9, 2.2, 0.26);
+    boegen(0, 13, 3, 1.5, 1);
+  });
+  b.at(xw + 3.5, 0, z, Math.PI / 2, () => {
+    F.box(0, 0, 0.08, 15.3, 0.7, 0.16, gelb, { skip: 'bk' });
+    F.box(0, 6.4, 0.07, 15.2, 0.26, 0.14, sims);
+    for (const x of [-7.35, -3.3, 3.3, 7.35]) F.box(x, 0, 0.09, 0.5, 10.75, 0.22, gelb, { skip: 'bk' });
+    galerie(15.2, 10.95);
+    // Giebel in der Mitte mit seinem Dach bis zum First
+    b.gable(0, 12.4, -1.7, 6.8, 3.4, 4.4, kupfer, { axis: 'z', vordergiebel: gelb, og: 0.1, oe: 0.2 });
+    boegen(0, 13.2, 1, 0.9, 1);
+    // das Portal in seinem Rahmen, darüber die Nischen der Heiligen und die Rose
+    const tor = (w, h) => arch(0, w, 0, h, lod ? 6 : 10);
+    for (const [w, h, dick, farbe] of [[3.5, 4.7, 0.3, gelb], [2.9, 4.4, 0.2, sims]]) {
+      const [l, r, ...bogen] = tor(w - 0.6, h - 0.3);
+      F.extrude([...tor(w, h), l, ...bogen.reverse(), r], 0, dick, farbe, { caps: 'f' });
+    }
+    F.extrude(tor(2.3, 4.1), 0.02, 0.03, loch, { caps: 'f', sides: false });
+    boegen(0, 4.95, 5, 3, 1.15);
+    for (const s of [-1, 1]) {
+      archWin(b, s * 5.3, 0.1, 1.3, 2.6, { frame: sims, pane: loch, cross: 0, fw: 0.3 });
+      fenster(s * 5.3, 7.4, 0.85, 2, 0.26);
+    }
+    const ecken = lod ? 10 : 18;
+    const kreis = ngon(ecken, 1.15).map(([x, y]) => [x, 8.75 + y]);
+    F.extrude([[-1.45, 7.3], [1.45, 7.3], [1.45, 10.2], [-1.45, 10.2]], 0, 0.1, sims, { caps: 'f', holes: [kreis] });
+    G.disc(0, 8.75, 0.02, 1.16, glas, { seg: ecken });
+    if (!lod) {
+      for (let i = 0; i < 6; i++) F.rod([Math.cos((i * TAU) / 12) * 1.15, 8.75 + Math.sin((i * TAU) / 12) * 1.15, 0.05], [-Math.cos((i * TAU) / 12) * 1.15, 8.75 - Math.sin((i * TAU) / 12) * 1.15, 0.05], 0.045, sims, { seg: 4 });
+      F.disc(0, 8.75, 0.1, 0.3, sims, { seg: 12 });
+    }
+  });
+  // seine Kuppel aus Stein: ein Achteck, über jeder Seite ein kleiner Giebel
+  b.at(xw, 0, z, 0, () => {
+    const r = 2.9;
+    loft(F, [[achteck(r), 13.4], [achteck(r), 19]], gelb, { top: false, g: [0.94, 1.05] });
+    for (const y of [16.9, 18.8]) loft(F, [[achteck(r + 0.12), y], [achteck(r + 0.12), y + 0.2]], sims, { bottom: true });
+    const seite = r * Math.sin(TAU / 16);
+    rundum(b, 8, r * FLACH, () => {
+      boegen(0, 17.3, 3, 1.7, 1.25);
+      F.extrude([[-seite, 19], [seite, 19], [0, 20]], -1.1, 0.06, stein, { caps: 'f' });
+    });
+    spire(F, achteck(r), 19, 21.6, stein, { g: [0.9, 1.1] });
+    G.ball(0, 21.6, 0, 0.22, P.gold, { ws: 8, hs: 5 });
+  });
+
+  /**
+   * Turm bei x, dz neben der Mitte, w breit: bis h0 der Schaft, darüber auf jeder Seite ein Giebel bis h1 und der Falthelm bis hs.
+   * stock: Fußhöhen der Geschosse mit offenen Bögen, je n nebeneinander.
+   */
+  const turm = (x, dz, w, h0, h1, hs, stock, n) => b.at(x, 0, z + dz, 0, () => {
+    const r = w / 2;
+    F.box(0, 0, 0, w, h0, w, rot, { skip: 'tb', g: [0.86, 1.05] });
+    for (const y of [...stock, h0]) F.box(0, y - 0.24, 0, w + 0.2, 0.2, w + 0.2, sims);
+    rundum(b, 4, r, i => {
+      F.extrude([[-r, h0], [r, h0], [0, h1]], -0.4, 0, rot, { caps: 'f' });
+      if (i === 2) return;
+      for (const y of stock) boegen(0, y + 0.45, n, n * 0.56, h0 > 23 ? 1.75 : 1.5);
+      boegen(0, h0 + 0.25, 3, 1.35, 0.95);
+      if (!lod) for (const s of [-1, 1]) F.rod([s * r, h0, 0.02], [0, h1, 0.02], 0.08, kupfer, { seg: 4 });
+    });
+    const e = r - 0.02;
+    b.dach(() => rundum(b, 4, 0, () => {
+      F.tri([-e, h0, e], [0, h1, e], [0, hs, 0], kupfer, { g: [0.94, 1.08] });
+      F.tri([0, h1, e], [e, h0, e], [0, hs, 0], kupfer, { g: [0.94, 1.08] });
+    }));
+    kreuz(b, hs - 0.1, 1.2);
+  });
+  for (const s of [-1, 1]) {
+    turm(-14.6, s * 5.35, 3.7, 23.8, 27, 31.2, [13.2, 15.85, 18.5, 21.15], 3);
+    turm(12.95, s * 4.9, 3.3, 22.4, 25.2, 28.9, [13, 15.35, 17.7, 20.05], 2);
+  }
+}), ...SPEYER);

@@ -60,6 +60,10 @@ export const BAUWERK_CHAT = {
     'Das Wikipedia-Denkmal! 2018 stand SkylineTV in der englischen, im Artikel zu einem Song 📚😎', // K-63iuFbHcc 16:53
     'Und das Denkmal fürs SkylineTV-Wiki? Das hat eine eigene Seite über Sprünge in Pappkartons 📦📚', // Wiki „Pappkarton-Sprünge“
   ],
+  Speyer: [
+    'Der Dom! Adam 2025: „das Einzige, also eines der vielen Sachen, die sie haben“ ⛪😅', // 5UPO34y5bkY 0:40
+    'Warum Speyer? Adam 2025: „Nette Leute, schöner Dom und der einzige Weihnachtsmarkt noch“ ⛪', // 5UPO34y5bkY 7:17
+  ],
   Stavanger: [
     'Bitte stecken lassen! Solange die Schwerter im Fels sind, bleibt Skandinavien friedlich ⚔️🕊️', // XRwjv__9TuI 1:59:37
     'Neben den Schwertern gibt\'s jedes Jahr ein Wikingerfest. Hat Adam 2023 vom Guide gelernt ⚔️🛶', // XRwjv__9TuI 2:00:31
