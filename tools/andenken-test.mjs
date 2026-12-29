@@ -12,6 +12,8 @@ const { stelleTag } = await import('../src/game/festzeit.js');
 const { marktzeit } = await import('../src/data-weihnachtsmarkt.js');
 const { StreamPart } = await import('../src/game/parts/stream.js');
 const { STREET, aabb } = await import('../src/world/kit/layout.js');
+const { places } = await import('../src/map/graph.js');
+const { linksIn } = await import('../src/map/linksverkehr.js');
 
 const stadt = new Towns(new THREE.Group());
 const K = stadt.kit;
@@ -114,16 +116,26 @@ const OHNE_EINHEIT = {
 const VON_HAND = { fischjuwelen: '€', skatekasse: 'Fr.', zweikilotuete: 'g und kg' };
 const kit = new URL('../src/world/kit/', import.meta.url);
 let zahlen = 0;
+// Im Linksverkehr zeichnet das Spiel die Welt gespiegelt. Gemalte Zeichen stehen dort nur richtig herum, wenn das Stück sie
+// seitenverkehrt malt (in Liverpool standen die Fragezeichen auf dem Zettel verkehrt herum, #536)
+const links = new Set(Object.keys(ANDENKEN).filter((ort) => linksIn(places.find((p) => p.name === ort)?.cc)).map((ort) => ANDENKEN[ort].name));
+assert(links.size >= 8, 'Stücke in Orten mit Linksverkehr: ' + links.size);
+let verkehrt = 0;
 for (const datei of readdirSync(kit).filter((d) => d.startsWith('ortsstuecke'))) {
   for (const stueck of readFileSync(new URL(datei, kit), 'utf8').split(/^(?=(?:export )?function )/m)) {
     const name = stueck.match(/^(?:export )?function (\w+)/)?.[1];
     const texte = [...stueck.matchAll(/(?:pinselzahl|ziffern)\(\w+, '([^']+)'/g)].map((m) => m[1]);
+    for (const [ruf] of links.has(name) ? stueck.matchAll(/(?:pinselzahl|ziffern)\(.*\);/g) : []) {
+      verkehrt++;
+      if (!ruf.endsWith(', true);')) fehler.push(name + ': Zeichen im Linksverkehr spiegelverkehrt: ' + ruf);
+    }
     if (!texte.some((t) => /\d/.test(t))) continue;
     zahlen++;
     if (!texte.some((t) => /[€$:%]|zł|ct|[kc]m| s$|^[gs]$/.test(t)) && !OHNE_EINHEIT[name] && !VON_HAND[name]) fehler.push(name + ': Zahl ohne Einheit: ' + texte.join(' '));
   }
 }
 assert(zahlen >= 12, 'Zahlen an den Stücken: ' + zahlen);
+assert(verkehrt >= 1, 'keine Zeichen im Linksverkehr geprüft');
 // Braunschweig: Die Leiter steht auf dem Pflaster und lehnt an der gelben Wand (sie schwebte 2,4 cm über dem Boden und ragte
 // oben darüber hinaus, gefunden von Codex am 29.12.2026)
 for (const fern of [false, true]) {

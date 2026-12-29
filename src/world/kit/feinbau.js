@@ -156,15 +156,18 @@ const PINSEL = {
   '?': [[[0.08, 0.76], [0.2, 0.96], [0.42, 0.97], [0.55, 0.78], [0.47, 0.58], [0.33, 0.46], [0.31, 0.26]], [[0.31, 0.05], [0.31, 0.01]]],
   s: [[[0.5, 0.5], [0.32, 0.62], [0.12, 0.52], [0.16, 0.38], [0.32, 0.31], [0.48, 0.22], [0.5, 0.08], [0.3, 0], [0.09, 0.1]]],
 };
-/** Zahl oder Einheit in runden Zügen, Mitte x, Unterkante y, h hoch. */
-export function pinselzahl(F, text, x, y, z, h, r, farbe) {
+/**
+ * Zahl oder Einheit in runden Zügen, Mitte x, Unterkante y, h hoch. verkehrt: seitenverkehrt gemalt, für Orte mit Linksverkehr.
+ * Dort zeichnet das Spiel die Welt gespiegelt (world/spiegel.js), im Bild steht die Zahl dann wieder richtig herum.
+ */
+export function pinselzahl(F, text, x, y, z, h, r, farbe, verkehrt = false) {
   // eine Lücke ist halb so breit wie ein Zeichen, sonst passen Zahl und Einheit nicht zusammen auf ein Schild
   const breite = (c) => (c === ' ' ? 0.32 : 0.8) * h;
   let lauf = x - [...text].reduce((s, c) => s + breite(c), 0) / 2;
   [...text].forEach((c) => {
     const x0 = lauf + 0.09 * h;
     lauf += breite(c);
-    for (const zug of PINSEL[c]) rohr(F, zug.map(([u, v]) => [x0 + u * h, y + v * h, z]), r, farbe, 4, h < 0.15 ? 2 : undefined);
+    for (const zug of PINSEL[c]) rohr(F, zug.map(([u, v]) => [verkehrt ? 2 * x - x0 - u * h : x0 + u * h, y + v * h, z]), r, farbe, 4, h < 0.15 ? 2 : undefined);
   });
 }
 
