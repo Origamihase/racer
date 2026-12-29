@@ -20,7 +20,7 @@
 //      auch wenn noch jemand spricht. Wer dort langsam wird, hört danach noch einmal, wo er anhalten und welche Taste er
 //      drücken soll. Kein Satz beginnt, der nicht mehr stimmt, und keiner kommt zu oft.
 //   (Dasselbe für die Läden, die sonst dort stehen: tools/platzladen-test.mjs. Womit beide prüfen: tools/lib/parkluecke.mjs.)
-import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, neben, nimm as nimmtWunsch, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
+import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, breiteste, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, musterTaugen, nachbarnBleiben, neben, nimm as nimmtWunsch, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
 
 const { LADEN_SZENE } = await import('../src/data-platzladen.js');
 const { places } = await import('../src/map/graph.js');
@@ -52,6 +52,7 @@ const ok = (c, msg) => {
 };
 
 // --- 1. Texte --------------------------------------------------------------------------------------------------------
+musterTaugen(ok);
 const einkaeufe = EINKAEUFE.filter((e) => e.laden === MARKT);
 const dauer = (szene) => {
   const satz = (wer, text) => estimateSpeech(text, VOICES[wer].rate);
@@ -69,7 +70,7 @@ for (const e of einkaeufe) {
   saetzeTaugen(ok, e, szene);
   // der Chat wiederholt nicht, was eben gesprochen wurde, und es bleibt genug, was er dazu sagen kann
   const worte = saetze.map(([, text]) => text);
-  ok(!doppelt(e.c, worte), `„${e.t}“: Der Chat wiederholt „${e.c}“`);
+  ok(!doppelt(szene.c ?? e.c, worte), `„${e.t}“: Der Chat wiederholt „${szene.c ?? e.c}“`);
   const danach = Marktkauf.prototype.danach(szene, MARKT_KAUF);
   ok(danach.length >= 4 && danach.every((l) => MARKT_KAUF.includes(l) && !doppelt(l, worte)), `„${e.t}“: Danach schreibt der Chat ${danach}`);
   const secs = dauer(szene);
@@ -456,6 +457,8 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   // Zu jedem Einkauf ein Mitbringsel, Bild für Bild
   const { sec, plan } = plaene.get('Weimar');
   for (const was of einkaeufe) bildFuerBild(ok, sec, plan, was, MARKT_SZENE[was.t].ding);
+  // … und mehrere nebeneinander: Die eine bekommt er gereicht, die anderen bleiben liegen
+  nachbarnBleiben(ok, 'Weimar', sec, plan, breiteste(einkaeufe, MARKT_SZENE));
 
   // Die Totale dreht sich zum Wagen, wenn er dann ins Bild passt, sonst nicht
   const grad = Math.PI / 180;
