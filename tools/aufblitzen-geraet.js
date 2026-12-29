@@ -640,6 +640,7 @@
       while (takt && performance.now() < t);
       t = Math.max(t + takt, performance.now());
       B.vor?.(q);
+      if (M.paused) M.resume(); // (ein Klick neben die Seite hält das Spiel an)
       if (ziele && q % ziele === ziele - 1) M.xxl.target(M.orte[Math.floor(B.w.Math.random() * M.orte.length)].name);
       ka.vor();
       const R = M.renderer;
