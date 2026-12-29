@@ -14,7 +14,7 @@
 //   3. Fahrt: Der Wagen kommt hinein und wieder hinaus, ohne ein Auto, den Bordstein oder die Mittellinie zu berühren.
 //   4. Bild: Jede Kamera der Szene sieht, wen sie zeigen soll, im Fenster wie auf dem Handy.
 // node tools/platzladen-orte-test.mjs [Teil 1 bis 4]   (ohne Teil: alle Orte)
-import { HALTE, PLAETZE, abschnitt, bilderAm, city, rangiert } from './lib/parkluecke.mjs';
+import { HALTE, PLAETZE, abschnitt, bilderAm, city, rangiert, vorDrohne } from './lib/parkluecke.mjs';
 import { flachTrifft, gestellt, huelleVon, schnitte } from './lib/schnitte.mjs';
 
 const { places } = await import('../src/map/graph.js');
@@ -111,6 +111,8 @@ for (const [i, p] of places.entries()) for (const start of i % 4 ? [false] : [fa
   const anfang = Math.min(B.u0, ...B.autos.map((a) => a.u0));
   const ohneSchild = start && p.key === 'SkylineTV-LIVE-Stadt';
   ok(parken.length === (ohneSchild ? 0 : 1) && (ohneSchild || (parken[0].x === B.schild.x && anfang + parken[0].z > 0.3 && anfang + parken[0].z < 2.6)), `${wo}: ${parken.length} Parkschilder, ${parken.map((it) => (anfang + it.z).toFixed(1))} m vor dem ersten Auto`);
+  // von der Drohne aus ist der geparkte Wagen zu sehen
+  ok(!vorDrohne(sec, plan).length, `${wo}: zwischen Drohne und Wagen steht ${vorDrohne(sec, plan)}`);
   // vor dem Tresen, wo Mini Adam auf seiner Kiste steht und die Kamera hinschaut, steht nichts, vor den Fenstern des Lokals auch nicht
   const davor = plan.items.filter((it) => !BODEN.test(it.name) && it.fp.h > STREET.top + 0.3 && it !== laden && flachTrifft(aabb(it.fp.thin ?? it.fp), M.fenster ?? [h.x - 0.9, h.x + 0.9, h.z + 1.45, h.z + 3.6]));
   ok(!davor.length && !!M.fenster === !!lokal, `${wo}: vor dem Tresen steht ${davor.map((it) => it.name)}`);
