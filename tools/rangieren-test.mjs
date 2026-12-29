@@ -2,6 +2,8 @@
 // in die Parklücke zustellen. Im Cockpit bleiben alle drei Wagen hinter Mini Adam sichtbar.
 // Mit der echten Fahrt in die Bucht und hinaus, ohne den Verkehr am Szenenwechsel abzuräumen.
 import assert from 'node:assert/strict';
+import { Matrix3, Matrix4, Vector3 } from 'three';
+import { OBB } from 'three/addons/math/OBB.js';
 import { abschnitt, city, neben } from './lib/parkluecke.mjs';
 import { amBrunnen } from './lib/brunnenhalt.mjs';
 import { aktion, ausfuehren } from '../src/game/aktion.js';
@@ -21,16 +23,10 @@ const b = buchtOf(sec);
 const shear = new Map();
 trip.shearsInto(shear);
 
-// Auch bei eingeschlagenem Lenkrad müssen die Rechtecke der Karosserien getrennt bleiben.
-// Auf den beiden Achsen jedes Wagens die halben Ausdehnungen vom Abstand der Mitten abziehen.
-function getrennt(p, yaw, c) {
-  const x = c.x - p.x, s = c.s - p.s;
-  const sin = Math.abs(Math.sin(c.gier - yaw)), cos = Math.abs(Math.cos(c.gier - yaw));
-  const frei = (a, u, v) =>
-    Math.abs(x * Math.cos(a) - s * Math.sin(a)) > (u.w + v.w * cos + v.len * sin) / 2 ||
-    Math.abs(s * Math.cos(a) + x * Math.sin(a)) > (u.len + v.len * cos + v.w * sin) / 2;
-  return frei(yaw, p, c) || frei(c.gier, c, p);
-}
+// Unabhängig von der Rechnung im Verkehr beide Wagen als gedrehte Kästen vergleichen.
+const kasten = (p, yaw) => new OBB(new Vector3(p.x, 0, p.s), new Vector3(p.w / 2, 1, p.len / 2),
+  new Matrix3().setFromMatrix4(new Matrix4().makeRotationY(yaw)));
+const getrennt = (p, c) => !kasten(p, p.yaw).intersectsOBB(kasten(c, c.gier));
 
 let bilder = 0;
 function fahrt(kind, kmh, hz, regen, halt, x, vorbei = 0) {
@@ -54,6 +50,7 @@ function fahrt(kind, kmh, hz, regen, halt, x, vorbei = 0) {
   function bild(s, quer, tempo, yaw = 0) {
     P.s = s;
     P.x = quer;
+    P.yaw = yaw;
     P.speed = Math.abs(tempo);
     P.v = tempo;
     const vorher = reihe.map((c) => c.s);
@@ -61,7 +58,7 @@ function fahrt(kind, kmh, hz, regen, halt, x, vorbei = 0) {
     bilder++;
     const ev = tr.update(dt, t, P, env);
     assert(!ev.some((e) => e.type === 'crash'), wo + ' Rempler bei ' + t);
-    assert(getrennt(P, yaw, reihe[0]), wo + ' Karosserien überdecken sich bei ' + t);
+    assert(getrennt(P, reihe[0]), wo + ' Karosserien überdecken sich bei ' + t);
     reihe.forEach((c, i) => {
       assert(tr.cars.includes(c) && c.weg && c.v.group.visible, wo + ' Wagen fehlt');
       assert(c.s >= vorher[i] && c.acc >= -5, wo + ' versetzt oder hart gebremst');
@@ -179,9 +176,70 @@ console.log('Chicago: Rückweg, Taste und wartende Ansagen mit Kombi und Lkw in 
   for (let i = 1; i <= Math.ceil(f.ein * 20); i++) {
     const t = i / 20;
     const q = f.rein(Math.min(t, f.ein));
-    Object.assign(P, { s: q.u, x: q.x, v: q.v, speed: Math.abs(q.v) });
+    Object.assign(P, { s: q.u, x: q.x, yaw: q.yaw, v: q.v, speed: Math.abs(q.v) });
     const ev = tr.update(0.05, t, P, env);
     assert(!ev.some((e) => e.type === 'crash'), 'Lkw ist beim Vorziehen mitgerollt');
-    assert(tr.cars.includes(c) && getrennt(P, q.yaw, c));
+    assert(tr.cars.includes(c) && getrennt(P, c));
+  }
+}
+
+// Ein Lkw rückt nach dem Megafon während des Bremsens zur Seite. Im letzten Bogen
+// ist das Heck des Tesla schon an ihm vorbei. Die ungedrehten Kästen schneiden sich noch.
+for (const hinein of [false, true]) {
+  const { trip, sec } = amBrunnen();
+  const b = buchtOf(sec);
+  const { tr, P, auto, env } = buehne({ keim: 42 });
+  const shear = new Map();
+  trip.shearsInto(shear);
+  P.s = b.s1 - 0.01;
+  P.x = 8.45;
+  const arrival = { held: { sec, s: P.s + 0.3 } };
+  tr.strasse = new UnsereStrasse({ trip, shear, arrival, towns: { items: new Map() } });
+  const c = auto(P.s - 54.55, 4, 60, { kind: 'lkw', wunsch: 85 });
+  c.x = tr.wegSpur(c.s);
+  tr.hinaus(c);
+  c.platzBis = 10;
+  assert(!tr.parkwegVersperrt(P, b));
+  const f = parkfahrt(b, P.s, P.x);
+  let knapp = false;
+  for (let i = 0; i <= Math.ceil(f.ein * 60); i++) {
+    const q = f.rein(Math.min(i / 60, f.ein));
+    Object.assign(P, { s: q.u, x: q.x, yaw: q.yaw, speed: Math.abs(q.v), v: q.v });
+    const neben = P.s - c.s < (P.len + c.len) / 2 - 0.05 && P.x - c.x < (P.w + c.w) / 2 - 0.08;
+    if (neben) {
+      knapp = true;
+      assert.equal(c.speed, 0);
+      // Gegenprobe am selben Ort: die Lkw-Front in den Weg drehen.
+      if (hinein) c.gier = 0.06;
+    }
+    const rempler = tr.update(1 / 60, i / 60, P, env).some((e) => e.type === 'crash');
+    const kontakt = !getrennt(P, c);
+    assert.equal(kontakt, hinein && neben, 'Die gedrehten Karosserien treffen sich nur in der Gegenprobe');
+    assert.equal(rempler, kontakt, 'Der Rempler beim Einparken muss zur Stellung des Lkw passen');
+    if (kontakt) break;
+  }
+  assert(knapp, 'Die ungedrehten Kästen müssen sich in der Gegenprobe überdecken');
+
+  if (hinein) continue;
+  // Grenzlagen, in denen jeweils nur eine der vier Seitenrichtungen die Wagen trennt.
+  // Die achsenparallelen Kästen überlappen sich in allen 36 Fällen.
+  for (const dx of [-1.7, 1.7]) for (const ueberstand of [0.06, 0.65]) {
+    c.x = P.x + dx;
+    c.s = P.s - (P.len + c.len) / 2 + ueberstand;
+    for (const yaw of [-0.45, 0, 0.08]) for (const gier of [-0.12, -0.05, 0.12]) {
+      P.yaw = yaw;
+      c.gier = gier;
+      const frei = getrennt(P, c);
+      assert.equal(tr.beimParkenGetrennt(P, c), frei, 'Stellung der beiden Wagen im Bogen');
+      if (!frei) continue;
+      // Ohne gehaltene Lücke, vor dem Tesla und auf der Autobahn gilt die bisherige Prüfung.
+      const vorn = { ...c, x: P.x - dx, s: 2 * P.s - c.s };
+      assert(!tr.beimParkenGetrennt(P, vorn), 'Keine Sonderbehandlung für Vordermänner');
+      assert(!tr.beimParkenGetrennt(P, { ...c, weg: false }), 'Keine Sonderbehandlung auf der Autobahn');
+      const halt = arrival.held;
+      arrival.held = null;
+      assert(!tr.beimParkenGetrennt(P, c), 'Keine Sonderbehandlung beim manuellen Fahren');
+      arrival.held = halt;
+    }
   }
 }

@@ -508,6 +508,21 @@ export class Traffic {
     });
   }
 
+  /** Beim Einparken kann das Heck schon am Hintermann vorbei sein, obwohl sich die
+   * achsenparallelen Kästen noch schneiden. Im Parkbogen steht in yaw der Winkel der
+   * Karosserie. Liegt einer der beiden Wagen vollständig vor einer Seite des anderen,
+   * ist es kein Rempler. */
+  beimParkenGetrennt(p, c) {
+    if (!c.weg || c.s >= p.s || !this.strasse?.parkt(p)) return false;
+    const x = c.x - p.x, s = c.s - p.s;
+    const yaw = p.yaw || 0;
+    const sin = Math.abs(Math.sin(c.gier - yaw)), cos = Math.abs(Math.cos(c.gier - yaw));
+    const frei = (a, u, v) =>
+      Math.abs(x * Math.cos(a) - s * Math.sin(a)) > (u.w + v.w * cos + v.len * sin) / 2 ||
+      Math.abs(s * Math.cos(a) + x * Math.sin(a)) > (u.len + v.len * cos + v.w * sin) / 2;
+    return frei(yaw, p, c) || frei(c.gier, c, p);
+  }
+
   /** Ist jemand auf unserer Straße unterwegs (weg)? */
   unterwegs() {
     return this.cars.some((c) => c.weg);
@@ -817,7 +832,7 @@ export class Traffic {
       const ds = c.s - player.s;
       const latOverlap = (c.w + player.w) / 2 - dx;
       const lonOverlap = (c.len + player.len) / 2 - Math.abs(ds);
-      if (latOverlap > KONTAKT.quer && lonOverlap > KONTAKT.laengs) {
+      if (latOverlap > KONTAKT.quer && lonOverlap > KONTAKT.laengs && !this.beimParkenGetrennt(player, c)) {
         if (this.schont(c, player, ds, latOverlap)) {
           // KI würde auffahren: zurücksetzen statt Unfall (fair bleiben)
           c.s = player.s - (c.len + player.len) / 2 - 0.4;

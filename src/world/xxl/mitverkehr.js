@@ -115,6 +115,12 @@ export class UnsereStrasse {
     return v;
   }
 
+  /** Hält die Szene die Fahrt an der Parklücke fest? Das gilt auch beim Vorziehen und Ausparken. */
+  parkt(P, sec = this.abschnitt(P.s), b = buchtOf(sec)) {
+    const halt = this.xxl.arrival?.held;
+    return !!b && halt?.sec === sec && halt.s >= b.s0 && halt.s <= b.s1 + P.len;
+  }
+
   /**
    * Bis hierhin muss der Hintermann Platz lassen, wenn Mini Adam an der Parklücke langsam wird.
    * Wie bei einem Vordermann: Position und Tempo, sonst null. Während des Einparkens steht
@@ -140,8 +146,7 @@ export class UnsereStrasse {
     const b = buchtOf(sec);
     if (!b || P.s < b.s0) return null;
     const ziel = parkZiel(b);
-    const halt = this.xxl.arrival?.held;
-    if (halt?.sec === sec && halt.s >= b.s0 && halt.s <= b.s1 + P.len) return { s: ziel - P.len / 2, speed: 0 };
+    if (this.parkt(P, sec, b)) return { s: ziel - P.len / 2, speed: 0 };
     // Bei langsamer Fahrt den Abstand allmählich vergrößern. Fährt er ohne Halt weiter, rollt auch
     // der Hintermann weiter. Eine Wagenlänge darüber hinaus noch Platz zum Korrigieren lassen.
     if (P.s > b.s1 + P.len || P.speed >= 30 / 3.6) return null;
