@@ -1,5 +1,5 @@
-// Burg, Rathaus, Dom und Museum hinter Brunnen, die das Spiel schon hat: das Castello Sforzesco in Mailand, das Rathaus in Aachen
-// und der Dom in Salzburg.
+// Burg, Rathaus, Dom und Museum hinter Brunnen, die das Spiel schon hat: das Castello Sforzesco in Mailand, das Rathaus in Aachen,
+// der Dom in Salzburg und das Kunstmuseum in Göteborg.
 // Quellen, Fotos und was vereinfacht ist, stehen Teil für Teil in plan/ORTE.md.
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { BACKSTEINE, DECKE, FASSADE, LACK, PAL as P, STEIN } from './palette.js';
@@ -766,3 +766,197 @@ export const domSalzburg = quader(bauwerk(46, 17.2, 36.6, b => {
     }, 'frl');
   });
 }), SALZBURG.stein);
+
+// Göteborg, das Kunstmuseum am Götaplatsen, vor ihm der Poseidonbrunnen: eine breite Wand aus gelbem Backstein mit sieben hohen
+// Bogennischen, davor die Terrasse aus Granit mit ihren beiden Treppen und dem Eingang hinter grünen Gittern. Rechts springt die
+// Kunsthalle vor, in ihren Nischen sitzen Löwen aus Bronze. Maßstab knapp 0,6. Die Kunsthalle ist auf die Hälfte gekürzt.
+const GELB = mix(BACKSTEINE.gelbklinker[3], LACK.ocker, 0.28);
+const GOETEBORG = {
+  gelb: GELB, nische: mix(GELB, FASSADE.nussbaum, 0.62), hell: mix(GELB, FASSADE.creme, 0.4), granit: mix(STEIN.granit, STEIN.bruch, 0.5), platte: mix(STEIN.granit, STEIN.kalk, 0.5), kappe: mix(DECKE.braun, DECKE.pech, 0.4),
+  eisen: mix(P.petrol, P.ink, 0.62), blau: mix(LACK.kornblume, P.ink, 0.15), bronze: mix(P.patina, P.ink, 0.25), glas: mix(P.glassDark, P.ink, 0.6), dunkel: mix(FASSADE.anthrazit, P.ink, 0.5), mast: FASSADE.weiss,
+};
+
+/** Wand mit offenen Bogennischen von y0 bis y1: mitten = x der Nischen, w und h ihre Größe, dick die Tiefe hinter der Wandebene. */
+function nischenwand(b, breit, y0, y1, mitten, w, h, dick, farbe) {
+  const { F, lod } = b;
+  const n = lod ? 5 : 12;
+  const pts = [[breit / 2, y0], [breit / 2, y1], [-breit / 2, y1], [-breit / 2, y0]];
+  for (const m of mitten) for (let k = -1; k <= n + 1; k++) {
+    const a = (Math.min(n, Math.max(0, k)) / n) * Math.PI;
+    pts.push([m - (Math.cos(a) * w) / 2, k < 0 || k > n ? y0 : y0 + h - w / 2 + (Math.sin(a) * w) / 2]);
+  }
+  F.extrude(pts, -dick, 0, farbe, { caps: 'f' });
+}
+
+export const konstmuseumGoeteborg = klinker(quader(bauwerk(46, 17, 16.6, b => {
+  const { F, G, lod } = b;
+  const { gelb, nische, hell, granit, platte, kappe, eisen, blau, bronze, glas, dunkel, mast } = GOETEBORG;
+  const [xm, R] = [-2.6, 20.1]; // Mitte und halbe Breite des Museums
+  const [zt, zf, zh] = [-4.9, -9.6, -16.6]; // Vorderkante der Terrasse, Schauseite, Rückseite
+  const [y0, yt, y1] = [0.45, 3.4, 4.6]; // Vorplatz, Terrasse, Fuß der Nischen
+  const achsen = [-3, -2, -1, 0, 1, 2, 3].map(i => i * 3.51);
+
+  /** Poller aus Gusseisen mit blauem Ring, wie sie überall am Platz stehen. */
+  const poller = (x, y, z) => {
+    F.cyl(x, y, z, 0.2, 0.15, 0.42, eisen, { seg: lod ? 5 : 8 });
+    if (lod) return;
+    F.cyl(x, y + 0.14, z, 0.215, 0.205, 0.12, blau, { seg: 8, bottom: true });
+    F.cyl(x, y + 0.42, z, 0.09, 0.09, 0.14, eisen, { seg: 6 });
+    F.ball(x, y + 0.62, z, 0.12, eisen, { ws: 6, hs: 4 });
+  };
+  /** Kette zwischen zwei Pollern, in der Mitte hängt sie durch. */
+  const kette = (p, q) => {
+    if (lod) return;
+    const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 0.2, (p[2] + q[2]) / 2];
+    for (const e of [p, q]) F.rod([e[0], e[1] + 0.48, e[2]], m, 0.03, eisen, { seg: 3 });
+  };
+  /** Statue aus grüner Bronze auf einem Sockel. */
+  const statue = (x, y, z, sockel) => {
+    F.box(x, y, z, 0.6, sockel, 0.6, granit, { skip: 'b' });
+    F.frust(x, y + sockel, z, 0.36, 0.28, 0.24, 0.2, 0.95, bronze, { skip: 'b' });
+    F.box(x, y + sockel + 0.9, z, 0.42, 0.3, 0.22, bronze, { bottom: true });
+    F.ball(x, y + sockel + 1.3, z, 0.12, bronze, { ws: 6, hs: 4 });
+  };
+  /** Buchstaben einer Inschrift, nur angedeutet. */
+  const schrift = (x, y, w, h, n, luecke, z = 0.02) => {
+    if (lod) return;
+    const s = w / n;
+    for (let i = 0; i < n; i++) if (i !== luecke) {
+      const m = x - w / 2 + (i + 0.5) * s;
+      F.rect(m - s * 0.22, y, z, s * 0.16, h, dunkel);
+      if (i % 3) F.rect(m + s * 0.2, y, z, s * 0.16, h, dunkel);
+      F.rect(m, i % 2 ? y : y + h * 0.8, z + 0.002, s * 0.56, h * 0.2, dunkel);
+      if (i % 3 !== 1) F.rect(m, y + h * 0.4, z + 0.002, s * 0.5, h * 0.18, dunkel);
+    }
+  };
+
+  b.at(xm, 0, 0, 0, () => {
+    // Das Museum: unten geschlossen, darüber die Wand mit den Nischen, Gesims und Attika
+    F.box(0, 0, (zf + zh) / 2, 2 * R, y1, zf - zh, gelb, { skip: 'b' });
+    F.box(0, y1, (zf - 1 + zh) / 2, 2 * R, 14.2 - y1, zf - 1 - zh, gelb, { skip: 'btf' });
+    b.at(0, 0, zf, 0, () => {
+      nischenwand(b, 2 * R, y1, 14.2, achsen, 1.8, 6.68, 1, gelb);
+      F.rect(0, y1, -0.98, 25, 7, nische);
+      for (const [i, x] of achsen.entries()) {
+        if (!lod) b.at(x, 0, 0, 0, () => F.extrude(bogenrand(1.8, y1 + 5.78, 0.2, 12), 0, 0.03, hell, { caps: 'f' }));
+        // oben im Schatten ein vergittertes Fenster mit einem Gehänge darunter
+        F.rect(x, 8.75, -0.96, 0.96, 1.12, dunkel);
+        G.rect(x, 8.85, -0.945, 0.76, 0.92, glas, { licht: b.brennt(i, 9) });
+        if (!lod) {
+          for (const k of [-1, 0, 1]) F.rect(x + k * 0.19, 8.85, -0.93, 0.035, 0.92, dunkel);
+          for (const k of [1, 2, 3]) F.rect(x, 8.85 + k * 0.23, -0.928, 0.76, 0.035, dunkel);
+          for (const [k, dy] of [[-2, 0.16], [-1, -0.04], [0, -0.1], [1, -0.04], [2, 0.16]]) F.box(x + k * 0.21, 8.36 + dy, -0.9, 0.24, 0.17, 0.12, dunkel, { bottom: true });
+        }
+        // der graue Fuß der Pfeiler
+        if (i) F.box(x - 1.755, y1, -0.44, 1.83, 0.55, 1.04, granit, { skip: 'bk' });
+      }
+      F.rect(0, y1, -0.95, 1.15, 1.45, dunkel);
+      // zwei Fahnen für die Ausstellungen links, eine rechts
+      for (const [x, farbe, unten] of [[-16.9, mix(P.signBlue, P.ink, 0.7), LACK.ocker], [-14, FASSADE.weiss, mix(LACK.geranie, FASSADE.weiss, 0.4)], [14.4, mix(LACK.kornblume, FASSADE.weiss, 0.55), FASSADE.weiss]]) {
+        F.box(x, 5.95, 0.07, 2.5, 4, 0.06, farbe, { bottom: true });
+        F.rect(x, 6.2, 0.105, 2.1, 0.7, unten);
+        if (!lod) F.disc(x, 8.4, 0.105, 0.86, unten, { seg: 14 });
+      }
+    });
+    const [m, t] = [(zf + zh) / 2, zf - zh];
+    if (!lod) for (let i = 0; i < 80; i++) F.rect((i - 39.5) * 0.5, 14.02, zf + 0.012, 0.24, 0.16, nische);
+    F.box(0, 14.2, m, 2 * R + 0.5, 0.22, t + 0.5, hell, { skip: 't', bottom: true });
+    F.box(0, 14.42, m, 2 * R + 1.1, 0.34, t + 1.1, hell, { bottom: true });
+    F.box(0, 14.76, m, 2 * R - 0.3, 1.6, t - 0.3, gelb, { skip: 'b' });
+    for (const y of [15.24, 15.78]) F.box(0, y, m, 2 * R - 0.18, 0.07, t - 0.18, hell, { bottom: true });
+    b.dach(() => F.box(0, 16.36, m, 2 * R - 0.1, 0.14, t - 0.1, kappe, { bottom: true }));
+
+    // Die Stufen vor den Nischen, daran vier Statuen
+    for (let i = 0; i < 4; i++) F.box(0, yt, (zf - 0.02 + zf + 1.6 - i * 0.4) / 2, 27 - i * 0.05, (i + 1) * 0.3, 1.62 - i * 0.4, i % 2 ? granit : platte, { skip: 'bk' });
+    for (const s of [-1, 1]) {
+      statue(s * 5.27, yt, zf + 1.1, 1.3);
+      statue(s * 13.2, yt, zf + 1.4, 1.1);
+    }
+    // Die Terrasse mit Pollern und Ketten, dahinter fünf Fahnenmasten
+    F.box(0, 0, (zt + zf) / 2, 2 * R, yt - 0.16, zt - zf, granit, { skip: 'bk' });
+    F.box(0, yt - 0.16, (zt + 0.1 + zf) / 2, 2 * R + 0.1, 0.18, zt - zf + 0.1, platte, { skip: 'k', bottom: true });
+    const reihe = Array.from({ length: 13 }, (_, i) => [(i - 6) * 3, yt + 0.02, zt - 0.3]);
+    for (const [i, p] of reihe.entries()) {
+      poller(...p);
+      if (i) kette(reihe[i - 1], p);
+    }
+    for (const x of [-11.4, -5.7, 0, 5.7, 11.4]) F.cyl(x, yt, zt - 0.9, 0.07, 0.04, 7.4, mast, { seg: 5 });
+    // Der Vorplatz liegt drei Stufen über der Straße
+    for (let i = 0; i < 3; i++) F.box(0, 0, (zt - 0.7 - i * 0.36) / 2, 31 - i * 0.05, (i + 1) * 0.15, -(zt + 0.7) - i * 0.36, i % 2 ? granit : platte, { skip: 'bk' });
+    F.box(0, 0, (zt - 0.02 + zt + 0.8) / 2, 30.85, y0, 0.84, platte, { skip: 'bkf' });
+
+    // Der Eingang: Glas zwischen grünen Gittern mit Rauten, darüber der Name
+    b.at(-0.3, 0, zt, 0, () => {
+      F.rect(0, y0, 0.012, 9.5, 2.2, dunkel);
+      for (const [x, w] of [[-2.95, 1.7], [-0.05, 2], [2.8, 1.9]]) {
+        G.rect(x, y0 + 0.06, 0.03, w, 2.06, glas, { licht: b.brennt(x, 1) });
+        if (!lod) for (const q of [-0.5, 0, 0.5]) F.rect(x + q * (w - 0.08), y0 + 0.06, 0.04, 0.07, 2.06, dunkel);
+        if (!lod) F.rect(x, y0 + 1.6, 0.042, w, 0.07, dunkel);
+      }
+      for (const x of [-4.3, -1.55, 1.35, 4.25]) {
+        F.box(x, y0, 0.08, 0.92, 2.2, 0.12, eisen, { skip: 'kb' });
+        for (let i = 0; i < (lod ? 0 : 7); i++) for (const s of i % 2 ? [-0.22, 0.22] : [0]) b.xf([x + s, y0 + 0.24 + i * 0.29, 0.146], [0, 0, Math.PI / 4], 1, () => F.rect(0, -0.16, 0, 0.32, 0.32, i % 3 ? bronze : mix(bronze, FASSADE.weiss, 0.25)));
+        if (lod) F.rect(x, y0 + 0.2, 0.146, 0.5, 1.8, bronze);
+      }
+      F.box(0, y0 + 2.2, 0.06, 9.6, 0.1, 0.12, granit, { skip: 'k', bottom: true });
+      schrift(0.1, y0 + 2.38, 7.2, 0.3, 21, 9);
+      schrift(-6.3, y0 + 1.9, 1.6, 0.2, 10, -1);
+      schrift(6.4, y0 + 1.9, 1.9, 0.2, 11, -1);
+    });
+    // Links und rechts steigt eine Treppe von der Mitte nach außen zur Terrasse, davor eine schräge Brüstung
+    for (const s of [-1, 1]) {
+      const [a, e] = [7.8, 14]; // Fuß und Kopf der Treppe
+      const n = lod ? 6 : 14;
+      for (let i = 0; i < n; i++) {
+        const w = (e - a) / n;
+        F.box(s * (a + (i + 0.5) * w), y0, zt + 0.6, w, ((i + 1) / n) * (yt - y0), 1.24, i % 2 ? platte : granit, { skip: s > 0 ? 'bkr' : 'bkl' });
+      }
+      F.box(s * (e + 0.9), y0 - 0.02, zt + 0.6, 1.8, yt - y0 + 0.02, 1.24, granit, { skip: 'bk' });
+      const p = [[a - 0.3, y0], [e + 1.8, y0], [e + 1.8, yt + 0.35], [e, yt + 0.35], [a - 0.3, y0 + 0.5]].map(([x, y]) => [s * x, y]);
+      if (s < 0) p.reverse();
+      F.extrude(p, zt + 1.2, zt + 1.5, granit, { caps: 'fb' });
+      const q = [[a - 0.35, y0 + 0.5], [a - 0.35, y0 + 0.36], [e, yt + 0.2], [e + 1.86, yt + 0.2], [e + 1.86, yt + 0.4], [e, yt + 0.4]].map(([x, y]) => [s * x, y]);
+      if (s < 0) q.reverse();
+      F.extrude(q, zt + 1.12, zt + 1.6, platte, { caps: 'fb' });
+      poller(s * (a - 0.9), y0, zt + 1.35);
+      poller(s * (e + 0.9), yt + 0.4, zt + 1.35);
+    }
+  });
+
+  // Rechts die Kunsthalle: drei Nischen zum Platz hin, darin Löwen auf Konsolen, auf dem Dach ein Geländer aus Eisen
+  const [xk, bk, zv] = [xm + R - 0.1, 5.4, -0.7]; // linke Wand, Breite, Vorderkante
+  const l = zv - zf;
+  F.box(xk + bk / 2 + 0.25, 0, (zv + zh) / 2, bk - 0.5, 9.1, zv - zh, gelb, { skip: 'bl' });
+  F.box(xk + bk / 2, 0, (zv + zh) / 2 + 0.05, bk + 0.12, 0.6, zv - zh + 0.1, granit, { skip: 'bk' });
+  b.at(xk, 0, zv - l / 2, -Math.PI / 2, () => {
+    const mitten = [-2.9, 0, 2.9];
+    nischenwand(b, l, 0.6, 9.1, mitten, 1.7, 7.2, 0.5, gelb);
+    F.rect(0, 0.6, -0.48, l - 0.1, 7.6, mix(gelb, nische, 0.4));
+    for (const [i, x] of mitten.entries()) {
+      if (!lod) b.at(x, 0, 0, 0, () => F.extrude(bogenrand(1.7, 0.6 + 6.35, 0.2, 12), 0, 0.03, hell, { caps: 'f' }));
+      // Konsole und Löwe
+      F.frust(x, 5.9, -0.2, 0.2, 0.16, 0.36, 0.5, 0.42, dunkel, { bottom: true });
+      F.box(x, 6.62, -0.16, 0.28, 0.24, 0.72, dunkel, { bottom: true });
+      if (!lod) {
+        for (const z of [-0.42, 0.12]) F.box(x, 6.3, z, 0.24, 0.34, 0.12, dunkel, { skip: 'b' });
+        F.box(x, 6.74, 0.22, 0.26, 0.3, 0.3, dunkel, { bottom: true });
+      }
+      if (i) continue;
+      // die hinterste Nische ist der Eingang auf Höhe der Terrasse
+      F.box(x, 0.6, -0.26, 1.7, yt - 0.6, 0.5, gelb, { skip: 'kb' });
+      F.extrude(arch(x, 1.1, yt, 1.75, lod ? 4 : 8), -0.47, -0.4, granit, { caps: 'f' });
+      F.extrude(arch(x, 0.8, yt, 1.56, lod ? 4 : 8), -0.39, -0.385, dunkel, { caps: 'f', sides: false });
+      schrift(x, 5.42, 1.5, 0.2, 11, -1, -0.46);
+    }
+  });
+  const [cx, cz, cw, cd] = [xk + bk / 2, (zv + zh) / 2, bk + 0.5, zv - zh + 0.5];
+  F.box(cx, 9.1, cz, cw - 0.2, 0.2, cd - 0.2, kappe, { skip: 't', bottom: true });
+  F.box(cx, 9.3, cz, cw, 0.24, cd, eisen, { bottom: true });
+  for (const [ax, az, w, dreh] of [[cx, cz + cd / 2 - 0.12, cw, 0], [cx - cw / 2 + 0.12, cz, cd, -Math.PI / 2], [cx + cw / 2 - 0.12, cz, cd, Math.PI / 2]]) b.at(ax, 0, az, dreh, () => {
+    F.box(0, 10.5, 0, w - 0.3, 0.14, 0.16, eisen, { bottom: true });
+    F.box(0, 9.66, 0, w - 0.3, 0.07, 0.08, eisen, { bottom: true });
+    const n = Math.round(w / (lod ? 1.1 : 0.36));
+    for (let i = 0; i < n; i++) F.box(((i + 0.5) / n - 0.5) * (w - 0.3), 9.54, 0, 0.07, 0.97, 0.07, eisen, { skip: 'tb' });
+    for (let i = 0; i <= 3; i++) F.box((i / 3 - 0.5) * (w - 0.24), 9.54, dreh ? 0.01 : 0, 0.22, 1.2, 0.22, eisen, { skip: 'b' });
+  });
+}), GOETEBORG.granit, GOETEBORG.platte), GOETEBORG.gelb, GOETEBORG.nische, mix(GOETEBORG.gelb, GOETEBORG.nische, 0.4));

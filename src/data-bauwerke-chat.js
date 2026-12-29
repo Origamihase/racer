@@ -55,6 +55,10 @@ export const BAUWERK_CHAT = {
   'Freiburg im Breisgau': [
     'Kein Pixelfehler! Adam 2018: „Es ist nur einfach eine generelle Treppchenbildung“ 😂', // iFPh4Q1aXaY 33:18
   ],
+  Göteborg: [
+    'Kunst! Adam 2021: „Ich selbst bin ja ein großer Kunstkenner“. – „Ja, glaub ich dir nicht“ 🎨😂', // uVCZlG6ZH1w 6:04 bis 6:08
+    'Brunnen vorm Museum! In Basel ging beides: „… dass ich noch Brunnenfacts droppen kann“ ⛲😂', // lbItN-BYlKE 31:17
+  ],
   Greifswald: [
     'Auf dem Dom St. Nikolai hingen 2018 Antennen fürs Freifunk-WLAN. Empfang von oben 📡⛪', // aNI0JC6-m9M 1:23:17
     'Eine Antenne auf dem Dom störte mal die Amateurfunker. Freifunk hat es 2018 live gebeichtet 📡', // aNI0JC6-m9M 1:26:05

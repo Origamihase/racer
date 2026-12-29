@@ -22,7 +22,7 @@ import { bethesdaTerrace, monolithOslo } from './ortsbild-terrassen.js';
 import { burghofPrag, stadttorValletta } from './ortsbild-mauern.js';
 import { ferryBuilding, nationalGallery, rathausBerlin } from './ortsbild-metropolen.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
-import { castelloMailand, domSalzburg, rathausAachen } from './ortsbild-altstaedte.js';
+import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
 
@@ -206,7 +206,8 @@ export function ortsbilder() {
   platz('Großpösna', 'Freizeitparkpyramide am See', pyramide(18, 17, sand), segel(15, blau));
   platz('Gründau', 'Bergkirche in Niedergründau', linde(13), kirche(16, 10, weiss), spitz(6, 25, stein));
   platz('Görlitz', 'Rathausturm und Lauben am Untermarkt', lauben(14, 14, gelb), turm('haube', 7, 32, weiss, kupfer), lauben(10, 12, lachs));
-  platz('Göteborg', 'Blaue Bahn am Freizeitpark', steg('bahn', 23, 9, PAL.door[2]), giebel(10, 14, gelb));
+  platz('Göteborg', 'Kunstmuseum am Götaplatsen', konstmuseumGoeteborg);
+  dahinter('Göteborg', 'Blaue Bahn am Freizeitpark', steg('bahn', 23, 9, PAL.door[2]));
   platz('Hagen', 'Bahnhof mit quadratischem Uhrturm', uhr(7, 27, sand, grau), halle(24, 13, stahl));
   platz('Haidt', 'Rast am Rand der Weinberge', haus('flach', 18, 7, sand, rot), linde(15), baum('obst', 10));
   platz('Halhjem', 'Fähranleger am Bjørnafjord', halle(14, 9, stahl), segel(16, weiss), tanne(12));
