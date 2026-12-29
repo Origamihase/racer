@@ -3483,7 +3483,7 @@ export const CHAT_MEHR = {
     'Held des Tages! 🦸',
     'Danke! Bei Chris rief das Sprachstudio „Alter!“ in Adams Ohr, „von der hintersten Studio-Ecke“ 😂',
     '[rechtsverkehr] „Ich muss rechts ranfahren.“ Bei jeder Spende, wie immer 😂',
-    'Danke! In Greifswald musste Adam nach 28,11 Euro Spende erst mal „rechts ranfahren“ 🚗', // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:58:25
+    '[rechtsverkehr] Danke! In Greifswald musste Adam nach 28,11 Euro Spende erst mal „rechts ranfahren“ 🚗', // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:58:25
     'James, schreib mit! 📒',
     '„Oh Gott oh Gott oh Gott“, so klang Adam bei 1000 € 😂',
     '„1500 € – oder wie man in der Schweiz sagt: halber Tageslohn.“ 😂',
