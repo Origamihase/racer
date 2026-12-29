@@ -11,8 +11,10 @@
 //    Alles Deckende kommt vor dem Himmel, prüft und schreibt Tiefe (sonst malte der Himmel darüber). Was mit Versatz nach
 //    hinten liegt und an der fernen Ebene klemmen kann, sagt es der Schablone (ground.js BACK). Der Fangboden darf auch
 //    auf den Himmel.
+// 5. Beide Schattenkarten beginnen mit einem Aufruf, der Tiefe ohne Vergleich schreibt (farshadow.js, 28.12.2026).
 import { makeWorld, THREE, G } from './lib/xxlwelt.mjs';
 import { bildVon, rechner } from './lib/glsl.mjs';
+import { scheinRenderer } from './lib/scheingl.mjs';
 import { skyline } from '../src/map/skyline.js';
 import { installDebug } from '../src/world/xxl/debug.js';
 import { STENCIL_BACK } from '../src/world/xxl/ground.js';
@@ -344,6 +346,42 @@ for (const [ziel, wohin, davor] of [['Hanau', 'spot', 200], ['Hanau', 'ab', 0], 
 }
 ok(geprueft.deckend > 60 && geprueft.versatz >= 5 && geprueft.fang >= 1, `Welt: ${geprueft.deckend} deckende Materialien, ${geprueft.versatz} mit Versatz nach hinten, ${geprueft.fang} Fangböden geprüft (zu wenige: der Prüfstand sieht die Welt nicht)`);
 console.log(`  Welt: ${geprueft.deckend} deckende Materialien, ${geprueft.versatz} mit Versatz nach hinten, ${geprueft.fang} Fangböden`);
+
+// --- 5. Der Anfang beider Schattenkarten (farshadow.js kartenAnfang) ----------------------------------------------------
+// Auf dem Laptop des Eigentümers fehlten in manchen Bildern Stücke der Karten, für ein Bild lag ein Stück Wiese in der Sonne.
+// Der erste Aufruf nach dem Löschen muss Tiefe ohne Vergleich schreiben, danach stimmen sie. Der echte WebGLRenderer zeichnet
+// hier die ganze Welt auf eine Grafikkarte zum Schein (lib/scheingl.mjs), und die Probe liest mit, was er verlangt.
+{
+  const { renderer, gl } = scheinRenderer();
+  const kamera = new THREE.PerspectiveCamera(60, 16 / 9, 0.25, 3200);
+  const wagen = new THREE.Group();
+  sky.sun.castShadow = renderer.shadowMap.enabled = true;
+  sky.sun.shadow.mapSize.set(1024, 1024);
+  renderer.shadowMap.autoUpdate = false;
+  sky.far.setSize(2048);
+  const durchgaenge = []; // je Löschen der Tiefe: [Breite des Ziels, je Aufruf „immer“ oder „vergleicht“]
+  let vergleich = null;
+  let schreibt = true;
+  gl.depthFunc = (f) => { vergleich = f; };
+  gl.depthMask = (an) => { schreibt = an; };
+  gl.clear = (was) => { if (was & gl.DEPTH_BUFFER_BIT) durchgaenge.push([renderer.getRenderTarget()?.width ?? 0, []]); };
+  for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) gl[f] = () => durchgaenge.at(-1)?.[1].push(vergleich === gl.ALWAYS && schreibt);
+  for (let bild = 0; bild < 2; bild++) {
+    durchgaenge.length = 0;
+    sky.far.render(renderer, W.scene, wagen);
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(W.scene, kamera);
+    const [fern, nah, welt] = durchgaenge;
+    ok(durchgaenge.length === 3 && fern[0] === 2048 && nah[0] === 1024, `Bild ${bild + 1}: weite Karte, Karte der Sonne, Welt erwartet, gelöscht wurde ${durchgaenge.map((d) => d[0]).join(', ')}`);
+    for (const [wer, d] of [['weite Karte', fern], ['Karte der Sonne', nah]]) {
+      ok(d[1].length > 5 && d[1][0] === true, `Bild ${bild + 1}, ${wer}: Der erste von ${d[1].length} Aufrufen vergleicht die Tiefe. Auf dem Adreno fehlen dann in manchen Bildern Schatten`);
+      ok(d[1].slice(1).every((immer) => !immer), `Bild ${bild + 1}, ${wer}: Ein späterer Aufruf schreibt Tiefe ohne Vergleich, was dahinter liegt, wirft dann den Schatten`);
+    }
+    ok(welt[1].length > 20 && welt[1].every((immer) => !immer), `Bild ${bild + 1}: Der Anfang der Karten steht auch im Bild der Welt`);
+  }
+  // (die Karte der Sonne zeichnet nur, was auf Ebene 0 oder auf der des Anfangs liegt)
+  W.scene.traverse((o) => ok(!o.isMesh || !o.castShadow || o.layers.mask & 1 || o === sky.far.anfang, `${o.name || o.type} wirft Schatten, liegt aber nicht auf Ebene 0: In der Karte der Sonne fehlt er`));
+}
 
 console.log(`himmel-test: ${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);

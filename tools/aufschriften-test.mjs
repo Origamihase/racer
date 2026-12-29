@@ -416,6 +416,29 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
   }
   ok(blaetter.alle.length === 2, `${blaetter.alle.length} fremde Blätter nach acht Ländern`);
   ok(FREMDE_WAGEN.size === wagen.length, `${FREMDE_WAGEN.size} von ${wagen.length} Wagen tragen ein fremdes Blatt`);
+  // Mehr als zwölf Lkw zugleich, zwölf davon diesseits der Grenze (Durchsicht von #607): Der dreizehnte trug drüben eine deutsche
+  // Plane. Jetzt teilt er sich nur eine in seiner Sprache, sonst ist seine weiß. Die anderen behalten ihre, nah und fern
+  const plane = (v) => [v.trailer.material, v.fern[1].material, v.company];
+  for (const fremde of [0, 1]) {
+    for (const v of alleWagen) v.inUse = false;
+    lkw.slice(0, 12).forEach((v, i) => los(v, i < fremde ? 'fr' : 'de'));
+    for (let i = 0; i < 14; i++) planenZeichnen();
+    const davor = lkw.slice(0, 12).map(plane);
+    const s4 = stand();
+    for (const v of lkw.slice(12)) los(v, 'fr');
+    for (let i = 0; i < 14; i++) planenZeichnen();
+    ok(stand().every((v, i) => v - s4[i] === leer[i]), 'Für den dreizehnten Lkw entstand unterwegs etwas Neues');
+    ok(lkw.slice(0, 12).every((v, i) => plane(v).every((x, j) => x === davor[i][j])), 'Der dreizehnte Lkw ändert die Plane eines anderen');
+    for (const v of lkw.slice(12)) {
+      if (fremde) ok(v.trailer.material === lkw[0].trailer.material && v.fern[1].material === lkw[0].fern[1].material && planeIn(v, 'fr'), `Der dreizehnte Lkw teilt sich nicht die französische Plane, sondern „${v.company}“`);
+      else ok([...v.trailer.material, ...v.fern[1].material].every((m) => !m.map) && v.company === null, `Auf der Plane des dreizehnten Lkw steht in Frankreich „${v.company}“`);
+    }
+  }
+  // … und beim nächsten Mal hat auch er wieder eine eigene
+  for (const v of alleWagen) v.inUse = false;
+  for (const v of [...lkw].reverse()) los(v, 'fr');
+  for (let i = 0; i < 14; i++) planenZeichnen();
+  ok(lkw.every((v) => planeIn(v, 'fr')) && new Set(lkw.map((v) => v.company)).size === 12, 'Ein Lkw mit weißer Plane bekommt keine neue');
   // ein Abbruch gibt das Blatt zurück
   const halb = blattHolen('it');
   halb.next();

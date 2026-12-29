@@ -6,7 +6,7 @@
 //   npm run szenen                       (braucht docs/game.js: npm run build)
 //   npm run szenen -- --bilder ORDNER    legt die Bilder ab (Kontaktbögen je Szene und je Brunnenart)
 //   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter, nacht, markt, ed, gifhorn, massage, kasse,
-//                                        baellebad, katzen, bulle (mit Komma mehrere); szenen: alles bis markt, erlebnisse: die Besuche danach
+//                                        baellebad, katzen, bulle, ballon, kekse (mit Komma mehrere); szenen: alles bis markt, erlebnisse: die Besuche danach
 //
 // Geprüft wird, im echten Spiel (Licht, Schatten, Shader, Kameras der Szenen):
 // 1. BrunnenTV am Ziel (Gelnhausen, Regenbogen erzwungen): Die Folge beginnt, wenn der Wagen am Brunnen hält; der Brunnen
@@ -49,8 +49,10 @@ const arg = (name) => {
 };
 const BILDER = arg('bilder') || process.env.SZENEN_BILD || null;
 const NUR = arg('nur') ? new Set(arg('nur').split(',')) : null;
-// (die beiden Hälften, in der CI je ein Job: „erlebnisse“ sind alle Besuche an der Parklücke, „szenen“ ist alles andere)
-const teil = (n) => !NUR || NUR.has(n) || NUR.has(n in BESUCHE ? 'erlebnisse' : 'szenen');
+// (in der CI drei Jobs: „szenen“ ist alles außer den Besuchen an der Parklücke, „erlebnisse1“ und „erlebnisse2“ sind je jeder zweite Besuch,
+// „erlebnisse“ alle)
+const haelfte = (n) => 'erlebnisse' + (1 + (Object.keys(BESUCHE).indexOf(n) % 2));
+const teil = (n) => !NUR || NUR.has(n) || (n in BESUCHE ? NUR.has('erlebnisse') || NUR.has(haelfte(n)) : NUR.has('szenen'));
 if (BILDER) mkdirSync(BILDER, { recursive: true });
 
 // Grenzen (Anteile des Bilds, siehe oben)
@@ -894,6 +896,16 @@ const BESUCHE = {
     name: 'Bullenreiten', ort: 'Fort Worth', laden: 'bulle', rahmen: 'Der Bulle: Besuch', tasten: 1, posten: 'Mitleidskäufe', euro: undefined,
     folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { hut: 0.03, unterschreibt: 0.03, huepft: 0.03, sturz: 0.008, hand: 0.03, wahl: 0.015 }, lang: {},
   },
+  // (was die Fahrt gekostet hat, sagt das Video nicht)
+  ballon: {
+    name: 'Ballonfahrt', ort: 'Warstein', laden: 'ballon', rahmen: 'Der Ballon: Besuch', tasten: 1, posten: 'Mitleidskäufe', euro: undefined,
+    folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { wartet: 0.03, eng: 0.01, ruhig: 0.01, haelt: 0.02, zeigtDose: 0.015, wahl: 0.01 }, lang: {},
+  },
+  // (die Kekse waren umsonst)
+  kekse: {
+    name: 'Glückskekse', ort: 'Speyer', laden: 'glueckskekse', rahmen: 'Die Glückskekse: Besuch', tasten: 1, posten: 'Mitleidskäufe', euro: undefined,
+    folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { zeigtKeks: 0.03, zeigtZettel: 0.03, fragtBild: 0.01, wahl: 0.01, foto: 0.01, gesteht: 0.03 }, lang: {},
+  },
 };
 async function besuch({ name: wer, ort, laden: soll, rahmen, tasten, posten, euro, folge, groesse, lang }) {
   const t0 = Date.now();
@@ -980,6 +992,13 @@ async function besuch({ name: wer, ort, laden: soll, rahmen, tasten, posten, eur
 }
 
 // --- Lauf ----------------------------------------------------------------------------------------------------------
+// (Mit einem Schreibfehler hinter --nur lief gar nichts, und am Ende stand „0/0 bestanden“ – gefunden von Codex, 28.12.2026)
+const NAMEN = ['szenen', 'erlebnisse', 'erlebnisse1', 'erlebnisse2', 'folge', 'buehne', 'laden', 'kaugummi', 'winter', 'nacht', 'markt', ...Object.keys(BESUCHE)];
+const fremd = [...(NUR ?? [])].filter((n) => !NAMEN.includes(n));
+if (fremd.length) {
+  console.log(`FEHLER: --nur kennt „${fremd.join('“ und „')}“ nicht. Es gibt: ${NAMEN.join(', ')}`);
+  process.exit(1);
+}
 if (teil('folge') || teil('buehne') || teil('laden') || teil('kaugummi')) {
   const s = await oeffne({ keim: 3 });
   await einrichten(s);

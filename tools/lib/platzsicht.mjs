@@ -130,8 +130,16 @@ export async function messeLaeden() {
   const { RING } = await import('../../src/world/kit/bullenring.js');
   const tor = [RING.h + 0.34, 2.0, 0.17, RING.d / 2 - 0.02];
   ladenTafeln.set('platzBullenring', { tafel: tor, dach: tor });
+  // Warstein: BALLONFAHRT auf dem Schild hinten auf der Wiese
+  const { SCHILD } = await import('../../src/world/kit/ballon.js');
+  const fahrt = [SCHILD.y + SCHILD.h / 2, SCHILD.w / 2 - 0.2, 0.14, SCHILD.z + 0.12, SCHILD.x];
+  ladenTafeln.set('platzBallon', { tafel: fahrt, dach: fahrt });
+  // Speyer: GLÜCKSKEKSE auf dem roten Schild über der Theke
+  const { SCHILD: ROT } = await import('../../src/world/kit/kekse.js');
+  const kekse = [ROT.y + ROT.h / 2, ROT.w / 2 - 0.2, 0.14, ROT.z + 0.1, ROT.x];
+  ladenTafeln.set('platzKekse', { tafel: kekse, dach: kekse });
   platzladen((name, typ, bauen, opt) => {
-    if (/^platz(Parken|EdDebevics|Massage|Kasse|Baellebad|Katzencafe|Bullenring)/.test(name)) return;
+    if (/^platz(Parken|EdDebevics|Massage|Kasse|Baellebad|Katzencafe|Bullenring|Ballon|Kekse)/.test(name)) return;
     const art = ARTEN[name.slice(5, name.indexOf('@'))];
     const b = new Bau();
     const [w, h] = art.schild ? [art.schild[1], art.schild[1] / atlasAspect(art.schild[0])] : [TAFEL.w, 0.42];

@@ -96,8 +96,10 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Schlange aus leeren Einkaufswagen über den Parkplatz. In **San Francisco** legt er sich in die Massagemaschine mit dem
   Wasserstrahl. In **Königsbrunn** sitzt er als langsamster Kassierer der Welt an Kasse 2. In **Leuna** springt er in sein eigenes
   Bällebad und bekommt Ärger mit dem Bällemeister. In **München** ist er zu Gast bei sechs Katzen, und eine davon sitzt schon auf
-  seinem Stuhl. In **Fort Worth** unterschreibt er 80 Seiten Haftungsausschuss und steigt auf den mechanischen Bullen. Wie es
-  weitergeht, suchst du am Rand aus. Beim nächsten Besuch läuft es anders. Alle anderen Orte behalten ihren Mitleidskauf.
+  seinem Stuhl. In **Fort Worth** unterschreibt er 80 Seiten Haftungsausschuss und steigt auf den mechanischen Bullen. In
+  **Warstein** hebt er mit dem Heißluftballon ab und wird danach getauft. In **Speyer** verteilt er Glückskekse mit fiesen
+  Sprüchen und weiß dank Spickzettel, was in welchem steckt. Wie es weitergeht, suchst du am Rand aus. Beim nächsten Besuch
+  läuft es anders. Alle anderen Orte behalten ihren Mitleidskauf.
 - **Automaten-TV:** In jedem dritten deutschen Ort steht ein Kaugummiautomat am Straßenrand. Halte daneben und drücke
   <kbd>E</kbd>. Mini Adam zieht zum Beispiel fünf Kaugummis. Ist ein roter dabei? Tippe links für Ja oder rechts für Nein
   (A/D, Pfeiltasten, Steuerkreuz oder direkt auf die Antwort). Der Chat wettet mit Kanalpunkten. Tippst du richtig,

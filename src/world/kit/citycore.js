@@ -1259,8 +1259,9 @@ class Part {
         else if (r > verband(mauer).breit / Math.PI) art = rundmauer(r, mauer);
         eck = o?.eck;
       }
-      // Rasen: jede größere Fläche in Grasgrün, die nach oben schaut (Vorgarten, Park, Spielfeld), trägt Halme wie Reet
-      if (rasen && fl > 8 && einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1] > 0.7) art = RINDE;
+      // Rasen: jede größere Fläche in Grasgrün, die nach oben schaut (Vorgarten, Park, Spielfeld), trägt Halme wie Reet. o.rasen: Auch
+      // kleine Dreiecke, wo sie zu einer Wiese gehören (Fächer zu runden Ecken): Sonst laufen glatte Streifen durchs Gras
+      if (rasen && (fl > 8 || o?.rasen) && einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1] > 0.7) art = RINDE;
       for (let s = 0; s < 3; s++) {
         const i = s === 0 ? ia : (s === 1) !== flip ? ib : ic;
         const x = P[i];
