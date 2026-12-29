@@ -1024,7 +1024,7 @@ function idstein(b) {
     F.box(0, 2.05, zp, 0.8, 0.08, 0.8, e, { bottom: true });
     F.box(0, 2.13, zp, 0.7, 0.2, 0.7, e, { k: 0.88 });
     F.box(0, 2.33, zp, 0.86, 0.08, 0.86, e, { bottom: true });
-    F.frust(0, 2.41, zp, 0.78, 0.78, 0.09, 0.09, 0.58, e, { k: 0.95 });
+    b.dach(() => F.frust(0, 2.41, zp, 0.78, 0.78, 0.09, 0.09, 0.58, e, { k: 0.95 })); // Gusseisen, glatt
     F.ball(0, 3.04, zp, 0.085, e, { ws: 8, hs: 5 });
     // Zierfelder rundum, vorn die runde Rosette mit dem Rohr
     b.at(0, 0, zp, 0, () => seiten(b, 4, 0.34 * Math.SQRT2, (i) => {

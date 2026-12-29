@@ -517,21 +517,16 @@ for (const [name, ab, soll] of [
     pruefe('Martinskirche' + stufe, haus('uferMartin'), STOFFDACH, 510, ([, y]) => y > 47.69 && y < 75.21, d => schraeg(d) && d.fl > 2);
     pruefe('Domturm' + stufe, haus('uferDomturm'), KUPPEL, 300, ([, y]) => y >= 67.5 && y <= 82.71);
     pruefe('Laterne' + stufe, haus('uferDomturm'), STOFFDACH, 35, ([, y]) => y > 88.19 && y < 94.76);
+    // (Der Siegfriedbrunnen in Worms und der Kochbrunnen in Wiesbaden haben nach den Fotos kein Dach.)
     for (const [name, unten, oben, art] of [
-      ['Bad Vilbel', 3.9, 4.33, KUPPEL], ['Bad Homburg vor der Höhe', 3.35, 4.24, KUPPEL],
-      ['Worms', 3.35, 4.24, KUPPEL], ['Bad Godesberg', 2.86, 3.07, STOFFDACH],
-      ['Horn-Bad Meinberg', 2.86, 4.02, STOFFDACH], ['Wiesbaden', 3.36, 4.59, KUPPEL],
+      ['Bad Vilbel', 4.38, 5.1, KUPPEL], ['Bad Homburg vor der Höhe', 4.09, 4.76, KUPPEL],
+      ['Bad Godesberg', 2.64, 3.32, DACH], ['Davos', 2.97, 4.18, DACH], ['Volkmarsen', 2.59, 4.48, DACH],
+      ['Horn-Bad Meinberg', 3.0, 3.44, STOFFDACH], ['Königsbrunn', 2.69, 4.1, DACH], ['Krausnick', 2.2235, 3.011, REETDACH],
     ]) {
       const gruppe = k.forPlace(passOf(places.find(p => p.key === name)), name, 0);
       const geo = k.geo(gruppe.userData.info.def, fern).fixed;
-      if (name === 'Wiesbaden') {
-        // Beide Ellipsoide ohne die dünnen Rippen und die Figur darüber.
-        for (const [y0, r, sy, min] of [[unten, 2.05, 0.6, 15], [4.89, 0.27, 0.7, 0.24]]) {
-          pruefe(name + stufe, geo, art, min, ([x, y, z]) => y >= y0 - 0.0001 && Math.abs(Math.hypot(x, (y - y0) / sy, z) - r) < 0.0001, d => d.N[1] > 0.26);
-        }
-      } else {
-        pruefe(name + stufe, geo, art, 2.5, ([, y]) => y >= unten - 0.001 && y <= oben + 0.001, d => d.N[1] > 0.26 && d.p.some(([, y]) => Math.abs(y - unten) < 0.001 || Math.abs(y - oben) < 0.001));
-      }
+      const min = name === 'Krausnick' ? 1 : 2.5;
+      pruefe(name + stufe, geo, art, min, ([, y]) => y >= unten - 0.001 && y <= oben + 0.001, d => d.N[1] > 0.26 && d.p.some(([, y]) => Math.abs(y - unten) < 0.001 || Math.abs(y - oben) < 0.001));
       gruppe.userData.unref();
     }
   }

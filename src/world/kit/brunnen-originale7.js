@@ -4,7 +4,7 @@ import { DECKE } from './palette.js';
 import { TAU, STONE, IRON, SURF, currentDeco, statueRecol } from './brunnen-formen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
 import { plushFigure, helmet } from './plueschfigur.js';
-import { grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, speier, teller, rosette, relief } from './brunnen-original-teile.js';
+import { grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, speier, teller, rosette, relief, dachhaut } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
 const { gold, ink } = CITY;
@@ -1220,7 +1220,7 @@ function reutte(b) {
       const u = -1 + (2 * i) / m;
       return [u * 1.12, y + 2.62 + dy - 0.5 * u * u + (w ? 0.035 * cos(u * PI * 7) : 0)];
     });
-    F.extrude([...dach(0.05, 0), ...dach(0, 0).reverse()], -0.98, 0.42, DECKE.braun, { k: 0.95 });
+    b.dach(() => F.extrude([...dach(0.05, 0), ...dach(0, 0).reverse()], -0.98, 0.42, DECKE.braun, { k: 0.95 })); // rostiges Blech, glatt
     F.extrude([...dach(0.075, 1), ...dach(-0.09, 1).reverse()], 0.415, 0.45, PAL.steel, { k: 0.9 });
     F.extrude([...dach(0.075, 1), ...dach(-0.09, 1).reverse()], -1.01, -0.975, PAL.steel, { k: 0.8 });
     for (const k of [-1, 1]) F.rod([0, y + 1.9, -0.66], [k * 0.72, y + 2.36, -0.66], 0.04, CITY.woodDark, { seg: 6 });
@@ -1529,7 +1529,7 @@ function badvilbel(b) {
   // Gebälk mit Inschrift, darüber die flache Kuppel aus Kupfer
   F.lathe(0, 0, 0, [[1.9, y1 + 0.59], [1.9, y1], [2.38, y1], [2.38, y1 + 0.44], [2.52, y1 + 0.5], [2.62, y1 + 0.6]], STONE, { ...o, top: false, ks: [0.72, 0.78, 0.9, 1, 1, 1.05] });
   roh(b, () => {
-    F.lathe(0, 0, 0, [[2.72, y1 + 0.58], [2.72, y1 + 0.66], [2.0, y1 + 0.92], [1.94, y1 + 0.98], [1.2, y1 + 1.24], [0.03, y1 + 1.38]], DECKE.kupfer, { ...o, bottom: true, ks: [0.8, 0.95, 1, 1.05, 1, 1.05] });
+    dachhaut(b, 'kuppel', () => F.lathe(0, 0, 0, [[2.72, y1 + 0.58], [2.72, y1 + 0.66], [2.0, y1 + 0.92], [1.94, y1 + 0.98], [1.2, y1 + 1.24], [0.03, y1 + 1.38]], DECKE.kupfer, { ...o, bottom: true, ks: [0.8, 0.95, 1, 1.05, 1, 1.05] }));
     if (!b.lod) {
       // Buchstaben der Inschrift als dunkle Striche
       for (let i = 0; i < 58; i++) {
