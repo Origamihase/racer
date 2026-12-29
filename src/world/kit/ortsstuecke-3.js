@@ -1,8 +1,8 @@
 // Dritte Reihe der kleinen Stücke am Platz (Lesung bis Paket 154). Aufbau wie in ortsstuecke.js: Ursprung auf dem
 // Pflaster, Schauseite nach +z. Zuordnung, Datum und Stelle im jeweiligen Stream in data-andenken.js.
 import { PAL } from './palette.js';
-import { ziffern } from './ortsstuecke-2.js';
-import { vier, rohr, ring } from './feinbau.js';
+import { FIGUR } from '../../curve.js';
+import { vier, rohr, ring, schlaufe, pinselzahl, weicheBahn } from './feinbau.js';
 
 const tinte = PAL.ink;
 const weiss = PAL.marking;
@@ -16,6 +16,8 @@ const hellholz = PAL.wood;
 const rund = { ws: 8, hs: 5 };
 const klein = { ws: 5, hs: 3 };
 const stab = { seg: 5, caps: true };
+// Bildschirme und Leuchtschilder: ruhige Fläche, die auch am Abend zu lesen ist
+const schein = { flat: true, k: 0.82 };
 
 // Braunschweig. Am bunten Haus mit den Gesichtern ist kein Fenster wie das andere, der Fensterputzer muss klettern.
 function schiefefenster({ F, lod }) {
@@ -61,6 +63,18 @@ function farbfenster({ F, lod }) {
   // Spritzer: ein dicker Fleck, kleinere drumherum, darunter die Läufer
   const flecken = [[-0.3, 1.24, 0.23, rot], [-0.5, 1.0, 0.08, rot], [-0.1, 1.47, 0.07, rot], [-0.47, 1.5, 0.06, rot], [0.3, 1.1, 0.21, gruen], [0.47, 1.34, 0.09, gruen], [0.12, 1.36, 0.08, gruen], [0.5, 0.86, 0.06, gruen], [0.02, 0.98, 0.07, gruen]];
   flecken.forEach(([x, y, r, c], k) => {
+    if (!lod && r > 0.1) {
+      // ein Klecks mit langen und kurzen Armen, innen dicker als am Rand
+      const arme = Array.from({ length: 22 }, (_, i) => {
+        const w = (i / 22) * Math.PI * 2;
+        const q = r * (i % 2 ? 0.74 + 0.08 * Math.sin(i * 3 + k) : 1.12 + 0.42 * Math.abs(Math.sin(i * 1.7 + k)));
+        return [x + q * Math.cos(w), y + q * Math.sin(w)];
+      });
+      F.extrude(weicheBahn(arme, 3, true), -0.074, -0.056, c);
+      F.ball(x, y, -0.056, r * 0.7, c, { ws: 14, hs: 5, sz: 0.12 });
+      for (let i = 0; i < 6; i++) F.ball(x + r * 1.75 * Math.cos(i * 1.1 + k), y + r * 1.6 * Math.sin(i * 1.1 + k), -0.066, r * (0.07 + 0.03 * (i % 3)), c, { ...klein, sz: 0.4 });
+      return;
+    }
     F.ball(x, y, -0.07, r > 0.1 ? r * 0.86 : r, c, { ws: lod ? 6 : 10, hs: 4, sz: 0.2 });
     // Zacken nach allen Seiten, damit es nach Aufprall aussieht
     for (let i = 0; r > 0.1 && i < (lod ? 4 : 7); i++) {
@@ -205,9 +219,12 @@ function golftunnel({ F, lod }) {
     p.push([-0.02 + 0.44 * Math.cos(w) * (1 - 0.12 * Math.sin(t * Math.PI)) + (t - 0.5) * 0.3, 0.8 + 0.5 * Math.sin(w), -0.24 + 0.46 * t]);
   }
   p.push([0.6, 0.3, 0.22]);
+  if (!lod) rohr(F, p, 0.105, PAL.signYellow, 12);
   for (let i = 1; i < p.length; i++) {
-    F.rod(p[i - 1], p[i], 0.105, PAL.signYellow, { seg: lod ? 6 : 9, caps: i === 1 });
-    F.ball(...p[i], 0.105, PAL.signYellow, { ws: lod ? 6 : 9, hs: 4 });
+    if (lod) {
+      F.rod(p[i - 1], p[i], 0.105, PAL.signYellow, { seg: 6, caps: i === 1 });
+      F.ball(...p[i], 0.105, PAL.signYellow, { ws: 6, hs: 4 });
+    }
     // blaue Manschette auf jedem dritten Stück
     if (i % 3 !== 2 || i > n) continue;
     const m = (t) => p[i].map((v, k) => p[i - 1][k] + (v - p[i - 1][k]) * t);
@@ -220,7 +237,14 @@ function golftunnel({ F, lod }) {
   // Loch mit Fahne und der Schläger, der schon wartet
   F.disc(-0.52, 0.186, 0.26, 0.075, tinte, { up: true, seg: 9 });
   F.rod([-0.52, 0.17, 0.26], [-0.52, 1.02, 0.26], 0.014, weiss, stab);
-  vier(F, [-0.52, 1.01, 0.26], [-0.52, 0.8, 0.26], [-0.74, 0.88, 0.3], [-0.74, 0.92, 0.3], rot);
+  // Wimpel im Wind
+  const w = (t) => 0.26 + 0.035 * Math.sin(t * 5.5);
+  const teile = lod ? 1 : 5;
+  for (let i = 0; i < teile; i++) {
+    const [t0, t1] = [i / teile, (i + 1) / teile];
+    const h = (t) => 0.105 * (1 - 0.8 * t);
+    vier(F, [-0.52 - 0.25 * t0, 0.905 + h(t0), w(t0)], [-0.52 - 0.25 * t0, 0.905 - h(t0), w(t0)], [-0.52 - 0.25 * t1, 0.905 - h(t1), w(t1)], [-0.52 - 0.25 * t1, 0.905 + h(t1), w(t1)], rot);
+  }
   F.rod([-0.14, 0.21, 0.36], [-0.04, 1.0, 0.4], 0.016, chrom, stab);
   F.rod([-0.06, 0.82, 0.391], [-0.036, 1.03, 0.402], 0.03, tinte, stab);
   F.rbox(-0.19, 0.18, 0.355, 0.16, 0.06, 0.05, 0.015, tinte);
@@ -233,15 +257,22 @@ function schildschild({ F, lod }) {
   F.box(0, 0.08, -0.02, 0.13, 1.6, 0.13, holz);
   F.rbox(0, 0.98, 0.06, 1.5, 0.56, 0.06, 0.02, PAL.chalk);
   F.tri([0.74, 0.99, 0.06], [0.74, 1.53, 0.06], [0.86, 1.26, 0.06], PAL.chalk, { beide: true });
-  if (!lod) for (const y of [1.04, 1.48]) for (const x of [-0.68, 0.66]) F.ball(x, y, 0.09, 0.02, chrom, klein);
-  // Buchstaben aus Strichen im Feld 0…1
+  if (!lod) {
+    for (const y of [1.04, 1.48]) for (const x of [-0.68, 0.66]) F.ball(x, y, 0.09, 0.02, chrom, klein);
+    // Farbnasen unter den Buchstaben
+    for (const [x, y, l, c] of [[-0.6, 1.1, 0.07, rot], [-0.13, 1.09, 0.05, gruen], [0.34, 1.05, 0.05, PAL.lavendel[1]]]) {
+      F.rod([x, y, 0.097], [x, y - l, 0.097], 0.009, c, { seg: 5, caps: true });
+      F.ball(x, y - l, 0.099, 0.014, c, klein);
+    }
+  }
+  // Buchstaben wie mit dem Pinsel gemalt, im Feld 0…1: jeder Zug eine Folge von Punkten
   const zug = {
-    S: [[1, 0.9, 0.6, 1], [0.6, 1, 0.1, 0.88], [0.1, 0.88, 0.1, 0.62], [0.1, 0.62, 0.9, 0.42], [0.9, 0.42, 0.9, 0.14], [0.9, 0.14, 0.4, 0], [0.4, 0, 0, 0.1]],
-    C: [[1, 0.88, 0.5, 1], [0.5, 1, 0.05, 0.72], [0.05, 0.72, 0.05, 0.28], [0.05, 0.28, 0.5, 0], [0.5, 0, 1, 0.12]],
-    H: [[0, 0, 0, 1], [1, 0, 1, 1], [0, 0.5, 1, 0.5]],
-    I: [[0.5, 0, 0.5, 1]],
-    L: [[0, 1, 0, 0], [0, 0, 1, 0]],
-    D: [[0, 0, 0, 1], [0, 1, 0.6, 0.94], [0.6, 0.94, 1, 0.6], [1, 0.6, 1, 0.4], [1, 0.4, 0.6, 0.06], [0.6, 0.06, 0, 0]],
+    S: [[[0.95, 0.84], [0.6, 1], [0.16, 0.9], [0.08, 0.68], [0.48, 0.52], [0.92, 0.33], [0.86, 0.09], [0.42, 0], [0.02, 0.14]]],
+    C: [[[0.98, 0.82], [0.62, 1], [0.16, 0.82], [0.03, 0.5], [0.16, 0.18], [0.62, 0], [0.98, 0.17]]],
+    H: [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, 0.5], [1, 0.5]]],
+    I: [[[0.5, 0], [0.5, 1]]],
+    L: [[[0, 1], [0, 0]], [[0, 0], [1, 0]]],
+    D: [[[0, 0], [0, 1]], [[0, 1], [0.55, 0.94], [0.97, 0.66], [0.97, 0.34], [0.55, 0.06], [0, 0]]],
   };
   [...'SCHILD'].forEach((c, i) => {
     const h = 0.34 - i * 0.022;
@@ -250,7 +281,7 @@ function schildschild({ F, lod }) {
     const x0 = -0.66 + i * 0.225;
     const y0 = 1.11 - [0, 0.005, 0.01, 0.02, 0.05, 0.075][i];
     const p = (u, v) => [x0 + u * w + v * h * kipp, y0 + v * h - u * w * kipp, 0.098];
-    for (const [a, b, d, e] of zug[c]) F.rod(p(a, b), p(d, e), 0.021, [rot, blau, gruen, PAL.orange, PAL.lavendel[1], rot][i], stab);
+    for (const z of zug[c]) rohr(F, z.map(([u, v]) => p(u, v)), 0.023, [rot, blau, gruen, PAL.orange, PAL.lavendel[1], rot][i], 6);
   });
   // Farbeimer mit Pinsel, ein Klecks daneben
   F.lathe(-0.46, 0, 0.16, [[0.17, 0], [0.17, 0.3]], chrom, { seg: lod ? 7 : 12, top: false });
@@ -270,7 +301,26 @@ function stresskeks({ F, lod }) {
   F.ball(-0.23, 0.94, 0.06, 0.27, PAL.blossom[0], rund);
   F.ball(0.22, 0.93, 0.1, 0.27, PAL.timber, rund);
   F.ball(0, 1.17, -0.04, 0.27, PAL.haze, rund);
-  F.ball(0.03, 1.4, 0.03, 0.12, weiss, { ...rund, sy: 0.8 });
+  // unten an jeder Kugel der Kragen vom Eisportionierer
+  if (!lod) for (const [x, y, z, c] of [[-0.23, 0.87, 0.06, PAL.blossom[0]], [0.22, 0.86, 0.1, PAL.timber], [0, 1.09, -0.04, PAL.haze]]) {
+    schlaufe(F, Array.from({ length: 28 }, (_, i) => {
+      const w = (i / 28) * Math.PI * 2;
+      const q = 0.262 + 0.014 * Math.sin(w * 7 + x * 9) + 0.008 * Math.sin(w * 11);
+      return [x + q * Math.cos(w), y + 0.012 * Math.sin(w * 5), z + q * Math.sin(w)];
+    }), 0.042, c, 7);
+  }
+  // Sahne in drei Lagen, darauf bunte Streusel
+  if (lod) F.ball(0.03, 1.4, 0.03, 0.12, weiss, { ...rund, sy: 0.8 });
+  else {
+    for (const [y, q] of [[1.38, 0.1], [1.43, 0.072], [1.475, 0.045]]) F.torus(0.03, y, 0.03, q * 0.62, q * 0.5, weiss, { seg: 16, tube: 7 });
+    for (let i = 0; i < 22; i++) {
+      const [w, h] = [i * 2.4, 0.25 + (i % 5) * 0.13];
+      const m = [[0, 1.17, -0.04], [-0.23, 0.94, 0.06], [0.22, 0.93, 0.1]][i % 3];
+      const q = 0.272 * Math.cos(h + 0.45);
+      const u = [m[0] + q * Math.cos(w), m[1] + 0.272 * Math.sin(h + 0.45), m[2] + q * Math.sin(w)];
+      F.rod(u, [u[0] + 0.026 * Math.sin(i), u[1] + 0.008, u[2] + 0.026 * Math.cos(i)], 0.0075, [rot, gruen, blau, PAL.signYellow][i % 4], { seg: 5, caps: true });
+    }
+  }
   F.ball(0.03, 1.53, 0.04, 0.075, rot, rund);
   F.rod([0.03, 1.58, 0.04], [0.09, 1.72, 0.02], 0.011, PAL.crown[1], { seg: 4, caps: true });
   // der Keks: gewellter Rand, zusammengezogene Augenbrauen
@@ -284,6 +334,9 @@ function stresskeks({ F, lod }) {
   }
   rohr(F, [[kx - 0.09, ky - 0.12, kz + 0.045], [kx - 0.045, ky - 0.09, kz + 0.045], [kx, ky - 0.12, kz + 0.045], [kx + 0.045, ky - 0.09, kz + 0.045], [kx + 0.09, ky - 0.12, kz + 0.045]], 0.014, PAL.timber);
   F.rod([-0.2, 0.98, -0.16], [-0.4, 1.66, -0.24], 0.032, blau, { seg: 6, caps: true });
+  if (!lod) for (let i = 0; i < 5; i++) F.rod([-0.262 - i * 0.031, 1.19 + i * 0.1055, -0.185 - i * 0.0124], [-0.272 - i * 0.031, 1.224 + i * 0.1055, -0.189 - i * 0.0124], 0.0335, weiss, { seg: 9, caps: true });
+  // Schokostückchen im Keks
+  if (!lod) for (const [x, y] of [[-0.2, -0.05], [0.19, -0.08], [0.0, 0.2], [-0.13, 0.17], [0.16, 0.13], [0.02, -0.2]]) F.ball(kx + x, ky + y, kz + 0.038, 0.022, PAL.walnut, { ...klein, sz: 0.6 });
   return { w: 1.24, d: 1.2, h: 1.78, fleck: [1.1, 1.1] };
 }
 
@@ -318,7 +371,8 @@ function billardparker({ F, lod }) {
   // Lenkrad: geneigter Ring quer zur Fahrt
   const nr = lod ? 6 : 10;
   const r = (i) => [0.15 - 0.03 * Math.sin((i / nr) * 6.2832), 0.52 + 0.075 * Math.sin((i / nr) * 6.2832), z + 0.1 * Math.cos((i / nr) * 6.2832)];
-  for (let i = 0; i < nr; i++) F.rod(r(i), r(i + 1), 0.018, tinte, stab);
+  schlaufe(F, Array.from({ length: lod ? nr : 20 }, (_, i) => r(i * (lod ? 1 : nr / 20))), 0.018, tinte, 6);
+  if (!lod) for (const w of [0, 0.5236 * 2, 0.5236 * 4]) F.rod([0.15, 0.52, z], r((w / 6.2832) * nr * 2 % nr), 0.011, chrom, stab);
   // Abschleppseil vom Heck zum Queue
   rohr(F, [[-0.37, 0.2, z], [-0.46, 0.1, z], [-0.55, 0.16, 0.44], [-0.638, 0.25, 0.356]], 0.016, senf);
   return { w: 1.7, d: 1.4, h: 1.56, fleck: [1.6, 1.3] };
@@ -343,12 +397,30 @@ function kutschpreis({ F, lod }) {
   F.rbox(0.34, 0.62, -0.14, 0.09, 0.44, 0.49, 0.04, PAL.rust);
   F.rbox(-0.56, 0.62, -0.14, 0.24, 0.09, 0.42, 0.04, PAL.rust);
   F.box(-0.5, 0.44, -0.14, 0.08, 0.2, 0.3, tinte);
-  const bogen = [];
-  for (let i = 0; i <= 5; i++) bogen.push([0.36 - 0.42 * (1 - Math.cos((i / 5) * 1.75)), 0.98 + 0.46 * Math.sin((i / 5) * 1.75)]);
-  for (let i = 0; i < 5; i++) {
-    const [[x0, y0], [x1, y1]] = [bogen[i], bogen[i + 1]];
-    vier(F, [x0, y0, -0.38], [x1, y1, -0.38], [x1, y1, 0.1], [x0, y0, 0.1], i % 2 ? PAL.walnut : tinte);
-    for (const z of [-0.38, 0.1]) F.tri([0.34, 1.0, z], [x0, y0, z], [x1, y1, z], tinte, { beide: true });
+  // das Faltverdeck: ein Fächer um das Gelenk an der Lehne, vier Bügel halten das Tuch
+  const [gx, gy] = [0.1, 0.97];
+  const teile = lod ? 5 : 16;
+  const saum = (t) => {
+    const w = -0.12 + t * 2.15;
+    const q = 0.43 - (lod ? 0 : 0.022 * Math.abs(Math.sin(t * Math.PI * 4)));
+    return [gx + q * Math.cos(w), gy + q * Math.sin(w)];
+  };
+  for (let i = 0; i < teile; i++) {
+    const [[x0, y0], [x1, y1]] = [saum(i / teile), saum((i + 1) / teile)];
+    vier(F, [x0, y0, -0.39], [x1, y1, -0.39], [x1, y1, 0.11], [x0, y0, 0.11], PAL.walnut);
+    for (const z of [-0.39, 0.11]) F.tri([gx, gy, z], [x0, y0, z], [x1, y1, z], PAL.walnut, { beide: true });
+  }
+  if (!lod) {
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const [x, y] = saum(t);
+      for (const z of [-0.394, 0.114]) F.rod([gx, gy, z], [x, y, z], 0.011, t === 1 ? PAL.brass : tinte, { seg: 5, caps: true });
+      F.rod([x, y, -0.394], [x, y, 0.114], t === 1 ? 0.018 : 0.013, t === 1 ? PAL.brass : tinte, { seg: 6, caps: true });
+    }
+    for (const z of [-0.396, 0.116]) F.ball(gx, gy, z, 0.03, PAL.brass, klein);
+    // Zierlinie am Wagenkasten und die Trittstufe
+    for (const s of [-1, 1]) rohr(F, [[-0.28, 0.63, -0.14 + s * 0.236], [-0.02, 0.6, -0.14 + s * 0.236], [0.24, 0.63, -0.14 + s * 0.236]], 0.009, PAL.brass, 4);
+    F.rbox(-0.16, 0.27, 0.17, 0.2, 0.025, 0.12, 0.01, tinte);
+    for (const x of [-0.23, -0.09]) F.rod([x, 0.28, 0.15], [x, 0.46, 0.06], 0.011, tinte, { seg: 5, caps: true });
   }
   for (const z of [-0.36, 0.08]) {
     F.rod([-0.52, 0.42, z * 0.6], [-0.84, 0.3, z * 0.6], 0.02, hellholz, stab);
@@ -360,9 +432,10 @@ function kutschpreis({ F, lod }) {
   F.rod([0.56, 0.05, 0.31], [0.56, 0.6, 0.31], 0.024, holz, stab);
   F.rbox(0.56, 0.5, 0.34, 0.54, 0.56, 0.04, 0.02, holz);
   F.box(0.56, 0.54, 0.362, 0.47, 0.48, 0.01, PAL.petrol);
-  ziffern(F, '30', 0.56, 0.84, 0.374, 0.13, PAL.stone);
+  if (!lod) pinselzahl(F, '30', 0.56, 0.845, 0.374, 0.13, 0.011, PAL.stone);
   F.rod([0.42, 0.85, 0.39], [0.7, 0.97, 0.39], 0.014, rot, stab);
-  ziffern(F, '300', 0.56, 0.6, 0.374, 0.17, PAL.brass);
+  if (!lod) pinselzahl(F, '300', 0.56, 0.595, 0.374, 0.175, 0.016, PAL.brass);
+  else F.box(0.56, 0.6, 0.374, 0.36, 0.16, 0.012, PAL.brass);
   return { w: 1.76, d: 1.08, h: 1.56, fleck: [1.7, 1.0] };
 }
 
@@ -392,13 +465,22 @@ function papierschiff({ F, lod }) {
   }
   // Fähnchen: ein Namensschild, Leugnen ist zwecklos
   F.rod([0, 1.1, 0], [0, 1.56, 0], 0.013, holz, stab);
-  vier(F, [0, 1.55, 0], [0, 1.36, 0], [0.26, 1.4, 0.05], [0.26, 1.52, 0.05], rot);
-  if (!lod) for (const [x, z] of [[-0.4, 0.34], [0.36, 0.38], [0.1, -0.44]]) F.disc(x, 0.412, z, 0.08, PAL.skyHorizon, { up: true, seg: 8 });
+  const fahne = lod ? 1 : 6;
+  for (let i = 0; i < fahne; i++) {
+    const p = (t, y) => [0.28 * t, y + (y > 1.45 ? -0.02 : 0.03) * t, 0.03 * Math.sin(t * 6)];
+    vier(F, p(i / fahne, 1.55), p(i / fahne, 1.36), p((i + 1) / fahne, 1.36), p((i + 1) / fahne, 1.55), rot);
+  }
+  if (!lod) {
+    F.ball(0, 1.57, 0, 0.022, PAL.brass, klein);
+    // Kreise auf dem Wasser und die Bugwelle
+    for (const [x, z, q] of [[-0.42, 0.34, 0.07], [-0.42, 0.34, 0.12], [0.38, 0.38, 0.06], [0.1, -0.44, 0.08]]) F.torus(x, 0.402, z, q, 0.007, PAL.skyHorizon, { seg: 18, tube: 4 });
+    for (const s of [-1, 1]) for (const k of [0, 1]) rohr(F, [[-0.42 - k * 0.07, 0.404, 0], [-0.26 - k * 0.07, 0.404, s * 0.14], [-0.02 - k * 0.07, 0.404, s * (0.27 + k * 0.05)]], (t) => 0.012 - 0.008 * t, weiss, 4);
+  }
   return { w: 1.64, d: 1.48, h: 1.6, fleck: [1.4, 1.4] };
 }
 
 // Dresden. Vier gewinnt steht, oben läuft noch das Software-Update.
-function vierupdate({ F, lod }) {
+function vierupdate({ F, L, lod }) {
   for (const s of [-1, 1]) {
     F.rbox(s * 0.72, 0, 0, 0.12, 1.36, 0.16, 0.04, PAL.signBlue);
     F.rbox(s * 0.72, 0, 0, 0.17, 0.09, 0.72, 0.04, PAL.signBlue);
@@ -412,19 +494,19 @@ function vierupdate({ F, lod }) {
     for (const s of lod ? [1] : [1, -1]) {
       if (c === '0') F.rod([x, y, s * 0.06], [x, y, s * 0.069], 0.068, PAL.skyHorizon, { seg, caps: true });
       else F.rod([x, y, s * 0.06], [x, y, s * 0.074], 0.068, c === '1' ? rot : PAL.signYellow, { seg, caps: true });
+      if (!lod && s > 0 && c !== '0') F.rod([x, y, 0.074], [x, y, 0.078], 0.044, c === '1' ? PAL.rust : PAL.kuerbis[1], { seg, caps: true });
     }
   }));
   // Bildschirm auf dem Rahmen: ein Balken, der seit Minuten bei zwei Dritteln steht
   for (const s of [-1, 1]) F.box(s * 0.3, 1.3, 0, 0.05, 0.1, 0.05, chrom);
   F.rbox(0, 1.38, 0, 0.92, 0.36, 0.12, 0.03, tinte);
-  F.box(0, 1.42, 0.062, 0.82, 0.28, 0.01, PAL.marine);
-  F.box(0, 1.47, 0.07, 0.68, 0.075, 0.01, weiss);
-  F.box(-0.115, 1.482, 0.078, 0.43, 0.05, 0.01, gruen);
-  const n = lod ? 5 : 8;
-  for (let i = 0; i < n; i++) {
-    const w = (i / n) * Math.PI * 2;
-    F.ball(Math.cos(w) * 0.058, 1.625 + Math.sin(w) * 0.05, 0.07, 0.007 + (i / n) * 0.007, weiss, klein);
-  }
+  L.box(0, 1.42, 0.062, 0.82, 0.28, 0.01, PAL.signBlue, schein);
+  L.box(0, 1.47, 0.07, 0.68, 0.075, 0.01, weiss, schein);
+  L.box(-0.115, 1.482, 0.078, 0.43, 0.05, 0.01, gruen, schein);
+  // der Kringel daneben dreht sich auch nicht mehr weiter: ein offener Dreiviertelkreis
+  const n = lod ? 4 : 12;
+  const kringel = (i) => [Math.cos(0.9 + (i / n) * 4.7) * 0.052, 1.625 + Math.sin(0.9 + (i / n) * 4.7) * 0.047, 0.074];
+  for (let i = 0; i < n; i++) L.rod(kringel(i), kringel(i + 1), 0.005 + (i / n) * 0.007, weiss, { seg: 5, caps: true, ...schein });
   // noch nicht eingeworfene Steine
   for (const [x, z, c, h] of [[-0.3, 0.3, rot, 3], [0.12, 0.34, PAL.signYellow, 4], [0.36, 0.26, rot, 1]]) {
     for (let k = 0; k < h; k++) F.cyl(x + (k % 2) * 0.012, k * 0.036, z, 0.085, 0.085, 0.034, c, { seg: lod ? 7 : 12 });
@@ -443,6 +525,9 @@ export function baer(F, lod, farbe) {
     F.ball(s * 0.055, 0.03, 0.055, 0.038, farbe, klein);
     F.ball(s * 0.025, 0.25, 0.072, 0.009, tinte, klein);
   }
+  if (lod) return;
+  F.ball(0, 0.225, 0.07, 0.025, farbe, { ...klein, sy: 0.8 });
+  F.ball(0, 0.232, 0.093, 0.007, tinte, klein);
 }
 
 // Düsseldorf. Eine neue Pflanze, die Gummibärchen trägt.
@@ -477,7 +562,8 @@ function baerchenpflanze(b) {
 }
 
 // Bamberg. Die Ente bleibt im geschlossenen Laden, der Zwanziger davor half nicht.
-function entenfenster({ F, lod }) {
+function entenfenster(b) {
+  const { F, L, lod } = b;
   F.rbox(0, 0, 0, 1.36, 0.5, 0.74, 0.04, PAL.fir);
   F.rbox(0, 0.06, 0.36, 1.1, 0.34, 0.04, 0.02, PAL.patina);
   F.rbox(0, 0.48, 0, 1.44, 0.07, 0.82, 0.03, PAL.walnut);
@@ -486,28 +572,45 @@ function entenfenster({ F, lod }) {
   F.rbox(0, 1.49, 0, 1.44, 0.09, 0.82, 0.03, PAL.walnut);
   const n = lod ? 4 : 8;
   for (let i = 0; i < n; i++) {
-    const [x, b] = [-0.7 + ((i + 0.5) * 1.4) / n, 0.7 / n];
-    vier(F, [x - b, 1.6, 0.3], [x + b, 1.6, 0.3], [x + b, 1.44, 0.52], [x - b, 1.44, 0.52], i % 2 ? weiss : gruen);
+    const [x, h] = [-0.7 + ((i + 0.5) * 1.4) / n, 0.7 / n];
+    vier(F, [x - h, 1.6, 0.3], [x + h, 1.6, 0.3], [x + h, 1.44, 0.52], [x - h, 1.44, 0.52], i % 2 ? weiss : gruen);
+    // unten rund wie an einer echten Markise
+    const p = (j) => [x - h * Math.cos((j / 6) * Math.PI), 1.44 - 0.05 * Math.sin((j / 6) * Math.PI), 0.52];
+    if (!lod) for (let j = 0; j < 6; j++) F.tri([x, 1.44, 0.52], p(j), p(j + 1), i % 2 ? weiss : gruen, { beide: true });
   }
   // die Ente mit Reiterhelm und zwei kleine dahinter
   const ente = (x, y, z, g) => {
     F.ball(x, y + 0.17 * g, z, 0.2 * g, PAL.signYellow, { ...rund, sx: 1.25, sy: 0.85 });
-    F.tri([x + 0.2 * g, y + 0.2 * g, z - 0.08 * g], [x + 0.2 * g, y + 0.2 * g, z + 0.08 * g], [x + 0.34 * g, y + 0.34 * g, z], PAL.signYellow, { beide: true });
+    F.rod([x + 0.14 * g, y + 0.2 * g, z], [x + 0.35 * g, y + 0.33 * g, z], 0.1 * g, PAL.signYellow, { r1: 0.012 * g, seg: 6, caps: true });
     F.ball(x - 0.13 * g, y + 0.42 * g, z + 0.03 * g, 0.14 * g, PAL.signYellow, rund);
     F.ball(x - 0.17 * g, y + 0.39 * g, z + 0.17 * g, 0.07 * g, PAL.orange, { ...klein, sy: 0.5, sx: 1.2 });
     for (const s of [-1, 1]) F.ball(x - 0.14 * g + s * 0.06 * g, y + 0.46 * g, z + 0.145 * g, 0.022 * g, tinte, klein);
     F.ball(x + 0.02 * g, y + 0.19 * g, z + 0.17 * g, 0.1 * g, senf, { ...klein, sz: 0.5, sx: 1.3 });
   };
   F.cyl(-0.12, 0.55, 0.02, 0.36, 0.36, 0.06, PAL.wall[5], { seg: lod ? 8 : 14 });
-  ente(-0.12, 0.605, 0.0, 1.22);
-  if (!lod) { ente(0.4, 0.55, -0.12, 0.6); ente(-0.5, 0.55, -0.16, 0.5); }
+  b.organisch(() => {
+    ente(-0.12, 0.605, 0.0, 1.22);
+    if (!lod) { ente(0.4, 0.55, -0.12, 0.6); ente(-0.5, 0.55, -0.16, 0.5); }
+  }, FIGUR);
   // der Zwanziger klebt außen am Rahmen, daneben hängt der Mond: geschlossen
   F.rbox(0.42, 0.62, 0.372, 0.4, 0.2, 0.014, 0.004, PAL.glass);
-  ziffern(F, '20', 0.42, 0.665, 0.382, 0.115, PAL.marine);
+  if (!lod) pinselzahl(F, '20', 0.42, 0.662, 0.382, 0.12, 0.011, PAL.marine);
   F.box(0.62, 0.68, 0.368, 0.06, 0.05, 0.03, PAL.chalk);
   F.rbox(0.42, 1.22, 0.35, 0.3, 0.2, 0.024, 0.01, PAL.marine);
-  F.disc(0.42, 1.32, 0.368, 0.07, PAL.brass, { seg: 12 });
-  F.disc(0.45, 1.34, 0.376, 0.058, PAL.marine, { seg: 12 });
+  // Mondsichel und zwei Sterne: geschlossen
+  const teile = lod ? 4 : 12;
+  const sichel = (i, innen) => {
+    const w = 0.7 + (i / teile) * 4.88;
+    const [mx, q] = innen ? [0.446, 0.054] : [0.42, 0.07];
+    // innen läuft der Bogen auf dieselben Spitzen zu
+    const v = innen ? 1.02 + (i / teile) * 4.24 : w;
+    return [mx + q * Math.cos(v), 1.32 + q * Math.sin(v), 0.366];
+  };
+  for (let i = 0; i < teile; i++) {
+    L.tri(sichel(i, false), sichel(i + 1, false), sichel(i + 1, true), PAL.brass, { ...schein, beide: true });
+    L.tri(sichel(i, false), sichel(i + 1, true), sichel(i, true), PAL.brass, { ...schein, beide: true });
+  }
+  for (const [x, y, q] of [[0.49, 1.35, 0.016], [0.51, 1.29, 0.011]]) L.disc(x, y, 0.366, q, PAL.brass, { seg: 5, ...schein });
   for (const s of [-1, 1]) F.rod([0.42 + s * 0.1, 1.4, 0.35], [0.42 + s * 0.1, 1.51, 0.35], 0.008, chrom, { seg: 4, caps: true });
   return { w: 1.54, d: 1.1, h: 1.7, fleck: [1.4, 0.9] };
 }

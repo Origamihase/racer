@@ -42,7 +42,9 @@ export function pruefeKuebel({ ort, andererOrt, name, juli, abstand }) {
   for (const fern of [false, true]) {
     const modell = K.street.geo(name, fern);
     const topf = K.street.geo('flowerTub', fern);
-    assert(modell.info.tris <= topf.info.tris, name + ' aufwendiger als der Kübel');
+    // Es steht nur einmal im Ort und nur vor der Haltebucht nah: Dort darf es fein gebaut sein („Optimiere bitte die Darstellung“,
+    // 29.12.2026). Von weitem bleibt es so leicht wie der Kübel.
+    assert(modell.info.tris <= (fern ? topf.info.tris : 6000), name + (fern ? ' aufwendiger als der Kübel' : ' aus der Nähe zu aufwendig'));
     const box = new THREE.Box3();
     for (const g of Object.values(modell)) if (g?.isBufferGeometry) box.union(new THREE.Box3().setFromBufferAttribute(g.attributes.position));
     assert.equal(box.min.y, 0);

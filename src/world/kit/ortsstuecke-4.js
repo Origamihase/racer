@@ -474,12 +474,12 @@ function reinwachsritter({ F, lod }) {
   F.box(x, 0.38, 0.185, 0.05, 0.16, 0.012, weiss);
   F.box(x, 0.45, 0.186, 0.14, 0.045, 0.012, weiss);
   F.ball(x, 0.74, 0, 0.175, chrom, { ws: lod ? 7 : 12, hs: 6 });
-  F.rbox(x, 0.715, 0.125, 0.26, 0.055, 0.075, 0.03, tinte);
+  F.rbox(x, 0.71, 0.13, 0.27, 0.065, 0.095, 0.045, tinte);
   // Rand am Helm, Atemlöcher und ein Kamm
   F.lathe(x, 0.585, 0, [[0.15, 0], [0.165, 0.02], [0.155, 0.045]], PAL.gold, { seg: 12, top: false });
   if (!lod) for (const [dx, y] of [[-0.05, 0.665], [0, 0.66], [0.05, 0.665], [-0.025, 0.635], [0.025, 0.635]]) F.ball(x + dx, y, 0.155, 0.009, tinte, klein);
   if (!lod) rohr(F, [[x, 0.82, 0.15], [x, 0.9, 0.08], [x, 0.922, 0], [x, 0.89, -0.1]], 0.018, PAL.gold, 5);
-  for (const s of [-1, 1]) F.ball(x + s * 0.055, 0.74, 0.163, 0.018, weiss, klein);
+  for (const s of [-1, 1]) F.ball(x + s * 0.05, 0.742, 0.178, 0.017, weiss, klein);
   rohr(F, [[x, 0.9, -0.01], [x, 1.02, -0.02], [x, 1.07, -0.1], [x, 1.0, -0.19]], (t) => 0.03 + 0.03 * Math.sin(t * 2.6), rot, 6);
   F.rod([x - 0.17, 0.52, 0], [x - 0.24, 0.3, 0.06], 0.05, chrom, stab);
   F.rod([x + 0.16, 0.52, 0], [x + 0.36, 0.44, 0.13], 0.05, chrom, stab);
@@ -508,11 +508,17 @@ function nesthut(b) {
   F.ball(0.2, 0.79, 0.28, 0.03, PAL.signYellow, klein);
   for (let i = 0; i < (lod ? 0 : 6); i++) F.ball(0.2 + 0.052 * Math.cos(i * 1.047), 0.79 + 0.052 * Math.sin(i * 1.047), 0.275 - 0.03 * Math.cos(i * 1.047), 0.032, weiss, { ...klein, sz: 0.6 });
   // Nest: Ringe aus Zweigen
-  const n = lod ? 7 : 12;
-  for (let k = 0; k < (lod ? 2 : 4); k++) {
-    const [r, y] = [0.23 + k * (lod ? 0.07 : 0.03), 1.0 + k * (lod ? 0.09 : 0.045)];
-    const p = (i) => [r * Math.cos((i / n) * 6.2832 + k), y + 0.012 * Math.sin(i * 2.3), r * Math.sin((i / n) * 6.2832 + k)];
-    for (let i = 0; i < n; i++) F.rod(p(i), p(i + 1), lod ? 0.055 : 0.036, k % 2 ? hellholz : PAL.timber, { seg: 5, caps: true });
+  if (lod) for (let k = 0; k < 2; k++) {
+    const p = (i) => [(0.23 + k * 0.07) * Math.cos(i * 0.898 + k), 1.0 + k * 0.09, (0.23 + k * 0.07) * Math.sin(i * 0.898 + k)];
+    for (let i = 0; i < 7; i++) F.rod(p(i), p(i + 1), 0.055, k ? hellholz : PAL.timber, { seg: 5, caps: true });
+  }
+  else for (let k = 0; k < 5; k++) {
+    F.torus(0, 0.995 + k * 0.034, 0, 0.225 + k * 0.024, 0.034, k % 2 ? hellholz : PAL.timber, { seg: 26, tube: 6 });
+    // einzelne Halme liegen schräg über den Ringen
+    for (let i = 0; i < 6; i++) {
+      const [w, q] = [i * 1.047 + k * 0.7, 0.262 + k * 0.024];
+      F.rod([q * Math.cos(w), 0.985 + k * 0.034, q * Math.sin(w)], [q * Math.cos(w + 0.42), 1.02 + k * 0.034, q * Math.sin(w + 0.42)], 0.011, [holz, PAL.hay, hellholz][(i + k) % 3], { seg: 5, r1: 0.006, caps: true });
+    }
   }
   F.disc(0, 1.05, 0, 0.27, PAL.timber, { up: true, seg });
   if (!lod) for (let i = 0; i < 9; i++) {

@@ -81,6 +81,20 @@ for (const [ort, { name, satz }] of Object.entries(ANDENKEN)) {
     }
   }
 }
+// Feiner Bau (29.12.2026): Nah darf ein Stück reich an Formen sein, von weitem bleibt es leicht. Und jede Ecke hat gültige Werte:
+// Eine einzige kaputte Normale (Wurzel aus einer negativen Zahl am Tuch von Clausthal) malte 326 schwarze Bildpunkte.
+for (const name of namen) for (const fern of [false, true]) {
+  const geo = K.street.geo(name, fern);
+  const grenze = fern ? 2000 : 7000;
+  if (geo.info.tris > grenze) fehler.push(name + (fern ? ' von weitem' : ' aus der Nähe') + ' zu aufwendig: ' + geo.info.tris);
+  for (const g of Object.values(geo)) {
+    if (!g?.isBufferGeometry) continue;
+    for (const art of ['position', 'normal']) {
+      const a = g.attributes[art]?.array;
+      if (a && !a.every(Number.isFinite)) fehler.push(name + ' ' + art + ' kaputt (fern=' + fern + ')');
+    }
+  }
+}
 // Braunschweig: Die Leiter steht auf dem Pflaster und lehnt an der gelben Wand (sie schwebte 2,4 cm über dem Boden und ragte
 // oben darüber hinaus, gefunden von Codex am 29.12.2026)
 for (const fern of [false, true]) {
