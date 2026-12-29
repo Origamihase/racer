@@ -22,7 +22,7 @@
 // Keine Pflichtprüfung: Sie läuft bei uns und jede Nacht (.github/workflows/dauertest.yml).
 import { writeFileSync } from 'node:fs';
 import { oeffne } from './lib/spielseite.mjs';
-import { ganz, nachNeuladen, SPIELER, spieler, startMinuten } from './lib/spieler.mjs';
+import { ganz, nachNeuladen, nachtPlan, SPIELER, spieler, startMinuten, uhrzeit, zeilen } from './lib/spieler.mjs';
 
 const arg = (name, d) => {
   const i = process.argv.indexOf('--' + name);
@@ -32,13 +32,11 @@ const hat = (name) => process.argv.includes('--' + name);
 const MINUTEN = Number(arg('minuten', 30));
 const TYPEN = hat('alle') ? Object.keys(SPIELER) : [arg('typ', 'gemuetlich')];
 const BROWSER = arg('browser', 'chromium');
-// (jede Nacht ein anderer Tag im Jahr, eine andere Uhrzeit und ein anderer Zufall, abwechselnd am Rechner und am Handy. 97 und 7
-// sind teilerfremd zu 365 und 24: Nach und nach kommt jeder Tag und jede Stunde dran)
-const NACHT = arg('nacht') === undefined ? null : Number(arg('nacht')) * 4 + Object.keys(SPIELER).indexOf(TYPEN[0]);
-const KEIM = NACHT ?? Number(arg('keim', 1));
-const HANDY = NACHT === null ? hat('handy') : (NACHT + (NACHT >> 2)) % 2 === 1;
-const DATUM = NACHT !== null ? Date.UTC(2027, 0, 1 + ((NACHT * 97) % 365), 12) : arg('datum') ? Date.parse(arg('datum') + 'T12:00:00Z') : undefined;
-const UHR = NACHT !== null ? (NACHT * 7) % 24 : arg('uhr');
+const NACHT = arg('nacht') === undefined ? null : nachtPlan(Number(arg('nacht')), Object.keys(SPIELER).indexOf(TYPEN[0]));
+const KEIM = NACHT ? NACHT.keim : Number(arg('keim', 1));
+const HANDY = NACHT ? NACHT.handy : hat('handy');
+const DATUM = NACHT ? NACHT.datum : arg('datum') ? Date.parse(arg('datum') + 'T12:00:00Z') : undefined;
+const UHR = NACHT ? NACHT.uhr : arg('uhr');
 // (sonst wäre er grün, ohne einen Meter gefahren zu sein)
 if (!(MINUTEN > 0 && MINUTEN < 1e5) || !Number.isFinite(KEIM)) {
   console.error(`--minuten und --keim (oder --nacht) brauchen eine Zahl, die Minuten mehr als 0: ${process.argv.slice(2).join(' ')}`);
@@ -55,8 +53,6 @@ const STUECK = 10; // Sekunden je Aufruf, das letzte Bild gezeichnet
 // Grenzen wie die Welt-Probe (GRENZEN), mit Szenen und Menüs etwas mehr
 const GRENZEN = { geometrien: 760, texturen: 220 };
 
-const uhr = (t) => `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-
 async function spiele(name) {
   const typ = SPIELER[name];
   if (!typ) throw new Error(`--typ ${name}: gibt es nicht (${Object.keys(SPIELER).join(', ')})`);
@@ -68,6 +64,7 @@ async function spiele(name) {
   const zahl = {};
   const hoch = {};
   let knoten = null;
+  let ab = 0; // so viele Sekunden waren gespielt, als die Seite lud
   /** Das Buch und die Texte bis hierher in ihre Dateien. */
   const ablegen = () => {
     if (!arg('buch')) return;
@@ -108,11 +105,12 @@ async function spiele(name) {
       S.leer = [];
       return r;
     });
-    buch.push(...r.buch.map((b) => `${uhr(b[0])}  ${b[1]}  ${b[2]}`), ...r.leer.map((l) => `        ohne Folge: ${l}`));
-    texte.push(...r.texte.map(([t, wer, was]) => `${uhr(t)}  ${wer}: ${was}`));
+    const z = zeilen(r, ab);
+    buch.push(...z.buch);
+    texte.push(...z.texte);
+    rot.push(...z.rot);
     for (const [k, v] of Object.entries(r.zahl)) zahl[k] = (zahl[k] || 0) + v;
     for (const [k, v] of Object.entries(r.hoch)) hoch[k] = Math.max(hoch[k] || 0, v);
-    for (const m of r.maengel) rot.push(`${m.art} (${m.t} s, ${m.wo}): ${m.text}`);
     return r;
   };
   const konto = () => s.ev(() => ({ wallet: __MA.save.wallet, kasse: __MA.game.money || 0, laeuft: __MA.game.running && !__MA.game.over, state: __MA.state }));
@@ -141,12 +139,13 @@ async function spiele(name) {
       });
       await s.neuLaden();
       await einziehen(KEIM * 1000 + t);
+      ab = t;
       // (gebucht wird, sobald die Sperre der alten Seite frei ist, tabs.js watch; die Uhr der Probe steht, ihre Zeitgeber
       // laufen nur mit vor)
       for (let i = 0; i < 50 && (await s.ev(() => (window.__UHR.vor(500), !!__MA.save.pending))); i++) await new Promise((f) => setTimeout(f, 100));
       const nach = await s.ev(() => ({ wallet: __MA.save.wallet, streams: __MA.save.stats.runs, visits: Object.keys(__MA.save.visits || {}).length, offen: !!__MA.save.pending }));
       rot.push(...nachNeuladen(vor, nach).map((f) => `${t} s: ${f}`));
-      buch.push(`${uhr(t)}  neu geladen: ${vor.wallet} € + ${vor.offen} € = ${nach.wallet} €`);
+      buch.push(`${uhrzeit(t)}  neu geladen: ${vor.wallet} € + ${vor.offen} € = ${nach.wallet} €`);
     }
     if (rot.length > 12 || s.fehler.length > 40) break;
   }

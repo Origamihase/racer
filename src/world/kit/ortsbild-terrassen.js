@@ -186,11 +186,11 @@ function rundung(b, p, q, r, farbe, fein) {
 }
 
 /** Sitzende Figur aus Granit: Rumpf, Kopf und angezogene Beine. vor: wie weit sie sich nach vorn beugt. */
-function sitzender(b, x, y, z, h, vor, farbe) {
+function sitzender(b, x, y, z, h, vor, farbe, beine = true) {
   const { F, lod } = b;
   rundung(b, [x, y + h * 0.16, z - h * 0.12], [x, y + h * 0.62, z + h * vor * 0.5], h * 0.23, farbe, true);
   F.ball(x, y + h * 0.86, z + h * vor, h * 0.15, farbe, { ws: 5, hs: 3 });
-  if (lod) return;
+  if (lod || !beine) return;
   for (const k of [-1, 1]) {
     const knie = [x + k * h * 0.13, y + h * 0.46, z + h * 0.34];
     rundung(b, [x + k * h * 0.1, y + h * 0.14, z], knie, h * 0.11, farbe);
@@ -237,12 +237,13 @@ export const monolithOslo = bauwerk(46, 17, 20.1, b => {
         F.box(0, y0, 0, 1.24, y1 - y0, 1.24, hell, { skip: 'b' });
         const art = (nr * 7) % 4;
         const h = 1.5;
-        if (art === 0) sitzender(b, 0, y1, -0.08, h * 1.05, 0.22, granit);
-        else if (art === 1) for (const s of [-1, 1]) b.at(s * 0.3, y1, 0, -s * 0.5, () => sitzender(b, 0, 0, -0.1, h, 0.12, granit));
+        const beine = Math.cos(a) > -0.3; // (hinter dem Hügel sieht man nur Köpfe und Rücken)
+        if (art === 0) sitzender(b, 0, y1, -0.08, h * 1.05, 0.22, granit, beine);
+        else if (art === 1) for (const s of [-1, 1]) b.at(s * 0.3, y1, 0, -s * 0.5, () => sitzender(b, 0, 0, -0.1, h, 0.12, granit, beine));
         else if (art === 2) {
-          sitzender(b, -0.24, y1, 0, h, 0.3, granit);
-          if (!lod) b.at(0.36, y1, -0.1, 2.4, () => sitzender(b, 0, 0, 0, h * 0.86, 0.1, granit));
-        } else for (const s of lod ? [0] : [-1, 1]) b.at(s * 0.36, y1, s ? 0.12 : -0.16, s * 0.9, () => sitzender(b, 0, 0, 0, h * (s < 0 ? 0.76 : 1.08), 0.16, granit));
+          sitzender(b, -0.24, y1, 0, h, 0.3, granit, beine);
+          if (!lod) b.at(0.36, y1, -0.1, 2.4, () => sitzender(b, 0, 0, 0, h * 0.86, 0.1, granit, beine));
+        } else for (const s of lod ? [0] : [-1, 1]) b.at(s * 0.36, y1, s ? 0.12 : -0.16, s * 0.9, () => sitzender(b, 0, 0, 0, h * (s < 0 ? 0.76 : 1.08), 0.16, granit, beine));
       });
     }
   }
@@ -253,14 +254,14 @@ export const monolithOslo = bauwerk(46, 17, 20.1, b => {
   const fuss = oben + 3.22;
   const hoch = 14.1;
   const radius = v => 1.06 - 0.2 * v;
-// der Kern ist selbst schon gewellt, damit zwischen den Körpern keine glatte Säule hervorschaut
-  const [eck, ringe] = lod ? [7, 5] : [15, 40];
+  // der Kern ist selbst schon gewellt, damit zwischen den Körpern keine glatte Säule hervorschaut
+  const [eck, ringe] = lod ? [7, 5] : [12, 32];
   const welle = (a, y) => 0.8 + 0.2 * Math.abs(Math.sin(a * 2.5 + y * 1.9 + 1.5 * Math.sin(y * 1.3 + a)));
   loft(F, Array.from({ length: ringe + 1 }, (_, j) => {
     const y = ((hoch - 0.3) * j) / ringe;
     return [Array.from({ length: eck }, (__, i) => { const a = ((i + (j % 2) * 0.5) / eck) * TAU; const r = radius(j / ringe) * (lod ? 0.92 : welle(a, y)); return [Math.sin(a) * r, zm + Math.cos(a) * r]; }), fuss + y];
   }), schatten, { top: true });
-  const leiber = lod ? 34 : 118;
+  const leiber = lod ? 34 : 102;
   for (let i = 0; i < leiber; i++) {
     const v = (i + 0.5) / leiber;
     const a = i * 2.39996;
@@ -288,11 +289,11 @@ export const monolithOslo = bauwerk(46, 17, 20.1, b => {
   }
 
   // Brüstung an der Straße mit Pfosten und Laternen, in der Mitte das Tor
-  const stab = (x0, x1, z) => {
+  const stab = (x0, x1, z, glatt = lod) => {
     const [m, w] = [(x0 + x1) / 2, x1 - x0];
     F.box(m, 0.1, z, w, 0.3, 0.46, hell, { skip: 'b' });
     F.box(m, 0.98, z, w, 0.16, 0.42, hell, { bottom: true });
-    if (lod) return void F.box(m, 0.4, z, w, 0.58, 0.14, mix(granit, schatten, 0.5), { skip: 'tb' });
+    if (glatt) return void F.box(m, 0.4, z, w, 0.58, 0.14, mix(granit, schatten, 0.5), { skip: 'tb' });
     const k = Math.round(w / 0.42);
     for (let i = 0; i < k; i++) F.box(x0 + ((i + 0.5) * w) / k, 0.4, z, 0.19, 0.58, 0.24, granit, { skip: 'tb' });
   };
@@ -311,7 +312,7 @@ export const monolithOslo = bauwerk(46, 17, 20.1, b => {
     // Seiten und Rückseite des Hügels
     b.at(k * 22.5, 0, 0, viertel, () => { for (const [p, q] of [[1.05, 6.1], [6.7, 11.3], [11.9, 16]]) stab(p, q, 0); });
     for (const z of [-6.4, -11.6, -16.3]) pfeiler(k * 22.5, z, 1.15, z < -16);
-    stab(Math.min(k * 9.6, k * 22.2), Math.max(k * 9.6, k * 22.2), -16.3);
+    stab(Math.min(k * 9.6, k * 22.2), Math.max(k * 9.6, k * 22.2), -16.3, true);
 
     // Torflügel aus Schmiedeeisen mit verschlungenen Gestalten
     const [x0, x1] = k < 0 ? [-2.3, -0.03] : [0.03, 2.3];

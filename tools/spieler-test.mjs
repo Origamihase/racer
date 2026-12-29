@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { wegenSperre } from './lib/konsole.mjs';
 import { parseSave } from '../src/save.js';
-import { centgleich, ganz, nachNeuladen, SPIELER, spieler, startMinuten } from './lib/spieler.mjs';
+import { centgleich, ganz, nachNeuladen, nachtPlan, SPIELER, spieler, startMinuten, zeilen } from './lib/spieler.mjs';
 
 let fails = 0;
 const ok = (gut, text) => { console.log(`  ${gut ? '✓' : '✗'} ${text}`); if (!gut) fails++; };
@@ -74,6 +74,30 @@ function seite({ money = 0, breakdown = {} } = {}) {
   const stunden = Array.from({ length: 24 }, (_, h) => h).filter((h) => [h, String(h)].some((u) => startMinuten(u) !== h * 60 || parseSave(JSON.stringify({ settings: { startzeit: startMinuten(u) } })).settings.startzeit !== h * 60));
   const muell = [24, -1, 7.5, '', 'abend', '21:00', true, null, undefined, NaN].filter((u) => startMinuten(u) !== null);
   ok(!stunden.length && !muell.length, `--uhr ist eine volle Stunde, das Spiel fängt dann an und merkt sie sich (falsch: ${[...stunden, ...muell].join(', ') || 'keine'})`);
+}
+
+{
+  // Codex, 29.12.2026: Nach dem Neuladen zählte der Spieler wieder von vorn, und im Buch stand 0:00:05 statt 0:02:05
+  const r = { buch: [[5, 'Zustand', 'drive']], leer: ['Klick x'], texte: [[5.4, 'chat', 'Hallo']], maengel: [{ art: 'Text', t: 5, wo: 'chat', text: 'undefined' }] };
+  const an = (ab) => JSON.stringify(Object.values(zeilen(r, ab)).flat());
+  const soll = (zeit, s) => JSON.stringify([`${zeit}  Zustand  drive`, '        ohne Folge: Klick x', `${zeit}  chat: Hallo`, `Text (${s} s, chat): undefined`]);
+  ok(an(0) === soll('0:00:05', 5) && an(120) === soll('0:02:05', 125) && an(7200) === soll('2:00:05', 7205), `Buch, Texte und Fehler nennen die Zeit seit Beginn des Laufs, auch nach dem Neuladen (${an(120)})`);
+}
+{
+  // … und jeder Spieler spielte nachts je Gerät immer zu denselben drei Stunden
+  const nummer = (tag) => {
+    const d = new Date(tag * 864e5);
+    return (d.getUTCFullYear() - 2000) * 1000 + tag - Date.UTC(d.getUTCFullYear(), 0, 0) / 864e5;
+  };
+  const start = Date.UTC(2026, 11, 15) / 864e5;
+  const luecken = [];
+  for (let s = 0; s < 740; s += 20) {
+    const da = new Set();
+    for (let k = 0; k < 48; k++) for (let i = 0; i < 4; i++) da.add([i, nachtPlan(nummer(start + s + k), i).handy, nachtPlan(nummer(start + s + k), i).uhr].join());
+    if (da.size !== 192) luecken.push(`${nummer(start + s)}: ${da.size}`);
+  }
+  const tage = new Set(Array.from({ length: 365 }, (_, k) => nachtPlan(nummer(start + 17 + k), 2).datum));
+  ok(!luecken.length && tage.size === 365, `in 48 Nächten spielt jeder zu jeder Stunde am Rechner und am Handy, in einem Jahr an jedem Tag (${luecken.slice(0, 3).join(', ') || 'keine Lücke'}, ${tage.size} Tage)`);
 }
 
 console.log('2. Meldungen der Konsole');

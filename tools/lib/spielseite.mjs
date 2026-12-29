@@ -27,13 +27,15 @@ export const DOCS = join(HIER, '..', '..', 'docs');
 function vorab([keim, datum]) {
   let a = keim >>> 0;
   // (neu geladen, neuLaden: ein anderer Zufall. Mit demselben bekäme der Tab dieselbe Kennung wie vor dem Laden, main/tabs.js,
-  // und hielte den Zwischenstand des alten Streams für seinen eigenen, statt ihn zu buchen)
+  // und hielte den Zwischenstand des alten Streams für seinen eigenen, statt ihn zu buchen. Gezählt wird im localStorage: Der
+  // sessionStorage war auf einem ausgelasteten Rechner nach dem Neuladen leer, und dem Spieler fehlte ein ganzer Stream, 29.12.2026)
+  window.__LADUNG = 0;
   try {
-    const mal = Number(sessionStorage.getItem('__geladen') || 0);
-    sessionStorage.setItem('__geladen', mal + 1);
-    a = (a + mal * 7919) >>> 0;
+    window.__LADUNG = Number(localStorage.getItem('__geladen') || 0);
+    localStorage.setItem('__geladen', window.__LADUNG + 1);
+    a = (a + window.__LADUNG * 7919) >>> 0;
   } catch {
-    /* ohne Speicher immer derselbe */
+    /* ohne Speicher immer derselbe: neuLaden meldet es */
   }
   // gezählt (welt-probe: zufall.json, der Bilderbogen vergleicht die Zahl mit main); was in ohneWurf (src/util.js)
   // entsteht, zieht aus einer eigenen Folge und zählt nicht
@@ -269,8 +271,11 @@ async function spielseite(browser, index, opt) {
     },
     /** Die Seite neu laden, bis der Titel wieder steht (der Spielstand bleibt). */
     async neuLaden() {
+      const vor = await ev(() => window.__LADUNG);
       await page.reload({ waitUntil: 'commit', timeout: 90_000 });
       await page.waitForFunction(() => window.__MA && __MA.state === 'title' && performance.getEntriesByName('ma:frame').length, null, { timeout: 120_000, polling: 250 });
+      const nach = await ev(() => window.__LADUNG);
+      if (!(nach > vor)) throw new Error(`Die neu geladene Seite würfelt wie die alte (Ladung ${nach} nach ${vor}): Ihr Tab hätte dieselbe Kennung, und der alte Stream ginge verloren`);
     },
     async zu() {
       await browser.close();

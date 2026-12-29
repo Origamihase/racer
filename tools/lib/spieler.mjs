@@ -56,6 +56,33 @@ export function nachNeuladen(vor, nach) {
   return rot;
 }
 
+/**
+ * Was der Spieler aufschrieb, als Zeilen für Buch, Texte und Fehler. ab: so viele Sekunden waren schon gespielt, als seine Seite
+ * lud – nach dem Neuladen zählt er wieder von vorn, das Buch zählt weiter.
+ */
+export function zeilen(r, ab = 0) {
+  return {
+    buch: [...r.buch.map((b) => `${uhrzeit(b[0] + ab)}  ${b[1]}  ${b[2]}`), ...r.leer.map((l) => `        ohne Folge: ${l}`)],
+    texte: r.texte.map(([t, wer, was]) => `${uhrzeit(t + ab)}  ${wer}: ${was}`),
+    rot: r.maengel.map((m) => `${m.art} (${m.t + ab} s, ${m.wo}): ${m.text}`),
+  };
+}
+
+/** Spielzeit in Sekunden als h:mm:ss. */
+export const uhrzeit = (t) => `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+/**
+ * Was der Spieler Nummer i (Reihenfolge in SPIELER) in einer Nacht spielt. nacht: Jahr und Tag im Jahr (26363, date +%y%j). Jede
+ * Nacht ein anderer Tag im Jahr, eine andere Uhrzeit und ein anderer Zufall, abwechselnd am Rechner und am Handy. In 365 Nächten
+ * kommt jeder Tag dran, in 48 jede Stunde an beiden Geräten. (Codex, 29.12.2026: Nach der Zahl allein spielte jeder Spieler je Gerät
+ * immer zu denselben drei Stunden.)
+ */
+export function nachtPlan(nacht, i) {
+  const keim = nacht * 4 + i;
+  const n = Math.round(Date.UTC(2000 + Math.floor(nacht / 1000), 0, nacht % 1000) / 864e5);
+  return { keim, handy: (n + i) % 2 === 1, datum: Date.UTC(2027, 0, 1 + ((keim * 97) % 365), 12), uhr: (7 * Math.floor(n / 2) + 13 * (n % 2) + 6 * i) % 24 };
+}
+
 export function spieler([typ, keim]) {
   let a = keim >>> 0;
   const z = () => {
