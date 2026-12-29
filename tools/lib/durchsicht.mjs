@@ -98,9 +98,10 @@ export function blicke(b, n = 8) {
 }
 
 /**
- * Rastert die Dreiecke aus dem Blick v in ein Bild von w × h und gibt { loch, flaeche, bild } zurück: Bildpunkte, die
- * mit beiden Seiten Geometrie zeigen (flaeche), davon im Spiel Himmel (loch); bild (Uint8Array, nur mit mitBild):
- * 0 Himmel, 1 Fläche, 2 Loch.
+ * Rastert die Dreiecke aus dem Blick v in ein Bild von w × h und gibt { loch, flaeche, offen, bild } zurück: Bildpunkte,
+ * die mit beiden Seiten Geometrie zeigen (flaeche), davon im Spiel Himmel (loch); offen: Fläche in cm², auf der vorn eine
+ * fehlende Rückseite liegt und dahinter irgendetwas anderes zu sehen ist, sei es Himmel oder das nächste Teil; bild
+ * (Uint8Array, nur mit mitBild): 0 Himmel, 1 Fläche, 2 Loch.
  */
 export function rastere(tris, v, w = 96, h = 72, mitBild = false) {
   const { o, fw, r, up, th } = v;
@@ -163,15 +164,18 @@ export function rastere(tris, v, w = 96, h = 72, mitBild = false) {
   }
   let loch = 0;
   let flaeche = 0;
+  let offen = 0;
   const bild = mitBild ? new Uint8Array(w * h) : null;
   for (let k = 0; k < w * h; k++) {
     if (zBeide[k] === Infinity) continue;
     flaeche++;
+    // 3 cm: aufgesetzte Schilder und Schriften liegen so dicht vor ihrem Grund
+    if (zVorn[k] - zBeide[k] > 0.03) offen += ((zBeide[k] * 2 * th * 100) / h) ** 2;
     const l = zVorn[k] === Infinity;
     if (l) loch++;
     if (bild) bild[k] = l ? 2 : 1;
   }
-  return { loch, flaeche, bild };
+  return { loch, flaeche, offen, bild };
 }
 
 /**
@@ -210,6 +214,26 @@ function blickAuf(o, tgt, fov, vw) {
   const rl = Math.hypot(...r) || 1;
   r = r.map((x) => x / rl);
   return { o, fw, r, up: cross(r, fw), th: Math.tan((fov * Math.PI) / 360), vw };
+}
+
+/**
+ * Größte offene Fläche (cm², siehe rastere) eines kleinen Stücks am Straßenrand, das mit der Schauseite nach +z steht: von der
+ * Seite bis von vorn, aus dem Wagen (1,25 m, 3 m vor dem Rand) und aus der Drohne (3,6 m, 4 m davor). { offen, vw, y }
+ */
+export function offenAmRand(tris, w = 200, h = 150) {
+  const b = box(tris);
+  const [cx, cz] = [(b[0] + b[3]) / 2, (b[2] + b[5]) / 2];
+  const R = Math.max(0.6, Math.hypot(b[3] - b[0], b[5] - b[2]) / 2);
+  let best = { offen: 0, vw: 0, y: 0 };
+  for (let vw = -3; vw <= 3; vw++) for (const [y, vor] of [[1.25, 3], [3.6, 4]]) {
+    const a = (vw / 6) * Math.PI;
+    const o = [cx + Math.sin(a) * (R + vor), y, cz + Math.cos(a) * (R + vor)];
+    const ziel = [cx, b[4] / 2, cz];
+    const weit = Math.hypot(R + vor, y - ziel[1]);
+    const { offen } = rastere(tris, blickAuf(o, ziel, (Math.atan((Math.max(R, b[4] / 2) * 1.15) / weit) * 360) / Math.PI, vw), w, h);
+    if (offen > best.offen) best = { offen, vw, y };
+  }
+  return best;
 }
 
 /**

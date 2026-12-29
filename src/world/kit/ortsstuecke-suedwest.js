@@ -857,6 +857,8 @@ function loeffelkoenigin(b) {
   // Umhang: vorn offen, unten Hermelin
   const mantel = [[0.36, 0], [0.33, 0.12], [0.24, 0.36], [0.16, 0.56], [0.11, 0.66]];
   F.lathe(0, 0.38, -0.06, mantel, PAL.trauben, { seg: lod ? 10 : 24, sz: 0.74, a0: Math.PI * 0.16, a1: Math.PI * 1.84, top: false });
+  // das Futter: der Umhang ist nach vorn offen, man schaut hinein
+  F.lathe(0, 0.38, -0.06, (lod ? [mantel[4], mantel[0]] : [...mantel].reverse()).map(([r, y]) => [r - 0.012, y]), PAL.trauben, { seg: lod ? 10 : 24, sz: 0.74, a0: Math.PI * 0.16, a1: Math.PI * 1.84, top: false, k: 0.72 });
   const saum = [];
   for (let i = 0; i <= (lod ? 8 : 16); i++) { const w = Math.PI * (0.16 + (1.68 * i) / (lod ? 8 : 16)); saum.push([0.36 * Math.sin(w), 0.4, -0.06 + 0.36 * 0.74 * Math.cos(w)]); }
   rohr(F, saum, 0.045, weiss, lod ? 5 : 8);
@@ -1163,7 +1165,7 @@ function stangentest(b) {
   // Bröckchen rund um das Loch und auf dem Boden
   for (const [x, y, z, r] of [[-0.46, 0.96, 0.16, 0.05], [-0.42, 0.965, -0.02, 0.055], [-0.26, 0.97, -0.05, 0.05], [-0.2, 0.96, 0.2, 0.05], [-0.36, 0.965, 0.24, 0.045], [-0.5, 0.105, 0.22, 0.04], [-0.2, 0.1, 0.3, 0.035], [-0.42, 0.1, 0.34, 0.028]]) F.ball(x, y, z, r, PAL.chalk, { ws: 5, hs: 3, sy: 0.7 });
   // die Stange in fünf Auszügen, unten steckt sie im Schirmständer
-  F.lathe(sx, 0.085, sz, [[0.1, 0], [0.11, 0.02], [0.095, 0.17], [0.11, 0.19]], blau, { seg: lod ? 7 : 14, top: false, bottom: true });
+  F.lathe(sx, 0.085, sz, [[0.1, 0], [0.11, 0.02], [0.095, 0.17], [0.11, 0.19], [0.098, 0.19], [0.085, 0.16], [0.085, 0.03]], blau, { seg: lod ? 7 : 14, top: false, bottom: true });
   const zug = [[0.09, 0.5, 0.034], [0.48, 0.86, 0.028], [0.84, 1.2, 0.023], [1.18, 1.5, 0.018], [1.48, 1.68, 0.014]];
   zug.forEach(([a, c, r], i) => {
     F.cyl(sx, a, sz, r, r, c - a, i % 2 ? chrom : tinte, { seg: lod ? 6 : 10 });

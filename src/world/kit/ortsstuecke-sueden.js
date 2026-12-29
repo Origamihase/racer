@@ -271,7 +271,7 @@ function wundertuete({ F, L, lod }) {
   F.rbox(0, 0, 0, 1.1, 0.12, 0.72, 0.06, PAL.darkMetal);
   F.rbox(0, 0.1, 0, 1.18, 0.05, 0.8, 0.03, senf);
   // die Tüte, unten breit, oben offen
-  F.rbox(0, 0.15, 0, 0.92, 0.84, 0.42, 0.05, PAL.lavendel[1], { prof: [[0.01, 0], [0, 0.1], [0.0, 0.5], [0.02, 0.8]], top: false });
+  F.rbox(0, 0.15, 0, 0.92, 0.84, 0.42, 0.05, PAL.lavendel[1], { prof: [[0.01, 0], [0, 0.1], [0.0, 0.5], [0.02, 0.8], [0.032, 0.8], [0.036, 0.65]], top: false });
   F.rbox(0, 0.8, 0, 0.84, 0.02, 0.35, 0.03, tinte);
   const zacken = lod ? 6 : 11;
   for (const s of [-1, 1]) for (let i = 0; i < zacken; i++) {
@@ -889,7 +889,7 @@ function zweikilotuete({ F, lod }) {
   if (!lod) rohr(F, [[0.012, 0.05], [0.012, 0.016], [0, 0.009], [-0.011, 0.013]].map(([u, v]) => [lx + u, ly + v, 0.092]), 0.005, weiss, 4);
   // rechts die riesige Tüte
   const [rx, ry] = schale(0.52, 0.76);
-  F.rbox(rx, ry, 0, 0.4, 0.62, 0.3, 0.05, PAL.haze, { prof: [[0.05, 0], [0.0, 0.12], [0, 0.45], [0.02, 0.62]], top: false });
+  F.rbox(rx, ry, 0, 0.4, 0.62, 0.3, 0.05, PAL.haze, { prof: [[0.05, 0], [0.0, 0.12], [0, 0.45], [0.02, 0.62], [0.03, 0.62], [0.034, 0.49]], top: false });
   F.rbox(rx, ry + 0.5, 0, 0.34, 0.02, 0.24, 0.04, PAL.timber);
   for (const s of [-1, 1]) for (let i = 0; i < (lod ? 4 : 8); i++) {
     const [a, w] = [rx - 0.17 + (i * 0.34) / (lod ? 4 : 8), 0.34 / (lod ? 4 : 8)];

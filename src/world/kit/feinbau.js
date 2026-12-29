@@ -11,7 +11,7 @@ const HOEHE = [[0.2, 12], [0.1, 9], [0.045, 6], [0.02, 4]];
 export const fein = (bau) => (b, lod) => {
   if (b.lod) return bau(b, lod);
   const { F, L } = b;
-  const { lathe, ball, disc, rbox } = F;
+  const { lathe, ball, disc, rbox, bluete } = F;
   const rund = (r, seg) => (seg <= 4 ? seg : Math.max(seg, stufe(r, UMFANG)));
   F.lathe = (x, y, z, prof, col, o = {}) => {
     const r = Math.max(...prof.map((p) => p[0])) * Math.max(o.sx ?? 1, o.sz ?? 1);
@@ -22,15 +22,26 @@ export const fein = (bau) => (b, lod) => {
   F.rbox = (x, y, z, w, h, d, r, col, o = {}) => {
     const f = Math.min(r * 0.7, 0.022, h * 0.3, Math.min(w, d) * 0.2);
     if (o.prof || f < 0.004) return rbox.call(F, x, y, z, w, h, d, r, col, o);
-    // was auf dem Pflaster steht, bleibt unten breit; alles andere ist auch von unten zu
-    const unten = y > 0.001 ? [[f, 0], [0, f]] : [[0, 0], [0, f]];
-    return rbox.call(F, x, y, z, w, h, d, r, col, { ks: [0.86, 0.95, 1, 1.05], seg: r >= 0.1 ? 5 : 3, bottom: y > 0.001, ...o, prof: [...unten, [0, h - f], [f, h]] });
+    // was auf dem Pflaster steht, bleibt unten breit; alles andere ist auch von unten zu. Gemessen in der Welt: Ein gekipptes
+    // Stück (Kofferdeckel, Brett) hat seine Unterkante oft bei y = 0 und stand mit ihr offen in der Luft
+    const e = b.m.elements;
+    const steht = e[1] * x + e[5] * y + e[9] * z + e[13] <= 0.001 && e[5] > 0.99 * Math.hypot(e[4], e[5], e[6]);
+    const unten = steht ? [[0, 0], [0, f]] : [[f, 0], [0, f]];
+    return rbox.call(F, x, y, z, w, h, d, r, col, { ks: [0.86, 0.95, 1, 1.05], seg: r >= 0.1 ? 5 : 3, bottom: !steht, ...o, prof: [...unten, [0, h - f], [f, h]] });
+  };
+  // Blüten haben hier auch eine Unterseite: Auf dem Kaktus sitzen sie höher als das Auge im Wagen, von unten sah man durch sie hindurch
+  F.bluete = (...a) => {
+    const { zu } = b;
+    b.zu = true;
+    bluete.apply(F, a);
+    b.zu = zu;
+    return F;
   };
   F.fein = true;
   try {
     return bau(b, lod);
   } finally {
-    for (const T of [F, L]) for (const k of ['lathe', 'ball', 'disc', 'rbox', 'fein']) delete T[k];
+    for (const T of [F, L]) for (const k of ['lathe', 'ball', 'disc', 'rbox', 'bluete', 'fein']) delete T[k];
   }
 };
 

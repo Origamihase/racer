@@ -458,7 +458,7 @@ hofgiebel('hinterAlm', 'village', { w: 9, d: 8, floors: 2, rh: 2.1, roofCol: ROO
   F.tri([-4.4, h, 0.02], [4.4, h, 0.02], [0, h + 2.04, 0.02], CITY.woodDark);
   F.rect(0, h + 0.27, 0.04, 1, 0.85, CITY.wood);
   F.rect(0, h + 0.37, 0.05, 0.8, 0.65, CITY.ink);
-  F.box(0, 3, 0.26, 8.6, 0.24, 0.62, CITY.woodDark, { skip: 'kb' });
+  F.box(0, 3, 0.26, 8.6, 0.24, 0.62, CITY.woodDark, { skip: 'k' });
   F.rect(0, 3.22, 0.55, 8.5, 0.88, CITY.wood);
   for (let i = -4; i <= 4; i++) F.rect(i, 3.24, 0.57, 0.13, 0.86, CITY.woodDark);
   F.rect(0, 4.1, 0.57, 8.6, 0.15, CITY.woodDark);

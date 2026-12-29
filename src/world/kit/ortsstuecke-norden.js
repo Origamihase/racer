@@ -794,7 +794,7 @@ function eisfuesse(b) {
   const { F, lod } = b;
   const k = lod ? winzig : rund;
   // See mit verschneitem Rand
-  F.lathe(0, 0, 0, [[0.82, 0], [0.8, 0.09], [0.72, 0.13]], weiss, { seg: lod ? 14 : 30, sz: 0.76, top: false });
+  F.lathe(0, 0, 0, [[0.82, 0], [0.8, 0.09], [0.72, 0.13], [0.715, 0.1]], weiss, { seg: lod ? 14 : 30, sz: 0.76, top: false });
   F.lathe(0, 0.09, 0, [[0.735, 0], [0.735, 0.025]], PAL.water, { seg: lod ? 14 : 30, sz: 0.76 });
   for (const [x, z, r] of [[-0.62, 0.3, 0.11], [-0.68, -0.1, 0.11], [0.36, -0.54, 0.12], [0.02, 0.57, 0.1], [0.6, 0.38, 0.1], [-0.42, 0.5, 0.09]]) F.ball(x, 0.09, z, r, weiss, { ...k, sx: 1.5, sy: 0.65 });
   // Eisschollen

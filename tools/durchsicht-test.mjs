@@ -36,7 +36,7 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau, compose } = await import('../src/world/kit/citycore.js');
 const { trisOf } = await import('../src/world/kit/brunnen-zustand.js');
-const { dreieckeVon, durchsicht, nahDurchsicht } = await import('./lib/durchsicht.mjs');
+const { dreieckeVon, durchsicht, nahDurchsicht, offenAmRand } = await import('./lib/durchsicht.mjs');
 
 let fails = 0;
 let checks = 0;
@@ -183,6 +183,39 @@ for (const [ab, an, len, dreh, dx] of [['faehre_heck', 'faehre_bug', 74, false, 
   const nahOhne = nahDurchsicht(ohne, { bahn: [-144, -4] }).filter(loch);
   ok(weg >= 6 && nahOhne.length > 0, `Gegenprobe: Schiff ohne die Stirnwände des Heckaufbaus (${weg} Dreiecke entfernt) – aus der Nähe ${nahOhne.length} Blicke mit Loch, es müssen welche sein`);
   ok(!loch(durchsicht(ohne)), 'Gegenprobe: … aus den acht Blicken rundum fällt das nicht auf (darum die nahen Blicke)');
+}
+// --- 5. Die Fundstücke am Platz (Fehlersuche, 29.12.2026) -----------------------------------------------------------------
+// Sie sind meist niedriger als AUGE und kamen oben nicht dran. An ihnen fährt man dicht vorbei und hält vor ihnen: Durch den
+// Kofferdeckel in Osaka, die Bretter der Bank in Berchtesgaden, Eimer, Tüten und den Umhang der Königin in Schriesheim sah man hindurch.
+{
+  const GRENZE_CM2 = 60;
+  const { ANDENKEN } = await import('../src/data-andenken.js');
+  const eimer = (innen) => {
+    const b = new Bau();
+    b.F.lathe(0, 0, 0, [[0.15, 0], [0.19, 0.3], ...(innen ? [[0.178, 0.3], [0.17, 0.2]] : [])], 0x888888, { seg: 12, top: false });
+    b.F.disc(0, 0.22, 0, 0.17, 0x4488cc, { up: true });
+    b.F.box(0, 0.5, 0, 0.5, 0.5, 0.1, 0x777777);
+    return offenAmRand(dreieckeVon(compose(city.town.core, [{ g: b.done({ w: 0.5, d: 0.5, h: 1 }) }]))).offen;
+  };
+  const [ohne, mit] = [eimer(false), eimer(true)];
+  ok(ohne > GRENZE_CM2 && mit < GRENZE_CM2 / 2, `Gegenprobe: ein Eimer ohne Innenwand ist offen (${ohne.toFixed(0)} cm²), mit Innenwand dicht (${mit.toFixed(0)} cm²)`);
+  let stuecke = 0;
+  for (const [ort, { name }] of Object.entries(ANDENKEN)) {
+    const obj = city.street.build(name);
+    const { offen, vw, y } = offenAmRand(dreieckeVon(obj, (o) => o.material === water));
+    obj.userData.unref?.();
+    stuecke++;
+    ok(offen < GRENZE_CM2, `${ort}, street/${name}: ${offen.toFixed(0)} cm² ohne Rückseite, man sieht hindurch (Blick ${vw * 30}° von vorn aus ${y} m Höhe)`);
+  }
+  ok(stuecke >= 100, `es wurden zu wenige Fundstücke gemessen (${stuecke})`);
+  // Fehlt die Unterseite vor einer Wand, ist kein Himmel zu sehen, sondern die Wand, und Abschnitt 3 merkt nichts: Die 14
+  // Markisen am Großstadt-Hotel und der Balkon im Hof der Alpen waren von der Straße aus nur ein Brett in der Luft.
+  for (const name of ['hotel@modern-gross', 'hinterAlm']) {
+    const obj = city.town.build(name);
+    const { offen } = offenAmRand(dreieckeVon(obj, (o) => o.material === water), 120, 90);
+    obj.userData.unref?.();
+    ok(offen < 8000, `town/${name}: ${(offen / 1e4).toFixed(1)} m² ohne Unterseite, von der Straße sieht man durch Markisen und Balkone`);
+  }
 }
 schlimm.sort((a, b) => b[0] - a[0]);
 console.log(`durchsicht: ${gemessen} Bauteile über Augenhöhe gemessen (${niedrig} niedrigere übersprungen), die vier Terminals dazu aus ${nahBlickeGesamt} nahen Blicken, in ${((Date.now() - t0) / 1000).toFixed(1)} s; am durchlässigsten: ${schlimm.slice(0, 4).map(([a, n]) => `${n} ${pct(a)}`).join(', ')}`);
