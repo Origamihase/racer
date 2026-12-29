@@ -5,7 +5,7 @@ import { DECKE } from './palette.js';
 import { TAU, STONE, IRON, SURF, FLOOR, figureAt, spout } from './brunnen-formen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
-import { grau, roh, erz, stufen, wanne, seiten, ecken, zaun, pfeiler, speier, teller, blumenkranz, wasserRing } from './brunnen-original-teile.js';
+import { grau, roh, erz, stufen, wanne, seiten, ecken, zaun, pfeiler, speier, teller, blumenkranz, wasserRing, dachhaut } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
 const { gold, wood, woodDark } = CITY;
@@ -98,9 +98,9 @@ function godesberg(b) {
     });
     // Dach mit dem gläsernen Aufsatz
     const e = { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU, bottom: true };
-    F.lathe(0, 2.5, 0, [[2.95, 0], [2.95, 0.14], [0.82, 0.82]], DECKE.braun, { ...e, ks: [0.6, 0.72, 0.9] });
+    dachhaut(b, DECKE.braun, () => F.lathe(0, 2.5, 0, [[2.95, 0], [2.95, 0.14], [0.82, 0.82]], DECKE.braun, { ...e, ks: [0.6, 0.72, 0.9] }));
     F.lathe(0, 3.28, 0, [[0.72, 0], [0.72, 0.42]], PAL.glassDark, e);
-    F.lathe(0, 3.7, 0, [[0.98, 0], [0.98, 0.08], [0.05, 0.42]], DECKE.braun, { ...e, ks: [0.6, 0.75, 0.95] });
+    dachhaut(b, DECKE.braun, () => F.lathe(0, 3.7, 0, [[0.98, 0], [0.98, 0.08], [0.05, 0.42]], DECKE.braun, { ...e, ks: [0.6, 0.75, 0.95] }));
   });
   const wy = 0.98;
   trog(b, 0, 1.95, 1.42, 0.62, wy);
@@ -216,7 +216,7 @@ function davos(b, pass, rnd) {
       F.rod([-0.36, -0.26, 0.05], [0.04, -0.33, 0.05], 0.028, STONE, { seg: 4, caps: true });
     }));
   });
-  roh(b, () => F.lathe(0, 2.9, 0, [[1.72, 0], [1.72, 0.07], [0.04, 1.28]], CITY.slate, { ...e, bottom: true, ks: [0.6, 0.75, 1] }));
+  roh(b, () => dachhaut(b, CITY.slate, () => F.lathe(0, 2.9, 0, [[1.72, 0], [1.72, 0.07], [0.04, 1.28]], CITY.slate, { ...e, bottom: true, ks: [0.6, 0.75, 1] })));
   duese(b, 0, 0, wy, 0.62, rnd, 0.06);
   kreis(6, 0.62, (x, z) => duese(b, x, z, wy, 0.3, rnd, 0.03));
   return [wy, 4.2];
@@ -273,10 +273,10 @@ function meinberg(b) {
   F.lathe(0, y0 + h, 0, [[2.5, 0], [3.0, 0], [3.0, 0.26], [3.12, 0.32]], STONE, { seg: b.lod ? 20 : 48, bottom: true });
   roh(b, () => {
     const o = { seg: b.lod ? 20 : 48 };
-    F.lathe(0, y0 + h + 0.3, 0, [[3.2, 0], [3.2, 0.06], [1.5, 0.5]], DECKE.kupfer, { ...o, bottom: true, ks: [0.7, 0.9, 1] });
+    dachhaut(b, DECKE.kupfer, () => F.lathe(0, y0 + h + 0.3, 0, [[3.2, 0], [3.2, 0.06], [1.5, 0.5]], DECKE.kupfer, { ...o, bottom: true, ks: [0.7, 0.9, 1] }));
     F.lathe(0, y0 + h + 0.78, 0, [[1.42, 0], [1.42, 0.46]], PAL.chalk, o);
     kreis(12, 1.43, (x, z, a) => b.at(x, 0, z, a, () => F.box(0, y0 + h + 0.9, 0, 0.42, 0.26, 0.03, PAL.glassDark, { bottom: true })));
-    F.lathe(0, y0 + h + 1.24, 0, [[1.56, 0], [1.56, 0.07], [1.3, 0.36], [0.8, 0.62], [0.06, 0.76]], DECKE.kupfer, { ...o, bottom: true, ks: [0.7, 0.85, 0.95, 1, 1.05] });
+    dachhaut(b, 'kuppel', () => F.lathe(0, y0 + h + 1.24, 0, [[1.56, 0], [1.56, 0.07], [1.3, 0.36], [0.8, 0.62], [0.06, 0.76]], DECKE.kupfer, { ...o, bottom: true, ks: [0.7, 0.85, 0.95, 1, 1.05] }));
   });
   const wy = y0 + 0.5;
   wanne(b, 1.15, y0 - 0.02, wy, { t: 0.16 });

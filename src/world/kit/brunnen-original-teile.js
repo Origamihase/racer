@@ -1,6 +1,7 @@
 // Bauteile der Originale (brunnen-originale.js, brunnen-originale2.js): Stufen, vieleckige und gelappte Becken, Gitter,
 // Säulen, Delfine, Reliefs. Alle Höhen in Metern über dem Platz, +z weist zum Wagen, das Pflaster liegt bei 0,1.
-import { CITY, PAL } from './citycore.js';
+import { KUPPEL } from '../../curve.js';
+import { CITY, PAL, dachbelag } from './citycore.js';
 import { TAU, STONE, IRON, SURF, FLOOR, basin, bowl, mask, statueRecol } from './brunnen-formen.js';
 import { kreis, bogen } from './brunnen-bauteile.js';
 import { blossom } from './parts.js';
@@ -16,6 +17,8 @@ export function roh(b, fn) {
   fn();
   b.recol = rc;
 }
+/** fn baut ein Dach in dieser Farbe: Schiefer und Ziegel bekommen ihre Platten, Blech bleibt glatt, und im Winter liegt Schnee darauf. */
+export const dachhaut = (b, farbe, fn) => b.dach(fn, farbe === 'kuppel' ? KUPPEL : dachbelag(farbe));
 /** fn ganz in Bronze, Patina oder hellem Stein bauen (Fassungen wie bei den Figuren). */
 export function erz(b, mat, fn) {
   const rc = b.recol;

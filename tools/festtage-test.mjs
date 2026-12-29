@@ -135,8 +135,7 @@ for (const [was, n] of gesehen) ok(n > 0, `${was}: an keinem der Tage zu sehen �
 const JULI = [
   [/^maypole$/, ['Schwangau', 'Ismaning'], 'Dort steht der Maibaum das ganze Jahr'],
   [/^Brunnen: Karnevalsbrunnen/, ['Alsdorf'], 'Der Brunnen heißt so, die Figuren sind aus Bronze'],
-  [/^Brunnen: .* radkranz/, ['Prien am Chiemsee'], 'Der Kranz ist der eines Rads'],
-  [/^Brunnen: .* duesenkranz/, ['Magdeburg'], 'Ein Kranz aus Düsen'],
+  [/^Brunnen: .* duesenkranz/, ['Magdeburg', 'The Colony'], 'Ein Kranz aus Düsen'],
   [/^Wald: Weihnachtsbaumkultur$/, ['christbaeume'], 'Im Sauerland wachsen sie das ganze Jahr auf den Feldern'],
   [/^Laden: ein Lebkuchenherz$/, null, 'Lebkuchenherzen gibt es auf jedem Volksfest'],
   [/^(Spedition: Kürbis-Express|Heckzeile: Ladung: 33\.333 Kürbisse)/, null, 'Kürbisse wachsen auch ohne Halloween'],

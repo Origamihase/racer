@@ -1,12 +1,13 @@
 // Brunnen nach Fotos der Originale, Teil 8 (Issue 538): Orte, deren Vorbild bis zum 29.12.2026 nur zum Teil belegt war (das †
 // in plan/BRUNNEN.md). Zu ihnen gibt es Fotos bei den Gemeinden, Künstlern und Reiseseiten, die Links stehen im Plan.
+import { REETDACH } from '../../curve.js';
 import { CITY, PAL } from './citycore.js';
 import { DECKE } from './palette.js';
 import { TAU, STONE, IRON, SURF, JET, FLOOR, figureAt, spout } from './brunnen-formen.js';
 import { krone } from './blumen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
-import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, pfeiler, teller, blumenkranz, wappen, wasserRing, wasserUmriss } from './brunnen-original-teile.js';
+import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, pfeiler, teller, blumenkranz, wappen, wasserRing, wasserUmriss, dachhaut } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
 const { gold, wood, woodDark } = CITY;
@@ -448,7 +449,7 @@ function koenigsbrunn(b) {
         for (const k of [-1, 1]) F.box(k * (w / 2 - 0.45), 0.17, -0.36, 0.08, 0.39, 0.3, woodDark);
       }
     });
-    F.lathe(0, 2.6, 0, [[3.3, 0], [3.3, 0.09], [1.7, 0.86], [0.12, 1.5]], DECKE.dunkelrot, { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU, bottom: true, ks: [0.7, 0.8, 0.95, 1.05] });
+    dachhaut(b, DECKE.dunkelrot, () => F.lathe(0, 2.6, 0, [[3.3, 0], [3.3, 0.09], [1.7, 0.86], [0.12, 1.5]], DECKE.dunkelrot, { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU, bottom: true, ks: [0.7, 0.8, 0.95, 1.05] }));
     F.lathe(0, 4.08, 0, [[0.14, 0], [0.1, 0.12], [0.02, 0.46]], DECKE.zinn, { seg: 8 });
   });
   return [wy, 4.5];
@@ -545,7 +546,7 @@ function krausnick(b) {
     F.lathe(0, 0, 0, [[0.44, -0.02], [0.44, 0.62]], CITY.brickDark, { seg: 8, facet: true, a0: PI / 8 });
     F.box(0, 0, 0.4, 0.26, 0.5, 0.05, CITY.ink, { k: 0.9 });
     kreis(b.lod ? 4 : 8, 0.56, (px, pz) => F.cyl(px, -0.02, pz, 0.035, 0.03, 0.62, woodDark, { seg: 5 }), PI / 8);
-    F.lathe(0, 0.52, 0, [[0.76, 0], [0.74, 0.1], [0.46, 0.55], [0.2, 1.02], [0.03, 1.3]], PAL.hay, { seg: b.lod ? 8 : 14, bottom: true, ks: [0.45, 0.58, 0.68, 0.76, 0.85] });
+    b.dach(() => F.lathe(0, 0.52, 0, [[0.76, 0], [0.74, 0.1], [0.46, 0.55], [0.2, 1.02], [0.03, 1.3]], PAL.hay, { seg: b.lod ? 8 : 14, bottom: true, ks: [0.45, 0.58, 0.68, 0.76, 0.85] }), REETDACH);
   })));
   figureAt(b, 2.3, 0.3, 0.62, 0, 1.75);
   return [wy, 3.1, true];
@@ -599,9 +600,9 @@ function volkmarsen(b) {
       F.box(0, 0.56, 0, w - 0.15, 1.8, 0.03, PAL.glassDark);
       if (!b.lod) F.box(0, 1.42, 0, w - 0.14, 0.05, 0.06, CITY.brickDark, { bottom: true });
     });
-    F.lathe(0, 2.5, 0, [[3.2, 0], [3.2, 0.09], [2.35, 0.42], [1.5, 0.86], [0.8, 1.42], [0.34, 1.98]], DECKE.schiefer, { seg: b.lod ? 12 : 24, facet: true, bottom: true, ks: [0.6, 0.78, 0.88, 0.96, 1.04, 1.1] });
+    dachhaut(b, DECKE.schiefer, () => F.lathe(0, 2.5, 0, [[3.2, 0], [3.2, 0.09], [2.35, 0.42], [1.5, 0.86], [0.8, 1.42], [0.34, 1.98]], DECKE.schiefer, { seg: b.lod ? 12 : 24, facet: true, bottom: true, ks: [0.6, 0.78, 0.88, 0.96, 1.04, 1.1] }));
     F.lathe(0, 4.46, 0, [[0.27, 0], [0.27, 0.24]], PAL.glassDark, { seg: 8, facet: true });
-    F.lathe(0, 4.7, 0, [[0.42, 0], [0.42, 0.05], [0.03, 0.36]], DECKE.schiefer, { seg: 8, facet: true, bottom: true });
+    dachhaut(b, DECKE.schiefer, () => F.lathe(0, 4.7, 0, [[0.42, 0], [0.42, 0.05], [0.03, 0.36]], DECKE.schiefer, { seg: 8, facet: true, bottom: true }));
   });
   // die Zapfstelle in der offenen Seite
   const wy = 0.94;

@@ -5,7 +5,7 @@ import { TAU, STONE, IRON, SURF, JET, statueRecol, figureAt } from './brunnen-fo
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
 import { placeFigure } from './brunnenfiguren.js';
 import { plushFigure } from './plueschfigur.js';
-import { grau, roh, erz, stufen, wanne, seiten, ecken, pfeiler, relief, passbecken, teller } from './brunnen-original-teile.js';
+import { grau, roh, erz, stufen, wanne, seiten, ecken, pfeiler, relief, passbecken, teller, dachhaut } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
 const { gold, wood, woodDark, ink } = CITY;
@@ -149,10 +149,10 @@ function friedrichstadt(b) {
       F.ball(0, 3.74, w + 0.12, 0.065, blau, { ws: 7, hs: 4 });
       for (const k of paar) {
         const p = [[0, 3.6, w + 0.18], [k * 1.32, 2.24, w + 0.18], [k * 1.32, 2.24, 1.32], [0, 3.6, 0]];
-        F.poly(k > 0 ? p : p.reverse(), PAL.marine, { beide: true });
+        dachhaut(b, PAL.marine, () => F.poly(k > 0 ? p : p.reverse(), PAL.marine, { beide: true }));
       }
     });
-    F.frust(0, 3.25, 0, 0.98, 0.98, 0.07, 0.07, 1.95, PAL.marine);
+    dachhaut(b, PAL.marine, () => F.frust(0, 3.25, 0, 0.98, 0.98, 0.07, 0.07, 1.95, PAL.marine));
     F.cyl(0, 5.1, 0, 0.03, 0.012, 0.5, blau, { seg: 6 });
     F.ball(0, 5.24, 0, 0.09, gold, { ws: 8, hs: 5 });
     // Pumpe
@@ -208,7 +208,7 @@ function traben(b) {
     }
     // Schieferdach und das helle Lamm darüber
     F.box(0, 2.72, -0.2, 3.5, 0.08, 1.98, DECKE.schiefer, { bottom: true });
-    F.frust(0, 2.8, -0.2, 3.36, 1.86, 3.1, 0.7, 0.2, DECKE.schiefer);
+    dachhaut(b, DECKE.schiefer, () => F.frust(0, 2.8, -0.2, 3.36, 1.86, 3.1, 0.7, 0.2, DECKE.schiefer));
     b.at(0, 2.96, 0.32, 0, () => {
       F.box(0, 0, 0, 0.52, 0.44, 0.12, PAL.chalk);
       F.ball(-0.03, 0.2, 0.08, 0.12, PAL.chalk, { ws: 8, hs: 5, sx: 1.25, k: 1.05 });
@@ -597,7 +597,7 @@ function homburg(b) {
   F.lathe(0, h0 + 2.0, z0, [[1.36, 0], [1.76, 0], [1.76, 0.14], [1.7, 0.18], [1.7, 0.42], [1.86, 0.5], [1.96, 0.58], [1.96, 0.66], [1.3, 0.66], [1.36, 0]], STONE, { seg: b.lod ? 16 : 36, top: false, ks: [0.7, 0.8, 0.95, 0.95, 1, 0.94, 1, 1.06, 1, 0.7] });
   if (!b.lod) kreis(16, 1.71, (x, z, a) => b.at(x, 0, z + z0, a, () => F.ball(0, h0 + 2.3, 0, 0.17, STONE, { ws: 8, hs: 4, sy: 0.42, sz: 0.3, lat: [-PI / 2, 0.2] })));
   roh(b, () => {
-    F.lathe(0, h0 + 2.66, z0, [[1.92, 0], [1.88, 0.07], [0.16, 0.62], [0.1, 0.74]], DECKE.blech, { seg: b.lod ? 12 : 24, bottom: true, ks: [0.8, 0.9, 1, 1] });
+    dachhaut(b, 'kuppel', () => F.lathe(0, h0 + 2.66, z0, [[1.92, 0], [1.88, 0.07], [0.16, 0.62], [0.1, 0.74]], DECKE.blech, { seg: b.lod ? 12 : 24, bottom: true, ks: [0.8, 0.9, 1, 1] }));
     F.ball(0, h0 + 3.46, z0, 0.11, DECKE.blech, { ws: 8, hs: 5 });
     F.lathe(0, h0, z0, [[0.42, 0], [0.42, 0.1], [0.32, 0.14], [0.32, 0.36], [0.4, 0.42]], PAL.chalk, { seg: 14 });
   });
@@ -629,7 +629,7 @@ function homburg(b) {
     placeFigure2(b, k * 0.46, 0.45, zh + 0.55);
   }
   F.box(0, 1.5, zh + 0.44, 1.36, 0.16, 0.72, STONE, { bottom: true });
-  roh(b, () => F.frust(0, 1.66, zh + 0.44, 1.46, 0.82, 1.0, 0.4, 0.16, DECKE.kupfer, { bottom: true }));
+  roh(b, () => dachhaut(b, DECKE.kupfer, () => F.frust(0, 1.66, zh + 0.44, 1.46, 0.82, 1.0, 0.4, 0.16, DECKE.kupfer, { bottom: true })));
   const wy = 0.5;
   F.lathe(0, 0, zh + 1.06, [[0.3, 0.09], [0.3, 0.2], [0.5, 0.42], [0.54, 0.56], [0.42, 0.56], [0.36, 0.36], [0.05, 0.34]], STONE, { seg: 16, top: false, ks: [0.7, 0.8, 0.95, 1.05, 1, 0.8, 0.7] });
   b.W.pool(0, wy, zh + 1.06, 0.4, SURF, { seg: 16 });
