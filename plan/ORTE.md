@@ -14,7 +14,8 @@ Vom Platz im Spiel blickt man über den Maschteich auf die [Südseite](https://w
 Das [Foto vom Maschteich](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_Maschteich.jpg)
 zeigt zwischen jedem Saalflügel und dem äußeren Giebel einen viereckigen Turm mit steilem Kupferdach.
 Die beiden Turmachsen liegen rund zwei Drittel einer halben Hausbreite seitlich der Mitte.
-Im Foto reichen die Spitzen bis etwa drei Viertel der Kuppelhöhe. Im Modell sind die Laternen vereinfacht.
+Im Foto reichen die Spitzen bis etwa drei Viertel der Kuppelhöhe. Die große Kupferkuppel endet kurz über den beiden Turmspitzen.
+Ihr Aufbau hat unten einen breiten Umgang. Das schmalere zweite Geschoss trägt ein kleines Kupferdach mit langer Spitze.
 Auf der [Nordseite](https://www.hannover.de/Kultur-Freizeit/Geschichte-Geschichten/Echt-hann%C3%B6versch/Das-Neue-Rathaus-im-Detail/Rundgang-um-und-in-das-Neue-Rathaus/Das-Rathaus-von-Au%C3%9Fen-Nord) liegt das Portal. Sockel, Hochparterre mit Rundbögen, Gesimse und die zurückgesetzten
 Flügel folgen dem Rundgang der Stadt Hannover. Für die Schmalseiten, Dachgauben, Ziegeldächer und die
 Kupferkuppel dienten das [Luftbild](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_Luftbild.JPG)
@@ -69,7 +70,8 @@ zur Straße. Die Fensterbänke folgen den einzelnen Fensterachsen.
 
 Die Türme mit viereckigem Schaft und achteckigem Aufsatz flankieren das [Westportal](https://commons.wikimedia.org/wiki/File:Fassade_Magdeburger_Dom.jpg). Im Spiel sind die Uhr im Giebel und die Uhren an den Türmen vereinfacht.
 Wie vom Domplatz aus zu sehen, nimmt der viereckige Schaft rund zwei Drittel der Höhe ein.
-Darüber folgen der achteckige Aufbau und im letzten Fünftel der steinerne Helm.
+Das achteckige Glockengeschoss darüber ist fast so breit wie der Schaft.
+Der steinerne Helm nimmt etwa das oberste Sechstel des Turms ein.
 Über den Seitenschiffen sieht man im
 [Luftbild](https://commons.wikimedia.org/wiki/File:Magdeburger_Dom_Luftbild.jpg) die zweite Fensterreihe. Am [Querhaus](https://commons.wikimedia.org/wiki/File:MD_Dom986Querhaus_u_Chorturm_v._Kreuzgang-edit.jpg) sitzt das hohe Spitzbogenfenster zwischen
 zwei vorspringenden Pfeilern. Die [Ansicht vom Domplatz](https://commons.wikimedia.org/wiki/File:Magdeburger_Dom_Cathedral_%2840705658233%29.jpg) zeigt den Anschluss des Chors.
@@ -88,7 +90,9 @@ Türme am Übergang zum Chor.
 Im [Luftbild vom Leichhof](https://commons.wikimedia.org/wiki/File:Mainz_Luftbild_-_Dom_%26_Leichhof_2008.jpg) schließen die Dächer der Seitenschiffe an das westliche Querhaus an.
 Die großen Dächer sind dunkel, das Seitendach grün. Die Fenstergruppe im Giebel zum Leichhof ist auf drei Bögen reduziert.
 An der [Ostseite](https://commons.wikimedia.org/wiki/File:Mainzer_Dom_Ostfassade.jpg) ziehen sich Bögen um die Rundung des Chors. An der
-[Westseite](https://commons.wikimedia.org/wiki/File:Cathedral_%28Mainz%29_2.jpg) rahmen helle Bänder die Fenster. Die Fensterzahl ist vereinfacht.
+[Westseite](https://commons.wikimedia.org/wiki/File:Cathedral_%28Mainz%29_2.jpg) rahmen helle Bänder die Fenster.
+Der Westturm beginnt über dem Querhaus als breites Achteck. Über der goldenen Uhr folgen
+zwei schmalere Geschosse aus rotem Sandstein. Die Fensterzahl ist vereinfacht.
 
 ### München · Frauenkirche
 
