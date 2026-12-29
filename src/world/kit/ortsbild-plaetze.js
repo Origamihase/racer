@@ -28,7 +28,7 @@ export function bogenrand(w, y, dick, n) {
 }
 
 /** Turmuhr aus einem schwarzen Ring mit goldenen Rändern, Strichen und Zeigern. In der Mitte sieht man den Stein. */
-function ringUhr(b, x, y, r, stein) {
+export function ringUhr(b, x, y, r, stein) {
   const { G, lod } = b;
   const seg = lod ? 10 : 24;
   for (const [i, [f, farbe]] of [[1, P.gold], [0.95, P.ink], [0.62, P.gold], [0.58, stein]].entries()) G.disc(x, y, 0.04 + i * 0.015, r * f, farbe, { seg });

@@ -14,7 +14,7 @@ import { bogenrand } from './ortsbild-plaetze.js';
 const TAU = Math.PI * 2;
 
 /** Fenster mit steinernem Kreuz: heller Rahmen, dunkle Scheibe, bahnen nebeneinander, quer sind die Höhen der Querstäbe über der Bank. */
-function kreuzfenster(b, x, y, w, h, bahnen, quer, rahmen, { rand = 0.16, licht } = {}) {
+export function kreuzfenster(b, x, y, w, h, bahnen, quer, rahmen, { rand = 0.16, licht } = {}) {
   const { F, G, lod } = b;
   F.box(x, y - rand, 0.04, w + 2 * rand, h + 2 * rand, 0.08, rahmen, { skip: 'k' });
   G.rect(x, y, 0.1, w, h, P.glassDark, { licht });

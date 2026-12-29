@@ -15,6 +15,7 @@ import {
 import { domGreifswald, domLampertheim, domSpeyer, lutherBirx, nikolaiDassow, petriBuxtehude } from './ortsbild-kirchen.js';
 import { frauenkircheNuernberg, gewandhausLeipzig, rathausMuenchen } from './ortsbild-grossstadt.js';
 import { fraumuensterZuerich, kolonnadenVatikan, schlossturmDuesseldorf } from './ortsbild-plaetze.js';
+import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
 
 const { chalk: weiss, stone: stein, granite: grau, darkMetal: schiefer, patina: kupfer, brick: ziegel,
@@ -62,6 +63,7 @@ export function ortsbilder() {
   platz('Bacharach', 'Altes Haus und Fachwerkgasse', fach(9, 11, weiss, rot), fach(12, 14), fach(7, 9, gelb));
   platz('Bad Arolsen', 'Ehrenhof der Residenz', land(8, 11, gelb, schiefer), palais(17, 13), land(8, 11, gelb, schiefer));
   platz('Bad Godesberg', 'Bergfried der Godesburg', bruchstein(boegen(2, 14, 7, grau)), bruchstein(zinnen(9, 30, grau)), bruchstein(boegen(1, 8, 7, grau)));
+  platz('Bad Hersfeld', 'Rathaus am Lullusbrunnen', rathausHersfeld);
   platz('Bad Hindelang', 'Allgäuer Balkone und Zwiebelturm', alm(15, 10), zwiebel(6, 25, weiss, schiefer), tanne(12));
   platz('Bad Homburg vor der Höhe', 'Weißer Turm am Schloss', rund(8, 34, weiss), palais(19, 13, weiss));
   platz('Bad Kreuznach', 'Brückenhäuser über der Nahe', boegen(2, 14, 7, stein, fach(13, 9, lachs)), boegen(2, 14, 7, stein, fach(10, 12, weiss, ton)));
@@ -122,6 +124,7 @@ export function ortsbilder() {
   platz('Cuxhaven', 'Kugelbake an der Elbmündung', kugelbake, segel(16, weiss));
   platz('Céret', 'Kirschblüte am Pont du Diable', kirsch(11), boegen(1, 17, 11, stein), linde(14));
   platz('Danzig', 'Krantor an der Mottlau', klinker(rund(9, 19, ziegel, rot)), haus('holz', 11, 19, holz, rot), klinker(rund(9, 19, ziegel, rot)));
+  platz('Darmstadt', 'Altes Rathaus am Marktplatz', rathausDarmstadt);
   platz('Dassow', 'St. Nikolai neben dem Speicher', haus('speicher', 13, 11, ziegel, schiefer), linde(12), nikolaiDassow);
   platz('Dautphetal', 'Hinterländer Schieferhof', fach(9, 10, grau), land(13, 8, weiss, schiefer), tanne(13));
   platz('Davos', 'Sanatorium mit langen Liegebalkonen', tanne(17), hotel(21, 21, weiss, grau), tanne(12));
@@ -156,6 +159,7 @@ export function ortsbilder() {
   platz('Frankenmuth Township', 'Glockenspiel in Little Bavaria', fach(12, 11, weiss, ton), zwiebel(7, 23, weiss, kupfer), alm(12, 10));
   platz('Frankfurt (Oder)', 'Backsteingotik der Marienkirche', klinker(turm('wehr', 9, 27, rot)), klinker(kirche(22, 18, ziegel, rot)));
   platz('Fredericksburg (Texas)', 'Kalksteinhäuser an der Main Street', giebel(10, 8, stein, grau), lauben(14, 9, sand, holz), giebel(9, 8, stein, grau));
+  platz('Freiburg im Breisgau', 'Kornhaus am Münsterplatz', kornhausFreiburg);
   platz('Freising', 'Domberg mit weißen Doppeltürmen', spitz(7, 28, weiss, kupfer), lauben(15, 13, sand), spitz(7, 28, weiss, kupfer));
   platz('Friedrichsdorf', 'Backhaus in der Hugenottensiedlung', fach(10, 10, weiss, ton), schlot(15), land(12, 9, gelb, schiefer));
   platz('Friedrichshafen', 'Zeppelin am Hafenbahnhof', zeppelin);

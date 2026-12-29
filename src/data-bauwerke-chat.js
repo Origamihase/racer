@@ -1,5 +1,5 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
-// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js und -schauseiten.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
+// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js und -giebel.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
 // am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
@@ -10,6 +10,10 @@
 //
 // Schlüssel: places[].key (map/data.js), wie in data-orte-chat.js.
 export const BAUWERK_CHAT = {
+  'Bad Hersfeld': [
+    'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
+    'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18
+  ],
   Birx: [
     'Martin-Luther-Kirche! Luther laut Stream 2017: „Er hämmerte seine Prothesen an die Wand“ 🔨😂', // raFqj8-ygZ0 3:08:07
   ],
@@ -21,6 +25,10 @@ export const BAUWERK_CHAT = {
     'Hier bellen die Hunde mit dem Schwanz! Kommt von den Kirchenglocken, lernte Adam 2017 🔔🐕', // xiTq20NvYaM 31:59
     'Oben auf dem Turm von St. Petri sitzt ein Drache. IceDrache, bist du das? 🐉', // Wiki IceDragon (Sprachstudio)
   ],
+  Darmstadt: [
+    'Marktplatz! 2017 wollte Adam hier „ganz laut schreien, ich habe 1000 Abonnenten“ 📣😂', // Sjnbu_zuts4 1:19:05
+    'Standesamt! Adam 2024: „Bin bei jemandem auch schon über das Standesamt reingekommen“ 💍😂', // AtOnP6baL8c 0:32
+  ],
   Dassow: [
     'St. Nikolai, das Haus vom Nikolaus! Adam 2026 dazu: „Boah, da gibt\'s keine Lösung für“ ✏️🏠', // CP-taJM775s 17:44
   ],
@@ -31,6 +39,9 @@ export const BAUWERK_CHAT = {
   Eschborn: [
     'Da steht der große Bruder! In klein bekam Adam so einen 2026 geschenkt, für Mini Adam 🪑❤️', // im9BUIO-bAs 17:03 bis 17:16
     'Den Stuhl gab\'s 2026 auch in klein. Adam: „Nennt man das schon Fehlproduktion?“ 🪑😂', // im9BUIO-bAs 16:52
+  ],
+  'Freiburg im Breisgau': [
+    'Kein Pixelfehler! Adam 2018: „Es ist nur einfach eine generelle Treppchenbildung“ 😂', // iFPh4Q1aXaY 33:18
   ],
   Greifswald: [
     'Auf dem Dom St. Nikolai hingen 2018 Antennen fürs Freifunk-WLAN. Empfang von oben 📡⛪', // aNI0JC6-m9M 1:23:17

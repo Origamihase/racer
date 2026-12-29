@@ -18,6 +18,7 @@ const kirchen = await import('../src/world/kit/ortsbild-kirchen.js');
 const gross = await import('../src/world/kit/ortsbild-grossstadt.js');
 const plaetze = await import('../src/world/kit/ortsbild-plaetze.js');
 const schau = await import('../src/world/kit/ortsbild-schauseiten.js');
+const giebel = await import('../src/world/kit/ortsbild-giebel.js');
 const { arch } = await import('../src/world/kit/haus-bau.js');
 const city = createCityKit(W);
 
@@ -124,6 +125,12 @@ const UMRISSE = {
   Lissabon: { teil: schau.theaterLissabon, hoch: 15.1, da: [[0.1, 14.1], [-9, 14.4], [9, 14.4], [-19.6, 11], [19.6, 11], [-15, 12.6], [15, 12.6]], frei: [[-17.5, 14], [17.5, 14], [-20.9, 4], [20.9, 4], [-12, 15], [12, 15]], farben: [[-12, 13.2, 'rot'], [1.15, 4.6, 'hell'], [3.35, 4.6, 'hell'], [2.2, 2.2, 'schwarz'], [0.1, 9.6, 'beige'], [-14.62, 5.5, 'hell'], [0.1, 13.6, 'hell']] },
   // Rechts der hohe Turm mit Zifferblatt und kupferner Haube, links der geschweifte Giebel, dahinter der grüne Dachreiter
   Wuppertal: { teil: schau.rathausElberfeld, hoch: 42, da: [[9.1, 41], [9.1, 37.3], [9.1, 34.2], [7.6, 28.2], [10.6, 28.2], [6.5, 20], [11.7, 20], [-11.7, 18.5], [-10.4, 24], [-2, 15.5], [4.33, 15.5], [-14.6, 8], [14.6, 8]], frei: [[6.4, 31.5], [11.8, 31.5], [5.6, 20], [12.6, 20], [-13.6, 17.4], [-8.2, 19.6], [-11.7, 23], [0.5, 19], [15.6, 5], [7.9, 35.4], [10.3, 35.4]], farben: [[8.6, 26.4, 'hell'], [9.1, 29.4, 'braun'], [-10.4, 21.2, 'graugruen'], [6.9, 14.5, 'schwarz'], [-2.2, 14.8, 'braun'], [-3.82, 8, 'sandgelb'], [-6.2, 8.5, 'blaugrau'], [9.4, 1.2, 'schwarz']] },
+  // Staffelgiebel mit sieben Stufen und der Spitze obendrauf, links über die Gasse die Lauben, rechts das Haus mit den grünen Läden und dem Schornstein
+  'Freiburg im Breisgau': { teil: giebel.kornhausFreiburg, hoch: 23.2, da: [[0.45, 22.8], [0.5, 20.5], [5.7, 14], [-4.8, 14], [8, 10.8], [-7.1, 10.8], [-15, 13.5], [12.4, 14.5], [18.8, 14.5], [16, 16.6]], frei: [[-8.4, 6], [3.3, 20.3], [-2.4, 20.3], [6.8, 14], [-5.9, 14], [-15, 16], [12.4, 17]], farben: [[2.4, 5.5, 'hell'], [0.5, 6.4, 'sandrot'], [8, 3, 'sandrot'], [-3.4, 1.5, 'blaugrau'], [-15.3, 3.4, 'beige'], [11.35, 6.5, 'gruen'], [18.77, 7.6, 'sandgelb'], [-15.3, 13, 'braun']] },
+  // Rechts und links der geschweifte Giebel, links davor der Treppenturm mit der Uhr, oben der offene Glockenturm mit der Zwiebelhaube
+  Darmstadt: { teil: giebel.rathausDarmstadt, hoch: 20.2, da: [[8.8, 18], [8.8, 16.5], [5.5, 11.5], [12.1, 11.5], [-9.75, 18], [-7.8, 16.8], [0.45, 18.4], [1.2, 16.3], [-3, 14]], frei: [[5.9, 15.9], [11.7, 15.9], [-3, 16], [0.8, 16.8], [-6.4, 16], [15.4, 8]], farben: [[5, 8, 'beige'], [-7.55, 12.85, 'hell'], [3.1, 1.2, 'schwarz'], [3.1, 5.6, 'rot'], [0, 12.5, 'schwarz'], [5.08, 11, 'sandrot'], [0.45, 17.8, 'schwarz']] },
+  // Zwei Giebel mit Voluten, dazwischen der offene Dachreiter, rechts Tor und Haus, dahinter der Kirchturm mit Uhr
+  'Bad Hersfeld': { teil: giebel.rathausHersfeld, hoch: 23.6, da: [[-12.85, 21.1], [-16.26, 16.4], [1.46, 16.4], [-2.05, 21.1], [-7.35, 22.3], [-7.3, 20.5], [-12.8, 17], [-2, 17], [6.4, 20.8], [6.4, 17], [12.6, 10], [5.15, 4.6]], frei: [[-15.6, 19.5], [-10.2, 20.3], [0.8, 19.5], [-4.6, 20.3], [2.5, 21], [12.6, 13], [15, 15]], farben: [[-9.5, 9.6, 'beige'], [-17.9, 5, 'sandrot'], [-5.35, 2, 'braun'], [-12.8, 19.3, 'schwarz'], [5.2, 15.4, 'hell'], [7.4, 16, 'schwarz'], [12.6, 9.5, 'schiefer'], [13.9, 1.5, 'rot'], [-7.4, 15, 'blaugrau']] },
   // Niedrige Halle mit elf Bögen, der mittlere am höchsten, darüber das geknickte Gesims und der Saalbau in drei Stufen
   Jerewan: { teil: schau.museumJerewan, hoch: 20.4, da: [[0.1, 20.1], [6, 19], [-6, 19], [7.7, 16], [-7.7, 16], [20, 10.6], [-20, 10.6], [0.1, 12.6]], frei: [[7.4, 19.3], [-7.4, 19.3], [9.7, 14], [-9.7, 14], [21.4, 5], [-21.4, 5], [15, 11.8], [-15, 11.8]], farben: [[1.7, 4, 'braun'], [6.1, 3, 'braun'], [12.9, 4.5, 'braun'], [-12.9, 4.5, 'braun'], [14.4, 6.8, 'beige'], [3.4, 9.6, 'beige'], [0.1, 15.4, 'blaugrau']] },
 };
@@ -131,6 +138,7 @@ const UMRISSE = {
 const TON = {
   schwarz: c => Math.max(...c) < 0.14,
   hell: c => Math.min(...c) > 0.6,
+  schiefer: c => Math.max(...c) < 1.4 * Math.min(...c) && Math.max(...c) < 0.3,
   grau: c => Math.max(...c) < 1.3 * Math.min(...c) && Math.min(...c) > 0.15 && Math.max(...c) < 0.6,
   beige: ([r, g, b]) => r > g && g > b && r < 2.5 * b && r > 0.2,
   rot: ([r, g, b]) => r > 2.5 * g && r > 3 * b,
