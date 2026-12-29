@@ -435,8 +435,8 @@ export const ECHT = {
   },
   'Lahnstein': {
     mega: ['Einmal pumpen, bitte!', 'Hallo, Eiserner Pumpbrunnen!'],
-    chat: ['Ganz schön langer Hebel'],
-    omi: ['Fast oben an der Säule sitzt das Gelenk. Der Griff reicht bis zum Becken hinunter.'],
+    chat: ['Unten blüht der Trog 🌷'],
+    omi: ['Vier Beine aus Eisen und oben lauter Ranken. Der Trog hat sich Blumen angesteckt.'],
     fakt: 'Der gusseiserne Pumpbrunnen in Oberlahnstein stammt aus der zweiten Hälfte des 19. Jahrhunderts.',
   },
   'Landshut': {
@@ -502,7 +502,7 @@ export const ECHT = {
   'Reutte (Österreich)': {
     mega: ['Wasser marsch, Florian!', 'Hallo, Florian am Kög!'],
     chat: ['Zum Glück ist der Eimer voll'],
-    omi: ['Florian hält den Eimer über das brennende Haus. Das ist der kleinste Einsatzort der Tour.'],
+    omi: ['Florian gießt am kleinen Haus vorbei ins Becken. Das Haus hat ja auch nicht gebrannt.'],
     fakt: 'Am Brunnen von 1992 in Reutte steht eine geschnitzte Floriansfigur aus dem 19. Jahrhundert.',
   },
   'Rüdesheim': {
@@ -639,8 +639,8 @@ export const ECHT = {
   },
   'Bochum': {
     mega: ['Nächster Halt, Bochum!', 'Hallo, Lokomobile!'],
-    chat: ['Eine Lok mit Wasserkühlung 🚂'],
-    omi: ['Zwei große Räder, ein Kessel und ein Schornstein. Eine Fahrkarte brauche ich kaum.'],
+    chat: ['Räder und Bullaugen auf Stelzen 🚂'],
+    omi: ['Räder, Rohre und Bullaugen auf fünf Stangen. Oben rinnt es aus einem kleinen Pilz.'],
     fakt: 'In Dahlhausen baute Hermann Kunkler eine Brunnenskulptur mit Teilen, die das Wasser bewegt.',
   },
   'Bonn': {
@@ -675,8 +675,8 @@ export const ECHT = {
   },
   'Dortmund': {
     mega: ['Ein Tusch für den Markt!', 'Hallo, Bläserbrunnen!'],
-    chat: ['Ins Horn, nicht ins Megafon 🎺'],
-    omi: ['Der Bläser setzt sein Horn an. Mini Adam, ich glaube, hier gibt es Konkurrenz.'],
+    chat: ['So ein Horn passt in keinen Rucksack 🎺'],
+    omi: ['Der Bläser hält sein gewundenes Horn bereit. Unter ihm sprudeln vier Steintische.'],
     fakt: 'Der Bläserbrunnen auf dem Alten Markt in Dortmund wurde 1901 gebaut.',
   },
   'Erlangen': {
@@ -688,7 +688,7 @@ export const ECHT = {
   'Essen': {
     mega: ['Volltreffer in Essen!', 'Hallo, Kugel am Kennedyplatz!'],
     chat: ['Von vier Seiten auf die Kugel 🎯'],
-    omi: ['Die Strahlen treffen sich genau in der Mitte. Zum Glück ist die große Kugel wasserfest.'],
+    omi: ['Vier Rohre zielen auf die Kugel. Sie schaut nur zur Hälfte heraus, das ist klug.'],
     fakt: 'Vier Wasserstrahlen zielen am Essener Kennedyplatz auf eine Kugel.',
   },
   'Frankfurt (Oder)': {
@@ -705,8 +705,8 @@ export const ECHT = {
   },
   'Fritzlar': {
     mega: ['Roland, grüß dich!', 'Hallo, Rolandsbrunnen!'],
-    chat: ['Schwert hoch für BrunnenTV ⚔️'],
-    omi: ['Roland hebt sein Schwert über den Markt. Auf dem Sockel hat er freie Sicht.'],
+    chat: ['Roland mit eigener Wetterfahne 🌬️'],
+    omi: ['Roland hält die Wetterfahne fest. Dann weiß er immer, woher der Wind weht.'],
     fakt: 'Der Rolandsbrunnen steht am Fritzlarer Marktplatz bei der ehemaligen Münze.',
   },
   'Gera': {
@@ -796,7 +796,7 @@ export const ECHT = {
   'Ludwigshafen': {
     mega: ['Grüße an Martin und Käthe!', 'Hallo, Lutherbrunnen!'],
     chat: ['Die zwei gehören zusammen'],
-    omi: ['Martin Luther und Katharina von Bora stehen Seite an Seite. Heute sind beide auf Sendung.'],
+    omi: ['Martin und Käthe schauen von der Mauer. Vor ihnen schlagen drei Wellen aus Bronze.'],
     fakt: 'Barbara und Gernot Rumpf gestalteten 1992 den Brunnen am Platz der ehemaligen Lutherkirche.',
   },
   'Luxemburg': {
@@ -838,7 +838,7 @@ export const ECHT = {
   'Orlando': {
     mega: ['Welcome to Orlando!', 'Hallo, Linton E. Allen Memorial Fountain!'],
     chat: ['Eine fliegende Untertasse auf dem See 🛸'],
-    omi: ['Der flache grüne Aufbau sieht aus wie ein gelandetes Raumschiff. Oben sprudelt es.'],
+    omi: ['Die grüne Kuppel sieht aus wie ein gelandetes Raumschiff. Oben sprudelt es.'],
     fakt: 'Die Fontäne im Lake Eola hieß ursprünglich Centennial Fountain und erhielt 1966 ihren heutigen Namen.',
   },
   'Oslo': {
@@ -862,7 +862,7 @@ export const ECHT = {
   'Prag': {
     mega: ['Ahoj, Prag!', 'Hallo, Kohlova kašna!'],
     chat: ['Oben balancieren Löwen eine Kugel'],
-    omi: ['Vier Figuren unter der ersten Schale, zwei unter der zweiten. Ganz oben thront der Adler.'],
+    omi: ['Vier Männer unter der ersten Schale, zwei unter der zweiten. Ganz oben thront der Adler.'],
     fakt: 'Der Brunnen im zweiten Hof der Prager Burg wird wegen seiner Löwen auch Löwenbrunnen genannt.',
   },
   'Regensburg': {
@@ -886,7 +886,7 @@ export const ECHT = {
   'Schweinfurt': {
     mega: ['Ruhig, Brauner!', 'Hallo, Rossbändiger-Brunnen!'],
     chat: ['Der Mann neben dem Pferd hat Mut'],
-    omi: ['Der Bändiger steht neben seinem Pferd. Aufsteigen wäre jetzt auch keine gute Idee.'],
+    omi: ['Das Pferd bäumt sich auf, der Bändiger bleibt ruhig. Aufsteigen lieber erst später.'],
     fakt: 'Josef Wackerles Rossbändiger-Brunnen von 1934 steht vor der Schweinfurter Kunsthalle.',
   },
   'Schwetzingen': {
@@ -898,7 +898,7 @@ export const ECHT = {
   'Stade': {
     mega: ['Butt, hörst du mich?', 'Hallo, Fischerbrunnen!'],
     chat: ['Der Fischer hat Besuch vom Butt 🐟'],
-    omi: ['Da steht das Fischerpaar. Im Wasser wartet schon der große Fisch auf den nächsten Wunsch.'],
+    omi: ['Der Fischer kühlt sich die Füße. Der Butt schaut heraus und wartet auf den Wunsch.'],
     fakt: 'Horus Engels griff in Stade das Märchen vom Fischer und seiner Frau auf.',
   },
   'Stavanger': {
@@ -933,8 +933,8 @@ export const ECHT = {
   },
   'Warschau': {
     mega: ['Dzień dobry, Syrenka!', 'Hallo, Syrenka am Altstadtmarkt!'],
-    chat: ['Schwert, Schild und eine Flosse!'],
-    omi: ['Die Meerjungfrau hat das Schwert erhoben. Den runden Schild hält sie schon bereit.'],
+    chat: ['Säbel, Schild und eine Flosse!'],
+    omi: ['Den Säbel hält sie über dem Kopf, den Schild daneben. Wir grüßen sehr freundlich.'],
     fakt: 'Die bewaffnete Meerjungfrau des Altstadtmarkts ist auch das Wahrzeichen Warschaus.',
   },
   'Wetzlar': {
@@ -1054,7 +1054,7 @@ export const ECHT = {
   'Valencia': {
     mega: ['Hola, Valencia!', 'Hallo, Fuente del Turia!'],
     chat: ['Acht Frauen um den Turia 👀'],
-    omi: ['Acht Frauen säumen das ovale Becken. In der Mitte ruht der Flussgott.'],
+    omi: ['Der Flussgott liegt ganz bequem oben. Die Arbeit mit den Krügen machen acht Frauen.'],
     fakt: 'Die acht Frauen am Original stehen für die Bewässerungskanäle der Region.',
   },
   Erlensee: {
@@ -1065,8 +1065,8 @@ export const ECHT = {
   },
   'Bad Vilbel': {
     mega: ['Grüße in den Kurpark!', 'Was für ein Dach!'],
-    chat: ['Die Blüten unter den Säulen 🌺'],
-    omi: ['Unter dem flachen grünen Dach hat die Figur den besten Platz im Kurpark.'],
+    chat: ['Die Blüten zwischen den Säulen 🌺'],
+    omi: ['Unter dem grünen Dach hält die Figur die Hand über die Augen. Sie sucht uns schon.'],
     fakt: 'Der Friedrich-Karl-Sprudel steht im Kurpark von Bad Vilbel.',
   },
   Hamburg: {
@@ -1160,9 +1160,9 @@ export const ECHT = {
     fakt: 'Die vier Gestalten unter Petrus stehen für die vier Kardinaltugenden.',
   },
   Eisenach: {
-    mega: ['Georg, wo ist der Drache?', 'Grüße an die Wartburg!'],
-    chat: ['Der Ritter mit dem Schwert ⚔️'],
-    omi: ['Ritter Georg hat das Schwert schon gezogen. Der Drache darf gern zu Hause bleiben.'],
+    mega: ['Georg, da unten ist der Drache!', 'Grüße an die Wartburg!'],
+    chat: ['Georg ganz in Gold ✨'],
+    omi: ['Der Drache liegt Georg zu Füßen. Darunter klettern vier Echsen und spucken Wasser.'],
     fakt: 'Der Georgsbrunnen auf dem Markt erinnert an den Drachentöter Georg.',
   },
   Bayreuth: {
@@ -1186,7 +1186,7 @@ export const ECHT = {
   Basel: {
     mega: ['Salü, Basel!', 'Hallo Wasserwerkstatt!'],
     chat: ['Das ist ja ein ganzes Orchester ⚙️'],
-    omi: ['Räder, Schaufeln und Rohre. Mein Diagnosegerät möchte mitspielen.'],
+    omi: ['Räder, Siebe und Schläuche spritzen durcheinander. Mein Diagnosegerät möchte mitspielen.'],
     fakt: 'Jean Tinguely baute den Fasnachtsbrunnen am ehemaligen Basler Stadttheater.',
   },
   Helsinki: {
@@ -1269,8 +1269,8 @@ export const ECHT = {
   },
   Houston: {
     mega: ['Howdy, Houston!', 'Was für eine Wasserwand!'],
-    chat: ['Die Wand macht eine Kurve 👀'],
-    omi: ['Die Wand ist halbkreisförmig. Für meine Scheibenwischer ist sie viel zu breit.'],
+    chat: ['Erst drei Bögen, dann ganz viel Wasser 👀'],
+    omi: ['Hinter den drei Bögen rauscht die runde Wand. Dafür sind meine Scheibenwischer zu klein.'],
     fakt: 'Die halbkreisförmige Waterwall steht im Uptown District von Houston.',
   },
   'Fort Worth': {
@@ -1342,7 +1342,7 @@ export const ECHT = {
   'Brüssel': {
     mega: ['Bonjour, Manneken! BrunnenTV!', 'Hallo Brüssel! Hallo kleiner Mann!'],
     chat: ['MANNEKEN PIS 😂', 'Der Kleine kennt keine Scham 😂', 'Bonjour Bruxelles! 🇧🇪'],
-    omi: ['In der steinernen Nische steht ein kleiner Mann mit einem großen Publikum.'],
+    omi: ['Eine große Nische mit Muschel für einen so kleinen Mann. Er nimmt es sportlich.'],
     fakt: 'Das Manneken Pis hat einen ganzen Kleiderschrank: über 1000 Kostüme 👕',
   },
   Genf: {
@@ -1360,7 +1360,7 @@ export const ECHT = {
   Wiesbaden: {
     mega: ['Hallo Kochbrunnen! Schön warm?', 'Wiesbaden, hier ist BrunnenTV!'],
     chat: ['Kochbrunnen 🔥💦', 'Nicht anfassen, heiß! 😅', 'Wellness-Brunnen 🧖'],
-    omi: ['Das Wasser des Kochbrunnens kommt sehr heiß aus der Erde. Bitte keine Hand hineinhalten.'],
+    omi: ['Das Wasser des Kochbrunnens kommt sehr heiß aus der Erde. Bitte keine Hand hineinhalten.', 'Ein Pilz in Rostrot, aus dem es heiß sprudelt. Bitte nicht ins Körbchen legen.'],
     fakt: 'Der Kochbrunnen in Wiesbaden ist eine heiße Quelle, das Wasser kommt mit über 60 Grad heraus 🔥',
   },
   'Kassel': {
@@ -1372,7 +1372,7 @@ export const ECHT = {
   Chicago: {
     mega: ['Hello Chicago! BrunnenTV!', 'Buckingham, hier ist BrunnenTV!'],
     chat: ['Den kenn ich aus dem Fernsehen! 📺', 'Authentische Berichterstattung aus Übersee ⛲', 'Hello from Germany 🇩🇪'],
-    omi: ['Diesen Brunnen kennt man aus dem Vorspann einer Fernsehserie. Jetzt auch aus BrunnenTV.'],
+    omi: ['Diesen Brunnen kennt man aus dem Vorspann einer Fernsehserie. Jetzt auch aus BrunnenTV.', 'Drei Becken wie eine Torte, dazu vier grüne Seepferde. Eine Kerze ist auch dabei.'],
     fakt: 'Der Buckingham-Brunnen war im Vorspann einer bekannten US-Fernsehserie 📺',
   },
   Aachen: {
@@ -1390,7 +1390,7 @@ export const ECHT = {
   Berlin: {
     mega: ['Hallo Berlin! Hallo Neptun!', 'Hauptstadt, hier ist BrunnenTV!'],
     chat: ['Berlin, Berlin! 🐻', 'Neptun ganz oben 🔱', 'Hauptstadtbrunnen 😍'],
-    omi: ['Vier Figuren stehen am Beckenrand. Jede steht für einen Fluss.'],
+    omi: ['Vier Frauen sitzen am Beckenrand. Jede steht für einen Fluss, sitzen darf sie trotzdem.'],
     fakt: 'Der Neptunbrunnen in Berlin wurde 1891 eingeweiht 🔱',
   },
   Braunschweig: {
@@ -1408,7 +1408,7 @@ export const ECHT = {
   Mainz: {
     mega: ['Helau, Mainz! Hier ist BrunnenTV!', 'Mainzer Marktbrunnen, hallo!'],
     chat: ['Helau! 🎭', 'Fastnacht am Brunnen 😄', 'Was für ein alter Brunnen 😍'],
-    omi: ['Drei Pfeiler, drei Seiten und oben Maria. Mainz kann Geometrie.', 'Der Mainzer Marktbrunnen ist einer der ältesten Renaissancebrunnen in Deutschland.'],
+    omi: ['Drei Pfeiler, drei Seiten und ganz oben Maria. Mainz kann Geometrie.', 'Der Mainzer Marktbrunnen ist einer der ältesten Renaissancebrunnen in Deutschland.'],
     fakt: 'Der Mainzer Marktbrunnen gehört zu den ältesten Renaissancebrunnen Deutschlands ⛲',
   },
   'München': {
