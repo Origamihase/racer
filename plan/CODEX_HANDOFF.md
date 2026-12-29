@@ -1,5 +1,19 @@
 # Übergabe für Claude Code
 
+## Einparken, Stauende und Kaufmenü · Lauf 55
+
+[Aufteilung nach der Durchsicht von Lauf 54](https://github.com/Origamihase/racer/issues/541#issuecomment-8177982558) · [Unabhängige Prüfung von #625](https://github.com/Origamihase/racer/pull/625#issuecomment-8178169146)
+
+- [Parklücke #626](https://github.com/Origamihase/racer/pull/626). Lauf 54 hielt den Weg hinter Mini Adam frei. Beim Vorziehen konnte der Tesla noch in einen Lkw fahren. Hinweis und Taste verlangen bis zum Wechsel in R einen freien Weg und weitere 50 cm. Der Fahrer wartet gegebenenfalls und drückt E erneut. Die Einzelheiten stehen im Abschnitt „Vorziehen an der Parklücke“.
+- [Stauende #627](https://github.com/Origamihase/racer/pull/627). Ragt Mini Adam in die Nachbarspur, zählt die Kolonne dort ihn schon als Hintermann. Bisher gab der Vordermann das Warnblinken ab, während der Tesla nur seine eigene Spur prüfte. Die Warnung folgt jetzt derselben Reihe wie die Abstandsprüfung. Links und rechts bei 34 und 45 cm Überstand geprüft, auch mit einem später eintreffenden Hintermann.
+- [Verkehrsprüfung #628](https://github.com/Origamihase/racer/pull/628). Selbst wenn nach der Trennung noch bis zu drei Paare ineinanderstanden, war die Prüfung grün. Jetzt ist schon ein Paar ein Fehler. Die Schwellen für das einzelne Paar bleiben bei über 20 cm quer und über 30 cm längs. Der Test betrifft Fahrzeuge derselben Fahrtrichtung. Die [gedrehten Autos im Gegenverkehr am Brunnen](https://github.com/Origamihase/racer/issues/541#issuecomment-8177993905) folgen als eigener PR in Lauf 56.
+- [Kaufmenü #629](https://github.com/Origamihase/racer/pull/629). Hochkant verdeckte der Untertitel die Auslage. Der Satz steht bei der normalen Warenwahl jetzt unter den Anzeigen oben. Währenddessen pausiert die Lesezeit der Meldung. Fristen verstreichen weiter. Die besonderen Erlebnisse behalten ihre eigenen Texte und ihre Anordnung.
+
+[Freigabe und Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8178255916) · [Prüfung zusammen mit #625](https://github.com/Origamihase/racer/issues/541#issuecomment-8178545968)
+
+- Build, ESLint, 19 Prüfstände und die Klickprobe bestanden. 520 Entscheidungen an der Parklücke und 14.472 Stellungen am Stauende stimmten. Von 27 absichtlich erzeugten Überdeckungen lagen zwölf über beiden Grenzen. Der Prüfstand erkannte alle zwölf und beanstandete keine der übrigen.
+- Im Hochformat bei 320 × 512 mit sechsstelligem Guthaben den Satz nach dem Zeichnen messen. Wenn sich die Höhe des Infofelds ändert, ist der Wert direkt beim Öffnen noch veraltet. Die Nachprüfung im Browser ergab freien Platz über und unter dem Satz.
+
 ## Vorziehen an der Parklücke (#541)
 
 - [Chicago, Ed Debevic’s](https://github.com/Origamihase/racer/issues/541#issuecomment-8170192417). Mit einem anfahrenden Lkw zwei Meter voraus fuhr Mini Adam beim automatischen Vorziehen in dessen Heck. Bisher prüfte die Einparkhilfe nur den Rückweg.
