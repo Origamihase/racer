@@ -294,6 +294,22 @@ export function flimmern(tris, augen, boden = 0) {
 }
 
 /**
+ * Wie oft höchstens dasselbe Dreieck an derselben Stelle liegt, teile wie bei flaechen: { mal, wo }. Liegt ein Schmuckteil
+ * in einer Schleife immer am selben Fleck, statt über jedem Fenster zu sitzen, fällt es sonst keinem Prüfstand auf.
+ */
+export function gestapelt(teile) {
+  const oft = new Map();
+  const aus = { mal: 0, wo: '' };
+  for (const { p } of flaechen(teile)) {
+    const s = p.map((q) => q.map((v) => Math.round(v * 1000)).join()).sort().join('|');
+    const mal = (oft.get(s) ?? 0) + 1;
+    oft.set(s, mal);
+    if (mal > aus.mal) Object.assign(aus, { mal, wo: p[0].map((v) => v.toFixed(1)).join(' / ') });
+  }
+  return aus;
+}
+
+/**
  * Dreiecke ab `ab` m², die ihren eigenen Normalen den Rücken kehren: Das Spiel zeichnet sie nur von der falschen Seite, von
  * außen ist dort ein Loch. teile wie bei flaechen: { m2, wo }.
  */

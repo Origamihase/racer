@@ -1,6 +1,6 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
-// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js und
-// -fronten.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
+// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js, -fronten.js,
+// -gotik.js, -renaissance.js, -terrassen.js, -mauern.js und -metropolen.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
 // jeder „hier“ stehen. An mehreren dieser Bauwerke war Adam nie, dann erinnert die Zeile an etwas Verwandtes: an die Miniatur
@@ -13,6 +13,14 @@ export const BAUWERK_CHAT = {
   'Bad Hersfeld': [
     'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
     'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18
+  ],
+  Basel: [
+    'Den echten EM-Pokal sah Adam 2025 auch in einer Kirche, in der Barfüsserkirche ums Eck 🏆⛪', // lbItN-BYlKE 30:53 bis 32:05
+    'In der Kirche hier gibt\'s eine Bar! 2025 hieß es in Basel: „Ich bezahle euch ein Bier“ 🍺⛪', // lbItN-BYlKE 29:58
+  ],
+  Berlin: [
+    'Am Alex hieß es 2017 dauernd: „Wie spät ist es?“ Da oben hängen doch vier Uhren! 🕰️😂', // LGfQ7_gUVdw 4:21 bis 4:37
+    'Rathausrot! 2017 ums Eck die Idee: „Haare live im Stream färben und dann noch für Spenden“ 💇😂', // LGfQ7_gUVdw 6:14 bis 6:27
   ],
   Birx: [
     'Martin-Luther-Kirche! Luther laut Stream 2017: „Er hämmerte seine Prothesen an die Wand“ 🔨😂', // raFqj8-ygZ0 3:08:07
@@ -48,6 +56,11 @@ export const BAUWERK_CHAT = {
     'Eine Antenne auf dem Dom störte mal die Amateurfunker. Freifunk hat es 2018 live gebeichtet 📡', // aNI0JC6-m9M 1:26:05
     'Am Dom lief Adam 2018 im Regen vorbei. Hier begrüßt die Uni ihre Erstsemester ⛪🎓', // aNI0JC6-m9M 59:41 bis 1:00:30
   ],
+  Hamburg: [
+    'Das Rathaus! 2017 im Stream direkt davor: „1344 erbaut, oder so“. Es ist von 1897 🏛️😂', // AMnB8bdbpdM 1:17:49
+    'Regen in Hamburg 2017: überdacht bis zum Rathaus, und „keiner darf den Boden berühren“ ☔😂', // AMnB8bdbpdM 1:15:17 bis 1:15:23
+    '2017 wollten sie hier „ins Rathaus gehen und ein paar Veranstaltungen stürmen“ 🏛️🏃', // AMnB8bdbpdM 1:13:34
+  ],
   Helsinki: [
     'Sechs Pfeiler! So zählte Adam 2023 in Helsinki nach: „2, 4, 6, ja, ja, das ist es“ 🏛️', // XRwjv__9TuI 34:58
     'Blau! Adam 2023: „In Finnland gehört es zur breiten Tradition, blaue Fenster zu benutzen“ 💙', // XRwjv__9TuI 33:49
@@ -79,6 +92,10 @@ export const BAUWERK_CHAT = {
     'Das Theater! In Braunschweig fragte Adam 2024 ganz oben: „Seid ihr Leute, die beleuchten?“ 🎭', // hTPANuVQmSE 4:04
     'Auf dem Dach steht ein Dichter. In Braunschweig stand 2024 oben im Theater das Catering 🎭🥪', // hTPANuVQmSE 4:06
   ],
+  London: [
+    'Flagge oben! Kassandra 2018 vor London: „Ich verkleide mich als Queen und lauere euch auf.“ 👑', // lwxJ23KDycI 3:30:52 bis 3:30:57
+    'Ein Haus voller Bilder! London 2018, da duckten sich welche, „und jetzt sind sie im Bild“ 🖼️', // u8sHNWmPoNY 48:53 bis 49:01
+  ],
   Malente: [
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
     'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
@@ -88,9 +105,25 @@ export const BAUWERK_CHAT = {
     '43 Glocken im Turm! In Bochum gab\'s 2017 fünf Euro fürs Läuten: „ich brauche beide Hände“ 🔔😂', // iuLY_5R3ZRc 0:27
     'Achtung, Maut! 2017 hieß es: Das Pflaster hier klopften die Römer, zahlbar nur in Gulden 😂', // jxYlIGuXPlo 2:12:09
   ],
+  'New York City': [
+    '2014: „An keinem öffentlichen Ort der Welt spielen mehr Filme als im Central Park“ 🎬', // J9Kf62FNtBQ 2:00
+    'Central Park 2014: Adam macht hier Hallo-Interviews. Man muss dabei nur Hallo sagen 👋😂', // YNwSxj95R34 6:52 bis 6:57
+  ],
   Nürnberg: [
     'Um 12 kommt hier der Kaiser raus, und alle laufen dreimal herum. Haben wir 2018 gelernt ⏰👑', // 15dMc9rcCLo 56:10
     'Die Figuren an der Uhr machen „Nussstulle, Nussstulle“. Steht so in keinem Reiseführer 🔔', // 15dMc9rcCLo 1:02:12
+  ],
+  Oslo: [
+    '2018 kletterte Adam in Gifhorn auf eine Skulptur: „Ja, okay, dann ist es Kunst“ 🗿😂', // hwIbo9D8WAI 3:24:56
+    'So viele Figuren! 2023 bewegte sich eine. Adam: „Das ist doch ein Mensch“ 🗿😳', // Rk8wBt3yK2A 11:42 bis 11:47
+  ],
+  Prag: [
+    'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
+    'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
+  ],
+  'San Francisco': [
+    'Vier Uhren am Turm! Vier Minuten Massage am Pier, und Adam war 2022 „völlig entspannt“ 💆⏰', // DveQdqttqB8 11:21 (vier Minuten) und 12:01
+    'Der Turm ist ganz weiß! Adam 2022: „Alles, was ihr hier seht, … ist kein Schnee“ ❄️😂', // DveQdqttqB8 0:05
   ],
   'Santo Domingo Este': [
     'Ein Leuchtturm für Kolumbus! In Stavanger hieß 2023 ein Bus Columbus, und der fuhr von allein 🚌', // XRwjv__9TuI 1:57:14 bis 1:57:37
@@ -107,6 +140,14 @@ export const BAUWERK_CHAT = {
   Stavanger: [
     'Bitte stecken lassen! Solange die Schwerter im Fels sind, bleibt Skandinavien friedlich ⚔️🕊️', // XRwjv__9TuI 1:59:37
     'Neben den Schwertern gibt\'s jedes Jahr ein Wikingerfest. Hat Adam 2023 vom Guide gelernt ⚔️🛶', // XRwjv__9TuI 2:00:31
+  ],
+  Stockholm: [
+    'Kulturhaus! In Norwegen hieß es 2023 im Stream: „Genau, ihr Kulturbanausen, Leute“ 🎭😂', // XRwjv__9TuI 1:43:29
+    'Alle dürfen rein! In einer Kneipe hier waren 2023 „Kinderwagen, Kinder und Hunde“ tabu 🐕', // XRwjv__9TuI 17:01
+  ],
+  Valletta: [
+    'So hieß es 2018 im Stream: „Der Eingang von Valletta ist hier hinter diesem Brunnen“ ⛲🚪', // XuR-yL3Ily0 4:01:55
+    'Valletta 2018: „Der Eingang? Das Ding hat einen Eingang.“ Ja, und was für einen! 🚪😂', // XuR-yL3Ily0 4:01:53
   ],
   Vatikanstadt: [
     '140 Heilige auf dem Dach! Adam 2022: „Chat, wer ist das da oben?“ Such dir einen aus 🗿😂', // b2Pq4dgkSMg 1:12
