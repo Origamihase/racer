@@ -58,6 +58,12 @@ function fahrt(view, kind, hz, versatz, eng = false) {
   const letzter = wagen(80, 'lkw');
   function fahre(s, tempo, x = 9) {
     Object.assign(P, { x, s, speed: tempo, v: tempo });
+    const ziel = tr.strasse.rangierHalt(P);
+    if (ziel !== null) assert(Number.isFinite(ziel.s) && Number.isFinite(ziel.speed), name + ' Bremsziel ohne Ort oder Tempo');
+    if (tr.strasse.ladeHalt !== null) {
+      assert.equal(ziel.s, tr.strasse.ladeHalt);
+      assert.equal(ziel.speed, 0, name + ' Haltepunkt zieht mit');
+    }
     t += dt;
     const ev = tr.update(dt, t, P, env);
     assert(!ev.some((e) => e.type === 'crash'), name + ' Rempler');

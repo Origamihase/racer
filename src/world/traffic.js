@@ -25,6 +25,7 @@ import { planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models
 import { ROAD } from '../textures.js';
 import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
+import { parkGrenze } from './xxl/parkfahrt.js';
 import { clamp, lerp, rand, chance, smoothstep } from '../util.js';
 import { BAU, BAU_LEN, bakenBetween, bauShift, bauShiftRate, bauLeftLogical } from './baustelle-plan.js';
 import { zufall, mitZufall } from '../zufall.js';
@@ -38,6 +39,7 @@ import { KMH, FAHRER, fahrerFuer, vmaxVon, freieFahrt, beschleunigung, vorSpiele
 const VERKEHR = zufall('verkehr');
 const BAU_ZUFALL = zufall('fahrzeugbau');
 const WURF = () => VERKEHR.random();
+const KONTAKT = { quer: 0.08, laengs: 0.05 }; // Toleranz der Karosserien in Metern
 
 // Wunschtempo je Spur (km/h, links → rechts): Damit wird gewürfelt, wer wo beginnt. Danach sucht sich jeder Fahrer
 // seine Spur selbst – wer schneller will, überholt links, wer frei fahren kann, fährt rechts.
@@ -494,6 +496,15 @@ export class Traffic {
     this.cars = weiter;
   }
 
+  /** Steht schon jemand im Rückweg zur Parklücke? Wer noch rollt, braucht ein Bild und den Bremsweg. */
+  parkwegVersperrt(p, b) {
+    return this.cars.some((c) => {
+      if (!c.weg || c.s >= p.s) return false;
+      const bug = c.s + c.len / 2 + c.speed / 15 + c.speed ** 2 / (2 * FAHRER.sicher);
+      return bug > parkGrenze(b, p, c.x + c.w / 2 - KONTAKT.quer) + KONTAKT.laengs;
+    });
+  }
+
   /** Ist jemand auf unserer Straße unterwegs (weg)? */
   unterwegs() {
     return this.cars.some((c) => c.weg);
@@ -795,7 +806,7 @@ export class Traffic {
       const ds = c.s - player.s;
       const latOverlap = (c.w + player.w) / 2 - dx;
       const lonOverlap = (c.len + player.len) / 2 - Math.abs(ds);
-      if (latOverlap > 0.08 && lonOverlap > 0.05) {
+      if (latOverlap > KONTAKT.quer && lonOverlap > KONTAKT.laengs) {
         if (this.schont(c, player, ds, latOverlap)) {
           // KI würde auffahren: zurücksetzen statt Unfall (fair bleiben)
           c.s = player.s - (c.len + player.len) / 2 - 0.4;
@@ -1386,8 +1397,11 @@ export class Traffic {
       // Nicht mit vorziehen, wenn Mini Adam gleich rückwärts in die Lücke fährt. Wer schon
       // näher steht, wartet dort. Für den zusätzlichen Platz höchstens mit FAHRER.sicher bremsen.
       if (c.s < this.P.s) {
-        const frei = this.strasse.rangierHalt(this.P) - c.s - c.len / 2;
-        if (frei < Infinity) acc = Math.min(acc, Math.max(-FAHRER.sicher, beschleunigung(f, v, v0, frei, Math.max(0, this.P.speed), 0, f.T * Tn)));
+        const halt = this.strasse.rangierHalt(this.P);
+        if (halt) {
+          const frei = halt.s - c.s - c.len / 2;
+          acc = Math.min(acc, Math.max(-FAHRER.sicher, beschleunigung(f, v, v0, frei, halt.speed, 0, f.T * Tn)));
+        }
       }
     }
     // (angehalten von der Polizei: game.js arrest)

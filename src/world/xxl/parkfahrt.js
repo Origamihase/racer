@@ -10,6 +10,16 @@ const R = 12; // Mit diesem Radius bleibt auch die ausschwenkende Front auf unse
 /** Mitte des Wagens nach dem Einparken, noch im voll geöffneten Stück des Bordsteins. */
 export const parkZiel = (b) => b.s1 - BUCHT.raus - 5;
 
+/** Wie weit der Bug des Hintermanns vor darf. rechts ist seine rechte Kante samt Toleranz.
+ * Im letzten Bogen fährt die Wagenmitte auf einem Kreis mit Radius² = R² + rear². Beim letzten
+ * seitlichen Überlappen fehlen ihr noch d Meter quer zum Ziel. Wie weit steht das Heck da vorn?
+ * Für Wagen weit links rechnen wir höchstens mit dem halben Spurversatz. */
+export function parkGrenze(b, p, rechts) {
+  const d = Math.min((BUCHT.x - SPUR) / 2, Math.max(0, BUCHT.x - p.w / 2 - rechts));
+  const vor = Math.sqrt(CHARGE.rear ** 2 + d * (2 * R - d)) - CHARGE.rear;
+  return parkZiel(b) + vor - p.len / 2;
+}
+
 /**
  * b und s in Metern der Fahrt. Das Vorrollen bringt den Wagen auf die Höhe des vorderen Autos.
  * Die letzten Meter vor der Bucht gehören dem Einschlagen. Beim Ausparken fährt er den Weg zurück.

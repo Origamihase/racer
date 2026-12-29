@@ -117,11 +117,13 @@ export class UnsereStrasse {
 
   /**
    * Bis hierhin muss der Hintermann Platz lassen, wenn Mini Adam an der Parklücke langsam wird.
+   * Wie bei einem Vordermann: Position und Tempo, sonst null. Während des Einparkens steht
+   * der Haltepunkt fest, selbst wenn Mini Adam gerade vorzieht.
    * Beim Vorziehen fährt er mitunter über die Lücke hinaus. Bis zum Ende der Szene hält ihn
    * world.hold im Ort, und die freie Strecke fürs Zurücksetzen bleibt dieselbe.
    */
   rangierHalt(P) {
-    if (this.ladeHalt !== null) return this.ladeHalt;
+    if (this.ladeHalt !== null) return { s: this.ladeHalt, speed: 0 };
     const sec = this.abschnitt(P.s);
     if (sec && !sec.charged && !sec.start && P.speed < 12) {
       const post = sec.kind === 'park' ? PARK : sec.postS !== undefined ? sec.postAt || POST : null;
@@ -132,20 +134,20 @@ export class UnsereStrasse {
         // muss der Hintermann weiterrollen.
         const bis = ladeGrenze(post.u, linksBucht(sec), P);
         const platz = Math.min(36, Math.max(0, u - bis + 20)) * 0.38;
-        return P.s - P.len / 2 - platz * (1 - smoothstep(6, 12, P.speed));
+        return { s: P.s - P.len / 2 - platz * (1 - smoothstep(6, 12, P.speed)), speed: Math.max(0, P.speed) };
       }
     }
     const b = buchtOf(sec);
-    if (!b || P.s < b.s0) return Infinity;
+    if (!b || P.s < b.s0) return null;
     const ziel = parkZiel(b);
     const halt = this.xxl.arrival?.held;
-    if (halt?.sec === sec && halt.s >= b.s0 && halt.s <= b.s1 + P.len) return ziel - P.len / 2;
+    if (halt?.sec === sec && halt.s >= b.s0 && halt.s <= b.s1 + P.len) return { s: ziel - P.len / 2, speed: 0 };
     // Bei langsamer Fahrt den Abstand allmählich vergrößern. Fährt er ohne Halt weiter, rollt auch
     // der Hintermann weiter. Eine Wagenlänge darüber hinaus noch Platz zum Korrigieren lassen.
-    if (P.s > b.s1 + P.len || P.speed >= 30 / 3.6) return Infinity;
+    if (P.s > b.s1 + P.len || P.speed >= 30 / 3.6) return null;
     const anteil = Math.min(1, (P.s - b.s0) / (b.s1 - b.s0));
     const platz = (b.s1 - ziel) * anteil * (1 - smoothstep(4, 30 / 3.6, P.speed));
-    return P.s - P.len / 2 - platz;
+    return { s: P.s - P.len / 2 - platz, speed: Math.max(0, P.speed) };
   }
 
   /**

@@ -195,6 +195,7 @@ export class Marktkauf {
     this.zuletzt = new Map(); // wann jeder Satz des Studios zuletzt dran war
     this.bereit = false;
     this.nebenLuecke = false;
+    this.zuEng = null;
     this.hintT = -99;
     this.seit = 0; // seit wann er neben der Lücke steht und einparken könnte
     this.n = Math.floor(this.rnd() * 1000) + 200;
@@ -246,9 +247,15 @@ export class Marktkauf {
     return b && p.s >= b.s0 && p.s <= b.s1 ? { sec, b } : null;
   }
 
+  // Erst an der Lücke prüfen. Vorher ist der Hintermann noch am Bremsen.
+  versperrt(o) {
+    const { traffic, player } = this.g;
+    return player.s >= o.b.s0 && traffic?.parkwegVersperrt?.(player, o.b);
+  }
+
   press() {
     const o = this.offer();
-    return o && this.start(o);
+    return o && !this.versperrt(o) ? this.start(o) : null;
   }
 
   /**
@@ -294,17 +301,22 @@ export class Marktkauf {
     const hier = this.offer();
     const o = hier || (this.free() ? this.ahead() : null);
     const genug = o && this.kannHin(o.sec);
-    const bereit = !!hier && !!genug;
+    const eng = hier && genug && this.versperrt(hier) ? hier.sec : null;
+    const bereit = !!hier && !!genug && !eng;
     // Beim letzten Stück Bremsweg darf ein zu früher Druck keinen Ladestopp bestellen.
     const neben = !!hier || !!(o && o.d <= 0 && g.player.s <= o.b.s1);
     if (neben && !this.nebenLuecke) g.ui.dropKey('ladestopp');
     this.nebenLuecke = neben;
-    if (bereit && (!this.bereit || g.t - this.hintT >= PARK.remind)) {
+    if (eng && eng !== this.zuEng) {
+      this.tipped.add(eng);
+      g.ui.toast('Zu wenig Platz zum Zurücksetzen.', 'bad', 'marktkauf');
+    } else if (bereit && (!this.bereit || g.t - this.hintT >= PARK.remind)) {
       this.hintT = g.t;
       this.tipped.add(o.sec);
       const taste = g.touchUI ? '„Einparken“ antippen' : hinweisTaste('einparken', g.device);
       g.ui.toast(fillTemplate(KAUF_TEXT.taste, { wo: nameVon(this.laden(o.sec)), taste }), 'info', 'marktkauf', null, FRIST.jetzt);
-    } else if (!bereit && this.bereit) g.ui.dropKey('marktkauf');
+    } else if (!bereit && !eng && (this.bereit || this.zuEng)) g.ui.dropKey('marktkauf');
+    this.zuEng = eng;
     this.bereit = bereit;
     // Ohne Angebot gibt es keinen Knopf. Den Grund schon beim Anhalten nennen.
     if (hier && !genug && !this.arm.has(hier.sec)) {
@@ -327,7 +339,7 @@ export class Marktkauf {
     const { player } = this.g;
     const v = Math.abs(player.speed);
     const o = this.free() && player.x <= PARK.rechts ? this.ahead(clamp(v * STIMME.sek, STIMME.ab, STIMME.bis)) : null;
-    if (!o || this.gesprochen.has(o.sec) || !this.kannHin(o.sec) || !this.laut(o.sec)) return null;
+    if (!o || this.gesprochen.has(o.sec) || !this.kannHin(o.sec) || !this.laut(o.sec) || this.versperrt(o)) return null;
     return o.d >= v * STIMME.reicht || v * 3.6 < PARK.kmh ? o.sec : null;
   }
 
@@ -342,7 +354,7 @@ export class Marktkauf {
     const v = Math.abs(player.speed);
     const inSpur = player.x >= PARK.links && player.x <= PARK.rechts;
     const o = this.free() && inSpur ? this.ahead(v * LOTSE.frei + LOTSE.nah) : null;
-    if (!o || !this.gesprochen.has(o.sec) || !this.kannHin(o.sec)) return null;
+    if (!o || !this.gesprochen.has(o.sec) || !this.kannHin(o.sec) || this.versperrt(o)) return null;
     if (this.bereit) return { sec: o.sec, was: this.g.t - this.seit >= LOTSE.steht ? 'steht' : 'gleich' };
     const nah = v < LOTSE.v && o.d > 0 && o.d <= v * LOTSE.sek + LOTSE.nah;
     const haelt = player.s + v * LOTSE.worte + v ** 2 / (2 * LOTSE.brems) <= o.b.s1;
@@ -424,6 +436,7 @@ export class Marktkauf {
     if (g.save) g.save.kannEinparken = true;
     this.run = { sec, b, laden, what: null, szene: null, inhalt: null, gegen: false, preis: null, gefragt: null, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, still: 0, geparkt: false, bezahlt: 0, chatT: Infinity, vor: null, zeilen: 0, zuschauer: 0, ...mehr };
     this.bereit = this.nebenLuecke = false;
+    this.zuEng = null;
     this.tipped.add(sec);
     const p = g.player;
     p.ctrl?.reset();
