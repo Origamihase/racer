@@ -54,6 +54,7 @@ Offen bleibt das [Vorrollen bei einem Wagen vor Mini Adam](https://github.com/Or
 - Beim Bremsen berücksichtigen die Fahrer auch die äußerste Ecke des eigenen Wagens. In 3.168 Begegnungen mit stehendem Tesla kam jeder nach der Freigabe vorbei. Bei mittiger Stellung musste keiner der 1.056 Fahrer anhalten.
 - `gegenbogen-test` prüft zwei Zusammenstöße und eine knappe Vorbeifahrt bei 20, 30, 60 und 120 Hz, Halt und Weiterfahrt von Wohnmobil und Transporter sowie die Geradeausfahrt in Hanau, Aachen und Amsterdam. Ein zusätzlicher Vergleich von 2.448 Geradeausfahrten blieb ohne Rempler.
 - Die Prüfung nimmt den Grundriss alle 10 cm oder feiner ab. Sie bildet die Karosserie auf 55 cm Höhe ab, einzelne Spiegelkontakte bleiben außen vor.
+- Beim Nachtesten von #638 übernahm der Tesla beim Trennen ohne Wertung in acht von 1.600 Anfahrten für einen Schritt das negative Tempo des Gegenverkehrs. In D bleibt der Wagen jetzt auch in der Schonfrist und im Abspann bei null. Der Prüfstand fährt die Begegnung mit 40 km/h in beiden Fällen nach.
 
 ## Gassen und Haltestellen · Lauf 53
 

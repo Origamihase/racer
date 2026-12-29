@@ -6,6 +6,7 @@ import { OBB } from 'three/addons/math/OBB.js';
 import { THREE, G } from './lib/xxlwelt.mjs';
 import { Trip } from '../src/game/trip.js';
 import { Player } from '../src/game/player.js';
+import { ABSPANN_STOP, gegenRempler } from '../src/game/game.js';
 import { hashString, mulberry32 } from '../src/util.js';
 import { zufallKeim } from '../src/zufall.js';
 import { Gegenverkehr } from '../src/world/xxl/gegenverkehr.js';
@@ -45,10 +46,10 @@ function start({ t, q }, ab, x, kmh, keim, fest) {
   const make = (k) => ({ group: new THREE.Group(), length: CAR_TYPES[k].L, width: 2 * CAR_TYPES[k].half + 0.12 });
   const g = new Gegenverkehr(null, { make, rnd });
   const lim = {}, sh = t.shears();
-  function schritt(dt, steer) {
+  function schritt(dt, steer, abspann = false) {
     limitsFor(t, lim, null);
     p.setLimits(lim);
-    p.update(dt, { steer, brake: 0, throttle: 0 }, { wet: 0, reverse: true });
+    p.update(dt, abspann ? ABSPANN_STOP : { steer, brake: 0, throttle: 0 }, { wet: 0, reverse: !abspann });
     t.update(p.s, p.x, p.speed);
     return g.update(dt, t, p, sh);
   }
@@ -96,6 +97,32 @@ for (const hz of [20, 30, 60, 120]) {
   lenken(226, 2, hz, true);
   lenken(228, 2, hz, false);
 }
+
+// Die gerundeten Wagen berühren sich hier erst, wenn ihre Rechtecke sich schon zwei
+// Schritte in Längsrichtung überdecken. Auch ohne Wertung muss das Tempo in D auf null.
+function ohneSchaden(ende) {
+  const { g, p, schritt } = start(hanau, 221, 9, 40, 17, true);
+  const spiel = { onCrash: (e) => assert.equal(p.collide(e), false) };
+  for (let i = 0; i < 30 * 60; i++) {
+    const ab = p.s - hanau.q.s;
+    const abspann = ende && ab > 20.3;
+    if (!ende && ab > 18 && !p.cooldown) p.cooldown = 1.6;
+    const ev = schritt(1 / 60, ab > -3 ? -1 : 0, abspann);
+    if (!ev.length) continue;
+    assert(abspann || p.cooldown > 0);
+    assert(ev[0].car.speed < 0 && !ev[0].headOn);
+    gegenRempler(spiel, p, ev, !abspann);
+    assert.equal(ev[0].zone, 'front');
+    assert.equal(p.gear, 'D');
+    assert.equal(p.speed, 0, ende ? 'Tempo im Abspann' : 'Tempo in der Schonfrist');
+    assert.equal(p.hits, 0);
+    assert(!schneidet(p, g.cars[0]));
+    return;
+  }
+  assert.fail('Kein Zusammenstoß ohne Wertung');
+}
+ohneSchaden(false);
+ohneSchaden(true);
 
 // Am äußeren Rand der Gegenspur ragt das Heck der langen Wagen in den stehenden
 // Tesla. Warten, bis der Spieler Platz macht, dann muss der Entgegenkommende weiter.
