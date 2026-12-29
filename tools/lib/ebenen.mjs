@@ -100,10 +100,12 @@ export function blick(tris, o, ziel, fov, w) {
   const loch = new Uint8Array(w * w);
   const gross = (540 / Math.tan(Math.PI / 6) / S) ** 2;
   for (let k = 0; k < w * w; k++) {
+    // Oberhalb des Bodens kann ein leerer Bildpunkt zu keiner der drei Prüfungen beitragen.
+    if (vorn[k] === 0 && rueck[k] === 0 && o[1] > 0) continue;
     const dx = ((k % w) + 0.5 - w / 2) / S;
     const dy = (w / 2 - Math.floor(k / w) - 0.5) / S;
-    const d = [0, 1, 2].map((j) => fw[j] + dx * r[j] + dy * up[j]);
-    const boden = d[1] < 0 ? -d[1] / o[1] : 0;
+    const y = fw[1] + dx * r[1] + dy * up[1];
+    const boden = y < 0 ? -y / o[1] : 0;
     if (Math.max(vorn[k], rueck[k]) > boden) out.flaeche += gross;
     if (rueck[k] > boden && 1 / Math.max(vorn[k], boden, 1e-9) - 1 / rueck[k] > 0.05) {
       out.hohl += gross;
@@ -112,6 +114,7 @@ export function blick(tris, o, ziel, fov, w) {
     if (wer2[k] < 0 || vorn[k] <= boden || rueck[k] > vorn[k]) continue;
     const [a, b] = [tris[wer[k]], tris[wer2[k]]];
     if ((a.g === 2) !== (b.g === 2) || dot(a.n, b.n) < 0.9995) continue;
+    const d = [0, 1, 2].map((j) => fw[j] + dx * r[j] + dy * up[j]);
     const q = o.map((v, j) => v + d[j] / vorn[k]);
     if (Math.abs(dot(b.n, sub(q, b.p[0]))) > 0.0003) continue;
     const [fa, fb] = [farbe(a, q), farbe(b, q)];

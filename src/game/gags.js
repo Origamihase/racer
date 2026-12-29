@@ -18,6 +18,7 @@ import { places } from '../map/graph.js';
 import { STREET, isModellstadt } from '../world/kit/layout.js';
 import { ModellstadtChat } from './modellstadtchat.js';
 import { Schilderjagd } from './schilderjagd.js';
+import { istZeit } from './festzeit.js';
 import { LaFamila } from './lafamila.js';
 
 // Beim Halt vor einem Laden und beim Einparken am Platz gilt dieselbe Temperatur
@@ -94,6 +95,8 @@ export const MITLEID = { stand: 1.5, kmh: 1, reach: 9, gap: 45, szene: 15, bilan
 export const MYSTERY = { first: [240, 420], every: [480, 840], wait: 10, retry: 1, shake: 1.6, witz: 0.6, read: 2.4, show: 5.5 };
 
 const FUNDE = zufall('fundstuecke');
+/** Weihnachtskugel und Adventskalender liegen nur im Advent im Paket (data-funde.js zeit). */
+const jetzt = (e) => istZeit(e.zeit);
 /** Der Weihnachtsmarkt unter den Läden (data-funde.js LAEDEN): kein Baustein, sondern der ganze Brunnenplatz. */
 export const MARKT = 'weihnachtsmarkt';
 /** Eine Ortsdurchfahrt unter denen, in denen er schon eingekauft hat (mitleid.towns). */
@@ -425,7 +428,7 @@ export class StreamGags {
     // abgeholt: in einer Folge am Ort der Packstation; gemeldet, sobald die Folge vorbei ist
     if (P.pack && g.tv && g.tv.place === P.pack.place) P.picked = true;
     if (P.picked && !g.tv) {
-      const drin = this.fund.paket();
+      const drin = this.fund.paket(jetzt);
       this.james(fillTemplate(G.abgeholt, { stadt: P.pack.name, inhalt: drin.t }));
       // erst der Jubel, dann sagt jemand etwas zu genau diesem Geschenk
       let t = 0;
@@ -653,7 +656,7 @@ export class StreamGags {
     this.boxes++;
     const M = GAGS.mystery;
     const name = this.name();
-    const drin = this.fund.box();
+    const drin = this.fund.box(jetzt);
     // wer sie schenkt, sagt James im Chat, und der Chat fiebert mit; dann wird ausgepackt
     this.james(fillTemplate(M.james, { name }));
     const hype = this.pick(M.chat);

@@ -90,6 +90,8 @@ const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, schnee = 0, oben = n[1], 
     cwWeiss: weiss,
     cwSchneeflecken: () => flecken({ vCwSchnee: schnee, vCwGerade: ort, uSchneeWeg: 0, uCloudTex: () => karte }),
     cwSteine: (f) => f, // (Ziegel und Backsteine: steine-test)
+    uLaub: [1, 1, 1], // (Sommer; das junge Laub und die Wiesen übers Jahr: licht-test)
+    uWiese: [1, 1, 1, 0],
     vCwOrt: steht ? ort : [0, 0, 0],
     dFdx: () => a.map((v) => (steht ? v * 1e-3 : 0)),
     dFdy: () => b.map((v) => (steht ? v * 1e-3 : 0)),
@@ -285,8 +287,9 @@ for (const fern of [false, true]) {
 }
 const laubig = (d) => gruenlich(d.c) && (d.w === 1 || Math.abs(d.w - NADEL) < 1e-6);
 {
+  // (die Bausteine einer nach dem anderen: Alle Dreiecke auf einmal im Speicher waren über 2 GB, 29.12.2026)
   const von = [['decid', nah('decid')], ['conifer', nah('conifer')], ['bush', nah('bush')]];
-  for (const [kit, liste] of [[strasse, strasse.list()], [stadt, stadt.list()], [brunnen, brunnen.list()]]) for (const name of liste) von.push([name, stueck(kit, name)]);
+  for (const [kit, liste] of [[strasse, strasse.list()], [stadt, stadt.list()], [brunnen, brunnen.list()]]) for (const name of liste) von.push([name, () => stueck(kit, name)]);
   // Auf der Kippe steht eine Fläche, wenn ein Hauch (0,1 %) mehr oder weniger Neigung das Muster umschaltet
   const seite = new Map();
   const kippt = (d) => {
@@ -300,7 +303,7 @@ const laubig = (d) => gruenlich(d.c) && (d.w === 1 || Math.abs(d.w - NADEL) < 1e
   };
   let [alle, kippe] = [0, 0];
   const wo = new Map();
-  for (const [name, tris] of von) for (const d of tris) {
+  for (const [name, tris] of von) for (const d of typeof tris === 'function' ? tris() : tris) {
     if (!laubig(d)) continue;
     alle++;
     if (!kippt(d)) continue;

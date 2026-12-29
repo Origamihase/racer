@@ -1,11 +1,13 @@
-// Der Stand mit den Glückskeksen in Speyer (kit/kekse.js), soweit er sich bewegt: drei Gäste (ein Fan, ein Herr ohne Brille, eine Frau mit
-// Hund), der Keks, der gerade verteilt wird, die Zettel daraus und was Mini Adam wegräumt. Alles steht im Rahmen des Stands (Ursprung in der
-// Mitte der Grundfläche auf dem Platz). Gespielt wird es von scenes/kekse.js, sonst warten die drei am Stand, und der Fan winkt dem Wagen.
+// Der Stand mit den Glückskeksen in Speyer (kit/kekse.js), soweit er sich bewegt: vier Gäste (ein Fan, Mrmanno86, ein Herr ohne Brille, eine
+// Frau mit Hund), der Keks, der gerade verteilt wird, die Zettel daraus und was Mini Adam wegräumt. Alles steht im Rahmen des Stands (Ursprung in der
+// Mitte der Grundfläche auf dem Platz). Gespielt wird es von scenes/kekse.js, sonst warten die vier am Stand, und der Fan winkt dem Wagen.
 import * as THREE from 'three';
 import { STREET } from '../kit/layout.js';
 import { Bau, PAL, compose, mix } from '../kit/citycore.js';
-import { KEKS_FARBEN as C, THEKE, keks, kiste, streifen } from '../kit/kekse.js';
+import { KEKS_FARBEN as C, THEKE, keks, kiste, schnurUmKeks, streifen } from '../kit/kekse.js';
 import { ZETTEL } from '../../data-erlebnis-kekse.js';
+import { KEKSGAST } from '../../data-discord.js';
+import { leuchtschrift, zeilenbreite } from '../kit/leuchtschrift.js';
 import { einzelnerRaten } from '../kit/leben.js';
 import { kleide } from '../kit/garderobe.js';
 import { koerper } from '../kit/figur.js';
@@ -13,11 +15,13 @@ import * as HA from '../kit/haltung.js';
 import { clamp, ohneWurf } from '../../util.js';
 
 /** Wo sie außerhalb der Szene stehen: { x, z, ry } auf dem Platz. */
-export const PLATZ_LEUTE = { keksfan: [0.12, -0.42, -0.35], keksfrau: [1.12, -0.5, -0.5], keksherr: [-2.72, 0.42, 1.9] };
+export const PLATZ_LEUTE = { keksfan: [0.12, -0.42, -0.35], keksfrau: [1.12, -0.5, -0.5], keksherr: [-2.72, 0.42, 1.9], mrmanno: [2.08, 0.28, -1.15] };
 /** Die Kiste auf der Theke: Ort ihres Bodens, Drehung. */
 export const KISTE_ORT = [-1.5, THEKE.h, THEKE.z - 0.02, 0.1];
 /** So breit sind der Keks und der Karton (m). */
 export const KEKS = 0.2;
+/** So hoch über seinen Spitzen ist der Knick: Hier hängt das Namensschild. */
+export const KNICK = schnurUmKeks(KEKS)[0][1];
 export const KARTON = { w: 0.62, h: 0.5, d: 0.46 };
 export const KRUEMEL = 14;
 
@@ -43,6 +47,23 @@ const SACHEN = {
     F.box(0, -0.068, 0.0062, 0.066, 0.136, 0.0006, C.schwarz, { skip: 'k' });
     L.box(0, -0.066, 0.0068, 0.062, 0.132, 0.0004, mix(PAL.signBlue, C.papier, 0.35), { skip: 'k', flat: true });
     F.box(-0.02, 0.045, -0.0075, 0.022, 0.022, 0.003, C.metall);
+  },
+  // das Namensschild an einem Keks: Es hängt an einer Schnur, sein Ursprung ist oben im Knick des Kekses
+  anhaenger(b) {
+    const { F } = b;
+    const [w, h, oben] = [0.3, 0.078, 0.14];
+    for (const s of [-1, 1]) F.rod([s * 0.003, 0.004, 0], [s * 0.035, -oben - 0.008, 0], 0.0028, C.linie, { seg: 6 });
+    F.extrude([[-w / 2, -oben - h], [w / 2, -oben - h], [w / 2, -oben - 0.018], [w / 2 - 0.018, -oben], [-w / 2 + 0.018, -oben], [-w / 2, -oben - 0.018]], -0.0025, 0.0025, C.papier, { caps: 'fb' });
+    const groesse = Math.min(0.042, (w - 0.036) / zeilenbreite(KEKSGAST.name, 1));
+    for (const seite of [0, Math.PI]) b.xf([0, 0, 0], [0, seite, 0], 1, () => leuchtschrift(b, KEKSGAST.name, 0, -oben - h / 2 - groesse / 2, 0.0032, groesse, C.schrift, { teil: F, dick: 0.085 }));
+  },
+  // … und so ist die Schnur um den ganzen Keks gelegt (dieselbe Mitte)
+  schlinge({ F }) {
+    const lauf = schnurUmKeks(KEKS).map(([x, y, z]) => [x, y - KNICK, z]);
+    for (const [i, p] of lauf.entries()) {
+      F.rod(p, lauf[(i + 1) % lauf.length], 0.0028, C.linie, { seg: 6 });
+      F.ball(...p, 0.0028, C.linie, { ws: 6, hs: 4 });
+    }
   },
   // ein Keks für Hunde: ein Knochen
   knochen({ F }) {
@@ -71,8 +92,11 @@ function* leute(core) {
   farbe(herr, { oben: mix(PAL.stone, PAL.fir, 0.45), zweit: C.creme, hose: mix(PAL.granite, PAL.darkMetal, 0.4), schuh: PAL.timber, haar: mix(PAL.granite, C.papier, 0.55) });
   const frau = Object.assign(ohne(kleide('frau', 37, 12), WEG), { oben: 'mantel', unten: 'hose', schuh: 'stiefel', haar: 'bob', statur: 0.95, gross: 1, hund: 'terrier' });
   farbe(frau, { oben: PAL.red, zweit: C.creme, hose: PAL.marine, schuh: PAL.timber, haar: mix(PAL.trunk, PAL.darkMetal, 0.3), fell: PAL.chalk, fell2: PAL.trunk, band: PAL.signBlue });
+  // (die Mütze ist dunkelblau: Auf seinem zweiten Zettel steht „schwarz“)
+  const manno = Object.assign(ohne(kleide('mann', 57, 12), WEG), { oben: 'jacke', unten: 'hose', schuh: 'stiefel', haar: 'kurz', hut: 'muetze', bommel: false, statur: 1.02, gross: 1 });
+  farbe(manno, { oben: mix(PAL.orange, PAL.hay, 0.35), zweit: C.papier, hose: mix(PAL.granite, PAL.darkMetal, 0.5), schuh: PAL.timber, haar: mix(PAL.trunk, PAL.darkMetal, 0.2), hut: mix(PAL.marine, PAL.darkMetal, 0.5), hut2: mix(PAL.marine, PAL.darkMetal, 0.3) });
   const L = {};
-  for (const [name, look] of [['keksfan', fan], ['keksherr', herr], ['keksfrau', frau]]) {
+  for (const [name, look] of [['keksfan', fan], ['keksherr', herr], ['keksfrau', frau], ['mrmanno', manno]]) {
     L[name] = { fig: yield* einzelnerRaten(core, look), K: koerper(look), look };
     L[name].fig.name = name;
   }
@@ -80,7 +104,7 @@ function* leute(core) {
 }
 
 /**
- * Baut alles in Teilen für den Stand bei haus (plan.markt.huetten[0]): { group, leute – { keksfan, keksherr, keksfrau }: je { fig, K,
+ * Baut alles in Teilen für den Stand bei haus (plan.markt.huetten[0]): { group, leute – { keksfan, keksherr, keksfrau, mrmanno }: je { fig, K,
  * wo([x, z, ry]) – dorthin, spiele(fn) – fn(h, t) stellt die Haltung, da – zu sehen }, sachen – { Name: Ding, zettel: { Name: Streifen },
  * kruemel: […], blitz }, ruhe() – alles wie vor dem Besuch, spielt(an), probe() – einmal alles zeigen, update(t, u des Wagens), dispose }.
  */
@@ -125,7 +149,7 @@ function bauen(haus, L, teil, sachen, zettel) {
   });
   sachen.zettel = zettel;
   const { kiste: voll, leer } = sachen;
-  const lose = [sachen.keks, sachen.haelfte1, sachen.haelfte2, sachen.brett, sachen.handy, sachen.knochen, sachen.karton, sachen.blitz, leer, ...sachen.kruemel, ...Object.values(zettel)];
+  const lose = [sachen.keks, sachen.haelfte1, sachen.haelfte2, sachen.brett, sachen.handy, sachen.knochen, sachen.anhaenger, sachen.schlinge, sachen.karton, sachen.blitz, leer, ...sachen.kruemel, ...Object.values(zettel)];
   const [kx, ky, kz, kr] = KISTE_ORT;
   for (const o of [voll, leer]) {
     o.position.set(kx, ky, kz);

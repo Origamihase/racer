@@ -4,7 +4,7 @@
 // und bläulich. Und im Regen ist alles, wie es war: Ab Bewölkung FAIR_END gilt Wert für Wert das frühere Licht.
 import { LIGHT, FAIR_END, worldLight, linear } from '../src/world/light.js';
 import * as THREE from 'three';
-import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, FIGUR, STANDBILD, NADEL, RINDE, REETDACH, KUPPEL, STOFFDACH, BACKSTEIN, BRUCHSTEIN, QUADER, GROSS, ECKE, rundmauer, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
+import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, FIGUR, STANDBILD, NADEL, RINDE, HANG, WIESE, REETDACH, KUPPEL, STOFFDACH, BACKSTEIN, BRUCHSTEIN, QUADER, GROSS, ECKE, rundmauer, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
 import { rechner } from './lib/glsl.mjs';
 import { FarShadow, FAR, FAR_LAYER } from '../src/world/farshadow.js';
 import { readFileSync } from 'node:fs';
@@ -508,7 +508,7 @@ for (const art of ['an', 'aus', 'warm']) {
   {
     const F = b.fragmentShader;
     const von = F.indexOf('vec3 cwFlaeche = ');
-    const struktur = von > 0 && rechner(`float k() { ${F.slice(von, F.indexOf('diffuseColor.rgb *=', von))} return maserung; }`, 'k');
+    const struktur = von > 0 && rechner(`float k() { ${F.slice(von, F.indexOf('vec3 cwNatur = ', von))} return maserung; }`, 'k');
     // (eine Wand liest das Korn, den zweiten Kanal; der Rest der Karte ist hier ganz hell)
     const auf = (x, y, hell) => struktur({ vCw: [0, 3, 1], diffuseColor: [0.6, 0.6, 0.6], vCwOrt: [3.2, 1.1, 7.4], uCloudTex: () => [1, hell, 1, 1], dFdx: () => x, dFdy: () => y });
     ok(struktur && [[[0.01, 0, 0], [0, 0.01, 0]], [[0, 0, -2], [0, 3, 0]], [[1e-4, 2e-4, 0], [0, 1e-4, 1e-4]]].every(([x, y]) => Math.abs(auf(x, y, 0.8) - 0.3) < 1e-6 && Math.abs(auf(x, y, 0.2) + 0.3) < 1e-6), 'die Struktur der Flächen kommt nicht aus ihrem Bild');
@@ -525,6 +525,23 @@ for (const art of ['an', 'aus', 'warm']) {
     ok(blatt && [true, NADEL, 0.94, 0.86, 0.5].every((w) => Math.abs(an(w, laub) - Number(w)) < 1e-6) && an(true, rinde) === 0 && an(RINDE, rinde) === 0, 'Laub hat keine Blätter, oder seine Rinde hat welche');
     ok(blatt && [laub, patina].every((c) => an(STANDBILD, c) === 0 && an(FIGUR, c, 0) === 0 && an(false, c) === 0), 'Standbilder aus Bronze und Leute in Grün sehen aus wie Büsche');
     ok(STANDBILD > 0.95 && formWert(null, STANDBILD) !== formWert(null, true) && weichheit(formWert(1, STANDBILD)) === STANDBILD, 'Ein Standbild ist nicht mehr weich, oder nicht von Laub zu unterscheiden');
+  }
+  // Laub und Rasen folgen dem Kalender (29.12.2026, uLaub und uWiese aus xxl/bodenfarbe.js), gerechnet mit dem Text des Shaders:
+  // Im Frühling ist Laub heller, im Winter ist Rasen matter. Gelb wird davon nichts, das es nicht schon war, und Nadeln,
+  // Rinde, Mauern und Leute in Grün bleiben, wie sie sind
+  {
+    const F = b.fragmentShader;
+    const von = F.indexOf('vec3 cwNatur = ');
+    const natur = von > 0 && rechner(`vec3 k() { ${F.slice(von, F.indexOf('diffuseColor.rgb = cwNatur;', von))} return cwNatur; }`, 'k');
+    const [laub, birke, rasen, rinde] = [[0.08, 0.29, 0.05], [0.42, 0.6, 0.12], [0.1, 0.25, 0.06], [0.2, 0.12, 0.06]];
+    const [uLaub, uWiese] = [[1.9, 1.45, 1.1], [2.2, 0.8, 1.1, 0.95]];
+    const an = (w, c, { liegt = 1, blatt = 0, ...werte } = {}) => natur({ vCw: [w, 0, 1], diffuseColor: c, blatt, cwRinde: Math.abs(w - RINDE) < 0.005, cwFlaeche: [0.1, liegt, 0], uLaub, uWiese, ...werte });
+    const gleich = (p, q) => p.every((v, i) => Math.abs(v - q[i]) < 1e-9);
+    const rotJeGruen = ([r, g]) => r / g;
+    ok(natur && an(1, laub, { blatt: 1 })[1] > 1.3 * laub[1] && rotJeGruen(an(1, laub, { blatt: 1 })) < 0.83 && gleich(an(1, birke, { blatt: 1 }), birke), 'Junges Laub ist nicht heller als im Sommer, oder es wird gelb');
+    ok(natur && [RINDE, WIESE, HANG].every((w) => !gleich(an(w, rasen), rasen) && rotJeGruen(an(w, rasen)) <= 0.95 + 1e-9), 'Rasen, Halme oder Bergwiesen bleiben im Winter sommergrün, oder sie werden rot');
+    ok(natur && gleich(an(NADEL, laub, { blatt: NADEL }), laub) && gleich(an(RINDE, rinde), rinde) && gleich(an(RINDE, rasen, { liegt: 0 }), rasen) && gleich(an(FIGUR, laub), laub) && gleich(an(0, laub), laub), 'Nadeln, Rinde, Wände oder Leute in Grün ändern sich mit der Wiese');
+    ok(natur && gleich(an(RINDE, rasen, { uWiese: [1, 1, 1, 0] }), rasen) && gleich(an(1, laub, { blatt: 1, uLaub: [1, 1, 1] }), laub), 'Im Sommer sehen Laub oder Rasen anders aus als bisher');
   }
   // Strahler („Grafik weiter verbessern“, Teil 14): Burgen, Dome und Rathäuser waren nachts nur dunkle Umrisse. Eine Fläche
   // mit dem Kennzeichen behält ihre Weichheit, ihre Höhe und ihr Kontakt-AO und bekommt nachts warmes Licht von unten:

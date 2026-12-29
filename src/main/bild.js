@@ -261,6 +261,8 @@ export function renderFrame(cockpitOn) {
   frameNo++;
   // Nur die laufende Welt hat einen Bauplan. Ein Bild kann auch ohne Landschaft entstehen.
   const raten = m.xxl?.raten;
+  // Vor netze.bild prüfen, ob dieses Bild schon für einen anderen Upload gebraucht wird.
+  m.xxl?.signs?.vorladen(renderer);
   raten?.netze.bild(renderer, m.xxl.s, raten.ms === Infinity);
   // neue Bilder von Mittelbildschirm und OMI auf die Grafikkarte, bevor der erste Durchgang beginnt
   flushLiveCanvases(renderer);

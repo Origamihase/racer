@@ -74,6 +74,9 @@ export const UNSICHTBAR_ORT = {
   Fulda: ['leer'],
   Vaduz: ['leer'],
   'Zürich': ['leer'],
+  Berchtesgaden: ['leer'], // das Becken steht auf fünf hohen Stufen
+  Hamburg: ['kaputt'], // die Düse steht mitten auf dem Ponton, dort tröpfelt nichts ins Wasser
+  Hannover: ['kaputt'], // ebenso auf dem Tuffhügel
   'Èze': ['leer'],
 };
 export const unsichtbar = (kind, z, key = '') => !!(UNSICHTBAR[kind]?.includes(z) || UNSICHTBAR_ORT[key]?.includes(z));

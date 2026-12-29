@@ -8,6 +8,15 @@ export const R = 0.14; // Eckradius der Hauswände
 const MANSARD = 1.15; // so weit springt ein Mansarddach oben zurück
 export const DOORS = PAL.door;
 
+/** Nur die Schrägen und die Oberseite der Mansarde tragen das Dachmaterial.
+ * Die beiden Giebel schließen den Putz der Seitenwände über dem Gesims ab. */
+export function mansardprofil(b, profil, z, halb, g, wand = WHITE, farbe = WHITE, dach = b.R) {
+  b.at(0, 0, z, Math.PI / 2, () => {
+    b.T.extrude(profil, -halb, halb, wand, { sides: false, g });
+    b.dach(() => dach.extrude(profil, -halb, halb, farbe, { caps: '', g, crease: 2 }), dach === b.R ? 0 : dachbelag(farbe));
+  });
+}
+
 // Fernfassung: alles, was aus 150 m nur noch flimmern würde (Blumen, Stufen, Sprossen), fällt weg (b.lod > 0)
 
 
@@ -700,7 +709,9 @@ export function house(b, p) {
     // Mansarddach: steile Schürze zur Straße und nach hinten, oben flach
     const so = sideOver ?? 0.25;
     const RF = RT ? b.R : F;
-    b.dach(() => b.at(0, 0, zc, Math.PI / 2, () => RF.extrude([[-dd / 2 - 0.3, H], [dd / 2 + 0.3, H], [dd / 2 - MANSARD, H + rh], [-dd / 2 + MANSARD, H + rh]], -w / 2 - so + 0.01, w / 2 + so - 0.01, rc, { g: [0.84, 1.04], crease: 2 })), RT ? 0 : dachbelag(rc)); // (seitlich 1 cm hinter dem Gesims, sonst flimmern sie)
+    // Seitlich 1 cm hinter dem Gesims, sonst flimmern die Giebel.
+    const profil = [[-dd / 2 - 0.3, H], [dd / 2 + 0.3, H], [dd / 2 - MANSARD, H + rh], [-dd / 2 + MANSARD, H + rh]];
+    mansardprofil(b, profil, zc, w / 2 + so - 0.01, [0.84, 1.04], wand, rc, RF);
     F.box(0, H - 0.16, zc, w + 2 * so, 0.2, dd + 0.76, p.cornice ?? PAL.frame);
     RF.box(0, H + rh, zc, w + 2 * so, 0.1, dd - 2 * MANSARD + 0.3, mix(rc, CITY.ink, 0.3));
   } else {

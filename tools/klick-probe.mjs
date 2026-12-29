@@ -279,9 +279,12 @@ async function startzeitHandy() {
   await ruhe();
 }
 
+// „Losfahren“ wartet, bis alle Programme der Grafikkarte da sind (main/aufwaermen.js), auf der Software-Grafik der CI bis
+// zu 50 s; solange gilt auch der Klick für Playwright nicht als fertig
+const LOS = 180_000;
 const klick = async (sel, was) => {
   schritt = was;
-  await page.click(sel, { timeout: 60_000 });
+  await page.click(sel, { timeout: LOS });
   klicks++;
   const a = await page.$eval(sel, (e) => e.dataset.action || '').catch(() => '');
   if (a) gedrueckt.add(a);
@@ -309,7 +312,7 @@ async function mitRueckfrage(was, nein, wozu) {
   gedrueckt.add(was + 'ja');
   await klick(knopf(was + 'ja'), `${wozu} – Ja`);
 }
-const warteAuf = (fn, arg, was, timeout = 120_000) =>
+const warteAuf = (fn, arg, was, timeout = LOS) =>
   page.waitForFunction(fn, arg, { timeout, polling: 250 }).catch(async () => {
     throw new Error(`${was} (Zustand ${JSON.stringify(await wo())})`);
   });
@@ -587,7 +590,7 @@ async function szenenAmHandy() {
   await oeffne({ viewport: handy, hasTouch: true, isMobile: true });
   await page.evaluate(() => (__MA.xxl.world.towns.marktzeit = 'winter'));
   await page.evaluate(AUTOMAT_SCHAU);
-  await page.tap('.screen-title [data-action="start"]');
+  await page.tap('.screen-title [data-action="start"]', { timeout: LOS });
   klicks++;
   await bisFahrt('die Fahrt beginnt nicht (Handy hochkant)');
 
@@ -1389,7 +1392,7 @@ try {
   schritt = 'Handy: Laden';
   await oeffne({ viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true });
   schritt = 'Handy: Losfahren';
-  await page.tap('.screen-title [data-action="start"]');
+  await page.tap('.screen-title [data-action="start"]', { timeout: LOS });
   klicks++;
   await warteAuf(() => ['charge', 'drive'].includes(__MA.state), null, 'Antippen von „Losfahren“ startet keine Fahrt');
   await bisFahrt('die Fahrt beginnt nicht (Handy)');

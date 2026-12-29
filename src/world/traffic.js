@@ -26,7 +26,7 @@ import { ROAD } from '../textures.js';
 import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
 import { parkGrenze, parkHalt } from './xxl/parkfahrt.js';
-import { ladeGrenze } from './xxl/charge.js';
+import { chargeOf, CREEP, dockHalt, ladeGrenze } from './xxl/charge.js';
 import { clamp, lerp, rand, chance, smoothstep } from '../util.js';
 import { BAU, BAU_LEN, bakenBetween, bauShift, bauShiftRate, bauLeftLogical } from './baustelle-plan.js';
 import { zufall, mitZufall } from '../zufall.js';
@@ -529,6 +529,21 @@ export class Traffic {
   /** Ist jemand auf unserer Straße unterwegs (weg)? */
   unterwegs() {
     return this.cars.some((c) => c.weg);
+  }
+
+  /** Vor dem Start der Ladeszene die eigene Spur bis einen halben Meter vor der späteren Wagenfront prüfen. */
+  vorlaufFrei(p, sec) {
+    const halt = dockHalt(chargeOf(sec).u);
+    // In Ortsmetern wie in stopPlan vergleichen. Sonst kann an der 60-cm-Grenze
+    // der Wagen vorrollen, obwohl die Verkehrsprüfung keinen Vorrollweg sieht.
+    if (p.s - sec.s0 >= halt - CREEP.min) return true;
+    const bis = sec.s0 + halt + p.len / 2 + 0.5;
+    return !this.cars.some((c) => {
+      if (!c.weg || c.s <= p.s) return false;
+      const a = c.gier;
+      const hinten = a ? (c.len * Math.abs(Math.cos(a)) + c.w * Math.abs(Math.sin(a))) / 2 : c.len / 2;
+      return c.s - hinten < bis;
+    });
   }
 
   /** Wer steht beim Einlegen von R im Rückweg zur Säule? Bei schräg rollenden Wagen die ganze Breite freihalten. */

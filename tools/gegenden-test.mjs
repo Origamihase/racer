@@ -21,7 +21,7 @@ const { mulberry32 } = await import('../src/util.js');
 const { GEGENDEN, WIND, HECKEN, FLAECHEN, BESTAND, KURZ, bestaende, bestandBei, breite, gegendVon } = await import('../src/world/xxl/gegend.js');
 const { CROPS } = await import('../src/world/xxl/flur.js');
 const { ART, BESTAENDE, garten, pflanze, straeucher, vorhang } = await import('../src/world/xxl/bestand.js');
-const { DORF, FLUR, WALD, kosten, luft, pflanzGeo } = await import('../src/world/xxl/pflanzen.js');
+const { DORF, FLUR, WALD, grundform, kosten, luft, pflanzGeo } = await import('../src/world/xxl/pflanzen.js');
 const { ARTEN } = await import('../src/world/kit/baumarten.js');
 const { SACHEN, STEINFARBEN } = await import('../src/world/kit/waldsachen.js');
 const { TYPES } = await import('../src/world/xxl/forest.js');
@@ -63,7 +63,7 @@ console.log(`1. ${alle.length} Gegenden, ${Object.keys(BESTAENDE).length} Bestä
   const tot = [
     ...Object.keys(BESTAENDE).filter((b) => !benutzt.bestand.has(b)),
     ...Object.keys(ART).filter((a) => !benutzt.art.has(a)),
-    ...[...ARTEN, ...SACHEN].filter((t) => !formen.has(t)),
+    ...[...ARTEN, ...SACHEN].filter((t) => !formen.has(grundform(t))),
     ...Object.keys(STEINFARBEN).filter((s) => !benutzt.stein.has(s)),
   ];
   ok(!tot.length, `alles, was gebaut ist, wächst irgendwo (übrig: ${kurz(tot)})`);

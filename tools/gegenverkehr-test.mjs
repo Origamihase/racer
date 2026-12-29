@@ -353,7 +353,7 @@ let orte;
   const p = { s: 0, x: 9, speed: 0, v: 0, len: 4.69, w: 1.85, setLimits: nichts };
   const tesla = { adam: { root: new THREE.Group() }, cabinLight: { userData: {}, target: { userData: {} } }, setWindow: nichts, seatMegaphone: nichts };
   const m = {
-    xxl, traffic, gegen, tesla, pickups: { reset: nichts, applyShear: nichts, group: { visible: false } }, popStand: { reset: nichts }, scenery: { reset: nichts, invalidate: nichts },
+    xxl, traffic, gegen, tesla, pickups: { reset: nichts, applyShear: nichts, group: { visible: false } }, popStand: { reset: nichts }, scenery: { reset: nichts, wechsel: nichts, invalidate: nichts },
     sky: { setSkyline: nichts }, camera: new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 3000), state: 'drive', view: 'cockpit', shownInside: true, startId: null, DEBUG: false, worldT: 0,
     game: { player: p, policeCar: null, clock: 600, streamT: 0, aussen: 15, running: true, dropRoadside: nichts },
   };

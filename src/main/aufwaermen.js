@@ -1,6 +1,13 @@
 // Programme vorab übersetzen (aus main.js boot gelöst): Was das erste Bild und die ersten Minuten der Fahrt zeichnen,
-// übersetzt die Grafikkarte schon beim Laden – sonst ruckelt es mitten in der Fahrt (Audit 3, Befund 3). Szene,
-// Kameras, Render-Ziele und Welt kommen über den Kontext m (scenes/context.js).
+// übersetzt die Grafikkarte vor der Fahrt – sonst ruckelt es mittendrin (Audit 3, Befund 3). Szene, Kameras, Render-Ziele
+// und Welt kommen über den Kontext m (scenes/context.js).
+//
+// Seit dem 29.12.2026 in zwei Teilen (Aufgabe 539). Auf dem Laptop des Eigentümers dauerte der Start 8,7 s, 6,4 davon hier:
+// Übersetzt sind die 141 Programme nebeneinander in höchstens 2 s, aber ihre Fassung für die Grafikkarte baut der Treiber
+// erst beim ersten Zeichnen, eins nach dem anderen, je etwa 50 ms und bei jedem Start neu. Der Titel zeichnet nur mit 51 von
+// ihnen. Vor ihm gehen darum nur die Programme der Welt an den Treiber (warmBeginnen), was er zeigt, baut sein erstes Bild.
+// Alles andere kommt dazu, während das Menü schon da ist, in kleinen Stücken vor jedem Bild (warmSchritt). Wer vorher
+// losfährt, wartet auf den Rest (warmZuEnde): Vor der Fahrt ist alles fertig, wie bisher (Marke ma:compiled).
 import * as THREE from 'three';
 import { W } from '../curve.js';
 import { ohneWurf } from '../util.js';
@@ -21,7 +28,38 @@ import { rehMuster } from '../world/xxl/forest.js';
 import { merkeKamera, placeScene } from './kameras.js';
 import { m } from '../scenes/context.js';
 
-export function warmPrograms() {
+let arbeit = null; // was noch fehlt (warmPrograms), null: alles fertig oder noch nicht begonnen
+let fertig = false;
+/** Ist jedes Programm bereit, das die Fahrt braucht? */
+export const warmFertig = () => fertig;
+
+function weiter() {
+  if (!arbeit.next().done) return;
+  arbeit = null;
+  fertig = true;
+  performance.mark('ma:compiled');
+}
+/** Beim Laden, vor dem ersten Bild des Titels. */
+export function warmBeginnen() {
+  arbeit = warmPrograms();
+  weiter();
+}
+/**
+ * Vor einem Bild des Titels: ein Stück, höchstens ms Millisekunden und ein Programm mehr. Danach steht auf der Leinwand
+ * nichts Brauchbares, der Aufrufer zeichnet sein Bild neu.
+ */
+export function warmSchritt(ms) {
+  const t0 = performance.now();
+  while (arbeit && performance.now() - t0 < ms) weiter();
+}
+/** Alles, was noch fehlt, in einem Zug: vor der Fahrt und in den Proben. */
+export function warmZuEnde() {
+  while (arbeit) weiter();
+}
+
+const WARM_LAYER = 29; // darauf liegt beim Aufwärmen nur, was gerade an der Reihe ist, und die Lichter
+
+function* warmPrograms() {
   const { renderer, scene, camera, tesla, xxl, scenery, pickups, cockpit, facecam, compScene, compCam, windshield } = m;
   // compile geht auch an unsichtbaren Teilen vorbei (Schadensbild, Wölkchen); nur was erst später entsteht, muss
   // hier kurz da sein: das offene Fahrerfenster (eigenes Programm, BrunnenTV) und der Vorpass der nassen Scheibe
@@ -140,13 +178,56 @@ export function warmPrograms() {
       }
     });
   }
-  // dazu von jeder Sorte Netz der drei Szenen ein Dreieck ohne Fläche: Es zeichnet mit, was gerade unsichtbar, leer oder
-  // außerhalb des Bilds ist
+  // von jeder Sorte Netz der drei Szenen ein Dreieck ohne Fläche: Es zeichnet, was gerade unsichtbar, leer oder außerhalb
+  // des Bilds ist. Die Muster oben haben damit ihre Arbeit getan, der Titel soll sie nicht sehen
   const sorten = ohneWurf(() => [scene, cockpit.scene, facecam.scene].map(sortenMuster));
+  const [welt, innen, studio] = sorten;
+  tesla.setWindow(0);
+  cockpit.scene.remove(rueck.group);
+  for (const o of unculled) o.frustumCulled = true;
+  scene.remove(warmGroup);
+  for (const mesh of fieldWarm) scene.remove(mesh);
+  scenery.warmDone(warmScenery);
+  pickups.warmDone(warmPickup);
+  for (const o of [fern, steht, streife, bogen, stoff, haus]) o.geometry.dispose();
+  for (const o of [reh, haus, fest, glanz]) o.dispose();
+  fieldGeo.dispose();
   try {
     // jedes Programm so, wie das erste Bild es braucht: Welt und Facecam zeichnen in ein Render-Ziel (ohne Tone-Mapping,
-    // linear – ohne das gebundene Ziel übersetzte das erste Bild die ganze Welt noch einmal), Cockpit und Quads direkt
+    // linear – ohne das gebundene Ziel übersetzte das erste Bild die ganze Welt noch einmal), Cockpit und Quads direkt.
+    // compile gibt sie nur in Auftrag: Übersetzt wird nebeneinander, gewartet erst, wenn eins gebraucht wird
+    renderer.setRenderTarget(m.worldRT);
+    welt.dazu();
+    renderer.compile(scene, camera);
+    welt.weg();
+    renderer.setRenderTarget(null);
+    renderer.compile(compScene, compCam);
+    yield; // ab hier steht der Titel
+    // (Spiegel, Seitenfenster und Rückfahrkamera blenden den Wagen aus; seine Innenraumleuchte zählt trotzdem mit,
+    // models/tesla.js – sie brauchen also dieselben Programme wie die Welt)
+    renderer.setRenderTarget(facecam.rt);
+    studio.dazu();
+    renderer.compile(facecam.scene, facecam.camera);
+    studio.weg();
+    renderer.setRenderTarget(null);
+    innen.dazu();
+    renderer.compile(cockpit.scene, camera);
+    innen.weg();
+    renderer.compile(facecam.quadScene, facecam.quadCam);
+    renderer.compile(postScene, compCam);
+    yield;
+    // Stoff für Stoff zeichnen, die Welt mit der Schattenkarte der Sonne: compile übersetzt nur die Programme der
+    // Materialien, die Tiefen-Programme der Schattenwerfer entstehen erst beim Zeichnen der Karte (Audit 4, Befund 5 – Mini
+    // Adams Arme, sein Schnurrbart, die Kurvenschilder kamen sonst erst unterwegs dazu)
+    // Zuerst die Karte der fernen Schatten: Jedes Programm der Welt liest aus ihr, und ohne sie lehnt die Grafikkarte das
+    // Zeichnen ab. Im Spiel gibt es sie seit dem ersten Bild des Titels, in den Proben läuft das hier davor
+    welt.dazu();
     m.sky.far.warm(renderer, scene, tesla.root);
+    welt.weg();
+    yield;
+    yield* welt.zeichnen(m.worldRT, m.quality.shadows);
+    yield* innen.zeichnen(null);
+    yield* studio.zeichnen(facecam.rt);
     // das Schilderblatt für Orte, in denen kein Deutsch gesprochen wird (kit/schilder-sprachen.js)
     cityKit().core.blaetter.vorwaermen(renderer);
     // und das für die Aufschriften der Fahrzeuge dort (models/aufschriften.js)
@@ -156,58 +237,25 @@ export function warmPrograms() {
     // Die drei kleinen Baken vor der ersten Ausfahrt stehen beim Bau oft schon im Nahbereich.
     // Die drei Bilder der Streifen (64 × 192) vorab laden, damit sie dann nicht zur Ortstafel dazukommen.
     for (const mat of xxl.junctions.beaconMats) renderer.initTexture(mat.map);
-    renderer.setRenderTarget(m.worldRT);
-    renderer.compile(scene, camera);
     // das Rechteck, das Mittelbildschirm und OMI vor jedem Bild in ihre Texturen kopiert (cockpit/livecanvas.js)
     warmLiveCanvases(renderer, m.worldRT);
-    // einmal die Schattenkarte der Sonne mit allen Mustern und dem Wagen zeichnen: compile übersetzt nur die Programme
-    // der Materialien, die Tiefen-Programme der Schattenwerfer entstehen erst beim Zeichnen der Karte (Audit 4,
-    // Befund 5 – Mini Adams Arme, sein Schnurrbart, die Kurvenschilder kamen sonst erst unterwegs dazu)
-    if (renderer.shadowMap.enabled) {
-      const shown = tesla.root.visible;
-      tesla.root.visible = true;
-      renderer.shadowMap.needsUpdate = true;
-      renderer.render(scene, camera);
-      tesla.root.visible = shown;
-    }
-    // (Spiegel, Seitenfenster und Rückfahrkamera blenden den Wagen aus; seine Innenraumleuchte zählt trotzdem mit,
-    // models/tesla.js – sie brauchen also dieselben Programme wie die Welt)
-    renderer.setRenderTarget(facecam.rt);
-    renderer.compile(facecam.scene, facecam.camera);
     renderer.setRenderTarget(null);
-    renderer.compile(cockpit.scene, camera);
-    renderer.compile(facecam.quadScene, facecam.quadCam);
-    renderer.compile(compScene, compCam);
-    renderer.compile(postScene, compCam);
+    yield;
     windshield.warm(renderer);
+    yield;
+    for (const S of sorten) S.dazu();
     vorabBild();
+    for (const S of sorten) S.weg();
+    yield;
     cockpit.screen.vorwaermen();
   } catch (e) {
     renderer.setRenderTarget(null);
   }
   for (const S of sorten) S.frei();
-  tesla.setWindow(0);
-  cockpit.scene.remove(rueck.group);
   rueck.frei();
   // (die Materialien bleiben: mit ihnen behält three.js die Programme)
   cockpit.rear.vorgewaermt = rueck.mats;
-  for (const o of unculled) o.frustumCulled = true;
-  scene.remove(warmGroup);
-  fern.geometry.dispose();
-  steht.geometry.dispose();
-  streife.geometry.dispose();
-  bogen.geometry.dispose();
-  stoff.geometry.dispose();
-  reh.dispose();
-  haus.geometry.dispose();
-  haus.dispose();
-  fest.dispose();
-  glanz.dispose();
   schatten.dispose();
-  scenery.warmDone(warmScenery);
-  pickups.warmDone(warmPickup);
-  for (const mesh of fieldWarm) scene.remove(mesh);
-  fieldGeo.dispose();
 }
 
 /**
@@ -229,15 +277,18 @@ function vorabBild() {
 }
 
 /**
- * Zu jeder Sorte Netz einer Szene ein Dreieck ohne Fläche, das bis frei() mit im Bild ist: dasselbe Material, dieselbe Art
- * (Instanzen, Knochen, Punkte), dieselben Angaben je Ecke und derselbe Schatten, also dieselben Programme. So zeichnet
- * schon das Laden mit jedem einmal, auch wenn seine Teile noch unsichtbar, leer oder außerhalb des Bilds sind: Regen,
- * Kurvenschilder, Gras, der Ladestopp. Bis dahin ruckelte jedes bei seinem ersten Auftritt.
+ * Zu jeder Sorte Netz einer Szene ein Dreieck ohne Fläche: dasselbe Material, dieselbe Art (Instanzen, Knochen, Punkte),
+ * dieselben Angaben je Ecke und derselbe Schatten, also dieselben Programme. So zeichnet schon das Aufwärmen mit jedem
+ * einmal, auch wenn seine Teile noch unsichtbar, leer oder außerhalb des Bilds sind: Regen, Kurvenschilder, Gras, der
+ * Ladestopp. Bis dahin ruckelte jedes bei seinem ersten Auftritt.
+ * In der Szene sind sie nur zwischen dazu() und weg(); zeichnen(ziel, schatten) zeichnet sie Stoff für Stoff in das Ziel, ohne
+ * den Rest der Szene.
  */
 function sortenMuster(scene) {
   const gruppe = new THREE.Group();
   const formen = new Map(); // Angaben je Ecke → Dreieck damit
   const da = new Set();
+  const jeStoff = new Map(); // Material → seine Dreiecke
   const jeInstanz = (a) => !!(a.isInstancedBufferAttribute || a.data?.isInstancedInterleavedBuffer);
   const angaben = (g) => [
     ...Object.entries(g.attributes).map(([k, a]) => [k, a.itemSize, a.array.constructor.name, a.normalized, jeInstanz(a)]),
@@ -256,15 +307,19 @@ function sortenMuster(scene) {
     return d;
   };
   scene.traverse((o) => {
-    if (!(o.isMesh || o.isPoints || o.isLine) || !o.geometry.attributes.position) return;
+    if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.geometry.attributes.position) return;
     const sorte = angaben(o.geometry);
     for (const mat of [o.material].flat()) {
       const k = [mat.uuid, o.type, !!o.isInstancedMesh, !!o.instanceColor, o.castShadow, o.customDepthMaterial?.uuid, sorte].join();
       if (da.has(k)) continue;
       da.add(k);
-      const g = dreieck(o.geometry, sorte);
+      const g = o.isSprite ? null : dreieck(o.geometry, sorte);
       let p;
-      if (o.isInstancedMesh) {
+      if (o.isSprite) {
+        p = new THREE.Sprite(mat);
+        p.scale.setScalar(0);
+        p.updateMatrixWorld();
+      } else if (o.isInstancedMesh) {
         p = new THREE.InstancedMesh(g, mat, 1);
         p.setMatrixAt(0, new THREE.Matrix4());
         if (o.instanceColor) p.setColorAt(0, new THREE.Color());
@@ -277,14 +332,52 @@ function sortenMuster(scene) {
       p.castShadow = o.castShadow;
       p.receiveShadow = o.receiveShadow;
       p.customDepthMaterial = o.customDepthMaterial;
-      gruppe.add(p);
+      p.matrixAutoUpdate = false;
+      if (!jeStoff.has(mat)) jeStoff.set(mat, []);
+      jeStoff.get(mat).push(p);
     }
   });
-  scene.add(gruppe);
+  const alle = [...jeStoff.values()];
   return {
-    frei() {
+    dazu() {
+      gruppe.add(...alle.flat());
+      scene.add(gruppe);
+    },
+    weg() {
       scene.remove(gruppe);
-      for (const p of gruppe.children) if (p.isInstancedMesh) p.dispose();
+      gruppe.clear();
+    },
+    *zeichnen(ziel, schatten = false) {
+      const { renderer } = m;
+      const gl = renderer.getContext();
+      const kamera = new THREE.PerspectiveCamera();
+      kamera.layers.set(WARM_LAYER);
+      scene.traverse((o) => o.isLight && o.layers.enable(WARM_LAYER));
+      for (const muster of alle) {
+        gruppe.add(...muster);
+        scene.add(gruppe);
+        const { matrixWorldAutoUpdate: auto, onBeforeRender: davor } = scene;
+        scene.matrixWorldAutoUpdate = false;
+        // (das Cockpit baute für diese Kamera von außen die Figur am Steuer)
+        scene.onBeforeRender = () => {};
+        renderer.shadowMap.needsUpdate = schatten;
+        renderer.setRenderTarget(ziel);
+        try {
+          renderer.render(scene, kamera);
+          // (erst eine Frage wartet auf den Treiber: So zählt seine Arbeit zu diesem Stück, warmSchritt)
+          gl.getError();
+        } finally {
+          renderer.setRenderTarget(null);
+          scene.matrixWorldAutoUpdate = auto;
+          scene.onBeforeRender = davor;
+          this.weg();
+        }
+        yield;
+      }
+    },
+    frei() {
+      this.weg();
+      for (const p of alle.flat()) if (p.isInstancedMesh) p.dispose();
       for (const g of formen.values()) g.dispose();
     },
   };

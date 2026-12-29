@@ -191,7 +191,7 @@ for (const p of jedesKleid(places)) {
   obj.userData.unref?.();
 }
 ok(zahl > 2000 && mit > 90, `Es sind genug Knicke geprüft: ${zahl} an ${mit} Brunnen`);
-ok(becken === 5, `Alle fünf Trinkbrunnen mit Becken sind geprüft: ${becken}`);
+ok(becken === 4, `Alle vier Trinkbrunnen mit Becken sind geprüft: ${becken}`);
 
 console.log(`\nBrunnenrohre: ${orte} Brunnen, ${zahl} Knicke an ${mit} davon, keiner klafft: ${fails ? 'nein' : 'ja'}.`);
 if (fails) {

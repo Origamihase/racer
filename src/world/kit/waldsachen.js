@@ -123,8 +123,12 @@ function schilfAus(n, kolben, breit) {
 }
 const schilf = { nah: () => schilfAus(17, 3, 0.09), mitte: () => schilfAus(9, 2, 0.185), fern: () => schilfAus(3, 0, 0.56) };
 
-/** Weidenröschen: rosa Kerzen über schmalem Laub, die ersten Blumen auf jedem Kahlschlag. */
-function roeschenAus(n, seg, k = 1, hell = 1) {
+/**
+ * Weidenröschen: rosa Kerzen über schmalem Laub, die ersten Blumen auf jedem Kahlschlag. Von Oktober bis April (duerr) stehen
+ * davon noch die braunen Stängel mit den leeren Fruchtständen.
+ */
+function roeschenAus(n, seg, k = 1, hell = 1, duerr = false) {
+  const [laub, kerze] = duerr ? [PAL.duerr[0], PAL.duerr.slice(1)] : [PAL.crown[1], PAL.roeschen];
   const rnd = mulberry32(21);
   const teile = [];
   for (let i = 0; i < n; i++) {
@@ -132,13 +136,14 @@ function roeschenAus(n, seg, k = 1, hell = 1) {
     const r = 0.16 + 0.42 * Math.sqrt(i / n);
     const [x, z] = [Math.sin(a) * r, Math.cos(a) * r];
     const h = 1.05 + rnd() * 0.45;
-    teile.push(rod(0.1 * k, 0.03 * k, h * 0.55, { at: [x, 0, z], seg: 3, col: tone(PAL.crown[1], hell), ao: 0.3, weich: true }));
-    const g = new THREE.ConeGeometry(0.085 * k, h * 0.62, seg, 1, true).translate(x, h * 0.78, z);
-    teile.push(paint(g, PAL.roeschen.map((c) => tone(c, hell)), { ao: 0, weich: true }));
+    teile.push(rod(0.1 * k, 0.03 * k, h * 0.55, { at: [x, 0, z], seg: 3, col: tone(laub, hell), ao: 0.3, weich: true }));
+    const g = new THREE.ConeGeometry((duerr ? 0.06 : 0.085) * k, h * 0.62, seg, 1, true).translate(x, h * 0.78, z);
+    teile.push(paint(g, kerze.map((c) => tone(c, hell)), { ao: 0, weich: true }));
   }
   return fuse(teile);
 }
 const roeschen = { nah: () => roeschenAus(13, 4), mitte: () => roeschenAus(6, 3, 2.05, 0.965), fern: () => roeschenAus(3, 3, 3.9, 0.91) };
+const roeschenWinter = { nah: () => roeschenAus(13, 4, 1, 1, true), mitte: () => roeschenAus(6, 3, 2.05, 0.98, true), fern: () => roeschenAus(3, 3, 3.9, 0.93, true) };
 
 // --- Holz -----------------------------------------------------------------------------------------------------------
 const SCHNITT = tone(PAL.wood, 1.32);
@@ -190,12 +195,13 @@ const BAU = {
   heide,
   schilf,
   roeschen,
+  roeschenWinter,
   stumpf: { nah: stumpf, mitte: stumpf, fern: null },
   polter: { nah: () => polterAus(7), mitte: () => polterAus(4), fern: null },
 };
 /** Alles aus diesem Modul, in fester Reihenfolge; WIEGT: was sich im Wind bewegt. */
 export const SACHEN = Object.keys(BAU);
-export const WIEGT = new Set(['heide', 'schilf', 'roeschen']);
+export const WIEGT = new Set(['heide', 'schilf', 'roeschen', 'roeschenWinter']);
 
 const CACHE = new Map();
 /** Die Sache name als eine Geometrie mit drei Bereichen (userData.formen), noch ohne Wind. */

@@ -225,7 +225,7 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
     const { x: sx, z: sz } = sky.sunDirMap;
     return { mass: aHang[3], vColor, vHaze, vLand, vUp: y, vBack: 0, vHang: [aHang[0], aHang[1], aHang[2], y * aHang[3]], vSonne: [Math.cos(a) * sx + Math.sin(a) * sz, Math.cos(a) * sz - Math.sin(a) * sx] };
   };
-  const TAG = { uDecke: 0, uTimeSky: [0, 0], uFog: [0, 0, 0], uOvercast: 0 };
+  const TAG = { uDecke: 0, uWald: [0, 0], uTimeSky: [0, 0], uFog: [0, 0, 0], uOvercast: 0 };
   /** Farbe dort; meter = Meter je Bildpunkt (gut 1 in der Fahrt, im Rückspiegel ein Vielfaches). */
   const farbe = (L, a, y, { meter = 1.2, ...werte } = {}) => {
     const p = punkt(L, a, y);
@@ -270,6 +270,14 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
         summe + hell(farbe(L, a, 0.72 * hoehe(L, a), { uDecke, meter })), 0) / winkel.length);
       ok(winkel.length > 10 && mittel[0] < mittel[1] && mittel[1] < mittel[2], `Kette ${L.key} bei ${meter} m je Bildpunkt, ohne, mit halber und ganzer Decke ${mittel.join(', ')}`);
     }
+  }
+
+  // Laubwald auf den Hängen (29.12.2026): im Winter kahl und braun, im Frühling heller als im Sommer. Nadelwald bleibt grün
+  for (const L of [NAH, MITTEL]) for (const meter of [1.2, 12]) {
+    const orte = rundum(240).map((a, i) => [a, 25 + (0.75 * hoehe(L, a) - 25) * ((i * 0.618) % 1)]).filter(([, y]) => y >= 25);
+    const [sommer, winter, fruehling] = [[0, 0], [1, 0], [0, 1]].map((uWald) => orte.reduce((S, [a, y]) => farbe(L, a, y, { uWald, meter }).map((v, i) => S[i] + v), [0, 0, 0]));
+    const gruen = ([r, g]) => g / r;
+    ok(gruen(winter) < 0.95 * gruen(sommer) && (meter > 6 || hell(fruehling) > 1.01 * hell(sommer)), `Kette ${L.key} bei ${meter} m je Bildpunkt: Grün je Rot im Sommer ${gruen(sommer).toFixed(2)}, im Winter ${gruen(winter).toFixed(2)}, Helligkeit im Frühling ${(hell(fruehling) / hell(sommer)).toFixed(3)} mal Sommer`);
   }
 
   // keine Naht bei Norden: erste und letzte Spalte gleich, und die Zählung der Gipfel beginnt und endet in einer Scharte

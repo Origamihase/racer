@@ -1,4 +1,4 @@
-// Farbe des Bodens im Sommer je Gegend des Spiels, abgelesen aus Satellitenbildern: schreibt src/world/xxl/bodenfarbe-daten.js.
+// Farbe des Bodens je Gegend des Spiels und Jahreszeit, abgelesen aus Satellitenbildern: schreibt src/world/xxl/bodenfarbe-daten.js.
 //
 //   node tools/map/bodenfarbe.mjs --arbeit <Ordner für Zwischenspeicher>
 //
@@ -8,11 +8,14 @@
 // Erde sieht (SCL 4 und 5) und die nach ESA WorldCover 2021 Busch, Gras, kahle Erde oder Moos sind: Weide, Brache, Heide,
 // Wüste. Acker, Wald, Häuser und Wasser zählen nicht.
 //
+// Seit dem 29.12.2026 auch zu den übrigen ZEITEN des Jahres: die Szene mit den wenigsten Wolken und dem wenigsten Schnee, und
+// nur Bildpunkte ohne Dunst. War 2021 keine klar, auch aus den beiden Jahren davor. Der Tag der Szenen steht dabei.
+//
 // Es liest nur die groben Übersichtsstufen der Cloud-optimierten GeoTIFFs (rund 160 m je Bildpunkt) per HTTP-Range, das dauert
-// rund zwei Minuten. Wiederholbar: gleiche Szenen, gleiche Ausgabe.
+// rund eine halbe Stunde. Wiederholbar: gleiche Szenen, gleiche Ausgabe.
 //
 // Lizenzen: Sentinel-2 L2A als COG (Element 84 und AWS Open Data; Copernicus: „Contains modified Copernicus Sentinel data
-// 2021“), ESA WorldCover 2021 (CC BY 4.0), siehe src/map/credits.js.
+// 2019–2021“), ESA WorldCover 2021 (CC BY 4.0), siehe src/map/credits.js.
 import { fromUrl } from 'geotiff';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -72,6 +75,18 @@ const STELLEN = {
   jordanien: [[30.35, 35.49], [31.53, 35.8], [31.06, 35.7]], armenien: [[40.2, 44.3], [40.5, 44.7]], kap: [[-33.9, 18.8], [-34.2, 18.45]],
   japan: [[35.3, 139.2], [34.9, 137.3], [34.75, 135.9]],
 };
+/**
+ * Sieben Zeiten im Jahr: die Monate, und wo eine mitten im Monat anfängt oder aufhört, auch der erste und der letzte Tag. Im
+ * Frühling liegen sie dichter, denn dann wird eine Wiese in ein paar Wochen grün.
+ */
+const ZEITEN = [[1, 2], [3], [4, 5, '0411', '0515'], [5, 6, '0516', '0630'], [7, 8], [9, 10], [11, 12]];
+const [WINTER, MAERZ, FRUEHLING, , HOCHSOMMER] = ZEITEN;
+/**
+ * Der Tag des Jahres, für den eine Zeit steht, liegt hier dazwischen. Sonst läge die eine Szene am 27. Februar und die nächste am
+ * 2. März, und die Wiese würde in drei Tagen eine andere.
+ */
+const SPANNE = [[15, 45], [70, 85], [110, 128], [153, 175], [195, 230], [255, 290], [318, 350]];
+const GENUG = 400; // so viele Bildpunkte sollen es je Stelle sein
 const KLASSEN = new Set([20, 30, 60, 100]); // WorldCover: Busch, Gras, kahl, Moos und Flechten
 const PFLANZEN = 4; // Klassen der Szene (SCL)
 const ERDE = 5;
@@ -125,23 +140,28 @@ async function hol(url) {
 }
 const gewaehlt = new Map();
 /** Die Szene mit den wenigsten Wolken und Lücken in einer Kachel. */
-function szene(ordner, monate) {
-  if (!gewaehlt.has(ordner)) {
-    gewaehlt.set(ordner, (async () => {
+function szene(ordner, zeit, jahr, streng) {
+  const wahl = `${ordner} ${jahr} ${zeit} ${streng}`;
+  const [monate, tage] = [zeit.filter((z) => typeof z === 'number'), zeit.filter((z) => typeof z === 'string')];
+  if (!gewaehlt.has(wahl)) {
+    gewaehlt.set(wahl, (async () => {
       const namen = [];
       for (const m of monate) {
-        const xml = await hol(`${S2}?list-type=2&prefix=sentinel-s2-l2a-cogs/${ordner}/2021/${m}/&delimiter=/&max-keys=100`);
-        for (const q of xml.matchAll(/<Prefix>(sentinel-s2-l2a-cogs\/[^<]*_L2A\/)<\/Prefix>/g)) namen.push(q[1]);
+        const xml = await hol(`${S2}?list-type=2&prefix=sentinel-s2-l2a-cogs/${ordner}/${jahr}/${m}/&delimiter=/&max-keys=100`);
+        for (const q of xml.matchAll(/<Prefix>(sentinel-s2-l2a-cogs\/[^<]*_\d{4}(\d{4})_\d+_L2A\/)<\/Prefix>/g)) {
+          if (!tage.length || (q[2] >= tage[0] && q[2] <= tage[1])) namen.push(q[1]);
+        }
       }
       const L = await Promise.all(namen.map(async (pfad) => {
         const id = pfad.split('/').at(-2);
         const { properties: p } = JSON.parse(await hol(`${S2}${pfad}${id}.json`));
-        return { pfad, id, wolken: p['eo:cloud_cover'], leer: p['s2:nodata_pixel_percentage'] };
+        return { pfad, id, wolken: p['eo:cloud_cover'], leer: p['s2:nodata_pixel_percentage'], schnee: p['s2:snow_ice_percentage'] ?? 0 };
       }));
-      return L.filter((q) => q.leer < 25).sort((a, b) => a.wolken + 0.4 * a.leer - (b.wolken + 0.4 * b.leer) || (a.id < b.id ? -1 : 1))[0] ?? null;
+      const last = (q) => q.wolken + 0.4 * q.leer + (streng ? q.schnee : 0);
+      return L.filter((q) => q.leer < 25).sort((a, b) => last(a) - last(b) || (a.id < b.id ? -1 : 1))[0] ?? null;
     })());
   }
-  return gewaehlt.get(ordner);
+  return gewaehlt.get(wahl);
 }
 /** Übersichtsstufe eines GeoTIFFs mit rund breite Bildpunkten: nur der Ausschnitt [x0, y0, x1, y1] (Anteile 0 … 1). */
 async function lies(url, breite, aus) {
@@ -158,9 +178,9 @@ async function lies(url, breite, aus) {
 }
 
 /** Eine Stelle messen: { szene, wolken, n: Bildpunkte, summe: [Rot, Grün, Blau, Infrarot] } oder null. */
-async function miss([lat, lon]) {
+async function miss([lat, lon], zeit, jahr, streng) {
   const K = kachel(lat, lon);
-  const s = await szene(K.ordner, lat < 0 ? [1, 2] : [7, 8]);
+  const s = await szene(K.ordner, zeit, jahr, streng);
   if (!s) return null;
   const x0 = Math.floor(K.ost / 1e5) * 1e5;
   const y0 = Math.ceil(K.nord / 1e5) * 1e5;
@@ -191,50 +211,110 @@ async function miss([lat, lon]) {
       const cx = Math.floor(((lo - lo3) / 3) * cover.voll) - cover.window[0];
       const cy = Math.floor(((la3 + 3 - la) / 3) * cover.voll) - cover.window[1];
       if (cx < 0 || cy < 0 || cx >= cover.w || cy >= cover.h || !KLASSEN.has(cover.r[cy * cover.w + cx])) continue;
+      if (streng && blau.r[q] > 0.9 * gruen.r[q]) continue; // (Dunst oder ein Hauch Schnee: Gras und Erde sind nie so blau)
       n++;
       [rot, gruen, blau, nir].forEach((B, i) => { summe[i] += B.r[q]; });
     }
   }
-  return { szene: s.id, wolken: s.wolken, n, summe };
+  return { szene: s.id, wolken: s.wolken, schnee: s.schnee, n, summe };
+}
+
+/** Wie trübe eine Messung ist: Wolken und Schnee in Prozent, zu wenige Bildpunkte zählen am meisten. */
+const truebe = (w) => w.wolken + w.schnee + (w.n < GENUG ? 200 : 0);
+/** Bricht die Leitung ab, bis zu drei weitere Versuche. Fehlt der Szene eine Datei, zählt sie nicht. */
+async function nochmal(f, n = 3) {
+  try {
+    return await f();
+  } catch (e) {
+    if (!n) {
+      console.log(String(e).slice(0, 120));
+      return null;
+    }
+    await new Promise((weiter) => setTimeout(weiter, 1500));
+    return nochmal(f, n - 1);
+  }
 }
 
 const werte = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
-const jobs = Object.entries(STELLEN).flatMap(([key, L]) => L.map((p) => [key, p])).filter(([key, p]) => werte[`${key} ${p}`] === undefined);
+const jobs = Object.entries(STELLEN).flatMap(([key, L]) => L.flatMap((p) => ZEITEN.map((z) => [key, p, z]))).filter(([key, p, z]) => werte[`${key} ${p} ${z}`] === undefined);
 let i = 0;
-await Promise.all(Array.from({ length: 6 }, async () => {
+await Promise.all(Array.from({ length: 8 }, async () => {
   while (i < jobs.length) {
-    const [key, p] = jobs[i++];
-    werte[`${key} ${p}`] = await miss(p);
-    if (i % 25 === 0) console.log(`${i} von ${jobs.length}`);
+    const [key, p, z] = jobs[i++];
+    // Der Sommer ist der von 2021. Zu den anderen Zeiten gibt ein Jahr oft keinen klaren Tag ohne Schnee: dann auch die beiden davor
+    const sommer = z[0] === (p[0] < 0 ? 1 : 7);
+    let gut = null;
+    for (const jahr of sommer ? [2021] : [2021, 2020, 2019]) {
+      const w = await nochmal(() => miss(p, z, jahr, !sommer));
+      if (w && (!gut || truebe(w) < truebe(gut))) gut = w;
+      if (gut && truebe(gut) < 10) break;
+    }
+    werte[`${key} ${p} ${z}`] = gut;
+    if (i % 25 === 0) {
+      console.log(`${i} von ${jobs.length}`);
+      writeFileSync(CACHE, JSON.stringify(werte));
+    }
   }
 }));
 writeFileSync(CACHE, JSON.stringify(werte));
 
-const zeilen = [];
-let zeile = ' ';
-for (const [key, L] of Object.entries(STELLEN)) {
-  const S = [0, 0, 0, 0];
+/** Tag des Jahres (1 bis 365) aus Monat und Tag. */
+const tagVon = (md) => (Date.UTC(2021, +md.slice(0, 2) - 1, +md.slice(2)) - Date.UTC(2020, 11, 31)) / 864e5;
+// Tag, Rot, Grün, Blau und Infrarot je Gegend und Zeit. Liegt den ganzen Winter Schnee (Norwegen, Finnland, Lappland), gibt es
+// dann kaum einen Bildpunkt: Dort gilt der Boden gleich nach der Schmelze (FRUEHLING), am Tag in der Mitte der Zeit.
+const mittel = (key, z) => {
+  const S = [0, 0, 0, 0, 0];
   let n = 0;
-  for (const p of L) {
-    const w = werte[`${key} ${p}`];
+  for (const p of STELLEN[key]) {
+    const w = werte[`${key} ${p} ${z}`];
     if (!w) continue;
     n += w.n;
-    w.summe.forEach((v, k) => { S[k] += v; });
+    [tagVon(w.szene.split('_')[2].slice(4)) * w.n, ...w.summe].forEach((v, k) => { S[k] += v; });
   }
-  if (n < 40) throw new Error(`${key}: nur ${n} Bildpunkte`);
-  const teil = ` ${key}: [${S.map((v) => Math.round(v / n)).join(', ')}],`;
-  if (zeile.length + teil.length > 140) {
-    zeilen.push(zeile);
-    zeile = ' ';
+  if (n < GENUG) return null;
+  const [tag, ...farbe] = S.map((v) => Math.round(v / n));
+  const [von, bis] = SPANNE[ZEITEN.indexOf(z)];
+  return [Math.min(bis, Math.max(von, tag)), ...farbe];
+};
+const ERSATZ = new Map([[WINTER, 31], [MAERZ, 78], [ZEITEN[6], 335]]);
+const zeilen = (eintrag) => {
+  const L = [];
+  let zeile = ' ';
+  for (const key of Object.keys(STELLEN)) {
+    const teil = ` ${key}: ${eintrag(key)},`;
+    if (zeile.trim() && zeile.length + teil.length > 140) {
+      L.push(zeile);
+      zeile = ' ';
+    }
+    zeile += teil;
   }
-  zeile += teil;
-}
-zeilen.push(zeile);
-writeFileSync(join(HERE, '../../src/world/xxl/bodenfarbe-daten.js'), `// ERZEUGT von tools/map/bodenfarbe.mjs – nicht von Hand ändern. Farbe von Weide, Brache, Busch und kahler Erde im Sommer 2021 je
+  return [...L, zeile].join('\n');
+};
+const zahlen = (z) => `[${z.join(', ')}]`;
+const sommerVon = (key) => (STELLEN[key][0][0] < 0 ? WINTER : HOCHSOMMER);
+const nachgetragen = [];
+const jahr = zeilen((key) => {
+  const z = ZEITEN.map((q) => {
+    const w = mittel(key, q);
+    if (q === sommerVon(key)) return `[${w[0]}]`;
+    if (w) return zahlen(w);
+    if (!ERSATZ.has(q)) throw new Error(`${key} ${q}: nichts gemessen`);
+    nachgetragen.push(`${key} ${q}`);
+    return zahlen([ERSATZ.get(q), ...mittel(key, FRUEHLING).slice(1)]);
+  });
+  return `[${z.join(', ')}]`;
+});
+writeFileSync(join(HERE, '../../src/world/xxl/bodenfarbe-daten.js'), `// ERZEUGT von tools/map/bodenfarbe.mjs – nicht von Hand ändern. Farbe von Weide, Brache, Busch und kahler Erde je
 // Gegend (gegend.js): Rückstrahlung in Zehntausendsteln für Rot, Grün, Blau und nahes Infrarot, gemittelt aus Szenen von
-// Sentinel-2 (Contains modified Copernicus Sentinel data 2021), ausgewählt mit ESA WorldCover 2021 (CC BY 4.0).
+// Sentinel-2 (Contains modified Copernicus Sentinel data 2019–2021), ausgewählt mit ESA WorldCover 2021 (CC BY 4.0).
+/** Im Juli und August 2021, am Kap im Januar und Februar. */
 export const SOMMER = {
-${zeilen.join('\n')}
+${zeilen((key) => zahlen(mittel(key, sommerVon(key)).slice(1)))}
+};
+/** Das ganze Jahr zu sieben Zeiten: davor der mittlere Tag des Jahres dieser Szenen. Nur ein Tag: dieselben Zahlen wie in SOMMER. */
+export const JAHR = {
+${jahr}
 };
 `);
-console.log(`${Object.keys(STELLEN).length} Gegenden aus ${Object.values(werte).filter(Boolean).length} Stellen, höchstens ${Math.max(...Object.values(werte).map((w) => w?.wolken ?? 0)).toFixed(0)} % Wolken je Szene`);
+const alle = Object.values(werte).filter(Boolean);
+console.log(`${Object.keys(STELLEN).length} Gegenden aus ${alle.length} Messungen, im Mittel ${(alle.reduce((a, w) => a + w.wolken, 0) / alle.length).toFixed(1)} % Wolken je Szene; aus dem Frühling: ${nachgetragen.join('; ')}`);
