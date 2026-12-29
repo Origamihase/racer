@@ -14,6 +14,7 @@ import { messedrache } from './messedrache.js';
 import { ortsstuecke } from './ortsstuecke.js';
 import { ortsstuecke2 } from './ortsstuecke-2.js';
 import { ortsstuecke3 } from './ortsstuecke-3.js';
+import { ortsstuecke4 } from './ortsstuecke-4.js';
 import { platzkatze } from './platzkatze.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
@@ -927,7 +928,7 @@ prop('schirmstaender', 'small', schirmstaender);
 prop('platzkatze', 'small', platzkatze);
 prop('hundeplatz', 'small', hundeplatz);
 prop('messedrache', 'small', messedrache);
-for (const [name, bau] of Object.entries({ ...ortsstuecke, ...ortsstuecke2, ...ortsstuecke3 })) prop(name, 'small', bau);
+for (const [name, bau] of Object.entries({ ...ortsstuecke, ...ortsstuecke2, ...ortsstuecke3, ...ortsstuecke4 })) prop(name, 'small', bau);
 prop('flowerTub', 'green', (b) => {
   tub(b, 0, 0, 0, 0.5);
   return { w: 1.1, d: 1.1, h: 1.0, fleck: [1.45, 1.45] };

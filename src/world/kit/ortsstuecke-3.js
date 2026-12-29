@@ -17,19 +17,19 @@ const klein = { ws: 5, hs: 3 };
 const stab = { seg: 5, caps: true };
 
 // Viereck aus zwei Dreiecken, von beiden Seiten sichtbar
-function vier(F, a, b, c, d, farbe) {
+export function vier(F, a, b, c, d, farbe) {
   F.tri(a, b, c, farbe, { beide: true });
   F.tri(a, c, d, farbe, { beide: true });
 }
 // Rohr durch mehrere Punkte, jede Biegung mit einer Kugel geschlossen
-function rohr(F, punkte, r, farbe, seg = 5) {
+export function rohr(F, punkte, r, farbe, seg = 5) {
   for (let i = 1; i < punkte.length; i++) {
     F.rod(punkte[i - 1], punkte[i], r, farbe, { seg, caps: i === 1 || i === punkte.length - 1 });
     if (i < punkte.length - 1) F.ball(...punkte[i], r, farbe, { ws: Math.max(5, seg), hs: 3 });
   }
 }
 // Rad oder Ring in der Ebene z: Mitte, Halbmesser, Dicke
-function ring(F, x, y, z, r, dick, farbe, n) {
+export function ring(F, x, y, z, r, dick, farbe, n) {
   const p = (i) => [x + r * Math.cos((i / n) * Math.PI * 2), y + r * Math.sin((i / n) * Math.PI * 2), z];
   for (let i = 0; i < n; i++) F.rod(p(i), p(i + 1), dick, farbe, stab);
 }
@@ -449,6 +449,19 @@ function vierupdate({ F, lod }) {
   return { w: 1.7, d: 0.94, h: 1.76, fleck: [1.5, 0.9] };
 }
 
+// Ein sitzendes Gummibärchen, 32 cm hoch
+export function baer(F, lod, farbe) {
+  F.ball(0, 0.1, 0, 0.085, farbe, { ...rund, sy: 1.15 });
+  F.ball(0, 0.235, 0.01, 0.07, farbe, rund);
+  for (const s of [-1, 1]) {
+    F.ball(s * 0.05, 0.295, 0, 0.028, farbe, klein);
+    if (lod) continue;
+    F.ball(s * 0.065, 0.14, 0.06, 0.032, farbe, klein);
+    F.ball(s * 0.055, 0.03, 0.055, 0.038, farbe, klein);
+    F.ball(s * 0.025, 0.25, 0.072, 0.009, tinte, klein);
+  }
+}
+
 // Düsseldorf. Eine neue Pflanze, die Gummibärchen trägt.
 function baerchenpflanze(b) {
   const { F, lod } = b;
@@ -456,17 +469,6 @@ function baerchenpflanze(b) {
   F.lathe(0, 0, 0, [[0.3, 0], [0.4, 0.4], [0.45, 0.4], [0.46, 0.52], [0.4, 0.52]], [PAL.roof[2], PAL.roof[2], PAL.roof[0], PAL.roof[0]], { seg });
   F.disc(0, 0.485, 0, 0.42, PAL.timber, { up: true, seg });
   const laub = PAL.crown[1];
-  const baer = (farbe) => {
-    F.ball(0, 0.1, 0, 0.085, farbe, { ...rund, sy: 1.15 });
-    F.ball(0, 0.235, 0.01, 0.07, farbe, rund);
-    for (const s of [-1, 1]) {
-      F.ball(s * 0.05, 0.295, 0, 0.028, farbe, klein);
-      if (lod) continue;
-      F.ball(s * 0.065, 0.14, 0.06, 0.032, farbe, klein);
-      F.ball(s * 0.055, 0.03, 0.055, 0.038, farbe, klein);
-      F.ball(s * 0.025, 0.25, 0.072, 0.009, tinte, klein);
-    }
-  };
   // Zweige: an jeder Spitze sitzt ein Bärchen auf einem Blatt
   const zweige = [[0, 1.42, 0, rot], [-0.42, 1.12, 0.1, gruen], [0.44, 1.18, 0.06, PAL.orange], [-0.3, 0.78, 0.36, PAL.signYellow], [0.32, 0.74, 0.38, rot], [0.12, 1.02, -0.36, PAL.signYellow], [0.02, 1.06, 0.32, PAL.birch]];
   F.rod([0, 0.46, 0], [0, 1.42, 0], 0.035, laub, { r1: 0.022, seg: 6, caps: true });
@@ -479,7 +481,7 @@ function baerchenpflanze(b) {
       F.tri([x - cz * 0.02, y, z + cx * 0.02], [x + cx * 0.1 - cz * 0.065, y + 0.05, z + cz * 0.1 + cx * 0.065], spitze, laub, { beide: true });
       F.tri([x + cz * 0.02, y, z - cx * 0.02], [x + cx * 0.1 + cz * 0.065, y + 0.05, z + cz * 0.1 - cx * 0.065], spitze, PAL.crown[3], { beide: true });
     }
-    b.xf([x, y - 0.01, z], [0, x * 0.7, 0], 1, () => baer(farbe));
+    b.xf([x, y - 0.01, z], [0, x * 0.7, 0], 1, () => baer(F, lod, farbe));
   });
   // Kräuterschild: halbe Grapefruit und ein Zweig Thymian
   F.rod([0.2, 0.46, 0.26], [0.2, 0.62, 0.34], 0.016, hellholz, stab);

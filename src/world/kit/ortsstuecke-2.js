@@ -17,7 +17,7 @@ const klein = { ws: 5, hs: 3 };
 const stab = { seg: 5 };
 
 // Ziffern aus einzelnen Balken: oben, rechts oben, rechts unten, unten, links unten, links oben, Mitte
-const BALKEN = { 0: '1111110', 1: '0110000', 2: '1101101', 3: '1111001', 5: '1011011', 6: '1011111' };
+const BALKEN = { 0: '1111110', 1: '0110000', 2: '1101101', 3: '1111001', 5: '1011011', 6: '1011111', 8: '1111111' };
 export function ziffern(F, text, x, y, z, h, farbe) {
   const w = h * 0.52;
   const s = h * 0.13;

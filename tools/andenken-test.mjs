@@ -15,7 +15,7 @@ const { STREET, aabb } = await import('../src/world/kit/layout.js');
 const stadt = new Towns(new THREE.Group());
 const K = stadt.kit;
 const namen = new Set(Object.values(ANDENKEN).map((a) => a.name));
-assert.equal(namen.size, 40);
+assert.equal(namen.size, 53);
 const funde = (ort) => ort.plan.items.filter((i) => namen.has(i.name));
 const fehler = [];
 for (const [ort, { name, satz }] of Object.entries(ANDENKEN)) {
@@ -83,14 +83,18 @@ for (const [ort, { name, satz }] of Object.entries(ANDENKEN)) {
 // oben darüber hinaus, gefunden von Codex am 29.12.2026)
 for (const fern of [false, true]) {
   let [fuss, spitze] = [9, 0];
+  const holme = [9, 9];
   for (const g of Object.values(K.street.geo('schiefefenster', fern))) {
     const p = g?.isBufferGeometry && g.attributes.position;
     for (let i = 0; i < (p ? p.count : 0); i++) {
       if (p.getX(i) > 0.2 && p.getZ(i) > 0.3) fuss = Math.min(fuss, p.getY(i));
+      // oberes Ende: Je Holm muss Holz bis in die Wand reichen, die Wand selbst hat dort keine Ecken
+      const [x, y] = [p.getX(i), p.getY(i)];
+      if (y > 1.3 && y < 1.39 && x > 0.1 && x < 0.6 && Math.abs(x - 0.35) > 0.05) holme[x < 0.35 ? 0 : 1] = Math.min(holme[x < 0.35 ? 0 : 1], p.getZ(i));
       if (p.getX(i) > 0.1) spitze = Math.max(spitze, p.getY(i));
     }
   }
-  if (fuss > 0.005 || spitze > 1.45) fehler.push('Leiter in Braunschweig ' + [fern, fuss, spitze]);
+  if (fuss > 0.005 || spitze > 1.45 || Math.max(...holme) > -0.05) fehler.push('Leiter in Braunschweig ' + [fern, fuss, spitze, holme]);
 }
 stadt.reset();
 stelleTag(null);
