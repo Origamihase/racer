@@ -9,25 +9,38 @@ import { loft, ngon, spire } from './wahrzeichen-formen.js';
 import { achteck, FLACH, rundum } from './ortsbild-kirchen.js';
 
 const TAU = Math.PI * 2;
-const DUNKEL = 0x2b2a2c; // tiefe Öffnungen und Bleiglas
+export const DUNKEL = 0x2b2a2c; // tiefe Öffnungen und Bleiglas
 const rund = (r, n) => ngon(n, r);
 
 /** Dunkle Öffnung mit Spitz- oder Rundbogen in der Wandebene. */
-const loch = (b, x, y, w, h, spitz = false, farbe = DUNKEL) => b.F.extrude(arch(x, w, y, h, b.lod ? 4 : 8, spitz), 0.014, 0.02, farbe, { caps: 'f', sides: false });
+export const loch = (b, x, y, w, h, spitz = false, farbe = DUNKEL) => b.F.extrude(arch(x, w, y, h, b.lod ? 4 : 8, spitz), 0.014, 0.02, farbe, { caps: 'f', sides: false });
 
 /** Bogenlauf: der Streifen zwischen zwei Bögen, unten offen, damit am Boden keine Kante doppelt liegt. */
-function bogenlauf(x, w, h, wi, hi, n) {
+export function bogenlauf(x, w, h, wi, hi, n) {
   const [a, i] = [arch(x, w, 0, h, n, true), arch(x, wi, 0, hi, n, true)];
   return [...a.slice(1), a[0], i[0], ...i.slice(1).reverse()];
 }
 
+/** Strebepfeiler vor der Wandebene: Umriss [Abstand von der Wand, Höhe], breit in Wandrichtung. */
+export const strebepfeiler = (b, umriss, breit, farbe) => b.at(0, 0, 0, -Math.PI / 2, () => b.F.extrude([[0, 0], ...umriss], -breit / 2, breit / 2, farbe));
+
 /** Fiale: ein schlanker Pfeiler mit Spitze, Fuß bei y, oben bei y + h. */
-function fiale(b, x, y, z, w, h, farbe) {
+export function fiale(b, x, y, z, w, h, farbe) {
   const { F } = b;
   const schaft = h * 0.74;
   F.box(x, y, z, w, schaft, w, farbe, { skip: 'b' });
   if (!b.lod) F.box(x, y + schaft - 0.05, z, w * 1.4, 0.12, w * 1.4, farbe);
   F.frust(x, y + schaft, z, w * 0.96, w * 0.96, 0.03, 0.03, h - schaft, farbe, { skip: 'b' });
+}
+
+/** Maßwerkfenster: dunkle Scheibe mit Rahmen, senkrechten Stäben und einem Ring im Bogen. */
+export function masswerk(b, x, y, w, h, bahnen, rahmen, fw = 0.18) {
+  const { G, lod } = b;
+  archWin(b, x, y, w, h, { frame: rahmen, pane: P.petrol, cross: 0, fw, pointed: true });
+  if (lod) return;
+  for (let i = 1; i < bahnen; i++) G.rect(x - w / 2 + (i * w) / bahnen, y, 0.03, 0.07, h - w * 0.75, rahmen);
+  G.rect(x, y + h * 0.42, 0.035, w, 0.07, rahmen);
+  b.xf([x, y + h - w * 0.62, 0.035], [0, 0, 0], 1, () => G.extrude(rund(w * 0.24, 10), 0, 0.02, rahmen, { caps: 'f', holes: [rund(w * 0.17, 10)], sides: false }));
 }
 
 /** Turm- oder Erkerspitze über einem Achteck, oben mit goldener Kugel. */
@@ -310,17 +323,9 @@ export const frauenkircheNuernberg = quader(bauwerk(27.4, 14.6, 40, b => {
   const zw = -5; // Ebene der Westwand
   const n = lod ? 4 : 12;
   const zier = mix(wand, P.stone, 0.55); // der hellere, feiner behauene Stein am Portal
-  /** Maßwerkfenster: dunkle Scheibe mit Rahmen, senkrechten Stäben und einem Ring im Bogen. */
-  const fenster = (x, y, w, h, bahnen, rahmen) => {
-    archWin(b, x, y, w, h, { frame: rahmen, pane: P.petrol, cross: 0, fw: 0.18, pointed: true });
-    if (lod) return;
-    for (let i = 1; i < bahnen; i++) G.rect(x - w / 2 + (i * w) / bahnen, y, 0.03, 0.07, h - w * 0.75, rahmen);
-    G.rect(x, y + h * 0.42, 0.035, w, 0.07, rahmen);
-    b.xf([x, y + h - w * 0.62, 0.035], [0, 0, 0], 1, () => G.extrude(rund(w * 0.24, 10), 0, 0.02, rahmen, { caps: 'f', holes: [rund(w * 0.17, 10)], sides: false }));
-  };
+  const fenster = (...maße) => masswerk(b, ...maße);
 
-  /** Strebepfeiler: Umriss [Abstand von der Wand, Höhe], breit in Wandrichtung. */
-  const strebe = (umriss, breit, farbe) => b.at(0, 0, 0, -Math.PI / 2, () => F.extrude([[0, 0], ...umriss], -breit / 2, breit / 2, farbe));
+  const strebe = (umriss, breit, farbe) => strebepfeiler(b, umriss, breit, farbe);
 
   // Langhaus: Wand mit Strebepfeilern, darüber das steile rote Dach
   F.box(0, 0, zw - 4.7, 23.2, 16.8, 9.4, wand, { ...zug, skip: 'b' });
