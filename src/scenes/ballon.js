@@ -338,8 +338,8 @@ function adamTut(R, tut, ts) {
     const g = smoothstep(0.3, 0.8, ts) * (1 - smoothstep(2.6, 3.1, ts));
     greiftZu(rechts, g, -0.3 - 0.06 * Math.sin(ts * 1.6), 0.56 + 0.05 * Math.cos(ts * 1.6), 0.18, 0.2, 0.7, 0.6);
   } else if (tut === 'haelt') {
-    // das Telefon über den Rand hinaus
-    greiftZu(rechts, smoothstep(0, 0.5, ts), -0.12, 0.6 + 0.008 * Math.sin(t * 2.4), 0.36, 0, 0.15, 1);
+    // das Telefon über den Rand hinaus (weiter reicht sein Arm nicht, sonst schwebt es vor der Hand)
+    greiftZu(rechts, smoothstep(0, 0.5, ts), -0.12, 0.6 + 0.008 * Math.sin(t * 2.4), 0.25, 0, 0.15, 1);
   } else if (tut === 'guckt') {
     kam(rechts, -0.27, 0.6 + 0.03 * Math.sin(w), 0.14, k * redet);
   } else if (tut === 'fragtHuepfen') kam(rechts, -0.25, 0.68 + 0.03 * Math.sin(w), 0.14);

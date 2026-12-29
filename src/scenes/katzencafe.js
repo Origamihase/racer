@@ -293,7 +293,7 @@ function katzen(R, tut, ts) {
       if (tut === 'frisst') ziel = vonAdam(-0.05, 0.5, 0.35).toArray();
     }
     if (tut === 'chillt' && name !== 'schwarz') o.zu = smoothstep(0.6, 1.4, ts - KATZEN.indexOf(name) * 0.12);
-    if (['lockt'].includes(tut)) ziel = vonAdam(-0.2, 0.95, 0.1).toArray();
+    if (['lockt'].includes(tut)) ziel = vonAdam(LOCKT.x, 0.71, LOCKT.z).toArray();
     if (name === 'creme' && !k0(tut, 'alleDa', 'serviert', 'heimlich', 'liebt', 'essen', 'zeigtChat') && kat.wie === 'liegt') o.zu = 1;
     ort.lebt(name, t, ziel, o);
   }
@@ -391,7 +391,7 @@ function sachen(R, tut, ts) {
   }
   if (S.happen.visible) {
     const h = E.happen;
-    S.happen.position.copy(vonAdam(...(tut === 'lockt' ? [-0.2, 0.98, 0.14] : tut === 'naechste' ? [-0.26, 0.66, 0.24] : h)));
+    S.happen.position.copy(vonAdam(...(tut === 'lockt' ? [LOCKT.x, LOCKT.y(ts) + 0.068, LOCKT.z] : tut === 'naechste' ? [-0.26, 0.66, 0.24] : h)));
   }
 }
 /** Wo er die Tasse hält: erst trinkt er, dann ist sie vor seinem Bauch. */
@@ -399,7 +399,9 @@ const TRINKT = {
   y: (tut, ts) => (tut === 'heimlich' ? lerp(0.68, 0.5, smoothstep(0.9, 1.3, ts)) : 0.5 + 0.02 * Math.sin(ts * 3)),
   z: (tut, ts) => (tut === 'heimlich' ? lerp(0.27, 0.25, smoothstep(0.9, 1.3, ts)) : 0.25),
 };
-E.happen = [-0.04, 0.52, 0.34];
+E.happen = [-0.04, 0.52, 0.29];
+/** So hoch hält er das Leckerli für die Katze ganz oben: höher reicht sein Arm nicht (sonst schwebt es über der Hand). */
+const LOCKT = { x: -0.33, y: (ts) => 0.65 + 0.025 * Math.sin(ts * 9), z: 0.12 };
 
 /** Ein Punkt der Szene im Rahmen von Mini Adams Körper. */
 const inAdam = ([x, y, z]) => {
@@ -432,7 +434,7 @@ function adamTut(R, tut, ts) {
     greiftZu(rechts, k, -0.12, 0.48 + 0.03 * Math.sin(w), 0.28, 0, 0.8, 0.6);
   } else if (tut === 'schnuppert') greift(links, 0.13, 0.52, 0.26, -0.6, 0, 0.5);
   else if (tut === 'zeigtChat') kam(rechts, -0.24, 0.6 + 0.03 * Math.sin(w), 0.2);
-  else if (tut === 'lockt') greiftZu(rechts, k, -0.2, 0.92 + 0.03 * Math.sin(ts * 9), 0.12, 0, 0.6, -0.7);
+  else if (tut === 'lockt') greiftZu(rechts, k, LOCKT.x, LOCKT.y(ts), LOCKT.z, 0, 0.6, -0.7);
   else if (tut === 'frisst' || tut === 'klaut' || tut === 'kommtRunter') greiftZu(rechts, 1, E.happen[0] - 0.02, E.happen[1] - 0.035, E.happen[2] - 0.04, 0, 1, 0.2);
   else if (tut === 'aua') {
     // die Hand weg und schütteln
