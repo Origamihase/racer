@@ -124,7 +124,7 @@ function horse(b, x, col) {
   b.xf([x, 0, 0], [0, -Math.PI / 2, 0], 1, () => b.F.extrude(prof.map(([z, y]) => [z, y]), -0.42, 0.42, col, { crease: 0.6 }));
 }
 
-landmark('brandenburgerTor', { places: ['Berlin'], slot: 'square', title: 'Brandenburger Tor', strahler: 0 }, (b) => {
+landmark('brandenburgerTor', { places: ['Berlin'], slot: 'skyline', title: 'Brandenburger Tor', strahler: 0 }, (b) => {
   const { F } = b;
   const near = !b.lod;
   const stone = 0xe6dcc8;

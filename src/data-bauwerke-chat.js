@@ -1,6 +1,6 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
 // (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js, -fronten.js,
-// -gotik.js, -renaissance.js, -terrassen.js und -mauern.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
+// -gotik.js, -renaissance.js, -terrassen.js, -mauern.js und -metropolen.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
 // jeder „hier“ stehen. An mehreren dieser Bauwerke war Adam nie, dann erinnert die Zeile an etwas Verwandtes: an die Miniatur
@@ -17,6 +17,10 @@ export const BAUWERK_CHAT = {
   Basel: [
     'Den echten EM-Pokal sah Adam 2025 auch in einer Kirche, in der Barfüsserkirche ums Eck 🏆⛪', // lbItN-BYlKE 30:53 bis 32:05
     'In der Kirche hier gibt\'s eine Bar! 2025 hieß es in Basel: „Ich bezahle euch ein Bier“ 🍺⛪', // lbItN-BYlKE 29:58
+  ],
+  Berlin: [
+    'Am Alex hieß es 2017 dauernd: „Wie spät ist es?“ Da oben hängen doch vier Uhren! 🕰️😂', // LGfQ7_gUVdw 4:21 bis 4:37
+    'Rathausrot! 2017 ums Eck die Idee: „Haare live im Stream färben und dann noch für Spenden“ 💇😂', // LGfQ7_gUVdw 6:14 bis 6:27
   ],
   Birx: [
     'Martin-Luther-Kirche! Luther laut Stream 2017: „Er hämmerte seine Prothesen an die Wand“ 🔨😂', // raFqj8-ygZ0 3:08:07
@@ -112,6 +116,10 @@ export const BAUWERK_CHAT = {
   Prag: [
     'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
+  ],
+  'San Francisco': [
+    'Vier Uhren am Turm! 2022 bei der Massage: „die längsten vier Minuten meines Lebens“ 💆⏰', // DveQdqttqB8 11:21
+    'Ein paar Piers weiter 2022, frisch massiert: „Hallo San Francisco. Ich bin neu geboren.“ 💆', // DveQdqttqB8 12:01 bis 12:05
   ],
   'Santo Domingo Este': [
     'Ein Leuchtturm für Kolumbus! In Stavanger hieß 2023 ein Bus Columbus, und der fuhr von allein 🚌', // XRwjv__9TuI 1:57:14 bis 1:57:37
