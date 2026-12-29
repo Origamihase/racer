@@ -199,6 +199,31 @@ Die Stücke stehen in `src/world/kit/ortsstuecke-nordwest.js`, ihre Sätze in `s
 
 | Fundstück | Was dahintersteckt | Beleg |
 |---|---|---|
+| Das grüne Ortsschild | Ausgerechnet Gelbensande hatte kein gelbes Ortsschild, nur ein verblasstes grünes mit gelber Schrift. Im Spiel hat jemand angefangen, es gelb zu streichen. | [Gelbensande, 10.08.2017, 0:34](https://youtu.be/dlHhuuqDtjI?t=34) |
+| Fünf Kirschen am Geldautomaten | Adam behandelte einen Geldautomaten wie einen Spielautomaten und sah fünf Kirschen, also Freispiele. Im Spiel zeigt der Automat genau die, samt Hebel. | [Bonn, 11.05.2017, 1:34:55](https://youtu.be/DzLLyDbcqIA?t=5695) |
+| Zwei Bahnübergänge | Auf nichts freute sich Adam in Malente so sehr wie auf die beiden Bahnübergänge. Der ganze Zug passt hier genau dazwischen. | [Malente, 01.03.2018, 16:42](https://youtu.be/lwxJ23KDycI?t=1002) |
+| Vier Cent | Auf dem grünen Schild eines Marktstands stand so etwas wie vier Cent. Nur vier Cent hinlegen und gehen, das brachte Adam dann nicht übers Herz. | [Bocholt, 24.05.2018, 49:17](https://youtu.be/i18ttNga9wE?t=2957) |
+| Die fahrende Badewanne | Auf dem Macher-Festival fuhr eine Badewanne mit Steuerung, Motor, Bremse und Polsterung. Im Spiel sitzt eine Ente am Lenkrad. | [Gräfenhainichen, 08.08.2026, 14:02](https://youtu.be/a385DXrIq7c?t=842) |
+| Der Keksbaum | Die Tüte riss, und die hausgemachten Kekse lagen im Schnee. Adam fragte, ob man das nun mit Milch gießen muss. Im Spiel ist etwas gewachsen, und die Gießkanne trägt Kuhflecken. | [Elend, 28.12.2017, 35:10](https://youtu.be/yrzjiFv1ucU?t=2110) |
+| Das große Bauschild | Am Strand von Prora las Adam ein riesiges Bauschild vor. Angekündigt wurden drei Strandtoiletten. | [Binz, 12.04.2018, 39:10](https://youtu.be/GxoBgkmQ68M?t=2350) |
+| Rasenmähen gratis | Auf dem Zeltplatz durfte Adam gratis den Rasen mähen, eine Anleitung gab es nicht. Im Spiel trägt der Mäher Hörner. | [Wacken, 03.08.2024, 3:45](https://youtu.be/DEDUCnEXSjw?t=225) |
+| Der Müll des Barons | Nach der Ballontaufe war Adam Baron und zu Höherem berufen. Den Müll bringt er seitdem nicht mehr runter, also steht der im Spiel im Ballonkorb. | [Bad Sassendorf, 09.09.2023, 23:05](https://youtu.be/vjdKsrctiBo?t=1385) |
+| Das Bremer Zauberschwein | Dreimal rubbeln, ein bisschen brummeln, und „dann kommt da ein echtes Schwein raus“. Im Spiel schaut es aus dem Zylinder. | [Bremen, Upload 24.01.2017, 24:05](https://youtu.be/ooln78a8Hw0?t=1445) |
+| Die orange Turbine | Adam fragte im Wasserkraftwerk, warum die Turbinen orange sind: „weil wir das Orange haben wollten“. Der Farbeimer steht noch da. | [Mittweida, 10.09.2024, 11:39](https://youtu.be/WCrGngpaXGk?t=699) |
+| Der Spaßmesser | Die Achterbahn: 90 Prozent Spaß. Der Freifallturm danach: 5 Prozent. Zwei Säulen, zwei Gesichter. | [Bottrop, 18.10.2025, 10:58](https://youtu.be/jJMREOaqysk?t=658) |
+| Die Taube auf dem Kirchturm | Oben auf dem Kirchturm brütete eine Taube. Küssen kam nicht in Frage, sie steht unter Naturschutz. Im Spiel gibt es dafür ein Schild. | [Lübeck, 17.05.2018, 6:28](https://youtu.be/20GHZq0RCY8?t=388) |
+| Der volle Fahrradständer | Adam staunte über die vielen Fahrräder. Die Antwort: Das sei heute „echt sehr sehr wenig“. Im Spiel muss schon eins oben drauf. | [Münster, 20.09.2018, 1:47](https://youtu.be/v7vaRUgBeNw?t=107) |
+| Der zerbrochene Pokal | Adam bekam einen gravierten Pokal als Erfinder von IRL. Kurz darauf: „Er ist kaputt“. Im Spiel liegt der Kelch neben seinem Fuß, das Klebeband steht bereit. | [Bröllin, 26.04.2026, 10:49](https://youtu.be/ilYym2LFz14?t=649) |
+| Der verpflasterte Teddy | Beim Gruseln im alten Bergwerk rief Adam: „Teddy hat noch mehr Aua jetzt“. Im Spiel sitzt der Teddy verpflastert in der Lore. | [Alsdorf, 31.10.2024, 10:30](https://youtu.be/dcHRftNgLNA?t=630) |
+| Der Käfer im Modell | Warum keine echten Bäume im Modell? Weil das Ungeziefer darin Maßstab eins zu eins wäre. Ein Marienkäfer zeigt, wie das aussieht. | [Dassow, 26.03.2024, 23:56](https://youtu.be/4Fkmi5RofwM?t=1436) |
+| Der selbst gebaute Hund | Auf dem Campingplatz stand ein selbst gebauter Hund, Adam durfte ihn streicheln. Im Spiel besteht er aus Kühlbox, Dosen und Badelatschen. | [Neustadt-Glewe, 14.07.2023, 6:02](https://youtu.be/l80IyDfGOuA?t=362) |
+| Der Scheinsucher | Der Metalldetektor für Kinder fand am Strand nichts. Adams Verdacht: Auf Sylt verliert man nur Scheine und keine Münzen. | [Sylt, 27.08.2024, 19:36](https://youtu.be/8NhQ1MFGqrM?t=1176) |
+| Das zahme Mammut | In der Mammutstadt fand jemand die Figur gruselig. Die Antwort: „nein, es ist ganz zahm“. Im Spiel trägt es ein Halsband und bringt eine Blume. | [Ahlen, 06.09.2018, 11:40](https://youtu.be/4hRfJtky5UQ?t=700) |
+| Feuerwerk mit Baum | Adam streamte das Feuerwerk mit einem Baum genau davor, weil dort eine bequeme Mauer war. Im Spiel sieht man es so auf dem Bildschirm der Kamera. | [Lügde, 09.04.2023, 2:26](https://youtu.be/wetqt_V8Um8?t=146) |
+| Der Igel beim Friseur | Frisch frisiert stellte Adam fest: „ich bin kein Igel mehr“. Im Spiel sitzt der Nächste im Stuhl, eine Hälfte ist schon weich. | [Norderstedt, 17.01.2019, 10:05](https://youtu.be/IBSfCCOd8pU?t=605) |
+| Der nasse Sack | Der Kommentar zu Adams zweitem Lauf beim Wettrutschen: „Der liegt wie so ein nasser Sack auf der Bahn“. Im Spiel liegt er da wirklich. | [Scharbeutz, 22.11.2025, 10:42](https://youtu.be/ECO7ILiDVKM?t=642) |
+| Der Nudelstrauß | Der Stream begann in der Nudelschmiede, und dort gab es Blumensträuße aus Nudeln. | [Stade, 05.07.2018, 0:50](https://youtu.be/RGbLlH2SLKc?t=50) |
+| Der Grillamboss | Adam versuchte sich als Schmied: „sieht ein bisschen so aus, als wenn ich versuchen würde zu grillen“. Im Spiel liegen die Würste schon auf dem Amboss. | [Bochum, 23.11.2017, 8:47](https://youtu.be/iuLY_5R3ZRc?t=527) |
 
 ## Fundstücke am Platz im Süden und Südwesten Deutschlands
 
