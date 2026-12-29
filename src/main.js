@@ -85,7 +85,7 @@ import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
 import { restartTips, tipsTick } from './main/tipps.js';
 import { initBild, ALBUM_PIC, requestPhoto, setFacecamBox, renderFrame, takeAlbumShot } from './main/bild.js';
 import { xxlLimits, xxlNav, xxlScreenNav, xxlScreenRoad, xxlStart, xxlSignShear, xxlStep, xxlAuto } from './main/fahrt.js';
-import { warmPrograms } from './main/aufwaermen.js';
+import { warmBeginnen, warmFertig, warmSchritt, warmZuEnde } from './main/aufwaermen.js';
 import { installPruefstand } from './main/pruefstand.js';
 import { Tabs } from './main/tabs.js';
 import { farbpufferPruefen, bildZiel } from './farbpuffer.js';
@@ -627,7 +627,7 @@ const menus = new Menus(app, {
     audio.click();
   },
   action: (a, b, q) => {
-    if (a === 'start' || a === 'restart') startRun();
+    if (a === 'start' || a === 'restart') losfahren();
     else if (a === 'resume') resume();
     else if (a === 'quit') {
       paused = false;
@@ -829,8 +829,19 @@ function storeInterim(gone = false) {
   if (tabs.interim(gone)) interimT = INTERIM_EVERY;
 }
 
+// „Losfahren“ kam, bevor alle Programme der Grafikkarte da sind (main/aufwaermen.js): Es steht am Knopf, der Rest kommt in
+// großen Stücken, dann geht es los (frame)
+let losWartet = false;
+function losfahren() {
+  // (in den Proben steht die Schleife: dort sofort, startRun holt den Rest nach)
+  if (warmFertig() || (DEBUG && window.__MA?.frozen)) return startRun();
+  losWartet = true;
+  menus.gleichLos();
+}
+
 function startRun() {
   performance.mark('ma:start');
+  warmZuEnde();
   audio.init();
   // „Neustart“ aus der Pause: Der laufende Stream wird abgerechnet wie beim Beenden (Einnahmen und Schäden zählen)
   if (streamOpen()) tabs.settle(game.interim());
@@ -1113,7 +1124,8 @@ function cockpitBlick(p, speed, dt) {
 const mirrorEvery = () => (quality.auto ? AUTO_MIRROR[auto.level] : quality.mirrorEvery);
 function adaptResolution(dt) {
   // (in der Pause steht die Welt, und die Facecam wird nicht neu gefilmt: Das sagt nichts über das Bild beim Fahren)
-  if (!quality.auto || state === 'loading' || paused) return false;
+  // (und solange am Titel noch Programme entstehen, dauert jedes Bild so lange, wie das eben dauert)
+  if (!quality.auto || state === 'loading' || !warmFertig() || paused) return false;
   // Cockpit ohne die Facecam, die beim Fahren dazugehört (Startszene, Ende der Fahrt, ein Hinweis liegt auf ihrem
   // Platz): leichter als sonst, also nur sparen, nichts zurückholen
   const light = shownInside && (state !== 'drive' || ui.facecamAway);
@@ -1161,6 +1173,7 @@ function pollMenuPad(active, dt) {
 
 const messeBild = bildrate(app, worldRT);
 let drawn = false; // das Bild davor hat die Welt gezeichnet (nicht nur die große Karte)
+let titelFrei = false; // das Ladebild ist ausgeblendet
 const pollAt = []; // Zeitpunkte der Teilschritte eines Bilds für die Eingabe (stepTimes)
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1168,6 +1181,7 @@ function frame(now) {
   last = now;
   if (DEBUG && window.__MA && window.__MA.frozen) return;
   if (!(dt > 0)) dt = 1 / 60;
+  const dauer = dt * 1000; // so lange dauerte das Bild davor
   // Ein Schritt rechnet höchstens 1/20 s (Lenkung, Physik und Kurs sind darauf abgestimmt). Dauert ein Bild länger
   // (schwache Grafik, unter 20 Bildern je Sekunde), rechnet es mehrere solche Schritte und zeichnet nur den letzten –
   // so läuft das Spiel nicht mehr in Zeitlupe (Audit 3, Befund 9). Über 1/4 s (Tab im Hintergrund, Ruckler beim
@@ -1181,6 +1195,17 @@ function frame(now) {
   // Bild; davor gezeichnet (so war es früher), blieb der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
   // (ein Fehler in einem Bild steht im Fehlerkasten am Rand; das nächste Bild versucht es wieder)
   try {
+    if (!warmFertig()) {
+      if (losWartet && menus.current !== 'title') losWartet = false;
+      // Nicht unter dem Ladebild, es soll ruhig ausblenden. Die halbe Zeit gehört dem Titel, auch auf einem langsamen
+      // Rechner; wartet die Fahrt, nur noch ein kleiner Teil
+      if (losWartet) warmSchritt(clamp(dauer, 400, 2000));
+      else if (titelFrei) warmSchritt(clamp(dauer / 2, 8, 1000));
+    }
+    if (losWartet && warmFertig()) {
+      losWartet = false;
+      startRun();
+    }
     // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s; während der Taktprobe auch die ungezeichneter Bilder)
     let still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20));
     // jeder Schritt fragt die Eingabe zu seiner eigenen Zeit ab: Eine Lenkkante wirkt in dem Schritt, in dem sie geschah
@@ -1905,21 +1930,25 @@ function boot() {
   if (DEBUG && window.__MA?.frozen) xxl.raten.ms = Infinity;
   xxlStart(true);
   performance.mark('ma:world');
-  // Ein paar Bilder vorab rendern (Shader kompilieren), dann Titel zeigen
   updateCarMatrix();
   placeDrone(0.016, 'orbit');
-  // Programme vorab übersetzen (main/aufwaermen.js)
-  warmPrograms();
-  performance.mark('ma:compiled');
+  // Programme vorab übersetzen (main/aufwaermen.js): die des Titels jetzt, die übrigen, während er schon da ist. In den
+  // Proben steht die Schleife (frame), dort kommt gleich alles
+  warmBeginnen();
+  if (DEBUG && window.__MA?.frozen) warmZuEnde();
   state = 'title';
   menus.show('title', save);
   verenaPruefen();
   loadingEl.classList.add('done');
-  setTimeout(() => loadingEl.remove(), 800);
   requestAnimationFrame((t) => {
     last = t;
     frame(t);
     performance.mark('ma:frame');
+    // (erst ab hier blendet das Ladebild aus: Im ersten Bild entstehen die Programme des Titels, das dauert)
+    setTimeout(() => {
+      loadingEl.remove();
+      titelFrei = true;
+    }, 800);
     // die Netze aller Fahrzeuge vorab (gegen Ruckler beim ersten Auftauchen) erst nach dem ersten Bild des Titels: bis
     // dahin baut jedes Fahrzeug, was es braucht, selbst
     setTimeout(prewarmVehicles, 300);

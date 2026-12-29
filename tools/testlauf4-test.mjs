@@ -889,22 +889,36 @@ console.log('9. Ladezeit:');
   const kf = (css.match(/@keyframes loadcreep \{([\s\S]*?\} )\}/) || ['', ''])[1];
   const steps = [...kf.matchAll(/(\d+)% \{ transform: scaleX\(([\d.]+)\); \}/g)].map((m) => [+m[1], +m[2]]);
   ok(steps.length >= 6 && steps.length <= 12 && steps[0][0] === 0 && steps[steps.length - 1][0] === 100 && steps[steps.length - 1][1] === 0.9 && steps.every((q, i) => !i || (q[0] > steps[i - 1][0] && q[1] > steps[i - 1][1])), `style.css: Stufen der Ladeanzeige ${JSON.stringify(steps)}`);
-  // (das Vorab-Übersetzen steht in main/aufwaermen.js: an seiner Stelle in boot eingesetzt)
-  const warm = main.slice(main.indexOf('export function warmPrograms()'));
-  const boot = main.slice(main.indexOf('function boot()'), main.indexOf('// Debug-Schnittstelle')).replace('warmPrograms();', warm.slice(0, warm.indexOf('\n}\n')));
-  const order = ["mark('ma:init')", 'xxlStart(true)', "mark('ma:world')", 'renderer.setRenderTarget(worldRT);', 'renderer.compile(scene, camera)', 'renderer.setRenderTarget(facecam.rt);', 'renderer.compile(facecam.scene, facecam.camera)', 'renderer.setRenderTarget(null);', 'renderer.compile(cockpit.scene, camera)', 'renderer.compile(compScene, compCam)', "mark('ma:compiled')", "state = 'title'", "mark('ma:frame')", 'setTimeout(prewarmVehicles, 300)'];
-  let at = 0;
-  const miss = order.filter((k) => {
-    const i = boot.indexOf(k, at);
-    if (i < 0) return true;
-    at = i + k.length;
-    return false;
-  });
+  // (das Vorab-Übersetzen steht in main/aufwaermen.js, in zwei Teilen: Was der Titel braucht, geht vor ihm in Auftrag, bis
+  // zum ersten yield – an seiner Stelle in boot eingesetzt –, alles andere, während er schon da ist)
+  const warm = main.slice(main.indexOf('function* warmPrograms()'));
+  const stueck = warm.slice(0, warm.indexOf('\n}\n'));
+  const teil = stueck.indexOf('yield;');
+  const boot = main.slice(main.indexOf('function boot()'), main.indexOf('// Debug-Schnittstelle')).replace('warmBeginnen();', stueck.slice(0, teil));
+  const order = ["mark('ma:init')", 'xxlStart(true)', "mark('ma:world')", 'renderer.setRenderTarget(worldRT);', 'renderer.compile(scene, camera)', 'renderer.setRenderTarget(null);', 'renderer.compile(compScene, compCam)', 'warmZuEnde();', "state = 'title'", "mark('ma:frame')", 'setTimeout(prewarmVehicles, 300)'];
+  const danach = ['renderer.setRenderTarget(facecam.rt);', 'renderer.compile(facecam.scene, facecam.camera)', 'renderer.setRenderTarget(null);', 'renderer.compile(cockpit.scene, camera)', 'yield* welt.zeichnen(', 'yield* innen.zeichnen(', 'yield* studio.zeichnen(', 'vorabBild();', 'cockpit.screen.vorwaermen();'];
+  const fehlt = (liste, text) => {
+    let at = 0;
+    return liste.filter((k) => {
+      const i = text.indexOf(k, at);
+      if (i < 0) return true;
+      at = i + k.length;
+      return false;
+    });
+  };
+  const miss = fehlt(order, boot);
   ok(boot.length > 0 && miss.length === 0, `main.js boot: Schritte fehlen oder stehen anders: ${miss.join(' | ')}`);
+  const spaeter = fehlt(danach, stueck.slice(teil));
+  ok(teil > 0 && spaeter.length === 0, `main/aufwaermen.js: Schritte nach dem ersten Titelbild fehlen oder stehen anders: ${spaeter.join(' | ')}`);
+  // vor dem Titel zeichnet das Aufwärmen nichts: Jedes erste Zeichnen eines Programms kostet dort etwa 50 ms, und der Titel
+  // braucht nur jedes dritte (29.12.2026, auf dem Laptop des Eigentümers 3,5 s)
+  ok(!/\.render\(|zeichnen\(|vorabBild\(/.test(stueck.slice(0, teil)), 'main/aufwaermen.js: Vor dem Titel wird schon gezeichnet, der Start dauert damit Sekunden länger');
   ok(!/async function boot|await /.test(boot), 'main.js: der Start wartet zwischendurch (er läuft in einem Zug wie bisher)');
-  ok(/^performance\.mark\('ma:main'\);$/m.test(main) && /function startRun\(\) \{\n  performance\.mark\('ma:start'\);/.test(main) && /performance\.mark\('ma:started'\);\n\}/.test(main), 'main.js: Marken ma:main, ma:start, ma:started fehlen');
+  ok(/^performance\.mark\('ma:main'\);$/m.test(main) && /function startRun\(\) \{\n  performance\.mark\('ma:start'\);\n  warmZuEnde\(\);/.test(main) && /performance\.mark\('ma:started'\);\n\}/.test(main), 'main.js: Marken ma:main, ma:start, ma:started fehlen, oder die Fahrt beginnt, bevor alle Programme da sind (warmZuEnde)');
+  // solange am Titel noch Programme entstehen, dauert ein Bild so lange, wie das eben dauert: „Auto“ stellte die Schärfe herunter
+  ok(/function adaptResolution\(dt\) \{[^}]*?!warmFertig\(\)[^}]*?return false;/.test(main), 'main.js adaptResolution: Die Qualität „Auto“ misst schon, während am Titel noch Programme entstehen');
   ok(!/^prewarmVehicles\(\);$/m.test(main), 'main.js: die Fahrzeugnetze werden noch vor dem Titel gebaut');
-  console.log(`  Ladeanzeige am unteren Rand in ${steps.length} Stufen, Shader der Welt und der Facecam für ihr Render-Ziel, Fahrzeugnetze erst nach dem ersten Titelbild, Marken ma:inject, run, main, init, world, compiled, frame, start, started`);
+  console.log(`  Ladeanzeige am unteren Rand in ${steps.length} Stufen, Shader der Welt und der Facecam für ihr Render-Ziel, Fahrzeugnetze erst nach dem ersten Titelbild, vor dem Titel nur übersetzt, gezeichnet danach, Marken ma:inject, run, main, init, world, frame, compiled, start, started`);
 }
 
 if (fails) {
