@@ -31,3 +31,9 @@ export function zeigtFehler(m, kontextWeg = false) {
   if (kontextWeg && NACH_KONTEXTVERLUST.test(text)) return false;
   return GRAFIK_WARNUNG.test(text);
 }
+
+/**
+ * Kommt diese Meldung nur davon, dass die Probe selbst einen Abruf ins Internet gesperrt hat (spielseite.mjs ohneNetz)? gesperrt:
+ * die Adressen dieser Abrufe. Eine Datei des Spiels, die fehlt, gehört nicht dazu.
+ */
+export const wegenSperre = (m, gesperrt) => gesperrt.has(m.location()?.url) || [...gesperrt].some((url) => m.text().includes(url));

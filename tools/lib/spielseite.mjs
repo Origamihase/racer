@@ -16,7 +16,7 @@ import { PNG } from 'pngjs';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { zeigtFehler } from './konsole.mjs';
+import { wegenSperre, zeigtFehler } from './konsole.mjs';
 import { einrichten } from './bildpunkte.mjs';
 import { mitschreiben } from './fassungen.mjs';
 
@@ -139,12 +139,16 @@ async function spielseite(browser, index, opt) {
   const page = await (await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 1, ...(opt.handy ? { hasTouch: true, isMobile: true } : {}) })).newPage();
   const fehler = [];
   let bilder = 0;
-  if (opt.ohneNetz) await page.route(/^https?:/, (weg) => weg.abort());
+  const gesperrt = new Set(); // diese Abrufe hat die Probe selbst verhindert, ihre Meldungen zählen nicht als Fehler
+  if (opt.ohneNetz) await page.route(/^https?:/, (weg) => {
+    gesperrt.add(weg.request().url());
+    return weg.abort();
+  });
   // („ResizeObserver loop …“ meldet WebKit als Fehler, obwohl nichts kaputt ist: safari-probe.mjs)
   page.on('pageerror', (e) => /ResizeObserver loop/.test(e.message) || fehler.push(`Seitenfehler: ${e.message}`));
   // (auch Warnungen der Grafik: WebGL und three.js melden ihre Fehler so – lib/konsole.mjs)
   page.on('console', (m) => {
-    if (zeigtFehler(m)) fehler.push(`Konsole: ${m.text()}`);
+    if (zeigtFehler(m) && !wegenSperre(m, gesperrt)) fehler.push(`Konsole: ${m.text()}`);
   });
   await page.addInitScript(vorab, [keim, datum]);
   await page.addInitScript(mitschreiben);
