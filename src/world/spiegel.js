@@ -55,12 +55,18 @@ export function abblende(trip) {
 export function installSpiegelRender(renderer, world, skip = () => false) {
   const render = renderer.render.bind(renderer);
   const direct = renderer.renderBufferDirect.bind(renderer);
-  const state = renderer.state;
-  const setMaterial = state.setMaterial.bind(state);
   let cam = null;
   let flip = false;
-  // (Argumente einzeln statt als Liste: mehrere hundert Aufrufe je Bild, jeder legte sonst zwei Felder zum Wegwerfen an)
-  state.setMaterial = (material, frontFaceCW) => setMaterial(material, flip ? !frontFaceCW : frontFaceCW);
+  const umlauf = () => {
+    const { state } = renderer;
+    const setMaterial = state.setMaterial.bind(state);
+    // (Argumente einzeln statt als Liste: mehrere hundert Aufrufe je Bild, jeder legte sonst zwei Felder zum Wegwerfen an)
+    state.setMaterial = (material, frontFaceCW) => setMaterial(material, flip ? !frontFaceCW : frontFaceCW);
+  };
+  umlauf();
+  // Setzt sich die Grafikkarte zurück, legt three.js seinen Zustand neu an. Ohne den Tausch fielen dann im Linksverkehr die
+  // Vorderseiten weg statt der Rückseiten: Himmel und Straße waren bis zum Neuladen schwarz (Fehlersuche 29.12.2026)
+  renderer.domElement?.addEventListener('webglcontextrestored', umlauf);
   renderer.renderBufferDirect = (camera, scene, geometry, material, object, group) => {
     flip = cam !== null && camera === cam;
     direct(camera, scene, geometry, material, object, group);
