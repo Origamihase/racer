@@ -377,6 +377,7 @@ export class XxlWorld {
     // Welche Pflanzen eines Stücks sind gerade zu sehen? Sie dürfen im nächsten Bild nicht fehlen, wohin sie dieser Abgleich
     // auch stellt (forest.js fill)
     for (const p of this.pieces.values()) p.da = this.frames.get(p.frame)?.props?.zuSehen(this.raten.netze);
+    const neue = [];
     const want = this.wantKeys;
     want.clear();
     const signGroups = view ? [[view.secs, view.secs]] : [];
@@ -393,8 +394,11 @@ export class XxlWorld {
         for (const z of vorstaedteVon(sec, prev, next)) if (z.s0 < ch.b && z.s1 > ch.a) this.towns.need(z, path);
         drawnSecs.add(sec);
         const p = this.pieces.get(key);
-        if (!p) this.pieces.set(key, this.buildPiece(key, path, sec, prev, next, ch, forest));
-        else {
+        if (!p) {
+          const q = this.buildPiece(key, path, sec, prev, next, ch, forest);
+          this.pieces.set(key, q);
+          neue.push(q);
+        } else {
           // derselbe Abschnitt, vielleicht in einem neu angelegten Zweig: neue Rahmen-ID übernehmen
           p.sec = sec;
           p.path = path;
@@ -403,10 +407,20 @@ export class XxlWorld {
       },
       (path, drawn) => signGroups.push([path.sections, drawn]),
     );
+    const alte = [];
     for (const [key, p] of this.pieces) {
       if (want.has(key)) continue;
+      alte.push(p);
       this.dropPiece(p);
       this.pieces.delete(key);
+    }
+    // Ein ganz neues Stück weit voraus wartet auf sein erstes Bild (fernnetze.js). Nach einem neuen Ziel entsteht aber auch
+    // eines noch einmal, weil sich nur sein Nachbar geändert hat oder die Auffahrt jetzt auf eine andere Autobahn führt. Wo
+    // bis eben eins stand, kommt das neue sofort, mit seinen Pflanzen, sonst fehlten dort Straße und Bäume (#534).
+    for (const p of neue) {
+      const alt = alte.find((q) => q.a < p.b && q.b > p.a);
+      if (alt) p.da = alt.da;
+      else this.raten.netze.vormerken(p.group, p.a);
     }
     this.towns.sweep();
     // Brücken: auf allen gezeichneten Straßen (fremde Wege eingeschlossen: ihr Wasser endet vor unserer Straße)
@@ -554,12 +568,7 @@ export class XxlWorld {
       fountain.rotation.y = sq.heading;
       group.add(fountain);
     }
-    // Nach einem neuen Ziel entsteht ein Stück noch einmal, sobald sich nur sein Nachbar geändert hat. Sein Vorgänger war
-    // schon zu sehen und geht am Ende dieses Abgleichs: Das neue wartet dann nicht, sonst fehlte dort die Straße (#534).
-    const stelle = key.slice(0, key.indexOf('<') + 1);
-    const vorher = [...this.pieces.values()].find((p) => p.key.startsWith(stelle));
-    if (!vorher) this.raten.netze.vormerken(group, ch.a);
-    return { key, sec, path, frame: sec.frame, group, props, rand, saum: new Map(), a: ch.a, b: ch.b, fountain, da: vorher?.da };
+    return { key, sec, path, frame: sec.frame, group, props, rand, saum: new Map(), a: ch.a, b: ch.b, fountain };
   }
 
   dropPiece(p) {

@@ -437,8 +437,9 @@ function bleibtStehen() {
     // (in einem Netz stehen die Pflanzen nach Reihen geordnet, innerhalb einer Reihe bunt gemischt)
     const reihe = Math.floor((s + NAH) / ROW) * ROW;
     const jetzt = new Map(); // Stelle → { o (Netz oder Gruppe), da: ganz zu sehen? }
-    for (const [key, { a, group }] of W.xxl.pieces) {
-      if (a > s + NAH) jetzt.set('Straße ' + key.slice(0, key.indexOf('<')), { o: group, da: group.children.every((o) => !o.isMesh || o.layers.mask) });
+    // (dieselbe Straße, auch wenn sie nach einem neuen Ziel zu einer anderen Autobahn führt)
+    for (const { a, sec, group } of W.xxl.pieces.values()) {
+      if (a > s + NAH) jetzt.set(`Straße ${sec.kind} ${Math.round(a)}`, { o: group, da: group.children.every((o) => !o.isMesh || o.layers.mask) });
     }
     for (const { props, propRef } of W.xxl.frames.byId.values()) {
       for (const o of props?.meshes ?? []) {
