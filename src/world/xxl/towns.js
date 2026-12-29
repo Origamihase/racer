@@ -478,7 +478,7 @@ export class Towns {
     // ein Erlebnis an der Parklücke (erlebnisse.js), etwa Ed Debbie’s in Chicago: was es dazu im Ort braucht, und die Leute
     const erlebnis = sec.kind === 'stadt' && plan.markt?.huetten.length ? ERLEBNIS_ORTE[places[sec.place].key] : null;
     if (erlebnis) {
-      it.erlebnis = yield* ERLEBNIS_BAU[erlebnis](K, plan, it, this.gradAn(places[sec.place]));
+      it.erlebnis = yield* ERLEBNIS_BAU[erlebnis](K, plan, it, this.gradAn(places[sec.place]), this.kalender);
       group.add(it.erlebnis.group);
     }
   }

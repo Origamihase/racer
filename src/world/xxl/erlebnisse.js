@@ -21,6 +21,6 @@ export const ERLEBNIS_BAU = {
   baellebad: (kit, plan) => baellebadRaten(kit, plan.markt.huetten[0]),
   katzencafe: (kit, plan) => katzencafeRaten(kit, plan.markt.huetten[0]),
   bulle: (kit, plan) => bullenringRaten(kit, plan.markt.huetten[0]),
-  ballon: (kit, plan) => ballonRaten(kit, plan.markt.huetten[0]),
+  ballon: (kit, plan, it, grad, kalender) => ballonRaten(kit, plan, kalender),
   glueckskekse: (kit, plan) => keksstandRaten(kit, plan.markt.huetten[0]),
 };
