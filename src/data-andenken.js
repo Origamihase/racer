@@ -54,4 +54,33 @@ export const ANDENKEN = {
   Potsdam: { name: 'konfettihaufen', satz: 'Konfetti mit Visitenkarte garniert ist kein Müll. „Ein Aufsteller ist es.“ Potsdam weiß Bescheid 🎊' },
   // belegt: dEbgyKT-xbo (Danzig 16.11.2017) 4:29 und 5:01
   Danzig: { name: 'mobilerBrunnen', satz: 'An der Klorolle drehen, und mit Glück spritzt es. Für den Chat in Danzig war das ein mobiler Brunnen 🚽' },
+  // Ab hier die dritte Reihe (kit/ortsstuecke-3.js).
+  // belegt: puFlEtgZFv4 (Braunschweig 24.08.2017) 47:56 bis 48:12
+  Braunschweig: { name: 'schiefefenster', satz: 'Am bunten Haus in Braunschweig ist jedes Fenster anders. Der Fensterputzer braucht eine Leiter 🧽' },
+  // belegt: -o6f2Zr1xNM (Lüneburg 17.08.2017) 1:06:06 und 1:49:53
+  Lüneburg: { name: 'farbfenster', satz: 'Zwei Farbbeutel am Hotelfenster in Lüneburg, und dann haben 250 von uns Adam beim Putzen zugesehen 🎨' },
+  // belegt: ul7OBS7nqoM (Dortmund 26.01.2017) 3:12:16
+  Dortmund: { name: 'dartkleingedrucktes', satz: 'Vor dem ersten Pfeil wollte Adam in Dortmund „erstmal die AGB lesen“. Sie gehen bis zum Boden 🎯' },
+  // belegt: xiTq20NvYaM (Buxtehude 15.06.2017) 3:12
+  Buxtehude: { name: 'nietenlok', satz: '„Der berühmte Nietenzähler“ aus dem Modellbahnladen in Buxtehude ist da. Eine Niete hat er schon 🔍' },
+  // belegt: 9W-j7EIyuj4 (Coburg 23.01.2017) 14:17
+  Coburg: { name: 'spiegelkamera', satz: 'Der Kameramann lief in Coburg die ganze Zeit rückwärts. Dafür braucht die Kamera Außenspiegel 🎥' },
+  // belegt: M79r0QA5ZJU (Bad Kreuznach 03.08.2017) 2:29:52
+  'Bad Kreuznach': { name: 'golftunnel', satz: 'Beim Minigolf in Bad Kreuznach kam der Ball ewig nicht heraus. Jetzt sieht man, wie lang der Tunnel ist ⛳' },
+  // belegt: elqhzjupvdU (Weeze, San Hejmo 19.08.2023) 7:26 bis 7:37
+  Weeze: { name: 'schildschild', satz: 'In Weeze sollte Adam ein Schild bemalen. Draufgeschrieben hat er „Schild“, zum Ende hin leicht schief 🖌️' },
+  // belegt: GRBA3CXbrhk (Koblenz 31.05.2018) 1:31:29
+  Koblenz: { name: 'stresskeks', satz: 'Beim Eis in Koblenz musste der Keks zuerst weg, der hat Adam gestresst. Er guckt immer noch so 🍪' },
+  // belegt: th6np8QXaNY (Soltau 20.07.2017) 2:14:23 bis 2:14:29
+  Soltau: { name: 'billardparker', satz: 'Falschparker am Billardtisch in Soltau! Und dann wird Adams Gerät auch noch abgeschleppt 🎱' },
+  // belegt: p99TA1oYoVY (Krakau 27.11.2017) 1:07:01 und 1:08:20
+  Krakau: { name: 'kutschpreis', satz: 'Verstanden hatte Adam 30 Zloty. Bei der Kutsche in Krakau fehlte da leider eine Null 🐴' },
+  // belegt: DpMZB71JMDM (Reihen bei Sinsheim 27.04.2017) 1:12:00, 1:31:45 und 1:36:52
+  'Sinsheim - Reihen': { name: 'papierschiff', satz: 'Floß oder Schiff? Adam hat es bei Sinsheim aus seinem Ablaufplan gefaltet und sagt: „ich habe es gebaut“ ⛵' },
+  // belegt: raFqj8-ygZ0 (Dresden 13.04.2017) 22:47
+  Dresden: { name: 'vierupdate', satz: 'Vier gewinnt in Dresden ist aufgebaut. Laut Adam muss nur noch das Software-Update durchlaufen 🔴' },
+  // belegt: yuyxIz-n-ik (Düsseldorf 09.01.2025) 9:11 bis 9:27
+  Düsseldorf: { name: 'baerchenpflanze', satz: 'Thymian mit Grapefruit! In Düsseldorf hatte Adam das Gefühl, da wächst eine Pflanze aus Gummibärchen 🌱' },
+  // belegt: CwcATwClfWg (Bamberg 31.08.2017) 1:20:55 und 1:28:45
+  Bamberg: { name: 'entenfenster', satz: 'Der Entenladen in Bamberg war zu. Adam bot am Telefon „20 Euro für eine Ente“, geholfen hat es nicht 🦆' },
 };
