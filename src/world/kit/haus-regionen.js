@@ -3,6 +3,7 @@
 import { PAL } from './citycore.js';
 import { BACKSTEINE, REET } from './palette.js';
 import { house } from './haus-bau.js';
+import { RINDE } from '../../curve.js';
 
 // --- Regionale Spielarten ---------------------------------------------------------------------------------------
 // Jede Haus-Variante (addHouse, shopHouse) gibt es auch als name@gegend: gleiche Breite, gleiche Rolle (Dorfhaus,
@@ -315,7 +316,10 @@ function yard(b, w, sb, kind, doorX, luecke) {
   const near = b.lod === 0;
   const lawn = kind === 'area' || kind === 'plain' ? PAL.sidewalk : PAL.grass[0];
   // Unter dem Laubengang liegt der Boden über dem durchgehenden Gehweg.
-  F.box(0, 0, -sb / 2, w, kind === 'plain' ? 0.13 : 0.12, sb, lawn, { skip: 'b' });
+  const boden = () => F.box(0, 0, -sb / 2, w, kind === 'plain' ? 0.13 : 0.12, sb, lawn, { skip: 'b' });
+  // (Rasen wie blumen.js rasen: So folgt er der Jahreszeit, und Schnee bleibt darauf liegen)
+  if (lawn === PAL.sidewalk) boden();
+  else b.organisch(boden, RINDE);
   if (kind === 'plain') return; // Boden unter dem Laubengang
   if (kind !== 'area') F.box(doorX, 0.12, -sb / 2, 1.2, 0.02, sb, PAL.sidewalk);
   if (kind === 'picket') {

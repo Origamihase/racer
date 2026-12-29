@@ -608,8 +608,28 @@ Rasen. Jetzt hat jede Gegend die Farbe, die ihr Boden im Sommer wirklich hat, ab
 | Stroh und Erde | 0,28 bis 0,38 | 1,19 bis 1,35 | Süditalien und Sizilien, Kastilische Hochebene, Portugal, Prärie, Rocky Mountains, Armenien, Kap der Guten Hoffnung |
 | Fast nur Erde und Sand | 0,08 bis 0,24 | 1,20 bis 1,37 | Mittelmeerküste, Kanaren und Kapverden, Malta, Wüsten des Südwestens, Großes Becken, Kalifornien, Jordanien |
 
+### Der Boden im Lauf des Jahres
+
+Bis zum 29.12.2026 galt diese Sommerfarbe das ganze Jahr. Lag im Januar kein Schnee, standen die kahlen Bäume im satten
+Sommerrasen. Jetzt sind dieselben Stellen zu sieben Zeiten gemessen: Januar und Februar, März, Mitte April bis Mitte Mai, dann
+bis Ende Juni, Juli und August, September und Oktober, November und Dezember. Zwischen den Tagen der Bilder läuft die Farbe von Tag zu
+Tag weiter. Ohne freie Stelle unter dem Schnee gilt der Boden gleich nach der Schmelze.
+
+- **Was gemessen ist:** der Farbton, wie hell der Boden gegenüber dem Sommer ist und um wie viel fahler. In Mitteleuropa ist die
+  Wiese im Winter oliv und fahl, am Mittelmeer und in Kalifornien ist sie dann am grünsten.
+- **Wo es gilt:** Boden, Böschungen, Halme am Straßenrand, Weiden, die Hügel am Horizont und der Rasen in den Orten. Gemähter
+  Rasen wird nicht ganz so fahl wie die Weide draußen, das ist fürs Spiel gewählt.
+- **Junges Laub** ist frischgrün und wird erst später dunkelgrün ([Buche](https://www.gartenjournal.net/buche) ·
+  [Wann werden Buchen grün?](https://www.wandernundmehr.at/faq/wann-werden-buchen-grun)). Im Spiel ist es sechs, sieben Wochen
+  nach dem Austrieb so dunkel wie im Sommer, wie hell es anfangs ist, ist gewählt.
+- **Laubwald auf den Hügeln** in der Ferne ist im Winter kahl und im Frühling hell wie die Bäume an der Straße.
+- **Weidenröschen** zwischen den toten Fichten im Harz sind von Oktober bis April braune, dürre Stängel. Sie sind nur sommergrün
+  und überwintern im Wurzelstock ([Schmalblättriges Weidenröschen](https://de.wikipedia.org/wiki/Schmalbl%C3%A4ttriges_Weidenr%C3%B6schen)).
+  Dass die Stängel stehen bleiben, ist fürs Spiel gewählt. Die Alpenrose ist immergrün und bleibt dunkelgrün
+  ([Rostblättrige Alpenrose](https://de.wikipedia.org/wiki/Rostbl%C3%A4ttrige_Alpenrose)).
+
 Quellen: [Sentinel-2 L2A als Cloud-Optimized GeoTIFF](https://registry.opendata.aws/sentinel-2-l2a-cogs/) (Contains modified
-Copernicus Sentinel data 2021), [ESA WorldCover 2021](https://esa-worldcover.org/) (CC BY 4.0). Mehr dazu steht in
+Copernicus Sentinel data 2019–2021), [ESA WorldCover 2021](https://esa-worldcover.org/) (CC BY 4.0). Mehr dazu steht in
 `tools/map/README.md` und im Spiel unter „Über das Spiel“.
 
 Wo es im Code steht: `src/world/xxl/bodenfarbe-daten.js` sind die Messwerte, geschrieben von `tools/map/bodenfarbe.mjs`.

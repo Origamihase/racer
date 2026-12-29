@@ -198,19 +198,26 @@ for (const [art, wuchs, key, wald, wiese] of [
   assert.notEqual(winter.los, sommer.los, art + ' in der Einzelauswahl');
 }
 
-// Beide Waldblumen teilen dieselbe Form. Ihre rosa Spitzen sind nur von Juni bis August zu sehen.
+// Beide Waldblumen teilen dieselbe Form. Ihre rosa Spitzen sind nur von Juni bis August zu sehen. Vom Weidenröschen stehen von
+// Oktober bis April dürre Stängel am selben Platz (bis zum 29.12.2026 leuchtete es im Harz auch im Januar grün).
 for (const [art, key, wald] of [['weidenroeschen', 'harz', 'kahlschlag'], ['alpenrose', 'alpen', 'laerchenberg']]) {
   const reihe = (k) => {
     const rnd = mulberry32(519), bild = [];
     const g = waldAmTag(k, key, 1150);
-    pflanze(BESTAENDE[wald], g, rnd, 0, 400, 22, (...p) => { if (p[0] === 'roeschen') bild.push(p); });
+    pflanze(BESTAENDE[wald], g, rnd, 0, 400, 22, (...p) => { if (p[0].startsWith('roeschen')) bild.push(p); });
     return { bild, einzel: auswahl({ [art]: 1 }, rnd, g)[1], danach: rnd() };
   };
   const sommer = reihe(null);
   assert(sommer.bild.length > 100);
   for (const k of [tag(6, 1), tag(7), tag(8, 31)]) assert.deepEqual(reihe(k), sommer);
-  for (const k of [tag(5, 31), tag(9, 1), tag(12, 24)]) {
+  for (const k of [tag(5, 1), tag(5, 31), tag(9, 1), tag(9, 30), tag(10, 1), tag(12, 24), tag(1, 15), tag(4, 30)]) {
     const winter = reihe(k);
+    const duerr = art === 'weidenroeschen' && (k.nr < 121 || k.nr >= 274);
+    assert.ok(winter.bild.every((p) => p[0] === (duerr ? 'roeschenWinter' : 'roeschen')), `${art} am Tag ${k.nr}`);
+    if (duerr) {
+      assert.deepEqual(winter.bild.map((p) => p.slice(1)), sommer.bild.map((p) => p.slice(1)));
+      continue;
+    }
     assert.equal(winter.danach, sommer.danach);
     assert.notEqual(winter.einzel, sommer.einzel, art + ' außerhalb der Blüte');
     assert.equal(winter.bild.length, sommer.bild.length);

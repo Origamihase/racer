@@ -959,7 +959,7 @@ export class Sky {
     // (Gemini-Prüfung O1, 02.12.2026); jetzt nur einmal je neuem Horizont (alle 2,5 km).
     this.hillBlend = { s: 1, t: 0, moving: false, job: -1 };
     this.hillBlendMat = new THREE.ShaderMaterial({
-      uniforms: { uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uTimeSky: this.uniforms.uTimeSky, uMix: { value: 1 }, uSonne: { value: new THREE.Vector2(this.sunDirMap.x, this.sunDirMap.z) }, uKarte: { value: hangKarte() }, uDecke: { value: 0 } },
+      uniforms: { uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uTimeSky: this.uniforms.uTimeSky, uMix: { value: 1 }, uWald: { value: new THREE.Vector2() }, uSonne: { value: new THREE.Vector2(this.sunDirMap.x, this.sunDirMap.z) }, uKarte: { value: hangKarte() }, uDecke: { value: 0 } },
       vertexShader: HILL_VERT,
       fragmentShader: HILL_FRAG,
       vertexColors: true,
@@ -1526,6 +1526,11 @@ export class Sky {
   shadowAxes() {
     this.eU.crossVectors(FORWARD, this.sunDir).normalize();
     this.eV.crossVectors(this.sunDir, this.eU);
+  }
+
+  /** Laubwald auf den Hügeln: laub (0 kahl … 1 belaubt) und frisch (junges Laub) am Wagen (xxl/bodenfarbe.js). */
+  laubwald(laub, frisch) {
+    this.hillBlendMat.uniforms.uWald.value.set(1 - laub, frisch);
   }
 
   /** Die drei Ketten zeigen die Gegend des Wagens. Ihr Farbwechsel braucht keine neuen Geometrien. */

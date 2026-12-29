@@ -102,10 +102,13 @@ export function laubart(art) {
   return LAUB[name] ? name : 'buche';
 }
 
+// Hier wachsen vor allem immergrüne Laubbäume und Sträucher (Steineiche, Ölbaum, Macchie), ein heller Austrieb fällt nicht auf.
+const IMMERGRUEN = new Set(['inseln', 'mittelmeer', 'kalifornien', 'trocken', 'mexiko', 'kap']);
+
 /** Anteile von 0 bis 1. art ist der botanische Name aus bestand.js, vor der Zuordnung zu den gemeinsamen Formen.
  * So verliert eine Pappel ihre Blätter und die gleich geformte Zypresse behält ihre Nadeln. */
 export function natur(k, gegend, h, art = 'buche') {
-  if (!k) return { laub: 1, bunt: 0, bluete: 0, gras: 1 };
+  if (!k) return { laub: 1, bunt: 0, bluete: 0, frisch: 0 };
   const zone = KLIMA[gegend];
   const d = 1 + (k.nr - 1 + (zone === 'kap' ? 182 : 0)) % 365;
   const [frueh, spaet] = LAGE[zone];
@@ -118,16 +121,10 @@ export function natur(k, gegend, h, art = 'buche') {
   const bunt = gruen ? 0 : laub * smoothstep(farbe - 12, farbe + 8, d);
   const apfel = d - frueh - 9 * berg;
   const bluete = art === 'obst' && !gruen ? smoothstep(106, 122, apfel) * (1 - smoothstep(123, 138, apfel)) : 0;
-  let gras;
-  if (zone === 'trocken') gras = 0.18;
-  else if (zone === 'inseln') gras = 0.9;
-  else if (zone === 'mittelmeer' || zone === 'kalifornien' || zone === 'kap') {
-    gras = 1 - 0.83 * smoothstep(96, 168, d) * (1 - smoothstep(250, 311, d));
-  } else {
-    const austrieb = 114 + frueh + 5 * berg, herbst = 288 + spaet - 9 * berg;
-    gras = 0.16 + 0.84 * smoothstep(austrieb - 53, austrieb + 15, d) * (1 - smoothstep(herbst + 4, Math.min(365, herbst + 56), d));
-  }
-  return { laub, bunt, bluete, gras };
+  // junges Laub: hell und gelblich grün, nach sechs, sieben Wochen so dunkel wie im Sommer (weich hinein, solange die Bäume
+  // noch kahl sind)
+  const frisch = gruen || IMMERGRUEN.has(zone) ? 0 : smoothstep(start - 25, start - 6, d) * (1 - smoothstep(start + 12, start + 48, d));
+  return { laub, bunt, bluete, frisch };
 }
 
 /** Vergleichstag für den Acker im mitteleuropäischen Anbaukalender.

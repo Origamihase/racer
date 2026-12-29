@@ -175,7 +175,7 @@ export class XxlWorld {
     for (const p of this.pieces.values()) this.dropPiece(p);
     this.pieces.clear();
     this.towns.reset();
-    this.scenery.kalender = this.towns.kalender;
+    this.scenery.kalender = this.bodenfarbe.kalender = this.towns.kalender;
     this.bridges.reset();
     this.bands.reset();
     this.trip = new Trip({ start, place });

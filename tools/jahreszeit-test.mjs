@@ -32,7 +32,7 @@ const tage = { datum: heiligabend, fruehling: tag(4, 25), sommer: tag(7, 15), he
 const f = kalender(heiligabend, 'fruehling'), s = kalender(heiligabend, 'sommer');
 const h = kalender(heiligabend, 'herbst'), w = kalender(heiligabend, 'winter');
 assert.equal(kalender(null), null);
-assert.deepEqual(natur(null, 'mitte', 100), { laub: 1, bunt: 0, bluete: 0, gras: 1 });
+assert.deepEqual(natur(null, 'mitte', 100), { laub: 1, bunt: 0, bluete: 0, frisch: 0 });
 assert.deepEqual(Object.keys(KLIMA).sort(), Object.keys(GEGENDEN).sort());
 const gruen = ['kiefer', 'fichte', 'pinie', 'zypresse', 'olive', 'palme', 'steineiche', 'eukalyptus', 'wacholder'];
 let anzahl = 0, sprung = 0;
@@ -46,9 +46,9 @@ for (const jahr of [2026, 2028]) {
         for (const k of reihe) {
           const z = natur(k, key, hoehe, a);
           if (immer) assert.ok(z.laub === 1 && z.bunt === 0);
-          assert.ok(z.laub >= z.bunt && z.laub <= 1 && z.bunt >= 0 && z.bluete >= 0 && z.bluete <= 1 && z.gras >= 0 && z.gras <= 1);
+          assert.ok(z.laub >= z.bunt && z.laub <= 1 && z.bunt >= 0 && z.bluete >= 0 && z.bluete <= 1 && z.frisch >= 0 && z.frisch <= 1 && !(immer && z.frisch));
           if (vor) {
-            const delta = Math.max(Math.abs(z.laub - vor.laub), Math.abs(z.bunt - vor.bunt), Math.abs(z.bluete - vor.bluete), Math.abs(z.gras - vor.gras));
+            const delta = Math.max(Math.abs(z.laub - vor.laub), Math.abs(z.bunt - vor.bunt), Math.abs(z.bluete - vor.bluete), Math.abs(z.frisch - vor.frisch));
             if (delta > 0.1) assert.fail([jahr, key, hoehe, a, k.nr, delta].join(' '));
             sprung = Math.max(sprung, delta);
           }
@@ -73,7 +73,9 @@ assert.ok(natur(f, 'mitte', 100).laub > natur(f, 'harz', 750).laub);
 assert.ok(natur(h, 'mitte', 100).bunt > 0.5);
 assert.ok(natur(s, 'mitte', 100).laub === 1 && natur(w, 'mitte', 100).laub === 0);
 assert.ok(natur(s, 'kap', 100).laub === 0 && natur(w, 'kap', 100).laub === 1);
-assert.ok(natur(w, 'mittelmeer', 100).gras > natur(s, 'mittelmeer', 100).gras);
+// helles junges Laub gibt es nur im Frühling: am 25. April überall in Deutschland, an den anderen festen Tagen nirgends
+assert.ok(natur(f, 'mitte', 100).frisch > 0.5 && [s, h, w].every((k) => natur(k, 'mitte', 100).frisch < 0.02 && natur(k, 'harz', 700).frisch < 0.02));
+assert.ok(natur(kalender(tag(10, 25)), 'kap', 100).frisch === 0 && natur(f, 'mittelmeer', 100).frisch === 0);
 assert.ok(Math.abs(luft(f, 51, 10, 100) - luft(f, 51, 10, 200) - 0.6) < 1e-8);
 const ort = (key) => places.find((p) => p.key === key);
 const schnee = (key) => Array.from({ length: 10 }, (_, los) => gradAmOrt({ ...w, los }, ort(key))).filter((t) => schneedecke(t) > 0).length;

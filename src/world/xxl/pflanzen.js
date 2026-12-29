@@ -42,7 +42,7 @@ export const WALD = [...ALTE, 'fern', ...JAHRESFORMEN, ...ARTEN, ...SACHEN, ...F
  * Schatten wären in der Ferne schmaler als ein Bildpunkt und flimmerten.
  */
 export const OHNE_SCHATTEN = new Set([
-  'fern', 'heide', 'stumpf', 'schilf', 'roeschen', 'halme', 'bluete', 'kraut', 'kohl', 'lavendel', 'tulpe', 'damm', 'kuerbis', 'blumen',
+  'fern', 'heide', 'stumpf', 'schilf', 'roeschen', 'roeschenWinter', 'halme', 'bluete', 'kraut', 'kohl', 'lavendel', 'tulpe', 'damm', 'kuerbis', 'blumen',
   'latten', 'draht', 'litze', 'bretter', 'stangen', 'zickzack', 'gatter',
 ]);
 /** Was seinen Schatten nur in die Karte der Sonne wirft, nicht in die weite (farshadow.js): In der Ferne ist er zu klein. */

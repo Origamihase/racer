@@ -38,6 +38,7 @@ export const PAL = {
   schilf: [0x74964f, 0xbcc07c],
   kolben: 0x6f4a33,
   roeschen: [0xa85a9a, 0xcf8fc0],
+  duerr: [0x82694a, 0x9a7d58, 0xc4ae88], // … und was davon im Winter steht: Stängel und leere Fruchtstände
   // Äcker der Gegenden (flursachen.js), je [unten, oben]; Sonnenblume [Blatt, Blüte innen, Blüte außen, Korb], Kohl [Hüllblatt, Kopf]
   mais: [0x4a7a3a, 0x8bb457],
   maisfahne: 0xd8b56e,

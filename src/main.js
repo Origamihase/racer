@@ -1560,6 +1560,7 @@ function step(dt, { render = true, t } = {}) {
       skyView.xref = st.xref;
     }
     sky.schneedecke(game.schneeHier());
+    sky.laubwald(xxl.bodenfarbe.laub, xxl.bodenfarbe.frisch);
     schneeEntlang(game.kalender, courseTrip, s, curveTable);
     curveTable.commit(renderer);
     // Fangboden unter den Falten enger Kurven (xxl/fangboden.js): braucht die Tabelle dieses Bilds

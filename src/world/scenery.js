@@ -1000,7 +1000,7 @@ export class Scenery {
     let q = 0;
     for (const [, , p0, p1, feld] of fields) {
       for (const [a, b, f, C] of this.feldStuecke(feld, p0, p1, hoch)) {
-        feldFlaechen(f, C, a, b, { bezug: s0, schritt: FC.schritt, quer: FC.quer, weit: FC.weit }, (ecken, farben, us, v, n) => {
+        feldFlaechen(f, C, a, b, { bezug: s0, schritt: FC.schritt, quer: FC.quer, weit: FC.weit, kalender: this.kalender }, (ecken, farben, us, v, n) => {
           if (q >= FC.quads) return;
           for (let i = 0; i < 4; i++) {
             const vi = q * 4 + i;
