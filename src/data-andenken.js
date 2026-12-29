@@ -3,6 +3,7 @@ import { ANDENKEN_UEBERSEE } from './data-andenken-uebersee.js';
 import { ANDENKEN_SUEDEN } from './data-andenken-sueden.js';
 import { ANDENKEN_NORDWEST } from './data-andenken-nordwest.js';
 import { ANDENKEN_SUEDWEST } from './data-andenken-suedwest.js';
+import { ANDENKEN_KLEINORTE } from './data-andenken-kleinorte.js';
 
 // Kleine Fundstücke aus den Streams. 'name' ist das gebaute Stück im Ortsplan.
 // Erst beim Heranfahren an dieses Stück kommt der Satz im Chat (stream.js).
@@ -122,4 +123,5 @@ export const ANDENKEN = {
   ...ANDENKEN_SUEDEN,
   ...ANDENKEN_NORDWEST,
   ...ANDENKEN_SUEDWEST,
+  ...ANDENKEN_KLEINORTE,
 };
