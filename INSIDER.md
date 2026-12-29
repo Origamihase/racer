@@ -185,6 +185,28 @@ Die Stücke stehen in `src/world/kit/ortsstuecke-uebersee.js`, ihre Sätze in `s
 
 | Fundstück | Was dahintersteckt | Beleg |
 |---|---|---|
+| Zwei Teddys in der Tüte | Auf der Messe in Paris unterhielt sich Adam mit einem Teddy in der Tüte. Der nächste blieb stumm: „Krass, der andere Bär hat nur geredet.“ Im Spiel hat der linke eine Sprechblase, der rechte schweigt. | [Paris, 08.07.2023, 9:48](https://youtu.be/QhYdlDH7rKw?t=588) |
+| Becher mit Keksfach | Adam hielt ihn erst für den „sinnlosesten Becher“, dann fand er unten das Fach für den Keks. Im Spiel steckt dort ein großer Keks. | [Orlando, 28.01.2024, 18:26](https://youtu.be/dguJfcO6Ix0?t=1106) |
+| Eine Kugel Eis | 8,50 Dollar für eine Kugel Eis. Adam glaubte an ein Missverständnis, bis feststand: „Eine Kugel hat wirklich so viel gekostet.“ Im Spiel liegt sie einsam in einer riesigen Schale. | [Miami, 20.01.2024, 12:06](https://youtu.be/ci4FQHyDId4?t=726) |
+| Gaming-Stuhl aus der Kapsel | Der Gaming-Stuhl kam aus einem Kapselautomaten, war viel kleiner als gedacht und ganz aus Plastik. Die Münze daneben zeigt, wie klein. | [Tokio, 09.11.2022, 11:46](https://youtu.be/qB0bojQho3Y?t=706) |
+| Memory aus Magneten | Bei den Kühlschrankmagneten auf dem Markt hatte Adam gleich eine Idee: alle kaufen und ein Memory daraus machen. Im Spiel ist das erste Paar gefunden. | [Funchal, 31.12.2023, 9:09](https://youtu.be/aW3LTbZewEs?t=549) |
+| Ente im Takt | Vor einer Band im Park nickte „selbst die Ente“ im Takt, bis Adam es aussprach. Im Spiel steht sie auf der großen Trommel. | [Bay Lake, 27.01.2024, 43:04](https://youtu.be/0yXq7OvClrE?t=2584) |
+| Münzen frisch vom Blech | Die Souvenirmünze war sofort fertig, dabei dachte Adam, die werden „frisch gebacken“. Im Spiel liegen sie auf dem Backblech im Ofen. | [Seattle, 29.12.2021, 11:06](https://youtu.be/HbYc0dIOaOU?t=666) |
+| Die Rakete mit der Regie | Adam erklärte eine Rakete zu seinem neuen Streaming-Equipment: oben die Modems, unten „die mobile Regie“. Im Spiel sieht man beides. | [Houston, 05.03.2024, 3:47](https://youtu.be/d4tPwPF9q9k?t=227) |
+| Das zweiköpfige Schwein | Adam zeigte beim Glashändler auf ein Tier und stellte fest: „Das war ein zweiköpfiges Schwein.“ | [Rom, 24.11.2022, 11:18](https://youtu.be/b2Pq4dgkSMg?t=678) |
+| Stühle für die Arche | Auf dem Petersplatz standen so viele Stühle, dass Adam auf eine Lieferung für die Arche Noah tippte. Im Spiel gehen sie paarweise an Bord. | [Vatikanstadt, 24.11.2022, 0:52](https://youtu.be/b2Pq4dgkSMg?t=52) |
+| Der Obstdieb vom Nachbartisch | Beim Warten auf die Rechnung griff der Tischnachbar zu: „Der frisst unsere Früchte.“ Im Spiel liegen die Melonenschalen schon auf dem anderen Tisch. | [Barcelona, 29.08.2025, 20:11](https://youtu.be/zWC9g-Ydcto?t=1211) |
+| Cocktail aus Garnelen | Auf dem Bild am geschlossenen Imbiss war ein Shrimp-Cocktail, und Adam fragte sich, wie man den trinkt: mit dem Strohhalm und zwischendurch einen Shrimp? Im Spiel steckt deshalb ein Strohhalm darin. | [Kissimmee, 26.01.2024, 0:50](https://youtu.be/3xxKHPAClqY?t=50) |
+| Axel ist zu rund | Axel, das Axolotl, wurde im Laden frisch gestopft und geriet so rund, dass das Kleid nicht zuging. Im Spiel hält es nur eine Schnur zusammen, die Füllwatte liegt daneben. | [Lake Buena Vista, 26.01.2024, 17:18](https://youtu.be/3xxKHPAClqY?t=1038) |
+| Magneto | Auf der Suche nach einem Magneten schlug Adam das spanische Wort nach: „magneto“. „Wie geil einfach ist das denn.“ Im Spiel zieht ein Hufeisenmagnet die Mitbringsel an. | [Valencia, 14.06.2018, 8:39](https://youtu.be/j_mqexUfTEM?t=519) |
+| Der Birnenbaum | In einem Baum hingen Lampen, und Adam kam dahinter: „Ach, das ist ein Birnenbaum.“ Im Spiel wachsen daran Glühbirnen. | [Monterrey, 07.06.2024, 4:53](https://youtu.be/qiWidVrKN8c?t=293) |
+| Vier Häuser bleiben stehen | Mitten zwischen den Wolkenkratzern stehen vier kleine Häuser. Adams Vermutung: „Die wollen nicht verkaufen.“ | [Vancouver, 11.08.2023, 0:10](https://youtu.be/01MnQ0igURQ?t=10) |
+| Kanone für Hundebälle | In einem Laden gab es eine Kanone, die Tennisbälle für Hunde verschießt. Im Spiel wartet ein Hund schon auf den nächsten. | [The Colony, 08.03.2024, 28:13](https://youtu.be/oCXGwkaOkxw?t=1693) |
+| Schokolade oder Salami | In der Markthalle hielt Adam etwas für Schokolade, und es war Salami. Im Spiel liegen die Scheiben in einer Schachtel wie vom Konditor. | [Bilbao, 09.05.2019, 2:05](https://youtu.be/N_3d-dwXgZA?t=125) |
+| Alles verboten | Am ersten Laden hingen lauter Verbote: keine Fotos, keine Tiere, keine Toilette. Daran erkannte Adam die deutsche Stadt in Texas. Im Spiel hängen die Schilder an einem Fachwerkgiebel. | [Fredericksburg (Texas), 07.03.2024, 12:50](https://youtu.be/VOi3ijYlXhE?t=770) |
+| Schildkröte am Seil | Mit Helm und Gurt vor der Zipline fand Adam: „Ich sehe aus wie so eine Schildkröte.“ | [Volente (Texas), 07.03.2024, 10:28](https://youtu.be/VOi3ijYlXhE?t=628) |
+| Ölsuche auf der Straße | Bei so vielen Löchern im Asphalt vermutete Adam, dass hier jemand nach Erdöl gesucht hat. Im Spiel war die Suche erfolgreich. | [Los Angeles, 07.01.2022, 11:34](https://youtu.be/8JEVx0MEb7U?t=694) |
+| Handtuch gewonnen, Koffer voll | Am Greifautomaten hieß es: „Der Deutsche hat gewonnen.“ Der Preis war ein Handtuch, und im Koffer war kein Platz mehr. | [Osaka, 08.11.2022, 8:35](https://youtu.be/KnjQ5gSVLlI?t=515) |
 
 ## Fundstücke am Platz in den Alpen, auf Malta und in Benelux
 
