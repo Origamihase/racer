@@ -84,6 +84,7 @@ export const UNSICHTBAR_ORT = {
   Scharbeutz: ['kaputt'], // ebenso am Fuß der Klingen
   Bielefeld: ['kaputt'], // das Wasser sprudelt ohne Düse aus der flachen Schale
   Buxtehude: ['kaputt'], // ebenso aus der Mulde im Pflaster
+  Bremerhaven: ['kaputt', 'leer'], // sieben Stelen auf Rosten im Pflaster, ohne Becken
 };
 export const unsichtbar = (kind, z, key = '') => !!(UNSICHTBAR[kind]?.includes(z) || UNSICHTBAR_ORT[key]?.includes(z));
 
