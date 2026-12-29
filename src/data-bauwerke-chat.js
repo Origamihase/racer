@@ -1,6 +1,6 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
 // (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js, -fronten.js,
-// -gotik.js und -renaissance.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
+// -gotik.js, -renaissance.js und -terrassen.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
 // jeder „hier“ stehen. An mehreren dieser Bauwerke war Adam nie, dann erinnert die Zeile an etwas Verwandtes: an die Miniatur
@@ -96,6 +96,10 @@ export const BAUWERK_CHAT = {
     'Das neue Rathaus sieht älter aus als das alte! Fiel 2017 schon im Stream auf 🏛️😂', // jxYlIGuXPlo 2:14:10
     '43 Glocken im Turm! In Bochum gab\'s 2017 fünf Euro fürs Läuten: „ich brauche beide Hände“ 🔔😂', // iuLY_5R3ZRc 0:27
     'Achtung, Maut! 2017 hieß es: Das Pflaster hier klopften die Römer, zahlbar nur in Gulden 😂', // jxYlIGuXPlo 2:12:09
+  ],
+  'New York City': [
+    '2014: „An keinem öffentlichen Ort der Welt spielen mehr Filme als im Central Park“ 🎬', // J9Kf62FNtBQ 2:00
+    'Central Park 2014: Adam macht hier Hallo-Interviews. Man muss dabei nur Hallo sagen 👋😂', // YNwSxj95R34 6:52 bis 6:57
   ],
   Nürnberg: [
     'Um 12 kommt hier der Kaiser raus, und alle laufen dreimal herum. Haben wir 2018 gelernt ⏰👑', // 15dMc9rcCLo 56:10
