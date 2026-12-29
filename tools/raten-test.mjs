@@ -20,7 +20,8 @@
 //    nicht. Wer mitten im Bau abräumt, räumt alles ab, und gebaut wird daran nichts mehr.
 import { leereForm } from '../src/world/kit/shapes.js';
 import { Fernnetze } from '../src/world/xxl/fernnetze.js';
-import { makeWorld, ziele, THREE } from './lib/xxlwelt.mjs';
+import { makeWorld, ziele, THREE, G } from './lib/xxlwelt.mjs';
+import { squareOf } from '../src/world/xxl/plan.js';
 import { Raten, NAH, RATE_MS } from '../src/world/xxl/raten.js';
 import { ROW } from '../src/world/rowcull.js';
 
@@ -414,6 +415,80 @@ function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
   Math.random = random;
   performance.now = now;
   return { W, fertig, arten, strassenbilder, doppelt };
+}
+
+// In Uelzen baut die Welt das Straßenstück erneut, sobald die anschließende Landstraße feststeht (#549).
+// Den Brunnen nur einmal, in einem eigenen Bild, und spätestens an der Nahgrenze aufstellen.
+{
+  const { now } = performance;
+  let uhr = 0;
+  performance.now = () => uhr;
+  try {
+    const W = makeWorld({ traffic: false, gegen: false });
+    const X = W.xxl;
+    const R = X.raten;
+    const celle = G.places.find((p) => p.key === 'Celle');
+    const ziel = G.places.find((p) => p.key === 'Uelzen');
+    const { buildPiece, makeFountain } = X;
+    let gebaut = 0;
+    let abgebaut = 0;
+    X.buildPiece = (...args) => {
+      uhr++;
+      return buildPiece.apply(X, args);
+    };
+    X.makeFountain = (opts) => {
+      const f = makeFountain(opts);
+      if (opts.place === ziel.i) {
+        gebaut++;
+        uhr += RATE_MS;
+        const weg = f.userData.dispose;
+        f.userData.dispose = () => {
+          abgebaut++;
+          weg();
+        };
+      }
+      return f;
+    };
+    const bisZumPlatz = (ms) => {
+      R.ms = ms;
+      W.start(celle);
+      X.trip.setTarget(ziel.i, true);
+      X.advance(W.p, 2070);
+      while (W.p.s < 2400) {
+        W.step(5, 36);
+        for (const p of X.pieces.values()) {
+          if (p.sec.place !== ziel.i) continue;
+          const sq = squareOf(p.sec);
+          if (sq && p.a <= sq.s && sq.s < p.b) return p;
+        }
+      }
+      throw new Error('Das Straßenstück am Brunnen in Uelzen fehlt');
+    };
+    X.zustandCfg = { force: 'gefroren' };
+    const p = bisZumPlatz(RATE_MS);
+    ok(!p.fountain && !gebaut, 'Uelzen baut den Brunnen im Bild der Straße');
+    const zustand = X.zustandOf(p.sec);
+    W.step(5, 36);
+    const f = p.fountain;
+    ok(f && R.zeit === RATE_MS && gebaut === 1, 'Uelzen baut den Brunnen nicht in der nächsten Rate');
+    ok(f && zustand === 'gefroren' && f.userData.zustand === zustand, 'der Zustand des Brunnens ändert sich beim Bau');
+    while (W.p.s < 2600) W.step(5, 36);
+    const steht = !p.group.parent && f?.parent?.parent && X.square(p.sec)?.object === f;
+    ok(steht && gebaut === 1 && !abgebaut, 'beim neuen Nachbarn verschwindet der Brunnen oder entsteht noch einmal');
+    const leer = bisZumPlatz(0);
+    ok(abgebaut === 1 && !leer.fountain, 'der alte Brunnen bleibt oder der neue kommt zu früh');
+    W.step(leer.a - NAH - W.p.s - 1, 36);
+    ok(!leer.fountain, 'ohne Zeit beginnt der Brunnen vor der Nahgrenze');
+    W.step(1, 36);
+    ok(leer.fountain && gebaut === 2, 'an der Nahgrenze fehlt der Brunnen zwischen zwei Abgleichen');
+    bisZumPlatz(0);
+    X.reset();
+    R.ms = RATE_MS;
+    X.update(X.trip.s, X.trip.x, 0);
+    ok(gebaut === 2 && abgebaut === 2, 'nach dem Neustart kommt ein aufgegebener Brunnen nach');
+  } finally {
+    performance.now = now;
+  }
 }
 
 const KEIM = 12;
