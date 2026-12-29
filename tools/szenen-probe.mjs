@@ -49,8 +49,10 @@ const arg = (name) => {
 };
 const BILDER = arg('bilder') || process.env.SZENEN_BILD || null;
 const NUR = arg('nur') ? new Set(arg('nur').split(',')) : null;
-// (die beiden Hälften, in der CI je ein Job: „erlebnisse“ sind alle Besuche an der Parklücke, „szenen“ ist alles andere)
-const teil = (n) => !NUR || NUR.has(n) || NUR.has(n in BESUCHE ? 'erlebnisse' : 'szenen');
+// (in der CI drei Jobs: „szenen“ ist alles außer den Besuchen an der Parklücke, „erlebnisse1“ und „erlebnisse2“ sind je jeder zweite Besuch,
+// „erlebnisse“ alle)
+const haelfte = (n) => 'erlebnisse' + (1 + (Object.keys(BESUCHE).indexOf(n) % 2));
+const teil = (n) => !NUR || NUR.has(n) || (n in BESUCHE ? NUR.has('erlebnisse') || NUR.has(haelfte(n)) : NUR.has('szenen'));
 if (BILDER) mkdirSync(BILDER, { recursive: true });
 
 // Grenzen (Anteile des Bilds, siehe oben)
@@ -991,7 +993,7 @@ async function besuch({ name: wer, ort, laden: soll, rahmen, tasten, posten, eur
 
 // --- Lauf ----------------------------------------------------------------------------------------------------------
 // (Mit einem Schreibfehler hinter --nur lief gar nichts, und am Ende stand „0/0 bestanden“ – gefunden von Codex, 28.12.2026)
-const NAMEN = ['szenen', 'erlebnisse', 'folge', 'buehne', 'laden', 'kaugummi', 'winter', 'nacht', 'markt', ...Object.keys(BESUCHE)];
+const NAMEN = ['szenen', 'erlebnisse', 'erlebnisse1', 'erlebnisse2', 'folge', 'buehne', 'laden', 'kaugummi', 'winter', 'nacht', 'markt', ...Object.keys(BESUCHE)];
 const fremd = [...(NUR ?? [])].filter((n) => !NAMEN.includes(n));
 if (fremd.length) {
   console.log(`FEHLER: --nur kennt „${fremd.join('“ und „')}“ nicht. Es gibt: ${NAMEN.join(', ')}`);

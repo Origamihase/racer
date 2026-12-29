@@ -209,7 +209,7 @@ function stand(b) {
     // zwei Hölzer hinter dem Schild tragen ihn, sie enden in seinen Schenkeln
     for (const s of [-1, 1]) F.box(S.x + s * 0.34, S.y, S.z - 0.19, 0.07, S.h + 0.1, 0.06, C.holz);
     // sein Zettel schaut heraus und liegt auf den Schenkeln
-    b.xf([S.x + 0.01, S.y + S.h + 0.13, S.z - 0.045], [0.41, 0, -0.1], 1, () => {
+    b.xf([S.x + 0.01, S.y + S.h + 0.13, S.z - 0.055], [0.41, 0, -0.1], 1, () => {
       F.box(0, 0, 0, 0.62, 0.17, 0.012, C.papier, { bottom: true });
       leuchtschrift(b, 'VIEL GLÜCK', 0, 0.05, 0.007, 0.075, C.schrift, { teil: F, dick: 0.1 });
     });

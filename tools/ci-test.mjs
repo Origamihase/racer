@@ -67,7 +67,7 @@ const VOLL = "needs.vorab.result != 'success' || needs.vorab.outputs.geprueft !=
 const GRUPPEN = ['eins', 'zwei', 'drei'];
 const BAU = [...GRUPPEN, 'facecam'];
 const RUNDEN = ['aktuell', 'basis'];
-const SZENEN = ['buehnen', 'besuche'];
+const SZENEN = ['buehnen', 'besuche1', 'besuche2'];
 const BEREIT = 'github.event.pull_request.draft != true';
 const GEMEINSAM = "github.event_name == 'pull_request' && " + BEREIT + " && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-'))";
 const NACH_VORAB = {
@@ -320,7 +320,7 @@ function pruefe(dateien) {
   const runde = (id, aufruf) => ci.find((j) => j.name === id)?.steps.filter((s) => !s.if && s.run === aufruf).length === 1;
   if (!runde('aktuell', 'npm run welt -- --bilder bilder/neu') || !runde('basis', 'node tools/welt-probe.mjs --nur-bilder --docs ../basis/docs --bilder bilder/main')
     || ci.find((j) => j.name === 'basis')?.if !== "github.event_name == 'pull_request' && " + BEREIT) fehler.push('ci.yml: beide Rundfahrten müssen alle Halte mitnehmen');
-  if (!runde('buehnen', 'npm run szenen -- --nur szenen --bilder szenen-probe') || !runde('besuche', 'npm run szenen -- --nur erlebnisse --bilder szenen-probe')) fehler.push('ci.yml: Die Szenen-Probe lässt eine Hälfte aus');
+  if (!runde('buehnen', 'npm run szenen -- --nur szenen --bilder szenen-probe') || [1, 2].some((n) => !runde('besuche' + n, `npm run szenen -- --nur erlebnisse${n} --bilder szenen-probe`))) fehler.push('ci.yml: Die Szenen-Probe lässt einen Teil aus');
   const rue = dateien['ruettel.yml'];
   const schritte = (job) => job?.text.split('    steps:')[1]?.replace(/^ *#.*$/gm, '').trim();
   if (ci.find((j) => j.name === 'gesamt')?.if !== GEMEINSAM || !jobs.gesamt?.text.includes('k: [1, 2, 3]\n        teil: [1/2, 2/2]')
@@ -387,8 +387,8 @@ const GEGEN = [
   ['zweimal dieselbe Gruppe', (t) => t.replace('PRUEF_TEIL: 2/3', 'PRUEF_TEIL: 1/3'), /Aufteilung fehlerhaft/],
   ['Ready läuft nicht', (t) => t.replace('ready_for_review, ', ''), /Freigeben eines Entwurfs/],
   ['abgekürzte Rundfahrt', (t) => t.replace('welt -- --bilder', 'welt -- --halte 8 --bilder'), /alle Halte/],
-  ['Erlebnisse nicht mehr angesehen', (t) => t.replace('--nur erlebnisse', '--nur ed'), /lässt eine Hälfte aus/],
-  ['rote Hälfte der Szenen-Probe', (t) => t.replace('test "${{ needs.besuche.result }}" = success', ''), /Teilprüfung fehlt/],
+  ['Erlebnisse nicht mehr angesehen', (t) => t.replace('--nur erlebnisse2', '--nur erlebnisse1'), /lässt einen Teil aus/],
+  ['roter Teil der Szenen-Probe', (t) => t.replace('test "${{ needs.besuche2.result }}" = success', ''), /Teilprüfung fehlt/],
   ['keine Rüttel-Probe mehr', (t) => t.replace('k: [1, 2, 3]', 'k: [1, 2]'), /Rüttel-Probe unvollständig/],
   ['Pages trotz roter Probe', (t) => t.replace('&& needs.welt.result == needs.pruefen.outputs.proben', ''), /Pages muss rote/],
   ['Pages ohne das Ja zum PR', (t) => t.replace("needs.vorab.outputs.geprueft == 'ja'", 'true'), /Nur ein erfolgreicher/],

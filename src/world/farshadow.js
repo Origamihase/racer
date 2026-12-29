@@ -20,6 +20,38 @@ const _dir = new THREE.Vector3();
 const _m = new THREE.Matrix4();
 const BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
+/**
+ * Der erste Aufruf beider Schattenkarten: ein Dreieck ohne Fläche. Es zeichnet nichts, es stellt nur ein, dass Tiefe ohne
+ * Vergleich geschrieben wird (AlwaysDepth).
+ *
+ * Auf dem Laptop des Eigentümers (Adreno X1-85, Windows auf ARM, Direct3D 11) fehlten in manchen Bildern Stücke der Karten,
+ * immer in Kästchen von 8 × 8 Punkten und mitten in Dreiecken. Für ein Bild lag dann ein Stück Wiese, Straße oder Baum in der
+ * Sonne (Testfahrten 24.12.2026: „Ab und zu flimmert in der Ansicht nach vorne ortsunabhängig für ein paar Millisekunden ein
+ * Stück Wiese ins Bild“, und 28.12.2026). Solche Kästchen gehören zu der groben Tiefe, mit der Grafikkarten Verdecktes früh
+ * verwerfen. Ein Aufruf ohne Vergleich nimmt ihr die Grundlage, und die Karte lässt sie für den Rest des Durchgangs weg.
+ * Ohne ihn fehlte auf der Fahrt in 104 von 9.161 geprüften Bildern etwas, mit ihm in keinem von über 30.000. Die Bildzeit
+ * blieb an zehn von elf Stellen gleich, an einer im dichten Wald sind es 0,5 ms mehr (10,4 statt 9,9). Nachmessen:
+ * tools/aufblitzen-geraet.js auf dem Gerät. In der CI zeigt sich der Fehler nicht, tools/himmel-test.mjs hält nur die
+ * Reihenfolge fest.
+ */
+function kartenAnfang() {
+  // dieselben Angaben je Ecke wie die Schattenwerfer: kein eigenes Programm
+  const form = new THREE.BufferGeometry();
+  for (const was of ['position', 'normal']) form.setAttribute(was, new THREE.BufferAttribute(new Float32Array(9), 3));
+  // (shadowSide: sonst drehte three.js die Seite für die Karte der Sonne um, und das Material bräuchte zwei Programme)
+  const mat = new THREE.MeshDepthMaterial({ side: THREE.BackSide, shadowSide: THREE.BackSide, depthFunc: THREE.AlwaysDepth });
+  mat.colorWrite = false;
+  mat.allowOverride = false; // die weite Karte zeichnet sonst alles mit einem Material
+  const m = new THREE.Mesh(form, mat);
+  m.name = 'Kartenanfang';
+  m.customDepthMaterial = mat;
+  m.castShadow = true;
+  m.frustumCulled = false;
+  m.renderOrder = -1e9;
+  m.layers.set(FAR_LAYER); // keine Kamera eines Bilds sieht ihn, die der Sonne schon (sky.js)
+  return m;
+}
+
 export class FarShadow {
   constructor() {
     this.size = 0;
@@ -32,6 +64,7 @@ export class FarShadow {
     this.camera.matrixAutoUpdate = false;
     this.material = new THREE.MeshDepthMaterial({ side: THREE.BackSide });
     this.material.colorWrite = false;
+    this.anfang = kartenAnfang();
     this.rt = null;
     this.setSize(0);
   }
@@ -108,7 +141,7 @@ export class FarShadow {
     });
     this.on = true;
     try {
-      this.render(renderer, scene, car);
+      this.karte(renderer, scene, car);
     } finally {
       this.on = on;
       for (const o of lent) o.layers.disable(FAR_LAYER);
@@ -121,6 +154,17 @@ export class FarShadow {
    * hier keinen Schatten. (Seine Innenraumleuchte steht eigens in der Szene und zählt immer mit, siehe models/tesla.js.)
    */
   render(renderer, scene, car) {
+    // Der Anfang der Karten muss das erste Kind der Szene sein: Die Karte der Sonne zeichnet in dieser Reihenfolge, die weite
+    // nach renderOrder. Beim Aufwärmen fehlt er noch, compile() übersetzte sonst ein Programm für ihn, das niemand braucht.
+    const { children } = scene;
+    if (children[0] !== this.anfang) {
+      scene.add(this.anfang);
+      children.unshift(children.pop());
+    }
+    this.karte(renderer, scene, car);
+  }
+
+  karte(renderer, scene, car) {
     if (!this.on && !this.clear) return;
     const target = renderer.getRenderTarget();
     const face = renderer.getActiveCubeFace();

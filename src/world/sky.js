@@ -767,6 +767,7 @@ export class Sky {
     c.userData.rowLod = 'schatten';
     // „oben“ im Schattenbild ist Fahrtrichtung: so laufen die Seitenkanten des Kastens am Boden längs der Straße
     c.up.set(0, 0, -1);
+    c.layers.enable(FAR_LAYER); // für den Anfang der Karten (farshadow.js); was sonst Schatten wirft, liegt auch auf Ebene 0
     c.near = 10;
     c.far = 400;
     // Tiefen-Bias (≈ 8 cm bei 390 m Tiefe) plus Versatz längs der Normalen, je streifender das Licht, desto mehr
