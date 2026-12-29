@@ -18,6 +18,7 @@ import { fraumuensterZuerich, kolonnadenVatikan, schlossturmDuesseldorf } from '
 import { kulturhusetStockholm, rathausHelsinki } from './ortsbild-fronten.js';
 import { elisabethenkircheBasel } from './ortsbild-gotik.js';
 import { rathausHamburg } from './ortsbild-renaissance.js';
+import { bethesdaTerrace } from './ortsbild-terrassen.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
 
@@ -284,6 +285,7 @@ export function ortsbilder() {
   platz('Neuhof', 'Weiße Kalihalde', felsen('halde', 25, 19, weiss), schlot(23, grau));
   platz('Neustadt-Glewe', 'Backsteinburg an der Elde', klinker(rund(9, 21, rot, ton)), klinker(turm('wehr', 12, 13, ziegel)), klinker(rund(5, 12, ziegel, ton)));
   platz('Neuwied', 'Gelbes Schloss am Rheindeich', palais(24, 13, gelb), linde(12), segel(13, weiss));
+  platz('New York City', 'Bethesda Terrace im Central Park', bethesdaTerrace);
   platz('Newport Beach', 'Balboa Fun Zone am Pier', palme(14), rad('riesenrad', 8, weiss), segel(16, blau));
   platz('Nizza', 'Rosa Kuppel an der Promenade des Anglais', palme(16), hotel(18, 17, weiss, kupfer), kuppel(12, 23, weiss, rosa));
   platz('Norderstedt', 'Klinkerhaus im Grünen', linde(15), klinker(land(16, 11, rot, schiefer)), kirsch(12));
