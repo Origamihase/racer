@@ -38,6 +38,7 @@ export const PAL = {
   schilf: [0x74964f, 0xbcc07c],
   kolben: 0x6f4a33,
   roeschen: [0xa85a9a, 0xcf8fc0],
+  duerr: [0x82694a, 0x9a7d58, 0xc4ae88], // … und was davon im Winter steht: Stängel und leere Fruchtstände
   // Äcker der Gegenden (flursachen.js), je [unten, oben]; Sonnenblume [Blatt, Blüte innen, Blüte außen, Korb], Kohl [Hüllblatt, Kopf]
   mais: [0x4a7a3a, 0x8bb457],
   maisfahne: 0xd8b56e,
@@ -203,6 +204,12 @@ export const GARTENFARBEN = {
   lavendel: [0x8d79c8, 0x9d8bd2, 0x8d79c8, 0xf6f1e6],
   oleander: [0xe0559a, 0xea7f3f, 0xe98aa8, 0xf6f1e6],
   azaleen: [0xe0609a, 0xf3b7cf, 0xd2483f],
+  // … und was außerhalb des Sommers blüht (xxl/gartenjahr.js): Tulpen und Narzissen, Astern, Alpenveilchen, Weihnachtsstern
+  tulpen: [0xf2cf46, 0xd8433c, 0xf6f1e6, 0xf0c552, 0xc95f9b, 0xef9a4a],
+  astern: [0x9a78cc, 0xc977b4, 0xb58fd6, 0xe0a83c, 0xb8573a, 0xf0e6f2],
+  zyklamen: [0xd84f8e, 0xf0a9c6, 0xf6f1f2, 0xc9374f],
+  weihnachtsstern: [0xc92f35, 0xd23b3a, 0xc92f35, 0xf3dfd6],
+  christrose: [0xfffcf1],
 };
 
 /** Hafenfronten und Anstriche der Schiffe, vom Kai aus gesehen. Die Reihen folgen dem Ufer von links nach rechts. */

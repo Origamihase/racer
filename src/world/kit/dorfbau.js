@@ -720,9 +720,13 @@ function stoff(geo, farbe, marke, belag = 0) {
   return geo;
 }
 
-/** Eine Form eines Hauses (stufe 0 nah, 1 mittel, 2 fern): baue(b) baut es, dach ist die Farbe seines Hauptdachs. */
-export function backe(baue, dach, stufe) {
+/**
+ * Eine Form eines Hauses (stufe 0 nah, 1 mittel, 2 fern): baue(b) baut es, dach ist die Farbe seines Hauptdachs, winter: mit
+ * Christrosen statt Sommerblumen (winterblumen.js).
+ */
+export function backe(baue, dach, stufe, winter = false) {
   const b = new DorfBau(stufe);
+  b.winter = winter;
   baue(b);
   const { scheiben } = b;
   const g = b.done({ kind: 'dorf' });
@@ -754,10 +758,10 @@ export function eingangVon(m) {
   return { ...(tuer.length && { tuer }), ...(einfahrt && { tor: [rund(einfahrt[1]), rund(einfahrt[2]), rund(einfahrt[5])] }), ...(seite && { seite: [rund(seite[1]), rund(seite[2])] }) };
 }
 /** Alle drei Formen in einer Geometrie (fein: dazu die ganz nahe), in Teilen (xxl/raten.js). */
-export function* hausRaten(baue, dach, fein = false) {
+export function* hausRaten(baue, dach, fein = false, winter = false) {
   const f = [];
   for (const stufe of fein ? [0, 1, 2, -1] : [0, 1, 2]) {
-    f.push(ohneWurf(() => backe(baue, dach, stufe)));
+    f.push(ohneWurf(() => backe(baue, dach, stufe, winter)));
     yield;
   }
   return ohneWurf(() => formen(...f));

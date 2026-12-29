@@ -287,7 +287,7 @@ Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
   ist eine daraus abgeleitete Datenbank und steht damit unter der Open Database License
   (https://opendatacommons.org/licenses/odbl/). Seen und die Flüsse außerhalb Europas: Natural Earth (gemeinfrei)
 - Farbe des Bodens: Sentinel-2 L2A (Copernicus, als Cloud-Optimized GeoTIFF von Element 84 auf AWS Open Data):
-  Contains modified Copernicus Sentinel data 2021, Copernicus Sentinel data licence
+  Contains modified Copernicus Sentinel data 2019–2021, Copernicus Sentinel data licence
   (https://ads.atmosphere.copernicus.eu/licences/ec-sentinel); ausgewählt mit ESA WorldCover 2021
 - Sterne am Nachthimmel: d3-celestial (Copyright (c) 2015, Olaf Frohn, BSD-3-Clause), der Wortlaut der Lizenz steht in
   `src/map/credits.js` und im Spiel unter „Über das Spiel“
@@ -353,18 +353,23 @@ mit den Bergen der Gegend (`src/map/skyline.js`). COMMON.md §9: das Navi zeigt 
 
 ## Farbe des Bodens (`bodenfarbe.mjs` → `src/world/xxl/bodenfarbe-daten.js`)
 
-Welche Farbe Weide, Brache, Busch und kahle Erde im Sommer haben, je Gegend des Spiels (`src/world/xxl/gegend.js`):
+Welche Farbe Weide, Brache, Busch und kahle Erde im Lauf des Jahres haben, je Gegend des Spiels (`src/world/xxl/gegend.js`):
 
     node tools/map/bodenfarbe.mjs --arbeit <Zwischenspeicher>
 
 - **Bilder**: Sentinel-2 L2A, Rückstrahlung am Boden, als Cloud-Optimized GeoTIFF auf AWS Open Data (Element 84), gelesen
-  über HTTP-Range aus den groben Übersichtsstufen (rund 160 m je Bildpunkt). Je Stelle nimmt das Werkzeug die Szene mit den
-  wenigsten Wolken aus Juli und August 2021, am Kap aus Januar und Februar.
+  über HTTP-Range aus den groben Übersichtsstufen (rund 160 m je Bildpunkt). Je Stelle nimmt das Werkzeug für den Sommer die
+  Szene mit den wenigsten Wolken aus Juli und August 2021, am Kap aus Januar und Februar. Zu den sechs übrigen Zeiten
+  (`ZEITEN`) nimmt es die mit den wenigsten Wolken und dem wenigsten Schnee, und wenn 2021 keine klar war, auch aus 2020 und
+  2019. Im Frühling liegen die Zeiten dichter, denn dann wird eine Wiese in ein paar Wochen grün.
 - **Auswahl**: nur Bildpunkte, die nach ESA WorldCover 2021 Busch, Gras, kahle Erde oder Moos sind und in denen die Szene
-  selbst Pflanzen oder Erde sieht, keine Wolken und keinen Schatten.
-- **Ausgabe**: je Gegend das Mittel für Rot, Grün, Blau und nahes Infrarot. Was das Spiel daraus macht, steht in
+  selbst Pflanzen oder Erde sieht, keine Wolken und keinen Schatten. Außerhalb des Sommers fällt auch weg, was fast so blau
+  wie grün ist: Dunst oder ein Hauch Schnee.
+- **Winter unter Schnee**: Wo es dann keine freie Stelle gibt (vor allem im Norden Skandinaviens), gilt der Boden aus der Zeit
+  gleich nach der Schmelze.
+- **Ausgabe**: je Gegend und Zeit der mittlere Tag der Szenen und das Mittel für Rot, Grün, Blau und nahes Infrarot. Was das Spiel daraus macht, steht in
   `src/world/xxl/bodenfarbe.js`, die Listen und Quellen in `plan/GEGENDEN.md` („Die Farbe des Bodens“).
-- Ein Lauf dauert rund zwei Minuten, mit gefülltem Zwischenspeicher Sekunden, und schreibt immer dieselben Zahlen. Kommt eine
+- Ein Lauf dauert rund eine halbe Stunde, mit gefülltem Zwischenspeicher Sekunden, und schreibt immer dieselben Zahlen. Kommt eine
   Gegend dazu, braucht sie Stellen in `STELLEN`; `tools/bodenfarbe-test.mjs` meldet sich, wenn ihre Messung fehlt.
 
 ## Nachthimmel (`sterne.mjs` → `src/world/sterne-daten.js`)

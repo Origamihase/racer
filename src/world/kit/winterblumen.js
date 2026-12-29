@@ -7,7 +7,9 @@ import { jahreszeit } from '../jahreszeit.js';
 // Auch im kalten Frühjahr und Herbst. Auf der Südhalbkugel ist im Januar Sommer.
 // Die Überführungen bringen ihren eigenen Kalender mit.
 export const beetzeit = (lat, datum = heute()) => datum != null && jahreszeit(datum, lat) !== 'sommer';
-export const winterbeet = (grad, lat, datum) => grad <= 5 && beetzeit(lat, datum);
+// In den Wintermonaten selbst blüht nördlich von 45° auch bei 8 °C keine Geranie im Freien, etwa in Dublin.
+const winterruhe = (lat, datum = heute()) => Math.abs(lat) >= 45 && jahreszeit(datum, lat) === 'winter';
+export const winterbeet = (grad, lat, datum) => beetzeit(lat, datum) && (grad <= 5 || winterruhe(lat, datum));
 
 const CHRISTROSE = 0xfffcf1;
 const BEERE = 0xc32232;

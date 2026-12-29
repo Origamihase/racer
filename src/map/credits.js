@@ -28,8 +28,8 @@ export const MAP_SOURCES = [
     license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/deed.de', changed: 'vergröbert und zu Wald, Siedlung, Acker und Fels zusammengefasst',
   },
   {
-    what: 'Farbe des Bodens', name: 'Sentinel-2', url: 'https://registry.opendata.aws/sentinel-2-l2a-cogs/', by: 'Contains modified Copernicus Sentinel data 2021',
-    license: 'Copernicus Sentinel data licence', licenseUrl: 'https://ads.atmosphere.copernicus.eu/licences/ec-sentinel', changed: 'je Gegend zu einer Sommerfarbe gemittelt',
+    what: 'Farbe des Bodens', name: 'Sentinel-2', url: 'https://registry.opendata.aws/sentinel-2-l2a-cogs/', by: 'Contains modified Copernicus Sentinel data 2019–2021',
+    license: 'Copernicus Sentinel data licence', licenseUrl: 'https://ads.atmosphere.copernicus.eu/licences/ec-sentinel', changed: 'je Gegend und Jahreszeit zu einer Farbe gemittelt',
   },
   {
     what: 'Sterne am Nachthimmel', name: 'd3-celestial', url: 'https://github.com/ofrohn/d3-celestial', by: 'Copyright (c) 2015, Olaf Frohn', license: 'BSD-Lizenz',

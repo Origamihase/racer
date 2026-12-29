@@ -23,6 +23,9 @@ export const TOR = 3.6;
 const L = STUECK / 2 + UEBER;
 const WEISS = HELL;
 const LAUB = [CITY.leaf, mix(CITY.leaf, CITY.leafDark, 0.45), mix(CITY.leaf, CITY.leafDark, 0.2)];
+/** Was im Winterbeet grün bleibt und was vertrocknet steht: Stängel, Blütenbälle. */
+const IMMERGRUEN = [PAL.fir, mix(PAL.fir, CITY.leaf, 0.3)];
+const DUERR = [0x7d6547, 0xa5825a, 0x8d6d4b];
 
 /** Latten von −STUECK/2 bis STUECK/2: je Form andere Teilung, damit keine schmaler wird als ein Bildpunkt. */
 function latten(b, { h, y0 = 0.1, spitz = 0, nah = 12, breit = 0.1 }) {
@@ -44,6 +47,35 @@ function riegel(b, h, dick = 0.1) {
   if (b.weit) return;
   for (const y of [h * 0.3, h * 0.72]) b.T.box(0, y, -0.05, STUECK, 0.08, 0.05, WEISS, { k: 0.84, skip: 'rl' });
   b.T.box(STUECK / 2 - 0.2, 0, -0.09, dick, h + 0.04, dick, WEISS, { k: 0.9, skip: 'b' });
+}
+/**
+ * Dasselbe Beet an einem kalten Ort: Die Kissen sind immergrün und niedriger, vom Strauch stehen die Ruten mit den braunen
+ * Blütenbällen des Sommers, von den Stauden die trockenen Stängel (man schneidet sie erst im Frühjahr). Dazwischen blühen
+ * Christrosen, wie in den Kübeln der Städte (winterblumen.js). Die Farbe der Instanz ist weiß.
+ */
+function winterstauden(b, { kissen, nah, f, g }) {
+  if (b.weit) {
+    b.organisch(() => b.F.rbox(0, -0.05, 0, 2.1, 0.4, 0.66, 0.14, IMMERGRUEN[0], { prof: [[0, 0], [0.12, 0.4]], ks: [0.66, 1], seg: 1 }), true);
+    b.F.ball(-0.4, 0.62, -0.05, 0.2, DUERR[1], { ws: 4, hs: 2, sy: 0.8 });
+    return;
+  }
+  kissen(-0.82, 0.26, -0.04, 0.33, 0.95, IMMERGRUEN[0], 0, 0);
+  kissen(0.1, 0.1, 0.16, 0.25, 0.74, IMMERGRUEN[1], Math.round(6 * f), 0.055 * g);
+  kissen(0.52, 0.13, 0.04, 0.28, 0.8, IMMERGRUEN[0], 0, 0);
+  kissen(0.92, 0.09, 0.14, 0.21, 0.74, IMMERGRUEN[1], Math.round(5 * f), 0.05 * g);
+  const ruten = b.fein ? 7 : nah ? 5 : 3;
+  for (let i = 0; i < ruten; i++) {
+    const w = i * 2.4 + 0.5;
+    const r = 0.1 + (0.2 * i) / ruten;
+    const oben = [-0.36 + Math.sin(w) * r, 0.7 - 0.26 * (i / ruten), -0.08 + Math.cos(w) * r];
+    if (nah) b.F.rod([-0.36 + Math.sin(w) * 0.05, 0, -0.08 + Math.cos(w) * 0.05], oben, 0.014, DUERR[0], { seg: 3, caps: false });
+    b.F.ball(oben[0], oben[1] + 0.03, oben[2], (nah ? 0.085 : 0.12), DUERR[1 + (i % 2)], { ...(b.fein ? { ws: 6, hs: 4 } : { ws: 4, hs: 2 }), sy: 0.75 });
+  }
+  if (!nah) return;
+  for (const [x, z, h] of [[0.2, -0.24, 0.82], [0.44, -0.3, 0.94], [0.76, -0.26, 0.72]]) {
+    b.F.rod([x, 0, z], [x + 0.07, h, z], 0.016, DUERR[0], { seg: 3, caps: false });
+    b.F.ball(x + 0.07, h, z, 0.05, DUERR[2], b.fein ? { ws: 5, hs: 3 } : { ws: 4, hs: 2 });
+  }
 }
 const zaun = (baue, dick = 0.2) => ({ dach: WEISS, mass: [STUECK, dick], fein: true, baue });
 
@@ -179,6 +211,7 @@ export const GARTEN = {
       };
       const f = b.fein ? 1 : nah ? 0.6 : 0.34;
       const g = b.fein ? 1 : nah ? 1.25 : 1.7;
+      if (b.winter) return winterstauden(b, { kissen, nah, f, g });
       if (b.weit) {
         b.organisch(() => b.F.rbox(0, -0.05, 0, 2.1, 0.62, 0.7, 0.14, LAUB[1], { prof: [[0, 0], [0.12, 0.62]], ks: [0.66, 1], seg: 1 }), true);
         for (const x of [-0.6, 0.45]) bluete(x, 0.58, 0.05, 0.24);

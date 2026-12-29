@@ -957,6 +957,12 @@ export const weichUniforms = {
   uWeich: { value: new THREE.Vector4(WEICH.wrap, WEICH.rim, WEICH.fuss, 0) },
   uWeichFarbe: { value: new THREE.Vector3(...WEICH.farbe) },
 };
+/**
+ * Die Jahreszeit am Wagen (xxl/bodenfarbe.js stellt sie in jedem Bild). uWiese: um so viel (Rot, Grün, Blau) ist Rasen heute
+ * anders als im Sommer, w: Rot je Grün der Wiese (gelber wird davon kein Rasen, der es nicht schon war), 0: wie im Sommer.
+ * uLaub: dasselbe für das Laub, hell im Frühling.
+ */
+export const naturUniforms = { uWiese: { value: new THREE.Vector4(1, 1, 1, 0) }, uLaub: { value: new THREE.Vector3(1, 1, 1) } };
 // Rechnung je Bildpunkt (Korrektur nach der Laptop-Messung von B3, 11.12.2026: der Wald kostete im Cockpit bis
 // +0,7 ms): Die Werte je Eckpunkt reisen als ein vec4 (vCw: Weichheit, Höhe über dem Fuß, senkrecht, quer) statt als
 // float und vec2, und der Shader überspringt, was nichts ändert: harte Flächen (Weichheit 0, Häuser, Straßenmöbel)
@@ -973,6 +979,8 @@ float cwWeich;
 const WEICH_FRAG = `#define CW_WEICH
 uniform vec4 uWeich;
 uniform vec3 uWeichFarbe;
+uniform vec4 uWiese;
+uniform vec3 uLaub;
 varying vec4 vCw;
 `;
 const W_BEGIN = '#include <begin_vertex>';
@@ -1233,6 +1241,21 @@ const WEICH_FUSS = /* glsl */ `
     cwWas = cwNadel ? vec4( 0.0, 0.0, 0.0, 1.0 ) : vec4( 0.0, 0.0, 1.0, 0.0 );
   }
   float maserung = cwS > 0.0 ? dot( texture2D( uCloudTex, cwU ) * cwA.x + texture2D( uCloudTex, cwV ) * cwA.y + texture2D( uCloudTex, cwW ) * cwA.z, cwWas ) / cwS - 0.5 : 0.0;
+  // Die Jahreszeit (naturUniforms)
+  vec3 cwNatur = diffuseColor.rgb;
+  if ( blatt > 0.0 && abs( vCw.x - ${NADEL} ) >= .005 ) {
+    // junges Laub (eine Birke ist schon im Sommer hell und gelblich grün, gelb wird sie davon nicht)
+    cwNatur = cwNatur * mix( uLaub, vec3( 1.0 ), smoothstep( 0.2, 0.55, diffuseColor.g ) );
+    cwNatur.r = min( cwNatur.r, cwNatur.g * max( 0.82, diffuseColor.r / diffuseColor.g ) );
+  } else if ( uWiese.w > 0.0 && ( cwRinde || abs( vCw.x - ${HANG} ) < .004 || abs( vCw.x - ${WIESE} ) < .004 ) ) {
+    // Rasen der Orte, Halme und die Wiesen an den Bergen: alles Grüne, das nach oben schaut. Gemähter Rasen im Ort bleibt
+    // grüner als die Weide draußen
+    if ( diffuseColor.g > 1.07 * max( diffuseColor.r, diffuseColor.b ) && ( ! cwRinde || cwFlaeche.y > .08 * length( cwFlaeche ) ) ) {
+      cwNatur = cwNatur * mix( vec3( 1.0 ), uWiese.rgb, cwRinde ? 0.7 : 1.0 );
+      cwNatur.r = min( cwNatur.r, cwNatur.g * max( uWiese.w, diffuseColor.r / diffuseColor.g ) );
+    }
+  }
+  diffuseColor.rgb = cwNatur;
   diffuseColor.rgb *= 1.0 + maserung * ( blatt > 0.0 ? blatt * vec3( 1.45, 1.3, 0.95 ) : vec3( cwRinde ? 1.1 : 0.28 ) );
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
   // (die Ableitungen stehen vor dem if: In einem Zweig je Bildpunkt gelten sie nicht)
@@ -1343,7 +1366,7 @@ export function weich(material, { aussen = false } = {}) {
   const key = material.customProgramCacheKey;
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
-    Object.assign(shader.uniforms, weichUniforms);
+    Object.assign(shader.uniforms, weichUniforms, naturUniforms);
     shader.vertexShader = WEICH_VERT + (aussen ? '#define CW_WEICH_AUSSEN\n' : '') + shader.vertexShader.replace(W_BEGIN, W_BEGIN + WEICH_BEGIN);
     shader.fragmentShader = WEICH_FRAG + shader.fragmentShader.replace(W_PARS, W_PARS + WEICH_DIRECT).replace(W_COLOR, W_COLOR + WEICH_FUSS)
       .replace(W_ENDE, STRAHLER_LICHT + W_ENDE);

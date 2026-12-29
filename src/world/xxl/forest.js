@@ -17,6 +17,7 @@ import { REH, tierGeometrie } from '../kit/tiere.js';
 import { auswahl, garten, pflanze, straeucher } from './bestand.js';
 import { mass } from './dorf.js';
 import { bestandVon, bestelle } from './flur.js';
+import { gartenjahr } from './gartenjahr.js';
 import { DORF, FLUR, JAHRESFORMEN, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, WALD, luft, pflanzGeo, tierStoff, wechsel } from './pflanzen.js';
 import { ohneWurf } from '../../util.js';
 import { ROW, RowCull, cullByRows } from '../rowcull.js';
@@ -405,15 +406,16 @@ function fieldSide(out, rnd, ctx, s0, s1, side, g) {
  * Dorf am Rand einer Landstraße (wo die Karte Siedlung zeigt; dorfplan.js, in Metern ab s0) zwischen den Stellen a und b: Häuser,
  * Zäune und Bäume. Gehweg und Wege baut roadkit.js.
  */
-function dorfSeite(out, rnd, ctx, { bauten, vorn, baeume }, s0, side, a, b, g) {
+/** jahr: was dort jetzt blüht (gartenjahr.js). */
+function dorfSeite(out, rnd, ctx, { bauten, vorn, baeume }, s0, side, a, b, g, jahr = gartenjahr(null)) {
   const hier = (s) => s0 + s >= a && s0 + s < b;
   // (die Front, im Modell +z, zeigt bei dreh = 0 zur Straße)
   const stelle = (name, { d, s }, dreh, farbe, lang, laengs = 1) => {
     const x = spotSpan(ctx, s0 + s, lang, side, d);
-    if (x !== null) addProp(out, T[name], x, s0 + s, laengs, 1, 1, side < 0 ? Math.PI / 2 - dreh : dreh - Math.PI / 2, farbe);
+    if (x !== null) addProp(out, T[jahr.form(name)], x, s0 + s, laengs, 1, 1, side < 0 ? Math.PI / 2 - dreh : dreh - Math.PI / 2, farbe);
   };
   for (const [name, o, dreh, farbe] of bauten) if (hier(o.s)) stelle(name, o, dreh, farbe, mass(name)[0]);
-  for (const [name, o, farbe, laengs, dreh] of vorn) if (hier(o.s)) stelle(name, o, dreh, farbe, 0, laengs);
+  for (const [name, o, farbe, laengs, dreh] of vorn) if (hier(o.s)) stelle(name, o, dreh, name === 'beet' ? jahr.bluete(farbe, o.s) : farbe, 0, laengs);
   for (const [d, s, k, art] of baeume) {
     if (!hier(s)) continue;
     const x = spot(ctx, s0 + s, side, d);

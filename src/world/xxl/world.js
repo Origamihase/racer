@@ -38,6 +38,7 @@ import { dorfKey, dorfVon, dorflauf } from './dorf.js';
 import { dorfplan, doerferAn, imDorf } from './dorfplan.js';
 import { herdeRaten } from '../kit/weidetiere.js';
 import { bautenRaten } from '../kit/dorfbauten.js';
+import { gartenjahr, gartenjahrBei } from './gartenjahr.js';
 import { Junctions, SPERRE, closeLine } from './junction.js';
 import { Anschluesse } from './anschluss.js';
 import { Raten } from './raten.js';
@@ -109,6 +110,7 @@ export class XxlWorld {
     // Gegend und Dorf, deren Tiere und Häuser zuletzt gebaut wurden (baueVoraus)
     this.vorausGegend = null;
     this.vorausDorf = null;
+    this.vorausKalt = null;
     this.junctions = new Junctions(this);
     // Anlagen der Anschlussstellen: Querstraße mit Brücke, Rampen der Gegenrichtung (anschlussplan.js)
     this.anschluesse = new Anschluesse(this);
@@ -173,7 +175,7 @@ export class XxlWorld {
     for (const p of this.pieces.values()) this.dropPiece(p);
     this.pieces.clear();
     this.towns.reset();
-    this.scenery.kalender = this.towns.kalender;
+    this.scenery.kalender = this.bodenfarbe.kalender = this.towns.kalender;
     this.bridges.reset();
     this.bands.reset();
     this.trip = new Trip({ start, place });
@@ -543,11 +545,13 @@ export class XxlWorld {
     const base = c.orig || c;
     const ort = gegendBei(base, s - base.s0);
     const dorf = dorfKey(ort);
-    if (ort.key === this.vorausGegend && dorf === this.vorausDorf) return;
+    const jahr = gartenjahr(this.towns.kalender, ort);
+    if (ort.key === this.vorausGegend && dorf === this.vorausDorf && jahr.kalt === this.vorausKalt) return;
     this.vorausGegend = ort.key;
     this.vorausDorf = dorf;
+    this.vorausKalt = jahr.kalt;
     for (const name of herdenVon(ort.key)) this.raten.neu(herdeRaten(name), false);
-    for (const name of dorfVon(dorf).arten) this.raten.neu(bautenRaten(name), false);
+    for (const name of dorfVon(dorf).arten) this.raten.neu(bautenRaten(jahr.form(name)), false);
   }
 
   // --- Stücke ---------------------------------------------------------------------------------------------------
@@ -713,6 +717,7 @@ export class XxlWorld {
     const cover = !town && sec.kind !== 'ramp' && sec.kind !== 'auf' ? sectionCover(base) : null;
     const allee = sec.kind === 'land' ? alleeVon(base) : null;
     const waelder = bestaende(base);
+    const lang = base.len ?? base.s1 - base.s0;
     // der Wald zwischen a und b, je Bestand ein Stück; dicht: der Vorhang vor der Autobahn
     const wald = (a, b, side, dicht) => {
       const R = side < 0 ? waelder.left : waelder.right;
@@ -730,7 +735,7 @@ export class XxlWorld {
     for (const [a, b, wood] of kit ? [] : segs) {
       for (const side of [-1, 1]) {
         if (wood) wald(a, b, side, true);
-        else if (town) dorfSeite(out, rnd, ctx, dorfplan(base, side, 0, base.len ?? base.s1 - base.s0), base.s0, side, a, b, gegend((a + b) / 2));
+        else if (town) dorfSeite(out, rnd, ctx, dorfplan(base, side, 0, lang), base.s0, side, a, b, gegend((a + b) / 2), gartenjahrBei(ctx.kalender, base, lang / 2));
         else if (sec.kind === 'ramp' || sec.kind === 'auf') openSide(out, rnd, ctx, a, b, side, null, gegend((a + b) / 2));
         else if (cover) {
           for (const [r0, r1, kind] of side < 0 ? cover.left : cover.right) {
@@ -741,7 +746,8 @@ export class XxlWorld {
             if (kind === 'wald') wald(ra, rb, side, false);
             else if (kind === 'dorf') {
               const { plan } = ctx.doerfer.find((q) => q.side === side && q.r0 === r0) ?? {};
-              if (plan) dorfSeite(out, rnd, ctx, plan, base.s0, side, ra, rb, g);
+              // (in der Mitte des Dorfs gefragt: Es ist in allen Stücken der Straße dieselbe Jahreszeit)
+              if (plan) dorfSeite(out, rnd, ctx, plan, base.s0, side, ra, rb, g, gartenjahrBei(ctx.kalender, base, (r0 + r1) / 2));
             }
             else {
               openSide(out, rnd, ctx, ra, rb, side, allee, g);
