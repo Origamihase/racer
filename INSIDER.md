@@ -388,6 +388,39 @@ Die Stücke stehen in `src/world/kit/ortsstuecke-kleinorte4.js` bis `-kleinorte6
 | Der fliegende Strafzettel in Laboe | Während draußen die Kitesurfer flogen, wettete der Chat auf einen Strafzettel. Nur einer lag richtig: Es waren 20 €. | [30.01.2022 Laboe](https://skylinetv.live/wiki/index.php?title=30.01.2022_Laboe) |
 | Das übrige N in Hennigsdorf | Abgestimmt wurde für „Henningsdorf“, gefahren ist Adam nach Hennigsdorf. Das überzählige N wartet auf den nächsten Zug. | [29.06.2017 Hennigsdorf](https://skylinetv.live/wiki/index.php?title=29.06.2017_Hennigsdorf) |
 
+## Das zweite Fundstück in großen Städten
+
+Diese Städte haben zwei Fundstücke am Platz. Welches zu sehen ist, wechselt von Stream zu Stream (`andenkenAm` in `src/data-andenken.js`). Die Stücke stehen in `src/world/kit/ortsstuecke-wechsel1.js` bis `-wechsel3.js`, ihre Sätze in `src/data-andenken-wechsel.js`, alle 26 mit ihrer Stelle in [plan/fundstuecke/wechsel.md](plan/fundstuecke/wechsel.md).
+
+| Fundstück | Was dahintersteckt | Beleg |
+|---|---|---|
+| Der gedruckte Dino in Hamburg | Adam stand vor einem Dino aus dem 3D-Drucker, und der Name wollte ihm nicht einfallen. „Orang-Utan“ war sein erster Versuch. Darum trägt der Dino einen Affen auf dem Namensschild. | [Hamburg, 17:35](https://youtu.be/qprz8VpPekI?t=1055) |
+| Die Waage mit Drohne und Apfel in Berlin | Eine Drohne wog nur 135 g, ungefähr einen halben Apfel. Der Unterschied: „Die Äpfel fliegen nur in eine Richtung.“ | [Berlin, 20:19](https://youtu.be/gK0q0L6rGmc?t=1219) |
+| Der Wasser-Meister in Köln | 37 Jahre Erfahrung, stand stolz am Messestand. Serviert wurde Wasser. So viel Erfahrung verdient einen Doktorhut. | [Köln, 11:57](https://youtu.be/VxQD0s4hQmw?t=717) |
+| Oma Eule am Fenster in Hannover | Früher legten sich die Omas ein Kissen ins Fenster und schauten den Leuten zu. „Ich liebe diese Omas“, hieß es im Stream. Heute sehen sie lieber dort zu, darum lehnt ein Tablet am Rahmen. | [Hannover, 2:40:45](https://youtu.be/Z_VXgDzcmUY?t=9645) |
+| Der traurige Baumstamm in Nürnberg | Ein Schränkchen aus einem Baumstamm, mit Schubladen wie ein Gesicht. „Oh nein, der Baumstamm ist traurig“, und zwar, weil er für 89 € wegsollte. | [Nürnberg, 2:38](https://youtu.be/Ku4PjFMt8CM?t=158) |
+| Die rufende Uhr in Leipzig | Auf der Messe meldete sich eine Uhr, die hinter Adam hing, mit 50 € über die Sprachbox: „Nimm mich auch mit.“ | [Leipzig, 6:54](https://youtu.be/11-kviu62hQ?t=414) |
+| Der Hund namens Hund in Frankfurt | Auf der Buchmesse fand Adam ein Bilderbuch: „Wo ist der Hund namens Hund?“ Eine Katze sucht ihn. Hier sitzt er direkt hinter ihr. | [Frankfurt am Main, 7:47](https://youtu.be/er_-avMUSic?t=467) |
+| Der Käfer auf dem Laster in Stuttgart | Die Juchtenkäfer standen einer Baustelle im Weg. Adams Vorschlag: umziehen, „mit so einem Miniatur-LKW“. | [Stuttgart, 21:56](https://youtu.be/pybrIitrUk8?t=1316) |
+| Der Hahn mit der Angel in Bremen | Das Bremer Loch ist eine Spendenbüchse im Pflaster, die sich mit den Tierlauten der Stadtmusikanten bedankt ([Wikipedia](https://de.wikipedia.org/wiki/Bremer_Marktplatz#Bremer_Loch)). Bei Adam kam für den Euro nichts zurück, und er wollte ihn mit Kraft wiederhaben. Hier hilft ihm der Hahn. | [25.04.2019 Bremen](https://skylinetv.live/wiki/index.php?title=25.04.2019_Bremen) |
+| Die fünf Kräne in Dresden | Für die Kuppel der Frauenkirche war ein Kran zu schwach, hörte Adam vor Ort. „Können wir nicht fünf Kräne auf einmal nehmen?“ Können wir. | [Dresden, 3:13:47](https://youtu.be/raFqj8-ygZ0?t=11627) |
+| Die Theaterhähnchen in Essen | Adams Kulturtipp: Dieses Theater kennt man, „weil es dort wunderbar knackige Brathähnchen gibt“. Jetzt stehen sie selbst auf der Bühne. | [Essen, 8:20](https://youtu.be/IiaUppeq5as?t=500) |
+| Die Hantel an der Münzpresse in Mainz | Die Kurbel ging so schwer, dass es hinterher hieß: „Mein Arm ist fast abgefallen.“ Dann kam der Vergleich mit einem Gerät im Fitnessstudio. | [Mainz, 2:03:10](https://youtu.be/RaxZ46YXOaU?t=7390) |
+| Das Auto mit Nugget-Rädern in Wolfsburg | In Wolfsburg denkt man auch beim Essen an Autos. Die Nuggets sahen für Adam „aus wie schöne kleine Felgen“. | [Wolfsburg, 1:11:09](https://youtu.be/6d8w-vcrk18?t=4269) |
+| Der gekrönte Ranzen in Dortmund | Ein Schulranzen, und schon ging es um Preise: „In fünf Jahren kostet er wahrscheinlich auch wieder 500 Mark.“ Der Ranzen freut sich schon. | [Dortmund, 17:34](https://youtu.be/ul7OBS7nqoM?t=1054) |
+| Der Crêpe unter Glas in Erfurt | Teilen kam nicht infrage: „Ich kann den dir nicht geben, der sieht zu perfekt aus.“ Also kam er ins Museum. Die Gabeln dürfen nur gucken. | [Erfurt, 24:11](https://youtu.be/7Gos6aPOktI?t=1451) |
+| Der satte Laptop in Augsburg | Adam freute sich über 15 % am Handy. Später fiel auf, dass der Laptop bei 103 % stand. Wer da wohl wen geladen hat? | [Augsburg, 2:16:49](https://youtu.be/EX5z_mABKS4?t=8209) |
+| Der Pinguin mit den Reifen in Braunschweig | Auf einer Gala fragte Adam nach dem Rekord. Die Antwort: 100 Hula-Hoop-Reifen, „und mit einer Person“. Der Pinguin übt noch. | [Braunschweig, 15:45](https://youtu.be/hTPANuVQmSE?t=945) |
+| Der Mandarinenberg in Magdeburg | „Hier ist ein ganzer Stand voller Mandarinen. Wirklich, die acht Meter Breite.“ Der Verkäufer steckt irgendwo in der Mitte. | [Magdeburg, 7:53](https://youtu.be/f5Xm8FcgHcM?t=473) |
+| Der zugeklebte Bus in New York | Ein Bus zum Gucken, und vor den Fenstern klebt eine Folie. „Ist ja klar. Hauptsache draußen ist Werbung drauf.“ Ein Fahrgast hat trotzdem ein Loch gefunden. | [New York City, 5:49](https://youtu.be/Ww0mdnYFp9E?t=349) |
+| Das schiefe Stativ in Soltau | Das Mikrofon brauchte einen Halter, und es gab Klemmbausteine. Adam wusste „schon ganz genau, wie ich keine Ahnung habe, wie ich das mache“. | [Soltau, 2:50:47](https://youtu.be/th6np8QXaNY?t=10247) |
+| Die Lava in Wien | „Adam, der Gehweg ist Lava!“, rief jemand. „Ja gut, dann fahr ich auf der Straße.“ Die Katze war nicht so schnell. | [Wien, 4:43](https://youtu.be/-h7CoEofYqk?t=283) |
+| Der kitzlige Bildschirm in Zürich | „Darf ich hier in die Taskleiste gehen?“, fragte Adam und tippte. Es war kein Touchscreen. Die Pfotenabdrücke zeigen, dass er nicht der Einzige war. | [Zürich, 22:09](https://youtu.be/O5l2BqdxN4k?t=1329) |
+| Der Selfiestick auf dem Mülleimer in London | Eine freie Hand zum Essen, dafür kam der Stick auf den Mülleimer, „und dann auch noch schief“. Fuchs und Taube halten den Kopf so, dass das Bild wieder stimmt. | [London, 48:25](https://youtu.be/u8sHNWmPoNY?t=2905) |
+| Der laufende Turm in Paris | „Wir gehen immer weiter darauf zu und es wird einfach nicht kleiner“, wunderte sich Adam. Vielleicht läuft er ja mit. | [Paris, 9:53](https://youtu.be/hA0KKxJvyhM?t=593) |
+| Die Tütenpuppen in Tokio | Eine einzelne Dattel, in Plastik in Plastik in der Tüte: „Das ist ja richtig Matrjoschka Deluxe.“ | [Tokio, 0:49](https://youtu.be/qB0bojQho3Y?t=49) |
+| Der Bus mit dem Bauchgrummeln in Miami | „Warum blähen Busse eigentlich immer?“ Es ist die Druckluft. „Kenne ich aus meinem Körper“, sagte Adam. | [Miami, 4:32](https://youtu.be/ci4FQHyDId4?t=272) |
+
 ## Die SkylineTV-LIVE-Stadt
 
 Am 29.03.2018 war Adam mit dem Stream im Miniatur Wunderland in Hamburg und malte sich seine eigene Modellstadt aus: „Ich würde so eine SkylineTV-LIVE-Stadt bauen mit ganz vielen Brunnen, Papphaufen, Straßen, die sind dann benannt nach den einzelnen Zuschauern“ ([Hamburg, 4:38:55](https://youtu.be/s-PawEX72hw?t=16735)). Im Spiel gibt es sie, neben der Speicherstadt. Der Lageplan steht in `src/world/kit/modellstadt-plan.js`, die Chatzeilen dazu in `src/data-modellstadt.js`.
