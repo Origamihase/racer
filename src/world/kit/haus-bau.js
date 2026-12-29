@@ -992,13 +992,16 @@ export function arch(x, w, y0, h, n = 8, pointed = false) {
   const r = w / 2;
   const pts = [[x - r, y0], [x + r, y0]];
   if (pointed) {
-    const yc = y0 + h - r * 1.6;
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      const a = t < 0.5 ? t * 2 : (1 - t) * 2; // 0 … 1 … 0 entlang der Bogenhälften
-      const ang = a * 0.93;
-      const px = (2 * r * Math.cos(ang) - r) * (t < 0.5 ? 1 : -1);
-      pts.push([x + px, yc + 2 * r * Math.sin(ang)]);
+    // Zwei Kreisbögen um die gegenüberliegenden Kämpfer treffen sich nach 60 Grad genau über der Mitte. Ein niedriger Bogen wird gestaucht.
+    const voll = r * Math.sqrt(3);
+    const yc = Math.max(y0, y0 + h - voll);
+    const hoch = (2 * r * (y0 + h - yc)) / voll;
+    const m = Math.max(2, 2 * Math.round(n / 2)); // gerade Zahl, damit eine Ecke auf der Spitze liegt
+    for (let i = 0; i <= m; i++) {
+      const links = i > m / 2;
+      const ang = ((links ? m - i : i) / m) * 2 * (Math.PI / 3);
+      const px = 2 * r * Math.cos(ang) - r;
+      pts.push([x + (links ? -px : px), yc + hoch * Math.sin(ang)]);
     }
   } else {
     const yc = y0 + h - r;

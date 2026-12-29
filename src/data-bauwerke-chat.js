@@ -1,5 +1,5 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
-// (world/kit/ortsbild-bauwerke.js und ortsbild-kirchen.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
+// (world/kit/ortsbild-bauwerke.js, ortsbild-kirchen.js und ortsbild-grossstadt.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
 // am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
@@ -48,9 +48,22 @@ export const BAUWERK_CHAT = {
     'Der Kölner Dom! Ach nee. Den gab\'s im Stream auch schon in Düsseldorf, Hamburg und Marburg ⛪😂', // mfL9SKugyqo 1:18:11, Ki-YHZHriUw 1:25, FrbtZZxtuB4 9:46
     'Ein Dom ohne Riesenrad? In Hamburg stand eins, und Adam durfte es 2025 sogar steuern 🎡⛪', // pgo5rmDcsbI 10:40
   ],
+  Leipzig: [
+    'Ein Konzerthaus! Adam 2018 als „SkylineTV.fm“: „Klassik läuft am besten, das ist echt cool“ 🎻', // f5Xm8FcgHcM 17:16
+    'Zum Glück keine Oper! Adam 2018: „Die sollen spielen, aber die sollen keine Lieder einbauen“ 🎻😂', // xno3XUE_zvc 30:20
+  ],
   Malente: [
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
     'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
+  ],
+  München: [
+    'Das neue Rathaus sieht älter aus als das alte! Fiel 2017 schon im Stream auf 🏛️😂', // jxYlIGuXPlo 2:14:10
+    '43 Glocken im Turm! In Bochum gab\'s 2017 fünf Euro fürs Läuten: „ich brauche beide Hände“ 🔔😂', // iuLY_5R3ZRc 0:27
+    'Achtung, Maut! 2017 hieß es: Das Pflaster hier klopften die Römer, zahlbar nur in Gulden 😂', // jxYlIGuXPlo 2:12:09
+  ],
+  Nürnberg: [
+    'Um 12 kommt hier der Kaiser raus, und alle laufen dreimal herum. Haben wir 2018 gelernt ⏰👑', // 15dMc9rcCLo 56:10
+    'Die Figuren an der Uhr machen „Nussstulle, Nussstulle“. Steht so in keinem Reiseführer 🔔', // 15dMc9rcCLo 1:02:12
   ],
   'Santo Domingo Este': [
     'Ein Leuchtturm für Kolumbus! In Stavanger hieß 2023 ein Bus Columbus, und der fuhr von allein 🚌', // XRwjv__9TuI 1:57:14 bis 1:57:37
