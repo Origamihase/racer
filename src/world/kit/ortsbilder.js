@@ -14,6 +14,7 @@ import {
 } from './ortsbild-bauwerke.js';
 import { domGreifswald, domLampertheim, domSpeyer, lutherBirx, nikolaiDassow, petriBuxtehude } from './ortsbild-kirchen.js';
 import { frauenkircheNuernberg, gewandhausLeipzig, rathausMuenchen } from './ortsbild-grossstadt.js';
+import { fraumuensterZuerich, kolonnadenVatikan, schlossturmDuesseldorf } from './ortsbild-plaetze.js';
 
 const { chalk: weiss, stone: stein, granite: grau, darkMetal: schiefer, patina: kupfer, brick: ziegel,
   timber: holz, rust: rot, steel: stahl, glass: glas, marine: blau, gold, petrol, wall, roof } = PAL;
@@ -131,6 +132,7 @@ export function ortsbilder() {
   platz('Dinxperlo', 'Backsteinkirche an der Grenze', klinker(spitz(7, 26, ziegel)), klinker(kirche(15, 12, ziegel, ton)));
   platz('Dithmarschen', 'Meldorfer Dom', kirche(20, 15, rot, ton), spitz(9, 37, ziegel, kupfer));
   platz('Dreieich', 'Burg Hayn', bruchstein(turm('wehr', 9, 22, stein)), bruchstein(boegen(2, 11, 7, grau)), fach(10, 10, gelb, rot));
+  platz('Düsseldorf', 'Schlossturm am Burgplatz, dahinter St. Lambertus', schlossturmDuesseldorf);
   platz('Eckernförde', 'Sprottenräucherei am Hafen', schlot(20), haus('speicher', 12, 9, ziegel), segel(17, sand));
   platz('Edertal', 'Edertalsperre mit Mauertürmen', bruchstein(rund(6, 17)), bruchstein(boegen(5, 24, 12, grau)), bruchstein(rund(6, 17)));
   platz('Eichenzell', 'Schloss Fasanerie', zwiebel(6, 21, weiss, schiefer), palais(18, 12, weiss), zwiebel(6, 21, weiss, schiefer));
@@ -368,6 +370,7 @@ export function ortsbilder() {
   platz('Vaduz', 'Dunkler Kubus des Kunstmuseums', museum, land(12, 10, weiss, grau));
   platz('Valencia', 'Weiße Schalen der Stadt der Künste', halle(23, 16, weiss), kuppel(14, 10, weiss, glas));
   platz('Vancouver', 'Weiße Segel am Canada Place', canadaPlace);
+  platz('Vatikanstadt', 'Kolonnaden am Petersplatz vor dem Apostolischen Palast', kolonnadenVatikan);
   platz('Veitsbronn', 'St. Veit im Zenngrund', kirche(12, 10, sand, rot), spitz(6, 22, sand, rot), baum('obst', 11));
   platz('Verwaltungsgemeinschaft Bad Mergentheim', 'Deutschordensschloss', tor(10, 21, sand), palais(17, 13, weiss, ton), zwiebel(6, 23, weiss, schiefer));
   platz('Vilnius', 'Tor der Morgenröte', lauben(9, 11, sand), boegen(1, 12, 7, stein, palais(12, 9, hellblau, schiefer)), land(10, 12, weiss));
@@ -398,6 +401,7 @@ export function ortsbilder() {
   platz('Zgorzelec', 'Dom Kultury mit grüner Kuppel und Krone', palais(13, 14, lachs, rot), domKultury);
   platz('Zilshausen', 'Hunsrückdorf mit Schieferturm', fach(10, 8, weiss), spitz(5, 21, grau), tanne(15));
   platz('Zinnwald-Georgenfeld', 'Bergwerk im Osterzgebirge', tanne(14), rad('foerderturm', 3.8, holz), giebel(10, 7, weiss, grau));
+  platz('Zürich', 'Fraumünster mit der grünen Turmnadel', fraumuensterZuerich);
   platz('Èze', 'Felsendorf über dem Mittelmeer', felsen('nadeln', 12, 17, sand), uhr(7, 23, gelb, ton), land(10, 10, stein), palme(14));
   platz('Überlingen', 'Münster und Fachwerk am Bodensee', fach(10, 11, weiss, ton), spitz(8, 30, stein, rot), segel(17, weiss));
   platz('SkylineTV-LIVE-Stadt', 'Skyline aus Umzugskartons', pappe);

@@ -1,5 +1,5 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
-// (world/kit/ortsbild-bauwerke.js, ortsbild-kirchen.js und ortsbild-grossstadt.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
+// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js und -plaetze.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
 // am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
@@ -23,6 +23,10 @@ export const BAUWERK_CHAT = {
   ],
   Dassow: [
     'St. Nikolai, das Haus vom Nikolaus! Adam 2026 dazu: „Boah, da gibt\'s keine Lösung für“ ✏️🏠', // CP-taJM775s 17:44
+  ],
+  Düsseldorf: [
+    'Laut Sage hat der Teufel den Turm verdreht! In Lübeck sollte er 2018 Boxershorts anziehen 😈🩲', // 20GHZq0RCY8 24:47 bis 25:33
+    'Altstadt! 2018 hieß es hier im Stream: „Wir sind jetzt auf dem Weg von der Altstadt weg“ 🧭😂', // mfL9SKugyqo 1:32:50
   ],
   Eschborn: [
     'Da steht der große Bruder! In klein bekam Adam so einen 2026 geschenkt, für Mini Adam 🪑❤️', // im9BUIO-bAs 17:03 bis 17:16
@@ -81,11 +85,19 @@ export const BAUWERK_CHAT = {
     'Bitte stecken lassen! Solange die Schwerter im Fels sind, bleibt Skandinavien friedlich ⚔️🕊️', // XRwjv__9TuI 1:59:37
     'Neben den Schwertern gibt\'s jedes Jahr ein Wikingerfest. Hat Adam 2023 vom Guide gelernt ⚔️🛶', // XRwjv__9TuI 2:00:31
   ],
+  Vatikanstadt: [
+    '140 Heilige auf dem Dach! Adam 2022: „Chat, wer ist das da oben?“ Such dir einen aus 🗿😂', // b2Pq4dgkSMg 1:12
+    'Alle schauen zu den Statuen hoch. Im Stream 2022 hieß es: „Boah, das sind einige Stühle“ 🪑😂', // b2Pq4dgkSMg 0:52
+  ],
   Wüstenrot: [
     'Eine Burg! In Hameln kaufte Adam 2025 ein Schwert und hieß dann „Adam Lord von Wolke“ 🏰⚔️', // t0DozIeITSU 15:36 bis 16:46
   ],
   Zgorzelec: [
     'Kulturhaus! Adam über verschiedene Kulturen: „Du kommst aus Bayern, ich stream in Full HD“ 😂', // 9gUbPeF9DaI 3:16:35
     '„Kultur im Stream aus Genf: Fehlanzeige“, hieß es 2019. Zgorzelec hat ein ganzes Haus voll 🏛️', // lWgjPuVdPhs 3:58
+  ],
+  Zürich: [
+    'Das ist das Fraumünster! Adam stand 2022 am Großmünster, das ist drüben über dem Fluss ⛪😂', // O5l2BqdxN4k 6:03
+    'Vom Großmünster hat man laut Stream 2022 „eine wundervolle Sicht“. Auf die grüne Spitze hier 😎⛪', // O5l2BqdxN4k 6:08
   ],
 };

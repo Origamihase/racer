@@ -16,6 +16,7 @@ const { LANDMARK_DIMS } = await import('../src/world/kit/landmark-dims.js');
 const bauwerke = await import('../src/world/kit/ortsbild-bauwerke.js');
 const kirchen = await import('../src/world/kit/ortsbild-kirchen.js');
 const gross = await import('../src/world/kit/ortsbild-grossstadt.js');
+const plaetze = await import('../src/world/kit/ortsbild-plaetze.js');
 const { arch } = await import('../src/world/kit/haus-bau.js');
 const city = createCityKit(W);
 
@@ -112,6 +113,12 @@ const UMRISSE = {
   Nürnberg: { teil: gross.frauenkircheNuernberg, hoch: 39.8, da: [[0, 37.2], [0, 35], [1.4, 31.5], [-1.4, 31.5], [5.5, 21.5], [-5.5, 21.5], [9.9, 18.3], [-9.9, 18.3], [12.4, 8], [-12.4, 8], [6.35, 12]], frei: [[2.4, 34], [-2.4, 34], [6.7, 25], [-6.7, 25], [10.9, 20.5], [-10.9, 20.5], [13.2, 13.5], [-13.2, 13.5]], farben: [[0.3, 37.2, 'graugruen'], [2.6, 20.6, 'weinrot'], [0.75, 22.8, 'blaugrau'], [0, 19.95, 'gelb'], [6.35, 12, 'rot'], [9.8, 15.5, 'beige'], [0.1, 13, 'blaugrau']] },
   // Der Block kragt oben am weitesten aus, darunter die Glaswand mit schrägen Kanten, daneben je zwei weiße Stützen und die flachen Anbauten
   Leipzig: { teil: gross.gewandhausLeipzig, hoch: 19.2, da: [[0.5, 18], [-17, 16], [17, 16], [-17.9, 12], [17.9, 12], [16.6, 6], [-16.6, 6], [21, 5.5], [-21, 5.5]], frei: [[-19, 12], [19, 12], [22.5, 7.5], [-22.5, 7.5], [-18.4, 18], [18.4, 18]], farben: [[0.5, 16, 'sandgelb'], [16.7, 6, 'beige'], [-16.7, 6, 'beige'], [16.1, 1.2, 'rot'], [2.46, 5, 'braun'], [0.5, 12.8, 'beige'], [2.46, 16, 'beige']] },
+  // Links die schlanke Nadel über Uhr und Giebel, daneben das gewalmte Querhaus, rechts das Langhaus mit dem niedrigeren Seitenschiff
+  Zürich: { teil: plaetze.fraumuensterZuerich, hoch: 40.1, da: [[-12.4, 36], [-12.4, 30], [-14.2, 22.4], [-10.6, 22.4], [-14.4, 12], [-10.4, 16], [-6.25, 13], [7.3, 12.5], [7.3, 8.3], [16.6, 7.8], [-16, 4]], frei: [[-14, 27], [-10.8, 27], [-15.3, 14], [-9.3, 13.4], [-6.25, 15.2], [7.3, 14.6], [17.5, 12], [17.6, 6]], farben: [[-12.4, 30, 'gruen'], [-12.1, 20.39, 'schwarz'], [-13.6, 11, 'beige'], [7.3, 12, 'braun'], [3, 6.2, 'braun'], [-9, 8, 'beige']] },
+  // Rechts der runde Turm mit Achteck und roter Laube, links dahinter der gedrehte Helm zwischen vier Ecktürmchen, davor niedrige Häuser
+  Düsseldorf: { teil: plaetze.schlossturmDuesseldorf, hoch: 37.6, da: [[9.4, 21.4], [5.6, 18], [13.2, 18], [5.4, 7], [13.4, 7], [12.5, 2], [-7.7, 34], [-7.6, 27], [-10, 14], [-5.3, 14], [-9.95, 22], [-5.45, 22], [-13.4, 5.6], [-0.5, 8.6]], frei: [[4, 12], [14.8, 12], [-10.4, 27], [-5, 27], [3.6, 9], [-13, 9], [6, 21.6], [12.8, 21.6]], farben: [[9.4, 10.4, 'beige'], [9.4, 13.4, 'beige'], [9.4, 15.12, 'rot'], [10.1, 19.22, 'rot'], [-7.6, 27, 'schwarz'], [-7.7, 14.6, 'braun'], [-13.45, 5.2, 'rot'], [1.8, 8.4, 'graugruen']] },
+  // Säule an Säule trägt das Gebälk, darauf stehen die Heiligen vor dem Himmel, rechts das Wappen, links dahinter der Palast
+  Vatikanstadt: { teil: plaetze.kolonnadenVatikan, hoch: 20.4, da: [[-11.5, 18], [-19.5, 16], [-3.2, 16], [0.04, 11.4], [2.68, 11.4], [5.29, 11.4], [12.37, 12.6], [20.24, 11.4], [0.04, 5], [20.24, 5], [0.6, 8.6]], frei: [[1.36, 11], [4, 11], [18.9, 11.2], [-1.3, 16], [6, 15], [12.37, 15], [21.6, 5]], farben: [[-11.5, 15.62, 'hell'], [-11.5, 11.7, 'beige'], [-11.5, 18.5, 'sandgelb'], [0.04, 5, 'beige']] },
 };
 /** Farbtöne der Bauwerke, gemessen an der Farbe der Ecken (linear, 0 bis 1). */
 const TON = {
