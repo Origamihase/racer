@@ -134,6 +134,7 @@ export function chargeStep(dt) {
     Object.assign(p, run.keep);
     m.updateCarMatrix();
     m.toDrive();
+    run.town = null; // (sonst bliebe der ganze Startort im Speicher, bis zum nächsten Laden: 38 MB)
   }
   // er winkt, solange er grüßt (ab waveT, S.wave Sekunden lang), und schaut dabei hinaus bis zum Schnitt ins Cockpit
   const w = run.waveT;

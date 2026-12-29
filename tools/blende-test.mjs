@@ -8,6 +8,7 @@ import { chargeRun, chargeStep } from '../src/scenes/start.js';
 import { stopRun, stopPlace } from '../src/scenes/stop.js';
 import { mkPlace, mkRun } from '../src/scenes/marktkauf.js';
 import { kgPlace, kgRun } from '../src/scenes/kaugummi.js';
+import { SCENE } from '../src/world/xxl/charge.js';
 import { KG_FADE } from '../src/scenes/aussteigen.js';
 
 globalThis.window ??= { innerWidth: 1920, innerHeight: 1080 };
@@ -28,6 +29,18 @@ function bild(wo, aufnahme, erwartet = 0) {
 const town = { group: new Group(), charge: { set: nix }, plan: { charge: { u: 100 } } };
 Object.assign(chargeRun, { town, port: { set: nix } });
 bild('Start', chargeStep, 1 - m.stateT / 0.6);
+assert.equal(chargeRun.town, town);
+// Nach der Übergabe gehört der Startort nicht mehr der Szene: Sie hielt ihn bis zum nächsten Laden im Speicher fest, 38 MB.
+{
+  const { stateT } = m;
+  let gefahren = 0;
+  Object.assign(m, { stateT: SCENE.end, toDrive: () => gefahren++, audio: { unplug: nix, gear: nix, nomiChime: nix } });
+  Object.assign(chargeRun, { keep: {}, hello: true });
+  chargeStep(1 / 60);
+  assert.equal(gefahren, 1, 'Start: Am Ende der Szene beginnt die Fahrt');
+  assert.equal(chargeRun.town, null, 'Start: Die Szene hält den Startort nach der Übergabe fest');
+  m.stateT = stateT;
+}
 Object.assign(stopRun, { town, c: { plan: { d0: 3, at: (t) => 3 + t } }, q: { x: 9, u: 100, yaw: 0 } });
 bild('Ladestopp', stopPlace);
 

@@ -3256,6 +3256,14 @@ export function stumm(fn, nurStunden = false) {
   }
 }
 
+/** Zählt die geplanten Orte (city.js planOrt): Danach weiß ein Baukasten, was lange keiner mehr gebraucht hat (raeumen). */
+let ortszeit = 0;
+export const naechsterOrt = () => ++ortszeit;
+/** Die Formen eines Bausteins (geo) von der Grafikkarte nehmen, falls eine dort liegt. */
+function freigeben(g) {
+  for (const form of [g, g.winter]) if (form) for (const x of Object.values(form)) if (x?.isBufferGeometry) x.dispose();
+}
+
 /**
  * Baukasten aus einer Tabelle von Bausteinen. defs[name] = { kind, tints, weight, far, fade, low, fuss, zu (siehe Bau;
  * Schilder, kind 'sign', ohne Fuß; Brunnen, kind 'fountain', immer zu), make(b, lod) → info, build(kit, opts) → Group (nur
@@ -3265,6 +3273,8 @@ export function stumm(fn, nurStunden = false) {
 export function makeKit(F, defs) {
   const core = cityCore(F);
   const cache = new Map();
+  const zuletzt = new Map(); // Fassung → Zählerstand der Orte (naechsterOrt), als sie zuletzt gebraucht wurde
+  const angaben = new Map(); // weggeräumter Baustein → seine Angaben (info): Nach Maßen fragen baut ihn nicht wieder
   const schuld = new Map(); // stumm gebaute Fassung → Zahl der Würfe, die ihr Bau aus der Zufallsfolge gezogen hätte
   const halb = new Map(); // Fassung → { b, info }, in Teilen gebaut und noch nicht abgeholt (vorbauen)
   /** Einen Baustein bauen; ist make ein Generator (kit/berge.js), in Teilen. */
@@ -3275,6 +3285,35 @@ export function makeKit(F, defs) {
     const info = def.make(b, lod) || {};
     return { b, info: typeof info.next === 'function' ? yield* info : info };
   }
+  const wuerfe = new Map(); // Fassung → die Zahlen, die ihr Bau gewürfelt hat
+  /**
+   * bau ausführen und merken, was er würfelt. Beim zweiten Mal (raeumen) bekommt er dieselben Zahlen wieder: Der Baustein
+   * steht genauso da wie beim ersten Mal, und die Zufallsfolge des Spiels merkt nichts davon.
+   */
+  const wuerfle = (key, bau) => {
+    const w = Math.random;
+    const alt = wuerfe.get(key);
+    const neu = [];
+    let i = 0;
+    Math.random = keinWuerfel(() => {
+      const x = alt && i < alt.length ? alt[i++] : w();
+      if (!alt) neu.push(x);
+      return x;
+    });
+    try {
+      const form = bau();
+      if (!alt) wuerfe.set(key, Float64Array.from(neu));
+      return form;
+    } finally {
+      Math.random = w;
+    }
+  };
+  /** Die gestundeten Würfe einer stumm gebauten Fassung nachziehen (stumm). */
+  const zahle = (key) => {
+    if (STUMM || STUNDUNG || !schuld.has(key)) return;
+    for (let i = schuld.get(key); i > 0; i--) Math.random();
+    schuld.delete(key);
+  };
   const refs = new Map(); // Wahrzeichen → Zahl der gebauten, noch nicht freigegebenen Stücke (build / release)
   const kit = {
     core,
@@ -3302,29 +3341,18 @@ export function makeKit(F, defs) {
           if (b.bepflanzt) form.bepflanzt = true;
           return form;
         };
-        if (STUMM) {
-          // (stumm: ohne Wurf gebaut; wie viele Zahlen der Bau gezogen hätte, zieht der erste gewöhnliche Abruf nach)
-          let n = 0;
-          g = ohneWurf(() => {
-            const w = Math.random;
-            Math.random = keinWuerfel(() => (n++, w()));
-            try {
-              return bau();
-            } finally {
-              Math.random = w;
-            }
-          });
-          if (n && !def.statt) schuld.set(key, n);
-        } else g = def.statt ? ohneWurf(bau) : bau();
+        const erstmals = !wuerfe.has(key);
+        g = STUMM || def.statt || !erstmals ? ohneWurf(() => wuerfle(key, bau)) : wuerfle(key, bau);
+        // (stumm: ohne Wurf gebaut; wie viele Zahlen der Bau gezogen hätte, zieht der erste gewöhnliche Abruf nach)
+        if (STUMM && erstmals && !def.statt && wuerfe.get(key).length) schuld.set(key, wuerfe.get(key).length);
         cache.set(key, g);
-      } else if (!STUMM && !STUNDUNG && schuld.has(key)) {
-        for (let i = schuld.get(key); i > 0; i--) Math.random();
-        schuld.delete(key);
       }
+      zahle(key);
+      zuletzt.set(key, ortszeit);
       // Nur bei betroffenen Bausteinen eine zweite Form. Normaler Bau und Würfe bleiben auch im
       // Winter gleich. So kann dieselbe Fahrt erst durch einen kalten, dann einen warmen Ort führen.
       if (winter && g.bepflanzt) {
-        g.winter ??= ohneWurf(() => amStueck(bauen(def, lod, true)).b.done(g.info));
+        g.winter ??= ohneWurf(() => wuerfle(key + '|winter', () => amStueck(bauen(def, lod, true)).b.done(g.info)));
         return g.winter;
       }
       return g;
@@ -3335,6 +3363,10 @@ export function makeKit(F, defs) {
       if (!def.make) return { name, kind: def.kind, ...def.info };
       // bekannte Maße (Wahrzeichen, landmark-dims.js): dieselben Angaben wie nach dem Bau, ohne zu bauen
       if (def.dims) return { name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...def.dims };
+      if (angaben.has(name) && !cache.has(name + '|0')) {
+        zahle(name + '|0');
+        return angaben.get(name);
+      }
       return kit.geo(name).info;
     },
     /**
@@ -3388,7 +3420,28 @@ export function makeKit(F, defs) {
         return;
       }
       refs.delete(name);
-      for (const m of [cache, halb]) for (const key of [...m.keys()]) if (key.startsWith(name + '|') || key.startsWith(name + ':spin')) m.delete(key);
+      for (const m of [cache, halb, zuletzt, wuerfe]) for (const key of [...m.keys()]) if (key.startsWith(name + '|') || key.startsWith(name + ':spin')) m.delete(key);
+    },
+    /**
+     * Bausteine wegräumen, die zuletzt vor dem Ort Nummer vor gebraucht wurden (naechsterOrt), und ihre Namen nennen. Bis zum
+     * 29.12.2026 blieb jeder für immer: nach 30 Orten 380 MB. Was in der Welt steht, ist verschmolzen und braucht sie nicht
+     * mehr; ein Ort, der noch weiterbaut, hat eine höhere Nummer (city.js). Braucht ein späterer Ort einen davon, entsteht er
+     * neu, in Teilen und mit denselben Würfen (wuerfle), also genau wie beim ersten Mal.
+     */
+    raeumen(vor) {
+      const weg = [];
+      for (const [key, g] of cache) {
+        if (zuletzt.get(key) >= vor) continue;
+        const name = key.slice(0, key.lastIndexOf('|'));
+        if (refs.has(name.split(':spin')[0])) continue; // (Wahrzeichen, Ortsbrunnen: Die gehen mit unref)
+        if (key.endsWith('|0')) {
+          angaben.set(name, g.info);
+          weg.push(name);
+        }
+        for (const m of [cache, zuletzt]) m.delete(key);
+        freigeben(g);
+      }
+      return weg;
     },
     /** Ein Stück eines Bausteins mehr in der Welt, das unref wieder freigibt (Ortsbrunnen: je Ort ein eigener). */
     hold(name) {
