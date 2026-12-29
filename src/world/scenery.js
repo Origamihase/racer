@@ -135,6 +135,7 @@ const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 // (wie der Bewuchs der Stücke, world.js PROP_REANCHOR: Instanzen bis rund 4 km davon, float32 genau auf 0,5 mm), auf
 // ein Vielfaches von WIND_TAKT_Z: Beim Nachrücken schwingt keine Pflanze anders als vorher (wind.js). Auf den ersten
 // gut 2 km bleibt ref 0, dort liegt alles wie früher.
+const RUHE = 10; // Bilder zwischen einem Wechsel der Autobahn und dem ersten neuen Abschnitt (update)
 const REANCHOR = 2048;
 
 // Elsa-Statue: aus Mini Adams Sicht deckt der Innenspiegel rechts oben etwa 17–41° ab. Nah hinter der
@@ -364,6 +365,7 @@ export class Scenery {
     // xxl/raten.js: Damit entstehen die Häuser des nächsten Dorfs vorab (dorfBereit); ohne baut sie der erste Abschnitt mit ihm
     this.raten = null;
     this.bestellt = new Set(); // diese Häuser entstehen gerade
+    this.ruhe = 0; // so viele Bilder entsteht kein Abschnitt, der warten kann (update)
     this.frisch = true;
     // die Welt beschriftet die Schilderbrücken (COMMON.md 9: kein Zufallstext auf Schildern): gantryTexts(sSign) →
     // {a, b} (Zeilen {left, right} der beiden Tafeln) oder null (dann steht dort keine Schilderbrücke)
@@ -577,6 +579,7 @@ export class Scenery {
       slot.alt = false;
     }
     this.frisch = sofort;
+    this.ruhe = RUHE;
     this.requests = [];
   }
 
@@ -597,13 +600,14 @@ export class Scenery {
     if (Math.abs(s - this.ref) > REANCHOR) this.reanchor(Math.round(s / WIND_TAKT_Z) * WIND_TAKT_Z);
     const kNow = Math.floor(s / SEG);
     // Erscheint an einer Auffahrt die nächste Autobahn, sind alle Abschnitte auf einmal neu (reset). Sie beginnt erst J.show
-    // Meter weiter, hinter dem Waldstück oder im Dunst (game/trip.js), und entsteht darum nach und nach: je Bild ein Abschnitt
-    // und was in die Zeit der Raten passt (#549, 29.12.2026: in Hamburg zwei Bilder von 35 ms). Ein neuer Stream und
-    // angehaltene Bildproben (raten.ms unendlich) bauen alles sofort
+    // Meter weiter, hinter dem Waldstück oder im Dunst (game/trip.js), und entsteht darum nach und nach: in jedem zweiten
+    // Bild ein Abschnitt, der erste nach RUHE Bildern. Im Bild des Wechsels bauen schon Straße und Schilder (#549,
+    // 29.12.2026: in Hamburg zwei Bilder von 35 ms). Ein neuer Stream und angehaltene Bildproben (raten.ms unendlich) bauen
+    // alles sofort
     const { raten } = this;
     const gleich = this.frisch || !raten || raten.ms === Infinity;
     this.frisch = false;
-    let n = 0;
+    let darf = --this.ruhe < 0;
     for (let k = kNow - BEHIND; k <= kNow + AHEAD; k++) {
       if (k < 0) continue;
       const slotIdx = ((k % NSLOTS) + NSLOTS) % NSLOTS;
@@ -612,11 +616,13 @@ export class Scenery {
       // (auch der fernste Abschnitt wartet auf seine Häuser, und was invalidate neu gebaut haben will: Es liegt über einen
       // Kilometer voraus, und bis dahin steht dort, was vorher da stand)
       const wartet = slot.leer || slot.alt || k === kNow + AHEAD;
-      if (!gleich && wartet && ((n > 0 && raten.zeit >= raten.ms) || !this.dorfBereit(k))) continue;
+      if (!gleich && wartet && (!darf || !this.dorfBereit(k))) continue;
       const t0 = gleich ? 0 : performance.now();
       this.buildSlot(slotIdx, k);
-      n++;
-      if (!gleich) raten.zeit += performance.now() - t0;
+      if (gleich) continue;
+      raten.zeit += performance.now() - t0;
+      darf = false;
+      this.ruhe = 1;
     }
     for (const obj of this.animated) {
       const a = obj.userData.animate;

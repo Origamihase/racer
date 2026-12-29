@@ -379,14 +379,19 @@ function planeAuf(platz) {
 
 // Planen mit neuer Firma, die noch zu zeichnen sind (Vehicle.neuePlane)
 const wartend = [];
+const PLANEN_RUHE = 12; // so viele Aufrufe wartet die erste (sechs Bilder: Beide Verkehre rufen in jedem Schritt)
+let planenRuhe = 0;
 /**
- * Höchstens eine wartende Plane zeichnen: einmal je Schritt des Verkehrs (world/traffic.js und world/xxl/gegenverkehr.js
- * update). Seite und Heck kosten zusammen ein bis drei Millisekunden, und wo die Autobahn beginnt, kommen sechs Lkw im
- * selben Bild dazu. Ein neuer Lkw steht weit weg: Die paar Bilder mit der alten Plane sieht niemand.
+ * Höchstens eine wartende Plane zeichnen, in jedem zweiten Aufruf: einmal je Schritt des Verkehrs (world/traffic.js und
+ * world/xxl/gegenverkehr.js update). Seite und Heck kosten zusammen ein bis drei Millisekunden, und wo die Autobahn
+ * beginnt, kommen sechs Lkw im selben Bild dazu. In diesem Bild und dem nächsten entstehen auch Straße und Schilder, darum
+ * die Ruhe davor. Ein neuer Lkw steht weit weg: Die paar Bilder mit der alten Plane sieht niemand.
+ * sofort: ohne Ruhe (Prüfstände)
  */
-export function planenZeichnen() {
+export function planenZeichnen(sofort = false) {
+  if (!wartend.length || (planenRuhe-- > 0 && !sofort)) return;
+  planenRuhe = 1;
   const p = wartend.shift();
-  if (!p) return;
   inSprache(p.sprache, () => {
     zeichnePlane(p.seite.getContext('2d'), p.firma);
     zeichneHeck(p.heck.getContext('2d'), p.firma, p.zeile);
@@ -698,6 +703,7 @@ export class Vehicle {
     p.zeile = NAECHSTE.heckzeile().t;
     p.sprache = lang;
     this.company = p.firma.n;
+    if (!wartend.length) planenRuhe = PLANEN_RUHE;
     if (!wartend.includes(p)) wartend.push(p);
   }
 

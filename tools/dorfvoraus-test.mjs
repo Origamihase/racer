@@ -1,7 +1,7 @@
 // Prüfstand „Neue Autobahn und Dörfer in Raten“ (#549, 29.12.2026): 200 m hinter der Auffahrt in Hamburg stand das Bild auf
 // dem Laptop des Eigentümers zweimal 35 ms. In diesem Augenblick erscheint 1.700 m weiter die Autobahn, alle Abschnitte
-// neben ihr entstanden im selben Bild, und im ersten Dorf alle Häuser am Stück. Jetzt kommt je Bild ein Abschnitt dazu, und
-// wo ein Dorf steht, wartet er, bis dessen Häuser in Raten fertig sind (scenery.js update, dorfBereit).
+// neben ihr entstanden im selben Bild, und im ersten Dorf alle Häuser am Stück. Jetzt kommt in jedem
+// zweiten Bild ein Abschnitt dazu, und wo ein Dorf steht, wartet er, bis dessen Häuser in Raten fertig sind (scenery.js update, dorfBereit).
 //   1. Unterwegs entsteht kein Haus am Stück
 //   2. Nach dem Wechsel der Autobahn entstehen die Abschnitte in vielen Bildern, sind aber bald alle da, lange vor dem Wagen
 //   3. Der fernste Abschnitt wartet höchstens 100 m
@@ -97,7 +97,7 @@ for (const ort of ['Hamburg', 'München', 'Eisenach', 'Erlensee']) {
   ok(seit < 0, `${ort}: Nach dem Wechsel der Autobahn fehlen Abschnitte bis zum Ende`);
 }
 ok(wechsel >= 2, `nur ${wechsel} Wechsel der Autobahn auf dem Weg`);
-ok(viele <= 12, `nach einem Wechsel ${viele} Abschnitte in einem Bild`);
+ok(viele <= 1, `nach einem Wechsel ${viele} Abschnitte in einem Bild`);
 ok(lange < 400, `nach einem Wechsel fehlte noch ${lange.toFixed(0)} m weit ein Abschnitt`);
 ok(neu < 60, `nach einer neuen Planung stand ${neu.toFixed(0)} m weit noch ein alter Abschnitt`);
 ok(spaet < 100, `unterwegs fehlte ein Abschnitt ${spaet.toFixed(0)} m weit`);
