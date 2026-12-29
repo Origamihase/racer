@@ -143,9 +143,10 @@ export const martinBamberg = quader(bauwerk(30, 17, 27.2, b => {
     // ================================================================ Unten und oben: die Seiten mit Türen, Nischen und Brüstungen
     for (const s of [-1, 1]) b.at(s * 9.55, 0, -0.7, 0, () => {
       const xn = -s * 0.5; // die Nische sitzt etwas näher an der Mitte
-      F.box(0, 0, -1, 4.4, 4.6, 2, stein, { skip: 'kb' });
+      F.box(0, 0, -1, 4.4, 4.6, 2, stein, { skip: 'b' });
       b.at(0, 0, 0, 0, () => nischenwand(b, 4.4, 4.6, 9.2, [xn], 2.5, 3.2, 1.2, stein));
       F.box(xn, 4.6, -1.25, 2.6, 3.4, 0.1, tief, { skip: 'kb' });
+      F.box(0, 4.6, -1.615, 4.4, 4.6, 0.77, stein, { skip: 'b' }); // schließt die Lücke zum Kirchenschiff
       b.at(xn, 0, -1.2, 0, () => { F.box(0, 5.1, 0.05, 1.3, 1.6, 0.1, zier, { skip: 'k', bottom: true }); G.rect(0, 5.25, 0.11, 1, 1.3, glas, { licht: b.brennt(xn, 5) }); });
       bogen(xn, 6.4, 2.5, 1.4, 0.26);
       bruestung(xn, 4.12, 0.02, 2.7, 0.75);
@@ -165,6 +166,7 @@ export const martinBamberg = quader(bauwerk(30, 17, 27.2, b => {
       const xn = -s * 0.3;
       nischenwand(b, 4.7, 10.3, 15.2, [xn], 2.4, 4.5, 1.2, stein);
       F.box(xn, 10.3, -1.25, 2.5, 4.7, 0.1, tief, { skip: 'kb' });
+      F.box(0, 10.3, -1.415, 4.7, 4.9, 0.37, stein, { skip: 'b' });
       b.at(xn, 0, -1.2, 0, () => { for (const [y, h] of [[11.1, 0.95], [13.1, 0.85]]) { F.box(0, y - 0.12, 0.05, 1.2, h + 0.26, 0.1, zier, { skip: 'k', bottom: true }); G.rect(0, y, 0.11, 0.9, h, glas); } });
       bogen(xn, 13.4, 2.4, 1.4, 0.26);
       bruestung(xn, 10.36, 0.05, 2.5, 0.7);
