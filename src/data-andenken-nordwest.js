@@ -8,7 +8,7 @@ export const ANDENKEN_NORDWEST = {
   // belegt: lwxJ23KDycI (Malente 01.03.2018) 16:42 und 20:11
   Malente: { name: 'doppelschranke', satz: 'Andere Orte haben einen Bahnübergang, Malente hat zwei. Adam hat sich riesig darauf gefreut 🚂' },
   // belegt: i18ttNga9wE (Bocholt 24.05.2018) 49:17 bis 49:44
-  Bocholt: { name: 'viercent', satz: 'Vier Cent am Marktstand in Bocholt! Nur vier Cent zahlen? „das kriege ich nicht übers Herz“ 🥤' },
+  Bocholt: { name: 'viercent', satz: 'Vier Cent am Marktstand in Bocholt! Nur vier Cent hinlegen brachte Adam aber nicht übers Herz 🥤' },
   // belegt: a385DXrIq7c (Gräfenhainichen 08.08.2026) 14:02 bis 14:05
   'Gräfenhainichen': { name: 'wannenauto', satz: 'Diese Badewanne hat Steuerung, Motor und Bremse. In Gräfenhainichen badet man unterwegs 🛁' },
   // belegt: yrzjiFv1ucU (Elend 28.12.2017) 31:58 und 35:10
