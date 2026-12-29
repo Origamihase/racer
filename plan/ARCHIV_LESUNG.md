@@ -63,7 +63,7 @@ Die [Stücke am Platz](../src/data-andenken.js) sieht man bei der ersten Durchfa
 | [153](../backrooms/wissensarchiv/youtube/befunde/paket-153.md) | gekürzt durchgesehen | 1 | Vier gewinnt mit Update in Dresden |
 | [154](../backrooms/wissensarchiv/youtube/befunde/paket-154.md) | gekürzt durchgesehen | 1 | Schiff oder Floß in Sinsheim-Reihen |
 
-**Ab Paket 106 kürzer gelesen (29.12.2026, Claude).** Vollständig gelesen sind 106 bis 108 und 110, die übrigen bis 154 nur in gekürzten Zeilen und nur für Orte, die noch kein Fundstück hatten. In der Tabelle stehen deshalb nur Pakete mit einem gebauten Stück. Wer dort noch einmal ganz liest, findet sicher mehr. Jede Stelle der 26 neuen Stücke ist mit der Abschrift der Tonspur verglichen. Beim Kinderfahrzeug in Soltau und beim Schild in Weeze stammt das Bild aus der Lesung, die Abschrift belegt nur den Wortwechsel.
+**Ab Paket 106 kürzer gelesen (29.12.2026, Claude).** Vollständig gelesen sind 106 bis 108 und 110, die übrigen bis 154 nur in gekürzten Zeilen und nur für Orte, die noch kein Fundstück hatten. In der Tabelle stehen deshalb nur Pakete mit einem gebauten Stück. Wer dort noch einmal ganz liest, findet sicher mehr. Jede Stelle der 39 neuen Stücke ist mit der Abschrift der Tonspur verglichen. Beim Kinderfahrzeug in Soltau und beim Schild in Weeze stammt das Bild aus der Lesung, die Abschrift belegt nur den Wortwechsel.
 
 ## Paket 70
 
@@ -426,6 +426,24 @@ Sechs Motive standen hier schon als Vorschlag für ein Schaufenster und sind jet
 - **Dresden, 13.04.2017, [22:47](https://youtu.be/raFqj8-ygZ0?t=1367).** In Dresden nannte Adam das aufgebaute Vier gewinnt installiert, nur das Software-Update laufe noch. Im Spiel steht der Ladebalken oben auf dem Rahmen.
 - **Düsseldorf, 09.01.2025, [9:27](https://youtu.be/yuyxIz-n-ik?t=567).** Bei Gummibärchen mit Kräutern hatte Adam in Düsseldorf das Gefühl, da sei eine neue Pflanze erfunden worden. Im Spiel wächst sie im Topf.
 - **Bamberg, 31.08.2017, [1:28:45](https://youtu.be/CwcATwClfWg?t=5325).** Der Entenladen in Bamberg hatte schon zu. Am Telefon bot Adam „20 Euro für eine Ente“, ohne Erfolg. Im Spiel sitzt sie noch hinter dem Zwanziger.
+
+## Dritte Runde vom 29.12.2026
+
+Alle dreizehn standen hier schon als Vorschlag, die meisten für ein Schaufenster. Jetzt sind sie als Stück am Platz gebaut.
+
+- **Mainz, 30.07.2023, [24:37](https://youtu.be/jSAhkodse5Q?t=1477).** In Mainz wurde ein Regiestuhl verschenkt und sofort noch einmal eingesammelt, weil die Unterschrift fehlte. Im Spiel lehnt der dicke Stift schon daran.
+- **Valletta, 07.06.2018, [24:24](https://youtu.be/Kw387jcei5E?t=1464).** In Valletta kam die erste Katze immer wieder zu Adam, und bei der nächsten hieß es: „sie nimmt die Karte“. Im Spiel sitzen beide auf einer Mauer.
+- **Frankfurt am Main, 21.10.2023, [9:22](https://youtu.be/er_-avMUSic?t=562).** Auf der Buchmesse in Frankfurt hatte Adam zuerst nur die Fortsetzung eines Buches. Mit Band eins hieß es: „endlich schließt sich der Kreis“. Im Spiel trägt Band eins eine Schleife.
+- **Wiesbaden, 13.07.2025, [18:07](https://youtu.be/3B4N3bsBl7s?t=1087).** Am Uhrenautomaten in Wiesbaden zog Adam Zettel mit Ländern, die alle nicht gewannen: Bolivien, Kuba und Argentinien. Im Spiel liegt die Uhr noch drin.
+- **New York City, 28.02.2024, [22:02](https://youtu.be/kXc8jkQ2MP0?t=1322).** Am Times Square entdeckte Adam eine Werbefläche, die hinter viel größeren Leuchtreklamen verschwand, darauf ein Geburtstagsgruß. Im Spiel schaut die Torte gerade noch hervor.
+- **Wolfsburg, 21.06.2018, [3:54](https://youtu.be/6d8w-vcrk18?t=234).** Am Bahnhof in Wolfsburg stand auf der Tafel die 380 mit dem Ziel Wolfsburg. Im Spiel zeigt der Pfeil an der Haltestelle deshalb im Kreis.
+- **Essen, 06.10.2024, [8:14](https://youtu.be/--P9hE3NgmM?t=494).** Auf der Messe in Essen lobte Adam ein Brettspiel als „ein Spiel mit unfassbar leckeren Gummibärchen“. Im Spiel sind sie gleich die Figuren.
+- **Ravensburg, 25.05.2017, [1:28:07](https://youtu.be/EDj1s8gKIN8?t=5287).** In Ravensburg kam eine Treppe bekannt vor, als wären sie dort schon gelaufen: „Voll der Filmfehler“. Im Spiel stehen zwei gleiche Treppen samt gleichem Blumentopf nebeneinander.
+- **Kiel, 21.06.2025, [13:12](https://youtu.be/N8Bt2GhCdHg?t=792).** In Kiel entdeckte der Chat am Steuerstand eines Fahrgeschäfts eine Sammlung verlorener Handys, die nie jemand abgeholt hat. Im Spiel stehen sie auf Pokalen.
+- **Landshut, 13.07.2017, [8:27](https://youtu.be/zpNCJGnCemE?t=507).** Bei der Landshuter Hochzeit fragte Adam, ob man seinen Platz um sechs Uhr früh mit einem Handtuch freihalten müsse. Im Spiel steht der Wecker daneben.
+- **Palma, 30.08.2018, [21:00](https://youtu.be/yHwhxv_Gzxk?t=1260).** Auf dem Kunsthandwerksmarkt in Palma kam der Strom aus einem Baum. So stellte sich Adam auch einen Livestream vor. Im Spiel hängt der Laptop schon dran.
+- **Hameln, 09.03.2025, [16:15](https://youtu.be/t0DozIeITSU?t=975).** Am Marktstand in Hameln erzählte der Händler von Vätern, die ein zu großes Schwert kaufen wollen: „die wachsen da rein“. Im Spiel steht der kleine Ritter an der Messlatte.
+- **Fulda, 12.02.2024, [27:48](https://youtu.be/SCftwqZKT1U?t=1668).** Beim Rosenmontagszug in Fulda trug jemand „ein ganzes Vogelnest auf dem Kopf“. Adam fand es sehr schön. Im Spiel sitzt sogar der Vogel drin.
 
 ## Welche Orte zusätzlich zu prüfen sind
 
