@@ -1,5 +1,31 @@
 # Übergabe für Claude Code
 
+## Einparken, Stauende und Kaufmenü · Lauf 55
+
+[Aufteilung nach der Durchsicht von Lauf 54](https://github.com/Origamihase/racer/issues/541#issuecomment-8177982558) · [Unabhängige Prüfung von #625](https://github.com/Origamihase/racer/pull/625#issuecomment-8178169146)
+
+- [Parklücke #626](https://github.com/Origamihase/racer/pull/626). Lauf 54 hielt den Weg hinter Mini Adam frei. Beim Vorziehen konnte der Tesla noch in einen Lkw fahren. Hinweis und Taste verlangen bis zum Wechsel in R einen freien Weg und weitere 50 cm. Der Fahrer wartet gegebenenfalls und drückt E erneut. Die Einzelheiten stehen im Abschnitt „Vorziehen an der Parklücke“.
+- [Stauende #627](https://github.com/Origamihase/racer/pull/627). Ragt Mini Adam in die Nachbarspur, zählt die Kolonne dort ihn schon als Hintermann. Bisher gab der Vordermann das Warnblinken ab, während der Tesla nur seine eigene Spur prüfte. Die Warnung folgt jetzt derselben Reihe wie die Abstandsprüfung. Links und rechts bei 34 und 45 cm Überstand geprüft, auch mit einem später eintreffenden Hintermann.
+- [Verkehrsprüfung #628](https://github.com/Origamihase/racer/pull/628). Selbst wenn nach der Trennung noch bis zu drei Paare ineinanderstanden, war die Prüfung grün. Jetzt ist schon ein Paar ein Fehler. Die Schwellen für das einzelne Paar bleiben bei über 20 cm quer und über 30 cm längs. Der Test betrifft Fahrzeuge derselben Fahrtrichtung. Die [gedrehten Autos im Gegenverkehr am Brunnen](https://github.com/Origamihase/racer/issues/541#issuecomment-8177993905) folgen als eigener PR in Lauf 56.
+- [Kaufmenü #629](https://github.com/Origamihase/racer/pull/629). Hochkant verdeckte der Untertitel die Auslage. Der Satz steht bei der normalen Warenwahl jetzt unter den Anzeigen oben. Währenddessen pausiert die Lesezeit der Meldung. Fristen verstreichen weiter. Die besonderen Erlebnisse behalten ihre eigenen Texte und ihre Anordnung.
+
+[Freigabe und Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8178255916) · [Prüfung zusammen mit #625](https://github.com/Origamihase/racer/issues/541#issuecomment-8178545968)
+
+- Build, ESLint, 19 Prüfstände und die Klickprobe bestanden. 520 Entscheidungen an der Parklücke und 14.472 Stellungen am Stauende stimmten. Von 27 absichtlich erzeugten Überdeckungen lagen zwölf über beiden Grenzen. Der Prüfstand erkannte alle zwölf und beanstandete keine der übrigen.
+- Im Hochformat bei 320 × 512 mit sechsstelligem Guthaben den Satz nach dem Zeichnen messen. Wenn sich die Höhe des Infofelds ändert, ist der Wert direkt beim Öffnen noch veraltet. Die Nachprüfung im Browser ergab freien Platz über und unter dem Satz.
+- [Nachprüfung am Stauende](https://github.com/Origamihase/racer/pull/630#issuecomment-8179377257). In allen 540 Anfahrten übernahm der Hintermann die Warnung. Nach Auflösung des Staus fuhr er wieder los und schaltete den Warnblinker aus.
+- [Mysterybox im ersten Lauf von #630](https://github.com/Origamihase/racer/pull/630#issuecomment-8179538093). Der Prüfstand hatte Teile der Anzeige nachgebaut. Ihm fehlte das Element für den Erklärsatz. Jetzt verwendet `streamgags` die echte Anzeige im Test-DOM und prüft zusätzlich die Unterbrechung der Lesezeit nach einer halben Sekunde.
+
+## Vorziehen an der Parklücke (#541)
+
+- [Chicago, Ed Debevic’s](https://github.com/Origamihase/racer/issues/541#issuecomment-8170192417). Mit einem anfahrenden Lkw zwei Meter voraus fuhr Mini Adam beim automatischen Vorziehen in dessen Heck. Bisher prüfte die Einparkhilfe nur den Rückweg.
+- Beim Anzeigen der Taste und beim Drücken prüft das Spiel, wo die Front des Tesla beim Einlegen von R stehen wird. Bis dorthin müssen der Weg und weitere 50 cm frei sein. Der Vordermann kann in einer Kolonne sofort wieder anhalten. Sobald der Weg frei ist, lässt sich der Besuch auf Tastendruck starten.
+- In 450 gezielt engen Lagen in Chicago sanken die Schäden von 130 auf null. 270 Mal hieß es warten, längstens 8,6 Sekunden. In 140 davon hätte die Beschleunigung des Vordermanns gereicht. Der Vergleich von 658.476 Stellungen beim Ein- und Ausparken ergab dieselbe Fahrt wie vorher.
+- Auch mit einem Wagen vor und einem hinter Mini Adam begannen alle 4.800 Besuche ohne Schaden. In allen 427 Ortsplänen klappte die Freigabe an je fünf Haltepunkten im Advent und außerhalb. Die zehn Orte mit Linksverkehr bestanden die Prüfung auch mit aktivierter Spiegelung.
+- `rangieren` prüft Taste und Hinweis mit Kombi und Lkw jeweils einen Zentimeter vor und hinter der Grenze. Acht absichtlich eingebaute Fehler fielen auf. In Chromium ließ sich der Schaden auch im gebauten Spiel nachstellen. Bei Tag und Nacht, im Cockpit und von oben blieb der Wagen mit der Korrektur stehen. Als der Lkw weitergefahren war, klappte der Besuch mit E.
+
+Das [Vorrollen an der Ladesäule](https://github.com/Origamihase/racer/issues/541#issuecomment-8166687284) hat einen eigenen Ablauf und bleibt offen.
+
 ## Rückweg, Parkansage und Flimmeranalyse · Lauf 54
 
 [Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Drei Absicherungen nach #610 und #616](https://github.com/Origamihase/racer/issues/534)

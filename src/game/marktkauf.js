@@ -323,7 +323,7 @@ export class Marktkauf {
     this.nebenLuecke = neben;
     if (eng && eng !== this.zuEng) {
       this.tipped.add(eng);
-      g.ui.toast('Zu wenig Platz zum Zurücksetzen.', 'bad', 'marktkauf');
+      g.ui.toast('Zu wenig Platz zum Einparken.', 'bad', 'marktkauf');
     } else if (bereit && (!this.bereit || g.t - this.hintT >= PARK.remind)) {
       this.hintT = g.t;
       this.tipped.add(o.sec);

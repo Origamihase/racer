@@ -18,6 +18,7 @@
 //   4. Bekommt der Chat seinen Wunsch, zählt der Kauf wie BrunnenTV. Sonst sinkt die Stimmung, und er sagt, was er wollte.
 //   5. Tasten und Tippen: hinauf, hinunter, nehmen, es sich anders überlegen, bis der Chat abgestimmt hat. Auf dem Weg zum Tresen zählt noch nichts.
 //   6. Das Studio erklärt das Menü einmal je Stream. Die Zusammenstellung wechselt, das örtliche Stück ist immer dabei.
+//   7. Während der Erklärung bleibt der Platz unmittelbar über der Tafel frei.
 import assert from 'node:assert/strict';
 import { abschnitt, druck, HALTE, neben, nimm, vorlesbar } from './lib/parkluecke.mjs';
 import { GAGS } from '../src/data.js';
@@ -430,5 +431,49 @@ for (const [key, laden] of [...Object.entries(LADEN_ORTE).map(([key, o]) => [key
   const alle = !t.length ? 0 : t.length === dinge.length ? 1000 : null;
   assert.ok(alle === null ? siege > 400 && siege < 600 : siege === alle, key + ' ' + siege);
   orte++;
+}
+
+// --- 7. Der erste Erklärsatz lässt die Waren auf dem Tresen frei (#541) --------------------------------------------------
+{
+  const { installHud } = await import('./lib/fakedom.mjs');
+  const { tafelMasse } = await import('../src/ui/sicht.js');
+  const { g, step } = ort('Katowice', MARKT, 3);
+  g.markt.hinweis();
+  druck({ g });
+  let T;
+  step(30, () => { T ??= g.markt.tafel(); });
+  assert.ok(T && T.dinge.length >= 2);
+  for (const [width, height] of [[375, 553], [360, 512], [320, 568], [390, 720], [768, 1024], [1280, 720]]) {
+    const body = installHud({ width, height });
+    const { UI } = await import('../src/ui/ui.js');
+    const hud = new UI(body);
+    // Das kleine DOM misst keine Breiten. Dieselbe Platzwahl wie in UI.layout().
+    const streifen = tafelMasse(width, height).platz === 'streifen';
+    hud.hud.classList.toggle('tafel-streifen', streifen);
+    const oben = () => hud.hud.classList.contains('kauf-satz');
+    const hinweis = hud.toast('Angekommen');
+    hud.tickNotices(0.25);
+    hud.studio(KAUF_TEXT.menue, 5);
+    hud.lastHud = 10;
+    hud.update(0, { clock: 600, markt: { tafel: () => T } });
+    assert.equal(oben(), width < height, `${width} × ${height} – Satz unter Infofeld und Chat`);
+    const kurz = hud.toast('Bald zu spät', 'info', '', null, { frist: 0.5 });
+    hud.tickNotices(1);
+    assert.ok(kurz.gone && !hud.notices.length, 'Die Frist einer wartenden Meldung läuft weiter');
+    assert.equal(hinweis.age, streifen ? 0.25 : 1.25);
+    hud.tickLines(6);
+    hud.update(0, { clock: 600, markt: { tafel: () => T } });
+    assert.ok(!oben());
+    hud.tickNotices(0.5);
+    assert.equal(hinweis.age, streifen ? 0.75 : 1.75);
+    hinweis.drop();
+    const angebot = hud.toast('Wette', 'info', '', null, { frist: 2, steht: true });
+    hud.studio(KAUF_TEXT.menue, 5);
+    hud.update(0, { clock: 600, markt: { tafel: () => T } });
+    hud.tickNotices(2);
+    assert.ok(angebot.gone, 'Ein abgelaufenes Angebot kehrt nicht wieder');
+    hud.update(0, null);
+    assert.ok(!oben(), 'Beim Verlassen des Tresens ist der Platz wieder frei');
+  }
 }
 console.log(anzahl, 'Abstimmungen,', solo, 'ohne Wahl,', fragen, 'Fragen,', orte, 'Orte mit örtlichem Favoriten. Neben der Zeit im Menü dauert ein Einkauf höchstens', dazu.toFixed(2), 's länger.');

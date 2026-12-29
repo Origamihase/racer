@@ -528,8 +528,20 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
 .hud.kg-an .bottom-strip { left: var(--kg-links, 14px); right: calc(var(--kg-rechts) + 10px); max-width: none; }
 .hud.kg-an.tafel-streifen .bottom-strip { right: 12px; bottom: calc(var(--kg-unten) + 8px); }
 .hud.kg-an .rahmen-caption { visibility: hidden; }
+/* Bei der Warenauswahl hochkant steht der Untertitel direkt unter Infofeld und Chat.
+   Die Meldung pausiert, bis sie den Streifen wieder für sich hat (ui.js tickNotices). */
+.hud.kauf-satz .hud-info { top: 2px; }
+.hud.kauf-satz .notice, .hud.kauf-satz .top-row, .hud.kauf-satz .navi-line.wrap > .navi-bid { display: none; }
+.hud.kg-an.tafel-streifen.kauf-satz .bottom-strip { top: calc(var(--top) - 7px); bottom: auto; left: 8px; right: 8px; max-width: none; }
+.hud.kauf-satz .sub-bar { animation: none; padding-block: 2px; gap: 4px; }
+.hud.kauf-satz .sub-sign { width: 20px; height: 20px; font-size: 13px; }
+/* Auf größeren Handys bleibt zwischen Chat und Untertitel eine Zeile für das Navi. */
+@media (min-height: 701px) {
+  .hud.kauf-satz .navi-line { line-height: 18px; padding-block: 2px; }
+  .hud.kg-an.tafel-streifen.kauf-satz .bottom-strip { top: calc(var(--top) + 28px); }
+}
 /* Beim Aussuchen am Tresen liegt die Navi-Zeile auf kurzen Handys über Mini Adams Augen.
-   Die Meldung darüber bleibt sichtbar. Sobald das Menü zugeht, ist auch das Navi zurück. */
+   Die Meldung bleibt in den Sprechpausen sichtbar. Sobald das Menü zugeht, ist auch das Navi zurück. */
 @media (max-height: 700px) {
   .hud.kg-an.tafel-streifen:has(.kauf-tafel:not(.hidden)) .top-strip > :not(.notice) { display: none; }
 }

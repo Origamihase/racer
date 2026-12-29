@@ -282,10 +282,10 @@ const GRENZEN = {
   // weil er sonst in einem anderen gesteckt hätte (sein Netz unter dem Seil). Neu 0 bis 1 (davor 0 bis 4); alt 129
   // bis 185 – dort hielt das Netz die Wagen auseinander, nicht der Abstandsregler.
   ruecksetzer: 20,
-  // So oft stecken in allen Lagen zusammen zwei Wagen unserer Richtung ineinander: mehr als 20 cm quer und 30 cm
-  // längs überdeckt, nach dem Netz. Neu 0; alt 0 bis 9 (hinter dem ganz links stehenden Mini Adam; sonst trennte auch
-  // dort das Netz fast alle). Die Gegenprobe ist die gebaute Lage auf der Rampe (unten): Dort griff das Netz nicht.
-  ineinander: 3,
+  // Nach dem Netz darf kein Wagen in einem anderen stecken (mehr als 20 cm quer und 30 cm längs überdeckt).
+  // Anders als beim Versetzen oben ist schon ein Paar ein Fehler. 0 in allen 13 Läufen mit Verschiebung 0 bis 12,
+  // früher 0 bis 9. Die Gegenprobe ist die gebaute Lage auf der Rampe (unten).
+  ineinander: 0,
   // So lange steht ein Wagen höchstens am Stück (s), je Lage. Ein Verkehr, der sich festgefahren hat, steht bis zum
   // Ende des Laufs (600 s): Nur das sieht diese Grenze. Neu höchstens 44. Wo sich der Verkehr vor dem Zweiten Blick
   // festfuhr, gilt darunter eine eigene Grenze (stehenLinks, stehenQuer).
@@ -466,7 +466,7 @@ function teil2() {
   for (const [name, r] of alle) ok(r.pingpongAchtsamPct <= grenze('pendeln'), `${name}: ${f1(r.pingpongAchtsamPct)} % der Spurwechsel achtsamer Fahrer führen gleich wieder zurück (Grenze ${GRENZEN.pendeln} %)`);
   // die Gegenfahrbahn fährt nicht durcheinander hindurch (alt: rot)
   for (const [name, r] of alle) ok(r.roh.geister === 0, `${name}: auf der Gegenfahrbahn steckten ${r.roh.geister}-mal zwei Wagen ineinander`);
-  // und in unserer Richtung auch nicht (am alten Stand nicht rot: Dort trennte das Netz sie – siehe GRENZEN)
+  // und in unserer Richtung auch nicht
   {
     const n = alle.reduce((q, [, r]) => q + r.roh.ineinander, 0);
     zeige(`in unserer Richtung steckten ${n}-mal zwei Wagen ineinander`);
@@ -3756,6 +3756,27 @@ function teil4() {
       const zeigt = was ? new Function('state', 'traffic', `return ${was};`) : () => null;
       const lampen = [['drive', 2], ['drive', 0], ['title', 2]].map(([state, blink]) => zeigt(state, { P: { blink } }));
       ok(lampen.join() === '2,0,0', `main.js schaltet am Tesla ${lampen.join(', ')} statt 2, 0, 0 (warnt auf der Fahrt, warnt nicht, Titel)`);
+    }
+
+    // Mini Adam steht mit zwei Rädern über der Markierung. Der Wagen vor ihm
+    // sieht ihn schon, auch wenn seine Mitte noch auf der anderen Spur ist.
+    // Auf beiden Seiten prüfen, auch knapp unter der Schwelle für laneOverlap.
+    for (const seite of [-1, 1]) for (const ragt of [0.34, 0.45]) {
+      const { len, w } = new Fahrer({ kmh: 0, lane: 2, s: 0 });
+      const x = (LANE(2) + LANE(2 + seite)) / 2 + seite * (w / 2 - ragt);
+      const B = buehne({ spieler: { s: 0, speed: 0, v: 0, x, len, w } });
+      const k = [8, 15.6, 23.2].map(s => B.auto(s, 2, 0, { bleibt: true, wunsch: 115 }));
+      k[2].halt = true;
+      let falsch = 0;
+      const dran = ragt > 0.35 ? B.tr.P : k[0];
+      B.spiele(5, () => {
+        if (dran.blink !== 2 || B.tr.P.lane !== 2 + seite || (dran === B.tr.P ? k[0] : B.tr.P).blink === 2) falsch++;
+      });
+      const folge = B.auto(-8, 2, 0, { bleibt: true, wunsch: 115 });
+      B.spiele(5, () => {
+        if (folge.blink !== 2 || (B.t > 9 && [B.tr.P, ...k].some(c => c.blink === 2))) falsch++;
+      });
+      ok(!falsch, `Stauende, Mini Adam ragt von ${seite < 0 ? 'links' : 'rechts'} ${f1(ragt, 2)} m in Spur 2: in ${falsch} Bildern warnt der falsche Wagen oder keiner`);
     }
 
     // (4) Zieht der Letzte hinaus, warnt wieder der vor ihm – sobald jener die Richtung zeigt. Gegenprobe: Er zählt noch

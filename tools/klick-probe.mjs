@@ -21,6 +21,7 @@
 //   KLICK_AB=zustand     nur die Zustände (zum Entwickeln und für den Stand vor einer Korrektur)
 //   KLICK_AB=startzeit  die beiden Listen im Titel und auf dem Handy in der Pause
 //   KLICK_AB=szenen      nur Kaugummiautomat und Weihnachtsmarkt auf dem Handy (ebenso)
+import { KAUF_TEXT } from '../src/game/marktkauf.js';
 import { chromium } from 'playwright';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -410,12 +411,12 @@ const AUTOMAT_SCHAU = () => {
 async function mitbringselAmHandy() {
   // wo es im Bild ist (Bildpunkte: links, oben, rechts, unten)
   await page.evaluate(() => {
-    window.__kpDing = () => {
-      const { camera, markt } = __MA;
+    window.__kpDing = (ding = __MA.markt.ding) => {
+      const { camera } = __MA;
       camera.updateMatrixWorld(true);
-      markt.ding.updateWorldMatrix(true, true);
+      ding.updateWorldMatrix(true, true);
       const r = { l: 1e9, o: 1e9, r: -1e9, u: -1e9 };
-      markt.ding.traverse((o) => {
+      ding.traverse((o) => {
         const p = o.geometry?.attributes.position;
         for (let i = 0; p && i < p.count; i++) {
           const v = camera.position.clone().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).project(camera);
@@ -481,10 +482,10 @@ async function mitbringselAmHandy() {
  */
 async function menueAmHandy() {
   const schlecht = [];
-  for (const [width, height] of [[667, 325], [844, 340], [320, 568], [360, 560], [375, 553], [390, 844]]) {
+  for (const [width, height] of [[667, 325], [844, 340], [320, 568], [360, 512], [360, 560], [375, 553], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await ruhe();
-    const lage = await page.evaluate(() => {
+    const lage = await page.evaluate((satz) => {
       const g = __MA.game;
       const M = g.markt;
       const sec = __MA.trip.section;
@@ -502,6 +503,8 @@ async function menueAmHandy() {
       Object.assign(w, { i: w.stimmen.length, fertig: true, ab: g.t });
       M.run.geparkt = true;
       M.phase('wahl');
+      // Auch beim ersten Kauf mit dem Erklärsatz des Studios. Die Ware liegt über dem Menü im 3D-Bild.
+      const zeile = innerHeight >= innerWidth && __MA.ui.studio(satz, 5);
       __MA.step(0.1, 1 / 30, false);
       const tafel = document.querySelector('.kauf-tafel');
       const R = (e) => e.getBoundingClientRect();
@@ -529,11 +532,25 @@ async function menueAmHandy() {
         const k = R(e);
         if (k.width && k.left < T.right - 1 && k.right > T.left + 1 && k.top < T.bottom - 1 && k.bottom > T.top + 1) aus.push(`${e.className} liegt auf dem Menü`);
       }
+      if (innerHeight >= innerWidth) {
+        const sub = document.querySelector('.sub-bar');
+        for (const a of sub.getAnimations()) a.finish();
+        const text = R(sub);
+        if (!text.height || !sub.textContent.includes(satz)) aus.push('Erklärsatz fehlt');
+        if (text.top < Math.max(info.bottom, navi.bottom, R(document.querySelector('.chat')).bottom) - 1) aus.push('Erklärsatz überlappt den oberen Rand');
+        const ware = __MA.markt.auslage;
+        if (ware.length !== zeilen.length) aus.push('Auslage fehlt');
+        for (const { ding } of ware) {
+          const bild = window.__kpDing(ding);
+          if (!ding.visible || bild.u <= bild.o || text.bottom > bild.o) aus.push('Der Platz über der Auslage ist nicht frei');
+        }
+        zeile.t = 0;
+      }
       const los = tafel.querySelector('.kg-los > span');
       if (!/^Noch \d+ s · Tippe/.test(los.textContent) || R(los).height > 1.6 * parseFloat(getComputedStyle(los).fontSize)) aus.push(`unten steht „${los.textContent}“, ${Math.round(R(los).height)} Punkte hoch`);
       const letzte = R(zeilen.at(-1));
       return { aus, x: letzte.left + letzte.width / 2, y: letzte.top + letzte.height / 2 };
-    });
+    }, KAUF_TEXT.menue);
     await page.touchscreen.tap(lage.x, lage.y);
     klicks++;
     const genommen = await page.evaluate(() => {

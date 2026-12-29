@@ -948,11 +948,9 @@ function fakeGame(secs, { gate = true } = {}) {
   }
   // am Rand oben (ui.js): Was danach kommt, wartet, bis das Ausgepackte zu lesen war – Dringendes nicht
   {
-    const strip = () => {
-      const f = { notices: [], notice: null, nextNotice: () => (f.notice = f.notices.shift() || null) };
-      for (const m of ['toast', 'dropNotice', 'dropKey', 'tickNotices', 'noticeBusy']) f[m] = UI.prototype[m];
-      return f;
-    };
+    const { installHud } = await import('./lib/fakedom.mjs');
+    installHud();
+    const strip = () => new UI(document.createElement('div'));
     const run = (f, secs) => {
       for (let i = 0; i < Math.round(secs * 30); i++) f.tickNotices(1 / 30);
     };
@@ -965,6 +963,18 @@ function fakeGame(secs, { gate = true } = {}) {
     ok(f.notice === box && f.noticeBusy(), 'Mysterybox: steht keine show Sekunden');
     run(f, 0.2);
     ok(!f.notice && box.gone && !f.noticeBusy(), 'Mysterybox: steht länger als show Sekunden');
+    // Beim Einkauf hochkant verdeckt der Erklärsatz den Hinweis. Erst danach zählt die Lesezeit weiter.
+    f = strip();
+    box = give(f);
+    run(f, 0.5);
+    f.hud.classList.add('kauf-satz');
+    run(f, MYSTERY.show + 1);
+    ok(f.notice === box && !box.gone, 'Mysterybox: während der Erklärung verschwunden');
+    f.hud.classList.remove('kauf-satz');
+    run(f, MYSTERY.show - 0.6);
+    ok(f.notice === box, 'Mysterybox: nach der Erklärung zu kurz zu sehen');
+    run(f, 0.2);
+    ok(box.gone && !f.noticeBusy(), 'Mysterybox: nach der Erklärung beginnt die Lesezeit von vorn');
     // ein Gruß wartet: Sie bleibt, bis das Ausgepackte read Sekunden zu lesen war, dann kommt er dran
     f = strip();
     box = give(f);
