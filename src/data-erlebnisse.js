@@ -27,7 +27,7 @@
 //     und das Ding hat einen Namen. Dafür darf ein Zitat gekürzt, umgestellt und mit ein paar Worten angebunden sein. Fehlt der
 //     Anlass im Original ganz, kommt ein Satz in eigenen Worten dazu (frei: true), knapp und ohne etwas zu behaupten, das nicht
 //     belegt ist, höchstens einer von vieren. Jeder Satz lässt sich ohne Vorwissen verstehen, die Erklärung steht nicht nur im
-//     Chat. Das prüft tools/erlebnisse-test.mjs, Teil 1.
+//     Chat. Das prüft tools/verstaendlich-test.mjs.
 //   studio – was das Sprachstudio sagt, wenn der Wagen auf die Lücke zufährt, arm – der Rand, wenn das Geld nicht reicht
 import { ED_DEBBIES } from './data-eddebevics.js';
 import { GIFHORN } from './data-erlebnis-gifhorn.js';

@@ -137,10 +137,10 @@ export const LAFAMILA_TEXT = {
    * erzählt, data-orte-chat.js) · bis: nur bis zu dieser Uhrzeit (Minuten ab Mitternacht), ab 8 Uhr.
    */
   frage: [
-    // Potsdam, 2018: „Family meinst du, oder?“
-    { z: ['Habt ihr hier eigentlich den Supermarkt Großfamilie?', 'Family meinst du, oder?', 'Nee, Großfamilie! 🛒'], ausser: 'Potsdam', q: 'f1jqNVUH5Co?t=3395' },
+    // Potsdam, 2018: Adam fragt nach dem Markt, und sein Gegenüber versteht etwas anderes („Family meinst du, oder?“)
+    { z: ['Habt ihr hier eine Großfamilie? 🛒', 'Meinst du Verwandte? 🤔', 'Nee, den Supermarkt! 😂'], ausser: 'Potsdam', q: 'f1jqNVUH5Co?t=3395' },
     // Wolfsburg, 2018, ein Passant: „Nö, in Gifhorn.“ Darauf Adam zu ihm:
-    { z: ['Gibt es hier den Supermarkt Großfamilie? 🛒', 'Nö, in Gifhorn.', '„Das ist eine lange Geschichte“, und ein bisschen Insider 😅'], ausser: 'Wolfsburg', q: '6d8w-vcrk18?t=4859' },
+    { z: ['Gibt es hier den Supermarkt Großfamilie? 🛒', 'Nö, in Gifhorn. Warum wollen da eigentlich alle hin?', '„Das ist eine lange Geschichte“ 😅'], ausser: 'Wolfsburg', q: '6d8w-vcrk18?t=4859' },
     // „was halt Kapstadt dringend braucht“
     { z: ['Was {ort} dringend braucht, ist der Supermarkt Großfamilie 🛒', 'Das hat Adam über Kapstadt auch schon gesagt 😂'], ausser: 'Kapstadt', q: 'UpscqyLN138?t=2375' },
     // New York, 2024, an der Kasse

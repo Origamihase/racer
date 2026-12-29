@@ -3,8 +3,8 @@
 // Der Name ist ausgedacht: „Den originalen Namen würde ich hier nicht verwenden. Nimm etwas, nah am Original, dass man leichter
 // aussprechen kann.“ (der Eigentümer am selben Tag). Den echten tragen nur noch die Quellen.
 //
-// Adam war am 17.07.2024 im Stream dort (youtu.be/MZrSvK8ITH8). Jeder Satz hier ist in diesem Video gefallen, auf Deutsch: Die
-// Kellnerin sprach es, und wie dort siezen sich beide. Sie heißt hier nur „Kellnerin“ und ist nicht ihr Abbild.
+// Adam war am 17.07.2024 im Stream dort (youtu.be/MZrSvK8ITH8). Die Sätze sind aus diesem Video, auf Deutsch: Die Kellnerin
+// sprach es, und wie dort siezen sich beide. Manche sind gekürzt oder mit ein paar Worten verbunden (data-erlebnisse.js). Sie heißt hier nur „Kellnerin“ und ist nicht ihr Abbild.
 //
 // Ein Besuch ist eine Folge von Akten (ED_BESUCHE), jeder Akt eine Folge von Schritten: w – wer spricht, t – was, zu – 'chat':
 // Er redet mit den Zuschauern und schaut in die Kamera, sonst redet er mit
@@ -68,7 +68,7 @@ export const ED_AKTE = {
   burger: {
     schritte: [
       { w: SIE, t: 'Hier ist Ihr Unmöglich-Burger. Genauso unmöglich wie Sie.', bild: 'tisch', tut: 'burger', chat: true, q: V + 176 },
-      { w: ADAM, t: 'Ja, mit solchen Leuten kann ich im Stream arbeiten.', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 159 },
+      { w: ADAM, t: 'Ja, mit solchen Leuten kann ich arbeiten.', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 159 },
     ],
     chat: [
       { t: 'Unmöglich-Burger für einen unmöglichen Gast 🍔😂', q: V + 176 },

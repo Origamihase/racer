@@ -23,7 +23,7 @@ const akte = {
       { w: ADAM, t: 'Da ist der mechanische Bulle! Mit dem kann man reiten.', zu: 'chat', bild: 'totale', tut: 'begruesst', q: V + 39 },
       { w: ADAM, t: 'Und ich mit meinem Amerika-Hut. Wie sieht das aus? Ein Touristendulli!', zu: 'chat', bild: 'adam', tut: 'hut', chat: true, q: V + 732 },
       { w: ADAM, t: 'Mal gucken, wie heftig der ist.', bild: 'mustert', tut: 'mustert', ton: MUH, q: V + 734 },
-      { w: ADAM, t: 'Der ist ja fest wie eine Wand. Kein Kuscheltier, so in dem Sinne.', bild: 'mustert', tut: 'klopft', q: V + 744 },
+      { w: ADAM, t: 'Der Bulle ist ja fest wie eine Wand!', bild: 'mustert', tut: 'klopft', q: V + 744 },
     ],
     chat: [
       { t: 'Der Hut ist breiter als er selbst 🤠😂', q: V + 725 },
