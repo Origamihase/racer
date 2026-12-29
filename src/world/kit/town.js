@@ -396,7 +396,10 @@ function amPlatz(b, p) {
   return info;
 }
 
+/** Maße jedes Hinterhauses (haus-bau.js hinterRaster), für die Rückseiten in Warstein (xxl/umland-hof.js). */
+export const HINTERHAEUSER = {};
 function addHinter(name, kind, ts, p) {
+  HINTERHAEUSER[name] = p;
   // (far: false, nah und fern dieselbe Form: ein Bau je Hinterhaus)
   defs[name] = { kind, tints: ts, make: (b) => hinterhaus(b, p) };
   // Hinterhäuser direkt am offenen Platz zeigen ihre Seiten zum Ufer oder zum Garten.
