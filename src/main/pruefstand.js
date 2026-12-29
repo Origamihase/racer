@@ -27,6 +27,7 @@ import { places } from '../map/graph.js';
 import { regenDecel } from '../game/player.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { nebelMuster } from '../scenes/spezial-fx.js';
+import { automatOf } from '../world/xxl/kaugummi.js';
 
 export function installPruefstand() {
   const { game, traffic, scenery, cockpit, windshield, tesla, ui, menus, input, renderer, camera, save, facecam, scene, sky, road, xxl, gegen, pickups, auto } = m;
@@ -36,6 +37,8 @@ export function installPruefstand() {
     sicht,
     // die Orte der großen Karte (Klick-Probe: einen Ort finden, der auf der Karte zu sehen ist, und ihn antippen)
     orte: places,
+    // der Kaugummiautomat einer Ortsdurchfahrt (Spieler-Probe: davor anhalten)
+    automatOf,
     // Rekuperation ohne Pedal in m/s² (Pedal-Probe: Wer ohne Pedal so wenig verzögert, dem gibt die Welt Strom)
     regenDecel,
     // für Prüfstände: Szene, three.js und die Weltmaterial-Fabrik (siehe curve.js)
