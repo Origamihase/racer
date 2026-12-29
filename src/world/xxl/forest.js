@@ -157,6 +157,17 @@ export class PropSet {
     this.cull = new RowCull();
   }
 
+  // Ein abgelöster Rahmen wird sofort wieder frei. Sein Wald kann für ein paar
+  // Bilder noch sichtbar sein, bis der nächste vollständig übertragen ist.
+  ersatz(track) {
+    return ohneWurf(() => new PropSet(track));
+  }
+
+  aufraeumen() {
+    this.group.removeFromParent();
+    for (const m of this.meshes) if (m) m.dispose();
+  }
+
   /** Welche Arten hier zu sehen sind: alle, deren Netz nicht mehr auf sein erstes Bild wartet (fernnetze.js). */
   zuSehen(netze) {
     return this.meshes.map((m) => !!m?.visible && !netze.wartet(m));

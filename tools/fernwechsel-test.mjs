@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { G, makeWorld, THREE } from './lib/xxlwelt.mjs';
 import { kalender } from '../src/world/jahreszeit.js';
-import { RATE_MS } from '../src/world/xxl/raten.js';
+import { NAH, RATE_MS } from '../src/world/xxl/raten.js';
 import { addProp, PROP, PropSet } from '../src/world/xxl/forest.js';
 
 const ort = (name) => G.places.find((p) => p.name === name);
@@ -15,6 +15,11 @@ X.towns.kalender = kalender(Date.UTC(2026, 11, 29, 12), 'winter');
 const v = 130 / 3.6;
 const bild = () => X.raten.netze.bild(renderer, W.p.s, false);
 const weg = new Set();
+
+function frei(e) {
+  assert(!weg.has(e.target), 'Eine Geometrie wurde zweimal freigegeben');
+  weg.add(e.target);
+}
 
 function strassen() {
   const netze = new Set();
@@ -58,10 +63,7 @@ function wechsel(start, von, ziel, s) {
   const vorher = strassen();
   const baum = pflanzen();
   const spuren = new Set(X.pieces.values());
-  const frei = (e) => {
-    assert(!weg.has(e.target), 'Eine Geometrie wurde zweimal freigegeben');
-    weg.add(e.target);
-  };
+
   for (const g of vorher) g.addEventListener('dispose', frei);
 
   X.trip.setTarget(ort(ziel).i, true);
@@ -126,4 +128,119 @@ assert.deepEqual(buche(2, 0xffffff), a);
 const b = buche(2, 0xff8800);
 assert(b[1] > a[1], 'Neue Farbe nicht übertragen');
 assert(buche(3, 0xff8800)[0] > b[0], 'Neue Lage nicht übertragen');
-console.log('Zielwechsel in Hanau und Hamburg, Farbe, Lage und Freigabe in Ordnung');
+
+
+// Beim dritten Stück wechselt auch die Zahl der Teile. Direkt in der Spur zählen, damit
+// eine Lücke, eine Doppelung oder eine zweite, unsichtbar gebliebene Gruppe auffällt.
+function abzweig(s) {
+  W.start(ort('Hanau'));
+  X.trip.setTarget(ort('Köln').i, true);
+  while (W.p.s < s) {
+    W.step(Math.min(8, s - W.p.s), v);
+    bild();
+  }
+  for (let i = 0; i < 32; i++) bild();
+}
+
+function spur() {
+  const netze = new Set(), sichtbar = new Set();
+  for (const fv of X.frames.byId.values()) for (const gruppe of fv.track.children) {
+    const wald = gruppe.name === 'XXL-Bewuchs';
+    if (!wald && !gruppe.name.startsWith('XXL-Stück ')) continue;
+    if (!gruppe.visible) continue;
+    for (const m of gruppe.children) {
+      if (!m.isMesh || !m.layers.mask || !m.visible) continue;
+      const daten = wald ? puffer(m.instanceMatrix) : m.geometry;
+      let ab = -gruppe.position.z;
+      if (wald) {
+        const anzahl = m.userData.rowStart.at(-1);
+        let z = -Infinity;
+        for (let i = 0; i < anzahl; i++) z = Math.max(z, daten.array[16 * i + 14]);
+        ab -= z;
+      }
+      if (ab - W.p.s > NAH) netze.add(daten);
+      if (wald ? m.userData.rowTotal > 0 : m.geometry.drawRange.start < m.geometry.index.count) {
+        assert(!sichtbar.has(daten), 'Dasselbe Netz zweimal in der Spur');
+        sichtbar.add(daten);
+      }
+    }
+  }
+  return { netze, sichtbar };
+}
+function umweg(s) {
+  abzweig(s);
+  const vorher = spur();
+  X.trip.setTarget(ort('Gelnhausen').i, true);
+  W.step(v / 60, v);
+  const hoch = [];
+  const bereit = new Set(vorher.netze);
+  const folge = [];
+  for (let i = 0; i < 8; i++) {
+    bild();
+    const { netze, sichtbar } = spur();
+    const neu = [...netze].filter((m) => !bereit.has(m));
+    for (const m of neu) bereit.add(m);
+    hoch.push(neu.length);
+    folge.push(sichtbar);
+  }
+  const ziel = folge.at(-1);
+  const anders = [...ziel].filter((m) => !vorher.sichtbar.has(m));
+  assert(anders.length > 3, 'Das dritte Stück hat sich nicht geändert');
+  assert(hoch.every((n) => n <= 3), 'Zu viele ferne Netze bei ' + s + ' m in Hanau: ' + hoch);
+  if (s === 1097) assert.deepEqual(hoch, [3, 3, 3, 0, 0, 0, 0, 0], 'Beim Umblenden kommen noch Daten');
+  for (const [j, sichtbar] of folge.entries()) {
+    const soll = j < hoch.findLastIndex((n) => n) + 1 ? vorher.sichtbar : ziel;
+    assert(gleich(sichtbar, soll), 'Unvollständige Straße oder Bäume im Bild ' + (j + 1));
+  }
+  console.log('Hanau', s, hoch.join('/'), anders.length);
+}
+umweg(1007);
+umweg(1097);
+umweg(1232);
+
+// Vor der ersten Zeichnung zweimal umplanen, danach mitten im Laden noch einmal.
+// Die verworfenen Straßen müssen verschwinden, der Ausgangszustand bleibt lückenlos.
+function umplanen(name) {
+  X.trip.setTarget(ort(name).i, true);
+  W.step(v / 60, v);
+}
+function gleich(a, b) {
+  return a.size === b.size && [...a].every((g) => b.has(g));
+}
+abzweig(1097);
+const anfang = spur().sichtbar;
+for (let i = 0; i < 3; i++) {
+  umplanen('Gelnhausen');
+  const dazwischen = [...strassen()].filter((g) => !anfang.has(g));
+  assert(dazwischen.length, 'Kein Ersatz gebaut');
+  for (const g of dazwischen) g.addEventListener('dispose', frei);
+  for (let j = 0; j < i; j++) {
+    bild();
+    assert(gleich(anfang, spur().sichtbar), 'Alte Spur beim Vorladen unterbrochen');
+  }
+  umplanen('Köln');
+  bild();
+  assert(gleich(anfang, spur().sichtbar), 'Rückkehr zur Ausgangsstrecke mit Lücken');
+  assert(dazwischen.every((g) => weg.has(g)), 'Ein verworfener Abschnitt blieb zurück');
+}
+umplanen('Gelnhausen');
+bild();
+const aenderung = strassen();
+for (const g of aenderung) g.addEventListener('dispose', frei);
+X.reset();
+assert([...aenderung].every((g) => weg.has(g)), 'Neustart lässt vorbereitete Stücke übrig');
+assert(!X.raten.netze.wechsel.size, 'Nach dem Neustart läuft der Wechsel weiter');
+
+for (const fest of [true, false]) {
+  abzweig(1097);
+  const alt = spur().sichtbar;
+  umplanen('Gelnhausen');
+  bild();
+  assert(gleich(alt, spur().sichtbar));
+  X.raten.netze.bild(renderer, W.p.s + (fest ? 0 : 26), fest);
+  const jetzt = spur().sichtbar;
+  assert(!gleich(alt, jetzt) && gleich(jetzt, new Set([...strassen(), ...[...pflanzen().values()].map(([m]) => m)])), 'Nach einem Sprung fehlt der neue Abschnitt');
+  for (const g of strassen()) assert(!g.drawRange.start, 'Die Straße bleibt ausgeblendet');
+  for (const m of pflanzen().keys()) assert.equal(m.userData.rowTotal, m.userData.rowStart.at(-1), 'Nach einem Sprung fehlen Bäume');
+}
+console.log('Zielwechsel, Rücknahme, Neustart und Sprung in Ordnung');

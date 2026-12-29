@@ -32,8 +32,10 @@ Das [Vorrollen an der Ladesäule](https://github.com/Origamihase/racer/issues/54
 
 - Bei Hanau (988 m, Köln → Gelnhausen) wechselte der Rahmen der Abzweigung. Gleiche Positionen, Farben und Pläne von 379 Pflanzen blieben ungenutzt. Bei Hamburg (1.224 m, Berlin → Bremen) änderte sich der Schlüssel der Auffahrt, alle 13 Straßennetze blieben gleich.
 - Die neuen Stücke übernehmen die Geometrien der unveränderten Beläge. Nur ein vollständig abgelöster Rahmen mit denselben Plänen gibt seinen Bewuchs samt Bezugspunkt weiter. Wird neu gepflanzt, zählt die erste Änderung je Art in den Daten, die tatsächlich auf die Grafikkarte kommen.
-- `fernwechsel-test` prüft beide Fahrten, Änderungen an Farben, Positionen, Markierungen und Indizes sowie die Freigabe. In acht Fahrten mit 96 Zielvergaben und 672 Bildern stimmten die Straßen, die Zufallsfolge und alle 1.447.943 verglichenen Instanzen mit dem Ausgangsstand überein.
-- In Hanau bei 1.097 m ändert sich auch das dritte Stück. Der Austausch solcher größeren Abschnitte über mehrere Bilder und die Messung der Bildzeiten auf dem Laptop stehen noch aus.
+- In Hanau bei 1.097 m ändert sich auch das dritte Stück. Der alte Abschnitt bleibt sichtbar, bis der neue vollständig bereitsteht. In Chromium verteilen sich die neun fernen Netze auf drei Bilder. Im vierten Bild wechseln Straße und Pflanzen zusammen. Ein weiteres Ziel während des Ladens löst den Wechsel von der letzten sichtbaren Straße aus.
+- `fernwechsel-test` prüft auch Rücknahme, Sprung, Neustart und Freigabe. In acht Fahrten mit 96 Zielvergaben und 672 Bildern stimmten jeweils nach dem Wechsel alle verglichenen Straßen und 206.916 Instanzen mit dem Ausgangsstand überein. Auch die 34.404 Zufallsaufrufe blieben gleich.
+- Beim Zusammenführen mit #633 vor `bautakt` alte Stücke nur aus `offeneBrunnen` löschen. Erst nach der Übergabe des Bewuchses darf `dropPiece` sie freigeben. Die gemeinsame Probe hat die doppelte Freigabe erkannt und mit dieser Reihenfolge bestanden.
+- Offen bleiben die Bildzeiten auf dem Laptop und eine getrennte Beobachtung ohne Zielwechsel. Wenn der Wald am Horizont im selben Rahmen wächst, ändern sich mitunter mehr als drei Instanzpuffer im selben Bild.
 
 ## Rückweg, Parkansage und Flimmeranalyse · Lauf 54
 
