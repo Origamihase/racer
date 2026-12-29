@@ -3,7 +3,7 @@
 import { PAL } from './palette.js';
 import { ziffern } from './ortsstuecke-2.js';
 import { FIGUR } from '../../curve.js';
-import { rohr, ring, vier, pinselzahl } from './feinbau.js';
+import { rohr, ring, vier } from './feinbau.js';
 
 const tinte = PAL.ink;
 const weiss = PAL.marking;
@@ -33,19 +33,20 @@ function auge(F, lod, x, y, z, r) {
 // Ein sitzender Teddy, 62 cm hoch, mit Halstuch
 function teddy(b, redet) {
   const { F, lod } = b;
+  const [voll, halb] = lod ? [mittel, klein] : [rund, mittel];
   const [fell, hell] = [PAL.kuerbis[0], PAL.wall[1]];
   b.organisch(() => {
-    F.ball(0, 0.17, 0, 0.17, fell, { ...rund, sy: 1.05, sz: 0.92 });
-    F.ball(0, 0.165, 0.07, 0.115, hell, { ...rund, sy: 1.1, sz: 0.85 });
-    F.ball(0, 0.44, 0.02, 0.17, fell, { ...rund, sx: 1.08, sy: 0.95 });
-    F.ball(0, 0.395, 0.15, 0.078, hell, { ...mittel, sy: 0.8, sz: 0.75 });
+    F.ball(0, 0.17, 0, 0.17, fell, { ...voll, sy: 1.05, sz: 0.92 });
+    F.ball(0, 0.165, 0.07, 0.115, hell, { ...voll, sy: 1.1, sz: 0.85 });
+    F.ball(0, 0.44, 0.02, 0.17, fell, { ...voll, sx: 1.08, sy: 0.95 });
+    F.ball(0, 0.395, 0.15, 0.078, hell, { ...halb, sy: 0.8, sz: 0.75 });
     F.ball(0, 0.428, 0.202, 0.024, tinte, { ...klein, sx: 1.3, sy: 0.8 });
     for (const s of [-1, 1]) {
-      F.ball(s * 0.135, 0.575, 0, 0.062, fell, { ...mittel, sz: 0.6 });
+      F.ball(s * 0.135, 0.575, 0, 0.062, fell, { ...halb, sz: 0.6 });
       if (!lod) F.ball(s * 0.135, 0.572, 0.026, 0.038, hell, { ...klein, sz: 0.5 });
       auge(F, lod, s * 0.068, 0.478, 0.166, 0.024);
-      F.ball(s * 0.17, 0.215, 0.07, 0.056, fell, { ...mittel, sy: 1.5, sz: 1.2 });
-      F.ball(s * 0.115, 0.062, 0.17, 0.066, fell, { ...mittel, sz: 1.25 });
+      F.ball(s * 0.17, 0.215, 0.07, 0.056, fell, { ...halb, sy: 1.5, sz: 1.2 });
+      F.ball(s * 0.115, 0.062, 0.17, 0.066, fell, { ...halb, sz: 1.25 });
       if (!lod) F.ball(s * 0.115, 0.066, 0.226, 0.042, hell, { ...klein, sz: 0.6 });
     }
   }, FIGUR);
@@ -108,7 +109,7 @@ function zweiteddys(b) {
     if (lod) F.box(x0 + w / 2, 1.6 + y - 0.018, -0.219, w, 0.036, 0.01, lila);
     else for (let i = 0; i < m; i++) F.quad(p(i, -0.013), p(i + 1, -0.013), p(i + 1, 0.013), p(i, 0.013), lila);
   }
-  return { w: 1.62, d: 0.9, h: 1.86, fleck: [1.6, 0.8] };
+  return { w: 1.62, d: 0.76, h: 1.86, fleck: [1.6, 0.8] };
 }
 
 // Orlando. Der sinnlose Becher hat unten ein Fach, und da steckt der Keks.
@@ -140,8 +141,8 @@ function keksbecher({ F, lod }) {
   F.lathe(x, 0.12, 0.3, [[0.3, 0], [0.335, 0.03], [0.335, 0.07], [0.29, 0.1]], PAL.kuerbis[1], { seg: lod ? 10 : 22, bottom: true });
   for (const [dx, dz] of lod ? [[-0.12, 0.2], [0.13, 0.14], [0.0, 0.05]] : [[-0.18, 0.13], [-0.06, 0.23], [0.09, 0.19], [0.2, 0.08], [0.03, 0.08], [-0.1, 0.02], [0.15, -0.04]]) F.ball(x + dx, 0.222, 0.3 + dz, 0.036, PAL.timber, { ...klein, sy: 0.6 });
   F.disc(0.58, 0.012, 0.42, 0.05, PAL.kuerbis[1], { up: true, seg: 7 });
-  if (!lod) for (const [cx, cz, r] of [[0.46, 0.55, 0.028], [0.66, 0.3, 0.022], [0.5, 0.36, 0.018]]) F.ball(cx, r * 0.6, cz, r, PAL.kuerbis[1], { ...klein, sy: 0.7 });
-  return { w: 1.5, d: 1.32, h: 1.2, fleck: [1.3, 1.2] };
+  if (!lod) for (const [cx, cz, r] of [[0.46, 0.55, 0.028], [0.66, 0.3, 0.022], [0.5, 0.36, 0.018]]) F.ball(cx, r * 0.72, cz, r, PAL.kuerbis[1], { ...klein, sy: 0.7 });
+  return { w: 1.5, d: 1.28, h: 1.16, fleck: [1.3, 1.2] };
 }
 
 // Miami. Riesiger Eisbecher, winzige Kugel, stolzer Preis.
@@ -169,7 +170,7 @@ function einzelkugel({ F, lod }) {
   F.rbox(0.36, 0.028, 0.42, 0.54, 0.32, 0.05, 0.02, tinte);
   F.rbox(0.36, 0.05, 0.446, 0.49, 0.275, 0.012, 0.004, PAL.fir);
   ziffern(F, '8,50', 0.36, 0.1, 0.456, 0.17, PAL.brass);
-  return { w: 1.5, d: 1.42, h: 1.28, fleck: [1.3, 1.2] };
+  return { w: 1.52, d: 1.42, h: 1.3, fleck: [1.3, 1.2] };
 }
 
 // Tokio. Der Gaming-Stuhl aus dem Kapselautomaten: so groß wie eine Münze.
@@ -220,15 +221,15 @@ function kapselstuhl(b) {
     }
   });
   F.rbox(0.5, 0, 0.36, 0.3, 0.03, 0.2, 0.012, tinte);
-  return { w: 1.64, d: 1.32, h: 1.4, fleck: [1.3, 1.1] };
+  return { w: 1.54, d: 1.4, h: 1.4, fleck: [1.3, 1.1] };
 }
 
 // Funchal. Ein Memory aus Magneten: Das erste Pärchen ist gefunden.
 function magnetmemory(b) {
   const { F, lod } = b;
   for (const s of [-1, 1]) {
-    F.rod([s * 0.6, 0.02, 0.24], [s * 0.42, 1.5, -0.12], 0.03, holz, stab);
-    F.rod([s * 0.52, 0.02, -0.42], [s * 0.42, 1.44, -0.14], 0.026, holz, stab);
+    F.rod([s * 0.6, 0.0075, 0.24], [s * 0.42, 1.5, -0.12], 0.03, holz, stab);
+    F.rod([s * 0.52, 0.0055, -0.42], [s * 0.42, 1.44, -0.14], 0.026, holz, stab);
   }
   F.rod([-0.53, 0.42, 0.17], [0.53, 0.42, 0.17], 0.026, holz, stab);
   b.xf([0, 0.44, 0.19], [-0.24, 0, 0], 1, () => {
@@ -252,13 +253,14 @@ function magnetmemory(b) {
       } else {
         // Rückseite: ein kleiner Hufeisenmagnet
         const u = [];
-        for (let k = 0; k <= 6; k++) u.push([x + 0.075 * Math.cos(Math.PI * (k / 6)), y + 0.2 + 0.085 * Math.sin(Math.PI * (k / 6)), z + 0.004]);
+        const n = lod ? 3 : 6;
+        for (let k = 0; k <= n; k++) u.push([x + 0.075 * Math.cos(Math.PI * (k / n)), y + 0.2 + 0.085 * Math.sin(Math.PI * (k / n)), z + 0.004]);
         rohr(F, [[x + 0.075, y + 0.13, z + 0.004], ...u, [x - 0.075, y + 0.13, z + 0.004]], 0.026, senf, 5);
         for (const s of [-1, 1]) F.rbox(x + s * 0.075, y + 0.075, z + 0.004, 0.056, 0.07, 0.05, 0.01, weiss);
       }
     }
   });
-  return { w: 1.46, d: 1.12, h: 1.56, fleck: [1.4, 0.9] };
+  return { w: 1.44, d: 0.92, h: 1.54, fleck: [1.4, 0.9] };
 }
 
 // Bay Lake. Die Ente nickt im Takt, die große Trommel ist ihr Platz.
@@ -268,7 +270,7 @@ function taktente(b) {
   const x = -0.2;
   F.lathe(x, 0.06, 0, [[0.5, 0], [0.52, 0.02], [0.52, 0.07], [0.49, 0.08], [0.49, 0.42], [0.52, 0.43], [0.52, 0.49], [0.5, 0.5]], [PAL.brass, PAL.brass, PAL.brass, rot, PAL.brass, PAL.brass, PAL.brass], { seg, bottom: true });
   F.disc(x, 0.567, 0, 0.47, PAL.chalk, { up: true, seg });
-  for (let i = 0; i < 3; i++) F.ball(x + 0.42 * Math.sin(i * 2.094 + 0.5), 0.047, 0.42 * Math.cos(i * 2.094 + 0.5), 0.045, tinte, klein);
+  for (let i = 0; i < 3; i++) F.ball(x + 0.42 * Math.sin(i * 2.094 + 0.5), 0.045, 0.42 * Math.cos(i * 2.094 + 0.5), 0.045, tinte, klein);
   const n = lod ? 7 : 11;
   for (let i = 0; i < n; i++) {
     const [a, m, c] = [i, i + 0.5, i + 1].map((k) => (k / n) * 6.2832);
@@ -319,7 +321,7 @@ function taktente(b) {
     F.ball(0.12, 0.13, 0.034, 0.028, blau, { ...rund, sx: 1.25, sz: 0.4 });
     F.box(0.15, 0.13, 0.034, 0.01, 0.11, 0.008, blau);
   });
-  return { w: 1.56, d: 1.12, h: 1.36, fleck: [1.4, 1.1] };
+  return { w: 1.48, d: 1.06, h: 1.26, fleck: [1.4, 1.1] };
 }
 
 // Aussichtsturm mit Untertasse als Prägung, 20 cm hoch, flach auf der Ebene z = 0
@@ -382,11 +384,11 @@ function muenzblech(b) {
     if (!lod) ring(F, 0, 0.185, 0.026, 0.135, 0.01, PAL.brass, 10);
     b.xf([0, 0.075, 0.022], [0, 0, 0], 1.02, () => turm(F));
   });
-  return { w: 1.34, d: 1.42, h: 1.56, fleck: [1.3, 1.2] };
+  return { w: 1.28, d: 1.22, h: 1.52, fleck: [1.3, 1.2] };
 }
 
-// Houston. In der unteren Stufe der Rakete reist die mobile Regie mit.
-function regierakete(b) {
+// Die Rakete für Houston, ihre Achse liegt bei z = -0,1
+function rakete(b) {
   const { F, L, lod } = b;
   const seg = lod ? 12 : 28;
   const auf = 0.98;
@@ -442,7 +444,12 @@ function regierakete(b) {
       F.ball(s * 0.085, -0.035, 0, 0.045, tinte, { ...rund, sx: 0.5 });
     }
   });
-  return { w: 1.4, d: 1.4, h: 1.88, fleck: [1.3, 1.3] };
+}
+
+// Houston. In der unteren Stufe der Rakete reist die mobile Regie mit.
+function regierakete(b) {
+  b.xf([0, 0, 0.1], [0, 0, 0], 1, () => rakete(b));
+  return { w: 1.34, d: 1.34, h: 1.86, fleck: [1.3, 1.3] };
 }
 
 // Rom. Beim Glashändler: ein Schwein mit zwei Köpfen.
@@ -478,7 +485,7 @@ function glasschwein(b) {
   // daneben zwei Glasvasen
   G.lathe(-0.5, 0.565, -0.2, [[0.05, 0], [0.085, 0.08], [0.06, 0.2], [0.025, 0.3], [0.05, 0.38]], [PAL.skyTop, blau, blau, PAL.skyTop], { seg: lod ? 7 : 14 });
   G.lathe(0.5, 0.565, -0.2, [[0.045, 0], [0.09, 0.06], [0.095, 0.12], [0.04, 0.2], [0.06, 0.26]], [PAL.orange, senf, PAL.orange, senf], { seg: lod ? 7 : 14 });
-  return { w: 1.28, d: 0.8, h: 1.3, fleck: [1.3, 0.8] };
+  return { w: 1.26, d: 0.74, h: 1.34, fleck: [1.3, 0.8] };
 }
 
 // Ein kleiner Stuhl, Sitzhöhe 0,13
@@ -487,7 +494,8 @@ function stuehlchen(F, lod, farbe) {
     F.box(s * 0.062, 0, 0.06, 0.022, 0.13, 0.022, farbe);
     F.box(s * 0.062, 0, -0.062, 0.022, 0.3, 0.022, farbe);
   }
-  F.rbox(0, 0.125, 0, 0.16, 0.024, 0.16, 0.01, farbe);
+  if (lod) F.box(0, 0.125, 0, 0.16, 0.024, 0.16, farbe);
+  else F.rbox(0, 0.125, 0, 0.16, 0.024, 0.16, 0.01, farbe);
   for (const y of lod ? [0.23] : [0.185, 0.25]) F.box(0, y, -0.062, 0.11, 0.035, 0.014, farbe);
 }
 
@@ -498,8 +506,8 @@ function stuhlarche(b) {
   for (const s of [-1, 1]) F.rbox(s * 0.36, 0, z0, 0.14, 0.14, 0.44, 0.02, PAL.stone);
   // Rumpf aus Spanten: [x, halbe Breite oben, Kiel, Bordkante]
   const sp = [[-0.79, 0.02, 0.56, 1.0], [-0.62, 0.19, 0.28, 0.86], [-0.34, 0.28, 0.14, 0.77], [0, 0.3, 0.12, 0.74], [0.34, 0.28, 0.14, 0.77], [0.62, 0.19, 0.28, 0.86], [0.79, 0.02, 0.56, 1.0]];
-  const planken = 4;
-  const p = ([x, br, k, o], t, s, plus = 0) => [x, k + (o - k) * t, z0 + s * (br * [0.35, 0.78, 0.94, 1, 1][Math.round(t * planken)] + plus)];
+  const planken = lod ? 2 : 4;
+  const p = ([x, br, k, o], t, s, plus = 0) => [x, k + (o - k) * t, z0 + s * (br * [0.35, 0.78, 0.94, 1, 1][Math.round(t * 4)] + plus)];
   for (const s of [-1, 1]) for (let i = 0; i + 1 < sp.length; i++) for (let j = 0; j < planken; j++) {
     const [t0, t1] = [j / planken, (j + 1) / planken];
     vier(F, p(sp[i], t0, s), p(sp[i + 1], t0, s), p(sp[i + 1], t1, s), p(sp[i], t1, s), j % 2 ? PAL.wood : PAL.trunk);
@@ -538,7 +546,7 @@ function stuhlarche(b) {
     b.xf([xa + (xe - xa) * 0.5, ya + (ye - ya) * 0.5 + 0.004, z], [0, 0, -neig], 0.95, () => b.xf([0, 0, 0], [0, -1.5708, 0], 1, () => stuehlchen(F, lod, rot)));
     b.xf([0.7, 0, z], [0, -1.5708, 0], 0.95, () => stuehlchen(F, lod, lila));
   }
-  return { w: 1.68, d: 1.24, h: 1.3, fleck: [1.6, 1.1] };
+  return { w: 1.66, d: 1.2, h: 1.28, fleck: [1.6, 1.1] };
 }
 
 // Barcelona. Links die eigene Melone, rechts der Nachbartisch mit den Schalen.
@@ -581,77 +589,78 @@ function melonendieb(b) {
   F.cyl(0.44, 0.647, 0.04, 0.27, 0.3, 0.02, weiss, { seg: lod ? 9 : 18 });
   for (const [x, y, z, w, k] of [[0.33, 0.845, -0.06, 0.5, 0.05], [0.54, 0.855, -0.05, -0.4, -0.06], [0.4, 0.862, 0.1, 0.15, 0.1], [0.56, 0.85, 0.12, 0.9, -0.12], [0.45, 1.0, -0.02, 0.1, 0.16]]) b.xf([x, y, z], [0, w, k], 1, () => schnitz(0.18, 0.055, true));
   F.ball(0.44, 0.69, 0.03, 0.1, PAL.chalk, { ...rund, sx: 1.6, sy: 0.4 });
-  return { w: 1.7, d: 0.92, h: 1.26, fleck: [1.6, 0.9] };
+  return { w: 1.68, d: 0.9, h: 1.22, fleck: [1.6, 0.9] };
 }
 
-// Kissimmee. Der „größte“ Freefall-Tower steht auf dem Siegerpodest, damit man ihn überhaupt sieht.
-function fallturm(b) {
-  const { F, L, lod } = b;
-  // Siegerpodest
-  F.rbox(-0.52, 0, 0, 0.5, 0.26, 0.62, 0.03, PAL.stone);
-  F.rbox(0.52, 0, 0, 0.5, 0.18, 0.62, 0.03, PAL.stone);
-  F.rbox(0, 0, 0, 0.6, 0.44, 0.7, 0.03, weiss);
-  F.rbox(0, 0.425, 0, 0.64, 0.035, 0.74, 0.012, PAL.gold);
-  pinselzahl(F, '2', -0.52, 0.07, 0.313, 0.15, 0.014, tinte);
-  pinselzahl(F, '3', 0.52, 0.035, 0.313, 0.12, 0.013, tinte);
-  pinselzahl(F, '1', 0, 0.1, 0.353, 0.26, 0.024, rot);
-  // Turm: vier Streben mit Kreuzen, unten ein Zaun, oben Krone und Fähnchen
-  const [y0, y1] = [0.455, 1.6];
-  F.cyl(0, y0, 0, 0.26, 0.24, 0.045, lila, { seg: lod ? 9 : 18 });
-  for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) F.rod([u * 0.065, y0 + 0.03, v * 0.065], [u * 0.065, y1, v * 0.065], 0.013, weiss, { seg: 4, caps: true });
-  const st = lod ? 4 : 8;
-  for (let i = 0; i < st; i++) {
-    const [a, c] = [y0 + 0.05 + ((y1 - y0 - 0.06) * i) / st, y0 + 0.05 + ((y1 - y0 - 0.06) * (i + 1)) / st];
-    const f = i % 2 ? rot : blau;
-    for (const v of [-1, 1]) {
-      const k = i % 2 ? 1 : -1;
-      F.rod([-k * 0.065, a, v * 0.065], [k * 0.065, c, v * 0.065], 0.009, f, { seg: 4, caps: true });
-      F.rod([v * 0.065, a, -k * 0.065], [v * 0.065, c, k * 0.065], 0.009, f, { seg: 4, caps: true });
-    }
+// Eine Garnele hängt über den Rand: Ursprung am Rand, außen (+z) der Schwanz, innen der Kopf
+function garnele(F, lod) {
+  const bahn = [[0, -0.27, 0.115], [0, -0.17, 0.19], [0, -0.03, 0.2], [0, 0.09, 0.12], [0, 0.12, -0.01], [0, 0.06, -0.12], [0, -0.03, -0.16]];
+  const dick = (t) => 0.032 + 0.046 * Math.sin(Math.min(1, t * 1.25) * 1.9);
+  rohr(F, lod ? bahn.filter((_, i) => i % 2 === 0) : bahn, dick, PAL.wall[2], lod ? 5 : 8);
+  // helle Ringe auf dem Panzer
+  if (!lod) for (let i = 1; i < 5; i++) {
+    const [p, q] = [bahn[i], bahn[i + 1]];
+    const m = p.map((v, k) => (v + q[k]) / 2);
+    const n = p.map((v, k) => m[k] + (v - m[k]) * 0.2);
+    F.rod(m, n, dick((i + 0.5) / 6) * 1.1, PAL.orange, { seg: 8, caps: true });
   }
-  F.lathe(0, y1 - 0.01, 0, [[0.09, 0], [0.13, 0.03], [0.13, 0.065], [0.02, 0.17]], [senf, senf, rot], { seg: lod ? 8 : 14, bottom: true });
-  for (let i = 0; i < (lod ? 4 : 8); i++) {
-    const w = (i / (lod ? 4 : 8)) * 6.2832;
-    L.ball(0.132 * Math.sin(w), y1 + 0.038, 0.132 * Math.cos(w), 0.016, i % 2 ? PAL.signYellow : PAL.orange, { ...klein, flat: true });
+  // Schwanzfächer
+  for (const s of [-1, 0, 1]) F.tri([0, -0.25, 0.118], [s * 0.06 - 0.035, -0.375, 0.075 + Math.abs(s) * 0.01], [s * 0.06 + 0.035, -0.375, 0.075 + Math.abs(s) * 0.01], PAL.orange, { beide: true });
+}
+
+// Kissimmee. Ein Cocktail aus Garnelen, und im Glas steckt ein Strohhalm.
+function garnelencocktail(b) {
+  const { F, lod } = b;
+  const seg = lod ? 10 : 24;
+  // Glas: Fuß, Stiel, bauchiger Kelch
+  F.lathe(0, 0, 0, [[0.4, 0], [0.41, 0.03], [0.16, 0.08], [0.055, 0.15], [0.05, 0.3], [0.1, 0.36], [0.26, 0.45], [0.38, 0.6], [0.41, 0.76], [0.44, 0.98], [0.46, 1.0], [0.42, 1.0], [0.4, 0.9]], PAL.skyHorizon, { seg, top: false });
+  F.lathe(0, 0.5, 0, [[0.332, 0], [0.402, 0.12], [0.424, 0.26], [0.433, 0.33]], rot, { seg, top: false });
+  F.disc(0, 0.93, 0, 0.415, rot, { up: true, seg });
+  // Salatblätter und ein Zitronenschnitz
+  for (let i = 0; i < (lod ? 3 : 5); i++) {
+    const w = i * (lod ? 2.1 : 1.2566) + 0.5;
+    F.ball(0.2 * Math.sin(w), 0.95, 0.2 * Math.cos(w), 0.13, PAL.crown[3], { ...klein, sy: 0.7 });
   }
-  F.rod([0, y1 + 0.14, 0], [0, 1.86, 0], 0.008, chrom, stab);
-  F.tri([0.006, 1.85, 0], [0.13, 1.815, 0], [0.006, 1.78, 0], rot, { beide: true });
-  // die Gondel: vier Seiten mit je zwei Sitzen
-  const g = 1.06;
-  for (const [u, v] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) b.xf([0, g, 0], [0, Math.atan2(u, v), 0], 1, () => {
-    F.rbox(0, 0.02, 0.105, 0.22, 0.14, 0.05, 0.015, senf);
-    for (const s of [-1, 1]) {
-      F.rbox(s * 0.055, 0, 0.16, 0.085, 0.03, 0.09, 0.012, rot);
-      F.rbox(s * 0.055, 0.02, 0.136, 0.085, 0.13, 0.022, 0.01, rot);
-      F.box(s * 0.055, 0.085, 0.165, 0.06, 0.014, 0.05, tinte);
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const w = (i / n) * 6.2832 + 0.26;
+    b.xf([0.44 * Math.sin(w), 0.995, 0.44 * Math.cos(w)], [0, w, 0], 1, () => garnele(F, lod));
+  }
+  b.xf([-0.12, 1.08, 0.06], [-0.35, 0.25, 0.2], 1, () => {
+    F.rod([0, 0, -0.025], [0, 0, 0.025], 0.17, PAL.signYellow, { seg: lod ? 8 : 18, caps: true });
+    if (lod) return;
+    F.disc(0, 0, 0.031, 0.142, weiss, { seg: 18 });
+    for (let i = 0; i < 6; i++) {
+      const w = i * 1.0472;
+      F.tri([0.018 * Math.sin(w), 0.018 * Math.cos(w), 0.038], [0.125 * Math.sin(w + 0.44), 0.125 * Math.cos(w + 0.44), 0.038], [0.125 * Math.sin(w - 0.44), 0.125 * Math.cos(w - 0.44), 0.038], PAL.gold);
     }
   });
-  // zum Vergleich: Eimer mit Schleife, höher als die Kasse
-  F.rbox(0.52, 0.18, -0.04, 0.17, 0.2, 0.15, 0.02, blau);
-  F.rbox(0.52, 0.375, -0.04, 0.22, 0.03, 0.2, 0.01, rot);
-  F.box(0.52, 0.25, 0.034, 0.1, 0.075, 0.01, PAL.skyHorizon);
-  F.box(0.52, 0.235, 0.05, 0.13, 0.015, 0.05, hellholz);
-  // Leiter vom zweiten Platz hinauf
-  for (const s of [-1, 1]) F.rod([-0.42, 0.26, 0.1 + s * 0.06], [-0.29, 0.47, 0.1 + s * 0.06], 0.012, holz, stab);
-  for (let i = 1; i < 4; i++) F.rod([-0.42 + 0.0325 * i, 0.26 + 0.0525 * i, 0.035], [-0.42 + 0.0325 * i, 0.26 + 0.0525 * i, 0.165], 0.01, holz, { seg: 4, caps: true });
-  return { w: 1.58, d: 0.8, h: 1.9, fleck: [1.5, 0.7] };
+  // der Strohhalm, rot und weiß geringelt, mit Knick
+  const [p, q, k] = [[0.1, 0.9, -0.06], [0.2, 1.56, -0.12], [0.48, 1.72, 0.0]];
+  const st = lod ? 5 : 9;
+  const auf = (a, c, t) => a.map((v, i) => v + (c[i] - v) * t);
+  for (let i = 0; i < st; i++) F.rod(auf(p, q, i / st), auf(p, q, (i + 1) / st), 0.042, i % 2 ? rot : weiss, { seg: lod ? 6 : 10, caps: i === 0 });
+  F.ball(...q, 0.045, weiss, { ...rund });
+  for (let i = 0; i < 4; i++) F.rod(auf(q, k, i / 4), auf(q, k, (i + 1) / 4), 0.042, i % 2 ? weiss : rot, { seg: lod ? 6 : 10, caps: i === 3 });
+  return { w: 1.38, d: 1.38, h: 1.78, fleck: [1.1, 1.1] };
 }
 
 // Lake Buena Vista. Das Axolotl ist zu gut gestopft, das Kleid geht nicht mehr zu.
 function axolotl(b) {
   const { F, lod } = b;
+  const [voll, halb] = lod ? [mittel, klein] : [rund, mittel];
   const seg = lod ? 12 : 26;
   const [haut, hell, kiemen] = [PAL.blossom[0], PAL.wall[1], PAL.roeschen[1]];
   const x = -0.1;
   b.organisch(() => {
-    F.ball(x, 0.42, 0, 0.42, haut, { ws: 10, hs: 6, sy: 0.98, sz: 0.9 });
-    F.ball(x, 0.4, 0.15, 0.29, hell, { ...rund, sy: 1.02, sz: 0.92 });
+    F.ball(x, 0.42, 0, 0.42, haut, { ws: lod ? 8 : 10, hs: lod ? 5 : 6, sy: 0.98, sz: 0.9 });
+    F.ball(x, 0.4, 0.15, 0.29, hell, { ...voll, sy: 1.02, sz: 0.92 });
     // breiter flacher Kopf
-    F.ball(x, 0.98, 0.04, 0.34, haut, { ws: 10, hs: 6, sx: 1.18, sy: 0.82, sz: 0.9 });
+    F.ball(x, 0.98, 0.04, 0.34, haut, { ws: lod ? 8 : 10, hs: lod ? 5 : 6, sx: 1.18, sy: 0.82, sz: 0.9 });
     for (const s of [-1, 1]) {
-      F.ball(x + s * 0.2, 0.095, 0.3, 0.13, haut, { ...rund, sy: 0.72, sz: 1.2 });
+      F.ball(x + s * 0.2, 0.095, 0.3, 0.13, haut, { ...voll, sy: 0.72, sz: 1.2 });
       F.rod([x + s * 0.33, 0.62, 0.08], [x + s * 0.54, 0.74, 0.17], 0.085, haut, { r1: 0.07, seg: lod ? 6 : 10, caps: true });
-      F.ball(x + s * 0.55, 0.745, 0.175, 0.075, haut, rund);
+      F.ball(x + s * 0.55, 0.745, 0.175, 0.075, haut, voll);
       auge(F, lod, x + s * 0.235, 1.03, 0.29, 0.036);
       F.ball(x + s * 0.29, 0.945, 0.265, 0.045, kiemen, { ...klein, sy: 0.7, sz: 0.4 });
       // drei Kiemenäste je Seite
@@ -685,16 +694,16 @@ function axolotl(b) {
     F.rod(a, m, 0.011, senf, { seg: 4, caps: true });
     F.rod(m, c, 0.011, senf, { seg: 4, caps: true });
   }
-  for (let i = 0; i < (lod ? 7 : 10); i++) {
-    const w = auf + 0.1 + ((Math.PI * 2 - auf * 2 - 0.2) * i) / (lod ? 6 : 9);
+  for (let i = 0; i < (lod ? 5 : 10); i++) {
+    const w = auf + 0.1 + ((Math.PI * 2 - auf * 2 - 0.2) * i) / (lod ? 4 : 9);
     F.ball(x + 0.555 * Math.sin(w), 0.225, 0.51 * Math.cos(w), 0.052, weiss, klein);
   }
   // Füllwatte, eine Nadel mit Faden steckt im Nadelkissen
-  for (const [u, z, r] of [[0.53, 0.38, 0.1], [0.65, 0.42, 0.085], [0.58, 0.49, 0.07]]) F.ball(u, r * 0.99, z, r, weiss, mittel);
-  F.ball(0.6, 0.09, -0.12, 0.14, rot, { ...rund, sy: 0.65 });
+  for (const [u, z, r] of [[0.53, 0.38, 0.1], [0.65, 0.42, 0.085], [0.58, 0.49, 0.07]]) F.ball(u, r, z, r, weiss, halb);
+  F.ball(0.6, 0.0915, -0.12, 0.14, rot, { ...voll, sy: 0.65 });
   F.rod([0.6, 0.14, -0.12], [0.7, 0.72, -0.2], 0.013, chrom, { r1: 0.02, seg: 5, caps: true });
-  rohr(F, [[0.7, 0.69, -0.2], [0.75, 0.42, -0.04], [0.68, 0.014, 0.14], [0.56, 0.014, 0.2]], 0.01, senf, 3);
-  return { w: 1.62, d: 1.16, h: 1.46, fleck: [1.5, 1.1] };
+  rohr(F, [[0.7, 0.69, -0.2], [0.75, 0.42, -0.04], [0.69, 0.05, 0.13], [0.56, 0.016, 0.2]], 0.01, senf, 3);
+  return { w: 1.54, d: 1.14, h: 1.46, fleck: [1.5, 1.1] };
 }
 
 // Valencia. Ein Hufeisenmagnet, und alle Souvenirs hängen schon dran.
@@ -749,7 +758,7 @@ function magneto(b) {
   F.rod([0, 0.18, 0], [0, 0.55, 0], 0.012, holz, stab);
   F.tri([0.014, 0.53, 0], [0.014, 0.24, 0], [0.16, 0.24, 0], weiss, { beide: true });
   F.tri([-0.014, 0.49, 0], [-0.014, 0.24, 0], [-0.12, 0.24, 0], senf, { beide: true });
-  return { w: 1.46, d: 0.72, h: 1.6, fleck: [1.3, 0.6] };
+  return { w: 1.4, d: 0.64, h: 1.58, fleck: [1.3, 0.6] };
 }
 
 // Monterrey. An diesem Birnenbaum wachsen Glühbirnen.
@@ -778,7 +787,7 @@ function birnenbaum(b) {
   birne(0.55, 0.78, 0.12, 1.15);
   birne(-0.3, 0.76, -0.26, 1.1);
   birne(0.36, 0.76, -0.24, 1.1);
-  return { w: 1.46, d: 1.2, h: 1.8, fleck: [1.2, 1.1] };
+  return { w: 1.36, d: 1.14, h: 1.78, fleck: [1.2, 1.1] };
 }
 
 // Vancouver. Vier alte Häuschen halten zwischen den Hochhäusern die Stellung.
@@ -790,7 +799,7 @@ function vierhaeuser(b) {
   const hochhaus = (x, z, w, d, h, farbe) => {
     F.rbox(x, 0.06, z, w, h, d, 0.015, farbe);
     F.rbox(x, 0.06 + h - 0.005, z, w * 0.55, 0.05, d * 0.5, 0.01, PAL.darkMetal);
-    const n = Math.round(h / (lod ? 0.28 : 0.14));
+    const n = Math.round(h / (lod ? 0.36 : 0.14));
     for (let i = 0; i < n - 1; i++) {
       const y = 0.06 + ((i + 0.6) * h) / n;
       F.box(x, y, z, w + 0.012, (h / n) * 0.55, d - 0.05, i % 5 === 2 && !lod ? PAL.glass : PAL.glassDark);
@@ -817,13 +826,13 @@ function vierhaeuser(b) {
     F.box(x - 0.07, 0.075, 0.36, 0.07, 0.02, 0.2, PAL.sidewalk);
   }
   // Gartenzaun
-  for (let i = 0; i < (lod ? 11 : 21); i++) {
-    const x = -0.75 + (1.5 * i) / (lod ? 10 : 20);
+  for (let i = 0; i < (lod ? 0 : 21); i++) {
+    const x = -0.75 + (1.5 * i) / 20;
     if ([-0.64, -0.26, 0.12, 0.5].some((t) => Math.abs(x - t) < 0.05)) continue;
-    F.box(x, 0.07, 0.455, lod ? 0.05 : 0.034, 0.1, 0.014, weiss);
+    F.box(x, 0.07, 0.455, 0.034, 0.1, 0.014, weiss);
   }
   F.box(0, 0.115, 0.443, 1.52, 0.018, 0.012, weiss);
-  return { w: 1.66, d: 1.06, h: 1.86, fleck: [1.6, 1.0] };
+  return { w: 1.62, d: 1.02, h: 1.86, fleck: [1.6, 1.0] };
 }
 
 // The Colony. Wozu werfen? Für die Hundebälle gibt es eine Kanone.
@@ -840,12 +849,12 @@ function ballkanone(b) {
   const kx = -0.38;
   for (const s of [-1, 1]) {
     const z = s * 0.27;
-    ring(F, kx, 0.28, z, 0.25, 0.035, holz, lod ? 10 : 20);
-    for (let i = 0; i < 6; i++) { const w = i * 1.0472; F.rod([kx, 0.28, z], [kx + 0.24 * Math.cos(w), 0.28 + 0.24 * Math.sin(w), z], 0.018, hellholz, { seg: 4 }); }
-    F.rod([kx, 0.28, z - 0.03], [kx, 0.28, z + 0.03], 0.05, PAL.brass, { seg: 8, caps: true });
+    ring(F, kx, 0.285, z, 0.25, 0.035, holz, lod ? 8 : 20);
+    for (let i = 0; i < (lod ? 4 : 6); i++) { const w = i * (lod ? 1.5708 : 1.0472); F.rod([kx, 0.285, z], [kx + 0.24 * Math.cos(w), 0.285 + 0.24 * Math.sin(w), z], 0.018, hellholz, { seg: 4 }); }
+    F.rod([kx, 0.285, z - 0.03], [kx, 0.285, z + 0.03], 0.05, PAL.brass, { seg: 8, caps: true });
     F.extrude([[kx - 0.14, 0.26], [kx + 0.16, 0.26], [kx + 0.1, 0.56], [kx - 0.06, 0.56]], z * 0.72 - 0.02, z * 0.72 + 0.02, PAL.darkMetal);
   }
-  F.rod([kx, 0.28, -0.28], [kx, 0.28, 0.28], 0.026, PAL.darkMetal, stab);
+  F.rod([kx, 0.285, -0.285], [kx, 0.285, 0.285], 0.026, PAL.darkMetal, stab);
   F.rod([kx - 0.02, 0.27, 0], [kx - 0.32, 0.05, 0], 0.045, holz, stab);
   b.xf([kx + 0.02, 0.53, 0], [0, 0, -0.95], 1, () => {
     F.lathe(0, -0.3, 0, [[0.04, 0], [0.15, 0.04], [0.185, 0.14], [0.17, 0.3], [0.15, 0.72], [0.18, 0.75], [0.18, 0.82], [0.125, 0.82], [0.115, 0.68]], [rot, rot, rot, rot, senf, senf, senf, tinte], { seg, top: true, bottom: true });
@@ -863,14 +872,14 @@ function ballkanone(b) {
     b.organisch(() => {
       F.ball(0, 0.19, -0.08, 0.175, fell, { ...rund, sy: 1.05, sz: 1.1 });
       F.ball(0, 0.32, 0.02, 0.135, fell, { ...rund, sy: 1.25 });
-      F.ball(0, 0.28, 0.075, 0.1, hell, { ...rund, sy: 1.4 });
+      F.ball(0, 0.285, 0.075, 0.1, hell, { ...rund, sy: 1.4 });
       F.ball(0, 0.57, 0.07, 0.165, fell, { ...rund, sx: 1.08, sy: 0.95 });
       F.ball(0, 0.515, 0.2, 0.09, hell, { ...rund, sy: 0.8, sz: 1.05 });
       F.ball(0, 0.555, 0.288, 0.034, tinte, { ...klein, sx: 1.3, sy: 0.85 });
       for (const s of [-1, 1]) {
         F.ball(s * 0.125, 0.09, 0.0, 0.09, fell, { ...rund, sz: 1.35 });
         F.rod([s * 0.075, 0.3, 0.09], [s * 0.08, 0.05, 0.15], 0.044, fell, { seg: 6, caps: true });
-        F.ball(s * 0.08, 0.036, 0.175, 0.052, hell, { ...klein, sy: 0.75, sz: 1.25 });
+        F.ball(s * 0.08, 0.0395, 0.175, 0.052, hell, { ...klein, sy: 0.75, sz: 1.25 });
         F.ball(s * 0.175, 0.52, 0.05, 0.07, ohrf, { ...rund, sx: 0.5, sy: 1.65 });
         auge(F, lod, s * 0.072, 0.605, 0.215, 0.026);
       }
@@ -881,7 +890,7 @@ function ballkanone(b) {
   });
   ball(0.12, 0.075, 0.42);
   ball(0.74, 0.075, -0.3);
-  return { w: 1.7, d: 1.1, h: 1.26, fleck: [1.6, 1.0] };
+  return { w: 1.66, d: 1.02, h: 1.16, fleck: [1.6, 1.0] };
 }
 
 // Bilbao. Schachtel wie vom Konditor, in den Förmchen liegt Salami.
@@ -893,8 +902,8 @@ function salamischachtel(b) {
   for (let i = 0; i < 7; i++) if (i % 2 === 0) F.rbox(-0.6 + i * 0.2, 0.395, -0.06, 0.2, 0.056, 0.816, 0.01, rot);
   const scheibe = (x, y, z, r, k) => {
     // Salamischeibe mit Rand und Fettpunkten, liegt in der xz-Ebene
-    F.lathe(x, y, z, [[r, 0], [r, 0.02]], PAL.brick, { seg: lod ? 8 : 14, bottom: true });
-    F.disc(x, y + 0.026, z, r * 0.88, PAL.wall[2], { up: true, seg: lod ? 8 : 14 });
+    F.lathe(x, y, z, [[r, 0], [r, 0.02]], PAL.brick, { seg: lod ? 7 : 14, bottom: !lod });
+    F.disc(x, y + 0.026, z, r * 0.88, PAL.wall[2], { up: true, seg: lod ? 7 : 14 });
     if (!lod) for (let i = 0; i < 5; i++) { const w = i * 1.26 + k; F.disc(x + r * 0.52 * Math.cos(w), y + 0.032, z + r * 0.52 * Math.sin(w), r * 0.13, PAL.chalk, { up: true, seg: 5 }); }
   };
   b.xf([0, 0.52, 0.02], [0.52, 0, 0], 1, () => {
@@ -908,7 +917,7 @@ function salamischachtel(b) {
       for (let k = 0; k < n; k++) vier(F, p(k, k % 2 ? 0.092 : 0.082, 0.135), p(k + 1, k % 2 ? 0.082 : 0.092, 0.135), p(k + 1, k % 2 ? 0.108 : 0.124, 0.2), p(k, k % 2 ? 0.124 : 0.108, 0.2), PAL.gold);
       b.xf([x, 0.15, z], [0.12 * ((i % 3) - 1), 0, 0.1 * ((i % 2) * 2 - 1)], 1, () => {
         scheibe(0, 0.0, 0, 0.09, i);
-        scheibe(0.006, 0.03, 0.004, 0.086, i + 0.5);
+        if (!lod) scheibe(0.006, 0.03, 0.004, 0.086, i + 0.5);
         scheibe(-0.005, 0.06, -0.004, 0.08, i * 1.7);
       });
     }
@@ -932,7 +941,7 @@ function salamischachtel(b) {
   F.rod([0.115, 0.083, 0.4995], [0.122, 0.083, 0.5], 0.069, PAL.wall[2], { seg: lod ? 7 : 12, caps: true });
   if (!lod) for (const t of [0.12, 0.34, 0.56, 0.78]) F.rod([-0.62 + 0.74 * t, 0.083, 0.46 + 0.04 * t], [-0.608 + 0.74 * t, 0.083, 0.4607 + 0.04 * t], 0.081, weiss, { seg: 12, caps: true });
   rohr(F, [[-0.69, 0.08, 0.455], [-0.76, 0.1, 0.46], [-0.78, 0.04, 0.5], [-0.72, 0.012, 0.52]], 0.01, weiss, 4);
-  return { w: 1.62, d: 1.2, h: 1.42, fleck: [1.5, 1.1] };
+  return { w: 1.6, d: 1.16, h: 1.42, fleck: [1.5, 1.1] };
 }
 
 // Fredericksburg. Kein Foto, kein Hund, kein Klo: Das ist die deutsche Stadt.
@@ -945,7 +954,7 @@ function verbotstafel(b) {
   for (const y of [0.2, 1.22]) F.rbox(0, y, 0, 1.44, 0.1, 0.11, 0.015, PAL.timber);
   F.extrude([[-0.7, 1.31], [0.7, 1.31], [0, 1.72]], -0.03, 0.03, PAL.chalk);
   for (const s of [-1, 1]) {
-    F.rod([s * 0.62, 1.34, 0.035], [0, 1.7, 0.035], 0.035, PAL.timber, { seg: 4, caps: true });
+    F.rod([s * 0.6, 1.3, 0.035], [0, 1.67, 0.035], 0.032, PAL.timber, { seg: 4, caps: true });
     F.rod([s * 0.3, 1.31, 0.035], [0, 1.52, 0.035], 0.028, PAL.timber, { seg: 4, caps: true });
     vier(F, [s * 0.8, 1.25, -0.17], [s * 0.8, 1.25, 0.17], [0, 1.77, 0.17], [0, 1.77, -0.17], PAL.roof[0]);
     vier(F, [s * 0.8, 1.22, -0.17], [s * 0.8, 1.22, 0.17], [0, 1.74, 0.17], [0, 1.74, -0.17], PAL.timber);
@@ -984,7 +993,7 @@ function verbotstafel(b) {
     F.ball(x, 0.17, 0.12, lod ? 0.09 : 0.065, PAL.crown[1], klein);
     F.ball(x + 0.01, 0.225, 0.15 - (i % 2) * 0.04, 0.036, rot, klein);
   }
-  return { w: 1.66, d: 0.66, h: 1.8, fleck: [1.5, 0.6] };
+  return { w: 1.62, d: 0.46, h: 1.8, fleck: [1.5, 0.6] };
 }
 
 // Volente. Helm auf und los: die Schildkröte an der Zipline.
@@ -1037,7 +1046,7 @@ function seilschildkroete(b) {
     });
   });
   for (const [x, z] of [[0.16, -0.03], [-0.07, 0.0]]) F.rod([x * 0.9, 1.2, z + 0.03], [m[0], m[1] - 0.05, m[2] + 0.03], 0.014, senf, stab);
-  return { w: 1.7, d: 1.36, h: 1.84, fleck: [1.6, 0.9] };
+  return { w: 1.72, d: 1.26, h: 1.82, fleck: [1.6, 0.9] };
 }
 
 // Los Angeles. Hier hat offenbar jemand mitten auf der Straße nach Öl gebohrt.
@@ -1087,7 +1096,7 @@ function bohrloecher(b) {
     // Tropfen als Zeichen
     b.xf([0, 0.21, 0.157], [0, 0, 0], 1, () => { F.disc(0, 0, 0.004, 0.05, tinte, { seg: 10 }); F.tri([-0.045, 0.02, 0.006], [0.045, 0.02, 0.006], [0, 0.11, 0.003], tinte, { beide: true }); });
   });
-  return { w: 1.68, d: 1.28, h: 1.5, fleck: [1.6, 1.2] };
+  return { w: 1.66, d: 1.24, h: 1.48, fleck: [1.6, 1.2] };
 }
 
 // Osaka. Gewonnen! Nur passt das Handtuch nirgends mehr hinein.
@@ -1096,7 +1105,7 @@ function handtuchkoffer(b) {
   // Koffer: Schale unten, Deckel klafft
   F.rbox(0, 0.03, 0.08, 1.24, 0.32, 0.66, 0.08, PAL.door[0]);
   F.rbox(0, 0.32, 0.08, 1.27, 0.05, 0.69, 0.02, chrom);
-  for (const s of [-1, 1]) for (const z of [-0.16, 0.32]) F.rod([s * 0.5, 0.035, z], [s * 0.56, 0.035, z], 0.036, tinte, { seg: 8, caps: true });
+  for (const s of [-1, 1]) for (const z of [-0.16, 0.32]) F.rod([s * 0.5, 0.036, z], [s * 0.56, 0.036, z], 0.036, tinte, { seg: 8, caps: true });
   if (!lod) for (const x of [-0.4, -0.2, 0.2, 0.4]) F.rbox(x, 0.08, 0.405, 0.035, 0.2, 0.02, 0.008, PAL.patina);
   rohr(F, [[-0.12, 0.2, 0.41], [-0.1, 0.17, 0.47], [0.1, 0.17, 0.47], [0.12, 0.2, 0.41]], 0.02, tinte, 5);
   b.xf([0, 0.36, -0.25], [-0.98, 0, 0], 1, () => {
@@ -1107,7 +1116,7 @@ function handtuchkoffer(b) {
   });
   // randvoll: Hemden, Socken, Kissen
   const stapel = [[-0.42, 0.36, 0.0, 0.34, 0.13, 0.42, rot], [-0.06, 0.36, -0.04, 0.36, 0.16, 0.4, weiss], [0.36, 0.36, 0.02, 0.42, 0.12, 0.46, senf], [-0.4, 0.47, 0.02, 0.32, 0.1, 0.36, PAL.skyTop], [0.36, 0.46, 0.0, 0.36, 0.1, 0.38, gruen]];
-  for (const [x, y, z, w, h, d, c] of stapel) F.rbox(x, y - 0.01, z, w, h, d, 0.045, c);
+  for (const [x, y, z, w, h, d, c] of stapel) if (lod) F.box(x, y - 0.01, z, w, h, d, c); else F.rbox(x, y - 0.01, z, w, h, d, 0.045, c);
   for (const [x, k, c] of [[-0.24, 0.3, lila], [0.12, -0.2, PAL.orange]]) b.xf([x, 0.36, 0.36], [0, k, 0], 1, () => {
     // Socke hängt über den Rand
     F.rbox(0, 0, 0.0, 0.1, 0.05, 0.16, 0.02, c);
@@ -1127,7 +1136,7 @@ function handtuchkoffer(b) {
   // loser Zipfel mit Fransen
   vier(F, [-0.25, hy + 0.02, hz + 0.147], [0.25, hy + 0.02, hz + 0.147], [0.25, hy - 0.3, hz + 0.2], [-0.25, hy - 0.3, hz + 0.2], PAL.blossom[0]);
   vier(F, [-0.25, hy - 0.2, hz + 0.189], [0.25, hy - 0.2, hz + 0.189], [0.25, hy - 0.25, hz + 0.197], [-0.25, hy - 0.25, hz + 0.197], weiss);
-  for (let i = 0; i < (lod ? 5 : 11); i++) { const x = -0.24 + (0.48 * i) / (lod ? 4 : 10); F.rod([x, hy - 0.295, hz + 0.2], [x, hy - 0.35, hz + 0.205], 0.009, weiss, { seg: 4, caps: true }); }
+  for (let i = 0; i < (lod ? 0 : 11); i++) { const x = -0.24 + (0.48 * i) / 10; F.rod([x, hy - 0.295, hz + 0.2], [x, hy - 0.35, hz + 0.205], 0.009, weiss, { seg: 4, caps: true }); }
   // Greifer an seiner Brücke
   for (const s of [-1, 1]) F.rod([s * 0.72, 0, -0.36], [s * 0.72, 1.72, -0.36], 0.032, rot, { seg: 6, caps: true });
   F.rod([-0.75, 1.7, -0.36], [0.75, 1.7, -0.36], 0.036, rot, { seg: 6, caps: true });
@@ -1139,10 +1148,10 @@ function handtuchkoffer(b) {
     rohr(F, [[u * 0.5, 1.22, hz + v * 0.07], [u, 1.16, hz + v * 0.19], [u, 1.0, hz + v * 0.2], [u, 0.85, hz + v * 0.155], [u, 0.79, hz + v * 0.09]], 0.017, chrom, 5);
     F.ball(u, 1.16, hz + v * 0.19, 0.028, tinte, klein);
   }
-  return { w: 1.64, d: 1.1, h: 1.78, fleck: [1.5, 1.0] };
+  return { w: 1.62, d: 1.06, h: 1.76, fleck: [1.5, 1.0] };
 }
 
 export const ortsstueckeUebersee = {
   zweiteddys, keksbecher, einzelkugel, kapselstuhl, magnetmemory, taktente, muenzblech, regierakete, glasschwein, stuhlarche, melonendieb,
-  fallturm, axolotl, magneto, birnenbaum, vierhaeuser, ballkanone, salamischachtel, verbotstafel, seilschildkroete, bohrloecher, handtuchkoffer,
+  garnelencocktail, axolotl, magneto, birnenbaum, vierhaeuser, ballkanone, salamischachtel, verbotstafel, seilschildkroete, bohrloecher, handtuchkoffer,
 };

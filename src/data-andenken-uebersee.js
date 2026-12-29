@@ -23,8 +23,8 @@ export const ANDENKEN_UEBERSEE = {
   Vatikanstadt: { name: 'stuhlarche', satz: 'So viele Stühle auf dem Petersplatz! Adam tippte auf eine Lieferung für die Arche Noah 🪑' },
   // belegt: zWC9g-Ydcto (Barcelona 29.08.2025) 20:11 bis 20:32
   Barcelona: { name: 'melonendieb', satz: 'Frühstück in Barcelona, und am Nachbartisch verschwindet die Melone: „Der frisst unsere Früchte“ 🍉' },
-  // belegt: 3xxKHPAClqY (Kissimmee und Lake Buena Vista 26.01.2024) 4:49 bis 4:58
-  Kissimmee: { name: 'fallturm', satz: '„Der größte Freefall Tower der Welt“, erzählen die Kinder in Kissimmee. Na ja, schaut selbst 🎢' },
+  // belegt: 3xxKHPAClqY (Kissimmee und Lake Buena Vista 26.01.2024) 0:50 bis 1:09
+  Kissimmee: { name: 'garnelencocktail', satz: 'Shrimp-Cocktail in Kissimmee, und Adam rätselt: Schlürft man den jetzt mit dem Strohhalm? 🦐' },
   // belegt: 3xxKHPAClqY (Kissimmee und Lake Buena Vista 26.01.2024) 14:53 bis 18:22
   'Lake Buena Vista': { name: 'axolotl', satz: 'Axel, das Axolotl aus Lake Buena Vista, wurde beim Stopfen so rund, dass das Kleid nicht zuging 🧵' },
   // belegt: j_mqexUfTEM (Valencia 14.06.2018) 8:39 bis 8:58
