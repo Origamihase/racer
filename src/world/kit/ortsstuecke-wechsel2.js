@@ -285,7 +285,7 @@ function nuggetauto(b) {
   // Ketchup und Mechaniker-Maus
   F.lathe(-0.62, 0.044, 0.28, [[0.1, 0], [0.12, 0.05], [0.112, 0.055], [0.095, 0.03], [0, 0.03]], weiss, { seg: lod ? 8 : 18 });
   F.ball(-0.62, 0.075, 0.28, 0.095, rot, { ...rund, sy: 0.2 });
-  b.organisch(() => b.xf([0.26, 0.046, 0.33], [0, -0.75, 0], 0.62, () => {
+  b.organisch(() => b.xf([0.17, 0.046, 0.43], [0, -0.6, 0], 0.62, () => {
     rumpf(b, PAL.concrete, { hell: weiss, ws: 13 });
     b.xf([0, 0.5, 0.03], [0, 0, 0], 1, () => {
       kopf(b, PAL.concrete, { hell: weiss, ohr: 'rund', ws: 14 });

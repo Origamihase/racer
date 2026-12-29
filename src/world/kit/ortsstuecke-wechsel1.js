@@ -285,7 +285,7 @@ function kissenfenster(b) {
     F.rbox(0, 0, 0, 0.3, 0.225, 0.02, 0.018, tinte, { bottom: true });
     L.rbox(0, 0.014, 0.0095, 0.27, 0.197, 0.004, 0.01, PAL.signBlue, { flat: true, k: 0.75 });
     for (const [x, h, w] of [[-0.1, 0.07, 0.04], [-0.055, 0.115, 0.035], [-0.015, 0.085, 0.04], [0.03, 0.135, 0.035], [0.072, 0.065, 0.04], [0.108, 0.1, 0.026]]) L.box(x, 0.02, 0.0145, w, h, 0.003, senf, { flat: true, k: 0.9 });
-    L.ball(-0.112, 0.19, 0.0145, 0.009, rot, klein);
+    L.ball(0.108, 0.186, 0.0145, 0.011, rot, klein);
   });
   // vorn das Pflaster mit Blumentopf und Katze, die auch lieber mitschaut
   F.rbox(0, 0, 0.24, 1.62, 0.05, 0.56, 0.02, PAL.cobble);
