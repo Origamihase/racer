@@ -772,6 +772,7 @@ export class UI {
     this.wertung(null);
     this.automatentafel.reset();
     this.kauftafel.reset();
+    this.hud.classList.remove('kauf-satz');
     this.photoEl.classList.add('hidden');
     this.hintEl.classList.add('hidden');
     // Funkloch-Anzeige samt „● LIVE“-Schild zurück (eine Fahrt kann mitten im Funkloch enden)
@@ -913,6 +914,15 @@ export class UI {
     if (this.notices.length) this.notices = this.notices.filter((n) => urgent(n) || n.wait < (n.frist || NOTICE.stale) || ((n.gone = true), false));
     const n = this.notice;
     if (!n) return;
+    // Hochkant nimmt der Untertitel im Kaufmenü kurz den Platz der Hinweise ein.
+    // Lesezeit zählt nur sichtbar, Fristen laufen auch am Tresen weiter.
+    if (this.hud.classList.contains('kauf-satz')) {
+      if (n.frist && !urgent(n)) {
+        n.wait += dt;
+        if (n.wait + n.age >= n.frist) n.drop();
+      }
+      return;
+    }
     n.age += dt;
     if (n.age < standzeit(n, this.notices[0])) return;
     this.nextNotice(n);
@@ -1403,7 +1413,14 @@ export class UI {
     if (this.rahmenList.length && (this.rahmenFreiT -= dt) <= 0) this.rahmenFrei();
     this.tickRad(dt, g);
     this.automatentafel.update(g?.kaugummi?.tafel() ?? null);
-    this.kauftafel.update(g?.markt?.tafel() ?? null);
+    const kauf = g?.markt?.tafel() ?? null;
+    this.kauftafel.update(kauf);
+    // Am Tresen liegen die Waren unmittelbar über der Tafel. Erlebnisse (eigene Texte) haben keine Auslage.
+    const oben = !!kauf && !kauf.texte && this.lines.length > 0 && this.hud.classList.contains('tafel-streifen');
+    if (oben !== this.hud.classList.contains('kauf-satz')) {
+      this.hud.classList.toggle('kauf-satz', oben);
+      this.layout(); // Das Infofeld rückt mit, seine Unterkante bestimmt den Platz des Satzes.
+    }
 
     // Die Uhr der Reise neben LIVE: dieselbe wie auf dem Mittelbildschirm (Game.clock) – an ihr hängen die Ankunftszeit und „Sendezeit … (bis … Uhr)“ am Ende. Sie springt in jedem Bild
     // mit um, nicht erst mit den übrigen Zahlen: Auf geraffter Straße läuft sie schnell, und zwei Uhren, die eine
