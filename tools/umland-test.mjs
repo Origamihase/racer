@@ -53,6 +53,31 @@ for (let w = -90; w <= 90; w += 1) ok(kamm(w) > 0, `Bei ${w}° sieht man über d
 for (let u = LAND.u0; u < LAND.riegel; u += 7) for (let x = -LAND.waldrand; x <= LAND.waldrand; x += 4) ok(hoehe(x, u) < 0.001, `Bei (${x}, ${u}) steigt der Boden neben der Straße (${hoehe(x, u).toFixed(2)} m)`);
 for (let u = LAND.u0; u < ORT.ende; u += 7) for (let x = -ORT.breit; x <= ORT.breit; x += 6) ok(hoehe(x, u) < 1, `Bei (${x}, ${u}) steht der Ort am Hang (${hoehe(x, u).toFixed(2)} m)`);
 
+/** Höhe des gebauten Netzes senkrecht unter (x, u), null: kein Dreieck. */
+function bodenVon({ attributes: { position: P }, index: { array: I } }) {
+  const kasten = new Map();
+  const nr = (x, u) => Math.floor(x / 20) * 1000 + Math.floor(u / 20);
+  for (let i = 0; i < I.length; i += 3) {
+    const e = [0, 1, 2].map((k) => [P.getX(I[i + k]), -P.getZ(I[i + k]), P.getY(I[i + k])]);
+    const [xs, us] = [0, 1].map((a) => e.map((q) => q[a]));
+    for (let x = Math.floor(Math.min(...xs) / 20); x <= Math.floor(Math.max(...xs) / 20); x++) for (let u = Math.floor(Math.min(...us) / 20); u <= Math.floor(Math.max(...us) / 20); u++) {
+      const n = x * 1000 + u;
+      if (!kasten.has(n)) kasten.set(n, []);
+      kasten.get(n).push(e);
+    }
+  }
+  return (x, u) => {
+    let hoch = null;
+    for (const [[x0, u0, y0], [x1, u1, y1], [x2, u2, y2]] of kasten.get(nr(x, u)) ?? []) {
+      const n = (x1 - x0) * (u2 - u0) - (x2 - x0) * (u1 - u0);
+      const a = ((x - x0) * (u2 - u0) - (x2 - x0) * (u - u0)) / n;
+      const b = ((x1 - x0) * (u - u0) - (x - x0) * (u1 - u0)) / n;
+      if (a > -1e-6 && b > -1e-6 && a + b < 1 + 1e-6) hoch = Math.max(hoch ?? -Infinity, y0 + a * (y1 - y0) + b * (y2 - y0));
+    }
+    return hoch;
+  };
+}
+
 // --- 2. bis 5. Mehrere Fahrten ----------------------------------------------------------------------------------------------------------------
 new PropSet(new Group()).fill([[]], 0); // (die Bäume der Strecke gibt es im Spiel dann schon)
 const wo = places.findIndex((p) => p.name === 'Warstein');
@@ -104,10 +129,16 @@ for (const [monat, tag] of [[0, 20], [4, 5], [6, 10], [9, 20], [10, 25]]) {
       ok(!drin && e.every(([d, s]) => Math.hypot(d - x, s - u) > breit / 2), `${was}: Ein Haus steht auf einer Straße, bei (${x.toFixed(0)}, ${u.toFixed(0)})`);
     }
   }
-  // alles auf dem Boden (Bäume ein wenig darin), nichts auf der Hauptstraße
+  // nichts auf der Hauptstraße
+  for (const [f, x, u] of [...U.dinge, ...U.wald]) ok(Math.abs(x) > 34 || u > LAND.riegel, `${was}: ${f} steht an der Hauptstraße, bei (${x.toFixed(0)}, ${u.toFixed(0)})`);
+  // Alles auf dem Boden, und zwar auf dem gebauten Netz, nicht auf der gerechneten Höhe: Am äußeren Rand hingen Bäume neben dem Boden in der
+  // Luft (Codex, 29.12.2026), und am steilen Hang steckten andere bis zu drei Meter darin
+  const boden = bodenVon(L.group.getObjectByName('Felder und Hügel').geometry);
   for (const [f, x, u, y] of [...U.dinge, ...U.wald]) {
-    ok(Math.abs(y - hoehe(x, u)) < 0.51 && y <= hoehe(x, u), `${was}: ${f} schwebt bei (${x.toFixed(0)}, ${u.toFixed(0)})`);
-    ok(Math.abs(x) > 34 || u > LAND.riegel, `${was}: ${f} steht an der Hauptstraße, bei (${x.toFixed(0)}, ${u.toFixed(0)})`);
+    if (Math.abs(x) < LAND.innen + 30 && u > ORT.ende - 10 && u < LAND.riegel) continue; // (der Boden der Strecke)
+    const b = boden(x, u);
+    ok(b !== null, `${was}: Unter ${f} ist kein Boden, bei (${x.toFixed(0)}, ${u.toFixed(0)})`);
+    ok(b === null || (y - b < 0.06 && b - y < 1.8), `${was}: ${f} steht ${(y - b).toFixed(2)} m über dem gebauten Boden, bei (${x.toFixed(0)}, ${u.toFixed(0)})`);
   }
   // Grenzen: gemessen am 29.12.2026 bis 7000 Pflanzen und Häuser, dabei höchstens 2,3 Mio. Dreiecke im Bild (Cockpit: bis 3 Mio.)
   ok(U.dinge.length + U.wald.length < 8600, `${was}: ${U.dinge.length + U.wald.length} Bäume und Häuser`);

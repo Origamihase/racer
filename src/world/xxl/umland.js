@@ -8,7 +8,7 @@ import { LAYER, feldSchnee } from './ground.js';
 import { FAR_LAYER } from '../farshadow.js';
 import { PROP, PropSet } from './forest.js';
 import { pflanzGeo } from './pflanzen.js';
-import { AUGE, LAND, hoehe, umlandPlanRaten } from './umland-plan.js';
+import { AUGE, hoehe, umlandPlanRaten } from './umland-plan.js';
 import { ohneWurf } from '../../util.js';
 
 const srgb = new THREE.Color();
@@ -62,19 +62,17 @@ export function* umlandRaten(plan, kalender) {
 
   // --- Wiesen, Felder, Hügel -------------------------------------------------------------------------------------------------------------------
   const feld = netz();
-  const { zelle } = LAND;
   for (const [nr, s] of U.schlaege.entries()) {
     if (nr % 3 === 2) yield;
     const v = streifen(s.muster);
-    const [nx, nu] = [Math.round((s.p1 - s.p0) / zelle), Math.round((s.q1 - s.q0) / zelle)];
-    const [dp, dq] = [(s.p1 - s.p0) / nx, (s.q1 - s.q0) / nu];
+    const { nx, nu, ecken } = s.netz;
     const E = [];
-    for (let j = 0; j <= nu; j++) for (let i = 0; i <= nx; i++) {
-      const [p, q] = [s.p0 + i * dp, s.q0 + j * dq];
-      const [x, u] = U.lage(s.seite, p, q);
+    for (const [ecke, [x, u, h]] of ecken.entries()) {
+      const [i, j] = [ecke % (nx + 1), Math.floor(ecke / (nx + 1))];
+      const [p, q] = [s.p0 + ((s.p1 - s.p0) * i) / nx, s.q0 + ((s.q1 - s.q0) * j) / nu];
       const w = s.wolken * fleck(x, u);
       const [r, g, b] = s.rgb;
-      E.push(feld.ecke([x, hoehe(x, u) + HOCH, -u], normale(x, u), linear([r * (1 + 1.1 * w), g * (1 + 0.6 * w), b * (1 - 0.2 * w)]), (s.laengs ? p : q) / s.reihe, v));
+      E.push(feld.ecke([x, h + HOCH, -u], normale(x, u), linear([r * (1 + 1.1 * w), g * (1 + 0.6 * w), b * (1 - 0.2 * w)]), (s.laengs ? p : q) / s.reihe, v));
     }
     const k = nx + 1;
     for (let j = 0; j < nu; j++) for (let i = 0; i < nx; i++) {

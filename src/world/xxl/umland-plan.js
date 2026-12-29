@@ -7,7 +7,7 @@
 // Rein rechnerisch, läuft auch unter Node (tools/umland-test.mjs). Gerechnet wird im Rahmen des Orts: x quer (rechts der Straße positiv), u
 // Meter die Straße entlang. Der Korb steigt bei AUGE auf, die Kameras schauen in Fahrtrichtung (+u): Gebaut ist nur, was sie sehen.
 import { mulberry32 } from '../../util.js';
-import { ART, auswahl, garten, straeucher, waldAmTag } from './bestand.js';
+import { auswahl, garten, straeucher, waldAmTag } from './bestand.js';
 import { PUTZ, dorfVon, grundriss, lueckeZu, mass } from './dorf.js';
 import { CROPS, bestandVon, crop, ton } from './flur.js';
 import { waehle } from './gegend.js';
@@ -67,6 +67,28 @@ export function hoehe(x, u) {
 function lage(seite, p, q) {
   const a = 15 * weich((p - 90) / 90);
   return [seite * (p + a * (2 * rausch(q / 85, p / 160 + 11, seite + 5) - 1)), q + a * (2 * rausch(p / 85, q / 160 + 23, seite + 8) - 1)];
+}
+
+/** Am äußeren Rand hört der Boden auf: Dort steht nichts, sonst hinge es daneben in der Luft. */
+const amEnde = (p, q) => p > LAND.aussen - 4 || q < LAND.u0 + 4 || q > LAND.u1 - 4;
+/** Das Netz eines Schlags, alle LAND.zelle Meter eine Ecke: { nx, nu, ecken: [[x, u, Höhe], …] }. Genau so wird er gebaut (umland.js). */
+function raster({ seite, p0, q0, p1, q1 }) {
+  const [nx, nu] = [Math.round((p1 - p0) / LAND.zelle), Math.round((q1 - q0) / LAND.zelle)];
+  const ecken = [];
+  for (let j = 0; j <= nu; j++) for (let i = 0; i <= nx; i++) {
+    const [p, q] = [p0 + ((p1 - p0) * i) / nx, q0 + ((q1 - q0) * j) / nu];
+    const [x, u] = lage(seite, p, q);
+    ecken.push([x, u, hoehe(x, u)]);
+  }
+  return { nx, nu, ecken };
+}
+/** Höhe des gebauten Bodens an der Stelle (p, q) eines Schlags: Am steilen Hang liegen zwischen zwei Ecken leicht zwei Meter bis zu hoehe. */
+function gebaut({ p0, q0, p1, q1, netz: { nx, nu, ecken } }, p, q) {
+  const [f, g] = [klemme(((p - p0) / (p1 - p0)) * nx, 0, nx), klemme(((q - q0) / (q1 - q0)) * nu, 0, nu)];
+  const [i, j] = [Math.min(nx - 1, Math.floor(f)), Math.min(nu - 1, Math.floor(g))];
+  const h = (a, b) => ecken[(j + b) * (nx + 1) + i + a][2];
+  const [t, r] = [f - i, g - j];
+  return t > r ? h(0, 0) + t * (h(1, 0) - h(0, 0)) + r * (h(1, 1) - h(1, 0)) : h(0, 0) + r * (h(0, 1) - h(0, 0)) + t * (h(1, 1) - h(0, 1));
 }
 
 /** Zerlegt das Land einer Seite in Schläge: Rechtecke im Netz, mal lang und schmal, mal fast quadratisch. */
@@ -191,7 +213,7 @@ const drehZu = (fx, fu) => Math.atan2(-fu, -fx);
 
 /**
  * Der ganze Plan. belegt: Grundrisse [x, u, Radius] der Häuser und Bäume, die der Ort selbst schon hat. Ergebnis: { schlaege: [{ …, art, muster,
- * rgb, … }], lage, linien: [{ L, breit, rgb }], dinge: [[Form (forest.js PROP), x, u, y, breit, hoch, tief, Drehung, Farbe]], wald: ebenso, bauten: [Grundriss] }.
+ * rgb, netz, … }], linien: [{ L, breit, rgb }], dinge: [[Form (forest.js PROP), x, u, y, breit, hoch, tief, Drehung, Farbe]], wald: ebenso, bauten: [Grundriss] }.
  */
 export function umlandPlan(kalender = null, belegt = []) {
   const gen = umlandPlanRaten(kalender, belegt);
@@ -253,10 +275,10 @@ export function* umlandPlanRaten(kalender = null, belegt = []) {
   };
   const kirche = stelle(KIRCHE.name, KIRCHE.x, KIRCHE.u, drehZu(...KIRCHE.zu), { strasse: 0 });
   if (kirche) bauten.push(grundriss(KIRCHE.x, KIRCHE.u, 40, 24, drehZu(...KIRCHE.zu))); // (der Kirchhof bleibt frei)
-  const baum = (liste, arten, x, u, k, tiefer = 0) => {
+  const baum = (liste, arten, x, u, k, y = hoehe(x, u)) => {
     const [art, farbe, form] = auswahl(arten, rnd, g);
     const m = Math.min(k, art.max);
-    liste.push([form, x, u, hoehe(x, u) - tiefer, m * art.b, m * art.h * (0.92 + rnd() * 0.2), m * art.b, rnd() * 6.3, farbe]);
+    liste.push([form, x, u, y, m * art.b, m * art.h * (0.92 + rnd() * 0.2), m * art.b, rnd() * 6.3, farbe]);
   };
   for (const [dx, du] of [[-15, -9], [-17, 6], [12, 14], [19, 3], [4, -15], [-6, 15]]) baum(dinge, { linde: 3, ahorn: 1 }, KIRCHE.x + dx, KIRCHE.u + du, 1 + rnd() * 0.35);
 
@@ -357,7 +379,11 @@ export function* umlandPlanRaten(kalender = null, belegt = []) {
   // --- Felder, Wiesen, Wald -----------------------------------------------------------------------------------------------------------------------
   yield;
   rnd = mulberry32(KEIM);
-  const felder = [-1, 1].flatMap((seite) => schlaege(rnd, seite)).map((s) => ({ ...s, ...nutzung(s, rnd, kalender) }));
+  const felder = [];
+  for (const [i, s] of [-1, 1].flatMap((seite) => schlaege(rnd, seite)).entries()) {
+    if (i % 6 === 0) yield;
+    felder.push({ ...s, ...nutzung(s, rnd, kalender), netz: raster(s) });
+  }
   const [bx, bu] = [Math.sin, Math.cos];
   for (const [i, s] of felder.entries()) {
     if (i % 3 === 0) yield;
@@ -367,9 +393,11 @@ export function* umlandPlanRaten(kalender = null, belegt = []) {
       const reihen = s.wald === 'christbaeume';
       for (let p = s.p0 + a / 2; p < s.p1; p += a) for (let q = s.q0 + a / 2 + (reihen ? 0 : ((Math.round(p / a) % 2) * a) / 2); q < s.q1; q += a) {
         const st = reihen ? 0.15 : 0.55;
-        const [x, u] = lage(s.seite, p + (rnd() - 0.5) * a * st, q + (rnd() - 0.5) * a * st);
+        const [pp, qq] = [p + (rnd() - 0.5) * a * st, q + (rnd() - 0.5) * a * st];
+        if (amEnde(pp, qq)) continue;
+        const [x, u] = lage(s.seite, pp, qq);
         if (zurStrasse(x, u) < 2.5) continue;
-        baum(wald, arten, x, u, zwischen(k), 0.5);
+        baum(wald, arten, x, u, zwischen(k), gebaut(s, pp, qq) - 0.8);
       }
       continue;
     }
@@ -380,10 +408,12 @@ export function* umlandPlanRaten(kalender = null, belegt = []) {
       if (was > 0.72) continue;
       const l = Math.hypot(p1 - p0, q1 - q0);
       for (let t = 1.5; t < l; t += was < 0.42 ? 2.6 : 9 + rnd() * 5) {
-        const [x, u] = lage(s.seite, p0 + ((p1 - p0) * t) / l + (rnd() - 0.5), q0 + ((q1 - q0) * t) / l + (rnd() - 0.5));
+        const [p, q] = [p0 + ((p1 - p0) * t) / l + (rnd() - 0.5), q0 + ((q1 - q0) * t) / l + (rnd() - 0.5)];
+        if (amEnde(p, q)) continue;
+        const [x, u] = lage(s.seite, p, q);
         if (Math.abs(x) < LAND.waldrand || zurStrasse(x, u) < 1.5) continue;
-        if (was < 0.42 && rnd() < 0.88) baum(wald, straeucher(g), x, u, 1.05 + rnd() * 0.5);
-        else baum(wald, g.frei, x, u, 1 + rnd() * 0.6);
+        if (was < 0.42 && rnd() < 0.88) baum(wald, straeucher(g), x, u, 1.05 + rnd() * 0.5, gebaut(s, p, q) - 0.15);
+        else baum(wald, g.frei, x, u, 1 + rnd() * 0.6, gebaut(s, p, q) - 0.4);
       }
     }
     // auf der Weide Kühe und einzelne Bäume
@@ -396,14 +426,16 @@ export function* umlandPlanRaten(kalender = null, belegt = []) {
     }
     if (s.art === 'wiese' && rnd() < 0.7) for (let k = 0; k < 3; k++) {
       const [x, u] = [mitte[0] + 22 * bx(k * 2.4) * rnd(), mitte[1] + 22 * bu(k * 2.4) * rnd()];
-      if (zurStrasse(x, u) > 4) baum(wald, g.frei, x, u, 1.3 + rnd() * 0.5);
+      if (zurStrasse(x, u) > 4) baum(wald, g.frei, x, u, 1.3 + rnd() * 0.5, hoehe(x, u) - 0.3);
     }
   }
   // Allee an den Landstraßen
   for (const s of wege) if (s.allee) for (let i = 3; i < s.L.length; i += 2) for (const seite of [-1, 1]) {
     const [x, u, tx, tu] = s.L[i];
     const v = seite * (s.breit / 2 + 3.4);
-    if (rnd() < 0.8 && hoehe(x, u) < 14) baum(wald, { [g.allee[0]]: 1 }, x + tu * v, u - tx * v, 1 + rnd() * 0.25);
+    if (rnd() < 0.8 && hoehe(x, u) < 14) baum(wald, { [g.allee[0]]: 1 }, x + tu * v, u - tx * v, 1 + rnd() * 0.25, hoehe(x + tu * v, u - tx * v) - 0.3);
   }
-  return { schlaege: felder, lage, linien, dinge, wald, bauten, arten: ART };
+  // (hinter dem Korb, wo das Land aufhört, steht nichts daneben in der Luft; sein Rand schwankt dort wie die Grenzen der Felder, lage)
+  const hatBoden = (x, u) => u > LAND.u0 + 3 + 15 * weich((Math.abs(x) - 80) / 90);
+  return { schlaege: felder, linien, dinge: dinge.filter(([, x, u]) => hatBoden(x, u)), wald, bauten: bauten.filter(({ d, s }) => hatBoden(d, s)) };
 }
