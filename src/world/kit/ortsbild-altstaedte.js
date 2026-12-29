@@ -187,7 +187,7 @@ export const castelloMailand = klinker(quader(bauwerk(46, 13.4, 33.1, b => {
     F.frust(0, 16.4, 0, 5.72, 5.72, 5.42, 5.42, 3.75, rot, { skip: 'tb' });
     F.box(0, 20.5, 0, 5.9, 0.95, 5.9, rot, { skip: 't', bottom: true });
     wand(2.71, () => kragbogen(b, 5.42, 8, 19.85, 0.72, 0.23, rot, schatten));
-    b.dach(() => F.box(0, 21.1, 0, 5.4, 0.08, 5.4, dach, { skip: 'b' }));
+    b.dach(() => F.box(0, 21.1, 0, 5.8, 0.08, 5.8, dach, { skip: 'b' }));
     // Zinnen mit eingeschnittener Spitze
     wand(2.95, () => {
       F.box(0, 21.45, -0.17, 5.9, 0.02, 0.34, rot, { skip: 'b' });
