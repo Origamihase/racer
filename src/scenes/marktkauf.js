@@ -305,7 +305,7 @@ export function mkStop() {
   if (r.karte) r.karte.visible = false;
   if (r.licht) r.licht.material.color.setHex(0xffad37);
   for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = null;
-  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, tiefe: 0, breit: 0, da: false, sp: 1 });
+  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], ruht: 0, versatz: 0, tiefe: 0, breit: 0, da: false, sp: 1 });
   m.tesla.adam.root.visible = true;
 }
 
