@@ -233,7 +233,7 @@ export const REAL = {
   Mailand: { name: 'Fontana del Castello', kinds: ['fountainBowls'], fig: null, stone: 'basalt', extra: 'castello', stoff: 'Marmor' },
   Nizza: { name: 'Fontaine du Soleil', kinds: ['fountainMarket'], fig: 'apollo', stone: 'weiss', mat: 'stein', extra: 'saeule' },
   Montpellier: { name: 'Les Trois Grâces', kinds: ['fountainMarket'], fig: 'grazie', stone: 'travertin', mat: 'stein', extra: 'graces' },
-  'San Francisco': { name: 'Vaillancourt Fountain', kinds: ['fountainPond'], fig: null, stone: 'sand', extra: 'original', stoff: 'Beton' },
+  'San Francisco': { name: 'Vaillancourt Fountain', kinds: ['fountainRing'], fig: null, stone: 'rot', extra: 'original', stoff: 'Beton' },
   Houston: { name: 'Waterwall', kinds: ['fountainCascade'], fig: null, stone: 'weiss', extra: 'wand' },
   'Fort Worth': { name: 'Active Pool', kinds: ['fountainCascade'], fig: null, stone: 'grau', extra: 'stufen' },
   Portland: { name: 'Keller Fountain', kinds: ['fountainCascade'], fig: null, stone: 'sand', extra: 'original', stoff: 'Beton' },
