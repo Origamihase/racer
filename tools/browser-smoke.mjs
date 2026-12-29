@@ -475,7 +475,10 @@ try {
   const kasten = await page.textContent('.errbox');
   pruefe(/Bild: Probe/.test(kasten) && /Stand /.test(kasten), `Fehlerkasten: ${kasten}`);
   const k2 = await lies();
-  await faehrt(k2.km + 3, 'nach dem Fehler fährt der Wagen nicht weiter');
+  // Seit der ersten Messung rollt der Wagen aus. Für die drei Meter erneut Strom geben.
+  await page.keyboard.down('ArrowUp');
+  await faehrt(k2.km + 3, `nach dem Fehler fährt der Wagen nicht weiter, er stand bei ${k2.km.toFixed(1)} m`);
+  await page.keyboard.up('ArrowUp');
   // Nur die absichtliche Meldung von reportError darf in der Liste stehen, kein zweiter Fehler.
   pruefe(fehler.length === 1 && fehler[0].split('\n')[0] === 'Konsole: [Bild] Error: Probe', 'Erwartet wurde nur der absichtliche Bildfehler');
   fehler.pop();
