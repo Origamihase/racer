@@ -15,7 +15,7 @@ const { STREET, aabb } = await import('../src/world/kit/layout.js');
 const stadt = new Towns(new THREE.Group());
 const K = stadt.kit;
 const namen = new Set(Object.values(ANDENKEN).map((a) => a.name));
-assert.equal(namen.size, 14);
+assert.equal(namen.size, 26);
 const funde = (ort) => ort.plan.items.filter((i) => namen.has(i.name));
 const fehler = [];
 for (const [ort, { name, satz }] of Object.entries(ANDENKEN)) {

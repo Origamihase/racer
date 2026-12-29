@@ -44,6 +44,19 @@ Die [Stücke am Platz](../src/data-andenken.js) sieht man bei der ersten Durchfa
 | [103](../backrooms/wissensarchiv/youtube/befunde/paket-103.md) | vollständig, 2 Videos und Videoabschnitte | 2 | Vorgemerkt für Hannover |
 | [104](../backrooms/wissensarchiv/youtube/befunde/paket-104.md) | vollständig, 2 Videos und Videoabschnitte | 1 | Vorgemerkt für Hamburg |
 | [105](../backrooms/wissensarchiv/youtube/befunde/paket-105.md) | vollständig, 2 Videos und Videoabschnitte | 3 | Vorgemerkt für Hamburg und Braunschweig |
+| [106](../backrooms/wissensarchiv/youtube/befunde/paket-106.md) | vollständig | 1 | Käse unter dem Tischbein in Wilhelmshaven |
+| [111](../backrooms/wissensarchiv/youtube/befunde/paket-111.md) | bis 54:01 vollständig | 1 | Das Mastschwein auf der Bank in Berchtesgaden |
+| [114](../backrooms/wissensarchiv/youtube/befunde/paket-114.md) | gekürzt durchgesehen | 1 | Der mobile Brunnen in Danzig |
+| [115](../backrooms/wissensarchiv/youtube/befunde/paket-115.md) | gekürzt durchgesehen | 2 | Die Inlineskates am Brunnen in Lahnstein. Das Taschentuch im Sturm in Clausthal-Zellerfeld |
+| [116](../backrooms/wissensarchiv/youtube/befunde/paket-116.md) | gekürzt durchgesehen | 1 | Die Waage beim Wettessen in Saarbrücken |
+| [117](../backrooms/wissensarchiv/youtube/befunde/paket-117.md) | gekürzt durchgesehen | 1 | Der Strandkorb in Bielefeld |
+| [118](../backrooms/wissensarchiv/youtube/befunde/paket-118.md) | gekürzt durchgesehen | 1 | Die Box im Rucksack in London |
+| [119](../backrooms/wissensarchiv/youtube/befunde/paket-119.md) | gekürzt durchgesehen | 1 | 3,5 Sekunden auf der Kette in Ingolstadt |
+| [120](../backrooms/wissensarchiv/youtube/befunde/paket-120.md) | gekürzt durchgesehen | 1 | Konfetti als Aufsteller in Potsdam |
+| [121](../backrooms/wissensarchiv/youtube/befunde/paket-121.md) | gekürzt durchgesehen | 1 | Die halb nasse Hose in Magdeburg |
+| [130](../backrooms/wissensarchiv/youtube/befunde/paket-130.md) | gekürzt durchgesehen | 1 | Der Standort zum Abziehen in Kapstadt |
+
+**Ab Paket 106 kürzer gelesen (29.12.2026, Claude).** Vollständig gelesen sind 106 bis 108 und 110, die übrigen bis 132 nur in gekürzten Zeilen und nur für Orte, die noch kein Fundstück hatten. In der Tabelle stehen deshalb nur Pakete mit einem gebauten Stück. Wer dort noch einmal ganz liest, findet sicher mehr. Jede Stelle der zwölf neuen Stücke ist mit der Abschrift der Tonspur verglichen. Offen sind die Pakete 133 bis 154.
 
 ## Paket 70
 
@@ -372,6 +385,21 @@ Das erste Gericht mit Sushi, Trauben und vier Pommes steht schon im [Chat](../sr
 - **Braunschweig, 24. August 2017, [2:43:35](https://youtu.be/puFlEtgZFv4?t=9815).** Auf der Oker dient das Kreiselspiel als Trinkgeldhalter. Ein grüner [Kreisel vom Floß](https://youtu.be/puFlEtgZFv4?t=8673) könnte auf dem Tresen beim Bootsverleih liegen, mit aufgereihten Münzen am Rand.
 
 Das Trinkgeld für die Floßfahrt ist schon im [Ortschat](../src/data-orte-chat.js).
+
+## Pakete 106 bis 132
+
+- **Wilhelmshaven, 07.09.2017, [38:32](https://youtu.be/AFPJAWJTuzs?t=2312).** Ein Tisch in Wilhelmshaven wackelte, und Adam wollte „Käse drunter legen“. Im Spiel steckt die Käseecke unter dem kurzen Bein eines Bistrotischs.
+- **Berchtesgaden, 26.10.2017, [24:34](https://youtu.be/jn-wmgW15JA?t=1474).** In Berchtesgaden erklärte Adam eine kaputte Bank damit, dass er dort ein Mastschwein daraufgesetzt habe. Im Spiel sitzt es noch da.
+- **Danzig, 16.11.2017, [4:29](https://youtu.be/dEbgyKT-xbo?t=269).** Adam zeigte in Danzig ein Kinderspiel: An der Klorolle drehen, und mit Glück spritzt es. Der Chat nannte es einen mobilen Brunnen. Im Spiel spritzt es immer.
+- **Lahnstein, 30.11.2017, [3:58:27](https://youtu.be/Z273llf3ERk?t=14307).** In Lahnstein lagen Inlineskates am Brunnen. Adam freute sich für den Besitzer, dass „in Lahnstein nichts wegkommt“. Im Spiel stehen sie noch auf ihrem Stein.
+- **Clausthal-Zellerfeld, 07.12.2017, [14:14](https://youtu.be/qZpPanLJ5TY?t=854).** In Torfhaus genügte es, das Taschentuch kurz in die Luft zu halten. Aufgeklappt hat es der Wind. Im Spiel weht es aus der Schachtel.
+- **Saarbrücken, 04.01.2018, [3:44:22](https://youtu.be/uhSYD9Nwb7w?t=13462).** Beim Wettessen in Saarbrücken-Dudweiler stand eine Waage auf dem Tisch. Jemand griff zur Melone: „Zieh 2 Gramm ab“, und die Anzeige stand noch bei 1060. Im Spiel zeigt sie genau das an.
+- **Bielefeld, 15.02.2018, [11:03](https://youtu.be/R3Z_xuWR_9w?t=663).** „Das ist ein Strandkorb“, mitten in Bielefeld. Die Ausrede: Bei der Kulisse habe man nicht aufgepasst, die passenden Requisiten seien ausgegangen. Im Spiel hängt das Etikett aus dem Fundus noch daran.
+- **London, 08.03.2018, [50:33](https://youtu.be/u8sHNWmPoNY?t=3033).** In London hatte Adam zum ersten Mal den kleinen Bluetooth-Lautsprecher im Rucksack, voll aufgedreht. Im Spiel schaut die Box oben heraus.
+- **Ingolstadt, 15.03.2018, [1:13:01](https://youtu.be/iFPh4Q1aXaY?t=4381).** Adam und Walte balancierten in Ingolstadt auf einer Absperrkette. Mit „3,5 Sekunden“ war der letzte Versuch schlechter als der davor. Im Spiel ist die Stoppuhr dort stehen geblieben.
+- **Potsdam, 22.03.2018, [1:54:18](https://youtu.be/f1jqNVUH5Co?t=6858).** In Potsdam wurde das Konfetti mit einer Visitenkarte garniert, dann sei das kein Wegschmeißen: „Ein Aufsteller ist es.“ Im Spiel liegt der Haufen neben der Kanone.
+- **Magdeburg, 03.05.2018, [48:59](https://youtu.be/CcC1Kzms8r4?t=2939).** Nach dem Lauf durch den Brunnen in Magdeburg stellte Adam fest: „Irgendwie ist meine Hose halb nass.“ Im Spiel hängt sie auf der Leine und tropft.
+- **Kapstadt, 20.01.2018, [2:38:07](https://youtu.be/UpscqyLN138?t=9487).** Am Lageplan im Hafen von Kapstadt konnte man den Punkt für den eigenen Standort abziehen und anscheinend woanders hinkleben. Im Spiel steckt er im Meer.
 
 ## Welche Orte zusätzlich zu prüfen sind
 
