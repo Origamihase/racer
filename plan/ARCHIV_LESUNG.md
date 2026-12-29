@@ -44,6 +44,26 @@ Die [Stücke am Platz](../src/data-andenken.js) sieht man bei der ersten Durchfa
 | [103](../backrooms/wissensarchiv/youtube/befunde/paket-103.md) | vollständig, 2 Videos und Videoabschnitte | 2 | Vorgemerkt für Hannover |
 | [104](../backrooms/wissensarchiv/youtube/befunde/paket-104.md) | vollständig, 2 Videos und Videoabschnitte | 1 | Vorgemerkt für Hamburg |
 | [105](../backrooms/wissensarchiv/youtube/befunde/paket-105.md) | vollständig, 2 Videos und Videoabschnitte | 3 | Vorgemerkt für Hamburg und Braunschweig |
+| [106](../backrooms/wissensarchiv/youtube/befunde/paket-106.md) | vollständig | 1 | Käse unter dem Tischbein in Wilhelmshaven |
+| [111](../backrooms/wissensarchiv/youtube/befunde/paket-111.md) | bis 54:01 vollständig | 1 | Das Mastschwein auf der Bank in Berchtesgaden |
+| [114](../backrooms/wissensarchiv/youtube/befunde/paket-114.md) | gekürzt durchgesehen | 1 | Der mobile Brunnen in Danzig |
+| [115](../backrooms/wissensarchiv/youtube/befunde/paket-115.md) | gekürzt durchgesehen | 2 | Die Inlineskates am Brunnen in Lahnstein. Das Taschentuch im Sturm in Clausthal-Zellerfeld |
+| [116](../backrooms/wissensarchiv/youtube/befunde/paket-116.md) | gekürzt durchgesehen | 1 | Die Waage beim Wettessen in Saarbrücken |
+| [117](../backrooms/wissensarchiv/youtube/befunde/paket-117.md) | gekürzt durchgesehen | 1 | Der Strandkorb in Bielefeld |
+| [118](../backrooms/wissensarchiv/youtube/befunde/paket-118.md) | gekürzt durchgesehen | 1 | Die Box im Rucksack in London |
+| [119](../backrooms/wissensarchiv/youtube/befunde/paket-119.md) | gekürzt durchgesehen | 1 | 3,5 Sekunden auf der Kette in Ingolstadt |
+| [120](../backrooms/wissensarchiv/youtube/befunde/paket-120.md) | gekürzt durchgesehen | 1 | Konfetti als Aufsteller in Potsdam |
+| [121](../backrooms/wissensarchiv/youtube/befunde/paket-121.md) | gekürzt durchgesehen | 1 | Die halb nasse Hose in Magdeburg |
+| [125](../backrooms/wissensarchiv/youtube/befunde/paket-125.md) | gekürzt durchgesehen | 2 | Der Keks auf dem Eis in Koblenz. 30 oder 300 Zloty in Krakau |
+| [130](../backrooms/wissensarchiv/youtube/befunde/paket-130.md) | gekürzt durchgesehen | 1 | Der Standort zum Abziehen in Kapstadt |
+| [140](../backrooms/wissensarchiv/youtube/befunde/paket-140.md) | gekürzt durchgesehen | 1 | Die Ente im geschlossenen Laden in Bamberg |
+| [145](../backrooms/wissensarchiv/youtube/befunde/paket-145.md) | gekürzt durchgesehen | 1 | Der lange Minigolftunnel in Bad Kreuznach |
+| [146](../backrooms/wissensarchiv/youtube/befunde/paket-146.md) | gekürzt durchgesehen | 1 | Farbbeutel am Hotelfenster in Lüneburg |
+| [148](../backrooms/wissensarchiv/youtube/befunde/paket-148.md) | gekürzt durchgesehen | 1 | Das Schild mit der Aufschrift Schild in Weeze |
+| [153](../backrooms/wissensarchiv/youtube/befunde/paket-153.md) | gekürzt durchgesehen | 1 | Vier gewinnt mit Update in Dresden |
+| [154](../backrooms/wissensarchiv/youtube/befunde/paket-154.md) | gekürzt durchgesehen | 1 | Schiff oder Floß in Sinsheim-Reihen |
+
+**Ab Paket 106 kürzer gelesen (29.12.2026, Claude).** Vollständig gelesen sind 106 bis 108 und 110, die übrigen bis 154 nur in gekürzten Zeilen und nur für Orte, die noch kein Fundstück hatten. In der Tabelle stehen deshalb nur Pakete mit einem gebauten Stück. Wer dort noch einmal ganz liest, findet sicher mehr. Jede Stelle der 26 neuen Stücke ist mit der Abschrift der Tonspur verglichen. Beim Kinderfahrzeug in Soltau und beim Schild in Weeze stammt das Bild aus der Lesung, die Abschrift belegt nur den Wortwechsel.
 
 ## Paket 70
 
@@ -372,6 +392,40 @@ Das erste Gericht mit Sushi, Trauben und vier Pommes steht schon im [Chat](../sr
 - **Braunschweig, 24. August 2017, [2:43:35](https://youtu.be/puFlEtgZFv4?t=9815).** Auf der Oker dient das Kreiselspiel als Trinkgeldhalter. Ein grüner [Kreisel vom Floß](https://youtu.be/puFlEtgZFv4?t=8673) könnte auf dem Tresen beim Bootsverleih liegen, mit aufgereihten Münzen am Rand.
 
 Das Trinkgeld für die Floßfahrt ist schon im [Ortschat](../src/data-orte-chat.js).
+
+## Pakete 106 bis 132
+
+- **Wilhelmshaven, 07.09.2017, [38:32](https://youtu.be/AFPJAWJTuzs?t=2312).** Ein Tisch in Wilhelmshaven wackelte, und Adam wollte „Käse drunter legen“. Im Spiel steckt die Käseecke unter dem kurzen Bein eines Bistrotischs.
+- **Berchtesgaden, 26.10.2017, [24:34](https://youtu.be/jn-wmgW15JA?t=1474).** In Berchtesgaden erklärte Adam eine kaputte Bank damit, dass er dort ein Mastschwein daraufgesetzt habe. Im Spiel sitzt es noch da.
+- **Danzig, 16.11.2017, [4:29](https://youtu.be/dEbgyKT-xbo?t=269).** Adam zeigte in Danzig ein Kinderspiel: An der Klorolle drehen, und mit Glück spritzt es. Der Chat nannte es einen mobilen Brunnen. Im Spiel spritzt es immer.
+- **Lahnstein, 30.11.2017, [3:58:27](https://youtu.be/Z273llf3ERk?t=14307).** In Lahnstein lagen Inlineskates am Brunnen. Adam freute sich für den Besitzer, dass „in Lahnstein nichts wegkommt“. Im Spiel stehen sie noch auf ihrem Stein.
+- **Clausthal-Zellerfeld, 07.12.2017, [14:14](https://youtu.be/qZpPanLJ5TY?t=854).** In Torfhaus genügte es, das Taschentuch kurz in die Luft zu halten. Aufgeklappt hat es der Wind. Im Spiel weht es aus der Schachtel.
+- **Saarbrücken, 04.01.2018, [3:44:22](https://youtu.be/uhSYD9Nwb7w?t=13462).** Beim Wettessen in Saarbrücken-Dudweiler stand eine Waage auf dem Tisch. Jemand griff zur Melone: „Zieh 2 Gramm ab“, und die Anzeige stand noch bei 1060. Im Spiel zeigt sie genau das an.
+- **Bielefeld, 15.02.2018, [11:03](https://youtu.be/R3Z_xuWR_9w?t=663).** „Das ist ein Strandkorb“, mitten in Bielefeld. Die Ausrede: Bei der Kulisse habe man nicht aufgepasst, die passenden Requisiten seien ausgegangen. Im Spiel hängt das Etikett aus dem Fundus noch daran.
+- **London, 08.03.2018, [50:33](https://youtu.be/u8sHNWmPoNY?t=3033).** In London hatte Adam zum ersten Mal den kleinen Bluetooth-Lautsprecher im Rucksack, voll aufgedreht. Im Spiel schaut die Box oben heraus.
+- **Ingolstadt, 15.03.2018, [1:13:01](https://youtu.be/iFPh4Q1aXaY?t=4381).** Adam und Walte balancierten in Ingolstadt auf einer Absperrkette. Mit „3,5 Sekunden“ war der letzte Versuch schlechter als der davor. Im Spiel ist die Stoppuhr dort stehen geblieben.
+- **Potsdam, 22.03.2018, [1:54:18](https://youtu.be/f1jqNVUH5Co?t=6858).** In Potsdam wurde das Konfetti mit einer Visitenkarte garniert, dann sei das kein Wegschmeißen: „Ein Aufsteller ist es.“ Im Spiel liegt der Haufen neben der Kanone.
+- **Magdeburg, 03.05.2018, [48:59](https://youtu.be/CcC1Kzms8r4?t=2939).** Nach dem Lauf durch den Brunnen in Magdeburg stellte Adam fest: „Irgendwie ist meine Hose halb nass.“ Im Spiel hängt sie auf der Leine und tropft.
+- **Kapstadt, 20.01.2018, [2:38:07](https://youtu.be/UpscqyLN138?t=9487).** Am Lageplan im Hafen von Kapstadt konnte man den Punkt für den eigenen Standort abziehen und anscheinend woanders hinkleben. Im Spiel steckt er im Meer.
+
+## Zweite Runde vom 29.12.2026
+
+Sechs Motive standen hier schon als Vorschlag für ein Schaufenster und sind jetzt als Stück am Platz gebaut.
+
+- **Braunschweig, 24.08.2017, [47:56](https://youtu.be/puFlEtgZFv4?t=2876).** Am Rizzi-Haus in Braunschweig ist jedes Fenster anders. Adam und sein Begleiter überlegten, dass Putzen dort eher Klettern sein muss. Im Spiel lehnt die Leiter vor den schiefen Scheiben.
+- **Lüneburg, 17.08.2017, [1:49:53](https://youtu.be/-o6f2Zr1xNM?t=6593).** Wegen Regen blieb der Stream in Lüneburg im Hotel, und zwei Farbbeutel landeten am Balkonfenster. Danach sahen 250 Zuschauer beim Putzen zu. Im Spiel ist die Farbe noch dran.
+- **Dortmund, 26.01.2017, [3:12:16](https://youtu.be/ul7OBS7nqoM?t=11536).** Am Dartautomaten in Dortmund wollte Adam vor dem ersten Wurf „erstmal die AGB lesen“. Im Spiel reicht das Kleingedruckte von der Scheibe bis auf den Boden.
+- **Buxtehude, 15.06.2017, [3:12](https://youtu.be/xiTq20NvYaM?t=192).** Im Modellbahnladen in Buxtehude ging es um Leute, die ihre Lok genau wie das Original wollen. Im Spiel vergrößert eine Lupe eine einzelne Niete.
+- **Coburg, 23.01.2017, [14:17](https://youtu.be/9W-j7EIyuj4?t=857).** Der Kameramann lief in Coburg rückwärts, und jemand fragte nach einem Rückspiegel. Im Spiel hat die Kamera gleich zwei.
+- **Bad Kreuznach, 03.08.2017, [2:29:52](https://youtu.be/M79r0QA5ZJU?t=8992).** Beim Minigolf in Bad Kreuznach verschwand der Ball im Tunnel und kam erst nach einer Weile zurück. Adam wunderte sich, wie lang der Tunnel wohl war. Im Spiel dreht er zwei Runden.
+- **Weeze, 19.08.2023, [7:26](https://youtu.be/elqhzjupvdU?t=446).** Auf dem Festival in Weeze bemalte Adam ein Schild. Den Vorschlag „Notausgang“ aus dem Chat lehnte er ab, und schief wurde es auch. Im Spiel steht genau das Wort Schild darauf.
+- **Koblenz, 31.05.2018, [1:31:29](https://youtu.be/GRBA3CXbrhk?t=5489).** In Koblenz aß Adam zuerst den Keks vom Eis: „Erstmal den Keks, weil der Keks stresst mich.“ Im Spiel schaut der Keks entsprechend.
+- **Soltau, 20.07.2017, [2:14:23](https://youtu.be/th6np8QXaNY?t=8063).** In der Spielhalle in Soltau stand mitten in der Billardpartie ein Kinderfahrzeug im Weg, und um das Abschleppen gab es Streit. Im Spiel hängt das Rutschauto schon am Seil.
+- **Krakau, 27.11.2017, [1:08:20](https://youtu.be/p99TA1oYoVY?t=4100).** Vor der Kutschfahrt in Krakau war von 300 Zloty die Rede, verstanden wurden 30. Im Spiel ist die 30 auf der Preistafel durchgestrichen.
+- **Sinsheim-Reihen, 27.04.2017, [1:36:52](https://youtu.be/DpMZB71JMDM?t=5812).** In Reihen faltete Adam aus seinem Ablaufplan ein Papierschiff. Der Chat hielt es für ein Floß, Adam blieb dabei: „ich habe es gebaut“. Im Spiel schwimmt es in einer Zinkwanne.
+- **Dresden, 13.04.2017, [22:47](https://youtu.be/raFqj8-ygZ0?t=1367).** In Dresden nannte Adam das aufgebaute Vier gewinnt installiert, nur das Software-Update laufe noch. Im Spiel steht der Ladebalken oben auf dem Rahmen.
+- **Düsseldorf, 09.01.2025, [9:27](https://youtu.be/yuyxIz-n-ik?t=567).** Bei Gummibärchen mit Kräutern hatte Adam in Düsseldorf das Gefühl, da sei eine neue Pflanze erfunden worden. Im Spiel wächst sie im Topf.
+- **Bamberg, 31.08.2017, [1:28:45](https://youtu.be/CwcATwClfWg?t=5325).** Der Entenladen in Bamberg hatte schon zu. Am Telefon bot Adam „20 Euro für eine Ente“, ohne Erfolg. Im Spiel sitzt sie noch hinter dem Zwanziger.
 
 ## Welche Orte zusätzlich zu prüfen sind
 
