@@ -20,7 +20,7 @@ const stab = { seg: 5, caps: true };
 const schein = { flat: true, k: 0.82 };
 
 /** Knopfaugen mit Lichtpunkt bei [±x, y, z]. */
-function augen({ F, lod }, x, y, z, r) {
+export function augen({ F, lod }, x, y, z, r) {
   for (const s of [-1, 1]) {
     F.ball(s * x, y, z, r, tinte, { ...klein, sy: 1.15, sz: 0.6 });
     if (!lod) F.ball(s * x - r * 0.3, y + r * 0.42, z + r * 0.48, r * 0.32, weiss, klein);
@@ -28,10 +28,10 @@ function augen({ F, lod }, x, y, z, r) {
 }
 
 /** Kleine Kugel mit genau so vielen Teilen, wie angegeben (für Mengen: Mais, Popcorn). */
-const korn = (F, x, y, z, r, farbe, o) => F.ball(x, y, z, r, farbe, { ws: 4, hs: 3, fest: true, ...o });
+export const korn = (F, x, y, z, r, farbe, o) => F.ball(x, y, z, r, farbe, { ws: 4, hs: 3, fest: true, ...o });
 
 /** Rohr wie in feinbau.js. Von weitem reichen dünnen Rohren gerade dreieckige Stäbe durch höchstens vier Punkte. */
-function rohr(F, punkte, r, farbe, seg, teile) {
+export function rohr(F, punkte, r, farbe, seg, teile) {
   const dick = typeof r === 'function' ? r(0) : r;
   if (F.fein || dick > 0.03) return void rohrFein(F, punkte, r, farbe, F.fein ? seg : 5, teile);
   const n = Math.min(3, punkte.length - 1);
@@ -40,7 +40,7 @@ function rohr(F, punkte, r, farbe, seg, teile) {
 }
 
 /** Von weitem sieht niemand die kleinen Rundungen: Kugeln bekommen so viele Teile, wie ihre Größe braucht, schmale Kästen scharfe Kanten. */
-const leicht = (bau) => (b, lod) => {
+export const leicht = (bau) => (b, lod) => {
   if (!b.lod) return bau(b, lod);
   const { F, L } = b;
   const { ball, rbox } = F;
@@ -291,7 +291,7 @@ function gelbetuete(b) {
   for (const x of [-0.27, 0.63]) F.rbox(x, 0.01, 0.295, 0.07, 0.34, 0.025, 0.008, holz);
   // die Tüte: unten breit, oben offen, vorn mit Knicken
   const [tx, tz, y0] = [0.24, -0.08, 0.36];
-  F.rbox(tx, y0, tz, 0.62, 0.66, 0.36, 0.03, PAL.signYellow, { prof: [[0.02, 0], [0, 0.03], [0.0, 0.5], [0.012, 0.66]], ks: [0.9, 1, 1, 1.03], top: false });
+  F.rbox(tx, y0, tz, 0.62, 0.66, 0.36, 0.03, PAL.signYellow, { prof: [[0.02, 0], [0, 0.03], [0.0, 0.5], [0.012, 0.66], [0.024, 0.66], [0.03, 0.44]], ks: [0.9, 1, 1, 1.03, 1, 0.8], top: false });
   F.rbox(tx, y0 + 0.6, tz, 0.585, 0.03, 0.325, 0.02, PAL.kuerbis[0]);
   F.rbox(tx, y0 + 0.54, tz, 0.63, 0.05, 0.37, 0.03, PAL.gold);
   // Fragezeichen auf der Front
@@ -519,7 +519,7 @@ function malstein(b) {
   }, true);
   // der Eimer mit den Kreiden, für die Zweifler
   const [ex, ez] = [-0.36, 0.5];
-  F.lathe(ex, 0, ez, [[0.1, 0], [0.13, 0.2], [0.138, 0.2], [0.138, 0.22]], blau, { seg: lod ? 8 : 18, top: false, bottom: true });
+  F.lathe(ex, 0, ez, [[0.1, 0], [0.13, 0.2], [0.138, 0.2], [0.138, 0.22], [0.127, 0.22], [0.112, 0.09]], blau, { seg: lod ? 8 : 18, top: false, bottom: true });
   F.lathe(ex, 0.17, ez, [[0.12, 0], [0.05, 0.004]], tinte, { seg: 10 });
   rohr(F, [[ex - 0.135, 0.2, ez], [ex - 0.12, 0.09, ez + 0.09], [ex, 0.05, ez + 0.135], [ex + 0.12, 0.09, ez + 0.09], [ex + 0.135, 0.2, ez]], 0.008, chrom, 5);
   for (const [x, z, w, v, c] of [[-0.05, 0.02, 0.25, 0.1, rot], [0.04, 0.04, -0.2, 0.15, senf], [0, -0.05, 0.05, -0.2, weiss], [0.06, -0.03, -0.35, -0.1, gruen]]) b.xf([ex + x, 0.12, ez + z], [v, 0, w], 1, () => F.lathe(0, 0, 0, [[0.026, 0], [0.024, 0.21], [0.016, 0.225]], c, { seg: 8 }));
@@ -657,7 +657,7 @@ function klocode(b) {
     F.lathe(-0.185, 0.46, 0.07, [[0, 0], [0.02, 0.012], [0.018, 0.03], [0, 0.075]], PAL.skyTop, { seg: 7, top: false });
   }), FIGUR);
   // Zettel im Papierkorb, kein passender dabei
-  F.lathe(-0.5, 0, 0.36, [[0.1, 0], [0.135, 0.28]], PAL.steel, { seg: lod ? 8 : 16, top: false, bottom: true });
+  F.lathe(-0.5, 0, 0.36, [[0.1, 0], [0.135, 0.28], [0.126, 0.28], [0.106, 0.1]], PAL.steel, { seg: lod ? 8 : 16, top: false, bottom: true });
   F.lathe(-0.5, 0.24, 0.36, [[0.13, 0], [0.05, 0.03]], PAL.darkMetal, { seg: 10 });
   for (const [x, z, w] of lod ? [[0, 0, 0.3]] : [[0, 0.02, 0.3], [-0.06, -0.03, -0.5], [0.06, -0.02, 0.9]]) F.bau.xf([-0.5 + x, 0.25, 0.36 + z], [0.3, w, w * 0.5], 1, () => F.rbox(0, 0, 0, 0.075, 0.14, 0.008, 0.003, weiss));
   if (!lod) for (const [x, z, w] of [[-0.3, 0.5, 0.4], [-0.68, 0.5, -0.6]]) F.bau.xf([x, 0, z], [0, w, 0], 1, () => F.box(0, 0, 0, 0.07, 0.006, 0.15, weiss));
@@ -1011,7 +1011,7 @@ function regalversteck({ F, L, lod }) {
   // Kartons, mal sauber, mal schief
   const karton = (x, y, z, w, h, d, dreh, farbe = PAL.wood) => F.bau.xf([x, y, z], [0, dreh, 0], 1, () => {
     F.rbox(0, 0, 0, w, h, d, 0.012, farbe);
-    F.rbox(0, h * 0.42, 0, w * 0.2, h * 0.585, d + 0.008, 0.004, PAL.haze);
+    F.box(0, h * 0.42, 0, w * 0.2, h * 0.585, d + 0.008, PAL.haze);
     if (!lod) F.box(w * 0.28, h * 0.12, d / 2 + 0.001, w * 0.26, h * 0.2, 0.008, weiss);
   });
   karton(-0.52, 0.105, -0.08, 0.42, 0.34, 0.36, 0.06);
@@ -1155,7 +1155,7 @@ function dinofarbe(b) {
       for (const s of [-1, 1]) {
         F.ball(s * 0.2, 0.2, 0.02, 0.15, s > 0 ? g : rot, { ws: lod ? 6 : 14, hs: lod ? 4 : 8, fest: true, sy: 1.25 });
         F.ball(s * 0.21, 0.055, 0.1, 0.106, s > 0 ? g : rot, { ws: lod ? 6 : 12, hs: lod ? 3 : 7, fest: true, sy: 0.52, sz: 1.35 });
-        if (!lod) for (const k of [-1, 0, 1]) F.ball(s * 0.21 + k * 0.05, 0.035, 0.235, 0.022, weiss, { ws: 6, hs: 4, fest: true });
+        if (!lod) for (const k of [-1, 0, 1]) F.ball(s * 0.21 + k * 0.05, 0.035, 0.235, 0.022, weiss, { ws: 6, hs: 3, fest: true });
         // die berühmten kurzen Arme
         rohr(F, [[s * 0.24, 0.6, 0.12], [s * 0.27, 0.54, 0.24], [s * 0.2, 0.55, 0.31]], 0.04, s > 0 ? g : rot, 7, 3);
         F.ball(s * 0.19, 0.555, 0.325, 0.042, s > 0 ? g : rot, rund);
@@ -1190,8 +1190,8 @@ function dinofarbe(b) {
   }, FIGUR);
   // Farbeimer und Rolle
   const [ex, ez] = [0.6, 0.32];
-  F.lathe(ex, 0, ez, [[0.13, 0], [0.145, 0.01], [0.15, 0.26], [0.158, 0.26], [0.158, 0.285]], chrom, { seg: lod ? 9 : 22, top: false, bottom: true });
-  F.lathe(ex, 0.235, ez, [[0.147, 0], [0.05, 0.004]], rot, { seg: lod ? 9 : 22 });
+  F.lathe(ex, 0, ez, [[0.13, 0], [0.145, 0.01], [0.15, 0.26], [0.158, 0.26], [0.158, 0.285], [0.146, 0.285], [0.138, 0.18]], chrom, { seg: lod ? 9 : 18, top: false, bottom: true });
+  F.lathe(ex, 0.235, ez, [[0.147, 0], [0.05, 0.004]], rot, { seg: lod ? 9 : 18 });
   for (const w of lod ? [0.2] : [0.2, 0.75, -0.45]) rohr(F, [[ex + Math.sin(w) * 0.15, 0.285, ez + Math.cos(w) * 0.15], [ex + Math.sin(w) * 0.166, 0.24, ez + Math.cos(w) * 0.166], [ex + Math.sin(w) * 0.163, 0.17 - w * 0.06, ez + Math.cos(w) * 0.163]], 0.018, rot, 5, 2);
   rohr(F, [[ex - 0.155, 0.26, ez], [ex - 0.17, 0.4, ez - 0.03], [ex, 0.47, ez - 0.05], [ex + 0.17, 0.4, ez - 0.03], [ex + 0.155, 0.26, ez]], 0.008, chrom, 5, 3);
   F.lathe(0.36, 0, 0.5, [[0.13, 0], [0.12, 0.006]], rot, { seg: lod ? 8 : 18, sz: 0.6 });

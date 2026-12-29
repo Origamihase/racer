@@ -18,12 +18,18 @@
 // nichts nimmt · karte – { rechnung, bezahlt, ohne }: Danach bezahlt er mit Karte, rechnung und euro zusammen · art – 'rechnung': Die Tafel
 // sieht aus wie ein Kassenzettel.
 //
+// Gäste (gaeste): Wo echte Fans mitspielen (Speyer), kommen bei jedem Besuch andere. Der Spielstand merkt sich, wer in dieser Runde schon da
+// war (save.gaesteDran). Wer als Nächstes kommt, steht schon vorher fest: Er wartet am Stand, wenn der Wagen heranfährt.
+//
 // Bild, Figuren und Bewegungen macht scenes/erlebnis.js. Es liest run: akt, schritt (aus den Daten), seit (wann er begann).
 import { ERLEBNISSE } from '../data-erlebnisse.js';
 import { FRIST } from './frist.js';
 import { fillTemplate } from '../data.js';
 import { fmtEuro } from '../util.js';
+import { zufall } from '../zufall.js';
 import { waehle } from './kaufwahl.js';
+
+const WURF = zufall('gaeste');
 
 /**
  * Takt (Sekunden): aus – aussteigen, bis der erste Satz kommt (das Bild blendet dabei um), pause – zwischen zwei Sätzen,
@@ -41,10 +47,41 @@ export const enden = (wahl) => [...wahl.dinge, wahl.ohne];
 const wahlKostet = (w) => Math.max(...enden(w).map((d) => (w.karte ? w.karte.rechnung + (d.euro ?? 0) : 0) + summe(d.danach)));
 
 /** Was ein Besuch von E (ERLEBNISSE) höchstens kostet: So viel muss die Kasse hergeben. */
-export const hoechstens = (E) => Math.max(...E.besuche.map((b) => b.reduce((n, a) => n + (a.wahl ? wahlKostet(E.wahlen[a.wahl]) : summe(E.akte[a].schritte)), 0)));
+export const hoechstens = (E) => Math.max(...E.besuche.map((b) => b.reduce((n, a) => n + (a.wahl ? wahlKostet(E.wahlen[a.wahl]) : a.gast === undefined ? summe(E.akte[a].schritte) : 0), 0)));
 
-/** Alles, was in einem Besuch der Reihe nach geschieht: Schritte, jeder mit seinem Akt, und Entscheidungen ({ wahl }). */
-const folge = (E, besuch) => besuch.flatMap((a) => (a.wahl ? [{ wahl: E.wahlen[a.wahl] }] : E.akte[a].schritte.map((s) => ({ ...s, akt: a }))));
+/**
+ * Alles, was in einem Besuch der Reihe nach geschieht: Schritte, jeder mit seinem Akt, und Entscheidungen ({ wahl }). gaeste: wer heute etwas
+ * bekommt (Erlebnis.gaeste), in seinen Schritten steht sein Name und der wievielte Gast er ist (gast).
+ */
+const folge = (E, besuch, gaeste) => besuch.flatMap((a) => {
+  if (a.wahl) return [{ wahl: E.wahlen[a.wahl] }];
+  if (a.gast === undefined) return E.akte[a].schritte.map((s) => ({ ...s, akt: a }));
+  const { name, akt } = gaeste[a.gast];
+  return E.akte[akt].schritte.map((s) => ({ ...s, akt, gast: a.gast, ...(s.t && { t: s.t.replace('{gast}', () => name) }) }));
+});
+
+/** Die laufende Runde aus denen, die schon da waren: Sind es alle, beginnt eine neue, und niemand war in ihr schon da. */
+const laufend = (namen, da) => (namen.every((n) => da.includes(n)) ? [] : da);
+/**
+ * Wer als Nächstes kommt: je von namen, zuerst die, die in dieser Runde noch nicht da waren. Endet sie mitten im Besuch, kommt der Nächste schon
+ * aus der neuen. Wer beim letzten Besuch da war, wartet, solange noch jemand anderes übrig ist.
+ * dran: { runde: wer in dieser Runde schon da war, zuletzt: wer beim letzten Besuch da war } (save.gaesteDran)
+ */
+export function naechsteGaeste(namen, dran, je, random) {
+  const raus = [];
+  let runde = laufend(namen, dran.runde);
+  while (raus.length < Math.min(je, namen.length)) {
+    const frei = namen.filter((n) => !runde.includes(n) && !raus.includes(n));
+    const andere = frei.filter((n) => !dran.zuletzt.includes(n));
+    const aus = andere.length ? andere : frei;
+    const name = aus[Math.floor(random() * aus.length)];
+    raus.push(name);
+    runde = laufend(namen, [...runde, name]);
+  }
+  return raus;
+}
+/** … und wer danach schon da war. gaeste: in der Reihenfolge, in der sie dran waren – nur wer nach dem Ende einer Runde kam, zählt für die neue. */
+export const nachDemBesuch = (namen, dran, gaeste) => ({ runde: gaeste.reduce((runde, n) => laufend(namen, [...runde, n]), laufend(namen, dran.runde)), zuletzt: gaeste });
 
 /** Eine Entscheidung in derselben Form wie das Menü beim Mitleidskauf (kaufwahl.js menue): So gelten dieselben Tasten. */
 const menue = (w, t) => ({
@@ -56,12 +93,14 @@ export class Erlebnis {
   /** markt: die Parklücke (Marktkauf). Er spricht, ruft im Chat und wechselt die Phasen. */
   constructor(markt) {
     this.markt = markt;
-    this.hier = {};
+    this.reset();
   }
 
-  /** Neuer Stream. */
+  /** Neuer Stream. hier, dran: wie erlebnisse und gaesteDran im Spielstand, wenn es keinen gibt; kommen: wer als Nächstes wo zu Gast ist. */
   reset() {
     this.hier = {};
+    this.dran = { runde: [], zuletzt: [] };
+    this.kommen = {};
   }
 
   /** Ist Mini Adam gerade mittendrin (nicht im Wagen)? */
@@ -76,14 +115,29 @@ export class Erlebnis {
     return preis === 0 || this.markt.g.gags.kannZahlen(preis);
   }
 
+  /** Der wievielte Besuch von laden der nächste ist (der erste: 0). */
+  nummer(laden) {
+    const { save } = this.markt.g;
+    return save ? save.erlebnisse?.[laden] ?? 0 : this.hier[laden] ?? 0;
+  }
+
+  /** Wer beim nächsten Besuch von laden zu Gast ist: [{ name, akt }], oder null, wo niemand mitspielt. Bis dahin sind es dieselben. */
+  gaeste(laden) {
+    const { gaeste: G } = ERLEBNISSE[laden];
+    if (!G) return null;
+    const n = this.nummer(laden);
+    this.kommen[laden] ??= naechsteGaeste(G.namen, this.markt.g.save?.gaesteDran ?? this.dran, G.je, WURF.random);
+    return this.kommen[laden].map((name, i) => ({ name, akt: G.akte[(n * G.je + i) % G.akte.length] }));
+  }
+
   /** Was zu einem Besuch in run steht (Marktkauf.start), oder null, wenn das Geld nicht reicht. */
   plane(laden) {
     if (!this.kannHin(laden)) return null;
-    const { save } = this.markt.g;
     const E = ERLEBNISSE[laden];
-    const n = save ? save.erlebnisse?.[laden] ?? 0 : this.hier[laden] ?? 0;
+    const n = this.nummer(laden);
+    const gaeste = this.gaeste(laden);
     // (nr: der wievielte es ist, i: wo er in schritte gerade ist, k: wo in dem, was gerade läuft, gibt: was der Spieler ausgesucht hat)
-    return { besuch: E, nr: n, schritte: folge(E, E.besuche[n % E.besuche.length]), i: -1, k: -1, schritt: null, akt: null, seit: 0, stille: 0, wahl: null, frage: null, gibt: null };
+    return { besuch: E, nr: n, gaeste, schritte: folge(E, E.besuche[n % E.besuche.length], gaeste), i: -1, k: -1, schritt: null, akt: null, seit: 0, stille: 0, wahl: null, frage: null, gibt: null };
   }
 
   /** Eine Phase beginnt (Marktkauf.phase). */
@@ -208,6 +262,10 @@ export class Erlebnis {
     g.hoehepunkt?.();
     this.hier[R.laden] = (this.hier[R.laden] ?? 0) + 1;
     if (g.save) g.save.erlebnisse = { ...g.save.erlebnisse, [R.laden]: (g.save.erlebnisse?.[R.laden] ?? 0) + 1 };
+    if (!R.gaeste) return;
+    this.dran = nachDemBesuch(R.besuch.gaeste.namen, g.save?.gaesteDran ?? this.dran, R.gaeste.map((x) => x.name));
+    if (g.save) g.save.gaesteDran = this.dran;
+    this.kommen = {};
   }
 
   /** Der Wagen darf weiter (Marktkauf.finish). */

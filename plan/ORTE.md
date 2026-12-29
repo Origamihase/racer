@@ -197,7 +197,7 @@ Von oben sieht man seit dem 29.12.2026 ein ganzes Tal ([#631](https://github.com
 
 ### Speyer · Die Glückskekse
 
-Der Stand an der Parklücke ist ausgedacht, auch das Schild GLÜCKSKEKSE, der große Keks auf dem Dach und die Kreidetafel: Adam trug seine Kekse in einer Kiste über den Weihnachtsmarkt ([Video vom 05.01.2025](https://youtu.be/5UPO34y5bkY)). Aus dem Video stammen der Spickzettel (0:12), „ein paar Gewinne und viele, viele Verluste“ (4:15), die Kiste (14:03), die platt getretene Pappe (13:13) und der breite Mülleimer (13:19). Was auf den Zetteln steht, stand dort auch darauf. So groß wie im Spiel waren sie nicht, sonst könnte sie hier niemand lesen. Wie die drei Gäste und der Hund aussehen, ist ausgedacht.
+Der Stand an der Parklücke ist ausgedacht, auch das Schild GLÜCKSKEKSE, der große Keks auf dem Dach und die Kreidetafel: Adam trug seine Kekse in einer Kiste über den Weihnachtsmarkt ([Video vom 05.01.2025](https://youtu.be/5UPO34y5bkY)). Aus dem Video stammen der Spickzettel (0:12), „ein paar Gewinne und viele, viele Verluste“ (4:15), die Kiste (14:03), die platt getretene Pappe (13:13) und der breite Mülleimer (13:19). Was auf den Zetteln steht, stand dort auch darauf. So groß wie im Spiel waren sie nicht, sonst könnte sie hier niemand lesen. Wie die Gäste und der Hund aussehen, ist ausgedacht. Die mit Namensschild sind Fans aus dem Discord ([#657](https://github.com/Origamihase/racer/issues/657)): Ihr Aussehen ist aus dem Namen gewürfelt und sagt nichts über sie.
 
 ### Gifhorn · Kinderauto
 
