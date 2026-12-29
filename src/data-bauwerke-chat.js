@@ -133,6 +133,10 @@ export const BAUWERK_CHAT = {
     '2018 kletterte Adam in Gifhorn auf eine Skulptur: „Ja, okay, dann ist es Kunst“ 🗿😂', // hwIbo9D8WAI 3:24:56
     'So viele Figuren! 2023 bewegte sich eine. Adam: „Das ist doch ein Mensch“ 🗿😳', // Rk8wBt3yK2A 11:42 bis 11:47
   ],
+  Potsdam: [
+    'Potsdam: „Habt ihr denn schon einen Brunnen?“ – „Einen Brunnen hatten wir noch nicht.“ Jetzt! ⛲', // f1jqNVUH5Co 1:33:38
+    'Sanssouci heißt ohne Sorge. Und was hieß es 2018 im Stream aus Potsdam? „Keine Sorge.“ Passt 😄', // f1jqNVUH5Co 3:24:27
+  ],
   Prag: [
     'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
