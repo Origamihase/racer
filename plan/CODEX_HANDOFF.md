@@ -11,6 +11,13 @@
 - `raten-test` prüft auch den zugefrorenen Brunnen, die Nahgrenze zwischen zwei Abgleichen und das Aufgeben vor Baubeginn. In vier Vergleichen nach 4,1 km von Celle nach Uelzen und von Eisenach nach Erfurt blieben die Daten der sichtbaren 3D-Netze gleich (130 km/h bei 60 und 200 km/h bei 24 Schritten pro Sekunde).
 - Die Textur vor Erfurt und der Netzwechsel fahren als #634 und #636 mit. In der [gemeinsamen Messung mit #641](https://github.com/Origamihase/racer/issues/549#issuecomment-8187539830) blieb eine von sechs Fahrten über 25 ms. Noch zu prüfen ist `buildPiece` zwischen Celle und Uelzen bei 1.927,8 und 2.560,3 m und in Hamburg bei 1.150,1 m.
 
+## Straßenstücke in Uelzen · [#549](https://github.com/Origamihase/racer/issues/549)
+
+- Auf der Fahrt ab Celle entstand bei Streckenmeter 2560 die Straße in Uelzen noch einmal. Die Planung kannte jetzt die anschließende Landstraße. Die Form beider Stücke war schon richtig.
+- `pieceKey` behandelt das offene Ende einer Ortsdurchfahrt mit Stadtprofil wie eine folgende Landstraße. Für den Zubringer hinter Lüneburg wechselt weiterhin das letzte Stück und übernimmt den Brunnen.
+- `raten-test` fährt durch beide Orte und prüft die Stücke, den Brunnen und seine Befestigung. Mit dem alten Schlüssel scheitert Uelzen, mit einer Ausnahme für alle Nachbarn mit Landprofil scheitert Lüneburg. Im Sommer und Winter bei 130 km/h und 60 Bildern pro Sekunde blieben beide Brunnen erhalten.
+- Offen bleiben die Bildzeiten auf dem Laptop und der eigene Fall in Hamburg. Dort muss sich die Straße ändern.
+
 ## Einparken, Stauende und Kaufmenü · Lauf 55
 
 [Aufteilung nach der Durchsicht von Lauf 54](https://github.com/Origamihase/racer/issues/541#issuecomment-8177982558) · [Unabhängige Prüfung von #625](https://github.com/Origamihase/racer/pull/625#issuecomment-8178169146)
