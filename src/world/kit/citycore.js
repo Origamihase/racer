@@ -16,7 +16,7 @@ import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, MARKT_FELD, SCHILD_FELDER } from './schilder.js';
 import { schildSprache, wort } from '../../aufschriften/sprachen.js';
 import { Schilderblaetter } from './schilder-sprachen.js';
-import { schriftTextur, sammleFelder } from '../../schrift.js';
+import { schildLeinwand, schriftTextur, sammleFelder } from '../../schrift.js';
 import { css } from '../../models/piktogramme.js';
 import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, STOFFDACH, REETDACH, KUPPEL, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
@@ -966,9 +966,7 @@ export function textMaterial(core, schluessel, w, h, draw, { side = THREE.FrontS
   const key = lang === 'de' ? schluessel : schluessel + '|' + lang;
   let m = core.textMats.get(key);
   if (!m) {
-    const cv = document.createElement('canvas');
-    cv.width = w;
-    cv.height = h;
+    const cv = schildLeinwand(w, h);
     // Linksverkehr (schrift.js): meldet die Zeichnung Schriftfelder (Wegweiser mit Pfeilen), drehen nur die sich
     // zurück, sonst die ganze Tafel
     const felder = sammleFelder(() => draw(cv.getContext('2d'), w, h));

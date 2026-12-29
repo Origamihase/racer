@@ -301,6 +301,13 @@ export class ZielPart {
     const nv = this.navi;
     const A = this.auction;
     if (nv.opening && !nv.changes) nv.vorrechnen();
+    // Ein Gebot rechnet die Entfernungen über die ganze Karte aus, bewertet alle Orte und plant den neuen Weg. In einem Bild
+    // stockte es (#549): Die ersten beiden Schritte kommen in die zwei Bilder davor, ihr Ergebnis merken sich trip und navi.
+    // Im Bieterfenster würfelt die Kasse, wann es kommt: Dort stehen wenigstens die Entfernungen immer bereit.
+    if (nv.trip) {
+      if (this.T.bid > dt && this.T.bid <= 2 * dt) this.bidTargets();
+      else if (A.phase === 'fenster' || (this.T.bid > dt && this.T.bid <= 3 * dt)) nv.trip.distances(nv.opening);
+    }
     // (ein Zwischenstopp, zwischenstopp.js: Solange abgestimmt wird, ruhen die Gebote)
     this.zwischenTick();
     // 5 km vor dem Brunnen oder an der Ausfahrt zum Ziel fällt der Zuschlag: Ab da steht das Ziel fest, und bis zur

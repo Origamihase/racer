@@ -386,7 +386,7 @@ function liesBild(bild, lang, wo) {
   // (Planen entstehen eine je Bild: gelesen, wenn alle gezeichnet sind)
   const lkw = new Map();
   const planen = () => {
-    for (let i = 0; i < 40; i++) planenZeichnen();
+    for (let i = 0; i < 40; i++) planenZeichnen(true);
     for (const [v, [lang, was]] of lkw) {
       const f = SPEDITIONEN.find((x) => x.n === v.company);
       const da = v.trailer.material[0].map.image.texte.map((t) => t.text).join('').replace(/[ \u00a0]/g, '');

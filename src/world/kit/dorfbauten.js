@@ -35,6 +35,8 @@ export function* bautenRaten(name) {
   const geo = yield* hausRaten(BAUTEN[name].baue, BAUTEN[name].dach, BAUTEN[name].fein);
   if (!fertig.has(name)) fertig.set(name, GARTEN[name] ? geo : steif(geo));
 }
+/** Steht der Bau name schon? */
+export const gebaut = (name) => fertig.has(name);
 /** Geometrie eines Baus für das Material dorfstoff.js mit ihren drei Formen (shapes.js formen); immer dieselbe, nie freigeben. */
 export function dorfbaute(name) {
   if (!fertig.has(name)) sofort(bautenRaten(name));

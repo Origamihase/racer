@@ -296,6 +296,8 @@ export class UI {
     // Gutschrift neben dem Guthaben und Name der Kamera: Restzeit in Spielzeit (update zählt herunter, in der Pause nicht)
     this.moneyT = 0;
     this.camT = 0;
+    this.chatNeu = false; // eine neue Zeile im Chat (trimChat), eine neue Gutschrift (fitMoneyPop): messen() holt es nach
+    this.popNeu = false;
     this.rahmenList = [];
     this.photos = [];
     this.beweise = [];
@@ -806,7 +808,7 @@ export class UI {
     m.append(' ');
     el('span', 'text', m, text);
     while (this.chatList.childElementCount > 36) this.chatList.firstElementChild.remove();
-    this.trimChat();
+    this.chatNeu = true;
   }
 
   /**
@@ -1001,7 +1003,7 @@ export class UI {
     this.subEl.className = 'sub-bar sub-' + l.who + (!l.label && l.text.length <= SHORT_LINE ? ' short' : '');
     this.subLabel.textContent = l.label;
     this.subText.textContent = l.text;
-    this.fitStrips();
+    // (ob er passt, misst update am Ende jedes Bilds: fitStrips)
   }
 
   /** Die Navi-Durchsage zu einem neuen Ziel (game.js say navi): OMIs Satz, groß und rot wie früher der Bieterbalken. */
@@ -1034,7 +1036,7 @@ export class UI {
     const p = el('span', 'money-pop ' + (amount >= 0 ? 'plus' : 'minus'), this.moneyPops, (amount >= 0 ? '+' : '−') + fmtCent(Math.abs(amount)));
     if (label) el('small', '', p, label);
     this.popAmount = amount;
-    this.fitMoneyPop();
+    this.popNeu = true;
     this.moneySlot.classList.add('popping');
     // 1,9 s Spielzeit wie Foto und Rahmen: In der Pause bleibt sie stehen (Audit 9, Befund ZT7, 16.12.2026: mit
     // setTimeout lief die Gutschrift einer Spende kurz vor der Pause hinter dem Pausenmenü ab)
@@ -1076,7 +1078,19 @@ export class UI {
     this.moneyRow.textContent = money;
     this.moneyRow.classList.toggle('minus', kontoMinus(konto));
     // ein längeres Guthaben lässt einer stehenden Gutschrift weniger Platz
-    if (this.moneyPops.firstChild) this.fitMoneyPop();
+    if (this.moneyPops.firstChild) this.popNeu = true;
+  }
+
+  /**
+   * Neue Chatzeilen und Gutschriften messen, einmal am Ende jedes Bilds. Wer mitten im Bild misst, lässt den Browser die
+   * ganze Anzeige sofort neu anordnen, und nach dem nächsten Text noch einmal: Bei einem Gebot (Gutschrift, James, Chat)
+   * geschah das drei- bis fünfmal und kostete mehr als das Gebot selbst (#549). So reicht das eine Mal, das fürs Zeichnen
+   * ohnehin nötig ist.
+   */
+  messen() {
+    if (this.popNeu) this.fitMoneyPop();
+    if (this.chatNeu) this.trimChat();
+    this.popNeu = this.chatNeu = false;
   }
 
   clearMoneyPop() {
@@ -1390,6 +1404,11 @@ export class UI {
    * rechnet sie selbst aus g, oder sie bleibt stehen).
    */
   update(dt, g, tacho = null) {
+    this.stelle(dt, g, tacho);
+    this.messen();
+  }
+
+  stelle(dt, g, tacho) {
     // Zeitgesteuerte Elemente
     this.tickNotices(dt);
     this.tickLines(dt);
