@@ -16,6 +16,23 @@ export const SPIELER = {
   kind: { name: 'Kind', tempo: 1.2, quote: { ziel: 0.6, brunnen: 0.3, automat: 0.8, luecke: 0.8 }, akku: 10, patzer: 25, pause: 200, spiel: 6, bremst: 0.5 },
 };
 
+/**
+ * Genau so viele Schritte spielen, auch wenn der Tab dazwischen verborgen liegt: Dann hört spiele(schritte) früher auf und meldet
+ * { schritte, verborgen }, verstecke(Sekunden) legt den Tab nach hinten und holt ihn wieder, und der Rest wird nachgeholt.
+ */
+export async function ganz(schritte, spiele, verstecke) {
+  let r;
+  for (let offen = schritte; offen > 0; offen -= r.schritte) {
+    r = await spiele(offen);
+    if (!(r.schritte > 0)) throw new Error('der Spieler kommt nicht weiter');
+    if (r.verborgen) await verstecke(r.verborgen);
+  }
+  return r;
+}
+
+/** Zwei Beträge in Euro sind auf den Cent gleich. Was keine Zahl ist, ist nie gleich. */
+export const centgleich = (a, b) => Math.abs(a - b) < 0.005;
+
 export function spieler([typ, keim]) {
   let a = keim >>> 0;
   const z = () => {
@@ -27,6 +44,7 @@ export function spieler([typ, keim]) {
   const M = window.__MA;
   const g = M.game;
   const p = g.player;
+  const centgleich = (x, y) => Math.abs(x - y) < 0.005; // (wie oben: Diese Funktion läuft in der Seite)
   // was geschah (Buch der Ereignisse) und was nicht stimmt
   const S = (window.__SPIELER = { t: 0, buch: [], maengel: [], zahl: {}, texte: [], hoch: {}, unten: new Map() });
   const zaehle = (was) => (S.zahl[was] = (S.zahl[was] || 0) + 1);
@@ -46,7 +64,7 @@ export function spieler([typ, keim]) {
   g.start = (save) => {
     if (S.guthaben !== null && g.running && !g.over) {
       const soll = Math.round((S.guthaben + g.interim().money) * 100) / 100;
-      if (Math.abs(soll - save.wallet) > 0.011) mangel('Geld', `Neustart: am Guthaben stehen ${save.wallet} € statt ${soll} €`);
+      if (!centgleich(soll, save.wallet)) mangel('Geld', `Neustart: am Guthaben stehen ${save.wallet} € statt ${soll} €`);
       S.buch.push([Math.round(S.t), 'Neustart', `${S.guthaben} € + ${g.interim().money} € = ${save.wallet} €`]);
     }
     S.guthaben = save.wallet;
@@ -59,7 +77,7 @@ export function spieler([typ, keim]) {
     if (S.guthaben === null || S.gebucht === o || !o?.booked) return;
     S.gebucht = o;
     const soll = Math.round((S.guthaben + o.money) * 100) / 100;
-    if (Math.abs(soll - M.save.wallet) > 0.011) mangel('Geld', `Der Stream endete (${o.reason}) mit ${o.money} €, am Guthaben stehen ${M.save.wallet} € statt ${soll} €`);
+    if (!centgleich(soll, M.save.wallet)) mangel('Geld', `Der Stream endete (${o.reason}) mit ${o.money} €, am Guthaben stehen ${M.save.wallet} € statt ${soll} €`);
     S.buch.push([Math.round(S.t), 'Stream zu Ende', `(${o.reason}) ${o.money} €, Guthaben ${M.save.wallet} €`]);
   };
 
@@ -280,8 +298,7 @@ export function spieler([typ, keim]) {
     const T = M.trip;
     // Geld: Die Summe der Posten ist der Stand der Kasse, und jede Zahl ist eine
     const summe = Object.values(g.breakdown ?? {}).reduce((x, y) => x + y, 0);
-    if (g.running && !Number.isFinite(g.money)) mangel('Geld', `Kasse ${g.money}`);
-    else if (g.running && Math.abs(rund(summe) - rund(g.money)) > 0.011) mangel('Geld', `Kasse ${rund(g.money)} €, Summe der Posten ${rund(summe)} €: ${JSON.stringify(g.breakdown)}`);
+    if (g.running && !centgleich(summe, g.money)) mangel('Geld', `Kasse ${rund(g.money)} €, Summe der Posten ${rund(summe)} €: ${JSON.stringify(g.breakdown)}`);
     // Stillstand: Er gibt Strom, und der Wagen kommt nicht voran
     const inSzene = M.tv.on ? 'BrunnenTV' : M.stop.on ? 'Ladestopp' : M.markt.on ? 'Parklücke' : M.kaugummi.on ? 'Automat' : g.halt ? 'Halt' : '';
     if (M.state === 'drive' && !M.paused && !inSzene && S.unten.has('ArrowUp') && Math.abs(p.speed) < 0.2) still += dt;
@@ -354,16 +371,17 @@ export function spieler([typ, keim]) {
       takt = 0;
     }
   };
-  /** sek Sekunden spielen, Bilder zu dt; nur das letzte zeichnen (bild). */
-  S.spiele = (sek, dt, bild) => {
-    const n = Math.round(sek / dt);
+  /** n Bilder zu dt spielen, nur das letzte zeichnen (bild). Liegt der Tab dabei verborgen, hört er früher auf (schritte). */
+  S.spiele = (n, dt, bild) => {
+    let schritte = 0;
     for (let i = 0; i < n; i++) {
       S.vor(dt);
       window.__UHR.vor(dt * 1000);
       M.step(dt, dt, bild && i === n - 1);
+      schritte++;
       if (S.verborgen) break;
     }
-    return { t: S.t, verborgen: S.verborgen || 0, state: M.state, km: g.odometer / 1000 };
+    return { schritte, t: S.t, verborgen: S.verborgen || 0, state: M.state, km: g.odometer / 1000 };
   };
   return Object.keys(typ).length;
 }

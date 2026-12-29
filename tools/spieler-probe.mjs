@@ -22,7 +22,7 @@
 // Keine Pflichtprüfung: Sie läuft bei uns und jede Nacht (.github/workflows/dauertest.yml).
 import { writeFileSync } from 'node:fs';
 import { oeffne } from './lib/spielseite.mjs';
-import { SPIELER, spieler } from './lib/spieler.mjs';
+import { centgleich, ganz, SPIELER, spieler } from './lib/spieler.mjs';
 
 const arg = (name, d) => {
   const i = process.argv.indexOf('--' + name);
@@ -39,6 +39,11 @@ const KEIM = NACHT ?? Number(arg('keim', 1));
 const HANDY = NACHT === null ? hat('handy') : (NACHT + (NACHT >> 2)) % 2 === 1;
 const DATUM = NACHT !== null ? Date.UTC(2027, 0, 1 + ((NACHT * 97) % 365), 12) : arg('datum') ? Date.parse(arg('datum') + 'T12:00:00Z') : undefined;
 const UHR = NACHT !== null ? (NACHT * 7) % 24 : arg('uhr');
+// (sonst wäre er grün, ohne einen Meter gefahren zu sein)
+if (!(MINUTEN > 0 && MINUTEN < 1e5) || !Number.isFinite(KEIM)) {
+  console.error(`--minuten und --keim (oder --nacht) brauchen eine Zahl, die Minuten mehr als 0: ${process.argv.slice(2).join(' ')}`);
+  process.exit(2);
+}
 const NEU = Number(arg('neuladen', 40)); // alle so viele Spielminuten lädt er die Seite neu
 const DT = 1 / 20; // so grob rechnet die Spielschleife höchstens (main.js frame)
 const STUECK = 10; // Sekunden je Aufruf, das letzte Bild gezeichnet
@@ -73,6 +78,21 @@ async function spiele(name) {
     if (UHR !== undefined) await s.ev((u) => __MA.menus.h.setting('startzeit', Number(u)), UHR);
     await s.ev(spieler, [typ, k]);
   };
+  /** Der Tab liegt so viele Sekunden hinten: Die Seite erfährt es, die Uhr läuft, die Spielschleife steht. */
+  const verstecke = (sekunden) => s.ev((sek) => {
+    const setz = (v) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => v });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'hidden' : 'visible') });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    setz(true);
+    window.dispatchEvent(new Event('blur'));
+    window.__UHR.vor(sek * 1000);
+    setz(false);
+    window.dispatchEvent(new Event('focus'));
+    window.__SPIELER.verborgen = 0;
+    window.__SPIELER.unten.clear();
+  }, sekunden);
   /** Was der Spieler seit dem letzten Mal aufschrieb. */
   const abholen = async () => {
     const r = await s.ev(() => {
@@ -96,29 +116,12 @@ async function spiele(name) {
   for (let t = 0; t < MINUTEN * 60; ) {
     let r;
     try {
-      r = await s.ev(([a, b]) => window.__SPIELER.spiele(a, b, true), [STUECK, DT]);
+      r = await ganz(Math.round(STUECK / DT), (n) => s.ev(([a, b]) => window.__SPIELER.spiele(a, b, true), [n, DT]), verstecke);
     } catch (e) {
       rot.push(`${Math.round(t)} s: ein Schritt warf ${e.message.split('\n')[0]}`);
       break;
     }
     t += STUECK;
-    if (r.verborgen) {
-      // der Tab liegt eine Weile hinten: Die Seite erfährt es, die Uhr läuft, die Spielschleife steht
-      await s.ev((sek) => {
-        const setz = (v) => {
-          Object.defineProperty(document, 'hidden', { configurable: true, get: () => v });
-          Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'hidden' : 'visible') });
-          document.dispatchEvent(new Event('visibilitychange'));
-        };
-        setz(true);
-        window.dispatchEvent(new Event('blur'));
-        window.__UHR.vor(sek * 1000);
-        setz(false);
-        window.dispatchEvent(new Event('focus'));
-        window.__SPIELER.verborgen = 0;
-        window.__SPIELER.unten.clear();
-      }, r.verborgen);
-    }
     await abholen();
     const k = await konto();
     if (t === 1800) knoten = hoch.knoten;
@@ -138,15 +141,15 @@ async function spiele(name) {
       for (let i = 0; i < 50 && (await s.ev(() => (window.__UHR.vor(500), !!__MA.save.pending))); i++) await new Promise((f) => setTimeout(f, 100));
       const nach = await s.ev(() => ({ wallet: __MA.save.wallet, visits: Object.keys(__MA.save.visits || {}).length, offen: !!__MA.save.pending }));
       const soll = Math.round((vor.wallet + (vor.offen || 0)) * 100) / 100;
-      if (Math.abs(nach.wallet - soll) > 0.011) rot.push(`${t} s: nach dem Neuladen ${nach.wallet} € statt ${soll} € (vorher ${vor.wallet}, offen ${vor.offen})`);
+      if (!centgleich(nach.wallet, soll)) rot.push(`${t} s: nach dem Neuladen ${nach.wallet} € statt ${soll} € (vorher ${vor.wallet}, offen ${vor.offen})`);
       if (nach.visits < vor.visits) rot.push(`${t} s: nach dem Neuladen nur noch ${nach.visits} statt ${vor.visits} besuchte Orte`);
       buch.push(`${uhr(t)}  neu geladen: ${vor.wallet} € + ${vor.offen} € = ${nach.wallet} €`);
       if (nach.offen) rot.push(`${t} s: nach dem Neuladen steht der alte Stream noch offen`);
     }
     if (rot.length > 12 || s.fehler.length > 40) break;
   }
-  // (das Radio braucht das Internet; ohne Netz meldet die Konsole das, im Spiel steht dann ein Hinweis)
-  rot.push(...s.fehler.filter((f) => !/net::ERR_FAILED|Failed to load resource/.test(f)));
+  // (Das Radio braucht das Internet. Was die Konsole zu gesperrten Abrufen meldet, steht hier nicht: spielseite.mjs ohneNetz)
+  rot.push(...s.fehler);
   if (hoch.geometrien > GRENZEN.geometrien) rot.push(`bis zu ${hoch.geometrien} Geometrien (Grenze ${GRENZEN.geometrien})`);
   if (hoch.texturen > GRENZEN.texturen) rot.push(`bis zu ${hoch.texturen} Texturen (Grenze ${GRENZEN.texturen})`);
   if (knoten && hoch.knoten > knoten * 1.3) rot.push(`Die Seite wächst: nach einer halben Stunde ${knoten} Elemente, später ${hoch.knoten}`);
