@@ -19,14 +19,20 @@
 //   karten  (jedes n-te Bild) beide Schattenkarten gegen denselben Stand, bei dem nach jedem Durchgang gewartet wurde: Jeder
 //           Unterschied ist ein Fehler der Karte oder des Treibers. Ohne Pausen gezeichnet stimmen die Karten, der Fehler
 //           kommt nur, wenn das Spiel zwischen den Bildern an den Browser abgibt (luft: alle so viele Bilder).
-//   paar    dasselbe für das Weltbild
+//   paar    dasselbe für das Weltbild, Punkt für Punkt
 (() => {
   const B = (window.__blitz = { stand: 'bereit', halt: false, funde: [], n: 0 });
   // im Rahmen: das Spiel ohne Musterseite, mit festem Zufall, eigenem Takt und ohne Schreiben in den Speicher
   const lader = async (keim, w) => {
     const d = w.document;
     const warte = (ms) => new Promise((r) => { setTimeout(r, ms); });
+    // (der Speicher liegt daneben: Das Spiel liest, was es selbst schrieb, und der Spielstand auf dem Gerät bleibt, wie er ist)
+    const fach = new Map(Array.from({ length: w.localStorage.length }, (_, i) => w.localStorage.key(i)).map((k) => [k, w.localStorage.getItem(k)]));
     for (const f of ['setItem', 'removeItem', 'clear']) w.Storage.prototype[f] = () => {};
+    Object.defineProperty(w, 'localStorage', { configurable: true, value: {
+      getItem: (k) => fach.get(`${k}`) ?? null, setItem: (k, v) => { fach.set(`${k}`, `${v}`); }, removeItem: (k) => { fach.delete(`${k}`); },
+      clear: () => fach.clear(), key: (i) => [...fach.keys()][i] ?? null, get length() { return fach.size; },
+    } });
     const html = (await (await fetch('index.html', { cache: 'no-cache' })).text()).replace(/<script>[\s\S]*?<\/script>/, '');
     d.open();
     d.write(html);
@@ -296,8 +302,8 @@
       return render.call(R, sc, cam);
     };
     const ziel = (a, b) => new T.WebGLRenderTarget(a, b, { depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter });
-    const gross = Array.from({ length: N + 1 }, () => ziel(HB, HH));
-    const klein = [ziel(W, H), ziel(W, H)];
+    const gross = Array.from({ length: N }, () => ziel(HB, HH));
+    const klein = ziel(W, H);
     const u = { t: { value: null }, d: { value: new T.Vector2() } };
     // Mittel über n × n Punkte; beim ersten Mal Farben auf 0 … 1 gestaucht wie auf dem Schirm (Wurzel)
     const mittel = (n, wurzel) => {
@@ -356,8 +362,8 @@
     const merke = () => {
       const k = n++ % N;
       kleiner(bild.texture, gross[k], auf[0], bild.width, bild.height);
-      kleiner(gross[k].texture, klein[0], auf[1], HB, HH);
-      R.readRenderTargetPixels(klein[0], 0, 0, W, H, px[k]);
+      kleiner(gross[k].texture, klein, auf[1], HB, HH);
+      R.readRenderTargetPixels(klein, 0, 0, W, H, px[k]);
       orte[k] = wo(M);
       return k;
     };
@@ -398,7 +404,23 @@
     };
     // derselbe Stand noch einmal, nach jedem Durchgang auf die Grafikkarte gewartet
     const punkt = new w.Uint8Array(4);
-    const pb = new Uint8Array(W * H * 4);
+    // das Weltbild davon, Punkt für Punkt: je Kästchen von 8 × 8 der Anteil der Punkte, deren Farbe abweicht
+    const schirm = 'vec3 f(vec3 c) { return min(sqrt(min(c, vec3(4.)) / 2.) * 1.6, vec3(1.)); }';
+    const flach = (fragmentShader) => new T.ShaderMaterial({ uniforms: { t: u.t, a: { value: null } }, depthTest: false, depthWrite: false, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: `uniform sampler2D t, a; ${schirm} void main() { ${fragmentShader} }` });
+    const ganz = flach('gl_FragColor = vec4(f(texelFetch(t, ivec2(gl_FragCoord.xy), 0).rgb), 1.);');
+    const feld = flach('ivec2 p = ivec2(gl_FragCoord.xy) * 8; float n = 0.; for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) { vec3 d = abs(texelFetch(a, p + ivec2(i, j), 0).rgb - f(texelFetch(t, p + ivec2(i, j), 0).rgb)); if (max(d.r, max(d.g, d.b)) > .04) n++; } gl_FragColor = vec4(n / 64.);');
+    let vorher = null;
+    let felder = null;
+    let fp = null;
+    const merken = () => {
+      if (!vorher) {
+        vorher = [ziel(bild.width, bild.height), ziel(bild.width, bild.height)];
+        felder = ziel(bild.width >> 3, bild.height >> 3);
+        feld.uniforms.a.value = vorher[0].texture;
+        fp = new w.Uint8Array(felder.width * felder.height * 4);
+      }
+      kleiner(bild.texture, vorher[0], ganz, 1, 1);
+    };
     B.nochmal = () => {
       const alt = R.render;
       R.render = function (...a) {
@@ -411,35 +433,45 @@
       try { M.redraw(); } finally { R.render = alt; }
     };
     const paar = (k) => {
-      kleiner(bild.texture, gross[N], auf[0], bild.width, bild.height);
-      kleiner(gross[N].texture, klein[1], auf[1], HB, HH);
-      R.readRenderTargetPixels(klein[1], 0, 0, W, H, pb);
-      const e = { z: 0, bb: [W, H, 0, 0] };
-      for (let i = 0; i < W * H; i++) {
-        if (diff(px[k], i * 4, pb, i * 4) <= 10) continue;
-        const x = i % W;
-        const y = H - 1 - ((i / W) | 0);
-        e.z++;
-        e.bb = [Math.min(e.bb[0], x), Math.min(e.bb[1], y), Math.max(e.bb[2], x), Math.max(e.bb[3], y)];
+      kleiner(bild.texture, felder, feld, 1, 1);
+      const [b, h] = [felder.width, felder.height];
+      R.readRenderTargetPixels(felder, 0, 0, b, h, fp);
+      const e = { z: 0, bb: [b, h, 0, 0] };
+      for (let i = 0; i < b * h; i++) {
+        if (!fp[i * 4]) continue;
+        const x = i % b;
+        const y = h - 1 - ((i / b) | 0);
+        e.z += Math.round(fp[i * 4] / 3.984);
+        e.bb = [Math.min(e.bb[0], x), Math.min(e.bb[1], y), Math.max(e.bb[2], x + 1), Math.max(e.bb[3], y + 1)];
       }
-      if (e.z > 5) B.fund({ art: 'paar', z: e.z, k: 0, bb: e.bb.map((v) => v * 12), wo: orte[k] }, () => [foto(gross[k]), foto(gross[N])]);
+      B.gleich ||= { n: 0, anders: 0 };
+      B.gleich.n++;
+      if (!e.z) return;
+      B.gleich.anders++;
+      kleiner(bild.texture, vorher[1], ganz, 1, 1);
+      // der Ausschnitt mit Rand, beide Bilder in voller Größe
+      const bb = e.bb.map((v) => v * 8);
+      const [bw, bh] = [Math.min(bild.width, Math.max(320, bb[2] - bb[0] + 80)), Math.min(bild.height, Math.max(180, bb[3] - bb[1] + 80))];
+      const x0 = Math.max(0, Math.min(bild.width - bw, ((bb[0] + bb[2] - bw) / 2) | 0));
+      const y0 = Math.max(0, Math.min(bild.height - bh, bild.height - (((bb[1] + bb[3] + bh) / 2) | 0)));
+      B.fund({ art: 'paar', z: e.z, k: 0, bb, wo: orte[k], mass: [bw, bh], wer: B.ohne ? 'ohne kartenAnfang' : '' }, () => vorher.map((rt) => { const d = new w.Uint8Array(bw * bh * 4); R.readRenderTargetPixels(rt, x0, y0, bw, bh, d); return d; }));
     };
     B.masse = [HB, HH];
-    return { neu: () => { n = 0; }, nach: () => { B.letztes = merke(); pruefe(); }, paar };
+    return { neu: () => { n = 0; }, nach: () => { B.letztes = merke(); pruefe(); }, merken, paar };
   };
 
   // --- karten ---------------------------------------------------------------------------------------------------------
   const karten = (M, w) => {
     const R = M.renderer;
     const gl = R.getContext();
-    const G = 128;
     let sonne = null;
     M.scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sonne = o; });
     let fern = null;
     const render = R.render;
     R.render = function (sc, cam) { if (sc === M.scene && cam.isOrthographicCamera) fern ||= R.getRenderTarget(); return render.call(R, sc, cam); };
     const S = sonne.shadow.mapSize.x;
-    const J = S / G;
+    const J = 8; // (dem Treiber fehlen ganze Kästchen von 8 × 8 Punkten)
+    const G = S / J;
     const tief = () => {
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
@@ -494,9 +526,14 @@
       gl.bindTexture(gl.TEXTURE_2D, a.t);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.readPixels(0, 0, G, G, gl.RGBA, gl.UNSIGNED_BYTE, px);
-      const e = { fehlt: 0, mehr: 0 };
-      for (let i = 0; i < G * G * 4; i += 4) { e.fehlt += px[i]; e.mehr += px[i + 1]; }
-      return { fehlt: Math.round((e.fehlt / 255) * J * J), mehr: Math.round((e.mehr / 255) * J * J) };
+      const e = { fehlt: 0, mehr: 0, felder: 0 };
+      for (let i = 0; i < G * G * 4; i += 4) {
+        if (!(px[i] | px[i + 1])) continue;
+        e.fehlt += Math.round((px[i] / 255) * J * J);
+        e.mehr += Math.round((px[i + 1] / 255) * J * J);
+        e.felder++;
+      }
+      return e;
     };
     // Gegenprobe: __blitz.ohne = true nimmt den ersten Aufruf der Karten (farshadow.js, kartenAnfang) heraus
     const erster = M.scene.getObjectByName('Kartenanfang');
@@ -505,6 +542,7 @@
       neu: () => {},
       vor: () => { if (erster) erster.visible = !B.ohne; },
       paar: (k, bild) => {
+        bild.merken();
         kopie(sonne.shadow.map, kopien.nah[0]);
         kopie(fern, kopien.fern[0]);
         R.resetState();
@@ -515,9 +553,9 @@
         z.n++;
         for (const was of ['nah', 'fern']) {
           const e = vergleich(kopien[was]);
-          if (!(e.fehlt + e.mehr)) continue;
+          if (!e.felder) continue;
           z[was]++;
-          B.fund({ art: `karte ${was}`, z: e.fehlt + e.mehr, k: 0, bb: null, wer: `fehlt ${e.fehlt}, zu viel ${e.mehr}`, wo: wo(M) });
+          B.fund({ art: `karte ${was}`, z: e.fehlt + e.mehr, k: 0, bb: null, wer: `fehlt ${e.fehlt}, zu viel ${e.mehr}, ${e.felder} Kästchen${B.ohne ? ', ohne kartenAnfang' : ''}`, wo: wo(M) });
         }
         R.resetState();
         bild.paar(k);
@@ -535,7 +573,7 @@
       if (d.art !== e.art || d.wer !== e.wer || d.fahrt !== e.fahrt || Math.abs(d.wo.s - e.wo.s) > 8 + (d.lang || 0)) continue;
       d.mal++;
       d.lang = Math.abs(d.von - e.wo.s);
-      if (e.z > d.z) Object.assign(d, { z: e.z, k: e.k, bb: e.bb, wo: e.wo, px: bilder && d.px ? bilder() : d.px });
+      if (e.z > d.z) Object.assign(d, { z: e.z, k: e.k, bb: e.bb, wo: e.wo, mass: e.mass, px: bilder && d.px ? bilder() : d.px });
       return;
     }
     e.mal = 1;
@@ -628,7 +666,7 @@
   B.zeig = (i) => {
     const e = B.funde[i];
     if (!e?.px) return 'ohne Bilder: __blitz.nachfahren(…)';
-    const [b, h] = B.masse;
+    const [b, h] = e.mass || B.masse;
     const x = blatt(b * e.px.length, h);
     e.px.forEach((d, q) => {
       const im = x.createImageData(b, h);
