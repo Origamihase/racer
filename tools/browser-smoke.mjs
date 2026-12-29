@@ -25,6 +25,7 @@ import { menuTextProbe, RECHNER, titelAmRechner } from './lib/menutext.mjs';
 import { CAR_TYPES } from '../src/models/vehicles.js';
 import { JOB_TEMPLATES } from '../src/data.js';
 import { AKTIV_JOBS } from '../src/game/fivejobs.js';
+import { cleanStream } from '../src/save.js';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -496,7 +497,7 @@ try {
     return __MA.game.interim().money;
   });
   const alt = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
-  pruefe(alt.pending && Number.isFinite(alt.pending.money), `kein Zwischenstand vor dem Neuladen: ${JSON.stringify(alt.pending)}`);
+  pruefe(cleanStream(alt.pending), `kein Zwischenstand vor dem Neuladen: ${JSON.stringify(alt.pending)}`);
   pruefe(alt.pending.money === betrag, `veralteter Zwischenstand vor dem Neuladen: ${alt.pending.money} statt ${betrag} €`);
   t0 = Date.now();
   // (nicht auf „load“ warten, mit Playwrights Frist von 30 s: Auf der Software-Grafik der CI baut die Seite oft länger,
@@ -631,7 +632,7 @@ try {
   schritt = 'Zwei Tabs';
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   const vorher = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
-  pruefe(vorher.pending && vorher.pending.tab, 'Zwischenstand ohne Kennung des Tabs');
+  pruefe(cleanStream(vorher.pending)?.tab, 'Zwischenstand des ersten Tabs fehlt oder ist unvollständig');
   const stand = (pg) => pg.evaluate(() => ({ state: __MA.state, over: __MA.game.over && __MA.game.over.reason, running: __MA.game.running, paused: __MA.paused, pending: __MA.save.pending && __MA.save.pending.tab, ls: (JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).pending || {}).tab }));
   // der erste Tab hält seine Bilder an (__MA.frozen), sonst teilen sich zwei Spiele die Software-Grafik der CI und der
   // zweite lädt minutenlang; was hier geprüft wird, hängt nicht an Bildern: Der Spielstand und sein storage-Ereignis
@@ -689,6 +690,7 @@ try {
   // selben Augenblick – unter Last kennt er die Buchung dann noch nicht und schreibt über sie hinweg –, liest der erste
   // das, führt zusammen und schreibt die Buchung zurück: src/main/tabs.js payBack, hinten mit gedrosselten Zeitgebern
   // etwa eine Sekunde später. Darauf warten, statt nur einmal zu lesen; Folge zu Audit 9, 17.12.2026)
+  pruefe(Number.isFinite(erst.money), 'Betrag des ersten Tabs fehlt');
   const sollGeld = Math.round((vorher.wallet + erst.money) * 100) / 100;
   await page
     .waitForFunction(
@@ -702,7 +704,8 @@ try {
     .catch(() => {});
   const nachher = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   pruefe(nachher.wallet === sollGeld && nachher.stats.runs === vorher.stats.runs + 1, `1. Tab nicht genau einmal gebucht (nach bis zu 20 s): vorher ${vorher.wallet} + ${erst.money}, jetzt ${nachher.wallet}, Streams ${vorher.stats.runs} → ${nachher.stats.runs}`);
-  pruefe(nachher.pending && nachher.pending.tab !== vorher.pending.tab, 'der Zwischenstand des 2. Tabs fehlt');
+  const zweiterTab = cleanStream(nachher.pending)?.tab;
+  pruefe(zweiterTab && zweiterTab !== vorher.pending.tab, 'der Zwischenstand des 2. Tabs fehlt oder ist unvollständig');
   await page2.close();
   console.log('✓ zwei Tabs: der zweite bucht nichts doppelt, der erste endet gebucht');
 
@@ -769,6 +772,10 @@ try {
   const begonnen = await pageTitel.evaluate(() => __MA.save.start);
   pruefe(begonnen === ziel, `der Titel nannte Start ${ziel}, der Stream beginnt in ${begonnen}`);
   await pageTitel.close();
+  // Die nächsten Proben verwenden jeweils ihren eigenen Spielstand. Jetzt auch den ersten
+  // Tab schließen, damit er die Software-Grafik nicht weiter mit den Touch-Proben teilt.
+  await page.context().close();
+  page = null;
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log(`✓ Titel nach dem Schreibvorgang eines anderen Tabs: ${geld} €, Start ${ziel}, der Stream beginnt dort`);
   console.log(`✓ Titel am Rechner: ${RECHNER.length} Fenster ohne Rollen, der Tastenhinweis steht frei`);
