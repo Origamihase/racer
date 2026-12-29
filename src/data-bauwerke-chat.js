@@ -1,6 +1,6 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
 // (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js, -fronten.js,
-// -gotik.js, -renaissance.js und -terrassen.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
+// -gotik.js, -renaissance.js, -terrassen.js und -mauern.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
 // jeder „hier“ stehen. An mehreren dieser Bauwerke war Adam nie, dann erinnert die Zeile an etwas Verwandtes: an die Miniatur
@@ -109,6 +109,10 @@ export const BAUWERK_CHAT = {
     '2018 kletterte Adam in Gifhorn auf eine Skulptur: „Ja, okay, dann ist es Kunst“ 🗿😂', // hwIbo9D8WAI 3:24:56
     'So viele Figuren! 2023 bewegte sich eine. Adam: „Das ist doch ein Mensch“ 🗿😳', // Rk8wBt3yK2A 11:42 bis 11:47
   ],
+  Prag: [
+    'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
+    'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
+  ],
   'Santo Domingo Este': [
     'Ein Leuchtturm für Kolumbus! In Stavanger hieß 2023 ein Bus Columbus, und der fuhr von allein 🚌', // XRwjv__9TuI 1:57:14 bis 1:57:37
   ],
@@ -128,6 +132,10 @@ export const BAUWERK_CHAT = {
   Stockholm: [
     'Kulturhaus! In Norwegen hieß es 2023 im Stream: „Genau, ihr Kulturbanausen, Leute“ 🎭😂', // XRwjv__9TuI 1:43:29
     'Alle dürfen rein! In einer Kneipe hier waren 2023 „Kinderwagen, Kinder und Hunde“ tabu 🐕', // XRwjv__9TuI 17:01
+  ],
+  Valletta: [
+    'So hieß es 2018 im Stream: „Der Eingang von Valletta ist hier hinter diesem Brunnen“ ⛲🚪', // XuR-yL3Ily0 4:01:55
+    'Valletta 2018: „Der Eingang? Das Ding hat einen Eingang.“ Ja, und was für einen! 🚪😂', // XuR-yL3Ily0 4:01:53
   ],
   Vatikanstadt: [
     '140 Heilige auf dem Dach! Adam 2022: „Chat, wer ist das da oben?“ Such dir einen aus 🗿😂', // b2Pq4dgkSMg 1:12

@@ -19,6 +19,7 @@ import { kulturhusetStockholm, rathausHelsinki } from './ortsbild-fronten.js';
 import { elisabethenkircheBasel } from './ortsbild-gotik.js';
 import { rathausHamburg } from './ortsbild-renaissance.js';
 import { bethesdaTerrace, monolithOslo } from './ortsbild-terrassen.js';
+import { burghofPrag, stadttorValletta } from './ortsbild-mauern.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
 
@@ -312,6 +313,7 @@ export function ortsbilder() {
   platz("Pont-de-l'Isère", 'Brücke und Kieselmauern an der Isère', boegen(3, 21, 8, grau), land(11, 8, stein));
   platz('Portland', 'Brücken am Willamette', steg('seil', 28, 17, kupfer), buero(10, 28, grau));
   platz('Potsdam', 'Holländisches Viertel', klinker(giebel(10, 10, rot, ton)), stufen(9, 10, ziegel), klinker(giebel(10, 10, rot, ton)));
+  platz('Prag', 'Heilig-Kreuz-Kapelle im zweiten Hof der Burg', burghofPrag);
   platz('Prien am Chiemsee', 'Anleger am Chiemsee', segel(15, weiss), alm(12, 10), segel(17, blau));
   platz('Prora', 'Langer Ferienblock am Strand', hotel(33, 17, stein, weiss), tanne(16));
   platz('Rastatt', 'Rote Barockresidenz', palais(14, 13, ziegel), kuppel(10, 19, lachs), palais(14, 13, ziegel));
@@ -386,6 +388,7 @@ export function ortsbilder() {
   platz('VVG der Stadt Riedlingen', 'Riedlinger Fachwerkgiebel', giebel(10, 10, weiss, ton), fach(11, 13, weiss, ton), fach(10, 11, gelb, rot));
   platz('Vaduz', 'Dunkler Kubus des Kunstmuseums', museum, land(12, 10, weiss, grau));
   platz('Valencia', 'Weiße Schalen der Stadt der Künste', halle(23, 16, weiss), kuppel(14, 10, weiss, glas));
+  platz('Valletta', 'Stadttor hinter dem Tritonenbrunnen', stadttorValletta);
   platz('Vancouver', 'Weiße Segel am Canada Place', canadaPlace);
   platz('Vatikanstadt', 'Kolonnaden am Petersplatz vor dem Apostolischen Palast', kolonnadenVatikan);
   platz('Veitsbronn', 'St. Veit im Zenngrund', kirche(12, 10, sand, rot), spitz(6, 22, sand, rot), baum('obst', 11));
