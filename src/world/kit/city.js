@@ -438,7 +438,7 @@ export function createCityKit(F, { bend = null } = {}) {
       // Dazu kommen die vielen, die nur unterwegs sind (stadtleben.js); wo die Fans stehen, geht keiner durch
       const platz = spot ? [[spot.x + FAN_BOX[0] - 0.3, spot.x + FAN_BOX[1] + 0.3, spot.z + FAN_BOX[2] - 0.3, spot.z + FAN_BOX[3] + 0.3]] : [];
       for (const q of plan.sauf ?? []) platz.push([q.x - 0.3, q.x + 0.3, q.z - 0.3, q.z + 0.3]);
-      const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz }) : plan.fusswege ? yield* vorstadtLeben(plan, { uhr }) : { leute: [], dinge: [] };
+      const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz, fans: gruppe }) : plan.fusswege ? yield* vorstadtLeben(plan, { uhr }) : { leute: [], dinge: [] };
       yield;
       const { leute, hunde, tafeln } = darsteller(menschen, dazu.leute, info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad, spaet: tageszeit(uhr) < 0.5, unter: dazu.unter, leereSitze: dazu.leereSitze });
       yield;
