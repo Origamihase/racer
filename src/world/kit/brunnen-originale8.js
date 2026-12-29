@@ -73,6 +73,8 @@ function binz(b, pass, rnd) {
     F.lathe(0, 0, 0, [[R, 0.09], [R, h - 0.04], [R - 0.04, h], [R - t, h], [R - t, 0.2]], STONE, { seg: b.lod ? 10 : 26, a0, a1, top: false, ks: [0.75, 0.95, 1.05, 1, 0.75] });
     const lang = 2 * Math.sqrt(R * R - p * p);
     F.box(k * (p + t / 2), 0.09, 0, t, h - 0.12, lang - 0.12, STONE, { k: 0.95 });
+    // kurze Pfosten schließen die Enden des Rings am Gang
+    for (const q of [-1, 1]) F.box(k * (p + 0.16), 0.09, q * 3.7, 0.48, h - 0.06, 0.5, STONE, { k: 1.02 });
     // das halbe Rund aus Wasser und sein Boden
     const rw = R - t - 0.01;
     const x0 = p + t;
@@ -193,7 +195,7 @@ function malmoe(b, pass, rnd) {
     const [x, z] = [i * 1.58, -1.15 + 0.2 * i * i];
     b.at(x, 0, z, 0, () => {
       F.lathe(0, 0, 0, [[0.74, 0.09], [0.74, 0.42], [0.7, 0.46], [0.58, 0.46], [0.58, 0.2]], STONE, { seg: b.lod ? 12 : 26, top: false, ks: [0.75, 0.95, 1.05, 1, 0.8] });
-      b.F.lathe(0, 0.19, 0, [[0.58, 0], [0.02, 0.01]], FLOOR, { seg: 12 });
+      b.F.lathe(0, 0.2, 0, [[0.6, 0.004], [0.02, 0.01]], FLOOR, { seg: b.lod ? 12 : 26 });
     });
     b.W.pool(x, wy, z, 0.575, SURF, { seg: b.lod ? 12 : 24, hit: 0.35, c: [x, z] });
     erz(b, 'bronze', () => {
@@ -262,7 +264,7 @@ function schneverdingen(b, pass, rnd) {
   const { F } = b;
   const wy = 0.5;
   F.lathe(0, 0, 0, [[4.1, 0.09], [4.05, 0.14], [2.9, 0.42], [2.05, 0.56], [1.95, 0.56], [1.9, 0.26], [0.02, 0.24]], [STONE, STONE, STONE, STONE, STONE, FLOOR], { seg: b.lod ? 18 : 40, ks: [0.7, 0.82, 0.92, 1, 1, 0.8, 0.8], top: false });
-  if (!b.lod) for (const r of [2.35, 2.9, 3.5]) F.lathe(0, 0, 0, [[r + 0.03, r > 3 ? 0.245 : r > 2.5 ? 0.41 : 0.5], [r, r > 3 ? 0.3 : r > 2.5 ? 0.445 : 0.535], [r - 0.03, r > 3 ? 0.3 : r > 2.5 ? 0.455 : 0.55]], PAL.cobble, { seg: 36, k: 0.72, top: false });
+  if (!b.lod) for (const [r, y] of [[2.35, 0.51], [2.9, 0.42], [3.5, 0.274]]) F.lathe(0, y, 0, [[r + 0.03, -0.05], [r + 0.025, 0.012], [r - 0.025, 0.025], [r - 0.03, -0.04]], PAL.cobble, { seg: 40, k: 0.72, top: false });
   b.W.pool(0, wy, 0, 1.9, SURF, { seg: b.lod ? 18 : 40, hit: 1.1 });
   erz(b, 'bronze', () => b.organisch(() => {
     F.lathe(0, 0, 0, [[0.86, 0.22], [0.62, 0.62], [0.46, 1.1], [0.5, 1.55], [0.66, 1.9], [0.5, 1.96], [0.3, 1.8]], grau(150), { seg: b.lod ? 7 : 11, facet: true, ks: [0.7, 0.85, 0.95, 0.9, 1.1, 1, 0.6] });
@@ -328,9 +330,9 @@ function soest(b) {
 function wyk(b, pass, rnd) {
   const { F } = b;
   const wy = 0.3;
-  F.lathe(0, 0, 0, [[4.0, 0.09], [4.0, 0.34], [3.96, 0.38], [3.66, 0.38], [3.62, 0.16], [3.0, 0.15], [2.92, 0.36], [2.2, 0.62], [1.2, 0.8], [0.02, 0.86]], [STONE, STONE, STONE, STONE, FLOOR, STONE, STONE, STONE, STONE], { seg: b.lod ? 20 : 44, ks: [0.75, 0.95, 1.05, 1, 0.8, 0.8, 0.9, 0.96, 1, 1.02] });
-  b.W.pool(0, wy, 0, 3.62, SURF, { r0: 2.93, seg: b.lod ? 20 : 48, hit: 3.3, rings: 0.4 });
-  if (!b.lod) for (const [r, y] of [[2.55, 0.505], [1.9, 0.68], [1.25, 0.8]]) F.lathe(0, y, 0, [[r + 0.03, 0], [r, 0.03], [r - 0.03, 0.035]], PAL.cobble, { seg: 36, k: 0.75, top: false });
+  F.lathe(0, 0, 0, [[4.0, 0.09], [4.0, 0.34], [3.96, 0.38], [3.66, 0.38], [3.62, 0.16], [2.95, 0.15], [2.92, 0.36], [2.2, 0.62], [1.2, 0.8], [0.02, 0.86]], [STONE, STONE, STONE, STONE, FLOOR, STONE, STONE, STONE, STONE], { seg: b.lod ? 20 : 44, ks: [0.75, 0.95, 1.05, 1, 0.8, 0.8, 0.9, 0.96, 1, 1.02] });
+  b.W.pool(0, wy, 0, 3.62, SURF, { r0: 2.955, seg: b.lod ? 20 : 44, hit: 3.3, rings: 0.4 });
+  if (!b.lod) for (const [r, y] of [[2.55, 0.505], [1.9, 0.68], [1.25, 0.8]]) F.lathe(0, y, 0, [[r + 0.03, -0.04], [r + 0.025, 0.02], [r - 0.025, 0.035], [r - 0.03, -0.03]], PAL.cobble, { seg: 44, k: 0.75, top: false });
   figureAt(b, -0.35, 0.76, 0.1, 0.35, 1.25);
   figur(b, 'robbe', 1.15, 0.72, 0.35, -0.5, 0.92);
   figur(b, 'robbe', 0.35, 0.7, 1.35, 0.15, 0.56);
@@ -346,13 +348,13 @@ function newport(b, pass, rnd) {
   F.lathe(0, 0, 0, [[R, 0.09], [R, 0.42], [R - 0.05, 0.47], [R - 0.75, 0.47], [R - 0.78, 0.44], [R - 0.78, 0.2]], STONE, { seg: b.lod ? 22 : 48, top: false, ks: [0.75, 0.95, 1.05, 1, 0.95, 0.8] });
   const r = R - 0.79;
   roh(b, () => {
-    F.lathe(0, 0.19, 0, [[r + 0.02, 0], [0.02, 0.005]], PAL.petrol, { seg: 24, k: 1.5 });
+    F.lathe(0, 0.2, 0, [[r + 0.03, 0.003], [0.02, 0.005]], PAL.petrol, { seg: b.lod ? 22 : 48, k: 1.5 });
     const n = 12;
     const farben = [PAL.wall[4], PAL.wall[0]];
     for (let i = 0; i < n; i++) b.at(0, 0, 0, i * TAU / n, () => {
       const blatt = (l0, l1, w, y, col) => F.poly([[0, y, l0], [w * 0.75, y, l0 + (l1 - l0) * 0.4], [w, y, l0 + (l1 - l0) * 0.7], [w * 0.55, y, l1 - 0.1], [0, y, l1], [-w * 0.55, y, l1 - 0.1], [-w, y, l0 + (l1 - l0) * 0.7], [-w * 0.75, y, l0 + (l1 - l0) * 0.4]].reverse(), col, {});
-      blatt(0.45, 2.95, 0.56, 0.23, farben[i % 2]);
-      if (!b.lod) blatt(0.75, 2.3, 0.26, 0.26, i % 2 ? PAL.wall[4] : PAL.chalk);
+      blatt(0.45, 2.95, 0.56, i % 2 ? 0.225 : 0.245, farben[i % 2]);
+      if (!b.lod) blatt(0.75, 2.3, 0.26, i % 2 ? 0.265 : 0.285, i % 2 ? PAL.wall[4] : PAL.chalk);
     });
     F.lathe(0, 0.2, 0, [[0.62, 0], [0.62, 0.08], [0.02, 0.085]], PAL.gold, { seg: 18 });
   });
@@ -463,7 +465,7 @@ function adeje(b) {
   const zf = -0.6;
   const w = 4.5;
   const wy = 0.6;
-  F.box(0, 0.09, zf - 0.62, w, 3.0, 0.6, STONE, { k: 0.92 });
+  F.box(0, 0.09, zf - 0.62, w - 0.05, 3.0, 0.6, STONE, { k: 0.92 });
   const spitz = (x) => [[x - 0.3, 0.64], [x + 0.3, 0.64], [x + 0.17, 1.12], [x, 1.42], [x - 0.17, 1.12]];
   F.extrude([[-w / 2, 0.09], [w / 2, 0.09], [w / 2, 1.62], [-w / 2, 1.62]], zf - 0.34, zf, STONE, { holes: [-1.2, 0, 1.2].map(spitz) });
   roh(b, () => {
@@ -561,7 +563,7 @@ function colony(b, pass, rnd) {
   const R = 3.98;
   roh(b, () => {
     F.lathe(0, 0, 0, [[R - 0.18, 0.09], [R - 0.18, 0.2], [R - 0.06, 0.24], [R - 0.06, 0.74], [R, 0.78], [R, 0.89], [R - 0.42, 0.89], [R - 0.46, 0.8], [R - 0.46, 0.5]], PAL.darkMetal, { seg: b.lod ? 22 : 52, top: false, ks: [0.7, 0.75, 0.9, 0.95, 1.1, 1.25, 1.2, 0.9, 0.8] });
-    F.lathe(0, 0.49, 0, [[R - 0.45, 0], [0.02, 0.006]], PAL.darkMetal, { seg: 24, k: 0.9 });
+    F.lathe(0, 0.495, 0, [[R - 0.44, 0.006], [0.02, 0.008]], PAL.darkMetal, { seg: b.lod ? 22 : 52, k: 0.9 });
   });
   b.W.pool(0, wy, 0, R - 0.45, SURF, { seg: b.lod ? 22 : 52, hit: 1.5 });
   kreis(b.lod ? 8 : 18, R - 0.72, (x, z, a) => bogenstrahl(b, x, z, wy, a, 2.15, 4.3));
@@ -625,7 +627,7 @@ function volkmarsen(b) {
 function rust(b) {
   const { F } = b;
   const wy = 0.88;
-  F.lathe(0, 0, 0, [[2.3, 0.09], [2.42, 0.2], [2.48, 0.62], [2.44, 0.88], [2.3, 1.02], [2.08, 1.04], [1.88, 0.94], [1.82, 0.5], [0.02, 0.48]], STONE, { seg: b.lod ? 16 : 40, top: false, ks: [0.7, 0.82, 0.94, 1, 1.05, 1.02, 0.9, 0.75, 0.75] });
+  F.lathe(0, 0, 0, [[2.3, 0.09], [2.42, 0.2], [2.48, 0.62], [2.44, 0.88], [2.3, 1.02], [2.08, 1.04], [1.89, 0.94], [1.87, 0.5], [0.02, 0.48]], STONE, { seg: b.lod ? 16 : 40, top: false, ks: [0.7, 0.82, 0.94, 1, 1.05, 1.02, 0.9, 0.75, 0.75] });
   b.W.pool(0, wy, 0, 1.86, SURF, { seg: b.lod ? 16 : 40, hit: 0.95 });
   F.lathe(0, 0, 0, [[0.52, 0.5], [0.5, 1.7], [0.58, 1.8]], STONE, { seg: 12, facet: true, ks: [0.8, 1, 0.9] });
   F.lathe(0, 0, 0, [[0.6, 1.78], [0.98, 1.88], [1.02, 1.98], [0.98, 2.04], [0.02, 2.06]], STONE, { seg: b.lod ? 14 : 28, bottom: true, ks: [0.75, 0.9, 1.05, 1.05, 1] });
@@ -643,11 +645,12 @@ function pfronten(b) {
   const wy = 0.86;
   F.lathe(0, 0, 0, [[1.74, 0.09], [1.78, 0.5], [1.8, 0.88], [1.84, 0.92], [1.84, 1.06], [1.56, 1.06], [1.54, 0.5], [0.02, 0.48]], STONE, { seg: b.lod ? 16 : 36, top: false, ks: [0.72, 0.85, 0.94, 1, 1.06, 1.02, 0.78, 0.75] });
   b.W.pool(0, wy, 0, 1.55, SURF, { seg: b.lod ? 16 : 36, hit: 0.7 });
-  F.lathe(0, 0, 0, [[0.56, 0.48], [0.54, 1.14], [0.48, 1.2]], STONE, { seg: b.lod ? 10 : 20, ks: [0.75, 0.96, 1.06] });
+  F.lathe(0, 0, 0, [[0.36, 0.48], [0.33, 1.13], [0.27, 1.2]], STONE, { seg: b.lod ? 10 : 20, ks: [0.75, 0.96, 1.06] });
   erz(b, 'dunkel', () => {
-    F.lathe(0, 1.19, 0, [[0.2, 0], [0.17, 0.08], [0.11, 0.18], [0.04, 0.24]], grau(120), { seg: 9 });
+    F.lathe(0, 1.19, 0, [[0.2, 0], [0.13, 0.07], [0.09, 0.2], [0.03, 0.26]], grau(120), { seg: 9 });
   });
-  kreis(b.lod ? 4 : 8, 0.13, (x, z, a) => bogen(b, [x, 1.34, z], [sin(a) * 1.05, 0.45, cos(a) * 1.05], wy, 0.018), PI / 8);
+  erz(b, 'dunkel', () => kreis(b.lod ? 4 : 8, 0.29, (x, z) => F.rod([x * 0.25, 1.29, z * 0.25], [x, 1.35, z], 0.024, grau(140), { seg: 6, caps: true }), PI / 8));
+  kreis(b.lod ? 4 : 8, 0.3, (x, z, a) => bogen(b, [x, 1.355, z], [sin(a) * 1.05, 0.45, cos(a) * 1.05], wy, 0.018), PI / 8);
   // das Mädchen sitzt auf dem Rand, die Füße im Wasser
   figureAt(b, 1.6, 0.68, 0.22, -PI / 2 - 0.14, 1.32);
   const [x, z] = [-2.1, 0.5];
@@ -684,12 +687,12 @@ function mindelo(b, pass, rnd) {
   const wy = 0.9;
   const R = 3.3;
   F.lathe(0, 0, 0, [[R + 0.12, 0.09], [R + 0.12, 0.26], [R, 0.34], [R, 0.78], [R + 0.05, 0.84], [R + 0.14, 0.9], [R + 0.14, 1.06], [R + 0.06, 1.12], [R - 0.28, 1.12], [R - 0.3, 0.5], [0.02, 0.48]], [STONE, STONE, STONE, STONE, STONE, STONE, STONE, STONE, STONE, FLOOR], { seg: b.lod ? 20 : 48, top: false, ks: [0.75, 0.85, 0.92, 0.98, 0.9, 1, 1.06, 1.08, 0.9, 0.8, 0.8] });
-  b.W.pool(0, wy, 0, R - 0.29, SURF, { seg: b.lod ? 20 : 48, hit: 1.1 });
+  b.W.pool(0, wy, 0, R - 0.305, SURF, { seg: b.lod ? 20 : 48, hit: 1.1 });
   roh(b, () => {
     F.cyl(0, 0.48, 0, 0.52, 0.52, 1.1, PAL.awning[1], { seg: b.lod ? 12 : 24 });
-    F.lathe(0, 1.56, 0, [[0.6, 0], [0.6, 0.09], [0.3, 0.2], [0.16, 0.5], [0.16, 0.62], [0.42, 0.78], [0.66, 0.98], [0.66, 1.03], [0.6, 1.03], [0.4, 0.88], [0.04, 0.86]], PAL.frame, { seg: b.lod ? 12 : 26, bottom: true, ks: [0.85, 1, 0.95, 0.95, 0.9, 0.9, 1, 1.05, 1, 0.85, 0.85] });
+    F.lathe(0, 1.56, 0, [[0.6, 0], [0.6, 0.09], [0.3, 0.2], [0.16, 0.48], [0.16, 0.58], [0.42, 0.72], [0.66, 0.89], [0.66, 1.03], [0.6, 1.03], [0.585, 0.89], [0.04, 0.88]], PAL.frame, { seg: b.lod ? 12 : 26, bottom: true, ks: [0.85, 1, 0.95, 0.95, 0.9, 0.9, 1, 1.05, 1, 0.85, 0.85] });
   });
-  b.W.pool(0, 2.54, 0, 0.58, SURF, { seg: 20, hit: 0.3 });
+  b.W.pool(0, 2.54, 0, 0.58, SURF, { seg: b.lod ? 12 : 26, hit: 0.3 });
   duese(b, 0, 0, 2.54, 0.42, rnd, 0.045);
   kreis(b.lod ? 5 : 10, 0.66, (x, z, a) => bogen(b, [x, 2.6, z], [sin(a) * 0.5, 0.1, cos(a) * 0.5], wy, 0.024));
   // niedriges Gitter aus Bögen, vorn herum
@@ -851,26 +854,26 @@ function baunatal(b) {
   const halb = { a0: -PI / 2, a1: PI / 2, top: false };
   const seg = b.lod ? 12 : 26;
   b.at(0, 0, -1.3, 0, () => {
-    F.lathe(0, 0, 0, [[3.96, 0.09], [3.96, 0.46], [3.92, 0.5], [3.72, 0.5], [3.7, 0.12], [2.9, 0.11]], [STONE, STONE, STONE, STONE, FLOOR], { seg, ...halb, ks: [0.76, 0.96, 1.05, 1, 0.8, 0.8] });
-    b.W.pool(0, wy, 0, 3.71, SURF, { r0: 2.76, a0: -PI / 2, a1: PI / 2, seg, hit: 2.8, rings: 0.9 });
+    F.lathe(0, 0, 0, [[3.96, 0.09], [3.96, 0.46], [3.92, 0.5], [3.72, 0.5], [3.7, 0.12], [2.7, 0.11]], [STONE, STONE, STONE, STONE, FLOOR], { seg, ...halb, ks: [0.76, 0.96, 1.05, 1, 0.8, 0.8] });
+    b.W.pool(0, wy, 0, 3.71, SURF, { r0: 2.8, a0: -PI / 2, a1: PI / 2, seg, hit: 2.8, rings: 0.9 });
     // die Schräge: Reihen aus grauem Pflaster
     const reihen = b.lod ? 4 : 12;
-    const prof = [];
-    const ks = [];
+    const prof = [[2.8, 0.11]];
+    const ks = [0.8];
     for (let i = 0; i <= reihen; i++) {
       const t = i / reihen;
-      prof.push([3.05 - 1.5 * t, 0.12 + 1.38 * t]);
+      prof.push([2.78 - 1.23 * t, 0.38 + 1.12 * t]);
       ks.push(i % 2 ? 0.98 : 0.84);
     }
     roh(b, () => F.lathe(0, 0, 0, prof, PAL.asphaltTown, { seg, ...halb, ks }));
     F.lathe(0, 0, 0, [[1.62, 1.46], [1.62, 1.76], [1.58, 1.8], [0.02, 1.81]], STONE, { seg, ...halb, ks: [0.85, 1, 1.05, 1] });
     F.extrude([[-3.96, 0.09], [3.96, 0.09], [3.96, 0.54], [3.14, 0.54], [1.62, 1.84], [-1.62, 1.84], [-3.14, 0.54], [-3.96, 0.54]], -0.42, 0.02, STONE);
     // das Wasser läuft in breiten Bahnen über das Pflaster
-    const neigung = Math.atan2(1.38, 1.5);
+    const neigung = Math.atan2(1.12, 1.23);
     kreis(b.lod ? 5 : 9, 0, (x, z, a, i) => {
       const w = (i - (b.lod ? 2 : 4)) * (b.lod ? 0.6 : 0.33);
       b.at(0, 0, 0, w, () => {
-        b.xf([0, 0.965, 2.19], [neigung, 0, 0], 1, () => b.W.poolRect(0, 0, 0, 0.42, 1.66, SURF, { rings: 0.9, c: [0, -0.9] }));
+        b.xf([0, 0.955, 2.2], [neigung, 0, 0], 1, () => b.W.poolRect(0, 0, 0, 0.42, 1.66, SURF, { rings: 0.9, c: [0, -0.9] }));
         F.rod([0, 1.63, 1.56], [0, 1.62, 1.7], 0.034, IRON, { seg: 6, caps: true });
         bogen(b, [0, 1.61, 1.72], [0, 0, 0.42], 1.36, 0.028);
       });
@@ -910,8 +913,8 @@ function jakobsbad(b) {
       F.rod([x + k * 0.5, y - 0.12 * Math.abs(k), z], [x + k * 0.72 + 0.04 * ((i % 3) - 1), y - ll, z + 0.2 + 0.05 * (i % 3)], 0.05, [CITY.sandDark, PAL.cobble, CITY.sandDark, PAL.hay][i % 4], { seg: 4, r1: 0.01 });
     }
   });
-  bogen(b, [-0.24, 2.36, -0.12], [0, 0, 1.05], wy, 0.06);
-  bogen(b, [-0.14, 2.3, -0.12], [0.1, 0, 0.9], wy, 0.035);
+  bogen(b, [-0.24, 2.36, -0.12], [0, 0, 1.38], wy, 0.06);
+  bogen(b, [-0.14, 2.3, -0.12], [0.1, 0, 1.26], wy, 0.035);
   bogen(b, [0.7, 1.15, 0.62], [0.02, -0.2, 0.5], wy, 0.062);
   return [wy, 3.4];
 }
@@ -944,7 +947,7 @@ function gruendau(b) {
   F.lathe(0, 0, 0, [[2.52, 0.09], [2.52, 0.13], [0.02, 0.14]], STONE, { seg: b.lod ? 14 : 34, k: 0.66 });
   b.at(0, 0, 0.42, 0, () => {
     roh(b, () => F.lathe(0, 0, 0, [[1.5, 0.12], [1.5, 0.8], [1.3, 0.81]], CITY.redStone, { seg: b.lod ? 16 : 40, ks: [0.72, 1, 0.9], top: false }));
-    F.lathe(0, 0, 0, [[1.5, 0.79], [1.5, 1.0], [1.24, 1.0], [1.22, 0.72], [0.02, 0.7]], [STONE, STONE, STONE, FLOOR], { seg: b.lod ? 16 : 40, top: false, ks: [0.7, 0.75, 0.7, 0.7, 0.8] });
+    F.lathe(0, 0, 0, [[1.46, 0.79], [1.46, 1.0], [1.26, 1.0], [1.25, 0.72], [0.02, 0.7]], [STONE, STONE, STONE, FLOOR], { seg: b.lod ? 16 : 40, top: false, ks: [0.7, 0.75, 0.7, 0.7, 0.8] });
     const n = b.lod ? 10 : 21;
     kreis(n, 1.4, (x, z, a, i) => b.at(x, 0, z, a, () => F.box(0, 0.83 + 0.01 * (i % 3), 0, (TAU * 1.4 / n) * (0.88 + 0.07 * (i % 2)), 0.19 + 0.035 * ((i * 3) % 4), 0.36 + 0.02 * (i % 3), STONE, { k: 0.86 + 0.07 * ((i * 5) % 4) })));
     b.W.pool(0, wy - 0.06, 0, 1.23, SURF, { seg: b.lod ? 16 : 36, hit: 0.6 });
@@ -954,7 +957,7 @@ function gruendau(b) {
   for (let i = 0; i < 9; i++) {
     const h = 0.23 + 0.045 * ((i * 5) % 3);
     const v = 0.05 * ((i * 7) % 3 - 1);
-    for (const k of [-1, 1]) b.at(-0.35 + k * (0.2 + 0.03 * (i % 2)) + v * 0.5, 0, -1.5, 0.05 * (i % 3 - 1), () => F.box(0, y, 0, 0.4 - k * v + 0.04, h - 0.012, 0.62 + 0.03 * (i % 3), STONE, { k: 0.84 + 0.06 * ((i * 3 + (k > 0 ? 2 : 0)) % 4), bottom: true }));
+    for (const k of [-1, 1]) b.at(-0.35 + k * (0.2 + 0.03 * (i % 2)) + v * 0.5, 0, -1.5, 0.05 * (i % 3 - 1), () => F.box(0, y, 0, 0.4 - k * v + 0.04, h - 0.012, 0.62 + 0.03 * (i % 3) + (k > 0 ? 0.025 : 0), STONE, { k: 0.84 + 0.06 * ((i * 3 + (k > 0 ? 2 : 0)) % 4), bottom: true }));
     y += h;
   }
   F.box(-0.35, y, -1.5, 1.05, 0.12, 0.8, STONE, { k: 1.04, bottom: true });
@@ -1137,13 +1140,13 @@ function malente(b) {
   const wy = 0.72;
   roh(b, () => F.lathe(0, 0, 0, [[2.36, 0.09], [2.3, 0.14], [0.02, 0.15]], DECKE.gras, { seg: b.lod ? 12 : 28, k: 0.9 }));
   b.at(0, 0, 0.35, 0, () => {
-    F.lathe(0, 0, 0, [[1.42, 0.12], [1.42, 0.86], [1.12, 0.87], [1.1, 0.4], [0.02, 0.38]], [STONE, STONE, STONE, FLOOR], { seg: b.lod ? 14 : 30, top: false, ks: [0.55, 0.6, 0.6, 0.62, 0.8] });
+    F.lathe(0, 0, 0, [[1.4, 0.12], [1.4, 0.86], [1.155, 0.87], [1.15, 0.4], [0.02, 0.38]], [STONE, STONE, STONE, FLOOR], { seg: b.lod ? 14 : 30, top: false, ks: [0.55, 0.6, 0.6, 0.62, 0.8] });
     const n = b.lod ? 11 : 19;
     for (let j = 0; j < 3; j++) kreis(n, 1.3, (x, z, a, i) => {
       const oben = j === 2;
       b.at(x, 0, z, a, () => F.box(0, 0.13 + j * 0.265, 0, (TAU * 1.33) / n - 0.035, 0.25 + (oben ? 0.02 * ((i * 3) % 3) : 0), 0.36 + 0.025 * ((i * 5 + j) % 3), STONE, { k: 0.84 + 0.06 * ((i * 7 + j * 3) % 4) }));
     }, j % 2 ? PI / n : 0);
-    b.W.pool(0, wy, 0, 1.11, SURF, { seg: b.lod ? 14 : 30, hit: 0.4 });
+    b.W.pool(0, wy, 0, 1.145, SURF, { seg: b.lod ? 14 : 30, hit: 0.4 });
   });
   const z0 = -1.32;
   F.box(0, 0.12, z0, 0.62, 0.62, 0.56, STONE, { k: 0.9 });

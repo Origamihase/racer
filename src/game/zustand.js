@@ -81,6 +81,7 @@ export const UNSICHTBAR_ORT = {
   Kleve: ['leer'], // das Wasser steht in einer Schale über Augenhöhe
   Eschborn: ['kaputt'], // die Düsen liegen knapp über dem Wasser, von dort rinnt nichts
   Scharbeutz: ['kaputt'], // ebenso am Fuß der Klingen
+  Baunatal: ['kaputt'], // die Rohre sitzen oben an der gepflasterten Schräge, ein Rinnsal fiele auf Stein
 };
 export const unsichtbar = (kind, z, key = '') => !!(UNSICHTBAR[kind]?.includes(z) || UNSICHTBAR_ORT[key]?.includes(z));
 
