@@ -412,10 +412,17 @@ export class XxlWorld {
       (path, drawn) => signGroups.push([path.sections, drawn]),
     );
     const alte = [];
+    const netze = this.raten.netze;
     for (const [key, p] of this.pieces) {
       if (want.has(key)) continue;
       alte.push(p);
       this.pieces.delete(key);
+    }
+    if (netze.wechsel.size) netze.vorAbgleich(alte, neue);
+    const ersetzt = new Map();
+    for (const p of alte) {
+      const neu = neue.find((q) => q.a === p.a && q.b === p.b && !ersetzt.has(q));
+      if (neu) ersetzt.set(neu, p);
     }
     // Ein ganz neues Stück weit voraus wartet auf sein erstes Bild (fernnetze.js). Nach einem neuen Ziel entsteht aber auch
     // eines noch einmal, weil sich nur sein Nachbar geändert hat oder die Auffahrt jetzt auf eine andere Autobahn führt. Wo
@@ -423,7 +430,7 @@ export class XxlWorld {
     for (const p of neue) {
       const alt = alte.find((q) => q.a < p.b && q.b > p.a);
       if (alt) p.da = alt.da;
-      else this.raten.netze.vormerken(p.group, p.a);
+      else netze.vormerken(p.group, p.a);
       if (!p.insel) continue;
       // In Uelzen ändert sich nur der Nachbar. Der Brunnen steht schon, wenn das Stück neu entsteht.
       const vor = alte.find((q) => q.fountain && q.a === p.a && q.insel === p.insel && q.zcfg === this.zustandCfg);
@@ -437,7 +444,7 @@ export class XxlWorld {
         strassenzeit += this.baueBrunnen(p);
       } else this.offeneBrunnen.add(p);
     }
-    for (const p of alte) this.dropPiece(p);
+    for (const p of alte) this.offeneBrunnen.delete(p);
     // Erst jetzt steht fest, wie viel Zeit für die Ferne bleibt. Auch baueVoraus kann über neu sofort loslegen.
     this.bautakt(sofort, strassenzeit);
     this.baueVoraus(hi + VORAUS);
@@ -535,6 +542,7 @@ export class XxlWorld {
       if (!lists.has(p.frame)) lists.set(p.frame, []);
       lists.get(p.frame).push(p);
     }
+    const behalten = new Set();
     for (const id of keep) {
       const fv = this.frames.get(id);
       const liste = lists.get(id) || [];
@@ -542,13 +550,53 @@ export class XxlWorld {
       if (fv.propSig === sig) continue;
       fv.propSig = sig;
       if (!fv.props) fv.props = new PropSet(fv.track);
+      const wechsel = liste.some((p) => ersetzt.has(p));
+      const abloesung = wechsel && this.abgeloest(fv, liste, alte, keep, behalten);
+      if (abloesung && this.uebernimmBewuchs(fv, liste, abloesung)) continue;
       // Der Bezugspunkt bleibt stehen, solange er nah ist: kommt ein Stück hinzu oder fällt eines weg (am Horizont,
       // beim Wechsel der Autobahn), bekommen alle übrigen Bäume bitgleich dieselben Matrizen wie vorher. Ein neuer
       // Bezugspunkt verschiebt sie um Rundungsreste der float32-Matrizen (einzelne Pixel an Kanten flackern).
       if (fv.propRef === null || Math.abs(s - fv.propRef) > PROP_REANCHOR) fv.propRef = Math.round(s);
-      fv.props.fill(liste.map((p) => p.props), fv.propRef, this.raten.netze, liste.map((p) => p.da));
+      fv.props.fill(liste.map((p) => p.props), fv.propRef, this.raten.netze, liste.map((p) => p.da), wechsel);
+      if (abloesung && liste.every((st) => neue.includes(st))
+        && netze.uebergabe(fv, liste, abloesung, ersetzt, s, (st) => this.dropPiece(st))) {
+        for (const st of abloesung.teile) behalten.add(st);
+        for (const st of liste) ersetzt.delete(st);
+      }
     }
+    for (const [neu, alt] of ersetzt) netze.uebernimmBelag(alt, neu);
+    for (const p of alte) if (!behalten.has(p)) this.dropPiece(p);
     this.frames.releaseExcept(keep);
+  }
+
+  // Nur ein vollständig abgelöster Rahmen kann seine Darstellung abgeben.
+  abgeloest(fv, liste, alte, keep, behalten) {
+    if (fv.propRef !== null) return null;
+    const p = alte.find((q) => q.a === liste[0].a && !keep.has(q.frame) && !behalten.has(q));
+    if (!p) return null;
+    const vor = this.frames.get(p.frame);
+    if (!vor?.props || vor.propRef === null || Math.abs(this.s - vor.propRef) > PROP_REANCHOR) return null;
+    const teile = alte.filter((q) => q.frame === p.frame);
+    if (vor.propSig !== teile.map((q) => q.key).sort().join(',')) return null;
+    return { vor, teile };
+  }
+
+  // In Hanau bekommt derselbe Wald einen neuen Rahmen. Schon das dritte Stück kann abweichen.
+  uebernimmBewuchs(fv, liste, { vor, teile }) {
+    if (teile.length !== liste.length) return false;
+    for (const [j, q] of teile.entries()) {
+      const neu = liste[j];
+      if (q.a !== neu.a || q.b !== neu.b || q.props.length !== neu.props.length || !q.props.every((v, i) => v === neu.props[i])) return false;
+    }
+    // Auch den Bezugspunkt behalten, damit dieselben Matrizen weiterhin genau passen.
+    // Der bisherige Rahmen geht mit dem leeren Satz in den Vorrat zurück.
+    [fv.props, vor.props] = [vor.props, fv.props];
+    fv.props.group.visible = vor.props.group.visible;
+    fv.track.add(fv.props.group);
+    vor.track.add(vor.props.group);
+    fv.propRef = vor.propRef;
+    vor.propRef = null;
+    return true;
   }
 
   /**
