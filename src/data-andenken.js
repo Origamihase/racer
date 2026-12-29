@@ -1,3 +1,9 @@
+import { ANDENKEN_NORDEN } from './data-andenken-norden.js';
+import { ANDENKEN_UEBERSEE } from './data-andenken-uebersee.js';
+import { ANDENKEN_SUEDEN } from './data-andenken-sueden.js';
+import { ANDENKEN_NORDWEST } from './data-andenken-nordwest.js';
+import { ANDENKEN_SUEDWEST } from './data-andenken-suedwest.js';
+
 // Kleine Fundstücke aus den Streams. 'name' ist das gebaute Stück im Ortsplan.
 // Erst beim Heranfahren an dieses Stück kommt der Satz im Chat (stream.js).
 export const ANDENKEN = {
@@ -110,4 +116,10 @@ export const ANDENKEN = {
   Hameln: { name: 'reinwachsritter', satz: 'Zu großes Schwert fürs Kind? Manche Väter am Marktstand in Hameln sagen dann: „die wachsen da rein“ 🗡️' },
   // belegt: SCftwqZKT1U (Fulda 12.02.2024) 27:48
   Fulda: { name: 'nesthut', satz: 'Beim Rosenmontagszug in Fulda hat Adam es gesehen: „ein ganzes Vogelnest auf dem Kopf“ 🐦' },
+  // Ab hier nach Gegenden, jede in ihrer eigenen Datei.
+  ...ANDENKEN_NORDEN,
+  ...ANDENKEN_UEBERSEE,
+  ...ANDENKEN_SUEDEN,
+  ...ANDENKEN_NORDWEST,
+  ...ANDENKEN_SUEDWEST,
 };

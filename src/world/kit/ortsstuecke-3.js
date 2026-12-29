@@ -2,6 +2,7 @@
 // Pflaster, Schauseite nach +z. Zuordnung, Datum und Stelle im jeweiligen Stream in data-andenken.js.
 import { PAL } from './palette.js';
 import { ziffern } from './ortsstuecke-2.js';
+import { vier, rohr, ring } from './feinbau.js';
 
 const tinte = PAL.ink;
 const weiss = PAL.marking;
@@ -15,24 +16,6 @@ const hellholz = PAL.wood;
 const rund = { ws: 8, hs: 5 };
 const klein = { ws: 5, hs: 3 };
 const stab = { seg: 5, caps: true };
-
-// Viereck aus zwei Dreiecken, von beiden Seiten sichtbar
-export function vier(F, a, b, c, d, farbe) {
-  F.tri(a, b, c, farbe, { beide: true });
-  F.tri(a, c, d, farbe, { beide: true });
-}
-// Rohr durch mehrere Punkte, jede Biegung mit einer Kugel geschlossen
-export function rohr(F, punkte, r, farbe, seg = 5) {
-  for (let i = 1; i < punkte.length; i++) {
-    F.rod(punkte[i - 1], punkte[i], r, farbe, { seg, caps: i === 1 || i === punkte.length - 1 });
-    if (i < punkte.length - 1) F.ball(...punkte[i], r, farbe, { ws: Math.max(5, seg), hs: 3 });
-  }
-}
-// Rad oder Ring in der Ebene z: Mitte, Halbmesser, Dicke
-export function ring(F, x, y, z, r, dick, farbe, n) {
-  const p = (i) => [x + r * Math.cos((i / n) * Math.PI * 2), y + r * Math.sin((i / n) * Math.PI * 2), z];
-  for (let i = 0; i < n; i++) F.rod(p(i), p(i + 1), dick, farbe, stab);
-}
 
 // Braunschweig. Am bunten Haus mit den Gesichtern ist kein Fenster wie das andere, der Fensterputzer muss klettern.
 function schiefefenster({ F, lod }) {

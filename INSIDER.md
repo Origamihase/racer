@@ -152,6 +152,41 @@ Gesammelt aus dem Wiki-Export vom 15.11.2026, aus Zeitungs- und Radioberichten u
 | Die Glückskekse in Speyer | Am 05.01.2025 erschien das [Video vom Weihnachtsmarkt in Speyer](https://youtu.be/5UPO34y5bkY). Adam hatte „fiese und ironische Sprüche“ in echte Glückskekse drucken lassen („hoch manipuliert“) und verschenkte sie. Auf einem Spickzettel stand, was in welchem Keks steckt: „Es gibt ein paar Gewinne und viele, viele Verluste.“ Wer ein Foto wollte, zog vorher einen Keks und las dann: „Nein, du bekommst kein Foto.“ Wer keine Brille dabeihatte, bekam vorgelesen: „Nehmen Sie nächstes Mal Ihre Lesebrille mit.“ Eine Frau erzählte von ihrem Online-Shop, und in ihrem Keks stand: „Dein Start-up wird scheitern.“ Zum Schluss trat er „wie ein guter Bürger“ die Pappe platt und freute sich über den Mülleimer: „Boah, das ist ein richtig breiter Mülleimer.“. Im Spiel steht dafür ein Stand an der Parklücke, den gab es dort nicht. Der Spieler sucht aus, welchen Keks der Fan bekommt, und beim zweiten Besuch, welchen die Frau mit dem Hund. Der Keks für Hunde kommt hier rechtzeitig, im Video fand Adam ihn erst, als der Hund schon weg war. Jeder Satz steht mit der Stelle im Video in [data-erlebnis-kekse.js](src/data-erlebnis-kekse.js) |
 | Fans am Brunnen und an den Brücken | Am Navi-Ziel halten zwei Fans Schilder hoch („Adamkurve“, „Ist das live?“), und an den Autobahnbrücken hängen 40 verschiedene Banner („Einfach geradeaus gucken, geiler Mensch sein“, „Kameraüberwachung von 18 bis 22 Uhr“). | wie oben, je Spruch in der Liste |
 
+## Fundstücke am Platz im Norden
+
+Die Stücke stehen in `src/world/kit/ortsstuecke-norden.js`, ihre Sätze in `src/data-andenken-norden.js`.
+
+| Fundstück | Was dahintersteckt | Beleg |
+|---|---|---|
+
+## Fundstücke am Platz in Übersee und im Süden Europas
+
+Die Stücke stehen in `src/world/kit/ortsstuecke-uebersee.js`, ihre Sätze in `src/data-andenken-uebersee.js`.
+
+| Fundstück | Was dahintersteckt | Beleg |
+|---|---|---|
+
+## Fundstücke am Platz in den Alpen, auf Malta und in Benelux
+
+Die Stücke stehen in `src/world/kit/ortsstuecke-sueden.js`, ihre Sätze in `src/data-andenken-sueden.js`.
+
+| Fundstück | Was dahintersteckt | Beleg |
+|---|---|---|
+
+## Fundstücke am Platz im Norden, Osten und Westen Deutschlands
+
+Die Stücke stehen in `src/world/kit/ortsstuecke-nordwest.js`, ihre Sätze in `src/data-andenken-nordwest.js`.
+
+| Fundstück | Was dahintersteckt | Beleg |
+|---|---|---|
+
+## Fundstücke am Platz im Süden und Südwesten Deutschlands
+
+Die Stücke stehen in `src/world/kit/ortsstuecke-suedwest.js`, ihre Sätze in `src/data-andenken-suedwest.js`.
+
+| Fundstück | Was dahintersteckt | Beleg |
+|---|---|---|
+
 ## Die SkylineTV-LIVE-Stadt
 
 Am 29.03.2018 war Adam mit dem Stream im Miniatur Wunderland in Hamburg und malte sich seine eigene Modellstadt aus: „Ich würde so eine SkylineTV-LIVE-Stadt bauen mit ganz vielen Brunnen, Papphaufen, Straßen, die sind dann benannt nach den einzelnen Zuschauern“ ([Hamburg, 4:38:55](https://youtu.be/s-PawEX72hw?t=16735)). Im Spiel gibt es sie, neben der Speicherstadt. Der Lageplan steht in `src/world/kit/modellstadt-plan.js`, die Chatzeilen dazu in `src/data-modellstadt.js`.

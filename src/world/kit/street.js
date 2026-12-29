@@ -15,6 +15,12 @@ import { ortsstuecke } from './ortsstuecke.js';
 import { ortsstuecke2 } from './ortsstuecke-2.js';
 import { ortsstuecke3 } from './ortsstuecke-3.js';
 import { ortsstuecke4 } from './ortsstuecke-4.js';
+import { ortsstueckeNorden } from './ortsstuecke-norden.js';
+import { ortsstueckeUebersee } from './ortsstuecke-uebersee.js';
+import { ortsstueckeSueden } from './ortsstuecke-sueden.js';
+import { ortsstueckeNordwest } from './ortsstuecke-nordwest.js';
+import { ortsstueckeSuedwest } from './ortsstuecke-suedwest.js';
+import { fein } from './feinbau.js';
 import { platzkatze } from './platzkatze.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
@@ -924,11 +930,7 @@ prop('phoneBox', 'small', (b) => phoneBooth(b, false), { tints: [PAL.signYellow]
 prop('phoneBoxRed', 'small', (b) => phoneBooth(b, true), { tints: [0xd23a2c] });
 
 // --- Grün ---------------------------------------------------------------------------------------------------------
-prop('schirmstaender', 'small', schirmstaender);
-prop('platzkatze', 'small', platzkatze);
-prop('hundeplatz', 'small', hundeplatz);
-prop('messedrache', 'small', messedrache);
-for (const [name, bau] of Object.entries({ ...ortsstuecke, ...ortsstuecke2, ...ortsstuecke3, ...ortsstuecke4 })) prop(name, 'small', bau);
+for (const [name, bau] of Object.entries({ schirmstaender, platzkatze, hundeplatz, messedrache, ...ortsstuecke, ...ortsstuecke2, ...ortsstuecke3, ...ortsstuecke4, ...ortsstueckeNorden, ...ortsstueckeUebersee, ...ortsstueckeSueden, ...ortsstueckeNordwest, ...ortsstueckeSuedwest })) prop(name, 'small', fein(bau));
 prop('flowerTub', 'green', (b) => {
   tub(b, 0, 0, 0, 0.5);
   return { w: 1.1, d: 1.1, h: 1.0, fleck: [1.45, 1.45] };
