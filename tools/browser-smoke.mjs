@@ -635,7 +635,12 @@ try {
   const stand = (pg) => pg.evaluate(() => ({ state: __MA.state, over: __MA.game.over && __MA.game.over.reason, running: __MA.game.running, paused: __MA.paused, pending: __MA.save.pending && __MA.save.pending.tab, ls: (JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).pending || {}).tab }));
   // der erste Tab hält seine Bilder an (__MA.frozen), sonst teilen sich zwei Spiele die Software-Grafik der CI und der
   // zweite lädt minutenlang; was hier geprüft wird, hängt nicht an Bildern: Der Spielstand und sein storage-Ereignis
-  await page.evaluate(() => (__MA.frozen = true));
+  await page.evaluate(() => {
+    __MA.frozen = true;
+    // Das LIVE-Zeichen pulsiert auch bei stehender Spielschleife. Es kostet den zweiten Tab unter der
+    // CPU-Bremse die Zeit fürs Aufwärmen. Nur im ersten Tab auch die laufenden Animationen anhalten.
+    for (const a of document.getAnimations()) a.pause();
+  });
   const page2 = await page.context().newPage();
   page2.on('pageerror', (e) => fehler.push(`Seitenfehler (2. Tab): ${e.message}`));
   // (Code-Audit 8, Befund T1: der zweite Tab sammelte keine Konsolenfehler)
