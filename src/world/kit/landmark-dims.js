@@ -280,6 +280,7 @@ export const LANDMARK_DIMS = {
   "platz-Haverslev": {"w":27,"d":11,"h":17.94},
   "platz-Heide": {"w":25,"d":12,"h":28},
   "platz-Hellesylt": {"w":32,"d":12,"h":18},
+  "platz-Helsinki": {"w":42,"d":16.4,"h":17.6},
   "platz-Hemmoor": {"w":23,"d":11,"h":22},
   "platz-Hennigsdorf": {"w":31,"d":11,"h":30},
   "platz-Herford": {"w":34,"d":16,"h":24},

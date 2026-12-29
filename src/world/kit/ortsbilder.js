@@ -15,6 +15,7 @@ import {
 import { domGreifswald, domLampertheim, domSpeyer, lutherBirx, nikolaiDassow, petriBuxtehude } from './ortsbild-kirchen.js';
 import { frauenkircheNuernberg, gewandhausLeipzig, rathausMuenchen } from './ortsbild-grossstadt.js';
 import { fraumuensterZuerich, kolonnadenVatikan, schlossturmDuesseldorf } from './ortsbild-plaetze.js';
+import { rathausHelsinki } from './ortsbild-fronten.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
 
@@ -194,6 +195,7 @@ export function ortsbilder() {
   platz('Haverslev', 'Weißer Kirchturm mit rotem Dach', giebel(8, 13, weiss, rot), kirche(12, 7, weiss, rot), linde(10));
   platz('Heide', 'Wasserturm im Stadtpark', linde(14), speicher('wasser', 11, 28, stein), linde(10));
   platz('Hellesylt', 'Wasserfall zwischen den Fjordhäusern', giebel(8, 7, weiss, schiefer), felsen('fall', 16, 18), giebel(8, 7, rot, schiefer));
+  platz('Helsinki', 'Rathaus mit der Halle am Marktplatz', rathausHelsinki);
   platz('Hemmoor', 'Backsteinkirche an der Oste', tanne(12), klinker(kirche(12, 9, ziegel, rot)), klinker(spitz(6, 22, ziegel)));
   platz('Hennigsdorf', 'Stahlwerk an der Havel', schlot(30, stahl), werk(18, 12, grau), speicher('tank', 8, 18, stahl));
   platz('Herford', 'Rote Hallen des Marta', halle(12, 13, rot), speicher('tank', 8, 24, stahl), halle(14, 17, ziegel));

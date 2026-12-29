@@ -1,6 +1,6 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
-// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js und -giebel.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
-// am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
+// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js und
+// -fronten.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
 // jeder „hier“ stehen. An mehreren dieser Bauwerke war Adam nie, dann erinnert die Zeile an etwas Verwandtes: an die Miniatur
@@ -47,6 +47,10 @@ export const BAUWERK_CHAT = {
     'Auf dem Dom St. Nikolai hingen 2018 Antennen fürs Freifunk-WLAN. Empfang von oben 📡⛪', // aNI0JC6-m9M 1:23:17
     'Eine Antenne auf dem Dom störte mal die Amateurfunker. Freifunk hat es 2018 live gebeichtet 📡', // aNI0JC6-m9M 1:26:05
     'Am Dom lief Adam 2018 im Regen vorbei. Hier begrüßt die Uni ihre Erstsemester ⛪🎓', // aNI0JC6-m9M 59:41 bis 1:00:30
+  ],
+  Helsinki: [
+    'Sechs Pfeiler! So zählte Adam 2023 in Helsinki nach: „2, 4, 6, ja, ja, das ist es“ 🏛️', // XRwjv__9TuI 34:58
+    'Blau! Adam 2023: „In Finnland gehört es zur breiten Tradition, blaue Fenster zu benutzen“ 💙', // XRwjv__9TuI 33:49
   ],
   Jerewan: [
     'Im Museum hier liegen 400.000 Stücke. Auf dem Markt hieß es 2025: „Alles kostet 1.000“ 🏺😂', // scseaZ5VoeQ 8:35
