@@ -135,7 +135,7 @@ for (const kind of ['kombi', 'lkw']) {
   step(1);
   assert.equal(aktion(g), '');
   assert(g.markt.nebenLuecke && !g.markt.bereit && !g.markt.anlass());
-  assert.equal(log.toast.filter((h) => h.text === 'Zu wenig Platz zum Zurücksetzen.').length, 1);
+  assert.equal(log.toast.filter((h) => h.text === 'Zu wenig Platz zum Einparken.').length, 1);
   assert.equal(log.toast.at(-1).key, 'marktkauf');
   assert(!g.save.kannEinparken && !g.markt.done.has(start));
   abstand(9.5);
@@ -154,6 +154,45 @@ for (const kind of ['kombi', 'lkw']) {
   assert(g.markt.press()?.besuch && g.save.kannEinparken, 'Restaurantbesuch nach Freigabe');
 }
 console.log('Chicago: Rückweg, Taste und wartende Ansagen mit Kombi und Lkw in Ordnung');
+
+// In Chicago reichten zwei Meter zum Anhalten hinter dem Lkw, aber nicht zum
+// automatischen Vorziehen. Auch ein eben anfahrender Vordermann kann sofort
+// wieder stehen. Die Grenze an der wirklichen Pose beim Einlegen von R prüfen.
+for (const kind of ['kombi', 'lkw']) for (const [s, x] of [
+  [luecke.s0, 9], [(luecke.s0 + luecke.s1) / 2, 9], [luecke.s1, 8.45], [luecke.s1, 9.9],
+]) {
+  const { g, log, step } = neben(start, plan, s, x);
+  const { tr, P, auto } = buehne();
+  g.traffic = tr;
+  g.akku.stopOffer = () => true;
+  const p = Object.assign(g.player, { len: P.len, w: P.w });
+  const c = auto(s + 30, 4, 0, { kind, wunsch: 85 });
+  c.x = 9;
+  c.s = s + (p.len + c.len) / 2 + 2;
+  step(0.1);
+  assert.equal(aktion(g), 'einparken', 'Auf der Autobahn zählt der Vordermann nicht');
+  tr.hinaus(c);
+  ausfuehren(g, { aktion: 'einparken' });
+  assert(!g.markt.run, 'Vordermann beim Tastendruck übersehen');
+  step(0.2);
+  assert.equal(aktion(g), '', 'Auch keinen Ladestopp bestellen');
+  assert(!g.markt.anlass() && !g.markt.done.has(start));
+  assert.equal(log.toast.at(-1).text, 'Zu wenig Platz zum Einparken.');
+  const f = parkfahrt(luecke, s, x);
+  const frei = f.rein(f.vor).u + (p.len + c.len) / 2 + 0.5;
+  c.s = frei - 0.01;
+  c.speed = 40 / 3.6;
+  step(0.1);
+  assert(!g.markt.bereit, 'Das Tempo des Vordermanns garantiert keinen freien Weg');
+  c.s = frei + 0.01;
+  c.speed = 0;
+  step(0.1);
+  assert.equal(aktion(g), 'einparken');
+  assert(!g.markt.run, 'Der frühe Tastendruck darf den Besuch nicht nachträglich starten');
+  ausfuehren(g, { aktion: 'einparken' });
+  assert(g.markt.run?.besuch, 'Restaurant nach Freigabe nicht mehr erreichbar');
+}
+
 
 // Der Lkw muss vor der Lücke halten. Folgt er beim Vorziehen kurz dem Tempo des Tesla,
 // rollt er einen halben Meter zu weit. Erst sechs Sekunden später kommt es zum Rempler.

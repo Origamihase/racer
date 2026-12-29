@@ -25,7 +25,7 @@ import { planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models
 import { ROAD } from '../textures.js';
 import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
-import { parkGrenze } from './xxl/parkfahrt.js';
+import { parkGrenze, parkHalt } from './xxl/parkfahrt.js';
 import { ladeGrenze } from './xxl/charge.js';
 import { clamp, lerp, rand, chance, smoothstep } from '../util.js';
 import { BAU, BAU_LEN, bakenBetween, bauShift, bauShiftRate, bauLeftLogical } from './baustelle-plan.js';
@@ -500,10 +500,13 @@ export class Traffic {
     this.cars = weiter;
   }
 
-  /** Steht schon jemand im Rückweg zur Parklücke? Wer noch rollt, braucht ein Bild und den Bremsweg. */
+  /** Ist Platz zum Vorziehen und Zurücksetzen? Hinten zählen ein Bild und der Bremsweg.
+   * Vorn muss der Weg bis zum Gangwechsel schon frei sein, mit einem halben Meter Luft
+   * wie in netz. Auch ein anfahrender Vordermann kann gleich wieder stehen. */
   parkwegVersperrt(p, b) {
     return this.cars.some((c) => {
-      if (!c.weg || c.s >= p.s) return false;
+      if (!c.weg) return false;
+      if (c.s >= p.s) return c.s - c.len / 2 < parkHalt(b, p.s, p.x) + p.len / 2 + 0.5;
       return bugBeiHalt(c) > parkGrenze(b, p, c.x + c.w / 2 - KONTAKT.quer) + KONTAKT.laengs;
     });
   }

@@ -1,5 +1,15 @@
 # Übergabe für Claude Code
 
+## Vorziehen an der Parklücke (#541)
+
+- [Chicago, Ed Debevic’s](https://github.com/Origamihase/racer/issues/541#issuecomment-8170192417). Mit einem anfahrenden Lkw zwei Meter voraus fuhr Mini Adam beim automatischen Vorziehen in dessen Heck. Bisher prüfte die Einparkhilfe nur den Rückweg.
+- Beim Anzeigen der Taste und beim Drücken prüft das Spiel, wo die Front des Tesla beim Einlegen von R stehen wird. Bis dorthin müssen der Weg und weitere 50 cm frei sein. Der Vordermann kann in einer Kolonne sofort wieder anhalten. Sobald der Weg frei ist, lässt sich der Besuch auf Tastendruck starten.
+- In 450 gezielt engen Lagen in Chicago sanken die Schäden von 130 auf null. 270 Mal hieß es warten, längstens 8,6 Sekunden. In 140 davon hätte die Beschleunigung des Vordermanns gereicht. Der Vergleich von 658.476 Stellungen beim Ein- und Ausparken ergab dieselbe Fahrt wie vorher.
+- Auch mit einem Wagen vor und einem hinter Mini Adam begannen alle 4.800 Besuche ohne Schaden. In allen 427 Ortsplänen klappte die Freigabe an je fünf Haltepunkten im Advent und außerhalb. Die zehn Orte mit Linksverkehr bestanden die Prüfung auch mit aktivierter Spiegelung.
+- `rangieren` prüft Taste und Hinweis mit Kombi und Lkw jeweils einen Zentimeter vor und hinter der Grenze. Acht absichtlich eingebaute Fehler fielen auf. In Chromium ließ sich der Schaden auch im gebauten Spiel nachstellen. Bei Tag und Nacht, im Cockpit und von oben blieb der Wagen mit der Korrektur stehen. Als der Lkw weitergefahren war, klappte der Besuch mit E.
+
+Das [Vorrollen an der Ladesäule](https://github.com/Origamihase/racer/issues/541#issuecomment-8166687284) hat einen eigenen Ablauf und bleibt offen.
+
 ## Rückweg, Parkansage und Flimmeranalyse · Lauf 54
 
 [Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Drei Absicherungen nach #610 und #616](https://github.com/Origamihase/racer/issues/534)
