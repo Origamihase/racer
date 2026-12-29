@@ -319,7 +319,7 @@ const BILD = {
       const { x, z, ry } = plan.markt.huetten[0];
       return [['platzKekse', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
     },
-    koepfe: (ort) => ({ keksfan: [ort.leute.keksfan.fig, 1.46], keksherr: [ort.leute.keksherr.fig, 1.39], keksfrau: [ort.leute.keksfrau.fig, 1.42] }),
+    koepfe: (ort) => ({ keksfan: [ort.leute.keksfan.fig, 1.46], keksherr: [ort.leute.keksherr.fig, 1.39], keksfrau: [ort.leute.keksfrau.fig, 1.42], mrmanno: [ort.leute.mrmanno.fig, 1.46] }),
     dinge: (suche) => {
       const zettel = () => Object.keys(ZETTEL).map((n) => suche(`Zettel: ${n}`)()).find((o) => o.visible);
       return {
@@ -329,7 +329,7 @@ const BILD = {
     },
     dazu: keksOrdnung,
     immer: pappeUnterDenFuessen,
-    bleibt: ['keksfan', 'keksherr', 'keksfrau'],
+    bleibt: ['keksfan', 'keksherr', 'keksfrau', 'mrmanno'],
   },
 };
 /**
@@ -812,7 +812,7 @@ function pappeUnterDenFuessen(ort, was) {
 }
 /**
  * In Speyer steht auf dem Zettel genau das, was vorgelesen wird, und er schaut in die Kamera. Es gibt immer nur einen davon und höchstens
- * einen ganzen Keks. Niemand steckt in der Theke, in der Tonne oder in jemand anderem, und wer liest, hat den Zettel zwischen den Händen.
+ * einen ganzen Keks. An dem für Mrmanno86 hängt sein Namensschild, in der Kamera zu lesen, bis er wieder geht. Niemand steckt in der Theke, in der Tonne oder in jemand anderem, und wer liest, hat den Zettel zwischen den Händen.
  */
 function keksOrdnung(ort, adam, tut, was) {
   const { sachen: D, leute } = ort;
@@ -833,6 +833,20 @@ function keksOrdnung(ort, adam, tut, was) {
       const wer = tut === 'liestSelbst' ? adam : Object.values(leute).filter((L) => L.fig.visible).map((L) => L.fig).sort((a, b) => a.position.distanceTo(o.position) - b.position.distanceTo(o.position))[0];
       const d = wer.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
       ok(d.z > 0.2 && d.z < 0.62 && Math.abs(d.x) < 0.3, `${was}: Der Zettel ist nicht vor dem, der ihn hält (${d.toArray().map((x) => x.toFixed(2))})`);
+    }
+  }
+  const mitName = leute.mrmanno.fig.visible && ['zeigtName', 'gibtName', 'haeltWeg', 'liestVor', 'nett', 'andereMuetze'].includes(tut);
+  if (tut !== 'gibtName' || seit < 0.3 || seit > 0.6) ok(D.anhaenger.visible === (mitName && (tut !== 'gibtName' || seit > 0.4)), `${was}: Das Namensschild ist ${D.anhaenger.visible ? 'zu sehen' : 'weg'}`);
+  // (die Schnur liegt nur um den ganzen Keks)
+  ok(D.schlinge.visible === (D.anhaenger.visible && D.keks.visible), `${was}: Die Schnur um den Keks ist ${D.schlinge.visible ? 'zu sehen' : 'weg'}`);
+  if (D.anhaenger.visible && !(tut === 'haeltWeg' || tut === 'gibtName')) {
+    const n = new THREE.Vector3(0, 0, 1).transformDirection(D.anhaenger.matrixWorld);
+    const mitte = new THREE.Vector3(0, -0.18, 0).applyMatrix4(D.anhaenger.matrixWorld);
+    ok(n.dot(p.setFromMatrixPosition(m.camera.matrixWorld).sub(mitte).normalize()) > 0.45, `${was}: Das Namensschild schaut an der Kamera vorbei`);
+    // (alle vier Ecken)
+    for (const [x, y] of [[-0.15, -0.14], [0.15, -0.14], [-0.15, -0.218], [0.15, -0.218]]) {
+      const e = new THREE.Vector3(x, y, 0).applyMatrix4(D.anhaenger.matrixWorld).project(m.camera);
+      ok(Math.abs(e.x) < 0.99 && Math.abs(e.y) < 0.99 && e.z < 1, `${was}: Eine Ecke des Namensschilds ist nicht im Bild (${e.x.toFixed(2)}, ${e.y.toFixed(2)})`);
     }
   }
   const wer = [['Mini Adam', adam, 0.15], ...Object.entries(leute).filter(([, L]) => L.fig.visible).map(([n, L]) => [n, L.fig, 0.16])];

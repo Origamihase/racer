@@ -1,13 +1,13 @@
 // Der Stand mit den Glückskeksen in Speyer (game/erlebnis.js, Sätze: data-erlebnis-kekse.js). Mini Adam verteilt Kekse mit fiesen Sprüchen
-// und weiß dank Spickzettel, was in welchem steckt. Beim ersten Mal kommen ein Fan, der ein Foto möchte, und ein Herr ohne Brille, beim
-// nächsten der Fan noch einmal und eine Frau mit Hund. Danach tritt er die Pappe platt, und den letzten Keks liest er selbst.
+// und weiß dank Spickzettel, was in welchem steckt. Jedes Mal bekommt Mrmanno86 einen (mit Namensschild), beim ersten Mal kommen dazu ein
+// Fan, der ein Foto möchte, und ein Herr ohne Brille, beim nächsten der Fan noch einmal und eine Frau mit Hund. Danach tritt er die Pappe platt, und den letzten Keks liest er selbst.
 //
 // Stand, Gäste, Kekse und Zettel gehören zum Ort (kit/kekse.js, world/xxl/kekse.js), Mini Adam bringt die Szene mit. Alles steht im Rahmen
 // des Stands: y = 0 ist der Platz, +z zeigt zum heranfahrenden Wagen, −x zur Straße. Wer liest, hält den Zettel zwischen den beiden
 // Hälften seines Kekses, der Kamera zugewandt: Jeder soll mitlesen können. Was jede dieser Szenen gleich macht, steht in erlebnis.js.
 import * as THREE from 'three';
-import { THEKE, TONNE, TRITT } from '../world/kit/kekse.js';
-import { KARTON, KISTE_ORT, PLATZ_LEUTE } from '../world/xxl/kekse.js';
+import { STREIFEN, THEKE, TONNE, TRITT } from '../world/kit/kekse.js';
+import { KARTON, KISTE_ORT, KNICK, PLATZ_LEUTE } from '../world/xxl/kekse.js';
 import { DOG_AT } from '../world/kit/layout.js';
 import { GELENK, dreh } from '../world/kit/figur.js';
 import * as HA from '../world/kit/haltung.js';
@@ -29,10 +29,12 @@ const DRAN = [0.02, -0.66, -0.72];
 const WARTET = [1.28, -0.72, -0.72];
 /** Wer in welchem Akt wo ist. Wer fehlt, ist nicht da. */
 const LEUTE = {
-  sprueche: { keksfan: WARTET, keksherr: PLATZ_LEUTE.keksherr },
+  sprueche: { mrmanno: DRAN, keksfan: WARTET, keksherr: PLATZ_LEUTE.keksherr },
+  danke: { mrmanno: DRAN, keksfan: WARTET, keksherr: PLATZ_LEUTE.keksherr },
   fan: { keksfan: DRAN, keksherr: WARTET },
   brille: { keksherr: DRAN, keksfan: WARTET },
   zweiter: { keksfan: DRAN, keksfrau: WARTET },
+  muetze: { mrmanno: DRAN, keksfrau: WARTET },
   dame: { keksfrau: DRAN },
   pappe: {},
   letzter: {},
@@ -54,6 +56,7 @@ const RECHTS = { ...LICHT, von: [1.0, 2.8, 3.8], zu: [1.35, 0.5, 0] };
 export const KEKSE_SHOTS = {
   totale: { pos: [1.3, 1.5, 6.1], look: [-0.5, 1.55, -0.4], fov: 52, quer: 44, hin: [-1.45, -0.05, -3.1], blick: [-0.4, -0.18, -0.3], dauer: 4.6 },
   keks: { pos: [-0.82, 1.5, 0.66], look: [-0.98, 1.34, -0.8], fov: 38, quer: 38, hin: [-0.02, 0, -0.1] },
+  name: { pos: [-0.82, 1.46, 0.74], look: [-0.98, 1.26, -0.8], fov: 40, quer: 38, hin: [-0.02, 0, -0.1] },
   zettel: { pos: [-0.86, 1.5, 0.62], look: [-0.86, 1.33, -0.8], fov: 38, quer: 38, hin: [-0.02, 0, -0.08] },
   beide: { pos: [-0.3, 1.5, 1.95], look: [-0.48, 1.3, -0.72], fov: 40, felder: 38, hin: [-0.02, 0, -0.12] },
   spruch: { pos: [-0.36, 1.36, 0.82], look: [-0.07, 1.24, -0.4], fov: 42, quer: 40, hin: [0.02, 0, -0.08] },
@@ -106,7 +109,7 @@ const MIENE = {
   begruesst: ['joy', 3], zeigtKeks: ['proud', 3], zeigtZettel: ['proud', 3], fragtBild: ['happy', 2], bietetAn: ['proud', 2.4], freutSich: ['happy', 2], sucht: ['proud', 3],
   liest: ['proud', 3], bedauert: ['sad', 2.4], spass: ['joy', 3], foto: ['joy', 3], erschrickt: ['startled', 2.4], ueberlegt: ['startled', 2], hofft: ['happy', 3], erzaehlt: ['happy', 3],
   fragtHerr: ['happy', 3], ohneBrille: ['proud', 2], gibtHerr: ['happy', 3], haeltWeg: ['proud', 3], liestVor: ['proud', 3], gibtRecht: ['joy', 2.4], gesteht: ['startled', 3],
-  hatSchon: ['startled', 2], gibtNoch: ['joy', 3], fragtFrau: ['happy', 3], liebtKekse: ['proud', 2.4], lobtHund: ['joy', 3], gibtHund: ['happy', 3], frisst: ['joy', 3],
+  hatSchon: ['startled', 2], gibtNoch: ['joy', 3], zeigtName: ['proud', 3], gibtName: ['joy', 3], nett: ['proud', 3], andereMuetze: ['startled', 2.4], fragtFrau: ['happy', 3], liebtKekse: ['proud', 2.4], lobtHund: ['joy', 3], gibtHund: ['happy', 3], frisst: ['joy', 3],
   traegtKarton: ['happy', 3], platt: ['proud', 5], liebtTonne: ['joy', 3], spendet: ['proud', 3], nimmtLetzten: ['happy', 3], liestSelbst: ['startled', 3], geht: ['sad', 3],
 };
 
@@ -115,7 +118,7 @@ function schritt(s, R) {
   if (MIENE[s.tut]) E.adam.setMood(...MIENE[s.tut]);
   if (s.wovon) E.wovon = s.wovon;
   if (LEUTE[R.akt] && R.akt !== E.akt) stelleLeute(R.akt);
-  if (s.tut === 'liestVor' || s.tut === 'haeltWeg') E.wovon = 'brille';
+  if (s.tut === 'liestVor' || s.tut === 'haeltWeg') E.wovon = s.wovon ?? 'brille';
   if (s.tut === 'liestSelbst') E.wovon = 'gehen';
 }
 
@@ -203,6 +206,22 @@ function haelt(L, z, h) {
   haelfte2.rotation.set(0, L.fig.rotation.y, 0);
 }
 
+/** Das Schild mit dem Namen: Seine Schnur liegt um den Keks. Ist der zerbrochen, hängt sie noch über dem Zettel, der darin steckte. */
+function namensschild(ts) {
+  const { anhaenger, schlinge, keks, haelfte1, zettel } = E.ort.sachen;
+  const o = keks.visible ? keks : zettel[E.wovon];
+  // (gleich nach dem Bruch ist der Zettel noch nicht zu sehen, aber schon an seinem Platz)
+  if (!o?.visible && !haelfte1.visible) return;
+  // (am Keks im Knick, am Zettel hinter der oberen Kante)
+  P.set(0, keks.visible ? KNICK : STREIFEN.h / 2 - 0.004, keks.visible ? 0 : -0.006).applyEuler(o.rotation).add(o.position);
+  schlinge.visible = keks.visible;
+  schlinge.position.copy(P);
+  schlinge.rotation.copy(o.rotation);
+  anhaenger.visible = true;
+  anhaenger.position.copy(P);
+  anhaenger.rotation.set(0, o.rotation.y, 0.04 * Math.sin(ts * 3.4));
+}
+
 /** Der Keks geht von Mini Adam zu dem, der dran ist: Wo ist er nach ts Sekunden, und wer hat ihn (0 Mini Adam … 1 der Gast)? */
 function uebergabe(L, ts) {
   const kiste = [KISTE_ORT[0] + 0.16, KISTE_ORT[1] + 0.22, KISTE_ORT[2] - 0.04];
@@ -210,7 +229,9 @@ function uebergabe(L, ts) {
   const p = ts < 1.5 ? mitte(kiste, da, smoothstep(0.45, 1.1, ts)) : mitte(da, brust(L), smoothstep(1.5, 2.1, ts));
   return { p, hat: smoothstep(1.3, 1.5, ts), los: smoothstep(1.5, 1.7, ts) };
 }
-const GIBT = new Set(['gibtHerr', 'gibtNoch']);
+const GIBT = new Set(['gibtHerr', 'gibtNoch', 'gibtName']);
+/** Hier hängt an jedem Keks das Schild mit dem Namen. */
+const MIT_NAMEN = new Set(['danke', 'muetze']);
 
 /** So groß ist der Karton noch, nachdem Mini Adam ts Sekunden getreten hat (1 … platt). */
 const PLATT = 0.07;
@@ -238,7 +259,7 @@ function tritt(ts) {
 
 function sachen(R, tut, ts) {
   const { sachen: D, leute } = E.ort;
-  for (const o of [D.keks, D.haelfte1, D.haelfte2, D.handy, D.knochen, D.karton, D.blitz, ...D.kruemel, ...Object.values(D.zettel)]) o.visible = false;
+  for (const o of [D.keks, D.haelfte1, D.haelfte2, D.handy, D.knochen, D.anhaenger, D.schlinge, D.karton, D.blitz, ...D.kruemel, ...Object.values(D.zettel)]) o.visible = false;
   const L = E.dran && leute[E.dran];
   const { adam } = E;
   const ry = adam.root.rotation.y;
@@ -248,6 +269,7 @@ function sachen(R, tut, ts) {
 
   // Der Keks
   if (tut === 'zeigtKeks') zeigKeks(vonAdam(0, 0.53 + 0.012 * Math.sin(ts * 3), 0.31), ry + 0.35 * Math.sin(ts * 1.6), -0.1);
+  else if (tut === 'zeigtName') zeigKeks(vonAdam(0, 0.57 + 0.008 * Math.sin(ts * 3), 0.31), ry + 0.1 * Math.sin(ts * 1.6), -0.1);
   else if (L && GIBT.has(tut)) {
     const { p } = uebergabe(L, ts);
     if (ts > 0.4) zeigKeks(p, L.fig.rotation.y * smoothstep(1.5, 2.1, ts), 0);
@@ -261,8 +283,9 @@ function sachen(R, tut, ts) {
     const dahin = tut === 'liestSelbst' ? ry : L.fig.rotation.y;
     if (ts < KNACKT) zeigKeks([p[0], p[1] + 0.01, p[2]], dahin, 0);
     else bricht(p, dahin, smoothstep(KNACKT, KNACKT + 0.5, ts), ts - KNACKT, E.wovon);
-  } else if (tut === 'liestVor') bricht(ausgestreckt(L, 9), -0.05, 1, 9, 'brille', 0.12);
-  else if (L && E.wovon && !['fragtHerr', 'ohneBrille', 'fragtBild', 'foto'].includes(tut)) haelt(L, vonGast(L, TIEF.zettel), vonGast(L, isst(tut, ts) ? mund(L) : TIEF.haelfte));
+  } else if (tut === 'liestVor') bricht(ausgestreckt(L, 9), -0.05, 1, 9, E.wovon, 0.12);
+  else if (L && E.wovon && !['fragtHerr', 'ohneBrille', 'fragtBild', 'foto'].includes(tut)) haelt(L, vonGast(L, TIEF.zettel), tut !== 'andereMuetze' && vonGast(L, isst(tut, ts) ? mund(L) : TIEF.haelfte));
+  if (MIT_NAMEN.has(E.akt)) namensschild(ts);
 
   // Der Spickzettel: Sonst liegt er auf der Theke
   const b = D.brett;
@@ -409,7 +432,7 @@ function stelleAdam(R, tut, ts) {
   else if (tut === 'gibtHund' || tut === 'frisst') {
     const k = tut === 'frisst' ? 1 - smoothstep(1.2, 1.6, ts) : smoothstep(1.6, 2.3, ts);
     rx = 0.2 * k;
-  } else if (['liestSelbst', 'spruchAdam', 'zeigtKeks', 'zeigtZettel', 'gesteht'].includes(tut)) ry = 0.06;
+  } else if (['liestSelbst', 'spruchAdam', 'zeigtKeks', 'zeigtName', 'zeigtZettel', 'gesteht'].includes(tut)) ry = 0.06;
   root.position.set(x, y, z);
   root.rotation.set(rx, ry, rz);
   legL.rotation.set(bl, 0, spreizt);
@@ -443,6 +466,7 @@ function adamTut(R, tut, ts) {
   };
   if (tut === 'begruesst') kam(rechts, -0.28, 0.72 + 0.03 * Math.sin(w * 1.6), 0.1);
   else if (tut === 'zeigtKeks') for (const h of [rechts, links]) greiftZu(h, k, h.side * 0.11, 0.49 + 0.012 * Math.sin(ts * 3), 0.29, -h.side, 0.3, 0);
+  else if (tut === 'zeigtName') for (const h of [rechts, links]) greiftZu(h, k, h.side * 0.11, 0.55 + 0.008 * Math.sin(ts * 3), 0.29, -h.side, 0.3, 0);
   else if (tut === 'zeigtZettel' || tut === 'sucht' || (tut === 'wahl' && E.wo === 'theke')) {
     an(links, ort.sachen.brett.position.toArray(), tut === 'zeigtZettel' ? k : 1, [-0.6, 0.2, 0.5], [0.11, -0.07, 0]);
     if (tut === 'zeigtZettel') kam(rechts, -0.27, 0.58 + 0.03 * Math.sin(w), 0.12, k * redet);
@@ -470,7 +494,10 @@ function adamTut(R, tut, ts) {
   } else if (tut === 'liest' || tut === 'freutSich' || tut === 'ohneBrille' || tut === 'haeltWeg' || tut === 'liestVor' || tut === 'erzaehlt') {
     // beide Hände auf die Theke, er wartet gespannt
     for (const h of [rechts, links]) greiftZu(h, k, h.side * 0.2, 0.33, 0.27, 0, -1, 0.2);
-  } else if (tut === 'bedauert' || tut === 'hofft') offen(k * (0.45 + 0.55 * redet));
+  } else if (tut === 'nett') {
+    // die Hand aufs Herz
+    greiftZu(rechts, k, 0.02, 0.5, 0.23, 0, 0, -1);
+  } else if (tut === 'andereMuetze' || tut === 'bedauert' || tut === 'hofft') offen(k * (0.45 + 0.55 * redet));
   else if (tut === 'spass') {
     // Quatsch! Er winkt ab
     for (const h of [rechts, links]) kam(h, h.side * (0.2 + 0.1 * Math.sin(ts * 9)), 0.6, 0.24, k * (1 - smoothstep(1.6, 2.0, ts)));
@@ -603,6 +630,15 @@ function gast(h, t, L, name, tut, ts, redet, kamera) {
     an(-1, vonGast(L, isst(tut, ts) ? [mund(L)[0] - 0.06, mund(L)[1] - 0.03, mund(L)[2] - 0.01] : [TIEF.haelfte[0] - 0.04, TIEF.haelfte[1] - 0.02, TIEF.haelfte[2] - 0.02]), 1);
   }
   h[H.kx] += 0.05 * redet * Math.sin(t * 5.2);
+  if (tut === 'nett') {
+    // er nickt und hüpft einmal
+    h[H.py] += 0.05 * Math.sin(clamp((ts - 0.5) / 0.35, 0, 1) * Math.PI);
+    h[H.kx] += 0.1 * Math.sin(ts * 7) ** 2 * smoothstep(1.0, 1.3, ts);
+  } else if (tut === 'andereMuetze') {
+    // dunkelblau? Er fasst sich an die Mütze
+    an(-1, vonGast(L, [-0.15, L.K.yN + L.K.kopfY + 0.1, 0.1]), k);
+    h[H.kz] += 0.08 * k;
+  }
   if (tut === 'fragtBild') an(-1, vonGast(L, [HOCH_TELEFON[0] - 0.02, HOCH_TELEFON[1] - 0.05, HOCH_TELEFON[2] - 0.02]), k);
   else if (tut === 'freutSich') {
     h[H.py] -= 0.03 * Math.sin(ts * 9) ** 2;
@@ -627,7 +663,9 @@ function gast(h, t, L, name, tut, ts, redet, kamera) {
     HA.hand(h, 1, 0.24, -0.4, 0.5, 0.8, -0.7, -0.2, k * redet);
   } else if (GIBT.has(tut)) {
     const { p, hat } = uebergabe(L, ts);
-    an(-1, [p[0] + 0.03, p[1] - 0.06, p[2] + 0.02], smoothstep(0.8, 1.25, ts));
+    // (am Schild vorbei)
+    const neben = tut === 'gibtName' ? 0.07 : 0;
+    an(-1, [p[0] + 0.03 + neben, p[1] - 0.06 + 1.5 * neben, p[2] + 0.02], smoothstep(0.8, 1.25, ts));
     an(1, [p[0] + 0.09, p[1] - 0.05, p[2] + 0.01], smoothstep(1.7, 2.1, ts));
     if (ts > 1.2) schaut(h, L, p, hat * (1 - smoothstep(2.4, 2.8, ts)));
   } else if (tut === 'gibtRecht') {
