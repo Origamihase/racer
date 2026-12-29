@@ -1042,7 +1042,11 @@ export class Traffic {
     if (!R.ours) return;
     const P = this.P;
     P.lane = Math.round((P.x - ROAD.laneCenter(0)) / ROAD.laneWidth);
-    P.ende = R.P === P && this.letzter(R, P);
+    // Ragt der Tesla über die Markierung, zählt ihn auch die Schlange nebenan
+    // als Hintermann (reihe). Sonst hört der vor ihm auf zu warnen und keiner übernimmt.
+    P.ende = R.P === P && (this.letzter(R, P) ||
+      (laneOverlap(P, P.lane - 1) && this.letzter(R, P, P.lane - 1)) ||
+      (laneOverlap(P, P.lane + 1) && this.letzter(R, P, P.lane + 1)));
     if (P.ende) this.warnt(P, WARN.dauer);
     P.blink = this.t < P.warn ? 2 : 0;
   }
@@ -1056,20 +1060,20 @@ export class Traffic {
   }
 
   /** Ist c gerade der Letzte eines Staus (stauende)? */
-  letzter(R, c) {
-    const stau = c.speed < WARN.fliesst && !(c.change && !c.change.rueck) && this.stauVor(R, c, c.ende ? AUS.kriech : STAND_V);
+  letzter(R, c, lane = c.lane) {
+    const stau = c.speed < WARN.fliesst && !(c.change && !c.change.rueck) && this.stauVor(R, c, c.ende ? AUS.kriech : STAND_V, lane);
     if (!stau) return false;
     // Ist hinter dem bisherigen Letzten schon jemand angekommen, kann der Wagen dazwischen
     // noch zur Lücke aufschließen. Das Ende ist auch dann schon weiter hinten.
-    for (let h = this.reihe(R, c, -1); h; h = this.reihe(R, h, -1, c.lane)) {
+    for (let h = this.reihe(R, c, -1, lane); h; h = this.reihe(R, h, -1, lane)) {
       if (!c.ende || h.speed < STAND_V || (h.speed < AUS.kriech && h.blink === 2)) return false;
     }
     return true;
   }
 
   /** Ist in der Schlange vor c einer langsamer als v? */
-  stauVor(R, c, v) {
-    for (let o = this.reihe(R, c, 1); o; o = this.reihe(R, o, 1, c.lane)) if (o.speed < v) return true;
+  stauVor(R, c, v, lane = c.lane) {
+    for (let o = this.reihe(R, c, 1, lane); o; o = this.reihe(R, o, 1, lane)) if (o.speed < v) return true;
     return false;
   }
 

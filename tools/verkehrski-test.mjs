@@ -3758,6 +3758,27 @@ function teil4() {
       ok(lampen.join() === '2,0,0', `main.js schaltet am Tesla ${lampen.join(', ')} statt 2, 0, 0 (warnt auf der Fahrt, warnt nicht, Titel)`);
     }
 
+    // Mini Adam steht mit zwei Rädern über der Markierung. Der Wagen vor ihm
+    // sieht ihn schon, auch wenn seine Mitte noch auf der anderen Spur ist.
+    // Auf beiden Seiten prüfen, auch knapp unter der Schwelle für laneOverlap.
+    for (const seite of [-1, 1]) for (const ragt of [0.34, 0.45]) {
+      const { len, w } = new Fahrer({ kmh: 0, lane: 2, s: 0 });
+      const x = (LANE(2) + LANE(2 + seite)) / 2 + seite * (w / 2 - ragt);
+      const B = buehne({ spieler: { s: 0, speed: 0, v: 0, x, len, w } });
+      const k = [8, 15.6, 23.2].map(s => B.auto(s, 2, 0, { bleibt: true, wunsch: 115 }));
+      k[2].halt = true;
+      let falsch = 0;
+      const dran = ragt > 0.35 ? B.tr.P : k[0];
+      B.spiele(5, () => {
+        if (dran.blink !== 2 || B.tr.P.lane !== 2 + seite || (dran === B.tr.P ? k[0] : B.tr.P).blink === 2) falsch++;
+      });
+      const folge = B.auto(-8, 2, 0, { bleibt: true, wunsch: 115 });
+      B.spiele(5, () => {
+        if (folge.blink !== 2 || (B.t > 9 && [B.tr.P, ...k].some(c => c.blink === 2))) falsch++;
+      });
+      ok(!falsch, `Stauende, Mini Adam ragt von ${seite < 0 ? 'links' : 'rechts'} ${f1(ragt, 2)} m in Spur 2: in ${falsch} Bildern warnt der falsche Wagen oder keiner`);
+    }
+
     // (4) Zieht der Letzte hinaus, warnt wieder der vor ihm – sobald jener die Richtung zeigt. Gegenprobe: Er zählt noch
     // als der Letzte, bis er drüben ist. (So gemessen im Labor, Lage „quer“, Keim 5: Er zeigte die Richtung und stand
     // noch, und das Stauende war 6,3 s dunkel.)
