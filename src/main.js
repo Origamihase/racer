@@ -238,6 +238,7 @@ const road = new Road(scene, ROAD_OPTS);
 const scenery = new Scenery(scene);
 // die Welt der Reise (src/world/xxl): Autobahnen, Ausfahrten, Rampen, Landstraßen und Orte aus der echten Karte
 const xxl = new XxlWorld({ scene, road, scenery });
+scenery.raten = xxl.raten;
 // die große Karte der Reise zeigt die BrunnenTV-Folgen des Albums als Abzeichen (goldene Ringe, Zähler)
 albumBadges(save);
 const rain = new Rain(scene);

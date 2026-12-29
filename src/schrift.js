@@ -7,16 +7,27 @@
 // seitenverkehrt sind. So liest sich die Schrift im Bild richtig herum, und was nicht in einem Feld liegt (der Pfeil
 // einer Ausfahrt-Tafel), bleibt mitgespiegelt: Die Ausfahrt geht im Linksverkehr nach links ab.
 
+/**
+ * Leinwand für ein Bild, das einmal gemalt wird und dann auf die Grafikkarte geht: Schilder, Tafeln, Planen. Sie liegt im
+ * Hauptspeicher (willReadFrequently). Sonst malt Chromium auf der Grafikkarte und liest das Bild für eine sRGB-Textur erst
+ * zurück (dasselbe wie in cockpit/livecanvas.js): Auf dem Laptop des Eigentümers kostete eine neue Tafel von 1024 × 512
+ * Punkten 10 ms, so sind es 4 (gemessen am 29.12.2026, #549). Was während der Fahrt entsteht, gehört auf so eine.
+ */
+export function schildLeinwand(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  // (die Art der Leinwand legt der erste Aufruf fest, jeder spätere gibt denselben Stift)
+  c.getContext('2d', { willReadFrequently: true });
+  return c;
+}
+
 const SCHRIFT = new Set();
 let schriftAn = false;
 
 // (alt: die Leinwand einer früheren Kopie, sie wird wieder benutzt)
 function spiegelLeinwand(src, zellen, alt) {
-  const c = alt && alt !== src ? alt : document.createElement('canvas');
-  if (c !== alt) {
-    c.width = src.width;
-    c.height = src.height;
-  }
+  const c = alt && alt !== src ? alt : schildLeinwand(src.width, src.height);
   const ctx = c.getContext('2d');
   if (!ctx) return src;
   const felder = zellen || [[0, 0, src.width, src.height]];

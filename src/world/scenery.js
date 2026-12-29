@@ -31,12 +31,13 @@ import { winterbeet } from './kit/winterblumen.js';
 import { luft as temperatur } from './jahreszeit.js';
 import { GEGENDEN, waehle } from './xxl/gegend.js';
 import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, grundform, luft, pflanzGeo, schwer, tierStoff, wechsel } from './xxl/pflanzen.js';
-import { ABSTAND, eckpunkte, grundriss, siedle } from './xxl/dorf.js';
+import { ABSTAND, dorfVon, eckpunkte, grundriss, siedle } from './xxl/dorf.js';
+import { bautenRaten } from './kit/dorfbauten.js';
 import { KIRCHEN } from './kit/dorfkirchen.js';
 import { dorfStoff } from './kit/dorfstoff.js';
 import { BACK, LAYER, bodenTon, feldSchnee } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
-import { schriftNeu, schriftTextur } from '../schrift.js';
+import { schildLeinwand, schriftNeu, schriftTextur } from '../schrift.js';
 
 // Eine gemeinsame Uhr für alle Baustellen. Ein Zyklus hat zwei weiche Übergänge von je 0,1 s.
 const BAKEN_TAKT = 1.2;
@@ -360,6 +361,9 @@ export class Scenery {
     // XXL: Dorf neben der Autobahn (world/xxl/dorf.js): dorf(s, side) → { key, form, kirchen, wand } (Gegend, Dorfform,
     // Stellen der Kirchen, Lärmschutzwand). Ohne die Welt steht überall ein Haufendorf der Mitte, je Abschnitt eine Kirche.
     this.dorf = null;
+    // xxl/raten.js: Damit entstehen die Häuser des nächsten Dorfs vorab (dorfVoraus); ohne baut sie der erste Abschnitt mit ihm
+    this.raten = null;
+    this.vorausK = -1;
     // die Welt beschriftet die Schilderbrücken (COMMON.md 9: kein Zufallstext auf Schildern): gantryTexts(sSign) →
     // {a, b} (Zeilen {left, right} der beiden Tafeln) oder null (dann steht dort keine Schilderbrücke)
     this.gantryTexts = () => null;
@@ -373,6 +377,7 @@ export class Scenery {
 
   /** XXL: Abschnitte ab Strecke sFrom beim nächsten update neu bauen (neue Knotenpunkte in der Ferne). */
   invalidate(sFrom) {
+    this.vorausK = -1;
     for (const slot of this.slots) if (slot.k * SEG >= sFrom) slot.k = -1;
     for (const k of [...this.kindCache.keys()]) if (k * SEG >= sFrom - SEG) this.kindCache.delete(k);
   }
@@ -560,6 +565,7 @@ export class Scenery {
 
   /** Alles abbauen (neue Fahrt beginnt wieder bei 0 km). */
   reset() {
+    this.vorausK = -1;
     this.kindCache.clear();
     for (const slot of this.slots) {
       for (const it of slot.items) this.release(it);
@@ -583,6 +589,7 @@ export class Scenery {
       const slot = this.slots[slotIdx];
       if (slot.k !== k) this.buildSlot(slotIdx, k);
     }
+    if (kNow !== this.vorausK) this.dorfVoraus((this.vorausK = kNow) + AHEAD + 1);
     for (const obj of this.animated) {
       const a = obj.userData.animate;
       if (a) a(this.time, dt);
@@ -592,6 +599,20 @@ export class Scenery {
     if (this.requests.length > 40) this.requests = this.requests.filter((r) => r.s > s - 500);
     this.updating = false;
     if (this.instDirty) this.pack();
+  }
+
+  /**
+   * Die Häuser der Dörfer in Raten bauen (kit/dorfbauten.js), die im nächsten Abschnitt k stehen: Bis er selbst an die
+   * Reihe kommt, fährt der Wagen noch 100 m. Am Stück stockte es am ersten Dorf neben der Autobahn: 35 ms auf dem Laptop
+   * des Eigentümers, 200 m hinter der Auffahrt in Hamburg (#549, 29.12.2026). Die Welt baut nur vor, was zur Gegend ihrer
+   * eigenen Straße gehört (xxl/world.js baueVoraus), und erst ab dem Ende ihrer Sicht.
+   */
+  dorfVoraus(k) {
+    if (!this.raten) return;
+    for (const side of [1, -1]) {
+      if (!this.dorfAuf(k, side)) continue;
+      for (const name of dorfVon(this.dorfBei(k, side).key).arten) this.raten.neu(bautenRaten(name), false);
+    }
   }
 
   /**
@@ -1427,9 +1448,7 @@ export class Scenery {
   // --- Bauteile --------------------------------------------------------
   /** Leinwand-Textur, die dem Aufrufer gehört (er gibt sie mit seinem Stück frei); schrift: im Linksverkehr zurückgespiegelt (schrift.js), nicht bei Pfeilen. */
   leinwand(w, h, draw, schrift = true) {
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
+    const c = schildLeinwand(w, h);
     draw(c.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(c);
     if (schrift) schriftTextur(t);

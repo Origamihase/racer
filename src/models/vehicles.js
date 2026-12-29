@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { W } from '../curve.js';
 import { plateTexture, contactShadowTexture, leinwandTextur } from '../textures.js';
-import { schriftTextur, schriftNeu } from '../schrift.js';
+import { schildLeinwand, schriftTextur, schriftNeu } from '../schrift.js';
 import { zufall, stapel } from '../zufall.js';
 import { istZeit } from '../game/festzeit.js';
 import { SPEDITIONEN, HECKZEILEN, TRANSPORTER, WOHNMOBILE, AUFKLEBER, KENNZEICHEN } from '../data-aufschriften.js';
@@ -365,14 +365,8 @@ function planeAuf(platz) {
     const nr = typeof platz === 'number' ? platz : +platz.slice(5);
     const firma = SPEDITIONEN[nr];
     if (!firma) throw new Error('vehicles.js: keine Spedition Nummer ' + nr);
-    const leinwand = ({ w, h }) => {
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      return c;
-    };
-    const seite = leinwand(PLANE_PX);
-    const heck = leinwand(HECK_PX);
+    const seite = schildLeinwand(PLANE_PX.w, PLANE_PX.h);
+    const heck = schildLeinwand(HECK_PX.w, HECK_PX.h);
     zeichnePlane(seite.getContext('2d'), firma);
     zeichneHeck(heck.getContext('2d'), firma, HECKZEILEN[nr % HECKZEILEN.length].t);
     const side = W.std({ map: schriftTextur(leinwandTextur(seite)), roughness: 0.7 });
@@ -734,10 +728,7 @@ export class Vehicle {
   setPoliceText(text) {
     if (!this.police) return;
     if (!this.display) {
-      const c = document.createElement('canvas');
-      c.width = 512;
-      c.height = 96;
-      this.displayCanvas = c;
+      const c = (this.displayCanvas = schildLeinwand(512, 96));
       // angemeldet wie jede Leinwand mit Schrift in der Welt (schrift.js: im Linksverkehr richtig herum); nach jedem
       // Beschreiben unten schriftNeu (Audit 9, Befund RD4, 16.12.2026)
       this.displayTex = schriftTextur(new THREE.CanvasTexture(c));
