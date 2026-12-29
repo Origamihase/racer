@@ -3,7 +3,7 @@ import { CITY, PAL } from './citycore.js';
 import { TAU, STONE, IRON, SURF, FLOOR, figureAt, spout } from './brunnen-formen.js';
 import { kreis, bogen, bogenduese, duese, figur } from './brunnen-bauteile.js';
 import { plushFigure } from './plueschfigur.js';
-import { grau, roh, erz, stufen, wanne, passbecken, delfin, zaun, speier, teller } from './brunnen-original-teile.js';
+import { grau, roh, erz, stufen, wanne, passbecken, seiten, schaft, delfin, zaun, speier, teller } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
 const { ink } = CITY;
@@ -1339,9 +1339,362 @@ function dublin(b, pass, rnd) {
   return [wy, 2.95];
 }
 
+// Brunnen an der Alten Liebe: achteckiges Becken aus dunkelroten Ziegeln, in jeder Seite strahlt ein heller Stein. Innen ein
+// kleiner Ziegelpfeiler mit spitzem Hut aus Sandstein und einem dunklen Speier.
+function cuxhaven(b) {
+  const { F } = b;
+  const acht = { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU };
+  const [r, h] = [1.62, 1.12];
+  const wy = 0.9;
+  const fuge = PAL.stone;
+  const rote = [CITY.brickDark, PAL.roof[1], PAL.timber, CITY.brickDark, PAL.rust];
+  // Ziegel als flache Reliefs vor der Mörtelwand, versetzte Reihen. frei(x, y): hier liegt etwas anderes
+  const ziegel = (w, y0, y1, bb, hh, z, frei = null) => {
+    const n = Math.round((y1 - y0) / hh);
+    const m = Math.max(1, Math.round(w / bb));
+    for (let j = 0; j < n; j++) {
+      const v = j % 2 ? 0.5 : 0;
+      for (let i = 0; i <= m; i++) {
+        const a = Math.max(-w / 2, -w / 2 + ((i - v) * w) / m);
+        const e = Math.min(w / 2, -w / 2 + ((i + 1 - v) * w) / m);
+        const y = y0 + (j * (y1 - y0)) / n;
+        if (e - a < 0.03 || (frei && !frei((a + e) / 2, y + hh / 2))) continue;
+        F.rect((a + e) / 2, y + 0.006, z, e - a - 0.016, (y1 - y0) / n - 0.014, rote[(i * 3 + j * 2) % 5], { k: 0.66 + 0.09 * ((i + j * 2) % 4) });
+      }
+    }
+  };
+  roh(b, () => {
+    F.lathe(0, 0, 0, [[2.3, 0.09], [2.3, 0.13], [0.02, 0.14]], PAL.cobble, { ...acht, seg: 24, facet: false, top: false, ks: [0.7, 0.82, 0.82] });
+    F.lathe(0, 0, 0, [[r, 0.13], [r, h - 0.14]], b.lod ? CITY.brickDark : fuge, { ...acht, top: false, k: 0.9 });
+    F.lathe(0, 0, 0, [[r - 0.02, h - 0.15], [r + 0.07, h - 0.14], [r + 0.07, h - 0.02], [r + 0.05, h], [r - 0.27, h], [r - 0.28, 0.52], [0.02, 0.5]], [PAL.stone, PAL.stone, PAL.stone, PAL.stone, CITY.brickDark, FLOOR], { ...acht, top: false, ks: [0.7, 0.85, 0.96, 1.02, 1.02, 0.75, 0.8] });
+    if (!b.lod) seiten(b, 8, r, (i, w) => {
+      const my = 0.55;
+      ziegel(w - 0.02, 0.14, h - 0.15, 0.24, 0.092, 0.022, (x, y) => Math.abs(x) > 0.27 || Math.abs(y - my) > 0.25);
+      // der helle Stein und seine Strahlen
+      F.box(0, my - 0.085, 0.02, 0.17, 0.17, 0.05, PAL.stone, { k: 1.08, bottom: true });
+      for (let j = 0; j < 8; j++) b.xf([0, my, 0.022], [0, 0, (j * PI) / 4], 1, () => {
+        for (const k of paar) F.rect(k * 0.052, 0.1, 0, 0.086, j % 2 ? 0.2 : 0.14, rote[(j + (k > 0 ? 2 : 0)) % 5], { k: 0.76 });
+      });
+    });
+  });
+  b.W.pool(0, wy, 0, r - 0.285, SURF, { seg: 8, a0: PI / 8, hit: 0.7 });
+  roh(b, () => {
+    const w = 0.54;
+    F.box(0, 0.5, 0, w, 1.25, w, b.lod ? CITY.brickDark : fuge, { k: 0.9 });
+    if (!b.lod) for (let i = 0; i < 4; i++) b.at(0, 0, 0, i * PI / 2, () => ziegel(w, 0.88, 1.75, 0.27, 0.087, w / 2 + 0.02));
+    // spitzer Hut mit Knauf
+    F.lathe(0, 0, 0, [[0.3, 1.74], [0.42, 1.77], [0.42, 1.86], [0.27, 1.99], [0.15, 2.13], [0.09, 2.2], [0.1, 2.26], [0.02, 2.31]], PAL.stone, { ...acht, bottom: true, ks: [0.7, 0.85, 0.96, 1, 1.02, 1, 1.04, 1.05] });
+  });
+  // der Speier: ein dunkler Kopf mit kurzer Schnauze, einer vorn, einer hinten
+  for (const a of [0, PI]) b.at(0, 0, 0, a, () => {
+    erz(b, 'dunkel', () => {
+      F.ball(0, 1.52, 0.33, 0.12, grau(80), { ws: 9, hs: 6, sy: 1.1 });
+      F.rod([0, 1.5, 0.36], [0, 1.45, 0.52], 0.07, grau(80), { r1: 0.05, seg: 8, caps: true });
+      for (const k of paar) F.ball(k * 0.08, 1.63, 0.33, 0.04, grau(70), { ws: 6, hs: 4 });
+    });
+    bogen(b, [0, 1.44, 0.53], [0, 0.05, 1.0], wy, 0.032);
+  });
+  return [wy, 2.4];
+}
+
+// Wasserkunstanlage Paradies: oben die Wand mit den drei Bögen, davor die runde Schale, aus der das Wasser eine schmale Rinne
+// zwischen runden Steinen hinunterläuft. Unten sammelt es sich im runden Becken mit dem Sprudel.
+function badenbaden(b, pass, rnd) {
+  const { F } = b;
+  const wy = 0.36;
+  const zb = 2.42;
+  const dunkel = PAL.rindeTot[0];
+  // das runde Becken vorn
+  const rund = { seg: b.lod ? 16 : 40 };
+  F.lathe(0, 0, zb, [[1.42, 0.09], [1.42, 0.38], [1.46, 0.41], [1.46, 0.5], [1.2, 0.51], [1.18, 0.14], [0.02, 0.13]], [STONE, STONE, STONE, STONE, STONE, FLOOR, FLOOR], { ...rund, top: false, ks: [0.72, 0.9, 0.94, 1, 1.04, 0.85, 0.85] });
+  b.W.pool(0, wy, zb, 1.185, SURF, { ...rund, hit: 0.5 });
+  duese(b, 0, zb + 0.1, wy, 0.4, rnd, 0.08);
+  // der Hang: in der Mitte die Rinne, daneben Efeu und ein Weg
+  const hang = (x, w, y0, y1, col, o) => b.at(x, 0, 0, PI / 2, () => F.extrude([[-1.3, 0.09], [-1.3, y0], [2.35, y1], [2.35, 0.09]].reverse(), -w / 2, w / 2, col, o));
+  const [y0, y1] = [0.46, 1.86];
+  for (const k of paar) {
+    hang(k * 1.42, 0.74, y0 - 0.1, y1 - 0.1, STONE, { k: 0.9 }); // der Weg
+    roh(b, () => hang(k * 0.82, 0.46, y0 - 0.02, y1 - 0.02, CITY.leafDark, { k: 0.72 }));
+    hang(k * 1.86, 0.14, y0 + 0.12, y1 + 0.12, STONE, { k: 1.02 }); // Randstein
+    // Pfosten am Ende der Rinne
+    F.box(k * 1.5, 0.09, 1.42, 0.5, 0.66, 0.5, STONE, { k: 0.94 });
+    F.box(k * 1.5, 0.75, 1.42, 0.6, 0.1, 0.6, STONE, { k: 1.04, bottom: true });
+    if (!b.lod) roh(b, () => b.organisch(() => {
+      for (let j = 0; j < 9; j++) F.ball(k * (0.76 + 0.12 * (j % 2)), y0 + 0.05 + ((y1 - y0) * (j + 0.6)) / 9.6, 1.12 - j * 0.38, 0.2, CITY.leafDark, { ws: 7, hs: 4, sy: 0.55, k: 0.9 + 0.08 * (j % 3) });
+    }));
+    // schlanke Hecke am Rand
+    roh(b, () => b.organisch(() => {
+      const m = b.lod ? 3 : 6;
+      for (let j = 0; j < m; j++) {
+        const t = (j + 0.5) / m;
+        F.ball(k * 2.16, 0.62 + t * 1.45, 1.0 - t * 3.1, 0.24, CITY.leaf, { ws: 7, hs: 6, sy: 2.5, k: 0.92 + 0.08 * (j % 2) });
+        F.cyl(k * 2.16, 0.09, 1.0 - t * 3.1, 0.05, 0.05, 0.3 + t * 1.45, PAL.trunk, { seg: 5 });
+      }
+    }));
+  }
+  // Rinne in Stufen: Wasserfläche, Fall, Wasserfläche
+  const n = b.lod ? 5 : 11;
+  const laenge = 3.55;
+  for (let i = 0; i < n; i++) {
+    const z = 1.25 - (laenge * (i + 0.5)) / n;
+    const y = y0 - 0.06 + ((y1 - y0) * (i + 0.5)) / n;
+    const d = laenge / n;
+    F.box(0, 0.12, z, 1.18, y - 0.12, d + 0.001, STONE, { k: 0.8 });
+    b.W.poolRect(0, y + 0.025, z, 0.62, d, SURF, { offen: true });
+    const fall = (y1 - y0) / n;
+    b.xf([0, y + 0.03 - fall / 2, z + d / 2 + 0.03], [PI / 2, 0, 0], 1, () => b.W.poolRect(0, 0, 0, 0.62, fall, SURF, { c: [0, -fall], rings: 0.9 }));
+    // die runden Steine an beiden Seiten
+    roh(b, () => b.organisch(() => { for (const k of paar) F.ball(k * (0.43 + 0.03 * (i % 2)), y + 0.05, z + 0.06 * (i % 2), 0.2, dunkel, { ws: b.lod ? 6 : 10, hs: b.lod ? 4 : 6, sx: 1.05, sy: 0.6, sz: 0.95, k: 0.8 + 0.1 * ((i + (k > 0 ? 1 : 0)) % 3) }); }));
+  }
+  // vom letzten Stein ins Becken
+  for (const x of b.lod ? [0] : [-0.2, 0, 0.2]) bogen(b, [x, y0 + 0.03, 1.3], [0, 0.04, 0.5], wy, 0.06);
+  // die Terrasse oben mit der runden Schale
+  const yt = 1.86;
+  F.box(0, 0.09, -2.85, 4.36, yt - 0.09, 1.0, STONE, { k: 0.88 });
+  F.lathe(0, 0, -2.42, [[0.5, yt - 0.02], [0.56, yt + 0.12], [0.68, yt + 0.2], [0.68, yt + 0.27], [0.54, yt + 0.27], [0.5, yt + 0.12], [0.02, yt + 0.11]], [STONE, STONE, STONE, STONE, STONE, FLOOR], { seg: b.lod ? 12 : 28, top: false, ks: [0.75, 0.86, 0.95, 1.04, 1.04, 0.85, 0.85] });
+  b.W.pool(0, yt + 0.225, -2.42, 0.53, SURF, { hit: 0.3, seg: b.lod ? 12 : 28 });
+  for (const x of b.lod ? [0] : [-0.2, 0, 0.2]) bogen(b, [x, yt + 0.28, -1.76], [0, 0.03, 0.35], y1 - 0.09, 0.05);
+  // Wand mit drei Bögen, in den Nischen hängt grauer Tropfstein
+  const zw = -3.06;
+  const hw = 1.62;
+  const loecher = [-1.28, 0, 1.28].map((m) => {
+    const p = [[m - 0.46, yt], [m + 0.46, yt], [m + 0.46, yt + 0.74]];
+    for (let i = 1; i < 10; i++) p.push([m + 0.46 * cos(i * PI / 10), yt + 0.74 + 0.46 * sin(i * PI / 10)]);
+    p.push([m - 0.46, yt + 0.74]);
+    return p;
+  });
+  F.extrude([[-2.18, yt], [2.18, yt], [2.18, yt + hw], [-2.18, yt + hw]], zw - 0.12, zw + 0.12, STONE, { holes: loecher });
+  F.box(0, yt + hw, zw, 4.5, 0.1, 0.4, STONE, { k: 0.9, bottom: true });
+  F.box(0, yt + hw + 0.1, zw - 0.02, 4.36, 0.14, 0.3, STONE, { k: 1.03 });
+  roh(b, () => {
+    F.box(0, yt - 0.02, zw - 0.24, 4.2, 1.5, 0.1, PAL.granite, { k: 0.62 });
+    if (!b.lod) for (const m of [-1.28, 0, 1.28]) for (let i = 0; i < 7; i++) F.rod([m - 0.39 + i * 0.13, yt + 0.12 + 0.05 * (i % 3), zw - 0.18], [m - 0.39 + i * 0.13, yt + 1.18, zw - 0.18], 0.045, PAL.granite, { seg: 5, k: 0.8 + 0.12 * (i % 3) });
+  });
+  for (const x of [-0.64, 0.64]) for (const d of [-0.09, 0.09]) schaft(b, yt, 0.06, 0.055, 0.8, STONE, { x: x + d, z: zw + 0.18, kh: 0.14 });
+  return [wy, 3.75, true];
+}
+
+// Harmonia: aus einem dunklen Sockel wie aus zwei Schiffshälften steigt die schlanke Schwanzflosse aus schimmernden Stahlplatten.
+// Aus der Mitte sprüht das Wasser herab.
+function turku(b) {
+  const { F } = b;
+  const wy = 0.44;
+  wanne(b, 3.86, 0.09, wy, { sz: 0.82, t: 0.2 });
+  roh(b, () => {
+    // der Sockel: außen hoch, zur Mitte hin ein tiefer Sattel
+    const p = [[-1.95, 0.12], [-1.88, 0.62], [-1.5, 1.18], [-1.42, 2.02], [-0.84, 2.08], [-0.5, 1.3], [-0.3, 1.06], [0.3, 1.06], [0.52, 1.36], [0.78, 1.98], [1.4, 1.9], [1.5, 1.1], [1.86, 0.6], [1.94, 0.12]];
+    F.extrude(p, -0.52, 0.52, PAL.walnut, { k: 1.12 });
+    for (const m of paar) F.extrude(p.map(([x, y]) => [x * 0.93, 0.12 + (y - 0.12) * 0.9]), m > 0 ? 0.52 : -0.68, m > 0 ? 0.68 : -0.52, PAL.walnut, { k: 0.95 });
+  });
+  // Die Flosse: linke und rechte Hälfte, jede ein Schlauch aus Ringen, der oben breit und flach wird
+  const hoehen = [[0.95, 0.3, 0, 0.27], [1.6, 0.25, 0, 0.24], [2.2, 0.27, 0, 0.21], [2.75, 0.42, 0, 0.18], [3.2, 0.68, 0, 0.15], [3.55, 0.95, 0.02, 0.12], [3.85, 1.14, 0.24, 0.1], [4.1, 1.24, 0.6, 0.075], [4.32, 1.22, 0.98, 0.045], [4.42, 1.16, 1.12, 0.02]];
+  const ws = b.lod ? 8 : 18;
+  roh(b, () => {
+    for (const k of paar) {
+      const gross = k > 0 ? 1.08 : 0.98;
+      for (const teil of [0, 1]) F.netz(ws, hoehen.length - 1, (i, j) => {
+        const [y, aussen, innen, d] = hoehen[j];
+        const a = (i / ws) * TAU;
+        const hoch = y > 2 ? 2 + (y - 2) * gross : y;
+        const [m, w] = [(aussen + innen) / 2, (aussen - innen) / 2];
+        const s = teil ? 1.012 : 1; // zweite Lage: schmale helle Streifen auf den dunklen Platten
+        const x = k * m + sin(a) * w * s;
+        const zz = cos(a) * d * s - 0.16 * Math.pow(Math.max(0, y - 2.2), 1.6) * (Math.abs(x) * 0.5);
+        return [x, hoch, zz, (i % 2 ? 1.12 : 0.74) + 0.08 * ((j + i) % 2)];
+      }, teil ? PAL.steel : CITY.slate, { mitte: [k * 0.3, 2.6, 0], kugel: 0 });
+    }
+    // Rippen aus Kupfer und Stahl
+    if (!b.lod) for (const k of paar) for (let i = 0; i < 5; i++) for (const v of paar) {
+      const t = -0.72 + i * 0.36;
+      for (let j = 1; j < hoehen.length - 2; j++) {
+        const pkt = (e) => {
+          const [y, aussen, innen, d] = hoehen[e];
+          const hoch = y > 2 ? 2 + (y - 2) * (k > 0 ? 1.08 : 0.98) : y;
+          const x = k * ((aussen + innen) / 2) + t * ((aussen - innen) / 2);
+          return [x, hoch, v * Math.sqrt(1 - t * t) * d * 1.05 - 0.16 * Math.pow(Math.max(0, y - 2.2), 1.6) * (Math.abs(x) * 0.5)];
+        };
+        F.rod(pkt(j), pkt(j + 1), 0.017, [PAL.marine, PAL.rindeKiefer[1], PAL.steel, PAL.patina, PAL.chalk][i], { seg: 4, k: 1.05 });
+      }
+    }
+  });
+  // Das Wasser sprüht aus der Mitte vorn und hinten herab
+  for (const m of paar) for (const x of b.lod ? [0] : [-0.24, -0.08, 0.08, 0.24]) bogen(b, [x, 2.12 - Math.abs(x), m * 0.24], [x * 1.1, 0.25, m * 1.9], wy, 0.034);
+  for (const k of paar) bogen(b, [k * 0.3, 1.7, 0.2], [k * 0.7, 0.5, 1.75], wy, 0.028);
+  return [wy, 4.7];
+}
+
+/** Kleiner Vogel auf einem Ast, Blick nach +z. */
+function vogel(b, x, y, z, ry, s) {
+  b.xf([x, y, z], [0, ry, 0], s, () => b.organisch(() => {
+    const { F } = b;
+    F.ball(0, 0.11, 0, 0.11, grau(150), { ws: 8, hs: 5, sz: 1.5 });
+    F.ball(0, 0.24, 0.12, 0.07, grau(160), { ws: 7, hs: 5 });
+    F.rod([0, 0.24, 0.16], [0, 0.22, 0.29], 0.025, grau(110), { r1: 0.008, seg: 5, caps: true });
+    F.rod([0, 0.12, -0.12], [0, 0.1, -0.32], 0.05, grau(120), { r1: 0.03, seg: 5, caps: true });
+  }));
+}
+
+// Brunnen der Lebensfreude: eine flache Mulde aus Kopfsteinen ohne Rand zum Festhalten. In der Mitte eine Mutter mit drei Kindern,
+// vorn liegen zwei in der Sonne, daneben sitzen Vögel auf einem Pfahl. Aus drei Schlitzen schießt das Wasser in Bögen zur Mitte.
+function rostock(b, pass, rnd) {
+  const { F } = b;
+  const wy = 0.17;
+  const seg = b.lod ? 20 : 52;
+  F.lathe(0, 0, 0, [[3.98, 0.09], [3.98, 0.27], [3.95, 0.3], [3.6, 0.31], [3.58, 0.25]], STONE, { seg, top: false, ks: [0.8, 0.96, 1.05, 1.06, 0.9] });
+  roh(b, () => {
+    // Kopfsteine: schmale Ringe in wechselnder Helligkeit, zur Mitte tiefer
+    const m = b.lod ? 3 : 13;
+    for (let i = 0; i < m; i++) {
+      const [ra, ri] = [3.58 - (i * 3.56) / m, 3.58 - ((i + 1) * 3.56) / m];
+      const y = (r) => (r > 1.9 ? 0.15 + 0.1 * ((r - 1.9) / 1.68) : 0.13);
+      F.lathe(0, 0, 0, [[ra, y(ra)], [Math.max(0.02, ri), y(ri)]], PAL.cobble, { seg, top: false, k: 0.74 + 0.1 * (i % 2) + 0.03 * (i % 3) });
+    }
+  });
+  b.W.pool(0, wy, 0, 2.0, SURF, { seg, hit: 0.9 });
+  // drei Schlitze, aus jedem ein Fächer zur Mitte
+  for (const a of [PI / 2 + 0.25, -PI / 2 - 0.25, PI]) {
+    roh(b, () => F.lathe(0, 0, 0, [[2.52, 0.17], [2.52, 0.225], [2.22, 0.225], [2.22, 0.17]], PAL.darkMetal, { seg: 10, a0: a - 0.42, a1: a + 0.42, top: false, ks: [0.7, 0.8, 0.8, 0.7] }));
+    const n = b.lod ? 3 : 7;
+    for (let i = 0; i < n; i++) {
+      const w = a + 0.36 * ((2 * i) / (n - 1) - 1);
+      const [x, z] = [sin(w) * 2.36, cos(w) * 2.36];
+      bogen(b, [x, 0.36, z], [-x * 0.62, 4.6, -z * 0.62], wy, 0.026);
+      F.cyl(x, 0.2, z, 0.035, 0.03, 0.17, IRON, { seg: 6 });
+    }
+  }
+  // Sprudel zwischen den Steinen
+  for (const [x, z, h] of [[3.0, 0.75, 0.36], [2.3, 2.1, 0.3], [0.9, 2.95, 0.34], [-2.95, 0.9, 0.3], [-3.0, -0.6, 0.36], [1.5, 1.1, 0.55]]) duese(b, x, z, 0.21, h, rnd, 0.07);
+  // Die Mutter mit den drei Kindern auf ihrem Stiel
+  erz(b, 'dunkel', () => b.organisch(() => F.lathe(0, 0, -0.1, [[0.34, 0.12], [0.22, 0.3], [0.17, 0.75], [0.3, 1.02], [0.36, 1.12]], grau(110), { seg: b.lod ? 7 : 12, ks: [0.8, 0.9, 1, 1.05, 1.05] })));
+  const kurz = { style: 'short', col: HAAR };
+  mensch(b, 0.05, 1.04, -0.1, 0.1, 1.12, { hair: { style: 'bun', col: HAAR }, pose: { ar: [0.7, -0.42, 0.4], al: [-0.72, -0.2, 0.42], fr: [0.12, 0.064, 0.06], fl: [-0.12, 0.064, 0] } });
+  mensch(b, -0.62, 1.12, 0.12, 0.75, 0.78, { hair: kurz, pose: { ar: [0.4, 0.42, 0.7], al: [-0.55, -0.7, 0.3], fr: [0.3, 0.08, 0.1], fl: [0.08, 0.02, 0.05] } });
+  mensch(b, 0.72, 1.12, 0.08, -0.7, 0.8, { hair: { style: 'bob', col: HAAR }, pose: { ar: [0.5, -0.72, 0.35], al: [-0.45, 0.4, 0.7], fr: [-0.06, 0.02, 0.05], fl: [-0.3, 0.08, 0.1] } });
+  erz(b, 'dunkel', () => b.organisch(() => { for (const k of paar) F.rod([k * 0.08, 1.02, -0.02], [k * 0.72, 1.16, 0.14], 0.15, grau(120), { r1: 0.1, seg: 7, caps: true }); }));
+  // Das kleinste Kind steht auf ihrer Schulter und hält den Ball hoch
+  mensch(b, -0.27, 2.06, -0.16, 0.15, 0.66, {
+    hair: kurz, pose: { ar: [0.85, -0.05, 0.2], al: [-0.88, 0.25, 0.15], fr: [0.2, 0.064, 0], fl: [0.04, 0.064, 0] },
+    extra: (bb, P) => bb.F.ball(P.hands[1][0] - 0.06, P.hands[1][1] + 0.17, P.hands[1][2], 0.17, grau(255), { ws: 10, hs: 7 }),
+  });
+  // Die beiden Sonnenanbeter liegen nebeneinander auf zwei kurzen Stützen
+  b.at(-0.5, 0, 2.35, -0.12, () => {
+    erz(b, 'dunkel', () => {
+      for (const x of [-0.5, 0.62]) F.box(x, 0.12, 0, 0.13, 0.4, 0.46, grau(90));
+      F.box(0.05, 0.47, 0, 1.3, 0.06, 0.5, grau(100), { bottom: true });
+    });
+    for (const [z, y, ar, al] of [[0.24, 0.72, [0.3, 0.9, 0.15], [-0.35, 0.9, 0.15]], [-0.26, 0.76, [0.75, 0.3, 0.3], [-0.3, 0.9, 0.2]]]) {
+      erz(b, 'dunkel', () => b.xf([0.72, y, z], [0, PI / 2, 0], 1.06, () => b.xf([0, 0, 0], [-PI / 2, 0, 0], 1, () => plushFigure(b, { lean: true, hair: { style: z > 0 ? 'short' : 'bob', col: HAAR }, pose: { ar, al, fr: [0.11, 0.064, 0], fl: [-0.09, 0.064, 0.03] } }))));
+    }
+  });
+  // Der Pfahl mit den Vögeln
+  erz(b, 'dunkel', () => {
+    const [x, z] = [1.75, 2.05];
+    F.rod([x, 0.12, z], [x, 1.42, z], 0.075, grau(100), { seg: 8, r1: 0.06, caps: true });
+    for (const [y, ry] of [[0.6, 1.2], [0.88, -1.4], [1.12, 1.9]]) {
+      F.rod([x, y, z], [x + sin(ry) * 0.28, y + 0.02, z + cos(ry) * 0.28], 0.035, grau(100), { seg: 6, caps: true });
+      vogel(b, x + sin(ry) * 0.2, y + 0.03, z + cos(ry) * 0.2, ry, 0.82);
+    }
+    vogel(b, x, 1.41, z, -0.9, 1.0);
+  });
+  return [wy, 3.5];
+}
+
+/** Meerpferd, das sich aufbäumt: vorn Pferd, hinten eingerollter Fischschwanz. Blick nach +z, s = Größe. */
+function meerpferd(b, x, y, z, ry, s, mat = 'bronze') {
+  erz(b, mat, () => b.xf([x, y, z], [0, ry, 0], s, () => b.organisch(() => {
+    const { F } = b;
+    const g = grau(170);
+    const zug = (p, seg = b.lod ? 6 : 10) => p.forEach((q, i) => { if (i) F.rod(p[i - 1].slice(0, 3), q.slice(0, 3), p[i - 1][3], g, { r1: q[3], seg, caps: true }); });
+    zug([[0, 0.12, -1.25, 0.07], [0, 0.1, -0.95, 0.14], [0, 0.22, -0.55, 0.22], [0, 0.52, -0.12, 0.27], [0, 0.92, 0.2, 0.27], [0, 1.3, 0.34, 0.19], [0, 1.62, 0.36, 0.14]]);
+    for (const k of paar) F.rod([k * 0.04, 0.12, -1.2], [k * 0.3, 0.36, -1.42], 0.07, g, { r1: 0.02, seg: 6, caps: true });
+    zug([[0, 1.62, 0.34, 0.15], [0, 1.5, 0.62, 0.12], [0, 1.4, 0.8, 0.08]]);
+    for (const k of paar) {
+      zug([[k * 0.16, 0.86, 0.36, 0.11], [k * 0.2, 0.98, 0.78, 0.075], [k * 0.2, 0.68, 0.94, 0.055]], 7);
+      F.ball(k * 0.2, 0.63, 0.97, 0.07, grau(110), { ws: 7, hs: 4 });
+      F.cyl(k * 0.07, 1.7, 0.3, 0.045, 0.008, 0.18, g, { seg: 5 });
+      if (!b.lod) F.ball(k * 0.115, 1.6, 0.46, 0.028, ink, { ws: 5, hs: 3 });
+    }
+    if (!b.lod) for (let i = 0; i < 7; i++) F.ball(0, 1.76 - i * 0.14, 0.22 - 0.04 * i + 0.02 * (i % 2), 0.09, grau(120), { ws: 6, hs: 4, sx: 0.6, sy: 1.2, sz: 1.2 });
+  })));
+}
+
+// Fuente de Neptuno: aus dem oberen Becken läuft das Wasser rundum über den Rand. Darin fährt Neptun auf dem Muschelwagen, zwei
+// Meerpferde bäumen sich auf, vor ihm steht eine Frau mit ihrem Löwen, hinter ihm tanzen die Nymphen.
+function monterrey(b, pass, rnd) {
+  const { F } = b;
+  const wu = 0.34;
+  wanne(b, 3.92, 0.09, wu, { t: 0.2 });
+  const seg = b.lod ? 20 : 52;
+  const rund = { seg, top: false };
+  F.lathe(0, 0, 0, [[2.98, 0.12], [2.98, 0.62], [3.06, 0.72], [3.16, 0.78], [3.2, 0.94], [3.14, 0.99], [2.9, 1.0], [2.86, 0.7], [0.02, 0.68]], [STONE, STONE, STONE, STONE, STONE, STONE, STONE, FLOOR], { ...rund, ks: [0.66, 0.8, 0.9, 0.96, 1.05, 1.06, 1.04, 0.85, 0.85] });
+  const wy = 0.94;
+  b.W.pool(0, wy, 0, 2.89, SURF, { seg, hit: 1.4 });
+  kreis(b.lod ? 12 : 40, 3.19, (x, z, a) => bogen(b, [x, 0.97, z], [sin(a) * 0.16, 0.02, cos(a) * 0.16], wu, 0.024));
+  // der Wagen: eine große Muschel auf zwei Rädern
+  const ry = -0.42;
+  b.at(0.35, 0, -0.55, ry, () => {
+    erz(b, 'bronze', () => {
+      F.box(0, 0.7, 0, 0.8, 0.42, 1.0, grau(110));
+      F.lathe(0, 1.02, -0.1, [[0.3, 0], [0.6, 0.12], [0.72, 0.34], [0.78, 0.62]], grau(150), { seg: 12, a0: PI * 0.42, a1: PI * 1.58, facet: true, top: false, ks: [0.7, 0.9, 1, 1.1] });
+      F.lathe(0, 1.02, -0.1, [[0.74, 0.62], [0.68, 0.34], [0.56, 0.12], [0.02, 0.1]], grau(120), { seg: 12, a0: PI * 0.42, a1: PI * 1.58, facet: true, top: false });
+      F.cyl(0, 1.02, -0.05, 0.56, 0.6, 0.13, grau(130), { seg: 12 });
+      for (const k of paar) b.xf([k * 0.56, 1.14, 0.1], [0, 0, PI / 2], 1, () => {
+        F.torus(0, 0, 0, 0.36, 0.05, grau(170), { seg: b.lod ? 10 : 20, tube: 5 });
+        for (let i = 0; i < 3; i++) F.rod([sin(i * PI / 3) * -0.34, 0, cos(i * PI / 3) * -0.34], [sin(i * PI / 3) * 0.34, 0, cos(i * PI / 3) * 0.34], 0.028, grau(170), { seg: 5 });
+      });
+    });
+    mensch(b, 0, 1.14, 0, 0, 1.42, {
+      pose: { ar: [0.42, 0.42, 0.55], al: [-0.5, -0.05, 0.86], fr: [0.13, 0.064, -0.06], fl: [-0.12, 0.064, 0.1] },
+      hat: (bb, c, r) => { for (let i = 0; i < 9; i++) { const a = (i * TAU) / 9; bb.F.cyl(c[0] + sin(a) * r * 0.78, c[1] + r * 0.62, c[2] + cos(a) * r * 0.78, 0.035, 0.006, 0.17, grau(200), { seg: 4 }); } bb.F.torus(c[0], c[1] + r * 0.62, c[2], r * 0.8, 0.03, grau(200), { seg: 14, tube: 5 }); },
+      extra: (bb, P) => {
+        const [x, y, z] = P.hands[0];
+        bb.F.rod([x + 0.02, y - 1.0, z], [x - 0.02, y + 0.62, z], 0.026, grau(130), { seg: 6 });
+        for (const d of [-0.13, 0, 0.13]) bb.F.rod([x - 0.02, y + 0.62, z], [x - 0.02 + d, y + 0.94 - Math.abs(d) * 0.3, z], 0.022, grau(150), { seg: 5, r1: 0.01, caps: true });
+        bb.F.ball(P.head[0], P.head[1] - 0.16, P.head[2] + 0.13, 0.17, HAAR, { ws: 9, hs: 5, sy: 1.2, sz: 0.75 });
+      },
+    }, 'bronze');
+    // die Meerpferde vor dem Wagen
+    meerpferd(b, -0.52, 0.84, 1.62, -0.16, 0.9);
+    meerpferd(b, 0.52, 0.8, 1.5, 0.2, 0.94);
+  });
+  // die Frau mit dem Löwen
+  b.at(-1.95, 0, 0.75, -0.3, () => {
+    erz(b, 'bronze', () => {
+      F.lathe(0, 0, 0, [[0.52, 0.68], [0.5, 1.02]], grau(100), { seg: 10, sz: 1.25 });
+      b.organisch(() => {
+        const g = grau(165);
+        const y = 1.02;
+        F.rod([0.1, y + 0.5, -0.42], [0.1, y + 0.56, 0.2], 0.17, g, { r1: 0.2, seg: 9, caps: true });
+        F.ball(0.1, y + 0.66, 0.3, 0.27, grau(120), { ws: 10, hs: 7 });
+        F.ball(0.1, y + 0.7, 0.45, 0.16, g, { ws: 9, hs: 6 });
+        F.ball(0.1, y + 0.64, 0.58, 0.09, grau(190), { ws: 7, hs: 4 });
+        for (const k of paar) {
+          for (const z of [-0.42, 0.22]) F.rod([0.1 + k * 0.12, y + 0.45, z], [0.1 + k * 0.13, y + 0.04, z + 0.05], 0.075, g, { r1: 0.06, seg: 7, caps: true });
+          if (!b.lod) F.ball(0.1 + k * 0.065, y + 0.75, 0.59, 0.024, ink, { ws: 5, hs: 3 });
+        }
+        F.rod([0.1, y + 0.55, -0.55], [0.1, y + 0.3, -0.72], 0.035, g, { seg: 5, caps: true });
+      });
+    });
+    mensch(b, -0.3, 1.02, -0.05, 0.2, 1.1, { dress: true, hair: { style: 'curly', col: HAAR }, pose: { ar: [0.5, -0.5, 0.5], al: [-0.3, 0.92, 0.2], fr: [0.09, 0.064, 0.02], fl: [-0.09, 0.064, 0.02] } }, 'bronze');
+  });
+  // die tanzenden Nymphen hinten rechts und das Kind mit der Muschel
+  for (const [x, z, a, s, ar, al] of [[1.85, -0.55, 0.5, 1.0, [0.5, 0.85, 0.1], [-0.5, 0.82, 0.1]], [2.3, 0.35, 0.8, 0.92, [0.75, 0.4, 0.3], [-0.6, -0.3, 0.6]], [1.25, -1.75, 0.1, 0.95, [0.3, 0.92, 0.2], [-0.7, 0.2, 0.4]]]) {
+    erz(b, 'bronze', () => F.lathe(x, 0, z, [[0.34, 0.68], [0.3, 1.02]], grau(100), { seg: 9 }));
+    mensch(b, x, 1.02, z, a, s, { dress: true, hair: { style: 'bun', col: HAAR }, pose: { ar, al, fr: [0.12, 0.064, 0.06], fl: [-0.08, 0.064, -0.05] } }, 'bronze');
+  }
+  erz(b, 'bronze', () => {
+    F.lathe(1.55, 0, 1.7, [[0.36, 0.68], [0.32, 0.98]], grau(100), { seg: 9 });
+    F.rod([1.62, 1.55, 2.02], [1.7, 1.5, 2.32], 0.045, grau(170), { r1: 0.15, seg: 9, caps: true });
+  });
+  mensch(b, 1.55, 0.72, 1.62, 0.3, 0.72, { hair: { style: 'curly', col: HAAR }, pose: { ar: [0.05, 0.1, 0.9], al: [-0.4, 0.8, 0.3], sit: true } }, 'bronze');
+  // hohe Strahlen hinter den Figuren, niedrige dazwischen
+  for (const [x, z, h] of [[-1.15, -1.75, 2.5], [2.2, -1.35, 1.5], [-2.3, -0.75, 1.3], [-0.55, 2.35, 0.55], [0.55, 2.4, 0.45]]) duese(b, x, z, wy, h, rnd, 0.06);
+  return [wy, 4.6];
+}
+
 export const ORIGINALE5 = {
   Arles: arles, 'Bad Hersfeld': hersfeld, Bensheim: bensheim, Bremen: bremen, 'Béziers': beziers, Erlangen: erlangen,
   Graz: graz, Helsinki: helsinki, Ingolstadt: ingolstadt, Kuopio: kuopio, Lissabon: lissabon, 'Lübeck': luebeck,
   'Nîmes': nimes, 'Osnabrück': osnabrueck, Rastatt: rastatt, 'San Francisco': sanfrancisco, 'Straßburg': strassburg, Wetzlar: wetzlar,
-  Bilbao: bilbao, Portland: portland, Dublin: dublin,
+  Bilbao: bilbao, Portland: portland, Dublin: dublin, Cuxhaven: cuxhaven, 'Baden-Baden': badenbaden, Turku: turku, Rostock: rostock, Monterrey: monterrey,
 };
