@@ -4,7 +4,7 @@ import { einkaufswagen } from './marktware.js';
 import { ziffern } from './ortsstuecke-2.js';
 import { PAL } from './palette.js';
 import { FIGUR } from '../../curve.js';
-import { schlaufe, rohr, ohr } from './feinbau.js';
+import { LEUCHTGRUEN, schlaufe, rohr, ohr } from './feinbau.js';
 
 const tinte = 0x182439;
 const creme = 0xfff1d0;
@@ -14,6 +14,10 @@ const meer = 0x108683;
 const blatt = 0x69af45;
 const chrom = 0xb5c9d6;
 const holz = 0x9b5631;
+const kaese = 0xffc33c;
+const laubgruen = 0x238345;
+const eis = 0xe6f8ff;
+const schein = 0x65fff3;
 const rund = { ws: 7, hs: 4 };
 const klein = { ws: 5, hs: 3 };
 const stab = { seg: 5 };
@@ -91,7 +95,7 @@ function kaktusbanane({ F, lod }) {
     const i = Math.min(radien.length - 2, Math.floor(t * (radien.length - 1)));
     return radien[i] + (radien[i + 1] - radien[i]) * (t * (radien.length - 1) - i);
   };
-  rohr(F, bogen.map((p) => [...p, 0.364]), dick, 0xffda19, 10);
+  rohr(F, bogen.map((p) => [...p, 0.364]), dick, PAL.signYellow, 10);
   F.ball(...bogen[6], 0.364, 0.046, holz, klein);
   F.ball(-0.64, 1.185, 0.364, 0.03, holz, klein);
   if (!lod) {
@@ -118,12 +122,12 @@ function waschroller({ F, lod }) {
   F.rod([0.12, 1.49, -0.23], [0.44, 1.49, 0.13], 0.036, chrom, { seg: 6, caps: true });
   for (const [a, e] of [[-0.02, 0.36], [0.64, 1.02]]) F.rod([0.12 + 0.32 * a, 1.49, -0.23 + 0.36 * a], [0.12 + 0.32 * e, 1.49, -0.23 + 0.36 * e], 0.053, tinte, { seg: 8, caps: true });
   for (const [x, y, z, r] of [[-0.43, 0.51, 0.178, 0.13], [-0.17, 0.556, 0.2, 0.128], [0.16, 0.548, 0.376, 0.175], [0.336, 0.527, -0.23, 0.125], [-0.29, 0.571, -0.32, 0.19]]) {
-    F.ball(x, y, z, r, 0xe6f8ff, lod ? klein : rund);
+    F.ball(x, y, z, r, eis, lod ? klein : rund);
   }
   if (!lod) for (let i = 0; i < 22; i++) {
     const w = i * 2.4;
     const q = 0.2 + 0.36 * ((i * 7) % 11) / 11;
-    F.ball(q * Math.cos(w), 0.53 + 0.02 * (i % 3), q * Math.sin(w), 0.07 + 0.018 * ((i * 5) % 4), i % 4 ? 0xe6f8ff : 0xffffff, rund);
+    F.ball(q * Math.cos(w), 0.53 + 0.02 * (i % 3), q * Math.sin(w), 0.07 + 0.018 * ((i * 5) % 4), i % 4 ? eis : 0xffffff, rund);
   }
   // Über den Wannenrand quillt ein zusammenhängender Schaumturm.
   if (!lod) for (const [x, y, r] of [[-0.351, 0.709, 0.128], [-0.39, 0.91, 0.116],
@@ -171,7 +175,7 @@ function siebenfalter(b) {
   F.rbox(0, 0, 0, 1.56, 0.41, 0.62, 0.065, meer);
   F.rbox(0, 0.36, 0, 1.61, 0.078, 0.66, 0.075, creme);
   const fluegel = lod ? klein : { ws: 14, hs: 5, fest: true };
-  const farben = [rot, 0xff841c, 0xffdd26, 0x7bc637, 0x32d4db, 0x3273ea, 0xb24de5];
+  const farben = [rot, PAL.orange, PAL.signYellow, 0x7bc637, 0x32d4db, 0x3273ea, 0xb24de5];
   for (const [i, x, y] of [[0, -0.5, 0.78], [1, -0.54, 1.44], [2, -0.19, 1.105], [3, -0.08, 1.81], [4, 0.19, 0.76], [5, 0.31, 1.41], [6, 0.608, 1.041]]) {
     const z = i % 2 ? -0.11 : 0.012;
     F.rod([x * 0.8, 0.42, z - 0.08], [x, y, z], 0.012, 0x286852, { seg: 3 });
@@ -215,8 +219,8 @@ function tomatenfoto({ F, L, lod }) {
       const s = j % 2 ? -1 : 1;
       F.rod([x, y - 0.16, -0.2], [x + s * 0.124, y - 0.055, -0.102], 0.025, blatt, stab);
       F.ball(x + s * 0.127, y - 0.15, -0.054, 0.115, i === 1 && j === 0 ? senf : rot, lod ? klein : rund);
-      F.ball(x - s * 0.095, y - 0.023, -0.17, 0.125, j === 1 ? blatt : 0x238345, { ...(lod ? klein : { ws: 9, hs: 6 }), sy: 0.6, laub: true });
-      if (!lod) F.bluete([x + s * 0.127, y - 0.042, -0.05], [0, 1, 0.12], 0.075, 0x238345, j, 1);
+      F.ball(x - s * 0.095, y - 0.023, -0.17, 0.125, j === 1 ? blatt : laubgruen, { ...(lod ? klein : { ws: 9, hs: 6 }), sy: 0.6, laub: true });
+      if (!lod) F.bluete([x + s * 0.127, y - 0.042, -0.05], [0, 1, 0.12], 0.075, laubgruen, j, 1);
     }
   }
   // Kleine Kamera seitlich nach hinten auf die Pflanzen gerichtet. Auf der Rückseite die Vorschau.
@@ -250,14 +254,14 @@ function ladekatze(b) {
   F.ball(0, 0.995, 0.349, 0.421, tinte, { ws: lod ? 7 : 12, hs: 6, sy: 0.644, sx: 1.108, sz: 0.43 });
   for (const s of [-1, 1]) {
     const mitte = [s * 0.192, 0.987, 0.526];
-    if (lod) for (const dx of [-1, 1]) F.rod(mitte, [s * (0.192 + 0.087 * dx), 1.037, 0.527 - dx * 0.024], 0.023, 0x65fff3, stab);
+    if (lod) for (const dx of [-1, 1]) F.rod(mitte, [s * (0.192 + 0.087 * dx), 1.037, 0.527 - dx * 0.024], 0.023, schein, stab);
     // geschlossene Augen: zwei leuchtende Bögen
     else for (let i = 0; i < 6; i++) {
       const p = (k) => {
         const t = k / 3 - 1;
         return [s * (0.192 + 0.092 * t), 0.985 + 0.05 * t * t, 0.531 - 0.026 * t - 0.012 * t * t];
       };
-      L.rod(p(i), p(i + 1), 0.02, 0x65fff3, { seg: 6, caps: true, flat: true });
+      L.rod(p(i), p(i + 1), 0.02, schein, { seg: 6, caps: true, flat: true });
     }
     if (!lod) {
       F.ball(s * 0.51, 0.98, 0.059, 0.14, meer, { ...rund, sx: 0.922, sy: 1.37 });
@@ -282,25 +286,25 @@ function flugpizza({ F, lod }) {
       F.ball(...ende, 0.09, creme, klein);
     }
   }
-  F.tri([0, 0.648, 0.14], [0.484, 1.821, 0.14], [-0.484, 1.821, 0.14], 0xffc33c, { beide: true });
+  F.tri([0, 0.648, 0.14], [0.484, 1.821, 0.14], [-0.484, 1.821, 0.14], kaese, { beide: true });
   for (const s of [-1, 1]) {
     const a = [s * 0.484, 1.821, 0.14];
-    F.rod([0, 1.91, 0.14], a, 0.107, 0xcf682b, { seg: 8 });
-    if (!lod) for (const t of [0.25, 0.6]) F.ball(s * 0.484 * t, 1.91 - 0.089 * t + 0.02, 0.2, 0.05, 0xe58a45, { ...klein, sy: 0.6 });
-    F.ball(...a, 0.107, 0xcf682b, klein);
+    F.rod([0, 1.91, 0.14], a, 0.107, PAL.kuerbis[0], { seg: 8 });
+    if (!lod) for (const t of [0.25, 0.6]) F.ball(s * 0.484 * t, 1.91 - 0.089 * t + 0.02, 0.2, 0.05, PAL.kuerbis[1], { ...klein, sy: 0.6 });
+    F.ball(...a, 0.107, PAL.kuerbis[0], klein);
   }
-  F.ball(0, 1.91, 0.14, 0.107, 0xcf682b, klein);
-  F.tri([0, 1.895, 0.14], [-0.484, 1.821, 0.14], [0.484, 1.821, 0.14], 0xffc33c, { beide: true });
+  F.ball(0, 1.91, 0.14, 0.107, PAL.kuerbis[0], klein);
+  F.tri([0, 1.895, 0.14], [-0.484, 1.821, 0.14], [0.484, 1.821, 0.14], kaese, { beide: true });
   for (const [x, y] of [[-0.18, 1.621], [0.18, 1.546], [-0.042, 1.212]]) F.disc(x, y, 0.148, 0.107, rot, { seg: lod ? 6 : 12 });
   if (!lod) {
     for (const [x, y] of [[-0.18, 1.621], [0.18, 1.546], [-0.042, 1.212]]) for (let i = 0; i < 4; i++) F.disc(x + 0.055 * Math.cos(i * 1.7 + x), y + 0.05 * Math.sin(i * 1.7 + x), 0.153, 0.016, 0xc92338, { seg: 6 });
     // Oliven sind Ringe, dazu Basilikum, und unten zieht der Käse Fäden
     for (const [x, y] of [[-0.218, 1.39], [0.113, 1.3], [0.02, 1.72]]) {
       F.disc(x, y, 0.152, 0.046, 0x2f4a2c, { seg: 10 });
-      F.disc(x, y, 0.157, 0.02, 0xffc33c, { seg: 8 });
+      F.disc(x, y, 0.157, 0.02, kaese, { seg: 8 });
     }
     for (const [x, y, w] of [[0.02, 1.45, 0.5], [0.3, 1.72, 2.2], [0.0, 1.03, 1.1]]) F.ball(x, y, 0.153, 0.045, blatt, { ...klein, sx: Math.abs(Math.cos(w)) + 0.6, sy: Math.abs(Math.sin(w)) + 0.4, sz: 0.4 });
-    for (const [x, y, l] of [[0.1, 0.9, 0.12], [-0.12, 0.95, 0.09], [0, 0.66, 0.1]]) F.rod([x, y, 0.14], [x, y - l, 0.14], 0.022, 0xffc33c, { r1: 0.012, seg: 6, caps: true }), F.ball(x, y - l, 0.14, 0.022, 0xffc33c, klein);
+    for (const [x, y, l] of [[0.1, 0.9, 0.12], [-0.12, 0.95, 0.09], [0, 0.66, 0.1]]) F.rod([x, y, 0.14], [x, y - l, 0.14], 0.022, kaese, { r1: 0.012, seg: 6, caps: true }), F.ball(x, y - l, 0.14, 0.022, kaese, klein);
   }
   return { w: 1.86, d: 0.86, h: 2.03, fleck: [0.95, 0.95] };
 }
@@ -316,12 +320,12 @@ function dreiMinuten({ F, L, lod }) {
     F.disc(x - 0.172, 0.963, 0.407, 0.090, meer, { seg: 10 });
     if (lod) continue;
     F.disc(x - 0.166, 0.992, 0.417, 0.02, creme, { seg: 5 });
-    ziffern(L, '0:03', x + 0.189, 0.917, 0.427, 0.105, 0x8aff91);
+    ziffern(L, '0:03', x + 0.189, 0.917, 0.427, 0.105, LEUCHTGRUEN);
     F.rbox(x - 0.17, 0.8, 0.4, 0.26, 0.035, 0.02, 0.008, chrom);
     F.rbox(x + 0.3, 0.42, 0.42, 0.06, 0.12, 0.05, 0.02, chrom);
     // Wäsche und Seifenblasen hinter dem Glas
     for (const [dx, y, q, c] of [[0.1, 0.36, 0.1, rot], [-0.03, 0.31, 0.1, 0x2483b4], [-0.14, 0.4, 0.09, senf], [0.02, 0.41, 0.08, creme]]) F.ball(x + dx, y, 0.42, q, c, { ...rund, sz: 0.2 });
-    for (const [dx, y, q] of [[-0.1, 0.55, 0.035], [0.05, 0.6, 0.025], [0.13, 0.52, 0.03], [-0.02, 0.52, 0.02]]) F.disc(x + dx, y, 0.419, q, 0xcfeefa, { seg: 9 });
+    for (const [dx, y, q] of [[-0.1, 0.55, 0.035], [0.05, 0.6, 0.025], [0.13, 0.52, 0.03], [-0.02, 0.52, 0.02]]) F.disc(x + dx, y, 0.419, q, PAL.skyHorizon, { seg: 9 });
   }
   // Locker gestapelt, die Vorderkanten der Handtücher liegen nicht in einer Ebene.
   for (let i = 0; i < (lod ? 1 : 3); i++) F.rbox(-0.334 + 0.033 * i, 1.131 + i * 0.11, 0.022 * i, 0.713, 0.11, 0.52, 0.048, [0x426ab8, senf, rot][i]);

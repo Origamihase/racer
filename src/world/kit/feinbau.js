@@ -127,6 +127,9 @@ export function schlaufe(F, punkte, r, farbe, seg = 6) {
   punkte.forEach((p, i) => F.rod(p, punkte[(i + 1) % punkte.length], r, farbe, { seg: 5, caps: true }));
 }
 
+/** So leuchten Ziffern und Lämpchen an den Geräten. */
+export const LEUCHTGRUEN = 0x8aff91;
+
 // Ziffern und Zeichen wie mit dem Pinsel geschrieben, im Feld 0,62 breit und 1 hoch: Züge aus Punkten
 const O = [[0.31, 1], [0.08, 0.82], [0.03, 0.5], [0.08, 0.18], [0.31, 0], [0.54, 0.18], [0.59, 0.5], [0.54, 0.82], [0.33, 1]];
 const PINSEL = {

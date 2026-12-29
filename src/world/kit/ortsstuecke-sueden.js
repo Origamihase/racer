@@ -2,7 +2,7 @@
 // Zuordnung, Datum und Stelle im jeweiligen Stream in data-andenken-sueden.js.
 import { PAL } from './palette.js';
 import { FIGUR } from '../../curve.js';
-import { rohr as rohrFein, ring, vier, pinselzahl, ohr } from './feinbau.js';
+import { LEUCHTGRUEN, rohr as rohrFein, ring, vier, pinselzahl, ohr } from './feinbau.js';
 
 const tinte = PAL.ink;
 const weiss = PAL.marking;
@@ -158,7 +158,7 @@ function trompetenverbot(b) {
     }
     F.rod([0, 0.44, 0], [0, 0.54, 0], 0.008, chrom, stab);
     kugel(L, 0, 0.555, 0, 0.026, rot, { ...klein, flat: true });
-    kugel(L, 0, 0.14, 0.128, 0.018, 0x8aff91, { ...klein, flat: true });
+    kugel(L, 0, 0.14, 0.128, 0.018, LEUCHTGRUEN, { ...klein, flat: true });
   });
   return { w: 1.68, d: 0.8, h: 1.68, fleck: [1.6, 0.75] };
 }
@@ -513,7 +513,7 @@ function bergstrahler(b) {
   F.rbox(0, 0.05, 0.48, 0.2, 0.11, 0.14, 0.025, senf);
   F.rod([0.02, 0.15, 0.48], [0.05, 0.23, 0.46], 0.016, tinte, stab);
   kugel(F, 0.052, 0.24, 0.457, 0.03, rot, klein);
-  kugel(L, -0.055, 0.165, 0.48, 0.022, 0x8aff91, { ...klein, flat: true });
+  kugel(L, -0.055, 0.165, 0.48, 0.022, LEUCHTGRUEN, { ...klein, flat: true });
   // Tannen und eine Hütte mit Licht
   for (const [x, z, h] of [[-0.66, 0.26, 0.34], [-0.36, 0.34, 0.26], [0.68, 0.22, 0.3], [0.3, 0.32, 0.24]]) {
     F.cyl(x, 0.05, z, 0.018, 0.018, 0.06, holz, { seg: 5 });
