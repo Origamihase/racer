@@ -39,7 +39,7 @@ const { KORB, WIESE, brenner, himmelsBallon } = await import('../src/world/kit/b
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { KISTE } = await import('../src/world/xxl/ballon.js');
 const { ZETTEL } = await import('../src/data-erlebnis-kekse.js');
-const { THEKE: KEKSTHEKE, TONNE } = await import('../src/world/kit/kekse.js');
+const { THEKE: KEKSTHEKE, TONNE, WAND } = await import('../src/world/kit/kekse.js');
 const { KARTON } = await import('../src/world/xxl/kekse.js');
 const { BAUM, CAFE, KISSEN, REGALE, STUEHLE, THEKE, TISCH } = await import('../src/world/kit/katzencafe.js');
 
@@ -687,6 +687,20 @@ function knickeZu(was, baue) {
   }
   ok(knicke > 0 && !offen, `${was}: ${offen} von ${knicke} Knicken klaffen`);
 }
+/** Der Stand in Speyer ist aus Brettern, und in den Fugen schaut nichts durch: weder das Haus dahinter noch der Himmel (29.12.2026). */
+function fugenZu() {
+  const { tint, fixed, gloss } = city.street.geo('platzKekse');
+  const stand = [tint, fixed, gloss].filter(Boolean).map((g) => new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })));
+  for (const [was, { x, z, w }, y] of [['Rückwand', WAND, 1.1], ['Rückwand', WAND, 2.3], ['Theke', KEKSTHEKE, 0.12]]) {
+    let offen = 0;
+    for (let u = 0.02 - w / 2; u < w / 2 - 0.02; u += 0.004) {
+      const strahlen = new THREE.Raycaster(new THREE.Vector3(x + u, y, z - 1), new THREE.Vector3(0, 0, 1), 0, 1.6);
+      if (!strahlen.intersectObjects(stand).length) offen++;
+    }
+    ok(!offen, `${was} am Stand in Speyer, ${y} m hoch: An ${offen} Stellen sieht man hindurch`);
+  }
+}
+if (NEUE.some(([key]) => key === 'glueckskekse')) fugenZu();
 if (NEUE.some(([key]) => key === 'ballon')) {
   for (const nacht of [false, true]) doseGanz(nacht);
   knickeZu('Gestell des Korbs', brenner);

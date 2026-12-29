@@ -173,11 +173,14 @@ function stand(b) {
   const W = WAND;
   const n = near ? 9 : 1;
   for (let i = 0; i < n; i++) F.box(W.x + (i - (n - 1) / 2) * (W.w / n), 0.05, W.z, W.w / n - (near ? 0.012 : 0), W.h - 0.1, 0.05, i % 2 ? C.wand : C.wand2);
+  // (dahinter eine dunkle Platte: Sonst schaut in den Fugen das Haus oder der Himmel durch)
+  if (near) F.box(W.x, 0.06, W.z - 0.01, W.w - 0.04, W.h - 0.12, 0.02, mix(C.wand2, C.holz, 0.6), { bottom: true });
   for (const s of [-1, 1]) F.rbox(W.x + s * (W.w / 2 + 0.02), 0, W.z + 0.02, 0.12, W.h + 0.04, 0.12, 0.02, C.holz, { seg: near ? 2 : 1 });
   // Theke: Bretter, vorn ein Keks als Zeichen, oben die Platte
   const T = THEKE;
   const m = near ? 7 : 1;
   for (let i = 0; i < m; i++) F.box(x + (i - (m - 1) / 2) * (T.w / m), 0.04, z + T.d / 2 - 0.04, T.w / m - (near ? 0.014 : 0), T.h - 0.09, 0.05, C.petrol);
+  if (near) F.box(x, 0.05, z + T.d / 2 - 0.05, T.w - 0.04, T.h - 0.11, 0.02, mix(C.petrol, C.schwarz, 0.45), { bottom: true });
   for (const s of [-1, 1]) F.box(x + s * (T.w / 2 - 0.03), 0.04, z - 0.02, 0.05, T.h - 0.09, T.d - 0.08, C.petrol);
   F.rbox(x, T.h - 0.055, z, T.w + 0.08, 0.055, T.d + 0.08, 0.018, C.hell, { seg: near ? 3 : 1, bottom: true });
   F.box(x, 0, z + T.d / 2 - 0.05, T.w - 0.02, 0.05, 0.06, C.holz);
