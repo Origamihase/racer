@@ -510,7 +510,8 @@ export class XxlWorld {
       // beim Wechsel der Autobahn), bekommen alle übrigen Bäume bitgleich dieselben Matrizen wie vorher. Ein neuer
       // Bezugspunkt verschiebt sie um Rundungsreste der float32-Matrizen (einzelne Pixel an Kanten flackern).
       if (fv.propRef === null || Math.abs(s - fv.propRef) > PROP_REANCHOR) fv.propRef = Math.round(s);
-      fv.props.fill(liste.map((p) => p.props), fv.propRef, this.raten.netze);
+      fv.props.fill(liste.map((p) => p.props), fv.propRef, this.raten.netze, liste.map((p) => p.neu));
+      for (const p of liste) p.neu = false;
     }
     this.frames.releaseExcept(keep);
   }
@@ -551,8 +552,12 @@ export class XxlWorld {
       fountain.rotation.y = sq.heading;
       group.add(fountain);
     }
-    this.raten.netze.vormerken(group, ch.a);
-    return { key, sec, path, frame: sec.frame, group, props, rand, saum: new Map(), a: ch.a, b: ch.b, fountain };
+    // Nach einem neuen Ziel entsteht ein Stück noch einmal, sobald sich nur sein Nachbar geändert hat. Sein Vorgänger war
+    // schon zu sehen und geht am Ende dieses Abgleichs: Das neue wartet dann nicht, sonst fehlte dort die Straße (#534).
+    const stelle = key.slice(0, key.indexOf('<') + 1);
+    const neu = ![...this.pieces.keys()].some((k) => k.startsWith(stelle));
+    if (neu) this.raten.netze.vormerken(group, ch.a);
+    return { key, sec, path, frame: sec.frame, group, props, rand, saum: new Map(), a: ch.a, b: ch.b, fountain, neu };
   }
 
   dropPiece(p) {

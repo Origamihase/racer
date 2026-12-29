@@ -157,17 +157,24 @@ export class PropSet {
     this.cull = new RowCull();
   }
 
-  /** lists: Pläne (siehe addProp); sRef: Bezugspunkt (die Instanzen stehen relativ dazu, kleine Zahlen). */
-  fill(lists, sRef, netze) {
+  /**
+   * lists: Pläne (siehe addProp); sRef: Bezugspunkt (die Instanzen stehen relativ dazu, kleine Zahlen). netze: Neue Netze
+   * weit voraus kommen über mehrere Bilder verteilt (fernnetze.js). neu: je Plan, ob es sein Stück bisher nicht gab. Warten
+   * dürfen nur Arten, die allein auf solchen stehen: Ein Netz entsteht auch, wenn eine Art mehr Platz braucht oder ein neues
+   * Ziel den Rahmen wechselt, und dann fehlten die Bäume, die schon dastanden, für ein paar Bilder (#534).
+   */
+  fill(lists, sRef, netze, neu) {
     const pruefen = [];
     const S = sharedGeo();
     const counts = new Array(TYPES.length).fill(0);
+    const stand = new Uint8Array(TYPES.length); // Arten, von denen schon etwas zu sehen war
     // Reihen: ROW Meter Strecke je Reihe, die erste dort, wo das hinterste Stück beginnt
     let row0 = Infinity;
     let row1 = -Infinity;
-    for (const L of lists) {
+    for (const [j, L] of lists.entries()) {
       for (let i = 0; i < L.length; i += STRIDE) {
         counts[L[i]]++;
+        if (neu && !neu[j]) stand[L[i]] = 1;
         const row = Math.floor(L[i + 3] / ROW);
         if (row < row0) row0 = row;
         if (row > row1) row1 = row;
@@ -177,6 +184,7 @@ export class PropSet {
     this.cull.reset(rows);
     for (let t = 0; t < TYPES.length; t++) {
       let m = this.meshes[t];
+      const wartet = m && netze?.wartet(m); // war also noch gar nicht zu sehen
       if (m && m.instanceMatrix.count < counts[t]) {
         this.group.remove(m);
         m.dispose();
@@ -195,8 +203,8 @@ export class PropSet {
         m.name = 'XXL-' + TYPES[t];
         m.setColorAt(0, _c.setRGB(1, 1, 1));
         this.group.add(m);
-        if (netze) pruefen.push(m);
-      } else if (m && counts[t] && netze?.wartet(m)) pruefen.push(m);
+        if (netze && (wartet || !stand[t])) pruefen.push(m);
+      } else if (m && counts[t] && wartet) pruefen.push(m);
       if (!m) continue;
       // (Arten einer anderen Gegend stehen auf null: Sie sollen auch keinen leeren Zeichenaufruf kosten)
       m.visible = counts[t] > 0;
