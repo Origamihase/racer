@@ -25,6 +25,8 @@ const fehler = [];
 const [teil, von] = (process.argv[2] ?? '1/1').split('/').map(Number);
 assert(teil >= 1 && teil <= von);
 const orte = Object.entries(ANDENKEN).filter((_, i) => i % von === teil - 1);
+// Vorbeifahren, Rückfahrt und zweiter Besuch hängen nicht am Ort: Den ganzen Ablauf fährt nur jeder achte (alle dauerten 200 s, #536).
+const ganz = new Set(orte.filter(([ort], i) => i % 8 === 0 || ['Berlin', 'Graz', 'Gifhorn', 'Augsburg'].includes(ort)).map(([ort]) => ort));
 for (const [ort, { name, satz }] of orte) {
   for (const monat of [7, 12]) {
     const ms = +new Date(2026, monat - 1, monat === 7 ? 13 : 20, 12);
@@ -32,7 +34,7 @@ for (const [ort, { name, satz }] of orte) {
     stadt.reset();
     stadt.marktzeit = marktzeit(ms);
     try {
-      vorbeifahren(stadt, ort, 1000);
+      if (ganz.has(ort)) vorbeifahren(stadt, ort, 1000);
       const an = anfahrt(stadt, ort, 4000);
       const { sec, plan } = an;
       const [it] = funde(an);
@@ -77,6 +79,7 @@ for (const [ort, { name, satz }] of orte) {
       assert.equal(chat.length, 1, 'ein Satz bei Anfahrt, Stehen und Zurücksetzen');
       assert.equal(chat[0].text, satz);
       assert(chat[0].wer);
+      if (!ganz.has(ort)) continue;
       stadt.begin();
       stadt.sweep();
       assert.equal(funde(anfahrt(stadt, ort, 4000))[0]?.name, name, 'Rückfahrt nach Neuaufbau');
@@ -139,4 +142,4 @@ for (const fern of [false, true]) {
 stadt.reset();
 stelleTag(null);
 assert.deepEqual(fehler, []);
-console.log('✓', orte.length, 'Orte im Sommer und Advent, Vorbeifahrt, erste Anfahrt, Rückfahrt, Parkbucht, Grundfläche und Chat');
+console.log('✓', orte.length, 'Orte im Sommer und Advent, erste Anfahrt, Parkbucht, Grundfläche und Chat, davon', ganz.size, 'mit Vorbeifahrt, Rückfahrt und zweitem Besuch');
