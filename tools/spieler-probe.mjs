@@ -7,6 +7,8 @@
 //   npm run spieler -- --typ kind --minuten 120 --keim 7
 //   npm run spieler -- --handy --datum 2027-07-14 --uhr 21  (hochkant mit Touch, an einem Tag im Juli ab 21 Uhr)
 //   npm run spieler -- --alle --minuten 120                 (alle vier nacheinander)
+//   npm run spieler -- --typ kind --browser webkit          (in WebKit, der Technik von Safari)
+//   npm run spieler -- --typ kind --nacht 26363             (wie in der Nacht: Keim, Datum, Uhrzeit und Gerät aus der Zahl)
 //
 // Regeln, die dabei immer gelten (rot, wenn eine bricht):
 // - Die Seite wirft keinen Fehler und schreibt keinen in die Konsole.
@@ -17,7 +19,7 @@
 // - Speicher: Geometrien und Texturen bleiben unter den Grenzen der Welt-Probe, die Elemente der Seite wachsen nach der ersten
 //   halben Stunde nicht weiter.
 // Zum Lesen legt sie mit --buch DATEI ab, was geschah und was im Chat, am Rand und zu hören stand (DATEI-<Spieler>-texte).
-// Keine Pflichtprüfung: Sie läuft bei uns und in der Nacht.
+// Keine Pflichtprüfung: Sie läuft bei uns und jede Nacht (.github/workflows/dauertest.yml).
 import { writeFileSync } from 'node:fs';
 import { oeffne } from './lib/spielseite.mjs';
 import { SPIELER, spieler } from './lib/spieler.mjs';
@@ -28,11 +30,15 @@ const arg = (name, d) => {
 };
 const hat = (name) => process.argv.includes('--' + name);
 const MINUTEN = Number(arg('minuten', 30));
-const KEIM = Number(arg('keim', 1));
 const TYPEN = hat('alle') ? Object.keys(SPIELER) : [arg('typ', 'gemuetlich')];
-const HANDY = hat('handy');
-const DATUM = arg('datum') ? Date.parse(arg('datum') + 'T12:00:00Z') : undefined;
-const UHR = arg('uhr');
+const BROWSER = arg('browser', 'chromium');
+// (jede Nacht ein anderer Tag im Jahr, eine andere Uhrzeit und ein anderer Zufall, abwechselnd am Rechner und am Handy. 97 und 7
+// sind teilerfremd zu 365 und 24: Nach und nach kommt jeder Tag und jede Stunde dran)
+const NACHT = arg('nacht') === undefined ? null : Number(arg('nacht')) * 4 + Object.keys(SPIELER).indexOf(TYPEN[0]);
+const KEIM = NACHT ?? Number(arg('keim', 1));
+const HANDY = NACHT === null ? hat('handy') : (NACHT + (NACHT >> 2)) % 2 === 1;
+const DATUM = NACHT !== null ? Date.UTC(2027, 0, 1 + ((NACHT * 97) % 365), 12) : arg('datum') ? Date.parse(arg('datum') + 'T12:00:00Z') : undefined;
+const UHR = NACHT !== null ? (NACHT * 7) % 24 : arg('uhr');
 const NEU = Number(arg('neuladen', 40)); // alle so viele Spielminuten lädt er die Seite neu
 const DT = 1 / 20; // so grob rechnet die Spielschleife höchstens (main.js frame)
 const STUECK = 10; // Sekunden je Aufruf, das letzte Bild gezeichnet
@@ -46,7 +52,7 @@ async function spiele(name) {
   if (!typ) throw new Error(`--typ ${name}: gibt es nicht (${Object.keys(SPIELER).join(', ')})`);
   const rot = [];
   const t0 = Date.now();
-  const s = await oeffne({ keim: KEIM, breite: HANDY ? 390 : 480, hoehe: HANDY ? 844 : 270, fahrt: false, hud: true, punkte: false, ...(DATUM ? { datum: DATUM } : {}), ...(HANDY ? { handy: true } : {}), ...(arg('docs') ? { docs: arg('docs') } : {}) });
+  const s = await oeffne({ keim: KEIM, breite: HANDY ? 390 : 480, hoehe: HANDY ? 844 : 270, fahrt: false, hud: true, punkte: false, ohneNetz: true, browser: BROWSER, ...(DATUM ? { datum: DATUM } : {}), ...(HANDY ? { handy: true } : {}), ...(arg('docs') ? { docs: arg('docs') } : {}) });
   const buch = [];
   const texte = [];
   const zahl = {};
@@ -149,14 +155,14 @@ async function spiele(name) {
     if (rot.length > 12 || s.fehler.length > 40) break;
   }
   // (das Radio braucht das Internet; ohne Netz meldet die Konsole das, im Spiel steht dann ein Hinweis)
-  rot.push(...s.fehler.filter((f) => !/net::ERR_(TUNNEL_CONNECTION_FAILED|INTERNET_DISCONNECTED|NAME_NOT_RESOLVED|CONNECTION)/.test(f)));
+  rot.push(...s.fehler.filter((f) => !/net::ERR_FAILED|Failed to load resource/.test(f)));
   if (hoch.geometrien > GRENZEN.geometrien) rot.push(`bis zu ${hoch.geometrien} Geometrien (Grenze ${GRENZEN.geometrien})`);
   if (hoch.texturen > GRENZEN.texturen) rot.push(`bis zu ${hoch.texturen} Texturen (Grenze ${GRENZEN.texturen})`);
   if (knoten && hoch.knoten > knoten * 1.3) rot.push(`Die Seite wächst: nach einer halben Stunde ${knoten} Elemente, später ${hoch.knoten}`);
   await s.zu();
   ablegen();
   console.log(`${typ.name}: ${Object.entries(zahl).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${k} ${v}`).join(', ')}`);
-  console.log(`${rot.length ? '✗' : '✓'} ${typ.name}, ${MINUTEN} Spielminuten, Keim ${KEIM}${HANDY ? ', Handy hochkant' : ''} (${Math.round((Date.now() - t0) / 1000)} s)`);
+  console.log(`${rot.length ? '✗' : '✓'} ${typ.name}, ${MINUTEN} Spielminuten, Keim ${KEIM}, ${BROWSER}${DATUM ? `, ${new Date(DATUM).toISOString().slice(0, 10)}` : ''}${UHR === undefined ? '' : `, ab ${UHR} Uhr`}${HANDY ? ', Handy hochkant' : ''} (${Math.round((Date.now() - t0) / 1000)} s)`);
   for (const f of rot) console.log(`  FEHLER: ${f}`);
   return rot.length;
 }

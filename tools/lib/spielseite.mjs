@@ -11,7 +11,7 @@
 //
 // Die Grafik rechnet die CPU (SwiftShader): ein Bild von 640 × 360 dauert rund eine Sekunde. Bilder deshalb klein
 // halten und zählen.
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import { PNG } from 'pngjs';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -116,13 +116,14 @@ function vorab([keim, datum]) {
  * der 29.11.2026, 12 Uhr UTC: ein Sommer-Stream – die Szenen-Probe stellt den Dezember ein, für Frost und Eis), punkte
  * (false: die Probe sucht kaputte Bildpunkte selbst; sonst steht jeder, den bild() findet, unter den Fehlern der Seite),
  * beimLaden (zusätzliche Funktion im Browser vor dem ersten Script, etwa für die Grafikgrenzen der Welt-Probe), handy (mit
- * Touch, wie auf dem Handy).
+ * Touch, wie auf dem Handy), browser ('webkit': die Technik von Safari, sonst Chromium), ohneNetz (true: keine Anfrage ins
+ * Internet – sonst hörte eine Probe stundenlang bei echten Radiosendern zu).
  */
 export async function oeffne(opt = {}) {
   const { docs = DOCS } = opt;
   const index = join(resolve(docs), 'index.html');
   if (!existsSync(join(resolve(docs), 'game.js'))) throw new Error(`${join(docs, 'game.js')} fehlt: zuerst „npm run build“`);
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  const browser = opt.browser === 'webkit' ? await webkit.launch() : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
   try {
     return await spielseite(browser, index, opt);
   } catch (e) {
@@ -138,7 +139,9 @@ async function spielseite(browser, index, opt) {
   const page = await (await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 1, ...(opt.handy ? { hasTouch: true, isMobile: true } : {}) })).newPage();
   const fehler = [];
   let bilder = 0;
-  page.on('pageerror', (e) => fehler.push(`Seitenfehler: ${e.message}`));
+  if (opt.ohneNetz) await page.route(/^https?:/, (weg) => weg.abort());
+  // („ResizeObserver loop …“ meldet WebKit als Fehler, obwohl nichts kaputt ist: safari-probe.mjs)
+  page.on('pageerror', (e) => /ResizeObserver loop/.test(e.message) || fehler.push(`Seitenfehler: ${e.message}`));
   // (auch Warnungen der Grafik: WebGL und three.js melden ihre Fehler so – lib/konsole.mjs)
   page.on('console', (m) => {
     if (zeigtFehler(m)) fehler.push(`Konsole: ${m.text()}`);
