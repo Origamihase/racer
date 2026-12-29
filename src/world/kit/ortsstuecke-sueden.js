@@ -531,9 +531,9 @@ function fischbroetchen(F, lod) {
   if (!lod) rohr(F, reihe(7, (i) => [-0.15 + i * 0.05, 0.085 + (i % 2 ? 0.012 : -0.008), 0.078]), 0.018, gruen, 5);
   else F.box(0, 0.07, 0.03, 0.3, 0.025, 0.13, gruen);
   // der Fisch: Kopf links mit Auge, Schwanz rechts
-  kugel(F, -0.01, 0.112, 0.02, 0.225, chrom, { ws: seg, hs: 5, sy: 0.2, sz: 0.36 });
+  kugel(F, -0.01, 0.112, 0.02, 0.225, chrom, { ws: lod ? 6 : 18, hs: lod ? 5 : 7, sy: 0.2, sz: 0.36, fest: true });
   F.extrude([[0.17, 0.112], [0.29, 0.055], [0.265, 0.118], [0.29, 0.18]], 0.008, 0.032, chrom);
-  kugel(F, -0.2, 0.128, 0.055, 0.014, tinte, klein);
+  kugel(F, -0.2, 0.128, 0.055, 0.014, tinte, { ...klein, fest: true });
   kugel(F, 0.0, 0.135, -0.01, 0.175, PAL.kuerbis[1], { ws: seg, hs: 5, sz: 0.48, sy: 0.46, lat: [0, 1.571], bottom: true });
   // zwei Einschnitte in der Kruste
   if (!lod) for (const x of [-0.06, 0.05]) F.rod([x - 0.02, 0.2, 0.035], [x + 0.03, 0.213, -0.03], 0.009, PAL.haze, { seg: 5, caps: true });
@@ -550,7 +550,7 @@ function fischjuwelen(b) {
     F.rbox(x, h - 0.07, z, 0.42, 0.05, 0.42, 0.02, PAL.gold);
     // Samtkissen mit Quasten
     F.rbox(x, h - 0.025, z, 0.4, 0.09, 0.38, 0.09, PAL.lavendel[1], { prof: [[0.03, 0], [0, 0.045], [0.04, 0.09]] });
-    for (const s of [-1, 1]) kugel(F, x + s * 0.19, h + 0.018, z + 0.17, 0.026, senf, klein);
+    for (const s of [-1, 1]) kugel(F, x + s * 0.19, h + 0.018, z + 0.17, 0.026, senf, { ...klein, fest: true });
     b.xf([x - 0.02, h + 0.055, z], [0, -0.12, 0], 1.08, () => fischbroetchen(F, lod));
   }
   // Kordel an zwei Messingpfosten
