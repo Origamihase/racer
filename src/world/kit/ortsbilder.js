@@ -25,6 +25,7 @@ import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-
 import { langerMarktDanzig } from './ortsbild-hanse.js';
 import { schlossSanssouci } from './ortsbild-schloss.js';
 import { albanKopenhagen } from './ortsbild-alban.js';
+import { martinBamberg } from './ortsbild-bamberg.js';
 import { marktplatzLudwigsburg } from './ortsbild-ludwigsburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -102,7 +103,8 @@ export function ortsbilder() {
   platz('Bad Vilbel', 'Wasserburg an der Nidda', land(13, 10, stein), bruchstein(tor(9, 19, stein, schiefer)), quader(boegen(2, 11, 6, stein)));
   platz('Bad Windsheim', 'Fränkischer Museumshof', fach(11, 7, weiss, ton), land(12, 8, gelb), baum('obst', 12));
   platz('Baden-Baden', 'Kurhauskolonnaden', boegen(2, 10, 6, weiss), palais(18, 12, sand, grau), boegen(2, 10, 6, weiss));
-  platz('Bamberg', 'Altes Rathaus auf der Regnitzbrücke', boegen(2, 15, 7, stein, palais(14, 11, lachs, ton)), zwiebel(7, 29, sand, schiefer), boegen(1, 10, 6, stein, fach(9, 10, gelb, rot)));
+  platz('Bamberg', 'St. Martin am Grünen Markt', martinBamberg);
+  dahinter('Bamberg', 'Altes Rathaus auf der Regnitzbrücke', boegen(2, 15, 7, stein, palais(14, 11, lachs, ton)), zwiebel(7, 29, sand, schiefer), boegen(1, 10, 6, stein, fach(9, 10, gelb, rot)));
   platz('Basel', 'Elisabethenkirche über der Kunsthalle am Theaterplatz', elisabethenkircheBasel);
   platz('Baunatal', 'Werkshallen und Schornsteine', schlot(23, grau), schlot(23, grau), werk(21, 10, stahl));
   platz('Bay Lake', 'Einschienenbahn zwischen Palmen', palme(16), steg('bahn', 25, 13, weiss));

@@ -18,6 +18,10 @@ export const BAUWERK_CHAT = {
     'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
     'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18
   ],
+  Bamberg: [
+    'Adam 2017: „Wo sind hier Brunnen in Bamberg?“ Na, der Gabelmann steht gleich vor der Kirche ⛲', // CwcATwClfWg 2:08:16
+    'Der Dom in Bamberg? „Seit 18 Uhr geschlossen“, meldete 2017 das Navi. Dann eben St. Martin ⛪', // CwcATwClfWg 0:20:24
+  ],
   Basel: [
     'Den echten EM-Pokal sah Adam 2025 auch in einer Kirche, in der Barfüsserkirche ums Eck 🏆⛪', // lbItN-BYlKE 30:53 bis 32:05
     'In der Kirche hier gibt\'s eine Bar! 2025 hieß es in Basel: „Ich bezahle euch ein Bier“ 🍺⛪', // lbItN-BYlKE 29:58
