@@ -2,7 +2,7 @@
 // in plan/BRUNNEN.md). Zu ihnen gibt es Fotos bei den Gemeinden, Künstlern und Reiseseiten, die Links stehen im Plan.
 import { CITY, PAL } from './citycore.js';
 import { DECKE } from './palette.js';
-import { TAU, STONE, IRON, SURF, FLOOR, figureAt, spout } from './brunnen-formen.js';
+import { TAU, STONE, IRON, SURF, JET, FLOOR, figureAt, spout } from './brunnen-formen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
 import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, pfeiler, teller, blumenkranz, wappen } from './brunnen-original-teile.js';
@@ -768,10 +768,514 @@ function lauterbrunnen(b) {
   return [wy, 2.75];
 }
 
+/**
+ * Unregelmäßiger Felsblock um (x, z) ab der Höhe y: w breit, h hoch, d tief. Jede andere Zahl samen ergibt einen anderen Block,
+ * zu: wie stark er sich nach oben verjüngt.
+ */
+function felsblock(b, x, y, z, w, h, d, col, samen = 1, zu = 0.3) {
+  const n = b.lod ? 7 : 13;
+  const m = b.lod ? 2 : 5;
+  const streu = (i, j) => { const s = sin((i % n) * 12.99 + j * 78.23 + samen * 37.7) * 43758.5; return s - Math.floor(s); };
+  const P = [];
+  const K = [];
+  const idx = [];
+  for (let j = 0; j <= m; j++) {
+    const t = j / m;
+    const s = 1 - zu * t * t;
+    for (let i = 0; i < n; i++) {
+      const a = (i * TAU) / n;
+      const r = s * (0.82 + 0.2 * streu(i, j)) / Math.max(Math.abs(sin(a)), Math.abs(cos(a))) ** 0.6;
+      P.push(x + sin(a) * r * w / 2, y + h * t * (j === m ? 0.84 + 0.16 * streu(i, 9) : 1), z + cos(a) * r * d / 2);
+      K.push(0.68 + 0.26 * t + 0.16 * streu(i + 3, j));
+      if (j < m) idx.push(j * n + i, j * n + ((i + 1) % n), (j + 1) * n + ((i + 1) % n), j * n + i, (j + 1) * n + ((i + 1) % n), (j + 1) * n + i);
+    }
+  }
+  P.push(x, y + h, z);
+  K.push(1.05);
+  for (let i = 0; i < n; i++) idx.push((m + 1) * n, m * n + i, m * n + ((i + 1) % n));
+  b.F.mesh(P, null, idx, col, {}, null, K);
+}
+/** Rechteckiges Becken mit dicken Wänden (t) und glattem Rand. Er liegt acht Zentimeter über dem Wasser. */
+function kasten(b, x, z, w, d, wy, t = 0.22, col = STONE) {
+  const { F } = b;
+  const h = wy - 0.01;
+  for (const k of [-1, 1]) {
+    F.box(x, 0.09, z + k * (d - t) / 2, w, h, t, col);
+    F.box(x + k * (w - t) / 2, 0.09, z, t, h, d - 2 * t, col, { k: 0.96 });
+  }
+  F.box(x, 0.09, z, w - 2 * t, Math.min(0.2, h - 0.2), d - 2 * t, FLOOR);
+  b.W.poolRect(x, wy, z, w - 2 * t, d - 2 * t, SURF);
+}
+/** Teich mit flachem Ufer aus Gras und ein paar Steinen am Rand. Gibt den Radius der Wasserfläche zurück. */
+function teich(b, r, sz, wy) {
+  const seg = b.lod ? 20 : 44;
+  roh(b, () => b.F.lathe(0, 0, 0, [[r, 0.09], [r - 0.08, wy + 0.02], [r - 0.3, wy + 0.1], [r - 0.55, wy + 0.06], [r - 0.75, wy - 0.12], [0.02, wy - 0.13]], [DECKE.gras, DECKE.gras, DECKE.gras, PAL.earth, FLOOR], { seg, sz, top: false, ks: [0.7, 0.86, 1, 0.92, 0.8, 0.8] }));
+  b.W.pool(0, wy, 0, r - 0.6, SURF, { seg, sz, hit: r * 0.3, rings: 0.9 });
+  findlinge(b, (b.lod ? [0.5, 3.4] : [0.42, 0.62, 2.1, 3.3, 4.5, 5.5]).map((a, i) => [sin(a) * (r - 0.42), cos(a) * (r - 0.42) * sz, 0.17 + 0.05 * (i % 3)]), wy - 0.02);
+  return r - 0.6;
+}
+/** Büschel aus Schilf: Halme mit braunen Kolben. */
+function schilf(b, x, z, y, n, h) {
+  roh(b, () => kreis(b.lod ? 3 : n, 0.16, (sx, sz, a, i) => {
+    const hh = h * (0.72 + 0.28 * ((i * 7) % 5) / 4);
+    const k = 0.4 + 0.6 * ((i * 3) % 4) / 3;
+    const spitze = [x + sx * (1 + 1.5 * k), y + hh, z + sz * (1 + 1.5 * k)];
+    b.F.rod([x + sx * k, y, z + sz * k], spitze, 0.02, i % 3 ? CITY.leaf : PAL.hay, { seg: 4, r1: 0.01 });
+    if (i % 2 && !b.lod) b.F.rod([spitze[0], y + hh - 0.02, spitze[2]], [spitze[0], y + hh + 0.17, spitze[2]], 0.032, PAL.kolben, { seg: 6, caps: true });
+  }));
+}
+
+// Büsingen: langer, schmaler Trog aus hellem Stein, an seinem Ende ein hoher Pfeiler, daneben Würfel in versetzter Reihe.
+function buesingen(b) {
+  const { F } = b;
+  const wy = 0.52;
+  const hell = PAL.concrete;
+  F.lathe(0, 0, 0, [[2.72, 0.09], [2.72, 0.13], [0.02, 0.14]], STONE, { seg: b.lod ? 16 : 36, k: 0.72 });
+  b.at(0, 0, 0, -0.3, () => {
+    roh(b, () => {
+      kasten(b, 0.38, 0.05, 1.12, 3.9, wy, 0.15, hell);
+      F.box(0.38, 0.09, -2.16, 0.52, 2.0, 0.5, hell, { k: 1.03 });
+      F.rod([0.38, 1.16, -1.93], [0.38, 1.13, -1.62], 0.04, IRON, { seg: 8, caps: true });
+      for (let i = 0; i < 6; i++) F.box(i % 2 ? -0.7 : -0.54, 0.1, 1.55 - i * 0.56, 0.5, 0.42 + 0.07 * i, 0.5, hell, { k: 0.94 + 0.02 * (i % 3) });
+    });
+    bogen(b, [0.38, 1.12, -1.6], [0, 0.05, 0.75], wy, 0.036);
+    findlinge(b, [[-0.42, 2.12, 0.27], [0.24, 2.32, 0.2], [0.72, 2.24, 0.15]], 0.1);
+  });
+  return [wy, 2.1];
+}
+
+// Märchenbrunnen Baunatal: eine gepflasterte Schräge mit Rand aus Ziegeln, oben auf der Mauer sitzen Figuren aus Bronze.
+function baunatal(b) {
+  const { F } = b;
+  const wy = 0.36;
+  const halb = { a0: -PI / 2, a1: PI / 2, top: false };
+  const seg = b.lod ? 12 : 26;
+  b.at(0, 0, -1.3, 0, () => {
+    F.lathe(0, 0, 0, [[3.96, 0.09], [3.96, 0.46], [3.92, 0.5], [3.72, 0.5], [3.7, 0.12], [2.9, 0.11]], [STONE, STONE, STONE, STONE, FLOOR], { seg, ...halb, ks: [0.76, 0.96, 1.05, 1, 0.8, 0.8] });
+    b.W.pool(0, wy, 0, 3.71, SURF, { r0: 2.76, a0: -PI / 2, a1: PI / 2, seg, hit: 2.8, rings: 0.9 });
+    // die Schräge: Reihen aus grauem Pflaster
+    const reihen = b.lod ? 4 : 12;
+    const prof = [];
+    const ks = [];
+    for (let i = 0; i <= reihen; i++) {
+      const t = i / reihen;
+      prof.push([3.05 - 1.5 * t, 0.12 + 1.38 * t]);
+      ks.push(i % 2 ? 0.98 : 0.84);
+    }
+    roh(b, () => F.lathe(0, 0, 0, prof, PAL.asphaltTown, { seg, ...halb, ks }));
+    F.lathe(0, 0, 0, [[1.62, 1.46], [1.62, 1.76], [1.58, 1.8], [0.02, 1.81]], STONE, { seg, ...halb, ks: [0.85, 1, 1.05, 1] });
+    F.extrude([[-3.96, 0.09], [3.96, 0.09], [3.96, 0.54], [3.14, 0.54], [1.62, 1.84], [-1.62, 1.84], [-3.14, 0.54], [-3.96, 0.54]], -0.42, 0.02, STONE);
+    // das Wasser läuft in breiten Bahnen über das Pflaster
+    const neigung = Math.atan2(1.38, 1.5);
+    kreis(b.lod ? 5 : 9, 0, (x, z, a, i) => {
+      const w = (i - (b.lod ? 2 : 4)) * (b.lod ? 0.6 : 0.33);
+      b.at(0, 0, 0, w, () => {
+        b.xf([0, 0.965, 2.19], [neigung, 0, 0], 1, () => b.W.poolRect(0, 0, 0, 0.42, 1.66, SURF, { rings: 0.9, c: [0, -0.9] }));
+        F.rod([0, 1.63, 1.56], [0, 1.62, 1.7], 0.034, IRON, { seg: 6, caps: true });
+        bogen(b, [0, 1.61, 1.72], [0, 0, 0.42], 1.36, 0.028);
+      });
+    });
+    // eine große und drei kleinere Figuren im Kreis
+    for (const [x, z, a, h, id] of [[0.86, 0.42, -1.0, 1.55, 'sitzend'], [-0.92, 0.3, 1.0, 1.15, 'sitzend'], [-0.42, 0.86, 1.9, 1.0, 'sitzend'], [-0.1, 0.05, 0.5, 1.1, 'kind']]) {
+      if (id === 'sitzend') F.box(x - sin(a) * 0.08 * h, 1.8, z - cos(a) * 0.08 * h, 0.36 * h, 0.36 * h, 0.36 * h, STONE, { k: 0.9 });
+      figur(b, id, x, 1.81, z, a, h, 'dunkel');
+    }
+  });
+  return [wy, 3.4];
+}
+
+// Jakobsbrunnen am Kronberg: Felswand mit hängendem Gras. In einer Rinne läuft Wasser herab, daneben speist ein Rohr den Trog.
+function jakobsbad(b) {
+  const { F } = b;
+  const wy = 0.62;
+  roh(b, () => {
+    F.lathe(0, 0, 0, [[2.52, 0.09], [2.5, 0.13], [0.02, 0.14]], PAL.earth, { seg: b.lod ? 12 : 26, k: 0.9 });
+    felsblock(b, 0, 0.09, -1.02, 3.9, 3.35, 1.75, DECKE.kalkplatte, 3, 0.34);
+    felsblock(b, -1.55, 0.09, -0.05, 1.3, 1.25, 1.1, DECKE.kalkplatte, 7, 0.4);
+    felsblock(b, 1.6, 0.09, -0.12, 1.2, 0.95, 0.9, DECKE.kalkplatte, 5, 0.4);
+    trog(b, 0.18, 0.92, 2.5, 1.05, wy, DECKE.kalkplatte);
+    // Rinne, dunkel und nass
+    felsblock(b, -0.22, 0.5, -0.42, 0.78, 1.95, 0.78, DECKE.pech, 2, 0.2);
+    // das Rohr: oben offen, seitlich der gebogene Auslauf
+    F.cyl(0.62, 0.09, 0.22, 0.095, 0.095, 1.86, PAL.steel, { seg: 12 });
+    F.cyl(0.62, 1.95, 0.22, 0.07, 0.07, 0.012, CITY.ink, { seg: 10 });
+    const q = [[0.62, 1.42, 0.24], [0.66, 1.4, 0.44], [0.68, 1.3, 0.55], [0.69, 1.17, 0.6]];
+    for (let i = 1; i < q.length; i++) F.rod(q[i - 1], q[i], 0.062, PAL.steel, { seg: 9, caps: true });
+    F.rod([0.7, 1.18, 0.6], [0.7, 1.15, 0.61], 0.075, IRON, { seg: 9, caps: true });
+    // Gras vom letzten Jahr hängt in Büscheln über den Stein
+    const bueschel = [[-1.35, 2.45, -0.42, 1.0], [-0.92, 2.95, -0.46, 1.25], [-0.62, 2.05, -0.16, 0.85], [-1.3, 1.65, 0.12, 0.6], [0.3, 3.02, -0.44, 1.2], [0.85, 2.75, -0.42, 1.05], [1.32, 2.2, -0.36, 0.95], [0.98, 1.75, -0.12, 0.7], [-0.85, 1.5, 0.05, 0.7]];
+    for (const [x, y, z, l] of b.lod ? bueschel.slice(0, 5) : bueschel) for (let i = 0; i < (b.lod ? 4 : 11); i++) {
+      const k = i / (b.lod ? 3 : 10) - 0.5;
+      const ll = l * (0.72 + 0.28 * ((i * 5) % 4) / 3);
+      F.rod([x + k * 0.5, y - 0.12 * Math.abs(k), z], [x + k * 0.72 + 0.04 * ((i % 3) - 1), y - ll, z + 0.2 + 0.05 * (i % 3)], 0.05, [CITY.sandDark, PAL.cobble, CITY.sandDark, PAL.hay][i % 4], { seg: 4, r1: 0.01 });
+    }
+  });
+  bogen(b, [-0.24, 2.36, -0.12], [0, 0, 1.05], wy, 0.06);
+  bogen(b, [-0.14, 2.3, -0.12], [0.1, 0, 0.9], wy, 0.035);
+  bogen(b, [0.7, 1.15, 0.62], [0.02, -0.2, 0.5], wy, 0.062);
+  return [wy, 3.4];
+}
+
+// Granitbrunnen am Marktplatz: niedriger Trog, dahinter ein höherer Block, ringsum wachen runde Poller aus demselben Stein.
+function vohenstrauss(b, pass, rnd) {
+  const { F } = b;
+  const wy = 0.62;
+  const oben = 1.18;
+  F.lathe(0, 0, 0, [[4.1, 0.09], [4.1, 0.13], [0.02, 0.14]], STONE, { seg: b.lod ? 18 : 40, k: 0.74 });
+  kasten(b, 0, 0.6, 3.7, 1.9, wy, 0.26);
+  kasten(b, 0, -1.02, 2.6, 1.34, oben, 0.24);
+  duese(b, 0, -1.02, oben, 0.5, rnd, 0.06);
+  for (const k of [-1, 0, 1]) {
+    F.rod([k * 0.72, 1.0, -0.4], [k * 0.72, 0.98, -0.12], 0.045, IRON, { seg: 8, caps: true });
+    bogen(b, [k * 0.72, 0.97, -0.1], [0, 0.05, 1.25], wy, 0.036);
+  }
+  kreis(b.lod ? 7 : 9, 2.95, (x, z) => F.lathe(x, 0.12, z * 0.92, [[0.33, 0], [0.32, 0.66], [0.28, 0.8], [0.18, 0.9], [0.02, 0.94]], STONE, { seg: b.lod ? 8 : 16, ks: [0.76, 0.96, 1, 1.05, 1.06] }), PI / 9);
+  for (const k of [-1, 1]) b.at(k * 3.5, 0, 0.1, 0, () => {
+    roh(b, () => F.box(0, 0.12, 0, 0.62, 0.42, 1.1, woodDark));
+    for (const z of b.lod ? [0] : [-0.32, 0, 0.32]) b.at(0, 0, z, 0, () => blumenkranz(b, 2, 0.14, 0.58, { g: 0.2, phase: z }));
+  });
+  return [wy, 2.2];
+}
+
+// Dorfplatz Lieblos: glatter, roter Sockel, rau gemauerter Rand, dahinter ein hoher Pfeiler aus Naturstein.
+function gruendau(b) {
+  const { F } = b;
+  const wy = 0.98;
+  F.lathe(0, 0, 0, [[2.52, 0.09], [2.52, 0.13], [0.02, 0.14]], STONE, { seg: b.lod ? 14 : 34, k: 0.66 });
+  b.at(0, 0, 0.42, 0, () => {
+    roh(b, () => F.lathe(0, 0, 0, [[1.5, 0.12], [1.5, 0.8], [1.3, 0.81]], CITY.redStone, { seg: b.lod ? 16 : 40, ks: [0.72, 1, 0.9], top: false }));
+    F.lathe(0, 0, 0, [[1.5, 0.79], [1.5, 1.0], [1.24, 1.0], [1.22, 0.72], [0.02, 0.7]], [STONE, STONE, STONE, FLOOR], { seg: b.lod ? 16 : 40, top: false, ks: [0.7, 0.75, 0.7, 0.7, 0.8] });
+    const n = b.lod ? 10 : 21;
+    kreis(n, 1.4, (x, z, a, i) => b.at(x, 0, z, a, () => F.box(0, 0.83 + 0.01 * (i % 3), 0, (TAU * 1.4 / n) * (0.88 + 0.07 * (i % 2)), 0.19 + 0.035 * ((i * 3) % 4), 0.36 + 0.02 * (i % 3), STONE, { k: 0.86 + 0.07 * ((i * 5) % 4) })));
+    b.W.pool(0, wy - 0.06, 0, 1.23, SURF, { seg: b.lod ? 16 : 36, hit: 0.6 });
+  });
+  // der Pfeiler: Lagen aus Bruchsteinen, oben eine Platte
+  let y = 0.11;
+  for (let i = 0; i < 9; i++) {
+    const h = 0.23 + 0.045 * ((i * 5) % 3);
+    const v = 0.05 * ((i * 7) % 3 - 1);
+    for (const k of [-1, 1]) b.at(-0.35 + k * (0.2 + 0.03 * (i % 2)) + v * 0.5, 0, -1.5, 0.05 * (i % 3 - 1), () => F.box(0, y, 0, 0.4 - k * v + 0.04, h - 0.012, 0.62 + 0.03 * (i % 3), STONE, { k: 0.84 + 0.06 * ((i * 3 + (k > 0 ? 2 : 0)) % 4), bottom: true }));
+    y += h;
+  }
+  F.box(-0.35, y, -1.5, 1.05, 0.12, 0.8, STONE, { k: 1.04, bottom: true });
+  F.rod([-0.3, 1.66, -1.2], [-0.27, 1.62, -0.86], 0.045, IRON, { seg: 8, caps: true });
+  bogen(b, [-0.27, 1.6, -0.84], [0.1, 0.05, 1.7], wy - 0.06, 0.04);
+  return [wy - 0.06, 2.6];
+}
+
+// Steinbett am Rathausplatz Hemmoor: dunkle Felsen auf flachem, rundem Podest, zwei Bögen aus Granitstelen fassen sie ein.
+function hemmoor(b) {
+  const { F } = b;
+  const wy = 0.24;
+  const dunkel = PAL.asphalt;
+  F.lathe(0, 0, 0, [[4.05, 0.09], [4.05, 0.12], [0.02, 0.13]], STONE, { seg: b.lod ? 18 : 40, k: 0.92 });
+  roh(b, () => {
+    F.lathe(0, 0, 0, [[2.2, 0.12], [2.2, 0.28], [2.16, 0.3], [2.02, 0.3], [2.0, 0.17], [0.02, 0.16]], [dunkel, dunkel, dunkel, dunkel, FLOOR], { seg: b.lod ? 16 : 40, top: false, ks: [0.7, 0.85, 1, 0.95, 0.8, 0.8] });
+    felsblock(b, 0.62, 0.16, -0.35, 0.95, 1.95, 0.85, dunkel, 4, 0.26);
+    felsblock(b, -0.52, 0.16, -0.1, 1.75, 1.1, 1.2, dunkel, 11, 0.42);
+    felsblock(b, 0.95, 0.16, 0.62, 0.95, 0.5, 0.7, dunkel, 6, 0.4);
+    felsblock(b, -0.28, 0.16, 0.92, 0.9, 0.42, 0.6, dunkel, 8, 0.4);
+    if (!b.lod) felsblock(b, -1.35, 0.16, 0.6, 0.55, 0.36, 0.5, dunkel, 9, 0.4);
+  });
+  b.W.pool(0, wy, 0, 2.01, SURF, { seg: b.lod ? 16 : 36, hit: 1.2, rings: 0.9 });
+  // zwischen den Felsen sprudelt es
+  for (const [x, y, z, vx, vz] of [[0.4, 1.35, 0.12, -0.35, 0.95], [-0.5, 1.06, 0.5, 0.1, 0.8], [-1.2, 0.72, 0.3, -0.5, 0.3], [1.0, 1.1, -0.1, 0.65, 0.2]]) bogen(b, [x, y, z], [vx, 0.35, vz], wy, 0.038);
+  const n = b.lod ? 9 : 16;
+  for (const k of [-1, 1]) for (let i = 0; i < n; i++) {
+    const a = k * (0.62 + (2.05 * i) / (n - 1));
+    const h = 1.02 - 0.28 * (i / (n - 1)) + (i % 2 ? 0.07 : 0);
+    b.at(sin(a) * 3.55, 0, cos(a) * 3.55, a, () => {
+      const w = (2.05 * 3.55) / (n - 1) - 0.03;
+      F.box(0, 0.11, 0, w, h - 0.06, 0.34, STONE, { k: i % 2 ? 1 : 0.92 });
+      F.frust(0, 0.05 + h, 0, w, 0.34, w * 0.6, 0.2, 0.08, STONE, { k: 1.04 });
+    });
+  }
+  return [wy, 2.1];
+}
+
+// Fontäne im Breiavatnet: ein hohes Bündel aus Strahlen mitten im See, außen herum niedrige Bögen. Kein Becken, nur Ufer.
+function stavanger(b, pass, rnd) {
+  const wy = 0.26;
+  teich(b, 4.15, 0.94, wy);
+  b.F.lathe(0, 0, 0, [[0.62, wy - 0.12], [0.62, wy + 0.05], [0.5, wy + 0.09], [0.02, wy + 0.09]], IRON, { seg: b.lod ? 10 : 20 });
+  duese(b, 0, 0, wy, 5.6, rnd, 0.13);
+  kreis(b.lod ? 5 : 8, 0.27, (x, z) => duese(b, x, z, wy, 4.3, rnd, 0.075));
+  kreis(b.lod ? 6 : 12, 0.46, (x, z, a) => bogen(b, [x, wy + 0.18, z], [sin(a) * 0.62, 7.4, cos(a) * 0.62], wy, 0.045), 0.2);
+  kreis(b.lod ? 8 : 18, 0.56, (x, z, a) => bogen(b, [x, wy + 0.16, z], [sin(a) * 2.5, 3.6, cos(a) * 2.3], wy, 0.034));
+  return [wy, 6.2];
+}
+
+// Springbrunnen im agra-Park: aus einem Punkt im Teich steigen ein paar gerade Strahlen wie ein schmaler Fächer, am Ufer Schilf.
+function markkleeberg(b) {
+  const wy = 0.26;
+  teich(b, 4.15, 0.86, wy);
+  b.F.cyl(0, wy - 0.12, 0, 0.42, 0.34, 0.2, IRON, { seg: b.lod ? 8 : 16 });
+  for (const [k, v] of [[-2, 8.9], [-1, 9.7], [0, 9.9], [1, 9.6], [2, 8.7]]) {
+    b.F.cyl(k * 0.13, wy + 0.06, 0, 0.06, 0.05, 0.16, PAL.steel, { seg: 8 });
+    bogen(b, [k * 0.13, wy + 0.2, 0], [k * 0.17, v, (k % 2) * 0.05], wy, 0.075);
+  }
+  schilf(b, -2.55, 2.0, wy - 0.03, 11, 1.5);
+  schilf(b, -3.05, 1.35, wy - 0.03, 9, 1.25);
+  schilf(b, 2.9, 1.6, wy - 0.03, 9, 1.35);
+  schilf(b, 1.7, -2.75, wy - 0.03, 9, 1.4);
+  roh(b, () => { for (const [x, z, r, c] of [[-2.0, -2.75, 0.55, CITY.leaf], [-1.2, -3.1, 0.42, CITY.leafDark], [2.75, -2.05, 0.42, DECKE.dunkelrot]]) b.F.ball(x, wy + 0.08 + r * 0.45, z, r, c, { ws: b.lod ? 6 : 9, hs: b.lod ? 4 : 6, sy: 0.85 }); });
+  return [wy, 5.2];
+}
+
+// Parkfontäne in Zgorzelec: großes, flaches Rund aus Beton, in der Mitte ein hoher Strahl, nach einer Seite geneigte Strahlen.
+function zgorzelec(b, pass, rnd) {
+  const { F } = b;
+  const wy = 0.5;
+  F.lathe(0, 0, 0, [[2.76, 0.09], [2.76, 0.16], [2.6, 0.17]], STONE, { seg: b.lod ? 18 : 44, k: 0.7, top: false });
+  wanne(b, 2.66, 0.12, wy, { t: 0.24 });
+  duese(b, 0, 0, wy, 3.5, rnd, 0.1);
+  for (const [vx, vy, vz] of [[-0.55, 6.6, 0.1], [-0.95, 5.9, 0.35], [-1.3, 5.2, -0.15], [-1.62, 4.5, 0.3], [-0.75, 6.2, -0.4]]) {
+    b.F.cyl(vx * 0.16, wy - 0.04, vz * 0.16, 0.05, 0.04, 0.2, PAL.steel, { seg: 7 });
+    bogen(b, [vx * 0.17, wy + 0.17, vz * 0.17], [vx, vy, vz], wy, 0.05);
+  }
+  return [wy, 4.0];
+}
+
+// Raatihuoneentori in Kajaani: eine dunkle, rechteckige Wasserplatte auf dem Markt, aus der viele Strahlen steigen.
+function kajaani(b, pass, rnd) {
+  const { F } = b;
+  const wy = 0.3;
+  const dunkel = DECKE.anthrazit;
+  F.lathe(0, 0, 0, [[2.76, 0.09], [2.76, 0.12], [0.02, 0.13]], STONE, { seg: b.lod ? 16 : 36, k: 0.92 });
+  roh(b, () => {
+    kasten(b, 0, 0, 4.3, 2.5, wy, 0.14, dunkel);
+    // Boden und Rand sind aus demselben dunklen Stein
+    F.box(0, 0.1, 0, 4.02, 0.12, 2.22, dunkel, { k: 0.8 });
+    for (const [x, z] of [[-2.0, 1.52], [0, 1.52], [2.0, 1.52], [-2.0, -1.52], [0, -1.52], [2.0, -1.52]]) {
+      F.cyl(x, 0.12, z, 0.07, 0.06, 0.74, CITY.ink, { seg: 10 });
+      F.ball(x, 0.88, z, 0.075, CITY.ink, { ws: 8, hs: 5 });
+    }
+    for (const x of [-1.0, 1.0]) F.lathe(x, 0.12, -1.86, [[0.26, 0], [0.36, 0.3], [0.33, 0.33], [0.05, 0.31]], PAL.concrete, { seg: b.lod ? 8 : 16 });
+  });
+  for (const x of [-1.0, 1.0]) b.at(x, 0, -1.86, 0, () => blumenkranz(b, b.lod ? 3 : 5, 0.17, 0.47, { g: 0.15 }));
+  const [nx, nz] = b.lod ? [4, 2] : [7, 3];
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    const x = (i / (nx - 1) - 0.5) * 2.9;
+    const z = (j / (nz - 1) - 0.5) * 1.35;
+    duese(b, x, z, wy, 1.35 - 0.32 * Math.abs(x) - 0.2 * ((i + j) % 2), rnd, 0.042);
+  }
+  return [wy, 1.9];
+}
+
+// Kinderbrunnen in Wüstenrot: flaches, vieleckiges Becken aus Granit, auf dem Rand und auf einem Block sind Kinder aus Bronze.
+function wuestenrot(b) {
+  const { F } = b;
+  const wy = 0.42;
+  const rand = 0.5;
+  F.lathe(0, 0, 0, [[4.1, 0.09], [4.1, 0.13], [0.02, 0.14]], STONE, { seg: b.lod ? 18 : 40, k: 0.7 });
+  const p = { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU, sz: 0.86 };
+  F.lathe(0, 0, 0, [[3.4, 0.13], [3.4, rand - 0.05], [3.36, rand], [2.86, rand], [2.84, 0.22], [0.02, 0.2]], [STONE, STONE, STONE, STONE, FLOOR], { ...p, top: false, ks: [0.76, 0.96, 1.05, 1.02, 0.8, 0.8] });
+  b.W.pool(0, wy, 0, 2.86, SURF, { seg: 8, a0: PI / 8, sz: 0.86, hit: 1.6 });
+  // sitzendes Kind am Rand: Die Füße hängen ins Wasser
+  const kind = (a, r, blick, h) => figur(b, 'sitzend', sin(a) * r, rand - 0.31 * h, cos(a) * r * 0.86, blick, h, 'dunkel');
+  kind(-1.0, 3.02, 1.35, 1.5);
+  kind(-0.76, 2.98, 1.95, 1.5);
+  kind(-2.62, 2.98, 0.45, 1.42);
+  // der Block mit dem Auslauf, darauf steht das vierte Kind
+  const [bx, bz] = [1.78, -1.12];
+  F.frust(bx, 0.2, bz, 0.92, 0.86, 0.78, 0.72, 1.06, STONE, { k: 0.98 });
+  figur(b, 'kind', bx, 1.25, bz, -0.35, 1.4, 'dunkel');
+  b.at(bx, 0, bz, -0.55, () => {
+    for (const k of [-0.17, 0.17]) {
+      F.rod([k, 0.96, 0.3], [k, 0.94, 0.62], 0.036, IRON, { seg: 8, caps: true });
+      bogen(b, [k, 0.93, 0.64], [0, 0.05, 1.0], wy, 0.032);
+    }
+  });
+  return [wy, 2.6];
+}
+
+/** Blasinstrument von p nach q: dünnes Rohr, das am Ende zum Schalltrichter mit dem Radius r wird. */
+function horn(b, p, q, r, col) {
+  const m = p.map((v, i) => v + (q[i] - v) * 0.58);
+  const e = p.map((v, i) => v + (q[i] - v) * 1.015);
+  b.F.rod(p, m, 0.028, col, { seg: 7, caps: true });
+  b.F.rod(m, q, 0.028, col, { seg: b.lod ? 7 : 12, r1: r });
+  b.F.rod(q, e, r * 0.98, grau(70), { seg: b.lod ? 7 : 12, r1: r * 0.94, caps: true });
+}
+
+// Musikantenbrunnen von Hermann Bigelmayr in Scheppach: runder Trog aus Granit, darüber ein Gestell aus Bronze voller Hörner.
+function jettingen(b) {
+  const { F } = b;
+  const wy = 0.94;
+  F.lathe(0, 0, 0, [[2.5, 0.09], [2.5, 0.13], [0.02, 0.14]], STONE, { seg: b.lod ? 14 : 34, k: 0.72 });
+  F.lathe(0, 0, 0, [[1.46, 0.12], [1.5, 0.5], [1.5, 0.98], [1.46, 1.02], [1.26, 1.02], [1.24, 0.5], [0.02, 0.48]], [STONE, STONE, STONE, STONE, STONE, FLOOR], { seg: b.lod ? 18 : 44, top: false, ks: [0.74, 0.9, 0.98, 1.06, 1.02, 0.8, 0.8] });
+  b.W.pool(0, wy, 0, 1.25, SURF, { seg: b.lod ? 18 : 40, hit: 0.4 });
+  erz(b, 'bronze', () => {
+    const g = grau(205);
+    const o = { seg: 8, caps: true };
+    for (const [x, y] of [[-0.62, 3.42], [0.62, 3.42], [-0.12, 2.5]]) {
+      F.rod([x, 0.48, 0], [x, y, 0], 0.052, g, o);
+      F.ball(x, y + 0.03, 0, 0.066, g, { ws: 8, hs: 5 });
+    }
+    for (const [x0, x1, y] of [[-0.8, 0.8, 3.26], [-0.8, 0.8, 2.3], [-0.8, 0.06, 1.66], [-0.3, 0.8, 1.2]]) F.rod([x0, y, 0.08], [x1, y, 0.08], 0.036, g, o);
+    const h = grau(228);
+    horn(b, [0.0, 3.3, 0.14], [0.04, 2.76, 0.2], 0.15, h);
+    horn(b, [0.13, 3.2, 0.14], [0.17, 2.92, 0.18], 0.09, h);
+    horn(b, [0.02, 2.24, 0.15], [-0.6, 2.62, 0.22], 0.15, h);
+    // das Posthorn: ein Ring, aus dem Trichter fällt das Wasser
+    b.xf([0.26, 2.36, 0.15], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.2, 0.034, h, { seg: b.lod ? 10 : 20, tube: b.lod ? 4 : 7 }));
+    horn(b, [0.46, 2.4, 0.15], [0.74, 2.66, 0.18], 0.05, h);
+    horn(b, [0.08, 2.44, 0.16], [0.1, 2.02, 0.22], 0.13, h);
+    horn(b, [-0.46, 1.74, 0.14], [-0.4, 1.4, 0.2], 0.11, h);
+    horn(b, [-0.28, 1.74, 0.14], [-0.24, 1.5, 0.18], 0.08, h);
+    horn(b, [-0.12, 1.27, 0.14], [0.52, 1.25, 0.2], 0.11, h);
+  });
+  bogen(b, [0.1, 2.0, 0.22], [0, 0, 0.12], wy, 0.06);
+  bogen(b, [0.05, 2.0, 0.22], [-0.12, 0, 0.18], wy, 0.028);
+  bogen(b, [0.15, 2.0, 0.22], [0.12, 0, 0.16], wy, 0.028);
+  return [wy, 3.6];
+}
+
+// Alte-Schmiede-Brunnen in Kreuzfeld: ein Rund aus behauenen Steinen im Grünen, dahinter eine Handpumpe aus Gusseisen.
+function malente(b) {
+  const { F } = b;
+  const wy = 0.72;
+  roh(b, () => F.lathe(0, 0, 0, [[2.36, 0.09], [2.3, 0.14], [0.02, 0.15]], DECKE.gras, { seg: b.lod ? 12 : 28, k: 0.9 }));
+  b.at(0, 0, 0.35, 0, () => {
+    F.lathe(0, 0, 0, [[1.42, 0.12], [1.42, 0.86], [1.12, 0.87], [1.1, 0.4], [0.02, 0.38]], [STONE, STONE, STONE, FLOOR], { seg: b.lod ? 14 : 30, top: false, ks: [0.55, 0.6, 0.6, 0.62, 0.8] });
+    const n = b.lod ? 11 : 19;
+    for (let j = 0; j < 3; j++) kreis(n, 1.3, (x, z, a, i) => {
+      const oben = j === 2;
+      b.at(x, 0, z, a, () => F.box(0, 0.13 + j * 0.265, 0, (TAU * 1.33) / n - 0.035, 0.25 + (oben ? 0.02 * ((i * 3) % 3) : 0), 0.36 + 0.025 * ((i * 5 + j) % 3), STONE, { k: 0.84 + 0.06 * ((i * 7 + j * 3) % 4) }));
+    }, j % 2 ? PI / n : 0);
+    b.W.pool(0, wy, 0, 1.11, SURF, { seg: b.lod ? 14 : 30, hit: 0.4 });
+  });
+  const z0 = -1.32;
+  F.box(0, 0.12, z0, 0.62, 0.62, 0.56, STONE, { k: 0.9 });
+  roh(b, () => {
+    const e = IRON;
+    const o = { seg: b.lod ? 7 : 12 };
+    F.lathe(0, 0.74, z0, [[0.21, 0], [0.21, 0.05], [0.13, 0.11], [0.115, 0.52], [0.14, 0.56], [0.14, 0.62], [0.12, 0.66], [0.125, 0.98], [0.16, 1.02], [0.16, 1.08], [0.05, 1.16]], e, { ...o, ks: [0.8, 1, 1, 1, 1.15, 1.15, 1, 1, 1.15, 1.15, 1.2] });
+    F.rod([0, 1.52, z0 + 0.06], [0, 1.54, z0 + 0.5], 0.052, e, { ...o, caps: true });
+    F.rod([0, 1.54, z0 + 0.5], [0, 1.49, z0 + 0.6], 0.052, e, { ...o, caps: true });
+    F.rod([0, 1.49, z0 + 0.6], [0, 1.36, z0 + 0.63], 0.052, e, { ...o, r1: 0.06, caps: true });
+    // der geschwungene Schwengel
+    F.rod([0, 1.86, z0], [0, 2.06, z0 - 0.02], 0.026, e, { seg: 6, caps: true });
+    const q = [[0, 2.04, z0 + 0.02], [0.14, 2.1, z0 - 0.12], [0.26, 1.98, z0 - 0.24], [0.33, 1.72, z0 - 0.31], [0.36, 1.42, z0 - 0.34], [0.42, 1.24, z0 - 0.4]];
+    for (let i = 1; i < q.length; i++) F.rod(q[i - 1], q[i], 0.034, e, { seg: 7, caps: true });
+    for (const [x, z, r, c] of [[-1.5, -1.05, 0.52, CITY.leaf], [-0.85, -1.72, 0.55, CITY.leafDark], [0.95, -1.68, 0.5, CITY.leaf], [1.62, -0.95, 0.46, CITY.leafDark], [1.78, 0.55, 0.34, CITY.leaf]]) F.ball(x, 0.1 + r * 0.7, z, r, c, { ws: b.lod ? 6 : 9, hs: b.lod ? 4 : 6, sy: 1.1 });
+  });
+  bogen(b, [0, 1.35, z0 + 0.64], [0, -0.1, 0.55], wy, 0.045);
+  return [wy, 2.2];
+}
+
+/** Krokodil als Wasserspielzeug, Kopf nach +z, etwa zwei Meter lang. */
+function krokodil(b, x, y, z, ry) {
+  roh(b, () => b.xf([x, y, z], [0, ry, 0], 1, () => b.organisch(() => {
+    const { F } = b;
+    const g = PAL.signGreen;
+    const o = { ws: b.lod ? 6 : 10, hs: b.lod ? 4 : 6 };
+    F.ball(0, 0.16, 0, 0.27, g, { ...o, sy: 0.72, sz: 1.9 });
+    F.ball(0, 0.2, 0.56, 0.22, g, { ...o, sy: 0.8 });
+    // Maul: oben und unten, dazwischen rot
+    b.xf([0, 0.25, 0.66], [-0.36, 0, 0], 1, () => F.ball(0, 0, 0.3, 0.17, g, { ...o, sy: 0.42, sz: 2 }));
+    b.xf([0, 0.14, 0.66], [0.1, 0, 0], 1, () => {
+      F.ball(0, 0, 0.27, 0.16, g, { ...o, sy: 0.36, sz: 1.9 });
+      F.ball(0, 0.035, 0.25, 0.13, PAL.red, { ...o, sy: 0.3, sz: 1.75 });
+      if (!b.lod) for (const k of [-1, 1]) for (let i = 0; i < 4; i++) F.cyl(k * 0.115, 0.03, 0.12 + i * 0.11, 0.022, 0.004, 0.07, PAL.chalk, { seg: 5 });
+    });
+    for (const k of [-1, 1]) {
+      F.ball(k * 0.12, 0.38, 0.62, 0.075, g, { ws: 7, hs: 5 });
+      F.ball(k * 0.13, 0.4, 0.675, 0.04, PAL.chalk, { ws: 6, hs: 4 });
+      F.ball(k * 0.135, 0.405, 0.705, 0.02, CITY.ink, { ws: 5, hs: 3 });
+      F.rod([k * 0.2, 0.14, 0.3], [k * 0.48, 0.03, 0.42], 0.075, g, { seg: 7, caps: true });
+      F.rod([k * 0.18, 0.14, -0.3], [k * 0.46, 0.03, -0.4], 0.075, g, { seg: 7, caps: true });
+    }
+    F.rod([0, 0.16, -0.38], [0.1, 0.14, -0.8], 0.17, g, { seg: 8, r1: 0.1 });
+    F.rod([0.1, 0.14, -0.8], [0.32, 0.12, -1.15], 0.1, g, { seg: 8, r1: 0.03, caps: true });
+    if (!b.lod) for (let i = 0; i < 6; i++) F.cyl(i > 4 ? 0.03 : 0, 0.32 - 0.02 * Math.abs(i - 2), 0.32 - i * 0.16, 0.05, 0.006, 0.09, PAL.fir, { seg: 5 });
+  })));
+}
+
+// Wasserpilz in Volente: ein blauer Pilz aus Stahl regnet in ein flaches, türkises Becken, davor liegt ein Krokodil.
+function volente(b) {
+  const { F } = b;
+  const wy = 0.32;
+  const seg = b.lod ? 18 : 40;
+  const sz = 0.94;
+  roh(b, () => {
+    F.lathe(0, 0, 0, [[2.74, 0.09], [2.74, 0.37], [2.7, 0.4], [2.44, 0.4], [2.4, 0.15], [0.02, 0.14]], [PAL.concrete, PAL.concrete, PAL.concrete, PAL.concrete, PAL.water], { seg, sz, top: false, ks: [0.75, 0.95, 1.04, 1, 0.95, 1] });
+    F.cyl(0.42, 0.14, -0.5, 0.24, 0.2, 0.2, PAL.signBlue, { seg: 14 });
+    F.cyl(0.42, 0.3, -0.5, 0.15, 0.15, 2.6, PAL.signBlue, { seg: b.lod ? 8 : 16 });
+    F.lathe(0.42, 2.72, -0.5, [[0.14, 0.06], [1.1, 0.0], [1.24, 0.08], [1.24, 0.2], [1.12, 0.42], [0.8, 0.62], [0.4, 0.73], [0.02, 0.76]], PAL.signBlue, { seg: b.lod ? 14 : 32, bottom: true, ks: [0.62, 0.7, 0.85, 1, 1.12, 1.25, 1.3, 1.3] });
+  });
+  b.W.pool(0, wy, 0, 2.42, SURF, { seg, sz, hit: 1.4, rings: 0.9 });
+  // Regen vom Rand des Huts
+  kreis(b.lod ? 12 : 30, 1.24, (x, z, a, i) => b.W.jet([0.42 + x, 2.78, -0.5 + z], [sin(a) * 0.22, -0.1, cos(a) * 0.22], wy, 0.018, JET, { n: 5, seg: 3, ph: i * 1.7 }));
+  kreis(b.lod ? 3 : 7, 1.38, (x, z) => b.W.splash(0.42 + x, wy + 0.012, -0.5 + z, 0.04, 0.3, SURF, { T: 1.1, ph: x }));
+  krokodil(b, -0.72, wy - 0.06, 0.78, 0.75);
+  return [wy, 3.5];
+}
+
+// Kump in Witzenhausen: Becken aus Stein, in der Mitte ein runder Schaft aus rotem Sandstein mit Zierwerk aus Gusseisen.
+function witzenhausen(b) {
+  const { F } = b;
+  const wy = 0.84;
+  const e8 = { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU };
+  F.lathe(0, 0, 0, [[2.76, 0.09], [2.76, 0.2], [0.02, 0.21]], STONE, { ...e8, k: 0.74 });
+  wanne(b, 2.5, 0.19, wy, { n: 8, t: 0.27 });
+  const seg = b.lod ? 10 : 22;
+  F.lathe(0, 0, 0, [[0.62, 0.4], [0.62, 1.0], [0.56, 1.06], [0.5, 1.12], [0.4, 2.4], [0.44, 2.46], [0.5, 2.52], [0.5, 2.62], [0.02, 2.63]], STONE, { seg, ks: [0.74, 0.9, 0.98, 0.94, 1, 0.92, 1, 1.05, 1.05] });
+  roh(b, () => {
+    F.lathe(0, 0, 0, [[0.525, 1.1], [0.535, 1.12], [0.53, 1.2], [0.51, 1.21]], IRON, { seg, top: false });
+    // das kleine Schild
+    b.at(0, 0, 0, 0, () => b.xf([0, 1.62, 0.468], [-0.075, 0, 0], 1, () => F.box(0, 0, 0, 0.3, 0.17, 0.03, gold, { bottom: true })));
+    // vier geschwungene Träger halten die Blumenschale
+    for (let i = 0; i < 4; i++) b.at(0, 0, 0, PI / 4 + i * PI / 2, () => {
+      const q = [[0, 1.72, 0.44], [0, 1.95, 0.56], [0, 2.22, 0.78], [0, 2.58, 0.98]];
+      for (let j = 1; j < q.length; j++) F.rod(q[j - 1], q[j], 0.034, IRON, { seg: 6, caps: true });
+      F.rod([0, 2.55, 0.46], [0, 2.58, 0.98], 0.03, IRON, { seg: 6, caps: true });
+      if (!b.lod) for (const [y, z, r] of [[2.38, 0.63, 0.13], [2.12, 0.55, 0.08]]) b.xf([0, y, z], [0, 0, PI / 2], 1, () => F.torus(0, 0, 0, r, 0.022, IRON, { seg: 12, tube: 4 }));
+    });
+    F.lathe(0, 2.62, 0, [[0.5, 0], [1.02, 0.08], [1.1, 0.24], [1.02, 0.25], [0.95, 0.16], [0.02, 0.15]], [IRON, IRON, IRON, IRON, PAL.earth], { seg: b.lod ? 12 : 26, bottom: true, ks: [0.7, 0.85, 1, 1.05, 0.8, 0.8] });
+  });
+  blumenkranz(b, b.lod ? 6 : 12, 0.84, 2.82, { g: 0.2 });
+  blumenkranz(b, b.lod ? 3 : 6, 0.42, 2.95, { g: 0.24, phase: 0.4 });
+  for (let i = 0; i < 4; i++) spout(b, i * PI / 2, 0.47, 1.42, wy, { len: 0.34, v: 0.75, tip: false });
+  return [wy, 3.3];
+}
+
+// World of Color: am Abend spannen sich bunte Bögen über die Lagune, davor tanzen kleine Strahlen in warmen Farben.
+function anaheim(b, pass, rnd) {
+  const { F } = b;
+  const wy = 0.35;
+  wanne(b, 7.1, 0.09, wy, { sz: 0.6, t: 0.3 });
+  const reihe = [PAL.signBlue, PAL.glass, CITY.copper, PAL.signGreen, PAL.trauben, PAL.trauben, PAL.red];
+  const n = b.lod ? 9 : 19;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const x = -5.9 + 7.6 * t;
+    const z = -1.75 + 0.5 * sin(t * PI);
+    const col = reihe[Math.floor(t * 6.99)];
+    F.cyl(x, wy - 0.1, z, 0.2, 0.12, 0.3, col, { seg: 8 });
+    b.L.torus(x, wy + 0.09, z, 0.18, 0.045, col, { seg: 10, tube: 4 });
+    b.W.jet([x, wy + 0.2, z], [2.35 + 0.15 * t, 7.6 + 1.5 * t, 0.25], wy, 0.06, col, { n: b.lod ? 7 : 16, seg: b.lod ? 3 : 6, ph: i * 0.4 });
+  }
+  const warm = [PAL.gold, PAL.orange, PAL.red, PAL.orange, PAL.trauben];
+  for (const [j, z] of [[0, 0.1], [1, 1.25], [2, 2.35]]) for (let i = 0; i < (b.lod ? 5 : 11 - j * 2); i++) {
+    const m = (b.lod ? 5 : 11 - j * 2) - 1;
+    const x = (i / m - 0.5) * (10.4 - 2.2 * j);
+    const col = warm[(i * 2 + j) % 5];
+    F.cyl(x, wy - 0.1, z, 0.22, 0.12, 0.28, col, { seg: 8 });
+    b.L.torus(x, wy + 0.07, z, 0.2, 0.045, col, { seg: 10, tube: 4 });
+    duese(b, x, z, wy, 0.75 + 0.55 * Math.abs(sin(i * 1.3 + j * 2)), rnd, 0.06);
+  }
+  return [wy, 4.7];
+}
+
 export const ORIGINALE8 = {
   Alsdorf: alsdorf, Binz: binz, 'Eckernförde': eckernfoerde, Geiselwind: geiselwind, 'Lörrach': loerrach, 'Malmö': malmoe,
   Rendsburg: rendsburg, Schneverdingen: schneverdingen, Soest: soest, 'Wyk auf Föhr': wyk, 'Newport Beach': newport, 'Bad Salzschlirf': salzschlirf,
   'Königsbrunn': koenigsbrunn, Adeje: adeje, Eichenzell: eichenzell, Krausnick: krausnick, 'The Colony': colony, Volkmarsen: volkmarsen,
   Rust: rust, Pfronten: pfronten, 'Rüdersdorf bei Berlin': ruedersdorf, 'São Vicente': mindelo, 'Fränkisch-Crumbach': crumbach,
   Lauterbrunnen: lauterbrunnen,
+  'Büsingen am Hochrhein': buesingen, Baunatal: baunatal, Jakobsbad: jakobsbad, 'Vohenstrauß': vohenstrauss, 'Gründau': gruendau,
+  Hemmoor: hemmoor, Stavanger: stavanger, Markkleeberg: markkleeberg,
+  Zgorzelec: zgorzelec, 'Kajaanin seutukunta': kajaani, 'Wüstenrot': wuestenrot, Jettingen: jettingen, Malente: malente, 'Volente (Texas)': volente,
+  Witzenhausen: witzenhausen, Anaheim: anaheim,
 };

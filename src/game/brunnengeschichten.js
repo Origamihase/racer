@@ -86,10 +86,10 @@ export const GESCHICHTEN = {
     fakt: 'Der Major-Bedding-Brunnen in Bad Soden-Salmünster hat einen spitzen Stein mit Wappen.',
   },
   'Baunatal': {
-    mega: ['Grüße aus dem Stadtpark!', 'Hallo, Stadtparkquelle!'],
-    chat: ['Die Quelle unter dem Findling'],
-    omi: ['Ein Stein mit eingebauter Quelle. Zum Trinken nehmen wir die Flasche aus dem Auto.'],
-    fakt: 'Im Baunataler Stadtpark ist eine Quelle als Brunnen ohne Trinkwasser verzeichnet.',
+    mega: ['Es war einmal in Baunatal!', 'Hallo, Märchenbrunnen!'],
+    chat: ['Oben wird erzählt, unten plätschert es'],
+    omi: ['Die vier da oben sitzen im Trockenen. Das Wasser hört trotzdem jedes Märchen mit.'],
+    fakt: 'Den Märchenbrunnen hinter der Stadthalle in Baunatal zu putzen und einzuschalten dauerte einmal sechs Stunden.',
   },
   'Bay Lake': {
     mega: ['Drei Spitzen für Bay Lake!', 'Hallo, Epcot-Spitzen!'],
@@ -194,10 +194,10 @@ export const GESCHICHTEN = {
     fakt: 'Der Brunnen auf dem zentralen Platz von Burnhaupt-le-Haut kombiniert ein quadratisches Becken mit schrägen, dreieckigen Platten.',
   },
   'Büsingen am Hochrhein': {
-    mega: ['Rast am Rhein!', 'Hallo, Radlerbrunnen!'],
-    chat: ['Ein Rad neben der Trinksäule'],
-    omi: ['Das Rad steht fest. Für eine Trinkpause am Rathaus ist das ganz praktisch.'],
-    fakt: 'In Büsingen am Hochrhein liegt eine kartierte Trinkstelle beim Rathaus und dem Radservicepunkt.',
+    mega: ['Rast am langen Trog!', 'Hallo, Trogbrunnen mit Steinwürfeln!'],
+    chat: ['Die Würfel stehen Schlange am Trog 🎲'],
+    omi: ['Sechs Würfel aus Stein und keiner fällt um. Damit gewinne ich keine Runde Würfeln.'],
+    fakt: 'Neben dem langen Brunnentrog in Büsingen am Hochrhein steht eine Reihe heller Steinwürfel.',
   },
   'Büsum': {
     mega: ['Moin vom Brunnenplatz!', 'Hallo, Düsenpflaster!'],
@@ -452,10 +452,10 @@ export const GESCHICHTEN = {
     fakt: 'Am Marktbrunnen in Gräfenhainichen sitzen Figuren auf den Pfeilern.',
   },
   'Gründau': {
-    mega: ['Grüße nach Niedergründau!', 'Hallo, Museumspumpe!'],
-    chat: ['Der große Bogen am Pumpenhebel'],
-    omi: ['Der dunkle Hebel ist fast so groß wie die Pumpe. Ob ich da oben drankomme?'],
-    fakt: 'In Niedergründau ist beim Heimatmuseum eine historische Handpumpe verzeichnet.',
+    mega: ['Lieblos? Von wegen!', 'Hallo, Dorfplatzbrunnen in Lieblos!'],
+    chat: ['Lieblos heißt nur der Ortsteil ❤️'],
+    omi: ['Der Ort heißt Lieblos. Der Brunnen ist aber mit ganz viel Liebe gemauert.'],
+    fakt: 'Der Dorfplatz mit dem Brunnen im Gründauer Ortsteil Lieblos wurde im Frühjahr 2010 fertig.',
   },
   'Hagen': {
     mega: ['Grüße vom Obelisken!', 'Hallo, Bodelschwinghbrunnen!'],
@@ -525,8 +525,8 @@ export const GESCHICHTEN = {
   },
   'Hemmoor': {
     mega: ['Grüße vom Rathausplatz!', 'Hallo, Steinbett am Rathausplatz!'],
-    chat: ['Zwischen den hellen Steinen blitzt das Wasser'],
-    omi: ['Ein langer, schmaler Wasserlauf. Links und rechts liegen ganze Reihen von Steinen.'],
+    chat: ['Dunkle Felsen und ein Zaun aus Granit'],
+    omi: ['Die großen Felsen liegen schon im Bett. Die hellen Steine passen ringsum auf.'],
     fakt: 'Am Rathausplatz in Hemmoor liegt die Brunnenanlage zwischen den Gebäudeflügeln.',
   },
   'Hennigsdorf': {
@@ -584,10 +584,10 @@ export const GESCHICHTEN = {
     fakt: 'Im Mai 2023 ging der historische Schlossparkbrunnen in Ismaning wieder in Betrieb.',
   },
   'Jettingen': {
-    mega: ['Hallo, kleiner Kreis!', 'Hallo, Rundfontäne!'],
-    chat: ['Eine richtig kleine Runde'],
-    omi: ['Die kleine Fontäne braucht wenig Platz. Vier Düsen passen trotzdem hinein.'],
-    fakt: 'In Jettingen-Scheppach ist ein kleiner runder Brunnen mit etwa 1,3 Metern Durchmesser kartiert.',
+    mega: ['Hier spielt die Wassermusik!', 'Hallo, Musikantenbrunnen!'],
+    chat: ['Aus dem Horn kommt Wasser statt Musik 🎺'],
+    omi: ['Lauter Hörner und kein Ton. Dafür plätschert es im Takt in den runden Trog.'],
+    fakt: 'Den Brunnen in Scheppach hat der Künstler Hermann Bigelmayr 1993 gestaltet.',
   },
   'Jämsän seutukunta': {
     mega: ['Terve, Jämsä!', 'Hallo, Handpumpe von Jämsä!'],
@@ -603,9 +603,9 @@ export const GESCHICHTEN = {
   },
   'Kajaanin seutukunta': {
     mega: ['Hei, Kajaani!', 'Hallo, Kajaanis Wasserrechteck!'],
-    chat: ['Ein längliches Becken mit sechs Düsen'],
-    omi: ['Die lange Seite ist doppelt so lang wie die kurze. Die Düsen stehen zu dritt in Reihe.'],
-    fakt: 'In Kajaani ist ein rechteckiges Wasserbecken mit Seiten von rund zwölf und sechs Metern kartiert.',
+    chat: ['Viele kleine Strahlen auf dunklem Stein'],
+    omi: ['Ein schwarzes Rechteck voller Strahlen. Hier tanzt das Wasser auf dem Marktplatz.'],
+    fakt: 'Das rechteckige Wasserspiel in Kajaani liegt auf dem Marktplatz vor dem alten Rathaus.',
   },
   'Kappeln': {
     mega: ['Moin, Kappelner Fische!', 'Hallo, Kappelner Stadtbrunnen!'],
@@ -740,10 +740,10 @@ export const GESCHICHTEN = {
     fakt: 'In Lügde gehört zum Marktbrunnen eine ganze Gruppe von Ziegen.',
   },
   'Malente': {
-    mega: ['Grüße nach Malente!', 'Hallo, Wasserband von Malente!'],
-    chat: ['Acht Düsen wie auf einer Schnur'],
-    omi: ['Achtzehnmal so lang wie breit. Hier stehen alle Düsen hintereinander.'],
-    fakt: 'Bei der Mühlenbergklinik in Malente ist ein sehr schmaler, rund 34 Meter langer Brunnen eingezeichnet.',
+    mega: ['Einmal pumpen in Malente!', 'Hallo, Alte-Schmiede-Brunnen!'],
+    chat: ['Die Pumpe sieht alt aus und läuft mit Sonne ☀️'],
+    omi: ['Ein Brunnen mit Handpumpe mitten im Grünen. Da gieße ich die Büsche gleich mit.'],
+    fakt: 'Am Alte-Schmiede-Brunnen in Malente-Kreuzfeld treibt Sonnenstrom die Umwälzpumpe an.',
   },
   'Marburg': {
     mega: ['Ein Gruß in die Nische!', 'Hallo, Mönchsbrunnen!'],
@@ -752,10 +752,10 @@ export const GESCHICHTEN = {
     fakt: 'Der Marburger Mönchsbrunnen hat einen spitzen Aufbau aus rotem Stein.',
   },
   'Markkleeberg': {
-    mega: ['Hallo, Markkleeberg!', 'Hallo, Rathaussprudler!'],
-    chat: ['Ein kleiner Bogen zum Trinken'],
-    omi: ['Die Düse zielt nach oben. Den Becher kann ich heute im Handschuhfach lassen.'],
-    fakt: 'In Markkleeberg ist nahe der Rathausstraße ein Trinkbrunnen mit aufwärts gerichtetem Strahl kartiert.',
+    mega: ['Hallo, Markkleeberg!', 'Hallo, Fontäne im agra-Park!'],
+    chat: ['Ein Fächer aus Wasser mitten im Teich'],
+    omi: ['Ein paar Strahlen stehen im Teich wie ein Fächer. So einen großen hätte ich auch gern.'],
+    fakt: 'Im agra-Park in Markkleeberg steigt die Fontäne aus dem Teich vor dem Weißen Haus auf.',
   },
   'Mazara del Vallo': {
     mega: ['Ahoi, Mazara!', 'Hallo, Fontana Mokarta!'],
@@ -1224,10 +1224,10 @@ export const GESCHICHTEN = {
     fakt: 'In Vilnius steht vor dem Rathaus ein Springbrunnen mit rötlichem Rand.',
   },
   'Volente (Texas)': {
-    mega: ['Howdy, Volente!', 'Grüße aus Texas!'],
-    chat: ['Der blaue Druckbehälter neben dem Bohrrohr'],
-    omi: ['Die Nadel am Manometer ist klein. Den blauen Tank sieht man schon von Weitem.'],
-    fakt: 'Viele Hausbrunnen in und um Volente in Texas fördern Wasser aus den tiefen Schichten des Trinity-Grundwasserleiters.',
+    mega: ['Howdy, Volente!', 'Hallo, Wasserpilz mit Krokodil!'],
+    chat: ['Unter dem blauen Pilz regnet es immer 🐊'],
+    omi: ['Das Krokodil hat den Mund weit offen. Es will bestimmt nur etwas Regen trinken.'],
+    fakt: 'Im Wasserpark am Strand von Volente in Texas regnet es aus einem blauen Pilz.',
   },
   'Volkmarsen': {
     mega: ['Ein Gruß vom Sauerbrunnen!', 'Hallo, Sauerbrunnen!'],
@@ -1303,9 +1303,9 @@ export const GESCHICHTEN = {
   },
   'Witzenhausen': {
     mega: ['Grüße vom Kump!', 'Hallo, Kump!'],
-    chat: ['Kirschen über dem runden Rand'],
-    omi: ['Die Kirschen hängen zu zweit am Stiel. Die wären selbst für mich ein großer Happen.'],
-    fakt: 'Der Brunnen in Witzenhausen ist unter dem Namen Kump verzeichnet.',
+    chat: ['Oben blüht es, unten plätschert es'],
+    omi: ['Der dicke rote Pfeiler trägt Blumen auf dem Kopf. So einen Sonntagshut hatte ich auch.'],
+    fakt: 'Das Erntefest in Witzenhausen hat schon einmal mit einem Bad im Brunnen begonnen.',
   },
   'Wolfsburg': {
     mega: ['Zeig dein Rad, Pfau!', 'Hallo, Pfauenbrunnen!'],

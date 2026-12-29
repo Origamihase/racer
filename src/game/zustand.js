@@ -58,7 +58,7 @@ export const UNSICHTBAR = {
 };
 /**
  * Dasselbe für einzelne Orte, deren eigener Bau anders aussieht als die Vorlage seiner Art (Audit 11 R58-B1):
- *   Bodendüsen ohne Becken (Büsum, Mellieha, Osijek, Rumia, Rust): leer sähe aus wie aus, und kein Rand trägt den Schuh
+ *   Bodendüsen ohne Becken (Büsum, Mellieha, Osijek, Rumia): leer sähe aus wie aus, und kein Rand trägt den Schuh
  *   hohe Schalen (Feldkirch, Fulda, Vaduz, Èze): das Wasser liegt über Augenhöhe hinter dem Schalenrand, leer sieht man nicht
  *   Zürich: die Rosen liegen dicht an dicht über dem Wasser
  *   Seesen: Die Säule ist oben schräg und hat kein Becken, der Schuh schwebte über der Spitze
@@ -68,7 +68,6 @@ export const UNSICHTBAR_ORT = {
   Mellieha: ['kaputt', 'leer'],
   Osijek: ['kaputt', 'leer'],
   Rumia: ['kaputt', 'leer'],
-  Rust: ['kaputt', 'leer'],
   Seesen: ['kaputt'],
   Feldkirch: ['leer', 'gefroren'],
   Fulda: ['leer'],

@@ -411,8 +411,8 @@ export const ECHT = {
   },
   'Jakobsbad': {
     mega: ['Grüezi am Kronberg!', 'Hallo, Jakobsbrunnen am Kronberg!'],
-    chat: ['Am Stab hängt eine Muschel'],
-    omi: ['Pilgerstab und Muschel über einem Holztrog. Hier würde ich meine Wanderflasche füllen.'],
+    chat: ['Frisch aus der Felswand in den Trog'],
+    omi: ['Der Felsen trägt eine Frisur aus Gras. Meine sitzt nach der Bergtour auch nicht besser.'],
     fakt: 'Westlich der Kapelle St. Jakob am Kronberg liegt auf 1515 Metern der Jakobsbrunnen.',
   },
   'Kapstadt': {
@@ -566,10 +566,10 @@ export const ECHT = {
     fakt: 'Beim früheren Amtsgericht von Ulrichstein stehen zwei historische Linden am Dorfbrunnen.',
   },
   'Vohenstrauß': {
-    mega: ['Den Trog nehme ich mit!', 'Hallo, Granitbrunnentrog von 1852!'],
-    chat: ['Ein ganzes Stück Granit'],
-    omi: ['An den langen Seiten ist der Trog gerade. An den Enden hat der Stein runde Kanten.'],
-    fakt: 'Die Vohenstraußer Denkmalliste verzeichnet einen Granitbrunnentrog mit der Jahreszahl 1852.',
+    mega: ['Wächter aus Granit!', 'Hallo, Granitbrunnen am Marktplatz!'],
+    chat: ['Die runden Poller passen auf das Wasser auf'],
+    omi: ['Rund um den Trog stehen dicke Steine. Da parkt bestimmt keiner aus Versehen drin.'],
+    fakt: 'Am Marktplatz von Vohenstrauß stehen runde Poller aus Granit um den Brunnen.',
   },
   'Wurzen': {
     mega: ['Ahoi, Ringelnatz!', 'Hallo, Ringelnatz am Markt!'],
@@ -578,16 +578,16 @@ export const ECHT = {
     fakt: 'Wurzen widmete seinen Marktbrunnen 1983 dem hier geborenen Dichter Joachim Ringelnatz.',
   },
   'Wüstenrot': {
-    mega: ['Ein Brunnen auf der Treppe!', 'Hallo, Taufstein auf der Treppe!'],
-    chat: ['Hat der Taufstein einen neuen Beruf?'],
-    omi: ['Auf dem Treppenabsatz steht eine kleine Schale. Das war einmal ein Taufbecken.'],
-    fakt: 'An der Burgkirche Maienfels in Wüstenrot dient ein altes Taufbecken als Brunnentrog.',
+    mega: ['Kinder, das Wasser ist da!', 'Hallo, Kinderbrunnen!'],
+    chat: ['Zwei tuscheln am Rand, eins winkt vom Stein'],
+    omi: ['Die Kinder sitzen am Rand und die Füße sind schon nass. So habe ich das auch gemacht.'],
+    fakt: 'Auf dem Brunnen in der Ortsmitte von Wüstenrot sitzen Kinder aus Bronze.',
   },
   'Zgorzelec': {
-    mega: ['Dzień dobry!', 'Hallo, Trinkbrunnen an der Daszyńskiego!'],
-    chat: ['Genau die richtige Höhe für einen Schluck'],
-    omi: ['Eine kleine Mulde und ein einzelner Strahl. Zum Trinken muss man sich nur vorbeugen.'],
-    fakt: 'Der denkmalgeschützte Trinkbrunnen in Zgorzelec wurde 2012 saniert.',
+    mega: ['Dzień dobry!', 'Hallo, Parkfontäne!'],
+    chat: ['Ein Strahl steht gerade, fünf lehnen sich an'],
+    omi: ['In der Mitte geht es hoch hinaus. Die anderen Strahlen machen lieber einen Bogen.'],
+    fakt: 'In einem Park in Zgorzelec steht ein großer, runder Springbrunnen aus Beton.',
   },
   'Amman': {
     mega: ['Marhaba, Amman!', 'Hallo, Nymphäum von Philadelphia!'],
@@ -598,7 +598,7 @@ export const ECHT = {
   'Anaheim': {
     mega: ['Licht an in Anaheim!', 'Hallo, Farben der Lagune!'],
     chat: ['Die Farben wandern von Düse zu Düse 🌈'],
-    omi: ['Zwei bunte Reihen, die sich wie Wellen heben und senken. Ein kleines Wasserballett.'],
+    omi: ['Hinten große Bögen, vorn kleine Hüpfer. Das ist Wasserballett mit bunten Lampen.'],
     fakt: 'Vorbild ist die Wassershow World of Color im Freizeitpark in Anaheim.',
   },
   'Arles': {
