@@ -294,6 +294,25 @@ Die Stücke stehen in `src/world/kit/ortsstuecke-suedwest.js`, ihre Sätze in `s
 | Die Selfiestange in der Zweizimmerwohnung in Offenbach | Während Adam in Offenbach die lange Selfiestange zusammensteckte, beruhigte er alle: Zehnmal habe er sie getestet, „in der Zwei-Zimmer-Wohnung mit 2,20 Meter Decke“. Wie das ausgesehen haben könnte, zeigt die kleine Wohnung mit dem Loch in der Decke. | [Offenbach, 2:09](https://youtu.be/it7nHO_a7oI?t=129) |
 | Die Postkarte voller Centmarken in Regensburg | Aus Spaß ließ Adam am Automaten lauter Briefmarken zu einem Cent drucken und fragte dann, ob jemand zufällig hundert davon braucht. Auf dieser Postkarte kleben sie fast alle, für den Gruß bleibt eine Ecke. | [Regensburg, 2:29](https://youtu.be/Y5QNyLM1Gxg?t=149) |
 
+## Fundstücke am Platz in Orten, an denen Adam nur kurz war
+
+Die Stücke stehen in `src/world/kit/ortsstuecke-kleinorte.js`, ihre Sätze in `src/data-andenken-kleinorte.js`. Alle 19 mit ihrer Stelle stehen in [plan/fundstuecke/kleinorte.md](plan/fundstuecke/kleinorte.md).
+
+| Fundstück | Was dahintersteckt | Beleg |
+|---|---|---|
+| Die hundert Centmarken in Baden-Baden | Einen Euro einwerfen und lauter Briefmarken zu einem Cent verlangen: Der Automat in Baden-Baden „druckt brav 100“. Auf dem Platz läuft das Band noch immer aus dem Schlitz. | [Baden-Baden, 11:34](https://youtu.be/ebEfzu1IA5U?t=694) |
+| Die Pinguine vor der Tafel in Chemnitz | Der Umriss von Chemnitz sieht aus wie der Umriss der Antarktis, „fast eins zu eins“. Ein Pinguin legt an der Tafel beide übereinander, der kleine passt auf. | [Chemnitz, 1:35](https://youtu.be/nLK-0cZH8kM?t=95) |
+| Das Maissofa in Lampertheim | Im Maisbad lag es sich so gut, dass Adam es gleich als Ersatz für eine „Sitzcouch“ empfahl. Hier steht so ein Sofa, bis zum Rand gefüllt. | [Lampertheim, 0:41](https://youtu.be/4karUU6gOUI?t=41) |
+| Die gelbe Tüte in Timmendorf | Bei der Tombola interessierte Adam nur eins: „was ist denn nun eigentlich in dieser gelben Tüte“? Die Möwe auf dem Rand weiß es vermutlich. | [Timmendorfer Strand, 17:59](https://youtu.be/wgC-bHSNANk?t=1079) |
+| Das fliegende Taxi in Großarl | Kurz vor dem Gleitschirmflug rief Adam: „Taxi, ich brauche ein Taxi“. Dieses hat einen gelben Schirm mit Karoband und ein Schild auf dem Dach. | [Großarl, 3:39](https://youtu.be/Bo4WxVjRkkI?t=219) |
+| Die Handtasche für 28 Euro in Mailand | Im Schaufenster stand 2380 €. Wenn man zwei Ziffern weglässt, sind es „genau 28 Euro“. Am Schild auf dem Platz hat das jemand mit dem Rotstift erledigt. | [Mailand, 8:34](https://youtu.be/7Eh9VfC5Y2c?t=514) |
+| Das Elektrorad in Newport Beach | „Oh Gott, ich hab vergessen loszulassen“, rief Adam, als das Rad mit ihm davonfuhr. Dieses hier steigt gerade auf die Düne. | [Newport Beach, 9:32](https://youtu.be/8JEVx0MEb7U?t=572) |
+| Die Klorolle in Not in Vilnius | Den Code für die Toilette gab es nur auf dem Kassenzettel, und das Bestellgerät machte gerade ein Update. Die Klorolle davor hält noch durch. | [Vilnius, 1:01](https://youtu.be/qfwLwNfQiis?t=61) |
+| Der Kilometerstein in Mogendorf | Am 6. Februar 2021 bestimmten die Zuschauer das Ziel im Navi. Nach 723 Kilometern war in Mogendorf Schluss. Deshalb macht die Strecke vor dem Stein so viele Schleifen, und der Wagen schläft an der Ladesäule. | [06.02.2021 Tesla-Navi ferngesteuert](https://skylinetv.live/wiki/index.php?title=06.02.2021_Tesla-Navi_ferngesteuert) |
+| Der Staubsauger an der Ladesäule in Bad Soden-Salmünster | „Ich kann staubsaugen an der Ladesäule“, freute sich Adam. Der kleine rote Staubsauger hängt am Kabel und kümmert sich um das Popcorn. | [Bad Soden-Salmünster, 0:48](https://youtu.be/AtFxou5CdVY?t=48) |
+| Der halb gestrichene Dino in Veitsbronn | Für den Film in Veitsbronn sollte noch ein Dinosaurier ins Bild. Grün? Nein, „lieber rot. Gefährlich.“ Die eine Hälfte ist schon fertig. | [Veitsbronn, 2:50](https://youtu.be/002MtQmZ-yI?t=170) |
+| Das Schneckenrennen in Salzburg | Auf der Autorennbahn ging es Adam gemütlich an, und es hieß: „Adam ist spazieren gefahren“. Die Schnecke hat ihn gerade überholt. | [Salzburg, 5:27](https://youtu.be/io-wpwIsVnQ?t=327) |
+
 ## Die SkylineTV-LIVE-Stadt
 
 Am 29.03.2018 war Adam mit dem Stream im Miniatur Wunderland in Hamburg und malte sich seine eigene Modellstadt aus: „Ich würde so eine SkylineTV-LIVE-Stadt bauen mit ganz vielen Brunnen, Papphaufen, Straßen, die sind dann benannt nach den einzelnen Zuschauern“ ([Hamburg, 4:38:55](https://youtu.be/s-PawEX72hw?t=16735)). Im Spiel gibt es sie, neben der Speicherstadt. Der Lageplan steht in `src/world/kit/modellstadt-plan.js`, die Chatzeilen dazu in `src/data-modellstadt.js`.
