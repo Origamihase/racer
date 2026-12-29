@@ -87,6 +87,7 @@ export class Akku {
     this.hadPlan = false;
     this.low = { lvl: 0, t: 0 };
     this.hint = false;
+    this.wartet = false;
     this.hintT = 0;
     this.amRand = false;
     // der Park, den OMI zuletzt als zu weit gestrichen hat (journeyBattery); nach dem Laden wieder keiner
@@ -101,6 +102,13 @@ export class Akku {
     this.keep = null;
   }
 
+  // Die Freigabe in xxlStep kann noch im selben Bild nach offerHint kommen.
+  warteHinweisAus() {
+    if (!this.wartet) return;
+    this.wartet = this.hint = this.amRand = false;
+    this.g.ui.dropKey('ladenHier');
+  }
+
   /**
    * Laden ohne Plan: steht (oder kriecht) der Wagen neben einer Ladesäule oder Bucht, bietet es der Rand oben an –
    * Aktionstaste, auf dem Handy der Knopf „Jetzt laden“ (Besitzer, 21.11.2026: „Es sollte ein manuelles Triggern des Ladens
@@ -112,6 +120,17 @@ export class Akku {
     // (wo der Stopp von selbst beginnt, sobald der Wagen steht – am geplanten Ladeplatz –, gibt es nichts zu drücken.
     // Code-Audit 11 R69-A13, 23.12.2026: „🔌 Ladesäule: Jetzt laden mit Taste E“ stand in den letzten Metern vor jedem
     // geplanten Stopp am Rand, eine Sekunde später lud der Wagen)
+    if (o?.wartet) {
+      if (!this.wartet || g.t - this.hintT >= 2.5) {
+        this.hintT = g.t;
+        const taste = g.touchUI ? 'Abbrechen' : 'Abbrechen mit ' + hinweisTaste('ladeabbruch', g.device);
+        g.ui.dropKey('ladestopp');
+        g.ui.toast('🔌 Warte auf freie Fahrt · ' + taste, 'info', 'ladenHier', null, FRIST.antwort);
+      }
+      this.hint = this.amRand = this.wartet = true;
+      return;
+    }
+    this.warteHinweisAus();
     const here = !!o && !o.selbst;
     if (here && (!this.hint || g.t - this.hintT >= WAY.remind)) {
       if (!this.hint && o.post >= 0) g.oha?.merke('laden', () => this.hint);
@@ -458,12 +477,14 @@ export class Akku {
    * gibt es nichts zu laden (dann plant L den nächsten Stopp).
    */
   chargeHere() {
-    if (!this.chargeOffer(true)) return false;
+    const o = this.chargeOffer(true);
+    if (!o) return false;
+    if (!!o.wartet !== this.wartet) return true;
     this.g.ui.dropKey('ladenHier');
     const e = this.g.world.charge(this.g.player.speed);
     this.amRand = !e;
     if (e) this.start(e);
-    else this.g.ui.toast('🔌 Hier laden: neben der Säule anhalten', 'info', 'ladenHier', null, FRIST.antwort);
+    else if (!o.wartet && !this.chargeOffer()?.wartet) this.g.ui.toast('🔌 Hier laden: neben der Säule anhalten', 'info', 'ladenHier', null, FRIST.antwort);
     return true;
   }
 
@@ -556,6 +577,7 @@ export class Akku {
    */
   start(e) {
     if (this.charging) return;
+    this.warteHinweisAus();
     const p = this.g.player;
     const plan = stopPlan(e.sec, p.s, p.x);
     const post = e.post ?? -1;

@@ -287,6 +287,8 @@ export class Arrival {
     this.stopOut = { s: 0, sec: null, place: -1, park: -1, post: -1 };
     this.hold = false; // true: nach dem Halt stehen bleiben, bis release() (z. B. während der Brunnen-Szene)
     this.held = null;
+    this.vorlaufFrei = null; // Verkehr in der eigenen Spur (scenes/stop.js)
+    this.wartet = null; // Wunsch an einer Ortssäule, noch ohne Halt und ohne Buchung
     this.stillT = null; // seit wann (Spielzeit) der Wagen in der Zone einer Ladesäule steht
     this.fensterOut = { a: 0, b: 0, pass: 0, x0: 0, x1: 0 };
     this.abstandOut = { d: 0, place: -1, park: -1, post: -1, lane: false };
@@ -295,6 +297,7 @@ export class Arrival {
     this.pending = null;
     this.held = null;
     this.stillT = null;
+    this.wartet = null;
   }
   /** Gehaltenen Wagen weiterfahren lassen. */
   release() {
@@ -349,6 +352,11 @@ export class Arrival {
       if (e.type === 'post') this.pending = { s: e.sec.postS + PARK_STOP_AFTER, sec: e.sec, place: -1, park: -1, post: e.place, square: null };
     }
     const p = this.pending;
+    if (this.wartet) {
+      // Weiterfahren oder Zurücksetzen beendet das Warten. Den Wagen selbst nie festhalten.
+      if (!p && Math.abs(speed) < 0.15 && this.chargeSpot(trip, speed)?.wartet) return this.chargeAt(trip, this.wartet);
+      this.abbrechen(trip);
+    }
     if (!p) return this.atPost(trip, speed, t);
     const f = this.fenster(p);
     if (speed < 0.15 && trip.section === p.sec && trip.s >= f.a && trip.s <= f.b && trip.x >= f.x0 && trip.x <= f.x1) {
@@ -414,7 +422,7 @@ export class Arrival {
    * ihrer Zone (in der eigenen Spur neben der Bucht bis kurz hinter den Haltepunkt), beginnt der Ladestopp – einmal je Durchfahrt
    * (sec.charged); der Wagen setzt von hier in die Bucht (charge.js stopPlan rollt ihn dafür erst vor bis an den
    * Haltepunkt). Ohne Plan nie von selbst: Wer dort nur hält (zum Winken, für einen Mitleidskauf, für den
-   * Gegenverkehr), entscheidet mit L (charge). Ampeln und Verkehr in der eigenen Spur gibt es in den Orten nicht.
+   * Gegenverkehr), entscheidet mit L (charge). Ist der Weg zum Haltepunkt belegt, wartet chargeAt auf freie Fahrt.
    */
   atPost(trip, speed, t) {
     const c = trip.section;
@@ -460,6 +468,7 @@ export class Arrival {
     const stand = fast ? u + 0.3 + (speed * speed) / (2 * BRAKE_PLAN) : u;
     if (stand < mid - Z.back || stand > halt + Z.ahead) return null;
     const P = this.pending;
+    if (this.wartet?.sec === c) return { ...this.wartet, wartet: true, selbst: false };
     const selbst = !!vonSelbst(trip, c) || !!(P && (P.park >= 0 || P.post >= 0));
     return park ? { sec: c, park: c.park, post: -1, name: PARKS[c.park].name, selbst } : { sec: c, park: -1, post: c.place, name: postName(c.place), selbst };
   }
@@ -472,14 +481,32 @@ export class Arrival {
   charge(trip, speed) {
     const o = this.chargeSpot(trip, speed, true);
     if (!o) return null;
+    if (o.wartet) {
+      this.abbrechen(trip);
+      return null;
+    }
     if (speed < 0.15) return this.chargeAt(trip, o);
     this.pending = { s: trip.s + 0.3 + (speed * speed) / (2 * BRAKE_PLAN), sec: o.sec, place: -1, park: o.park, post: o.post, square: null };
     return null;
   }
 
+  /** Nur die aktuelle Säule abwählen. Ein zuvor geplantes anderes Ziel bleibt bestehen. */
+  abbrechen(trip) {
+    if (trip.post === this.wartet.post) trip.setPost(-1);
+    this.wartet = null;
+    this.stillT = null;
+  }
+
   /** Der Ladestopp am Platz o beginnt hier: einmal je Durchfahrt, ein anderswo geplanter Stopp ist damit erledigt. */
   chargeAt(trip, o) {
     const c = o.sec;
+    if (o.post >= 0 && this.vorlaufFrei && !this.vorlaufFrei(c)) {
+      this.pending = null;
+      this.stillT = null;
+      this.wartet = o;
+      return null;
+    }
+    this.wartet = null;
     this.pending = null;
     this.stillT = null;
     c.charged = true;

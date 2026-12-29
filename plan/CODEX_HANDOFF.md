@@ -147,6 +147,20 @@ Die erweiterte Prüfung `bakenabstand` meldete auf 9bae117c beim selbständigen 
 - An einer Kuppel wechselt die Neigung für die Schneedecke jetzt stetig zwischen den Profilringen. Die Knicke anderer Dächer bleiben erhalten. Die Augsburger Zirbelnuss ist Schmuck und blieb unverändert.
 - `steine` misst 47 Fälle am fertigen Haus, am Brunnen und am Silo. Zuvor schlugen 41 fehl. `laub` prüft den Übergang zwischen zwei verschieden steilen Dreiecken an derselben Kante. [Beide Bildpaare](https://github.com/Origamihase/racer/tree/37eb62d813c9208216a5794e99436691ee8b8668/turmhauben) zeigen die Änderung. Ohne Schnee blieben die Bilder bytegleich. Die Farbe der Brandwände bleibt bei #532. Waagerechte Flachdächer bleiben zurückgestellt.
 
+## Vor der Ladesäule warten (#541)
+
+Bei einem frühen Halt an der Ortssäule konnte Mini Adam beim automatischen Vorziehen den Vordermann treffen.
+Vor dem Start der Szene prüft der Verkehr den Weg bis zur späteren Wagenfront und 50 cm Abstand.
+Reicht die Lücke noch nicht, bleibt der Wunsch offen. Erst die Freigabe startet das Manöver.
+Bis dahin kann man abbrechen oder wegfahren. Ein inzwischen gewähltes anderes Ladeziel bleibt gespeichert.
+Der Hinweis verschwindet auch dann sofort, wenn die Freigabe erst nach der Eingabe im selben Bild kommt.
+Beim Wechsel nach R gilt weiter die Prüfung des Rückwegs.
+
+`ladevorlauf` prüft 69 Abläufe einschließlich der schrägen Lkw-Ecke und eines Tastendrucks im letzten Wartebild.
+Die Freigabe an der 60-cm-Grenze wird in Wolfsburg mit dem tatsächlich geplanten Vorrollweg verglichen.
+Für `ladeabstand` in Hanau fährt der Lkw aus dem Weg, während der Hintermann im Spiel bleibt.
+Bei Änderungen der Bildreihenfolge zusätzlich `aktion` prüfen, insbesondere die gemeinsame Taste zum Laden und Abbrechen.
+
 ## Lauf 50 · Dachschnee, Markierungen, BrunnenTV und Auffahrt
 
 [Aufteilung](https://github.com/Origamihase/racer/issues/541#issuecomment-8143130902) auf dem Stand von #570. Die Lücke in Chicago gehört weiter zu Ed Debbie’s. Die getrennten Versuche zum Spurwechsel am Baustellenende und zum Warnblinker am Stauende bleiben im Labor.
