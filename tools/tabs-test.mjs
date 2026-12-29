@@ -34,7 +34,7 @@ import { fileURLToPath } from 'node:url';
 import { mulberry32 } from '../src/util.js';
 import { Tabs, TAB_LOCK } from '../src/main/tabs.js';
 import { speicherFehlt } from '../src/ui/speicherhinweis.js';
-import { loadSave, resetSave, refundMegafon, settlePending, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN, countEpisode } from '../src/save.js';
+import { loadSave, resetSave, refundMegafon, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN, countEpisode } from '../src/save.js';
 import { upcomingStart } from '../src/game/starts.js';
 import { STAMM } from '../src/data.js';
 import { stempelStream } from '../src/game/gedaechtnis.js';
@@ -1838,10 +1838,11 @@ for (const locks of ['halten', null]) {
           wait: () => new Promise(() => {}),
           hooks: { open: nie('open'), interim: nie('interim'), settings: nie('settings'), endHere: nie('endHere'), booked: nie('booked') },
         });
-        // wie main.js: buchen, was liegen blieb; schreiben; der Startort
-        const recovered = tabs.recover();
-        if (recovered) tabs.write();
-        tabs.write(() => (save.startNext = 'Hanau'));
+        // wie main.js: in einem Schreibvorgang buchen, was liegen blieb, und der Startort
+        tabs.write(() => {
+          tabs.recover();
+          save.startNext = 'Hanau';
+        });
       } catch (e) {
         fehler = e;
       }
@@ -1861,7 +1862,7 @@ for (const locks of ['halten', null]) {
   const teil = /^const save = loadSave\(\);$[\s\S]*?^(?:let )?settings = save\.settings;$/m.exec(quelle);
   ok(!!teil && teil[0].includes('new Tabs(') && teil[0].includes('upcomingStart(save)'), 'Der Startabschnitt von main.js (loadSave bis settings) ist nicht zu finden');
   const start = new Function(
-    'loadSave', 'Tabs', 'refundMegafon', 'upcomingStart', 'speicherAnzeige', 'IS_TOUCH', 'emojisErsetzen', 'document',
+    'loadSave', 'Tabs', 'refundMegafon', 'upcomingStart', 'speicherAnzeige', 'IS_TOUCH', 'emojisErsetzen', 'document', 'streamOpen', 'menus',
     `${teil ? teil[0] : ''}\nreturn { save, settings, tabs, startId };`,
   );
   const zwischen = { money: 2737.77, distance: 5500, peakViewers: 40, naviReached: 1, crashes: 0, tab: 'vor', at: 1, since: 1, gone: true, lk: 1 };
@@ -1869,9 +1870,13 @@ for (const locks of ['halten', null]) {
   const alt = stand({ wallet: 100, settings: { ...DEFAULT_SAVE.settings, volume: 0.2 } });
   const fertig = stand({ wallet: 2837.77, n: 4, vv: { x: 4 }, visits: { Hanau: 1, Fulda: 3 }, settings: { ...DEFAULT_SAVE.settings, volume: 0.7 } });
   const offen = { ...alt, n: 4, vv: { x: 4 }, pending: zwischen, settings: fertig.settings };
+  // (wer das Megafon noch als Kauf im Spielstand hat, bekommt seinen Preis zurück, auch wenn dieser Stand erst jetzt kommt)
+  const megafon = { ...fertig, wallet: 2387.77, upgrades: { ...fertig.upgrades, megafon: 1 } };
   const WIRFT = Symbol('SecurityError');
   const echt = globalThis.localStorage;
-  for (const [was, neu] of [['fertig gebucht', fertig], ['mit offenem Zwischenstand', offen]]) {
+  // die Sperre jener Seite ist frei: Wer sich anstellt, bekommt sie gleich (null: keine Web Locks, kaputt: verweigert)
+  const FREI = { request: (name, a, b) => Promise.resolve().then(() => (typeof a === 'function' ? a : b)({ name })) };
+  for (const [sperre, locks] of [['ohne Web Locks', null], ['Sperre frei', FREI], ['Sperren verweigert', VERWEIGERT]]) for (const [was, neu] of [['fertig gebucht', fertig], ['mit offenem Zwischenstand', offen], ['mit gekauftem Megafon', megafon]]) {
     const A = JSON.stringify(alt);
     const B = JSON.stringify(neu);
     // was die ersten Lesevorgänge liefern, danach immer B oder was der Start selbst geschrieben hat
@@ -1892,13 +1897,21 @@ for (const locks of ['halten', null]) {
         },
         removeItem: () => {},
       };
-      const fall = `Laden, ein anderer Tab schreibt (${was}, ${wann})`;
+      const fall = `Laden, ein anderer Tab schreibt (${was}, ${wann}, ${sperre})`;
       try {
-        const seite = start(loadSave, Tabs, refundMegafon, upcomingStart, () => {}, false, () => {}, { getElementById: () => null });
+        const MitSperre = class extends Tabs {
+          constructor(save, o) {
+            super(save, { ...o, locks, wait: tick });
+          }
+        };
+        const seite = start(loadSave, MitSperre, refundMegafon, upcomingStart, () => {}, false, () => {}, { getElementById: () => null }, () => false, { refresh: () => {} });
+        for (let t = 0; t < 4; t++) await tick();
+        // der Titel zeigt den Spielstand dieser Seite: Die Buchung und die Erstattung stehen schon beim ersten Mal da
+        ok(seite.save.wallet === 2837.77 && !seite.save.pending, `${fall}: Der Titel zeigt ${seite.save.wallet} €${seite.save.pending ? ' und bucht den Zwischenstand nicht' : ''} statt 2837,77 €`);
+        if (neu === offen) ok(seite.save.streamNote && seite.save.streamNote.money === zwischen.money, `${fall}: Der Titel sagt nicht, was der Stream gebracht hat`);
+        if (neu === megafon) ok(seite.save.megafonNote === 450 && !('megafon' in seite.save.upgrades), `${fall}: Das Megafon ist nicht erstattet`);
         const da = loadSave();
-        // (steht der Zwischenstand noch offen, bucht ihn der nächste Tab, der ihn sieht)
-        settlePending(da);
-        ok(da.wallet === 2837.77, `${fall}: Am Ende stehen ${da.wallet} € im Guthaben statt 2837,77 €`);
+        ok(!da.pending && da.wallet === 2837.77, `${fall}: Am Ende stehen ${da.wallet} € im Guthaben statt 2837,77 €`);
         ok(da.visits.Fulda === neu.visits.Fulda, `${fall}: Fulda hat ${da.visits.Fulda} Besuche statt ${neu.visits.Fulda}`);
         ok(seite.settings === seite.save.settings && seite.settings.volume === 0.7 && da.settings.volume === 0.7, `${fall}: Es gelten nicht die Einstellungen des neuen Stands`);
         ok(da.startNext === seite.startId, `${fall}: Der gezogene Startort steht nicht im Speicher`);
@@ -1931,7 +1944,7 @@ for (const locks of ['halten', null]) {
   for (const rel of files) for (const m of schreiber(rel, readFileSync(join(SRC, rel), 'utf8'))) ok(false, m);
   ok(files.length > 50 && files.includes('main.js') && files.includes('main/tabs.js'), `Die Dateien des Spiels nicht gefunden (${files.length})`);
   // Gegenprobe: so schrieb main.js vorher (und ein Kommentar zählt nicht)
-  ok(schreiber('main.js', "import { loadSave, storeSave } from './save.js';\nif (megafonBack || recovered) storeSave(save);").length === 1, 'Die Prüfung findet storeSave in main.js nicht');
+  ok(schreiber('main.js', "import { loadSave, storeSave } from './save.js';\nif (recovered) storeSave(save);").length === 1, 'Die Prüfung findet storeSave in main.js nicht');
   ok(schreiber('scenes/tv.js', "// storeSave(save) schrieb hier\nm.tabs.write();").length === 0, 'Die Prüfung hält einen Kommentar für einen Schreibvorgang');
   ok(schreiber('ui/x.js', "localStorage.setItem(SAVE_KEY, json);").length === 1, 'Die Prüfung findet localStorage.setItem(SAVE_KEY) nicht');
   // (zweite Durchsicht, 17.12.2026) Wer zurücksetzt, gibt den Stand davor mit: Seine Zeit kommt in gone, und ein Stand

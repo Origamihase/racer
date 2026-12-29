@@ -124,19 +124,21 @@ const tabs = new Tabs(save, {
     booked: () => menus.refresh('title'),
   },
 });
-// Das Megafon gehört jetzt zur Ausstattung: Wer es gekauft hatte, bekommt den Preis einmal zurück (save.js); der Titel
-// sagt es bis zum ersten Besuch im Shop (save.megafonNote), der Shop dann in dieser Sitzung (shopRefund)
-const megafonBack = refundMegafon(save);
-// Endete die Seite zuletzt mitten im Stream (Tab zu, neu geladen, Absturz, Handy-Akku), bucht der Start ihn: Der Titel
-// sagt bis zur nächsten Fahrt, was er gebracht hat (save.streamNote)
-// (… aber nicht, solange er in einem anderen Tab noch läuft: Den bucht jener Tab selbst – main/tabs.js)
 // (jeder Schreibvorgang geht durch tabs: Er liest vorher neu, wenn ein anderer Tab seither geschrieben hat, und führt
-// zusammen – main/tabs.js write)
-const recovered = tabs.recover();
-if (megafonBack || recovered) tabs.write();
-// Startort des nächsten Streams (game/starts.js): zufällig gezogen, nie der vom letzten Mal, oder auf der Karte gewählt;
-// im Titel wartet der Wagen schon dort
-let startId = tabs.write(() => upcomingStart(save));
+// zusammen – main/tabs.js write. Der erste steht für alles, was der Start am Spielstand ändert: So gilt es auch für einen
+// Stand, der erst in diesem Augenblick eintrifft, #540)
+let startId = tabs.write(() => {
+  // Das Megafon gehört jetzt zur Ausstattung: Wer es gekauft hatte, bekommt den Preis einmal zurück (save.js); der Titel
+  // sagt es bis zum ersten Besuch im Shop (save.megafonNote), der Shop dann in dieser Sitzung (shopRefund)
+  refundMegafon(save);
+  // Endete die Seite zuletzt mitten im Stream (Tab zu, neu geladen, Absturz, Handy-Akku), bucht der Start ihn: Der Titel
+  // sagt bis zur nächsten Fahrt, was er gebracht hat (save.streamNote)
+  // (… aber nicht, solange er in einem anderen Tab noch läuft: Den bucht jener Tab selbst – main/tabs.js)
+  tabs.recover();
+  // Startort des nächsten Streams (game/starts.js): zufällig gezogen, nie der vom letzten Mal, oder auf der Karte gewählt;
+  // im Titel wartet der Wagen schon dort
+  return upcomingStart(save);
+});
 settings = save.settings;
 let shopRefund = 0;
 let mapHudT = 0; // die Navi-Zeile des HUD folgt der Fahrt viermal je Sekunde
