@@ -15,6 +15,8 @@ const { townPlan } = await import('../src/world/xxl/towns.js');
 const { LANDMARK_DIMS } = await import('../src/world/kit/landmark-dims.js');
 const bauwerke = await import('../src/world/kit/ortsbild-bauwerke.js');
 const kirchen = await import('../src/world/kit/ortsbild-kirchen.js');
+const gross = await import('../src/world/kit/ortsbild-grossstadt.js');
+const { arch } = await import('../src/world/kit/haus-bau.js');
 const city = createCityKit(W);
 
 function form(name, fern) {
@@ -103,6 +105,13 @@ const UMRISSE = {
   // Von Norden: links die Apsis, je zwei Türme an Chor und Westbau, dazwischen Himmel über dem Langhaus. Die Kuppel der Vierung
   // ist aus Kupfer, die über dem Westbau aus Stein, und der Westbau trägt gelbe und rote Lagen
   Speyer: { teil: kirchen.domSpeyer, hoch: 32.4, da: [[-14.6, 25], [-14.6, 30], [12.95, 24], [12.95, 27.8], [-8.85, 16.5], [-8.85, 22.5], [-20.7, 5], [3, 14.5], [18.1, 14], [18.1, 20.3]], frei: [[3, 17], [8.5, 20], [-11.9, 22], [-17.4, 18], [-21.4, 11], [15.3, 21], [21.4, 17]], farben: [[-14.6, 29, 'graugruen'], [12.95, 27, 'graugruen'], [-8.85, 21, 'graugruen'], [3, 14.5, 'graugruen'], [18.1, 20.3, 'sandgelb'], [-14.6, 12.7, 'sandrot'], [-8.1, 5.9, 'sandrot'], [16.3, 5.5, 'sandgelb']], nah: [[16.3, 6.05, 'sandrot']] },
+  // Links der hohe Turm mit Uhr und Glockenspiel, rechts der Schaugiebel zwischen zwei dunklen Türmchen, ganz links der Eckturm.
+  // Rechts vom Turm liegt der First weit darunter
+  München: { teil: gross.rathausMuenchen, hoch: 39.4, da: [[-10.75, 37], [-10.75, 31.5], [-10.75, 27], [-12.5, 23], [-9, 23], [-13.1, 17], [-8.4, 17], [-22.1, 16.5], [-0.2, 14.3], [3, 13.3], [11.55, 15.5], [7.35, 15], [15.75, 15], [23.05, 13.5]], frei: [[-13.4, 24], [-8.1, 24], [-12.7, 31], [-8.8, 31], [-19, 15.5], [3, 15.5], [9.5, 17], [13.6, 17], [19, 15.5]], farben: [[-10.75, 12.65, 'graugruen'], [-10.7, 23.8, 'blau'], [2.6, 7.35, 'beige'], [19.5, 9.3, 'sandrot'], [3.7, 9.3, 'sandrot'], [-19.4, 9.3, 'beige'], [7.35, 14, 'schwarz'], [13.2, 12.4, 'sandgelb']] },
+  // Staffelgiebel mit dem schlanken Türmchen und der grünen Haube, davor der rote Michaelschor mit Uhr und Kaiser über der Vorhalle
+  Nürnberg: { teil: gross.frauenkircheNuernberg, hoch: 39.8, da: [[0, 37.2], [0, 35], [1.4, 31.5], [-1.4, 31.5], [5.5, 21.5], [-5.5, 21.5], [9.9, 18.3], [-9.9, 18.3], [12.4, 8], [-12.4, 8], [6.35, 12]], frei: [[2.4, 34], [-2.4, 34], [6.7, 25], [-6.7, 25], [10.9, 20.5], [-10.9, 20.5], [13.2, 13.5], [-13.2, 13.5]], farben: [[0.3, 37.2, 'graugruen'], [2.6, 20.6, 'weinrot'], [0.75, 22.8, 'blaugrau'], [0, 19.95, 'gelb'], [6.35, 12, 'rot'], [9.8, 15.5, 'beige'], [0.1, 13, 'blaugrau']] },
+  // Der Block kragt oben am weitesten aus, darunter die Glaswand mit schrägen Kanten, daneben je zwei weiße Stützen und die flachen Anbauten
+  Leipzig: { teil: gross.gewandhausLeipzig, hoch: 19.2, da: [[0.5, 18], [-17, 16], [17, 16], [-17.9, 12], [17.9, 12], [16.6, 6], [-16.6, 6], [21, 5.5], [-21, 5.5]], frei: [[-19, 12], [19, 12], [22.5, 7.5], [-22.5, 7.5], [-18.4, 18], [18.4, 18]], farben: [[0.5, 16, 'sandgelb'], [16.7, 6, 'beige'], [-16.7, 6, 'beige'], [16.1, 1.2, 'rot'], [2.46, 5, 'braun'], [0.5, 12.8, 'beige'], [2.46, 16, 'beige']] },
 };
 /** Farbtöne der Bauwerke, gemessen an der Farbe der Ecken (linear, 0 bis 1). */
 const TON = {
@@ -111,12 +120,15 @@ const TON = {
   grau: c => Math.max(...c) < 1.3 * Math.min(...c) && Math.min(...c) > 0.15 && Math.max(...c) < 0.6,
   beige: ([r, g, b]) => r > g && g > b && r < 2.5 * b && r > 0.2,
   rot: ([r, g, b]) => r > 2.5 * g && r > 3 * b,
+  weinrot: ([r, g, b]) => r > 2.2 * g && r < 3.2 * g && g > 1.1 * b,
   sandrot: ([r, g, b]) => r > 1.75 * g && r < 2.6 * g && g > 1.2 * b,
   sandgelb: ([r, g, b]) => r > 1.2 * g && r < 1.75 * g && g > 1.2 * b,
   gelb: ([r, g, b]) => r > g && g > 3 * b && r < 3 * g,
   gruen: ([r, g, b]) => g > 3 * r && g > b,
   graugruen: ([r, g, b]) => g > 1.3 * r && g < 3 * r && g > b,
   blau: ([r, g, b]) => b > 2 * g && b > 3 * r,
+  blaugrau: ([r, g, b]) => b > 1.2 * r && g > 1.1 * r && b < 2 * g,
+  braun: ([r, g, b]) => r > g && g > b && r < 0.2,
 };
 
 /** Dreiecke des Bauwerks in der Ansicht: je drei Ecken [quer, hoch, nach vorn] und die Farbe. */
@@ -140,6 +152,19 @@ function vorn([a, b, c], x, y) {
   const f = links(a, b, ...c);
   const teile = [links(b, c, x, y), links(c, a, x, y), links(a, b, x, y)];
   return Math.abs(f) > 1e-6 && teile.every(t => t * f > 0) ? (teile[0] * a[2] + teile[1] * b[2] + teile[2] * c[2]) / f : null;
+}
+
+// Ein Spitzbogen hat seine Spitze genau über der Mitte und ist links wie rechts gleich. Bis zum 29.12.2026 saß die höchste
+// Ecke daneben, der Bogen war schief und zu niedrig
+for (const [w, h] of [[1.4, 2.6], [0.5, 1.15], [3, 5.7], [4, 2.2], [2, 1.2]]) {
+  for (const n of [3, 4, 5, 6, 8]) {
+    const rand = arch(7, w, 2, h, n, true);
+    const wo = `Spitzbogen ${w} × ${h}, ${n} Teile`;
+    const spitze = rand.filter(([, y]) => y > 2 + h - 1e-9);
+    assert.ok(spitze.length === 1 && Math.abs(spitze[0][0] - 7) < 1e-9 && Math.abs(spitze[0][1] - 2 - h) < 1e-9, wo + ': Die Spitze sitzt nicht über der Mitte oder nicht auf der Höhe');
+    assert.ok(rand.every(([x, y]) => rand.some(([u, v]) => Math.abs(u + x - 14) < 1e-9 && Math.abs(v - y) < 1e-9)), wo + ': links und rechts sind verschieden');
+    assert.ok(rand.every(([x, y]) => Math.abs(x - 7) < w / 2 + 1e-9 && y > 2 - 1e-9), wo + ': ragt über die Öffnung hinaus');
+  }
 }
 
 for (const [ort, soll] of Object.entries(UMRISSE)) {
