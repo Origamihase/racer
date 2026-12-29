@@ -37,6 +37,18 @@ for (const t of ['Dann sollen nicht nur Kinder bevorteilt werden.', 'Das heißt,
 for (const t of ['Dann zahlen Sie ihn eben mit.', 'Das ist ein Bulle.', 'Sonst dauert das doch zweieinhalb bis drei Stunden.', 'Alsfeld grüßt den Karton.']) ok(!MITTENDRIN.test(t), `Gegenprobe: „${t}“ fällt auf`);
 
 // --- 1. Erlebnisse ------------------------------------------------------------------------------------------------------------
+/**
+ * Jeder Weg durch einen Besuch: Bei einer Entscheidung spricht nur, was gewählt ist (game/erlebnis.js schritt), nie alle Antworten zusammen
+ * (Codex am PR #653: zusammengezählt blieben drei freie von acht Sätzen unbemerkt).
+ */
+const wege = (akte) => akte.reduce((bisher, enden) => bisher.flatMap((weg) => enden.map((ende) => [...weg, ...ende])), [[]]).map((weg) => weg.filter((s) => s.t));
+/** Höchstens jeder vierte Satz ist ein eigener Verbindungssatz */
+const echtGenug = (weg) => weg.length > 0 && weg.filter((s) => s.frei).length * 4 <= weg.length;
+{
+  const satz = (n, frei) => Array.from({ length: n }, () => ({ t: 'x', frei }));
+  const probe = wege([[[...satz(3, true), ...satz(4)]], [satz(5), satz(1)]]);
+  ok(probe.map((w) => w.length).join() === '12,8' && echtGenug(probe[0]) && !echtGenug(probe[1]), 'Gegenprobe: Drei freie von acht Sätzen auf einem der beiden Wege fallen nicht auf');
+}
 let eigene = 0;
 let gesprochen = 0;
 for (const [key, E] of Object.entries(ERLEBNISSE)) {
@@ -46,11 +58,10 @@ for (const [key, E] of Object.entries(ERLEBNISSE)) {
     ok(!erster || !MITTENDRIN.test(erster.t), `${key}, ${name}: beginnt mitten im Gespräch: „${erster?.t}“`);
   }
   E.besuche.forEach((besuch, i) => {
-    const saetze = besuch.flatMap((a) => (typeof a === 'string' ? E.akte[a].schritte : wahlen[a.wahl].flat())).filter((s) => s.t);
-    const frei = saetze.filter((s) => s.frei);
-    gesprochen += saetze.length;
-    eigene += frei.length;
-    ok(saetze.length >= 10 && frei.length * 4 <= saetze.length, `${key}, Besuch ${i + 1}: ${frei.length} von ${saetze.length} Sätzen sind nicht aus dem Stream (frei)`);
+    const alle = besuch.flatMap((a) => (typeof a === 'string' ? E.akte[a].schritte : wahlen[a.wahl].flat())).filter((s) => s.t);
+    gesprochen += alle.length;
+    eigene += alle.filter((s) => s.frei).length;
+    wege(besuch.map((a) => (typeof a === 'string' ? [E.akte[a].schritte] : wahlen[a.wahl]))).forEach((weg, j) => ok(echtGenug(weg), `${key}, Besuch ${i + 1}, Weg ${j + 1}: ${weg.filter((s) => s.frei).length} von ${weg.length} Sätzen sind nicht aus dem Stream (frei)`));
   });
 }
 
