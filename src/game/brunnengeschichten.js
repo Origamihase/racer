@@ -3,8 +3,8 @@
 export const GESCHICHTEN = {
   'Adeje': {
     mega: ['Drei Grüße aus Adeje!', 'Hallo, Fuente de los Tres Chorros!'],
-    chat: ['Drei Rohre, schön nebeneinander'],
-    omi: ['Jedes Rohr hat seinen eigenen Platz. Drei Krüge würden nebeneinander passen.'],
+    chat: ['Drei Strahlen, schön nebeneinander'],
+    omi: ['Oben steht 1890 an der Mauer. In den drei Schlitzen hat es sich das Moos gemütlich gemacht.'],
     fakt: 'Die Fuente de los Tres Chorros in Adeje erhielt Wasser aus dem Barranco del Infierno.',
   },
   'Ahlen': {
@@ -308,10 +308,10 @@ export const GESCHICHTEN = {
     fakt: 'Am Vogelbrunnen beginnt der Aquapark auf der Westseite der Edertalsperre.',
   },
   'Eichenzell': {
-    mega: ['Grüße aus Eichenzell!', 'Hallo, Gartenfontäne!'],
-    chat: ['Der kleine Vorsprung am Ende'],
-    omi: ['Die lange Anlage hat an einer Seite noch einen kleinen Anbau bekommen.'],
-    fakt: 'In Eichenzell ist ein rechteckiger Brunnen mit einem schmalen Vorsprung eingezeichnet.',
+    mega: ['Grüße aus Eichenzell!', 'Hallo, Köpfebrunnen am Schlösschen!'],
+    chat: ['Da schauen uns elf Köpfe an 👀'],
+    omi: ['Sieben Köpfe sitzen am Rand und vier obenauf. Hier hat immer einer alles im Blick.'],
+    fakt: 'Vor dem Eichenzeller Schlösschen steht ein Bronzebrunnen mit Köpfen rund um die Schale.',
   },
   'Elend': {
     mega: ['Glück auf in Elend!', 'Grüße aus dem Fichtenwald!'],
@@ -374,10 +374,10 @@ export const GESCHICHTEN = {
     fakt: 'Auf dem Houiller Platz in Friedrichsdorf rahmt ein runder Mauerrand das Wasser ein.',
   },
   'Fränkisch-Crumbach': {
-    mega: ['Ein Gruß aus dem Odenwald!', 'Hallo, Dr.-Schüller-Brunnen!'],
-    chat: ['Das Porträt auf dem roten Pfeiler'],
-    omi: ['Die Büste schaut geradeaus. Die beiden Rohre weisen zur Seite.'],
-    fakt: 'In Fränkisch-Crumbach ist ein Gedächtnisbrunnen für Dr. Schüller verzeichnet.',
+    mega: ['Ein Gruß aus dem Odenwald!', 'Hallo, Brunnen der Steintrommeln!'],
+    chat: ['Trommelwirbel für diesen Brunnen 🥁'],
+    omi: ['Drei Steintrommeln unten und eine obendrauf. Das Wasser kennt den Weg nach unten.'],
+    fakt: 'In der Ortsmitte von Fränkisch-Crumbach sprudelt ein Brunnen aus runden Steintrommeln.',
   },
   'Fulda': {
     mega: ['Hut ab, Fulda!', 'Hallo, Palaisbrunnen!'],
@@ -651,8 +651,8 @@ export const GESCHICHTEN = {
   },
   'Krausnick': {
     mega: ['Ab in die Lagune!', 'Hallo, Lagunenbrunnen!'],
-    chat: ['Zwei Wasserfälle unter einem Strohdach 🌴'],
-    omi: ['Die Hütte steht über zwei Wasserfällen. Zum Duschen geht es eine Etage tiefer.'],
+    chat: ['Zwei Wasserfälle zwischen drei Hütten 🌴'],
+    omi: ['Drei Hütten auf dem Felsen und zwei Wasserfälle dazwischen. Da brauche ich kein Hotel.'],
     fakt: 'In der Lagune von Tropical Islands stehen strohgedeckte Hütten auf den Felsen.',
   },
   'Kreuzlingen': {
@@ -716,10 +716,10 @@ export const GESCHICHTEN = {
     fakt: 'Samuli Paulaharju fotografierte 1937 in Lokka in der Gemeinde Sodankylä einen Ziehbrunnen mit Wasserleitung zum Stall.',
   },
   'Lauterbrunnen': {
-    mega: ['Grüezi, Lauterbrunnen!', 'Hallo, Daubentrog!'],
-    chat: ['Das Messingrohr über den Holzdauben'],
-    omi: ['Der Trog trägt zwei dunkle Gürtel. So hält er auch nach dem Trinken die Form.'],
-    fakt: 'In der Ortsmitte von Lauterbrunnen ist nahe dem Talmuseum ein Brunnen mit Trinkwasser verzeichnet.',
+    mega: ['Grüezi, Lauterbrunnen!', 'Hallo, Geranienbrunnen!'],
+    chat: ['Oben Blumen, unten Wasser 🌺'],
+    omi: ['Auf dem Pfeiler blühen die Blumen. Gegossen wird hier wohl eine Etage tiefer.'],
+    fakt: 'In Lauterbrunnen steht ein langer Steintrog, sein Wasserpfeiler trägt im Sommer Geranien.',
   },
   'Leuna': {
     mega: ['Ein Gruß aus Leuna!', 'Hallo, Keramikbrunnen!'],
@@ -981,10 +981,10 @@ export const GESCHICHTEN = {
     fakt: 'Die Stadt Rumia hat im Park von Janowo zwölf weiß beleuchtete Bodendüsen eingebaut.',
   },
   'Rust': {
-    mega: ['Eine Runde durch Rust!', 'Hallo, Fontänenreigen in Rust!'],
-    chat: ['Ein kleines Labyrinth aus Düsen'],
-    omi: ['Vier Reihen vorwärts und vier zur Seite. Wer schafft es mit trockenen Schuhen?'],
-    fakt: 'In Rust ist eine Anlage mit Wasserstrahlen als Brunnen eingetragen.',
+    mega: ['Eine Runde durch Rust!', 'Hallo, Figurenbrunnen Rust!'],
+    chat: ['Drei Figuren aus rotem Sandstein'],
+    omi: ['Die drei stehen Rücken an Rücken auf der Platte. So sieht jeder etwas anderes von Rust.'],
+    fakt: 'In Rust steht ein runder Brunnen aus rotem Sandstein mit einer Figurengruppe auf der Säule.',
   },
   'Röttle': {
     mega: ['Hej, Röttle!', 'Grüße an die Brauerei!'],
@@ -993,10 +993,10 @@ export const GESCHICHTEN = {
     fakt: 'Röttle Bryggeri nutzt Quellwasser. Südlich des Röttleån wächst wilder Hopfen.',
   },
   'Rüdersdorf bei Berlin': {
-    mega: ['Acht Ecken für Rüdersdorf!', 'Hallo, Kronenachteck!'],
-    chat: ['Vier Bögen über dem Achteck'],
-    omi: ['Der Stein hat doppelt so viele Seiten wie der Düsenkranz Bögen.'],
-    fakt: 'In Rüdersdorf bei Berlin ist ein achteckiges Brunnenbecken verzeichnet.',
+    mega: ['Acht Ecken für Rüdersdorf!', 'Hallo, Brunnen am Marktplatz!'],
+    chat: ['Vier Rohre über dem Achteck'],
+    omi: ['Der Pfeiler trägt eine runde Kappe aus Stein. Die sitzt auch bei Wind.'],
+    fakt: 'Der Brunnen am Marktplatz in Rüdersdorf bekam 2026 eine Umwälzpumpe.',
   },
   'Sankt Tönis': {
     mega: ['Ein Schluck in St. Tönis!', 'Hallo, Maart-Pomp!'],
@@ -1152,10 +1152,10 @@ export const GESCHICHTEN = {
     fakt: 'Die Sylter Bildhauerin Ursula Hensel-Krüger entwarf Wilhelmine für Westerland.',
   },
   'São Vicente': {
-    mega: ['Olá, Mindelo!', 'Hallo, Mindelos Bögen!'],
-    chat: ['Elf Bögen auf dem Inselrund'],
-    omi: ['Die Bögen neigen sich zur Mitte. Da bleibt ringsum noch Platz zum Zuschauen.'],
-    fakt: 'In Mindelo auf São Vicente ist ein rund neun Meter breiter Brunnen kartiert.',
+    mega: ['Olá, Mindelo!', 'Hallo, Brunnen der Praça Nova!'],
+    chat: ['Blauer Fuß und weißer Kelch 💙'],
+    omi: ['Davor steht ein kleiner Zaun aus lauter Bögen. Da passt nicht mal mein Handy durch.'],
+    fakt: 'Auf der Praça Nova in Mindelo steht ein großer runder Brunnen.',
   },
   'Teplice': {
     mega: ['Pusteblume, bitte pusten!', 'Hallo, Fontána Pampeliška!'],
@@ -1165,8 +1165,8 @@ export const GESCHICHTEN = {
   },
   'The Colony': {
     mega: ['Lights on, The Colony!', 'Hallo, Grandscape Fountain!'],
-    chat: ['Farbige Düsen vor dem Wasserfächer'],
-    omi: ['Da stehen die Düsen wie Tänzer auf der Bühne. Die hintere Reihe hat die längsten Beine.'],
+    chat: ['So viele Bögen auf einmal 😍'],
+    omi: ['Rundherum springen die Bögen zur Mitte. Das dunkle Becken ist voll bis zum Rand.'],
     fakt: 'Grandscape in The Colony bewarb seinen Brunnen mit tanzendem Wasser und nächtlichen Projektionen.',
   },
   'Thun': {
@@ -1231,7 +1231,7 @@ export const GESCHICHTEN = {
   },
   'Volkmarsen': {
     mega: ['Ein Gruß vom Sauerbrunnen!', 'Hallo, Sauerbrunnen!'],
-    chat: ['Das Dach über der Zapfstelle'],
+    chat: ['Ein Dach wie ein Zelt über den Hähnen'],
     omi: ['Unter dem Dach bleibt die Flasche trocken. Zumindest außen.'],
     fakt: 'Am Volkmarser Sauerbrunnen gibt es eine Abfüllanlage für das Quellwasser.',
   },

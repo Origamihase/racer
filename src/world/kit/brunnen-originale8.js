@@ -5,7 +5,7 @@ import { DECKE } from './palette.js';
 import { TAU, STONE, IRON, SURF, FLOOR, figureAt, spout } from './brunnen-formen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
-import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, zaun, pfeiler, speier, teller, blumenkranz, wappen } from './brunnen-original-teile.js';
+import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, pfeiler, teller, blumenkranz, wappen } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
 const { gold, wood, woodDark } = CITY;
@@ -403,7 +403,375 @@ function salzschlirf(b) {
   return [wy, 3.6, true];
 }
 
+/** Jahreszahl aus erhabenen Ziffern (nur 0, 1, 8 und 9) auf einer Wand mit Blick +z. */
+function jahr(b, zahl, x, y, z, h, col) {
+  const { F } = b;
+  const ring = (px, py, r) => b.xf([px, py, z], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, r, h * 0.075, col, { seg: 12, tube: 4 }));
+  [...zahl].forEach((c, i) => {
+    const px = x + (i - (zahl.length - 1) / 2) * h * 0.66;
+    if (c === '1') F.box(px, y - h / 2, z, h * 0.14, h, 0.03, col, { bottom: true });
+    else if (c === '0') b.xf([px, y, z], [PI / 2, 0, 0], [0.72, 1, 1.5], () => F.torus(0, 0, 0, h * 0.3, h * 0.075, col, { seg: 14, tube: 4 }));
+    else {
+      ring(px, y + (c === '9' ? h * 0.2 : h * 0.22), h * 0.2);
+      if (c === '8') ring(px, y - h * 0.22, h * 0.21);
+      else F.rod([px + h * 0.2, y + h * 0.18, z], [px + h * 0.02, y - h * 0.48, z], h * 0.07, col, { seg: 5, caps: true });
+    }
+  });
+}
+
+// Historischer Königsbrunnen: runder Schacht aus Ziegeln mit eiserner Zier, darüber ein offener Pavillon mit dunkelrotem Dach.
+function koenigsbrunn(b) {
+  const { F } = b;
+  const wy = 0.78;
+  roh(b, () => F.lathe(0, 0, 0, [[3.15, 0.09], [3.15, 0.17], [0.02, 0.18]], PAL.cobble, { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU }));
+  F.lathe(0, 0, 0, [[0.98, 0.17], [0.98, 0.94]], STONE, { seg: b.lod ? 12 : 24, top: false });
+  roh(b, () => F.lathe(0, 0, 0, [[1.06, 0.94], [1.06, 1.06], [0.74, 1.06], [0.74, 0.3], [0.02, 0.3]], [PAL.concrete, PAL.concrete, PAL.brick, PAL.brick], { seg: b.lod ? 12 : 24, bottom: true, top: false, ks: [0.95, 1.05, 0.85, 0.6, 0.6] }));
+  b.W.pool(0, wy, 0, 0.735, SURF, { seg: b.lod ? 12 : 24, hit: 0 });
+  // Bügel aus Schmiedeeisen
+  kreis(4, 0.9, (x, z, a) => {
+    F.rod([x, 1.04, z], [x * 0.92, 1.62, z * 0.92], 0.024, IRON, { seg: 6 });
+    F.rod([x * 0.92, 1.62, z * 0.92], [x * 0.5, 2.02, z * 0.5], 0.024, IRON, { seg: 6 });
+    F.rod([x * 0.5, 2.02, z * 0.5], [0, 2.16, 0], 0.024, IRON, { seg: 6 });
+    if (!b.lod) b.at(x * 0.78, 1.4, z * 0.78, a + PI / 2, () => b.xf([0, 0, 0], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.13, 0.016, IRON, { seg: 14, tube: 4 })));
+  }, PI / 4);
+  F.lathe(0, 2.1, 0, [[0.05, 0], [0.12, 0.1], [0.04, 0.2], [0.015, 0.42]], IRON, { seg: 8 });
+  const R = 2.75;
+  roh(b, () => {
+    ecken(b, 8, R, () => {
+      F.box(0, 0.17, 0, 0.16, 2.42, 0.16, woodDark);
+      F.rod([0, 2.0, 0.02], [0, 2.5, -0.5], 0.045, woodDark, { seg: 5 });
+    });
+    seiten(b, 8, R, (i, w) => {
+      F.box(0, 2.44, 0, w, 0.18, 0.14, woodDark, { bottom: true });
+      if (i === 0 || (b.lod && i % 2)) return;
+      for (const y of [0.5, 0.98]) F.box(0, y, 0, w - 0.16, 0.07, 0.06, woodDark, { bottom: true });
+      if (!b.lod) for (const k of [-1.5, -0.5, 0.5, 1.5]) F.box(k * w * 0.2, 0.3, 0, 0.05, 0.7, 0.04, woodDark, { bottom: true });
+      if (i > 2 && i < 6) {
+        F.box(0, 0.56, -0.36, w - 0.5, 0.06, 0.36, wood, { bottom: true });
+        for (const k of [-1, 1]) F.box(k * (w / 2 - 0.45), 0.17, -0.36, 0.08, 0.39, 0.3, woodDark);
+      }
+    });
+    F.lathe(0, 2.6, 0, [[3.3, 0], [3.3, 0.09], [1.7, 0.86], [0.12, 1.5]], DECKE.dunkelrot, { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU, bottom: true, ks: [0.7, 0.8, 0.95, 1.05] });
+    F.lathe(0, 4.08, 0, [[0.14, 0], [0.1, 0.12], [0.02, 0.46]], DECKE.zinn, { seg: 8 });
+  });
+  return [wy, 4.5];
+}
+
+// Fuente de los Tres Chorros: Mauer aus grauen Quadern mit zwei Gesimsen, darin drei spitze bemooste Schlitze, darüber 1890.
+function adeje(b) {
+  const { F } = b;
+  const zf = -0.6;
+  const w = 4.5;
+  const wy = 0.6;
+  F.box(0, 0.09, zf - 0.62, w, 3.0, 0.6, STONE, { k: 0.92 });
+  const spitz = (x) => [[x - 0.3, 0.64], [x + 0.3, 0.64], [x + 0.17, 1.12], [x, 1.42], [x - 0.17, 1.12]];
+  F.extrude([[-w / 2, 0.09], [w / 2, 0.09], [w / 2, 1.62], [-w / 2, 1.62]], zf - 0.34, zf, STONE, { holes: [-1.2, 0, 1.2].map(spitz) });
+  roh(b, () => {
+    F.box(0, 0.5, zf - 0.33, w - 0.4, 1.02, 0.12, CITY.leafDark, { k: 0.75 });
+    if (!b.lod) for (const x of [-1.2, 0, 1.2]) for (let i = 0; i < 6; i++) F.ball(x + 0.12 * ((i % 3) - 1) * (1 - i / 9), 0.68 + i * 0.1, zf - 0.2, 0.1, i % 2 ? CITY.leafDark : CITY.leaf, { ws: 6, hs: 4, sz: 0.6, k: 0.8 });
+  });
+  F.box(0, 1.62, zf - 0.16, w + 0.1, 0.3, 0.42, STONE, { k: 1.03, bottom: true });
+  F.box(0, 1.92, zf - 0.24, w - 0.06, 0.62, 0.3, STONE, { k: 0.96 });
+  F.box(0, 2.54, zf - 0.2, w + 0.14, 0.36, 0.5, STONE, { k: 1.05, bottom: true });
+  F.box(0, 2.9, zf - 0.32, w - 0.1, 0.22, 0.56, STONE, { k: 0.82 });
+  roh(b, () => {
+    F.box(0, 2.02, zf - 0.075, 0.96, 0.44, 0.035, PAL.chalk, { bottom: true, k: 0.92 });
+    jahr(b, '1890', 0, 2.24, zf - 0.045, 0.3, DECKE.dunkelrot);
+  });
+  // die Fugen der Quader
+  if (!b.lod) for (const [x, y, h] of [[-1.7, 1.93, 0.6], [1.15, 1.93, 0.6], [-0.75, 2.56, 0.32], [1.5, 2.56, 0.32], [-1.75, 0.75, 0.84], [1.78, 0.75, 0.84]]) F.box(x, y, y > 2.5 ? zf + 0.045 : y > 1.9 ? zf - 0.095 : zf - 0.005, 0.022, h, 0.03, STONE, { k: 0.6, bottom: true });
+  // Trog am Fuß der Mauer und die Seitenmauer aus Bruchstein
+  const [d, zt] = [1.25, zf + 0.62];
+  F.box(0, 0.09, zt + d / 2 - 0.12, w, 0.62, 0.3, STONE);
+  for (const k of [-1, 1]) F.box(k * (w / 2 - 0.13), 0.09, zt - 0.06, 0.26, 0.6, d - 0.36, STONE, { k: 0.95 });
+  F.box(0, 0.09, zt - 0.08, w - 0.52, 0.12, d - 0.32, STONE, { k: 0.75 });
+  b.W.poolRect(0, wy, zt - 0.08, w - 0.52, d - 0.34, SURF);
+  F.box(-w / 2 - 0.4, 0.09, 0.0, 0.7, 1.55, 2.3, STONE, { k: 0.8 });
+  findlinge(b, [[-2.65, 0.75, 0.32], [-2.6, 0.1, 0.34], [-2.68, -0.6, 0.33]], 1.5);
+  for (const x of [-1.2, 0, 1.2]) bogen(b, [x, 1.34, zf - 0.06], [0, 0, 0.75], wy, 0.032);
+  return [wy, 3.2, true];
+}
+
+// Brunnen am Eichenzeller Schlösschen: Bronzeschale auf dicker Säule, Köpfe schauen rundum über den Rand, weitere sitzen obenauf.
+function eichenzell(b) {
+  const { F } = b;
+  roh(b, () => {
+    F.box(0, 0.09, 0, 3.8, 0.06, 3.8, PAL.concrete, { k: 0.9 });
+    if (!b.lod) for (let i = -1; i <= 1; i++) {
+      F.box(i * 0.95, 0.14, 0, 0.025, 0.018, 3.78, PAL.asphalt);
+      F.box(0, 0.143, i * 0.95 + 0.2, 3.78, 0.02, 0.025, PAL.asphalt);
+    }
+  });
+  const kopf = (x, y, z, a, s) => b.xf([x, y, z], [0, a, 0], s, () => b.organisch(() => {
+    F.cyl(0, -0.16, 0, 0.09, 0.075, 0.16, grau(150), { seg: 8, bottom: true });
+    F.ball(0, 0.1, 0, 0.16, grau(196), { ws: b.lod ? 6 : 10, hs: b.lod ? 4 : 7, sy: 1.2 });
+    F.ball(0, 0.17, -0.03, 0.17, grau(120), { ws: b.lod ? 6 : 9, hs: b.lod ? 4 : 5, sy: 0.95 });
+    if (b.lod) return;
+    F.ball(0, 0.08, 0.17, 0.035, grau(215), { ws: 6, hs: 4, sy: 1.4 });
+    for (const k of [-1, 1]) F.ball(k * 0.06, 0.13, 0.145, 0.022, grau(60), { ws: 5, hs: 3 });
+    F.ball(0, -0.0, 0.14, 0.035, grau(120), { ws: 6, hs: 3, sy: 0.6 });
+  }));
+  const wy = 1.24;
+  const r = 1.12;
+  erz(b, 'dunkel', () => {
+    F.lathe(0, 0, 0, [[0.5, 0.15], [0.5, 0.22], [0.42, 0.27], [0.42, 0.78], [0.5, 0.84], [0.86, 0.92], [1.08, 1.1], [r, 1.32], [r - 0.08, 1.32], [r - 0.14, 1.12], [0.04, 1.0]], grau(150), { seg: b.lod ? 14 : 32, ks: [0.7, 0.8, 0.9, 0.95, 1, 0.9, 0.98, 1.08, 1, 0.8, 0.8], top: false });
+    F.lathe(0, 0, 0, [[0.17, 1.0], [0.1, 1.22], [0.09, 1.72], [0.17, 1.86], [0.05, 1.98]], grau(160), { seg: 10 });
+    kreis(7, r - 0.03, (x, z, a) => kopf(x, 1.42, z, a, 0.92), PI / 7);
+    kreis(3, 0.2, (x, z, a) => kopf(x, 1.98, z, a, 0.86));
+    kopf(0, 2.32, 0, 0.3, 0.92);
+  });
+  b.W.pool(0, wy, 0, r - 0.11, SURF, { seg: b.lod ? 14 : 30, hit: 0.6 });
+  kreis(3, 0.34, (x, z, a) => bogen(b, [x, 1.97, z], [sin(a) * 0.72, 0.12, cos(a) * 0.72], wy, 0.02));
+  return [wy, 2.65];
+}
+
+// Lagune von Tropical Islands: drei Hütten mit steilem Reetdach stehen auf dem Felsband, dazwischen fallen zwei Wasserfälle.
+function krausnick(b) {
+  const { F } = b;
+  const wy = 0.42;
+  const zb = 0.62;
+  F.lathe(0, 0, zb, [[2.12, 0.09], [2.12, 0.4], [2.04, 0.5], [1.86, 0.5], [1.82, 0.2]], STONE, { seg: b.lod ? 16 : 32, sx: 1.18, sz: 0.94, top: false, ks: [0.8, 0.95, 1.05, 1, 0.85] });
+  roh(b, () => F.lathe(0, 0.19, zb, [[1.84, 0], [0.02, 0.006]], PAL.petrol, { seg: 20, sx: 1.18, sz: 0.94, k: 2.4 }));
+  b.W.pool(0, wy, zb, 1.83, SURF, { seg: b.lod ? 16 : 32, sx: 1.18, sz: 0.94, hit: 1.2, c: [0, zb] });
+  // das Felsband
+  const fels = [[-2.0, -0.62, 0.92, 1.0, 1.5], [-1.02, -0.98, 1.1, 0.72, 1.3], [0, -0.82, 1.24, 1.02, 1.5], [1.02, -0.98, 1.1, 0.72, 1.3], [2.0, -0.62, 0.92, 1.0, 1.5]];
+  fels.forEach(([x, z, w, h, d], i) => {
+    F.rbox(x, 0.09, z, w * 1.06, h, d, 0.12, STONE, { k: 0.9 + 0.05 * (i % 2) });
+    if (!b.lod) F.rbox(x + 0.1 * (i - 2), 0.09, z + d / 2 - 0.05, w * 0.7, h * 0.55, 0.34, 0.1, STONE, { k: 0.84 });
+  });
+  for (const x of [-1.0, 1.0]) {
+    const n = b.lod ? 3 : 6;
+    for (let i = 0; i < n; i++) bogen(b, [x - 0.3 + (0.6 * i) / (n - 1), 0.86, -0.36], [0, 0.05, 0.75], wy, 0.06);
+    b.W.poolRect(x, 0.835, -0.9, 0.7, 1.1, SURF);
+  }
+  roh(b, () => [[-2.0, -0.7, 1.08, 0.9], [0, -0.85, 1.1, 1.05], [2.0, -0.7, 1.08, 0.9]].forEach(([x, z, y, s]) => b.xf([x, y, z], [0, 0, 0], s, () => {
+    F.lathe(0, 0, 0, [[0.44, -0.02], [0.44, 0.62]], CITY.brickDark, { seg: 8, facet: true, a0: PI / 8 });
+    F.box(0, 0, 0.4, 0.26, 0.5, 0.05, CITY.ink, { k: 0.9 });
+    kreis(b.lod ? 4 : 8, 0.56, (px, pz) => F.cyl(px, -0.02, pz, 0.035, 0.03, 0.62, woodDark, { seg: 5 }), PI / 8);
+    F.lathe(0, 0.52, 0, [[0.76, 0], [0.74, 0.1], [0.46, 0.55], [0.2, 1.02], [0.03, 1.3]], PAL.hay, { seg: b.lod ? 8 : 14, bottom: true, ks: [0.45, 0.58, 0.68, 0.76, 0.85] });
+  })));
+  figureAt(b, 2.3, 0.3, 0.62, 0, 1.75);
+  return [wy, 3.1, true];
+}
+
+// Grandscape-Brunnen: großes, dunkles Becken, randvoll bis zur Kante. Viele Bögen springen vom Rand zur Mitte.
+function colony(b, pass, rnd) {
+  const { F } = b;
+  const wy = 0.86;
+  const R = 3.98;
+  roh(b, () => {
+    F.lathe(0, 0, 0, [[R - 0.18, 0.09], [R - 0.18, 0.2], [R - 0.06, 0.24], [R - 0.06, 0.74], [R, 0.78], [R, 0.89], [R - 0.42, 0.89], [R - 0.46, 0.8], [R - 0.46, 0.5]], PAL.darkMetal, { seg: b.lod ? 22 : 52, top: false, ks: [0.7, 0.75, 0.9, 0.95, 1.1, 1.25, 1.2, 0.9, 0.8] });
+    F.lathe(0, 0.49, 0, [[R - 0.45, 0], [0.02, 0.006]], PAL.darkMetal, { seg: 24, k: 0.9 });
+  });
+  b.W.pool(0, wy, 0, R - 0.45, SURF, { seg: b.lod ? 22 : 52, hit: 1.5 });
+  kreis(b.lod ? 8 : 18, R - 0.72, (x, z, a) => bogenstrahl(b, x, z, wy, a, 2.15, 4.3));
+  // die Lichter liegen als Spirale im Wasser
+  roh(b, () => {
+    const n = b.lod ? 8 : 22;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const a = t * 9.4;
+      const r = 0.5 + 1.9 * t;
+      F.cyl(sin(a) * r, wy - 0.02, cos(a) * r, 0.075, 0.075, 0.045, i % 2 ? PAL.awning[0] : PAL.orange, { seg: 8 });
+    }
+  });
+  duese(b, 0, 0, wy, 1.9, rnd, 0.1);
+  return [wy, 2.9];
+}
+/** Kleine Düse am Beckenrand, die im hohen Bogen zur Mitte springt. */
+function bogenstrahl(b, x, z, wy, a, v, h) {
+  b.F.cyl(x, wy - 0.05, z, 0.055, 0.045, 0.23, PAL.steel, { seg: 7 });
+  bogen(b, [x, wy + 0.18, z], [-sin(a) * v, h, -cos(a) * v], wy, 0.032);
+}
+
+// Sauerbrunnen Volkmarsen: runder Pavillon aus Holz und Glas, das graue Dach schwingt sich wie ein Zelt zur Spitze.
+function volkmarsen(b) {
+  const { F } = b;
+  F.lathe(0, 0, 0, [[3.2, 0.09], [3.2, 0.2], [0.02, 0.21]], STONE, { seg: b.lod ? 14 : 36, k: 0.85 });
+  const n = 12;
+  const R = 2.5;
+  roh(b, () => {
+    ecken(b, n, R, () => {
+      F.box(0, 0.2, 0, 0.15, 2.36, 0.15, CITY.brickDark);
+      if (!b.lod) F.rod([0, 2.12, 0.05], [0, 2.52, 0.42], 0.045, CITY.brickDark, { seg: 5 });
+    });
+    seiten(b, n, R, (i, w) => {
+      F.box(0, 2.38, 0, w, 0.18, 0.12, CITY.brickDark, { bottom: true });
+      if (i === 0) return;
+      F.box(0, 0.2, 0, w - 0.14, 0.36, 0.08, CITY.brickDark, { k: 0.85 });
+      F.box(0, 0.56, 0, w - 0.15, 1.8, 0.03, PAL.glassDark);
+      if (!b.lod) F.box(0, 1.42, 0, w - 0.14, 0.05, 0.06, CITY.brickDark, { bottom: true });
+    });
+    F.lathe(0, 2.5, 0, [[3.2, 0], [3.2, 0.09], [2.35, 0.42], [1.5, 0.86], [0.8, 1.42], [0.34, 1.98]], DECKE.schiefer, { seg: b.lod ? 12 : 24, facet: true, bottom: true, ks: [0.6, 0.78, 0.88, 0.96, 1.04, 1.1] });
+    F.lathe(0, 4.46, 0, [[0.27, 0], [0.27, 0.24]], PAL.glassDark, { seg: 8, facet: true });
+    F.lathe(0, 4.7, 0, [[0.42, 0], [0.42, 0.05], [0.03, 0.36]], DECKE.schiefer, { seg: 8, facet: true, bottom: true });
+  });
+  // die Zapfstelle in der offenen Seite
+  const wy = 0.94;
+  trog(b, 0, 2.0, 1.1, 0.56, wy);
+  roh(b, () => {
+    F.box(0, 0.2, 1.62, 1.1, 1.36, 0.16, PAL.steel, { k: 0.9 });
+    for (const k of [-1, 1]) {
+      F.rod([k * 0.27, 1.36, 1.7], [k * 0.27, 1.34, 1.98], 0.03, PAL.steel, { seg: 7, caps: true });
+      F.cyl(k * 0.27, 1.22, 1.97, 0.026, 0.032, 0.14, PAL.steel, { seg: 7, bottom: true });
+      F.box(k * 0.27, 1.38, 1.84, 0.13, 0.04, 0.04, PAL.signBlue, { bottom: true });
+      bogen(b, [k * 0.27, 1.22, 1.97], [0, -0.05, 0.02], wy, 0.024);
+    }
+  });
+  return [wy, 5.1, true];
+}
+
+// Dorfbrunnen Rust: schweres rundes Becken aus rotem Sandstein, auf dem Pfeiler liegt eine Platte, darauf die Figurengruppe.
+function rust(b) {
+  const { F } = b;
+  const wy = 0.88;
+  F.lathe(0, 0, 0, [[2.3, 0.09], [2.42, 0.2], [2.48, 0.62], [2.44, 0.88], [2.3, 1.02], [2.08, 1.04], [1.88, 0.94], [1.82, 0.5], [0.02, 0.48]], STONE, { seg: b.lod ? 16 : 40, top: false, ks: [0.7, 0.82, 0.94, 1, 1.05, 1.02, 0.9, 0.75, 0.75] });
+  b.W.pool(0, wy, 0, 1.86, SURF, { seg: b.lod ? 16 : 40, hit: 0.95 });
+  F.lathe(0, 0, 0, [[0.52, 0.5], [0.5, 1.7], [0.58, 1.8]], STONE, { seg: 12, facet: true, ks: [0.8, 1, 0.9] });
+  F.lathe(0, 0, 0, [[0.6, 1.78], [0.98, 1.88], [1.02, 1.98], [0.98, 2.04], [0.02, 2.06]], STONE, { seg: b.lod ? 14 : 28, bottom: true, ks: [0.75, 0.9, 1.05, 1.05, 1] });
+  // Stamm, an dem die Figuren lehnen
+  b.organisch(() => F.lathe(0, 2.04, 0, [[0.5, 0], [0.4, 0.5], [0.3, 1.2], [0.22, 1.7], [0.06, 1.86]], STONE, { seg: 7, facet: true, ks: [0.8, 0.9, 0.95, 1, 1] }));
+  figureAt(b, 0, 2.05, 0.4, 0, 1.55);
+  for (const [id, a, h] of b.lod ? [['bauer', 2.1, 1.7]] : [['bauer', 2.1, 1.7], ['traegerin', -2.1, 1.6]]) figur(b, id, sin(a) * 0.4, 2.05, cos(a) * 0.4, a, h, 'rotstein');
+  kreis(b.lod ? 4 : 8, 1.0, (x, z, a) => bogen(b, [x, 1.95, z], [sin(a) * 0.3, 0.02, cos(a) * 0.3], wy, 0.022), PI / 8);
+  return [wy, 3.95];
+}
+
+// Brunnen in Pfronten: runder Trog aus rauem Stein. Ein Bub mit Mütze streckt den Arm aus, das Mädchen hält die Hände ans Wasser.
+function pfronten(b) {
+  const { F } = b;
+  const wy = 0.86;
+  F.lathe(0, 0, 0, [[1.74, 0.09], [1.78, 0.5], [1.8, 0.88], [1.84, 0.92], [1.84, 1.06], [1.56, 1.06], [1.54, 0.5], [0.02, 0.48]], STONE, { seg: b.lod ? 16 : 36, top: false, ks: [0.72, 0.85, 0.94, 1, 1.06, 1.02, 0.78, 0.75] });
+  b.W.pool(0, wy, 0, 1.55, SURF, { seg: b.lod ? 16 : 36, hit: 0.7 });
+  F.lathe(0, 0, 0, [[0.56, 0.48], [0.54, 1.14], [0.48, 1.2]], STONE, { seg: b.lod ? 10 : 20, ks: [0.75, 0.96, 1.06] });
+  erz(b, 'dunkel', () => {
+    F.lathe(0, 1.19, 0, [[0.2, 0], [0.17, 0.08], [0.11, 0.18], [0.04, 0.24]], grau(120), { seg: 9 });
+  });
+  kreis(b.lod ? 4 : 8, 0.13, (x, z, a) => bogen(b, [x, 1.34, z], [sin(a) * 1.05, 0.45, cos(a) * 1.05], wy, 0.018), PI / 8);
+  // das Mädchen sitzt auf dem Rand, die Füße im Wasser
+  figureAt(b, 1.6, 0.68, 0.22, -PI / 2 - 0.14, 1.32);
+  const [x, z] = [-2.1, 0.5];
+  const a = PI / 2 + 0.2;
+  figur(b, 'kind', x, 0.09, z, a, 1.72, 'dunkel');
+  // Schirmmütze
+  erz(b, 'dunkel', () => b.at(x, 0, z, a, () => {
+    F.ball(0, 1.62, -0.01, 0.29, grau(110), { ws: 10, hs: 6, sy: 0.62 });
+    b.xf([0, 1.6, 0.27], [0.25, 0, 0], 1, () => F.cyl(0, -0.015, 0, 0.17, 0.17, 0.035, grau(95), { seg: 10, bottom: true }));
+  }));
+  return [wy, 1.95];
+}
+
+// Brunnen am Marktplatz in Rüdersdorf: Achteck aus Kalkstein mit gerahmten Feldern, darin der hohe Pfeiler mit runder Kappe.
+function ruedersdorf(b) {
+  const { F } = b;
+  const wy = 0.86;
+  F.lathe(0, 0, 0, [[2.72, 0.09], [2.72, 0.2], [0.02, 0.21]], STONE, { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU, k: 0.8 });
+  wanne(b, 2.5, 0.19, wy, { n: 8, t: 0.26 });
+  seiten(b, 8, 2.5, (i, w) => {
+    for (const [px, py, pw, ph] of [[0, 0.36, w * 0.76, 0.06], [0, 0.66, w * 0.76, 0.06], [-w * 0.35, 0.42, 0.06, 0.24], [w * 0.35, 0.42, 0.06, 0.24]]) F.box(px, py, 0.01, pw, ph, 0.045, STONE, { k: 1.08, bottom: true });
+  });
+  const e = { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU };
+  F.lathe(0, 0, 0, [[0.95, 0.3], [0.95, 0.72], [0.9, 0.78], [0.68, 0.78], [0.68, 1.1], [0.62, 1.16], [0.44, 1.16]], STONE, { ...e, ks: [0.7, 0.9, 1, 0.95, 0.95, 1.04, 1] });
+  F.lathe(0, 0, 0, [[0.42, 1.12], [0.4, 2.62], [0.48, 2.7], [0.48, 2.86], [0.4, 2.92]], STONE, { ...e, ks: [0.9, 1, 0.9, 1.05, 1] });
+  F.lathe(0, 2.9, 0, [[0.38, 0], [0.36, 0.16], [0.25, 0.32], [0.03, 0.4]], STONE, { seg: b.lod ? 8 : 16, ks: [0.95, 1, 1.05, 1.08] });
+  for (let i = 0; i < 4; i++) spout(b, i * PI / 2, 0.38, 1.72, wy, { len: 0.5, v: 0.55, pipe: 0.04 });
+  return [wy, 3.35];
+}
+
+// Brunnen der Praça Nova: großes Rund aus beigem Stein, in der Mitte ein blauer Zylinder mit weißem Kelch. Bogengitter davor.
+function mindelo(b, pass, rnd) {
+  const { F } = b;
+  const wy = 0.9;
+  const R = 3.3;
+  F.lathe(0, 0, 0, [[R + 0.12, 0.09], [R + 0.12, 0.26], [R, 0.34], [R, 0.78], [R + 0.05, 0.84], [R + 0.14, 0.9], [R + 0.14, 1.06], [R + 0.06, 1.12], [R - 0.28, 1.12], [R - 0.3, 0.5], [0.02, 0.48]], [STONE, STONE, STONE, STONE, STONE, STONE, STONE, STONE, STONE, FLOOR], { seg: b.lod ? 20 : 48, top: false, ks: [0.75, 0.85, 0.92, 0.98, 0.9, 1, 1.06, 1.08, 0.9, 0.8, 0.8] });
+  b.W.pool(0, wy, 0, R - 0.29, SURF, { seg: b.lod ? 20 : 48, hit: 1.1 });
+  roh(b, () => {
+    F.cyl(0, 0.48, 0, 0.52, 0.52, 1.1, PAL.awning[1], { seg: b.lod ? 12 : 24 });
+    F.lathe(0, 1.56, 0, [[0.6, 0], [0.6, 0.09], [0.3, 0.2], [0.16, 0.5], [0.16, 0.62], [0.42, 0.78], [0.66, 0.98], [0.66, 1.03], [0.6, 1.03], [0.4, 0.88], [0.04, 0.86]], PAL.frame, { seg: b.lod ? 12 : 26, bottom: true, ks: [0.85, 1, 0.95, 0.95, 0.9, 0.9, 1, 1.05, 1, 0.85, 0.85] });
+  });
+  b.W.pool(0, 2.54, 0, 0.58, SURF, { seg: 20, hit: 0.3 });
+  duese(b, 0, 0, 2.54, 0.42, rnd, 0.045);
+  kreis(b.lod ? 5 : 10, 0.66, (x, z, a) => bogen(b, [x, 2.6, z], [sin(a) * 0.5, 0.1, cos(a) * 0.5], wy, 0.024));
+  // niedriges Gitter aus Bögen, vorn herum
+  const RG = 3.95;
+  const n = b.lod ? 12 : 30;
+  roh(b, () => {
+    for (let i = 0; i <= n; i++) {
+      const a = -1.75 + (3.5 * i) / n;
+      if (i < n) {
+        const w = (2 * RG * sin(3.5 / n / 2)) + 0.02;
+        b.at(sin(a + 1.75 / n) * RG, 0, cos(a + 1.75 / n) * RG, a + 1.75 / n, () => {
+          F.box(0, 0.16, 0, w, 0.03, 0.03, DECKE.dunkelrot, { bottom: true });
+          F.box(0, 0.52, 0, w, 0.03, 0.03, DECKE.dunkelrot, { bottom: true });
+          if (b.lod) return;
+          const m = 6;
+          for (let j = 0; j < m; j++) {
+            const [p, q] = [PI * (j / m), PI * ((j + 1) / m)];
+            F.rod([-cos(p) * w * 0.5, 0.18 + sin(p) * 0.33, 0], [-cos(q) * w * 0.5, 0.18 + sin(q) * 0.33, 0], 0.013, DECKE.dunkelrot, { seg: 4 });
+          }
+        });
+      }
+      if (i % (b.lod ? 4 : 5) === 0) F.box(sin(a) * RG, 0.09, cos(a) * RG, 0.06, 0.56, 0.06, DECKE.dunkelrot);
+    }
+  });
+  return [wy, 3.1];
+}
+
+// Fränkisch-Crumbach: Steintrommeln wie dicke Mühlsteine, drei unten, eine obenauf. Oben sprudelt es, dann läuft das Wasser weiter.
+function crumbach(b, pass, rnd) {
+  const { F } = b;
+  const wy = 0.2;
+  F.lathe(0, 0, 0, [[3.5, 0.09], [3.5, 0.24], [3.46, 0.27], [3.2, 0.27], [3.18, 0.13], [0.02, 0.12]], [STONE, STONE, STONE, STONE, FLOOR], { seg: b.lod ? 18 : 40, top: false, ks: [0.75, 0.9, 1, 0.98, 0.8, 0.8], k: 0.9 });
+  b.W.pool(0, wy, 0, 3.18, SURF, { seg: b.lod ? 18 : 40, hit: 2.4 });
+  const trommel = (x, y, z, r, h, k) => {
+    F.lathe(x, y, z, [[r - 0.04, 0], [r, 0.05], [r + 0.02, h * 0.5], [r, h - 0.05], [r - 0.05, h], [r - 0.2, h], [r - 0.26, h - 0.08], [0.02, h - 0.1]], STONE, { seg: b.lod ? 12 : 26, bottom: true, k, ks: [0.72, 0.82, 0.95, 1, 1.08, 1.06, 0.85, 0.8] });
+    b.W.pool(x, y + h - 0.035, z, r - 0.22, SURF, { seg: b.lod ? 12 : 24, hit: r * 0.6, c: [x, z] });
+  };
+  const unten = [[0.95, 0.12, 1.02, 1.18, 0.88, 0.9], [-1.32, 0.12, 0.25, 1.02, 0.8, 0.82], [0.62, 0.12, -1.2, 1.05, 0.84, 0.86]];
+  for (const t of unten) trommel(...t);
+  trommel(0.12, 0.92, 0.02, 1.02, 0.42, 1);
+  duese(b, 0.12, 0.02, 1.31, 0.62, rnd, 0.075);
+  const n = b.lod ? 5 : 11;
+  for (let i = 0; i < n; i++) {
+    const a = 0.3 + (i * TAU) / n;
+    // Wo unter der oberen Trommel eine andere liegt, landet das Wasser darauf, sonst im flachen Becken
+    const [x, z] = [0.12 + sin(a) * 1.03, 0.02 + cos(a) * 1.03];
+    const auf = unten.find(([ux, , uz, r]) => Math.hypot(x + sin(a) * 0.16 - ux, z + cos(a) * 0.16 - uz) < r - 0.24);
+    bogen(b, [x, 1.33, z], [sin(a) * 0.45, 0.02, cos(a) * 0.45], auf ? auf[1] + auf[4] - 0.035 : wy, 0.03);
+  }
+  unten.forEach(([x, , z, r, h]) => {
+    const w = Math.atan2(x, z);
+    for (const d of b.lod ? [0] : [-0.5, 0, 0.5]) bogen(b, [x + sin(w + d) * (r + 0.02), 0.12 + h - 0.01, z + cos(w + d) * (r + 0.02)], [sin(w + d) * 0.4, 0.02, cos(w + d) * 0.4], wy, 0.035);
+  });
+  return [wy, 2.1];
+}
+
+// Dorfbrunnen Lauterbrunnen: langer Steintrog mit Zwischenwand, daneben ein Granitpfeiler mit Rohr und Geranien obenauf.
+function lauterbrunnen(b) {
+  const { F } = b;
+  const wy = 0.86;
+  const alt = DECKE.kalkplatte; // verwitterter Stein
+  F.box(-0.1, 0.09, 0, 4.7, 0.06, 1.9, STONE, { k: 0.8 });
+  roh(b, () => {
+    trog(b, -0.4, 0, 3.5, 1.2, wy, alt);
+    F.box(-1.15, 0.4, 0, 0.17, 0.52, 0.92, alt, { k: 0.95 });
+    F.frust(1.72, 0.12, 0, 0.6, 0.62, 0.5, 0.52, 1.98, alt, { k: 1.06 });
+    F.rod([1.46, 1.55, 0], [0.98, 1.52, 0], 0.035, IRON, { seg: 8, caps: true });
+    F.rod([0.98, 1.52, 0], [0.95, 1.42, 0], 0.035, IRON, { seg: 8, caps: true });
+    F.lathe(1.72, 2.08, 0, [[0.2, 0], [0.34, 0.2], [0.36, 0.24], [0.3, 0.24]], DECKE.terra, { seg: b.lod ? 8 : 16, bottom: true });
+  });
+  bogen(b, [0.94, 1.41, 0], [-0.25, -0.05, 0], wy, 0.034);
+  b.at(1.72, 0, 0, 0, () => {
+    blumenkranz(b, b.lod ? 4 : 8, 0.26, 2.3, { g: 0.17 });
+    blumenkranz(b, b.lod ? 1 : 4, 0.1, 2.44, { g: 0.17, phase: 0.5 });
+  });
+  return [wy, 2.75];
+}
+
 export const ORIGINALE8 = {
   Alsdorf: alsdorf, Binz: binz, 'Eckernförde': eckernfoerde, Geiselwind: geiselwind, 'Lörrach': loerrach, 'Malmö': malmoe,
   Rendsburg: rendsburg, Schneverdingen: schneverdingen, Soest: soest, 'Wyk auf Föhr': wyk, 'Newport Beach': newport, 'Bad Salzschlirf': salzschlirf,
+  'Königsbrunn': koenigsbrunn, Adeje: adeje, Eichenzell: eichenzell, Krausnick: krausnick, 'The Colony': colony, Volkmarsen: volkmarsen,
+  Rust: rust, Pfronten: pfronten, 'Rüdersdorf bei Berlin': ruedersdorf, 'São Vicente': mindelo, 'Fränkisch-Crumbach': crumbach,
+  Lauterbrunnen: lauterbrunnen,
 };

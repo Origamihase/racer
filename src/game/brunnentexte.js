@@ -428,10 +428,10 @@ export const ECHT = {
     fakt: 'Im Innenhof der Klever Schwanenburg steht der Schwanenbrunnen von Alfred Sabisch.',
   },
   'Königsbrunn': {
-    mega: ['Hier fing alles an!', 'Hallo, Brunnen an der Hochstiftstraße!'],
-    chat: ['Ein Brunnen vor den ersten Häusern'],
-    omi: ['An der Straße stehen eine Winde und ein Eimer. Die beiden Häuser dahinter sind winzig.'],
-    fakt: '1833 entstanden an der Hochstiftstraße die Brunnen, bei denen sich die ersten Königsbrunner ansiedelten.',
+    mega: ['Hier fing alles an!', 'Hallo, Historischer Königsbrunnen!'],
+    chat: ['Der Brunnen hat ein eigenes Häuschen'],
+    omi: ['Unter dem roten Dach steht eine Bank. So bleibt man beim Brunnengucken trocken.'],
+    fakt: 'Der Historische Königsbrunnen an der Haunstetter Straße ist einer der drei Urbrunnen von Königsbrunn.',
   },
   'Lahnstein': {
     mega: ['Einmal pumpen, bitte!', 'Hallo, Eiserner Pumpbrunnen!'],
@@ -470,10 +470,10 @@ export const ECHT = {
     fakt: 'Josef Rikus gestaltete den Neptunbrunnen vor dem Paderborner Dom.',
   },
   'Pfronten': {
-    mega: ['Hallo da unten!', 'Hallo, Burgbrunnen auf Falkenstein!'],
-    chat: ['Der Eimer hat einen langen Weg'],
-    omi: ['Der runde Schacht steht zwischen zwei Mauerresten. Nur die Winde sieht neu aus.'],
-    fakt: 'Zum Baudenkmal der Burg Falkenstein bei Pfronten gehört ein gemauerter Brunnen.',
+    mega: ['Na, wer spritzt hier wen nass?', 'Hallo, Brunnen mit Bub und Mädchen!'],
+    chat: ['Der Junge trägt eine Schirmmütze 🧢'],
+    omi: ['Sie sitzt auf dem Rand, er streckt den Arm aus. Gleich wird einer von beiden nass.'],
+    fakt: 'In Pfronten spielen zwei Kinder aus Bronze an einem runden Brunnen mit dem Wasser.',
   },
   'Prien am Chiemsee': {
     mega: ['Grüß dich, Katharina!', 'Hallo, Katharina am Markt!'],
