@@ -8,7 +8,7 @@ import { arch, archWin } from './town.js';
 import { TAU, chamfer, ngon, halfDisc, grow, loft, prism, spire } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { domberg, domstein } from './wahrzeichen-erfurt.js';
-import { OCT, flatArch } from './wahrzeichen-berlin-bis-hannover.js';
+import { OCT, flatArch, goldDial } from './wahrzeichen-berlin-bis-hannover.js';
 
 // =============================================================================================================
 // Kassel: Herkules auf dem Oktogon mit Pyramide, die Kaskaden den Berg hinab (Bergpark Wilhelmshöhe)
@@ -733,12 +733,34 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
         for (const y of [10, 25.8]) streifen(side * 17, y, 13.8, 0.7, 0.24);
       }
     });
-    F.box(wx, 30, zc, 17, 16, 17, C.red, { g: [0.88, 1.04] });
-    F.box(wx, 45.6, zc, 18, 0.9, 18, C.redLight);
-    prism(F, ngon(8, 9.4, Math.PI / 8, 0, 0, wx, zc), 46.5, 56, C.redLight, { g: [0.9, 1.04] });
-    if (near) b.at(wx, 0, zc + 8.5, 0, () => b.sides(17, 17, () => { for (const x of [-4.5, 0, 4.5]) flatArch(b, x, 36, 2.2, 6.5, C.redLight, C.pane, 0.2); }, 'frl'));
-    F.kuppel(wx, 56, zc, [[9.6, 0], [8.4, 2.4], [6.8, 3.4], [6.2, 5.4], [5.0, 7.2], [3.8, 7.6], [3.4, 9.6], [2.2, 11.4], [1.4, 12.2], [1.2, 15], [0.5, 20], [0.15, 24]], [C.roof, C.roof, C.roof, C.roofDark, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof], { seg: 8, a0: Math.PI / 8, crease: 0.4, g: [0.88, 1.08], bottom: true });
-    F.ball(wx, 80.4, zc, 0.6, C.gold, { ws: 6, hs: 4 });
+    // Westturm vom Leichhof. Das Achteck beginnt im Dach des Querhauses.
+    // Über dem breiten Glockengeschoss wird der steinerne Helm zweimal schmaler.
+    const eck = { seg: 8, a0: Math.PI / 8, facet: true, bottom: true };
+    const schaft = [[9.5, 0], [9.5, 10.2], [9.9, 10.9], [9.5, 11.6], [9.5, 15.8], [9.9, 16.5], [9.5, 17.2], [9.5, 26], [10, 26.6]];
+    const helm = [[6.2, 28.5], [6.2, 35.6], [3.1, 37.5], [3.1, 42.8], [1.2, 44.6], [0.22, 50]];
+    F.lathe(wx, 30, zc, [...schaft, ...helm], [C.red, C.redLight, C.redLight, C.red, C.redLight, C.redLight, C.red, C.redLight, C.redDark, C.red, C.redDark, C.red, C.redDark, C.red], eck);
+    const seiten = near ? [-2, -1, 0, 1, 2] : [-1, 0, 1];
+    const bogen = (x, y, w, h) => G.extrude(arch(x, w, y, h, 4), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
+    for (const i of seiten) {
+      const a = i * Math.PI / 4;
+      const wand = (r, fn) => {
+        const d = r * Math.cos(Math.PI / 8);
+        b.at(wx + Math.sin(a) * d, 0, zc + Math.cos(a) * d, a, fn);
+      };
+      wand(9.5, () => {
+        for (const x of [-1.6, 1.6]) flatArch(b, x, 48, 2.35, 6.6, null, C.pane);
+        if (near) for (const x of [-2, 0, 2]) {
+          bogen(x, 42, 1.25, 3);
+          bogen(x, 37, 1.45, 2.7);
+        }
+        if (near && i === -1) goldDial(b, 0, 55.1, 0.94, C.gold, C.pane);
+      });
+      if (near) {
+        wand(6.2, () => flatArch(b, 0, 59, 2.3, 5.9, null, C.pane));
+        wand(3.1, () => bogen(0, 68, 1.15, 4.1));
+      }
+    }
+    F.ball(wx, 80.4, zc, 0.6, C.gold, { ws: 5, hs: 3 });
     // Osten (rechts): Apsis, achteckiger Vierungsturm mit Spitzhelm
     const ex = 36;
     F.box(ex, 0, zc, 12, 30, 34, C.red, { g: [0.84, 1.03] });

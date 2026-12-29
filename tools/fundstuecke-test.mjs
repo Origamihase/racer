@@ -19,6 +19,7 @@ import { MITLEID, MYSTERY, PAKET, StreamGags } from '../src/game/gags.js';
 import { places } from '../src/map/graph.js';
 import { fmtCent } from '../src/util.js';
 import { zufallKeim } from '../src/zufall.js';
+import { stelleTag } from '../src/game/festzeit.js';
 
 const { MYSTERYBOX, BOX_DANACH, WITZE, PAKET_INHALT, LAEDEN, EINKAEUFE, SCAMTUETE, SCAM_DAVOR, SCAM_DANACH, MEGAFON } = daten;
 
@@ -192,6 +193,8 @@ try {
     }
     return { kam, witze, zusatz };
   };
+  // (an Heiligabend: Weihnachtskugel und Adventskalender kommen nur im Advent)
+  stelleTag(new Date(2026, 11, 24, 12).getTime());
   zufallKeim(1);
   const a = box();
   runden('Mysterybox', MYSTERYBOX, a.kam);
@@ -206,7 +209,7 @@ try {
   ok(box().kam.join() !== a.kam.join(), 'ein anderer Keim, dieselbe Reihenfolge');
 
   // das Paket: nach jeder Folge am Ort der Packstation eines
-  {
+  const paket = () => {
     const g = spiel();
     const kam = [];
     for (let i = 0; i < 3 * PAKET_INHALT.length; i++) {
@@ -224,8 +227,16 @@ try {
       kam.push(t);
       ok(passt('Paket', e, danach.map((m) => m.text), PAKET_INHALT, GAGS.paket.jubel) && GAGS.paket.jubel.includes(danach[0].text), `Paket „${t}“: danach ${danach.map((m) => m.text).join(' | ')}`);
     }
-    runden('Paket', PAKET_INHALT, kam);
-  }
+    return kam;
+  };
+  runden('Paket', PAKET_INHALT, paket());
+  // Im Juli liegt nichts Weihnachtliches darin (Aufgabe 537, 29.12.2026)
+  for (const [name, liste] of [['Mysterybox', MYSTERYBOX], ['Paket', PAKET_INHALT]]) ok(liste.filter((e) => /weihnacht|advent/i.test(e.t)).every((e) => e.zeit === 'advent'), `${name}: Weihnachtliches ohne Zeit`);
+  stelleTag(new Date(2027, 6, 15, 12).getTime());
+  zufallKeim(1);
+  const juli = [...box().kam, ...paket()];
+  ok(juli.length === 3 * (MYSTERYBOX.length + PAKET_INHALT.length) && !juli.some((t) => /weihnacht|advent/i.test(t)), `Im Juli kommt ${juli.find((t) => /weihnacht|advent/i.test(t))}`);
+  stelleTag(null);
 
   // die Läden: jeder mit seinem eigenen Stapel. Auf dem Weihnachtsmarkt einmal in Köln, wo Adam nichts gekauft hat (dort
   // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (sind es mindestens drei Dinge, kommt nur das). Dort kauft Mini Adam nicht nebenbei,

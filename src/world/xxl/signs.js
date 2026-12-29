@@ -7,6 +7,7 @@
 // Szenerie (gantryEntries).
 import * as THREE from 'three';
 import { W, sunUniforms } from '../../curve.js';
+import { keinWuerfel, ohneWurf } from '../../util.js';
 import { roundRect } from '../../textures.js';
 import { sectionSigns } from './signplan.js';
 import { CHARGE } from './charge.js';
@@ -50,6 +51,8 @@ function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
+  // Der erste Aufruf entscheidet. Chromium müsste die Schrift sonst für die sRGB-Textur von der Grafikkarte zurücklesen.
+  c.getContext('2d', { willReadFrequently: true });
   return c;
 }
 function toTexture(c) {
@@ -553,12 +556,53 @@ export class Signs {
     this.items = new Map(); // Schlüssel → {entry, frame, group, mat}
     this.entries = []; // alle Einträge des letzten Abgleichs im Sichtbereich (Log)
     this.want = new Set();
+    this.vorweg = null; // erster geplanter Vorwegweiser hinter der Baugrenze
+    this.vorrat = null; // nur seine Textur, bis die Tafel an die Reihe kommt
   }
 
   reset() {
     for (const it of this.items.values()) this.drop(it);
     this.items.clear();
     this.entries = [];
+    this.vorweg = null;
+    this.verwerfen();
+  }
+
+  verwerfen() {
+    if (this.vorrat) this.vorrat.map.dispose();
+    this.vorrat = null;
+  }
+
+  // Auf dem Weg nach Erfurt kostete der erste Blick auf die Tafel ein Bild (#549). Ein freies Bild
+  // vor dem Bau nutzen. Der Plan reicht 400 m weiter als die Straße, hier steht noch keine Tafel.
+  vorladen(renderer) {
+    const e = this.vorweg;
+    // Nach der Ausfahrt verschwindet die alte Autobahn gleich hinter dem Wald (Trip.autobahnView).
+    if (!e || this.vorrat || this.world.view?.role === 'ghost') return;
+    const r = this.world.raten;
+    if (!r.ms || r.ms === Infinity || r.zeit > 0 || r.netze.neu.length || r.netze.offen.length) return;
+    const t = performance.now();
+    // Wie bei den Bausteinen in citycore.js erst an der bisherigen Stelle aus der Folge des Spiels
+    // würfeln. three.js zieht für die Kennungen der Textur und ihrer Quelle Zufallszahlen.
+    let wuerfe = 0;
+    const map = ohneWurf(() => {
+      const wurf = Math.random;
+      Math.random = keinWuerfel(() => (wuerfe++, wurf()));
+      return textureOf(e, layout(e));
+    });
+    this.vorrat = { e, map, wuerfe };
+    renderer.initTexture(map);
+    r.zeit += performance.now() - t;
+  }
+
+  bildseite(e, L) {
+    // sectionSigns behält den Eintrag für denselben Abschnitt. Bei einer Neuplanung kann der
+    // Schlüssel noch stimmen und die Aufschrift schon eine andere sein.
+    if (this.vorrat?.e !== e) return textureOf(e, L);
+    const { map, wuerfe } = this.vorrat;
+    this.vorrat = null;
+    for (let i = 0; i < wuerfe; i++) Math.random();
+    return map;
   }
 
   /** Blitz an den Blitzern im Ort und auf der Landstraße (an ist kurz, das Spiel schaltet ihn wieder aus). */
@@ -601,13 +645,19 @@ export class Signs {
     this.entries = list;
     const want = this.want;
     want.clear();
+    this.vorweg = null;
     for (const e of list) {
-      if (!BUILDS.has(e.kind) || e.s > buildHi) continue;
+      if (e.s > buildHi) {
+        if (e.kind === 'vorweg' && !this.vorweg) this.vorweg = e;
+        continue;
+      }
+      if (!BUILDS.has(e.kind)) continue;
       want.add(e.key);
       const it = this.items.get(e.key);
       if (!it) this.items.set(e.key, this.build(e));
       else it.frame = e.frame; // dieselbe Tafel in einem neu angelegten Zweig
     }
+    if (this.vorrat && this.vorrat.e !== this.vorweg) this.verwerfen();
     for (const [key, it] of this.items) {
       if (want.has(key)) continue;
       this.drop(it);
@@ -632,7 +682,7 @@ export class Signs {
     g.name = 'XXL-Tafel ' + e.kind;
     g.position.set(e.x + (L.dx || 0), 0, -e.s);
     const steel = this.world.scenery.mats.steel;
-    const mat = W.std({ map: textureOf(e, L), roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+    const mat = W.std({ map: this.bildseite(e, L), roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
     const board = new THREE.Mesh(boardGeo(L), [steel, mat]);
     // Reflektierende Schrift und Tafeln sind auch oberhalb des Abblendlichts zu erkennen.
     board.onBeforeRender = () => mat.color.setScalar(1 + 3.2 * sunUniforms.uLampe.value);

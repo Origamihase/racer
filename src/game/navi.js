@@ -284,16 +284,14 @@ export class WorldNavi {
       this.been.add(trip.home);
       this.region.push(trip.home);
     }
-    // (in der ersten Runde hängt die Wahl auch daran, wo der Wagen gerade ist – was er noch ohne Wenden erreicht:
-    // dort je Gebot frisch, das kostet etwa eine Millisekunde)
+    // (in der ersten Runde hängt die Wahl auch daran, wo der Wagen gerade ist – was er noch ohne Wenden erreicht: diese
+    // Orte (near) sucht jedes Gebot frisch und stellt sie in den Schlüssel. ziel.js updateNavi fragt schon ein Bild vor dem
+    // Gebot, und die Liste von dort gilt nur, wenn noch dieselben Orte nah sind: Ein paar Meter weiter kann einer mehr
+    // als OPENING.secs entfernt sein)
     // (das Ziel gehört dazu: Wie viele Orte TAKT rand unten dazuholt, hängt daran, und ein neues Gebot ändert den schon
     // gebauten Weg nicht immer. Bis 22.12.2026 fehlte es hier: Von Rom lagen nur Mailand und Sirmione im Takt, nach dem
     // ersten Gebot galt die Liste von vorher weiter, und der Chat bot nur noch zwischen den beiden hin und her)
     const fenster = taktFenster(this.budget);
-    const key = trip.state() + ':' + trip.version + ':' + (this.target ? this.target.place : '') + ':' + this.etappe + ':' + Math.round(fenster.hi / 30) + (this.opening ? ':' + trip.s.toFixed(0) : '');
-    if (key === this.listKey) return this.list;
-    this.listKey = key;
-    const list = (this.list = []);
     const ahead = trip.cur.sections.filter((c) => c.kind === 'stadt' && !c.spotDone && c.s1 > trip.s).map((c) => c.place);
     // (liegt ein eingeplanter Ladepark hinter dem Wagen, führt schon der Weg dorthin über ein Wenden, und die erste
     // Runde fände keinen Ort: dann wählt sie nach der Entfernung wie jede andere – es gibt immer etwas zu bieten)
@@ -301,6 +299,12 @@ export class WorldNavi {
     // Überfahrt in den ersten Minuten eines Streams – overbid plant dann ebenso nur über Straßen)
     let near = this.opening ? this.nearby(trip, trip.distances(true), ahead) : null;
     if (near && near.size < OPENING.min) near = null;
+    // (ohne nahe Orte zählen die Entfernungen und das genaue Budget: dort je Meter frisch)
+    const erste = !this.opening ? '' : ':' + ahead + ':' + (near ? [...near.keys()].sort((a, b) => a - b) : 's' + trip.s.toFixed(0));
+    const key = trip.state() + ':' + trip.version + ':' + (this.target ? this.target.place : '') + ':' + this.etappe + ':' + Math.round(fenster.hi / 30) + erste;
+    if (key === this.listKey) return this.list;
+    this.listKey = key;
+    const list = (this.list = []);
     const L = etappeSecs(this.etappe);
     const D = near ? null : trip.distances(this.opening);
     // Wie viele Flüge braucht der nächste Ort mindestens (von Europa aus keinen, von Teneriffa aus einen)? Wer mehr

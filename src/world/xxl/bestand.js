@@ -222,7 +222,7 @@ const TAU = Math.PI * 2;
 const zwischen = (p, r) => p[0] + (p[1] - p[0]) * r;
 /** Ein Ton der Art; Steine haben den der Gegend (stein: Name aus STEINFARBEN). */
 const ton = (art, g, r) => {
-  const farbe = g.unterwuchs?.[art.t];
+  const farbe = !(g.duerr && art === ART.weidenroeschen) && g.unterwuchs?.[art.t];
   if (farbe) return farbe;
   const f = art.farben || STEINFARBEN[g.stein] || STEINFARBEN.granit;
   return f[Math.floor(r * f.length)];
@@ -237,7 +237,10 @@ export function waldAmTag(k, key, h, g = GEGENDEN[key]) {
   // wie am Straßenrand der Monat vor Ort, auch in kühlen Lagen.
   let farben = unterwuchs(feldtag(k, key));
   if (k.nr < 152 || k.nr >= 244) farben = { ...farben, roeschen: 0x7bff57 };
-  return { ...g, laub, unterwuchs: farben };
+  // Die Alpenrose bleibt im Winter dunkelgrün, vom Weidenröschen stehen von Oktober bis April nur noch dürre Stängel.
+  const duerr = k.nr < 121 || k.nr >= 274;
+  if (duerr) farben.roeschen = 0x5a9a48;
+  return { ...g, laub, unterwuchs: farben, duerr };
 }
 
 // Am botanischen Namen entscheiden, da z.B. der Eukalyptus die Form der Birke teilt.
@@ -254,6 +257,7 @@ for (const [name, art] of Object.entries(ART)) {
 const KALENDER = new Set(Object.values(BAUMJAHR));
 export function tagesform(name, g, los) {
   const typ = ART[name].t;
+  if (name === 'weidenroeschen' && g.duerr) return 'roeschenWinter';
   const jahr = g.laub?.[BAUMJAHR[name]];
   if (!jahr) return typ;
   const wert = (los * 13) % 1;

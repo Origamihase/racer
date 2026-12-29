@@ -618,9 +618,9 @@ export function registerHeimat(T) {
       const tz = -TW / 2;
       for (const sx of [-1, 1]) {
         const x = sx * (gap / 2 + TW / 2);
-        // Vom Domplatz aus endet der eckige Schaft bei rund zwei Dritteln
-        // der Turmhöhe, der steinerne Helm beginnt beim letzten Fünftel.
-        const absatz = 68.2, helm = 80.4;
+        // Vom Domplatz aus endet der eckige Schaft knapp über zwei Dritteln
+        // der Turmhöhe. Etwa gleich hoch darüber sind Glockengeschoss und Helm.
+        const absatz = 68.2, helm = 84.5;
         F.box(x, 0, tz, TW, 68, TW, C.stone, { skip: 't', g: [0.84, 1.03] });
         for (const y of [16, 33, 50, absatz - 1.2]) F.box(x, y, tz, TW + 0.5, 1.2, TW + 0.5, C.light);
         b.at(x, 0, 0, 0, () => b.sides(TW, TW, () => {
@@ -630,14 +630,14 @@ export function registerHeimat(T) {
         }, 'frl'));
         // Je eine Uhr an den Außenseiten. An der Westseite sitzt die Uhr im Giebel.
         if (near) b.at(x + sx * (TW / 2 + 0.04), 0, tz, sx * Math.PI / 2, () => goldDial(b, 0, 58, 1.65, 0x292d38, C.light));
-        const R = 5.4;
+        const R = 6.2;
         prism(F, ngon(8, R - 0.4, Math.PI / 8, 0, 0, x, tz), absatz, helm - 0.4, C.stone, { g: [0.88, 1.03] });
         prism(F, ngon(8, R, Math.PI / 8, 0, 0, x, tz), helm - 1, helm, C.light, { bottom: true });
         // Die gerade Rückseite der Türme ist von der Straße aus verdeckt.
         for (const k of [0, 1, 2, 3, 5, 6, 7]) {
           const a = (k / 8) * TAU;
           const rr = (R - 0.4) * Math.cos(Math.PI / 8) + 0.02;
-          b.at(x + Math.sin(a) * rr, 0, tz + Math.cos(a) * rr, a, () => lancet(b, 0, absatz + 1.8, 1.9, 8.5, C.pane));
+          b.at(x + Math.sin(a) * rr, 0, tz + Math.cos(a) * rr, a, () => lancet(b, 0, absatz + 1.8, 2.3, 11.1, C.pane));
         }
         // Ecktürmchen am Übergang zum Achteck
         if (near) for (const [ex, ez] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
@@ -647,13 +647,13 @@ export function registerHeimat(T) {
           spire(F, chamfer(1.5, 1.5, 0, px, pz), absatz + 1.2, absatz + 3, C.light, { ax: px, az: pz, bottom: true });
         }
         // steinerner Helm mit Krabben (nah) und Kreuzblume
-        spire(F, ngon(8, R - 0.2, Math.PI / 8, 0, 0, x, tz), helm, 99, C.dark, { ax: x, az: tz, g: [0.88, 1.08] });
+        spire(F, ngon(8, R - 1.5, Math.PI / 8, 0, 0, x, tz), helm, 99, C.dark, { ax: x, az: tz, g: [0.88, 1.08] });
         if (near) {
           for (let k = 0; k < 8; k++) {
             const a = Math.PI / 8 + (k / 8) * TAU;
             for (let i = 1; i < 6; i++) {
               const t = i / 6.5;
-              const r = (R - 0.2) * (1 - t);
+              const r = (R - 1.5) * (1 - t);
               const p = [x + Math.cos(a) * r, helm + (99 - helm) * t, tz + Math.sin(a) * r];
               F.rod(p, [p[0] + Math.cos(a) * 0.7, p[1] + 0.5, p[2] + Math.sin(a) * 0.7], 0.2, C.dark, { seg: 3 });
             }

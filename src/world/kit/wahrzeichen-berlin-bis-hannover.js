@@ -1013,29 +1013,30 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
       goldDial(b, 0, 49.4, 3.68, H.pane, H.gold);
       if (near) for (const x of [-2.4, 0, 2.4]) fenster(x, 38.2, 1.76, 5.7, true);
     });
-    F.kuppel(0, 54.6, zc, [[11.4, 0], [11.3, 3], [10.8, 8], [9.6, 13], [7.8, 18.5], [5.4, 23.5], [3.4, 27], [2.6, 28.4]], H.copper, { seg: ds, g: [0.86, 1.1] });
-    if (near) {
-      // Rippen auf der Kuppel
-      const prof = [[11.45, 0], [11.35, 3], [10.85, 8], [9.65, 13], [7.85, 18.5], [5.45, 23.5], [3.45, 27]];
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * TAU;
-        for (let k = 0; k < prof.length - 1; k++) {
-          const [r0, y0] = prof[k];
-          const [r1, y1] = prof[k + 1];
-          F.rod([Math.sin(a) * r0, 54.6 + y0, zc + Math.cos(a) * r0], [Math.sin(a) * r1, 54.6 + y1, zc + Math.cos(a) * r1], 0.22, H.copperDark, { seg: 4 });
-        }
-      }
-    }
-    // Laterne mit Säulen und Umgang, kleine Haube, Spitze mit goldenem Knauf
-    F.cyl(0, 83, zc, 2.6, 2.6, 0.6, H.cornice, { seg: near ? 10 : 6 });
-    F.cyl(0, 83.6, zc, 2.0, 2.0, 5.2, near ? H.pane : H.shade, { seg: near ? 10 : 6, top: false });
+    // Vom Maschteich aus nimmt die Laterne mehr Höhe ein als die Kupferkuppel.
+    // Ihre Rippen folgen demselben Profil wie das Dach.
+    const profil = [[11.4, 0], [11.32, 2.7], [10.8, 8], [9.25, 12], [7, 15], [4.5, 17.1]];
+    F.kuppel(0, 54.6, zc, profil, H.copper, { seg: ds, g: [0.86, 1.1] });
     if (near) for (let i = 0; i < 8; i++) {
       const a = (i / 8) * TAU;
-      F.cyl(Math.sin(a) * 2.25, 83.6, zc + Math.cos(a) * 2.25, 0.22, 0.2, 5.2, H.cornice, { seg: 5, top: false });
+      const rippe = profil.map(([r, y]) => [Math.sin(a) * r, 54.6 + y, zc + Math.cos(a) * r]);
+      for (let k = 1; k < rippe.length; k++) F.rod(rippe[k - 1], rippe[k], 0.21, H.copperDark, { seg: 4 });
     }
-    F.cyl(0, 88.8, zc, 3.2, 3.2, 0.5, H.cornice, { seg: near ? 12 : 6, bottom: true });
-    if (near) F.torus(0, 89.9, zc, 3.1, 0.07, H.cornice, { seg: 12, tube: 3 });
-    F.kuppel(0, 89.3, zc, [[2.3, 0], [2.1, 1.4], [1.3, 3.0], [0.5, 4.2], [0.2, 7.0]], H.copper, { seg: near ? 10 : 6 });
+    // Unterer Umgang mit kleinen Fenstern, darüber die schmalere Säulenhalle.
+    // Der Fuß sitzt ganz auf dem Abschlussring, auch bei unterschiedlicher Teilung.
+    const seg = near ? 12 : 8;
+    F.lathe(0, 71.7, zc, [[4.3, 0], [4.2, 4.9], [4.5, 5.2], [4.5, 6.7], [3.15, 6.7]], [H.stone, H.cornice, H.cornice, H.shade], { seg, g: [0.93, 1.06] });
+    if (near) for (let i = -4; i <= 3; i++) {
+      const a = ((i + 0.5) / seg) * TAU;
+      b.at(Math.sin(a) * 4.14, 0, zc + Math.cos(a) * 4.14, a, () => G.rect(0, 74.1, 0.03, 1.3, 1.9, H.pane));
+    }
+    F.cyl(0, 78.4, zc, 2.45, 2.45, 5.7, near ? H.pane : H.shade, { seg: 8, top: false });
+    if (near) for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU;
+      F.cyl(Math.sin(a) * 2.72, 78.4, zc + Math.cos(a) * 2.72, 0.27, 0.22, 5.7, H.cornice, { seg: 5, top: false });
+    }
+    F.cyl(0, 84.1, zc, 3.25, 3.25, 0.75, H.cornice, { seg, bottom: true });
+    F.kuppel(0, 84.85, zc, [[3.1, 0], [2.4, 1.8], [1.15, 3.3], [0.47, 5.5], [0.2, 11.45]], H.copper, { seg });
     F.ball(0, 96.7, zc, 0.5, H.gold, { ws: 6, hs: 4 });
   });
   return { w: 97.2, d: 63, h: 70.4 };

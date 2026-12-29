@@ -31,6 +31,7 @@ const { tafelFrei } = await import('../src/ui/sicht.js');
 const { m } = await import('../src/scenes/context.js');
 const { mkBegin, mkPlace, mkStop } = await import('../src/scenes/marktkauf.js');
 const { SZENEN } = await import('../src/scenes/erlebnis.js');
+const { GESTURES } = await import('../src/models/adamMimic.js');
 const { ERLEBNIS_BAU } = await import('../src/world/xxl/erlebnisse.js');
 const { KASSE } = await import('../src/world/kit/kasse.js');
 const { KINDERLENKRAD } = await import('../src/world/kit/lafamila.js');
@@ -38,7 +39,8 @@ const { BAD } = await import('../src/world/kit/baellebad.js');
 const { ANZEIGE, BALLEN, RING } = await import('../src/world/kit/bullenring.js');
 const { zeilenbreite } = await import('../src/world/kit/leuchtschrift.js');
 const { LOKALE } = await import('../src/world/kit/platzladen-plan.js');
-const { MARKT_ORTE } = await import('../src/data-weihnachtsmarkt.js');
+const { MARKT_ORTE, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { stelleTag } = await import('../src/game/festzeit.js');
 const { KORB, WIESE, brenner, himmelsBallon } = await import('../src/world/kit/ballon.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { RINDE, weichheit } = await import('../src/curve.js');
@@ -317,7 +319,7 @@ const BILD = {
       const { x, z, ry } = plan.markt.huetten[0];
       return [['platzKekse', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
     },
-    koepfe: (ort) => ({ keksfan: [ort.leute.keksfan.fig, 1.46], keksherr: [ort.leute.keksherr.fig, 1.39], keksfrau: [ort.leute.keksfrau.fig, 1.42] }),
+    koepfe: (ort) => ({ keksfan: [ort.leute.keksfan.fig, 1.46], keksherr: [ort.leute.keksherr.fig, 1.39], keksfrau: [ort.leute.keksfrau.fig, 1.42], mrmanno: [ort.leute.mrmanno.fig, 1.46] }),
     dinge: (suche) => {
       const zettel = () => Object.keys(ZETTEL).map((n) => suche(`Zettel: ${n}`)()).find((o) => o.visible);
       return {
@@ -327,14 +329,14 @@ const BILD = {
     },
     dazu: keksOrdnung,
     immer: pappeUnterDenFuessen,
-    bleibt: ['keksfan', 'keksherr', 'keksfrau'],
+    bleibt: ['keksfan', 'keksherr', 'keksfrau', 'mrmanno'],
   },
 };
 /**
- * Im Kinderauto liegt jede Hand auf ihrer Seite am Kranz des Lenkrads (außer die rechte zeigt den Euro oder die linke winkt), und kein Arm verschwindet im
+ * Im Kinderauto liegt jede Hand auf ihrer Seite am Kranz des Lenkrads (außer eine zeigt den Euro oder er jubelt gerade), und kein Arm verschwindet im
  * Bauch. Bis zum 29.12.2026 kreuzten sich die Arme: Man sah zwei Stummel an den Schultern und beide Hände vor dem Bauch.
  */
-function amKinderlenkrad(ort, adam, tut, was) {
+function amKinderlenkrad(ort, adam, tut, was, jubelt) {
   if (!['sitzt', 'faehrt', 'stockt', 'aus', 'euro', 'wahl'].includes(tut)) return;
   const { x, y, kipp, r } = KINDERLENKRAD;
   const mitte = new THREE.Vector3(x, y, 0);
@@ -343,7 +345,7 @@ function amKinderlenkrad(ort, adam, tut, was) {
     const knochen = adam.getObjectByName(name).skeleton.bones;
     const [ellbogen, hand] = knochen.slice(1).map((o) => adam.worldToLocal(o.getWorldPosition(new THREE.Vector3())));
     ok(ellbogen.x * seite > 0.13, `${was}: Der Ellbogen von ${name} steckt im Bauch (${(ellbogen.x * seite * 100).toFixed(0)} cm neben der Mitte)`);
-    if ((seite < 0 && (tut === 'euro' || tut === 'wahl')) || (seite > 0 && hand.y > 0.6)) continue;
+    if ((seite < 0 && (tut === 'euro' || tut === 'wahl')) || (seite > 0 && jubelt)) continue;
     const p = ort.auto.worldToLocal(knochen[2].getWorldPosition(new THREE.Vector3())).sub(mitte);
     const hoch = p.dot(achse);
     const vomKranz = Math.hypot(hoch, Math.sqrt(Math.max(0, p.lengthSq() - hoch * hoch)) - r);
@@ -810,7 +812,7 @@ function pappeUnterDenFuessen(ort, was) {
 }
 /**
  * In Speyer steht auf dem Zettel genau das, was vorgelesen wird, und er schaut in die Kamera. Es gibt immer nur einen davon und höchstens
- * einen ganzen Keks. Niemand steckt in der Theke, in der Tonne oder in jemand anderem, und wer liest, hat den Zettel zwischen den Händen.
+ * einen ganzen Keks. An dem für Mrmanno86 hängt sein Namensschild, in der Kamera zu lesen, bis er wieder geht. Niemand steckt in der Theke, in der Tonne oder in jemand anderem, und wer liest, hat den Zettel zwischen den Händen.
  */
 function keksOrdnung(ort, adam, tut, was) {
   const { sachen: D, leute } = ort;
@@ -831,6 +833,20 @@ function keksOrdnung(ort, adam, tut, was) {
       const wer = tut === 'liestSelbst' ? adam : Object.values(leute).filter((L) => L.fig.visible).map((L) => L.fig).sort((a, b) => a.position.distanceTo(o.position) - b.position.distanceTo(o.position))[0];
       const d = wer.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
       ok(d.z > 0.2 && d.z < 0.62 && Math.abs(d.x) < 0.3, `${was}: Der Zettel ist nicht vor dem, der ihn hält (${d.toArray().map((x) => x.toFixed(2))})`);
+    }
+  }
+  const mitName = leute.mrmanno.fig.visible && ['zeigtName', 'gibtName', 'haeltWeg', 'liestVor', 'nett', 'andereMuetze'].includes(tut);
+  if (tut !== 'gibtName' || seit < 0.3 || seit > 0.6) ok(D.anhaenger.visible === (mitName && (tut !== 'gibtName' || seit > 0.4)), `${was}: Das Namensschild ist ${D.anhaenger.visible ? 'zu sehen' : 'weg'}`);
+  // (die Schnur liegt nur um den ganzen Keks)
+  ok(D.schlinge.visible === (D.anhaenger.visible && D.keks.visible), `${was}: Die Schnur um den Keks ist ${D.schlinge.visible ? 'zu sehen' : 'weg'}`);
+  if (D.anhaenger.visible && !(tut === 'haeltWeg' || tut === 'gibtName')) {
+    const n = new THREE.Vector3(0, 0, 1).transformDirection(D.anhaenger.matrixWorld);
+    const mitte = new THREE.Vector3(0, -0.18, 0).applyMatrix4(D.anhaenger.matrixWorld);
+    ok(n.dot(p.setFromMatrixPosition(m.camera.matrixWorld).sub(mitte).normalize()) > 0.45, `${was}: Das Namensschild schaut an der Kamera vorbei`);
+    // (alle vier Ecken)
+    for (const [x, y] of [[-0.15, -0.14], [0.15, -0.14], [-0.15, -0.218], [0.15, -0.218]]) {
+      const e = new THREE.Vector3(x, y, 0).applyMatrix4(D.anhaenger.matrixWorld).project(m.camera);
+      ok(Math.abs(e.x) < 0.99 && Math.abs(e.y) < 0.99 && e.z < 1, `${was}: Eine Ecke des Namensschilds ist nicht im Bild (${e.x.toFixed(2)}, ${e.y.toFixed(2)})`);
     }
   }
   const wer = [['Mini Adam', adam, 0.15], ...Object.entries(leute).filter(([, L]) => L.fig.visible).map(([n, L]) => [n, L.fig, 0.16])];
@@ -919,19 +935,27 @@ const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
 globalThis.window = {};
 let schoten = 0;
-// In Orten mit Weihnachtsmarkt (Gifhorn, Speyer) noch einmal im Advent: Steht dort ein anderes Haus an der Lücke, passt die Szene nicht hinein
-const ZEITEN = NEUE.flatMap(([key, E]) => ['', ...(MARKT_ORTE[ortVon(key).key] ? ['winter'] : [])].map((zeit) => [key, E, zeit]));
-ok(nur || ZEITEN.some((z) => z[2]), 'Kein Erlebnis im Advent geprüft');
-for (const [key, E, zeit] of ZEITEN) {
+// In Orten mit Weihnachtsmarkt (Gifhorn, Speyer) noch einmal zur Marktzeit, am ersten Tag und mitten im Winter: Steht dort ein anderes
+// Haus an der Lücke, passt die Szene nicht hinein. Der Markt, der Ortsplan und die Temperatur kommen aus demselben Kalender wie im Spiel
+// (Hinweis von Codex, 29.12.2026: Bis dahin stand der Markt, gebaut wurde aber wie am 10. Oktober).
+const TAGE = [[2026, 9, 10], [2027, 10, 1], [2026, 11, 29]].map((d) => new Date(...d, 12).getTime());
+ok(marktzeit(TAGE[1], 'datum') && marktzeit(TAGE[2], 'datum') && !marktzeit(TAGE[0], 'datum') && !marktzeit(new Date(2027, 0, 7, 12).getTime(), 'datum'), 'Die Tage liegen nicht in der Marktzeit und davor');
+const ZEITEN = NEUE.flatMap(([key, E]) => TAGE.slice(0, MARKT_ORTE[ortVon(key).key] ? 3 : 1).map((tag) => [key, E, tag]));
+ok(nur || new Set(ZEITEN.map((z) => z[2])).size === 3, 'Kein Erlebnis im Advent geprüft');
+for (const [key, E, tag] of ZEITEN) {
   const place = ortVon(key);
   const sec = abschnitt(place, false);
-  const plan = townPlan(city, sec, zeit);
+  const zeit = marktzeit(tag, 'datum');
+  const tage = kalender(tag, 'datum', 0);
+  stelleTag(tag, 'datum');
+  const plan = townPlan(city, sec, zeit, tage);
+  const grad = gradAmOrt(tage, place);
   ok(!!plan.markt.laden === !zeit && (!LOKALE[key] || plan.markt.huetten[0].name === LOKALE[key].name), `${key}${zeit ? ' im Advent' : ''}: An der Lücke steht ${plan.markt.huetten[0]?.name}`);
   const gruppe = new THREE.Group();
   gruppe.position.z = buchtOf(sec).s0 + 7.6 - sec.s0;
   const it = plan.markt.huetten[0];
   let ort;
-  for (const teil = ERLEBNIS_BAU[key](city, plan, it, gradAmOrt(kalender(Date.UTC(2026, 9, 10, 12), 'auto', 0), place)); !ort; ) {
+  for (const teil = ERLEBNIS_BAU[key](city, plan, it, grad, tage); !ort; ) {
     const { done, value } = teil.next();
     if (done) ort = value;
   }
@@ -1024,7 +1048,7 @@ for (const [key, E, zeit] of ZEITEN) {
       if (B0.dazu && erzaehlt) {
         mkPlace(0);
         ort.group.updateMatrixWorld(true);
-        B0.dazu(ort, adam, R.schritt.tut, `${key}, Besuch ${lauf + 1}, „${R.schritt.t ?? R.schritt.tut}“ nach ${seit.toFixed(1)} s`);
+        B0.dazu(ort, adam, R.schritt.tut, `${key}, Besuch ${lauf + 1}, „${R.schritt.t ?? R.schritt.tut}“ nach ${seit.toFixed(1)} s`, R.schritt.bild === 'allein' && seit < GESTURES.cheer);
       }
       const s = erzaehlt ? R.schritt : null;
       for (const [wo, B, H] of R.phase === 'wahl' ? [...FENSTER, ...WAHL_ENG] : FENSTER) {

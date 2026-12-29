@@ -40,6 +40,19 @@ const UNTEN = 0.42;
 /** So weit reicht er um seine Mitte (Winkel, Grad), so rund ist er dort (0 … 1). */
 const WEIT = 142;
 const dicke = (a) => Math.sqrt(Math.max(0, Math.cos((a / WEIT) * (Math.PI / 2)))) * (1 - 0.16 * Math.exp(-((a / 17) ** 2)));
+/** Sein Rand am Winkel a (Grad), rundherum f (Bogenmaß): wie weit von der Mitte des Bogens und wie weit nach vorn, k: So dick ist er dort noch. */
+function rand(a, f, k = 1) {
+  const p = dicke(a) * k;
+  const knick = Math.exp(-((a / 15) ** 2));
+  const c = Math.cos(f);
+  // außen spitz (der Rand der Scheibe), innen bauchig
+  return [0.47 + 0.15 * knick + p * (c > 0 ? 0.5 * c ** 0.8 : 0.42 * c * (1 - 0.55 * knick)), 0.5 * p * Math.sin(f) * (0.6 - 0.4 * c)];
+}
+/** Eine Schnur um den Knick eines Kekses der Breite g: n Punkte [x, y, z], der erste ist innen im Knick (Ursprung wie bei keks). */
+export const schnurUmKeks = (g, n = 16) => Array.from({ length: n }, (_, i) => {
+  const [r, z] = rand(0, Math.PI + (i / n) * TAU);
+  return [0, (g / 1.69) * (r + UNTEN), (g / 1.69) * z];
+});
 /**
  * Ein Stück vom Keks: ein Bogen mit der Öffnung nach unten, in der Mitte geknickt, außen der dünne Rand der gefalteten Scheibe. Er ist g breit
  * und steht mit den Spitzen auf y = 0, ab Winkel von bis Winkel bis (Grad, −142 … 142). Wo er abgebrochen ist, sieht man hinein.
@@ -49,15 +62,8 @@ export function keks(F, g, { von = -WEIT, bis = WEIT, n = 26, rund = 14 } = {}) 
   const ring = (a, k = 1, zur = 0) => {
     const w = (a - zur) * GRAD;
     const [dx, dy] = [Math.sin(w), Math.cos(w)];
-    const p = dicke(a) * k;
-    const knick = Math.exp(-((a / 15) ** 2));
-    const R = 0.47 + 0.15 * knick;
     return Array.from({ length: rund }, (_, j) => {
-      const f = -Math.PI / 2 - (j / rund) * TAU;
-      const c = Math.cos(f);
-      // außen spitz (der Rand der Scheibe), innen bauchig
-      const r = R + p * (c > 0 ? 0.5 * c ** 0.8 : 0.42 * c * (1 - 0.55 * knick));
-      const z = 0.5 * p * Math.sin(f) * (0.6 - 0.4 * c);
+      const [r, z] = rand(a, -Math.PI / 2 - (j / rund) * TAU, k);
       return new THREE.Vector3(s * r * dx, s * (r * dy + UNTEN), s * z);
     });
   };

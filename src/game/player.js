@@ -726,7 +726,11 @@ export class Player {
       if (counts) {
         this.speed = Math.max(0, Math.min(this.speed, c.speed) - 4);
         c.speed += 2.5;
-      } else this.speed = Math.min(this.speed, c.speed);
+      } else {
+        // Im Bogen kann der Kontakt erst nach dem Vorbeifahren der beiden Bugspitzen
+        // entstehen. Auch ohne Wertung bleibt speed ein Betrag, der Gegenverkehr hat c.speed < 0.
+        this.speed = Math.max(0, Math.min(this.speed, c.speed));
+      }
     } else if (!sideHit && ev.ds < 0 && this.gear === 'R') {
       // rückwärts angestoßen: unser Rempler, der Wagen steht vor dem anderen
       ev.zone = 'rear';

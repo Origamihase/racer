@@ -12,6 +12,7 @@ import { ANLAGEN } from './brunnen-anlagen.js';
 import { QUELLEN } from './brunnen-quellen.js';
 import { WASSERSPIELE } from './brunnen-wasserspiele.js';
 import { PATINA } from './brunnen-familie2.js';
+import { ORIGINALE } from './brunnen-originale.js';
 import { TAU, SAND, STONE, IRON, SURF, basin, paving, figureAt, spout, mask } from './brunnen-formen.js';
 
 function langendiebach(b) {
@@ -51,25 +52,12 @@ function vilbel(b) {
   return [wy, 4.33];
 }
 
-// Die beiden Seezeichen, der ovale Teich in Halle und der Große Garten haben jeweils genau einen Strahl.
+// Der ovale Teich in Halle hat genau einen Strahl.
 function hochstrahl(b, pass, rnd) {
-  const ort = pass.ort;
-  const h = { Genf: 24, Hamburg: 11, 'Halle an der Saale': 14, Hannover: 13 }[ort];
-  const wy = ort === 'Hannover' ? 0.49 : 0.29;
-  becken(b, 3.43, wy, 0, ort === 'Halle an der Saale' ? 0.68 : 1);
-  if (ort === 'Genf') {
-    // Der schmale Steg zur Düse
-    b.F.box(-1.68, wy + 0.015, 0, 3.06, 0.085, 0.4, STONE);
-    for (const z of [-0.18, 0.18]) {
-      for (let i = 0; i <= 6; i++) b.F.cyl(-3.15 + i * 0.49, wy + 0.1, z, 0.019, 0.019, 0.31, IRON);
-      b.F.rod([-3.15, wy + 0.4, z], [-0.21, wy + 0.4, z], 0.02, IRON);
-    }
-  } else if (ort === 'Hamburg') {
-    b.F.torus(0, wy, 0, 0.48, 0.09, IRON);
-    kreis(6, 0.48, (x, z) => b.F.ball(x, wy + 0.07, z, 0.08, PAL.red));
-  }
-  duese(b, 0, 0, wy, h, rnd, 0.14);
-  return [wy, wy + h + 0.19];
+  const wy = 0.29;
+  becken(b, 3.43, wy, 0, 0.68);
+  duese(b, 0, 0, wy, 14, rnd, 0.14);
+  return [wy, wy + 14.19];
 }
 
 function wasserspiel(b, pass, rnd) {
@@ -86,13 +74,11 @@ function wasserspiel(b, pass, rnd) {
     sockel(b, x, z, 0.98, 0.27, 8);
     figureAt(b, x, 0.98, z, a + Math.PI, 0.82);
   }, Math.PI / 8);
-  const h = { kalender: 12, magica: 4, friedrich: 5.1, sanssouci: 7.3 }[typ];
+  const h = { kalender: 12, magica: 4, sanssouci: 7.3 }[typ];
   duese(b, 0, 0, wy, h, rnd, 0.11);
   if (wien) {
     kreis(12, 1.52, (x, z) => duese(b, x, z, wy, 3.6, rnd));
     kreis(24, 4.15, (x, z) => duese(b, x, z, wy, 1.42, rnd));
-  } else if (typ === 'friedrich') {
-    kreis(16, 2.68, (x, z) => duese(b, x, z, wy, 1.06, rnd));
   } else if (typ === 'magica') {
     kreis(12, 1.25, (x, z) => duese(b, x, z, wy, 2.8, rnd));
     kreis(24, 2.91, (x, z, a) => {
@@ -121,17 +107,12 @@ function saeule(b, pass) {
   const ort = pass.ort;
   const klein = pass.kind === 'fountainFrog';
   const wy = klein ? 0.62 : 0.74;
-  const ecken = { Koblenz: 8, Trier: 6, Dresden: 8, Bayreuth: 8, Eisenach: 8 }[ort];
-  const h = { Koblenz: 1.6, Bensheim: 1.82, Eisenach: 1.69, Nizza: 1.31, Dresden: 2.24, Bayreuth: 2.03 }[ort] ?? 2.63;
+  const ecken = { Trier: 6, Bayreuth: 8, Eisenach: 8 }[ort];
+  const h = { Bensheim: 1.82, Eisenach: 1.69, Nizza: 1.31, Bayreuth: 2.03 }[ort] ?? 2.63;
   becken(b, klein ? 1.88 : 2.85, wy, ecken);
   sockel(b, 0, 0, h, klein ? 0.37 : 0.62, ort === 'Bensheim' ? 4 : 8);
-  if (ort === 'Koblenz') {
-    figureAt(b, 0, h, 0, 0, 1.4);
-    return [wy, h + 1.45];
-  }
   const personen = {
     Trier: ['justitia', 'grazie', 'grazie', 'grazie'],
-    Würzburg: ['gelehrter', 'herzog', 'moench'],
     Bayreuth: ['loewe', 'adler', 'pferd', 'baer'],
     Nizza: ['pferd', 'grazie', 'herzog', 'grazie', 'pferd'],
   }[ort];
@@ -139,12 +120,9 @@ function saeule(b, pass) {
     sockel(b, x, z, wy + 0.17, 0.38, 8);
     figur(b, personen[i], x, wy + 0.17, z, a, ort === 'Nizza' ? 0.88 : 1, pass.mat);
   }, Math.PI / personen.length);
-  const masken = ort === 'Dresden' || ort === 'Erfurt';
-  const count = ort === 'Dresden' ? 1 : personen?.length ?? 4;
-  kreis(count, klein ? 0.28 : 0.43, (x, z, a) => {
+  kreis(personen?.length ?? 4, klein ? 0.28 : 0.43, (x, z, a) => {
     const y = klein ? 1.18 : ort === 'Nizza' ? 1.08 : 1.48;
-    if (masken) b.at(x, y, z, a, () => mask(b, 0, 0, 0, 1.2, PATINA));
-    spout(b, a, klein ? 0.28 : 0.43, y, wy, { len: klein ? 0.25 : 0.45, v: klein ? 1.04 : 1.72, col: masken ? PATINA : IRON });
+    spout(b, a, klein ? 0.28 : 0.43, y, wy, { len: klein ? 0.25 : 0.45, v: klein ? 1.04 : 1.72, col: IRON });
   });
   const statur = klein ? 1.07 : ort === 'Nizza' ? 2.74 : 1.57;
   figureAt(b, 0, h, 0, 0, statur);
@@ -174,35 +152,17 @@ function marktdach(b) {
   return [wy, 5.94];
 }
 
-function obelisk(b, pass) {
-  const { F } = b;
-  const glas = pass.extra === 'glas';
-  const mende = pass.extra === 'mende';
-  const wy = glas ? 0.36 : 0.66;
-  becken(b, 3.04, wy, 0, glas ? 0.76 : 1);
-  if (glas) {
-    for (let i = 0; i < 16; i++) {
-      const col = mix(PAL.steel, SURF, (i % 5) * 0.16);
-      b.at(0, 0.18 + i * 0.36, 0, i * 0.14, () => F.rbox(0, 0, 0, 0.91, 0.38, 0.91, 0.045, col));
-    }
-    const rnd = rng(33);
-    kreis(14, 2.19, (x, z) => duese(b, x, z * 0.76, wy, 0.92, rnd));
-    return [wy, 5.96];
+// Stockholm: gestapelte Glasplatten, jede ein Stück weiter gedreht
+function glas(b) {
+  const wy = 0.36;
+  becken(b, 3.04, wy, 0, 0.76);
+  for (let i = 0; i < 16; i++) {
+    const col = mix(PAL.steel, SURF, (i % 5) * 0.16);
+    b.at(0, 0.18 + i * 0.36, 0, i * 0.14, () => b.F.rbox(0, 0, 0, 0.91, 0.38, 0.91, 0.045, col));
   }
-  sockel(b, 0, 0, 1.51, 0.97, 8);
-  const y = mende ? 1.5 : 1.89;
-  if (!mende) for (const x of [-0.38, 0.38]) for (const z of [-0.38, 0.38]) F.ball(x, 1.7, z, 0.2, STONE);
-  F.rbox(0, y, 0, 1.18, 0.16, 1.18, 0.035, STONE, { bottom: true });
-  const h = mende ? 4.23 : 2.66;
-  F.frust(0, y + 0.16, 0, 0.95, 0.95, 0.45, 0.45, h, SAND);
-  F.frust(0, y + h + 0.16, 0, 0.45, 0.45, 0.03, 0.03, 0.38, SAND);
-  kreis(4, 0.7, (x, z, a) => spout(b, a, 0.69, 1.23, wy, { len: 0.43 }));
-  if (mende) for (const k of [-1, 1]) {
-    sockel(b, 1.34 * k, 0.78, 0.87, 0.53);
-    figureAt(b, 1.34 * k, 0.87, 0.78, k < 0 ? -0.5 : Math.PI + 0.5, 1.25);
-    figur(b, 'oceanus', 1.31 * k, 0.84, 0.37, 0, 1.51);
-  }
-  return [wy, y + h + 0.54];
+  const rnd = rng(33);
+  kreis(14, 2.19, (x, z) => duese(b, x, z * 0.76, wy, 0.92, rnd));
+  return [wy, 5.96];
 }
 
 // Eine gefüllte Schale, deren Überlauf in die nächste Etage fällt
@@ -214,21 +174,20 @@ function schalen(b, pass, rnd) {
   const berlin = typ === 'berlin';
   const salzburg = typ === 'residenz';
   const chicago = typ === 'buckingham';
-  const ny = typ === 'bethesda';
   const r = vatikan ? 2.1 : berlin ? 5.2 : 3.17;
   becken(b, r, wy, salzburg ? 12 : vatikan ? 8 : 0);
   const y = vatikan ? 1.27 : berlin ? 1.79 : chicago ? 0.91 : 1.36;
   const radius = vatikan ? 1.25 : berlin ? 2.29 : chicago ? 2.14 : 1.78;
   sockel(b, 0, 0, y + 0.08, berlin ? 1 : 0.57);
-  const unten = schale(b, y, radius, wy, chicago ? 24 : 12, ny || berlin ? PATINA : STONE);
-  if (typ === 'neptun' || berlin) {
+  const unten = schale(b, y, radius, wy, chicago ? 24 : 12, berlin ? PATINA : STONE);
+  if (berlin) {
     F.cyl(0, unten - 0.14, 0, 0.42, 0.41, 0.37, STONE);
-    figureAt(b, 0, unten + 0.23, 0, 0, berlin ? 2.4 : 1.88);
-    if (berlin) kreis(4, r - 0.16, (x, z, a) => {
+    figureAt(b, 0, unten + 0.23, 0, 0, 2.4);
+    kreis(4, r - 0.16, (x, z, a) => {
       figur(b, 'grazie', x, wy + 0.11, z, a, 1.38);
       bogen(b, [x * 0.92, 0.99, z * 0.92], [-Math.sin(a) * 2.2, 2.7, -Math.cos(a) * 2.2], wy);
     }, Math.PI / 4);
-    return [wy, unten + (berlin ? 3.1 : 2.55)];
+    return [wy, unten + 3.1];
   }
   if (vatikan) {
     F.lathe(0, unten - 0.1, 0, [[0.28, 0], [0.16, 0.43], [0.23, 0.77], [0.77, 0.82], [0.71, 0.93], [0.31, 1.07], [0.08, 1.1]], STONE, { seg: 24, bottom: true });
@@ -242,18 +201,13 @@ function schalen(b, pass, rnd) {
     else figur(b, 'pferd', x, wy + 0.08, z, a - Math.PI / 2, 0.68);
   }, Math.PI / 4);
   const y2 = unten + (chicago ? 0.54 : 0.99);
-  F.cyl(0, unten - 0.19, 0, 0.36, 0.27, y2 - unten + 0.23, ny ? PATINA : STONE);
-  const oben = schale(b, y2, chicago ? 1.38 : 0.95, unten, 10, ny ? PATINA : STONE);
-  if (ny) {
-    F.cyl(0, oben - 0.11, 0, 0.21, 0.28, 0.28, PATINA);
-    figureAt(b, 0, oben + 0.17, 0, 0, 1.53);
-    return [wy, oben + 1.8];
-  }
+  F.cyl(0, unten - 0.19, 0, 0.36, 0.27, y2 - unten + 0.23, STONE);
+  const oben = schale(b, y2, chicago ? 1.38 : 0.95, unten, 10);
   if (salzburg) {
     F.cyl(0, oben - 0.2, 0, 0.24, 0.24, 0.24, STONE); // sonst stünde er auf dem Wasser der Schale
     figur(b, 'oceanus', 0, oben + 0.04, 0, 0, 1.08, 'stein');
   }
-  const h = chicago ? 5.6 : salzburg ? 0.59 : 1.87;
+  const h = chicago ? 5.6 : 0.59;
   duese(b, 0, 0, oben + (salzburg ? 0.95 : 0), h, rnd, 0.079);
   return [wy, oben + h + (salzburg ? 1.14 : 0.19)];
 }
@@ -559,15 +513,15 @@ function fluss(b, pass, rnd) {
 }
 
 const BAU = {
+  original: (b, pass, rnd) => ORIGINALE[pass.ort](b, pass, rnd),
   ortsmodell,
   ...PLAETZE, ...ANLAGEN, ...QUELLEN, ...WASSERSPIELE,
   ...MARKTPLAETZE, ...REISEZIELE, freude, scott, pretoria,
   livia: fluss, turia: fluss,
   langendiebach, vilbel, hochstrahl, kuppel, marktdach, belvedere, maschinen, rohre,
-  kalender: wasserspiel, magica: wasserspiel, friedrich: wasserspiel, musik: wasserspiel,
+  kalender: wasserspiel, magica: wasserspiel, musik: wasserspiel,
   sanssouci: wasserspiel,
-  saeule, schaengel: saeule, mende: obelisk, glas: obelisk, kugeln: obelisk,
-  trafalgar: schalen, neptun: schalen, bethesda: schalen, petersplatz: schalen,
+  saeule, glas, petersplatz: schalen,
   residenz: schalen, berlin: schalen, buckingham: schalen,
   nische, trevi: nische, gefion: gespann, domshof: gespann,
   rad: gruppen, treppe: gruppen, amanda: gruppen, fisch: gruppen, graces: gruppen,

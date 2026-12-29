@@ -176,7 +176,7 @@ FIG.moench = {
     person(b, { pose: 'stand', dress: true, hair: { style: 'bald', col: HAIR }, shoe: 0x5a4a42 }, (bb, P) => {
       const s = P.s;
       // Kutte bis zum Boden, Kapuze im Nacken, Strick, Buch in der Hand
-      bb.T.lathe(0, 0.03 * s, 0, [[0.27 * s, 0], [0.27 * s, 0.3 * s]], WHITE, { seg: 10, top: false });
+      bb.T.lathe(0, 0.03 * s, 0, [[0.27 * s, 0], [0.27 * s, 0.3 * s]], WHITE, { seg: 10, top: false, bottom: true });
       bb.T.ball(P.head[0], P.head[1] - 0.05 * s, P.head[2] - 0.08 * s, P.hr * 1.08, WHITE, { ws: 10, hs: 5, lat: [-0.6, 1.1], sz: 0.9 });
       bb.F.lathe(0, P.neckY - 0.6 * s, 0, [[0.235 * s, 0], [0.24 * s, 0.035 * s]], 0xe9cf8a, { seg: 10, top: false });
       inHand(bb, P, 0, () => bb.F.rbox(0, -0.02 * s, 0.07 * s, 0.17 * s, 0.22 * s, 0.06 * s, 0.015 * s, PAL.red, { seg: 1 }));
@@ -233,17 +233,22 @@ FIG.justitia = {
 
 FIG.neptun = {
   name: 'Neptun', h: 1.75,
-  draw(b) {
+  // o.schraeg: Der Dreizack stößt schräg nach unten (Danzig). o.eisengabel: Er ist aus Eisen, auch an einem Steinbild (Bamberg)
+  draw(b, o = {}) {
     person(b, { pose: 'wave', hair: { style: 'curly', col: 0xb5b0a8 }, pants: 0x4f7f8a }, (bb, P) => {
       const s = P.s;
       crown(bb, P.head[0], P.head[1] + P.hr * 0.7, P.head[2], P.hr * 0.7, GOLD, 5);
       beard(bb, P.head, P.hr, 0xb5b0a8);
       // Dreizack, lang und senkrecht
-      inHand(bb, P, 0, () => {
-        bb.F.rod([0, -1.2 * s, 0], [0, 0.5 * s, 0], 0.02 * s, GOLD, { seg: 6 });
-        bb.F.rod([-0.1 * s, 0.5 * s, 0], [0.1 * s, 0.5 * s, 0], 0.016 * s, GOLD, { seg: 4 });
-        for (const k of [-1, 0, 1]) bb.F.cyl(k * 0.1 * s, 0.5 * s, 0, 0.022 * s, 0.002 * s, 0.18 * s, GOLD, { seg: 4 });
-      });
+      const rc = bb.recol;
+      const metall = o.eisengabel ? IRON : GOLD;
+      if (o.eisengabel) bb.recol = null;
+      inHand(bb, P, 0, () => bb.xf([0, 0, 0], o.schraeg ? [0.5, 0, 2.2] : [0, 0, 0], 1, () => {
+        bb.F.rod([0, (o.schraeg ? -0.75 : -1.2) * s, 0], [0, 0.5 * s, 0], 0.02 * s, metall, { seg: 6 });
+        bb.F.rod([-0.1 * s, 0.5 * s, 0], [0.1 * s, 0.5 * s, 0], 0.016 * s, metall, { seg: 4 });
+        for (const k of [-1, 0, 1]) bb.F.cyl(k * 0.1 * s, 0.5 * s, 0, 0.022 * s, 0.002 * s, 0.18 * s, metall, { seg: 4 });
+      }));
+      bb.recol = rc;
       // ein Fisch zu seinen Füßen
       bb.F.ball(-0.24 * s, 0.1 * s, 0.18 * s, 0.1 * s, 0x5fbfb0, { ws: 8, hs: 5, sz: 1.8 });
     });
@@ -321,15 +326,16 @@ FIG.nymphe = {
       const m = [(P.hands[0][0] + P.hands[1][0]) / 2, Math.max(P.hands[0][1], P.hands[1][1]) + 0.04 * s, (P.hands[0][2] + P.hands[1][2]) / 2];
       bb.F.lathe(m[0], m[1], m[2], [[0.05 * s, 0], [0.26 * s, 0.1 * s], [0.27 * s, 0.13 * s], [0.22 * s, 0.11 * s]], 0xe8e2d6, { seg: 14, top: false, bottom: true, ks: [0.85, 1, 1.05, 0.9] });
       bb.F.rod([0, P.head[1], P.head[2] - P.hr], [0, P.head[1] - 0.45 * s, P.head[2] - P.hr * 0.9], 0.05 * s, HAIR, { seg: 6, r1: 0.025 * s, caps: true });
-      bb.T.lathe(0, 0.03 * s, 0, [[0.27 * s, 0], [0.27 * s, 0.3 * s]], WHITE, { seg: 10, top: false });
+      bb.T.lathe(0, 0.03 * s, 0, [[0.27 * s, 0], [0.27 * s, 0.3 * s]], WHITE, { seg: 10, top: false, bottom: true });
     });
   },
 };
 
 FIG.narr = {
   name: 'Narr', h: 1.82,
-  draw(b) {
-    person(b, { pose: 'wave', hair: null, pants: 0x3f8fd0, hat: (bb, c, r, s) => {
+  // o.sitzt: Till Eulenspiegel sitzt (Braunschweig), Eule und Spiegel gehören zu anderen Brunnen
+  draw(b, o = {}) {
+    person(b, { pose: o.sitzt ? 'sit' : 'wave', hair: null, pants: 0x3f8fd0, hat: (bb, c, r, s) => {
       // Narrenkappe: zwei Zipfel mit Schellen
       bb.F.ball(c[0], c[1] + r * 0.1, c[2], r * 1.1, PAL.red, { ws: 10, hs: 3, lat: [0.1, Math.PI / 2] });
       for (const k of [-1, 1]) {
@@ -339,6 +345,7 @@ FIG.narr = {
       }
     }, hatH: 0.3 }, (bb, P) => {
       const s = P.s;
+      if (o.sitzt) return;
       // Spiegel hoch erhoben, Eule auf der Schulter
       inHand(bb, P, 0, () => {
         bb.F.rod([0, 0, 0], [0, 0.12 * s, 0], 0.015 * s, WOOD, { seg: 4 });
@@ -401,7 +408,27 @@ FIG.heinzel = {
 
 FIG.engel = {
   name: 'Engel', h: 1.18,
-  draw(b) {
+  // o.weit: Der Engel schreitet mit weit ausgebreiteten Schwingen, eine Hand segnet das Wasser (Bethesda, Mittweida)
+  draw(b, o = {}) {
+    if (o.weit) {
+      person(b, { s: 0.68, pose: { ar: [0.62, -0.18, 0.76], al: [-0.3, -0.9, 0.12], fr: [0.1, 0.13, 0.1], fl: [-0.1, 0.13, -0.05], tilt: 0.12 }, hair: { style: 'bun', col: 0xc9a24e }, dress: true, shoe: SKIN }, (bb, P) => {
+        const s = P.s;
+        bb.T.lathe(0, 0.03 * s, 0, [[0.29 * s, 0], [0.25 * s, 0.34 * s]], WHITE, { seg: 10, top: false, bottom: true });
+        const y = P.neckY - 0.16 * s;
+        for (const k of [-1, 1]) {
+          const bug = [k * 0.5 * s, y + 0.42 * s, -0.26 * s];
+          bb.F.rod([k * 0.07 * s, y, -0.17 * s], bug, 0.075 * s, WHITE, { seg: 7 });
+          bb.F.ball(...bug, 0.078 * s, WHITE, { ws: 8, hs: 5 });
+          // sieben Schwungfedern hängen vom Flügelbug herab
+          for (let i = 0; i < 7; i++) {
+            const u = i / 6;
+            const p = [k * (0.12 + 0.4 * u) * s, y + (0.04 + 0.38 * u) * s, -0.22 * s - i * 0.004];
+            bb.F.rod(p, [k * (0.3 + 0.78 * u) * s, y + (-0.52 + 0.72 * u) * s, -0.32 * s - i * 0.008], 0.085 * s, WHITE, { seg: 6, r1: 0.02 * s, caps: true });
+          }
+        }
+      });
+      return;
+    }
     person(b, { s: 0.68, pose: 'cheer', hair: { style: 'curly', col: 0xc9a24e }, dress: true, shoe: SKIN }, (bb, P) => {
       const s = P.s;
       // Flügel und Heiligenschein; in den Händen ein Fisch, der Wasser spuckt
@@ -423,7 +450,7 @@ FIG.madonna = {
       // Schleier und Mantel in Blau, Sternenkranz, langes Gewand
       kapuze(bb, P, 0x3f6fb8);
       cape(bb, P, 0x3f6fb8, 1.05);
-      bb.T.lathe(0, 0.03 * s, 0, [[0.27 * s, 0], [0.27 * s, 0.3 * s]], WHITE, { seg: 10, top: false });
+      bb.T.lathe(0, 0.03 * s, 0, [[0.27 * s, 0], [0.27 * s, 0.3 * s]], WHITE, { seg: 10, top: false, bottom: true });
       const n = b.lod === 0 ? 8 : 0;
       for (let i = 0; i < n; i++) {
         const a = (i / (n - 1)) * Math.PI * 1.2 - Math.PI * 0.6;
@@ -446,7 +473,7 @@ FIG.gelehrter = {
     }, hatH: 0.12 }, (bb, P) => {
       const s = P.s;
       // Talar und aufgeschlagenes Buch
-      bb.T.lathe(0, 0.03 * s, 0, [[0.27 * s, 0], [0.27 * s, 0.3 * s]], WHITE, { seg: 10, top: false });
+      bb.T.lathe(0, 0.03 * s, 0, [[0.27 * s, 0], [0.27 * s, 0.3 * s]], WHITE, { seg: 10, top: false, bottom: true });
       const m = [(P.hands[0][0] + P.hands[1][0]) / 2, (P.hands[0][1] + P.hands[1][1]) / 2, P.hands[0][2] + 0.12 * s];
       for (const k of [-1, 1]) bb.xf([m[0] + k * 0.08 * s, m[1] + 0.18 * s, m[2]], [-0.5, k * 0.3, 0], 1, () => bb.F.box(0, 0, 0, 0.15 * s, 0.015 * s, 0.2 * s, 0xf6f2e8));
     });
