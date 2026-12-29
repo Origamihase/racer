@@ -12,6 +12,7 @@
 //   __blitz.los([['Köln', 'Bonn', 0, 9000]], { karten: 2 }) Strecken [von, nach, ab Meter, bis Meter]
 //   __blitz.liste()                                        Stand und Funde, `__blitz.halt = true` hält an
 //   __blitz.zeig(0)                                        Fund 0 groß: davor, das Bild, danach
+// Ein Stand vor dem Merge: vor laden() einmal `await __blitz.commit('<ganzer Commit>')`, er muss nur gepusht sein.
 // Vier Prüfungen:
 //   oben    welches Netz ist an jedem Bildpunkt vorn? Gemeldet wird, was wenige Bilder lang oben, da oder weg ist.
 //   farbe   Flächen, deren Farbe nur wenige Bilder lang anders ist und die nicht bloß vorbeiziehen
@@ -52,12 +53,48 @@
     await new Promise((ok, nein) => {
       const s = d.createElement('script');
       s.charset = 'utf-8';
-      s.src = 'game.js';
+      if (B.spiel) s.type = 'module';
+      s.src = B.spiel || 'game.js';
       s.onload = ok;
       s.onerror = nein;
       d.body.append(s);
     });
     for (let k = 0; k < 1200 && !w.performance.getEntriesByName('ma:frame').length; k++) await warte(50);
+  };
+  // statt game.js alle Module aus src/ eines Commits, als Blobs mit umgeschriebenen Pfaden
+  B.commit = async (sha) => {
+    const basis = `https://raw.githubusercontent.com/Origamihase/racer/${sha}/`;
+    const text = async (u) => {
+      for (let n = 1; ; n++) {
+        const r = await fetch(u).catch(() => null);
+        if (r?.ok) return r.text();
+        if (n > 4) throw Error(`${r?.status} ${u}`);
+        await new Promise((ok) => { setTimeout(ok, 400 * n); });
+      }
+    };
+    const drei = `https://raw.githubusercontent.com/mrdoob/three.js/r${JSON.parse(await text(`${basis}package.json`)).dependencies.three.match(/0\.(\d+)/)[1]}/`;
+    const zeile = /((?:^|\n)(?:import|export)\s+(?:[^'";]*?\sfrom\s+)?)(['"])([^'"\n]+)\2/g;
+    const wohin = (z, u) => (z === 'three' ? `${drei}build/three.module.js` : z.startsWith('three/examples/jsm/') ? drei + z.slice(6) : new URL(z, u).href);
+    const quelle = new Map();
+    const hole = async (u) => {
+      if (quelle.has(u)) return;
+      const m = { t: '', braucht: new Map() };
+      quelle.set(u, m);
+      m.t = await text(u);
+      for (const [, , , z] of m.t.matchAll(zeile)) m.braucht.set(z, wohin(z, u));
+      await Promise.all([...m.braucht.values()].map(hole));
+    };
+    await hole(`${basis}src/main.js`);
+    const blobs = new Map();
+    const blob = (u) => {
+      if (!blobs.has(u)) {
+        const { t, braucht } = quelle.get(u);
+        blobs.set(u, URL.createObjectURL(new Blob([t.replace(zeile, (_, vor, q, z) => vor + q + blob(braucht.get(z)) + q), `\n//# sourceURL=${u}`], { type: 'text/javascript' })));
+      }
+      return blobs.get(u);
+    };
+    B.spiel = blob(`${basis}src/main.js`);
+    return `${quelle.size} Module`;
   };
   B.laden = async (keim = 17, breite = 1920, hoehe = 1080) => {
     B.stand = 'lädt';
