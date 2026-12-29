@@ -13,7 +13,7 @@ import { bogenlauf, DUNKEL, fiale, loch, masswerk, strebepfeiler } from './ortsb
 const TAU = Math.PI * 2;
 
 /** Pultdach über x0 bis x1: hinten an der Wand bei z1 in Höhe y1, vorn an der Traufe bei z0 in Höhe y0, dazu die Wände darunter. */
-function pultdach(b, x0, x1, z0, y0, z1, y1, wand, dach) {
+export function pultdach(b, x0, x1, z0, y0, z1, y1, wand, dach) {
   // In der gedrehten Ebene zeigt die erste Achse zur Straße, die zweite nach oben
   b.at(0, 0, 0, -Math.PI / 2, () => {
     b.F.extrude([[z1, 0], [z0, 0], [z0, y0], [z1, y1]], -x1, -x0, wand, { g: [0.9, 1.04] });
@@ -22,7 +22,7 @@ function pultdach(b, x0, x1, z0, y0, z1, y1, wand, dach) {
 }
 
 /** Gebogene Dachhaut über einem Rundbogen: außen w breit ab Höhe y, dick stark, unten offen. */
-function bogenrand(w, y, dick, n) {
+export function bogenrand(w, y, dick, n) {
   const lauf = r => Array.from({ length: n + 1 }, (_, i) => [Math.cos((i / n) * Math.PI) * r, y + Math.sin((i / n) * Math.PI) * r]);
   return [...lauf(w / 2 + dick), ...lauf(w / 2).reverse()];
 }
@@ -63,9 +63,9 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
   const n = lod ? 4 : 10;
 
   // Anbau östlich am Turm mit dem Bogenfenster zur Limmat
-  pultdach(b, -17.5, -14.6, -1.9, 3.3, -6.1, 4.9, stein, dach);
+  pultdach(b, -17.5, -14.6, -1.95, 3.3, -6.1, 4.9, stein, dach);
   b.at(-17.5, 0, -3.9, -Math.PI / 2, () => masswerk(b, 0, 0.7, 1.7, 2.5, 3, gesims));
-  b.at(-16, 0, -1.9, 0, () => archWin(b, 0, 0.9, 0.5, 1.9, { pointed: true, frame: hell, pane: P.petrol, cross: 0 }));
+  b.at(-16, 0, -1.95, 0, () => archWin(b, 0, 0.9, 0.5, 1.9, { pointed: true, frame: hell, pane: P.petrol, cross: 0 }));
 
   // Der Turm: glatte Wände mit zwei Gurten, oben auf jeder Seite ein Schallfenster und die Uhr im geschweiften Giebel
   const [xt, zt, bt, traufe] = [-12.4, -3.9, 4.7, 18.4];
@@ -75,10 +75,10 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
     for (const y of [9.2, 13.3]) F.box(0, y, 0, bt + 0.26, 0.24, bt + 0.26, gesims);
     // Kupfer: zwei gekreuzte Dächer hinter den vier Giebeln, vier Eckpfosten und darüber die achteckige Nadel
     const rand = [[2.42, 0], [1.72, 1.2], [1.05, 2.45], [0.45, 3.6], [0, 4.6]];
-    const giebel = f => [...rand.map(([x, y]) => [x * f, traufe + y * f]), ...rand.slice(0, -1).map(([x, y]) => [-x * f, traufe + y * f]).reverse()];
+    const giebel = (f, u = traufe) => [...rand.map(([x, y]) => [x * f, u + y * f]), ...rand.slice(0, -1).map(([x, y]) => [-x * f, u + y * f]).reverse()];
     rundum(b, 4, bt / 2 - 0.08, () => {
       F.extrude(giebel(1), -bt / 2, 0.02, kupfer, { caps: 'f' });
-      F.extrude(giebel(0.9), 0, 0.09, turm, { caps: 'f' });
+      F.extrude(giebel(0.9, traufe + 0.03), 0, 0.09, turm, { caps: 'f' });
       masswerk(b, 0, 14.5, 1.15, 2.75, 2, hell, 0.14);
       b.at(0, 0, 0.09, 0, () => ringUhr(b, 0, traufe + 0.85, 1.5, turm));
       if (!lod) for (const [s, zahl] of [[-1, '17'], [1, '32']]) ziffern(b, zahl, s * 1.45, 17.15, 0.42, P.gold);

@@ -15,6 +15,7 @@ import {
 import { domGreifswald, domLampertheim, domSpeyer, lutherBirx, nikolaiDassow, petriBuxtehude } from './ortsbild-kirchen.js';
 import { frauenkircheNuernberg, gewandhausLeipzig, rathausMuenchen } from './ortsbild-grossstadt.js';
 import { fraumuensterZuerich, kolonnadenVatikan, schlossturmDuesseldorf } from './ortsbild-plaetze.js';
+import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
 
 const { chalk: weiss, stone: stein, granite: grau, darkMetal: schiefer, patina: kupfer, brick: ziegel,
   timber: holz, rust: rot, steel: stahl, glass: glas, marine: blau, gold, petrol, wall, roof } = PAL;
@@ -203,6 +204,7 @@ export function ortsbilder() {
   platz('Ingolstadt', 'Kreuztor mit seitlichen Türmchen', klinker(rund(5, 15, rot, ton)), klinker(tor(11, 24, ziegel, rot)), klinker(rund(5, 15, rot, ton)));
   platz('Ismaning', 'Schloss im Englischen Garten', linde(16), palais(21, 12, lachs, ton), linde(13));
   platz('Jakobsbad', 'Appenzeller Giebel am Kronberg', giebel(12, 11, weiss, holz), alm(12, 10, weiss), tanne(16));
+  platz('Jerewan', 'Museumsgebäude am Platz der Republik', museumJerewan);
   platz('Jettingen', 'Schloss Jettingen', rund(6, 20, weiss, schiefer), land(16, 12, weiss, schiefer), rund(6, 20, weiss, schiefer));
   platz('Jämsän seutukunta', 'Holzhäuser am Päijänne', giebel(12, 8, rot, grau), tanne(14), giebel(9, 7, gelb, schiefer));
   platz('Jüchen', 'Gelbes Wasserschloss Dyck', uhr(6, 21, gelb), palais(17, 14, gelb), uhr(6, 21, gelb));
@@ -237,6 +239,7 @@ export function ortsbilder() {
   platz('Lappland', 'Kota zwischen Fichten', tanne(17), pyramide(13, 12, holz), tanne(12));
   platz('Lauterbrunnen', 'Staubbachfall über den Chalets', felsen('fall', 16, 33, grau), alm(13, 9, PAL.wood));
   platz('Leipzig', 'Neues Gewandhaus', gewandhausLeipzig);
+  platz('Lissabon', 'Nationaltheater am Rossio', theaterLissabon);
   platz('Liverpool', 'Uhrtürme des Royal Liver Building', uhr(8, 32, stein, kupfer), palais(18, 20, stein, grau), uhr(8, 32, stein, kupfer));
   platz('Ludwigsburg', 'Barocker Marktplatz mit Arkaden', lauben(13, 11, gelb), zwiebel(7, 24, gelb, schiefer), lauben(13, 11, sand));
   platz('Ludwigshafen', 'Rheinisches Chemiewerk', speicher('tank', 9, 15, stahl), schlot(34, grau), schlot(27, ziegel), werk(16, 11, stahl));
@@ -392,6 +395,7 @@ export function ortsbilder() {
   platz('Witzenhausen', 'Fachwerk zur Kirschblüte', kirsch(13), fach(13, 11, weiss, ton), kirsch(11));
   platz('Wolfsburg', 'Glastürme der Autostadt', speicher('glas', 11, 33, stahl), halle(13, 9, stahl), speicher('glas', 11, 33, stahl));
   platz('Worms', 'Kaiserdom mit runden Türmen', rund(7, 32, ziegel), kuppel(14, 22, ziegel, rot), rund(7, 32, ziegel));
+  platz('Wuppertal', 'Rathaus Elberfeld am Neumarkt', rathausElberfeld);
   platz('Wurster Nordseeküste', 'Leuchtturm Obereversand auf Stelzen', obereversand, segel(15, rot));
   platz('Wurzen', 'Dom und Schloss an der Mulde', spitz(6, 25, sand, rot), kirche(14, 12, stein, rot), turm('wehr', 9, 18, sand));
   platz('Wyk auf Föhr', 'Friesenhäuser am Hafen', giebel(12, 7, rot, PAL.hay), segel(17, weiss), giebel(10, 7, weiss, PAL.hay));

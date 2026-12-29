@@ -17,6 +17,7 @@ const bauwerke = await import('../src/world/kit/ortsbild-bauwerke.js');
 const kirchen = await import('../src/world/kit/ortsbild-kirchen.js');
 const gross = await import('../src/world/kit/ortsbild-grossstadt.js');
 const plaetze = await import('../src/world/kit/ortsbild-plaetze.js');
+const schau = await import('../src/world/kit/ortsbild-schauseiten.js');
 const { arch } = await import('../src/world/kit/haus-bau.js');
 const city = createCityKit(W);
 
@@ -119,6 +120,12 @@ const UMRISSE = {
   Düsseldorf: { teil: plaetze.schlossturmDuesseldorf, hoch: 37.6, da: [[9.4, 21.4], [5.6, 18], [13.2, 18], [5.4, 7], [13.4, 7], [12.5, 2], [-7.7, 34], [-7.6, 27], [-10, 14], [-5.3, 14], [-9.95, 22], [-5.45, 22], [-13.4, 5.6], [-0.5, 8.6]], frei: [[4, 12], [14.8, 12], [-10.4, 27], [-5, 27], [3.6, 9], [-13, 9], [6, 21.6], [12.8, 21.6]], farben: [[9.4, 10.4, 'beige'], [9.4, 13.4, 'beige'], [9.4, 15.12, 'sandrot'], [10.1, 19.22, 'sandrot'], [-7.6, 27, 'schwarz'], [-7.7, 14.6, 'braun'], [-13.45, 5.2, 'rot'], [1.8, 8.4, 'graugruen']] },
   // Säule an Säule trägt das Gebälk, darauf stehen die Heiligen vor dem Himmel, rechts das Wappen, links dahinter der Palast
   Vatikanstadt: { teil: plaetze.kolonnadenVatikan, hoch: 20.4, da: [[-11.5, 18], [-19.5, 16], [-3.2, 16], [0.04, 11.4], [2.68, 11.4], [5.29, 11.4], [12.37, 12.6], [20.24, 11.4], [0.04, 5], [20.24, 5], [0.6, 8.6]], frei: [[1.36, 11], [4, 11], [18.9, 11.2], [-1.3, 16], [6, 15], [12.37, 15], [21.6, 5]], farben: [[-11.5, 15.62, 'hell'], [-11.5, 11.7, 'beige'], [-11.5, 18.5, 'sandgelb'], [0.04, 5, 'beige']] },
+  // Breiter Bau mit rotem Walmdach, davor der Tempel: helle Säulen vor dunklen Türen, auf dem Giebel der Dichter zwischen zwei Musen
+  Lissabon: { teil: schau.theaterLissabon, hoch: 15.1, da: [[0.1, 14.1], [-9, 14.4], [9, 14.4], [-19.6, 11], [19.6, 11], [-15, 12.6], [15, 12.6]], frei: [[-17.5, 14], [17.5, 14], [-20.9, 4], [20.9, 4], [-12, 15], [12, 15]], farben: [[-12, 13.2, 'rot'], [1.15, 4.6, 'hell'], [3.35, 4.6, 'hell'], [2.2, 2.2, 'schwarz'], [0.1, 9.6, 'beige'], [-14.62, 5.5, 'hell'], [0.1, 13.6, 'hell']] },
+  // Rechts der hohe Turm mit Zifferblatt und kupferner Haube, links der geschweifte Giebel, dahinter der grüne Dachreiter
+  Wuppertal: { teil: schau.rathausElberfeld, hoch: 42, da: [[9.1, 41], [9.1, 37.3], [9.1, 34.2], [7.6, 28.2], [10.6, 28.2], [6.5, 20], [11.7, 20], [-11.05, 19], [-10.4, 24], [-2, 15.5], [4.33, 15.5], [-14.6, 8], [14.6, 8]], frei: [[6.4, 31.5], [11.8, 31.5], [5.6, 20], [12.6, 20], [-13.6, 17.4], [-8.2, 19.6], [-11.7, 23], [0.5, 19], [15.6, 5], [7.9, 35.4], [10.3, 35.4]], farben: [[8.6, 26.4, 'hell'], [9.1, 29.4, 'braun'], [-10.4, 21.2, 'graugruen'], [6.9, 14.5, 'schwarz'], [-2.2, 14.8, 'braun'], [-3.82, 8, 'sandgelb'], [-6.2, 8.5, 'blaugrau'], [9.4, 1.2, 'schwarz']] },
+  // Niedrige Halle mit elf Bögen, der mittlere am höchsten, darüber das geknickte Gesims und der Saalbau in drei Stufen
+  Jerewan: { teil: schau.museumJerewan, hoch: 20.4, da: [[0.1, 20.1], [6, 19], [-6, 19], [7.7, 16], [-7.7, 16], [20, 10.6], [-20, 10.6], [0.1, 12.6]], frei: [[7.4, 19.3], [-7.4, 19.3], [9.7, 14], [-9.7, 14], [21.4, 5], [-21.4, 5], [15, 11.8], [-15, 11.8]], farben: [[1.7, 4, 'braun'], [6.1, 3, 'braun'], [12.9, 4.5, 'braun'], [-12.9, 4.5, 'braun'], [14.4, 6.8, 'beige'], [3.4, 9.6, 'beige'], [0.1, 15.4, 'blaugrau']] },
 };
 /** Farbtöne der Bauwerke, gemessen an der Farbe der Ecken (linear, 0 bis 1). */
 const TON = {

@@ -1,5 +1,5 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
-// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js und -plaetze.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
+// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js und -schauseiten.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
 // am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
@@ -37,6 +37,10 @@ export const BAUWERK_CHAT = {
     'Eine Antenne auf dem Dom störte mal die Amateurfunker. Freifunk hat es 2018 live gebeichtet 📡', // aNI0JC6-m9M 1:26:05
     'Am Dom lief Adam 2018 im Regen vorbei. Hier begrüßt die Uni ihre Erstsemester ⛪🎓', // aNI0JC6-m9M 59:41 bis 1:00:30
   ],
+  Jerewan: [
+    'Im Museum hier liegen 400.000 Stücke. Auf dem Markt hieß es 2025: „Alles kostet 1.000“ 🏺😂', // scseaZ5VoeQ 8:35
+    'Alte Schätze! Adam 2025 hier beim Handeln: „Nicht, dass ich damit einen Fluch auslöse“ 🏺😱', // scseaZ5VoeQ 15:46
+  ],
   'Key West': [
     '90 Meilen bis Kuba! Adam 2024: YouTube könnte man glatt erzählen, wir hätten dort gestreamt 🌴😂', // ci4FQHyDId4 24:40
   ],
@@ -55,6 +59,10 @@ export const BAUWERK_CHAT = {
   Leipzig: [
     'Ein Konzerthaus! Adam 2018 als „SkylineTV.fm“: „Klassik läuft am besten, das ist echt cool“ 🎻', // f5Xm8FcgHcM 17:16
     'Zum Glück keine Oper! Adam 2018: „Die sollen spielen, aber die sollen keine Lieder einbauen“ 🎻😂', // xno3XUE_zvc 30:20
+  ],
+  Lissabon: [
+    'Das Theater! In Braunschweig fragte Adam 2024 ganz oben: „Seid ihr Leute, die beleuchten?“ 🎭', // hTPANuVQmSE 4:04
+    'Auf dem Dach steht ein Dichter. In Braunschweig stand 2024 oben im Theater das Catering 🎭🥪', // hTPANuVQmSE 4:06
   ],
   Malente: [
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
@@ -88,6 +96,10 @@ export const BAUWERK_CHAT = {
   Vatikanstadt: [
     '140 Heilige auf dem Dach! Adam 2022: „Chat, wer ist das da oben?“ Such dir einen aus 🗿😂', // b2Pq4dgkSMg 1:12
     'Alle schauen zu den Statuen hoch. Im Stream 2022 hieß es: „Boah, das sind einige Stühle“ 🪑😂', // b2Pq4dgkSMg 0:52
+  ],
+  Wuppertal: [
+    'Rathaus und Schwebebahn: am selben Tag eingeweiht! SkylineTV fuhr 2019 mit der Bahn 🚝👑', // Wiki 07.11.2019
+    'Ein Rathaus! Rathaussturm 2025: „Das Rathaus ist besetzt. Haben wir Forderungen?“ 🏰🎉', // vi9jLkqra8A 10:00
   ],
   Wüstenrot: [
     'Eine Burg! In Hameln kaufte Adam 2025 ein Schwert und hieß dann „Adam Lord von Wolke“ 🏰⚔️', // t0DozIeITSU 15:36 bis 16:46
