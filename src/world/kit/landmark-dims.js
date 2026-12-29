@@ -367,6 +367,7 @@ export const LANDMARK_DIMS = {
   "platz-Neuhof": {"w":30,"d":12,"h":23},
   "platz-Neustadt-Glewe": {"w":26,"d":13,"h":21},
   "platz-Neuwied": {"w":43,"d":11,"h":17.9},
+  "platz-New York City": {"w":46,"d":17,"h":9.4},
   "platz-Newport Beach": {"w":38,"d":10,"h":20.6},
   "platz-Nizza": {"w":37,"d":13,"h":23},
   "platz-Norderstedt": {"w":30,"d":11,"h":15.9},
