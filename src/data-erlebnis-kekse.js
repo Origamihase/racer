@@ -1,0 +1,217 @@
+// Glückskekse in Speyer: was Mini Adam dort an der Parklücke erlebt (Auswahl von Claude, #601).
+//
+// Am 05.01.2025 erschien das Video vom Weihnachtsmarkt in Speyer (youtu.be/5UPO34y5bkY). Adam hatte „bestialische, fiese und ironische
+// Sprüche“ in echte Glückskekse drucken lassen und verteilte sie, mit einem Spickzettel, auf dem stand, was in welchem Keks steckt. Wer ein
+// Foto wollte, zog vorher einen Keks, und dann stand darin: „Nein, du bekommst kein Foto.“ Es gab natürlich trotzdem eins.
+//
+// Jeder Satz ist dort gefallen, gekürzt ist mancher, erfunden keiner. Aus „Haben Sie das?“ wird beim Herd „Hast du das?“, weil ihn hier ein
+// Fan bekommt. Die Kekse waren umsonst (12:10), darum kosten sie auch hier nichts. Der Stand ist ausgedacht: Adam trug sie in einer Kiste
+// herum. Die Felder stehen in data-erlebnisse.js, bild und tut in scenes/kekse.js. Prüfstand: tools/erlebnisse-test.mjs.
+
+const [ADAM, FAN, HERR, FRAU] = ['adam', 'keksfan', 'keksherr', 'keksfrau'];
+const V = '5UPO34y5bkY?t=';
+const KNACK = ['kekse', 0];
+const FOTO = ['kekse', 1];
+const PLATT = ['kekse', 2];
+const TONNE = ['kekse', 3];
+const HAPPS = ['kekse', 4];
+
+/** Zum Schluss gibt es immer ein Foto. */
+const foto = { bild: 'foto', tut: 'foto', dauer: 2.8, ton: FOTO };
+
+const akte = {
+  sprueche: {
+    schritte: [
+      { w: ADAM, t: 'Ich habe fiese und ironische Sprüche in Glückskekse drucken lassen.', zu: 'chat', bild: 'totale', tut: 'begruesst', q: V + 5 },
+      { w: ADAM, t: 'Die sehen so aus wie ein Industriekeks, aber hoch manipuliert.', zu: 'chat', bild: 'keks', tut: 'zeigtKeks', chat: true, q: V + 22 },
+      { w: ADAM, t: 'Ich habe so eine kleine Hilfe, dass ich weiß, was in welchem Keks drinsteht.', zu: 'chat', bild: 'zettel', tut: 'zeigtZettel', q: V + 12 },
+    ],
+    chat: [
+      { t: 'Glückskekse, nur ohne das Glück 🥠😈', q: V + 5 },
+      { t: 'Ein Spickzettel für Kekse. Der Mann ist vorbereitet 📝🥠', q: V + 12 },
+      { t: 'Professionell hergestellt, professionell gemein 👌🥠', q: V + 26 },
+    ],
+  },
+  fan: {
+    schritte: [
+      { w: FAN, t: 'Könnten wir vielleicht ein Bild zusammen machen?', bild: 'beide', tut: 'fragtBild', q: V + 679 },
+      { w: ADAM, t: 'Ja. Magst du einen Glückskeks ziehen?', bild: 'beide', tut: 'bietetAn', q: V + 680 },
+      { w: FAN, t: 'Ja, auch gerne.', bild: 'beide', tut: 'freutSich', dauer: 1.8, q: V + 682 },
+      { w: ADAM, t: 'Es gibt ein paar Gewinne und viele, viele Verluste.', zu: 'chat', bild: 'zettel', tut: 'sucht', chat: true, q: V + 255 },
+    ],
+    chat: [
+      { t: 'Er wollte doch nur ein Foto 😅📸', q: V + 679 },
+      { t: 'Nimm nicht den fiesen! Oder doch. Nimm den fiesen 🥠😈', q: V + 255 },
+    ],
+  },
+  brille: {
+    schritte: [
+      { w: ADAM, t: 'Wollen Sie auch einen Glückskeks ziehen?', bild: 'beide', tut: 'fragtHerr', q: V + 615 },
+      { w: HERR, t: 'Ich habe jetzt keine Brille mit.', bild: 'beide', tut: 'ohneBrille', q: V + 617 },
+      { w: ADAM, t: 'Sie müssen das nur auseinanderbrechen, weil es bringt mehr Glück.', bild: 'beide', tut: 'gibtHerr', q: V + 620 },
+      { w: HERR, t: 'Und was steht da drauf?', bild: 'beide', tut: 'haeltWeg', dauer: 2.8, ton: KNACK, q: V + 622 },
+      { w: ADAM, t: 'Nehmen Sie nächstes Mal Ihre Lesebrille mit.', bild: 'spruchVor', tut: 'liestVor', dauer: 3.4, chat: true, q: V + 623 },
+      { w: HERR, t: 'Vollkommen recht, ja.', bild: 'beide', tut: 'gibtRecht', q: V + 628 },
+      { w: ADAM, t: 'Offenbar bin ich der wahre Scam-Betrüger hier.', zu: 'chat', bild: 'adam', tut: 'gesteht', q: V + 645 },
+    ],
+    chat: [
+      { t: 'Der Keks wusste es vorher 🔮🥠', q: V + 623 },
+      { t: 'Keks gegessen, Rat bekommen, gelacht. Mehr Glück geht nicht 😂', q: V + 636 },
+    ],
+  },
+  zweiter: {
+    schritte: [
+      { w: FAN, t: 'Ein Bild, ein Bild!', bild: 'beide', tut: 'fragtBild', dauer: 1.8, q: V + 505 },
+      { w: ADAM, t: 'Ja, willst du einen Glückskeks vorher ziehen?', bild: 'beide', tut: 'bietetAn', q: V + 505 },
+      { w: FAN, t: 'Ich habe schon, ich war der Erste.', bild: 'beide', tut: 'hatSchon', q: V + 507 },
+      { w: ADAM, t: 'Du kriegst noch einen, komm. Wir brauchen den Content.', bild: 'beide', tut: 'gibtNoch', chat: true, q: V + 510 },
+      { w: FAN, t: 'Du wirst morgen Glück haben, aber heute hast du nur diesen Keks.', bild: 'spruch', tut: 'liest', wovon: 'morgen', dauer: 4, ton: KNACK, q: V + 526 },
+      { w: ADAM, t: 'Kann man da keinen Vorwurf machen. Hat sich Mühe gegeben.', bild: 'beide', tut: 'bedauert', q: V + 529 },
+    ],
+    chat: [
+      { t: 'Content vor Glück. Immer 🎬🥠', q: V + 510 },
+      { t: 'Der Keks hat sein Bestes gegeben. Morgen dann 🍀🥠', q: V + 526 },
+    ],
+  },
+  dame: {
+    schritte: [
+      { w: ADAM, t: 'Hallo, wollen Sie auch einen Glückskeks?', bild: 'dame', tut: 'fragtFrau', q: V + 368 },
+      { w: FRAU, t: 'Ich liebe Glückskekse.', bild: 'dame', tut: 'liebtKekse', chat: true, q: V + 369 },
+    ],
+    chat: [{ t: 'Sie liebt Glückskekse. Noch 😬🥠', q: V + 369 }],
+  },
+  pappe: {
+    schritte: [
+      { w: ADAM, t: 'Ich entsorge jetzt Gewerbemüll.', zu: 'chat', bild: 'karton', tut: 'traegtKarton', q: V + 791 },
+      { w: ADAM, t: 'Aber wie ein guter Bürger trete ich natürlich vorher die Pappe platt.', zu: 'chat', bild: 'karton', tut: 'platt', dauer: 5.4, ton: PLATT, q: V + 793 },
+      { w: ADAM, t: 'Boah, das ist ein richtig breiter Mülleimer. Ich liebe es.', zu: 'chat', bild: 'tonne', tut: 'liebtTonne', chat: true, q: V + 799 },
+      { w: ADAM, t: 'Warte hier, ich spende noch mehr.', bild: 'tonne', tut: 'spendet', dauer: 3.6, ton: TONNE, q: V + 802 },
+    ],
+    chat: [
+      { t: 'Er tritt die Pappe platt! Ein guter Bürger 📦👏', q: V + 793 },
+      { t: 'Der Mülleimer bekommt heute die meisten Spenden 🗑️💶', q: V + 802 },
+    ],
+  },
+  letzter: {
+    schritte: [
+      { w: ADAM, t: 'Ich muss die Kekse halt irgendwie loswerden.', zu: 'chat', bild: 'adam', tut: 'nimmtLetzten', q: V + 755 },
+      { w: ADAM, t: 'An deiner Stelle würde ich jetzt einfach gehen.', bild: 'spruchAdam', tut: 'liestSelbst', dauer: 3.8, ton: KNACK, chat: true, q: V + 593 },
+      { bild: 'geht', tut: 'geht', dauer: 3.2 },
+    ],
+    chat: [
+      { t: 'Der letzte Keks kennt ihn einfach zu gut 🥠😂', q: V + 593 },
+      { t: 'Und er hört auf den Keks! 🚶💨', q: V + 593 },
+    ],
+  },
+};
+
+/** Der Fan möchte ein Foto. Welchen Keks bekommt er? */
+const fan = {
+  kopf: 'Die Glückskekse', wo: 'Speyer', frage: 'Welchen Keks bekommt der Fan?', regel: 'Mini Adam schaut auf den Zettel.',
+  tippe: 'Tippe an, welchen er bekommt', nimmt: 'gibt ihn her', ergebnis: '{w}', nichts: 'Der Fan greift einfach zu', sonst: 'sonst greift der Fan einfach zu',
+  dinge: [
+    {
+      was: 'Den ohne Foto',
+      danach: [
+        { w: FAN, t: 'Nein, du bekommst kein Foto.', bild: 'spruch', tut: 'liest', wovon: 'foto', dauer: 3.4, ton: KNACK, chat: true, q: V + 684 },
+        { w: ADAM, t: 'Das kann man vielleicht als Pech bezeichnen.', bild: 'beide', tut: 'bedauert', q: V + 689 },
+        { w: ADAM, t: 'War Spaß, wir können ein Foto machen.', bild: 'beide', tut: 'spass', q: V + 705 },
+        foto,
+      ],
+      chat: [{ t: 'Kein Foto. Da steht es, schwarz auf weiß 📄😂', q: V + 684 }, { t: 'Damals hat er zu lange gewartet, da war der Fan schon weg 😬', q: V + 719 }],
+    },
+    {
+      was: 'Den mit dem Herd',
+      danach: [
+        { w: FAN, t: 'Du hast den Herd angelassen.', bild: 'spruch', tut: 'liest', wovon: 'herd', dauer: 3.4, ton: KNACK, chat: true, q: V + 142 },
+        { w: ADAM, t: 'Oh, hast du das?', bild: 'beide', tut: 'erschrickt', dauer: 2, q: V + 144 },
+        { w: FAN, t: 'Nee, eher nicht.', bild: 'beide', tut: 'ueberlegt', dauer: 2.2, q: V + 145 },
+        foto,
+      ],
+      chat: [{ t: 'Moment. Habe ich meinen ausgemacht? 😳🍳', q: V + 142 }, { t: 'Das ist kein Glückskeks, das ist ein Sorgenkeks 🥠😬', q: V + 142 }],
+    },
+    {
+      was: 'Den Platzhalter',
+      danach: [
+        { w: FAN, t: 'Dies ist ein Platzhalter. Bitte nicht vorlesen.', bild: 'spruch', tut: 'liest', wovon: 'platz', dauer: 3.8, ton: KNACK, chat: true, q: V + 156 },
+        { w: ADAM, t: 'Okay, das ist blöd gelaufen.', bild: 'beide', tut: 'bedauert', q: V + 158 },
+        { w: ADAM, t: 'Na ja, aber ich hoffe, es hat geschmeckt.', bild: 'beide', tut: 'hofft', q: V + 162 },
+        foto,
+      ],
+      chat: [{ t: 'Er hat es vorgelesen! Da stand extra: nicht vorlesen! 😂', q: V + 157 }, { t: 'Den Spruch wollte er wohl noch austauschen 🥠🫣', q: V + 160 }],
+    },
+  ],
+  ohne: {
+    danach: [
+      { w: FAN, t: 'Dein Glück befindet sich in einem anderen Keks.', bild: 'spruch', tut: 'liest', wovon: 'anderer', dauer: 3.8, ton: KNACK, chat: true, q: V + 265 },
+      { w: ADAM, t: 'Ja, es soll halt nicht so sein.', bild: 'beide', tut: 'bedauert', q: V + 272 },
+      foto,
+    ],
+    chat: [{ t: 'Dann eben den nächsten Keks. Und den nächsten 🥠🥠🥠', q: V + 265 }],
+  },
+};
+
+/** Und welchen die Frau mit dem Hund? */
+const dame = {
+  kopf: 'Die Glückskekse', wo: 'Speyer', frage: 'Welchen Keks bekommt sie?', regel: 'Ihr Hund schaut auch schon.',
+  tippe: 'Tippe an, welchen sie bekommt', nimmt: 'gibt ihn her', ergebnis: '{w}', nichts: 'Sie sucht sich selbst einen aus', sonst: 'sonst sucht sie sich selbst einen aus',
+  dinge: [
+    {
+      was: 'Den mit dem Gewinn',
+      danach: [
+        { w: FRAU, t: 'Herzlichen Glückwunsch, Sie haben 0 Euro gewonnen.', bild: 'spruch', tut: 'liest', wovon: 'gewinn', dauer: 3.8, ton: KNACK, chat: true, q: V + 330 },
+        { w: ADAM, t: 'Kein Gewinn auf jeden Fall, aber vielleicht trotzdem leckere Kekse.', bild: 'dame', tut: 'hofft', q: V + 476 },
+      ],
+      chat: [{ t: '0 Euro! Und das steuerfrei 🎉💶', q: V + 330 }, { t: 'Glückwunsch! Gibt’s die auch in bar? 😂', q: V + 330 }],
+    },
+    {
+      was: 'Den mit dem Start-up',
+      danach: [
+        { w: FRAU, t: 'Ich bin jetzt gerade dabei, einen Online-Shop zu machen.', bild: 'dame', tut: 'erzaehlt', q: V + 550 },
+        { w: FRAU, t: 'Dein Start-up wird scheitern.', bild: 'spruch', tut: 'liest', wovon: 'startup', dauer: 3.4, ton: KNACK, chat: true, q: V + 552 },
+        { w: ADAM, t: 'Also, das wusste ich ja alles nicht.', bild: 'dame', tut: 'erschrickt', q: V + 556 },
+      ],
+      chat: [{ t: 'Autsch. Von einem Keks 😬🥠', q: V + 552 }, { t: 'Der Zufall hat heute wirklich schlechte Laune 😂', q: V + 562 }],
+    },
+    {
+      was: 'Den für den Hund',
+      danach: [
+        { w: ADAM, t: 'Schöner Hund.', bild: 'hund', tut: 'lobtHund', dauer: 2.2, q: V + 383 },
+        { w: ADAM, t: 'Ich hatte extra noch einen Keks für Hunde.', bild: 'hund', tut: 'gibtHund', q: V + 389 },
+        { bild: 'schnauze', tut: 'frisst', dauer: 3.2, chat: true, ton: HAPPS },
+      ],
+      chat: [{ t: 'Der Einzige, der heute wirklich Glück hatte 🐶🍀', q: V + 389 }, { t: 'Damals war der Hund schon weg, bis er den Keks fand 😅🐶', q: V + 389 }],
+    },
+  ],
+  ohne: {
+    danach: [
+      { w: FRAU, t: 'Dein Weg zum Erfolg ist die Schlange zum Glühweinstand.', bild: 'spruch', tut: 'liest', wovon: 'erfolg', dauer: 4, ton: KNACK, chat: true, q: V + 371 },
+      { w: FRAU, t: 'Perfekt.', bild: 'dame', tut: 'liebtKekse', dauer: 1.8, q: V + 377 },
+      { w: ADAM, t: 'Sehr gut. Dann finden Sie dort weiteres Glück.', bild: 'dame', tut: 'hofft', q: V + 378 },
+    ],
+    chat: [{ t: 'Endlich ein Keks mit einem brauchbaren Rat 👌🥠', q: V + 371 }],
+  },
+};
+
+/** Was auf den Zetteln steht, in zwei Zeilen: der Name in wovon → die Zeilen (gemalt in kit/kekse.js). */
+export const ZETTEL = {
+  foto: ['NEIN, DU BEKOMMST', 'KEIN FOTO.'], herd: ['DU HAST DEN HERD', 'ANGELASSEN.'], platz: ['DIES IST EIN PLATZHALTER.', 'BITTE NICHT VORLESEN.'],
+  anderer: ['DEIN GLÜCK BEFINDET SICH', 'IN EINEM ANDEREN KEKS.'], brille: ['NEHMEN SIE NÄCHSTES MAL', 'IHRE LESEBRILLE MIT.'], morgen: ['DU WIRST MORGEN GLÜCK HABEN,', 'ABER HEUTE HAST DU NUR DIESEN KEKS.'],
+  gewinn: ['HERZLICHEN GLÜCKWUNSCH,', 'SIE HABEN 0 EURO GEWONNEN.'], startup: ['DEIN START-UP', 'WIRD SCHEITERN.'], erfolg: ['DEIN WEG ZUM ERFOLG IST DIE', 'SCHLANGE ZUM GLÜHWEINSTAND.'],
+  gehen: ['AN DEINER STELLE WÜRDE ICH', 'JETZT EINFACH GEHEN.'],
+};
+
+/** Das Erlebnis (Felder: data-erlebnisse.js). */
+export const KEKSE_BESUCH = {
+  name: 'Die Glückskekse', zeichen: '🥠',
+  leute: { [FAN]: 'Fan', [HERR]: 'Passant', [FRAU]: 'Passantin' },
+  akte, wahlen: { fan, dame },
+  besuche: [
+    ['sprueche', 'fan', { wahl: 'fan' }, 'brille'],
+    ['zweiter', 'dame', { wahl: 'dame' }, 'pappe', 'letzter'],
+  ],
+  studio: [
+    'Rechts ist eine Parklücke frei. Daneben gibt es Glückskekse. Das Glück ist nicht garantiert.', // 5UPO34y5bkY 4:15
+    'Parklücke frei! Mini Adam verteilt dort Glückskekse. Lesen Sie den Zettel auf eigene Gefahr.', // 5UPO34y5bkY 0:05
+  ],
+};

@@ -35,6 +35,13 @@ const { ERLEBNIS_BAU } = await import('../src/world/xxl/erlebnisse.js');
 const { KASSE } = await import('../src/world/kit/kasse.js');
 const { BAD } = await import('../src/world/kit/baellebad.js');
 const { BALLEN, RING } = await import('../src/world/kit/bullenring.js');
+const { KORB, WIESE, brenner, himmelsBallon } = await import('../src/world/kit/ballon.js');
+const { Bau } = await import('../src/world/kit/citycore.js');
+const { RINDE, weichheit } = await import('../src/curve.js');
+const { KISTE } = await import('../src/world/xxl/ballon.js');
+const { ZETTEL } = await import('../src/data-erlebnis-kekse.js');
+const { THEKE: KEKSTHEKE, TONNE, WAND } = await import('../src/world/kit/kekse.js');
+const { KARTON } = await import('../src/world/xxl/kekse.js');
 const { BAUM, CAFE, KISSEN, REGALE, STUEHLE, THEKE, TISCH } = await import('../src/world/kit/katzencafe.js');
 
 let fehler = 0;
@@ -47,6 +54,11 @@ const ok = (c, msg) => {
   }
 };
 const nur = process.argv[2];
+// (sonst prüfte ein Schreibfehler nichts und meldete „0 Fehler“ – gefunden von Codex, 28.12.2026)
+if (nur && !Object.hasOwn(ERLEBNISSE, nur)) {
+  console.log(`FEHLER: Ein Erlebnis „${nur}“ gibt es nicht. Es gibt: ${Object.keys(ERLEBNISSE).join(', ')}`);
+  process.exit(1);
+}
 const ALLE = Object.entries(ERLEBNISSE).filter(([key]) => !nur || key === nur);
 
 // --- 1. Texte --------------------------------------------------------------------------------------------------------
@@ -278,6 +290,39 @@ const BILD = {
     // (der Kopf mit den Hörnern darf ihm vor dem Bauch sein, aber nicht vor den Augen)
     davor: (ort) => [ort.bulle.root],
     bleibt: ['cowboy'],
+  },
+  ballon: {
+    festes: (plan) => {
+      const { x, z, ry } = plan.markt.huetten[0];
+      return [['platzBallon', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
+    },
+    koepfe: (ort) => ({ pilot: [ort.pilot.fig, 1.55] }),
+    dinge: (suche) => ({
+      haelt: suche('handy'), telefon: suche('handy'), spricht: suche('handy'), zeigtDose: suche('Ballon am Himmel: dose'), beruhigt: suche('Ballon am Himmel: dose'), staunt: suche('Ballon am Himmel: schrauber'),
+      bittet: suche('falsch'), nimmt: suche('falsch'), falsch: suche('falsch'), feuerDa: suche('feuerzeug'), feuer: suche('feuerzeug'), eimerDa: suche('eimer'), guss: suche('eimer'), erde: suche('erde'), erdeDrauf: suche('erde'), ueberreicht: suche('urkunde'), ehre: suche('urkunde'),
+    }),
+    dazu: ballonOrdnung,
+    immer: ballonFaehrt,
+    // (Rand, Riemen und Gestell des Korbs dürfen vor seinem Bauch sein, aber nicht vor den Augen)
+    davor: (ort) => [ort.fahrt],
+    bleibt: ['pilot'],
+  },
+  glueckskekse: {
+    festes: (plan) => {
+      const { x, z, ry } = plan.markt.huetten[0];
+      return [['platzKekse', new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)]];
+    },
+    koepfe: (ort) => ({ keksfan: [ort.leute.keksfan.fig, 1.46], keksherr: [ort.leute.keksherr.fig, 1.39], keksfrau: [ort.leute.keksfrau.fig, 1.42] }),
+    dinge: (suche) => {
+      const zettel = () => Object.keys(ZETTEL).map((n) => suche(`Zettel: ${n}`)()).find((o) => o.visible);
+      return {
+        zeigtKeks: suche('keks'), zeigtZettel: suche('brett'), sucht: suche('brett'), wahl: suche('brett'), fragtBild: suche('handy'), foto: suche('handy'), liest: zettel, haeltWeg: zettel, liestVor: zettel, liestSelbst: zettel,
+        nimmtLetzten: suche('keks'), gibtHund: suche('knochen'), traegtKarton: suche('karton'), platt: suche('karton'), liebtTonne: suche('karton'),
+      };
+    },
+    dazu: keksOrdnung,
+    immer: pappeUnterDenFuessen,
+    bleibt: ['keksfan', 'keksherr', 'keksfrau'],
   },
 };
 /**
@@ -539,6 +584,231 @@ function bullenOrdnung(ort, adam, tut, was) {
     ok(Math.abs(q.y - RING.boden - BALLEN.h) < 0.03 && Math.abs(q.x - BALLEN.x) < BALLEN.b / 2 && Math.abs(q.z - BALLEN.z) < BALLEN.t / 2, `${was}: Der Stift schreibt nicht auf dem Heuballen`);
   }
 }
+const tiefster = new THREE.Vector3();
+/** Die tiefste Stelle des Korbs über der Wiese (m). */
+function korbUnten(ort) {
+  const korb = ort.fahrt.children.find((o) => o.name === 'korb');
+  let tief = 99;
+  korb.traverse((o) => {
+    const p = o.geometry?.attributes.position;
+    for (let i = 0; p && i < p.count; i += 7) tief = Math.min(tief, ort.group.worldToLocal(o.localToWorld(tiefster.fromBufferAttribute(p, i))).y - WIESE.boden);
+  });
+  return tief;
+}
+/** Der Korb sinkt nie in die Wiese ein, und von Bild zu Bild fährt er, ohne zu springen (nur beim Schnitt ist er gleich woanders). */
+const zuletzt = { ort: null, was: '', hoch: 0 };
+function ballonFaehrt(ort, was) {
+  const { y } = ort.fahrt.position;
+  const satz = was.replace(/ nach .*/, '');
+  if (zuletzt.ort === ort && zuletzt.was === satz) ok(Math.abs(y - zuletzt.hoch) < 0.3, `${was}: Der Ballon springt ${(y - zuletzt.hoch).toFixed(2)} m`);
+  Object.assign(zuletzt, { ort, was: satz, hoch: y });
+  if (y < 1) ok(korbUnten(ort) > -0.012, `${was}: Der Korb steckt ${(-korbUnten(ort) * 100).toFixed(1)} cm in der Wiese`);
+}
+/**
+ * Die Zuckerdose am Himmel, bei Tag und bei Nacht: Von vorn und ein Stück von der Seite verschwindet kein Strich von „ZUCKER“ in der Wand, und
+ * jeder Henkel steckt mit beiden Enden darin (Durchsicht von Codex, 29.12.2026: Ein weißer Streifen ging durch das Wort, die Henkel schwebten).
+ */
+function doseGanz(nacht) {
+  const was = `Die Zuckerdose bei ${nacht ? 'Nacht' : 'Tag'}`;
+  const b = new Bau({ fade: 1, low: 1 });
+  const T = nacht ? b.L : b.F;
+  const striche = [];
+  const staebe = [];
+  const { quad, rod } = T;
+  T.quad = (...a) => {
+    if (b.at.tief) striche.push(a.slice(0, 4).map((p) => new THREE.Vector3(...p).applyMatrix4(b.m)));
+    return quad.apply(T, a);
+  };
+  T.rod = (...a) => {
+    if (a[2] === 0.2) staebe.push(a.slice(0, 2));
+    return rod.apply(T, a);
+  };
+  // (nur die Buchstaben entstehen in einem eigenen Rahmen)
+  const { at } = b;
+  b.at = (...a) => {
+    b.at.tief = true;
+    at.apply(b, a);
+    b.at.tief = false;
+  };
+  himmelsBallon('dose', nacht)(b);
+  const flaechen = Object.values(b.done({})).filter((g) => g?.isBufferGeometry).map((g) => new THREE.Mesh(g, new THREE.MeshBasicMaterial()));
+  const erste = (von, nach) => new THREE.Raycaster(von, nach.clone().sub(von).normalize()).intersectObjects(flaechen)[0]?.distance ?? Infinity;
+  ok(striche.length === 29, `${was}: ${striche.length} Striche in ZUCKER`);
+  for (const seite of [-0.15, 0, 0.15]) {
+    const von = new THREE.Vector3(55 * Math.sin(seite), 0, 55 * Math.cos(seite));
+    let weg = 0;
+    for (const [p, q, r, t] of striche) {
+      for (let i = 0; i < 25; i++) {
+        const [u, v] = [0.04 + 0.23 * (i % 5), 0.04 + 0.23 * Math.floor(i / 5)];
+        const ziel = p.clone().lerp(q, u).lerp(t.clone().lerp(r, u), v);
+        if (erste(von, ziel) < von.distanceTo(ziel) - 0.005) weg++;
+      }
+    }
+    ok(!weg, `${was}, ${seite} rad von der Seite: ${weg} von ${striche.length * 25} Punkten der Schrift stecken in der Wand`);
+  }
+  // (die Wand ist rund: Gemessen wird neben dem Henkel, auf der Höhe seines Endes)
+  const oft = staebe.flat().map(String);
+  const enden = staebe.flat().filter((p) => oft.filter((x) => x === String(p)).length === 1);
+  ok(enden.length === 4, `${was}: ${enden.length} Enden an den Henkeln`);
+  for (const [x, y] of enden) {
+    const wand = 60 - erste(new THREE.Vector3(60 * Math.sin(0.4), y, 60 * Math.cos(0.4)), new THREE.Vector3(0, y, 0));
+    ok(Math.abs(x) < wand - 0.1, `${was}: Ein Henkel endet ${(Math.abs(x) - wand).toFixed(2)} m neben der Wand`);
+  }
+}
+/**
+ * Stangen aus mehreren geraden Stücken klaffen außen am Knick, dort sieht man hindurch (im Bild vom 29.12.2026 an den Stangen des Korbs). In
+ * jedem Knick über 3° zwischen zwei Stücken, die dicker als 2 cm sind, steckt deshalb eine Kugel, mindestens so dick wie sie.
+ */
+function knickeZu(was, baue) {
+  const b = new Bau({ fade: 1, low: 1 });
+  const wo = (p) => new THREE.Vector3(...p).applyMatrix4(b.m);
+  const staebe = [];
+  const kugeln = [];
+  for (const T of [b.F, b.L]) {
+    const { rod, ball } = T;
+    T.rod = (p, q, r, ...a) => {
+      staebe.push([wo(p), wo(q), r]);
+      return rod.call(T, p, q, r, ...a);
+    };
+    T.ball = (x, y, z, r, ...a) => {
+      kugeln.push([wo([x, y, z]), r]);
+      return ball.call(T, x, y, z, r, ...a);
+    };
+  }
+  baue(b);
+  let knicke = 0;
+  let offen = 0;
+  for (const [i, [p, q, r]] of staebe.entries()) {
+    for (const [p2, q2, r2] of staebe.slice(i + 1)) {
+      if (r !== r2 || r < 0.01 || q.distanceTo(p2) > 1e-6) continue;
+      if (q.clone().sub(p).angleTo(q2.clone().sub(p2)) < 0.05) continue;
+      knicke++;
+      if (!kugeln.some(([o, rk]) => rk >= r - 1e-6 && o.distanceTo(q) < 1e-6)) offen++;
+    }
+  }
+  ok(knicke > 0 && !offen, `${was}: ${offen} von ${knicke} Knicken klaffen`);
+}
+/** Der Stand in Speyer ist aus Brettern, und in den Fugen schaut nichts durch: weder das Haus dahinter noch der Himmel (29.12.2026). */
+function fugenZu() {
+  const { tint, fixed, gloss } = city.street.geo('platzKekse');
+  const stand = [tint, fixed, gloss].filter(Boolean).map((g) => new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })));
+  for (const [was, { x, z, w }, y] of [['Rückwand', WAND, 1.1], ['Rückwand', WAND, 2.3], ['Theke', KEKSTHEKE, 0.12]]) {
+    let offen = 0;
+    for (let u = 0.02 - w / 2; u < w / 2 - 0.02; u += 0.004) {
+      const strahlen = new THREE.Raycaster(new THREE.Vector3(x + u, y, z - 1), new THREE.Vector3(0, 0, 1), 0, 1.6);
+      if (!strahlen.intersectObjects(stand).length) offen++;
+    }
+    ok(!offen, `${was} am Stand in Speyer, ${y} m hoch: An ${offen} Stellen sieht man hindurch`);
+  }
+}
+/** Auf der Wiese in Warstein stehen überall Halme: Die schmalen Dreiecke zu den runden Ecken waren glatt und liefen als Streifen durchs Gras. */
+function wieseGanz() {
+  for (const lod of [false, true]) {
+    const { tint, fixed, gloss } = city.street.geo('platzBallon', lod);
+    let glatt = 0;
+    let halme = 0;
+    for (const { attributes: { position: P, normal: N, cwForm: V } } of [tint, fixed, gloss].filter(Boolean)) {
+      for (let i = 0; i < P.count; i += 3) {
+        const oben = [0, 1, 2].every((k) => Math.abs(P.getY(i + k) - WIESE.boden) < 1e-4 && N.getY(i + k) > 0.99);
+        if (!oben) continue;
+        const [A, B, C] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(P, i + k));
+        const flaeche = B.sub(A).cross(C.sub(A)).length() / 2;
+        if (weichheit(V.getX(i)) === RINDE) halme += flaeche;
+        else glatt += flaeche;
+      }
+    }
+    const was = `Die Wiese in Warstein${lod ? ' aus der Ferne' : ''}`;
+    ok(halme > 0.95 * WIESE.w * WIESE.d, `${was}: Halme nur auf ${halme.toFixed(1)} m²`);
+    ok(glatt < 0.02, `${was}: ${glatt.toFixed(2)} m² sind glatt`);
+  }
+}
+if (NEUE.some(([key]) => key === 'glueckskekse')) fugenZu();
+if (NEUE.some(([key]) => key === 'ballon')) {
+  wieseGanz();
+  for (const nacht of [false, true]) doseGanz(nacht);
+  knickeZu('Gestell des Korbs', brenner);
+  for (const n of ['dose', 'schrauber']) knickeZu(`Am Himmel: ${n}`, himmelsBallon(n, false));
+}
+
+/**
+ * In Warstein fährt der Ballon wirklich: Oben ist er über den Dächern, am Boden steht er auf der Wiese. Mini Adam steht dabei auf der Kiste und
+ * der Pilot auf der Platte, keiner steckt im anderen oder im Rand. Die Erde liegt auf der Mütze, und was er in der Hand hat, ist auch dort.
+ */
+function ballonOrdnung(ort, adam, tut, was) {
+  const oben = ['haelt', 'guckt', 'fragtHuepfen', 'winktAb', 'huepft', 'rappt', 'verbeugt', 'geniesst', 'zeigtDose', 'beruhigt', 'staunt'].includes(tut);
+  const amBoden = ['begruesst', 'wartet', 'klettert', 'heiss', 'eng', 'gut', 'bittet', 'nimmt', 'falsch', 'hilfe', 'keinBock', 'feuer', 'guss', 'erde', 'ehre', 'spricht'].includes(tut);
+  const hoch = ort.fahrt.position.y - WIESE.boden;
+  ok(!oben || (hoch > 22 && hoch < 26), `${was}: Der Ballon ist ${hoch.toFixed(1)} m hoch`);
+  ok(!amBoden || Math.abs(korbUnten(ort)) < 0.012, `${was}: Der Korb steht ${(korbUnten(ort) * 100).toFixed(1)} cm über der Wiese`);
+  const imKorb = (o, y = 0) => ort.fahrt.worldToLocal(o.localToWorld(new THREE.Vector3(0, y, 0)));
+  const drin = oben || ['heiss', 'eng', 'steigt', 'ruhig', 'sinkt', 'zaehlt', 'hebtNochmal', 'butterweich', 'dachte', 'gut'].includes(tut);
+  const p = imKorb(adam);
+  const q = imKorb(ort.pilot.fig);
+  if (drin) {
+    ok(Math.abs(p.x) < KORB.w / 2 - 0.2 && Math.abs(p.z) < KORB.d / 2 - 0.1, `${was}: Mini Adam steht im Rand des Korbs (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`);
+    ok(tut === 'huepft' || Math.abs(p.y - KORB.platte - KISTE.h) < 0.1, `${was}: Mini Adam schwebt ${((p.y - KORB.platte - KISTE.h) * 100).toFixed(0)} cm über seiner Kiste`);
+    ok(Math.abs(q.y - KORB.platte) < 0.02 && Math.abs(q.x) < KORB.w / 2 - 0.2, `${was}: Der Pilot steht nicht im Korb (${q.toArray().map((x) => x.toFixed(2))})`);
+  } else if (tut !== 'klettert') {
+    ok(Math.abs(p.x) > KORB.w / 2 + 0.15 || Math.abs(p.z) > KORB.d / 2 + 0.15, `${was}: Mini Adam steckt im Korb`);
+  }
+  ok(Math.hypot(p.x - q.x, p.z - q.z) > 0.5, `${was}: Mini Adam und der Pilot stecken ineinander (${Math.hypot(p.x - q.x, p.z - q.z).toFixed(2)} m)`);
+  const kopf = adam.getObjectByName('head');
+  // (der Pilot ist größer: Redet Mini Adam mit ihm, schaut er zu ihm hoch, nicht auf seine Schuhe)
+  if (['fragtHuepfen', 'erklaert', 'keinBock'].includes(tut) && / nach 1\.[5-9]/.test(was)) ok(kopf.rotation.x < 0.05, `${was}: Mini Adam schaut auf die Schuhe des Piloten (${kopf.rotation.x.toFixed(2)})`);
+  if (tut === 'erdeDrauf') {
+    const e = kopf.worldToLocal(ort.sachen.erde.getWorldPosition(new THREE.Vector3()));
+    ok(ort.sachen.erde.visible && e.y > 0.3 && e.y < 0.36 && Math.hypot(e.x, e.z) < 0.05, `${was}: Die Erde liegt nicht auf der Mütze (${e.toArray().map((x) => x.toFixed(2))})`);
+  }
+  for (const [n, wann] of [['handy', ['haelt', 'spricht']], ['falsch', ['falsch', 'hilfe']], ['urkunde', ['ehre']]]) {
+    if (!wann.includes(tut)) continue;
+    const d = adam.worldToLocal(ort.sachen[n].getWorldPosition(new THREE.Vector3()));
+    ok(ort.sachen[n].visible && d.length() < 0.85 && d.z > 0.15, `${was}: ${n} ist nicht in seiner Hand (${d.toArray().map((x) => x.toFixed(2))})`);
+  }
+}
+/** Er tritt die Pappe wirklich platt: Seine Füße sind auf ihr oder darüber, nie darin, und höher wird sie nicht mehr. */
+function pappeUnterDenFuessen(ort, was) {
+  if (!was.includes('trete ich natürlich vorher die Pappe platt')) return;
+  const { karton } = ort.sachen;
+  const adam = ort.group.children.find((o) => o.name === SZENEN.glueckskekse.name).children[0];
+  const oben = karton.scale.y * KARTON.h;
+  if (Math.hypot(adam.position.x - karton.position.x, adam.position.z - karton.position.z) < 0.25) ok(adam.position.y > oben - 0.02, `${was}: Mini Adam steckt ${((oben - adam.position.y) * 100).toFixed(0)} cm im Karton`);
+  ok(zuletzt.was !== was.replace(/ nach .*/, '') || oben < zuletzt.hoch + 1e-6, `${was}: Der Karton wird wieder höher`);
+  Object.assign(zuletzt, { ort, was: was.replace(/ nach .*/, ''), hoch: oben });
+}
+/**
+ * In Speyer steht auf dem Zettel genau das, was vorgelesen wird, und er schaut in die Kamera. Es gibt immer nur einen davon und höchstens
+ * einen ganzen Keks. Niemand steckt in der Theke, in der Tonne oder in jemand anderem, und wer liest, hat den Zettel zwischen den Händen.
+ */
+function keksOrdnung(ort, adam, tut, was) {
+  const { sachen: D, leute } = ort;
+  const p = new THREE.Vector3();
+  const seit = +/nach ([\d.]+) s/.exec(was)[1];
+  const da = Object.entries(D.zettel).filter(([, o]) => o.visible);
+  ok(da.length < 2, `${was}: ${da.length} Zettel auf einmal`);
+  ok(!(D.keks.visible && D.haelfte1.visible), `${was}: Der Keks ist ganz und zerbrochen`);
+  if (['liest', 'liestVor', 'liestSelbst'].includes(tut) && seit > 1) {
+    const [name, o] = da[0] ?? [];
+    const satz = was.match(/„(.*)“/)[1];
+    ok(name && ZETTEL[name].join(' ') === satz.toUpperCase(), `${was}: Auf dem Zettel steht „${name && ZETTEL[name].join(' ')}“`);
+    if (o) {
+      const n = new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld);
+      const zu = p.setFromMatrixPosition(m.camera.matrixWorld).sub(o.getWorldPosition(new THREE.Vector3())).normalize();
+      ok(Math.abs(n.dot(zu)) > 0.8, `${was}: Der Zettel schaut an der Kamera vorbei (${n.dot(zu).toFixed(2)})`);
+      ok(D.haelfte1.visible && D.haelfte2.visible, `${was}: Die Hälften des Kekses fehlen`);
+      const wer = tut === 'liestSelbst' ? adam : Object.values(leute).filter((L) => L.fig.visible).map((L) => L.fig).sort((a, b) => a.position.distanceTo(o.position) - b.position.distanceTo(o.position))[0];
+      const d = wer.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+      ok(d.z > 0.2 && d.z < 0.62 && Math.abs(d.x) < 0.3, `${was}: Der Zettel ist nicht vor dem, der ihn hält (${d.toArray().map((x) => x.toFixed(2))})`);
+    }
+  }
+  const wer = [['Mini Adam', adam, 0.15], ...Object.entries(leute).filter(([, L]) => L.fig.visible).map(([n, L]) => [n, L.fig, 0.16])];
+  for (const [i, [n, o, r]] of wer.entries()) {
+    for (const [ding, { x, z, w, d }] of [['Theke', KEKSTHEKE], ['Tonne', TONNE]]) {
+      const [dx, dz] = [Math.abs(o.position.x - x) - w / 2, Math.abs(o.position.z - z) - d / 2];
+      ok(Math.max(dx, dz) > r - 0.02, `${was}: ${n} steckt in der ${ding} (${dx.toFixed(2)}, ${dz.toFixed(2)})`);
+    }
+    for (const [n2, o2] of wer.slice(i + 1)) ok(Math.hypot(o.position.x - o2.position.x, o.position.z - o2.position.z) > 0.42, `${was}: ${n} und ${n2} stecken ineinander`);
+  }
+}
 /**
  * Im Bällebad bleibt jeder Ball in seinem Becken (nur im Flug ist er höher), keiner steckt in jemandem, und die Bälle schließen sich: Nirgends
  * ist ein Loch, durch das man den Boden sieht. Sortiert liegt in jeder Ecke nur eine Farbe, die fünfte in der Mitte.
@@ -609,6 +879,9 @@ const ZU_KLEIN = [
   // Bei 529 × 240 reicht die Rechnung genau bis zum Info-Feld. Daneben bleibt ein Pixel oder gar keiner.
   [528, 240], [529, 240], [529, 242], [530, 240], [535, 248], [321, 320],
 ];
+/** Nur für die Wahl: Fenster, in denen neben der Tafel eine schmale Spalte oder ein niedriger Streifen bleibt. Mini Adam gehört hinein. */
+const WAHL_ENG = [['schmale Spalte', 800, 768], ['Streifen', 600, 360], ['niedriger Streifen', 560, 345], ['sehr niedriger Streifen', 520, 300], ['Streifen neben der Tafel', 631, 362],
+  ['Streifen neben dem Info-Feld', 630, 375], ['kleinstes Fenster', 360, 300], ['kleines Fenster', 375, 320]];
 const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
 globalThis.window = {};
@@ -715,7 +988,7 @@ for (const [key, E] of NEUE) {
         B0.dazu(ort, adam, R.schritt.tut, `${key}, Besuch ${lauf + 1}, „${R.schritt.t ?? R.schritt.tut}“ nach ${seit.toFixed(1)} s`);
       }
       const s = erzaehlt ? R.schritt : null;
-      for (const [wo, B, H] of FENSTER) {
+      for (const [wo, B, H] of R.phase === 'wahl' ? [...FENSTER, ...WAHL_ENG] : FENSTER) {
         Object.assign(window, { innerWidth: B, innerHeight: H });
         m.camera.aspect = B / H;
         const { inside } = mkPlace(0);
@@ -740,7 +1013,7 @@ for (const [key, E] of NEUE) {
           ok(s.w === 'adam' || koepfe[s.w][0].visible, `${was}: ${s.w} ist nicht da`);
         }
         if (s?.w === 'adam') pruefeAugen(ok, was, kopfAdam, m.camera, B, H);
-        if (R.phase === 'wahl') zeigt('adam', kopf('adam'));
+        if (R.phase === 'wahl') zeigt('adam', kopf('adam'), F.bottom - F.top < 60 ? 4 : 8);
         if (R.phase === 'wahl' || s?.w === 'adam') ok(gesicht(kopfAdam), `${was}: Mini Adams Gesicht ist verdeckt`);
         const ding = dinge[s?.tut ?? R.phase];
         if (ding && wann === 2) {
