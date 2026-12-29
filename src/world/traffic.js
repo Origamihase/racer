@@ -499,6 +499,15 @@ export class Traffic {
     return this.cars.some((c) => c.weg);
   }
 
+  /**
+   * Hat Mini Adam erst weit hinter der Ladesäule gehalten, steht der Hintermann womöglich schon
+   * im Rückweg. Mit dem Bremsweg bis zum Stand rechnen, dazu ein Bild Reaktionszeit (15 Hz).
+   */
+  imRueckweg(s, bis) {
+    return this.cars.filter((c) => c.weg && c.s < s &&
+      c.s + c.len / 2 + c.speed / 15 + c.speed ** 2 / (2 * FAHRER.sicher) > bis);
+  }
+
   /** Wer auf unserer Straße hinter sPlayer fährt und für den fort(c) gilt, ist weg: Dort läuft eine Szene (main/fahrt.js). */
   hinterFrei(sPlayer, fort) {
     this.cars = this.cars.filter((c) => {
@@ -1374,6 +1383,12 @@ export class Traffic {
     if (c.weg && this.strasse) {
       const luft = this.strasse.schranke(c.s, WEG.schranke) - c.len / 2;
       if (luft > 0 && luft < Infinity) acc = Math.min(acc, beschleunigung(f, v, v0, luft, 0, 0, f.T * Tn));
+      // Nicht mit vorziehen, wenn Mini Adam gleich rückwärts in die Lücke fährt. Wer schon
+      // näher steht, wartet dort. Für den zusätzlichen Platz höchstens mit FAHRER.sicher bremsen.
+      if (c.s < this.P.s) {
+        const frei = this.strasse.rangierHalt(this.P) - c.s - c.len / 2;
+        if (frei < Infinity) acc = Math.min(acc, Math.max(-FAHRER.sicher, beschleunigung(f, v, v0, frei, Math.max(0, this.P.speed), 0, f.T * Tn)));
+      }
     }
     // (angehalten von der Polizei: game.js arrest)
     if (c.halt) acc = Math.min(acc, -6);

@@ -201,6 +201,15 @@ export const DOCK = { lead: 1.2, v: 3.4, up: 1.0, down: 1.5 };
  */
 export const dockHalt = (u) => u - CHARGE.bay[0] + CHARGE.off + CHARGE.R + DOCK.lead + CHARGE.rear;
 
+/**
+ * Hinterste Stelle des Wagens beim Einschwenken in die Bucht. Die äußere Ecke am Heck
+ * beschreibt um den Mittelpunkt des Bogens einen etwas größeren Kreis als die Hinterachse.
+ */
+export function ladeGrenze(u, links, p) {
+  const radius = Math.hypot(CHARGE.R + p.w / 2, p.len / 2 - CHARGE.rear);
+  return bayU(u, links) + CHARGE.R - radius;
+}
+
 /** Dieselbe Anfahrt und Bremsung für die Ladesäule und die Lücke am Markt. len in Metern der Hinterachse. */
 export function dockTempo(len) {
   const { v, up, down } = DOCK;
