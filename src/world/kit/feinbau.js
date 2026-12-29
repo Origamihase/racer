@@ -7,18 +7,18 @@ const stufe = (r, stufen, sonst) => stufen.find(([ab]) => r >= ab)?.[1] ?? sonst
 const UMFANG = [[0.3, 24], [0.15, 18], [0.06, 13], [0.025, 8], [0, 6]];
 const HOEHE = [[0.2, 12], [0.1, 9], [0.045, 6], [0.02, 4]];
 
-/** Ein Stück mit feiner Nahform. Wer drei oder vier Seiten angibt, meint eine Latte: Die bleibt eckig. */
+/** Ein Stück mit feiner Nahform. Wer drei oder vier Seiten angibt, meint eine Latte: Die bleibt eckig. fest: genau die angegebenen Teile. */
 export const fein = (bau) => (b, lod) => {
   if (b.lod) return bau(b, lod);
-  const { F } = b;
+  const { F, L } = b;
   const { lathe, ball, disc, rbox } = F;
   const rund = (r, seg) => (seg <= 4 ? seg : Math.max(seg, stufe(r, UMFANG)));
   F.lathe = (x, y, z, prof, col, o = {}) => {
     const r = Math.max(...prof.map((p) => p[0])) * Math.max(o.sx ?? 1, o.sz ?? 1);
     return lathe.call(F, x, y, z, prof, col, o.facet ? o : { ...o, seg: rund(r, o.seg ?? 10) });
   };
-  F.ball = (x, y, z, r, col, o = {}) => ball.call(F, x, y, z, r, col, { ...o, hs: Math.max(o.hs ?? 6, stufe(r, HOEHE, 3)), ws: rund(r, o.ws ?? 10) });
-  F.disc = (x, y, z, r, col, o = {}) => disc.call(F, x, y, z, r, col, { ...o, seg: rund(r, o.seg ?? 16) });
+  for (const T of [F, L]) T.ball = (x, y, z, r, col, o = {}) => ball.call(T, x, y, z, r, col, o.fest ? o : { ...o, hs: Math.max(o.hs ?? 6, stufe(r, HOEHE, 3)), ws: rund(r, o.ws ?? 10) });
+  for (const T of [F, L]) T.disc = (x, y, z, r, col, o = {}) => disc.call(T, x, y, z, r, col, { ...o, seg: rund(r, o.seg ?? 16) });
   F.rbox = (x, y, z, w, h, d, r, col, o = {}) => {
     const f = Math.min(r * 0.7, 0.022, h * 0.3, Math.min(w, d) * 0.2);
     if (o.prof || f < 0.004) return rbox.call(F, x, y, z, w, h, d, r, col, o);
@@ -30,7 +30,7 @@ export const fein = (bau) => (b, lod) => {
   try {
     return bau(b, lod);
   } finally {
-    for (const k of ['lathe', 'ball', 'disc', 'rbox', 'fein']) delete F[k];
+    for (const T of [F, L]) for (const k of ['lathe', 'ball', 'disc', 'rbox', 'fein']) delete T[k];
   }
 };
 
@@ -121,6 +121,12 @@ export function ring(F, x, y, z, r, dick, farbe, n = 8) {
   for (let i = 0; i < m; i++) F.rod(p(i), p(i + 1), dick, farbe, { seg: 5, caps: true });
 }
 
+/** Geschlossene Schlaufe durch beliebige Punkte im Raum (Lenkrad, Schlinge, Umriss). */
+export function schlaufe(F, punkte, r, farbe, seg = 6) {
+  if (F.fein) return void rohrnetz(F, punkte, r, farbe, seg, true);
+  punkte.forEach((p, i) => F.rod(p, punkte[(i + 1) % punkte.length], r, farbe, { seg: 5, caps: true }));
+}
+
 // Ziffern und Zeichen wie mit dem Pinsel geschrieben, im Feld 0,62 breit und 1 hoch: Züge aus Punkten
 const O = [[0.31, 1], [0.08, 0.82], [0.03, 0.5], [0.08, 0.18], [0.31, 0], [0.54, 0.18], [0.59, 0.5], [0.54, 0.82], [0.33, 1]];
 const PINSEL = {
@@ -136,6 +142,13 @@ export function pinselzahl(F, text, x, y, z, h, r, farbe) {
     const x0 = x + (i - (text.length - 1) / 2) * weite - 0.31 * h;
     for (const zug of PINSEL[c]) rohr(F, zug.map(([u, v]) => [x0 + u * h, y + v * h, z]), r, farbe, 4);
   });
+}
+
+/** Brett von a nach b: breit in der Tiefe (z), dick quer dazu, mit gebrochenen Kanten. */
+export function brett(b, p, q, breit, dick, farbe) {
+  const [dx, dy, dz] = minus(q, p);
+  const lang = Math.hypot(dx, dy, dz);
+  b.xf([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], [0, 0, Math.atan2(dy, dx)], 1, () => b.F.rbox(0, -dick / 2, 0, lang, dick, breit, 0.02, farbe));
 }
 
 /**
