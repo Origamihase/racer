@@ -423,7 +423,7 @@ function muellkrabbe(b) {
   b.organisch(() => {
     F.ball(0.58, 0.27, 0.3, 0.19, PAL.marine, { ...stoff(lod, 14), sy: 1.05 });
     F.ball(0.62, 0.13, 0.3, 0.17, PAL.marine, { ...stoff(lod, 12), sy: 0.75 });
-    F.lathe(0.57, 0.44, 0.29, [[0.1, 0], [0.04, 0.06], [0.035, 0.09], [0.085, 0.16]], PAL.marine, { seg: lod ? 6 : 12, top: false });
+    F.lathe(0.57, 0.44, 0.29, [[0.1, 0], [0.04, 0.06], [0.035, 0.09], [0.085, 0.16], [0.074, 0.157], [0.02, 0.09]], PAL.marine, { seg: lod ? 6 : 12, top: false });
   }, FIGUR);
   F.torus(0.57, 0.515, 0.29, 0.042, 0.013, senf, { seg: lod ? 7 : 14, tube: 5 });
   // was noch herumliegt: Flasche im Sand, Dose, Raketenstab
