@@ -512,6 +512,28 @@ const REKORD_2021 = /\b14 Stunden 36\b|\bvierzehn Stunden (und )?sechsunddreißi
     if (sim2.game.auction.phase === 'fenster' && open2 < 0) open2 = sim2.game.t;
   }
   ok(!sim2.game.over && bidT > 0 && Math.abs(bidT - open2 - 7) < 0.6 && sim2.game.navi.target && sim2.game.navi.window === 0, `Gebot im Fenster: nach ${(bidT - open2).toFixed(1)} s, Stream ${sim2.game.over ? 'vorbei' : 'läuft'}`);
+  // … und in einer Szene am Wegrand wartet es: Der Stream endete mitten im Mitleidskauf (Spieler-Probe, 29.12.2026)
+  for (const [szene, ab, dauer] of [['automat', 3, 40], ['automat', 20, 15], ['charging', 10, 60]]) {
+    const s3 = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: false });
+    const g3 = s3.game;
+    let [offen, gefragt] = [-1, 0];
+    const inSzene = () => offen >= 0 && g3.t > offen + ab && g3.t <= offen + ab + dauer;
+    const echt = g3.updateNavi.bind(g3);
+    // (nur für die Uhr der Gebote steht der Wagen in der Szene, der Rest des Spiels fährt weiter)
+    g3.updateNavi = (...a) => {
+      const eigen = Object.getOwnPropertyDescriptor(g3, szene);
+      if (inSzene()) Object.defineProperty(g3, szene, { value: {}, configurable: true });
+      echt(...a);
+      if (inSzene()) eigen ? Object.defineProperty(g3, szene, eigen) : delete g3[szene];
+    };
+    g3.eco.windowBid = () => (inSzene() && g3.t > offen + AUKTION.window && gefragt++, false);
+    while (g3.t < 1000 && s3.step(0.5)) if (g3.auction.phase === 'fenster' && offen < 0) offen = g3.t;
+    const schluss = s3.log.chat.find((c) => c.t > offen && c.text.startsWith('Keine Gebote mehr'))?.t - offen;
+    const letzte = s3.log.chat.find((c) => c.t > offen && (DATA.CHAT.fensterBald.includes(c.text) || DATA.CHAT.fensterStill.includes(c.text)))?.t - offen;
+    const rest = Math.min(AUKTION.warn, AUKTION.window - ab);
+    ok(Math.abs(schluss - (ab + dauer + rest)) < 1.5, `Bieterfenster, Szene ${szene} von Sekunde ${ab} an ${dauer} s: Der Stream endet nach ${schluss?.toFixed(1)} s statt nach ${ab + dauer + rest}`);
+    ok(!gefragt && !(letzte > ab && letzte < ab + dauer), `Bieterfenster, Szene ${szene}: in der Szene ${gefragt} Mal gewürfelt, der Chat mahnt nach ${letzte?.toFixed(1)} s`);
+  }
   console.log(`  Bieterfenster ${AUKTION.window} s: niemand bietet bei Stimmung 0,8 ${pct(p8)} · 0,5 ${pct(p5)} · 0,3 ${pct(p3)} · 0,1 ${pct(p1)}; ohne Gebot endet der Stream ${(game.t - opened).toFixed(1)} s nach dem Öffnen`);
 }
 

@@ -330,10 +330,15 @@ export class ZielPart {
       return;
     }
     if (A.phase === 'fenster') {
+      // (in einer Szene am Wegrand – Mitleidskauf, Automat, Ladestopp – läuft es nicht ab: Seine letzten warn Sekunden
+      // warten, bis sie vorbei ist. Spieler-Probe 29.12.2026, #540: Mitten im Mitleidskauf hieß es „Der Stream ist vorbei“,
+      // der Chat verabschiedete sich, und dann erst kaufte Mini Adam ein)
+      const wartet = !!(this.charging || this.automat) && A.until - this.t <= AUKTION.warn + dt;
+      if (wartet) A.until += dt;
       // das Bieterfenster nach der Folge: Navi-Zeile und roter Balken zählen mit, der Chat kurz vor Schluss auch
       const left = A.until - this.t;
       nv.window = Math.max(0, Math.ceil(left));
-      if (!A.warned && left <= AUKTION.warn) {
+      if (!A.warned && !wartet && left <= AUKTION.warn) {
         A.warned = true;
         this.chat(this.chatLine(this.eco.level >= 2 ? CHAT.fensterBald : CHAT.fensterStill));
         this.gags.fail('fenster');
@@ -342,7 +347,7 @@ export class ZielPart {
       // TV.pause Sekunden gehören James' Aufruf; bietet bis zum Ende niemand, ist der Stream vorbei (endless: dann
       // bietet doch noch jemand)
       const heard = this.t - (A.until - AUKTION.window) >= TV.pause;
-      if ((heard && this.eco.windowBid(dt)) || (left <= 0 && this.endless)) this.T.bid = 0;
+      if ((heard && !wartet && this.eco.windowBid(dt)) || (left <= 0 && this.endless)) this.T.bid = 0;
       else if (left <= 0) {
         this.streamOver();
         return;
