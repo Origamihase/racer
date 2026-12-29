@@ -24,6 +24,7 @@ import { ferryBuilding, nationalGallery, rathausBerlin } from './ortsbild-metrop
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
 import { langerMarktDanzig } from './ortsbild-hanse.js';
 import { schlossSanssouci } from './ortsbild-schloss.js';
+import { albanKopenhagen } from './ortsbild-alban.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
@@ -253,6 +254,7 @@ export function ortsbilder() {
   platz('Kissimmee', 'Monument of States neben dem Motel', hotel(17, 9, rosa, hellblau), palme(13), staatenDenkmal);
   platz('Kleve', 'Schwanenturm über der Unterstadt', land(15, 11, sand, rot), turm('wehr', 10, 29, ziegel), rund(5, 17, ziegel, rot));
   platz('Koblenz', 'Rhein und Mosel am Deutschen Eck', segel(14, weiss), boegen(3, 16, 8, grau, turm('wehr', 9, 11, grau)), segel(17, gelb));
+  platz('Kopenhagen', 'St. Alban’s Church neben dem Gefionbrunnen', albanKopenhagen);
   platz('Kranenburg', 'Stadtmauer und Mühlenturm', linde(15), rund(9, 22, rot, schiefer), boegen(2, 12, 6, ziegel));
   platz('Krausnick', 'Luftschiffhalle am Spreewald', halle(31, 19, stahl), palme(13));
   platz('Kreuzlingen', 'Klosterkirche St. Ulrich', zwiebel(6, 21), kirche(18, 11, weiss, holz), linde(12));
