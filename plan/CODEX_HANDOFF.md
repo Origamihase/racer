@@ -13,6 +13,8 @@
 
 - Build, ESLint, 19 Prüfstände und die Klickprobe bestanden. 520 Entscheidungen an der Parklücke und 14.472 Stellungen am Stauende stimmten. Von 27 absichtlich erzeugten Überdeckungen lagen zwölf über beiden Grenzen. Der Prüfstand erkannte alle zwölf und beanstandete keine der übrigen.
 - Im Hochformat bei 320 × 512 mit sechsstelligem Guthaben den Satz nach dem Zeichnen messen. Wenn sich die Höhe des Infofelds ändert, ist der Wert direkt beim Öffnen noch veraltet. Die Nachprüfung im Browser ergab freien Platz über und unter dem Satz.
+- [Nachprüfung am Stauende](https://github.com/Origamihase/racer/pull/630#issuecomment-8179377257). In allen 540 Anfahrten übernahm der Hintermann die Warnung. Nach Auflösung des Staus fuhr er wieder los und schaltete den Warnblinker aus.
+- [Mysterybox im ersten Lauf von #630](https://github.com/Origamihase/racer/pull/630#issuecomment-8179538093). Der Prüfstand hatte Teile der Anzeige nachgebaut. Ihm fehlte das Element für den Erklärsatz. Jetzt verwendet `streamgags` die echte Anzeige im Test-DOM und prüft zusätzlich die Unterbrechung der Lesezeit nach einer halben Sekunde.
 
 ## Vorziehen an der Parklücke (#541)
 
