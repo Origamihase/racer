@@ -8,7 +8,8 @@
 //
 // Kameras: erst die Totale vom Platz (Hütte, Mini Adam auf seinen Kisten, der Wagen in der Bucht). Beim Aussuchen
 // (Phase 'wahl', das Menü am Rand macht ui/kauftafel.js) liegen die Waren vor ihm auf dem Tresen (auslage), er sieht sie sich an, und
-// was der Spieler markiert, hüpft einmal hoch. Dann im Wechsel, wer
+// was der Spieler markiert, hüpft einmal hoch. Alles bleibt danach liegen, das Ausgesuchte, bis er bezahlt hat und es ihm
+// jemand reicht. Dann im Wechsel, wer
 // gerade spricht – die Leute hinter dem Tresen über Mini Adams Schulter, Mini Adam über ihre –, beim Bezahlen über den Tresen,
 // und zum Schluss von vorn, was er gekauft hat. Eine Scambetrugstüte packt er dort noch aus: Sie wackelt, das Ding springt
 // oben heraus in seine Hände, und die leere Tüte fällt vor ihm auf den Boden. Der Wagen steht so lange (world.hold). Hat der
@@ -101,13 +102,15 @@ export const MK_WAGEN = { grad: 16, rand: 9 };
 // on: Szene läuft, run: game.automat, inside: Kamera im Cockpit, tuer: Tür auf/zu geklungen, shot/shotT: Einstellung und
 // seit wann, wirt: wo hinter dem Tresen jemand steht (x), mensch: wer das ist (kit/leben.js), miene: für welchen Augenblick die
 // Miene schon gesetzt ist, erste: ihre erste Einstellung, fans: die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, karte, leser, licht: bei der
-// ersten Szene gebaut, ding: das Mitbringsel dieser Szene (ab der Entscheidung, nimm), inhalt: was in ihm steckt (Scambetrugstüte), auslage: die
-// Waren zur Wahl auf dem Tresen ({ ding, x, y, z, seit }), versatz: so weit liegt ihre Mitte neben ihm, tiefe und breit: Zuschlag für tiefe Waren und eine breite Reihe von 0 bis 1, da: Sind die Waren gebaut? sp: −1, wenn Mini Adam
+// ersten Szene gebaut, ding: das Mitbringsel dieser Szene (ab der Entscheidung), inhalt: was in ihm steckt (Scambetrugstüte), auslage: die
+// Waren zur Wahl auf dem Tresen ({ ding, x, y, z, seit }), von: wie das Mitbringsel da lag, als es ihm jemand reichte (nimm), ruht: seit wann das Gespräch läuft, versatz: so weit liegt ihre Mitte neben ihm, tiefe und breit: Zuschlag für tiefe Waren und eine breite Reihe von 0 bis 1, da: Sind die Waren gebaut? sp: −1, wenn Mini Adam
 // zurückgespiegelt ist (Linksverkehr)
-export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], versatz: 0, tiefe: 0, breit: 0, da: false, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, karte: null, leser: null, licht: null };
+export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, mensch: null, miene: '', fans: null, ding: null, inhalt: null, auslage: [], von: new THREE.Matrix4(), ruht: 0, versatz: 0, tiefe: 0, breit: 0, da: false, sp: 1, rahmen: null, adam: null, karton: null, kiste: null, karte: null, leser: null, licht: null };
 const L = new THREE.Vector3();
 const P = new THREE.Vector3();
 const INV = new THREE.Matrix4();
+const GERADE = new THREE.Quaternion();
+const EINS = new THREE.Vector3(1, 1, 1);
 const BOX = new THREE.Box3();
 const hand = (side) => ({ side, pos: new THREE.Vector3(), k: 0, palm: new THREE.Vector3() });
 const links = hand(-1);
@@ -234,12 +237,11 @@ function waren(r) {
   r.adam.body.add(r.inhalt);
 }
 
-/** Es steht fest: ding bekommt er nachher gereicht, der Rest vom Tresen kommt weg. */
-function nimm(r, ding) {
-  r.ding = ding;
-  for (const a of r.auslage) a.ding.visible = false;
-  ding.scale.setScalar(1);
-  r.adam.body.add(ding);
+/** Jemand reicht ihm, was er gekauft hat: Ab jetzt gehört es an seinen Körper, von: So lag es auf dem Tresen. */
+function nimm(r) {
+  r.ding.updateMatrix();
+  r.von.copy(r.ding.matrix);
+  r.adam.body.add(r.ding);
 }
 
 /** Die Waren auf dem Tresen: Die markierte hüpft hoch, wird etwas größer und dreht sich hin und her. */
@@ -248,7 +250,10 @@ function auslegen(r) {
   const { t } = m.game;
   const { run } = r;
   const i = run.wahl.zeiger;
+  // (wenn das Gespräch beginnt, dreht sich nichts mehr, und die Ware bleibt gerade liegen)
+  const ruhig = r.ding ? 1 - smoothstep(0, 0.5, t - r.ruht) : 1;
   for (const [k, a] of r.auslage.entries()) {
+    if (a.ding.parent !== r.rahmen) continue;
     if (k !== i) a.seit = null;
     else a.seit ??= t;
     const u = a.seit === null ? 0 : t - a.seit;
@@ -257,7 +262,7 @@ function auslegen(r) {
     const v = run.what ? t - Math.max(a.seit ?? 0, run.seit) : u;
     a.ding.visible = true;
     a.ding.position.set(a.x, MK_STAND.tresen + (a.y - MK_STAND.tresen) * s + (k === i ? hoch * Math.sin(Math.PI * clamp(v / sprung, 0, 1)) : 0), a.z);
-    a.ding.rotation.y = Math.PI + 0.32 * Math.sin(2.1 * Math.max(0, u - sprung));
+    a.ding.rotation.y = Math.PI + 0.32 * ruhig * Math.sin(2.1 * Math.max(0, u - sprung));
     a.ding.scale.set(s * r.sp, s, s);
   }
 }
@@ -449,10 +454,13 @@ export function mkPlace(dt) {
   m.drone.init = false;
   if (!r.da) waren(r);
   const { szene } = R;
-  // (bis zum ersten Satz liegen die Waren zur Wahl noch da, ohne Kauf bis zum Schluss)
+  // (die Waren zur Wahl liegen bis zum Schluss da; was er kauft, bis es ihm jemand reicht)
   const leer = R.phase === 'nichts' || (R.phase === 'ein' && !szene);
   const liegt = leer || R.phase === 'aus' || R.phase === 'wahl';
-  if (!liegt && !r.ding) nimm(r, r.auslage[R.wahl.zeiger].ding);
+  if (!liegt && !r.ding) {
+    r.ding = r.auslage[R.wahl.zeiger].ding;
+    r.ruht = g.t;
+  }
   const { adam, ding, karte } = r;
   const S = R.satz;
   const spricht = !!S && S.von !== null && g.t < S.von + S.dur;
@@ -493,25 +501,7 @@ export function mkPlace(dt) {
   greift(rechts, mix(rx, packt, nimmt), mix(ry, y, nimmt), mix(rz, z, nimmt), 1, -nimmt - redet * 0.5, (-1 + redet * 0.9) * (1 - nimmt) + 0.25 * nimmt, 0.3 - 0.25 * tippt - 0.2 * nimmt);
   karte.visible = gibt && tp > 0.18 && nach < 0.35;
   r.licht.material.color.setHex(R.bezahlt ? 0x36ff86 : 0xffad37);
-  // Das Mitbringsel reicht ihm jemand von der anderen Seite des Tresens (dort steht gerade die Kamera)
-  if (ding) ding.visible = zeigt || (gibt && nach >= 0.35);
-  if (ding?.visible) {
-    const da = zeigt ? 1 : smoothstep(0.35, 0.8, nach);
-    ding.position.set((1 - da) * 0.05, y - halt.tief + (1 - da) * 0.12, z + 0.015 + (1 - da) * 0.62);
-    ding.rotation.set(0, zeigt ? 0 : Math.PI * (1 - da) * 0.5, 0);
-    if (szene.ding === 'stern') ding.scale.set(breite, 1 / Math.sqrt(breite), 1 / Math.sqrt(breite));
-    // was zwei Seiten hat, dreht er einmal um
-    if (szene.ding === 'wende' && zeigt) ding.rotation.y = Math.PI * smoothstep(0.9, 1.3, R.phase === 'ein' ? 9 : tp);
-  }
-  if (r.inhalt) r.inhalt.visible = false;
-  if (drin) auspacken(r, R, tp, offen, y - drin.tief, z + 0.015);
-  // Einmal im Dunkeln mitzeichnen, gleich nach dem Schnitt: Sonst ruckelt das Bild, wenn die Grafikkarte sie zum ersten Mal
-  // sieht – mitten im Bezahlen
-  if (liegt) auslegen(r);
-  if (R.phase === 'aus' && m.fxState.fade > 0.8) {
-    karte.visible = true;
-    if (r.inhalt) r.inhalt.visible = true;
-  }
+  auslegen(r);
   // Blick und Miene: zu dem, mit dem er redet, beim Zeigen erst aufs Ding, dann in die Kamera
   adam.root.rotation.y = zeigt ? 0.1 : Math.PI;
   const miene = R.phase === 'rede' ? `${R.i}` : R.phase + (R.offen ? ' offen' : '') + (liegt && szene ? ' entschieden' : '');
@@ -539,6 +529,34 @@ export function mkPlace(dt) {
   if (R.phase === 'wahl') musternd(r, tp, spricht);
   // (Weltuhr wie Mini Adam im Wagen: Nach einer Pause rechnet seine Mimik keinen Schritt über die ganze Pause)
   adam.animate(m.worldT, { reach: links, reach2: rechts, talk: spricht && S.wer === 'adam' ? 1 : 0 });
+  // Das Mitbringsel reicht ihm jemand über den Tresen, von dort, wo es liegt, und im Bogen über das Lesegerät (die Kamera steht auf
+  // der anderen Seite)
+  const gereicht = zeigt || (gibt && nach >= 0.35);
+  if (gereicht && ding.parent !== adam.body) nimm(r);
+  if (gereicht) {
+    const da = zeigt ? 1 : smoothstep(0.35, 0.8, nach);
+    // (erst hinauf, dann hinüber: So streift es nicht, was auf dem Tresen noch steht)
+    const auf = smoothstep(0, 0.6, da);
+    const hin = smoothstep(0.25, 1, da);
+    // (sein Körper bewegt sich, er nickt gerade, der Platz auf dem Tresen nicht: deshalb erst nach animate)
+    adam.body.updateWorldMatrix(true, false);
+    r.rahmen.updateWorldMatrix(true, false);
+    INV.copy(adam.body.matrixWorld).invert().multiply(r.rahmen.matrixWorld).multiply(r.von).decompose(L, ding.quaternion, ding.scale);
+    ding.position.set(mix(L.x, 0, hin), mix(L.y, y - halt.tief, auf) + 0.12 * Math.sin(Math.PI * da), mix(L.z, z + 0.015, hin));
+    ding.quaternion.slerp(GERADE, da);
+    ding.scale.lerp(EINS, da);
+    if (szene.ding === 'stern') ding.scale.multiply(L.set(breite, 1 / Math.sqrt(breite), 1 / Math.sqrt(breite)));
+    // was zwei Seiten hat, dreht er einmal um
+    if (szene.ding === 'wende' && zeigt) ding.rotation.y = Math.PI * smoothstep(0.9, 1.3, R.phase === 'ein' ? 9 : tp);
+  }
+  if (r.inhalt) r.inhalt.visible = false;
+  if (drin) auspacken(r, R, tp, offen, y - drin.tief, z + 0.015);
+  // Einmal im Dunkeln mitzeichnen, gleich nach dem Schnitt: Sonst ruckelt das Bild, wenn die Grafikkarte sie zum ersten Mal
+  // sieht – mitten im Bezahlen
+  if (R.phase === 'aus' && m.fxState.fade > 0.8) {
+    karte.visible = true;
+    if (r.inhalt) r.inhalt.visible = true;
+  }
   // Kamera: Die Totale ist vorbei, bevor das Menü kommt, sonst verdeckte es im ersten Augenblick ihn und die Waren (Codex, 26.12.2026)
   if (zeigt) kamera('ding', 3.5);
   else if (R.phase === 'gabe') kamera('kasse', KAUF.gabe);

@@ -227,8 +227,47 @@ export function mitUhr(f) {
 }
 /** Lässt sich der gesprochene Satz text vorlesen (Buchstaben und kleine Zahlen), und passt er in zwei Zeilen Untertitel? */
 export const vorlesbar = (text) => text.length >= 3 && text.length <= 80 && !/["€%&/()„“»«]|\p{Extended_Pictographic}/u.test(text) && /[.?!…]$/.test(text);
-/** Die gesprochenen Sätze einer Szene (rede, dann dazu) zum Einkauf e: wer sie sagt, zu wem, und ob man sie vorlesen kann. */
+/**
+ * Sätze, die nach der Wahl nicht mehr passen: Da liegt die Ware ausgesucht vor ihm. [was der Satz tut, Muster, Gegenbeispiele].
+ * Die Gegenbeispiele standen bis zum 29.12.2026 im Spiel oder in den Streams, aus denen die Gespräche sind.
+ */
+const NACH_DER_WAHL = [
+  ['sucht noch', /(?<!\p{L})(such(e|en|t|st)?|gesucht|gefunden|im Lager|wo (ist|sind|finde|gibt))(?!\p{L})|gesehen\?/iu, [
+    'Ich suche den Elch.', 'Hat jemand den Elch gesehen?', 'Ich habe den Elch gefunden, das macht mich sehr froh.', 'Ich such ein progressives Geschenk.', 'Ich guck noch mal im Lager.', 'Wo sind denn hier die Kekse?',
+  ]],
+  ['fragt, ob es das gibt', /(?<!\p{L})(haben Sie|habt ihr|hast du|verfügen Sie|gibt es|gibt’s|führen Sie|verkaufen Sie|verkauft ihr)(?!\p{L}|.*(Batterien|Serviette|Tüte))/iu, [
+    'Haben Sie Bananensaft?', 'Habt ihr Melonen?', 'Verfügen Sie über sogenannte Ladenhüter?', 'Haben Sie so eine Banane einfach mit Schokoüberzug?', 'Gibt es das auch ohne Brot?',
+  ]],
+  ['überlegt noch', /(?<!\p{L})(vielleicht (käuflich|nehme|kaufe)|entscheiden|überlege|überlegen|irgendwas|irgendetwas|irgendein(e[nmrs]?)?|(der|die|das) (günstigste|billigste|leckerste)n?)(?!\p{L})|^(was|welche[nrs]?) (sind|soll|würde|empfehl)/iu, [
+    'Da weiß ich gar nicht, wo ich mich entscheiden soll.', 'Also irgendwas muss ich doch jetzt kaufen.', 'Ist das der günstigste?', 'Oh, die würde ich vielleicht käuflich erwerben.', 'Was sind die leckersten Kekse, die Sie haben?', 'Was soll ich nehmen?',
+  ]],
+];
+/** Was an dem Satz text nicht passt, wenn die Ware schon ausgesucht auf dem Tresen liegt (sonst undefined). */
+const nachDerWahl = (text) => NACH_DER_WAHL.find(([, muster]) => muster.test(text))?.[0];
+/** Preise, wie sie jemand am Stand sagt: „Fünfzehn.“, „Zwei Euro.“, „Vier fünfzig.“ (in Euro, sonst undefined). */
+const ZAHLEN = ['null', 'ein(?:en)?', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn'];
+const wert = (wort) => (/^zwanzig$/i.test(wort) ? 20 : ZAHLEN.findIndex((z) => new RegExp(`^${z}$`, 'i').test(wort)));
+function gesagterPreis(text) {
+  const [, ganz, halb] = text.match(/(?:^|\s)(\p{L}+)(?: Euro| (fünfzig))\b/u) ?? text.match(/^(\p{L}+)\.$/u) ?? [];
+  const w = ganz ? wert(/^eins$/i.test(ganz) ? 'ein' : ganz) : -1;
+  return w < 0 ? undefined : w + (halb ? 0.5 : 0);
+}
+/** Prüft die Muster oben an ihren Gegenbeispielen, einmal je Prüfstand. */
+export function musterTaugen(ok) {
+  for (const [was, , gegen] of NACH_DER_WAHL) for (const text of gegen) ok(nachDerWahl(text), `„${text}“ ${was}, das fällt nicht auf`);
+  for (const [text, soll] of [['Fünfzehn.', 15], ['Den kleinen? Drei Euro.', 3], ['Vier fünfzig.', 4.5], ['Eins fünfzig.', 1.5], ['Einen Euro. Brauchst du eine Tüte?', 1], ['Ganz genau.', undefined], ['Genau.', undefined]]) ok(gesagterPreis(text) === soll, `„${text}“ nennt ${gesagterPreis(text)} € statt ${soll}`);
+}
+/**
+ * Die gesprochenen Sätze einer Szene (rede, dann dazu) zum Einkauf e: wer sie sagt, zu wem, ob man sie vorlesen kann, und ob sie
+ * zu der Ware passen, die da schon ausgesucht vor ihm liegt.
+ */
 export function saetzeTaugen(ok, e, szene) {
+  for (const [wer, text] of [...szene.rede, ['adam', szene.dazu]]) {
+    const was = nachDerWahl(text);
+    ok(!was, `„${e.t}“ liegt schon ausgesucht auf dem Tresen, und „${text}“ ${was}`);
+    const preis = wer === 'stand' ? gesagterPreis(text) : undefined;
+    ok(preis === undefined || preis === e.preis, `„${e.t}“ kostet ${e.preis} €, am Stand heißt es „${text}“`);
+  }
   for (const [wer, text, zu] of [...szene.rede, ['adam', szene.dazu, 'chat']]) {
     ok(['adam', 'stand'].includes(wer) && VOICES[wer], `„${text}“ spricht ${wer}`);
     // in die Kamera spricht nur er, das gilt den Zuschauern, und die duzt er; gesiezt wird nur, wer am Stand steht
@@ -385,7 +424,11 @@ export function beginne(ok, sec, plan, s, { was = null, inhalt = null, leben = n
   S.trip.s = s;
   S.g.player.x = 9;
   if (was) M.angebot = () => [was];
-  if (auswahl) {
+  if (Array.isArray(auswahl)) {
+    // genau diese Waren, von links nach rechts
+    M.angebot = () => auswahl;
+    M.wahl.plane = (dinge, damals, ziehe, { preis, ding }) => M.wahl.menue(auswahl, 0, '', M.wahl.abstimmung(auswahl, 0), preis, ding);
+  } else if (auswahl) {
     // Große Waren reichen bis ans Menü. Kleine liegen leicht zu eng nebeneinander.
     const [angebot, szenen] = [M.angebot.bind(M), M.laden(sec) === MARKT ? MARKT_SZENE : LADEN_SZENE];
     const breite = (e) => MASS[szenen[e.t].ding][1];
@@ -664,8 +707,8 @@ export function bilderAm(ok, sec, plan, plaetze = PLAETZE(sec)) {
 
 
 /**
- * Die ganze Szene, Bild für Bild: Das Mitbringsel ding zum Einkauf was kommt nach dem Geld, und Mini Adam hält es in beiden
- * Händen. inhalt (SCAMTUETE): Dann ist es die Scambetrugstüte. Bis sie aufspringt, ist nichts davon zu sehen, danach hält er
+ * Die ganze Szene, Bild für Bild: Das Mitbringsel ding zum Einkauf was liegt auf dem Tresen, bis es bezahlt ist und ihm
+ * jemand reicht. Dann hält Mini Adam es in beiden Händen. inhalt (SCAMTUETE): Dann ist es die Scambetrugstüte. Bis sie aufspringt, ist nichts davon zu sehen, danach hält er
  * es in beiden Händen und mitten im Bild, und die leere Tüte liegt auf dem Boden.
  */
 export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
@@ -677,8 +720,9 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
   const stern = was.t === 'einen kleinen Stern';
   const griff = [];
   ton.length = 0;
-  const gesehen = { karte: 0, bezahlt: 0, ding: 0, aussen: 0, innen: 0, dunkel: false };
+  const gesehen = { karte: 0, bezahlt: 0, liegt: 0, ding: 0, aussen: 0, innen: 0, dunkel: false };
   let weg = 0;
+  let davor = null; // wo das Mitbringsel im Bild davor war (Welt)
   /** So weit ist die Hand, die am weitesten weg ist, von der Mitte des Dings, das er zeigt. */
   const handWeg = (o) => {
     const mitte = o.getWorldPosition(new Vector3());
@@ -723,9 +767,11 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     if (M.run.phase === 'gabe') {
       const { karte, leser, licht, rahmen, adam } = mkRun;
       ok(leser?.visible && leser.parent === rahmen && karte?.parent === adam.armR.userData.hand && !mkRun.geld, `${wo}: Karte oder Gerät fehlt oder er gibt die Karte ab`);
-      if (mkRun.ding.visible) {
-        const unten = Math.min(...eckenVon(mkRun.ding).map((v) => leser.worldToLocal(v).y));
-        ok(unten > 0.052 && !karte.visible, `${wo}: Ware am Lesegerät bei ${unten.toFixed(3)} m oder Karte noch draußen`);
+      if (mkRun.ding.parent === adam.body) {
+        // im Bogen über das Lesegerät, und nie durch den Tresen
+        const [a, b] = [mkRun.ding, leser].map((o) => new Box3().setFromPoints(eckenVon(o).map((v) => leser.worldToLocal(v))));
+        const drueber = a.max.x > b.min.x && a.min.x < b.max.x && a.max.z > b.min.z && a.min.z < b.max.z;
+        ok(a.min.y > (drueber ? 0.052 : -0.002) && !karte.visible, `${wo}: Ware ${drueber ? 'über dem Lesegerät' : 'über dem Tresen'} bei ${a.min.y.toFixed(3)} m oder Karte noch draußen`);
       }
       if (karte?.visible && leser) {
         const lokal = (o) => rahmen.worldToLocal(o.getWorldPosition(new Vector3()));
@@ -739,8 +785,14 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
         }
       }
     } else ok(!mkRun.karte?.visible, `${wo}: Er hält die Karte noch beim Zeigen`);
-    gesehen.ding += mkRun.ding.visible ? 1 : 0;
-    ok(!mkRun.ding.visible || (gesehen.karte && ['gabe', 'zeigen', 'auspacken', 'ein'].includes(M.run.phase)), `${wo}: Das Mitbringsel ist vor dem Bezahlen da`);
+    // Was er kauft, bleibt nach der Wahl liegen, bis es bezahlt ist und ihm jemand reicht: Es ist nie weg und springt nicht
+    const gereicht = mkRun.ding.parent === mkRun.adam.body;
+    gesehen[gereicht ? 'ding' : 'liegt']++;
+    ok(mkRun.ding.visible, `${wo}: Das Mitbringsel ist weg (${M.run.phase})`);
+    ok(gereicht ? M.run.bezahlt : mkRun.ding.parent === mkRun.rahmen && ['rede', 'gabe'].includes(M.run.phase), `${wo}: Das Mitbringsel ist ${gereicht ? 'vor dem Bezahlen bei ihm' : `beim ${M.run.phase} noch auf dem Tresen`}`);
+    const jetzt = mkRun.ding.getWorldPosition(new Vector3());
+    if (davor && ['rede', 'gabe'].includes(M.run.phase)) ok(jetzt.distanceTo(davor) < (gereicht ? 0.2 : 0.03), `${wo}: Das Mitbringsel springt ${(jetzt.distanceTo(davor) * 100).toFixed(0)} cm weit (${M.run.phase})`);
+    davor = jetzt;
     if (inhalt) {
       const offen = M.run.offen ? S.g.t - M.run.offen : 0;
       ok(mkRun.inhalt.visible === offen > 0, `${wo}: ${offen.toFixed(2)} s nach dem Aufspringen ist es ${mkRun.inhalt.visible ? 'da' : 'nicht da'}`);
@@ -779,7 +831,69 @@ export function bildFuerBild(ok, sec, plan, was, ding, inhalt = null) {
     ok(griff[0]?.x === 1 && eng && griff.at(-1).x === 1, 'Stressstern erst zeigen, drücken und wieder loslassen');
     ok(eng && eng.abstand < griff[0].abstand - 0.01 && eng.abstand < griff.at(-1).abstand - 0.01, 'Beim Drücken müssen beide Hände mitgehen');
   }
-  ok(!M.run && !mkRun.on && gesehen.dunkel && gesehen.karte > 8 && gesehen.bezahlt > 3 && gesehen.ding > 20 && gesehen.innen > 8 && (!inhalt || ausgepackt > 20), `${wo}: ${JSON.stringify(gesehen)}, ausgepackt ${ausgepackt}`);
+  ok(!M.run && !mkRun.on && gesehen.dunkel && gesehen.karte > 8 && gesehen.bezahlt > 3 && gesehen.liegt > 60 && gesehen.ding > 20 && gesehen.innen > 8 && (!inhalt || ausgepackt > 20), `${wo}: ${JSON.stringify(gesehen)}, ausgepackt ${ausgepackt}`);
   ok(weg < Math.hypot(halb, tief) + 0.05, `„${was.t}“: Eine Hand ist ${(weg * 100).toFixed(0)} cm vom Mitbringsel weg`);
   ok(ton.join() === 'aus,ein', `„${was.t}“: Türen ${ton}`);
 }
+
+/** Alle Reihenfolgen der Liste. */
+const reihenfolgen = (liste) => (liste.length < 2 ? [liste] : liste.flatMap((e, i) => reihenfolgen(liste.toSpliced(i, 1)).map((rest) => [e, ...rest])));
+/** So tief (m) stecken zwei Dinge ineinander, höchstens geschätzt: Die Hüllen überschneiden sich, und beide haben darin Punkte. */
+function stecktIn(a, b) {
+  const punkte = (o) => {
+    const alle = [];
+    o.updateWorldMatrix(true, true);
+    o.traverseVisible((q) => {
+      const pos = q.geometry?.attributes.position;
+      for (let i = 0; i < (pos?.count ?? 0); i++) alle.push(new Vector3().fromBufferAttribute(pos, i).applyMatrix4(q.matrixWorld));
+    });
+    return alle;
+  };
+  const [ha, hb] = [a, b].map((o) => new Box3().setFromPoints(eckenVon(o)));
+  if (!ha.intersectsBox(hb)) return 0;
+  const [pa, pb] = [punkte(a), punkte(b)];
+  const kern = new Box3().setFromPoints(pa).intersect(new Box3().setFromPoints(pb));
+  if (kern.isEmpty() || ![pa, pb].every((liste) => liste.some((p) => kern.containsPoint(p)))) return 0;
+  return Math.min(...kern.getSize(new Vector3()).toArray());
+}
+/**
+ * waren (EINKAEUFE) liegen nebeneinander da, in jeder Reihenfolge, und er kauft jede davon einmal: Von der Wahl bis zum Zeigen
+ * bleiben die anderen, wo sie sind, und was er gereicht bekommt, geht über sie hinweg oder an ihnen vorbei.
+ */
+export function nachbarnBleiben(ok, ort, sec, plan, waren) {
+  for (const auswahl of reihenfolgen(waren)) {
+    for (const [i, { t }] of auswahl.entries()) {
+      const { M, S, bild } = beginne(ok, sec, plan, buchtOf(sec).s0 + 12, { auswahl });
+      for (let k = 0; k < 200 && !M.tafel(); k++) {
+        S.step(0.05);
+        bild();
+      }
+      Object.assign(M.run.wahl, { zeiger: i, fest: true });
+      entschieden(M);
+      const wo = `${ort}, ${auswahl.map((e) => `„${e.t}“`).join(', ')}, er kauft „${t}“`;
+      const andere = mkRun.auslage.filter((_, k) => k !== i).map(({ ding }) => ding);
+      const orte = () => andere.map((o) => o.getWorldPosition(new Vector3()));
+      let liegen = null;
+      let geprueft = 0;
+      for (let k = 0; k < 1200 && M.run && M.run.phase !== 'zeigen'; k++) {
+        S.step(0.05);
+        mkTick();
+        bild();
+        if (!['rede', 'gabe'].includes(M.run.phase)) continue;
+        liegen ??= orte();
+        ok(andere.every((o) => o.visible && o.parent === mkRun.rahmen) && orte().every((p, q) => p.distanceTo(liegen[q]) < 1e-6), `${wo}: Die anderen Waren bleiben nicht liegen (${M.run.phase})`);
+        if (mkRun.ding.parent === mkRun.rahmen) continue;
+        geprueft++;
+        for (const o of andere) {
+          const tief = stecktIn(mkRun.ding, o);
+          ok(tief < 0.01, `${wo}: Beim Reichen stoßen die Waren ${(tief * 100).toFixed(1)} cm ineinander (${(S.g.t - M.run.phaseT).toFixed(2)} s)`);
+        }
+      }
+      ok(geprueft > 5 && M.run?.phase === 'zeigen', `${wo}: ${geprueft} Bilder beim Reichen geprüft (${M.run?.phase})`);
+      M.finish();
+      mkTick();
+    }
+  }
+}
+/** Die n breitesten der Waren waren (EINKAEUFE), so wie sie auf dem Tresen liegen. */
+export const breiteste = (waren, szenen, n = 3) => waren.toSorted((a, b) => MASS[szenen[b.t].ding][1] - MASS[szenen[a.t].ding][1]).slice(0, n);

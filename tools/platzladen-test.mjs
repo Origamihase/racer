@@ -12,7 +12,7 @@
 //      dem Tresen steht, sieht ihn an.
 //   4. Das Sprachstudio sagt einen Laden immer an, wo Adam selbst etwas gekauft hat, sonst höchstens alle LAUT.pause
 //      Sekunden einen, und es nennt den richtigen. Wer dort langsam wird, sieht die Lücke am Rand trotzdem.
-import { LAGEN, abschnitt, beginne, bildFuerBild, city, einkauf, entschieden, kopf, mitUhr, saetzeTaugen, spiel, vorlesbar } from './lib/parkluecke.mjs';
+import { LAGEN, abschnitt, beginne, bildFuerBild, breiteste, city, einkauf, entschieden, kopf, mitUhr, musterTaugen, nachbarnBleiben, saetzeTaugen, spiel, vorlesbar } from './lib/parkluecke.mjs';
 import { flaechen } from './lib/ebenen.mjs';
 import { leuteIn } from './lib/figuren.mjs';
 
@@ -89,6 +89,7 @@ const ort = (key) => {
 // --- 1. Texte --------------------------------------------------------------------------------------------------------
 const imLaden = EINKAEUFE.filter((e) => e.laden !== MARKT && LADEN_SZENE[e.t]);
 {
+  musterTaugen(ok);
   const arten = Object.keys(LADEN_ARTEN);
   ok(arten.every((art) => LAEDEN[art] && ladenDinge(art, '').length) && imLaden.every((e) => arten.includes(e.laden)) && new Set(imLaden.map((e) => e.t)).size === Object.keys(LADEN_SZENE).length,
     `${imLaden.length} Einkäufe in ${arten.length} Läden, ${Object.keys(LADEN_SZENE).length} Szenen`);
@@ -196,6 +197,14 @@ const tuete = imLaden.find((e) => LADEN_SZENE[e.t].auspacken);
   // Jeder Einkauf und jedes Ding aus der Tüte, Bild für Bild
   for (const was of imLaden) if (was !== tuete) bildFuerBild(ok, ...Object.values(ort(zuhause(was))), was, LADEN_SZENE[was.t].ding);
   for (const inhalt of SCAMTUETE) bildFuerBild(ok, ...Object.values(ort('Hamburg')), tuete, LADEN_SZENE[tuete.t].ding, inhalt);
+  // Mehrere Waren nebeneinander, in jeder Art von Laden: Die eine bekommt er gereicht, die anderen bleiben liegen (in London mit
+  // Linksverkehr, da ist das Bild gespiegelt)
+  for (const key of new Set([...Object.keys(LADEN_ARTEN).map((art) => Object.keys(LADEN_ORTE).find((q) => LADEN_ORTE[q].laden === art)), 'London'])) {
+    SPIEGEL.on = key === 'London';
+    const waren = ladenDinge(ort(key).plan.markt.laden, key);
+    if (waren.length > 1) nachbarnBleiben(ok, key, ort(key).sec, ort(key).plan, breiteste(waren, LADEN_SZENE));
+  }
+  SPIEGEL.on = false;
   // Im Linksverkehr zeigt das Bild die Welt gespiegelt: Mini Adam und was er hält kommen zurückgespiegelt hinein
   {
     SPIEGEL.on = true;
