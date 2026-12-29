@@ -219,13 +219,15 @@ function* warmPrograms() {
     // Stoff für Stoff zeichnen, die Welt mit der Schattenkarte der Sonne: compile übersetzt nur die Programme der
     // Materialien, die Tiefen-Programme der Schattenwerfer entstehen erst beim Zeichnen der Karte (Audit 4, Befund 5 – Mini
     // Adams Arme, sein Schnurrbart, die Kurvenschilder kamen sonst erst unterwegs dazu)
-    yield* welt.zeichnen(m.worldRT, m.quality.shadows);
-    yield* innen.zeichnen(null);
-    yield* studio.zeichnen(facecam.rt);
+    // Zuerst die Karte der fernen Schatten: Jedes Programm der Welt liest aus ihr, und ohne sie lehnt die Grafikkarte das
+    // Zeichnen ab. Im Spiel gibt es sie seit dem ersten Bild des Titels, in den Proben läuft das hier davor
     welt.dazu();
     m.sky.far.warm(renderer, scene, tesla.root);
     welt.weg();
     yield;
+    yield* welt.zeichnen(m.worldRT, m.quality.shadows);
+    yield* innen.zeichnen(null);
+    yield* studio.zeichnen(facecam.rt);
     // das Schilderblatt für Orte, in denen kein Deutsch gesprochen wird (kit/schilder-sprachen.js)
     cityKit().core.blaetter.vorwaermen(renderer);
     // und das für die Aufschriften der Fahrzeuge dort (models/aufschriften.js)

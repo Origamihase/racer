@@ -896,7 +896,7 @@ console.log('9. Ladezeit:');
   const teil = stueck.indexOf('yield;');
   const boot = main.slice(main.indexOf('function boot()'), main.indexOf('// Debug-Schnittstelle')).replace('warmBeginnen();', stueck.slice(0, teil));
   const order = ["mark('ma:init')", 'xxlStart(true)', "mark('ma:world')", 'renderer.setRenderTarget(worldRT);', 'renderer.compile(scene, camera)', 'renderer.setRenderTarget(null);', 'renderer.compile(compScene, compCam)', 'warmZuEnde();', "state = 'title'", "mark('ma:frame')", 'setTimeout(prewarmVehicles, 300)'];
-  const danach = ['renderer.setRenderTarget(facecam.rt);', 'renderer.compile(facecam.scene, facecam.camera)', 'renderer.setRenderTarget(null);', 'renderer.compile(cockpit.scene, camera)', 'yield* welt.zeichnen(', 'yield* innen.zeichnen(', 'yield* studio.zeichnen(', 'vorabBild();', 'cockpit.screen.vorwaermen();'];
+  const danach = ['renderer.setRenderTarget(facecam.rt);', 'renderer.compile(facecam.scene, facecam.camera)', 'renderer.setRenderTarget(null);', 'renderer.compile(cockpit.scene, camera)', 'sky.far.warm(', 'yield* welt.zeichnen(', 'yield* innen.zeichnen(', 'yield* studio.zeichnen(', 'vorabBild();', 'cockpit.screen.vorwaermen();'];
   const fehlt = (liste, text) => {
     let at = 0;
     return liste.filter((k) => {
