@@ -14,7 +14,7 @@ import { J, BETA, R as rampR, taperLen } from '../../game/trip.js';
 import { GRASS_RGB, ROAD, asphaltBase, guardrailTexture } from '../../textures.js';
 import { mulberry32 } from '../../util.js';
 import { ASPHALT, RAIL, asphaltKorn, pfuetzen, wetAsphalt, wetRail } from '../road.js';
-import { LAYER, blendGround, feldSchnee, meadowTexture } from './ground.js';
+import { LAYER, UNTER_Y, blendGround, feldSchnee, meadowTexture } from './ground.js';
 import { STREET, profileOf } from '../kit/layout.js';
 import { PAVES } from '../kit/steckbrief.js';
 import { TROCKEN_MAX } from '../dach.js';
@@ -619,7 +619,9 @@ export class RoadMaterials {
 // Geometrie-Puffer
 
 export class GeoBuf {
+  /** opts.y: so viel höher (m) liegt alles in diesem Puffer, siehe ground.js UNTER_Y. */
   constructor(opts = {}) {
+    this.y = opts.y || 0;
     this.pos = [];
     this.nrm = [];
     this.uv = opts.uv === false ? null : [];
@@ -633,7 +635,7 @@ export class GeoBuf {
     return this.pos.length / 3;
   }
   vert(x, y, z, nx, ny, nz, u = 0, v = 0, gnd = 0) {
-    this.pos.push(x, y, z);
+    this.pos.push(x, y + this.y, z);
     this.nrm.push(nx, ny, nz);
     if (this.uv) this.uv.push(u, v);
     if (this.gnd) this.gnd.push(gnd);
@@ -788,7 +790,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
   const O = ss.map(off);
   const Z = ss.map((s) => -(s - sRef));
   const asph = new GeoBuf();
-  const under = new GeoBuf();
+  const under = new GeoBuf({ y: UNTER_Y });
   const grass = new GeoBuf({ ground: true });
   const marks = new GeoBuf({ mark: true, uv: false });
   const rails = new GeoBuf();
@@ -834,7 +836,11 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
         return u <= NOSE_U ? E[i] : noseEdge(u, rows[i][0] + sh) - sh;
       });
       band(asph, (i) => Math.max(rows[i][0], N[i]), (i) => Math.max(rows[i][1], N[i] + 0.001), ASPHALT_TILE, aBase);
-      band(under, (i) => Math.min(rows[i][0], E[i] - 0.08), (i) => (uOf(ss[i]) <= NOSE_U ? Math.min(Math.max(rows[i][0], E[i]) + 0.05, rows[i][1]) : Math.min(rows[i][0], E[i] - 0.08)), ASPHALT_TILE, aBase);
+      // der Keil liegt auf Höhe der Fahrbahn, tiefer nur, was unter der Autobahn liegt (UNTER_Y): Unter dem Keil laufen die
+      // Bankette durch. Läge auch er tiefer, wüchse neben dem Wagen Gras über die Sperrfläche
+      const keil = (i) => (uOf(ss[i]) <= NOSE_U ? Math.max(rows[i][0], E[i]) : E[i]);
+      band(asph, (i) => E[i], keil, ASPHALT_TILE, aBase, (i) => keil(i - 1) > E[i - 1] || keil(i) > E[i]);
+      band(under, (i) => Math.min(rows[i][0], E[i] - 0.08), (i) => (uOf(ss[i]) <= NOSE_U ? Math.min(E[i] + 0.05, rows[i][1]) : Math.min(rows[i][0], E[i] - 0.08)), ASPHALT_TILE, aBase);
     } else if (sq) {
       // der Brunnenplatz ist über die ganze Breite gepflastert, davor und dahinter Asphalt
       const inPlaza = (i) => plaza((ss[i - 1] + ss[i]) / 2);

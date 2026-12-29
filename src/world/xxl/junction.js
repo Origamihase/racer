@@ -13,6 +13,7 @@ import { ROAD, roundRect } from '../../textures.js';
 import { ONCOMING, MEDIAN_X } from '../road.js';
 import { GeoBuf, boxInto, crossSection, markLine, upQuad, AB_RAIL, RAIL_U, ASPHALT_TILE, VERGE } from './roadkit.js';
 import { BEACON_D, BEACON_X, EDGE_SIGN_X, END_SIGN_D, BEGIN_SIGN_U } from './signplan.js';
+import { UNTER_Y } from './ground.js';
 
 
 /** Schraffur der Sperrfläche einer Ausfahrt oder Einfädelung bis u = uMax hinter der Spitze, Rahmen der Autobahn. */
@@ -250,7 +251,8 @@ function barrierInto(bars, solid, lamps, xa, xb, z) {
 /**
  * Wendeschleife hinter dem Ende (dir = +1) bzw. vor dem Anfang (dir = −1) der Fahrbahn bei sEdge: ein halber
  * Asphaltring um die Mitte des Mittelstreifens, der beide Fahrbahnen verbindet, innen eine runde Rasenfläche, außen
- * das Bankett, Randlinien. Der Ring beginnt 0,4 m unter der Fahrbahn (Schicht 'under', keine Ritze am Schnitt).
+ * das Bankett, Randlinien. Der Ring beginnt 0,4 m unter der Fahrbahn (Schicht 'under', keine Ritze am Schnitt), und zwar
+ * zwei Stufen tiefer (UNTER_Y): Am Ende liegt noch der Rand der Rampe dazwischen, der auch unter die Fahrbahn reicht.
  */
 function turnLoopInto(asph, grass, marks, sEdge, dir, sRef) {
   const xc = MEDIAN_X;
@@ -258,7 +260,7 @@ function turnLoopInto(asph, grass, marks, sEdge, dir, sRef) {
   const ri = 7.5;
   const N = 48;
   const z = (s) => -(s - sRef);
-  const A = (x, s) => asph.vert(x, 0, z(s), 0, 1, 0, x / ASPHALT_TILE, (s - sRef) / ASPHALT_TILE);
+  const A = (x, s) => asph.vert(x, 2 * UNTER_Y, z(s), 0, 1, 0, x / ASPHALT_TILE, (s - sRef) / ASPHALT_TILE);
   const G = (x, s) => grass.vert(x, 0, z(s), 0, 1, 0, x / 7, (s - sRef) / 7);
   const at = (r, k) => [xc + r * Math.cos((Math.PI * k) / N), sEdge + dir * r * Math.sin((Math.PI * k) / N)];
   for (let k = 0; k < N; k++) {

@@ -11,6 +11,7 @@ import { frei } from '../kit/stil.js';
 import { LICHT } from './lichtkarte.js';
 import { anschluesseOf, alongOf, DECK_Y, DAM, OPP_EDGE, CROSS_AB_GAP, WIDTH } from './anschlussplan.js';
 import { NAH } from './raten.js';
+import { UNTER_Y } from './ground.js';
 
 /** So weit vor bzw. hinter dem Spieler wird eine Anlage gebaut bzw. behalten (Meter längs). */
 const BUILD_AHEAD = 2100;
@@ -125,16 +126,18 @@ function strandInto(B, c, sRef, ctx) {
     }
     rows.push(row);
   }
-  // Asphalt
+  // Asphalt. Oben am Damm mündet die Rampe unter dem Asphalt der Querstraße und liegt dort tiefer (UNTER_Y), unten an der
+  // Autobahn nicht: Dort läuft deren Bankett unter ihr durch
   let prev = null;
   for (const r of rows) {
     const hw = r.w / 2;
+    const y = c.kind === 'rampe' ? r.y + UNTER_Y * clamp(r.y, 0, 1) : r.y;
     const ax = r.x + r.lx * hw;
     const as = r.s + r.ls * hw;
     const bx = r.x - r.lx * hw;
     const bs = r.s - r.ls * hw;
-    const A = asph.vert(ax, r.y, z(as), 0, 1, 0, ax / tile, (as - sRef) / tile);
-    const Bv = asph.vert(bx, r.y, z(bs), 0, 1, 0, bx / tile, (bs - sRef) / tile);
+    const A = asph.vert(ax, y, z(as), 0, 1, 0, ax / tile, (as - sRef) / tile);
+    const Bv = asph.vert(bx, y, z(bs), 0, 1, 0, bx / tile, (bs - sRef) / tile);
     if (prev) quadUp(asph, prev[0], prev[1], Bv, A);
     prev = [A, Bv];
   }

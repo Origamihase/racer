@@ -31,11 +31,26 @@ export const LAYER = {
   verge: { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, ...BACK },
   patch: { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, ...BACK },
   // Rampenasphalt unter dem Asphalt der Hauptfahrbahn. Bei streifendem Blick auf schmale Dreiecke schob
-  // der neigungsabhängige Versatz die Rampe bis hinter die Wiese. Zwei feste Tiefenstufen trennen die Beläge.
+  // der neigungsabhängige Versatz die Rampe bis hinter die Wiese. Zwei feste Tiefenstufen trennen die Beläge in der Ferne,
+  // in der Nähe trennt sie UNTER_Y.
   under: { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 2, ...BACK },
   mark: { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 },
   mark2: { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 },
 };
+
+/**
+ * Um so viel (m) liegt Asphalt tiefer, wo er unter einer anderen Fahrbahn liegt: die Rampe unter der Autobahn, die
+ * Einmündung unter der Straße. Beide sind verschieden fein in Dreiecke geteilt und biegen sich mit der Straße, ihre Höhen
+ * stimmen deshalb nie ganz überein. Auf gleicher Höhe genügten die zwei Tiefenstufen von LAYER.under nicht: An der Ausfahrt lag
+ * von Bild zu Bild einmal die Autobahn oben und einmal die Rampe, in bis zu einem Fünftel des Bilds. Trocken blitzte der
+ * andere Belag auf, bei Regen sprangen ganze Pfützen (Testfahrt 28.12.2026: „ab und zu blitzte noch etwas in der Ansicht nach
+ * vorne noch auf“). Eine Sehne von 7 m weicht in der engsten Wanne (course.js R_SAG) um 4 mm ab, eine von 10 m auf der
+ * engsten Kuppe (R_CREST) um 3 mm.
+ * Nur dort, nicht für den ganzen Belag: Die Bankette laufen auf Höhe der Fahrbahn unter ihm durch und bleiben allein durch
+ * ihren Versatz dahinter. Der wiegt 6 mm erst ab 3 m vor der Kamera auf (bei 1080 Zeilen), näher am Wagen wüchse Gras über
+ * den Asphalt (tools/belag-test.mjs).
+ */
+export const UNTER_Y = -0.006;
 
 // Bankette laufen in den Boden aus: dieselbe Kachel an derselben Stelle wie der Boden (Lage vor der Krümmung, wie die
 // Flusslöcher), Ton und Nässe von dessen Material. Gesetzt von Ground; die Kachel gleitet mit ihm (offset = s / TILE).
