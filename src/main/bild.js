@@ -176,6 +176,7 @@ function renderWorld(cam, { cockpitOn, drops }) {
  * was er frei lässt (z = w in fx/windshield.js), zuletzt kommen Scheiben, Tropfen und alles andere Durchsichtige. Bis zum
  * 29.12.2026 lag das Weltbild zuerst auf dem ganzen Bildschirm, und Armaturenbrett, Lenkrad und Dachhimmel deckten danach
  * über die Hälfte davon wieder zu: Seine Farben, im Regen auch Wasserfilm und Lichthöfe, waren dort umsonst gerechnet.
+ * Das Bild ist dasselbe bis auf einzelne Kantenpunkte (tools/lib/blickfeld.mjs RANG_PUNKTE).
  */
 function renderCockpit() {
   const { renderer, cockpit, windshield, compInnen } = m;

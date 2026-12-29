@@ -74,9 +74,17 @@ export function blickVergleich(mitFacecam) {
 }
 
 /**
+ * So viele Bildpunkte dürfen im Cockpit je Bild abweichen (rangVergleich). Schaut man genau auf die Kante einer Fläche, trifft
+ * sie manchmal eine einzelne der vier Proben eines Bildpunkts, und ihre Tiefe liegt dort jenseits des Anschlags. Früher blieb
+ * diese Probe stehen, jetzt deckt das Weltbild sie zu. Am 29.12.2026 traf das 2 von 35 Bildern, je einen Punkt von 230.400.
+ * Liegt das Weltbild wirklich vor etwas, sind es viel mehr (die Gegenprobe verlangt über 1.000).
+ */
+export const RANG_PUNKTE = 3;
+
+/**
  * Dasselbe für die Reihenfolge am Bildschirm: Seit dem 29.12.2026 zeichnet das Cockpit zuerst und das Weltbild füllt, was es
  * frei lässt (main/bild.js renderCockpit). Hier derselbe Stand noch einmal in der Reihenfolge von vorher, das Weltbild zuerst
- * auf dem ganzen Schirm und das Cockpit darüber: { punkte, breite, hoehe, wo }, 0 Punkte dürfen abweichen.
+ * auf dem ganzen Schirm und das Cockpit darüber: { punkte, breite, hoehe, wo }. Höchstens RANG_PUNKTE dürfen abweichen.
  */
 export function rangVergleich() {
   const R = __MA.renderer;

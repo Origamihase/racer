@@ -53,7 +53,7 @@ import { grafikMitschreiben, grafikGrenzen } from './lib/grafikgrenzen.mjs';
 import { rundfahrt, KAMERA } from './lib/rundfahrt.mjs';
 import { stuetzFehler } from './lib/stuetzpunkte.mjs';
 import { einrichten } from './lib/bildpunkte.mjs';
-import { blickVergleich, rangVergleich } from './lib/blickfeld.mjs';
+import { RANG_PUNKTE, blickVergleich, rangVergleich } from './lib/blickfeld.mjs';
 
 const arg = (name) => {
   const i = process.argv.indexOf('--' + name);
@@ -283,7 +283,7 @@ if (FACECAM) {
   let halte = 0;
   let kann = true;
   // Prüfung 11: Cockpit an jedem Halt, von den Ansichten außen je eine reihum
-  const blick = { bilder: 0, weg: 0, gefragt: 0, rang: 0, dauer: 0 };
+  const blick = { bilder: 0, weg: 0, gefragt: 0, rang: 0, kante: 0, dauer: 0 };
   const pruefeBlick = async (wo, cockpit) => {
     const tb = Date.now();
     const B = await f.ev(blickVergleich, cockpit);
@@ -295,7 +295,8 @@ if (FACECAM) {
     if (cockpit) {
       const G = await f.ev(rangVergleich);
       blick.rang++;
-      ok(G.mal === 1 && !G.punkte, `Weltbild hinter dem Cockpit, ${wo}: ${G.punkte} Bildpunkte anders als mit dem Weltbild zuerst, einer bei ${G.wo} (main/bild.js renderCockpit, ${G.mal} Durchgänge)`);
+      blick.kante += G.punkte;
+      ok(G.mal === 1 && G.punkte <= RANG_PUNKTE, `Weltbild hinter dem Cockpit, ${wo}: ${G.punkte} Bildpunkte anders als mit dem Weltbild zuerst, einer bei ${G.wo} (main/bild.js renderCockpit, ${G.mal} Durchgänge)`);
     }
     blick.dauer += Date.now() - tb;
   };
@@ -381,7 +382,7 @@ if (FACECAM) {
     } catch (e) {
       ok(false, `Blickfeld: ${e.message}`);
     }
-    console.log(`Blickfeld: ${blick.bilder} Bilder der Welt mit und ohne Weglassen verglichen (${blick.weg} von ${blick.gefragt} gefragten Netzen weggelassen), ${blick.rang} Cockpit-Bilder in beiden Reihenfolgen (${Math.round(blick.dauer / 1000)} s)`);
+    console.log(`Blickfeld: ${blick.bilder} Bilder der Welt mit und ohne Weglassen verglichen (${blick.weg} von ${blick.gefragt} gefragten Netzen weggelassen), ${blick.rang} Cockpit-Bilder in beiden Reihenfolgen, ${blick.kante} Bildpunkte darin anders (${Math.round(blick.dauer / 1000)} s)`);
   }
   ok(!f.fehler.length, `Die Seite meldet Fehler:\n    ${f.fehler.slice(0, 8).join('\n    ')}`);
   await f.zu();
