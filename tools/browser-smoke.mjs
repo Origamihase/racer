@@ -54,11 +54,13 @@ try {
     if (zeigtFehler(m, kontextWeg)) fehler.push(`Konsole: ${m.text()}`);
   });
   // Software-Grafik (SwiftShader) schafft nur wenige Bilder je Sekunde: auf Fortschritt warten statt auf eine feste Zeit.
-  const faehrt = async (ab, was) => {
+  const faehrt = async (ab, was, timeout = 30_000) => {
     try {
-      await page.waitForFunction((km) => __MA.game.odometer > km, ab, { timeout: 30_000 });
+      await page.waitForFunction((km) => __MA.game.odometer > km, ab, { timeout });
     } catch {
-      throw new Error(was);
+      // Auch bei blockierter Seite muss die Probe mit einer Fehlermeldung enden.
+      const z = await Promise.race([lies(), page.waitForTimeout(3000)]).catch(() => null);
+      throw new Error(`${was}, nach ${timeout / 1000} s: ${z ? `${z.km.toFixed(1)} m, ${z.kmh.toFixed(0)} km/h, Zustand ${z.state}` : 'die Seite antwortet nicht'}`);
     }
   };
   const lies = () => page.evaluate(() => ({ state: __MA.state, km: __MA.game.odometer, kmh: __MA.game.player.speed * 3.6 }));
@@ -120,11 +122,21 @@ try {
   const a = await lies();
   console.log(`✓ Fahrt läuft (${a.kmh.toFixed(0)} km/h)`);
 
+  schritt = 'erstes Bild der Fahrt';
+  // Die Software-Grafik der CI baut die Fassungen der Programme beim ersten Zeichnen. Erst ein späteres
+  // Bild wartet darauf. Am 29.12.2026 dauerte das 13 bis 53 s. Diese Zeit gehört noch zum Start.
+  t0 = Date.now();
+  await faehrt(a.km, 'Nach dem Start kommt kein zweites Bild', 120_000);
+  // Die CPU kann schon mehrere Schritte voraus sein. Das Bild vom Browser abholen, damit auch die Grafik fertig ist.
+  await page.screenshot({ timeout: 120_000 });
+  a.km = (await lies()).km;
+  console.log(`✓ erstes Bild der Fahrt (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+
   schritt = 'Spielschleife in Echtzeit';
   t0 = Date.now();
-  // die Fahrt beginnt im Stand, Strom gibt nur der Spieler (Besitzer, 14.12.2026): hier die Taste für Strom halten
+  // Nach der Ausfahrt aus dem Ladepark rollt der Wagen. Für die nächsten fünf Meter die Taste für Strom halten.
   await page.keyboard.down('ArrowUp');
-  await faehrt(a.km + 5, `Wagen kommt nicht voran (${a.km.toFixed(1)} m)`);
+  await faehrt(a.km + 5, `Wagen kommt nicht voran, er stand bei ${a.km.toFixed(1)} m`);
   await page.keyboard.up('ArrowUp');
   const b = await lies();
   pruefe(b.state === 'drive', `Zustand nach der Fahrt: ${b.state}`);
