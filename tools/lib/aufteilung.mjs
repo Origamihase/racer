@@ -1,8 +1,10 @@
 // Sekunden je Prüfstand, aufgerundet aus GitHub-Job 159249609499. Der Katalog bestimmt nur
 // die geschätzte Last. Die vollständige Liste liefert weiterhin das Verzeichnis tools/.
 const kosten = [
-  'ortsbau 356 gehende 353 startorte 346 journey 326 verkehrski 319 zielwahl 316 citykit-orte3 302',
+  'gehende 353 startorte 346 journey 326 verkehrski 319 zielwahl 316 citykit-orte3 302',
   'citykit-orte1 292 citykit-orte2 291 citykit-orte4 289 memeslive 244 vorbau 228 kronen 218 steine 184',
+  // #635: die bisherigen 356 s im Verhältnis der beiden Messungen (431 s und 275 s) aufteilen.
+  'ortsbau-stuecke 218 ortsbau 139',
   'ansagen 184 map 165 schilderjagd 163 auftakt 154 baustellenschilder 144 dauerlauf 140 zwischenstopp 136',
   'autobau 135 fassaden 125 gluecksrad 125 menschen 123 stopp 123 geld 114 citykit 112',
   'streamgags 106 mitverkehr 100 standwagen 100 nahansicht 98 stadttiefe 94 xxl 93 spielspass 89',
