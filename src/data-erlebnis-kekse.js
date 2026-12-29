@@ -6,10 +6,11 @@
 //
 // Die Sätze sind dort gefallen, die in eigenen Worten tragen frei: true (data-erlebnisse.js). Aus „Haben Sie das?“ wird beim Herd „Hast du das?“, weil ihn hier ein
 // Fan bekommt. Die Kekse waren umsonst (12:10), darum kosten sie auch hier nichts. Der Stand ist ausgedacht: Adam trug sie in einer Kiste
-// herum. Mrmanno86 ist ein echter Mensch aus dem Discord (data-discord.js KEKSGAST) und bekommt bei jedem Besuch einen Keks. Mini Adam sagt
-// seinen Namen dazu und liest ihm den Zettel vor, er selbst sagt nichts: Erfunden wird ihm kein Satz. Die Felder stehen in data-erlebnisse.js, bild und tut in scenes/kekse.js. Prüfstand: tools/erlebnisse-test.mjs.
+// herum. Die Gäste mit Namensschild sind echte Leute aus dem Discord (data-discord.js), bei jedem Besuch andere (#657, der Eigentümer, 29.12.2026:
+// „Die Leute sollen sich abwechseln.“). Mini Adam sagt ihren Namen und liest ihnen den Zettel vor, sie selbst sagen nichts: Erfunden wird ihnen
+// kein Satz. Die Felder stehen in data-erlebnisse.js, bild und tut in scenes/kekse.js. Prüfstand: tools/erlebnisse-test.mjs.
 
-import { KEKSGAST } from './data-discord.js';
+import { DISCORD_NAMEN } from './data-discord.js';
 
 const [ADAM, FAN, HERR, FRAU] = ['adam', 'keksfan', 'keksherr', 'keksfrau'];
 const V = '5UPO34y5bkY?t=';
@@ -35,9 +36,10 @@ const akte = {
       { t: 'Professionell hergestellt, professionell gemein 👌🥠', q: V + 26 },
     ],
   },
+  // --- Was ein Discord-Fan bekommt (gaeste unten): {gast} ist sein Name. Jeder Keks hat einen anderen Zettel
   danke: {
     schritte: [
-      { w: ADAM, t: `${KEKSGAST.name}, hier ist auch ein Keks für dich.`, bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 302 },
+      { w: ADAM, t: '{gast}, hier ist auch ein Keks für dich.', bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 302 },
       { w: ADAM, t: 'Glaub mal nicht, dass ich den für dich individualisiert habe.', bild: 'beide', tut: 'gibtName', chat: true, q: V + 303 },
       { bild: 'beide', tut: 'haeltWeg', wovon: 'danke', dauer: 1.6, ton: KNACK },
       { w: ADAM, t: 'Danke für deine Hilfe heute.', bild: 'spruchVor', tut: 'liestVor', wovon: 'danke', dauer: 3.2, q: V + 305 },
@@ -46,6 +48,84 @@ const akte = {
     chat: [
       { t: 'Da hängt ein Namensschild dran 😂🥠', q: V + 303 },
       { t: 'Völlig unironisch nett? Von einem dieser Kekse? 🤨💚', q: V + 308 },
+    ],
+  },
+  rose: {
+    schritte: [
+      { w: ADAM, t: 'Hier, {gast}, nimm dir auch einen.', bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 202 },
+      { bild: 'beide', tut: 'gibtName', dauer: 2.6 },
+      { bild: 'beide', tut: 'haeltWeg', wovon: 'rose', dauer: 1.6, ton: KNACK },
+      { w: ADAM, t: 'Ich habe heute keine Rosen für dich.', bild: 'spruchVor', tut: 'liestVor', wovon: 'rose', dauer: 3.2, chat: true, q: V + 147 },
+      { w: ADAM, t: 'Schade, das ist dann leider eine Niete.', bild: 'beide', tut: 'niete', q: V + 151 },
+    ],
+    chat: [
+      { t: 'Keine Rosen, aber ein Keks. Auch romantisch 🌹🥠', q: V + 147 },
+      { t: '„Es gibt auch Gewinne“, hat er gesagt 😂', q: V + 152 },
+    ],
+  },
+  muetze: {
+    schritte: [
+      { w: ADAM, t: '{gast}, dieser Keks ist für dich.', bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 1177 },
+      { bild: 'beide', tut: 'gibtName', dauer: 2.6 },
+      { bild: 'beide', tut: 'haeltWeg', wovon: 'muetze', dauer: 1.6, ton: KNACK },
+      { w: ADAM, t: 'Deine schwarze Mütze wird dir viel Glück bringen.', bild: 'spruchVor', tut: 'liestVor', wovon: 'muetze', dauer: 3.4, chat: true, q: V + 460 },
+      { w: ADAM, t: 'Die ist ja dunkelblau! Das machen wir in der Postproduction anders.', bild: 'beide', tut: 'andereMuetze', q: V + 469 },
+    ],
+    chat: [
+      { t: 'Schwarz? Die Mütze ist dunkelblau 😂', q: V + 467 },
+      { t: 'Dunkelblau bringt bestimmt auch Glück 🍀', q: V + 467 },
+    ],
+  },
+  akku: {
+    schritte: [
+      { w: ADAM, t: 'Hier, {gast}, vielleicht bringt es dir Glück.', bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 200 },
+      { bild: 'beide', tut: 'gibtName', dauer: 2.6 },
+      { bild: 'beide', tut: 'haeltWeg', wovon: 'akku', dauer: 1.6, ton: KNACK },
+      { w: ADAM, t: 'Dein Handyakku ist zwischen 40 und 50 Prozent.', bild: 'spruchVor', tut: 'liestVor', wovon: 'akku', dauer: 3.4, q: V + 224 },
+      { w: ADAM, t: 'Prüf mal! Statistisch gesehen müsste das aufgehen.', bild: 'beide', tut: 'prueftAkku', dauer: 3.4, chat: true, q: V + 226 },
+    ],
+    chat: [
+      { t: '43 Prozent! Woher weiß der Keks das? 😳🔋', q: V + 224 },
+      { t: 'Damals waren es 69 Prozent. Knapp vorbei 😅🔋', q: V + 228 },
+    ],
+  },
+  scam: {
+    schritte: [
+      { w: ADAM, t: '{gast}, das soll deiner sein.', bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 418 },
+      { bild: 'beide', tut: 'gibtName', dauer: 2.6 },
+      { bild: 'beide', tut: 'haeltWeg', wovon: 'scam', dauer: 1.6, ton: KNACK },
+      { w: ADAM, t: 'Glückwunsch zum echten Scam-Betrug.', bild: 'spruchVor', tut: 'liestVor', wovon: 'scam', dauer: 3.2, chat: true, q: V + 472 },
+      { w: ADAM, t: 'Ja gut, das ist dann leider alles.', bild: 'beide', tut: 'dasWars', q: V + 474 },
+    ],
+    chat: [
+      { t: 'Endlich mal ein ehrlicher Scam-Betrug 🥠👏', q: V + 472 },
+      { t: 'Und umsonst war er auch noch 😂', q: V + 730 },
+    ],
+  },
+  eis: {
+    schritte: [
+      { w: ADAM, t: '{gast}, ich suche dir was raus.', bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 319 },
+      { w: ADAM, t: 'Hier bekommt jeder seinen individuellen Keks.', bild: 'beide', tut: 'gibtName', dauer: 2.6, q: V + 456 },
+      { bild: 'beide', tut: 'haeltWeg', wovon: 'eis', dauer: 1.6, ton: KNACK },
+      { w: ADAM, t: 'Gutschein für eine Kugel Eis, einlösbar ab Juli.', bild: 'spruchVor', tut: 'liestVor', wovon: 'eis', dauer: 3.4, chat: true, q: V + 345 },
+      { w: ADAM, t: 'Das ist doch mal was für dich!', bild: 'beide', tut: 'passtDir', q: V + 350 },
+    ],
+    chat: [
+      { t: 'Ein Keks mit Kleingedrucktem 😂🍦', q: V + 345 },
+      { t: 'Endlich mal ein Gewinn! Eis geht immer 🍦🎉', q: V + 352 },
+    ],
+  },
+  weihnachten: {
+    schritte: [
+      { w: ADAM, t: '{gast}, du kriegst auch einen.', bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 451 },
+      { bild: 'beide', tut: 'gibtName', dauer: 2.6 },
+      { bild: 'beide', tut: 'haeltWeg', wovon: 'weihnachten', dauer: 1.6, ton: KNACK },
+      { w: ADAM, t: 'Der Weihnachtsmann war selbst nicht brav.', bild: 'spruchVor', tut: 'liestVor', wovon: 'weihnachten', dauer: 3.2, chat: true, q: V + 737 },
+      { w: ADAM, t: 'Ja, siehst du mal.', bild: 'beide', tut: 'siehste', dauer: 2, q: V + 740 },
+    ],
+    chat: [
+      { t: 'Und uns fragt er jedes Jahr, ob wir brav waren! 🎅😤', q: V + 737 },
+      { t: 'Der Keks verrät alles 🥠🤫', q: V + 737 },
     ],
   },
   fan: {
@@ -87,19 +167,6 @@ const akte = {
     chat: [
       { t: 'Content vor Glück. Immer 🎬🥠', q: V + 510 },
       { t: 'Der Keks hat sein Bestes gegeben. Morgen dann 🍀🥠', q: V + 526 },
-    ],
-  },
-  muetze: {
-    schritte: [
-      { w: ADAM, t: `${KEKSGAST.name}, dieser Keks ist für dich.`, bild: 'name', tut: 'zeigtName', dauer: 3, q: V + 1177 },
-      { bild: 'beide', tut: 'gibtName', dauer: 2.6 },
-      { bild: 'beide', tut: 'haeltWeg', wovon: 'muetze', dauer: 1.6, ton: KNACK },
-      { w: ADAM, t: 'Deine schwarze Mütze wird dir viel Glück bringen.', bild: 'spruchVor', tut: 'liestVor', wovon: 'muetze', dauer: 3.4, chat: true, q: V + 460 },
-      { w: ADAM, t: 'Die ist ja dunkelblau! Das machen wir in der Postproduction anders.', bild: 'beide', tut: 'andereMuetze', q: V + 469 },
-    ],
-    chat: [
-      { t: 'Schwarz? Die Mütze ist dunkelblau 😂', q: V + 467 },
-      { t: 'Dunkelblau bringt bestimmt auch Glück 🍀', q: V + 467 },
     ],
   },
   dame: {
@@ -227,7 +294,9 @@ export const ZETTEL = {
   foto: ['NEIN, DU BEKOMMST', 'KEIN FOTO.'], herd: ['DU HAST DEN HERD', 'ANGELASSEN.'], platz: ['DIES IST EIN PLATZHALTER.', 'BITTE NICHT VORLESEN.'],
   anderer: ['DEIN GLÜCK BEFINDET SICH', 'IN EINEM ANDEREN KEKS.'], brille: ['NEHMEN SIE NÄCHSTES MAL', 'IHRE LESEBRILLE MIT.'], morgen: ['DU WIRST MORGEN GLÜCK HABEN,', 'ABER HEUTE HAST DU NUR DIESEN KEKS.'],
   gewinn: ['HERZLICHEN GLÜCKWUNSCH,', 'SIE HABEN 0 EURO GEWONNEN.'], startup: ['DEIN START-UP', 'WIRD SCHEITERN.'], erfolg: ['DEIN WEG ZUM ERFOLG IST DIE', 'SCHLANGE ZUM GLÜHWEINSTAND.'],
-  danke: ['DANKE FÜR', 'DEINE HILFE HEUTE.'], muetze: ['DEINE SCHWARZE MÜTZE WIRD', 'DIR VIEL GLÜCK BRINGEN.'],
+  danke: ['DANKE FÜR', 'DEINE HILFE HEUTE.'], muetze: ['DEINE SCHWARZE MÜTZE WIRD', 'DIR VIEL GLÜCK BRINGEN.'], rose: ['ICH HABE HEUTE KEINE', 'ROSEN FÜR DICH.'],
+  akku: ['DEIN HANDYAKKU IST ZWISCHEN', '40 UND 50 PROZENT.'], scam: ['GLÜCKWUNSCH ZUM', 'ECHTEN SCAM-BETRUG.'], eis: ['GUTSCHEIN FÜR EINE KUGEL EIS,', 'EINLÖSBAR AB JULI.'],
+  weihnachten: ['DER WEIHNACHTSMANN WAR', 'SELBST NICHT BRAV.'],
   gehen: ['AN DEINER STELLE WÜRDE ICH', 'JETZT EINFACH GEHEN.'],
 };
 
@@ -236,9 +305,12 @@ export const KEKSE_BESUCH = {
   name: 'Die Glückskekse', zeichen: '🥠',
   leute: { [FAN]: 'Fan', [HERR]: 'Passant', [FRAU]: 'Passantin' },
   akte, wahlen: { fan, dame },
+  // Bei jedem Besuch bekommen zwei andere einen Keks (der Eigentümer, 29.12.2026: „Die Leute sollen sich abwechseln.“)
+  gaeste: { namen: DISCORD_NAMEN, je: 2, akte: ['danke', 'rose', 'muetze', 'akku', 'scam', 'eis', 'weihnachten'] },
   besuche: [
-    ['sprueche', 'danke', 'fan', { wahl: 'fan' }, 'brille'],
-    ['zweiter', 'muetze', 'dame', { wahl: 'dame' }, 'pappe', 'letzter'],
+    ['sprueche', { gast: 0 }, { gast: 1 }, 'fan', { wahl: 'fan' }],
+    ['zweiter', { gast: 0 }, { gast: 1 }, 'dame', { wahl: 'dame' }],
+    ['brille', { gast: 0 }, { gast: 1 }, 'pappe', 'letzter'],
   ],
   studio: [
     'Rechts ist eine Parklücke frei. Daneben gibt es Glückskekse. Das Glück ist nicht garantiert.', // 5UPO34y5bkY 4:15

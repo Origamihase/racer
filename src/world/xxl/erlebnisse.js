@@ -2,7 +2,7 @@
 // Besuch mitspielen. Je Erlebnis eine Funktion, die in Raten baut (raten.js): (kit, plan des Orts, Eintrag in towns.js, Grad dort) =>
 // { group – im Rahmen des Orts, update(t, u des Wagens), dispose() – gibt eigene Materialien frei, und was seine Szene sonst
 // braucht (scenes/erlebnis.js reicht es ihr weiter) }. towns.js ruft sie in den Orten, die es haben
-// (data-erlebnisse.js ERLEBNIS_ORTE), das ganze Jahr.
+// (data-erlebnisse.js ERLEBNIS_ORTE), das ganze Jahr. gaeste: die Fans, die beim nächsten Besuch dort sind (game/erlebnis.js), sonst null.
 import { edDebevicsRaten } from './eddebevics.js';
 import { kinderautoRaten } from './kinderauto.js';
 import { wassermassageRaten } from './wassermassage.js';
@@ -22,5 +22,5 @@ export const ERLEBNIS_BAU = {
   katzencafe: (kit, plan) => katzencafeRaten(kit, plan.markt.huetten[0]),
   bulle: (kit, plan) => bullenringRaten(kit, plan.markt.huetten[0]),
   ballon: (kit, plan, it, grad, kalender) => ballonRaten(kit, plan, kalender, grad),
-  glueckskekse: (kit, plan) => keksstandRaten(kit, plan.markt.huetten[0]),
+  glueckskekse: (kit, plan, it, grad, kalender, gaeste) => keksstandRaten(kit, plan.markt.huetten[0], gaeste),
 };
