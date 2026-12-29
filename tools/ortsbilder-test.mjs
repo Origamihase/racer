@@ -20,6 +20,7 @@ const plaetze = await import('../src/world/kit/ortsbild-plaetze.js');
 const schau = await import('../src/world/kit/ortsbild-schauseiten.js');
 const giebel = await import('../src/world/kit/ortsbild-giebel.js');
 const fronten = await import('../src/world/kit/ortsbild-fronten.js');
+const gotik = await import('../src/world/kit/ortsbild-gotik.js');
 const { arch } = await import('../src/world/kit/haus-bau.js');
 const city = createCityKit(W);
 
@@ -133,6 +134,8 @@ const UMRISSE = {
   // Zwei Giebel mit Voluten, dazwischen der offene Dachreiter, rechts Tor und Haus, dahinter der Kirchturm mit Uhr
   'Bad Hersfeld': { teil: giebel.rathausHersfeld, hoch: 23.6, da: [[-12.85, 21.1], [-16.26, 16.4], [1.46, 16.4], [-2.05, 21.1], [-7.35, 22.3], [-7.3, 20.5], [-12.8, 17], [-2, 17], [6.4, 20.8], [6.4, 17], [12.6, 10], [5.15, 4.6]], frei: [[-15.6, 19.5], [-10.2, 20.3], [0.8, 19.5], [-4.6, 20.3], [2.5, 21], [12.6, 13], [15, 15]], farben: [[-9.5, 9.6, 'beige'], [-17.9, 5, 'sandrot'], [-5.35, 2, 'braun'], [-12.8, 19.3, 'schwarz'], [5.2, 15.4, 'hell'], [7.4, 16, 'schwarz'], [12.6, 9.5, 'schiefer'], [13.9, 1.5, 'rot'], [-7.4, 15, 'blaugrau']] },
   // Lange blaue Front mit weißen Pilastern, in der Mitte der Giebel mit dem Wappen und davor die Halle mit sechs Pfeilern
+  // Links der dunkle Turm mit dem offenen Helm, das helle Schiff mit dem Blechdach, rechts die Spitzen am Chor, davor die weiße Kunsthalle
+  Basel: { teil: gotik.elisabethenkircheBasel, hoch: 43.1, da: [[-12.4, 42.5], [-15.2, 27.5], [-9.6, 27.5], [0, 18.8], [-4.35, 18.4], [9.6, 20.6], [13.4, 20.6], [11.5, 19.6], [15.04, 18.6], [-16, 9], [17.9, 1.2]], frei: [[-10.6, 40], [-12.4, 38], [-14.2, 40], [0, 21.2], [-15.4, 33], [19.6, 9], [-12.2, 26.4], [12.5, 21.4]], farben: [[-2, 14, 'beige'], [2.5, 17.5, 'blaugrau'], [-11, 14.05, 'schiefer'], [-11.2, 17.4, 'schiefer'], [-12.78, 18.32, 'blau'], [-11.81, 33, 'schwarz'], [-10.05, 3.1, 'hell'], [-10.05, 2.1, 'beige'], [9.6, 19, 'beige'], [-4.35, 17, 'braun'], [1.1, 9.1, 'schwarz'], [-8.8, 8.8, 'grau']] },
   Helsinki: { teil: fronten.rathausHelsinki, hoch: 17.6, da: [[0.2, 13], [20.2, 10.9], [-20.2, 10.9], [14.5, 12.6], [-14.5, 12.6], [1.2, 16.6]], frei: [[19.4, 12.6], [-19.4, 12.6], [3, 14], [-1.5, 16.6]], farben: [[8.3, 7.4, 'blaugrau'], [-8.3, 7.4, 'blaugrau'], [19.2, 7, 'hell'], [3.21, 8, 'hell'], [1.34, 3, 'hell'], [6.7, 3, 'hell'], [9.3, 5.4, 'blaugrau'], [10.35, 0.5, 'sandgelb'], [0.3, 0.6, 'braun'], [2.6, 11.8, 'hell'], [0.35, 12.15, 'blau'], [0, 12.4, 'gelb']] },
   // Niedrige Halle mit elf Bögen, der mittlere am höchsten, darüber das geknickte Gesims und der Saalbau in drei Stufen
   Jerewan: { teil: schau.museumJerewan, hoch: 20.4, da: [[0.1, 20.1], [6, 19], [-6, 19], [7.7, 16], [-7.7, 16], [20, 10.6], [-20, 10.6], [0.1, 12.6]], frei: [[7.4, 19.3], [-7.4, 19.3], [9.7, 14], [-9.7, 14], [21.4, 5], [-21.4, 5], [15, 11.8], [-15, 11.8]], farben: [[1.7, 4, 'braun'], [6.1, 3, 'braun'], [12.9, 4.5, 'braun'], [-12.9, 4.5, 'braun'], [14.4, 6.8, 'beige'], [3.4, 9.6, 'beige'], [0.1, 15.4, 'blaugrau']] },

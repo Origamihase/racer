@@ -1,6 +1,6 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
-// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js und
-// -fronten.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
+// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js, -fronten.js
+// und -gotik.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
 // jeder „hier“ stehen. An mehreren dieser Bauwerke war Adam nie, dann erinnert die Zeile an etwas Verwandtes: an die Miniatur
@@ -13,6 +13,10 @@ export const BAUWERK_CHAT = {
   'Bad Hersfeld': [
     'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
     'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18
+  ],
+  Basel: [
+    'Den echten EM-Pokal sah Adam 2025 auch in einer Kirche, in der Barfüsserkirche ums Eck 🏆⛪', // lbItN-BYlKE 30:53 bis 32:05
+    'In der Kirche hier gibt\'s eine Bar! 2025 hieß es in Basel: „Ich bezahle euch ein Bier“ 🍺⛪', // lbItN-BYlKE 29:58
   ],
   Birx: [
     'Martin-Luther-Kirche! Luther laut Stream 2017: „Er hämmerte seine Prothesen an die Wand“ 🔨😂', // raFqj8-ygZ0 3:08:07

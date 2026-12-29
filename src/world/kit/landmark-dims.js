@@ -162,6 +162,7 @@ export const LANDMARK_DIMS = {
   "platz-Bad Windsheim": {"w":30,"d":11,"h":13.68},
   "platz-Baden-Baden": {"w":38,"d":11,"h":16.9},
   "platz-Bamberg": {"w":32,"d":11.4,"h":29},
+  "platz-Basel": {"w":43,"d":17,"h":43.1},
   "platz-Baunatal": {"w":31,"d":11,"h":23},
   "platz-Bay Lake": {"w":32,"d":9,"h":16},
   "platz-Bayreuth": {"w":36,"d":11,"h":20.9},
