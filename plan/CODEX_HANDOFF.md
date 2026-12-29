@@ -78,6 +78,16 @@ Offen bleibt das [Vorrollen bei einem Wagen vor Mini Adam](https://github.com/Or
 - [Einmündung #622](https://github.com/Origamihase/racer/pull/622). Bei genau 5 mm Abstand rundeten zwei Berechnungen unterschiedlich. Beide Seiten der Straße verwenden nun dieselbe Rechnung. In 2.250 Teilungen und Kontrollen an 15 Lagen blieben vorher 360 Nähte offen, nachher keine. Beide Grenzfälle sind auf regulären Fahrten bisher nicht beobachtet worden.
 - [Bildrand #623](https://github.com/Origamihase/racer/pull/623). Die Geräteprobe erfasst auch unvollständige Felder am oberen und rechten Bildrand. Am Ende der Flimmer-Probe müssen zwei schwarze Bilder gleich sein und Änderungen rechts oben und links unten an der richtigen Stelle erscheinen. Im gebauten Spiel mit Chromium und SwiftShader stimmten beide Funde. Auch 49 Einzelpunkte, 384 Muster und 71 unveränderte Bildpaare waren korrekt. Die bisherigen Messungen in 1920 × 1080 waren von der Lücke am Rand nicht betroffen. Offen bleibt die Einschätzung des Eigentümers auf dem Gerät.
 
+## Gegenverkehr an der Brunneninsel · Lauf 56
+
+[Anfahrt in Hanau](https://github.com/Origamihase/racer/issues/541#issuecomment-8177993905) · [Ausschwenkendes Heck](https://github.com/Origamihase/racer/issues/541#issuecomment-8180188972) · [Abgleich mit dem Fahrzeugmodell](https://github.com/Origamihase/racer/issues/541#issuecomment-8180904943)
+
+- Im Bogen stand ein Kompaktwagen schräg zum Tesla. Die Prüfung mit achsenparallelen Rechtecken ließ ihn seitlich durch die Karosserie fahren. Nun zählen in Reichweite beide Fahrzeugwinkel und die gerundeten Außenkanten auf Stoßfängerhöhe. Auf der Geraden bleibt die bisherige Prüfung.
+- Beim Bremsen berücksichtigen die Fahrer auch die äußerste Ecke des eigenen Wagens. In 3.168 Begegnungen mit stehendem Tesla kam jeder nach der Freigabe vorbei. Bei mittiger Stellung musste keiner der 1.056 Fahrer anhalten.
+- `gegenbogen-test` prüft zwei Zusammenstöße und eine knappe Vorbeifahrt bei 20, 30, 60 und 120 Hz, Halt und Weiterfahrt von Wohnmobil und Transporter sowie die Geradeausfahrt in Hanau, Aachen und Amsterdam. Ein zusätzlicher Vergleich von 2.448 Geradeausfahrten blieb ohne Rempler.
+- Die Prüfung nimmt den Grundriss alle 10 cm oder feiner ab. Sie bildet die Karosserie auf 55 cm Höhe ab, einzelne Spiegelkontakte bleiben außen vor.
+- Beim Nachtesten von #638 übernahm der Tesla beim Trennen ohne Wertung in acht von 1.600 Anfahrten für einen Schritt das negative Tempo des Gegenverkehrs. In D bleibt der Wagen jetzt auch in der Schonfrist und im Abspann bei null. Der Prüfstand fährt die Begegnung mit 40 km/h in beiden Fällen nach.
+
 ## Gassen und Haltestellen · Lauf 53
 
 [Klinker #612](https://github.com/Origamihase/racer/pull/612) · [Gassen #613](https://github.com/Origamihase/racer/pull/613) · [Haltestellen #614](https://github.com/Origamihase/racer/pull/614)
