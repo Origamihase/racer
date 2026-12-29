@@ -29,9 +29,10 @@ const BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 
  * Sonne (Testfahrten 24.12.2026: „Ab und zu flimmert in der Ansicht nach vorne ortsunabhängig für ein paar Millisekunden ein
  * Stück Wiese ins Bild“, und 28.12.2026). Solche Kästchen gehören zu der groben Tiefe, mit der Grafikkarten Verdecktes früh
  * verwerfen. Ein Aufruf ohne Vergleich nimmt ihr die Grundlage, und die Karte lässt sie für den Rest des Durchgangs weg.
- * Abwechselnd gefahren fehlte vorher in 47 von 4571 Bildern etwas, mit diesem Aufruf in keinem von 4561. Die Bildzeit blieb
- * gleich. Nachmessen: tools/aufblitzen-geraet.js auf dem Gerät. In der CI zeigt sich der Fehler nicht, tools/himmel-test.mjs
- * hält nur die Reihenfolge fest.
+ * Ohne ihn fehlte auf der Fahrt in 104 von 9.161 geprüften Bildern etwas, mit ihm in keinem von über 30.000. Die Bildzeit
+ * blieb an zehn von elf Stellen gleich, an einer im dichten Wald sind es 0,5 ms mehr (10,4 statt 9,9). Nachmessen:
+ * tools/aufblitzen-geraet.js auf dem Gerät. In der CI zeigt sich der Fehler nicht, tools/himmel-test.mjs hält nur die
+ * Reihenfolge fest.
  */
 function kartenAnfang() {
   // dieselben Angaben je Ecke wie die Schattenwerfer: kein eigenes Programm
