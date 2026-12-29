@@ -64,7 +64,11 @@ export const BAELLEBAD_SHOTS = {
   kunde: { pos: [1.08, 1.14, 0.62], look: [1.62, 1.38, 1.84], fov: 44, quer: 40, hin: [0.03, 0, 0.06], licht: AUF_DEN_KUNDEN },
   rettung: { pos: [0.55, 1.34, 1.3], look: [0.22, 0.98, -0.5], fov: 50, quer: 46, hin: [-0.03, 0, -0.1] },
   becken: { pos: [-0.35, 2.1, 1.5], look: [0.95, 0.42, -0.72], fov: 56, quer: 60, hin: [0.12, 0.05, -0.1] },
-  rennen: { pos: [0.6, 1.5, 1.95], look: [0.9, 0.62, -0.75], fov: 54, quer: 62, hin: [0.3, -0.04, -0.12], dauer: 3.4 },
+  // (hochkant passt die Bahn nicht ganz ins Bild: Die Kamera steht weiter hinten und schwenkt mit, sonst fehlt Mini Adam am Start)
+  rennen: {
+    pos: [0.6, 1.5, 1.95], look: [0.9, 0.62, -0.75], fov: 54, quer: 62, hin: [0.3, -0.04, -0.12], dauer: 3.4,
+    hoch: { pos: [0.4, 1.6, 3.0], look: [0.05, 0.62, -0.75], quer: 41, blick: [1.3, 0, 0], dauer: 5 },
+  },
   sieg: { pos: [1.5, 1.12, 0.9], look: [2.02, 0.78, -0.42], fov: 40, quer: 38, hin: [0.05, 0, -0.08] },
   wartetVorn: {
     pos: [0.1, 1.0, 4.6], look: [0.32, 0.62, 2.9], fov: 40, quer: 38, tafel: true, hin: [0.05, 0, -0.1], licht: VOR_DER_HALLE,

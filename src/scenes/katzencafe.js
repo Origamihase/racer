@@ -53,9 +53,9 @@ export const KATZENCAFE_SHOTS = {
   egal: { pos: [-0.75, 0.82, 2.95], look: [-0.85, 0.62, 1.2], fov: 40, felder: 40, hin: [0.03, 0, -0.12], licht: VOR_DEM_CAFE },
   gebueckt: { pos: [-1.72, 1.08, 2.2], look: [-0.58, 0.66, 1.2], fov: 40, quer: 40, hin: [0.06, 0, -0.06], licht: VOR_DEM_CAFE },
   aufrecht: { pos: [-0.42, 0.95, 2.5], look: [-0.62, 0.76, 1.14], fov: 36, quer: 34, hin: [-0.03, 0.02, -0.12], licht: VOR_DEM_CAFE },
-  yoga: { pos: [-0.2, 1.0, 3.35], look: [-0.06, 0.86, 1.0], fov: 42, felder: 44, hin: [0.05, 0, -0.14], licht: VOR_DEM_CAFE },
+  yoga: { pos: [-0.2, 1.0, 3.35], look: [-0.06, 0.86, 1.0], fov: 42, felder: 44, hin: [0.05, 0, -0.14], licht: VOR_DEM_CAFE, hoch: { pos: [-0.14, 1.08, 4.4], look: [-0.02, 0.88, 1.0] } },
   gurke: { pos: [-0.38, 1.14, 1.34], look: [-0.19, 0.82, 0.0], fov: 40, quer: 40, hin: [0.03, -0.02, -0.08] },
-  wagen: { pos: [-0.6, 1.35, 5.2], look: [-0.75, 0.82, 2.0], fov: 42, felder: 44, hin: [0.05, 0, -0.2], licht: { ...VOR_DEM_CAFE, von: [-0.6, 2.8, 5.0], zu: [-0.9, 0.6, 2.2] } },
+  wagen: { pos: [-0.6, 1.35, 5.2], look: [-0.75, 0.82, 2.0], fov: 42, felder: 44, hin: [0.05, 0, -0.2], licht: { ...VOR_DEM_CAFE, von: [-0.6, 2.8, 5.0], zu: [-0.9, 0.6, 2.2] }, hoch: { pos: [-0.6, 1.55, 6.9], look: [-0.78, 0.88, 2.0] } },
   wartetErst: { pos: [-0.31, 1.18, 1.4], look: [-0.25, 0.92, -0.3], fov: 38, quer: 38, tafel: true, hin: [0.03, 0, -0.08], hoch: { look: [-0.25, 1.02, -0.3] } },
   wartetDann: {
     pos: [-0.31, 1.14, 1.26], look: [-0.25, 0.94, -0.36], fov: 38, quer: 38, tafel: true, hin: [0.03, 0, -0.08], hoch: { look: [-0.25, 1.0, -0.36] },
