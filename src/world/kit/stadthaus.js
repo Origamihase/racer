@@ -10,7 +10,7 @@
 // Dieselben Regeln wie in town.js: Mitte der Vorderkante im Ursprung, schaut nach +z, reicht nach −z. Wände in T (Farbe
 // des Orts), Dachflächen in R (Dachfarbe des Orts), Fenster, Türen und Schilder in G, der Rest in F.
 import { PAL, CITY, FENSTER, atlasAspect, dachbelag, mix } from './citycore.js';
-import { DOORS, R, WHITE, onion, schildBreite, shopFront } from './haus-bau.js';
+import { DOORS, R, WHITE, mansardprofil, onion, schildBreite, shopFront } from './haus-bau.js';
 import { BACKSTEINE, FASSADE } from './palette.js';
 import { ECKNAMEN, NAMEN } from './grossstadt-plan.js';
 
@@ -258,7 +258,8 @@ function satteldach(b, m, rh, { gesims, oe = 0, hoch = 0, sparren } = {}) {
 function mansarde(b, m, { rh = 3, ein = 1.35, xs = [], ...gaube } = {}) {
   const { w, d, H } = m;
   const vor = 0.14;
-  b.dach(() => b.at(0, 0, -d / 2, Math.PI / 2, () => b.R.extrude([[-d / 2 - vor, H - 0.02], [d / 2 + vor, H - 0.02], [d / 2 - ein, H + rh], [-d / 2 + ein, H + rh]], -w / 2 + 0.01, w / 2 - 0.01, WHITE, { g: [0.82, 1.05], crease: 2 })), 0);
+  const profil = [[-d / 2 - vor, H - 0.02], [d / 2 + vor, H - 0.02], [d / 2 - ein, H + rh], [-d / 2 + ein, H + rh]];
+  mansardprofil(b, profil, -d / 2, w / 2 - 0.01, [0.82, 1.05]);
   b.R.box(0, H + rh, -d / 2, w - 0.02, 0.14, d - 2 * ein + 0.3, WHITE, { skip: 'b', k: 0.8 });
   const lauf = (ein + vor) / rh;
   gauben(b, m, xs, H + 0.32, vor - 0.32 * lauf + 0.1, lauf, gaube);
@@ -811,7 +812,8 @@ export const KLEID = {
       dach(b, m) {
         const { w, d, H } = m;
         const [vor, ein, rh, oben] = [0.06, 1.15, 2.7, 1.5];
-        b.dach(() => b.at(0, 0, -d / 2, Math.PI / 2, () => b.R.extrude([[-d / 2 - vor, H], [d / 2 + vor, H], [d / 2 - ein, H + rh], [1.4, H + rh + oben], [-1.4, H + rh + oben], [-d / 2 + ein, H + rh]], -w / 2 + 0.01, w / 2 - 0.01, WHITE, { g: [0.84, 1.06], crease: 2 })), 0);
+        const profil = [[-d / 2 - vor, H], [d / 2 + vor, H], [d / 2 - ein, H + rh], [1.4, H + rh + oben], [-1.4, H + rh + oben], [-d / 2 + ein, H + rh]];
+        mansardprofil(b, profil, -d / 2, w / 2 - 0.01, [0.84, 1.06]);
         b.at(0, 0, -ein, 0, () => leiste(b, 0, w, H + rh - 0.06, 0.14, 0.08, FASSADE.blech));
         m.dach = H + rh;
         m.h = H + rh + oben;

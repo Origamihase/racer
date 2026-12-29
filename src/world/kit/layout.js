@@ -2131,7 +2131,6 @@ export function* planOrt(place, opts = {}) {
     yield;
   }
   // An jeder Brunneninsel sieht man auch den linken Giebel hinter dem Brunnen.
-  // Am offenen Ufer ist zusätzlich die Wand vor der Insel von der Gegenseite zu sehen.
   if (opts.has) {
     const stirnwand = (seite, kante, richtung, ende, frei = Infinity) => {
       let erstes;
@@ -2153,7 +2152,6 @@ export function* planOrt(place, opts = {}) {
     };
     if (stirnwand(1, sq.u1, 1, '-platz', 14)) yield;
     if (isl && stirnwand(-1, isl.u1, 1, '-kai')) yield;
-    if (plan.platzseite && stirnwand(-1, isl.u0, -1, '-platz')) yield;
     // Auch vor dem Wahrzeichen selbst kann eine Querstraße liegen (Hannover, Neues Rathaus).
     // Das Haus vor der Gasse ist nur manchmal ein Eckhaus. Sonst hat es eine kahle Brandwand.
     if (stadt) for (const g of gaps) {
@@ -2179,6 +2177,10 @@ export function* planOrt(place, opts = {}) {
         break;
       }
     }
+    // Aus BrunnenTV und beim Zurückblicken auch die andere Stirnwand, etwa an den Buchhandlungen
+    // in Karlsruhe und Weimar. Erst nach den Sichtlücken: Hat das Haus dort schon Fenster links,
+    // bekommt es die beidseitige Form -kai-platz (Düsseldorf und Innsbruck).
+    if (isl && stirnwand(-1, isl.u0, -1, '-platz')) yield;
   }
   // Erst nach dem Freiräumen die Berliner Bank austauschen. Der Chat setzt das gebaute Stück voraus.
   if (andenken && plan.items.includes(andenken)) {
