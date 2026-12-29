@@ -308,7 +308,7 @@ function heizung(b) {
     const n = 8;
     for (const s of [-1, 1]) F.rbox(s * 0.36, 0, 0, 0.08, 0.12, 0.2, 0.02, PAL.frame);
     // die Glut füllt jede Fuge, eine große Fläche dahinter verschwände hinter den Rippen
-    for (let i = 1; i < n; i++) L.box(-0.44 + ((i - 0.5) * 0.88) / (n - 1), 0.16, 0, 0.05, 0.66, 0.13, PAL.orange, schein);
+    for (let i = 1; i < n; i++) L.box(-0.44 + ((i - 0.5) * 0.88) / (n - 1), 0.16, 0, 0.05, 0.66, 0.13, PAL.orange, { ...schein, skip: 'lrtb' });
     for (let i = 0; i < n; i++) {
       const x = -0.44 + (i * 0.88) / (n - 1);
       F.rbox(x, 0.1, 0, 0.092, 0.8, 0.2, 0.04, i % 2 ? weiss : PAL.frame);
