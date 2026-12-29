@@ -100,6 +100,9 @@ const UMRISSE = {
   Dassow: { teil: kirchen.nikolaiDassow, hoch: 21.7, da: [[0.1, 17.6], [-3.3, 12.4], [3.3, 12.4], [-4.9, 6.4], [4.9, 6.4], [0.1, 20.6]], frei: [[-4.6, 12], [4.6, 12], [-1.6, 18.6], [1.6, 18.6]], farben: [[-1.35, 8.5, 'hell'], [0.1, 9, 'hell'], [1.35, 8.5, 'hell'], [2.8, 5, 'rot'], [-4.7, 4, 'beige'], [0.1, 19.2, 'schwarz']] },
   // rotes Satteldach, am Ende der gedrungene Turm mit dunklem Aufsatz und Spitze
   Birx: { teil: kirchen.lutherBirx, hoch: 16.3, da: [[-6, 9], [2, 9], [3.4, 8.6], [7.6, 8.6], [5.4, 13.6], [7.3, 11.3]], frei: [[-2, 10.8], [2.2, 11], [8.6, 10], [4, 13.6], [7, 13.6]], farben: [[-2, 8, 'rot'], [5.4, 12.5, 'schwarz'], [7, 4, 'beige'], [2.9, 4, 'beige'], [5.4, 8.4, 'beige']] },
+  // Von Norden: links die Apsis, je zwei Türme an Chor und Westbau, dazwischen Himmel über dem Langhaus. Die Kuppel der Vierung
+  // ist aus Kupfer, die über dem Westbau aus Stein, und der Westbau trägt gelbe und rote Lagen
+  Speyer: { teil: kirchen.domSpeyer, hoch: 32.4, da: [[-14.6, 25], [-14.6, 30], [12.95, 24], [12.95, 27.8], [-8.85, 16.5], [-8.85, 22.5], [-20.7, 5], [3, 14.5], [18.1, 14], [18.1, 20.3]], frei: [[3, 17], [8.5, 20], [-11.9, 22], [-17.4, 18], [-21.4, 11], [15.3, 21], [21.4, 17]], farben: [[-14.6, 29, 'graugruen'], [12.95, 27, 'graugruen'], [-8.85, 21, 'graugruen'], [3, 14.5, 'graugruen'], [18.1, 20.3, 'sandgelb'], [-14.6, 12.7, 'sandrot'], [-8.1, 5.9, 'sandrot'], [16.3, 5.5, 'sandgelb']], nah: [[16.3, 6.05, 'sandrot']] },
 };
 /** Farbtöne der Bauwerke, gemessen an der Farbe der Ecken (linear, 0 bis 1). */
 const TON = {
@@ -108,6 +111,8 @@ const TON = {
   grau: c => Math.max(...c) < 1.3 * Math.min(...c) && Math.min(...c) > 0.15 && Math.max(...c) < 0.6,
   beige: ([r, g, b]) => r > g && g > b && r < 2.5 * b && r > 0.2,
   rot: ([r, g, b]) => r > 2.5 * g && r > 3 * b,
+  sandrot: ([r, g, b]) => r > 1.75 * g && r < 2.6 * g && g > 1.2 * b,
+  sandgelb: ([r, g, b]) => r > 1.2 * g && r < 1.75 * g && g > 1.2 * b,
   gelb: ([r, g, b]) => r > g && g > 3 * b && r < 3 * g,
   gruen: ([r, g, b]) => g > 3 * r && g > b,
   graugruen: ([r, g, b]) => g > 1.3 * r && g < 3 * r && g > b,
@@ -144,7 +149,7 @@ for (const [ort, soll] of Object.entries(UMRISSE)) {
     const etwas = ([x, y]) => flaechen.some(f => vorn(f, x, y) !== null);
     assert.deepEqual(soll.da.filter(p => !etwas(p)), [], wo + ': Hier fehlt etwas vom Bauwerk');
     assert.deepEqual(soll.frei.filter(etwas), [], wo + ': Hier müsste man hindurch oder vorbei sehen');
-    for (const [x, y, ton] of soll.farben ?? []) {
+    for (const [x, y, ton] of [...(soll.farben ?? []), ...((!fern && soll.nah) || [])]) {
       const da = flaechen.map(f => ({ z: vorn(f, x, y), farbe: f.farbe })).filter(f => f.z !== null).sort((f, g) => g.z - f.z);
       assert.ok(da.length && TON[ton](da[0].farbe), `${wo}: Bei ${x}/${y} müsste es ${ton} sein, dort ist ${da.length ? da[0].farbe.map(v => v.toFixed(2)) : 'nichts'}`);
     }
