@@ -12,7 +12,8 @@
 //   __blitz.los([['Köln', 'Bonn', 0, 9000]], { karten: 2 }) Strecken [von, nach, ab Meter, bis Meter]
 //   __blitz.liste()                                        Stand und Funde, `__blitz.halt = true` hält an
 // Auch bei los(): regen 0 … 1, schnee, uhr (Minuten ab Mitternacht), bau (Baustelle, sobald eine passt), ziele (alle so viele
-// Bilder ein neues Navi-Ziel), bleib (an jeder Ausfahrt vorbei). Jahreszeit: laden(17, 1920, 1080, { jahreszeit: 'sommer' }).
+// Bilder ein neues Navi-Ziel), schaerfe (alle so viele Bilder eine andere Schärfe, wie bei „Auto“), bleib (an jeder Ausfahrt
+// vorbei). Jahreszeit: laden(17, 1920, 1080, { jahreszeit: 'sommer' }).
 //   __blitz.zeig(0)                                        Fund 0 groß: davor, das Bild, danach
 // Ein Stand vor dem Merge: vor laden() einmal `await __blitz.commit('<ganzer Commit>')`, er muss nur gepusht sein.
 // Vier Prüfungen:
@@ -41,6 +42,8 @@
     d.write(html);
     d.close();
     for (let k = 0; k < 200 && !(d.readyState === 'complete' && d.body?.children.length > 3); k++) await warte(20);
+    const dichte = w.devicePixelRatio;
+    Object.defineProperty(w, 'devicePixelRatio', { configurable: true, get: () => B.dichte || dichte });
     let a = keim | 0;
     w.Math.random = () => {
       a = (a + 0x6d2b79f5) | 0;
@@ -416,7 +419,8 @@
     let felder = null;
     let fp = null;
     const merken = () => {
-      if (!vorher) {
+      if (vorher?.[0].width !== bild.width || vorher[0].height !== bild.height) {
+        for (const z of [...(vorher || []), felder]) z?.dispose();
         vorher = [ziel(bild.width, bild.height), ziel(bild.width, bild.height)];
         felder = ziel(bild.width >> 3, bild.height >> 3);
         feld.uniforms.a.value = vorher[0].texture;
@@ -627,11 +631,12 @@
     p.v = p.speed = 22;
     B.fahrt = `${von}>${nach}`;
   };
+  const SCHAERFEN = [0.88, 1, 1.12, 1.25]; // Bildpunkte je Punkt der Seite (Option schaerfe)
   const fahre = async (von, nach, ab, bis, o) => {
     const { M } = B;
     const [ob, fa, ka] = B.pruefer;
     const p = M.game.player;
-    const { takt = 16.7, dt = 1 / 60, karten: jedes = 0, luft = 1, ziele = 0, ohneOben, ohneFarbe, nurOben } = o;
+    const { takt = 16.7, dt = 1 / 60, karten: jedes = 0, luft = 1, ziele = 0, schaerfe = 0, ohneOben, ohneFarbe, nurOben } = o;
     B.hin(von, nach, ab, o);
     for (const x of B.pruefer) x.neu();
     let steht = 0;
@@ -642,6 +647,7 @@
       B.vor?.(q);
       if (M.paused) M.resume(); // (ein Klick neben die Seite hält das Spiel an)
       if (ziele && q % ziele === ziele - 1) M.xxl.target(M.orte[Math.floor(B.w.Math.random() * M.orte.length)].name);
+      if (schaerfe && q % schaerfe === schaerfe - 1) B.dichte = SCHAERFEN[Math.floor(B.w.Math.random() * SCHAERFEN.length)];
       ka.vor();
       const R = M.renderer;
       const { render } = R;
