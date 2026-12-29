@@ -28,7 +28,7 @@
 //   Autobahn reichen, liegt der Streifen hinter der Planke gegenüber im Schatten, und jeder ihrer Pfosten galt als Strich
 //   (0,065 %, davon 0,009 % auf einer Fläche).
 // Gegenproben im Lauf: dieselbe Stelle mit einer einzigen Abfrage je Bildpunkt und mit Pfosten, die Schatten werfen.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oeffne, alsPng } from './lib/spielseite.mjs';
 import { rundfahrt, ZIELE } from './lib/rundfahrt.mjs';
@@ -407,6 +407,43 @@ try {
       window.__flimmerGegen = null;
     });
   }
+  // Gegenprobe für den Bildvergleich am Gerät. 17 × 19 lässt rechts eine Spalte
+  // und oben drei Zeilen übrig. WebGL zählt von unten, der Fundkasten von oben.
+  await s.page.addScriptTag({ content: readFileSync(new URL('./aufblitzen-geraet.js', import.meta.url), 'utf8') });
+  const rand = await s.ev(() => {
+    const T = __MA.THREE;
+    const B = window.__blitz;
+    const renderer = new T.WebGLRenderer();
+    const scene = new T.Scene();
+    const camera = new T.Camera();
+    const bild = B.farbprobe({ THREE: T, renderer, scene, camera }, window);
+    const ziel = new T.WebGLRenderTarget(17, 19);
+    const funde = [];
+    B.fund = ({ z, bb }) => funde.push([z, ...bb]);
+    try {
+      renderer.setRenderTarget(ziel);
+      renderer.render(scene, camera);
+      bild.merken();
+      bild.paar(0); // zweimal schwarz
+      for (const [x, y, h] of [[16, 16, 3], [0, 0, 1]]) {
+        renderer.setRenderTarget(ziel);
+        renderer.setClearColor(0, 1);
+        renderer.clear();
+        renderer.setScissor(x, y, 1, h);
+        renderer.setScissorTest(true);
+        renderer.setClearColor(0xffffff, 1);
+        renderer.clear();
+        renderer.setScissorTest(false);
+        bild.paar(0);
+      }
+    } finally {
+      ziel.dispose();
+      renderer.dispose();
+    }
+    return funde;
+  });
+  ok(JSON.stringify(rand) === '[[3,16,0,17,3],[1,0,11,8,19]]', `Bildvergleich am Gerät, Fundstellen am Rand: ${JSON.stringify(rand)}`);
+
   for (const f of s.fehler) ok(false, f);
 } finally {
   await s.zu();
