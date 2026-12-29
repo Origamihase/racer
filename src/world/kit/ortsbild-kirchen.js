@@ -416,7 +416,8 @@ export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
   const blenden = (y, w, h) => {
     if (!lod) for (const [k, f] of [[-2, 0.3], [-1, 0.55], [0, 0.8], [1, 0.55], [2, 0.3]]) F.extrude(arch(k * w * 0.13, w * 0.1, y, h * f, 5), 0.014, 0.02, mix(rot, loch, 0.45), { caps: 'f', sides: false });
   };
-  const lisenen = (h, ...xs) => { for (const x of xs) F.box(x, 0, 0.05, 0.5, h, 0.14, band, { skip: 'bk' }); };
+  // (sie beginnen genau auf der Wand: An den Ecken läge ihre Seite sonst in der Ebene der Seitenwand)
+  const lisenen = (h, ...xs) => { for (const x of xs) F.box(x, 0, 0.06, 0.5, h, 0.12, band, { skip: 'bk' }); };
 
   // Langhaus: zwölf Fenster oben, zwölf unten
   const [x0, x1] = [-5, 14.6];
@@ -484,7 +485,7 @@ export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
     if (s < 0) return;
     F.box(0, 0, 0.08, 7.1, 0.7, 0.16, gelb, { skip: 'bk' });
     F.box(0, 6.4, 0.07, 7, 0.26, 0.14, sims);
-    for (const x of [-3.25, 3.25]) F.box(x, 0, 0.05, 0.5, 10.75, 0.14, gelb, { skip: 'bk' });
+    for (const x of [-3.25, 3.25]) F.box(x, 0, 0.06, 0.5, 10.75, 0.12, gelb, { skip: 'bk' });
     galerie(7, 10.95);
     fenster(0, 7.4, 0.9, 2.2, 0.26);
     boegen(0, 13, 3, 1.5, 1);
@@ -492,7 +493,7 @@ export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
   b.at(xw + 3.5, 0, z, Math.PI / 2, () => {
     F.box(0, 0, 0.08, 15.3, 0.7, 0.16, gelb, { skip: 'bk' });
     F.box(0, 6.4, 0.07, 15.2, 0.26, 0.14, sims);
-    for (const x of [-7.35, -3.3, 3.3, 7.35]) F.box(x, 0, 0.09, 0.5, 10.75, 0.22, gelb, { skip: 'bk' });
+    for (const x of [-7.35, -3.3, 3.3, 7.35]) F.box(x, 0, 0.1, 0.5, 10.75, 0.2, gelb, { skip: 'bk' });
     galerie(15.2, 10.95);
     // Giebel in der Mitte mit seinem Dach bis zum First
     b.gable(0, 12.4, -1.7, 6.8, 3.4, 4.4, kupfer, { axis: 'z', vordergiebel: gelb, og: 0.1, oe: 0.2 });
