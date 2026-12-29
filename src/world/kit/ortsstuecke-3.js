@@ -503,11 +503,10 @@ function vierupdate({ F, L, lod }) {
   L.box(0, 1.42, 0.062, 0.82, 0.28, 0.01, PAL.signBlue, schein);
   L.box(0, 1.47, 0.07, 0.68, 0.075, 0.01, weiss, schein);
   L.box(-0.115, 1.482, 0.078, 0.43, 0.05, 0.01, gruen, schein);
-  const n = lod ? 5 : 8;
-  for (let i = 0; i < n; i++) {
-    const w = (i / n) * Math.PI * 2;
-    L.ball(Math.cos(w) * 0.058, 1.625 + Math.sin(w) * 0.05, 0.07, 0.007 + (i / n) * 0.007, weiss, { ...klein, ...schein });
-  }
+  // der Kringel daneben dreht sich auch nicht mehr weiter: ein offener Dreiviertelkreis
+  const n = lod ? 4 : 12;
+  const kringel = (i) => [Math.cos(0.9 + (i / n) * 4.7) * 0.052, 1.625 + Math.sin(0.9 + (i / n) * 4.7) * 0.047, 0.074];
+  for (let i = 0; i < n; i++) L.rod(kringel(i), kringel(i + 1), 0.005 + (i / n) * 0.007, weiss, { seg: 5, caps: true, ...schein });
   // noch nicht eingeworfene Steine
   for (const [x, z, c, h] of [[-0.3, 0.3, rot, 3], [0.12, 0.34, PAL.signYellow, 4], [0.36, 0.26, rot, 1]]) {
     for (let k = 0; k < h; k++) F.cyl(x + (k % 2) * 0.012, k * 0.036, z, 0.085, 0.085, 0.034, c, { seg: lod ? 7 : 12 });
