@@ -1011,7 +1011,7 @@ function regalversteck({ F, L, lod }) {
   // Kartons, mal sauber, mal schief
   const karton = (x, y, z, w, h, d, dreh, farbe = PAL.wood) => F.bau.xf([x, y, z], [0, dreh, 0], 1, () => {
     F.rbox(0, 0, 0, w, h, d, 0.012, farbe);
-    F.rbox(0, h * 0.42, 0, w * 0.2, h * 0.585, d + 0.008, 0.004, PAL.haze);
+    F.box(0, h * 0.42, 0, w * 0.2, h * 0.585, d + 0.008, PAL.haze);
     if (!lod) F.box(w * 0.28, h * 0.12, d / 2 + 0.001, w * 0.26, h * 0.2, 0.008, weiss);
   });
   karton(-0.52, 0.105, -0.08, 0.42, 0.34, 0.36, 0.06);
@@ -1155,7 +1155,7 @@ function dinofarbe(b) {
       for (const s of [-1, 1]) {
         F.ball(s * 0.2, 0.2, 0.02, 0.15, s > 0 ? g : rot, { ws: lod ? 6 : 14, hs: lod ? 4 : 8, fest: true, sy: 1.25 });
         F.ball(s * 0.21, 0.055, 0.1, 0.106, s > 0 ? g : rot, { ws: lod ? 6 : 12, hs: lod ? 3 : 7, fest: true, sy: 0.52, sz: 1.35 });
-        if (!lod) for (const k of [-1, 0, 1]) F.ball(s * 0.21 + k * 0.05, 0.035, 0.235, 0.022, weiss, { ws: 6, hs: 4, fest: true });
+        if (!lod) for (const k of [-1, 0, 1]) F.ball(s * 0.21 + k * 0.05, 0.035, 0.235, 0.022, weiss, { ws: 6, hs: 3, fest: true });
         // die berühmten kurzen Arme
         rohr(F, [[s * 0.24, 0.6, 0.12], [s * 0.27, 0.54, 0.24], [s * 0.2, 0.55, 0.31]], 0.04, s > 0 ? g : rot, 7, 3);
         F.ball(s * 0.19, 0.555, 0.325, 0.042, s > 0 ? g : rot, rund);
@@ -1190,8 +1190,8 @@ function dinofarbe(b) {
   }, FIGUR);
   // Farbeimer und Rolle
   const [ex, ez] = [0.6, 0.32];
-  F.lathe(ex, 0, ez, [[0.13, 0], [0.145, 0.01], [0.15, 0.26], [0.158, 0.26], [0.158, 0.285], [0.146, 0.285], [0.138, 0.18]], chrom, { seg: lod ? 9 : 22, top: false, bottom: true });
-  F.lathe(ex, 0.235, ez, [[0.147, 0], [0.05, 0.004]], rot, { seg: lod ? 9 : 22 });
+  F.lathe(ex, 0, ez, [[0.13, 0], [0.145, 0.01], [0.15, 0.26], [0.158, 0.26], [0.158, 0.285], [0.146, 0.285], [0.138, 0.18]], chrom, { seg: lod ? 9 : 18, top: false, bottom: true });
+  F.lathe(ex, 0.235, ez, [[0.147, 0], [0.05, 0.004]], rot, { seg: lod ? 9 : 18 });
   for (const w of lod ? [0.2] : [0.2, 0.75, -0.45]) rohr(F, [[ex + Math.sin(w) * 0.15, 0.285, ez + Math.cos(w) * 0.15], [ex + Math.sin(w) * 0.166, 0.24, ez + Math.cos(w) * 0.166], [ex + Math.sin(w) * 0.163, 0.17 - w * 0.06, ez + Math.cos(w) * 0.163]], 0.018, rot, 5, 2);
   rohr(F, [[ex - 0.155, 0.26, ez], [ex - 0.17, 0.4, ez - 0.03], [ex, 0.47, ez - 0.05], [ex + 0.17, 0.4, ez - 0.03], [ex + 0.155, 0.26, ez]], 0.008, chrom, 5, 3);
   F.lathe(0.36, 0, 0.5, [[0.13, 0], [0.12, 0.006]], rot, { seg: lod ? 8 : 18, sz: 0.6 });

@@ -478,6 +478,7 @@ function nullschatz(b) {
       for (let i = 0; i < bogen; i++) {
         const [[y0, z0], [y1, z1]] = [p(i), p(i + 1)];
         vier(F, [-w / 2, y0, -z0], [w / 2, y0, -z0], [w / 2, y1, -z1], [-w / 2, y1, -z1], i % 2 ? eiche : PAL.door[3]);
+        for (const s of [-1, 1]) F.tri([(s * w) / 2, 0.29, 0], [(s * w) / 2, y0, -z0], [(s * w) / 2, y1, -z1], eiche, { beide: true });
         for (const x of [-0.4, 0, 0.4]) vier(F, [x - 0.045, y0, -z0 - 0.012], [x + 0.045, y0, -z0 - 0.012], [x + 0.045, y1, -z1 - 0.012], [x - 0.045, y1, -z1 - 0.012], PAL.darkMetal);
       }
       F.rbox(0, 0, 0.0, w, 0.58, 0.03, 0.01, eiche);
@@ -492,7 +493,7 @@ function nullschatz(b) {
       const t = i / zahl;
       const v = i * 2.399;
       b.xf([Math.cos(v) * 0.27 * (1 - t * 0.6), h + 0.03 + t * 0.17, Math.sin(v) * 0.13 * (1 - t * 0.5)], [-Math.PI / 2 + 0.35 * Math.sin(i * 1.9), 0.3 * Math.sin(i * 1.3), i * 1.1], 0.62, () => {
-        F.rbox(0, -0.15, 0, 0.6, 0.3, 0.016, 0.012, [PAL.wall[4], PAL.wall[3], PAL.wall[5]][i % 3]);
+        F.rbox(0, -0.15, 0, 0.6, 0.3, 0.016, 0.012, [PAL.wall[4], PAL.wall[3], PAL.wall[5]][i % 3], { bottom: true });
         if (!lod) F.ball(0, 0, 0.004, 0.09, PAL.patina, { ws: 8, hs: 2, fest: true, sz: 0.12 });
       });
     }

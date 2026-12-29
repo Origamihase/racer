@@ -323,7 +323,7 @@ function falscherbart(b) {
       F.ball(s * 0.2, 0.79, 0, 0.095, fell, { ...stoff(lod, 12), sz: 0.65 });
       F.ball(s * 0.2, 0.79, 0.04, 0.06, hell, { ...rund, sz: 0.5 });
       // Arme in der Luft: Überraschung!
-      rohr(F, [[s * 0.22, 0.22, 0.04], [s * 0.38, 0.3, 0.1], [s * 0.45, 0.46, 0.12]], (t) => 0.085 - 0.01 * t, fell, lod ? 6 : 10, 3);
+      rohr(F, [[s * 0.22, 0.22, 0.04], [s * 0.38, 0.3, 0.1], [s * 0.45, 0.46, 0.12]], (t) => 0.085 - 0.01 * t, fell, lod ? 6 : 9, 3);
       F.ball(s * 0.455, 0.48, 0.125, 0.088, fell, stoff(lod, 12));
       F.ball(s * 0.455, 0.485, 0.19, 0.045, hell, { ...rund, sz: 0.4 });
     }
@@ -342,7 +342,7 @@ function falscherbart(b) {
     for (const s of [-1, 1]) rohr(F, [[s * 0.15 + 0.05, 0.46 - s * 0.03, 0.2], [s * 0.235, 0.54, 0.12], [s * 0.255, 0.66, 0.02]], 0.007, weiss, 4, 3);
   }), FIGUR);
   // Luftschlangen
-  if (!lod) for (const [x, z, c, k] of [[-0.3, 0.46, senf, 1], [0.34, 0.5, gruen, -1]]) rohr(F, Array.from({ length: 15 }, (_, i) => [x + k * (i - 7) * 0.02, 0.03 + 0.02 * Math.cos(i * 1.4), z + 0.03 * Math.sin(i * 1.4)]), 0.008, c, 4, 1);
+  if (!lod) for (const [x, z, c, k] of [[-0.3, 0.46, senf, 1], [0.34, 0.5, gruen, -1]]) rohr(F, Array.from({ length: 13 }, (_, i) => [x + k * (i - 6) * 0.02, 0.03 + 0.02 * Math.cos(i * 1.4), z + 0.03 * Math.sin(i * 1.4)]), 0.008, c, 4, 1);
   return { w: 1.72, d: 1.18, h: 1.45, fleck: [1.4, 0.9] };
 }
 
