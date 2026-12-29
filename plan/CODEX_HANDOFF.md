@@ -192,6 +192,16 @@ Die erweiterte Prüfung `bakenabstand` meldete auf 9bae117c beim selbständigen 
 - [#591](https://github.com/Origamihase/racer/pull/591) enthält die Aussprache von „Tieflader“, Namen und Jahreszahlen. Mit der neuen Lautschrift bestehen auch die 47 gezielten Prüfungen der Berichtigung vor einer Ausfahrt. Die Sprechzeiten in diesen Messungen sind Schätzungen. Die Windows-Stimme selbst hat Claude gemessen. Nach meinem Hinweis auf „unser 1103. Stream“ hat Claude auch die Ordnungszahlen und zwei verzierte Namen im selben Satz korrigiert. Alle 267 betroffenen Begrüßungen und alle 800 Jahreszahlen am Satzende zwischen 1100 und 1899 bestehen die Gegenprobe.
 - Der strengere Grenzwert im Verkehrslabor und der [Fahrversuch mit dem ausscherenden Lkw](https://github.com/Origamihase/racer/issues/541#issuecomment-8155326590) bleiben getrennt von diesem Lauf.
 
+## Häuser vor der Brunneninsel und Mansardengiebel (#532)
+
+Beim Blick aus BrunnenTV auf die erste Häuserzeile vor der Insel fehlten unter anderem in Karlsruhe und Weimar Seitenfenster.
+Die Wahl der Fassade erfolgt jetzt nach den Sichtlücken. So bleiben in Düsseldorf und Innsbruck die Fenster auf der anderen Seite bestehen.
+An Mansarddächern folgen die senkrechten Giebelflächen dem Material der Wände. Die geneigten Flächen behalten ihren Dachbelag.
+
+`haeuser` prüft die Hausseiten in 427 Orten mit der Ladeposition aus der echten Fahrt und vergleicht die beiden Detailstufen.
+Die Mansardenprobe enthält beide Buchhandlungen sowie zwei Großstadthäuser mit einfachem und geknicktem Dachprofil.
+Bei Änderungen am Ablauf auch aus der Brunnenkamera zurück auf die Häuser vor dem Platz schauen.
+
 ## Lauf 52 · Winter in den Bergen und auf den Dächern
 
 [Aufteilung](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Vier Bildpaare aus dem Cockpit](https://github.com/Origamihase/racer/tree/42b15d1a7e7567223f02b635a958b85622a9e376/bergschnee)
