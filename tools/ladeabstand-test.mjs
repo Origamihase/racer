@@ -10,7 +10,7 @@ import { findPlace } from '../src/map/graph.js';
 import { setSceneContext } from '../src/scenes/context.js';
 import { stopBegin, stopPlace, stopRun, stopTick } from '../src/scenes/stop.js';
 import { mulberry32 } from '../src/util.js';
-import { BUCHT, STOP, stopPlan } from '../src/world/xxl/charge.js';
+import { BUCHT, STOP, ladeGrenze, stopPlan } from '../src/world/xxl/charge.js';
 import { UnsereStrasse } from '../src/world/xxl/mitverkehr.js';
 import { Arrival, autoTarget } from '../src/world/xxl/plan.js';
 
@@ -35,8 +35,8 @@ setSceneContext(m);
 const kasten = (p, x, s, yaw) => new OBB(new Vector3(x, 0, s), new Vector3(p.w / 2, 1, p.len / 2),
   new Matrix3().setFromMatrix4(new Matrix4().makeRotationY(yaw)));
 let bilder = 0;
-function fahrt(view, kind, hz, versatz, eng = false) {
-  const name = [view, kind, hz, versatz, eng, BUCHT.zwang].join('/');
+function fahrt(view, kind, hz, versatz, eng = false, front = null) {
+  const name = [view, kind, hz, versatz, eng, front, BUCHT.zwang].join('/');
   const dt = 1 / hz;
   const { P, tr, auto, env } = buehne();
   const arrival = new Arrival();
@@ -45,16 +45,17 @@ function fahrt(view, kind, hz, versatz, eng = false) {
   tr.strasse = new UnsereStrasse({ trip, shear, arrival, towns: { items: new Map() } });
   const halt = sec.s0 + sec.postAt.halt + (versatz ?? 0);
   const v = 20 / 3.6;
-  const los = eng ? halt : halt - 50;
+  const steht = eng || front !== null;
+  const los = steht ? halt : halt - 50;
   let t = 0, zeit = 0;
   Object.assign(m, { view, traffic: tr, game: { player: P, akku: { sceneT: () => zeit } } });
   const wagen = (d, art) => {
-    const c = auto(los - d, 4, eng ? 0 : 20, { kind: art, wunsch: 85 });
+    const c = auto(los - d, 4, steht ? 0 : 20, { kind: art, wunsch: 85 });
     c.x = tr.wegSpur(c.s);
     tr.hinaus(c);
     return c;
   };
-  const folger = wagen(eng ? 6.6 : 25, kind);
+  const folger = wagen(eng && front === null ? 6.6 : 25, kind);
   const letzter = wagen(80, 'lkw');
   function fahre(s, tempo, x = 9) {
     Object.assign(P, { x, s, speed: tempo, v: tempo });
@@ -77,18 +78,26 @@ function fahrt(view, kind, hz, versatz, eng = false) {
     }
     return;
   }
-  if (!eng) {
+  if (!steht) {
     const bremse = halt - v * v / 5;
     for (let s = los; s < bremse; s += v * dt) fahre(s, v);
     for (let rest = v / 2.5; rest > 0; rest -= dt) fahre(halt - 1.25 * rest ** 2, rest * 2.5);
   }
   for (let i = 0; i < hz; i++) fahre(halt, 0);
   const plan = stopPlan(sec, P.s, P.x);
+  if (front !== null) {
+    // Beim Start der Szene steht die Front über der hintersten Stelle des Bogens. Weiter
+    // links kann trotzdem Platz sein. Im Linksverkehr schwenkt der Tesla in die Nachbarbucht.
+    folger.s = sec.s0 + ladeGrenze(plan.u, plan.links, P) + front - folger.len / 2;
+    folger.x = tr.wegSpur(folger.s);
+    folger.speed = 0;
+  }
   const ort = arrival.charge({ section: sec, s: P.s, x: P.x, stop: -1, post: -1 }, 0);
   assert(ort && ort.sec === sec, name + ' keine Ladesäule');
   m.game.charging = { ...ort, plan };
   stopBegin(m.game.charging);
   assert.equal(stopRun.inside, view === 'cockpit', name + ' alte Kamera im ersten Bild');
+  if (front !== null) assert.equal(!!stopRun.hindernisse, !plan.creep && eng, name + ' falscher Schnitt vor R');
   let entfernt = false, zuletztSichtbar = 0;
   for (let i = 0; i * dt < plan.end; i++) {
     zeit = i * dt;
@@ -98,6 +107,7 @@ function fahrt(view, kind, hz, versatz, eng = false) {
       stopTick();
     }
     stopPlace(dt);
+    if (zeit >= plan.c + 0.4 && zeit < plan.d0 - 0.25) assert.equal(m.fxState.fade, 0, name + ' Blende dauert zu lang');
     if (!tr.cars.includes(folger) && !entfernt) {
       assert(eng && zeit < plan.c + STOP.shift && m.fxState.fade === 1, name + ' sichtbarer Wagen entfernt');
       entfernt = true;
@@ -128,6 +138,10 @@ try {
     for (const view of ['cockpit', 'drone']) for (const [kind, hz] of [['kombi', 30], ['lkw', 15]]) {
       for (const versatz of [null, -20, 0, 5]) fahrt(view, kind, hz, versatz);
       fahrt(view, 'kombi', hz, 0, true);
+      for (const plus of [-1, 5]) {
+        fahrt(view, kind, hz, plus, false, kind === 'kombi' ? 1 : 0.5);
+        fahrt(view, kind, hz, plus, true, 3.5);
+      }
     }
   }
 } finally {

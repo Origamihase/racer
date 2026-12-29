@@ -90,8 +90,7 @@ export function stopBegin(c) {
   m.traffic.strasse.ladeHalt = bis;
   // Nur bei versperrtem Rückweg während des Gangwechsels abblenden. Eine leere Liste nach dem
   // Schnitt bedeutet, dass es wieder hell wird. Ohne Schnitt steht hier von Anfang an null.
-  const eng = m.traffic.imRueckweg(m.game.player.s, bis);
-  r.hindernisse = eng.length ? eng : null;
+  r.hindernisse = creep ? null : m.traffic.imRueckweg(m.game.player, c);
   // die Buchse des Wagens in der Bucht im Rahmen der Säule (wie chargePlug): dorthin führt der Stecker
   stopPose(rollPose(c.plan.u, 0, r.q, c.plan.links));
   m.tesla.root.updateWorldMatrix(true, false);
@@ -192,6 +191,8 @@ export function stopTick() {
   if (t >= P.d0) m.popStand.show(r.town.group.popcornStand || null);
   // (an der Säule eines Orts vor dem Haltepunkt angehalten: erst vorrollen, P.creep, dann R)
   const q = t < P.c ? P.creep.pose(t, r.q) : t < P.d0 ? P.dock.pose(t - P.c - STOP.shift, r.q) : rollPose(P.u, clamp(te - SCENE.roll, 0, ROLL_T), r.q, P.links);
+  // Beim Vorrollen kann der Hintermann noch bremsen. Erst mit R den Rückweg beurteilen.
+  if (r.gear === 'D' && t >= P.c && t < P.d0) r.hindernisse = m.traffic.imRueckweg(p, c);
   // Schon beim Ausrollen lassen die anderen Platz. Nur wenn das nicht reichte, gilt für
   // die Hindernisse die Regel der Außenkamera: erst im Schwarz fort, noch vor dem Anrollen.
   if (r.hindernisse?.length && t >= P.c + STOP.shift / 2) {

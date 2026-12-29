@@ -205,9 +205,15 @@ export const dockHalt = (u) => u - CHARGE.bay[0] + CHARGE.off + CHARGE.R + DOCK.
  * Hinterste Stelle des Wagens beim Einschwenken in die Bucht. Die äußere Ecke am Heck
  * beschreibt um den Mittelpunkt des Bogens einen etwas größeren Kreis als die Hinterachse.
  */
-export function ladeGrenze(u, links, p) {
+export function ladeGrenze(u, links, p, rand = null) {
   const radius = Math.hypot(CHARGE.R + p.w / 2, p.len / 2 - CHARGE.rear);
-  return bayU(u, links) + CHARGE.R - radius;
+  const mitte = bayU(u, links) + CHARGE.R;
+  if (rand === null) return mitte - radius;
+  // Steht der Hintermann neben dem Bogen, zählt der Abstand seiner rechten Kante zum
+  // Drehpunkt. Auch die äußere Ecke vorn muss beim Ausschwenken noch 25 cm Luft haben.
+  const vorn = Math.hypot(CHARGE.R + p.w / 2, p.len / 2 + CHARGE.rear) + 0.25;
+  const dx = Math.max(0, Math.min(CHARGE.R, XS - rand));
+  return mitte - Math.min(radius, Math.sqrt(vorn * vorn - dx * dx));
 }
 
 /** Dieselbe Anfahrt und Bremsung für die Ladesäule und die Lücke am Markt. len in Metern der Hinterachse. */

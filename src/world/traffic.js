@@ -26,6 +26,7 @@ import { ROAD } from '../textures.js';
 import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
 import { parkGrenze } from './xxl/parkfahrt.js';
+import { ladeGrenze } from './xxl/charge.js';
 import { clamp, lerp, rand, chance, smoothstep } from '../util.js';
 import { BAU, BAU_LEN, bakenBetween, bauShift, bauShiftRate, bauLeftLogical } from './baustelle-plan.js';
 import { zufall, mitZufall } from '../zufall.js';
@@ -40,6 +41,9 @@ const VERKEHR = zufall('verkehr');
 const BAU_ZUFALL = zufall('fahrzeugbau');
 const WURF = () => VERKEHR.random();
 const KONTAKT = { quer: 0.08, laengs: 0.05 }; // Toleranz der Karosserien in Metern
+
+// Für beide Einparkhilfen: Wo ist die Fahrzeugfront nach einem Bild (15 Hz) und dem Bremsweg?
+const bugBeiHalt = (c) => c.s + c.len / 2 + c.speed / 15 + c.speed ** 2 / (2 * FAHRER.sicher);
 
 // Wunschtempo je Spur (km/h, links → rechts): Damit wird gewürfelt, wer wo beginnt. Danach sucht sich jeder Fahrer
 // seine Spur selbst – wer schneller will, überholt links, wer frei fahren kann, fährt rechts.
@@ -500,8 +504,7 @@ export class Traffic {
   parkwegVersperrt(p, b) {
     return this.cars.some((c) => {
       if (!c.weg || c.s >= p.s) return false;
-      const bug = c.s + c.len / 2 + c.speed / 15 + c.speed ** 2 / (2 * FAHRER.sicher);
-      return bug > parkGrenze(b, p, c.x + c.w / 2 - KONTAKT.quer) + KONTAKT.laengs;
+      return bugBeiHalt(c) > parkGrenze(b, p, c.x + c.w / 2 - KONTAKT.quer) + KONTAKT.laengs;
     });
   }
 
@@ -510,13 +513,14 @@ export class Traffic {
     return this.cars.some((c) => c.weg);
   }
 
-  /**
-   * Hat Mini Adam erst weit hinter der Ladesäule gehalten, steht der Hintermann womöglich schon
-   * im Rückweg. Mit dem Bremsweg bis zum Stand rechnen, dazu ein Bild Reaktionszeit (15 Hz).
-   */
-  imRueckweg(s, bis) {
-    return this.cars.filter((c) => c.weg && c.s < s &&
-      c.s + c.len / 2 + c.speed / 15 + c.speed ** 2 / (2 * FAHRER.sicher) > bis);
+  /** Wer steht beim Einlegen von R im Rückweg zur Säule? Bei schrägen Wagen die ganze Breite freihalten. */
+  imRueckweg(p, { sec, plan }) {
+    const eng = this.cars.filter((c) => {
+      if (!c.weg || c.s >= p.s) return false;
+      const rechts = c.gier === 0 ? c.x + c.w / 2 : null;
+      return bugBeiHalt(c) > sec.s0 + ladeGrenze(plan.u, plan.links, p, rechts);
+    });
+    return eng.length ? eng : null;
   }
 
   /** Wer auf unserer Straße hinter sPlayer fährt und für den fort(c) gilt, ist weg: Dort läuft eine Szene (main/fahrt.js). */
