@@ -494,7 +494,7 @@ function cochem(b) {
       mensch(b, [0, -0.52, 0], PI / 2, 1.42, 'dunkel', { pose: { sit: true, ar: [0.85, -0.3, -0.35], al: [-0.35, -0.35, 0.7] } }, (bb, P) => {
         // der weite Mantel fällt über den Rücken des Pferdes
         bb.F.lathe(0, P.neckY - 0.72, -0.02, [[0.44, 0], [0.33, 0.36], [0.16, 0.7]], grau(140), { seg: 10, a0: PI / 2 + 0.2, a1: PI * 1.5 - 0.2, top: false });
-        bb.F.lathe(0, P.neckY - 0.72, -0.02, [[0.44, 0], [0.33, 0.36], [0.16, 0.7]], grau(120), { seg: 10, a0: PI * 1.5 - 0.2, a1: PI / 2 + 0.2, top: false });
+        bb.F.lathe(0, P.neckY - 0.72, -0.02, [[0.44, 0], [0.33, 0.36], [0.16, 0.7]], grau(120), { seg: 10, facet: true, a0: PI * 1.5 - 0.2, a1: PI / 2 + 0.2, top: false });
         const [x, y, z] = P.hands[0];
         bb.F.rod([x, y, z], [x + 0.34, y - 0.22, z - 0.14], 0.03, grau(210), { r1: 0.012, seg: 4 });
       });
@@ -627,12 +627,13 @@ function weimar(b, pass, rnd) {
       }
     }, 0.4);
     // der kleine Felsen mit der Düse
-    F.ball(0, 0.02, 0, 0.62, PAL.concrete, { ws: 9, hs: 4, sy: 0.62, lat: [0, PI / 2], k: 0.8 });
-    F.ball(0.3, 0.02, 0.2, 0.4, PAL.concrete, { ws: 7, hs: 3, sy: 0.6, lat: [0, PI / 2], k: 0.72 });
-    F.cyl(0, 0.36, 0, 0.1, 0.07, 0.22, IRON, { seg: 8 });
+    F.ball(0, 0.02, 0, 0.42, PAL.concrete, { ws: 9, hs: 4, sy: 0.95, lat: [0, PI / 2], k: 0.8 });
+    F.ball(0.32, 0.02, -0.2, 0.36, PAL.concrete, { ws: 7, hs: 3, sy: 0.7, lat: [0, PI / 2], k: 0.72 });
+    F.ball(-0.36, 0.02, -0.1, 0.28, PAL.concrete, { ws: 7, hs: 3, sy: 0.7, lat: [0, PI / 2], k: 0.76 });
+    F.cyl(0, 0.36, 0, 0.09, 0.06, 0.28, IRON, { seg: 8 });
   });
   b.W.pool(0, wy, 0, 3.38, SURF, { ...o, hit: 1.2, rings: 0.8 });
-  fountainJet(b, 0, 0.58, 0, 5.6, wy, rnd, { r: 0.1, drops: b.lod ? 8 : 70, spread: 0.75 });
+  fountainJet(b, 0, 0.64, 0, 5.6, wy, rnd, { r: 0.1, drops: b.lod ? 8 : 70, spread: 0.75 });
   return [wy, 6.2];
 }
 
@@ -674,7 +675,7 @@ function nizza(b) {
   F.lathe(0, 0, 0, [[0.7, 0.9], [0.7, 1.22], [0.5, 1.34], [0.46, 1.62], [0.58, 1.72], [0.58, 1.82]], STONE, { seg: 8, facet: true, ks: [0.8, 0.95, 1, 1, 1, 1.05] });
   figureAt(b, 0, 1.82, 0, 0, 2.9);
   // die Wasserstrahlen gehen als Fächer nach außen
-  kreis(b.lod ? 8 : 20, 1.36, (x, z, a) => faden(b, [x, 1.1, z], [sin(a) * 1.05, 2.3, cos(a) * 1.05], wy, 0.026));
+  kreis(b.lod ? 8 : 20, 1.51, (x, z, a) => faden(b, [x, 1.13, z], [sin(a) * 0.9, 2.3, cos(a) * 0.9], wy, 0.026));
   const paar = (i) => {
     if (i === 0) {
       ross(b, 0.5);
@@ -702,43 +703,47 @@ function turin(b) {
   const { F } = b;
   const wy = 0.52;
   kessel(b, [[3.95, 0.09], [3.95, 0.22], [3.84, 0.28], [3.84, 0.56], [3.96, 0.62], [3.96, 0.7]], 0.34, wy, { sz: 0.66, z: 0.75 });
-  // Rückwand mit den beiden halbrunden Schalen und ihren Masken
-  F.box(0, 0.12, -1.3, 3.2, 1.72, 0.5, STONE, { k: 0.9 });
-  F.box(0, 1.84, -1.3, 3.36, 0.12, 0.62, STONE, { bottom: true });
-  const halb = (r, y, k) => {
-    F.lathe(0, 0, -1.06, [[r * 0.5, 0.2], [r * 0.6, y - 0.42], [r * 0.96, y - 0.14], [r, y], [r - 0.14, y], [r - 0.2, y - 0.2], [0.02, y - 0.21]], STONE, { seg: b.lod ? 10 : 24, a0: -PI / 2, a1: PI / 2, bottom: true, top: false, ks: [0.7 * k, 0.8 * k, 0.94 * k, 1, 1.05, 0.85, 0.8] });
-    const n = 12;
-    const e = [[0, -1.06, r]];
-    for (let i = 0; i <= n; i++) e.push([sin(-PI / 2 + (i * PI) / n) * (r - 0.15), -1.06 + cos(-PI / 2 + (i * PI) / n) * (r - 0.15), 0]);
-    b.W.poolNetz(0, y - 0.06, 0, e, Array.from({ length: n }, (_, i) => [0, i + 1, i + 2]).flat(), r, SURF, { hit: r * 0.6, rings: 0.6 });
-  };
-  halb(1.5, 1.02, 1);
-  halb(0.82, 1.56, 1);
-  for (const a of b.lod ? [0] : [-0.95, 0, 0.95]) {
-    b.at(sin(a) * 1.4, 0, -1.06 + cos(a) * 1.4, a, () => maske(b, 0, 0.84, 0, 0.8, STONE));
-    maul(b, [sin(a) * 1.55, 0.82, -1.06 + cos(a) * 1.55], a, 0.55, wy, 0.028);
-  }
-  for (let i = 0; i < (b.lod ? 3 : 7); i++) {
-    const a = -1.2 + i * (b.lod ? 1.2 : 0.4);
-    faden(b, [sin(a) * 0.8, 1.57, -1.06 + cos(a) * 0.8], [sin(a) * 0.3, 0.05, cos(a) * 0.3], 0.96, 0.032);
-  }
+  b.at(0, 0, -0.45, 0, () => {
+    // Rückwand mit den beiden halbrunden Schalen und ihren Masken
+    F.box(0, 0.12, -1.3, 3.2, 1.72, 0.5, STONE, { k: 0.9 });
+    F.box(0, 1.84, -1.3, 3.36, 0.12, 0.62, STONE, { bottom: true });
+    const halb = (r, y, k) => {
+      F.lathe(0, 0, -1.06, [[r * 0.5, 0.2], [r * 0.6, y - 0.42], [r * 0.96, y - 0.14], [r, y], [r - 0.14, y], [r - 0.2, y - 0.2], [0.02, y - 0.21]], STONE, { seg: b.lod ? 10 : 24, a0: -PI / 2, a1: PI / 2, bottom: true, top: false, ks: [0.7 * k, 0.8 * k, 0.94 * k, 1, 1.05, 0.85, 0.8] });
+      const n = 12;
+      const e = [[0, -1.06, r]];
+      for (let i = 0; i <= n; i++) e.push([sin(-PI / 2 + (i * PI) / n) * (r - 0.15), -1.06 + cos(-PI / 2 + (i * PI) / n) * (r - 0.15), 0]);
+      b.W.poolNetz(0, y - 0.06, 0, e, Array.from({ length: n }, (_, i) => [0, i + 1, i + 2]).flat(), r, SURF, { hit: r * 0.6, rings: 0.6 });
+    };
+    halb(1.5, 1.02, 1);
+    halb(0.82, 1.56, 1);
+    for (const a of b.lod ? [0] : [-0.95, 0, 0.95]) {
+      b.at(sin(a) * 1.4, 0, -1.06 + cos(a) * 1.4, a, () => maske(b, 0, 0.84, 0, 0.8, STONE));
+      maul(b, [sin(a) * 1.55, 0.82, -1.06 + cos(a) * 1.55], a, 0.55, wy, 0.028);
+    }
+    for (let i = 0; i < (b.lod ? 3 : 7); i++) {
+      const a = -1.2 + i * (b.lod ? 1.2 : 0.4);
+      faden(b, [sin(a) * 0.8, 1.57, -1.06 + cos(a) * 0.8], [sin(a) * 0.3, 0.05, cos(a) * 0.3], 0.96, 0.032);
+    }
+    for (const k of [-1, 1]) {
+      // hoher Granitsockel mit dem Riesen, der auf einem Felsen lagert
+      F.box(k * 2.05, 0.12, -1.05, 1.36, 0.62, 1.4, STONE, { k: 0.84 });
+      F.frust(k * 2.05, 0.74, -1.05, 1.16, 1.2, 1.06, 1.1, 1.3, STONE);
+      F.box(k * 2.05, 2.04, -1.05, 1.34, 0.16, 1.36, STONE, { bottom: true });
+      if (!b.lod) F.box(k * 2.05, 0.98, -0.47, 0.72, 0.78, 0.06, STONE, { k: 1.08, bottom: true });
+      erz(b, 'dunkel', () => fels(b, k * 2.12, 2.18, -1.1, 0.62, 0.72, grau(115)));
+      mensch(b, [k * 2.0, 2.3, -1.04], -k * 0.95, 1.95, 'dunkel', {
+        hair: { style: 'short', col: HAAR }, pose: k < 0 ? { sit: true, ar: [0.45, -0.5, 0.74], al: [-0.35, -0.4, 0.84] } : { sit: true, ar: [0.35, -0.4, 0.84], al: [-0.45, -0.5, 0.74] },
+      }, (bb, P) => {
+        bart(bb, P);
+        // der große Krug auf dem Knie
+        bb.xf([0, 0.76, 0.42], [1.75, 0, 0], 1, () => bb.F.lathe(0, 0, 0, [[0.1, -0.24], [0.19, -0.1], [0.17, 0.08], [0.09, 0.2], [0.14, 0.3], [0.1, 0.3], [0.02, 0.26]], grau(205), { seg: 9, bottom: true }));
+      });
+      const a = -k * 0.95;
+      bogen(b, [k * 2.0 + sin(a) * 0.88, 3.08, -1.04 + cos(a) * 0.88], [sin(a) * 0.95, 0.05, cos(a) * 0.95], 0.96, 0.06);
+    }
+  });
+  // vorn an den Seiten sitzen die Frauengruppen auf niedrigen Sockeln
   for (const k of [-1, 1]) {
-    // hoher Granitsockel mit dem Riesen, der auf einem Felsen lagert
-    F.box(k * 2.05, 0.12, -1.05, 1.36, 0.62, 1.4, STONE, { k: 0.84 });
-    F.frust(k * 2.05, 0.74, -1.05, 1.16, 1.2, 1.06, 1.1, 1.3, STONE);
-    F.box(k * 2.05, 2.04, -1.05, 1.34, 0.16, 1.36, STONE, { bottom: true });
-    if (!b.lod) F.box(k * 2.05, 0.98, -0.47, 0.72, 0.78, 0.06, STONE, { k: 1.08, bottom: true });
-    erz(b, 'dunkel', () => fels(b, k * 2.12, 2.18, -1.1, 0.62, 0.72, grau(115)));
-    mensch(b, [k * 2.0, 2.3, -1.04], -k * 0.95, 1.95, 'dunkel', {
-      hair: { style: 'curly', col: HAAR }, pose: k < 0 ? { sit: true, ar: [0.45, -0.5, 0.74], al: [-0.35, -0.4, 0.84] } : { sit: true, ar: [0.35, -0.4, 0.84], al: [-0.45, -0.5, 0.74] },
-    }, (bb, P) => {
-      bart(bb, P);
-      // der große Krug auf dem Knie
-      bb.xf([0, 0.76, 0.42], [1.75, 0, 0], 1, () => bb.F.lathe(0, 0, 0, [[0.1, -0.24], [0.19, -0.1], [0.17, 0.08], [0.09, 0.2], [0.14, 0.3]], grau(205), { seg: 9, bottom: true, top: false }));
-    });
-    const a = -k * 0.95;
-    bogen(b, [k * 2.0 + sin(a) * 0.88, 3.08, -1.04 + cos(a) * 0.88], [sin(a) * 0.95, 0.05, cos(a) * 0.95], 0.96, 0.06);
-    // vorn an den Seiten sitzen die Frauengruppen auf niedrigen Sockeln
     F.box(k * 3.3, 0.12, 0.42, 0.98, 0.98, 1.02, STONE, { k: 0.92 });
     F.box(k * 3.3, 1.1, 0.42, 1.1, 0.12, 1.14, STONE, { bottom: true });
     mensch(b, [k * 3.3, 1.22, 0.38], -k * 0.35, 1.5, 'dunkel', { dress: true, hair: { style: 'bun', col: HAAR }, pose: { ar: [0.55, 0.2, 0.75], al: [-0.6, -0.2, 0.7] } });
@@ -847,18 +852,20 @@ function bayreuth(b) {
   kreis(4, 1.58, (x, z, a, i) => {
     erz(b, 'stein', () => {
       fels(b, x, 0.7, z, 0.62, 0.7, grau(150));
-      b.at(x, 1.36, z, a - PI / 2, () => {
+      b.at(x - sin(a) * [0, 0.24, 0.3, 0][i], 1.36, z - cos(a) * [0, 0.24, 0.3, 0][i], a - PI / 2, () => {
         if (i === 0) stehloewe(b);
         else if (i === 1) stier(b);
         else if (i === 2) ross(b, 0.32);
         else greif(b);
       });
     });
-    const [h, d] = [[2.0, 0.66], [2.04, 0.96], [2.42, 1.08], [2.2, 0.62]][i];
+    const [h, d] = [[2.0, 0.66], [2.02, 0.7], [2.42, 0.78], [2.17, 0.52]][i];
     maul(b, [x + sin(a) * d, h, z + cos(a) * d], a, i === 2 ? 0.3 : 0.55, wy, 0.034);
-    // Begleiter steht hinter dem Tier
-    const w = a + (i === 0 || i === 3 ? 0.75 : -0.75);
-    if (i !== 2) mensch(b, [sin(w) * 1.5, 1.2, cos(w) * 1.5], a, 1.35, 'stein', i === 1 ? { ...mann, dress: true, hair: { style: 'bun', col: HAAR } } : mann);
+    // der Begleiter steht auf seinem eigenen Stein zwischen zwei Tieren
+    if (i === 2) return;
+    const w = a - 0.75;
+    erz(b, 'stein', () => fels(b, sin(w) * 1.5, 0.7, cos(w) * 1.5, 0.44, 0.54, grau(145)));
+    mensch(b, [sin(w) * 1.5, 1.2, cos(w) * 1.5], a, 1.35, 'stein', i === 1 ? { ...mann, dress: true, hair: { style: 'bun', col: HAAR } } : mann);
   }, PI / 4);
   return [wy, 5.7];
 }
@@ -939,25 +946,25 @@ function prien(b) {
 function marseille(b) {
   const { F } = b;
   const wy = 0.6;
-  kessel(b, [[4.0, 0.09], [4.0, 0.24], [3.9, 0.3], [3.9, 0.62], [4.02, 0.68], [4.02, 0.78]], 0.34, wy, { sz: 0.84, z: 0.6 });
+  kessel(b, [[4.0, 0.09], [4.0, 0.24], [3.9, 0.3], [3.9, 0.62], [4.02, 0.68], [4.02, 0.78]], 0.34, wy, { sz: 0.72, z: 0.95 });
   const zc = -1.0;
-  const halb = (r, y0, y1) => {
+  const halb = (r, y0, y1, w) => {
     const n = b.lod ? 9 : 18;
-    roh(b, () => F.lathe(0, 0, zc, [[r + 0.12, y0], [r + 0.04, (y0 + y1) / 2], [r + 0.06, y1 - 0.12]], CITY.sand, { seg: n, facet: true, a0: -PI / 2 - 0.35, a1: PI / 2 + 0.35, top: false, ks: [0.66, 0.8, 0.88] }));
-    F.lathe(0, 0, zc, [[r + 0.02, y1 - 0.14], [r + 0.16, y1 - 0.06], [r + 0.16, y1 + 0.04], [r - 0.02, y1 + 0.04], [r - 0.04, y1 - 0.12], [0.02, y1 - 0.13]], STONE, { seg: n * 2, a0: -PI / 2 - 0.35, a1: PI / 2 + 0.35, top: false, bottom: true, ks: [0.8, 0.95, 1, 1.05, 0.85, 0.8] });
+    roh(b, () => F.lathe(0, 0, zc, [[r + 0.12, y0], [r + 0.04, (y0 + y1) / 2], [r + 0.06, y1 - 0.12]], CITY.sand, { seg: n, facet: true, a0: -PI / 2 - w, a1: PI / 2 + w, top: false, ks: [0.66, 0.8, 0.88] }));
+    F.lathe(0, 0, zc, [[r + 0.02, y1 - 0.14], [r + 0.16, y1 - 0.06], [r + 0.16, y1 + 0.04], [r - 0.02, y1 + 0.04], [r - 0.04, y1 - 0.12], [0.02, y1 - 0.13]], STONE, { seg: n * 2, a0: -PI / 2 - w, a1: PI / 2 + w, top: false, bottom: true, ks: [0.8, 0.95, 1, 1.05, 0.85, 0.8] });
     const e = [[0, zc, r]];
     const m = 14;
     for (let i = 0; i <= m; i++) {
-      const a = -PI / 2 - 0.35 + (i * (PI + 0.7)) / m;
+      const a = -PI / 2 - w + (i * (PI + 2 * w)) / m;
       e.push([sin(a) * (r - 0.03), zc + cos(a) * (r - 0.03), 0]);
     }
     b.W.poolNetz(0, y1 - 0.02, 0, e, Array.from({ length: m }, (_, i) => [0, i + 1, i + 2]).flat(), r, SURF, { hit: r * 0.7, rings: 0.8 });
   };
   // Rückwand
-  F.box(0, 0.12, zc - 0.95, 4.2, 1.5, 0.5, STONE, { k: 0.86 });
-  F.box(0, 1.62, zc - 0.95, 2.6, 1.0, 0.5, STONE, { k: 0.92 });
-  halb(2.35, 0.2, 1.34);
-  halb(1.3, 1.2, 2.24);
+  F.box(0, 0.12, zc - 0.97, 4.94, 1.5, 0.54, STONE, { k: 0.86 });
+  F.box(0, 1.62, zc - 0.97, 3.0, 0.94, 0.54, STONE, { k: 0.92 });
+  halb(2.35, 0.2, 1.34, 0.35);
+  halb(1.3, 1.2, 2.24, 0.62);
   const vorhang = (r, y, unten, n) => {
     for (let i = 0; i < n; i++) {
       const a = -1.35 + (2.7 * i) / (n - 1);
