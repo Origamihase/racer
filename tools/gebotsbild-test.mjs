@@ -10,7 +10,7 @@ import { installHud } from './lib/fakedom.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
 import { Trip } from '../src/game/trip.js';
-import { WorldNavi } from '../src/game/navi.js';
+import { WorldNavi, taktFenster } from '../src/game/navi.js';
 
 let fails = 0;
 let checks = 0;
@@ -23,17 +23,21 @@ const ok = (cond, msg) => {
 
 // --- 1. Die Rechnung ---------------------------------------------------------------------------------------------------
 const DT = 1 / 30;
-/** Ein Stream mit dem Keim seed: seine Gebote [Zeit, Ziel, Betrag] und was in ihren Bildern gerechnet wurde. */
-function stream(seed, sek, vorher) {
+/**
+ * Ein Stream mit dem Keim seed: seine Gebote [Zeit, Ziel, Betrag] und was in ihren Bildern gerechnet wurde. knapp: Vor jedem
+ * Gebot rückt die Uhr der Runde so, dass genau zwischen dem Vorrechnen und dem Gebot die nächste halbe Minute Restzeit beginnt.
+ */
+function stream(seed, sek, vorher, knapp = false) {
   const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
   const { game: g, trip: T } = S;
   const nv = g.navi;
   const gebote = [];
-  const R = { gebote, weit: 0, liste: 0, anders: 0 };
+  const R = { gebote, weit: 0, liste: 0, anders: 0, knapp: 0 };
   const gesehen = new WeakSet();
   let neueWeite = false; // in diesem Bild rechnete distances neu
   let neueListe = false;
   let fenster = false; // das Bild begann im Bieterfenster
+  let budget = 0; // Restzeit, mit der die Liste entstand
   const distances = T.distances;
   T.distances = (road) => {
     const D = distances.call(T, road);
@@ -45,7 +49,10 @@ function stream(seed, sek, vorher) {
   nv.candidates = () => {
     const alt = nv.list;
     const l = candidates.call(nv);
-    if (l !== alt) neueListe = true;
+    if (l !== alt) {
+      neueListe = true;
+      budget = nv.budget;
+    }
     return l;
   };
   const overbid = nv.overbid;
@@ -54,12 +61,14 @@ function stream(seed, sek, vorher) {
       R.weit += neueWeite;
       // (wann das erste Gebot im Bieterfenster kommt, würfelt die Kasse: Seine Liste kann nicht vorher da sein)
       R.liste += neueListe && !fenster;
-      // dieselben Orte wie frisch gerechnet?
-      const { list, listKey } = nv;
+      // dieselben Orte wie frisch gerechnet? (mit der Restzeit von damals: Die Auswahl gilt eine halbe Minute lang, und in der
+      // rutscht auch einmal ein Ort aus dem Takt. Fund der Rüttel-Probe, 29.12.2026: Burghaun, acht Sekunden später)
+      const { list, listKey, budget: jetzt } = nv;
       nv.listKey = '';
+      nv.budget = budget;
       const orte = (l) => l.map((t) => t.place).sort((x, y) => x - y).join();
       if (orte(candidates.call(nv)) !== orte(list)) R.anders++;
-      Object.assign(nv, { list, listKey });
+      Object.assign(nv, { list, listKey, budget: jetzt });
     }
     const t = overbid.apply(nv, a);
     gebote.push([g.t.toFixed(2), t && t.name, nv.bid].join(' '));
@@ -72,6 +81,16 @@ function stream(seed, sek, vorher) {
   }
   for (let i = 0; i < sek / DT && !g.over; i++) {
     neueWeite = neueListe = false;
+    if (knapp && !nv.opening && g.T.bid > 2 * DT && g.T.bid <= 3 * DT) {
+      const stufe = (rest) => Math.round(taktFenster(rest).hi / 30);
+      const rest = g.taktRest();
+      for (let x = 0; x < 31; x += DT / 2) {
+        if (stufe(rest - x - 1.2 * DT) === stufe(rest - x - 2.8 * DT)) continue;
+        g.eco.sinceArrival += x;
+        R.knapp++;
+        break;
+      }
+    }
     fenster = g.auction.phase === 'fenster';
     S.step(DT);
   }
@@ -87,6 +106,11 @@ for (const seed of [2, 7]) {
   ok(mit.anders === 0, `Zufall ${seed}: bei ${mit.anders} Geboten war die Liste eine andere als frisch gerechnet`);
   const ohne = stream(seed, 420, false);
   ok(mit.gebote.join('|') === ohne.gebote.join('|'), `Zufall ${seed}: mit und ohne Vorrechnen andere Gebote:\n${mit.gebote.join(' | ')}\n${ohne.gebote.join(' | ')}`);
+}
+{
+  const R = stream(2, 420, true, true);
+  ok(R.knapp >= 3, `Nur ${R.knapp} Gebote lagen knapp hinter einer halben Minute`);
+  ok(R.liste === 0 && R.weit === 0, `Knapp hinter einer halben Minute stellte das Bild von ${R.liste} Geboten die Liste der Orte auf, bei ${R.weit} rechnete es die Entfernungen neu`);
 }
 
 // Die Grenze der ersten Runde (Fund von Codex an #641): Ein paar Meter weiter kann ein Ort über oder unter OPENING.secs
