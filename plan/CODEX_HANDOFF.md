@@ -115,6 +115,16 @@ Die drei Entwürfe gehören in dieser Reihenfolge zusammen. Die Gassen ändern d
 - [Acht Bildpaare aus Chicago und Barcelona](https://github.com/Origamihase/racer/tree/649949b52fb987fa896ab4d9f96776e316893461/haltestellen). In Chicago ändern sich in der Nahaufnahme nur die 1.325 Bildpunkte beim Schild unter dem H. `steckbrief` liest die Schilder von beiden Seiten in Nah- und Fernform in 101 Orten. `gehende` prüft auch Wartende an den neuen Haltestellen.
 - Vor einem französischen Bushäuschen soll „SAUF BUS“ an derselben Stelle stehen wie vor dem baugleichen Straßenbahnhalt. In `sauf` tauscht eine Gegenprobe nur das Modell aus. Ohne `cityBusStop` in `HALT` ändert sich die Platzierung in 18 von 20 Fällen. Mit dem zusätzlichen Eintrag bleibt es stehen.
 
+## Lauf 56 · Ortsbau und Tiefenpuffer (#635)
+
+Der frühere Prüfstand brauchte bei Rüttel 1 allein schon 845,7 der erlaubten 900 Sekunden.
+Darum läuft die Prüfung ab dem Straßenrand in `ortsbau-stuecke` getrennt von den Wahrzeichen und Häuseransichten.
+Beide stehen in der Aufteilung und in der Startreihenfolge. `npm test -- ortsbau` wählt beide aus.
+Für die Bodenprüfung berechnet `blick` zunächst nur die Höhe des Sehstrahls, den ganzen Vektor erst bei einer möglichen Doppelfläche.
+Bei einer Kamera über dem Boden überspringt es leere Bildpunkte. Kameras auf und unter dem Boden bleiben in der Rechnung.
+In 2.250 direkten Vergleichen waren alle Rückgabewerte gleich, darunter 133 Ansichten mit Flimmern und 1.191 mit offenen Flächen im Kern.
+Grenzwerte, Kameras, Auflösung und Zeitlimit bleiben gleich.
+
 ## Stadtszenen · Kamera beim Bezahlen und bei zweizeiligen Geboten
 
 [#576](https://github.com/Origamihase/racer/issues/576) · [Chicago und schmale Spalten](https://github.com/Origamihase/racer/pull/599#issuecomment-8163195702) · [Hochformat](https://github.com/Origamihase/racer/pull/599#issuecomment-8163575694) · [Chicago vorher und nachher, 640 × 360](https://github.com/Origamihase/racer/tree/2a67157eff9551bfef306962180c0ee5323fc36e/chicago)
