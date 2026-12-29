@@ -22,6 +22,7 @@ import { bethesdaTerrace, monolithOslo } from './ortsbild-terrassen.js';
 import { burghofPrag, stadttorValletta } from './ortsbild-mauern.js';
 import { ferryBuilding, nationalGallery, rathausBerlin } from './ortsbild-metropolen.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
+import { langerMarktDanzig } from './ortsbild-hanse.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
@@ -147,7 +148,8 @@ export function ortsbilder() {
   platz('Corte Belluno', 'Weißer Glockenturm von Cortina', alm(13, 11, gelb), spitz(7, 34, weiss, kupfer), tanne(16));
   platz('Cuxhaven', 'Kugelbake an der Elbmündung', kugelbake, segel(16, weiss));
   platz('Céret', 'Kirschblüte am Pont du Diable', kirsch(11), boegen(1, 17, 11, stein), linde(14));
-  platz('Danzig', 'Krantor an der Mottlau', klinker(rund(9, 19, ziegel, rot)), haus('holz', 11, 19, holz, rot), klinker(rund(9, 19, ziegel, rot)));
+  platz('Danzig', 'Rathaus und Artushof am Langen Markt', langerMarktDanzig);
+  dahinter('Danzig', 'Krantor an der Mottlau', klinker(rund(9, 19, ziegel, rot)), haus('holz', 11, 19, holz, rot), klinker(rund(9, 19, ziegel, rot)));
   platz('Darmstadt', 'Altes Rathaus am Marktplatz', rathausDarmstadt);
   platz('Dassow', 'St. Nikolai neben dem Speicher', haus('speicher', 13, 11, ziegel, schiefer), linde(12), nikolaiDassow);
   platz('Dautphetal', 'Hinterländer Schieferhof', fach(9, 10, grau), land(13, 8, weiss, schiefer), tanne(13));

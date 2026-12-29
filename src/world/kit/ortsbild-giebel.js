@@ -15,10 +15,10 @@ import { kreuzfenster } from './ortsbild-schauseiten.js';
 const TAU = Math.PI * 2;
 
 /** Die rechte Hälfte eines Umrisses von unten nach oben, gespiegelt zum ganzen. */
-const ganz = rand => [...rand, ...rand.filter(([x]) => x > 0).map(([x, y]) => [-x, y]).reverse()];
+export const ganz = rand => [...rand, ...rand.filter(([x]) => x > 0).map(([x, y]) => [-x, y]).reverse()];
 
 /** Der Linienzug pts um weit nach innen versetzt. Innen liegt links von der Laufrichtung, die beiden Enden bleiben auf ihrer Höhe. */
-function versetzt(pts, weit) {
+export function versetzt(pts, weit) {
   const quer = pts.slice(1).map(([x, y], i) => {
     const [dx, dy] = [x - pts[i][0], y - pts[i][1]];
     const l = Math.hypot(dx, dy);
@@ -33,7 +33,7 @@ function versetzt(pts, weit) {
 }
 
 /** Giebelwand mit steinerner Einfassung: rand ist die rechte Hälfte des Umrisses, dick liegt hinter der Wandebene. */
-function giebelwand(b, rand, { dick = 0.6, breit = 0.3, vor = 0.07, wand, stein }) {
+export function giebelwand(b, rand, { dick = 0.6, breit = 0.3, vor = 0.07, wand, stein }) {
   const pts = ganz(rand);
   b.F.extrude(versetzt(pts, breit / 2), -dick, 0, wand);
   b.F.extrude([...pts, ...versetzt(pts, breit).reverse()], -dick - 0.05, vor, stein);

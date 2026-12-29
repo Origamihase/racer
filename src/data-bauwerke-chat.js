@@ -37,6 +37,10 @@ export const BAUWERK_CHAT = {
     'Hier bellen die Hunde mit dem Schwanz! Kommt von den Kirchenglocken, lernte Adam 2017 🔔🐕', // xiTq20NvYaM 31:59
     'Oben auf dem Turm von St. Petri sitzt ein Drache. IceDrache, bist du das? 🐉', // Wiki IceDragon (Sprachstudio)
   ],
+  Danzig: [
+    'Danzig, vom Riesenrad aus 2017: „Das sind doch schöne Häuser.“ Und eins bunter als das andere 😍', // dEbgyKT-xbo 2:40:57, M3eXZ3FXdUs 13:21
+    'Adam 2017 über Danzig: „hier wurde wahnsinnig viel restauriert“. Man sieht es, alles glänzt ✨', // M3eXZ3FXdUs 13:30
+  ],
   Darmstadt: [
     'Marktplatz! 2017 wollte Adam hier „ganz laut schreien, ich habe 1000 Abonnenten“ 📣😂', // Sjnbu_zuts4 1:19:05
     'Standesamt! Adam 2024: „Bin bei jemandem auch schon über das Standesamt reingekommen“ 💍😂', // AtOnP6baL8c 0:32

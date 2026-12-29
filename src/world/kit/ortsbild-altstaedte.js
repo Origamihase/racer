@@ -777,11 +777,12 @@ const GOETEBORG = {
 };
 
 /** Wand mit offenen Bogennischen von y0 bis y1: mitten = x der Nischen, w und h ihre Größe, dick die Tiefe hinter der Wandebene. */
-function nischenwand(b, breit, y0, y1, mitten, w, h, dick, farbe) {
+export function nischenwand(b, breit, y0, y1, mitten, w, h, dick, farbe, spitz = false) {
   const { F, lod } = b;
   const n = lod ? 5 : 12;
   const pts = [[breit / 2, y0], [breit / 2, y1], [-breit / 2, y1], [-breit / 2, y0]];
-  for (const m of mitten) for (let k = -1; k <= n + 1; k++) {
+  if (spitz) for (const m of mitten) pts.push([m - w / 2, y0], ...arch(m, w, y0, h, lod ? 4 : 10, true).slice(2).reverse(), [m + w / 2, y0]);
+  else for (const m of mitten) for (let k = -1; k <= n + 1; k++) {
     const a = (Math.min(n, Math.max(0, k)) / n) * Math.PI;
     pts.push([m - (Math.cos(a) * w) / 2, k < 0 || k > n ? y0 : y0 + h - w / 2 + (Math.sin(a) * w) / 2]);
   }
