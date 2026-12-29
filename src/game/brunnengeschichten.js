@@ -1305,7 +1305,7 @@ export const GESCHICHTEN = {
     mega: ['Grüße vom Kump!', 'Hallo, Kump!'],
     chat: ['Oben blüht es, unten plätschert es'],
     omi: ['Der dicke rote Pfeiler trägt Blumen auf dem Kopf. So einen Sonntagshut hatte ich auch.'],
-    fakt: 'Das Erntefest in Witzenhausen hat schon einmal mit einem Bad im Brunnen begonnen.',
+    fakt: 'Seit 1857 feiert Witzenhausen das Erntedankfest. Später kam die Kesperkirmes dazu.',
   },
   'Wolfsburg': {
     mega: ['Zeig dein Rad, Pfau!', 'Hallo, Pfauenbrunnen!'],
