@@ -20,6 +20,7 @@ import { elisabethenkircheBasel } from './ortsbild-gotik.js';
 import { rathausHamburg } from './ortsbild-renaissance.js';
 import { bethesdaTerrace, monolithOslo } from './ortsbild-terrassen.js';
 import { burghofPrag, stadttorValletta } from './ortsbild-mauern.js';
+import { ferryBuilding, nationalGallery, rathausBerlin } from './ortsbild-metropolen.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
 
@@ -87,6 +88,7 @@ export function ortsbilder() {
   platz('Bayreuth', 'Festspielhaus auf dem Grünen Hügel', giebel(10, 12, ziegel, schiefer), palais(19, 16, ziegel), linde(15));
   platz('Bensheim', 'Fachwerk am Markt unter dem Kirchberg', fach(10, 13, sand, ton), fach(8, 9, weiss, rot), spitz(6, 25, ziegel));
   platz('Berchtesgaden', 'Doppeltürme der Stiftskirche', spitz(6, 29, weiss), lauben(17, 11, weiss), spitz(6, 29, weiss));
+  platz('Berlin', 'Rotes Rathaus hinter dem Neptunbrunnen', rathausBerlin);
   platz('Beverungen', 'Weserburg und Fachwerk', bruchstein(turm('wehr', 10, 18, stein)), fach(10, 10, weiss, ton), linde(10));
   platz('Bielefeld', 'Sparrenburg', bruchstein(zinnen(10, 29)), bruchstein(boegen(3, 19, 9, stein)), bruchstein(zinnen(6, 12)));
   platz('Bilbao', 'Silberne Baukörper am Nervión', halle(13, 12, stahl), speicher('glas', 11, 24, stahl), halle(15, 17, weiss));
@@ -253,6 +255,7 @@ export function ortsbilder() {
   platz('Leipzig', 'Neues Gewandhaus', gewandhausLeipzig);
   platz('Lissabon', 'Nationaltheater am Rossio', theaterLissabon);
   platz('Liverpool', 'Uhrtürme des Royal Liver Building', uhr(8, 32, stein, kupfer), palais(18, 20, stein, grau), uhr(8, 32, stein, kupfer));
+  platz('London', 'National Gallery am Trafalgar Square', nationalGallery);
   platz('Ludwigsburg', 'Barocker Marktplatz mit Arkaden', lauben(13, 11, gelb), zwiebel(7, 24, gelb, schiefer), lauben(13, 11, sand));
   platz('Ludwigshafen', 'Rheinisches Chemiewerk', speicher('tank', 9, 15, stahl), schlot(34, grau), schlot(27, ziegel), werk(16, 11, stahl));
   platz('Lutterberg', 'Fachwerk am Kaufunger Wald', tanne(14), tanne(11), fach(12, 9, weiss, holz));
@@ -335,6 +338,7 @@ export function ortsbilder() {
   platz('Rüdesheim', 'Fachwerk in der Drosselgasse', fach(7, 11, sand), fach(8, 13, weiss, ton), fach(7, 10, gelb, holz), fach(8, 12, rosa));
   platz('Saarbrücken', 'Ludwigskirche', palais(13, 13, stein), turm('haube', 8, 24, sand, schiefer), palais(13, 13, stein));
   platz('Salzburg', 'Dom mit grünen Turmhelmen', zwiebel(7, 28, weiss), palais(16, 16, weiss, kupfer), zwiebel(7, 28, weiss));
+  platz('San Francisco', 'Ferry Building am Embarcadero', ferryBuilding);
   platz('Sankt Tönis', 'Altes Rathaus und Backsteinkirche', klinker(spitz(6, 27, rot)), palais(16, 11, sand, holz));
   platz('Santa Monica', 'Riesenrad am Pazifikpier', rad('riesenrad', 10, ton), palme(16), segel(12, gelb));
   platz('Santo Domingo Este', 'Faro a Colón, das liegende Kreuz aus Beton', haus('flach', 10, 8, mint, ton), faroAColon);

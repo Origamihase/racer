@@ -25,35 +25,6 @@ export function antenna(b, y0, y1, r0, r1, n = 6, cols = [0xf0eee8, 0xd9573e]) {
   b.L.ball(0, y1 + 0.3, 0, Math.max(0.5, r1 * 1.4), 0xff5a4a, { ws: 6, hs: 3 });
 }
 
-landmark('fernsehturmBerlin', { places: ['Berlin'], slot: 'skyline', far: true, title: 'Fernsehturm', strahler: 0 }, (b) => {
-  const { F, G } = b;
-  const near = !b.lod;
-  const seg = near ? 20 : 12;
-  b.xf([0, 0, -30], [0, 0, 0], 0.85, () => {
-    // Pavillon am Fuß: Ring mit gefaltetem Dach (Zacken)
-    prism(F, circle(30, near ? 24 : 12), 0, 6, 0xe7e3da, { smooth: 0.8, top: false });
-    const n = near ? 24 : 12;
-    const P = [];
-    const idx = [];
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * TAU;
-      const a1 = ((i + 1) / n) * TAU;
-      const am = (a0 + a1) / 2;
-      const q = P.length / 3;
-      P.push(Math.cos(a0) * 30, 6, Math.sin(a0) * 30, Math.cos(a1) * 30, 6, Math.sin(a1) * 30, Math.cos(am) * 31, 9, Math.sin(am) * 31, Math.cos(a0) * 14, 7.5, Math.sin(a0) * 14, Math.cos(a1) * 14, 7.5, Math.sin(a1) * 14);
-      idx.push(q, q + 2, q + 1, q, q + 3, q + 2, q + 2, q + 3, q + 4, q + 1, q + 2, q + 4);
-    }
-    F.mesh(P, null, idx, 0xf2efe8);
-    F.lathe(0, 0, 0, [[16, 0], [12, 30], [8.5, 120], [6.2, 196]], CONCRETE, { seg, top: false, g: [0.9, 1.04] });
-    // Kugel: glänzend (Sonnenkreuz), Fensterband unter dem Äquator
-    G.ball(0, 213, 0, 16, 0xc8ccd2, { ws: near ? 24 : 14, hs: near ? 12 : 8 });
-    G.lathe(0, 206, 0, [[15.45, 0], [16.05, 3.4], [16.05, 5.2]], 0x55606e, { seg: near ? 24 : 14, top: false, licht: true });
-    F.lathe(0, 228, 0, [[5.6, 0], [5.2, 24]], CONCRETE, { seg: 12 });
-    antenna(b, 252, 368, 2.4, 0.7, 8);
-  });
-  return { w: 52, d: 60, h: 313 };
-});
-
 landmark('rheinturm', { places: ['Düsseldorf'], slot: 'skyline', far: true, title: 'Rheinturm', strahler: 0 }, (b) => {
   const { F, G, L } = b;
   const near = !b.lod;
@@ -124,7 +95,7 @@ function horse(b, x, col) {
   b.xf([x, 0, 0], [0, -Math.PI / 2, 0], 1, () => b.F.extrude(prof.map(([z, y]) => [z, y]), -0.42, 0.42, col, { crease: 0.6 }));
 }
 
-landmark('brandenburgerTor', { places: ['Berlin'], slot: 'square', title: 'Brandenburger Tor', strahler: 0 }, (b) => {
+landmark('brandenburgerTor', { places: ['Berlin'], slot: 'skyline', title: 'Brandenburger Tor', strahler: 0 }, (b) => {
   const { F } = b;
   const near = !b.lod;
   const stone = 0xe6dcc8;
@@ -170,6 +141,36 @@ landmark('brandenburgerTor', { places: ['Berlin'], slot: 'square', title: 'Brand
     b.at(x, 0, -1.98, 0, () => b.G.rect(0, 0.2, 0, 4, 5.5, 0x8a7d6c));
   }
   return { w: 66, d: 12, h: 28.5 };
+});
+
+// Der Fernsehturm nach dem Tor: So steht das Tor in der vorderen Reihe an der Straße, der Turm ragt dahinter auf.
+landmark('fernsehturmBerlin', { places: ['Berlin'], slot: 'skyline', far: true, title: 'Fernsehturm', strahler: 0 }, (b) => {
+  const { F, G } = b;
+  const near = !b.lod;
+  const seg = near ? 20 : 12;
+  b.xf([0, 0, -30], [0, 0, 0], 0.85, () => {
+    // Pavillon am Fuß: Ring mit gefaltetem Dach (Zacken)
+    prism(F, circle(30, near ? 24 : 12), 0, 6, 0xe7e3da, { smooth: 0.8, top: false });
+    const n = near ? 24 : 12;
+    const P = [];
+    const idx = [];
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * TAU;
+      const a1 = ((i + 1) / n) * TAU;
+      const am = (a0 + a1) / 2;
+      const q = P.length / 3;
+      P.push(Math.cos(a0) * 30, 6, Math.sin(a0) * 30, Math.cos(a1) * 30, 6, Math.sin(a1) * 30, Math.cos(am) * 31, 9, Math.sin(am) * 31, Math.cos(a0) * 14, 7.5, Math.sin(a0) * 14, Math.cos(a1) * 14, 7.5, Math.sin(a1) * 14);
+      idx.push(q, q + 2, q + 1, q, q + 3, q + 2, q + 2, q + 3, q + 4, q + 1, q + 2, q + 4);
+    }
+    F.mesh(P, null, idx, 0xf2efe8);
+    F.lathe(0, 0, 0, [[16, 0], [12, 30], [8.5, 120], [6.2, 196]], CONCRETE, { seg, top: false, g: [0.9, 1.04] });
+    // Kugel: glänzend (Sonnenkreuz), Fensterband unter dem Äquator
+    G.ball(0, 213, 0, 16, 0xc8ccd2, { ws: near ? 24 : 14, hs: near ? 12 : 8 });
+    G.lathe(0, 206, 0, [[15.45, 0], [16.05, 3.4], [16.05, 5.2]], 0x55606e, { seg: near ? 24 : 14, top: false, licht: true });
+    F.lathe(0, 228, 0, [[5.6, 0], [5.2, 24]], CONCRETE, { seg: 12 });
+    antenna(b, 252, 368, 2.4, 0.7, 8);
+  });
+  return { w: 52, d: 60, h: 313 };
 });
 
 // =============================================================================================================
