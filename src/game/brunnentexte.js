@@ -573,8 +573,8 @@ export const ECHT = {
   },
   'Wurzen': {
     mega: ['Ahoi, Ringelnatz!', 'Hallo, Ringelnatz am Markt!'],
-    chat: ['Eine Matrosenmütze für den Dichter'],
-    omi: ['Mit der Mütze und dem gestreiften Hemd könnte er glatt als Kuttel Daddeldu durchgehen.'],
+    chat: ['Die Gesichter tragen alle Matrosenmützen'],
+    omi: ['Rund um den Pfeiler spucken kleine Matrosen Wasser. Seegang gibt es trotzdem keinen.'],
     fakt: 'Wurzen widmete seinen Marktbrunnen 1983 dem hier geborenen Dichter Joachim Ringelnatz.',
   },
   'Wüstenrot': {
@@ -670,7 +670,7 @@ export const ECHT = {
   'Céret': {
     mega: ['Neunmal Wasser, bitte!', 'Hallo, Fontaine des Neuf Jets!'],
     chat: ['Der Löwe hat neun Wasserhähne 🦁'],
-    omi: ['Rund um den Sockel zähle ich neun Strahlen. Der Löwe darüber bleibt trocken.'],
+    omi: ['Aus der Schale fallen neun Strahlen. Der Löwe darüber bleibt trocken.'],
     fakt: 'Der Löwe von Céret wechselte im Lauf der Geschichte sogar seine Blickrichtung.',
   },
   'Dortmund': {
@@ -771,8 +771,8 @@ export const ECHT = {
   },
   'Landsberg am Lech': {
     mega: ['Servus, Landsberg!', 'Hallo, Maria am Hauptplatz!'],
-    chat: ['Die helle Maria auf dem roten Pfeiler'],
-    omi: ['Die Schale ist ganz flach. Auf dem rötlichen Pfeiler hebt sich die helle Maria gut ab.'],
+    chat: ['Maria hoch über den acht Buchten'],
+    omi: ['Acht runde Buchten hat das Becken. Maria steht oben auf einer goldenen Kugel.'],
     fakt: 'Am Landsberger Marienbrunnen ist die Schale von 1701 älter als die Marienfigur von 1782.',
   },
   'Langen': {
@@ -958,7 +958,7 @@ export const ECHT = {
   'Berchtesgaden': {
     mega: ['Grüß Gott, Berchtesgaden!', 'Hallo, bayerischer Löwe!'],
     chat: ['Der Löwe hält das Wappen fest 🦁'],
-    omi: ['Acht Seiten hat das Becken. Der Löwe guckt mir trotzdem genau ins Gesicht.'],
+    omi: ['Fünf Stufen führen hinauf. Der Löwe guckt mir trotzdem genau ins Gesicht.'],
     fakt: 'Vier Rohre versorgen den Marktbrunnen in Berchtesgaden. Das achteckige Becken ist aus Untersberger Marmor.',
   },
   'Funchal': {
@@ -1113,8 +1113,8 @@ export const ECHT = {
   },
   Görlitz: {
     mega: ['Hallo Görlitz!', 'Neptun, grüß den Untermarkt!'],
-    chat: ['Der Wächter am Untermarkt 🔱'],
-    omi: ['Der Dreizack gehört Neptun. Die drei Zinken würde ich gern als Antenne testen.'],
+    chat: ['Diese Riesengesichter 😮'],
+    omi: ['Vier riesige Gesichter spucken Wasser. Neptun tut so, als kennt er sie nicht.'],
     fakt: 'Auf dem Görlitzer Untermarkt steht der Neptunbrunnen von Johann Georg Mattausch.',
   },
   Flensburg: {
@@ -1132,7 +1132,7 @@ export const ECHT = {
   Wuppertal: {
     mega: ['Grüße nach Elberfeld!', 'Was für ein Jubiläum!'],
     chat: ['Der rote Neptun 😍'],
-    omi: ['Bei so vielen Etagen möchte ich den Wasserdruck unten nicht bezahlen.'],
+    omi: ['Unten Pferde und Meeresmänner, ganz oben Neptun. Die Rangordnung ist geklärt.'],
     fakt: 'Der Jubiläumsbrunnen am Neumarkt hat ein Vorbild im italienischen Trient.',
   },
   Erfurt: {
@@ -1203,8 +1203,8 @@ export const ECHT = {
   },
   London: {
     mega: ['Hello, Trafalgar Square!', 'London, what a fountain!'],
-    chat: ['Die breiten Schalen 😍'],
-    omi: ['Die flachen Schalen werden nach oben kleiner. Der Strahl hat noch Platz.'],
+    chat: ['Die Delfine spucken zur Mitte 🐬'],
+    omi: ['Vier runde Buchten, Delfine und Meerjungfrauen. Der Strahl in der Mitte hat noch Platz.'],
     fakt: 'Am Trafalgar Square stehen zwei große Springbrunnen.',
   },
   Vatikanstadt: {
@@ -1240,7 +1240,7 @@ export const ECHT = {
   Mannheim: {
     mega: ['Grüße vom Friedrichsplatz!', 'Hallo Wasserturm!'],
     chat: ['Der hohe Strahl in der Mitte ⛲'],
-    omi: ['Um die Mitteldüse stehen die kleinen Düsen Spalier. Sehr ordentlich.'],
+    omi: ['Vom Rand springt das Wasser in Bögen zur Mitte. Sehr ordentlich.'],
     fakt: 'Am Mannheimer Friedrichsplatz gehören die Wasserspiele zum Ensemble am Wasserturm.',
   },
   Mailand: {
@@ -1305,8 +1305,8 @@ export const ECHT = {
   },
   Ludwigsburg: {
     mega: ['Guten Tag, Herr Herzog!', 'Hallo Ludwigsburg!'],
-    chat: ['Der Stadtgründer höchstpersönlich 👋'],
-    omi: ['Der Herzog grüßt von seiner Säule. Bitte einmal zurückwinken.'],
+    chat: ['Grün und Gold, wie es sich gehört 👑'],
+    omi: ['Der Herzog grüßt von seinem Sockel. Bitte einmal zurückwinken.'],
     fakt: 'Auf dem Marktbrunnen steht der Stadtgründer Eberhard Ludwig.',
   },
   Hannover: {
@@ -1379,7 +1379,7 @@ export const ECHT = {
     mega: ['Hallo Kaiser Karl! BrunnenTV!', 'Aachen, hier ist BrunnenTV!'],
     chat: ['Karl der Große 👑', 'Printen wann? 🍪', 'Kaiserstadt ❤'],
     omi: ['Karl der Große steht auf dem Marktbrunnen. Er hat Aachen zu seiner Lieblingsstadt gemacht.'],
-    fakt: 'Auf dem Aachener Marktbrunnen steht Karl der Große 👑',
+    fakt: 'Die große Bronzeschale am Karlsbrunnen heißt in Aachen „Eäzekomp“, Erbsenschüssel 👑',
   },
   Bamberg: {
     mega: ['Hallo Gabelmann! BrunnenTV!', 'Bamberg, hier ist BrunnenTV!'],
@@ -1395,9 +1395,9 @@ export const ECHT = {
   },
   Braunschweig: {
     mega: ['Hallo Till Eulenspiegel!', 'Braunschweig, hier ist BrunnenTV!'],
-    chat: ['Eulenspiegel 🦉🪞', 'Der hat bestimmt was ausgeheckt 😂', 'Narrenbrunnen ❤'],
-    omi: ['Till Eulenspiegel hat Eule und Spiegel dabei. Ich halte meine Kamera lieber fest.'],
-    fakt: 'Beim Original sitzt Till Eulenspiegel mit Eule und Spiegel am Brunnen 🦉🪞',
+    chat: ['Eulen und Meerkatzen 🦉🐒', 'Der hat bestimmt was ausgeheckt 😂', 'Narrenbrunnen ❤'],
+    omi: ['Eulen und Meerkatzen spucken um die Wette. Till sitzt daneben und hat seinen Spaß.'],
+    fakt: 'Till Eulenspiegel soll hier beim Bäcker statt Brot Eulen und Meerkatzen gebacken haben 🦉🐒',
   },
   'Köln': {
     mega: ['Alaaf, Heinzelmännchen!', 'Köln, hier ist BrunnenTV!'],
@@ -1733,7 +1733,7 @@ export const STOFF_EXTRA = {
   kanalrohr: 'Beton', alteLiebe: 'Ziegel', eisenplatten: 'Gusseisen', eisen: 'Gusseisen', rhein: 'Gusseisen', linden: 'Gusseisen',
   fem: 'Granit, Bronze und Klinker', wagenstern: 'Granit', schnecke: 'Mosaik und Metall', grossherzog: 'Stein und Bronze',
   ausschank: 'Metall und Stein', trinken: 'Stein und Metall', bruchstein: 'Bruchstein', stranduhr: 'Stein und Metall',
-  fluke: 'Stahl', arion: 'Metall und Stein', lok: 'Metall', steble: 'Gusseisen und Bronze', rotmarmor: 'Marmor und Kalkstein',
+  fluke: 'Stahl', arion: 'Metall und Stein', lok: 'Metall', steble: 'Gusseisen und Bronze',
   eola: 'Glas und Metall', doerfchen: 'Holz und Stein', syrenka: 'Granit und Bronze', marsch: 'Basalt und Bronze',
   gitter: 'Sandstein und Eisen', andreaskreuz: 'Marmor', janus: 'Backstein und Bronze', tempel: 'Marmor',
   pier: 'Metall', scott: 'Marmor', pretoria: 'Marmor',
