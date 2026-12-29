@@ -56,17 +56,18 @@ const _kugel = new THREE.Sphere();
 
 /**
  * Quader um die Dreiecke einer Geometrie, je Scheibe längs z sechs Zahlen (kleinstes x, y, z, größtes x, y, z); leere
- * Scheiben entfallen. Ein Dreieck gehört in die Scheibe seiner Mitte und liegt ganz in ihrem Quader. Was hinter dem
- * Zeichenbereich liegt (drawRange), zählt nicht: Manche Netze haben Vorrat (scenery.js Äcker).
+ * Scheiben entfallen. Ein Dreieck gehört in die Scheibe seiner Mitte und liegt ganz in ihrem Quader. Was außerhalb des
+ * Zeichenbereichs liegt (drawRange), zählt nicht: Manche Netze haben Vorrat (scenery.js Äcker), von den Stirnflächen der
+ * Flüsse ist immer nur eine an der Reihe (setReach).
  */
 export function scheiben(geometry) {
   const P = geometry.attributes.position.array;
   const I = geometry.index?.array ?? null;
   const { start, count } = geometry.drawRange;
-  const zahl = Math.min(I ? I.length : P.length / 3, start + count);
+  const ende = Math.min(I ? I.length : P.length / 3, start + count);
   let z0 = Infinity;
   let z1 = -Infinity;
-  for (let i = 0; i < zahl; i++) {
+  for (let i = start; i < ende; i++) {
     const z = P[3 * (I ? I[i] : i) + 2];
     if (z < z0) z0 = z;
     if (z > z1) z1 = z;
@@ -76,7 +77,7 @@ export function scheiben(geometry) {
   const je = n / Math.max(z1 - z0, 1e-6);
   const B = new Float32Array(n * 6);
   for (let i = 0; i < n; i++) B.fill(Infinity, i * 6, i * 6 + 3).fill(-Infinity, i * 6 + 3, i * 6 + 6);
-  for (let i = 0; i + 2 < zahl; i += 3) {
+  for (let i = start; i + 2 < ende; i += 3) {
     const a = 3 * (I ? I[i] : i);
     const b = 3 * (I ? I[i + 1] : i + 1);
     const c = 3 * (I ? I[i + 2] : i + 2);
@@ -107,7 +108,9 @@ export function scheibenInstanzen(mesh) {
   const je = new Map();
   for (let i = 0, o = 0; i < mesh.count; i++, o += 16) {
     // (auf null geschrumpft: ein verstecktes Schild, kit/curvesigns.js)
-    if (M[o] === 0 && M[o + 5] === 0 && M[o + 10] === 0) continue;
+    let null9 = true;
+    for (let k = 0; null9 && k < 11; k++) null9 = k % 4 === 3 || M[o + k] === 0;
+    if (null9) continue;
     const mitte = [0, 1, 2].map((k) => M[o + k] * c[0] + M[o + 4 + k] * c[1] + M[o + 8 + k] * c[2] + M[o + 12 + k]);
     const halb = [0, 1, 2].map((k) => Math.abs(M[o + k]) * h[0] + Math.abs(M[o + 4 + k]) * h[1] + Math.abs(M[o + 8 + k]) * h[2]);
     const nr = Math.floor(mitte[2] / SCHEIBE);
@@ -124,36 +127,46 @@ export function scheibenInstanzen(mesh) {
 const HUELLE = Symbol('huelle'); // am Netz: Huelle
 const QUADER = new WeakMap(); // Geometrie → { stand, quader }
 
-/** Zählt mit jeder Änderung an dem, was von diesem Netz auf die Grafikkarte geht. */
-function standVon(mesh) {
+/**
+ * Was von diesem Netz auf die Grafikkarte geht, in Zahlen: Anfang und Länge des Zeichenbereichs, die Fassung der Ecken und
+ * der Liste, die der Instanzen und ihre Anzahl. true, wenn sich gegenüber S etwas geändert hat; S merkt sich dann das Neue.
+ */
+function neuerStand(mesh, S, anzahl) {
   const g = mesh.geometry;
-  const { count } = g.drawRange;
-  let v = g.attributes.position.version + (g.index ? g.index.version : 0) + (count === Infinity ? 0 : count / 1e9);
-  if (mesh.isInstancedMesh) v += (mesh.instanceMatrix.data ?? mesh.instanceMatrix).version;
-  return v;
+  const { start, count } = g.drawRange;
+  const ecken = g.attributes.position.version;
+  const liste = g.index ? g.index.version : 0;
+  const lagen = mesh.isInstancedMesh ? (mesh.instanceMatrix.data ?? mesh.instanceMatrix).version : 0;
+  if (S[0] === start && S[1] === count && S[2] === ecken && S[3] === liste && S[4] === lagen && S[5] === anzahl) return false;
+  S[0] = start;
+  S[1] = count;
+  S[2] = ecken;
+  S[3] = liste;
+  S[4] = lagen;
+  S[5] = anzahl;
+  return true;
 }
+const leererStand = () => new Float64Array(6).fill(-1);
 
 class Huelle {
   constructor() {
     this.geometry = null;
-    this.stand = -1;
-    this.zahl = -1;
+    this.stand = leererStand();
     this.quader = null; // erst, wenn sie gebraucht werden
     this.immer = false;
     this.kugel = null; // je Scheibe Mitte und Radius in der gebogenen Welt
     this.gilt = null; // … schon gerechnet für diesen Stand der Bahn und der Lage
     this.stempel = -1;
     this.lage = new Float64Array(16);
+    this.von = 0; // … und für diesen Ausschnitt (clip)
+    this.bis = 0;
   }
 
   /** Neu oder geändert seit dem letzten Mal? Dann geht das Netz einmal durch (siehe oben, 2.). */
   neu(mesh) {
-    const stand = standVon(mesh);
-    const zahl = mesh.isInstancedMesh ? mesh.count : 0;
-    if (this.geometry === mesh.geometry && this.stand === stand && this.zahl === zahl) return false;
+    const anders = neuerStand(mesh, this.stand, mesh.isInstancedMesh ? mesh.count : 0);
+    if (!anders && this.geometry === mesh.geometry) return false;
     this.geometry = mesh.geometry;
-    this.stand = stand;
-    this.zahl = zahl;
     this.quader = null;
     return true;
   }
@@ -165,7 +178,7 @@ class Huelle {
     if (mesh.isInstancedMesh) this.quader = scheibenInstanzen(mesh);
     else {
       let q = QUADER.get(mesh.geometry);
-      if (!q || q.stand !== this.stand) QUADER.set(mesh.geometry, (q = { stand: this.stand, quader: scheiben(mesh.geometry) }));
+      if (!q || q.stand.some((x, i) => x !== this.stand[i])) QUADER.set(mesh.geometry, (q = { stand: this.stand.slice(0, 4), quader: scheiben(mesh.geometry) }));
       this.quader = q.quader;
     }
     const n = this.quader.length / 6;
@@ -182,6 +195,11 @@ class Huelle {
     const L = this.lage;
     let gleich = this.stempel === curveStamp();
     for (let k = 0; gleich && k < 16; k++) gleich = L[k] === e[k];
+    if (clip && (clip.x !== this.von || clip.y !== this.bis)) {
+      gleich = false;
+      this.von = clip.x;
+      this.bis = clip.y;
+    }
     if (!gleich) {
       this.stempel = curveStamp();
       for (let k = 0; k < 16; k++) L[k] = e[k];
@@ -250,16 +268,12 @@ export function nurImBlick(mesh, clip = null) {
  * Reihe mit Instanzen sehen kann. sieht(renderer, kamera) fragt die Buchführung der Reihen.
  */
 export function nurMitReihen(mesh, sieht) {
-  let stand = -1;
+  const stand = leererStand();
   mesh.frustumCulled = true;
   mesh.intersectsFrustum = (frustum) => {
     if (!an || frustum.alles || !jetzt.kamera) return true;
     blickZahl.gefragt++;
-    const v = standVon(mesh);
-    if (v !== stand) {
-      stand = v;
-      return true;
-    }
+    if (neuerStand(mesh, stand, 0)) return true;
     if (sieht(jetzt.renderer, jetzt.kamera)) return true;
     blickZahl.weg++;
     return false;

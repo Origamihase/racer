@@ -90,6 +90,20 @@ wuerfel(1);
   stiller.geo('leise');
   Math.random = w;
   ok(einmal > 0 && n === einmal, `Die gestundeten Würfe: ${einmal} nachgezogen, beim zweiten Abruf noch ${n - einmal}`);
+  // eine Spielart (statt) zahlt die Würfe ihrer Grundform schon, wenn man nur nach ihren Maßen fragt, ob weggeräumt oder nicht
+  const zahlt = (raeumt) => {
+    const k = makeKit(W, { leise: kiste('leise'), laut: { ...kiste('laut'), statt: 'leise' } });
+    stumm(() => k.geo('laut'));
+    if (raeumt) k.raeumen(naechsterOrt() + 1);
+    n = 0;
+    Math.random = () => (n++, w());
+    k.info('laut');
+    const gefragt = n;
+    k.geo('laut');
+    Math.random = w;
+    return `${gefragt} beim Fragen, ${n - gefragt} beim Bauen`;
+  };
+  ok(zahlt(true) === zahlt(false) && !zahlt(false).startsWith('0'), `Spielart weggeräumt: ${zahlt(true)}, sonst ${zahlt(false)}`);
 }
 
 // --- 5. Ortsbrunnen ----------------------------------------------------------------------------------------------------

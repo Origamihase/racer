@@ -3364,6 +3364,7 @@ export function makeKit(F, defs) {
       // bekannte Maße (Wahrzeichen, landmark-dims.js): dieselben Angaben wie nach dem Bau, ohne zu bauen
       if (def.dims) return { name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...def.dims };
       if (angaben.has(name) && !cache.has(name + '|0')) {
+        if (def.statt) zahle(def.statt + '|0');
         zahle(name + '|0');
         return angaben.get(name);
       }

@@ -227,6 +227,31 @@ function ecken(mesh) {
   clip.set(-800, -300);
   vorn.matrixWorld.makeTranslation(0, 0, -0.5); // (der Wagen fährt, die Zone wandert mit)
   ok(!vorn.intersectsFrustum(kegel), 'Fahrbahn, die hinter dem Wagen endet: weg');
+  clip.set(-800, 300);
+  ok(vorn.intersectsFrustum(kegel), 'Nur die Zone hat sich geändert, sonst nichts: wieder da');
+  // Der Zeichenbereich wandert bei gleicher Länge (Stirnflächen der Flüsse, setReach), oder er war leer und geht wieder auf:
+  // Das andere Dreieck steht im Bild, mit und ohne Liste, auch für ein zweites Netz mit derselben Form
+  for (const liste of [false, true]) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([180, -180].flatMap((z) => [-1, 0, z, 1, 0, z, 0, 1, z]), 3));
+    if (liste) g.setIndex([0, 1, 2, 3, 4, 5]);
+    const zwei = [nurImBlick(new THREE.Mesh(g)), nurImBlick(new THREE.Mesh(g))];
+    const sieht = () => zwei.map((m) => [m.intersectsFrustum(kegel), m.intersectsFrustum(kegel)][1]).join();
+    for (const [von, zahl, soll] of [[0, 3, false], [3, 3, true], [0, 3, false], [0, 0, false], [0, Infinity, true], [6, Infinity, false], [3, Infinity, true]]) {
+      g.setDrawRange(von, zahl);
+      ok(sieht() === `${soll},${soll}`, `Zeichenbereich ${von} + ${zahl}${liste ? ' mit Liste' : ''}: ${sieht()} statt ${soll}`);
+    }
+  }
+  // Eine Instanz, deren Drehung nur Nullen auf der Diagonale hat, ist trotzdem zu sehen; auf null geschrumpft nicht
+  const gedreht = nurImBlick(new THREE.InstancedMesh(new THREE.BoxGeometry(), undefined, 1));
+  gedreht.setMatrixAt(0, new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, -20, 0, 0, 0, 1));
+  gedreht.intersectsFrustum(kegel);
+  ok(gedreht.intersectsFrustum(kegel), 'Eine gedrehte Instanz im Bild fehlt');
+  gedreht.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0).setPosition(0, 0, -20));
+  gedreht.instanceMatrix.needsUpdate = true;
+  gedreht.intersectsFrustum(kegel);
+  ok(!gedreht.intersectsFrustum(kegel), 'Eine auf null geschrumpfte Instanz wird gezeichnet');
+
   // steif: nie weg
   const steif = nurImBlick(new THREE.Mesh(band(300, 200, -5, 5)));
   steif.geometry.setAttribute('cwFussA', new THREE.Float32BufferAttribute(new Float32Array(steif.geometry.attributes.position.count * 2), 2));
