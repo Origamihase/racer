@@ -10,11 +10,12 @@
 //      die bis zum Fuß der Wand reicht, hat keine Schwelle (am Rathaus lagen drei davon in der Ebene des Sockels).
 //   6. An den Häusern ist aus dem Wagen nichts offen, was breiter als ein Strich ist.
 //   7. Kein Dreieck eines Wahrzeichens kehrt seinen Normalen den Rücken.
+//   8. Kein Teil liegt mehrmals am selben Fleck: Am Roten Rathaus lagen die Bögen aller Fenster übereinander in der Mitte.
 // Ab dem Straßenrand prüft ortsbau-stuecke-test.mjs weiter (#635). Beide zusammen mit npm test -- ortsbau.
 // node tools/ortsbau-test.mjs [Teil des Namens]      ZEIGE=1 nennt alle Werte über null
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
-import { flaechen, blick, schwebt, verkehrt } from './lib/ebenen.mjs';
+import { flaechen, blick, gestapelt, schwebt, verkehrt } from './lib/ebenen.mjs';
 
 installDom();
 const { W } = await import('../src/curve.js');
@@ -43,6 +44,7 @@ const HOHL_MEHR = { passhuette: 0.8 }; // kleine Hütte mit großem Dach: diesel
 // Die Stiftsruine deckt ein Zeltdach, das an Seilen hängt (von der Straße nicht zu sehen). Die Lichter am Schaft des
 // Rheinturms sitzen bis 40 cm vor seinen flachen Seiten. Die übrigen sind zu groß für die Zellen.
 const LUFT = new Set(['stiftsruine', 'rheinturm']);
+const STAPEL = 3; // an der Stiftsruine treffen sich drei gleiche Mauerkronen
 const ZELLEN = 4e5; // m³ des Kastens um ein älteres Wahrzeichen
 
 const nur = process.argv[2];
@@ -57,6 +59,8 @@ for (const n of namen) {
     const wer = `${n} (${fern ? 'Fernform' : 'Nahform'})`;
     const falsch = verkehrt(geo);
     ok(!falsch.m2, `${wer}: ${Math.round(falsch.m2)} m² zeigen ihre Rückseite nach außen bei ${falsch.wo}`);
+    const stapel = gestapelt(geo);
+    ok(stapel.mal <= STAPEL, `${wer}: ${stapel.mal} gleiche Teile liegen am selben Fleck bei ${stapel.wo}`);
     let flimmert = { flimmert: 0 };
     let hohl = 0;
     for (const o of fern ? FERN : NAH) {

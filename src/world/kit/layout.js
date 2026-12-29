@@ -887,7 +887,10 @@ export function* planOrt(place, opts = {}) {
     ? grossstadt({ place, prof, len, uc, infoOf, rng, zufall: rng(hashKey('Großstadt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, lineD, touches, kasten: aabbOf })
     : null;
   // vor dem Platz stehen drei Poller auf dem Streifen (unten gesetzt), dort parkt niemand: von wo bis wo (m), mit Abstand
-  const poller = { u: sq.u0 - 2, von: sq.u0 - 2 - 1.35 - 1.2, bis: sq.u0 - 2 + 1.35 + 1.2 };
+  // (ein Fundstück steht 11,7 m vor der Insel, davor bleibt der Blick frei: In Wacken standen die Poller direkt davor)
+  const fundU = isl && opts.andenken && opts.andenken !== 'benchSofa' ? isl.u - 11.7 : Infinity;
+  const pollerU = Math.abs(sq.u0 - 2 - fundU) < 3.5 ? fundU - 5.5 : sq.u0 - 2;
+  const poller = { u: pollerU, von: pollerU - 1.35 - 1.2, bis: pollerU + 1.35 + 1.2 };
   const fountains = [];
   const fountainAt = (kind, x, y, u, ry, o = {}) => {
     // o.def: eine Spielart der Art (nebenbrunnen.js, gleiche Grundfläche), sonst die Art selbst
@@ -1643,7 +1646,9 @@ export function* planOrt(place, opts = {}) {
     const gc = Math.min(Math.max(Math.round(u - 1.9 * (deep + (info.mitte ?? info.d / 2) - 6)), 44), len - 40);
     let gu = null;
     // (die feineren Schritte braucht nur ein Dorf: Dort sind 48 m neben Platz und Ortsende knapp)
-    for (const du of [0, 30, -30, 60, -60, 15, -15, 45, -45, 75, -75, 90, -90]) {
+    // (und einen Turm, der alles überragt, sieht man auch weiter vorn und hinten: Vor dem Berliner Fernsehturm liegen der Platz und die
+    // Lücke des Brandenburger Tors)
+    for (const du of [0, 30, -30, 60, -60, 15, -15, 45, -45, 75, -75, 90, -90, ...(tall ? [-105, 105, -120, 120, -135, 135, -150, 150, -165, 165, -180] : [])]) {
       if (free(-1, gc + du - half, gc + du + half) && gc + du - half > 20 && gc + du + half < len - 16) {
         gu = gc + du;
         break;
@@ -2082,7 +2087,7 @@ export function* planOrt(place, opts = {}) {
   // Vor dem Platz rechts zum ankommenden Wagen gedreht. Erst nach den Ständen einsetzen,
   // aber vor den Laufwegen. Die freie Stelle liegt zwischen Ampel und erster Platzlaterne.
   if (isl && opts.andenken && opts.andenken !== 'benchSofa') {
-    andenken = add(opts.andenken, sx(1, 1.11), top, -(isl.u - 11.7), -0.23);
+    andenken = add(opts.andenken, sx(1, 1.11), top, -fundU, -0.23);
     yield;
   }
   yield* planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
