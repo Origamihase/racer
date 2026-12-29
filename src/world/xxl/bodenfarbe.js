@@ -9,9 +9,16 @@
 // ist (Rot gegen Grün) und welche Farbe die Erde dazwischen hat. Der Shader macht sie mit einer Matrix aus der Kachel der
 // Wiese (ground.js uBoden): Muster und Licht bleiben, nur der Ton wandert. Zwischen zwei Gegenden läuft er auf WEITE Metern
 // weich hinüber, für den ganzen Boden zugleich.
+//
+// Seit dem 29.12.2026 folgt sie auch dem Kalender: Bis dahin lag im Januar bei Plusgraden noch der satte Sommerrasen unter den
+// kahlen Bäumen. Dieselben Stellen sind dafür zu sieben Zeiten des Jahres gemessen (JAHR). Im Winter ist eine Wiese in
+// Mitteleuropa fahl und oliv, im April wird sie in ein paar Wochen grün, am Mittelmeer ist es umgekehrt.
+import { Vector3 } from 'three';
 import { GRASS_RGB } from '../../textures.js';
 import { HALM } from '../kit/palette.js';
-import { SOMMER } from './bodenfarbe-daten.js';
+import { JAHR, SOMMER } from './bodenfarbe-daten.js';
+import { natur } from '../jahreszeit.js';
+import { naturUniforms } from '../../curve.js';
 import { gegendBei } from './gegend.js';
 
 const linear = (v) => (v <= 0.04045 * 255 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
@@ -48,88 +55,157 @@ export function erdeAus([r, g, b]) {
 export const bewuchsAus = ([r, , , n]) => weich(0.1, 0.5, (n - r) / (n + r));
 
 /**
- * Je Gegend { farbe: Ziel in linearem Licht, gruen: Bewuchs 0 … 1, m: Matrix in Zeilen }. Ein Teil der Matrix dehnt die drei
- * Farben der Kachel einzeln, dann bleibt ihr Muster aus kühlen und warmen Flecken; im Sand soll davon nichts Grünes bleiben,
- * dort zählt nur noch ihre Helligkeit.
+ * Aus einer Messung { farbe: Ziel in linearem Licht, gruen: Bewuchs 0 … 1, m: Matrix in Zeilen }. Ein Teil der Matrix dehnt die
+ * drei Farben der Kachel einzeln, dann bleibt ihr Muster aus kühlen und warmen Flecken; im Sand soll davon nichts Grünes
+ * bleiben, dort zählt nur noch ihre Helligkeit. heute(roh): die Farbe des Tages, wenn sie nicht die der Tafel ist.
  */
-export const BODEN = Object.fromEntries(Object.entries(SOMMER).map(([key, z]) => {
+function bodenAus(z, heute = (roh) => roh) {
   const gruen = bewuchsAus(z);
   const gras = grasBeiQ(z[0] / z[1]);
-  const farbe = erdeAus(z).map((e, i) => e + (gras[i] - e) * gruen);
+  const roh = erdeAus(z).map((e, i) => e + (gras[i] - e) * gruen);
+  const farbe = heute(roh);
   const bunt = 0.2 + 0.8 * gruen;
   const m = [];
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) m.push((i === j ? (bunt * farbe[i]) / WIESE[i] : 0) + ((1 - bunt) * farbe[i] * HELL[j]) / hell(WIESE));
-  return [key, { farbe, gruen, m }];
-}));
+  return { farbe, gruen, m };
+}
+/** Je Gegend ihr Boden im Sommer. */
+export const BODEN = Object.fromEntries(Object.entries(SOMMER).map(([key, z]) => [key, bodenAus(z)]));
+
+const ZEITEN = new Map(); // Gegend → ihr Boden zu den Zeiten, die gemessen sind, jede mit ihrem Tag des Jahres
+/**
+ * Der Farbton kommt wie im Sommer aus Rot je Grün. Stroh ist auf der Tafel aber hell und satt wie im August in der Toskana, und
+ * so ist fahles Gras im Winter nicht. Wie hell und wie satt der Boden gegenüber dem Sommer ist, sagt deshalb auch die Messung:
+ * die Helligkeit, und wie viel weniger Blau als Grün er zurückwirft.
+ */
+function zeitenVon(key) {
+  if (!ZEITEN.has(key)) {
+    const S = SOMMER[key];
+    const sommer = BODEN[key];
+    const satt = (z) => 1 - z[2] / z[1];
+    const zwischen = (a, b, v) => Math.min(b, Math.max(a, v));
+    ZEITEN.set(key, JAHR[key].map(([tag, ...z]) => (!z.length ? { tag, ...sommer } : { tag, ...bodenAus(z, (roh) => {
+      const licht = zwischen(0.7, 1.4, hell(z) / hell(S)) * hell(sommer.farbe);
+      const k = zwischen(0.7, 1.1, satt(z) / satt(S));
+      return roh.map((v) => licht * (1 + k * (v / hell(roh) - 1)));
+    }) })));
+  }
+  return ZEITEN.get(key);
+}
+let tafel = null; // zuletzt gefragter Tag, damit nicht jedes Feld neu rechnet
+/** Der Boden aller Gegenden am Tag k (jahreszeit.js kalender), Tag für Tag weich weiter. Ohne Kalender der Sommer. */
+export function bodenAm(k) {
+  if (!k) return BODEN;
+  if (tafel?.nr !== k.nr) {
+    const boden = Object.fromEntries(Object.keys(SOMMER).map((key) => {
+      const Z = zeitenVon(key);
+      const n = Z.findIndex((z) => k.nr < z.tag);
+      const [A, B] = [Z.at(n < 0 ? -1 : n - 1), Z[Math.max(0, n)]];
+      const lang = (B.tag - A.tag + 365) % 365; // (über Silvester)
+      const w = ((k.nr - A.tag + 365) % 365) / lang;
+      const misch = (a, b) => a.map((v, j) => v + (b[j] - v) * w);
+      return [key, { farbe: misch(A.farbe, B.farbe), gruen: A.gruen + (B.gruen - A.gruen) * w, m: misch(A.m, B.m) }];
+    }));
+    tafel = { nr: k.nr, boden };
+  }
+  return tafel.boden;
+}
 
 const srgb = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
 /**
- * Farbe einer Weide oder Wiese (weide.js WIESEN: rgb in sRGB, gras: die Gegend, zu deren Boden rgb passt) in der Gegend key: Um
- * so viel, wie dort der Boden anders ist, ist es auch sie. Werte über 1 kommen vor, wo das Muster selbst grün ist (Schwaden).
+ * Farbe einer Weide oder Wiese (weide.js WIESEN: rgb in sRGB, gras: die Gegend, zu deren Boden rgb passt) in der Gegend key am
+ * Tag k: Um so viel, wie dort der Boden dann anders ist, ist es auch sie. Werte über 1 kommen vor, wo das Muster selbst grün ist
+ * (Schwaden).
  */
-export function wiesenTon({ rgb, gras }, key) {
+export function wiesenTon({ rgb, gras }, key, k = null) {
   if (!gras || !BODEN[key]) return rgb;
-  const [von, nach] = [BODEN[gras].farbe, BODEN[key].farbe];
+  const [von, nach] = [BODEN[gras].farbe, bodenAm(k)[key].farbe];
   return rgb.map((v, i) => srgb((linear(v * 255) * nach[i]) / von[i]));
 }
 
 // Der Übergang zwischen zwei Gegenden: so weit vor und hinter dem Wagen zählt eine Stelle mit, alle TAKT Meter eine
 export const WEITE = 600;
 const TAKT = 100;
+/** So viel heller und gelblicher als im Sommer ist ein Blatt, das sich gerade entfaltet hat (Faktoren auf Rot, Grün, Blau). */
+const JUNG = [1.5, 1.22, 0.8];
+const EINS = new Vector3(1, 1, 1);
 
 /** Die Farbe des Bodens dort, wo der Wagen ist, als Matrix für den Shader. */
 export class Bodenfarbe {
   /** ziel: die Matrix des Bodens (ground.js BODEN). */
   constructor(ziel) {
     this.ziel = ziel;
-    this.stellen = new Map(); // Nummer der Stelle → Schlüssel der Gegend
+    this.kalender = null; // der Tag der Fahrt (jahreszeit.js), null: Sommer
+    this.stellen = new Map(); // Nummer der Stelle → { key, laub, frisch }: Gegend und Laubbäume dort
     this.version = null;
     this.weg = null;
     this.gruen = 1; // Bewuchs am Wagen
-    this.summe = new Float64Array(10);
+    this.laub = 1; // so viele Laubbäume tragen hier Blätter
+    this.frisch = 0; // so jung sind die Blätter
+    this.summe = new Float64Array(15);
   }
 
   /** Gegend bei s auf dem Weg trip.cur; vor dem Anfang und hinter dem Ende gilt sein erster und letzter Abschnitt. */
   static gegend(sections, s) {
+    return Bodenfarbe.ort(sections, s).key;
+  }
+
+  /** Dasselbe mit der Höhe: { key, h … } (gegend.js gegendBei). */
+  static ort(sections, s) {
     let sec = sections[0];
     for (const q of sections) {
       if (s < q.s0) break;
       sec = q;
     }
     const base = sec.orig || sec;
-    return gegendBei(base, Math.min(Math.max(s, sec.s0), sec.s1) - base.s0).key;
+    return gegendBei(base, Math.min(Math.max(s, sec.s0), sec.s1) - base.s0);
   }
 
   /** Einmal je Bild: Wagen bei s auf der Fahrt trip. Nur vom Ort abhängig, nicht vom Tempo. */
   update(trip, s) {
     // Nach einem Startortwechsel kann der neue Weg dieselbe Versionsnummer haben.
-    if (trip.cur !== this.weg || trip.version !== this.version) {
+    if (trip.cur !== this.weg || trip.version !== this.version || this.kalender !== this.tag) {
       this.weg = trip.cur;
       this.version = trip.version;
+      this.tag = this.kalender;
       this.stellen.clear();
     }
     const S = this.summe.fill(0);
     const k0 = Math.ceil((s - WEITE) / TAKT);
     const k1 = Math.floor((s + WEITE) / TAKT);
     for (const k of this.stellen.keys()) if (k < k0 || k > k1) this.stellen.delete(k);
+    const heute = bodenAm(this.kalender);
     let summe = 0;
     for (let k = k0; k <= k1; k++) {
-      let key = this.stellen.get(k);
-      if (key === undefined) this.stellen.set(k, (key = Bodenfarbe.gegend(trip.cur.sections, k * TAKT)));
+      let st = this.stellen.get(k);
+      if (st === undefined) {
+        const { key, h } = Bodenfarbe.ort(trip.cur.sections, k * TAKT);
+        const { laub, frisch } = natur(this.kalender, key, h);
+        this.stellen.set(k, (st = { key, laub, frisch }));
+      }
       const w = 0.5 + 0.5 * Math.cos((Math.PI * (k * TAKT - s)) / WEITE);
-      const { m, gruen } = BODEN[key];
+      const { m, gruen } = heute[st.key];
+      const { farbe } = BODEN[st.key];
       for (let i = 0; i < 9; i++) S[i] += w * m[i];
       S[9] += w * gruen;
+      for (let i = 0; i < 3; i++) S[10 + i] += w * farbe[i];
+      S[13] += w * st.laub;
+      S[14] += w * st.frisch;
       summe += w;
     }
-    for (let i = 0; i < 10; i++) S[i] /= summe;
+    for (let i = 0; i < 15; i++) S[i] /= summe;
     this.ziel.set(S[0], S[1], S[2], S[3], S[4], S[5], S[6], S[7], S[8]);
-    this.gruen = S[9];
+    [this.gruen, this.laub, this.frisch] = [S[9], S[13], S[14]];
+    // Rasen und Laub der Bausteine bringen ihre Farbe mit (kit/): Sie werden um so viel anders wie die Wiese seit dem Sommer
+    const { farbe } = this.jetzt();
+    const [r, g, b] = farbe.map((v, i) => v / S[10 + i]);
+    naturUniforms.uWiese.value.set(r, g, b, Math.max(Math.abs(r - 1), Math.abs(g - 1), Math.abs(b - 1)) > 0.02 ? farbe[0] / farbe[1] : 0);
+    naturUniforms.uLaub.value.fromArray(JUNG).sub(EINS).multiplyScalar(this.frisch).add(EINS);
   }
 
   /** Die Farbe am Wagen für die Hügel am Horizont (sky.js setSkyline): ihr Ton, der Bewuchs und die Wiese der Kachel. */
   jetzt() {
     const S = this.summe;
-    return { farbe: [0, 3, 6].map((i) => S[i] * WIESE[0] + S[i + 1] * WIESE[1] + S[i + 2] * WIESE[2]), gruen: this.gruen, wiese: WIESE };
+    return { farbe: [0, 3, 6].map((i) => S[i] * WIESE[0] + S[i + 1] * WIESE[1] + S[i + 2] * WIESE[2]), gruen: this.gruen, wiese: WIESE, laub: this.laub, frisch: this.frisch };
   }
 }

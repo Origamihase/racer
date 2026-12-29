@@ -211,7 +211,7 @@ Das Kinderauto und die Einkaufswagen stehen bei der [Großfamilie](../src/world/
 
 ## Echte Bauwerke
 
-An 16 Orten zeigte der Brunnenplatz nur Häuserzeilen, Hallen oder Bäume. Dort steht jetzt ein Bauwerk, für das der Ort bekannt ist, im Spiel am rechten Rand des Platzes, weil der Wagen von dort kommt. Die Marktstände stehen vor den Häusern daneben. Die Kirchen sind in [ortsbild-kirchen.js](../src/world/kit/ortsbild-kirchen.js) gebaut, die anderen in [ortsbild-bauwerke.js](../src/world/kit/ortsbild-bauwerke.js). Kleine Denkmäler sind größer als in echt, Kirchtürme wie die übrigen Wahrzeichen niedriger, und die Kirchenschiffe sind verkürzt.
+An 16 Orten zeigte der Brunnenplatz nur Häuserzeilen, Hallen oder Bäume, in Speyer eine vereinfachte Kirche mit zwei Türmen. Dort steht jetzt ein Bauwerk, für das der Ort bekannt ist, im Spiel am rechten Rand des Platzes, weil der Wagen von dort kommt. Die Marktstände stehen vor den Häusern daneben. Die Kirchen sind in [ortsbild-kirchen.js](../src/world/kit/ortsbild-kirchen.js) gebaut, die anderen in [ortsbild-bauwerke.js](../src/world/kit/ortsbild-bauwerke.js). Kleine Denkmäler sind größer als in echt, Kirchtürme wie die übrigen Wahrzeichen niedriger, und die Kirchenschiffe sind verkürzt.
 
 Kommt eins davon ins Bild, fällt dem Chat etwas aus SkylineTV LIVE dazu ein. Die Zeilen stehen mit ihrer Quelle in [data-bauwerke-chat.js](../src/data-bauwerke-chat.js), geprüft werden sie in `bauwerkchat-test`.
 
@@ -232,9 +232,23 @@ Beim Bau lag nur das Foto aus Bispingen vor. Die anderen Modelle folgen den Besc
 | Malente | Holzbergturm | Aussichtsturm aus verzinktem Stahl, 30 m, 147 Stufen, seit Mai 2020 ([Holzbergturm](https://de.wikipedia.org/wiki/Holzbergturm)) | [Foto](https://commons.wikimedia.org/wiki/File:Holzbergturm_2021-08-15.jpg) | Höhe wie in echt, offenes Gerüst mit sichtbaren Treppen unter flachem Dach |
 | Santo Domingo Este | Faro a Colón | liegendes Kreuz aus Beton, 210 m lang, außen die Namen von Ländern Amerikas ([Caribbean Beat](https://www.caribbean-beat.com/issue-10/columbus-cross), [Columbus Lighthouse](https://en.wikipedia.org/wiki/Columbus_Lighthouse)), ein Schlitz zwischen Tafeln am Eingang ([Dark Tourism](https://www.dark-tourism.com/index.php/1140-faro)) | [Foto](https://commons.wikimedia.org/wiki/File:Columbus_Lighthouse.jpg) | stark verkleinert, zur Straße die Westfront, die Querarme in sieben Ebenen |
 | Slubice | Wikipedia-Denkmal | Vier Figuren halten die Weltkugel aus Puzzleteilen, einige Teile fehlen, 2,5 m, 2014 ([Wikipedia Monument](https://en.wikipedia.org/wiki/Wikipedia_Monument)) | [Foto](https://commons.wikimedia.org/wiki/File:Wikipedia_Monument_2.JPG) | rund 8 m auf einem Kreuzsockel in zwei Stufen, die Figuren blicken nach innen und oben |
+| Speyer | Kaiserdom | 134 m lang, vier Türme, die am Chor 71 m, die am Westbau 66 m hoch, zwei Kuppeln, Zwerggalerie um den ganzen Bau, alle Dächer aus Kupfer, Westbau von 1854 bis 1858 ([Speyerer Dom](https://de.wikipedia.org/wiki/Speyerer_Dom)) | [Norden](https://commons.wikimedia.org/wiki/File:North_facade_-_Speyer_Cathedral_-_Speyer_-_Germany_2017_(3).jpg), [Süden](https://commons.wikimedia.org/wiki/File:Speyer---Cathedral---South-View---(Gentry).jpg), [Westen](https://commons.wikimedia.org/wiki/File:Dom_zu_Speyer_von_Westen.jpg), [Osten](https://commons.wikimedia.org/wiki/File:Speyer_-_Altstadt_-_Dom_-_Ansicht_der_Ostfassade.jpg), [von oben](https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Speyer_Cathedral_(view_from_the_southwest)_(cropped).jpg) | 31 m, zur Straße die Nordseite, das Langhaus auf ein Viertel gekürzt ([Teil für Teil](#der-dom-zu-speyer)) |
 | Stavanger | Sverd i fjell | drei Bronzeschwerter im Fels, 10 m, das größte für Harald Schönhaar, 1983 ([Sverd i fjell](https://en.wikipedia.org/wiki/Sverd_i_fjell)) | [Foto](https://commons.wikimedia.org/wiki/File:Sverd_i_fjell.jpg) | 10 bis 14 m, braun bis goldbraun, jeder Griff anders |
 | Wüstenrot | Burg Maienfels | Burg auf einem Bergvorsprung, Ringmauer mit Abwurferker über der Pforte zur Kirche, Eckturm mit Fachwerkaufsatz, in dem lange die Glocken der Kirche hingen ([Burg Maienfels](https://de.wikipedia.org/wiki/Burg_Maienfels)) | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Maienfels_gesamt_20060916.jpg) | 18 m, links Flügel und Fachwerkhaus, rechts der kleine Turm mit schwarzen Kreuzen |
 | Zgorzelec | Dom Kultury | früher Oberlausitzer Gedenkhalle, 42 m, Kuppel mit Kaiserkrone ([MDK Zgorzelec](https://www.mdk.zgorzelec.eu/historia/budowa-i-architektura/)), vergoldet ([Görlitz-Tourismus](https://goerlitz-tourismus.de/2024/03/29/dom-kultury-zgorzelec/)), vier ionische Säulen und eine Viktoria aus Bronze ([Potestas](https://www.e-revistes.uji.es/index.php/potestas/article/download/4348/3885/18313)) | [Foto](https://commons.wikimedia.org/wiki/File:Miejski_Dom_Kultury,_Zgorzelec.jpg) | 24 m, vierseitige grüne Kuppel mit dunklen Glasfeldern zwischen den Rippen |
+
+### Der Dom zu Speyer
+
+Bis zum 29.12.2026 stand dort eine stark vereinfachte Kirche mit zwei Türmen und einer Kuppel. Jedes Teil folgt jetzt einem Foto, weggelassen ist, was man von der Straße aus nicht erkennt.
+
+| Teil | Foto | Im Spiel vereinfacht |
+| --- | --- | --- |
+| Langhaus mit zwei Reihen Rundbogenfenster, darüber Zwerggalerie | [Nordseite](https://commons.wikimedia.org/wiki/File:North_facade_-_Speyer_Cathedral_-_Speyer_-_Germany_2017_(4).jpg) | auf ein Viertel gekürzt, zwölf Fenster je Reihe |
+| Querhaus mit Lisenen, großen Fenstern und Blenden im Giebel | [Nordseite](https://commons.wikimedia.org/wiki/File:North_facade_-_Speyer_Cathedral_-_Speyer_-_Germany_2017_(3).jpg) | vier Fenster, fünf Blenden |
+| Achteck über der Vierung mit Kuppel aus Kupfer | [Vierungskuppel](https://commons.wikimedia.org/wiki/File:Speyer_Kaiserdom_Vierungskuppel.jpg) | acht glatte Bahnen |
+| Türme mit offenen Bögen, Giebeln und Falthelm | [Ostturm](https://commons.wikimedia.org/wiki/File:Speyerer_Dom_Ostturm.jpg), [Nordwestturm](https://commons.wikimedia.org/wiki/File:Kaiserdom-06-Nordwestturm.jpg) | vier Geschosse mit Bögen, keine Zwischensäulen |
+| Chor und runde Apsis | [Ostfassade](https://commons.wikimedia.org/wiki/File:Speyer_-_Altstadt_-_Dom_-_Ansicht_der_Ostfassade.jpg) | drei Fenster, die Blendbögen fehlen |
+| Westbau in gelben und roten Lagen, Stufenportal, Nischen der Heiligen, Rose, Achteck aus Stein | [Westen](https://commons.wikimedia.org/wiki/File:Dom_zu_Speyer_von_Westen.jpg), [Südwesten](https://commons.wikimedia.org/wiki/File:0_Dom_Speyer_Suedwest.jpg) | Nischen ohne Figuren, die Rose mit zwölf Speichen |
 
 ## Backstein
 
@@ -252,7 +266,7 @@ Steine mit Fugen tragen nur Wände, die in echt aus Backstein sind. Bei Häusern
 | Rostock | Kröpeliner Tor | [Kröpeliner Tor](https://www.mvp.de/rostock/entdecken/kroepeliner-tor-rostock/) |
 | Stralsund | Rathaus | [Rathaus Stralsund](https://www.stralsund.m-vp.de/entdecken/rathaus-stralsund/) |
 
-Glatt bleiben Bauwerke ohne Beleg und solche aus rotem Sandstein wie der Dom in Speyer.
+Glatt bleiben Bauwerke ohne Beleg.
 
 ## Naturstein
 
@@ -518,7 +532,7 @@ Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten
 | Sirmione | [Foto](https://commons.wikimedia.org/wiki/File:SirmioneCastle.jpg) | Eckige Wehrtürme |
 | Solingen | [Foto](https://commons.wikimedia.org/wiki/File:Muengstener_Bruecke.jpg) | Stahlbogen unter den Gleisen |
 | Sosberg | [Foto](https://commons.wikimedia.org/wiki/File:Geierlay_HDR6.jpg) | Hängebrücke zwischen Bäumen |
-| Speyer | [Foto](https://commons.wikimedia.org/wiki/File:Speyer---Cathedral---South-View---%28Gentry%29.jpg) | Roter Sandstein mit grünen Dächern |
+| Speyer | [Foto](https://commons.wikimedia.org/wiki/File:Speyer---Cathedral---South-View---%28Gentry%29.jpg) | Roter Sandstein mit grünen Dächern, seit dem 29.12.2026 [Teil für Teil nach Fotos](#der-dom-zu-speyer) |
 | St. Goar | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Rheinfels_Bild_1.jpg) | Gestaffelte Burgmauern |
 | St. Goarshausen | [Foto](https://commons.wikimedia.org/wiki/File:Castle_Katz_-_1.jpg) | Runder Turm über Giebeln |
 | St. Wendel | [Foto](https://commons.wikimedia.org/wiki/File:StWendelBasilika-1.jpg) | Turmhaube |

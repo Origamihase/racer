@@ -305,7 +305,7 @@ export class ZielPart {
     // stockte es (#549): Die ersten beiden Schritte kommen in die zwei Bilder davor, ihr Ergebnis merken sich trip und navi.
     // Im Bieterfenster würfelt die Kasse, wann es kommt: Dort stehen wenigstens die Entfernungen immer bereit.
     if (nv.trip) {
-      if (this.T.bid > dt && this.T.bid <= 2 * dt) this.bidTargets();
+      if (this.T.bid > dt && this.T.bid <= 2 * dt) this.bidTargets(2 * dt);
       else if (A.phase === 'fenster' || (this.T.bid > dt && this.T.bid <= 3 * dt)) nv.trip.distances(nv.opening);
     }
     // (ein Zwischenstopp, zwischenstopp.js: Solange abgestimmt wird, ruhen die Gebote)
@@ -619,9 +619,11 @@ export class ZielPart {
     return (this.navi.opening ? TAKT.erste : TAKT.round) - this.eco.sinceArrival;
   }
 
-  bidTargets() {
-    // (wie viel Zeit der Runde bleibt: seit der letzten Ankunft, am Anfang seit dem Start – navi.js TAKT round)
-    this.navi.budget = this.taktRest();
+  bidTargets(vor = 0) {
+    // (wie viel Zeit der Runde bleibt: seit der letzten Ankunft, am Anfang seit dem Start – navi.js TAKT round. vor: so viele
+    // Sekunden vor dem Gebot fragt updateNavi. Die Auswahl gilt je 30 Sekunden Restzeit, und lag die Grenze genau zwischen
+    // beiden Bildern, rechnete das Bild des Gebots doch noch einmal: ein Fund der Rüttel-Probe, 29.12.2026)
+    this.navi.budget = this.taktRest() - vor;
     return this.navi.candidates();
   }
 

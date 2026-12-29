@@ -703,7 +703,7 @@ export function* planOrt(place, opts = {}) {
   const len = opts.len ?? TOWN_LEN[size];
   const rnd = rng(opts.seed ?? hashKey(place.key ?? place.name ?? 'Ort'));
   const top = STREET.top;
-  const plan = { place: { key: place.key, name: place.name ?? place.key, cc: place.cc }, size, region: regionOf(place), look: lookOf(place), len, items: [], fountains: [], squares: [], texts: [], goal: opts.goal ?? opts.island?.u ?? null, landmarks: [] };
+  const plan = { place: { key: place.key, name: place.name ?? place.key, cc: place.cc, lat: place.lat }, size, region: regionOf(place), look: lookOf(place), len, items: [], fountains: [], squares: [], texts: [], goal: opts.goal ?? opts.island?.u ?? null, landmarks: [] };
   const look = LOOKS[plan.look] ?? LOOKS.default;
   // die SkylineTV-LIVE-Stadt (modellstadt.js): Brunnenplätze auf beiden Seiten, Papphaufen, Straßen nach Zuschauern
   const modell = isModellstadt(place);
