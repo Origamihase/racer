@@ -4,7 +4,7 @@
 // aussprechen kann.“ (der Eigentümer am selben Tag). Den echten tragen nur noch die Quellen.
 //
 // Adam war am 17.07.2024 im Stream dort (youtu.be/MZrSvK8ITH8). Jeder Satz hier ist in diesem Video gefallen, auf Deutsch: Die
-// Kellnerin sprach es. Gekürzt ist mancher, erfunden keiner. Sie heißt hier nur „Kellnerin“ und ist nicht ihr Abbild.
+// Kellnerin sprach es, und wie dort siezen sich beide. Sie heißt hier nur „Kellnerin“ und ist nicht ihr Abbild.
 //
 // Ein Besuch ist eine Folge von Akten (ED_BESUCHE), jeder Akt eine Folge von Schritten: w – wer spricht, t – was, zu – 'chat':
 // Er redet mit den Zuschauern und schaut in die Kamera, sonst redet er mit
@@ -32,19 +32,19 @@ export const ED_AKTE = {
   },
   benommen: {
     schritte: [
-      { w: ADAM, t: 'Hab ich mich schon schlecht benommen?', bild: 'aussen', tut: 'wartet', q: V + 189 },
-      { w: SIE, t: 'Natürlich. Du bist durch die Tür gelaufen.', bild: 'kommt', tut: 'kommt', ton: ['diner', 0], chat: true, q: V + 190 },
+      { w: ADAM, t: 'Da bin ich wieder! Oder hab ich mich schon schlecht benommen?', bild: 'aussen', tut: 'wartet', q: V + 189 },
+      { w: SIE, t: 'Natürlich. Sie sind durch die Tür gelaufen.', bild: 'kommt', tut: 'kommt', ton: ['diner', 0], chat: true, q: V + 190 },
       { bild: 'adam', tut: 'staunt', dauer: 0.9 },
     ],
     chat: [
-      { t: 'Kaum sitzt er, hat er schon alles falsch gemacht 😂', q: V + 190 },
+      { t: 'Kaum ist er da, hat er schon alles falsch gemacht 😂', q: V + 190 },
       { t: 'So begrüßt man hier Stammgäste! Mit Absicht 😂', q: V + 0 },
       { t: 'Er hätte durchs Fenster kommen sollen 🪟😂', q: V + 190 },
     ],
   },
   hut: {
     schritte: [
-      { w: SIE, t: 'Willst du einen Hut?', bild: 'kellnerin', tut: 'hutzeigen', q: V + 71 },
+      { w: SIE, t: 'Wollen Sie einen Hut?', bild: 'kellnerin', tut: 'hutzeigen', q: V + 71 },
       { w: ADAM, t: 'Das wäre super geil, ja.', bild: 'adam', tut: 'freut', q: V + 75 },
       { bild: 'hut', tut: 'hut', dauer: 1.7, chat: true },
     ],
@@ -61,14 +61,14 @@ export const ED_AKTE = {
       { w: ADAM, t: 'Da hat sie die ganze Nettigkeit auch wieder ausgeglichen.', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 114 },
     ],
     chat: [
-      { t: 'Burger mit Messer und Gabel. Erwischt 😂🍴', q: V + 103 },
+      { t: 'Wer hier Besteck nimmt, ist Deutscher. Erwischt 😂🍴', q: V + 103 },
       { t: 'Zwei Sekunden nett, dann gleich wieder gemein 😂', q: V + 114 },
     ],
   },
   burger: {
     schritte: [
-      { w: SIE, t: 'Hier ist Ihr Unmöglich-Burger. Genauso unmöglich wie Sie sind.', bild: 'tisch', tut: 'burger', chat: true, q: V + 176 },
-      { w: ADAM, t: 'Ja, mit solchen Leuten kann ich arbeiten.', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 159 },
+      { w: SIE, t: 'Hier ist Ihr Unmöglich-Burger. Genauso unmöglich wie Sie.', bild: 'tisch', tut: 'burger', chat: true, q: V + 176 },
+      { w: ADAM, t: 'Ja, mit solchen Leuten kann ich im Stream arbeiten.', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 159 },
     ],
     chat: [
       { t: 'Unmöglich-Burger für einen unmöglichen Gast 🍔😂', q: V + 176 },
@@ -102,7 +102,7 @@ export const ED_AKTE = {
     schritte: [
       { w: ADAM, t: 'Die Lichter hier funkeln genauso wie Sie.', bild: 'zwei', tut: 'fragt', q: V + 274 },
       { w: SIE, t: 'Oh, das ist so süß!', bild: 'kellnerin', tut: 'geschmeichelt', q: V + 277 },
-      { w: ADAM, t: 'Das ist gar nicht als Kompliment gemeint.', bild: 'adam', tut: 'schuettelt', chat: true, q: V + 279 },
+      { w: ADAM, t: 'Das war gar nicht als Kompliment gemeint.', bild: 'adam', tut: 'schuettelt', chat: true, q: V + 279 },
     ],
     chat: [
       { t: 'Oha, er kann auch unfreundlich 😂', q: V + 279 },
@@ -112,7 +112,7 @@ export const ED_AKTE = {
   hunger: {
     schritte: [
       { w: ADAM, t: 'Sie werden langsam ganz schön freundlich. Das gefällt mir nicht.', bild: 'zwei', tut: 'fragt', q: V + 683 },
-      { w: SIE, t: 'Das ist mein Essen jetzt. Ich bin verhungert.', bild: 'klaut', tut: 'klaut', chat: true, q: V + 685 },
+      { w: SIE, t: 'Das ist jetzt mein Essen. Ich habe Hunger!', bild: 'klaut', tut: 'klaut', chat: true, q: V + 685 },
       { w: ADAM, t: 'Darf es noch Ketchup dazu sein?', bild: 'adam', tut: 'ketchup', q: V + 691 },
     ],
     chat: [
@@ -123,7 +123,7 @@ export const ED_AKTE = {
   },
   musik: {
     schritte: [
-      { w: ADAM, t: 'Die Musik ist ja ziemlich laut. Das gehört ja so, oder?', bild: 'zwei', tut: 'fragt', q: V + 419 },
+      { w: ADAM, t: 'Die Musik ist ja ziemlich laut. Gehört das so?', bild: 'zwei', tut: 'fragt', q: V + 419 },
       { w: SIE, t: 'Er will die Musik ein bisschen lauter!', bild: 'ruft', tut: 'ruft', q: V + 430 },
       { w: ADAM, t: 'No, no, no!', bild: 'adam', tut: 'schuettelt', q: V + 433 },
       { bild: 'party', tut: 'party', ton: ['diner', 1], dauer: 5.4, chat: true },
@@ -139,9 +139,9 @@ export const ED_AKTE = {
   },
   sundae: {
     schritte: [
-      { w: SIE, t: 'Der weltweit kleinste Eisbecher!', bild: 'tisch', tut: 'sundae', dauer: 3.4, chat: true, q: V + 511 },
+      { w: SIE, t: 'Bitte schön, der weltweit kleinste Eisbecher!', bild: 'tisch', tut: 'sundae', dauer: 3.4, chat: true, q: V + 511 },
       { w: ADAM, t: 'Ich freue mich darauf, die Pommes in das Eis zu dippen.', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 575 },
-      { w: SIE, t: 'Du sprichst zu viel.', bild: 'kellnerin', tut: 'nah', q: V + 541 },
+      { w: SIE, t: 'Sie reden zu viel.', bild: 'kellnerin', tut: 'nah', q: V + 541 },
     ],
     chat: [
       { t: 'Wo ist der Eisbecher? Ich brauche eine Lupe 🔍😂', q: V + 511 },
@@ -163,7 +163,7 @@ export const ED_AKTE = {
   rechnung: {
     schritte: [
       { w: SIE, t: 'Hier ist Ihre Rechnung.', bild: 'tisch', tut: 'rechnung', q: V + 804 },
-      { w: ADAM, t: 'Ans Finanzamt: Das gehört so, dass die Rechnung verknüllt ist.', zu: 'chat', bild: 'rechnung', tut: 'zeigt', chat: true, q: V + 840 },
+      { w: ADAM, t: 'Liebes Finanzamt: Das gehört hier so, dass die Rechnung zerknüllt ist.', zu: 'chat', bild: 'rechnung', tut: 'zeigt', chat: true, q: V + 840 },
     ],
     chat: [
       { t: 'Zerknüllt! Das Finanzamt wird sich freuen 🧾😂', q: V + 840 },
@@ -190,10 +190,10 @@ export const ED_TRINKGELD = [
   {
     euro: 2, was: 'War ja fast nett',
     danach: [
-      { w: SIE, t: 'Wo ist mein Geld?', bild: 'kellnerin', tut: 'sauer', chat: true, q: V + 859 },
+      { w: SIE, t: 'Zwei Euro? Wo ist mein Geld?', bild: 'kellnerin', tut: 'sauer', chat: true, q: V + 859 },
       { w: ADAM, t: 'Ich hab selten so ein schlechtes Gefühl nach einem Gespräch gehabt.', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 837 },
     ],
-    chat: [{ t: 'Zwei Euro! Dafür schaut sie jetzt doppelt so böse 😂', q: V + 138 }, { t: 'Falsche Richtung, Hauptsache weg hier 😂', q: V + 1191 }],
+    chat: [{ t: 'Zwei Euro! Dafür schaut sie jetzt doppelt so böse 😂', q: V + 138 }, { t: 'Er läuft in die falsche Richtung. Hauptsache weg hier 😂', q: V + 1191 }],
   },
   {
     euro: 8, was: 'Schön unhöflich',
@@ -218,7 +218,7 @@ export const ED_OHNE = {
     { w: SIE, t: 'Wo ist mein Geld?', bild: 'kellnerin', tut: 'sauer', chat: true, q: V + 859 },
     { w: ADAM, t: 'Okay, wir müssen jetzt hier dringend weg.', zu: 'chat', bild: 'adam', tut: 'erzaehlt', q: V + 1187 },
   ],
-  chat: [{ t: 'Kein Trinkgeld?! LAUF 😂', q: V + 859 }, { t: 'Falsche Richtung, Hauptsache weg hier 😂', q: V + 1191 }],
+  chat: [{ t: 'Kein Trinkgeld?! LAUF 😂', q: V + 859 }, { t: 'Er läuft in die falsche Richtung. Hauptsache weg hier 😂', q: V + 1191 }],
 };
 
 /** Das Sprachstudio, wenn der Wagen auf die Lücke zufährt: Wer den Stream nicht kennt, soll wissen, worauf er sich einlässt. */

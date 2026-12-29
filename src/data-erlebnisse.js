@@ -15,11 +15,19 @@
 //     'chat': Er redet mit den Zuschauern und schaut in die Kamera · bild – die Einstellung, tut – was dabei geschieht (beides:
 //     die Szene) · dauer – so viele Sekunden dauert der Schritt mindestens, ohne t genau so lange · ton – [Name, …]: Dann ruft
 //     das Spiel audio[Name](…) auf · zahlt – { euro, t }: so viel kostet es, und das steht am Rand · chat: true – ab hier
-//     schreibt der Chat die Zeilen dieses Akts · q – der Beleg, in derselben Schreibweise wie in src/data-aufschriften.js
+//     schreibt der Chat die Zeilen dieses Akts · q – der Beleg, in derselben Schreibweise wie in src/data-aufschriften.js ·
+//     frei: true – eigene Worte über den Moment, der dort zu sehen ist (siehe unten)
 //   wahlen – { Name: … }, wo der Spieler etwas aussucht (game/erlebnis.js beschreibt die Felder)
 //   besuche – je Besuch die Folge der Akte. Ein Eintrag { wahl: Name } ist eine Entscheidung des Spielers. Beim ersten Besuch
 //     kommt der erste, dann der nächste, nach dem letzten wieder der erste.
 //   posten – die Zeile der Abrechnung (data.js FINES), wenn es etwas kostet
+//   So wird ein Gespräch daraus (der Eigentümer, 29.12.2026: „Nutze das Wissensarchiv, setze aber kein Wissen vorraus“, „Finde den
+//     Sweetspot zwischen Zitat/Meme und 'unsinnig und/oder hölzern'“): Den Witz macht, was im Stream wirklich gefallen ist. Damit
+//     er auch für jemanden zündet, der den Stream nie gesehen hat, steht davor, worum es geht: erst die Frage, dann die Antwort,
+//     und das Ding hat einen Namen. Dafür darf ein Zitat gekürzt, umgestellt und mit ein paar Worten angebunden sein. Fehlt der
+//     Anlass im Original ganz, kommt ein Satz in eigenen Worten dazu (frei: true), knapp und ohne etwas zu behaupten, das nicht
+//     belegt ist, höchstens einer von vieren. Jeder Satz lässt sich ohne Vorwissen verstehen, die Erklärung steht nicht nur im
+//     Chat. Das prüft tools/erlebnisse-test.mjs, Teil 1.
 //   studio – was das Sprachstudio sagt, wenn der Wagen auf die Lücke zufährt, arm – der Rand, wenn das Geld nicht reicht
 import { ED_DEBBIES } from './data-eddebevics.js';
 import { GIFHORN } from './data-erlebnis-gifhorn.js';

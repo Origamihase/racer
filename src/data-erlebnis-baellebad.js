@@ -2,7 +2,7 @@
 //
 // Vom 30.03. bis zum 04.04.2023 hatte Adam in einem Einkaufszentrum in Leuna sein eigenes Bällebad, ein kleines Becken für Nichtschwimmer und
 // ein großes, mit Kasse und einem „offiziellen Bällemeister“ (Zusammenschnitt: youtu.be/0V_p1Y-0-hQ, Ort und Tage: Wiki, 30.03. bis
-// 04.04.2023). Jeder Satz ist in dem Video gefallen, gekürzt ist mancher, erfunden keiner. Aus vielen Gästen ist hier einer geworden, und
+// 04.04.2023). Die Sätze sind in dem Video gefallen, gekürzt oder so gestellt, dass man sie ohne Vorwissen versteht. Aus vielen Gästen ist hier einer geworden, und
 // keiner hat einen Namen. Der Eintritt war am Ende geschenkt, darum kostet hier auch nichts.
 // Die Felder stehen in data-erlebnisse.js, bild und tut in scenes/baellebad.js. Prüfstand: tools/erlebnisse-test.mjs.
 
@@ -30,9 +30,9 @@ const akte = {
   tief: {
     schritte: [
       { w: ADAM, t: 'Junge, wie tief das ist!', zu: 'chat', bild: 'drin', tut: 'versinkt', q: V + 106 },
-      { w: ADAM, t: 'Mein Kabel! Mein Handy, mein Handy, mein Handy!', bild: 'drin', tut: 'tastet', chat: true, q: V + 114 },
+      { w: ADAM, t: 'Wo ist mein Handy? Mein Handy, mein Handy, mein Handy!', bild: 'drin', tut: 'tastet', chat: true, q: V + 114 },
       { bild: 'drin', tut: 'taucht', dauer: 1.9, ton: RASCHELN },
-      { w: ADAM, t: 'Jetzt verstehe ich, warum ich das gebaut habe.', zu: 'chat', bild: 'drin', tut: 'geniesst', q: V + 359 },
+      { w: ADAM, t: 'Egal. Jetzt verstehe ich, warum ich das gebaut habe!', zu: 'chat', bild: 'drin', tut: 'geniesst', q: V + 359 },
     ],
     chat: [
       { t: 'Das Handy klingelt gleich irgendwo da unten 📱😂', q: V + 114 },
@@ -41,11 +41,11 @@ const akte = {
   },
   meister: {
     schritte: [
-      { w: ADAM, t: 'Und tatsächlich haben wir jetzt einen offiziellen Bällemeister.', zu: 'chat', bild: 'beide', tut: 'stelltVor', q: V + 518 },
-      { w: MEISTER, t: 'Was ihr hier zu Beginn gemacht habt, das ist eigentlich nicht zulässig.', bild: 'meister', tut: 'ruegt', q: V + 522 },
-      { w: MEISTER, t: 'Es wurde gerannt am Beckenrand.', bild: 'meister', tut: 'ruegt', chat: true, q: V + 526 },
+      { w: ADAM, t: 'Wir haben jetzt tatsächlich einen offiziellen Bällemeister!', zu: 'chat', bild: 'beide', tut: 'stelltVor', q: V + 518 },
+      { w: MEISTER, t: 'Was du hier zu Beginn gemacht hast, das ist eigentlich nicht zulässig.', bild: 'meister', tut: 'ruegt', q: V + 522 },
+      { w: MEISTER, t: 'Es wurde am Beckenrand gerannt.', bild: 'meister', tut: 'ruegt', chat: true, q: V + 526 },
       { w: MEISTER, t: 'Und generell ist das auch kein Badeoutfit.', bild: 'beide', tut: 'schautAnSichHerunter', q: V + 526 },
-      { w: MEISTER, t: 'Ich kann dich ja schlecht rauswerfen aus deinem Bällebad.', bild: 'meister', tut: 'ruegt', q: V + 531 },
+      { w: MEISTER, t: 'Aber ich kann dich ja schlecht aus deinem eigenen Bällebad rauswerfen.', bild: 'meister', tut: 'ruegt', q: V + 531 },
     ],
     chat: [
       { t: 'Bällemeister: wie ein Bademeister, nur ohne Wasser 🫡', q: V + 518 },
@@ -54,7 +54,7 @@ const akte = {
   },
   glueck: {
     schritte: [
-      { w: ADAM, t: 'Ich habe das völlig unterschätzt, wie glücklich die Leute sind.', zu: 'chat', bild: 'gast', tut: 'staunt', q: V + 786 },
+      { w: ADAM, t: 'Ich habe völlig unterschätzt, wie glücklich die Leute hier sind.', zu: 'chat', bild: 'gast', tut: 'staunt', q: V + 786 },
       { w: ADAM, t: 'Ich wollte die Leute gar nicht glücklich machen.', zu: 'chat', bild: 'drin', tut: 'gesteht', q: V + 788 },
       { w: ADAM, t: 'Ich wollte einfach nur mein Bällebad.', zu: 'chat', bild: 'drin', tut: 'umarmt', chat: true, q: V + 790 },
     ],
@@ -65,10 +65,10 @@ const akte = {
   },
   kasse: {
     schritte: [
-      { w: ADAM, t: 'Ich darf kassieren, ich hab mein eigenes Kassensystem und so.', zu: 'chat', bild: 'theke', tut: 'stolz', q: V + 600 },
+      { w: ADAM, t: 'Heute darf ich kassieren. Ich hab mein eigenes Kassensystem und so!', zu: 'chat', bild: 'theke', tut: 'stolz', q: V + 600 },
       { w: ADAM, t: 'Hallo, herzlich willkommen bei meinem Bällebad. Wie möchtest du zahlen?', bild: 'kasse', tut: 'kassiert', q: V + 131 },
       { w: GAST, t: 'Ähm, bar.', bild: 'kunde', tut: 'antwortet', q: V + 133 },
-      { w: ADAM, t: 'Oh, das kann ich nicht annehmen. Kein Problem, herzlich willkommen!', bild: 'kasse', tut: 'winktDurch', chat: true, q: V + 134 },
+      { w: ADAM, t: 'Oh, das kann ich nicht annehmen. Komm einfach rein, herzlich willkommen!', bild: 'kasse', tut: 'winktDurch', chat: true, q: V + 134 },
       { bild: 'sprung', tut: 'gastSpringt', dauer: 2.3, ton: ['baelle', 1, 1.45] },
       SPRUNG,
     ],
@@ -79,7 +79,7 @@ const akte = {
   },
   versinkt: {
     schritte: [
-      { w: ADAM, t: 'Oh, man versinkt einfach, ist das nicht geil?', zu: 'chat', bild: 'drin', tut: 'sinkt', chat: true, q: V + 685 },
+      { w: ADAM, t: 'Man versinkt hier einfach. Ist das nicht geil?', zu: 'chat', bild: 'drin', tut: 'sinkt', chat: true, q: V + 685 },
       { bild: 'drin', tut: 'cap', dauer: 1.5, ton: RASCHELN },
       { w: ADAM, t: 'Das macht so viel Spaß!', zu: 'chat', bild: 'drin', tut: 'schiesstHoch', ton: ['baelle', 1], q: V + 785 },
     ],
@@ -98,7 +98,7 @@ const sprung = {
     {
       was: 'Volle Kanne mit Anlauf',
       danach: [
-        { w: ADAM, t: 'Ansonsten kannst du einfach hier so draufgehen und volle Kanne.', zu: 'chat', bild: 'anlauf', tut: 'zielt', q: V + 1240 },
+        { w: ADAM, t: 'Man geht einfach hier so drauf, und dann volle Kanne!', zu: 'chat', bild: 'anlauf', tut: 'zielt', q: V + 1240 },
         SPRUNG,
         { w: ADAM, t: 'Ich bin zwar mit der Nase aufgekommen, aber ansonsten voll entspannt.', zu: 'chat', bild: 'drin', tut: 'reibtNase', chat: true, q: V + 1245 },
       ],
@@ -107,9 +107,9 @@ const sprung = {
     {
       was: 'Mit anderthalb Drehungen',
       danach: [
-        { w: ADAM, t: 'Das heißt, ich versuche bei dem Sprung, mich anderthalbfach zu drehen.', zu: 'chat', bild: 'anlauf', tut: 'zielt', q: V + 1446 },
+        { w: ADAM, t: 'Bei diesem Sprung versuche ich, mich anderthalbfach zu drehen.', zu: 'chat', bild: 'anlauf', tut: 'zielt', q: V + 1446 },
         { ...SPRUNG, tut: 'dreht' },
-        { w: ADAM, t: 'Ja, okay, war jetzt nicht so der geilste Sprung.', zu: 'chat', bild: 'drin', tut: 'schwindlig', chat: true, q: V + 772 },
+        { w: ADAM, t: 'Ja, okay, das war jetzt nicht so der geilste Sprung.', zu: 'chat', bild: 'drin', tut: 'schwindlig', chat: true, q: V + 772 },
       ],
       chat: [{ t: 'Anderthalb Drehungen, davon anderthalb daneben 🌀😂', q: V + 1446 }, { t: 'Von mir gibt es trotzdem eine 10 🏅', q: V + 772 }],
     },
@@ -117,8 +117,8 @@ const sprung = {
       was: 'Erst mal ins kleine Becken',
       danach: [
         { bild: 'kleinNah', tut: 'steigt', dauer: 1.7, ton: RASCHELN },
-        { w: ADAM, t: 'Das hier ist ein kleines Bällebad für zwischendurch.', zu: 'chat', bild: 'kleinNah', tut: 'planscht', q: V + 60 },
-        { w: ADAM, t: 'Es ist ein Ort der Entspannung.', zu: 'chat', bild: 'kleinNah', tut: 'ruht', chat: true, q: V + 374 },
+        { w: ADAM, t: 'Das hier ist das kleine Bällebad für zwischendurch.', zu: 'chat', bild: 'kleinNah', tut: 'planscht', q: V + 60 },
+        { w: ADAM, t: 'Es ist ein Ort der Entspannung. Okay, genug entspannt!', zu: 'chat', bild: 'kleinNah', tut: 'ruht', chat: true, q: V + 374 },
         SPRUNG,
       ],
       chat: [{ t: 'Nichtschwimmer müssen erst mal zum Seepferdchen 🏊', q: V + 60 }, { t: 'Entspannung hat drei Sekunden gehalten 😂', q: V + 374 }],
@@ -144,17 +144,17 @@ const becken = {
         { w: ADAM, t: 'Oh nein, ein Piranha, ein Piranha, ein Piranha!', bild: 'drin', tut: 'panik', q: V + 565 },
         { w: ADAM, t: 'Herr Bällemeister, retten Sie mich!', bild: 'beide', tut: 'ruft', chat: true, q: V + 569 },
         { bild: 'rettung', tut: 'rettet', dauer: 2.6, ton: RASCHELN },
-        { w: ADAM, t: 'Oh ja, ich war kurz vorm Versinken.', bild: 'rettung', tut: 'gerettet', q: V + 574 },
+        { w: ADAM, t: 'Danke! Ich war kurz vorm Versinken.', bild: 'rettung', tut: 'gerettet', q: V + 574 },
       ],
       chat: [{ t: 'Ein Piranha! Im Bällebad! In Leuna! 🐟😱', q: V + 565 }, { t: 'Jetzt versinkt der Bällemeister auch. Wir brauchen noch einen 😂', q: V + 576 }],
     },
     {
       was: 'Die Bälle sortieren',
       danach: [
-        { w: GAST, t: 'Wir sortieren jetzt noch Farben.', bild: 'gast', tut: 'sortiertAn', q: V + 863 },
+        { w: GAST, t: 'Wir sortieren jetzt die Bälle nach Farben.', bild: 'gast', tut: 'sortiertAn', q: V + 863 },
         { bild: 'becken', tut: 'sortiert', dauer: 3.2, ton: RASCHELN },
         { w: ADAM, t: 'Das klingt nach einer Idee, die ihr nach einer Minute wieder aufgebt.', bild: 'drin', tut: 'zweifelt', q: V + 869 },
-        { w: ADAM, t: 'Aber wir haben mehr verschiedene Farben als Ecken.', zu: 'chat', bild: 'becken', tut: 'zaehlt', chat: true, q: V + 890 },
+        { w: ADAM, t: 'Und wir haben mehr verschiedene Farben als Ecken.', zu: 'chat', bild: 'becken', tut: 'zaehlt', chat: true, q: V + 890 },
       ],
       chat: [{ t: 'Fünf Farben, vier Ecken. Orange muss in die Mitte 🟠', q: V + 890 }, { t: 'Die ziehen das wirklich durch 😂', q: V + 861 }],
     },
@@ -163,7 +163,7 @@ const becken = {
       danach: [
         { w: ADAM, t: 'Auf die Plätze, fertig, los!', bild: 'rennen', tut: 'startet', q: V + 1413 },
         { bild: 'rennen', tut: 'rennt', dauer: 3, ton: ['baelle', 1] },
-        { w: ADAM, t: 'Wenn ich das schaffe, dann schaffe ich alles in diesem Bällebad.', zu: 'chat', bild: 'sieg', tut: 'keucht', q: V + 1643 },
+        { w: ADAM, t: 'Ich dachte mir: Wenn ich das schaffe, dann schaffe ich hier alles.', zu: 'chat', bild: 'sieg', tut: 'keucht', q: V + 1643 },
         { w: ADAM, t: 'Dankeschön an alle, die an mich geglaubt haben!', zu: 'chat', bild: 'sieg', tut: 'jubelt', chat: true, q: V + 1646 },
       ],
       chat: [{ t: 'Alle Kanalpunkte auf Mini Adam, ich wusste es 🏆', q: V + 1646 }, { t: 'Drei Meter in drei Sekunden. Weltrekord im Bällebad 😂', q: V + 1643 }],
