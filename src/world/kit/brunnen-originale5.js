@@ -709,7 +709,7 @@ function luebeck(b) {
   // Das Mädchen auf der linken, der Junge auf der rechten Mauer
   mensch(b, -0.92, 0.42, -0.5, PI / 2 + 0.25, 0.9, { hair: { style: 'pony', col: HAAR }, pose: { ar: [0.5, -0.75, 0.2], al: [-0.2, -0.6, 0.78], sit: true } });
   mensch(b, 1.12, 0.19, 0.62, -PI / 2 - 0.5, 0.92, { hair: { style: 'short', col: HAAR }, pose: { ar: [0.05, -0.5, 0.86], al: [-0.05, -0.5, 0.86], sit: true } });
-  // Seine Stiefel stehen neben der Mauer
+  // Ein Paar Stiefel steht neben der Mauer
   erz(b, 'dunkel', () => { for (const k of paar) { F.cyl(1.56 + k * 0.09, 0.1, 0.05 + k * 0.05, 0.075, 0.085, 0.3, grau(110), { seg: 8 }); F.ball(1.62 + k * 0.09, 0.14, 0.12 + k * 0.05, 0.085, grau(110), { ws: 7, hs: 4, sz: 1.4, sy: 0.7 }); } });
   return [wy, 2.1, true];
 }
@@ -858,9 +858,12 @@ function osnabrueck(b) {
       bb.F.rod([u, v, w - 0.05], [u - 0.05, v + 0.05, w + 0.24], 0.024, grau(110), { seg: 6, r1: 0.014, caps: true });
     },
   });
-  // aus dem Felsen unter seinen Füßen rinnt es über die Stufen ins Becken
-  for (const x of b.lod ? [0.2] : [-0.45, 0.05, 0.5]) bogen(b, [x, 0.72, zw + 0.41], [0, 0.03, 1.32], wy, 0.03);
-  for (const k of paar) bogen(b, [k * 1.45, 1.15, zw + 0.2], [0, 0.05, 0.5], wy, 0.032);
+  // Oben aus dem Felsen strömt das Wasser auf ihn herab, dann über die Stufen ins Becken
+  for (const x of b.lod ? [-0.3, 0.4] : [-0.56, -0.2, 0.16, 0.52]) {
+    bogen(b, [x, 3.22, zw - 0.14], [0, 0.03, 0.12], 1.26, 0.034);
+    bogen(b, [x, 1.26, zw + 0.33], [0, 0.03, 0.85], 0.58, 0.04);
+    bogen(b, [x * 1.3, 0.58, zw + 1.0], [0, 0.03, 0.9], wy, 0.045);
+  }
   return [wy, 4.3, true];
 }
 

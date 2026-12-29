@@ -280,13 +280,13 @@ export const ECHT = {
   'Baden-Baden': {
     mega: ['So viele Stufen, so viel Wasser!', 'Hallo, Grotte da oben!'],
     chat: ['Die vielen Stufen bis ins Tal!'],
-    omi: ['Oben die Grotte mit ihren Bögen, unten ein halber Kreis. Dazwischen rauscht die Treppe.'],
+    omi: ['Oben drei Bögen, unten ein rundes Becken. Dazwischen hüpft das Wasser von Stein zu Stein.'],
     fakt: 'Das Paradies am Annaberg in Baden-Baden überwindet im Original vierzig Meter Höhenunterschied.',
   },
   'Bilbao': {
     mega: ['Kaixo, Bilbao!', 'Hallo, Fuente de Doña Casilda!'],
     chat: ['Das ist eine Bühne für Wasser'],
-    omi: ['Von der Pergola aus hätte ich alle Wasserbögen auf einmal im Blick.'],
+    omi: ['Von den Säulen aus hätte ich alle Wasserbögen auf einmal im Blick.'],
     fakt: 'Im Park Doña Casilda in Bilbao gibt es an Festtagen Wasserspiele mit Licht und Musik.',
   },
   'Binz': {
@@ -340,7 +340,7 @@ export const ECHT = {
   'Cuxhaven': {
     mega: ['Acht Ecken, ahoi!', 'Hallo, Ziegelbrunnen an der Alten Liebe!'],
     chat: ['Die Fugen sind versetzt!'],
-    omi: ['Die roten Ziegel liegen in Schichten. An jeder Ecke stoßen zwei Reihen zusammen.'],
+    omi: ['Auf jeder Seite strahlt ein heller Stein wie eine kleine Sonne. Und das bei jedem Wetter.'],
     fakt: 'Der achteckige Ziegelbrunnen an der Alten Liebe in Cuxhaven stammt von 1927.',
   },
   'Davos': {
@@ -483,7 +483,7 @@ export const ECHT = {
   },
   'Rastatt': {
     mega: ['Fahne hoch, Rastatt!', 'Hallo, Bernhardusbrunnen!'],
-    chat: ['Noch ein Gesicht am Sockel!'],
+    chat: ['Zwei Delfine füllen die Muscheln 🐬'],
     omi: ['Beim Fahnenträger lohnt sich der zweite Blick. Am roten Stein sitzt ein Medaillon.'],
     fakt: 'Der Bernhardusbrunnen aus rotem Sandstein wurde 1776 in Rastatt vollendet.',
   },
@@ -603,7 +603,7 @@ export const ECHT = {
   },
   'Arles': {
     mega: ['Salut, Arles!', 'Hallo, Fontaine de l’Obélisque!'],
-    chat: ['Die Löwen sitzen am Fuß des Steins'],
+    chat: ['Vier Löwen liegen unter dem Obelisken 🦁'],
     omi: ['Über den Löwen wird der Stein immer schmaler. Mein Blick wandert bis zur Spitze.'],
     fakt: 'Der römische Obelisk auf der Place de la République stand einst im Zirkus von Arles.',
   },
@@ -681,7 +681,7 @@ export const ECHT = {
   },
   'Erlangen': {
     mega: ['Grüße in den Schlossgarten!', 'Hallo, Hugenottenbrunnen!'],
-    chat: ['Man kann durch den Felsen durchschauen 👀'],
+    chat: ['Auf dem Felsen sitzen überall Figuren 👀'],
     omi: ['Familien, Götter und ganz oben der Markgraf. Drei Stockwerke aus Fels.'],
     fakt: 'Der Erlanger Schlossgarten hat seit 1706 einen Brunnen mit einem Felsenberg im ovalen Becken.',
   },
@@ -735,8 +735,8 @@ export const ECHT = {
   },
   'Ingolstadt': {
     mega: ['Grüß Gott, Kaiser!', 'Hallo, Ludwigsbrunnen!'],
-    chat: ['Der Grundriss ist ein Kleeblatt 🍀'],
-    omi: ['Vier runde Ausbuchtungen hat der Rand. In der Mitte steht Kaiser Ludwig.'],
+    chat: ['Der Rand sieht aus wie eine Blüte 🌸'],
+    omi: ['Vier große und vier kleine Bögen hat der Rand. In der Mitte steht Kaiser Ludwig.'],
     fakt: 'Die Ingolstädter Brunnenfigur zeigt Ludwig den Bayern. Das Werk stammt von 1881.',
   },
   'Innsbruck': {
@@ -784,7 +784,7 @@ export const ECHT = {
   'Lissabon': {
     mega: ['Olá, Lisboa!', 'Hallo, Fonte do Rossio!'],
     chat: ['Die obere Schale ist die kleinere'],
-    omi: ['Die zweite Schale ist kleiner als die erste. Darunter stehen die dunklen Figuren.'],
+    omi: ['Vier Meerfrauen schicken das Wasser im hohen Bogen zur Schale. Und sie treffen jedes Mal.'],
     fakt: 'Die beiden Bronzebrunnen auf dem Rossio wurden aus Frankreich nach Lissabon gebracht.',
   },
   'Liverpool': {
@@ -806,10 +806,10 @@ export const ECHT = {
     fakt: 'Im Luxemburger Hämmelsmarsch hat sich Wil Lofy selbst als Akkordeonspieler dargestellt.',
   },
   'Lübeck': {
-    mega: ['Lies uns was vor!', 'Hallo, Timmermann-Brunnen!'],
-    chat: ['Zwei hören zu und der ganze Chat 📖'],
-    omi: ['Ein Buch in der Hand, zwei Kinder am Rand. Jetzt möchte ich die Geschichte auch hören.'],
-    fakt: 'In Travemünde erinnert der Brunnen auf dem alten Marktplatz an Otto Timmermann.',
+    mega: ['Erzähl uns was!', 'Hallo, Timmermann-Brunnen!'],
+    chat: ['Zwei hören zu und der ganze Chat 👂'],
+    omi: ['Einer erzählt, zwei Kinder hören zu. Und wem gehören die Stiefel neben der Mauer?'],
+    fakt: 'In Travemünde erinnert der Brunnen auf dem alten Marktplatz an Otto Timmermann, der dort Geschichten erzählt.',
   },
   'Lüneburg': {
     mega: ['Grüße an den Mond, Luna!', 'Hallo, Lunabrunnen!'],
@@ -826,13 +826,13 @@ export const ECHT = {
   'Monterrey': {
     mega: ['¡Hola, Neptuno!', 'Hallo, Fuente de Neptuno!'],
     chat: ['Neptuns Kutsche hat Seepferdestärken'],
-    omi: ['Neptun steht auf einem Wagen. Zwei Pferde ziehen ihn durch das Wasser.'],
+    omi: ['Neptun steht auf seinem Muschelwagen. Zwei Meerpferde bäumen sich davor auf.'],
     fakt: 'Die Fuente de Neptuno zeigt den Meeresgott mit seinem Gespann und fünf Nymphen.',
   },
   'Nîmes': {
     mega: ['Bonjour, Nîmes!', 'Hallo, Fontaine Pradier!'],
     chat: ['Sie trägt ja einen ganzen Tempel!'],
-    omi: ['Vier Figuren sitzen um die Säule. Die Dame oben trägt einen kleinen Tempel als Krone.'],
+    omi: ['Vier Figuren sitzen um den Sockel. Die Dame oben trägt einen kleinen Tempel als Krone.'],
     fakt: 'Die Kopfbedeckung der Stadtfigur von Nîmes greift die Form der Maison Carrée auf.',
   },
   'Orlando': {
@@ -922,7 +922,7 @@ export const ECHT = {
   'Turku': {
     mega: ['Hei, Turku!', 'Hallo, Harmonia!'],
     chat: ['Ein Wal taucht ab 🐋'],
-    omi: ['Vom Wal sieht man nur die große Schwanzflosse. Das Wasser spritzt an beiden Seiten hoch.'],
+    omi: ['Vom Wal sieht man nur die große Schwanzflosse. Das Wasser sprüht aus der Mitte herab.'],
     fakt: 'Die Stahlskulptur Harmonia im Fluss Aura wird in Turku auch „Walschwanz“ genannt.',
   },
   'Vancouver': {
@@ -939,8 +939,8 @@ export const ECHT = {
   },
   'Wetzlar': {
     mega: ['Hallo, Barbara!', 'Hallo, Eisenmarktbrunnen!'],
-    chat: ['Ein Turm zum Mitnehmen 🏰'],
-    omi: ['Barbara hat ihren eigenen kleinen Turm dabei. Er passt bequem auf ihren Arm.'],
+    chat: ['Barbara breitet die Arme aus 🤗'],
+    omi: ['Barbara steht oben auf ihrer Säule und breitet die Arme aus. So begrüßt man Gäste!'],
     fakt: 'Die Figur am Wetzlarer Eisenmarktbrunnen stellt die heilige Barbara dar.',
   },
   'Worms': {
@@ -1029,8 +1029,8 @@ export const ECHT = {
   },
   'Rostock': {
     mega: ['Moin, Rostock!', 'Hallo, Brunnen der Lebensfreude!'],
-    chat: ['Die Pyramide aus Menschen!'],
-    omi: ['Vier in der Mitte und rundherum Tiere. Das nenne ich einen Familienausflug.'],
+    chat: ['Das Kind ganz oben hat einen Ball!'],
+    omi: ['Vier in der Mitte, zwei liegen in der Sonne. Und die Vögel haben den besten Platz.'],
     fakt: 'Das Rostocker Vorbild auf dem Universitätsplatz zeigt 16 Skulpturen.',
   },
   'Detroit': {
@@ -1047,8 +1047,8 @@ export const ECHT = {
   },
   'Dublin': {
     mega: ['Hello, Anna Livia!', 'Hallo, Anna Livia!'],
-    chat: ['Die liegende Frau am Wasser 💚'],
-    omi: ['Anna Livia ruht sich im langen Becken aus. Ich aktiviere den Ruhemodus.'],
+    chat: ['Ihre Haare fließen wie Wasser 💚'],
+    omi: ['Anna Livia ruht sich im großen Becken aus. Ich aktiviere den Ruhemodus.'],
     fakt: 'Anna Livia verkörpert den Fluss Liffey. Das Vorbild stand früher in der O’Connell Street.',
   },
   'Valencia': {
@@ -1125,8 +1125,8 @@ export const ECHT = {
   },
   Bremen: {
     mega: ['Moin vom Domshof!', 'Neptun, Ahoi!'],
-    chat: ['Neptun auf seinem Wagen 🔱'],
-    omi: ['Vor Neptuns Wagen stehen zwei Pferde. Meine Reifendruckanzeige bleibt leer.'],
+    chat: ['Neptun und zwei Pferdeköpfe 🔱'],
+    omi: ['Von den Pferden sieht man nur die Köpfe. Für zwei Pferdestärken reicht das locker.'],
     fakt: 'Der Neptun auf dem Bremer Domshof ist ein Werk von Waldemar Otto.',
   },
   Wuppertal: {
@@ -1264,8 +1264,8 @@ export const ECHT = {
   'San Francisco': {
     mega: ['Hello, Embarcadero!', 'Ecken statt Kurven!'],
     chat: ['Ein Labyrinth aus Beton 🧩'],
-    omi: ['Die dicken Rohre haben lauter rechte Winkel. Mein Routenplaner gibt auf.'],
-    fakt: 'Die Vaillancourt Fountain steht an der Embarcadero Plaza in San Francisco.',
+    omi: ['Die dicken Rohre knicken ab, wie sie wollen. Mein Routenplaner gibt auf.'],
+    fakt: 'Die Vaillancourt Fountain bekam die Embarcadero Plaza im Jahr 1971. Ihr Künstler heißt Armand Vaillancourt.',
   },
   Houston: {
     mega: ['Howdy, Houston!', 'Was für eine Wasserwand!'],
@@ -1282,7 +1282,7 @@ export const ECHT = {
   Portland: {
     mega: ['Grüße nach Portland!', 'Felsen mitten in der Stadt!'],
     chat: ['Die versetzten Blöcke 😍'],
-    omi: ['Die eckigen Terrassen wirken wie Felsen. Eine davon hat sogar einen Überhang.'],
+    omi: ['Die Blöcke wirken wie Felsen. Vorn liegen Platten im Wasser, da könnte man fast parken.'],
     fakt: 'Die Keller Fountain erinnert an Wasserfälle der Columbia River Gorge.',
   },
   Stockholm: {
