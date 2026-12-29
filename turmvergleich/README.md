@@ -1,6 +1,6 @@
 # Drei Türme und zwei Brunnenplätze
 
-Die Fotos sind Vorschauen von Wikimedia Commons. Die Modelle sind im gleichen Blickwinkel wie das bisherige Modell aufgenommen. Die Nahaufnahmen zeigen den veränderten Teil des Turms.
+Die Fotos sind auf ihren Dateiseiten bei Wikimedia Commons verlinkt. Die Modelle sind im gleichen Blickwinkel wie das bisherige Modell aufgenommen. Die Nahaufnahmen zeigen den veränderten Teil des Turms.
 
 ### Neues Rathaus Hannover · Blick vom Maschteich
 
@@ -8,7 +8,7 @@ Die Fotos sind Vorschauen von Wikimedia Commons. Die Modelle sind im gleichen Bl
 
 | Foto | Bisher | Neu |
 | --- | --- | --- |
-| [![Blick vom Maschteich](Hannover.jpg)](Hannover.jpg) | [![Hannover bisher](Hannover-alt.png)](Hannover-alt.png) | [![Hannover neu](Hannover-neu.png)](Hannover-neu.png) |
+| [Blick vom Maschteich auf Commons](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_Maschteich.jpg) | [![Hannover bisher](Hannover-alt.png)](Hannover-alt.png) | [![Hannover neu](Hannover-neu.png)](Hannover-neu.png) |
 
 Foto von Pedelecs (Wikivoyage Shared) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Hannover_Maschteich.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Zusätzlich gibt es den Turm im Detail [vorher](Hannover-detail-alt.png) und [nachher](Hannover-detail-neu.png).
 
@@ -18,7 +18,7 @@ Die Glockengeschosse der beiden Westtürme sind breiter geworden. Ihre achteckig
 
 | Foto | Bisher | Neu |
 | --- | --- | --- |
-| [![Blick vom Domplatz](Magdeburg.jpg)](Magdeburg.jpg) | [![Magdeburg bisher](Magdeburg-alt.png)](Magdeburg-alt.png) | [![Magdeburg neu](Magdeburg-neu.png)](Magdeburg-neu.png) |
+| [Blick vom Domplatz auf Commons](https://commons.wikimedia.org/wiki/File:Magdeburger_Dom_Cathedral_%2840705658233%29.jpg) | [![Magdeburg bisher](Magdeburg-alt.png)](Magdeburg-alt.png) | [![Magdeburg neu](Magdeburg-neu.png)](Magdeburg-neu.png) |
 
 Foto von Mar Yung · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Magdeburger_Dom_Cathedral_%2840705658233%29.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Zusätzlich gibt es den Turm im Detail [vorher](Magdeburg-detail-alt.png) und [nachher](Magdeburg-detail-neu.png).
 
@@ -28,7 +28,7 @@ Der Westturm beginnt jetzt mit einem breiten Achteck aus rotem Sandstein. Über 
 
 | Foto | Bisher | Neu |
 | --- | --- | --- |
-| [![Westturm](Mainz.jpg)](Mainz.jpg) | [![Mainz bisher](Mainz-alt.png)](Mainz-alt.png) | [![Mainz neu](Mainz-neu.png)](Mainz-neu.png) |
+| [Westturm auf Commons](https://commons.wikimedia.org/wiki/File:Cathedral_%28Mainz%29_2.jpg) | [![Mainz bisher](Mainz-alt.png)](Mainz-alt.png) | [![Mainz neu](Mainz-neu.png)](Mainz-neu.png) |
 
 Foto von M.M.Minderhoud · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cathedral_%28Mainz%29_2.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Zusätzlich gibt es den Turm im Detail [vorher](Mainz-detail-alt.png) und [nachher](Mainz-detail-neu.png).
 
