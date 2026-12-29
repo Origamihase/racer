@@ -22,7 +22,7 @@
 // Keine Pflichtprüfung: Sie läuft bei uns und jede Nacht (.github/workflows/dauertest.yml).
 import { writeFileSync } from 'node:fs';
 import { oeffne } from './lib/spielseite.mjs';
-import { centgleich, ganz, SPIELER, spieler } from './lib/spieler.mjs';
+import { ganz, nachNeuladen, SPIELER, spieler, startMinuten } from './lib/spieler.mjs';
 
 const arg = (name, d) => {
   const i = process.argv.indexOf('--' + name);
@@ -42,6 +42,11 @@ const UHR = NACHT !== null ? (NACHT * 7) % 24 : arg('uhr');
 // (sonst wäre er grün, ohne einen Meter gefahren zu sein)
 if (!(MINUTEN > 0 && MINUTEN < 1e5) || !Number.isFinite(KEIM)) {
   console.error(`--minuten und --keim (oder --nacht) brauchen eine Zahl, die Minuten mehr als 0: ${process.argv.slice(2).join(' ')}`);
+  process.exit(2);
+}
+// (die Startzeit im Menü zählt in Minuten: 21 allein war 0:21 Uhr und stand nach dem Neuladen wieder auf 10 Uhr. Codex, 29.12.2026)
+if (UHR !== undefined && startMinuten(UHR) === null) {
+  console.error(`--uhr braucht eine volle Stunde von 0 bis 23: ${UHR}`);
   process.exit(2);
 }
 const NEU = Number(arg('neuladen', 40)); // alle so viele Spielminuten lädt er die Seite neu
@@ -75,7 +80,7 @@ async function spiele(name) {
       __MA.frozen = true;
       window.__UHR.halt();
     });
-    if (UHR !== undefined) await s.ev((u) => __MA.menus.h.setting('startzeit', Number(u)), UHR);
+    if (UHR !== undefined) await s.ev((u) => __MA.menus.h.setting('startzeit', u), startMinuten(UHR));
     await s.ev(spieler, [typ, k]);
   };
   /** Der Tab liegt so viele Sekunden hinten: Die Seite erfährt es, die Uhr läuft, die Spielschleife steht. */
@@ -132,19 +137,16 @@ async function spiele(name) {
       // mitten im Stream neu laden: Beim nächsten Start ist er gebucht
       const vor = await s.ev(() => {
         window.dispatchEvent(new Event('pagehide'));
-        return { wallet: __MA.save.wallet, offen: __MA.save.pending?.money, muenzen: __MA.save.kaugummi?.length, visits: Object.keys(__MA.save.visits || {}).length };
+        return { wallet: __MA.save.wallet, offen: __MA.game.interim().money, gemerkt: __MA.save.pending?.money, streams: __MA.save.stats.runs, visits: Object.keys(__MA.save.visits || {}).length };
       });
       await s.neuLaden();
       await einziehen(KEIM * 1000 + t);
       // (gebucht wird, sobald die Sperre der alten Seite frei ist, tabs.js watch; die Uhr der Probe steht, ihre Zeitgeber
       // laufen nur mit vor)
       for (let i = 0; i < 50 && (await s.ev(() => (window.__UHR.vor(500), !!__MA.save.pending))); i++) await new Promise((f) => setTimeout(f, 100));
-      const nach = await s.ev(() => ({ wallet: __MA.save.wallet, visits: Object.keys(__MA.save.visits || {}).length, offen: !!__MA.save.pending }));
-      const soll = Math.round((vor.wallet + (vor.offen || 0)) * 100) / 100;
-      if (!centgleich(nach.wallet, soll)) rot.push(`${t} s: nach dem Neuladen ${nach.wallet} € statt ${soll} € (vorher ${vor.wallet}, offen ${vor.offen})`);
-      if (nach.visits < vor.visits) rot.push(`${t} s: nach dem Neuladen nur noch ${nach.visits} statt ${vor.visits} besuchte Orte`);
+      const nach = await s.ev(() => ({ wallet: __MA.save.wallet, streams: __MA.save.stats.runs, visits: Object.keys(__MA.save.visits || {}).length, offen: !!__MA.save.pending }));
+      rot.push(...nachNeuladen(vor, nach).map((f) => `${t} s: ${f}`));
       buch.push(`${uhr(t)}  neu geladen: ${vor.wallet} € + ${vor.offen} € = ${nach.wallet} €`);
-      if (nach.offen) rot.push(`${t} s: nach dem Neuladen steht der alte Stream noch offen`);
     }
     if (rot.length > 12 || s.fehler.length > 40) break;
   }

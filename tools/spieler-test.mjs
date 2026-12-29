@@ -7,7 +7,8 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { wegenSperre } from './lib/konsole.mjs';
-import { centgleich, ganz, SPIELER, spieler } from './lib/spieler.mjs';
+import { parseSave } from '../src/save.js';
+import { centgleich, ganz, nachNeuladen, SPIELER, spieler, startMinuten } from './lib/spieler.mjs';
 
 let fails = 0;
 const ok = (gut, text) => { console.log(`  ${gut ? '✓' : '✗'} ${text}`); if (!gut) fails++; };
@@ -51,6 +52,30 @@ function seite({ money = 0, breakdown = {} } = {}) {
   ok(centgleich(139.22, 32.22 + 107) && !centgleich(201.01, 201) && !centgleich(NaN, NaN) && !centgleich(undefined, 1), 'nach dem Neuladen zählt jeder Cent');
 }
 
+{
+  // Codex, 29.12.2026: Ging der ganze Zwischenstand verloren, rechnete die Probe mit 0 € offen und blieb grün
+  const vor = { wallet: 200, offen: 1, gemerkt: 1, streams: 2, visits: 5 };
+  const nach = { wallet: 201, streams: 3, visits: 5, offen: false };
+  const gut = [[vor, nach], [{ ...vor, offen: 0, gemerkt: 0 }, { ...nach, wallet: 200 }], [{ ...vor, offen: -3.2, gemerkt: -3.2 }, { ...nach, wallet: 196.8 }], [vor, { ...nach, visits: 6 }]].filter((x) => nachNeuladen(...x).length);
+  const falsch = Object.entries({
+    'nichts gemerkt': [{ ...vor, gemerkt: undefined }, { ...nach, wallet: 200, streams: 2 }],
+    'alter Stand gemerkt': [{ ...vor, gemerkt: 0.45 }, { ...nach, wallet: 200.45 }],
+    'ein Cent fehlt': [vor, { ...nach, wallet: 200.99 }],
+    'Betrag ist keine Zahl': [{ ...vor, offen: NaN, gemerkt: NaN }, { ...nach, wallet: 200 }],
+    'Stream nicht gezählt': [vor, { ...nach, streams: 2 }],
+    'Stream doppelt gezählt': [vor, { ...nach, streams: 4 }],
+    'Ort vergessen': [vor, { ...nach, visits: 4 }],
+    'Stream noch offen': [vor, { ...nach, offen: true }],
+  }).filter(([, x]) => !nachNeuladen(...x).length).map(([was]) => was);
+  ok(!gut.length && !falsch.length, `nach dem Neuladen stimmen Guthaben, Zahl der Streams und Orte (zu Unrecht gemeldet: ${JSON.stringify(gut)}, übersehen: ${falsch.join(', ') || 'nichts'})`);
+}
+{
+  // … und jede Startzeit lag kurz nach Mitternacht, weil die Stunde als Minuten ankam
+  const stunden = Array.from({ length: 24 }, (_, h) => h).filter((h) => [h, String(h)].some((u) => startMinuten(u) !== h * 60 || parseSave(JSON.stringify({ settings: { startzeit: startMinuten(u) } })).settings.startzeit !== h * 60));
+  const muell = [24, -1, 7.5, '', 'abend', '21:00', true, null, undefined, NaN].filter((u) => startMinuten(u) !== null);
+  ok(!stunden.length && !muell.length, `--uhr ist eine volle Stunde, das Spiel fängt dann an und merkt sie sich (falsch: ${[...stunden, ...muell].join(', ') || 'keine'})`);
+}
+
 console.log('2. Meldungen der Konsole');
 {
   const m = (text, url = '') => ({ text: () => text, location: () => ({ url }) });
@@ -63,9 +88,9 @@ console.log('2. Meldungen der Konsole');
 console.log('3. Aufruf');
 {
   const probe = fileURLToPath(new URL('./spieler-probe.mjs', import.meta.url));
-  const falsch = [['--minuten', '0'], ['--minuten', 'xxx'], ['--minuten', '-5'], ['--minuten', 'Infinity'], ['--nacht', 'heute']].filter((args) => {
+  const falsch = [['--minuten', '0'], ['--minuten', 'xxx'], ['--minuten', '-5'], ['--minuten', 'Infinity'], ['--nacht', 'heute'], ['--minuten', '1', '--uhr', '24'], ['--minuten', '1', '--uhr', 'abends']].filter((args) => {
     const r = spawnSync(process.execPath, [probe, ...args], { encoding: 'utf8', timeout: 20_000 });
-    return r.status !== 2 || !/brauchen eine Zahl/.test(r.stderr);
+    return r.status !== 2 || !/brauchen eine Zahl|braucht eine volle Stunde/.test(r.stderr);
   });
   ok(!falsch.length, `ohne brauchbare Dauer oder Zahl der Nacht startet er gar nicht erst (${falsch.map((a) => a.join(' ')).join(', ') || 'alle abgelehnt'})`);
 }

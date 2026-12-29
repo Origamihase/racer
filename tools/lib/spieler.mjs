@@ -33,6 +33,29 @@ export async function ganz(schritte, spiele, verstecke) {
 /** Zwei Beträge in Euro sind auf den Cent gleich. Was keine Zahl ist, ist nie gleich. */
 export const centgleich = (a, b) => Math.abs(a - b) < 0.005;
 
+/** Startzeit für das Menü: volle Stunde 0 bis 23 in Minuten seit Mitternacht (save.js startzeit), sonst null. */
+export function startMinuten(uhr) {
+  const h = typeof uhr === 'string' && /^\d+$/.test(uhr) ? Number(uhr) : uhr;
+  return Number.isInteger(h) && h >= 0 && h < 24 ? h * 60 : null;
+}
+
+/**
+ * Mitten im Stream neu geladen: Was stimmt danach nicht? vor kurz nach pagehide: wallet, offen (was das Spiel selbst als Stand des
+ * Streams nennt, game.interim), gemerkt (was davon im Spielstand liegt), streams und visits; nach dem Neuladen wallet, streams,
+ * visits und offen (steht der alte Stream noch da?).
+ */
+export function nachNeuladen(vor, nach) {
+  const rot = [];
+  if (!Number.isFinite(vor.offen)) return [`vor dem Neuladen nennt der laufende Stream keinen Betrag (${vor.offen})`];
+  if (!centgleich(vor.gemerkt, vor.offen)) rot.push(`beim Schließen der Seite sind ${vor.gemerkt} € gemerkt, der Stream steht bei ${vor.offen} €`);
+  const soll = Math.round((vor.wallet + vor.offen) * 100) / 100;
+  if (!centgleich(nach.wallet, soll)) rot.push(`nach dem Neuladen ${nach.wallet} € statt ${soll} € (vorher ${vor.wallet}, offen ${vor.offen})`);
+  if (nach.streams !== vor.streams + 1) rot.push(`nach dem Neuladen ${nach.streams} gezählte Streams statt ${vor.streams + 1}`);
+  if (!(nach.visits >= vor.visits)) rot.push(`nach dem Neuladen nur noch ${nach.visits} statt ${vor.visits} besuchte Orte`);
+  if (nach.offen) rot.push('nach dem Neuladen steht der alte Stream noch offen');
+  return rot;
+}
+
 export function spieler([typ, keim]) {
   let a = keim >>> 0;
   const z = () => {
