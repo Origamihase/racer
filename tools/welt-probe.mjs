@@ -602,6 +602,9 @@ await s.zu();
 if (!NUR_BILDER && HALTE === Infinity) {
   const ts = Date.now();
   const h = await oeffne({ keim: 3, docs: DOCS, hud: true, breite: 1280, hoehe: 720 });
+  // Die Testuhr steht nach dem Start bei 0,5 s. Erst bei 0,8 s verschwindet das durchsichtige Ladebild aus der Trefferprobe.
+  await h.schritt(0.35);
+  ok(await h.ev(() => !document.getElementById('loading')), 'Ladebild liegt noch über der Fahrt');
   await h.page.addScriptTag({ content: readFileSync(new URL('./sicht-check.js', import.meta.url), 'utf8') });
   let zeilen = 0;
   let stand = 0;
