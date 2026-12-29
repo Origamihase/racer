@@ -37,8 +37,14 @@ export const DISCORD_VIPS = [
   { name: 'Florian78', reaktion: '💚', laut: 'Florian achtundsiebzig' },
 ];
 
+/**
+ * Zu Gast in einem Erlebnis (data-erlebnis-kekse.js): Mrmanno86 fragte im Discord nach dem Stream mit den Glückskeksen. Der Eigentümer,
+ * 29.12.2026: „Mini Adam soll sie verteilen und ihm geben“. Er sagt dort nichts, denn einen Satz von ihm dazu gibt es nicht.
+ */
+export const KEKSGAST = { name: 'Mrmanno86', laut: 'Mister Manno sechsundachtzig' };
+
 // Nur die vollständigen Anzeigenamen umsetzen. So bleiben die anderen Namen und der Satz rundherum unverändert.
-const mitLautschrift = DISCORD_VIPS.filter((f) => f.laut);
+const mitLautschrift = [...DISCORD_VIPS, KEKSGAST].filter((f) => f.laut);
 export function liesFanNamen(text) {
   for (const { name, laut } of mitLautschrift) {
     if (!text.includes(name)) continue;

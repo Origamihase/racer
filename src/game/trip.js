@@ -150,6 +150,21 @@ class Path {
 
 // Routen zu gedachten Zielen (Trip.whatIf): Ort und Straßen-Schalter → Routenplan
 const AS_IF = new Map();
+/**
+ * Der Routenplan zu einem Ort (graph.js routeTo), gemerkt: Er hängt nur an der Karte, und dieselben Orte werden immer wieder
+ * gefragt. Ein Gebot fragt erst, wie weit es ist (whatIf), und setzt gleich danach das Ziel (setTarget).
+ */
+function wegZu(place, road) {
+  const key = place * 2 + (road ? 1 : 0);
+  let r = AS_IF.get(key);
+  if (!r) {
+    if (AS_IF.size >= 48) AS_IF.clear();
+    AS_IF.set(key, (r = routeTo(place, road)));
+  }
+  return r;
+}
+/** Die letzten Entfernungen (Trip.distances): Zustand und Straßen-Schalter → graph.js routeFrom. */
+const WEIT = new Map();
 
 export class Trip {
   /**
@@ -603,8 +618,8 @@ export class Trip {
    * zurück durch denselben Ort (gemessen am 22.12.2026: bei 9 von 600 Zwischenstopps).
    */
   setTarget(placeIdx, road = false, danach = -1) {
-    let T = placeIdx >= 0 ? routeTo(placeIdx, road) : null;
-    if (T && danach >= 0) T = { ...T, then: routeTo(danach, road) };
+    let T = placeIdx >= 0 ? wegZu(placeIdx, road) : null;
+    if (T && danach >= 0) T = { ...T, then: wegZu(danach, road) };
     this.setPlan(placeIdx, T);
   }
   /** Ziel placeIdx (oder −1) mit dem Routenplan T dorthin (oder null); ein geplanter Ladestopp bleibt davor. */
@@ -762,7 +777,14 @@ export class Trip {
    * auf Straßen und am Boden und die Zahl der Überfahrten und Flüge). road: nur über Straßen (sonst Infinity).
    */
   distances(road = false) {
-    return routeFrom(this.state(), road);
+    // (sie hängen nur am Straßenstück, nicht daran, wo darauf der Wagen ist: gemerkt für die letzten paar)
+    const key = this.state() * 2 + (road ? 1 : 0);
+    let r = WEIT.get(key);
+    if (!r) {
+      if (WEIT.size >= 6) WEIT.clear();
+      WEIT.set(key, (r = routeFrom(this.state(), road)));
+    }
+    return r;
   }
 
   // --- Fahren ---------------------------------------------------------------------------
@@ -1347,19 +1369,9 @@ export class Trip {
    * danach: Der Weg führt durch place hindurch und weiter zu diesem Ziel (ein Zwischenstopp, zwischenstopp.js).
    */
   whatIf(place, road = false, danach = -1) {
-    // (die Route zu einem Ort hängt nur an der Karte: gemerkt, weil dieselben nahen Orte immer wieder gefragt werden)
-    const route = (p) => {
-      const key = p * 2 + (road ? 1 : 0);
-      let r = AS_IF.get(key);
-      if (!r) {
-        if (AS_IF.size >= 48) AS_IF.clear();
-        AS_IF.set(key, (r = routeTo(p, road)));
-      }
-      return r;
-    };
-    const pol = route(place);
+    const pol = wegZu(place, road);
     const t = this.shadow();
-    if (danach >= 0) t.onward = route(danach);
+    if (danach >= 0) t.onward = wegZu(danach, road);
     t.asIf = true;
     t.target = place;
     // wie setTarget: ein geplanter Ladestopp bleibt, der Weg führt erst durch den Park (oder den Ort des Abstechers)

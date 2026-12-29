@@ -759,6 +759,14 @@ export class Menus {
     if (card && ganz) card.scrollTop += ganz;
   }
 
+  /** Am Titel ist „Losfahren“ gedrückt, die Fahrt beginnt in einem Moment (main.js losfahren). */
+  gleichLos() {
+    const b = this.root.querySelector('.screen-title [data-action="start"]');
+    if (!b) return;
+    b.textContent = '▶  Gleich geht’s los …';
+    b.setAttribute('aria-busy', 'true');
+  }
+
   // --- Bildschirme -------------------------------------------------------------
   render_title(s, d) {
     s.textContent = '';

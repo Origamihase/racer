@@ -9,7 +9,7 @@
 // kaufte er einen Kaffee, obwohl er keinen trinkt.
 //
 // t: das Fundstück, wie es am Rand oben oder bei James steht · c: was ein Zuschauer gleich danach dazu schreibt (ohne c
-// eine der üblichen Zeilen) · preis: was es damals gekostet hat, in Euro (sonst gewürfelt, siehe LAEDEN) · q: der Beleg,
+// eine der üblichen Zeilen) · zeit: nur dann kommt es (game/festzeit.js) · preis: was es damals gekostet hat, in Euro (sonst gewürfelt, siehe LAEDEN) · q: der Beleg,
 // in derselben Schreibweise wie in src/data-aufschriften.js ('spiel' stand schon vorher im Spiel) · darüber die
 // Geschichte dazu. Was in „…“ steht, ist im Stream wörtlich gefallen. Es fehlen mit Absicht: Namen und Nicks, Marken,
 // Alkohol, Politik, alles über Krankheit und Tod.
@@ -28,7 +28,7 @@ export const MYSTERYBOX = [
   // --- Scambetrugstüten 2024
   // online teurer gekauft, als die ganze Tüte kostete. „Eigentlich nur ein Stück Plastik. Du wirst enttäuscht sein, wie leicht es ist.“
   { t: 'ein Zauberstab 🪄', c: 'Adam: „Der Stab an sich ist schon der übelste Scambetrug“ 😂', q: 'jKAoJwmRK3o?t=165' },
-  { t: 'eine Weihnachtskugel 🎄', c: 'Adam: „Ich feiere irgendwie kein Weihnachten. Deswegen hast du hier eine wunderschöne Weihnachtskugel.“ 😂', q: 'jKAoJwmRK3o?t=215' },
+  { t: 'eine Weihnachtskugel 🎄', zeit: 'advent', c: 'Adam: „Ich feiere irgendwie kein Weihnachten. Deswegen hast du hier eine wunderschöne Weihnachtskugel.“ 😂', q: 'jKAoJwmRK3o?t=215' },
   // eine von mehreren Karten, mit denen er in Amerika „so ein bisschen auf lustig“ fragte, ob er damit bezahlen kann
   { t: 'eine Kundenkarte von BrunnenTV ⛲', c: 'Die BrunnenTV Loyalty Card! Damit wollte Adam in Amerika bezahlen 😂', q: 'jKAoJwmRK3o?t=40 qprz8VpPekI?t=824' },
   // … und an einer Kasse in New York wollte er mit dieser hier zahlen. Danach nahm er die Kreditkarte
@@ -132,7 +132,7 @@ export const PAKET_INHALT = [
   { t: 'ein Stück Käse', c: 'Adam: „Dankeschön für diesen köstlichen Käse“ 🧀', q: '7VBnmUqrSF8?t=1263' },
   { t: 'ein kleines Manneken Pis aus Brüssel', c: 'Adam: „Ich war mal live im Stream vor ihm“ ⛲', q: 'gnnqAqx1kZc?t=689' },
   // am 7. Dezember, und der Rest war schon leer: „Irgendwie habe ich mich verrechnet mit den Tagen“
-  { t: 'ein Adventskalender, fünf Türchen sind noch zu', c: 'Adam: „Dann würde ich die 17 nehmen“ 😋', q: 'qZpPanLJ5TY?t=12038' },
+  { t: 'ein Adventskalender, fünf Türchen sind noch zu', zeit: 'advent', c: 'Adam: „Dann würde ich die 17 nehmen“ 😋', q: 'qZpPanLJ5TY?t=12038' },
   { t: 'ein Lunchpaket, sehr liebevoll verpackt', c: 'Adam: „Die Folie ist fast so dick wie das Brot selbst“ 🥪', q: '7eHTOjdFKI0?t=540' },
   // „Das habe ich letzte Woche geschenkt bekommen im Stream“, ein Ein-Euro-Artikel
   { t: 'ein paar Mini-Kreisel', c: 'Adam: „Ich bin Kreiselmeister“ 🌀', q: 'puFlEtgZFv4?t=8130 puFlEtgZFv4?t=8717' },

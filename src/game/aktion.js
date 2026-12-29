@@ -6,6 +6,7 @@ export function aktion(g) {
   if (g.wayHint) return 'brunnen';
   if (g.markt.bereit) return 'einparken';
   if (g.markt.nebenLuecke) return '';
+  if (g.akku.wartet) return 'ladeabbruch';
   if (g.akku.stopOffer()) return g.akku.hint ? 'laden' : 'ladestopp';
   return '';
 }
@@ -27,6 +28,7 @@ export function ausfuehren(g, ctl) {
       case 'brunnen': g.wayEpisode(); break;
       case 'kaugummi': g.kaugummi.press(); break;
       case 'einparken': g.markt.press(); break;
+      case 'ladeabbruch':
       case 'laden': g.akku.chargeHere(); break;
       case 'ladestopp': if (!g.akku.chargeOffer()) g.akku.planStop(); break;
     }

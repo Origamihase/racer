@@ -12,7 +12,7 @@ import {
   burgMaienfels, domKultury, faroAColon, holzbergturm, mercateum, riesenstuhl, schwerterImFels, staatenDenkmal, suedlichsteBoje, verruecktesHaus,
   wikipediaDenkmal,
 } from './ortsbild-bauwerke.js';
-import { domGreifswald, domLampertheim, lutherBirx, nikolaiDassow, petriBuxtehude } from './ortsbild-kirchen.js';
+import { domGreifswald, domLampertheim, domSpeyer, lutherBirx, nikolaiDassow, petriBuxtehude } from './ortsbild-kirchen.js';
 
 const { chalk: weiss, stone: stein, granite: grau, darkMetal: schiefer, patina: kupfer, brick: ziegel,
   timber: holz, rust: rot, steel: stahl, glass: glas, marine: blau, gold, petrol, wall, roof } = PAL;
@@ -334,7 +334,7 @@ export function ortsbilder() {
   platz('Solingen', 'Müngstener Brücke mit Zug', fachwerkbruecke(false));
   platz('Soltau', 'Heidestadt und Freizeitpark', giebel(11, 10, ziegel, rot), tanne(16), turm('uhr', 7, 18, ziegel, kupfer));
   platz('Sosberg', 'Geierlay über dem Bachtal', tanne(16), steg('seil', 26, 12, holz), tanne(17));
-  platz('Speyer', 'Kaiserdom aus rotem Sandstein', spitz(7, 30, ziegel, kupfer), kirche(14, 18, ziegel, kupfer), kuppel(11, 25, ziegel), spitz(6, 28, ziegel, kupfer));
+  platz('Speyer', 'Kaiserdom mit vier Türmen und zwei Kuppeln', domSpeyer);
   platz('St. Goar', 'Mauern von Rheinfels', bruchstein(boegen(3, 18, 11, grau)), bruchstein(turm('wehr', 10, 16, stein)), linde(13));
   platz('St. Goarshausen', 'Burg Katz mit rundem Bergfried', bruchstein(rund(5, 17.4)), bruchstein(giebel(12, 14, stein, schiefer)), bruchstein(zinnen(9, 25, grau)));
   platz('St. Wendel', 'Wendalinusbasilika', turm('haube', 10, 31, sand, schiefer), kirche(17, 15, stein), land(11, 10, gelb, schiefer));

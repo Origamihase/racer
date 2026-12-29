@@ -424,7 +424,7 @@ export const LANDMARK_DIMS = {
   "platz-Solingen": {"w":40,"d":9,"h":23},
   "platz-Soltau": {"w":23,"d":11,"h":18},
   "platz-Sosberg": {"w":36,"d":9,"h":17},
-  "platz-Speyer": {"w":38,"d":12,"h":30},
+  "platz-Speyer": {"w":44,"d":17,"h":32.4},
   "platz-St. Goar": {"w":35,"d":11,"h":16},
   "platz-St. Goarshausen": {"w":26,"d":11,"h":25},
   "platz-St. Wendel": {"w":38,"d":11,"h":31},

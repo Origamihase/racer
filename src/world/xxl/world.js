@@ -38,9 +38,10 @@ import { dorfKey, dorfVon, dorflauf } from './dorf.js';
 import { dorfplan, doerferAn, imDorf } from './dorfplan.js';
 import { herdeRaten } from '../kit/weidetiere.js';
 import { bautenRaten } from '../kit/dorfbauten.js';
+import { gartenjahr, gartenjahrBei } from './gartenjahr.js';
 import { Junctions, SPERRE, closeLine } from './junction.js';
 import { Anschluesse } from './anschluss.js';
-import { Raten } from './raten.js';
+import { NAH, Raten } from './raten.js';
 import { Fernnetze } from './fernnetze.js';
 import { onAnschluss } from './anschlussplan.js';
 import { spracheBei } from './landessprache.js';
@@ -109,6 +110,7 @@ export class XxlWorld {
     // Gegend und Dorf, deren Tiere und Häuser zuletzt gebaut wurden (baueVoraus)
     this.vorausGegend = null;
     this.vorausDorf = null;
+    this.vorausKalt = null;
     this.junctions = new Junctions(this);
     // Anlagen der Anschlussstellen: Querstraße mit Brücke, Rampen der Gegenrichtung (anschlussplan.js)
     this.anschluesse = new Anschluesse(this);
@@ -116,6 +118,7 @@ export class XxlWorld {
     this.boards = []; // s der Tafeln am Rand der gezeichneten Autobahn (Szenerie hält dort Abstand)
     this.shear = new Map();
     this.pieces = new Map();
+    this.offeneBrunnen = new Set();
     this.abgleiche = 0; // so oft hat sync die Stücke abgeglichen (saum.js)
     this.wantKeys = new Set();
     this.events = [];
@@ -173,7 +176,7 @@ export class XxlWorld {
     for (const p of this.pieces.values()) this.dropPiece(p);
     this.pieces.clear();
     this.towns.reset();
-    this.scenery.kalender = this.towns.kalender;
+    this.scenery.kalender = this.bodenfarbe.kalender = this.towns.kalender;
     this.bridges.reset();
     this.bands.reset();
     this.trip = new Trip({ start, place });
@@ -237,8 +240,9 @@ export class XxlWorld {
     this.s = s;
     const ev = T.update(s, x, Number.isFinite(speed) ? speed : 0);
     this.events = ev;
-    this.raten.takt();
-    if (T.version !== this.version || s >= this.nextSync || ev.length) this.sync();
+    const sofort = this.version < 0 || !Number.isFinite(speed);
+    if (T.version !== this.version || s >= this.nextSync || ev.length) this.sync(sofort);
+    else this.bautakt(sofort);
     T.shearsInto(this.shear);
     for (let i = 0; i < ev.length; i++) this.emit(ev[i]);
     const rest = this.arrival.update(T, ev, speed, time);
@@ -359,7 +363,7 @@ export class XxlWorld {
   }
 
   // --- Abgleich -----------------------------------------------------------------------------------------------
-  sync() {
+  sync(sofort) {
     const T = this.trip;
     const s = this.s;
     this.abgleiche++;
@@ -373,7 +377,7 @@ export class XxlWorld {
     }
     const lo = s - XXL_BEHIND;
     const hi = s + AHEAD;
-    this.baueVoraus(hi + VORAUS);
+    let strassenzeit = 0;
     // Welche Pflanzen eines Stücks sind gerade zu sehen? Sie dürfen im nächsten Bild nicht fehlen, wohin sie dieser Abgleich
     // auch stellt (forest.js fill)
     for (const p of this.pieces.values()) p.da = this.frames.get(p.frame)?.props?.zuSehen(this.raten.netze);
@@ -395,7 +399,9 @@ export class XxlWorld {
         drawnSecs.add(sec);
         const p = this.pieces.get(key);
         if (!p) {
+          const anfang = performance.now();
           const q = this.buildPiece(key, path, sec, prev, next, ch, forest);
+          strassenzeit += performance.now() - anfang;
           this.pieces.set(key, q);
           neue.push(q);
         } else {
@@ -408,11 +414,17 @@ export class XxlWorld {
       (path, drawn) => signGroups.push([path.sections, drawn]),
     );
     const alte = [];
+    const netze = this.raten.netze;
     for (const [key, p] of this.pieces) {
       if (want.has(key)) continue;
       alte.push(p);
-      this.dropPiece(p);
       this.pieces.delete(key);
+    }
+    if (netze.wechsel.size) netze.vorAbgleich(alte, neue);
+    const ersetzt = new Map();
+    for (const p of alte) {
+      const neu = neue.find((q) => q.a === p.a && q.b === p.b && !ersetzt.has(q));
+      if (neu) ersetzt.set(neu, p);
     }
     // Ein ganz neues Stück weit voraus wartet auf sein erstes Bild (fernnetze.js). Nach einem neuen Ziel entsteht aber auch
     // eines noch einmal, weil sich nur sein Nachbar geändert hat oder die Auffahrt jetzt auf eine andere Autobahn führt. Wo
@@ -420,8 +432,24 @@ export class XxlWorld {
     for (const p of neue) {
       const alt = alte.find((q) => q.a < p.b && q.b > p.a);
       if (alt) p.da = alt.da;
-      else this.raten.netze.vormerken(p.group, p.a);
+      else netze.vormerken(p.group, p.a);
+      if (!p.insel) continue;
+      // In Uelzen ändert sich nur der Nachbar. Der Brunnen steht schon, wenn das Stück neu entsteht.
+      const vor = alte.find((q) => q.fountain && q.a === p.a && q.insel === p.insel && q.zcfg === this.zustandCfg);
+      if (vor) {
+        p.fountain = vor.fountain;
+        p.zcfg = vor.zcfg;
+        p.group.add(p.fountain);
+        vor.fountain = null;
+      } else if (alt?.fountain) {
+        // Auch bei einem anderen Brunnen darf ein schon besetzter Platz kein Bild leer bleiben.
+        strassenzeit += this.baueBrunnen(p);
+      } else this.offeneBrunnen.add(p);
     }
+    for (const p of alte) this.offeneBrunnen.delete(p);
+    // Erst jetzt steht fest, wie viel Zeit für die Ferne bleibt. Auch baueVoraus kann über neu sofort loslegen.
+    this.bautakt(sofort, strassenzeit);
+    this.baueVoraus(hi + VORAUS);
     this.towns.sweep();
     // Brücken: auf allen gezeichneten Straßen (fremde Wege eingeschlossen: ihr Wasser endet vor unserer Straße)
     for (const sec of drawnSecs) {
@@ -516,6 +544,7 @@ export class XxlWorld {
       if (!lists.has(p.frame)) lists.set(p.frame, []);
       lists.get(p.frame).push(p);
     }
+    const behalten = new Set();
     for (const id of keep) {
       const fv = this.frames.get(id);
       const liste = lists.get(id) || [];
@@ -523,13 +552,53 @@ export class XxlWorld {
       if (fv.propSig === sig) continue;
       fv.propSig = sig;
       if (!fv.props) fv.props = new PropSet(fv.track);
+      const wechsel = liste.some((p) => ersetzt.has(p));
+      const abloesung = wechsel && this.abgeloest(fv, liste, alte, keep, behalten);
+      if (abloesung && this.uebernimmBewuchs(fv, liste, abloesung)) continue;
       // Der Bezugspunkt bleibt stehen, solange er nah ist: kommt ein Stück hinzu oder fällt eines weg (am Horizont,
       // beim Wechsel der Autobahn), bekommen alle übrigen Bäume bitgleich dieselben Matrizen wie vorher. Ein neuer
       // Bezugspunkt verschiebt sie um Rundungsreste der float32-Matrizen (einzelne Pixel an Kanten flackern).
       if (fv.propRef === null || Math.abs(s - fv.propRef) > PROP_REANCHOR) fv.propRef = Math.round(s);
-      fv.props.fill(liste.map((p) => p.props), fv.propRef, this.raten.netze, liste.map((p) => p.da));
+      fv.props.fill(liste.map((p) => p.props), fv.propRef, this.raten.netze, liste.map((p) => p.da), wechsel);
+      if (abloesung && liste.every((st) => neue.includes(st))
+        && netze.uebergabe(fv, liste, abloesung, ersetzt, s, (st) => this.dropPiece(st))) {
+        for (const st of abloesung.teile) behalten.add(st);
+        for (const st of liste) ersetzt.delete(st);
+      }
     }
+    for (const [neu, alt] of ersetzt) netze.uebernimmBelag(alt, neu);
+    for (const p of alte) if (!behalten.has(p)) this.dropPiece(p);
     this.frames.releaseExcept(keep);
+  }
+
+  // Nur ein vollständig abgelöster Rahmen kann seine Darstellung abgeben.
+  abgeloest(fv, liste, alte, keep, behalten) {
+    if (fv.propRef !== null) return null;
+    const p = alte.find((q) => q.a === liste[0].a && !keep.has(q.frame) && !behalten.has(q));
+    if (!p) return null;
+    const vor = this.frames.get(p.frame);
+    if (!vor?.props || vor.propRef === null || Math.abs(this.s - vor.propRef) > PROP_REANCHOR) return null;
+    const teile = alte.filter((q) => q.frame === p.frame);
+    if (vor.propSig !== teile.map((q) => q.key).sort().join(',')) return null;
+    return { vor, teile };
+  }
+
+  // In Hanau bekommt derselbe Wald einen neuen Rahmen. Schon das dritte Stück kann abweichen.
+  uebernimmBewuchs(fv, liste, { vor, teile }) {
+    if (teile.length !== liste.length) return false;
+    for (const [j, q] of teile.entries()) {
+      const neu = liste[j];
+      if (q.a !== neu.a || q.b !== neu.b || q.props.length !== neu.props.length || !q.props.every((v, i) => v === neu.props[i])) return false;
+    }
+    // Auch den Bezugspunkt behalten, damit dieselben Matrizen weiterhin genau passen.
+    // Der bisherige Rahmen geht mit dem leeren Satz in den Vorrat zurück.
+    [fv.props, vor.props] = [vor.props, fv.props];
+    fv.props.group.visible = vor.props.group.visible;
+    fv.track.add(fv.props.group);
+    vor.track.add(vor.props.group);
+    fv.propRef = vor.propRef;
+    vor.propRef = null;
+    return true;
   }
 
   /**
@@ -543,11 +612,13 @@ export class XxlWorld {
     const base = c.orig || c;
     const ort = gegendBei(base, s - base.s0);
     const dorf = dorfKey(ort);
-    if (ort.key === this.vorausGegend && dorf === this.vorausDorf) return;
+    const jahr = gartenjahr(this.towns.kalender, ort);
+    if (ort.key === this.vorausGegend && dorf === this.vorausDorf && jahr.kalt === this.vorausKalt) return;
     this.vorausGegend = ort.key;
     this.vorausDorf = dorf;
+    this.vorausKalt = jahr.kalt;
     for (const name of herdenVon(ort.key)) this.raten.neu(herdeRaten(name), false);
-    for (const name of dorfVon(dorf).arten) this.raten.neu(bautenRaten(name), false);
+    for (const name of dorfVon(dorf).arten) this.raten.neu(bautenRaten(jahr.form(name)), false);
   }
 
   // --- Stücke ---------------------------------------------------------------------------------------------------
@@ -561,17 +632,37 @@ export class XxlWorld {
     this.planProps(props, mulberry32(seed), rand, sec, prev, next, ch, forest);
     // der Brunnen steht im Stück, das die Mitte der Insel enthält
     const sq = squareOf(sec);
-    let fountain = null;
-    if (sq && sq.s >= ch.a && sq.s < ch.b) {
-      fountain = this.makeFountain({ r: brunnenRadius(sq), place: sec.place, seed: hashString(secSeedKey(sec)), heading: sq.heading, zcfg: this.zustandCfg });
-      fountain.position.set(sq.x, ISLAND_H, -(sq.s - ch.a));
-      fountain.rotation.y = sq.heading;
-      group.add(fountain);
+    const insel = sq && sq.s >= ch.a && sq.s < ch.b ? sq : null;
+    return { key, sec, path, frame: sec.frame, group, props, rand, saum: new Map(), a: ch.a, b: ch.b, insel, fountain: null };
+  }
+
+  // Ein Brunnen kann allein eine ganze Rate brauchen. Weit voraus bekommt er das erste Bild ohne
+  // Straßenbau. Die Nahgrenze gilt auch zwischen zwei Abgleichen, Start und Sprung bleiben vollständig.
+  bautakt(sofort, zeit = 0) {
+    for (const p of this.offeneBrunnen) {
+      if (!sofort && p.a - this.s > NAH && this.raten.ms !== Infinity && (zeit > 0 || !this.raten.ms)) continue;
+      zeit += this.baueBrunnen(p);
+      this.offeneBrunnen.delete(p);
+      // Bei einem neuen Stück kommt er mit dessen Gruppe, bei einem späteren Bau einzeln.
+      if (p.group.parent) this.raten.netze.vormerken(p.fountain, p.a);
     }
-    return { key, sec, path, frame: sec.frame, group, props, rand, saum: new Map(), a: ch.a, b: ch.b, fountain };
+    this.raten.takt(zeit);
+  }
+
+  baueBrunnen(p) {
+    const anfang = performance.now();
+    const { insel: sq, sec } = p;
+    p.zcfg = this.zustandCfg;
+    const f = this.makeFountain({ r: brunnenRadius(sq), place: sec.place, seed: hashString(secSeedKey(sec)), heading: sq.heading, zcfg: p.zcfg });
+    f.position.set(sq.x, ISLAND_H, -(sq.s - p.a));
+    f.rotation.y = sq.heading;
+    p.group.add(f);
+    p.fountain = f;
+    return performance.now() - anfang;
   }
 
   dropPiece(p) {
+    this.offeneBrunnen.delete(p);
     if (p.fountain) {
       // geteilte Geometrien des Brunnens bleiben; was eigens für ihn entstand, räumt er selbst ab
       p.group.remove(p.fountain);
@@ -713,6 +804,7 @@ export class XxlWorld {
     const cover = !town && sec.kind !== 'ramp' && sec.kind !== 'auf' ? sectionCover(base) : null;
     const allee = sec.kind === 'land' ? alleeVon(base) : null;
     const waelder = bestaende(base);
+    const lang = base.len ?? base.s1 - base.s0;
     // der Wald zwischen a und b, je Bestand ein Stück; dicht: der Vorhang vor der Autobahn
     const wald = (a, b, side, dicht) => {
       const R = side < 0 ? waelder.left : waelder.right;
@@ -730,7 +822,7 @@ export class XxlWorld {
     for (const [a, b, wood] of kit ? [] : segs) {
       for (const side of [-1, 1]) {
         if (wood) wald(a, b, side, true);
-        else if (town) dorfSeite(out, rnd, ctx, dorfplan(base, side, 0, base.len ?? base.s1 - base.s0), base.s0, side, a, b, gegend((a + b) / 2));
+        else if (town) dorfSeite(out, rnd, ctx, dorfplan(base, side, 0, lang), base.s0, side, a, b, gegend((a + b) / 2), gartenjahrBei(ctx.kalender, base, lang / 2));
         else if (sec.kind === 'ramp' || sec.kind === 'auf') openSide(out, rnd, ctx, a, b, side, null, gegend((a + b) / 2));
         else if (cover) {
           for (const [r0, r1, kind] of side < 0 ? cover.left : cover.right) {
@@ -741,7 +833,8 @@ export class XxlWorld {
             if (kind === 'wald') wald(ra, rb, side, false);
             else if (kind === 'dorf') {
               const { plan } = ctx.doerfer.find((q) => q.side === side && q.r0 === r0) ?? {};
-              if (plan) dorfSeite(out, rnd, ctx, plan, base.s0, side, ra, rb, g);
+              // (in der Mitte des Dorfs gefragt: Es ist in allen Stücken der Straße dieselbe Jahreszeit)
+              if (plan) dorfSeite(out, rnd, ctx, plan, base.s0, side, ra, rb, g, gartenjahrBei(ctx.kalender, base, (r0 + r1) / 2));
             }
             else {
               openSide(out, rnd, ctx, ra, rb, side, allee, g);

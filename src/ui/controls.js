@@ -121,7 +121,10 @@ export function controlRows() {
     { id: 'kaufwahl', text: 'Mitleidskauf: Ware aussuchen', keys: pair('gas', 'brake'), pad: ['✚ ' + DPAD[PAD_DRIVE.gas[1]] + ' ' + DPAD[PAD_DRIVE.brake[1]]], touch: ['Ware antippen'], note: 'Steht Mini Adam am Tresen, stimmt der Chat im Menü ab. Das letzte Wort hast du: Die Aktionstaste nimmt die markierte Ware.' },
     vorOrt('brunnen', 'BrunnenTV unterwegs', 'Neben einem Brunnen auf dem Weg anhalten und die Aktionstaste drücken.'),
     vorOrt('kaugummi', 'Kaugummiautomat', `Kündigt der Chat einen an (🍬 im Navi): daneben selbst anhalten, dann diese Taste. Links für Ja, rechts für Nein. Danach kurbelst du mit dieser Taste schneller.`),
-    { ...vorOrt('ladestopp', 'Laden', 'Neben einer Ladesäule oder Bucht: gleich hier laden. Bei niedrigem Akku einen Stopp einplanen. Die eigene Ladetaste plant auch bei vollem Akku.'), touch: [touchOf('ladestopp'), touchOf('laden')] },
+    {
+      ...vorOrt('ladestopp', 'Laden', 'An Säule oder Bucht gleich hier laden. Beim Warten erneut drücken, um abzubrechen. Bei wenig Akku Stopp einplanen, mit der Ladetaste auch bei vollem Akku.'),
+      touch: [touchOf('ladestopp'), touchOf('laden'), touchOf('ladeabbruch')],
+    },
     one('camera', 'Kamera: Cockpit oder Drohne'),
     one('wiper', 'Scheibenwischer von Hand'),
     one('pause', 'Pause'),

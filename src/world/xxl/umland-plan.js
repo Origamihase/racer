@@ -144,7 +144,7 @@ function nutzung(s, rnd, kalender) {
   const f = { side: s.seite, s0: s.q0, s1: s.q1, d0: s.p0, d1: s.p1, key: KEY, hoehe: LAGE };
   const gras = (wiese) => {
     const C = bestandVon({ ...f, wiese }, kalender);
-    return { muster: C.muster, rgb: ton({ rgb: wiesenTon(C, KEY) }, s.q0, s.p0), reihe: C.row, wolken: C.wolken ?? 0.05, kuehe: !!C.tiere && !C.stall };
+    return { muster: C.muster, rgb: ton({ rgb: wiesenTon(C, KEY, kalender) }, s.q0, s.p0), reihe: C.row, wolken: C.wolken ?? 0.05, kuehe: !!C.tiere && !C.stall };
   };
   if (s.p0 < ORT.breit - 1 && s.q0 < ORT.ende - 1) return { art: 'garten', laengs, ...gras('weide') };
   if (h > 15 ? r < 0.84 : h > 5 && r < 0.42) {

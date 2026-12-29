@@ -162,7 +162,7 @@ export function xxlStep(p, w, dt) {
     xxlTrafficFrame = frame;
     traffic.wechsel();
     pickups.reset();
-    m.scenery.reset();
+    m.scenery.wechsel(v, p.s);
     game.dropRoadside();
     if (v && v.role === 'ahead') traffic.populate(p.s, p.speed);
   } else if (xxl.zonesChanged) m.scenery.invalidate(p.s + 1300);

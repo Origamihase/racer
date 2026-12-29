@@ -12,6 +12,7 @@ import { dragToAnalog, swipeDir, TOUCH } from './touch-model.js';
 export const AKTIONEN = {
   ladestopp: { icon: '🔌', label: 'Ladestopp einplanen' },
   laden: { icon: '🔌', label: 'Jetzt laden' },
+  ladeabbruch: { icon: '✕', label: 'Abbrechen' },
   brunnen: { icon: '⛲', label: 'BrunnenTV hier' },
   kaugummi: { icon: '🍬', label: 'Kaugummi ziehen' },
   einparken: { icon: '🅿️', label: 'Einparken' },

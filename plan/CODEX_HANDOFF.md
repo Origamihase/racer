@@ -1,5 +1,16 @@
 # Übergabe für Claude Code
 
+## Bauzeit der Straße und des Brunnens · Lauf 56
+
+[Kurze Hänger beim Fahren #549](https://github.com/Origamihase/racer/issues/549) · [Gegenprobe mit zwei Reihenfolgen](https://github.com/Origamihase/racer/issues/549#issuecomment-8179997006)
+
+- In Celle konnte der Bau eines Ortsteils unmittelbar auf ein neues Straßenstück folgen. Auf dem Weg von Eisenach nach Erfurt kam ein Teil der Anschlussstelle schon vor der Straße dran.
+- `XxlWorld.sync` misst jedes neue Straßenstück. `bautakt` gibt die verbrauchte Zeit an `Raten.takt`. Erst danach kommen die Warteliste und die Vorarbeiten für Herden und Dörfer dran. Was in der Nähe sofort stehen muss, wartet weiterhin nie.
+- `raten-test` stellt die Uhr beim Straßenbau vor und zählt auf 40 km die Bilder mit zusätzlicher aufschiebbarer Arbeit. Vorher 60, jetzt 0. Nur die Warteliste wieder vorzuziehen ergibt 30, nur die Vorarbeiten vorzuziehen 2. In zehn weiteren Fahrten mit gestellter Uhr blieb es in allen 102 Bildern mit neuem Straßenbau bei 0.
+- In Uelzen entstand derselbe Brunnen zweimal. Bei 130 km/h und 60 Schritten pro Sekunde kam er bei Streckenmeter 2160 mit dem Straßenstück. Bei 2560 wechselte nur der Nachbar, doch die Welt baute ihn erneut. Jetzt steht er im nächsten freien Bild und zieht beim Austausch des Straßenstücks mit um. Die Zeit dafür zählt vor den übrigen Bauten. Ein neuer Zustand und ein Neustart behalten keinen alten Brunnen.
+- `raten-test` prüft auch den zugefrorenen Brunnen, die Nahgrenze zwischen zwei Abgleichen und das Aufgeben vor Baubeginn. In vier Vergleichen nach 4,1 km von Celle nach Uelzen und von Eisenach nach Erfurt blieben die Daten der sichtbaren 3D-Netze gleich (130 km/h bei 60 und 200 km/h bei 24 Schritten pro Sekunde).
+- Die Textur vor Erfurt und der Netzwechsel fahren als #634 und #636 mit. In der [gemeinsamen Messung mit #641](https://github.com/Origamihase/racer/issues/549#issuecomment-8187539830) blieb eine von sechs Fahrten über 25 ms. Noch zu prüfen ist `buildPiece` zwischen Celle und Uelzen bei 1.927,8 und 2.560,3 m und in Hamburg bei 1.150,1 m.
+
 ## Einparken, Stauende und Kaufmenü · Lauf 55
 
 [Aufteilung nach der Durchsicht von Lauf 54](https://github.com/Origamihase/racer/issues/541#issuecomment-8177982558) · [Unabhängige Prüfung von #625](https://github.com/Origamihase/racer/pull/625#issuecomment-8178169146)
@@ -16,6 +27,16 @@
 - [Nachprüfung am Stauende](https://github.com/Origamihase/racer/pull/630#issuecomment-8179377257). In allen 540 Anfahrten übernahm der Hintermann die Warnung. Nach Auflösung des Staus fuhr er wieder los und schaltete den Warnblinker aus.
 - [Mysterybox im ersten Lauf von #630](https://github.com/Origamihase/racer/pull/630#issuecomment-8179538093). Der Prüfstand hatte Teile der Anzeige nachgebaut. Ihm fehlte das Element für den Erklärsatz. Jetzt verwendet `streamgags` die echte Anzeige im Test-DOM und prüft zusätzlich die Unterbrechung der Lesezeit nach einer halben Sekunde.
 
+## Vorwegweiser vor Erfurt · Lauf 56
+
+[Erste Messung am Schild #549](https://github.com/Origamihase/racer/issues/549#issuecomment-8179821583) · [Straßenbau und Brunnen #633](https://github.com/Origamihase/racer/pull/633)
+
+- Der Vorwegweiser zur Ausfahrt Kirchheim steht schon im Plan, wenn er noch 250 m von der Baugrenze entfernt ist. Bisher kam seine Beschriftung erst beim Zeichnen auf die Grafikkarte.
+- `Signs.vorladen` nutzt ein freies Bild für eine einzige Beschriftung und rechnet die Zeit dafür an. Auch bei gleichem Schlüssel gilt nur der aktuelle Planeintrag. Nach der Ausfahrt entfällt die Vorbereitung für die alte Autobahn. Ohne Gelegenheit zum Vorladen entsteht das Schild wie bisher.
+- In Chromium mit WebGL auf dem Weg von Eisenach nach Erfurt bei 130 km/h kam die Textur mit 936 × 528 Pixeln bei Streckenmeter 1.990,10 auf die Grafikkarte. Erstmals zu sehen war das Schild wie zuvor bei 2.203,09. Die beiden PNGs der Beschriftung waren bytegleich.
+- `vorwegweiser-test` prüft auch den Wechsel der Aufschrift und die Freigabe. In 76 Fahrten mit 532 Zielwechseln blieben die Schilder und die Zufallsfolge gleich. Alle 1.593 vorbereiteten Texturen wurden genau einmal freigegeben.
+- Die erste Laptopmessung zeigte einen neuen Ausschlag beim Vorladen. Für die sRGB-Textur las Chromium die Schrift von der Grafikkarte zurück. In `makeCanvas` fordert jetzt schon der erste 2D-Aufruf `willReadFrequently` an. Bei der [Nachmessung mit #641](https://github.com/Origamihase/racer/pull/634#issuecomment-8187406919) kostete das Bild bei 1.955,8 m im besten Durchlauf 14,5 statt 25,3 ms. Beim Erscheinen der Tafel waren es 13,7 ms.
+
 ## Vorziehen an der Parklücke (#541)
 
 - [Chicago, Ed Debevic’s](https://github.com/Origamihase/racer/issues/541#issuecomment-8170192417). Mit einem anfahrenden Lkw zwei Meter voraus fuhr Mini Adam beim automatischen Vorziehen in dessen Heck. Bisher prüfte die Einparkhilfe nur den Rückweg.
@@ -25,6 +46,17 @@
 - `rangieren` prüft Taste und Hinweis mit Kombi und Lkw jeweils einen Zentimeter vor und hinter der Grenze. Acht absichtlich eingebaute Fehler fielen auf. In Chromium ließ sich der Schaden auch im gebauten Spiel nachstellen. Bei Tag und Nacht, im Cockpit und von oben blieb der Wagen mit der Korrektur stehen. Als der Lkw weitergefahren war, klappte der Besuch mit E.
 
 Das [Vorrollen an der Ladesäule](https://github.com/Origamihase/racer/issues/541#issuecomment-8166687284) hat einen eigenen Ablauf und bleibt offen.
+
+## Zielwechsel bei Hanau und Hamburg · Lauf 56
+
+[Messung beim Zielwechsel #549](https://github.com/Origamihase/racer/issues/549#issuecomment-8182777105)
+
+- Bei Hanau (988 m, Köln → Gelnhausen) wechselte der Rahmen der Abzweigung. Gleiche Positionen, Farben und Pläne von 379 Pflanzen blieben ungenutzt. Bei Hamburg (1.224 m, Berlin → Bremen) änderte sich der Schlüssel der Auffahrt, alle 13 Straßennetze blieben gleich.
+- Die neuen Stücke übernehmen die Geometrien der unveränderten Beläge. Nur ein vollständig abgelöster Rahmen mit denselben Plänen gibt seinen Bewuchs samt Bezugspunkt weiter. Wird neu gepflanzt, zählt die erste Änderung je Art in den Daten, die tatsächlich auf die Grafikkarte kommen.
+- In Hanau bei 1.097 m ändert sich auch das dritte Stück. Der alte Abschnitt bleibt sichtbar, bis der neue vollständig bereitsteht. In Chromium verteilen sich die neun fernen Netze auf drei Bilder. Im vierten Bild wechseln Straße und Pflanzen zusammen. Ein weiteres Ziel während des Ladens löst den Wechsel von der letzten sichtbaren Straße aus.
+- `fernwechsel-test` prüft auch Rücknahme, Sprung, Neustart und Freigabe. In acht Fahrten mit 96 Zielvergaben und 672 Bildern stimmten jeweils nach dem Wechsel alle verglichenen Straßen und 206.916 Instanzen mit dem Ausgangsstand überein. Auch die 34.404 Zufallsaufrufe blieben gleich.
+- Beim gemeinsamen Stand mit #633 fallen vor `bautakt` die alten Stücke aus `offeneBrunnen`. Erst nach der Übergabe des Bewuchses gibt `dropPiece` sie frei. Die gemeinsame Probe hat die doppelte Freigabe erkannt und mit dieser Reihenfolge bestanden.
+- Die [Messung in Hanau](https://github.com/Origamihase/racer/pull/636#issuecomment-8186620273) ergab bei 1.097,7 m im besten Durchlauf 18,6 statt 26,6 ms. Offen bleibt die getrennte Beobachtung ohne Zielwechsel. Wenn der Wald am Horizont im selben Rahmen wächst, ändern sich mitunter mehr als drei Instanzpuffer im selben Bild.
 
 ## Rückweg, Parkansage und Flimmeranalyse · Lauf 54
 
@@ -45,6 +77,16 @@ Offen bleibt das [Vorrollen bei einem Wagen vor Mini Adam](https://github.com/Or
 - [Zweiter Wechsel #621](https://github.com/Origamihase/racer/pull/621). Wird ein bereits sichtbarer Baum vor demselben Bild zweimal einer neuen Ansicht zugeteilt, geht seine Freigabe mit. Vorher fehlte er in allen 96 gezielt erzeugten Fällen, jetzt in keinem. Alle 96 Kontrollen mit tatsächlich neuen Netzen warten weiter.
 - [Einmündung #622](https://github.com/Origamihase/racer/pull/622). Bei genau 5 mm Abstand rundeten zwei Berechnungen unterschiedlich. Beide Seiten der Straße verwenden nun dieselbe Rechnung. In 2.250 Teilungen und Kontrollen an 15 Lagen blieben vorher 360 Nähte offen, nachher keine. Beide Grenzfälle sind auf regulären Fahrten bisher nicht beobachtet worden.
 - [Bildrand #623](https://github.com/Origamihase/racer/pull/623). Die Geräteprobe erfasst auch unvollständige Felder am oberen und rechten Bildrand. Am Ende der Flimmer-Probe müssen zwei schwarze Bilder gleich sein und Änderungen rechts oben und links unten an der richtigen Stelle erscheinen. Im gebauten Spiel mit Chromium und SwiftShader stimmten beide Funde. Auch 49 Einzelpunkte, 384 Muster und 71 unveränderte Bildpaare waren korrekt. Die bisherigen Messungen in 1920 × 1080 waren von der Lücke am Rand nicht betroffen. Offen bleibt die Einschätzung des Eigentümers auf dem Gerät.
+
+## Gegenverkehr an der Brunneninsel · Lauf 56
+
+[Anfahrt in Hanau](https://github.com/Origamihase/racer/issues/541#issuecomment-8177993905) · [Ausschwenkendes Heck](https://github.com/Origamihase/racer/issues/541#issuecomment-8180188972) · [Abgleich mit dem Fahrzeugmodell](https://github.com/Origamihase/racer/issues/541#issuecomment-8180904943)
+
+- Im Bogen stand ein Kompaktwagen schräg zum Tesla. Die Prüfung mit achsenparallelen Rechtecken ließ ihn seitlich durch die Karosserie fahren. Nun zählen in Reichweite beide Fahrzeugwinkel und die gerundeten Außenkanten auf Stoßfängerhöhe. Auf der Geraden bleibt die bisherige Prüfung.
+- Beim Bremsen berücksichtigen die Fahrer auch die äußerste Ecke des eigenen Wagens. In 3.168 Begegnungen mit stehendem Tesla kam jeder nach der Freigabe vorbei. Bei mittiger Stellung musste keiner der 1.056 Fahrer anhalten.
+- `gegenbogen-test` prüft zwei Zusammenstöße und eine knappe Vorbeifahrt bei 20, 30, 60 und 120 Hz, Halt und Weiterfahrt von Wohnmobil und Transporter sowie die Geradeausfahrt in Hanau, Aachen und Amsterdam. Ein zusätzlicher Vergleich von 2.448 Geradeausfahrten blieb ohne Rempler.
+- Die Prüfung nimmt den Grundriss alle 10 cm oder feiner ab. Sie bildet die Karosserie auf 55 cm Höhe ab, einzelne Spiegelkontakte bleiben außen vor.
+- Beim Nachtesten von #638 übernahm der Tesla beim Trennen ohne Wertung in acht von 1.600 Anfahrten für einen Schritt das negative Tempo des Gegenverkehrs. In D bleibt der Wagen jetzt auch in der Schonfrist und im Abspann bei null. Der Prüfstand fährt die Begegnung mit 40 km/h in beiden Fällen nach.
 
 ## Gassen und Haltestellen · Lauf 53
 
@@ -73,6 +115,16 @@ Die drei Entwürfe gehören in dieser Reihenfolge zusammen. Die Gassen ändern d
 - [Acht Bildpaare aus Chicago und Barcelona](https://github.com/Origamihase/racer/tree/649949b52fb987fa896ab4d9f96776e316893461/haltestellen). In Chicago ändern sich in der Nahaufnahme nur die 1.325 Bildpunkte beim Schild unter dem H. `steckbrief` liest die Schilder von beiden Seiten in Nah- und Fernform in 101 Orten. `gehende` prüft auch Wartende an den neuen Haltestellen.
 - Vor einem französischen Bushäuschen soll „SAUF BUS“ an derselben Stelle stehen wie vor dem baugleichen Straßenbahnhalt. In `sauf` tauscht eine Gegenprobe nur das Modell aus. Ohne `cityBusStop` in `HALT` ändert sich die Platzierung in 18 von 20 Fällen. Mit dem zusätzlichen Eintrag bleibt es stehen.
 
+## Lauf 56 · Ortsbau und Tiefenpuffer (#635)
+
+Der frühere Prüfstand brauchte bei Rüttel 1 allein schon 845,7 der erlaubten 900 Sekunden.
+Darum läuft die Prüfung ab dem Straßenrand in `ortsbau-stuecke` getrennt von den Wahrzeichen und Häuseransichten.
+Beide stehen in der Aufteilung und in der Startreihenfolge. `npm test -- ortsbau` wählt beide aus.
+Für die Bodenprüfung berechnet `blick` zunächst nur die Höhe des Sehstrahls, den ganzen Vektor erst bei einer möglichen Doppelfläche.
+Bei einer Kamera über dem Boden überspringt es leere Bildpunkte. Kameras auf und unter dem Boden bleiben in der Rechnung.
+In 2.250 direkten Vergleichen waren alle Rückgabewerte gleich, darunter 133 Ansichten mit Flimmern und 1.191 mit offenen Flächen im Kern.
+Grenzwerte, Kameras, Auflösung und Zeitlimit bleiben gleich.
+
 ## Stadtszenen · Kamera beim Bezahlen und bei zweizeiligen Geboten
 
 [#576](https://github.com/Origamihase/racer/issues/576) · [Chicago und schmale Spalten](https://github.com/Origamihase/racer/pull/599#issuecomment-8163195702) · [Hochformat](https://github.com/Origamihase/racer/pull/599#issuecomment-8163575694) · [Chicago vorher und nachher, 640 × 360](https://github.com/Origamihase/racer/tree/2a67157eff9551bfef306962180c0ee5323fc36e/chicago)
@@ -82,6 +134,16 @@ Die drei Entwürfe gehören in dieser Reihenfolge zusammen. Die Gassen ändern d
 - In Königsbrunn reichte ein zweizeiliges Gebot auf einem Handy mit 390 × 844 Pixeln bis y = 304. Die Kamera rückt die Gesichter auf hohen Handys tiefer ins Bild. Die erste Neigung schnitt im Münchner Katzencafé die rote Katze an. Mit der kleineren Neigung bleibt auch sie im Bild.
 - Die ergänzten Fenster ergaben vor der Kamerakorrektur 483 Fehler in Chicago und 192 in den übrigen Szenen. Für das Hochformat projizieren beide Prüfstände beim Sprechen die Augen des 3D-Modells ins Bild. Die 43 und 582 Verstöße sind behoben. Sichtkontrolle in Chromium mit Rechnung und Gebotsmeldung.
 - [Offen im Querformat](https://github.com/Origamihase/racer/issues/576#issuecomment-8163901894) bleiben enge Preiszeilen und Meldungen vor der Szene auf sehr kleinen Bildschirmen. Die Anzeige selbst bleibt unverändert.
+
+## Lauf 56 · Drei Turmumrisse (#548)
+
+Die Fotos und die Blickrichtungen stehen in [ORTE.md](ORTE.md). Verglichen wurden das Neue Rathaus
+vom Maschteich, der Magdeburger Dom vom Domplatz und der Westturm des Mainzer Doms.
+`wandflaechen-test` misst den Übergang von der großen Kuppel zur Laterne und ihre beiden Breiten,
+den Querschnitt der Glockengeschosse sowie Form und Farbe des Westturms. Jede Prüfung sprach am alten Modell an.
+Die flachere Kupferkuppel braucht auch im Fernmodell genug zusammenhängende Dachfläche für den Schnee.
+Deshalb beim Ändern der Rundung zusätzlich `steine-test` und für die Sicht von der Straße
+`node tools/wahrzeichenblick-test.mjs Hannover,Magdeburg,Mainz` ausführen.
 
 ## Lauf 51 · Ansagen, Verkehr und Seesen
 
@@ -130,6 +192,16 @@ Die erweiterte Prüfung `bakenabstand` meldete auf 9bae117c beim selbständigen 
 - [#591](https://github.com/Origamihase/racer/pull/591) enthält die Aussprache von „Tieflader“, Namen und Jahreszahlen. Mit der neuen Lautschrift bestehen auch die 47 gezielten Prüfungen der Berichtigung vor einer Ausfahrt. Die Sprechzeiten in diesen Messungen sind Schätzungen. Die Windows-Stimme selbst hat Claude gemessen. Nach meinem Hinweis auf „unser 1103. Stream“ hat Claude auch die Ordnungszahlen und zwei verzierte Namen im selben Satz korrigiert. Alle 267 betroffenen Begrüßungen und alle 800 Jahreszahlen am Satzende zwischen 1100 und 1899 bestehen die Gegenprobe.
 - Der strengere Grenzwert im Verkehrslabor und der [Fahrversuch mit dem ausscherenden Lkw](https://github.com/Origamihase/racer/issues/541#issuecomment-8155326590) bleiben getrennt von diesem Lauf.
 
+## Lauf 56 · Häuser vor der Brunneninsel und Mansardengiebel (#532)
+
+Beim Blick aus BrunnenTV auf die erste Häuserzeile vor der Insel fehlten unter anderem in Karlsruhe und Weimar Seitenfenster.
+Die Wahl der Fassade erfolgt jetzt nach den Sichtlücken. So bleiben in Düsseldorf und Innsbruck die Fenster auf der anderen Seite bestehen.
+An Mansarddächern folgen die senkrechten Giebelflächen dem Material der Wände. Die geneigten Flächen behalten ihren Dachbelag.
+
+`haeuser` prüft die Hausseiten in 427 Orten mit der Ladeposition aus der echten Fahrt und vergleicht die beiden Detailstufen.
+Die Mansardenprobe enthält beide Buchhandlungen sowie zwei Großstadthäuser mit einfachem und geknicktem Dachprofil.
+Bei Änderungen am Ablauf auch aus der Brunnenkamera zurück auf die Häuser vor dem Platz schauen.
+
 ## Lauf 52 · Winter in den Bergen und auf den Dächern
 
 [Aufteilung](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Vier Bildpaare aus dem Cockpit](https://github.com/Origamihase/racer/tree/42b15d1a7e7567223f02b635a958b85622a9e376/bergschnee)
@@ -146,6 +218,20 @@ Die erweiterte Prüfung `bakenabstand` meldete auf 9bae117c beim selbständigen 
 - Die Kegel mit Ortsfarbe hatten beim Einfärben schon ihren Belag erhalten. Fest gefärbten Hauben, Wassertanks und kleinen Dächern fehlte die Kennung. Am Kochbrunnen in Wiesbaden tragen nun beide Hauben Schnee. Die Rippen und die goldene Kugel bleiben sichtbar.
 - An einer Kuppel wechselt die Neigung für die Schneedecke jetzt stetig zwischen den Profilringen. Die Knicke anderer Dächer bleiben erhalten. Die Augsburger Zirbelnuss ist Schmuck und blieb unverändert.
 - `steine` misst 47 Fälle am fertigen Haus, am Brunnen und am Silo. Zuvor schlugen 41 fehl. `laub` prüft den Übergang zwischen zwei verschieden steilen Dreiecken an derselben Kante. [Beide Bildpaare](https://github.com/Origamihase/racer/tree/37eb62d813c9208216a5794e99436691ee8b8668/turmhauben) zeigen die Änderung. Ohne Schnee blieben die Bilder bytegleich. Die Farbe der Brandwände bleibt bei #532. Waagerechte Flachdächer bleiben zurückgestellt.
+
+## Lauf 56 · Vor der Ladesäule warten (#541)
+
+Bei einem frühen Halt an der Ortssäule konnte Mini Adam beim automatischen Vorziehen den Vordermann treffen.
+Vor dem Start der Szene prüft der Verkehr den Weg bis zur späteren Wagenfront und 50 cm Abstand.
+Reicht die Lücke noch nicht, bleibt der Wunsch offen. Erst die Freigabe startet das Manöver.
+Bis dahin kann man abbrechen oder wegfahren. Ein inzwischen gewähltes anderes Ladeziel bleibt gespeichert.
+Der Hinweis verschwindet auch dann sofort, wenn die Freigabe erst nach der Eingabe im selben Bild kommt.
+Beim Wechsel nach R gilt weiter die Prüfung des Rückwegs.
+
+`ladevorlauf` prüft 69 Abläufe einschließlich der schrägen Lkw-Ecke und eines Tastendrucks im letzten Wartebild.
+Die Freigabe an der 60-cm-Grenze wird in Wolfsburg mit dem tatsächlich geplanten Vorrollweg verglichen.
+Für `ladeabstand` in Hanau fährt der Lkw aus dem Weg, während der Hintermann im Spiel bleibt.
+Bei Änderungen der Bildreihenfolge zusätzlich `aktion` prüfen, insbesondere die gemeinsame Taste zum Laden und Abbrechen.
 
 ## Lauf 50 · Dachschnee, Markierungen, BrunnenTV und Auffahrt
 

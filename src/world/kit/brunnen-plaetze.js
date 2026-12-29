@@ -8,11 +8,9 @@ import { kreis, becken, bogen, bogenduese, duese, figur, sockel, schale } from '
 const STOCK = {
   kelchtrog: [2.16, 8, 0.83, 2.14, 0.48, 2, 1.73],
   weinmarkt: [2.28, 8, 0.61, 2.58, 0.46, 4, 1.59],
-  spengler: [2.73, 8, 0.84, 2.83, 0.62, 4, 1.49],
   johannis: [1.71, 6, 0.56, 1.52, 0.41, 2, 1.41],
   aehren: [2.24, 10, 0.58, 1.72, 0.42, 3, 1.91],
   medaillon: [2.84, 8, 0.71, 2.71, 0.67, 4, 1.97],
-  laugen: [2.01, 0, 0.54, 1.46, 0.69, 3, 1.82],
   schellen: [2.94, 12, 0.48, 1.58, 0.53, 6, 1.91],
   alaaf: [3.23, 0, 0.53, 1.68, 0.64, 5, 1.91],
   halskrause: [2.46, 6, 0.8, 2.31, 0.64, 3, 1.67],
@@ -22,7 +20,6 @@ const STOCK = {
   schwan: [2.24, 0, 0.41, 0.61, 0.8, 0, 1.91],
   flosse: [2.66, 0, 0.48, 0.92, 0.59, 0, 2.66],
   loeschen: [1.93, 8, 0.63, 1.41, 0.71, 2, 1.64],
-  ringelnatz: [1.87, 0, 0.49, 1.28, 0.57, 3, 1.51],
   dichter: [1.91, 4, 0.51, 1.53, 0.51, 1, 1.6],
   urkunde: [2.69, 8, 0.57, 2.01, 0.68, 4, 1.91],
   grossherzog: [2.72, 0, 0.56, 2.71, 0.67, 2, 1.21],
@@ -37,15 +34,12 @@ const STOCK = {
   gitter: [2.68, 8, 0.64, 2.71, 0.52, 4, 1.65],
   barbara: [2.02, 8, 0.63, 1.72, 0.54, 2, 1.48],
   roland: [2.6, 0, 0.78, 2.27, 0.63, 4, 1.78],
-  mond: [2.59, 8, 0.68, 2.43, 0.43, 3, 1.67],
-  rotmarmor: [3.06, 0, 0.52, 3.08, 0.56, 4, 1.53],
   lullus: [1.8, 0, 0.62, 1.58, 0.47, 2, 1.19],
   vierroehren: [2.37, 8, 0.72, 2.23, 0.66, 4, 0.96],
   simson: [2.58, 8, 0.72, 2.33, 0.69, 4, 1.67],
   horn: [2.13, 0, 0.62, 1.98, 0.43, 6, 1.37],
   ludwig: [2.92, 0, 0.52, 2.38, 0.61, 4, 1.93],
   merkur: [2.69, 0, 0.51, 1.42, 0.42, 6, 1.87],
-  neun: [2.53, 0, 0.91, 2.04, 0.55, 9, 1.36],
   student: [1.77, 0, 0.69, 1.29, 0.41, 1, 1.21],
   syrenka: [3.05, 0, 0.36, 1.24, 0.89, 8, 2.47],
   veljmies: [2.32, 0, 0.45, 0.81, 0.51, 0, 1.99],
@@ -60,7 +54,7 @@ function markt(b, pass, rnd) {
     F.lathe(0, 0, 0, [[1.61, 0.09], [1.61, 0.25], [2.16, 0.84], [2.16, 0.95], [1.98, 0.95], [1.59, 0.45]], STONE, { seg: 8, facet: true });
     b.W.pool(0, wy, 0, 1.94, SURF, { seg: 8 });
   } else becken(b, r, wy, n);
-  const viereck = ['banner', 'rotmarmor', 'vierroehren', 'gitter', 'student'].includes(typ);
+  const viereck = ['banner', 'vierroehren', 'gitter', 'student'].includes(typ);
   sockel(b, 0, 0, h, fuss, viereck ? 4 : n || 24);
   if (typ === 'gitter' || typ === 'weinmarkt') {
     if (typ === 'weinmarkt') {
@@ -86,7 +80,7 @@ function markt(b, pass, rnd) {
     kreis(12, 2.42, (x, z) => duese(b, x, z, wy, 0.33, rnd));
   } else if (typ === 'veljmies') {
     kreis(10, 1.81, (x, z) => bogenduese(b, x, z, wy, [-0.62 * x, 3.87, -0.62 * z]));
-  } else if (typ === 'mond' || typ === 'merkur') {
+  } else if (typ === 'merkur') {
     F.torus(0, h - 0.13, 0, fuss * 0.88, 0.053, CITY.gold);
     kreis(6, fuss * 0.91, (x, z) => F.ball(x, h - 0.27, z, 0.063, PATINA));
   } else if (typ === 'roland' || typ === 'simson') {
@@ -118,9 +112,9 @@ function markt(b, pass, rnd) {
   if (typ === 'sturz' || typ === 'schwan' || typ === 'heirat') kreis(typ === 'sturz' ? 15 : typ === 'schwan' ? 9 : 11, 1.61, (x, z, a, i) => duese(b, x, z, wy, 0.19 + (i % 3) * 0.16, rnd, 0.035));
   kreis(aus, 0, (x, z, a) => {
     const y = Math.min(wy + 0.65, h - 0.21);
-    const speier = ['banner', 'vierroehren', 'gitter', 'simson', 'neun', 'barbara'].includes(typ);
+    const speier = ['banner', 'vierroehren', 'gitter', 'simson', 'barbara'].includes(typ);
     const ra = fuss * (viereck ? 0.49 : 0.68);
-    if (speier) b.at(0, y, 0, a, () => mask(b, 0, 0, ra, typ === 'neun' ? 0.64 : 1.09, PATINA));
+    if (speier) b.at(0, y, 0, a, () => mask(b, 0, 0, ra, 1.09, PATINA));
     const oben = typ === 'horn' || typ === 'ludwig';
     spout(b, a, ra, oben ? h - 0.22 : y, oben ? wy + 0.56 + (typ === 'horn' ? 0.36 : 0.6) : wy, { len: oben ? 0.21 : 0.38, v: oben ? 0.74 : Math.min(r * 0.74, (r * (n ? Math.cos(Math.PI / n) : 1) - ra - 0.72) * 2.36), col: speier ? PATINA : IRON });
   }, typ === 'bug' ? Math.PI / 2 : 0);

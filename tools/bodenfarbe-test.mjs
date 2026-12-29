@@ -8,6 +8,8 @@
 //   5. Umgebung: Weiden und Wiesen, Hügel am Horizont.
 //   6. Blumen: Jede Gegend hat ihre Arten, in plan/GEGENDEN.md steht mit Quelle, wo und wann sie blühen, und auf einem Meter
 //      Straßenrand stehen nur sie.
+//   7. Jahr: Seit dem 29.12.2026 folgt der Boden dem Kalender. Jede Gegend ist zu sieben Zeiten gemessen, dazwischen läuft die
+//      Farbe von Tag zu Tag, und Rasen, Laub und die Wälder am Horizont gehen mit.
 //   node tools/bodenfarbe-test.mjs
 import { readFileSync, readdirSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
@@ -18,14 +20,16 @@ const { edges, edgeLen, nodes, places } = await import('../src/map/graph.js');
 const { Trip } = await import('../src/game/trip.js');
 const { loadLandscape } = await import('../src/map/landscape.js');
 const { GEGENDEN } = await import('../src/world/xxl/gegend.js');
-const { SOMMER } = await import('../src/world/xxl/bodenfarbe-daten.js');
-const { BODEN, Bodenfarbe, WEITE, bewuchsAus, wiesenTon } = await import('../src/world/xxl/bodenfarbe.js');
+const { JAHR, SOMMER } = await import('../src/world/xxl/bodenfarbe-daten.js');
+const { BODEN, Bodenfarbe, WEITE, bewuchsAus, bodenAm, wiesenTon } = await import('../src/world/xxl/bodenfarbe.js');
 const { WIESEN, WEIDEN } = await import('../src/world/xxl/weide.js');
 const { ARTEN, FLOR, wiesenflor } = await import('../src/world/xxl/wiesenflor.js');
 const { BLUMENFORMEN, blumenGeo } = await import('../src/world/kit/wiesenblumen.js');
 const { BLUMEN } = await import('../src/world/kit/palette.js');
 const { grasRand } = await import('../src/world/gras.js');
 const { mulberry32 } = await import('../src/util.js');
+const { KLIMA, kalender } = await import('../src/world/jahreszeit.js');
+const { naturUniforms } = await import('../src/curve.js');
 
 let fails = 0;
 const ok = (c, t) => {
@@ -283,6 +287,79 @@ console.log('6. Blumen');
     if (Math.abs(min.y) > 0.02 || max.y < 0.35 || max.y > 1.1 || nah > 260 || weit > 30 || nah < 4 * weit) schlecht.push(`${form} ${min.y.toFixed(2)} bis ${max.y.toFixed(2)} m, ${nah} und ${weit} Dreiecke`);
   }
   ok(!schlecht.length, `${BLUMENFORMEN.length} Formen stehen am Boden und kosten weit weg fast nichts (falsch: ${kurz(schlecht)})`);
+}
+
+// --- 7. Jahr -----------------------------------------------------------------------------------------------------------
+console.log('7. Im Lauf des Jahres');
+{
+  const tag = (m, d, y = 2027) => kalender(+new Date(y, m - 1, d, 12));
+  const krumm = ALLE.filter((k) => {
+    const Z = JAHR[k];
+    return Z?.length !== 7 || Z.filter((z) => z.length === 1).length !== 1 || Z[0][0] + 365 < Z[6][0] + 25 || Z.some(([t, ...z], i) => !(t >= 1 && t <= 365) || (i && t < Z[i - 1][0] + 25) || (z.length && (z.length !== 4 || z.some((v) => !(v > 50 && v < 6000)))));
+  });
+  ok(!krumm.length && Object.keys(JAHR).length === ALLE.length, `alle ${ALLE.length} Gegenden sind zu sieben Zeiten gemessen, der Reihe nach, eine davon ist der Sommer (falsch: ${kurz(krumm)})`);
+  ok(bodenAm(null) === BODEN && wiesenTon(WIESEN.weide, 'wetterau').every((v, i) => v === wiesenTon(WIESEN.weide, 'wetterau', null)[i]), 'ohne Kalender gilt der Sommer wie bisher');
+
+  // am Tag einer Messung genau sie, dazwischen in kleinen Schritten, auch über Silvester und am 29. Februar
+  const jahr = Array.from({ length: 367 }, (_, i) => tag(1, 1 + i, 2028));
+  let sprung = [0];
+  const matt = [];
+  const daneben = [];
+  let vor = null;
+  for (const k of jahr) {
+    const B = bodenAm(k);
+    for (const g of ALLE) {
+      const { farbe, gruen, m } = B[g];
+      if (m.some((v) => !(v >= 0)) || farbe.some((v) => !(v > 0 && v < 0.8)) || !(gruen >= 0 && gruen <= 1) || mal(m, WIESE).some((v, i) => Math.abs(v - farbe[i]) > 1e-9)) daneben.push(`${g} am ${k.datum.toDateString?.() ?? k.nr}`);
+      const licht = hell(farbe) / hell(BODEN[g].farbe);
+      if (licht < 0.69 || licht > 1.41) matt.push(g);
+      const d = vor ? Math.max(...farbe.map((v, i) => Math.abs(v - vor[g].farbe[i]))) : 0;
+      if (d > sprung[0]) sprung = [d, g, Math.round(k.nr)];
+      if (JAHR[g].some((z) => z.length === 1 && z[0] === k.nr) && farbe.some((v, i) => Math.abs(v - BODEN[g].farbe[i]) > 1e-9)) daneben.push(`${g}: im Sommer`);
+    }
+    vor = B;
+  }
+  ok(!daneben.length && !matt.length, `an allen 366 Tagen trifft die Matrix die Farbe des Tages, und keine ist unmöglich, viel dunkler oder heller als im Sommer (falsch: ${kurz(daneben)}; Licht: ${kurz([...new Set(matt)])})`);
+  ok(sprung[0] < 0.012, `von einem Tag zum nächsten ändert sie sich höchstens um ${(100 * sprung[0]).toFixed(2)} Hundertstel (${sprung[1]}, Tag ${sprung[2]})`);
+
+  // Was man auch ohne Satelliten weiß
+  const rg = ({ farbe: [r, g] }) => r / g;
+  const [januar, april, juli] = [tag(1, 20), tag(4, 25), tag(7, 15)].map(bodenAm);
+  const deutsch = ALLE.filter((k) => KLIMA[k] === 'mitte' || KLIMA[k] === 'berge');
+  const nass = ['mittelmeer', 'sueditalien', 'meseta', 'portugal', 'kalifornien', 'malta', 'toskana'].filter((k) => !(rg(januar[k]) < rg(juli[k]) && januar[k].gruen >= juli[k].gruen));
+  const satt = deutsch.filter((k) => !(rg(januar[k]) > rg(juli[k])));
+  const zaeh = deutsch.filter((k) => !(rg(april[k]) < rg(januar[k])));
+  ok(deutsch.length >= 35 && satt.length <= 0.1 * deutsch.length && zaeh.length <= 0.1 * deutsch.length && !nass.length, `in ${deutsch.length} Gegenden Mitteleuropas ist die Wiese im Januar fahler als im Juli und Ende April wieder grüner, am Mittelmeer und in Kalifornien ist es umgekehrt (im Januar satt: ${kurz(satt)}; im April fahl: ${kurz(zaeh)}; falsch: ${kurz(nass)})`);
+  ok(rg(bodenAm(tag(7, 15)).kap) < rg(bodenAm(tag(1, 20)).kap), 'am Kap ist das Gras im Juli grüner als im Januar');
+
+  // Die Fahrt: Boden, Rasen, Laub und Wald am Horizont gehen mit dem Kalender, und ein neuer Tag wirkt sofort
+  let trip = null;
+  let mitten = 0;
+  for (const e of edges) {
+    if (trip || (e.kind !== 'ab' && e.kind !== 'land')) continue;
+    const len = edgeLen(e);
+    const sections = [{ kind: e.kind, de: e.i * 2, s0: 0, s1: len, len, node: e.b, cc: nodes[e.a].cc }];
+    for (let s = WEITE; s < len - WEITE && !trip; s += 200) {
+      if ([-1, -0.5, 0, 0.5, 1].every((q) => Bodenfarbe.gegend(sections, s + q * WEITE) === 'wetterau')) [trip, mitten] = [{ version: 1, cur: { sections } }, s];
+    }
+  }
+  const B = new Bodenfarbe(new THREE.Matrix3());
+  const am = (k) => {
+    B.kalender = k;
+    B.update(trip, mitten);
+    return { ...B.jetzt(), rasen: naturUniforms.uWiese.value.toArray(), blatt: naturUniforms.uLaub.value.toArray() };
+  };
+  const [ohne, w, f, s, h] = [null, tag(1, 20), tag(4, 28), tag(7, 27), tag(11, 25)].map(am);
+  ok(ohne.rasen[3] === 0 && ohne.blatt.every((v) => v === 1) && ohne.laub === 1 && ohne.frisch === 0, 'ohne Kalender bleiben Rasen und Laub, wie sie gebaut sind');
+  ok(w.laub < 0.05 && w.rasen[3] > 0.6 && w.rasen[0] > w.rasen[1] && w.blatt.every((v) => v === 1) && h.laub < 0.3, `im Winter ist der Laubwald in der Wetterau kahl und der Rasen fahl (Rot mal ${w.rasen[0].toFixed(2)}, Grün mal ${w.rasen[1].toFixed(2)})`);
+  ok(f.frisch > 0.5 && f.blatt[0] > f.blatt[1] && f.blatt[1] > 1.05 && f.blatt[2] < 1 && s.frisch < 0.02 && s.laub > 0.99, 'Ende April ist das Laub jung und hell, im Juli nicht mehr');
+  const { Sky } = await import('../src/world/sky.js');
+  const wald = new THREE.Vector2();
+  const hinten = (j) => { Sky.prototype.laubwald.call({ hillBlendMat: { uniforms: { uWald: { value: wald } } } }, j.laub, j.frisch); return wald.toArray(); };
+  ok(hinten(ohne).join() === '0,0' && hinten(w)[0] > 0.95 && hinten(w)[1] === 0 && hinten(f)[1] > 0.5, 'der Laubwald auf den Hügeln ist im Winter kahl, im Frühling jung und ohne Kalender wie bisher');
+  am(tag(4, 28));
+  const danach = am(null);
+  ok(danach.rasen[3] === 0 && danach.blatt.every((v) => v === 1) && danach.laub === 1, 'ein anderer Tag gilt sofort, ohne dass der Weg sich ändert');
 }
 
 console.log(fails ? `${fails} FEHLER` : 'alles in Ordnung');

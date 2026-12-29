@@ -17,6 +17,7 @@ import { REH, tierGeometrie } from '../kit/tiere.js';
 import { auswahl, garten, pflanze, straeucher } from './bestand.js';
 import { mass } from './dorf.js';
 import { bestandVon, bestelle } from './flur.js';
+import { gartenjahr } from './gartenjahr.js';
 import { DORF, FLUR, JAHRESFORMEN, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, WALD, luft, pflanzGeo, tierStoff, wechsel } from './pflanzen.js';
 import { ohneWurf } from '../../util.js';
 import { ROW, RowCull, cullByRows } from '../rowcull.js';
@@ -157,6 +158,17 @@ export class PropSet {
     this.cull = new RowCull();
   }
 
+  // Ein abgelöster Rahmen wird sofort wieder frei. Sein Wald kann für ein paar
+  // Bilder noch sichtbar sein, bis der nächste vollständig übertragen ist.
+  ersatz(track) {
+    return ohneWurf(() => new PropSet(track));
+  }
+
+  aufraeumen() {
+    this.group.removeFromParent();
+    for (const m of this.meshes) if (m) m.dispose();
+  }
+
   /** Welche Arten hier zu sehen sind: alle, deren Netz nicht mehr auf sein erstes Bild wartet (fernnetze.js). */
   zuSehen(netze) {
     return this.meshes.map((m) => !!m?.visible && !netze.wartet(m));
@@ -169,8 +181,11 @@ export class PropSet {
    * Ein Netz entsteht auch, wenn eine Art mehr Platz braucht oder ein neues Ziel den Rahmen wechselt, und dann fehlten die
    * Bäume, die schon dastanden, für ein paar Bilder (#534).
    */
-  fill(lists, sRef, netze, da) {
+  fill(lists, sRef, netze, da, beiWechsel = false) {
     const pruefen = [];
+    // Hamburg → Bremen. Die Auffahrt ändert zwei Arten am Ende des Rahmens. Die übrigen
+    // 14 behalten ihre Puffer. Nur beim Austausch prüfen und je Art bis zum ersten Unterschied.
+    const geaendert = beiWechsel ? new Uint8Array(TYPES.length) : null;
     const S = sharedGeo();
     const counts = new Array(TYPES.length).fill(0);
     const stand = new Uint8Array(TYPES.length); // Arten, von denen schon etwas zu sehen war
@@ -246,8 +261,12 @@ export class PropSet {
         _q.setFromAxisAngle(_y, L[i + 7]);
         _s.set(L[i + 4], L[i + 5], L[i + 6]);
         _m.compose(_p, _q, _s);
-        m.setMatrixAt(at, _m);
-        m.setColorAt(at, _c.setHex(L[i + 8]));
+        _c.setHex(L[i + 8]);
+        if (!beiWechsel || geaendert[t] || !wieBisher(m, at)) {
+          if (beiWechsel) geaendert[t] = 1;
+          m.setMatrixAt(at, _m);
+          m.setColorAt(at, _c);
+        }
         // Hülle der Reihe: die Kugel der Form, mit der Instanz gedreht, verschoben und um ihr größtes Maß gestreckt.
         // Bäume melden dieses Maß dazu: Die Reihe wechselt die Formen der Ferne um so viel später (pflanzen.js wechsel)
         const ball = S.geo[t].boundingSphere;
@@ -256,8 +275,8 @@ export class PropSet {
         this.cull.add(row, _v.x, _v.y, _v.z, ball.radius * big, wechsel(S.geo[t], big), (S.geo[t].userData.steif ?? 0) * big);
       }
     }
-    for (const m of this.meshes) {
-      if (!m) continue;
+    for (const [t, m] of this.meshes.entries()) {
+      if (!m || (beiWechsel && !geaendert[t])) continue;
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
@@ -270,6 +289,13 @@ const _q = new THREE.Quaternion();
 const _y = new THREE.Vector3(0, 1, 0);
 const _m = new THREE.Matrix4();
 const _c = new THREE.Color();
+
+// Vor dem Schreiben mit genau der Genauigkeit der Instanzpuffer vergleichen.
+function wieBisher(m, at) {
+  const matrix = m.instanceMatrix.array, farbe = m.instanceColor.array;
+  for (let j = 0; j < 16; j++) if (matrix[at * 16 + j] !== Math.fround(_m.elements[j])) return false;
+  return farbe[at * 3] === Math.fround(_c.r) && farbe[at * 3 + 1] === Math.fround(_c.g) && farbe[at * 3 + 2] === Math.fround(_c.b);
+}
 
 // --- Planung ---------------------------------------------------------------------------------------------------
 
@@ -405,15 +431,16 @@ function fieldSide(out, rnd, ctx, s0, s1, side, g) {
  * Dorf am Rand einer Landstraße (wo die Karte Siedlung zeigt; dorfplan.js, in Metern ab s0) zwischen den Stellen a und b: Häuser,
  * Zäune und Bäume. Gehweg und Wege baut roadkit.js.
  */
-function dorfSeite(out, rnd, ctx, { bauten, vorn, baeume }, s0, side, a, b, g) {
+/** jahr: was dort jetzt blüht (gartenjahr.js). */
+function dorfSeite(out, rnd, ctx, { bauten, vorn, baeume }, s0, side, a, b, g, jahr = gartenjahr(null)) {
   const hier = (s) => s0 + s >= a && s0 + s < b;
   // (die Front, im Modell +z, zeigt bei dreh = 0 zur Straße)
   const stelle = (name, { d, s }, dreh, farbe, lang, laengs = 1) => {
     const x = spotSpan(ctx, s0 + s, lang, side, d);
-    if (x !== null) addProp(out, T[name], x, s0 + s, laengs, 1, 1, side < 0 ? Math.PI / 2 - dreh : dreh - Math.PI / 2, farbe);
+    if (x !== null) addProp(out, T[jahr.form(name)], x, s0 + s, laengs, 1, 1, side < 0 ? Math.PI / 2 - dreh : dreh - Math.PI / 2, farbe);
   };
   for (const [name, o, dreh, farbe] of bauten) if (hier(o.s)) stelle(name, o, dreh, farbe, mass(name)[0]);
-  for (const [name, o, farbe, laengs, dreh] of vorn) if (hier(o.s)) stelle(name, o, dreh, farbe, 0, laengs);
+  for (const [name, o, farbe, laengs, dreh] of vorn) if (hier(o.s)) stelle(name, o, dreh, name === 'beet' ? jahr.bluete(farbe, o.s) : farbe, 0, laengs);
   for (const [d, s, k, art] of baeume) {
     if (!hier(s)) continue;
     const x = spot(ctx, s0 + s, side, d);
