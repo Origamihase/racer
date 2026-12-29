@@ -42,7 +42,7 @@ import { ERLEBNISSE, ERLEBNIS_ORTE } from '../data-erlebnisse.js';
 import { MARKT_KAUF, MARKT_ORTE, MARKT_STUDIO, MARKT_SZENE } from '../data-weihnachtsmarkt.js';
 import { clamp, kontoStand } from '../util.js';
 import { folge, stapel, wuerfel } from '../zufall.js';
-import { estimateSpeech } from '../speech.js';
+import { aussprache, estimateSpeech, SATZ_PAUSE } from '../speech.js';
 import { buchtOf } from '../world/xxl/plan.js';
 import { parkfahrt } from '../world/xxl/parkfahrt.js';
 import { hinweisTaste, tasteGesprochen } from '../ui/controls.js';
@@ -108,7 +108,20 @@ export const PARK = { kmh: 0.36, links: 8.45, rechts: 9.9, vor: 150, nah: 25, la
  * Meter vorher. Redet da noch jemand, wartet sie höchstens warten Sekunden, dann entscheidet ansage neu. Beginnt sie, muss
  * die Bucht noch reicht Sekunden entfernt sein, oder der Wagen steht vor oder neben ihr.
  */
-export const STIMME = { sek: 16, ab: 200, bis: 400, reicht: 6, warten: 10 };
+export const STIMME = { sek: 16, ab: 200, bis: 400, reicht: 6, warten: 10, danach: 3, langsamer: 1.35 };
+
+// Dieselben Ziele wie in den Durchsagen zum jeweiligen Erlebnis (data-erlebnis-*.js).
+const KURZ = {
+  edDebevics: 'Parklücke bei Ed Debbie’s!',
+  kinderauto: 'Parklücke beim Kinderauto!',
+  wassermassage: 'Parklücke zur Massage!',
+  kasse2: 'Parklücke am Supermarkt!',
+  baellebad: 'Parklücke beim Bällebad!',
+  katzencafe: 'Parklücke am Katzencafé!',
+  bulle: 'Parklücke beim Bullenreiten!',
+  ballon: 'Parklücke beim Ballon!',
+  glueckskekse: 'Parklücke bei den Glückskeksen!',
+};
 
 /**
  * Danach lotst das Studio hinein, einmal je Stream und nur, wer noch nie eingeparkt hat (der Eigentümer, 27.12.2026: „Das
@@ -192,9 +205,11 @@ export class Marktkauf {
     this.gelotst = false; // Das Studio hat in diesem Stream schon gesagt, wie man einparkt
     this.ansageText = null;
     this.wartet = false; // Gerade wartet eine Ansage, bis die anderen ausgeredet haben
+    this.vorlagen = new WeakMap(); // dieselbe Ansage behalten, wenn gerade keine kurze mehr frei ist
     this.zuletzt = new Map(); // wann jeder Satz des Studios zuletzt dran war
     this.bereit = false;
     this.nebenLuecke = false;
+    this.zuEng = null;
     this.hintT = -99;
     this.seit = 0; // seit wann er neben der Lücke steht und einparken könnte
     this.n = Math.floor(this.rnd() * 1000) + 200;
@@ -246,9 +261,15 @@ export class Marktkauf {
     return b && p.s >= b.s0 && p.s <= b.s1 ? { sec, b } : null;
   }
 
+  // Erst an der Lücke prüfen. Vorher ist der Hintermann noch am Bremsen.
+  versperrt(o) {
+    const { traffic, player } = this.g;
+    return player.s >= o.b.s0 && traffic?.parkwegVersperrt?.(player, o.b);
+  }
+
   press() {
     const o = this.offer();
-    return o && this.start(o);
+    return o && !this.versperrt(o) ? this.start(o) : null;
   }
 
   /**
@@ -294,17 +315,22 @@ export class Marktkauf {
     const hier = this.offer();
     const o = hier || (this.free() ? this.ahead() : null);
     const genug = o && this.kannHin(o.sec);
-    const bereit = !!hier && !!genug;
+    const eng = hier && genug && this.versperrt(hier) ? hier.sec : null;
+    const bereit = !!hier && !!genug && !eng;
     // Beim letzten Stück Bremsweg darf ein zu früher Druck keinen Ladestopp bestellen.
     const neben = !!hier || !!(o && o.d <= 0 && g.player.s <= o.b.s1);
     if (neben && !this.nebenLuecke) g.ui.dropKey('ladestopp');
     this.nebenLuecke = neben;
-    if (bereit && (!this.bereit || g.t - this.hintT >= PARK.remind)) {
+    if (eng && eng !== this.zuEng) {
+      this.tipped.add(eng);
+      g.ui.toast('Zu wenig Platz zum Zurücksetzen.', 'bad', 'marktkauf');
+    } else if (bereit && (!this.bereit || g.t - this.hintT >= PARK.remind)) {
       this.hintT = g.t;
       this.tipped.add(o.sec);
       const taste = g.touchUI ? '„Einparken“ antippen' : hinweisTaste('einparken', g.device);
       g.ui.toast(fillTemplate(KAUF_TEXT.taste, { wo: nameVon(this.laden(o.sec)), taste }), 'info', 'marktkauf', null, FRIST.jetzt);
-    } else if (!bereit && this.bereit) g.ui.dropKey('marktkauf');
+    } else if (!bereit && !eng && (this.bereit || this.zuEng)) g.ui.dropKey('marktkauf');
+    this.zuEng = eng;
     this.bereit = bereit;
     // Ohne Angebot gibt es keinen Knopf. Den Grund schon beim Anhalten nennen.
     if (hier && !genug && !this.arm.has(hier.sec)) {
@@ -327,7 +353,7 @@ export class Marktkauf {
     const { player } = this.g;
     const v = Math.abs(player.speed);
     const o = this.free() && player.x <= PARK.rechts ? this.ahead(clamp(v * STIMME.sek, STIMME.ab, STIMME.bis)) : null;
-    if (!o || this.gesprochen.has(o.sec) || !this.kannHin(o.sec) || !this.laut(o.sec)) return null;
+    if (!o || this.gesprochen.has(o.sec) || !this.kannHin(o.sec) || !this.laut(o.sec) || this.versperrt(o)) return null;
     return o.d >= v * STIMME.reicht || v * 3.6 < PARK.kmh ? o.sec : null;
   }
 
@@ -342,7 +368,7 @@ export class Marktkauf {
     const v = Math.abs(player.speed);
     const inSpur = player.x >= PARK.links && player.x <= PARK.rechts;
     const o = this.free() && inSpur ? this.ahead(v * LOTSE.frei + LOTSE.nah) : null;
-    if (!o || !this.gesprochen.has(o.sec) || !this.kannHin(o.sec)) return null;
+    if (!o || !this.gesprochen.has(o.sec) || !this.kannHin(o.sec) || this.versperrt(o)) return null;
     if (this.bereit) return { sec: o.sec, was: this.g.t - this.seit >= LOTSE.steht ? 'steht' : 'gleich' };
     const nah = v < LOTSE.v && o.d > 0 && o.d <= v * LOTSE.sek + LOTSE.nah;
     const haelt = player.s + v * LOTSE.worte + v ** 2 / (2 * LOTSE.brems) <= o.b.s1;
@@ -384,6 +410,24 @@ export class Marktkauf {
     return !(this.g.t - this.zuletzt.get(satz) < ANSAGE.sperre);
   }
 
+  /** Wenn das Studio drankommt, soll nach dem Satz und der Pause noch Zeit zum Reagieren bleiben.
+   * Im Stand ist die Zeit unbegrenzt. In Fahrt zählt das längere Maß aus Untertitel und Aussprache. */
+  vorlauf(sec, lang) {
+    const { player } = this.g;
+    const v = Math.abs(player.speed);
+    if (v * 3.6 < PARK.kmh) return lang;
+    const frei = (this.bucht(sec).s0 - player.s) / v - STIMME.danach - SATZ_PAUSE;
+    const sek = (text) => estimateSpeech(text, VOICES.sprachstudio.rate);
+    const passt = (text) => STIMME.langsamer * Math.max(sek(text), sek(aussprache(text))) <= frei;
+    if (passt(lang)) return lang;
+    const laden = this.laden(sec);
+    const ein = LADEN_ARTEN[laden]?.ein;
+    const kurz = laden === MARKT
+      ? ['Parklücke am Weihnachtsmarkt!', 'Weihnachtsmarkt! Parklücke!']
+      : [KURZ[laden] ?? (ein && 'Parklücke frei! Rechts ist ' + ein + '.'), 'Rechts ist eine Parklücke frei!', 'Parklücke rechts!'];
+    return kurz.find((s) => s && this.frisch(s) && passt(s)) ?? null;
+  }
+
   /**
    * Das Studio sagt einen Satz für die Lücke in sec (was: saetze). Spricht noch jemand, wartet er höchstens warten
    * Sekunden. Ist er dran, muss er noch stimmen (gilt), und er nennt die Taste des Geräts, an dem der Spieler dann ist.
@@ -394,24 +438,29 @@ export class Marktkauf {
     const vorn = was === 'vorn';
     const frisch = this.saetze(sec, was).filter((l) => this.frisch(l));
     if (!frisch.length) return;
-    const vorlage = this.pick(frisch);
+    const alt = vorn && this.vorlagen.get(sec);
+    const vorlage = frisch.includes(alt) ? alt : this.pick(frisch);
+    if (vorn) this.vorlagen.set(sec, vorlage);
     const { ein } = LADEN_ARTEN[this.laden(sec)] ?? {};
     const t = LADEN_ORTE[places[sec.place].key]?.t[0];
     const satz = () => {
       const druck = g.touchUI ? 'tipp auf Einparken' : 'drück ' + tasteGesprochen('einparken', g.device);
       return fillTemplate(vorlage, { druck, Druck: druck[0].toUpperCase() + druck.slice(1), ein, t });
     };
+    const wortlaut = () => vorn ? this.vorlauf(sec, satz()) : satz();
+    const text = wortlaut();
+    if (!text) return;
     const weg = () => (this.wartet = false);
-    const los = (text) => {
+    const los = (gesagt) => {
       weg();
-      this.ansageText = text;
+      this.ansageText = gesagt;
       if (vorn) this.gesprochen.add(sec);
       else this.gelotst = true;
-      this.zuletzt.set(vorlage, g.t);
+      this.zuletzt.set(vorn && gesagt !== satz() ? gesagt : vorlage, g.t);
     };
-    this.ansageText = satz();
+    this.ansageText = text;
     this.wartet = true;
-    if (!g.studio.hinweis(this.ansageText, { stale: warten, wortlaut: () => (gilt() ? satz() : null), los, weg })) weg();
+    if (!g.studio.hinweis(this.ansageText, { stale: warten, wortlaut: () => (gilt() ? wortlaut() : null), los, weg })) weg();
   }
 
   /** Ein Druck beginnt die Szene. Gebucht wird erst am Tresen oder am Tisch. */
@@ -424,6 +473,7 @@ export class Marktkauf {
     if (g.save) g.save.kannEinparken = true;
     this.run = { sec, b, laden, what: null, szene: null, inhalt: null, gegen: false, preis: null, gefragt: null, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, still: 0, geparkt: false, bezahlt: 0, chatT: Infinity, vor: null, zeilen: 0, zuschauer: 0, ...mehr };
     this.bereit = this.nebenLuecke = false;
+    this.zuEng = null;
     this.tipped.add(sec);
     const p = g.player;
     p.ctrl?.reset();

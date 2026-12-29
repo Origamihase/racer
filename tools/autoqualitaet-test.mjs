@@ -5,6 +5,8 @@
 // Bildschirm zeigt ein Bild erst zum nächsten Takt, ein Bild dauert also ein Vielfaches von 1/hz.
 import { AutoQuality, AutoViews, Schirm, AUTO, AUTO_MIRROR, TAKT } from '../src/autoquality.js';
 import { mainSource } from './lib/main-source.mjs';
+import { stepTimes } from '../src/input.js';
+import { STOP } from '../src/world/xxl/charge.js';
 
 let fails = 0;
 let checks = 0;
@@ -566,7 +568,7 @@ const OUTSIDE = { inside: false };
   ok(/if \(render\) renderFrame\(\(shownInside = cockpitOn\)\);/.test(main), 'main.js: shownInside ist das gezeichnete Bild');
   // erst die Regel (sie misst das Bild davor und legt bei neuer Schärfe die Zeichenfläche neu an, die dann leer ist),
   // dann zeichnen: umgekehrt bliebe der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
-  ok(/const still = \(drawn \|\| auto\.still\) && !mapOpen && adaptResolution\(Math\.min\(real, 1 \/ 20\)\);\s*(?:\/\/[^\n]*\n\s*)*stepTimes\(input\.lastPoll, performance\.now\(\), steps, pollAt\);\s*for \(let i = 0; i < steps; i\+\+\) step\(dt, \{ render: !mapOpen && !still && i === steps - 1, t: pollAt\[i\] \}\);\s*drawn = !mapOpen && !still;\s*messeBild\(now, drawn\);\s*\}/.test(main) && (main.match(/adaptResolution\(/g) || []).length === 2, 'main.js: die Regel läuft vor dem Zeichnen und misst nur ein gezeichnetes Bild (nie die große Karte)');
+  ok((main.match(/adaptResolution\(/g) || []).length === 2, 'main.js: nur ein Aufruf der Regel, im Bild vor dem Zeichnen');
   // Die beiden Funktionen wörtlich (ohne Kommentare): Was hier dazukäme – eine weitere Bedingung, eine andere Grenze
   // für dt, ein zweiter Ort für onResize –, änderte die Regel, ohne dass eine der Prüfungen oben es sähe
   const body = (name) => {
@@ -580,9 +582,41 @@ const OUTSIDE = { inside: false };
   );
   ok(
     body('frame') ===
-      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { const still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && !still && i === steps - 1, t: pollAt[i] }); drawn = !mapOpen && !still; messeBild(now, drawn); } catch (e) { reportError(e, 'Bild'); }",
+      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { let still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) { if (still && stopRun.hindernisse && game.akku.sceneT() < stopRun.c.plan.c + STOP.shift) { auto.stop(); still = false; } step(dt, { render: !mapOpen && !still && i === steps - 1, t: pollAt[i] }); } drawn = !mapOpen && !still; messeBild(now, drawn); } catch (e) { reportError(e, 'Bild'); }",
     'main.js: frame rechnet in Schritten von höchstens 1/20 s (keine Zeitlupe), zeichnet nur den letzten und ruft die Regel vor dem Zeichnen',
   );
+  // An der Säule kann ein einziges Bild den Schnitt abdecken. Die Taktprobe will ausgerechnet
+  // dieses Bild überspringen, auch wenn erst der erste von fünf Schritten die Szene beginnt.
+  const bild = new Function('auto', 'stopRun', 'game', 'step', 'stepTimes', 'STOP', `
+    const DEBUG = false, window = {}, menus = {}, input = {}, pollAt = [], quality = { auto: true };
+    const paused = false, shownInside = true, state = 'drive', ui = {};
+    const messeBild = () => {}, requestAnimationFrame = () => {}, reportError = e => { throw e; };
+    let last = 0, drawn = true, pixelRatio = 1;
+    function adaptResolution(dt) { ${body('adaptResolution')} }
+    return function frame(now) { ${body('frame')} };
+  `);
+  for (const taste of [false, true]) for (const eng of [false, true]) {
+    const auto = new AutoViews();
+    auto.tick(1 / 30, 1, true);
+    auto.schirm.ask(1 / 30);
+    let t = taste ? -1 : 0.02;
+    const hindernisse = eng ? [{}] : null;
+    const halt = { c: { plan: { c: 0 } }, hindernisse: taste ? null : hindernisse };
+    const zeiten = [];
+    const frame = bild(auto, halt, { akku: { sceneT: () => t } }, (dt, { render }) => {
+      if (t < 0) {
+        halt.hindernisse = hindernisse;
+        t = 0;
+      } else t += dt;
+      if (render) zeiten.push(t);
+    }, stepTimes, STOP);
+    const ms = taste ? 250 : 180;
+    frame(ms);
+    ok(eng ? zeiten.length === 1 && near(zeiten[0], STOP.shift / 2) && !auto.still : !zeiten.length && auto.still,
+      'Taktprobe beim Ladestopp: nur mit Hindernis das schwarze Bild zeichnen, Taste im ersten Schritt: ' + taste);
+    frame(ms * 2);
+    ok(zeiten.at(-1) > STOP.shift / 2 + 1 / 8, 'nach dem Schnitt wieder ein sichtbares Bild');
+  }
   // eine neue Zeichenfläche ist leer: Die Taktprobe endet, das nächste Bild wird gezeichnet
   ok(/\n {2}auto\.stop\(\);[^\n]*\n {2}renderer\.setPixelRatio\(pixelRatio\);/.test(main), 'main.js: onResize beendet die Taktprobe');
   // das erste Bild der Sitzung hat keines vor sich, das zu messen wäre

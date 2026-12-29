@@ -320,9 +320,33 @@ for (const wet of [0, 1]) {
     });
     check(`${fps} fps: ein Tipp versetzt den Wagen so weit wie bei 60 fps (± 5 mm)`, taps.every(([, a, b]) => Math.abs(a - b) <= 0.005), taps.map(([ms, a, b]) => `${ms} ms ${f3(a)} statt ${f3(b)} m`).join(', '));
   }
-  // die Schleife von main.js: jeder Schritt fragt mit seiner eigenen Zeit ab
+  // Die echte Bildschleife und den Anfang von step bis zur Eingabe ausführen. Die Taktprobe
+  // darf das Zeichnen auslassen, aber keinen der fünf Zeitpunkte, auch beim Abblenden.
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  check('main.js frame(): jeder Teilschritt fragt die Eingabe zu seiner Zeit ab (stepTimes → step → input.poll(t))', /stepTimes\(input\.lastPoll, performance\.now\(\), steps, pollAt\);\s*for \(let i = 0; i < steps; i\+\+\) step\(dt, \{[^}]*t: pollAt\[i\] \}\);/.test(main) && /function step\(dt, \{ render = true, t \} = \{\}\) \{[\s\S]{0,400}?input\.poll\(t\);/.test(main));
+  const frame = /\nfunction frame\(now\) \{[\s\S]*?\n\}/.exec(main)[0];
+  const step = /\nfunction step\(dt, [^\n]*\n[\s\S]*?\n  input\.poll\([^\n]*?\);/.exec(main)[0];
+  // Die Zeit der Eingabe weicht von der Zeit des Bilds ab. Auch der letzte Abruf liegt später.
+  const bild = new Function('stepTimes', 'input', 'still', 'stopRun', `
+    const DEBUG = false, window = {}, menus = {}, pollAt = [], dprNow = 1;
+    const auto = { stop() {} }, adaptResolution = () => still, performance = { now: () => 1272 };
+    const game = { akku: { sceneT: () => 0.02 } }, STOP = { shift: 0.4 };
+    const requestAnimationFrame = () => {}, messeBild = () => {}, reportError = e => { throw e; };
+    let simT = 0, stateT = 0, last = 1000, drawn = true;
+    ${frame}
+    ${step}
+    }
+    frame(1250);
+  `);
+  for (const [still, eng] of [[false, false], [true, false], [true, true]]) {
+    const zeiten = [];
+    const halt = { c: { plan: { c: 0 } }, hindernisse: null };
+    bild(stepTimes, { lastPoll: 1017, poll(t) {
+      this.lastPoll = t;
+      zeiten.push(t);
+      if (eng) halt.hindernisse = [{}];
+    } }, still, halt);
+    check(`main.js frame(): fünf Eingabezeiten bei Taktprobe ${still} und Hindernis ${eng}`, zeiten.length === 5 && zeiten.every((t, i) => t === 1068 + 51 * i), zeiten.join(', '));
+  }
 }
 {
   // Wiederholbarkeit: kein Zufall in der Antwort

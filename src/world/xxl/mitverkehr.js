@@ -15,7 +15,10 @@
 import { J, PROFILES } from '../../game/trip.js';
 import { ROAD } from '../../textures.js';
 import { smoothstep } from '../../util.js';
-import { squareOf } from './plan.js';
+import { PARK, POST } from '../../map/parks.js';
+import { ladeGrenze, linksBucht } from './charge.js';
+import { buchtOf, POST_ZONE, squareOf } from './plan.js';
+import { parkZiel } from './parkfahrt.js';
 import { schrankeOf } from './schranke.js';
 
 /**
@@ -31,6 +34,7 @@ export class UnsereStrasse {
   /** @param {object} xxl die Welt (world.js XxlWorld): ihre Fahrt trip, die Scherungen shear und die Orte towns */
   constructor(xxl) {
     this.xxl = xxl;
+    this.ladeHalt = null; // stop.js, bis der Wagen nach dem Laden wieder ganz in der Spur ist
   }
 
   /**
@@ -109,6 +113,46 @@ export class UnsereStrasse {
       if (d <= 0) break; // (auf dem fährt er gerade)
     }
     return v;
+  }
+
+  /** Hält die Szene die Fahrt an der Parklücke fest? Das gilt auch beim Vorziehen und Ausparken. */
+  parkt(P, sec = this.abschnitt(P.s), b = buchtOf(sec)) {
+    const halt = this.xxl.arrival?.held;
+    return !!b && halt?.sec === sec && halt.s >= b.s0 && halt.s <= b.s1 + P.len;
+  }
+
+  /**
+   * Bis hierhin muss der Hintermann Platz lassen, wenn Mini Adam an der Parklücke langsam wird.
+   * Wie bei einem Vordermann: Position und Tempo, sonst null. Während des Einparkens steht
+   * der Haltepunkt fest, selbst wenn Mini Adam gerade vorzieht.
+   * Beim Vorziehen fährt er mitunter über die Lücke hinaus. Bis zum Ende der Szene hält ihn
+   * world.hold im Ort, und die freie Strecke fürs Zurücksetzen bleibt dieselbe.
+   */
+  rangierHalt(P) {
+    if (this.ladeHalt !== null) return { s: this.ladeHalt, speed: 0 };
+    const sec = this.abschnitt(P.s);
+    if (sec && !sec.charged && !sec.start && P.speed < 12) {
+      const post = sec.kind === 'park' ? PARK : sec.postS !== undefined ? sec.postAt || POST : null;
+      const u = P.s - sec.s0;
+      if (post && u >= post.u - POST_ZONE.back && u <= post.halt + POST_ZONE.ahead) {
+        // Von 20 m vor bis 16 m hinter der Bucht wächst die Lücke je Meter um 38 cm.
+        // Von 6 bis 12 m/s nimmt der Zuschlag wieder ab. Auch bei langsamer Vorbeifahrt
+        // muss der Hintermann weiterrollen.
+        const bis = ladeGrenze(post.u, linksBucht(sec), P);
+        const platz = Math.min(36, Math.max(0, u - bis + 20)) * 0.38;
+        return { s: P.s - P.len / 2 - platz * (1 - smoothstep(6, 12, P.speed)), speed: Math.max(0, P.speed) };
+      }
+    }
+    const b = buchtOf(sec);
+    if (!b || P.s < b.s0) return null;
+    const ziel = parkZiel(b);
+    if (this.parkt(P, sec, b)) return { s: ziel - P.len / 2, speed: 0 };
+    // Bei langsamer Fahrt den Abstand allmählich vergrößern. Fährt er ohne Halt weiter, rollt auch
+    // der Hintermann weiter. Eine Wagenlänge darüber hinaus noch Platz zum Korrigieren lassen.
+    if (P.s > b.s1 + P.len || P.speed >= 30 / 3.6) return null;
+    const anteil = Math.min(1, (P.s - b.s0) / (b.s1 - b.s0));
+    const platz = (b.s1 - ziel) * anteil * (1 - smoothstep(4, 30 / 3.6, P.speed));
+    return { s: P.s - P.len / 2 - platz, speed: Math.max(0, P.speed) };
   }
 
   /**

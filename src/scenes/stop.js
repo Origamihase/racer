@@ -1,6 +1,6 @@
 // Ladestopp im Park: Einparken, Laden, Ausparken mit eigener Kamera – aus main.js gelöst. Was er vom Spiel braucht,
 // holt er über den Szenen-Kontext m (scenes/context.js).
-import { CHARGE, DOCK, ROLL_T, SCENE, STOP, bayU, groundAt, rollPose } from '../world/xxl/charge.js';
+import { CHARGE, DOCK, ROLL_T, SCENE, STOP, bayU, groundAt, ladeGrenze, rollPose } from '../world/xxl/charge.js';
 import { POPPING_AT, POPPING_YAW, buildPopping, windowAim } from '../world/xxl/popping.js';
 import * as THREE from 'three';
 import { clamp, smoothstep } from '../util.js';
@@ -67,7 +67,7 @@ export const STOP_FADE = 0.35; // Aufblenden in der Spur nach dem Überspringen
 // aim / along: Stelle im offenen Fahrerfenster, durch die das Popcorn fliegt, und die Richtung längs des Wagens dort,
 // im Rahmen der Maschine
 export const stopRun = {
-  on: false, c: null, town: null, rig: null, port: null, pop: null, aim: new THREE.Vector3(), along: new THREE.Vector3(), q: {}, v: 0, rev: false, brake: false, gear: 'D', inside: false, skipT: -1, fadeT: 0,
+  on: false, c: null, hindernisse: null, town: null, rig: null, port: null, pop: null, aim: new THREE.Vector3(), along: new THREE.Vector3(), q: {}, v: 0, rev: false, brake: false, gear: 'D', inside: false, skipT: -1, fadeT: 0,
   from: new THREE.Vector3(), fromLook: new THREE.Vector3(), cam: new THREE.Vector3(), look: new THREE.Vector3(), done: {},
 };
 /** Meldet die Szene beim Spiel an (main.js, einmal beim Laden). */
@@ -82,7 +82,15 @@ export function stopBegin(c) {
   const r = stopRun;
   // (rollt er erst vor bis an den Haltepunkt, legt er R danach ein: stopTick)
   const creep = c.plan.creep;
-  Object.assign(r, { on: true, c, town, rig: town.charge, port: m.tesla.port(), v: 0, rev: !creep, brake: !creep, gear: creep ? 'D' : 'R', skipT: -1, fadeT: 0, done: {} });
+  // xxlStep liest die Kamerawahl noch vor dem ersten stopPlace, auch beim zweiten Stopp im Stream.
+  Object.assign(r, { on: true, inside: m.view === 'cockpit', c, town, rig: town.charge, port: m.tesla.port(), v: 0, rev: !creep, brake: !creep, gear: creep ? 'D' : 'R', skipT: -1, fadeT: 0, done: {} });
+  const bis = c.sec.s0 + ladeGrenze(c.plan.u, c.plan.links, m.game.player);
+  // Beim Ausparken gibt das Spiel den Halt schon beim Anrollen frei. Die Kolonne muss
+  // bis zur Übergabe warten, sonst fährt sie in den noch einschwenkenden Tesla.
+  m.traffic.strasse.ladeHalt = bis;
+  // Nur bei versperrtem Rückweg während des Gangwechsels abblenden. Eine leere Liste nach dem
+  // Schnitt bedeutet, dass es wieder hell wird. Ohne Schnitt steht hier von Anfang an null.
+  r.hindernisse = creep ? null : m.traffic.imRueckweg(m.game.player, c);
   // die Buchse des Wagens in der Bucht im Rahmen der Säule (wie chargePlug): dorthin führt der Stecker
   stopPose(rollPose(c.plan.u, 0, r.q, c.plan.links));
   m.tesla.root.updateWorldMatrix(true, false);
@@ -153,6 +161,7 @@ export function stopTick() {
   if (!m.game.charging || m.game.over) {
     // Übergabe: der Wagen steht da, wo das Ausparken endet, mit dessen Tempo; Stecker im Halter, Klappe zu
     const e = rollPose(P.u, ROLL_T, r.q, P.links);
+    m.traffic.strasse.ladeHalt = null;
     Object.assign(p, { s: c.sec.s0 + e.u, x: e.x, speed: e.v, wheel: 0, throttle: 0, braking: 0, yaw: 0, vx: 0 });
     r.rig.set(1);
     r.port.set(0, 0);
@@ -163,7 +172,7 @@ export function stopTick() {
       r.pop.update(0, false);
       r.pop.group.removeFromParent();
     }
-    Object.assign(r, { on: false, rev: false, brake: false, gear: 'D', v: e.v });
+    Object.assign(r, { on: false, hindernisse: null, rev: false, brake: false, gear: 'D', v: e.v });
     if (r.skipT >= 0) {
       r.fadeT = STOP_FADE;
       m.fxState.fade = 1;
@@ -182,6 +191,14 @@ export function stopTick() {
   if (t >= P.d0) m.popStand.show(r.town.group.popcornStand || null);
   // (an der Säule eines Orts vor dem Haltepunkt angehalten: erst vorrollen, P.creep, dann R)
   const q = t < P.c ? P.creep.pose(t, r.q) : t < P.d0 ? P.dock.pose(t - P.c - STOP.shift, r.q) : rollPose(P.u, clamp(te - SCENE.roll, 0, ROLL_T), r.q, P.links);
+  // Beim Vorrollen kann der Hintermann noch bremsen. Erst mit R den Rückweg beurteilen.
+  if (r.gear === 'D' && t >= P.c && t < P.d0) r.hindernisse = m.traffic.imRueckweg(p, c);
+  // Schon beim Ausrollen lassen die anderen Platz. Nur wenn das nicht reichte, gilt für
+  // die Hindernisse die Regel der Außenkamera: erst im Schwarz fort, noch vor dem Anrollen.
+  if (r.hindernisse?.length && t >= P.c + STOP.shift / 2) {
+    m.traffic.hinterFrei(p.s, (wagen) => r.hindernisse.includes(wagen));
+    r.hindernisse.length = 0;
+  }
   r.v = q.v;
   r.rev = t >= P.c && t < P.d0;
   r.gear = t < P.c ? 'D' : r.rev ? 'R' : t < P.roll ? 'P' : 'D';
@@ -237,6 +254,7 @@ export function stopTick() {
 export function stopReset() {
   const r = stopRun;
   if (r.on) {
+    if (m.traffic?.strasse) m.traffic.strasse.ladeHalt = null;
     if (r.port) r.port.set(0, 0);
     m.tesla.setWindow(0);
   }
@@ -244,7 +262,7 @@ export function stopReset() {
     r.pop.update(0, false);
     r.pop.group.removeFromParent();
   }
-  Object.assign(r, { on: false, c: null, town: null, rig: null, port: null, v: 0, rev: false, brake: false, gear: 'D', inside: false, skipT: -1, fadeT: 0, done: {} });
+  Object.assign(r, { on: false, c: null, hindernisse: null, town: null, rig: null, port: null, v: 0, rev: false, brake: false, gear: 'D', inside: false, skipT: -1, fadeT: 0, done: {} });
 }
 
 /** Nach der Welt: Wagen und Kamera dieses Bilds. Ergebnis: { inside (Kamera im Cockpit), look (Mini Adam) }. */
@@ -275,6 +293,12 @@ export function stopPlace(dt) {
       m.camera.position.copy(r.cam);
       m.camera.lookAt(m.tmpV.lerpVectors(r.fromLook, r.look, k));
       m.setFov(50);
+    }
+    if (r.hindernisse && t >= P.c && t < P.c + STOP.shift) {
+      const abstand = Math.abs(t - P.c - STOP.shift / 2);
+      // Ein Ruckler darf bis zu einer Viertelsekunde zwischen zwei gezeichneten Bildern lassen
+      // (main.frame). Den Schnitt je eine Achtelsekunde davor und danach ganz abdecken.
+      fade = 1 - smoothstep(1 / 8, STOP.shift / 2, abstand);
     }
     if (t > P.d0 - 0.25) fade = (t - (P.d0 - 0.25)) / 0.25;
   } else if (te < 0) {

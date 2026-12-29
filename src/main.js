@@ -27,7 +27,7 @@ import { Scenery } from './world/scenery.js';
 import { CurveSigns, gridBusy, profileLayout } from './world/kit/curvesigns.js';
 import { cityKit, naviLayout } from './world/xxl/towns.js';
 import { PopStand, POP_STAND } from './world/xxl/popstand.js';
-import { BUCHT } from './world/xxl/charge.js';
+import { BUCHT, STOP } from './world/xxl/charge.js';
 import { Traffic } from './world/traffic.js';
 import { fremdeFolien } from './models/aufschriften.js';
 import { prewarmVehicles, setVehicleGround } from './models/vehicles.js';
@@ -1181,11 +1181,19 @@ function frame(now) {
   // (ein Fehler in einem Bild steht im Fehlerkasten am Rand; das nächste Bild versucht es wieder)
   try {
     // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s; während der Taktprobe auch die ungezeichneter Bilder)
-    const still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20));
+    let still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20));
     // jeder Schritt fragt die Eingabe zu seiner eigenen Zeit ab: Eine Lenkkante wirkt in dem Schritt, in dem sie geschah
     // (Audit 9, Befund ZT2, 16.12.2026: Alle fragten mit derselben Zeit ab, der erste nahm alle Kanten des Bilds)
     stepTimes(input.lastPoll, performance.now(), steps, pollAt);
-    for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && !still && i === steps - 1, t: pollAt[i] });
+    for (let i = 0; i < steps; i++) {
+      // Bei einem Ruckler verdeckt nur ein Bild den Schnitt an der Säule. Die Taktprobe darf
+      // es nicht auslassen. Auch eine Taste im vorigen Teilschritt kann den Halt beginnen.
+      if (still && stopRun.hindernisse && game.akku.sceneT() < stopRun.c.plan.c + STOP.shift) {
+        auto.stop();
+        still = false;
+      }
+      step(dt, { render: !mapOpen && !still && i === steps - 1, t: pollAt[i] });
+    }
     drawn = !mapOpen && !still;
     messeBild(now, drawn);
   } catch (e) {

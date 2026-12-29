@@ -7,12 +7,25 @@ import { smoothstep } from '../../util.js';
 const SPUR = 9;
 const R = 12; // Mit diesem Radius bleibt auch die ausschwenkende Front auf unserer Seite der Straße.
 
+/** Mitte des Wagens nach dem Einparken, noch im voll geöffneten Stück des Bordsteins. */
+export const parkZiel = (b) => b.s1 - BUCHT.raus - 5;
+
+/** Wie weit der Bug des Hintermanns vor darf. rechts ist seine rechte Kante samt Toleranz.
+ * Im letzten Bogen fährt die Wagenmitte auf einem Kreis mit Radius² = R² + rear². Beim letzten
+ * seitlichen Überlappen fehlen ihr noch d Meter quer zum Ziel. Wie weit steht das Heck da vorn?
+ * Für Wagen weit links rechnen wir höchstens mit dem halben Spurversatz. */
+export function parkGrenze(b, p, rechts) {
+  const d = Math.min((BUCHT.x - SPUR) / 2, Math.max(0, BUCHT.x - p.w / 2 - rechts));
+  const vor = Math.sqrt(CHARGE.rear ** 2 + d * (2 * R - d)) - CHARGE.rear;
+  return parkZiel(b) + vor - p.len / 2;
+}
+
 /**
  * b und s in Metern der Fahrt. Das Vorrollen bringt den Wagen auf die Höhe des vorderen Autos.
  * Die letzten Meter vor der Bucht gehören dem Einschlagen. Beim Ausparken fährt er den Weg zurück.
  */
 export function parkfahrt(b, s, x) {
-  const ziel = b.s1 - BUCHT.raus - 5; // noch im voll geöffneten Stück des Bordsteins
+  const ziel = parkZiel(b);
   const winkel = Math.acos(1 - (BUCHT.x - SPUR) / (2 * R));
   const bogen = winkel * R;
   const wende = ziel + 2 * R * Math.sin(winkel);

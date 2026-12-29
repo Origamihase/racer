@@ -1312,8 +1312,9 @@ function stubInto(asph, marks, grass, st, sRef, prev, sec, next, ss) {
   // Der Stummel setzt an unserem Rand an, Mündung und Ausrundungen an denselben Stützstellen wie er: Unter unserer Straße
   // lägen zwei Beläge auf gleicher Höhe und tauschten von Bild zu Bild die Plätze (ground.js UNTER_Y), und zwischen
   // verschiedenen Stützstellen klaffte im Bogen eine haarfeine Ritze, in der für ein Bild der Boden aufblitzt.
-  // (endet das Stück keine 5 mm neben einer Stelle, hat unser Rand dort nur dieses Ende, siehe buildPiece)
-  const eigen = st.rand.map((m) => ss.find((s) => Math.abs(m - s) <= 0.005) ?? m);
+  // Wie buildPiece die 5 mm am Stückende addieren und abziehen. Genau auf der Grenze kann
+  // die Differenz der beiden Streckenwerte durch Rundung etwas größer als 5 mm sein.
+  const eigen = st.rand.map((m) => ss.find((s) => m >= s - 0.005 && m <= s + 0.005) ?? m);
   const [a, , sN] = eigen; // Anfang der Ausrundung, nahe Kante der Mündung (kleineres s)
   const [sF, , b] = eigen.slice(-3); // ferne Kante, Ende der Ausrundung
   const stellen = [...eigen, ...ss.filter((s) => s > a && s < b && !eigen.includes(s))].sort((p, q) => p - q);

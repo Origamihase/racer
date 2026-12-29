@@ -1,5 +1,25 @@
 # Übergabe für Claude Code
 
+## Rückweg, Parkansage und Flimmeranalyse · Lauf 54
+
+[Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Drei Absicherungen nach #610 und #616](https://github.com/Origamihase/racer/issues/534)
+
+### Einparken und Laden (#541)
+
+- [Abstand #617](https://github.com/Origamihase/racer/pull/617) ist die Grundlage für [Ladesäule #618](https://github.com/Origamihase/racer/pull/618) und [Rückweg #619](https://github.com/Origamihase/racer/pull/619). Die Kolonne wartet vor dem Rückweg. In Hanau folgte ein Lkw kurz dem vorziehenden Tesla. Erst sechs Sekunden später kam der Rempler. Im gemeinsamen Zweig liefert das Bremsziel auch an der Säule Ort und Tempo. Die automatische Zusammenführung hatte dort das Tempo verloren.
+- In Chicago endete das automatische Einparken am Restaurant in acht von 32 engen Lagen mit einem Schaden. Jetzt sperrt die Prüfung genau diese acht. Bei versperrtem Rückweg erscheint ein Hinweis. E löst auch keinen anderen Halt aus. Sobald der Weg frei ist, beginnt der Besuch wieder auf Tastendruck. [Versuche mit Kombi und Lkw](https://github.com/Origamihase/racer/issues/541#issuecomment-8169294212)
+- Bei einem späten Halt an der Ladesäule kann ein Wagen schon im Rückweg stehen. Erst bei R entscheidet sich, ob der Schnitt mit einer Blende von höchstens 0,4 s nötig ist. Die Drehung stehender Wagen zählt mit. In 18.720 Anfahrten konnten 150 weitere Wagen sichtbar stehen bleiben, bei mindestens 25,84 cm Abstand. Die Messung der Bildrate bei Grafik „Auto“ verschluckte gelegentlich das schwarze Bild. In 13.572 Zeitfolgen sank die Zahl der ausgelassenen Schwarzphasen von 1.202 auf null. Auch mit Pause, Tabwechsel und langem Bild wurde das Bild wieder hell.
+- [Falscher Rempler im letzten Bogen](https://github.com/Origamihase/racer/issues/541#issuecomment-8174713877). Beim Zurücksetzen verlor Mini Adam trotz 36 cm Platz einen Karosseriepunkt. Nur bei einem möglichen Treffer mit einem Hintermann auf unserer Straße während des automatischen Parkens zählen jetzt die Achsen beider gedrehter Wagen. In 6.336 Anfahrten an acht Platzformen verschwanden 92 falsche Treffer, alle bei bewusst schnellen Anfahrten über 50 km/h. Im Vergleich mit Three.js blieben alle 72.420 echten Kontakte unter 76.746 möglichen erhalten. In 384 Durchläufen mit wechselnden Bildzeiten entfielen vier falsche Schäden. `rangieren` erkennt acht absichtlich eingebaute Fehler.
+- [Kurze Ansage #620](https://github.com/Origamihase/racer/pull/620). Wenn das Studio nach einer Durchsage zu spät an der Reihe ist, kürzt es die Ansage beim Sprechbeginn oder lässt sie weg. In Chicago bleibt das Restaurant auch in der kurzen Fassung hörbar. In 2.880 Fahrten mit Tempowechsel blieben nach den 1.728 gesprochenen Sätzen mindestens 3,29 Sekunden zum Reagieren. Die Stimme war simuliert. [Weitere Fahrten in 78 Orten](https://github.com/Origamihase/racer/issues/541#issuecomment-8160678493)
+
+Offen bleibt das [Vorrollen bei einem Wagen vor Mini Adam](https://github.com/Origamihase/racer/issues/541#issuecomment-8170192417). Bei engem Vordermann konnte der Tesla beim Vorziehen anstoßen. Die untersuchte Wartebedingung hielt ihn in 970 von 3.600 gezielt engen Situationen unnötig auf. Dafür steht die Abstimmung noch aus.
+
+### Flimmeranalyse (#534)
+
+- [Zweiter Wechsel #621](https://github.com/Origamihase/racer/pull/621). Wird ein bereits sichtbarer Baum vor demselben Bild zweimal einer neuen Ansicht zugeteilt, geht seine Freigabe mit. Vorher fehlte er in allen 96 gezielt erzeugten Fällen, jetzt in keinem. Alle 96 Kontrollen mit tatsächlich neuen Netzen warten weiter.
+- [Einmündung #622](https://github.com/Origamihase/racer/pull/622). Bei genau 5 mm Abstand rundeten zwei Berechnungen unterschiedlich. Beide Seiten der Straße verwenden nun dieselbe Rechnung. In 2.250 Teilungen und Kontrollen an 15 Lagen blieben vorher 360 Nähte offen, nachher keine. Beide Grenzfälle sind auf regulären Fahrten bisher nicht beobachtet worden.
+- [Bildrand #623](https://github.com/Origamihase/racer/pull/623). Die Geräteprobe erfasst auch unvollständige Felder am oberen und rechten Bildrand. Am Ende der Flimmer-Probe müssen zwei schwarze Bilder gleich sein und Änderungen rechts oben und links unten an der richtigen Stelle erscheinen. Im gebauten Spiel mit Chromium und SwiftShader stimmten beide Funde. Auch 49 Einzelpunkte, 384 Muster und 71 unveränderte Bildpaare waren korrekt. Die bisherigen Messungen in 1920 × 1080 waren von der Lücke am Rand nicht betroffen. Offen bleibt die Einschätzung des Eigentümers auf dem Gerät.
+
 ## Gassen und Haltestellen · Lauf 53
 
 [Klinker #612](https://github.com/Origamihase/racer/pull/612) · [Gassen #613](https://github.com/Origamihase/racer/pull/613) · [Haltestellen #614](https://github.com/Origamihase/racer/pull/614)
