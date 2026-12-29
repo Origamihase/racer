@@ -31,7 +31,12 @@ function tasche({ F }, farbe, band) {
   F.rbox(0, 0, 0, w, h, d, 0.09, farbe, { seg: 5, bottom: true, prof: [[0.05, 0], [0, 0.05], [0.004, h * 0.6], [0.05, h]] });
   F.box(0, h - 0.004, 0, w - 0.14, 0.012, 0.03, C.metall, { skip: 'b' });
   for (const s of [-1, 1]) {
-    F.box(s * 0.13, 0.004, 0, 0.035, h - 0.02, d + 0.012, band, { skip: 'tb' });
+    // Gurte: bis zur Schulter der Tasche gerade, darüber liegen sie schräg an ihr an
+    F.box(s * 0.13, 0.004, 0, 0.035, h * 0.6, d + 0.012, band, { skip: 'tb' });
+    for (const v of [-1, 1]) {
+      const [y0, y1, z0, z1] = [h * 0.6 + 0.004, h - 0.012, v * (d / 2 + 0.006), v * (d / 2 - 0.037)];
+      F.quad([s * 0.13 - v * 0.0175, y0, z0], [s * 0.13 + v * 0.0175, y0, z0], [s * 0.13 + v * 0.0175, y1, z1], [s * 0.13 - v * 0.0175, y1, z1], band);
+    }
     const p = Array.from({ length: 9 }, (_, i) => {
       const a = (i / 8) * Math.PI;
       return [-0.13 * Math.cos(a), h - 0.03 + 0.13 * Math.sin(a), s * (0.075 - 0.03 * Math.sin(a))];

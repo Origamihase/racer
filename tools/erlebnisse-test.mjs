@@ -37,6 +37,7 @@ const { BAD } = await import('../src/world/kit/baellebad.js');
 const { BALLEN, RING } = await import('../src/world/kit/bullenring.js');
 const { KORB, WIESE, brenner, himmelsBallon } = await import('../src/world/kit/ballon.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
+const { RINDE, weichheit } = await import('../src/curve.js');
 const { KISTE } = await import('../src/world/xxl/ballon.js');
 const { ZETTEL } = await import('../src/data-erlebnis-kekse.js');
 const { THEKE: KEKSTHEKE, TONNE, WAND } = await import('../src/world/kit/kekse.js');
@@ -700,8 +701,30 @@ function fugenZu() {
     ok(!offen, `${was} am Stand in Speyer, ${y} m hoch: An ${offen} Stellen sieht man hindurch`);
   }
 }
+/** Auf der Wiese in Warstein stehen überall Halme: Die schmalen Dreiecke zu den runden Ecken waren glatt und liefen als Streifen durchs Gras. */
+function wieseGanz() {
+  for (const lod of [false, true]) {
+    const { tint, fixed, gloss } = city.street.geo('platzBallon', lod);
+    let glatt = 0;
+    let halme = 0;
+    for (const { attributes: { position: P, normal: N, cwForm: V } } of [tint, fixed, gloss].filter(Boolean)) {
+      for (let i = 0; i < P.count; i += 3) {
+        const oben = [0, 1, 2].every((k) => Math.abs(P.getY(i + k) - WIESE.boden) < 1e-4 && N.getY(i + k) > 0.99);
+        if (!oben) continue;
+        const [A, B, C] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(P, i + k));
+        const flaeche = B.sub(A).cross(C.sub(A)).length() / 2;
+        if (weichheit(V.getX(i)) === RINDE) halme += flaeche;
+        else glatt += flaeche;
+      }
+    }
+    const was = `Die Wiese in Warstein${lod ? ' aus der Ferne' : ''}`;
+    ok(halme > 0.95 * WIESE.w * WIESE.d, `${was}: Halme nur auf ${halme.toFixed(1)} m²`);
+    ok(glatt < 0.02, `${was}: ${glatt.toFixed(2)} m² sind glatt`);
+  }
+}
 if (NEUE.some(([key]) => key === 'glueckskekse')) fugenZu();
 if (NEUE.some(([key]) => key === 'ballon')) {
+  wieseGanz();
   for (const nacht of [false, true]) doseGanz(nacht);
   knickeZu('Gestell des Korbs', brenner);
   for (const n of ['dose', 'schrauber']) knickeZu(`Am Himmel: ${n}`, himmelsBallon(n, false));
@@ -857,7 +880,8 @@ const ZU_KLEIN = [
   [528, 240], [529, 240], [529, 242], [530, 240], [535, 248], [321, 320],
 ];
 /** Nur für die Wahl: Fenster, in denen neben der Tafel eine schmale Spalte oder ein niedriger Streifen bleibt. Mini Adam gehört hinein. */
-const WAHL_ENG = [['schmale Spalte', 800, 768], ['Streifen', 600, 360], ['niedriger Streifen', 560, 345], ['sehr niedriger Streifen', 520, 300]];
+const WAHL_ENG = [['schmale Spalte', 800, 768], ['Streifen', 600, 360], ['niedriger Streifen', 560, 345], ['sehr niedriger Streifen', 520, 300], ['Streifen neben der Tafel', 631, 362],
+  ['Streifen neben dem Info-Feld', 630, 375], ['kleinstes Fenster', 360, 300], ['kleines Fenster', 375, 320]];
 const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
 globalThis.window = {};

@@ -56,7 +56,11 @@ export const BULLE_SHOTS = {
   steigt: { pos: [-1.35, 1.4, 2.75], look: [-0.42, 1.0, -0.1], fov: 46, felder: 44, hin: [0.08, 0, -0.12] },
   ritt: { pos: [-1.55, 1.5, 3.05], look: [-0.62, 1.16, -0.35], fov: 50, felder: 50, hin: [0.1, 0, -0.16] },
   rittNah: { pos: [-1.1, 1.32, 1.95], look: [-0.62, 1.4, -0.35], fov: 46, quer: 46, hin: [0.06, 0, -0.1] },
-  wartet: { pos: [-1.0, 1.55, 2.3], look: [-0.62, 1.34, -0.35], fov: 40, quer: 40, tafel: true, hin: [0.04, 0, -0.1], hoch: { look: [-0.62, 1.54, -0.35] } },
+  wartet: {
+    pos: [-1.0, 1.55, 2.3], look: [-0.62, 1.34, -0.35], fov: 40, quer: 40, tafel: true, hin: [0.04, 0, -0.1], hoch: { look: [-0.62, 1.54, -0.35] },
+    // Bleibt neben der Tafel nur ein niedriger Streifen (631 × 362), schaut sie höher, sonst säße er halb unter dem Chat
+    imQuerformat: (F) => F.left === 0 && F.bottom - F.top >= 120 && F.bottom - F.top < 180 && { look: [-0.62, 1.54, -0.35] },
+  },
   liegt: { pos: [-1.1, 1.35, 2.85], look: [-0.86, 0.62, 0.4], fov: 44, quer: 42, hin: [0.05, -0.03, -0.12] },
   hand: { pos: [-1.25, 1.35, 2.75], look: [-0.78, 0.98, 0.3], fov: 42, quer: 42, hin: [0.05, 0, -0.12] },
   huete: { pos: [2.02, 1.2, 0.6], look: [2.05, 1.06, -1.5], fov: 44, quer: 44, hin: [0.03, 0, -0.1], licht: AM_BRETT },

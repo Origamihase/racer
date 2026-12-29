@@ -286,7 +286,7 @@ function wiese(b) {
   const near = !b.lod;
   const { w, d, boden } = WIESE;
   const X = w / 2;
-  F.rbox(0, 0, 0, w, boden, d, 0.3, C.gras, { seg: near ? 5 : 1 });
+  F.rbox(0, 0, 0, w, boden, d, 0.3, C.gras, { seg: near ? 5 : 1, rasen: true });
   if (near) {
     // Büschel, wo keiner steht: am Rand und hinten
     for (let i = 0; i < 74; i++) {
