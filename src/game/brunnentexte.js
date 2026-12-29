@@ -1729,17 +1729,8 @@ export const STOFF = {
 
 // Werkstoff der Sonderanfertigung, unabhängig davon, welche Grundfläche sie belegt.
 export const STOFF_EXTRA = {
-  pyramidenkopf: 'Beton und Gusseisen', loeschen: 'Holz', bedriegertjes: 'Pflaster und Metall', jurakalk: 'Jurakalkstein',
-  kanalrohr: 'Beton', alteLiebe: 'Ziegel', eisenplatten: 'Gusseisen', eisen: 'Gusseisen', rhein: 'Gusseisen', linden: 'Gusseisen',
-  fem: 'Granit, Bronze und Klinker', wagenstern: 'Granit', schnecke: 'Mosaik und Metall',
-  trinken: 'Stein und Metall', bruchstein: 'Bruchstein', stranduhr: 'Stein und Metall',
-  fluke: 'Stahl', arion: 'Metall und Stein', lok: 'Metall', steble: 'Gusseisen und Bronze',
-  eola: 'Glas und Metall', doerfchen: 'Holz und Stein', syrenka: 'Granit und Bronze', marsch: 'Basalt und Bronze',
-  gitter: 'Sandstein und Eisen', andreaskreuz: 'Marmor', janus: 'Backstein und Bronze', tempel: 'Marmor',
-  pier: 'Metall', scott: 'Marmor', pretoria: 'Marmor',
-  livia: 'Stein und Bronze', turia: 'Stein und Bronze',
-  kuppel: 'Edelstahl', glas: 'Glas und Stahl', maschinen: 'Eisen', rohre: 'Beton',
-  keller: 'Beton', stufen: 'Beton', wand: 'Beton', tritonen: 'Travertin und Bronze',
+  bedriegertjes: 'Pflaster und Metall', kanalrohr: 'Beton', rhein: 'Gusseisen', linden: 'Gusseisen', doerfchen: 'Holz und Stein',
+  gitter: 'Sandstein und Eisen', pier: 'Metall', pretoria: 'Marmor', kuppel: 'Edelstahl', stufen: 'Beton', tritonen: 'Travertin und Bronze',
 };
 
 /** OMI über den Stein ({stein}), wenn der Brunnen umgefärbt ist. */

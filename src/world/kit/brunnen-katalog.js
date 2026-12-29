@@ -75,7 +75,7 @@ export const ORTSBRUNNEN = {
   'Gifhorn': { name: 'Gifhorner Marktbrunnen', kinds: ['fountainTrough'], fig: 'tierkopf', stone: 'sand', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'stock', e: 8, r: 2.01, h: 2.71, f: 0.46, n: 2, koepfe: true } },
   'Gmund am Tegernsee': { name: 'Florian', kinds: ['fountainMarket'], fig: 'florian', stone: 'grau', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'stock', r: 2.18, h: 2.26, f: 1.36, e: 0, n: 1, blumen: true } },
   'Greifswald': { name: 'Greifenbrunnen', kinds: ['fountainMarket'], fig: 'greif', stone: 'rosa', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'greif' } },
-  'Grindelwald': { name: 'Trinksäule', kinds: ['fountainPump'], fig: 'rohr', stone: 'blaustein', mat: 'dunkel', extra: 'ortsmodell', stoff: 'Edelstahl', bau: { typ: 'schluck', typus: 'berg' } },
+  'Grindelwald': { name: 'Trinksäule', kinds: ['fountainPump'], fig: 'rohr', stone: 'blaustein', mat: 'dunkel', extra: 'ortsmodell', stoff: 'Edelstahl', bau: { typ: 'schluck' } },
   'Großarl': { name: 'Almbrunnen am Sinnesweg', kinds: ['fountainWood'], fig: 'feldstein', stone: 'grau', mat: 'stein', extra: 'ortsmodell', stoff: 'Holz und Fels', bau: { typ: 'sinnesweg' } },
   'Großpösna': { name: 'Güldengossa', kinds: ['fountainMarket'], fig: 'rosette', stone: 'weiss', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'schloss' } },
   'Gräfenhainichen': { name: 'Dreisitz', kinds: ['fountainMarket'], fig: 'sitzend', stone: 'gelb', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'dreisitz' } },

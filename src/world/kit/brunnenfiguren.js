@@ -902,22 +902,6 @@ FIG.radschlaeger = {
   },
 };
 
-FIG.pinguin = {
-  name: 'Pinguin', h: 1.08,
-  draw(b) {
-    const { F } = b;
-    F.ball(0, 0.47, 0, 0.27, INK, { sy: 1.57 });
-    F.ball(0, 0.43, 0.115, 0.211, WHITE, { sy: 1.49 });
-    F.ball(0, 0.871, 0.04, 0.208, INK);
-    F.frust(0, 0.805, 0.26, 0.15, 0.26, 0.09, 0.12, 0.081, GOLD);
-    for (const k of [-1, 1]) {
-      F.ball(k * 0.25, 0.51, 0, 0.084, INK, { sy: 2.9 });
-      F.ball(k * 0.112, 0.911, 0.196, 0.038, WHITE);
-      F.ball(k * 0.1, 0.06, 0.06, 0.095, GOLD, { sy: 0.63, sz: 1.64 });
-    }
-  },
-};
-
 FIG.hund = {
   name: 'Hund', h: 1.05,
   draw(b) {
@@ -966,7 +950,6 @@ function standbild(name, opt, detail) {
   return { name, h: 1.65, draw: (b) => person(b, opt, detail) };
 }
 const gewand = { dress: true, pose: 'stand', hair: { style: 'bun', col: HAIR } };
-FIG.schoepfer = standbild('Metzgerbursche', { pose: 'stand' });
 FIG.grazie = standbild('Grazie', gewand);
 FIG.quelle = standbild('Quellfigur', { ...gewand, pose: 'wave' });
 FIG.oceanus = standbild('Oceanus', { pose: 'wave', hair: { style: 'curly', col: HAIR } }, (b, P) => {
@@ -1146,10 +1129,6 @@ FIG.traeger = standbild('Träger', { pose: 'stand', arms: false }, (b, P) => {
 FIG.kind = standbild('Kind', { pose: 'wave' });
 FIG.reiter = standbild('Reiter', { pose: 'sit' });
 FIG.sitzend = standbild('Sitzende Figur', { pose: 'sit', dress: true });
-FIG.spinnerin = standbild('Spinnerin', gewand, (b, P) => inHand(b, P, 0, () => {
-  b.F.cyl(0, -0.24, 0, 0.017, 0.014, 0.82, WOOD);
-  b.F.ball(0, 0.32, 0, 0.092, WHITE, { sy: 2.2 });
-}));
 FIG.akkordeon = standbild('Akkordeonspieler', { pose: 'stand' }, (b) => {
   for (let i = -4; i <= 4; i++) b.F.box(i * 0.066, 0.6, 0.222, 0.06, 0.38, i % 2 ? 0.22 : 0.28, i % 2 ? IRON : WHITE);
   for (let i = 0; i < 6; i++) b.F.box(-0.26, 0.61 + i * 0.06, 0.37, 0.09, 0.046, 0.034, i % 2 ? INK : WHITE);
@@ -1248,17 +1227,6 @@ FIG.matrose = standbild('Matrose', { pose: 'wave', shirt: WHITE }, (b, P) => {
   b.F.cyl(0, P.head[1] + 0.14, 0, 0.22, 0.34, 0.14, INK);
   b.F.cyl(0, P.head[1] + 0.28, 0, 0.34, 0.24, 0.074, WHITE);
   for (let j = 0; j < 4; j++) b.F.cyl(0, 0.68 + j * 0.097, 0, 0.253, 0.253, 0.046, INK, { sz: 0.91 });
-});
-FIG.graf = standbild('Graf', { arms: false }, (b, P) => {
-  crown(b, 0, P.head[1] + 0.18, 0, 0.21);
-  cape(b, P, PAL.red);
-  b.F.box(0, 0.61, 0.31, 0.73, 0.5, 0.035, WHITE);
-  for (const k of [-1, 1]) {
-    b.F.cyl(k * 0.36, 0.58, 0.33, 0.055, 0.055, 0.56, WHITE);
-    b.F.rod([k * 0.23, 1, 0], [k * 0.39, 0.82, 0.37], 0.08, SKIN);
-  }
-  for (let i = 0; i < 3; i++) b.F.box(0, 0.86 + i * 0.07, 0.34, 0.43, 0.019, 0.02, WOOD);
-  b.F.ball(0.18, 0.71, 0.34, 0.072, PAL.red, { sz: 0.41 });
 });
 FIG.soldat = standbild('Verwundeter', { hat: helmet(IRON), arms: false }, (b) => {
   const F = b.F;

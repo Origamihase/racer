@@ -1,7 +1,7 @@
 // Brunnen von BrunnenTV-Reisezielen. Die Fotos und Hinweise zur Auswahl stehen in plan/BRUNNEN.md.
 import { CITY, PAL } from './citycore.js';
 import { becken, bogen, duese, kreis } from './brunnen-bauteile.js';
-import { figureAt, IRON, JET, STONE, SURF } from './brunnen-formen.js';
+import { figureAt, IRON, STONE, SURF } from './brunnen-formen.js';
 import { trog } from './brunnen-quellen.js';
 
 const paar = [-1, 1];
@@ -123,21 +123,4 @@ function tanz(b, pass, rnd) {
   return [wy, 4.82, true];
 }
 
-// Mailand. In der Mitte steht die zweite, erhöhte Stufe der „Hochzeitstorte“.
-function castello(b, pass, rnd) {
-  const wy = 0.39;
-  const oben = 0.96;
-  becken(b, 3.41, wy);
-  b.F.lathe(0, 0, 0, [[1.38, 0.09], [1.35, 0.42], [1.19, 0.51], [1.17, 0.82], [1.29, 0.93], [1.29, 0.99], [1.16, 0.99], [1.13, 0.69]], STONE, { seg: 32 });
-  b.W.pool(0, oben, 0, 1.17, SURF);
-  duese(b, 0, 0, oben, 4.06, rnd, 0.106);
-  kreis(14, 0.91, (x, z) => duese(b, x, z, oben, 1.51, rnd));
-  kreis(20, 2.87, (x, z, a) => {
-    b.F.cyl(x, wy - 0.06, z, 0.08, 0.07, 0.16, PAL.steel);
-    bogen(b, [x, wy + 0.1, z], [-2.02 * Math.sin(a), 2.53, -2.02 * Math.cos(a)], wy);
-  });
-  kreis(24, 1.28, (x, z, a) => b.W.jet([x, 0.98, z], [0.54 * Math.sin(a), 0.18, 0.54 * Math.cos(a)], wy, 0.042, JET, { n: 6, seg: 4 }));
-  return [wy, 5.25];
-}
-
-export const REISEZIELE = { pier, ruten, muensterhof, musikinsel, tanz, castello };
+export const REISEZIELE = { pier, ruten, muensterhof, musikinsel, tanz };

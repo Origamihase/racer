@@ -137,25 +137,4 @@ function wasserhang(b) {
   }
   return [y, 2.37, true];
 }
-// Die Felsen tragen die Hütte. Vor der Felskante fallen zwei getrennte Wasservorhänge.
-function lagune(b, o, rnd) {
-  const { F } = b;
-  const y = 0.39;
-  becken(b, 2.26, y, 0, 0.84);
-  for (const k of [-1, 1]) {
-    F.ball(k * 0.56, 0.74, -0.75, 0.78, STONE, { ws: 7, hs: 5, sz: 0.7, sy: 1.15 });
-    F.ball(k * 1.36, 0.47, -0.11, 0.57, STONE, { ws: 7, hs: 4, sy: 1.15 });
-    F.rbox(k * 0.59, 1.36, -0.55, 1.21, 0.29, 1.46, 0.09, STONE);
-    for (let i = -3; i <= 3; i++) bogen(b, [k * 0.56 + i * 0.079, 1.57, 0.17], [0, -0.26, 0.51], y, 0.047);
-    figureAt(b, k * 1.39, 0.82, -0.31, k, k > 0 ? 1.53 : 2.12);
-    for (const z of [-1.12, -0.19]) F.cyl(k * 0.82, 1.63, z, 0.067, 0.062, 0.88, CITY.wood);
-    duese(b, k * 0.91, 0.98, y, 0.53, rnd);
-  }
-  F.box(0, 1.64, -0.66, 2.02, 0.11, 1.19, CITY.wood);
-  F.lathe(0, 0, -0.66, [[1.78, 2.43], [1.71, 2.56], [0.83, 2.87], [0.91, 2.9], [0.12, 3.32]], CITY.wood, {
-    seg: 4, a0: Math.PI / 4, facet: true, sz: 0.68, ks: [0.66, 1, 0.84, 1.14, 0.97], bottom: true,
-  });
-  F.cyl(0, 3.24, -0.66, 0.09, 0.04, 0.23, CITY.wood);
-  return [y, 3.47, true];
-}
-export const FONTÄNEN = { feld, rund, schloss, vilnius, pusteblume, wadakura, havel, saline, wasserhang, lagune };
+export const FONTÄNEN = { feld, rund, schloss, vilnius, pusteblume, wadakura, havel, saline, wasserhang };
