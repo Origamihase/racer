@@ -22,6 +22,7 @@ import { leereForm } from '../src/world/kit/shapes.js';
 import { Fernnetze } from '../src/world/xxl/fernnetze.js';
 import { makeWorld, ziele, THREE } from './lib/xxlwelt.mjs';
 import { Raten, NAH, RATE_MS } from '../src/world/xxl/raten.js';
+import { ROW } from '../src/world/rowcull.js';
 
 let checks = 0;
 let fails = 0;
@@ -152,24 +153,45 @@ const ok = (c, msg) => {
   };
   const f = new Fernnetze();
   const szene = new THREE.Group();
-  f.bild(null, 0, false);
+  let s = 0;
+  const bild = () => f.bild(null, s++, false);
+  bild();
   const [a, b] = [wald(NAH + 100), wald(NAH + 240)];
   const buchen = (p) => p.meshes[PROP.bucheWinter];
   const p = new PropSet(szene);
-  p.fill([a], 0, f, [true]);
+  p.fill([a], 0, f);
   const klein = buchen(p);
-  f.bild(null, 0, false);
+  bild();
   ok(!klein.layers.mask, 'Ein ganz neuer Wald weit voraus wartet nicht');
-  f.bild(null, 1, false);
+  bild();
   ok(klein.layers.mask, 'Der neue Wald kommt nicht');
-  p.fill([a, b], 0, f, [false, true]);
-  f.bild(null, 2, false);
+  p.fill([a, b], 0, f, [p.zuSehen(f)]);
+  bild();
   ok(buchen(p) !== klein, 'Das Netz der Buchen ist nicht gewachsen, der Fall prüft nichts');
   ok(buchen(p).layers.mask, 'Der Wald wächst um ein Stück, und die Bäume, die schon dastanden, fehlen');
   const q = new PropSet(szene);
-  q.fill([a, b], 0, f, [false, false]);
-  f.bild(null, 3, false);
+  const da = p.zuSehen(f);
+  q.fill([a, b], 0, f, [da, da]);
+  bild();
   ok(buchen(q).layers.mask, 'Nach einem neuen Ziel steht der Wald in einem anderen Rahmen und fehlt erst einmal');
+  // Ziele Schlag auf Schlag: Das Netz, in dem er jetzt steht, wartet noch auf andere Bäume, oder darauf, dass es überhaupt
+  // drankommt (leer geräumt, bevor es zu sehen war). Er kommt trotzdem gleich
+  for (const leer of [false, true]) {
+    const davor = new THREE.Group();
+    szene.add(davor);
+    for (let n = 0; n < 12; n++) davor.add(new THREE.Mesh(leereForm(), new THREE.MeshBasicMaterial()));
+    f.vormerken(davor, NAH + 100);
+    const r = new PropSet(szene);
+    r.fill([b], 0, f);
+    bild();
+    if (leer) r.fill([], 0, f);
+    bild();
+    ok(f.wartet(buchen(r)) && !r.zuSehen(f)[PROP.bucheWinter], 'Das Netz wartet nicht mehr, der Fall prüft nichts');
+    r.fill(leer ? [a] : [b, a], 0, f, leer ? [da] : [r.zuSehen(f), da]);
+    bild();
+    ok(buchen(r).layers.mask && !f.wartet(buchen(r)), `Der Wald zieht in ein Netz um, das ${leer ? 'leer geräumt' : 'mit anderen Bäumen'} noch wartet, und fehlt erst einmal`);
+    for (let n = 0; n < 6; n++) bild();
+  }
 }
 
 // Auch am Autobahnrand kann dasselbe Haus im nächsten Abschnitt ein zweites Mal
@@ -292,10 +314,11 @@ const echteUhr = performance.now.bind(performance);
 /**
  * km Kilometer zu den Zielen von keim fahren, mit gestellter Uhr: Jeder Teil dauert eine Millisekunde, sonst steht sie.
  * ms: so viele Teile dürfen je Bild sein. jeBild(W, arten, teile, amOrt) nach jedem Schritt; teile: die Bauten, an denen
- * dieses Bild gebaut hat, je Teil einmal, amOrt: so viele Teile dazu an Orten. wechsel: alle so viele Bilder ein neues Ziel.
+ * dieses Bild gebaut hat, je Teil einmal, amOrt: so viele Teile dazu an Orten. schritt: so viele Meter je Schritt, wechsel:
+ * alle so viele Schritte ein neues Ziel.
  * Ergebnis: fertig, Schlüssel → { art, it, teile, zeiten (echte ms je Teil), abdruck }.
  */
-function fahre(keim, km, ms, jeBild, wechsel = Infinity) {
+function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
   const { random } = Math;
   const { now } = performance;
   let uhr = 0;
@@ -343,7 +366,7 @@ function fahre(keim, km, ms, jeBild, wechsel = Infinity) {
   for (let bild = 1; W.p.s < ende; bild++) {
     teile.length = 0;
     amOrt = 0;
-    W.step(8, 36);
+    W.step(schritt, 36);
     if ((T.visited.length && T.target < 0) || bild % wechsel === 0) T.setTarget(naechstes(), true);
     for (const [art, quelle] of Object.entries(arten)) {
       for (const [key, it] of quelle.items) {
@@ -411,6 +434,8 @@ function bleibtStehen() {
   const jeBild = (W) => {
     const { s } = W.p;
     W.xxl.raten.netze.bild(renderer, s, false);
+    // (in einem Netz stehen die Pflanzen nach Reihen geordnet, innerhalb einer Reihe bunt gemischt)
+    const reihe = Math.floor((s + NAH) / ROW) * ROW;
     const jetzt = new Map(); // Stelle → { o (Netz oder Gruppe), da: ganz zu sehen? }
     for (const [key, { a, group }] of W.xxl.pieces) {
       if (a > s + NAH) jetzt.set('Straße ' + key.slice(0, key.indexOf('<')), { o: group, da: group.children.every((o) => !o.isMesh || o.layers.mask) });
@@ -421,7 +446,8 @@ function bleibtStehen() {
         const lage = o.instanceMatrix.array;
         for (let i = o.userData.rowTotal - 1; i >= 0; i--) {
           const wo = propRef - lage[i * 16 + 14];
-          if (wo < s + NAH) break;
+          if (wo < reihe) break;
+          if (wo < s + NAH) continue;
           const k = `${o.name} ${wo.toFixed(1)} ${lage[i * 16 + 12].toFixed(1)}`;
           if (!jetzt.get(k)?.da) jetzt.set(k, { o, da: o.layers.mask !== 0 });
         }
@@ -478,9 +504,15 @@ for (const [wie, m] of [['mit einem Teil je Bild', n], ['ohne Zeit zum Bauen', n
 }
 {
   const fern = bleibtStehen();
-  fahre(KEIM, 10, 1, fern.jeBild, 10);
+  fahre(KEIM, 10, 1, fern.jeBild, { wechsel: 10 });
   ok(fern.n.strasse >= 3 && fern.n.wald >= 200, `nur ${fern.n.strasse} Stücke Straße und ${fern.n.wald} Pflanzen weit voraus noch einmal gebaut, die Fahrt prüft das kaum`);
   ok(!fern.n.weg, `${fern.n.weg} von ${fern.n.verglichen}-mal war etwas weit voraus zu sehen und im nächsten Bild weg, etwa ${fern.n.wo}`);
+  // Ziele Schlag auf Schlag, zwei Schritte je Bild: Ein Wald zieht um und gleich wieder zurück, in ein Netz, das noch wartet
+  const schlag = bleibtStehen();
+  let schritte = 0;
+  fahre(49, 0.75, 1, (W) => ++schritte % 2 || schlag.jeBild(W), { schritt: 2, wechsel: 2 });
+  ok(schlag.n.wald >= 2000, `nur ${schlag.n.wald} Pflanzen weit voraus umgezogen, die Fahrt prüft das kaum`);
+  ok(!schlag.n.weg, `Ziele Schlag auf Schlag: ${schlag.n.weg} von ${schlag.n.verglichen}-mal war etwas weit voraus zu sehen und im nächsten Bild weg, etwa ${schlag.n.wo}`);
 }
 let gleich = 0;
 for (const [wie, fahrt] of [['mit einem Teil je Bild', raten], ['ohne Zeit zum Bauen', ohneZeit]]) {
