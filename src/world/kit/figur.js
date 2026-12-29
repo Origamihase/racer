@@ -1567,16 +1567,17 @@ const dutt = (N, K, nah) => N.kugel(J.kopf, [0, K.kopfY + 0.92 * K.hr, -0.5 * K.
 const unterHut = (seite = 0, nacken = -0.72, fuelle = 0.06) => (N, K, nah) => {
   const rand = ansatz(0.44, seite, nacken, nah);
   const unten = beginn(rand, nah, fuelle);
+  // (über der Stirn verschwindet es ganz unter dem Hut, sonst sticht es durch die Kappe)
+  const verdeckt = (reihe) => (g) => {
+    const [q, y, ...rest] = reihe(g);
+    return [nah === 2 && rand(g) > 0.36 ? rp(y, 2) - 0.02 : q, y, ...rest];
+  };
   schale(N, K, teilung(nah), [
     ...unten,
     nah ? nackenring(unten.at(-1), nah, 0.055 + fuelle * 0.5) : hinterkopf(unten.at(-1), fuelle),
     (g) => [rp(Math.max(OHR, rand(g)), nah) + (rand(g) < OHR ? fuelle : 0.036), Math.max(OHR, rand(g)) + (nah === 2 ? 0.02 : 0)],
     (g) => [rp(0.46, nah) + Math.min(fuelle * 0.8, 0.045), 0.46 + (nah === 2 ? 0.06 : 0.01) * (Math.abs(g) < 60)],
-  ].map((reihe) => (g) => {
-    // (über der Stirn verschwindet es ganz unter dem Hut, sonst sticht es durch die Kappe)
-    const [q, y, ...rest] = reihe(g);
-    return nah === 2 && rand(g) > 0.36 ? [rp(y, 2) - 0.02, y, ...rest] : [q, y, ...rest];
-  }), F.haar, { ks: nah === 2 ? [0.7, 0.82, 0.92, 0.94, 0.98, 1] : [0.84, 0.88, 0.98, 1] });
+  ].map(verdeckt), F.haar, { ks: nah === 2 ? [0.7, 0.82, 0.92, 0.94, 0.98, 1] : [0.84, 0.88, 0.98, 1] });
 };
 const LANG = {
   lang: { bis: -1.7, weit: 0.12, nach: 0.2, spitz: 0.1 },
