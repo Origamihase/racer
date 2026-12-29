@@ -174,6 +174,8 @@ function luft(a, b) {
 // in 7min“: seitdem nur Orte from bis secs Sekunden entfernt, vorher alle bis 270 s – das erste Ziel lag nach gut
 // zwei Minuten; pool von 16 auf 40, damit genug Orte bis neun Minuten durchgerechnet werden)
 export const OPENING = { from: 180, secs: 420, min: 2, pool: 40 };
+/** So viele Meter weit gilt in der ersten Runde die Liste der Orte zur Wahl (WorldNavi.candidates). */
+const LISTE_M = 5;
 
 /**
  * Fernziele, die Ausnahme vom Ziel-Takt. Der Eigentümer, 19.12.2026: „Um weite abgelegene Ziele erreichen zu können,
@@ -259,6 +261,7 @@ export class WorldNavi {
     this.etappe = 0; // Ankünfte in diesem Stream: Etappe der Gebote (etappeKm)
     this.homeSet = false;
     this.listKey = '';
+    this.listS = -Infinity; // wo der Wagen war, als die Liste entstand (erste Runde: candidates)
     // die erste Runde des Streams läuft noch (siehe OPENING): bis zum ersten Halt am Brunnen oder Vorbeirollen
     this.opening = true;
     this.vorab = null; // Orte, deren Routen vorrechnen() noch sucht
@@ -284,15 +287,16 @@ export class WorldNavi {
       this.been.add(trip.home);
       this.region.push(trip.home);
     }
-    // (in der ersten Runde hängt die Wahl auch daran, wo der Wagen gerade ist – was er noch ohne Wenden erreicht:
-    // dort je Gebot frisch, das kostet etwa eine Millisekunde)
+    // (in der ersten Runde hängt die Wahl auch daran, wo der Wagen gerade ist – was er noch ohne Wenden erreicht: dort je
+    // Gebot frisch. ziel.js updateNavi fragt schon kurz vor dem Gebot, ein paar Meter weiter gilt dieselbe Liste)
     // (das Ziel gehört dazu: Wie viele Orte TAKT rand unten dazuholt, hängt daran, und ein neues Gebot ändert den schon
     // gebauten Weg nicht immer. Bis 22.12.2026 fehlte es hier: Von Rom lagen nur Mailand und Sirmione im Takt, nach dem
     // ersten Gebot galt die Liste von vorher weiter, und der Chat bot nur noch zwischen den beiden hin und her)
     const fenster = taktFenster(this.budget);
-    const key = trip.state() + ':' + trip.version + ':' + (this.target ? this.target.place : '') + ':' + this.etappe + ':' + Math.round(fenster.hi / 30) + (this.opening ? ':' + trip.s.toFixed(0) : '');
-    if (key === this.listKey) return this.list;
+    const key = trip.state() + ':' + trip.version + ':' + (this.target ? this.target.place : '') + ':' + this.etappe + ':' + Math.round(fenster.hi / 30) + (this.opening ? ':1' : '');
+    if (key === this.listKey && (!this.opening || Math.abs(trip.s - this.listS) < LISTE_M)) return this.list;
     this.listKey = key;
+    this.listS = trip.s;
     const list = (this.list = []);
     const ahead = trip.cur.sections.filter((c) => c.kind === 'stadt' && !c.spotDone && c.s1 > trip.s).map((c) => c.place);
     // (liegt ein eingeplanter Ladepark hinter dem Wagen, führt schon der Weg dorthin über ein Wenden, und die erste
