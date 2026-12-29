@@ -31,11 +31,12 @@ export const SETTLED_MAX = 8;
 export const GEHOERT_MAX = 400;
 
 /**
- * So viele zuletzt geschriebene Chatzeilen merkt sich der Spielstand (gelesen, je SPUR Zeichen, zusammen 10 KB): etwa eine
- * Stunde Chat.
+ * So viele zuletzt geschriebene Chatzeilen merkt sich der Spielstand (chatspuren, je SPUR Zeichen, zusammen 12,5 KB): etwa
+ * eine Stunde Chat. Mit vier Zeichen hatten vier Paare unter den rund 4.600 Sätzen dasselbe Merkmal: Stand der eine im Chat,
+ * galt der andere auch als gesagt (Codex, 29.12.2026). Das Feld mit vier Zeichen hieß gelesen und fällt weg.
  */
 export const GELESEN_MAX = 2500;
-export const SPUR = 4;
+export const SPUR = 5;
 
 export const DEFAULT_SAVE = {
   wallet: 0,
@@ -100,7 +101,7 @@ export const DEFAULT_SAVE = {
   // die zuletzt geschriebenen Chatzeilen aus den Vorräten, die jüngste am Ende (Game.chatLine; je Zeile ein Merkmal von SPUR
   // Zeichen, höchstens GELESEN_MAX): So schreibt der Chat auch im nächsten Stream zuerst, was lange nicht dran war. Zwei
   // Tabs wie bei gehoert
-  gelesen: '',
+  chatspuren: '',
   // Buchführung der Tabs (src/main/tabs.js; Folge zu Audit 9, 17.12.2026): era – die Zeit des Spielstands seit dem
   // letzten Zurücksetzen (resetSave gibt ihm eine neue Kennung; was ein Tab davor geändert hat, trägt er danach nicht
   // mehr nach); gone – die Zeiten, die Zurücksetzen abgelöst hat (die jüngste zuerst, höchstens GONE_MAX): Ein Stand
@@ -261,7 +262,7 @@ export function parseSave(raw) {
       // (ältere Stände kennen sie nicht: Noch keine war zu hören)
       gehoert: Array.isArray(data.gehoert) ? data.gehoert.filter((k) => typeof k === 'string' && k.length <= 8).slice(-GEHOERT_MAX) : [],
       // (ältere Stände kennen sie nicht: Noch keine stand im Chat)
-      gelesen: typeof data.gelesen === 'string' && data.gelesen.length % SPUR === 0 && /^[0-9a-z]*$/.test(data.gelesen) ? data.gelesen.slice(-GELESEN_MAX * SPUR) : '',
+      chatspuren: typeof data.chatspuren === 'string' && data.chatspuren.length % SPUR === 0 && /^[0-9a-z]*$/.test(data.chatspuren) ? data.chatspuren.slice(-GELESEN_MAX * SPUR) : '',
       // (ältere Stände kennen ihn nicht, ebenso alles außer einer Zahl: unbekannt)
       letzterStream: Number.isFinite(data.letzterStream) ? Math.round(data.letzterStream) : null,
       // (steht keine Buchführung da, schrieb ein Stand des Spiels vor dem 17.12.2026 – oder dessen Zurücksetzen: era und
