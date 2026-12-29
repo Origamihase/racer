@@ -559,13 +559,16 @@ function fischjuwelen(b) {
     kugel(F, x, 0.6, 0.44, 0.048, PAL.gold, rund);
   }
   rohr(F, [[-0.72, 0.52], [-0.6, 0.41], [-0.32, 0.33], [0, 0.305], [0.32, 0.33], [0.6, 0.41], [0.72, 0.52]].map(([x, y]) => [x, y, 0.44]), 0.03, rot, 6);
-  // Preisschild an der Kordel: 18
+  // Preisschild an der Kordel: 18 €
   b.xf([0, -0.17, 0.05], [0, 0, 0], 1, () => {
-    F.rbox(0, 0.2, 0.405, 0.42, 0.27, 0.03, 0.02, tinte);
-    L.box(0, 0.225, 0.4215, 0.37, 0.22, 0.008, PAL.haze, schein);
-    F.rod([-0.06, 0.25, 0.432], [-0.06, 0.42, 0.432], 0.014, tinte, stab);
-    F.rod([-0.06, 0.42, 0.432], [-0.105, 0.38, 0.432], 0.014, tinte, stab);
-    for (const y of [0.29, 0.378]) ring(F, 0.055, y, 0.432, y > 0.3 ? 0.036 : 0.044, 0.013, tinte, 7);
+    F.rbox(0, 0.2, 0.405, 0.58, 0.27, 0.03, 0.02, tinte);
+    L.box(0, 0.225, 0.4215, 0.53, 0.22, 0.008, PAL.haze, schein);
+    F.rod([-0.16, 0.25, 0.432], [-0.16, 0.42, 0.432], 0.014, tinte, stab);
+    F.rod([-0.16, 0.42, 0.432], [-0.205, 0.38, 0.432], 0.014, tinte, stab);
+    for (const y of [0.29, 0.378]) ring(F, -0.055, y, 0.432, y > 0.3 ? 0.036 : 0.044, 0.013, tinte, 7);
+    // Eurozeichen: offener Bogen und zwei Querstriche
+    rohr(F, bogen(0.16, 0.335, 0.08, 0.85, 5.43, 7).map(([u, v]) => [u, v, 0.432]), 0.014, tinte, 5);
+    for (const y of [0.316, 0.356]) F.rod([0.045, y, 0.433], [0.165, y, 0.433], 0.011, tinte, stab);
   });
   return { w: 1.72, d: 1.28, h: 1.2, fleck: [1.6, 1.15] };
 }
@@ -680,7 +683,7 @@ function skatekasse(b) {
     }
     F.box(0, 0.029, 0, 0.56, 0.006, 0.18, tinte);
   });
-  // die Kasse: Kästchen mit Schlitz, Rolle Eintrittskarten, Tafel mit der Drei
+  // die Kasse: Kästchen mit Schlitz, Rolle Eintrittskarten, Tafel mit dem Preis: 3 Fr.
   const x = 0.58;
   F.rbox(x, 0, 0.2, 0.36, 0.6, 0.34, 0.03, rot);
   for (let i = 0; i < 3; i++) F.box(x - 0.12 + i * 0.12, 0.03, 0.371, 0.06, 0.52, 0.012, weiss);
@@ -694,11 +697,17 @@ function skatekasse(b) {
   for (const s of [-1, 1]) F.box(x + s * 0.17, 0.64, 0.05, 0.03, 0.42, 0.03, hellholz);
   F.rbox(x, 0.98, 0.05, 0.46, 0.44, 0.05, 0.03, tinte);
   L.box(x, 1.01, 0.077, 0.4, 0.38, 0.008, PAL.haze, schein);
-  pinselzahl(F, '3', x - 0.075, 1.07, 0.09, 0.26, 0.022, rot);
-  // daneben das Kreuz der Schweiz
-  F.rbox(x + 0.1, 1.13, 0.085, 0.14, 0.14, 0.016, 0.015, rot);
-  F.box(x + 0.1, 1.185, 0.094, 0.095, 0.03, 0.008, weiss);
-  F.box(x + 0.1, 1.1525, 0.094, 0.03, 0.095, 0.0085, weiss);
+  pinselzahl(F, '3', x - 0.095, 1.065, 0.09, 0.27, 0.022, rot);
+  const fr = (...zug) => rohr(F, zug.map(([u, v]) => [x + u, 1.065 + v, 0.09]), 0.013, rot, 5);
+  fr([0.03, 0], [0.03, 0.12], [0.092, 0.12]);
+  fr([0.03, 0.065], [0.08, 0.065]);
+  fr([0.115, 0], [0.115, 0.072]);
+  fr([0.115, 0.042], [0.13, 0.068], [0.153, 0.07]);
+  F.rod([x + 0.165, 1.067, 0.082], [x + 0.165, 1.067, 0.1], 0.015, rot, { seg: 7, caps: true });
+  // darüber das Kreuz der Schweiz
+  F.rbox(x + 0.1, 1.225, 0.085, 0.13, 0.13, 0.016, 0.015, rot);
+  F.box(x + 0.1, 1.276, 0.094, 0.088, 0.028, 0.008, weiss);
+  F.box(x + 0.1, 1.246, 0.094, 0.028, 0.088, 0.0085, weiss);
   return { w: 1.74, d: 1.06, h: 1.46, fleck: [1.55, 0.95] };
 }
 
@@ -717,13 +726,14 @@ function gehwegwaage({ F, L, lod }) {
       F.quad([x - r / 2, 0.038, z], [x, 0.038, z + r / 2], [x + r / 2, 0.038, z], [x, 0.038, z - r / 2], senf);
     }
   }
-  // Trittplatte mit zwei Fußspuren
+  // Trittplatte mit zwei Fußspuren, die Zehen zeigen zum Zifferblatt: Wer sich wiegt, will es ablesen
   F.rbox(0, 0.03, 0.14, 0.6, 0.1, 0.56, 0.05, PAL.patina);
   F.rbox(0, 0.128, 0.16, 0.5, 0.014, 0.44, 0.04, tinte);
-  for (const s of [-1, 1]) {
-    F.rbox(s * 0.11, 0.14, 0.22, 0.12, 0.008, 0.17, 0.06, weiss);
-    F.rbox(s * 0.11, 0.14, 0.07, 0.09, 0.008, 0.09, 0.045, weiss);
-  }
+  const sohle = [[0.035, 0], [0.052, 0.045], [0.062, 0.1], [0.048, 0.152], [0.012, 0.186], [-0.026, 0.186], [-0.05, 0.152], [-0.052, 0.09], [-0.04, 0.04], [-0.035, 0]];
+  const ferse = [[-0.036, -0.028], [-0.042, -0.065], [-0.028, -0.102], [0, -0.116], [0.028, -0.102], [0.042, -0.065], [0.036, -0.028]];
+  for (const s of [-1, 1]) F.bau.xf([s * 0.115, 0.14, 0.195], [-Math.PI / 2, 0, -s * 0.12], 1, () => {
+    for (const teil of [sohle, ferse]) F.extrude(s > 0 ? teil : teil.map(([x, y]) => [-x, y]).reverse(), 0, 0.008, weiss);
+  });
   // Säule und großes rundes Zifferblatt, abends beleuchtet
   F.rbox(0, 0.03, -0.24, 0.32, 0.16, 0.26, 0.04, PAL.patina);
   F.rbox(0, 0.18, -0.24, 0.19, 0.82, 0.15, 0.04, PAL.patina, { prof: [[0, 0], [0.02, 0.4], [0, 0.82]] });
@@ -871,10 +881,12 @@ function zweikilotuete({ F, lod }) {
     return [o[0], y + 0.03];
   };
   const [lx, ly] = schale(-0.52, 0.5);
-  // links das kleine Gewicht: 100
+  // links das kleine Gewicht: 100 g
   F.lathe(lx, ly, 0, [[0.085, 0], [0.09, 0.1], [0.07, 0.125], [0.03, 0.14], [0.03, 0.17]], PAL.darkMetal, { seg });
   kugel(F, lx, ly + 0.185, 0, 0.034, PAL.darkMetal, rund);
-  pinselzahl(F, '100', lx, ly + 0.03, 0.094, 0.055, 0.006, weiss);
+  pinselzahl(F, '100', lx, ly + 0.06, 0.094, 0.045, 0.006, weiss);
+  if (!lod) ring(F, lx, ly + 0.036, 0.092, 0.011, 0.005, weiss, 6);
+  if (!lod) rohr(F, [[0.012, 0.05], [0.012, 0.016], [0, 0.009], [-0.011, 0.013]].map(([u, v]) => [lx + u, ly + v, 0.092]), 0.005, weiss, 4);
   // rechts die riesige Tüte
   const [rx, ry] = schale(0.52, 0.76);
   F.rbox(rx, ry, 0, 0.4, 0.62, 0.3, 0.05, PAL.haze, { prof: [[0.05, 0], [0.0, 0.12], [0, 0.45], [0.02, 0.62]], top: false });
