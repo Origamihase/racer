@@ -8,6 +8,9 @@
 // node tools/gebotsbild-test.mjs
 import { installHud } from './lib/fakedom.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { places } from '../src/map/graph.js';
+import { Trip } from '../src/game/trip.js';
+import { WorldNavi } from '../src/game/navi.js';
 
 let fails = 0;
 let checks = 0;
@@ -52,11 +55,11 @@ function stream(seed, sek, vorher) {
       // (wann das erste Gebot im Bieterfenster kommt, würfelt die Kasse: Seine Liste kann nicht vorher da sein)
       R.liste += neueListe && !fenster;
       // dieselben Orte wie frisch gerechnet?
-      const { list, listKey, listS } = nv;
+      const { list, listKey } = nv;
       nv.listKey = '';
       const orte = (l) => l.map((t) => t.place).sort((x, y) => x - y).join();
       if (orte(candidates.call(nv)) !== orte(list)) R.anders++;
-      Object.assign(nv, { list, listKey, listS });
+      Object.assign(nv, { list, listKey });
     }
     const t = overbid.apply(nv, a);
     gebote.push([g.t.toFixed(2), t && t.name, nv.bid].join(' '));
@@ -85,6 +88,39 @@ for (const seed of [2, 7]) {
   const ohne = stream(seed, 420, false);
   ok(mit.gebote.join('|') === ohne.gebote.join('|'), `Zufall ${seed}: mit und ohne Vorrechnen andere Gebote:\n${mit.gebote.join(' | ')}\n${ohne.gebote.join(' | ')}`);
 }
+
+// Die Grenze der ersten Runde (Fund von Codex an #641): Ein paar Meter weiter kann ein Ort über oder unter OPENING.secs
+// rutschen. Die Liste von eben gilt dann nicht mehr, in beiden Richtungen.
+let grenzen = 0;
+for (const name of ['Aachen', 'Ahlen', 'Alfeld']) {
+  const start = places.find((p) => p.name.startsWith(name));
+  const wahl = (nv) => nv.candidates().map((t) => t.place + ' ' + t.weight).join();
+  const neu = () => {
+    const trip = new Trip({ start: start.node, place: start.i });
+    const nv = new WorldNavi({ trip: () => trip });
+    nv.budget = 505;
+    return { trip, nv };
+  };
+  const { trip, nv } = neu();
+  const an = (s) => (trip.update(s, trip.x, 12), wahl(nv));
+  let davor = null;
+  for (let s = 400; s < 480; s += 0.4) {
+    const mit = an(s); // die Liste von eben darf weitergelten …
+    nv.listKey = '';
+    const frisch = wahl(nv); // … wenn sie dieselbe ist wie frisch
+    ok(mit === frisch, `${name}, ${s.toFixed(1)} m: vorbereitete Liste ${mit.split(',').length} Orte, frisch ${frisch.split(',').length}`);
+    if (davor !== null && davor !== frisch) {
+      grenzen++;
+      // und zurück: Der Wagen steht wieder vor der Grenze
+      trip.s = s - 0.4;
+      ok(wahl(nv) === davor, `${name}, zurück über die Grenze bei ${s.toFixed(1)} m: die Liste von dahinter gilt weiter`);
+      trip.s = s;
+      wahl(nv);
+    }
+    davor = frisch;
+  }
+}
+ok(grenzen > 0, 'Keine Fahrt kam über eine Zeitgrenze');
 
 // --- 2. Die Anzeige ----------------------------------------------------------------------------------------------------
 installHud();
@@ -124,4 +160,4 @@ if (fails) {
   console.error(`gebotsbild-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);
 }
-console.log(`gebotsbild-test: alles grün (${checks} Prüfungen, ${zahl} Gebote: Entfernungen und Liste stehen vor ihrem Bild, dieselben Ziele wie frisch gerechnet; Chat und Gutschrift messen einmal je Bild)`);
+console.log(`gebotsbild-test: alles grün (${checks} Prüfungen, ${zahl} Gebote, ${grenzen}-mal über die Zeitgrenze: Entfernungen und Liste stehen vor ihrem Bild, dieselben Ziele wie frisch gerechnet; Chat und Gutschrift messen einmal je Bild)`);
