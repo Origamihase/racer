@@ -45,7 +45,7 @@ for (const [ort, n] of Object.entries({ Langen: 4, Céret: 9, Essen: 4, Warder: 
 // Kübel, Bänke und Tauben daneben machen einen Brunnen nicht schief (23.12.2026: Der Wallace-Brunnen in Paris mit seinen vier
 // Figuren rundum galt als „ganz eigen“, weil ein Blumenkübel neben ihm steht). Diese sieben haben ein rundes oder
 // spiegelgleiches Vorbild; mit Beiwerk gemessen hieß in keinem davon das Ergebnis so.
-for (const ort of ['Paris', 'Heidelberg', 'Görlitz', 'Stuttgart', 'Freiburg im Breisgau', 'Aachen', 'Wuppertal']) {
+for (const ort of ['Paris', 'Heidelberg', 'Würzburg', 'Koblenz', 'Freiburg im Breisgau', 'Aachen', 'Lüneburg']) {
   const wort = symmetrie(...MASSE[ort].slice(8, 10)).text;
   ok(wort === 'rundum symmetrisch' || wort === 'spiegelgleich', `${ort}: Der Brunnen gilt als „${wort}“, gemessen wurde wohl das Beiwerk daneben mit`);
 }

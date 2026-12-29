@@ -88,7 +88,7 @@ export function makeWorld({ traffic: mitVerkehr = true, gegen: mitGegen = true }
     if (frame !== W.frame) {
       W.frame = frame;
       if (traffic) traffic.wechsel();
-      scenery.reset();
+      scenery.wechsel(view, p.s);
       if (traffic && view && view.role === 'ahead') traffic.populate(p.s, v);
     } else if (xxl.zonesChanged) scenery.invalidate(p.s + 1300);
     xxl.zonesChanged = false;

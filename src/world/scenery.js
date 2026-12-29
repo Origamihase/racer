@@ -31,12 +31,13 @@ import { winterbeet } from './kit/winterblumen.js';
 import { luft as temperatur } from './jahreszeit.js';
 import { GEGENDEN, waehle } from './xxl/gegend.js';
 import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, grundform, luft, pflanzGeo, schwer, tierStoff, wechsel } from './xxl/pflanzen.js';
-import { ABSTAND, eckpunkte, grundriss, siedle } from './xxl/dorf.js';
+import { ABSTAND, dorfVon, eckpunkte, grundriss, siedle } from './xxl/dorf.js';
+import { bautenRaten, gebaut } from './kit/dorfbauten.js';
 import { KIRCHEN } from './kit/dorfkirchen.js';
 import { dorfStoff } from './kit/dorfstoff.js';
 import { BACK, LAYER, bodenTon, feldSchnee } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
-import { schriftNeu, schriftTextur } from '../schrift.js';
+import { schildLeinwand, schriftNeu, schriftTextur } from '../schrift.js';
 
 // Eine gemeinsame Uhr für alle Baustellen. Ein Zyklus hat zwei weiche Übergänge von je 0,1 s.
 const BAKEN_TAKT = 1.2;
@@ -134,6 +135,7 @@ const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 // (wie der Bewuchs der Stücke, world.js PROP_REANCHOR: Instanzen bis rund 4 km davon, float32 genau auf 0,5 mm), auf
 // ein Vielfaches von WIND_TAKT_Z: Beim Nachrücken schwingt keine Pflanze anders als vorher (wind.js). Auf den ersten
 // gut 2 km bleibt ref 0, dort liegt alles wie früher.
+const RUHE = 10; // Bilder zwischen einem Wechsel der Autobahn und dem ersten neuen Abschnitt (update)
 const REANCHOR = 2048;
 
 // Elsa-Statue: aus Mini Adams Sicht deckt der Innenspiegel rechts oben etwa 17–41° ab. Nah hinter der
@@ -311,7 +313,7 @@ export class Scenery {
     this.track.name = 'Scenery';
     scene.add(this.track);
     // overpass: Mitte der Überführung des Abschnitts (Meter der Fahrt) oder null (overpasses, world/dach.js)
-    this.slots = Array.from({ length: NSLOTS }, () => ({ k: -1, rahmen: null, items: [], overpass: null }));
+    this.slots = Array.from({ length: NSLOTS }, () => ({ k: -1, leer: false, alt: false, rahmen: null, items: [], overpass: null }));
     this.rahmen = null; // zu welcher Autobahn (Rahmen, xxl/frames.js) gehört, was jetzt gebaut wird; setzt die Welt
     this.requests = [];
     this.pools = new Map();
@@ -360,6 +362,11 @@ export class Scenery {
     // XXL: Dorf neben der Autobahn (world/xxl/dorf.js): dorf(s, side) → { key, form, kirchen, wand } (Gegend, Dorfform,
     // Stellen der Kirchen, Lärmschutzwand). Ohne die Welt steht überall ein Haufendorf der Mitte, je Abschnitt eine Kirche.
     this.dorf = null;
+    // xxl/raten.js: Damit entstehen die Häuser des nächsten Dorfs vorab (dorfBereit); ohne baut sie der erste Abschnitt mit ihm
+    this.raten = null;
+    this.bestellt = new Set(); // diese Häuser entstehen gerade
+    this.ruhe = 0; // so viele Bilder entsteht kein Abschnitt, der warten kann (update)
+    this.frisch = true;
     // die Welt beschriftet die Schilderbrücken (COMMON.md 9: kein Zufallstext auf Schildern): gantryTexts(sSign) →
     // {a, b} (Zeilen {left, right} der beiden Tafeln) oder null (dann steht dort keine Schilderbrücke)
     this.gantryTexts = () => null;
@@ -373,7 +380,7 @@ export class Scenery {
 
   /** XXL: Abschnitte ab Strecke sFrom beim nächsten update neu bauen (neue Knotenpunkte in der Ferne). */
   invalidate(sFrom) {
-    for (const slot of this.slots) if (slot.k * SEG >= sFrom) slot.k = -1;
+    for (const slot of this.slots) if (slot.k >= 0 && slot.k * SEG >= sFrom) slot.alt = true;
     for (const k of [...this.kindCache.keys()]) if (k * SEG >= sFrom - SEG) this.kindCache.delete(k);
   }
 
@@ -558,15 +565,30 @@ export class Scenery {
     return id;
   }
 
-  /** Alles abbauen (neue Fahrt beginnt wieder bei 0 km). */
-  reset() {
+  /**
+   * Alles abbauen: Eine neue Fahrt beginnt wieder bei 0 km, oder eine andere Autobahn ist zu sehen. sofort: Das nächste
+   * Bild baut alles neu, sonst entsteht es nach und nach (update).
+   */
+  reset(sofort = true) {
     this.kindCache.clear();
     for (const slot of this.slots) {
       for (const it of slot.items) this.release(it);
       slot.items = [];
       slot.k = -1;
+      slot.leer = true;
+      slot.alt = false;
     }
+    this.frisch = sofort;
+    this.ruhe = RUHE;
     this.requests = [];
+  }
+
+  /**
+   * Eine andere Autobahn ist zu sehen (view: trip.js autobahnView) oder keine mehr (null). Liegt sie noch über einen
+   * Kilometer voraus, hat die Szenerie Zeit; die erste nach dem Start kann schon nah sein.
+   */
+  wechsel(view, s) {
+    this.reset(!!view && !(view.role === 'ahead' && view.secs[0].s0 - s > 1000));
   }
 
   // --- Segment-Aufbau ------------------------------------------------------
@@ -577,11 +599,30 @@ export class Scenery {
     this.track.position.z = s;
     if (Math.abs(s - this.ref) > REANCHOR) this.reanchor(Math.round(s / WIND_TAKT_Z) * WIND_TAKT_Z);
     const kNow = Math.floor(s / SEG);
+    // Erscheint an einer Auffahrt die nächste Autobahn, sind alle Abschnitte auf einmal neu (reset). Sie beginnt erst J.show
+    // Meter weiter, hinter dem Waldstück oder im Dunst (game/trip.js), und entsteht darum nach und nach: in jedem zweiten
+    // Bild ein Abschnitt, der erste nach RUHE Bildern. Im Bild des Wechsels bauen schon Straße und Schilder (#549,
+    // 29.12.2026: in Hamburg zwei Bilder von 35 ms). Ein neuer Stream und angehaltene Bildproben (raten.ms unendlich) bauen
+    // alles sofort
+    const { raten } = this;
+    const gleich = this.frisch || !raten || raten.ms === Infinity;
+    this.frisch = false;
+    let darf = --this.ruhe < 0;
     for (let k = kNow - BEHIND; k <= kNow + AHEAD; k++) {
       if (k < 0) continue;
       const slotIdx = ((k % NSLOTS) + NSLOTS) % NSLOTS;
       const slot = this.slots[slotIdx];
-      if (slot.k !== k) this.buildSlot(slotIdx, k);
+      if (slot.k === k && !slot.alt) continue;
+      // (auch der fernste Abschnitt wartet auf seine Häuser, und was invalidate neu gebaut haben will: Es liegt über einen
+      // Kilometer voraus, und bis dahin steht dort, was vorher da stand)
+      const wartet = slot.leer || slot.alt || k === kNow + AHEAD;
+      if (!gleich && wartet && (!darf || !this.dorfBereit(k))) continue;
+      const t0 = gleich ? 0 : performance.now();
+      this.buildSlot(slotIdx, k);
+      if (gleich) continue;
+      raten.zeit += performance.now() - t0;
+      darf = false;
+      this.ruhe = 1;
     }
     for (const obj of this.animated) {
       const a = obj.userData.animate;
@@ -592,6 +633,26 @@ export class Scenery {
     if (this.requests.length > 40) this.requests = this.requests.filter((r) => r.s > s - 500);
     this.updating = false;
     if (this.instDirty) this.pack();
+  }
+
+  /**
+   * Stehen die Häuser der Dörfer im fernsten Abschnitt k bereit? Wenn nicht, entstehen sie in Raten (xxl/raten.js,
+   * kit/dorfbauten.js), und der Abschnitt wartet auf sie: höchstens, bis der Wagen 100 m weiter ist, meist eine halbe
+   * Sekunde. Er liegt 1.600 bis 1.700 m vor dem Wagen. Am Stück stockte es am ersten Dorf neben der Autobahn: 35 ms auf
+   * dem Laptop des Eigentümers, 200 m hinter der Auffahrt in Hamburg (#549, 29.12.2026). Die Welt baut nur vor, was zur
+   * Gegend ihrer eigenen Straße gehört (xxl/world.js baueVoraus), und früher ist die Strecke dort oft noch nicht geplant.
+   */
+  dorfBereit(k) {
+    if (!this.raten) return true;
+    const fehlt = [];
+    for (const side of [1, -1]) if (this.dorfAuf(k, side)) fehlt.push(...dorfVon(this.dorfBei(k, side).key).arten.filter((name) => !gebaut(name)));
+    if (!fehlt.length) return true;
+    for (const name of fehlt) {
+      if (this.bestellt.has(name)) continue;
+      this.bestellt.add(name);
+      this.raten.neu(bautenRaten(name), false);
+    }
+    return fehlt.every(gebaut);
   }
 
   /**
@@ -616,6 +677,7 @@ export class Scenery {
     for (const it of slot.items) this.release(it);
     slot.items = [];
     slot.k = k;
+    slot.leer = slot.alt = false;
     slot.rahmen = this.rahmen;
     slot.overpass = null;
     for (let q = 0; q < SUB; q++) this.slotRows.clearRow(slotIdx * SUB + q);
@@ -1427,9 +1489,7 @@ export class Scenery {
   // --- Bauteile --------------------------------------------------------
   /** Leinwand-Textur, die dem Aufrufer gehört (er gibt sie mit seinem Stück frei); schrift: im Linksverkehr zurückgespiegelt (schrift.js), nicht bei Pfeilen. */
   leinwand(w, h, draw, schrift = true) {
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
+    const c = schildLeinwand(w, h);
     draw(c.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(c);
     if (schrift) schriftTextur(t);

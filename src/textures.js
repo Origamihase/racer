@@ -1,7 +1,7 @@
 // Prozedurale Texturen (Canvas) – keine externen Bilddateien nötig.
 import * as THREE from 'three';
 import { mulberry32 } from './util.js';
-import { schriftTextur } from './schrift.js';
+import { schildLeinwand, schriftTextur } from './schrift.js';
 import { farbfeld } from './world/oberflaeche.js';
 import { PAL } from './world/kit/palette.js';
 
@@ -431,7 +431,7 @@ export function contactShadowTexture() {
 
 // Blaues Autobahnschild mit Zeilen
 export function signTexture(lines, { w = 512, h = 256, bg = '#1452a8', fg = '#ffffff', border = true, arrows = null } = {}) {
-  const c = canvas(w, h);
+  const c = schildLeinwand(w, h);
   const ctx = c.getContext('2d');
   // die ganze Fläche: die Tafeln sind undurchsichtig, durchsichtige Ecken würden schwarz (der weiße Rand bleibt rund)
   ctx.fillStyle = bg;

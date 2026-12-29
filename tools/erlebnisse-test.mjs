@@ -31,6 +31,7 @@ const { tafelFrei } = await import('../src/ui/sicht.js');
 const { m } = await import('../src/scenes/context.js');
 const { mkBegin, mkPlace, mkStop } = await import('../src/scenes/marktkauf.js');
 const { SZENEN } = await import('../src/scenes/erlebnis.js');
+const { GESTURES } = await import('../src/models/adamMimic.js');
 const { ERLEBNIS_BAU } = await import('../src/world/xxl/erlebnisse.js');
 const { KASSE } = await import('../src/world/kit/kasse.js');
 const { KINDERLENKRAD } = await import('../src/world/kit/lafamila.js');
@@ -38,7 +39,8 @@ const { BAD } = await import('../src/world/kit/baellebad.js');
 const { ANZEIGE, BALLEN, RING } = await import('../src/world/kit/bullenring.js');
 const { zeilenbreite } = await import('../src/world/kit/leuchtschrift.js');
 const { LOKALE } = await import('../src/world/kit/platzladen-plan.js');
-const { MARKT_ORTE } = await import('../src/data-weihnachtsmarkt.js');
+const { MARKT_ORTE, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { stelleTag } = await import('../src/game/festzeit.js');
 const { KORB, WIESE, brenner, himmelsBallon } = await import('../src/world/kit/ballon.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { RINDE, weichheit } = await import('../src/curve.js');
@@ -331,10 +333,10 @@ const BILD = {
   },
 };
 /**
- * Im Kinderauto liegt jede Hand auf ihrer Seite am Kranz des Lenkrads (außer die rechte zeigt den Euro oder die linke winkt), und kein Arm verschwindet im
+ * Im Kinderauto liegt jede Hand auf ihrer Seite am Kranz des Lenkrads (außer eine zeigt den Euro oder er jubelt gerade), und kein Arm verschwindet im
  * Bauch. Bis zum 29.12.2026 kreuzten sich die Arme: Man sah zwei Stummel an den Schultern und beide Hände vor dem Bauch.
  */
-function amKinderlenkrad(ort, adam, tut, was) {
+function amKinderlenkrad(ort, adam, tut, was, jubelt) {
   if (!['sitzt', 'faehrt', 'stockt', 'aus', 'euro', 'wahl'].includes(tut)) return;
   const { x, y, kipp, r } = KINDERLENKRAD;
   const mitte = new THREE.Vector3(x, y, 0);
@@ -343,7 +345,7 @@ function amKinderlenkrad(ort, adam, tut, was) {
     const knochen = adam.getObjectByName(name).skeleton.bones;
     const [ellbogen, hand] = knochen.slice(1).map((o) => adam.worldToLocal(o.getWorldPosition(new THREE.Vector3())));
     ok(ellbogen.x * seite > 0.13, `${was}: Der Ellbogen von ${name} steckt im Bauch (${(ellbogen.x * seite * 100).toFixed(0)} cm neben der Mitte)`);
-    if ((seite < 0 && (tut === 'euro' || tut === 'wahl')) || (seite > 0 && hand.y > 0.6)) continue;
+    if ((seite < 0 && (tut === 'euro' || tut === 'wahl')) || (seite > 0 && jubelt)) continue;
     const p = ort.auto.worldToLocal(knochen[2].getWorldPosition(new THREE.Vector3())).sub(mitte);
     const hoch = p.dot(achse);
     const vomKranz = Math.hypot(hoch, Math.sqrt(Math.max(0, p.lengthSq() - hoch * hoch)) - r);
@@ -919,19 +921,27 @@ const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
 globalThis.window = {};
 let schoten = 0;
-// In Orten mit Weihnachtsmarkt (Gifhorn, Speyer) noch einmal im Advent: Steht dort ein anderes Haus an der Lücke, passt die Szene nicht hinein
-const ZEITEN = NEUE.flatMap(([key, E]) => ['', ...(MARKT_ORTE[ortVon(key).key] ? ['winter'] : [])].map((zeit) => [key, E, zeit]));
-ok(nur || ZEITEN.some((z) => z[2]), 'Kein Erlebnis im Advent geprüft');
-for (const [key, E, zeit] of ZEITEN) {
+// In Orten mit Weihnachtsmarkt (Gifhorn, Speyer) noch einmal zur Marktzeit, am ersten Tag und mitten im Winter: Steht dort ein anderes
+// Haus an der Lücke, passt die Szene nicht hinein. Der Markt, der Ortsplan und die Temperatur kommen aus demselben Kalender wie im Spiel
+// (Hinweis von Codex, 29.12.2026: Bis dahin stand der Markt, gebaut wurde aber wie am 10. Oktober).
+const TAGE = [[2026, 9, 10], [2027, 10, 1], [2026, 11, 29]].map((d) => new Date(...d, 12).getTime());
+ok(marktzeit(TAGE[1], 'datum') && marktzeit(TAGE[2], 'datum') && !marktzeit(TAGE[0], 'datum') && !marktzeit(new Date(2027, 0, 7, 12).getTime(), 'datum'), 'Die Tage liegen nicht in der Marktzeit und davor');
+const ZEITEN = NEUE.flatMap(([key, E]) => TAGE.slice(0, MARKT_ORTE[ortVon(key).key] ? 3 : 1).map((tag) => [key, E, tag]));
+ok(nur || new Set(ZEITEN.map((z) => z[2])).size === 3, 'Kein Erlebnis im Advent geprüft');
+for (const [key, E, tag] of ZEITEN) {
   const place = ortVon(key);
   const sec = abschnitt(place, false);
-  const plan = townPlan(city, sec, zeit);
+  const zeit = marktzeit(tag, 'datum');
+  const tage = kalender(tag, 'datum', 0);
+  stelleTag(tag, 'datum');
+  const plan = townPlan(city, sec, zeit, tage);
+  const grad = gradAmOrt(tage, place);
   ok(!!plan.markt.laden === !zeit && (!LOKALE[key] || plan.markt.huetten[0].name === LOKALE[key].name), `${key}${zeit ? ' im Advent' : ''}: An der Lücke steht ${plan.markt.huetten[0]?.name}`);
   const gruppe = new THREE.Group();
   gruppe.position.z = buchtOf(sec).s0 + 7.6 - sec.s0;
   const it = plan.markt.huetten[0];
   let ort;
-  for (const teil = ERLEBNIS_BAU[key](city, plan, it, gradAmOrt(kalender(Date.UTC(2026, 9, 10, 12), 'auto', 0), place)); !ort; ) {
+  for (const teil = ERLEBNIS_BAU[key](city, plan, it, grad, tage); !ort; ) {
     const { done, value } = teil.next();
     if (done) ort = value;
   }
@@ -1024,7 +1034,7 @@ for (const [key, E, zeit] of ZEITEN) {
       if (B0.dazu && erzaehlt) {
         mkPlace(0);
         ort.group.updateMatrixWorld(true);
-        B0.dazu(ort, adam, R.schritt.tut, `${key}, Besuch ${lauf + 1}, „${R.schritt.t ?? R.schritt.tut}“ nach ${seit.toFixed(1)} s`);
+        B0.dazu(ort, adam, R.schritt.tut, `${key}, Besuch ${lauf + 1}, „${R.schritt.t ?? R.schritt.tut}“ nach ${seit.toFixed(1)} s`, R.schritt.bild === 'allein' && seit < GESTURES.cheer);
       }
       const s = erzaehlt ? R.schritt : null;
       for (const [wo, B, H] of R.phase === 'wahl' ? [...FENSTER, ...WAHL_ENG] : FENSTER) {

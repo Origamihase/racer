@@ -126,7 +126,7 @@ if (was === '--liste') {
   const arten = new Map();
   for (const p of places) {
     const typ = ORTSBRUNNEN[p.key]?.bau?.typ;
-    if (typ) arten.set(typ, [...(arten.get(typ) ?? []), p.key]);
+    if (typ && typ !== 'original') arten.set(typ, [...(arten.get(typ) ?? []), p.key]);
   }
   console.log('\nBauarten für mehrere Orte (bau.typ in brunnen-katalog.js):');
   for (const [typ, wo] of [...arten].filter(([, wo]) => wo.length > 1).sort((a, b) => b[1].length - a[1].length)) console.log(`${typ}: ${wo.length}  ${wo.join(', ')}`);

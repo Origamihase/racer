@@ -69,9 +69,9 @@ export const GESCHICHTEN = {
   },
   'Bad Salzig': {
     mega: ['Grüße von der Leonorenquelle!', 'Hallo, Leonorenquelle!'],
-    chat: ['Blasen aus blauem Glas auf dem Stein'],
-    omi: ['Die blauen Kugeln steigen am Stein entlang. Fast wie Bläschen im Mineralwasser.'],
-    fakt: 'Die Leonorenquelle in Bad Salzig wurde zwischen 1902 und 1905 erbohrt.',
+    chat: ['Hinten Schiefer, vorn Basalt'],
+    omi: ['Das Dach schwebt auf dünnen Stützen. Die Bank darunter ist noch frei.'],
+    fakt: 'Die Bohrung der Leonorenquelle in Bad Salzig reicht 446 Meter tief.',
   },
   'Bad Sassendorf': {
     mega: ['Salz her, Bad Sassendorf!', 'Hallo, Bonifatius-Brunnen!'],
@@ -243,8 +243,8 @@ export const GESCHICHTEN = {
   },
   'Comunità montana della Valtellina di Sondrio': {
     mega: ['Buongiorno, Sondrio!', 'Hallo, Fontana di Piazza Quadrivio!'],
-    chat: ['Die Gesichter rund um die Säule'],
-    omi: ['Aus jedem Gesicht ragt ein Rohr. Vier Blicke, vier Richtungen.'],
+    chat: ['Kleine Hähne rund um die Säule'],
+    omi: ['Vier kleine Hähne für eine große Wanne. Das erste Füllen hat wohl gedauert.'],
     fakt: 'Der runde Trog an der Piazza Quadrivio in Sondrio wurde 1820 aus einem einzigen Stein gefertigt.',
   },
   'Corte Belluno': {
@@ -1124,7 +1124,7 @@ export const GESCHICHTEN = {
   'Staufen im Breisgau': {
     mega: ['Grüße aus Staufen!', 'Hallo, Fahnenträger!'],
     chat: ['Die Blumen unter der bunten Figur'],
-    omi: ['So viel Farbe über dem roten Stein. Sogar der Pfeiler trägt Blumen.'],
+    omi: ['So viel Farbe über dem roten Stein. Sogar zu seinen Füßen blüht es.'],
     fakt: 'Den Rathausbrunnen in Staufen im Breisgau krönt eine farbig gefasste Figur.',
   },
   'Stor-Elvdal': {
@@ -1214,7 +1214,7 @@ export const GESCHICHTEN = {
   'Verwaltungsgemeinschaft Bad Mergentheim': {
     mega: ['Guten Tag, Herr Ritter!', 'Hallo, Milchlingsbrunnen!'],
     chat: ['Der Ritter über der Blumengirlande'],
-    omi: ['Der Mann trägt eine Rüstung. Am Brunnenrand geht es mit den Blumen friedlicher zu.'],
+    omi: ['Der Mann trägt eine Rüstung. Zu seinen Füßen geht es mit den Blumen friedlicher zu.'],
     fakt: 'Auf dem Marktplatz in Bad Mergentheim steht der Milchlingsbrunnen.',
   },
   'Vilnius': {
@@ -1267,9 +1267,9 @@ export const GESCHICHTEN = {
   },
   'Warstein': {
     mega: ['Guten Markt, Warstein!', 'Hallo, Warsteiner Marktbrunnen!'],
-    chat: ['Die Marktfrau über den Rohren'],
-    omi: ['Den Einkauf trägt sie auf den Pfeiler. Hoffentlich hat sie unten nichts vergessen.'],
-    fakt: 'In der Warsteiner Innenstadt ist der Marktbrunnen kartiert.',
+    chat: ['Ein Tisch, auf dem das Wasser läuft'],
+    omi: ['Fünfzehn Strahlen auf der oberen Ebene. Ich habe zweimal nachgezählt.'],
+    fakt: 'Die Bronzefarbe des neuen Warsteiner Marktbrunnens erinnert an die Brautradition der Stadt.',
   },
   'Weeze': {
     mega: ['Grüße aus Wemb!', 'Hallo, Wember Wandbrunnen!'],
