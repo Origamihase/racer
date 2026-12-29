@@ -150,3 +150,10 @@ export function gartenzeit(k, gegend) {
   if (d >= GARTEN.winter + spaet || d < GARTEN.fruehling + frueh) return 'winter';
   return d < GARTEN.sommer + frueh ? 'fruehling' : d < GARTEN.herbst + spaet ? 'sommer' : 'herbst';
 }
+
+/** Tragen die Büsche am Straßenrand (kit/baeume.js) dort, auf h Metern, heute Blüten? Sobald die Bäume belaubt sind und bis
+ * zum Herbst, ohne Winter das ganze Jahr. */
+export function buschblueht(k, gegend, h) {
+  const zeit = k && gartenzeit(k, gegend);
+  return !zeit || ((zeit === 'fruehling' || zeit === 'sommer') && natur(k, gegend, h).laub > 0.5);
+}
