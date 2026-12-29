@@ -10,7 +10,7 @@ import { fehlendePflicht } from './pflicht-checks.mjs';
 export const TEILE = {
   'Build und Prüfstände': ['Prüfstände 1/3', 'Prüfstände 2/3', 'Prüfstände 3/3', 'Facecam-Meldung'],
   'Welt-Probe': ['Rundfahrt neuer Stand', 'Rundfahrt Basis'],
-  'Szenen-Probe': ['Szenen und Brunnen', 'Erlebnisse'],
+  'Szenen-Probe': ['Szenen und Brunnen', 'Erlebnisse 1/2', 'Erlebnisse 2/2'],
 };
 
 const workflow = '.github/workflows/ci.yml';

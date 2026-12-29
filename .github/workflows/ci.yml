@@ -340,8 +340,8 @@ jobs:
 
   # (Code-Audit 6, Befund 1) die Szenen des Spiels und die Brunnen aus der Nähe, in jedem Zustand und im Winter: Die
   # Fahrt-Probes sahen keinen Brunnen näher als 28 m, nie Winter, nie BrunnenTV, Ladestopp oder Kaugummiautomat.
-  # Die Szenen-Probe in zwei Hälften nebeneinander (28.12.2026): Jedes Erlebnis an der Parklücke kostet in der CI drei bis vier
-  # Minuten, mit dreien dauerte alles zusammen über 40.
+  # Die Szenen-Probe in drei Teilen nebeneinander: Jedes Erlebnis an der Parklücke kostet in der CI rund fünf Minuten. Mit neun
+  # waren es am 29.12.2026 schon 44 von 60 Minuten, deshalb teilen sich zwei Jobs die Besuche (erlebnisse1, erlebnisse2).
   buehnen:
     needs: vorab
     if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
@@ -379,10 +379,10 @@ jobs:
           path: szenen-probe
           if-no-files-found: ignore
 
-  besuche:
+  besuche1:
     needs: vorab
     if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
-    name: Erlebnisse
+    name: Erlebnisse 1/2
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -403,28 +403,64 @@ jobs:
         uses: ./.github/actions/browser
 
       - name: Erlebnisse an der Parklücke
-        run: npm run szenen -- --nur erlebnisse --bilder szenen-probe
+        run: npm run szenen -- --nur erlebnisse1 --bilder szenen-probe
 
       # (auch nach roten Szenen, nicht nach einem Abbruch, wie die Pedal-Probe)
       - name: Bilder der Szenen
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: szenen-probe-erlebnisse
+          name: szenen-probe-erlebnisse-1
+          path: szenen-probe
+          if-no-files-found: ignore
+
+  besuche2:
+    needs: vorab
+    if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
+    name: Erlebnisse 2/2
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Chromium
+        uses: ./.github/actions/browser
+
+      - name: Erlebnisse an der Parklücke
+        run: npm run szenen -- --nur erlebnisse2 --bilder szenen-probe
+
+      # (auch nach roten Szenen, nicht nach einem Abbruch, wie die Pedal-Probe)
+      - name: Bilder der Szenen
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: szenen-probe-erlebnisse-2
           path: szenen-probe
           if-no-files-found: ignore
 
   szenen:
-    needs: [vorab, buehnen, besuche]
+    needs: [vorab, buehnen, besuche1, besuche2]
     if: ${{ !cancelled() && (needs.vorab.result != 'success' || needs.vorab.outputs.geprueft != 'ja') && github.event.pull_request.draft != true }}
     name: Szenen-Probe
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Beide Hälften kontrollieren
+      - name: Alle drei Teile kontrollieren
         run: |
           test "${{ needs.buehnen.result }}" = success
-          test "${{ needs.besuche.result }}" = success
+          test "${{ needs.besuche1.result }}" = success
+          test "${{ needs.besuche2.result }}" = success
 
   # (Audit 5, Befund 1) das Spiel wie ein Mensch bedienen: jeder Knopf, jedes Menü, die Karte antippen, jede Taste,
   # Touch im Handyformat. Keine andere Prüfung klickt; so blieb am 07.12.2026 das Antippen der Titelkarte kaputt.

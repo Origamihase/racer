@@ -57,7 +57,11 @@ export const KATZENCAFE_SHOTS = {
   gurke: { pos: [-0.38, 1.14, 1.34], look: [-0.19, 0.82, 0.0], fov: 40, quer: 40, hin: [0.03, -0.02, -0.08] },
   wagen: { pos: [-0.6, 1.35, 5.2], look: [-0.75, 0.82, 2.0], fov: 42, felder: 44, hin: [0.05, 0, -0.2], licht: { ...VOR_DEM_CAFE, von: [-0.6, 2.8, 5.0], zu: [-0.9, 0.6, 2.2] } },
   wartetErst: { pos: [-0.31, 1.18, 1.4], look: [-0.25, 0.92, -0.3], fov: 38, quer: 38, tafel: true, hin: [0.03, 0, -0.08], hoch: { look: [-0.25, 1.02, -0.3] } },
-  wartetDann: { pos: [-0.31, 1.14, 1.26], look: [-0.25, 0.94, -0.36], fov: 38, quer: 38, tafel: true, hin: [0.03, 0, -0.08], hoch: { look: [-0.25, 1.0, -0.36] } },
+  wartetDann: {
+    pos: [-0.31, 1.14, 1.26], look: [-0.25, 0.94, -0.36], fov: 38, quer: 38, tafel: true, hin: [0.03, 0, -0.08], hoch: { look: [-0.25, 1.0, -0.36] },
+    // Bleibt neben der Tafel nur ein sehr niedriger Streifen (360 × 302), schaut sie noch etwas höher, sonst stieße sein Kopf an den Chat
+    imQuerformat: (F) => F.left === 0 && F.bottom - F.top >= 48 && F.bottom - F.top < 120 && { look: [-0.25, 1.03, -0.36] },
+  },
 };
 
 // ort – was der Ort dazu gebaut hat, adam, schaum – der auf seinem Schnurrbart, wo – sein Platz, k – je Katze, wo sie war, wohin sie will
