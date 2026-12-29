@@ -213,7 +213,12 @@ export function* umlandPlanRaten(kalender = null, belegt = []) {
   const zwischen = ([a, b]) => a + rnd() * (b - a);
 
   const gassen = GASSEN.map((s) => ({ ...s, L: linie(s.pts) }));
-  const wege = WEGE.map((s) => ({ ...s, L: linie(s.pts, 7) }));
+  // (Wo es steil wird, verschwindet ein Weg zwischen den Bäumen: Weiter oben sähe man nur noch einzelne graue Stücke)
+  const wege = WEGE.map((s) => {
+    const L = linie(s.pts, 7);
+    const steil = L.findIndex(([x, u]) => hoehe(x, u) > 11);
+    return { ...s, L: steil < 0 ? L : L.slice(0, steil) };
+  });
   for (const s of gassen) linien.push({ L: s.L, breit: s.breit, rgb: ASPHALT });
   for (const s of wege) linien.push({ L: s.L, breit: s.breit, rgb: s.feld ? SCHOTTER : ASPHALT, erde: s.feld });
   // (die Punkte der Straßen in Kästchen von 16 m: So weit weg zählt keine mehr)
