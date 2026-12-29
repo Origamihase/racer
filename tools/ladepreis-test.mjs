@@ -362,13 +362,22 @@ for (const seed of [2, 3, 5]) {
     const g = S.game;
     const nv = g.navi;
     const T = S.trip;
-    if (!vorher) nv.vorrechnen = () => {};
+    // (gezählt wird, was vorrechnen sucht: Kurz vor dem Gebot bewertet ziel.js updateNavi die Orte, und dabei fragt navi.js
+    // nearby nach allen noch einmal – die Wege dorthin sind dann gemerkt, siehe gebotsbild-test)
+    const { vorrechnen } = nv;
+    let sucht = false;
+    nv.vorrechnen = () => {
+      if (!vorher) return;
+      sucht = true;
+      vorrechnen.call(nv);
+      sucht = false;
+    };
     const gesucht = new Set();
     const whatIf = T.whatIf;
     let imBild = 0;
     let hoechstens = 0;
     let offen = -1;
-    T.whatIf = (place, ...a) => (imBild++, gesucht.add(place), whatIf.call(T, place, ...a));
+    T.whatIf = (place, ...a) => (sucht && (imBild++, gesucht.add(place)), whatIf.call(T, place, ...a));
     for (let i = 0; i < 30 * 120 && !nv.target; i++) {
       hoechstens = Math.max(hoechstens, imBild);
       offen = nv.pool(T, T.distances(true), []).slice(0, OPENING.pool).filter((p) => !gesucht.has(p.place)).length;
