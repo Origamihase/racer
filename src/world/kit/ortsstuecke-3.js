@@ -56,7 +56,7 @@ function schiefefenster({ F, lod }) {
   schief([[0.1, 0.58], [0.4, 0.5], [0.34, 0.82], [0.18, 0.86]], blau);
   schief([[-0.52, 0.26], [-0.24, 0.22], [-0.2, 0.48], [-0.46, 0.54]], PAL.skyHorizon);
   // Leiter, Abzieher und Eimer
-  const l = (s, t) => [0.42 + s * 0.16 - 0.06 * t, 0.03 + 1.62 * t, 0.42 - 0.38 * t];
+  const l = (s, t) => [0.42 + s * 0.16 - 0.06 * t, 0.0085 + 1.3715 * t, 0.42 - 0.46 * t];
   for (const s of [-1, 1]) F.rod(l(s, 0), l(s, 1), 0.026, hellholz, { seg: 4, caps: true });
   const n = lod ? 4 : 7;
   for (let i = 1; i <= n; i++) F.rod(l(-1, i / (n + 1)), l(1, i / (n + 1)), 0.02, holz, { seg: 4, caps: true });
