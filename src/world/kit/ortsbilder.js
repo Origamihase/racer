@@ -25,6 +25,7 @@ import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-
 import { langerMarktDanzig } from './ortsbild-hanse.js';
 import { schlossSanssouci } from './ortsbild-schloss.js';
 import { albanKopenhagen } from './ortsbild-alban.js';
+import { marktplatzLudwigsburg } from './ortsbild-ludwigsburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
 import { landmark } from './wahrzeichen-liste.js';
@@ -279,7 +280,7 @@ export function ortsbilder() {
   platz('Lissabon', 'Nationaltheater am Rossio', theaterLissabon);
   platz('Liverpool', 'Uhrtürme des Royal Liver Building', uhr(8, 32, stein, kupfer), palais(18, 20, stein, grau), uhr(8, 32, stein, kupfer));
   platz('London', 'National Gallery am Trafalgar Square', nationalGallery);
-  platz('Ludwigsburg', 'Barocker Marktplatz mit Arkaden', lauben(13, 11, gelb), zwiebel(7, 24, gelb, schiefer), lauben(13, 11, sand));
+  platz('Ludwigsburg', 'Stadtkirche und Arkaden am Marktplatz', marktplatzLudwigsburg);
   platz('Ludwigshafen', 'Rheinisches Chemiewerk', speicher('tank', 9, 15, stahl), schlot(34, grau), schlot(27, ziegel), werk(16, 11, stahl));
   platz('Lutterberg', 'Fachwerk am Kaufunger Wald', tanne(14), tanne(11), fach(12, 9, weiss, holz));
   platz('Luxemburg', 'Kasematten und Viadukt über dem Grund', bruchstein(zinnen(9, 18, sand)), quader(boegen(4, 25, 16, stein)));

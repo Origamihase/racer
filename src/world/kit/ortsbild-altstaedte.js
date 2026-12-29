@@ -777,7 +777,7 @@ const GOETEBORG = {
 };
 
 /** Wand mit offenen Bogennischen von y0 bis y1: mitten = x der Nischen, w und h ihre Größe, dick die Tiefe hinter der Wandebene. */
-export function nischenwand(b, breit, y0, y1, mitten, w, h, dick, farbe, spitz = false) {
+export function nischenwand(b, breit, y0, y1, mitten, w, h, dick, farbe, spitz = false, caps = 'f') {
   const { F, lod } = b;
   const n = lod ? 5 : 12;
   const pts = [[breit / 2, y0], [breit / 2, y1], [-breit / 2, y1], [-breit / 2, y0]];
@@ -786,7 +786,7 @@ export function nischenwand(b, breit, y0, y1, mitten, w, h, dick, farbe, spitz =
     const a = (Math.min(n, Math.max(0, k)) / n) * Math.PI;
     pts.push([m - (Math.cos(a) * w) / 2, k < 0 || k > n ? y0 : y0 + h - w / 2 + (Math.sin(a) * w) / 2]);
   }
-  F.extrude(pts, -dick, 0, farbe, { caps: 'f' });
+  F.extrude(pts, -dick, 0, farbe, { caps });
 }
 
 export const konstmuseumGoeteborg = klinker(quader(bauwerk(46, 17, 16.6, b => {

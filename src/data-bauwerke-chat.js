@@ -112,6 +112,10 @@ export const BAUWERK_CHAT = {
     'Flagge oben! Kassandra 2018 vor London: „Ich verkleide mich als Queen und lauere euch auf.“ 👑', // lwxJ23KDycI 3:30:52 bis 3:30:57
     'Ein Haus voller Bilder! London 2018, da duckten sich welche, „und jetzt sind sie im Bild“ 🖼️', // u8sHNWmPoNY 48:53 bis 49:01
   ],
+  Ludwigsburg: [
+    'Zwei Kirchen am Marktplatz! „Wenn man unentschlossen ist, kann man hier quasi wechseln“ ⛪😄', // 9LlhMHVoA3c 9:03
+    'Adam 2018 zur Begrüßung: „18 Uhr, die Dorfglocken läuten hier in Ludwigsburg“ 🔔', // 9LlhMHVoA3c 0:00
+  ],
   Mailand: [
     'Castello Sforzesco! Im Stream ging es 2019 um die Ecktürme, „die etwa 20 Meter hoch sind“ 🏰', // 7Eh9VfC5Y2c 9:42 bis 9:47
     'Dahinten der Dom! 2019 hieß es: „Ich habe noch Zahlen“. Es wurden 3.500 Skulpturen ⛪📊', // 7Eh9VfC5Y2c 4:52 bis 4:56
