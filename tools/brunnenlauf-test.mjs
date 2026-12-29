@@ -10,7 +10,7 @@ const { W, sunUniforms } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { allPasses } = await import('../src/world/kit/brunnenpass.js');
 const { places } = await import('../src/map/graph.js');
-const { linksIn } = await import('../src/map/linksverkehr.js');
+const { linksIn, SPIEGEL } = await import('../src/map/linksverkehr.js');
 const { WAY } = await import('../src/game/parts/ziel.js');
 const { J, PROFILES } = await import('../src/game/trip.js');
 const { squareOf, squareXmin, ZIEL_FENSTER, brunnenRadius } = await import('../src/world/xxl/plan.js');
@@ -178,9 +178,14 @@ for (const p of places) {
 
 assert.ok(messung.links > 0 && messung.bilder > 0);
 console.log('Sportkamera', messung);
-wagen.scale.x = 1;
+// Im Linksverkehr spiegelt das Bild die Welt (world/spiegel.js). Dort muss die Figur selbst gespiegelt sein, sonst steht „LIVE“
+// auf T-Shirt, Kappe und Mikrofon in Spiegelschrift da (Fehlersuche 29.12.2026: Tokio, Osaka, Kapstadt und Malta).
+// Bahn, Kamera und Haltung bleiben dieselben: Das Mikrofon ist auf der Seite des Brunnens, die freie Hand bei der Kamera.
+let wo;
 for (const [radius, ort] of inseln) {
-  for (const view of ['cockpit', 'drone']) {
+  for (const [view, links] of [['cockpit', false], ['drone', false], ['drone', true], ['cockpit', true], ['cockpit', false]]) {
+    SPIEGEL.on = links;
+    wagen.scale.x = links ? -1 : 1;
     m.view = view;
     nassUniforms.uNass.value = view === 'drone' ? 1 : 0;
     window.innerWidth = view === 'cockpit' ? 360 : 1280;
@@ -190,10 +195,15 @@ for (const [radius, ort] of inseln) {
     fenster = fotos = 0;
     tvBegin({ ...ort, n: 2 });
     const figur = tvRun.lauf;
-    const arme = ['armL', 'armR'].map((name) => {
-      const [arm, ellbogen, hand] = figur.getObjectByName(name).skeleton.bones;
-      return { arm, ellbogen, hand, vorher: arm.quaternion.clone() };
+    // (die freie Hand zuerst)
+    const arme = (links ? ['armR', 'armL'] : ['armL', 'armR']).map((name) => {
+      const netz = figur.getObjectByName(name);
+      const [arm, ellbogen, hand] = netz.skeleton.bones;
+      return { netz, arm, ellbogen, hand, vorher: arm.quaternion.clone() };
     });
+    const faust = arme[0].netz.geometry;
+    const fuesse = (links ? ['legR', 'legL'] : ['legL', 'legR']).map((name) => figur.getObjectByName(name).parent);
+    const [stellen, sonst] = [[], links ? wo : null];
     const mikro = figur.getObjectByName('mic');
     assert.ok(mikro.visible && mikro.parent === arme[1].hand, 'Mikrofon fehlt in der Hand');
     const windschutz = new Vector3();
@@ -235,12 +245,18 @@ for (const [radius, ort] of inseln) {
       kamera.updateMatrixWorld();
       mikro.updateWorldMatrix(true, false);
       const mat = mikro.matrixWorld;
+      kopf.updateWorldMatrix(true, false);
+      for (const teil of [mikro, kopf]) assert.equal(Math.sign(teil.matrixWorld.determinant()), links ? -1 : 1, 'LIVE steht im Bild in Spiegelschrift, Linksverkehr: ' + links);
       windschutz.set(0, 0.122, 0).applyMatrix4(mat);
       assert.ok(v.set(0, 1, 0).transformDirection(mat).y > 0.77, 'Mikrofon kippt beim Laufen');
       assert.ok(kopf.getWorldPosition(v).distanceTo(windschutz) > 0.21, 'Mikrofon vor dem Gesicht');
+      // Hände, Beine und Mikrofon sind im Linksverkehr in jedem Bild genau da, wo sie sonst sind
+      stellen.push(...[arme[0].hand, arme[1].hand, mikro, ...fuesse].map((o) => (o.updateWorldMatrix(true, false), o.localToWorld(new Vector3(0, -0.1, 0)))), v.set(0, 0, 1).transformDirection(mat).clone());
+      if (sonst) for (let k = stellen.length - 6; k < stellen.length; k++) assert.ok(stellen[k].distanceTo(sonst[k]) < 1e-6, 'Im Linksverkehr läuft er anders bei ' + t);
       if (tvKamera(t) === 'lauf') {
         assert.ok(kamera.position.y - y <= 2.5, 'Die Laufkamera schaut von oben herab');
         if (t > TV.nomi + 0.8) {
+          assert.ok(arme[0].netz.geometry !== faust && arme[1].netz.geometry !== arme[0].netz.geometry, 'Er winkt mit der Faust');
           kopf.getWorldPosition(gesicht).project(kamera);
           arme[0].hand.getWorldPosition(gruss).project(kamera);
           assert.ok(gruss.x < gesicht.x - 0.08 && gruss.x > -1, 'Winkende Hand hinter dem Kopf oder neben dem Bild');
@@ -257,6 +273,7 @@ for (const [radius, ort] of inseln) {
     assert.ok(Math.abs(winkel - start.a - 2 * Math.PI) < 1e-6, 'keine ganze Runde bei ' + radius);
     assert.ok(geschwungen > 200, 'Arme schwingen nicht gegengleich');
     assert.ok(arme[0].hand.getWorldPosition(v).y > figur.position.y + 0.63, 'Zum Gruß bleibt die Hand unten');
+    wo = stellen;
     assert.equal(fotos, 1);
     assert.equal(tvKamera(TV.cams.mitte - 0.01), 'lauf');
     assert.equal(tvKamera(TV.nomi), 'lauf');
@@ -268,6 +285,7 @@ for (const [radius, ort] of inseln) {
     renderFrame(false);
   }
 }
+assert.ok(!SPIEGEL.on && wagen.scale.x === 1);
 // Ein Abbruch räumt sofort auf, bei der nächsten normalen Folge ist die Kamera wieder am Fenster.
 m.view = 'drone';
 const ort = inseln.values().next().value;

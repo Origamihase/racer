@@ -396,7 +396,7 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
   // Lenkrad (von außen gesehen): wird vom Auto gesetzt, Standard: vor der Brust
   const wheel = { m: new THREE.Matrix4().makeRotationX(0.35).setPosition(0, 0.44, 0.22), r: 0.17 };
   const targets = [{ pos: V(), pole: V(), palm: V() }, { pos: V(), pole: V(), palm: V() }];
-  const gest = { steer: 0, wave: 0, cheer: 0, t: 0, megafon: 0, megaSeite: 1, bottle: false, to: null, reach: null, reach2: null };
+  const gest = { steer: 0, wave: 0, cheer: 0, t: 0, megafon: 0, megaSeite: 1, bottle: false, to: null, reach: null, reach2: null, winkt: null };
   const reachTmp = { pos: V(), pole: V(), palm: V() };
   const waveTo = V();
   // Megafon in der Fensterhand (BrunnenTV): das Modell hängt der Aufrufer an (holdMegaphone), sonst gibt es keins
@@ -440,7 +440,7 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
         tg.palm.lerp(rc.palm || reachTmp.palm.set(0, -0.2, 1).normalize(), rc.k).normalize();
       }
       solveArm(arm, tg.pos, tg.pole, tg.palm);
-      const waving = side === waveSide(drive ? wheel : null);
+      const waving = side === (gest.winkt ?? waveSide(drive ? wheel : null));
       // Beim Zuprosten greifen die Finger um die sichtbare Flasche, am Lenkrad bleibt der Fäustling.
       const open = waving && !mega && !gest.bottle && gest.wave > 0.3 && gest.cheer < 0.15;
       const greift = arm === armR && bottle?.visible;
@@ -575,12 +575,12 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
     },
     /**
      * @param {number} t Zeit in Sekunden
-     * @param {{wave?: number, steer?: number, talk?: number, look?: number, sleepy?: number, megafon?: number, megaSeite?: number, reach?: object, reach2?: object}} s
+     * @param {{wave?: number, steer?: number, talk?: number, look?: number, sleepy?: number, megafon?: number, megaSeite?: number, reach?: object, reach2?: object, winkt?: number}} s
      *   wave 0 … 1 (Winken von außen, zusätzlich zu den Gesten), steer −1 … 1, talk 0 … 1 (spricht gerade), look −1 … 1
      *   (Kopf zur Fensterseite +), sleepy 0 … 1, megafon 0 … 1 (Megafon an den Mund, nur im Auto, siehe MEGA), megaSeite
      *   1 / −1: durchs Fenster des Fahrers / des Beifahrers (megaHaltung, BrunnenTV mit dem Brunnen dort), reach:
    *   { side, pos, k, palm? } – die Hand der Seite side greift zu pos (Körperkoordinaten), k 0 … 1 wie weit; reach2: dasselbe
-   *   für die andere Hand
+   *   für die andere Hand; winkt 1 / −1: die Hand, die sich bei wave öffnet (sonst waveSide)
      */
     animate(t, s = {}) {
       const f = mimic.update(t, s);
@@ -601,6 +601,7 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
       gest.bottle = t < bottleUntil;
       gest.reach = s.reach || null;
       gest.reach2 = s.reach2 || null;
+      gest.winkt = s.winkt ?? null;
       if (bottle) bottle.visible = gest.bottle && f.cheer > 0.25;
       poseArms();
     },

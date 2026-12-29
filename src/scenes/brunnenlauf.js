@@ -9,6 +9,7 @@ import { ANTWORT_T } from '../game/rubriken.js';
 import { brunnenRadius } from '../world/xxl/plan.js';
 import { GARDEN } from '../world/kit/fountains.js';
 import { buildMiniAdam } from '../models/miniAdam.js';
+import { SPIEGEL } from '../map/linksverkehr.js';
 import { ohneWurf, smoothstep } from '../util.js';
 import { TV } from '../world/xxl/brunnentv.js';
 import { m } from './context.js';
@@ -19,6 +20,9 @@ const ANLAUF = 0.9;
 const achse = new Vector3();
 let adam;
 let schatten;
+// Die Arme: mit dem Mikrofon auf der Seite des Brunnens, frei auf der Seite der Kamera (haende)
+let mikro;
+let frei;
 
 function bauen() {
   adam = buildMiniAdam({ seed: 11 });
@@ -31,8 +35,28 @@ function bauen() {
   adam.root.add(schatten);
 }
 
+/**
+ * Im Linksverkehr zeigt das Bild die Welt seitenverkehrt (world/spiegel.js), und das „LIVE“ auf T-Shirt, Kappe und Mikrofon
+ * stünde verkehrt herum da. Dort kommt Mini Adam zurückgespiegelt hinein. Damit das Mikrofon auf der Seite des Brunnens
+ * bleibt, trägt er es dann in der anderen Hand.
+ */
+function haende() {
+  const links = SPIEGEL.on;
+  const { mic, root } = adam;
+  root.scale.x = links ? -1 : 1;
+  mikro = links ? adam.armL : adam.armR;
+  frei = links ? adam.armR : adam.armL;
+  const { hand } = mikro.userData;
+  if (mic.parent === hand) return;
+  hand.add(mic);
+  const { x, y, z, w } = mic.quaternion;
+  mic.quaternion.set(x, -y, -z, w);
+  mic.position.x *= -1;
+}
+
 export function laufStart() {
   if (!adam) ohneWurf(bauen);
+  haende();
   adam.setVest(m.tesla.adam.vest.visible);
   adam.animate(m.worldT);
   adam.setMood('happy', ENDE);
@@ -64,11 +88,12 @@ export function laufBahn(q, t) {
 // Den Stiel aufrecht tragen. Der ganze Arm dreht sich aus der Schulter
 // ein, im Ellbogen bleibt die Beugung in Laufrichtung. Beim Gruß hält
 // Mini Adam das Mikrofon ruhig, nur die freie Hand winkt.
-function mikroArm(arm, schwung, tempo, gruss) {
-  arm.rotation.set(-0.09 + tempo * (0.09 - 0.22 * schwung), -Math.PI / 2, 0.24, 'ZXY');
-  arm.userData.elbow.rotation.set(0, 0, 1.61 + 0.04 * tempo * schwung);
+// seite: 1 armR, −1 armL (spiegelbildlich)
+function mikroArm(arm, seite, schwung, tempo, gruss) {
+  arm.rotation.set(-0.09 + tempo * (0.09 - 0.22 * schwung), -seite * Math.PI / 2, seite * 0.24, 'ZXY');
+  arm.userData.elbow.rotation.set(0, 0, seite * (1.61 + 0.04 * tempo * schwung));
   // Beim Zuwenden zum Zuschauer dreht sich die Faust ein Stück mit.
-  arm.userData.hand.rotation.set(0.58 * gruss, 0, 0.16, 'ZXY');
+  arm.userData.hand.rotation.set(0.58 * gruss, 0, seite * 0.16, 'ZXY');
 }
 
 // Wie die Beine pendeln die Oberarme aus dem Gelenk. Ein Handziel vor dem Bauch zog die
@@ -94,19 +119,21 @@ export function laufBild(r, t) {
   const { r: radius, a, tempo, phase, schritt } = laufBahn(q, t);
   const sn = Math.sin(a);
   const cs = Math.cos(a);
-  const schwung = Math.sin(phase);
+  // (seite −1: Er ist gespiegelt, haende. Ein Schwung mit dem anderen Bein und Arm sieht dann im Bild aus wie sonst.)
+  const seite = mikro === adam.armR ? 1 : -1;
+  const schwung = seite * Math.sin(phase);
   const gruss = smoothstep(ENDE - 0.28, ENDE + 0.36, t);
   const stimme = m.speech.current?.voiceKey;
   const spricht = stimme ? stimme === 'adam' : t >= ANTWORT_T && t < TV.nomi && m.game.t < m.game.voiceUntil - 0.6;
-  adam.animate(m.worldT, { wave: gruss, talk: spricht ? 1 : 0 });
-  laufArm(adam.armL, -1, schwung, tempo, gruss, m.worldT);
-  mikroArm(adam.armR, -schwung, tempo, gruss);
+  adam.animate(m.worldT, { wave: gruss, talk: spricht ? 1 : 0, winkt: -seite });
+  laufArm(frei, -seite, seite * schwung, tempo, gruss, m.worldT);
+  mikroArm(mikro, seite, -seite * schwung, tempo, gruss);
   // Die weichen Beine schwingen aus der Hüfte. Beim Abstoß heben sich beide Sohlen, die Kappe wippt mit.
   // Beim Aufsetzen ist die Geschwindigkeit des Fußes relativ zur Hüfte genau das Lauftempo.
   // Erst in der Luft holt das Bein weiter aus.
   const schrittwinkel = (schritt + 0.22 * schwung * schwung) * schwung * tempo;
   const lehne = 0.11 * tempo;
-  adam.body.rotation.set(lehne, -0.07 * schwung * tempo, -0.05 * tempo);
+  adam.body.rotation.set(lehne, -0.07 * schwung * tempo, -0.05 * seite * tempo);
   adam.legL.rotation.x = schrittwinkel - lehne;
   adam.legR.rotation.x = -schrittwinkel - lehne;
   const { root } = adam;
