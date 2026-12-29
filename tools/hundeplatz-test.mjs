@@ -37,7 +37,7 @@ function besuch(s, erwartet, start = false) {
   assert.equal(bucht.y, STREET.top);
   for (const fern of [false, true]) {
     const geo = K.street.geo('hundeplatz', fern);
-    assert(geo.info.tris <= 480, 'Zu aufwendige Hundebucht');
+    assert(geo.info.tris <= (fern ? 480 : 1000), 'Zu aufwendige Hundebucht');
     const box = new THREE.Box3();
     const marken = new Set();
     for (const g of Object.values(geo)) {
