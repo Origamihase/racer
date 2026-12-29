@@ -169,7 +169,7 @@ function naht(sec, prev, next) {
   fertig.add(art);
   const [a, b] = [Math.max(sec.s0, st.a - 12), Math.min(sec.s1, st.b + 12)];
   // auch wenn mitten in der Mündung oder ihrer Ausrundung ein Stück Straße endet, genau an einer Stützstelle oder knapp daneben
-  const grenzen = [st.s + 1, st.s - 1.3, st.a + 1.7, st.b - 1.7, st.cut, ...st.rand.flatMap((m) => [m - 0.003, m, m + 0.003])].filter((g) => g > a + 1 && g < b - 1);
+  const grenzen = [st.s + 1, st.s - 1.3, st.a + 1.7, st.b - 1.7, st.cut, ...st.rand.flatMap((m) => [m - 0.005, m - 0.003, m, m + 0.003, m + 0.005])].filter((g) => g > a + 1 && g < b - 1);
   for (const grenze of [null, ...grenzen]) {
     const kanten = { rechts: new Set(), links: new Set() };
     for (const [von, bis] of grenze === null ? [[a, b]] : [[a, grenze], [grenze, b]]) {
