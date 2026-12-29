@@ -18,7 +18,7 @@ import { greift, greiftZu, hand, redet as redetGerade, reicht, seitJetzt, tutJet
 const { H } = HA;
 const B0 = WIESE.boden;
 /** So hoch fahren sie (m über der Wiese). */
-const OBEN = 24;
+export const OBEN = 24;
 /** Nach so vielen Sekunden setzt der Korb auf, wenn ein Schritt mit einem Plumps beginnt (audio.js ballon 1). */
 const PLUMPS = 0.35;
 /** Mini Adams Plätze auf der Wiese: x, y, z, Blick. */

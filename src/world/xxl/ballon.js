@@ -12,7 +12,8 @@ import { einzelnerRaten } from '../kit/leben.js';
 import { kleide } from '../kit/garderobe.js';
 import { koerper } from '../kit/figur.js';
 import * as HA from '../kit/haltung.js';
-import { clamp, lerp, ohneWurf } from '../../util.js';
+import { clamp, inHuelle, lerp, ohneWurf } from '../../util.js';
+import { umlandRaten } from './umland.js';
 
 const B0 = WIESE.boden;
 /** Die Kiste, auf der Mini Adam im Korb steht (im Rahmen des Korbs: Ursprung in der Mitte seines Bodens). */
@@ -109,9 +110,10 @@ export const WOLKEN = 5;
  * Baut alles in Teilen für die Wiese bei haus (plan.markt.huetten[0]): { group, fahrt – der Ballon (Rahmen des Korbs), stelle({ hoch, x, z,
  * neigt, rollt, schwingt }) – wo er gerade ist, heizt(k) – so stark brennt die Flamme, pilot – { fig, K, imKorb – dann fährt er mit,
  * wo({ x, y, z, ry }), steht() – stellt ihn dorthin, wo der Ballon jetzt ist, spiele(fn) – fn(h, t) stellt die Haltung }, sachen – { Name: Ding, tropfen: […], wolken: […], flaemmchen }, ruhe() – alles wie vor
- * dem Besuch, spielt(an), probe() – einmal alles zeigen, update(t, u des Wagens), dispose }.
+ * dem Besuch, spielt(an), probe() – einmal alles zeigen, umland – was man von oben sieht (umland.js), nur beim Besuch da, update(t, u des Wagens), dispose }.
  */
-export function* ballonRaten(kit, haus) {
+export function* ballonRaten(kit, plan, kalender) {
+  const haus = plan.markt.huetten[0];
   const { core } = kit;
   const look = kleide('mann', 31, 17);
   for (const weg of ['tasche', 'umhaenge', 'rucksack', 'stock', 'schirm', 'telefon', 'gitarre', 'hund', 'rockLang', 'eng', 'schal', 'schuerze', 'brille', 'aermel', 'bauch']) delete look[weg];
@@ -140,14 +142,19 @@ export function* ballonRaten(kit, haus) {
     });
     yield;
   }
-  return ohneWurf(() => bauen(core, haus, look, fig, teil, T, himmel));
+  const umland = yield* inHuelle(ohneWurf, umlandRaten(plan, kalender));
+  return ohneWurf(() => bauen(core, haus, look, fig, teil, T, himmel, umland));
 }
 
-function bauen(core, haus, look, fig, teil, T, himmel) {
+function bauen(core, haus, look, fig, teil, T, himmel, umland) {
   const group = new THREE.Group();
   group.name = 'Der Heißluftballon';
   group.position.set(haus.x, STREET.top, haus.z);
   group.rotation.y = haus.ry;
+  // (das Umland liegt im Rahmen des Orts)
+  group.updateMatrix();
+  umland.group.applyMatrix4(group.matrix.clone().invert());
+  group.add(umland.group);
   const licht = core.F.basic({ vertexColors: true });
 
   // Der Ballon: Korb und Brenner starr, die Hülle schwingt ein wenig um das Gestell
@@ -242,6 +249,7 @@ function bauen(core, haus, look, fig, teil, T, himmel) {
   let spielt = false;
   const ruhe = () => {
     spielt = false;
+    umland.zeige(false);
     for (const o of lose) {
       o.visible = false;
       o.scale.setScalar(1);
@@ -297,15 +305,20 @@ function bauen(core, haus, look, fig, teil, T, himmel) {
   };
   update(0, -1e4);
   return {
-    group, fahrt, stelle, heizt, pilot, sachen, himmel, ruhe, update, core,
-    spielt: (an) => (spielt = an),
+    group, fahrt, stelle, heizt, pilot, sachen, himmel, umland, ruhe, update, core,
+    spielt: (an) => {
+      spielt = an;
+      umland.zeige(an);
+    },
     /** Einmal alles auf einmal (für das Bild im Dunkeln, scenes/erlebnis.js). */
     probe() {
       for (const o of [...lose, flaemmchen, glut, ...flammen]) o.visible = true;
       for (const o of Object.values(himmel)) for (const c of o.children) c.visible = true;
+      umland.zeige(true);
     },
     dispose() {
       licht.dispose();
+      umland.dispose();
     },
   };
 }
