@@ -122,8 +122,8 @@ export const BAUWERK_CHAT = {
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
   ],
   'San Francisco': [
-    'Vier Uhren am Turm! 2022 bei der Massage: „die längsten vier Minuten meines Lebens“ 💆⏰', // DveQdqttqB8 11:21
-    'Ein paar Piers weiter 2022, frisch massiert: „Hallo San Francisco. Ich bin neu geboren.“ 💆', // DveQdqttqB8 12:01 bis 12:05
+    'Vier Uhren am Turm! Vier Minuten Massage am Pier, und Adam war 2022 „völlig entspannt“ 💆⏰', // DveQdqttqB8 11:21 (vier Minuten) und 12:01
+    'Der Turm ist ganz weiß! Adam 2022: „Alles, was ihr hier seht, … ist kein Schnee“ ❄️😂', // DveQdqttqB8 0:05
   ],
   'Santo Domingo Este': [
     'Ein Leuchtturm für Kolumbus! In Stavanger hieß 2023 ein Bus Columbus, und der fuhr von allein 🚌', // XRwjv__9TuI 1:57:14 bis 1:57:37

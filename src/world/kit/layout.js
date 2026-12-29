@@ -1643,7 +1643,9 @@ export function* planOrt(place, opts = {}) {
     const gc = Math.min(Math.max(Math.round(u - 1.9 * (deep + (info.mitte ?? info.d / 2) - 6)), 44), len - 40);
     let gu = null;
     // (die feineren Schritte braucht nur ein Dorf: Dort sind 48 m neben Platz und Ortsende knapp)
-    for (const du of [0, 30, -30, 60, -60, 15, -15, 45, -45, 75, -75, 90, -90]) {
+    // (und einen Turm, der alles überragt, sieht man auch weiter vorn und hinten: Vor dem Berliner Fernsehturm liegen der Platz und die
+    // Lücke des Brandenburger Tors)
+    for (const du of [0, 30, -30, 60, -60, 15, -15, 45, -45, 75, -75, 90, -90, ...(tall ? [-105, 105, -120, 120, -135, 135, -150, 150, -165, 165, -180] : [])]) {
       if (free(-1, gc + du - half, gc + du + half) && gc + du - half > 20 && gc + du + half < len - 16) {
         gu = gc + du;
         break;
