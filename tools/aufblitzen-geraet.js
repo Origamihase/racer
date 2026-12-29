@@ -430,6 +430,9 @@
     };
     B.nochmal = () => {
       const alt = R.render;
+      // (es ist dasselbe Bild: Neue Netze weit voraus kommen erst mit dem nächsten des Spiels, siehe fernnetze.js)
+      const { netze } = M.welt.raten;
+      netze.bild = () => {};
       R.render = function (...a) {
         alt.apply(R, a);
         const z = R.getRenderTarget();
@@ -437,7 +440,7 @@
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, punkt);
         R.setRenderTarget(z);
       };
-      try { M.redraw(); } finally { R.render = alt; }
+      try { M.redraw(); } finally { R.render = alt; delete netze.bild; }
     };
     const paar = (k) => {
       kleiner(bild.texture, felder, feld, 1, 1);
