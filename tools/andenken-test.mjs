@@ -120,7 +120,7 @@ for (const datei of readdirSync(kit).filter((d) => d.startsWith('ortsstuecke')))
     const texte = [...stueck.matchAll(/(?:pinselzahl|ziffern)\(\w+, '([^']+)'/g)].map((m) => m[1]);
     if (!texte.some((t) => /\d/.test(t))) continue;
     zahlen++;
-    if (!texte.some((t) => /[€$:]|zł|ct|km|^[gs]$/.test(t)) && !OHNE_EINHEIT[name] && !VON_HAND[name]) fehler.push(name + ': Zahl ohne Einheit: ' + texte.join(' '));
+    if (!texte.some((t) => /[€$:%]|zł|ct|[kc]m| s$|^[gs]$/.test(t)) && !OHNE_EINHEIT[name] && !VON_HAND[name]) fehler.push(name + ': Zahl ohne Einheit: ' + texte.join(' '));
   }
 }
 assert(zahlen >= 12, 'Zahlen an den Stücken: ' + zahlen);

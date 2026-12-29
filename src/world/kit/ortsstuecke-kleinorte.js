@@ -20,7 +20,7 @@ const stab = { seg: 5, caps: true };
 const schein = { flat: true, k: 0.82 };
 
 /** Knopfaugen mit Lichtpunkt bei [±x, y, z]. */
-function augen({ F, lod }, x, y, z, r) {
+export function augen({ F, lod }, x, y, z, r) {
   for (const s of [-1, 1]) {
     F.ball(s * x, y, z, r, tinte, { ...klein, sy: 1.15, sz: 0.6 });
     if (!lod) F.ball(s * x - r * 0.3, y + r * 0.42, z + r * 0.48, r * 0.32, weiss, klein);
@@ -28,10 +28,10 @@ function augen({ F, lod }, x, y, z, r) {
 }
 
 /** Kleine Kugel mit genau so vielen Teilen, wie angegeben (für Mengen: Mais, Popcorn). */
-const korn = (F, x, y, z, r, farbe, o) => F.ball(x, y, z, r, farbe, { ws: 4, hs: 3, fest: true, ...o });
+export const korn = (F, x, y, z, r, farbe, o) => F.ball(x, y, z, r, farbe, { ws: 4, hs: 3, fest: true, ...o });
 
 /** Rohr wie in feinbau.js. Von weitem reichen dünnen Rohren gerade dreieckige Stäbe durch höchstens vier Punkte. */
-function rohr(F, punkte, r, farbe, seg, teile) {
+export function rohr(F, punkte, r, farbe, seg, teile) {
   const dick = typeof r === 'function' ? r(0) : r;
   if (F.fein || dick > 0.03) return void rohrFein(F, punkte, r, farbe, F.fein ? seg : 5, teile);
   const n = Math.min(3, punkte.length - 1);
@@ -40,7 +40,7 @@ function rohr(F, punkte, r, farbe, seg, teile) {
 }
 
 /** Von weitem sieht niemand die kleinen Rundungen: Kugeln bekommen so viele Teile, wie ihre Größe braucht, schmale Kästen scharfe Kanten. */
-const leicht = (bau) => (b, lod) => {
+export const leicht = (bau) => (b, lod) => {
   if (!b.lod) return bau(b, lod);
   const { F, L } = b;
   const { ball, rbox } = F;
