@@ -10,7 +10,7 @@
 // Hier bekommt jedes solche Netz Quader um seine Dreiecke, in Scheiben von höchstens SCHEIBE Metern längs der Straße. Um das,
 // was beim Biegen der Welt aus einem Quader wird, liegt eine sichere Hüllkugel (curve.js curveBound, wie bei den Reihen in
 // rowcull.js). Gezeichnet wird ein Netz, wenn die Kamera wenigstens eine davon sehen kann. Am Bild ändert sich nichts:
-// tools/blickfeld-test.mjs prüft die Hüllen, tools/blickfeld-probe.mjs das Bild Punkt für Punkt.
+// tools/blickfeld-test.mjs prüft die Hüllen, die Rundfahrt der Welt-Probe (--facecam, Prüfung 11) das Bild Punkt für Punkt.
 //
 // Zwei Dinge bleiben genau, wie sie waren:
 // 1. Die Schattenkarte der Sonne (nah). Ihr Inhalt bestimmt auf dem Laptop des Eigentümers, wie lange der Treiber für sie
