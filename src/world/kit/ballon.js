@@ -125,7 +125,11 @@ export function brenner(b) {
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       const p = [0, 0.35, 0.7, 1].map((k) => [sx * (hw + (gw - hw) * k * k), h + (g - h) * k, sz * (hd + (gd - hd) * k * k)]);
-      for (let i = 0; i < 3; i++) F.rod(p[i], p[i + 1], 0.03, C.leder, { seg: near ? 10 : 4 });
+      for (let i = 0; i < 3; i++) {
+        F.rod(p[i], p[i + 1], 0.03, C.leder, { seg: near ? 10 : 4 });
+        // (eine Kugel im Knick, sonst klafft er außen)
+        if (near && i) F.ball(...p[i], 0.03, C.leder, { ws: 10, hs: 8 });
+      }
       if (near) F.ball(...p[3], 0.045, C.metall, { ws: 12, hs: 8 });
       // Seile: je zwei von jeder Ecke zum Mund
       for (const q of [-0.35, 0.35]) {
@@ -228,7 +232,6 @@ const HIMMEL = {
     for (const s of [-1, 1]) for (let i = 0; i < 12; i++) {
       const p = (k) => { const a = -2.25 + (4.5 * k) / 12; return [s * (4 + 1.3 * Math.cos(a)), 0.1 + 1.45 * Math.sin(a), 0]; };
       T.rod(p(i), p(i + 1), 0.2, f(C.tuerkis), { seg: 10, caps: true });
-      // (eine Kugel im Knick, sonst klafft er außen)
       if (i) T.ball(...p(i), 0.2, f(C.tuerkis), { ws: 10, hs: 8 });
     }
     T.rod([1.9, 2.6, 0.6], [3.3, 5.2, 1.0], 0.13, f(C.metall), { seg: 8, caps: true });

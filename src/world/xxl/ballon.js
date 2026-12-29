@@ -36,7 +36,10 @@ function tasche({ F }, farbe, band) {
       const a = (i / 8) * Math.PI;
       return [-0.13 * Math.cos(a), h - 0.03 + 0.13 * Math.sin(a), s * (0.075 - 0.03 * Math.sin(a))];
     });
-    for (let i = 0; i < 8; i++) F.rod(p[i], p[i + 1], 0.011, band, { seg: 7, caps: true });
+    for (let i = 0; i < 8; i++) {
+      F.rod(p[i], p[i + 1], 0.011, band, { seg: 7, caps: true });
+      if (i) F.ball(...p[i], 0.011, band, { ws: 7, hs: 5 });
+    }
   }
 }
 const SACHEN = {

@@ -35,7 +35,7 @@ const { ERLEBNIS_BAU } = await import('../src/world/xxl/erlebnisse.js');
 const { KASSE } = await import('../src/world/kit/kasse.js');
 const { BAD } = await import('../src/world/kit/baellebad.js');
 const { BALLEN, RING } = await import('../src/world/kit/bullenring.js');
-const { KORB, WIESE, himmelsBallon } = await import('../src/world/kit/ballon.js');
+const { KORB, WIESE, brenner, himmelsBallon } = await import('../src/world/kit/ballon.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { KISTE } = await import('../src/world/xxl/ballon.js');
 const { ZETTEL } = await import('../src/data-erlebnis-kekse.js');
@@ -654,7 +654,44 @@ function doseGanz(nacht) {
     ok(Math.abs(x) < wand - 0.1, `${was}: Ein Henkel endet ${(Math.abs(x) - wand).toFixed(2)} m neben der Wand`);
   }
 }
-if (NEUE.some(([key]) => key === 'ballon')) for (const nacht of [false, true]) doseGanz(nacht);
+/**
+ * Stangen aus mehreren geraden Stücken klaffen außen am Knick, dort sieht man hindurch (im Bild vom 29.12.2026 an den Stangen des Korbs). In
+ * jedem Knick über 3° zwischen zwei Stücken, die dicker als 2 cm sind, steckt deshalb eine Kugel, mindestens so dick wie sie.
+ */
+function knickeZu(was, baue) {
+  const b = new Bau({ fade: 1, low: 1 });
+  const wo = (p) => new THREE.Vector3(...p).applyMatrix4(b.m);
+  const staebe = [];
+  const kugeln = [];
+  for (const T of [b.F, b.L]) {
+    const { rod, ball } = T;
+    T.rod = (p, q, r, ...a) => {
+      staebe.push([wo(p), wo(q), r]);
+      return rod.call(T, p, q, r, ...a);
+    };
+    T.ball = (x, y, z, r, ...a) => {
+      kugeln.push([wo([x, y, z]), r]);
+      return ball.call(T, x, y, z, r, ...a);
+    };
+  }
+  baue(b);
+  let knicke = 0;
+  let offen = 0;
+  for (const [i, [p, q, r]] of staebe.entries()) {
+    for (const [p2, q2, r2] of staebe.slice(i + 1)) {
+      if (r !== r2 || r < 0.01 || q.distanceTo(p2) > 1e-6) continue;
+      if (q.clone().sub(p).angleTo(q2.clone().sub(p2)) < 0.05) continue;
+      knicke++;
+      if (!kugeln.some(([o, rk]) => rk >= r - 1e-6 && o.distanceTo(q) < 1e-6)) offen++;
+    }
+  }
+  ok(knicke > 0 && !offen, `${was}: ${offen} von ${knicke} Knicken klaffen`);
+}
+if (NEUE.some(([key]) => key === 'ballon')) {
+  for (const nacht of [false, true]) doseGanz(nacht);
+  knickeZu('Gestell des Korbs', brenner);
+  for (const n of ['dose', 'schrauber']) knickeZu(`Am Himmel: ${n}`, himmelsBallon(n, false));
+}
 
 /**
  * In Warstein fährt der Ballon wirklich: Oben ist er über den Dächern, am Boden steht er auf der Wiese. Mini Adam steht dabei auf der Kiste und
