@@ -336,7 +336,7 @@ function luxemburg(b) {
   // Wasser aus dem Trichter des Bläsers, dazu zwei Strahlen am Sockel
   const p = [-0.42 + sin(-1.45) * 1.0 + cos(-1.45) * 0.2, y1 + 1.31, 0.02 + cos(-1.45) * 1.0 - sin(-1.45) * 0.2];
   bogen(b, [p[0] - 0.03, p[1], p[2]], [-0.75, 0.1, 0.1], wy, 0.04);
-  for (const a of [0.52, 2.62, 4.71]) spout(b, a, 1.5, 0.66, wy, { len: 0.2, v: 0.95, vy: 0.9, pipe: 0.03 });
+  for (const a of [0.52, 4.71]) spout(b, a, 1.5, 0.66, wy, { len: 0.2, v: 0.95, vy: 0.9, pipe: 0.03 });
   return [wy, 4.2];
 }
 

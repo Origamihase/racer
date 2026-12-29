@@ -369,7 +369,8 @@ function montpellier(b, pass, rnd) {
     kreis(b.lod ? 5 : 10, 1.45, (x, z, a, i) => brocken(b, x * (1 - 0.13 * (i % 3)), 1.02 + 0.36 * (i % 3), z * (1 - 0.13 * (i % 3)), 0.33 + 0.05 * (i % 2), moos, { k: 0.92 + 0.08 * (i % 3), sy: 0.8 }), 0.5);
   });
   F.lathe(0, 2.26, 0, [[0.66, 0], [0.66, 0.1], [0.54, 0.16], [0.54, 0.42], [0.63, 0.48], [0.63, 0.56]], PAL.chalk, { seg: 18, ks: [0.86, 0.95, 0.95, 1, 1.02, 1.05] });
-  kreis(3, 0.27, (x, z, a) => figureAt(b, x, 2.82, z, a, 1.72));
+  // (eine vorn, zwei dahinter: So sieht man von der Straße alle drei)
+  kreis(3, 0.3, (x, z, a) => figureAt(b, x, 2.82, z, a, 1.72), PI / 5);
   kreis(3, 1.12, (x, z, a) => figur(b, 'kind', x, 1.86, z, a, 0.62, 'stein'), PI / 3);
   kreis(3, 1.12, (x, z, a) => bogen(b, [sin(a) * 1.7, 1.45, cos(a) * 1.7], [sin(a) * 1.0, 0.5, cos(a) * 1.0], wy, 0.036), 0);
   kreis(8, 2.62, (x, z, a) => duese(b, x, z, wy, 0.42, rnd, 0.032), PI / 8);
@@ -561,26 +562,26 @@ function schlankerPoseidon(b, y0, h) {
 // Poseidon am Götaplatsen: sehr schlanke dunkle Bronze, das runde Becken außen ganz mit gefaltetem Bronzerelief.
 function goeteborg(b) {
   const { F } = b;
-  stufen(b, 0, [6.9, 6.25], 0.13);
-  const wy = 1.18;
+  stufen(b, 0, [6.9, 6.25], 0.07);
+  const wy = 0.83;
   const r = 5.35;
-  F.lathe(0, 0.35, 0, [[r, 0], [r, 0.95], [r - 0.36, 0.95], [r - 0.36, 0.5]], STONE, { seg: b.lod ? 24 : 60, top: false, ks: [0.8, 1, 1.04, 0.8] });
-  F.cyl(0, 0.35, 0, r - 0.3, r - 0.3, 0.55, STONE, { seg: b.lod ? 24 : 60, k: 0.7 });
+  F.lathe(0, 0.23, 0, [[r, 0], [r, 0.72], [r - 0.36, 0.72], [r - 0.36, 0.35]], STONE, { seg: b.lod ? 24 : 60, top: false, ks: [0.8, 1, 1.04, 0.8] });
+  F.cyl(0, 0.23, 0, r - 0.3, r - 0.3, 0.4, STONE, { seg: b.lod ? 24 : 60, k: 0.7 });
   b.W.pool(0, wy, 0, r - 0.37, SURF, { seg: b.lod ? 24 : 60, hit: 3.4 });
   erz(b, 'dunkel', () => {
-    F.lathe(0, 0.4, 0, [[r + 0.02, 0], [r + 0.05, 0.86]], grau(140), { seg: b.lod ? 24 : 60, top: false });
-    F.lathe(0, 1.26, 0, [[r + 0.02, 0], [r + 0.12, 0.03], [r + 0.12, 0.1], [r - 0.1, 0.12], [r - 0.1, 0.02]], grau(185), { seg: b.lod ? 24 : 60, top: false });
-    kreis(b.lod ? 30 : 66, r + 0.05, (x, z, a, i) => F.rod([x, 0.4, z], [x * 1.004, 1.27, z * 1.004], 0.105, grau(150 + 25 * (i % 3)), { r1: 0.075 + 0.02 * (i % 2), seg: 5, caps: false }));
-    if (!b.lod) kreis(11, r + 0.14, (x, z, a, i) => b.at(x, 0, z, a, () => relief(b, 0.56, 1.15, 0.52, grau(205), i)), 0.1);
-    F.lathe(0, 0.8, 0, [[0.95, 0], [0.88, 0.5], [0.72, 0.68], [0.72, 0.78]], grau(150), { seg: 16 });
+    F.lathe(0, 0.27, 0, [[r + 0.02, 0], [r + 0.05, 0.64]], grau(140), { seg: b.lod ? 24 : 60, top: false });
+    F.lathe(0, 0.91, 0, [[r + 0.02, 0], [r + 0.12, 0.03], [r + 0.12, 0.1], [r - 0.1, 0.12], [r - 0.1, 0.02]], grau(185), { seg: b.lod ? 24 : 60, top: false });
+    kreis(b.lod ? 30 : 66, r + 0.05, (x, z, a, i) => F.rod([x, 0.27, z], [x * 1.004, 0.92, z * 1.004], 0.105, grau(150 + 25 * (i % 3)), { r1: 0.075 + 0.02 * (i % 2), seg: 5, caps: true }));
+    if (!b.lod) kreis(11, r + 0.14, (x, z, a, i) => b.at(x, 0, z, a, () => relief(b, 0.38, 1.15, 0.42, grau(205), i)), 0.1);
+    F.lathe(0, 0.45, 0, [[0.95, 0], [0.88, 0.5], [0.72, 0.68], [0.72, 0.78]], grau(150), { seg: 16 });
     kreis(6, 4.55, (x, z, a, i) => {
-      F.lathe(x, 0.9, z, [[0.42, 0], [0.34, 0.36], [0.28, 0.42]], grau(150), { seg: 9 });
-      placeFigure(b, i % 2 ? 'delphin' : 'meerfrau', x, 1.31, z, a + PI, i % 2 ? 0.75 : 1.05);
-      bogen(b, [x * 0.94, 1.95, z * 0.94], [-sin(a) * 1.75, 1.6, -cos(a) * 1.75], wy, 0.036);
+      F.lathe(x, 0.55, z, [[0.42, 0], [0.34, 0.36], [0.28, 0.42]], grau(150), { seg: 9 });
+      placeFigure(b, i % 2 ? 'delphin' : 'meerfrau', x, 0.96, z, a + PI, i % 2 ? 0.75 : 1.05);
+      bogen(b, [x * 0.94, 1.6, z * 0.94], [-sin(a) * 1.75, 1.6, -cos(a) * 1.75], wy, 0.036);
     }, PI / 6);
-    schlankerPoseidon(b, 1.56, 5.7);
+    schlankerPoseidon(b, 1.21, 5.7);
   });
-  return [wy, 7.1];
+  return [wy, 6.75];
 }
 
 // Elisabethenbrunnen: roter Rundtempel mit grauem Dach und heller Hygieia, davor im Halbrund der Hof mit der Quelle.

@@ -357,8 +357,6 @@ function essen(b) {
     const T = (vy + Math.sqrt(vy * vy + 2 * 9.81 * (0.62 - ziel))) / 9.81 || 0.4;
     bogen(b, [x * s, 0.64, z * s], [-x * (s - 0.16) / T, vy, -z * (s - 0.16) / T], ziel, 0.05);
   }, PI / 4);
-  // von der Kuppel läuft es rundum herab
-  kreis(8, 0.8, (x, z, a) => bogen(b, [x * 0.92, y0 + r * 0.6, z * 0.92], [sin(a) * 0.75, 0.1, cos(a) * 0.75], wy, 0.03));
   return [wy, 1.05];
 }
 
@@ -475,7 +473,7 @@ function trier(b) {
     F.lathe(0, 2.06, 0, [[0.42, 0], [0.36, 0.1], [0.34, 1.15], [0.44, 1.25]], weiss, { seg: b.lod ? 10 : 20, ks: [0.9, 1, 1, 1.05] });
     kreis(4, 0.4, (x, z, a) => {
       // Fruchtgehänge zwischen den Tugenden
-      for (let j = 0; j < 3; j++) F.ball(x, 2.95 - j * 0.13, z, 0.1 - j * 0.015, [PAL.red, PAL.gold, CITY.leaf][j], { ws: 7, hs: 5, laub: false });
+      for (let j = 0; j < 3; j++) F.ball(x, 2.95 - j * 0.13, z, 0.1 - j * 0.015, [PAL.gold, PAL.red, PAL.gold][j], { ws: 7, hs: 5, laub: false });
       F.ball(x, 3.1, z, 0.09, PAL.steel, { ws: 8, hs: 5 });
     }, PI / 4);
   });

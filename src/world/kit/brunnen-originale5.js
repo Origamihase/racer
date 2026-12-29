@@ -133,10 +133,10 @@ function arles(b) {
     liegeloewe(b, sin(a) * 1.12, 2.92, cos(a) * 1.12, a, 0.86);
   }
   roh(b, () => {
-    F.frust(0, 3.38, 0, 1.0, 1.0, 0.46, 0.46, 5.3, PAL.granite);
-    F.frust(0, 8.68, 0, 0.46, 0.46, 0.03, 0.03, 0.36, PAL.granite, { k: 1.06 });
+    F.frust(0, 3.38, 0, 0.94, 0.94, 0.46, 0.46, 3.0, PAL.granite);
+    F.frust(0, 6.38, 0, 0.46, 0.46, 0.03, 0.03, 0.36, PAL.granite, { k: 1.06 });
   });
-  return [wy, 9.0];
+  return [wy, 6.74];
 }
 
 // Lullusbrunnen: Achteck aus Sandstein mit breitem Fuß, achteckiger Pfeiler mit dunklen Löwenköpfen, ein Kranz roter
@@ -381,7 +381,7 @@ function erlangen(b, pass, rnd) {
 function graz(b) {
   const { F } = b;
   F.lathe(0, 0, 0, [[7.2, 0.09], [7.2, 0.24], [7.15, 0.27], [0.02, 0.28]], STONE, { seg: 16, facet: true, a0: PI / 16, a1: PI / 16 + TAU, top: false, ks: [0.62, 0.74, 0.86, 0.84] });
-  const y1 = 1.5;
+  const y1 = 1.26;
   F.lathe(0, 0, 0, [[4.72, 0.27], [4.72, 0.45], [4.6, 0.5], [4.6, y1 - 0.16], [4.76, y1 - 0.1], [4.76, y1], [0.02, y1 + 0.01]], STONE, { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU, top: false, ks: [0.82, 0.92, 0.96, 1, 1.03, 1.06, 0.98] });
   const wy = 0.72;
   const schwarz = PAL.darkMetal;
@@ -416,7 +416,7 @@ function graz(b) {
     });
     // Treppe über die Ecke der Terrasse
     b.at(0, 0, 0, i * PI / 2 + PI / 4, () => {
-      for (let j = 0; j < 6; j++) F.box(0, 0.27, 4.4 + (5 - j) * 0.24, 2.5, 0.205 * (j + 1), 0.25, STONE, { k: 0.94 + 0.05 * (j % 2) });
+      for (let j = 0; j < 6; j++) F.box(0, 0.27, 4.4 + (5 - j) * 0.24, 2.5, 0.165 * (j + 1), 0.25, STONE, { k: 0.94 + 0.05 * (j % 2) });
       for (const k of paar) {
         F.box(k * 1.42, 0.27, 4.85, 0.34, 1.02, 1.5, STONE, { k: 1.02 });
         F.box(k * 1.42, 0.27, 5.72, 0.44, 0.78, 0.36, STONE, { k: 0.95 });
@@ -437,6 +437,7 @@ function graz(b) {
   for (let i = 0; i < 4; i++) {
     const a = PI / 4 + i * PI / 2;
     erz(b, 'dunkel', () => {
+      F.cyl(sin(a) * 1.1, y1 + 0.8, cos(a) * 1.1, 0.34, 0.34, 0.08, grau(120), { seg: 10, bottom: true });
       steinfigur(b, sin(a) * 1.1, y1 + 0.86, cos(a) * 1.1, a, 1.32, i, grau(190));
       b.at(0, 0, 0, i * PI / 2, () => F.box(0, y1 + 1.06, 0.745, 0.8, 1.0, 0.05, grau(110), { bottom: true }));
     });
