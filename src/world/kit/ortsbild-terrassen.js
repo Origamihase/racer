@@ -1,15 +1,17 @@
-// Terrassen, vor denen in echt der Brunnen steht, den das Spiel schon hat: die Bethesda Terrace im Central Park.
+// Terrassen, vor denen in echt der Brunnen steht, den das Spiel schon hat: die Bethesda Terrace im Central Park und der Hügel mit
+// dem Monolithen im Vigelandpark in Oslo.
 // Quellen, Fotos und was vereinfacht ist, stehen Teil für Teil in plan/ORTE.md.
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { FASSADE, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { bauwerk, quader } from './ortsbild-bau.js';
 import { arch } from './haus-bau.js';
-import { outward } from './wahrzeichen-formen.js';
+import { loft, outward } from './wahrzeichen-formen.js';
 import { bogenrand } from './ortsbild-plaetze.js';
 import { loch } from './ortsbild-grossstadt.js';
 
 const viertel = Math.PI / 2;
+const TAU = Math.PI * 2;
 const stein = mix(mix(STEIN.sandstein, STEIN.bruch, 0.72), STEIN.kalk, 0.12);
 const BETHESDA = {
   stein, hell: mix(stein, STEIN.kalk, 0.35), dunkel: mix(stein, P.ink, 0.35), stufe: mix(STEIN.feldstein, STEIN.kalk, 0.35), tief: mix(stein, P.ink, 0.75),
@@ -171,3 +173,162 @@ export const bethesdaTerrace = quader(bauwerk(46, 17, 9.4, b => {
     pfosten(b, k * 22.4, 0, -11.8, 1, 6.9, BETHESDA, false);
   }
 }), BETHESDA.hell, BETHESDA.stufe);
+
+const korn = mix(STEIN.granit, FASSADE.kiesel, 0.55);
+const OSLO = { granit: korn, hell: mix(korn, FASSADE.weiss, 0.35), stufe: mix(STEIN.granit, FASSADE.kiesel, 0.25), schatten: mix(korn, P.ink, 0.26), platte: mix(STEIN.granit, FASSADE.kiesel, 0.45), eisen: mix(FASSADE.stahl, P.ink, 0.55), lampe: P.ink };
+
+/** Länglicher runder Körper von p nach q, in der Mitte r dick. fein: mit mehr Ecken. */
+function rundung(b, p, q, r, farbe, fein) {
+  const [dx, dy, dz] = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+  const l = Math.hypot(dx, dy, dz);
+  // erst um die Hochachse in die Richtung drehen, dann kippen
+  b.xf([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], [0, Math.atan2(dx, dz), 0], 1, () => b.xf([0, 0, 0], [Math.acos(Math.max(-1, Math.min(1, dy / l))), 0, 0], 1, () => b.F.ball(0, 0, 0, r, farbe, { ws: fein && !b.lod ? 6 : 5, hs: fein && !b.lod ? 4 : 3, sy: (l / 2 + r * 0.6) / r })));
+}
+
+/** Sitzende Figur aus Granit: Rumpf, Kopf und angezogene Beine. vor: wie weit sie sich nach vorn beugt. */
+function sitzender(b, x, y, z, h, vor, farbe) {
+  const { F, lod } = b;
+  rundung(b, [x, y + h * 0.16, z - h * 0.12], [x, y + h * 0.62, z + h * vor * 0.5], h * 0.23, farbe, true);
+  F.ball(x, y + h * 0.86, z + h * vor, h * 0.15, farbe, { ws: 5, hs: 3 });
+  if (lod) return;
+  for (const k of [-1, 1]) {
+    const knie = [x + k * h * 0.13, y + h * 0.46, z + h * 0.34];
+    rundung(b, [x + k * h * 0.1, y + h * 0.14, z], knie, h * 0.11, farbe);
+    F.rod(knie, [x + k * h * 0.12, y, z + h * 0.42], h * 0.08, farbe, { seg: 4 });
+  }
+}
+
+// Oslo, der Hügel mit dem Monolithen über dem großen Brunnen im Vigelandpark: runde Stufen, darauf in Strahlen die Gruppen aus
+// Granit, oben die Säule aus vielen Menschen. Davor die Brüstung und das Tor aus Eisen. Die Säule ist so hoch wie in echt, der Hügel schmaler und hinten abgeschnitten.
+export const monolithOslo = bauwerk(46, 17, 20.1, b => {
+  const { F, G, lod } = b;
+  const { granit, hell, stufe, schatten, platte, eisen, lampe } = OSLO;
+  const [zm, hinten] = [-10.5, -16.7];
+  const [r0, tritt, steigung, zahl] = [8.7, lod ? 1.2 : 0.4, lod ? 0.66 : 0.22, lod ? 4 : 12];
+
+  // Platten rundum, vorn dunkle Felder
+  F.box(0, 0, hinten / 2, 45.8, 0.1, -hinten, platte, { skip: 'b' });
+  if (!lod) for (const x of [15.2, 20.1]) for (const k of [-1, 1]) for (const z of [-3, -14.2]) {
+    F.box(k * x, 0.1, z, 3, 0.012, 1.5, schatten, { skip: 'b' });
+    F.box(k * x, 0.112, z, 2.6, 0.012, 1.1, stufe, { skip: 'b' });
+  }
+
+  // Runde Stufen, hinten an der Grenze des Platzes gerade abgeschnitten
+  const n = lod ? 20 : 40;
+  const quer = 1.55; // der Hügel ist breiter als tief
+  for (let i = 0; i < zahl; i++) {
+    const r = r0 - i * tritt;
+    const kreis = Array.from({ length: n }, (_, j) => [Math.sin((j / n) * TAU) * r * quer, Math.max(hinten - zm, Math.cos((j / n) * TAU) * r)]);
+    b.at(0, 0, zm, 0, () => b.xf([0, 0, 0], [-viertel, 0, 0], 1, () => F.extrude(outward(kreis.map(([x, z]) => [x, -z])), 0.1 + i * steigung, 0.1 + (i + 1) * steigung, stufe, { caps: 'f' })));
+  }
+  const oben = 0.1 + zahl * steigung;
+  const hoehe = r => 0.1 + steigung * Math.max(0, Math.min(zahl, Math.floor((r0 - r) / tritt) + 1));
+
+  // In zwölf Strahlen je drei Gruppen auf Sockeln, hinten bleiben die weg, die außerhalb lägen
+  let nr = 0;
+  for (let k = 0; k < 12; k++) {
+    const a = ((k + 0.5) / 12) * TAU;
+    for (const [ring, r] of [8.3, 6.5, 4.7].entries()) {
+      const z = zm + Math.cos(a) * r;
+      nr++;
+      if (z - 1 < hinten) continue;
+      b.at(Math.sin(a) * r * quer, 0, z, Math.atan2(Math.sin(a), Math.cos(a) * quer), () => {
+        const [y0, y1] = [hoehe(r + 0.8) - 0.05, 1.05 + ring * 0.84];
+        F.box(0, y0, 0, 1.24, y1 - y0, 1.24, hell, { skip: 'b' });
+        const art = (nr * 7) % 4;
+        const h = 1.5;
+        if (art === 0) sitzender(b, 0, y1, -0.08, h * 1.05, 0.22, granit);
+        else if (art === 1) for (const s of [-1, 1]) b.at(s * 0.3, y1, 0, -s * 0.5, () => sitzender(b, 0, 0, -0.1, h, 0.12, granit));
+        else if (art === 2) {
+          sitzender(b, -0.24, y1, 0, h, 0.3, granit);
+          if (!lod) b.at(0.36, y1, -0.1, 2.4, () => sitzender(b, 0, 0, 0, h * 0.86, 0.1, granit));
+        } else for (const s of lod ? [0] : [-1, 1]) b.at(s * 0.36, y1, s ? 0.12 : -0.16, s * 0.9, () => sitzender(b, 0, 0, 0, h * (s < 0 ? 0.76 : 1.08), 0.16, granit));
+      });
+    }
+  }
+
+  // Der Monolith: Sockel, Kern und rundherum ineinander verschlungene Körper, unten liegend, oben aufsteigend
+  F.box(0, oben, zm, 3, 0.22, 3, hell, { skip: 'b' });
+  F.box(0, oben + 0.22, zm, 2.5, 3, 2.5, hell, { skip: 'b' });
+  const fuss = oben + 3.22;
+  const hoch = 14.1;
+  const radius = v => 1.06 - 0.2 * v;
+// der Kern ist selbst schon gewellt, damit zwischen den Körpern keine glatte Säule hervorschaut
+  const [eck, ringe] = lod ? [7, 5] : [15, 40];
+  const welle = (a, y) => 0.8 + 0.2 * Math.abs(Math.sin(a * 2.5 + y * 1.9 + 1.5 * Math.sin(y * 1.3 + a)));
+  loft(F, Array.from({ length: ringe + 1 }, (_, j) => {
+    const y = ((hoch - 0.3) * j) / ringe;
+    return [Array.from({ length: eck }, (__, i) => { const a = ((i + (j % 2) * 0.5) / eck) * TAU; const r = radius(j / ringe) * (lod ? 0.92 : welle(a, y)); return [Math.sin(a) * r, zm + Math.cos(a) * r]; }), fuss + y];
+  }), schatten, { top: true });
+  const leiber = lod ? 34 : 118;
+  for (let i = 0; i < leiber; i++) {
+    const v = (i + 0.5) / leiber;
+    const a = i * 2.39996;
+    if (Math.cos(a) < -0.45) continue; // (die Rückseite sieht niemand)
+    const r = radius(v) * 0.94;
+    // wie steil der Körper liegt: unten fast waagrecht, oben fast senkrecht, dazwischen wechselnd
+    const steil = 0.25 + 0.85 * v + 0.35 * Math.sin(i * 1.7);
+    const l = lod ? 1.5 : 1.15;
+    const s = i % 2 ? 1 : -1;
+    const punkt = (t, tiefe) => { const w = a + (s * t * Math.cos(steil) * l) / r; return [Math.sin(w) * (r + tiefe), fuss + Math.min(hoch - 0.3, Math.max(0.22, v * (hoch - 0.7) + 0.2 + t * Math.sin(steil) * l)), zm + Math.cos(w) * (r + tiefe)]; };
+    rundung(b, punkt(-0.32, 0), punkt(0.3, 0.02), lod ? 0.36 : 0.3, granit, true);
+    if (lod) continue;
+    F.ball(...punkt(0.62, 0.08), 0.16, granit, { ws: 5, hs: 3 });
+    const knie = punkt(-0.72, 0.12);
+    rundung(b, punkt(-0.34, 0), knie, 0.17, granit);
+    if (i % 2) rundung(b, punkt(0.3, 0.12), punkt(0.86, 0.02), 0.11, granit);
+    else rundung(b, knie, punkt(-0.98, -0.02), 0.12, granit);
+  }
+  // ganz oben recken sich Köpfe in den Himmel
+  for (let i = 0; i < (lod ? 4 : 7); i++) {
+    const a = (i / (lod ? 4 : 7)) * TAU;
+    const p = [Math.sin(a) * 0.5, fuss + hoch - 0.75, zm + Math.cos(a) * 0.5];
+    rundung(b, p, [p[0] * 1.05, fuss + hoch - 0.25 + 0.16 * (i % 2), zm + (p[2] - zm) * 1.05], 0.2, granit);
+    if (!lod) F.ball(p[0], fuss + hoch - 0.06 + 0.16 * (i % 2), p[2], 0.15, granit, { ws: 5, hs: 3 });
+  }
+
+  // Brüstung an der Straße mit Pfosten und Laternen, in der Mitte das Tor
+  const stab = (x0, x1, z) => {
+    const [m, w] = [(x0 + x1) / 2, x1 - x0];
+    F.box(m, 0.1, z, w, 0.3, 0.46, hell, { skip: 'b' });
+    F.box(m, 0.98, z, w, 0.16, 0.42, hell, { bottom: true });
+    if (lod) return void F.box(m, 0.4, z, w, 0.58, 0.14, mix(granit, schatten, 0.5), { skip: 'tb' });
+    const k = Math.round(w / 0.42);
+    for (let i = 0; i < k; i++) F.box(x0 + ((i + 0.5) * w) / k, 0.4, z, 0.19, 0.58, 0.24, granit, { skip: 'tb' });
+  };
+  const pfeiler = (x, z, h, licht) => {
+    F.box(x, 0.1, z, 0.6, h, 0.6, hell, { skip: 'b' });
+    F.box(x, 0.1 + h, z, 0.7, 0.12, 0.7, hell, { bottom: true });
+    if (!licht) return;
+    G.box(x, 0.22 + h, z, 0.42, 0.34, 0.42, FASSADE.licht, { skip: 'b', licht: true });
+    F.box(x, 0.56 + h, z, 0.52, 0.1, 0.52, lampe, { bottom: true });
+  };
+  const vorn = -0.75;
+  for (const k of [-1, 1]) {
+    const feld = [2.6, 7.6, 12.6, 17.6, 22.5];
+    for (let i = 0; i < 4; i++) stab(Math.min(k * (feld[i] + 0.3), k * (feld[i + 1] - 0.3)), Math.max(k * (feld[i] + 0.3), k * (feld[i + 1] - 0.3)), vorn);
+    for (const [i, x] of feld.entries()) pfeiler(k * x, vorn, i ? 1.15 : 2.1, i !== 1 && i !== 3);
+    // Seiten und Rückseite des Hügels
+    b.at(k * 22.5, 0, 0, viertel, () => { for (const [p, q] of [[1.05, 6.1], [6.7, 11.3], [11.9, 16]]) stab(p, q, 0); });
+    for (const z of [-6.4, -11.6, -16.3]) pfeiler(k * 22.5, z, 1.15, z < -16);
+    stab(Math.min(k * 9.6, k * 22.2), Math.max(k * 9.6, k * 22.2), -16.3);
+
+    // Torflügel aus Schmiedeeisen mit verschlungenen Gestalten
+    const [x0, x1] = k < 0 ? [-2.3, -0.03] : [0.03, 2.3];
+    b.at(0, 0, vorn, 0, () => {
+      for (const y of [0.24, 2.05]) F.box((x0 + x1) / 2, y, 0, x1 - x0, 0.08, 0.08, eisen, { bottom: true });
+      for (const x of [x0 + 0.05, x1 - 0.05]) F.box(x, 0.12, 0, 0.09, 2.1, 0.09, eisen, { skip: 'b' });
+      if (lod) return void F.rect((x0 + x1) / 2, 0.32, 0, x1 - x0 - 0.18, 1.73, mix(eisen, granit, 0.45));
+      for (let i = 1; i < 9; i++) F.box(x0 + 0.05 + (i * (x1 - x0 - 0.1)) / 9, 0.32, -0.03, 0.03, 1.73, 0.03, eisen, { skip: 'tb' });
+      for (let i = 0; i < 3; i++) {
+        const x = x0 + 0.42 + i * 0.71;
+        b.xf([x, 1.62, 0.02], [viertel, 0, 0], 1, () => F.torus(0, 0, 0, 0.12, 0.035, eisen, { seg: 7, tube: 3 }));
+        F.rod([x, 1.49, 0.02], [x + 0.14, 0.98, 0.02], 0.045, eisen, { seg: 4 });
+        F.rod([x + 0.14, 0.98, 0.02], [x - 0.12, 0.62, 0.02], 0.04, eisen, { seg: 4 });
+        F.rod([x - 0.12, 0.62, 0.02], [x + 0.06, 0.32, 0.02], 0.035, eisen, { seg: 4 });
+        F.rod([x + 0.02, 1.38, 0.02], [x - 0.24, 1.02, 0.02], 0.03, eisen, { seg: 4 });
+        F.rod([x + 0.02, 1.38, 0.02], [x + 0.32, 1.52, 0.02], 0.03, eisen, { seg: 4 });
+      }
+    });
+  }
+});

@@ -380,6 +380,7 @@ export const LANDMARK_DIMS = {
   "platz-Orlando": {"w":41,"d":10,"h":28.6},
   "platz-Osaka": {"w":30,"d":21,"h":33},
   "platz-Osijek": {"w":26,"d":11,"h":24},
+  "platz-Oslo": {"w":46,"d":17,"h":20.1},
   "platz-Osnabrück": {"w":28,"d":11,"h":16.9},
   "platz-Paderborn": {"w":30,"d":12,"h":39},
   "platz-Palermo": {"w":35,"d":11,"h":17},

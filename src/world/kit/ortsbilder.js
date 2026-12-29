@@ -18,7 +18,7 @@ import { fraumuensterZuerich, kolonnadenVatikan, schlossturmDuesseldorf } from '
 import { kulturhusetStockholm, rathausHelsinki } from './ortsbild-fronten.js';
 import { elisabethenkircheBasel } from './ortsbild-gotik.js';
 import { rathausHamburg } from './ortsbild-renaissance.js';
-import { bethesdaTerrace } from './ortsbild-terrassen.js';
+import { bethesdaTerrace, monolithOslo } from './ortsbild-terrassen.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
 
@@ -298,6 +298,7 @@ export function ortsbilder() {
   platz('Orlando', 'Riesenrad über den Palmen', palme(16), rad('riesenrad', 12, weiss), palme(13));
   platz('Osaka', 'Burg mit gestaffelten grünen Dächern', burgOsaka);
   platz('Osijek', 'Doppeltürme in der Tvrđa', zwiebel(6, 24, gelb, schiefer), palais(14, 12, gelb, ton), zwiebel(6, 24, gelb, schiefer));
+  platz('Oslo', 'Monolith im Vigelandpark', monolithOslo);
   platz('Osnabrück', 'Friedensrathaus', rund(4, 14, stein), land(20, 12, stein, schiefer), rund(4, 14, stein));
   platz('Paderborn', 'Kalksteindom mit Westturm', spitz(11, 39, stein, kupfer), kirche(19, 14, stein));
   platz('Palermo', 'Rote Kuppeln und Palmen', palme(17), kuppel(10, 14, sand, rot), kuppel(8, 11, stein, rot), kuppel(10, 16, sand, rot));
