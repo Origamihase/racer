@@ -27,6 +27,16 @@
 - [Nachprüfung am Stauende](https://github.com/Origamihase/racer/pull/630#issuecomment-8179377257). In allen 540 Anfahrten übernahm der Hintermann die Warnung. Nach Auflösung des Staus fuhr er wieder los und schaltete den Warnblinker aus.
 - [Mysterybox im ersten Lauf von #630](https://github.com/Origamihase/racer/pull/630#issuecomment-8179538093). Der Prüfstand hatte Teile der Anzeige nachgebaut. Ihm fehlte das Element für den Erklärsatz. Jetzt verwendet `streamgags` die echte Anzeige im Test-DOM und prüft zusätzlich die Unterbrechung der Lesezeit nach einer halben Sekunde.
 
+## Vorwegweiser vor Erfurt · Lauf 56
+
+[Erste Messung am Schild #549](https://github.com/Origamihase/racer/issues/549#issuecomment-8179821583) · [Straßenbau und Brunnen #633](https://github.com/Origamihase/racer/pull/633)
+
+- Der Vorwegweiser zur Ausfahrt Kirchheim steht schon im Plan, wenn er noch 250 m von der Baugrenze entfernt ist. Bisher kam seine Beschriftung erst beim Zeichnen auf die Grafikkarte.
+- `Signs.vorladen` nutzt ein freies Bild für eine einzige Beschriftung und rechnet die Zeit dafür an. Auch bei gleichem Schlüssel gilt nur der aktuelle Planeintrag. Nach der Ausfahrt entfällt die Vorbereitung für die alte Autobahn. Ohne Gelegenheit zum Vorladen entsteht das Schild wie bisher.
+- In Chromium mit WebGL auf dem Weg von Eisenach nach Erfurt bei 130 km/h kam die Textur mit 936 × 528 Pixeln bei Streckenmeter 1.990,10 auf die Grafikkarte. Erstmals zu sehen war das Schild wie zuvor bei 2.203,09. Die beiden PNGs der Beschriftung waren bytegleich.
+- `vorwegweiser-test` prüft auch den Wechsel der Aufschrift und die Freigabe. In 76 Fahrten mit 532 Zielwechseln blieben die Schilder und die Zufallsfolge gleich. Alle 1.593 vorbereiteten Texturen wurden genau einmal freigegeben.
+- Die erste Laptopmessung zeigte einen neuen Ausschlag beim Vorladen. Für die sRGB-Textur las Chromium die Schrift von der Grafikkarte zurück. In `makeCanvas` fordert jetzt schon der erste 2D-Aufruf `willReadFrequently` an. Den Effekt auf die ganze Fahrt misst Claude erneut.
+
 ## Vorziehen an der Parklücke (#541)
 
 - [Chicago, Ed Debevic’s](https://github.com/Origamihase/racer/issues/541#issuecomment-8170192417). Mit einem anfahrenden Lkw zwei Meter voraus fuhr Mini Adam beim automatischen Vorziehen in dessen Heck. Bisher prüfte die Einparkhilfe nur den Rückweg.
