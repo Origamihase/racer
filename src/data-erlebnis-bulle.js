@@ -1,7 +1,7 @@
 // Der mechanische Bulle in Fort Worth: was Mini Adam dort an der Parklücke erlebt (Auswahl von Claude, #576).
 //
 // Am 08.03.2024 war Adam in den Stockyards, dem „Tor zum Wilden Westen“ (youtu.be/oCXGwkaOkxw). Von den Spenden der Zuschauer kaufte er
-// sich einen Hut mit sehr viel Amerika, unterschrieb 80 Seiten Haftungsausschuss und flog vom Bullen. Danach schaute er nach, ob die
+// sich einen Hut mit sehr viel Amerika, unterschrieb 80 Seiten Haftungsausschluss und flog vom Bullen. Danach schaute er nach, ob die
 // anderen auch herunterfliegen. Jeder Satz ist dort gefallen, gekürzt ist mancher, erfunden keiner. Mit dem Cowboy, der ihn zu seinem Hut
 // beriet, sprach er Englisch, das steht hier auf Deutsch. Was der Ritt gekostet hat, sagt das Video nicht, darum kostet er hier nichts, und
 // den Hut haben die Zuschauer schon bezahlt.
@@ -33,7 +33,7 @@ const akte = {
   papier: {
     schritte: [
       { w: ADAM, t: 'Okay, Leute, es geht los.', zu: 'chat', bild: 'papier', tut: 'stapel', ton: PAPIER, q: V + 764 },
-      { w: ADAM, t: 'Ich musste 80 Seiten Haftungsausschuss unterschreiben.', zu: 'chat', bild: 'papier', tut: 'unterschreibt', chat: true, q: V + 765 },
+      { w: ADAM, t: 'Ich musste 80 Seiten Haftungsausschluss unterschreiben.', zu: 'chat', bild: 'papier', tut: 'unterschreibt', chat: true, q: V + 765 },
       { w: ADAM, t: 'Wie komme ich überhaupt hoch hier?', bild: 'steigt', tut: 'steigt', dauer: 2.6, q: V + 770 },
     ],
     chat: [

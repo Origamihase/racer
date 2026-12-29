@@ -32,8 +32,8 @@ export const BRETT = { y: 1.2, z: -1.86, x: [1.5, 2.05, 2.6] };
 export const BALLEN = { x: 1.72, z: 1.5, b: 0.95, h: 0.42, t: 0.46 };
 /** Das Pult des Cowboys mit dem Hebel. */
 export const PULT = { x: 1.3, z: 0.5, h: 0.92 };
-/** Die Anzeige links an der Rückwand: so viele Sekunden sitzt schon jemand oben. */
-export const ANZEIGE = { x: -2.12, y: 1.5, z: -R.d / 2 + 0.14 };
+/** Die Anzeige links an der Rückwand: so viele Sekunden sitzt schon jemand oben. Feld b breit, Mitten der zwei Ziffern und von „SEC“ (h hoch) daneben. */
+export const ANZEIGE = { x: -2.12, y: 1.5, z: -R.d / 2 + 0.14, b: 0.76, ziffern: [-0.255, -0.045], sec: { x: 0.22, h: 0.1 } };
 
 /** Ein Heuballen: x, z Mitte, y Unterkante. */
 function heuballen(b, x, y, z, w, h, t, ry = 0) {
@@ -140,8 +140,8 @@ function huelle(b) {
     }
     // die Anzeige: schwarzes Feld im Rahmen (die Ziffern bewegen sich)
     F.rbox(ANZEIGE.x, ANZEIGE.y - 0.05, -Z + 0.115, 0.86, 0.5, 0.05, 0.02, C.dunkel, { seg: 1, bottom: true });
-    F.box(ANZEIGE.x, ANZEIGE.y, -Z + 0.136, 0.76, 0.4, 0.012, C.schwarz, { skip: 'k' });
-    leuchtschrift(b, 'SEC', ANZEIGE.x + 0.2, ANZEIGE.y + 0.07, -Z + 0.1445, 0.1, C.licht, { dick: 0.1 });
+    F.box(ANZEIGE.x, ANZEIGE.y, -Z + 0.136, ANZEIGE.b, 0.4, 0.012, C.schwarz, { skip: 'k' });
+    leuchtschrift(b, 'SEC', ANZEIGE.x + ANZEIGE.sec.x, ANZEIGE.y + 0.07, -Z + 0.1445, ANZEIGE.sec.h, C.licht, { dick: 0.1 });
     wagenrad(b, -1.36, boden + 0.42, -Z + 0.2, 0.4);
   }
   // Lichterketten vom Tor nach hinten

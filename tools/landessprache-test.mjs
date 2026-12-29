@@ -88,6 +88,12 @@ const EINTRAEGE = { laden: LAEDEN, film: FILME, plakat: PLAKATE, fan: FANSCHILDE
   // Umlaute und ß sind im Englischen und Französischen ein vergessenes Wort (Namen aus dem Archiv bleiben)
   const NAMEN = /BrunnenTV|Walte|Siegen|döner|Schönnbrun/i;
   for (const [t, s] of Object.entries(WOERTER)) for (const l of ['en', 'fr']) if (s[l] && !NAMEN.test(s[l])) ok(!/[äöüßÄÖÜ]/.test(s[l]), `„${t}“ auf ${l}: „${s[l]}“`);
+  // „Plus de popcorn“ heißt auf Französisch „kein Popcorn mehr“ und genauso „mehr Popcorn“: Am Anfang einer Aufschrift sagt nichts, was
+  // gemeint ist. „Frutta secca“ sind in Italien vor allem Nüsse, kein Trockenobst (beides gefunden am 29.12.2026)
+  for (const [t, s] of Object.entries(WOERTER)) {
+    ok(!/^plus d[e’]/i.test(s.fr ?? ''), `„${t}“ auf Französisch ist zweideutig: „${s.fr}“`);
+    ok(!/frutta secca/i.test(s.it ?? '') || /nuss|nüsse/i.test(t), `„${t}“ auf Italienisch: „${s.it}“ sind Nüsse`);
+  }
   for (const p of FREMD) ok(SPRACHEN.includes(spracheVon(p)), `${p.key}: Sprache ${spracheVon(p)}`);
   ok(spracheVon({ cc: 'BE', name: 'Antwerpen' }) === 'nl' && spracheVon({ cc: 'BE', key: 'Brüssel' }) === 'fr', 'In Flandern gilt nicht Niederländisch');
   ok(FREMD.length > 100 && FREMD.filter((p) => ['FR', 'MC'].includes(p.cc)).every((p) => spracheVon(p) === 'fr'), 'In Frankreich gilt nicht überall Französisch');

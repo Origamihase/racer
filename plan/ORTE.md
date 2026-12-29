@@ -183,7 +183,7 @@ Das Café an der Parklücke ist ausgedacht, auch Name, Farben und das Dach mit d
 
 ### Fort Worth · Der Bulle
 
-Der Stand an der Parklücke ist ausgedacht, auch das Tor mit dem Schild BULL RIDING, der Ring, der Cowboy und sein Hebel: Adam ritt am 08.03.2024 in den Stockyards auf einem mechanischen Bullen ([Video](https://youtu.be/oCXGwkaOkxw?t=725)). Aus dem Video stammen der Hut mit ganz viel Amerika (6:47) und der neutrale daneben (6:38), der Haftungsausschuss (12:45), der Griff ohne Leine (12:55) und die Tiere aus Luftballons (14:17). Wie der Bulle und die Hüte genau aussehen, ist ausgedacht.
+Der Stand an der Parklücke ist ausgedacht, auch das Tor mit dem Schild BULL RIDING, der Ring, der Cowboy und sein Hebel: Adam ritt am 08.03.2024 in den Stockyards auf einem mechanischen Bullen ([Video](https://youtu.be/oCXGwkaOkxw?t=725)). Aus dem Video stammen der Hut mit ganz viel Amerika (6:47) und der neutrale daneben (6:38), der Haftungsausschluss (12:45), der Griff ohne Leine (12:55) und die Tiere aus Luftballons (14:17). Wie der Bulle und die Hüte genau aussehen, ist ausgedacht.
 
 ### Warstein · Die Ballonfahrt
 

@@ -46,7 +46,7 @@ for (const { p, zeit } of plaene) {
     assert.equal(!plan.markt.laden, !!marktOf(p, zeit), p.key + ' hat die falsche Art von Stand');
     const ziel = tafeln(plan);
     const dinge = koerper(plan, (n) => kit.info(n));
-    const zeile = { ort: p.key, nr: p.i, typ: plan.markt.huetten[0].name, lage: start ? 'Start' : 'Durchfahrt' };
+    const zeile = { ort: p.key, nr: p.i, zeit, typ: plan.markt.huetten[0].name, lage: start ? 'Start' : 'Durchfahrt' };
     for (const d of [60, 45, 30, 15]) {
       const auge = [STREET.lane + EYE.x, EYE.y, d - plan.markt.bucht.u0 + EYE.z];
       for (const [name, tafel] of Object.entries(ziel)) {
@@ -66,7 +66,7 @@ for (const { p, zeit } of plaene) {
   }
 }
 assert.equal(ergebnisse.length, 2 * plaene.length);
-assert.equal(new Set(ergebnisse.map((r) => r.ort + '/' + r.lage + '/' + r.typ)).size, ergebnisse.length);
+assert.equal(new Set(ergebnisse.map((r) => r.ort + '/' + r.lage + '/' + r.zeit)).size, ergebnisse.length);
 const fehlt = ergebnisse.filter((r) => r.parken30 < 5 || r.dach30 < 5);
 if (process.argv.includes('--tabelle')) console.log(JSON.stringify(ergebnisse));
 else console.log(ergebnisse.length + ' Pläne, ' + fehlt.length + ' mit weniger als fünf Punkten aus 30 m');

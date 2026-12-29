@@ -44,6 +44,8 @@ const { STOP_AFTER_SPOT, ZIEL_FENSTER, buchtOf } = await import('../src/world/xx
 const { BUCHT, BUCHT_RAND } = await import('../src/world/xxl/marktbucht.js');
 const { MITLEID, StreamGags } = await import('../src/game/gags.js');
 const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_STUDIO, MARKT_SZENE, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { ERLEBNIS_ORTE } = await import('../src/data-erlebnisse.js');
+const { LOKALE } = await import('../src/world/kit/platzladen-plan.js');
 const { EINKAEUFE } = await import('../src/data-funde.js');
 const { isWinter } = await import('../src/game/zustand.js');
 const { KETTE } = await import('../src/world/kit/weihnachtsmarkt-plan.js');
@@ -64,7 +66,7 @@ const ok = (c, msg) => {
 };
 const city = createCityKit(W);
 const HUETTE = /^xmas(Gluehwein|Lebkuchen|Sterne|Mandeln)(Warm)?$/;
-const STRASSE = /^xmas(Bogen|Lichtmast|Parken\w*)$/; // was am Bordstein steht, nicht auf dem Platz
+const STRASSE = /^(xmas(Bogen|Lichtmast|Parken\w*)|platzParken\w*)$/; // was am Bordstein steht, nicht auf dem Platz
 const BODEN = /^(pavement|plaza|lawn)/;
 
 // --- 1. Orte und Kalender --------------------------------------------------------------------------------------------
@@ -215,6 +217,10 @@ let geparkt = 0;
 let amGasse = 0; // so oft liegt gleich hinter der Lücke eine Gasse oder Einfahrt
 for (const key of orte) {
   const p = places.find((q) => q.key === key);
+  // Hat der Ort ein Erlebnis mit eigenem Stand (Speyer: Glückskekse), dann ist der die erste Hütte: ohne Verkäufer, mit seinem eigenen Parkschild.
+  // Vorher stand dort eine Markthütte, und die Szene spielte mitten darin: Kiste in der Luft, die Gäste hinter dem Tresen
+  const eigen = LOKALE[ERLEBNIS_ORTE[key]] ?? null;
+  const istHaus = (it) => HUETTE.test(it.name) || it.name === eigen?.name;
   for (const start of [false, true]) {
     const wo = `${key}${start ? ' (Startort)' : ''}`;
     const sec = abschnitt(p, start);
@@ -261,13 +267,15 @@ for (const key of orte) {
     const autos = neu.filter((it) => city.info(it.name).kind === 'car').sort((a, q) => q.z - a.z);
     for (const it of [...umgezogen, ...autos]) neu.splice(neu.indexOf(it), 1);
     for (const it of weg) ok(WEICHT.test(it.name) || umgezogen.some((q) => q.name === it.name && q.z === it.z) || inDerLuecke(it) || (city.info(it.name).kind === 'tree' && it.x > STREET.curbR + sq.d0 && it.x < STREET.curbR + sq.d1 && -it.z > sq.u0 && -it.z < sq.u1), `${wo}: ${it.name} fehlt`);
-    ok(neu.every((it) => /^(xmas|advent)/.test(it.name) || (MARKT_ORTE[key].warm && city.info(it.name).kind === 'person') || (MARKT_ORTE[key].extra ?? []).includes(it.name)), `${wo}: fremde Bausteine ${neu.map((it) => it.name)}`);
+    ok(neu.every((it) => /^(xmas|advent)/.test(it.name) || (MARKT_ORTE[key].warm && city.info(it.name).kind === 'person') || (MARKT_ORTE[key].extra ?? []).includes(it.name) || it.name === eigen?.name || it.name === eigen?.schild), `${wo}: fremde Bausteine ${neu.map((it) => it.name)}`);
     ok(JSON.stringify(ohne.walkers) === JSON.stringify(mit.walkers), `${wo}: die Gehenden gehen andere Wege`);
     // was dazugehört
-    const H = neu.filter((it) => HUETTE.test(it.name));
+    const H = neu.filter(istHaus);
+    const buden = H.filter((it) => HUETTE.test(it.name));
+    ok(eigen ? M.huetten[0].name === eigen.name && buden.length === H.length - 1 && buden.length >= 3 : buden.length === H.length, `${wo}: die erste Hütte ist ${M.huetten[0]?.name}, ${buden.length} von ${H.length} sind vom Markt`);
     const wenige = MARKT_ORTE[key].huetten ?? 3;
     ok(M.baum && H.length >= wenige && H.length <= (MARKT_ORTE[key].huetten ?? 9) && H.length === M.huetten.length, `${wo}: Baum ${!!M.baum}, ${H.length} Hütten`);
-    ok(H.every((it) => it.name.endsWith('Warm') === !!MARKT_ORTE[key].warm), `${wo}: Schnee`);
+    ok(buden.every((it) => it.name.endsWith('Warm') === !!MARKT_ORTE[key].warm), `${wo}: Schnee`);
     // im November derselbe Markt, nur ohne Schnee
     const ohneSchnee = (it) => (HUETTE.test(it.name) ? { ...it, name: it.name.replace(/(Warm)?$/, 'Warm') } : it);
     const november = townPlan(city, sec, 'herbst');
@@ -282,9 +290,9 @@ for (const key of orte) {
     const tafel = neu.filter((it) => it.name === marktOf(p).schild);
     const pfosten = neu.filter((it) => it.name === 'xmasMast');
     ok(tafel.length === 1 && pfosten.length === 2 && pfosten.every((m) => Math.abs(m.x - tafel[0].x) < city.info(tafel[0].name).w / 2 - 0.1 && tafel[0].z - m.z > 0.12 && tafel[0].z - m.z < 0.2), `${wo}: Schild an zwei Masten`);
-    ok(H.some((it) => it.ry === 0), `${wo}: keine Hütte schaut zum heranfahrenden Wagen`);
+    ok(buden.some((it) => it.ry === 0), `${wo}: keine Hütte schaut zum heranfahrenden Wagen`);
     const wirte = neu.filter((it) => it.name.startsWith('adventwirt'));
-    ok(wirte.length === H.length && H.every((h) => wirte.some((w) => Math.hypot(w.x - h.x, w.z - h.z) < 0.8)), `${wo}: ${wirte.length} Verkäufer in ${H.length} Hütten`);
+    ok(wirte.length === buden.length && buden.every((h) => wirte.some((w) => Math.hypot(w.x - h.x, w.z - h.z) < 0.8)), `${wo}: ${wirte.length} Verkäufer in ${buden.length} Hütten`);
     for (const name of MARKT_ORTE[key].extra ?? []) ok(neu.some((it) => it.name === name), `${wo}: ohne ${name}`);
     for (const it of neu.filter((q) => !STRASSE.test(q.name))) {
       const f = it.fp;
@@ -336,7 +344,7 @@ for (const key of orte) {
     amGasse += gassen.some(([a, q]) => a < B.u1 + 12 && q > B.u1) ? 1 : 0;
     // davor das Parkschild
     const anfang = davor.length ? von(davor[0]) : B.u0;
-    const parken = neu.filter((it) => it.name === marktOf(p).parken);
+    const parken = neu.filter((it) => it.name === (eigen?.schild ?? marktOf(p).parken));
     ok(parken.length === 1 && parken[0].x - parken[0].fp.hw > STREET.curbR + 0.2 && parken[0].x + parken[0].fp.hw < BUCHT_RAND && anfang + parken[0].z > 0.3 && anfang + parken[0].z < 2.6, `${wo}: ${parken.length} Parkschilder, ${parken.map((it) => (anfang + it.z).toFixed(1))} m vor dem ersten Auto`);
     // die Hütte, an der Mini Adam einkauft: vorn frei, wo er auf seiner Kiste steht und wo die Kamera hinschaut
     const kauf = H.find((it) => it.x === M.huetten[0].x && it.z === M.huetten[0].z);
@@ -358,7 +366,7 @@ for (const key of orte) {
     for (const f of mit.fountains) ok(sightBlockers(mit, f).length <= sightBlockers(ohne, f).length, `${wo}: ${sightBlockers(mit, f).map((it) => it.name)} vor dem Brunnen`);
     ok(!fanSpot(ohne, city.fanExt()) || fanSpot(mit, city.fanExt()), `${wo}: kein Platz mehr für die Fangruppe`);
     // nichts steckt ineinander
-    const feste = [...neu.filter((it) => /^xmas/.test(it.name) || (MARKT_ORTE[key].extra ?? []).includes(it.name)), ...autos, ...laengs];
+    const feste = [...neu.filter((it) => /^xmas/.test(it.name) || it.name === eigen?.name || it.name === eigen?.schild || (MARKT_ORTE[key].extra ?? []).includes(it.name)), ...autos, ...laengs];
     const rest = mit.items.filter((it) => !BODEN.test(it.name) && !it.fern);
     for (const [i, it] of feste.entries()) {
       const A = gestellt(city, it);
