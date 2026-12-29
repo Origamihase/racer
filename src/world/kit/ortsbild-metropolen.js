@@ -1,10 +1,10 @@
-// Große Häuser, die in den Weltstädten hinter dem Brunnen stehen, den das Spiel schon hat: das Rote Rathaus in Berlin
-// und das Ferry Building in San Francisco.
+// Große Häuser, die in den Weltstädten hinter dem Brunnen stehen, den das Spiel schon hat: das Rote Rathaus in Berlin,
+// das Ferry Building in San Francisco und die National Gallery in London.
 // Quellen, Fotos und was vereinfacht ist, stehen Teil für Teil in plan/ORTE.md.
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
-import { BACKSTEINE, DECKE, FASSADE, PAL as P, STEIN } from './palette.js';
+import { BACKSTEINE, DECKE, FASSADE, LACK, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
-import { bauwerk, klinker } from './ortsbild-bau.js';
+import { bauwerk, klinker, quader } from './ortsbild-bau.js';
 import { arch, flag } from './haus-bau.js';
 import { chamfer, loft } from './wahrzeichen-formen.js';
 import { achteck, FLACH, rundum } from './ortsbild-kirchen.js';
@@ -260,11 +260,10 @@ export const rathausBerlin = klinker(bauwerk(42, 14.6, 39.6, b => {
   });
 }), BERLIN.rot, BERLIN.tief);
 
-// San Francisco, das Ferry Building von der Stadt aus, wie man es vom Vaillancourt-Brunnen am Embarcadero sieht: der weiße Uhrturm
-// nach dem Vorbild der Giralda, davor der blaugraue Mittelbau mit drei großen Bogenfenstern zwischen Doppelsäulen, links und rechts
-// die Arkaden. Maßstab 0,42. In echt ist das Haus 201 m lang, von den Arkaden stehen hier je sechs Achsen. Die Leuchtschrift auf dem
+// San Francisco, das Ferry Building von der Stadt aus, wie man es vom Vaillancourt-Brunnen am Embarcadero sieht: der weiße Uhrturm,
+// davor der blaugraue Mittelbau mit drei großen Bogenfenstern zwischen Doppelsäulen, links und rechts die Arkaden. Maßstab 0,42. In echt ist das Haus 200 m lang, von den Arkaden stehen hier je sechs Achsen. Die Leuchtschrift auf dem
 // Dach zeigt zur Bucht und fehlt, ebenso die Wasserseite.
-const FRISCO = { grau: mix(FASSADE.zink, P.steel, 0.5), hell: mix(FASSADE.alu, FASSADE.zink, 0.35), weiss: FASSADE.frost, tief: mix(FASSADE.anthrazit, P.ink, 0.5), dach: mix(DECKE.zinn, P.steel, 0.4), glas: mix(P.glassDark, FASSADE.anthrazit, 0.4), blatt: mix(FASSADE.zink, FASSADE.kalk, 0.4), haube: mix(STEIN.bruch, FASSADE.anthrazit, 0.35) };
+const FRISCO = { grau: mix(FASSADE.zink, LACK.kornblume, 0.2), hell: mix(FASSADE.alu, FASSADE.zink, 0.35), weiss: FASSADE.frost, tief: mix(FASSADE.anthrazit, P.ink, 0.5), dach: mix(DECKE.zinn, P.steel, 0.4), glas: mix(P.glassDark, FASSADE.anthrazit, 0.4), blatt: mix(FASSADE.zink, FASSADE.kalk, 0.4), haube: mix(STEIN.bruch, FASSADE.anthrazit, 0.35) };
 
 export const ferryBuilding = bauwerk(42, 12, 33, b => {
   const { F, G, lod } = b;
@@ -315,6 +314,7 @@ export const ferryBuilding = bauwerk(42, 12, 33, b => {
   for (const s of [-1, 1]) b.at((s * (xm + xa)) / 2, 0, zw, 0, () => {
     for (let i = 0; i < 6; i++) achse(((i + 0.5) / 6 - 0.5) * (xa - xm));
     simse(xa - xm, 6);
+    if (!lod) for (const [x, farben] of [[-4.6, [P.signBlue]], [0, [LACK.sonne]], [4.6, [P.signBlue, FASSADE.weiss]]]) flag(b, x, 5.9, -0.8, 2.1, farben, 0.75);
   });
   for (const s of [-1, 1]) b.at(s * xa, 0, (zw + zh) / 2, (s * Math.PI) / 2, () => {
     for (let i = 0; i < 5; i++) achse(((i + 0.5) / 5 - 0.5) * (zw - zh));
@@ -416,3 +416,180 @@ export const ferryBuilding = bauwerk(42, 12, 33, b => {
     }, 'frkl'));
   });
 });
+
+// London, die National Gallery über dem Trafalgar Square: in der Mitte acht korinthische Säulen unter dem Giebel, dahinter die Kuppel,
+// zu beiden Seiten je ein kleiner Säulenbau mit vier Säulen und am Ende ein Eckbau mit einem runden Türmchen, davor die Terrasse mit
+// der breiten Treppe. Die Seitenflügel sind verkürzt. In
+// Großbritannien zeigt das Spiel die Welt gespiegelt, darum steht hier alles seitenverkehrt: die Fahne rechts, auf dem Platz links.
+const LONDON = { stein: mix(FASSADE.sandstein, FASSADE.duene, 0.45), hell: mix(FASSADE.sand, FASSADE.creme, 0.3), schatten: mix(FASSADE.muschel, FASSADE.nussbaum, 0.45), blind: mix(FASSADE.muschel, FASSADE.lehm, 0.35), rahmen: FASSADE.weiss, tief: mix(FASSADE.nussbaum, P.ink, 0.65), blei: [DECKE.schieferhell, mix(DECKE.schieferhell, DECKE.blech, 0.22)], glas: mix(DECKE.blech, FASSADE.nebel, 0.3), stufe: mix(STEIN.granit, FASSADE.kiesel, 0.45), rot: mix(LACK.geranie, FASSADE.dunkelrot, 0.35), gold: LACK.sonne, eisen: P.ink };
+
+export const nationalGallery = quader(bauwerk(45, 13, 16, b => {
+  const { F, G, lod } = b;
+  const { stein, hell, schatten, blind, rahmen, tief, blei, glas, stufe, rot, gold, eisen } = LONDON;
+  const [xe, zw, zh] = [22.4, -7, -13]; // Hausecke, Hauswand, Rückwand
+  const [y0, y1, y2, y3] = [1, 6.3, 7.05, 8]; // Terrasse, Gebälk, Gesims, Brüstung
+
+  /** Säule mit Blattkapitell, r unten, von y0 bis y1. */
+  const saeule = (x, u, o, z, r) => {
+    const k = r * 1.9;
+    F.box(x, u, z, r * 2.7, 0.16, r * 2.7, hell, { skip: 'b' });
+    F.cyl(x, u + 0.16, z, r, r * 0.86, o - u - k - 0.16, hell, { seg: lod ? 6 : 10, facet: !lod });
+    F.cyl(x, o - k, z, r * 0.9, r * 1.35, k - 0.1, hell, { seg: lod ? 4 : 8, facet: true, a0: lod ? Math.PI / 4 : 0 });
+    if (!lod) F.box(x, o - 0.1, z, r * 2.9, 0.1, r * 2.9, hell, { skip: 't', bottom: true });
+  };
+  const pilaster = (x, z = 0) => {
+    F.box(x, y0 + 0.3, z + 0.07, 0.56, y1 - y0 - 0.8, 0.14, hell, { skip: 'kb' });
+    F.box(x, y1 - 0.5, z + 0.1, 0.72, 0.5, 0.2, hell, { skip: 'k', bottom: true });
+  };
+  /** Eine Fensterachse: unten das Sprossenfenster, oben ein kleineres Feld, das zugemauert ist. */
+  const achse = x => {
+    F.rect(x, 1.52, 0.012, 1, 1.5, hell);
+    G.rect(x, 1.62, 0.026, 0.72, 1.28, P.glassDark, { licht: b.brennt(x, 1.6) });
+    F.rect(x, 4.12, 0.012, 0.84, 1.5, hell);
+    F.rect(x, 4.26, 0.026, 0.54, 1.22, blind);
+    F.box(x, 5.6, 0.07, 0.94, 0.1, 0.14, hell, { skip: 'k', bottom: true });
+    if (lod) return;
+    F.box(x, 4.06, 0.06, 0.94, 0.08, 0.12, hell, { skip: 'k', bottom: true });
+    F.rect(x, 1.62, 0.04, 0.05, 1.28, rahmen);
+    for (const y of [2.02, 2.44]) F.rect(x, y, 0.042, 0.72, 0.05, rahmen);
+  };
+  /** Gebälk und Brüstung einer Wand, w breit; die Felder mit den kleinen Säulen liegen im Schatten. */
+  const krone = (w, felder) => {
+    F.box(0, y1, 0.05, w, 0.14, 0.1, hell, { skip: 'k', bottom: true });
+    F.box(0, y2, 0.18, w, 0.18, 0.36, hell, { skip: 'k', bottom: true });
+    F.box(0, y2 + 0.18, -0.12, w, y3 - y2 - 0.18, 0.24, stein, { skip: 'b' });
+    F.box(0, y3 - 0.12, -0.08, w, 0.14, 0.36, hell, { bottom: true });
+    if (!lod) for (let i = 0, n = Math.round(w / 0.36); i < n; i++) F.box(((i + 0.5) / n - 0.5) * w, y2 - 0.14, 0.08, 0.16, 0.14, 0.16, hell, { skip: 'tk' });
+    for (const [x, f] of felder) {
+      F.rect(x, 7.34, 0.012, f, 0.44, schatten);
+      if (!lod) for (let i = 0, n = Math.round(f / 0.24); i < n; i++) F.rect(x + ((i + 0.5) / n - 0.5) * f, 7.34, 0.03, 0.12, 0.44, hell);
+    }
+  };
+
+  // Die Terrasse: in der Mitte die Treppe, daneben Mauern mit einem Geländer, auf den Pfeilern die Laternen
+  F.box(0, 0, (zh - 2) / 2, 2 * xe - 0.1, y0, -2 - zh, stufe, { skip: 'b' });
+  for (let i = 0; i < 5; i++) F.box(0, 0, -1 - i * 0.2, 17.4, 0.2 * (i + 1) - (i > 3 ? 0.004 : 0), 2 - i * 0.4, stufe, { skip: 'bk' });
+  for (const s of [-1, 1]) {
+    const [xi, xo] = [8.7, xe - 0.02];
+    const m = (s * (xi + xo)) / 2;
+    F.box(m, 0, -1.1, xo - xi, y0 - 0.02, 1.8, stein, { skip: 'b' });
+    F.box(m, y0 - 0.06, -0.42, xo - xi, 0.16, 0.5, hell, { bottom: true });
+    F.box(m, 1.62, -0.42, xo - xi, 0.14, 0.42, hell, { bottom: true });
+    const n = lod ? 12 : 34;
+    for (let i = 0; i < n; i++) F.box(m + ((i + 0.5) / n - 0.5) * (xo - xi), y0 + 0.1, -0.42, lod ? 0.3 : 0.16, 0.54, 0.16, hell, { skip: 'tb' });
+    for (const x of [xi + 0.3, 15.5, xe - 0.3]) {
+      F.box(s * x, 0, -0.42, 0.64, 1.84, 0.62, hell, { skip: 'b' });
+      if (x > 20) continue;
+      F.cyl(s * x, 1.84, -0.42, 0.13, 0.07, 1.9, eisen, { seg: lod ? 4 : 6 });
+      F.frust(s * x, 3.72, -0.42, 0.24, 0.24, 0.42, 0.42, 0.12, eisen, { bottom: true });
+      G.frust(s * x, 3.84, -0.42, 0.26, 0.26, 0.42, 0.42, 0.46, FASSADE.licht, { licht: true });
+      F.frust(s * x, 4.3, -0.42, 0.5, 0.5, 0.1, 0.1, 0.24, eisen, { bottom: true });
+    }
+  }
+
+  // Das Haus mit seinen Oberlichtern
+  F.box(0, y0, (zw + zh) / 2, 2 * xe, 6.3, zw - zh, stein, { skip: 'b' });
+  for (const s of [-1, 1]) b.at((s * (3 + xe - 1)) / 2, 0, 0, -Math.PI / 2, () => b.dach(() => F.extrude([[-12.4, 7.28], [-8, 7.28], [-8.7, 8.75], [-11.7, 8.75]], -(xe - 4) / 2, (xe - 4) / 2, glas)));
+  b.at(0, 0, zw, 0, () => {
+    F.box(0, y0, 0.05, 2 * xe, 0.3, 0.1, hell, { skip: 'kb' });
+    for (const s of [-1, 1]) {
+      for (const x of [7.22, 8.98, 10.72, 18.7, 20.9]) achse(s * x);
+      for (const x of [6.35, 8.1, 19.85, 21.95]) pilaster(s * x);
+    }
+    krone(2 * xe, [-1, 1].flatMap(s => [[s * 7.2, 1.2], [s * 9.4, 1.9], [s * 18.75, 1.3]]));
+  });
+  for (const s of [-1, 1]) b.at(s * xe, 0, (zw + zh) / 2, (s * Math.PI) / 2, () => {
+    for (const x of [-1.9, 0, 1.9]) achse(x);
+    krone(zw - zh, [[-1.4, 2], [1.4, 2]]);
+  });
+
+  // Die beiden kleinen Säulenbauten
+  for (const s of [-1, 1]) b.at(s * 14.7, 0, zw + 1.7, 0, () => {
+    const [w, u, o] = [5.9, 1.5, 6.05];
+    F.box(0, y0, -0.85, w + 0.2, u - y0, 1.7, hell, { skip: 'bk' });
+    F.rect(0, u, -1.68, w - 0.3, o - u, schatten);
+    F.rect(0, u, -1.66, 1.1, 2, tief);
+    if (!lod) for (const x of [-2.15, 2.15]) F.rect(x, 3.9, -1.66, 0.6, 1.1, tief);
+    for (const x of [-2.7, -1.12, 1.12, 2.7]) saeule(x, u, o, -0.36, 0.24);
+    F.box(0, o, -0.85, w, 1, 1.7, stein, { skip: 'k', bottom: true });
+    F.box(0, o + 0.36, -0.82, w + 0.12, 0.1, 1.74, hell, { skip: 'k', bottom: true });
+    F.box(0, y2 - 0.02, -0.75, w + 0.5, 0.24, 1.9, hell, { bottom: true });
+    F.box(0, y2 + 0.22, -0.95, w, 0.72, 1.5, stein, { skip: 'b' });
+    F.box(0, y3 - 0.1, -0.95, w + 0.16, 0.14, 1.62, hell, { bottom: true });
+    F.box(0, y3 + 0.04, -0.95, 3, 0.5, 1.1, stein, { skip: 'b' });
+    F.box(0, y3 + 0.5, -0.95, 3.16, 0.12, 1.26, hell, { bottom: true });
+    if (!lod) for (let i = 0; i < 16; i++) F.box(((i + 0.5) / 16 - 0.5) * w, y2 - 0.16, 0.07, 0.18, 0.14, 0.14, hell, { skip: 'tk' });
+  });
+  // die Fahne auf dem Dach: blaues Tuch mit dem roten Kreuz auf weißem Grund, ohne die Schrägen
+  F.cyl(14.7, y3 + 0.6, zw + 0.75, 0.05, 0.035, 3.5, P.frame, { seg: 6 });
+  for (const [w, h, d, farbe] of [[1.3, 0.78, 0.03, P.signBlue], [1.3, 0.26, 0.05, FASSADE.weiss], [0.26, 0.78, 0.05, FASSADE.weiss], [1.3, 0.14, 0.07, P.red], [0.14, 0.78, 0.07, P.red]]) F.box(14.72 - 0.65, 11.6 - h / 2, zw + 0.75, w, h, d, farbe, { bottom: true });
+
+  // Die Türmchen auf den Eckbauten
+  for (const s of [-1, 1]) b.at(s * 20.9, 0, zw - 1.2, 0, () => {
+    F.box(0, 7.25, 0, 2, 1.15, 2, stein, { skip: 'b' });
+    F.box(0, 8.36, 0, 2.16, 0.14, 2.16, hell, { bottom: true });
+    const oct = { seg: 8, facet: true, a0: Math.PI / 8 };
+    F.cyl(0, 8.5, 0, 0.78, 0.76, 1.62, stein, oct);
+    rundum(b, 8, 0.72, () => F.rect(0, 8.75, 0.014, 0.3, 1.06, schatten));
+    F.cyl(0, 10.06, 0, 0.92, 0.92, 0.14, hell, { ...oct, bottom: true });
+    F.lathe(0, 10.2, 0, [[0.8, 0], [0.74, 0.36], [0.52, 0.72], [0.2, 0.94], [0.1, 1]], hell, { seg: lod ? 8 : 12 });
+    F.ball(0, 11.3, 0, 0.17, hell, { ws: 6, hs: 4 });
+  });
+
+  // Der große Säulenbau in der Mitte
+  b.at(0, 0, zw + 3, 0, () => {
+    const [w, u, o] = [11.7, 1.85, 7];
+    F.box(0, y0, -1.5, w + 0.4, u - y0, 3, hell, { skip: 'bk' });
+    F.rect(0, u, -2.98, w - 0.4, o - u, schatten);
+    for (const x of [-3.15, 0, 3.15]) {
+      F.rect(x, u, -2.96, 1.5, 2.75, hell);
+      F.rect(x, u, -2.94, 1.16, 2.55, tief);
+      if (lod) continue;
+      F.box(x, u + 2.75, -2.88, 1.7, 0.14, 0.2, hell, { skip: 'k', bottom: true });
+      F.rect(x, 5.1, -2.95, x ? 0.7 : 1.5, 1.2, blind);
+    }
+    if (!lod) for (const x of [-4.72, -1.57, 1.57, 4.72]) F.box(x, u, -2.9, 0.5, o - u, 0.16, stein, { skip: 'ktb' });
+    for (let i = 0; i < 8; i++) saeule((i - 3.5) * 1.573, u, o, -0.45, 0.29);
+    for (const s of [-1, 1]) saeule(s * 3.5 * 1.573, u, o, -2, 0.29);
+    // Banner zwischen den äußeren Säulen, auf dem Gebälk die goldene Schrift, beides nur angedeutet
+    for (const s of [-1, 1]) {
+      F.box(s * 4.72, 3.5, -0.45, 0.74, 2.9, 0.04, rot, { bottom: true });
+      if (!lod) for (const [x, l, y] of [[-0.14, 1.5, 4.1], [0.14, 1.5, 4.1]]) F.rect(s * 4.72 + x, y, -0.42, 0.13, l, FASSADE.weiss);
+    }
+    F.box(0, o, -1.5, w, 1, 3, stein, { skip: 'k', bottom: true });
+    F.box(0, o + 0.3, -1.46, w + 0.1, 0.08, 3.02, hell, { skip: 'k', bottom: true });
+    if (!lod) for (const [x, n] of [[-2.9, 7], [0.2, 8], [2.75, 3]]) for (let i = 0; i < n; i++) F.rect(x + (i - (n - 1) / 2) * 0.33, o + 0.48, 0.014, 0.17, 0.24, gold);
+    if (!lod) for (let i = 0; i < 34; i++) F.box(((i + 0.5) / 34 - 0.5) * w, o + 0.82, 0.08, 0.18, 0.14, 0.16, hell, { skip: 'tk' });
+    F.box(0, o + 0.96, -1.4, w + 0.6, 0.16, 3.4, hell, { bottom: true });
+    F.extrude([[-w / 2, o + 1.12], [w / 2, o + 1.12], [0, o + 2.24]], -4, -0.02, stein, { caps: 'f', sides: false });
+    b.dach(() => F.extrude([[-w / 2 - 0.3, o + 1.12], [-w / 2 + 0.75, o + 1.12], [0, o + 2.16], [w / 2 - 0.75, o + 1.12], [w / 2 + 0.3, o + 1.12], [0, o + 2.42]], -4.4, 0.3, hell));
+  });
+
+  // Die Kuppel: heller Tambour mit acht Bogenfenstern, darüber die Haube aus Bleischuppen und eine kleine Laterne
+  b.at(0, 0, -10, 0, () => {
+    const seg = lod ? 12 : 24;
+    F.cyl(0, 7.28, 0, 2.62, 2.62, 1.3, stein, { seg });
+    F.cyl(0, 8.5, 0, 2.45, 2.45, 2.7, hell, { seg });
+    F.cyl(0, 11.1, 0, 2.68, 2.68, 0.2, hell, { seg, bottom: true });
+    F.cyl(0, 11.3, 0, 2.5, 2.46, 0.16, blei[0], { seg });
+    rundum(b, 8, 2.4, () => {
+      F.extrude(arch(0, 0.84, 9.3, 1.6, lod ? 4 : 6), 0.02, 0.05, stein, { caps: 'f', sides: false });
+      F.extrude(arch(0, 0.56, 9.42, 1.34, lod ? 4 : 6), 0.05, 0.07, schatten, { caps: 'f', sides: false });
+    }, Math.PI / 8);
+    // die Schuppen: Felder in zwei Grautönen, jede Reihe um eins versetzt
+    const reihen = lod ? 3 : 7;
+    const felder = lod ? 12 : 24;
+    const punkt = i => { const a = (i / reihen) * 1.4; return [2.42 * Math.cos(a), 2.62 * Math.sin(a)]; };
+    b.dach(() => {
+      for (let i = 0; i < reihen; i++) for (let j = 0; j < felder; j++) {
+        const a = (j / felder) * TAU;
+        F.lathe(0, 11.42, 0, [punkt(i), punkt(i + 1)], blei[(i + j) % 2], { seg: 1, a0: a, a1: a + TAU / felder, top: false, crease: -1 });
+      }
+    });
+    F.cyl(0, 13.96, 0, 0.56, 0.52, 0.18, hell, { seg: lod ? 6 : 10, bottom: true });
+    F.cyl(0, 14.14, 0, 0.36, 0.34, 0.95, hell, { seg: lod ? 6 : 8, facet: true });
+    if (!lod) rundum(b, 8, 0.33, () => F.rect(0, 14.3, 0.012, 0.13, 0.62, schatten), Math.PI / 8);
+    F.cyl(0, 15.06, 0, 0.46, 0.46, 0.1, hell, { seg: lod ? 6 : 8, bottom: true });
+    F.lathe(0, 15.16, 0, [[0.4, 0], [0.32, 0.2], [0.1, 0.38], [0.05, 0.7]], blei[0], { seg: 8 });
+  });
+}), LONDON.stein);

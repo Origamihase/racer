@@ -20,7 +20,7 @@ import { elisabethenkircheBasel } from './ortsbild-gotik.js';
 import { rathausHamburg } from './ortsbild-renaissance.js';
 import { bethesdaTerrace, monolithOslo } from './ortsbild-terrassen.js';
 import { burghofPrag, stadttorValletta } from './ortsbild-mauern.js';
-import { ferryBuilding, rathausBerlin } from './ortsbild-metropolen.js';
+import { ferryBuilding, nationalGallery, rathausBerlin } from './ortsbild-metropolen.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
 
@@ -255,6 +255,7 @@ export function ortsbilder() {
   platz('Leipzig', 'Neues Gewandhaus', gewandhausLeipzig);
   platz('Lissabon', 'Nationaltheater am Rossio', theaterLissabon);
   platz('Liverpool', 'Uhrtürme des Royal Liver Building', uhr(8, 32, stein, kupfer), palais(18, 20, stein, grau), uhr(8, 32, stein, kupfer));
+  platz('London', 'National Gallery am Trafalgar Square', nationalGallery);
   platz('Ludwigsburg', 'Barocker Marktplatz mit Arkaden', lauben(13, 11, gelb), zwiebel(7, 24, gelb, schiefer), lauben(13, 11, sand));
   platz('Ludwigshafen', 'Rheinisches Chemiewerk', speicher('tank', 9, 15, stahl), schlot(34, grau), schlot(27, ziegel), werk(16, 11, stahl));
   platz('Lutterberg', 'Fachwerk am Kaufunger Wald', tanne(14), tanne(11), fach(12, 9, weiss, holz));

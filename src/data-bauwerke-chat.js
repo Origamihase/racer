@@ -92,6 +92,10 @@ export const BAUWERK_CHAT = {
     'Das Theater! In Braunschweig fragte Adam 2024 ganz oben: „Seid ihr Leute, die beleuchten?“ 🎭', // hTPANuVQmSE 4:04
     'Auf dem Dach steht ein Dichter. In Braunschweig stand 2024 oben im Theater das Catering 🎭🥪', // hTPANuVQmSE 4:06
   ],
+  London: [
+    'Flagge oben! Kassandra 2018 vor London: „Ich verkleide mich als Queen und lauere euch auf.“ 👑', // lwxJ23KDycI 3:30:52 bis 3:30:57
+    'Ein Haus voller Bilder! London 2018, da duckten sich welche, „und jetzt sind sie im Bild“ 🖼️', // u8sHNWmPoNY 48:53 bis 49:01
+  ],
   Malente: [
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
     'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
