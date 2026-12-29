@@ -12,6 +12,7 @@
 //      Gärten zu geben: „Das klingt gut“): Jede Wand, die man sieht, hat Fenster. In den Gärten steht nichts in etwas anderem, nichts schwebt,
 //      kein Balken sticht durch ein Dach, und Wäsche, Planschbecken, Schneemann und Lichterbaum gibt es nur zu ihrer Zeit.
 // node tools/umland-test.mjs
+import { flaechen, flimmern, gesetzt } from './lib/ebenen.mjs';
 import { abschnitt, city } from './lib/parkluecke.mjs';
 
 const { places } = await import('../src/map/graph.js');
@@ -20,7 +21,7 @@ const { kalender } = await import('../src/world/jahreszeit.js');
 const { eckpunkte, lueckeZu } = await import('../src/world/xxl/dorf.js');
 const { AUGE, KIRCHE, LAND, ORT, hoehe, umlandPlan } = await import('../src/world/xxl/umland-plan.js');
 const { umlandRaten } = await import('../src/world/xxl/umland.js');
-const { DINGE } = await import('../src/world/xxl/umland-hof.js');
+const { DINGE, hofRaten } = await import('../src/world/xxl/umland-hof.js');
 const { hinterRaster } = await import('../src/world/kit/haus-bau.js');
 const { HINTERHAEUSER } = await import('../src/world/kit/town.js');
 const { stelleTag } = await import('../src/game/festzeit.js');
@@ -87,7 +88,7 @@ function bodenVon({ attributes: { position: P }, index: { array: I } }) {
 
 // --- 6. Die Häuser unter dem Korb ----------------------------------------------------------------------------------------------------------------
 /** hof: der Plan (umland-hof.js), U: das Umland, group: was davon gebaut ist, plan: der Ort. */
-function hoefe(hof, U, group, plan, monat, was) {
+function hoefe(hof, U, group, plan, monat, was, land) {
   ok(group, `${was}: Es gibt keine Höfe`);
   // (alle Ecken, sortiert nach Kästchen von 4 m)
   const kasten = new Map();
@@ -158,6 +159,46 @@ function hoefe(hof, U, group, plan, monat, was) {
     // (kein Baum, kein Zaun und kein Weg darin)
     for (const [f, bx, bu] of [...U.dinge, ...U.wald]) ok(Math.hypot(bx - x, bu - u) > (f === 'hecke' || f === 'jaegerzaun' ? 0.25 : 0.5) + Math.min(...DINGE[w].mass) / 2, `${wo} steht in: ${f}`);
     for (const { L } of U.linien) for (const [lx, lu] of L) ok(Math.hypot(lx - x, lu - u) > 0.4 + Math.min(...DINGE[w].mass) / 2 || lueckeZu({ d: lx, s: lu, a: [0.1, 0], b: [0, 0.1] }, o) > 0, `${wo} steht auf einem Weg`);
+  }
+  // Jedes Ding steht auf dem Boden, der dort gebaut ist (Codex, 29.12.2026: 82 von 93 Dingen schwebten 9 cm über der Wiese, weil es hinter den
+  // Höfen nur wenige Rasenstücke gibt): jedes einzeln gebaut, seine tiefsten Ecken gegen das Netz der Wiesen und die Rasenstücke des Orts
+  const wiese = bodenVon(land);
+  const augen = [[20, 27, -322], [21, 23, -320], [19, 15, -321], [19, 25, -325]];
+  const flimmert = (netze, haus, wo) => {
+    const f = flimmern([...netze.flatMap(([g, glanz]) => flaechen({ [glanz ? 'gloss' : 'fixed']: g })), ...haus], augen);
+    ok(f.px < 0.5, `${wo} flimmert (${f.px.toFixed(1)} Bildpunkte, bei ${f.wo})`);
+  };
+  /** Baut nur das Genannte aus den Höfen: [[Netz (im Rahmen des Orts), glänzend], …]. */
+  const einzeln = (teil) => {
+    const raten = hofRaten(city.core, { haeuser: [], sachen: [], ...teil }, monat);
+    let r = raten.next();
+    while (!r.done) r = raten.next();
+    r.value.group.updateMatrixWorld(true);
+    const out = [];
+    r.value.group.traverse((m) => m.geometry && out.push([(m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrixWorld), m.material !== city.core.matte]));
+    r.value.dispose();
+    return out;
+  };
+  const stuecke = plan.items.filter((i) => i.fp?.h > 0 && i.fp.h <= 0.3 && Math.abs(i.fp.cx) + i.fp.hw > 28).map(({ fp }) => fp);
+  for (const s of hof.sachen) {
+    const wo = `${was}: ${s.was} bei (${s.x.toFixed(1)}, ${s.u.toFixed(1)})`;
+    const netze = einzeln({ sachen: [s] });
+    const ecken = netze.flatMap(([{ attributes: { position: P } }]) => Array.from({ length: P.count }, (_, i) => new Vector3().fromBufferAttribute(P, i)));
+    const unten = Math.min(...ecken.map((e) => e.y));
+    ok(ecken.length > 20, `${wo} ist leer`);
+    for (const e of ecken) {
+      if (e.y > unten + 0.02) continue;
+      const b = Math.max(wiese(e.x, -e.z) ?? -9, ...stuecke.filter((q) => Math.abs(e.x - q.cx) < q.hw && Math.abs(e.z - q.cz) < q.hd).map((q) => q.h));
+      ok(e.y - b < 0.01, `${wo} schwebt ${(100 * (e.y - b)).toFixed(0)} cm über dem Boden`);
+      ok(b - e.y < (s.was === 'terrasse' ? 0.3 : 0.12), `${wo} steckt ${(100 * (b - e.y)).toFixed(0)} cm im Boden`);
+    }
+    flimmert(netze, [], wo);
+  }
+  // … und an jedem Haus, samt dem Haus selbst, liegen nie zwei Farben in einer Ebene (Codex, 29.12.2026: An acht Terrassentüren lief der
+  // Schwellenbalken genau in der Scheibe)
+  for (const h of hof.haeuser) {
+    const netze = einzeln({ haeuser: [h] });
+    for (const fern of [false, true]) flimmert(netze, gesetzt(flaechen(city.town.geo(h.it.name, fern)), h.it), `${was}: ${h.it.name}${fern ? ' (fern)' : ''} bei (${h.it.x.toFixed(1)}, ${(-h.it.z).toFixed(1)})`);
   }
   ok(monat > 4 && monat < 8 ? zahlen.planschbecken : !zahlen.planschbecken, `${was}: ${zahlen.planschbecken ?? 0} Planschbecken`);
   ok(monat === 0 ? zahlen.schneemann > 1 : !zahlen.schneemann, `${was}: ${zahlen.schneemann ?? 0} Schneemänner`);
@@ -253,7 +294,7 @@ for (const [monat, tag] of [[0, 20], [4, 5], [6, 10], [9, 20], [11, 10]]) {
     ok(rand > 200 && kanten.size > 8000, `Das Netz hat ${kanten.size} Kanten, ${rand} davon am Rand`);
   }
 
-  hoefe(U.hof, U, L.group.getObjectByName('Höfe und Gärten'), plan, monat, was);
+  hoefe(U.hof, U, L.group.getObjectByName('Höfe und Gärten'), plan, monat, was, L.group.getObjectByName('Felder und Hügel').geometry);
 
   // Jahreszeit
   const kuehe = zahl(U, 'schwarzbunt', 'rind');

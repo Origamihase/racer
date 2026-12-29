@@ -8,7 +8,7 @@ import { LAYER, feldSchnee } from './ground.js';
 import { FAR_LAYER } from '../farshadow.js';
 import { PROP, PropSet } from './forest.js';
 import { pflanzGeo } from './pflanzen.js';
-import { hofRaten, liegtSchnee, monatVon } from './umland-hof.js';
+import { HOCH, hofRaten, liegtSchnee, monatVon } from './umland-hof.js';
 import { AUGE, hoehe, umlandPlanRaten } from './umland-plan.js';
 import { ohneWurf } from '../../util.js';
 
@@ -24,8 +24,6 @@ function normale(x, u) {
 }
 /** Die Bäume quer zur Straße, vom Korb aus (m). */
 const STREIFEN = [[-1e3, -400], [-400, -220], [-220, 220], [220, 400], [400, 1e3]];
-/** So hoch liegt das Land über dem Boden der Welt (ground.js), unter den Rasenstücken und Höfen des Orts. */
-const HOCH = 0.03;
 
 function netz() {
   const [P, N, C, T, I] = [[], [], [], [], []];

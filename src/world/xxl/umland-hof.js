@@ -13,7 +13,7 @@ import { Bau, CITY, PAL, composeRaten, mix, release } from '../kit/citycore.js';
 import { hinterRaster, timber, timberGable } from '../kit/haus-bau.js';
 import { FASSADE, HOLZ as ANSTRICH } from '../kit/palette.js';
 import { HINTERHAEUSER } from '../kit/town.js';
-import { grundriss, lueckeZu } from './dorf.js';
+import { eckpunkte, grundriss, lueckeZu } from './dorf.js';
 
 /** So weit reicht der Blick auf die alten Häuser: so breit neben der Straße, von bis die Straße entlang (m). */
 const RAUM = { innen: 29.5, aussen: 66, u0: 296, u1: 512 };
@@ -25,6 +25,8 @@ const PFLASTER = [0.74, 0.7, 0.65];
 const KIES = [0.8, 0.73, 0.6];
 /** Oberkante der Wege und Terrassen: knapp über den Rasenstücken des Orts (kit/street.js lawn, 12 cm). */
 const OBEN = 0.17;
+/** So hoch liegt das Land über dem Boden der Welt (ground.js), unter den Rasenstücken und Höfen des Orts. */
+export const HOCH = 0.03;
 const JAEGER = [0xa9815a, 0x8f6a48, 0xb98f64];
 
 // --- Was in den Gärten steht -------------------------------------------------------------------------------------------------------------------
@@ -345,22 +347,29 @@ const FREI = [
   ['waesche', 38, 488], ['gemuese', 38, 493], ['gewaechshaus', 43, 490], ['kompost', 46, 496],
 ];
 
+/** Liegt (d, s) im Rechteck q? */
+const drin = ({ d: d0, s: s0, a, b }, d, s) => [a, b].every(([p, q]) => Math.abs((d - d0) * p + (s - s0) * q) <= p * p + q * q);
+
 /** Von hier schaut man auf die Wände (der Korb steigt immer an derselben Stelle auf, umland-plan.js AUGE). */
 const BLICK = { x: 20, u: 322 };
 
 /**
  * Der Plan. items: was der Ort selbst hat (layout.js), bauten: Grundrisse der neuen Häuser, linien: die neuen Straßen, monat: 0 … 11,
- * schnee: 0 … 1. In Teilen (raten.js). Ergebnis: { haeuser: [{ it, p, seiten }], sachen: [{ was, x, u, ry, wurf }], linien, zaun: [[Form, x, u, …]] für
+ * schnee: 0 … 1. In Teilen (raten.js). Ergebnis: { haeuser: [{ it, p, seiten }], sachen: [{ was, x, u, y, ry, wurf }], linien, zaun: [[Form, x, u, …]] für
  * PropSet, sperr: [[x, u, Radius]] – dort wächst nichts }.
  */
 export function* hofPlanRaten(items, { bauten = [], linien = [], monat = 6, schnee = 0 } = {}) {
   const rnd = mulberry32(2912026);
   const fest = [...bauten];
+  // (was der Ort flach auf den Boden legt, Rasen und Pflaster: Davon gibt es hinten nur wenige Stücke, sonst liegt dort das Land)
+  const flach = [];
   const nah = (x, u) => Math.abs(x) < RAUM.aussen && u > RAUM.u0 - 12 && u < RAUM.u1 + 12;
   for (const { fp } of items) {
-    if (!fp || !(fp.h > 0.3) || !nah(fp.cx, -fp.cz)) continue;
+    if (!fp || !(fp.h > 0) || !nah(fp.cx, -fp.cz)) continue;
     const [c, s] = [Math.cos(fp.ang ?? 0), Math.sin(fp.ang ?? 0)];
-    fest.push({ d: fp.cx, s: -fp.cz, a: [c * fp.hw, s * fp.hw], b: [-s * fp.hd, c * fp.hd] });
+    const o = { d: fp.cx, s: -fp.cz, a: [c * fp.hw, s * fp.hw], b: [-s * fp.hd, c * fp.hd] };
+    if (fp.h > 0.3) fest.push(o);
+    else flach.push({ ...o, h: fp.h });
   }
   const strecke = (L, breit) => {
     for (let i = 1; i < L.length; i++) {
@@ -376,6 +385,16 @@ export function* hofPlanRaten(items, { bauten = [], linien = [], monat = 6, schn
   // (hier: was davon in der Nähe des Hauses steht, das gerade an der Reihe ist)
   let hier = fest;
   const passt = (o, luft) => hier.every((q) => Math.hypot(q.d - o.d, q.s - o.s) > 30 || lueckeZu(q, o) >= luft);
+  /** So hoch liegt der Boden unter einem Grundriss (Codex, 29.12.2026: Vieles schwebte 9 cm). Halb auf einem Rasenstück: null. */
+  const boden = (o) => {
+    let h = HOCH;
+    for (const q of flach) {
+      if (Math.hypot(q.d - o.d, q.s - o.s) > 12 || lueckeZu(q, o) > 0) continue;
+      if (!eckpunkte(o).every(([d, s]) => drin(q, d, s))) return null;
+      h = Math.max(h, q.h);
+    }
+    return h;
+  };
   /** Stellt ein Ding hin, wenn dort Platz ist. ry: Drehung im Rahmen des Orts (z = −u). */
   const stelle = (was, x, u, ry, luft = 0.35) => {
     const { mass: [w, t], zeit } = DINGE[was];
@@ -386,10 +405,13 @@ export function* hofPlanRaten(items, { bauten = [], linien = [], monat = 6, schn
     const [c, s] = [Math.cos(ry), Math.sin(ry)];
     const o = { d: x, s: u, a: [(c * w) / 2, (s * w) / 2], b: [(s * t) / 2, (-c * t) / 2] };
     if (!passt(o, luft)) return false;
+    // (die Terrasse ist gemauert und reicht überall bis in den Boden)
+    const y = was === 'terrasse' ? 0 : boden(o);
+    if (y === null) return false;
     fest.push(o);
     if (hier !== fest) hier.push(o);
     plan.sperr.push([x, u, r * 0.8]);
-    plan.sachen.push({ was, x, u, ry, wurf: Math.floor(rnd() * 12), o });
+    plan.sachen.push({ was, x, u, y, ry, wurf: Math.floor(rnd() * 12), o });
     return true;
   };
 
@@ -518,7 +540,8 @@ function wand(b, { it, p, seiten }) {
           if (f === 0 && i === tuer) {
             off.push([x(i), vorn ? 1.1 : 1.3]);
             if (!vorn) {
-              b.win(x(i), 0.32, 1.3, Math.min(2.1, fh * 0.76), { cross: 2, sill: false });
+              // (die Terrassentür steht vor dem Schwellenbalken: Lägen beide in einer Ebene, flimmerten sie)
+              b.at(0, 0, 0.03, 0, () => b.win(x(i), 0.32, 1.3, Math.min(2.1, fh * 0.76), { cross: 2, sill: false }));
               continue;
             }
             b.door(x(i), 1.1, Math.min(2.3, fh * 0.8), ANSTRICH.gruen, { y: 0.05, steps: true });
@@ -556,7 +579,7 @@ export function* hofRaten(core, hof, monat) {
   }
   for (let i = 0; i < hof.sachen.length; i += 4) {
     bau((b) => {
-      for (const { was, x, u, ry, wurf } of hof.sachen.slice(i, i + 4)) b.at(x, OBEN - 0.05 - (was === 'terrasse' ? 0.12 : 0), -u, ry, () => DINGE[was].baue(b, { monat, wurf }));
+      for (const { was, x, u, y, ry, wurf } of hof.sachen.slice(i, i + 4)) b.at(x, y, -u, ry, () => DINGE[was].baue(b, { monat, wurf }));
     });
     yield;
   }
