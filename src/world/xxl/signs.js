@@ -51,6 +51,8 @@ function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
+  // Der erste Aufruf entscheidet. Chromium müsste die Schrift sonst für die sRGB-Textur von der Grafikkarte zurücklesen.
+  c.getContext('2d', { willReadFrequently: true });
   return c;
 }
 function toTexture(c) {

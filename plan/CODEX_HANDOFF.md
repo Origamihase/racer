@@ -24,7 +24,7 @@
 - `Signs.vorladen` nutzt ein freies Bild für eine einzige Beschriftung und rechnet die Zeit dafür an. Auch bei gleichem Schlüssel gilt nur der aktuelle Planeintrag. Nach der Ausfahrt entfällt die Vorbereitung für die alte Autobahn. Ohne Gelegenheit zum Vorladen entsteht das Schild wie bisher.
 - In Chromium mit WebGL auf dem Weg von Eisenach nach Erfurt bei 130 km/h kam die Textur mit 936 × 528 Pixeln bei Streckenmeter 1.990,10 auf die Grafikkarte. Erstmals zu sehen war das Schild wie zuvor bei 2.203,09. Die beiden PNGs der Beschriftung waren bytegleich.
 - `vorwegweiser-test` prüft auch den Wechsel der Aufschrift und die Freigabe. In 76 Fahrten mit 532 Zielwechseln blieben die Schilder und die Zufallsfolge gleich. Alle 1.593 vorbereiteten Texturen wurden genau einmal freigegeben.
-- Offen bleiben der Austausch der fernen Straßenstücke und Bäume beim Zielwechsel sowie Claudes Messung der Bildzeiten auf dem Laptop.
+- Die erste Laptopmessung zeigte einen neuen Ausschlag beim Vorladen. Für die sRGB-Textur las Chromium die Schrift von der Grafikkarte zurück. In `makeCanvas` fordert jetzt schon der erste 2D-Aufruf `willReadFrequently` an. Den Effekt auf die ganze Fahrt misst Claude erneut.
 
 ## Vorziehen an der Parklücke (#541)
 
