@@ -414,7 +414,18 @@
     const schirm = 'vec3 f(vec3 c) { return min(sqrt(min(c, vec3(4.)) / 2.) * 1.6, vec3(1.)); }';
     const flach = (fragmentShader) => new T.ShaderMaterial({ uniforms: { t: u.t, a: { value: null } }, depthTest: false, depthWrite: false, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: `uniform sampler2D t, a; ${schirm} void main() { ${fragmentShader} }` });
     const ganz = flach('gl_FragColor = vec4(f(texelFetch(t, ivec2(gl_FragCoord.xy), 0).rgb), 1.);');
-    const feld = flach('ivec2 p = ivec2(gl_FragCoord.xy) * 8; float n = 0.; for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) { vec3 d = abs(texelFetch(a, p + ivec2(i, j), 0).rgb - f(texelFetch(t, p + ivec2(i, j), 0).rgb)); if (max(d.r, max(d.g, d.b)) > .04) n++; } gl_FragColor = vec4(n / 64.);');
+    const feld = flach(`
+      ivec2 p = ivec2(gl_FragCoord.xy) * 8;
+      ivec2 groesse = textureSize(t, 0);
+      float n = 0.;
+      for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) {
+        ivec2 q = p + ivec2(i, j);
+        if (any(greaterThanEqual(q, groesse))) continue;
+        vec3 d = abs(texelFetch(a, q, 0).rgb - f(texelFetch(t, q, 0).rgb));
+        if (max(d.r, max(d.g, d.b)) > .04) n++;
+      }
+      gl_FragColor = vec4(n / 64.);
+    `);
     let vorher = null;
     let felder = null;
     let fp = null;
@@ -422,7 +433,7 @@
       if (vorher?.[0].width !== bild.width || vorher[0].height !== bild.height) {
         for (const z of [...(vorher || []), felder]) z?.dispose();
         vorher = [ziel(bild.width, bild.height), ziel(bild.width, bild.height)];
-        felder = ziel(bild.width >> 3, bild.height >> 3);
+        felder = ziel(Math.ceil(bild.width / 8), Math.ceil(bild.height / 8));
         feld.uniforms.a.value = vorher[0].texture;
         fp = new w.Uint8Array(felder.width * felder.height * 4);
       }
@@ -460,7 +471,8 @@
       B.gleich.anders++;
       kleiner(bild.texture, vorher[1], ganz, 1, 1);
       // der Ausschnitt mit Rand, beide Bilder in voller Größe
-      const bb = e.bb.map((v) => v * 8);
+      // Die letzte Reihe ist oben, die letzte Spalte rechts. Beide können schmaler als acht Punkte sein.
+      const bb = e.bb.map((v, i) => i % 2 ? Math.max(0, bild.height - (h - v) * 8) : Math.min(bild.width, v * 8));
       const [bw, bh] = [Math.min(bild.width, Math.max(320, bb[2] - bb[0] + 80)), Math.min(bild.height, Math.max(180, bb[3] - bb[1] + 80))];
       const x0 = Math.max(0, Math.min(bild.width - bw, ((bb[0] + bb[2] - bw) / 2) | 0));
       const y0 = Math.max(0, Math.min(bild.height - bh, bild.height - (((bb[1] + bb[3] + bh) / 2) | 0)));
@@ -469,6 +481,8 @@
     B.masse = [HB, HH];
     return { neu: () => { n = 0; }, nach: () => { B.letztes = merke(); pruefe(); }, merken, paar };
   };
+
+  B.farbprobe = farbe; // Gegenprobe am Bildrand in flimmer-probe.mjs
 
   // --- karten ---------------------------------------------------------------------------------------------------------
   const karten = (M, w) => {
