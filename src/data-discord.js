@@ -11,6 +11,8 @@ export const DISCORD_HERZEN = ['Selinach1999_', 'Beathlin', 'Kante', 'chi a na a
   'Vivi81', 'Sven', 'kaffee_mit_milc'];
 
 // Weitere Reaktionen und eine Antwort bis zum 25.12.2026. Chat, Abo und VIP. Nur die Stimme liest „laut“.
+// Mrmanno86 fragte im Discord nach dem Stream mit den Glückskeksen. Der Eigentümer, 29.12.2026, auf die Frage, ob er auch im Chat und im
+// Abspann vorkommen soll wie die anderen: „ja, bitte“. Eine Reaktion von ihm gibt es nicht, darum schickt er auch keine.
 export const DISCORD_VIPS = [
   { name: 'Sash', reaktion: '❤' },
   { name: 'OrigamiHase', reaktion: '👍' },
@@ -35,16 +37,11 @@ export const DISCORD_VIPS = [
   { name: 'Trinity2403 🎀', reaktion: '💚', laut: 'Trinity vierundzwanzig null drei' },
   { name: 'Sister_Snipterm', reaktion: '💚', laut: 'Sister Snipterm' },
   { name: 'Florian78', reaktion: '💚', laut: 'Florian achtundsiebzig' },
+  { name: 'Mrmanno86', laut: 'Mister Manno sechsundachtzig' },
 ];
 
-/**
- * Zu Gast in einem Erlebnis (data-erlebnis-kekse.js): Mrmanno86 fragte im Discord nach dem Stream mit den Glückskeksen. Der Eigentümer,
- * 29.12.2026: „Mini Adam soll sie verteilen und ihm geben“. Er sagt dort nichts, denn einen Satz von ihm dazu gibt es nicht.
- */
-export const KEKSGAST = { name: 'Mrmanno86', laut: 'Mister Manno sechsundachtzig' };
-
 // Nur die vollständigen Anzeigenamen umsetzen. So bleiben die anderen Namen und der Satz rundherum unverändert.
-const mitLautschrift = [...DISCORD_VIPS, KEKSGAST].filter((f) => f.laut);
+const mitLautschrift = DISCORD_VIPS.filter((f) => f.laut);
 export function liesFanNamen(text) {
   for (const { name, laut } of mitLautschrift) {
     if (!text.includes(name)) continue;
@@ -93,6 +90,12 @@ export const DISCORD_ANTWORTEN = [
 ];
 
 /**
+ * Alle Discord-Fans, jeder einmal: Nach ihnen heißen Straßen in der SkylineTV-LIVE-Stadt (world/kit/modellstadt.js), und in Speyer gibt Mini
+ * Adam ihnen Glückskekse (data-erlebnis-kekse.js). Neue kommen hinten dazu.
+ */
+export const DISCORD_NAMEN = [...new Set([...DISCORD_HERZEN, ...DISCORD_ANTWORTEN.flatMap((a) => (a.antwort ? [a.name, a.antwort.name] : [a.name])), ...DISCORD_VIPS.map((f) => f.name)])];
+
+/**
  * gibt: wie oft eine Spende, ein neues Abo, ein verschenktes Abo, ein neuer VIP des Streams von einem von ihnen kommt
  * (wer in diesem Stream noch nichts gegeben hat, ist eher dran: neu, Gewicht) – so stehen sie im Abspann unter „Danke
  * an“ (der Eigentümer, 19.12.2026: „Im Abspann sollen sie auch vorkommen :) (Als Subs, Spender etc) (...VIP...)“) ·
@@ -103,5 +106,5 @@ export const DISCORD_ANTWORTEN = [
 export const DISCORD_CFG = {
   gibt: { spende: 0.12, sub: 0.25, gift: 0.4, vip: 0.4 }, neu: 3,
   // Bei 38 Namen sehen wir jeden in etwa 36 % der Streams (zuvor 6 bis 12 von 23).
-  come: [9, 18], herz: [25, 900], kmh: 125, fuer: 4, nach: [1.5, 3.5], antwort: [2.5, 4.5],
+  come: [10, 18], herz: [25, 900], kmh: 125, fuer: 4, nach: [1.5, 3.5], antwort: [2.5, 4.5],
 };

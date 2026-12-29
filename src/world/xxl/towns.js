@@ -285,6 +285,8 @@ export class Towns {
     this.uhr = START_MINUTEN;
     this.kamera = null;
     this.spiegel = true;
+    // Wer beim nächsten Besuch eines Erlebnisses zu Gast ist (game/erlebnis.js gaeste, main/fahrt.js): (Schlüssel) => [{ name, akt }] oder null
+    this.gaeste = null;
   }
 
   laubAmOrt(p) {
@@ -478,7 +480,7 @@ export class Towns {
     // ein Erlebnis an der Parklücke (erlebnisse.js), etwa Ed Debbie’s in Chicago: was es dazu im Ort braucht, und die Leute
     const erlebnis = sec.kind === 'stadt' && plan.markt?.huetten.length ? ERLEBNIS_ORTE[places[sec.place].key] : null;
     if (erlebnis) {
-      it.erlebnis = yield* ERLEBNIS_BAU[erlebnis](K, plan, it, this.gradAn(places[sec.place]), this.kalender);
+      it.erlebnis = yield* ERLEBNIS_BAU[erlebnis](K, plan, it, this.gradAn(places[sec.place]), this.kalender, this.gaeste?.(erlebnis) ?? null);
       group.add(it.erlebnis.group);
     }
   }

@@ -51,6 +51,7 @@ export function xxlStart(title) {
   if (title) xxl.zustandCfg = null;
   xxl.towns.uhr = title ? (m.settings?.startzeit ?? START_MINUTEN) : game.clock;
   xxl.towns.kamera = m.camera;
+  xxl.towns.gaeste = (laden) => game.markt.besuch.gaeste(laden);
   xxl.reset(startNode(m.startId), startPlace(m.startId));
   // am Navi-Ziel bleibt der Wagen am Brunnen stehen, bis das Spiel ihn weiterfahren lässt (BrunnenTV)
   xxl.arrival.hold = !title;
