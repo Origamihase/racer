@@ -578,7 +578,9 @@ try {
   await page.waitForTimeout(400);
   const imMenu = await page.evaluate(zeileMessen, false);
   pruefe(!imMenu.probleme.length, `Speicher voll, Pause: ${imMenu.probleme.join(' · ')}`);
-  await page.click('.screen-pause .speicher-info');
+  // Die Pausenkarte blendet sich beim ersten Zeichnen noch ein. Mit SwiftShader dauerte es bis zum nächsten Bild
+  // 57 s (29.12.2026). Weiter auf einen sichtbaren und stabilen Knopf warten, bevor der echte Klick kommt.
+  await page.click('.screen-pause .speicher-info', { timeout: 120_000 });
   await page.waitForTimeout(300);
   const erklaert = await page.evaluate(zeileMessen, true);
   pruefe(!erklaert.probleme.length, `Speicher voll, Pause, ⓘ: ${erklaert.probleme.join(' · ')}`);
