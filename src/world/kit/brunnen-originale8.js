@@ -3,6 +3,7 @@
 import { CITY, PAL } from './citycore.js';
 import { DECKE } from './palette.js';
 import { TAU, STONE, IRON, SURF, JET, FLOOR, figureAt, spout } from './brunnen-formen.js';
+import { krone } from './blumen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
 import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, pfeiler, teller, blumenkranz, wappen, wasserRing, wasserUmriss } from './brunnen-original-teile.js';
@@ -1015,7 +1016,11 @@ function markkleeberg(b) {
   schilf(b, -3.05, 1.35, wy - 0.03, 9, 1.25);
   schilf(b, 2.9, 1.6, wy - 0.03, 9, 1.35);
   schilf(b, 1.7, -2.75, wy - 0.03, 9, 1.4);
-  roh(b, () => { for (const [x, z, r, c] of [[-2.0, -2.75, 0.55, CITY.leaf], [-1.2, -3.1, 0.42, CITY.leafDark], [2.75, -2.05, 0.42, DECKE.dunkelrot]]) b.F.ball(x, wy + 0.08 + r * 0.45, z, r, c, { ws: b.lod ? 6 : 9, hs: b.lod ? 4 : 6, sy: 0.85 }); });
+  roh(b, () => {
+    krone(b, [[-2.0, wy + 0.33, -2.75, 0.55, 0.85]], CITY.leaf);
+    krone(b, [[-1.2, wy + 0.27, -3.1, 0.42, 0.85]], CITY.leafDark);
+    for (const [x, y, z, r] of [[2.75, 0.24, -2.05, 0.34], [2.52, 0.16, -2.3, 0.24], [3.0, 0.15, -1.85, 0.23], [2.66, 0.44, -2.02, 0.2]]) b.F.ball(x, wy + y, z, r, DECKE.dunkelrot, { ws: b.lod ? 6 : 9, hs: b.lod ? 4 : 6, sy: 0.9 });
+  });
   return [wy, 5.2];
 }
 
@@ -1155,7 +1160,7 @@ function malente(b) {
     F.rod([0, 1.86, z0], [0, 2.06, z0 - 0.02], 0.026, e, { seg: 6, caps: true });
     const q = [[0, 2.04, z0 + 0.02], [0.14, 2.1, z0 - 0.12], [0.26, 1.98, z0 - 0.24], [0.33, 1.72, z0 - 0.31], [0.36, 1.42, z0 - 0.34], [0.42, 1.24, z0 - 0.4]];
     for (let i = 1; i < q.length; i++) F.rod(q[i - 1], q[i], 0.034, e, { seg: 7, caps: true });
-    for (const [x, z, r, c] of [[-1.5, -1.05, 0.52, CITY.leaf], [-0.85, -1.72, 0.55, CITY.leafDark], [0.95, -1.68, 0.5, CITY.leaf], [1.62, -0.95, 0.46, CITY.leafDark], [1.78, 0.55, 0.34, CITY.leaf]]) F.ball(x, 0.1 + r * 0.7, z, r, c, { ws: b.lod ? 6 : 9, hs: b.lod ? 4 : 6, sy: 1.1 });
+    for (const [x, z, r, c] of [[-1.5, -1.05, 0.52, CITY.leaf], [-0.85, -1.72, 0.55, CITY.leafDark], [0.95, -1.68, 0.5, CITY.leaf], [1.62, -0.95, 0.46, CITY.leafDark], [1.78, 0.55, 0.34, CITY.leaf]]) krone(b, [[x, 0.1 + r * 0.7, z, r, 1.1]], c);
   });
   bogen(b, [0, 1.35, z0 + 0.64], [0, -0.1, 0.55], wy, 0.045);
   return [wy, 2.2];
