@@ -75,7 +75,7 @@ const wo = (o) => {
   for (let q = o; q; q = q.parent) if (/^XXL-(Stück|Anschluss|Knoten|Autobahn)/.test(q.name)) return q.name.replace(/^(XXL-Anschluss)-.*/, '$1');
   return o === W.road.road ? 'Autobahn' : '?';
 };
-const summe = new Map(); // was → { m2, wo zuerst }
+const summe = new Map(); // was → { m2, wo zuerst }; Fahrbahnen über alle Stellen, Bankette je Stelle
 const dazu = (was, m2, stelle) => {
   if (!summe.has(was)) summe.set(was, { m2: 0, stelle });
   summe.get(was).m2 += m2;
@@ -111,13 +111,12 @@ function pruefe(ort) {
       }
       if (tief && !darueber.length) {
         frei += m2;
-        for (const [h] of bankett(x, z)) if (h > y + 0.001 && h < y + RAUM) dazu(`${wo(d.o)}: Bankett über dem Asphalt`, m2, `${stelle}, ${((h - y) * 1000).toFixed(1)} mm`);
+        for (const [h] of bankett(x, z)) if (h > y + 0.001 && h < y + RAUM) dazu(`${ort}, ${wo(d.o)}: Bankett über dem Asphalt`, m2, `${stelle}, ${((h - y) * 1000).toFixed(1)} mm`);
       }
     }
   }
 }
 // 3. Kanten der Dreiecke auf unserem Rand, von rechts (unsere Straße) und von links (die einmündende)
-let stummel = 0;
 const fertig = new Set();
 function naht(sec, prev, next) {
   const st = stubOf(sec, prev, next);
@@ -126,7 +125,8 @@ function naht(sec, prev, next) {
   fertig.add(art);
   const [m0, m1] = [st.mund[0], st.mund.at(-1)];
   const [a, b] = [Math.max(sec.s0, st.a - 12), Math.min(sec.s1, st.b + 12)];
-  for (const grenze of [null, st.s + 1, st.s - 1.3]) { // auch wenn mitten in der Mündung ein Stück Straße endet
+  // auch wenn mitten in der Mündung ein Stück Straße endet, genau an einer ihrer Stützstellen oder knapp daneben
+  for (const grenze of [null, st.s + 1, st.s - 1.3, st.cut, ...st.mund.flatMap((m) => [m - 0.003, m, m + 0.003])]) {
     const kanten = { rechts: new Set(), links: new Set() };
     for (const [von, bis] of grenze === null ? [[a, b]] : [[a, grenze], [grenze, b]]) {
       buildPiece(mats, sec, prev, next, von, bis, false).traverse((o) => {
@@ -134,18 +134,20 @@ function naht(sec, prev, next) {
         for (const d of dreiecke(o)) for (let i = 0; i < 3; i++) {
           const [p, q, r] = [d[i], d[(i + 1) % 3], d[(i + 2) % 3]].map(([x, , z]) => ({ x, s: -z }));
           const rand = (p.s + q.s) / 2 < st.cut ? st.near : st.far;
-          if (Math.abs(p.x - rand) > 1e-4 || Math.abs(q.x - rand) > 1e-4 || Math.min(p.s, q.s) < m0 - 1e-3 || Math.max(p.s, q.s) > m1 + 1e-3) continue;
+          if (Math.abs(p.x - rand) > 1e-4 || Math.abs(q.x - rand) > 1e-4 || Math.min(p.s, q.s) < m0 - 0.006 || Math.max(p.s, q.s) > m1 + 0.006) continue;
           kanten[r.x > rand ? 'rechts' : 'links'].add([p.s, q.s].sort((u, w) => u - w).map((s) => s.toFixed(3)).join(' bis '));
         }
       });
     }
-    stummel++;
     const [re, li] = [kanten.rechts, kanten.links].map((k) => [...k].sort().join(', '));
-    ok(kanten.rechts.size >= 3 && re === li, `Einmündung ${art}${grenze === null ? '' : ', geteilt'}: Unser Rand hat die Kanten ${re}, die einmündende Straße ${li}`);
+    ok(kanten.rechts.size >= 3 && re === li, `Einmündung ${art}${grenze === null ? '' : `, geteilt bei ${(grenze - m0).toFixed(3)} m`}: Unser Rand hat die Kanten ${re}, die einmündende Straße ${li}`);
   }
 }
 
-for (const [ziel, halte] of [['Hanau', ['merge', 'exit', 'land']], ['Köln', ['exit']], ['London', ['exit', 'end', 'begin', 'merge']], ['Innsbruck', ['exit', 'land', 'conn']]]) {
+for (const [ziel, halte] of [
+  ['Darmstadt', ['exit', 'merge']], ['Schwangau', ['exit', 'land']], ['Wien', ['exit', 'conn']], ['Leuna', ['exit', 'land']],
+  ['Hanau', ['merge', 'exit', 'land']], ['Köln', ['exit']], ['London', ['exit', 'end', 'begin', 'merge']], ['Innsbruck', ['exit', 'land', 'conn']],
+]) {
   M.xxl.target(ziel);
   for (const halt of halte) {
     if (!M.xxl.warpTo(halt, 60, 4e5)) continue;
@@ -159,10 +161,10 @@ for (let k = 0; k < 400 && fertig.size < 3; k++) {
   W.step(200, 30);
   W.xxl.trip.cur.sections.forEach((c, i, l) => naht(c, l[i - 1], l[i + 1]));
 }
-ok(stummel === 9, `Nur ${stummel / 3} Arten von Einmündungen gefunden`);
-ok(orte >= 9, `Nur ${orte} der Stellen gefunden`);
+ok(fertig.size === 3, `Nur ${fertig.size} Arten von Einmündungen gefunden`);
+ok(orte >= 16, `Nur ${orte} der Stellen gefunden`);
 ok(ueber > 1000 && frei > 1000, `Zu wenig gefunden: ${ueber.toFixed(0)} m² Fahrbahn über Fahrbahn, ${frei.toFixed(0)} m² tieferer Asphalt frei`);
-// (am Ende der Autobahn liegt der 8 cm breite Rand der Rampe frei, der sonst unter ihr steckt)
-for (const [was, e] of [...summe].sort()) ok(e.m2 < (/Bankett/.test(was) ? 3 : 1), `${was}, ${e.m2.toFixed(1)} m² (zuerst ${e.stelle})`);
+// (am Ende der Autobahn liegt der 8 cm breite Rand der Rampe frei, der sonst unter ihr steckt: 1,2 m² je Stelle)
+for (const [was, e] of [...summe].sort()) ok(e.m2 < (/Bankett/.test(was) ? 1.5 : 1), `${was}, ${e.m2.toFixed(1)} m² (zuerst ${e.stelle})`);
 console.log(`belag-test: ${checks} Prüfungen an ${orte} Stellen, ${ueber.toFixed(0)} m² Fahrbahn über Fahrbahn, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

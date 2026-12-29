@@ -1305,17 +1305,18 @@ function stubInto(asph, marks, grass, st, sRef, prev, sec, next, ss) {
   const gBase = uvBase(sRef, 7);
   const Va = (x, s) => asph.vert(x, 0, -(s - sRef), 0, 1, 0, x / tile, (s - base) / tile);
   const Vg = (x, s) => grass.vert(x, 0, -(s - sRef), 0, 1, 0, x / 7, (s - gBase) / 7);
-  const { w, R } = st;
-  const sN = st.s - w / 2; // nahe Kante (kleineres s)
-  const sF = st.s + w / 2;
+  const { R } = st;
   // Fahrbahn des Stummels. Sie setzt an unserem Rand an, an denselben Stützstellen wie er. Unter unserer Straße lägen zwei
-  // Beläge auf gleicher Höhe und tauschten von Bild zu Bild die Plätze (ground.js UNTER_Y)
-  const fest = (s) => st.mund.some((m) => Math.abs(m - s) < 0.005);
-  const stellen = [...st.mund, ...ss.filter((s) => s > sN && s < sF && !fest(s))].sort((p, q) => p - q);
+  // Beläge auf gleicher Höhe und tauschten von Bild zu Bild die Plätze (ground.js UNTER_Y).
+  // (endet das Stück keine 5 mm neben einer Stelle der Mündung, hat unser Rand dort nur dieses Ende, siehe buildPiece)
+  const mund = st.mund.map((m) => ss.find((s) => Math.abs(m - s) <= 0.005) ?? m);
+  const [sN, sF] = [mund[0], mund.at(-1)]; // nahe Kante (kleineres s), ferne Kante
+  const stellen = [...mund, ...ss.filter((s) => s > sN && s < sF && !mund.includes(s))].sort((p, q) => p - q);
+  const nah = (s) => s < st.cut || (s === st.cut && st.at === 'end'); // wie crossSection
   const xi = Math.min(st.near, st.far) - 1;
   let vor = null;
   for (const s of stellen) {
-    const reihe = [Va(s < st.cut ? st.near : st.far, s)];
+    const reihe = [Va(nah(s) ? st.near : st.far, s)];
     for (let k = 0; k <= 8; k++) reihe.push(Va(xi + ((st.x1 - xi) * k) / 8, s));
     if (vor) for (let k = 1; k < reihe.length; k++) upQuad(asph, vor[k - 1], vor[k], reihe[k], reihe[k - 1]);
     vor = reihe;
