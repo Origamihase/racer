@@ -343,12 +343,12 @@ function markranzen(b) {
     F.rod([0.24, 0.18, 0.165], [0.25, 0.08, 0.19], 0.006, chrom, stab);
     b.xf([0.25, 0.035, 0.195], [0, 0, 0.2], 1, () => F.extrude(Array.from({ length: 10 }, (_, k) => [Math.sin(k * TAU / 10) * (k % 2 ? 0.022 : 0.05), Math.cos(k * TAU / 10) * (k % 2 ? 0.022 : 0.05)]).reverse(), -0.01, 0.01, PAL.signYellow));
   }), FIGUR);
-  // das Preisschild: Euro ist durchgestrichen, darüber wieder Mark
-  b.xf([0.52, 0.07, 0.3], [-0.16, -0.3, 0], 1, () => {
+  // das Preisschild, rot unterstrichen: wieder in Mark
+  b.xf([0.54, 0.07, 0.3], [-0.16, -0.3, 0], 1, () => {
     F.rod([0, 0, -0.03], [0, 0.2, -0.03], 0.014, chrom, stab);
-    F.rbox(0, 0.13, 0, 0.42, 0.24, 0.024, 0.03, PAL.signYellow);
-    druckschrift(F, '500 DM', 0.0, 0.19, 0.0285, 0.095, 0.0095, tinte);
-    F.rod([-0.17, 0.165, 0.0285], [0.17, 0.165, 0.0285], 0.007, rot, stab);
+    F.rbox(0, 0.13, 0, 0.46, 0.22, 0.024, 0.03, PAL.signYellow);
+    druckschrift(F, '500 DM', 0.0, 0.205, 0.0285, 0.08, 0.0085, tinte);
+    F.rod([-0.17, 0.175, 0.0285], [0.17, 0.175, 0.0285], 0.007, rot, stab);
   });
   // Kordel an drei Pfosten
   const pf = [[-0.7, 0.18], [-0.32, 0.46], [0.14, 0.52]];
