@@ -298,7 +298,7 @@ export const ECHT = {
   'Bischofsheim in der Rhön': {
     mega: ['Zwei auf einen Streich!', 'Hallo, Eisenplatten am Markt!'],
     chat: ['Die Platten passen genau zusammen'],
-    omi: ['Zwei kleine Brunnen nebeneinander. An den Wänden wiederholt sich das Muster aus Eisen.'],
+    omi: ['Einer ist achteckig, der andere lang. Beide tragen Platten aus Eisen mit lauter Bildern.'],
     fakt: 'Zwei Brunnen auf dem Bischofsheimer Marktplatz sind von verzierten Gusseisenplatten umgeben.',
   },
   'Bludenz': {
@@ -310,7 +310,7 @@ export const ECHT = {
   'Bremerhaven': {
     mega: ['Sieben Sterne am Tag!', 'Hallo, Großer Wagen am Stadtpark!'],
     chat: ['Der Große Wagen aus Granit ✨'],
-    omi: ['Sieben Stelen bilden den Großen Wagen. Auf jeder Kuppe glänzt eine schwarze Halbkugel.'],
+    omi: ['Sieben Stelen bilden den Großen Wagen. Auf jeder glänzt eine schwarze Halbkugel.'],
     fakt: 'Der Brunnen am Eingang zum Stadtpark in Lehe zeichnet das Sternbild mit sieben Granitstelen nach.',
   },
   'Béziers': {
@@ -388,7 +388,7 @@ export const ECHT = {
   'Friedrichstadt': {
     mega: ['Moin, Friedrichstadt!', 'Hallo, Brunnenhäuschen am Markt!'],
     chat: ['Ein Gedicht an jeder Seite'],
-    omi: ['Über dem Schacht hängt ein kleines Dach. An allen vier Seiten finde ich Schrifttafeln.'],
+    omi: ['Blau und weiß mit vier spitzen Giebeln. Darunter wohnt eine schwarze Pumpe.'],
     fakt: 'Vier plattdeutsche Wassersprüche von Klaus Groth schmücken das Friedrichstädter Brunnenhäuschen von 1879.',
   },
   'Geiselwind': {
@@ -548,9 +548,9 @@ export const ECHT = {
     fakt: 'Der Seepferdchenbrunnen steht im Neuen Kurpark am Timmendorfer Strand.',
   },
   'Traben-Trarbach': {
-    mega: ['Den Eimer langsam runter!', 'Hallo, Ziehbrunnen von 1754!'],
-    chat: ['Überall Steine, sogar über dem Eimer'],
-    omi: ['Der Eimer hängt an einer Winde. Die Mauer um ihn herum besteht aus vielen Steinen.'],
+    mega: ['Durst hinter Gittern!', 'Hallo, Ziehbrunnen von 1754!'],
+    chat: ['Oben wacht ein Lämmchen 🐑'],
+    omi: ['Hinter dem Gitter wartet eine Winde aus Holz. Kurbeln darf hier wohl niemand mehr.'],
     fakt: 'Am Ziehbrunnen in der Kordelstraße in Traben-Trarbach steht die Jahreszahl 1754.',
   },
   'Uelzen': {
@@ -693,8 +693,8 @@ export const ECHT = {
   },
   'Frankfurt (Oder)': {
     mega: ['Sieben Raben auf Sendung!', 'Hallo, Sieben-Raben-Brunnen!'],
-    chat: ['Oben glänzt der Zweig!'],
-    omi: ['Sechs Raben sitzen auf den Ästen. Der siebte hält ganz oben einen goldenen Zweig.'],
+    chat: ['Links leuchtet ein goldener Mond 🌙'],
+    omi: ['Der größte Rabe sitzt ganz oben. Einer wartet lieber draußen auf der Stufe.'],
     fakt: 'Der Name des Frankfurter Nachbarhauses „Sieben Raben“ gab Horst Engelhardt das Motiv für den Baum.',
   },
   'Freising': {
@@ -724,13 +724,13 @@ export const ECHT = {
   'Göteborg': {
     mega: ['Hej, Poseidon!', 'Hallo, Poseidon am Götaplatsen!'],
     chat: ['Der Fisch in der Hand spritzt!'],
-    omi: ['Poseidon hat einen Fisch in der Hand. Ausgerechnet der kleine Fisch macht hier Druck.'],
+    omi: ['Links spritzt der Fisch, rechts tropft die Muschel. Poseidon hat alle Hände voll zu tun.'],
     fakt: 'Carl Milles schuf für Göteborg einen sieben Meter hohen Poseidon aus Bronze.',
   },
   'Herford': {
     mega: ['Fahnen hoch!', 'Hallo, Neustädter Brunnen!'],
-    chat: ['Der Ritter hält die Stellung 🛡️'],
-    omi: ['Der Ritter hält das Banner auf der einen Seite und den Schild auf der anderen.'],
+    chat: ['Der kleine Ritter steht ganz oben 🛡️'],
+    omi: ['Sechs Pfeiler tragen eine Krone aus Stein. Obendrauf hält ein kleiner Ritter die Fahne.'],
     fakt: 'Auf dem Herforder Brunnen von 1599 trägt der Ritter den Schild der freien Reichsstadt.',
   },
   'Ingolstadt': {
@@ -789,8 +789,8 @@ export const ECHT = {
   },
   'Liverpool': {
     mega: ['Hello, Liverpool!', 'Hallo, Steble Fountain!'],
-    chat: ['Die Meerjungfrau sitzt ganz oben!'],
-    omi: ['Zwei Schalen übereinander. Die untere hat sechzehn kleine Überläufe.'],
+    chat: ['Alles aus schwarzem Eisen 🖤'],
+    omi: ['Zwei Schalen übereinander. Darunter sitzen vier Figuren und bleiben erstaunlich trocken.'],
     fakt: 'Das Original an der William Brown Street besteht aus Gusseisen mit Teilen aus Bronze.',
   },
   'Ludwigshafen': {
@@ -950,9 +950,9 @@ export const ECHT = {
     fakt: 'Vor dem Haus zur Münze erinnert der siebeneckige Brunnen an Siegfried den Drachentöter.',
   },
   'Überlingen': {
-    mega: ['Im Galopp zum See!', 'Hallo, Bodenseereiter!'],
+    mega: ['Einmal über den See, bitte!', 'Hallo, Bodenseereiter!'],
     chat: ['Zwei Meerjungfrauen tragen ein Pferd!'],
-    omi: ['Der Reiter sitzt hoch zu Ross. Und das Ross sitzt auf zwei Meerjungfrauen.'],
+    omi: ['Der Reiter sitzt hoch zu Ross. Und das Ross steht auf zwei Schwanzflossen.'],
     fakt: 'Peter Lenk stellte 1999 in Überlingen den Ritt über den Bodensee auf den Kopf.',
   },
   'Berchtesgaden': {
@@ -1035,8 +1035,8 @@ export const ECHT = {
   },
   'Detroit': {
     mega: ['Hello, Belle Isle!', 'Hallo, James Scott Memorial Fountain!'],
-    chat: ['Kleine Becken im großen 😍'],
-    omi: ['Acht kleine Becken um die Mitte. Den Löwen habe ich beim Zählen entdeckt.'],
+    chat: ['Die Löwen liegen in der ersten Reihe 🦁'],
+    omi: ['Oben springt das Wasser aus der Schale. Die Löwen lassen sich davon nicht stören.'],
     fakt: 'Der Marmorbrunnen im Belle Isle Park wurde 1925 fertiggestellt.',
   },
   'Palermo': {
@@ -1059,8 +1059,8 @@ export const ECHT = {
   },
   Erlensee: {
     mega: ['Hallo Langendiebach!', 'Zwei Pfeiler, ein Brunnen!'],
-    chat: ['Die steinernen Locken 😍'],
-    omi: ['Zwei rote Pfeiler tragen den Querbalken. Oben kringelt sich der Stein.'],
+    chat: ['Ganz oben sitzt ein Zapfen aus Stein 😍'],
+    omi: ['Zwei rote Pfeiler tragen den Querbalken. Darauf sitzt ein runder Giebel mit einem Kranz.'],
     fakt: 'Der Dorfbrunnen in Langendiebach trägt die Jahreszahl 1699.',
   },
   'Bad Vilbel': {
@@ -1178,9 +1178,9 @@ export const ECHT = {
     fakt: 'Die Pferde des Leipziger Mendebrunnens sind eigentlich Fabelwesen mit Fischschwanz.',
   },
   Düsseldorf: {
-    mega: ['Helau, Radschläger!', 'Handstand am Rhein!'],
-    chat: ['Beide kopfüber 🤸'],
-    omi: ['Bei den beiden Radschlägern sind die Füße ganz oben. Meine Kamera stimmt also.'],
+    mega: ['Helau, Radschläger!', 'Kopfüber am Rhein!'],
+    chat: ['Der eine jubelt, der andere steht kopf 🤸'],
+    omi: ['Ein Junge schlägt das Rad, der andere jubelt. Meine Räder bleiben lieber unten.'],
     fakt: 'Der Radschlägerbrunnen steht am Düsseldorfer Burgplatz.',
   },
   Basel: {
@@ -1354,7 +1354,7 @@ export const ECHT = {
   Wien: {
     mega: ['Servus Wien! Hier ist BrunnenTV!', 'Hochstrahlbrunnen, servus!'],
     chat: ['Servus! 🇦🇹', 'Wir sammeln fleißig: wieder ein Brunnen mehr 😂', 'Wien hat schöne Brunnen ⛲'],
-    omi: ['Zwölf hohe und vierundzwanzig kleine Strahlen umringen den großen in der Mitte.'],
+    omi: ['Zwölf hohe und vierundzwanzig kleine Strahlen umringen die Felsen mit dem großen Strahl.'],
     fakt: 'Abends wird der Hochstrahlbrunnen in Wien bunt beleuchtet 🌈',
   },
   Wiesbaden: {
@@ -1402,7 +1402,7 @@ export const ECHT = {
   'Köln': {
     mega: ['Alaaf, Heinzelmännchen!', 'Köln, hier ist BrunnenTV!'],
     chat: ['Kölle Alaaf! 🎉', 'Die Erbsen! 😂', 'Heinzelmännchen ❤'],
-    omi: ['Die kleinen Helfer haben die Treppe ganz für sich. Vorsicht vor den Erbsen!', 'Die Heinzelmännchen gingen, als jemand Erbsen auf die Treppe streute. Ich streue nichts.'],
+    omi: ['Oben hält die Schneidersfrau ihre Laterne. Auf der Treppe purzeln die Heinzelmännchen.', 'Die Heinzelmännchen gingen, als jemand Erbsen auf die Treppe streute. Ich streue nichts.'],
     fakt: 'Laut Sage verschwanden die Kölner Heinzelmännchen wegen der Erbsen auf der Treppe 🫛',
   },
   Mainz: {
