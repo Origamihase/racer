@@ -25,6 +25,9 @@ function auge({ F, lod }, x, y, z, r) {
   if (!lod) F.ball(x - r * 0.3, y + r * 0.45, z + r * 0.5, r * 0.32, weiss, klein);
 }
 
+/** Kasten: nah mit gebrochenen Kanten, fern einfach. */
+const kasten = ({ F, lod }, x, y, z, w, h, d, r, farbe) => (lod ? F.box(x, y, z, w, h, d, farbe) : F.rbox(x, y, z, w, h, d, r, farbe));
+
 /** Rad mit Nabe, Achse nach z. */
 function rad({ F, lod }, x, y, z, r, breit, reifen, nabe) {
   F.rod([x, y, z - breit / 2], [x, y, z + breit / 2], r, reifen, { seg: lod ? 8 : 18, caps: true });
@@ -111,31 +114,31 @@ function kirschautomat({ F, L, lod }) {
 /** Bahnübergang: Straße quer, Schranke mit Gegengewicht, Andreaskreuz und Blinklicht. */
 function schranke(b, x, winkel) {
   const { F, L, lod } = b;
-  F.rbox(x, 0, 0, 0.36, 0.05, 1.3, 0.01, PAL.asphalt);
+  kasten(b, x, 0, 0, 0.36, 0.05, 1.3, 0.01, PAL.asphalt);
   for (const z of [-0.5, 0.36, 0.52]) F.box(x, 0.045, z, 0.035, 0.012, 0.09, weiss);
-  F.rbox(x - 0.24, 0, 0.42, 0.13, 0.36, 0.13, 0.02, chrom);
+  kasten(b, x - 0.24, 0, 0.42, 0.13, 0.36, 0.13, 0.02, chrom);
   b.xf([x - 0.24, 0.32, 0.5], [0, 0, winkel], 1, () => {
     const n = lod ? 3 : 6;
-    F.rbox(-0.1, -0.05, 0, 0.12, 0.1, 0.05, 0.015, PAL.darkMetal);
-    for (let i = 0; i < n; i++) F.rbox((0.5 / n) * (i + 0.5) - 0.04, -0.025, 0, 0.5 / n, 0.05, 0.035, 0.008, i % 2 ? weiss : rot);
+    kasten(b, -0.1, -0.05, 0, 0.12, 0.1, 0.05, 0.015, PAL.darkMetal);
+    for (let i = 0; i < n; i++) kasten(b, (0.5 / n) * (i + 0.5) - 0.04, -0.025, 0, 0.5 / n, 0.05, 0.035, 0.008, i % 2 ? weiss : rot);
   });
   // Andreaskreuz auf der anderen Seite der Straße
   F.rod([x + 0.24, 0, 0.42], [x + 0.24, 0.92, 0.42], 0.02, chrom, { seg: lod ? 5 : 10, caps: true });
   for (const s of [-1, 1]) b.xf([x + 0.24, 0.84, 0.455 + s * 0.006], [0, 0, s * 0.62], 1, () => {
-    F.rbox(0, -0.032, 0, 0.36, 0.064, 0.02, 0.008, weiss);
-    for (const e of [-1, 1]) F.rbox(e * 0.145, -0.034, 0.001, 0.072, 0.068, 0.026, 0.008, rot);
+    kasten(b, 0, -0.032, 0, 0.36, 0.064, 0.02, 0.008, weiss);
+    for (const e of [-1, 1]) kasten(b, e * 0.145, -0.034, 0.001, 0.072, 0.068, 0.026, 0.008, rot);
   });
-  F.rbox(x + 0.24, 0.52, 0.45, 0.12, 0.15, 0.04, 0.02, PAL.darkMetal);
+  kasten(b, x + 0.24, 0.52, 0.45, 0.12, 0.15, 0.04, 0.02, PAL.darkMetal);
   L.ball(x + 0.24, 0.595, 0.475, 0.038, rot, { ...rund, sz: 0.5, ...schein });
 }
 
 // Malente. Der Ort hat zwei Bahnübergänge, und dazwischen fährt der ganze Zug.
 function doppelschranke(b) {
   const { F, L, lod } = b;
-  F.rbox(0, 0, -0.08, 1.64, 0.03, 0.62, 0.01, PAL.stone);
+  kasten(b, 0, 0, -0.08, 1.64, 0.03, 0.62, 0.01, PAL.stone);
   for (let i = 0; i < (lod ? 6 : 12); i++) {
     const x = -0.76 + (i * 1.52) / (lod ? 5 : 11);
-    if (Math.abs(Math.abs(x) - 0.45) > 0.22) F.rbox(x, 0.02, -0.08, 0.075, 0.035, 0.5, 0.01, holz);
+    if (Math.abs(Math.abs(x) - 0.45) > 0.22) kasten(b, x, 0.02, -0.08, 0.075, 0.035, 0.5, 0.01, holz);
   }
   for (const z of [-0.23, 0.07]) F.box(0, 0.05, z, 1.63, 0.03, 0.03, chrom);
   schranke(b, -0.45, 0.02);
@@ -143,9 +146,9 @@ function doppelschranke(b) {
   // der kleine Zug: rund, rot und gut gelaunt
   b.xf([0, 0.07, -0.08], [0, 0, 0], 1, () => {
     for (const x of [-0.15, 0.15]) for (const z of [-0.15, 0.15]) rad(b, x, 0.065, z, 0.065, 0.04, PAL.darkMetal, chrom);
-    F.rbox(0, 0.08, 0, 0.56, 0.12, 0.28, 0.05, PAL.marine);
-    F.rbox(0, 0.2, 0, 0.54, 0.24, 0.27, 0.07, rot);
-    F.rbox(0, 0.43, 0, 0.5, 0.05, 0.25, 0.03, PAL.chalk);
+    kasten(b, 0, 0.08, 0, 0.56, 0.12, 0.28, 0.05, PAL.marine);
+    kasten(b, 0, 0.2, 0, 0.54, 0.24, 0.27, 0.07, rot);
+    kasten(b, 0, 0.43, 0, 0.5, 0.05, 0.25, 0.03, PAL.chalk);
     for (const s of [-1, 1]) {
       for (const x of [-0.16, 0, 0.16]) L.box(x, 0.29, s * 0.131, 0.105, 0.09, 0.02, PAL.blossom[2], schein);
       F.box(0, 0.235, s * 0.133, 0.5, 0.025, 0.012, PAL.chalk);
@@ -193,7 +196,7 @@ function wannenauto(b) {
   const seg = lod ? 12 : 28;
   for (const z of [-0.3, 0.3]) for (const x of [-0.44, 0.44]) rad(b, x, 0.2, z, 0.2, 0.13, PAL.darkMetal, senf);
   for (const x of [-0.44, 0.44]) F.rod([x, 0.2, -0.3], [x, 0.2, 0.3], 0.03, chrom, stab);
-  F.rbox(0, 0.17, 0, 1.0, 0.1, 0.3, 0.03, PAL.darkMetal);
+  kasten(b, 0, 0.17, 0, 1.0, 0.1, 0.3, 0.03, PAL.darkMetal);
   // die Wanne: außen himmelblau, innen weiß, mit dickem Rand
   F.lathe(0, 0.25, 0, [[0.4, 0], [0.56, 0.08], [0.64, 0.24], [0.68, 0.42], [0.73, 0.44], [0.73, 0.49], [0.66, 0.5], [0.61, 0.44], [0.6, 0.36]], [PAL.awning[1], PAL.awning[1], PAL.awning[1], weiss, weiss, weiss, weiss, weiss, weiss], { seg, sz: 0.52, top: false });
   F.cyl(0, 0.62, 0, 0.61, 0.61, 0.02, PAL.water, { seg, sz: 0.52 });
@@ -224,8 +227,8 @@ function wannenauto(b) {
     F.rod([0.62, 0.5, s * 0.15], [0.76, 0.5, s * 0.15], 0.065, chrom, { seg: lod ? 6 : 14, caps: true });
     L.ball(0.76, 0.5, s * 0.15, 0.055, PAL.blossom[2], { ...rund, sx: 0.5, ...schein });
   }
-  F.rbox(-0.64, 0.26, 0, 0.2, 0.2, 0.3, 0.04, rot);
-  for (const x of [-0.68, -0.6]) F.rbox(x, 0.45, 0, 0.045, 0.06, 0.24, 0.01, chrom);
+  kasten(b, -0.64, 0.26, 0, 0.2, 0.2, 0.3, 0.04, rot);
+  for (const x of [-0.68, -0.6]) kasten(b, x, 0.45, 0, 0.045, 0.06, 0.24, 0.01, chrom);
   rohr(F, [[-0.66, 0.34, 0.15], [-0.7, 0.36, 0.22], [-0.76, 0.5, 0.23], [-0.77, 0.72, 0.23]], 0.026, chrom, 6);
   // Hahn am hinteren Rand
   rohr(F, [[-0.66, 0.74, 0], [-0.67, 0.9, 0], [-0.58, 0.95, 0], [-0.52, 0.87, 0]], 0.024, chrom, 6);
@@ -424,7 +427,7 @@ function zauberschwein(b) {
     F.rod([x * 0.62, 0.99, z - 0.1], [x, y, z], 0.006, PAL.gold, { seg: 3 });
     for (const q of [0, 1]) L.ball(x, y, z, r, PAL.signYellow, { ...klein, sx: q ? 1 : 0.3, sy: q ? 0.3 : 1.2, sz: 0.3, ...schein });
   }
-  return { w: 0.94, d: 0.92, h: 1.74, fleck: [0.89, 0.87] };
+  return { w: 0.97, d: 0.92, h: 1.74, fleck: [0.89, 0.87] };
 }
 
 // Mittweida. Warum ist die Turbine orange? Weil sie das Orange haben wollten.
@@ -625,13 +628,13 @@ function teddypflaster(b) {
   for (const z of [-0.22, 0.22]) F.box(0, 0.03, z, 1.4, 0.05, 0.05, chrom);
   for (let i = 0; i < 5; i++) F.box(-0.56 + i * 0.28, 0, 0, 0.12, 0.04, 0.72, holz);
   for (const x of [-0.27, 0.27]) for (const z of [-0.22, 0.22]) rad(b, x, 0.17, z, 0.1, 0.06, PAL.darkMetal, PAL.rust);
-  F.rbox(0, 0.19, 0, 0.84, 0.06, 0.4, 0.015, PAL.darkMetal);
+  kasten(b, 0, 0.19, 0, 0.84, 0.06, 0.4, 0.015, PAL.darkMetal);
   // Trog: oben breiter als unten, offen
   for (const s of [-1, 1]) {
-    b.xf([0, 0.24, s * 0.23], [s * 0.2, 0, 0], 1, () => F.rbox(0, 0, 0, 0.96, 0.36, 0.045, 0.012, PAL.petrol));
-    b.xf([s * 0.46, 0.24, 0], [0, 0, -s * 0.2], 1, () => F.rbox(0, 0, 0, 0.045, 0.36, 0.56, 0.012, PAL.petrol));
-    F.rbox(0, 0.575, s * 0.31, 1.16, 0.05, 0.06, 0.018, PAL.rust);
-    F.rbox(s * 0.55, 0.578, 0, 0.06, 0.044, 0.6, 0.018, PAL.rust);
+    b.xf([0, 0.24, s * 0.23], [s * 0.2, 0, 0], 1, () => kasten(b, 0, 0, 0, 0.96, 0.36, 0.045, 0.012, PAL.petrol));
+    b.xf([s * 0.46, 0.24, 0], [0, 0, -s * 0.2], 1, () => kasten(b, 0, 0, 0, 0.045, 0.36, 0.56, 0.012, PAL.petrol));
+    kasten(b, 0, 0.575, s * 0.31, 1.16, 0.05, 0.06, 0.018, PAL.rust);
+    kasten(b, s * 0.55, 0.578, 0, 0.06, 0.044, 0.6, 0.018, PAL.rust);
   }
   F.box(0, 0.4, 0, 0.94, 0.06, 0.5, tinte);
   for (const [x, z, r] of lod ? [[-0.35, 0.05, 0.11], [0.36, 0.05, 0.12]] : [[-0.4, 0.12, 0.09], [-0.34, -0.1, 0.12], [0.36, 0.1, 0.1], [0.4, -0.08, 0.12], [0.27, 0.17, 0.07], [-0.27, 0.19, 0.07]]) F.lathe(x, 0.44, z, [[r * 0.7, 0], [r, r * 0.8], [r * 0.55, r * 1.7]], tinte, { seg: 6, facet: true });
@@ -666,9 +669,9 @@ function teddypflaster(b) {
   F.ball(-0.2, 1.245, 0.005, 0.078, weiss, { ...rund, sz: 0.85 });
   // Grubenlampe hängt vorn
   F.rod([-0.42, 0.6, 0.35], [-0.42, 0.5, 0.4], 0.01, chrom, stab);
-  F.rbox(-0.42, 0.46, 0.41, 0.11, 0.035, 0.11, 0.012, PAL.brass);
+  kasten(b, -0.42, 0.46, 0.41, 0.11, 0.035, 0.11, 0.012, PAL.brass);
   L.rbox(-0.42, 0.33, 0.41, 0.085, 0.13, 0.085, 0.02, PAL.blossom[2], schein);
-  F.rbox(-0.42, 0.3, 0.41, 0.11, 0.035, 0.11, 0.012, PAL.brass);
+  kasten(b, -0.42, 0.3, 0.41, 0.11, 0.035, 0.11, 0.012, PAL.brass);
   return { w: 1.4, d: 0.83, h: 1.33, fleck: [1.35, 0.78] };
 }
 
@@ -676,14 +679,14 @@ function teddypflaster(b) {
 function kaefermassstab(b) {
   const { F, lod } = b;
   // Modelltisch mit Rahmen
-  for (const x of [-0.62, 0.62]) for (const z of [-0.36, 0.36]) F.rbox(x, 0, z, 0.08, 0.62, 0.08, 0.012, hellholz);
-  F.rbox(0, 0.58, 0, 1.44, 0.12, 0.92, 0.02, hellholz);
-  F.rbox(0, 0.69, 0, 1.34, 0.04, 0.82, 0.01, PAL.grass[1]);
+  for (const x of [-0.62, 0.62]) for (const z of [-0.36, 0.36]) kasten(b, x, 0, z, 0.08, 0.62, 0.08, 0.012, hellholz);
+  kasten(b, 0, 0.58, 0, 1.44, 0.12, 0.92, 0.02, hellholz);
+  kasten(b, 0, 0.69, 0, 1.34, 0.04, 0.82, 0.01, PAL.grass[1]);
   // Straße und zwei Häuschen
   F.box(0, 0.725, 0.22, 1.33, 0.014, 0.15, PAL.asphalt);
   for (let i = 0; i < (lod ? 4 : 8); i++) F.box(-0.56 + i * (lod ? 0.34 : 0.16), 0.734, 0.22, 0.07, 0.01, 0.014, weiss);
   for (const [x, z, w, c, d] of [[-0.5, -0.12, 0.2, PAL.wall[1], PAL.roof[0]], [-0.24, -0.26, 0.17, PAL.wall[3], PAL.roof[3]]]) {
-    F.rbox(x, 0.725, z, w, 0.15, 0.17, 0.008, c);
+    kasten(b, x, 0.725, z, w, 0.15, 0.17, 0.008, c);
     F.extrude([[x - w * 0.62, 0.875], [x + w * 0.62, 0.875], [x, 0.98]], z - 0.105, z + 0.105, d);
     F.box(x - w * 0.2, 0.78, z + 0.086, 0.045, 0.05, 0.008, PAL.glassDark);
     F.box(x + w * 0.2, 0.728, z + 0.086, 0.05, 0.095, 0.008, holz);
@@ -696,8 +699,8 @@ function kaefermassstab(b) {
     else F.ball(x, 0.86, z, 0.075, PAL.crown[i % 4], { ...klein, laub: true });
   });
   // das Auto auf der Straße traut sich nicht weiter
-  F.rbox(-0.32, 0.755, 0.22, 0.17, 0.05, 0.085, 0.015, blau);
-  F.rbox(-0.335, 0.8, 0.22, 0.09, 0.04, 0.075, 0.012, PAL.glassDark);
+  kasten(b, -0.32, 0.755, 0.22, 0.17, 0.05, 0.085, 0.015, blau);
+  kasten(b, -0.335, 0.8, 0.22, 0.09, 0.04, 0.075, 0.012, PAL.glassDark);
   for (const x of [-0.375, -0.265]) F.rod([x, 0.755, 0.172], [x, 0.755, 0.268], 0.022, tinte, { seg: 8, caps: true });
   // der Marienkäfer: riesig und freundlich
   b.xf([0.22, 0.73, 0.03], [0, 0.35, 0], 1, () => {
