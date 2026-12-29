@@ -761,6 +761,7 @@ export class Sky {
     this.sun.castShadow = shadows;
     // Schattenkamera immer einrichten, damit ein späteres Umschalten auf „mittel“/„hoch“ sofort passt
     this.sun.shadow.mapSize.set(shadowSize, shadowSize);
+    this.sun.shadow.getFrustum().alles = true; // zeichnet weiter alles, auch was sie nicht sieht (blickfeld.js)
     const c = this.sun.shadow.camera;
     // Art des Durchgangs für die Reihen am Rand (rowcull.js FORMEN): Die Karte der Sonne zeichnet sie wie vor Paket
     // B1, ohne Formen der Ferne und ab der ersten Reihe (dort steht, warum)

@@ -10,6 +10,7 @@ import { applyZustand } from '../world/kit/brunnen-zustand.js';
 import { SCENE } from '../world/xxl/charge.js';
 import { windowAt } from '../world/xxl/brunnentv.js';
 import { rowStats, setRowCull, setRowFirst } from '../world/rowcull.js';
+import { setBlickfeld, blickZahl } from '../world/blickfeld.js';
 import { loadPictures } from '../save.js';
 import * as sicht from '../ui/sicht.js';
 import { skyline } from '../map/skyline.js';
@@ -70,6 +71,16 @@ export function installPruefstand() {
     },
     set rowCull(on) {
       setRowCull(on);
+    },
+    // blickfeld = false zeichnet in jedem Durchgang auch, was seine Kamera nicht sehen kann (world/blickfeld.js); blickZahl: gefragte
+    // und weggelassene Netze, gerechnete Hüllen seit dem letzten Abruf
+    set blickfeld(on) {
+      setBlickfeld(on);
+    },
+    get blickZahl() {
+      const r = { ...blickZahl };
+      blickZahl.gefragt = blickZahl.weg = blickZahl.kugeln = 0;
+      return r;
     },
     // rowFirst = false: kein Durchgang lässt hinten Reihen weg (jeder zeichnet ab der ersten Instanz)
     set rowFirst(on) {

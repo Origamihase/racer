@@ -10,6 +10,7 @@ import { schneeEntlang } from './world/temperatur.js';
 import { curveTable, curveAt, cloudSunAt, regenlicht, sunUniforms } from './curve.js';
 import { SPIEGEL, installSpiegelRender, secLinks, abblende } from './world/spiegel.js';
 import { installSparsam } from './world/sparsam.js';
+import { installBlickfeld } from './world/blickfeld.js';
 import { seiten } from './map/linksverkehr.js';
 import { schriftSpiegeln } from './schrift.js';
 import { Course, MapPlanner } from './game/course.js';
@@ -72,7 +73,7 @@ import { recordVisit } from './ui/mapscreen.js';
 import { verenaPruefen } from './verena.js';
 import { albumBadges } from './ui/album.js';
 import { thinLine } from './ui/routemap.js';
-import { clamp, fmtClock } from './util.js';
+import { clamp, fmtClock, ohneWurf } from './util.js';
 import { START_MINUTEN, tageslicht } from './game/tageszeit.js';
 import { setSceneContext } from './scenes/context.js';
 import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, chargeGreet } from './scenes/start.js';
@@ -234,6 +235,8 @@ sky.far.setSize(quality.shadows ? quality.shadowSize : 0);
 installSpiegelRender(renderer, scene, (cam) => cam === sky.far.camera);
 // leere Netze gar nicht erst vorbereiten, ein Programm je Art von Netz (world/sparsam.js)
 installSparsam(renderer);
+// was eine Kamera nicht sehen kann, zeichnet sie nicht (world/blickfeld.js)
+installBlickfeld(renderer);
 const road = new Road(scene, ROAD_OPTS);
 const scenery = new Scenery(scene);
 // die Welt der Reise (src/world/xxl): Autobahnen, Ausfahrten, Rampen, Landstraßen und Orte aus der echten Karte
@@ -383,6 +386,11 @@ const compScene = new THREE.Scene();
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), compMat);
 quad.frustumCulled = false;
 compScene.add(quad);
+// dasselbe im Cockpit: hinter dem Innenraum, nach allem Festen und vor allem Durchsichtigen (main/bild.js renderCockpit)
+const compInnen = ohneWurf(() => new THREE.Mesh(quad.geometry, compMat));
+compInnen.name = 'Weltbild';
+compInnen.frustumCulled = false;
+compInnen.renderOrder = 1e5;
 // Die Regentropfen liegen außen auf der Frontscheibe: im Cockpitbild hinter allem im Innenraum und hinter den Wischern
 cockpit.root.add(windshield.layer);
 const compCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -995,7 +1003,7 @@ setSceneContext({
   // Spiel, Spielstand (jeder Schreibvorgang über tabs.write), Welt, Wagen und Oberfläche
   game, save, tabs, xxl, traffic, gegen, pickups, scenery, popStand, tesla, cockpit, facecam, adams, audio, speech, input, ui, menus, aktionBtn, fxState,
   // Renderer, Szenen, Kameras und Render-Ziele (main/bild.js, main/aufwaermen.js)
-  renderer, scene, sky, road, camera, cockpitCam, rearCam, sideCam, photoCam, worldRT, mirrorRT, sideRT, compScene, compCam, U, windshield, auto, sideOn, DEBUG,
+  renderer, scene, sky, road, camera, cockpitCam, rearCam, sideCam, photoCam, worldRT, mirrorRT, sideRT, compScene, compInnen, compCam, U, windshield, auto, sideOn, DEBUG,
   // aus main/kameras.js, main/bild.js und main/fahrt.js (für die Szenen)
   ALBUM_PIC, ONE, UP_AXIS, carEuler, carMatrix, carPos, carQuat, drone, tmpV, tmpV2, adamDo, lerpKeys, placeDrone, placeScene, setFov, updateCarMatrix, takeAlbumShot, xxlStart,
   // Abläufe von main.js

@@ -38,6 +38,7 @@ import { KIRCHEN } from './kit/dorfkirchen.js';
 import { dorfStoff } from './kit/dorfstoff.js';
 import { BACK, LAYER, bodenTon, feldSchnee } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
+import { nurImBlick } from './blickfeld.js';
 import { schildLeinwand, schriftNeu, schriftTextur } from '../schrift.js';
 
 // Eine gemeinsame Uhr für alle Baustellen. Ein Zyklus hat zwei weiche Übergänge von je 0,1 s.
@@ -418,7 +419,6 @@ export class Scenery {
     const mesh = cullByRows(new THREE.InstancedMesh(geo, mat || (wiegt ? plant.mat : fest), cap * NSLOTS), this.cull);
     if (wiegt) mesh.customDepthMaterial = plant.depth;
     mesh.name = 'Rand:' + name;
-    mesh.frustumCulled = false;
     mesh.castShadow = !OHNE_SCHATTEN.has(name);
     if (mesh.castShadow && !NAHER_SCHATTEN.has(name)) mesh.layers.enable(FAR_LAYER);
     mesh.receiveShadow = !wiegt;
@@ -1044,8 +1044,7 @@ export class Scenery {
       const idx = new Uint32Array(FC.quads * 6);
       for (let q = 0; q < FC.quads; q++) idx.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6);
       geo.setIndex(new THREE.BufferAttribute(idx, 1));
-      const mesh = new THREE.Mesh(geo, this.mats.field);
-      mesh.frustumCulled = false;
+      const mesh = nurImBlick(new THREE.Mesh(geo, this.mats.field));
       mesh.receiveShadow = true;
       mesh.name = 'Äcker';
       return mesh;

@@ -219,7 +219,6 @@ export class Bewuchs {
       const { geo, mat } = uferTeile()[t];
       const m = ohneWurf(() => cullByRows(new THREE.InstancedMesh(geo, mat, l.length), this.cull));
       m.name = t ? 'Ufersteine' : 'Schilf';
-      m.frustumCulled = false;
       m.receiveShadow = true;
       group.add(m);
       return m;

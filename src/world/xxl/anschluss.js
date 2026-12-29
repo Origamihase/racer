@@ -12,6 +12,7 @@ import { LICHT } from './lichtkarte.js';
 import { anschluesseOf, alongOf, DECK_Y, DAM, OPP_EDGE, CROSS_AB_GAP, WIDTH } from './anschlussplan.js';
 import { NAH } from './raten.js';
 import { UNTER_Y } from './ground.js';
+import { nurImBlick } from '../blickfeld.js';
 
 /** So weit vor bzw. hinter dem Spieler wird eine Anlage gebaut bzw. behalten (Meter längs). */
 const BUILD_AHEAD = 2100;
@@ -553,7 +554,7 @@ export class Anschluesse {
   addMesh(g, geo, mat, cast) {
     if (!geo) return;
     const m = new THREE.Mesh(geo, mat);
-    m.frustumCulled = false;
+    nurImBlick(m);
     m.castShadow = cast;
     m.receiveShadow = true;
     g.add(m);

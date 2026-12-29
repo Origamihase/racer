@@ -44,6 +44,7 @@
 import * as THREE from 'three';
 import { curveAt, curveBound, curveOffset, curveStamp } from '../curve.js';
 import { ohneWurf } from '../util.js';
+import { nurMitReihen } from './blickfeld.js';
 
 /** Länge einer Reihe in Metern entlang der Straße. */
 export const ROW = 50;
@@ -762,6 +763,11 @@ export function cullByRows(mesh, cull) {
   };
   mesh.userData.rowStart = new Uint32Array(1);
   mesh.userData.rowTotal = 0;
+  // Ohne eine Reihe, die diese Kamera sieht, kommt das Netz gar nicht erst in ihre Liste (blickfeld.js)
+  nurMitReihen(mesh, (renderer, camera) => {
+    const pass = cull.plan(renderer, camera, mesh);
+    return pass.last >= pass.first && at(pass.last + 1) > at(pass.first);
+  });
   mesh.onBeforeRender = (renderer, scene, camera) => before(renderer, camera);
   mesh.onAfterRender = (renderer, scene, camera, geometry, material) => after(renderer, camera, scene, geometry, material);
   mesh.onBeforeShadow = (renderer, object, camera, shadowCamera) => before(renderer, shadowCamera);
