@@ -2,7 +2,8 @@
 // zusammen: die Entfernungen über die ganze Karte, die Bewertung aller Orte, die neue Route – und in der Anzeige maßen
 // Gutschrift, Guthaben und jede Chatzeile für sich, wobei der Browser jedes Mal alles neu anordnete.
 //   1. Die Rechnung: Im Bild eines Gebots rechnet trip.distances nichts neu und navi.candidates stellt keine Liste auf,
-//      beides geschah in den zwei Bildern davor. Die Liste ist dieselbe wie frisch gerechnet, und ohne das Vorrechnen
+//      beides geschah in den zwei Bildern davor, solange der Wagen auf derselben Straße blieb und dieselben Orte nah sind
+//      (kommt genau dazwischen ein Ort in Reichweite, muss das Bild ihn mitnehmen: Fund der Rüttel-Probe). Die Liste ist dieselbe wie frisch gerechnet, und ohne das Vorrechnen
 //      kommen dieselben Gebote zur selben Zeit mit demselben Ziel.
 //   2. Die Anzeige: Chat, Gutschrift, Guthaben und Untertitel messen nichts, wenn sie gerufen werden, sondern einmal am Ende von update.
 // node tools/gebotsbild-test.mjs
@@ -38,19 +39,24 @@ function stream(seed, sek, vorher, knapp = false) {
   let neueListe = false;
   let fenster = false; // das Bild begann im Bieterfenster
   let budget = 0; // Restzeit, mit der die Liste entstand
+  /** Der Schlüssel der Liste (navi.js candidates) ohne die halben Minuten Restzeit: Straße, Weg, Ziel, Etappe und nahe Orte. */
+  const ohneRest = (key) => key.split(':').filter((_, i) => i !== 4).join(':');
+  const lagen = []; // Straße und Weg in den letzten drei Bildern
+  const lage = () => T.state() + ':' + T.version;
   const distances = T.distances;
   T.distances = (road) => {
     const D = distances.call(T, road);
-    if (!gesehen.has(D)) neueWeite = true;
+    if (!gesehen.has(D)) neueWeite = lagen.every((l) => l === lage());
     gesehen.add(D);
     return D;
   };
   const candidates = nv.candidates;
   nv.candidates = () => {
     const alt = nv.list;
+    const davor = ohneRest(nv.listKey);
     const l = candidates.call(nv);
     if (l !== alt) {
-      neueListe = true;
+      neueListe = davor === ohneRest(nv.listKey);
       budget = nv.budget;
     }
     return l;
@@ -92,6 +98,8 @@ function stream(seed, sek, vorher, knapp = false) {
       }
     }
     fenster = g.auction.phase === 'fenster';
+    lagen.push(lage());
+    if (lagen.length > 3) lagen.shift();
     S.step(DT);
   }
   return R;
@@ -108,7 +116,11 @@ for (const seed of [2, 7]) {
   ok(mit.gebote.join('|') === ohne.gebote.join('|'), `Zufall ${seed}: mit und ohne Vorrechnen andere Gebote:\n${mit.gebote.join(' | ')}\n${ohne.gebote.join(' | ')}`);
 }
 {
-  const R = stream(2, 420, true, true);
+  const R = { knapp: 0, liste: 0, weit: 0 };
+  for (let seed = 2; seed < 14 && R.knapp < 3; seed++) {
+    const S = stream(seed, 420, true, true);
+    for (const k of Object.keys(R)) R[k] += S[k];
+  }
   ok(R.knapp >= 3, `Nur ${R.knapp} Gebote lagen knapp hinter einer halben Minute`);
   ok(R.liste === 0 && R.weit === 0, `Knapp hinter einer halben Minute stellte das Bild von ${R.liste} Geboten die Liste der Orte auf, bei ${R.weit} rechnete es die Entfernungen neu`);
 }
