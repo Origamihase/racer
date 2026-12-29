@@ -192,13 +192,17 @@ for (const kaputt of [null, 3, 'kinderauto', [2]]) {
 // Wer als Gast eines Erlebnisses schon da war (game/erlebnis.js nachDemBesuch, #657): Es übersteht Laden und Speichern, sonst käme nach jedem Start derselbe
 {
   const s = loadSave();
-  s.gaesteDran = ['Becca', '🎄 ⭐zinnia⭐ 🎄'];
-  ok(storeSave(s) && same(loadSave().gaesteDran, ['Becca', '🎄 ⭐zinnia⭐ 🎄']), `gaesteDran übersteht Laden und Speichern nicht: ${JSON.stringify(loadSave().gaesteDran)}`);
+  const war = { runde: ['Becca', 'Sven', '🎄 ⭐zinnia⭐ 🎄'], zuletzt: ['Sven', '🎄 ⭐zinnia⭐ 🎄'] };
+  s.gaesteDran = war;
+  ok(storeSave(s) && same(loadSave().gaesteDran, war), `gaesteDran übersteht Laden und Speichern nicht: ${JSON.stringify(loadSave().gaesteDran)}`);
   ok(GAESTE_MAX > DISCORD_NAMEN.length, `gaesteDran fasst nur ${GAESTE_MAX} von ${DISCORD_NAMEN.length} Gästen: Dann käme mancher zweimal, bevor alle da waren`);
   for (const [war, ist] of [[undefined, 0], [null, 0], [7, 0], ['Becca', 0], [[1, 'Becca', null, 'x'.repeat(61)], 1], [Array(GAESTE_MAX + 5).fill('Sven'), GAESTE_MAX]]) {
-    const { gaesteDran } = parseSave(JSON.stringify({ ...DEFAULT_SAVE, gaesteDran: war }));
-    ok(Array.isArray(gaesteDran) && gaesteDran.length === ist, `gaesteDran ${JSON.stringify(war)?.slice(0, 40)}: ${JSON.stringify(gaesteDran)?.slice(0, 40)}`);
+    for (const feld of ['runde', 'zuletzt']) {
+      const { gaesteDran: G } = parseSave(JSON.stringify({ ...DEFAULT_SAVE, gaesteDran: { runde: [], zuletzt: [], [feld]: war } }));
+      ok(G.runde.length === (feld === 'runde' ? ist : 0) && G.zuletzt.length === (feld === 'zuletzt' ? ist : 0), `gaesteDran.${feld} ${JSON.stringify(war)?.slice(0, 40)}: ${JSON.stringify(G).slice(0, 60)}`);
+    }
   }
+  for (const kaputt of [undefined, null, 3, 'Becca', ['Becca']]) ok(same(parseSave(JSON.stringify({ ...DEFAULT_SAVE, gaesteDran: kaputt })).gaesteDran, { runde: [], zuletzt: [] }), `gaesteDran ${JSON.stringify(kaputt)} beginnt nicht von vorn`);
 }
 // der Beginn des letzten Streams (save.letzterStream, gedaechtnis.js; Audit 11 R5-K1, 19.12.2026): Ältere Stände kennen
 // ihn nicht – unbekannt (null; das Studio nennt dann keine Folgen „vom letzten Mal“); eine Zahl übersteht Laden und

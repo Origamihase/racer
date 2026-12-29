@@ -116,28 +116,46 @@ for (const [key, E] of ALLE) {
   for (const t of E.studio) ok(t.length <= 95 && /Parklücke/.test(t) && !/Mitleid/.test(t), `${key}, Sprachstudio: „${t}“ (${t.length} Zeichen)`);
 }
 
-// Die Gäste wechseln sich ab (der Eigentümer, 29.12.2026: „Die Leute sollen sich abwechseln.“): Niemand kommt zum zweiten Mal, bevor alle da
-// waren, nie jemand zweimal hintereinander, und wer neu auf die Liste kommt, ist noch in derselben Runde dran.
+// Die Gäste wechseln sich ab (der Eigentümer, 29.12.2026: „Die Leute sollen sich abwechseln.“). Aneinandergehängt ist jede Runde genau einmal die
+// ganze Liste, auch wenn sie mitten in einem Besuch endet (39 Namen, zwei je Besuch). Das zählt hier die Folge selbst, ohne die Regel aus dem Spiel:
+// Eine erste Fassung zählte den letzten Gast einer Runde schon für die nächste, und der Prüfstand rechnete genauso (Codex am PR #660).
+const niemand = () => ({ runde: [], zuletzt: [] });
 for (const [key, E] of ALLE.filter(([, e]) => e.gaeste)) {
   const { namen, je } = E.gaeste;
-  for (let saat = 1; saat <= 12; saat++) {
+  const anzahlen = [namen, namen.slice(1), [...namen, 'Neu 1'], [...namen, 'Neu 1', 'Neu 2']];
+  for (const liste of anzahlen) for (let saat = 1; saat <= 25; saat++) {
+    const wo = `${key}, ${liste.length} Gäste, Saat ${saat}`;
     const random = mulberry32(saat);
-    let dran = [];
-    let runde = [];
-    let letzte = [];
-    for (let n = 0; n < 3 * namen.length; n++) {
-      const liste = n < namen.length ? namen : [...namen, 'Neu im Discord'];
+    let dran = niemand();
+    const folge = [];
+    for (let n = 0; n * je < 6 * liste.length; n++) {
       const kommt = naechsteGaeste(liste, dran, je, random);
-      const wo = `${key}, Gäste, Saat ${saat}, Besuch ${n + 1}`;
-      ok(kommt.length === je && new Set(kommt).size === je && kommt.every((x) => liste.includes(x) && !letzte.includes(x)), `${wo}: ${kommt} nach ${letzte}`);
-      const fehlen = liste.filter((x) => !runde.includes(x));
-      ok(kommt.every((x) => fehlen.includes(x)) || fehlen.every((x) => kommt.includes(x)), `${wo}: ${kommt} kommt noch einmal, obwohl ${fehlen.length} noch nie da waren`);
-      runde = fehlen.every((x) => kommt.includes(x)) ? [...kommt] : [...runde, ...kommt];
+      const letzte = folge.slice(-je);
+      ok(kommt.length === je && new Set(kommt).size === je && kommt.every((x) => liste.includes(x) && !letzte.includes(x)), `${wo}, Besuch ${n + 1}: ${kommt} nach ${letzte}`);
+      folge.push(...kommt);
       dran = nachDemBesuch(liste, dran, kommt);
-      letzte = kommt;
     }
+    for (let i = 0; i + liste.length <= folge.length; i += liste.length) ok(new Set(folge.slice(i, i + liste.length)).size === liste.length, `${wo}: Runde ${i / liste.length + 1} hat nicht genau einen Keks für jeden`);
   }
-  const erste = new Set(Array.from({ length: 40 }, (_, i) => naechsteGaeste(namen, [], je, mulberry32(i * 77 + 5))[0]));
+  // Wer mitten in einer Runde neu auf die Liste kommt, ist noch in ihr dran. Wer von der Liste verschwindet, hält sie nicht auf.
+  for (let saat = 1; saat <= 25; saat++) {
+    const random = mulberry32(saat);
+    let dran = niemand();
+    const besuche = (liste, n) => Array.from({ length: n }, () => {
+      const kommt = naechsteGaeste(liste, dran, je, random);
+      dran = nachDemBesuch(liste, dran, kommt);
+      return kommt;
+    }).flat();
+    const vorher = besuche(namen, 5);
+    const mit = [...namen, 'Neu im Discord'];
+    const rest = besuche(mit, Math.ceil((mit.length - vorher.length) / je)).slice(0, mit.length - vorher.length);
+    ok(new Set([...vorher, ...rest]).size === mit.length, `${key}, Saat ${saat}: Mit einem neuen Namen auf der Liste kommt nicht jeder genau einmal dran`);
+    const wenige = namen.slice(0, 7);
+    ok(besuche(wenige, 14).every((x) => wenige.includes(x)), `${key}, Saat ${saat}: Mit einer kürzeren Liste kommt jemand, der nicht mehr darauf steht`);
+    dran = { runde: [...namen], zuletzt: namen.slice(-je) };
+    ok(besuche(namen, 1).every((x) => namen.includes(x)), `${key}, Saat ${saat}: Waren alle schon da, kommt niemand mehr`);
+  }
+  const erste = new Set(Array.from({ length: 40 }, (_, i) => naechsteGaeste(namen, niemand(), je, mulberry32(i * 77 + 5))[0]));
   ok(erste.size > 12, `${key}: Die Ersten sind fast immer dieselben (${[...erste]})`);
 }
 
@@ -199,7 +217,7 @@ function besuch(key, E, [lage, tempo, stumm, vorher], n, nimmt, start) {
     });
     speech.stopAll();
     ok(beginn.weg && !g.markt.besuch.drin && tafel > 0 === E.besuche[n % E.besuche.length].some((x) => x.wahl), `${wo}: Der Besuch endet nicht, Tafel ${tafel}`);
-    const D = drehbuch(E, n, nimmt, g.save.gaesteDran);
+    const D = drehbuch(E, n, nimmt, g.save.gaesteDran?.zuletzt);
     const soll = D.flatMap((a) => a.schritte).filter((s) => s.t);
     ok(log.adam.map((x) => x.text).join('|') === soll.map((s) => s.t).join('|') && log.adam.every((x, i) => x.name === (soll[i].w === 'adam' ? 'Mini Adam' : E.leute[soll[i].w])), `${wo}: ${log.adam.map((x) => `${x.name}: ${x.text}`).join(' | ')}`);
     ok(log.adam.every((x, i) => !i || x.t >= log.adam[i - 1].t + log.adam[i - 1].dur - KAUF.pause - 0.06), `${wo}: Zwei Sätze überlappen sich`);

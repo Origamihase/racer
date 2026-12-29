@@ -60,24 +60,28 @@ const folge = (E, besuch, gaeste) => besuch.flatMap((a) => {
   return E.akte[akt].schritte.map((s) => ({ ...s, akt, gast: a.gast, ...(s.t && { t: s.t.replace('{gast}', () => name) }) }));
 });
 
+/** Die laufende Runde aus denen, die schon da waren: Sind es alle, beginnt eine neue, und niemand war in ihr schon da. */
+const laufend = (namen, da) => (namen.every((n) => da.includes(n)) ? [] : da);
 /**
- * Wer als Nächstes kommt: je von namen, zuerst die, die in dieser Runde noch nicht da waren (dran: wer schon da war, der letzte am Ende).
- * Reichen sie nicht, beginnt die nächste Runde, aber nicht mit denen vom letzten Mal.
+ * Wer als Nächstes kommt: je von namen, zuerst die, die in dieser Runde noch nicht da waren. Endet sie mitten im Besuch, kommt der Nächste schon
+ * aus der neuen. Wer beim letzten Besuch da war, wartet, solange noch jemand anderes übrig ist.
+ * dran: { runde: wer in dieser Runde schon da war, zuletzt: wer beim letzten Besuch da war } (save.gaesteDran)
  */
 export function naechsteGaeste(namen, dran, je, random) {
   const raus = [];
-  const ziehe = (aus) => {
-    while (raus.length < je && aus.length) raus.push(aus.splice(Math.floor(random() * aus.length), 1)[0]);
-  };
-  ziehe(namen.filter((n) => !dran.includes(n)));
-  ziehe(namen.filter((n) => !raus.includes(n) && !dran.slice(-je).includes(n)));
+  let runde = laufend(namen, dran.runde);
+  while (raus.length < Math.min(je, namen.length)) {
+    const frei = namen.filter((n) => !runde.includes(n) && !raus.includes(n));
+    const andere = frei.filter((n) => !dran.zuletzt.includes(n));
+    const aus = andere.length ? andere : frei;
+    const name = aus[Math.floor(random() * aus.length)];
+    raus.push(name);
+    runde = laufend(namen, [...runde, name]);
+  }
   return raus;
 }
-/** … und wer danach in dieser Runde schon da war: Waren es alle, beginnt eine neue. */
-export const nachDemBesuch = (namen, dran, gaeste) => {
-  const alle = [...dran.filter((n) => !gaeste.includes(n)), ...gaeste];
-  return namen.every((n) => alle.includes(n)) ? gaeste : alle;
-};
+/** … und wer danach schon da war. gaeste: in der Reihenfolge, in der sie dran waren – nur wer nach dem Ende einer Runde kam, zählt für die neue. */
+export const nachDemBesuch = (namen, dran, gaeste) => ({ runde: gaeste.reduce((runde, n) => laufend(namen, [...runde, n]), laufend(namen, dran.runde)), zuletzt: gaeste });
 
 /** Eine Entscheidung in derselben Form wie das Menü beim Mitleidskauf (kaufwahl.js menue): So gelten dieselben Tasten. */
 const menue = (w, t) => ({
@@ -95,7 +99,7 @@ export class Erlebnis {
   /** Neuer Stream. hier, dran: wie erlebnisse und gaesteDran im Spielstand, wenn es keinen gibt; kommen: wer als Nächstes wo zu Gast ist. */
   reset() {
     this.hier = {};
-    this.dran = [];
+    this.dran = { runde: [], zuletzt: [] };
     this.kommen = {};
   }
 
