@@ -280,7 +280,7 @@ export function grossstadt(k) {
     const start = uc < len / 2;
     const hinten = hashKey('Platz hinten ' + key) % (2 * breiten.length);
     return breiten.map((w, i) => {
-      const wurf = k.rng(hashKey(`Platz ${i} ${key}`));
+      const wurf = k.rng(hashKey(`Platz ${i} ${key}${bild?.wurf ?? ''}`));
       const haupt = platz / 2 + N.haupt + w / 2;
       const [von, bis] = start || i === hinten ? [uc + haupt, len - N.ende - w / 2] : [RAND.vorn + BLOCK.kurz + N.davor + w / 2, uc - haupt];
       for (let v = 0; v < N.wuerfe; v++) {
