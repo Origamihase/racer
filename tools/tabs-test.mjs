@@ -1870,13 +1870,15 @@ for (const locks of ['halten', null]) {
   const alt = stand({ wallet: 100, settings: { ...DEFAULT_SAVE.settings, volume: 0.2 } });
   const fertig = stand({ wallet: 2837.77, n: 4, vv: { x: 4 }, visits: { Hanau: 1, Fulda: 3 }, settings: { ...DEFAULT_SAVE.settings, volume: 0.7 } });
   const offen = { ...alt, n: 4, vv: { x: 4 }, pending: zwischen, settings: fertig.settings };
+  // (ein Zwischenstand aus dem Spiel von vor den Kennungen der Tabs)
+  const ohneKennung = { ...offen, pending: { money: 2737.77, distance: 5500 } };
   // (wer das Megafon noch als Kauf im Spielstand hat, bekommt seinen Preis zurück, auch wenn dieser Stand erst jetzt kommt)
   const megafon = { ...fertig, wallet: 2387.77, upgrades: { ...fertig.upgrades, megafon: 1 } };
   const WIRFT = Symbol('SecurityError');
   const echt = globalThis.localStorage;
   // die Sperre jener Seite ist frei: Wer sich anstellt, bekommt sie gleich (null: keine Web Locks, kaputt: verweigert)
   const FREI = { request: (name, a, b) => Promise.resolve().then(() => (typeof a === 'function' ? a : b)({ name })) };
-  for (const [sperre, locks] of [['ohne Web Locks', null], ['Sperre frei', FREI], ['Sperren verweigert', VERWEIGERT]]) for (const [was, neu] of [['fertig gebucht', fertig], ['mit offenem Zwischenstand', offen], ['mit gekauftem Megafon', megafon]]) {
+  for (const [sperre, locks] of [['ohne Web Locks', null], ['Sperre frei', FREI], ['Sperren verweigert', VERWEIGERT]]) for (const [was, neu] of [['fertig gebucht', fertig], ['mit offenem Zwischenstand', offen], ['mit altem Zwischenstand ohne Kennung', ohneKennung], ['mit gekauftem Megafon', megafon]]) {
     const A = JSON.stringify(alt);
     const B = JSON.stringify(neu);
     // was die ersten Lesevorgänge liefern, danach immer B oder was der Start selbst geschrieben hat
