@@ -26,6 +26,7 @@ import { langerMarktDanzig } from './ortsbild-hanse.js';
 import { schlossSanssouci } from './ortsbild-schloss.js';
 import { albanKopenhagen } from './ortsbild-alban.js';
 import { martinBamberg } from './ortsbild-bamberg.js';
+import { plazaValencia } from './ortsbild-valencia.js';
 import { marktplatzLudwigsburg } from './ortsbild-ludwigsburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -420,7 +421,8 @@ export function ortsbilder() {
   platz('Ulrichstein', 'Basaltturm auf dem Schlossberg', bruchstein(boegen(2, 12, 6, grau)), bruchstein(uhr(8, 16, grau, rot)), tanne(14));
   platz('VVG der Stadt Riedlingen', 'Riedlinger Fachwerkgiebel', giebel(10, 10, weiss, ton), fach(11, 13, weiss, ton), fach(10, 11, gelb, rot));
   platz('Vaduz', 'Dunkler Kubus des Kunstmuseums', museum, land(12, 10, weiss, grau));
-  platz('Valencia', 'Weiße Schalen der Stadt der Künste', halle(23, 16, weiss), kuppel(14, 10, weiss, glas));
+  platz('Valencia', 'Basilika und Kathedrale an der Plaza de la Virgen', plazaValencia);
+  dahinter('Valencia', 'Weiße Schalen der Stadt der Künste', halle(23, 16, weiss), kuppel(14, 10, weiss, glas));
   platz('Valletta', 'Stadttor hinter dem Tritonenbrunnen', stadttorValletta);
   platz('Vancouver', 'Weiße Segel am Canada Place', canadaPlace);
   platz('Vatikanstadt', 'Kolonnaden am Petersplatz vor dem Apostolischen Palast', kolonnadenVatikan);

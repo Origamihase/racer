@@ -185,6 +185,10 @@ export const BAUWERK_CHAT = {
     'Kulturhaus! In Norwegen hieß es 2023 im Stream: „Genau, ihr Kulturbanausen, Leute“ 🎭😂', // XRwjv__9TuI 1:43:29
     'Alle dürfen rein! In einer Kneipe hier waren 2023 „Kinderwagen, Kinder und Hunde“ tabu 🐕', // XRwjv__9TuI 17:01
   ],
+  Valencia: [
+    'Adam als Stadtführer in Valencia: „Das ist der Palazzo del Mar... irgendwas.“ 🏛️😂', // j_mqexUfTEM 0:05:38
+    'Adam war an einem Donnerstag in Valencia. Da tagt hier am Tor mittags das Wassergericht 💧⚖️', // j_mqexUfTEM vom 14.06.2018, https://de.wikipedia.org/wiki/Wassergericht_von_Valencia
+  ],
   Valletta: [
     'So hieß es 2018 im Stream: „Der Eingang von Valletta ist hier hinter diesem Brunnen“ ⛲🚪', // XuR-yL3Ily0 4:01:55
     'Valletta 2018: „Der Eingang? Das Ding hat einen Eingang.“ Ja, und was für einen! 🚪😂', // XuR-yL3Ily0 4:01:53
