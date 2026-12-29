@@ -20,6 +20,9 @@
 //   wahlen – { Name: … }, wo der Spieler etwas aussucht (game/erlebnis.js beschreibt die Felder)
 //   besuche – je Besuch die Folge der Akte. Ein Eintrag { wahl: Name } ist eine Entscheidung des Spielers. Beim ersten Besuch
 //     kommt der erste, dann der nächste, nach dem letzten wieder der erste.
+//     { gast: i } ist der Akt für den i-ten Gast dieses Besuchs (gaeste).
+//   gaeste – { namen, je, akte }, wo echte Fans mitspielen: So viele (je) von namen kommen je Besuch, niemand zum zweiten Mal, bevor alle
+//     da waren (game/erlebnis.js). Jeder bekommt den nächsten Akt aus akte, darin steht {gast} für seinen Namen. Er selbst sagt nichts.
 //   posten – die Zeile der Abrechnung (data.js FINES), wenn es etwas kostet
 //   So wird ein Gespräch daraus (der Eigentümer, 29.12.2026: „Nutze das Wissensarchiv, setze aber kein Wissen vorraus“, „Finde den
 //     Sweetspot zwischen Zitat/Meme und 'unsinnig und/oder hölzern'“): Den Witz macht, was im Stream wirklich gefallen ist. Damit

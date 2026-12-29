@@ -57,11 +57,13 @@ for (const [key, E] of Object.entries(ERLEBNISSE)) {
     const erster = schritte.find((s) => s.t);
     ok(!erster || !MITTENDRIN.test(erster.t), `${key}, ${name}: beginnt mitten im Gespräch: „${erster?.t}“`);
   }
+  // Ein Abschnitt eines Besuchs: ein Akt, eine Entscheidung oder ein Gast, der einen der Akte aus E.gaeste bekommt
+  const enden = (a) => (typeof a === 'string' ? [E.akte[a].schritte] : 'gast' in a ? E.gaeste.akte.map((n) => E.akte[n].schritte) : wahlen[a.wahl]);
   E.besuche.forEach((besuch, i) => {
-    const alle = besuch.flatMap((a) => (typeof a === 'string' ? E.akte[a].schritte : wahlen[a.wahl].flat())).filter((s) => s.t);
+    const alle = besuch.flatMap((a) => enden(a).flat()).filter((s) => s.t);
     gesprochen += alle.length;
     eigene += alle.filter((s) => s.frei).length;
-    wege(besuch.map((a) => (typeof a === 'string' ? [E.akte[a].schritte] : wahlen[a.wahl]))).forEach((weg, j) => ok(echtGenug(weg), `${key}, Besuch ${i + 1}, Weg ${j + 1}: ${weg.filter((s) => s.frei).length} von ${weg.length} Sätzen sind nicht aus dem Stream (frei)`));
+    wege(besuch.map(enden)).forEach((weg, j) => ok(echtGenug(weg), `${key}, Besuch ${i + 1}, Weg ${j + 1}: ${weg.filter((s) => s.frei).length} von ${weg.length} Sätzen sind nicht aus dem Stream (frei)`));
   });
 }
 

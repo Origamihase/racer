@@ -16,6 +16,7 @@
 //   spendentexte – was Zuschauer zu ihrer Spende schreiben (game/spendentexte.js, seit dem 22.12.2026)
 //   fundstuecke – was in der Mysterybox, im Paket und im Laden steckt (game/gags.js, seit dem 22.12.2026)
 //   kleinraids   – wann welcher kleine Streamer mit wie vielen Leuten raidet (game/kleine.js, seit dem 23.12.2026)
+//   gaeste       – welche Fans als Nächstes in Speyer einen Glückskeks bekommen (game/erlebnis.js, seit dem 29.12.2026)
 // Eigen waren schon vorher der Chat (chatRnd) und die Saaten von Gags, Memes, Stammgästen und Co. Was noch aus
 // Math.random zieht: die Wirtschaft (Gebote), die Ereignisse des Streams und der Bau der Welt (mit ohneWurf und den
 // Zählern abgeschirmt); sie folgen als eigene Bereiche, Schritt für Schritt. Zwei Würfe beim Laden der Seite bleiben
