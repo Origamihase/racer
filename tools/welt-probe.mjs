@@ -291,11 +291,13 @@ if (FACECAM) {
     blick.weg += B.weg;
     blick.gefragt += B.gefragt;
     ok(B.ziele.length >= (cockpit ? 3 : 1), `Blickfeld, ${wo}: nur ${B.ziele.length} Bilder der Welt verglichen`);
+    ok(!B.bruch, `Blickfeld, ${wo}: Mit und ohne Weglassen lässt sich nicht vergleichen, ${B.bruch}`);
     ok(!B.anders.length, B.anders.length && `Blickfeld, ${wo}: Es fehlt etwas (src/world/blickfeld.js): ${B.schuld.join(', ') || 'kein einzelnes Netz'}, in ${B.anders.map((a) => `${a.punkte} Bildpunkten von ${a.breite} × ${a.hoehe}, einer bei ${a.wo}`).join('; ')}`);
     if (cockpit) {
       const G = await f.ev(rangVergleich);
       blick.rang++;
       blick.kante += G.punkte;
+      ok(!G.bruch, `Weltbild hinter dem Cockpit, ${wo}: Die beiden Reihenfolgen lassen sich nicht vergleichen, ${G.bruch}`);
       ok(G.mal === 1 && G.punkte <= RANG_PUNKTE, `Weltbild hinter dem Cockpit, ${wo}: ${G.punkte} Bildpunkte anders als mit dem Weltbild zuerst, einer bei ${G.wo} (main/bild.js renderCockpit, ${G.mal} Durchgänge)`);
     }
     blick.dauer += Date.now() - tb;

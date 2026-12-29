@@ -3,7 +3,10 @@
 // (Welt, Rückspiegel, Seitenfenster, Facecam, Rückfahrkamera; Halb-Fließkomma, vor der Komposition).
 // Läuft in der Seite (tools/welt-probe.mjs --facecam, Prüfung 11): s.ev(blickVergleich, mitFacecam).
 
-/** { ziele: [[Breite, Höhe], …], weg, gefragt, anders: [{ breite, hoehe, punkte, wo: [x, y] }], schuld: [Name des Netzes, …] } */
+/**
+ * { ziele: [[Breite, Höhe], …], weg, gefragt, bruch, anders: [{ breite, hoehe, punkte, wo: [x, y] }], schuld: [Name des Netzes, …] }
+ * bruch sagt, warum sich die beiden Reihen gar nicht vergleichen lassen (ein Zielbild fehlt, ist leer oder anders groß), sonst null.
+ */
 export function blickVergleich(mitFacecam) {
   const R = __MA.renderer;
   const { HalfFloatType } = __MA.THREE;
@@ -22,8 +25,20 @@ export function blickVergleich(mitFacecam) {
     return [...ziele].map((z) => {
       const daten = z.texture.type === HalfFloatType ? new Uint16Array(z.width * z.height * 4) : new Uint8Array(z.width * z.height * 4);
       R.readRenderTargetPixels(z, 0, 0, z.width, z.height, daten);
-      return { breite: z.width, hoehe: z.height, daten };
+      return { ziel: z, breite: z.width, hoehe: z.height, daten };
     });
+  };
+  // Ohne diese Frage gälte ein Zielbild, das in einer der beiden Reihen fehlt, als gleich
+  const passt = (A, B) => {
+    if (!A.length || A.length !== B.length) return `${B.length} Zielbilder mit Weglassen, ${A.length} mit allem`;
+    for (let i = 0; i < A.length; i++) {
+      const [a, b] = [A[i], B[i]];
+      if (a.ziel !== b.ziel) return `Zielbild ${i + 1} ist ein anderes`;
+      if (!(a.daten.length > 0) || a.breite !== b.breite || a.hoehe !== b.hoehe || a.daten.constructor !== b.daten.constructor) {
+        return `Zielbild ${i + 1} hat ${b.breite} × ${b.hoehe} mit Weglassen, ${a.breite} × ${a.hoehe} mit allem`;
+      }
+    }
+    return null;
   };
   const vergleiche = (A, B) => {
     const anders = [];
@@ -46,10 +61,16 @@ export function blickVergleich(mitFacecam) {
   __MA.blickZahl; // eslint-disable-line no-unused-expressions -- setzt den Zähler zurück
   const ohne = zeichne();
   const { weg, gefragt } = __MA.blickZahl;
-  __MA.blickfeld = false;
-  const alles = zeichne();
-  __MA.blickfeld = true;
-  const anders = vergleiche(alles, ohne);
+  const an = __MA.blickfeld;
+  let alles;
+  try {
+    __MA.blickfeld = false;
+    alles = zeichne();
+  } finally {
+    __MA.blickfeld = an;
+  }
+  const bruch = passt(alles, ohne);
+  const anders = bruch ? [] : vergleiche(alles, ohne);
   const schuld = [];
   if (anders.length) {
     // Welches Netz fehlt? Halbweise wieder immer zeichnen, bis eines übrig ist
@@ -59,18 +80,22 @@ export function blickVergleich(mitFacecam) {
     });
     const mit = (liste) => {
       const alt = liste.map((o) => o.intersectsFrustum);
-      for (const o of liste) o.intersectsFrustum = () => true;
-      const gleich = !vergleiche(alles, zeichne()).length;
-      liste.forEach((o, i) => (o.intersectsFrustum = alt[i]));
-      return gleich;
+      try {
+        for (const o of liste) o.intersectsFrustum = () => true;
+        const jetzt = zeichne();
+        return !passt(alles, jetzt) && !vergleiche(alles, jetzt).length;
+      } finally {
+        liste.forEach((o, i) => (o.intersectsFrustum = alt[i]));
+      }
     };
     while (netze.length > 1) {
       const halb = netze.slice(0, netze.length >> 1);
       netze = mit(halb) ? halb : netze.slice(netze.length >> 1);
     }
-    for (const o of netze) schuld.push(`${o.name || o.type} in ${o.parent?.name || 'einer Gruppe'}`);
+    // (fehlen zwei zugleich, bleibt am Ende irgendeines übrig: nur nennen, wenn das Bild mit ihm wirklich stimmt)
+    if (netze.length && mit(netze)) for (const o of netze) schuld.push(`${o.name || o.type} in ${o.parent?.name || 'einer Gruppe'}`);
   }
-  return { ziele: ohne.map((z) => [z.breite, z.hoehe]), weg, gefragt, anders, schuld };
+  return { ziele: ohne.map((z) => [z.breite, z.hoehe]), weg, gefragt, bruch, anders, schuld };
 }
 
 /**
@@ -84,7 +109,8 @@ export const RANG_PUNKTE = 3;
 /**
  * Dasselbe für die Reihenfolge am Bildschirm: Seit dem 29.12.2026 zeichnet das Cockpit zuerst und das Weltbild füllt, was es
  * frei lässt (main/bild.js renderCockpit). Hier derselbe Stand noch einmal in der Reihenfolge von vorher, das Weltbild zuerst
- * auf dem ganzen Schirm und das Cockpit darüber: { punkte, breite, hoehe, wo }. Höchstens RANG_PUNKTE dürfen abweichen.
+ * auf dem ganzen Schirm und das Cockpit darüber: { punkte, breite, hoehe, wo, bruch }. Höchstens RANG_PUNKTE dürfen abweichen,
+ * und bruch muss null sein (beide Bilder gleich groß und nicht leer).
  */
 export function rangVergleich() {
   const R = __MA.renderer;
@@ -104,25 +130,34 @@ export function rangVergleich() {
   const weltbild = innen.getObjectByName('Weltbild');
   // (neue Teile von three.js würfeln ihre Kennung: nicht aus der Zufallsfolge des Spiels)
   const wurf = Math.random;
-  Math.random = () => 0.5;
-  const zuerst = new T.Scene();
-  zuerst.add(new T.Mesh(weltbild.geometry, weltbild.material));
-  zuerst.children[0].frustumCulled = false;
-  const kamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  Math.random = wurf;
+  let zuerst;
+  let kamera;
+  try {
+    Math.random = () => 0.5;
+    zuerst = new T.Scene();
+    zuerst.add(new T.Mesh(weltbild.geometry, weltbild.material));
+    zuerst.children[0].frustumCulled = false;
+    kamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  } finally {
+    Math.random = wurf;
+  }
   const zeichne = R.render;
   let mal = 0;
   R.render = function (szene, cam) {
     if (szene !== innen) return zeichne.call(R, szene, cam);
     mal++;
-    weltbild.visible = false;
+    const da = weltbild.visible;
     const klar = R.autoClear;
-    zeichne.call(R, zuerst, kamera);
-    R.autoClear = false;
-    R.clearDepth();
-    zeichne.call(R, szene, cam);
-    R.autoClear = klar;
-    weltbild.visible = true;
+    try {
+      weltbild.visible = false;
+      zeichne.call(R, zuerst, kamera);
+      R.autoClear = false;
+      R.clearDepth();
+      zeichne.call(R, szene, cam);
+    } finally {
+      R.autoClear = klar;
+      weltbild.visible = da;
+    }
   };
   let alt;
   try {
@@ -132,10 +167,12 @@ export function rangVergleich() {
   }
   let punkte = 0;
   let wo = null;
-  for (let p = 0; p < alt.daten.length; p += 4) {
+  const gleichGross = alt.breite > 0 && alt.hoehe > 0 && alt.breite === neu.breite && alt.hoehe === neu.hoehe;
+  const bruch = gleichGross ? null : `Bild ${neu.breite} × ${neu.hoehe} gegen ${alt.breite} × ${alt.hoehe}`;
+  for (let p = 0; !bruch && p < alt.daten.length; p += 4) {
     if (alt.daten[p] === neu.daten[p] && alt.daten[p + 1] === neu.daten[p + 1] && alt.daten[p + 2] === neu.daten[p + 2]) continue;
     punkte++;
     wo ??= [(p / 4) % alt.breite, alt.hoehe - 1 - Math.floor(p / 4 / alt.breite)];
   }
-  return { punkte, wo, mal, breite: alt.breite, hoehe: alt.hoehe };
+  return { punkte, wo, mal, bruch, breite: alt.breite, hoehe: alt.hoehe };
 }

@@ -7,12 +7,15 @@
 //    liegt, fällt auch weg (sonst spart es nichts).
 // 3. Ein neues oder geändertes Netz geht einmal durch, die Schattenkarte der Sonne zeichnet weiter alles, ein Durchgang im
 //    anderen lässt dem äußeren seine Kamera, ein steifer Körper fällt nie weg.
+// 5. Der Bildvergleich der Welt-Probe (lib/blickfeld.mjs) schlägt auch an, wenn ein Zielbild ganz fehlt, leer oder anders groß
+//    ist, nennt kein unschuldiges Netz und lässt nach einem Abbruch alles so, wie es war.
 // Dass die Hüllkugel eines Quaders nach dem Biegen alles fasst (curveBound), rechnet reihen-test.mjs auf erdachten und echten
 // Bahnen nach. Das fertige Bild vergleicht die Welt-Probe an jedem Halt Punkt für Punkt (Prüfung 11, lib/blickfeld.mjs).
 import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
 import { curveTable, curvePoint, CURVE_N as N, CURVE_DS as DS, CURVE_D0 as D0 } from '../src/curve.js';
 import { leereForm } from '../src/world/kit/shapes.js';
+import { RANG_PUNKTE, blickVergleich, rangVergleich } from './lib/blickfeld.mjs';
 import { blickZahl, installBlickfeld, nurImBlick, nurMitReihen, scheiben, scheibenInstanzen, setBlickfeld } from '../src/world/blickfeld.js';
 
 let checks = 0;
@@ -291,6 +294,143 @@ function ecken(mesh) {
   // Was in den langen Netzen der Straße wieder auf „immer zeichnen“ steht, kostet jeden Durchgang
   for (const f of ['world/road.js', 'world/scenery.js', 'world/xxl/roadkit.js', 'world/xxl/junction.js', 'world/xxl/anschluss.js', 'world/xxl/forest.js', 'world/xxl/saum.js', 'world/xxl/ufer.js', 'world/xxl/umland.js', 'world/xxl/riverbands.js', 'world/kit/curvesigns.js']) {
     ok(!/frustumCulled = false/.test(quelle(f)), `${f}: ein Netz steht auf frustumCulled = false, dafür gibt es nurImBlick`);
+  }
+}
+
+// --- 5. Der Bildvergleich der Welt-Probe ---------------------------------------------------------------------------------
+{
+  // Ein Spiel aus vier Netzen: Jedes färbt einen Bildpunkt jedes Zielbilds. `fehlt` lässt der Rundgang mit Weglassen weg.
+  const spiel = ({ fehlt = [], stoere = () => {} } = {}) => {
+    let ziel = null;
+    let gang = 0;
+    const netze = ['Fahrbahn', 'Laterne', 'Allee', 'Wasser'].map((name) => ({ name, parent: { name: 'Welt' }, intersectsFrustum: () => !M.blickfeld || !fehlt.includes(name) }));
+    const ziele = Array.from({ length: 4 }, () => ({ samples: 4, width: 4, height: 3, texture: { type: THREE.HalfFloatType } }));
+    const M = {
+      THREE,
+      blickfeld: true,
+      blickZahl: { weg: 1, gefragt: 4 },
+      scene: { traverse: (f) => netze.forEach(f) },
+      renderer: {
+        setRenderTarget: (z) => (ziel = z),
+        readRenderTargetPixels: (z, x, y, b, h, daten) => netze.forEach((n, i) => (daten[i * 4] = n.intersectsFrustum() ? 7 : 0)),
+      },
+      redraw() {
+        const liste = [...ziele];
+        stoere(++gang, liste, M);
+        for (const z of liste) M.renderer.setRenderTarget(z);
+        M.renderer.setRenderTarget(null);
+      },
+    };
+    return { M, netze, ziele, ziel: () => ziel };
+  };
+  const vergleiche = (S) => {
+    globalThis.__MA = S.M;
+    try {
+      return blickVergleich(true);
+    } finally {
+      delete globalThis.__MA;
+    }
+  };
+  const gut = vergleiche(spiel());
+  ok(gut.ziele.length === 4 && gut.bruch === null && !gut.anders.length && !gut.schuld.length, 'Bildvergleich: Gleiche Bilder sind gleich');
+  const eins = vergleiche(spiel({ fehlt: ['Allee'] }));
+  ok(!eins.bruch && eins.anders.length === 4 && eins.anders[0].punkte === 1 && eins.schuld.join() === 'Allee in Welt', `Bildvergleich: Die Allee fehlt, genannt wird ${eins.schuld}`);
+  const zwei = vergleiche(spiel({ fehlt: ['Fahrbahn', 'Allee'] }));
+  ok(zwei.anders[0]?.punkte === 2 && !zwei.schuld.length, `Bildvergleich: Zwei Netze fehlen, genannt wird ein drittes: ${zwei.schuld}`);
+  // (Durchgang 2 ist der mit Weglassen, 3 der mit allem)
+  for (const [was, stoere] of [
+    ['mit allem fehlt ein Zielbild', (g, l) => g === 3 && l.pop()],
+    ['mit allem fehlen alle', (g, l) => g === 3 && l.splice(0)],
+    ['mit Weglassen fehlt eins', (g, l) => g === 2 && l.pop()],
+    ['es gibt gar keins', (g, l) => l.splice(0)],
+    ['eins ist ein anderes', (g, l) => g === 3 && (l[3] = { ...l[3] })],
+    ['eins liegt quer', (g, l) => g === 3 && Object.assign(l[3], { width: 3, height: 4 })],
+    ['eins ist kleiner', (g, l) => g === 3 && Object.assign(l[3], { height: 2 })],
+    ['eins ist leer', (g, l) => g > 1 && Object.assign(l[3], { height: 0 })],
+    ['eins hat eine andere Art', (g, l) => g === 3 && (l[3].texture = { type: THREE.UnsignedByteType })],
+  ]) {
+    let B;
+    try {
+      B = vergleiche(spiel({ stoere }));
+    } catch (e) {
+      B = { bruch: null, fehler: e.message };
+    }
+    ok(typeof B.bruch === 'string', `Bildvergleich: ${was}, und er sagt es nicht${B.fehler ? ` (${B.fehler})` : ''}`);
+  }
+  // Bricht ein Durchgang ab, misst der nächste Halt trotzdem richtig
+  for (const g of [3, 4]) {
+    const S = spiel({
+      fehlt: ['Allee'],
+      stoere: (n) => {
+        if (n === g) throw new Error('Abbruch');
+      },
+    });
+    const vorher = [S.M.renderer.setRenderTarget, ...S.netze.map((n) => n.intersectsFrustum)];
+    let brach = false;
+    try {
+      vergleiche(S);
+    } catch {
+      brach = true;
+    }
+    ok(brach && S.M.blickfeld === true && [S.M.renderer.setRenderTarget, ...S.netze.map((n) => n.intersectsFrustum)].every((f, i) => f === vorher[i]), `Bildvergleich: Nach einem Abbruch in Durchgang ${g} bleibt etwas verstellt`);
+  }
+
+  // Das Cockpit in beiden Reihenfolgen: `alt` ist, was der Schirm mit dem Weltbild zuerst zeigt (anders = so viele Punkte)
+  const cockpit = ({ anders = 0, masse = [[16, 9], [16, 9]], bricht = 0 } = {}) => {
+    const weltbild = new THREE.Mesh(leereForm(), new THREE.MeshBasicMaterial());
+    weltbild.name = 'Weltbild';
+    const innen = new THREE.Scene();
+    innen.add(weltbild);
+    let gang = 0;
+    let gezeichnet = 0;
+    const gl = {
+      get drawingBufferWidth() {
+        return masse[gang > 2 ? 1 : 0][0];
+      },
+      get drawingBufferHeight() {
+        return masse[gang > 2 ? 1 : 0][1];
+      },
+      readPixels: (x, y, b, h, f, t, daten) => {
+        if (gang > 2) for (let i = 0; i < anders; i++) daten[i * 4 + 1] = 9;
+      },
+    };
+    const renderer = {
+      autoClear: true,
+      getContext: () => gl,
+      setRenderTarget() {},
+      clearDepth() {},
+      render() {
+        if (gang > 2 && ++gezeichnet === bricht) throw new Error('Abbruch');
+      },
+    };
+    const M = { THREE, renderer, cockpit: { scene: innen }, redraw: () => (gang++, renderer.render(innen, null)) };
+    return { M, weltbild };
+  };
+  const reihe = (S) => {
+    globalThis.__MA = S.M;
+    try {
+      return rangVergleich();
+    } finally {
+      delete globalThis.__MA;
+    }
+  };
+  for (const n of [0, 1, RANG_PUNKTE, RANG_PUNKTE + 1, 144]) {
+    const G = reihe(cockpit({ anders: n }));
+    ok(G.punkte === n && G.mal === 1 && G.bruch === null, `Reihenfolge im Cockpit: ${n} Punkte anders, gezählt ${G.punkte} (${G.bruch})`);
+  }
+  for (const masse of [[[16, 9], [16, 0]], [[16, 0], [16, 0]], [[0, 0], [0, 0]], [[16, 9], [9, 16]]]) {
+    ok(typeof reihe(cockpit({ masse })).bruch === 'string', `Reihenfolge im Cockpit: ${masse.map((m) => m.join(' × ')).join(' gegen ')} gilt als gleich`);
+  }
+  for (const bricht of [1, 2]) {
+    const S = cockpit({ bricht });
+    const [zeichne, wurfVorher] = [S.M.renderer.render, Math.random];
+    let brach = false;
+    try {
+      reihe(S);
+    } catch {
+      brach = true;
+    }
+    ok(brach && S.M.renderer.autoClear === true && S.weltbild.visible && S.M.renderer.render === zeichne && Math.random === wurfVorher, `Reihenfolge im Cockpit: Nach einem Abbruch beim ${bricht}. Zeichnen bleibt etwas verstellt`);
   }
 }
 
