@@ -34,14 +34,25 @@ export function hangIcon(b, x, y, kind, side = 1, L = 0.95) {
     F.ball(x, y, L, 0.05, PAL.darkMetal, { ws: 4, hs: 3 });
   }
   const z = L * 0.66;
-  const top = y - (L ? 0.12 : 0.18);
-  F.rod([x, y, z], [x, top, z], 0.015, PAL.darkMetal, { seg: 4 });
-  b.at(x, top, z, (side * Math.PI) / 2, () => icon3d(b, kind));
+  const stab = L ? 0.12 : 0.18;
+  b.at(x, y - stab, z, (side * Math.PI) / 2, () => icon3d(b, kind, stab));
 }
 
-/** Kleine Figuren (rund 0,6 m), hängen an ihrem Ursprung nach unten und zeigen ihre Breitseite nach ±z. */
-export function icon3d(b, kind) {
+// So weit unter ihrem Ursprung fangen die Figuren in der Mitte an: Der Stab reicht bis dorthin. Er endete am Ursprung,
+// Tasse, Stecker und Herz hingen 16 bis 24 cm darunter in der Luft.
+const ZEICHEN_TIEF = {
+  bell: 0.01, cross: 0.01, book: 0.03, pig: 0.12, cup: 0.3, mic: 0.06, spit: 0.03, pole: 0.03, flower: 0.07, heart: 0.25,
+  cloud: 0.13, star: 0.07, plug: 0.25, globe: 0.13, pizza: 0.08, bear: 0.16, carrot: 0.03, cone2: 0.12,
+};
+
+/**
+ * Kleine Figuren (rund 0,6 m), hängen an ihrem Ursprung nach unten und zeigen ihre Breitseite nach ±z.
+ * stab: so weit über dem Ursprung beginnt der Stab, an dem sie hängen (ohne Angabe kein Stab: der Stern am Giebel des Kinos).
+ */
+export function icon3d(b, kind, stab) {
   const { F, G } = b;
+  const tief = ZEICHEN_TIEF[kind] ?? 0;
+  if (stab !== undefined && stab + tief > 0) F.rod([0, stab, 0], [0, -tief, 0], 0.015, PAL.darkMetal, { seg: 4 });
   switch (kind) {
     case 'bell':
       F.lathe(0, -0.5, 0, [[0.27, 0], [0.25, 0.06], [0.16, 0.2], [0.13, 0.36], [0.07, 0.46], [0, 0.5]], CITY.gold, { seg: 10, bottom: true });

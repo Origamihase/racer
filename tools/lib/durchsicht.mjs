@@ -270,3 +270,54 @@ export function nahDurchsicht(tris, opts = {}, w = 192, h = 144) {
 }
 
 export { box as grenzen };
+
+/**
+ * Teile, die in der Luft hängen: Was über gemeinsame Ecken zusammenhängt, ist ein Teil. Berührt seine Hülle (achsparalleler Kasten,
+ * rand Meter Luft) keine andere, über die es bis auf den Boden geht, schwebt es. Hüllen sind großzügig: Gemeldet wird nur, was
+ * sicher frei steht. tris: dreieckeVon samt Wasser (darauf liegt manches). Ergebnis: [{ gross, mitte: [x, y, z] }], ab klein Meter.
+ */
+export function schwebend(tris, { rand = 0.05, boden = 0.1, klein = 0.15 } = {}) {
+  const nummer = new Map();
+  const zu = [];
+  const wurzel = (a) => {
+    while (zu[a] !== a) a = zu[a] = zu[zu[a]];
+    return a;
+  };
+  const ecke = (p) => {
+    const k = `${Math.round(p[0] * 500)},${Math.round(p[1] * 500)},${Math.round(p[2] * 500)}`;
+    let i = nummer.get(k);
+    if (i === undefined) nummer.set(k, (i = zu.push(zu.length) - 1));
+    return i;
+  };
+  const erste = tris.map((t) => {
+    const [a, b, c] = [ecke(t[0]), ecke(t[1]), ecke(t[2])];
+    zu[wurzel(a)] = wurzel(b);
+    zu[wurzel(b)] = wurzel(c);
+    return a;
+  });
+  const huelle = new Map();
+  for (const [i, t] of tris.entries()) {
+    const w = wurzel(erste[i]);
+    let h = huelle.get(w);
+    if (!h) huelle.set(w, (h = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]));
+    for (let v = 0; v < 3; v++) for (let k = 0; k < 3; k++) {
+      h[k] = Math.min(h[k], t[v][k]);
+      h[k + 3] = Math.max(h[k + 3], t[v][k]);
+    }
+  }
+  // Vom Boden aus alles einsammeln, was sich berührt
+  let offen = [...huelle.values()];
+  let rand0 = offen.filter((h) => h[1] <= boden);
+  offen = offen.filter((h) => h[1] > boden);
+  while (rand0.length && offen.length) {
+    const neu = [];
+    offen = offen.filter((h) => {
+      const nah = rand0.some((q) => h[0] <= q[3] + rand && h[3] >= q[0] - rand && h[1] <= q[4] + rand && h[4] >= q[1] - rand && h[2] <= q[5] + rand && h[5] >= q[2] - rand);
+      if (nah) neu.push(h);
+      return !nah;
+    });
+    rand0 = neu;
+  }
+  return offen.map((h) => ({ gross: Math.hypot(h[3] - h[0], h[4] - h[1], h[5] - h[2]), mitte: [0, 1, 2].map((k) => (h[k] + h[k + 3]) / 2) }))
+    .filter((q) => q.gross > klein).sort((p, q) => q.gross - p.gross);
+}

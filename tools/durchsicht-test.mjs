@@ -36,7 +36,7 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau, compose } = await import('../src/world/kit/citycore.js');
 const { trisOf } = await import('../src/world/kit/brunnen-zustand.js');
-const { dreieckeVon, durchsicht, nahDurchsicht, offenAmRand } = await import('./lib/durchsicht.mjs');
+const { dreieckeVon, durchsicht, nahDurchsicht, offenAmRand, schwebend } = await import('./lib/durchsicht.mjs');
 
 let fails = 0;
 let checks = 0;
@@ -216,6 +216,48 @@ for (const [ab, an, len, dreh, dx] of [['faehre_heck', 'faehre_bug', 74, false, 
     obj.userData.unref?.();
     ok(offen < 8000, `town/${name}: ${(offen / 1e4).toFixed(1)} m² ohne Unterseite, von der Straße sieht man durch Markisen und Balkone`);
   }
+}
+// --- 6. Kein Teil hängt in der Luft (Fehlersuche, 29.12.2026) ---------------------------------------------------------------
+// Die Einkaufswagen vor dem Supermarkt waren Körbe ohne Gestell, einen halben Meter über dem Asphalt. Tasse, Stecker und Herz
+// der Ladenschilder hingen bis zu 24 cm unter ihrem Stab. Gemeldet wird nur, was ringsum frei steht (Hüllen, siehe durchsicht.mjs).
+{
+  const { hangIcon } = await import('../src/world/kit/haus-bau.js');
+  const messen = (bauen, opts) => {
+    const b = new Bau();
+    bauen(b);
+    return schwebend(dreieckeVon(compose(city.town.core, [{ g: b.done({ w: 2, d: 2, h: 6 }) }])), opts);
+  };
+  const korb = (gestell) => messen((b) => {
+    b.F.box(0, 0.5, 0, 0.6, 0.5, 0.42, 0x888888);
+    if (gestell) b.F.box(0, 0, 0, 0.05, 0.5, 0.3, 0x888888);
+  }).length;
+  ok(korb(false) === 1 && korb(true) === 0, `Gegenprobe: ein Korb ohne Gestell schwebt (${korb(false)}), mit Gestell nicht (${korb(true)})`);
+  // Jedes Ladenzeichen unter einem Vordach, auf 2 cm genau: ein Teil hängt am anderen
+  for (const kind of ['bell', 'cone', 'heart', 'spit', 'cross', 'book', 'pig', 'flower', 'carrot', 'cup', 'pole', 'bear', 'plug', 'cone2', 'pizza', 'globe', 'mic', 'cloud', 'star']) {
+    const lose = messen((b) => {
+      b.F.box(-0.6, 0, -0.6, 0.1, 4, 0.1, 0x888888);
+      b.F.box(0, 4, 0, 1.4, 0.1, 1.4, 0x888888);
+      hangIcon(b, 0, 4, kind, 1, 0);
+    }, { rand: 0.02 });
+    ok(!lose.length, `Ladenzeichen „${kind}“: ${lose.length} Teile hängen frei, das größte ${lose[0]?.gross.toFixed(2)} m bei y ${lose[0]?.mitte[1].toFixed(2)}`);
+  }
+  // Alle Rastanlagen, Straßenstücke und Häuser. Nicht dabei: was an einem anderen Stück hängt (Schilder und Lichterbögen am Tor,
+  // Wimpel, Banner am Mast, die Pferde am Karussell, die Leitung zwischen ihren Masten), was auf einem Wagen sitzt (info.wagen, er
+  // kommt aus einem eigenen Topf) und die flachen Leisten der Stufenhäuser. -platz und -kai sind dieselben Häuser an anderer Stelle.
+  const HAENGT = /^(xmasSchild|xmasBogen|lampBanner|bunting|carouselRide|popcorn_|stromleitung|hochKisten)/;
+  let teile = 0;
+  for (const kit of ['rest', 'street', 'town']) {
+    for (const name of city[kit].list()) {
+      if (HAENGT.test(name) || /-(platz|kai|stufe)\b/.test(name) || city[kit].info(name).kind === 'ground') continue;
+      const obj = city[kit].build(name);
+      const { wagen } = obj.userData.info ?? {};
+      const lose = wagen ? [] : schwebend(dreieckeVon(obj), { rand: 0.12, boden: 0.2 }).filter((q) => q.gross > 0.3);
+      obj.userData.unref?.();
+      teile++;
+      ok(!lose.length, `${kit}/${name}: ${lose.length} Teile hängen in der Luft, das größte ${lose[0]?.gross.toFixed(2)} m bei ${lose[0]?.mitte.map((v) => v.toFixed(1)).join('/')}`);
+    }
+  }
+  ok(teile > 500, `es wurden zu wenige Stücke auf schwebende Teile geprüft (${teile})`);
 }
 schlimm.sort((a, b) => b[0] - a[0]);
 console.log(`durchsicht: ${gemessen} Bauteile über Augenhöhe gemessen (${niedrig} niedrigere übersprungen), die vier Terminals dazu aus ${nahBlickeGesamt} nahen Blicken, in ${((Date.now() - t0) / 1000).toFixed(1)} s; am durchlässigsten: ${schlimm.slice(0, 4).map(([a, n]) => `${n} ${pct(a)}`).join(', ')}`);
