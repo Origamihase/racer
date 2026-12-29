@@ -1,5 +1,6 @@
 // Das Andenken steht erst im tatsächlich angefahrenen Ort. Der passende Satz ist an das gebaute Stück gebunden.
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 import { ANDENKEN } from '../src/data-andenken.js';
 
@@ -99,6 +100,25 @@ for (const name of namen) for (const fern of [false, true]) {
     }
   }
 }
+// Jede aufgemalte Zahl sagt, was sie zählt. Am Preis der Fischbrötchen in Innsbruck stand nur „18“, auf der Waage in Saarbrücken nur
+// „1060“ (Hinweis des Eigentümers, 29.12.2026: „Hier fehlt das Eurozeichen“). Wer eine Zahl ohne Einheit malt, sagt hier, warum.
+const OHNE_EINHEIT = {
+  bandeins: 'Nummer des Bandes', linie380: 'Nummer der Linie', filmfehler: 'Nummer der Klappe', handypokale: 'erster Platz',
+  frischemuenzen: 'Jahr', bobhalt: 'Startnummer',
+};
+const VON_HAND = { fischjuwelen: '€', skatekasse: 'Fr.', zweikilotuete: 'g und kg' };
+const kit = new URL('../src/world/kit/', import.meta.url);
+let zahlen = 0;
+for (const datei of readdirSync(kit).filter((d) => d.startsWith('ortsstuecke'))) {
+  for (const stueck of readFileSync(new URL(datei, kit), 'utf8').split(/^(?=(?:export )?function )/m)) {
+    const name = stueck.match(/^(?:export )?function (\w+)/)?.[1];
+    const texte = [...stueck.matchAll(/(?:pinselzahl|ziffern)\(\w+, '([^']+)'/g)].map((m) => m[1]);
+    if (!texte.some((t) => /\d/.test(t))) continue;
+    zahlen++;
+    if (!texte.some((t) => /[€$:]|zł|ct|^[gs]$/.test(t)) && !OHNE_EINHEIT[name] && !VON_HAND[name]) fehler.push(name + ': Zahl ohne Einheit: ' + texte.join(' '));
+  }
+}
+assert(zahlen >= 12, 'Zahlen an den Stücken: ' + zahlen);
 // Braunschweig: Die Leiter steht auf dem Pflaster und lehnt an der gelben Wand (sie schwebte 2,4 cm über dem Boden und ragte
 // oben darüber hinaus, gefunden von Codex am 29.12.2026)
 for (const fern of [false, true]) {

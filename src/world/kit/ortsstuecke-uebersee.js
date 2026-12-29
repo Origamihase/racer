@@ -3,7 +3,7 @@
 import { PAL } from './palette.js';
 import { ziffern } from './ortsstuecke-2.js';
 import { FIGUR } from '../../curve.js';
-import { rohr, ring, vier } from './feinbau.js';
+import { rohr, ring, vier, pinselzahl } from './feinbau.js';
 
 const tinte = PAL.ink;
 const weiss = PAL.marking;
@@ -166,10 +166,11 @@ function einzelkugel({ F, lod }) {
   F.ball(-0.25, 0.735, 0.1, 0.09, chrom, { ...rund, sx: 1.3, sy: 0.4 });
   F.ball(-0.7, 1.22, 0.158, 0.05, chrom, { ...rund, sz: 0.5 });
   // Preisschild
-  F.rbox(0.36, 0, 0.42, 0.56, 0.03, 0.2, 0.014, holz);
-  F.rbox(0.36, 0.028, 0.42, 0.54, 0.32, 0.05, 0.02, tinte);
-  F.rbox(0.36, 0.05, 0.446, 0.49, 0.275, 0.012, 0.004, PAL.fir);
-  ziffern(F, '8,50', 0.36, 0.1, 0.456, 0.17, PAL.brass);
+  F.rbox(0.36, 0, 0.42, 0.7, 0.03, 0.2, 0.014, holz);
+  F.rbox(0.36, 0.028, 0.42, 0.68, 0.32, 0.05, 0.02, tinte);
+  F.rbox(0.36, 0.05, 0.446, 0.63, 0.275, 0.012, 0.004, PAL.fir);
+  pinselzahl(F, '$', 0.125, 0.103, 0.458, 0.165, 0.012, PAL.brass);
+  ziffern(F, '8,50', 0.42, 0.1, 0.456, 0.17, PAL.brass);
   return { w: 1.52, d: 1.42, h: 1.3, fleck: [1.3, 1.2] };
 }
 

@@ -430,11 +430,17 @@ function kutschpreis({ F, lod }) {
   // Preistafel: die 30 ist durchgestrichen
   F.rbox(0.56, 0, 0.34, 0.34, 0.06, 0.28, 0.02, holz);
   F.rod([0.56, 0.05, 0.31], [0.56, 0.6, 0.31], 0.024, holz, stab);
-  F.rbox(0.56, 0.5, 0.34, 0.54, 0.56, 0.04, 0.02, holz);
-  F.box(0.56, 0.54, 0.362, 0.47, 0.48, 0.01, PAL.petrol);
-  if (!lod) pinselzahl(F, '30', 0.56, 0.845, 0.374, 0.13, 0.011, PAL.stone);
-  F.rod([0.42, 0.85, 0.39], [0.7, 0.97, 0.39], 0.014, rot, stab);
-  if (!lod) pinselzahl(F, '300', 0.56, 0.595, 0.374, 0.175, 0.016, PAL.brass);
+  F.rbox(0.54, 0.5, 0.34, 0.65, 0.56, 0.04, 0.02, holz);
+  F.box(0.54, 0.54, 0.362, 0.58, 0.48, 0.01, PAL.petrol);
+  if (!lod) {
+    pinselzahl(F, '30', 0.46, 0.845, 0.374, 0.13, 0.011, PAL.stone);
+    pinselzahl(F, 'zł', 0.64, 0.845, 0.374, 0.095, 0.009, PAL.stone);
+  }
+  F.rod([0.34, 0.85, 0.39], [0.74, 0.97, 0.39], 0.014, rot, stab);
+  if (!lod) {
+    pinselzahl(F, '300', 0.44, 0.605, 0.374, 0.15, 0.015, PAL.brass);
+    pinselzahl(F, 'zł', 0.73, 0.605, 0.374, 0.115, 0.012, PAL.brass);
+  }
   else F.box(0.56, 0.6, 0.374, 0.36, 0.16, 0.012, PAL.brass);
   return { w: 1.76, d: 1.08, h: 1.56, fleck: [1.7, 1.0] };
 }
@@ -594,7 +600,7 @@ function entenfenster(b) {
   }, FIGUR);
   // der Zwanziger klebt außen am Rahmen, daneben hängt der Mond: geschlossen
   F.rbox(0.42, 0.62, 0.372, 0.4, 0.2, 0.014, 0.004, PAL.glass);
-  if (!lod) pinselzahl(F, '20', 0.42, 0.662, 0.382, 0.12, 0.011, PAL.marine);
+  if (!lod) pinselzahl(F, '20€', 0.42, 0.664, 0.382, 0.115, 0.01, PAL.marine);
   F.box(0.62, 0.68, 0.368, 0.06, 0.05, 0.03, PAL.chalk);
   F.rbox(0.42, 1.22, 0.35, 0.3, 0.2, 0.024, 0.01, PAL.marine);
   // Mondsichel und zwei Sterne: geschlossen

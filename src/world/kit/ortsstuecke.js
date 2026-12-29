@@ -316,7 +316,7 @@ function dreiMinuten({ F, L, lod }) {
     F.disc(x - 0.172, 0.963, 0.407, 0.090, meer, { seg: 10 });
     if (lod) continue;
     F.disc(x - 0.166, 0.992, 0.417, 0.02, creme, { seg: 5 });
-    ziffern(L, '3', x + 0.189, 0.897, 0.427, 0.15, 0x8aff91);
+    ziffern(L, '0:03', x + 0.189, 0.917, 0.427, 0.105, 0x8aff91);
     F.rbox(x - 0.17, 0.8, 0.4, 0.26, 0.035, 0.02, 0.008, chrom);
     F.rbox(x + 0.3, 0.42, 0.42, 0.06, 0.12, 0.05, 0.02, chrom);
     // Wäsche und Seifenblasen hinter dem Glas

@@ -2,7 +2,7 @@
 // Pflaster, Schauseite nach +z. Zuordnung, Datum und Stelle im jeweiligen Stream in data-andenken.js.
 import { PAL } from './palette.js';
 import { FIGUR } from '../../curve.js';
-import { rohr, ring, vier, ohr, brett, weicheBahn } from './feinbau.js';
+import { rohr, ring, vier, ohr, brett, weicheBahn, pinselzahl } from './feinbau.js';
 
 const tinte = PAL.ink;
 const creme = PAL.haze;
@@ -24,11 +24,12 @@ export function ziffern(F, text, x, y, z, h, farbe) {
   const w = h * 0.52;
   const s = h * 0.13;
   const lage = [[0, h - s, 1], [1, h / 2, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [-1, h / 2, 0], [0, (h - s) / 2, 1]];
-  const breite = (c) => (c === ',' ? s * 2.2 : w + s * 2);
+  const breite = (c) => (c === ',' || c === ':' ? s * 2.2 : w + s * 2);
   let cx = x - [...text].reduce((n, c) => n + breite(c), 0) / 2;
   for (const c of text) {
     const m = cx + breite(c) / 2;
     if (c === ',') F.box(m, y, z, s, s, 0.012, farbe);
+    else if (c === ':') for (const dy of [0.24, 0.62]) F.box(m, y + dy * h, z, s, s, 0.012, farbe);
     else lage.forEach(([seite, dy, quer], i) => {
       if (BALKEN[c][i] === '0') return;
       if (quer) F.box(m, y + dy, z, w - s, s, 0.012, farbe);
@@ -46,7 +47,8 @@ function kuechenwaage({ F, L, lod }) {
   F.cyl(0, 0.803, 0, 0.62, 0.62, 0.012, hellholz, { seg });
   F.rbox(0, 0.812, 0.02, 0.86, 0.15, 0.7, 0.05, weiss);
   F.rbox(0, 0.832, 0.352, 0.6, 0.112, 0.05, 0.02, tinte);
-  if (!lod) ziffern(L, '1060', -0.05, 0.848, 0.382, 0.078, 0x8aff91);
+  if (!lod) ziffern(L, '1060', -0.07, 0.848, 0.382, 0.078, 0x8aff91);
+  if (!lod) pinselzahl(L, 'g', 0.1, 0.86, 0.384, 0.062, 0.005, 0x8aff91);
   F.disc(0.24, 0.888, 0.379, 0.022, rot, { seg: 6 });
   F.lathe(0, 0.96, -0.03, [[0.16, 0], [0.36, 0.05], [0.4, 0.085], [0.36, 0.08]], [creme, weiss, PAL.water], { seg });
   // Nudeln, Brokkoli, Frikadellen und das Stück Melone mit der fehlenden Ecke
@@ -191,7 +193,8 @@ function absperrkette({ F, L, lod }) {
     F.rod([q * Math.sin(w), 1.4 + q * Math.cos(w), -0.222], [0.292 * Math.sin(w), 1.4 + 0.292 * Math.cos(w), -0.222], i % 6 ? 0.005 : 0.011, tinte, { seg: 5, caps: true });
   }
   F.rbox(0, 1.29, -0.215, 0.44, 0.22, 0.03, 0.012, tinte);
-  ziffern(L, '3,5', 0, 1.325, -0.194, 0.15, 0x8aff91);
+  ziffern(L, '3,5', -0.045, 1.325, -0.194, 0.15, 0x8aff91);
+  if (!lod) pinselzahl(L, 's', 0.155, 1.33, -0.192, 0.115, 0.009, 0x8aff91);
   F.cyl(0, 1.75, -0.3, 0.05, 0.05, 0.09, chrom, { seg: 6 });
   F.cyl(0, 1.83, -0.3, 0.09, 0.09, 0.06, tinte, { seg: 8 });
   return { w: 1.74, d: 1.1, h: 1.91, fleck: [1.7, 1.0] };

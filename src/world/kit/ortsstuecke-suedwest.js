@@ -1006,9 +1006,10 @@ function wuerfelpreise(b) {
   F.ball(vx, 0.86, vz + 0.172, 0.034, PAL.orange, rund);
   F.rbox(vx, 0.765, vz + 0.145, 0.13, 0.055, 0.04, 0.012, tinte);
   if (!lod) for (let i = 0; i < 4; i++) F.box(vx - 0.045 + i * 0.03, 0.772 + (i % 2) * 0.012, vz + 0.166, 0.022, 0.026, 0.01, weiss);
-  // Preisschilder: statt Zahlen Würfelaugen
+  // Preisschilder: statt Zahlen Würfelaugen, dahinter das Eurozeichen
   for (const [x, y, z, n] of [[-0.4, 0.578, 0.24, 4], [0.62, 0.578, 0.2, 6]]) b.xf([x, y, z], [-0.35, x < 0 ? -0.15 : 0.1, 0], 1, () => {
-    F.rbox(0, 0, 0, 0.17, 0.13, 0.014, 0.004, PAL.signYellow);
+    F.rbox(0.045, 0, 0, 0.25, 0.13, 0.014, 0.004, PAL.signYellow);
+    if (!lod) pinselzahl(F, '€', 0.112, 0.03, 0.01, 0.075, 0.007, tinte);
     F.rod([0, 0.01, -0.005], [0, 0.0, -0.06], 0.008, PAL.wood, { seg: 4 });
     if (!lod) for (let k = 0; k < n; k++) F.rod([(k % 2 ? 1 : -1) * 0.035, 0.105 - Math.floor(k / 2) * (n > 4 ? 0.04 : 0.055), 0.006], [(k % 2 ? 1 : -1) * 0.035, 0.105 - Math.floor(k / 2) * (n > 4 ? 0.04 : 0.055), 0.013], 0.013, tinte, { seg: 7, caps: true });
   });

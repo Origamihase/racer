@@ -2,7 +2,7 @@
 // Zuordnung, Datum und Stelle im jeweiligen Stream in data-andenken-nordwest.js, die Geschichten dazu in plan/fundstuecke/nordwest.md.
 import { PAL } from './palette.js';
 import { FIGUR } from '../../curve.js';
-import { rohr, ring, ohr } from './feinbau.js';
+import { rohr, ring, ohr, pinselzahl } from './feinbau.js';
 
 const tinte = PAL.ink;
 const weiss = PAL.marking;
@@ -174,10 +174,7 @@ function viercent({ F, lod }) {
   rohr(F, [[-0.18, 1.49, -0.13], [-0.24, 1.38, -0.13], [-0.33, 1.23, -0.13]], 0.027, weiss, 5);
   rohr(F, [[-0.34, 1.225, -0.13], [-0.2, 1.23, -0.13], [-0.05, 1.235, -0.13]], 0.027, weiss, 5);
   rohr(F, [[-0.13, 1.35, -0.13], [-0.13, 1.2, -0.13], [-0.14, 1.07, -0.13]], 0.027, weiss, 5);
-  // Cent: eine kupferne Münze
-  F.rod([0.24, 1.27, -0.14], [0.24, 1.27, -0.105], 0.16, PAL.roof[2], { seg, caps: true });
-  F.rod([0.24, 1.27, -0.14], [0.24, 1.27, -0.095], 0.125, PAL.roof[0], { seg, caps: true });
-  if (!lod) F.ball(0.24, 1.27, -0.095, 0.05, PAL.roof[2], { ...rund, sz: 0.3 });
+  pinselzahl(F, 'ct', 0.22, 1.09, -0.13, 0.32, 0.025, weiss);
   // drei volle Becher mit Strohhalm
   for (const [x, c] of [[-0.44, PAL.signYellow], [-0.24, PAL.orange], [-0.04, PAL.blossom[0]]]) {
     F.lathe(x, 0.655, 0.14, [[0.055, 0], [0.078, 0.19], [0.085, 0.2], [0.07, 0.2], [0.068, 0.17]], [weiss, c, c, weiss, weiss], { seg: lod ? 6 : 14, top: false });
