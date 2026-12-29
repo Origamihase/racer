@@ -221,13 +221,15 @@ const HIMMEL = {
     T.lathe(0, 0, 0, prof, [C.weiss, C.weiss, C.weiss, C.weiss, C.weiss, C.tuerkis].map(f), { seg: 40, top: false });
     T.lathe(0, 1.95, 0, [[3.3, 0], [3.3, 0.22], [2.7, 0.95], [1.5, 1.5], [0.4, 1.68]], [C.tuerkis, C.weiss, C.weiss, C.weiss].map(f), { seg: 40, bottom: true });
     T.ball(0, 4.05, 0, 0.62, f(C.tuerkis), { ws: 20, hs: 12 });
-    // ZUCKER, Buchstabe für Buchstabe rund um den Bauch; darunter ein blauer Streifen
-    for (const [i, c] of [...'ZUCKER'].entries()) b.at(0, -0.72, 0, (i - 2.5) * 0.3, () => leuchtschrift(b, c, 0, 0, 3.86, 1.05, f(C.blau), { teil: T, dick: 0.1 }));
+    // ZUCKER, Buchstabe für Buchstabe rund um den Bauch und vor seiner dicksten Stelle (3,9 m); darunter ein blauer Streifen
+    for (const [i, c] of [...'ZUCKER'].entries()) b.at(0, -0.72, 0, (i - 2.5) * 0.3, () => leuchtschrift(b, c, 0, 0, 3.93, 1.05, f(C.blau), { teil: T, dick: 0.1 }));
     T.lathe(0, 0, 0, [[2.72, -2.56], [3.0, -2.3]], f(C.tuerkis), { seg: 40, top: false });
-    // Henkel: offene Bögen an den Seiten, im Deckel steckt der Löffel
+    // Henkel: offene Bögen an den Seiten, beide Enden stecken in der Wand; im Deckel steckt der Löffel
     for (const s of [-1, 1]) for (let i = 0; i < 12; i++) {
-      const p = (k) => { const a = -1.9 + (3.8 * k) / 12; return [s * (4.3 + 1.0 * Math.cos(a)), 0.1 + 1.45 * Math.sin(a), 0]; };
+      const p = (k) => { const a = -2.25 + (4.5 * k) / 12; return [s * (4 + 1.3 * Math.cos(a)), 0.1 + 1.45 * Math.sin(a), 0]; };
       T.rod(p(i), p(i + 1), 0.2, f(C.tuerkis), { seg: 10, caps: true });
+      // (eine Kugel im Knick, sonst klafft er außen)
+      if (i) T.ball(...p(i), 0.2, f(C.tuerkis), { ws: 10, hs: 8 });
     }
     T.rod([1.9, 2.6, 0.6], [3.3, 5.2, 1.0], 0.13, f(C.metall), { seg: 8, caps: true });
     T.ball(3.42, 5.42, 1.03, 0.34, f(C.metall), { ws: 14, hs: 8, sx: 0.8, sz: 0.5 });
@@ -236,8 +238,15 @@ const HIMMEL = {
   /** Der Schraubendreher: oben der dicke Griff, unten die Klinge (9:52). */
   schrauber(F, T, f) {
     T.lathe(0, 0, 0, [[1.25, 0.4], [1.9, 0.75], [2.05, 1.6], [1.75, 2.2], [2.15, 3.2], [2.3, 5.0], [2.05, 6.6], [1.2, 7.5], [0.2, 7.75]], [C.rot, C.rot, C.gelb, C.gelb, C.rot, C.rot, C.rot, C.gelb].map(f), { seg: 30 });
-    // (Rillen im Griff)
-    for (let i = 0; i < 6; i++) T.rod([Math.sin((i * TAU) / 6) * 2.12, 3.1, Math.cos((i * TAU) / 6) * 2.12], [Math.sin((i * TAU) / 6) * 2.06, 6.2, Math.cos((i * TAU) / 6) * 2.06], 0.26, f(C.marine), { seg: 8, caps: true });
+    // Rippen am Griff: Sie folgen seiner Wölbung, sind an den Enden rund und liegen halb in ihm
+    for (let i = 0; i < 6; i++) {
+      const a = (i * TAU) / 6 + 0.26;
+      const p = [[2.02, 3.5], [2.15, 5], [1.98, 6.1]].map(([r, y]) => [Math.sin(a) * r, y, Math.cos(a) * r]);
+      for (const [k, q] of p.entries()) {
+        T.ball(...q, 0.27, f(C.marine), { ws: 12, hs: 8 });
+        if (k) T.rod(p[k - 1], q, 0.27, f(C.marine), { seg: 12 });
+      }
+    }
     T.lathe(0, -5.2, 0, [[0.62, 0], [0.62, 5.7]], f(C.metall), { seg: 22 });
     const n = [[-0.62, -5.2], [-1.0, -6.0], [-1.0, -7.2], [1.0, -7.2], [1.0, -6.0], [0.62, -5.2]];
     T.extrude(n, -0.26, 0.26, f(C.metall));

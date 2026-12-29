@@ -35,7 +35,8 @@ const { ERLEBNIS_BAU } = await import('../src/world/xxl/erlebnisse.js');
 const { KASSE } = await import('../src/world/kit/kasse.js');
 const { BAD } = await import('../src/world/kit/baellebad.js');
 const { BALLEN, RING } = await import('../src/world/kit/bullenring.js');
-const { KORB, WIESE } = await import('../src/world/kit/ballon.js');
+const { KORB, WIESE, himmelsBallon } = await import('../src/world/kit/ballon.js');
+const { Bau } = await import('../src/world/kit/citycore.js');
 const { KISTE } = await import('../src/world/xxl/ballon.js');
 const { ZETTEL } = await import('../src/data-erlebnis-kekse.js');
 const { THEKE: KEKSTHEKE, TONNE } = await import('../src/world/kit/kekse.js');
@@ -602,6 +603,59 @@ function ballonFaehrt(ort, was) {
   Object.assign(zuletzt, { ort, was: satz, hoch: y });
   if (y < 1) ok(korbUnten(ort) > -0.012, `${was}: Der Korb steckt ${(-korbUnten(ort) * 100).toFixed(1)} cm in der Wiese`);
 }
+/**
+ * Die Zuckerdose am Himmel, bei Tag und bei Nacht: Von vorn und ein Stück von der Seite verschwindet kein Strich von „ZUCKER“ in der Wand, und
+ * jeder Henkel steckt mit beiden Enden darin (Durchsicht von Codex, 29.12.2026: Ein weißer Streifen ging durch das Wort, die Henkel schwebten).
+ */
+function doseGanz(nacht) {
+  const was = `Die Zuckerdose bei ${nacht ? 'Nacht' : 'Tag'}`;
+  const b = new Bau({ fade: 1, low: 1 });
+  const T = nacht ? b.L : b.F;
+  const striche = [];
+  const staebe = [];
+  const { quad, rod } = T;
+  T.quad = (...a) => {
+    if (b.at.tief) striche.push(a.slice(0, 4).map((p) => new THREE.Vector3(...p).applyMatrix4(b.m)));
+    return quad.apply(T, a);
+  };
+  T.rod = (...a) => {
+    if (a[2] === 0.2) staebe.push(a.slice(0, 2));
+    return rod.apply(T, a);
+  };
+  // (nur die Buchstaben entstehen in einem eigenen Rahmen)
+  const { at } = b;
+  b.at = (...a) => {
+    b.at.tief = true;
+    at.apply(b, a);
+    b.at.tief = false;
+  };
+  himmelsBallon('dose', nacht)(b);
+  const flaechen = Object.values(b.done({})).filter((g) => g?.isBufferGeometry).map((g) => new THREE.Mesh(g, new THREE.MeshBasicMaterial()));
+  const erste = (von, nach) => new THREE.Raycaster(von, nach.clone().sub(von).normalize()).intersectObjects(flaechen)[0]?.distance ?? Infinity;
+  ok(striche.length === 29, `${was}: ${striche.length} Striche in ZUCKER`);
+  for (const seite of [-0.15, 0, 0.15]) {
+    const von = new THREE.Vector3(55 * Math.sin(seite), 0, 55 * Math.cos(seite));
+    let weg = 0;
+    for (const [p, q, r, t] of striche) {
+      for (let i = 0; i < 25; i++) {
+        const [u, v] = [0.04 + 0.23 * (i % 5), 0.04 + 0.23 * Math.floor(i / 5)];
+        const ziel = p.clone().lerp(q, u).lerp(t.clone().lerp(r, u), v);
+        if (erste(von, ziel) < von.distanceTo(ziel) - 0.005) weg++;
+      }
+    }
+    ok(!weg, `${was}, ${seite} rad von der Seite: ${weg} von ${striche.length * 25} Punkten der Schrift stecken in der Wand`);
+  }
+  // (die Wand ist rund: Gemessen wird neben dem Henkel, auf der Höhe seines Endes)
+  const oft = staebe.flat().map(String);
+  const enden = staebe.flat().filter((p) => oft.filter((x) => x === String(p)).length === 1);
+  ok(enden.length === 4, `${was}: ${enden.length} Enden an den Henkeln`);
+  for (const [x, y] of enden) {
+    const wand = 60 - erste(new THREE.Vector3(60 * Math.sin(0.4), y, 60 * Math.cos(0.4)), new THREE.Vector3(0, y, 0));
+    ok(Math.abs(x) < wand - 0.1, `${was}: Ein Henkel endet ${(Math.abs(x) - wand).toFixed(2)} m neben der Wand`);
+  }
+}
+if (NEUE.some(([key]) => key === 'ballon')) for (const nacht of [false, true]) doseGanz(nacht);
+
 /**
  * In Warstein fährt der Ballon wirklich: Oben ist er über den Dächern, am Boden steht er auf der Wiese. Mini Adam steht dabei auf der Kiste und
  * der Pilot auf der Platte, keiner steckt im anderen oder im Rand. Die Erde liegt auf der Mütze, und was er in der Hand hat, ist auch dort.
