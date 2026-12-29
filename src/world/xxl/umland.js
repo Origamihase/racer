@@ -8,6 +8,7 @@ import { LAYER, feldSchnee } from './ground.js';
 import { FAR_LAYER } from '../farshadow.js';
 import { PROP, PropSet } from './forest.js';
 import { pflanzGeo } from './pflanzen.js';
+import { HOCH, hofRaten, liegtSchnee, monatVon } from './umland-hof.js';
 import { AUGE, hoehe, umlandPlanRaten } from './umland-plan.js';
 import { ohneWurf } from '../../util.js';
 
@@ -23,8 +24,6 @@ function normale(x, u) {
 }
 /** Die Bäume quer zur Straße, vom Korb aus (m). */
 const STREIFEN = [[-1e3, -400], [-400, -220], [-220, 220], [220, 400], [400, 1e3]];
-/** So hoch liegt das Land über dem Boden der Welt (ground.js), unter den Rasenstücken und Höfen des Orts. */
-const HOCH = 0.03;
 
 function netz() {
   const [P, N, C, T, I] = [[], [], [], [], []];
@@ -51,11 +50,11 @@ const fleck = (x, u) => 0.6 * Math.sin(u * 0.083 + 1.9 * Math.sin(x * 0.055)) + 
 
 /**
  * In Teilen: { group – im Rahmen des Orts (Ursprung an seinem Anfang, −z in Fahrtrichtung), zeige(an), dispose }. plan: der Ort (layout.js),
- * kalender: der Tag der Fahrt.
+ * kalender: der Tag der Fahrt, core: der Baukasten (kit/citycore.js), grad: so warm ist es dort.
  */
-export function* umlandRaten(plan, kalender) {
+export function* umlandRaten(plan, kalender, core, grad) {
   const belegt = plan.items.filter((i) => i.fp?.h > 2).map(({ fp }) => [fp.cx, -fp.cz, Math.hypot(fp.hw, fp.hd)]);
-  const U = yield* umlandPlanRaten(kalender, belegt);
+  const U = yield* umlandPlanRaten(kalender, belegt, plan.items, liegtSchnee(grad));
   yield;
   const group = new THREE.Group();
   group.name = 'Das Umland';
@@ -87,11 +86,11 @@ export function* umlandRaten(plan, kalender) {
   // (was nicht befestigt ist, liegt im Netz der Felder: Dort bleibt der Schnee liegen)
   const weg = netz();
   const rasen = streifen('rasen');
-  for (const [nr, { L, breit, rgb, erde }] of U.linien.entries()) {
+  for (const [nr, { L, breit, rgb, erde, hoch: eigen }] of U.linien.entries()) {
     const N = erde ? feld : weg;
     const c = linear(rgb);
     // (jede Straße ein wenig anders hoch: Wo sich zwei treffen, flimmert nichts)
-    const hoch = HOCH + 0.1 + 0.004 * (nr % 12);
+    const hoch = eigen ?? HOCH + 0.1 + 0.004 * (nr % 12);
     let vor = null;
     for (const [x, u, tx, tu] of L) {
       const paar = [-1, 1].map((s) => {
@@ -146,12 +145,17 @@ export function* umlandRaten(plan, kalender) {
     S.push(ohneWurf(() => pflanzen(liste, false)));
     yield;
   }
+  // --- Die alten Häuser und ihre Gärten --------------------------------------------------------------------------------------------------------------
+  const hof = yield* hofRaten(core, U.hof, monatVon(kalender));
+  group.add(hof.group);
+  yield;
   group.visible = false;
   return {
     group, plan: U,
     zeige: (an) => (group.visible = an),
     dispose() {
       for (const o of [land, strassen]) o.geometry.dispose();
+      hof.dispose();
       erde.dispose();
       belag.dispose();
       for (const { meshes } of S) for (const m of meshes) m?.dispose();

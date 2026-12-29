@@ -203,7 +203,7 @@ export function shopFront(b, w, key, y0, o = {}) {
 }
 
 /** Fachwerk auf einer Wand der Breite w zwischen y0 und y1: Schwellen, Ständer, Riegel und Streben (flach, im Eimer G). */
-function timber(b, w, y0, y1, oeffnungen) {
+export function timber(b, w, y0, y1, oeffnungen) {
   const { G } = b;
   const c = PAL.timber;
   const t = 0.16;
@@ -254,7 +254,7 @@ function timber(b, w, y0, y1, oeffnungen) {
 }
 
 /** Fachwerk im Giebeldreieck (Fuß bei y0, Breite w, Höhe rh). */
-function timberGable(b, w, y0, rh, o = {}) {
+export function timberGable(b, w, y0, rh, o = {}) {
   const { G } = b;
   const c = o.col ?? PAL.timber;
   const t = 0.16;
@@ -1099,6 +1099,24 @@ export function slab(b, x, z, w, d, col, h = 0.08) {
   b.F.rbox(x, 0, z, w, h, d, 0.3, col, { prof: [[0.04, 0], [0, 0.04], [0, h]], ks: [0.85, 0.9, 1], seg: 2 });
 }
 
+/** Wo an einem Hinterhaus (p: siehe hinterhaus) was sitzt: Geschosse, Traufe H, Dachhöhe rh, Achsen und Maße der Fenster, die Haustür. */
+export function hinterRaster(p) {
+  const { w, d } = p;
+  const floors = p.floors ?? 2;
+  const fh = p.fh ?? 2.9;
+  const base = 0.4;
+  const roof = p.roof ?? 'side';
+  const span = roof === 'front' ? w / 2 : d / 2;
+  const cols = p.cols ?? Math.max(1, Math.round(w / 2.6));
+  return {
+    floors, fh, base, roof, span, cols,
+    H: p.h ?? base + floors * fh,
+    rh: roof === 'flat' ? 0 : p.rh ?? span * (roof === 'hip' ? 0.7 : 0.95),
+    ww: p.winW ?? Math.min(1.1, (w / cols) * 0.5),
+    wh: p.winH ?? Math.min(1.4, fh * 0.48),
+    doorI: p.door === false || p.tor ? -1 : p.door ?? Math.floor(cols / 2),
+  };
+}
 /**
  * Hinterhaus (Stylized 3D, Paket B9b): die schlanke Form der hinteren Reihen der Stadttiefe und der Häuser, die einen
  * Querstraßen-Stummel abschließen. Nur, was man von der Straße aus sieht: Vorderwand und Seiten, keine Rückwand und kein
@@ -1114,15 +1132,9 @@ export function hinterhaus(b, p) {
   const { T, F, G } = b;
   const Rp = b.R;
   const { w, d } = p;
-  const floors = p.floors ?? 2;
-  const fh = p.fh ?? 2.9;
-  const base = 0.4;
-  const roof = p.roof ?? 'side';
+  const { floors, fh, base, roof, span, cols, H, rh, ww, wh, doorI } = hinterRaster(p);
   const par = roof === 'flat' ? p.par ?? 0.7 : 0;
-  const H = p.h ?? base + floors * fh;
   const roofCol = p.roofCol ?? PAL.roof[0];
-  const span = roof === 'front' ? w / 2 : d / 2;
-  const rh = roof === 'flat' ? 0 : p.rh ?? span * (roof === 'hip' ? 0.7 : 0.95);
   const dunkel = mix(PAL.stone, CITY.ink ?? 0x2a2a2a, 0.3);
   const brett = CITY.woodDark ?? PAL.timber;
   // Wände: vorn und an den Seiten (die Rückseite schaut nie zur Straße), Sockel als dunkles Band vorn
@@ -1131,9 +1143,6 @@ export function hinterhaus(b, p) {
   T.box(0, 0, -d / 2, w, H + par - luft, d, WHITE, { skip: 'ktb', g: [0.86, 1] });
   F.rect(0, 0, 0.012, w, base + 0.25, dunkel, { g: [0.85, 1] });
   // Fenster: Farbfelder nach einem festen Muster je Achse und Geschoss (gleiches Haus, gleiches Bild)
-  const cols = p.cols ?? Math.max(1, Math.round(w / 2.6));
-  const ww = p.winW ?? Math.min(1.1, (w / cols) * 0.5);
-  const wh = p.winH ?? Math.min(1.4, fh * 0.48);
   const seed = Math.round(w * 13 + d * 7 + floors * 3);
   const fuellung = (i, f) => {
     const k = ((i * 73 + f * 151 + seed * 29) ^ (seed >> 1)) % 9;
@@ -1144,7 +1153,6 @@ export function hinterhaus(b, p) {
   };
   // (nachts Licht in drei von sieben, wie in den Häusern davor; ein dunkler Raum bleibt dunkel)
   const licht = (x, y, was) => was !== FENSTER.raum && b.brennt(x, y);
-  const doorI = p.door === false || p.tor ? -1 : p.door ?? Math.floor(cols / 2);
   for (let f = 0; f < floors; f++) {
     const y = base + f * fh + fh * 0.3;
     if (f === 0 && p.tor) {
