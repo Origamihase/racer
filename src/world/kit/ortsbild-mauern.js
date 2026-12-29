@@ -92,8 +92,8 @@ export const stadttorValletta = bruchstein(quader(bauwerk(46, 16.8, 25.2, b => {
   const pm = (px0 + px1) / 2;
   F.box(pm, 0, (pz + hinten) / 2, px1 - px0, traufe, pz - hinten, palast, { skip: 'tb' });
   const erker = (x, y, w = 2.5) => {
-    F.box(x, y, 0.42, w, 1.75, 0.84, gruen, { skip: 'k', bottom: true });
-    F.box(x, y + 1.75, 0.44, w + 0.2, 0.14, 1, gruen, { skip: 'k', bottom: true });
+    F.box(x, y, 0.42, w, 1.75, 0.84, gruen, { skip: 'kt', bottom: true });
+    b.dach(() => F.box(x, y + 1.75, 0.44, w + 0.2, 0.14, 1, gruen, { skip: 'k', bottom: true }));
     F.box(x, y - 0.18, 0.4, w + 0.1, 0.18, 0.74, sims, { skip: 'k', bottom: true });
     if (lod) return void G.rect(x, y + 0.85, 0.85, w - 0.3, 0.75, glas);
     for (let i = 0; i < 4; i++) G.rect(x + (i - 1.5) * ((w - 0.2) / 4), y + 0.85, 0.85, (w - 0.2) / 4 - 0.12, 0.75, glas, { licht: b.brennt(Math.round(x), i) });
