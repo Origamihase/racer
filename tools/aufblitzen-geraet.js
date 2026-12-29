@@ -72,7 +72,7 @@
         await new Promise((ok) => { setTimeout(ok, 400 * n); });
       }
     };
-    const drei = `https://raw.githubusercontent.com/mrdoob/three.js/r${JSON.parse(await text(`${basis}package.json`)).dependencies.three.match(/0\.(\d+)/)[1]}/`;
+    const drei = `https://raw.githubusercontent.com/mrdoob/three.js/r${(await text(`${basis}package.json`)).match(/"three": "\D*0\.(\d+)/)[1]}/`;
     const zeile = /((?:^|\n)(?:import|export)\s+(?:[^'";]*?\sfrom\s+)?)(['"])([^'"\n]+)\2/g;
     const wohin = (z, u) => (z === 'three' ? `${drei}build/three.module.js` : z.startsWith('three/examples/jsm/') ? drei + z.slice(6) : new URL(z, u).href);
     const quelle = new Map();
