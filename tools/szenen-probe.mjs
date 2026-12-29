@@ -904,7 +904,7 @@ const BESUCHE = {
   // (die Kekse waren umsonst)
   kekse: {
     name: 'Glückskekse', ort: 'Speyer', laden: 'glueckskekse', rahmen: 'Die Glückskekse: Besuch', tasten: 1, posten: 'Mitleidskäufe', euro: undefined,
-    folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { zeigtKeks: 0.03, zeigtZettel: 0.03, fragtBild: 0.01, wahl: 0.01, foto: 0.01, gesteht: 0.03 }, lang: {},
+    folge: 'einparken,aus,besuch,wahl,danach,ein,ausparken', groesse: { zeigtKeks: 0.03, zeigtName: 0.03, gibtName: 0.01, liestVor: 0.01, fragtBild: 0.01, zeigtZettel: 0.03, wahl: 0.01, foto: 0.01 }, lang: {},
   },
 };
 async function besuch({ name: wer, ort, laden: soll, rahmen, tasten, posten, euro, folge, groesse, lang }) {
