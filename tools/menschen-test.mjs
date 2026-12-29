@@ -5,8 +5,9 @@
 //  1. Was sie kosten: Dreiecke und Ecken je Form (rund, voll, sparsam, einfach), im Mittel und höchstens, über alle, die ein
 //     Ort kennt, in Kleidung für Sommer, Übergang und Winter. Die Bausteine haben dieselben Attribute wie alle anderen (keine
 //     neue Textur, kein neues Programm);
-//  2. die Proportionen (Michael, Gate 4 am 13.12.2026, seit „mehr nach Plüsch“ am 23.12.2026 Kopf 1 : 4 statt 1 : 4,5): Kinder
-//     kleiner und mit größerem Kopf, runde Schultern über dem Gelenk, die Arme hängen im Stand nah am Körper;
+//  2. die Proportionen (Michael, Gate 4 am 13.12.2026, seit „mehr nach Plüsch“ am 23.12.2026 Kopf 1 : 4 statt 1 : 4,5, seit
+//     „knuffiger“ am 29.12.2026 1 : 3,5): Kinder kleiner und mit größerem Kopf, runde Schultern über dem Gelenk, die Arme hängen im
+//     Stand nah am Körper, der Kopf ist breiter als hoch, und das Gesicht hat große, tief sitzende Knopfaugen mit zwei Lichtern;
 //  3. niemand ist durchsichtig: Rundum, aus Augenhöhe, aus dem Wagen und aus der Drohne sieht man in keine offene Stelle
 //     (Strohhut, Schürze und Rock waren von unten und hinten offen, 23.12.2026);
 //  4. Haare stehen nicht durch Hut oder Mütze, reichen hinten bis in den Nacken und lassen keine Haut durchschauen, die Hose
@@ -36,7 +37,7 @@ installDom();
 
 const { W } = await import('../src/curve.js');
 const { masse, FORM } = await import('../src/world/kit/mensch.js');
-const { figurNetz, koerper, FACH, FRISUREN, GELENK, GITARRE } = await import('../src/world/kit/figur.js');
+const { figurNetz, koerper, FACH, FRISUREN, GELENK, GITARRE, BREIT: KOPFBREIT } = await import('../src/world/kit/figur.js');
 const HA = await import('../src/world/kit/haltung.js');
 const { HAUSMEISTER } = await import('../src/world/kit/people.js');
 const { teilung } = await import('../src/world/kit/citycore.js');
@@ -69,7 +70,9 @@ const jede = function* (zahl, grade) {
 // --- 1. Was sie kosten ------------------------------------------------------------------------------------------------
 // je Form [Name, Dreiecke im Mittel, Dreiecke höchstens, Ecken im Mittel] (Mitte Dezember 2026 hatte jeder Mensch nah rund
 // 480 und fern 200 Dreiecke; dafür zeichnet das Spiel jetzt ab 60 m die einfache Form, LEBEN in leben.js)
-const KOSTEN = [['voll', 800, 1450, 610], ['sparsam', 330, 640, 270], ['rund', 2950, 5000, 1850], ['einfach', 170, 430, 150]];
+// 29.12.2026 („der knuffige Plüschstil“): In der runden Form kamen das gestickte Lächeln, zwei Lichter je Auge, rundere Backen und
+// ein runderer Hund dazu, man sieht sie bis 11 m, also an einer Handvoll Leute.
+const KOSTEN = [['voll', 820, 1600, 620], ['sparsam', 330, 660, 270], ['rund', 3200, 5900, 1950], ['einfach', 170, 460, 150]];
 {
   const summe = KOSTEN.map(() => ({ d: [], e: [] }));
   for (const wer of jede(20, [2, 13, 25])) {
@@ -89,7 +92,8 @@ const KOSTEN = [['voll', 800, 1450, 610], ['sparsam', 330, 640, 270], ['rund', 2
 // --- 2. Proportionen --------------------------------------------------------------------------------------------------
 {
   const M = masse();
-  ok(Math.abs(M.H / M.Dh - FORM.kopf) < 1e-9 && FORM.kopf === 4, `Kopf ${M.H / M.Dh} statt 1 : 4`);
+  // (bis 29.12.2026 war er 1 : 4. „Bei den Figuren soll der knuffige Plüschstil optimiert werden“: großer Kopf, kurze Beine)
+  ok(Math.abs(M.H / M.Dh - FORM.kopf) < 1e-9 && FORM.kopf === 3.5, `Kopf ${M.H / M.Dh} statt 1 : 3,5`);
   const K = masse(0.7);
   ok(K.H < M.H * 0.75 && K.H / K.Dh < M.H / M.Dh, 'Kinder kleiner und mit größerem Kopf');
   ok(M.hipY > 0.3 * M.H && M.yS > M.hipY && M.yN > M.yS, 'Hüfte, Schulter, Hals in der Reihenfolge');
@@ -106,7 +110,24 @@ for (const [name, look] of Object.entries({ Mann: { art: 'm' }, Frau: { art: 'f'
   const hoch = Math.max(...kopf.map((p) => p[1]));
   const breit = Math.max(...kopf.map((p) => p[0])) * 2;
   ok(Math.abs(hoch / K.H - 1) < 0.03, `${name}: ${hoch.toFixed(2)} m hoch statt ${K.H.toFixed(2)}`);
-  ok(breit / K.H > 0.24 && breit / K.H < (K.kind ? 0.35 : 0.3), `${name}: Der Kopf ist ${(breit / K.H).toFixed(3)} der Größe breit`);
+  // (mit den Ohren)
+  ok(breit > (hoch - Math.min(...kopf.map((p) => p[1]))) * 0.97, `${name}: Der Kopf ist höher als breit`);
+  ok(breit / K.H > 0.3 && breit / K.H < (K.kind ? 0.42 : 0.36), `${name}: Der Kopf ist ${(breit / K.H).toFixed(3)} der Größe breit`);
+  // Das Gesicht (29.12.2026): große Knopfaugen unter der Mitte des Kopfs, weit auseinander, mit zwei Lichtern, darunter die Backen
+  const ganzNah = ecken({ w: { look: voll }, B: G }, 2).flatMap(({ t, P, gelenk }) => [...t.f].flatMap((f, e) => (gelenk[e] === GELENK.kopf ? [{ f, x: P[e * 3], y: P[e * 3 + 1] }] : [])));
+  const mitte = G[GELENK.kopf * 12 + 10] + K.kopfY;
+  const lage = (f, sx) => {
+    const L = ganzNah.filter((q) => q.f === f && q.x * sx > 0);
+    const [x, y] = [L.map((q) => q.x * sx), L.map((q) => q.y)];
+    return { n: L.length, breit: Math.max(...x) - Math.min(...x), x: (Math.max(...x) + Math.min(...x)) / 2, y: (Math.max(...y) + Math.min(...y)) / 2, hoch: Math.max(...y) - Math.min(...y) };
+  };
+  for (const sx of [-1, 1]) {
+    const [auge, licht, wange] = [FACH.auge, FACH.glanz, FACH.wange].map((f) => lage(f, sx));
+    ok(auge.hoch > 0.36 * K.hr && auge.breit > 0.27 * K.hr, `${name}: Knopfauge nur ${(auge.breit * 100).toFixed(1)} × ${(auge.hoch * 100).toFixed(1)} cm groß`);
+    ok(auge.y < mitte && auge.y > mitte - 0.2 * K.hr && auge.x > 0.32 * K.hr, `${name}: Das Auge sitzt ${((auge.y - mitte) * 100).toFixed(1)} cm über der Mitte des Kopfs und ${(auge.x * 100).toFixed(1)} cm neben ihr`);
+    ok(licht.n >= 12 && licht.hoch > 0.1 * K.hr, `${name}: im Auge fehlt der zweite Lichtpunkt`);
+    ok(wange.n > 0 && wange.y < auge.y - 0.15 * K.hr && wange.x > auge.x, `${name}: keine Backe unter dem Auge`);
+  }
   // Schultern: Der Ring des Rumpfs reicht fast bis ans Gelenk (die Kuppe des Ärmels liegt darüber), darüber fällt er rund ab
   ok(K.R.schulter[0] > K.schulterX * 0.84 && K.R.kragen[0] < K.R.schulter[0] * 0.7, `${name}: eckige Schulter (Ring ${K.R.schulter[0].toFixed(3)}, Gelenk ${K.schulterX.toFixed(3)}, Kragen ${K.R.kragen[0].toFixed(3)})`);
   // Arme im Stand: Die Hand hängt höchstens so weit neben der Hüfte
@@ -204,7 +225,7 @@ const HUETE = ['muetze', 'kappe', 'stroh', 'schieber', 'polizei', 'helm', 'zipfe
     const mitte = [0, 3, 6].map((i, q) => G[k + i + 1] * K.kopfY + G[k + 9 + q]);
     const tris = flaechenVon({ w: { look }, B: G }, lod).filter((t) => t.gelenk === GELENK.kopf);
     // (die Ohren stehen durch das Haar, das sollen sie)
-    const ohr = (p) => Math.hypot(Math.abs(p[0] - mitte[0]) / K.hr - 1, (p[1] - mitte[1]) / K.hr + 0.07, (p[2] - mitte[2]) / K.hr + 0.05) < 0.24;
+    const ohr = (p) => Math.hypot(Math.abs(p[0] - mitte[0]) / (K.hr * KOPFBREIT[0]) - 1, (p[1] - mitte[1]) / K.hr + 0.07, (p[2] - mitte[2]) / K.hr + 0.05) < 0.24;
     /** Flächen nach ihrer Richtung um die Hochachse sortiert (Fächer zu 10°): Jeder Strahl prüft nur, was dort liegt. */
     const faecher = (l) => {
       const f = Array.from({ length: 36 }, () => []);
@@ -250,7 +271,7 @@ const HUETE = ['muetze', 'kappe', 'stroh', 'schieber', 'polizei', 'helm', 'zipfe
   console.log(`${strahlen} Strahlen durch Haar und Haut`);
 }
 {
-  // Schnitte knapp über dem Saum: Dort liegt die Hose ganz im Oberteil
+  // Schnitte knapp über dem Saum (er steht im Gehen bis 2,1 cm schief): Dort liegt die Hose ganz im Oberteil
   const schnitt = (P, idx, y) => {
     const s = [];
     for (let e = 0; e < idx.length; e += 3) {
@@ -293,7 +314,7 @@ const HUETE = ['muetze', 'kappe', 'stroh', 'schieber', 'polizei', 'helm', 'zipfe
       const [{ P: P1 }, { t: rumpf, P: P2, gelenk }] = ecken({ w: { look }, B }, lod);
       top ??= wahl(rumpf, (e) => (gelenk[e] <= GELENK.brust || gelenk[e] === GELENK.rock) && rumpf.f[e] !== FACH.haut);
       const saum = Math.min(...top.map((e) => P2[e * 3 + 1]));
-      for (const dy of [0.02, 0.05]) {
+      for (const dy of [0.025, 0.055]) {
         const s2 = schnitt(P2, top, saum + dy);
         for (const p of schnitt(P1, hose, saum + dy).flat()) {
           if (innen(p, s2)) continue;
@@ -425,7 +446,8 @@ for (const name of ['Hanau', 'Fulda']) {
   // von Form zu Form: ein Bildpunkt (m) in dem Abstand, in dem sie wechseln (leben.js NETZE), so viel vom Umriss und so viele
   // Farbstufen (von 255, im Mittel über die Figur vor hellem Grau) dürfen anders sein; zuletzt die Farbstufen in einem Streifen
   // von 12 cm Höhe: Im Mittel über alles fällt ein Stiefel, der die Farbe der Hose annimmt, nicht auf
-  const WECHSEL = [[2, 0, 0.012, 0.08, 11, 24], [0, 1, 0.036, 0.17, 21, 44], [1, 3, 0.064, 0.29, 28, 63]];
+  // (29.12.2026: Mit den großen Augen und Köpfen macht ein Bildpunkt Unterschied etwas mehr aus)
+  const WECHSEL = [[2, 0, 0.012, 0.08, 11, 24], [0, 1, 0.036, 0.17, 22, 48], [1, 3, 0.064, 0.29, 28, 66]];
   const groesste = WECHSEL.map(() => [0, 0, 0]);
   for (const wer of jede(1, [3, 14, 24])) {
     const figur = stelle(wer.art, wer.tut, wer);

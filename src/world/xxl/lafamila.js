@@ -108,7 +108,7 @@ function bausteine() {
 function schimpfen(h, t, w) {
   const s = Math.sin(t * 11);
   const c = Math.sin(t * 11 + 1.7);
-  HA.hand(h, 1, 0.42 + 0.3 * s, 0.74 - 0.16 * Math.abs(s), 0.3 + 0.12 * c, 1, -0.55, -0.1, w);
+  HA.hand(h, 1, 0.34 + 0.26 * s, 0.88 - 0.13 * Math.abs(s), 0.26 + 0.1 * c, 1, -0.55, -0.1, w);
   HA.hand(h, -1, -0.06 + 0.05 * c, -0.02 + 0.09 * c, 0.95, 0.7, -0.8, -0.2, w);
   h[H.rx] += 0.09 * w;
   h[H.kx] -= 0.05 * w;

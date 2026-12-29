@@ -205,6 +205,17 @@ const halbmesser = (art) => {
       if (n !== 'storch' && r > (GRUPPE[n] ?? 4.9) + 0.35) falsch.push(`${n}, Form ${i}: reicht ${f2(r)} m weit`);
     }
     const D = F.map((f) => f.count / 3);
+    // Ganz nah (bis 40 m, 29.12.2026: „Bei den Figuren soll der knuffige Plüschstil optimiert werden.“) die runde Form mit dem Gesicht
+    const { fein } = g.userData;
+    if (!fein || fein.count / 3 < D[0] * 1.5 || fein.count / 3 > 10000) teuer.push(`${n} ganz nah ${(fein?.count ?? 0) / 3}`);
+    if (fein) {
+      const E = (f) => {
+        const L = [...ecken(g, f)];
+        return [Math.min(...L.map((e) => e[1])), Math.max(...L.map((e) => e[1])), Math.max(...L.map((e) => Math.hypot(e[0], e[2])))];
+      };
+      const [a, b] = [E(fein), E(F[0])];
+      if (a.some((v, i) => Math.abs(v - b[i]) > 0.08)) falsch.push(`${n}, ganz nah: ${a.map(f2).join('/')} statt ${b.map(f2).join('/')} (unten/oben/weit)`);
+    }
     if (D[0] > max[0]) max = [D[0], n];
     if (D[0] > 7000 || D[1] > D[0] * 0.55 || D[2] > D[1] * 0.6) teuer.push(`${n} ${D.join('/')}`);
   }

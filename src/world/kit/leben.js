@@ -197,7 +197,7 @@ function schirme(ws) {
       const v = ws.find((q) => q.bahn && q.bahn === w.bahn && q.s0 === w.s0 && Math.abs(q.quer - w.quer) > 0.3);
       // (links geht, wer ihn in der rechten Hand zwischen beiden trägt)
       if (w.weg || v?.quer > w.quer) zu(w);
-      else if (v) Object.assign(w.dach, { x: (v.quer - w.quer) / 2 / w.gross, y: w.dach.y + 0.055, z: ((v.laengs - w.laengs) / 2 + 0.12) / w.gross });
+      else if (v) Object.assign(w.dach, { x: (v.quer - w.quer) / 2 / w.gross, y: w.dach.y + 0.085, z: ((v.laengs - w.laengs) / 2 + 0.12) / w.gross });
       // (nur wer allein geht, hat vor sich Platz, ihn hinunterzuschwenken)
       w.dach.schwenkt = !!w.bahn && !ws.some((q) => q !== w && q.bahn === w.bahn && q.s0 === w.s0);
     }
@@ -528,7 +528,7 @@ export function stellung(w, t, carU, regen, h, out) {
   if (w.tut === 'spielt') HA.spielen(h, w.K, t, seed);
   if (look.tasche === 'becher') HA.trinken(h, t, seed);
   if (look.stock) HA.hand(h, 1, 0.12, -0.72, 0.26 + (out.geht > 0 ? 0.1 * out.geht * Math.cos(Math.PI * 2 * out.p) : 0), 0.5, -0.2, -1);
-  if (look.hund) HA.hand(h, 1, 0.12, -0.8, 0.2, 0.4, -0.2, -1);
+  if (look.hund) HA.hand(h, 1, 0.18, -0.78, 0.25, 0.4, -0.2, -1);
   if (look.ballon) HA.hand(h, 1, 0.2, -0.34, 0.32, 0.6, -0.7, -0.3);
   if (look.telefon && w.tut !== 'filmt') {
     // eine Weile aufs Telefon, dann wieder in die Welt
@@ -623,7 +623,7 @@ export function besetze(w, grad = 17, o = null, schrank = null) {
   w.winkt = r(6) < (erwachsen ? 0.12 : 0.55) && !look.gitarre && w.tut !== 'schild' && !w.hand && w.winkArm !== 0;
   w.laune = !look.gitarre && !look.tasche && !look.stock && !look.hund && !look.ballon && !look.schirm && !look.telefon && !look.schuerze;
   // (ab: So stark regnet es, wenn er den Schirm aufspannt)
-  w.dach = { x: -0.08, y: (1.97 + 0.04 * r(8)) / look.gross, z: 0.26, ab: 0.03 + 0.22 * r(9) };
+  w.dach = { x: -0.08, y: (1.99 + 0.04 * r(8)) / look.gross, z: 0.26, ab: 0.03 + 0.22 * r(9) };
   w.weite = 1;
   if (w.bahn) planeBahn(w, K);
   else if (w.weg) plane(w, K);
