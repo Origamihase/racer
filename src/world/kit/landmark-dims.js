@@ -275,6 +275,7 @@ export const LANDMARK_DIMS = {
   "platz-Halhjem": {"w":31,"d":16,"h":16},
   "platz-Halle an der Saale": {"w":33,"d":11,"h":42},
   "platz-Halsskov": {"w":38,"d":8,"h":22},
+  "platz-Hamburg": {"w":42,"d":15,"h":38},
   "platz-Hameln": {"w":32,"d":11,"h":22.42},
   "platz-Hammersbach": {"w":29,"d":11,"h":16.68},
   "platz-Haunetal": {"w":23,"d":11,"h":19},

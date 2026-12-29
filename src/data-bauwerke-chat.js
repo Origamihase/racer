@@ -1,6 +1,6 @@
 // Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
-// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js, -fronten.js
-// und -gotik.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
+// (world/kit/ortsbild-bauwerke.js, -kirchen.js, -grossstadt.js, -plaetze.js, -schauseiten.js, -giebel.js, -fronten.js,
+// -gotik.js und -renaissance.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
 //
 // Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
 // jeder „hier“ stehen. An mehreren dieser Bauwerke war Adam nie, dann erinnert die Zeile an etwas Verwandtes: an die Miniatur
@@ -51,6 +51,11 @@ export const BAUWERK_CHAT = {
     'Auf dem Dom St. Nikolai hingen 2018 Antennen fürs Freifunk-WLAN. Empfang von oben 📡⛪', // aNI0JC6-m9M 1:23:17
     'Eine Antenne auf dem Dom störte mal die Amateurfunker. Freifunk hat es 2018 live gebeichtet 📡', // aNI0JC6-m9M 1:26:05
     'Am Dom lief Adam 2018 im Regen vorbei. Hier begrüßt die Uni ihre Erstsemester ⛪🎓', // aNI0JC6-m9M 59:41 bis 1:00:30
+  ],
+  Hamburg: [
+    'Das Rathaus! 2017 im Stream direkt davor: „1344 erbaut, oder so“. Es ist von 1897 🏛️😂', // AMnB8bdbpdM 1:17:49
+    'Regen in Hamburg 2017: überdacht bis zum Rathaus, und „keiner darf den Boden berühren“ ☔😂', // AMnB8bdbpdM 1:15:17 bis 1:15:23
+    '2017 wollten sie hier „ins Rathaus gehen und ein paar Veranstaltungen stürmen“ 🏛️🏃', // AMnB8bdbpdM 1:13:34
   ],
   Helsinki: [
     'Sechs Pfeiler! So zählte Adam 2023 in Helsinki nach: „2, 4, 6, ja, ja, das ist es“ 🏛️', // XRwjv__9TuI 34:58

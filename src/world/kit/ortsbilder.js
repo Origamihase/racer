@@ -17,6 +17,7 @@ import { frauenkircheNuernberg, gewandhausLeipzig, rathausMuenchen } from './ort
 import { fraumuensterZuerich, kolonnadenVatikan, schlossturmDuesseldorf } from './ortsbild-plaetze.js';
 import { rathausHelsinki } from './ortsbild-fronten.js';
 import { elisabethenkircheBasel } from './ortsbild-gotik.js';
+import { rathausHamburg } from './ortsbild-renaissance.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
 
@@ -191,6 +192,7 @@ export function ortsbilder() {
   platz('Halhjem', 'Fähranleger am Bjørnafjord', halle(14, 9, stahl), segel(16, weiss), tanne(12));
   platz('Halle an der Saale', 'Roter Turm am Markt', lauben(12, 11, lachs), quader(spitz(10, 42, grau)), lauben(11, 12, weiss));
   platz('Halsskov', 'Brücke über den Großen Belt', steg('seil', 38, 22, stahl));
+  platz('Hamburg', 'Rathaus hinter der Alsterfontäne', rathausHamburg);
   platz('Hameln', 'Hochzeitshaus der Weserrenaissance', stufen(14, 14, sand), fach(9, 12, weiss, rot), stufen(9, 11, stein));
   platz('Hammersbach', 'Hof in Marköbel', boegen(1, 7, 6, ziegel), fach(11, 10, weiss, schiefer), land(11, 7, sand, rot));
   platz('Haunetal', 'Fachwerk am Schloss Neukirchen', fach(12, 9, weiss, holz), turm('haube', 6, 19, stein, schiefer), tanne(11));
