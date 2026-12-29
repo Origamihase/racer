@@ -881,7 +881,7 @@ const ZU_KLEIN = [
 ];
 /** Nur für die Wahl: Fenster, in denen neben der Tafel eine schmale Spalte oder ein niedriger Streifen bleibt. Mini Adam gehört hinein. */
 const WAHL_ENG = [['schmale Spalte', 800, 768], ['Streifen', 600, 360], ['niedriger Streifen', 560, 345], ['sehr niedriger Streifen', 520, 300], ['Streifen neben der Tafel', 631, 362],
-  ['Streifen neben dem Info-Feld', 630, 375], ['kleinstes Fenster', 360, 300], ['kleines Fenster', 375, 320]];
+  ['Streifen neben dem Info-Feld', 630, 375], ['kleinstes Fenster', 360, 300], ['kleines Fenster', 375, 320], ['kleines niedriges Fenster', 375, 309], ['kleinstes niedriges Fenster', 360, 302]];
 const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
 globalThis.window = {};

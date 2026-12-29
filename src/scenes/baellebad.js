@@ -61,7 +61,11 @@ export const BAELLEBAD_SHOTS = {
   becken: { pos: [-0.35, 2.1, 1.5], look: [0.95, 0.42, -0.72], fov: 56, quer: 60, hin: [0.12, 0.05, -0.1] },
   rennen: { pos: [0.6, 1.5, 1.95], look: [0.9, 0.62, -0.75], fov: 54, quer: 62, hin: [0.3, -0.04, -0.12], dauer: 3.4 },
   sieg: { pos: [1.5, 1.12, 0.9], look: [2.02, 0.78, -0.42], fov: 40, quer: 38, hin: [0.05, 0, -0.08] },
-  wartetVorn: { pos: [0.1, 1.0, 4.6], look: [0.32, 0.62, 2.9], fov: 40, quer: 38, tafel: true, hin: [0.05, 0, -0.1] },
+  wartetVorn: {
+    pos: [0.1, 1.0, 4.6], look: [0.32, 0.62, 2.9], fov: 40, quer: 38, tafel: true, hin: [0.05, 0, -0.1],
+    // Bleibt neben der Tafel nur ein sehr niedriger Streifen (375 × 309), schaut sie etwas höher, sonst stieße sein Kopf an den Chat
+    imQuerformat: (F) => F.left === 0 && F.bottom - F.top >= 60 && F.bottom - F.top < 120 && { look: [0.32, 0.7, 2.9] },
+  },
   wartetDrin: { pos: [1.2, 1.26, 0.88], look: [0.7, 0.72, -0.52], fov: 42, quer: 40, tafel: true, hin: [0.03, 0, -0.06] },
 };
 
