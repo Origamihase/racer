@@ -651,11 +651,11 @@ prop('busStop', 'stop', (b) => {
   return { w: 0.7, d: 0.3, h: 3.0 };
 });
 /**
- * Straßenbahnhalt der Großstadt (5,6 × 1,7 m): Wartehäuschen mit gerundetem Dach, Rückwand und Seiten aus Glas, Bank,
+ * Bus- und Straßenbahnhalt der Großstadt (5,6 × 1,7 m): Wartehäuschen mit gerundetem Dach, Rückwand und Seiten aus Glas, Bank,
  * Anzeige unter der Dachkante (orange Leuchtpunkte statt Schrift), am Ende der Haltestellenmast mit grünem „H“-Schild
- * und Straßenbahn-Zeichen, am anderen Ende ein Fahrkartenautomat. Die offene Seite schaut nach +z (zur Fahrbahn).
+ * und ggf. Straßenbahn-Zeichen, am anderen Ende ein Fahrkartenautomat. Die offene Seite schaut nach +z (zur Fahrbahn).
  */
-prop('tramStop', 'stop', (b) => {
+function wartehaus(b, tram) {
   const { F, G, L } = b;
   const near = b.lod === 0;
   const w = 4.2;
@@ -683,13 +683,13 @@ prop('tramStop', 'stop', (b) => {
     G.rect(-0.6, 2.1, 0.575, 1.38, 0.26, mix(CITY.ink, 0x000000, 0.3));
     for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) if ((i * 7 + r * 3) % 5 !== 0) L.box(-1.2 + i * 0.13, 2.15 + r * 0.1, 0.578, 0.08, 0.05, 0.004, 0xffa53a);
   }
-  // Haltestellenmast mit „H“ und dem Wort „Tram“ darunter (beidseitig), Fahrplan
+  // Haltestellenmast mit „H“ und bei der Straßenbahn „Tram“ darunter (beidseitig), Fahrplan
   post(b, -w / 2 - 0.55, 0.45, 3.05, 0.05, POLE);
   F.rbox(-w / 2 - 0.55, 2.36, 0.45, 0.66, 0.64, KASTENTIEFE, 0.03, PAL.frame, { bottom: true, seg: 2, prof: [[0, 0], [0, 0.64]] });
-  F.rbox(-w / 2 - 0.55, 1.86, 0.45, 0.5, 0.46, KASTENTIEFE, 0.03, PAL.frame, { bottom: true, seg: 2, prof: [[0, 0], [0, 0.46]] });
+  if (tram) F.rbox(-w / 2 - 0.55, 1.86, 0.45, 0.5, 0.46, KASTENTIEFE, 0.03, PAL.frame, { bottom: true, seg: 2, prof: [[0, 0], [0, 0.46]] });
   for (const s of [0, Math.PI]) b.at(-w / 2 - 0.55, 0, 0.45, s, () => {
     G.sign(0, 2.41, SCHILD_Z, 0.55, 'y:bus');
-    G.sign(0, 1.9, SCHILD_Z, 0.4, 'y:tram');
+    if (tram) G.sign(0, 1.9, SCHILD_Z, 0.4, 'y:tram');
   });
   F.rbox(-w / 2 - 0.55, 1.15, 0.51, 0.4, 0.55, 0.06, 0.03, 0x2f8f4e, { bottom: true, seg: 2, prof: [[0, 0], [0, 0.55]] });
   G.rect(-w / 2 - 0.55, 1.2, 0.545, 0.32, 0.44, PAL.frame);
@@ -701,7 +701,9 @@ prop('tramStop', 'stop', (b) => {
     G.rect(w / 2 + 0.55, 0.6, 0.505, 0.24, 0.1, PAL.signYellow);
   }
   return { w: 5.6, d: 1.7, h: 3.1 };
-});
+}
+prop('tramStop', 'stop', (b) => wartehaus(b, true));
+prop('cityBusStop', 'stop', (b) => wartehaus(b, false));
 prop('adColumn', 'stop', (b) => {
   const { F, G } = b;
   const near = b.lod === 0;

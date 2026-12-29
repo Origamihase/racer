@@ -187,8 +187,8 @@ const BLICK = { von: 40, bis: 12, zeile: 12 };
 const ONCE = new Set(['messe']);
 // Hafenorte: am Rand der Häuserzeilen stehen Speicher aus Backstein (wie in der Speicherstadt)
 const HARBOUR = new Set(['Hamburg', 'Bremen', 'Bremerhaven', 'Cuxhaven', 'Wilhelmshaven', 'Emden', 'Kiel', 'Lübeck', 'Flensburg', 'Rostock', 'Wismar', 'Stralsund', 'Puttgarden', 'Amsterdam', 'Rotterdam', 'Antwerpen', 'Kopenhagen', 'Danzig']);
-// Großstadt: Straßenbahnhalte statt Parkplätzen an der n-ten Laterne jeder Seite
-const TRAM_AT = new Set([2, 7, 12]);
+// Großstadt: Haltestellen statt Parkplätzen an der n-ten Laterne jeder Seite
+const HALT_AT = new Set([2, 7, 12]);
 // Altstadt vor Wahrzeichen: niedrige Häuser, damit Türme und Kuppeln über die Dächer schauen
 const OLD_TOWN = ['oldTown1', 'oldTown2', 'oldTown3', 'oldTown4', 'oldTown5', 'shopCafe', 'shopBakery', 'shopIce', 'townHouse1', 'shopBooks'];
 // Rückwand des Hauptplatzes (quer zur Straße, schaut zur Straße)
@@ -959,7 +959,7 @@ export function* planOrt(place, opts = {}) {
   // Laternen am Brunnen: hinter ihm (weiter weg von der Straße) und nach ihm (in Fahrtrichtung)
   const lamp = prof.lamp ?? (size === 'dorf' || size === 'klein' || look.old ? 'lampOld' : 'lampModern');
   const cars = prof.cars ?? look.cars;
-  const tram = prof.tram ?? size === 'gross';
+  const halt = prof.bushalt ? 'cityBusStop' : (prof.tram ?? size === 'gross') ? 'tramStop' : null;
   // Surfbrett auf dem Dach nur in Orten an der Meeresküste (Steckbrief x 'kueste', unabhängig von der Bauweise: der
   // Eigentümer 12.12., „auch an Orten wie Miami“); die Wahl des Wagens bleibt dieselbe
   const seebad = prof.kueste;
@@ -1808,9 +1808,9 @@ export function* planOrt(place, opts = {}) {
         const a = u + 6;
         const b = u + 24;
         yield;
-        // zwischen zwei Laternen: Straßenbahnhalt (Großstadt), Baum oder Autos (ab Kleinstadt), sonst Grün
-        if (tram && TRAM_AT.has(lampNo++) && !onSquare(u + 10) && !onSquare(u + 16) && u + 20 < len - 3) {
-          add('tramStop', sx(side, 1.15), top, -(u + 13), toRoad(side));
+        // zwischen zwei Laternen: Haltestelle (Großstadt), Baum oder Autos (ab Kleinstadt), sonst Grün
+        if (halt && HALT_AT.has(lampNo++) && !onSquare(u + 10) && !onSquare(u + 16) && u + 20 < len - 3) {
+          add(halt, sx(side, 1.15), top, -(u + 13), toRoad(side));
         } else if (size !== 'dorf' && rnd() < cars) {
           // die Plätze; wer dort steht, sucht parkreihe.js aus
           const plaetze = [];
@@ -2154,7 +2154,16 @@ export function* planOrt(place, opts = {}) {
     if (stirnwand(1, sq.u1, 1, '-platz', 14)) yield;
     if (isl && stirnwand(-1, isl.u1, 1, '-kai')) yield;
     if (plan.platzseite && stirnwand(-1, isl.u0, -1, '-platz')) yield;
+    // Auch vor dem Wahrzeichen selbst kann eine Querstraße liegen (Hannover, Neues Rathaus).
+    // Das Haus vor der Gasse ist nur manchmal ein Eckhaus. Sonst hat es eine kahle Brandwand.
+    if (stadt) for (const g of gaps) {
+      if (!g.stummel) continue;
+      if (stirnwand(g.side, g.u, -1, g.side === -1 ? '-platz' : '-kai', 1)) yield;
+      if (stirnwand(g.side, g.u + g.breit, 1, g.side === -1 ? '-kai' : '-platz', 1)) yield;
+    }
     for (const v of luecken) {
+      // Durch die Lücke sieht man beide Giebel, beim Ankommen und beim Zurückschauen.
+      if (stirnwand(-1, v.u0, -1, '-platz', 14)) yield;
       if (stirnwand(-1, v.u1, 1, '-kai', 14)) yield;
       // Ende der niedrigen Altstadt nach der Sichtlücke, z. B. das erste Bürohaus in Hannover.
       if (size !== 'gross') continue;

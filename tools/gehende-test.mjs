@@ -133,13 +133,13 @@ function pruefe(wo, plan, { leute, platz }, nachts) {
     ok(!sperren.some((q) => q.side === (w.x > MITTE ? 1 : -1) && w.u > q.u0 && w.u < q.u1 && hinter(w.x, w.u) < STREET.pave), `${was} steht, wo der Gehweg frei bleiben soll`);
     ok(plan.fountains.every((f) => f.island || !sightBlockers({ items: [{ fp: { cx: w.x, cz: -w.u, hw: 0.25, hd: 0.25, ang: 0, h: 1.8 } }] }, f).length), `${was} verdeckt einen Brunnen`);
     if (w.tut === 'sitzt') {
-      const [d, name] = naechstes(fest.filter((b) => /^(bench|cafeSet|tramStop)/.test(b[4])), w.x, w.u);
+      const [d, name] = naechstes(fest.filter((b) => /^(bench|cafeSet|tramStop|cityBusStop)/.test(b[4])), w.x, w.u);
       ok(d < 0.2, `${was} sitzt in der Luft (${name || 'keine Bank'} ${d.toFixed(2)} m daneben)`);
       continue;
     }
     // (wer verkauft, steht in seinem Stand, wer wartet, in der Haltestelle)
     if (w.art === 'markt') continue;
-    const [d, name] = naechstes(fest.filter((b) => b[4] !== 'tramStop'), w.x, w.u);
+    const [d, name] = naechstes(fest.filter((b) => b[4] !== 'tramStop' && b[4] !== 'cityBusStop'), w.x, w.u);
     eng.steht = Math.min(eng.steht, d);
     ok(d > 0.24, `${was}: nur ${d.toFixed(2)} m bis ${name}`);
   }

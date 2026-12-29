@@ -582,5 +582,9 @@ export const HOCHHAEUSER = {
 /** Alle Hochhäuser als Bausteine, für town.js. */
 export const HOCHHAUS_DEFS = {};
 for (const [name, p] of Object.entries(HOCHHAEUSER)) {
-  HOCHHAUS_DEFS[name] = { kind: 'city', tints: p.tints, material: true, far: true, fade: 3, backstein: p.backstein, make: (b) => p.bau(b, p) };
+  // Das Kit übernimmt den Baustoff in Nah- und Fernform aus dem Ergebnis von make.
+  HOCHHAUS_DEFS[name] = {
+    kind: 'city', tints: p.tints, far: true, fade: 3,
+    make: (b) => ({ ...p.bau(b, p), material: true, backstein: p.backstein ?? false }),
+  };
 }

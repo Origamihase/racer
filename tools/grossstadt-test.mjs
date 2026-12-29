@@ -207,9 +207,10 @@ function fingerabdruck(plan) {
   const out = {};
   let summe = 0;
   for (const it of plan.items) {
-    if (it.tiefe || !(artVon(it.name) || (city.info(it.name).kind === 'tree'))) continue;
-    const k = `${it.name.replace(/-(eck[rl]|stufe)$/, '')}|${it.tint ?? ''}`;
-    const w = artVon(it.name) ? city.info(it.name).w : 6;
+    const name = it.name.replace(/-(platz|kai)$/, '');
+    if (it.tiefe || !(artVon(name) || (city.info(it.name).kind === 'tree'))) continue;
+    const k = `${name.replace(/-(eck[rl]|stufe)$/, '')}|${it.tint ?? ''}`;
+    const w = artVon(name) ? city.info(it.name).w : 6;
     out[k] = (out[k] ?? 0) + w;
     summe += w;
   }

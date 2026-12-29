@@ -480,7 +480,7 @@ const mitSpalier = (p) => p.terrace && p.roof !== 'flat' && !p.arcade;
 /** Nur die freie Stirnwand am Platz. Alle Teile landen in den vorhandenen Netzen des Hauses.
  * Zwei Fensterachsen lassen die Mitte für das Spalier und an manchen Läden die Keramiksonne frei.
  * Die ferne Wand braucht je Stockwerk zwei Scheiben, zwei Fensterbänke und ein Gesims (10 Dreiecke). */
-function platzwand(b, p, base, gh, fh, floors, H) {
+function platzwand(b, p, base, gh, fh, floors, H, seite) {
   const { G, T } = b;
   const { w, d, style, platz } = p;
   const nah = !b.lod;
@@ -488,12 +488,16 @@ function platzwand(b, p, base, gh, fh, floors, H) {
   const platte = style === 'panel' || platz === 'nachkrieg';
   const holz = style === 'siding' || platz === 'alpine' || platz === 'schwarzwald';
   const stein = platz === 'sandstein' ? CITY.redStone : platz === 'barock' ? CITY.sandDark : p.band ?? p.cornice ?? PAL.frame;
-  const leiste = fachwerk ? PAL.timber : holz ? p.corners || CITY.woodDark : stein;
+  const japan = platz === 'japanese';
+  const leiste = japan ? p.lowerCol : fachwerk ? PAL.timber : holz ? p.corners || CITY.woodDark : stein;
   const frame = p.frame ?? PAL.frame;
   const laden = fachwerk || platte ? undefined : p.shutter ?? (platz === 'med' || platz === 'schiefer' ? DOORS[0] : undefined);
   const breite = platte ? 1.94 : platz === 'haussmann' ? 1.36 : 1.16;
-  const achsen = [-d * 0.255, d * 0.255];
-  const sonne = p.ground === 'shop' && H > 6 && !!p.doorLeft !== !!p.platzLinks && p.roof !== 'flat' && !p.arcade;
+  // Am japanischen Reihenhaus steht oft ein Straßenbaum vor dem hinteren Fenster.
+  // Auf dem langen Giebel beide Achsen etwas näher zur Mitte, der Wein bleibt dazwischen.
+  const abstand = japan ? Math.min(d * 0.255, Math.max(2.15, d * 0.2)) : d * 0.255;
+  const achsen = [-abstand, abstand];
+  const sonne = p.ground === 'shop' && H > 6 && !!p.doorLeft === (seite === 'r') && p.roof !== 'flat' && !p.arcade;
   b.sides(w, d, () => {
     for (let f = 0; f < floors; f++) {
       const unten = f ? base + gh + (f - 1) * fh : base;
@@ -504,7 +508,7 @@ function platzwand(b, p, base, gh, fh, floors, H) {
       const y = unten + (oben - unten - h) / 2 + (f === floors - 1 ? -0.07 : 0.1);
       const balken = fachwerk && f >= (p.timberFrom ?? 1);
       if (nah && balken) timber(b, d, unten, oben, achsen.map((x) => [x, breite]));
-      else G.rect(0, oben - 0.23, 0.013, d - 2 * R, 0.12, leiste);
+      else if (!japan || f > 0) G.rect(0, oben - 0.23, 0.013, d - 2 * R, 0.12, leiste);
       if (nah && holz && (f || p.lowerCol === undefined)) {
         // Schattenfugen der Bretter. In den Alpen und im Schiefer kleinere, versetzte Schindeln.
         const klein = platz === 'alpine' || platz === 'schiefer' || platz === 'schwarzwald';
@@ -546,9 +550,9 @@ function platzwand(b, p, base, gh, fh, floors, H) {
       b.bepflanzt = true;
       for (const q of [-0.6, 0.6]) G.rect(q, base + 0.6, 0.02, 0.04, 1.9, CITY.woodDark);
       for (let j = 0; j < 4; j++) G.rect(0, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, CITY.woodDark);
-      if (!b.winter) wein(b, 0, base + 2.6, p.platzLinks ? -1 : 1);
+      if (!b.winter) wein(b, 0, base + 2.6, seite === 'r' ? 1 : -1);
     }
-  }, p.platzLinks ? 'l' : 'r');
+  }, seite);
 }
 
 /**
@@ -653,7 +657,7 @@ export function house(b, p) {
     }
     // Giebelwand am Zeilen-Ende (Seitenwände eines Reihenhauses; in der Zeile verdeckt): Kaminzug bis in den Giebel,
     // Rankgitter mit wildem Wein. Freistehende Häuser haben dort ohnehin Fenster.
-    if (mitSpalier(p)) {
+    if (mitSpalier(p) && p.platzseiten !== 'rl') {
       const oben = roof === 'side' ? H + rh * 0.62 : H - 0.05;
       b.sides(w, d, (len, side) => {
         T.box(len * 0.18, base + 0.55, 0.06, 0.75, oben - base - 0.55, 0.12, wand, { skip: roof === 'side' ? 'kb' : 'kbt', k: 0.95 });
@@ -666,10 +670,10 @@ export function house(b, p) {
         for (const q of [-0.6, 0.6]) G.rect(tx + q, base + 0.6, 0.02, 0.04, 1.9, holz);
         for (let j = 0; j < 4; j++) G.rect(tx, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, holz);
         wein(b, tx, base + 2.6, side === 'r' ? 1 : -1);
-      }, p.platz ? (p.platzLinks ? 'r' : 'l') : 'rl');
+      }, p.platzseiten === 'l' ? 'r' : p.platzseiten === 'r' ? 'l' : 'rl');
     }
   }
-  if (p.platz) platzwand(b, p, base, gh, fh, floors, H);
+  if (p.platzseiten) for (const seite of p.platzseiten) platzwand(b, p, base, gh, fh, floors, H, seite);
 
   // Giebeldreiecke und Dach
   if (roof === 'side') {

@@ -11,13 +11,13 @@ export const STECKBRIEFE = {
   // --- Spanien und Kanaren --------------------------------------------------------------------------------------------
   Adeje: { l: 'ES', s: 'med kolonial', f: 'weiss ocker', d: 'moench', b: 'palme', la: 'modern', p: 'basalt', x: 'kueste', t: 'Kanarischer Ort am Teide-Hang: weiße Würfelhäuser, Palmen, schwarzes Lavapflaster' },
   Arona: { l: 'ES', s: 'med', f: 'weiss pastell', d: 'moench hell', b: 'palme', la: 'modern', p: 'basalt', x: 'kueste', t: 'Los Cristianos und Playa de las Américas: weiße Ferienhäuser über Lavastränden' },
-  Barcelona: { l: 'ES', s: 'haussmann med', f: 'ocker creme rose', d: 'moench', b: 'platane', la: 'gas', p: 'granit', fa: 'gelb rot', x: 'keinetram kueste', t: 'Eixample mit abgeschrägten Ecken, schmiedeeiserne Balkone, Platanen und Gaudí' },
+  Barcelona: { l: 'ES', s: 'haussmann med', f: 'ocker creme rose', d: 'moench', b: 'platane', la: 'gas', p: 'granit', fa: 'gelb rot', x: 'kueste', t: 'Eixample mit abgeschrägten Ecken, schmiedeeiserne Balkone, Platanen und Gaudí' },
   Bilbao: { l: 'ES', s: 'gruenderzeit med', f: 'creme grau weiss', d: 'moench anthrazit', b: 'platane', la: 'alt', p: 'granit', fa: 'rot weiss', x: 'tram', t: 'Baskische Stadt am Nervión: Glaserker, Casco Viejo, Guggenheim aus Titan' },
   'Borrassà': { l: 'ES', s: 'med', f: 'stein ocker', d: 'moench', b: 'platane', la: 'alt', p: 'sand', t: 'Katalanisches Dorf im Empordà mit Bruchsteinhäusern und Mas-Höfen' },
   'Caldes de Malavella': { l: 'ES', s: 'med kurort', f: 'creme ocker', d: 'moench', b: 'platane', la: 'alt', p: 'sand', t: 'Thermalort bei Girona: Vichy Catalan, Modernisme-Villen, römische Bäder' },
   Calella: { l: 'ES', s: 'med', f: 'weiss ocker pastell', d: 'moench hell', b: 'palme', la: 'modern', p: 'granit', x: 'kueste', t: 'Badeort an der Costa del Maresme mit Leuchtturm und Strandpromenade' },
   'Celrà': { l: 'ES', s: 'med', f: 'ocker stein', d: 'moench', b: 'pappel', la: 'alt', p: 'sand', t: 'Gemeinde am Ter vor Girona mit Pappeln und Bruchsteinkern' },
-  Palma: { l: 'ES', s: 'med', f: 'kalkstein ocker creme', d: 'moench', b: 'palme', la: 'gas', p: 'sand', fa: 'rot gelb', x: 'kueste', t: 'Hauptstadt Mallorcas: Kathedrale La Seu, Patios, grüne Fensterläden' },
+  Palma: { l: 'ES', s: 'med', f: 'kalkstein ocker creme', d: 'moench', b: 'palme', la: 'gas', p: 'sand', fa: 'rot gelb', x: 'bushalt kueste', t: 'Hauptstadt Mallorcas: Kathedrale La Seu, Patios, grüne Fensterläden' },
   Valencia: { l: 'ES', s: 'med haussmann', f: 'ocker creme pastell', d: 'moench', b: 'palme', la: 'gas', p: 'granit', fa: 'gelb rot', x: 'tram kueste', t: 'Turia-Gärten, Modernisme im Ensanche, Orangenbäume und azulejos' },
 
   // --- Portugal und Kap Verde -----------------------------------------------------------------------------------------
@@ -68,11 +68,11 @@ export const STECKBRIEFE = {
   Prag: { l: 'CZ', s: 'altstadt barock gruenderzeit', f: 'altstadt barock', d: 'ziegel kupfer', b: 'kastanie', la: 'gas', p: 'kopf', fa: 'rot gelb', x: 'tram', t: 'Hunderttürmige Stadt: barocke Giebel, Laubengänge am Altstädter Ring, rote Dächer' },
   'Roßhaupt': { l: 'CZ', s: 'default', f: 'gelb pastell', d: 'ziegel', b: 'obst', la: 'alt', p: 'platten', t: 'Rozvadov an der bayerischen Grenze im Oberpfälzer Wald' },
   Teplice: { l: 'CZ', s: 'kurort barock', f: 'barock creme', d: 'ziegel kupfer', b: 'kastanie', la: 'gas', p: 'kopf', x: 'blumen', t: 'Ältestes Heilbad Böhmens mit Schlosspark und Kolonnaden' },
-  Vilnius: { l: 'LT', s: 'altstadt barock', f: 'altstadt pastell', d: 'ziegel', b: 'linde', la: 'gas', p: 'kopf', fa: 'gelb gruen', t: 'Barocke Altstadt mit vierzig Kirchen in Pastell, Tor der Morgenröte' },
-  Jerewan: { l: 'AM', s: 'levante', f: 'tuff lehm', d: 'moench', b: 'platane', la: 'modern', p: 'granit', fa: 'rot blau', t: 'Rosa Stadt aus Tuffstein, Kaskade und Blick zum Ararat' },
+  Vilnius: { l: 'LT', s: 'altstadt barock', f: 'altstadt pastell', d: 'ziegel', b: 'linde', la: 'gas', p: 'kopf', fa: 'gelb gruen', x: 'bushalt', t: 'Barocke Altstadt mit vierzig Kirchen in Pastell, Tor der Morgenröte' },
+  Jerewan: { l: 'AM', s: 'levante', f: 'tuff lehm', d: 'moench', b: 'platane', la: 'modern', p: 'granit', fa: 'rot blau', x: 'bushalt', t: 'Rosa Stadt aus Tuffstein, Kaskade und Blick zum Ararat' },
 
   // --- Jordanien ------------------------------------------------------------------------------------------------------
-  Amman: { l: 'JO', s: 'levante', f: 'kalkstein weiss', d: 'moench', b: 'palme', la: 'modern', p: 'sand', c: 0.85, t: 'Weiße Stadt auf sieben Hügeln: alles aus Kalkstein, Flachdächer, Zitadelle' },
+  Amman: { l: 'JO', s: 'levante', f: 'kalkstein weiss', d: 'moench', b: 'palme', la: 'modern', p: 'sand', c: 0.85, x: 'bushalt', t: 'Weiße Stadt auf sieben Hügeln: alles aus Kalkstein, Flachdächer, Zitadelle' },
   Petra: { l: 'JO', s: 'levante', f: 'lehm sandrot', d: 'moench', b: 'keine', la: 'modern', p: 'sand', c: 0.3, t: 'Wadi Musa vor der Felsenstadt: Sandsteinhäuser in Rosa und Ocker' },
 
   // --- Schweiz, Liechtenstein, Österreich -----------------------------------------------------------------------------
@@ -112,7 +112,7 @@ export const STECKBRIEFE = {
 
   // --- Britische Inseln -----------------------------------------------------------------------------------------------
   Dublin: { l: 'IE', s: 'british', f: 'backstein klinker', d: 'schiefer', b: 'platane', la: 'alt', p: 'granit', fa: 'blau gelb', x: 'tram kueste', t: 'Georgianische Backsteinreihen mit bunten Türen und Pubs in Temple Bar' },
-  Liverpool: { l: 'GB', s: 'british', f: 'backstein creme', d: 'schiefer', b: 'platane', la: 'alt', p: 'granit', fa: 'rot weiss', x: 'kueste', t: 'Three Graces am Mersey, viktorianische Backsteinreihen, Beatles' },
+  Liverpool: { l: 'GB', s: 'british', f: 'backstein creme', d: 'schiefer', b: 'platane', la: 'alt', p: 'granit', fa: 'rot weiss', x: 'bushalt kueste', t: 'Three Graces am Mersey, viktorianische Backsteinreihen, Beatles' },
   London: { l: 'GB', s: 'british', f: 'creme backstein pastell', d: 'schiefer', b: 'platane', la: 'gas', p: 'granit', fa: 'rot weiss', c: 0.7, t: 'Stuck-Terraces in Weiß, gelber London Stock, schwarze Taxis und Platanen' },
   'Perth (Schottland)': { l: 'GB', s: 'british', f: 'stein grau', d: 'schiefer', b: 'birke', la: 'alt', p: 'granit', t: 'Fair City am Tay: graue Sandsteinhäuser und weite Parks' },
 
@@ -126,13 +126,13 @@ export const STECKBRIEFE = {
   'Stor-Elvdal': { l: 'NO', s: 'nordic', f: 'falun holz', d: 'anthrazit', b: 'kiefer', la: 'modern', p: 'platten', c: 0.3, t: 'Waldgemeinde im Østerdalen an der Glomma' },
   Trondheim: { l: 'NO', s: 'nordic', f: 'hanse falun gelb', d: 'anthrazit dunkelrot', b: 'birke', la: 'alt', p: 'granit', x: 'tram kueste', t: 'Nidarosdom und bunte Speicherhäuser auf Pfählen an der Nidelva' },
   'Göteborg': { l: 'SE', s: 'nordic gruenderzeit', f: 'gelb falun creme', d: 'dunkelrot kupfer', b: 'linde', la: 'gas', p: 'granit', x: 'tram kueste', t: 'Landshövdingehus mit Steinsockel und Holzgeschossen, blaue Straßenbahnen' },
-  'Malmö': { l: 'SE', s: 'nordic brick', f: 'gelb backstein', d: 'dunkelrot', b: 'linde', la: 'alt', p: 'granit', x: 'kueste', t: 'Lilla Torg mit Fachwerk, Backstein und Turning Torso' },
+  'Malmö': { l: 'SE', s: 'nordic brick', f: 'gelb backstein', d: 'dunkelrot', b: 'linde', la: 'alt', p: 'granit', x: 'bushalt kueste', t: 'Lilla Torg mit Fachwerk, Backstein und Turning Torso' },
   'Röttle': { l: 'SE', s: 'nordic', f: 'falun', d: 'anthrazit', b: 'birke', la: 'alt', p: 'platten', c: 0.2, t: 'Mühlendorf am Vätternsee mit roten Holzhäusern am Wasserfall' },
   Stockholm: { l: 'SE', s: 'nordic gruenderzeit', f: 'ocker gelb hanse', d: 'kupfer anthrazit', b: 'linde', la: 'gas', p: 'kopf', fa: 'blau gelb', x: 'kueste', t: 'Gamla stan in Ocker und Rost, Kupferdächer auf vierzehn Inseln' },
   Halsskov: { l: 'DK', s: 'nordic', f: 'gelbklinker weiss', d: 'reet anthrazit', b: 'birke', la: 'modern', p: 'platten', x: 'kueste', t: 'Fährhafen und Brückenkopf der Storebæltsbro bei Korsør' },
   Haverslev: { l: 'DK', s: 'nordic', f: 'gelbklinker backstein', d: 'reet ziegel', b: 'birke', la: 'modern', p: 'platten', t: 'Jütländisches Dorf im Himmerland mit Höfen aus gelbem Ziegel' },
   Hirtshals: { l: 'DK', s: 'nordic', f: 'gelbklinker weiss', d: 'anthrazit', b: 'kiefer', la: 'modern', p: 'platten', x: 'kueste', t: 'Fährhafen nach Norwegen mit Leuchtturm und Dünen' },
-  Kopenhagen: { l: 'DK', s: 'nordic dutch', f: 'hanse gelb pastell', d: 'ziegel kupfer', b: 'linde', la: 'gas', p: 'kopf', fa: 'rot weiss', c: 0.3, x: 'kueste', t: 'Nyhavn mit bunten Giebeln, grüne Kupfertürme, Fahrräder überall' },
+  Kopenhagen: { l: 'DK', s: 'nordic dutch', f: 'hanse gelb pastell', d: 'ziegel kupfer', b: 'linde', la: 'gas', p: 'kopf', fa: 'rot weiss', c: 0.3, x: 'bushalt kueste', t: 'Nyhavn mit bunten Giebeln, grüne Kupfertürme, Fahrräder überall' },
   Helsinki: { l: 'FI', s: 'nordic gruenderzeit', f: 'gelb creme pastell', d: 'kupfer anthrazit', b: 'linde', la: 'gas', p: 'granit', fa: 'blau weiss', x: 'tram kueste', t: 'Empire-Zentrum in Gelb und Weiß, Jugendstil aus Granit, grüne Trams' },
   'Jämsän seutukunta': { l: 'FI', s: 'nordic', f: 'falun gelb', d: 'anthrazit', b: 'birke', la: 'modern', p: 'platten', c: 0.4, t: 'Jämsä am Päijänne-Seenland, Holzhäuser zwischen Wald und See' },
   'Kajaanin seutukunta': { l: 'FI', s: 'nordic', f: 'gelb weiss', d: 'anthrazit', b: 'kiefer', la: 'modern', p: 'platten', t: 'Kajaani in Kainuu: Burgruine, Holzkirche und Teerboote' },
@@ -144,12 +144,12 @@ export const STECKBRIEFE = {
   Turku: { l: 'FI', s: 'nordic', f: 'gelb hanse weiss', d: 'kupfer anthrazit', b: 'linde', la: 'gas', p: 'granit', x: 'kueste', t: 'Älteste Stadt Finnlands: Dom, Burg und Holzhäuser am Aurajoki' },
 
   // --- Nordamerika ----------------------------------------------------------------------------------------------------
-  Anaheim: { l: 'US', s: 'american', f: 'pastell weiss', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 0.95, t: 'Disneyland-Stadt mit Bungalows, Palmen und breiten Boulevards' },
+  Anaheim: { l: 'US', s: 'american', f: 'pastell weiss', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 0.95, x: 'bushalt', t: 'Disneyland-Stadt mit Bungalows, Palmen und breiten Boulevards' },
   'Bay Lake': { l: 'US', s: 'american kolonial', f: 'pastell rose', d: 'dunkelrot grau', b: 'kugel', la: 'modern', p: 'granit', c: 0.6, t: 'Disney World: Main Street USA, Seen und Monorail' },
   Branham: { l: 'US', s: 'american', f: 'weiss holz', d: 'grau', b: 'gemischt', la: 'modern', p: 'platten', c: 0.95, t: 'Texanisches Prärienest mit Holzhäusern, Veranden und Wasserturm' },
-  Chicago: { l: 'US', s: 'american', f: 'backstein klinker grau', d: 'anthrazit', b: 'ahorn', la: 'modern', p: 'granit', fa: 'hellblau rot', c: 0.9, t: 'Windy City: Backstein-Two-Flats, Hochbahn und Wolkenkratzer am See' },
+  Chicago: { l: 'US', s: 'american', f: 'backstein klinker grau', d: 'anthrazit', b: 'ahorn', la: 'modern', p: 'granit', fa: 'hellblau rot', c: 0.9, x: 'bushalt', t: 'Windy City: Backstein-Two-Flats, Hochbahn und Wolkenkratzer am See' },
   Detroit: { l: 'US', s: 'american', f: 'backstein grau', d: 'anthrazit', b: 'ahorn', la: 'modern', p: 'granit', c: 1, t: 'Motor City: Art-déco-Türme, Backstein und Autos, Autos, Autos' },
-  'Fort Worth': { l: 'US', s: 'american kolonial', f: 'backstein lehm', d: 'grau', b: 'gemischt', la: 'gas', p: 'klinker', c: 0.95, t: 'Stockyards mit Backsteingassen, Western-Fassaden und Rinderauftrieb' },
+  'Fort Worth': { l: 'US', s: 'american kolonial', f: 'backstein lehm', d: 'grau', b: 'gemischt', la: 'gas', p: 'klinker', c: 0.95, x: 'bushalt', t: 'Stockyards mit Backsteingassen, Western-Fassaden und Rinderauftrieb' },
   'Frankenmuth Township': { l: 'US', s: 'fachwerk american', f: 'weiss creme', d: 'ziegel', b: 'ahorn', la: 'alt', p: 'klinker', c: 0.8, t: 'Little Bavaria in Michigan: Fachwerk im Bayern-Stil, Glockenspiel, Hühnchen' },
   'Fredericksburg (Texas)': { l: 'US', s: 'american fachwerk', f: 'kalkstein weiss', d: 'grau', b: 'gemischt', la: 'alt', p: 'platten', c: 0.9, t: 'Deutsche Siedlerstadt im Hill Country: Kalksteinhäuser und Sunday Houses' },
   Houston: { l: 'US', s: 'american', f: 'pastell weiss grau', d: 'grau', b: 'gemischt', la: 'modern', p: 'granit', c: 1, t: 'Space City: Bungalows unter Eichen, Highways und Glastürme' },
@@ -158,22 +158,22 @@ export const STECKBRIEFE = {
   'Key West': { l: 'US', s: 'american kolonial', f: 'pastell weiss', d: 'grau', b: 'palme', la: 'alt', p: 'granit', c: 0.6, x: 'kueste', t: 'Conch-Häuser aus Holz mit Veranden, Hühner und Mile 0' },
   'Lake Buena Vista': { l: 'US', s: 'american', f: 'creme blau', d: 'anthrazit', b: 'palme', la: 'gas', p: 'klinker', c: 0.8, t: 'Disney Springs mit Hotelresorts an Lagunen' },
   'Los Angeles': { l: 'US', s: 'american kolonial', f: 'pastell weiss lehm', d: 'moench grau', b: 'palme', la: 'modern', p: 'granit', fa: 'gold blau', c: 1, x: 'kueste', t: 'Hohe Palmen, Spanish Revival mit Terrakotta, Bungalows und Freeways' },
-  Miami: { l: 'US', s: 'american kolonial', f: 'pastell weiss', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 0.95, x: 'kueste', t: 'Art déco in Pastell am Ocean Drive, Little Havana' },
-  'New York City': { l: 'US', s: 'american', f: 'backstein klinker grau', d: 'anthrazit', b: 'platane', la: 'modern', p: 'granit', fa: 'blau orange', c: 0.95, x: 'kueste', t: 'Brownstones mit Hochparterre, Feuerleitern und gelbe Taxis' },
+  Miami: { l: 'US', s: 'american kolonial', f: 'pastell weiss', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 0.95, x: 'bushalt kueste', t: 'Art déco in Pastell am Ocean Drive, Little Havana' },
+  'New York City': { l: 'US', s: 'american', f: 'backstein klinker grau', d: 'anthrazit', b: 'platane', la: 'modern', p: 'granit', fa: 'blau orange', c: 0.95, x: 'bushalt kueste', t: 'Brownstones mit Hochparterre, Feuerleitern und gelbe Taxis' },
   'Newport Beach': { l: 'US', s: 'american', f: 'weiss pastell', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 0.9, x: 'kueste', t: 'Hafenort mit Strandhäusern, Pier und Balboa Fun Zone' },
-  Orlando: { l: 'US', s: 'american', f: 'pastell creme', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 1, t: 'Stadt der Freizeitparks mit Seen, Eichen und Spanish Moss' },
+  Orlando: { l: 'US', s: 'american', f: 'pastell creme', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 1, x: 'bushalt', t: 'Stadt der Freizeitparks mit Seen, Eichen und Spanish Moss' },
   Portland: { l: 'US', s: 'american', f: 'holz pastell gruen', d: 'anthrazit', b: 'ahorn', la: 'alt', p: 'platten', x: 'tram', c: 0.8, t: 'Craftsman-Häuser aus Holz, Brücken über den Willamette, Straßenbahn' },
   'San Francisco': { l: 'US', s: 'american', f: 'pastell bunt weiss', d: 'grau', b: 'platane', la: 'alt', p: 'granit', x: 'tram kueste', c: 0.8, t: 'Painted Ladies, Erker an steilen Hügeln, Cable Cars und Nebel' },
   'Santa Monica': { l: 'US', s: 'american kolonial', f: 'weiss pastell', d: 'moench', b: 'palme', la: 'modern', p: 'granit', c: 0.9, x: 'kueste', t: 'Pier mit Riesenrad, Palmen-Boulevard und Spanish Revival' },
   Seattle: { l: 'US', s: 'american', f: 'holz grau backstein', d: 'anthrazit', b: 'ahorn', la: 'modern', p: 'granit', c: 0.85, x: 'kueste', t: 'Space Needle, Pike Place Market und Holzhäuser am Hang' },
   'The Colony': { l: 'US', s: 'american', f: 'backstein weiss', d: 'grau', b: 'gemischt', la: 'modern', p: 'platten', c: 1, t: 'Vorstadt von Dallas am Lewisville Lake: Backstein-Einfamilienhäuser' },
   'Volente (Texas)': { l: 'US', s: 'american', f: 'kalkstein holz', d: 'grau', b: 'gemischt', la: 'modern', p: 'platten', c: 0.9, t: 'Dorf am Lake Travis mit Holzhäusern unter Zedern' },
-  Vancouver: { l: 'CA', s: 'american nordic', f: 'holz grau pastell', d: 'anthrazit', b: 'ahorn', la: 'modern', p: 'granit', c: 0.8, x: 'kueste', t: 'Holzhäuser unter Bergen, Gastown aus Backstein, Glastürme am Hafen' },
-  Monterrey: { l: 'MX', s: 'kolonial american', f: 'kolonial lehm', d: 'moench', b: 'palme', la: 'modern', p: 'granit', c: 0.95, t: 'Industriestadt unter dem Cerro de la Silla mit Barrio Antiguo in kräftigen Farben' },
-  'Santo Domingo Este': { l: 'DO', s: 'kolonial', f: 'bunt pastell', d: 'moench', b: 'palme', la: 'modern', p: 'granit', c: 0.8, x: 'kueste', t: 'Östlich der Kolonialstadt: bunte Häuser mit Wellblech und Palmen' },
+  Vancouver: { l: 'CA', s: 'american nordic', f: 'holz grau pastell', d: 'anthrazit', b: 'ahorn', la: 'modern', p: 'granit', c: 0.8, x: 'bushalt kueste', t: 'Holzhäuser unter Bergen, Gastown aus Backstein, Glastürme am Hafen' },
+  Monterrey: { l: 'MX', s: 'kolonial american', f: 'kolonial lehm', d: 'moench', b: 'palme', la: 'modern', p: 'granit', c: 0.95, x: 'bushalt', t: 'Industriestadt unter dem Cerro de la Silla mit Barrio Antiguo in kräftigen Farben' },
+  'Santo Domingo Este': { l: 'DO', s: 'kolonial', f: 'bunt pastell', d: 'moench', b: 'palme', la: 'modern', p: 'granit', c: 0.8, x: 'bushalt kueste', t: 'Östlich der Kolonialstadt: bunte Häuser mit Wellblech und Palmen' },
 
   // --- Afrika und Japan -----------------------------------------------------------------------------------------------
-  Kapstadt: { l: 'ZA', s: 'kolonial british', f: 'bunt weiss', d: 'grau reet', b: 'palme', la: 'modern', p: 'granit', fa: 'rot blau', c: 0.85, x: 'kueste', t: 'Bo-Kaap in Bonbonfarben, kapholländische Giebel und der Tafelberg' },
+  Kapstadt: { l: 'ZA', s: 'kolonial british', f: 'bunt weiss', d: 'grau reet', b: 'palme', la: 'modern', p: 'granit', fa: 'rot blau', c: 0.85, x: 'bushalt kueste', t: 'Bo-Kaap in Bonbonfarben, kapholländische Giebel und der Tafelberg' },
   Osaka: { l: 'JP', s: 'japanese', f: 'weiss grau', d: 'anthrazit', b: 'kugel', la: 'modern', p: 'granit', c: 0.7, x: 'kueste', t: 'Dōtonbori mit Leuchtreklamen, Burg Osaka, Machiya in Nebengassen' },
   Tokio: { l: 'JP', s: 'japanese', f: 'grau weiss', d: 'anthrazit schiefer', b: 'kugel', la: 'modern', p: 'granit', c: 0.6, x: 'kueste', t: 'Dicht gebaute Gassen mit Holzhäusern unter Hochhäusern, Kirschblüte' },
 };
