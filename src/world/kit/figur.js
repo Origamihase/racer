@@ -545,10 +545,10 @@ export function koerper(look) {
   const bauch = look.bauch ?? 0;
   // Ringe des Rumpfs [quer, tief]: Hüfte, Taille, Brust, Schulter, Kragen
   const R = kind
-    ? { huefte: [0.172, 0.142], taille: [0.172, 0.142], brust: [0.164, 0.13], schulter: [0.134, 0.1], kragen: [0.084, 0.078] }
+    ? { huefte: [0.192, 0.168], taille: [0.194, 0.172], brust: [0.166, 0.144], schulter: [0.122, 0.106], kragen: [0.082, 0.078] }
     : frau
-      ? { huefte: [0.184, 0.142], taille: [0.158, 0.126], brust: [0.164, 0.13], schulter: [0.134, 0.098], kragen: [0.08, 0.074] }
-      : { huefte: [0.176, 0.138], taille: [0.176, 0.14], brust: [0.178, 0.136], schulter: [0.15, 0.108], kragen: [0.088, 0.082] };
+      ? { huefte: [0.202, 0.168], taille: [0.186, 0.158], brust: [0.168, 0.142], schulter: [0.126, 0.104], kragen: [0.08, 0.076] }
+      : { huefte: [0.196, 0.166], taille: [0.2, 0.172], brust: [0.182, 0.15], schulter: [0.136, 0.112], kragen: [0.088, 0.084] };
   const ring = (k, bx = 0, bz = 0) => [R[k][0] * w * (1 + bx * bauch), R[k][1] * w * (1 + bz * bauch)];
   // Rock, Kleid und Mantel: der Saum, lang = so weit unter der Hüfte, rx und rz = so weit; hx, hz und hy = der Ring an der
   // Hüfte, mx und mz = der am Schoß dazwischen
@@ -562,7 +562,7 @@ export function koerper(look) {
   // Sonst endet das Oberteil knapp unter der Hüfte (tief), sein Saum gibt beim Gehen den Oberschenkeln nach (haltung.js)
   const o = look.oben;
   const tief = saum ? -0.03 : o === 'jacke' || o === 'weste' ? 0.045 : o === 'hoodie' || o === 'pulli' ? 0.032 : 0.02;
-  return {
+  const K = {
     ...M, w, span, frau, kind, bauch, look, saum, tief: tief * s - span * 0.02,
     hipX: M.hipX * 0.92,
     L1: M.bein / 2,
@@ -572,13 +572,15 @@ export function koerper(look) {
     yTaille: M.hipY + span * (frau ? 0.42 : 0.36),
     yBrust: M.hipY + span * 0.74,
     yKragen: M.yN,
-    schulterX: (frau ? 0.158 : kind ? 0.152 : 0.174) * w,
+    schulterX: (frau ? 0.146 : kind ? 0.144 : 0.158) * w,
     // so weit reicht der Schuh vor und hinter den Knöchel (schuh)
     spitze: 1.46 * M.schuh,
     ferse: 0.6 * M.schuh,
     R: { huefte, taille: ring('taille', 0.16, 0.42), brust: ring('brust', 0.05, 0.12), schulter: ring('schulter'), kragen: ring('kragen') },
     kopfY: M.hals + M.hr * 0.94, // Kopfmitte über dem Halsansatz
   };
+  K.huelle = aussen(K, 1); // (davor bleiben die Hände, haltung.js vorBauch)
+  return K;
 }
 
 /** Lage der Gelenke im geraden Stand. */
@@ -620,7 +622,7 @@ const TEILE = {
 /** Dieselbe Figur für weit weg (lod 3): ein Drittel der Dreiecke, ohne Gesicht und Finger. */
 const TEILE_WEIT = {
   koerperWeit: { bau: koerperWeit, von: [...MASSE, 'oben', 'unten', 'schuh', 'aermel', 'handschuh', 'rockLang', 'eng', 'weit', 'schuerze'] },
-  kopfWeit: { bau: kopfWeit, von: ['s', 'haar', 'hut', 'bart'] },
+  kopfWeit: { bau: (N, K) => (kopfWeit(N, K), dehnen(N, K)), von: ['s', 'haar', 'hut', 'bart'] },
   dabeiWeit: { bau: dabeiWeit, von: [...MASSE, 'schal', 'rucksack', 'tasche', 'schirm', 'ballon'] },
   hund: TEILE.hund,
 };
@@ -1083,7 +1085,27 @@ const LAT_FERN = [-46, -6, 36];
 const LAT_RUND = [-66, -40, -13, 14, 41, 66];
 // Volle Wangen, zum Kinn schmaler
 const wange = (la) => 1 + 0.045 * Math.exp(-(((la + 22) / 22) ** 2)) - 0.05 * Math.max(0, (-la - 40) / 50);
+/** Der Kopf ist wie bei einem Kuscheltier breiter als hoch: So weit wird, was an ihm sitzt, am Ende gestreckt (x, y, z). */
+export const BREIT = [1.09, 0.985, 1.03];
+/** Punkt auf dem fertigen Kopf (gestreckt), für alles, was eine Szene daraufsetzt. */
 export function amKopf(K, az, la, auf = 1) {
+  const { p, n } = amRund(K, az, la, auf);
+  return { p: p.map((v, i) => (i === 1 ? K.kopfY + (v - K.kopfY) * BREIT[1] : v * BREIT[i])), n: norm(n.map((v, i) => v / BREIT[i])) };
+}
+/** Streckt alles, was bisher am Gelenk 'kopf' hängt. */
+function dehnen(N, K) {
+  for (let e = 0; e < N.b.length; e++) {
+    if (N.b[e] !== J.kopf) continue;
+    for (let i = 0; i < 3; i++) {
+      const m = i === 1 ? K.kopfY : 0;
+      N.p[e * 3 + i] = m + (N.p[e * 3 + i] - m) * BREIT[i];
+      N.n[e * 3 + i] /= BREIT[i];
+    }
+    const l = Math.hypot(N.n[e * 3], N.n[e * 3 + 1], N.n[e * 3 + 2]) || 1;
+    for (let i = 0; i < 3; i++) N.n[e * 3 + i] /= l;
+  }
+}
+function amRund(K, az, la, auf = 1) {
   const a = la * D;
   const c = Math.cos(a);
   const y = Math.sin(a);
@@ -1103,14 +1125,14 @@ function kopf(N, K, nah) {
   const baertig = !nah && look.bart === 'voll';
   const lat = nah === 2 ? LAT_RUND : nah ? LAT : baertig ? [-24, 0, LAT_FERN[2]] : LAT_FERN;
   const reihe = (la, f) => wi.map((az) => {
-    const q = amKopf(K, az, la);
+    const q = amRund(K, az, la);
     return N.ecke(b, ...q.p, ...q.n, f, la < -40 ? 0.93 : 1);
   });
   const e = lat.map((la) => reihe(la, F.haut));
   const kinn = baertig ? [reihe(-52, F.haar), reihe(lat[0], F.haar)] : [e[0]];
   // (von weitem ist der Kopf unter Haar und Hut oben offen)
   const pol = (nah || /^(glatze|kahl)$/.test(look.haar) ? [-90, 90] : [-90]).map((la) => {
-    const q = amKopf(K, 0, la);
+    const q = amRund(K, 0, la);
     return N.ecke(b, 0, q.p[1], la < 0 ? 0.05 * K.hr : 0, 0, Math.sign(la), 0, baertig && la < 0 ? F.haar : F.haut, la < 0 ? 0.86 : 1);
   });
   const m = wi.length;
@@ -1129,11 +1151,12 @@ function kopf(N, K, nah) {
   else augenFern(N, K);
   haare(N, K, nah);
   if (look.hut) HUETE[look.hut]?.(N, K, nah);
+  dehnen(N, K);
 }
 
 /** Ebene am Kopf bei az, la (Grad): Ort p, Blick w, Achsen u (nach links) und v (nach oben). */
 function anlage(K, az, la, auf) {
-  const { p, n } = amKopf(K, az * D, la, auf);
+  const { p, n } = amRund(K, az * D, la, auf);
   const w = norm(n);
   const u = norm([w[2], 0, -w[0]]);
   return { p, w, u, v: [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]] };
@@ -1155,7 +1178,7 @@ function auflage(N, K, az, la, auf, f, pts, { mitte = null, k = 1, kippen = 0, r
     const Y = x * s + y * c;
     if (dicht) {
       // (die Wange läuft am Rand in die Haut aus)
-      const q = amKopf(K, az * D + X / Math.cos(la * D), la + Y / D, auf + (wieHaut && (x || y) ? -0.002 : 0.014));
+      const q = amRund(K, az * D + X / Math.cos(la * D), la + Y / D, auf + (wieHaut && (x || y) ? -0.002 : 0.014));
       return N.ecke(J.kopf, ...q.p, ...q.n, ff, k, !wieHaut);
     }
     // (am Rand folgt die Fläche der Rundung des Kopfs)
@@ -1177,15 +1200,18 @@ function auflage(N, K, az, la, auf, f, pts, { mitte = null, k = 1, kippen = 0, r
 /** Knopf bei az, la (Grad): eine glänzende Kuppel mit den Halbachsen rx, ry, in der Mitte hoch über dem Kopf, darauf oben ein Glanzpunkt. */
 function knopf(N, K, az, la, [rx, ry], f, hoch = 0.06) {
   const { fein, portraet, hr: r } = K;
-  const A = anlage(K, az, la, portraet ? 1.014 : fein ? 1.008 : 0.985);
-  N.kuppe(J.kopf, A, [rx * r, ry * r], hoch * r, f, { n: portraet ? 28 : fein ? 10 : 8, tief: fein ? 0.5 / r : 0 });
+  const A = anlage(K, az, la, portraet ? 1.03 : fein ? 1.03 : 0.995);
+  N.kuppe(J.kopf, A, [rx * r, ry * r], hoch * r, f, { n: portraet ? 28 : fein ? 12 : 8, tief: fein ? 0.85 / r : 0 });
   const { p, w, u, v } = A;
-  const glanz = ellipse(0.046, 0.05, portraet ? 18 : fein ? 8 : 5, 0.3).map(([a, b]) => {
-    const [x, y] = [a - 0.055, b + 0.075];
-    const auf = hoch * (1 - (x / rx) ** 2 - (y / ry) ** 2) + 0.012;
-    return N.ecke(J.kopf, ...[0, 1, 2].map((i) => p[i] + (u[i] * x + v[i] * y + w[i] * auf) * r), ...w, F.glanz, 1, true);
-  });
-  for (let i = 1; i < glanz.length - 1; i++) N.drei(glanz[0], glanz[i], glanz[i + 1]);
+  // (oben ein großer Glanzpunkt, aus der Nähe schräg darunter ein kleiner)
+  for (const [gx, gy, gr, n] of [[-0.055, 0.075, 0.052, portraet ? 18 : fein ? 8 : 5], ...(fein ? [[0.05, -0.07, 0.024, portraet ? 12 : 5]] : [])]) {
+    const glanz = ellipse(gr, gr * 1.08, n, 0.3).map(([a, b]) => {
+      const [x, y] = [a + gx, b + gy];
+      const auf = hoch * (1 - (x / rx) ** 2 - (y / ry) ** 2) + 0.012;
+      return N.ecke(J.kopf, ...[0, 1, 2].map((i) => p[i] + (u[i] * x + v[i] * y + w[i] * auf) * r), ...w, F.glanz, 1, true);
+    });
+    for (let i = 1; i < glanz.length - 1; i++) N.drei(glanz[0], glanz[i], glanz[i + 1]);
+  }
 }
 const ellipse = (rx, ry, n, a0 = 0) => Array.from({ length: n }, (_, i) => [Math.cos(a0 + (i / n) * TAU) * rx, Math.sin(a0 + (i / n) * TAU) * ry]);
 /** Lächeln: eine Sichel, in der Mitte am dicksten. */
@@ -1199,6 +1225,21 @@ const sichel = (breit, tief, dick, n = 4) => {
 /** Ring zwischen zwei Ellipsen, für auflage mit band. */
 const reif = (rx, ry, dick, n) => [1 - dick, 1].flatMap((q) => ellipse(rx * q, ry * q, n).concat([[rx * q, 0]]));
 
+/**
+ * Wo im Gesicht etwas sitzt (Grad zur Seite, Grad über der Kopfmitte). Augen tief und weit auseinander, Nase und Mund dicht
+ * darunter, die Stirn hoch: das Gesicht eines Kuscheltiers (29.12.2026, Michael: „Bei den Figuren soll der knuffige Plüschstil
+ * optimiert werden“, gemeint: Passanten und Tiere).
+ */
+export const GESICHT = { auge: [23, -5], braue: [23, 14.5], wange: [44, -25], nase: -14, mund: -27.5 };
+/** Ein Lächeln aus Garn um die Mitte bei la (Grad): breit nach jeder Seite, tief der Bogen, an den Enden kleine Knötchen. */
+function laecheln(N, K, la, breit, tief, dick = 0.026) {
+  const n = K.portraet ? 14 : 8;
+  const pts = Array.from({ length: n + 1 }, (_, i) => {
+    const x = (i / n) * 2 - 1;
+    return amRund(K, (x * breit) / Math.cos(la * D), la + (tief * (x * x - 1)) / D, 1.012).p;
+  });
+  N.schlauch(J.kopf, pts, pts.map((_, i) => K.hr * dick * (i === 0 || i === n ? 1.25 : 1)), F.mund, { n: K.portraet ? 8 : 5, spitze: K.hr * dick * 0.8, anfang: K.hr * dick * 0.8 });
+}
 function gesicht(N, K) {
   const { look, kind, fein } = K;
   const oval = (rx, ry, n, a0) => ellipse(rx, ry, fein ? n * 2 : n, a0);
@@ -1206,30 +1247,34 @@ function gesicht(N, K) {
   for (const sx of [-1, 1]) {
     // Knopfaugen mit Glanzpunkt, die Braue darüber, weich auslaufende Wangen
     if (!sonne) {
-      knopf(N, K, sx * 20.5, 3, kind ? [0.168, 0.2] : [0.153, 0.184], F.auge);
+      knopf(N, K, sx * GESICHT.auge[0], GESICHT.auge[1], kind ? [0.19, 0.22] : [0.172, 0.202], F.auge);
     }
     const schraeg = look.braue ?? 0.1;
-    auflage(N, K, sx * 21, kind ? 24.5 : 22.5, 1.0, F.braue, fein ? [[-0.145, -0.018], [-0.06, -0.034], [0.06, -0.034], [0.145, -0.018], [0.12, 0.022], [0.045, 0.036], [-0.045, 0.036], [-0.12, 0.022]] : [[-0.14, -0.024], [0.14, -0.024], [0.11, 0.032], [-0.11, 0.032]], { kippen: sx * -schraeg });
-    auflage(N, K, sx * 38, -17, 1.0, F.haut, oval(0.21, 0.17, 6), { mitte: F.wange, rund: true });
+    auflage(N, K, sx * GESICHT.braue[0], GESICHT.braue[1] + (kind ? 2 : 0), 1.0, F.braue, fein ? [[-0.11, -0.03], [-0.05, -0.022], [0.05, -0.022], [0.11, -0.03], [0.1, 0.004], [0.04, 0.028], [-0.04, 0.028], [-0.1, 0.004]] : [[-0.11, -0.024], [0.11, -0.024], [0.09, 0.026], [-0.09, 0.026]], { kippen: sx * -schraeg });
+    auflage(N, K, sx * GESICHT.wange[0], GESICHT.wange[1], 1.0, F.haut, oval(0.26, 0.2, 6), { mitte: F.wange, rund: true });
     // Ohren (wo die Frisur sie frei lässt; am runden Kopf wölbt sich auch das Haar, dort liegen sie weiter außen, und von der Seite
     // sind sie zehneckig statt sechseckig: Beim Einkauf am Weihnachtsmarkt ist die Kamera nur eine Armlänge weg,
     // scenes/marktkauf.js)
     if (!FRISUR[look.haar ?? 'kurz'].ohrZu && look.hut !== 'helm') {
-      const q = amKopf(K, sx * 91 * D, -5, fein ? 1.045 : 1.0).p;
+      const q = amRund(K, sx * 91 * D, -5, fein ? 1.045 : 1.0).p;
       N.kugel(J.kopf, q, [K.hr * 0.085, K.hr * 0.185, K.hr * 0.155], F.haut, { ws: 5, hs: fein ? 5 : 2, k: 0.96, a0: fein ? (sx * TAU) / 4 : 0 });
     }
   }
   // Näschen: ein kleiner gestopfter Ball
-  const n = amKopf(K, 0, -8, fein ? 1.03 : 0.99);
-  N.kugel(J.kopf, n.p, [K.hr * 0.135, K.hr * 0.115, K.hr * 0.13], F.nase, K.portraet ? { ws: 18, hs: 9, lat: [-85, 90] } : { ws: fein ? 7 : 5, hs: fein ? 3 : 2, lat: [fein ? -75 : -45, 90] });
-  if (look.bart !== 'voll' && look.mund !== false) auflage(N, K, 0, -28, 0.995, F.mund, sichel(kind ? 0.18 : 0.2, 0.08, 0.055, fein ? 8 : 4), { band: true });
+  const n = amRund(K, 0, GESICHT.nase, fein ? 1.02 : 0.98);
+  N.kugel(J.kopf, n.p, [K.hr * 0.115, K.hr * 0.095, K.hr * 0.11], F.nase, K.portraet ? { ws: 18, hs: 9, lat: [-85, 90] } : { ws: fein ? 9 : 5, hs: fein ? 4 : 2, lat: [fein ? -75 : -45, 90] });
+  if (look.bart !== 'voll' && look.mund !== false) {
+    // Das Lächeln: aus der Nähe ein dicker Faden, der sich auf dem Stoff wölbt, sonst eine Sichel
+    if (fein) laecheln(N, K, GESICHT.mund, kind ? 0.2 : 0.23, 0.1);
+    else auflage(N, K, 0, GESICHT.mund - 1, 0.995, F.mund, sichel(0.22, 0.09, 0.055, 4), { band: true });
+  }
   if (look.brille) {
     // Brille: zwei runde Gläser in einem dunklen Rand, ein Steg
     for (const sx of [-1, 1]) {
-      if (sonne) auflage(N, K, sx * 21, 3, 1.06, F.auge, oval(0.235, 0.215, 8, TAU / 16));
-      else auflage(N, K, sx * 21, 3, 1.075, F.dunkel, reif(0.25, 0.235, 0.17, fein ? 14 : 8), { band: true });
+      if (sonne) auflage(N, K, sx * GESICHT.auge[0], GESICHT.auge[1], 1.06, F.auge, oval(0.25, 0.225, 8, TAU / 16));
+      else auflage(N, K, sx * GESICHT.auge[0], GESICHT.auge[1], 1.075, F.dunkel, reif(0.265, 0.25, 0.15, fein ? 14 : 8), { band: true });
     }
-    auflage(N, K, 0, 6, 1.075, F.dunkel, [[-0.13, -0.018], [0.13, -0.018], [0.13, 0.022], [-0.13, 0.022]]);
+    auflage(N, K, 0, GESICHT.auge[1] + 3, 1.085, F.dunkel, [[-0.19, -0.018], [0.19, -0.018], [0.19, 0.022], [-0.19, 0.022]]);
   }
 }
 
@@ -1237,7 +1282,7 @@ function gesicht(N, K) {
 function augenFern(N, K) {
   const h = K.hr * (K.look.brille === 'sonne' ? 1.3 : 1);
   for (const sx of [-1, 1]) {
-    const e = [[-1, -1.2], [1, -1.2], [1, 1.2], [-1, 1.2]].map(([x, y]) => N.ecke(J.kopf, sx * 0.35 * K.hr + x * 0.13 * h, K.kopfY + 0.05 * K.hr + y * 0.13 * h, K.hr * (0.97 - 0.05 * x * sx), sx * 0.35, 0, 1, F.auge, 1, true));
+    const e = [[-1, -1.2], [1, -1.2], [1, 1.2], [-1, 1.2]].map(([x, y]) => N.ecke(J.kopf, sx * 0.38 * K.hr + x * 0.14 * h, K.kopfY - 0.08 * K.hr + y * 0.14 * h, K.hr * (0.97 - 0.05 * x * sx), sx * 0.35, 0, 1, F.auge, 1, true));
     N.vier(...e);
   }
 }
@@ -1386,7 +1431,7 @@ const schopf = ({ stirn = 0.5, seite = 0.02, nacken = -0.72, fuelle = 0.1, oben 
   const kurz = ansatz(stirn, seite, nacken, nah);
   // (in jeder zweiten Ecke eine Strähne: 13 oder 9 Ecken, vorn in der Mitte eine)
   const zahl = nah === 2 ? 6.5 : nah ? 4.5 : 3;
-  const st = (g) => (nah ? straehne * Math.cos(zahl * g * D) : 0);
+  const st = (g) => (nah ? (nah === 2 ? 1.6 : 1) * straehne * Math.cos(zahl * g * D) : 0);
   const w = (g, k) => welle * Math.sin(zahl * g * D + k) + st(g);
   const rand = lang ? (g) => (Math.abs(g) < 59 ? stirn - 0.06 * weich(20, 38, Math.abs(g)) - st(g) : 0.24) : (g) => kurz(g) - st(g) * weich(80, 40, Math.abs(g));
   const vorn = (g) => weich(75, 0, Math.abs(g));
@@ -1414,9 +1459,9 @@ const schopf = ({ stirn = 0.5, seite = 0.02, nacken = -0.72, fuelle = 0.1, oben 
   }
   let von = 0;
   if (lang) {
-    const { bis: tief, weit, nach = 0, spitz = 0 } = lang;
+    const { bis: tief, weit, nach = 0, spitz = 0, kuerzer = 0.14 } = lang;
     const mitte = Math.min(-0.3, tief * 0.45);
-    const enden = (g) => tief + 0.14 * weich(125, 76, Math.abs(g));
+    const enden = (g) => tief + kuerzer * weich(125, 76, Math.abs(g)); // (vorn so viel kürzer)
     const unten = [
       (g) => [0.84 + weit - spitz, enden(g), -nach],
       (g) => [0.99 + weit + w(g, 0.8), mitte, -nach * 0.35],
@@ -1508,30 +1553,44 @@ const zoepfe = (N, K, nah) => {
     N.kugel(J.kopf, [c[0] + sx * 0.12 * h, c[1] - 0.42 * h, c[2]], [h * 0.19, h * 0.42, h * 0.19], F.haar, { ws: nah ? 5 : 4, hs: 3 });
   }
 };
+/** Ein Haarwirbel oben auf dem Kopf: drei weiche Büschel, die abstehen. hoch: Höhe des Scheitels (Anteil des Radius). */
+const wirbel = (hoch) => (N, K, nah) => {
+  const h = K.hr;
+  for (const [a, l] of nah === 2 ? [[-0.5, 0.2], [0.05, 0.27], [0.62, 0.19]] : nah ? [[0.05, 0.27]] : []) {
+    const [x, z] = [Math.sin(a) * 0.1, -0.12 + 0.03 * Math.cos(a)];
+    const p = (t) => [(x + Math.sin(a) * l * t * 1.25 + 0.06 * t * t) * h, K.kopfY + (hoch - 0.05 + l * (t * 1.25 - 0.32 * t * t)) * h, (z - 0.1 * t) * h];
+    N.schlauch(J.kopf, [0, 0.45, 0.85].map(p), [0.075, 0.085, 0.05].map((q) => q * h), F.haar, { n: nah === 2 ? 6 : 4, spitze: 0.05 * h });
+  }
+};
 const dutt = (N, K, nah) => N.kugel(J.kopf, [0, K.kopfY + 0.92 * K.hr, -0.5 * K.hr], [K.hr * 0.42, K.hr * 0.38, K.hr * 0.42], F.haar, { ws: nah ? 7 : 5, hs: 3, k: 1.02 });
 /** Unter einem Hut sieht man nur den Rand der Haare: vom Ansatz bis unter die Krempe. */
 const unterHut = (seite = 0, nacken = -0.72, fuelle = 0.06) => (N, K, nah) => {
   const rand = ansatz(0.44, seite, nacken, nah);
   const unten = beginn(rand, nah, fuelle);
+  // (über der Stirn verschwindet es ganz unter dem Hut, sonst sticht es durch die Kappe)
+  const verdeckt = (reihe) => (g) => {
+    const [q, y, ...rest] = reihe(g);
+    return [nah === 2 && rand(g) > 0.36 ? rp(y, 2) - 0.02 : q, y, ...rest];
+  };
   schale(N, K, teilung(nah), [
     ...unten,
     nah ? nackenring(unten.at(-1), nah, 0.055 + fuelle * 0.5) : hinterkopf(unten.at(-1), fuelle),
     (g) => [rp(Math.max(OHR, rand(g)), nah) + (rand(g) < OHR ? fuelle : 0.036), Math.max(OHR, rand(g)) + (nah === 2 ? 0.02 : 0)],
-    (g) => [rp(0.46, nah) + fuelle * 0.8, 0.46 + (nah === 2 ? 0.06 : 0.01) * (Math.abs(g) < 60)],
-  ], F.haar, { ks: nah === 2 ? [0.7, 0.82, 0.92, 0.94, 0.98, 1] : [0.84, 0.88, 0.98, 1] });
+    (g) => [rp(0.46, nah) + Math.min(fuelle * 0.8, 0.045), 0.46 + (nah === 2 ? 0.06 : 0.01) * (Math.abs(g) < 60)],
+  ].map(verdeckt), F.haar, { ks: nah === 2 ? [0.7, 0.82, 0.92, 0.94, 0.98, 1] : [0.84, 0.88, 0.98, 1] });
 };
 const LANG = {
   lang: { bis: -1.7, weit: 0.12, nach: 0.2, spitz: 0.1 },
   wellen: { bis: -1.35, weit: 0.24, nach: 0.08 },
-  bob: { bis: -0.8, weit: 0.17, nach: 0 },
+  bob: { bis: -0.8, weit: 0.17, nach: 0, kuerzer: 0.04 },
 };
 
 /** Frisuren: teile, ohrZu (die Ohren liegen darunter), hut: was unter einem Hut davon bleibt. */
 const FRISUR = {
-  kurz: { teile: [schopf({ stirn: 0.52, scheitel: 0.05 })], hut: [unterHut()] },
+  kurz: { teile: [schopf({ stirn: 0.52, scheitel: 0.05 }), wirbel(1.1)], hut: [unterHut()] },
   scheitel: { teile: [schopf({ stirn: 0.44, seite: -0.04, nacken: -0.71, fuelle: 0.13, oben: 0.17, scheitel: 0.1 })], hut: [unterHut(-0.05, -0.71, 0.08)] },
   tolle: { teile: [schopf({ stirn: 0.56, seite: 0.1, nacken: -0.67, fuelle: 0.06, oben: 0.15, tolle: 0.2 })], hut: [unterHut(0.08, -0.67)] },
-  stoppel: { teile: [schopf({ stirn: 0.6, seite: 0.12, nacken: -0.65, fuelle: 0.06, oben: 0.05 })], hut: [unterHut(0.1, -0.65, 0.05)] },
+  stoppel: { teile: [schopf({ stirn: 0.6, seite: 0.12, nacken: -0.65, fuelle: 0.06, oben: 0.05 }), wirbel(1.02)], hut: [unterHut(0.1, -0.65, 0.05)] },
   locken: { teile: [schopf({ stirn: 0.46, seite: -0.08, nacken: -0.7, fuelle: 0.18, oben: 0.2, welle: 0.05 })], hut: [unterHut(-0.05, -0.7, 0.13)] },
   afro: { teile: [schopf({ stirn: 0.46, seite: -0.3, nacken: -0.7, fuelle: 0.38, oben: 0.42, welle: 0.04 })], ohrZu: true, hut: [unterHut(-0.2, -0.7, 0.2)] },
   glatze: { teile: [kranz], hut: [kranz] },
@@ -1558,10 +1617,10 @@ function vollbart(N, K) {
   const wi = grad(-102, -80, -56, -29, 0, 29, 56, 80, 102);
   const rand = [8, -5, -20, -33, -37, -33, -20, -5, 8];
   const reihen = [[0, 0.985, 0.72], [0.07, 1.07, 0.9], [0.3, 1.13, 1], [0.62, 1.16, 0.94]].map(([tief, auf, k], i) => wi.map((a, j) => {
-    const q = amKopf(K, a, misch(rand[j], -90, tief), j % 8 ? auf : 0.985);
+    const q = amRund(K, a, misch(rand[j], -90, tief), j % 8 ? auf : 0.985);
     return N.ecke(J.kopf, ...q.p, q.n[0], q.n[1] + (i ? 0 : 0.9), q.n[2], F.haar, k);
   }));
-  const u = amKopf(K, 0, -90, 1.14).p;
+  const u = amRund(K, 0, -90, 1.14).p;
   const t = N.ecke(J.kopf, 0, u[1], 0.1 * K.hr, 0, -1, 0.2, F.haar, 0.8);
   for (let j = 0; j < 8; j++) {
     for (let i = 0; i < 3; i++) N.vier(reihen[i][j], reihen[i][j + 1], reihen[i + 1][j + 1], reihen[i + 1][j]);
@@ -1574,7 +1633,7 @@ function bart(N, K, art) {
     if (art === 'voll') vollbart(N, K);
     // Schnauzer: zwei weiche Würste unter der Nase
     for (const sx of [-1, 1]) {
-      N.schlauch(J.kopf, [[1.5, -17, 1.05], [9, -18.5, 1.075], [17, -24, 1.03]].map(([az, la, auf]) => amKopf(K, sx * az * D, la, auf).p), [0.075, 0.078, 0.045].map((r) => r * K.hr), F.haar, { n: 6, spitze: 0.07 * K.hr });
+      N.schlauch(J.kopf, [[1.5, -17, 1.05], [9, -18.5, 1.075], [17, -24, 1.03]].map(([az, la, auf]) => amRund(K, sx * az * D, la, auf).p), [0.075, 0.078, 0.045].map((r) => r * K.hr), F.haar, { n: 6, spitze: 0.07 * K.hr });
     }
     return;
   }
@@ -1584,10 +1643,10 @@ function bart(N, K, art) {
     const e = [[-14, 1.03], [-34, 1.09], [-66, 1.13]].map(([la, auf], i) => wi.map((a) => {
       const vorn = Math.abs(a / D) < 40;
       const rand = Math.abs(a / D) > 80; // (vor dem Ohr läuft er an der Wange aus)
-      const q = amKopf(K, a, i === 0 && vorn ? -31 : la, rand ? 0.97 : i === 0 ? 1.02 : auf);
+      const q = amRund(K, a, i === 0 && vorn ? -31 : la, rand ? 0.97 : i === 0 ? 1.02 : auf);
       return N.ecke(J.kopf, ...q.p, ...q.n, F.haar, i === 2 ? 0.86 : 1);
     }));
-    const q = amKopf(K, 0, -90, 1.12);
+    const q = amRund(K, 0, -90, 1.12);
     const t = N.ecke(J.kopf, 0, q.p[1], 0.12 * K.hr, 0, -1, 0.3, F.haar, 0.8);
     for (let j = 0; j < wi.length - 1; j++) {
       for (let i = 0; i < 2; i++) N.vier(e[i][j], e[i][j + 1], e[i + 1][j + 1], e[i + 1][j]);
@@ -1869,7 +1928,11 @@ function schuerze(N, K, nah) {
     const { x: spitze } = kragenform(K);
     const hals = (x, luft) => [[x, schulter.y, luft], [0.056 * s, kragen.y, luft]];
     const oben = !kr ? hals(0.06 * s, 0.004) : look.schal ? [[spitze, kragen.y - (kr + 0.012) * s, 0.0125], ...hals(spitze, 0.0125)] : [[spitze, kragen.y - kr * 0.6 * s, 0.002]];
-    for (const sx of [-1, 1]) streifen(N, [[0.05 * s, brust.y - 0.012 * s, 0.006], ...oben].map(([x, h, luft]) => am(sx * x, h, luft)), 0.011 * s, F.schuerze);
+    // (auf der Schulter wölbt sich der Stoff vor: Dort knickt das Band mit, sonst liefe es unter ihm hindurch)
+    const unten = [0.05 * s, brust.y - 0.012 * s, 0.006];
+    const [ende] = oben;
+    if (ende[1] > schulter.y + 0.004) oben.unshift([misch(unten[0], ende[0], (schulter.y - unten[1]) / (ende[1] - unten[1])), schulter.y, 0.006]);
+    for (const sx of [-1, 1]) streifen(N, [unten, ...oben].map(([x, h, luft]) => am(sx * x, h, luft)), 0.011 * s, F.schuerze);
     N.rohr([-0.013, 0.013].map((h) => ({ ...taille, y: h * s, rx: taille.rx * 1.03, rz: taille.rz * 1.03, k: 0.94 })), [50 * D, ...umRumpf(nah).filter((a) => a > 55 * D && a < 305 * D), 310 * D], F.schuerze, { offen: true });
   }
 }
@@ -1917,14 +1980,17 @@ function zubehoer(N, K, nah) {
     } else N.kasten(J.tasche, [0, -0.24 * s, 0], [0.12 * s, 0.27 * s, 0.22 * s], F.tasche, {});
   }
   if (look.tasche === 'becher') {
-    N.rohr([{ b: J.tasche, y: 0, rx: 0.034, rz: 0.034, z: 0.05 }, { b: J.tasche, y: 0.1, rx: 0.045, rz: 0.045, z: 0.05 }], rund(nah ? 6 : 4), F.tasche, { unten: 0 });
+    // Becher mit dickem Rand, vor den Fingern (im dicken Fäustling verschwände er)
+    const z = K.hand * 0.8;
+    const ring = (hoch, r, k = 1) => ({ b: J.tasche, y: hoch, rx: r, rz: r, z, k });
+    N.rohr([ring(-0.012, 0.043, 0.86), ring(0.1, 0.057), ...(nah ? [ring(0.122, 0.061), ring(0.122, 0.047), ring(0.106, 0.043, 0.55)] : [])], rund(fein ? 12 : nah ? 7 : 4), F.tasche, { unten: 0, oben: 0 });
   }
   if (look.stock) {
     // Gehstock: Länge 1 am Gelenk (die Haltung streckt ihn bis zum Boden), Griff quer
     N.stab(J.stock, [0, 0, 0], [0, -1, 0], 0.017 * s, F.holz, { n: nah ? 5 : 3, r1: 0.012 * s });
     if (nah) N.kasten(J.stock, [0, 0.004, 0.01 * s], [0.032 * s, 0.03, 0.13 * s], F.holz, {});
   }
-  if (look.telefon) N.kasten(J.telefon, [0, 0.05 * s, 0.012 * s], [0.085 * s, 0.17 * s, 0.018 * s], F.nacht, {});
+  if (look.telefon) N.kasten(J.telefon, [0, 0.075 * s, K.hand * 0.3], [0.105 * s, 0.2 * s, 0.024 * s], F.nacht, {});
   if (look.gitarre) gitarre(N, K, nah);
   if (look.ballon) {
     // Luftballon an der Schnur, das Gelenk ist die Hand
@@ -1985,53 +2051,92 @@ function hund(N, K, nah) {
   // (in der runden Form liegt zwischen je zwei Stützstellen eine mehr, weich dazwischen)
   const verfeinert = (p) => (fein ? p.flatMap((q, i) => (i === p.length - 1 ? [q] : [q, q.map((v, k) => (9 * (v + p[i + 1][k]) - (p[i - 1] ?? q)[k] - (p[i + 2] ?? p[i + 1])[k]) / 16)])) : p);
   // Rumpf: eine prall gestopfte Wurst, vorn die Brust [Höhe, längs, halbe Breite, halbe Höhe]
-  const wurst = verfeinert([[0.03, -0.262, 0.074, 0.074], [0.022, -0.19, 0.11, 0.11], [0.01, -0.03, 0.104, 0.102], [0, 0.125, 0.116, 0.128], [0.03, 0.21, 0.086, 0.096]].filter((_, i) => nah || i !== 2));
+  const wurst = verfeinert([[0.03, -0.262, 0.08, 0.078], [0.022, -0.19, 0.12, 0.116], [0.008, -0.03, 0.118, 0.112], [0, 0.125, 0.122, 0.13], [0.03, 0.21, 0.09, 0.098]].filter((_, i) => nah || i !== 2));
   if (fein) wurst.unshift([0.032, -0.283, 0.044, 0.044]);
-  N.schlauch(J.hund, wurst.map(([y, z]) => [0, y, z * H.l]), wurst.map(([, , x, y]) => [x * d, y * d]), F.fell, { n: fein ? 11 : nah ? 7 : 5, spitze: 0.035, anfang: 0.03 });
-  // Kopf am Halsgelenk: groß und rund, die helle Schnauze kurz und dick
+  N.schlauch(J.hund, wurst.map(([y, z]) => [0, y, z * H.l]), wurst.map(([, , x, y]) => [x * d, y * d]), F.fell, { n: fein ? 14 : nah ? 8 : 5, spitze: 0.035, anfang: 0.03 });
+  // Kopf am Halsgelenk: groß, rund und breiter als hoch, die helle Schnauze kurz, tief und dick, vorn zwei Backen
   const b = J.hundKopf;
   const v = H.schnauze;
-  N.schlauch(b, [[0, -0.035, -0.035], [0, 0.11, 0.055]], [0.09 * d, 0.076], F.fell, { n: fein ? 9 : nah ? 6 : 4 });
-  N.kugel(b, [0, 0.17, 0.08], [0.106, 0.098, 0.102], F.fell, { ws: fein ? 13 : nah ? 8 : 5, hs: fein ? 7 : nah ? 4 : 3 });
-  N.kugel(b, [0, 0.14, 0.16 + 0.025 * v], [0.056, 0.046, 0.045 + 0.025 * v], F.fell2, { ws: fein ? 11 : nah ? 7 : 5, hs: fein ? 5 : nah ? 3 : 2 });
+  N.schlauch(b, [[0, -0.035, -0.035], [0, 0.11, 0.055]], [0.094 * d, 0.084], F.fell, { n: fein ? 11 : nah ? 7 : 4 });
+  const [mitteKopf, weit] = [[0, 0.186, 0.074], [0.136, 0.116, 0.116]];
+  N.kugel(b, mitteKopf, weit, F.fell, { ws: fein ? 18 : nah ? 10 : 6, hs: fein ? 11 : nah ? 6 : 3 });
+  const nase = 0.028 * v; // so weit reicht die Schnauze einer langen Nase
+  N.kugel(b, [0, 0.138, 0.158 + nase], [0.062, 0.046, 0.042 + nase], F.fell2, { ws: fein ? 14 : nah ? 8 : 5, hs: fein ? 8 : nah ? 4 : 2 });
+  // Stelle auf dem Kopf in dieser Richtung (rad quer und hoch), auf: Anteil des Halbmessers
+  const auf = (az, hoch, f = 1) => {
+    const r = [Math.sin(az) * Math.cos(hoch), Math.sin(hoch), Math.cos(az) * Math.cos(hoch)];
+    return { p: r.map((q, i) => mitteKopf[i] + q * weit[i] * f), w: norm(r.map((q, i) => q / weit[i])) };
+  };
   for (const sx of [-1, 1]) {
     if (H.ohr === 'haengt') {
-      const ohr = verfeinert([[0.066, 0.25, 0.062, 0.02, 0.03], [0.112, 0.205, 0.064, 0.026, 0.044], [0.126, 0.13, 0.072, 0.022, 0.042]]);
-      if (fein) ohr.push([0.126, 0.107, 0.073, 0.014, 0.028]);
-      N.schlauch(b, ohr.map(([x, y, z]) => [sx * x, y, z]), ohr.map((q) => q.slice(3)), F.fell2, { n: fein ? 8 : nah ? 5 : 4, spitze: fein ? 0.009 : 0.03, anfang: nah ? 0.01 : null });
-    } else N.schlauch(b, [[sx * 0.05, 0.225, 0.072], [sx * 0.062, 0.268, 0.07], ...(fein ? [[sx * 0.068, 0.297, 0.069]] : [])], [[0.04, 0.022], [0.029, 0.017], [0.015, 0.011]], F.fell, { n: fein ? 8 : nah ? 5 : 4, spitze: fein ? 0.013 : 0.05 });
-    if (!nah) continue;
-    const auge = [sx * 0.04, 0.193, 0.171];
-    const w = norm([sx * 0.42, 0.24, 1]);
-    N.kuppe(b, { p: auge, w }, [0.017, 0.02], 0.013, F.auge, { n: fein ? 8 : 6, tief: 5 });
-    if (fein) N.scheibe(b, [auge[0] - 0.005 + w[0] * 0.0125, auge[1] + 0.008 + w[1] * 0.0125, auge[2] + w[2] * 0.0125], w, 0.0055, F.glanz, { n: 6 });
+      // Schlappohr aus Filz: oben schmal, unten breit und rund
+      const ohr = verfeinert([[0.062, 0.284, 0.058, 0.02, 0.034], [0.118, 0.256, 0.064, 0.026, 0.05], [0.145, 0.172, 0.078, 0.027, 0.06], [0.142, 0.108, 0.086, 0.021, 0.046]]);
+      N.schlauch(b, ohr.map(([x, y, z]) => [sx * x, y, z]), ohr.map((q) => q.slice(3)), F.fell2, { n: fein ? 10 : nah ? 6 : 4, spitze: 0.018, anfang: nah ? 0.01 : null });
+    } else {
+      // Stehohr mit runder Spitze, innen heller Filz
+      const ohr = [[0.066, 0.258, 0.06, 0.048, 0.022], [0.088, 0.305, 0.058, 0.044, 0.02], [0.102, 0.341, 0.056, 0.027, 0.015]];
+      N.schlauch(b, (fein ? verfeinert(ohr) : ohr).map(([x, y, z]) => [sx * x, y, z]), (fein ? verfeinert(ohr) : ohr).map((q) => q.slice(3)), F.fell, { n: fein ? 10 : nah ? 6 : 4, spitze: 0.016 });
+      if (nah) {
+        const steht = norm([sx * 0.022, 0.047, 0]);
+        N.kuppe(b, { p: [sx * 0.089, 0.304, 0.078], w: norm([sx * 0.1, 0.02, 1]), u: norm(kreuz(steht, [0, 0, 1])), v: steht }, [0.021, 0.032], 0.0055, F.fell2, { n: fein ? 10 : 6 });
+      }
+    }
+    if (!nah) {
+      // (von weitem zwei dunkle Punkte)
+      const { p, w } = auf(sx * 0.52, 0.1, 1.02);
+      N.scheibe(b, p, w, 0.022, F.auge, { n: 4 });
+      continue;
+    }
+    // Knopfauge, groß und tief neben der Schnauze, mit zwei Lichtern
+    const { p, w } = auf(sx * 0.53, 0.09, 1.005);
+    const schaut = norm([w[0] * 0.8, w[1] + 0.06, w[2] + 0.1]);
+    const q = norm([schaut[2], 0, -schaut[0]]);
+    const oben = kreuz(schaut, q);
+    N.kuppe(b, { p, w: schaut, u: q, v: oben }, [0.0245, 0.0265], 0.0145, F.auge, { n: fein ? 14 : 7, tief: 5 });
+    const licht = (x, y, r, n) => N.scheibe(b, p.map((e, i) => e + q[i] * x + oben[i] * y + schaut[i] * 0.0128), norm(schaut.map((e, i) => e + (q[i] * x + oben[i] * y) * 14)), r, F.glanz, { n });
+    licht(-0.0075, 0.0095, 0.0072, fein ? 9 : 4);
+    if (!fein) continue;
+    licht(0.0085, -0.0085, 0.0035, 6);
+    // Braue: ein kurzer Stich
+    N.schlauch(b, [0.4, 0.5, 0.6].map((a, i) => auf(sx * a, [0.42, 0.47, 0.44][i], 1.005).p), [0.0045, 0.006, 0.0045], F.fell2, { n: 5, spitze: 0.004, anfang: 0.004 });
   }
   if (nah) {
-    N.kugel(b, [0, 0.163, 0.196 + 0.045 * v], [0.022, 0.017, 0.017], F.auge, { ws: 6, hs: fein ? 3 : 2 });
+    const spitze = 0.2 + 2 * nase; // vorn an der Schnauze
+    N.kugel(b, [0, 0.164, spitze - 0.012], [0.026, 0.019, 0.019], F.auge, { ws: fein ? 10 : 6, hs: fein ? 6 : 3 });
+    if (fein) {
+      N.scheibe(b, [-0.008, 0.178, spitze - 0.001], [-0.2, 0.75, 0.6], 0.0045, F.glanz, { n: 6 });
+      // Mund: ein Faden von der Nase herunter und links und rechts ein Bogen
+      const maul = (x, y) => {
+        const [a, c] = [x / 0.062, (y - 0.138) / 0.046];
+        return [x, y, 0.158 + nase + (0.042 + nase) * Math.sqrt(Math.max(0, 1 - a * a - c * c)) * 1.01];
+      };
+      N.schlauch(b, [0.148, 0.137, 0.126].map((y) => maul(0, y)), [0.0028, 0.0028, 0.0028], F.auge, { n: 5 });
+      for (const sx of [-1, 1]) N.schlauch(b, [[0, 0.126], [0.008, 0.117], [0.02, 0.114], [0.031, 0.121]].map(([x, y]) => maul(sx * x, y)), [0.0028, 0.0028, 0.0028, 0.0024], F.auge, { n: 5, spitze: 0.002 });
+    }
     // Halsband, vorn eine Marke
-    const weit = (y) => misch(0.09 * d, 0.076, (y + 0.035) / 0.145);
-    N.schlauch(b, [[0, 0.01, -0.007], [0, 0.034, 0.007], [0, 0.058, 0.021]], [weit(0.01) - 0.004, weit(0.034) + 0.013, weit(0.058) - 0.004], F.band, { n: fein ? 9 : 6 });
-    if (fein) N.kuppe(b, { p: [0, 0.008, weit(0.02) + 0.014], w: norm([0, -0.4, 1]) }, [0.018, 0.018], 0.01, F.gold, { n: 8 });
+    const band = (y) => misch(0.094 * d, 0.084, (y + 0.035) / 0.145);
+    N.schlauch(b, [[0, 0.01, -0.007], [0, 0.034, 0.007], [0, 0.058, 0.021]], [band(0.01) - 0.004, band(0.034) + 0.013, band(0.058) - 0.004], F.band, { n: fein ? 12 : 7 });
+    if (fein) N.kuppe(b, { p: [0, 0.008, band(0.02) + 0.014], w: norm([0, -0.4, 1]) }, [0.02, 0.02], 0.01, F.gold, { n: 10 });
   }
   // Beine: kurz und dick, die Pfoten hell und rund
   S.beine.forEach((p, i) => {
     const q = J.hb1 + i;
-    const r = 0.046 * Math.sqrt(d);
+    const r = 0.05 * Math.sqrt(d);
     const pfote = Math.min(0.055, p[1] * 0.38);
     N.rohr([
       { b: q, y: -p[1] + 0.002, rx: r * 0.92, rz: r * 1.15, z: 0.012, k: 0.9 },
       ...(fein ? [{ b: q, y: -p[1] + pfote * 0.5, rx: r * 1.12, rz: r * 1.42, z: 0.014 }] : []),
       { b: q, y: -p[1] + pfote, rx: r * 0.94, rz: r * 1.06, z: 0.004 },
       { b: q, y: 0.005, rx: r * 1.18, rz: r * 1.62 },
-    ], rund(fein ? 9 : nah ? 6 : 3), (j) => (j > (fein ? 1 : 0) ? F.fell : F.fell2), nah ? { ring: [fein ? 2 : 1], unten: 0, oben: 0.05 } : {});
+    ], rund(fein ? 11 : nah ? 6 : 3), (j) => (j > (fein ? 1 : 0) ? F.fell : F.fell2), nah ? { ring: [fein ? 2 : 1], unten: 0, oben: 0.05 } : {});
   });
   const dick = H.rute === 'rolle' ? 1.5 : 1;
   const rute = verfeinert({
     hoch: [[0, 0, 0], [0, 0.06, -0.07], [0, 0.15, -0.09]],
     lang: [[0, 0, 0], [0, 0.0, -0.1], [0, 0.04, -0.19]],
     rolle: [[0, 0, 0], [0, 0.09, -0.04], [0, 0.12, 0.05]],
-  }[H.rute].map((p, i) => [...p, [0.034, 0.036, 0.026][i] * dick]));
-  N.schlauch(J.schwanz, rute.map((q) => q.slice(0, 3)), rute.map((q) => q[3]), F.fell, { n: fein ? 8 : nah ? 5 : 3, spitze: fein ? 0.02 : 0.03 });
+  }[H.rute].map((p, i) => [...p, [0.036, 0.041, 0.034][i] * dick]));
+  N.schlauch(J.schwanz, rute.map((q) => q.slice(0, 3)), rute.map((q) => q[3]), F.fell, { n: fein ? 9 : nah ? 6 : 3, spitze: 0.028 });
   // Leine: Länge 1 am Gelenk, von der Hand (0) zum Halsband (−1), hängt in der Mitte durch (z ist oben)
   const m = nah ? [0, 0.3, 0.6, 1] : [0, 1];
   N.schlauch(J.leine, m.map((t) => [0, -t, -0.16 * t * (1 - t)]), m.map(() => 0.009), F.band, { n: 3 });

@@ -267,7 +267,7 @@ export function faecher(farben) {
   const alle = {
     ...FEST,
     braue: mix(haar, TINTE, 0.25), bein: haut,
-    wange: mix(haut, PAL.red, 0.26), nase: mix(haut, PAL.red, 0.17), mund: mix(haut, PAL.walnut, 0.72),
+    wange: mix(haut, PAL.red, 0.4), nase: mix(haut, PAL.red, 0.17), mund: mix(mix(haut, PAL.walnut, 0.8), TINTE, 0.45),
     ...farben,
   };
   const out = new Array(Object.keys(FACH).length);

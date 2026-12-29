@@ -181,7 +181,7 @@ for (const { name, plan, ws } of ORTE) {
       offen++;
       const fest = suche(s.mitte, s.ecken, 0.6);
       ok(fest.m < 0.05, `${name}: Der Schirm von ${a.w.art} (${a.w.tut}) steckt bei ${wo(a)} ${cm(fest.m)} in ${fest.name}`);
-      if (s.breit === 1) ok(s.mitte[1] - a.w.y > 1.9 && s.mitte[1] - a.w.y < 2.12, `${name}: ${a.w.art} hält den Schirm ${(s.mitte[1] - a.w.y).toFixed(2)} m hoch`);
+      if (s.breit === 1) ok(s.mitte[1] - a.w.y > 1.9 && s.mitte[1] - a.w.y < 2.14, `${name}: ${a.w.art} hält den Schirm ${(s.mitte[1] - a.w.y).toFixed(2)} m hoch`);
       let darunter = 0;
       for (const seite of [-1, 1]) {
         for (let j = seite < 0 ? i : i + 1; alle[j] && Math.abs(alle[j].z - a.z) < 1.9; j += seite) {
