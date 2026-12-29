@@ -4,7 +4,7 @@
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { DECKE, FASSADE, HOLZ, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
-import { bauwerk, klinker, quader } from './ortsbild-bau.js';
+import { bauwerk, bruchstein, klinker, quader } from './ortsbild-bau.js';
 import { arch, archWin } from './haus-bau.js';
 import { loft, ngon } from './wahrzeichen-formen.js';
 import { achteck, FLACH, rundum } from './ortsbild-kirchen.js';
@@ -160,7 +160,7 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
 // St. Lambertus mit dem gedrehten Helm, davor die Häuser an der Rheinseite. Der Schlossturm hat etwa zwei Drittel seiner echten
 // Größe, der Kirchturm die Hälfte wie die übrigen Kirchen. Das Kirchenschiff liegt wie auf dem Foto hinter den Häusern und fehlt.
 const DUESSELDORF = { creme: FASSADE.creme, sockel: FASSADE.kalk, rot: DECKE.braun, dach: DECKE.pech, ziegel: FASSADE.klinker, rosa: STEIN.rotsand, patina: DECKE.blechgruen, tuff: DECKE.schindel, schiefer: P.darkMetal };
-export const schlossturmDuesseldorf = klinker(quader(bauwerk(31, 16.7, 37.6, b => {
+export const schlossturmDuesseldorf = klinker(bruchstein(quader(bauwerk(31, 16.7, 37.6, b => {
   const { F, G, lod } = b;
   const { creme, sockel, rot, dach, ziegel, rosa, patina, tuff, schiefer } = DUESSELDORF;
   const seg = lod ? 14 : 32;
@@ -303,7 +303,7 @@ export const schlossturmDuesseldorf = klinker(quader(bauwerk(31, 16.7, 37.6, b =
     });
     if (!lod) for (let j = 1; j < 3; j++) F.box(0, j * 2.2 + 0.3, 1.2, 2, 0.1, 0.35, patina);
   });
-}), DUESSELDORF.creme), DUESSELDORF.ziegel, DUESSELDORF.rosa, DUESSELDORF.tuff);
+}), DUESSELDORF.creme), DUESSELDORF.tuff), DUESSELDORF.ziegel, DUESSELDORF.rosa);
 
 // Vatikanstadt, der Petersplatz vom Brunnen aus nach Norden: die geschwungenen Kolonnaden mit den Heiligen auf der Balustrade, darin der
 // Mittelbau mit dem Wappen Alexanders VII., dahinter der Apostolische Palast mit seinen Fensterreihen. In echt stehen vier Säulenreihen
