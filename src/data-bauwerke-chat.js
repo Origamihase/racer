@@ -117,6 +117,10 @@ export const BAUWERK_CHAT = {
     'Bitte stecken lassen! Solange die Schwerter im Fels sind, bleibt Skandinavien friedlich ⚔️🕊️', // XRwjv__9TuI 1:59:37
     'Neben den Schwertern gibt\'s jedes Jahr ein Wikingerfest. Hat Adam 2023 vom Guide gelernt ⚔️🛶', // XRwjv__9TuI 2:00:31
   ],
+  Stockholm: [
+    'Kulturhaus! In Norwegen hieß es 2023 im Stream: „Genau, ihr Kulturbanausen, Leute“ 🎭😂', // XRwjv__9TuI 1:43:29
+    'Alle dürfen rein! In einer Kneipe hier waren 2023 „Kinderwagen, Kinder und Hunde“ tabu 🐕', // XRwjv__9TuI 17:01
+  ],
   Vatikanstadt: [
     '140 Heilige auf dem Dach! Adam 2022: „Chat, wer ist das da oben?“ Such dir einen aus 🗿😂', // b2Pq4dgkSMg 1:12
     'Alle schauen zu den Statuen hoch. Im Stream 2022 hieß es: „Boah, das sind einige Stühle“ 🪑😂', // b2Pq4dgkSMg 0:52
