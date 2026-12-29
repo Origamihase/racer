@@ -5,7 +5,7 @@ import { DECKE } from './palette.js';
 import { TAU, STONE, IRON, SURF, JET, FLOOR, figureAt, spout } from './brunnen-formen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
-import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, pfeiler, teller, blumenkranz, wappen } from './brunnen-original-teile.js';
+import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, pfeiler, teller, blumenkranz, wappen, wasserRing, wasserUmriss } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
 const { gold, wood, woodDark } = CITY;
@@ -80,15 +80,9 @@ function binz(b, pass, rnd) {
     const x0 = p + t;
     const w = Math.acos(x0 / rw);
     const n = b.lod ? 8 : 16;
-    const e = [[k * (x0 + (rw - x0) * 0.5), 0, (rw - x0) * 0.5]];
-    for (let i = 0; i <= n; i++) {
-      const a = w - (2 * w * i) / n;
-      e.push([k * rw * cos(a), k * rw * sin(a), 0]);
-    }
-    const idx = [];
-    for (let i = 1; i <= n + 1; i++) idx.push(0, i, i === n + 1 ? 1 : i + 1);
-    b.W.poolNetz(0, wy, 0, e, idx, (rw - x0) / 2, SURF, { hit: 1 });
-    F.mesh(e.flatMap(([x, z]) => [x, 0.2, z]), null, idx, FLOOR, {});
+    const e = Array.from({ length: n + 1 }, (_, i) => [k * rw * cos(w - (2 * w * i) / n), k * rw * sin(w - (2 * w * i) / n)]);
+    wasserUmriss(b, wy, e, [k * (x0 + (rw - x0) * 0.5), 0], { hit: 1 });
+    F.poly(e.map(([x, z]) => [x, 0.2, z]), FLOOR, {});
     for (const [x, z] of b.lod ? [[2.2, 0]] : [[2.25, 0], [1.75, 1.5], [1.75, -1.5], [2.9, 1.1], [2.9, -1.1]]) duese(b, k * x, z, wy, 0.42, rnd, 0.075);
   }
   roh(b, () => {
@@ -427,7 +421,7 @@ function koenigsbrunn(b) {
   const wy = 0.78;
   roh(b, () => F.lathe(0, 0, 0, [[3.15, 0.09], [3.15, 0.17], [0.02, 0.18]], PAL.cobble, { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU }));
   F.lathe(0, 0, 0, [[0.98, 0.17], [0.98, 0.94]], STONE, { seg: b.lod ? 12 : 24, top: false });
-  roh(b, () => F.lathe(0, 0, 0, [[1.06, 0.94], [1.06, 1.06], [0.74, 1.06], [0.74, 0.3], [0.02, 0.3]], [PAL.concrete, PAL.concrete, PAL.brick, PAL.brick], { seg: b.lod ? 12 : 24, bottom: true, top: false, ks: [0.95, 1.05, 0.85, 0.6, 0.6] }));
+  roh(b, () => F.lathe(0, 0, 0, [[0.97, 0.94], [1.06, 0.94], [1.06, 1.06], [0.74, 1.06], [0.74, 0.3], [0.02, 0.3]], [PAL.concrete, PAL.concrete, PAL.concrete, PAL.brick, PAL.brick], { seg: b.lod ? 12 : 24, top: false, ks: [0.7, 0.95, 1.05, 0.85, 0.6, 0.6] }));
   b.W.pool(0, wy, 0, 0.735, SURF, { seg: b.lod ? 12 : 24, hit: 0 });
   // Bügel aus Schmiedeeisen
   kreis(4, 0.9, (x, z, a) => {
@@ -855,7 +849,7 @@ function baunatal(b) {
   const seg = b.lod ? 12 : 26;
   b.at(0, 0, -1.3, 0, () => {
     F.lathe(0, 0, 0, [[3.96, 0.09], [3.96, 0.46], [3.92, 0.5], [3.72, 0.5], [3.7, 0.12], [2.7, 0.11]], [STONE, STONE, STONE, STONE, FLOOR], { seg, ...halb, ks: [0.76, 0.96, 1.05, 1, 0.8, 0.8] });
-    b.W.pool(0, wy, 0, 3.71, SURF, { r0: 2.8, a0: -PI / 2, a1: PI / 2, seg, hit: 2.8, rings: 0.9 });
+    wasserRing(b, wy, 2.8, 3.71, -PI / 2, PI / 2, { hit: 2.8, rings: 0.9 });
     // die Schräge: Reihen aus grauem Pflaster
     const reihen = b.lod ? 4 : 12;
     const prof = [[2.8, 0.11]];
@@ -1002,7 +996,7 @@ function stavanger(b, pass, rnd) {
   teich(b, 4.15, 0.94, wy);
   b.F.lathe(0, 0, 0, [[0.62, wy - 0.12], [0.62, wy + 0.05], [0.5, wy + 0.09], [0.02, wy + 0.09]], IRON, { seg: b.lod ? 10 : 20 });
   duese(b, 0, 0, wy, 5.6, rnd, 0.13);
-  kreis(b.lod ? 5 : 8, 0.27, (x, z) => duese(b, x, z, wy, 4.3, rnd, 0.075));
+  kreis(b.lod ? 5 : 8, 0.33, (x, z) => duese(b, x, z, wy, 4.3, rnd, 0.075));
   kreis(b.lod ? 6 : 12, 0.46, (x, z, a) => bogen(b, [x, wy + 0.18, z], [sin(a) * 0.62, 7.4, cos(a) * 0.62], wy, 0.045), 0.2);
   kreis(b.lod ? 8 : 18, 0.56, (x, z, a) => bogen(b, [x, wy + 0.16, z], [sin(a) * 2.5, 3.6, cos(a) * 2.3], wy, 0.034));
   return [wy, 6.2];

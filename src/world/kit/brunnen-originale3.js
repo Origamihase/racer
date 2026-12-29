@@ -2,10 +2,10 @@
 // Fotos bei Wikimedia Commons, und dort sieht der Brunnen anders aus, als er bis dahin erdacht war (Issue 538).
 import { CITY, PAL } from './citycore.js';
 import { DECKE } from './palette.js';
-import { TAU, STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
+import { TAU, STONE, IRON, SURF, FLOOR, figureAt, spout } from './brunnen-formen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
-import { grau, roh, erz, stufen, wanne, seiten, ecken, zaun, pfeiler, speier, teller, blumenkranz } from './brunnen-original-teile.js';
+import { grau, roh, erz, stufen, wanne, seiten, ecken, zaun, pfeiler, speier, teller, blumenkranz, wasserRing } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
 const { gold, wood, woodDark } = CITY;
@@ -489,8 +489,161 @@ function amman(b) {
   return [wy, 4.2, true];
 }
 
+/** Zahnrad in der Ebene quer zu z: Radius r mit den Zähnen, t dick, n Zähne, in der Mitte offen. */
+function zahnrad(b, [x, y, z], rot, r, t, n, col) {
+  const p = [];
+  for (let i = 0; i < n; i++) for (const [f, q] of [[0.8, 0], [0.8, 0.45], [1, 0.55], [1, 0.9]]) p.push([r * f * sin((TAU * (i + q)) / n), r * f * cos((TAU * (i + q)) / n)]);
+  const m = b.lod ? 6 : 12;
+  const loch = Array.from({ length: m }, (_, i) => [0.45 * r * sin((TAU * i) / m), 0.45 * r * cos((TAU * i) / m)]);
+  b.xf([x, y, z], rot, 1, () => b.F.extrude(p, -t / 2, t / 2, col, { holes: [loch] }));
+}
+
+// Buchhornbrunnen von Barbara und Gernot Rumpf: rundes Becken aus Granit, vorn läuft das Wasser über zwei Stufen. In der Mitte
+// steht die Buche als Krone aus zwei Bögen mit gewellten Blechen, darum das Horn, aus dem Zahnräder fallen, ein Motor, ein
+// Fabelpferd und auf dem Block links der Zeppelin mit Gesicht und Hörnern.
+function friedrichshafen(b) {
+  const { F } = b;
+  const wy = 0.64;
+  const [auf, zu] = [-0.6, 0.42]; // hier läuft das Becken über
+  F.lathe(0, 0, 0, [[3.5, 0.09], [3.5, 0.58], [3.56, 0.61], [3.56, 0.72], [3.2, 0.72], [3.19, 0.14]], STONE, { seg: b.lod ? 16 : 42, a0: zu, a1: auf + TAU, top: false, ks: [0.72, 0.88, 0.94, 1.02, 1.05, 0.8] });
+  F.lathe(0, 0, 0, [[3.36, 0.09], [3.36, 0.625], [3.18, 0.625], [3.17, 0.14]], STONE, { seg: b.lod ? 5 : 12, a0: auf, a1: zu, top: false, ks: [0.7, 0.9, 1, 0.8] });
+  F.lathe(0, 0.14, 0, [[3.2, 0], [0.02, 0.005]], FLOOR, { seg: b.lod ? 14 : 36 });
+  b.W.pool(0, wy, 0, 3.2, SURF, { seg: b.lod ? 20 : 48, hit: 1.5, rings: 0.9 });
+  // die untere Stufe und die beiden Wasserfälle
+  F.lathe(0, 0, 0, [[3.98, 0.09], [3.98, 0.31], [3.84, 0.31], [3.83, 0.13], [3.34, 0.13]], [STONE, STONE, STONE, FLOOR], { seg: b.lod ? 5 : 12, a0: auf, a1: zu, top: false, ks: [0.72, 0.94, 1.03, 0.8, 0.8] });
+  wasserRing(b, 0.27, 3.36, 3.845, auf, zu, { hit: 3.5, rings: 1 });
+  const bahnen = b.lod ? 3 : 7;
+  for (const [r, y0, y1] of [[3.375, 0.637, 0.27], [3.995, 0.32, 0.1]]) for (let i = 0; i < bahnen; i++) {
+    const w = (zu - auf) / bahnen;
+    b.at(0, 0, 0, auf + w * (i + 0.5), () => b.xf([0, (y0 + y1) / 2, r], [PI / 2, 0, 0], 1, () => b.W.poolRect(0, 0, 0, 2 * r * Math.tan(w / 2), y0 - y1, SURF, { c: [0, y1 - y0], rings: 0.9 })));
+  }
+  // die Buche
+  F.lathe(0, 0, 0, [[1.02, 0.14], [1.02, 0.7], [0.98, 0.74], [0.72, 0.75], [0.72, 0.88], [0.02, 0.9]], STONE, { seg: b.lod ? 12 : 28, ks: [0.75, 0.9, 1, 1.02, 0.95, 1.04] });
+  kreis(b.lod ? 6 : 12, 0.9, (x, z, a) => bogen(b, [x, 0.8, z], [sin(a) * 1.15, 1.5, cos(a) * 1.15], wy, 0.026), 0.2);
+  const [k0, kh] = [2.32, 3.0];
+  erz(b, 'bronze', () => {
+    const c = grau(62);
+    F.lathe(0, 0, 0, [[0.46, 0.88], [0.27, 1.08], [0.21, 1.5], [0.22, 2.0], [0.34, 2.32], [0.42, 2.5]], c, { seg: b.lod ? 8 : 16, ks: [0.8, 0.95, 1, 1, 1.05, 1.1] });
+    const m = b.lod ? 7 : 16;
+    const innen = (t) => [0.8 * sin(PI * t ** 0.78), k0 + 0.34 + (kh - 0.5) * t];
+    const rand = [];
+    for (let i = 0; i <= m; i++) { const t = i / m; rand.push([1.08 * sin(PI * t ** 0.72) + 0.03, k0 + 0.02 + kh * t]); }
+    for (let i = m; i >= 0; i--) { const [x, y] = innen(i / m); rand.push([Math.max(0.012, x), y]); }
+    for (const k of [-1, 1]) F.extrude(rand.map(([x, y]) => [k * x, y]), -0.17, 0.17, c, { k: 1.05 });
+    F.rod([0, k0 + 0.25, 0], [0, k0 + kh + 0.32, 0], 0.035, c, { seg: 7, r1: 0.02, caps: true });
+    // gewellte Bleche zwischen den Bögen, eins über dem anderen
+    for (const [i, t] of (b.lod ? [0.35, 0.65] : [0.2, 0.37, 0.54, 0.71, 0.86]).entries()) {
+      const [w, y] = innen(t);
+      const n = b.lod ? 5 : 12;
+      const welle = (q) => y + 0.13 * sin(q * 4.2 + i * 2.1) * (0.4 + w * 0.6);
+      const oben = Array.from({ length: n + 1 }, (_, j) => -1 + (2 * j) / n);
+      F.extrude([...oben.map((q) => [q * (w - 0.03), welle(q)]), ...oben.reverse().map((q) => [q * (w - 0.03), welle(q) - 0.035])], -0.42 * w - 0.1, 0.42 * w + 0.1, grau(150 - 12 * (i % 2)));
+    }
+  });
+  // vorn ein Keimling mit zwei Blättern auf einem Stein
+  F.frust(0.02, 0.14, 1.78, 0.46, 0.46, 0.36, 0.36, 0.72, STONE, { k: 0.96 });
+  erz(b, 'dunkel', () => {
+    for (const [x, z, r] of [[-0.12, 0.03, 0.19], [0.14, 0.04, 0.18], [0.01, -0.08, 0.2]]) F.ball(0.02 + x, 0.99, 1.78 + z, r, grau(165), { ws: 10, hs: 7 });
+    F.rod([0.02, 1.05, 1.76], [0.02, 1.85, 1.76], 0.05, grau(150), { seg: 7, r1: 0.028 });
+    for (const k of [-1, 1]) b.xf([0.02 + k * 0.25, 1.95, 1.76], [0, 0, k * 0.5], 1, () => F.ball(0, 0, 0, 0.29, grau(185), { ws: 10, hs: 6, sy: 0.2, sz: 0.55 }));
+  });
+  // der Block mit dem Zeppelin: Gesicht und Hörner nach vorn, hinten Leitwerk und Schraube
+  b.at(-2.14, 0, 1.84, -0.83, () => {
+    F.box(0, 0.09, 0, 0.84, 0.82, 1.92, STONE, { k: 0.93 });
+    erz(b, 'bronze', () => {
+      const c = grau(150);
+      const y = 1.36;
+      b.xf([0, y, -0.86], [PI / 2, 0, 0], 1, () => F.lathe(0, 0, 0, [[0.1, 0], [0.24, 0.2], [0.35, 0.62], [0.36, 1.05], [0.28, 1.42], [0.2, 1.6]], c, { seg: b.lod ? 8 : 16, bottom: true, ks: [0.9, 0.95, 1, 1.05, 1.05, 1] }));
+      F.ball(0, y + 0.02, 0.78, 0.29, grau(175), { ws: 14, hs: 10, sy: 1.18 });
+      F.lathe(0, 0.91, 0.62, [[0.3, 0], [0.24, 0.12], [0.17, 0.3]], c, { seg: 12 });
+      F.ball(0, y - 0.02, 1.06, 0.05, grau(190), { ws: 7, hs: 5, sy: 1.4 }); // Nase
+      F.ball(0, y - 0.17, 1.02, 0.06, grau(80), { ws: 8, hs: 5, sy: 0.7 }); // Mund
+      for (const k of [-1, 1]) {
+        F.ball(k * 0.11, y + 0.1, 1.02, 0.052, grau(45), { ws: 8, hs: 6 });
+        F.ball(k * 0.1, y + 0.17, 1.02, 0.06, grau(180), { ws: 7, hs: 4, sy: 0.4 });
+        const h = [[k * 0.17, y + 0.22, 0.74], [k * 0.42, y + 0.4, 0.78], [k * 0.56, y + 0.72, 0.84], [k * 0.52, y + 1.1, 0.92]];
+        for (let i = 0; i < 3; i++) F.rod(h[i], h[i + 1], 0.095 - 0.03 * i, grau(130), { seg: 8, r1: i === 2 ? 0.012 : 0.065 - 0.03 * i, caps: i === 2 });
+        F.rod([k * 0.2, 0.9, -0.1], [k * 0.14, y - 0.24, -0.1], 0.07, c, { seg: 7 });
+        F.extrude([[k * 0.12, -0.52], [k * 0.62, -0.78], [k * 0.62, -1.02], [k * 0.05, -0.92]], 0, 0.05, grau(165), {});
+        if (!b.lod) for (const z of [-0.3, 0, 0.3]) F.ball(k * 0.34, y - 0.02, z, 0.05, grau(185), { ws: 7, hs: 5 });
+      }
+      b.xf([0, 0, 0], [0, -PI / 2, 0], 1, () => F.extrude([[-0.5, y + 0.2], [-0.78, y + 0.56], [-1.04, y + 0.56], [-0.92, y], [-1.04, 0.92], [-0.78, 0.92], [-0.5, y - 0.2]], -0.03, 0.03, grau(165)));
+      for (let i = 0; i < 3; i++) b.xf([0, y, -1.0], [0, 0, (i * TAU) / 3 + 0.3], 1, () => F.box(0, 0.02, -0.02, 0.09, 0.26, 0.03, grau(190), { bottom: true }));
+      F.ball(0, y, -0.98, 0.07, grau(150), { ws: 8, hs: 5 });
+    });
+  });
+  // rechts neben den Stufen ein hoher Stein, daneben auf dem Rand die beiden Mäuse der Künstler
+  b.at(sin(0.5) * 3.52, 0, cos(0.5) * 3.52, 0.5, () => F.box(0, 0.09, 0, 0.66, 0.88, 0.94, STONE, { k: 0.98 }));
+  erz(b, 'bronze', () => {
+    for (const [a, ry] of b.lod ? [] : [[0.76, 1.9], [0.84, -1.0]]) b.at(sin(a) * 3.38, 0.72, cos(a) * 3.38, a + ry, () => {
+      F.ball(0, 0.06, 0, 0.075, grau(185), { ws: 8, hs: 5, sz: 1.4 });
+      F.ball(0, 0.09, 0.12, 0.05, grau(195), { ws: 7, hs: 5, sz: 1.3 });
+      for (const k of [-1, 1]) F.ball(k * 0.035, 0.14, 0.09, 0.03, grau(170), { ws: 6, hs: 4, sz: 0.5 });
+      F.rod([0, 0.04, -0.09], [0.05, 0.015, -0.3], 0.014, grau(180), { seg: 5, r1: 0.006 });
+    });
+  });
+  // links der Seehase, er spuckt in die untere Stufe
+  b.at(sin(-0.66) * 3.42, 0, cos(-0.66) * 3.42, -0.66, () => F.box(0, 0.09, 0, 0.44, 0.71, 0.62, STONE, { k: 1.02 }));
+  b.at(sin(-0.66) * 3.91, 0, cos(-0.66) * 3.91, -0.66, () => {
+    F.box(0, 0.09, 0, 0.46, 0.3, 0.38, STONE, { k: 1.04 });
+    figur(b, 'hase', 0, 0.39, 0, PI / 2, 0.58, 'bronze');
+    bogen(b, [0.2, 0.68, -0.02], [1.05, 0.15, -0.28], 0.27, 0.026);
+  });
+  // das Horn: Aus der Öffnung quellen Zahnräder und Wasser
+  F.box(2.5, 0.09, -1.92, 0.9, 0.78, 0.8, STONE, { k: 0.95 });
+  erz(b, 'bronze', () => {
+    const n = b.lod ? 5 : 11;
+    const punkt = (t) => { const w = 1.55 * t; return [1.62 + 1.42 * sin(w) * 0.98, 0.98 + 1.6 * (1 - cos(w)), -1.28 - 0.82 * sin(w)]; };
+    const dick = (t) => 0.41 * (1 - t) ** 0.8 + 0.02;
+    for (let i = 0; i < n; i++) F.rod(punkt(i / n), punkt((i + 1) / n), dick(i / n), grau(165 - 4 * i), { seg: b.lod ? 8 : 16, r1: dick((i + 1) / n), caps: i === n - 1 });
+    const [p, q] = [punkt(0), punkt(0.02)];
+    const d = p.map((v, i) => v - q[i]);
+    const l = Math.hypot(...d);
+    F.rod(p.map((v, i) => v + (d[i] / l) * 0.03), p.map((v, i) => v - (d[i] / l) * 0.06), 0.45, grau(185), { seg: b.lod ? 8 : 16, caps: true });
+    F.rod(p, p.map((v, i) => v + (d[i] / l) * 0.05), 0.37, grau(35), { seg: b.lod ? 8 : 16, caps: true });
+    for (const [x, y, z, r, rx, ry] of [[1.42, 1.02, -1.12, 0.24, 0.3, -0.9], [1.3, 0.72, -1.2, 0.2, 1.2, 0.3], [1.2, 0.66, -0.86, 0.27, 0.9, -0.5], [1.5, 0.7, -0.78, 0.2, 0.4, 0.6], [0.98, 0.56, -1.12, 0.22, 1.35, 0.2]].slice(0, b.lod ? 2 : 5)) zahnrad(b, [x, y, z], [rx, ry, 0], r, 0.09, b.lod ? 7 : 11, grau(140 + 300 * (r - 0.2)));
+  });
+  for (const dz of b.lod ? [0] : [-0.16, 0, 0.16]) bogen(b, [1.4 + dz * 0.3, 1.16, -1.16 + dz], [-0.75, 0.25, 0.42 + dz], wy, 0.06);
+  // ein Zahnrad steht aufrecht im Wasser
+  erz(b, 'dunkel', () => zahnrad(b, [1.42, 0.72, 0.72], [0, 0.35, 0], 0.44, 0.24, b.lod ? 9 : 15, grau(165)));
+  for (const k of b.lod ? [0] : [-0.09, 0, 0.09]) bogen(b, [1.48 + k, 0.78, 0.86], [0.18, 0.2, 0.62], wy, 0.045);
+  // der Motor
+  b.at(-1.75, 0, -1.3, 0.7, () => {
+    F.box(0, 0.14, 0, 0.8, 0.44, 0.5, STONE, { k: 0.85 });
+    erz(b, 'dunkel', () => {
+      F.box(0, 0.58, 0, 1.0, 0.46, 0.62, grau(125));
+      for (const k of [-1, 1]) for (const x of b.lod ? [0] : [-0.33, 0, 0.33]) F.rod([x, 0.98, k * 0.12], [x, 1.26, k * 0.32], 0.13, grau(165), { seg: 9, caps: true });
+      for (const [y, r] of [[0.72, 0.17], [0.98, 0.12]]) F.rod([0.5, y, 0.05], [0.6, y, 0.05], r, grau(195), { seg: 12, caps: true });
+      F.rod([-0.5, 0.8, 0], [-0.66, 0.8, 0], 0.2, grau(180), { seg: 12, caps: true });
+      if (!b.lod) for (const x of [-0.17, 0.17]) F.rod([x, 1.02, 0], [x, 1.36, 0], 0.045, grau(185), { seg: 7, caps: true });
+    });
+    for (const [x, z, v] of b.lod ? [[0, 0.42, 1]] : [[-0.33, 0.42, 1], [0, 0.42, 1], [0.33, 0.42, 1], [-0.2, -0.42, -1], [0.2, -0.42, -1]]) bogen(b, [x, 1.28, z], [x * 0.6, 1.3, v * 0.85], wy, 0.026);
+  });
+  // das gehörnte Fabelpferd mit dem Fischschwanz
+  b.at(2.28, 0, 1.22, -0.55, () => {
+    F.cyl(0, 0.14, 0, 0.3, 0.24, 0.5, STONE, { seg: 12, k: 0.92 });
+    erz(b, 'bronze', () => {
+      const c = grau(170);
+      F.lathe(0, 0.64, 0, [[0.1, 0], [0.09, 0.14], [0.3, 0.26]], grau(130), { seg: 12 });
+      const s = [[-0.62, 1.72, 0.12], [-0.42, 1.66, 0.13], [-0.36, 1.4, 0.15], [-0.22, 1.14, 0.22], [0.08, 1.04, 0.26], [0.4, 1.1, 0.19], [0.66, 1.22, 0.11], [0.84, 1.42, 0.07]];
+      s.forEach(([x, y, r], i) => {
+        F.ball(x, y, 0, r, c, { ws: b.lod ? 7 : 11, hs: b.lod ? 5 : 8 });
+        if (i) F.rod([s[i - 1][0], s[i - 1][1], 0], [x, y, 0], s[i - 1][2], c, { seg: b.lod ? 7 : 11, r1: r });
+      });
+      F.rod([-0.42, 1.74, 0], [-0.52, 2.16, 0], 0.05, grau(195), { seg: 7, r1: 0.01, caps: true });
+      for (const k of [-1, 1]) {
+        F.ball(-0.5, 1.72, k * 0.11, 0.025, grau(60), { ws: 6, hs: 4 });
+        b.xf([0.92, 1.5, k * 0.14], [k * 0.7, 0, 0.5], 1, () => F.ball(0, 0, 0, 0.2, grau(190), { ws: 9, hs: 5, sy: 0.25, sz: 1.1 }));
+        b.xf([-0.14, 1.1, k * 0.26], [k * 0.5, 0, 0.3], 1, () => F.ball(0, 0, 0, 0.18, grau(190), { ws: 8, hs: 5, sy: 0.3, sz: 1 }));
+      }
+    });
+    bogen(b, [-0.75, 1.7, 0], [-0.75, 0.35, 0], wy, 0.026);
+  });
+  return [wy, 5.65, true];
+}
+
 export const ORIGINALE3 = {
   'Altdorf bei Nürnberg': altdorf, Arnhem: arnhem, 'Bad Arolsen': arolsen, 'Bad Godesberg': godesberg, 'Bad Orb': orb, Bludenz: bludenz,
-  'Bühl': buehl, Davos: davos, Eschborn: eschborn, 'Horn-Bad Meinberg': meinberg, Kleve: kleve, Landshut: landshut, Paderborn: paderborn,
+  'Bühl': buehl, Davos: davos, Eschborn: eschborn, Friedrichshafen: friedrichshafen, 'Horn-Bad Meinberg': meinberg, Kleve: kleve, Landshut: landshut, Paderborn: paderborn,
   Rattenberg: rattenberg, Soltau: soltau, 'Timmendorfer Strand': timmendorf, 'Saarbrücken': saarbruecken, Scharbeutz: scharbeutz, Amman: amman,
 };

@@ -86,7 +86,7 @@ export const REAL = {
   'Eltville am Rhein': { name: 'Ziehbrunnen in der Kirchgasse', kinds: ['fountainWell'], fig: 'eimer', stone: 'rot', mat: 'bunt', extra: 'kirchgasse' },
   'Eschborn': { name: 'Dorfbrunnen zur Ersterwähnung', kinds: ['fountainTrough'], fig: null, stone: 'backstein', mat: 'bunt', extra: 'original', stoff: 'Beton und Ziegel' },
   'Flörsheim am Main': { name: 'Berliner Brunnen am Main', kinds: ['fountainTrough'], fig: 'betonring', stone: 'grau', mat: 'stein', extra: 'kanalrohr' },
-  'Friedrichshafen': { name: 'Brunnen mit vier Stelen', kinds: ['fountainMarket'], fig: 'soldat', stone: 'grau', mat: 'bronze', extra: 'verband' },
+  'Friedrichshafen': { name: 'Buchhornbrunnen', kinds: ['fountainMarket'], fig: 'hase', stone: 'grau', mat: 'bronze', extra: 'original' },
   'Friedrichstadt': { name: 'Brunnenhäuschen am Markt', kinds: ['fountainWell'], fig: 'schwengel', stone: 'grau', mat: 'dunkel', extra: 'original', stoff: 'Holz und Eisen' },
   'Geiselwind': { name: 'Johannisbrunnen', kinds: ['fountainTrough'], fig: 'nepomuk', stone: 'gelb', mat: 'stein', extra: 'original' },
   'Horn-Bad Meinberg': { name: 'Brunnentempel im Kurpark', kinds: ['fountainTempel'], fig: 'becher', stone: 'weiss', mat: 'stein', extra: 'original' },

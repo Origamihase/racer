@@ -380,10 +380,10 @@ export const ECHT = {
     fakt: 'Für den Berliner Brunnen in Flörsheim wurden vorgefertigte Kanalrohre verwendet.',
   },
   'Friedrichshafen': {
-    mega: ['Ein stiller Moment.', 'Hallo, Brunnen mit vier Stelen!'],
-    chat: ['Der Soldat in der Mitte legt einen Verband an'],
-    omi: ['Vier Steine umgeben den Verwundeten. Seine Hände halten den Verband am Arm.'],
-    fakt: 'Das 1930 eingeweihte Friedrichshafener Denkmal zeigt einen verwundeten Soldaten von Josef Heckler.',
+    mega: ['Der Zeppelin hat ein Gesicht!', 'Hallo, Buchhornbrunnen!'],
+    chat: ['Aus dem Horn fallen lauter Zahnräder', 'Der Seehase vorn spuckt in die Stufe'],
+    omi: ['Eine Buche und ein Horn. So hieß die Stadt früher, Buchhorn.'],
+    fakt: 'Die Buche und das Horn stehen für Buchhorn, wie Friedrichshafen früher hieß. Gebaut hat ihn 2001 das Ehepaar Rumpf und sich selbst als zwei Mäuse auf den Rand gesetzt.',
   },
   'Friedrichstadt': {
     mega: ['Moin, Friedrichstadt!', 'Hallo, Brunnenhäuschen am Markt!'],

@@ -351,7 +351,7 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 | Eltville am Rhein | Ziehbrunnen in der Kirchgasse | [Liste der Kulturdenkmäler in Eltville am Rhein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Eltville_am_Rhein) |
 | Eschborn | Dorfbrunnen zur Ersterwähnung | [Eschborn](https://de.wikipedia.org/wiki/Eschborn) · [Foto](https://commons.wikimedia.org/wiki/File:Eschborn_-_Brunnen.jpg) |
 | Flörsheim am Main | Berliner Brunnen am Main | [Flörsheim am Main](https://de.wikipedia.org/wiki/Fl%C3%B6rsheim_am_Main) |
-| Friedrichshafen | Brunnen mit vier Stelen | [Friedrichshafen](https://de.wikipedia.org/wiki/Friedrichshafen) · [Foto](https://commons.wikimedia.org/wiki/File:Kriegerdenkmal_Stadtgarten_Friedrichshafen_2.jpg) |
+| Friedrichshafen | Buchhornbrunnen | [Stadt Friedrichshafen](https://audioguide.friedrichshafen.de/eng/overview/detail/fuid/294/sight/buchhorn-fountain) · [Foto](https://commons.wikimedia.org/wiki/File:Buchhornbrunnen_auf_dem_Adenauerplatz_in_Friedrichshafen_(2021).jpg) |
 | Friedrichstadt | Brunnenhäuschen am Markt | [Friedrichstadt](https://de.wikipedia.org/wiki/Friedrichstadt) · [Foto](https://commons.wikimedia.org/wiki/File:01_Friedrichstadt_1986_%2815444827343%29.jpg) |
 | Geiselwind | Johannisbrunnen | [Geiselwind](https://de.wikipedia.org/wiki/Geiselwind) · [Foto](https://de.wikipedia.org/wiki/Johannisbrunnen_(Geiselwind)) · [Foto 2](https://www.steigerwaldtourismus.com/steigerwald/orte/geiselwind) |
 | Horn-Bad Meinberg | Brunnentempel im Kurpark | [Horn-Bad Meinberg](https://de.wikipedia.org/wiki/Horn-Bad_Meinberg) · [Foto](https://commons.wikimedia.org/wiki/File:Bad_Meinberg_Kurpark_Brunnenhaus.jpg) |

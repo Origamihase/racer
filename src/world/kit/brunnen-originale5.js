@@ -3,7 +3,7 @@ import { CITY, PAL } from './citycore.js';
 import { TAU, STONE, IRON, SURF, FLOOR, figureAt, spout } from './brunnen-formen.js';
 import { kreis, bogen, bogenduese, duese, figur } from './brunnen-bauteile.js';
 import { plushFigure } from './plueschfigur.js';
-import { grau, roh, erz, stufen, wanne, passbecken, seiten, schaft, delfin, zaun, speier, teller } from './brunnen-original-teile.js';
+import { grau, roh, erz, stufen, wanne, passbecken, seiten, schaft, delfin, zaun, speier, teller, wasserUmriss } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
 const { ink } = CITY;
@@ -689,8 +689,8 @@ function luebeck(b) {
     F.box(0, 0.1, -0.56, 1.66, 0.58, 0.98, innen, { k: 1.05 });
     F.box(0, 0.1, -1.62, 1.22, 0.86, 1.12, innen, { k: 1.1 });
   });
-  b.W.pool(0, wy, zf, 1.04, SURF, { seg: 24, a0: -PI / 2, a1: PI / 2, hit: 0.5 });
-  b.W.poolRect(0, wy, 0.4, 2.06, 0.9, SURF, { offen: true });
+  const rund = Array.from({ length: 13 }, (_, i) => [1.04 * sin(-PI / 2 + i * PI / 12), zf + 1.04 * cos(-PI / 2 + i * PI / 12)]);
+  wasserUmriss(b, wy, [...rund, [1.04, -0.05], [-1.04, -0.05]], [0, 0.72], { hit: 0.5 });
   b.W.poolRect(0, 0.72, -0.56, 1.64, 0.96, SURF, { hit: 0.3 });
   b.W.poolRect(0, 1.0, -1.62, 1.2, 1.1, SURF, { hit: 0.4 });
   for (const x of b.lod ? [-0.4, 0.4] : [-0.6, -0.36, -0.12, 0.12, 0.36, 0.6]) {
@@ -1022,10 +1022,7 @@ function roehren(b) {
     }
     F.poly(I.map(([x, z]) => [x, 0.13, z]), PAL.stone, { k: 0.6 });
   });
-  const ecke = [[0, 0, 2.2]];
-  const idx = [];
-  I.forEach(([x, z], i) => { ecke.push([x, z, 0]); idx.push(0, i + 1, ((i + 1) % n) + 1); });
-  b.W.poolNetz(0, wy, 0, ecke, idx, 2.2, SURF, { hit: 1.4, rings: 0.6 });
+  wasserUmriss(b, wy, I, [0, 0], { hit: 1.4, rings: 0.6 });
   // die braune Wand aus stehenden Tafeln
   roh(b, () => {
     const m = b.lod ? 4 : 11;
@@ -1465,6 +1462,7 @@ function badenbaden(b, pass, rnd) {
     const y = y0 - 0.06 + ((y1 - y0) * (i + 0.5)) / n;
     const d = laenge / n;
     F.box(0, 0.12, z, 1.18, y - 0.12, d + 0.001, STONE, { k: 0.8 });
+    if (z < -2) continue; // (unter der Schale)
     b.W.poolRect(0, y + 0.025, z, 0.62, d, SURF, { offen: true });
     const fall = (y1 - y0) / n;
     b.xf([0, y + 0.03 - fall / 2, z + d / 2 + 0.03], [PI / 2, 0, 0], 1, () => b.W.poolRect(0, 0, 0, 0.62, fall, SURF, { c: [0, -fall], rings: 0.9 }));
