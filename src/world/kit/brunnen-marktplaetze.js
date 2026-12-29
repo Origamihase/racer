@@ -34,23 +34,6 @@ function hanauerMarkt(b) {
   return [0.54, 4.58, true];
 }
 
-// Berchtesgaden. Der Löwe hält den Schild über vier Röhren aus der Marmorsäule.
-function untersberg(b) {
-  const { F } = b;
-  becken(b, 2.65, 0.81, 8);
-  F.lathe(0, 0, 0, [[0.56, 0.16], [0.56, 0.94], [0.45, 1.06], [0.44, 2.87], [0.56, 2.98], [0.58, 3.26], [0.63, 3.31], [0.63, 3.4]], STONE, { seg: 8, facet: true, a0: PI / 8 });
-  kreis(8, 0.516, (x, z) => F.cyl(x, 2.97, z, 0.055, 0.051, 0.31, STONE, { k: 0.68, seg: 6 }));
-  kreis(4, 0.42, (x, z, a) => {
-    F.ball(x, 1.94, z, 0.11, PAL.patina);
-    spout(b, a, 0.44, 1.94, 0.81, { col: PAL.patina, len: 0.68, v: 1.04 });
-    b.at(0, 0, 0, a, () => {
-      for (let j = 0; j < 3; j++) F.box(0, 0.35 + j * 0.087, 2.65 * cos(PI / 8), 0.7 - 0.1 * j, 0.024, 0.023, PAL.granite);
-    });
-  });
-  figureAt(b, 0, 3.4, 0, 0, 1.17);
-  return [0.81, 4.6, true];
-}
-
 // Konstanz. Der rote Mittelpfeiler und das Pferd rahmen den dreiköpfigen Pfau ein.
 function konzil(b) {
   const { F } = b;
@@ -197,4 +180,4 @@ function bergpark(b) {
   return [0.455, 4.87, true];
 }
 
-export const MARKTPLAETZE = { hanauerMarkt, untersberg, konzil, ulrichplatz, theaterplatz, municipio, bergpark, bayside: etagen, armes: etagen };
+export const MARKTPLAETZE = { hanauerMarkt, konzil, ulrichplatz, theaterplatz, municipio, bergpark, bayside: etagen, armes: etagen };

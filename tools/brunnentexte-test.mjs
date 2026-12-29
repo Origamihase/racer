@@ -270,8 +270,9 @@ for (const p of places) {
     }
     bau.unref(def);
   }
-  // (der Winterschmuck kommt mit einem anderen PR)
-  if (existsSync(new URL('../src/world/kit/winterblumen.js', import.meta.url))) ok(winterlich >= 20, `Nur ${winterlich} Brunnen mit Winterblumen gefunden`);
+  // (der Winterschmuck kommt mit einem anderen PR; bis zum 29.12.2026 waren es 24, die Vorbilder in Aachen, Bern und anderen
+  // Städten zeigen auf den Fotos keine Blumenkästen)
+  if (existsSync(new URL('../src/world/kit/winterblumen.js', import.meta.url))) ok(winterlich >= 15, `Nur ${winterlich} Brunnen mit Winterblumen gefunden`);
 }
 console.log(`Brunnentexte: ${Object.keys(FIGUR).length} Figuren, ${Object.keys(ECHT).length} berühmte Brunnen; an jedem der ${places.length} Orte mindestens ${minOwn} eigene Grüße (${minAt}), ${kinds.size} verschiedene Grüße insgesamt, ${withFakt} Orte mit Wissen für den Chat`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);

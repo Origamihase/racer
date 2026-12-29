@@ -17,6 +17,7 @@ import { DORFBRUNNEN } from './brunnen-dorf.js';
 import { BAUWERKE } from './brunnen-bauwerke.js';
 import { KUNST } from './brunnen-kunst.js';
 import { GRUPPEN } from './brunnen-gruppen.js';
+import { ORIGINALE } from './brunnen-originale.js';
 
 const { gold, leaf, wood } = CITY;
 const { PI } = Math;
@@ -214,6 +215,7 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
 }
 
 const MODELLE = {
+  original: (b, plan, rnd, pass) => ORIGINALE[pass.ort](b, pass, rnd),
   ...DORFPLÄTZE, ...ZAPFSTELLEN, ...TECHNIK,
   ...WASSERSTELLEN, ...DORFBRUNNEN, ...TRINKSTELLEN, ...BAUWERKE, ...KUNST, ...FONTÄNEN, ...WÄNDE, ...GRUPPEN,
   stock, grab, kelch, etagen, bundschuh, traegerin, pipen, hilpoltstein, lese, schacht,

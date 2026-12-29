@@ -252,7 +252,7 @@ export function stoneRecol(target) {
 }
 
 // Fassungen der Figuren: einfarbig nach der Helligkeit (Bronze, Gold, dunkle Bronze, Stein) oder bunt bemalt
-const STATUE = { bronze: 0xb07c46, gold: 0xf0c04a, dunkel: 0x6f8f7e, stein: 0xece6d8 };
+const STATUE = { bronze: 0xb07c46, gold: 0xf0c04a, dunkel: 0x6f8f7e, stein: 0xece6d8, rotstein: 0xc27a64 };
 export function statueRecol(mat, stone, robe) {
   const memo = new Map();
   if (mat === 'bunt') return (hex) => (hex === 0xffffff ? robe : hex);
