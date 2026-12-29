@@ -898,7 +898,7 @@ export const ORT_CHAT = {
   'Eckernförde': [
     'Winterpause im September? Nach Eckernförde 2019 war es offiziell so weit ❄️😂',
     'Eckernförde: Für diesen Stream hat Adam extra seinen Urlaub unterbrochen 🏖️',
-    'Am Brunnen in Eckernförde steht eine Galionsfigur am Bug. Der Rest vom Schiff hat frei ⛲⚓',
+    'Am Brunnen in Eckernförde wohnt eine Galionsfigur an der Wand. Der Rest vom Schiff hat frei ⛲⚓',
     'Eckernförde lag am Strand, und Adam sagte: Winterpause. Die Möwen schauten irritiert 🐦❄️',
   ],
   Edertal: [

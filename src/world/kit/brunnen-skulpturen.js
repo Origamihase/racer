@@ -146,13 +146,6 @@ export const SKULPTUREN = {
       F.rod([0, 0.81, 0.16], [k * 0.49, 0.58, -0.18], 0.127, stone, { r1: 0.024 });
     }
   }),
-  kirschen: form('Kirschen', 0.94, ({ F }) => {
-    for (const k of seiten) {
-      F.ball(k * 0.23, 0.23, 0, 0.237, 0xd8273b);
-      F.rod([k * 0.23, 0.37, 0], [0, 0.91, 0], 0.024, wood);
-    }
-    F.ball(-0.15, 0.87, 0.01, 0.118, CITY.leaf, { sx: 1.97, sy: 0.57 });
-  }),
   fussball: form('Fußball', 0.5, ({ F, lod }) => lederball(F, 0.25, !lod)),
   prisma: form('Prisma', 2, ({ F }) => {
     F.cyl(0, 0, 0, 0.26, 0.13, 1.81, PAL.water, { seg: 4, facet: true });
