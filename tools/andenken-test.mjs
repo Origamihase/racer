@@ -50,6 +50,8 @@ for (const [ort, { name, satz }] of orte) {
           if (j === it || j.fp.h < 0.15) continue;
           const [l, r, h, v] = aabb(j.fp);
           assert(l >= rechts || r <= links || h >= vorn || v <= hinten, 'stößt an ' + j.name);
+          // In Wacken standen die drei Poller des Platzes 11 cm vor dem Rasenmäher (gefunden auf dem Bild am 29.12.2026)
+          if (j.name === 'bollards3') assert(Math.max(h - vorn, hinten - v) > 3, 'Poller verstellen den Blick: ' + [h - vorn, hinten - v]);
         }
         for (const fern of [false, true]) {
           const geo = K.street.geo(name, fern);
