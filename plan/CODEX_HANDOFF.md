@@ -83,6 +83,16 @@ Die drei Entwürfe gehören in dieser Reihenfolge zusammen. Die Gassen ändern d
 - Die ergänzten Fenster ergaben vor der Kamerakorrektur 483 Fehler in Chicago und 192 in den übrigen Szenen. Für das Hochformat projizieren beide Prüfstände beim Sprechen die Augen des 3D-Modells ins Bild. Die 43 und 582 Verstöße sind behoben. Sichtkontrolle in Chromium mit Rechnung und Gebotsmeldung.
 - [Offen im Querformat](https://github.com/Origamihase/racer/issues/576#issuecomment-8163901894) bleiben enge Preiszeilen und Meldungen vor der Szene auf sehr kleinen Bildschirmen. Die Anzeige selbst bleibt unverändert.
 
+## Lauf 57 · Drei Turmumrisse (#548)
+
+Die Fotos und die Blickrichtungen stehen in [ORTE.md](ORTE.md). Verglichen wurden das Neue Rathaus
+vom Maschteich, der Magdeburger Dom vom Domplatz und der Westturm des Mainzer Doms.
+`wandflaechen-test` misst den Übergang von der großen Kuppel zur Laterne und ihre beiden Breiten,
+den Querschnitt der Glockengeschosse sowie Form und Farbe des Westturms. Jede Prüfung sprach am alten Modell an.
+Die flachere Kupferkuppel braucht auch im Fernmodell genug zusammenhängende Dachfläche für den Schnee.
+Deshalb beim Ändern der Rundung zusätzlich `steine-test` und für die Sicht von der Straße
+`node tools/wahrzeichenblick-test.mjs Hannover,Magdeburg,Mainz` ausführen.
+
 ## Lauf 51 · Ansagen, Verkehr und Seesen
 
 [Aufteilung und Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8148723447) · [Grenzen für Studio und Anzeige](https://github.com/Origamihase/racer/issues/541#issuecomment-8143130902)

@@ -163,6 +163,11 @@ for (const fern of [false, true]) {
     assert.ok(tiefe(42, 51) < tiefe(42, 58) && tiefe(42, 61) < 25, form + ' Dach und Laterne am Südturm ' + s);
     assert.ok(tiefe(55.5, 33) < 22 && tiefe(55.5, 41) > 40, form + ' Giebel neben dem Turm ' + s);
   }
+  // Vom Maschteich endet die große Kupferfläche schon unter der
+  // zweigeschossigen Laterne. Die hat unten einen breiteren Umgang.
+  const kuppel = (x, y) => strahl(t, [x * 0.72, y * 0.72, 0], [0, 0, -1]) / 0.72;
+  assert.ok(kuppel(7, 64) < 53 && kuppel(6, 74) === Infinity, form + ' Höhe der großen Kuppel');
+  assert.ok(kuppel(3.6, 74) < 53 && kuppel(3.6, 83) === Infinity && kuppel(2, 83) < 53, form + ' Abstufung der Laterne');
   // Die Hauptachse liegt bei -53 m, das Gebäude ist im Baukasten auf 72 % verkleinert.
   const mitte = gesetzt(t, { z: 53 * 0.72 });
   for (const [seite, ry] of [['Teich', 0], ['Nord', Math.PI], ['West', -Math.PI / 2], ['Ost', Math.PI / 2]]) {
@@ -389,6 +394,11 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
       // Ein 17 cm hoher Spalt zwischen Gesims und Achteck lässt sich in
       // der Gesamtansicht übersehen. Entlang der Turmmitte die Wand abtasten.
       const stein = t.filter((v) => !v.g && v.n[2] > 0.7 && v.p.some(([x, y]) => s * x > 4 && y >= 47));
+      // Das Glockengeschoss bleibt bis dicht unter der Spitze fast so breit wie der Schaft.
+      for (const y of [74, 83]) {
+        const d = strahl(stein, [s * 11 * 0.85, y * 0.85, 1], [0, 0, -1]);
+        assert.ok(d < 1.8, bau + ' Achteck zu schmal oder Helm zu lang auf Höhe ' + y);
+      }
       for (let i = 0; i < 250; i++) {
         const y = (5605 + i * 10) / 100;
         const abstand = strahl(stein, [s * 11 * 0.85, y * 0.85, 1], [0, 0, -1]);
@@ -414,6 +424,14 @@ for (const [name, material, mindestens, nah, weit, budget] of bauten) for (const
     }
   }
   if (name === 'mainzerDom') {
+    // Vom Leichhof aus sieht man schon über dem Querhaus die abgeschrägten
+    // Ecken. Auch die beiden Geschosse unter der Spitze bestehen aus Sandstein.
+    const west = (x, y) => strahl(t, [(x - 40) * 0.8, y * 0.8, 0], [0, 0, -1]) / 0.8;
+    assert.ok(west(-7, 43) > west(0, 43) + 2, bau + ' Westturm unten viereckig');
+    const helm = t.filter((v) => !v.g && v.p.every(([x, y]) => Math.abs(x + 32) < 9 && y >= 46.4) && v.c[0] > v.c[2] * 1.5);
+    for (const y of [61, 68]) {
+      assert.ok(strahl(helm, [-32, y * 0.8, 0], [0, 0, -1]) < 20.4, bau + ' steinerner Helm auf Höhe ' + y);
+    }
     // Der achteckige Ostturm steht über den Rand des Querhauses hinaus.
     // Knapp neben der Traufe von unten auf die beiden überstehenden Ecken.
     for (const z of [-29, -22]) {
