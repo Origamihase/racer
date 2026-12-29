@@ -298,7 +298,7 @@ export function spieler([typ, keim]) {
     }
     const ort = T?.section?.kind === 'stadt' ? T.section : null;
     if (ort && ort !== hier) {
-      S.buch.push([Math.round(S.t), 'Ort', `${M.orte[ort.place]?.name}${ort.place === T.target ? ' (Ziel)' : ''}, Akku ${p.battery.toFixed(0)} %, Kasse ${rund(g.money)} €`]);
+      S.buch.push([Math.round(S.t), 'Ort', `${M.orte[ort.place]?.name}${ort.place === T.target ? ' (Ziel)' : ''}, Akku ${p.battery.toFixed(0)} %, Kasse ${rund(g.money || 0)} €`]);
       zaehle('Orte');
     }
     if (ort) hier = ort;
