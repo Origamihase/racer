@@ -50,6 +50,8 @@ for (const [ort, { name, satz }] of orte) {
           if (j === it || j.fp.h < 0.15) continue;
           const [l, r, h, v] = aabb(j.fp);
           assert(l >= rechts || r <= links || h >= vorn || v <= hinten, 'stößt an ' + j.name);
+          // In Wacken standen die drei Poller des Platzes 11 cm vor dem Rasenmäher (gefunden auf dem Bild am 29.12.2026)
+          if (j.name === 'bollards3') assert(Math.max(h - vorn, hinten - v) > 3, 'Poller verstellen den Blick: ' + [h - vorn, hinten - v]);
         }
         for (const fern of [false, true]) {
           const geo = K.street.geo(name, fern);
@@ -118,7 +120,7 @@ for (const datei of readdirSync(kit).filter((d) => d.startsWith('ortsstuecke')))
     const texte = [...stueck.matchAll(/(?:pinselzahl|ziffern)\(\w+, '([^']+)'/g)].map((m) => m[1]);
     if (!texte.some((t) => /\d/.test(t))) continue;
     zahlen++;
-    if (!texte.some((t) => /[€$:]|zł|ct|km|^[gs]$/.test(t)) && !OHNE_EINHEIT[name] && !VON_HAND[name]) fehler.push(name + ': Zahl ohne Einheit: ' + texte.join(' '));
+    if (!texte.some((t) => /[€$:%]|zł|ct|[kc]m| s$|^[gs]$/.test(t)) && !OHNE_EINHEIT[name] && !VON_HAND[name]) fehler.push(name + ': Zahl ohne Einheit: ' + texte.join(' '));
   }
 }
 assert(zahlen >= 12, 'Zahlen an den Stücken: ' + zahlen);
