@@ -969,7 +969,9 @@ for (const [key, E] of NEUE) {
       const seit = g.t - (erzaehlt ? R.seit : R.phaseT);
       const schluessel = `${R.phase}${R.i}.${R.k}`;
       // je Schritt zweimal hinsehen: gleich am Anfang und kurz bevor der nächste kommt (nach 1,5 s)
-      const wann = schluessel !== vorher ? 0 : geschaut < 1 && seit > 0.4 ? 1 : geschaut < 2 && seit > 1.5 ? 2 : 0;
+      // (bei der Wahl dreimal: Dort bewegt er den Kopf, und knapp vor dem letzten Blick stand er im Bällebad am höchsten)
+      const zeiten = R.phase === 'wahl' ? [0.4, 1.38, 1.5] : [0.4, 1.5];
+      const wann = schluessel === vorher && seit > zeiten[geschaut] ? geschaut + 1 : 0;
       if (schluessel !== vorher) [vorher, geschaut] = [schluessel, 0];
       if (!wann || !(erzaehlt || R.phase === 'wahl')) {
         Object.assign(window, { innerWidth: 1920, innerHeight: 1080 });
@@ -1016,7 +1018,7 @@ for (const [key, E] of NEUE) {
         if (R.phase === 'wahl') zeigt('adam', kopf('adam'), F.bottom - F.top < 60 ? 4 : 8);
         if (R.phase === 'wahl' || s?.w === 'adam') ok(gesicht(kopfAdam), `${was}: Mini Adams Gesicht ist verdeckt`);
         const ding = dinge[s?.tut ?? R.phase];
-        if (ding && wann === 2) {
+        if (ding && wann === zeiten.length) {
           const o = ding();
           ok(o?.visible, `${was}: ${o?.name ?? 'Das Ding'} fehlt`);
           if (o) zeigt(o.name, new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()), 4);

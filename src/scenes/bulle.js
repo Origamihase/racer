@@ -59,7 +59,7 @@ export const BULLE_SHOTS = {
   wartet: {
     pos: [-1.0, 1.55, 2.3], look: [-0.62, 1.34, -0.35], fov: 40, quer: 40, tafel: true, hin: [0.04, 0, -0.1], hoch: { look: [-0.62, 1.54, -0.35] },
     // Bleibt neben der Tafel nur ein niedriger Streifen (631 × 362), schaut sie höher, sonst säße er halb unter dem Chat
-    imQuerformat: (F) => F.left === 0 && F.bottom - F.top >= 120 && F.bottom - F.top < 180 && { look: [-0.62, 1.54, -0.35] },
+    imQuerformat: (F) => F.left === 0 && F.bottom - F.top >= 48 && F.bottom - F.top < 180 && { look: [-0.62, 1.56, -0.35] },
   },
   liegt: { pos: [-1.1, 1.35, 2.85], look: [-0.86, 0.62, 0.4], fov: 44, quer: 42, hin: [0.05, -0.03, -0.12] },
   hand: { pos: [-1.25, 1.35, 2.75], look: [-0.78, 0.98, 0.3], fov: 42, quer: 42, hin: [0.05, 0, -0.12] },
