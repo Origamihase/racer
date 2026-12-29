@@ -14,6 +14,7 @@ import { waehle } from './gegend.js';
 import { wiesenTon } from './bodenfarbe.js';
 import { GARTENFARBEN } from '../kit/palette.js';
 import { stil } from '../kit/stil.js';
+import { hofPlanRaten, monatVon } from './umland-hof.js';
 
 const KEY = 'sauerland';
 /** Die Felder und Wälder: der Wurf, der aus dem Korb am schönsten aussah. */
@@ -212,18 +213,19 @@ export function linie(pts, schritt = 5) {
 const drehZu = (fx, fu) => Math.atan2(-fu, -fx);
 
 /**
- * Der ganze Plan. belegt: Grundrisse [x, u, Radius] der Häuser und Bäume, die der Ort selbst schon hat. Ergebnis: { schlaege: [{ …, art, muster,
+ * Der ganze Plan. belegt: Grundrisse [x, u, Radius] der Häuser und Bäume, die der Ort selbst schon hat, ort: alle seine Stücke (layout.js
+ * items) für ihre Rückseiten und Gärten (umland-hof.js), schnee: wie viel dort liegt, 0 … 1. Ergebnis: { hof, schlaege: [{ …, art, muster,
  * rgb, netz, … }], linien: [{ L, breit, rgb }], dinge: [[Form (forest.js PROP), x, u, y, breit, hoch, tief, Drehung, Farbe]], wald: ebenso, bauten: [Grundriss] }.
  */
-export function umlandPlan(kalender = null, belegt = []) {
-  const gen = umlandPlanRaten(kalender, belegt);
+export function umlandPlan(kalender = null, belegt = [], ort = [], schnee = 0) {
+  const gen = umlandPlanRaten(kalender, belegt, ort, schnee);
   for (;;) {
     const r = gen.next();
     if (r.done) return r.value;
   }
 }
 /** Dasselbe in Teilen, damit beim Fahren nichts stockt (raten.js). */
-export function* umlandPlanRaten(kalender = null, belegt = []) {
+export function* umlandPlanRaten(kalender = null, belegt = [], ort = [], schnee = 0) {
   // (Häuser, Gärten und Felder würfeln jedes für sich: Ein Haus mehr an der Hauptstraße verschiebt so keinen Wald)
   let rnd = mulberry32(9092023); // (der Tag der Montgolfiade)
   const g = waldAmTag(kalender, KEY, LAGE);
@@ -333,13 +335,19 @@ export function* umlandPlanRaten(kalender = null, belegt = []) {
       }
     }
   }
+  yield;
+  // Die Häuser, die der Ort schon hatte: Fenster an ihren Seiten, Gärten, der Gartenweg
+  const hof = yield* hofPlanRaten(ort, { bauten, linien, monat: monatVon(kalender), schnee });
+  linien.push(...hof.linien);
+  for (const [was, x, u, lang, dreh, farbe] of hof.zaun) dinge.push([was, x, u, hoehe(x, u), lang / ZAUNSTUECK[was], was === 'hecke' ? 1.1 : 1, 1, dreh - Math.PI / 2, farbe ?? LAUB[Math.round(x) % 3]]);
+  yield;
   const frei = (x, u, r) => bauten.every((o) => {
     const l = Math.hypot(o.a[0], o.a[1]);
     const m = Math.hypot(o.b[0], o.b[1]);
     const a = Math.abs(((x - o.d) * o.a[0] + (u - o.s) * o.a[1]) / l) - l;
     const b = Math.abs(((x - o.d) * o.b[0] + (u - o.s) * o.b[1]) / m) - m;
     return Math.hypot(Math.max(0, a), Math.max(0, b)) > r;
-  }) && belegt.every(([bx, bu, br]) => Math.hypot(x - bx, u - bu) > br * 0.75 + r) && beete.every(([bx, bu]) => Math.hypot(x - bx, u - bu) > 3 + r * 0.4) && zurStrasse(x, u) > r * 0.5;
+  }) && belegt.every(([bx, bu, br]) => Math.hypot(x - bx, u - bu) > br * 0.75 + r) && beete.every(([bx, bu]) => Math.hypot(x - bx, u - bu) > 3 + r * 0.4) && hof.sperr.every(([bx, bu, br]) => Math.hypot(x - bx, u - bu) > br + r * 0.7) && zurStrasse(x, u) > r * 0.5;
   for (const [i, [[x0, u0], [x1, u1], was]] of zaeune.entries()) {
     if (i % 24 === 0) yield;
     const l = Math.hypot(x1 - x0, u1 - u0);
@@ -437,5 +445,5 @@ export function* umlandPlanRaten(kalender = null, belegt = []) {
   }
   // (hinter dem Korb, wo das Land aufhört, steht nichts daneben in der Luft; sein Rand schwankt dort wie die Grenzen der Felder, lage)
   const hatBoden = (x, u) => u > LAND.u0 + 3 + 15 * weich((Math.abs(x) - 80) / 90);
-  return { schlaege: felder, linien, dinge: dinge.filter(([, x, u]) => hatBoden(x, u)), wald, bauten: bauten.filter(({ d, s }) => hatBoden(d, s)) };
+  return { hof, schlaege: felder, linien, dinge: dinge.filter(([, x, u]) => hatBoden(x, u)), wald, bauten: bauten.filter(({ d, s }) => hatBoden(d, s)) };
 }
