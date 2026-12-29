@@ -22,7 +22,22 @@ import { bethesdaTerrace, monolithOslo } from './ortsbild-terrassen.js';
 import { burghofPrag, stadttorValletta } from './ortsbild-mauern.js';
 import { ferryBuilding, nationalGallery, rathausBerlin } from './ortsbild-metropolen.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
+import { castelloMailand, domSalzburg, rathausAachen } from './ortsbild-altstaedte.js';
+import { landmark } from './wahrzeichen-liste.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
+
+/** Ein Motiv, das nicht am Brunnen steht: Es ragt links hinter den Häusern auf, mit einer Lücke davor, durch die man es von der Straße sieht. */
+function dahinter(key, title, ...teile) {
+  const summe = teile.reduce((n, t) => n + t.w, 0);
+  landmark('hinten-' + key, { places: [key], slot: 'skyline', title, strahler: 0 }, b => {
+    let x = -summe / 2;
+    for (const [i, t] of teile.entries()) {
+      b.at(x + t.w / 2, 0, i % 2 ? -0.04 : 0, 0, () => t.bau(b));
+      x += t.w;
+    }
+    return { w: summe, d: Math.max(...teile.map(t => t.d)), h: Math.max(...teile.map(t => t.h)) };
+  });
+}
 
 const { chalk: weiss, stone: stein, granite: grau, darkMetal: schiefer, patina: kupfer, brick: ziegel,
   timber: holz, rust: rot, steel: stahl, glass: glas, marine: blau, gold, petrol, wall, roof } = PAL;
@@ -53,7 +68,8 @@ const linde = h => baum('linde', h);
 const kirsch = h => baum('kirsch', h);
 
 export function ortsbilder() {
-  platz('Aachen', 'Dom mit Oktogon, Chorhalle und Westturm', kirche(12, 21, grau), kuppel(16, 29, stein, schiefer), spitz(8, 41, grau));
+  platz('Aachen', 'Rathaus mit Marktturm und Granusturm', rathausAachen);
+  dahinter('Aachen', 'Dom mit Oktogon, Chorhalle und Westturm', kirche(12, 21, grau), kuppel(16, 29, stein, schiefer), spitz(8, 41, grau));
   platz('Adeje', 'Weiße Terrassen an der Costa Adeje', palme(16), hotel(13, 11, weiss, ton), hotel(11, 18), palme(13));
   platz('Ahlen', 'Zechenkolonie Neustadt', klinker(giebel(9, 8, rot)), linde(13), giebel(9, 8, ziegel, schiefer), klinker(giebel(8, 8, rot)));
   platz('Aldenhoven', 'Alter Turm aus Backstein', giebel(9, 7), klinker(rund(9, 16, ziegel, holz)), linde(11));
@@ -263,7 +279,8 @@ export function ortsbilder() {
   platz('Lörrach', 'Ruine Rötteln', bruchstein(turm('wehr', 6, 14, grau)), bruchstein(boegen(2, 13, 8, stein)), bruchstein(turm('wehr', 8, 23, stein)));
   platz('Lügde', 'Osterrad vor der Fachwerkzeile', rad('holz', 4, holz), fach(9, 10, weiss, rot), fach(9, 8, gelb, rot));
   platz('Lüneburg', 'Alter Kran am Stintmarkt', kran, stufen(9, 12, ziegel), klinker(stufen(8, 11, rot)));
-  platz('Mailand', 'Marmorspitzen des Doms', duomo);
+  platz('Mailand', 'Castello Sforzesco mit der Torre del Filarete', castelloMailand);
+  dahinter('Mailand', 'Marmorspitzen des Doms', duomo);
   platz('Malente', 'Holzbergturm neben einem Herrenhaus', land(16, 8, weiss, schiefer), linde(13), holzbergturm);
   platz('Malmö', 'Turning Torso am Öresund', torso);
   platz('Marburg', 'Elisabethkirche', spitz(8, 37, stein), kirche(12, 17, sand), spitz(8, 37, stein));
@@ -337,7 +354,7 @@ export function ortsbilder() {
   platz('Rüdersdorf bei Berlin', 'Schachtofenbatterie im Museumspark', schlot(21), schlot(21), schlot(21), schlot(21), boegen(3, 14, 7, ziegel));
   platz('Rüdesheim', 'Fachwerk in der Drosselgasse', fach(7, 11, sand), fach(8, 13, weiss, ton), fach(7, 10, gelb, holz), fach(8, 12, rosa));
   platz('Saarbrücken', 'Ludwigskirche', palais(13, 13, stein), turm('haube', 8, 24, sand, schiefer), palais(13, 13, stein));
-  platz('Salzburg', 'Dom mit grünen Turmhelmen', zwiebel(7, 28, weiss), palais(16, 16, weiss, kupfer), zwiebel(7, 28, weiss));
+  platz('Salzburg', 'Dom vom Residenzplatz', domSalzburg);
   platz('San Francisco', 'Ferry Building am Embarcadero', ferryBuilding);
   platz('Sankt Tönis', 'Altes Rathaus und Backsteinkirche', klinker(spitz(6, 27, rot)), palais(16, 11, sand, holz));
   platz('Santa Monica', 'Riesenrad am Pazifikpier', rad('riesenrad', 10, ton), palme(16), segel(12, gelb));

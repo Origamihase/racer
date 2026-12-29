@@ -10,6 +10,10 @@
 //
 // Schlüssel: places[].key (map/data.js), wie in data-orte-chat.js.
 export const BAUWERK_CHAT = {
+  Aachen: [
+    'Warum heißt es Rathaus? Drinnen „haben sie geraten. Deshalb das Rathaus“, hieß es 2018 🏰😂', // bdOKRYb-va4 6:16 bis 6:23
+    'Hässlichste Stadt? Adam 2023: „Dann nehme ich Aachen einfach nur wegen der Klinik dort“ 🏥😅', // MxbZsz6V8Lo 16:16
+  ],
   'Bad Hersfeld': [
     'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
     'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18
@@ -96,6 +100,10 @@ export const BAUWERK_CHAT = {
     'Flagge oben! Kassandra 2018 vor London: „Ich verkleide mich als Queen und lauere euch auf.“ 👑', // lwxJ23KDycI 3:30:52 bis 3:30:57
     'Ein Haus voller Bilder! London 2018, da duckten sich welche, „und jetzt sind sie im Bild“ 🖼️', // u8sHNWmPoNY 48:53 bis 49:01
   ],
+  Mailand: [
+    'Castello Sforzesco! Im Stream ging es 2019 um die Ecktürme, „die etwa 20 Meter hoch sind“ 🏰', // 7Eh9VfC5Y2c 9:42 bis 9:47
+    'Dahinten der Dom! 2019 hieß es: „Ich habe noch Zahlen“. Es wurden 3.500 Skulpturen ⛪📊', // 7Eh9VfC5Y2c 4:52 bis 4:56
+  ],
   Malente: [
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
     'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
@@ -120,6 +128,10 @@ export const BAUWERK_CHAT = {
   Prag: [
     'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
+  ],
+  Salzburg: [
+    'Der Dom ist hinten rund! 2018 hieß es: „in die Richtung, in die der Po vom Dom zeigt“ 🍑⛪', // RaxZ46YXOaU 3:01:52
+    'Zu dunkel? Rat aus dem Chat von 2018: „Nimm die Fernbedienung und mach den Dom an“ 📺⛪', // RaxZ46YXOaU 2:58:13
   ],
   'San Francisco': [
     'Vier Uhren am Turm! 2022 bei der Massage: „die längsten vier Minuten meines Lebens“ 💆⏰', // DveQdqttqB8 11:21
