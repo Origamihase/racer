@@ -49,6 +49,7 @@ export function xxlStart(title) {
   xxl.towns.kalender = title ? kalender(jetzt, wahl) : game.kalender;
   xxl.towns.aussen = title ? aussenTemp(jetzt, 0, xxl.towns.kalender) : game.aussen;
   if (title) xxl.zustandCfg = null;
+  xxl.towns.streamNr = title ? 0 : game.streamNr;
   xxl.towns.uhr = title ? (m.settings?.startzeit ?? START_MINUTEN) : game.clock;
   xxl.towns.kamera = m.camera;
   xxl.reset(startNode(m.startId), startPlace(m.startId));

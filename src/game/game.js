@@ -340,7 +340,8 @@ export class Game {
     this.world.setZustand?.({ salt, aussen: this.aussen, kalender: this.kalender });
     this.memes.reset(this.stammSeed ?? this.streamT);
     this.raidT = -1e9; // wann zuletzt ein Großer raidete (FACTS.raid; wer: grosse.raidVon)
-    this.grosse.reset(save.stats?.runs);
+    this.streamNr = save.stats?.runs || 0; // für den Wechsel der Fundstücke (main/fahrt.js, data-andenken.js)
+    this.grosse.reset(this.streamNr);
     this.kleine.reset();
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
