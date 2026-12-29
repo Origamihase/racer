@@ -140,3 +140,16 @@ export function feldtag(k, gegend) {
   const versatz = (zone === 'kap' ? 182 : 0) - LAGE[zone][0];
   return 1 + (k.nr - 1 + versatz + 365) % 365;
 }
+
+// Tag, an dem im Garten Tulpen, Sommerblumen, Astern und der Winter an der Reihe sind, im mitteleuropäischen Flachland.
+const GARTEN = { fruehling: 60, sommer: 152, herbst: 274, winter: 335 };
+/** Was im Garten der Gegend an der Reihe ist: 'fruehling', 'sommer', 'herbst' oder 'winter'. null: Dort blüht es das ganze
+ * Jahr. Der Frühling verschiebt sich mit dem Austrieb, der Herbst mit der Färbung. */
+export function gartenzeit(k, gegend) {
+  const zone = KLIMA[gegend] ?? 'mitte';
+  if (zone === 'inseln') return null;
+  const [frueh, spaet] = LAGE[zone];
+  const d = 1 + (k.nr - 1 + (zone === 'kap' ? 182 : 0)) % 365;
+  if (d >= GARTEN.winter + spaet || d < GARTEN.fruehling + frueh) return 'winter';
+  return d < GARTEN.sommer + frueh ? 'fruehling' : d < GARTEN.herbst + spaet ? 'sommer' : 'herbst';
+}

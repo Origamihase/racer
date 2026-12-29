@@ -57,7 +57,8 @@ const kapstadt = places.find((p) => p.name === 'Kapstadt');
 for (const wahl of ['herbst', 'winter', 'fruehling']) {
   stelleTag(tag, wahl);
   assert.ok(winterbeet(5, 51), wahl);
-  assert.ok(!winterbeet(6, 51), wahl);
+  assert.equal(winterbeet(6, 51), wahl === 'winter', wahl); // (im Winter selbst blüht so weit nördlich keine Geranie, auch bei 8 °C)
+  assert.ok(!winterbeet(6, 40), wahl);
   assert.equal(winterbeet(5, kapstadt.lat), wahl !== 'winter');
 }
 stelleTag(tag, 'sommer');
@@ -88,20 +89,22 @@ for (const name of ['flowerTub', 'stallFlowers', 'treeObst', 'treeObstWiese', 't
   }
 }
 
-// Nähe und Ferne im gebauten Ort. Auch im Dezember bleibt die Sommerfassung am warmen Ort.
+// Nähe und Ferne im gebauten Ort. Im Dezember bleibt die Sommerfassung nur im warmen Süden (Valletta), in Schwangau auch bei
+// 12 °C nicht.
 const tubKit = kit.kitOf('flowerTub');
 const geo = tubKit.geo;
 const beobachtet = new Set();
-const plan = kit.planTown(places.find((p) => p.key === 'Schwangau'));
+const planVon = (name) => kit.planTown(places.find((p) => p.name === name));
+const [plan, sueden] = ['Schwangau', 'Valletta'].map(planVon);
 tubKit.geo = function (name, fern = false, winter) {
   if (name === 'flowerTub' && winter !== undefined) beobachtet.add([fern, winter].join('/'));
   return geo.call(this, name, fern, winter);
 };
-for (const [monat, grad, kalt] of [[11, -2, true], [11, 12, false], [6, 2, false], [0, 5, true], [2, -2, true], [3, 5, true], [8, 6, false], [10, 0, true]]) {
+for (const [monat, grad, kalt, wo = plan] of [[11, -2, true], [11, 12, true], [11, 12, false, sueden], [6, 2, false], [0, 5, true], [2, -2, true], [3, 5, true], [3, 6, false], [8, 6, false], [10, 0, true]]) {
   stelleTag(+new Date(2027, monat, 10, 12));
   beobachtet.clear();
-  kit.release(kit.buildTown(plan, { grad }));
-  assert.deepEqual([...beobachtet].sort(), ['false/' + kalt, 'true/' + kalt]);
+  kit.release(kit.buildTown(wo, { grad }));
+  assert.deepEqual([...beobachtet].sort(), ['false/' + kalt, 'true/' + kalt], `${wo.place.name}, Monat ${monat + 1}, ${grad} °C`);
 }
 tubKit.geo = geo;
 stelleTag(null);
@@ -119,7 +122,7 @@ F.geo = function (name, fern, winter) {
   if (name.startsWith('Garten:') && winter !== undefined) gaerten.push([g, winter]);
   return g;
 };
-for (const [monat, temperatur, kalt] of [[11, -2, true], [11, 12, false], [6, -2, false], [0, 5, true], [2, -2, true], [3, 5, true], [8, 6, false], [10, 0, true]]) {
+for (const [monat, temperatur, kalt] of [[11, -2, true], [11, 12, true], [6, -2, false], [0, 5, true], [2, -2, true], [3, 5, true], [8, 6, false], [10, 0, true]]) {
   stelleTag(+new Date(2027, monat, 10, 12));
   ort.aussen = temperatur;
   const place = places.find((p) => p.key === 'Aldenhoven').i;

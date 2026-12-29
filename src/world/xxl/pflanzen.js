@@ -13,7 +13,7 @@ import { SACHEN, WIEGT, waldsache } from '../kit/waldsachen.js';
 import { FLURSACHEN, STARR, flursache } from '../kit/flursachen.js';
 import { WEIDESACHEN, weidesache } from '../kit/weidesachen.js';
 import { HERDEN, herde } from '../kit/weidetiere.js';
-import { BAUTEN, dorfbaute } from '../kit/dorfbauten.js';
+import { BAUNAMEN, dorfbaute } from '../kit/dorfbauten.js';
 import { formen } from '../kit/shapes.js';
 import { plueschStoff } from '../kit/citycore.js';
 import { W } from '../../curve.js';
@@ -33,7 +33,8 @@ export const TIERE = Object.keys(HERDEN);
 /** Was auf Äckern, Wiesen und Weiden steht und kein Baum ist. */
 export const FLUR = new Set([...FLURSACHEN, ...WEIDESACHEN, ...TIERE]);
 /** Häuser, Scheunen und Kirchen der Dörfer (dorf.js); ihr Stoff ist kit/dorfstoff.js. */
-export const DORF = Object.keys(BAUTEN);
+export const DORF = BAUNAMEN;
+const GEBAUT = new Set(DORF);
 /** Alle Namen, die pflanzGeo kennt. */
 export const WALD = [...ALTE, 'fern', ...JAHRESFORMEN, ...ARTEN, ...SACHEN, ...FLUR, ...DORF];
 /**
@@ -100,7 +101,7 @@ export function pflanzGeo(name) {
       if (FLURSACHEN.includes(name)) return STARR.has(name) ? flursache(name) : windGeo(flursache(name));
       if (WEIDESACHEN.includes(name)) return weidesache(name);
       if (HERDEN[name]) return herde(name);
-      if (BAUTEN[name]) return dorfbaute(name);
+      if (GEBAUT.has(name)) return dorfbaute(name);
       return WIEGT.has(name) ? windGeo(waldsache(name)) : waldsache(name);
     });
     g.computeBoundingSphere();

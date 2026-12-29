@@ -28,6 +28,7 @@ import { WIESEN, wiesenplan } from './xxl/weide.js';
 import { feldFlaechen } from './xxl/feldbau.js';
 import { BESTAENDE, auswahl, dahinter, garten, pflanze, straeucher } from './xxl/bestand.js';
 import { winterbeet } from './kit/winterblumen.js';
+import { gartenjahr } from './xxl/gartenjahr.js';
 import { luft as temperatur } from './jahreszeit.js';
 import { GEGENDEN, waehle } from './xxl/gegend.js';
 import { DORF, FLUR, NAHER_SCHATTEN, OHNE_SCHATTEN, PFLANZEN, TIERE, grundform, luft, pflanzGeo, schwer, tierStoff, wechsel } from './xxl/pflanzen.js';
@@ -827,7 +828,8 @@ export class Scenery {
     const s0 = k * SEG;
     const mitte = s0 + SEG / 2;
     const { key, form, kirchen } = this.dorfBei(k, side);
-    const { gegend: g } = this.umgebung(mitte, side);
+    const { gegend: g, key: wo, ort } = this.umgebung(mitte, side);
+    const jahr = gartenjahr(ort ? this.kalender : null, { key: wo, ...ort });
     const rand = (j) => (this.dorfAuf(j, side) ? ABSTAND / 2 : TREE_ROOM);
     // Damm und Wege einer Überführung: Häuser mit Vorgärten zu den Wegen, Bäume nur daneben
     const belegt = [];
@@ -844,7 +846,7 @@ export class Scenery {
       kirche: kirchen ? kirchen.find((s) => s >= s0 && s < s0 + SEG) ?? null : mitte,
       // (auf fremdem Gebiet, etwa einer Rampe, steht auch keine Ecke; die Front, im Modell +z, zeigt bei dreh = 0 zur Straße)
       put: (name, o, dreh, farbe) => !(this.keepOut && eckpunkte(o).some(([d, s]) => this.keepOut(side * d, s)))
-        && put(name, side * o.d, 0, -o.s, 1, side < 0 ? Math.PI / 2 - dreh : dreh - Math.PI / 2, farbe),
+        && put(jahr.form(name), side * o.d, 0, -o.s, 1, side < 0 ? Math.PI / 2 - dreh : dreh - Math.PI / 2, farbe),
       baum: (d, s, m, art) => setze(g, art === 'strauch' ? straeucher(g) : art ? { [art]: 1 } : garten(g), side * d, -s, m * 0.9, m * 1.1),
     });
   }

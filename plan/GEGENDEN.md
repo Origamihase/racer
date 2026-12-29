@@ -410,6 +410,22 @@ Deshalb kamen zuerst Fotos und Artikel aus rund 45 Gegenden an die Reihe und dan
 - `src/world/kit/dorfhaeuser.js`, `dorfhaeuser-sued.js`, `dorfhaeuser-fern.js`: 110 Häuser und Scheunen, `dorfkirchen.js`: 31 Kirchen,
   `dorfgarten.js`: Zäune und was sonst vor dem Haus steht. `dorfbau.js` hat die Bauteile dafür, `dorfstoff.js` den Stoff mit den
   Fenstern, von denen nachts drei von sieben leuchten.
+- `src/world/xxl/gartenjahr.js`: was in den Beeten und an den Lauben zur Jahreszeit blüht. Häuser, Zäune und Beete stehen das
+  ganze Jahr am selben Platz, es wechseln nur Pflanzen und Farben:
+  - Frühling: Tulpen (Anfang April bis Ende Mai, [Garten-Tulpe](https://de.wikipedia.org/wiki/Garten-Tulpe)) und Narzissen (März
+    und April, [Gelbe Narzisse](https://de.wikipedia.org/wiki/Gelbe_Narzisse)), in Japan und den Südstaaten Azaleen.
+  - Sommer: die Blumen der Gegend aus `vorgarten.js`, etwa Rosen, Hortensien und Lavendel (Juni bis August,
+    [Echter Lavendel](https://de.wikipedia.org/wiki/Echter_Lavendel)) oder Oleander (Mitte Juni bis September,
+    [Oleander](https://de.wikipedia.org/wiki/Oleander)).
+  - Herbst: Astern (August bis November, [Raublatt-Aster](https://de.wikipedia.org/wiki/Raublatt-Aster)).
+  - Winter an einem kalten Ort (bis 5 °C, nördlich von 45° von Dezember bis Februar immer): Christrosen (Hauptblüte Februar bis
+    April, bei wenig Schnee ab November, [Schneerose](https://de.wikipedia.org/wiki/Schneerose)), Immergrünes und die braunen Blütenbälle der
+    Hortensien, die man bis zum Frühjahr stehen lässt
+    ([Öko-Test](https://www.oekotest.de/freizeit-technik/verbluehte-hortensien-warum-der-schnitt-im-herbst-oft-ein-fehler-ist_14896_1.html)).
+  - Winter im milden Süden: Alpenveilchen (vom frühen Winter bis zum Frühling, heimisch rund ums östliche Mittelmeer,
+    [Cyclamen persicum](https://plants.ces.ncsu.edu/plants/cyclamen-persicum)), in Mexiko der Weihnachtsstern
+    (dort heimisch, November bis Februar, [Weihnachtsstern](https://de.wikipedia.org/wiki/Weihnachtsstern_(Pflanze))).
+  - Kanaren, Karibik und Florida blühen das ganze Jahr. Die Tage der Übergänge und die Mischung der Farben sind für das Spiel gewählt.
 - **Welche Häuser in einer Gegend stehen, folgt Artikeln und Fotos. Wie oft jedes vorkommt, ist geschätzt, Maße und Farben sind für
   das Spiel gewählt.** Kein Haus steht am Platz eines bestimmten echten Hauses.
 
