@@ -3787,7 +3787,7 @@ export const CHAT_MEHR = {
     'Erst Air-Horn, jetzt Wololo 📯',
     '„Die waren das halt.“ 😇',
     '„Der klingt geil“ 🎺',
-    'Der Orden der heiligen Zitronenrolle segnet Bruder Adam mit Kuchen 🍋🙏',
+    'Kuchen vom Orden der Zitronenrolle 🍋',
     'Der ganze Chat auf Pilgerreise 🧙',
     '„Sei einfach nur gesegnet“ 🙏',
     '„Sektenbegrüßungsverfahren“ läuft 😂',

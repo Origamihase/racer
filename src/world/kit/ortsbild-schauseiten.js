@@ -433,7 +433,7 @@ export const museumJerewan = quader(bauwerk(42, 16.6, 20.4, b => {
           if (!lod) F.extrude(bogenrand(1.55, 4.88, 0.2, n), -0.02, 0.06, rand, { caps: 'f' });
         });
       }
-      for (const x of [x0 + (s > 0 ? 0.3 : 0), ...[11.48, 14.33, 17.18].map(v => s * v), x1 - (s > 0 ? 0 : 0.3)]) {
+      for (const x of [x0 + (s > 0 ? 0.3 : 0.45), ...[11.48, 14.33, 17.18].map(v => s * v), x1 - (s > 0 ? 0.45 : 0.3)]) {
         F.box(x, boden, 0.06, 0.75, 0.95, 0.24, basalt, { skip: 'kb' });
         F.box(x, boden + 0.95, 0.05, 0.62, 3, 0.14, tuff, { skip: 'k' });
         F.box(x, boden + 3.95, 0.08, 0.86, 0.22, 0.24, hell, { skip: 'k' });

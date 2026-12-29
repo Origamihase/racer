@@ -77,7 +77,7 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
     const rand = [[2.42, 0], [1.72, 1.2], [1.05, 2.45], [0.45, 3.6], [0, 4.6]];
     const giebel = (f, u = traufe) => [...rand.map(([x, y]) => [x * f, u + y * f]), ...rand.slice(0, -1).map(([x, y]) => [-x * f, u + y * f]).reverse()];
     rundum(b, 4, bt / 2 - 0.08, () => {
-      F.extrude(giebel(1), -bt / 2, 0.02, kupfer, { caps: 'f' });
+      b.dach(() => F.extrude(giebel(1), -bt / 2, 0.02, kupfer, { caps: 'f' }));
       F.extrude(giebel(0.9, traufe + 0.03), 0, 0.09, turm, { caps: 'f' });
       masswerk(b, 0, 14.5, 1.15, 2.75, 2, hell, 0.14);
       b.at(0, 0, 0.09, 0, () => ringUhr(b, 0, traufe + 0.85, 1.5, turm));
@@ -85,7 +85,7 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
       if (!lod) for (const y of [5.4, 11.2]) loch(b, 0, y, 0.24, 1);
     });
     for (const x of [-1.9, 1.9]) for (const z of [-1.9, 1.9]) {
-      F.frust(x, traufe - 0.1, z, 1.1, 1.1, 0.5, 0.5, 4.75, kupfer, { skip: 'b' });
+      b.dach(() => F.frust(x, traufe - 0.1, z, 1.1, 1.1, 0.5, 0.5, 4.75, kupfer, { skip: 'b' }));
       G.box(x, traufe + 4.6, z, 0.07, 1, 0.07, P.gold);
       G.ball(x, traufe + 5.6, z, 0.15, P.gold, { ws: 6, hs: 4 });
       // die kleinen Drachen aus Kupfer an den Ecken, durch die früher das Regenwasser lief
