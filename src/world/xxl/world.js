@@ -237,8 +237,8 @@ export class XxlWorld {
     this.s = s;
     const ev = T.update(s, x, Number.isFinite(speed) ? speed : 0);
     this.events = ev;
-    this.raten.takt();
     if (T.version !== this.version || s >= this.nextSync || ev.length) this.sync();
+    else this.raten.takt();
     T.shearsInto(this.shear);
     for (let i = 0; i < ev.length; i++) this.emit(ev[i]);
     const rest = this.arrival.update(T, ev, speed, time);
@@ -373,7 +373,7 @@ export class XxlWorld {
     }
     const lo = s - XXL_BEHIND;
     const hi = s + AHEAD;
-    this.baueVoraus(hi + VORAUS);
+    let strassenzeit = 0;
     // Welche Pflanzen eines Stücks sind gerade zu sehen? Sie dürfen im nächsten Bild nicht fehlen, wohin sie dieser Abgleich
     // auch stellt (forest.js fill)
     for (const p of this.pieces.values()) p.da = this.frames.get(p.frame)?.props?.zuSehen(this.raten.netze);
@@ -395,7 +395,9 @@ export class XxlWorld {
         drawnSecs.add(sec);
         const p = this.pieces.get(key);
         if (!p) {
+          const anfang = performance.now();
           const q = this.buildPiece(key, path, sec, prev, next, ch, forest);
+          strassenzeit += performance.now() - anfang;
           this.pieces.set(key, q);
           neue.push(q);
         } else {
@@ -407,6 +409,9 @@ export class XxlWorld {
       },
       (path, drawn) => signGroups.push([path.sections, drawn]),
     );
+    // Erst jetzt steht fest, wie viel Zeit für die Ferne bleibt. Auch baueVoraus kann über neu sofort loslegen.
+    this.raten.takt(strassenzeit);
+    this.baueVoraus(hi + VORAUS);
     const alte = [];
     for (const [key, p] of this.pieces) {
       if (want.has(key)) continue;
