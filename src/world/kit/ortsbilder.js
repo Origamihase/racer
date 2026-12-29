@@ -15,7 +15,7 @@ import {
 import { domGreifswald, domLampertheim, domSpeyer, lutherBirx, nikolaiDassow, petriBuxtehude } from './ortsbild-kirchen.js';
 import { frauenkircheNuernberg, gewandhausLeipzig, rathausMuenchen } from './ortsbild-grossstadt.js';
 import { fraumuensterZuerich, kolonnadenVatikan, schlossturmDuesseldorf } from './ortsbild-plaetze.js';
-import { rathausHelsinki } from './ortsbild-fronten.js';
+import { kulturhusetStockholm, rathausHelsinki } from './ortsbild-fronten.js';
 import { elisabethenkircheBasel } from './ortsbild-gotik.js';
 import { kornhausFreiburg, rathausDarmstadt, rathausHersfeld } from './ortsbild-giebel.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
@@ -356,6 +356,7 @@ export function ortsbilder() {
   platz('St. Goarshausen', 'Burg Katz mit rundem Bergfried', bruchstein(rund(5, 17.4)), bruchstein(giebel(12, 14, stein, schiefer)), bruchstein(zinnen(9, 25, grau)));
   platz('St. Wendel', 'Wendalinusbasilika', turm('haube', 10, 31, sand, schiefer), kirche(17, 15, stein), land(11, 10, gelb, schiefer));
   platz('Stade', 'Schwedenspeicher am Hafen', haus('speicher', 16, 13, ziegel, rot), segel(15, sand));
+  platz('Stockholm', 'Kulturhuset am Sergels torg', kulturhusetStockholm);
   platz('Staufen im Breisgau', 'Weißer Rathausgiebel', land(11, 9, gelb), stufen(12, 12, weiss), spitz(5, 21, weiss, grau));
   platz('Stavanger', 'Sverd i fjell, drei Schwerter im Fels, und Holzhäuser', giebel(8, 7, weiss, schiefer), giebel(8, 8, rosa, grau), schwerterImFels);
   platz('Stor-Elvdal', 'Waldhöfe im Østerdalen', tanne(19), giebel(10, 7, rot, schiefer), tanne(14), tanne(17));
