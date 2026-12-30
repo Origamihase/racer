@@ -1322,9 +1322,8 @@ class Part {
    * auch nicht das Aufhellen nach unten (die dunklen Unterseiten der Polster sind gewollt). Organisch (weich); eine
    * Geometrie kann in userData.form selbst mitbringen, was sie ist (Nadeln: kit/baeume.js).
    */
-  geometrie(g) {
+  geometrie(g, form = g.userData.form ?? true) {
     const B = this.bau;
-    const form = g.userData.form ?? true;
     const e = B.m.elements;
     const q = B.nm.elements;
     const P = g.attributes.position.array;
@@ -1628,7 +1627,7 @@ class Part {
    * hs oben), im Kreis nach rechts. Die Normalen folgen der Form, zum Anteil o.kugel denen der Kugel um o.mitte: So
    * liest sich ein Haufen Laub als eine weiche Masse. Organisch.
    */
-  netz(ws, hs, f, col, { mitte, kugel = 0.5, k = 1 }) {
+  netz(ws, hs, f, col, { mitte, kugel = 0.5, k = 1, form = true }) {
     const P = [];
     const K = [];
     for (let j = 0; j <= hs; j++) {
@@ -1662,7 +1661,7 @@ class Part {
       const gl = laenge(...g) || 1;
       for (let s = 0; s < 3; s++) N[i + s] = (N[i + s] / n) * (1 - kugel) + (g[s] / gl) * kugel;
     }
-    this.bau.organisch(() => this._tris(P, N, idx, col, { umlauf: true, laub: true, k }, K), true);
+    this.bau.organisch(() => this._tris(P, N, idx, col, { umlauf: true, laub: true, k }, K), form);
     return this;
   }
 
@@ -1729,7 +1728,7 @@ class Part {
         const cl = Math.cos(lat);
         const sl = Math.sin(lat);
         return [x + Math.sin(a) * cl * rr * sx, y + sl * rr * sy, z + Math.cos(a) * cl * rr * sz, (0.62 + 0.46 * (sl * 0.5 + 0.5)) * (0.82 + 0.34 * v)];
-      }, col, { mitte: o.mitte ?? [x, y, z], kugel: 0.45, k: o.k });
+      }, col, { mitte: o.mitte ?? [x, y, z], kugel: 0.45, k: o.k, form: o.form });
     }
     const hs = o.hs ?? 6;
     const [l0, l1] = o.lat ?? [-Math.PI / 2, Math.PI / 2];

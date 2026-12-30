@@ -46,6 +46,7 @@ export function landmark(name, meta, make) {
   const steine = Object.entries({ backstein: BACKSTEIN, bruchstein: BRUCHSTEIN + gross, quader: QUADER + gross }).flatMap(([wort, art]) => (meta[wort] ?? []).map((farbe) => [farbe, art]));
   defs[name] = {
     kind: 'landmark',
+    laub: meta.laub,
     far: true,
     fade: meta.fade ?? 4,
     low: meta.low ?? 0.82,

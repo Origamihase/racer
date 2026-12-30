@@ -132,12 +132,26 @@ export function createSchlossKit(F, ort) {
 // ihren eigenen Baukasten, sonst bekäme ein zweiter Ort die Form des ersten.
 // Mediterranes Buschwerk und Fichten bleiben immergrün.
 const MISCHWALD = new Set(['burgBerg', 'neuschwanstein', 'kaiserburg', 'herkules', 'festungMarienberg', 'heidelbergerSchloss', 'pragerBurg']);
+// Handgesetzte Bäume abseits des Platzes. Amman hat nur immergrüne Ölbäume.
+// Die Plätze selbst melden ihre Laubbäume beim Zusammenstellen der Häuserzeile.
+const LAUBBAUM = new Set([
+  'hinten-Bonn', 'hinten-Bayreuth', 'tokioTurm', 'hollaenderMuehle', 'innsbruck', 'riesenradWien', 'grachten',
+  'sagrada', 'muehlenmuseum', 'stadshuset', 'eiffelturm', 'tramHuegel', 'ararat',
+]);
 export function ortsWahrzeichen(F, gemeinsam, name, ort, laub) {
   if (name === 'schloss') return createSchlossKit(F, ort.key ?? ort.name);
-  if (!laub || laub.buche >= 1 || !(name.startsWith('burg-') || MISCHWALD.has(name))) return gemeinsam;
+  if (!laub) return gemeinsam;
   const def = defs[name];
-  return makeKit(F, { [name]: { ...def, make(b, lod) {
-    b.berglaub = laub.buche;
+  const wald = laub.buche < 1 && (name.startsWith('burg-') || MISCHWALD.has(name));
+  const baum = (def.laub || LAUBBAUM.has(name)) && (laub.buche < 0.5 || laub.obst < 0.5 || laub.bluete > 0 || laub.bunt >= 0.5 || laub.obstBunt >= 0.5);
+  if (!wald && !baum) return gemeinsam;
+  // Eigener Vorrat je Besuch, auch bei erneutem Anfahren im selben Spiel. Für
+  // bewegliche Teile (z. B. Mühlenflügel) braucht der Bau auch die übrigen Namen.
+  const hier = Object.create(defs);
+  hier[name] = { ...def, make(b, lod) {
+    if (wald) b.berglaub = laub.buche;
+    if (baum) b.ortslaub = laub;
     return def.make(b, lod);
-  } } });
+  } };
+  return makeKit(F, hier);
 }

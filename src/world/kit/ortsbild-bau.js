@@ -2,10 +2,11 @@
 // Die Breiten ergeben zusammen die Platzbreite. Türme springen vor, Flügel liegen weiter
 // hinten, damit die Silhouette auch bei der schrägen Anfahrt lesbar bleibt.
 import { PAL as P } from './palette.js';
+import { mix } from './citycore.js';
 import { arch, archWin, clock, dome, onion } from './haus-bau.js';
-import { spruce } from './parts.js';
+import { spruce, kahlerBaum, herbstton } from './parts.js';
 import { landmark } from './wahrzeichen-liste.js';
-import { NADEL, RINDE, BACKSTEIN, BRUCHSTEIN, QUADER } from '../../curve.js';
+import { BUNTLAUB, NADEL, RINDE, BACKSTEIN, BRUCHSTEIN, QUADER } from '../../curve.js';
 
 export function teil(w, d, h, bau, wand) {
   return { w, d, h, bau, wand };
@@ -25,7 +26,8 @@ export function platz(key, title, ...teile) {
   const w = teile.reduce((sum, t) => sum + t.w, 0);
   const d = Math.max(...teile.map(t => t.d));
   const h = Math.round(Math.max(...teile.map(t => t.h)) * 100) / 100;
-  landmark('platz-' + key, { places: [key], slot: 'square', title, frei: teile.at(-1).bekannt, strahler: 0 }, b => {
+  const laub = teile.some(t => t.laub);
+  landmark('platz-' + key, { laub, places: [key], slot: 'square', title, frei: teile.at(-1).bekannt, strahler: 0 }, b => {
     let x = -w / 2;
     // Jedes zweite Teil 4 cm weiter hinten: Dachstirnen und Wände von Nachbarn lägen sonst in einer Ebene und flimmerten
     for (const [i, t] of teile.entries()) {
@@ -231,10 +233,17 @@ export function boegen(n, w, h, farbe, oben) {
 
 export function baum(art, h) {
   const w = art === 'tanne' ? 5 : 7;
-  return teil(w, 9, h, b => {
+  const obst = art === 'kirsch' || art === 'obst';
+  const t = teil(w, 9, h, b => {
     const { F } = b;
     if (art === 'tanne') {
       spruce(b, 0, 0, -4, 2.6, h);
+      return;
+    }
+    // Die Kirsche blüht schon vor dem Laubaustrieb. Erst danach entscheidet das Blatt.
+    const blume = obst && b.ortslaub?.bluete > 0;
+    if (art !== 'palme' && !blume && b.ortslaub?.[obst ? 'obst' : 'buche'] < 0.5) {
+      b.at(0, 0, -4, 0, () => kahlerBaum(b, obst ? 'obst' : 'buche', 3.25, h));
       return;
     }
     b.organisch(() => F.cyl(0, 0, -4, 0.45, 0.22, h * 0.8, P.trunk), RINDE);
@@ -243,9 +252,14 @@ export function baum(art, h) {
         b.organisch(() => F.extrude([[0, -0.34], [2, 0.4], [3.8, -0.7], [2.4, 0.9], [1.5, 1.12], [0, 0.28]], -0.36, 0.36, P.crown[i % 4]), NADEL);
       });
     } else {
-      const col = art === 'kirsch' ? P.blossom[0] : art === 'obst' ? P.blossom[2] : P.crown[1];
-      F.ball(0, h * 0.68, -4, 3.25, col, { sy: h * 0.1, ws: 9, hs: 5, laub: true });
-      if (!b.lod) for (const x of [-1.6, 1.6]) F.ball(x, h * 0.58, -2.95, 1.85, col, { ws: 7, hs: 4, laub: true });
+      const bunt = b.ortslaub?.[obst ? 'obstBunt' : 'bunt'] >= 0.5;
+      const bluete = art === 'kirsch' ? P.blossom[0] : mix(P.blossom[1], P.blossom[0], 0.18);
+      const col = blume ? bluete : bunt ? herbstton(obst) : P.crown[1];
+      const form = blume || bunt ? BUNTLAUB : true;
+      F.ball(0, h * 0.68, -4, 3.25, col, { sy: h * 0.1, ws: 9, hs: 5, laub: true, form });
+      if (!b.lod) for (const x of [-1.6, 1.6]) F.ball(x, h * 0.58, -2.95, 1.85, col, { ws: 7, hs: 4, laub: true, form });
     }
   });
+  t.laub = obst || art === 'linde';
+  return t;
 }
