@@ -23,7 +23,8 @@ import { mitschreiben } from './lib/fassungen.mjs';
 import { speicherFuellen, zeileMessen, speicherVollTouch } from './lib/speicherzeile.mjs';
 import { menuTextProbe, RECHNER, titelAmRechner } from './lib/menutext.mjs';
 import { CAR_TYPES } from '../src/models/vehicles.js';
-import { JOB_TEMPLATES } from '../src/data.js';
+import { fillTemplate, JOB_TEMPLATES } from '../src/data.js';
+import { STAPEL } from '../src/game/durchsagen.js';
 import { AKTIV_JOBS } from '../src/game/fivejobs.js';
 import { cleanStream } from '../src/save.js';
 
@@ -1119,6 +1120,22 @@ try {
           }, id);
           pruefe(px > 0, `${w} × ${h} Touch: Abstand von ${id} zur Hupe ${px} px`);
         }
+      }
+    }
+    if (touch) {
+      // Das iPhone SE und das schmale Querformat mit großen Pedalen. Auf 568 × 320 verdeckten
+      // Pause, Megafon und Wischer die Navi-Zeile. Der automatische Wischer brauchte sechs Zeilen.
+      const ort = 'Krausnick (Tropical Islands)';
+      const werte = { city: 'Darmstadt', ort, gleich: ort, ziel: 'Bad Godesberg', brunnen: 'Draitschbrunnen an der Brunnenallee', spender: 'marienkäfer_auf_rädern' };
+      const saetze = STAPEL.map((d) => fillTemplate(d.text, werte));
+      for (const [width, height] of [[568, 320], [562, 561]]) {
+        await pH.setViewportSize({ width, height });
+        const r = await pH.evaluate((durchsagen) => {
+          __MA.view = 'cockpit';
+          __MA.step(1 / 30);
+          return window.__durchsagenCheck(durchsagen);
+        }, saetze);
+        pruefe(!r.length, `${width} × ${height} Touch: Durchsagen und Navi – ${r.slice(0, 3).join(' · ')}`);
       }
     }
     await pH.evaluate(() => (__MA.view = 'cockpit'));
