@@ -350,6 +350,10 @@ export const BAUWERK_CHAT = {
     'Alle Blicke zum Turm! Live-Kommentar in Rastatt 2022: „Alle Blicke gehen rüber auf Adam“ 👀😂', // Clip CredulousUglyFriesTBCheesePull, 0:24
     'Die Turmuhr läuft! Rastatt 2022, Akku bei 1 %: „Mein Handy wäre schon ausgegangen“ ⏰🔋', // Clip CredulousUglyFriesTBCheesePull, 0:27 bis 0:29
   ],
+  Rattenberg: [
+    'Hier fährt man mitten durchs Haus! Konstanz 2017: „was für ein geiler Torbogen“ 🚗😄', // Kj4ybwL1-0Y 29:39
+    'Creme, Altrosa, Grün! In Kapstadt hieß es 2018: „hier sind die schönen bunten Häuser“ 🎨🏘️', // Qz9DnFgWqE4 3:06
+  ],
   Rotterdam: [
     'Diesmal neigt Adam nicht die Kamera wie 2024 in Rotterdam: Die Häuser stehen so schief 🙃', // QtIUi7hYbXo 4:58
     'Würfel zum Wohnen! Adam hat sich 2023 lieber einen mit 100 Seiten gekauft 🎲😂', // gZIZq9Ia09I 19:23
@@ -445,6 +449,10 @@ export const BAUWERK_CHAT = {
   Wuppertal: [
     'Rathaus und Schwebebahn: am selben Tag eingeweiht! SkylineTV fuhr 2019 mit der Bahn 🚝👑', // Wiki 07.11.2019
     'Ein Rathaus! Rathaussturm 2025: „Das Rathaus ist besetzt. Haben wir Forderungen?“ 🏰🎉', // vi9jLkqra8A 10:00
+  ],
+  Wurzen: [
+    'Zwei Balkone! Gamescom 2023: „werfen wir von dem Balkon jetzt erstmal nichts mehr runter“ 🧢😂', // -3HImjquuss 20:03 bis 20:11, am Vortag flog eine Kappe
+    'Ein Rathaus in Rosa! Hamburg 2018: „unser schönes Rathaus. Unser wunderschönes Rathaus“ 🏛️💗', // s-PawEX72hw 33:30 bis 33:35
   ],
   Würzburg: [
     'Eine Residenz? Konstanz 2017: „Das ist meine Schweizer Residenz, direkt hier an der Grenze.“ 🏰😂', // Kj4ybwL1-0Y 2:22:32, Konstanz 18.05.2017
