@@ -27,16 +27,13 @@ export const DOCS = join(HIER, '..', '..', 'docs');
 function vorab([keim, datum]) {
   let a = keim >>> 0;
   // (neu geladen, neuLaden: ein anderer Zufall. Mit demselben bekäme der Tab dieselbe Kennung wie vor dem Laden, main/tabs.js,
-  // und hielte den Zwischenstand des alten Streams für seinen eigenen, statt ihn zu buchen. Gezählt wird im localStorage: Der
-  // sessionStorage war auf einem ausgelasteten Rechner nach dem Neuladen leer, und dem Spieler fehlte ein ganzer Stream, 29.12.2026)
-  window.__LADUNG = 0;
-  try {
-    window.__LADUNG = Number(localStorage.getItem('__geladen') || 0);
-    localStorage.setItem('__geladen', window.__LADUNG + 1);
-    a = (a + window.__LADUNG * 7919) >>> 0;
-  } catch {
-    /* ohne Speicher immer derselbe: neuLaden meldet es */
-  }
+  // und hielte den Zwischenstand des alten Streams für seinen eigenen, statt ihn zu buchen. Gezählt wird im Namen des Fensters,
+  // er überdauert das Neuladen. Nicht im sessionStorage oder localStorage: Fasst ein Script vor dem ersten der Seite einen davon
+  // auf einer Seite von file:// an, ist er nach dem Neuladen oft leer, und zwar für die ganze Seite. Mitten im Dauertest war
+  // so der Spielstand weg, 30.12.2026)
+  window.__LADUNG = Number(/^geladen (\d+)$/.exec(window.name)?.[1] || 0);
+  window.name = `geladen ${window.__LADUNG + 1}`;
+  a = (a + window.__LADUNG * 7919) >>> 0;
   // gezählt (welt-probe: zufall.json, der Bilderbogen vergleicht die Zahl mit main); was in ohneWurf (src/util.js)
   // entsteht, zieht aus einer eigenen Folge und zählt nicht
   window.__ZUFALL = 0;

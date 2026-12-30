@@ -49,23 +49,21 @@ try {
   const s = await oeffne({ docs, hud: true, fahrt: false });
   assert.equal(schliessen, 0, 'Nach dem Start gehört der Browser dem Aufrufer');
 
-  // Neu geladen würfelt die Seite anders, sonst bekäme ihr Tab dieselbe Kennung (main/tabs.js) und verlöre den alten Stream –
-  // auch wenn der sessionStorage dabei leer wird (29.12.2026, im Dauertest auf einem ausgelasteten Rechner)
-  const fach = () => {
-    const m = new Map();
-    return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, String(v)) };
-  };
-  const laden = (localStorage, sessionStorage) => {
-    const seite = { localStorage, sessionStorage, performance: { now: () => 0, mark() {} }, setTimeout() {}, clearTimeout() {}, setInterval() {}, clearInterval() {} };
+  // Neu geladen würfelt die Seite anders, sonst bekäme ihr Tab dieselbe Kennung (main/tabs.js) und verlöre den alten Stream.
+  // Den Speicher der Seite fasst das Startscript dafür nicht an: Von file:// ist er sonst nach dem Neuladen oft leer, und der
+  // ganze Spielstand fehlt (30.12.2026, im Dauertest nach 40 Minuten)
+  const laden = (tab) => {
+    const speicher = { get() { throw new Error('Das Startscript fasst den Speicher der Seite an'); } };
+    const seite = { performance: { now: () => 0, mark() {} }, setTimeout() {}, clearTimeout() {}, setInterval() {}, clearInterval() {} };
     seite.window = seite;
+    Object.defineProperties(seite, { localStorage: speicher, sessionStorage: speicher, name: { get: () => tab.name, set(v) { tab.name = String(v); } } });
     vm.runInNewContext(`(${vorab[0]})(${JSON.stringify(vorab[1])})`, seite);
     return vm.runInNewContext('Array.from({ length: 10 }, Math.random).join()', seite);
   };
-  const lokal = fach();
-  const sitzung = fach();
-  const [erst, zweit, dritt] = [laden(lokal, sitzung), laden(lokal, sitzung), laden(lokal, fach())];
-  assert.equal(new Set([erst, zweit, dritt]).size, 3, 'neu geladen würfelt die Seite jedes Mal anders, auch mit leerem sessionStorage');
-  assert.equal(laden(fach(), fach()), erst, 'jede neue Probe beginnt mit demselben Zufall');
+  const tab = { name: '' };
+  const [erst, zweit, dritt] = [laden(tab), laden(tab), laden(tab)];
+  assert.equal(new Set([erst, zweit, dritt]).size, 3, 'neu geladen würfelt die Seite jedes Mal anders');
+  assert.equal(laden({ name: '' }), erst, 'jede neue Probe beginnt mit demselben Zufall');
   await s.neuLaden();
   page.evaluate = async () => 1; // (ab hier zählt die Seite nicht weiter)
   await assert.rejects(s.neuLaden(), /würfelt wie die alte/);
