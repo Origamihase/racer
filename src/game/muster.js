@@ -5,6 +5,7 @@
 //
 // Wann eines kommt, würfelt ein eigener Zufall (mulberry32, je Stream neu gesät) nach gefahrenen Metern.
 import { MUSTER_LINES } from '../data.js';
+import { ELEPHANTS } from '../world/traffic.js';
 import { folge } from '../zufall.js';
 import { FRIST } from './frist.js';
 import { forkBetween } from './baustelle.js';
@@ -13,13 +14,17 @@ import { forkBetween } from './baustelle.js';
  * Je Muster: first (Meter bis zum ersten), every (Meter bis zum nächsten), retry (passt es gerade nicht: so viele
  * Meter später wieder). gap: so viele Meter liegen mindestens zwischen zwei Mustern (auch der Baustelle).
  * draengler.kmh: so schnell muss der Wagen auf einer der linken Spuren fahren; platz: Sekunden, in denen Platzmachen
- * als souverän gilt; greet: so nah (Meter) hupt man den reisenden Brunnen an.
+ * als souverän gilt; greet: so nah (Meter) hupt man den reisenden Brunnen an; sicht: so weit voraus erkennt der Chat ihn.
  */
 export const MUSTER = {
   kolonne: { first: [4000, 7000], every: [10000, 16000], retry: 500 },
   draengler: { first: [3000, 6000], every: [8000, 13000], retry: 300, kmh: 120, platz: 10 },
   schwer: { first: [9000, 13000], every: [15000, 24000], retry: 600, greet: 140 },
   gap: 1500,
+  // ab hier sieht der Chat, was voraus fährt (so weit wie ein Elefantenrennen, traffic.js ELEPHANTS). Code-Audit 11 R81-A31,
+  // 31.12.2026: „Urlaubszeit! 🚐🚐🚐“ kam immer vier Sekunden nach dem Einsetzen der Kolonne, 380 bis 470 m voraus, auch
+  // wenn Mini Adam sie nie einholte, und „Ein Brunnen auf Reisen!“ einmal vier Sekunden vor OMIs Ansage
+  sicht: ELEPHANTS.far,
   // so viele Meter voraus darf der Plan die Autobahn nicht verlassen (sonst sieht man das Muster nie)
   clear: { kolonne: 1500, draengler: 800, schwer: 2200 },
 };
@@ -37,7 +42,8 @@ export class Verkehrsmuster {
     for (const k of ['kolonne', 'draengler', 'schwer']) this.next[k] = this.between(MUSTER[k].first);
     this.quietUntil = 0; // (Meter) bis hierhin kommt kein neues Muster
     this.drg = null; // { car, t0, close, free }
-    this.schwer = null; // { car, greeted, ruf }
+    this.schwer = null; // { car, greeted, ruf, bekannt }
+    this.kolonne = null; // das hinterste Wohnmobil, bis der Chat sie sieht
     this.stats = { kolonne: 0, draengler: 0, schwer: 0, platz: 0, gruss: 0 };
   }
 
@@ -71,7 +77,13 @@ export class Verkehrsmuster {
     this.watchDraengler();
     // (endet die Autobahn, fährt er mit hinaus und bleibt vor Mini Adam: traffic.js weg)
     if (this.schwer && (!g.traffic.cars?.includes(this.schwer.car) || (g.offAutobahn && !this.schwer.car.weg))) this.schwer = null;
+    if (this.schwer && this.zuSehen(this.schwer.car)) this.bekannt(this.schwer);
     this.ruf();
+    if (this.kolonne && !g.traffic.cars?.includes(this.kolonne)) this.kolonne = null;
+    if (this.kolonne && this.zuSehen(this.kolonne)) {
+      this.kolonne = null;
+      g.later(0.6, () => g.burst(MUSTER_LINES.kolonne, 2, 3));
+    }
     for (const k of ['draengler', 'kolonne', 'schwer']) {
       if (p.s < this.next[k]) continue;
       if (!this.free(k) || !this.start(k)) {
@@ -93,7 +105,7 @@ export class Verkehrsmuster {
     if (kind === 'kolonne') {
       const list = T.kolonne?.(p.s);
       if (!Array.isArray(list)) return false;
-      g.later(4, () => g.burst(MUSTER_LINES.kolonne, 2, 3));
+      this.kolonne = list[0];
       return true;
     }
     if (kind === 'draengler') {
@@ -106,12 +118,24 @@ export class Verkehrsmuster {
     if (kind === 'schwer') {
       const pair = T.schwertransport?.(p.s);
       if (!Array.isArray(pair)) return false;
-      const S = (this.schwer = { car: pair[0], greeted: false, ruf: false });
-      g.say(MUSTER_LINES.omiSchwer, 'think', { priority: false, wortlaut: () => (this.schwer === S && S.car.s > p.s ? MUSTER_LINES.omiSchwer : null) });
-      g.later(3, () => g.burst(MUSTER_LINES.schwer, 3, 3));
+      const S = (this.schwer = { car: pair[0], greeted: false, ruf: false, bekannt: false });
+      g.say(MUSTER_LINES.omiSchwer, 'think', { priority: false, onStart: () => this.bekannt(S), wortlaut: () => (this.schwer === S && S.car.s > p.s ? MUSTER_LINES.omiSchwer : null) });
       return true;
     }
     return false;
+  }
+
+  /** Fährt der Wagen c so dicht voraus, dass der Chat ihn erkennt? */
+  zuSehen(c) {
+    const ds = c.s - this.g.player.s;
+    return ds > 0 && ds <= MUSTER.sicht;
+  }
+
+  /** Der Chat weiß vom reisenden Brunnen: OMI sagt ihn gerade an, oder er ist zu sehen (einmal je Transport). */
+  bekannt(S) {
+    if (S.bekannt) return;
+    S.bekannt = true;
+    this.g.later(3, () => this.g.burst(MUSTER_LINES.schwer, 3, 3));
   }
 
   /** Der Drängler: erst klebt er (der Chat ärgert sich), dann macht Mini Adam Platz (souverän) – oder eben nicht. */
