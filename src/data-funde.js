@@ -265,7 +265,7 @@ export const EINKAEUFE = [
   // zur Karnevalszeit, für zwei Leute, die ihn darum gebeten hatten. Danach wollte er schon weiter: „Ach ja, die Currywurst. Sorry.“
   { laden: 'shopDoner', ort: 'Fulda', t: 'eine Currywurst', c: 'Dabei hatten die beiden nur im Spaß nach der Wurst gefragt: „Das war ein Gag.“ 🌭😂', q: 'SCftwqZKT1U?t=825 SCftwqZKT1U?t=881' },
   // „Das ist gemacht wie Eis, aber es ist aus Eis“
-  { laden: 'shopPizza', t: 'ein Pizza-Eis', eis: true, c: 'Adam: „Eis ist ja auch ein interessantes Abendessen“ 😂', q: 'xiTq20NvYaM?t=11989' },
+  { laden: 'shopPizza', t: 'ein Pizza-Eis', eis: true, c: 'Adam damals zum Pizza-Eis: „Eis ist ja auch ein interessantes Abendessen“ 😂', q: 'xiTq20NvYaM?t=11989' },
   { laden: 'shopPizza', t: 'eine 99-Cent-Pizza', preis: 1.5, c: 'Adam: „Jetzt steht hier nichts mehr von 99 Cent“ 😂', q: 'kXc8jkQ2MP0?t=179' },
   { laden: 'shopPizza', t: 'eine Pizza Funghi', c: 'Adam: „Auf der Funghi ist ein bisschen Salami, oder?“ 🍕', q: '3B4N3bsBl7s?t=1000' },
   // in Kroatien. Auf dem Weg nach draußen ließ er es „mal ganz kurz versehentlich“ stehen
