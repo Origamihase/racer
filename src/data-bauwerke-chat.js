@@ -297,6 +297,10 @@ export const BAUWERK_CHAT = {
     'Kulturhaus! In Norwegen hieß es 2023 im Stream: „Genau, ihr Kulturbanausen, Leute“ 🎭😂', // XRwjv__9TuI 1:43:29
     'Alle dürfen rein! In einer Kneipe hier waren 2023 „Kinderwagen, Kinder und Hunde“ tabu 🐕', // XRwjv__9TuI 17:01
   ],
+  Straßburg: [
+    'Die Oper! Adam 2024 in Mexiko: „Jetzt habt ihr mir richtig Lust gemacht in die Oper zu gehen“ 🎭', // qiWidVrKN8c 1:55, zwei Opernsänger hatten gesungen
+    'Ein Turm am Münster! Bamberg 2017: „Vier Türme da rum. Und die wollen versorgt sein“ ⛪😄', // CwcATwClfWg 52:50 bis 52:51, dort ging es um den Dom
+  ],
   Trier: [
     'Trier 2018, die Legende vom Platz: Händler stritten um jeden Meter, bis man Grenzen zog 📏', // K-63iuFbHcc 15:08
     'Adam am Brunnen in Trier 2018: „Was machen wir überhaupt hier?“ BrunnenTV, was sonst ⛲😂', // K-63iuFbHcc 16:36

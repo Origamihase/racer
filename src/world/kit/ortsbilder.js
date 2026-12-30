@@ -56,6 +56,7 @@ import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { muensterStrassburg, operStrassburg } from './ortsbild-strassburg.js';
 import { residenzPassau } from './ortsbild-passau.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
@@ -452,7 +453,8 @@ export function ortsbilder() {
   platz('Stavanger', 'Sverd i fjell, drei Schwerter im Fels, und Holzhäuser', giebel(8, 7, weiss, schiefer), giebel(8, 8, rosa, grau), schwerterImFels);
   platz('Stor-Elvdal', 'Waldhöfe im Østerdalen', tanne(19), giebel(10, 7, rot, schiefer), tanne(14), tanne(17));
   platz('Stralsund', 'Schaufassade des Rathauses', rathausStralsund);
-  platz('Straßburg', 'Münster mit einem hohen Sandsteinturm', spitz(9, 46, ziegel), kirche(15, 20, ziegel), turm('wehr', 8, 23, ziegel));
+  platz('Straßburg', 'Oper am Janusbrunnen', operStrassburg);
+  dahinter('Straßburg', 'Münster mit dem hohen Nordturm', muensterStrassburg);
   platz('Stuer', 'Holztor am Bärenwald', tanne(17), boegen(1, 10, 8, holz, giebel(10, 6, holz, schiefer)), tanne(14));
   platz('Sylt', 'Friesenhaus am Leuchtturm', giebel(14, 7, weiss, PAL.hay), turm('feuer', 6, 22, weiss, rot));
   platz('São Vicente', 'Bunte Kolonialfassaden am Hafen von Mindelo', lauben(11, 9, hellblau), palme(13), land(10, 9, gelb), segel(14, rot));
