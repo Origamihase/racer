@@ -18,6 +18,7 @@ import { drawRouteMap } from './routemap.js';
 import { FountainCards } from './fountaincard.js';
 import { saveRescued } from '../save.js';
 import { places } from '../map/graph.js';
+import { seiten } from '../map/linksverkehr.js';
 import { goalKind, fountainName } from '../world/kit/layout.js';
 import { drawQuote } from './quotechart.js';
 import { MAP_SOURCES, TERRAIN_NOTICES } from '../map/credits.js';
@@ -181,7 +182,7 @@ function breakdownRows(breakdown) {
 function jobRow(parent, j) {
   const r = el('div', 'job' + (j.done ? ' done' : j.failed ? ' failed' : ''), parent);
   el('span', 'job-box', r, j.done ? '✔' : j.failed ? '✗' : '');
-  el('span', 'job-text', r, j.text);
+  el('span', 'job-text', r, seiten(j.text));
   if (j.pledge) el('span', 'job-pledge', r, fmtBetrag(j.pledge));
   return r;
 }

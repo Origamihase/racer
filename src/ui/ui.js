@@ -1235,7 +1235,7 @@ export class UI {
       const fresh = j.done && this.jobFresh && this.jobFresh.text === j.text;
       const r = el('div', 'job' + (j.done ? ' done' : j.failed ? ' failed' : '') + (fresh ? ' fresh' : ''), this.jobsEl);
       el('span', 'job-box', r, j.done ? '✔' : j.failed ? '✗' : '');
-      el('span', 'job-text', r, j.text);
+      el('span', 'job-text', r, seiten(j.text)); // („linke Spur“ ist im Linksverkehr im Bild die rechte)
       if (!j.done && j.progress > 0) {
         const b = el('span', 'job-bar', r);
         el('span', 'job-fill', b).style.width = Math.round(j.progress * 100) + '%';
@@ -1277,7 +1277,7 @@ export class UI {
    */
   jobDone(text) {
     if (text) this.jobFresh = { text, t: 4 };
-    if (!this.jobsEl.offsetParent) this.toast(text ? `✅ Job erledigt: ${text}` : '🏆 Alle 5 Jobs erledigt!', 'good');
+    if (!this.jobsEl.offsetParent) this.toast(text ? `✅ Job erledigt: ${seiten(text)}` : '🏆 Alle 5 Jobs erledigt!', 'good');
   }
 
   /** Rahmen-Einblendung (wie im Live-Bereich gekauft). */

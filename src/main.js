@@ -590,6 +590,8 @@ function setSpiegel(on) {
   schriftSpiegeln(on);
   cityKit().core.blaetter.hochladen();
   fremdeFolien().hochladen();
+  // die Jobliste steht die ganze Fahrt am Rand und nennt eine Seite („… der freigeschalteten linken Spur“, ui.js jobs)
+  if (game.running) ui.jobs(game.jobs, game.fiveStand());
 }
 function spiegelTick() {
   const tr = xxl.trip;
