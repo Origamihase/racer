@@ -297,6 +297,10 @@ export const BAUWERK_CHAT = {
     'Adam 2022 in Bludenz: „Und guckt mal, was das für ein schöner Blick ist.“ Stimmt immer noch 🥹🏘️', // ynuKJTaPL-g 0:12
     'Ein rotes Rathaus! Adam 2022 hier: „für euch ist es Alltag, aber für mich halt nicht“ ❤️🏔️', // ynuKJTaPL-g 2:15, er meint dort die Berge
   ],
+  'Vohenstrauß': [
+    'Europa-Tour 2021, Tag 2: von München hierher. Heute mit Halt am Schloss Friedrichsburg 🏰⛲', // skylinetv.live 31.07.2021 Europa-Tour - Tag 2
+    'Sieben Jahre Bauzeit, fünf Türme. Vom Angelcamp nach Hause ging es 2021 schneller 🎣🏰', // skylinetv.live 13.09.2021 Rückfahrt vom Angelcamp; 1586 bis 1593: Wikipedia, Schloss Friedrichsburg
+  ],
   Königsbrunn: [
     'Ein Riesenglobus! Adam beim Karneval 2023: „Du hast einen sehr schönen Globus auf dem Kopf“ 🌍', // pCal9GzbbYg 16:46
     '„Diese riesen Weltkugel da oben, ist das nicht geil?“ Adam 2024, passt hier genauso 🌍', // hTPANuVQmSE 0:24

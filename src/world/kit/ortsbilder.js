@@ -117,6 +117,7 @@ import { schlossSchwetzingen } from './ortsbild-schwetzingen.js';
 import { juergenHeide } from './ortsbild-heide.js';
 import { lutherturmLudwigshafen } from './ortsbild-ludwigshafen.js';
 import { rathausgasseBludenz } from './ortsbild-bludenz.js';
+import { friedrichsburg } from './ortsbild-vohenstrauss.js';
 import { schlossErlangen } from './ortsbild-erlangen.js';
 import { haupttorMdina } from './ortsbild-mdina.js';
 import { palastNarbonne } from './ortsbild-narbonne.js';
@@ -586,7 +587,7 @@ export function ortsbilder() {
   dahinter('Verwaltungsgemeinschaft Bad Mergentheim', 'Das Münster St. Johannes mit seinem gelben Turm', muensterMergentheim);
   platz('Vilnius', 'Rathaus mit sechs weißen Säulen', rathausVilnius);
   dahinter('Vilnius', 'Tor der Morgenröte', lauben(9, 11, sand), boegen(1, 12, 7, stein, palais(12, 9, hellblau, schiefer)), land(10, 12, weiss));
-  platz('Vohenstrauß', 'Schloss Friedrichsburg', rund(6, 22, sand, rot), giebel(14, 15, sand), rund(6, 22, sand, rot));
+  platz('Vohenstrauß', 'Schloss Friedrichsburg', friedrichsburg);
   platz('Volente (Texas)', 'Holzhäuser am Lake Travis', giebel(11, 7, PAL.wood, grau), segel(16, gelb), tanne(13));
   platz('Volkmarsen', 'Bergfried der Kugelsburg', linde(14), bruchstein(zinnen(9, 24, stein)), bruchstein(turm('wehr', 12, 12, grau)));
   platz('Waldbreitbach', 'Weihnachtsdorf im Wiedtal', tanne(19), fach(11, 9, weiss, schiefer), tanne(13), fach(9, 10, gelb));

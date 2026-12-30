@@ -534,7 +534,7 @@ export const LANDMARK_DIMS = {
   "hinten-Verwaltungsgemeinschaft Bad Mergentheim": {"w":34.6,"d":15,"h":45.7},
   "platz-Vilnius": {"w":44.2,"d":18.4,"h":26.4},
   "hinten-Vilnius": {"w":31,"d":11.4,"h":20.9},
-  "platz-Vohenstrauß": {"w":26,"d":11,"h":23.42},
+  "platz-Vohenstrauß": {"w":45,"d":18.6,"h":22.9},
   "platz-Volente (Texas)": {"w":30,"d":11,"h":16},
   "platz-Volkmarsen": {"w":28,"d":13,"h":24},
   "platz-Waldbreitbach": {"w":30,"d":11,"h":19},

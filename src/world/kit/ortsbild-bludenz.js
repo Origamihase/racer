@@ -176,7 +176,7 @@ function giebelhaus(b) {
 const [WR, WW] = [0.09, 0.17]; // so weit dreht die Gasse nach hinten weg
 export const rathausgasseBludenz = davorFrei(bauwerk(45, 16, 18.8, b => {
   platzpflaster(b.F, -22, 22, 0.1, -TIEFE * S - 1.4);
-  b.xf([-23.55 * S, 0, 0], [0, 0, 0], S, () => {
+  b.xf([-23.55 * S, 0, -0.45], [0, 0, 0], S, () => { // (so weit zurück, dass das Portal keine Marktbude berührt: weihnachtsmarkt-test)
     laubenhaus(b);
     b.at(GELB.b, 0, -0.05, WR, () => {
       rathaus(b);
