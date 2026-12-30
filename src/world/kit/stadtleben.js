@@ -36,16 +36,18 @@ export function tageszeit(uhr) {
 // stehen Bänke und Kleinkram an der Hauswand. Dazwischen gehen die Leute auf zwei Spuren.
 export const WEG = {
   takt: 0.5, // Raster längs
-  halb: 0.28, // halbe Breite eines Menschen, der geht
+  halb: 0.36, // halbe Breite eines Menschen, der geht: Am breitesten ist sein Kopf (figur.js)
+  seit: 0.29, // so weit gehen zwei nebeneinander links und rechts der Spur
   schirm: 0.62, // … und seines Regenschirms
-  vorbei: 0.6, // so nah kommen sich die Mitten zweier Leute, die aneinander vorbeigehen
+  vorbei: 0.72, // so nah kommen sich die Mitten zweier Leute, die aneinander vorbeigehen
   davor: 0.55, // so weit vor einem Hindernis (längs) ist man ihm schon ausgewichen
   rand: 2.46, // näher am Bordstein geht keiner
-  spur: [2.78, 3.95], // hier gehen sie, wo Platz ist: straßenseitig, hausseitig
+  spur: [2.76, 3.98], // hier gehen sie, wo Platz ist: straßenseitig, hausseitig
   steil: 0.34, // höchstens so weit zur Seite je Raster
   kurz: 15, // kürzere Stücke bleiben leer
   brunnen: 6.5, // so weit um das Becken eines Brunnens am Gehweg bleibt der Weg davor leer
 };
+const KOPF = 0.06; // (m) so viel mehr Abstand halten Gehende von einem Menschen als von einem Ding: Beide Köpfe sind breit
 const SCHIRM_AB = 1.6; // (m) so hoch hängt der Rand eines Regenschirms: Was niedriger ist, stört ihn nicht
 const BODEN = /^(pavement|plaza|lawn)/;
 const OHNE = /^(pigeon|lampBanner|xmasBogen|guitarCase)/;
@@ -66,6 +68,7 @@ function hindernisse(plan, infoOf, hoch = 0.2) {
     if (info.kind === 'tree') out.push([fp.cx - stamm, fp.cx + stamm, fp.cz - stamm, fp.cz + stamm]);
     else if (/^msWegweiser/.test(it.name)) out.push([fp.cx - 0.2, fp.cx + 0.2, fp.cz - 0.2, fp.cz + 0.2]);
     else if (info.sit) out.push(aabb({ ...fp, cx: it.x + Math.sin(it.ry) * 0.15, cz: it.z + Math.cos(it.ry) * 0.15, hd: 0.48 }));
+    else if (info.person) out.push([...aabb(fp), KOPF]);
     else out.push(aabb(fp));
   }
   for (const m of plan.gehweg?.masten ?? []) out.push([m.x - 0.9, m.x + 0.9, -m.u - 1, -m.u + 1]);
@@ -93,12 +96,12 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
   const sperre = (u0, u1) => {
     for (let i = Math.max(0, Math.ceil(u0 / takt)); i <= Math.min(N - 1, Math.floor(u1 / takt)); i++) zu[i] = 1;
   };
-  for (const [x0, x1, z0, z1] of fest) {
+  for (const [x0, x1, z0, z1, mehr = 0] of fest) {
     if (side > 0 ? x1 < STREET.curbR : x0 > STREET.curbL) continue;
     for (let i = Math.max(0, Math.ceil((-z1 - davor) / takt)); i <= Math.min(N - 1, Math.floor((-z0 + davor) / takt)); i++) {
       // (an der Insel läuft der Bordstein im Bogen)
       const k = kerb(i * takt);
-      const [d0, d1] = side > 0 ? [x0 - k, x1 - k] : [k - x1, k - x0];
+      const [d0, d1] = side > 0 ? [x0 - k - mehr, x1 - k + mehr] : [k - x1 - mehr, k - x0 + mehr];
       if (d1 > 1.2 && d0 < 9) (spalte[i] ??= []).push(d0, d1);
     }
   }
@@ -186,13 +189,13 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
   const eins = (x) => Math.min(1, Math.max(0, x));
   for (let i = 0; i < N; i++) {
     if (!ok[i]) continue;
-    // In der Kurve reichen 74 cm auf gleicher Höhe entlang der Straße allein nicht.
+    // In der Kurve reichen 80 cm auf gleicher Höhe entlang der Straße allein nicht.
     // Quer zur Laufrichtung brauchen Paare zusätzlich 5 cm Spielraum über dem Spurabstand.
     const platz = h[i] - c[i];
     const abstand = platz * vorbei / quer[i];
-    const m = eins(Math.min(platz - 0.74, abstand - (vorbei + 0.05)) / 0.3);
-    bc[i] = Math.min(m, eins((c[i] - G[0][i]) / 0.27), eins((G[1][i] - c[i]) / 0.27));
-    bh[i] = Math.min(m, eins((G[3][i] - h[i]) / 0.27), eins((h[i] - G[2][i]) / 0.27));
+    const m = eins(Math.min(platz - 0.8, abstand - (vorbei + 0.05)) / 0.4);
+    bc[i] = Math.min(m, eins((c[i] - G[0][i]) / WEG.seit), eins((G[1][i] - c[i]) / WEG.seit));
+    bh[i] = Math.min(m, eins((G[3][i] - h[i]) / WEG.seit), eins((h[i] - G[2][i]) / WEG.seit));
   }
   // (enger wird es schon ein Stück davor, und zwar weich)
   for (const b of [bc, bh]) {
@@ -348,7 +351,7 @@ const ADVENT = { mann: 'adventmann', frau: 'adventfrau', frau2: 'adventfrau', fa
  */
 export function gemeinsam(r, { spaet, gross }) {
   const q = r();
-  const neben = (a, b, breit = 0.27) => [{ art: a, quer: breit, laengs: 0.12 }, { art: b, quer: -breit, laengs: -0.12 }];
+  const neben = (a, b, breit = WEG.seit) => [{ art: a, quer: breit, laengs: 0.16 }, { art: b, quer: -breit, laengs: -0.16 }];
   if (spaet) return q < 0.62 ? [{ art: nimm(r, ERWACHSEN) }] : neben(nimm(r, ERWACHSEN), nimm(r, ERWACHSEN));
   if (q < 0.33) return [{ art: nimm(r, ERWACHSEN) }];
   if (q < 0.43) return [{ art: nimm(r, ['opa', 'oma']) }];
@@ -361,7 +364,7 @@ export function gemeinsam(r, { spaet, gross }) {
   }
   if (q < 0.93) return neben(nimm(r, ['fan2', 'frau2', 'frau']), nimm(r, ['fan2', 'frau', 'frau2']));
   if (q < 0.97 || !gross) return neben(nimm(r, ['fan', 'mann']), nimm(r, ['fan', 'mann']));
-  return neben('polizei', 'polizei', 0.29);
+  return neben('polizei', 'polizei', WEG.seit + 0.02);
 }
 
 /**
@@ -781,6 +784,8 @@ export function plaetzeAuf(b, n, r) {
 }
 export function stelleAufBahn(b, s0, wer, dazu) {
   const gruppe = `bahn${b.u0 ?? b.L}|${s0}`;
+  // (eine Runde, auf der zwei nirgends nebeneinander passen, geht nur einer)
+  if (wer.some((p) => Math.abs(p.quer) > 0.1 && !(p.hand ? b.H : b.E).some((e) => e >= 0.9))) wer = [{ art: wer[0].art, quer: 0, laengs: 0 }];
   for (const [k, p] of wer.entries()) {
     const mit = wer.length > 1 && Math.abs(p.quer) > 0.1 ? { gruppe, laut: k, blick: -Math.sign(p.quer) * 1.15 } : undefined;
     dazu(p.art, 0, 0, 0, 'geht', { bahn: b, s0, quer: p.quer ?? 0, laengs: p.laengs ?? 0, mit, hand: p.hand ? gruppe : undefined });
