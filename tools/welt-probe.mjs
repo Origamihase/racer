@@ -88,7 +88,9 @@ export const GRENZEN = {
   fassungenNeu: 0,
   // 52ebe22b: 141 einschließlich Aufwärmen und freigegebener Programme, dazu das Navi mit eigenem
   // WebGL-Kontext und die zwei Shader der Bildpunktprobe (Auslesen und absichtlich ungültige Farbe).
-  grafik: { sampler: 12, varyings: 14, uniforms: 123, kante: 2048, feld: 2352, karte: 2560, programme: 144 },
+  // Uniforms: 123 gemessen, dazu seit dem 30.12.2026 die 35 Vektoren uCwFern und uCwKette (world/sky.js; WebGL2 gibt
+  // jedem Grafikchip mindestens 224, noch nicht neu gemessen)
+  grafik: { sampler: 12, varyings: 14, uniforms: 158, kante: 2048, feld: 2352, karte: 2560, programme: 144 },
 };
 // ab hier gilt ein Bauteil als „gerade in der Kurve“: Abweichung über 0,4 m und über 0,6 % der Entfernung
 const STUETZ = { hinten: 100, vorn: 300, fehler: 0.4, winkel: 0.006 };

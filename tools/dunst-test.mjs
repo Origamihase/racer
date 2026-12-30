@@ -155,6 +155,9 @@ for (let z = 40; z < VIEW_BEHIND - 5; z += 5) ok(backFog(z + 5) >= backFog(z), `
     if (o.isMesh) ok(o.material.uniforms.uCwBack?.value === uCwBack.value, 'Die Hügel kennen den Rückwärts-Nebel nicht: Hinter blassen Häusern stehen sie klar im Innenspiegel');
   });
 
+  // (punkt mischt unten selbst: Die Materialien der Szene müssen dieselben Werte auch verwenden)
+  const { fog_vertex: ecke, fog_fragment: farbe } = THREE.ShaderChunk;
+  ok(ecke.includes('vFogBack.yzw = cwFern( cwOrt - cameraPosition') && farbe.includes('min( fogFactor, vFogBack.y )') && farbe.includes('vFogBack.z );') && farbe.includes('cwDunst, fogFactor )'), 'Die Welt rechnet den Dunst für Fernes nicht: Der nächste Ort steht weiß vor den Hügeln');
   const cwFern = rechner(THREE.ShaderChunk.fog_pars_vertex, 'cwFern');
   const nebel = (weit) => THREE.MathUtils.smoothstep(weit, FOG.near, FOG.far);
   const kamera = [8, 2, 0];
