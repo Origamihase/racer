@@ -375,7 +375,7 @@ export const goethehaus = davorFrei(teil(46, 13, 15.4, b => {
   F.box(x, 4.15, z, w + 0.16, 0.2, d + 0.16, goethegelb, { bottom: true });
   F.box(x, h, z, w + 0.8, 0.36, d + 0.8, mix(goethegelb, weiss, 0.5), { bottom: true });
   const achse = i => (i - 6.5) * s;
-  const fenster = (u, y, hoch) => { F.box(u, y - 0.2, 0.04, 1.5, hoch + 0.4, 0.12, goethestein, { skip: 'k', bottom: true }); b.at(0, 0, 0.09, 0, () => b.win(u, y, 1.02, hoch, { frame: weiss, cross: 2, sill: false })); };
+  const fenster = (u, y, hoch) => { F.box(u, y - 0.2, 0.04, 1.5, hoch + 0.4, 0.12, goethestein, { skip: 'k', bottom: true }); b.at(0, 0, 0.1, 0, () => b.win(u, y, 1.02, hoch, { frame: weiss, cross: 2, sill: false })); };
   b.at(x, 0, z + d / 2, 0, () => {
     for (let i = 0; i < 14; i++) {
       fenster(achse(i), 5.2, 2.1);

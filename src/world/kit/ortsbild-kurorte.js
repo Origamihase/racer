@@ -103,7 +103,7 @@ export const gradierwerkOrb = davorFrei(klinker(bruchstein(teil(43, 15, 20, b =>
   }
   for (const y of [5.75, 9.95]) F.box(m, y, mz + 3.1, l, 0.28, 0.42, HOLZ.grau, { bottom: true });
   F.box(m, 1.3, mz + 3.5, l, 0.7, 0.1, HOLZ.grau, { bottom: true });
-  b.gable(m, 10.2, mz, l, 7.2, 1.7, mix(DECKE.holzschindel, DECKE.pech, 0.5), { oe: 0.7, og: 0, giebel: HOLZ.grau });
+  b.gable(m, 10.2, mz, l, 7.2, 1.7, mix(DECKE.holzschindel, DECKE.pech, 0.5), { oe: 0.7, og: 0.08, giebel: HOLZ.grau });
   // Das Haus am Kopf: Keller und zwei Geschosse aus Bruchstein mit Ecken aus Ziegeln, darüber Fachwerk mit Ziegeln
   F.box(mx, 0, mz, w + 0.3, 2.1, d + 0.3, mix(orbstein, STEIN.bruch, 0.5), { skip: 'b' });
   F.box(mx, 2.1, mz, w, 6.8, d, orbstein, { skip: 'tb' });
@@ -115,7 +115,7 @@ export const gradierwerkOrb = davorFrei(klinker(bruchstein(teil(43, 15, 20, b =>
       const u = (i - (n0 - 1) / 2) * breit / n0;
       if (tuer && i === 0 && y < 3) continue;
       for (const v of [-0.55, 0.55]) b.win(u + v, y, 0.9, h, { frame: weiss, cross: 2, sill: false });
-      F.box(u, y + h + 0.06, 0.04, 2.3, 0.3, 0.14, orbziegel, { bottom: true, skip: 'k' });
+      F.box(u, y + h + 0.16, 0.04, 2.3, 0.3, 0.14, orbziegel, { bottom: true, skip: 'k' });
       F.box(u, y - 0.26, 0.05, 2.3, 0.18, 0.2, orbziegel, { bottom: true, skip: 'k' });
     }
   };
@@ -158,7 +158,7 @@ export const rosenkrantzturm = davorFrei(bruchstein(teil(44, 17, 25, b => {
   const { F, lod } = b;
   const kai = 0.6;
   ufer(b, 43, -4.2, { mauer: HOLZ.teer, kante: STEIN.granit, wasser: mix(LACK.see, FASSADE.stahl, 0.4) });
-  F.box(0, 0, -10.6, 43, kai, 12.2, FASSADE.beton, { skip: 'b' });
+  F.box(0, 0, -10.6, 42.94, kai, 12.2, FASSADE.beton, { skip: 'b' });
   // An der Kaimauer hängen alte Reifen, damit die Schiffe weich anlegen
   for (let i = 0; i < (lod ? 0 : 20); i++) b.xf([-19.5 + i * 2.05, 0.4, -4.14], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.26, 0.1, P.ink, { seg: 8, tube: 4 }));
   // Der Turm: ein Klotz aus grauem Bruchstein, oben ein heller Rand, die Fenster in Reihen
@@ -188,7 +188,7 @@ export const rosenkrantzturm = davorFrei(bruchstein(teil(44, 17, 25, b => {
   });
   b.at(x - w / 2, 0, mz, -PI / 2, () => { for (const [u, y] of [[-1.9, 12.4], [1.9, 12.4], [0, 9.3], [-1.4, 6.4]]) fenster(u, y, 0.7, 1.2); });
   // Hinter dem Rand das graue Dach, sein Giebel steigt in Stufen; vorn rechts das Türmchen mit der grünen Haube
-  b.gable(x + 0.3, h + 0.05, mz, w - 1.6, d - 1.6, 3, DECKE.schieferhell, { oe: 0.1, og: 0, giebel: festung });
+  b.gable(x + 0.3, h + 0.05, mz, w - 1.6, d - 1.6, 3, DECKE.schieferhell, { oe: 0.1, og: 0.08, giebel: festung });
   for (let i = 0; i < 4; i++) F.box(x - w / 2 + 0.55, h + 0.2 + i * 0.85, mz, 0.7, 0.86, d - 1.2 - i * 1.9, festungshell, { skip: 'b' });
   const [tx, tz] = [x + 3.6, vorn - 1.9];
   loft(F, [[acht(1.15, tx, tz), h], [acht(1.15, tx, tz), h + 2.3]], festungshell, {});
