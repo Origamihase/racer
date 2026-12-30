@@ -89,7 +89,8 @@ jobs:
       - name: Issue öffnen, ergänzen oder schließen
         run: |
           TITEL='Rüttel-Probe rot'
-          NR=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq "map(select(.title == \"$TITEL\" and (.pull_request | not)))[0].number // empty")
+          NR=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --paginate --jq "map(select(.user.login == \"github-actions[bot]\" and .title == \"$TITEL\" and (.pull_request | not)))[0].number // empty")
+          NR=${NR%%$'\n'*} # bei Treffern auf mehreren Seiten nur die neueste Meldung
           if [ "$ERGEBNIS" = "failure" ]; then
             TEXT="Die Rüttel-Probe der Nacht ($(date -u +%d.%m.%Y)) ist rot: $LAUF – welche Prüfstände nur mit Glück grün sind, steht in der Zusammenfassung des Laufs; was zu tun ist, in tools/PRUEFEN.md unter „Zufall“."
             if [ -n "$NR" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$NR/comments" -f body="$TEXT" > /dev/null

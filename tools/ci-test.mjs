@@ -322,6 +322,16 @@ function pruefe(dateien) {
   if (!runde('aktuell', 'npm run welt -- --bilder bilder/neu') || !runde('basis', 'node tools/welt-probe.mjs --nur-bilder --docs ../basis/docs --bilder bilder/main')
     || ci.find((j) => j.name === 'basis')?.if !== "github.event_name == 'pull_request' && " + BEREIT) fehler.push('ci.yml: beide Rundfahrten müssen alle Halte mitnehmen');
   if (!runde('buehnen', 'npm run szenen -- --nur szenen --bilder szenen-probe') || [1, 2].some((n) => !runde('besuche' + n, `npm run szenen -- --nur erlebnisse${n} --bilder szenen-probe`))) fehler.push('ci.yml: Die Szenen-Probe lässt einen Teil aus');
+  // Ein gleichnamiges Issue kann jeder eröffnen. Die Nacht darf nur ihre eigenen Meldungen ergänzen und schließen (#540).
+  for (const [datei, job] of NACH_ROT) {
+    const melden = jobsJe[datei]?.find((j) => j.name === job)?.steps ?? [];
+    const nr = melden.flatMap((s) => s.run.split('\n')).filter((z) => z.trimStart().startsWith('NR=$(gh api '));
+    const filter = String.raw`map(select(.user.login == \"github-actions[bot]\" and .title == \"$TITEL\" and (.pull_request | not)))[0].number // empty`;
+    const aufruf = 'NR=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --paginate --jq "' + filter + '")';
+    if (nr.length !== 1 || nr[0].trim() !== aufruf) {
+      fehler.push(`${datei}: Nachtmeldung muss vom eigenen Bot stammen und ein offenes Issue mit passendem Titel sein`);
+    }
+  }
   const rue = dateien['ruettel.yml'];
   const schritte = (job) => job?.text.split('    steps:')[1]?.replace(/^ *#.*$/gm, '').trim();
   if (ci.find((j) => j.name === 'gesamt')?.if !== GEMEINSAM || !jobs.gesamt?.text.includes('k: [1, 2, 3]\n        teil: [1/2, 2/2]')
@@ -439,6 +449,18 @@ for (const [was, aendern, erwartet] of GEGEN) {
       gesehen.push(...r.stdout.trim().split('\n'));
     }
     ok(alleNamen.join() === gesehen.sort().join(), 'Lücke oder Doppelung bei ' + n + ' Teilen');
+  }
+}
+
+// gh api gibt je Ergebnisseite höchstens eine Nummer aus. Auch bei zwei Treffern gehört genau eine in die URL.
+for (const [datei, job] of NACH_ROT) {
+  const zeilen = alle.filter((s) => s.datei === datei && s.job === job).flatMap((s) => s.run.split('\n'));
+  const suche = zeilen.filter((z) => z.startsWith('NR=')).join('\n');
+  const befehl = 'PATH=\ngh() { printf "%s" "$TREFFER"; return "$STATUS"; }\n' + suche + '\nprintf "%s" "$NR"';
+  for (const [treffer, status, soll] of [['', 0, ''], ['27', 0, '27'], ['27\n13', 0, '27'], ['27', 1, '']]) {
+    const env = { PATH: process.env.PATH, TREFFER: treffer, STATUS: String(status) };
+    const r = spawnSync('bash', ['-e', '-c', befehl], { env, encoding: 'utf8' });
+    ok(r.status === status && r.stdout === soll, `${datei}: falsche Nachtmeldung bei ${JSON.stringify(treffer)}, Status ${status}`);
   }
 }
 
@@ -575,6 +597,9 @@ if (marke) {
 
 // (Gegenproben an anderen Workflows: [Datei, was, Änderung, erwartete Meldung])
 const GEGEN_ANDERE = [
+  ...NACH_ROT.map(([datei]) => [datei, 'geschlossene Nachtmeldung', (t) => t.replace('issues?state=open', 'issues?state=closed'), /Nachtmeldung muss vom eigenen Bot/]),
+  ...NACH_ROT.map(([datei]) => [datei, 'Nachtmeldung nur auf der ersten Seite gesucht', (t) => t.replace(' --paginate --jq', ' --jq'), /Nachtmeldung muss vom eigenen Bot/]),
+  ...NACH_ROT.map(([datei]) => [datei, 'fremdes Issue mit gleichem Titel', (t) => t.replace(String.raw`.user.login == \"github-actions[bot]\" and `, ''), /Nachtmeldung muss vom eigenen Bot/]),
   ['ruettel.yml', 'nur halbe Prüfung', (t) => t.replace('teil: [1/2, 2/2]', 'teil: [1/2]'), /Rüttel-Probe unvollständig/],
   ['ruettel.yml', '`issues: write` wieder für den ganzen Workflow', (t) => t.replace(/^(permissions:\n  contents: read\n)/m, '$1  issues: write\n'), /permissions` des ganzen Workflows mit Schreibrecht/],
   ['ruettel.yml', 'Zeitgrenze der Rüttel-Probe wieder auf 30 Minuten', (t) => t.replace(/^(    timeout-minutes: )\d+\n/m, (_, a) => `${a}30\n`), /Job ruetteln: `timeout-minutes: 30`/],
