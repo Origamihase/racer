@@ -172,12 +172,15 @@ for (const p of places) {
   for (const f of b.fountains) ok(L.sightBlockers(b, f).length === 0, `${name}: Brunnen ${f.kind} verdeckt`);
   // kein Baum (Stamm oder Krone) in einem Haus oder Wahrzeichen, kein Boden- oder Heckenstück ganz darin (Befund BK-2)
   const haus = b.items.filter((it) => hoch(it));
+  // (und keiner der Stadttiefe in einem Straßenbaum: In Bacharach standen zwei Stämme auf einem halben Meter. Gemessen bis 60 m neben der Straße)
+  const strasse = b.items.filter((it) => !it.tiefe && Math.abs(it.x) < 60 && city.info(it.name).kind === 'tree');
   for (const it of b.items) {
     const info = city.info(it.name);
     if (info.kind === 'tree') {
       inHaus.baeume++;
       if (it.tiefe) inHaus.tiefe++;
       const r = Math.max(info.w, info.d) / 2;
+      if (it.tiefe) ok(!strasse.some((q) => Math.hypot(q.x - it.x, q.z - it.z) < r - 0.05), `${name}: ${it.name} (Stadttiefe) bei u ${Math.round(-it.z)} steht in einem Straßenbaum`);
       const h = haus.find((q) => abstand(q.fp, it.x, it.z) < r - 0.05);
       ok(!h, `${name}: ${it.name}${it.tiefe ? ' (Stadttiefe)' : ''} bei u ${Math.round(-it.z)} mit ${h && abstand(h.fp, it.x, it.z) === 0 ? 'dem Stamm' : 'der Krone'} in ${h?.name}${h?.tiefe ? ' (Stadttiefe)' : ''}`);
     } else if (info.kind === 'ground' || /Hecke/.test(it.name)) {
