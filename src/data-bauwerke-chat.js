@@ -128,6 +128,10 @@ export const BAUWERK_CHAT = {
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
   ],
+  Koblenz: [
+    'Sechs Bögen, kaum Interviews: „Meine Quote bei Interviews ist hier nicht so gut heute“ 🎤😅', // SrPchdojOIc 8:24, Koblenz 31.05.2018
+    'Der Rathaushof? Mit Adam gesagt: „nicht so eskalationshaft, aber es ist echt hübsch“ 🏛️😂', // SrPchdojOIc 11:54, dort über einen Park
+  ],
   Kopenhagen: [
     'Englische Kirche, dänisches Geld. Adam 2023: „Ich habe vergessen, dass du hier Kronen hast“ 👑⛪', // XRwjv__9TuI 4:52
     'Ob Kopenhagen oder Koblenz: „Hauptsache Brunnen“, hieß es 2018. Hier mit Kirche dazu ⛲⛪', // GRBA3CXbrhk 2:50:55 bis 2:51:01

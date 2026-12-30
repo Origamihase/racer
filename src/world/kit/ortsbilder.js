@@ -43,6 +43,7 @@ import { untermarktGoerlitz } from './ortsbild-goerlitz.js';
 import { hirschenhausBerchtesgaden } from './ortsbild-berchtesgaden.js';
 import { marktSaarbruecken } from './ortsbild-saarbruecken.js';
 import { altstadtmarktWarschau } from './ortsbild-warschau.js';
+import { rathaushofKoblenz } from './ortsbild-koblenz.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -282,7 +283,8 @@ export function ortsbilder() {
   platz('Kirchheim', 'Fachwerk am Kirchheimer Dreieck', fach(11, 9, weiss, ton), haus('flach', 14, 8, sand, rot), tanne(15));
   platz('Kissimmee', 'Monument of States neben dem Motel', hotel(17, 9, rosa, hellblau), palme(13), staatenDenkmal);
   platz('Kleve', 'Schwanenturm über der Unterstadt', land(15, 11, sand, rot), turm('wehr', 10, 29, ziegel), rund(5, 17, ziegel, rot));
-  platz('Koblenz', 'Rhein und Mosel am Deutschen Eck', segel(14, weiss), boegen(3, 16, 8, grau, turm('wehr', 9, 11, grau)), segel(17, gelb));
+  platz('Koblenz', 'Rathaushof mit den Arkaden', rathaushofKoblenz);
+  dahinter('Koblenz', 'Rhein und Mosel am Deutschen Eck', segel(14, weiss), boegen(3, 16, 8, grau, turm('wehr', 9, 11, grau)), segel(17, gelb));
   platz('Kopenhagen', 'St. Alban’s Church neben dem Gefionbrunnen', albanKopenhagen);
   platz('Kranenburg', 'Stadtmauer und Mühlenturm', linde(15), rund(9, 22, rot, schiefer), boegen(2, 12, 6, ziegel));
   platz('Krausnick', 'Luftschiffhalle am Spreewald', halle(31, 19, stahl), palme(13));
