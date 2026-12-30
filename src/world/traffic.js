@@ -1351,6 +1351,13 @@ export class Traffic {
       // Platz, platzMachen)
       const zur = this.rueckRaum(lead);
       if (zur > 0) acc = Math.min(acc, Math.max(beschleunigung(f, v, v0, gap - zur, 0, 0, c.T * Tn), -f.b));
+      // Muss Adam kräftig bremsen, auch bei normaler Fahrt den Bremsweg sichern (#541).
+      // spieler() glättet die gemessene Verzögerung über eine Sechstelsekunde.
+      if (!draengt && lead.isPlayer && lead.acc < -f.b && v > 0) {
+        const platz = Math.max(0.1, gap - f.s0 + bremswegAdam(lead.speed));
+        const strecke = v * v / (2 * FAHRER.bNot);
+        if (platz < strecke + v / 6) acc = Math.min(acc, Math.max(lead.acc, -v * v / (2 * platz)));
+      }
       // Der Drängler will zehn Meter hinter Adam bleiben. Auch beim Anlauf muss er eine Vollbremsung
       // mitmachen können, sonst setzt ihn der Auffahrschutz im Spiegel sichtbar zurück (#541).
       if (draengt) {

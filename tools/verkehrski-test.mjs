@@ -2008,6 +2008,34 @@ function teil4() {
     }
   }
 
+  // #541: Auch ohne Spurwechsel muss der Sportwagen hinter einem voll bremsenden Adam anhalten können.
+  {
+    const p = new Player();
+    p.reset({ vmax: 3 });
+    Object.assign(p, { s: 8500, x: LANE(0), speed: 215 * KMH, cruiseSet: 215 * KMH, brakeLevel: 2 });
+    const { tr, env } = buehne({ spieler: p, keim: 650, env: { difficulty: 1, rain: 0, leftOpen: true } });
+    const d = tr.spawn(p.s - 60, 0, { kind: 'sport', speed: p.speed, v0: 220 * KMH, careless: false });
+    d.decideIn = Infinity;
+    let sprung = 0;
+    let bMax = 0;
+    let rempler = false;
+    for (let i = 1; i <= 32 * 60; i++) {
+      const t = i / 60;
+      const s = d.s;
+      const v = d.speed;
+      p.update(1 / 60, { steer: 0, brake: t > 12 ? 1 : 0 }, { wet: 0 });
+      const ev = tr.update(1 / 60, t, p, env);
+      if (ev.some(e => e.type === 'crash')) rempler = true;
+      bMax = Math.max(bMax, -d.acc);
+      sprung = Math.max(sprung, Math.abs(d.s - s - (v + d.speed) / 120));
+      if (p.speed === 0 && d.speed === 0) break;
+    }
+    // Ein ruhiger Fahrer nähert sich der Null in immer kleineren Schritten (K3).
+    const luecke = p.s - d.s - (p.len + d.len) / 2;
+    const wo = `Normaler Sportwagen aus 215 km/h: Versatz ${f1(sprung, 3)} m, Verzögerung ${f1(bMax, 2)} m/s², Resttempo ${f1(d.speed, 4)} m/s, Lücke ${f1(luecke, 2)} m, Rempler ${rempler}`;
+    zeige(wo);
+    ok(p.speed === 0 && Math.abs(d.speed) < 0.001 && luecke > 0 && bMax <= FAHRER.bNot && !rempler && sprung < 0.05, wo);
+  }
   // #541: Beim Bremsen sprang der Drängler im Spiegel mehrmals zurück. Echte Bremsen und derselbe
   // gemessene Weg wie im Verkehrslabor, auch direkt nach einer Auffahrt mit nur 80 m Anlauf.
   {
