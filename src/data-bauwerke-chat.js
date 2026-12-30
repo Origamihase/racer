@@ -140,6 +140,10 @@ export const BAUWERK_CHAT = {
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
     'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
   ],
+  Lüneburg: [
+    'Für den Brunnen vorm Rathaus war 2017 „sogar eine längere Geschichte ausgedacht“. Erzähl! ⛲📖', // -o6f2Zr1xNM 1:38:37
+    '2017: „Schlossplatz, glaube ich“ … „Rathausplatz, genau.“ Sieht ja auch aus wie ein Schloss 🏰😂', // -o6f2Zr1xNM 1:38:32 bis 1:38:36
+  ],
   Marseille: [
     'MC Adam 2023 über den Dächern von Marseille: „Hier ne geile Aussicht“. Von hier aus auch 🎤🏛️', // Twitch-Clip HeadstrongOutstandingBearCharlietheUnicorn-vSJ_fr86xJDbRyGF 0:00
     'Zehn Segelschiffe hatte MC Adam 2023 hier im Hafen, hat er gereimt. Und den Palast dazu? 🏛️⛵', // derselbe Clip 0:46

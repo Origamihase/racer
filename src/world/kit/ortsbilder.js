@@ -35,6 +35,7 @@ import { marktplatzLudwigsburg } from './ortsbild-ludwigsburg.js';
 import { operMontpellier } from './ortsbild-montpellier.js';
 import { placeMassena } from './ortsbild-nizza.js';
 import { steipeTrier } from './ortsbild-trier.js';
+import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
 import { landmark } from './wahrzeichen-liste.js';
@@ -298,7 +299,8 @@ export function ortsbilder() {
   platz('Luxemburg', 'Kasematten und Viadukt über dem Grund', bruchstein(zinnen(9, 18, sand)), quader(boegen(4, 25, 16, stein)));
   platz('Lörrach', 'Ruine Rötteln', bruchstein(turm('wehr', 6, 14, grau)), bruchstein(boegen(2, 13, 8, stein)), bruchstein(turm('wehr', 8, 23, stein)));
   platz('Lügde', 'Osterrad vor der Fachwerkzeile', rad('holz', 4, holz), fach(9, 10, weiss, rot), fach(9, 8, gelb, rot));
-  platz('Lüneburg', 'Alter Kran am Stintmarkt', kran, stufen(9, 12, ziegel), klinker(stufen(8, 11, rot)));
+  platz('Lüneburg', 'Rathaus am Markt', rathausLueneburg);
+  dahinter('Lüneburg', 'Alter Kran am Stintmarkt', kran, stufen(9, 12, ziegel), klinker(stufen(8, 11, rot)));
   platz('Mailand', 'Castello Sforzesco mit der Torre del Filarete', castelloMailand);
   dahinter('Mailand', 'Marmorspitzen des Doms', duomo);
   platz('Malente', 'Holzbergturm neben einem Herrenhaus', land(16, 8, weiss, schiefer), linde(13), holzbergturm);
