@@ -129,8 +129,9 @@ const akte = {
     ],
   },
   fan: {
+    // (mit eigener Einstellung: Gerade stand noch ein Gast da, und das Telefon ist danach wieder weg)
     schritte: [
-      { w: FAN, t: 'Könnten wir vielleicht ein Bild zusammen machen?', bild: 'beide', tut: 'fragtBild', q: V + 679 },
+      { w: FAN, t: 'Könnten wir vielleicht ein Bild zusammen machen?', bild: 'foto', tut: 'fragtBild', q: V + 679 },
       { w: ADAM, t: 'Ja, klar. Magst du vorher einen Glückskeks ziehen?', bild: 'beide', tut: 'bietetAn', q: V + 680 },
       { w: FAN, t: 'Ja, auch gerne.', bild: 'beide', tut: 'freutSich', dauer: 1.8, q: V + 682 },
       { w: ADAM, t: 'Es gibt ein paar Gewinne und viele, viele Verluste.', zu: 'chat', bild: 'zettel', tut: 'sucht', chat: true, q: V + 255 },
@@ -157,7 +158,7 @@ const akte = {
   },
   zweiter: {
     schritte: [
-      { w: FAN, t: 'Ein Bild, ein Bild!', bild: 'beide', tut: 'fragtBild', dauer: 1.8, q: V + 505 },
+      { w: FAN, t: 'Ein Bild, ein Bild!', bild: 'foto', tut: 'fragtBild', dauer: 1.8, q: V + 505 },
       { w: ADAM, t: 'Ja! Willst du vorher einen Glückskeks ziehen?', bild: 'beide', tut: 'bietetAn', q: V + 505 },
       { w: FAN, t: 'Ich habe schon einen gezogen, ich war der Erste.', bild: 'beide', tut: 'hatSchon', q: V + 507 },
       { w: ADAM, t: 'Du kriegst noch einen, komm. Wir brauchen den Content.', bild: 'beide', tut: 'gibtNoch', chat: true, q: V + 510 },

@@ -9,6 +9,7 @@ import { liveLogoTexture } from '../textures.js';
 import { plush, eyeMaterial } from './plushMaterial.js';
 import { buildAdamGeometry, BOTTLE_BASE, BOTTLE_ROTATION, FABRIC, NECK, HEAD_C, EYE_C, EYE_R, BROW_C, JAW_C, STACHE_SMILE, STACHE_POUT, SHOULDER, UPPER_ARM, FORE_ARM, HIP } from './adamSculpt.js';
 import { Mimic, GESTURES, GAZE } from './adamMimic.js';
+import { Sprung } from '../weich.js';
 
 export { plush };
 
@@ -398,6 +399,42 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
   const targets = [{ pos: V(), pole: V(), palm: V() }, { pos: V(), pole: V(), palm: V() }];
   const gest = { steer: 0, wave: 0, cheer: 0, t: 0, megafon: 0, megaSeite: 1, bottle: false, to: null, reach: null, reach2: null, winkt: null };
   const reachTmp = { pos: V(), pole: V(), palm: V() };
+  // Weich hinüber (scenes/hinueber.js): an – die Hände springen nie, sie gehen in weich.js DAUER ans neue Ziel, neu – ab diesem Bild sollen
+  // sie woandershin, schnitt – das Bild ist ein anderes, da darf alles springen, teile – was sich an ihm außer den Armen noch versetzt,
+  // rest – so weit ist jede Hand noch von ihrem Ziel weg (die rechte, die linke)
+  const hinueber = { an: false, neu: false, schnitt: true, teile: [], rest: [V(), V()] };
+  // je Arm: ziel – wo die Hand zuletzt sein sollte, ist – was zu sehen war (pole: dorthin zeigte der Ellbogen, z: die Handfläche), t – wann,
+  // weg – was bis zum Ziel noch fehlt
+  const armWeich = targets.map(() => ({ sprung: new Sprung(3), ziel: V(), ist: { pos: V(), pole: V(), z: V() }, t: -1, weg: V() }));
+  const [achse, quer] = [V(), V()];
+  const UMDREHEN = 14; // rad/s
+  /** Dreht ist um die Achse zu ziel hin, höchstens so weit, wie es sich in dt drehen darf. Beide stehen danach senkrecht auf ihr. */
+  const dreheMit = (ist, ziel, dt) => {
+    for (const v of [ist, ziel]) v.addScaledVector(achse, -v.dot(achse));
+    if (ziel.lengthSq() < 1e-6) return;
+    if (dt < 0 || ist.lengthSq() < 1e-6) return void ist.copy(ziel).normalize();
+    const w = Math.atan2(quer.crossVectors(ist.normalize(), ziel.normalize()).dot(achse), ist.dot(ziel));
+    ist.applyAxisAngle(achse, clamp(w, -UMDREHEN * dt, UMDREHEN * dt));
+  };
+  const armHinueber = (i, arm, tg) => {
+    const w = armWeich[i];
+    const { sprung, ziel, ist } = w;
+    const { t } = gest;
+    if (hinueber.schnitt) sprung.vergiss();
+    if (sprung.springt(tg.pos.distanceTo(ziel), t, hinueber.neu)) w.weg.subVectors(ist.pos, tg.pos);
+    ziel.copy(tg.pos);
+    ist.pos.copy(tg.pos.add(hinueber.rest[i].copy(w.weg).multiplyScalar(sprung.k(t))));
+    // Der Ellbogen klappt nicht um, wenn die Hand unter oder neben der Schulter durchgeht, und die Hand kippt nicht, wenn die Handfläche am
+    // Unterarm entlang zeigt: Beides sprang sonst in einem Bild um bis zu 180°.
+    const dt = hinueber.schnitt ? -1 : clamp(t - w.t, 0, 0.1);
+    w.t = t;
+    achse.subVectors(tg.pos, arm.position).normalize();
+    dreheMit(ist.pole, tg.pole, dt);
+    solveArm(arm, tg.pos, ist.pole, tg.palm);
+    achse.copy(ik.y);
+    dreheMit(ist.z, tg.palm.copy(ik.z), dt);
+    solveArm(arm, tg.pos, ist.pole, ist.z);
+  };
   const waveTo = V();
   // Megafon in der Fensterhand (BrunnenTV): das Modell hängt der Aufrufer an (holdMegaphone), sonst gibt es keins
   let prop = null;
@@ -439,7 +476,8 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
         tg.pole.lerp(reachTmp.pole.set(side * 0.8, -1, -0.1).normalize(), rc.k).normalize();
         tg.palm.lerp(rc.palm || reachTmp.palm.set(0, -0.2, 1).normalize(), rc.k).normalize();
       }
-      solveArm(arm, tg.pos, tg.pole, tg.palm);
+      if (hinueber.an) armHinueber(side < 0 ? 0 : 1, arm, tg);
+      else solveArm(arm, tg.pos, tg.pole, tg.palm);
       const waving = side === (gest.winkt ?? waveSide(drive ? wheel : null));
       // Beim Zuprosten greifen die Finger um die sichtbare Flasche, am Lenkrad bleibt der Fäustling.
       const open = waving && !mega && !gest.bottle && gest.wave > 0.3 && gest.cheer < 0.15;
@@ -614,6 +652,8 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
     },
   };
   vest.visible = false;
+  hinueber.teile.push(root, legL, legR);
+  root.userData.hinueber = hinueber;
   api.setPose('stand');
   api.animate(0);
   return api;

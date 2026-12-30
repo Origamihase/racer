@@ -105,10 +105,10 @@ function endet(ort) {
   E.ort = null;
 }
 
-/** Wo Mini Adam ist, je nachdem, was er tut (sonst: im großen Becken). */
+/** Wo Mini Adam ist, je nachdem, was er tut (sonst: im großen Becken). Während der Gast springt, macht er schon Feierabend und steht hinter ihm an. */
 const WO = {
   begruesst: 'platz', zeigtKlein: 'platz', zeigtGross: 'platz', wirft: 'platz', zielt: 'start', waehltSprung: 'start', springt: 'start', dreht: 'start',
-  steigt: 'klein', planscht: 'klein', ruht: 'klein', stolz: 'kasse', kassiert: 'kasse', antwortet: 'kasse', winktDurch: 'kasse', gastSpringt: 'kasse',
+  steigt: 'klein', planscht: 'klein', ruht: 'klein', stolz: 'kasse', kassiert: 'kasse', antwortet: 'kasse', winktDurch: 'kasse', gastSpringt: 'start',
   startet: 'links', rennt: 'links', keucht: 'rechts', jubelt: 'rechts', rettet: 'gerettet', gerettet: 'gerettet', wehrtAb: 'gerettet',
 };
 // ('curious' schaut zur Seite, auf ein Navi, und 'ouch' macht die Augen zu)
@@ -134,7 +134,7 @@ function sprung(ts, Z, von, nach) {
     const k = clamp((ts - Z.los) / (Z.stufe - Z.los), 0, 1);
     const z = lerp(von[2], vorStufe, k * (0.4 + 0.6 * k));
     // (auf halbem Weg beginnt der Boden des Stands)
-    return { ort: [STUFEN.x, von[1] + (M.boden - von[1]) * smoothstep(M.d / 2 + 0.12, M.d / 2 - 0.05, z), z], flug: 0, rennt: k > 0 && k < 1 };
+    return { ort: [STUFEN.x, von[1] + (M.boden - von[1]) * smoothstep(M.d / 2 + 0.12, M.d / 2 - 0.05, z), z], flug: 0, rennt: ts >= Z.los && k < 1 };
   }
   if (ts < Z.ab) {
     const k = (ts - Z.stufe) / (Z.ab - Z.stufe);
@@ -173,9 +173,11 @@ function stelleAdam(tut, ts, dt) {
     [x, y, z] = S.ort;
     ry = Math.PI * smoothstep(0, ANLAUF.los, ts);
     if (S.rennt) {
-      beine = 0.75 * Math.sin(ts * 24);
-      y += 0.035 * Math.abs(Math.sin(ts * 24));
-      rx = 0.14;
+      const w = (ts - ANLAUF.los) * 24;
+      const g = smoothstep(ANLAUF.los, ANLAUF.los + 0.12, ts) * (1 - smoothstep(ANLAUF.ab - 0.1, ANLAUF.ab, ts));
+      beine = 0.75 * g * Math.sin(w);
+      y += 0.035 * g * Math.abs(Math.sin(w));
+      rx = 0.14 * g;
     }
     if (S.flug > 0) {
       // im Flug beugt er sich vor, oder er dreht sich anderthalbmal: Dann steckt er mit dem Kopf voran
@@ -189,7 +191,8 @@ function stelleAdam(tut, ts, dt) {
         z -= 0.45 * Math.sin(dreh) * Math.cos(ry);
         beine = s > 0 && s < 0.62 ? 0.4 * Math.sin(ts * 21) : 0.2;
       }
-      if (s > 0.68) ry = Math.PI * (1 - smoothstep(0.68, 0.72, s));
+      // (er dreht sich zu den Zuschauern um, solange ihn die Bälle verdecken)
+      ry = Math.PI * (1 - (tut === 'dreht' ? smoothstep(0.64, 0.72, s) : smoothstep(0.06, 0.42, s)));
     }
     E.tief = 0;
   } else if (tut === 'steigt') {
@@ -310,7 +313,7 @@ function badegast(R, tut, ts) {
     lauf = sprung(ts, GAST_LAUF, [STUFEN.x, 0, 3.0], [GAST.x, GAST.y, GAST.z]);
     const s = ts - GAST_LAUF.platsch;
     const [x, y, z] = lauf.ort;
-    gast.wo({ x, y: y - (s > 0 ? 0.6 * tauchtUnter(s) : 0), z, ry: s > 0.2 ? GAST.ry : Math.PI });
+    gast.wo({ x, y: y - (s > 0 ? 0.6 * tauchtUnter(s) : 0), z, ry: lerp(Math.PI, GAST.ry, smoothstep(0.06, 0.5, s)) });
   } else if (kauft) gast.wo(AN_DER_KASSE);
   else if (laeuft || E.wo === 'rechts') {
     const k = tut === 'startet' ? 0 : tut === 'rennt' ? clamp(ts / 3.3, 0, 1) * 0.86 : 0.86 + 0.14 * smoothstep(0, 0.8, ts);
@@ -389,8 +392,9 @@ function adamTut(R, tut, ts) {
     const flug = ts > ANLAUF.ab;
     const sch = Math.sin(ts * 24);
     if (!flug) {
-      greift(rechts, -0.22, 0.42 + 0.06 * sch, 0.14 * sch, 0.6, 0, 0.4);
-      greift(links, 0.22, 0.42 - 0.06 * sch, -0.14 * sch, -0.6, 0, 0.4);
+      // (immer ein Stück vor der Schulter: Genau darunter klappt der Ellbogen von hinten nach vorn um)
+      greift(rechts, -0.2, 0.36 + 0.06 * sch, 0.1 + 0.12 * sch, 0.6, 0, 0.4);
+      greift(links, 0.2, 0.36 - 0.06 * sch, 0.1 - 0.12 * sch, -0.6, 0, 0.4);
     } else {
       greift(rechts, -0.32, 0.72, 0.06, 0.2, 0, 1);
       greift(links, 0.32, 0.72, 0.06, -0.2, 0, 1);

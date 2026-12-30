@@ -15,7 +15,7 @@ import * as HA from '../world/kit/haltung.js';
 import { buildMiniAdam } from '../models/miniAdam.js';
 import { clamp, lerp, smoothstep } from '../util.js';
 import { m } from './context.js';
-import { greift, greiftZu, hand, redet as redetGerade, reicht, seitJetzt, tutJetzt } from './erlebnis-spiel.js';
+import { greift, greiftZu, hand, handJetzt, redet as redetGerade, reicht, seitJetzt, tutJetzt } from './erlebnis-spiel.js';
 
 const { H } = HA;
 /** Mini Adams Plätze: x, y, z, Blick. */
@@ -82,8 +82,8 @@ export const KEKSE_SHOTS = {
 
 // ort – was der Ort dazu gebaut hat, adam, wo – sein Platz, akt – der laufende (nach einer Wahl noch der davor), dran – wer dran ist, mitName – an
 // seinem Keks hängt ein Namensschild,
-// wovon – der Zettel, der zuletzt gelesen wurde, maul – die Schnauze des Hunds (Rahmen des Stands)
-const E = { ort: null, adam: null, wo: '', akt: '', dran: null, mitName: false, wovon: null, maul: [0, 0.4, 0.3] };
+// wovon – der Zettel, der zuletzt gelesen wurde, maul – die Schnauze des Hunds (Rahmen des Stands), schief – so hält er den Kopf
+const E = { ort: null, adam: null, wo: '', akt: '', dran: null, mitName: false, wovon: null, maul: [0, 0.4, 0.3], schief: 0 };
 const rechts = hand(-1);
 const links = hand(1);
 const P = new THREE.Vector3();
@@ -97,7 +97,7 @@ function bauen(rahmen) {
 }
 
 function beginnt(ort, run) {
-  Object.assign(E, { ort, wo: '', akt: '', dran: null, mitName: false, wovon: null });
+  Object.assign(E, { ort, wo: '', akt: '', dran: null, mitName: false, wovon: null, schief: 0 });
   ort.gaeste(run.gaeste);
   ort.spielt(true);
 }
@@ -263,6 +263,13 @@ function tritt(ts) {
   return [y, luft, auf];
 }
 
+/** Den Keks bringt seine rechte Hand, dann hält er ihn mit beiden (nach adamTut). */
+function zeigtHer(tut, ts) {
+  if (tut !== 'zeigtKeks' && tut !== 'zeigtName') return;
+  const { x, y, z } = handJetzt(E.adam, rechts);
+  zeigKeks(vonAdam(x + 0.11, y + (tut === 'zeigtKeks' ? 0.04 : 0.02), z + 0.02), E.adam.root.rotation.y + (tut === 'zeigtKeks' ? 0.35 : 0.1) * Math.sin(ts * 1.6), -0.1);
+}
+
 function sachen(R, tut, ts) {
   const { sachen: D, leute } = E.ort;
   for (const o of [D.keks, D.haelfte1, D.haelfte2, D.handy, D.knochen, leute.gast1.schild, leute.gast2.schild, D.schlinge, D.karton, D.blitz, ...D.kruemel, ...Object.values(D.zettel)]) o.visible = false;
@@ -273,10 +280,8 @@ function sachen(R, tut, ts) {
   D.kiste.visible = !letzte;
   D.leer.visible = letzte && !(tut === 'nimmtLetzten' && ts > 0.8) && tut !== 'liestSelbst';
 
-  // Der Keks
-  if (tut === 'zeigtKeks') zeigKeks(vonAdam(0, 0.53 + 0.012 * Math.sin(ts * 3), 0.31), ry + 0.35 * Math.sin(ts * 1.6), -0.1);
-  else if (tut === 'zeigtName') zeigKeks(vonAdam(0, 0.57 + 0.008 * Math.sin(ts * 3), 0.31), ry + 0.1 * Math.sin(ts * 1.6), -0.1);
-  else if (L && GIBT.has(tut)) {
+  // Der Keks (zeigt Mini Adam ihn her: zeigtHer)
+  if (L && GIBT.has(tut)) {
     const { p } = uebergabe(L, ts);
     if (ts > 0.4) zeigKeks(p, L.fig.rotation.y * smoothstep(1.5, 2.1, ts), 0);
   } else if (tut === 'nimmtLetzten' && ts > 0.8) {
@@ -290,14 +295,14 @@ function sachen(R, tut, ts) {
     if (ts < KNACKT) zeigKeks([p[0], p[1] + 0.01, p[2]], dahin, 0);
     else bricht(p, dahin, smoothstep(KNACKT, KNACKT + 0.5, ts), ts - KNACKT, E.wovon);
   } else if (tut === 'liestVor') bricht(ausgestreckt(L, 9), -0.05, 1, 9, E.wovon, 0.12);
-  else if (L && E.wovon && !['fragtHerr', 'ohneBrille', 'fragtBild', 'foto'].includes(tut)) haelt(L, vonGast(L, TIEF.zettel), !HAND_FREI.has(tut) && vonGast(L, isst(tut, ts) ? mund(L) : TIEF.haelfte));
-  if (E.mitName) namensschild(ts);
+  else if (L && E.wovon && !['fragtHerr', 'ohneBrille', 'fragtBild', 'foto'].includes(tut)) haelt(L, vonGast(L, TIEF.zettel), !HAND_FREI.has(tut) && vonGast(L, mitte(TIEF.haelfte, mund(L), isst(tut, ts))));
 
   // Der Spickzettel: Sonst liegt er auf der Theke
   const b = D.brett;
   b.visible = true;
   if (tut === 'zeigtZettel' || tut === 'sucht' || (tut === 'wahl' && E.wo === 'theke')) {
-    const da = tut === 'zeigtZettel' ? smoothstep(0.1, 0.5, ts) : 1;
+    // (erst greift er danach, dann hebt er ihn hoch)
+    const da = tut === 'zeigtZettel' ? smoothstep(0.25, 0.65, ts) : 1;
     b.position.set(...mitte([-0.62, 1.0, -0.3], vonAdam(0.21, 0.6, 0.29), da));
     b.rotation.set(-0.08, ry - 0.2, -0.05 + 0.03 * Math.sin(ts * 2.2), 'YXZ');
   } else {
@@ -379,8 +384,8 @@ const akkuTelefon = (L, ts) => mitte([-0.26, L.K.hipY + 0.06, 0.16], [-0.17, L.K
 /** Zettel und Hälfte nach dem Lesen (Rahmen des Gasts). */
 const TIEF = { zettel: [0.2, 0.98, 0.34], haelfte: [-0.26, 1.02, 0.3] };
 const mund = (L) => [-0.03, L.K.yN + L.K.kopfY - 0.07, 0.24];
-/** Er isst den Keks. */
-const isst = (tut, ts) => tut === 'hofft' && ts > 0.5 && E.dran !== 'keksfrau';
+/** Er isst den Keks: So weit ist er schon am Mund (0 … 1). */
+const isst = (tut, ts) => (tut === 'hofft' && E.dran !== 'keksfrau' ? smoothstep(0.4, 0.8, ts) : 0);
 /** Der Herr hält den Zettel weit weg, erst näher, dann noch weiter: Es hilft nichts. */
 function ausgestreckt(L, ts) {
   const nah = vonGast(L, [0.02, L.K.yS + 0.02, 0.36]);
@@ -480,10 +485,11 @@ function adamTut(R, tut, ts) {
     for (const h of [rechts, links]) greiftZu(h, g, h.side * 0.31, y + 0.03 * Math.sin(w), 0.16, 0, 1, 0.35);
   };
   if (tut === 'begruesst') kam(rechts, -0.28, 0.72 + 0.03 * Math.sin(w * 1.6), 0.1);
-  else if (tut === 'zeigtKeks') for (const h of [rechts, links]) greiftZu(h, k, h.side * 0.11, 0.49 + 0.012 * Math.sin(ts * 3), 0.29, -h.side, 0.3, 0);
-  else if (tut === 'zeigtName') for (const h of [rechts, links]) greiftZu(h, k, h.side * 0.11, 0.55 + 0.008 * Math.sin(ts * 3), 0.29, -h.side, 0.3, 0);
+  // (nach dem Schnitt hat er den Keks schon in den Händen)
+  else if (tut === 'zeigtKeks') for (const h of [rechts, links]) greift(h, h.side * 0.11, 0.49 + 0.012 * Math.sin(ts * 3), 0.29, -h.side, 0.3, 0);
+  else if (tut === 'zeigtName') for (const h of [rechts, links]) greift(h, h.side * 0.11, 0.55 + 0.008 * Math.sin(ts * 3), 0.29, -h.side, 0.3, 0);
   else if (tut === 'zeigtZettel' || tut === 'sucht' || (tut === 'wahl' && E.wo === 'theke')) {
-    an(links, ort.sachen.brett.position.toArray(), tut === 'zeigtZettel' ? k : 1, [-0.6, 0.2, 0.5], [0.11, -0.07, 0]);
+    an(links, ort.sachen.brett.position.toArray(), tut === 'zeigtZettel' ? smoothstep(0, 0.2, ts) : 1, [-0.6, 0.2, 0.5], [0.11, -0.07, 0]);
     if (tut === 'zeigtZettel') kam(rechts, -0.27, 0.58 + 0.03 * Math.sin(w), 0.12, k * redet);
     else {
       // der Finger geht die Zeilen entlang
@@ -645,7 +651,8 @@ function gast(h, t, L, name, tut, ts, redet, kamera) {
   // was er noch in den Händen hat
   if (E.wovon && !['fragtHerr', 'ohneBrille', 'fragtBild', 'foto'].includes(tut)) {
     an(1, vonGast(L, [TIEF.zettel[0] + 0.2, TIEF.zettel[1] - 0.02, TIEF.zettel[2] - 0.02]), frau ? 0 : 1);
-    an(-1, vonGast(L, isst(tut, ts) ? [mund(L)[0] - 0.06, mund(L)[1] - 0.03, mund(L)[2] - 0.01] : [TIEF.haelfte[0] - 0.04, TIEF.haelfte[1] - 0.02, TIEF.haelfte[2] - 0.02]), 1);
+    const [x, y, z] = mitte(TIEF.haelfte, mund(L), isst(tut, ts));
+    an(-1, vonGast(L, [x - 0.04, y - 0.02, z - 0.02]), 1);
   }
   h[H.kx] += 0.05 * redet * Math.sin(t * 5.2);
   if (tut === 'nett' || tut === 'passtDir') {
@@ -712,10 +719,11 @@ const hundKopf = () => vonGast(E.ort.leute.keksfrau, [DOG_AT[0], 0.36, DOG_AT[2]
 /** Er sitzt vor ihr, dreht sich zu Mini Adam und frisst ihm aus der Hand. */
 function hund(tut, ts) {
   const { fig } = E.ort.leute.keksfrau;
+  const neugierig = tut === 'lobtHund' || tut === 'wahl';
   const zuAdam = ['lobtHund', 'gibtHund', 'frisst'].includes(tut);
   fig.userData.hund = (B, K) => {
     const t = m.worldT;
-    const steht = smoothstep(0, 0.4, ts) * (tut === 'gibtHund' || tut === 'frisst');
+    const steht = tut === 'frisst' ? 1 : tut === 'gibtHund' ? smoothstep(0, 0.4, ts) : 0;
     // (von ihr aus: Mini Adam steht rechts vor ihm)
     const a = E.adam.root.position;
     const h = hundKopf();
@@ -726,7 +734,9 @@ function hund(tut, ts) {
     const o = GELENK.hundKopf * 12;
     const kaut = tut === 'frisst' && ts > SCHNAPPT ? Math.sin((ts - SCHNAPPT) * 15) * (1 - smoothstep(2.4, 2.9, ts - SCHNAPPT)) : 0;
     const vor = tut === 'frisst' ? smoothstep(SCHNAPPT - 0.3, SCHNAPPT, ts) * (1 - smoothstep(SCHNAPPT + 0.15, SCHNAPPT + 0.5, ts)) : 0;
-    const schief = tut === 'lobtHund' || tut === 'wahl' ? 0.28 * smoothstep(0.4, 0.7, ts) * Math.sign(Math.sin(t * 0.9)) : 0;
+    // (schief, mal nach links, mal nach rechts, und danach wieder gerade)
+    if (neugierig) E.schief = 0.28 * smoothstep(0.4, 0.7, ts) * clamp(6 * Math.sin(t * 0.9), -1, 1);
+    const schief = neugierig ? E.schief : tut === 'gibtHund' ? E.schief * (1 - smoothstep(0, 0.3, ts)) : 0;
     dreh(B, o, zuAdam ? -0.1 + 0.3 * vor + 0.1 * kaut : -0.12, yaw + (zuAdam ? 0.4 * yaw : -0.5), schief);
     if (vor > 0) {
       B[o + 9] += 0.05 * vor * Math.sin(yaw);
@@ -739,22 +749,29 @@ function hund(tut, ts) {
 }
 
 // --- Bild -----------------------------------------------------------------------------------------------------------------------------
-const bild = (R) => (R.phase === 'aus' ? 'totale' : R.phase === 'wahl' ? (R.nr % 2 ? 'wartetFrau' : 'wartet') : R.schritt?.bild);
+const bild = (R) => (R.phase === 'aus' ? 'totale' : R.phase === 'wahl' ? (E.dran === 'keksfrau' ? 'wartetFrau' : 'wartet') : R.schritt?.bild);
 const kameraOrt = (R) => {
   const s = bild(R) ?? 'totale';
   return s === 'totale' ? [0.2, 1.4, 3.6] : KEKSE_SHOTS[s].pos;
 };
 
 function zeichne(R, { probe }) {
-  if (!E.akt) stelleLeute(R.nr % 2 ? 'zweiter' : 'sprueche');
-  const tut = R.phase === 'aus' ? (R.nr % 2 ? 'fragtBild' : 'begruesst') : tutJetzt(R) ?? 'begruesst';
+  // (solange er aussteigt, warten schon die auf ihn, mit denen der Besuch beginnt)
+  const [erster] = R.schritte;
+  if (!E.akt) stelleLeute(erster.akt);
+  const tut = R.phase === 'aus' ? erster.tut : tutJetzt(R) ?? erster.tut;
   const ts = R.phase === 'aus' ? 0 : seitJetzt(R);
   stelleAdam(R, tut, ts);
   gaeste(R, tut, ts);
   sachen(R, tut, ts);
   adamTut(R, tut, ts);
+  zeigtHer(tut, ts);
+  if (E.mitName) namensschild(ts);
   if (probe) E.ort.probe();
 }
 
+/** Was außer den Leuten weich hinübergeht (hinueber.js). */
+const dinge = ({ sachen: D, leute: { gast1, gast2 } }) => [D.keks, D.schlinge, gast1.schild, gast2.schild, D.brett];
+
 /** Diese Szene für erlebnis.js. */
-export const KEKSE_SZENE = { name: 'Die Glückskekse: Besuch', shots: KEKSE_SHOTS, licht: LICHT, bauen, beginnt, endet, schritt, bild, zeichne, frei: [0.2, 2.8, 5.0] };
+export const KEKSE_SZENE = { name: 'Die Glückskekse: Besuch', shots: KEKSE_SHOTS, licht: LICHT, bauen, beginnt, endet, schritt, bild, zeichne, dinge, frei: [0.2, 2.8, 5.0] };

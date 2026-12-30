@@ -291,6 +291,7 @@ function bauen(core, haus, leute) {
     baelle.ruhe();
     meister.wo(MEISTER);
     gast.wo(GAST);
+    gast.fig.visible = true;
     meister.spiele(null);
     gast.spiele(null);
     spielt = false;
@@ -304,7 +305,9 @@ function bauen(core, haus, leute) {
     const [fein, grob] = baelle.netze;
     fein.visible = da && weg < 16;
     grob.visible = da && !fein.visible;
-    meister.fig.visible = gast.fig.visible = da;
+    meister.fig.visible = da;
+    // (ob der Gast noch da ist, bestimmt in der Szene sie)
+    if (!spielt) gast.fig.visible = da;
     if (!da) return;
     for (const [i, wer] of [meister, gast].entries()) {
       HA.stehen(wer.h, t, 3 + i * 8, { neugier: wer.spiel ? 0.15 : 0.5 });

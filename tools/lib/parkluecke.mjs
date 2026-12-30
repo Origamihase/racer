@@ -71,16 +71,16 @@ export function spiel(secs, plan, { money = 100, wallet = 0, target = -1, speech
   g.markt = new Marktkauf(g);
   g.markt.reset(seed);
   if (speech) g.studio = new Studio(g);
-  /** secs Sekunden weiter (je Bild: bild(g)). */
-  const step = (dauerS, bild = null) => {
-    for (let t = 0; t < dauerS - 1e-9; t += 0.05) {
-      g.t += 0.05;
+  /** dauerS Sekunden weiter, in Schritten von takt (je Bild: bild(g)). */
+  const step = (dauerS, bild = null, takt = 0.05) => {
+    for (let t = 0; t < dauerS - 1e-9; t += takt) {
+      g.t += takt;
       for (const w of wartet.filter((q) => q.t <= g.t)) {
         wartet.splice(wartet.indexOf(w), 1);
         w.f();
       }
-      g.gags.updateMitleid(0.05);
-      g.markt.update(0.05);
+      g.gags.updateMitleid(takt);
+      g.markt.update(takt);
       bild?.(g);
     }
   };
