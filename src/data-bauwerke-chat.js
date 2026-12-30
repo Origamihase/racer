@@ -217,6 +217,10 @@ export const BAUWERK_CHAT = {
     'Der Kölner Dom! Ach nee. Den gab\'s im Stream auch schon in Düsseldorf, Hamburg und Marburg ⛪😂', // mfL9SKugyqo 1:18:11, Ki-YHZHriUw 1:25, FrbtZZxtuB4 9:46
     'Ein Dom ohne Riesenrad? In Hamburg stand eins, und Adam durfte es 2025 sogar steuern 🎡⛪', // pgo5rmDcsbI 10:40
   ],
+  Langen: [
+    'Riesige Kirche! Adam 2017 in Danzig: „In Anzahl der Steckdosen, Knöpfe, Bitrate oder was?“ ⛪😂', // dEbgyKT-xbo 3:45:37
+    'Rollläden halb zu! Adam 2017, etwas lauter: „dann gehen immer gleich die Rollläden zu“ 🪟😂', // hVvaesQ4uh0 5:27:36
+  ],
   Leipzig: [
     'Ein Konzerthaus! Adam 2018 als „SkylineTV.fm“: „Klassik läuft am besten, das ist echt cool“ 🎻', // f5Xm8FcgHcM 17:16
     'Zum Glück keine Oper! Adam 2018: „Die sollen spielen, aber die sollen keine Lieder einbauen“ 🎻😂', // xno3XUE_zvc 30:20
@@ -328,6 +332,10 @@ export const BAUWERK_CHAT = {
   ],
   'Santo Domingo Este': [
     'Ein Leuchtturm für Kolumbus! In Stavanger hieß 2023 ein Bus Columbus, und der fuhr von allein 🚌', // XRwjv__9TuI 1:57:14 bis 1:57:37
+  ],
+  'Seefeld in Tirol': [
+    'So viele Balkone! Darmstadt 2017: „Man hat einen wunderschönen Ausblick auf die Straße“ 😍😂', // Sjnbu_zuts4 3:19:44
+    'Restaurant! „Kommen jetzt noch Gäste? Oder hat sich schon rumgesprochen, dass ich hier bin?“ 😂', // DpMZB71JMDM 2:12:22
   ],
   Slubice: [
     'Adam: „Soweit ich das jetzt richtig auf Wikipedia gelesen habe, gibt es keine Einhörner“ 🦄', // wRWwTjtKUaw 13:45
