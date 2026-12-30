@@ -8,7 +8,8 @@ import { ladePreis } from '../map/ladepreis.js';
 import { FRIST } from './frist.js';
 import { WAY } from './parts/ziel.js';
 import { RUEBER } from './trip.js';
-import { POST } from '../map/parks.js';
+import { POST, parkBoard } from '../map/parks.js';
+import { BOARD_M, NEAR_M, fmtRoad } from '../map/navroute.js';
 import { BRAKE_PLAN } from '../world/xxl/plan.js';
 import { hinweisTaste } from '../ui/controls.js';
 
@@ -19,6 +20,18 @@ function kmWords(km) {
     return v === 1 ? 'einem Kilometer' : v.toFixed(1).replace('.', ',').replace(',0', '') + ' Kilometern';
   }
   return Math.round(km) + ' Kilometern';
+}
+/**
+ * Wo der Ladeplatz q (trip.js restsAhead) liegt, in OMIs Worten und gezählt wie im Navi: „in 39 Kilometern“, das sind
+ * Reisekilometer; auf dem letzten Kilometer echter Straße „in 400 Metern“ (navroute.js fmtDistance). Und wo Tafeln und
+ * Navi schon die Meter bis zu seiner Ausfahrt zählen (parks.js parkBoard, navroute.js NEAR_M), nennt sie die Ausfahrt.
+ * (Code-Audit 11 R80-A16, 30.12.2026, Mitlesen eines Streams aus London: „Nächste Ausfahrt: 5 Rasthof Shap in
+ * 450 Metern. Dort fahren wir ab.“, gleich danach „Ladestopp eingeplant: Ladepark Shap, in 10 Kilometern.“)
+ */
+function wo(q) {
+  if (q.ausfahrt <= Math.max(parkBoard(q.fork), NEAR_M)) return (q.post >= 0 ? 'hinter' : 'an') + ' der nächsten Ausfahrt';
+  if (q.m <= BOARD_M && q.m - q.realM < 1) return 'in ' + fmtRoad(Math.max(q.m, 10)).replace('m', 'Metern');
+  return 'in ' + kmWords(q.km);
 }
 /**
  * Akku-Karte des Mittelbildschirms (Akku.lowBattery, Game.screenState lowBattery): unter at[0] Prozent „Akku fast leer“,
@@ -287,7 +300,7 @@ export class Akku {
       if (frueh) this.named.add(platz);
       this.earlyTarget = ziel;
     }
-    const satz = (q) => fillTemplate(!q ? A.none : q.planned ? A.planned : lvl === 3 ? A.veryLow : lvl || !fits(q) ? A.low : A.last, { pct: Math.round(p.battery), park: q ? q.name : '', km: q ? kmWords(q.km) : '' });
+    const satz = (q) => fillTemplate(!q ? A.none : q.planned ? A.planned : lvl === 3 ? A.veryLow : lvl || !fits(q) ? A.low : A.last, { pct: Math.round(p.battery), park: q ? q.name : '', wo: q ? wo(q) : '' });
     const text = satz(r);
     // Die Warnung lautet, wie es ist, wenn OMI sie spricht – auch nach einer Folge, die sie abbrach, oder nach einer
     // Szene, in der sie wartete (speech.js wortlaut): Prozent und Kilometer von dann. Passt sie nicht mehr – der Akku
@@ -557,11 +570,11 @@ export class Akku {
     // L im Zielort, der nächste Park liegt dahinter –, kennt nextRest ihn erst nach der Ankunft und fand nichts, und der
     // Satz entfiel schon beim Einplanen: L plante, OMI schwieg. Dann bleiben die Kilometer vom Einplanen. Code-Audit 11
     // R30-D2, 19.12.2026, Prüffahrer Keim 1105 in San Francisco: „Ladestopp eingeplant: Ladepark Suisun …“ kam nie)
-    const satz = fillTemplate(A.set, { park: r.name, km: kmWords(r.km) });
+    const satz = fillTemplate(A.set, { park: r.name, wo: wo(r) });
     const wortlaut = () => {
       if (this.charging || trip.stop !== r.park || trip.post !== r.post) return null;
       const q = trip.nextRest();
-      return q && q.planned && q.park === r.park && q.post === r.post ? fillTemplate(A.set, { park: q.name, km: kmWords(q.km) }) : satz;
+      return q && q.planned && q.park === r.park && q.post === r.post ? fillTemplate(A.set, { park: q.name, wo: wo(q) }) : satz;
     };
     this.g.say(satz, 'happy', { wortlaut });
   }

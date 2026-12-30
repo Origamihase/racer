@@ -2135,7 +2135,7 @@ export const JOB_TEMPLATES = [
 // Reise: OMIs Akku-Warnungen nennen einen Ladeplatz mit Entfernung (akku.js journeyBattery: ein Ladepark oder die
 // Ladesäule eines Orts, „Ladesäule in …“); Taste L oder der Knopf „Ladestopp einplanen“ machen ihn zum Zwischenziel.
 // Dort parkt der Wagen an der freien Säule ein und lädt im Zeitraffer voll (Akku.start, xxl/charge.js STOP). {pct}
-// Prozent, {park} Name, {km} Weg.
+// Prozent, {park} Name, {wo} „in 39 Kilometern“ oder „an der nächsten Ausfahrt“ (akku.js wo).
 /**
  * So schnell sinkt der Akku, gemessen am ursprünglichen Verbrauch (Player.update: Stream-Technik und Fahren; REISE_AKKU
  * perM rechnet damit): halb so schnell (Besitzer, 27.11.2026: „etwa 50 % langsamer sinken“).
@@ -2158,12 +2158,12 @@ export const REISE_AKKU = {
   // 0,0053 bis 0,0061 samt dem Halt am Brunnen; mal AKKU_TEMPO)
   perM: { open: 0.0052 * AKKU_TEMPO, real: 0.0065 * AKKU_TEMPO },
   measure: 1500,
-  low: 'Akku {pct} Prozent. Nächster Ladestopp: {park}, in {km}. Einplanen?',
-  last: 'Akku {pct} Prozent. {park} in {km} liegt noch in Reichweite. Ladestopp einplanen?',
-  veryLow: 'Akku nur noch {pct} Prozent! {park} in {km}. Bitte dort laden.',
-  planned: 'Akku {pct} Prozent. Der Ladestopp ist eingeplant: {park}, in {km}.',
+  low: 'Akku {pct} Prozent. Nächster Ladestopp: {park}, {wo}. Einplanen?',
+  last: 'Akku {pct} Prozent. {park} {wo} liegt noch in Reichweite. Ladestopp einplanen?',
+  veryLow: 'Akku nur noch {pct} Prozent! {park} {wo}. Bitte dort laden.',
+  planned: 'Akku {pct} Prozent. Der Ladestopp ist eingeplant: {park}, {wo}.',
   none: 'Akku {pct} Prozent, und keine Ladesäule auf dem Weg. Bitte sparsam fahren.',
-  set: 'Ladestopp eingeplant: {park}, in {km}.',
+  set: 'Ladestopp eingeplant: {park}, {wo}.',
   cancel: 'Ladestopp gestrichen.',
   noPark: 'Keine Ladesäule auf dem Weg.',
   missed: 'Ladestopp verpasst.',

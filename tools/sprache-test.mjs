@@ -919,8 +919,12 @@ function ok(cond, msg) {
     S.lauf(15);
     return true;
   };
-  // Der nächste Ladeplatz, auch einer abseits des Wegs, liegt so weit voraus, dass er nach der Folge noch kommt
-  const platzVoraus = (g) => (g.world.trip().nextRest(undefined, undefined, true)?.km ?? 0) > 3;
+  // Der nächste Ladeplatz, auch einer abseits des Wegs, liegt so weit voraus, dass er nach der Folge noch kommt, und seine
+  // Ausfahrt so weit, dass OMI auch dann noch Kilometer nennt (kurz davor nennt sie die Ausfahrt: akku.js wo, R80-A16)
+  const platzVoraus = (g) => {
+    const q = g.world.trip().nextRest(undefined, undefined, true);
+    return !!q && q.km > 3 && q.ausfahrt > 3000;
+  };
   const neu = (S, n) => S.log.slice(n);
   // (Game.say reiht erst nach dem Gong ein: warten, bis der Satz in der Sprachausgabe steht)
   const warte = (S, n, pred, sek = 6) => {
