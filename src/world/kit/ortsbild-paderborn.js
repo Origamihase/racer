@@ -285,7 +285,7 @@ function anbau(b, x0, x1, wappen) {
     for (const p of [-0.75, 0, 0.75]) F.extrude(arch(p, 0.58, 0.85, p ? 2.1 : 2.8, lod ? 3 : 5), 0.12, 0.14, tief, FLACH);
     if (lod) return;
     for (const p of [-0.52, 0.52]) flach(b, circle(0.18, 6), p, 3.35, 0.14, tief);
-    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) F.box(s * (w / 2 - (i % 2 ? 0.3 : 0.42)), i * 0.76, 0.03, i % 2 ? 0.6 : 0.84, 0.72, 0.1, gelb, { skip: 'k' });
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) F.box(s * (w / 2 - (i % 2 ? 0.3 : 0.42)), i * 0.76, 0.015, i % 2 ? 0.6 : 0.84, 0.72, 0.1, gelb, { skip: 'k' });
     if (wappen) F.box(0, 4.12, 0.1, 0.6, 0.5, 0.2, gelb, { skip: 'k', bottom: true });
   });
 }

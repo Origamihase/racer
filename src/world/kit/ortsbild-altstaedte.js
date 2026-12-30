@@ -332,7 +332,7 @@ export const rathausAachen = bruchstein(quader(bauwerk(41, 14, 35.8, b => {
   };
 
   // Das Haus und sein steiles Dach
-  F.box((x0 + x1) / 2, 0, zr, x1 - x0, 15.62, zf - zh, stein, { skip: 'br' });
+  F.box((x0 + x1) / 2, 0, zr, x1 - x0, 15.6, zf - zh, stein, { skip: 'br' });
   b.dach(() => F.box((x0 + x1) / 2, 15.2, zr, x1 - x0 - 0.7, 0.12, zf - zh - 0.7, dach, { skip: 'b' }));
   const [yf, first] = [15.3, 22];
   const lage = y => zf - 0.8 - ((y - yf) / (first - yf)) * (zf - 0.8 - zr);
@@ -833,7 +833,7 @@ export const konstmuseumGoeteborg = klinker(quader(bauwerk(46, 17, 16.6, b => {
 
   b.at(xm, 0, 0, 0, () => {
     // Das Museum: unten geschlossen, darüber die Wand mit den Nischen, Gesims und Attika
-    F.box(0, 0, (zf + zh) / 2, 2 * R, y1, zf - zh, gelb, { skip: 'b' });
+    F.box(0, 0, (zf + zh) / 2, 2 * R, y1 - 0.02, zf - zh, gelb, { skip: 'b' });
     F.box(0, y1, (zf - 1 + zh) / 2, 2 * R, 14.2 - y1, zf - 1 - zh, gelb, { skip: 'btf' });
     b.at(0, 0, zf, 0, () => {
       nischenwand(b, 2 * R, y1, 14.2, achsen, 1.8, 6.68, 1, gelb);
@@ -871,7 +871,7 @@ export const konstmuseumGoeteborg = klinker(quader(bauwerk(46, 17, 16.6, b => {
     for (let i = 0; i < 4; i++) F.box(0, yt, (zf - 0.02 + zf + 1.6 - i * 0.4) / 2, 27 - i * 0.05, (i + 1) * 0.3, 1.62 - i * 0.4, i % 2 ? granit : platte, { skip: 'bk' });
     for (const s of [-1, 1]) {
       statue(s * 5.27, yt, zf + 1.1, 1.3);
-      statue(s * 13.2, yt, zf + 1.4, 1.1);
+      statue(s * 13.14, yt, zf + 1.4, 1.1);
     }
     // Die Terrasse mit Pollern und Ketten, dahinter fünf Fahnenmasten
     F.box(0, 0, (zt + zf) / 2, 2 * R, yt - 0.16, zt - zf, granit, { skip: 'bk' });

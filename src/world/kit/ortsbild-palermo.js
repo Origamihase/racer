@@ -68,7 +68,7 @@ function querwand(b) {
     }
     F.box(s * 5.7, 12.3, 0.1, 2.7, 1.2, 0.22, marmor, { skip: 'kb' });
   }
-  F.box(0, 2.1, 0.06, 13.9, 0.26, 0.16, marmor, { skip: 'k', bottom: true });
+  F.box(0, 2.1, 0.06, 13.82, 0.26, 0.16, marmor, { skip: 'k', bottom: true });
   for (const x of [-3, 0.1, 3.1]) { F.rect(x, 0.96, 0.02, 1.06, 0.96, tief); if (!lod) for (let i = 0; i < 4; i++) F.rect(x + (i - 1.5) * 0.24, 0.96, 0.034, 0.04, 0.96, marmor); }
   // das Fenster in seinem Rahmen mit Ohren und Schlussstein
   F.extrude(flachbogen(0, 3.3, 15.05, 5.65, 0.42, lod ? 4 : 8), 0, 0.16, hell, { caps: 'f', bottom: true });
@@ -417,7 +417,7 @@ function tor(b) {
     if (!lod) for (let i = 0; i < 9; i++) F.box(s * 1.86, 1.62 + i * 0.44, 0.2, 1.42, 0.34, 0.36, grau, { skip: 'k', bottom: true });
     F.box(s * 1.9, 0, 0.62, 0.92, 1.5, 0.84, zier, { skip: 'kb' });
     F.cyl(s * 1.9, 1.5, 0.66, 0.33, 0.28, 3.7, porphyr, { seg: lod ? 6 : 12 });
-    F.box(s * 1.9, 1.48, 0.66, 0.8, 0.16, 0.76, zier, { skip: 'b' });
+    F.box(s * 1.9, 1.48, 0.68, 0.8, 0.16, 0.76, zier, { skip: 'b' });
     F.box(s * 1.9, 5.16, 0.62, 0.8, 0.36, 0.8, zier, { skip: 'k', bottom: true });
     F.box(s * 1.9, 5.5, 0.56, 0.72, 0.76, 0.76, relief, { skip: 'k', bottom: true });
   }
