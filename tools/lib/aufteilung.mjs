@@ -12,6 +12,7 @@ const kosten = [
   'sprache 62 taktgeber 60 rasen 59 vorstadt 59 dorf 56 reihen 56 schirm 56 wasser 56 ortsraten 54 lava 51 testlauf5 51 gegenverkehr 50 platzladen 50',
   'hymne 49 fernverkehr 47 rubriken 47 flusskarte 46 heyomi 46 laub 46 belag 45 stadtufer 45 steckbrief 45 chatstimmung 42 bausteinspeicher 40 gras 40',
   'platzseite 40 bergschnee 39 burgen 39 abspannzahlen 38 flur 38 wiper 38 tafelsicht 37 testlauf3 37 leben 36 sendezeit 34 sperrflaechen 34 geaendert 33',
+  'platzrand 112 hausteile 40 ortsfarben 32 schneefall 10 brunnenankunft 9 terrassen 7',
   'fivejobs 32 sauf 32 spezialfolgen 32 verkehr 32 course 31 dach 31 weide 31 kleine 30 ortschat 30 prost 30 buendig 29 ortsdurchsagen 29 sternhimmel 29',
   'stream-leck 29 brunnengleich 28 tempolimit 28 hinweise 27 testlauf6 27 fangboden 26 tesla 26 dorfvoraus 25 ereignis 25 oberflaechen 25',
   'schattenflimmern 25 schoennbrun 25 twitchfunde 25 ansagelage 24 laden 24 modellstadt 24 schildleinwand 24 testlauf4 24 fernfahrt 23 sammler 23',
