@@ -12,7 +12,7 @@ export const ORTSBRUNNEN = {
   'Alsfeld': { name: 'Grabbrunnen', kinds: ['fountainObelisk'], fig: 'steinkugel', stone: 'grau', mat: 'stein', extra: 'ortsmodell', bau: { typ: 'grab' } },
   'Auerswalde': { name: 'Weißer Brunnen', kinds: ['fountainWell'], fig: null, stone: 'weiss', mat: 'stein', extra: 'ortsmodell', bau: { typ: 'auerswalde' },
     fest: { zeit: 'ostern', name: 'Auerswalder Osterkrone', fig: 'osterbogen', mat: 'bunt', stoff: 'Holz und Reisig', bau: { typ: 'auerswalde', krone: true } } },
-  'Bacharach': { name: 'Neurather Laufbrunnen', kinds: ['fountainTrough'], fig: 'rohr', stone: 'sand', mat: 'dunkel', extra: 'ortsmodell', stoff: 'Gusseisen und Stein', bau: { typ: 'bogenwand' } },
+  'Bacharach': { name: 'Neurather Laufbrunnen', kinds: ['fountainTrough'], fig: 'rohr', stone: 'basalt', mat: 'dunkel', extra: 'ortsmodell', stoff: 'Gusseisen und Stein', bau: { typ: 'original' } },
   'Bad Hindelang': { name: 'Salzfahrerbrunnen', kinds: ['fountainMarket'], fig: 'pferd', stone: 'blaustein', mat: 'bunt', extra: 'ortsmodell', bau: { typ: 'salz' } },
   'Bad Kreuznach': { name: 'Originalebrunnen', kinds: ['fountainStar'], fig: 'polizist', stone: 'grau', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'originale' } },
   'Bad Salzig': { name: 'Leonorenquelle', kinds: ['fountainPump'], fig: 'rohr', stone: 'travertin', mat: 'dunkel', extra: 'ortsmodell', stoff: 'Basalt und Schiefer', bau: { typ: 'original' } },
