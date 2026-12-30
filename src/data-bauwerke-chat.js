@@ -289,6 +289,10 @@ export const BAUWERK_CHAT = {
     'Zwei Kirchen am Marktplatz! „Wenn man unentschlossen ist, kann man hier quasi wechseln“ ⛪😄', // 9LlhMHVoA3c 9:03
     'Adam 2018 zur Begrüßung: „18 Uhr, die Dorfglocken läuten hier in Ludwigsburg“ 🔔', // 9LlhMHVoA3c 0:00
   ],
+  Mdina: [
+    'Die Mauer! Mdina 2018: „Man darf ja auch nicht runterfallen laut dem Schild“ 🏰😂', // XuR-yL3Ily0 3:06:07
+    'Leute am Tor! Mdina 2018: „So, das sind die ganzen Komparsen-Darsteller“ 🎬😂', // XuR-yL3Ily0 2:38:26
+  ],
   Mailand: [
     'Castello Sforzesco! Im Stream ging es 2019 um die Ecktürme, „die etwa 20 Meter hoch sind“ 🏰', // 7Eh9VfC5Y2c 9:42 bis 9:47
     'Dahinten der Dom! 2019 hieß es: „Ich habe noch Zahlen“. Es wurden 3.500 Skulpturen ⛪📊', // 7Eh9VfC5Y2c 4:52 bis 4:56
@@ -413,6 +417,10 @@ export const BAUWERK_CHAT = {
     'Adam: „Soweit ich das jetzt richtig auf Wikipedia gelesen habe, gibt es keine Einhörner“ 🦄', // wRWwTjtKUaw 13:45
     'Das Wikipedia-Denkmal! 2018 stand SkylineTV in der englischen, im Artikel zu einem Song 📚😎', // K-63iuFbHcc 16:53
     'Und das Denkmal fürs SkylineTV-Wiki? Das hat eine eigene Seite über Sprünge in Pappkartons 📦📚', // Wiki „Pappkarton-Sprünge“
+  ],
+  Schweinfurt: [
+    'So viele goldene Figuren! Adams vier Rohstoffe: „Holz, Nahrung, Gold und Pampelmuse“ 😂', // Prc_B7Q2AHw 25:43
+    'Turmuhr! Adam 2018: „Ich kann gucken, aber ich warte, bis es mir durchgesagt wird“ 🕰️😂', // lO2fVi53ztY 1:34:52
   ],
   Speyer: [
     'Der Dom! Adam 2025: „das Einzige, also eines der vielen Sachen, die sie haben“ ⛪😅', // 5UPO34y5bkY 0:40
