@@ -70,7 +70,8 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
   // Wagen durch ihn fährt). Was sonst „hier“ sagt, meint die Straße, auf der er gerade ist: Ein Fischbrötchen kostet nur im
   // Ort etwas. (Code-Audit 11 R70-A14, 23.12.2026: „Hier saß Adam früher im Studiopublikum“ stand auf der ganzen Fahrt nach
   // Köln im Chat)
-  const ortsTag = (k) => /\bhier\(g, /.test(String(FACTS[k]));
+  // (nicht aber nicht…, etwa nichtinnsbruck: überall sonst)
+  const ortsTag = (k) => /(?<!!)\bhier\(g, /.test(String(FACTS[k]));
   const memes = MEME_CHAT.filter((l) => tags(l).some(ortsTag));
   ok(memes.length > 30, `nur ${memes.length} Memes zu einem Ort – prüft der Abschnitt noch?`);
   for (const l of memes) ok(!falschDa(l), `Meme: die Zeile ${falschDa(l)}: ${l}`);

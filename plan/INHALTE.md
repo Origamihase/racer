@@ -51,6 +51,7 @@ Eine Zeile, die nur manchmal stimmt, braucht ein Stichwort. Die ganze Liste steh
 | Autobahn, im Ort, unterwegs | `ab`, `drin`, `unterwegs`; „hier“ nur mit `drin` |
 | Wischer, Lenkrad, Mini Adam im Wagen | `wagen` |
 | links, rechts | `rechtsverkehr` |
+| „hier“ im Vergleich mit einem anderen Ort, oder von ihm wie von weit weg | `nichtgifhorn`, `nichtinnsbruck` … (ein neuer Ort: `woanders` in `FACTS`) |
 | Gebote, Siegen im Navi | `offen`, `siegen`, `nichtsiegen` |
 | Glühwein, Weihnachten | `winter`; alles Festliche über `istZeit(…)` aus `src/game/festzeit.js` |
 

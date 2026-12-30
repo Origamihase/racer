@@ -95,6 +95,8 @@ function bauwerkHier(g) {
 }
 /** Ist der Ort key das Navi-Ziel, oder fährt der Wagen gerade durch ihn? (die Orts-Stichworte der Memes) */
 const hier = (g, key) => (!!g.navi.target && placeKey(g.navi.target.place) === key) || placeKey(townHere(g)) === key;
+/** … und das Gegenteil, für Sätze, die von einem Ort reden wie von weit weg oder „hier“ mit ihm vergleichen. */
+const woanders = (key) => (g) => !hier(g, key);
 /** Liegt das Navi-Ziel im Land cc, oder fährt der Wagen gerade dort? */
 function imLand(g, cc) {
   const t = g.navi.target;
@@ -397,6 +399,16 @@ export const FACTS = {
   leipzig: (g) => hier(g, 'Leipzig'),
   berlin: (g) => hier(g, 'Berlin'),
   hannover: (g) => hier(g, 'Hannover'),
+  // nicht…: weder in diesem Ort noch auf dem Weg dorthin. (Code-Audit 11 R80-A10, 30.12.2026: Beim Funkloch in Gifhorn sagte OMI „In
+  // Gifhorn wollte ein Hausmeister alle Frequenzen löschen. Hier war er nicht.“, und in Innsbruck hoffte der Chat auf „keine
+  // 6 € wie in Innsbruck“)
+  nichtbocholt: woanders('Bocholt'),
+  nichtbraunschweig: woanders('Braunschweig'),
+  nichtgifhorn: woanders('Gifhorn'),
+  nichtinnsbruck: woanders('Innsbruck'),
+  nichtmuenster: woanders('Münster'),
+  nichtnuernberg: woanders('Nürnberg'),
+  nichtsanfrancisco: woanders('San Francisco'),
   polen: (g) => imLand(g, 'PL'),
   frankreich: (g) => imLand(g, 'FR'),
   // europa: der Wagen fährt in Europa. (Über vier Wohnmobile schrieb der Chat auch in Japan und Südafrika „Die fahren
@@ -1111,7 +1123,8 @@ export class EreignissePart {
         // geschrieben.“)
         this.burst(() => 'F', 4, 1.2);
         this.burst(CHAT.funkloch, 2, 1.6);
-        const omi = BOARD.funkloch[this.funklochN++ % BOARD.funkloch.length];
+        const saetze = BOARD.funkloch.filter((l) => this.fits(l)).map(untag);
+        const omi = saetze[this.funklochN++ % saetze.length];
         // (Code-Audit 11 R69-A12, 23.12.2026: Hinter einem langen Satz kam er bis zu acht Sekunden, nachdem das Bild
         // wieder da war)
         const bis = this.t + this.funkloch + FUNKLOCH.nach;
