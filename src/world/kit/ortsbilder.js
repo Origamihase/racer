@@ -89,6 +89,8 @@ import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { marienkircheGelnhausen } from './ortsbild-gelnhausen.js';
 import { basilikaWeingarten } from './ortsbild-weingarten.js';
 import { schlossBruchsal } from './ortsbild-bruchsal.js';
+import { rathausOsnabrueck } from './ortsbild-osnabrueck.js';
+import { nidarosdom } from './ortsbild-trondheim.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
@@ -422,7 +424,7 @@ export function ortsbilder() {
   platz('Osaka', 'Burg mit gestaffelten grünen Dächern', burgOsaka);
   platz('Osijek', 'Doppeltürme in der Tvrđa', zwiebel(6, 24, gelb, schiefer), palais(14, 12, gelb, ton), zwiebel(6, 24, gelb, schiefer));
   platz('Oslo', 'Monolith im Vigelandpark', monolithOslo);
-  platz('Osnabrück', 'Friedensrathaus', rund(4, 14, stein), land(20, 12, stein, schiefer), rund(4, 14, stein));
+  platz('Osnabrück', 'Rathaus und Stadtwaage', rathausOsnabrueck);
   platz('Paderborn', 'Der Dom mit Westturm, Paradies und Querhaus, vom Markt aus gesehen', domPaderborn);
   platz('Passau', 'Neue Bischöfliche Residenz mit ihren zwei Portalen am Residenzplatz', residenzPassau);
   platz('Perth (Schottland)', 'Graue Turmspitze am Tay', land(14, 11, stein, schiefer), spitz(7, 32, grau), boegen(2, 14, 7, stein));
@@ -509,7 +511,7 @@ export function ortsbilder() {
   platz('Traben-Trarbach', 'Jugendstil-Brückentor', rund(7, 18, lachs), boegen(1, 13, 9, rosa, land(13, 7, lachs, schiefer)), rund(7, 18, lachs));
   platz('Trier', 'Steipe und Rotes Haus', steipeTrier);
   dahinter('Trier', 'Porta Nigra', quader(porta, grau, stein));
-  platz('Trondheim', 'Nidarosdom und Speicherhäuser', spitz(9, 36, grau, kupfer), kirche(15, 16, grau, kupfer), giebel(9, 12, rot, schiefer));
+  platz('Trondheim', 'Nidarosdom', nidarosdom);
   platz('Turin', 'Mole Antonelliana', lauben(10, 12, gelb), mole, lauben(10, 12, gelb));
   platz('Turku', 'Dom und Holzhäuser am Aurajoki', spitz(8, 31, ziegel, kupfer), giebel(10, 8, gelb, schiefer), giebel(9, 8, mint, rot));
   platz('Uelzen', 'Hundertwasser-Bahnhof mit goldenen Kugeln', klinker(bahnhofsturm(17), ziegel), klinker(lauben(17, 12, ziegel, kupfer)), klinker(bahnhofsturm(15), ziegel));

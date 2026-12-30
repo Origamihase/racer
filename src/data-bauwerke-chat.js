@@ -204,6 +204,10 @@ export const BAUWERK_CHAT = {
     'Vier Fachwerkhäuser am Stück! 2019 hatte der VIP-Stream hier zum ersten Mal einen Guide 🏘️', // Wiki, 05.07.2019 Fritzlar - Street Food Festival
     'Der Ritter vorm Fachwerk wartet: VIP-Brunnen von BrunnenTV wurde 2019 hier der Kump ⚔️⛲', // Wls1JLCBUvU 0:27, Der Kump-Brunnen in Fritzlar
   ],
+  Osnabrück: [
+    'Ein Rathaus von 1512! Bielefeld 2018: „ich finde das neue Rathaus nicht besonders hübsch“ 🏛️😂', // R3Z_xuWR_9w 9:11; das Baujahr: plan/ORTE.md
+    'Die Stadtwaage! Saarbrücken 2018: „Eine Waage. Das passt auch zu meinem Sternzeichen“ ⚖️😄', // uhSYD9Nwb7w 1:39:03 bis 1:39:06, die Waage fürs Wettessen
+  ],
   Ravensburg: [
     'Stadttor! In Mdina, Adam: „Habt ihr jemals schon mal gesehen, dass Trompeten verboten ist?“ 🎺', // Kw387jcei5E 8:54
     'Bunte Läden! Im Jagdschloss gingen sie zu: „Oha, dann beile ich mich noch umso mehr“ 😂', // dlHhuuqDtjI 1:01:57
@@ -389,6 +393,10 @@ export const BAUWERK_CHAT = {
   Trier: [
     'Trier 2018, die Legende vom Platz: Händler stritten um jeden Meter, bis man Grenzen zog 📏', // K-63iuFbHcc 15:08
     'Adam am Brunnen in Trier 2018: „Was machen wir überhaupt hier?“ BrunnenTV, was sonst ⛲😂', // K-63iuFbHcc 16:36
+  ],
+  Trondheim: [
+    '57 Figuren am Dom! Im Spielzeugladen in Nürnberg hieß es 2018: „Drei Figuren kosten 7 Euro“ 🗿💶', // 15dMc9rcCLo 1:46:49; die 57 Figuren: plan/ORTE.md
+    'Nürnberg 2018, am Schönen Brunnen: „40 Figuren zieren“ die Pyramide. Der Dom hier hat 57 ⛲🗿', // 15dMc9rcCLo 45:04 bis 45:16; die 57 Figuren: plan/ORTE.md
   ],
   Valencia: [
     'Adam als Stadtführer in Valencia: „Das ist der Palazzo del Mar... irgendwas.“ 🏛️😂', // j_mqexUfTEM 0:05:38
