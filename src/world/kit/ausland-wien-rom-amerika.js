@@ -314,41 +314,6 @@ export function registerWienRomAmerika(T) {
     return { w: 105, d: 112, h: 66 };
   });
 
-  landmark('campanile', { places: ['Caorle'], slot: 'square', title: 'Campanile', strahler: 0, backstein: [ROM.brick, ROM.brickDark] }, (b) => {
-    const { F, G } = b;
-    const near = !b.lod;
-    const C = ROM;
-    // Piazza mit Brunnenplatz davor (vom Ort), schmale Loggia am Fuß, Ziegelschaft, weiße Glockenstube, grüne Spitze
-    F.box(0, 0, -10, 30, 0.1, 20, C.plaza, { skip: 'b' });
-    const tz = -12;
-    const s = 8.4;
-    F.box(0, 0, tz, s + 1.2, 1.4, s + 1.2, C.travDark);
-    F.box(0, 1.4, tz, s, 33, s, C.brick, { g: [0.86, 1.04] });
-    for (let k = 0; k < 4; k++) {
-      b.at(0, 0, tz, (k * Math.PI) / 2, () => {
-        // Lisenen: fünf flache Pfeiler je Seite, oben Bögen
-        for (let i = 0; i < 5; i++) F.box(-s / 2 + 0.5 + i * ((s - 1) / 4), 1.4, s / 2 + 0.12, 0.7, 31, 0.25, C.brickDark, { skip: 'kb' });
-        F.box(0, 34.4, s / 2 + 0.15, s + 0.4, 0.8, 0.3, C.white);
-        // Glockenstube: weiße Bögen, dunkle Öffnungen
-        F.box(0, 35.2, s / 2 - 0.5, s, 7, 1.0, C.white, { skip: 'k' });
-        for (const x of [-2.6, 0, 2.6]) G.extrude(arch(x, 1.8, 35.8, 5.2, near ? 6 : 4), s / 2 + 0.02, s / 2 + 0.05, C.pane, { caps: 'f', sides: false });
-        F.box(0, 42.2, s / 2 - 0.3, s + 0.6, 0.7, 0.6, C.white, { skip: 'k' });
-        if (near) G.rect(0, 43.6, s / 2 + 0.02, s - 2, 2.6, mix(C.white, C.trav, 0.4));
-      });
-    }
-    F.box(0, 35.2, tz, s - 1.8, 7, s - 1.8, C.white);
-    F.box(0, 42.9, tz, s, 4, s, C.white, { g: [0.95, 1.04] });
-    spire(F, chamfer(s - 0.4, s - 0.4, 0, 0, tz), 46.9, 58, C.green, { ax: 0, az: tz, g: [0.9, 1.1] });
-    F.ball(0, 58.4, tz, 0.55, C.gold, { ws: 8, hs: 4 });
-    // Loggia: drei Bögen auf Säulen vor dem Turm
-    F.box(0, 0, -2.6, 12, 0.5, 4.4, C.travLight);
-    for (let i = 0; i < 4; i++) F.cyl(-5.4 + i * 3.6, 0.5, -1.0, 0.3, 0.28, 4.2, C.white, { seg: 8, top: false });
-    F.box(0, 4.7, -2.6, 12, 1.4, 4.4, C.trav);
-    F.box(0, 6.1, -2.6, 12.4, 0.5, 4.8, C.white);
-    if (near) for (let i = 0; i < 3; i++) G.extrude(arch(-3.6 + i * 3.6, 3.2, 3.4, 1.4, 6), -0.37, -0.35, mix(C.trav, 0x000000, 0.25), { caps: 'f', sides: false });
-    return { w: 30, d: 20, h: 59 };
-  });
-
   // ===========================================================================================================
   // Amerika: New York, San Francisco, Los Angeles, Chicago, Miami/Key West, Texas
   // ===========================================================================================================

@@ -27,6 +27,7 @@ import { schlossSanssouci } from './ortsbild-schloss.js';
 import { albanKopenhagen } from './ortsbild-alban.js';
 import { martinBamberg } from './ortsbild-bamberg.js';
 import { muensterBonn } from './ortsbild-bonn.js';
+import { domplatzCaorle } from './ortsbild-caorle.js';
 import { plazaValencia } from './ortsbild-valencia.js';
 import { marktplatzLudwigsburg } from './ortsbild-ludwigsburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
@@ -147,6 +148,7 @@ export function ortsbilder() {
   platz('Caldes de Malavella', 'Türme und Arkaden des Thermalbads', klinker(turm('wehr', 6, 16, ziegel)), lauben(16, 11, gelb), klinker(turm('wehr', 6, 16, ziegel)));
   platz('Calella', 'Weißer Leuchtturm am Kap', palme(11), turm('feuer', 6, 18, weiss, grau), land(11, 7, weiss));
   platz('Callenberg', 'Vierseithof im Zwickauer Land', giebel(10, 8, gelb), boegen(1, 7, 6, weiss), fach(11, 10, weiss, ton));
+  platz('Caorle', 'Dom und runder Campanile', domplatzCaorle);
   platz('Celle', 'Rathausgiebel und Fachwerk', stufen(13, 14, stein), fach(7, 12, gelb, rot), fach(9, 13, hellblau, rot));
   platz('Celrà', 'Backsteinfabrik am Ter', werk(18, 9, ziegel), schlot(23), linde(15));
   platz('Chemnitz', 'Roter Turm am Wall', buero(12, 13, sand), quader(turm('haube', 9, 26, ziegel)), buero(11, 13, sand));

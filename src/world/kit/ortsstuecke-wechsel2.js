@@ -297,7 +297,7 @@ function nuggetauto(b) {
     F.rod([-0.2, 0.36, 0.22], [-0.2, 0.62, 0.24], 0.018, chrom, stab);
     for (const s of [-1, 1]) F.rod([-0.2, 0.61, 0.24], [-0.2 + s * 0.045, 0.69, 0.245], 0.017, chrom, stab);
   }), FIGUR);
-  return { w: 1.66, d: 1.04, h: 1.02, fleck: [1.55, 0.9] };
+  return { w: 1.66, d: 1.27, h: 1.02, fleck: [1.55, 0.9] };
 }
 
 // Dortmund. Ein Schulranzen im Schaufenster: „In fünf Jahren kostet er wahrscheinlich auch wieder 500 Mark.“
