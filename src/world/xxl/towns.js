@@ -164,9 +164,9 @@ function ortsWunsch(sec, markt, andenken, kalender) {
     // Die Marktorte und Sosberg haben ihren eigenen Schmuck. Amman und Petra bleiben unverändert.
     weihnachten: istZeit('advent') && !marktOf(p) && !['Sosberg', 'Amman', 'Petra'].includes(p.key),
     ...(imAdvent ? { marktBucht: imAdvent.s1 - sec.s0 } : {}),
-    // in jedem Ort: Vor der Parklücke mündet keine Gasse
     // unter dem Pylon der Großfamilie (6,4 m breit) kein Beet vom Rand des Brunnenplatzes
     ...(familie ? { platzFrei: { x: LAFAMILA.pylon.x, u: familie.mitte - LAFAMILA.pylon.vor, hw: 3.5, hd: 0.6 } } : {}),
+    // in jedem Ort: Vor der Parklücke mündet keine Gasse
     ...(luecke ? { luecke: { u0: luecke.s0 - sec.s0, u1: luecke.s1 - sec.s0 } } : {}),
   };
 }
@@ -580,9 +580,9 @@ export class Towns {
    * Winkel bleiben rechte. Bezug ist die Mitte der eigenen Spur. Im eigenen Rahmen (b = 0, alles näher als die
    * nächste Gabelung) ist das eine reine Verschiebung.
    */
-  update(s, shear, t, rain, cur) {
+  update(s, shear, t, rain, cur, flocken = 0) {
     if (this.eigeneRaten) this.raten.takt();
-    this.kit.setWater(t, rain);
+    this.kit.setWater(t, rain, flocken);
     const xr = STREET.lane;
     let planning = false;
     const band = this.band;

@@ -7,7 +7,7 @@ import { weighted } from './steckbrief.js';
 // der Nachbarbucht schon Türme, auf dem Dorf oft nur ein Baum. Eine schmale Fassade
 // in einer Lücke genügt dort, wo eine ganze Reihe den letzten Himmel verdecken würde.
 // 32 Richtungen im freien Teil des Titelbilds (CHARGE_TITLE in scenes/start.js, 16:9).
-function hofblick(park) {
+export function hofblick(park) {
   const x = park.x - 1.3;
   const z = -park.u + 1.35;
   const grenze = (dx, dz) => Math.round(32 * (0.18 + (5.5 * dz + 2.55 * dx) / Math.max(0.01, 5.5 * dx - 2.55 * dz) / 1.44) / 0.67);

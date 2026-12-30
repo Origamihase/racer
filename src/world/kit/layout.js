@@ -9,7 +9,7 @@
 // (Bäume, Autos, Buden, Menschen), wird nach dem Planen aus den Sichtlinien geräumt; sightBlockers() prüft das
 // und wird vom Planer und vom Node-Test (tools/citykit-test.mjs) gleichermaßen benutzt.
 
-import { ladeviertel } from './ladeviertel.js';
+import { hofblick, ladeviertel } from './ladeviertel.js';
 import { istZeit } from '../../game/festzeit.js';
 import { planSchmuck } from './weihnachtsschmuck-plan.js';
 import { platzbaum } from './platzzeit.js';
@@ -29,6 +29,7 @@ import { hausfarben, kleidVon } from './ortsfarben.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
 import { planPlatzrand } from './platzrand.js';
+import { terrassenBaeume } from './terrassen.js';
 import { amStueck, inHuelle } from '../../util.js';
 
 // Ortsprofil und Brunnenauswahl stehen in ortsprofil.js (darauf baut auch brunnenpass.js); hier weitergereicht
@@ -1011,6 +1012,7 @@ export function* planOrt(place, opts = {}) {
   const bi = infoOf(backName);
   if (squareMark) {
     add(squareMark.name, sx(1, sq.d1), 0, -uc, toRoad(1));
+    baumFlaeche = terrassenBaeume(squareMark.name, sq.d1, uc, { add, sx, infoOf, kasten: aabbOf }) ?? baumFlaeche;
     plan.landmarks.push({ name: squareMark.name, slot: 'square', placed: true });
   } else if (bi.w <= S + 0.5) {
     const rueck = add(backName, sx(1, sq.d1), 0, -uc, toRoad(1));
@@ -1319,7 +1321,9 @@ export function* planOrt(place, opts = {}) {
     // die Bäume der Stadttiefe und Boden und Hecken ihrer Höfe: am Ende noch einmal gegen alles, was dann steht
     const baeume = [];
     const pflanze = (it) => {
-      if (imBlick(it.x > STREET.curbL ? 1 : -1, aabb(it.fp))) {
+      const [side, b] = [it.x > STREET.curbL ? 1 : -1, aabb(it.fp)];
+      // (so nah an der Straße steht er selbst in einer Lücke der Zeile, kein Haus begrenzt dort den Blick)
+      if (imBlick(side, b, dOf(side, b)[0] < lineD + BLICK.zeile)) {
         plan.items.pop();
         return null;
       }
@@ -1682,7 +1686,8 @@ export function* planOrt(place, opts = {}) {
   // Hochzeitsturm in Darmstadt nichts, vom Herkules in Kassel 8 % und vom Eiffelturm ein Viertel (23.12.2026,
   // „Grafik weiter verbessern“, Teil 13; wahrzeichenblick-test.mjs misst es nach). Gerechnet in Steigungen vom Auge aus
   // (Meter längs je Meter quer), von BLICK.von bis BLICK.bis Metern vor der Mitte der Lücke
-  const imBlick = (side, b) => {
+  // luecke: b steht selbst in einer Lücke der Zeile, durch sie sieht man das Wahrzeichen ein zweites Mal (Büsum, Leuchtturm)
+  const imBlick = (side, b, luecke = false) => {
     const [f, h] = side > 0 ? [b[0] - STREET.curbR, b[1] - STREET.curbR] : [STREET.curbL - b[1], STREET.curbL - b[0]];
     return views.some((v) => {
       if (!v.blick || v.side !== side) return false;
@@ -1691,7 +1696,7 @@ export function* planOrt(place, opts = {}) {
         const s = (d, u) => (u - c) / (d + STREET.lane - STREET.curbL);
         // was von hier aus frei ist: zwischen den Häusern der Zeile links und rechts der Lücke, so weit das Stück reicht
         const lo = Math.max(s(lineD, v.u0), Math.min(s(d0, u0), s(d1, u0)));
-        const hi = Math.min(s(lineD + BLICK.zeile, v.u1), Math.max(s(d0, u1), s(d1, u1)));
+        const hi = Math.min(luecke ? Infinity : s(lineD + BLICK.zeile, v.u1), Math.max(s(d0, u1), s(d1, u1)));
         if (Math.min(s(f, -b[3]), s(h, -b[3])) < hi && Math.max(s(f, -b[2]), s(h, -b[2])) > lo && lo < hi) return true;
       }
       return false;
@@ -2415,10 +2420,11 @@ export function* planOrt(place, opts = {}) {
     // Der Blick über den Ladepark (Titelbild) bleibt so weit offen, wie ladeviertel.js ihn lässt: Dort nichts Hohes mehr
     const hof = plan.charge?.park;
     const imHof = (b) => hof && b[1] > hof[1] && b[0] < hof[1] + 60 && b[3] > hof[2] - 40 && b[2] < hof[3] + 5;
+    const titelbild = hof && hofblick(plan.charge);
     const pf = opts.platzFrei; // was xxl/towns.js später selbst dorthin stellt
     const pylon = pf && [pf.x - pf.hw, pf.x + pf.hw, -pf.u - pf.hd, -pf.u + pf.hd];
     yield* inHuelle(stumm, planPlatzrand(plan, {
-      ort: place.key ?? place.name ?? 'Ort', size, zonen, vorn: opts.vorn, note: prof.note, trees, add, infoOf: infoRest, has: opts.has, sx, toRoad, lineD, top, aabb, touches,
+      ort: place.key ?? place.name ?? 'Ort', size, zonen, vorn: opts.vorn, note: prof.note, trees, add, infoOf: infoRest, has: opts.has, sx, toRoad, lineD, top, aabb, touches, imTitelbild: (b) => imHof(b) && titelbild(b) !== 0,
       frei: (it, b, hoch) => nachRegeln(it, infoRest) && !(river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank + 1)) &&
         !(pylon && touches(pylon, b)) && !(hoch && (imHof(b) || imBlick(it.x > STREET.curbL ? 1 : -1, b))) && !keep.some((q) => touches(aabbOf(q.side, 0, lineD + 60, q.u0, q.u1), b)) && -b[3] > 14 && -b[2] < len - 14,
     }));

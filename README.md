@@ -148,6 +148,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 - **Regen für Könner:** Wer lange sauber fährt, bekommt Regen (höchstens fünf Schauer je Stunde). Der automatische Scheibenwischer will
   anspringen, zuckt aber nur über die Scheibe (Beta!). Mit <kbd>X</kbd> darf man selbst wischen,
   was auch nicht immer klappt. Der Chat liebt es trotzdem.
+  Bei Frost schneit es: Die Flocken bleiben als kleine Sterne auf der Scheibe liegen, und OMI, der Chat und das
+  Sprachstudio reden vom Schnee statt vom Regen.
 - **Akku und Blech:** Die Stream-Technik im Kofferraum zieht Strom. Geladen wird in den Ladeparks an den
   Ausfahrten und Rasthöfen (auf langen Strecken, auch an Landstraßen) und an der Ladesäule jedes Orts (eine hohe
   blaue Stele am rechten Rand zeigt sie von weitem). Steht oder kriecht der Wagen daneben, drücke <kbd>E</kbd>,

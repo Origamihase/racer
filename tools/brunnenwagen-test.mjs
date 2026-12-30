@@ -45,7 +45,7 @@ const TROCKEN = {
 };
 // Hier sieht man es erst beim Halt
 const ERST_BEIM_HALT = {
-  'Bad Arolsen': RAND, 'Bad Sassendorf': RAND, 'Bad Soden-Salmünster': RAND, Birx: RAND, 'Freiburg im Breisgau': RAND, Konstanz: RAND,
+  Bacharach: RAND, 'Bad Arolsen': RAND, 'Bad Sassendorf': RAND, 'Bad Soden-Salmünster': RAND, Birx: RAND, 'Freiburg im Breisgau': RAND, Konstanz: RAND,
   'Bad Homburg vor der Höhe': 'die Quelle liegt im Halbrund vor dem Tempel',
   'Bad Salzig': 'ein Zapfhahn an einem Block aus Basalt',
   'Bad Salzschlirf': 'Trinknische mit einem Hahn über dem Metallbecken',

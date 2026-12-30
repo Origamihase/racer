@@ -99,7 +99,8 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   // Christmas market when hot“ zitierte; in Miami und Kapstadt froren Brunnen zu): bei uns und im Norden genau die des
   // Streams, im Süden milder. Mittel im Januar nach https://snl.no/gjennomsnittstemperatur_i_utvalgte_byer
   const ortVon = (key) => places.find((p) => p.key === key);
-  const inOrt = (key, aussen, regen = 0) => Game.prototype.aussenHier.call({ aussen, weather: { level: regen }, world: { trip: () => ({ position: () => ortVon(key) }) } });
+  const spielIn = (key, aussen, regen = 0) => ({ __proto__: Game.prototype, aussen, weather: { level: regen }, world: { trip: () => ({ position: () => ortVon(key) }) } });
+  const inOrt = (...a) => spielIn(...a).aussenHier();
   for (const key of ['Berlin', 'Helgoland', 'Rovaniemi', 'Wien', 'Davos', 'Innsbruck', 'Krakau', 'Chicago', 'Detroit', 'Vancouver']) {
     for (const t of [-4, 0, 5, SOMMER_TEMP]) ok(inOrt(key, t) === t, `${key}: ${inOrt(key, t)} °C statt ${t}`);
   }
@@ -112,12 +113,17 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   for (const [key, m] of Object.entries(MARKT_ORTE)) ok(!m.warm || inOrt(key, -4) > 10, `Weihnachtsmarkt ${key}: ohne Mützen bei ${inOrt(key, -4)} °C`);
   ok(inOrt('Berlin', 5, 1) === 3 && inOrt('Funchal', -4, 1) === SOMMER_TEMP - 6 && inOrt('Berlin', SOMMER_TEMP, 1) === SOMMER_TEMP - 6, 'Regen kühlt nicht');
   // Regen ist flüssig (Audit 11 R66-A10, 23.12.2026: In gut der Hälfte der Dezemberstreams regnete es bei Minusgraden, bis
-  // −6 °C): Ist der Schauer da, zeigt das Cockpit in keinem Winterstream Frost. Zieht er auf, geht die Anzeige bei Frost
-  // Grad für Grad hinauf, sonst hinunter
+  // −6 °C), und bei Frost fällt Schnee (der Eigentümer, 30.12.2026: „Ja, bei Frost fallen Flocken“. Bis dahin stieg die Anzeige
+  // für den Regen auf 0 °C). Der Regen kühlt höchstens bis 0 °C, der Schneefall ändert nichts: Die Anzeige bleibt im Frost
   for (let aussen = -4; aussen <= 5; aussen++) {
-    for (const level of [SCHAUER, 0.8, 1]) ok(inOrt('Berlin', aussen, level) >= 0, `Regen bei ${inOrt('Berlin', aussen, level)} °C (trocken ${aussen}, Stärke ${level})`);
+    const schnee = spielIn('Berlin', aussen).flockenHier();
+    ok(aussen < 0 ? schnee === 1 : aussen > 0 ? schnee === 0 : schnee === 0.5, `${schnee * 100} % Schnee bei ${aussen} °C`);
+    for (const level of [SCHAUER, 0.8, 1]) {
+      const t = inOrt('Berlin', aussen, level);
+      ok(aussen < 0 ? t === aussen : t >= 0, `${aussen < 0 ? 'Schnee' : 'Regen'} bei ${t} °C (trocken ${aussen}, Stärke ${level})`);
+    }
     const zieht = Array.from({ length: 101 }, (_, i) => inOrt('Berlin', aussen, i / 100));
-    ok(zieht[0] === aussen && zieht.every((t, i) => !i || (aussen < 0 ? t >= zieht[i - 1] && t <= zieht[i - 1] + 1 : t <= zieht[i - 1] && t >= zieht[i - 1] - 1)), `Schauer zieht auf (trocken ${aussen} °C): ${[...new Set(zieht)]}`);
+    ok(zieht[0] === aussen && zieht.every((t, i) => !i || (t <= zieht[i - 1] && t >= zieht[i - 1] - 1)), `Schauer zieht auf (trocken ${aussen} °C): ${[...new Set(zieht)]}`);
   }
   // unterwegs wird es nach und nach wärmer (gerade Linie, je 15 bis 30 km), nie wieder kälter und nie um mehr als 2 Grad
   for (const [von, nach] of [['Bern', 'Barcelona'], ['Chicago', 'Miami']]) {
@@ -132,12 +138,12 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   const spruenge = [];
   let gefahren = 0;
   for (const [aussen, level] of [[-4, 0], [-4, 1], [0, 1], [5, 0.5], [5, 1]]) {
-    const fahrt = { aussen, weather: { level }, world: { trip: () => ({ position: () => fahrt.hier }) }, hier: null };
+    const fahrt = { __proto__: Game.prototype, aussen, weather: { level }, world: { trip: () => ({ position: () => fahrt.hier }) }, hier: null };
     const misst = (wo, len, pos) => {
       let vorher = null;
       for (let s = 0; s <= len; s += 25) {
         fahrt.hier = pos(s / len);
-        const t = Game.prototype.aussenHier.call(fahrt);
+        const t = fahrt.aussenHier();
         if (vorher !== null && Math.abs(t - vorher) > 1) spruenge.push(`${wo} bei ${s} m (${aussen} °C, Regen ${level}): ${vorher} → ${t}`);
         vorher = t;
         gefahren++;

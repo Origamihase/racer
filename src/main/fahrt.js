@@ -183,14 +183,14 @@ function autobahnAbgleichen(p) {
 }
 
 /** Einmal pro Bild nach der Bewegung: Strecke und Navi fortschreiben, Grenzen setzen, Verkehr und Sammelsachen einordnen. */
-export function xxlStep(p, w, dt) {
+export function xxlStep(p, w, dt, flocken = 0) {
   // (Orte – Gehende, Wasser –, Ankunft an der Säule und Gegenverkehr laufen auf der Weltuhr: Sie steht in der Pause wie
   // die Welt. Audit 9, Befund ZT7, 16.12.2026: mit simT sprangen die Gehenden nach „Weiter“ an eine andere Stelle ihres
   // Wegs, und eine Pause an der Säule zählte als Stillstand zum Laden)
   const { xxl, game, worldT } = m;
   xxl.towns.uhr = m.state === 'title' ? (m.settings?.startzeit ?? START_MINUTEN) : game.clock;
   xxl.towns.spiegel = m.shownInside; // (nur das Cockpit hat einen Rückspiegel)
-  xxl.update(p.s, p.x, w, p.speed, worldT);
+  xxl.update(p.s, p.x, w, p.speed, worldT, flocken);
   wagenSprache.update(p.s);
   xxlNav.update(dt);
   xxlHorizon();

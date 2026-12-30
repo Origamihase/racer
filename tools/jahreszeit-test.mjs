@@ -185,6 +185,14 @@ console.log('Vier Fahrten über alle Straßen, Cockpit und Brunnenzustand am Ort
     assert.equal(FACTS.advent(g), echt);
     assert.deepEqual(wahlen.slice(1).filter((a) => FACTS[a](g)), [echt ? 'winter' : wahl]);
     assert.equal(g.aussenHier(), Math.round(gradUnterwegs(cfg.kalender, trip)));
+    // Der Chat richtet sich nach demselben Thermometer (Code-Audit 11 R80-A2)
+    if (wahl === 'winter') assert.deepEqual([FACTS.warm(g), FACTS.kalt(g)], [false, true]);
+    if (wahl === 'sommer') assert.deepEqual([FACTS.plusgrade(g), FACTS.warm(g), FACTS.kalt(g)], [true, true, false]);
+    for (const [grad, soll] of [[-1, 'kalt'], [0, 'kalt'], [1, 'plusgrade kalt'], [5, 'plusgrade kalt'], [6, 'plusgrade'], [14, 'plusgrade'], [15, 'plusgrade warm']]) {
+      g.aussenHier = () => grad;
+      assert.equal(['plusgrade', 'warm', 'kalt'].filter((a) => FACTS[a](g)).join(' '), soll, `${grad} °C`);
+    }
+    delete g.aussenHier;
     const zahl = g.chatRnd();
     wurf ??= zahl;
     assert.equal(zahl, wurf);

@@ -87,6 +87,7 @@ const ort = (key) => {
 };
 
 // --- 1. Texte --------------------------------------------------------------------------------------------------------
+const TAGESZEIT = /\b(Abend|Nacht|Mittag|Früh|Morgen)(s|brot|essen|stück)?\b|\b(heute|guten) (Abend|Morgen|Nacht)\b|\bnoch (auf|offen|geöffnet)\b|Feierabend/i;
 const imLaden = EINKAEUFE.filter((e) => e.laden !== MARKT && LADEN_SZENE[e.t]);
 {
   musterTaugen(ok);
@@ -98,6 +99,8 @@ const imLaden = EINKAEUFE.filter((e) => e.laden !== MARKT && LADEN_SZENE[e.t]);
     const saetze = [...szene.rede.map(([, text]) => text), szene.dazu];
     ok(szene.rede.length >= 1 && szene.rede.length <= 4 && szene.q, `„${e.t}“: ${szene.rede.length} Sätze vor dem Kauf, Quelle ${szene.q}`);
     saetzeTaugen(ok, e, szene);
+    // Eingekauft wird zu jeder Uhrzeit (Code-Audit 11 R80-A5, 30.12.2026: „Ich hatte wirklich noch kein Abendbrot“ um elf Uhr vormittags)
+    ok(!saetze.some((s) => TAGESZEIT.test(s)), `„${e.t}“: Ein Satz passt nur zu einer Tageszeit: ${saetze.filter((s) => TAGESZEIT.test(s))}`);
     ok(!doppelt(szene.c ?? e.c, saetze), `„${e.t}“: Der Chat wiederholt „${szene.c ?? e.c}“`);
     const danach = Marktkauf.prototype.danach(szene, GAGS.mitleid.laden);
     ok(danach.length >= 4 && danach.every((l) => !doppelt(l, saetze)), `„${e.t}“: Danach schreibt der Chat ${danach}`);

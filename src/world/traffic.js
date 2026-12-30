@@ -1215,14 +1215,17 @@ export class Traffic {
     V.dLead = V.dAlt = V.dKommt = V.dLinks = sicht;
     V.dWeich = REGEL.weich;
     const sehen = (o, d) => {
-      if (laneOverlap(o, hin)) {
+      const h = halbeSpurbreite(o, c);
+      if (laneOverlap(o, hin, h)) {
         // (wer dort noch neben ihm fährt, ist nicht sein Vordermann: Für den wartet er mit dem Hinüberziehen oder
         // zieht zurück, und beim Zurückziehen hält er seitlich Abstand von ihm, wechseln – erst wenn sich beide
         // seitlich überdecken, bremst er)
         if (quer && d < (o.len + c.len) / 2 + REGEL.neben && Math.abs(o.x - c.x) >= (o.w + c.w) / 2 && !laneOverlap(o, weg)) return true;
         // (und wer beim Wechseln erst in seine Spur hineinragt oder sie fast verlassen hat, ohne ihm im Weg zu sein,
         // auch nicht: An dem kommt er vorbei – sonst wartete er neben einem, der seinerseits auf ihn wartet)
-        if (!quer && o.change && Math.abs(o.x - c.x) >= (o.w + c.w) / 2 + AUS.luft) return false;
+        // Die zusätzliche Breite kann die Luft aufbrauchen. Sie noch einmal
+        // aufzuschlagen hält auch den an, der vor dem Rückzug Platz machen muss.
+        if (!quer && o.change && Math.abs(o.x - c.x) >= Math.max(o.w / 2 + AUS.luft, h) + c.w / 2) return false;
         if (d < V.dLead) {
           V.lead = o;
           V.dLead = d;
@@ -2318,7 +2321,7 @@ export class Traffic {
         ch.warteT = 0;
       }
     }
-    ch.k = this.nachDerNase(c, k, dt);
+    ch.k = this.nachDerNase(c, k, dt, R);
     const x = lerp(ROAD.laneCenter(ch.from), ROAD.laneCenter(ch.to), smoothstep(0, 1, ch.k));
     c.vx = dt > 0 ? (x - c.x) / dt : 0;
     // (sein Weg: so viel zur Seite je Meter voran – im Stand bleibt es beim letzten Wert, er dreht sich dann nicht)
@@ -2352,7 +2355,7 @@ export class Traffic {
    * rollte sofort mit 27° zurück, die Nase noch zur anderen Seite, und rutschte 0,72 m quer zu ihr (Rüttel-Probe, Lage
    * „quer“, Verschiebung 5).
    */
-  nachDerNase(c, k, dt) {
+  nachDerNase(c, k, dt, R) {
     const ch = c.change;
     const roll = (c.speed - c.vz) * dt;
     const x0 = ROAD.laneCenter(ch.from);
@@ -2369,6 +2372,20 @@ export class Traffic {
       // Wie bei lenken: Schritt plus halbe Länge mal Neigung müssen in die freie Breite passen.
       const frei = Math.max(0, ROAD.right + 0.55 - 0.05 - c.x - c.w / 2);
       reicht = Math.min(reicht, frei * weg / (c.len / 2 + weg));
+    }
+    // Beim Abbruch schwenkt das Heck in die Spur, die er wieder freigibt.
+    // Wer dort schon neben dem Heck steht, begrenzt den Lenkeinschlag wie
+    // die Planke. Mit jedem Meter voran kann er wieder etwas weiter einlenken.
+    if (ch.rueck && roll > 0) {
+      const achten = (o) => {
+        const d = (c.s - o.s) * R.dir;
+        const ab = (c.x - o.x) * seite;
+        if (d <= 0 || d > (c.len + o.len) / 2 + AUS.rest || ab <= 0) return;
+        const frei = Math.max(0, ab - (c.w + o.w) / 2 - 0.05);
+        reicht = Math.min(reicht, frei * weg / (c.len / 2 + weg));
+      };
+      for (const o of R.cars) achten(o);
+      achten(R.P);
     }
     if (Math.abs(quer) <= reicht) return k;
     return reicht > 0 ? stufeInv(clamp((c.x + Math.sign(quer) * reicht - x0) / (x1 - x0), 0, 1)) : ch.k;
@@ -2414,7 +2431,7 @@ export class Traffic {
 
   /**
    * Fährt auf Spur to jemand neben c – der Länge nach neben ihm oder so schnell von hinten heran, dass er es gleich
-   * wäre (Mini Adam in einer Sekunde, ein anderer in 0,6)? Wer vor ihm ist oder hinter ihm steht, zählt erst, wenn
+   * wäre (Mini Adam in einer Sekunde, ein anderer meist in 0,6)? Wer vor ihm ist oder hinter ihm steht, zählt erst, wenn
    * sich beide der Länge nach überdecken: Sonst warteten zwei, die schräg hintereinander auf dieselbe Spur wollen,
    * für immer aufeinander. Nur beim Spurwechsel gerufen (c.change).
    */
@@ -2428,7 +2445,17 @@ export class Traffic {
       const luft = Math.abs(d) - (o.len + c.len) / 2;
       // (wer noch ganz hinter ihm ist und nicht mehr an ihm vorbeikommt, fährt hinter ihm, nicht neben ihm – imWeg)
       if (d > 0 && luft > 0 && this.imWeg(c, o, seite)) continue;
-      if (luft < (d > 0 && o.speed > 1 ? 2 + Math.max(0, o.speed - c.speed) * 0.6 : 0.3)) return true;
+      // Ein kriechender Lkw schwenkt beim Anfahren mit dem Bug weit aus.
+      // Kann der Hintermann noch vorbeifahren, seinen Bremsweg beim
+      // Einscheren berücksichtigen (wie in laengs), höchstens bis zum
+      // doppelten Vorlauf. Im stockenden Verkehr bleibt es bei 0,6 s.
+      const v = d > 0 && o.speed > 1 ? Math.max(0, o.speed - c.speed) : 0;
+      let weg = v * 0.6;
+      if (v > 0 && c.truck && kriecht(c) && Math.abs(o.x - c.x) + AUS.luft >= halberQuerschnitt(c) + o.w / 2) {
+        const bremsweg = v * v / (2 * FAHRER.sicher / REGEL.blick);
+        weg = clamp(bremsweg, weg, 2 * weg);
+      }
+      if (luft < (d > 0 && o.speed > 1 ? 2 + weg : 0.3)) return true;
     }
     const P = R.P;
     if (!laneOverlap(P, to)) return false;
@@ -2948,10 +2975,23 @@ function curveSpeed(c, d, dir = 1) {
   return v;
 }
 
-function laneOverlap(o, lane) {
+function halberQuerschnitt(o) {
+  return (o.w * Math.abs(Math.cos(o.gier)) + o.len * Math.abs(Math.sin(o.gier))) / 2;
+}
+
+// Ein schräg stehender Wagen ragt mit Nase und Heck in die Nachbarspuren.
+// Beim Anfahren zählt noch das ausschwenkende Heck. Die Nase sieht ein
+// achtsamer Hintermann schon über V.kommt. Der Unachtsame übersieht das
+// Einscheren, muss aber bremsen, sobald der Bug wirklich im Weg steht.
+function halbeSpurbreite(o, c) {
+  if (!o.gier || o.speed >= AUS.kriech || (!c.careless && o.speed > STAND_V && (c.x - o.x) * o.gier >= 0)) return o.w / 2;
+  return halberQuerschnitt(o);
+}
+
+function laneOverlap(o, lane, h = o.w / 2) {
   const c = ROAD.laneCenter(lane);
-  const lo = Math.max(o.x - o.w / 2, c - 1.875);
-  const hi = Math.min(o.x + o.w / 2, c + 1.875);
+  const lo = Math.max(o.x - h, c - 1.875);
+  const hi = Math.min(o.x + h, c + 1.875);
   return hi - lo > 0.35;
 }
 

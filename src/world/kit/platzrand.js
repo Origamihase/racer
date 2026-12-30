@@ -248,15 +248,16 @@ export function gartenart(key, note, size, r) {
  * Bordsteinkante verstellt nichts mehr die Sicht), platz (hier beginnt bei u1 das Pflaster des Platzes) }. vorn: { key, zaun, farbe,
  * bluete } der Gegend (xxl/towns.js). frei(it, b, hoch): Regeln des Ortsplans; hoch: ragt über NIEDRIG.
  */
-export function* planPlatzrand(plan, { ort, size, zonen, vorn, note, trees, add, infoOf, has, sx, toRoad, lineD, top, aabb, touches, frei }) {
+export function* planPlatzrand(plan, { ort, size, zonen, vorn, note, trees, add, infoOf, has, sx, toRoad, lineD, top, aabb, touches, frei, imTitelbild }) {
   const w = rng(hashKey('Platzrand ' + ort));
   const eine = (liste) => liste[Math.floor(w() * liste.length)];
   const key = vorn.key;
   const karg = KARG.has(key);
   const garten = gartenart(key, note, size, w());
-  // Wo Reben oder Lavendel wachsen, stehen die Zeilen dicht: Die einzelnen Bäume der Stadttiefe weichen ihnen
+  // Wo Reben oder Lavendel wachsen, stehen die Zeilen dicht: Die einzelnen Bäume der Stadttiefe weichen ihnen. Im Titelbild
+  // über dem Ladepark bleiben sie stehen: ladeviertel.js hat seine Häuser schon nach dem Grün aufgestellt, das sie dort mitbringen.
   const zeilen = garten === 'reben' || garten === 'lavendel';
-  if (zeilen) plan.items = plan.items.filter((it) => !it.tiefe || infoOf(it.name).kind !== 'tree' || !zonen.some((z) => {
+  if (zeilen) plan.items = plan.items.filter((it) => !it.tiefe || infoOf(it.name).kind !== 'tree' || imTitelbild(aabb(it.fp)) || !zonen.some((z) => {
     const d = z.side > 0 ? it.x - sx(1, 0) : sx(-1, 0) - it.x;
     return d > z.tief - 1 && d < z.tief + 15 && Math.sign(it.x - sx(-1, 0)) === z.side && -it.z > z.u0 && -it.z < z.u1;
   }));

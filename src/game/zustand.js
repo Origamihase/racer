@@ -115,6 +115,8 @@ export const isWinter = (t) => jahreszeit(t) === 'winter';
 
 /** Außentemperatur (°C) im Sommerhalbjahr und an sonnigen Tagen der übrigen Monate: wie das Cockpit sie bisher zeigte. */
 export const SOMMER_TEMP = 17;
+/** Ab so viel Grad ist es warm: Die Läden verkaufen Eis (gags.js angebotAmOrt), im Chat gilt das Stichwort warm. */
+export const WARM_AB = 15;
 
 /**
  * Referenz für den Stream im Rhein-Main-Tiefland (DWD Frankfurt/Main). Auf der Straße und an jedem Brunnen gilt
@@ -154,14 +156,20 @@ export const SCHAUER = 0.6;
 /**
  * Die Temperatur im Regen (level 0 bis 1), wenn es trocken temp Grad hat: bis 5 °C um 2 kühler, bei SOMMER_TEMP um 6,
  * dazwischen gleitend. (Bis zum 22.12.2026 waren es ab 11 °C gleich 6: Hinter Neapel wurde es im Regen um 3 Grad kälter,
- * als die Luft wärmer wurde.) Unter null fiele Schnee: Bei Frost steigt die Anzeige mit dem Schauer auf 0 °C, wie im
- * Winter, wenn mit dem Regen mildere Luft kommt. (Audit 11 R66-A10, 23.12.2026: In gut der Hälfte der Dezemberstreams
- * regnete es bei Minusgraden, bis −6 °C)
+ * als die Luft wärmer wurde.) Unter null kühlt der Schauer nicht mehr: Dort fällt Schnee (flockenBei), und die Anzeige
+ * bleibt, wo sie war. (Entscheidung des Eigentümers, 30.12.2026: „Ja, bei Frost fallen Flocken“. Bis dahin stieg sie mit
+ * dem Schauer auf 0 °C, damit es nicht bei −6 °C regnete, Audit 11 R66-A10)
  */
 export function imRegen(temp, level) {
   const kuehler = temp - level * lerp(2, 6, clamp((temp - 5) / (SOMMER_TEMP - 5), 0, 1));
-  return Math.max(kuehler, lerp(Math.min(temp, 0), 0, clamp(level / SCHAUER, 0, 1)));
+  return Math.max(kuehler, Math.min(temp, 0));
 }
+
+/**
+ * So viel eines Schauers fällt bei temp Grad (trocken) als Schnee: bei Frost alles, über 0,5 °C nichts, dazwischen
+ * Schneeregen. Ab der Hälfte heißt es überall Schnee (Game.schneit), das ist genau bei 0 °C.
+ */
+export const flockenBei = (temp) => smoothstep(0.5, -0.5, temp);
 
 /**
  * Was Mini Adam, der Chat und OMI in einer Folge an einem Brunnen in diesem Zustand sagen. mega: Gruß durchs Megafon

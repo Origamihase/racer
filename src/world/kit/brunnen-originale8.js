@@ -1,8 +1,8 @@
 // Brunnen nach Fotos der Originale, Teil 8 (Issue 538): Orte, deren Vorbild bis zum 29.12.2026 nur zum Teil belegt war (das †
 // in plan/BRUNNEN.md). Zu ihnen gibt es Fotos bei den Gemeinden, Künstlern und Reiseseiten, die Links stehen im Plan.
 import { REETDACH } from '../../curve.js';
-import { CITY, PAL } from './citycore.js';
-import { DECKE } from './palette.js';
+import { CITY, PAL, mix } from './citycore.js';
+import { DECKE, FASSADE, HOLZ } from './palette.js';
 import { TAU, STONE, IRON, SURF, JET, FLOOR, figureAt, spout } from './brunnen-formen.js';
 import { krone } from './blumen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
@@ -1276,6 +1276,81 @@ function anaheim(b, pass, rnd) {
   return [wy, 4.7];
 }
 
+// Laufbrunnen in Bacharach-Neurath: links der Pfeiler aus grauem Stein mit seiner breiten Deckplatte, daneben der gusseiserne Trog aus der
+// Rheinböllerhütte, oben breiter als unten: ein Rand aus Holz, darunter die Blätter, am Fuß neun Öffnungen wie Kleeblätter. Auf dem Foto
+// liegen Bretter über dem Trog, hier ist er offen, damit man das Wasser sieht.
+function neurath(b) {
+  const { F } = b;
+  const wy = 0.86;
+  const eisen = mix(DECKE.pech, FASSADE.beton, 0.74);
+  const licht = mix(eisen, FASSADE.kiesel, 0.4);
+  // der Pfeiler
+  b.at(-1.3, 0, 0, 0, () => {
+    F.box(0, 0.09, 0, 0.74, 0.85, 0.7, STONE, { k: 0.66 });
+    F.box(0, 0.94, 0, 0.67, 1.42, 0.63, STONE, { k: 0.7 });
+    F.box(0, 2.36, 0, 0.71, 0.17, 0.67, STONE, { k: 0.76, bottom: true });
+    F.frust(0, 2.53, 0, 0.56, 0.53, 0.98, 0.92, 0.13, STONE, { k: 0.5, bottom: true, skip: 't' });
+    F.box(0, 2.66, 0, 1.15, 0.12, 1.08, STONE, { k: 0.72, bottom: true });
+    F.frust(0, 2.78, 0, 1.15, 1.08, 0.98, 0.92, 0.06, STONE, { k: 0.74 });
+    F.frust(0, 2.84, 0, 0.66, 0.62, 0.54, 0.5, 0.13, STONE, { k: 0.68, skip: 'b' });
+    // unten rechts die schmale Rille
+    if (!b.lod) roh(b, () => F.rect(0.23, 0.12, 0.353, 0.05, 0.52, PAL.ink));
+  });
+  roh(b, () => {
+    // das Rohr mit seinem Bund, vorn nach unten gebogen
+    F.box(-0.945, 1.38, 0, 0.05, 0.24, 0.2, IRON, { bottom: true });
+    F.rod([-0.95, 1.5, 0], [-0.58, 1.5, 0], 0.052, IRON, { seg: 8, caps: true });
+    F.rod([-0.56, 1.53, 0], [-0.56, 1.28, 0], 0.045, IRON, { seg: 8, caps: true });
+    F.ball(-0.57, 1.5, 0, 0.075, IRON, { ws: 8, hs: 5 });
+    if (!b.lod) for (const x of [-0.86, -0.68]) F.rod([x, 1.5, 0], [x + 0.035, 1.5, 0], 0.075, IRON, { seg: 8, caps: true });
+    b.at(0.6, 0, 0, 0, () => {
+      // der Trog: Fuß, schräge Wände, Rand
+      const [y0, y1, d] = [0.28, 0.94, 0.98];
+      F.box(0, 0.09, 0, 2.42, 0.19, d - 0.1, eisen);
+      const k = (0.62 - y0) / (y1 - y0);
+      const breit = 2.36 + 0.24 * k;
+      const tief = d - 0.16 + 0.16 * k;
+      F.frust(0, y0, 0, 2.36, d - 0.16, breit, tief, 0.62 - y0, eisen, { skip: 'b' });
+      F.frust(0, 0.62, 0, breit, tief, 2.6, d, y1 - 0.62, eisen, { skip: 'tb' });
+      const holz = mix(HOLZ.hell, HOLZ.grau, 0.65);
+      for (const s of [-1, 1]) {
+        F.box(0, 0.62, s * (d / 2 - 0.13), 2.3, 0.34, 0.08, eisen, { skip: 'tb' });
+        F.box(s * 1.17, 0.62, 0, 0.08, 0.34, d - 0.3, eisen, { skip: 'tb' });
+        F.box(0, y1, s * (d / 2 - 0.05), 2.7, 0.11, 0.2, holz, { bottom: true });
+        F.box(s * 1.25, y1, 0, 0.2, 0.11, d - 0.3, holz, { bottom: true });
+      }
+      b.W.poolRect(0, wy, 0, 2.26, d - 0.34, SURF);
+      for (const s of [-1, 1]) b.at(0, 0, 0, s > 0 ? 0 : PI, () => {
+        // auf der schrägen Wand: v Höhe, z so weit davor
+        const vorn = (y, z) => (d - 0.16 + (0.16 * (y - y0)) / (y1 - y0)) / 2 + z;
+        for (let i = 0; i < 9; i++) {
+          // die Öffnungen am Fuß: ein Kreis über zwei weiten Bögen
+          const x = (i - 4) * 0.25;
+          const p = [[-0.08, 0.1], [0.08, 0.1], [0.055, 0.145], [0.03, 0.155], [0.045, 0.19], [0.022, 0.222], [-0.022, 0.222], [-0.045, 0.19], [-0.03, 0.155], [-0.055, 0.145]];
+          F.extrude((b.lod ? p.filter((_, j) => ![2, 3, 8, 9].includes(j)) : p).map(([u, v]) => [x + u, v]), (d - 0.1) / 2, (d - 0.1) / 2 + 0.008, PAL.ink, { caps: 'f', sides: false });
+        }
+        F.box(0, 0.27, (d - 0.12) / 2, 2.44, 0.035, 0.06, licht, { bottom: true });
+        if (b.lod) return void F.quad([-1.2, 0.84, vorn(0.84, 0.012)], [1.2, 0.84, vorn(0.84, 0.012)], [1.22, 0.92, vorn(0.92, 0.012)], [-1.22, 0.92, vorn(0.92, 0.012)], licht);
+        // die Reihe der Blätter: Stiel, zwei Seitenblätter, dazwischen kleine Bögen
+        const blatt = (pts, x, col) => F.poly(pts.map(([u, v]) => [x + u, v, vorn(v, 0.014)]), col);
+        for (let i = 0; i < 19; i++) {
+          const x = (i - 9) * 0.132;
+          blatt([[-0.012, 0.815], [0.012, 0.815], [0.022, 0.932], [-0.022, 0.932]], x, licht);
+          for (const q of [-1, 1]) {
+            const p = [[q * 0.012, 0.85], [q * 0.058, 0.895], [q * 0.062, 0.932], [q * 0.024, 0.932]];
+            blatt(q > 0 ? p : p.reverse(), x, licht);
+          }
+        }
+        // in der Mitte das Schild der Hütte mit seinen Zacken
+        blatt([[-0.13, 0.545], [0.13, 0.545], [0.13, 0.61], [-0.13, 0.61]], 0, licht);
+        for (const q of [-1, 1]) for (const p of [[[0.13, 0.55], [0.19, 0.565], [0.19, 0.59], [0.13, 0.605]], [[0.19, 0.57], [0.25, 0.5775], [0.19, 0.585]]]) blatt(q > 0 ? p : p.map(([u, v]) => [-u, v]).reverse(), 0, licht);
+      });
+    });
+  });
+  bogen(b, [-0.56, 1.25, 0], [0.05, 0, 0], wy, 0.032);
+  return [wy, 3.0];
+}
+
 export const ORIGINALE8 = {
   Alsdorf: alsdorf, Binz: binz, 'Eckernförde': eckernfoerde, Geiselwind: geiselwind, 'Lörrach': loerrach, 'Malmö': malmoe,
   Rendsburg: rendsburg, Schneverdingen: schneverdingen, Soest: soest, 'Wyk auf Föhr': wyk, 'Newport Beach': newport, 'Bad Salzschlirf': salzschlirf,
@@ -1285,5 +1360,5 @@ export const ORIGINALE8 = {
   'Büsingen am Hochrhein': buesingen, Baunatal: baunatal, Jakobsbad: jakobsbad, 'Vohenstrauß': vohenstrauss, 'Gründau': gruendau,
   Hemmoor: hemmoor, Stavanger: stavanger, Markkleeberg: markkleeberg,
   Zgorzelec: zgorzelec, 'Kajaanin seutukunta': kajaani, 'Wüstenrot': wuestenrot, Jettingen: jettingen, Malente: malente, 'Volente (Texas)': volente,
-  Witzenhausen: witzenhausen, Anaheim: anaheim,
+  Witzenhausen: witzenhausen, Anaheim: anaheim, Bacharach: neurath,
 };

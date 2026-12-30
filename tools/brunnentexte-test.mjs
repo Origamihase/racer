@@ -202,7 +202,7 @@ for (const p of places) {
     const gesagt = new Set();
     for (let n = 2; n < 160; n++) {
       const g = Object.create(ZielPart.prototype);
-      Object.assign(g, { t: 0, streamT: t, voiceUntil: 0, tvSeen: [], ui: { megafon() {} }, audio: { megafon() {} }, onMood() {}, later() {}, spezialGruss: () => null, speech: { say: (l) => (gesagt.add(l), 2) } });
+      Object.assign(g, { t: 0, streamT: t, clock: 12 * 60, weather: { level: 0, sky: 0 }, voiceUntil: 0, tvSeen: [], ui: { megafon() {} }, audio: { megafon() {} }, onMood() {}, later() {}, spezialGruss: () => null, speech: { say: (l) => (gesagt.add(l), 2) } });
       g.tv = { n, place: places.indexOf(p), name: p.name, texte: T, zustand: 'an', rng: mulberry32(n * 7919) };
       g.brunnenMegafon(g.tv);
     }

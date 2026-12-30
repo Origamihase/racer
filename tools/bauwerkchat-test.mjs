@@ -25,7 +25,7 @@ const zeilen = Object.values(BAUWERK_CHAT).flat();
 // --- der Vorrat ------------------------------------------------------------------------------------------------------
 {
   // Bekannte Bauwerke (ortsbild-bau.js bauwerk) halten den Platz vor sich frei, daran erkennt man sie
-  const gebaut = places.filter((p) => landmarkFor(p).some((m) => m.frei)).map((p) => p.key);
+  const gebaut = places.filter((p) => landmarkFor(p).some((m) => m.frei === true)).map((p) => p.key);
   for (const ort of orte) ok(gebaut.includes(ort), `${ort}: Der Chat erzählt von einem Bauwerk, das dort nicht steht`);
   const stumm = gebaut.filter((ort) => !orte.includes(ort));
   if (stumm.length) console.log(`  Hinweis: Zum Bauwerk am Brunnenplatz fällt dem Chat noch nichts ein: ${stumm.join(', ')}`);

@@ -13,6 +13,7 @@ import { nameBreak } from '../src/data.js';
 import { thanksGroups } from '../src/ui/abspann.js';
 import { DISCORD_ANTWORTEN, DISCORD_CFG, DISCORD_CHAT, DISCORD_NAMEN, DISCORD_VIPS, liesFanNamen } from '../src/data-discord.js';
 import { ERLEBNISSE } from '../src/data-erlebnisse.js';
+import { enden } from '../src/game/erlebnis.js';
 import { StreamPart } from '../src/game/parts/stream.js';
 import { DiscordFans } from '../src/game/discordfans.js';
 import { schreibbar } from '../src/world/kit/leuchtschrift.js';
@@ -80,7 +81,7 @@ ok(mitGaesten.some(([key]) => key === 'glueckskekse'), 'Am Keksstand ist niemand
 for (const [key, E] of mitGaesten) {
   ok([...E.gaeste.namen].sort().join() === [...ALLE].sort().join(), `${key}: Nicht alle Discord-Fans kommen dran, oder jemand Fremdes`);
   // Genannt wird, wer gerade da ist, und nur von Mini Adam. Fest im Text steht kein Name, sonst käme derselbe wieder jedes Mal.
-  const saetze = [...Object.values(E.akte).flatMap((a) => [...a.schritte, ...(a.chat ?? [])]), ...Object.values(E.wahlen).flatMap((w) => [...w.dinge, w.ohne].flatMap((d) => d.danach))].filter((s) => s.t);
+  const saetze = [...Object.values(E.akte).flatMap((a) => [...a.schritte, ...(a.chat ?? [])]), ...Object.values(E.wahlen).flatMap((w) => enden(w).flatMap((d) => d.danach))].filter((s) => s.t);
   for (const { t, w } of saetze) {
     ok(!t.includes('{gast}') || w === 'adam', `${key}: ${w ?? 'Der Chat'} nennt den Gast: „${t}“`);
     const fest = OHNE.concat(HERZEN, GRUEN, DAUMEN).find((n) => t.includes(n));

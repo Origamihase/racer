@@ -76,7 +76,7 @@ const zeilen = (...vorrat) => {
   vorrat.forEach(geh);
   return alle.size;
 };
-const durchsagen = [...D.DURCHSAGEN, ...D.DURCHSAGEN_REGEN, ...Object.values(ORT_DURCHSAGEN).flat()];
+const durchsagen = [...D.DURCHSAGEN, ...D.DURCHSAGEN_REGEN, ...D.DURCHSAGEN_SCHNEE, ...Object.values(ORT_DURCHSAGEN).flat()];
 {
   const echteSpenden = [...ORTSSPENDEN, ...SPENDENGRUESSE, ...SPENDENZWECKE].filter((e) => e.q !== 'spiel').length;
   zahlen('INSIDER.md', 'nennt James im Chat jetzt # echte', echteSpenden);
@@ -88,7 +88,7 @@ const durchsagen = [...D.DURCHSAGEN, ...D.DURCHSAGEN_REGEN, ...Object.values(ORT
   zahlen('INSIDER.md', 'alle # Orte, im Ausland # Länder', places.length, new Set(places.map((p) => p.cc)).size - 1);
   zahlen('INSIDER.md', 'Brunnenplatz von # Orten ein Weihnachtsmarkt', Object.keys(MARKT_ORTE).length);
   // Wie in bauwerkchat-test zählt der freie Platz vor dem Bauwerk, auch wenn der Chat noch schweigt.
-  zahlen('INSIDER.md', 'An # Orten steht am Brunnenplatz ein Bauwerk', places.filter((p) => landmarkFor(p).some((m) => m.frei)).length);
+  zahlen('INSIDER.md', 'An # Orten steht am Brunnenplatz ein Bauwerk', places.filter((p) => landmarkFor(p).some((m) => m.frei === true)).length);
   zahlen('INSIDER.md', 'alle # Reisekilometer die nächste von #', BERUF_KM, BERUFE.length);
   zahlen('INSIDER.md', 'hängen # solche Schilder', Object.values(SCHILDER).filter((s) => s.fund === 'Deppenapostroph').length);
   zahlen('INSIDER.md', 'Etwa in jedem # Stream fragt der Chat, ob', Math.round(1 / MEMES.eberChance));

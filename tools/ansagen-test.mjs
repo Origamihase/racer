@@ -1401,6 +1401,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // Keller hat WLAN, alle bleiben dran“, sagte das Sprachstudio bei schlechtester Laune, und sie gingen)
       [/\bZuschauer(zahl)? (steht|hält|stabil)\b|^Zahl steht\b|\bwerden nicht weniger\b|\balle bleiben dran\b/i, ['stabil']],
       [REKORD_2021, ['rekord']],
+      // (wie warm es ist, steht im Cockpit: „… im Plus – … ich meine nur die Temperaturen“ schrieb der Chat bei −2 °C, „Kalte
+      // Füße?“ bei 19. Code-Audit 11 R80-A2, 30.12.2026)
+      [/\bim Plus\b.*\bTemperaturen\b/, ['plusgrade']],
+      [/^Hitzecheck\b|^Warm hier\?|^Mücken hier\?|^Fliegen auf der Scheibe\?|\bmit Schatten“\?|\bdie Füße abkühlen\b/, ['warm']],
+      [/^Kalte Füße\?|\bkalt ist es\b/, ['kalt']],
     ];
     const zeilen = [];
     const sammle = (v) => {

@@ -22,6 +22,7 @@ import { Ground, BODEN, LAYER, HOLES, blendGround } from './ground.js';
 import { Bodenfarbe } from './bodenfarbe.js';
 import { RoadMaterials, buildPiece, VIS, VERGE, KERB, AB_EDGE, RAIL_U, ISLAND_H, crossSection, curveShift, linShift, stubOf } from './roadkit.js';
 import { sunUniforms } from '../../curve.js';
+import { nassBei } from '../road.js';
 import { Towns } from './towns.js';
 import { VORSTADT, vorstaedteVon } from './vorstadt.js';
 import { Lichtkarte } from './lichtkarte.js';
@@ -234,9 +235,10 @@ export class XxlWorld {
   /**
    * Einmal pro Bild nach der Bewegung des Spielers: Strecke fortschreiben, Stücke abgleichen, Rahmen setzen.
    * Danach gilt trip.profile() für die nächste Bewegung (siehe limitsFor). speed: Tempo des Wagens (m/s), time:
-   * Spielzeit in Sekunden (bewegt das Wasser der Brunnen und was sich in den Orten regt).
+   * Spielzeit in Sekunden (bewegt das Wasser der Brunnen und was sich in den Orten regt). schauer: seine Stärke (0 … 1),
+   * flocken: der Anteil davon, der als Schnee fällt.
    */
-  update(s, x, wet, speed = Infinity, time = 0) {
+  update(s, x, schauer, speed = Infinity, time = 0, flocken = 0) {
     const T = this.trip;
     if (!Number.isFinite(speed)) this.raten.netze.reset();
     this.s = s;
@@ -253,10 +255,11 @@ export class XxlWorld {
       this.emit(rest);
     }
     this.frames.byId.forEach(this.placeView);
+    const wet = nassBei(schauer, flocken);
     this.ground.update(s, wet);
     this.bodenfarbe.update(T, s);
     this.mats.setWet(wet);
-    this.towns.update(s, this.shear, time, wet, T.cur);
+    this.towns.update(s, this.shear, time, schauer, T.cur, flocken);
     this.licht.update(s, sunUniforms.uLampe.value > 0 ? this.anschluesse.lichter(s, this.shear, this.towns.lichter(s, this.shear)) : []);
     this.bridges.update(s, this.shear, this.roadSpans);
     this.bands.update(s, this.shear, this.roadSpans);

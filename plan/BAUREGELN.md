@@ -5,6 +5,7 @@ Diese Regeln standen bis zum 27.12.2026 verstreut in erledigten Zeilen am Abspra
 ## Chatzeilen und Ansagen
 
 - **Stichworte zur Lage** stehen in `FACTS` (`src/game/parts/ereignisse.js`), dort ist jedes erklärt. Oft gebraucht: `cockpit` (OMI, Mittelbildschirm, Ansicht), `wagen` (Wischer, „im Trockenen“), `zuegig` (alles, was sein Tempo lobt), `troedelt` statt `langsam` für alles, was ihn antreibt, `vorn`, `knapp`, `unfallfrei`, `durchfahrt`, `vorfolge`, `folgelos`, `still` (nur Chatzeilen, nie Ansagen). `neuling` gibt es nur für Durchsagen.
+- **Wärme und Kälte:** Behauptet eine Zeile, wie warm es gerade ist, braucht sie `[warm]` (ab 15 °C), `[kalt]` (bis 5 °C) oder `[plusgrade]`. Alle drei lesen dasselbe Thermometer wie das Cockpit (`aussenHier`), auch im Regen und je Ort.
 - **Wochentage:** Nennt eine Zeile einen Wochentag, braucht sie `[donnerstag]`, `[keindonnerstag]` oder `[keinsamstag]`. Erzählt sie klar eine alte Geschichte, kommt sie in `OHNE_TAG` (`tools/geld-test.mjs`).
 - **Zitate:** Was in „…“ steht, ist wirklich so gesagt. Die Marke `[kein Gag …]` im Archiv gilt je Eintrag, `zitatort-test` prüft Ort und Jahr. Berichtigt das Archiv einen Hörfehler, kommt die alte Fassung in `regeln-test` („Kein berichtigter Hörfehler kommt zurück“).
 - **Aussprache:** Jedes Wort richtig schreiben. Liest eine deutsche Stimme es falsch, kommt es in `LAUTSCHRIFT` (`src/lautschrift.js`), nicht in den Text. Prüfstände, die Gesprochenes mit dem Text vergleichen, nehmen `aussprache(text)` aus `src/speech.js`.

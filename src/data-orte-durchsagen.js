@@ -1604,7 +1604,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Adams Kopfhörer liegen im Gully! San Francisco, wer hat ganz lange Arme?' },
   ],
   'Sankt Tönis': [
-    { voice: 'weronika', text: 'Dunkel ist\'s, der Mond scheint helle. BrunnenTV dichtet in Sankt Tönis.', when: 'spaet' },
+    { voice: 'weronika', text: 'Dunkel ist\'s, der Mond scheint helle. BrunnenTV dichtet in Sankt Tönis.', when: 'spaet dunkel' },
     { voice: 'kassandra', text: 'Achtung, Achtung. Sankt Tönis. Bitte keine Kameras in Mayonnaise tunken.' },
     { voice: 'karla', text: 'Hallo Sankt Tönis! Fünf, sieben und zehn Euro geboten, und nie gewonnen. Bis Adam doch kam.' },
   ],
