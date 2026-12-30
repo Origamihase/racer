@@ -127,7 +127,7 @@ export const STAMM_LINES = {
 export const RADIO_LINES = {
   jamfm: ['JAM FM! Da war Adam doch auch 📻', 'Ahh, JAM FM, da war Adam live zu Gast ❤', 'JAM FM im Wagen, so muss das', 'Lauter! 🔊',
     'Grüße an JAM FM aus dem Tesla 👋', 'Endlich Musik zum Fahren 🎶'],
-  bayern1: ['Bayern 1, jetzt wird es gemütlich 😄', 'Oldies für die Autobahn 🎶', 'Bayern 1? Respekt, Mini Adam', 'Die Musik von früher, schön ❤',
+  bayern1: ['Bayern 1, jetzt wird es gemütlich 😄', '[ab] Oldies für die Autobahn 🎶', 'Bayern 1? Respekt, Mini Adam', 'Die Musik von früher, schön ❤',
     'Jetzt noch eine Brotzeit dazu 🥨', 'Mitsingen ist Pflicht'],
   // Bananensaft Boost: das Lied des Eigentümers (docs/audio/); der Chat zitiert es (Hook, Bridge, Outro des Liedtexts)
   bananensaft: ['Bananensaft Boost! 🍌🔊', 'Eskalieren – koordinieren – detonieren! 🍌', 'Skyline TV mit Adam – wir sind hier zum Pionier\'n! ❤',

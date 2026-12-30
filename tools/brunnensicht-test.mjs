@@ -786,18 +786,23 @@ console.log(`Rinnsal: ${rinnsale} Brunnen, Strahlen: ${strahlen} landen im Wasse
 }
 // Von Sonne und Schatten sprechen OMI und das Megafon nur, wenn die Sonne scheint. (30.12.2026: „Vier in der Mitte, zwei liegen in
 // der Sonne“ kam in Rostock auch um 23 Uhr im Regen, „Ein Schattenplatz!“ rief Mini Adam in Ulrichstein ebenso, Code-Audit 11 R80-A3)
+// Und im Regen bleibt nur trocken, wer unter einem Dach steht, dazu der Geldbeutel in München. („Der Löwe darüber bleibt trocken“ in
+// Céret, „Das Mikrofon in der Mitte bleibt trocken“ in der SkylineTV-LIVE-Stadt, beides mitten im Schauer, R80-A9)
 {
   let mit = 0;
-  const { tvFresh, tvSonne } = ZielPart.prototype;
+  const { tvFresh, tvWetter } = ZielPart.prototype;
+  const GESCHUETZT = ['Haunetal', 'Königsbrunn', 'Marburg', 'München', 'Volkmarsen'];
+  const trocken = { sonne: new Set(), regen: new Set() };
   const rufe = { sonne: new Set(), sonst: new Set() };
   for (const p of places) {
     const texte = folgeTexte(p);
     if (texte.omiPointe) continue;
     for (const [clock, level, sonnig] of [[12 * 60, 0, true], [23 * 60, 0, false], [12 * 60, 0.8, false]]) {
-      const spiel = { spezialOmi: () => null, tvFresh, tvSonne, clock, weather: { level, sky: level }, tvSeen: [] };
+      const spiel = { spezialOmi: () => null, tvFresh, tvWetter, clock, weather: { level, sky: level }, tvSeen: [] };
       const saetze = new Set();
       for (let i = 0; i < texte.omi.length + 1; i++) saetze.add(ZielPart.prototype.brunnenOmi.call(spiel, { texte, zustand: 'an', n: 7, rng: () => 0 }));
       const satz = [...saetze].find((l) => /in der Sonne|Schatten/.test(l));
+      if ([...saetze].some((l) => /trocken/i.test(l))) (level ? trocken.regen : trocken.sonne).add(p.name);
       // (der Gruß durchs Megafon, wie brunnenMegafon ihn in vielen Folgen dort zieht)
       if (texte.mega.some((l) => /in der Sonne|Schatten/.test(l))) {
         for (let n = 2; n < 120; n++) {
@@ -815,6 +820,8 @@ console.log(`Rinnsal: ${rinnsale} Brunnen, Strahlen: ${strahlen} landen im Wasse
   ok(mit >= 4, `Sonne und Schatten: nur ${mit} Brunnen mit so einem Satz am sonnigen Mittag`);
   ok(rufe.sonne.has('Ulrichstein: Ein Schattenplatz!'), 'Ulrichstein: Bei Sonne ruft Mini Adam nie „Ein Schattenplatz!“');
   ok(!rufe.sonst.size, `Megafon ohne Sonne: ${[...rufe.sonst].join(' · ')}`);
+  ok(trocken.sonne.size >= 12, `„bleibt trocken“: nur ${trocken.sonne.size} Brunnen mit so einem Satz bei Sonne`);
+  ok([...trocken.regen].sort().join() === GESCHUETZT.join(), `Trocken im Regen: ${[...trocken.regen].join(', ')}`);
 }
 const STRAHL = /strahl|fontäne|spritz|sprudel|sprüh|düse|speit|spuckt/i;
 for (const p of jedesKleid(places)) {
@@ -854,7 +861,7 @@ const TRINKT = /\btrinken\b|\babkühlen\b/i;
 }
 {
   const ziel = readFileSync(new URL('../src/game/parts/ziel.js', import.meta.url), 'utf8');
-  ok(/const own = T && !abroad \? fit\(ohneTV\(this\.tvSonne\(this\.tvTrocken\(T\.mega\)\)/.test(ziel), 'ziel.js: Mini Adams eigener Gruß spricht an einem Brunnen, der aus ist, von laufendem Wasser');
+  ok(/const own = T && !abroad \? fit\(ohneTV\(this\.tvWetter\(this\.tvTrocken\(T\.mega\)\)/.test(ziel), 'ziel.js: Mini Adams eigener Gruß spricht an einem Brunnen, der aus ist, von laufendem Wasser');
 }
 
 // --- 4. Die Säule in Seesen ------------------------------------------------------------------------------------------

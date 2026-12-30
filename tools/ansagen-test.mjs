@@ -1411,6 +1411,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // in vierzig Winterfahrten mit Schneefall mitgelesen)
       [/\bbei gutem Wetter\b/, ['trocken', 'hell']],
       [/^Mond (am Himmel\?|in Full HD\b)/, ['spaet', 'dunkel', 'trocken']],
+      // (das Radio läuft auch in der Stadt und beim Laden: Code-Audit 11 R80-A9, 30.12.2026)
+      [/\bfür die Autobahn\b/, ['ab']],
     ];
     const zeilen = [];
     const sammle = (v) => {
