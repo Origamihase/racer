@@ -8,12 +8,40 @@ export const R = 0.14; // Eckradius der Hauswände
 const MANSARD = 1.15; // so weit springt ein Mansarddach oben zurück
 export const DOORS = PAL.door;
 
+/**
+ * Giebeldreieck über der Traufe H (halbe Breite halb, First rh höher) unter einem Dach von b.gable, t dick: Es endet 4 cm
+ * über der Unterseite der Dachplatte, nicht 7 cm unter den Ziegeln. So knapp darunter reicht die Tiefe des Bildes ab rund
+ * 400 m nicht mehr. Auf Bildern ohne Grafikkarte (SwiftShader, alle Proben) steht die Kante schon viel näher als gestrichelte
+ * Linie auf dem Dach: Dort liest die Kantenglättung die Tiefe bis zu 0,75 Bildpunkte neben der Stelle, die sie zeichnet. Eine
+ * Grafikkarte tut das nicht, und mit mehr Abstand rückt die Linie auch dort weiter weg.
+ */
+function giebeldreieck(halb, H, rh, t = 0.24) {
+  const luft = Math.max(0, t - 0.11);
+  const x = halb * (1 - luft / rh);
+  return [[-x, H], [x, H], [0, H + rh - luft]];
+}
+
+const ORTGANG = 0.3;
 /** Nur die Schrägen und die Oberseite der Mansarde tragen das Dachmaterial.
- * Die beiden Giebel schließen den Putz der Seitenwände über dem Gesims ab. */
+ * Die beiden Giebel schließen den Putz der Seitenwände über dem Gesims ab. Ihr Rand zur Straße ist 30 cm breit mit dem
+ * Dachmaterial verkleidet: Zwischen zwei Häusern einer Zeile bleiben bis zu 40 cm Luft, und der sonnige Putz dahinter
+ * stand als heller Strich vom Gesims bis zum First zwischen den dunklen Dächern. */
 export function mansardprofil(b, profil, z, halb, g, wand = WHITE, farbe = WHITE, dach = b.R) {
+  const art = dach === b.R ? 0 : dachbelag(farbe);
+  // (die Straßenseite liegt nach der Drehung bei x < 0, von unten nach oben)
+  const vorn = profil.filter(([x]) => x < 0).sort((p, q) => p[1] - q[1]);
+  const innen = vorn.map(([x, y]) => [Math.min(0, x + ORTGANG), y]);
+  const putz = profil.map((p) => (vorn.includes(p) ? innen[vorn.indexOf(p)] : p));
   b.at(0, 0, z, Math.PI / 2, () => {
-    b.T.extrude(profil, -halb, halb, wand, { sides: false, g });
-    b.dach(() => dach.extrude(profil, -halb, halb, farbe, { caps: '', g, crease: 2 }), dach === b.R ? 0 : dachbelag(farbe));
+    b.T.extrude(putz, -halb, halb, wand, { sides: false, g });
+    b.dach(() => {
+      dach.extrude(profil, -halb, halb, farbe, { caps: '', g, crease: 2 });
+      for (let i = 0; i + 1 < vorn.length; i++) {
+        const ecken = [vorn[i], innen[i], innen[i + 1], vorn[i + 1]];
+        dach.quad(...ecken.map(([x, y]) => [x, y, halb]), farbe, { k: 0.8 });
+        dach.quad(...ecken.reverse().map(([x, y]) => [x, y, -halb]), farbe, { k: 0.8 });
+      }
+    }, art);
   });
 }
 
@@ -697,17 +725,17 @@ export function house(b, p) {
 
   // Giebeldreiecke und Dach
   if (roof === 'side') {
-    b.at(0, 0, zc, Math.PI / 2, () => T.extrude([[-dd / 2, H], [dd / 2, H], [0, H + rh]], -w / 2 + 0.01, w / 2 - 0.01, wand, { sides: false, g: [0.94, 1] }));
+    b.at(0, 0, zc, Math.PI / 2, () => T.extrude(giebeldreieck(dd / 2, H, rh, p.roofT), -w / 2 + 0.01, w / 2 - 0.01, wand, { sides: false, g: [0.94, 1] }));
     b.gable(0, H, zc, w, dd, rh, rc, { axis: 'x', og: sideOver, oe: p.oe, t: p.roofT, ...rp });
   } else if (roof === 'front' && p.gable) {
     // Schaugiebel: Mauerscheibe 0,45 m stark vor dem Dach, ragt über die Dachfläche; das Dach beginnt dahinter
     const gz = 0.45;
-    T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -d + 0.01, jet - gz, wand, { sides: false, g: [0.94, 1] });
+    T.extrude(giebeldreieck(w / 2, H, rh, p.roofT), -d + 0.01, jet - gz, wand, { sides: false, g: [0.94, 1] });
     const back = -d - (p.og ?? 0.3);
     b.gable(0, H, (back + jet - gz) / 2, w, jet - gz - back, rh, rc, { axis: 'z', oe: sideOver ?? p.oe, og: 0, t: p.roofT, ...rp });
     top = showGable(b, p.gable, w, H, rh, jet, gz, { wall: wand, frame, cream: p.band ?? CITY.sand, hoist: p.hoist });
   } else if (roof === 'front') {
-    T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -d + 0.01, jet - 0.01, wand, { sides: false, g: [0.94, 1] });
+    T.extrude(giebeldreieck(w / 2, H, rh, p.roofT), -d + 0.01, jet - 0.01, wand, { sides: false, g: [0.94, 1] });
     b.gable(0, H, zc, w, dd, rh, rc, { axis: 'z', oe: sideOver ?? p.oe, og: p.og, t: p.roofT, ...rp });
     if (p.horse && near) {
       // gekreuzte Giebelbretter (Pferdeköpfe) über dem First

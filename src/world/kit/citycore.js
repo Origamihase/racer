@@ -2680,7 +2680,10 @@ export class Bau {
       // Die Wand endet unter der Dachhaut. Der Überstand bleibt frei.
       for (const s of [-1, 1]) {
         const wand = (s > 0 ? o.vordergiebel : o.rueckgiebel) ?? o.giebel;
-        if (wand != null) this.F.tri([-s * span, y, s * len], [s * span, y, s * len], [0, y + rh, s * len], wand);
+        // (4 cm über der Unterseite der Dachplatte wie die Giebel der Häuser, haus-bau.js giebeldreieck)
+        const luft = Math.max(0, t - 0.11);
+        const xe = span * (1 - luft / rh);
+        if (wand != null) this.F.tri([-s * xe, y, s * len], [s * xe, y, s * len], [0, y + rh - luft, s * len], wand);
       }
       this.dach(() => P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT_DACH, downTo: this.F }), art);
       if (neu) this.dach(() => P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 }), P === this.R ? 0 : STOFFDACH);
