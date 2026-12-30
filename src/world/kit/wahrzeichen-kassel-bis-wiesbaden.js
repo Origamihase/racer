@@ -3,6 +3,7 @@
 // Aus landmarks.js gelöst; dieselben Regeln wie dort (Kopf von landmarks.js), angemeldet mit landmark()
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
 import { CITY, atlasUV, mix } from './citycore.js';
+import { BACKSTEINE, DECKE, FASSADE } from './palette.js';
 import { bewalde, gelaende, linien, rausch, reben, schlossfelsen, verkleinert } from './berge.js';
 import { arch, archWin } from './town.js';
 import { TAU, chamfer, ngon, halfDisc, grow, loft, prism, spire } from './wahrzeichen-formen.js';
@@ -111,10 +112,17 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
   const D = FKD;
   let seed = 11;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  // Alte, dunkle Steine zwischen den hellen neuen: Wandfelder, die zufällig dunkler sind
-  const stone = () => {
-    const r = rnd();
-    return r < 0.2 ? D.dark : r < 0.36 ? D.mid : D.sand;
+  // Alte, dunkle Quader zwischen den hellen neuen: einzelne Steine im Verband, verstreut über das Wandfeld um die Mitte x. Das Fenster
+  // von fy bis fo bleibt mit seinem Gewände frei.
+  const alteSteine = (x, y0, y1, fy, fo) => {
+    const [lang, hoch] = [1.42, 0.72];
+    for (let r = 0; y0 + (r + 1) * hoch < y1; r++) for (let k = -3; k <= 2; k++) {
+      const wurf = rnd();
+      const u = (k + (r % 2 ? 0.5 : 0)) * lang;
+      const y = y0 + r * hoch;
+      if (wurf > 0.2 || u < -3.5 || u + lang > 3.5 || (y + hoch > fy - 0.4 && y < fo + 0.9 && u + lang > -2.2 && u < 2.2)) continue;
+      G.rect(x + u + lang / 2, y, 0.03, lang - 0.06, hoch - 0.06, wurf < 0.08 ? D.dark : D.mid);
+    }
   };
   const H0 = 27; // Hauptgesims
   b.xf([0, 0, 0], [0, 0, 0], 0.8, () => {
@@ -128,13 +136,7 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
         for (let k = -1; k <= 1; k++) {
           const x = k * 8;
           for (const [y0, y1, y, h] of [[0.8, 13, 3.6, 7], [13, H0 - 0.8, 15.2, 8.4]]) {
-            const c = stone();
-            if (c !== D.sand) {
-              // Die Steinfläche in der Ebene der Scheibe um den Fensterbogen ausschneiden.
-              const feld = [[x - 3.6, y0], [x + 3.6, y0], [x + 3.6, y1], [x - 3.6, y1]];
-              const fenster = arch(x, 3, y, h, near ? 8 : 5);
-              G.extrude(feld, 0.02, 0.03, c, { caps: 'f', holes: [fenster], sides: false });
-            }
+            if (near) alteSteine(x, y0, y1, y, y + h);
             flatArch(b, x, y, 3, h, D.light, D.pane);
           }
         }
@@ -461,7 +463,7 @@ landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus 
 // =============================================================================================================
 // Dortmund: Dortmunder U (früheres Brauerei-Hochhaus mit dem goldenen U auf dem Dach)
 // =============================================================================================================
-const DOU = { wall: 0xd8d2c4, shade: 0xbcb4a3, strip: 0xe9e4d8, pane: 0x4c5868, gold: 0xf0c247, frame: 0x6d7076 };
+const DOU = { wall: mix(BACKSTEINE.klinker[0], DECKE.braun, 0.4), dunkel: mix(BACKSTEINE.klinker[2], DECKE.braun, 0.35), beton: mix(FASSADE.muschel, FASSADE.sandstein, 0.35), pane: 0x4c5868, gold: 0xf0c247 };
 
 /** Ein U als flaches Profil in der Ebene z = 0, Breite w, Höhe h, Stärke t (Blick nach +z). */
 function letterU(b, w, h, t, col) {
@@ -481,36 +483,52 @@ function letterU(b, w, h, t, col) {
   b.G.extrude(out, -0.35, 0.35, col, { crease: 2 });
 }
 
-landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, title: 'Dortmunder U' }, (b) => {
+landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, title: 'Dortmunder U', backstein: [DOU.wall, DOU.dunkel] }, (b) => {
   const { F, G } = b;
+  const near = !b.lod;
   const C = DOU;
-  // Unterbau, Turm mit Lisenen und schmalen Fenstern, das U-Gerüst mit vier goldenen Us
-  F.box(0, 0, -20, 62, 24, 36, C.wall, { g: [0.84, 1.02] });
-  F.box(0, 23.4, -20, 62.8, 1.0, 36.8, C.strip);
-  const tz = -20;
-  F.box(0, 24, tz, 24, 38, 24, C.wall, { g: [0.88, 1.04] });
-  F.box(0, 61.4, tz, 24.8, 1.0, 24.8, C.strip);
-  b.at(0, 0, tz + 12, 0, () => b.sides(24, 24, (w) => {
-    for (let i = 0; i < 5; i++) {
-      const x = -w / 2 + 2.4 + i * ((w - 4.8) / 4);
-      F.box(x, 24, 0.15, 0.9, 37.4, 0.3, C.strip, { skip: 'b' });
-      // (die Schlitze gehen über acht Geschosse)
-      if (i < 4) for (let r = 0; r < 8; r++) G.rect(x + (w - 4.8) / 8, 26 + (r * 33) / 8, 0.32, 1.6, 33 / 8, C.pane, { licht: b.brennt(i, r) });
-    }
-  }, 'frkl'));
-  b.at(0, 0, -2, 0, () => {
-    for (let i = 0; i < 12; i++) for (const y of [3, 9.5, 16]) G.rect(-27.5 + i * 5, y, 0.03, 2.4, 4.2, C.pane, { licht: b.brennt(i, y) });
-  });
-  // Gerüst auf dem Dach
-  const fy = 62.4;
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) F.box(sx * 8.5, fy, tz + sz * 8.5, 0.5, 9.5, 0.5, C.frame);
-  for (const y of [fy + 0.2, fy + 9.2]) {
-    F.box(0, y, tz + 8.5, 17.5, 0.35, 0.35, C.frame);
-    F.box(0, y, tz - 8.5, 17.5, 0.35, 0.35, C.frame);
-    F.box(8.5, y, tz, 0.35, 0.35, 17.5, C.frame);
-    F.box(-8.5, y, tz, 0.35, 0.35, 17.5, C.frame);
+  // Drei Blöcke aus dunklem Backstein: links der breite Flügel, in der Mitte der Turm, rechts der niedrige Anbau. [Mitte x, z, Breite, Tiefe, Höhe]
+  const [turm, fluegel, anbau] = [[5, -19, 34, 30, 46], [-21.5, -20, 19, 26, 38], [26.5, -18, 9, 22, 21]];
+  for (const [x, z, w, d, h] of [turm, fluegel, anbau]) {
+    F.box(x, 0, z, w, 9, d, C.dunkel, { skip: 'tb' });
+    F.box(x, 9, z, w, 0.7, d + 0.3, C.beton, { bottom: true });
+    F.box(x, 9.7, z, w, h - 9.7, d, C.wall, { skip: 'tb' });
+    F.box(x, h - 0.05, z, w + 0.6, 0.9, d + 0.6, C.beton, { bottom: true });
   }
-  for (let s = 0; s < 4; s++) b.at(0, fy + 0.6, tz, (s * Math.PI) / 2, () => b.at(0, 0, 8.9, 0, () => letterU(b, 7.4, 8.6, 1.8, C.gold)));
+  // Kleine Fenster in hellen Rahmen, je zwei Paare nebeneinander, unten die hohen Öffnungen der Halle
+  const scheiben = (w, h, n) => {
+    for (let i = 0; i < n; i++) {
+      const x = (i - (n - 1) / 2) * (w - 3) / n;
+      G.rect(x, 1.2, 0.03, (w - 3) / n - 1.5, 5.6, C.pane, { licht: b.brennt(i, 1) });
+      for (let y = 12, r = 0; y < h - 4; y += 4.7, r++) for (const u of near ? [-0.95, 0.95] : [0]) {
+        F.box(x + u, y - 0.2, 0.05, near ? 1.5 : 3.2, 2, 0.12, C.beton, { skip: 'k', bottom: true });
+        G.rect(x + u, y, 0.13, near ? 1.1 : 2.8, 1.6, C.pane, { licht: b.brennt(i + u, r) });
+      }
+    }
+  };
+  for (const [[x, z, w, d, h], n, m] of [[turm, 7, 6], [fluegel, 4, 5], [anbau, 2, 4]]) {
+    b.at(x, 0, z + d / 2, 0, () => scheiben(w, h, n));
+    for (const s of [-1, 1]) b.at(x + s * w / 2, 0, z, s * Math.PI / 2, () => scheiben(d, h, m));
+  }
+  // Die Krone in Stufen: erst das breite Geschoss aus Pfeilern und Glas, darüber das kleine, obenauf der Sockel
+  const [tx, tz] = turm;
+  const stufe = (w, d, y, h, n, m, reihen) => {
+    F.box(tx, y, tz, w - 0.9, h, d - 0.9, C.beton, { skip: 'tb' });
+    b.at(tx, 0, tz + d / 2, 0, () => b.sides(w, d, (breit) => {
+      const k = breit === w ? n : m;
+      for (let i = 0; i <= k; i++) F.box((i / k - 0.5) * (breit - 0.7), y, -0.2, 0.7, h, 0.5, C.beton, { skip: 'tbk' });
+      for (let r = 0; r < reihen; r++) {
+        for (let i = 0; i < k; i++) G.rect(((i + 0.5) / k - 0.5) * (breit - 0.7), y + 0.5 + r * h / reihen, -0.42, (breit - 0.7) / k - 0.7, h / reihen - 1, C.pane, { licht: b.brennt(i, r + y) });
+        if (r) F.box(0, y + r * h / reihen - 0.3, -0.2, breit - 0.1, 0.5, 0.46, C.beton, { bottom: true, skip: 'k' });
+      }
+    }, 'frkl'));
+    F.box(tx, y + h - 0.02, tz, w + 0.5, 0.75, d + 0.5, C.beton, { bottom: true });
+  };
+  stufe(32, 28, 46.8, 5.6, near ? 11 : 6, near ? 9 : 5, near ? 2 : 1);
+  stufe(17, 15, 53.1, 5.4, 5, 4, near ? 2 : 1);
+  F.box(tx, 59.2, tz, 10.4, 1.3, 9.4, C.beton, { skip: 'b' });
+  // Das U steht in alle vier Richtungen, die vier Zeichen berühren sich an den Ecken
+  for (let s = 0; s < 4; s++) b.at(tx, 60.5, tz, (s * Math.PI) / 2, () => b.at(0, 0, 3.95, 0, () => letterU(b, 8.3, 11, 2.3, C.gold)));
   return { w: 62, d: 38, h: 71.6 };
 });
 
