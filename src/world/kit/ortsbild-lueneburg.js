@@ -36,7 +36,7 @@ const ACHSEN = [-6.83, -2.36, 2.36, 6.83];
 /** Fläche mit flachem Bogen: h bis zum Scheitel, stich die Höhe des Bogens. */
 export function flachbogen(x, w, y, h, stich, n) {
   const r = (w * w) / 4 / (2 * stich) + stich / 2;
-  const a = Math.asin(w / 2 / r);
+  const a = Math.asin(Math.min(1, w / 2 / r)); // ein Halbkreis läge durch Rundung sonst knapp über 1
   const oben = Array.from({ length: n + 1 }, (_, i) => { const t = a - (2 * a * i) / n; return [x + r * Math.sin(t), y + h - r + r * Math.cos(t)]; });
   return outward([[x + w / 2, y], ...oben, [x - w / 2, y]]);
 }

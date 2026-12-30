@@ -46,6 +46,9 @@ import { altstadtmarktWarschau } from './ortsbild-warschau.js';
 import { rathaushofKoblenz } from './ortsbild-koblenz.js';
 import { haidplatzRegensburg } from './ortsbild-regensburg.js';
 import { marktplatzFritzlar } from './ortsbild-fritzlar.js';
+import { hauptplatzLandsberg } from './ortsbild-landsberg.js';
+import { marktGera } from './ortsbild-gera.js';
+import { marktCochem } from './ortsbild-cochem.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -173,7 +176,7 @@ export function ortsbilder() {
   platz('Chemnitz', 'Roter Turm am Wall', buero(12, 13, sand), quader(turm('haube', 9, 26, ziegel)), buero(11, 13, sand));
   platz('Clausthal-Zellerfeld', 'Blaue Marktkirche aus Holz', zwiebel(7, 25, hellblau, grau), kirche(22, 12, hellblau, grau));
   platz('Coburg', 'Stadthaus am Markt', palais(22, 14, sand), zwiebel(5, 22, sand));
-  platz('Cochem', 'Weingasse unter der Reichsburg', fach(7, 10, gelb), fach(8, 13, weiss, rot), fach(8, 12, lachs), fach(7, 9, weiss));
+  platz('Cochem', 'Giebelhäuser am Markt', marktCochem);
   platz('Comunità montana della Valtellina di Sondrio', 'Steinturm und Lauben im Veltlin', uhr(8, 24, stein), lauben(17, 12, lachs, grau));
   platz('Corte Belluno', 'Weißer Glockenturm von Cortina', alm(13, 11, gelb), spitz(7, 34, weiss, kupfer), tanne(16));
   platz('Cuxhaven', 'Kugelbake an der Elbmündung', kugelbake, segel(16, weiss));
@@ -230,7 +233,7 @@ export function ortsbilder() {
   platz('Gelbensande', 'Jagdschloss mit Fachwerk über Backstein', klinker(boegen(2, 12, 6, ziegel, fach(12, 8))), klinker(boegen(2, 10, 6, ziegel, fach(10, 7))), tanne(16));
   platz('Gelnhausen', 'Marienkirche mit spitzen Turmhelmen', spitz(6, 33, ziegel), spitz(6, 36, ziegel), kirche(13, 15, ziegel), turm('haube', 6, 24, sand));
   platz('Genf', 'Jet d’eau am See', segel(14, weiss), jet);
-  platz('Gera', 'Renaissance-Rathaus mit achteckigem Turm', palais(18, 12, sand, rot), turm('haube', 7, 26, stein));
+  platz('Gera', 'Rathaus am Markt', marktGera);
   platz('Gersfeld', 'Barockschloss im Park', tanne(14), palais(18, 11, gelb, ton), linde(13));
   platz('Gmund am Tegernsee', 'Lüftlmalerei und Segel am Tegernsee', alm(15, 11), segel(16, hellblau), tanne(13));
   platz('Graz', 'Rathaus am Hauptplatz', rathausGraz);
@@ -302,7 +305,8 @@ export function ortsbilder() {
   platz('Lahnstein', 'Burg Lahneck über der Lahn', bruchstein(zinnen(8, 24, grau)), bruchstein(giebel(13, 12, sand, schiefer)), bruchstein(rund(6, 19)));
   platz('Lake Buena Vista', 'Hotelterrassen an der Lagune', hotel(16, 18, hellblau), palme(14), segel(13, gelb));
   platz('Lampertheim', 'Domkirche neben einem Spargelhof im Ried', land(15, 8, sand), domLampertheim);
-  platz('Landsberg am Lech', 'Bayertor', spitz(5, 17, ziegel, rot), tor(12, 27, ziegel, ton), spitz(5, 17, ziegel, rot));
+  platz('Landsberg am Lech', 'Historisches Rathaus', hauptplatzLandsberg);
+  dahinter('Landsberg am Lech', 'Bayertor', spitz(5, 17, ziegel, rot), tor(12, 27, ziegel, ton), spitz(5, 17, ziegel, rot));
   platz('Landshut', 'Backsteinturm von St. Martin', giebel(10, 13, gelb), klinker(spitz(8, 48, rot)), klinker(kirche(17, 17, ziegel, rot)));
   platz('Langen', 'Fachwerk am Alten Rathaus', fach(12, 11, weiss, rot), uhr(6, 18, sand, schiefer), fach(9, 9, gelb));
   platz('Langgöns', 'Hofeinfahrt mit Fachwerkscheune', fach(10, 10, sand, holz), boegen(1, 8, 6, ziegel), giebel(11, 7, holz));

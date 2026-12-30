@@ -472,6 +472,33 @@ function teil2() {
     zeige(`in unserer Richtung steckten ${n}-mal zwei Wagen ineinander`);
     ok(n <= grenze('ineinander'), `in unserer Richtung steckten ${n}-mal zwei Wagen ineinander (Grenze ${GRENZEN.ineinander}): ${alle.filter(([, r]) => r.roh.ineinander).map(([name, r]) => `${name} ${r.roh.ineinander}`).join(', ')}`);
   }
+  // Ein Fahrer wartet blinkend auf eine Lücke, zieht dann manchmal zur anderen Seite.
+  // Nur der durchgehende Blinker zur Zielspur zählt (verkehr-mess, Grenze 0,7 s).
+  for (const [wunsch, delay] of [[1, 18], [3, 18], [3, 34], [3, 35], [3, 36]]) {
+    const B = buehne();
+    const c = B.auto(1000, 2, 85, { bleibt: true });
+    const beob = new Beobachter();
+    // Gegenprobe mit der alten Uhr. Sie lief beim direkten Richtungswechsel weiter.
+    let seit = null;
+    let alt = 0;
+    const bild = (t, ev) => {
+      const an = Math.abs(c.v.blinkDir) === 1;
+      if (an && seit === null) seit = t;
+      if (!an && !c.change) seit = null;
+      if (!beob.m.blinkN && seit !== null) alt = t - seit;
+      beob.bild(B.tr, B.P, 1 / 60, t + 150, ev);
+    };
+    B.spiele(0.5, bild);
+    c.will = wunsch;
+    B.spiele(1, bild);
+    // Bei dieser Dauer ist die erste Querbewegung über 5 cm sieben Bilder nach dem Vorlauf.
+    B.wechsle(c, 1, { blinken: delay / 60, dauer: 2, fest: true });
+    B.spiele(1, bild);
+    const m = beob.m;
+    const bilder = delay + 7 + (wunsch === 1 ? 60 : 0);
+    ok(m.blinkN === 1 && Math.abs(60 * m.blinkSumme - bilder) < 1e-6 && m.blinkKurz === (bilder < 42 ? 1 : 0), `Blinkzeit vor dem Wechsel nach links (Wunsch ${wunsch}): ${f1(m.blinkSumme, 3)} s für ${bilder} Bilder, ${m.blinkKurz} von ${m.blinkN} kurz`);
+    if (wunsch === 3 && delay === 18) ok(Math.abs(alt - m.blinkSumme - 1) < 1e-6, `Gegenprobe, eine Sekunde rechts vor dem Wechsel nach links: ${f1(alt, 3)} s statt ${f1(m.blinkSumme, 3)} s`);
+  }
   // die Rampe am Ende der Autobahn, als gebaute Lage: ein Lkw mit 40 km/h kurz hinter der Gabelung, 100 m dahinter ein
   // Pkw mit 80. Er bleibt hinter ihm (alt: rot – hinter der Gabelung trug x den Versatz der Rampe, der mit jedem Meter
   // wächst: Für den Blick voraus fuhren die beiden auf verschiedenen Spuren, und der Pkw fuhr durch den Lkw. Seit dem
@@ -3777,6 +3804,243 @@ function teil4() {
         if (folge.blink !== 2 || (B.t > 9 && [B.tr.P, ...k].some(c => c.blink === 2))) falsch++;
       });
       ok(!falsch, `Stauende, Mini Adam ragt von ${seite < 0 ? 'links' : 'rechts'} ${f1(ragt, 2)} m in Spur 2: in ${falsch} Bildern warnt der falsche Wagen oder keiner`);
+    }
+
+    // Beim Rückzug bleibt der Wechsler auf seiner Spur der Hintermann. Auf der anderen Spur muss Mini Adam
+    // weiter warnen. Schafft der Wechsler es hinüber, zählt er unterwegs auf keiner der beiden Spuren.
+    for (const seite of [-1, 1]) for (const abbruch of [false, true]) {
+      const von = seite > 0 ? 1 : 2;
+      const nach = von + seite;
+      const P = new Fahrer({ s: -12, kmh: 36, lane: nach + seite });
+      const B = buehne({ spieler: P });
+      const stelle = (s, lane, kmh = 0) => B.auto(s, lane, kmh, { bleibt: true, wunsch: 110 });
+      const vorn = stelle(10.5, von);
+      const daneben = stelle(16, nach);
+      vorn.halt = daneben.halt = true;
+      // Beim Rückzug bleibt hinter ihm einer stehen. Im zweiten Fall steht dieser Wagen vor der Lücke.
+      const weiterer = stelle(abbruch ? -9 : 18.5, von);
+      weiterer.halt = !abbruch;
+      const wechsler = stelle(0, von, 5);
+      B.wechsle(wechsler, nach, { blinken: 0 });
+      // Mini Adam wechselt von der Gegenseite in dieselbe Lücke und bremst in vier Sekunden bis zum Stand.
+      P.schritt = (dt, t) => {
+        if (!abbruch && t > 4.5) {
+          daneben.halt = false;
+          P.v = P.speed = Math.min(12, P.speed + 1.4 * dt);
+          P.s += P.speed * dt;
+          return;
+        }
+        const u = Math.min(1, t / 4);
+        P.x = LANE(nach + seite) + (LANE(nach) - LANE(nach + seite)) * u * u * (3 - 2 * u);
+        P.v = P.speed = 10 * (1 - u);
+        P.s = 8 - 20 * (1 - u) ** 2;
+      };
+      let rueckzug = 0;
+      let unterwegs = 0;
+      let falsch = 0;
+      const { tr } = B;
+      B.spiele(18, (t, ev) => {
+        if (ev.some((e) => e.type === 'crash')) falsch++;
+        if (t <= 4 || !wechsler.change) return;
+        if (wechsler.change.rueck) {
+          rueckzug += DT;
+          if (tr.P.blink !== 2 || weiterer.blink !== 2 || tr.reihe(tr.hin, vorn, -1) !== wechsler) falsch++;
+        } else if (t < 4.5 && laneOverlap(wechsler, von) && laneOverlap(wechsler, nach)) {
+          unterwegs += DT;
+          if (tr.reihe(tr.hin, vorn, -1) === wechsler || tr.reihe(tr.hin, tr.P, -1) === wechsler || tr.P.blink !== 2) falsch++;
+        }
+      });
+      const ziel = abbruch ? rueckzug > 10 : !rueckzug && !wechsler.change && wechsler.lane === nach;
+      ok(ziel && unterwegs > 0.4 && !falsch, `Stauende, Spur ${von} → ${nach}, ${abbruch ? 'Rückzug' : 'weiter'}: ${f1(unterwegs)} s auf beiden Spuren, ${f1(rueckzug)} s Rückzug, ${falsch} falsche Bilder`);
+    }
+
+    // Der Beobachter muss auch den Teil der benachbarten Spur zählen, auf dem der Tesla steht.
+    // Bei drei Wagen davor meldete er knapp acht Sekunden Dunkelheit, bei einem übersah er den echten Ausfall.
+    for (const aus of [false, true]) {
+      const { len, w } = new Fahrer();
+      const P = { len, w, x: (LANE(2) + LANE(3)) / 2 + w / 2 - 0.45, s: 0, speed: 0, v: 0 };
+      const B = buehne({ spieler: P, keim: 42 });
+      for (const s of aus ? [11] : [11, 25, 39]) B.auto(s, 2, 0, { bleibt: true, wunsch: 115 }).halt = true;
+      const a = new Beobachter();
+      let fehlt = 0;
+      B.spiele(8, (t, ev) => {
+        const licht = B.tr.P.blink;
+        if (licht !== 2) fehlt++;
+        if (aus) B.tr.P.blink = 0;
+        a.bild(B.tr, P, DT, t, ev);
+        B.tr.P.blink = licht;
+      });
+      const { stauEnde, stauDunkel } = a.m;
+      ok(!fehlt && Math.abs(stauEnde - 8) < DT / 2 && Math.abs(stauDunkel - (aus ? 8 : 0)) < DT / 2, `Stauende über der Linie, Licht ${aus ? 'zum Messen aus' : 'an'}: ${fehlt} Bilder ohne Warnung, von ${f1(stauEnde)} s sind laut Labor ${f1(stauDunkel)} s dunkel`);
+    }
+
+    // Wer für Spur 1 warnt, warnt nicht zu lange in der Mitte von Spur 2. Nach dem Zurücklenken und
+    // der Nachlaufzeit muss derselbe Beobachter eine künstliche Warnung auf Spur 2 wieder erkennen.
+    {
+      const P = new Fahrer({ kmh: 3.6, lane: 2 });
+      P.schritt = (dt, t) => {
+        const u = Math.max(0, Math.min(1, (t - 4) / 2, (10 - t) / 2));
+        P.x = LANE(2) - (1.875 - P.w / 2 + 0.45) * u * u * (3 - 2 * u);
+        P.s += P.speed * dt;
+      };
+      const B = buehne({ spieler: P, keim: 42 });
+      for (const [s, spur] of [[45, 1], [45, 2], [-12, 2]]) B.auto(s, spur, 0, { bleibt: true, wunsch: 115 }).halt = true;
+      const a = new Beobachter();
+      const zuLange = new Beobachter();
+      let warnt = 0;
+      B.spiele(16, (t, ev) => {
+        const licht = B.tr.P.blink;
+        if (licht === 2) warnt += DT;
+        a.bild(B.tr, P, DT, t, ev);
+        if (t > 14 + DT / 2) B.tr.P.blink = 2;
+        zuLange.bild(B.tr, P, DT, t, ev);
+        B.tr.P.blink = licht;
+      });
+      ok(warnt > 5 && !a.m.stauMitteAn && !a.m.stauMitteWarnt, `Stauende beim Rollen: ${f1(warnt)} s Warnung, davon ${f1(a.m.stauMitteWarnt)} s als mitten im Stau gezählt`);
+      ok(zuLange.m.stauMitteAn === 1 && Math.abs(zuLange.m.stauMitteWarnt - 2) < DT / 2, `Stauende beim Rollen: von 2 s unnötiger Warnung ${f1(zuLange.m.stauMitteWarnt)} s erkannt`);
+    }
+
+    // Der vierte Wagen muss die Richtung zeigen. Bis er halten oder wechseln kann, warnt schon der dritte,
+    // obwohl auch er noch rollt. Keim 42, vor der Baustelle fehlte die Warnung in 107 Bildern (#541).
+    for (const links of [false, true]) {
+      const B = buehne({ keim: 42 });
+      if (!links) B.tr.work = { s0: 1000 };
+      for (let i = 0; i < 12; i++) B.auto(1066 - 7 * i, links ? 3 : 2, 0, { wunsch: 110 }).halt = !i;
+      const spur = [1059, 1051, 994, 970].map((s, i) => {
+        const c = B.auto(s, links ? 4 : 1, [0, 6, 3, 40][i], { wunsch: 110 });
+        if (links) c.auf = 1064;
+        return c;
+      });
+      const [a, b, dritter, vierter] = spur;
+      let rollt = 0, fehlt = 0, dunkel = 0;
+      const labor = new Beobachter();
+      B.spiele(6, (t, ev) => {
+        if (spur.some((c) => c.change)) return false;
+        labor.bild(B.tr, B.P, DT, t, ev);
+        if (a.speed < 0.3 && b.speed < 0.3) {
+          if (spur.every((c) => c.v.blinkDir !== 2)) dunkel++;
+          if (vierter.pflicht === (links ? 3 : 2) && vierter.speed >= 0.3 && dritter.pflicht === null && dritter.speed >= 0.3) {
+            rollt++;
+            if (vierter.v.blinkDir !== (links ? -1 : 1) || dritter.v.blinkDir !== 2) fehlt++;
+          }
+        }
+      });
+      const ort = links ? 'Auffahrt' : 'Baustelle';
+      ok(rollt > 60 && !fehlt && !dunkel, `${ort}: beide rollen ${rollt} Bilder, falsche Blinker ${fehlt}, Stauende dunkel ${dunkel}`);
+      ok(!labor.m.stauDunkel && !labor.m.stauMitteAn && !labor.m.stauMitteWarnt, `${ort}: Labor meldet Lücke oder Warnung in der Mitte`);
+    }
+
+    // Die Kamera der leeren Bühne folgt 60 m hinter dem letzten Wagen auf Spur 3.
+    // Nur ein echter Spieler dort, auch auf der Rampe, ist ein Hintermann.
+    for (const art of ['Zuschauer', 'Ausfahrt', 'Rampe', 'Autobahn']) {
+      const spieler = art === 'Zuschauer' ? null : new Fahrer({ s: -60, kmh: 60, lane: 3 });
+      const B = buehne({ spieler, keim: 1 });
+      if (art === 'Ausfahrt' || art === 'Rampe') B.tr.passive = true;
+      B.tr.rampe = art === 'Rampe';
+      const labor = new Beobachter();
+      const c = B.auto(0, 2, 60, { bleibt: true });
+      const bild = (t, ev) => labor.bild(B.tr, B.P, DT, t, ev);
+      B.spiele(0.5, bild);
+      B.wechsle(c, 3, { blinken: 0.5, dauer: 2, fest: true });
+      B.spiele(3, bild);
+      const soll = art === 'Rampe' || art === 'Autobahn' ? 1 : 0;
+      ok(c.lane === 3 && labor.m.einscherer === soll, `${art}: Vor Mini Adam eingeschert ${labor.m.einscherer}-mal statt ${soll}-mal`);
+    }
+
+    // Zehn Meter vor und rechts neben einem Pkw darf der passive Spieler die Spur weder
+    // belegen noch den Abstand verkürzen. Auf der gemeinsamen Rampe zählt er weiter.
+    for (const rampe of [false, true]) for (const lane of [1, 2]) {
+      const B = buehne({ spieler: new Fahrer({ s: 10, kmh: 85, lane }) });
+      B.tr.passive = true;
+      B.tr.rampe = rampe;
+      B.auto(0, 1, 85, { bleibt: true });
+      const labor = new Beobachter();
+      B.spiele(10, (t, ev) => labor.bild(B.tr, B.P, DT, t, ev));
+      const { dichtZeit, hogZeit } = labor.m;
+      const ort = rampe ? 'Rampe' : 'Ausfahrt';
+      ok(rampe && lane === 1 ? dichtZeit > 0 : dichtZeit === 0, `${ort}, Spur ${lane}: ${f1(dichtZeit, 2)} s zu dicht aufgefahren`);
+      ok(rampe && lane === 2 ? hogZeit === 0 : hogZeit > 3, `${ort}, Spur ${lane}: ${f1(hogZeit, 2)} s links geblieben, obwohl rechts frei`);
+    }
+
+    // Derselbe Wagen fährt rechts an der Kamera oder am echten Spieler vorbei.
+    for (const rampe of [false, true]) {
+      const B = buehne({ spieler: new Fahrer({ s: 0, kmh: 85, lane: 1 }) });
+      B.tr.passive = true;
+      B.tr.rampe = rampe;
+      const c = B.auto(-5, 2, 120, { bleibt: true });
+      const labor = new Beobachter();
+      B.spiele(3, (t, ev) => labor.bild(B.tr, B.P, DT, t, ev));
+      ok(c.s > B.P.s && labor.m.rechtsAmSpieler === (rampe ? 1 : 0), `Rechts vorbei, Rampe ${rampe}: ${labor.m.rechtsAmSpieler}-mal gezählt`);
+    }
+
+    // Ohne Spieler ist die Kamera 60 m hinter dem letzten Wagen auf Spur 3 nur Zuschauer.
+    // Eine echte Lücke in der Warnung muss der Beobachter weiterhin bemerken.
+    for (const anzahl of [1, 2]) for (const aus of [false, true]) {
+      const B = buehne({ keim: 42 });
+      for (let i = 0; i < anzahl; i++) B.auto(1000 - 10 * i, 3, 0, { bleibt: true }).halt = true;
+      const labor = new Beobachter();
+      B.spiele(5, (t, ev) => {
+        if (aus) for (const c of B.tr.cars) c.v.blinkDir = 0;
+        labor.bild(B.tr, B.P, DT, t, ev);
+      });
+      const { stauEnde, stauDunkel, stauMitteWarnt } = labor.m;
+      ok((anzahl === 2 ? stauEnde > 4 : !stauEnde) && (aus ? stauDunkel === stauEnde : !stauDunkel) && !stauMitteWarnt, `Zuschauer bei ${anzahl} Wagen, Licht aus ${aus}: ${stauEnde} s Stau, ${stauDunkel} s dunkel, ${stauMitteWarnt} s in der Mitte`);
+    }
+
+    // Das Stauende ist beim dritten Wagen angekommen. Die alte Stauwarnung des zweiten läuft noch.
+    // Hat er schon die Richtung angezeigt, bleibt sie aus. Andere Warnungen gelten unabhängig davon.
+    for (const extra of [false, true]) for (const ziel of [null, 1, 3]) {
+      const B = buehne({ keim: 42 });
+      const halt = (s) => {
+        const c = B.auto(s, 2, 0, { bleibt: true });
+        c.halt = true;
+        return c;
+      };
+      halt(1010);
+      const mitte = halt(1000);
+      B.spiele(0.2);
+      const vorher = mitte.v.blinkDir;
+      const ende = halt(990);
+      B.spiele(0.1);
+      const folge = [vorher, mitte.v.blinkDir];
+      if (extra) B.tr.warnt(mitte, 2);
+      mitte.will = ziel;
+      B.tr.blinker(mitte);
+      folge.push(mitte.v.blinkDir);
+      mitte.will = null;
+      B.tr.blinker(mitte);
+      folge.push(mitte.v.blinkDir);
+      const soll = [2, 2, ziel === null ? 2 : ziel - 2, extra || ziel === null ? 2 : 0];
+      ok(ende.v.blinkDir === 2 && folge.join() === soll.join(), `Stauende abgegeben, Ziel ${ziel}, extra ${extra}: Blinker ${folge} statt ${soll}`);
+      B.spiele(4.5);
+      ok(mitte.v.blinkDir === 0 && ende.v.blinkDir === 2, 'Nach dem Auslaufen muss nur der Letzte warnen');
+    }
+
+    // Beim Schulterblick ist die Lücke besetzt. Wenn der Hintermann inzwischen hinauszieht,
+    // ist der abbrechende Wagen sofort wieder der Letzte. Bleibt er, darf die alte Warnung nicht aufleben.
+    for (const ziel of [1, 3]) for (const bleibt of [false, true]) {
+      const B = buehne({ keim: 42 });
+      const halt = (s, spur = 2) => {
+        const c = B.auto(s, spur, 0, { bleibt: true });
+        c.halt = true;
+        return c;
+      };
+      halt(1010);
+      const mitte = halt(1000);
+      B.spiele(0.2);
+      const hinten = halt(990);
+      B.spiele(0.1);
+      B.wechsle(mitte, ziel, { blinken: 0.5 });
+      B.spiele(0.2);
+      halt(1000, ziel);
+      if (!bleibt) B.wechsle(hinten, 4 - ziel, { blinken: 0, fest: true });
+      let richtung = 0;
+      let danach = null;
+      B.spiele(0.65, () => {
+        if (mitte.change) richtung = mitte.v.blinkDir;
+        else danach ??= mitte.v.blinkDir;
+      });
+      ok(richtung === ziel - 2 && danach === (bleibt ? 0 : 2), `Abbruch nach Spur ${ziel}, Hintermann bleibt ${bleibt}: ${richtung} → ${danach}`);
     }
 
     // (4) Zieht der Letzte hinaus, warnt wieder der vor ihm – sobald jener die Richtung zeigt. Gegenprobe: Er zählt noch
