@@ -138,6 +138,9 @@ function form(name, fern) {
   assert.ok(geo.fixed?.attributes.position.count, name + ' ohne Baukörper');
   for (const k of ['fixed', 'gloss', 'water', 'light']) {
     if (geo[k]) hash.update(geo[k].attributes.position.array);
+    // (eine ganze Palette statt einer Farbe wird zu Werten in Millionenhöhe, die Wand leuchtet dann ohne Schatten: Binz)
+    const farben = geo[k]?.attributes.color?.array ?? [];
+    assert.ok(farben.every(v => v >= 0 && v <= 2), name + (fern ? ' (fern)' : '') + ': Farbwerte außerhalb von 0 bis 2');
   }
   return hash.digest('hex');
 }
