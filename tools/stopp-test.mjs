@@ -363,7 +363,7 @@ function postStream() {
   arrival.hold = true;
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
   let ids = 0;
-  const out = { said: [], first: null, card: null, planned: null, guide: null, ins: null, halt: null, scene: null, charged: null, rest: null, wende: 0, wrong: 0, warnHalt: [], knopfHalt: [] };
+  const out = { said: [], first: null, card: null, planned: null, guide: null, ins: null, halt: null, scene: null, charged: null, rest: null, wende: 0, wrong: 0, warnHalt: [], knopfHalt: [], imOrt: [] };
   const game = new Game({
     uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
@@ -401,6 +401,11 @@ function postStream() {
         const ins = new NavModel(trip).instruction();
         out.ins = { turn: ins.turn, head: ins.head };
       }
+    }
+    // im Zielort, jede halbe Sekunde: wie weit es laut restsAhead noch bis zu seiner Säule ist
+    if (i % 15 === 0 && trip.section.kind === 'stadt' && trip.section.place === town) {
+      const q = trip.restsAhead(4).find((r) => r.post === town);
+      if (q) out.imOrt.push({ m: Math.round(q.m), km: Math.round(q.km * 1000), real: Math.round(q.realM) });
     }
     limitsFor(trip, lim, arrival.stop(trip));
     p.setLimits(lim);
@@ -469,6 +474,10 @@ let postRun;
   ok(R.warnHalt.length === 0, `Ladesäule: OMI warnt beim Halt an der Säule neu und bietet einen anderen Ladestopp an (Akku ${R.warnHalt.join(', ')})`);
   ok(R.knopfHalt.length === 0, `Ladesäule: Touch-Knopf „Ladestopp einplanen“ beim Halt an der Säule (${R.knopfHalt.length} Bilder, ${R.knopfHalt[0]} … ${R.knopfHalt.at(-1)})`);
   ok(R.rest && R.rest.place === R.town && R.rest.u > R.rest.spot && R.wende === 0 && R.wrong === 0, `Ladesäule: danach am Brunnen ${JSON.stringify(R.rest)}, ${R.wende}× „wenden“, ${R.wrong} falsche Abzweige`);
+  // Im Ort liegt nur echte Straße: Bis zu seiner Säule sind Reisekilometer und Meter dieselbe Strecke, auch wenn sie hinter dem
+  // Brunnen des Zielorts steht. (Code-Audit 11 R80-A17, 30.12.2026: „in 0,2 Kilometern“, im Navi 450 m)
+  const kurz = R.imOrt.filter((q) => !near(q.km, q.m, 1) || !near(q.real, q.m, 1));
+  ok(R.rest?.after && R.imOrt.length > 20 && !kurz.length, `Ladesäule hinter dem Brunnen des Zielorts: bei ${kurz.length} von ${R.imOrt.length} Messungen andere Reisekilometer als Meter (${JSON.stringify(kurz[0])})`);
   postRun = R;
 }
 
@@ -1394,7 +1403,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   const { makeStream } = await import('./stream-sim.mjs');
   const zumPark = J.ramp + parkExcursion().m;
   const dahinter = (q, nx) => q.node === nx.fork.node && (q.park >= 0 ? near(q.m - nx.dist, zumPark, 1) : q.m - nx.dist < 5000);
-  let [plaetze, nah, fern, imOrt] = [0, 0, 0, 0];
+  let [plaetze, nah, fern] = [0, 0, 0];
   const falsch = [];
   const satz = {};
   for (const seed of [9400, 9402]) {
@@ -1405,14 +1414,6 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     for (let i = 0; i < 10 * 60 * 2; i++) {
       sim.step(0.5);
       if (sim.p.battery < 30) sim.p.battery = 80;
-      // Im Ort liegt nur echte Straße: Bis zu seiner Säule sind Reisekilometer und Meter dieselbe Strecke, auch wenn sie
-      // hinter dem Brunnen des Zielorts steht (R80-A17: „in 0,2 Kilometern“, im Navi 450 m)
-      const { kind, place } = fahrt.section;
-      const saeule = kind === 'stadt' ? fahrt.restsAhead(4).find((q) => q.post === place) : null;
-      if (saeule) {
-        imOrt++;
-        if (!near(saeule.km * 1000, saeule.m, 1) || !near(saeule.realM, saeule.m, 1)) falsch.push(`${saeule.name} in ${saeule.m.toFixed(0)} m: ${saeule.km.toFixed(3)} km, echte Straße ${saeule.realM.toFixed(0)} m`);
-      }
       const nx = fahrt.nextExit();
       if (!nx || nx.dist > 3000) continue;
       for (const q of fahrt.restsAhead(4, undefined, POST.near, true)) {
@@ -1438,8 +1439,8 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
       else falsch.push(`${nx.name} in ${nx.dist.toFixed(0)} m: „${text}“`);
     }
   }
-  ok(plaetze > 200 && nah > 20 && fern > 20 && imOrt > 50 && !falsch.length, `Kilometer oder Ausfahrt: ${falsch.length} falsch (${falsch.slice(0, 3).join('; ')}), ${plaetze} Plätze, ${nah} Sätze nah, ${fern} fern, ${imOrt}-mal die Säule im Ort`);
-  console.log(`Ladeplatz an der nächsten Ausfahrt: ${plaetze} Plätze, eingeplant ${nah}-mal kurz davor („${Object.values(satz).join('“, „')}“), ${fern}-mal weiter weg; ${imOrt}-mal die Säule im Ort nachgemessen`);
+  ok(plaetze > 200 && nah > 20 && fern > 20 && !falsch.length, `Kilometer oder Ausfahrt: ${falsch.length} falsch (${falsch.slice(0, 3).join('; ')}), ${plaetze} Plätze, ${nah} Sätze nah, ${fern} fern`);
+  console.log(`Ladeplatz an der nächsten Ausfahrt: ${plaetze} Plätze, eingeplant ${nah}-mal kurz davor („${Object.values(satz).join('“, „')}“), ${fern}-mal weiter weg; im Zielort ${postRun.imOrt.length}-mal die Säule nachgemessen`);
 }
 // --- Eingeplant kurz vor einer Ausfahrt ------------------------------------------------------------------------------
 // Code-Audit 11 R71-A4 (23.12.2026), beim Mitlesen eines Streams aus Leipzig gefunden: Der Fahrer drückte L kurz vor der
