@@ -37,6 +37,7 @@ import { placeMassena } from './ortsbild-nizza.js';
 import { steipeTrier } from './ortsbild-trier.js';
 import { rathausGraz } from './ortsbild-graz.js';
 import { schlossBayreuth } from './ortsbild-bayreuth.js';
+import { stadtkircheKarlsruhe } from './ortsbild-karlsruhe.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -264,7 +265,8 @@ export function ortsbilder() {
   platz('Jüchen', 'Gelbes Wasserschloss Dyck', uhr(6, 21, gelb), palais(17, 14, gelb), uhr(6, 21, gelb));
   platz('Kajaanin seutukunta', 'Burgruine im Kajaaninjoki', bruchstein(zinnen(9, 11, grau)), bruchstein(boegen(2, 14, 6, grau)), bruchstein(zinnen(8, 14, stein)));
   platz('Kappeln', 'Hafen an der Schlei', segel(18, rot), giebel(9, 10, weiss), haus('speicher', 11, 12.2, ziegel));
-  platz('Karlsruhe', 'Pyramide auf dem Marktplatz', lauben(11, 12, gelb), pyramide(12, 13, ziegel), lauben(11, 12, gelb));
+  platz('Karlsruhe', 'Evangelische Stadtkirche', stadtkircheKarlsruhe);
+  dahinter('Karlsruhe', 'Pyramide auf dem Marktplatz', lauben(11, 12, gelb), pyramide(12, 13, ziegel), lauben(11, 12, gelb));
   platz('Katowice', 'Flache Schüssel der Spodek-Arena', spodek);
   platz('Kehrig', 'Heller Kirchturm mit Schieferhelm', spitz(6, 22, sand), kirche(11, 9, stein), tanne(12));
   platz('Key West', 'Die bunte Boje am südlichsten Punkt, daneben Veranden', hotel(12, 8, mint), palme(15), suedlichsteBoje);

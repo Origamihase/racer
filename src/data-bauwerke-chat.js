@@ -108,6 +108,10 @@ export const BAUWERK_CHAT = {
   'Key West': [
     '90 Meilen bis Kuba! Adam 2024: YouTube könnte man glatt erzählen, wir hätten dort gestreamt 🌴😂', // ci4FQHyDId4 24:40
   ],
+  Karlsruhe: [
+    'Mit der Bahn vor die Kirche? Adam 2017: „Da könnte man mit dem ICE durch die Stadt fahren“ 🚄', // hVvaesQ4uh0 5:15:40 bis 5:15:52, es ging um die Straßenbahn in Karlsruhe
+    'Geht die Uhr oben am Turm richtig? 2019 hieß es: „Kirche bimmelt erst um 18 Uhr eins“ ⛪⏰', // IBSfCCOd8pU 0:14
+  ],
   Kissimmee: [
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
