@@ -954,6 +954,15 @@ export function fmtKm(km) {
   const up = Math.ceil(km * 10 - 1e-6) / 10;
   return up < 10 ? up.toFixed(1).replace('.', ',') + ' km' : Math.round(km).toLocaleString('de-DE') + ' km';
 }
+/**
+ * Entfernung bis zu einer Ausfahrt, m Meter Straße und km Reisekilometer voraus: auf den letzten near Metern die Meter,
+ * davor die Reisekilometer. Sechs Autobahnstücke sind in Wirklichkeit kürzer als ihre Straße im Spiel (graph.js LMIN,
+ * Frankfurter Kreuz – Flughafen: 0,5 km auf 1400 m). Führt der Weg darüber, gibt es eine Stelle, ab der die Straße mehr
+ * Meter hat als die Reise: Schon dort beginnen die Meter, sonst stiege die Zahl beim Wechsel („1,1 km“, dann „1500 m“).
+ */
+export function fmtExit(m, km, near) {
+  return m <= near || m > km * 1000 + 1e-6 ? fmtRoad(m) : fmtKm(km);
+}
 /** Gefahrene Reisekilometer (Kilometerzähler): abgerundet – „100 km“ steht da, sobald sie voll sind. */
 export function fmtOdo(km) {
   const down = Math.floor(km * 10 + 1e-6) / 10;
@@ -1536,12 +1545,12 @@ export class NavModel {
    * target, next}. Ohne bekannte Stelle (dem Straßenverlauf folgen) ist dist 0 und wird nicht gezeigt.
    * Ohne Ziel nennt die Ansage nur die Straße – und ein Autobahnende, das auf dem eigenen Weg liegt.
    * next: die nächste Ausfahrt auf der eigenen Autobahn (trip.nextExit), auch wenn die Route geradeaus bleibt, mit say
-   * in denselben Worten wie die Ansage (auf den letzten NEAR_M Metern Straße Meter, davor Reisekilometer) – oder null.
+   * in denselben Worten wie die Ansage (auf den letzten NEAR_M Metern Straße Meter, davor Reisekilometer, fmtExit) – oder null.
    *
    * Die Ausfahrt hat zwei Zustände, der Wechsel liegt am ersten Vorwegweiser (BOARD_M): Davor ist sie eine ruhige
    * Vorschau (calm: Name der Ausfahrt, darunter „in 55 km“ in Reisekilometern); ab der Tafel zählt say die Meter
    * Straße bis zur Gabelung herunter, genau wie Tafeln und Baken – und die Spurpfeile erscheinen. Meter nennt say
-   * schon auf den letzten NEAR_M davor (die Vorschau heißt dann „in 1450 m“), dann ist die Tafel schon zu sehen.
+   * schon auf den letzten NEAR_M davor (die Vorschau heißt dann „in 1450 m“, fmtExit), dann ist die Tafel schon zu sehen.
    */
   instruction() {
     const trip = this.trip;
@@ -1553,7 +1562,7 @@ export class NavModel {
     };
     const nx = trip.nextExit();
     if (nx) {
-      nx.say = nx.dist <= Math.max(parkBoard(nx.fork), NEAR_M) ? fmtRoad(nx.dist) : fmtKm(trip.reach(nx.fork.s).km);
+      nx.say = fmtExit(nx.dist, trip.reach(nx.fork.s).km, Math.max(parkBoard(nx.fork), NEAR_M));
       out.next = nx;
     }
     // gerade unterwegs zu einem Terminal? Dann ist die Überfahrt die nächste Handlung (Stelle: das Terminal der Fahrt)
@@ -1611,7 +1620,7 @@ export class NavModel {
       out.km = this.kmAhead(g.dist);
       // vor der Ausfahrt eines Ladeparks steht schon 2000 m vorher seine Tafel (parks.js parkBoard): ab dort Meter
       out.calm = g.far || g.dist > (parkBoard(g.fork) || BOARD_M);
-      out.say = g.far || g.dist > Math.max(parkBoard(g.fork), NEAR_M) ? fmtKm(g.toKm) : fmtRoad(g.dist);
+      out.say = fmtExit(g.dist, g.toKm, g.far ? 0 : Math.max(parkBoard(g.fork), NEAR_M));
       out.node = g.node;
       out.fork = g.fork || null;
       // der Name wie auf dem Schild an der Gabelung (hinter dem Horizont, wo es sie noch nicht gibt, der Titel der Ansage)
