@@ -190,6 +190,22 @@ const MITTE = new Set(['DE', 'AT', 'CH', 'LI', 'LU', 'CZ', 'PL']);
 const STATT = { farm: ['cottage3', 'cottage1'], inn: ['shopCafe'] };
 // Länder, in denen keine Stadtkirche mit spitzem Helm und Wetterhahn am Hauptplatz steht: Dort schließt ein Stadthaus die Lücke
 const OHNE_SPITZHELM = new Set(['JO', 'JP', 'ES', 'PT', 'IT', 'MT', 'GR', 'MC', 'CV', 'DO', 'MX', 'AM']);
+// Briefkästen haben je Land ihre Farbe (en.wikipedia.org/wiki/Post_box). Deutschland und alle Länder mit gelben Kästen
+// fehlen hier; wo der Artikel nichts sagt oder es keine mehr gibt (Dänemark), steht keiner
+const [ROT, BLAU, ORANGE, GRUEN] = [0xcf2e25, 0x24539c, 0xf0761f, 0x1f7a48];
+const BRIEFKASTEN = {
+  BE: ROT, CA: ROT, GB: ROT, IT: ROT, JP: ROT, MC: ROT, MT: ROT, MX: ROT, NO: ROT, PL: ROT, PT: ROT, ZA: ROT,
+  US: BLAU, DO: BLAU, CZ: ORANGE, NL: ORANGE, IE: GRUEN,
+};
+const KASTEN_GELB = new Set(['DE', 'AT', 'CH', 'ES', 'FI', 'FR', 'HR', 'LI', 'LT', 'SE', 'VA']);
+// Rote Zellen mit Gewölbe stehen auch auf Malta (en.wikipedia.org/wiki/Red_telephone_box), gelbe nur in Deutschland
+const ZELLE = { DE: 'phoneBox', GB: 'phoneBoxRed', MT: 'phoneBoxRed' };
+/** Briefkasten und Telefonzelle, wie sie im Land cc aussehen; ohne Beleg Kübel oder Bank. → [Baustein, Farbe]. */
+export function postImLand(name, cc = 'DE') {
+  if (name === 'phoneBox') return [ZELLE[cc] ?? 'bench'];
+  if (name !== 'postBox' || KASTEN_GELB.has(cc)) return [name];
+  return BRIEFKASTEN[cc] === undefined ? ['flowerTub'] : ['postBoxLand', BRIEFKASTEN[cc]];
+}
 // Höchstens einmal je Ort (die Messe ist ein Unikat)
 const ONCE = new Set(['messe']);
 // Hafenorte: am Rand der Häuserzeilen stehen Speicher aus Backstein (wie in der Speicherstadt)
@@ -1999,11 +2015,11 @@ export function* planOrt(place, opts = {}) {
         // Kleinkram am Rand des Gehwegs (nah an der Hauswand stört er niemanden)
         const small = modell ? MODELL_KLEIN : ['bin', 'bench', 'postBox', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter'];
         if (rnd() < 0.7) {
-          const nm = small[k++ % small.length];
+          const [nm, farbe] = postImLand(small[k++ % small.length], opts.post === false ? 'DE' : place.cc);
           const si = infoOf(nm);
           // (in der Großstadt nicht mitten in der Einmündung einer Querstraße)
           const halb = Math.max(si.d, si.w) / 2;
-          if (!onSquare(u + 9) && !inQuerstrasse(u + 9 - halb, u + 9 + halb)) add(nm, sx(side, lineD - Math.max(si.d, si.w) / 2 - 0.15), top, -(u + 9), toRoad(side) + (nm === 'bikeStand' ? Math.PI / 2 : 0));
+          if (!onSquare(u + 9) && !inQuerstrasse(u + 9 - halb, u + 9 + halb)) add(nm, sx(side, lineD - Math.max(si.d, si.w) / 2 - 0.15), top, -(u + 9), toRoad(side) + (nm === 'bikeStand' ? Math.PI / 2 : 0), farbe === undefined ? {} : { tint: farbe });
         }
         yield;
         // Fußgänger auf dem Gehweg
@@ -2183,6 +2199,17 @@ export function* planOrt(place, opts = {}) {
   // die Gebäude rein“): gemessen an der echten Form, auch an Vordach, Markise, Erker und Balkon (kronenFrei unten)
   // (stumm: die Form liest gebaute Fassungen und holt keine Würfe nach, die Zufallsfolge des Spiels bleibt dieselbe)
   if (opts.formOf) plan.items = yield* kronenFrei(plan.items, infoRest, opts.stumm ? (n) => opts.stumm(() => opts.formOf(n), true) : opts.formOf);
+  // --- 9c2. Eine Baumscheibe liegt im Pflaster. Steht der Stamm auf Rasen oder ohne Belag hinter dem Gehweg, wächst er aus dem Gras
+  if (opts.wiese !== false && opts.has) {
+    const boden = plan.items.filter((it) => infoRest(it.name).kind === 'ground').map((it) => ({ gras: it.name.startsWith('lawn'), b: aabb(it.fp) }));
+    for (const it of plan.items) {
+      if (infoRest(it.name).kind !== 'tree' || it.name.endsWith('Wiese') || !opts.has(it.name + 'Wiese')) continue;
+      const da = boden.filter(({ b }) => it.x > b[0] && it.x < b[1] && it.z > b[2] && it.z < b[3]);
+      const hinten = it.x > STREET.curbR + STREET.pave || it.x < STREET.curbL - STREET.pave;
+      if (da.length ? da.every((q) => q.gras) : hinten && !it.river) it.name += 'Wiese';
+    }
+    yield;
+  }
   // --- 9d. Die Wegweiser der SkylineTV-LIVE-Stadt: zuletzt, dort wo auf dem Gehweg noch Platz ist und keiner einen Brunnen
   // verdeckt; jeder zeigt schräg über die Straße zum nächsten (fällt einer aus, geht es erst drüben weiter)
   if (modell) {
@@ -2549,7 +2576,7 @@ function vorSchild(haeuser, infoOf, it) {
   }) ?? null;
 }
 // was so verrückt wird: der Kleinkram der Gehwege und Plätze
-const VOR_KLEIN = new Set(['bin', 'bench', 'postBox', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter', 'papphaufen']);
+const VOR_KLEIN = new Set(['bin', 'bench', 'postBox', 'postBoxLand', 'phoneBoxRed', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter', 'papphaufen']);
 
 /**
  * Lageplan eines geplanten Orts für das Navi: reine Daten, gerundet auf 1 cm, für denselben Ort immer gleich. Alles im
