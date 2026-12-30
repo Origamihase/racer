@@ -239,7 +239,7 @@ export const muensterBonn = klinker(bauwerk(46.8, 17, 41.7, b => {
     loft(F, [[gross(0.16), 0], [gross(0.16), 0.85]], dunkel);
     loft(F, [[gross(0.12), 4.5], [gross(0.12), 4.72]], dunkel, { bottom: true });
     loft(F, [[gross(0.24), 8.36], [gross(0.24), 8.54]], hell, { bottom: true });
-    loft(F, [[gross(0.3), 9.98], [gross(0.3), 10.14]], kupfer, { bottom: true });
+    b.dach(() => loft(F, [[gross(0.3), 9.98], [gross(0.3), 10.14]], kupfer, { bottom: true }));
     const first = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, -3], [0, -3]];
     b.dach(() => loft(F, [[gross(0.34), 10.14], [first, 13.7]], schiefer, { bottom: true, top: false }));
     for (const k of [-1.5, -0.5, 0.5, 1.5]) b.at(0, 0, 0, k * 36 * GRAD, () => b.at(0, 0, R * Math.cos(18 * GRAD), 0, () => {
