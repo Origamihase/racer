@@ -1877,9 +1877,9 @@ export function* planOrt(place, opts = {}) {
   function* heimisch(statt) {
     const h = rng(hashKey('Heimisch ' + (place.key ?? place.name)));
     const kleider = prof.looks.map(([l]) => l);
-    let cafe = false;
+    let cafe = MITTE.has(place.cc);
     for (const it of plan.items.filter((o) => statt[o.name] && !o.tiefe)) {
-      // (ein Café genügt: In Prora wären es sonst vier)
+      // (ein Café genügt. In Mitteleuropa keins: In Helgoland steckten die Buden des Weihnachtsmarkts in seiner Markise)
       const basen = it.name === 'inn' && cafe ? ['cottage3'] : statt[it.name];
       cafe ||= it.name === 'inn';
       yield* setzeStatt(it, basen.map((b) => [b, ...kleider.map((l) => b + '@' + l)].findLast((n) => opts.has?.(n)) ?? b), h);
