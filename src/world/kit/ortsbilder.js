@@ -39,6 +39,7 @@ import { rathausGraz } from './ortsbild-graz.js';
 import { schlossBayreuth } from './ortsbild-bayreuth.js';
 import { stadtkircheKarlsruhe } from './ortsbild-karlsruhe.js';
 import { nordermarktFlensburg } from './ortsbild-flensburg.js';
+import { untermarktGoerlitz } from './ortsbild-goerlitz.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -231,7 +232,8 @@ export function ortsbilder() {
   platz('Großarl', 'Almhof mit Blumenbalkonen', alm(18, 12), tanne(17), giebel(10, 7, holz, holz));
   platz('Großpösna', 'Freizeitparkpyramide am See', pyramide(18, 17, sand), segel(15, blau));
   platz('Gründau', 'Bergkirche in Niedergründau', linde(13), kirche(16, 10, weiss), spitz(6, 25, stein));
-  platz('Görlitz', 'Rathausturm und Lauben am Untermarkt', lauben(14, 14, gelb), turm('haube', 7, 32, weiss, kupfer), lauben(10, 12, lachs));
+  platz('Görlitz', 'Untermarkt mit der Alten Waage', untermarktGoerlitz);
+  dahinter('Görlitz', 'Rathausturm und Lauben am Untermarkt', lauben(14, 14, gelb), turm('haube', 7, 32, weiss, kupfer), lauben(10, 12, lachs));
   platz('Göteborg', 'Kunstmuseum am Götaplatsen', konstmuseumGoeteborg);
   dahinter('Göteborg', 'Blaue Bahn am Freizeitpark', steg('bahn', 23, 9, PAL.door[2]));
   platz('Hagen', 'Bahnhof mit quadratischem Uhrturm', uhr(7, 27, sand, grau), halle(24, 13, stahl));
