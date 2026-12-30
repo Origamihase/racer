@@ -199,18 +199,6 @@ export const rakete = teil(15, 13, 37, ({ F }) => {
   F.cyl(0, 15, -6, 3.36, 3.31, 2, P.ink);
 });
 
-export const tetraeder = teil(25, 21, 24, ({ F, lod }) => {
-  const punkte = [[-12, 0, -1], [12, 0, -1], [0, 0, -20], [0, 23.6, -8]];
-  for (const [i, p] of punkte.entries()) for (const q of punkte.slice(i + 1)) F.rod(p, q, 0.52, P.darkMetal, { caps: true });
-  const mitten = punkte.slice(0, 3).map(p => p.map((v, j) => (v + punkte[3][j]) / 2));
-  for (const [i, p] of mitten.entries()) F.rod(p, mitten[(i + 1) % 3], 0.32, P.rust, { caps: true });
-  for (let j = 0; j < 3; j++) {
-    F.cyl(0, j * 5 + 2, -8, 3.4 - j * 0.5, 3.4 - j * 0.5, 0.6, P.steel, { bottom: true });
-    if (!lod) F.rod([0, j * 5, -8], mitten[j], 0.11, P.steel);
-  }
-  F.cyl(0, 0, -8, 0.68, 0.32, 23, P.rust);
-});
-
 // Rückingen. Gebrochene Hausecke mit Fenster, roter Bogenfries und Tor zur Hofmauer.
 export const wasserburg = teil(16, 13, 16, b => {
   const { F } = b;

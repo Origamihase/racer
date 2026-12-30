@@ -9,7 +9,9 @@
 //  5. Felsen und Berge (ortsbild-fels.js): Jeder hat den Umriss, an dem man das Vorbild erkennt, nah wie fern. Vorher
 //     standen für alle dieselben spitzen Nadeln oder ein glatter Kegel da. Der Grazer Uhrturm steht oben auf dem Berg, unter den
 //     Bögen in Regensburg fließt Wasser.
-//  6. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
+//  6. Burgberge (ortsbild-burgberge.js): Godesburg, Sparrenburg und der Tetraeder in Bottrop stehen oben auf einem grünen Berg, das
+//     Ehrenmal in Laboe schwingt unten weit aus und ist bis zum Fuß gemauert, das Goldene Dachl hat ein goldenes Dach.
+//  7. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
 //   node tools/platzmotive-test.mjs
 import * as THREE from 'three';
 import assert from 'node:assert/strict';
@@ -23,6 +25,10 @@ const { haus } = await import('../src/world/kit/ortsbild-bau.js');
 const { segel, wasserfall } = await import('../src/world/kit/ortsbild-wasser.js');
 const berge = await import('../src/world/kit/ortsbild-fels.js');
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
+const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
+const { turm } = await import('../src/world/kit/ortsbild-bau.js');
+const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
+const { createCityKit } = await import('../src/world/kit/city.js');
 
 // Mitschreiben, was ein Modell anlegt: jede Fläche mit Eimer, Farbe und Ort, dazu jedes Fenster
 const Part = Object.getPrototypeOf(new Bau().F);
@@ -241,7 +247,61 @@ for (const lod of [0, 1]) {
   pruefe(spanne(fluss, 0)[1] - spanne(fluss, 0)[0] > 40 && spanne(fluss, 1)[1] < 1, `Regensburg, lod ${lod}: Die Brücke steht nicht am Fluss`);
 }
 
-// ---- 6. Quelltext -------------------------------------------------------------------------------------------------------------
+// ---- 6. Burgberge, Halde und Ehrenmal --------------------------------------------------------------------------------------------
+const gruenBis = flaechen => Math.max(...flaechen.filter(f => f.col === PAL.grass[1] || f.col === PAL.grass[2]).map(f => spanne(f.punkte, 1)[1]));
+// Türme überragen den Berg um mehr als ein Drittel, an den Rändern läuft er aus, und dazwischen ist er wirklich ein Berg
+const aufDemBerg = (h, berg) => berg > 7 && hoechste(h) > 1.35 * berg && h[0] < 0.5 * berg && h.at(-1) < 0.5 * berg && tiefste(teilVon(h, 0.2, 0.8)) > 0.7 * berg;
+const BURGEN = {
+  // links der Bergfried, rechts daneben niedrigere Bauten
+  godesburg: (h, berg) => aufDemBerg(h, berg) && hoechste(teilVon(h, 0.2, 0.5)) === hoechste(h) && hoechste(teilVon(h, 0.55, 0.9)) < 0.8 * hoechste(h),
+  sparrenburg: (h, berg) => aufDemBerg(h, berg) && hoechste(teilVon(h, 0.2, 0.5)) === hoechste(h) && hoechste(teilVon(h, 0.55, 0.9)) < 0.75 * hoechste(h),
+  // die Spitze in der Mitte, nach beiden Seiten gleich steil hinab
+  tetraederHalde: (h, berg) => aufDemBerg(h, berg) && [h.length / 2 - 1, h.length / 2].includes(h.indexOf(hoechste(h))) && Math.abs(h[14] - h[25]) < 1.5 && h[14] < hoechste(h) - 4,
+};
+for (const lod of [0, 1]) {
+  for (const [k, passt] of Object.entries(BURGEN)) {
+    const { flaechen } = bauen(burgen[k], lod);
+    const [h, berg] = [umriss(flaechen), gruenBis(flaechen)];
+    pruefe(passt(h, berg), `${k}, lod ${lod}: steht nicht wie das Vorbild auf dem Berg (${h.map(y => y.toFixed(0)).join(' ')}, Berg ${berg.toFixed(1)})`);
+  }
+  // Gegenprobe: der alte Turm zu ebener Erde
+  const alt = umriss(bauen(turm('zinnen', 9, 30, STEIN.granit), lod).flaechen);
+  pruefe(!Object.values(BURGEN).some(passt => passt(alt, 0)), `lod ${lod}: ein Turm ohne Berg geht als Burgberg durch`);
+  // Laboe: oben schmal, unten weit ausschwingend, die Kante dazwischen hohl und nicht gerade
+  const ehren = h => {
+    const breite = y => h.filter(z => z > y).length;
+    const [oben, mitte, unten] = [breite(28), breite(11), breite(3.6)];
+    return hoechste(h) > 36 && oben <= 6 && unten >= 2.5 * oben && mitte < (oben + unten) / 2 && mitte > oben;
+  };
+  const form = umriss(bauen(burgen.ehrenmal, lod).flaechen);
+  pruefe(ehren(form), `Laboe, lod ${lod}: Der Turm schwingt unten nicht aus (${form.map(y => y.toFixed(0)).join(' ')})`);
+  pruefe(!ehren(umriss(bauen(turm('flach', 9, 37, STEIN.granit), lod).flaechen)), `Laboe, lod ${lod}: ein gerader Schornstein geht als Ehrenmal durch`);
+}
+const kit = createCityKit(W);
+for (const fern of [false, true]) {
+  // Laboe: Auch die schrägen Flächen tragen Backsteine (Weichheit BACKSTEIN, curve.js). Ohne schwung blieben sie glatt
+  const { position: ort, cwForm: art } = kit.landmarks.geo('platz-Laboe', fern).fixed.attributes;
+  let [stein, alles] = [0, 0];
+  for (let i = 0; i < ort.count; i += 3) {
+    const y = [0, 1, 2].map(k => ort.getY(i + k));
+    if (Math.max(...y) - Math.min(...y) < 1.2 || Math.min(...y) < 4 || Math.max(...y) > 16) continue;
+    alles++;
+    if ([0, 1, 2].every(k => weichheit(art.getX(i + k)) === BACKSTEIN)) stein++;
+  }
+  pruefe(alles > 15 && stein === alles, `Laboe, ${fern ? 'fern' : 'nah'}: nur ${stein} von ${alles} Wandflächen gemauert`);
+  // Innsbruck: Das Dach über dem Erker ist gold (viel Rot und Grün, kaum Blau) und größer als ein Giebelchen
+  const { position: P, color: C } = kit.landmarks.geo('goldenesDachl', fern).gloss.attributes;
+  const [p, q, n] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  let gold = 0;
+  for (let i = 0; i < P.count; i += 3) {
+    p.fromBufferAttribute(P, i);
+    n.fromBufferAttribute(P, i + 1).sub(p).cross(q.fromBufferAttribute(P, i + 2).sub(p));
+    if (n.y > 0.3 * n.length() && C.getZ(i) < 0.2 * C.getX(i) && C.getY(i) > 0.3 * C.getX(i)) gold += n.length() / 2;
+  }
+  pruefe(gold > 20, `Innsbruck, ${fern ? 'fern' : 'nah'}: nur ${gold.toFixed(1)} m² goldenes Dach`);
+}
+
+// ---- 7. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');
 const orte = lies('ortsbilder.js');
 pruefe(/import \{[^}]*segel[^}]*wasserfall[^}]*\} from '\.\/ortsbild-wasser\.js'/.test(orte), 'ortsbilder.js holt Schiffe und Wasserfälle aus ortsbild-wasser.js');

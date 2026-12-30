@@ -1276,10 +1276,11 @@ class Part {
         aussen = -1;
       }
       let art = B.weich;
-      // Mauerwerk (Bau.steine), wo die Wand steht; Bruchstein und Quader auch, wo sie sich zurücklehnt wie an einer Bastion. Ist
+      // Mauerwerk (Bau.steine), wo die Wand steht; Bruchstein und Quader auch, wo sie sich zurücklehnt wie an einer Bastion
+      // (o.schwung: auch Backstein, die Normalen bekommt er dann fast waagerecht mit, sonst lässt ihn der Shader glatt). Ist
       // sie rund, zählt für alle ihre Flächen derselbe Halbmesser, und eine Säule, dünner als vier halbe Steine, bleibt glatt
       let eck = null;
-      if (mauer && Math.abs(einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1]) < (mauer > BACKSTEIN ? 0.45 : 0.1)) {
+      if (mauer && Math.abs(einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1]) < (mauer > BACKSTEIN || o?.schwung ? 0.45 : 0.1)) {
         const rund = N ? rundung(P, N, e, q, ia, ib) || rundung(P, N, e, q, ia, ic) : 0;
         r ||= rund;
         if (!rund) art = mauer;

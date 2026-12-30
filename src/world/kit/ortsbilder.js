@@ -6,9 +6,10 @@ import { PAL } from './palette.js';
 import { platz, haus, turm, baum, boegen, klinker, bruchstein, quader } from './ortsbild-bau.js';
 import {
   schlot, speicher, rad, steg, aussicht, pyramide, halle, gradierwerk, schanze, maisonCarree,
-  duomo, rathausStralsund, mole, canadaPlace, palastWarschau, museum, pappe, obereversand, fachwerkbruecke, porta, kran, tribuene, flugzeug, spodek, jet, grazerUhr, ring, bahnhofsturm, kugelbake, zeppelin, rakete, tetraeder, wasserburg, hexenturm, burgOsaka, torso,
+  duomo, rathausStralsund, mole, canadaPlace, palastWarschau, museum, pappe, obereversand, fachwerkbruecke, porta, kran, tribuene, flugzeug, spodek, jet, grazerUhr, ring, bahnhofsturm, kugelbake, zeppelin, rakete, wasserburg, hexenturm, burgOsaka, torso,
 } from './ortsbild-motive.js';
 import { cerroSilla, externsteine, eze, hohentwiel, monteKali, petra, schlossberg } from './ortsbild-fels.js';
+import { ehrenmal, godesburg, sparrenburg, tetraederHalde } from './ortsbild-burgberge.js';
 import { segel, wasserfall } from './ortsbild-wasser.js';
 import {
   burgMaienfels, domKultury, faroAColon, holzbergturm, mercateum, riesenstuhl, schwerterImFels, staatenDenkmal, suedlichsteBoje, verruecktesHaus,
@@ -162,7 +163,7 @@ export function ortsbilder() {
   platz('Bacharach', 'Backes und Weinpresse in Neurath', backesNeurath);
   dahinter('Bacharach', 'Altes Haus und Fachwerkgasse', fach(9, 11, weiss, rot), fach(12, 14), fach(7, 9, gelb));
   platz('Bad Arolsen', 'Ehrenhof der Residenz', land(8, 11, gelb, schiefer), palais(17, 13), land(8, 11, gelb, schiefer));
-  platz('Bad Godesberg', 'Bergfried der Godesburg', bruchstein(boegen(2, 14, 7, grau)), bruchstein(zinnen(9, 30, grau)), bruchstein(boegen(1, 8, 7, grau)));
+  platz('Bad Godesberg', 'Godesburg über der Stadt', godesburg);
   platz('Bad Hersfeld', 'Rathaus am Lullusbrunnen', rathausHersfeld);
   platz('Bad Hindelang', 'Allgäuer Balkone und Zwiebelturm', alm(15, 10), zwiebel(6, 25, weiss, schiefer), tanne(12));
   platz('Bad Homburg vor der Höhe', 'Weißer Turm am Schloss', rund(8, 34, weiss), palais(19, 13, weiss));
@@ -188,7 +189,7 @@ export function ortsbilder() {
   dahinter('Berchtesgaden', 'Doppeltürme der Stiftskirche', spitz(6, 29, weiss), lauben(17, 11, weiss), spitz(6, 29, weiss));
   platz('Berlin', 'Rotes Rathaus hinter dem Neptunbrunnen', rathausBerlin);
   platz('Beverungen', 'Weserburg und Fachwerk', bruchstein(turm('wehr', 10, 18, stein)), fach(10, 10, weiss, ton), linde(10));
-  platz('Bielefeld', 'Sparrenburg', bruchstein(zinnen(10, 29)), bruchstein(boegen(3, 19, 9, stein)), bruchstein(zinnen(6, 12)));
+  platz('Bielefeld', 'Sparrenburg auf ihrem Berg', sparrenburg);
   platz('Bilbao', 'Silberne Baukörper am Nervión', halle(13, 12, stahl), speicher('glas', 11, 24, stahl), halle(15, 17, weiss));
   platz('Bingen am Rhein', 'Mäuseturm am Rheinknie', turm('wehr', 8, 22, weiss), zinnen(4, 26, weiss), segel(14, weiss));
   platz('Binz', 'Bädervillen mit weißen Loggien', hotel(11, 13, weiss, grau), tor(7, 18, weiss, grau), hotel(11, 13), tanne(14));
@@ -204,7 +205,7 @@ export function ortsbilder() {
   dahinter('Bonn', 'Altes Rathaus und Kirschblüte', palais(23, 13, rosa), kirsch(14));
   platz('Borken (Hessen)', 'Fachwerk am Marktplatz', fach(10, 11, sand, ton), linde(11), fach(13, 9, weiss, rot));
   platz('Borrassà', 'Steinhof im Empordà', land(15, 8, stein), uhr(6, 18, sand, ton));
-  platz('Bottrop', 'Tetraeder auf der Halde', tetraeder);
+  platz('Bottrop', 'Tetraeder auf der Halde', tetraederHalde);
   platz('Branham', 'Gerichtsgebäude von Brenham', linde(14), haus('flach', 18, 12, weiss, stein), linde(12));
   platz('Braunschweig', 'Burg Dankwarderode am Burgplatz', bruchstein(rund(7, 23, sand, rot)), bruchstein(lauben(18, 14, stein, rot)), bruchstein(rund(6, 17, sand, rot)));
   platz('Bremerhaven', 'Segelhochhaus am Deich', segel(21, weiss), buero(12, 38), buero(8, 24, weiss));
@@ -360,7 +361,7 @@ export function ortsbilder() {
   platz('Köckern', 'Rast an der Seenlandschaft', haus('flach', 16, 7, weiss, blau), speicher('wasser', 7, 18, stahl));
   platz('Königsbrunn', 'Mercateum, der begehbare Globus am Lechfeld', haus('flach', 12, 8, weiss, grau), kirsch(10), mercateum);
   platz('Königstein im Taunus', 'Villen unter der Burgruine', palais(17, 13, weiss), rund(6, 19, weiss, kupfer), tanne(15));
-  platz('Laboe', 'Turm des Marine-Ehrenmals', segel(17, weiss), klinker(turm('flach', 9, 37, ziegel)), land(10, 7, weiss, rot));
+  platz('Laboe', 'Turm des Marine-Ehrenmals', ehrenmal);
   platz('Lahden seutukunta', 'Drei Schanzen von Lahti', schanze(31, blau), schanze(24, blau), schanze(18, blau));
   platz('Lahnau', 'Hofzeile im Lahntal', land(12, 8, gelb, rot), fach(10, 10, sand), linde(13));
   platz('Lahnstein', 'Burg Lahneck über der Lahn', bruchstein(zinnen(8, 24, grau)), bruchstein(giebel(13, 12, sand, schiefer)), bruchstein(rund(6, 19)));

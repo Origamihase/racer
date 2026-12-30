@@ -3,6 +3,7 @@
 // Aus abroad.js gelöst; dieselben Regeln wie dort. abroad.js ruft die Teile der Reihe nach auf und reicht die Werkzeuge
 // von landmarks.js (T) und die Helfer der Teile davor herein.
 import { PAL, CITY, mix } from './citycore.js';
+import { BLUMEN, FASSADE, LACK, STEIN } from './palette.js';
 import { ALP, fichten, gelaende, grate, linien, rausch, streu } from './berge.js';
 import { arch } from './town.js';
 import { ballTree } from './parts.js';
@@ -150,56 +151,63 @@ export function registerAlpenSueden(T) {
     const near = !b.lod;
     const C = INN;
     F.box(0, 0, -8, 33.9, 0.1, 16, C.plaza, { skip: 'b' });
-    // Neuhof: breites Altstadthaus (Front bei z = −2,8), in der Mitte der zweigeschossige Prunkerker
+    // Neuhof: breites weißes Altstadthaus (Front bei z = −2,8), unten Lauben, in der Mitte der zweigeschossige Prunkerker
     const fz = -2.8;
-    const hh = 15;
-    F.box(0, 0, fz - 6, 16, hh, 12, C.cream, { g: [0.84, 1.04], skip: 'tb' });
-    b.at(0, 0, fz - 6, Math.PI / 2, () => F.extrude([[-6, hh], [6, hh], [0, hh + 4.4]], -8, 8, C.cream));
+    const hh = 17;
+    const [weiss, laden, brekzie] = [FASSADE.weiss, mix(LACK.graphit, PAL.walnut, 0.45), mix(STEIN.tuff, STEIN.bruch, 0.45)];
+    const breschell = mix(brekzie, STEIN.tufflicht, 0.55);
+    F.box(0, 0, fz - 6, 16, hh, 12, weiss, { g: [0.88, 1.04], skip: 'tb' });
+    b.at(0, 0, fz - 6, Math.PI / 2, () => F.extrude([[-6, hh], [6, hh], [0, hh + 4.4]], -8, 8, weiss));
     b.gable(0, hh, fz - 6, 16, 12, 4.4, ROW.roof, { axis: 'x', oe: 0.4, og: 0.3, ridge: near });
     b.at(0, 0, fz, 0, () => {
-      for (let r = 0; r < 4; r++) {
-        for (const x of [-6.4, -4.4, 4.4, 6.4]) {
-          const y = 1.2 + r * 3.4;
-          if (near) G.rect(x, y - 0.12, 0.02, 1.24, 2.04, ROW.trim);
-          G.rect(x, y, 0.04, 1.0, 1.8, ROW.pane, { g: [1.12, 0.7] });
-        }
+      F.box(0, 0, 0.03, 15.9, 4.3, 0.06, C.stone, { skip: 'kb' });
+      for (const [x, w, h] of [[-5.8, 2.7, 3.1], [0, 4.2, 3.9], [5.8, 2.7, 3.1]]) b.at(0, 0, 0.06, 0, () => darkArch(b, x, 0, w, h, C.dark));
+      for (let r = 0; r < 4; r++) for (const x of [-6.5, -4.3, 4.3, 6.5]) {
+        const y = 5 + r * 3;
+        if (near) for (const s of [-1, 1]) F.box(x + s * 0.72, y - 0.05, 0.05, 0.46, 1.7, 0.08, laden, { bottom: true });
+        G.rect(x, y, 0.04, 0.96, 1.6, ROW.pane, { g: [1.12, 0.7] });
       }
-      darkArch(b, 0, 0, 2.4, 3.0, C.dark);
     });
-    // Erker auf Kragsteinen: unten Wappenreliefs und Loggia, oben Reliefbrüstung und offene Loggia
-    F.frust(0, 2.6, fz / 2, 4.4, -fz, 6.4, -fz, 1.0, C.stone, { skip: 'k' });
-    F.box(0, 3.6, fz / 2, 6.4, 8.8, -fz, C.relief, { g: [0.9, 1.04], skip: 'kt' });
-    const loggia = (y0, h, w) => darkArch(b, 0, y0, w, h, C.dark);
-    {
-      for (const [y0, cols] of [[3.95, [C.red, C.blue, C.gold, C.red]], [7.95, [C.gold, C.cream, C.gold, C.cream]]]) {
-        cols.forEach((c, i) => {
-          const x = -2.4 + i * 1.6;
-          if (near) G.rect(x, y0 - 0.08, 0.02, 1.42, 1.24, C.goldDark);
-          G.rect(x, y0, 0.04, 1.26, 1.08, c);
-        });
-      }
-      for (const x of [-2.1, 0, 2.1]) {
-        b.at(x, 0, 0, 0, () => {
-          loggia(5.4, 2.0, 1.5);
-          loggia(9.5, 2.5, 1.5);
-        });
-      }
+    // Unten am Erker: Kragsteine, Wappen, das breite Fenster zwischen zwei gemalten Feldern
+    const [bw, vorn] = [6.2, -0.45];
+    const tiefe = vorn - fz;
+    const mz = (vorn + fz) / 2;
+    F.frust(0, 4.5, mz - 0.35, bw - 1.4, tiefe - 0.7, bw, tiefe, 0.8, brekzie, { bottom: true });
+    F.box(0, 5.3, mz, bw, 4.1, tiefe, breschell, { skip: 'kb' });
+    F.box(0, 6.72, mz, bw + 0.24, 0.16, tiefe + 0.24, brekzie, { bottom: true });
+    const wappen = [C.red, C.gold, C.blue, C.red, C.gold, C.blue];
+    const felder = (y, h, tone, dz) => {
+      for (let i = 0; i < 6; i++) F.box(-2.52 + i * 1.008, y, vorn + dz, 0.8, h, 0.08, tone[i % tone.length], { skip: 'k', bottom: true });
+      for (const s of [-1, 1]) b.at(s * bw / 2, 0, mz, s * Math.PI / 2, () => { for (const x of [-0.6, 0.6]) F.box(x, y, dz, 0.86, h, 0.08, tone[x > 0 ? 0 : tone.length - 1], { skip: 'k', bottom: true }); });
+    };
+    felder(5.6, 0.92, wappen, 0.03);
+    for (const x of [-1.05, 0, 1.05]) for (const y of [7.05, 8.2]) G.rect(x, y, vorn + 0.03, 0.88, 1, mix(PAL.petrol, PAL.ink, 0.3));
+    for (const s of [-1, 1]) {
+      F.box(s * 2.38, 7.05, vorn + 0.02, 1.1, 2.15, 0.05, mix(breschell, STEIN.gelbsand, 0.5), { skip: 'k', bottom: true });
+      b.at(s * bw / 2, 0, mz, s * Math.PI / 2, () => G.rect(0, 7.05, 0.03, 1.1, 2.15, mix(PAL.petrol, PAL.ink, 0.3)));
     }
-    for (const s of [-1, 1]) b.at(s * 3.2, 0, fz / 2, (s * Math.PI) / 2, () => { loggia(5.4, 2.0, 1.4); loggia(9.5, 2.5, 1.4); });
-    // goldenes Schindeldach: vorn abgewalmt, hinten in die Wand
-    const ye = 12.4;
-    const yr = 15.2;
-    const FL = [-3.5, ye, 0.3];
-    const FR = [3.5, ye, 0.3];
-    const BL = [-3.5, ye, fz];
-    const BR = [3.5, ye, fz];
-    const R0 = [0, yr, fz];
-    const R1 = [0, yr, -1.2];
-    const gold = [C.gold, C.goldDark];
-    shingles(G, BL, FL, R1, R0, near ? 6 : 2, gold);
-    shingles(G, FR, BR, R0, R1, near ? 6 : 2, gold);
-    shingles(G, FL, FR, R1, R1, near ? 6 : 2, gold);
-    F.quad(FL, BL, BR, FR, C.stone);
+    // Oben: Konsolen, die Brüstung mit den Reliefs, darüber die offene Loggia mit ihren Säulen
+    const [lw, ly] = [bw + 0.5, 9.75];
+    F.frust(0, 9.35, mz, bw, tiefe, lw + 0.1, tiefe + 0.6, 0.4, brekzie, { bottom: true });
+    F.box(0, ly, vorn + 0.1, lw, 1.25, 0.3, breschell);
+    for (const s of [-1, 1]) F.box(s * (lw / 2 - 0.15), ly, mz - 0.1, 0.3, 1.25, tiefe - 0.1, breschell);
+    F.box(0, ly - 0.02, mz, lw - 0.5, 0.2, tiefe, brekzie, { skip: 'kb' });
+    felder(ly + 0.16, 0.92, [mix(brekzie, FASSADE.travertin, 0.45)], 0.26);
+    G.rect(0, ly + 0.1, fz + 0.03, lw - 0.4, 3.1, C.dark);
+    for (const x of [-lw / 2 + 0.17, -lw / 6, lw / 6, lw / 2 - 0.17]) F.box(x, ly + 1.25, vorn + 0.1, 0.22, 1.6, 0.22, brekzie, { skip: 'tb' });
+    F.box(0, ly + 2.85, mz + 0.05, lw, 0.36, tiefe + 0.4, brekzie, { bottom: true });
+    // Das goldene Dach: vergoldete Schindeln, vorn und an beiden Seiten abgewalmt, oben an der Wand
+    const [ye, yr] = [ly + 3.21, 16.2];
+    const [FL, FR, BL, BR] = [[-3.75, ye, 0.25], [3.75, ye, 0.25], [-3.75, ye, fz], [3.75, ye, fz]];
+    const [R0, R1] = [[-2.45, yr, fz + 0.12], [2.45, yr, fz + 0.12]];
+    const gold = [mix(PAL.gold, BLUMEN.gold, 0.6), mix(BLUMEN.gold, FASSADE.lehm, 0.45)];
+    const n = near ? 8 : 2;
+    b.dach(() => {
+      shingles(G, FL, FR, R1, R0, n, gold);
+      shingles(G, BL, FL, R0, R0, n, gold);
+      shingles(G, FR, BR, R1, R1, n, gold);
+    });
+    F.quad(FL, BL, BR, FR, brekzie);
     // Stadtturm links: Steinschaft, Uhr, Galerie, grüner Zwiebelhelm
     const tx = -14;
     const tz = fz - 3;
