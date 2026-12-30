@@ -31,6 +31,22 @@
 - `ci-test` prüft beide Suchbefehle und spielt in Bash leere, einzelne und mehrere Treffer sowie einen Lesefehler nach. In der separaten Probe mit dem echten `gh` am lokalen Testserver lagen je 102 von 168 Abläufen daneben. Nach der Änderung stimmen alle 336, auch bei Fehlern auf Folgeseiten.
 - Die Schreibzugriffe sind lokal nachgestellt. Auf GitHub blieb es bei der Suche. Erst die nächste planmäßige Nacht schreibt wieder eine Meldung, falls sie nötig ist. Die Firefox-Probe bleibt ein eigener Auftrag.
 
+## Rückfragen vor dem Löschen · `codex/rueckfrage-enter`
+
+[Auftrag zu #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8206574977)
+
+- Wer die Rückfrage mit der Maus öffnete, konnte sie mit dem ersten Enter auch nach der Wartezeit nicht bestätigen. Umgekehrt konnte Strg und Leertaste den Spielstand löschen, wenn man Strg zuerst losließ.
+- Beim Zurücksetzen des Spielstands, beim Beenden und beim Neustart zählt der Beginn des Tastendrucks. Enter löst den Klick schon beim Drücken aus, die Leertaste erst beim Loslassen. Eine fremde Taste zwischendurch gibt keinen Klick frei. Kurzbefehle bleiben dem Browser überlassen.
+- Die Browserprobe öffnet die Rückfrage, hält Strg und die Leertaste, lässt erst Strg und dann die Leertaste los. Auch nach Ablauf der Wartezeit muss der Spielstand erhalten bleiben. `menues-test` prüft zusätzlich den ersten neuen Druck auf Enter nach dem Öffnen per Maus.
+
+## WebKit im Dauertest · `codex/rueckfrage-enter`
+
+[Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8208742181)
+
+- Meldet der Größenbeobachter die neue Höhe des Chats, kann das Kürzen der neuesten Zeile die Höhe noch einmal ändern. In WebKit genügen eine leere Liste und ein langer Beitrag. Der Beobachter lässt das Kürzen deshalb im nächsten Bild ausführen.
+- Bei einer lokalen Datei meldet WebKit sogar einen echten Skriptfehler ohne seinen Text. Die WebKit-Proben laden das Spiel über den lokalen HTTP-Server. Auch eine anonyme Meldung bleibt im Fehlerkasten sichtbar. Nur die zwei bekannten Texte des Größenbeobachters ohne Fehlerobjekt werden übergangen.
+- Der Zügige in Chromium brauchte in Nacht 26364 bereits für 90 Spielminuten fast die zwei Stunden des Jobs. Für dieses Paar gilt im nächtlichen und im manuell gestarteten Workflow eine Grenze von 60 Spielminuten. Andere Spieler, WebKit und kürzere Vorgaben behalten die gewünschte Dauer.
+
 ## Nachtrag zu Lauf 56 und zur Browser-Probe
 
 [Lauf 56 #650](https://github.com/Origamihase/racer/pull/650) · [Prüfungen](https://github.com/Origamihase/racer/actions/runs/52567752003) · [Veröffentlichung](https://github.com/Origamihase/racer/actions/runs/52584382501)
