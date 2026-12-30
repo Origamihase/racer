@@ -1364,11 +1364,11 @@ export class EreignissePart {
   }
 
   /** Die Polizei Gifhorn kommt mit text auf dem Dach von hinten. Wahr, wenn sie kommt. */
-  callPolice(text) {
+  callPolice(text, options) {
     if (this.policeCar) return false;
     // die Seiten so, wie man sie sieht (map/linksverkehr.js seiten), wie Toast und Chat: im Linksverkehr „BITTE LINKS
     // FAHREN“ (Audit 9, Befund RD4, 16.12.2026: Die Laufschrift nannte beim Rechtsfahrgebot die falsche Seite)
-    this.policeCar = this.traffic.police(this.player.s, seiten(text), this.player.speed);
+    this.policeCar = this.traffic.police(this.player.s, seiten(text), this.player.speed, options);
     if (!this.policeCar) return false; // (gleich hinter dem Beginn einer Autobahn hat sie keinen Platz)
     this.burst(CHAT.police, 3, 2.5);
     this.later(1, () => this.cockpit.nomi.setMood('worried', 2.5));
