@@ -178,6 +178,17 @@ for (const [grad, um] of [[0.2, -1], [-0.2, 1]]) for (let seed = 1; seed <= 8; s
   ok(!falsch.length, `Wechsel beim Anfang des Schauers (${grad} °C, Keim ${seed}): „${falsch.join('“, „')}“`);
 }
 
+// Das Zeichen am Rand, wenn Mini Adam wischt: ❄️ von der ersten bis zur letzten Flocke, sonst 🌧️. (Codex, Issue 673: Am Anfang
+// und am Ende des Schneeschauers stand dort eine Regenwolke)
+for (const [level, flocken] of [[0.05, 1], [0.15, 1], [1, 1], [0.15, 0], [1, 0], [0, 1]]) for (const r of ['wipe', 'twitch']) {
+  const { s, g } = strom(flocken ? -4 : 4, 3);
+  Object.assign(g.weather, { level, flocken });
+  g.windshield.manual = () => r;
+  g.manualWiper();
+  const t = s.log.toast.at(-1);
+  ok(t?.key === 'wischer' && t.text.startsWith(level && flocken ? '❄️' : '🌧️'), `Wischer (${r}) bei Stärke ${level}, Anteil Schnee ${flocken}: „${t?.text}“`);
+}
+
 // --- 3. Die Flocken hängen in der Welt ---
 // (DOM-Attrappe wie in wiper-test.mjs: Gezeichnet wird nichts)
 const anyFn = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'data' ? new Uint8ClampedArray(4 * 256 * 160) : anyFn()), apply: () => anyFn(), set: () => true });

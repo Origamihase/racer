@@ -271,7 +271,8 @@ export class SpurWetterPart {
 
   manualWiper() {
     const r = this.windshield.manual();
-    const zeichen = this.schneit && this.weather.level > 0.2 ? '❄️' : '🌧️';
+    // (von der ersten bis zur letzten Flocke)
+    const zeichen = this.schneit && this.weather.level > 0 ? '❄️' : '🌧️';
     if (r === 'wipe') this.ui.toast(`${zeichen} Wisch! Klare Sicht.`, 'info', 'wischer', null, FRIST.antwort);
     else if (r === 'twitch') {
       this.ui.toast(`${zeichen} Der Wischer zuckt nur …`, 'info', 'wischer', null, FRIST.antwort);

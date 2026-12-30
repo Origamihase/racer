@@ -21,7 +21,8 @@
 // 4. Kaugummiautomat: Die Runde läuft vom Aussteigen bis zum Einsteigen, ihre Bilder zeigen etwas, und sie klingt: Tür,
 //    je Ziehung Münze, Drehgriff, Ding oder Scambetrug, Klappe.
 // 5. Winter (Dezember, ein Tag mit Frost): Die Außentemperatur liegt bei 0 °C oder darunter, die Welt würfelt mit
-//    Frost, und eine Folge an einem gefrorenen Brunnen zeigt mit der Kamera von BrunnenTV Eis.
+//    Frost, und eine Folge an einem gefrorenen Brunnen zeigt mit der Kamera von BrunnenTV Eis. Im Schauer fallen dort
+//    Flocken (Gegenprobe im Lauf: dasselbe Bild ohne sie), und die erste lässt keinen Shader entstehen.
 // 6. Nacht (Hanau, 23 Uhr, dazu ein Auto an festen Stellen): dieselben Bilder mit und ohne Lampenlicht
 //    (world/xxl/lichtkarte.js). Unter den Laternen wird die Straße heller, nirgends dunkler, der Lack des Tesla spiegelt
 //    die Laternen, vor einem fremden Auto liegt weißes Licht auf der Straße, dahinter rotes. Mittags sind beide Bilder
@@ -65,6 +66,7 @@ const GRENZE = {
   folgeBrunnen: 0.03, // der Zielbrunnen in der Folge
   bogen: 0.002, // der Regenbogen
   folgeEis: 0.001, // Eis in der Folge im Winter
+  flocken: 0.001, // Schneefall in derselben Folge
   marktFern: 0.004, // Mini Adam und seine Kisten in der Totale vom Weihnachtsmarkt
   marktNah: 0.08, // … und beim Bezahlen und Zeigen
 };
@@ -600,10 +602,31 @@ async function winter() {
     }
     ok(mehr >= GRENZE.folgeEis, `Winter: In der Folge am gefrorenen Brunnen ist kein Eis zu sehen (${pct(mehr)}, mindestens ${pct(GRENZE.folgeEis)})`);
     await blenden(s, ['BrunnenTV']);
+    // Bei Frost ist jeder Schauer Schnee (Issue 673): Er ist im Bild, hell, und sein Programm hat der Titel schon gezeichnet
+    // (unten programme). Sonst stünde das Bild bei der ersten Flocke
+    // (um 0 °C fiele Schneeregen: für das Bild ist es kälter)
+    await s.ev(() => {
+      __MA.game.gradHier = () => -4;
+      __MA.rain(1);
+      __MA.step(1 / 30);
+    });
+    const schneit = await s.bild();
+    const da = await s.ev(() => {
+      const netz = __MA.scene.getObjectByName('Schneefall');
+      const war = netz.visible;
+      netz.visible = false;
+      return war && __MA.game.schneit;
+    });
+    const kahl = await s.bild();
+    let flocken = 0;
+    for (let i = 0; i < kahl.data.length; i += 4) if (schneit.data[i] - kahl.data[i] > 12 && schneit.data[i + 2] - kahl.data[i + 2] > 12) flocken++;
+    flocken /= kahl.w * kahl.h;
+    ok(da && flocken >= GRENZE.flocken, `Winter: Im Schauer bei −4 °C sind keine Flocken zu sehen (${pct(flocken)}, mindestens ${pct(GRENZE.flocken)})`);
+    bilder.push(schneit);
     ablegen('winter', bilder);
     ok(!s.fehler.length, `Winter: Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
     await programme(s, 'Winter');
-    console.log(`✓ Winter (${new Date(datum).toISOString().slice(0, 10)}, ${w.aussen} °C): Folge am gefrorenen Brunnen zeigt Eis (${pct(mehr)} des Bilds) (${sek(t0)})`);
+    console.log(`✓ Winter (${new Date(datum).toISOString().slice(0, 10)}, ${w.aussen} °C): Folge am gefrorenen Brunnen zeigt Eis (${pct(mehr)} des Bilds), im Schauer fallen Flocken (${pct(flocken)}) (${sek(t0)})`);
   } finally {
     await s.zu();
   }
