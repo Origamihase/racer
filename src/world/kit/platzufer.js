@@ -1,4 +1,4 @@
-// Die Gegenüber von vier weiteren Plätzen am Wasser (platzseite.js): Gracht, Bodensee, Binnenhafen, Museumshafen.
+// Die Gegenüber von fünf weiteren Plätzen am Wasser (platzseite.js): zwei Grachten, Bodensee, Binnenhafen, Museumshafen.
 // Eigentümer, 30.12.2026: „Geh bitte nochmal jede Stadt durch.“ Dort war vom Wasser, das den Ort ausmacht, nichts zu sehen.
 // Vorlagen sind die Fotos in plan/ORTE.md, Abschnitt „Wasser am Platz“. x längs der Promenade, z < 0 hinaus.
 import { HAFEN, UFER } from './palette.js';
@@ -20,7 +20,7 @@ function gelaender(F, punkte, hoch, farbe, felder = 1) {
 }
 
 /** Steinbrücke mit einem Bogen, von diesem Ufer (z0, y0) zum anderen (z1, y1). */
-function bogenbruecke(F, x, z0, y0, z1, y1, breit) {
+function bogenbruecke(F, x, z0, y0, z1, y1, breit, wand = BRUCH, saum = 0) {
   const n = 14;
   const oben = (t) => y0 + (y1 - y0) * t + 1.55 * Math.sin(Math.PI * t);
   const unten = (t) => { const q = (t - 0.47) / 0.27; return Math.abs(q) < 1 ? 1.75 * Math.sqrt(1 - q * q) : -0.1; };
@@ -29,8 +29,10 @@ function bogenbruecke(F, x, z0, y0, z1, y1, breit) {
     const a = i / n, b = (i + 1) / n;
     const l = x - breit / 2, r = x + breit / 2;
     F.quad([l, oben(a), z(a)], [r, oben(a), z(a)], [r, oben(b), z(b)], [l, oben(b), z(b)], 0xa39a8c);
-    F.quad([l, unten(b), z(b)], [l, unten(a), z(a)], [l, oben(a), z(a)], [l, oben(b), z(b)], BRUCH);
-    F.quad([r, unten(a), z(a)], [r, unten(b), z(b)], [r, oben(b), z(b)], [r, oben(a), z(a)], BRUCH);
+    F.quad([l, unten(b), z(b)], [l, unten(a), z(a)], [l, oben(a), z(a)], [l, oben(b), z(b)], wand);
+    F.quad([r, unten(a), z(a)], [r, unten(b), z(b)], [r, oben(b), z(b)], [r, oben(a), z(a)], wand);
+    // heller Steinbogen über der Öffnung, zur Seite der Anfahrt
+    if (saum && unten(a) + unten(b) > 0.2) F.quad([l - 0.05, unten(b), z(b)], [l - 0.05, unten(a), z(a)], [l - 0.05, unten(a) + 0.34, z(a)], [l - 0.05, unten(b) + 0.34, z(b)], saum);
     if (unten(a) > 0 || unten(b) > 0) F.quad([l, unten(b), z(b)], [r, unten(b), z(b)], [r, unten(a), z(a)], [l, unten(a), z(a)], 0x4e4943);
   }
   for (const s of [-1, 1]) {
@@ -101,6 +103,90 @@ export function* gracht(b) {
     const w = i * Math.PI * 2 / 9;
     F.cyl(10.4 + 2.1 * Math.cos(w), 1.5 + 0.4 * (i % 3), -23.1 + 2 * Math.sin(w), 0.3, 0.72, 3.3 - 0.4 * (i % 3), i % 2 ? 0x8a9c40 : 0x9dae4d, { seg: 5, top: false });
   }
+}
+
+/** Umriss eines Amsterdamer Giebels über der Traufe, Breite w, Höhe h: Treppe, Hals, Glocke, Tüte oder gerades Gesims. */
+function giebelform(art, w, h) {
+  const r = w / 2;
+  const halb = {
+    treppe: [[r, 0.16 * h], [0.74 * r, 0.16 * h], [0.74 * r, 0.42 * h], [0.5 * r, 0.42 * h], [0.5 * r, 0.7 * h], [0.26 * r, 0.7 * h], [0.26 * r, h]],
+    hals: [[r, 0.1 * h], [0.84 * r, 0.3 * h], [0.56 * r, 0.42 * h], [0.44 * r, 0.5 * h], [0.44 * r, 0.84 * h], [0.3 * r, 0.93 * h], [0.1 * r, h]],
+    glocke: [[r, 0.08 * h], [0.92 * r, 0.3 * h], [0.66 * r, 0.52 * h], [0.5 * r, 0.76 * h], [0.4 * r, 0.93 * h], [0.18 * r, h]],
+    tuete: [[r, 0.05 * h], [0.24 * r, 0.84 * h], [0.24 * r, h]],
+    gesims: [[r, 0.3 * h]],
+  }[art];
+  return [[-r, -0.02], [r, -0.02], ...halb, ...[...halb].reverse().map(([x, y]) => [-x, y])];
+}
+
+function kaufmannshaus(b, x, y, z, w, h, ton, art) {
+  const { F, G } = b;
+  const m = w - 0.08;
+  const gh = art === 'gesims' ? 2.2 : w * 0.62;
+  F.box(x, y, z - 4.5, m, h, 9, ton, { g: [0.84, 1.05] });
+  b.at(x, y + h, z, 0, () => F.extrude(giebelform(art, m, gh), -0.36, 0.03, ton));
+  if (art !== 'gesims') b.gable(x, y + h, z - 4.8, m - 0.2, 8.4, gh * 0.8, 0x4a4648, { axis: 'z', giebel: ton, oe: 0.02, og: 0.02 });
+  else F.box(x, y + h + 0.52, z - 0.05, m + 0.1, 0.24, 0.5, WEISS);
+  // Aus jedem Giebel ragt ein Balken für den Flaschenzug.
+  F.box(x, y + h + gh * (art === 'gesims' ? 0.05 : 0.74), z + 0.5, 0.17, 0.2, 1, art === 'gesims' ? ton : WEISS);
+  if (art !== 'gesims') {
+    G.rect(x, y + h + gh * 0.18, z + 0.06, 1.05, gh * 0.4, WEISS);
+    G.rect(x, y + h + gh * 0.21, z + 0.12, 0.8, gh * 0.33, GLAS, { licht: b.brennt(x, 5) });
+  }
+  const n = Math.round(h / 3);
+  const hoch = h / n;
+  for (let k = 0; k < n; k++) for (let i = -1; i <= 1; i++) {
+    const tuer = k === 0 && i === (x > 0 ? 1 : -1);
+    const px = x + i * m * 0.315;
+    const ho = tuer ? 2.5 : hoch * (0.66 - 0.05 * k);
+    const py = y + k * hoch + (tuer ? 0 : 0.62);
+    G.rect(px, py - (tuer ? 0 : 0.1), z + 0.05, 1.28, ho + 0.2, WEISS);
+    G.rect(px, py, z + 0.12, 1.02, ho, tuer ? 0x24433a : GLAS, { licht: !tuer && b.brennt(px, k) });
+    if (!tuer) G.rect(px, py + ho * 0.55, z + 0.15, 1.02, 0.09, WEISS);
+  }
+}
+
+function fahrrad(F, x, y, z, ry, farbe) {
+  const [c, s] = [Math.cos(ry), Math.sin(ry)];
+  const p = (a, h) => [x + a * c, y + h, z - a * s];
+  for (const a of [-0.52, 0.52]) {
+    const r = Array.from({ length: 8 }, (_, i) => p(a + 0.33 * Math.cos(i * Math.PI / 4), 0.34 + 0.33 * Math.sin(i * Math.PI / 4)));
+    for (let i = 0; i < 8; i++) F.rod(r[i], r[(i + 1) % 8], 0.028, EISEN, { seg: 3 });
+  }
+  for (const [q, t] of [[[-0.52, 0.34], [-0.2, 0.86]], [[-0.2, 0.86], [0.4, 0.8]], [[-0.05, 0.36], [0.4, 0.8]], [[-0.52, 0.34], [-0.05, 0.36]], [[0.52, 0.34], [0.36, 1.05]]]) F.rod(p(...q), p(...t), 0.03, farbe, { seg: 4 });
+  F.rod(p(-0.32, 0.93), p(-0.08, 0.93), 0.06, EISEN, { seg: 4 });
+  const [lx, ly, lz] = p(0.36, 1.05);
+  F.rod([lx - 0.26 * s, ly, lz - 0.26 * c], [lx + 0.26 * s, ly, lz + 0.26 * c], 0.026, EISEN, { seg: 4 });
+}
+
+/** Amsterdam, Grachtengürtel: Kaimauer aus Backstein, Ulmen, schmale hohe Häuser, eine Bogenbrücke mit Lichterkette. */
+export function* grachtenguertel(b) {
+  const { F, G } = b;
+  const B = 26;
+  const KLINKER = 0x86584a;
+  F.box(0, -0.05, -28.5, 2 * B, 1.17, 5, KLINKER);
+  F.box(0, 1.1, -26.25, 2 * B, 0.16, 0.7, HAFEN.kante);
+  F.box(0, 1.12, -31, 2 * B, 0.1, 8.8, 0x9a7568);
+  yield;
+  bogenbruecke(F, 18.4, -1.7, 0.13, -26.2, 1.24, 5.6, KLINKER, HAFEN.kante);
+  // Nachts zeichnen Glühbirnen den Bogen nach.
+  for (let i = -5; i <= 5; i++) {
+    const q = i / 5.2;
+    G.cyl(15.5, 0.36 + 1.75 * Math.sqrt(1 - q * q), -1.7 - 24.5 * (0.47 + 0.27 * q), 0.07, 0.07, 0.14, HAFEN.feuer, { seg: 5, licht: true });
+  }
+  yield;
+  const reihe = [
+    [6.2, 11.6, 0x6e3a30, 'glocke'], [5.6, 13.2, 0x3f3b3a, 'treppe'], [7, 11.2, 0xe9e2d3, 'hals'], [6.8, 12.6, 0x8d4a38, 'gesims'],
+    [5.5, 13.6, 0x57423b, 'tuete'], [6.6, 11.8, 0xa65a43, 'hals'], [7.6, 12.8, 0x44403f, 'gesims'], [6.5, 11.4, 0x7b4334, 'treppe'],
+  ];
+  let x = -25.9;
+  for (const [w, h, ton, art] of reihe) {
+    kaufmannshaus(b, x + w / 2, 1.22, -34.4, w, h, ton, art);
+    x += w;
+    yield;
+  }
+  for (const [i, px] of [-21.5, -13, -4, 5, 12.4, 24.4].entries()) linde(F, px, 1.2, -28.2, 1.95 + 0.2 * (i % 3), i, i % 2 ? 0x6f8f3e : UFER.laub);
+  yield;
+  for (const [i, px] of [-17.6, -16.6, -9, -8.1, 0.6].entries()) fahrrad(F, px, 0.12, -1.0, 1.2 + 0.25 * (i % 2), [0x3c5f8a, 0xb23c33, 0x2f2f33, 0x4d7a57, 0xc99a3a][i]);
 }
 
 /** Friedrichshafen: Moleturm mit seinen offenen Treppen, der See bis zum Schweizer Ufer, dahinter die Alpen. */
