@@ -11,7 +11,7 @@
 //     Bögen in Regensburg fließt Wasser.
 //  6. Burgberge (ortsbild-burgberge.js): Godesburg, Sparrenburg und der Tetraeder in Bottrop stehen oben auf einem grünen Berg, das
 //     Ehrenmal in Laboe schwingt unten weit aus und ist bis zum Fuß gemauert, das Goldene Dachl hat ein goldenes Dach.
-//  7. Bauten nach Fotos (ortsbild-burgtor, -hafenstadt, -lahti, -kirchplatz, -fasanerie, -turmplatz, -fortworth, -pegelturm, -rheinorte, -seekirchen, -kurorte): Jeder hat
+//  7. Bauten nach Fotos (ortsbild-burgtor, -hafenstadt, -lahti, -kirchplatz, -fasanerie, -turmplatz, -fortworth, -pegelturm, -rheinorte, -seekirchen, -kurorte, -stadtzeichen): Jeder hat
 //     den Umriss, an dem man ihn erkennt, und keiner geht als ein anderer durch. Vorher waren es Türme und Kästen aus dem Baukasten.
 //  8. Die Bodenseefähre schwimmt im Becken, links und rechts von ihr bleibt Wasser, und unter dem Kragarm der Containerbrücke liegt Wasser.
 //     Vorher stand die große Ostseefähre auch am Bodensee, und der Lastkahn der Brücke hatte keinen Hafen.
@@ -33,7 +33,7 @@ const berge = await import('../src/world/kit/ortsbild-fels.js');
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
-const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
+const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
 const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 
@@ -362,7 +362,7 @@ const NACH_FOTO = {
   // rechts der einzelne Turm, links daneben die Giebelwand der Kirche, nicht halb so hoch
   stadtkircheLoerrach: h => mitte(h) > 0.75 && mitte(h) < 0.86 && breite(h, 0.7) >= 14 && breite(h, 0.7) <= 18 && max(h, 0, 0.58) < 0.5 && h[13] > h[6] && h[6] > h[0] && h[13] > h[22] && breite(h, 0.9) <= 7,
   // ein kleiner Bau mit steilen Dächern auf einer flachen Insel, sonst nur Wasser
-  vineta: h => mitte(h) > 0.52 && mitte(h) < 0.62 && breite(h, 0.6) >= 6 && breite(h, 0.6) <= 10 && max(h, 0, 0.33) < 0.12 && max(h, 0.8, 1) < 0.08,
+  vineta: h => mitte(h) > 0.52 && mitte(h) < 0.62 && breite(h, 0.95) <= 4 && breite(h, 0.6) >= 6 && breite(h, 0.6) <= 10 && max(h, 0, 0.33) < 0.12 && max(h, 0.8, 1) < 0.08,
   // zwei Kirchen mit einer Lücke dazwischen: links der kleinere Turm, rechts der höhere
   kirchenBurghaun: h => mitte(h) > 0.66 && mitte(h) < 0.74 && max(h, 0.2, 0.34) > 0.66 && max(h, 0.2, 0.34) < 0.82 && min(h, 0.58, 0.66) < 0.05 && max(h, 0.36, 0.56) < 0.4 && min(h, 0.72, 1) > 0.36,
   // zwei gleiche Glockentürme, dazwischen die Kuppel fast so hoch
@@ -381,6 +381,18 @@ const NACH_FOTO = {
   kircheDennhausen: h => h[0] < 0.45 && h[5] > h[2] && h[2] > h[0] && min(h, 0.32, 0.72) > 0.66 && max(h, 0.32, 0.72) < 0.72 && mitte(h) > 0.84 && min(h, 0.82, 0.96) > 0.9,
   // zwei breite Giebel nebeneinander, dazwischen freier Himmel
   tabakscheunen: h => mitte(h) > 0.22 && mitte(h) < 0.33 && min(h, 0.45, 0.54) < 0.05 && max(h, 0.78, 0.88) > 0.88 && max(h, 0.78, 0.88) < 0.97 && min(h, 0.12, 0.4) > 0.65,
+  // links das Fachwerkhaus, dann eine Lücke, rechts zwei Türme mit steilen Helmen, der linke fast so hoch wie der rechte
+  elisabethkirche: h => max(h, 0.45, 0.62) > 0.94 && max(h, 0.45, 0.62) < 0.99 && max(h, 0.84, 0.92) === 1 && breite(h, 0.9) <= 5 && min(h, 0.6, 0.78) > 0.5 && min(h, 0.33, 0.44) < 0.05 && max(h, 0, 0.3) < 0.4,
+  // breit und niedrig: in der Mitte der Säulensaal mit seinem Walmdach, links und rechts gleiche Flügel
+  kurhausBaden: h => Math.abs(mitte(h) - 0.5) < 0.05 && breite(h, 0.97) >= 9 && breite(h, 0.97) <= 14 && max(h, 0, 0.18) < 0.66 && min(h, 0, 0.18) > 0.45 && max(h, 0.82, 1) < 0.66 && min(h, 0.82, 1) > 0.45,
+  // das lange Haus, dahinter der schlanke Turm mehr als doppelt so hoch
+  rathausKiel: h => mitte(h) > 0.66 && mitte(h) < 0.74 && breite(h, 0.6) >= 6 && breite(h, 0.6) <= 8 && max(h, 0, 0.58) < 0.48 && min(h, 0.25, 0.5) > 0.38 && max(h, 0.82, 1) < 0.36 && min(h, 0.82, 1) > 0.24,
+  // steht allein auf seiner Insel: oben Zinnen statt eines Helms, links der schmale Treppenturm, der noch höher reicht
+  maeuseturm: h => max(h, 0, 0.36) < 0.14 && max(h, 0.68, 1) < 0.14 && breite(h, 0.7) >= 9 && breite(h, 0.7) <= 12 && min(h, 0.51, 0.55) < 0.82 && min(h, 0.38, 0.46) > 0.9,
+  // über den Häusern der Turm mit vier runden Ecktürmen: breit bis unter die Spitzen, das Dach dazwischen fast so hoch
+  schlossThun: h => breite(h, 0.8) >= 12 && breite(h, 0.8) <= 15 && mitte(h) > 0.4 && mitte(h) < 0.58 && min(h, 0.32, 0.6) > 0.8 && max(h, 0, 0.25) < 0.45 && max(h, 0.66, 0.9) > 0.54 && max(h, 0.66, 0.9) < 0.64,
+  // ein langer First mit zwei Schornsteinen, links fällt er als Walm ab, rechts schließt nach einer Kerbe das nächste Haus an
+  goethehaus: h => h[0] < 0.72 && h[4] > h[1] && h[1] > h[0] && min(h, 0.12, 0.65) > 0.9 && min(h, 0.68, 0.73) < 0.72 && min(h, 0.76, 1) > 0.9,
 };
 const teilUmriss = (teil, lod) => { const h = umriss(bauen(teil, lod).flaechen); return h.map(y => y / hoechste(h)); };
 for (const lod of [0, 1]) {
