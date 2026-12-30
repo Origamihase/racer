@@ -1,5 +1,14 @@
 # Übergabe für Claude Code
 
+## Verkehrsmuster bei einem Spurwechsel · Lauf 65
+
+[Nachstellung und 48 Vergleichsfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8224588427)
+
+- Beim Spurwechsel wechselt die Spurnummer schon auf halbem Weg. Ragte das Heck des Nachbarn noch in die Spur, sprang ein Lkw im ersten Bild 9,33 m zurück. Vor dem ersten Entfernen prüfen Kolonne und Schwertransport jetzt alle belegten Spuren und Wechselziele. Ist die Stelle gesperrt, warten sie wie bisher auf den nächsten Versuch.
+- Das Elefantenrennen entfernte auch gewöhnliche Wagen mitten im Bild. Jetzt sucht es von 450 bis 650 m voraus eine freie Lücke, mit mindestens 60 m von Mitte zu Mitte zu beiden Lkw. Beide erscheinen gemeinsam, der Überholer beginnt 3 m hinter dem anderen. Die Dauer von 26 s und die Erkennung zwischen 25 und 320 m bleiben gleich.
+- `verkehr` prüft Blinkende, beide Richtungen des Wechsels, einen unbeteiligten Nachbarn und den nächsten Versuch. Es prüft auch den gemeinsamen Beginn, den Überholer und die Lücken. Auf `1daae16b` scheiterten 54 der 204 Prüfungen.
+- [48 Vergleichsfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8225974940) zu je 15 Minuten mit 90, 130 und 160 km/h, trocken und nass, linke Spur offen und gesperrt, je vier Keime. 92 statt 98 Rennen, unverändert 96 Kolonnen und 50 Schwertransporte. Kein Wagen für das Rennen entfernt. Bei freier Ansagefrist 88 statt 86 Paare in Reichweite, einschließlich der von selbst entstandenen.
+
 ## Platz für die Polizei · Lauf 65
 
 [Nachstellung und Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8224588427)
