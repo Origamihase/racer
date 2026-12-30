@@ -8,6 +8,7 @@ import { bauwerk, quader } from './ortsbild-bau.js';
 import { arch } from './haus-bau.js';
 import { loft } from './wahrzeichen-formen.js';
 import { nischenwand } from './ortsbild-altstaedte.js';
+import { RINDE } from '../../curve.js';
 
 const KALK = mix(mix(STEIN.kalk, FASSADE.creme, 0.5), FASSADE.weiss, 0.22);
 const MARSEILLE = {
@@ -72,8 +73,10 @@ export const palaisLongchamp = quader(bauwerk(46, 17, 16.4, b => {
   b.dach(() => {
     for (const s of [-1, 1]) {
       const p = [[3.5, 0.02, -0.5], [15.9, 0.02, -0.5], [15.9, 1.42, -5.4], [3.5, 1.42, -5.4]].map(([x, y, z]) => [s * x, y, z]);
-      if (s > 0) F.quad(...p, rasen);
-      else F.quad(p[1], p[0], p[3], p[2], rasen);
+      b.organisch(() => {
+        if (s > 0) F.quad(...p, rasen);
+        else F.quad(p[1], p[0], p[3], p[2], rasen);
+      }, RINDE);
       if (!lod) F.box(s * 9.6, yt, -5.9, 8.6, 0.42, 0.5, hecke, { skip: 'b' });
     }
   });
