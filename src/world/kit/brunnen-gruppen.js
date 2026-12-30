@@ -26,7 +26,7 @@ function zeche(b, o, rnd) {
   figur(b, 'schwein', 0, 0.51, 1.74, -1.08, 0.88);
   return [0.32, 4.25, true];
 }
-function bodel(b) {
+function bodel(b, o, rnd) {
   trog(b, 0, 0, 5.3, 3.55, 0.51);
   const F = b.F;
   F.box(0, 0.22, -0.21, 3.11, 0.71, 1.42, STONE);
@@ -35,7 +35,9 @@ function bodel(b) {
   figur(b, 'schild', 0, 3.06, 0.34, 0, 0.85);
   figureAt(b, -1.07, 0.91, -0.09, 0.31, 1.83);
   figur(b, 'sitzend', 1.07, 0.71, 0.14, -0.49, 1.62);
-  spout(b, 0, 0.49, 1.24, 0.51, { v: 0.99 });
+  spout(b, 0, 0.49, 1.24, 0.51, { v: 0.99, r: 0.062, pipe: 0.066 });
+  // neben den Figuren steigen zwei Sprudel auf, hell vor dem schwarzen Stein
+  for (const k of paar) duese(b, k * 1.45, 1.05, 0.51, 1.05, rnd, 0.08);
   return [0.51, 5.39, true];
 }
 function pfeifer(b, o, rnd) {
@@ -46,7 +48,7 @@ function pfeifer(b, o, rnd) {
     b.F.box(x, 0.11, -0.37, 1.14, h - 0.11, 0.91, STONE);
     if (!j) figureAt(b, x, h, -0.36, 0.91, 1.68);
     else figur(b, 'kind', x, h, -0.36, 0.98, j % 2 ? 1.21 : 1.07);
-    duese(b, x, 0.45, 0.43, 0.29 + j * 0.09, rnd);
+    duese(b, x, 0.45, 0.43, 0.62 + j * 0.16, rnd, 0.07); // (vor jeder Stufe bis an die Füße)
   }
   return [0.43, 2.72, true];
 }

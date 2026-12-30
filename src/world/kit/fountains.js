@@ -133,9 +133,11 @@ export const GARDEN = { min: 1.1, bench: 1.7 };
 const NIEDRIG = 2;
 /** Von dort kommt der Wagen: Winkel um den Brunnen, von weitem bis zum Halt (heading in xxl/plan.js: vorn ist +z). */
 const ANFAHRT = [-0.62, 0.3];
+/** Dasselbe schon ab 60 m, für Brunnen mit offen in brunnen-anfahrt.js. */
+const ANFAHRT_WEIT = [-1.12, 0.3];
 
-/** Garten im Ring von ri (Pflaster des Brunnens) bis ro (Insel), cam: Nahaufnahme des Brunnens (bleibt frei), offen: Der
- * Blick aus dem Wagen auf einen niedrigen Brunnen bleibt frei. */
+/** Garten im Ring von ri (Pflaster des Brunnens) bis ro (Insel), cam: Nahaufnahme des Brunnens (bleibt frei), offen: In
+ * diesem Winkel [von, bis] bleibt der Blick aus dem Wagen auf einen niedrigen Brunnen frei. */
 function islandGarden(b, ri, ro, cam, seed, offen = false) {
   const { F } = b;
   const rnd = rng(seed);
@@ -158,7 +160,7 @@ function islandGarden(b, ri, ro, cam, seed, offen = false) {
   const davor = (x, z, r) => {
     const w = Math.atan2(x, z);
     const breit = r / Math.hypot(x, z);
-    return offen && w + breit > ANFAHRT[0] && w - breit < ANFAHRT[1];
+    return offen && w + breit > offen[0] && w - breit < offen[1];
   };
   const free = (x, z, r) => !davor(x, z, r) && spots.every(([sx, sz]) => Math.hypot(x - sx, z - sz) > r + 0.45);
   const seats = c - a >= GARDEN.bench;
@@ -213,11 +215,11 @@ export function createFountainKit(F) {
   /** Baustein des Gartens um den Brunnen g (kit.geo) der Art kind auf der Insel vom Radius r; null: keiner. */
   const garten = (kind, r, g) => {
     // (make bleibt für immer in defs: Es darf nur die Maße festhalten, nicht g, sonst bleibt der ganze Brunnen im Speicher)
-    const { r: ri, cam, special } = g.info;
+    const { r: ri, cam, special, offen: frei } = g.info;
     if (!(r - ri >= GARDEN.min) || special) return null;
     // der Garten hängt nur an der Art und den Radien (ein Ortsbrunnen teilt ihn mit seiner Art)
-    const offen = hoehe(g) < NIEDRIG;
-    const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind + (offen ? '|offen' : '');
+    const offen = frei ? ANFAHRT_WEIT : hoehe(g) < NIEDRIG && ANFAHRT;
+    const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind + (offen ? (frei ? '|weit' : '|offen') : '');
     defs[def] ??= {
       kind: 'garten',
       zu: true, // die Kameras der Folge stehen mitten darin

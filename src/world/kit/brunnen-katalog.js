@@ -96,7 +96,7 @@ export const ORTSBRUNNEN = {
   'Hermeskeil': { name: 'De Perdsbor', kinds: ['fountainTrough'], fig: 'feldstein', stone: 'blaustein', mat: 'stein', extra: 'ortsmodell', bau: { typ: 'original' } },
   'Hilpoltstein': { name: 'Brunnenmännlein', kinds: ['fountainMarket'], fig: 'brunnenmaennlein', stone: 'gelb', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'hilpoltstein' },
     fest: { zeit: 'ostern', name: 'Osterkrone', fig: 'osterkrone', mat: 'bunt', bau: { typ: 'hilpoltstein', krone: true } } },
-  'Hirtshals': { name: 'Jepsens Plads', kinds: ['fountainStar'], fig: 'rosette', stone: 'travertin', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'rund', r: 2.29, e: 10, h: 1.53, n: 5, krone: true } },
+  'Hirtshals': { name: 'Jepsens Plads', kinds: ['fountainStar'], fig: 'rosette', stone: 'travertin', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'rund', r: 2.29, e: 10, h: 2.35, n: 5, krone: true } },
   'Hodenhagen': { name: 'Am Volksloh', kinds: ['fountainFish'], fig: 'heide', stone: 'grau', mat: 'bunt', extra: 'ortsmodell', stoff: 'Stahl und Beton', bau: { typ: 'volksloh' } },
   'Illertissen': { name: 'Martinsbrunnen', kinds: ['fountainMarket'], fig: 'steinkugel', stone: 'weiss', mat: 'stein', extra: 'ortsmodell', bau: { typ: 'original' } },
   'Inglewood': { name: 'Pillar of Justice Fountain', kinds: ['fountainMarket'], fig: 'justitia', stone: 'weiss', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'stock', r: 3.47, e: 8, h: 2.63, f: 1.67, n: 4 } },

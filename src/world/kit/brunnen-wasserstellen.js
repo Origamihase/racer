@@ -2,7 +2,7 @@
 import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { becken, kreis, bogen, duese, bogenduese, schale } from './brunnen-bauteile.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, ueberlauf, VOLL } from './brunnen-quellen.js';
 
 const { PI } = Math;
 const paar = [-1, 1];
@@ -69,11 +69,13 @@ function schluck(b) {
   const { F } = b;
   F.cyl(0, 0.09, 0, 0.63, 0.52, 0.17, PAL.steel);
   F.cyl(0, 0.26, 0, 0.31, 0.23, 0.77, PAL.steel);
-  const y = schale(b, 0.92, 0.78, 0.13, 0, PAL.steel);
+  // Aus der kleinen Schale läuft es rundum in ein Becken am Boden
+  becken(b, 1.24, 0.42);
+  const y = schale(b, 0.92, 0.78, 0.42, 9, PAL.steel);
   F.extrude([[-0.86, 0.1], [0.63, 0.1], [0.09, 2.18]], -0.92, -0.61, PAL.steel);
   F.extrude([[-0.17, 1.65], [-0.02, 1.76], [0.17, 1.58], [0.09, 2.21]], -0.94, -0.57, CITY.ivory);
   figureAt(b, 0, 1.68, -0.61, 0, 0.21);
-  bogen(b, [0, 1.68, -0.025], [0, -0.19, 0.64], y, 0.023);
+  bogen(b, [0, 1.68, -0.4], [0, 0.3, 0.86], y, 0.04);
   return [y, 2.21, true];
 }
 
@@ -92,7 +94,12 @@ function doppelwerk(b) {
   }
   F.rod([-0.67, 1.66, 0], [0.67, 1.66, 0], 0.16, PAL.marine);
   F.rod([-0.14, 1.66, 0], [0.14, 1.66, 0], 0.24, PAL.steel, { caps: true });
-  return [0, 1.91];
+  // Aus der Muffe zwischen den beiden Rohren kommt das Wasser nach vorn in einen Trog
+  F.rod([0, 1.66, 0.08], [0, 1.58, 0.46], 0.12, PAL.marine, { caps: true });
+  trog(b, 0, 1.22, 2.1, 1.02, 0.56, PAL.steel, VOLL);
+  ueberlauf(b, 0, 0.59, 1.73, 1.3);
+  bogen(b, [0, 1.55, 0.5], [0, -0.1, 1.35], 0.56, 0.088);
+  return [0.56, 1.91];
 }
 function waldpumpe(b) {
   const { F } = b;

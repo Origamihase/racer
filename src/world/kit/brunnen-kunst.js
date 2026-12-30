@@ -1,7 +1,7 @@
 import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, figureAt, spout } from './brunnen-formen.js';
 import { becken, kreis, bogen, duese, figur, sockel } from './brunnen-bauteile.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, ueberlauf, VOLL } from './brunnen-quellen.js';
 
 function pfau(b) {
   const { F } = b;
@@ -80,7 +80,7 @@ function pumpe(b, o) {
   b.at(0, 0, -0.62, 0, () => spout(b, 0, 0.12, 1.34, 0.42, { col: c, len: 0.52, v: 0.78, pipe: 0.069, tip: false }));
   return [0.42, o.kolben ? 3.13 : o.nord ? 2.96 : 2.79, true];
 }
-function mosaik(b) {
+function mosaik(b, o, rnd) {
   const { F } = b;
   const blau = PAL.marine;
   trog(b, 0, 0, 5.61, 2.51, 0.71, blau);
@@ -94,8 +94,12 @@ function mosaik(b) {
     F.rod([0, 0.49, 1.32], [Math.sin(t) * 0.28, 0.49 + Math.cos(t) * 0.28, 1.32], 0.095, 0xf5654a, { r1: 0.015 });
   }
   F.cyl(-0.67, 0.47, 0, 0.61, 0.52, 0.44, STONE);
-  for (const z of [-0.42, 0, 0.42]) bogen(b, [1.04, 1.39, z], [-0.87, 0.03, 0], 0.71);
-  return [0.71, 1.43, true];
+  for (const z of [-0.68, -0.23, 0.23, 0.68]) bogen(b, [1.04, 1.39, z], [-0.87, 0.03, 0], 0.71, 0.075);
+  // Auf dem runden Stein im Becken steht ein Sprudel, und das obere Becken läuft vorn über das Mosaik: Vom Wagen war er
+  // ein blauer Kasten
+  duese(b, -0.67, 0, 0.84, 1.15, rnd, 0.085);
+  ueberlauf(b, 1.91, 1.4, 1.2, 1.02, 0.82);
+  return [0.71, 2.19, true];
 }
 function orgel(b, o, rnd) {
   becken(b, 3.94, 0.34, 0, 0.62);

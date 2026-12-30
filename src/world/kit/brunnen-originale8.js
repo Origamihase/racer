@@ -6,7 +6,7 @@ import { DECKE } from './palette.js';
 import { TAU, STONE, IRON, SURF, JET, FLOOR, figureAt, spout } from './brunnen-formen.js';
 import { krone } from './blumen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, VOLL } from './brunnen-quellen.js';
 import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, pfeiler, teller, blumenkranz, wappen, wasserRing, wasserUmriss, dachhaut } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
@@ -145,7 +145,7 @@ function geiselwind(b) {
   const { F } = b;
   const wy = 0.86;
   F.box(0.45, 0.09, 0, 3.9, 0.08, 1.7, STONE, { k: 0.72 });
-  trog(b, 0.62, 0, 3.4, 1.22, wy);
+  trog(b, 0.62, 0, 3.4, 1.22, wy, STONE, VOLL);
   const x = -1.55;
   pfeiler(b, 0.09, 0.78, 0.7, 2.75, STONE, { x, aus: 1.36 });
   F.box(x, 2.84, 0, 0.62, 0.22, 0.62, STONE, { k: 0.95 });
@@ -420,7 +420,7 @@ function jahr(b, zahl, x, y, z, h, col) {
 // Historischer Königsbrunnen: runder Schacht aus Ziegeln mit eiserner Zier, darüber ein offener Pavillon mit dunkelrotem Dach.
 function koenigsbrunn(b) {
   const { F } = b;
-  const wy = 0.78;
+  const wy = 0.98; // (bis unter den Rand)
   roh(b, () => F.lathe(0, 0, 0, [[3.15, 0.09], [3.15, 0.17], [0.02, 0.18]], PAL.cobble, { seg: 8, facet: true, a0: PI / 8, a1: PI / 8 + TAU }));
   F.lathe(0, 0, 0, [[0.98, 0.17], [0.98, 0.94]], STONE, { seg: b.lod ? 12 : 24, top: false });
   roh(b, () => F.lathe(0, 0, 0, [[0.97, 0.94], [1.06, 0.94], [1.06, 1.06], [0.74, 1.06], [0.74, 0.3], [0.02, 0.3]], [PAL.concrete, PAL.concrete, PAL.concrete, PAL.brick, PAL.brick], { seg: b.lod ? 12 : 24, top: false, ks: [0.7, 0.95, 1.05, 0.85, 0.6, 0.6] }));
@@ -460,7 +460,7 @@ function adeje(b) {
   const { F } = b;
   const zf = -0.6;
   const w = 4.5;
-  const wy = 0.6;
+  const wy = 0.66;
   F.box(0, 0.09, zf - 0.62, w - 0.05, 3.0, 0.6, STONE, { k: 0.92 });
   const spitz = (x) => [[x - 0.3, 0.64], [x + 0.3, 0.64], [x + 0.17, 1.12], [x, 1.42], [x - 0.17, 1.12]];
   F.extrude([[-w / 2, 0.09], [w / 2, 0.09], [w / 2, 1.62], [-w / 2, 1.62]], zf - 0.34, zf, STONE, { holes: [-1.2, 0, 1.2].map(spitz) });
@@ -484,9 +484,12 @@ function adeje(b) {
   for (const k of [-1, 1]) F.box(k * (w / 2 - 0.13), 0.09, zt - 0.06, 0.26, 0.6, d - 0.36, STONE, { k: 0.95 });
   F.box(0, 0.09, zt - 0.08, w - 0.52, 0.12, d - 0.32, STONE, { k: 0.75 });
   b.W.poolRect(0, wy, zt - 0.08, w - 0.52, d - 0.34, SURF);
-  F.box(-w / 2 - 0.4, 0.09, 0.0, 0.7, 1.55, 2.3, STONE, { k: 0.8 });
-  findlinge(b, [[-2.65, 0.75, 0.32], [-2.6, 0.1, 0.34], [-2.68, -0.6, 0.33]], 1.5);
-  for (const x of [-1.2, 0, 1.2]) bogen(b, [x, 1.34, zf - 0.06], [0, 0, 0.75], wy, 0.032);
+  // (vorn niedriger als an der Wand, sonst steht sie zwischen dem Wagen und dem Wasser)
+  F.box(-w / 2 - 0.4, 0.09, -0.72, 0.7, 1.55, 0.86, STONE, { k: 0.8 });
+  F.box(-w / 2 - 0.4, 0.09, 0.43, 0.7, 0.56, 1.44, STONE, { k: 0.8 });
+  findlinge(b, [[-2.65, 0.75, 0.32], [-2.6, 0.1, 0.34]], 0.56);
+  findlinge(b, [[-2.68, -0.6, 0.33]], 1.5);
+  for (const x of [-1.2, 0, 1.2]) bogen(b, [x, 1.34, zf - 0.06], [0, 0, 0.95], wy, 0.042);
   return [wy, 3.2, true];
 }
 
@@ -501,19 +504,20 @@ function eichenzell(b) {
     }
   });
   const kopf = (x, y, z, a, s) => b.xf([x, y, z], [0, a, 0], s, () => b.organisch(() => {
-    F.cyl(0, -0.16, 0, 0.09, 0.075, 0.16, grau(150), { seg: 8, bottom: true });
-    F.ball(0, 0.1, 0, 0.16, grau(196), { ws: b.lod ? 6 : 10, hs: b.lod ? 4 : 7, sy: 1.2 });
-    F.ball(0, 0.17, -0.03, 0.17, grau(120), { ws: b.lod ? 6 : 9, hs: b.lod ? 4 : 5, sy: 0.95 });
+    F.cyl(0, -0.16, 0, 0.09, 0.075, 0.16, grau(215), { seg: 8, bottom: true });
+    F.ball(0, 0.1, 0, 0.16, grau(250), { ws: b.lod ? 6 : 10, hs: b.lod ? 4 : 7, sy: 1.2 });
+    F.ball(0, 0.17, -0.03, 0.17, grau(170), { ws: b.lod ? 6 : 9, hs: b.lod ? 4 : 5, sy: 0.95 });
     if (b.lod) return;
     F.ball(0, 0.08, 0.17, 0.035, grau(215), { ws: 6, hs: 4, sy: 1.4 });
     for (const k of [-1, 1]) F.ball(k * 0.06, 0.13, 0.145, 0.022, grau(60), { ws: 5, hs: 3 });
-    F.ball(0, -0.0, 0.14, 0.035, grau(120), { ws: 6, hs: 3, sy: 0.6 });
+    F.ball(0, -0.0, 0.14, 0.035, grau(170), { ws: 6, hs: 3, sy: 0.6 });
   }));
   const wy = 1.24;
   const r = 1.12;
+  // (helle Patina: Fast schwarz sah man vom Wagen nur eine Vase)
   erz(b, 'dunkel', () => {
-    F.lathe(0, 0, 0, [[0.5, 0.15], [0.5, 0.22], [0.42, 0.27], [0.42, 0.78], [0.5, 0.84], [0.86, 0.92], [1.08, 1.1], [r, 1.32], [r - 0.08, 1.32], [r - 0.14, 1.12], [0.04, 1.0]], grau(150), { seg: b.lod ? 14 : 32, ks: [0.7, 0.8, 0.9, 0.95, 1, 0.9, 0.98, 1.08, 1, 0.8, 0.8], top: false });
-    F.lathe(0, 0, 0, [[0.17, 1.0], [0.1, 1.22], [0.09, 1.72], [0.17, 1.86], [0.05, 1.98]], grau(160), { seg: 10 });
+    F.lathe(0, 0, 0, [[0.5, 0.15], [0.5, 0.22], [0.42, 0.27], [0.42, 0.78], [0.5, 0.84], [0.86, 0.92], [1.08, 1.1], [r, 1.32], [r - 0.08, 1.32], [r - 0.14, 1.12], [0.04, 1.0]], grau(215), { seg: b.lod ? 14 : 32, ks: [0.7, 0.8, 0.9, 0.95, 1, 0.9, 0.98, 1.08, 1, 0.8, 0.8], top: false });
+    F.lathe(0, 0, 0, [[0.17, 1.0], [0.1, 1.22], [0.09, 1.72], [0.17, 1.86], [0.05, 1.98]], grau(220), { seg: 10 });
     kreis(7, r - 0.03, (x, z, a) => kopf(x, 1.42, z, a, 0.92), PI / 7);
     kreis(3, 0.2, (x, z, a) => kopf(x, 1.98, z, a, 0.86));
     kopf(0, 2.32, 0, 0.3, 0.92);
@@ -1060,9 +1064,9 @@ function kajaani(b, pass, rnd) {
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
     const x = (i / (nx - 1) - 0.5) * 2.9;
     const z = (j / (nz - 1) - 0.5) * 1.35;
-    duese(b, x, z, wy, 1.35 - 0.32 * Math.abs(x) - 0.2 * ((i + j) % 2), rnd, 0.042);
+    duese(b, x, z, wy, 1.8 - 0.36 * Math.abs(x) - 0.2 * ((i + j) % 2), rnd, 0.05); // (über die Poller)
   }
-  return [wy, 1.9];
+  return [wy, 2.35];
 }
 
 // Kinderbrunnen in Wüstenrot: flaches, vieleckiges Becken aus Granit, auf dem Rand und auf einem Block sind Kinder aus Bronze.

@@ -2,7 +2,7 @@
 import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, figureAt, spout } from './brunnen-formen.js';
 import { kreis, becken, bogen, duese, figur, sockel, schale } from './brunnen-bauteile.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, ueberlauf, VOLL } from './brunnen-quellen.js';
 import { tub } from './parts.js';
 
 const paar = [-1, 1];
@@ -77,7 +77,13 @@ function europa(b) {
 function waldquelle(b, { ruine, stufen, kasten }) {
   const { F } = b;
   const r = ruine ? 1.66 : 2.21;
-  trog(b, 0, 0.51, 2 * r, 1.71, 0.43);
+  // Die Quelle selbst liegt höher und läuft vorn über: Aus dem Wagen sah man nur Steine und den Baum
+  const y = ruine ? 0.43 : 0.54;
+  if (ruine) trog(b, 0, 0.51, 2 * r, 1.71, y);
+  else {
+    trog(b, 0, 0.51, 2 * r, 1.71, y, STONE, VOLL);
+    ueberlauf(b, stufen ? 0.5 : kasten ? -0.35 : 0, y + 0.03, 1.365, stufen ? 1.5 : kasten ? 2.4 : 1.1);
+  }
   if (!stufen) figureAt(b, -r * 0.67, 0.11, -0.94, 0.37, ruine ? 2.47 : kasten ? 1.58 : 2.86);
   const n = ruine ? 4 : 1;
   for (let j = 0; j < n; j++) for (let i = -2; i <= 2; i++) {
@@ -89,26 +95,26 @@ function waldquelle(b, { ruine, stufen, kasten }) {
     figur(b, 'esche', -1.32, 0.11, -1.35, 0, 2.85, 'bunt');
     figureAt(b, 0.48, 0.19, -0.97, 0, 0.84);
   }
-  if (kasten) F.box(0, 0.31, -0.71, 0.99, 0.42, 0.89, STONE);
-  if (kasten) b.organisch(() => F.box(0, 0.73, -0.71, 1.04, 0.09, 0.93, CITY.leaf), true);
+  if (kasten) F.box(0, 0.31, -0.71, 0.99, 0.8, 0.89, STONE);
+  if (kasten) b.organisch(() => F.box(0, 1.11, -0.71, 1.04, 0.09, 0.93, CITY.leaf), true);
   if (!ruine) for (let i = 0; i < 11; i++) F.ball(1.1 + i * 0.09, 0.34, -0.78, 0.48 - i * 0.022, CITY.leaf, { ws: 7, hs: 5 });
   b.at(0, 0, -0.32, 0, () => {
-    if (!ruine) F.ball(0, 0.48, -0.19, 0.37, STONE, { ws: 8, hs: 4 });
-    spout(b, 0, ruine ? -0.12 : 0, ruine ? 1.07 : 0.67, 0.43, { len: ruine ? 0.57 : 0.45, v: 0.86 });
+    if (!ruine) for (const [h, d] of kasten ? [] : [[0.48, 0.37], [0.92, 0.33]]) F.ball(0, h, -0.19, d, STONE, { ws: 8, hs: 4 });
+    spout(b, 0, ruine ? -0.12 : 0, ruine ? 1.07 : 0.98, y, { len: ruine ? 0.57 : 0.45, v: 0.86 });
   });
-  return [0.43, ruine ? 2.61 : kasten ? 1.76 : 3.04, true];
+  return [y, ruine ? 2.61 : kasten ? 1.76 : 3.04, true];
 }
 function eisen(b) {
   const F = b.F;
-  const c = PAL.petrol;
+  const c = 0x5b9c84; // helles Grün mit goldenen Leisten, sonst steht sie schwarz vor der Wand
   F.box(0, 0.11, -0.26, 0.77, 1.91, 0.76, c);
-  for (const y of [0.19, 0.29, 1.51, 1.87, 1.97]) F.box(0, y, -0.26, 0.87, 0.064, 0.89, IRON);
+  for (const y of [0.19, 0.29, 1.51, 1.87, 1.97]) F.box(0, y, -0.26, 0.87, 0.064, 0.89, y > 1 ? CITY.gold : IRON);
   F.cyl(0, 2, -0.26, 0.69, 0.141, 0.27, c, { seg: 4, a0: PI / 4 });
   F.ball(0, 2.39, -0.26, 0.136, c);
-  trog(b, 0, 0.71, 1.12, 1.09, 0.34);
-  for (let i = -3; i <= 3; i++) F.box((i + 0.5) * 0.115, 0.42, 0.68, 0.038, 0.043, 0.91, IRON);
-  spout(b, 0, 0.11, 1.38, 0.34, { v: 0.63, col: c });
-  return [0.34, 2.53, true];
+  trog(b, 0, 0.77, 1.5, 1.2, 0.56, STONE, VOLL);
+  for (let i = -3; i <= 3; i++) F.box((i + 0.5) * 0.115, 0.6, 0.2, 0.038, 0.043, 0.2, IRON);
+  spout(b, 0, 0.11, 1.42, 0.56, { v: 0.63, col: CITY.gold });
+  return [0.56, 2.53, true];
 }
 function muehle(b, o, rnd) {
   becken(b, 2.99, 0.38);

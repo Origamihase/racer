@@ -137,8 +137,9 @@ function labyrinth(b, o, rnd) {
     F.box(-1.27, 0.22, -0.099, 0.24, 0.51, 1.47, STONE);
     for (let j = 0; j < 5; j++) duese(b, (j - 2) * 0.92, 1.28, 0.51, 0.39 + 0.13 * j, rnd);
   });
-  duese(b, 0, 0, 0.51, 1.56, rnd);
-  return [0.51, 2.31];
+  // (der Strahl in der Mitte steht so hoch, dass man ihn über den Mauern sieht)
+  duese(b, 0, 0, 0.51, 2.5, rnd, 0.1);
+  return [0.51, 3.21];
 }
 function ziegen(b) {
   becken(b, 1.39, 0.53, 8);
