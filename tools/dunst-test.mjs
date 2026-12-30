@@ -16,7 +16,8 @@
 // 6. Hinter dem Wagen verschwinden die Hügel im selben Dunst wie die Häuser davor (30.12.2026): Ihrem Material fehlte
 //    uCwBack, im Innenspiegel standen weiße Häuser vor klaren dunklen Hügeln.
 // 7. Hohes in der Ferne steht nicht weiß vor grünen Hängen (30.12.2026, Bad Hindelang und Bacharach): Es hat höchstens so
-//    viel Dunst wie die Kette dahinter und löst sich am Ende der Sicht aus deren Farbe. Gerechnet mit dem Shader selbst.
+//    viel Dunst wie die Kette dahinter und löst sich am Ende der Sicht aus deren Farbe. Gerechnet mit dem Shader selbst,
+//    auch neben der Fläche, wo die Kantenglättung rechnet (Rundfahrt, Halt 14: Rot −0,023 am Rand der Wiese).
 import * as THREE from 'three';
 import { tonwert } from '../src/fx/tonwerte.js';
 import { oklab, farbton } from './lib/stilmass.mjs';
@@ -157,22 +158,29 @@ for (let z = 40; z < VIEW_BEHIND - 5; z += 5) ok(backFog(z + 5) >= backFog(z), `
 
   // (punkt mischt unten selbst: Die Materialien der Szene müssen dieselben Werte auch verwenden)
   const { fog_vertex: ecke, fog_fragment: farbe } = THREE.ShaderChunk;
-  ok(ecke.includes('vFogBack.yzw = cwFern( cwOrt - cameraPosition') && farbe.includes('min( fogFactor, vFogBack.y )') && farbe.includes('vFogBack.z );') && farbe.includes('cwDunst, fogFactor )'), 'Die Welt rechnet den Dunst für Fernes nicht: Der nächste Ort steht weiß vor den Hügeln');
+  ok(ecke.includes('vFogBack.yzw = cwFern( cwOrt - cameraPosition') && farbe.includes('min( fogFactor, vFogBack.y )') && farbe.includes('cwDunst( fogColor, vFogBack.zw ), fogFactor )'), 'Die Welt rechnet den Dunst für Fernes nicht: Der nächste Ort steht weiß vor den Hügeln');
   const cwFern = rechner(THREE.ShaderChunk.fog_pars_vertex, 'cwFern');
+  const cwDunst = rechner(THREE.ShaderChunk.fog_pars_fragment, 'cwDunst');
   const nebel = (weit) => THREE.MathUtils.smoothstep(weit, FOG.near, FOG.far);
   const kamera = [8, 2, 0];
+  const dunst = (davor, art) => cwDunst({ uCwKette: [0, 1, 2].map((i) => Array.from(uCwKette.value.subarray(4 * i, 4 * i + 4))) }, SKY.haze, [davor, art]);
   // Farbe eines Punkts in der Entfernung weit, der im Bild so hoch steht wie die Stelle hoch auf der Kette dahinter
   const punkt = (weit, hoch, peilung, eigen, hinten = 0) => {
     const F = Array.from({ length: uCwFern.value.length / 4 }, (_, i) => Array.from(uCwFern.value.subarray(4 * i, 4 * i + 4)));
     const [deckt, davor, art] = cwFern({ uCwFern: F, cameraPosition: kamera }, [Math.sin(peilung) * weit, ((hoch - kamera[1]) * weit) / HANG_R, -Math.cos(peilung) * weit], weit, hinten);
-    const K = [0, 1, 2].map((i) => Array.from(uCwKette.value.subarray(4 * i, 4 * i + 3)));
     const misch = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-    const ziel = misch(SKY.haze, misch(misch(K[0], K[1], Math.min(art, 1)), K[2], Math.max(art - 1, 0)), davor);
+    const ziel = dunst(davor, art);
     return { deckt, davor, farbe: misch(eigen, ziel, Math.min(nebel(weit), deckt)) };
   };
   const L = (c) => oklab(...tonwert(c).map((v) => Math.round(zuSrgb(v) * 255)))[0];
   const fels = [0.3, 0.3, 0.3];
   sky.stelleFern(0, FOG.far);
+  // Neben der Fläche (Kantenglättung) stehen die Werte der Ecken weit über ihren Grenzen: Heraus kommt trotzdem eine der Farben
+  for (const [davor, art] of [[-0.4, 0.5], [1.7, 0.5], [0.5, -0.8], [1, 3.1], [-2, -2], [3, 4]]) {
+    const am = dunst(Math.min(Math.max(davor, 0), 1), Math.min(Math.max(art, 0), 2));
+    const f = dunst(davor, art);
+    ok(f.every((v, i) => v >= 0 && Math.abs(v - am[i]) < 1e-9), `Dunst am Rand einer Fläche (Anteil ${davor}, Art ${art}): ${f.map((v) => v.toFixed(3))} statt ${am.map((v) => v.toFixed(3))}, im Bild ein kaputter Punkt`);
+  }
   const richtungen = Array.from({ length: 48 }, (_, i) => (i / 48) * 2 * Math.PI);
   for (const p of richtungen) {
     // (die Kette ist hier überall höher als 60 m: erfundene Kuppen, 2080 m weit 60 bis 180 m)

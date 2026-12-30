@@ -171,6 +171,15 @@ const FERN_GLSL = /* glsl */ `
 		float art = kamm.y <= 1.0 ? kamm.y : mix( 0.6, 2.0, ( kamm.y - 1.0 ) * smoothstep( 0.35, 0.6, hoch / max( kamm.x, 1.0 ) ) );
 		return vec3( deckt, davor * max( ein / deckt, hinten ), art );
 	}`;
+// anteil: die Farbe der Kette im Dunst und ihre Art. Die Kantenglättung rechnet an einer Kante auch neben der Fläche: Ohne die
+// Grenzen kam am 30.12.2026 am Rand eines großen Dreiecks der Wiese Licht unter null heraus, ein schwarzer Punkt für ein Bild
+const KETTE_GLSL = /* glsl */ `
+	uniform vec4 uCwKette[ 3 ];
+	vec3 cwDunst( vec3 dunst, vec2 anteil ) {
+		vec2 a = clamp( anteil, vec2( 0.0 ), vec2( 1.0, 2.0 ) );
+		vec3 land = mix( uCwKette[ 0 ].rgb, uCwKette[ 1 ].rgb, min( a.y, 1.0 ) );
+		return mix( dunst, mix( land, uCwKette[ 2 ].rgb, max( a.y - 1.0, 0.0 ) ), a.x );
+	}`;
 {
   for (const { uniforms } of Object.values(THREE.ShaderLib)) if (uniforms.fogColor) Object.assign(uniforms, { uCwBack: rueck, uCwFern: fern, uCwKette: kette });
   const C = THREE.ShaderChunk;
@@ -178,7 +187,7 @@ const FERN_GLSL = /* glsl */ `
   // vFogBack: x = Lage hinter dem Spieler, höchster Nebel, Anteil der Farbe der Kette darin und ihre Art (Wiese, Wald, Fels)
   const pars = v + '\n\tvarying vec4 vFogBack;\n\tuniform vec4 uCwBack;';
   C.fog_pars_vertex = C.fog_pars_vertex.replace(v, pars + FERN_GLSL);
-  C.fog_pars_fragment = C.fog_pars_fragment.replace(v, pars + '\n\tuniform vec4 uCwKette[ 3 ];');
+  C.fog_pars_fragment = C.fog_pars_fragment.replace(v, pars + KETTE_GLSL);
   // Bei einer Kurve kann das hintere Ende des gebauten Stücks räumlich näher liegen als
   // die Strecke auf der Straße. Im Platzbild zusätzlich die Lage vor der Biegung nehmen.
   C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z;
@@ -196,8 +205,7 @@ const FERN_GLSL = /* glsl */ `
     if ( uCwFern[ ${FERN.n / 2} ].x > 0.0 && ( cwWeit > ${g1(FERN.ab)} || cwHinten > 0.0 ) ) vFogBack.yzw = cwFern( cwOrt - cameraPosition, max( cwWeit, 1.0 ), cwHinten );`);
   C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix(', `float cwBackFog = smoothstep( uCwBack.x, uCwBack.y, vFogBack.x );
     fogFactor = max( min( fogFactor, vFogBack.y ), cwBackFog * cwBackFog * ( 1.0 - smoothstep( uCwBack.w, uCwBack.y, cameraPosition.z ) ) );
-    vec3 cwDunst = mix( fogColor, mix( mix( uCwKette[ 0 ].rgb, uCwKette[ 1 ].rgb, min( vFogBack.w, 1.0 ) ), uCwKette[ 2 ].rgb, max( vFogBack.w - 1.0, 0.0 ) ), vFogBack.z );
-    gl_FragColor.rgb = mix(`).replace('fogColor, fogFactor )', 'cwDunst, fogFactor )');
+    gl_FragColor.rgb = mix(`).replace('fogColor, fogFactor )', 'cwDunst( fogColor, vFogBack.zw ), fogFactor )');
 }
 // Der Himmel dahinter (Hügel, Dörfer, Windräder, Kuppel) hat keinen Nebel: Ohne Gegenstück stünden hinter den
 // verblassten Bäumen und Häusern wieder klare Hügel, darüber blauer Himmel (wie ein Dunstvorhang mit harter Oberkante).
