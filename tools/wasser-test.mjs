@@ -24,7 +24,7 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { places } = await import('../src/map/graph.js');
 const { kleidKey, passOf } = await import('../src/world/kit/brunnenpass.js');
 const { jedesKleid } = await import('./lib/festkleider.mjs');
-const { WASSER_GLSL, waterMaterial, flaechenFlow } = await import('../src/world/kit/brunnenwasser.js');
+const { WASSER_GLSL, waterMaterial, fernDicke, flaechenFlow } = await import('../src/world/kit/brunnenwasser.js');
 
 let checks = 0;
 let fails = 0;
@@ -478,6 +478,11 @@ const nach = (w, h) => { const l = Math.hypot(1, h); return [Math.sin(w) / l, h 
   ok(shader.vertexShader.includes(WASSER_GLSL.VERT) && wo.every((n, i) => n > (wo[i - 1] ?? 0)), `Ein Eingriff in den Shader von three.js fehlt oder steht falsch (${wo.join(', ')})`);
   ok(shader.fragmentShader.indexOf('void main() {') > wo[0] && shader.fragmentShader.indexOf('#include <opaque_fragment>') > wo[4], 'Die Funktionen stehen nicht vor main oder die Spiegelung nicht vor der Ausgabe');
   ok(['uWater', 'uShow', 'uTag'].every((u) => shader.uniforms[u]), 'Eine Größe des Wassers fehlt');
+  // Aus der Ferne bleibt ein Strahl sichtbar: 1080 Zeilen über 60 Grad, ein Strahl von 7 cm. Wer davorsteht, sieht ihn in echter Stärke
+  const zeilen = (d, dick) => (dick * 1080) / (2 * Math.tan(Math.PI / 6) * d);
+  const [nah, halt, weit] = [3, 20, 45].map((d) => 0.07 + 2 * fernDicke(d));
+  ok(nah === 0.07 && zeilen(20, halt) > 4 && zeilen(45, weit) > 4 && zeilen(45, 0.07) < 2, `Strahlen: ${zeilen(20, halt).toFixed(1)} Bildpunkte aus 20 m, ${zeilen(45, weit).toFixed(1)} aus 45 m`);
+  ok(shader.vertexShader.indexOf('float ckFern(') >= 0 && shader.vertexShader.indexOf('float ckFern(') < shader.vertexShader.indexOf('ckFern(distance('), 'Strahlen werden mit dem Abstand nicht dicker');
 }
 
 console.log(`Wasser: ${checks} Prüfungen, ${fails} Fehler (${anzahl} Flächen und ${strahlen} Dreiecke an Strahlen in ${teile.size} Bauteilen)`);
