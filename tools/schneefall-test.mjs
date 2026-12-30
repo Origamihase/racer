@@ -154,7 +154,7 @@ for (const [grad, name, falsch] of [[-4, 'Schnee', REGEN], [6, 'Regen', /\bes sc
         const wetter = [...CHAT.rain, ...CHAT.rainStart, ...CHAT.rainEnd, ...DURCHSAGEN_REGEN.map((d) => d.text), BOARD.rain].map(untag).includes(untag(z));
         // Angebot und Job zählen beides, „acht Kilometer im Regen oder im Schnee“ passt immer. Und „regenmachtnix“ oder
         // „Regenschirmoma“ ist nur ein Zuschauer (data-nicks.js)
-        const nur = z.replace(/Regen oder (im )?Schnee|\bregenmachtnix\b|\bRegenschirm(?!e?n?s?\b)[\wäöüß]+/gi, '');
+        const nur = z.replace(/Regen oder (im )?Schnee|\bregenmachtnix\d{0,2}\b|\bRegenschirm(?!e?n?s?\b)[\wäöüß]+/gi, '');
         ok(!(grad < 0 && wetter) && !(falsch.test(nur) && !/„/.test(z)), `${name}: „${z}“`);
       }
     }
