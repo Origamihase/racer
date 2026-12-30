@@ -339,7 +339,7 @@ function gruenesHaus(b) {
     // die Laube: offen unter dem Dach, dahinter dunkles Holz, davor Pfosten und Bretter
     F.box(0, 9.6, -0.8, 2 * r - 0.02, 0.2, 1.8, balken, { skip: 'k', bottom: true });
     giebelfeld(b, { ...GRUEN, m: 0 }, -r, r, 9.8, laube, -1.62);
-    for (const s of [-1, 1]) F.box(s * (r - 0.12), 9.8, -0.8, 0.2, unter(GRUEN, G1) - 9.8, 1.6, laube, { skip: 'b' });
+    for (const s of [-1, 1]) F.box(s * (r - 0.12), 9.8, -0.8, 0.2, unter(GRUEN, G1) - 9.75, 1.6, laube, { skip: 'b' });
     for (const x of [-3.1, -1.05, 1.05, 3.1]) F.box(x, 9.8, -0.06, 0.2, unter(GRUEN, GRUEN.m + x) - 9.8, 0.2, balken, { skip: 'tb' });
     F.box(0, 10.72, 0, 2 * r - 0.24, 0.13, 0.24, balken, { bottom: true });
     F.box(0, 9.86, 0, 2 * r - 0.3, 0.8, 0.06, laube, { bottom: true });
