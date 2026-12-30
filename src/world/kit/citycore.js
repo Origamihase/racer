@@ -16,6 +16,7 @@ import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, MARKT_FELD, SCHILD_FELDER } from './schilder.js';
 import { schildSprache, wort } from '../../aufschriften/sprachen.js';
 import { Schilderblaetter } from './schilder-sprachen.js';
+import { LAEDEN } from '../../data-aufschriften.js';
 import { schildLeinwand, schriftTextur, sammleFelder } from '../../schrift.js';
 import { css } from '../../models/piktogramme.js';
 import { weich, formWert, weichheit, rundmauer, verband, STANDBILD, DACH, STOFFDACH, REETDACH, KUPPEL, BACKSTEIN, BRUCHSTEIN, GROSS, ECKE, STEINE, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
@@ -66,6 +67,16 @@ export function dachart(hex) {
   const hell = Math.max(r, g, b);
   const ziegel = hell - Math.min(r, g, b) < 0.3 * hell ? hell < 180 && !(g > b && g > 1.1 * r) : r > g && g < 0.72 * r;
   return ziegel ? DACH : 0;
+}
+
+/**
+ * Ist das die Farbe eines Dachs aus Ziegeln oder Schiefer? Rot, Rotbraun oder Braun wie gebrannter Ton, oder ein dunkles Grau.
+ * Helles Grau ist an den echten Bauwerken Blei oder Zink, Grün ist Kupfer: Die bleiben glatt.
+ */
+export function gedeckt(hex) {
+  const [r, g, b] = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+  if (Math.max(r, g, b) <= 108 && dachart(hex) === DACH) return true;
+  return g >= b - 8 && (r < 150 ? g < 0.86 * r && r - b > 0.2 * r : g < 0.74 * r && r - b > 0.32 * r);
 }
 
 /** Erst beim Bauen oder Einfärben steht fest, dass die Farbe zu einem Dach gehört.
@@ -651,15 +662,30 @@ const GLAS_AB = 5;
 const GLAS_ARTEN = 8;
 /** Bildkoordinate V einer Glasfläche; art: beliebige ganze Zahl, gleiche Zahl = gleich gehängte Scheibe. */
 export const glasV = (art) => WHITE_V + (GLAS_AB + (((art % GLAS_ARTEN) + GLAS_ARTEN) % GLAS_ARTEN)) / ATLAS;
+/**
+ * Felder des Atlas, die nachts selbst leuchten: die Leuchtkästen von Kino und Hotel, auch mit den Aufschriften, die sich dort
+ * abwechseln (schilder.js). Nachts brannte nur ihr Rahmen, und die Schrift stand schwarz darin.
+ */
+export const LEUCHTFELDER = ['s:kino', 's:hotel', 'cinema', 'hotel', ...LAEDEN.flatMap((f, i) => (f.an === 'cinema' || f.an === 'hotel' ? ['laden:' + i] : []))];
+/** Steht die Ecke in einem dieser Felder? (GLSL, so genau wie grundfelder) */
+const imLeuchtfeld = () => LEUCHTFELDER.map((key) => {
+  const [u0, v0, u1, v1] = atlasUV(key).map((x, i) => x + (i < 2 ? -0.25 : 0.25) / ATLAS).map((x) => x.toFixed(7));
+  return `( uv.x > ${u0} && uv.x < ${u1} && uv.y > ${v0} && uv.y < ${v1} )`;
+}).join('\n || ');
+const LEUCHTKASTEN = 0.85; // so hell brennt ein Leuchtkasten, im Verhältnis zu seiner Farbe
 function fensterlicht(mat) {
   return patch(mat, 'fensterlicht', (shader) => {
     if (!shader.uniforms.uLampe) return;
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+    // (je Ecke entschieden, an allen drei gleich: So kostet es im Bildpunkt nichts)
+    shader.vertexShader = 'varying float vLeuchtfeld;\n' + shader.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+      vLeuchtfeld = ${imLeuchtfeld()} ? 1.0 : 0.0;`);
+    shader.fragmentShader = 'varying float vLeuchtfeld;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
       if (uLampe > 0.0 && abs(vMapUv.y - ${WHITE_V + 6 / ATLAS}) < ${8 / ATLAS}) {
         vec3 ckLicht = abs(vMapUv.x - ${FENSTER_U}) < 0.0001 ? vec3(1.0, 0.49, 0.155) : abs(vMapUv.x - ${SCHEIN_U}) < 0.0001 ? vec3(0.345, 0.157, 0.015) : vec3(0.0);
         totalEmissiveRadiance += ckLicht * (uLampe * (0.50 + diffuseColor.b));
       }
+      if (uLampe > 0.0 && vLeuchtfeld > 0.999) totalEmissiveRadiance += diffuseColor.rgb * (uLampe * ${LEUCHTKASTEN});
     `);
   });
 }
@@ -1223,6 +1249,7 @@ class Part {
     // An gemauerten Giebeln gehören die senkrechten Stirnflächen zum Mauerwerk.
     const mauer = L.f && (!B.weich || B.weich === STOFFDACH) && B.steine?.get(c);
     const rasen = L.f && !N && !B.weich && typeof c === 'number' && rasenton(c);
+    const ziegel = L.f && B.ziegeldach && B.weich === STOFFDACH && typeof c === 'number' && gedeckt(c);
     let r = 0;
     let ecke = this.ecken;
     for (let t = 0; t < idx.length; t += 3) {
@@ -1243,11 +1270,13 @@ class Part {
       fx /= fl;
       fy /= fl;
       fz /= fl;
+      let aussen = 1;
       if (N && !(o && o.umlauf) && fx * N[ia] + fy * N[ia + 1] + fz * N[ia + 2] < 0) {
         // Umlaufsinn nach den mitgegebenen Normalen richten (Röhren, Ringe; umlauf: true, wenn er schon stimmt)
         const sw = ib;
         ib = ic;
         ic = sw;
+        aussen = -1;
       }
       let art = B.weich;
       // Mauerwerk (Bau.steine), wo die Wand steht; Bruchstein und Quader auch, wo sie sich zurücklehnt wie an einer Bastion. Ist
@@ -1263,6 +1292,11 @@ class Part {
       // Rasen: jede größere Fläche in Grasgrün, die nach oben schaut (Vorgarten, Park, Spielfeld), trägt Halme wie Reet. o.rasen: Auch
       // kleine Dreiecke, wo sie zu einer Wiese gehören (Fächer zu runden Ecken): Sonst laufen glatte Streifen durchs Gras
       if (rasen && (fl > 8 || o?.rasen) && einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1] > 0.7) art = RINDE;
+      // Ziegel und Schiefer (Bau.ziegeldach): jede größere schräge Dachfläche in ihrer Farbe, First und Gauben bleiben glatt
+      if (ziegel && fl > 1.2) {
+        const ny = aussen * einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1];
+        if (ny > 0.12 && ny < 0.97) art = DACH;
+      }
       for (let s = 0; s < 3; s++) {
         const i = s === 0 ? ia : (s === 1) !== flip ? ib : ic;
         const x = P[i];
@@ -2230,6 +2264,7 @@ export class Bau {
     this.low = low;
     this.band = fuss ?? (low < 1 ? fade * 0.1 : 0);
     this.weich = false;
+    this.ziegeldach = false; // auch glatt angelegte Dächer tragen Ziegel oder Schiefer, wenn ihre Farbe danach ist (bauwerk, ortsbild-bau.js)
     this.licht = null;
     this.steine = null;
     this.m = new THREE.Matrix4();
@@ -2683,7 +2718,10 @@ export class Bau {
       // Die Wand endet unter der Dachhaut. Der Überstand bleibt frei.
       for (const s of [-1, 1]) {
         const wand = (s > 0 ? o.vordergiebel : o.rueckgiebel) ?? o.giebel;
-        if (wand != null) this.F.tri([-s * span, y, s * len], [s * span, y, s * len], [0, y + rh, s * len], wand);
+        // (4 cm über der Unterseite der Dachplatte wie die Giebel der Häuser, haus-bau.js giebeldreieck)
+        const luft = Math.max(0, t - 0.11);
+        const xe = span * (1 - luft / rh);
+        if (wand != null) this.F.tri([-s * xe, y, s * len], [s * xe, y, s * len], [0, y + rh - luft, s * len], wand);
       }
       this.dach(() => P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT_DACH, downTo: this.F }), art);
       if (neu) this.dach(() => P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 }), P === this.R ? 0 : STOFFDACH);

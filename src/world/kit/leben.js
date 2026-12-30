@@ -957,8 +957,8 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
 
   // Hülle für die Auswahl nach Sicht: Was hinter der Kamera liegt, zeichnet keiner
   const huelle = (g, b) => {
-    g.boundingBox.min.set(b.x0 - 1.4, 0, -b.u1 - 1.4);
-    g.boundingBox.max.set(b.x1 + 1.4, b.y1 + 2.8, -b.u0 + 1.4);
+    g.boundingBox.min.set(b.x0 - 1.5, 0, -b.u1 - 1.5);
+    g.boundingBox.max.set(b.x1 + 1.5, b.y1 + 2.8, -b.u0 + 1.5);
     g.boundingBox.getBoundingSphere(g.boundingSphere);
     g.boundingSphere.radius += pad;
   };
