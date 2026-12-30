@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Startbedingungen im Verkehrslabor · Lauf 64
+
+[Nachweis und Vergleichsfahrt #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8221895968)
+
+- Die ersten Fahrer im Labor hielten beim Einsetzen immer Trockenabstand und bekamen die Schwierigkeitsstufe 0. Bei Keim 17 und vollem Regen startete der fünfte Wagen mit 96,04 statt 91,63 km/h. Im Spiel übernimmt der Autobahnwechsel schon alle drei Werte.
+- `lauf` setzt vor dem ersten `populate` neben der Nässe den Regenfaktor und die gewählte Schwierigkeit. Für Vergleiche mit dem älteren Verkehr ohne `fahrer.js` bleibt der Import optional. Am Spiel und an den Grenzwerten ändert sich nichts.
+- Vor der Korrektur waren vier der sechs neuen Prüfungen rot. Nach der Korrektur stimmen 900 Starts mit einer Vergleichsklasse überein, die die Werte unmittelbar beim Aufruf setzt. Geprüft mit den Keimen 1 bis 100, drei Regenstärken und drei Einstellungen der Schwierigkeit.
+
 ## Dortmund am Bläserbrunnen · Lauf 64
 
 [Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/dortmund)
