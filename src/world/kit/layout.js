@@ -27,6 +27,7 @@ import { dahinter, kulissenfarbe } from './kulisse.js';
 import { hausBasis, ordneNachbarn } from './nachbarn.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
+import { terrassenBaeume } from './terrassen.js';
 import { amStueck, inHuelle } from '../../util.js';
 
 // Ortsprofil und Brunnenauswahl stehen in ortsprofil.js (darauf baut auch brunnenpass.js); hier weitergereicht
@@ -972,6 +973,7 @@ export function* planOrt(place, opts = {}) {
   const bi = infoOf(backName);
   if (squareMark) {
     add(squareMark.name, sx(1, sq.d1), 0, -uc, toRoad(1));
+    baumFlaeche = terrassenBaeume(squareMark.name, sq.d1, uc, { add, sx, infoOf, kasten: aabbOf }) ?? baumFlaeche;
     plan.landmarks.push({ name: squareMark.name, slot: 'square', placed: true });
   } else if (bi.w <= S + 0.5) {
     const rueck = add(backName, sx(1, sq.d1), 0, -uc, toRoad(1));

@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Bäume auf den Plätzen und Rasen am Hang · Lauf 66
+
+[Sommer und Winter in Oslo und New York](https://github.com/Origamihase/racer/tree/codex/bilder/terrassen) · [#644](https://github.com/Origamihase/racer/issues/644)
+
+- 19 Laubbäume folgen in Oslo dem Rand des Hügels. In New York stehen zwölf Platanen hinter der Bogenhalle und den Treppen. Die Bäume gehören zum Ortsplan und verwenden die vorhandenen Nah- und Fernformen. Ihre Größe zählt bei der Belegung des Platzes und beim Zeichnen.
+- Die Rasenhänge an Schloss Sanssouci und am Palais Longchamp trugen die Kennung von Dächern. Mit der Kennung der Wiesen bekommen sie Halme und die örtliche Winterfarbe. Die Geometrie aller 46.342 Dreiecke beider Bauwerke blieb gleich.
+- `terrassen` prüft Platz, Sicht und Jahreszeit. `rasen` misst 87,59 m² in Potsdam und 121,52 m² in Marseille in der Draufsicht, jeweils nah und fern. Alle vier Fälle fielen vorher durch.
+
 ## Verkehrsmuster bei einem Spurwechsel · Lauf 65
 
 [Nachstellung und 48 Vergleichsfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8224588427)
