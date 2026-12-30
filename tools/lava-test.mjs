@@ -163,6 +163,48 @@ console.log(`  ${sum.bought} gewollt, ${sum.started} gekauft und gesprochen, ${s
   g.ui.wette = wette;
 }
 
+// Wird die Stimme nach der fünften Sekunde ausgeschaltet oder meldet sie einen
+// Fehler, ist der Satz beendet, aber „null“ noch nicht erreicht. Die Brücke liegt bei 10 s.
+for (const ende of ['aus', 'fehler']) mitStimme(({ spricht, takt }) => {
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+  sim.step(30);
+  const g = sim.game;
+  g.lava.next = Infinity;
+  const T = g.lava.T;
+  g.dsQuiet = () => true;
+  g.extraDurchsage(LAVA_TEXTE.durchsage, LAVA.voice, 'Test', {
+    goal: false, wait: 60, quiet: 0, dauer: T, done: (d, satz) => g.lava.start('Test', satz),
+  });
+  const beginn = g.queue.pop();
+  sim.step(beginn.at - g.t);
+  const gesagt = spricht(g);
+  beginn.fn();
+  takt();
+  const los = g.t;
+  let bei = -1;
+  g.lava.onBridge = () => {
+    bei = g.t - los;
+    return bei >= T - 0.5 && bei < T + 1;
+  };
+  ok(gesagt[0]?.text === LAVA_TEXTE.durchsage && g.lava.on, ende + ' beginnt');
+  g.speech.current.u.onstart();
+  for (let n = 0; n < 450 && g.lava.on; n++) {
+    if (g.t - los >= 6 && gesagt[0].bis === null) {
+      if (ende === 'aus') {
+        g.speech.pause(true);
+        g.speech.enabled = false;
+        g.speech.stopAll();
+        g.speech.pause(false);
+      } else g.speech.current.u.onerror({ error: 'interrupted' });
+    }
+    sim.step(1 / 30);
+    takt();
+  }
+  ok(!gesagt[0].ganz && Math.abs(gesagt[0].bis - los - 6) < 0.1, ende + ' nach 6 Sekunden');
+  ok(Math.abs(bei - T) < 0.1 && g.lava.stats.won === 1, ende + ' Wertung nach ' + bei + ' s');
+  ok(g.lava.T === T, ende + ' verändert den nächsten Countdown');
+}, { tempo: 1.6 });
+
 // --- Mit hörbaren Stimmen (die echte Warteschlange): bis null gezählt, am Rand dieselbe Zahl, dann die Auflösung ------
 // tempo: So viel länger als nach der Länge geschätzt braucht die Stimme; wort: Sie meldet ihre Wörter (die meisten) oder nicht (Netzstimmen).
 const DAUER = estimateSpeech(LAVA_TEXTE.durchsage, VOICES[LAVA.voice].rate);

@@ -60,9 +60,9 @@ export function mitStimme(f, { tempo = 1, stumm = false } = {}) {
           weg = true;
           onDrop?.();
         },
-        onEnd: () => {
-          Object.assign(satz, { bis: g.t, ganz: !weg });
-          onEnd?.();
+        onEnd: (ganz = true) => {
+          Object.assign(satz, { bis: g.t, ganz: !weg && ganz });
+          onEnd?.(ganz);
         },
       };
       beginne(item);

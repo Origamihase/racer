@@ -2296,6 +2296,20 @@ function folgenMitschreiben(game, log, seed, episodes) {
       const fehlt = [...wartend.map(([t]) => t), 'Während der Pause dazu.'].filter((t) => !log.includes('spricht: ' + t));
       ok(!fehlt.length && !log.some((l) => l.startsWith('verfällt')), `Nach ${lang / 1000} s Pause verfällt, was zeitnah gekommen wäre: ${log.join(' / ')}`);
     }
+    // Auch beim Einordnen zählt die Zeit in der Pause nicht. Der Blitzer (3 s) hat nach dem
+    // Fortsetzen weniger Zeit als die Akkumeldung, egal wie lange das Menü offen war.
+    for (const ms of [0, 500, 30_000, 300_000]) {
+      log.length = 0;
+      say('Los.');
+      say('Akku bei zwanzig Prozent. Nächster Ladestopp in sieben Kilometern. Einplanen?', { priority: true });
+      run(400);
+      sp.pause(true);
+      run(ms);
+      say('Blitzer voraus.', { priority: true, stale: 3 });
+      sp.pause(false);
+      run(30_000);
+      ok(log[1] === 'spricht: Blitzer voraus.' && log[2]?.startsWith('spricht: Akku'), `Reihenfolge nach ${ms} ms Pause: ${log.join(' / ')}`);
+    }
     // ohne Pause verfällt die Ausfahrt weiter, wenn sie zu lange wartet (hinter einem langen Satz), auch wenn
     // zwischendurch eine Pause war
     log.length = 0;
@@ -2525,7 +2539,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
 //   (exitWording: danach entfällt sie): Die Route drehte sich zuletzt so spät, dass der Wagen nach OMIs Gong (GONG.omi,
 //   speech.js) schon hinter EXIT_CALL.fix war (spaet), oder beim Drehen sprach eine andere Stimme, und nach ihrem
 //   Satz, der Pause danach (SATZ_PAUSE, speech.js; niemand fällt einem anderen ins Wort) und OMIs Gong, der erst dann
-//   klingt (GONG.omi; Code-Audit 11 R32-Antwort-s), war er es (besetzt).
+//   klingt (GONG.omi; Code-Audit 11 R32-Antwort-s), war er es (besetzt). Das gilt auch für den Rest einer
+//   bereits laufenden Satzpause.
 //   (Code-Audit 11, R22-A1, 19.12.2026: Bis dahin galt nur die Drehung hinter EXIT_CALL.fix selbst als zu spät, und die
 //   andere Stimme musste bis dorthin sprechen. Unter RUETTEL=1 drehte die Route bei Bad Orb 258 m davor – 0,35 s Gong
 //   später war der Wagen bei 244 m –, unter RUETTEL=2 endete das Sprachstudio vor Schlüchtern bei 256 m, die Pause
@@ -2577,6 +2592,12 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
   performance.now = Date.now;
   try {
+    // Während der Satzpause spricht schon niemand mehr. Der Gong wartet trotzdem ihren Rest ab.
+    // Bei Friedrichsdorf (Rüttel 4, Saat 13) waren es noch 188 ms, als die Route bei 270 m drehte.
+    const restpause = (sp) => {
+      const pause = clock.timers.find((q) => q.id === sp.satzPause);
+      return pause ? Math.min(SATZ_PAUSE, Math.max(0, (pause.at - clock.t) / 1000)) : 0;
+    };
     // Mindestens 18 Streams. Späte Änderungen und Ersetzungen zählen wir wie bisher. Die seltene
     // Rücknahme einer noch laufenden Ansage prüfen wir danach in beiden Richtungen eigens.
     for (let seed = 1; seed <= 18 || (seed <= 36 && !(N.spaet && N.ersetzt)); seed++) {
@@ -2643,7 +2664,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
             if (d) N.korrigiert++;
           } else if (w && w.dist < EXIT_CALL.fix) N.spaet++;
           // (frueh null: Der Wagen war an der Gabelung, bevor eine Richtigstellung beginnen konnte)
-          else if (w && (!w.frueh || w.frueh.dist < EXIT_CALL.fix)) N[w.frueh?.wegen ?? (w.andere ? 'besetzt' : 'spaet')]++;
+          else if (w && (!w.frueh || w.frueh.dist < EXIT_CALL.fix)) N[w.frueh?.wegen ?? (w.andere || w.rest ? 'besetzt' : 'spaet')]++;
           else falsch.push(`Saat ${seed}, ${s.title}: OMI zuletzt „${s.text}“ (${s.d.toFixed(0)} m davor), die Route ${e.planned === 'exit' ? 'fährt ab' : 'bleibt'} (gedreht ${w ? w.dist.toFixed(0) + ' m davor' + (w.andere ? ', da sprach ' + w.andere : '') + ', eine Richtigstellung konnte ' + w.frueh.dist.toFixed(0) + ' m davor beginnen' : 'nie'})`);
         }
         return onTrip0(e);
@@ -2651,22 +2672,22 @@ function folgenMitschreiben(game, log, seed, episodes) {
       for (let i = 0; i < 1500 * 30 && !g.over; i++) {
         // wie sich der Plan an der nächsten Gabelung dreht: wann, wo, und ob gerade eine andere Stimme spricht (keine
         // Ansage OMIs dazu); wo der Wagen ist, wenn eine Richtigstellung frühestens beginnen kann (frueh): GONG.omi nach
-        // der Drehung, und spricht eine andere Stimme, SATZ_PAUSE und GONG.omi nach ihrem Satz (ende; der Gong klingt
-        // erst, wenn die Richtigstellung dran ist, speech.js) – je ein Schritt früher, so
-        // genau sieht die Prüfung den Moment der Drehung und des Satzendes
+        // der Drehung und dem Rest der Satzpause. Spricht eine andere Stimme, SATZ_PAUSE und GONG.omi nach
+        // ihrem Satz (ende). Der Gong klingt erst, wenn die Richtigstellung dran ist (speech.js). Je ein Schritt
+        // früher, so genau sieht die Prüfung den Moment der Drehung und des Satzendes.
         const nx0 = trip.nextExit();
         if (nx0) {
           const W = drehungen.get(nx0.fork) || [];
           let w = W.at(-1);
           if (!w || w.plan !== nx0.plan) {
             const cur = sp.current;
-            w = { plan: nx0.plan, dist: nx0.dist, t: g.t, cur, andere: cur && !ansagen.has(cur.opts.wortlaut) ? cur.voiceKey : null, ende: null, frueh: null };
+            w = { plan: nx0.plan, dist: nx0.dist, t: g.t, cur, rest: restpause(sp), andere: cur && !ansagen.has(cur.opts.wortlaut) ? cur.voiceKey : null, ende: null, frueh: null };
             drehungen.set(nx0.fork, [...W, w]);
           }
           if (w.andere && w.ende === null && sp.current !== w.cur) w.ende = g.t;
           if (!w.frueh) {
             const gong = w.t + GONG.omi;
-            const frei = !w.andere ? -Infinity : w.ende === null ? Infinity : w.ende + SATZ_PAUSE + GONG.omi;
+            const frei = !w.andere ? gong + w.rest : w.ende === null ? Infinity : w.ende + SATZ_PAUSE + GONG.omi;
             if (g.t >= Math.max(gong, frei) - S.DT) w.frueh = { dist: nx0.dist, wegen: frei > gong ? 'besetzt' : 'spaet' };
           }
           // hinter EXIT_CALL.fix: kein Satz OMIs zu dieser Gabelung, der nicht mehr stimmt, spricht weiter oder steht noch
@@ -2711,6 +2732,37 @@ function folgenMitschreiben(game, log, seed, episodes) {
         S.step(S.DT);
         tick(S.DT * 1000);
       }
+    }
+    // Richtungswechsel bei 270 m und 40 m/s. Von hier bis zur Grenze bleiben 0,5 s.
+    // 0,19 s Satzpause plus 0,35 s Gong passen nicht hinein, 0,05 s plus Gong schon.
+    for (const ms of [60, 200, 300]) {
+      clock.timers.length = 0;
+      const { game: g, trip, p } = makeStream({ seed: 1 });
+      const sp = new Speech();
+      g.speech = sp;
+      const nx = { fork: {}, name: 'Friedrichsdorf', kind: 'ausfahrt', plan: 'stay', exit: false, dist: 270, road: 'A5' };
+      trip.nextExit = () => nx;
+      g.later = (s, fn) => setTimeout(fn, 1000 * s);
+      g.ui.nomi = (text, t) => ({ text, t });
+      p.speed = 40;
+      g.exitSaid = nx.fork;
+      g.exitSaidPlan = 'exit';
+      sp.say('Dort fahren wir ab.', 'board', { dauer: 1 });
+      tick(1000 + ms);
+      const rest = restpause(sp);
+      const zeit = (nx.dist - EXIT_CALL.fix) / p.speed;
+      const rechtzeitig = rest + GONG.omi <= zeit;
+      g.exitCall();
+      for (let i = 0; i < 21; i++) {
+        nx.dist -= p.speed / 30;
+        g.t += 1 / 30;
+        tick(1000 / 30);
+      }
+      const gesagt = g.exitSaidPlan === 'stay';
+      ok(rechtzeitig === (ms >= 200) && gesagt === rechtzeitig, `Ausfahrt-Ansage: ${ms} ms nach dem Satz, Restpause ${rest} s, rechtzeitig ${rechtzeitig}, berichtigt ${gesagt}`);
+      if (ms === 60) ok(!gesagt && GONG.omi <= zeit, 'Ohne die Restpause würde der Prüfstand bei 60 ms eine unmögliche Berichtigung verlangen');
+      if (ms === 200) ok(gesagt && SATZ_PAUSE + GONG.omi > zeit, 'Mit der vollen Pause würde der Prüfstand bei 200 ms eine mögliche Berichtigung übersehen');
+      sp.stopAll();
     }
     // #541, Rüttel 5. Mit der kurzen Berichtigung kam die Rücknahme in 36 Streams kein einziges Mal
     // mehr vor. Das Studio spricht beim Vorwegweiser noch. Der Satz beginnt nach dem Gong, im

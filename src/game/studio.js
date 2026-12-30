@@ -318,7 +318,7 @@ export class Studio {
         antwort = false;
         if (line) line.t = 0;
       },
-      onEnd: () => { if (antwort) g.oha?.merke('spende'); },
+      onEnd: (ganz = true) => { if (antwort && ganz) g.oha?.merke('spende'); },
     });
     this.last = g.t;
     this.until = g.t + dur + 0.8;

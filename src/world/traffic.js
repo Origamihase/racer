@@ -362,7 +362,7 @@ function neuerWagen(v, kind, truck, lane, s, speed, v0, f, behavior, careless, b
     speed, v0, vZiel: v0, acc: 0, accNeu: 0, len: v.length, w: v.width,
     change: null, decideIn: rand(0.5, 2.5), ruhe: 0, launeAb: 0, megafonBis: 0, pflicht: null, will: null, closed: false, steht: 0, zurueck: 0, vz: 0, platzFuer: null, rueckWunsch: 0,
     f, T: f.T, vor: null, warte: 0, frei: 0, laesst: 0, sturBis: 0,
-    brake: false, brakeT: 0, kurve: false, blink: 0, zeigte: 0, zeigteAb: 0, warn: 0, ende: false, draengt: false,
+    brake: false, brakeT: 0, kurve: false, blink: 0, zeigte: 0, zeigteAb: 0, warn: 0, stauBis: 0, ende: false, draengt: false,
     passed: false, behavior, sirens: behavior === 'polizei', careless, born,
   };
 }
@@ -1000,7 +1000,7 @@ export class Traffic {
       if (!c.change && c.decideIn <= 0 && !c.halt && c.zurueck <= 0) {
         c.decideIn = rand(0.6, 1.6);
         this.decide(R, c);
-        if (this.warntHier(c) && this.naht(R, c)) this.warnt(c, WARN.dauer);
+        if (this.warntHier(c) && this.naht(R, c)) c.stauBis = this.t + WARN.dauer;
       }
       if (c.zurueck > 0 || c.vz > 0) this.zuruecksetzen(R, c, dt);
       if (c.change) this.wechseln(R, c, dt);
@@ -1039,7 +1039,7 @@ export class Traffic {
    * schon einer hinter ihm mit (reihe), ist er nicht der Letzte.
    */
   naht(R, c) {
-    return !!c.vor && c.vor.speed < AUS.kriech && c.acc <= (this.t < c.warn ? 0 : WARN.stau) && !c.change && c.will === null && !this.reihe(R, c, -1);
+    return !!c.vor && c.vor.speed < AUS.kriech && c.acc <= (this.t < c.warn || this.t < c.stauBis ? 0 : WARN.stau) && !c.change && c.will === null && !this.reihe(R, c, -1);
   }
 
   /**
@@ -1052,7 +1052,7 @@ export class Traffic {
   stauende(R) {
     for (const c of R.cars) {
       c.ende = this.warntHier(c) && this.letzter(R, c);
-      if (c.ende) this.warnt(c, WARN.dauer);
+      if (c.ende) c.stauBis = this.t + WARN.dauer;
     }
     if (!R.ours) return;
     const P = this.P;
@@ -1081,6 +1081,8 @@ export class Traffic {
     // Ist hinter dem bisherigen Letzten schon jemand angekommen, kann der Wagen dazwischen
     // noch zur Lücke aufschließen. Das Ende ist auch dann schon weiter hinten.
     for (let h = this.reihe(R, c, -1, lane); h; h = this.reihe(R, h, -1, lane)) {
+      // Wer noch rollen muss und die Richtung anzeigt, kann die Warnung noch nicht übernehmen.
+      if (h !== R.P && h.pflicht !== null && h.speed >= STAND_V) continue;
       if (!c.ende || h.speed < STAND_V || (h.speed < AUS.kriech && h.blink === 2)) return false;
     }
     return true;
@@ -1095,7 +1097,8 @@ export class Traffic {
   /**
    * Der Nächste in derselben Schlange vor (seite 1) oder hinter c (−1) auf Spur lane, auch Mini Adam – sonst null: Sie
    * reißt ab, wo mehr als WARN.nah Meter frei sind (von Stoßstange zu Stoßstange) oder der Nächste mit WARN.fliesst
-   * fährt. Hinter ihm zählt nicht, wer gerade hinauszieht.
+   * fährt. Wer hinauszieht, zählt hinten noch auf keiner Spur. Wer abbricht, kann die Warnung nur auf seiner
+   * aktuellen Spur übernehmen, selbst wenn er noch in die andere hineinragt.
    */
   reihe(R, c, seite, lane = c.lane) {
     let wer = null;
@@ -1103,7 +1106,7 @@ export class Traffic {
     for (let i = -1; i < R.cars.length; i++) {
       const o = i < 0 ? R.P : R.cars[i];
       const d = R.dir * seite * (o.s - c.s);
-      if (d <= 0 || d >= nah || !laneOverlap(o, lane) || (seite < 0 && o.change && !o.change.rueck)) continue;
+      if (d <= 0 || d >= nah || !laneOverlap(o, lane) || (seite < 0 && o.change && (!o.change.rueck || o.lane !== lane))) continue;
       nah = d;
       wer = o;
     }
@@ -2623,12 +2626,15 @@ export class Traffic {
     else if (c.will !== null) b = c.will < c.lane ? -1 : 1;
     else if (c.draengt) b = -1;
     else if (c.weg && this.t < c.platzBis) b = 1;
-    else if (this.t < c.warn || c.rueckWunsch > 0) b = 2;
+    else if (this.t < c.warn || this.t < c.stauBis || c.rueckWunsch > 0) b = 2;
     if (b !== c.zeigte) {
       c.zeigte = b;
       c.zeigteAb = this.t;
     }
     if (c.ende && (ch ? ch.rueck : c.pflicht === null || c.speed < STAND_V)) b = 2;
+    // Wer nach dem Stauende schon die Richtung zeigt, nimmt die alte Stauwarnung danach nicht wieder auf.
+    // Andere Warnungen, etwa bei einer Notbremsung, bleiben unabhängig davon.
+    if (b !== 2) c.stauBis = 0;
     if (b === c.blink) return;
     c.blink = b;
     c.v.setBlink(b);
