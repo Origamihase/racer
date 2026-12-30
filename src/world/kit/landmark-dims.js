@@ -164,7 +164,7 @@ export const LANDMARK_DIMS = {
   "platz-Bad Sassendorf": {"w":28,"d":9,"h":19},
   "platz-Bad Soden-Salmünster": {"w":29,"d":16,"h":15.52},
   "platz-Bad Vilbel": {"w":33,"d":11,"h":19},
-  "platz-Bad Windsheim": {"w":30,"d":11,"h":13.68},
+  "platz-Bad Windsheim": {"w":45.6,"d":18.6,"h":34.4},
   "platz-Baden-Baden": {"w":38,"d":11,"h":16.9},
   "platz-Bamberg": {"w":30,"d":17,"h":27.2},
   "hinten-Bamberg": {"w":32,"d":11.4,"h":29},

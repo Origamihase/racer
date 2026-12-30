@@ -241,6 +241,10 @@ export const BAUWERK_CHAT = {
     'Schwedenspeicher! 2018 Thema der Stadtführung im Stream, mit Durchsagen dazwischen 📢😂', // RGbLlH2SLKc 2:21 bis 2:43, am Alten Hafen
     'Der Kran! Augsburg 2017: „Schöner Kran aber, ne? Hoch.“ „Schön! Schöner Kran!“ 🏗️😂', // hVvaesQ4uh0 0:43:21 bis 0:43:28, der Chat wollte, dass jemand hinaufklettert
   ],
+  'Bad Windsheim': [
+    'Das Rathaus! Schriesheim 2023: „Das sieht echt aus wie ein Rathaus.“ Das hier erst recht 🏛️😂', // Vayg1c8GCdo 17:05 bis 17:08
+    'Die große Uhr! Bamberg 2017, auch am Rathaus: „Schöne Uhr.“ Passt zum Schönen Brunnen 🕙', // CwcATwClfWg 0:48:32
+  ],
   Langen: [
     'Riesige Kirche! Adam 2017 in Danzig: „In Anzahl der Steckdosen, Knöpfe, Bitrate oder was?“ ⛪😂', // dEbgyKT-xbo 3:45:37
     'Rollläden halb zu! Adam 2017, etwas lauter: „dann gehen immer gleich die Rollläden zu“ 🪟😂', // hVvaesQ4uh0 5:27:36

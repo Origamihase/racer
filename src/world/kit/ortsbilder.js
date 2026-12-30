@@ -74,6 +74,7 @@ import { stadtkircheLangen } from './ortsbild-langen.js';
 import { oswaldSeefeld } from './ortsbild-seefeld.js';
 import { domFreising } from './ortsbild-freising.js';
 import { hafenStade } from './ortsbild-stade.js';
+import { rathausWindsheim } from './ortsbild-windsheim.js';
 import { kaiserbadTeplice } from './ortsbild-teplice.js';
 import { marktHilpoltstein } from './ortsbild-hilpoltstein.js';
 import { marktStaufen } from './ortsbild-staufen.js';
@@ -167,7 +168,7 @@ export function ortsbilder() {
   platz('Bad Sassendorf', 'Solewand mit Aussichtsturm', turm('flach', 6, 19, holz), gradierwerk(22, 12));
   platz('Bad Soden-Salmünster', 'Therme und Fachwerk im Kinzigtal', fach(9, 10, gelb), halle(20, 11, glas));
   platz('Bad Vilbel', 'Wasserburg an der Nidda', land(13, 10, stein), bruchstein(tor(9, 19, stein, schiefer)), quader(boegen(2, 11, 6, stein)));
-  platz('Bad Windsheim', 'Fränkischer Museumshof', fach(11, 7, weiss, ton), land(12, 8, gelb), baum('obst', 12));
+  platz('Bad Windsheim', 'Rathaus am Marktplatz', rathausWindsheim);
   platz('Baden-Baden', 'Kurhauskolonnaden', boegen(2, 10, 6, weiss), palais(18, 12, sand, grau), boegen(2, 10, 6, weiss));
   platz('Bamberg', 'St. Martin am Grünen Markt', martinBamberg);
   dahinter('Bamberg', 'Altes Rathaus auf der Regnitzbrücke', boegen(2, 15, 7, stein, palais(14, 11, lachs, ton)), zwiebel(7, 29, sand, schiefer), boegen(1, 10, 6, stein, fach(9, 10, gelb, rot)));
