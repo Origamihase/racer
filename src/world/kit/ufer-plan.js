@@ -92,6 +92,12 @@ export function* planUfer({ river, key, hw, infoOf, rng, touches, kasten, setze,
   // X der Linie, die seitlich lx neben der Straßenmitte läuft, an der Lage D quer zum Fluss
   const xVon = (lx, D) => (lx + D * river.sin) / river.cos;
   const stehen = [...steht];
+  // (wo der Ortsplan am Ufer schon einen Baum hat, wächst daneben kein zweiter: In Hamburg stand einer 25 cm neben dem anderen)
+  const pflanze = (px, y, pu) => {
+    const [name, dreh] = [baum(rnd), rnd() * 6.28];
+    if (steht.some((b) => Math.hypot((b[0] + b[1]) / 2 - px, (b[2] + b[3]) / 2 + pu) < 3)) return;
+    setze(name, px, y, -pu, dreh, { fern: true, tiefe: true });
+  };
   const neben = new Map(); // Baustein → zuletzt verwendete Farbe
   /** Ein Haus mit der Mitte seiner Vorderkante bei X, die Schauseite zum Wasser, tief Meter hinter der Wasserkante. */
   const haus = (name, sg, X, tief, o = {}) => {
@@ -208,11 +214,11 @@ export function* planUfer({ river, key, hw, infoOf, rng, touches, kasten, setze,
     if (f.hinter < 40) for (let x = Math.max(ab, f.von ?? 0); x < ende; x += 16) {
       yield;
       const [px, pu] = riverAt(river, f.dir * x, f.sg * (river.half + UFERWEG));
-      setze(baum(rnd), px, 0.03, -pu, rnd() * 6.28, { fern: true, tiefe: true });
+      pflanze(px, 0.03, pu);
     }
     if (f.bis >= 190 && f.hinter < 40) for (let i = 0; i < 7; i++) {
       const [px, pu] = riverAt(river, f.dir * (ende + 9 + i * 6 + rnd() * 3), f.sg * (river.half + UFERWEG + 3 + rnd() * 22));
-      setze(baum(rnd), px, 0, -pu, rnd() * 6.28, { fern: true, tiefe: true });
+      pflanze(px, 0, pu);
     }
   }
   return haeuser;

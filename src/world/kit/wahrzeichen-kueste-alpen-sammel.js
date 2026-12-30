@@ -1,11 +1,11 @@
-// Stadt-Baukasten, Teil Wahrzeichen: Konstanz (Hafen), Kiel (Fähre), Sylt (Leuchtturm), Wacken (Bühne), Helgoland (Lange Anna), die
+// Stadt-Baukasten, Teil Wahrzeichen: Konstanz (Hafen), Kiel (Fähre), Sylt (Leuchtturm), Wacken (Bühne), die
 // Alpen (Gipfelkreuz) und die Sammelsätze (Kirmes, Zeche, Flughafen; die Burgen auf dem Berg stehen in burgen.js).
 // Aus landmarks.js gelöst; dieselben Regeln wie dort (Kopf von landmarks.js), angemeldet mit landmark()
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
 import { HECKE } from '../../curve.js';
-import { CITY, mix } from './citycore.js';
+import { CITY, PAL, mix } from './citycore.js';
 import { arch } from './town.js';
-import { TAU, ngon, grow, scaleP, loft } from './wahrzeichen-formen.js';
+import { TAU, scaleP, loft } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { alpenberg, gelaende, linien, rausch } from './berge.js';
 import { burgen } from './burgen.js';
@@ -127,6 +127,80 @@ landmark('kielFaehre', { places: ['Kiel'], slot: 'skyline', far: true, title: 'F
     F.cyl(48, 33, zs, 0.25, 0.18, 9, C.steel, { seg: 5 }); // Mast auf der Brücke
   });
   return { w: 136, d: 66.6, h: 28 };
+});
+
+// =============================================================================================================
+// Bodensee: Autofähre vor dem Anleger, sie fährt mit beiden Enden voraus (Fotos in plan/ORTE.md)
+// =============================================================================================================
+const BO = { rumpf: PAL.marine, weiss: mix(PAL.chalk, 0xffffff, 0.4), deck: 0x9aa39f, scheibe: mix(PAL.glassDark, PAL.ink, 0.4), kai: 0xc6bba7, wasser: 0x79b6c4, grund: 0x5f97a1, putz: 0xe6d3a4, holz: 0x7a5a44, dach: 0x6f5647, stahl: PAL.steel };
+
+/** Fähre um x = 0: Autodeck, darüber der Salon, ganz oben an jedem Ende eine Brücke. */
+function autofaehre(b) {
+  const { F, G } = b;
+  const near = !b.lod;
+  const C = BO;
+  const beide = (fn) => { fn(-1); fn(1); };
+  const plan = [[29, 3.4], [24, 6], [-24, 6], [-29, 3.4], [-29, -3.4], [-24, -6], [24, -6], [29, -3.4]];
+  loft(F, [[scaleP(plan, 0.9, 0.86), -0.4], [scaleP(plan, 0.98, 0.98), 1.3], [plan, 2.4]], C.rumpf, { capCol: C.deck });
+  F.box(0, 2.4, 0, 46, 3.3, 11.4, C.weiss, { skip: 'b' });
+  F.frust(0, 5.7, 0, 41, 10.6, 36, 10, 2.7, C.weiss, { skip: 'b' });
+  F.box(0, 5.5, 0, 47.4, 0.24, 11.9, C.weiss, { bottom: true });
+  F.box(0, 8.3, 0, 38.4, 0.22, 10.8, C.weiss, { bottom: true });
+  beide((s) => {
+    // Vorn und hinten: die Klappe steht hoch, dahinter sieht man ins Autodeck
+    b.xf([s * 28.4, 2.3, 0], [0, 0, -s * 0.45], 1, () => F.box(0, 0, 0, 0.35, 2.7, 6.2, C.weiss, { bottom: true }));
+    b.at(s * 23, 0, 0, s * Math.PI / 2, () => G.rect(0, 2.5, 0.03, 7.6, 2.7, C.scheibe));
+    b.at(0, 0, s * 5.7, s > 0 ? 0 : Math.PI, () => { for (let i = 0; i < 7; i++) G.rect((i - 3) * 6.3, 3.3, 0.03, 4.9, 1.4, C.scheibe, { licht: b.brennt(i, 3) }); });
+    b.at(0, 0, s * 5.16, s > 0 ? 0 : Math.PI, () => {
+      for (let i = 0; i < 10; i++) if (i !== 4 && i !== 5) b.xf([(i - 4.5) * 3.5, 6.3, 0.03], [-0.11, 0, 0], 1, () => G.rect(0, 0, 0, 2.7, 1.2, C.scheibe, { licht: b.brennt(i, 6) }));
+      // In der Mitte das rote Wappen mit dem weißen Kreuz
+      F.box(0, 6.2, 0.05, 1.5, 1.6, 0.1, 0xd23b34, { skip: 'k', bottom: true });
+      F.box(0, 6.88, 0.12, 1, 0.26, 0.08, C.weiss, { skip: 'k', bottom: true });
+      F.box(0, 6.5, 0.12, 0.26, 1, 0.08, C.weiss, { skip: 'k', bottom: true });
+    });
+    // Die Brücke: Fenster rundum unter einem flachen Dach, darauf der Mast
+    F.frust(s * 13.6, 8.5, 0, 7.4, 8.6, 5.8, 7.6, 2.7, C.weiss, { skip: 'b' });
+    F.box(s * 13.6, 9.6, 0, 6.76, 1.1, 8.24, C.scheibe, { skip: 'tb' });
+    F.box(s * 13.6, 11.2, 0, 7, 0.26, 8.6, C.weiss, { bottom: true });
+    F.rod([s * 13.6, 11.4, 0], [s * 13, 16.4, 0], 0.16, C.stahl, { seg: 5 });
+    F.box(s * 13.2, 14.4, 0, 0.14, 0.14, 3.2, C.stahl, { bottom: true });
+    if (near) F.box(s * 13.4 + s * 0.3, 13.2, 0, 0.3, 0.24, 1.9, C.weiss, { bottom: true });
+    // Geländer am Sonnendeck
+    for (const h of near ? [9.0, 9.45] : [9.45]) F.box(0, h, s * 5.1, 19.4, 0.07, 0.07, C.stahl, { bottom: true });
+    if (near) for (let i = 0; i < 11; i++) F.box((i - 5) * 1.92, 8.5, s * 5.1, 0.07, 1, 0.07, C.stahl, { skip: 'b' });
+  });
+  F.box(0, 10.5, 0, 13, 0.16, 7, 0xd9e2e4, { bottom: true });
+  for (const x of [-6, 6]) beide((s) => F.cyl(x, 8.5, s * 3.2, 0.08, 0.08, 2, C.stahl, { seg: 5 }));
+}
+
+landmark('bodenseeFaehre', { places: ['Romanshorn', 'Friedrichshafen'], slot: 'skyline', far: true, title: 'Bodenseefähre' }, (b) => {
+  const { F, W } = b;
+  const near = !b.lod;
+  const C = BO;
+  // Kai mit dem langen Schuppen, davor das Wasser zwischen niedrigen Ufermauern
+  F.box(0, 0, -5, 104, 1.2, 10, C.kai, { g: [0.9, 1.02] });
+  F.box(0, -1.2, -34, 104.4, 1.2, 48.4, C.grund);
+  W.poolRect(0, 0.1, -34, 104, 48, C.wasser, { rings: 0.05 });
+  for (const s of [-1, 1]) F.box(s * 52.4, 0, -34, 0.8, 0.6, 48, C.kai, { skip: 'b' });
+  F.box(0, 0, -58.4, 105.6, 0.6, 0.8, C.kai, { skip: 'b' });
+  F.box(-30, 1.2, -5.2, 36, 3.8, 6.8, C.putz, { skip: 'b' });
+  b.gable(-30, 4.95, -5.2, 36, 6.8, 2.6, C.dach, { oe: 1.1, og: 0.8, giebel: C.putz });
+  b.at(-30, 0, -1.8, 0, () => {
+    for (let i = 0; i <= 12; i++) F.box((i - 6) * 2.96, 1.2, 0.06, 0.26, 3.8, 0.14, C.holz, { skip: 'kbt' });
+    for (const y of [1.3, 3.2, 4.7]) F.box(0, y, 0.05, 35.8, 0.2, 0.12, C.holz, { bottom: true });
+    for (let i = 0; i < 12; i++) if (i % 3 !== 1) b.win((i - 5.5) * 2.96, 3.5, 1.9, 1, { frame: C.holz, cross: 2, sill: false });
+    for (const i of [1, 4, 7, 10]) F.rect((i - 5.5) * 2.96, 1.25, 0.05, 2.5, 3.3, C.holz);
+  });
+  // Rechts der Anleger: zwei Türme, dazwischen die Brücke hinab aufs Schiff
+  for (const s of [-1, 1]) {
+    F.box(38 + s * 3.4, 0, -11.4, 0.9, 7, 0.9, C.stahl, { skip: 'b' });
+    F.cyl(38 + s * 5.4, -0.4, -16, 0.4, 0.4, 3.6, C.holz, { seg: 7 });
+    if (near) F.rod([38 + s * 3.4, 6.8, -11.4], [38 + s * 2.8, 1.1, -17.6], 0.06, C.stahl, { seg: 4 });
+  }
+  F.box(38, 7, -11.4, 8, 0.7, 1.1, C.stahl, { bottom: true });
+  b.xf([38, 1.05, -10], [-0.06, 0, 0], 1, () => F.box(0, -0.1, -4, 5.8, 0.3, 8, C.stahl, { bottom: true }));
+  b.at(4, 0.1, -32, 0, () => autofaehre(b));
+  return { w: 105.6, d: 58.8, h: 17 };
 });
 
 // =============================================================================================================
@@ -264,49 +338,6 @@ landmark('wackenBuehne', { places: ['Wacken'], slot: 'skyline', far: true, title
     b.gable(x, 2.6, z, 10, 8, 2.4, C.tent, { axis: 'x', oe: 0.2, og: 0.2, ridge: false });
   }
   return { w: 110, d: 72, h: 26.8 };
-});
-
-// =============================================================================================================
-// Helgoland: Lange Anna – roter Felsturm vor dem Klippenrand, Brandung, die Nordsee ringsum
-// =============================================================================================================
-const HE = { rock: 0xb4583f, rock2: 0xc86a4c, rockDark: 0x8f4433, grass: 0x8fb46a, sea: 0x5fa8c8, foam: 0xf3f6f7, bird: 0xf6f4ee };
-
-landmark('langeAnna', { places: ['Helgoland'], slot: 'skyline', far: true, title: 'Lange Anna' }, (b) => {
-  const { F, G, W } = b;
-  const near = !b.lod;
-  const C = HE;
-  W.poolRect(0, 0.1, -50, 130, 100, C.sea, { rings: 0.05 });
-  F.box(0, -1.2, -50, 130.4, 1.2, 100.4, 0x4f8fae);
-  // Klippe rechts: Schichten nach oben schmaler, grüne Hochfläche
-  const cliff = [[2, -30], [60, -26], [64, -96], [10, -98], [-6, -72], [-4, -44]];
-  // jede Kante bekommt zwei Zwischenpunkte, quer versetzt; jede Schicht anders (Abbrüche, Rinnen)
-  const jag = (pts, amp, seed) => pts.flatMap((p, i) => {
-    const q = pts[(i + 1) % pts.length];
-    const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
-    const nx = (q[1] - p[1]) / l;
-    const nz = -(q[0] - p[0]) / l;
-    const out = [p];
-    for (const t of [0.34, 0.68]) {
-      const o = amp * Math.sin(seed + i * 2.7 + t * 9.1);
-      out.push([p[0] + (q[0] - p[0]) * t + nx * o, p[1] + (q[1] - p[1]) * t + nz * o]);
-    }
-    return out;
-  });
-  const lay = (k) => jag(cliff.map(([x, z]) => [x + (x < 20 ? k * 0.6 : -k * 0.2), z]), 2.2, k * 0.8);
-  loft(F, [[lay(0), 0], [lay(2), 12], [lay(3), 24], [lay(5), 38], [lay(6), 46]], [C.rockDark, C.rock, C.rock2, C.rock], { g: [0.8, 1.04], capCol: C.grass });
-  if (near) for (const y of [12, 24, 38]) loft(F, [[grow(lay(y / 8), 0.3), y - 0.4], [grow(lay(y / 8), 0.3), y]], C.rock2, { top: false });
-  // Lange Anna: freistehender Felsturm, unten breiter, oben gekappt, mit grüner Kappe
-  const sx = -26;
-  const sz = -46;
-  const stack = (k, rx, rz) => ngon(9, 1, 0.4, 0, 0, 0, 0).map(([x, z], i) => [sx + x * rx * k * (1 + 0.1 * Math.sin(i * 2.3 + rx)), sz + z * rz * k * (1 + 0.1 * Math.cos(i * 1.9 + rz))]);
-  loft(F, [[stack(1, 9, 7), 0], [stack(1, 8, 6.4), 14], [stack(1, 7, 5.6), 30], [stack(1, 6.2, 4.6), 42], [stack(1, 5.4, 4.0), 47]], [C.rockDark, C.rock, C.rock2, C.rock], { g: [0.8, 1.06], capCol: C.grass });
-  // Brandung um den Fuß von Turm und Klippe
-  W.pool(sx, 0.18, sz, 11, C.foam, { r0: 8.5, rings: 0.4, seg: near ? 20 : 10 });
-  if (near) for (let i = 0; i < 14; i++) {
-    const a = i * 2.4;
-    G.disc(sx + Math.cos(a) * (6 + (i % 3)), 20 + (i * 7) % 24, sz + 5.6 + 0.2 * (i % 2), 0.35, C.bird, { seg: 6 });
-  }
-  return { w: 130, d: 100, h: 47 };
 });
 
 // =============================================================================================================

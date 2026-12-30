@@ -369,7 +369,9 @@ export class UI {
     const K = tafelMasse(W, window.innerHeight, narrow);
     for (const p of ['ecke', 'streifen']) this.hud.classList.toggle('tafel-' + p, K.platz === p);
     for (const [k, v] of Object.entries({ x: K.left, y: K.top, b: K.width, h: K.height, rechts: W - K.left, unten: window.innerHeight - K.top })) this.root.style.setProperty('--kg-' + k, v + 'px');
-    this.naviMax = Math.min(760, mid);
+    // Auf kleinen Handys quer steht die Zeile zwischen den Feldern. Maßgeblich für
+    // den Umbruch vor dem Gebot ist dann die Breite, die ihr dort tatsächlich bleibt.
+    this.naviMax = Math.min(760, narrow ? this.topStrip.offsetWidth || mid : mid);
     this.fitStrips(true);
   }
 

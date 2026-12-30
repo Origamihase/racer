@@ -1075,7 +1075,22 @@ landmark('containerCrane', { places: ['Hamburg', 'Bremen', 'Kiel'], slot: 'open'
   // Kaiplatte unter beiden Schienen: wo sie ohne Hafen steht (am Rand eines Orts), steht sie nicht auf der Wiese.
   // overhang: bis zur Platte hängt das Heck nur in der Luft – dort beginnt ihr Grundriss (kit/layout.js footprint)
   const slab = { z: -37, d: 40 };
-  b.F.box(0, 0, slab.z, 36, 0.06, slab.d, 0xa8a49c, { skip: 'b' });
+  const { F, W } = b;
+  F.box(0, 0, slab.z, 36, 0.06, slab.d, 0xa8a49c, { skip: 'b' });
+  // Dahinter das Hafenbecken, so weit der Ausleger reicht: ringsum die Kaimauer, vorn mit Fendern
+  const [z0, z1] = [slab.z - slab.d / 2, -121.4];
+  const mitte = (z0 + z1) / 2;
+  F.box(0, 0, mitte, 35, 0.12, z0 - z1 - 1, 0x4f7f8d, { skip: 'bfklr' });
+  W.poolRect(0, 0.32, mitte, 34.6, z0 - z1 - 1.6, WATER, { rings: 0.05 });
+  for (const z of [z0 - 0.5, z1 + 0.5]) F.box(0, 0, z, 36, 0.66, 1, QUAY, { skip: 'b' });
+  for (const s of [-1, 1]) F.box(s * 17.6, 0, mitte, 0.8, 0.66, z0 - z1 - 2, QUAY, { skip: 'bfk' });
+  if (!b.lod) for (let i = 0; i < 6; i++) F.cyl((i - 2.5) * 6, 0.66, z0 - 0.5, 0.22, 0.3, 0.5, PAL.darkMetal, { seg: 7 });
+  // Am Kai liegt ein Leichter mit Ladung
+  const kahn = [[-14.6, -3.6], [13.2, -3.6], [15.4, 0], [13.2, 3.6], [-14.6, 3.6]].map(([x, z]) => [x, z + z0 - 6.4]);
+  loft(F, [[kahn, 0.14], [kahn, 1.9]], [0x3f4a5c], { smooth: 0.5, capCol: 0x8d5b4a });
+  b.at(0, 1.92, 0, 0, () => containers(b, -1.6, z0 - 6.4, 2, 2, 2, 6));
+  // Zwischen den Schienen warten Container
+  b.at(0, 0.06, 0, 0, () => { containers(b, 0, -33, 1, 3, 3, 4); containers(b, 0, -44, 1, 2, 2, 9); });
   return { ...crane(b), overhang: -slab.z - slab.d / 2 };
 });
 landmark('containerStack', { places: [], slot: 'open', title: 'Containerstapel' }, (b) => {

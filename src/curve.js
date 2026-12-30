@@ -1334,7 +1334,8 @@ if ( uLampe > 0.0 ) {
 			cwDreh /= max( length( cwDreh ), 1e-20 );
 			vec2 cwG = vec2( dot( cwDreh, cwNorm.xz ), cwDreh.x * cwNorm.z - cwDreh.y * cwNorm.x );
 			cwG *= cwG;
-			cwG /= max( cwG.x + cwG.y, 1e-6 );
+			// (eine waagrechte Untersicht schaut in keine der beiden Richtungen, dort entschied die Rundung für jeden Bildpunkt anders)
+			cwG = dot( cwFlaeche.xz, cwFlaeche.xz ) > 1e-3 * cwFlaeche.y * cwFlaeche.y ? cwG / max( cwG.x + cwG.y, 1e-6 ) : vec2( 0.5 );
 			// (Abstand zum nächsten Strahler und zu dem daneben, auf einer Wand längs z und auf einer längs x)
 			vec2 cwNah = ${f3(STRAHLER.abstand)} * abs( fract( vCwOrt.zx * ${f3(1 / KORN / STRAHLER.abstand)} ) - 0.5 );
 			vec2 cwFern = ${f3(STRAHLER.abstand)} - cwNah;

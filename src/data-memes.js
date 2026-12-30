@@ -121,7 +121,7 @@ export const MEME_CHAT = [
   '[hamburg] In Hamburg gab es die Scambetrugstüten, auf der Polaris 🛍️',
   // Fischbrötchen (Innsbruck 2019: drei für 18 €, der Chat triezte ihn mit dem Wucher; Ortsspende Bremen 2019;
   // Laboe 2022: 2,20 €, Stand geschlossen)
-  '[ort] Was kostet hier ein Fischbrötchen? Hoffentlich keine 6 € wie in Innsbruck 🐟💸',
+  '[ort nichtinnsbruck] Was kostet hier ein Fischbrötchen? Hoffentlich keine 6 € wie in Innsbruck 🐟💸',
   '[innsbruck] Drei Fischbrötchen für 18 €. Ich sag nur: WUCHER 🐟💸',
   '[innsbruck] Innsbruck! Bitte vorher nach dem Fischbrötchen-Preis fragen 😂',
   '[bremen] Die Ortsspende »Überteuertes Fischbrötchen in Bremen« ist noch offen 🐟',

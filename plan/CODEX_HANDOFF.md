@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Durchsagen auf kleinen Handys und Fensterbänder · Lauf 67
+
+[Vorher und nachher mit allen Durchsagen](https://github.com/Origamihase/racer/tree/f918de3cb80ca400dd2c3b4bd05f8130386e9f63/durchsagen) · [#541](https://github.com/Origamihase/racer/issues/541) · [#675](https://github.com/Origamihase/racer/issues/675)
+
+- Bei 568 × 320 verdeckten Pause, Megafon und Wischer das Navi. Auf kleinen Handys quer steht es zwischen den Feldern. `UI.layout` misst den Platz für Ziel und Gebot am sichtbaren Streifen. Wenn eine lange Durchsage mehr Platz braucht, weichen zuerst Mikrofon und Überschrift. Die Pfeile und Pedale bleiben erreichbar.
+- Die Browser-Probe misst in der Touch-Fahrt bei 568 × 320 und 562 × 561 alle Durchsagen. Bei der zusätzlichen Messung in Chromium und WebKit passten jeweils 1.479 Texte in zwei Schriften und 18 Formaten. Die getrennten Befunde zu Sprachstudio und BrunnenTV [stehen bei #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8232871877).
+- `fassaden` verfolgt beim Bauen, ob eine Scheibe zu `glasband` gehört. Bei einem Band müssen mindestens 21 von 61 Sichtstrahlen das Glas erreichen. Ein schmaler Spalt genau in der Mitte konnte bisher eine sonst verdeckte Front bestehen lassen. Einzelfenster behalten die Probe in der Mitte. An einer sechs Meter breiten Scheibe scheitern ein zwei Zentimeter breiter Spalt und 20 freie Punkte. 21 freie Punkte reichen.
+
 ## Schräge Fahrzeuge im Stau und Anfahrt der Polizei · Lauf 66
 
 [Staufahrten und Vergleich der Karosserien](https://github.com/Origamihase/racer/issues/541#issuecomment-8229511124)

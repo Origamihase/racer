@@ -152,7 +152,6 @@ export const MARKT_CHAT = {
   ],
   'Rüdesheim': [
     'Millionenquiz Rüdesheim 2022: „Adam, du kannst ruhig 200 € ausgeben.“ Danke, Chat 💸😂', // KFcfbK3_UnU 15:30
-    'Rüdesheim 2022, der Zug ist nur für Kinder. Adam: „Aber ich bin nicht so groß“ 🚂😂', // KFcfbK3_UnU 3:02
   ],
   Lissabon: [
     'Mittwoch Lissabon, Donnerstag Leipzig, Freitag Köln: Adams Woche vor Weihnachten 2022 🧳🎄', // Wiki 21., 22. und 23.12.2022

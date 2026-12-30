@@ -44,7 +44,7 @@ export const STECKBRIEFE = {
   // --- Italien, Vatikan, Malta ----------------------------------------------------------------------------------------
   Caorle: { l: 'IT', s: 'med', f: 'bunt pastell', d: 'moench', b: 'kiefer', la: 'alt', p: 'granit', x: 'kueste', t: 'Fischerstädtchen an der Adria mit bunten Häusern wie in Burano' },
   'Comunità montana della Valtellina di Sondrio': { l: 'IT', s: 'alpine laube', f: 'stein creme', d: 'grau', b: 'obst', la: 'alt', p: 'kopf', t: 'Veltlin: Steinhäuser mit Steinplattendächern zwischen Weinterrassen' },
-  'Corte Belluno': { l: 'IT', s: 'laube alpine', f: 'creme ocker rose', d: 'ziegel', b: 'linde', la: 'alt', p: 'kopf', t: 'Belluno in den Dolomiten: venezianische Laubengänge und Palazzi' },
+  'Corte Belluno': { l: 'IT', s: 'alpine', f: 'creme weiss ocker', d: 'grau braun', b: 'kiefer', la: 'alt', p: 'granit', t: 'Cortina d’Ampezzo in den Dolomiten: breite Häuser mit Holzbalkonen am Corso Italia' },
   Mailand: { l: 'IT', s: 'haussmann laube', f: 'ocker creme gelb', d: 'moench', b: 'platane', la: 'gas', p: 'granit', fa: 'rot weiss', x: 'tram', c: 0.85, t: 'Dom, Galleria und ockerfarbene Mietshäuser, orange Straßenbahnen' },
   'Mazara del Vallo': { l: 'IT', s: 'med levante', f: 'kalkstein weiss', d: 'moench', b: 'palme', la: 'alt', p: 'sand', x: 'kueste', t: 'Sizilianischer Fischerhafen mit arabischer Kasbah' },
   Palermo: { l: 'IT', s: 'med barock', f: 'kalkstein ocker rose', d: 'moench', b: 'palme', la: 'gas', p: 'granit', fa: 'gelb rot', x: 'kueste', t: 'Arabisch-normannische Kuppeln, Barock und Märkte unter Palmen' },

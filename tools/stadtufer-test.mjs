@@ -102,6 +102,10 @@ for (const [key, tafel] of Object.entries(UFER)) {
     const [X, D] = [(x0 + x1) / 2, (d0 + d1) / 2];
     return { cx: r.x + X * r.cos - D * r.sin, cz: -(r.u + X * r.sin + D * r.cos), hw: (x1 - x0) / 2, hd: (d1 - d0) / 2, ang: r.ang };
   };
+  // Bis zum 30.12.2026 wuchsen in Köln und Hamburg am fernen Ufer Bäume ineinander.
+  const baeume = plan.items.filter((it) => info(it).kind === 'tree');
+  ok(baeume.length > 60, `${was}: nur ${baeume.length} Bäume`);
+  baeume.forEach((a, i) => { for (const c of baeume.slice(0, i)) ok(Math.hypot(a.x - c.x, a.z - c.z) >= 2, `${was}: Bei ${f1(a.x)}, ${f1(-a.z)} stehen zwei Bäume ineinander`); });
   const haeuser = plan.items.filter((it) => it.ufer).map(lage);
   const fest = plan.items.filter((it) => FEST.has(info(it).kind) && !it.ufer);
   ok(haeuser.length >= 45, `${was}: nur ${haeuser.length} Häuser am Ufer`);

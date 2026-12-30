@@ -16,7 +16,8 @@
 //      die Farbe ihrer Plane, auch im Linksverkehr.
 //   6. Ausland (#603, „ja, bitte“, der Eigentümer, 28.12.2026): Jeder Text hat seine Übersetzung in zehn Sprachen und steht in 3.
 //      auch damit lesbar in seinem Feld. Neue Wagen tragen die Sprache des Lands, fahrende behalten ihre, auch wenn zwei fremde
-//      Sprachen aufeinander folgen. Was nur auf Deutsch ein Witz ist, fährt dort nicht mit.
+//      Sprachen aufeinander folgen. Was nur auf Deutsch ein Witz ist, fährt dort nicht mit, und wo man links fährt, steht auf
+//      keinem Wagen „Rechts fahren ist Ehrensache“.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { bildpruefer, messleinwand, rgb, schriftpruefer, ueber } from './lib/messleinwand.mjs';
@@ -55,7 +56,8 @@ const { SPEDITIONEN, HECKZEILEN, TRANSPORTER, WOHNMOBILE, AUFKLEBER, KENNZEICHEN
 const { FELDER, folie, folien, FREMDE_WAGEN, fremdeFolien, HECK_PX, PLANE_PX, PLANEN_ARTEN, zeichneHeck, zeichnePlane } = await import('../src/models/aufschriften.js');
 const { PIKTOGRAMME } = await import('../src/models/piktogramme.js');
 const { schriftSpiegeln, schriftZahl } = await import('../src/schrift.js');
-const { inSprache, uebersetzt, WOERTER } = await import('../src/aufschriften/sprachen.js');
+const { inSprache, spracheVon, uebersetzt, WOERTER } = await import('../src/aufschriften/sprachen.js');
+const { LINKS, seitenTausch } = await import('../src/map/linksverkehr.js');
 const { FAHRZEUGE } = await import('../src/aufschriften/fahrzeuge.js');
 const SPRACHEN = ['en', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'da', 'sv', 'no'];
 const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
@@ -346,6 +348,12 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
   for (const t of texte) for (const l of SPRACHEN) ok(WOERTER[t]?.[l]?.trim(), `„${t}“ fehlt auf ${l} (src/aufschriften/fahrzeuge.js)`);
   for (const t of Object.keys(FAHRZEUGE)) ok(texte.includes(t), `„${t}“ steht auf keinem Fahrzeug mehr (src/aufschriften/fahrzeuge.js)`);
   ok(deutsch.filter((f) => f.nurDeutsch).length < 5, 'zu viele Aufschriften fahren im Ausland nicht mit');
+  // Welche Seite die richtige ist, hängt vom Land ab. (Audit 11, R80-A7, 30.12.2026: In England stand „Keeping right is a matter
+  // of honour“ auf den Lkw und „The driver sits front left“ auf den Pkw.)
+  for (const cc of LINKS) ok(spracheVon({ cc, key: '' }) === 'en', `${cc} fährt links und ist nicht englisch beschildert: Dann genügt nurRechts nicht (src/models/vehicles.js)`);
+  const nenntSeite = (f) => [f.n, f.s, f.t].some((t) => t && seitenTausch(t) !== t && /\b(left|right)\b/i.test(uebersetzt(t, 'en')));
+  for (const f of deutsch) ok(!!f.nurRechts === nenntSeite(f), `„${f.n ?? f.t}“: nurRechts gehört genau an die Aufschriften, die im Linksverkehr nicht stimmen`);
+  const falscheSeite = deutsch.filter((f) => f.nurRechts);
   const blaetter = fremdeFolien();
   for (const b of [blaetter.neu(), blaetter.neu()]) ok(b.stoff.stoff.size === TRANSPORTER.length + WOHNMOBILE.length + AUFKLEBER.length, `${b.stoff.stoff.size} Materialien auf einem fremden Blatt`);
   blaetter.alle.pop();
@@ -393,6 +401,11 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
       ok(!alleWagen.some((v) => deutsch.some((f) => f.nurDeutsch && f.n && v.company === f.n)), `${lang}: Ein Witz, den es nur auf Deutsch gibt, ist unterwegs`);
       const kleber = wagen.filter((v) => v.beklebt).map((v) => v.kleber.material);
       ok(!deutsch.some((f) => f.nurDeutsch && f.t && kleber.includes(folie('a', f.t, v0(lang)))), `${lang}: Ein deutscher Aufkleber klebt auf einem Pkw`);
+      if (lang === 'en') ok(!falscheSeite.some((f) => AUFKLEBER.includes(f) && kleber.includes(folie('a', f.t, v0(lang)))), 'en: Ein Aufkleber nennt die falsche Seite');
+      if (lang !== 'en' || i % 10) continue;
+      for (let k = 0; k < 14; k++) planenZeichnen(true);
+      const hinten = lkw.map((v) => v.trailer.material[2].map.image.texte.map((t) => t.text).join(' '));
+      ok(!hinten.some((t) => /\b(left|right)\b/i.test(t)), `en: Hinten auf einem Lkw steht „${hinten.find((t) => /\b(left|right)\b/i.test(t))}“`);
     }
     for (let i = 0; i < 14; i++) planenZeichnen(true);
     for (const v of lkw) ok(planeIn(v, lang), `${lang}: Auf der Plane von „${v.company}“ steht der Spruch nicht in dieser Sprache`);

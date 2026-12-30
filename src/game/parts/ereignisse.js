@@ -22,7 +22,7 @@ import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
 import { MARKT_ORTE, MARKT_CHAT_ALLE, marktChat, marktzeit } from '../../data-weihnachtsmarkt.js';
 import { BAUWERK_CHAT } from '../../data-bauwerke-chat.js';
-import { untag } from './stream.js';
+import { fundstueckHier, untag } from './stream.js';
 import { SYNC_CODE } from '../synccode.js';
 import { estimateSpeech, FOLGE_HALTEN } from '../../speech.js';
 import { PACE } from '../economy.js';
@@ -95,6 +95,8 @@ function bauwerkHier(g) {
 }
 /** Ist der Ort key das Navi-Ziel, oder fährt der Wagen gerade durch ihn? (die Orts-Stichworte der Memes) */
 const hier = (g, key) => (!!g.navi.target && placeKey(g.navi.target.place) === key) || placeKey(townHere(g)) === key;
+/** … und das Gegenteil, für Sätze, die von einem Ort reden wie von weit weg oder „hier“ mit ihm vergleichen. */
+const woanders = (key) => (g) => !hier(g, key);
 /** Liegt das Navi-Ziel im Land cc, oder fährt der Wagen gerade dort? */
 function imLand(g, cc) {
   const t = g.navi.target;
@@ -397,6 +399,16 @@ export const FACTS = {
   leipzig: (g) => hier(g, 'Leipzig'),
   berlin: (g) => hier(g, 'Berlin'),
   hannover: (g) => hier(g, 'Hannover'),
+  // nicht…: weder in diesem Ort noch auf dem Weg dorthin. (Code-Audit 11 R80-A10, 30.12.2026: Beim Funkloch in Gifhorn sagte OMI „In
+  // Gifhorn wollte ein Hausmeister alle Frequenzen löschen. Hier war er nicht.“, und in Innsbruck hoffte der Chat auf „keine
+  // 6 € wie in Innsbruck“)
+  nichtbocholt: woanders('Bocholt'),
+  nichtbraunschweig: woanders('Braunschweig'),
+  nichtgifhorn: woanders('Gifhorn'),
+  nichtinnsbruck: woanders('Innsbruck'),
+  nichtmuenster: woanders('Münster'),
+  nichtnuernberg: woanders('Nürnberg'),
+  nichtsanfrancisco: woanders('San Francisco'),
   polen: (g) => imLand(g, 'PL'),
   frankreich: (g) => imLand(g, 'FR'),
   // europa: der Wagen fährt in Europa. (Über vier Wohnmobile schrieb der Chat auch in Japan und Südafrika „Die fahren
@@ -477,7 +489,10 @@ export const FACTS = {
  * individuelle Nachrichten im Chat … bekommen.“ Mit den Werten von vorher – share 0.45, drin [9, 16], ziel [45, 90],
  * zielAnteil 0.5 – kam davon an einem Ziel nur gut die Hälfte, gemessen in vier Streams zu 40 Minuten.)
  * Was eine Durchsage über den Ort erzählt, erzählt der Chat danach nicht noch einmal – und echo Sekunden, bevor die
- * nächste gekauft wird, auch nicht vorweg (Durchsagen.erzaehlt).
+ * nächste gekauft wird, auch nicht vorweg (Durchsagen.erzaehlt). Ebenso die Geschichte des Fundstücks am Straßenrand
+ * (fundstueckHier): Zwei gemeinsame Wörter, und die Zeile bleibt in diesem Ort weg; eins, und sie kommt nach allen anderen.
+ * (Code-Audit 11 R80-A12, 30.12.2026: „Ich sehe aus wie so eine Schildkröte“ stand in Volente zweimal in einer Minute im
+ * Chat. Eins genügt hier nicht: In Binz handelt alles von Prora, dort bliebe der Chat stumm)
  */
 export const ORTSGEDAECHTNIS = { share: 0.6, drin: [8, 14], ziel: [28, 55], zielAnteil: 0.6, echo: 20 };
 // Radarwarner (Shop): so viele Meter vor dem Tempo-120-Schild eines Blitzers schlägt er an (ahead); erst piept das
@@ -536,7 +551,14 @@ export class EreignissePart {
       if (!drin && n >= Math.ceil(zeilen.length * O.zielAnteil)) continue;
       this.ortCtx = { drin, key };
       const bald = this.T.durchsage < O.echo;
-      const frei = zeilen.filter((l) => !this.ortUsed.has(l) && this.fits(l) && !this.ds.erzaehlt(key, kern(untag(l), key), bald));
+      const fund = kern((drin && fundstueckHier(this)?.satz) || '', key);
+      const topf = [[], []]; // ohne ein Wort aus dem Satz zum Fundstück, mit einem
+      for (const l of zeilen) {
+        if (this.ortUsed.has(l) || !this.fits(l)) continue;
+        const worum = kern(untag(l), key);
+        if (!this.ds.erzaehlt(key, worum, bald)) topf[[...worum].filter((w) => fund.has(w)).length]?.push(l);
+      }
+      const frei = topf[0].length ? topf[0] : topf[1];
       this.ortCtx = null;
       if (!frei.length) continue;
       const line = frei[Math.floor(this.chatRnd() * frei.length)];
@@ -1111,7 +1133,8 @@ export class EreignissePart {
         // geschrieben.“)
         this.burst(() => 'F', 4, 1.2);
         this.burst(CHAT.funkloch, 2, 1.6);
-        const omi = BOARD.funkloch[this.funklochN++ % BOARD.funkloch.length];
+        const saetze = BOARD.funkloch.filter((l) => this.fits(l)).map(untag);
+        const omi = saetze[this.funklochN++ % saetze.length];
         // (Code-Audit 11 R69-A12, 23.12.2026: Hinter einem langen Satz kam er bis zu acht Sekunden, nachdem das Bild
         // wieder da war)
         const bis = this.t + this.funkloch + FUNKLOCH.nach;

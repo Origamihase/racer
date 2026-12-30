@@ -6,6 +6,7 @@
 // Kirchen und Denkmäler erscheinen neutral und respektvoll als Architektur; keine Marken, keine Logos.
 // landmarks.js reicht seine Werkzeuge herein (registerHeimat), damit alle Dateien dieselben Bausteine teilen.
 import { registerNeuschwanstein } from './neuschwanstein.js';
+import { registerSchwebebahn } from './schwebebahn.js';
 import { mix } from './citycore.js';
 import { arch, onion, dome } from './town.js';
 
@@ -1281,65 +1282,7 @@ export function registerHeimat(T) {
 
   registerNeuschwanstein(T);
 
-  // ===========================================================================================================
-  // Wuppertal: Schwebebahn über der Wupper
-  // ===========================================================================================================
-  // Die Hängebahn auf ihrem Stahlgerüst: grüngraue Stützen wie umgedrehte Trapeze stehen schräg über dem Fluss, oben
-  // der Fahrbalken, darunter hängt ein Wagen. Der Fluss läuft hier quer durchs Bild (die Bahn folgt ihm).
-  const WU = { steel: 0x5f7f77, steelDark: 0x4a645d, water: 0x7cb6c8, bank: 0xb3a892, wall: 0xc8bba4, car: 0x2f6fb6, carLight: 0xe8eef3, window: 0x3c4652, lawn: 0x8fbf6a, roof: 0x6d7378 };
-
-  landmark('schwebebahn', { places: ['Wuppertal'], slot: 'skyline', title: 'Schwebebahn' }, (b) => {
-    const { F, G, W } = b;
-    const near = !b.lod;
-    const C = WU;
-    const L = 150; // Länge des gezeigten Stücks
-    const zr = -22; // Flussmitte
-    const half = 9;
-    // Ufer: erhöhte Rasenstreifen mit Mauerkante, dazwischen das Wasser (das Gelände ist flach, der Fluss liegt obenauf)
-    W.poolRect(0, 0.06, zr, L + 4, 2 * half, C.water, { rings: 0.15 });
-    for (const s of [-1, 1]) {
-      F.box(0, 0, zr + s * (half + 6.3), L + 4, 1.1, 11.4, C.lawn, { skip: 'b' });
-      F.box(0, 0, zr + s * (half + 0.3), L + 4, 1.25, 0.6, C.wall, { skip: 'b' });
-    }
-    const yT = 12; // Unterkante des Fahrbalkens
-    const n = near ? 6 : 4;
-    for (let i = 0; i <= n; i++) {
-      const x = -L / 2 + (i * L) / n;
-      // Stütze: zwei schräge Beine auf beiden Ufern, oben ein Querriegel; leicht schräg wie die echten
-      for (const s of [-1, 1]) {
-        F.rod([x - 1.6, 0, zr + s * (half + 1.5)], [x - 1.2, yT + 1.2, zr + s * 2.2], 0.32, C.steel, { seg: 4 });
-        F.rod([x + 1.6, 0, zr + s * (half + 1.5)], [x + 1.2, yT + 1.2, zr + s * 2.2], 0.32, C.steel, { seg: 4 });
-        if (near) F.rod([x - 1.5, 2, zr + s * (half + 1.2)], [x + 1.4, yT, zr + s * 2.4], 0.14, C.steelDark, { seg: 3 });
-      }
-      F.box(x, yT + 1.0, zr, 3.2, 0.7, 5, C.steelDark);
-    }
-    // Fahrbalken: Fachwerkträger zwischen den Stützen
-    for (const s of [-1, 1]) {
-      F.box(0, yT + 1.7, zr + s * 1.1, L + 2, 0.4, 0.4, C.steel);
-      F.box(0, yT - 0.6, zr + s * 0.9, L + 2, 0.4, 0.4, C.steel);
-      if (near) for (let x = -L / 2; x < L / 2; x += 3) F.rod([x, yT - 0.4, zr + s * 0.9], [x + 3, yT + 1.7, zr + s * 1.1], 0.1, C.steel, { seg: 3 });
-    }
-    F.box(0, yT - 0.9, zr, L + 2, 0.3, 0.8, C.steelDark);
-    // Wagen: hängt an zwei Gehängen unter der Schiene
-    const cx = 18;
-    const cl = 22; // Wagenlänge
-    const cy = yT - 6.6; // Unterkante des Wagens
-    // Gehänge: von den Laufwerken auf der Schiene seitlich um den Balken herum nach unten
-    for (const dx of [-7, 7]) {
-      F.box(cx + dx, yT - 1.1, zr, 2.6, 0.9, 1.1, C.steelDark);
-      F.rod([cx + dx, yT - 0.8, zr + 0.6], [cx + dx, yT - 2.2, zr + 1.3], 0.16, C.steelDark, { seg: 4 });
-      F.rod([cx + dx, yT - 2.2, zr + 1.3], [cx + dx, cy + 3.1, zr + 0.3], 0.16, C.steelDark, { seg: 4 });
-    }
-    F.rbox(cx, cy, zr, cl, 3.1, 2.6, 0.9, C.car, { seg: 3, bottom: true });
-    F.rbox(cx, cy + 3.0, zr, cl - 1.2, 0.35, 2.3, 0.6, C.roof, { seg: 2 });
-    for (const s of [-1, 1]) b.at(cx, 0, zr + s * 1.31, s > 0 ? 0 : Math.PI, () => {
-      G.rect(0, cy + 1.3, 0.02, cl - 2.4, 1.2, C.window, { licht: true });
-      G.rect(0, cy + 0.5, 0.02, cl - 1.6, 0.35, C.carLight);
-      if (near) for (const dx of [-cl / 4, cl / 4]) G.rect(dx, cy + 0.2, 0.03, 1.2, 2.4, mix(C.car, 0x000000, 0.25));
-    });
-    for (const s of [-1, 1]) b.at(cx + s * (cl / 2 - 0.05), 0, zr, s * Math.PI / 2, () => G.rect(0, cy + 1.4, 0.02, 1.6, 1.1, C.window));
-    return { w: L + 4, d: 43, h: yT + 2.1 };
-  });
+  registerSchwebebahn(T);
 
   // ===========================================================================================================
   // Darmstadt: Hochzeitsturm auf der Mathildenhöhe

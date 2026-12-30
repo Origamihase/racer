@@ -342,13 +342,24 @@ function hausteile(heft, name, fern, g) {
   if (heft.untersichten.some(([ax, , az, bx, , bz, cx, , cz]) => (bz - az) * (cx - ax) - (bx - ax) * (cz - az) > 1e-6)) fehler.push(wer + ' – Untersicht des Dachs zeigt nach oben');
 }
 
+// Bei einzelnen Fenstern muss die Mitte frei sein. Bei einem Fensterband darf ein
+// Wandstreifen vor der Mitte liegen, aber ein Drittel des Glases muss frei bleiben.
+function scheibeVerdeckt(f, haus) {
+  const zu = punkt => abstand(haus, punkt, f.normal) >= -0.0005;
+  if (!f.band) return zu(f.punkt);
+  let frei = 0;
+  for (const punkt of f.band) if (!zu(punkt) && ++frei >= 21) return false;
+  return true;
+}
+
 // Direkt beim Bau alle regionalen Varianten mitnehmen. In lokalen Wandkoordinaten
 // vergleichen, auch wenn die Fenster beim Umschalten auf die Fernform etwas vorrücken.
 function hausfassaden() {
   const teil = Object.getPrototypeOf(new Bau().G);
   const heft = mitschrift();
   const { quad, rect } = teil;
-  const { door } = Bau.prototype;
+  const { door, glasband } = Bau.prototype;
+  let imBand = false, baender = 0;
   const typen = new Set();
   const wand = b => b.m.elements.join(',');
   let balken, fenster, oberlicht;
@@ -359,7 +370,17 @@ function hausfassaden() {
       if (this === this.bau.G && farbe === PAL.timber) balken.push({ w: wand(this.bau), p: [a, b, c, d] });
       return quad.call(this, a, b, c, d, farbe, opt);
     };
-    // Nur die Scheiben aus win und winA haben das Merkmal licht (auch bei false).
+    // glasband fasst gleich beleuchtete Felder zu einer Scheibe zusammen. Am
+    // Maß allein lassen sich solche Stücke und einzelne Fenster nicht unterscheiden.
+    Bau.prototype.glasband = function (...args) {
+      imBand = true;
+      try {
+        return glasband.apply(this, args);
+      } finally {
+        imBand = false;
+      }
+    };
+    // Nur die Scheiben aus win, winA und glasband haben das Merkmal licht (auch bei false).
     // So zählen etwa Eckbretter aus demselben Material nicht als Glas.
     teil.rect = function (x, y, z, w, h, farbe, opt) {
       if (this === this.bau.G && opt?.licht !== undefined) {
@@ -368,8 +389,7 @@ function hausfassaden() {
         fenster.push({
           w: wand(this.bau), p: [[l, y], [r, y], [r, y + h], [l, y + h]],
           punkt: new Vector3(x, y + h / 2, z).applyMatrix4(this.bau.m),
-          // Ein Fensterband teilen Wandstreifen in Fenster: Seine Mitte darf dahinter liegen, frei sein muss ein Drittel der Breite
-          band: w > 3 ? Array.from({ length: 61 }, (_, i) => new Vector3(l + (w * (i + 0.5)) / 61, y + h / 2, z).applyMatrix4(this.bau.m)) : null,
+          band: imBand ? Array.from({ length: 61 }, (_, i) => new Vector3(l + (w * (i + 0.5)) / 61, y + h / 2, z).applyMatrix4(this.bau.m)) : null,
           normal: new Vector3(0, 0, 1).transformDirection(this.bau.m),
         });
       }
@@ -380,6 +400,30 @@ function hausfassaden() {
       if (opt?.light && !this.lod) oberlicht.push(new Vector3(x, (opt.y ?? 0) + h + 0.42 + (opt.fw ?? 0.1) - 0.01, 0).applyMatrix4(this.m));
       return door.call(this, x, w, h, farbe, opt);
     };
+    // Gegenprobe an echten Scheiben. Früher genügte ein Spalt von 2 cm in der
+    // Mitte. Die Breite allein unterscheidet Fenster und Band nicht.
+    const verdeckt = (band, w, frei) => {
+      fenster = [];
+      balken = [];
+      heft.leeren();
+      const b = new Bau();
+      if (band) b.glasband(0, 1, 0.05, w, 2, PAL.glass, 5, { licht: false });
+      else b.win(0, 1, w, 2);
+      if (frei === 'Spalt') {
+        for (const s of [-1, 1]) b.F.box(s * (w / 4 + 0.005), 0, 0.08, w / 2 - 0.01, 4, 0.04, PAL.frame);
+      } else {
+        const streifen = w * (61 - frei) / 61;
+        b.F.box((streifen - w) / 2, 0, 0.08, streifen, 4, 0.04, PAL.frame);
+      }
+      assert.equal(fenster.length, 1);
+      return scheibeVerdeckt(fenster[0], [mesh(b.done({}).fixed)]);
+    };
+    assert.ok(verdeckt(true, 6, 'Spalt'));
+    assert.ok(verdeckt(true, 6, 20));
+    assert.ok(!verdeckt(true, 6, 21));
+    assert.ok(!verdeckt(true, 2.4, 21));
+    assert.ok(verdeckt(false, 6, 21));
+
     for (const name of town.list()) for (const fern of [false, true]) {
       balken = [];
       fenster = [];
@@ -391,8 +435,8 @@ function hausfassaden() {
       if (g.info.eaves || balken.length) dachkante(g, name, fern);
       const haus = [g.fixed, g.tint].filter(Boolean).map(mesh);
       scheiben += fenster.length;
-      const zu = (f, punkt) => abstand(haus, punkt, f.normal) >= -0.0005;
-      if (fenster.some(f => zu(f, f.punkt) && !(f.band?.filter(q => !zu(f, q)).length > 20))) fehler.push(name + ' – Wand vor Scheibe ' + (fern ? 'fern' : 'nah'));
+      for (const f of fenster) if (f.band) baender++;
+      if (fenster.some(f => scheibeVerdeckt(f, haus))) fehler.push(name + ' – Wand vor Scheibe ' + (fern ? 'fern' : 'nah'));
       for (const punkt of oberlicht) {
         const n = new Vector3(0, 0, 1);
         const rahmen = abstand([mesh(g.gloss)], punkt, n);
@@ -419,11 +463,12 @@ function hausfassaden() {
     teil.quad = quad;
     teil.rect = rect;
     Bau.prototype.door = door;
+    Bau.prototype.glasband = glasband;
     heft.zu();
   }
   assert.ok(typen.has('timberHouse1') && typen.has('timberHouse2') && typen.has('inn') && [...typen].some(t => t.endsWith('@fachwerk')));
-  assert.ok(scheiben && tueren && fugen && zeichen > 300);
-  console.log(typen.size + ' Fachwerktypen, ' + fugen + ' Balkenfugen, ' + scheiben + ' Scheiben, ' + tueren + ' Oberlichter und ' + zeichen + ' Ladenzeichen geprüft');
+  assert.ok(baender > 0 && scheiben > baender && tueren && fugen && zeichen > 300);
+  console.log(typen.size + ' Fachwerktypen, ' + fugen + ' Balkenfugen, ' + scheiben + ' Scheiben (davon ' + baender + ' aus Glasbändern), ' + tueren + ' Oberlichter und ' + zeichen + ' Ladenzeichen geprüft');
 }
 
 function dreiecke(geo, pruefe) {

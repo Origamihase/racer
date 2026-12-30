@@ -598,7 +598,10 @@ const artVon = (w) => (w < BACKSTEIN - 0.005 || w > QUADER + GROSS + 0.005 ? nul
         const art = artVon(d.art);
         if (!arten.includes(art)) continue;
         mauer += d.fl;
-        if (Math.abs(d.N[1]) > steil) flach += d.fl;
+        // (eine geschwungene Wand wie in Laboe bekommt ihre Normalen fast waagerecht mit, citycore.js schwung: Dort liegen die
+        // Schichten auch auf Backstein richtig, solange sie nicht flacher ist als eine Bastion)
+        const schwung = d.n.every((n) => Math.abs(n[1]) < 0.1);
+        if (Math.abs(d.N[1]) > (schwung ? Math.max(steil, 0.46) : steil)) flach += d.fl;
         if (d.n.some((n) => 1 - Math.max(n[1], 0) < STEIL)) ohne += d.fl;
         const [r, g, b] = [0, 1, 2].map((j) => d.c[0][j] + d.c[1][j] + d.c[2][j]);
         if (stein === 'Backstein' && (r < 1.4 * g || g < 1.1 * b)) falsch += d.fl;
