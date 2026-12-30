@@ -306,7 +306,8 @@ function laengsdach(b, x0, x1, trauf, first, tiefe, dach, putz, u = 0.36) {
     F.quad([x1, trauf, -tiefe - u], [x0, trauf, -tiefe - u], [x0, first, m], [x1, first, m], dach);
     if (!b.lod) F.rod([x0 + 0.05, first + 0.02, m], [x1 - 0.05, first + 0.02, m], 0.13, FARBE.first, { seg: 6 });
   });
-  const giebel = [[-tiefe / 2, 0], [tiefe / 2, 0], [tiefe / 2, trauf], [0, first - 0.09], [-tiefe / 2, trauf]];
+  const rand = trauf + (u * (first - trauf)) / (tiefe / 2 + u) - 0.08; // so hoch liegt das Dach über der Wand
+  const giebel = [[-tiefe / 2, 0], [tiefe / 2, 0], [tiefe / 2, rand], [0, first - 0.08], [-tiefe / 2, rand]];
   for (const [x, s] of [[x0, -1], [x1, 1]]) b.at(x, 0, m, (s * Math.PI) / 2, () => F.extrude(giebel, -0.02, 0, putz, FLACH));
   b.at(xm, 0, -tiefe, Math.PI, () => F.rect(0, 0, 0, w, trauf, putz));
 }

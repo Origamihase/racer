@@ -310,6 +310,10 @@ export const BAUWERK_CHAT = {
     'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
   ],
+  Rattenberg: [
+    'Hier fährt man mitten durchs Haus! Konstanz 2017: „was für ein geiler Torbogen“ 🚗😄', // Kj4ybwL1-0Y 29:39
+    'Creme, Altrosa, Grün! In Kapstadt hieß es 2018: „hier sind die schönen bunten Häuser“ 🎨🏘️', // Qz9DnFgWqE4 3:06
+  ],
   Rotterdam: [
     'Diesmal neigt Adam nicht die Kamera wie 2024 in Rotterdam: Die Häuser stehen so schief 🙃', // QtIUi7hYbXo 4:58
     'Würfel zum Wohnen! Adam hat sich 2023 lieber einen mit 100 Seiten gekauft 🎲😂', // gZIZq9Ia09I 19:23
@@ -389,6 +393,10 @@ export const BAUWERK_CHAT = {
   Wuppertal: [
     'Rathaus und Schwebebahn: am selben Tag eingeweiht! SkylineTV fuhr 2019 mit der Bahn 🚝👑', // Wiki 07.11.2019
     'Ein Rathaus! Rathaussturm 2025: „Das Rathaus ist besetzt. Haben wir Forderungen?“ 🏰🎉', // vi9jLkqra8A 10:00
+  ],
+  Wurzen: [
+    'Zwei Balkone! Gamescom 2023: „werfen wir von dem Balkon jetzt erstmal nichts mehr runter“ 🧢😂', // -3HImjquuss 20:03 bis 20:11, am Vortag flog eine Kappe
+    'Ein Rathaus in Rosa! Hamburg 2018: „unser schönes Rathaus. Unser wunderschönes Rathaus“ 🏛️💗', // s-PawEX72hw 33:30 bis 33:35
   ],
   Würzburg: [
     'Eine Residenz? Konstanz 2017: „Das ist meine Schweizer Residenz, direkt hier an der Grenze.“ 🏰😂', // Kj4ybwL1-0Y 2:22:32, Konstanz 18.05.2017

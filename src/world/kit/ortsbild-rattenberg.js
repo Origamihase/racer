@@ -178,7 +178,7 @@ function gerichtsdach(b) {
 }
 /** Das Türmchen über dem Erker: achteckig, unten die Glocke, darüber die quadratische Uhr, dann der spitze Helm mit Kugel und Wetterfahne. */
 function tuermchen(b) {
-  const { F, G, lod } = b;
+  const { F, lod } = b;
   const { weiss, helm, blech, glocke, tief, holz, gold, rost } = FARBE;
   const M = 1 / Math.cos(Math.PI / 8);
   const achteck = r => ngon(8, r * M, Math.PI / 8);
