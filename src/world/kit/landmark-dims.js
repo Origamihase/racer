@@ -342,7 +342,7 @@ export const LANDMARK_DIMS = {
   "platz-Kiel": {"w":46,"d":17.6,"h":44.6},
   "platz-Kirchheim": {"w":30,"d":11,"h":15.68},
   "platz-Kissimmee": {"w":35,"d":11,"h":20},
-  "platz-Kleve": {"w":30,"d":11,"h":29},
+  "platz-Kleve": {"w":38,"d":17,"h":40},
   "platz-Koblenz": {"w":31.6,"d":18.4,"h":32.6},
   "hinten-Koblenz": {"w":44,"d":10.4,"h":19},
   "platz-Kopenhagen": {"w":34,"d":17,"h":36.4},

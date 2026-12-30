@@ -111,6 +111,7 @@ import { rathausSchweinfurt } from './ortsbild-schweinfurt.js';
 import { haupttorMdina } from './ortsbild-mdina.js';
 import { palastNarbonne } from './ortsbild-narbonne.js';
 import { rathausCoburg } from './ortsbild-coburg.js';
+import { schwanenburgKleve } from './ortsbild-kleve.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
@@ -379,7 +380,7 @@ export function ortsbilder() {
   platz('Kiel', 'Rathaus mit seinem Turm', rathausKiel);
   platz('Kirchheim', 'Fachwerk am Kirchheimer Dreieck', fach(11, 9, weiss, ton), haus('flach', 14, 8, sand, rot), tanne(15));
   platz('Kissimmee', 'Monument of States neben dem Motel', hotel(17, 9, rosa, hellblau), palme(13), staatenDenkmal);
-  platz('Kleve', 'Schwanenturm über der Unterstadt', land(15, 11, sand, rot), turm('wehr', 10, 29, ziegel), rund(5, 17, ziegel, rot));
+  platz('Kleve', 'Schwanenburg mit dem Schwanenturm', schwanenburgKleve);
   platz('Koblenz', 'Rathaushof mit den Arkaden', rathaushofKoblenz);
   dahinter('Koblenz', 'Rhein und Mosel am Deutschen Eck', segel(14, weiss), boegen(3, 16, 8, grau, turm('wehr', 9, 11, grau)), segel(17, gelb));
   platz('Kopenhagen', 'St. Alban’s Church neben dem Gefionbrunnen', albanKopenhagen);

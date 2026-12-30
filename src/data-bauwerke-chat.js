@@ -245,6 +245,10 @@ export const BAUWERK_CHAT = {
     'Auf den Zinnen ist Platz für viele Tauben. 2019 traf Adam hier eine echte Taubenschützerin 🕊️❤️', // Y5QNyLM1Gxg 0:23, Regensburg 04.04.2019
     'Regensburg 2019: Der Kellner sah den Stream und brachte, was der Chat wollte. Dort auch? 🍹', // Y5QNyLM1Gxg 3:29
   ],
+  Kleve: [
+    'Ein Schwan auf der Spitze! Hamburg 2017: „dann kannst du dich an die Schwäne verfüttern“ 🦢😂', // AMnB8bdbpdM 0:23:48
+    'Zum Team gehören laut Adam 2017 alle „bis hin zur Schwanenfamilie“. Da oben sitzt der Chef 🦢👑', // th6np8QXaNY 1:21, Heide-Park Soltau 20.07.2017
+  ],
   Koblenz: [
     'Sechs Bögen, kaum Interviews: „Meine Quote bei Interviews ist hier nicht so gut heute“ 🎤😅', // SrPchdojOIc 8:24, Koblenz 31.05.2018
     'Der Rathaushof? Mit Adam gesagt: „nicht so eskalationshaft, aber es ist echt hübsch“ 🏛️😂', // SrPchdojOIc 11:54, dort über einen Park
