@@ -33,6 +33,9 @@
 //     Stehen und Gehen weder in Mantel noch Bein (29.12.2026).
 // 13. Sitzen: Die Knie liegen vor der Bank, ihr vorderstes Brett schneidet nicht durch die Beine, und im Café steckt kein Bauch im
 //     Tisch (30.12.2026).
+// 14. Kopf und Weg: So breit, wie die Köpfe am Netz sind, rechnet auch die Planung der Gehwege (stadtleben.js WEG), und zwei, die
+//     zusammen gehen, haben nebeneinander Platz. Wer die Figuren ändert, merkt hier, dass die Wege nicht mehr passen (30.12.2026:
+//     Mit den größeren Köpfen stießen Paare bis 12 cm ineinander). Ob sich im Ort Köpfe berühren, prüft schirm-test, Punkt 1.
 // Walte und den Hausmeister der Großfamilie zeichnet das Spiel für sich: einzelne-test.
 import { installDom } from './lib/fakedom.mjs';
 
@@ -984,6 +987,43 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
   }
   ok(leute > 300 && stellen > 2500, `nur ${leute} Sitzende, ${stellen} Stellen an der Bank`);
   console.log(`Sitzen: ${leute} Leute, die Beine mindestens ${(knapp * 100).toFixed(1)} cm vor der Bank, der Bauch mindestens ${(luft * 100).toFixed(1)} cm vor dem Tisch`);
+}
+
+// --- 14. Kopf und Weg -------------------------------------------------------------------------------------------------
+{
+  const { WEG, gemeinsam } = await import('../src/world/kit/stadtleben.js');
+  /** Halbe Breite des Kopfs samt Haar und Hut, gemessen am Netz (m). */
+  const halb = ({ w, B }) => {
+    const m = B[GELENK.kopf * 12 + 9];
+    let h = 0;
+    for (const { P, gelenk } of ecken({ w, B }, 0)) for (let i = 0; i < gelenk.length; i++) if (gelenk[i] === GELENK.kopf) h = Math.max(h, Math.abs(P[i * 3] - m) * w.gross);
+    return h;
+  };
+  const teil = (l, q) => l.sort((a, b) => a - b)[Math.floor((l.length - 1) * q)];
+  const jede = {};
+  for (const [art, tuts] of Object.entries(ARTEN)) if (tuts.includes('geht')) jede[art] = [-2, 2, 12, 25].flatMap((grad) => Array.from({ length: 24 }, (_, i) => halb(stelle(art, 'geht', { grad, seed: i + 1, t: i }))));
+  // (die breitesten sind Strohhüte: Ihre Krempe darf streifen, der Kopf nicht)
+  const breit = teil(Object.values(jede).flat(), 0.95);
+  ok(breit <= WEG.halb + 1e-9, `Der Kopf ist ${breit.toFixed(3)} m halb so breit, die Gehwege rechnen mit ${WEG.halb} (stadtleben.js WEG.halb)`);
+  ok(2 * breit <= WEG.vorbei + 1e-9, `Zwei Köpfe brauchen ${(2 * breit).toFixed(3)} m, zwei Leute gehen mit ${WEG.vorbei} m aneinander vorbei (WEG.vorbei)`);
+  const r = (() => {
+    let q = 0.5;
+    return () => (q = (q * 9301 + 0.49297) % 1);
+  })();
+  const paare = new Map();
+  for (let i = 0; i < 4000; i++) {
+    const [a, b] = gemeinsam(r, { spaet: i % 4 === 0, gross: true });
+    if (b && !b.hand) paare.set(`${a.art} und ${b.art}`, [a, b]);
+  }
+  let luft = Infinity;
+  for (const [name, [a, b]] of paare) {
+    const d = Math.hypot(a.quer - b.quer, a.laengs - b.laengs);
+    const braucht = teil(jede[a.art], 0.5) + teil(jede[b.art], 0.5);
+    luft = Math.min(luft, d - braucht);
+    ok(d >= braucht, `${name} gehen ${d.toFixed(2)} m nebeneinander, ihre Köpfe sind zusammen ${braucht.toFixed(2)} m breit`);
+  }
+  ok(paare.size > 15 && paare.has('polizei und polizei'), `nur ${paare.size} verschiedene Paare`);
+  console.log(`Kopf und Weg: halbe Breite ${breit.toFixed(3)} m (Weg ${WEG.halb}), ${paare.size} verschiedene Paare mit mindestens ${(luft * 100).toFixed(1)} cm Luft zwischen den Köpfen`);
 }
 
 if (fails) {

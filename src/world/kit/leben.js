@@ -212,6 +212,9 @@ function schirme(ws) {
     const [c, s] = [Math.cos(w.yaw) * w.gross, Math.sin(w.yaw) * w.gross];
     const [mx, mu] = [w.x + c * x + s * z, w.u + s * x - c * z];
     if (offen.some(([a, b]) => Math.hypot(a - mx, b - mu) < 1.12)) return false;
+    // (zugeklappt hält er ihn rechts vorn neben dem Kopf, haltung.js schirmen: Steht dort einer, ginge er beim Aufspannen durch ihn)
+    const [kx, ku] = [w.x - 0.31 * c + 0.34 * s, w.u - 0.31 * s - 0.34 * c];
+    if (steht.some((q) => q !== w && Math.hypot(q.x - kx, q.u - ku) < 0.42)) return false;
     offen.push([mx, mu]);
     // (steht jemand am Rand darunter, hält er ihn höher)
     const hoch = steht.some((q) => q !== w && Math.abs(Math.hypot(q.x - mx, q.u - mu) - 0.6) < 0.25);
@@ -340,7 +343,7 @@ export function aufBahn(w, t, out) {
   bei(w, s, out);
   if (out.eng > 0 && w.quer) {
     // (wer weiter innen geht, muss weniger ausweichen)
-    s += klemme(w.quer / 0.24, -1, 1) * 0.4 * out.eng;
+    s += klemme(w.quer / 0.24, -1, 1) * 0.4 * Math.min(1, 1.5 * out.eng);
     bei(w, s, out);
   }
   const mitte = w.eile ? HA.LAUF_MITTE : HA.MITTE;
