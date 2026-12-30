@@ -42,6 +42,7 @@ import { nordermarktFlensburg } from './ortsbild-flensburg.js';
 import { untermarktGoerlitz } from './ortsbild-goerlitz.js';
 import { hirschenhausBerchtesgaden } from './ortsbild-berchtesgaden.js';
 import { marktSaarbruecken } from './ortsbild-saarbruecken.js';
+import { altstadtmarktWarschau } from './ortsbild-warschau.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -461,7 +462,8 @@ export function ortsbilder() {
   platz('Waldbreitbach', 'Weihnachtsdorf im Wiedtal', tanne(19), fach(11, 9, weiss, schiefer), tanne(13), fach(9, 10, gelb));
   platz('Walldorf', 'Waldenserkirche', zwiebel(5, 16, weiss, schiefer), kirche(14, 9, weiss, ton), baum('obst', 10));
   platz('Warder', 'Weide und Scheune der Arche', linde(12), giebel(14, 8, rot, holz), baum('obst', 9));
-  platz('Warschau', 'Kulturpalast mit hoher Spitze', palastWarschau);
+  platz('Warschau', 'Bürgerhäuser am Altstadtmarkt', altstadtmarktWarschau);
+  dahinter('Warschau', 'Kulturpalast mit hoher Spitze', palastWarschau);
   platz('Warstein', 'Brauerei unter den Schieferdächern', giebel(10, 10, weiss, schiefer), speicher('tank', 8, 19, stahl), speicher('tank', 8, 19, stahl), schlot(23, ziegel));
   platz('Weimar', 'Goethehaus am Frauenplan', linde(14), land(22, 12, gelb, schiefer), land(10, 10, sand, grau));
   platz('Weingarten', 'Barockbasilika auf dem Martinsberg', zwiebel(7, 29, stein), kuppel(13, 26, weiss, rot), zwiebel(7, 29, stein));
