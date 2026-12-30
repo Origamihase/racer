@@ -217,6 +217,10 @@ export const BAUWERK_CHAT = {
     'Englische Kirche, dänisches Geld. Adam 2023: „Ich habe vergessen, dass du hier Kronen hast“ 👑⛪', // XRwjv__9TuI 4:52
     'Ob Kopenhagen oder Koblenz: „Hauptsache Brunnen“, hieß es 2018. Hier mit Kirche dazu ⛲⛪', // GRBA3CXbrhk 2:50:55 bis 2:51:01
   ],
+  Kreuzlingen: [
+    'Kloster! Magdeburg 2018, als der Audioguide loslegt: „Okay, okay, okay, ich hab\'s kapiert“ 😂', // CcC1Kzms8r4 2:07:49
+    'Saarbrücken 2018: „Was hängt da über der Tür?“ – „Da hängt ein Wappen.“ Hier auch! 🛡️🚪', // uhSYD9Nwb7w 43:48 bis 43:57
+  ],
   Königsbrunn: [
     'Ein Riesenglobus! Adam beim Karneval 2023: „Du hast einen sehr schönen Globus auf dem Kopf“ 🌍', // pCal9GzbbYg 16:46
     '„Diese riesen Weltkugel da oben, ist das nicht geil?“ Adam 2024, passt hier genauso 🌍', // hTPANuVQmSE 0:24
@@ -290,6 +294,10 @@ export const BAUWERK_CHAT = {
     'Rote Häuser, Arkaden, Sonnenbrunnen: Genau hier drehte Adam im März 2022 BrunnenTV ☀️⛲', // Wiki, 09.03.2022 Monaco und Nizza
     'Erster Livestream aus Frankreich: Nizza 2022! Von den Nachbarländern fehlte nur Dänemark 🇫🇷', // Wiki, 09.03.2022 Ankunft in Nizza
   ],
+  Nossen: [
+    'Schöne Turmuhr! Malente 2018: „ist die Uhr da hinten richtig?“ Die hier hoffentlich auch 🕰️😄', // lwxJ23KDycI 2:05:22
+    'Unten Bruchstein! 2018 vor dem Rathaus in Hamburg: „Das hat schöne Steine.“ Das hier auch 🏛️😄', // s-PawEX72hw 41:35 bis 41:40
+  ],
   Nürnberg: [
     'Um 12 kommt hier der Kaiser raus, und alle laufen dreimal herum. Haben wir 2018 gelernt ⏰👑', // 15dMc9rcCLo 56:10
     'Die Figuren an der Uhr machen „Nussstulle, Nussstulle“. Steht so in keinem Reiseführer 🔔', // 15dMc9rcCLo 1:02:12
@@ -325,6 +333,10 @@ export const BAUWERK_CHAT = {
   Rostock: [
     'Eine Universität! Adam 2017: „Ist irgendjemand Mikroökonom, Biologe?“ Es ging um Pommes 🍟😂', // 1Nlgg8Q7lFk 11:58
     'Eine echte Uni! Bielefeld 2018: „schlauchförmige Schläuche, die aneinander schlauchen“ 🏫😂', // R3Z_xuWR_9w 3:26:53
+  ],
+  Rattenberg: [
+    'Hier fährt man mitten durchs Haus! Konstanz 2017: „was für ein geiler Torbogen“ 🚗😄', // Kj4ybwL1-0Y 29:39
+    'Creme, Altrosa, Grün! In Kapstadt hieß es 2018: „hier sind die schönen bunten Häuser“ 🎨🏘️', // Qz9DnFgWqE4 3:06
   ],
   Rotterdam: [
     'Diesmal neigt Adam nicht die Kamera wie 2024 in Rotterdam: Die Häuser stehen so schief 🙃', // QtIUi7hYbXo 4:58
@@ -417,6 +429,10 @@ export const BAUWERK_CHAT = {
   Wuppertal: [
     'Rathaus und Schwebebahn: am selben Tag eingeweiht! SkylineTV fuhr 2019 mit der Bahn 🚝👑', // Wiki 07.11.2019
     'Ein Rathaus! Rathaussturm 2025: „Das Rathaus ist besetzt. Haben wir Forderungen?“ 🏰🎉', // vi9jLkqra8A 10:00
+  ],
+  Wurzen: [
+    'Zwei Balkone! Gamescom 2023: „werfen wir von dem Balkon jetzt erstmal nichts mehr runter“ 🧢😂', // -3HImjquuss 20:03 bis 20:11, am Vortag flog eine Kappe
+    'Ein Rathaus in Rosa! Hamburg 2018: „unser schönes Rathaus. Unser wunderschönes Rathaus“ 🏛️💗', // s-PawEX72hw 33:30 bis 33:35
   ],
   Würzburg: [
     'Eine Residenz? Konstanz 2017: „Das ist meine Schweizer Residenz, direkt hier an der Grenze.“ 🏰😂', // Kj4ybwL1-0Y 2:22:32, Konstanz 18.05.2017
