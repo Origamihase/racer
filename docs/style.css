@@ -1756,6 +1756,51 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
   .bottom-strip, .rahmen-caption { max-width: calc(100vw - 396px); }
 }
+/* Lange Ortsnamen nur dann im Wort teilen, wenn das Wort allein nicht in die Zeile passt.
+   Bei wenig Platz weichen zuerst Mikrofon und Überschrift. Den Spender nennt auch der Chat.
+   In 540 × 410 reichen so sechs Zeilen zu 11 px zwischen den Tasten. */
+.sub-durchsage .sub-words { overflow-wrap: break-word; }
+.sub-durchsage.enger .sub-label { display: none; }
+.sub-durchsage.enger .sub-words { line-height: 1.2; }
+@media (max-width: 780px) {
+  .sub-durchsage.eng { padding: 3px 5px; }
+  .sub-durchsage.eng > .sub-sign, .sub-durchsage.eng .sub-label { display: none; }
+  .sub-durchsage.eng .sub-words { font-size: 1em; line-height: 1.2; }
+  .sub-durchsage.enger { padding: 2px 4px; }
+  .sub-durchsage.enger .sub-words { font-size: 11px; line-height: 1.04; }
+}
+/* Rechts bis 186 px für die Bremse, links bis 182 px für Pfeile oder Wischhinweis.
+   Ganz niedrig reichen 168 und 174 px, dazu je 4 px Abstand. */
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 620px) {
+  .bottom-strip:has(> .sub-durchsage.eng) { max-width: calc(100vw - 380px); }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 620px) and (max-height: 359px) {
+  .bottom-strip:has(> .sub-durchsage.eng) { left: 178px; right: 172px; max-width: calc(100vw - 350px); }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 620px) and (min-height: 501px) {
+  /* Auch im fast quadratischen Querformat die Breite der kleineren Tasten verwenden. */
+  .touch .t-left, .touch .t-right { width: 78px; height: 78px; }
+  .touch .t-left { left: 14px; }
+  .touch .t-right { left: 104px; }
+  .touch .t-brake.tc-pedal { right: 102px; width: 84px; height: 84px; }
+  .touch .t-gas.tc-pedal { right: 14px; width: 78px; height: 78px; }
+  .tc-hint { left: 14px; width: 168px; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 500px) and (max-height: 500px) {
+  /* Bei 568 × 320 liegt die Navi-Zeile unter den Feldern auf Pause, Megafon und Wischer.
+     Zwischen den Feldern bleiben links 14 + 220 × 0,85 px, rechts 14 px und 30 vw für den Chat. */
+  .hud-narrow:not(.kg-an) .top-strip { left: 214px; right: calc(30vw + 18px); top: 14px; width: auto; }
+  .hud-narrow .top-strip .navi-turn.zwei.knapp { padding-inline: 2px; }
+  .hud-narrow .navi-turn.knapp > .navi-next { font-size: 11px; padding-inline: 3px; gap: 2px; }
+  .hud-narrow .navi-turn.knapp .exit-no { padding-inline: 2px; }
+  .hud-narrow .notice .toast { font-size: 12px; line-height: 15px; padding-inline: 5px; }
+  .hud-narrow .navi-line { padding-inline: 5px; }
+  /* Solange oben Platz ist, dürfen auch Ziel und Gebot umbrechen. Bei einer Ansage
+     oder Warnung hat die Entfernung Vorrang. */
+  .hud-narrow .top-strip:not(.eng) .navi-line.wrap { text-align: center; }
+  .hud-narrow .top-strip:not(.eng) .navi-line.wrap .navi-target,
+  .hud-narrow .top-strip:not(.eng) .navi-line.wrap > .navi-bid { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+}
 /* Touch hochkant: Der Streifen steht über den Knöpfen, in der Drohnenansicht unter dem eigenen Auto */
 @media (pointer: coarse) and (orientation: portrait) {
   .bottom-strip { bottom: calc(var(--touch-top) - 4px); max-width: calc(100vw - 28px); }

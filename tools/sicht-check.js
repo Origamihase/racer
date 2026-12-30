@@ -66,6 +66,52 @@
   const TIPP = '🤑 Bieterduell: Bananensaftkönig gegen Satelliten_FFM';
   const RAHMEN = { rosen: 9, pappkarton: 8, haelfte: 3.5, elsa: 6, kuerbis: 8, lego: 8, keinerechte: 8 };
 
+  // Alle Durchsagen in der engsten Stufe. Die Kästen zusammen einfügen und dann
+  // messen, damit der Browser das Layout nur einmal berechnen muss.
+  window.__durchsagenCheck = (texte) => {
+    ui.reset();
+    ui.layout();
+    ui.update(0.11, g);
+    ui.durchsage('Fräulein Kassandra', BREIT, 9, 'Bananensaftkönig');
+    ui.layout();
+    settle();
+    const free = S.freeView(innerWidth, innerHeight, { touch: true, narrow: ui.hud.classList.contains('hud-narrow') });
+    const neben = [ui.infoEl, ui.chatEl, ui.hintEl, ...document.querySelectorAll('.touch button, .touch .tc-hint')].filter(shown).map(box);
+    const fehler = [];
+    const pruefe = (el, was) => {
+      const r = box(el);
+      const schrift = $('.sub-text', el);
+      if (!shown(el) || r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.right > innerWidth ||
+          S.overlap(r, free) || neben.some((q) => S.overlap(r, q)) || ragt(el) ||
+          (schrift && (r.top < free.bottom || parseFloat(getComputedStyle(schrift).fontSize) < 11))) {
+        fehler.push(was + ' (' + fmt(r) + ')');
+      }
+    };
+    // Erst die echte Größenwahl, dann die engste Stufe für jeden Text.
+    pruefe(ui.naviEl, 'Navi-Zeile');
+    if (ui.naviMax > ui.topStrip.offsetWidth + 1) fehler.push('Navi rechnet mit ' + ui.naviMax + ' statt ' + ui.topStrip.offsetWidth + ' px');
+    pruefe(ui.subEl, BREIT);
+    const stapel = document.createDocumentFragment();
+    const liste = texte.map((text) => {
+      const streifen = ui.subEl.parentElement.cloneNode(false);
+      const sub = ui.subEl.cloneNode(true);
+      sub.classList.add('eng', 'enger');
+      sub.style.animation = 'none';
+      $('.sub-text', sub).textContent = '»' + text + '«';
+      streifen.append(sub);
+      stapel.append(streifen);
+      return sub;
+    });
+    ui.hud.append(stapel);
+    try {
+      liste.forEach((sub, i) => pruefe(sub, texte[i]));
+      return fehler;
+    } finally {
+      for (const sub of liste) sub.parentElement.remove();
+      ui.tickLines(120);
+    }
+  };
+
   window.__sichtCheck = () => {
     const W = innerWidth;
     const H = innerHeight;
