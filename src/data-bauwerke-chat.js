@@ -322,6 +322,10 @@ export const BAUWERK_CHAT = {
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md
     'Acht Häuser, aber eine Rechnung: „Versucht mal zum Beispiel in Polen einzeln zu bezahlen“ 💸😂', // 7egdG4gxRYs 7:27
   ],
+  Worms: [
+    'Kirche! Hannover, nach dem Zaubertrick: „Ciao, ich werde jetzt in die Kirche gehen.“ 🎩⛪', // fY5BlgRN4Mk 27:16
+    'Luther war in Worms. Adam verschenkte mal den Schein „500 Jahre Luthers Bibelübersetzung“ 💶', // ynuKJTaPL-g 6:36
+  ],
   Wuppertal: [
     'Rathaus und Schwebebahn: am selben Tag eingeweiht! SkylineTV fuhr 2019 mit der Bahn 🚝👑', // Wiki 07.11.2019
     'Ein Rathaus! Rathaussturm 2025: „Das Rathaus ist besetzt. Haben wir Forderungen?“ 🏰🎉', // vi9jLkqra8A 10:00
