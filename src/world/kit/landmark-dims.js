@@ -409,7 +409,7 @@ export const LANDMARK_DIMS = {
   "platz-Osijek": {"w":26,"d":11,"h":24},
   "platz-Oslo": {"w":46,"d":17,"h":20.1},
   "platz-Osnabrück": {"w":28,"d":11,"h":16.9},
-  "platz-Paderborn": {"w":30,"d":12,"h":39},
+  "platz-Paderborn": {"w":46.7,"d":14.8,"h":40.2},
   "platz-Passau": {"w":46.7,"d":13.4,"h":20},
   "platz-Perth (Schottland)": {"w":35,"d":11,"h":32},
   "platz-Petersberg": {"w":31,"d":11,"h":16},

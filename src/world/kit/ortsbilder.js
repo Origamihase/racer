@@ -54,6 +54,7 @@ import { stadtschlossEisenach } from './ortsbild-eisenach.js';
 import { marktBensheim } from './ortsbild-bensheim.js';
 import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
+import { domPaderborn } from './ortsbild-paderborn.js';
 import { residenzPassau } from './ortsbild-passau.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
@@ -379,7 +380,7 @@ export function ortsbilder() {
   platz('Osijek', 'Doppeltürme in der Tvrđa', zwiebel(6, 24, gelb, schiefer), palais(14, 12, gelb, ton), zwiebel(6, 24, gelb, schiefer));
   platz('Oslo', 'Monolith im Vigelandpark', monolithOslo);
   platz('Osnabrück', 'Friedensrathaus', rund(4, 14, stein), land(20, 12, stein, schiefer), rund(4, 14, stein));
-  platz('Paderborn', 'Kalksteindom mit Westturm', spitz(11, 39, stein, kupfer), kirche(19, 14, stein));
+  platz('Paderborn', 'Der Dom mit Westturm, Paradies und Querhaus, vom Markt aus gesehen', domPaderborn);
   platz('Passau', 'Neue Bischöfliche Residenz mit ihren zwei Portalen am Residenzplatz', residenzPassau);
   platz('Perth (Schottland)', 'Graue Turmspitze am Tay', land(14, 11, stein, schiefer), spitz(7, 32, grau), boegen(2, 14, 7, stein));
   platz('Petersberg', 'Propstei auf dem Berg', rund(6, 16, weiss, schiefer), kirche(14, 11, weiss, ton), land(11, 9, sand));

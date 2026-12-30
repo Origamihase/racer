@@ -241,6 +241,10 @@ export const BAUWERK_CHAT = {
     '2018 kletterte Adam in Gifhorn auf eine Skulptur: „Ja, okay, dann ist es Kunst“ 🗿😂', // hwIbo9D8WAI 3:24:56
     'So viele Figuren! 2023 bewegte sich eine. Adam: „Das ist doch ein Mensch“ 🗿😳', // Rk8wBt3yK2A 11:42 bis 11:47
   ],
+  Paderborn: [
+    'Da oben hängt die Domglocke! Bielefeld 2018, Adam: „Wieso klingelt gerade die Kirche?“ 🔔😂', // R3Z_xuWR_9w 31:05
+    'Turmuhr! In Vancouver qualmt sie: „Scheint so, als wenn der neue kanadische Papst feststeht“ 😂', // 01MnQ0igURQ 13:48
+  ],
   Palermo: [
     'Bunte Kacheln auf der Kuppel! In Bielefeld ging mehr: „Das Haus ist komplett eingekachelt“ 😂', // Lj-wsEu6bNQ 3:24
     'So viele Balkone! In Valencia hing 2018 überall „diese schwere Box der Klimaanlagen“ dran 😄', // 8aEVevIBkFo 10:24
