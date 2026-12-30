@@ -293,7 +293,8 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   // Mini Adams Mund: geht die Folge durchs Fenster des Beifahrers (fi.seite −1, brunnenSeite), sitzt er auf der anderen
   // Seite des Wagens und ruft quer über den Beifahrersitz hinaus – Fenster und Profil stehen weiter vor dem offenen
   // Fenster zum Brunnen, schauen aber hinein auf ihn und das Megafon
-  const mund = fi && fi.seite < 0 ? [-MOUTH[0], MOUTH[1], MOUTH[2]] : MOUTH;
+  const drueben = !!fi && fi.seite < 0;
+  const mund = drueben ? [-MOUTH[0], MOUTH[1], MOUTH[2]] : MOUTH;
   // Maße des Brunnens und sein eigener Rahmen (+z: seine Vorderseite) wie beim Standbild (stillShot)
   const fr = fi && fi.r > 0 ? fi.r : Math.max(1.5, r - 0.8);
   const vorn = vorderseite(f, fi);
@@ -523,9 +524,11 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   }
   if (need.has('profil')) {
     // quer vor dem offenen Fenster auf Augenhöhe: Mini Adam dreht sich mit dem Megafon zum Brunnen und damit fast zur
-    // Kamera; sie gleitet langsam etwas nach vorn, der Blick bleibt auf seinem Mund
-    const a = [-2.45, 1.4, 0.55];
-    all.profil = { a, b: [a[0] + 0.25, a[1] + 0.02, a[2] - 0.45], look: [mund[0] - 0.12, mund[1] + 0.03, mund[2] - 0.02], fov: 40, dolly: 1, sees: 'fenster' };
+    // Kamera; sie gleitet langsam etwas nach vorn, der Blick bleibt auf seinem Mund. Sie steht etwas vor ihm:
+    // Von hinten her schob sich die B-Säule vor den halben Kopf, in London vors ganze Gesicht (30.12.2026). Und näher am
+    // Wagen als am Becken, das links neben ihr liegt.
+    const a = [-1.95, 1.3, drueben ? -0.1 : -0.3];
+    all.profil = { a, b: [a[0] + 0.22, a[1] + 0.02, a[2] - 0.26], look: [mund[0] - 0.12, mund[1] + 0.03, mund[2] - 0.02], fov: 40, dolly: 1, sees: 'fenster' };
   }
   // die Abschnitte: gleiche Einstellung in c und d wird eine lange Fahrt
   const seq = [];
