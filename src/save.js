@@ -202,29 +202,38 @@ const lies = (key) => {
   try {
     return localStorage.getItem(key);
   } catch (e) {
-    return null;
+    return undefined;
   }
 };
 function rescue(raw) {
   // (schon gesichert – dieselbe Seite lädt ihn noch einmal, oder sie konnte seither nicht speichern)
-  for (const key of [BROKEN_KEY, BROKEN_KEY_NEU]) if (lies(key) === raw) return (rescued = { key });
-  const key = lies(BROKEN_KEY) === null ? BROKEN_KEY : BROKEN_KEY_NEU;
+  // Nur eine nachweislich leere erste Ablage ist frei. Bei Lesefehler die erste Kopie schützen.
+  rescued = null;
+  const erste = lies(BROKEN_KEY);
+  if (erste === raw) return (rescued = { key: BROKEN_KEY });
+  const zweite = lies(BROKEN_KEY_NEU);
+  if (zweite === raw) return (rescued = { key: BROKEN_KEY_NEU });
+  if (erste !== null && zweite === undefined) return false;
+  const key = erste === null ? BROKEN_KEY : BROKEN_KEY_NEU;
   for (let tries = 0; ; tries++) {
     try {
       localStorage.setItem(key, raw);
+      if (lies(key) !== raw) return false;
       return (rescued = { key });
     } catch (e) {
+      // Nur bei Platzmangel dürfen Fotos weichen oder ein neuer Spielstand ohne Kopie beginnen.
+      if (e?.name !== 'QuotaExceededError') return false;
       if (tries > 3 || !trimPictures()) return (rescued = { key: null });
     }
   }
 }
 
-/** Der Spielstand im Speicher als Text, oder null: keiner da, oder der Speicher ist gesperrt. */
-export function savedText() {
+/** Text des Spielstands, null bei leerem Speicher. Vor dem Schreiben muss Tabs einen Lesefehler davon unterscheiden. */
+export function savedText(beiFehler = null) {
   try {
     return localStorage.getItem(KEY);
   } catch (e) {
-    return null;
+    return beiFehler;
   }
 }
 
@@ -291,13 +300,17 @@ export function parseSave(raw) {
   }
 }
 
-export function loadSave() {
-  const raw = savedText();
-  if (!raw) return structuredClone(DEFAULT_SAVE);
+/** Auch einen erst beim Nachlesen gefundenen beschädigten Spielstand vor dem nächsten Schreiben sichern.
+ * false sperrt das Schreiben bis zum nächsten Versuch, null erlaubt einen neuen Stand. */
+export function readStored(raw) {
+  if (!raw) return null;
   const save = parseSave(raw);
-  if (save) return save;
-  rescue(raw);
-  return structuredClone(DEFAULT_SAVE);
+  if (!save && !rescue(raw)) return false;
+  return save;
+}
+
+export function loadSave() {
+  return readStored(savedText()) || structuredClone(DEFAULT_SAVE);
 }
 
 // --- Abrechnung eines Streams -----------------------------------------------------------------------------------------
@@ -573,9 +586,20 @@ export const isPicture = (v) => typeof v === 'string' && PICTURE_TYPES.some((t) 
 
 /** Alle gespeicherten Bilder: Map Folge → data:-Adresse (leer, wenn nichts da oder der Speicher gesperrt ist). */
 export function loadPictures() {
+  return readPictures() || new Map();
+}
+
+// Ein Lesefehler ist kein leeres Album. Beim Anzeigen reichen die Karten, beim Schreiben müssen die Bilder bleiben.
+function readPictures() {
+  let text;
+  try {
+    text = localStorage.getItem(PIC_KEY);
+  } catch (e) {
+    return null;
+  }
   const out = new Map();
   try {
-    const raw = part(JSON.parse(localStorage.getItem(PIC_KEY) || '{}'));
+    const raw = part(JSON.parse(text || '{}'));
     for (const [k, v] of Object.entries(raw)) if (isPicture(v)) out.set(+k, v);
   } catch (e) {
     /* keine Bilder: das Album zeichnet seine Karten */
@@ -594,7 +618,8 @@ export function storePicture(n, url, entry) {
   // kann auch ein anderer Tab zurücksetzen. Dann beginnt die Zählung von vorn. Unmittelbar vor dem Schreiben
   // im gespeicherten Album nachsehen, ob Nummer, Stream, Ort und Minute der Reise noch zusammengehören.
   if (entry && !parseSave(savedText())?.album.list.some((e) => e.n === n && e.t === entry.t && e.p === entry.p && e.u === entry.u)) return false;
-  const pics = loadPictures();
+  const pics = readPictures() || readPictures();
+  if (!pics) return false;
   pics.set(n, url);
   const keys = [...pics.keys()].sort((a, b) => a - b);
   let total = 0;

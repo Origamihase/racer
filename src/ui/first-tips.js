@@ -144,16 +144,28 @@ export class FirstTips {
 
 /** Was im Speicher steht ('' ohne Speicher oder beim ersten Mal). */
 export function loadTips() {
+  return readTips() ?? readTips() ?? '';
+}
+
+function readTips() {
   try {
     return localStorage.getItem(KEY) || '';
   } catch (e) {
-    return '';
+    return null;
   }
 }
 
 /** Den Stand speichern (ohne Speicher – privates Fenster – gelten die Tipps nur für diese Sitzung). */
 export function storeTips(tips) {
   try {
+    // Der andere Tab kann inzwischen weitere Tipps gesehen oder sie ganz abgeschaltet haben.
+    if (!tips.off) {
+      const text = readTips() ?? readTips();
+      if (text === null) return;
+      const alt = new FirstTips(text);
+      if (alt.off) return tips.stop();
+      for (const id of alt.seen) tips.seen.add(id);
+    }
     localStorage.setItem(KEY, tips.stored);
   } catch (e) {
     /* egal */

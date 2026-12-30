@@ -1,5 +1,27 @@
 # Übergabe für Claude Code
 
+## Im Shop zählt das Angebot auf dem Knopf · `codex/lesefehler`
+
+[Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8208361030) · [Kauf in zwei Tabs](https://github.com/Origamihase/racer/issues/540#issuecomment-8207841871)
+
+- A bietet den ersten Boost für 1.800 € an. B kauft ihn. Kam der neue Spielstand bei A vor der Preisprüfung an, kostete der alte Knopf 2.500 €. Kam er erst beim Schreiben an, zahlte A erneut 1.800 € für die schon gekaufte Stufe.
+- A prüft die angebotene Stufe und das Guthaben nach beiden Lesevorgängen. Nach einer Änderung stehen das neue Angebot und die Ausstattung von B sofort da. Es gibt keinen zweiten Kaufklang. Die kurze Sperre gegen einen zweiten Tipp gilt auch beim Erneuern des Angebots.
+- [Fehlender Zugriff beim Kauf](https://github.com/Origamihase/racer/issues/540#issuecomment-8210140438) konnte bei der nächsten Speicherung zu Boost 4 und −4.200 € führen. Hatte die Seite schon einen gespeicherten Stand, bleibt der Kauf bis zum nächsten erfolgreichen Lesen gesperrt. Eine Partie, die durchgehend ohne Speicher läuft, kann weiter lokal einkaufen.
+- Bleibt der Preis gedeckt und die angebotene Stufe gleich, klappt der Kauf bis auf den letzten Cent. Die Grenze zweier gleichzeitiger Schreibvorgänge, die einander noch nicht sehen, bleibt bestehen.
+
+## Spielstand bei gesperrtem Lesen schützen · `codex/lesefehler`
+
+[Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8207561915) · [Gegenprobe](https://github.com/Origamihase/racer/issues/540#issuecomment-8207502388)
+
+- Schrieb ein zweiter Tab direkt vor dem letzten Lesen beim Start und scheiterte nur dieses Lesen, konnte der erste Tab den neuen Stand mit seiner älteren Kopie überschreiben. Im Test blieben 100 € statt 2.837,77 €.
+- Ein leerer Speicher erlaubt den ersten Schreibvorgang. Bei einem Lesefehler fragt das Spiel einmal nach. Bleibt der Zugriff gesperrt, zeigt es den vorhandenen Speicherhinweis und behält die Änderungen im Tab. Nach Freigabe liest es vor dem nächsten Schreiben erneut und führt die Änderungen zusammen.
+- Bei einem alten Zwischenstand ohne Kennung, der erst nach dem Laden lesbar wird, ist die Abrechnung zum Start schon vorbei. `reload` bucht ihn vor dem Ersetzen über `settlePending`. Die vorhandene Altkennung verhindert eine doppelte Buchung.
+- Auch bei einer frei gewordenen Tab-Sperre zählt der gelesene Stand. `watch` gibt ihn direkt an `sync` weiter. So gehen die letzten 11 € und 10 m beim Schließen der anderen Seite auch dann nicht verloren, wenn ein weiteres Lesen scheitern würde.
+- `tabs-test` prüft den dritten Lesezugriff beim Start und einen längeren Ausfall mit zwei Tabs. Bleibt Lesen bis zum Schließen gesperrt, können ungesicherte Änderungen weiterhin verloren gehen.
+- [Fotos](https://github.com/Origamihase/racer/issues/540#issuecomment-8208796303) liegen separat. Scheitert der Zugriff zweimal, bleiben die vorhandenen Fotos erhalten. Die neue Folge bekommt dann die gezeichnete Karte. Ist der Schlüssel leer, speichert das Spiel schon das erste Foto.
+- [Sicherung](https://github.com/Origamihase/racer/issues/540#issuecomment-8209017738) auch beim Nachlesen. Ist die erste Ablage belegt oder nicht lesbar, bleibt die erste Kopie geschützt. Kann das Spiel die neue Kopie nicht bestätigen, bleibt der beschädigte Text stehen und der nächste Schreibvorgang versucht es erneut. Bei vollem Speicher gilt weiter die Ausnahme mit Hinweis im Titel.
+- [Einsteigertipps](https://github.com/Origamihase/racer/issues/540#issuecomment-8209151625) haben ebenfalls eine eigene Liste. Vor dem Schreiben werden die bekannten Tipps beider Seiten zusammengeführt. Hat eine Seite die Tipps abgeschaltet, schaltet ein alter Tab sie beim Speichern nicht wieder ein. Der einmalige Steuerhinweis schreibt nur einen festen Marker.
+
 ## Nachtmeldungen · `codex/nachtmeldungen`
 
 [Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8197462097) · [Fall mit mehreren Seiten](https://github.com/Origamihase/racer/issues/540#issuecomment-8200048762)

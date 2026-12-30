@@ -427,22 +427,22 @@ export class Menus {
         const now = e?.timeStamp ?? performance.now();
         if (nochKauf(e, this.boughtAt, now)) break;
         const id = b.dataset.id;
-        if (this.h.buy(id)) {
-          this.boughtAt = now;
-          // Liste bleibt, wo sie war: Scrollstand übernehmen, ohne die Einblend-Animation
-          const st = this.screens.shop.querySelector('.card')?.scrollTop || 0;
-          this.render_shop(this.screens.shop, this.h.dataFor('shop'));
-          const card = this.screens.shop.querySelector('.card');
-          if (card) {
-            card.style.animation = 'none';
-            card.scrollTop = st;
-          }
-          this.watchScroll(this.screens.shop);
-          const nb = this.screens.shop.querySelector(`[data-id="${id}"]`);
-          const next = nb && !nb.disabled ? nb : this.screens.shop.querySelector('.btn.back');
-          next?.focus({ preventScroll: true });
-          next?.scrollIntoView({ block: 'nearest' });
+        // Auch wenn ein anderer Tab schneller war, den neuen Preis zeigen und den zweiten Tipp abfangen.
+        this.h.buy(id, Number(b.dataset.stufe));
+        this.boughtAt = now;
+        // Liste bleibt, wo sie war: Scrollstand übernehmen, ohne die Einblend-Animation
+        const st = this.screens.shop.querySelector('.card')?.scrollTop || 0;
+        this.render_shop(this.screens.shop, this.h.dataFor('shop'));
+        const card = this.screens.shop.querySelector('.card');
+        if (card) {
+          card.style.animation = 'none';
+          card.scrollTop = st;
         }
+        this.watchScroll(this.screens.shop);
+        const nb = this.screens.shop.querySelector(`[data-id="${id}"]`);
+        const next = nb && !nb.disabled ? nb : this.screens.shop.querySelector('.btn.back');
+        next?.focus({ preventScroll: true });
+        next?.scrollIntoView({ block: 'nearest' });
         break;
       }
       case 'liste':
@@ -1341,6 +1341,7 @@ export class Menus {
         const b = button(c, label, 'buy', ok ? 'buy' : 'buy poor');
         nenne(b, it.name);
         b.dataset.id = it.id;
+        b.dataset.stufe = lvl;
         if (!ok) b.disabled = true;
       } else el('div', 'maxed-tag', c, it.sammel ? SAMMLUNG_TEXT.owned : 'Ausgebaut ✔');
     }
