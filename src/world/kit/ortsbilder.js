@@ -6,7 +6,7 @@ import { PAL } from './palette.js';
 import { platz, haus, turm, baum, boegen, klinker, bruchstein, quader } from './ortsbild-bau.js';
 import {
   schlot, speicher, rad, steg, aussicht, pyramide, halle, gradierwerk, maisonCarree,
-  duomo, rathausStralsund, mole, canadaPlace, palastWarschau, museum, pappe, obereversand, fachwerkbruecke, porta, kran, tribuene, flugzeug, spodek, jet, grazerUhr, ring, bahnhofsturm, kugelbake, zeppelin, rakete, wasserburg, hexenturm, burgOsaka, torso,
+  rathausStralsund, mole, canadaPlace, palastWarschau, museum, pappe, obereversand, fachwerkbruecke, porta, kran, tribuene, flugzeug, spodek, grazerUhr, ring, bahnhofsturm, kugelbake, zeppelin, rakete, wasserburg, hexenturm, burgOsaka, torso,
 } from './ortsbild-motive.js';
 import { cerroSilla, externsteine, eze, hohentwiel, monteKali, petra, schlossberg } from './ortsbild-fels.js';
 import { dankwarderode, kreuztor } from './ortsbild-burgtor.js';
@@ -97,6 +97,8 @@ import { kaiserbadTeplice } from './ortsbild-teplice.js';
 import { marktkircheNeuwied } from './ortsbild-neuwied.js';
 import { kaiserstrasseRastatt } from './ortsbild-rastatt.js';
 import { pracaFunchal } from './ortsbild-funchal.js';
+import { kathedraleGenf } from './ortsbild-genf.js';
+import { domMailand } from './ortsbild-mailand.js';
 import { edertalsperre } from './ortsbild-edertal.js';
 import { grandPlace } from './ortsbild-bruessel.js';
 import { johanneskircheFeldkirch, marktFeldkirch } from './ortsbild-feldkirch.js';
@@ -305,7 +307,7 @@ export function ortsbilder() {
   platz('Geiselwind', 'Kirche vor dem Freizeitpark', kirche(16, 10, weiss, ton), zwiebel(5, 19, sand, schiefer));
   platz('Gelbensande', 'Jagdschloss mit Fachwerk über Backstein', jagdschloss, tanne(16));
   platz('Gelnhausen', 'Marienkirche mit spitzen Turmhelmen', spitz(6, 33, ziegel), spitz(6, 36, ziegel), kirche(13, 15, ziegel), turm('haube', 6, 24, sand));
-  platz('Genf', 'Jet d’eau am See', segel(14, weiss), jet);
+  platz('Genf', 'Kathedrale Saint-Pierre', kathedraleGenf);
   platz('Gera', 'Rathaus am Markt', marktGera);
   platz('Gersfeld', 'Barockschloss im Park', tanne(14), palais(18, 11, gelb, ton), linde(13));
   platz('Gmund am Tegernsee', 'Lüftlmalerei und Segel am Tegernsee', alm(15, 11), segel(16, hellblau), tanne(13));
@@ -404,7 +406,7 @@ export function ortsbilder() {
   platz('Lüneburg', 'Rathaus am Markt', rathausLueneburg);
   dahinter('Lüneburg', 'Alter Kran am Stintmarkt', kran, stufen(9, 12, ziegel), klinker(stufen(8, 11, rot)));
   platz('Mailand', 'Castello Sforzesco mit der Torre del Filarete', castelloMailand);
-  dahinter('Mailand', 'Marmorspitzen des Doms', duomo);
+  dahinter('Mailand', 'Marmorspitzen des Doms', domMailand);
   platz('Malente', 'Holzbergturm neben einem Herrenhaus', land(16, 8, weiss, schiefer), linde(13), holzbergturm);
   platz('Malmö', 'Turning Torso am Öresund', torso);
   platz('Marburg', 'Elisabethkirche', spitz(8, 37, stein), kirche(12, 17, sand), spitz(8, 37, stein));
