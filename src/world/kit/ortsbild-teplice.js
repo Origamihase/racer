@@ -26,7 +26,7 @@ const WAND = { skip: 'kb' };
 
 // ---- Der Grundriss und die Höhen -------------------------------------------------------------------------------------------------
 const H = 22.1; // halbe Länge der Gartenfront
-const D = 16.6; // so weit steht das Haus im Spiel nach hinten, in echt ist es 38 m tief
+const D = 16.5; // so weit steht das Haus im Spiel nach hinten, in echt ist es 38 m tief
 const R = 12.4; // halbe Breite des Mittelbaus
 const RZ = 0.4; // so weit springt er vor
 const SR = 12.4; // ab hier springt an den Seiten der mittlere Teil vor
@@ -40,7 +40,7 @@ const MITTE = [5.2, 7.8, 10.45]; // die Achsen des Mittelbaus
 const SEITE = [2, 4.9, 7.8, 10.7]; // die Achsen der Schmalseiten, gemessen von der Ecke
 const KZ = 5.5; // Vorderkante des Säulengangs
 const KX = 18.38; // sein Ende
-const haus = v => grow([[-H - SV, -D], [H + SV, -D], [H + SV, -SR], [H, -SR], [H, 0], [R, 0], [R, RZ], [-R, RZ], [-R, 0], [-H, 0], [-H, -SR], [-H - SV, -SR]], v);
+const haus = v => grow([[-H - SV, -D], [H + SV, -D], [H + SV, -SR], [H, -SR], [H, 0], [R, 0], [R, RZ], [-R, RZ], [-R, 0], [-H, 0], [-H, -SR], [-H - SV, -SR]], v).map(([x, z]) => [x, Math.max(z, -D - 0.15 * v)]);
 const gesims = (b, profil, farbe, o) => loft(b.F, profil.map(([v, y]) => [haus(v), y]), farbe, { bottom: true, ...o });
 /** An beiden Schmalseiten dasselbe: x läuft an der Wand entlang, x = 0 ist die Ecke zur Gartenfront, s zählt nach hinten. */
 function schmalseiten(b, fn) {
@@ -338,7 +338,7 @@ function dach(b) {
   const { schiefer, kante } = FARBE;
   const ring = (x, z0, z1, y) => [[[-x, z1], [x, z1], [x, z0], [-x, z0]], y];
   // ebenso über der Mitte der Schmalseiten
-  const eck = (s, x0, x1, z, y) => [[[s * x0, -D], [s * x1, -D], [s * x1, z], [s * x0, z]], y];
+  const eck = (s, x0, x1, z, y, z0 = -D) => [[[s * x0, z0], [s * x1, z0], [s * x1, z], [s * x0, z]], y];
   b.dach(() => {
     loft(F, [ring(H + 0.2, 0.2, -D, TRAUFE - 0.06), ring(H - 2, -2, -D, 23.7)], schiefer, { top: false });
     // über der Mitte steigt es höher
@@ -349,7 +349,7 @@ function dach(b) {
   b.dach(() => {
     loft(F, [ring(H - 1.84, -1.84, -D, 23.6), ring(H - 1.84, -1.84, -D, 23.9), ring(H - 7, -7, -D, 24.9)], kante, { bottom: true });
     loft(F, [ring(R - 1.8, -1.7, -10.6, 24.9), ring(R - 1.8, -1.7, -10.6, 25.34)], kante, { bottom: true });
-    for (const s of [-1, 1]) loft(F, [eck(s, 15, H - 1.7, -SR - 1.3, 24.9), eck(s, 15, H - 1.7, -SR - 1.3, 25.34)], kante, { bottom: true });
+    for (const s of [-1, 1]) loft(F, [eck(s, 14.9, H - 1.7, -SR - 1.3, 24.9, -D - 0.08), eck(s, 14.9, H - 1.7, -SR - 1.3, 25.34, -D - 0.08)], kante, { bottom: true });
   });
   b.at(0, 0, RZ, 0, () => { for (const x of [-9, 7.6, 9.2]) auge(b, x, 0, 0.6, 70 + x); });
 }

@@ -174,7 +174,7 @@ function backhaus(b) {
 
 // ---- Die Terrasse mit der Weinpresse -----------------------------------------------------------------------------------------------
 const HOCH = 1.12; // so hoch liegt sie über der Straße
-const RAND = [7.6, 13.7, 1.9]; // von links nach rechts, so weit vor
+const RAND = [7.6, 13.7, 1.86]; // von links nach rechts, so weit vor
 /** Runder Körper aus Dauben: innen dunkel, davor die Hölzer mit ihren Fugen, drei grüne Reifen. */
 function presse(b) {
   const { F, lod } = b;
@@ -301,8 +301,8 @@ function fachwerkhaus(b) {
 }
 
 const S = 1.45;
-export const backesNeurath = bauwerk(35.4, 12.2, 13.6, b => {
-  platzpflaster(b.F, -17.6, 17.6, 2.7, -13.2);
+export const backesNeurath = bauwerk(35.4, 12.2, 13.7, b => {
+  platzpflaster(b.F, -17.6, 17.6, 0, -13.2);
   b.xf([0, 0, -0.16], [0, 0, 0], S, () => {
     b.at(-11.85, 0, -1.3, 0, () => fachwerkhaus(b));
     b.at(-2.1, 0, 0, 0, () => { backhaus(b); terrasse(b); });

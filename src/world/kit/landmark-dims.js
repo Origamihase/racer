@@ -150,7 +150,7 @@ export const LANDMARK_DIMS = {
   "platz-Arona": {"w":32,"d":11,"h":18.9},
   "platz-Aschaffenburg": {"w":37,"d":11,"h":32},
   "platz-Auerswalde": {"w":23,"d":11,"h":21},
-  "platz-Bacharach": {"w":35.4,"d":12.2,"h":13.6},
+  "platz-Bacharach": {"w":35.4,"d":12.2,"h":13.7},
   "hinten-Bacharach": {"w":28,"d":11,"h":21.26},
   "platz-Bad Arolsen": {"w":33,"d":11,"h":17.9},
   "platz-Bad Godesberg": {"w":31,"d":10,"h":30},
