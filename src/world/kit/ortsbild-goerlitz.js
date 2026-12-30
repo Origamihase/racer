@@ -39,37 +39,38 @@ export function fenster(b, x, y, w, h, o) {
   for (const s of [-1, 1]) G.rect(x + s * w * 0.235, y + 0.07, 0.08, w * 0.4, h - 0.14, FARBE.glas, { licht });
   if (!lod) for (let i = 1; i <= quer; i++) F.rect(x, y + (h * i) / (quer + 1) - 0.03, 0.095, w - 0.06, 0.06, holz);
 }
-/** Ein Haus der Zeile: Vorderwand, Rückwand, Seiten und das Dach mit dem First längs zum Platz. h: { x0, x1, traufe, first, wand, dach, walm } */
-function haus(b, h, vorn) {
+/** Ein Haus der Zeile: Vorderwand, Rückwand, Seiten und das Dach mit dem First längs zum Platz. h: { x0, x1, traufe, first, wand, dach, walm, tief } */
+export function haus(b, h, vorn) {
   const { F } = b;
   const r = (h.x1 - h.x0) / 2;
-  const { traufe: t, first, wand, dach } = h;
-  const k = (first - t) / (VOR - FIRST);
+  const { traufe: t, first, wand, dach, tief = TIEF } = h;
+  const zf = -tief / 2; // dort läuft der First
+  const k = (first - t) / (VOR - zf);
   const y = z => t + (VOR - z) * k;
   const li = h.walm ? -r + h.walm : -r;
   const la = h.walm ? -r - VOR : -r;
   b.at((h.x0 + h.x1) / 2, 0, 0, 0, () => {
     F.rect(0, 0, 0, 2 * r, t - 0.2, wand);
-    b.at(0, 0, -TIEF, Math.PI, () => F.rect(0, 0, 0, 2 * r, t, wand));
+    b.at(0, 0, -tief, Math.PI, () => F.rect(0, 0, 0, 2 * r, t, wand));
     b.dach(() => {
-      F.quad([la, t, VOR], [r, t, VOR], [r, first, FIRST], [li, first, FIRST], dach);
-      F.quad([r, t, -TIEF - VOR], [la, t, -TIEF - VOR], [li, first, FIRST], [r, first, FIRST], dach);
-      if (h.walm) F.tri([la, t, -TIEF - VOR], [la, t, VOR], [li, first, FIRST], dach);
+      F.quad([la, t, VOR], [r, t, VOR], [r, first, zf], [li, first, zf], dach);
+      F.quad([r, t, -tief - VOR], [la, t, -tief - VOR], [li, first, zf], [r, first, zf], dach);
+      if (h.walm) F.tri([la, t, -tief - VOR], [la, t, VOR], [li, first, zf], dach);
     });
     // die Seitenwände bis unter das Dach
     for (const s of [-1, 1]) {
-      const p = (s < 0 && h.walm ? [[0, 0], [t, 0], [t, -TIEF], [0, -TIEF]] : [[0, 0], [y(0) - 0.03, 0], [first - 0.03, FIRST], [y(0) - 0.03, -TIEF], [0, -TIEF]]).map(([yy, z]) => [s * r, yy, z]);
+      const p = (s < 0 && h.walm ? [[0, 0], [t, 0], [t, -tief], [0, -tief]] : [[0, 0], [y(0) - 0.03, 0], [first - 0.03, zf], [y(0) - 0.03, -tief], [0, -tief]]).map(([yy, z]) => [s * r, yy, z]);
       F.poly(s > 0 ? p.reverse() : p, wand);
     }
     // Traufe: das Gesims unter der Dachkante, davor die Rinne
     F.box((r + la) / 2, t - 0.42, (VOR - 0.04) / 2, r - la - 0.04, 0.4, VOR - 0.04, h.sims, { skip: 'k', bottom: true });
     F.box((r + la) / 2, t - 0.06, VOR + 0.04, r - la - 0.02, 0.13, 0.14, h.rinne, { bottom: true });
-    if (h.walm) F.box(-r - VOR / 2 + 0.02, t - 0.42, -TIEF / 2, VOR - 0.04, 0.4, TIEF, h.sims, { skip: 'r', bottom: true });
+    if (h.walm) F.box(-r - VOR / 2 + 0.02, t - 0.42, -tief / 2, VOR - 0.04, 0.4, tief, h.sims, { skip: 'r', bottom: true });
     vorn(r, y);
   });
 }
 /** Dachgaube: Kasten mit Fenster und einem kleinen Giebel- oder Schleppdach; ihre Vorderwand steht bei z. */
-function gaube(b, x, y0, z, w, h, o) {
+export function gaube(b, x, y0, z, w, h, o) {
   const { F } = b;
   const { wand, dach, giebel } = o;
   const lang = h / 0.92 + 0.6;

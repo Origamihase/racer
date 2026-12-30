@@ -41,6 +41,7 @@ import { stadtkircheKarlsruhe } from './ortsbild-karlsruhe.js';
 import { nordermarktFlensburg } from './ortsbild-flensburg.js';
 import { untermarktGoerlitz } from './ortsbild-goerlitz.js';
 import { hirschenhausBerchtesgaden } from './ortsbild-berchtesgaden.js';
+import { marktSaarbruecken } from './ortsbild-saarbruecken.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -389,7 +390,8 @@ export function ortsbilder() {
   platz('Röttle', 'Rote Mühle am Wasserfall', giebel(11, 8, rot, schiefer), rad('holz', 3.8, holz), felsen('fall', 12, 11));
   platz('Rüdersdorf bei Berlin', 'Schachtofenbatterie im Museumspark', schlot(21), schlot(21), schlot(21), schlot(21), boegen(3, 14, 7, ziegel));
   platz('Rüdesheim', 'Fachwerk in der Drosselgasse', fach(7, 11, sand), fach(8, 13, weiss, ton), fach(7, 10, gelb, holz), fach(8, 12, rosa));
-  platz('Saarbrücken', 'Ludwigskirche', palais(13, 13, stein), turm('haube', 8, 24, sand, schiefer), palais(13, 13, stein));
+  platz('Saarbrücken', 'Häuser am St. Johanner Markt', marktSaarbruecken);
+  dahinter('Saarbrücken', 'Ludwigskirche', palais(13, 13, stein), turm('haube', 8, 24, sand, schiefer), palais(13, 13, stein));
   platz('Salzburg', 'Dom vom Residenzplatz', domSalzburg);
   platz('San Francisco', 'Ferry Building am Embarcadero', ferryBuilding);
   platz('Sankt Tönis', 'Altes Rathaus und Backsteinkirche', klinker(spitz(6, 27, rot)), palais(16, 11, sand, holz));

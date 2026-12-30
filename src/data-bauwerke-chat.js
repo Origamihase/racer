@@ -209,6 +209,10 @@ export const BAUWERK_CHAT = {
     'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
   ],
+  Saarbrücken: [
+    'Schöne Häuser hier! 2017 im Stream: „Ist halt auch viel Kameratechnik, muss man dazu sagen“ 🎥', // UOBSMzpMcIM 26:52
+    'Die Laterne! 2017 sah der Chat hier eine kaputte, die vor Ort keiner bemerkt hatte 😂', // UOBSMzpMcIM 33:37
+  ],
   Salzburg: [
     'Der Dom ist hinten rund! 2018 hieß es: „in die Richtung, in die der Po vom Dom zeigt“ 🍑⛪', // RaxZ46YXOaU 3:01:52
     'Zu dunkel? Rat aus dem Chat von 2018: „Nimm die Fernbedienung und mach den Dom an“ 📺⛪', // RaxZ46YXOaU 2:58:13
