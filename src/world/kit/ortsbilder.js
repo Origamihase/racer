@@ -60,6 +60,7 @@ import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
+import { marktkircheNeuwied } from './ortsbild-neuwied.js';
 import { kubushaeuserRotterdam } from './ortsbild-rotterdam.js';
 import { domWorms, marktWorms } from './ortsbild-worms.js';
 import { residenzPassau } from './ortsbild-passau.js';
@@ -372,7 +373,8 @@ export function ortsbilder() {
   platz('Neuhausen am Rheinfall', 'Rheinfall und Felsinsel', felsen('fall', 23, 14), felsen('nadeln', 9, 18, stein));
   platz('Neuhof', 'Weiße Kalihalde', felsen('halde', 25, 19, weiss), schlot(23, grau));
   platz('Neustadt-Glewe', 'Backsteinburg an der Elde', klinker(rund(9, 21, rot, ton)), klinker(turm('wehr', 12, 13, ziegel)), klinker(rund(5, 12, ziegel, ton)));
-  platz('Neuwied', 'Gelbes Schloss am Rheindeich', palais(24, 13, gelb), linde(12), segel(13, weiss));
+  platz('Neuwied', 'Marktkirche am Marktplatz', marktkircheNeuwied);
+  dahinter('Neuwied', 'Gelbes Schloss am Rheindeich', palais(24, 13, gelb), linde(12), segel(13, weiss));
   platz('New York City', 'Bethesda Terrace im Central Park', bethesdaTerrace);
   platz('Newport Beach', 'Balboa Fun Zone am Pier', palme(14), rad('riesenrad', 8, weiss), segel(16, blau));
   platz('Nizza', 'Place Masséna', placeMassena);

@@ -242,6 +242,10 @@ export const BAUWERK_CHAT = {
     'Am Rathaus 2018: „Was ich halt sehr auffällig finde, sind die mehreren Stromkästen“ 🔌😂', // v7vaRUgBeNw 20:22 bis 20:40
     '„Stellt euch vor, es ist 6 Uhr morgens“, hieß es 2018 am Rathaus. Dann Crêpes ohne Strom 🥞🔌', // v7vaRUgBeNw 20:22 bis 20:35
   ],
+  Neuwied: [
+    'Stein auf Stein bis zur Uhr! Adam 2023 in Neuwied: „auch ein bisschen hoch gestapelt“ 🧱😂', // uy5tdNgHiFw 9:04
+    'Zaun vor der Kirche! Am Baumarkt-Stand hieß es hier 2023: „Einen Zaun kann ich empfehlen“ 🔨😂', // uy5tdNgHiFw 13:06
+  ],
   'New York City': [
     '2014: „An keinem öffentlichen Ort der Welt spielen mehr Filme als im Central Park“ 🎬', // J9Kf62FNtBQ 2:00
     'Central Park 2014: Adam macht hier Hallo-Interviews. Man muss dabei nur Hallo sagen 👋😂', // YNwSxj95R34 6:52 bis 6:57
