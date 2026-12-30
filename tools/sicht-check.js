@@ -538,5 +538,23 @@
     if (!rateWarAn) f8();
     return { format: W + '×' + H + (touch ? ' Touch' : ''), view: drone ? 'Drohne' : 'Cockpit', narrow, free: fmt(free), rows, fehler };
   };
+  // #541, kleines Touch-Querformat. Auch WebKit muss beide Ansagen mit dem Spur-Balken
+  // messen. Sonst wäre eine ausgeblendete Ausfahrt so gut wie eine, die ins Bild passt.
+  window.__kleinesQuerformat = () => {
+    M.view = 'cockpit';
+    ui.setChat(true);
+    M.step(1 / 30, 1 / 30, false);
+    const { rows, format, view, narrow } = window.__sichtCheck();
+    const fehler = rows.filter(r => !r.ok).map(r => `${r.szene} – ${r.was} (${r.kasten}): ${r.andere.join(', ')}`);
+    if (format !== '568×320 Touch' || view !== 'Cockpit' || !narrow) fehler.push(`Falsche Ansicht: ${format}, ${view}, schmal: ${narrow}`);
+    const spur = rows.filter(r => r.szene === 'Nächste Ausfahrt und Spur-Balken');
+    for (const was of ['Navi-Ansage', 'Spur-Balken']) {
+      if (spur.filter(r => r.was === was && r.kasten).length !== 2) fehler.push(was + ' fehlt bei Rüdersdorf oder Autobahnende');
+    }
+    for (const szene of ['Untertitel studio', 'BrunnenTV und OMI', 'Folge mit Wertung', 'Folge mit Wertung und OMI']) {
+      if (!rows.some(r => r.szene === szene && r.kasten)) fehler.push(szene + ' fehlt');
+    }
+    return fehler;
+  };
   return 'sicht-check bereit';
 })()
