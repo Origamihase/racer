@@ -501,12 +501,14 @@ const strecken = edges.filter((e) => e.kind === 'land').map((e) => [0, 1].map((r
   const daneben = [];
   let [ragen, geprueft, davor] = [0, 0, 0];
   const anStrassen = new Set(strecken.flatMap(([hin]) => [nodes[edges[hin.de >> 1].a], nodes[edges[hin.de >> 1].b]]).flatMap((n) => n.places.map(({ place }) => place)));
-  for (const p of [...anStrassen].map((i) => places[i]).filter((q) => !isModellstadt(q))) {
+  // Orte mit einer Burg und noch einem Bauwerk hinter der Zeile immer: Dort zählt, welches zuerst steht (Koblenz: 134 statt 24 m, 30.12.2026)
+  const beides = new Set(places.filter((q) => ['hinten-', 'burg-'].every((art) => city.landmarkFor(q).some((m) => m.name.startsWith(art)))).map((q) => q.i));
+  for (const p of [...new Set([...anStrassen, ...beides])].map((i) => places[i]).filter((q) => !isModellstadt(q))) {
     const len = townLen(p.pop);
     const ort = { kind: 'stadt', profile: 'stadt', place: p.i, node: p.node, s0: 5000, s1: 5000 + len, len, spotS: 5000 + Math.round(len * 0.6), frame: 7 };
     const soll = ueberhang(ort);
     // (die ohne reicht jeder siebte)
-    if (!soll && p.i % 7) continue;
+    if (!soll && p.i % 7 && !beides.has(p.i)) continue;
     geprueft++;
     if (soll) ragen++;
     let ist = 0;
@@ -528,7 +530,7 @@ const strecken = edges.filter((e) => e.kind === 'land').map((e) => [0, 1].map((r
       }
     }
   }
-  ok(!daneben.length && ragen > 15 && davor > 20, `an ${geprueft} Orten nachgemessen: hinter ${ragen} ragt links ein Burgberg oder ein anderes Wahrzeichen über das Ende hinaus, dort stehen nur ${davor} Häuser der ersten Reihe davor (falsch: ${kurz([...new Set(daneben)], 4)})`);
+  ok(!daneben.length && ragen > 15 && davor > 20 && beides.size > 3, `an ${geprueft} Orten nachgemessen (darunter ${beides.size} mit Burg und noch einem Bauwerk): hinter ${ragen} ragt links ein Burgberg oder ein anderes Wahrzeichen über das Ende hinaus, dort stehen nur ${davor} Häuser der ersten Reihe davor (falsch: ${kurz([...new Set(daneben)], 4)})`);
 
   // Gehweg, Wege und Einfahrten, gebaut wie auf der Straße (roadkit.js)
   const [walk, strip, field, solid] = ['walk', 'strip', 'field', 'solid'].map((name) => ({ name }));

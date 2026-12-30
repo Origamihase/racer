@@ -98,11 +98,15 @@ const BY_REGION = {
 // zuletzt nach Größe (Auswahl nach dem Namen): Großstädte bekommen ihr Stadion, kleinere Orte nichts Erfundenes
 const BY_SIZE = { gross: ['stadion'] };
 
+const istBurg = (name) => name.startsWith('burg-');
 /**
  * Wahrzeichen für einen Ort: place = { key, name, cc, pop, n, lat }. Die erste Quelle, die etwas sagt, gilt: die
  * eigenen Stücke des Orts (Wiki-Name der Karte), das Land (BY_COUNTRY, nach
  * Größe oder 'all'), die Gegend (BY_REGION) und zuletzt die Größe (BY_SIZE, nach dem Namen gewählt, damit es bei
  * jedem Besuch dasselbe ist). Eine leere Liste in einer Tabelle heißt bewusst nichts.
+ * Steht außer der Burg noch ein Bauwerk hinter der Zeile (ortsbilder.js dahinter), kommt es zuerst: Sonst stünde es 235 m weit hinter
+ * dem Burgberg, wie die Domkuppeln in Passau (wahrzeichenblick-test.mjs). Nach dieser Reihenfolge stellt der Ortsplan sie auf
+ * (layout.js), und nach ihr halten die Dörfer dahinter Abstand (xxl/ortsrand.js).
  * Ergebnis: [{ name, slot, far, title }]; leer heißt: keins.
  */
 export function landmarkFor(place) {
@@ -111,7 +115,9 @@ export function landmarkFor(place) {
   const country = place.cc && place.cc !== 'DE' ? BY_COUNTRY[place.cc] : null;
   const generic = BY_SIZE[size] ? [BY_SIZE[size][hashKey(key) % BY_SIZE[size].length]] : [];
   const names = BY_PLACE.get(key) ?? BY_PLACE.get(place.name) ?? country?.[size] ?? country?.all ?? BY_REGION[regionOf(place)]?.[size] ?? generic;
-  return names.filter((n) => defs[n]).map((name) => ({ name, ...META[name] }));
+  const da = names.filter((n) => defs[n]);
+  if (da.some((n) => n.startsWith('hinten-'))) da.sort((m, n) => istBurg(m) - istBurg(n));
+  return da.map((name) => ({ name, ...META[name] }));
 }
 
 export function createLandmarkKit(F) {
