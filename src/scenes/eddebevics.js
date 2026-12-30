@@ -192,7 +192,9 @@ function kellnerin(h, t) {
   }
   genervt(h, t, 1);
   h[H.ky] = 0;
-  schautSie(h, ruft ? [1, 1.6, -2] : KOPF, 1);
+  schautSie(h, KOPF, 1);
+  // (zur Theke geht der Kopf mit dem Körper herum)
+  schautSie(h, [1, 1.6, -2], ruft);
   // (ein wenig nicken und den Kopf schief legen, wenn sie redet)
   h[H.kz] += 0.1 * spricht * Math.sin(t * 3.1);
   h[H.kx] += 0.05 * spricht * Math.sin(t * 7.3);

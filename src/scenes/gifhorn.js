@@ -236,7 +236,7 @@ function schlange(R, tut, t) {
     const [x, z, ry] = aufGasse(s);
     if (i === 0) E.korb = [x, 0, z];
     const laut = i === spricht ? redetGerade(R, R.schritt.w) : 0;
-    p.schiebt(x, z, ry, t, i + 2, s0 > 0 ? s + 20 : null, (h) => {
+    p.schiebt(x, z, ry, t, i + 2, tut === 'schlange' ? s + 20 : null, (h) => {
       if (i === spricht) {
         // sie zeigt, wie sie es meint: hinüber und zurück
         HA.hand(h, 1, 0.34 + 0.2 * Math.sin(t * 2.6), 0.12 + 0.1 * Math.sin(t * 5.2), 0.66, 0.9, -0.5, 0, 0.9 * laut);
