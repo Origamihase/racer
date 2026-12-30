@@ -144,6 +144,10 @@ export const BAUWERK_CHAT = {
     'MC Adam 2023 über den Dächern von Marseille: „Hier ne geile Aussicht“. Von hier aus auch 🎤🏛️', // Twitch-Clip HeadstrongOutstandingBearCharlietheUnicorn-vSJ_fr86xJDbRyGF 0:00
     'Zehn Segelschiffe hatte MC Adam 2023 hier im Hafen, hat er gereimt. Und den Palast dazu? 🏛️⛵', // derselbe Clip 0:46
   ],
+  Montpellier: [
+    'Adam 2015 hier: „Auf der weltweit größten Fußgängerzone“, so sagte es die Stadtrundfahrt 🚶😄', // 5LuiPJK5fo4 5:06 bis 5:16
+    'Montpellier ohne Karussell? „An jedem dritten Platz“ steht eins, hieß es hier 2015 🎠', // 5LuiPJK5fo4 6:18
+  ],
   München: [
     'Das neue Rathaus sieht älter aus als das alte! Fiel 2017 schon im Stream auf 🏛️😂', // jxYlIGuXPlo 2:14:10
     '43 Glocken im Turm! In Bochum gab\'s 2017 fünf Euro fürs Läuten: „ich brauche beide Hände“ 🔔😂', // iuLY_5R3ZRc 0:27

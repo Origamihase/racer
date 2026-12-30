@@ -32,6 +32,7 @@ import { domplatzCaorle } from './ortsbild-caorle.js';
 import { prinzipalmarktMuenster } from './ortsbild-muenster.js';
 import { plazaValencia } from './ortsbild-valencia.js';
 import { marktplatzLudwigsburg } from './ortsbild-ludwigsburg.js';
+import { operMontpellier } from './ortsbild-montpellier.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
 import { landmark } from './wahrzeichen-liste.js';
@@ -314,7 +315,7 @@ export function ortsbilder() {
   platz('Monaco', 'Casino von Monte-Carlo', palme(14), kuppel(7, 19, sand, kupfer), palais(17, 15, sand, kupfer), kuppel(7, 19, sand, kupfer), palme(14));
   platz('Monheim', 'Schelmenturm und Backsteingiebel', giebel(10, 8), klinker(tor(8, 20, rot, schiefer)), giebel(9, 9, sand));
   platz('Monterrey', 'Glasbauten unter dem Cerro de la Silla', buero(9, 25, glas), felsen('nadeln', 21, 33, grau), buero(8, 19, weiss));
-  platz('Montpellier', 'Oper an der Place de la Comédie', palais(22, 16, sand, grau), kuppel(8, 20, stein, grau), linde(12));
+  platz('Montpellier', 'Opéra Comédie', operMontpellier);
   platz('München', 'Neues Rathaus mit dem Glockenspiel', rathausMuenchen);
   platz('Mülheim an der Ruhr', 'Schloss Broich', bruchstein(turm('wehr', 8, 19, stein)), bruchstein(land(16, 12, stein, schiefer)), bruchstein(boegen(1, 8, 7, grau)));
   platz('Münster', 'Rathaus und Stadtweinhaus am Prinzipalmarkt', prinzipalmarktMuenster);

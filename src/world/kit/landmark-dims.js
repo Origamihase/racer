@@ -368,7 +368,7 @@ export const LANDMARK_DIMS = {
   "platz-Monaco": {"w":45,"d":11,"h":19.9},
   "platz-Monheim": {"w":27,"d":11,"h":20},
   "platz-Monterrey": {"w":38,"d":12,"h":33},
-  "platz-Montpellier": {"w":37,"d":11,"h":20.9},
+  "platz-Montpellier": {"w":29.6,"d":18.4,"h":24.4},
   "platz-München": {"w":47.4,"d":13.4,"h":39.4},
   "platz-Mülheim an der Ruhr": {"w":32,"d":11,"h":19},
   "platz-Münster": {"w":28.6,"d":12.6,"h":28.6},
