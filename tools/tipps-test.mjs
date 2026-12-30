@@ -137,6 +137,44 @@ function drive(tips, sec, world = () => ({}), t0 = 0) {
   // was im Speicher steht und niemand kennt, zählt nicht
   ok(new FirstTips('kamera,quatsch').seen.size === 1, 'Unbekannte Tipps im Speicher zählen');
 }
+// Eine alte Seite kann inzwischen abgeschaltete Tipps nicht wieder anschalten. Auch vom Speicher
+// zeitweise ausgesperrt darf sie keine schon gesehenen Tipps vergessen.
+{
+  const lesen = localStorage.getItem;
+  for (const vorher of ['aus', 'brunnen,laden']) for (const sperre of [0, 1, 2, 20]) {
+    box.clear();
+    const alt = new FirstTips(loadTips());
+    storeTips(new FirstTips(vorher));
+    let n = 0;
+    localStorage.getItem = (key) => {
+      if (++n <= sperre) throw new Error('Zugriff gesperrt');
+      return lesen(key);
+    };
+    const aktuell = sperre ? new FirstTips(loadTips()) : alt;
+    if (sperre === 1) ok(aktuell.stored === vorher, 'Einmaliges Scheitern beim Laden verliert ' + vorher);
+    drive(aktuell, KAMERA_AFTER + 1);
+    storeTips(aktuell);
+    localStorage.getItem = lesen;
+    const jetzt = new FirstTips(loadTips());
+    const was = vorher + ', Lesesperre ' + sperre;
+    if (vorher === 'aus') ok(jetzt.off, 'Tipps wieder eingeschaltet bei ' + was);
+    else {
+      ok(jetzt.seen.has('brunnen') && jetzt.seen.has('laden'), 'Schon gezeigte Tipps verloren bei ' + was);
+      ok(jetzt.seen.has('kamera') === (sperre !== 20), 'Neue Kamera bei ' + was);
+    }
+    storeTips(aktuell);
+    const danach = new FirstTips(loadTips());
+    ok(vorher === 'aus' ? danach.off : danach.seen.size === 3 && danach.seen.has('kamera'), 'Nach Freigabe bei ' + was);
+  }
+  box.clear();
+  const aus = new FirstTips();
+  aus.stop();
+  localStorage.getItem = () => { throw new Error('Zugriff gesperrt'); };
+  storeTips(aus);
+  localStorage.getItem = lesen;
+  ok(new FirstTips(loadTips()).off, 'Abschalten ohne Lesezugriff muss möglich bleiben');
+  box.clear();
+}
 // gesperrter Speicher: nichts wirft, die Tipps gelten für diese Sitzung
 {
   const keep = globalThis.localStorage;

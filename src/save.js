@@ -219,12 +219,12 @@ function rescue(raw) {
   }
 }
 
-/** Der Spielstand im Speicher als Text, oder null: keiner da, oder der Speicher ist gesperrt. */
-export function savedText() {
+/** Text des Spielstands, null bei leerem Speicher. Vor dem Schreiben muss Tabs einen Lesefehler davon unterscheiden. */
+export function savedText(beiFehler = null) {
   try {
     return localStorage.getItem(KEY);
   } catch (e) {
-    return null;
+    return beiFehler;
   }
 }
 
@@ -573,9 +573,20 @@ export const isPicture = (v) => typeof v === 'string' && PICTURE_TYPES.some((t) 
 
 /** Alle gespeicherten Bilder: Map Folge → data:-Adresse (leer, wenn nichts da oder der Speicher gesperrt ist). */
 export function loadPictures() {
+  return readPictures() || new Map();
+}
+
+// Ein Lesefehler ist kein leeres Album. Beim Anzeigen reichen die Karten, beim Schreiben müssen die Bilder bleiben.
+function readPictures() {
+  let text;
+  try {
+    text = localStorage.getItem(PIC_KEY);
+  } catch (e) {
+    return null;
+  }
   const out = new Map();
   try {
-    const raw = part(JSON.parse(localStorage.getItem(PIC_KEY) || '{}'));
+    const raw = part(JSON.parse(text || '{}'));
     for (const [k, v] of Object.entries(raw)) if (isPicture(v)) out.set(+k, v);
   } catch (e) {
     /* keine Bilder: das Album zeichnet seine Karten */
@@ -594,7 +605,8 @@ export function storePicture(n, url, entry) {
   // kann auch ein anderer Tab zurücksetzen. Dann beginnt die Zählung von vorn. Unmittelbar vor dem Schreiben
   // im gespeicherten Album nachsehen, ob Nummer, Stream, Ort und Minute der Reise noch zusammengehören.
   if (entry && !parseSave(savedText())?.album.list.some((e) => e.n === n && e.t === entry.t && e.p === entry.p && e.u === entry.u)) return false;
-  const pics = loadPictures();
+  const pics = readPictures() || readPictures();
+  if (!pics) return false;
   pics.set(n, url);
   const keys = [...pics.keys()].sort((a, b) => a - b);
   let total = 0;

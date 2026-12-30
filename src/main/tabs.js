@@ -57,7 +57,7 @@
 // neueren gestartet hat, und fremde Zwischenstände buchen nur sync – auf das storage-Ereignis, beim Zwischenstand und aus
 // dem bfcache, nie mitten in einem Rückruf des Spiels (Durchsicht der Folge zu Audit 9, 17.12.2026: Ein Besuch oder eine
 // Folge BrunnenTV beendete sonst den Stream mitten in game.update).
-import { loadSave, savedText, parseSave, storeSave, settleStream, settlePending, livePending, sameSave, samePending, saveDelta, applyDelta, DEFAULT_SAVE, VV_SPAN } from '../save.js';
+import { savedText, parseSave, storeSave, settleStream, settlePending, livePending, sameSave, samePending, saveDelta, applyDelta, DEFAULT_SAVE, VV_SPAN } from '../save.js';
 import { reportError } from '../ui/errorbox.js';
 import { speicherHinweis } from '../ui/speicherhinweis.js';
 
@@ -205,7 +205,7 @@ export class Tabs {
     const e = vv[this.tab];
     if (this.k > 0 && (n > n0 || !e || e[0] < this.k)) vv[this.tab] = [this.k, n];
     for (const t of Object.keys(vv)) if (n - vv[t][1] > VV_SPAN) delete vv[t];
-    const json = storeSave(save, { vv, n });
+    const json = !this.lesefehler && storeSave(save, { vv, n });
     // Speichern scheitert (Speicher voll oder gesperrt; Audit 11, Befund B1, 19.12.2026): Vorher still – jetzt steht es
     // am Rand, bis ein Schreibvorgang wieder durchkommt. Der Spielstand dieser Seite bleibt, wie er ist; ihre Änderungen
     // (log, n noch offen) schreibt der nächste Versuch mit – jeder Schreibvorgang, jeder Zwischenstand, und beim
@@ -343,12 +343,15 @@ export class Tabs {
   /**
    * Der Spielstand im Speicher, wenn seither ein anderer Tab geschrieben hat (dort steht ein anderer Text als der, den
    * dieser Tab zuletzt gelesen oder geschrieben hat); sonst null. Auch null, wenn dort keiner steht (Speicher gelöscht
-   * oder gesperrt) oder er nicht lesbar ist: Dann gilt der dieser Seite weiter, und ihr nächster Schreibvorgang ersetzt
-   * ihn – den leeren Stand für den Nachfolger des eigenen zu halten, schriebe das Guthaben als Minus zurück.
+   * oder beschädigt). Dann gilt der dieser Seite weiter. Bei gesperrtem Zugriff bleibt auch store gesperrt, bis wir
+   * wieder lesen können. Sonst überschreiben wir womöglich den neueren Stand eines anderen Tabs (#540).
    */
-  stale() {
-    const text = savedText();
-    if (text === null || text === this.text) return null;
+  stale(auchBekannt = false) {
+    let text = savedText(false);
+    if (text === false) text = savedText(false);
+    this.lesefehler = text === false;
+    if (this.lesefehler) return null;
+    if (text === null || (!auchBekannt && text === this.text)) return null;
     const st = parseSave(text);
     if (!st) return null;
     TEXT.set(st, text);
@@ -404,6 +407,12 @@ export class Tabs {
     Object.assign(save, acc);
     // (beim Laden bleibt ein Zwischenstand ohne Kennung stehen, den schrieb das Spiel von vor den Kennungen: recover() bucht
     // ihn gleich. Von Codex gefunden, 29.12.2026, https://github.com/Origamihase/racer/issues/540)
+    // Kommt der alte Stand erst nach dem Laden an (Lesen war gesperrt), ist recover schon vorbei.
+    // Ohne Kennung gehört der Zwischenstand keiner laufenden Seite. Vor dem Ersetzen einmal buchen.
+    if (settings && save.pending && !save.pending.tab) {
+      settlePending(save, { note: !own && !this.h.open() });
+      this.owe = true;
+    }
     if (settings || st.pending?.tab) save.pending = theirs || own;
     return theirs;
   }
@@ -476,9 +485,10 @@ export class Tabs {
         try {
           await this.wait(TAB_WAIT);
           // (steht dort inzwischen etwas anderes, hat ihn schon jemand gebucht – oder sein Tab hat ihn selbst abgerechnet)
-          const now = loadSave().pending;
-          if (!now || now.tab !== tab) return;
-          this.sync();
+          // Genau den gelesenen Stand verwenden. Scheitert ein zweites Lesen, buchen wir sonst womöglich zu wenig.
+          const st = this.stale(true);
+          if (st?.pending?.tab !== tab) return;
+          this.sync(TEXT.get(st) === this.text ? null : st);
           // Ein Zwischenstand ohne Zeichen lk stammt von einem Tab, der keine Sperre hält (das Spiel vor PR 232, solange
           // nach dem Ausrollen noch einer offen ist): Seine Sperre ist immer frei, auch während er streamt. Für ihn gilt
           // die Zeitregel wie ohne Web Locks (Audit 10, Befund Z2, 18.12.2026: Ein neuer Tab buchte den laufenden
