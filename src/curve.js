@@ -830,6 +830,8 @@ export const FIGUR = 9;
 export const STANDBILD = 0.99;
 /** Weichheit der Nadelbäume: An ihr erkennt der Shader, dass im Laub Zweige mit Nadeln hängen statt Blätter. */
 export const NADEL = 0.97;
+/** Blühende und herbstliche Kronen tragen dieselben Blätter, haben ihre Farbe aber schon vom Ortskalender. */
+export const BUNTLAUB = 0.95;
 /**
  * Weichheit der Halme und Blümchen im Rasen der Orte (kit/blumen.js rasen): weich, aber ohne die Struktur des Laubs. Zwischen
  * WIESE_NAH und WIESE_FERN (m) versinken sie im Boden. Weiter weg wären sie schmaler als ein Bildpunkt und flimmerten.
@@ -1223,6 +1225,8 @@ const WEICH_FUSS = /* glsl */ `
   // (an einer Kante genau längs zum Blick ist die Summe 0; 0/0 gab dort schwarze Punkte)
   float cwS = cwA.x + cwA.y + cwA.z;
   float blatt = cwS > 0.0 && vCw.x > ${HART} ? vCw.x * step(0.0075, abs(vCw.x - ${((STANDBILD + WIESE) / 2).toFixed(4)})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
+  // Blüte und Herbstlaub haben das Blattmuster, aber nicht die Farbkorrektur für grünes Laub.
+  float cwLaubMuster = cwS > 0.0 && abs(vCw.x - ${BUNTLAUB}) < .004 ? 1.0 : blatt;
   // An Stämmen ist sie in die Höhe gezogen, das sind die Furchen der Rinde
   bool cwRinde = abs( abs(vCw.x) - ${RINDE} ) < 0.005;
   vec3 cwOrt = cwRinde ? vCwOrt * vec3( 1.4, 0.2, 1.4 ) : vCwOrt;
@@ -1230,7 +1234,7 @@ const WEICH_FUSS = /* glsl */ `
   vec2 cwV = cwOrt.xz + 0.37;
   vec2 cwW = cwOrt.xy + 0.71;
   vec4 cwWas = vec4( 0.0, 1.0, 0.0, 0.0 );
-  if ( blatt > 0.0 ) {
+  if ( cwLaubMuster > 0.0 ) {
     // Laub trägt Blätter, Nadelbäume tragen Zweige (oberflaeche.js), auf jeder Fläche nur von einer Seite: Zwei solche Muster
     // übereinander wären ein Fleck. Die Zweige hängen auch auf dem schrägen Dach einer Fichte nach unten. Umgeschaltet wird
     // nicht genau bei 45 Grad: Dort stehen die Ecken von Hecken, und die Rundung entschiede für jeden Bildpunkt anders
@@ -1256,7 +1260,7 @@ const WEICH_FUSS = /* glsl */ `
     }
   }
   diffuseColor.rgb = cwNatur;
-  diffuseColor.rgb *= 1.0 + maserung * ( blatt > 0.0 ? blatt * vec3( 1.45, 1.3, 0.95 ) : vec3( cwRinde ? 1.1 : 0.28 ) );
+  diffuseColor.rgb *= 1.0 + maserung * ( cwLaubMuster > 0.0 ? cwLaubMuster * vec3( 1.45, 1.3, 0.95 ) : vec3( cwRinde ? 1.1 : 0.28 ) );
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
   // (die Ableitungen stehen vor dem if: In einem Zweig je Bildpunkt gelten sie nicht)
   vec2 cwPlatz = vec2( vCw.w, vCwOrt.y * ${f3(1 / KORN)} / sqrt( max( vCw.z * ( 2.0 - vCw.z ), 1e-4 ) ) );
@@ -1286,7 +1290,7 @@ const WEICH_FUSS = /* glsl */ `
     } else {
       bool nadeln = abs(vCw.x - ${NADEL}) < .004;
       bool wiese = abs(vCw.x - ${WIESE}) < .004;
-      bool pflanze = blatt > .79 && vCw.x <= 1.0;
+      bool pflanze = cwLaubMuster > .79 && vCw.x <= 1.0;
       // Grüne Halme auch an der Böschung des Tunnelportals, nie auf der Unterseite.
       bool rasen = cwRinde && ny > .08 && diffuseColor.g > 1.07 * max(diffuseColor.r, diffuseColor.b);
       if (nadeln || pflanze || wiese || rasen) {
@@ -1341,8 +1345,8 @@ if ( uLampe > 0.0 ) {
 				* ( mix( ${f3(STRAHLER.zwischen)}, 1.0, cwImKegel ) + ${f3(STRAHLER.fuss)} * cwImKegel * exp2( cwUeber / -${f3(STRAHLER.fussHalb)} ) );
 		}
 		vec3 cwStein = max( diffuseColor.rgb, 0.0 );
-		// (Pflanzen nicht: Laub hat die Weichheit 1, Nadelbäume NADEL)
-		if ( vCw.x < 0.995 && abs( vCw.x - ${NADEL} ) > 0.005 ) cwStein = sqrt( cwStein );
+		// (Pflanzen nicht: Laub hat die Weichheit 1 oder BUNTLAUB, Nadelbäume NADEL)
+		if ( vCw.x < 0.995 && abs( vCw.x - ${BUNTLAUB} ) > 0.005 && abs( vCw.x - ${NADEL} ) > 0.005 ) cwStein = sqrt( cwStein );
 		outgoingLight += cwStein * vec3( ${STRAHLER.farbe.map(f3).join(', ')} ) * ( ${f3(STRAHLER.stark)} * uLampe * cwAuf
 			* ( 1.0 - max( cwNorm.y, 0.0 ) ) * mix( ${f3(STRAHLER.seite)}, 1.0, abs( cwNorm.x ) ) );
 	}

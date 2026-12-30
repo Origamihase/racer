@@ -51,6 +51,8 @@ import { marktGera } from './ortsbild-gera.js';
 import { marktCochem } from './ortsbild-cochem.js';
 import { marktFriedrichstadt } from './ortsbild-friedrichstadt.js';
 import { stadtschlossEisenach } from './ortsbild-eisenach.js';
+import { heiliggeist, hausAmMarkt } from './ortsbild-heidelberg.js';
+import { residenzWuerzburg } from './ortsbild-wuerzburg.js';
 import { marktBensheim } from './ortsbild-bensheim.js';
 import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
@@ -273,6 +275,7 @@ export function ortsbilder() {
   platz('Haunetal', 'Fachwerk am Schloss Neukirchen', fach(12, 9, weiss, holz), turm('haube', 6, 19, stein, schiefer), tanne(11));
   platz('Haverslev', 'Weißer Kirchturm mit rotem Dach', giebel(8, 13, weiss, rot), kirche(12, 7, weiss, rot), linde(10));
   platz('Heide', 'Wasserturm im Stadtpark', linde(14), speicher('wasser', 11, 28, stein), linde(10));
+  platz('Heidelberg', 'Heiliggeistkirche am Herkulesbrunnen', hausAmMarkt, heiliggeist);
   platz('Hellesylt', 'Wasserfall zwischen den Fjordhäusern', giebel(8, 7, weiss, schiefer), felsen('fall', 16, 18), giebel(8, 7, rot, schiefer));
   platz('Helsinki', 'Rathaus mit der Halle am Marktplatz', rathausHelsinki);
   platz('Hemmoor', 'Backsteinkirche an der Oste', tanne(12), klinker(kirche(12, 9, ziegel, rot)), klinker(spitz(6, 22, ziegel)));
@@ -506,6 +509,7 @@ export function ortsbilder() {
   platz('Wurzen', 'Dom und Schloss an der Mulde', spitz(6, 25, sand, rot), kirche(14, 12, stein, rot), turm('wehr', 9, 18, sand));
   platz('Wyk auf Föhr', 'Friesenhäuser am Hafen', giebel(12, 7, rot, PAL.hay), segel(17, weiss), giebel(10, 7, weiss, PAL.hay));
   platz('Wächtersbach', 'Schloss und Fachwerk im Kinzigtal', fach(10, 9, gelb), palais(15, 12, sand, rot), rund(6, 21, weiss, rot));
+  platz('Würzburg', 'Residenz am Frankoniabrunnen', residenzWuerzburg);
   platz('Wüstenrot', 'Burg Maienfels am Löwensteiner Wald', tanne(17), burgMaienfels);
   platz('Zernez', 'Engadiner Häuser und schlanker Kirchturm', land(15, 10, weiss, grau), spitz(5, 26, weiss), land(11, 9, sand, grau));
   platz('Zgorzelec', 'Dom Kultury mit grüner Kuppel und Krone', palais(13, 14, lachs, rot), domKultury);

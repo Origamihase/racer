@@ -387,14 +387,14 @@ function verdachung(b, x, y, w, art) {
     for (const s of [-1, 1]) { flach(b, oval(0.2, 0.09, 7), s * 0.4, y - 0.34, 0.068, relief); flach(b, oval(0.1, 0.16, 7), s * 0.58, y - 0.5, 0.06, relief); }
   });
 }
-/** Fenster mit flachem Bogen im Erdgeschoss. unter: was darunter ist ('laden', 'rollo' oder nichts), gitter: Rauten aus Eisen. */
-function unten(b, x, { y = 3.15, h = 1.65, gitter = false, unter = '' }) {
+/** Fenster mit flachem Bogen im Erdgeschoss. unter: was darunter ist ('laden', 'rollo' oder nichts), gitter: Rauten aus Eisen, breit und kranz: Breite des grauen Felds und des Bogens darüber, neben dem Tor schmaler, damit sich Nachbarn nicht überdecken. */
+function unten(b, x, { y = 3.15, h = 1.65, gitter = false, unter = '', breit = 2.1, kranz = 2.24 }) {
   const { F, G, lod } = b;
   const { zier, grau, braun, tief, eisen, rollo, glas, weiss, lamelle } = FARBE;
-  F.extrude(flachbogen(x, 2.1, y - 0.2, h + 0.55, 0.32, lod ? 3 : 6), 0, 0.09, grau, { caps: 'f', bottom: true });
+  F.extrude(flachbogen(x, breit, y - 0.2, h + 0.55, 0.32, lod ? 3 : 6), 0, 0.09, grau, { caps: 'f', bottom: true });
   F.extrude(flachbogen(x, 1.4, y, h, 0.24, lod ? 3 : 6), 0.09, 0.102, gitter ? tief : braun, FLACH);
-  b.at(x, 0, 0, 0, () => F.extrude(band(2.24, y + h + 0.36, 0.3, 0.13, true, lod ? 3 : 6), 0, 0.3, zier, { caps: 'f', bottom: true }));
-  if (!gitter) { F.box(x, y - 0.36, 0.14, 2.3, 0.16, 0.32, zier, { skip: 'k', bottom: true }); if (!lod) for (const s of [-1, 1]) F.rect(x + s * 0.34, y + 0.12, 0.116, 0.54, h - 0.44, lamelle); }
+  b.at(x, 0, 0, 0, () => F.extrude(band(kranz, y + h + 0.36, 0.3, 0.13, true, lod ? 3 : 6), 0, 0.3, zier, { caps: 'f', bottom: true }));
+  if (!gitter) { F.box(x, y - 0.36, 0.14, kranz + 0.06, 0.16, 0.32, zier, { skip: 'k', bottom: true }); if (!lod) for (const s of [-1, 1]) F.rect(x + s * 0.34, y + 0.12, 0.116, 0.54, h - 0.44, lamelle); }
   else if (!lod) for (const s of [-1, 1]) for (let k = 0; k < 7; k++) {
     const [p, q] = [-0.66 + k * 0.22, Math.min(h - 0.3, 1.2)];
     F.quad([x + s * p, y + 0.05 + (h > 2 ? h - 1.6 : 0), 0.114 + (s > 0 ? 0.012 : 0)], [x + s * p + 0.04, y + 0.05 + (h > 2 ? h - 1.6 : 0), 0.114 + (s > 0 ? 0.012 : 0)], [x + s * Math.min(0.62, p + q * 0.5) + 0.04, y + 0.05 + (h > 2 ? h - 1.6 : 0) + Math.min(q, (0.62 - p) * 2), 0.114 + (s > 0 ? 0.012 : 0)], [x + s * Math.min(0.62, p + q * 0.5), y + 0.05 + (h > 2 ? h - 1.6 : 0) + Math.min(q, (0.62 - p) * 2), 0.114 + (s > 0 ? 0.012 : 0)], eisen);
@@ -478,9 +478,9 @@ function vorderseite(b) {
   unten(b, VORN[2], { gitter: true, unter: 'rollo' });
   unten(b, VORN[3], { gitter: true, unter: 'rollo' });
   b.at(VORN[4], 0, 0, 0, () => tor(b));
-  unten(b, VORN[5], { y: 1.5, h: 3.3, gitter: true });
-  unten(b, VORN[6], { y: 0.1, h: 4.7, gitter: true });
-  unten(b, VORN[7], {});
+  unten(b, VORN[5], { y: 1.5, h: 3.3, gitter: true, breit: 1.72, kranz: 1.74 });
+  unten(b, VORN[6], { y: 0.1, h: 4.7, gitter: true, breit: 1.72, kranz: 1.74 });
+  unten(b, VORN[7], { breit: 1.92, kranz: 1.94 });
   // die Beletage
   const art = ['glas', 'braun', 'glas', 'braun', 'glas', 'glas', 'halb', 'lamelle'];
   for (const [i, x] of VORN.entries()) if (i !== 4) { tuer(b, x, BEL + 0.12, 1.14, 2.6, art[i]); verdachung(b, x, 10.3, 2.1, i === 3 || i === 5 ? 'spitz' : 'bogen'); }

@@ -69,7 +69,8 @@ const luke = (b, x, y) => b.F.extrude(arch(x, 0.95, y, 2.2, b.lod ? 3 : 6), 0.02
 function turmseite(b, uhr) {
   const { F, lod } = b;
   const { wand, rand, kante, gold, grau } = FARBE;
-  F.extrude([[-TB, 0], [TB, 0], [TB, ECK], [0, SPITZE], [-TB, ECK]], -0.8, 0, wand, { caps: 'f' });
+  const h = uhr ? TB : TB - 0.06; // die Seiten enden hinter der Vorderwand, sonst lägen ihre Stirnen in derselben Ebene
+  F.extrude([[-h, 0], [h, 0], [h, ECK], [0, SPITZE], [-h, ECK]], -0.8, 0, wand, { caps: 'f' });
   for (const y of [25.4, 29.8, 34.2, 38.6]) for (const x of [-4.35, -1.45, 1.45, 4.35]) luke(b, x, y);
   for (const x of [-2.45, 0, 2.45]) luke(b, x, 43.1);
   for (const x of [-1.2, 1.2]) luke(b, x, 46.4);
@@ -415,7 +416,7 @@ function ostwand(b) {
   const { wand, hell, rand, tief, blende, pfeiler, grau } = FARBE;
   const h = ACHSE - CZ; // halbe Breite, von hier aus gesehen
   const w = Math.abs(h);
-  F.extrude([[-w, 0], [w, 0], [w, 18.6], [0, FIRST + 0.5], [-w, 18.6]], -0.8, 0, wand, { caps: 'fb' });
+  F.extrude([[-w + 0.06, 0], [w, 0], [w, 18.6], [0, FIRST + 0.5], [-w + 0.06, 18.6]], -0.8, 0, wand, { caps: 'fb' });
   F.box(0, 18.3, 0.12, 2 * w - 0.4, 0.34, 0.4, rand, { skip: 'k', bottom: true });
   for (const s of [-1, 1]) F.extrude(outward([[s * w, 18.5], [s * w, 19.1], [0, FIRST + 1.1], [0, FIRST]]), -0.85, 0.3, hell, { caps: 'fb' });
   const n = lod ? 6 : 0;

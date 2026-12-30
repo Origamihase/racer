@@ -2,7 +2,9 @@
 // Jede Funktion baut in den übergebenen Bau b; Maße in Metern, Ursprung am Fuß.
 import * as THREE from 'three';
 import { PAL, CITY, mix } from './citycore.js';
-import { RINDE } from '../../curve.js';
+import { WINTER } from '../xxl/herbstlaub.js';
+import { ohneWurf } from '../../util.js';
+import { BUNTLAUB, RINDE } from '../../curve.js';
 import { polsterKrone, fichteKrone } from './baeume.js';
 import { pflanze } from './winterblumen.js';
 import { kissen, strauss } from './blumen.js';
@@ -228,8 +230,51 @@ export function astZiele(list, n = 3, x = 0, z = 0) {
     .map(([px, py, pz, r, sy = 1]) => [x + (px - x) * 0.78, py - r * sy * 0.25, z + (pz - z) * 0.78]);
 }
 
+const winterholz = new Map();
+// Nah und fern derselbe Maßstab. Sonst zieht ein einzelner fehlender Zweig
+// die ganze Fernform in die Breite (bei der Birke um 15 Prozent).
+function baumpaar(art) {
+  if (winterholz.has(art)) return winterholz.get(art);
+  const baum = WINTER[art + 'Winter'];
+  const [nah, fern] = ohneWurf(() => [baum(1), baum(3)]);
+  let r = 0, h = 0;
+  for (const { attributes: { position: p } } of [nah, fern]) {
+    for (let i = 0; i < p.count; i++) {
+      r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i)));
+      h = Math.max(h, p.getY(i));
+    }
+  }
+  const paar = { nah, fern, r, h };
+  winterholz.set(art, paar);
+  return paar;
+}
+
+/** Straßenseite und Wahrzeichen benutzen dasselbe Winterholz. */
+export function kahlerBaum(b, art, radius, hoehe) {
+  // Auf die im Plan reservierte Breite und Höhe beschränken, auch bei gedrehten Bäumen.
+  const { nah, fern, r, h } = baumpaar(art);
+  const holz = ohneWurf(() => (b.lod ? fern : nah).clone());
+  const { position: p, color } = holz.attributes;
+  const sk = radius / r;
+  holz.scale(sk, hoehe / h, sk);
+  const birke = art === 'birke';
+  const licht = Array.from({ length: p.count }, (_, i) => color.getY(i) / (birke ? 0.65 : 0.1));
+  // Die dünnen Reiser liegen zweimal mit entgegengesetztem Umlauf vor.
+  // Richtet der Bau beide nach der Beleuchtungsnormalen aus, fehlt die Rückseite.
+  b.organisch(() => b.F.mesh(p.array, holz.attributes.normal.array, holz.index.array,
+    birke ? PAL.birch : mix(PAL.timber, PAL.rindeTot[0], 0.25), { umlauf: true }, null, licht), RINDE);
+}
+
+// Nur ein Herbstton je Art. Auch bei einer langen Reise bleibt der Vorrat von
+// polster() so auf zwei Farben je Krone begrenzt.
+export const herbstton = (obst) => mix(PAL.gold, PAL.rust, obst ? 0.64 : 0.28);
+
 /** Kugelbäumchen: kurzer Stamm, runde Krone aus sieben Büscheln. r = Kronenradius, h = Gesamthöhe. */
 export function ballTree(b, x, y, z, r = 1.5, h = 4.6, col = PAL.crown[1], o = {}) {
+  if (b.ortslaub && b.ortslaub.buche < 0.5) {
+    b.at(x, y, z, 0, () => kahlerBaum(b, 'decid', r, h));
+    return;
+  }
   const th = h - r * 1.5;
   const cy = y + th + r * 0.75;
   const lo = b.lod > 0 || o.puff === false;
@@ -237,7 +282,8 @@ export function ballTree(b, x, y, z, r = 1.5, h = 4.6, col = PAL.crown[1], o = {
   // Stamm bis in die Krone, nah mit drei Ästen in die seitlichen Ballen (Schwung je nach Ort, aber fest)
   const s = Math.sin(x * 1.7 + z * 0.9);
   baumStamm(b, x, y, z, th + r * 0.55, { r: 0.15, schwung: [0.12 * s, 0.08], aeste: lo ? [] : astZiele(list, 3, x, z), ab: 0.62 });
-  polster(b, list, col, { grob: lo });
+  const bunt = b.ortslaub?.bunt >= 0.5;
+  polster(b, list, bunt ? herbstton(false) : col, { grob: lo, form: bunt ? BUNTLAUB : true });
 }
 
 /**
@@ -251,7 +297,7 @@ export function polster(b, list, col, o = {}) {
   const key = JSON.stringify([list, col, grob, o.seed ?? 1, !!o.nadel]);
   let g = KRONEN.get(key);
   if (!g) KRONEN.set(key, (g = polsterKrone(list, col, { grob, seed: o.seed ?? 1, nadel: o.nadel })));
-  (o.part ?? b.F).geometrie(g);
+  (o.part ?? b.F).geometrie(g, o.form);
   return g;
 }
 
