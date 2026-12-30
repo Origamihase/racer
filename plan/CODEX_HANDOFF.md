@@ -1,5 +1,36 @@
 # Übergabe für Claude Code
 
+## Erfurt am Minervabrunnen · Lauf 64
+
+[Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/erfurt)
+
+- Am Brunnen steht nun der rechte Teil des Dombergs mit der Severikirche, der Treppe und dem Haus mit den drei Gauben. Den Chor des Doms sieht man bei der Anfahrt bereits links in der Ferne. Die erste Fassung zeigte ihn doppelt.
+- In beiden Detailstufen zusätzlich die Tiefe der Treppe unten, in der Mitte und oben gemessen, da die Mauer dahinter fast dieselbe Farbe hat. Alle sechs Gegenproben schlugen an. Keine überlappenden Flächen in `buendig`.
+
+## Barcelona an der Font Màgica · Lauf 64
+
+[Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/barcelona)
+
+- Hinter dem Brunnen standen gewöhnliche Häuser. Jetzt führen vier Säulen, Kaskaden und Treppen zum Palau Nacional. Der Palast hat drei Kuppeln und zwei Türme. Die Treppen sind verkürzt.
+- Bei der Anfahrt verdeckt der Rückspiegel zeitweise Teile der Fassade. Beide Detailstufen bei Tag und Nacht angesehen. Sechs Gegenproben ohne Bauteil schlugen an, darunter die entfernten Kaskaden. Keine überlappenden Flächen in `buendig`.
+- Die Gesamtzahl der Bauwerke in INSIDER und die Chattexte ergänzt Claude beim Zusammenführen.
+
+## Schulterblick im Regen · Lauf 64
+
+[Freigabe und offene Einzelfälle #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8221062563) · [Vergleich der Regenfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8220755766)
+
+- Die drei Prognosen in `passt` rechneten bei Nässe mit dem Abstand für trockene Fahrbahn. Mit dem Regenfaktor aus der Längsregelung lehnt der Fahrer den Spurwechsel auch dann ab, wenn der neue Hintermann sonst zu stark bremsen müsste.
+- Drei neue Gegenproben waren vor der Änderung rot. Build, Lint, fünf Prüfstände und `verkehrski` mit allen drei Verschiebungen grün. In je 320 Spielminuten sank die Zahl der Spurwechsel pro 100 Auto-km von 83,25 auf 82,48. Die Zahl der verschiedenen Fahrzeuge mit Notbremsung blieb bei 16.
+- Versatz des Lkw nach Spielerkontakt bei Keim 3 und starkes Bremsen des Transporters bei Keim 10 bleiben laut Absprache offen.
+
+## Anfangstempo im Regen · Lauf 64
+
+[Freigabe #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8220045873)
+
+- Bei 45 m Lücke und 25 m/s braucht der Fahrer trocken 42 m und bei vollem Regen 52 m. Bisher holte der neu eingesetzte Wagen in beiden Fällen auf. `einsetzTempo` berücksichtigt jetzt den Regenfaktor `Tn` genau wie der Fahrer im nächsten Bild.
+- `verkehrski`, Teil 4, prüft dieselbe Lücke in beiden Richtungen bei trockenem Wetter, leichtem und vollem Regen. Vor der Korrektur scheiterten genau die beiden neuen Prüfungen.
+- Build, Lint, fünf Prüfstände und `verkehrski` mit allen drei Verschiebungen grün. Den Schulterblick beim Spurwechsel deckt der nächste Commit ab.
+
 ## Bäume am Brunnenplatz und an Wahrzeichen · Lauf 63
 
 [Auftrag und Durchsicht #644](https://github.com/Origamihase/racer/issues/644) · [Vier Jahreszeiten](https://github.com/Origamihase/racer/tree/92c6f5353c44ee1e06207d6fdbef2c3016c84134/bauwerklaub) · [Blätter und Blüten nach der Durchsicht](https://github.com/Origamihase/racer/tree/b8de388ad0042f119c4ab54d61c32f0f66b29ae3/bauwerklaub-2)
