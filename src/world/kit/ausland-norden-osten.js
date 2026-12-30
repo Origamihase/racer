@@ -391,8 +391,15 @@ export function registerNordenOsten(T) {
     F.box(0, 0, -20, 70, 0.1, 40, C.plaza, { skip: 'b' });
     // Kirche links: zwei ungleiche Türme, dazwischen der Giebel, dahinter das hohe Schiff
     const cx = -14;
-    F.box(cx, 0, -24, 14, 24, 32, C.brick, { g: [0.86, 1.04], skip: 'tb' });
-    b.at(cx, 0, -24, 0, () => F.extrude([[-7, 24], [7, 24], [0, 34]], -16, 16, C.brick));
+    F.box(cx, 0, -24, 14, 24, 32, C.brick, { g: [0.86, 1.04], skip: 'tbf' });
+    b.at(cx, 0, -40, 0, () => F.extrude([[-7, 24], [7, 24], [0, 34]], 0, 0.4, C.brick));
+    // (Front und Giebel in einem Stück, sonst liefe zwischen beiden eine helle Naht quer über die Kirche)
+    b.at(cx, 0, -8, 0, () => {
+      F.extrude([[-7, 0], [7, 0], [7, 24], [0, 34.2], [-7, 24]], -0.4, 0, C.brick, { g: [0.9, 1.05] });
+      for (const y of [8.4, 22.6]) F.box(0, y, 0.08, 14, 0.4, 0.24, C.brickDark, { skip: 'k', bottom: true });
+      for (const [x, y, h] of [[-2.6, 23.6, 3.4], [0, 23.6, 6.4], [2.6, 23.6, 3.4]]) F.extrude(arch(x, 1.3, y, h, near ? 8 : 4, true), 0, 0.05, C.brickDark, { caps: 'f' });
+      F.extrude(arch(0, 4.5, 9.6, 11, near ? 10 : 5, true), 0, 0.03, C.brickLight, { caps: 'f' });
+    });
     b.gable(cx, 24, -24, 14, 32, 10, C.roof, { axis: 'z', oe: 0.4, og: 0.4, ridge: near });
     b.at(cx, 0, -8, 0, () => {
       darkArch(b, 0, 0, 3.2, 6, C.dark, true);
@@ -401,7 +408,8 @@ export function registerNordenOsten(T) {
     for (const [s, h] of [[-1, 46], [1, 38]]) {
       const tx = cx + s * 10;
       F.box(tx, 0, -12, 8, h, 8, C.brick, { g: [0.84, 1.04], skip: 'b' });
-      b.at(tx, 0, -8, 0, () => { for (let k = 0; k < (h > 40 ? 4 : 3); k++) lancet(b, 0, 6 + k * 9, 1.4, 5, C.dark); });
+      for (let y = 9; y < h; y += 9.2) F.box(tx, y, -12, 8.5, 0.45, 8.5, C.brickDark, { bottom: true });
+      b.at(tx, 0, -8, 0, () => { for (let k = 0; k < (h > 40 ? 5 : 4); k++) for (const u of k ? [-1.7, 1.7] : [0]) { F.extrude(arch(u, 1.9, 2.6 + k * 9.2, 5.2, near ? 6 : 4, true), 0, 0.02, C.brickLight, { caps: 'f' }); lancet(b, u, 2.9 + k * 9.2, 1.2, 4.6, C.dark); } });
       if (s < 0) {
         // hoher Turm: Spitzhelm mit acht Ecktürmchen, auf halber Höhe eine goldene Krone
         F.box(tx, h, -12, 8.6, 0.6, 8.6, C.brickLight);
@@ -422,22 +430,70 @@ export function registerNordenOsten(T) {
         F.ball(tx, h + 10.3, -12, 0.3, C.gold, { ws: 6, hs: 3 });
       }
     }
-    // Tuchhallen rechts: Arkaden, darüber die Attika mit runden Zinnen, rote Dächer dahinter
+    // Tuchhallen rechts: vorn die Bögen der Laube mit ihrer Brüstung, dahinter roter Backstein, oben die helle Attika mit ihren Köpfen
     const hx = 19;
-    F.box(hx, 0, -12, 30, 11, 14, C.attic, { g: [0.88, 1.04], skip: 'b' });
-    b.at(hx, 0, -5, 0, () => {
-      for (let k = 0; k < 7; k++) darkArch(b, -12 + k * 4, 0, 2.6, 4.6, C.dark);
-      for (let k = 0; k < 7; k++) G.rect(-12 + k * 4, 6.4, 0.03, 1.4, 2.4, C.pane);
-      // Attika: zwölf runde Zinnen über der ganzen Front
-      const crest = [[-15, 11], [15, 11], [15, 12.6]];
-      for (let k = 0; k < 12; k++) {
-        const x = 15 - k * 2.5;
-        crest.push([x - 0.5, 13.6], [x - 1.25, 14.1], [x - 2.0, 13.6], [x - 2.5, 12.6]);
+    const seg = near ? 8 : 4;
+    const [laube, hinten, innen] = [-5, -19, -8.6];
+    F.box(hx, 0, (innen + hinten) / 2, 29.6, 9.4, innen - hinten, C.brick, { skip: 'tb' });
+    b.at(hx, 0, innen, 0, () => {
+      F.rect(0, 0, 0.02, 29, 5.7, C.atticDark);
+      for (let k = 0; k < 7; k++) G.rect(-10.8 + k * 3.6, 0.5, 0.05, 2.3, 2.9, C.pane, { licht: k % 2 === 0 });
+      for (let k = 0; k < 8; k++) {
+        const x = -9.8 + k * 2.8;
+        F.box(x, 6.7, 0.03, 1.5, 2.3, 0.14, C.attic, { skip: 'k', bottom: true });
+        G.rect(x, 6.9, 0.11, 1, 1.85, C.pane, { licht: b.brennt(k, 2) });
+        if (near) F.box(x, 7.8, 0.12, 1, 0.12, 0.06, C.attic, { skip: 'k', bottom: true });
       }
-      F.extrude(crest, -0.8, 0, C.attic, { g: [0.95, 1.05] });
     });
-    b.gable(hx, 11, -13.5, 29, 10, 4, C.roof, { axis: 'x', oe: 0.2, og: 0.2, ridge: near });
-    b.at(hx, 0, -13.5, Math.PI / 2, () => F.extrude([[-5, 11], [5, 11], [0, 15]], -14.5, 14.5, C.attic));
+    // Sieben offene Bögen auf Säulen, darüber die Terrasse
+    const bogen = Array.from({ length: 7 }, (_, k) => arch(-10.8 + k * 3.6, 2.7, 0.01, 4.5, seg));
+    b.at(hx, 0, laube, 0, () => {
+      F.extrude([[-12.7, 0], [12.7, 0], [12.7, 5.7], [-12.7, 5.7]], -0.7, 0, C.attic, { holes: bogen });
+      for (let k = 0; k < 8; k++) {
+        const x = -12.6 + k * 3.6;
+        if (near) F.cyl(x, 0, 0.12, 0.34, 0.3, 2.8, C.atticDark, { seg: 8 });
+        F.box(x, 2.8, 0.05, 1, 0.3, 0.5, C.atticDark, { skip: 'k', bottom: true });
+      }
+      F.box(0, 5.55, 0.08, 25.4, 0.34, 0.4, C.atticDark, { skip: 'k', bottom: true });
+      F.box(0, 6.6, -0.16, 25.4, 0.22, 0.34, C.attic, { bottom: true });
+      for (let k = 0; k < (near ? 36 : 12); k++) F.box(-12.4 + k * (near ? 0.709 : 2.255), 5.86, -0.16, 0.2, 0.76, 0.2, C.attic, { skip: 'b' });
+    });
+    F.box(hx, 5.62, -7.15, 25.4, 0.24, 2.9, C.plaza, { bottom: true });
+    // Die Attika: Pilaster, darüber geschwungene Zinnen und auf jeder zweiten ein Kopf
+    b.at(hx, 0, innen, 0, () => {
+      F.box(0, 9.2, -0.1, 29.8, 0.4, 0.6, C.atticDark, { bottom: true });
+      const crest = [[-14.8, 9.5], [14.8, 9.5], [14.8, 13]];
+      for (let k = 0; k < 11; k++) {
+        const x = 14.8 - k * 2.69;
+        crest.push([x - 0.4, 13.1], [x - 0.75, 13.9], [x - 1.34, 14.3], [x - 1.94, 13.9], [x - 2.29, 13.1], [x - 2.69, 13]);
+      }
+      F.extrude(crest.slice(0, -1).concat([[-14.8, 13]]), -0.7, 0, C.attic, { g: [0.95, 1.05] });
+      for (let k = 0; k < 11; k++) {
+        const x = 13.46 - k * 2.69;
+        F.extrude(arch(x, 1.6, 10, 2.6, seg), 0, 0.03, C.atticDark, { caps: 'f' });
+        if (near) F.box(x + 1.34, 9.6, 0.04, 0.4, 3.3, 0.16, C.attic, { skip: 'kb' });
+        F.lathe(x, 14.2, -0.35, [[0.2, 0], [0.14, 0.3], [0.34, 0.6], [0.36, 0.95], [0.1, 1.3]], C.attic, { seg: near ? 8 : 5 });
+      }
+    });
+    // An beiden Enden ein Vorbau mit hohem Bogen, seine Ecken tragen schwarze Hauben
+    for (const s of [-1, 1]) {
+      const x = hx + s * 13.4;
+      F.box(x, 0, (laube + hinten) / 2 + 0.3, 3.9, 11.6, laube - hinten + 0.6, C.attic, { g: [0.88, 1.04], skip: 'tb' });
+      F.box(x, 11.4, (laube + hinten) / 2 + 0.3, 4.4, 0.42, laube - hinten + 1.1, C.atticDark, { bottom: true });
+      b.at(x, 0, laube + 0.6, 0, () => {
+        darkArch(b, 0, 0, 2.2, 4.4, C.dark);
+        G.rect(0, 6.7, 0.03, 1.2, 2.3, C.pane, { licht: b.brennt(3, s) });
+        F.extrude([[-1.95, 11.8], [1.95, 11.8], [1.95, 12.8], [1.2, 13], [0.8, 14.4], [0, 15.1], [-0.8, 14.4], [-1.2, 13], [-1.95, 12.8]], -0.6, 0, C.attic);
+        for (const u of [-1.7, 0, 1.7]) F.lathe(u, u ? 12.7 : 15, -0.3, [[0.2, 0], [0.14, 0.4], [0.32, 0.7], [0.05, 1.5]], C.attic, { seg: 6 });
+      });
+      b.at(x + s * 1.95, 0, (laube + hinten) / 2, (s * Math.PI) / 2, () => {
+        for (const u of [-4.6, 0, 4.6]) { darkArch(b, u, 0, 2.4, 4.6, C.dark); G.rect(u, 6.7, 0.03, 1.2, 2.3, C.pane, { licht: b.brennt(u, s) }); }
+        for (const u of near ? [-6.6, -4.4, -2.2, 0, 2.2, 4.4, 6.6] : [-4.4, 0, 4.4]) F.lathe(u, 11.7, -0.4, [[0.3, 0], [0.18, 0.5], [0.4, 0.9], [0.05, 1.9]], C.attic, { seg: 6 });
+      });
+      F.cyl(x, 11.7, -7.4, 1.15, 1.15, 2.2, C.attic, { seg: near ? 10 : 7 });
+      F.kuppel(x, 13.9, -7.4, [[1.4, 0], [1.3, 0.6], [0.7, 1.3], [0.35, 1.6], [0.5, 2], [0.05, 3.2]], C.dark, { seg: near ? 10 : 7, bottom: true });
+    }
+    b.gable(hx, 9.4, -13.9, 26, 9.6, 3.4, C.roof, { axis: 'x', oe: 0.1, og: 0, ridge: false });
     return { w: 70, d: 40, h: 65 };
   });
 

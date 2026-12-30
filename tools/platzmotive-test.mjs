@@ -11,7 +11,9 @@
 //     Bögen in Regensburg fließt Wasser.
 //  6. Burgberge (ortsbild-burgberge.js): Godesburg, Sparrenburg und der Tetraeder in Bottrop stehen oben auf einem grünen Berg, das
 //     Ehrenmal in Laboe schwingt unten weit aus und ist bis zum Fuß gemauert, das Goldene Dachl hat ein goldenes Dach.
-//  7. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
+//  7. Sechzehn Bauten nach Fotos (ortsbild-burgtor, -hafenstadt, -lahti, -kirchplatz, -fasanerie, -turmplatz, -fortworth): Jeder hat
+//     den Umriss, an dem man ihn erkennt, und keiner geht als ein anderer durch. Vorher waren es Türme und Kästen aus dem Baukasten.
+//  8. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
 //   node tools/platzmotive-test.mjs
 import * as THREE from 'three';
 import assert from 'node:assert/strict';
@@ -27,6 +29,7 @@ const berge = await import('../src/world/kit/ortsbild-fels.js');
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
+const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
 const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 
@@ -301,7 +304,74 @@ for (const fern of [false, true]) {
   pruefe(gold > 20, `Innsbruck, ${fern ? 'fern' : 'nah'}: nur ${gold.toFixed(1)} m² goldenes Dach`);
 }
 
-// ---- 7. Quelltext -------------------------------------------------------------------------------------------------------------
+// ---- 7. Bauten nach Fotos -----------------------------------------------------------------------------------------------------
+// h: Umriss in 40 Streifen von links nach rechts, hier als Anteil der ganzen Höhe
+const max = (h, a, e) => hoechste(teilVon(h, a, e));
+const min = (h, a, e) => tiefste(teilVon(h, a, e));
+const breite = (h, y) => h.filter(z => z > y).length; // so viele Streifen reichen über diese Höhe
+const mitte = h => { const i = h.map((y, k) => [y, k]).filter(([y]) => y > 0.97).map(([, k]) => k); return (i[0] + i.at(-1) + 1) / 2 / h.length; };
+const NACH_FOTO = {
+  // in der Mitte der hohe Helm, links und rechts davon je ein Eckturm mit seinem Kegel, außen niedrige Häuser
+  kreuztor: h => Math.abs(mitte(h) - 0.5) < 0.05 && max(h, 0.28, 0.36) > 0.6 && max(h, 0.28, 0.36) < 0.68 && max(h, 0.64, 0.72) > 0.6 && max(h, 0.64, 0.72) < 0.68 && max(h, 0, 0.25) < 0.4 && max(h, 0.75, 1) < 0.4 && breite(h, 0.8) <= 6,
+  // der lange Saal, links darin der große Giebel, rechts der Turm
+  dankwarderode: h => mitte(h) > 0.76 && mitte(h) < 0.88 && min(h, 0.05, 0.7) > 0.55 && breite(h, 0.75) <= 6 && max(h, 0, 0.7) < 0.75 && max(h, 0.92, 1) > 0.4 && min(h, 0.9, 1) < 0.6,
+  // eine Welle ohne Spitze: in der Mitte am höchsten, rechts fällt sie über mehrere Schalen ab
+  guggenheim: h => mitte(h) > 0.4 && mitte(h) < 0.6 && breite(h, 0.8) >= 10 && breite(h, 0.8) < 18 && max(h, 0.78, 0.82) < 0.85 && max(h, 0.86, 1) < 0.55 && max(h, 0, 0.12) > 0.55 && max(h, 0, 0.12) < 0.75 && min(h, 0.26, 0.8) > 0.6,
+  // ein einzelner Turm, zweieinhalbmal so hoch wie alles daneben, oben der dünne Mast
+  segelhochhaus: h => breite(h, 0.6) >= 8 && breite(h, 0.6) < 16 && breite(h, 0.9) <= 3 && max(h, 0, 0.2) < 0.25 && max(h, 0.75, 1) < 0.45 && min(h, 0.32, 0.5) > 0.7,
+  // drei Anlauftürme, von links nach rechts immer niedriger
+  sprungschanzen: h => max(h, 0.25, 0.36) === 1 && max(h, 0.5, 0.6) > 0.78 && max(h, 0.5, 0.6) < 0.92 && max(h, 0.7, 0.8) > 0.58 && max(h, 0.7, 0.8) < 0.78 && min(h, 0.36, 0.5) < 0.6 && min(h, 0.6, 0.7) < 0.55,
+  // links der spitze Turm, dann das lange Dach mit dem Giebel des Querhauses und dem Dachreiter
+  meldorferDom: h => mitte(h) < 0.2 && max(h, 0.5, 0.6) > 0.54 && max(h, 0.66, 0.72) > 0.7 && max(h, 0.66, 0.72) < 0.85 && min(h, 0.25, 0.95) > 0.33 && breite(h, 0.8) <= 5,
+  // zwei gleiche Türme, dazwischen der Giebel nicht einmal halb so hoch
+  werlBasilika: h => max(h, 0.2, 0.36) > 0.92 && max(h, 0.64, 0.8) > 0.92 && max(h, 0.42, 0.58) < 0.5 && max(h, 0.42, 0.58) > 0.4 && breite(h, 0.8) <= 8,
+  // steht allein: links frei, rechts mit Abstand ein niedriges Haus
+  roterTurm: h => mitte(h) < 0.3 && breite(h, 0.7) >= 14 && breite(h, 0.7) <= 19 && max(h, 0.45, 0.52) < 0.05 && max(h, 0.55, 1) < 0.3 && breite(h, 0.9) <= 3,
+  // ein langes, niedriges Schloss, rechts sein Turm, die Mitte nur wenig höher
+  fasanerie: h => mitte(h) > 0.85 && max(h, 0, 0.8) < 0.55 && min(h, 0.18, 0.8) > 0.36 && max(h, 0.45, 0.55) > 0.44 && max(h, 0, 0.14) < 0.34,
+  // der Block, aus seiner Mitte steigt der Uhrturm in Stufen auf, an den Ecken Kuppeln
+  royalLiver: h => mitte(h) > 0.56 && mitte(h) < 0.7 && breite(h, 0.43) >= 24 && breite(h, 0.43) <= 30 && breite(h, 0.6) >= 7 && breite(h, 0.6) <= 12 && max(h, 0, 0.25) < 0.4,
+  // drei Spitzen nebeneinander, die mittlere überragt die beiden anderen
+  wendalinus: h => Math.abs(mitte(h) - 0.5) < 0.05 && max(h, 0.3, 0.42) > 0.76 && max(h, 0.3, 0.42) < 0.9 && max(h, 0.58, 0.7) > 0.76 && max(h, 0.58, 0.7) < 0.9 && min(h, 0.32, 0.68) > 0.45 && max(h, 0, 0.2) > 0.2 && max(h, 0, 0.2) < 0.35,
+  // ein einzelner runder Bau mit flacher Haube und kleiner Laterne, ringsum nur Wiese (der dicke Kopf auf dem Schaft: siehe unten)
+  wasserturmMittweida: h => Math.abs(mitte(h) - 0.5) < 0.05 && breite(h, 0.75) >= 20 && breite(h, 0.75) <= 26 && breite(h, 0.9) <= 6 && max(h, 0, 0.15) < 0.12,
+  // links die riesige Halle, rechts der Turm
+  marienkircheOder: h => mitte(h) > 0.8 && h[39] > 0.7 && breite(h, 0.6) >= 16 && min(h, 0.25, 0.65) > 0.62 && max(h, 0, 0.6) < 0.7 && breite(h, 0.74) <= 10,
+  // eine gerade Kante über die ganze Breite
+  blockProra: h => tiefste(h) > 0.95,
+  // links nur das Tor, in der Mitte die Flachdächer, rechts der geschwungene Giebel; nirgends eine Spitze
+  stockyards: h => max(h, 0, 0.3) < 0.5 && min(h, 0.34, 0.6) > 0.65 && min(h, 0.68, 0.98) > 0.48 && max(h, 0.72, 0.85) > 0.65,
+};
+const teilUmriss = (teil, lod) => { const h = umriss(bauen(teil, lod).flaechen); return h.map(y => y / hoechste(h)); };
+for (const lod of [0, 1]) {
+  const formen = Object.fromEntries(Object.keys(NACH_FOTO).map(k => [k, teilUmriss(nachFoto[k], lod)]));
+  for (const [k, passt] of Object.entries(NACH_FOTO)) {
+    pruefe(passt(formen[k]), `${k}, lod ${lod}: der Umriss passt nicht zum Foto (${formen[k].map(y => (100 * y).toFixed(0)).join(' ')})`);
+    const auch = Object.keys(NACH_FOTO).filter(q => q !== k && passt(formen[q]));
+    pruefe(!auch.length, `${k}, lod ${lod}: auch ${auch.join(' und ')} gingen als dieser Bau durch`);
+  }
+  // Gegenprobe: Kein Turm aus dem Baukasten geht als einer von ihnen durch
+  for (const art of ['zinnen', 'haube', 'spitz', 'flach']) {
+    const alt = teilUmriss(turm(art, 9, 30, STEIN.granit), lod);
+    const auch = Object.keys(NACH_FOTO).filter(k => k !== 'blockProra' && NACH_FOTO[k](alt));
+    pruefe(!auch.length, `lod ${lod}: ein Turm aus dem Baukasten (${art}) geht als ${auch.join(' und ')} durch`);
+  }
+  // Der Rand eines Körpers auf einer Höhe: der äußerste Punkt seiner Flächen in einem Streifen von 60 cm
+  const rand = (flaechen, y, seite) => seite * Math.max(...flaechen.flatMap(f => f.punkte.filter(p => Math.abs(p[1] - y) < 0.6).map(p => seite * p[0])));
+  // Bilbao: Die Kante des hohen Körpers schwingt, unten und oben steht sie weiter links als in der Mitte
+  const schalen = bauen(nachFoto.guggenheim, lod).flaechen.filter(f => f.eimer === 'G' && f.punkte.every(p => p[0] > -11 && p[0] < 1 && p[2] > -14));
+  const [unten, taille, oben] = lod ? [0.5, 9.6, 18.8].map(y => schalen.flatMap(f => f.punkte.filter(p => Math.abs(p[1] - y) < 1.6)).reduce((a, p) => Math.min(a, p[0]), 0)) : [0.6, 9.6, 17.4].map(y => rand(schalen, y, -1));
+  pruefe(unten < taille - 1 && oben < taille - 1, `Bilbao, lod ${lod}: Die Kante schwingt nicht (${[unten, taille, oben].map(x => x.toFixed(1))})`);
+  // Bremerhaven: links steht der Turm senkrecht, rechts wölbt er sich
+  const segelhaus = bauen(nachFoto.segelhochhaus, lod).flaechen.filter(f => f.eimer === 'G' && f.punkte.every(p => p[0] > -10 && p[0] < 7.5 && p[2] > -16));
+  const [r0, r1, r2] = [3, 20, 34.6].map(y => segelhaus.flatMap(f => f.punkte.filter(p => Math.abs(p[1] - y) < 2).map(p => p[0])).reduce((a, x) => Math.max(a, x), -99));
+  pruefe(r1 > r0 + 1 && r1 > r2 + 1, `Bremerhaven, lod ${lod}: Die rechte Kante ist nicht gewölbt (${[r0, r1, r2].map(x => x.toFixed(1))})`);
+  // Mittweida: Der gelbe Behälter ist gut ein Viertel breiter als der Schaft aus Ziegeln
+  const wasser = bauen(nachFoto.wasserturmMittweida, lod).flaechen.filter(f => f.eimer === 'F');
+  pruefe(rand(wasser, 19.2, 1) > 1.25 * rand(wasser, 12.4, 1), `Mittweida, lod ${lod}: Der Behälter lädt nicht aus`);
+}
+
+// ---- 8. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');
 const orte = lies('ortsbilder.js');
 pruefe(/import \{[^}]*segel[^}]*wasserfall[^}]*\} from '\.\/ortsbild-wasser\.js'/.test(orte), 'ortsbilder.js holt Schiffe und Wasserfälle aus ortsbild-wasser.js');

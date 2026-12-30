@@ -163,15 +163,6 @@ export function gradierwerk(w, h) {
   });
 }
 
-export function schanze(h, farbe) {
-  return teil(12, 8, h, ({ F }) => {
-    F.box(-4, 0, -4, 1.4, h - 1, 3.2, P.steel);
-    F.box(-4, h - 2.4, -4, 3.9, 2.4, 4.5, farbe);
-    F.extrude([[-5, h - 2], [-3, h - 2], [3, 5], [6, 5.5], [6, 4], [2, 3]], -6, -2, P.chalk);
-    F.box(2.4, 0, -4, 1.15, 4, 3, P.steel);
-  });
-}
-
 // Einzelstücke mit eigener Silhouette
 export const zeppelin = teil(32, 13, 23, b => {
   const { F, G, lod } = b;
