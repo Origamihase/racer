@@ -293,7 +293,7 @@ function turm(b) {
   });
 }
 
-export const stadtkircheKarlsruhe = bauwerk(29.2, 18.4, 41, b => b.xf([0, 0, -1], [0, 0, 0], S, () => {
+export const stadtkircheKarlsruhe = bauwerk(29.2, 18.4, 41, b => b.xf([0, 0, -0.96], [0, 0, 0], S, () => {
   vorhalle(b);
   rueckwand(b);
   schiff(b);
