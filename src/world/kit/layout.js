@@ -2384,10 +2384,13 @@ export function* planOrt(place, opts = {}) {
   if (opts.vorn && !modell && opts.tiefe !== false && opts.has) {
     const zonen = views.filter((v) => v.blick).map((v) => ({ side: v.side, u0: v.u0, u1: v.u1, tief: v.tief })).filter((v) => v.tief < lineD + 60);
     zonen.unshift({ side: 1, u0: greenU0, u1: sq.u0, tief: sq.d1 + 4, platz: sq.d1, stadt: !!stadt });
+    // Der Blick über den Ladepark (Titelbild) bleibt so weit offen, wie ladeviertel.js ihn lässt: Dort nichts Hohes mehr
+    const hof = plan.charge?.park;
+    const imHof = (b) => hof && b[1] > hof[1] && b[0] < hof[1] + 60 && b[3] > hof[2] - 40 && b[2] < hof[3] + 5;
     yield* inHuelle(stumm, planPlatzrand(plan, {
       ort: place.key ?? place.name ?? 'Ort', size, zonen, vorn: opts.vorn, note: prof.note, trees, add, infoOf: infoRest, has: opts.has, sx, toRoad, lineD, top, aabb, touches,
       frei: (it, b, hoch) => nachRegeln(it, infoRest) && !(river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank + 1)) &&
-        !(hoch && imBlick(it.x > STREET.curbL ? 1 : -1, b)) && !keep.some((q) => touches(aabbOf(q.side, 0, lineD + 60, q.u0, q.u1), b)) && -b[3] > 14 && -b[2] < len - 14,
+        !(hoch && (imHof(b) || imBlick(it.x > STREET.curbL ? 1 : -1, b))) && !keep.some((q) => touches(aabbOf(q.side, 0, lineD + 60, q.u0, q.u1), b)) && -b[3] > 14 && -b[2] < len - 14,
     }));
   }
   // An einem offenen Platz sieht man die Giebel der nächsten hinteren Häuserreihen.
