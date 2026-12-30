@@ -30,6 +30,10 @@ export const BAUWERK_CHAT = {
     'Sind die Statuen da oben echt? Adam 2023: „Das ist doch ein Mensch, wie der sich bewegt“ 🗿', // Rk8wBt3yK2A 11:42 bis 11:47, die Statuen: plan/ORTE.md
     'Schöne Grüße aus Coburg ans Schloss! 2017 hieß es dort: „Wir kommen schon miteinander aus“ 🏰😄', // 9W-j7EIyuj4 3:21:18 bis 3:21:29
   ],
+  Berchtesgaden: [
+    'Bemaltes Haus! Adam 2018 in Bielefeld: „Gemälde analysieren? Na klar, können wir machen“ 🎨', // R3Z_xuWR_9w 47:44
+    'Der türkise Balkon! 2024 im Stream der Stadt Kiel stand: „Lasst Adam auf den Balkon“ 😂', // AtOnP6baL8c 10:05
+  ],
   Berlin: [
     'Am Alex hieß es 2017 dauernd: „Wie spät ist es?“ Da oben hängen doch vier Uhren! 🕰️😂', // LGfQ7_gUVdw 4:21 bis 4:37
     'Rathausrot! 2017 ums Eck die Idee: „Haare live im Stream färben und dann noch für Spenden“ 💇😂', // LGfQ7_gUVdw 6:14 bis 6:27

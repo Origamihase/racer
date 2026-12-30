@@ -30,7 +30,7 @@ const WAAGE = [[X4, 0], [11.4, 1.6], [20.8, 1.6], [23.4, -1.4], [23.4, -6.2], [2
 /**
  * Fenster, unten bei y. o: { rahmen, rand (Breite der Leiste), holz (Farbe der Flügel), quer (Zahl der Querriegel) }.
  */
-function fenster(b, x, y, w, h, o) {
+export function fenster(b, x, y, w, h, o) {
   const { F, G, lod } = b;
   const { rahmen, rand = 0.16, holz = FARBE.holz, quer = 1 } = o;
   if (rahmen) F.box(x, y - rand, 0.02, w + 2 * rand, h + 2 * rand, 0.06, rahmen, { skip: 'k', bottom: true });

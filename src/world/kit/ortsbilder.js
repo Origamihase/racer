@@ -40,6 +40,7 @@ import { schlossBayreuth } from './ortsbild-bayreuth.js';
 import { stadtkircheKarlsruhe } from './ortsbild-karlsruhe.js';
 import { nordermarktFlensburg } from './ortsbild-flensburg.js';
 import { untermarktGoerlitz } from './ortsbild-goerlitz.js';
+import { hirschenhausBerchtesgaden } from './ortsbild-berchtesgaden.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -125,7 +126,8 @@ export function ortsbilder() {
   platz('Bayreuth', 'Neues Schloss', schlossBayreuth);
   dahinter('Bayreuth', 'Festspielhaus auf dem Grünen Hügel', giebel(10, 12, ziegel, schiefer), palais(19, 16, ziegel), linde(15));
   platz('Bensheim', 'Fachwerk am Markt unter dem Kirchberg', fach(10, 13, sand, ton), fach(8, 9, weiss, rot), spitz(6, 25, ziegel));
-  platz('Berchtesgaden', 'Doppeltürme der Stiftskirche', spitz(6, 29, weiss), lauben(17, 11, weiss), spitz(6, 29, weiss));
+  platz('Berchtesgaden', 'Hirschenhaus am Marktplatz', hirschenhausBerchtesgaden);
+  dahinter('Berchtesgaden', 'Doppeltürme der Stiftskirche', spitz(6, 29, weiss), lauben(17, 11, weiss), spitz(6, 29, weiss));
   platz('Berlin', 'Rotes Rathaus hinter dem Neptunbrunnen', rathausBerlin);
   platz('Beverungen', 'Weserburg und Fachwerk', bruchstein(turm('wehr', 10, 18, stein)), fach(10, 10, weiss, ton), linde(10));
   platz('Bielefeld', 'Sparrenburg', bruchstein(zinnen(10, 29)), bruchstein(boegen(3, 19, 9, stein)), bruchstein(zinnen(6, 12)));
