@@ -35,6 +35,9 @@ const zeilen = Object.values(BAUWERK_CHAT).flat();
   for (const l of zeilen) {
     ok([...untag(l)].length <= 95, `zu lang (${[...untag(l)].length}): ${l}`);
     ok(l === untag(l) || l.slice(1, l.indexOf(']')).split(' ').every((k) => k in FACTS), `unbekanntes Stichwort: ${l}`);
+    // Das Bauwerk steht das ganze Jahr: Redet eine Zeile von einem Fest, sagt sie dazu, in welchem Jahr das war. (Audit 11
+    // R80-A14, 30.12.2026: Vor dem Dom in Speyer las man auch im Juli, das sei „der einzige Weihnachtsmarkt, der noch offen hat“)
+    ok(!/weihnacht|advent|silvester|neujahr|\bostern|karneval|fasching|fastnacht|halloween/i.test(l) || /\b20\d\d\b/.test(l), `ein Fest ohne Jahr: ${l}`);
   }
 }
 
