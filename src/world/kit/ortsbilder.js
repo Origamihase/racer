@@ -63,6 +63,7 @@ import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
 import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
+import { rathausNossen } from './ortsbild-nossen.js';
 import { lindenplatzOffenburg } from './ortsbild-offenburg.js';
 import { rathausVilnius } from './ortsbild-vilnius.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
@@ -393,7 +394,8 @@ export function ortsbilder() {
   platz('Newport Beach', 'Balboa Fun Zone am Pier', palme(14), rad('riesenrad', 8, weiss), segel(16, blau));
   platz('Nizza', 'Place Masséna', placeMassena);
   platz('Norderstedt', 'Klinkerhaus im Grünen', linde(15), klinker(land(16, 11, rot, schiefer)), kirsch(12));
-  platz('Nossen', 'Schloss über der Mulde', rund(7, 20, sand, rot), land(21, 14, weiss, ton), giebel(8, 13, sand));
+  platz('Nossen', 'Rathaus mit Uhrturm am Markt', rathausNossen);
+  dahinter('Nossen', 'Schloss über der Mulde', rund(7, 20, sand, rot), land(21, 14, weiss, ton), giebel(8, 13, sand));
   platz('Nîmes', 'Säulen der Maison Carrée', maisonCarree, linde(14));
   platz('Nürnberg', 'Frauenkirche mit dem Männleinlaufen', frauenkircheNuernberg);
   platz('Nürburg', 'Tribüne und Zielgerade am Ring', tribuene, buero(10, 18, rot));
