@@ -188,7 +188,7 @@ export const LANDMARK_DIMS = {
   "platz-Bischofsheim in der Rhön": {"w":18,"d":11,"h":27},
   "platz-Bispingen": {"w":32,"d":14,"h":15},
   "platz-Bitterfeld-Wolfen": {"w":45,"d":16,"h":33},
-  "platz-Bludenz": {"w":34,"d":11,"h":17},
+  "platz-Bludenz": {"w":45,"d":16,"h":18.8},
   "platz-Bocholt": {"w":27,"d":18,"h":32.8},
   "platz-Bochum": {"w":37.8,"d":11,"h":30.7},
   "platz-Bochum - Wattenscheid": {"w":25,"d":11,"h":15},

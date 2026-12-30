@@ -115,6 +115,7 @@ import { rathausSchweinfurt } from './ortsbild-schweinfurt.js';
 import { schlossSchwetzingen } from './ortsbild-schwetzingen.js';
 import { juergenHeide } from './ortsbild-heide.js';
 import { lutherturmLudwigshafen } from './ortsbild-ludwigshafen.js';
+import { rathausgasseBludenz } from './ortsbild-bludenz.js';
 import { schlossErlangen } from './ortsbild-erlangen.js';
 import { haupttorMdina } from './ortsbild-mdina.js';
 import { palastNarbonne } from './ortsbild-narbonne.js';
@@ -238,7 +239,7 @@ export function ortsbilder() {
   platz('Bischofsheim in der Rhön', 'Zentturm', fach(10, 9, weiss, ton), quader(uhr(8, 27, stein, rot)));
   platz('Bispingen', 'Das verrückte Haus steht auf dem Dach', linde(12), tanne(15), verruecktesHaus);
   platz('Bitterfeld-Wolfen', 'Pegelturm am Goitzschesee', pegelturm);
-  platz('Bludenz', 'Laubengasse und Stadttor', lauben(16, 11, lachs), tor(8, 17, weiss, rot), alm(10, 10));
+  platz('Bludenz', 'Laubenhaus und Altes Rathaus in der Rathausgasse', rathausgasseBludenz);
   platz('Bocholt', 'Historisches Rathaus am Markt', rathausBocholt);
   platz('Bochum', 'Grünes Fördergerüst des Bergbau-Museums', rad('foerderturm', 6, kupfer), werk(12, 9, sand));
   platz('Bochum - Wattenscheid', 'Zechentor und Backsteinhäuser', giebel(8, 8), klinker(tor(9, 15, ziegel)), giebel(8, 8));
