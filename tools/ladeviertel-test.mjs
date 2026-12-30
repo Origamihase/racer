@@ -63,7 +63,8 @@ function pruefeOrt(plan, links = false) {
   pruefe(hof.length && hof.every((it) => it.tiefe && it.fern && aabb(it.fp)[0] > plan.charge.park[1]), n + ': Ausfahrt nicht frei oder Hof fehlt');
   const haeuser = hof.filter((it) => kit.info(it.name).hinter);
   pruefe(haeuser.length >= 2 && haeuser.every((it) => it.ry === -Math.PI / 2), n + ': keine zwei Fassaden zum Ladepark');
-  if (typisch[n]) pruefe(hof.some((it) => it.name === typisch[n]), n + ': ' + typisch[n] + ' fehlt');
+  // (hinter dem Ladepark ist Wiese: Der Baum steht dort ohne Baumscheibe)
+  if (typisch[n]) pruefe(hof.some((it) => it.name.replace(/Wiese$/, '') === typisch[n]), n + ': ' + typisch[n] + ' fehlt');
   if (n === 'Frankfurt am Main') pruefe(haeuser.some((it) => it.fp.h > 15), n + ': Hochhaus fehlt');
   const weg = hof.find((it) => it.name === 'gartenPfad');
   const figur = hof.find((it) => kit.info(it.name).kind === 'person');
