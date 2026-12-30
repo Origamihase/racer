@@ -1477,6 +1477,32 @@ export function* planOrt(place, opts = {}) {
         if (nah(it.x, it.z, r).some((f) => abstandGrundriss(f, it.x, it.z) < r)) weg.add(it);
         yield;
       }
+      // Ein Baum vor einem Turm, den vom Wagen aus auch kein Haus der Zeile verdeckt, entfällt (Büsum: Hinter dem letzten
+      // Haus stand einer vor dem Leuchtturm). Gerechnet in Steigungen vom Auge aus wie in imBlick
+      for (const l of plan.landmarks) {
+        const ziel = l.slot === 'skyline' && l.placed && l.view !== null && items.find((it) => it.name === l.name);
+        // (nur Türme und das Hauptstück breiter Wahrzeichen: Vor einem Berg oder einer Burg stehen Bäume, wie sie sollen)
+        const { w, mitte } = infoRest(l.name);
+        if (!ziel || (mitte === undefined && w > 40)) continue;
+        const [mx, mz] = [ziel.x - mitte * Math.sin(ziel.ry), ziel.z - mitte * Math.cos(ziel.ry)];
+        const stueck = mitte === undefined ? aabb(ziel.fp) : [mx - 14, mx + 14, mz - 14, mz + 14];
+        const seite = ziel.x > STREET.lane ? 1 : -1;
+        const vorn = items.filter((it) => !it.tiefe && it.fp && (it.x - STREET.lane) * seite > 0 && HOUSE_KINDS.has(infoRest(it.name).kind)).map((it) => aabb(it.fp));
+        for (let c = l.view - 57; c <= l.view + 3; c += 12) {
+          const winkel = ([x0, x1, z0, z1]) => {
+            const q = [x0, x1].flatMap((x) => [z0, z1].map((z) => (-z - c) / Math.max(0.1, (x - STREET.lane) * seite)));
+            return [Math.min(...q), Math.max(...q)];
+          };
+          const [lo, hi] = winkel(stueck);
+          const zeile = vorn.filter((b) => -b[2] > c).map(winkel);
+          for (const it of baeume) {
+            if ((it.x - STREET.lane) * seite < 0 || -it.z < c || -it.z > -ziel.z || weg.has(it)) continue;
+            const [a, b] = winkel(aabb(it.fp));
+            if (a < hi && b > lo && !zeile.some((q) => q[0] <= a && q[1] >= b)) weg.add(it);
+          }
+        }
+        yield;
+      }
       for (const it of hof) {
         const b = aabb(it.fp);
         if (nah(b[0], b[2], 0).some((f) => [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]].every(([x, z]) => imGrundriss(f, x, z, 0.05)))) weg.add(it);
