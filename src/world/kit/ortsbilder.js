@@ -44,6 +44,8 @@ import { hirschenhausBerchtesgaden } from './ortsbild-berchtesgaden.js';
 import { marktSaarbruecken } from './ortsbild-saarbruecken.js';
 import { altstadtmarktWarschau } from './ortsbild-warschau.js';
 import { rathaushofKoblenz } from './ortsbild-koblenz.js';
+import { haidplatzRegensburg } from './ortsbild-regensburg.js';
+import { marktplatzFritzlar } from './ortsbild-fritzlar.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -219,7 +221,8 @@ export function ortsbilder() {
   platz('Friedrichsdorf', 'Backhaus in der Hugenottensiedlung', fach(10, 10, weiss, ton), schlot(15), land(12, 9, gelb, schiefer));
   platz('Friedrichshafen', 'Zeppelin am Hafenbahnhof', zeppelin);
   platz('Friedrichstadt', 'Treppengiebel an der Gracht', stufen(8, 11, ziegel), stufen(7, 13, weiss), klinker(stufen(9, 12, rot)), stufen(7, 10, gelb));
-  platz('Fritzlar', 'Dom St. Peter', spitz(7, 26, stein), boegen(3, 13, 6, sand, kirche(13, 9, stein)), spitz(7, 26, stein));
+  platz('Fritzlar', 'Fachwerk am Marktplatz', marktplatzFritzlar);
+  dahinter('Fritzlar', 'Dom St. Peter', spitz(7, 26, stein), boegen(3, 13, 6, sand, kirche(13, 9, stein)), spitz(7, 26, stein));
   platz('Fränkisch-Crumbach', 'Schloss und Kirche im Odenwald', land(11, 10, weiss, holz), spitz(5, 23, weiss), kirche(12, 8, weiss, rot));
   platz('Fuldabrück', 'Hofzeile an der Fulda', fach(9, 9, sand), klinker(giebel(11, 10, rot)), land(9, 8, weiss, rot));
   platz('Funchal', 'Weiße Hanghäuser und Blüten auf Madeira', palme(16), land(10, 12), land(11, 9, lachs), kirsch(10));
@@ -379,7 +382,8 @@ export function ortsbilder() {
   platz('Rastatt', 'Rote Barockresidenz', palais(14, 13, ziegel), kuppel(10, 19, lachs), palais(14, 13, ziegel));
   platz('Rattenberg', 'Bunte Fassaden am Inn', haus('flach', 10, 12, lachs, ton), lauben(10, 13, mint), haus('flach', 9, 10, gelb, rot));
   platz('Ravensburg', 'Mehlsack und Stadttor', zinnen(8, 32, weiss), land(11, 10, gelb), tor(8, 19, weiss, ton));
-  platz('Regensburg', 'Steinerne Brücke und Brückturm', quader(boegen(5, 28, 7, stein)), tor(8, 23, sand, ton));
+  platz('Regensburg', 'Goldenes Kreuz am Haidplatz', haidplatzRegensburg);
+  dahinter('Regensburg', 'Steinerne Brücke und Brückturm', quader(boegen(5, 28, 7, stein)), tor(8, 23, sand, ton));
   platz('Rendsburg', 'Eisenbahnhochbrücke mit Schwebefähre', fachwerkbruecke(true));
   platz('Reutte (Österreich)', 'Hängebrücke bei Ehrenberg', tanne(17), steg('seil', 29, 13, grau), tanne(11));
   platz('Rex', 'Kapelle unter der großen Linde', linde(16), giebel(6, 6, weiss, rot), baum('obst', 9));
