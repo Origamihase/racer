@@ -373,7 +373,7 @@ export function registerAlpenSueden(T) {
     // vorn der Teich des Parks am Meer mit Palmenweg, dahinter die geböschte Stadtmauer, oben die Kathedrale
     waterFront(b, 140, -26, C);
     F.frust(0, -1.2, -31, 140, 10, 140, 8, 10.2, C.wall, { g: [0.88, 1.04], skip: 'b' });
-    F.box(0, -1.2, -62.5, 140, 10.2, 55, C.quay, { skip: 'bf' });
+    F.box(0, -1.2, -62.5, 139.8, 10.2, 55, C.quay, { skip: 'bf' }); // (seitlich 10 cm hinter der Mauer davor, sonst flimmern beide)
     if (near) merlons(b, -69, 69, 9, -27.4, 0.8, C.wall);
     for (let x = -60; x <= 60; x += 15) palm(b, x, 1.0, -2.2, 8.5, 0.5, x);
     const y0 = 9;

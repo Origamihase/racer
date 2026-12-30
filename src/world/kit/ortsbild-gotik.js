@@ -168,7 +168,7 @@ export const elisabethenkircheBasel = quader(bauwerk(43, 17, 43.1, b => {
       b.at(sx * (h - 0.1), 0, sz * (h - 0.1), 0, () => {
         F.box(0, 0, 0, 1.35, 13.6, 1.35, wand, { ...zug, skip: 'tb' });
         F.frust(0, 13.6, 0, 1.35, 1.35, 1.12, 1.12, 0.5, dunkel, { skip: 'b' });
-        F.box(0, 14.1, 0, 1.12, 7.4, 1.12, dunkel, { skip: 'b' });
+        F.box(0, 14.1, 0, 1.12, 7.36, 1.12, dunkel, { skip: 'b' });
         if (!lod) {
           F.box(0, 9.4, 0, 1.52, 0.24, 1.52, hell);
           for (const y of [17.4, 21.3]) F.box(0, y, 0, 1.3, 0.2, 1.3, russ);

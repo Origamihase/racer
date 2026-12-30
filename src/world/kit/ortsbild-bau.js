@@ -162,7 +162,7 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
     if (art === 'feuer') [0, 0.18, 0.38, 0.58, 0.78].forEach((a, i, l) => kranz(y * a, y * ((l[i + 1] ?? 1) - a), i % 2 ? dach : wand, 0));
     else kranz(0, y, wand, 0);
     kranz(0, 0.88, P.stone, 0.22);
-    kranz(y - 0.52, 0.52, dach, 0.32);
+    kranz(y - 0.52, 0.5, dach, 0.32); // oben 2 cm unter der Plattform des Turms
     if (art === 'feuer') {
       kranz(y, 0.46, P.darkMetal, 0.98);
       F.cyl(0, y + 0.46, 0, r * 0.76, r * 0.76, 2.85, P.petrol, oct);
@@ -217,12 +217,12 @@ export function boegen(n, w, h, farbe, oben) {
   const d = oben ? oben.d + 0.4 : 6;
   return teil(w, d, h + (oben?.h ?? 0), b => {
     const dx = w / n;
-    const pts = [[-w / 2, h], [-w / 2, 0]];
+    const pts = [[-w / 2, h - 0.3], [-w / 2, 0]]; // endet in der Deckplatte, nicht bündig mit ihr
     for (let i = 0; i < n; i++) {
       const [links, rechts, ...bogen] = arch((i - (n - 1) / 2) * dx, dx * 0.78, 0, h - 1.15, b.lod ? 5 : 10);
       pts.push(links, ...bogen.reverse(), rechts);
     }
-    pts.push([w / 2, 0], [w / 2, h]);
+    pts.push([w / 2, 0], [w / 2, h - 0.3]);
     b.F.extrude(pts, -d, -0.3, farbe);
     b.F.box(0, h - 0.6, -d / 2, w + 0.42, 0.6, d + 0.32, P.stone);
     if (oben) b.at(0, h, 0, 0, () => oben.bau(b));
