@@ -225,6 +225,10 @@ export const BAUWERK_CHAT = {
     'MC Adam 2023 über den Dächern von Marseille: „Hier ne geile Aussicht“. Von hier aus auch 🎤🏛️', // Twitch-Clip HeadstrongOutstandingBearCharlietheUnicorn-vSJ_fr86xJDbRyGF 0:00
     'Zehn Segelschiffe hatte MC Adam 2023 hier im Hafen, hat er gereimt. Und den Palast dazu? 🏛️⛵', // derselbe Clip 0:46
   ],
+  Monaco: [
+    'Goldene Buchstaben, grüne Engel: Vor diesem Casino war Adam im März 2022 live 🎰📱', // Wiki, 09.03.2022 Monaco und Nizza
+    'Casino voraus! Adam 2018: „in den meisten Casinos gesperrt“, er sei ja Kesselgucker 🎰😂', // 15dMc9rcCLo 2:50:55
+  ],
   Montpellier: [
     'Adam 2015 hier: „Auf der weltweit größten Fußgängerzone“, so sagte es die Stadtrundfahrt 🚶😄', // 5LuiPJK5fo4 5:06 bis 5:16
     'Montpellier ohne Karussell? „An jedem dritten Platz“ steht eins, hieß es hier 2015 🎠', // 5LuiPJK5fo4 6:18
@@ -273,6 +277,10 @@ export const BAUWERK_CHAT = {
   Prag: [
     'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
+  ],
+  Rotterdam: [
+    'Diesmal neigt Adam nicht die Kamera wie 2024 in Rotterdam: Die Häuser stehen so schief 🙃', // QtIUi7hYbXo 4:58
+    'Würfel zum Wohnen! Adam hat sich 2023 lieber einen mit 100 Seiten gekauft 🎲😂', // gZIZq9Ia09I 19:23
   ],
   Saarbrücken: [
     'Schöne Häuser hier! 2017 im Stream: „Ist halt auch viel Kameratechnik, muss man dazu sagen“ 🎥', // UOBSMzpMcIM 26:52
