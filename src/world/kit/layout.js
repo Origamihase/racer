@@ -1906,13 +1906,33 @@ export function* planOrt(place, opts = {}) {
     const infos = neu.map((n) => stumm(() => infoOf(n)));
     const luft = (infoOf(it.name).w - infos.reduce((n, i) => n + i.w, 0)) / neu.length;
     let u = -it.z - infoOf(it.name).w / 2 + luft / 2;
+    // Breiter als das alte (das Friesenhaus um einen Meter): Es rückt in die freie Seite. Ist daneben kein Platz, bleibt das alte.
+    if (luft < 0) {
+      const [von, bis] = nebenan(it);
+      const breit = infos.reduce((n, i) => n + i.w, 0);
+      if (bis - von < breit + 0.2) return;
+      u = Math.min(Math.max(u, von + 0.1), bis - breit - 0.1);
+    }
     plan.items.splice(plan.items.indexOf(it), 1);
     for (const [i, name] of neu.entries()) {
       const info = infos[i];
       const roof = info.roofCol !== undefined && info.roofCol !== THATCH && prof.roofs.length ? weighted(prof.roofs, h()) : undefined;
       add(name, it.x, 0, -(u + info.w / 2), it.ry, { tint: pick(h, farbenVon(name, info)), ...(roof === undefined ? {} : { roof }) });
-      u += info.w + luft;
+      u += info.w + Math.max(0, luft);
     }
+  }
+  /** Von wo bis wo (u) neben dem Haus it auf seiner Seite kein anderes Haus und kein Platz liegt. */
+  function nebenan(it) {
+    const [x0, x1, z0, z1] = aabb(it.fp);
+    let [von, bis] = [-Infinity, Infinity];
+    const grenze = (q) => {
+      if (q[1] < x0 || q[0] > x1) return;
+      if (-q[2] <= -z1 + 0.5) von = Math.max(von, -q[2]);
+      else if (-q[3] >= -z0 - 0.5) bis = Math.min(bis, -q[3]);
+    };
+    for (const o of plan.items) if (o !== it && !o.tiefe && HOUSE_KINDS.has(infoOf(o.name).kind)) grenze(aabb(o.fp));
+    for (const q of plan.squares) grenze(aabbOf(q.side, q.d0, q.d1, q.u0, q.u1));
+    return [von, bis];
   }
   function* nachbarnOrdnen() {
     const zeilen = { 1: [], [-1]: [] };
