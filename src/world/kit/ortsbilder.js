@@ -6,7 +6,7 @@ import { PAL } from './palette.js';
 import { platz, haus, turm, baum, boegen, klinker, bruchstein, quader } from './ortsbild-bau.js';
 import {
   schlot, speicher, rad, steg, felsen, aussicht, segel, pyramide, halle, gradierwerk, schanze, maisonCarree,
-  duomo, rathausStralsund, mole, canadaPlace, palastWarschau, schatzhaus, museum, pappe, obereversand, fachwerkbruecke, porta, kran, tribuene, flugzeug, spodek, jet, grazerUhr, ring, bahnhofsturm, kugelbake, zeppelin, rakete, tetraeder, wasserburg, hexenturm, burgOsaka, torso, kubus,
+  duomo, rathausStralsund, mole, canadaPlace, palastWarschau, schatzhaus, museum, pappe, obereversand, fachwerkbruecke, porta, kran, tribuene, flugzeug, spodek, jet, grazerUhr, ring, bahnhofsturm, kugelbake, zeppelin, rakete, tetraeder, wasserburg, hexenturm, burgOsaka, torso,
 } from './ortsbild-motive.js';
 import {
   burgMaienfels, domKultury, faroAColon, holzbergturm, mercateum, riesenstuhl, schwerterImFels, staatenDenkmal, suedlichsteBoje, verruecktesHaus,
@@ -59,6 +59,7 @@ import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { kubushaeuserRotterdam } from './ortsbild-rotterdam.js';
 import { domWorms, marktWorms } from './ortsbild-worms.js';
 import { residenzPassau } from './ortsbild-passau.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
@@ -413,7 +414,7 @@ export function ortsbilder() {
   platz('Riedstadt', 'Büchnerhaus im Ried', land(16, 8, sand, rot), linde(13), giebel(9, 7, weiss));
   platz('Romanshorn', 'Kirche am Fährhafen', kirche(12, 9, stein, rot), giebel(7, 15, weiss), segel(14, sand));
   platz('Rostock', 'Kröpeliner Tor', stufen(9, 14), klinker(tor(10, 32, rot, rot)), stufen(8, 12, sand));
-  platz('Rotterdam', 'Gelbe Kubushäuser', kubus, kubus, kubus);
+  platz('Rotterdam', 'Gelbe Kubushäuser', kubushaeuserRotterdam);
   platz('Roßhaupt', 'Zwiebelturm in Rozvadov', tanne(14), kirche(11, 9, weiss, grau), zwiebel(5, 17, gelb, schiefer));
   platz('Rumia', 'Kaschubische Giebel und Kiefern', giebel(10, 8, sand, rot), tanne(16), giebel(9, 8, weiss, schiefer));
   platz('Rust', 'Schloss Balthasar im Freizeitpark', rund(6, 18, sand, rot), fach(13, 10, weiss, rot), rund(6, 18, sand, rot));

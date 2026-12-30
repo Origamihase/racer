@@ -309,15 +309,6 @@ export const torso = teil(17, 18, 54, b => {
   });
 });
 
-export const kubus = teil(11, 13, 19, b => {
-  b.F.cyl(0, 0, -6.5, 2.5, 2.4, 10, P.granite, { seg: 6, facet: true });
-  b.xf([0, 12.5, -6.5], [0.61, 0, Math.PI / 4], 1, () => {
-    b.F.box(0, -3.8, 0, 7.6, 7.6, 7.6, P.signYellow);
-    b.F.box(0, 3.55, 0, 7.85, 0.41, 7.85, P.darkMetal);
-    for (const s of [-1, 1]) b.G.box(2.4 * s, -3.9, 0, 1.5, 7.8, 7.8, P.petrol);
-  });
-});
-
 export const kugelbake = teil(16, 15, 28, b => {
   const { F } = b;
   for (const x of [-1, 1]) for (const z of [-1, 1]) {

@@ -274,6 +274,10 @@ export const BAUWERK_CHAT = {
     'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
   ],
+  Rotterdam: [
+    'Diesmal neigt Adam nicht die Kamera wie 2024 in Rotterdam: Die Häuser stehen so schief 🙃', // QtIUi7hYbXo 4:58
+    'Würfel zum Wohnen! Adam hat sich 2023 lieber einen mit 100 Seiten gekauft 🎲😂', // gZIZq9Ia09I 19:23
+  ],
   Saarbrücken: [
     'Schöne Häuser hier! 2017 im Stream: „Ist halt auch viel Kameratechnik, muss man dazu sagen“ 🎥', // UOBSMzpMcIM 26:52
     'Die Laterne! 2017 sah der Chat hier eine kaputte, die vor Ort keiner bemerkt hatte 😂', // UOBSMzpMcIM 33:37
