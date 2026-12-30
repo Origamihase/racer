@@ -3,7 +3,7 @@
 // Der Browser-Teil (jede Einblendung gegen dasselbe Rechteck gemessen) ist tools/sicht-check.js.
 import { gameSource } from './lib/main-source.mjs';
 import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W, wertungPlatz, touchTop, NIEDRIG_H } from '../src/ui/sicht.js';
-import { BOARD, STUDIO, MEGAFON_WUENSCHE, BRUNNEN_MEGAFON, BRUNNEN_NOMI, DURCHSAGEN, DURCHSAGEN_REGEN, RAHMEN, RAHMEN_GAP } from '../src/data.js';
+import { BOARD, STUDIO, MEGAFON_WUENSCHE, BRUNNEN_MEGAFON, BRUNNEN_NOMI, DURCHSAGEN, DURCHSAGEN_REGEN, DURCHSAGEN_SCHNEE, RAHMEN, RAHMEN_GAP } from '../src/data.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -151,7 +151,7 @@ check(DURCHSAGEN[0].voice === 'kassandra' && DURCHSAGEN[0].text === 'Treffen sic
 check(has(DURCHSAGEN, 'william', 'Mein Sack ist nass!'), '„Mein Sack ist nass!“ (Brüll-William)');
 check(has(DURCHSAGEN, 'kassandra', 'Achtung, Achtung. Das Tralala bitte nicht anfassen.'), '„Achtung, Achtung. Das Tralala bitte nicht anfassen.“ (Fräulein Kassandra)');
 check(DURCHSAGEN_REGEN.some((d) => d.text.startsWith('Treffen sich zwei Scheibenwischer.')) && !DURCHSAGEN.some((d) => d.text.includes('Scheibenwischer')), 'der Scheibenwischer-Witz bleibt, in der Regenliste');
-const all = [...DURCHSAGEN, ...DURCHSAGEN_REGEN].map((d) => d.text);
+const all = [...DURCHSAGEN, ...DURCHSAGEN_REGEN, ...DURCHSAGEN_SCHNEE].map((d) => d.text);
 check(new Set(all).size === all.length, `keine Durchsage doppelt (${all.length} Zeilen)`);
 
 // Der Browser-Teil misst den Untertitel mit dem längsten Satz jedes Sprechers: In den Daten ist keiner länger
