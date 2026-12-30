@@ -625,5 +625,5 @@ export const muensterMergentheim = bauwerk(34.6, 15, 45.7, b => b.at(4, 0, 0, 0,
   }
   for (const x of [6, 9.6]) fenster(x, -4.4, 1.4, 5, 7);
   // die Kante des Giebels ganz links ist mit Kupfer gedeckt
-  for (const [z0, z1] of [[-2.95, -9], [-15.05, -9]]) b.at(-21.2, 0, 0, -Math.PI / 2, () => F.extrude(outward([[z0, 15.95], [z1, 23.35], [z1, 23.75], [z0, 16.35]]), -0.1, 0.3, kupfer, { bottom: true }));
+  for (const [z0, z1] of [[-2.95, -9], [-15.05, -9]]) b.at(-21.2, 0, 0, -Math.PI / 2, () => b.dach(() => F.extrude(outward([[z0, 15.95], [z1, 23.35], [z1, 23.75], [z0, 16.35]]), -0.1, 0.3, kupfer, { bottom: true })));
 }));

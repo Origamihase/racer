@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 const ZUERST = [
   'zielwahl', 'startorte', 'gehende', 'gehende2', 'gehende3', 'journey', 'verkehrski', 'ortsbau-stuecke', 'ortsbau', 'citykit-orte3', 'citykit-orte4', 'citykit-orte1', 'citykit-orte2', 'platzladen-orte', 'marktkauf', 'memeslive', 'baustellenschilder', 'fassaden',
   'zwischenstopp', 'map', 'vorbau', 'ansagen', 'erlebnisse', 'erlebnisfluss', 'gluecksrad', 'auftakt', 'dauerlauf', 'kronen', 'geld', 'stopp', 'mitverkehr', 'xxl', 'citykit',
-  'weihnachtsmarkt', 'koplanar', 'wiederholung', 'andenken', 'schilderjagd', 'platzsicht', 'nahansicht', 'brunnen', 'streamgags', 'brunnenhalt', 'raten', 'sprache', 'prost', 'brunnensicht', 'fernziel', 'stadttiefe', 'laden2', 'reihen',
+  'weihnachtsmarkt', 'koplanar', 'wiederholung', 'andenken', 'schilderjagd', 'platzsicht', 'nahansicht', 'brunnen', 'streamgags', 'brunnenhalt', 'raten', 'sprache', 'prost', 'brunnensicht', 'brunnenblick', 'fernziel', 'stadttiefe', 'laden2', 'reihen',
   'leine', 'heyomi', 'spielspass', 'flusskarte', 'lava', 'testlauf5', 'rubriken', 'taktgeber', 'wiper', 'bausteine', 'tafelplatz',
   'abspannzahlen', 'durchsicht', 'schilder', 'ortsbilder', 'ortschat', 'wertung', 'course', 'testlauf3', 'fangboden', 'hymne',
   'trip', 'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',

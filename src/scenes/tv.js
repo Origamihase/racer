@@ -1,7 +1,7 @@
 // BrunnenTV am Navi-Ziel: Einstellungen, Megafon, Album-Standbild – aus main.js gelöst. Was die Folge vom Spiel
 // braucht, holt sie über den Szenen-Kontext m (scenes/context.js).
 import * as THREE from 'three';
-import { TV, ONE_SIDED, FINALE_PLAN, brunnenSeite, brunnenSpitzen, brunnenSteine, dollyFor, megaphoneAt, schnittFolgen, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, walteWo, windowAt } from '../world/xxl/brunnentv.js';
+import { TV, ONE_SIDED, FINALE_PLAN, brunnenSeite, brunnenSpitzen, brunnenSteine, dollyFor, megaphoneAt, rufBlick, schnittFolgen, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, walteWo, windowAt } from '../world/xxl/brunnentv.js';
 import { goalKind } from '../world/kit/layout.js';
 import { places } from '../map/graph.js';
 import { buildHandMegaphone } from '../models/megaphone.js';
@@ -79,7 +79,7 @@ export function tvBegin(e) {
   // (Laternen und Pfosten der Zierden: Der Schwenk fährt an ihnen vorbei, nicht hinter ihnen her)
   const posts = fi && fi.pass ? zierPlan(fi.pass) : null;
   r.seite = brunnenSeite(r.f.x, m.tesla.root.scale.x);
-  const bau = fi && fi.r > 0 ? { r: fi.r, h: fi.h, spitzen: brunnenSpitzen(q.object, fi.r), zustand: q.object.userData.zustand } : {};
+  const bau = fi && fi.r > 0 ? { r: fi.r, h: fi.h, water: fi.water, spitzen: brunnenSpitzen(q.object, fi.r), zustand: q.object.userData.zustand } : {};
   r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, { ...bau, dreh: r.dreh, oneSided, posts, seite: r.seite }, r.plan, fin ? FINALE_CAMS : []);
   Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi: { ...fi, ...bau } });
   // Sport beginnt direkt auf dem Platz, unabhängig von der vorherigen Kamera.
@@ -184,20 +184,15 @@ export function tvKamera(t) {
   return shotAt(t, tvRun.shots);
 }
 
-// Der Schwenk hält die Spitze im Bild. Bei hohen Fontänen (Halle, Hamburg) verschwand dadurch
-// das Becken beim Ruf. Den unteren Bildrand bis zum Boden öffnen, der obere bleibt wo er ist.
-// shotPose schreibt für jedes Bild eine neue Blickrichtung, der Plan der Folge bleibt unverändert.
-function sportWinkel({ pos, look }, fov) {
-  const d = Math.hypot(pos[0] - look[0], pos[2] - look[2]);
-  const mitte = Math.atan2(look[1] - pos[1], d);
-  const halb = THREE.MathUtils.degToRad(fov / 2);
-  const unten = Math.atan2(-pos[1], d);
-  if (mitte - halb > unten) {
-    const oben = mitte + halb;
-    look[1] = pos[1] + d * Math.tan((oben + unten) / 2);
-    return THREE.MathUtils.radToDeg(oben - unten);
-  }
-  return fov;
+/** Die Kamera auf die Einstellung s zur Zeit t stellen (hochkant etwas zurück, dollyFor); beim Ruf mit dem ganzen Brunnen (rufBlick). */
+function stelleKamera(s, t) {
+  const { pose } = tvRun;
+  const aspect = window.innerWidth / window.innerHeight;
+  shotPose(s, t, pose, dollyFor(aspect, s.dolly));
+  const fov = rufBlick(s, t, pose, aspect);
+  m.camera.position.fromArray(pose.pos).applyMatrix4(m.carMatrix);
+  m.camera.lookAt(m.tmpV2.fromArray(pose.look).applyMatrix4(m.carMatrix));
+  m.setFov(fov);
 }
 
 /** Nach der Welt: Fenster, Megafon und Kamera dieses Bilds. Ergebnis: { inside, look, megafon } für Mini Adam. */
@@ -220,18 +215,9 @@ export function tvPlace(dt) {
   // die erste Einstellung der Folge (dorthin gleitet die Drohne, aus dem Cockpit wird abgeblendet) und die letzte
   const first = S.seq[0][2];
   const lastS = S[S.seq[S.seq.length - 1][2]];
-  // hochkant fährt jede Kamera etwas zurück, damit Wagen und Brunnen ins schmale Bild passen (dollyFor)
-  const aspect = window.innerWidth / window.innerHeight;
   if (r.lauf) {
     laufBild(r, t);
-    if (shot !== 'lauf') {
-      const s = S[shot];
-      shotPose(s, t, r.pose, dollyFor(aspect, s.dolly));
-      const fov = sportWinkel(r.pose, s.fov);
-      m.camera.position.fromArray(r.pose.pos).applyMatrix4(m.carMatrix);
-      m.camera.lookAt(m.tmpV2.fromArray(r.pose.look).applyMatrix4(m.carMatrix));
-      m.setFov(fov);
-    }
+    if (shot !== 'lauf') stelleKamera(S[shot], t);
     fade = 1 - smoothstep(0, TV.fade, t) + smoothstep(TV.end - TV.fade, TV.end, t);
     m.drone.init = false;
   } else if (shot === first && ck && t < TV.fade) {
@@ -241,26 +227,16 @@ export function tvPlace(dt) {
     inside = true;
     fade = t / TV.fade;
   } else if (fc && S[fc.name]) {
-    // Erzählung des Staffelfinales: jede Einstellung fährt ihre Bahn in der Länge ihres Satzes
-    const s = { ...S[fc.name], t: [0, Math.max(0.5, fc.d)] };
-    shotPose(s, fc.u, r.pose, dollyFor(aspect, s.dolly));
-    m.camera.position.fromArray(r.pose.pos).applyMatrix4(m.carMatrix);
-    m.camera.lookAt(m.tmpV2.fromArray(r.pose.look).applyMatrix4(m.carMatrix));
-    m.setFov(s.fov);
+    // Erzählung des Staffelfinales: jede Einstellung fährt ihre Bahn in der Länge ihres Satzes (für rufBlick zu kurz)
+    stelleKamera({ ...S[fc.name], ganz: null, t: [0, Math.max(0.5, fc.d)] }, fc.u);
   } else if (shot !== 'zurueck') {
-    const s = S[shot];
-    shotPose(s, t, r.pose, dollyFor(aspect, s.dolly));
-    m.tmpV.fromArray(r.pose.pos).applyMatrix4(m.carMatrix);
-    m.tmpV2.fromArray(r.pose.look).applyMatrix4(m.carMatrix);
+    stelleKamera(S[shot], t);
     if (shot === first && !ck) {
       // von der Drohne gleitet die Kamera in die erste Einstellung
       const k = smoothstep(0, TV.card, t);
-      m.tmpV.lerpVectors(r.from, m.tmpV, k);
-      m.tmpV2.lerpVectors(r.fromLook, m.tmpV2, k);
+      m.camera.position.lerpVectors(r.from, m.camera.position, k);
+      m.camera.lookAt(m.tmpV2.lerpVectors(r.fromLook, m.tmpV2, k));
     }
-    m.camera.position.copy(m.tmpV);
-    m.camera.lookAt(m.tmpV2);
-    m.setFov(s.fov);
     if (shot === first && ck) fade = 1 - (t - TV.fade) / TV.fade;
   } else {
     // zurück zur Kamera des Spielers: kurz abblenden (aus der letzten Einstellung), dann steht seine Kamera da (Cockpit
@@ -268,10 +244,7 @@ export function tvPlace(dt) {
     // quer über den Wagen
     const sw = TV.back[0] + TV.fade;
     if (t < sw) {
-      shotPose(lastS, TV.back[0], r.pose, dollyFor(aspect, lastS.dolly));
-      m.camera.position.fromArray(r.pose.pos).applyMatrix4(m.carMatrix);
-      m.camera.lookAt(m.tmpV2.fromArray(r.pose.look).applyMatrix4(m.carMatrix));
-      m.setFov(lastS.fov);
+      stelleKamera(lastS, TV.back[0]);
       fade = (t - TV.back[0]) / TV.fade;
       m.drone.init = false;
     } else {

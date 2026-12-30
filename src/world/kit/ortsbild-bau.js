@@ -20,8 +20,15 @@ export const klinker = gemauert(BACKSTEIN);
 export const bruchstein = gemauert(BRUCHSTEIN);
 /** Aus gerade behauenen Steinen in Lagen. */
 export const quader = gemauert(QUADER);
+// Seine Dächer tragen Ziegel oder Schiefer wie die Häuser daneben, auch wo ein Modell sie nur glatt anlegt (gedeckt, citycore.js).
+function mitZiegeln(b, bau) {
+  const vorher = b.ziegeldach;
+  b.ziegeldach = true;
+  bau(b);
+  b.ziegeldach = vorher;
+}
 /** Teil, für das der Ort bekannt ist. Es steht rechts am Platz (rechts, weil der Wagen von dort kommt), und davor bleibt es frei. */
-export const bauwerk = (w, d, h, bau) => ({ ...teil(w, d, h, bau), bekannt: true });
+export const bauwerk = (w, d, h, bau) => ({ ...teil(w, d, h, b => mitZiegeln(b, bau)), bekannt: true });
 
 /** Das Kopfsteinpflaster des Platzes in den Hof oder unter die Markisen fortsetzen (street.js, plaza:kopf). */
 export function platzpflaster(F, links, rechts, vorn, hinten) {

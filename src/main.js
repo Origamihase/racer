@@ -162,6 +162,8 @@ try {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 } catch (e) {
   loadingEl.innerHTML = '<div class="load-card"><h1>Mini Adam</h1><p>WebGL konnte nicht gestartet werden. Bitte eine aktuelle Version von Google Chrome verwenden und die Hardware-Beschleunigung einschalten.</p></div>';
+  // (die Tafel sagt es schon: errorbox.js legt nicht noch den Fehlerkasten mit dem englischen Wortlaut darüber)
+  if (e instanceof Error) e.gemeldet = true;
   throw e;
 }
 let pixelRatio = quality.pr;
@@ -590,6 +592,8 @@ function setSpiegel(on) {
   schriftSpiegeln(on);
   cityKit().core.blaetter.hochladen();
   fremdeFolien().hochladen();
+  // die Jobliste steht die ganze Fahrt am Rand und nennt eine Seite („… der freigeschalteten linken Spur“, ui.js jobs)
+  if (game.running) ui.jobs(game.jobs, game.fiveStand());
 }
 function spiegelTick() {
   const tr = xxl.trip;
@@ -672,7 +676,7 @@ const menus = new Menus(app, {
     if (name === 'pause') return game;
     if (name === 'karte') return { save, nav: xxlNav, dark: paused && game.darkDisplay, odo: paused ? game.odometer : null, home: startId, pick: state === 'title' ? pickStart : null };
     // BrunnenTV-Album: Folgen aus dem Spielstand, Bilder unter ihrem eigenen Schlüssel (frisch gelesen)
-    if (name === 'album') return { save, pics: loadPictures(), tab: 'folgen' };
+    if (name === 'album') return { save, pics: loadPictures(), tab: 'folgen', odo: paused ? game.odometer : null };
     // Guthaben frisch, falls im Shop aus dem Abspann heraus eingekauft wurde
     if (name === 'over') return lastOver ? overDaten() : data;
     return data;
@@ -2028,10 +2032,11 @@ let abspannBis = 0;
  * Frist auf der Wanduhr ab dem Einreihen einer Liedansage: Die Antwort der Stadtpolizei lief über das Radio in voller
  * Lautstärke.) In der Pause spricht niemand: Dort klingt es so laut wie eingestellt. (R78-A19, 24.12.2026: Der angehaltene Satz
  * zählte weiter, das Radio blieb die ganze Pause auf RADIO.duck, und wer dabei den Regler einstellte, stellte ihn zu laut)
+ * Und nie für Stimmen, die man nicht hört (Game.radioDuck).
  */
 function radioLeise() {
   if (paused) return false;
-  return game.radioDuck || (imAbspann() && (!!speech.busy || performance.now() < abspannBis));
+  return game.radioDuck || (imAbspann() && speech.hoerbar !== false && (!!speech.busy || performance.now() < abspannBis));
 }
 function abspannAnsage(id, done = null, tuned = radio.tuned) {
   // (aus einem älteren Umschalten – done der Abschlussansage, die das Weiterschalten gerade zurückzieht: nichts mehr

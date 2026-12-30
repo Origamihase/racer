@@ -326,16 +326,13 @@ function penOf(out) {
 /**
  * Stellen, an denen der Weg eines Abschnitts mit Brücken (crossings.js sectionWater) geteilt wird: jede Stelle der
  * Karte, an der er über Wasser führt, mit dem s, bei dem der Wagen in der Welt über die Mitte der Brücke fährt
- * (zwei Gewässer unter einer Brücke: verteilt über ihre halbe Breite). sec.orig: der ursprüngliche Abschnitt, wenn sec
+ * (mehrere Gewässer unter einer Brücke: um sie verteilt, crossings.js). sec.orig: der ursprüngliche Abschnitt, wenn sec
  * nur sein Rest ab dem Auto ist (recut).
  */
 function waterCuts(sec) {
   const base = sec.orig || sec;
   const cuts = [];
-  for (const b of sectionWater(base)) {
-    const m = b.map.length;
-    b.map.forEach((q, j) => cuts.push({ x: q.x, y: q.y, s: base.s0 + b.s + (m > 1 ? (j / (m - 1) - 0.5) * b.half : 0) }));
-  }
+  for (const b of sectionWater(base)) for (const q of b.map) cuts.push({ x: q.x, y: q.y, s: base.s0 + q.s });
   return cuts;
 }
 /**
@@ -957,6 +954,15 @@ export function fmtKm(km) {
   const up = Math.ceil(km * 10 - 1e-6) / 10;
   return up < 10 ? up.toFixed(1).replace('.', ',') + ' km' : Math.round(km).toLocaleString('de-DE') + ' km';
 }
+/**
+ * Entfernung bis zu einer Ausfahrt, m Meter Straße und km Reisekilometer voraus: auf den letzten near Metern die Meter,
+ * davor die Reisekilometer. Sechs Autobahnstücke sind in Wirklichkeit kürzer als ihre Straße im Spiel (graph.js LMIN,
+ * Frankfurter Kreuz – Flughafen: 0,5 km auf 1400 m). Führt der Weg darüber, gibt es eine Stelle, ab der die Straße mehr
+ * Meter hat als die Reise: Schon dort beginnen die Meter, sonst stiege die Zahl beim Wechsel („1,1 km“, dann „1500 m“).
+ */
+export function fmtExit(m, km, near) {
+  return m <= near || m > km * 1000 + 1e-6 ? fmtRoad(m) : fmtKm(km);
+}
 /** Gefahrene Reisekilometer (Kilometerzähler): abgerundet – „100 km“ steht da, sobald sie voll sind. */
 export function fmtOdo(km) {
   const down = Math.floor(km * 10 + 1e-6) / 10;
@@ -1160,7 +1166,10 @@ export class NavModel {
   rebuild() {
     const trip = this.trip;
     this.curVersion = trip.version;
-    const { pieces, pen } = this.build(trip.cur, null);
+    // Eben an einer Ausfahrt ab, die der Plan nicht nahm: Ihr Zweig ist noch nicht gebaut (buildRoute baut nur den
+    // geplanten) und beginnt, wo die Autobahn aufhört. Ohne ihr Ende finge er südlich des Knotens Richtung Norden an
+    const vor = trip.cur.fork && this.cache.get(trip.cur.fork.sec.id);
+    const { pieces, pen } = this.build(trip.cur, vor ? vor.pen : null);
     const cur = new Line();
     for (const p of pieces) cur.push(p.pts, p.s0, p.s1, p.kind);
     this.cur = cur;
@@ -1536,12 +1545,12 @@ export class NavModel {
    * target, next}. Ohne bekannte Stelle (dem Straßenverlauf folgen) ist dist 0 und wird nicht gezeigt.
    * Ohne Ziel nennt die Ansage nur die Straße – und ein Autobahnende, das auf dem eigenen Weg liegt.
    * next: die nächste Ausfahrt auf der eigenen Autobahn (trip.nextExit), auch wenn die Route geradeaus bleibt, mit say
-   * in denselben Worten wie die Ansage (auf den letzten NEAR_M Metern Straße Meter, davor Reisekilometer) – oder null.
+   * in denselben Worten wie die Ansage (auf den letzten NEAR_M Metern Straße Meter, davor Reisekilometer, fmtExit) – oder null.
    *
    * Die Ausfahrt hat zwei Zustände, der Wechsel liegt am ersten Vorwegweiser (BOARD_M): Davor ist sie eine ruhige
    * Vorschau (calm: Name der Ausfahrt, darunter „in 55 km“ in Reisekilometern); ab der Tafel zählt say die Meter
    * Straße bis zur Gabelung herunter, genau wie Tafeln und Baken – und die Spurpfeile erscheinen. Meter nennt say
-   * schon auf den letzten NEAR_M davor (die Vorschau heißt dann „in 1450 m“), dann ist die Tafel schon zu sehen.
+   * schon auf den letzten NEAR_M davor (die Vorschau heißt dann „in 1450 m“, fmtExit), dann ist die Tafel schon zu sehen.
    */
   instruction() {
     const trip = this.trip;
@@ -1553,7 +1562,7 @@ export class NavModel {
     };
     const nx = trip.nextExit();
     if (nx) {
-      nx.say = nx.dist <= Math.max(parkBoard(nx.fork), NEAR_M) ? fmtRoad(nx.dist) : fmtKm(trip.reach(nx.fork.s).km);
+      nx.say = fmtExit(nx.dist, trip.reach(nx.fork.s).km, Math.max(parkBoard(nx.fork), NEAR_M));
       out.next = nx;
     }
     // gerade unterwegs zu einem Terminal? Dann ist die Überfahrt die nächste Handlung (Stelle: das Terminal der Fahrt)
@@ -1611,7 +1620,7 @@ export class NavModel {
       out.km = this.kmAhead(g.dist);
       // vor der Ausfahrt eines Ladeparks steht schon 2000 m vorher seine Tafel (parks.js parkBoard): ab dort Meter
       out.calm = g.far || g.dist > (parkBoard(g.fork) || BOARD_M);
-      out.say = g.far || g.dist > Math.max(parkBoard(g.fork), NEAR_M) ? fmtKm(g.toKm) : fmtRoad(g.dist);
+      out.say = fmtExit(g.dist, g.toKm, g.far ? 0 : Math.max(parkBoard(g.fork), NEAR_M));
       out.node = g.node;
       out.fork = g.fork || null;
       // der Name wie auf dem Schild an der Gabelung (hinter dem Horizont, wo es sie noch nicht gibt, der Titel der Ansage)

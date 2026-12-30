@@ -189,6 +189,15 @@ export const NUR_HALB = 50;
  * zu jeder Seite); bei 55° ist das Bild auch in 21:9 nur gut NUR_HALB zu jeder Seite breit.
  */
 const FOV_NUR = 55;
+/** So weit darf sich das Bild höchstens öffnen, um beim Ruf Becken und Spitze zu zeigen (rufBlick); wie beim Standbild, darüber verzerrt es. */
+const FOV_RUF = 65;
+/** Nach diesem Teil ihrer Fahrt zeigt die Kamera den ganzen Brunnen: kurz bevor Mini Adam ruft (c und d: 7,6 bis 16,6 s). */
+const RUF_BIS = 0.55;
+
+/** Senkrechter Blickwinkel im Bild (Grad) für verlangte fov wie main/kameras.js setFov; aspect: Breite durch Höhe. */
+function senkrecht(fov, aspect) {
+  return Math.min(VFOV_MAX, Math.max(fov, (Math.atan(Math.tan((HFOV * Math.PI) / 360) / aspect) * 360) / Math.PI));
+}
 
 /**
  * Kleinster Winkel (Grad) zwischen der Blickrichtung look − pos und einem Punkt des Wagens (CAR_PTS), quer gemessen
@@ -263,7 +272,7 @@ function vorderseite(f, fi) {
 /**
  * Die Kameras der Folge im Rahmen des haltenden Wagens: f = Mitte des Brunnens am Boden ({x, z}, links vor dem Wagen),
  * r = Radius seiner Insel, fi = Maße des Brunnens ({ r, h } seines Bausteins; ohne sie aus der Insel geschätzt; spitzen:
- * was ihn wirklich oben begrenzt, brunnenSpitzen; seite:
+ * was ihn wirklich oben begrenzt, brunnenSpitzen; water: wie hoch das Wasser im Becken steht; seite:
  * durch welches Fenster, brunnenSeite – −1: Mini Adam ruft quer über den Beifahrersitz hinaus), plan =
  * welche Einstellung in welchem Abschnitt läuft (tvPlan; ohne ihn die klassische Folge). Jede Kamera fährt in ihrer Zeit
  * langsam von a nach b (oder auf einem Bogen um den Brunnen, orbit) und schaut dabei auf look:
@@ -286,14 +295,17 @@ function vorderseite(f, fi) {
  */
 export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   const P = { ...CLASSIC, ...(plan || {}) };
-  // Fenster: 0,1 m höher als zuerst gebaut, damit die Leiste unter dem Fenster den Trichter weiter unten quert. Ganz
-  // darunter läuft sie aus keiner Kamerahöhe: Sie liegt nur gut 10 cm vor dem Trichter, dessen Rand unter ihre Höhe
-  // reicht; frei wäre er erst bei knapp 2 m, und schon ab 1,4 m schiebt sich die A-Säule vor Mini Adams Auge.
-  const fenster = [MOUTH[0] - 1.3, MOUTH[1] + 0.3, MOUTH[2] - 1.0];
   // Mini Adams Mund: geht die Folge durchs Fenster des Beifahrers (fi.seite −1, brunnenSeite), sitzt er auf der anderen
   // Seite des Wagens und ruft quer über den Beifahrersitz hinaus – Fenster und Profil stehen weiter vor dem offenen
   // Fenster zum Brunnen, schauen aber hinein auf ihn und das Megafon
-  const mund = fi && fi.seite < 0 ? [-MOUTH[0], MOUTH[1], MOUTH[2]] : MOUTH;
+  const drueben = !!fi && fi.seite < 0;
+  const mund = drueben ? [-MOUTH[0], MOUTH[1], MOUTH[2]] : MOUTH;
+  // Fenster: 0,1 m höher als zuerst gebaut, damit die Leiste unter dem Fenster den Trichter weiter unten quert. Ganz
+  // darunter läuft sie aus keiner Kamerahöhe: Sie liegt nur gut 10 cm vor dem Trichter, dessen Rand unter ihre Höhe
+  // reicht; frei wäre er erst bei knapp 2 m, und schon ab 1,4 m schiebt sich die A-Säule vor Mini Adams Auge.
+  // Drüben sitzt er weiter weg, der Blick quert die Scheibe also weiter vorn und höher: Die Kamera steht dort tiefer und
+  // weiter hinten, sonst läuft die A-Säule quer über Auge und Nase (London, 30.12.2026; brunnenblick-test).
+  const fenster = [MOUTH[0] - 1.3, MOUTH[1] + (drueben ? 0.17 : 0.3), MOUTH[2] - (drueben ? 0.68 : 1.0)];
   // Maße des Brunnens und sein eigener Rahmen (+z: seine Vorderseite) wie beim Standbild (stillShot)
   const fr = fi && fi.r > 0 ? fi.r : Math.max(1.5, r - 0.8);
   const vorn = vorderseite(f, fi);
@@ -521,11 +533,19 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
     const y = pos[1] + D * Math.tan(hoch - Math.atan(0.96 * Math.tan((s.fov * Math.PI) / 360)));
     if (s[l][1] < y) s[l] = [f.x, y, f.z];
   }
+  // Was beim Ruf ins Bild gehört (rufBlick), für die Einstellungen, die dann laufen („Brunnen“ in Waltes Folge);
+  // becken: bis dorthin hinunter, auch wo das Wasser höher in einem Trog steht
+  if (fi && fi.spitzen) {
+    const ganz = { x: f.x, z: f.z, r: fr, turm: fi.spitzen.some((q) => q[1] > 6.5), becken: Math.min(0.4, fi.water || 0.4), spitzen: fi.spitzen.map(([x, y, z]) => at(x, Math.min(16, y) + 0.2, z)) };
+    for (const name of ['schwenk', 'gegenschwenk', 'brunnen']) if (all[name]) all[name].ganz = { ...ganz };
+  }
   if (need.has('profil')) {
     // quer vor dem offenen Fenster auf Augenhöhe: Mini Adam dreht sich mit dem Megafon zum Brunnen und damit fast zur
-    // Kamera; sie gleitet langsam etwas nach vorn, der Blick bleibt auf seinem Mund
-    const a = [-2.45, 1.4, 0.55];
-    all.profil = { a, b: [a[0] + 0.25, a[1] + 0.02, a[2] - 0.45], look: [mund[0] - 0.12, mund[1] + 0.03, mund[2] - 0.02], fov: 40, dolly: 1, sees: 'fenster' };
+    // Kamera; sie gleitet langsam etwas nach vorn, der Blick bleibt auf seinem Mund. Sie steht etwas vor ihm:
+    // Von hinten her schob sich die B-Säule vor den halben Kopf, in London vors ganze Gesicht (30.12.2026). Und näher am
+    // Wagen als am Becken, das links neben ihr liegt.
+    const a = [-1.95, 1.3, drueben ? -0.1 : -0.3];
+    all.profil = { a, b: [a[0] + 0.22, a[1] + 0.02, a[2] - 0.26], look: [mund[0] - 0.12, mund[1] + 0.03, mund[2] - 0.02], fov: 40, dolly: 1, sees: 'fenster' };
   }
   // die Abschnitte: gleiche Einstellung in c und d wird eine lange Fahrt
   const seq = [];
@@ -679,8 +699,7 @@ const WALTE = [[0, 1.72], [0, 1.58], [-0.17, 1.35], [0.17, 1.35], [0, 1.2], [-0.
 export function walteWo(s, f, dreh, plaetze, steine, aspect = 16 / 9) {
   const [sn, cs] = [Math.sin(dreh), Math.cos(dreh)];
   const zu = ([x, y, z]) => [(x - f.x) * cs - (z - f.z) * sn, y, (x - f.x) * sn + (z - f.z) * cs];
-  const senkrecht = Math.min((VFOV_MAX * Math.PI) / 360, Math.max((s.fov * Math.PI) / 360, Math.atan(Math.tan((HFOV * Math.PI) / 360) / aspect)));
-  const halb = Math.atan(Math.tan(senkrecht) * aspect) - 0.03;
+  const halb = Math.atan(Math.tan((senkrecht(s.fov, aspect) * Math.PI) / 360) * aspect) - 0.03;
   const best = { i: 0, sicht: -1 };
   for (let i = 0; i < plaetze.length && best.sicht < 0.5; i++) {
     let sicht = 0;
@@ -738,6 +757,68 @@ export function shotPose(s, t, out = { pos: [0, 0, 0], look: [0, 0, 0] }, dolly 
     out.pos[i] = s.look[i] + (p - s.look[i]) * dolly;
   }
   return out;
+}
+
+/**
+ * „Schöner Brunnen!“ – dazu gehört der Brunnen ins Bild. Die Fahrt auf ihn beginnt an der Spitze und senkte sich bis zum
+ * Ruf nur halb: In Hamburg, Hannover, Halle an der Saale und Genf füllte dann ein Stück Wassersäule das Bild, Becken und
+ * Spitze lagen beide außerhalb, in gut dreißig weiteren das Becken (30.12.2026). Zurück kann die Kamera nicht: Hinter ihr
+ * käme der Wagen ins Bild. Wo etwas fehlt, senkt sich der Blick deshalb schon bis RUF_BIS der Fahrt und öffnet sich
+ * dabei langsam (höchstens FOV_RUF, und nie bis zum Wagen), bis Becken und Spitze hineinpassen; danach steht er. Reicht
+ * auch das nicht, gehört das Bild dem Becken und der Säule darüber, oder der Spitze, wenn sie ohnehin zu sehen ist.
+ * pose: von shotPose zur Zeit t (Einstellung s), ihr Blickpunkt look wird gehoben oder gesenkt; aspect: Breite durch Höhe
+ * des Bilds. Ergebnis: der senkrechte Blickwinkel (Grad) für setFov.
+ */
+export function rufBlick(s, t, { pos, look }, aspect) {
+  const b = s.ganz;
+  if (b && b.aspect !== aspect) Object.assign(b, { aspect, ziel: rufZiel(s, aspect) });
+  if (!b || !b.ziel) return s.fov;
+  const D = Math.hypot(b.x - pos[0], b.z - pos[2]);
+  const k = smooth(s.t[0], s.t[0] + (s.t[1] - s.t[0]) * RUF_BIS, t);
+  const jetzt = Math.atan((look[1] - pos[1]) / D);
+  look[1] = pos[1] + D * Math.tan(jetzt + (b.ziel.hoch - jetzt) * k);
+  return b.ziel.fov0 + (b.ziel.fov - b.ziel.fov0) * k;
+}
+
+/**
+ * Wohin der Blick der Einstellung s beim Ruf geht (rufBlick): hoch (rad über der Waagrechten), Bildwinkel von fov0 nach
+ * fov (Grad). null: Das Becken ist von da an bis zum Ende der Fahrt ohnehin im Bild, über 6,5 m hoch (turm: höher zielt
+ * tvShots am Ende nicht) auch die Spitze. Gerechnet für das Ende, wo die Kamera am nächsten steht: Was dort hineinpasst,
+ * passt auch vorher.
+ */
+function rufZiel(s, aspect) {
+  const b = s.ganz;
+  const GRAD = 180 / Math.PI;
+  const fov0 = senkrecht(s.fov, aspect);
+  let halb = 80;
+  let fehlt = false;
+  let ende;
+  for (const u of [RUF_BIS, 0.7, 0.85, 1]) {
+    const { pos, look } = shotPose({ ...s, t: [0, 1] }, u);
+    const [vx, vz] = [b.x - pos[0], b.z - pos[2]];
+    const D = Math.hypot(vx, vz);
+    halb = Math.min(halb, carOff(pos, look) - 1.5);
+    // (alle Winkel in Grad über der Waagrechten durch die Kamera, mit etwas Luft zum Bildrand)
+    let steil = -1;
+    for (const [x, y, z] of b.spitzen) {
+      const vor = ((x - pos[0]) * vx + (z - pos[2]) * vz) / D;
+      if (vor > 0.3) steil = Math.max(steil, (y - pos[1]) / vor);
+    }
+    const zu = (y, d) => Math.atan((y - pos[1]) / d) * GRAD;
+    ende = { spitze: Math.atan(steil) * GRAD + 0.3, becken: zu(b.becken, D) - 2.5, vorn: zu(b.becken, D - 0.5 * b.r), jetzt: zu(look[1], D) };
+    fehlt ||= ende.becken < ende.jetzt - fov0 / 2 || (b.turm && ende.spitze > ende.jetzt + fov0 / 2);
+  }
+  if (!fehlt) return null;
+  const { spitze, becken, vorn, jetzt } = ende;
+  const weit = Math.max(fov0, Math.min(FOV_RUF, 2 * GRAD * Math.atan(Math.tan(halb / GRAD) / aspect)));
+  // Passt nicht beides hinein, reicht das Bild unten bis ans Becken, damit oben wenig fehlt. Ist die Spitze ohnehin weit
+  // weg (Genf), zeigt es mehr vom Becken: bis zur Mitte zwischen Fontäne und vorderem Rand.
+  // Wo die Spitze aber ohnehin zu sehen ist, bleibt sie es: Sonst verlöre in 21:9 die Figur in Worms ihren Kopf.
+  // (wird es knapp wie in Potsdam, darf der untere Bildrand dicht ans Becken heran)
+  const passt = spitze - weit <= becken + 2.2 || spitze <= jetzt + fov0 / 2 + 2.5;
+  const unten = passt ? Math.max(becken, spitze - weit) : b.turm && spitze - weit > becken + 10 ? vorn : becken;
+  const fov = passt ? Math.max(fov0, spitze - unten) : weit;
+  return { fov0, fov, hoch: Math.min(unten + fov / 2, Math.max(jetzt, spitze - fov / 2)) / GRAD };
 }
 
 /**

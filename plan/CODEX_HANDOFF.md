@@ -1,5 +1,22 @@
 # Übergabe für Claude Code
 
+## Verkehrsmuster bei einem Spurwechsel · Lauf 65
+
+[Nachstellung und 48 Vergleichsfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8224588427)
+
+- Beim Spurwechsel wechselt die Spurnummer schon auf halbem Weg. Ragte das Heck des Nachbarn noch in die Spur, sprang ein Lkw im ersten Bild 9,33 m zurück. Vor dem ersten Entfernen prüfen Kolonne und Schwertransport jetzt alle belegten Spuren und Wechselziele. Ist die Stelle gesperrt, warten sie wie bisher auf den nächsten Versuch.
+- Das Elefantenrennen entfernte auch gewöhnliche Wagen mitten im Bild. Jetzt sucht es von 450 bis 650 m voraus eine freie Lücke, mit mindestens 60 m von Mitte zu Mitte zu beiden Lkw. Beide erscheinen gemeinsam, der Überholer beginnt 3 m hinter dem anderen. Die Dauer von 26 s und die Erkennung zwischen 25 und 320 m bleiben gleich.
+- `verkehr` prüft Blinkende, beide Richtungen des Wechsels, einen unbeteiligten Nachbarn und den nächsten Versuch. Es prüft auch den gemeinsamen Beginn, den Überholer und die Lücken. Auf `1daae16b` scheiterten 54 der 204 Prüfungen.
+- [48 Vergleichsfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8225974940) zu je 15 Minuten mit 90, 130 und 160 km/h, trocken und nass, linke Spur offen und gesperrt, je vier Keime. 92 statt 98 Rennen, unverändert 96 Kolonnen und 50 Schwertransporte. Kein Wagen für das Rennen entfernt. Bei freier Ansagefrist 88 statt 86 Paare in Reichweite, einschließlich der von selbst entstandenen.
+
+## Platz für die Polizei · Lauf 65
+
+[Nachstellung und Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8224588427)
+
+- Bei 4.800 möglichen Einsätzen auf `e2210afb` wäre die Polizei 54-mal im anderen Wagen gelandet. `police` prüft auch belegte Wechselziele. Ist die Spur 170 m hinter Mini Adam besetzt, sucht sie bis 60 m Anlauf die erste Lücke mit vollem Abstand. Anfang, Baustelle und der Anlauf zur erzwungenen Ausfahrt begrenzen die Suche.
+- In der Gegenprobe blieben 4.183 Startpunkte gleich, 544-mal gab es eine Ausweichstelle und 73-mal keinen Platz. Keine Überschneidungen mehr. Ein Raster von zehn Metern übersprang 20 passende Lücken. `verkehr` prüft deshalb auch die schmale Lücke zwischen zwei Wagen bei −160 und −70 m. In `bezahlt` kommt die Ehrenrunde nach 90 Sekunden voller Spur genau einmal.
+- [Getrennter Befund](https://github.com/Origamihase/racer/issues/541#issuecomment-8224628483) · Hinter einem langsamen Vordermann kann ein bereits eingesetzter Streifenwagen außer Hörweite zurückfallen. Nur für die bezahlte Runde sucht die Polizei einen Platz vor solchen Wagen oder wartet. `finishSammel` reicht die Kennung über `callPolice` durch. In 192 gestellten Lagen war sie 120-mal zu hören, danach 192-mal. `bezahlt` prüft Keim 1 mit 130 km/h und einem Kompaktwagen 125 m dahinter mit 70 km/h, dazu den gewöhnlichen Ruf, der an seinem Platz bleibt.
+
 ## Fenster am Ende der Häuserzeile · Lauf 65
 
 [Auftrag und Zeichenaufrufe in Köln](https://github.com/Origamihase/racer/issues/532#issuecomment-8224548327)

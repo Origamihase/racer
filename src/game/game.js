@@ -150,6 +150,11 @@ export function gegenRempler(game, p, events, zaehlt) {
   }
 }
 
+/**
+ * Der Chat zum Autoradio (Game.onRadio), Sekunden: nach so lange antwortet er auf den Sender, höchstens so lange wartet er auf
+ * dessen Empfang (ein Lied beginnt erst nach seiner Ansage), und so lange schweigt er danach.
+ */
+export const RADIO_CHAT = { nach: 1.2, warten: 45, pause: 8 };
 /** OMIs letzter Satz, wenn niemand mehr bietet: „Gute Nacht“ nur, wenn die Reiseuhr Nacht zeigt. */
 const ABSCHIED = { tag: 'Tschüss, Chat!', nacht: 'Gute Nacht, Chat!' };
 
@@ -276,9 +281,13 @@ export class Game {
    * (Audit 11 R5-U1: voiceUntil und studio.until schätzen das Ende ab dem Einreihen; wartete ein Satz hinter einem
    * anderen – OMI hinter dem Studio, die Ausfahrt hinter dem Wischer –, war sein Rest wieder laut. Darum auch, solange
    * die Sprachausgabe wirklich spricht: speech.busy.)
+   * (Und nur, wenn man die Stimmen hört: Ohne sie laufen die Sätze als Untertitel weiter. Mit „Sprache“ aus, dem Regler
+   * auf null oder ohne deutsche Stimme sackte die Musik trotzdem bei jedem Satz ab, 161-mal in 30 Minuten. 30.12.2026)
    */
   get radioDuck() {
-    return this.running && (this.t < this.voiceUntil || this.t < this.studio.until || !!this.speech.busy || !!this.tv);
+    if (!this.running) return false;
+    if (this.tv) return true;
+    return this.speech.hoerbar !== false && (this.t < this.voiceUntil || this.t < this.studio.until || !!this.speech.busy);
   }
 
   /**
@@ -944,10 +953,11 @@ export class Game {
     else if (chance(0.7)) this.later(0.6, () => this.chat(this.chatLine(wer.konter)));
   }
 
-  burst(pool, n = 3, spread = 2.5) {
+  /** Mehrere Chatzeilen kurz nacheinander. gilt: Bedingung, die jede Zeile noch einmal prüft, wenn sie dran ist. */
+  burst(pool, n = 3, spread = 2.5, gilt = null) {
     const list = typeof pool === 'function' ? null : pool;
     for (let i = 0; i < n; i++) {
-      this.later(rand(0.1, spread), () => this.chat(list ? this.chatLine(list) : pool()));
+      this.later(rand(0.1, spread), () => (!gilt || gilt()) && this.chat(list ? this.chatLine(list) : pool()));
     }
   }
 
@@ -1422,7 +1432,7 @@ export class Game {
   // --- Tasten ---------------------------------------------------------------------------
   /**
    * Mini Adam hat das Autoradio umgeschaltet (main.js, src/radio.js; id: Sender oder null für aus): Der Chat hört mit,
-   * aber nicht bei jedem schnellen Weiterschalten (höchstens alle 8 Sekunden).
+   * aber nicht bei jedem schnellen Weiterschalten (RADIO_CHAT).
    */
   onRadio(id, done = null, { ansage: ansagen = true, tuned } = {}) {
     // Die Lieder (Bananensaft Boost, Push Don’t Blush) sagt das Sprachstudio an, beim Einschalten und wenn das Lied zu Ende ist (nicht beim schnellen
@@ -1462,12 +1472,30 @@ export class Game {
         const text = pick(ansage);
         if (!this.studio.radio(text, fertig)) fertig();
         else this.radioIntro = text;
+        // (hört man die Ansage nicht, steht sie als Untertitel da, und das Lied beginnt gleich, statt bis zu 30 s stumm zu
+        // warten. 30.12.2026)
+        if (this.speech.hoerbar === false && !id.endsWith('Ende')) fertig();
       });
     } else done?.();
-    if (this.t - (this.radioT ?? -99) < 8) return;
-    this.radioT = this.t;
+    // Der Chat antwortet auf den Sender, der dann läuft, und erst, wenn er zu hören ist. (30.12.2026: Er antwortete auf
+    // den ersten Tastendruck. Wer weiterschaltete, las unter Bananensaft Boost „Ahh, JAM FM …“, und ohne Netz stand
+    // „Endlich Musik zum Fahren“ neben „JAM FM: kein Empfang“.)
     const lines = RADIO_LINES[id || 'aus'];
-    if (lines) this.later(1.2, () => this.burst(lines, id ? 2 : 1, 2));
+    const spielt = () => !id || id.endsWith('Ende') || !this.radioSpielt || this.radioSpielt();
+    const bis = this.t + RADIO_CHAT.warten;
+    const antwort = () => {
+      if (this.radioTuned !== n || this.t > bis) return;
+      if (!spielt()) return void this.later(0.5, antwort);
+      if (this.t - (this.radioT ?? -99) < RADIO_CHAT.pause) return;
+      // (auch die Zeilen selbst kommen erst nach und nach: Wer dazwischen weiterschaltete, las noch zweimal den alten Sender)
+      const gilt = () => {
+        if (this.radioTuned !== n || !spielt()) return false;
+        this.radioT = this.t;
+        return true;
+      };
+      this.burst(lines, id ? 2 : 1, 2, gilt);
+    };
+    if (lines) this.later(RADIO_CHAT.nach, antwort);
   }
 
   /**

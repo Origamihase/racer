@@ -116,7 +116,8 @@ function stream(driver, seed, { verpassen = false, gebaut = false, vorher: stell
     }
     const max = Math.max(...V.stimmen);
     const top = V.stimmen.map((k, i) => (k === max ? i : -1)).filter((i) => i >= 0);
-    const soll = top.length > 1 && top.includes(V.letzte) ? V.letzte : top[0];
+    const spaet = (i) => V.zuletzt?.[i] ?? 0;
+    const soll = top.reduce((a, b) => (spaet(b) > spaet(a) ? b : a), top[0]);
     ok(g.zwischen.t === V.opt[soll].t, `Keim ${seed}: gewählt ${g.zwischen.t.name}, die meisten Stimmen hatte ${V.opt[soll].t.name} (${V.stimmen.join('/')})`);
     // das Navi nennt sofort den Brunnen des Zwischenstopps, die Fahrt plant dorthin
     const z = g.zwischen.t;
@@ -330,6 +331,34 @@ ok(UNEINIG.length >= 1, 'keine Zeile „nicht einig“ in ZWISCHEN_TEXT.chat –
 console.log(`  ${stimmen} Stimmen, ${runs.reduce((s, r) => s + r.rufe.size, 0)} Abstimmungen begonnen, ${alle} mit Ergebnis, ${runs.reduce((s, r) => s + r.laden.size, 0)} für einen Ladestopp ausgefallen; „nicht einig“ ${uneinig}× gegen die Stimmen davor geprüft`);
 
 // --- 4. Die Runde ----------------------------------------------------------------------------------------------------
+// 3b. Gleichstand zwischen zweien, und die letzte Nachricht galt dem dritten: Von den beiden gewinnt der mit der späteren
+// Stimme, und der Rand behauptet nicht, die letzte Nachricht habe entschieden. (30.12.2026: Es gewann der erste der Liste)
+console.log('3b. Gleichstand, die letzte Stimme galt dem dritten:');
+{
+  let gebaut = 0;
+  for (let nr = 0; nr < 12 && gebaut < 2; nr++) {
+    const S = zwischenlage(nr, {});
+    if (!S) continue;
+    const g = S.game;
+    for (let i = 0; i < 400 && !(g.zwVote && g.zwVote.ende < Infinity); i++) S.step(0.25);
+    const V = g.zwVote;
+    if (!V || V.opt.length < 3) continue;
+    gebaut++;
+    for (const [stimmen, zuletzt, letzte, soll, text] of gebaut === 1
+      ? [[[3, 3, 1], { 0: 5, 1: 6, 2: 7 }, 2, 1, ZWISCHEN_TEXT.gleich]]
+      : [[[3, 1, 3], { 0: 7, 1: 5, 2: 6 }, 0, 0, ZWISCHEN_TEXT.knapp]]) {
+      Object.assign(V, { stimmen, zuletzt, letzte });
+      const n = S.log.toast.length;
+      g.zwischenWahl();
+      const rand = S.log.toast.slice(n).find((t) => t.key === 'zwischen');
+      const ort = V.opt[soll].t;
+      ok(g.zwischen?.t === ort, `Gleichstand ${stimmen.join('/')}, zuletzt Brunnen ${letzte + 1}: gewählt ${g.zwischen?.t.name} statt ${ort.name}`);
+      ok(!!text && rand?.text === '🛑 ' + fillTemplate(text, { ort: ort.name }), `Gleichstand ${stimmen.join('/')}, zuletzt Brunnen ${letzte + 1}: Am Rand steht „${rand?.text}“`);
+    }
+  }
+  ok(gebaut === 2, `Gleichstand mit drei Brunnen: nur ${gebaut} von 2 Lagen gebaut`);
+}
+
 console.log('4. Die Runde:');
 let folgen = 0;
 for (const r of runs) {

@@ -15,6 +15,7 @@
 // Math.random. Gesprochen wird nur in einer ruhigen Lücke (game/parts/ereignisse.js updateDurchsagen).
 import { DURCHSAGEN, DURCHSAGEN_REGEN, CHAT_CITIES, viewerNameAt } from '../data.js';
 import { ORT_DURCHSAGEN } from '../data-orte-durchsagen.js';
+import { vorOrt } from '../ortsform.js';
 import { hashString, mulberry32 } from '../util.js';
 import { GEHOERT_MAX } from '../save.js';
 import { places } from '../map/graph.js';
@@ -372,7 +373,10 @@ export class Durchsagen {
       // (die Durchsagen setzen „den“ oder „Der“ davor. Passt das nicht zum Namen, heißt er „Brunnen“ wie in
       // brunnentexte.js fuelle ohne Namen: „auf den Der Ursprung“, Audit 11 R4-Q3, und „Grüße an den Große Fontäne
       // Herrenhausen in Hannover!“, R69-A10)
-      const b = String(t.goal || t.name).split(',')[0];
+      // (und ohne den Ort am Ende, den nennt die Durchsage selbst: „Grüße an den Förderbrunnen von Wacken in Wacken!“,
+      // 30.12.2026; ebenso Gersfeld, Rust und Zernez)
+      let b = String(t.goal || t.name).split(',')[0];
+      for (const ende of [` ${vorOrt('in', t.name)}`, ` von ${t.name}`, ` ${t.name}`]) if (b.endsWith(ende)) b = b.slice(0, -ende.length);
       v.brunnen = DEN_BRUNNEN.test(b) ? b : 'Brunnen';
     }
     if (this.spender) v.spender = this.spender;
