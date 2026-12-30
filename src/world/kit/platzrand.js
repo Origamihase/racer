@@ -43,6 +43,8 @@ function ruecken(P, z, { halb = 4, breit, y = 0, hoch, col, n, los }) {
   P.mesh(pos, null, idx, col, {}, null, k);
 }
 
+/** Die Riegel der Zäune in dorfgarten.js: [von, bis] in m über dem Boden. */
+const RIEGEL = { staketen: [[0.3, 0.38], [0.72, 0.8]], jaegerzaun: [[0.26, 0.33], [0.76, 0.83]] };
 /** Zaun, Hecke oder Mauer der Dörfer (dorfgarten.js), LANG Meter längs x, die Straße bei +z. */
 const zaun = (art, h) => ({
   kind: 'green',
@@ -52,6 +54,8 @@ const zaun = (art, h) => ({
     b.weit = lod > 0;
     b.lod = 1;
     for (const i of [-1, 0, 1]) b.at(i * STUECK, 0, 0, 0, () => GARTEN[art].baue(b));
+    // (in den Dörfern läuft der Zaun weiter, hier hört er auch einmal auf: Die Riegel sind am Ende zu)
+    if (!b.weit) for (const [u, o] of RIEGEL[art] ?? []) for (const x of [-LANG / 2, LANG / 2]) b.T.quad([x, u, -0.075], [x, u, -0.025], [x, o, -0.025], [x, o, -0.075], HELL, { k: 0.84, beide: true });
     b.lod = lod;
     return { w: LANG, d: 0.8, h, centre: true };
   },
