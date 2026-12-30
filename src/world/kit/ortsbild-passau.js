@@ -82,11 +82,12 @@ function mitte(b, x, wo) {
   F.rect(x, GURT + 0.15, 0.087, 1.5, 0.38, hell);
 }
 /** Rautengitter in einem Rechteck, w breit und h hoch ab y. */
-function gitter(b, x, y, w, h, z) {
+function gitter(b, x, y, w, h, vorn) {
   const { F } = b;
   const { gitter: eisen } = FARBE;
   const n = Math.round((w + h) / 0.5);
   for (const s of [-1, 1]) {
+    const z = vorn + (s > 0 ? 0.012 : 0); // die beiden Richtungen liegen knapp voreinander
     for (let i = 1; i < n; i++) {
       const c = ((w + h) * i) / n; // auf dieser Linie ist u + v = c
       const [u0, u1] = [Math.max(0, c - h), Math.min(w, c)];
@@ -249,10 +250,10 @@ function giebel(b, x) {
   }
   // Wappen unter Mantel und Krone
   const y = 22;
-  F.extrude(outward(beidseits(lod ? [[1.1, y - 0.1], [0.62, y + 1.2], [0.3, y + 1.9]] : [[1.2, y - 0.16], [0.94, y + 0.3], [0.74, y + 0.8], [0.72, y + 1.2], [0.36, y + 1.42], [0.4, y + 1.86], [0.2, y + 1.98]])).map(([p, q]) => [x + p, q]), -0.5, 0.06, stein);
+  F.extrude(outward(beidseits(lod ? [[1.1, y - 0.1], [0.62, y + 1.2], [0.3, y + 1.9]] : [[1.2, y - 0.16], [0.94, y + 0.3], [0.74, y + 0.8], [0.72, y + 1.2], [0.36, y + 1.42], [0.4, y + 1.86], [0.2, y + 1.98]])).map(([p, q]) => [x + p, q]), -0.5, 0.073, stein); // knapp vor dem Bogen dahinter
   if (lod) return;
-  flach(b, oval(0.4, 0.5, 9), x, y + 0.66, 0.075, matt);
-  flach(b, oval(0.33, 0.43, 9), x, y + 0.66, 0.088, stein);
+  flach(b, oval(0.4, 0.5, 9), x, y + 0.66, 0.088, matt);
+  flach(b, oval(0.33, 0.43, 9), x, y + 0.66, 0.101, stein);
   for (const s of [-1, 1]) {
     loft(F, [[circle(0.06, 5, x + s * 0.72, -0.2), y + 1.06], [circle(0.2, 5, x + s * 0.72, -0.2), y + 1.24], [circle(0.06, 5, x + s * 0.72, -0.2), y + 1.44]], stein, { bottom: true });
     // sitzende Figur auf der Schulter des Bogens

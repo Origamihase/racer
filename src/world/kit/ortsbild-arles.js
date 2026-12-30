@@ -57,7 +57,7 @@ function scheiben(b, x, y, w, h, t) {
   const g = (h - 0.1) / t;
   for (const s of [-1, 1]) for (let i = 0; i < t; i++) {
     G.rect(x + s * (v / 2 + 0.05), y + 0.1 + i * g, 0.045, v, g - 0.1, FARBE.glas, { licht });
-    F.rect(x + s * (v / 2 + 0.05), y + 0.1, 0.056, 0.035, h - 0.2, FARBE.holz);
+    if (!i) F.rect(x + s * (v / 2 + 0.05), y + 0.1, 0.056, 0.035, h - 0.2, FARBE.holz);
     F.rect(x + s * (v / 2 + 0.05), y + 0.07 + (i + 0.5) * g, 0.057, v, 0.035, FARBE.holz);
   }
 }
