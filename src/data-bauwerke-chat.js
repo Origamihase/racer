@@ -113,6 +113,10 @@ export const BAUWERK_CHAT = {
     'Regen in Hamburg 2017: überdacht bis zum Rathaus, und „keiner darf den Boden berühren“ ☔😂', // AMnB8bdbpdM 1:15:17 bis 1:15:23
     '2017 wollten sie hier „ins Rathaus gehen und ein paar Veranstaltungen stürmen“ 🏛️🏃', // AMnB8bdbpdM 1:13:34
   ],
+  Hameln: [
+    'Drei Türen, drei Etagen: Die Drei ist heilig, man braucht ja auch „drei Klinkenkabel“ 🎧😂', // MN0-hF9yrss 14:32
+    'Das Hochzeitshaus! Hier zählte 2020 der Rattenfänger vor: drei Eingänge, vier Inschriften 🐀🔍', // MN0-hF9yrss 16:10
+  ],
   Heidelberg: [
     'Läden an der Kirche! 2025 bei den Souvenirs: „So funktioniert das doch gar nicht.“ Doch! 🛍️😂', // lbItN-BYlKE 5:34, Schweiz 2025
     'Adam 2017: „Ja, das stimmt. Heidelberg ist eine wunderschöne Stadt.“ Und die Kirche erst 😍⛪', // pybrIitrUk8 2:58:57, Stuttgart 27.07.2017

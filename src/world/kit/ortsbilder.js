@@ -58,6 +58,7 @@ import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { domWorms, marktWorms } from './ortsbild-worms.js';
 import { residenzPassau } from './ortsbild-passau.js';
@@ -271,7 +272,8 @@ export function ortsbilder() {
   platz('Halle an der Saale', 'Roter Turm am Markt', lauben(12, 11, lachs), quader(spitz(10, 42, grau)), lauben(11, 12, weiss));
   platz('Halsskov', 'Brücke über den Großen Belt', steg('seil', 38, 22, stahl));
   platz('Hamburg', 'Rathaus hinter der Alsterfontäne', rathausHamburg);
-  platz('Hameln', 'Hochzeitshaus der Weserrenaissance', stufen(14, 14, sand), fach(9, 12, weiss, rot), stufen(9, 11, stein));
+  platz('Hameln', 'Das Hochzeitshaus mit dem Glockenspiel und seinen Volutengiebeln', hochzeitshausHameln);
+  dahinter('Hameln', 'Die Marktkirche St. Nicolai mit ihrem grünen Turmhelm', marktkircheHameln);
   platz('Hammersbach', 'Hof in Marköbel', boegen(1, 7, 6, ziegel), fach(11, 10, weiss, schiefer), land(11, 7, sand, rot));
   platz('Haunetal', 'Fachwerk am Schloss Neukirchen', fach(12, 9, weiss, holz), turm('haube', 6, 19, stein, schiefer), tanne(11));
   platz('Haverslev', 'Weißer Kirchturm mit rotem Dach', giebel(8, 13, weiss, rot), kirche(12, 7, weiss, rot), linde(10));
