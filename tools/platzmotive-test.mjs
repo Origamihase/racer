@@ -6,7 +6,10 @@
 //     jedem Schiff eine blaue Platte, schmaler als der Rumpf.
 //  4. Wasserfall: Das Wasser läuft oben über die Kante und unten ins Becken, liegt überall vor dem Fels und zeigt nach vorn.
 //     Vorher standen vier Säulen mit blauen Kegeln da.
-//  5. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
+//  5. Felsen und Berge (ortsbild-fels.js): Jeder hat den Umriss, an dem man das Vorbild erkennt, nah wie fern. Vorher
+//     standen für alle dieselben spitzen Nadeln oder ein glatter Kegel da. Der Grazer Uhrturm steht oben auf dem Berg, unter den
+//     Bögen in Regensburg fließt Wasser.
+//  6. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
 //   node tools/platzmotive-test.mjs
 import * as THREE from 'three';
 import assert from 'node:assert/strict';
@@ -14,9 +17,12 @@ import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 installDom();
 const { Bau } = await import('../src/world/kit/citycore.js');
-const { PAL } = await import('../src/world/kit/palette.js');
+const { PAL, STEIN } = await import('../src/world/kit/palette.js');
+const { grazerUhr } = await import('../src/world/kit/ortsbild-motive.js');
 const { haus } = await import('../src/world/kit/ortsbild-bau.js');
 const { segel, wasserfall } = await import('../src/world/kit/ortsbild-wasser.js');
+const berge = await import('../src/world/kit/ortsbild-fels.js');
+const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 
 // Mitschreiben, was ein Modell anlegt: jede Fläche mit Eimer, Farbe und Ort, dazu jedes Fenster
 const Part = Object.getPrototypeOf(new Bau().F);
@@ -178,7 +184,64 @@ for (const [art, w, h, kante] of [['staubbach', 28, 33, 0.85], ['kaskade', 24, 1
   }
 }
 
-// ---- 5. Quelltext -------------------------------------------------------------------------------------------------------------
+// ---- 5. Felsen und Berge ------------------------------------------------------------------------------------------------------
+// Umriss: der höchste Punkt je Streifen quer über das Stück, 0 links bis 1 rechts
+const umriss = (flaechen, n = 40) => {
+  const [x0, x1] = spanne(flaechen.flatMap(f => f.punkte), 0);
+  return Array.from({ length: n }, (_, i) => {
+    const x = x0 + (x1 - x0) * (i + 0.5) / n;
+    let h = 0;
+    for (const { punkte, idx } of flaechen) for (let k = 0; k < idx.length; k += 3) for (let e = 0; e < 3; e++) {
+      const [a, c] = [punkte[idx[k + e]], punkte[idx[k + (e + 1) % 3]]];
+      if ((a[0] - x) * (c[0] - x) <= 0 && a[0] !== c[0]) h = Math.max(h, a[1] + (c[1] - a[1]) * (x - a[0]) / (c[0] - a[0]));
+    }
+    return h;
+  });
+};
+const teilVon = (h, a, e) => h.slice(Math.round(a * h.length), Math.round(e * h.length));
+const [hoechste, tiefste] = [h => Math.max(...h), h => Math.min(...h)];
+// so oft geht es im Umriss mehr als 30 cm hinauf und gleich wieder hinunter oder umgekehrt
+const stufen = h => h.filter((y, i) => i && i < h.length - 1 && Math.min(Math.abs(y - h[i - 1]), Math.abs(h[i + 1] - y)) > 0.3 && (y - h[i - 1]) * (h[i + 1] - y) < 0).length;
+const FELSEN = {
+  // einzelne Pfeiler: Zwischen ihnen sieht man an zwei Stellen fast bis zum Boden durch, der zweite von links überragt alle
+  externsteine: h => teilVon(h, 0.2, 0.8).filter((y, i, a) => y < 0.25 * hoechste(h) && !(a[i - 1] < 0.25 * hoechste(h))).length === 2 && hoechste(teilVon(h, 0.4, 0.6)) === hoechste(h),
+  // links fällt die Wand fast senkrecht ab, oben auf der Kuppe steht die Ruine, rechts läuft der Hang lang aus
+  hohentwiel: h => h[4] > 0.55 * hoechste(h) && h[35] < 0.45 * hoechste(h) && h.indexOf(hoechste(h)) < 20,
+  // ein Tafelberg: über die halbe Breite fast gleich hoch
+  monteKali: h => h.filter(y => y > 0.85 * hoechste(h)).length >= 20 && hoechste(h) < 18,
+  // der Sattel: zwei Höhen, dazwischen gut ein Zehntel tiefer, aber keine Lücke
+  cerroSilla: h => {
+    const [a, e] = [hoechste(teilVon(h, 0, 0.45)), hoechste(teilVon(h, 0.55, 1))];
+    const tal = tiefste(h.slice(h.indexOf(a), h.lastIndexOf(e) + 1));
+    return Math.min(a, e) - tal > 0.1 * hoechste(h) && tal > 0.5 * hoechste(h);
+  },
+  // eine Kuppe voller Häuser, in der Mitte die Burg
+  eze: h => stufen(h) >= 3 && hoechste(teilVon(h, 0.4, 0.7)) === hoechste(h) && h[2] < 0.4 * hoechste(h) && h[37] < 0.45 * hoechste(h),
+  // eine geschlossene Wand über der ganzen Breite
+  petra: h => tiefste(teilVon(h, 0.05, 0.95)) > 0.7 * hoechste(h),
+};
+for (const lod of [0, 1]) {
+  const formen = Object.fromEntries(Object.keys(FELSEN).map(k => [k, umriss(bauen(berge[k], lod).flaechen)]));
+  for (const [k, passt] of Object.entries(FELSEN)) {
+    pruefe(passt(formen[k]), `${k}, lod ${lod}: der Umriss passt nicht zum Vorbild (${formen[k].map(y => y.toFixed(0)).join(' ')})`);
+    // Gegenprobe: Kein anderer Berg geht als dieser durch
+    const auch = Object.keys(FELSEN).filter(q => q !== k && passt(formen[q]));
+    pruefe(!auch.length, `${k}, lod ${lod}: auch ${auch.join(' und ')} gingen als dieser Berg durch`);
+  }
+  pruefe(!Object.values(FELSEN).some(passt => passt(umriss(bauen(berge.externsteine, lod).flaechen).map((_, i) => 24 * (1 - Math.abs(i - 19.5) / 20)))) , `lod ${lod}: ein glatter Kegel geht als Vorbild durch`);
+  const saeulen = new Set(bauen(berge.petra, lod).flaechen.filter(f => f.col === STEIN.tufflicht && spanne(f.punkte, 1)[1] - spanne(f.punkte, 1)[0] > 5 && spanne(f.punkte, 0)[1] - spanne(f.punkte, 0)[0] < 2).map(f => ((spanne(f.punkte, 0)[0] + spanne(f.punkte, 0)[1]) / 2).toFixed(1)));
+  pruefe(saeulen.size >= 6, `Petra, lod ${lod}: ${saeulen.size} Säulen, unten stehen sechs`);
+  // Graz: Das Zifferblatt hängt über der Bergkuppe
+  const graz = bauen(berge.schlossberg(grazerUhr), lod).flaechen;
+  const berg = Math.max(...graz.filter(f => f.col === PAL.grass[1] || f.col === PAL.grass[2]).map(f => spanne(f.punkte, 1)[1]));
+  pruefe(berg > 20 && Math.max(...graz.flatMap(f => f.punkte.map(p => p[1]))) > berg + 8, `Graz, lod ${lod}: Der Uhrturm steht nicht auf dem Berg (${berg.toFixed(1)} m)`);
+  // Regensburg: Unter jedem Bogen der Brücke, der über dem Fluss steht, ist Wasser
+  const ufer = bauen(donauufer, lod).flaechen;
+  const fluss = ufer.filter(f => f.eimer === 'W').flatMap(f => f.punkte);
+  pruefe(spanne(fluss, 0)[1] - spanne(fluss, 0)[0] > 40 && spanne(fluss, 1)[1] < 1, `Regensburg, lod ${lod}: Die Brücke steht nicht am Fluss`);
+}
+
+// ---- 6. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');
 const orte = lies('ortsbilder.js');
 pruefe(/import \{[^}]*segel[^}]*wasserfall[^}]*\} from '\.\/ortsbild-wasser\.js'/.test(orte), 'ortsbilder.js holt Schiffe und Wasserfälle aus ortsbild-wasser.js');

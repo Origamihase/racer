@@ -19,6 +19,19 @@ Diese Motive stehen an vielen Orten und wurden am 30.12.2026 neu gebaut ([ortsbi
 - **Segelschiffe** sind Miniaturen ohne einzelnes Vorbild. Sie liegen in einem gemauerten Hafenbecken mit Pollern, Rettungsring und Steg.
 - **Fachwerkhäuser** ohne eigenes Vorbild tragen dasselbe Balkenwerk wie die Fachwerkhäuser der Straße.
 
+### Felsen und Berge am Platz
+
+Auch sie sind seit dem 30.12.2026 nach Fotos gebaut ([ortsbild-fels.js](../src/world/kit/ortsbild-fels.js)). Vorher standen für alle dieselben spitzen Nadeln, eine graue Halde oder ein glatter Fels da. Alle sind stark verkleinert.
+
+- **Horn-Bad Meinberg:** Die Externsteine stehen als einzelne Pfeiler nebeneinander, links der breite Grottenfels, daneben der schlanke Turmfels. Eine kleine Brücke führt hoch oben zum nächsten ([Foto von Westen](https://commons.wikimedia.org/wiki/File:Externsteine_von_Westen.jpg), [Foto von Norden](https://commons.wikimedia.org/wiki/File:Externsteine,_Ansicht_von_Norden_1.jpg), [Panorama](https://commons.wikimedia.org/wiki/File:Externsteine_pano.jpg)). Das Relief am Grottenfels fehlt.
+- **Petra:** Das Schatzhaus ist aus der Wand gehauen, unten sechs Säulen mit Giebel, darüber der gesprengte Giebel mit dem Rundtempel und der Urne ([Foto](https://commons.wikimedia.org/wiki/File:Al_Khazneh,_Petra.jpg)). Die Figuren zwischen den Säulen sind nur als dunkle Felder angedeutet.
+- **Singen:** Der Hohentwiel steigt links fast senkrecht auf und läuft rechts lang aus, auf der Kuppe stehen die Mauern der Festung ([Foto vom Wolkensteinerberg](https://commons.wikimedia.org/wiki/File:Blick_auf_den_Hohentwiel_bei_Singen_vom_Wolkensteinerberg_aus.JPG), [Foto vom Rosenegg](https://commons.wikimedia.org/wiki/File:Hohentwiel_Blick_vom_Rosenegg.JPG)).
+- **Neuhof:** Der Monte Kali ist ein heller Tafelberg mit steilen, gerippten Flanken ([Foto](https://commons.wikimedia.org/wiki/File:Monte_Kali_Neuhof.jpg), [Foto von 2024](https://commons.wikimedia.org/wiki/File:Clp_20240404_Neuhof_Monte_Kali.jpg), [Panorama](https://commons.wikimedia.org/wiki/File:Neuhof_Monte_Kali_Keutzelbuch_pano.png)).
+- **Monterrey:** Der Cerro de la Silla ist nach seinem Sattel benannt: links die breite Kuppe, rechts zwei felsige Gipfel, darunter dunkler Wald ([Foto von 2025](https://commons.wikimedia.org/wiki/File:Cerro_de_la_Silla_from_Av._Cuauhtemoc_in_February_2025.jpg), [Foto des Bergs](https://commons.wikimedia.org/wiki/File:Cerro_de_la_Silla_Mty_NL.jpg)).
+- **Èze:** Die Häuser kleben in Stufen um den Felsen, ganz oben stehen die Reste der Burg ([Foto](https://commons.wikimedia.org/wiki/File:Village_on_a_hill_in_France_(5139906069).jpg)). Welches Haus wo steht, ist nicht nachgebaut.
+- **Graz:** Der Uhrturm steht oben auf dem Schlossberg, die Stiege läuft in vier Zügen hinauf ([Foto des Uhrturms](https://commons.wikimedia.org/wiki/File:Graz_Schloßberg_Uhrturm_195.jpg), [Foto mit der Stiege](https://commons.wikimedia.org/wiki/File:Graz,_Schlossbergstiege_und_Uhrturm_(108036361).jpg), [Foto der Stiege](https://commons.wikimedia.org/wiki/File:Graz_Schlossbergstiege_20061216.jpg)). Vorher stand er am Straßenrand.
+- **Regensburg:** Am Ende des Orts liegen Salzstadel, Brückturm und die Steinerne Brücke am Wasser ([Foto mit dem Dom](https://commons.wikimedia.org/wiki/File:Regensburg,_Steinerne_Brücke,_Dom,_Salzstadel_und_Brückturm.jpg), [Foto von 2016](https://commons.wikimedia.org/wiki/File:Salzstadel_u._Steinerne_Brücke_Regensburg_20160927.jpg), [Foto von 2026](https://commons.wikimedia.org/wiki/File:Regensburg,_Steinerne_Brücke_--_2026_--_4411.jpg)). Von der Brücke sind drei Bögen zu sehen.
+
 ### Hannover · Neues Rathaus
 
 Vom Platz im Spiel blickt man über den Maschteich auf die [Südseite](https://www.hannover.de/Kultur-Freizeit/Geschichte-Geschichten/Echt-hann%C3%B6versch/Das-Neue-Rathaus-im-Detail/Rundgang-um-und-in-das-Neue-Rathaus/Das-Rathaus-von-Au%C3%9Fen-S%C3%BCd) mit ihren drei Giebeln.
