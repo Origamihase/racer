@@ -1019,7 +1019,8 @@ const TREE_COL = {
 };
 /**
  * Baumscheibe: Erde in einem Rahmen, darüber die Stäbe des Gusseisenrosts, um den Stamm bleibt sie offen. Sie liegt bündig im
- * Gehweg, nur der Rahmen steht 2 cm vor. (Bis zum 30.12.2026 war sie eine 6 cm dicke schwarze Platte.) Im Gras: keine.
+ * Gehweg (1 bis 2 cm, unter der Höhe der Bodenflecken, citycore.js FLECK). Bis zum 30.12.2026 war sie eine 6 cm dicke
+ * schwarze Platte. Im Gras: keine.
  */
 const ROST = mix(IRON, 0x8a5230, 0.12);
 const SCHEIBE_ERDE = mix(PAL.earth, 0x000000, 0.25);
@@ -1027,12 +1028,12 @@ const NUR_OBEN = { skip: 'bfrkl' };
 function grate(b) {
   const { F } = b;
   if (b.wiese) return;
-  F.box(0, 0, 0, 1.6, 0.02, 1.6, b.lod ? mix(ROST, SCHEIBE_ERDE, 0.45) : ROST, { skip: 'b' });
+  F.box(0, 0, 0, 1.6, 0.01, 1.6, b.lod ? mix(ROST, SCHEIBE_ERDE, 0.45) : ROST, { skip: 'b' });
   if (b.lod) return;
-  F.box(0, 0.02, 0, 1.46, 0.003, 1.46, SCHEIBE_ERDE, NUR_OBEN);
+  F.box(0, 0.01, 0, 1.46, 0.003, 1.46, SCHEIBE_ERDE, NUR_OBEN);
   for (const s of [-1, 1]) {
-    for (const z of [0.29, 0.42, 0.55, 0.68]) F.box(0, 0.023, s * z, 1.46, 0.005, 0.06, ROST, NUR_OBEN);
-    for (const z of [-0.13, 0, 0.13]) F.box(s * 0.505, 0.023, z, 0.45, 0.005, 0.06, ROST, NUR_OBEN);
+    for (const z of [0.29, 0.42, 0.55, 0.68]) F.box(0, 0.013, s * z, 1.46, 0.004, 0.06, ROST, NUR_OBEN);
+    for (const z of [-0.13, 0, 0.13]) F.box(s * 0.505, 0.013, z, 0.45, 0.004, 0.06, ROST, NUR_OBEN);
   }
 }
 // Alle Ortsbäume wie der Laubbaum der Landschaft gebaut (parts.js baumStamm): leicht geschwungener Stamm mit
@@ -1188,6 +1189,8 @@ for (const name of ['treeLinde', 'treeKastanie', 'treePlatane', 'treeKugel', 'tr
     b.wiese = true;
     return { ...make(b), fleck: [1.5, 1.5] };
   }, { tints });
+  // (im Ort steht sie für denselben Baum mit Scheibe: Die Zufallsfolge des Spiels bleibt, wie sie ist)
+  defs[name + 'Wiese'].statt = name;
 }
 
 function buegel(b) {

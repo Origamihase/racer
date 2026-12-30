@@ -76,7 +76,7 @@ for (const far of [false, true]) {
   // außerhalb des Stamms (Wurzelanlauf) und unter den Bügeln liegt nur die Scheibe
   const rand = punkte(city.street.geo('treeLinde', far)).filter(([x, y, z]) => y < 0.5 && Math.max(Math.abs(x), Math.abs(z)) > 0.6);
   const hoch = Math.max(...rand.map(([, y]) => y));
-  ok(rand.length && hoch <= 0.03, `Die Baumscheibe steht ${(hoch * 100).toFixed(1)} cm aus dem Gehweg (${far ? 'fern' : 'nah'})`);
+  ok(rand.length && hoch <= 0.02, `Die Baumscheibe steht ${(hoch * 100).toFixed(1)} cm aus dem Gehweg (${far ? 'fern' : 'nah'})`);
 }
 
 // --- 4. Die Kerzen der Rosskastanie --------------------------------------------------------------------------------------------
