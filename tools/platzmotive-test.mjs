@@ -322,7 +322,7 @@ const NACH_FOTO = {
   // drei Anlauftürme, von links nach rechts immer niedriger
   sprungschanzen: h => max(h, 0.25, 0.36) === 1 && max(h, 0.5, 0.6) > 0.78 && max(h, 0.5, 0.6) < 0.92 && max(h, 0.7, 0.8) > 0.58 && max(h, 0.7, 0.8) < 0.78 && min(h, 0.36, 0.5) < 0.6 && min(h, 0.6, 0.7) < 0.55,
   // links der spitze Turm, dann das lange Dach mit dem Giebel des Querhauses und dem Dachreiter
-  meldorferDom: h => mitte(h) < 0.2 && max(h, 0.5, 0.6) > 0.54 && max(h, 0.66, 0.72) > 0.7 && max(h, 0.66, 0.72) < 0.85 && min(h, 0.25, 0.95) > 0.33 && breite(h, 0.8) <= 5,
+  meldorferDom: h => mitte(h) < 0.2 && max(h, 0.5, 0.6) > 0.54 && max(h, 0.68, 0.76) > 0.7 && max(h, 0.68, 0.76) < 0.85 && min(h, 0.25, 0.95) > 0.33 && breite(h, 0.8) <= 5,
   // zwei gleiche Türme, dazwischen der Giebel nicht einmal halb so hoch
   werlBasilika: h => max(h, 0.2, 0.36) > 0.92 && max(h, 0.64, 0.8) > 0.92 && max(h, 0.42, 0.58) < 0.5 && max(h, 0.42, 0.58) > 0.4 && breite(h, 0.8) <= 8,
   // steht allein: links frei, rechts mit Abstand ein niedriges Haus
