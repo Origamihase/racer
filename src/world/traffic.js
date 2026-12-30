@@ -1366,9 +1366,16 @@ export class Traffic {
     const zieht = c.change && c.change.t >= c.change.delay;
     if (zieht) this.einlenken(c, V);
     if (zieht && c.change.wartet) acc = Math.min(acc, this.warteBremse(v));
-    // (zieht er zurück, folgt er dem, an dem er drüben seitlich noch nicht vorbei ist, solange wie einem Vordermann)
-    else if (V.alt && c.change.rueck) acc = Math.min(acc, beschleunigung(f, v, v0, V.dAlt - (V.alt.len + c.len) / 2, V.alt.speed, V.alt.acc || 0, c.T * Tn));
-    else if (V.alt) acc = Math.min(acc, this.vorbei(c, V.alt, V.dAlt - (V.alt.len + c.len) / 2));
+    if (V.alt) {
+      const o = V.alt;
+      const gap = V.dAlt - (o.len + c.len) / 2;
+      if (!c.change.rueck && !c.change.wartet) acc = Math.min(acc, this.vorbei(c, o, gap));
+      // Beim Zurückziehen folgt er dem Wagen neben sich, bis er an ihm vorbei ist.
+      // Bremst Adam auf der alten Spur, bremst er innerhalb seines Wunschabstands mit.
+      // Bei mehr Platz reicht die Grenze aus vorbei, bis er seitlich an Adam vorbei ist.
+      const folgen = c.change.rueck ? !c.change.wartet : o.isPlayer && o.acc < -1 && gap <= f.s0 + v * c.T * Tn;
+      if (folgen) acc = Math.min(acc, beschleunigung(f, v, v0, gap, o.speed, o.acc || 0, c.T * Tn));
+    }
     if (zieht) this.festImWechsel(R, c, V);
 
     // jemand blinkt herüber, muss einfädeln oder sitzt fest: Gas weg, bevor er da ist (nie mehr als bequem – noch ist
@@ -1773,7 +1780,13 @@ export class Traffic {
     // stehen, bis der andere weiterfährt.
     const raum = gap - AUS.rest;
     if (raum <= 0) return -0.5 - c.speed / 0.4;
-    return (Math.max(0, o.speed) + raum / tQuer - c.speed) / 0.8;
+    const v = Math.max(0, o.speed);
+    const a = (v + raum / tQuer - c.speed) / 0.8;
+    // Holt er Adam vor dem Ende der seitlichen Überdeckung ein, muss er im verbleibenden
+    // Raum auch den Geschwindigkeitsunterschied abbauen können. Sonst bleibt der Lkw schräg stecken.
+    const zu = c.speed - v;
+    if (o.isPlayer && zu > 0 && zu * tQuer >= raum) return Math.min(a, -(zu * zu) / (2 * raum));
+    return a;
   }
 
   /** Gilt für c gerade „rechts wird nicht überholt“? Nicht für Blaulicht und Drängler, nicht beim Einordnen vor einer Engstelle, und nicht, solange ihm die Geduld ausgegangen ist. */
