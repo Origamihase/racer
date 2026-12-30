@@ -12,8 +12,8 @@ const { sin, cos, PI, min, max, sign, abs } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const TAU = 2 * PI;
 
-/** Fluss vor dem Haus: vorn eine niedrige Mauer zum Platz, hinten die hohe Uferwand; dazwischen Wasser. */
-function ufer(b, w, hinten, { mauer, kante, wasser }) {
+/** Wasser vor dem Haus: vorn eine niedrige Mauer zum Platz, hinten die hohe Uferwand; dazwischen Wasser. */
+export function ufer(b, w, hinten, { mauer, kante, wasser }) {
   const { F, W } = b;
   const h = 0.64; // der Sockel nebenan ist 68 cm hoch, die Mauer bleibt 4 cm darunter
   for (const [z, d, y] of [[-0.3, 0.6, 0.38], [hinten - 0.3, 0.6, h]]) { // vorn niedriger, damit man vom Platz aufs Wasser sieht

@@ -221,5 +221,5 @@ export const dankwarderode = davorFrei(bruchstein(teil(46, 14, 27, b => {
   b.dach(() => achteck(b, tx, tz, [[2.6, 21.2], [0.06, 25.4]], zinkhelm, { top: false, bottom: true }));
   for (let i = 0; i < 8; i++) b.at(tx, 0, tz, i * PI / 4, () => b.at(0, 0, 2.12, 0, () => beide(s => F.extrude(arch(s * 0.4, 0.5, 17.6, 1.7, lod ? 4 : 8), 0, 0.05, nacht, { caps: 'f', sides: false }))));
   F.rod([tx, 25.3, tz], [tx, 26.4, tz], 0.06, P.steel, { seg: 5, caps: true });
-  loewe(b, -15.2, 0.4);
+  loewe(b, -17.6, -0.9);
 }), mauer));

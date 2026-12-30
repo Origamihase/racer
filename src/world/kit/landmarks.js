@@ -57,7 +57,7 @@ const HINTERGRUND = {
   kirmes: ['Rust', 'Soltau', 'Geiselwind', 'Großpösna', 'Göteborg'],
   zeche: ['Ahlen', 'Alsdorf', 'Bochum - Wattenscheid', 'Mülheim an der Ruhr'],
   containerCrane: ['Bremerhaven'],
-  kielFaehre: ['Romanshorn', 'Friedrichshafen', 'Laboe'],
+  kielFaehre: ['Laboe'],
   mittelmeerDorf: ['Palermo', 'Marseille', 'Nizza', 'Béziers', 'Montpellier', 'Narbonne'],
   saunaSee: ['Jämsän seutukunta', 'Kajaanin seutukunta', 'Lahden seutukunta', 'Sisä-Savon seutukunta', 'Stor-Elvdal'],
   stadion: ['Liverpool', 'Mailand', 'Inglewood'],
