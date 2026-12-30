@@ -381,8 +381,8 @@ const strasse = createStreetKit(W);
 const zustand = (k, name) => Towns.prototype.laubAmOrt.call({ kalender: k }, places.find((p) => p.name === name));
 const frei = zustand(tag(7, 15, 'winter'), 'Eisenach');
 const voll = zustand(tag(12, 24, 'sommer'), 'Eisenach');
-assert.deepEqual(frei, { buche: 0, birke: 0, obst: 0 });
-assert.deepEqual(voll, { buche: 1, birke: 1, obst: 1 });
+assert.deepEqual(frei, { buche: 0, birke: 0, obst: 0, bluete: 0, bunt: 0, obstBunt: 0 });
+assert.deepEqual(voll, { buche: 1, birke: 1, obst: 1, bluete: 0, bunt: 0, obstBunt: 0 });
 assert.deepEqual(zustand(tag(12, 24), 'Kapstadt'), voll);
 let arten = 0;
 for (const name of strasse.list('tree')) {

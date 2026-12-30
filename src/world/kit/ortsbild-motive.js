@@ -36,7 +36,7 @@ export function speicher(art, w, h, farbe) {
     }
     for (let i = 0; i < 10; i++) b.at(0, 0, z, i * TAU / 10, () => {
       if (wasser) G.box(0, y + 2.35, r * 0.97, r * 0.27, h - y - 5, 0.42, P.petrol);
-      else if (!b.lod) F.box(0, 0, r, 0.21, h - (tank ? 1.5 : 0), 0.25, P.steel);
+      else if (!b.lod) F.box(0, 0, r, 0.21, h - (tank ? 1.5 : 0.05), 0.25, P.steel);
     });
   });
 }
@@ -198,7 +198,7 @@ export function gradierwerk(w, h) {
 
 export function schanze(h, farbe) {
   return teil(12, 8, h, ({ F }) => {
-    F.box(-4, 0, -4, 1.4, h, 3.2, P.steel);
+    F.box(-4, 0, -4, 1.4, h - 1, 3.2, P.steel);
     F.box(-4, h - 2.4, -4, 3.9, 2.4, 4.5, farbe);
     F.extrude([[-5, h - 2], [-3, h - 2], [3, 5], [6, 5.5], [6, 4], [2, 3]], -6, -2, P.chalk);
     F.box(2.4, 0, -4, 1.15, 4, 3, P.steel);
@@ -432,8 +432,9 @@ export const porta = teil(35, 16, 25, b => {
   for (const s of [-1, 1]) {
     const n = s === -1 ? 3 : 2;
     const h = 7 + n * 6;
-    F.box(s * 11.6, 0, -11, 11.6, h, 9, P.granite);
-    F.cyl(s * 11.6, 0, -6.5, 5.85, 5.85, h, P.granite, { seg: 12, facet: true, a0: Math.PI / 12 });
+    // (oben 3 cm unter dem Kranz: gleich hoch flimmerten beide)
+    F.box(s * 11.6, 0, -11, 11.6, h - 0.03, 9, P.granite);
+    F.cyl(s * 11.6, 0, -6.5, 5.85, 5.85, h - 0.03, P.granite, { seg: 12, facet: true, a0: Math.PI / 12 });
     for (let j = 0; j < n; j++) {
       const y = 7 + j * 6;
       F.cyl(s * 11.6, y + 5.5, -6.5, 6.26, 6.26, 0.5, P.stone, { seg: 12, bottom: true });
@@ -574,7 +575,7 @@ export const canadaPlace = teil(40, 15, 23, b => {
 export const palastWarschau = teil(36, 16, 49, b => {
   const { F } = b;
   for (const [w, y, h, d] of [[36, 0, 10, 15], [25, 10, 5, 13], [14, 15, 17, 12], [10, 32, 7, 10]]) {
-    F.box(0, y, -8, w, h, d, P.stone);
+    F.box(0, y, -8, w, h - 0.05, d, P.stone);
     F.box(0, y + h - 0.65, -8, w + 0.68, 0.65, d + 0.66, P.chalk);
     b.at(0, y, -8 + d / 2, 0, () => b.sides(w, d, (breite) => {
       if (y === 32) clock(b, 0, 3.2, 2.54);
@@ -609,7 +610,7 @@ export const maisonCarree = teil(21, 11, 16.9, ({ F, lod }) => {
   const stufen = lod ? 4 : 9;
   for (let i = 0; i < stufen; i++) {
     const tiefe = 2.7 - i * 2.15 / stufen;
-    F.box(0, i * 2.2 / stufen, -2.7 + tiefe / 2, 14.7, 2.2 / stufen, tiefe, stein, { skip: 'kb' });
+    F.box(0, i * 2.17 / stufen, -2.7 + tiefe / 2, 14.7, 2.17 / stufen, tiefe, stein, { skip: 'kb' });
   }
   // Cella im Schatten der Säulen und hohes Portal mit steinernem Sturz.
   F.box(0, 2.2, -8.72, 16.4, 9.75, 3.4, stein, { g: [0.94, 0.74] });
@@ -665,7 +666,7 @@ export const schatzhaus = teil(18, 11, 24, ({ F, G, lod }) => {
     const top = etage ? 19 : 9.1;
     // oben stehen die äußeren vier auf der Attika, die inneren zwei auf der Schräge des Giebels
     const y = !etage ? 0.6 : Math.abs(x) > 4 ? 12.7 : 11.2;
-    F.cyl(x, y, -1.64, 0.7, 0.52, top - y, stein, { seg: lod ? 6 : 12, facet: true });
+    F.cyl(x, y, -1.64, 0.7, 0.52, top - y - 0.3, stein, { seg: lod ? 6 : 12, facet: true });
     F.box(x, top - 0.7, -1.64, 1.6, 0.7, 1.6, P.wall[0]);
   }
   for (const s of [-1, 1]) {

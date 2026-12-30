@@ -98,11 +98,15 @@ const BY_REGION = {
 // zuletzt nach Größe (Auswahl nach dem Namen): Großstädte bekommen ihr Stadion, kleinere Orte nichts Erfundenes
 const BY_SIZE = { gross: ['stadion'] };
 
+const istBurg = (name) => name.startsWith('burg-');
 /**
  * Wahrzeichen für einen Ort: place = { key, name, cc, pop, n, lat }. Die erste Quelle, die etwas sagt, gilt: die
  * eigenen Stücke des Orts (Wiki-Name der Karte), das Land (BY_COUNTRY, nach
  * Größe oder 'all'), die Gegend (BY_REGION) und zuletzt die Größe (BY_SIZE, nach dem Namen gewählt, damit es bei
  * jedem Besuch dasselbe ist). Eine leere Liste in einer Tabelle heißt bewusst nichts.
+ * Steht außer der Burg noch ein Bauwerk hinter der Zeile (ortsbilder.js dahinter), kommt es zuerst: Sonst stünde es 235 m weit hinter
+ * dem Burgberg, wie die Domkuppeln in Passau (wahrzeichenblick-test.mjs). Nach dieser Reihenfolge stellt der Ortsplan sie auf
+ * (layout.js), und nach ihr halten die Dörfer dahinter Abstand (xxl/ortsrand.js).
  * Ergebnis: [{ name, slot, far, title }]; leer heißt: keins.
  */
 export function landmarkFor(place) {
@@ -111,7 +115,9 @@ export function landmarkFor(place) {
   const country = place.cc && place.cc !== 'DE' ? BY_COUNTRY[place.cc] : null;
   const generic = BY_SIZE[size] ? [BY_SIZE[size][hashKey(key) % BY_SIZE[size].length]] : [];
   const names = BY_PLACE.get(key) ?? BY_PLACE.get(place.name) ?? country?.[size] ?? country?.all ?? BY_REGION[regionOf(place)]?.[size] ?? generic;
-  return names.filter((n) => defs[n]).map((name) => ({ name, ...META[name] }));
+  const da = names.filter((n) => defs[n]);
+  if (da.some((n) => n.startsWith('hinten-'))) da.sort((m, n) => istBurg(m) - istBurg(n));
+  return da.map((name) => ({ name, ...META[name] }));
 }
 
 export function createLandmarkKit(F) {
@@ -132,12 +138,26 @@ export function createSchlossKit(F, ort) {
 // ihren eigenen Baukasten, sonst bekäme ein zweiter Ort die Form des ersten.
 // Mediterranes Buschwerk und Fichten bleiben immergrün.
 const MISCHWALD = new Set(['burgBerg', 'neuschwanstein', 'kaiserburg', 'herkules', 'festungMarienberg', 'heidelbergerSchloss', 'pragerBurg']);
+// Handgesetzte Bäume abseits des Platzes. Amman hat nur immergrüne Ölbäume.
+// Die Plätze selbst melden ihre Laubbäume beim Zusammenstellen der Häuserzeile.
+const LAUBBAUM = new Set([
+  'hinten-Bonn', 'hinten-Bayreuth', 'tokioTurm', 'hollaenderMuehle', 'innsbruck', 'riesenradWien', 'grachten',
+  'sagrada', 'muehlenmuseum', 'stadshuset', 'eiffelturm', 'tramHuegel', 'ararat',
+]);
 export function ortsWahrzeichen(F, gemeinsam, name, ort, laub) {
   if (name === 'schloss') return createSchlossKit(F, ort.key ?? ort.name);
-  if (!laub || laub.buche >= 1 || !(name.startsWith('burg-') || MISCHWALD.has(name))) return gemeinsam;
+  if (!laub) return gemeinsam;
   const def = defs[name];
-  return makeKit(F, { [name]: { ...def, make(b, lod) {
-    b.berglaub = laub.buche;
+  const wald = laub.buche < 1 && (name.startsWith('burg-') || MISCHWALD.has(name));
+  const baum = (def.laub || LAUBBAUM.has(name)) && (laub.buche < 0.5 || laub.obst < 0.5 || laub.bluete > 0 || laub.bunt >= 0.5 || laub.obstBunt >= 0.5);
+  if (!wald && !baum) return gemeinsam;
+  // Eigener Vorrat je Besuch, auch bei erneutem Anfahren im selben Spiel. Für
+  // bewegliche Teile (z. B. Mühlenflügel) braucht der Bau auch die übrigen Namen.
+  const hier = Object.create(defs);
+  hier[name] = { ...def, make(b, lod) {
+    if (wald) b.berglaub = laub.buche;
+    if (baum) b.ortslaub = laub;
     return def.make(b, lod);
-  } } });
+  } };
+  return makeKit(F, hier);
 }
