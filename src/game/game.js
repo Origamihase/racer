@@ -587,8 +587,9 @@ export class Game {
     // geboten, der Stream endet; said: was OMI zuletzt angesagt hat – Ziel, Bieter und Betrag, und ob die Durchsage
     // schon begonnen hat ({ t, wer, gebot, gesagt }, ziel.js announceTarget)
     this.auction = { phase: 'offen', said: null, until: 0, warned: false };
+    // Die erste Autobahn füllt xxlStart, sobald ihre Grenzen feststehen.
+    // Hier gälten noch die der vorigen Fahrt und wir würden alle Wagen zweimal würfeln.
     this.traffic.reset();
-    this.traffic.populate(0, p.speed);
     this.pickups.reset();
     this.speech.stopAll();
     this.windshield.clear();

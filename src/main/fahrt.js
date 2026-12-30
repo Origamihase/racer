@@ -82,6 +82,11 @@ export function xxlStart(title) {
   xxlHorizon(true);
   p.setLimits(xxl.limitsFor(xxlLimits));
   m.scenery.reset();
+  // Die ersten Wagen schon vor dem ersten Fahrbild bauen. xxlTrafficFrame merkt sich den Aufbau.
+  if (!title && xxl.view) {
+    wagenSprache.update(p.s);
+    autobahnAbgleichen(p);
+  }
   if (atCharger) chargeRun.parked = chargePlug();
 }
 /**
@@ -141,19 +146,9 @@ function platzFrei() {
   if (!laeuft) return null;
   return sprung ? alle : szeneSiehtNicht;
 }
-/** Einmal pro Bild nach der Bewegung: Strecke und Navi fortschreiben, Grenzen setzen, Verkehr und Sammelsachen einordnen. */
-export function xxlStep(p, w, dt) {
-  // (Orte – Gehende, Wasser –, Ankunft an der Säule und Gegenverkehr laufen auf der Weltuhr: Sie steht in der Pause wie
-  // die Welt. Audit 9, Befund ZT7, 16.12.2026: mit simT sprangen die Gehenden nach „Weiter“ an eine andere Stelle ihres
-  // Wegs, und eine Pause an der Säule zählte als Stillstand zum Laden)
-  const { xxl, traffic, pickups, game, worldT } = m;
-  xxl.towns.uhr = m.state === 'title' ? (m.settings?.startzeit ?? START_MINUTEN) : game.clock;
-  xxl.towns.spiegel = m.shownInside; // (nur das Cockpit hat einen Rückspiegel)
-  xxl.update(p.s, p.x, w, p.speed, worldT);
-  wagenSprache.update(p.s);
-  xxlNav.update(dt);
-  xxlHorizon();
-  p.setLimits(xxl.limitsFor(xxlLimits));
+/** Die erste sichtbare Autobahn beim Start füllen, später beim Wechsel des Rahmens. */
+function autobahnAbgleichen(p) {
+  const { xxl, traffic, pickups, game } = m;
   const v = xxl.view;
   const frame = v ? v.frame : null;
   traffic.end = xxl.abEnd;
@@ -185,6 +180,22 @@ export function xxlStep(p, w, dt) {
   game.offAutobahn = !v || v.role !== 'cur';
   // hinter der letzten Ausfahrt ist der Einsatz der Polizei vorbei (traffic.js hinaus): kein Blaulicht, kein Martinshorn
   if (game.policeCar && game.policeCar.weg) game.policeCar = null;
+}
+
+/** Einmal pro Bild nach der Bewegung: Strecke und Navi fortschreiben, Grenzen setzen, Verkehr und Sammelsachen einordnen. */
+export function xxlStep(p, w, dt) {
+  // (Orte – Gehende, Wasser –, Ankunft an der Säule und Gegenverkehr laufen auf der Weltuhr: Sie steht in der Pause wie
+  // die Welt. Audit 9, Befund ZT7, 16.12.2026: mit simT sprangen die Gehenden nach „Weiter“ an eine andere Stelle ihres
+  // Wegs, und eine Pause an der Säule zählte als Stillstand zum Laden)
+  const { xxl, game, worldT } = m;
+  xxl.towns.uhr = m.state === 'title' ? (m.settings?.startzeit ?? START_MINUTEN) : game.clock;
+  xxl.towns.spiegel = m.shownInside; // (nur das Cockpit hat einen Rückspiegel)
+  xxl.update(p.s, p.x, w, p.speed, worldT);
+  wagenSprache.update(p.s);
+  xxlNav.update(dt);
+  xxlHorizon();
+  p.setLimits(xxl.limitsFor(xxlLimits));
+  autobahnAbgleichen(p);
   // Gegenverkehr abseits der Autobahn: Ein Rempler zählt nur im Spiel (wer in die Gegenspur gerät, Game.onCrash), im
   // Abspann trennt er nur (gegenRempler – sonst rollte der Tesla durch den Entgegenkommenden, Audit 11, R9-V1)
   m.gegen.platz = xxl.trip.section?.kind === 'stadt' && (tvRun.on || mkRun.on || kgRun.on);
