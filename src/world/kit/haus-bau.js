@@ -769,7 +769,10 @@ export function house(b, p) {
   let top = 0; // höchster Punkt eines Schaugiebels
 
   // Sockel und Wandkörper
-  F.rbox(0, 0, -d / 2, w + 0.1, base, d + 0.1, R, p.baseCol ?? PAL.stone);
+  // Ein eigener Stein (baseCol) bekommt überall den Ton des Bands darüber: Unter dem grauen Band stand sonst am
+  // Sandsteinhaus noch ein sattroter Streifen
+  const sockel = mix(p.baseCol ?? PAL.stone, CITY.ink ?? 0x2a2a2a, 0.28);
+  F.rbox(0, 0, -d / 2, w + 0.1, base, d + 0.1, R, p.baseCol === undefined || p.arcade ? p.baseCol ?? PAL.stone : sockel);
   const wallKs = [0.68, 0.97, 1.06, 0.65];
   const body = (y0, y1, depth, z) => T.rbox(0, y0, z, w, y1 - y0, depth, R, wand, {
     prof: [[0, 0], [0, 0.5], [0, y1 - y0 - 0.5], [0, y1 - y0]], ks: wallKs, top: false,
@@ -791,11 +794,12 @@ export function house(b, p) {
   // Ecklisenen an großen Wänden, Fallrohr an einer vorderen Ecke. Flach auf oder knapp vor der Wand, vor allem anderen
   // (Türen und Fenster liegen davor).
   if (near && !p.arcade) {
-    const sockel = mix(p.baseCol ?? PAL.stone, CITY.ink ?? 0x2a2a2a, 0.28);
     // (Sockel und Eckbretter reichen bis in die runde Hausecke und stehen dort frei: von der Seite sieht man ihre
     // Rückseite, darum beidseitig – Code-Audit 6)
     // (an der Wand des Erdgeschosses, auch wenn die Obergeschosse vorkragen: 20 cm davor verdeckte er die Tür)
-    b.sides(w, d, (len) => G.rect(0, 0, 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1], beide: true }), p.terrace ? 'f' : 'frl');
+    // (ein eigener Stein bleibt im matten Eimer wie der Sockel darunter: Glatt daneben sah derselbe Ton grau aus)
+    const band = p.baseCol === undefined ? G : F;
+    b.sides(w, d, (len) => band.rect(0, 0, p.baseCol === undefined ? 0.006 : 0.01, len - 0.02, base + 0.55, sockel, { g: [0.86, 1], beide: true }), p.terrace ? 'f' : 'frl');
     if (gurt) {
       const gesims = mix(frame, wand === 0xffffff ? PAL.stone : wand, 0.35);
       for (let f = 1; f < floors; f++) {
