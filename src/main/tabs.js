@@ -133,6 +133,8 @@ export class Tabs {
     const stand = readStored(this.text);
     this.lesefehler = stand === false;
     this.stand = stand || null;
+    // Beim allerersten Lesen (loadSave) kann der Spielstand noch da gewesen sein.
+    this.bereitsGeladen = !this.stand && !sameSave(save, DEFAULT_SAVE);
     annehmen(this.stand, this.text);
     // main.js las den Spielstand einen Augenblick vorher (save.js loadSave). Schrieb dazwischen ein anderer Tab, oder
     // scheiterte nur jenes erste Lesen, stand hier der neue Text und in save der alte Stand: Der erste Schreibvorgang
@@ -172,6 +174,12 @@ export class Tabs {
     d.k = ++this.k;
     this.log.push(d);
     this.mine = kopie(this.save);
+  }
+
+  /** Bei einem Lesefehler nur dann lokal einkaufen, wenn die Seite noch nie einen gespeicherten
+   * Stand hatte. Sonst könnte eine andere Seite inzwischen denselben Kauf bezahlt haben. */
+  get kaufUnsicher() {
+    return this.lesefehler && (this.bereitsGeladen || !!this.stand);
   }
 
   /** Änderungen vergessen, die kein gelesener Stand mehr verloren haben kann (VV_SPAN, LOG_MAX; ungeschriebene nie). */
