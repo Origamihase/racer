@@ -7,6 +7,7 @@
 - Die ersten Fahrer im Labor hielten beim Einsetzen immer Trockenabstand und bekamen die Schwierigkeitsstufe 0. Bei Keim 17 und vollem Regen startete der fünfte Wagen mit 96,04 statt 91,63 km/h. Im Spiel übernimmt der Autobahnwechsel schon alle drei Werte.
 - `lauf` setzt vor dem ersten `populate` neben der Nässe den Regenfaktor und die gewählte Schwierigkeit. Für Vergleiche mit dem älteren Verkehr ohne `fahrer.js` bleibt der Import optional. Am Spiel und an den Grenzwerten ändert sich nichts.
 - Vor der Korrektur waren vier der sechs neuen Prüfungen rot. Nach der Korrektur stimmen 900 Starts mit einer Vergleichsklasse überein, die die Werte unmittelbar beim Aufruf setzt. Geprüft mit den Keimen 1 bis 100, drei Regenstärken und drei Einstellungen der Schwierigkeit.
+- Beim [Vergleich mit der alten KI](https://github.com/Origamihase/racer/issues/541#issuecomment-8222219370) fehlte außerdem das Signal für den Warnblinker. Der Beobachter zählt dann keine Spielerwarnung. Für `traffic.js` aus `7e46c0f2` liefert `verkehr-mess` wieder alle zwölf Lagen. Mit der aktuellen KI blieb das JSON bei zwei Keimen und sechs Sekunden je Lage bytegleich. Die drei zusätzlichen Prüfungen unterscheiden ein fehlendes Signal, Warnblinker und Richtungsblinker.
 
 ## Dortmund am Bläserbrunnen · Lauf 64
 

@@ -347,7 +347,8 @@ export class Beobachter {
   stau(tr, P, c, q, dt) {
     const m = this.m;
     const { cars } = tr;
-    const warnt = (o) => (o === P ? tr.P.blink : o.v.blinkDir) === 2;
+    // Beim Vergleich mit der alten KI gibt es noch keinen Warnblinker am Spieler.
+    const warnt = (o) => (o === P ? tr.P?.blink : o.v.blinkDir) === 2;
     const spur = c === P ? Math.round((P.x - LANE(0)) / ROAD.laneWidth) : c.lane;
     const steht = c.speed < 0.3;
     let folgt = false;

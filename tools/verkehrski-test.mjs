@@ -1711,6 +1711,17 @@ function teil4() {
     ok(frueh >= spaet + 100 && spaet > 0, `Früh einordnen: Der Wechsel beginnt ${f1(frueh, 0)} m vor der Baustelle, im letzten Augenblick wären es ${f1(spaet, 0)} m`);
   }
 
+  // Die alte KI kannte für Mini Adam noch kein tr.P. Auch dann muss der Vergleich im
+  // Verkehrslabor laufen. Nur der Warnblinker zählt, nicht der Richtungsblinker.
+  {
+    const P = new Fahrer({ kmh: 0 });
+    const labor = new Beobachter();
+    for (const [welt, an] of [[{}, false], [{ P: { blink: 2 } }, true], [{ P: { blink: 1 } }, false]]) {
+      labor.bild({ cars: [], oncoming: [], ...welt }, P, DT, DT, []);
+      ok(labor.adam.warnte === an, `Labor mit Spielersignal ${welt.P?.blink}: Warnung ${labor.adam.warnte}`);
+    }
+  }
+
   // Schon beim Füllen der ersten Autobahn müssen dieselben Bedingungen wie beim Fahren
   // gelten. Früher würfelte das Labor die ersten Fahrer immer auf Stufe 0 mit Trockenabstand.
   class Startprobe extends LaborVerkehr {
