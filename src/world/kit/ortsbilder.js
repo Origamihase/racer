@@ -64,6 +64,7 @@ import { domPaderborn } from './ortsbild-paderborn.js';
 import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { marktStaufen } from './ortsbild-staufen.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { kubushaeuserRotterdam } from './ortsbild-rotterdam.js';
@@ -469,7 +470,7 @@ export function ortsbilder() {
   platz('St. Wendel', 'Wendalinusbasilika', turm('haube', 10, 31, sand, schiefer), kirche(17, 15, stein), land(11, 10, gelb, schiefer));
   platz('Stade', 'Schwedenspeicher am Hafen', haus('speicher', 16, 13, ziegel, rot), segel(15, sand));
   platz('Stockholm', 'Kulturhuset am Sergels torg', kulturhusetStockholm);
-  platz('Staufen im Breisgau', 'Weißer Rathausgiebel', land(11, 9, gelb), stufen(12, 12, weiss), spitz(5, 21, weiss, grau));
+  platz('Staufen im Breisgau', 'Das Rathaus mit seinen Staffelgiebeln, dem Uhrtürmchen und den gemalten Wappen', marktStaufen);
   platz('Stavanger', 'Sverd i fjell, drei Schwerter im Fels, und Holzhäuser', giebel(8, 7, weiss, schiefer), giebel(8, 8, rosa, grau), schwerterImFels);
   platz('Stor-Elvdal', 'Waldhöfe im Østerdalen', tanne(19), giebel(10, 7, rot, schiefer), tanne(14), tanne(17));
   platz('Stralsund', 'Schaufassade des Rathauses', rathausStralsund);

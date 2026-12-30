@@ -326,6 +326,10 @@ export const BAUWERK_CHAT = {
     'Der Dom! Adam 2025: „das Einzige, also eines der vielen Sachen, die sie haben“ ⛪😅', // 5UPO34y5bkY 0:40
     'Warum Speyer? Adam 2025: „Nette Leute, schöner Dom und der einzige Weihnachtsmarkt noch“ ⛪', // 5UPO34y5bkY 7:17
   ],
+  'Staufen im Breisgau': [
+    'Viele Wappen am Rathaus! 2017 zeigte Adam eins mit falschen Farben, der Passant merkte nichts 😂', // ooln78a8Hw0 40:08
+    'Das Rathausmuseum zeigt Doktor Faust! Adam zu einem Dr. Faust: „Glückwunsch zum Doktortitel“ 🎓', // xiTq20NvYaM 25:04
+  ],
   Stavanger: [
     'Bitte stecken lassen! Solange die Schwerter im Fels sind, bleibt Skandinavien friedlich ⚔️🕊️', // XRwjv__9TuI 1:59:37
     'Neben den Schwertern gibt\'s jedes Jahr ein Wikingerfest. Hat Adam 2023 vom Guide gelernt ⚔️🛶', // XRwjv__9TuI 2:00:31
