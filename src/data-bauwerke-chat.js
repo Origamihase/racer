@@ -14,6 +14,10 @@ export const BAUWERK_CHAT = {
     'Warum heißt es Rathaus? Drinnen „haben sie geraten. Deshalb das Rathaus“, hieß es 2018 🏰😂', // bdOKRYb-va4 6:16 bis 6:23
     'Hässlichste Stadt? Adam 2023: „Dann nehme ich Aachen einfach nur wegen der Klinik dort“ 🏥😅', // MxbZsz6V8Lo 16:16
   ],
+  Arles: [
+    'Zwölf Apostel über der Tür? In Kapstadt hieß es 2018: „Eigentlich gibt es 17 davon“ ⛰️😂', // UpscqyLN138 1:15:12, gemeint sind die Gipfel am Tafelberg
+    'Fünf Fahnen am Rathaus! In Jordanien stand 2020 nur eine: „Das Ding ist 126 Meter groß“ 🚩', // OMe3tAuuczs 12:36
+  ],
   'Bad Hersfeld': [
     'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
     'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18
@@ -109,6 +113,10 @@ export const BAUWERK_CHAT = {
     'Regen in Hamburg 2017: überdacht bis zum Rathaus, und „keiner darf den Boden berühren“ ☔😂', // AMnB8bdbpdM 1:15:17 bis 1:15:23
     '2017 wollten sie hier „ins Rathaus gehen und ein paar Veranstaltungen stürmen“ 🏛️🏃', // AMnB8bdbpdM 1:13:34
   ],
+  Heidelberg: [
+    'Läden an der Kirche! 2025 bei den Souvenirs: „So funktioniert das doch gar nicht.“ Doch! 🛍️😂', // lbItN-BYlKE 5:34, Schweiz 2025
+    'Adam 2017: „Ja, das stimmt. Heidelberg ist eine wunderschöne Stadt.“ Und die Kirche erst 😍⛪', // pybrIitrUk8 2:58:57, Stuttgart 27.07.2017
+  ],
   Helsinki: [
     'Sechs Pfeiler! So zählte Adam 2023 in Helsinki nach: „2, 4, 6, ja, ja, das ist es“ 🏛️', // XRwjv__9TuI 34:58
     'Blau! Adam 2023: „In Finnland gehört es zur breiten Tradition, blaue Fenster zu benutzen“ 💙', // XRwjv__9TuI 33:49
@@ -155,6 +163,11 @@ export const BAUWERK_CHAT = {
   Fritzlar: [
     'Vier Fachwerkhäuser am Stück! 2019 hatte der VIP-Stream hier zum ersten Mal einen Guide 🏘️', // Wiki, 05.07.2019 Fritzlar - Street Food Festival
     'Der Ritter vorm Fachwerk wartet: VIP-Brunnen von BrunnenTV wurde 2019 hier der Kump ⚔️⛲', // Wls1JLCBUvU 0:27, Der Kump-Brunnen in Fritzlar
+  ],
+  Ravensburg: [
+    'Stadttor! In Mdina, Adam: „Habt ihr jemals schon mal gesehen, dass Trompeten verboten ist?“ 🎺', // Kw387jcei5E 8:54
+    'Bunte Läden! Im Jagdschloss gingen sie zu: „Oha, dann beile ich mich noch umso mehr“ 😂', // dlHhuuqDtjI 1:01:57
+    'Einmal rief die Regie hier live ein Taxi, Abholung an der evangelischen Stadtkirche 🚕😂', // TaCnWAZNG8k 3:27
   ],
   Regensburg: [
     'Auf den Zinnen ist Platz für viele Tauben. 2019 traf Adam hier eine echte Taubenschützerin 🕊️❤️', // Y5QNyLM1Gxg 0:23, Regensburg 04.04.2019
@@ -237,6 +250,18 @@ export const BAUWERK_CHAT = {
     '2018 kletterte Adam in Gifhorn auf eine Skulptur: „Ja, okay, dann ist es Kunst“ 🗿😂', // hwIbo9D8WAI 3:24:56
     'So viele Figuren! 2023 bewegte sich eine. Adam: „Das ist doch ein Mensch“ 🗿😳', // Rk8wBt3yK2A 11:42 bis 11:47
   ],
+  Paderborn: [
+    'Da oben hängt die Domglocke! Bielefeld 2018, Adam: „Wieso klingelt gerade die Kirche?“ 🔔😂', // R3Z_xuWR_9w 31:05
+    'Turmuhr! In Vancouver qualmt sie: „Scheint so, als wenn der neue kanadische Papst feststeht“ 😂', // 01MnQ0igURQ 13:48
+  ],
+  Palermo: [
+    'Bunte Kacheln auf der Kuppel! In Bielefeld ging mehr: „Das Haus ist komplett eingekachelt“ 😂', // Lj-wsEu6bNQ 3:24
+    'So viele Balkone! In Valencia hing 2018 überall „diese schwere Box der Klimaanlagen“ dran 😄', // 8aEVevIBkFo 10:24
+  ],
+  Passau: [
+    'Zwei gleiche Portale! Adam am Brunnen in Funchal: „Heute ist alles doppelt“ 😄', // aW3LTbZewEs 15:11
+    'Statuen am Dach! Kapstadt 2018: „die sind halt eben dort und stehen da den ganzen Tag rum“ 😂', // UpscqyLN138 2:35:55
+  ],
   Potsdam: [
     'Potsdam: „Habt ihr denn schon einen Brunnen?“ – „Einen Brunnen hatten wir noch nicht.“ Jetzt! ⛲', // f1jqNVUH5Co 1:33:38
     'Sanssouci heißt ohne Sorge. Und was hieß es 2018 im Stream aus Potsdam? „Keine Sorge.“ Passt 😄', // f1jqNVUH5Co 3:24:27
@@ -297,9 +322,17 @@ export const BAUWERK_CHAT = {
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md
     'Acht Häuser, aber eine Rechnung: „Versucht mal zum Beispiel in Polen einzeln zu bezahlen“ 💸😂', // 7egdG4gxRYs 7:27
   ],
+  Worms: [
+    'Kirche! Hannover, nach dem Zaubertrick: „Ciao, ich werde jetzt in die Kirche gehen.“ 🎩⛪', // fY5BlgRN4Mk 27:16
+    'Luther war in Worms. Adam verschenkte mal den Schein „500 Jahre Luthers Bibelübersetzung“ 💶', // ynuKJTaPL-g 6:36
+  ],
   Wuppertal: [
     'Rathaus und Schwebebahn: am selben Tag eingeweiht! SkylineTV fuhr 2019 mit der Bahn 🚝👑', // Wiki 07.11.2019
     'Ein Rathaus! Rathaussturm 2025: „Das Rathaus ist besetzt. Haben wir Forderungen?“ 🏰🎉', // vi9jLkqra8A 10:00
+  ],
+  Würzburg: [
+    'Eine Residenz? Konstanz 2017: „Das ist meine Schweizer Residenz, direkt hier an der Grenze.“ 🏰😂', // Kj4ybwL1-0Y 2:22:32, Konstanz 18.05.2017
+    'Die Uni sitzt mit drin! Wiesn 2017: „Wir sind ja von der Uni Würzburg“. Waren sie nicht 🎓😂', // tsrvTDiWvLI 2:30:58, München 21.09.2017
   ],
   Wüstenrot: [
     'Eine Burg! In Hameln kaufte Adam 2025 ein Schwert und hieß dann „Adam Lord von Wolke“ 🏰⚔️', // t0DozIeITSU 15:36 bis 16:46

@@ -297,8 +297,12 @@ export class Towns {
     if (!p || !this.kalender) return null;
     const { x, y } = project(p.lat, p.lon);
     const h = heightAt(x, y), key = gegendVon(p.cc, p.lat, p.lon, h);
-    const blatt = (art) => natur(this.kalender, key, h, art).laub;
-    return { buche: blatt('buche'), birke: blatt('birke'), obst: blatt('obst') };
+    const buche = natur(this.kalender, key, h, 'buche');
+    const obst = natur(this.kalender, key, h, 'obst');
+    return {
+      buche: buche.laub, birke: natur(this.kalender, key, h, 'birke').laub, obst: obst.laub,
+      bluete: obst.bluete, bunt: buche.bunt, obstBunt: obst.bunt,
+    };
   }
 
   /** Temperatur (°C) im Ort p, nach der sich die Menschen kleiden. */

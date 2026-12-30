@@ -77,10 +77,12 @@ for (const ort of orte) {
     ok(!falsch.length, `${ort}, ${wo}: ${falsch}`);
   }
 }
-// Ohne Bauwerk bleibt alles beim Alten
-lage('Würzburg', 60);
+// Ohne Bauwerk bleibt alles beim Alten (gesucht, nicht genannt: In Würzburg, das hier stand, steht seit dem 30.12.2026 die Residenz)
+const ohne = places.find((p) => !orte.includes(p.key) && ORT_CHAT[p.key]?.length > 3).key;
+lage(ohne, 60);
 g.ortReset();
-ok(!schreibt(40).some((l) => nurHier.has(l)), 'in Würzburg erzählt der Chat von einem Bauwerk aus einem anderen Ort');
+const dort = schreibt(40);
+ok(dort.length && !dort.some((l) => nurHier.has(l)), `in ${ohne} erzählt der Chat von einem Bauwerk aus einem anderen Ort`);
 // Steht am selben Platz ein Weihnachtsmarkt (bisher an keinem dieser Orte, darum hier zur Probe): Erst kommt das Bauwerk ins
 // Bild, dann der Markt, und beide Male wartet der Chat nicht
 {

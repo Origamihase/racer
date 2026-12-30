@@ -76,7 +76,7 @@ export const rathausMuenchen = klinker(quader(bauwerk(47.4, 13.4, 39.4, b => {
   // Baukörper: links grauer Stein, rechts vom Erker Backstein, unten überall heller Kalkstein, darüber ein Dach mit einem First
   F.box(-11.6, 3.1, z - tief / 2, 22.8, traufe - 3.1, tief, grau, { ...zug, skip: 'b' });
   F.box(11.6, 3.1, z - tief / 2, 23.6, traufe - 3.1, tief, rot, { ...zug, skip: 'b' });
-  F.box(0.2, 0, z - tief / 2, 46.5, 3.2, tief + 0.1, bogen, { ...zug, skip: 'b' });
+  F.box(0.2, 0, z - tief / 2, 46.5, 3.18, tief + 0.1, bogen, { ...zug, skip: 'b' });
   b.gable(0.1, traufe + 0.3, z - tief / 2, 46, tief - 1, 4.3, dach, { axis: 'x', giebel: rot, og: 0, oe: 0.05, ridge: false });
   // zwei Gauben im rechten Dach
   if (!lod) for (const x of [17.6, 20.4]) F.extrude([[x - 0.42, 10.9], [x + 0.42, 10.9], [x, 11.55]], z - 2.4, z - 1.1, helm);
@@ -636,7 +636,7 @@ export const gewandhausLeipzig = bauwerk(47.8, 12.4, 19.4, b => {
     const x = s * 20.55;
     const mauer = mix(kasten, weiss, 0.3);
     F.box(x, 0, -8, 6.2, 6.1, 6.4, mauer, { skip: 'bk' });
-    F.box(x - s * 0.8, 6, -8.2, 4.4, 2.2, 5.6, mauer, { skip: 'bk' });
+    F.box(x - s * 0.8, 6, -8.2, 4.4, 2.1, 5.6, mauer, { skip: 'bk' });
     for (const [mx, y, h, w, z] of [[x, 2.2, 1.35, 6.5, -3.9], [x - s * 0.5, 4.8, 1.35, 5.6, -4.2], [x - s * 0.9, 7.1, 1.1, 4.4, -4.9]]) {
       F.box(mx, y, z - 3.5, w, h, 7, kasten, { g: [0.95, 1.05], skip: 'k' });
       if (!lod) {

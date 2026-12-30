@@ -475,8 +475,9 @@ export class Traffic {
 
   reset({ gleicheFahrt = false } = {}) {
     // Die erste Autobahn füllt sich vor dem ersten update der neuen Fahrt. Beim Wechsel
-    // innerhalb der Fahrt gelten dagegen Wetter und Bremsung weiter.
+    // innerhalb der Fahrt gelten Wetter, Bremsung und Schwierigkeit auch für die ersten Fahrer.
     if (!gleicheFahrt) {
+      this.difficulty = 0;
       this.nass = 0;
       this.Tn = 1;
       this.P.acc = 0;
@@ -491,8 +492,6 @@ export class Traffic {
     this.cars = [];
     this.oncoming = [];
     this.events = [];
-    // neue Fahrt = wieder entspannter Verkehr (auch nach „Neustart“ aus einer langen Fahrt)
-    this.difficulty = 0;
     this.leftOpen = false;
     this.work = null;
     Object.assign(this.P, { blink: 0, warn: 0, ende: false });

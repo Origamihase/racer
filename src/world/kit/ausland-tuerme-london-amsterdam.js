@@ -190,7 +190,7 @@ export function registerTuermeLondonAmsterdam(T) {
     const C = TOK;
     const cz = -48;
     F.box(0, 0, cz, 96, 0.1, 96, C.plaza, { skip: 'b' });
-    F.box(-30, 0, -12, 36, 0.12, 24, C.lawn, { skip: 'b' });
+    F.box(-30, 0, -12, 35.8, 0.12, 23.8, C.lawn, { skip: 'b' });
     pagoda(b, -30, -12, 0.95);
     if (near) for (const [x, z] of [[-44, -4], [-16, -4], [-44, -20]]) ballTree(b, x, 0.12, z, 2.0, 5.6, PAL.crown[(x * z) & 1 ? 0 : 2]);
     b.at(0, 0, cz, 0, () => {
@@ -490,8 +490,8 @@ export function registerTuermeLondonAmsterdam(T) {
     // Deich mit Wiese, Graben mit Wasser davor, Mühle obenauf, Kopfweiden
     F.box(0, 0, -16, 40, 0.1, 32, mix(PAL.grass[0], PAL.grass[1], 0.4), { skip: 'b' });
     W.poolRect(0, 0.14, -4, 40, 3.2, 0x7cb6cf, { rings: 0.1 });
-    F.box(0, 0, -2.25, 40, 0.18, 0.3, 0x8a9a6a);
-    F.box(0, 0, -5.75, 40, 0.18, 0.3, 0x8a9a6a);
+    F.box(0, 0, -2.25, 39.9, 0.18, 0.3, 0x8a9a6a);
+    F.box(0, 0, -5.75, 39.9, 0.18, 0.3, 0x8a9a6a);
     galleryMill(b, 0, -16);
     if (near) for (const [x, z] of [[-14, -10], [-9, -24], [13, -12], [16, -24]]) ballTree(b, x, 0.1, z, 1.7, 4.8, PAL.crown[(x > 0) | 0]);
     return { w: 40, d: 32, h: 26 };
