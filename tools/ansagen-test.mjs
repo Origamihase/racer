@@ -1902,6 +1902,27 @@ function folgenMitschreiben(game, log, seed, episodes) {
   ok(grenze.join(' ') === 'false/true false/true true/false', `Stichwort zuegig und der Grund langsam bei 108, 124 und 126 km/h: ${grenze.join(', ')}`);
 }
 
+// --- Stichwort linkszu: nur, wo die linke Spur aufgehen kann ---------------------------------------------------------------
+// (Code-Audit 11 R81-A26, 30.12.2026, beim Mitlesen eines Streams nach Hannover: „Sonst fährt er ja immer rechts. Spendet mal
+// die linke Spur 😏“ stand im Chat, mitten in der Gasse einer Baustelle. Dort sind die linken Spuren gesperrt)
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+  const { game: g } = sim;
+  let [vorher, drin, danach] = [null, null, null];
+  for (let i = 0; i < 40 * 60 * 2 && danach === null; i++) {
+    sim.step(0.5);
+    if (g.offAutobahn || g.left.open || g.player.inLeftLane) continue;
+    const gilt = g.fits('[ab linkszu] Spendet mal die linke Spur');
+    if (!g.bau.active) drin === null ? (vorher = gilt) : (danach = gilt);
+    else if (g.bau.zone.entered) drin = (drin ?? false) || gilt;
+  }
+  ok(vorher === true && drin === false && danach === true, `Stichwort linkszu vor, in und hinter einer Baustelle: ${[vorher, drin, danach].join(', ')}`);
+  // … und wer sonst von der linken Spur redet, weiß, ob sie offen ist (die Töpfe leftLane… kommen nur, wenn sie aufgeht oder zugeht)
+  const reden = Object.entries(DATA.CHAT).flatMap(([topf, zeilen]) => (/^leftLane/.test(topf) || !Array.isArray(zeilen) ? [] : zeilen.filter((l) => /linke spur/i.test(l))));
+  for (const l of reden) ok(/^\[[^\]]*\blinks(zu)?\b/.test(l), `„${l}“ kommt, ob die linke Spur offen ist oder nicht`);
+  ok(reden.length >= 6, `nur ${reden.length} Zeilen reden von der linken Spur`);
+}
+
 // --- Stichwort vorn: nur, solange wirklich niemand vorbeizieht -----------------------------------------------------------
 // (Code-Audit 11 R77-A1, 24.12.2026, beim Mitlesen einer Fahrt durch die Schweiz: „Jetzt zieht keiner mehr an uns vorbei.
 // Das feiern sie.“ sagte das Sprachstudio bei 130 km/h, und dort überholen ihn gut zwei Wagen in der Minute)

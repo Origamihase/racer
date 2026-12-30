@@ -502,7 +502,7 @@ export const CHAT_MEHR = {
     '[durchsage] Durchsage durch? Antwort wie bei Adam: „Bin Promi. Tschüss.“ 😎',
     'Foto nicht erlaubt? Adams Ausweichtrick: „Ist halt schon ein cooles Handy.“ 📱',
     '[ort] Winkt mal! „Auch wenn keiner zurückwinkt, aber wir tun einfach so.“ 👋',
-    '[ort] Stadt erreicht? Beim Dreh 2023 lautete Adams Text: „Party in der Stadt!“ 🎉',
+    '[ort] Stadt! Beim Dreh 2023 lautete Adams Text: „Party in der Stadt!“ 🎉',
     'Adams erstes Achievement überhaupt? Ging nur mit Hilfe des Spieleentwicklers 🏆',
     '„Dialoge, die ich auch später nochmal genauer analysieren muss.“ Wie diesen Chat 🧐',
     'Woher man Adam kennt? „Ich bin der Notar, der nie im Bild ist.“ 😂',

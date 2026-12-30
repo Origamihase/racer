@@ -351,8 +351,10 @@ export const FACTS = {
   still: (g) => !!g.chatStill?.(),
   links: (g) => !!g.left && g.left.open,
   // linkszu: Die linke Spur ist nicht freigeschaltet, und der Wagen fährt auch nicht auf ihr. („Jetzt bräuchten wir die
-  // linke Spur“ rief der Chat auch, wenn er auf ihr hinter jemandem klebte: Hinweis von Codex, 22.12.2026)
-  linkszu: (g) => !g.left?.open && !g.player.inLeftLane,
+  // linke Spur“ rief der Chat auch, wenn er auf ihr hinter jemandem klebte: Hinweis von Codex, 22.12.2026) Nicht in einer
+  // Baustelle: Dort sind die linken Spuren gesperrt, und freischalten kann sie niemand (updateLeftLane). (Code-Audit 11
+  // R81-A26, 30.12.2026, beim Mitlesen: „Spendet mal die linke Spur 😏“, mitten in der Gasse)
+  linkszu: (g) => !g.left?.open && !g.player.inLeftLane && !g.bau?.active,
   // nichtrechts: der Wagen fährt nicht auf der rechten Spur (mehr als eine halbe Spur links von der rechtesten
   // befahrbaren Spur unserer Richtung, ohne Ein- und Ausfädelstreifen). Audit 11 R3: „Der alte Mini Adam würde jetzt
   // schön rechts fahren.“ kam auch, wenn er brav rechts fuhr – „Der alte Mini Adam würde …“ darf nie behaupten, dass er
