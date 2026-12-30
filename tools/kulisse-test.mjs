@@ -49,9 +49,15 @@ for (let saat = 0; saat < 9; saat++) {
   ok(kulissenfarbe('Heidelberg', 0xb4644f, [0xf6f2e8, 0xf4efe4], [0xf6f2e8], saat) === 0xf4efe4, `Saat ${saat}: die Farbe des Nachbarn oder eine fremde, obwohl der Ort eine hat`);
 }
 ok(kulissenfarbe('Heidelberg', 0xf6f2e8, [0xb4644f], [], 1) === 0xf6f2e8 && kulissenfarbe('gibt es nicht', 0x123456, [0xffffff], [], 1) === 0x123456, 'eine Wand, die genügt, wird umgestrichen');
+// (auch vor einem mittelgrauen Brunnen, dem keine Farbe des Orts und kein Einzelstück genügt)
+for (const [key, ton] of Object.entries(BRUNNENTON)) {
+  const f = kulissenfarbe(key, ton, [], [], 0);
+  ok(kontrast(ton, f) >= KLAR, `${key}: Für den Brunnen (#${ton.toString(16)}) gibt es keine deutliche Farbe, nur #${f.toString(16)}`);
+}
 
-// 3. Orte aus der Durchsicht: Brunnen und Wand hatten dieselbe Farbe
-const ORTE = ['Heidelberg', 'Görlitz', 'Illertissen', 'Regensburg', 'Bamberg', 'Passau', 'Narbonne', 'Norderstedt', 'Lübeck', 'Köln', 'Schriesheim', 'Offenburg', 'Gera', 'Petra', 'Zürich', 'Überlingen', 'Prien am Chiemsee', 'Landsberg am Lech', 'Meschede', 'Jämsä', 'Osnabrück', 'Palermo', 'Hagen', 'Lahnstein'];
+// 3. Orte aus der Durchsicht: Brunnen und Wand hatten dieselbe Farbe. In der SkylineTV-LIVE-Stadt steht hinter dem Brunnen erst nach
+// dem Räumen der Sichtlinien das Haus, das der Fahrer sieht
+const ORTE = ['Heidelberg', 'Görlitz', 'Illertissen', 'Regensburg', 'Bamberg', 'Passau', 'Narbonne', 'Norderstedt', 'Lübeck', 'Köln', 'Schriesheim', 'Offenburg', 'Gera', 'Petra', 'Zürich', 'Überlingen', 'Prien am Chiemsee', 'Landsberg am Lech', 'Meschede', 'Jämsä', 'Osnabrück', 'Palermo', 'Hagen', 'Lahnstein', 'SkylineTV-LIVE-Stadt', 'Meldorf (Dithmarschen)', 'Frankenmuth', 'Gelbensande', 'Gmund am Tegernsee'];
 const kit = createCityKit(W);
 const HAUS = new Set(['village', 'shop', 'town', 'city', 'region']);
 const farben = new Set();

@@ -272,16 +272,16 @@ for (const [name, vor, markt = ''] of [['Hanau', 120], ['Cochem', 140], ['Ladepa
     const mittel = (f) => S.reduce((s, l) => s + f(l), 0) / S.length;
     ok(mittel(vorn) > 2.5 * mittel(hinten), `${name}: Vor den Schaufenstern ist es im Mittel ${z2(mittel(vorn))} hell, dahinter ${z2(mittel(hinten))}`);
   }
-  // Brunnen: am Rand, auf dem Platz davor und an seiner Vorderseite
+  // Brunnen: am Rand, auf dem Platz davor und an seiner Vorderseite, der am Ziel heller als jeder andere
   for (const it of W.xxl.towns.items.values()) for (const f of it.group?.visible ? (it.plan.fountains ?? []) : []) {
     const p = new THREE.Vector3(f.x, 0, f.z).applyMatrix4(it.group.matrixWorld);
     if (!imBereich(p)) continue;
     brunnenZahl++;
     const zumAuto = [Math.sign(-p.x), 0, 0];
     for (const [stelle, v, muss] of [
-      ['am Rand', hell(p.x, 0.3, p.z + f.r), 0.2],
+      ['am Rand', hell(p.x, 0.3, p.z + f.r), f.goal ? 0.85 : 0.2],
       ['auf dem Platz davor', hell(p.x, 0.15, p.z + f.r + 2), 0.08],
-      ['an seiner Vorderseite', hell(p.x + zumAuto[0] * 0.3, f.h * 0.4, p.z, zumAuto), 0.08],
+      ['an seiner Vorderseite', hell(p.x + zumAuto[0] * 0.3, f.h * 0.4, p.z, zumAuto), f.goal ? 0.4 : 0.08],
     ]) ok(v > muss, `${name}: Der Brunnen ist ${stelle} nur ${z2(v)} hell`);
     ok(hell(p.x, 2.2 * f.h + 1, p.z) < 0.02 || L1.some((l) => l.p.distanceTo(p) < 16), `${name}: Hoch über dem Brunnen ist es hell`);
   }

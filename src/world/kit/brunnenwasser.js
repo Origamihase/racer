@@ -25,6 +25,11 @@ varying vec2 vWuv;
 varying vec4 vFlow;
 varying float vLife;
 `;
+/** Um so viel (m) wächst der Halbmesser eines Strahls in d Metern Abstand vom Auge. */
+export const fernDicke = (d) => Math.min(FERN_DICKE[2], FERN_DICKE[1] * Math.max(0, d - FERN_DICKE[0]));
+const FERN_DICKE = [4, 0.0024, 0.1]; // ab so vielen Metern, je Meter, höchstens
+const FERN = /* glsl */ `float ckFern( float d ) { return min( ${FERN_DICKE[2]}, ${FERN_DICKE[1]} * max( 0.0, d - ${FERN_DICKE[0].toFixed(1)} ) ); }
+`;
 const VERT = /* glsl */ `#include <begin_vertex>
 vKind = aKind;
 vWuv = uv;
@@ -46,6 +51,15 @@ if (aKind > 1.5 && aKind < 3.5) {
 } else if (aKind > 0.5 && aKind < 1.5) {
   // Wülste laufen mit dem Wasser den Strahl entlang
   transformed += normal * (sin(uv.y * 7.0 - uWater.x * aFlow.x * 7.0 + aFlow.z) * aFlow.y * (1.0 + uShow.x * 1.4));
+}
+if ((aKind > 0.5 && aKind < 1.5 && aFlow.y > 0.0) || aKind > 3.5) {
+  // Aus 40 m wäre ein Strahl nur einen Bildpunkt breit, und der Brunnen sähe trocken aus: Er wird mit dem Abstand dicker,
+  // seine Gischt auch. Wer davorsteht, sieht ihn in echter Stärke (Strahlen ohne Puls sind flache Bänder und bleiben)
+  vec4 ckStelle = vec4(transformed, 1.0);
+  #ifdef USE_INSTANCING
+  ckStelle = instanceMatrix * ckStelle;
+  #endif
+  transformed += normal * ckFern(distance(cameraPosition, (modelMatrix * ckStelle).xyz));
 }
 `;
 // Die Rechnung einer Fläche, eine Funktion je Frage (tools/wasser-test.mjs rechnet sie in Node nach). p = uv, q = p weich
@@ -335,7 +349,7 @@ export function waterMaterial(F, uWater, uShow) {
     shader.uniforms.uWater = uWater;
     shader.uniforms.uShow = uShow;
     shader.uniforms.uTag = sunUniforms.uTag;
-    shader.vertexShader = 'attribute vec4 aFlow;\nattribute float aKind;\n' + PARS + shader.vertexShader.replace('#include <begin_vertex>', VERT);
+    shader.vertexShader = 'attribute vec4 aFlow;\nattribute float aKind;\n' + PARS + FERN + shader.vertexShader.replace('#include <begin_vertex>', VERT);
     shader.fragmentShader = PARS + shader.fragmentShader.replace('void main() {', HILFE + 'void main() {').replace('#include <color_fragment>', FARBE)
       .replace('#include <normal_fragment_begin>', NORMALE).replace('#include <emissivemap_fragment>', LEUCHTEN)
       .replace('#include <opaque_fragment>', SPIEGEL + '#include <opaque_fragment>');

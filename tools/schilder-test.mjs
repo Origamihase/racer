@@ -127,6 +127,7 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
 // --- 3. Auswahl ---------------------------------------------------------------------------------------------------
 {
   const w0 = wuerfe;
+  const mitEszett = (k) => ['n', 's', 't'].some((f) => eintrag(k)?.[f]?.includes('ß'));
   for (const f of [...LAEDEN, ...FILME, ...PLAKATE, ...FANSCHILDER]) ok(!f.ort || places.some((p) => p.key === f.ort), `„${f.n ?? f.t}“: den Ort ${f.ort} gibt es nicht`);
   const abstand = (a, b) => (b.lat - a.lat) ** 2 + ((b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180)) ** 2;
   const naechster = ORTE.map((a, i) => ORTE.reduce((best, b, j) => (j !== i && (best < 0 || abstand(a, b) < abstand(a, ORTE[best])) ? j : best), -1));
@@ -138,7 +139,9 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
     const ueberall = alle.filter((k) => !eintrag(k)?.nurDeutsch);
     ok(ueberall.length >= 3, `Gruppe ${gruppe}: im Ausland nur ${ueberall.length} Aufschriften`);
     reihen.forEach((r, i) => {
-      const soll = aufDeutsch(ORTE[i]) ? alle : ueberall;
+      // (in der Schweiz und in Liechtenstein schreibt man kein ß)
+      const soll = ['CH', 'LI'].includes(ORTE[i].cc) ? alle.filter((k) => !mitEszett(k)) : aufDeutsch(ORTE[i]) ? alle : ueberall;
+      ok(soll.length >= 3, `${ORTE[i].key}, ${gruppe}: nur ${soll.length} Aufschriften`);
       ok(r.length === soll.length && new Set(r).size === r.length && soll.every((k) => r.includes(k)), `${ORTE[i].key}, ${gruppe}: nicht jede Aufschrift genau einmal`);
     });
     // das Fundstück des Orts zuerst (mehrere: alle vor den anderen)
@@ -440,19 +443,19 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
         ok(zu < 1e-4, `${name} (${fern ? 'fern' : 'nah'}): Vor dem Schild ${k} steht etwas vom Haus (${Math.round(zu * 1e4)} cm²)`);
       }
       if (fern || tafeln.size) continue;
-      // die Konsolen unter dem Holzbalkon, zu erkennen an ihrer Stirn (14 × 60 cm)
+      // die Streben unter dem Holzbalkon, zu erkennen an ihrer Stirn (12 × 11 cm, haus-bau.js strebe)
       const mitten = new Set();
       for (const t of teile) {
         dreiecke(t, (p) => {
           const [von, bis] = [Math.min, Math.max].map((f) => [0, 1, 2].map((k) => f(...p.map((q) => q[k]))));
-          if (bis[2] - von[2] < 1e-3 && Math.abs(bis[0] - von[0] - 0.14) < 1e-3 && Math.abs(bis[1] - von[1] - 0.6) < 1e-3) mitten.add(Math.round((von[0] + bis[0]) * 50) / 100);
+          if (bis[2] - von[2] < 1e-3 && Math.abs(bis[0] - von[0] - 0.12) < 1e-3 && Math.abs(bis[1] - von[1] - 0.11) < 1e-3) mitten.add(Math.round((von[0] + bis[0]) * 50) / 100);
         });
       }
       if (!mitten.size) continue;
       balkone++;
       const reihe = [...mitten].sort((a, b) => a - b);
       const luecke = Math.max(...reihe.slice(1).map((x, i) => x - reihe[i]));
-      ok(luecke < 3, `${name}: Unter dem Balkon fehlt eine Konsole, obwohl dort kein Schild hängt (${luecke.toFixed(1)} m Lücke)`);
+      ok(luecke < 3, `${name}: Unter dem Balkon fehlt eine Strebe, obwohl dort kein Schild hängt (${luecke.toFixed(1)} m Lücke)`);
     }
   }
   ok(zahl > 800 && stile.size > 20, `Freie Sicht: nur ${zahl} Schilder in ${stile.size} Baustilen gemessen`);

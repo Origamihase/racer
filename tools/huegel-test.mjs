@@ -199,7 +199,7 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
 {
   const [, MITTEL, NAH] = sky.hillLayers;
   const uKarte = bildVon(sky.hillBlendMat.uniforms.uKarte.value);
-  const rechne = bildpunkt(sky.hillBlendMat.fragmentShader, { uKarte });
+  const rechne = bildpunkt(sky.hillBlendMat.fragmentShader, { uKarte, uReben: 0 });
   const hell = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   const zwischen = (a, b, t) => (Array.isArray(a) ? a.map((x, i) => zwischen(x, b[i], t)) : a + (b - a) * t);
   /** Ein Punkt der Kette L beim Winkel a in der Höhe y, wie ihn der Shader bekommt (HILL_VERT). */
@@ -229,7 +229,7 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
     const { x: sx, z: sz } = sky.sunDirMap;
     return { mass: aHang[3], vColor, vHaze, vLand, vUp: y, vBack: 0, vHang: [aHang[0], aHang[1], aHang[2], y * aHang[3]], vSonne: [Math.cos(a) * sx + Math.sin(a) * sz, Math.cos(a) * sz - Math.sin(a) * sx] };
   };
-  const TAG = { uDecke: 0, uWald: [0, 0], uTimeSky: [0, 0], uFog: [0, 0, 0], uOvercast: 0 };
+  const TAG = { uDecke: 0, uReben: 0, uWald: [0, 0], uTimeSky: [0, 0], uFog: [0, 0, 0], uOvercast: 0 };
   /** Farbe dort; meter = Meter je Bildpunkt (gut 1 in der Fahrt, im Rückspiegel ein Vielfaches). */
   const farbe = (L, a, y, { meter = 1.2, ...werte } = {}) => {
     const p = punkt(L, a, y);
@@ -282,6 +282,19 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
     const [sommer, winter, fruehling] = [[0, 0], [1, 0], [0, 1]].map((uWald) => orte.reduce((S, [a, y]) => farbe(L, a, y, { uWald, meter }).map((v, i) => S[i] + v), [0, 0, 0]));
     const gruen = ([r, g]) => g / r;
     ok(gruen(winter) < 0.95 * gruen(sommer) && (meter > 6 || hell(fruehling) > 1.01 * hell(sommer)), `Kette ${L.key} bei ${meter} m je Bildpunkt: Grün je Rot im Sommer ${gruen(sommer).toFixed(2)}, im Winter ${gruen(winter).toFixed(2)}, Helligkeit im Frühling ${(hell(fruehling) / hell(sommer)).toFixed(3)} mal Sommer`);
+  }
+
+  // Weinberge (30.12.2026): Wo an den Hängen Wein wächst, steht unten weniger Wald, und Zeilen laufen den Hang hinauf
+  {
+    const L = NAH;
+    const orte = rundum(400).map((a, i) => [a, 25 + (0.6 * hoehe(L, a) - 25) * ((i * 0.618) % 1)]).filter(([, y]) => y >= 25);
+    const [wald, wein] = [0, 1].map((uReben) => orte.map(([a, y]) => farbe(L, a, y, { uReben })));
+    const anders = anteil(orte.map((_, i) => i), (i) => wald[i].some((v, k) => Math.abs(v - wein[i][k]) > 0.015));
+    ok(anders > 0.3 && hell(wein.reduce((S, c) => S.map((v, i) => v + c[i]))) > 1.03 * hell(wald.reduce((S, c) => S.map((v, i) => v + c[i]))), `Weinberge: nur ${(100 * anders).toFixed(0)} % des Hangs sehen anders aus als ohne`);
+    const { WEINBAU } = await import('../src/world/hang.js');
+    const { GEGENDEN } = await import('../src/world/xxl/gegend.js');
+    const fremd = [...WEINBAU].filter((k) => !GEGENDEN[k]);
+    ok(WEINBAU.size > 4 && !fremd.length, `Weinbau in unbekannten Gegenden: ${fremd.join(', ')}`);
   }
 
   // keine Naht bei Norden: erste und letzte Spalte gleich, und die Zählung der Gipfel beginnt und endet in einer Scharte
@@ -363,7 +376,7 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
     const text = sky.hillBlendMat.fragmentShader;
     const mehr = text.replace('float r = unten - float(k);', 'float r = unten + 1.0 - float(k);').replace(/k < \d+; k\+\+/, 'k < 7; k++');
     ok(mehr !== text && /k < 7/.test(mehr) && mehr.includes('unten + 1.0'), 'die Schleife über die Baumreihen ist nicht zu finden');
-    const alle = bildpunkt(mehr, { uKarte });
+    const alle = bildpunkt(mehr, { uKarte, uReben: 0 });
     let ab = 0;
     for (let i = 0; i < 2500; i++) {
       const q = [(i * 1097.3) % rechne.UMFANG, (i * 7.31) % 260];
@@ -503,13 +516,16 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
   const wind = [[47.63, 13.0, 'alpen'], [47.51, 10.37, 'alpen'], [48.6, 11.8, 'hallertau'], [52.1, 11.2, 'boerde']].map((o) => (setze(...o), raeder()));
   ok(wind.join() === '0,0,3,10', `Windräder in Berchtesgaden, Bad Hindelang, der Hallertau und der Börde: ${wind.join(', ')} statt 0, 0, 3, 10`);
 
+  const wein = [[50.15, 7.17, 'mosel'], [50.5, 9.9, 'rhoen']].map((o) => (setze(...o), sky.hillBlendMat.uniforms.uReben.value));
+  ok(wein.join() === '1,0', `Weinberge an der Mosel und in der Rhön: ${wein.join(', ')} statt 1, 0`);
+
   // Waldränder: ausgefranst, nicht glatt und rund. Gezählt an der Karte: Wechsel von Wald zu Wiese längs des Hangs
   const { data, width, height } = sky.hillBlendMat.uniforms.uKarte.value.image;
   let wechsel = 0;
   for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) if (data[(j * width + i) * 4] > 148 !== data[(j * width + ((i + 1) % width)) * 4] > 148) wechsel++;
   ok(wechsel / height > 45, `Wald an kahlen Hängen: nur ${(wechsel / height).toFixed(0)} Ränder rundum, das sind glatte Ovale`);
   // und dort kein sattes Dunkelgrün: Auf Teneriffas Erde ist die Fläche des Walds nicht so grün wie in Hessen
-  const rechne = bildpunkt(sky.hillBlendMat.fragmentShader, { uKarte: () => [0.9, 0.5, 0.5, 0.5], uDecke: 0, uWald: [0, 0] });
+  const rechne = bildpunkt(sky.hillBlendMat.fragmentShader, { uKarte: () => [0.9, 0.5, 0.5, 0.5], uDecke: 0, uReben: 0, uWald: [0, 0] });
   const gruen = (farbe) => {
     const c = rechne.hang(farbe, [500, 1.5, 1, 60], [0.6, 0, 0, 0.5], [0, 0.5], 12);
     return c[1] / c[0];

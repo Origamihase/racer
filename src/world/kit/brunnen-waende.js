@@ -2,7 +2,7 @@
 import { CITY, PAL, mix } from './citycore.js';
 import { STONE, IRON, spout, figureAt } from './brunnen-formen.js';
 import { becken, kreis, figur, sockel, bogen } from './brunnen-bauteile.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, ueberlauf, VOLL } from './brunnen-quellen.js';
 import { tub, moss } from './parts.js';
 import { wiese } from './blumen.js';
 import { RINDE } from '../../curve.js';
@@ -54,8 +54,10 @@ function wand(b, { motiv: m }) {
     z = 0.15;
   } else if (m === 'borni' || m === 'fels') {
     const fels = m === 'fels';
-    if (fels) trog(b, 0, 0.54, 2.76, 1.53, y);
-    else becken(b, 1.51, y, 9, 0.76, 0.52);
+    if (fels) {
+      trog(b, 0, 0.54, 2.76, 1.53, y, STONE, VOLL);
+      ueberlauf(b, -0.3, y + 0.03, 1.305, 1.7);
+    } else becken(b, 1.51, y, 9, 0.76, 0.52);
     for (let j = 0; j < 5; j++) for (let i = -2; i <= 2; i++) {
       const x = i * (0.79 - j * 0.03) + 0.12 * Math.sin(i - j);
       const t = 0.24 + j * (fels ? 0.395 : 0.31) + 0.08 * Math.cos(i * 5 + j);
@@ -89,12 +91,14 @@ function wand(b, { motiv: m }) {
     if (gross) figureAt(b, 0, h - 0.13, -0.62, 0, 0.46);
     else figureAt(b, 0, 1.33, -0.09, 0, 0.49);
     z = -0.13;
-    lauf = 1.17;
+    lauf = gross ? 1.58 : 1.17;
   } else {
     const bank = m === 'bank';
     const w = m === 'quader' ? 3.22 : bank ? 1.71 : 2.42;
     const x = bank ? -0.86 : 0;
-    trog(b, x, 0.39, w, m === 'quader' ? 1.09 : 1.61, y);
+    const voll = m === 'sprotte' || bank; // diese beiden laufen vorn über, damit man vom Wagen Wasser sieht
+    trog(b, x, 0.39, w, m === 'quader' ? 1.09 : 1.61, y, STONE, voll ? VOLL : 0.32);
+    if (voll) ueberlauf(b, x, y + 0.03, 1.195, m === 'sprotte' ? 1.3 : 0.9);
     mauer(b, -0.64, bank || m === 'quader' ? 3.88 : 2.86, m === 'sprotte' ? 2.34 : 1.96, 5, 3);
     if (bank) {
       for (const i of [0.47, 1.59]) F.box(i, 0.09, 0.04, 0.17, 0.44, 0.5, STONE);
@@ -104,17 +108,19 @@ function wand(b, { motiv: m }) {
     }
     if (m === 'sprotte') {
       b.xf([0, 1.57, -0.44], [1.32, 0.47, 0], 1, () => figureAt(b, 0, 0, 0, 0, 1.21));
-      for (let j = -5; j <= 5; j++) F.ball(j * 0.212, 0.84 + Math.cos(j) * 0.072, 1.1, 0.137, STONE);
+      for (const j of [-5, -4, 4, 5]) F.ball(j * 0.212, 0.84 + Math.cos(j) * 0.072, 1.1, 0.137, STONE);
+      lauf = 1.5;
       h = 2.49;
     }
     if (m === 'kroete') {
       figureAt(b, 0.58, 0.81, 1.03, -0.97, 0.46);
       figur(b, 'tierkopf', 0, 1.13, -0.4, 0, 0.71, 'stein');
     }
+    if (m === 'quader') lauf = 1.55;
     b.at(x, 0, -0.46, 0, () => spout(b, 0, 0.1, lauf, y, { len: 0.48, v: 1.11 }));
     return [y, h, true];
   }
-  b.at(0, 0, z, 0, () => spout(b, 0, 0, lauf, y, { len: 0.46, v: m === 'wemb' ? 0.7 : 1.07 }));
+  b.at(0, 0, z, 0, () => spout(b, 0, 0, lauf, y, { len: 0.46, v: m === 'wemb' ? 0.7 : 1.07, r: m === 'pingler' ? 0.05 : undefined }));
   return [y, h, true];
 }
 // Perth: der Weavers Well, eine Quelle in der Wiese mit einer niedrigen Mauer rundum, hinten offen. Auf der hellen Platte
@@ -180,7 +186,7 @@ function weber(b) {
     linie([0.03 + k * 0.02, 1.13], [0.03 + k * 0.13, 0.97], [0.03 + k * 0.3, 0.86]);
   }
   trog(b, 0, 0.68, 1.95, 0.92, y);
-  spout(b, 0, 0, 0.74, y, { len: 0.3, v: 0.85, pipe: 0.05 });
+  spout(b, 0, 0, 0.74, y, { len: 0.3, v: 0.85, pipe: 0.05, r: 0.05 });
   // Zwischen den Mauern ist das Gras länger, wo kein Stein steht
   const steine = [[0, -0.3, 1.95, 0.45], [0, 0.68, 0.98, 0.46], [-1.7, -1.72, 0.62, 0.21]];
   wiese(b, 0.1, 3.4, 0.1, gras, (x, z, r) => Math.abs(x) < w - 0.16 - r && Math.abs(z) < t - 0.16 - r && steine.every(([mx, mz, hx, hz]) => Math.abs(x - mx) > hx + r || Math.abs(z - mz) > hz + r), 354);

@@ -162,7 +162,8 @@ export function installPruefstand() {
       game.weather.level = v;
       game.weather.next = v;
       game.weather.dur = 999;
-      windshield.setRain(v);
+      game.weather.flocken = v > 0 ? game.flockenHier() : 0;
+      windshield.setRain(v, game.weather.flocken);
     },
     pause: () => m.pause(),
     resume: () => m.resume(),

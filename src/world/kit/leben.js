@@ -201,9 +201,10 @@ function schirme(ws) {
       if (w.tut !== 'sitzt') steht.push(w);
     } else if (w.look.schirm) {
       const v = ws.find((q) => q.bahn && q.bahn === w.bahn && q.s0 === w.s0 && Math.abs(q.quer - w.quer) > 0.3);
-      // (links geht, wer ihn in der rechten Hand zwischen beiden trägt)
+      // (links geht, wer ihn in der rechten Hand zwischen beiden trägt; ist der andere groß, hält er ihn höher: Wo der Gehweg eng wird,
+      // geht der einen halben Schritt weiter hinten und stach in Fulda mit dem Kopf durch den Rand)
       if (w.weg || v?.quer > w.quer) zu(w);
-      else if (v) Object.assign(w.dach, { x: (v.quer - w.quer) / 2 / w.gross, y: w.dach.y + 0.085, z: ((v.laengs - w.laengs) / 2 + 0.12) / w.gross });
+      else if (v) Object.assign(w.dach, { x: (v.quer - w.quer) / 2 / w.gross, y: w.dach.y + 0.085 + Math.max(0, v.gross - 1.01) / w.gross, z: ((v.laengs - w.laengs) / 2 + 0.12) / w.gross });
       // (nur wer allein geht, hat vor sich Platz, ihn hinunterzuschwenken)
       w.dach.schwenkt = !!w.bahn && !ws.some((q) => q !== w && q.bahn === w.bahn && q.s0 === w.s0);
     }
@@ -1073,7 +1074,7 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
       a = STEUER;
       a.u = wagen ?? 0;
     }
-    const regen = core.uWater ? core.uWater.value.y : 0;
+    const regen = core.schauer ?? 0;
     bild++;
     // (nach einem Schnitt oder Sprung stimmt nichts mehr von eben)
     messen(t, a, !(Math.abs(t - letzt.t) < 0.3 && Math.abs(a.x - letzt.x) + Math.abs(a.u - letzt.a) < 4));

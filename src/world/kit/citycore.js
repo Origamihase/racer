@@ -964,9 +964,12 @@ export function cityCore(F) {
       textMats: new Map(),
       // je Seite (vorn / beidseitig) das zuletzt freigegebene Textmaterial, ohne Leinwand (siehe release)
       textKeep: new Map(),
-      /** Wasser bewegen: t = Zeit in Sekunden (steht sie, steht das Wasser), rain = Regenstärke 0 … 1. */
-      setWater(t, rain = 0) {
-        uWater.value.set(t % 3600, rain);
+      // Stärke des Schauers, ob Regen oder Schnee: Danach gehen die Schirme auf (leben.js)
+      schauer: 0,
+      /** Wasser bewegen: t = Zeit in Sekunden (steht sie, steht das Wasser), rain = Schauer 0 … 1, davon flocken Schnee. */
+      setWater(t, rain = 0, flocken = 0) {
+        uWater.value.set(t % 3600, rain * (1 - flocken));
+        this.schauer = rain;
         // die Bodenflecken werden bei Regen kräftiger, wie die der Autos (dort fehlt der Schatten der Sonne)
         regen = rain;
         if (fleck) fleck.opacity = fleckDeckung(rain);
@@ -2058,14 +2061,17 @@ class Part {
   /**
    * Wasserstrahl: Röhre entlang der Wurfparabel ab p0 mit der Anfangsgeschwindigkeit v0 (m/s), bis sie auf die Höhe
    * yEnd gefallen ist (o.apex: nur bis zum Scheitel). r = Radius am Anfang, o.r1 am Ende. Gibt Auftreffpunkt und
-   * Flugdauer zurück: [x, y, z, T].
+   * Flugdauer zurück: [x, y, z, T]. bau.kraft: So viel kräftiger läuft der ganze Brunnen (brunnen-ankunft.js), am Rohr
+   * höchstens um ein Viertel, sonst wäre der Strahl dicker als das Rohr.
    */
   jet(p0, v0, yEnd, r, col, o = {}) {
     const g = 9.81;
+    const kraft = this.bau.kraft ?? 1;
     const T = o.apex ? v0[1] / g : (v0[1] + Math.sqrt(Math.max(0, v0[1] * v0[1] + 2 * g * (p0[1] - yEnd)))) / g;
     const n = o.n ?? 8;
     const seg = o.seg ?? 5;
-    const r1 = o.r1 ?? r * 1.5;
+    const r1 = (o.r1 ?? r * 1.5) * kraft;
+    r *= Math.min(kraft, 1.25);
     const hs = Math.hypot(v0[0], v0[2]);
     // feste Querachse (waagrecht, quer zur Flugebene)
     const sxv = hs > 1e-4 ? -v0[2] / hs : 1;
@@ -2235,6 +2241,7 @@ GLAS.add(RAUM);
 const LAIBUNG = 0x3b3a3c;
 const LICHT_AN = 3; // nachts brennt Licht in Fenstern mit fensterWahl darunter (drei von sieben), dazu in jedem Schaufenster
 const SOFFIT_DACH = 0x7d7064; // Untersicht der Haus-Dächer (Sattel- und Walmdach)
+const TRAUFBRETT = mix(CITY.woodDark, CITY.ink, 0.6);
 // für die schlanke Hinterhaus-Form (haus-bau.js hinterhaus): dieselben Farben wie die Fenster der Häuser vorn
 export const FENSTER = { glas: PANE_A, raum: RAUM, gardine: GARDINE, rollo: ROLLO, laibung: LAIBUNG, untersicht: SOFFIT_DACH };
 
@@ -2723,10 +2730,11 @@ export class Bau {
       this.dach(() => P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT_DACH, downTo: this.F }), art);
       if (neu) this.dach(() => P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 }), P === this.R ? 0 : STOFFDACH);
       if (neu) {
-        // Traufbrett vor der Stirn beider Traufen, dunkles Holz
+        // Traufbrett vor der Stirn beider Traufen, dunkles Holz (dunkler als Fass und Bank: Unter Schiefer und Steinplatten
+        // leuchtete es rostorange wie eine Kante aus Ziegeln)
         for (const sg of [-1, 1]) {
           const xs = sg * (span + oe + 0.015);
-          this.F.box(xs, ye - t - 0.04, 0, 0.05, t + 0.06, 2 * (len + og) + 0.04, CITY.woodDark ?? PAL.timber, { skip: 'tb', g: [0.9, 1.02] });
+          this.F.box(xs, ye - t - 0.04, 0, 0.05, t + 0.06, 2 * (len + og) + 0.04, TRAUFBRETT, { skip: 'tb', g: [0.9, 1.02] });
         }
         // glatt: drei leichte Helligkeitsbänder je Dachseite, knapp über der Fläche
         if (art === STOFFDACH) this.dach(() => {

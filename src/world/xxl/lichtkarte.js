@@ -27,7 +27,7 @@ const DX = KARTE.breit / B;
  * strahler für die Leuchten unter einer Decke, laempchen für alles, was ringsum strahlt (an der Haustür, in der Kette).
  * bis: höher als so sitzt nichts, dessen Schein noch am Boden ankäme; reicht: so hoch klettert der Schein.
  * Um jeden Brunnen stehen Strahler im Boden: Er ist unten am hellsten und wird nach oben dunkler (reicht mal seine
- * Höhe), der Platz um ihn ist saum Meter weit hell.
+ * Höhe), der Platz um ihn ist saum Meter weit hell. Den am Ziel sucht der Fahrer von weitem: Er ist ziel mal so hell.
  */
 export const LICHT = {
   laterne: { stark: 0.52, farbe: [1.0, 0.64, 0.33], fuss: 3.2, wuchs: 0.45, weit: 2.4 },
@@ -36,7 +36,7 @@ export const LICHT = {
   decke: { glut: 1.15, weit: 14, bis: 13 },
   strahler: 8,
   laempchen: 25,
-  brunnen: { stark: 0.34, farbe: [1.0, 0.8, 0.54], saum: 4.5, reicht: 1.3 },
+  brunnen: { stark: 0.34, farbe: [1.0, 0.8, 0.54], saum: 4.5, reicht: 1.3, ziel: 2.6 },
 };
 
 /** So weit reicht eine Laterne von h Metern Höhe. */
@@ -173,7 +173,7 @@ export function quellenImOrt(kit, plan, merker = { i: 0, out: [] }, neu = Infini
       merker.out.push({ x, u: -(it.z - q.x * s + q.z * c), h: it.y + q.y, nx: q.nx * c + q.nz * s, ny: q.ny, nu: q.nx * s - q.nz * c, a: q.a * q.k, glanz: (0.11 * q.a * Math.sqrt(q.k)) ** (1 / GLANZ_ENG), farbe: q.farbe, art: q.art });
     }
   }
-  for (const f of plan.fountains ?? []) merker.out.push({ x: f.x, u: -f.z, h: f.h, r: f.r, farbe: LICHT.brunnen.farbe, art: 'brunnen' });
+  for (const f of plan.fountains ?? []) merker.out.push({ x: f.x, u: -f.z, h: f.h, r: f.r, farbe: LICHT.brunnen.farbe.map((v) => v * (f.goal ? LICHT.brunnen.ziel : 1)), art: 'brunnen' });
   return merker.out.sort((p, q) => p.u - q.u);
 }
 

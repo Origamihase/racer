@@ -3,7 +3,7 @@
 import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { becken, kreis, bogen, bogenduese, duese } from './brunnen-bauteile.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, ueberlauf, VOLL } from './brunnen-quellen.js';
 import { blossom } from './parts.js';
 
 const { PI, sin, cos } = Math;
@@ -110,9 +110,10 @@ function stauden(b, o, rnd) {
     if (i % 3) blossom(b, x, 0.46 + 0.08 * sin(7 * i), z, 0.087, i % 2 ? PAL.chalk : 0x895bbd);
   });
   figureAt(b, 0, 0.33, 0, 0, 0.19);
-  duese(b, 0, 0, 0.33, 1.13, rnd);
-  kreis(6, 0.47, (x, z, a) => bogenduese(b, x, z, 0.33, [sin(a), 2.66, cos(a)]));
-  return [0.33, 1.66];
+  // (so hoch, dass die Strahlen über den Blumen stehen)
+  duese(b, 0, 0, 0.33, 2.05, rnd, 0.075);
+  kreis(6, 0.47, (x, z, a) => bogenduese(b, x, z, 0.33, [0.72 * sin(a), 4.1, 0.72 * cos(a)]));
+  return [0.33, 2.58];
 }
 
 function hoerner(b) {
@@ -148,22 +149,27 @@ function jagdhaus(b) {
     });
     F.rod([k * 0.78, 2.43, 0.69], [-k * 0.27, 3.54, 0.69], 0.067, balken);
   }
-  trog(b, 0, 1.06, 1.38, 1.19, 0.37);
-  figureAt(b, 0, 0.97, 0.44, 0, 0.18);
-  bogen(b, [0, 0.97, 0.94], [0, -0.11, 0.67], 0.37);
-  return [0.37, 3.62, true];
+  trog(b, 0, 1.11, 1.74, 1.29, 0.52, STONE, VOLL);
+  figureAt(b, 0, 1.36, 0.44, 0, 0.18);
+  bogen(b, [0, 1.36, 0.94], [0, -0.11, 0.67], 0.52, 0.045);
+  return [0.52, 3.62, true];
 }
-function hintergasse(b) {
+function hintergasse(b, o, rnd) {
   const { F } = b;
   F.cyl(0, 0.09, 0, 1.97, 1.97, 0.12, PAL.asphalt, { seg: 24 });
   F.cyl(0, 0.21, 0, 1.63, 1.63, 0.13, PAL.granite, { seg: 24 });
-  F.cyl(0, 0.34, 0, 1.08, 1.08, 0.44, PAL.walnut);
+  F.cyl(0, 0.34, 0, 0.97, 0.97, 0.44, PAL.walnut);
+  // Der Ring ist bis knapp unter den Rand voll, aus dem Rohr sprudelt es, vorn läuft er über
+  b.W.pool(0, 0.99, 0, 0.94, SURF, { seg: 30, hit: 0.4 });
   for (let i = 0; i < 4; i++) kreis(15, 1.07, (x, z, a, j) => {
     b.at(x, 0, z, a, () => F.rbox(0, 0.34 + i * 0.17, 0, 0.462, 0.169, 0.26, 0.021, STONE, { k: 0.46 + ((j * 7 + i) % 4) * 0.083 }));
   }, i * PI / 15);
   F.cyl(0, 0.78, 0, 0.091, 0.091, 0.41, IRON);
   figureAt(b, 0, 1.19, 0, PI / 2, 0.068);
-  return [0, 1.23];
+  duese(b, 0, 0, 1.06, 0.82, rnd, 0.075);
+  kreis(5, 0.07, (x, z, a) => bogen(b, [x, 1.25, z], [0.62 * sin(a), 1.35, 0.62 * cos(a)], 0.99, 0.036));
+  b.at(0, 0, 0, -0.3, () => ueberlauf(b, 0, 1.02, 1.2, 0.46, 0.36));
+  return [0.99, 1.23];
 }
 function lueftung(b) {
   const { F } = b;
@@ -179,7 +185,10 @@ function lueftung(b) {
     F.rod(p(i), p(i + 1), 0.097, IRON, { caps: true });
   }
   F.cyl(1.43, 1.53, 0, 0.12, 0.097, 0.14, IRON);
-  return [0, 2.01, true];
+  // Aus dem Knie läuft Wasser in einen Trog: Ohne ihn hielt man den Schacht für einen Poller
+  trog(b, 1.86, 0, 0.98, 1.42, 0.52, STONE, VOLL);
+  bogen(b, [1.43, 1.54, 0], [0.62, -0.2, 0], 0.52, 0.085);
+  return [0.52, 2.01, true];
 }
 function burgplatz(b) {
   const { F } = b;
@@ -221,7 +230,11 @@ function pavillondach(b) {
   F.cyl(0, 0.1, 0, 1.89, 1.89, 0.17, weiss, rand);
   F.box(0, 0.1, 1.86, 1.29, 0.084, 0.41, CITY.wood);
   F.lathe(0, 0, 0, [[0.74, 0.27], [0.74, 0.98], [0.82, 1.04], [0.82, 1.18], [0.62, 1.18], [0.62, 0.31]], CITY.wood, rand);
-  b.W.pool(0, 0.58, 0, 0.62, SURF, rand);
+  b.W.pool(0, 1.02, 0, 0.62, SURF, rand);
+  // Der Eimer hängt am Seil über dem Schacht: Ohne ihn hielt man das Ganze für einen Musikpavillon
+  F.rod([0, 1.86, 0], [0, 2.66, 0], 0.022, CITY.sandDark);
+  F.lathe(0, 1.36, 0, [[0.17, 0], [0.24, 0.36], [0.2, 0.36], [0.17, 0.06]], PAL.steel, { seg: 14, bottom: true, ks: [0.8, 1.05, 0.9, 0.6] });
+  b.xf([0, 1.72, 0], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.22, 0.016, IRON, { a0: PI / 2, a1: 1.5 * PI }));
   kreis(8, 1.77, (x, z) => F.box(x, 0.23, z, 0.14, 2.43, 0.14, weiss), PI / 8);
   kreis(8, 1.64, (x, z, a, i) => b.at(x, 0, z, a, () => {
     F.box(0, 2.34, 0, 1.36, 0.29, 0.16, brett);
@@ -234,6 +247,6 @@ function pavillondach(b) {
   F.lathe(0, 0, 0, [[2.16, 2.74], [1.83, 2.92], [1.37, 3.42], [0.34, 3.67], [0.12, 3.81]], PAL.walnut, rand);
   F.ball(0, 3.86, 0, 0.144, weiss);
   figureAt(b, 0, 3.98, 0, 0, 0.52);
-  return [0.58, 4.52, true];
+  return [1.02, 4.52, true];
 }
 export const DORFBRUNNEN = { radpumpe, monolith, birx, sosberg, strick, stauden, hoerner, jagdhaus, hintergasse, lueftung, burgplatz, eichel, pavillondach };

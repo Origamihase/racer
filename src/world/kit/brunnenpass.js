@@ -13,6 +13,7 @@
 // Fassaden und Gegend (roter Mainsandstein, Blaustein, Basalt, Backstein …). Damit keiner dem anderen gleicht, werden
 // alle Orte der Karte einmal gemeinsam verteilt: kein Paar aus Art, Figur und Stein kommt zweimal vor, und Nachbarorte
 // meiden dieselbe Figur. Wo ein Ort einen berühmten Brunnen hat, steht der (REAL).
+import { ANKUNFT } from './brunnen-ankunft.js';
 import { ORTSBRUNNEN } from './brunnen-katalog.js';
 import { ENTWUERFE } from './brunnen-namen.js';
 import { istZeit } from '../../game/festzeit.js';
@@ -555,6 +556,7 @@ function choose(place, used = null, near = null, table = null) {
     if (real.extra) pass.ort = key;
     if (real.stoff) pass.stoff = real.stoff;
     if (real.figOpt) pass.figOpt = real.figOpt;
+    if (ANKUNFT[key]) pass.ankunft = ANKUNFT[key];
     if (used) used.add(`${kind}|${real.fig}|${stone}`);
     // dieselbe Art, derselbe Stein: nur Name, Figur und Aufbau (bau, brunnen-ortsmodelle.js) sind im Festkleid anders
     if (real.fest) {

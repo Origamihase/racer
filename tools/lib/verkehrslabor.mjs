@@ -280,6 +280,28 @@ const zieht = (o) => !!o.change && !o.change.rueck;
 /** Liegt das Fahrzeug (bei x, Breite w) auf Spur L? Wie laneOverlap im Verkehr. */
 const aufSpur = (x, w, L) => Math.min(x + w / 2, LANE(L) + 1.875) - Math.max(x - w / 2, LANE(L) - 1.875) > 0.35;
 
+// Die Überdeckung auf beiden Quer- und beiden Längsachsen prüfen. Die Toleranzen
+// bleiben wie bei parallelen Wagen. Auf der Gegenfahrbahn wächst s entgegen der Fahrt.
+function stecktIn(a, b, dir = 1) {
+  const s = dir * (a.s - b.s);
+  const x = a.x - b.x;
+  const laenge = (a.len + b.len) / 2;
+  const wa = a.w ?? a.v.width;
+  const wb = b.w ?? b.v.width;
+  const breite = (wa + wb) / 2;
+  if (!a.gier && !b.gier) return Math.abs(x) < breite - 0.2 && Math.abs(s) < laenge - 0.3;
+  if (Math.abs(s) > laenge + breite || Math.abs(x) > laenge + breite) return false;
+  const alpha = a.gier || 0;
+  const beta = b.gier || 0;
+  const sin = Math.abs(Math.sin(alpha - beta)), cos = Math.abs(Math.cos(alpha - beta));
+  const deckt = (winkel, u, v, w, andere) => {
+    const c = Math.cos(winkel), d = Math.sin(winkel);
+    return Math.abs(x * c - s * d) < (w + andere * cos + v.len * sin) / 2 - 0.2 &&
+      Math.abs(s * c + x * d) < (u.len + v.len * cos + andere * sin) / 2 - 0.3;
+  };
+  return deckt(alpha, a, b, wa, wb) && deckt(beta, b, a, wb, wa);
+}
+
 export class Beobachter {
   constructor() {
     this.m = neu();
@@ -672,9 +694,7 @@ export class Beobachter {
       for (let j = i + 1; j < og.length; j++) {
         const a = og[i];
         const b = og[j];
-        const wa = a.w ?? a.v.width;
-        const wb = b.w ?? b.v.width;
-        if (Math.abs(a.x - b.x) < (wa + wb) / 2 - 0.2 && Math.abs(a.s - b.s) < (a.len + b.len) / 2 - 0.3) {
+        if (stecktIn(a, b, -1)) {
           const id = this.nr(a) * 1e6 + this.nr(b);
           jetzt.add(id);
           if (!this.gPaare.has(id)) m.geister++;
@@ -692,7 +712,7 @@ export class Beobachter {
         const a = cars[i];
         const b = cars[j];
         const rampe = a.lane === 4 && b.lane === 4 && !a.change && !b.change;
-        if ((rampe || Math.abs(a.x - b.x) < (a.w + b.w) / 2 - 0.2) && Math.abs(a.s - b.s) < (a.len + b.len) / 2 - 0.3) {
+        if (rampe ? Math.abs(a.s - b.s) < (a.len + b.len) / 2 - 0.3 : stecktIn(a, b)) {
           const id = this.nr(a) * 1e6 + this.nr(b);
           jetztU.add(id);
           if (!this.uPaare.has(id)) m.ineinander++;

@@ -19,7 +19,7 @@ export function landmarkDims(info) {
   return Object.fromEntries(Object.entries(info).filter(([k]) => !ADDED.has(k)));
 }
 
-/** Name → { places, slot, far, title, frei }: ohne Bauen abfragbar (für Ortsplan und Node-Test). frei: Rechts davor stehen keine Marktstände. */
+/** Name → { places, slot, far, title, frei }: ohne Bauen abfragbar (für Ortsplan und Node-Test). frei: Rechts davor stehen keine Marktstände (true: vor einem Bauwerk, für das der Ort bekannt ist). */
 export const META = {};
 /** Name des Wahrzeichens, das gerade gebaut wird (für terrainEdges). */
 let building = null;
@@ -36,7 +36,7 @@ let building = null;
  * wagen: Fahrzeuge, die an ihm parken (kit/standwagen.js): [{ typ, x, y, z, ry, farbe }] im Rahmen des Stücks, Front −z.
  */
 export function landmark(name, meta, make) {
-  META[name] = { places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, frei: !!meta.frei, strahler: meta.strahler };
+  META[name] = { places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, frei: meta.frei || false, strahler: meta.strahler };
   for (const p of meta.places) {
     if (!BY_PLACE.has(p)) BY_PLACE.set(p, []);
     BY_PLACE.get(p).push(name);

@@ -336,12 +336,11 @@ function episodes(sim, n, force = null, secs = 4800) {
           if (stumm) g.funkloch = 8;
           g.crewT.raid = 0;
         } else {
+          // (das Funkloch beginnt vor dem ersten Tropfen: Mit ihm erfüllt sich der Wunsch)
+          if (stumm) g.funkloch = 12;
           Object.assign(W, { front: 0.5, next: 0.8 });
           sim.step(1);
-          if (stumm) {
-            g.funkloch = 12;
-            W.dur = 4;
-          }
+          if (stumm) W.dur = 4;
         }
         for (let t = 0; t < 170; t += 0.5) {
           still();

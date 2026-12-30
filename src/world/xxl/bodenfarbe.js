@@ -196,10 +196,14 @@ export class Bodenfarbe {
     if (weg < 1) for (let i = 0; i < 15; i++) S[i] += (0.5 + 0.5 * Math.cos(Math.PI * weg)) * (this.alt[i] - S[i]);
     this.ziel.set(S[0], S[1], S[2], S[3], S[4], S[5], S[6], S[7], S[8]);
     [this.gruen, this.laub, this.frisch] = [S[9], S[13], S[14]];
-    // Rasen und Laub der Bausteine bringen ihre Farbe mit (kit/): Sie werden um so viel anders wie die Wiese seit dem Sommer
+    // Rasen und Laub der Bausteine bringen ihre Farbe mit (kit/), eine saftige Wiese im Sommer. Der Rasen geht mit dem Boden, auf
+    // dem er liegt: in der Gegend und am Tag. Bis zum 30.12.2026 folgte er nur dem Kalender. Dann lag im Harz und in Sachsen ein
+    // Stück Rasen wie ein aufgelegter Teppich in der gelberen Wiese, und in Petra stand sattes Grün in der Wüste. Wo kaum etwas
+    // wächst, wird er nur trocken und nicht zu Sand: In einem Ort wird gegossen.
     // (0 an vierter Stelle schaltet das ganz ab. Das darf nur sein, wo sich nichts ändert, sonst springt der Ton dort)
     const { farbe } = this.jetzt();
-    const [r, g, b] = farbe.map((v, i) => v / S[10 + i]);
+    const mit = this.kalender ? 0.6 + 0.4 * this.gruen : 0;
+    const [r, g, b] = farbe.map((v, i) => 1 + mit * (v / WIESE[i] - 1));
     naturUniforms.uWiese.value.set(r, g, b, Math.max(Math.abs(r - 1), Math.abs(g - 1), Math.abs(b - 1)) > 1e-6 ? farbe[0] / farbe[1] : 0);
     naturUniforms.uLaub.value.fromArray(JUNG).sub(EINS).multiplyScalar(this.frisch).add(EINS);
   }

@@ -212,7 +212,7 @@ export class Audio {
   }
 
   /** Laufende Geräusche an den Fahrzustand anpassen. */
-  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0, abs = 0, rough = 0 }) {
+  update(dt, { speed, throttle, rain: schauer, flocken = 0, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0, abs = 0, rough = 0 }) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     const v = paused ? 0 : speed;
@@ -229,6 +229,8 @@ export class Audio {
     this.roadGain.gain.setTargetAtTime(paused ? 0 : clamp(v / 60, 0, 1) * 0.11 * (0.85 + 0.8 * rough) * cab * duck, t, 0.1);
     this.windGain.gain.setTargetAtTime(paused ? 0 : clamp((v / 65) ** 2, 0, 1) * 0.08 * duck, t, 0.1);
     this.windFilter.frequency.setTargetAtTime(500 + v * 14, t, 0.1);
+    // Schnee fällt lautlos aufs Dach
+    const rain = schauer * (1 - flocken);
     this.rainGain.gain.setTargetAtTime(paused ? 0 : rain * 0.05 * (0.7 + v / 120), t, 0.3);
     // Tropfen-Ticks
     if (!paused && rain > 0.1) {

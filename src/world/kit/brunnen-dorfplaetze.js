@@ -2,7 +2,7 @@
 import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, SURF, figureAt } from './brunnen-formen.js';
 import { kreis, bogen, duese } from './brunnen-bauteile.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, auslauf } from './brunnen-quellen.js';
 import { spruce } from './parts.js';
 import { krone } from './blumen.js';
 
@@ -153,18 +153,28 @@ function harzbach(b, { steg }) {
   } else {
     for (const x of [-1.51, 1.41]) spruce(b, x, 0.11, -1.29, 0.66, 2.64);
   }
-  figureAt(b, 0, 0.14, -0.96, 0, 0.48);
-  bogen(b, [0, 0.474, -0.73], [0, 0.1, 1.42], 0.26, 0.054);
+  if (steg) {
+    figureAt(b, 0, 0.14, -0.96, 0, 0.48);
+    bogen(b, [0, 0.474, -0.73], [0, 0.1, 1.42], 0.26, 0.054);
+  } else {
+    // Die Quelle tritt zwischen zwei Findlingen aus und fällt in drei Zungen über den Stein, so sieht man sie vom Wagen
+    for (const [x, h] of [[-0.42, 0.98], [0.44, 0.86]]) figureAt(b, x, 0.12, -0.98, x, h);
+    F.ball(0, 0.62, -0.94, 0.42, STONE, { ws: 9, hs: 6, sy: 0.92, k: 0.8 });
+    for (const [x, y, v] of [[0, 1.02, 1.3], [-0.17, 0.94, 1.02], [0.18, 0.9, 1.12]]) bogen(b, [x, y, -0.72], [x * 0.5, 0.15, v], 0.26, x ? 0.055 : 0.085);
+  }
   return [0.26, steg ? 0.91 : 2.75, true];
 }
 
 function brink(b) {
   const { F } = b;
-  b.at(0.39, 0, 0.39, 0, () => {
-    mauer(b, 0.89, 0.93, STONE, 10);
-    figureAt(b, 0, 0.93, 0, 0, 0.117);
-    b.W.pool(0, 0.28, 0, 0.61, SURF);
+  b.at(0.12, 0, 0.2, 0, () => {
+    mauer(b, 0.98, 1.0, STONE, 10);
+    figureAt(b, 0, 1.0, 0, 0, 0.117);
+    b.W.pool(0, 0.28, 0, 0.7, SURF);
+    auslauf(b, 0, 0.76, 0.96, { w: 1.24 });
   });
+  // Die Eiche steht hinter dem Brunnen, nicht zwischen ihm und dem Wagen
+  b.at(1.18, 0, -0.62, 0, () => {
   F.cyl(-0.67, 0.08, -0.75, 0.298, 0.18, 2.26, wood);
   const ballen = [[-0.45, 3.04, -0.72, 0.86, 0.81]];
   kreis(7, 0.73, (x, z, a, i) => {
@@ -173,6 +183,7 @@ function brink(b) {
     ballen.push([x - 0.56, h + 0.24, z - 0.66, 0.659]);
   });
   krone(b, ballen);
+  });
   F.box(-1.12, 0.1, 0.48, 0.112, 1.08, 0.109, wood);
   F.rbox(-1.12, 0.89, 0.57, 0.69, 0.51, 0.081, 0.028, wood);
   F.box(-1.12, 0.93, 0.617, 0.59, 0.42, 0.021, PAL.birch);
@@ -190,7 +201,8 @@ function brauquelle(b) {
     figureAt(b, 0.43 * k, 0.17, -0.61, k * 0.49, 1.08 + k * 0.24);
     figureAt(b, 0.91 * k, 0.13, -0.29, -k * 0.97, 0.73);
   }
-  bogen(b, [0, 0.51, -0.62], [0, 0.18, 1.21], 0.26, 0.063);
+  // Sie entspringt so hoch, dass das Wasser über die Steine am Ufer hinweg zu sehen ist
+  bogen(b, [0, 0.93, -0.2], [0, 0.18, 0.95], 0.26, 0.052);
   for (let i = 0; i < 3; i++) {
     const x = (i - 1) * 1.02;
     const z = i === 1 ? -1.37 : -0.98;
