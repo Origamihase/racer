@@ -107,6 +107,8 @@ import { grandPlace } from './ortsbild-bruessel.js';
 import { johanneskircheFeldkirch, marktFeldkirch } from './ortsbild-feldkirch.js';
 import { marktRiedlingen } from './ortsbild-riedlingen.js';
 import { langeAnna } from './ortsbild-helgoland.js';
+import { rathausSchweinfurt } from './ortsbild-schweinfurt.js';
+import { haupttorMdina } from './ortsbild-mdina.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
@@ -423,7 +425,7 @@ export function ortsbilder() {
   platz('Marseille', 'Palais Longchamp hinter den vier Stieren', palaisLongchamp);
   dahinter('Marseille', 'Notre-Dame de la Garde am Alten Hafen', segel(16, sand), uhr(8, 31, sand, gold), kuppel(12, 19, stein, grau));
   platz('Mazara del Vallo', 'Gassen am Fischerhafen', segel(18, blau), lauben(12, 10, lachs), kuppel(8, 15.2, sand, ton));
-  platz('Mdina', 'Stadttor aus honigfarbenem Kalkstein', quader(turm('wehr', 7, 15, sand)), quader(boegen(1, 11, 9, sand, palais(11, 7, sand, stein))), quader(turm('wehr', 7, 15, sand)));
+  platz('Mdina', 'Haupttor der stillen Stadt', haupttorMdina);
   platz('Mellieha', 'Pfarrkirche über der Bucht', pfarrkircheMellieha);
   platz('Meschede', 'Schieferdächer am Hennesee', segel(12, gelb), giebel(10, 10, grau, schiefer), spitz(6, 25, grau));
   platz('Mittweida', 'Wasserturm mit gelbem Kopf', wasserturmMittweida);
@@ -507,7 +509,7 @@ export function ortsbilder() {
   platz('Schlüchtern', 'Kloster im Bergwinkel', giebel(8, 12, grau, schiefer), spitz(6, 24, stein), fach(12, 10, weiss, rot));
   platz('Schneverdingen', 'Heidekirche zwischen Bäumen', tanne(14), spitz(5, 23, rot, kupfer), kirche(12, 8, ziegel, rot), linde(11));
   platz('Schriesheim', 'Altes Rathaus', rathausSchriesheim);
-  platz('Schweinfurt', 'Renaissance-Rathaus am Markt', stufen(11, 14, sand), turm('haube', 6, 25, sand, kupfer), stufen(11, 14, sand));
+  platz('Schweinfurt', 'Rathaus am Markt', rathausSchweinfurt);
   platz('Schwetzingen', 'Gartenmoschee mit Minaretten', spitz(4, 26, rosa, kupfer), kuppel(15, 19, rosa, schiefer), spitz(4, 26, rosa, kupfer));
   platz('Seattle', 'Space Needle', buero(10, 21, stahl), aussicht('nadel', 49, weiss), buero(9, 29, glas));
   platz('Seefeld in Tirol', 'Pfarrkirche St. Oswald am Dorfplatz', oswaldSeefeld);
