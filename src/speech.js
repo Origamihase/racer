@@ -726,8 +726,9 @@ export class Speech {
           item.wort = Math.max(item.wort ?? 0, e.charIndex);
         };
         // Schon vor speak scharfstellen. Manche Stimmen melden sich synchron. Ohne Rückmeldung
-        // bleibt der bisherige Schutz gegen eine festhängende Sprachausgabe erhalten.
-        this.arm(item, hakt, item.dur + 4);
+        // bleibt der bisherige Schutz gegen eine festhängende Sprachausgabe erhalten. Gerechnet wird mit dem, was die
+        // Stimme sagt: Aus „1965“ in einem Namen wird „neunzehnhundertfünfundsechzig“.
+        this.arm(item, hakt, Math.max(item.dur, estimateSpeech(gesagt, v.rate)) + 4);
         window.speechSynthesis.speak(u);
         return;
       } catch (e) {

@@ -65,9 +65,10 @@ export const martinBamberg = quader(bauwerk(30, 17, 27.2, b => {
     F.ball(x - 0.16, y + 0.2, 0.2, 0.24, hell, { ws: 6, hs: 4, sy: 1.5 });
   };
   /** Kugelvase mit goldener Flamme. */
+  const vase = mix(zier, hell, 0.12); // (aus einem Stück, ohne die Quader der Mauer)
   const flamme = (x, y, z, k = 1) => {
-    F.cyl(x, y, z, 0.24 * k, 0.2 * k, 0.3 * k, zier, { seg: 6 });
-    F.ball(x, y + 0.58 * k, z, 0.4 * k, zier, { ws: lod ? 5 : 8, hs: lod ? 4 : 6 });
+    F.cyl(x, y, z, 0.24 * k, 0.2 * k, 0.3 * k, vase, { seg: 6 });
+    F.ball(x, y + 0.58 * k, z, 0.4 * k, vase, { ws: lod ? 5 : 8, hs: lod ? 4 : 6 });
     for (const [q, h] of lod ? [[0, 0.85]] : [[-0.22, 0.6], [0, 0.85], [0.22, 0.6]]) F.cyl(x + q * k, y + 0.86 * k, z, 0.17 * k, 0.01, h * k, gold, { seg: 4 });
   };
 
@@ -120,9 +121,9 @@ export const martinBamberg = quader(bauwerk(30, 17, 27.2, b => {
       F.box(0, 0, 0.115, 0.08, 4, 0.03, zifferblatt, { skip: 'kb' });
       for (const s of [-1, 1]) {
         F.box(s * 1.65, 0, 0.5, 0.75, 1.1, 1, zier, { skip: 'kb' });
-        F.cyl(s * 1.65, 1.1, 0.55, 0.3, 0.25, 3.6, zier, { seg: lod ? 6 : 10 });
+        F.cyl(s * 1.65, 1.1, 0.55, 0.3, 0.25, 3.6, zier, { seg: lod ? 8 : 10 });
         F.box(s * 1.65, 4.55, 0.55, 0.72, 0.25, 0.72, zier, { bottom: true });
-        F.cyl(s * 1.45, 6.3, 0.35, 0.22, 0.18, 2.4, zier, { seg: lod ? 6 : 9 });
+        F.cyl(s * 1.45, 6.3, 0.35, 0.22, 0.18, 2.4, zier, { seg: 8 });
         F.box(s * 1.45, 8.6, 0.35, 0.6, 0.24, 0.6, zier, { bottom: true });
         F.box(s * 1.45, 8.84, 0.35, 0.85, 0.4, 0.75, zier, { bottom: true });
         F.box(s * 2.75, 1.5, 0.06, 0.6, 3, 0.12, zier, { skip: 'k', bottom: true });

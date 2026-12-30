@@ -10,7 +10,7 @@ import { rundum } from './ortsbild-kirchen.js';
 
 const GRAD = Math.PI / 180;
 const TURM = mix(mix(STEIN.sandstein, STEIN.bruch, 0.24), FASSADE.ziegel, 0.3);
-const DOM = mix(mix(STEIN.sandstein, STEIN.bruch, 0.2), STEIN.kalk, 0.5);
+const DOM = mix(mix(mix(STEIN.sandstein, STEIN.bruch, 0.2), STEIN.kalk, 0.38), FASSADE.ziegel, 0.12);
 const KALK = mix(STEIN.kalk, STEIN.bruch, 0.12); // die groben Blöcke aus Istrien am Fuß des Turms
 const PLATTEN = mix(STEIN.grauwacke, FASSADE.kiesel, 0.9);
 const FARBE = {
@@ -30,7 +30,11 @@ function campanile(b) {
   const R = y => 3.45 - (y / 28) * 0.2;
   const flaeche = r => r * Math.cos(halb); // Abstand der Mitte einer Fläche von der Achse
   // gedreht: Kanten bei 0°, 15° … Dann liegen die Paare aus zwei Bögen auf zwei Flächen
-  const kranz = (r, gedreht = false) => ngon(N, r, Math.PI / 2 + (gedreht ? 0 : halb));
+  // (genau vorn und hinten liegt immer eine Ecke, dort kehrt der Verband der Backsteine um)
+  const kranz = (r, gedreht = false) => {
+    const pts = ngon(N, r, Math.PI / 2 + (gedreht ? 0 : halb));
+    return gedreht ? pts : [...pts.slice(0, N / 2), [0, -flaeche(r)], ...pts.slice(N / 2), [0, flaeche(r)]];
+  };
   const smooth = 0.8;
   const zone = (y0, y1, gedreht) => loft(F, [[kranz(R(y0), gedreht), y0], [kranz(R(y1), gedreht), y1]], TURM, { top: false, smooth, g: [0.95, 1.04] });
   const paar = !lod;

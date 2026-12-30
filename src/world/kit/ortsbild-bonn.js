@@ -4,7 +4,7 @@
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { DECKE, FASSADE, HOLZ, LACK, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
-import { bauwerk, klinker } from './ortsbild-bau.js';
+import { bauwerk, quader } from './ortsbild-bau.js';
 import { arch } from './haus-bau.js';
 import { circle, grow, loft } from './wahrzeichen-formen.js';
 import { nischenwand } from './ortsbild-altstaedte.js';
@@ -17,7 +17,7 @@ const BONN = {
 };
 const GRAD = Math.PI / 180;
 
-export const muensterBonn = klinker(bauwerk(46.8, 17, 41.7, b => {
+export const muensterBonn = quader(bauwerk(46.8, 17, 41.7, b => {
   const { F, lod } = b;
   const { tuff, tief, pfeiler, hell, dunkel, schiefer, glas, loch, kupfer, portal, holz, gold } = BONN;
   const zm = -10; // die Mittelachse der Kirche
