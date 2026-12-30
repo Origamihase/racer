@@ -13,12 +13,18 @@
 // 4. Hügelketten: je ferner, desto mehr Dunst.
 // 5. Boden der Umgebungskarte bei Sonne neutral warm (kein Grünstich im schwarzen Lack), so hell wie das frühere
 //    Dunkelgrün (±2 %); im Regen unverändert.
+// 6. Hinter dem Wagen verschwinden die Hügel im selben Dunst wie die Häuser davor (30.12.2026): Ihrem Material fehlte
+//    uCwBack, im Innenspiegel standen weiße Häuser vor klaren dunklen Hügeln.
+// 7. Hohes in der Ferne steht nicht weiß vor grünen Hängen (30.12.2026, Bad Hindelang und Bacharach): Es hat höchstens so
+//    viel Dunst wie die Kette dahinter und löst sich am Ende der Sicht aus deren Farbe. Gerechnet mit dem Shader selbst.
 import * as THREE from 'three';
 import { tonwert } from '../src/fx/tonwerte.js';
 import { oklab, farbton } from './lib/stilmass.mjs';
+import { rechner } from './lib/glsl.mjs';
 import { VIEW_BEHIND } from '../src/world/road.js';
 
-const { Sky, SKY, FOG, ENV_GROUND, backFog, platzDunst } = await import('../src/world/sky.js');
+const { Sky, SKY, FOG, ENV_GROUND, backFog, platzDunst, FERN } = await import('../src/world/sky.js');
+const { HANG_R } = await import('../src/world/hang.js');
 
 let failed = 0;
 let checks = 0;
@@ -61,7 +67,7 @@ ok(backFog(VIEW_BEHIND - 5) === 1, `Rückwärts-Nebel bei ${VIEW_BEHIND - 5} m n
 for (let z = 40; z < VIEW_BEHIND - 5; z += 5) ok(backFog(z + 5) >= backFog(z), `Rückwärts-Nebel wird bei ${z} m dünner`);
 {
   const fs = THREE.ShaderChunk.fog_fragment;
-  ok(fs.includes('smoothstep( uCwBack.x, uCwBack.y, vFogBack )') && fs.includes('cwBackFog * cwBackFog *'), 'Shader rechnet den Rückwärts-Nebel nicht wie backFog');
+  ok(fs.includes('smoothstep( uCwBack.x, uCwBack.y, vFogBack.x )') && fs.includes('cwBackFog * cwBackFog *'), 'Shader rechnet den Rückwärts-Nebel nicht wie backFog');
   ok(backFog(200, true) === 0 && backFog(245, true) === 0.25 && backFog(290, true) === 1, 'Am Platz reicht die Welt weiter als im Spiegel');
   if (platzDunst) {
     // Auch vor dem ersten Schnitt gebaute Materialien müssen umschalten, ebenso bei der Rückkehr zur Fahrt.
@@ -133,6 +139,74 @@ for (let z = 40; z < VIEW_BEHIND - 5; z += 5) ok(backFog(z + 5) >= backFog(z), `
   const k = Y(ENV_GROUND.fair) / Y([0.2, 0.24, 0.15]);
   ok(Math.abs(k - 1) <= 0.02, `Boden der Umgebungskarte ${(k * 100).toFixed(1)} % so hell wie das frühere Dunkelgrün (erlaubt ±2 %)`);
   ok(ENV_GROUND.rain.join('/') === '0.12/0.13/0.13', `Boden der Umgebungskarte im Regen ${ENV_GROUND.rain.join('/')} statt wie bisher 0.12/0.13/0.13`);
+}
+
+// --- 6. und 7. Hügel hinter dem Wagen, Hohes vor den Hügeln ----------------------------------------------------------
+{
+  const sky = Object.create(Sky.prototype);
+  sky.uniforms = { uFog: { value: new THREE.Color(...SKY.haze) }, uOvercast: { value: 0 }, uTimeSky: { value: new THREE.Vector2() } };
+  sky.sunDirMap = new THREE.Vector3(0.52, 0.6, 0.6).normalize();
+  sky.sunDir = sky.sunDirMap.clone();
+  sky.overcast = 0;
+  sky.psi = 0.7;
+  sky.hills = sky.buildHills();
+  const { uCwBack, uCwFern, uCwKette } = THREE.ShaderLib.standard.uniforms;
+  sky.hills.traverse((o) => {
+    if (o.isMesh) ok(o.material.uniforms.uCwBack?.value === uCwBack.value, 'Die Hügel kennen den Rückwärts-Nebel nicht: Hinter blassen Häusern stehen sie klar im Innenspiegel');
+  });
+
+  const cwFern = rechner(THREE.ShaderChunk.fog_pars_vertex, 'cwFern');
+  const nebel = (weit) => THREE.MathUtils.smoothstep(weit, FOG.near, FOG.far);
+  const kamera = [8, 2, 0];
+  // Farbe eines Punkts in der Entfernung weit, der im Bild so hoch steht wie die Stelle hoch auf der Kette dahinter
+  const punkt = (weit, hoch, peilung, eigen, hinten = 0) => {
+    const F = Array.from({ length: uCwFern.value.length / 4 }, (_, i) => Array.from(uCwFern.value.subarray(4 * i, 4 * i + 4)));
+    const [deckt, davor, art] = cwFern({ uCwFern: F, cameraPosition: kamera }, [Math.sin(peilung) * weit, ((hoch - kamera[1]) * weit) / HANG_R, -Math.cos(peilung) * weit], weit, hinten);
+    const K = [0, 1, 2].map((i) => Array.from(uCwKette.value.subarray(4 * i, 4 * i + 3)));
+    const misch = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    const ziel = misch(SKY.haze, misch(misch(K[0], K[1], Math.min(art, 1)), K[2], Math.max(art - 1, 0)), davor);
+    return { deckt, davor, farbe: misch(eigen, ziel, Math.min(nebel(weit), deckt)) };
+  };
+  const L = (c) => oklab(...tonwert(c).map((v) => Math.round(zuSrgb(v) * 255)))[0];
+  const fels = [0.3, 0.3, 0.3];
+  sky.stelleFern(0, FOG.far);
+  const richtungen = Array.from({ length: 48 }, (_, i) => (i / 48) * 2 * Math.PI);
+  for (const p of richtungen) {
+    // (die Kette ist hier überall höher als 60 m: erfundene Kuppen, 2080 m weit 60 bis 180 m)
+    const [ganzFern, ende, mitte] = [2000, 1550, 1200].map((w) => punkt(w, 45, p, fels));
+    ok(L(ganzFern.farbe) < 0.72 && ganzFern.davor > 0.7, `Peilung ${p.toFixed(1)}: Ein Berg in 2000 m steht mit L ${f3(L(ganzFern.farbe))} als heller Kegel vor den Hängen`);
+    ok(ende.deckt === 1 && L(ende.farbe) < 0.72, `Peilung ${p.toFixed(1)}: Am Ende der Sicht ist er schon oder noch weiß zu sehen (L ${f3(L(ende.farbe))})`);
+    ok(mitte.deckt < 0.25 && L(mitte.farbe) - L(fels) < 0.12, `Peilung ${p.toFixed(1)}: In 1200 m hat er ${f3(mitte.deckt)} Dunst, die Kette dahinter kaum ein Fünftel`);
+    // weich heran: kein Sprung von 10 zu 10 Metern
+    let sprung = 0;
+    for (let w = 2000; w > 300; w -= 10) sprung = Math.max(sprung, ...punkt(w, 45, p, fels).farbe.map((v, i) => Math.abs(v - punkt(w - 10, 45, p, fels).farbe[i])));
+    ok(sprung < 0.03, `Peilung ${p.toFixed(1)}: beim Heranfahren springt die Farbe um ${f3(sprung)}`);
+    const boden = punkt(1400, 4, p, fels);
+    ok(boden.deckt === 1 && boden.davor === 0, 'Der Nebel am Boden hat sich geändert: Das Ende der Welt wäre zu sehen');
+    const himmel = punkt(2000, 600, p, fels);
+    ok(himmel.deckt === 1 && himmel.davor < 0.01, 'Was weit über die Kette ragt, kommt grün statt aus dem Dunst');
+  }
+  // dieselbe Richtung wie die Kette im Bild: Kurs und Linksverkehr drehen beide gleich
+  for (const [psi, mirror] of [[0, false], [0.7, false], [-2.1, true]]) {
+    Object.assign(sky, { psi, mirror });
+    sky.stelleFern(0, FOG.far);
+    let daneben = 0;
+    for (const a of richtungen) {
+      const ort = new THREE.Vector3(Math.sin(a) * (mirror ? -1 : 1), 0, -Math.cos(a)).applyAxisAngle(new THREE.Vector3(0, 1, 0), -psi);
+      const kamm = uCwFern.value[2 * (Math.round((a / (2 * Math.PI)) * FERN.n) % FERN.n)];
+      const bei = (h) => punkt(2000, h, Math.atan2(ort.x, -ort.z), fels).davor;
+      if (!(bei(0.8 * kamm) > 0.5 && bei(1.25 * kamm + 15) < 0.1)) daneben++;
+    }
+    ok(daneben <= 4, `Kurs ${psi}${mirror ? ', Linksverkehr' : ''}: In ${daneben} von 48 Richtungen liegt der Kamm für Fernes woanders als im Bild`);
+  }
+  // bei Regen gilt der Nebel wie bisher, bei Nacht ist die Kette dunkel
+  sky.overcast = 1;
+  sky.stelleFern(0, FOG.rainFar);
+  ok(punkt(400, 45, 1, fels).deckt === 1 && punkt(400, 45, 1, fels).davor === 0, 'Im Regen steht Hohes klar im Grau');
+  sky.overcast = 0;
+  sky.uniforms.uTimeSky.value.set(1, 0);
+  sky.stelleFern(0, FOG.far);
+  ok(Math.max(...uCwKette.value.slice(0, 8)) < 0.05, 'Nachts leuchtet die Farbe der Ketten im fernen Dunst');
 }
 
 console.log(

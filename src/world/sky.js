@@ -130,27 +130,72 @@ export function backFog(z, platz = false) {
   const s = t * t * (3 - 2 * t);
   return s * s;
 }
+// Fernes vor den Hügelketten: Der Nebel endet bei 1550 m im hellen Dunst des Horizonts, die Ketten dahinter sind über dem
+// Bodendunst aber klar (HILL_FRAG). Was dort hoch aufragt, stand darum als weißer Kegel vor grünen Hängen: der Gipfel und
+// die Burg des nächsten Orts (Durchsicht vom 30.12.2026, Bad Hindelang und Bacharach). Hohes bekommt jetzt höchstens so
+// viel Dunst wie die Kette in derselben Höhe dahinter. Und es kommt nicht weiß ins Bild: Auf den letzten FERN.ein Metern
+// der Sicht löst es sich aus dem, was hinter ihm liegt, vor der Kette aus ihrem Grün, darüber aus dem Dunst.
+// Alles gilt nach der Höhe hoch auf der nahen Kette (m), die im Bild dahinter liegt: unter FERN.von (Boden, Straße,
+// Häuserzeilen) bleibt der Nebel, wie er war, ab FERN.bis gilt es ganz. Gerechnet je Ecke und erst ab FERN.ab Metern.
+// uCwFern: FERN.n Richtungen der Karte zu je zwei Zahlen (Höhe des Kamms; bis 1 Anteil Wald, darüber Fels), dann
+// (klar, Ende der Sicht, Höhe des Fußes, ±1 im Linksverkehr) und (cos, sin des Kurses). Füllt Sky.stelleFern.
+export const FERN = { n: 60, ab: 400, von: 6, bis: 34, ein: 300 };
+const fern = { value: new Float32Array(2 * FERN.n + 8) };
+/** Farben der Ketten im Bild: Wiesen und Felder, Wald, Fels (je vec4). */
+const kette = { value: new Float32Array(12) };
+/** Dunst der nahen Kette in der Höhe hoch (wie HILL_FRAG): 0,07 in der Luft, dazu der Bodendunst. */
+const KETTE_DUNST = { luft: 0.07, boden: 0.45, hoehe: 32 };
+const g1 = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
+const FERN_GLSL = /* glsl */ `
+	uniform vec4 uCwFern[ ${FERN.n / 2 + 2} ];
+	// d: von der Kamera zum Punkt, weit: waagerecht, hinten: so weit deckt der Rückwärts-Nebel am Platz
+	vec3 cwFern( vec3 d, float weit, float hinten ) {
+		vec4 lage = uCwFern[ ${FERN.n / 2} ];
+		vec4 kurs = uCwFern[ ${FERN.n / 2 + 1} ];
+		float hoch = cameraPosition.y - lage.z + ${g1(HANG_R)} * d.y / weit;
+		float ragt = lage.x * smoothstep( ${g1(FERN.von)}, ${g1(FERN.bis)}, hoch );
+		if ( ragt <= 0.0 ) return vec3( 1.0, 0.0, 0.0 );
+		vec2 k = vec2( lage.w * ( d.x * kurs.x + d.z * kurs.y ), d.x * kurs.y - d.z * kurs.x );
+		float a = fract( atan( k.x, k.y ) * ${(0.5 / Math.PI).toFixed(7)} + 1.0 ) * ${g1(FERN.n)};
+		float i = mod( floor( a ), ${g1(FERN.n)} );
+		float j = mod( i + 1.0, ${g1(FERN.n)} );
+		vec4 p = uCwFern[ int( i * 0.5 ) ];
+		vec4 q = uCwFern[ int( j * 0.5 ) ];
+		vec2 kamm = mix( mod( i, 2.0 ) < 0.5 ? p.xy : p.zw, mod( j, 2.0 ) < 0.5 ? q.xy : q.zw, fract( a ) );
+		float dunst = max( ${g1(KETTE_DUNST.luft)} + ${g1(KETTE_DUNST.boden)} * exp( - hoch / ${g1(KETTE_DUNST.hoehe)} ), 1.0 - smoothstep( 0.0, 16.0, hoch ) );
+		float ein = smoothstep( lage.y - ${g1(FERN.ein)}, lage.y, weit );
+		float deckt = 1.0 - ragt * ( 1.0 - dunst ) * ( 1.0 - ein );
+		float davor = ragt * ( 1.0 - dunst ) * ( 1.0 - smoothstep( kamm.x - 8.0, kamm.x + 8.0, hoch ) );
+		float art = kamm.y <= 1.0 ? kamm.y : mix( 0.6, 2.0, ( kamm.y - 1.0 ) * smoothstep( 0.35, 0.6, hoch / max( kamm.x, 1.0 ) ) );
+		return vec3( deckt, davor * max( ein / deckt, hinten ), art );
+	}`;
 {
-  for (const { uniforms } of Object.values(THREE.ShaderLib)) if (uniforms.fogColor) uniforms.uCwBack = rueck;
+  for (const { uniforms } of Object.values(THREE.ShaderLib)) if (uniforms.fogColor) Object.assign(uniforms, { uCwBack: rueck, uCwFern: fern, uCwKette: kette });
   const C = THREE.ShaderChunk;
   const v = 'varying float vFogDepth;';
-  const pars = v + '\n\tvarying float vFogBack;\n\tuniform vec4 uCwBack;';
-  C.fog_pars_vertex = C.fog_pars_vertex.replace(v, pars);
-  C.fog_pars_fragment = C.fog_pars_fragment.replace(v, pars);
+  // vFogBack: x = Lage hinter dem Spieler, höchster Nebel, Anteil der Farbe der Kette darin und ihre Art (Wiese, Wald, Fels)
+  const pars = v + '\n\tvarying vec4 vFogBack;\n\tuniform vec4 uCwBack;';
+  C.fog_pars_vertex = C.fog_pars_vertex.replace(v, pars + FERN_GLSL);
+  C.fog_pars_fragment = C.fog_pars_fragment.replace(v, pars + '\n\tuniform vec4 uCwKette[ 3 ];');
   // Bei einer Kurve kann das hintere Ende des gebauten Stücks räumlich näher liegen als
   // die Strecke auf der Straße. Im Platzbild zusätzlich die Lage vor der Biegung nehmen.
   C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z;
-    vFogBack = ( ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix ) ).z;
+    vec3 cwOrt = ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix );
+    vFogBack = vec4( cwOrt.z, 1.0, 0.0, 0.0 );
     if (uCwBack.z > 0.0) {
       vec4 ort = vec4(position, 1.0);
       #ifdef USE_INSTANCING
         ort = instanceMatrix * ort;
       #endif
-      vFogBack = max(vFogBack, (modelMatrix * ort).z);
-    }`);
-  C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix(', `float cwBackFog = smoothstep( uCwBack.x, uCwBack.y, vFogBack );
-    fogFactor = max( fogFactor, cwBackFog * cwBackFog * ( 1.0 - smoothstep( uCwBack.w, uCwBack.y, cameraPosition.z ) ) );
-    gl_FragColor.rgb = mix(`);
+      vFogBack.x = max(vFogBack.x, (modelMatrix * ort).z);
+    }
+    float cwWeit = distance( cwOrt.xz, cameraPosition.xz );
+    float cwHinten = uCwBack.z * smoothstep( uCwBack.x, uCwBack.y + 1e-3, vFogBack.x );
+    if ( uCwFern[ ${FERN.n / 2} ].x > 0.0 && ( cwWeit > ${g1(FERN.ab)} || cwHinten > 0.0 ) ) vFogBack.yzw = cwFern( cwOrt - cameraPosition, max( cwWeit, 1.0 ), cwHinten );`);
+  C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix(', `float cwBackFog = smoothstep( uCwBack.x, uCwBack.y, vFogBack.x );
+    fogFactor = max( min( fogFactor, vFogBack.y ), cwBackFog * cwBackFog * ( 1.0 - smoothstep( uCwBack.w, uCwBack.y, cameraPosition.z ) ) );
+    vec3 cwDunst = mix( fogColor, mix( mix( uCwKette[ 0 ].rgb, uCwKette[ 1 ].rgb, min( vFogBack.w, 1.0 ) ), uCwKette[ 2 ].rgb, max( vFogBack.w - 1.0, 0.0 ) ), vFogBack.z );
+    gl_FragColor.rgb = mix(`).replace('fogColor, fogFactor )', 'cwDunst, fogFactor )');
 }
 // Der Himmel dahinter (Hügel, Dörfer, Windräder, Kuppel) hat keinen Nebel: Ohne Gegenstück stünden hinter den
 // verblassten Bäumen und Häusern wieder klare Hügel, darüber blauer Himmel (wie ein Dunstvorhang mit harter Oberkante).
@@ -592,7 +637,7 @@ void main() {
   float dunst = vHaze;
   #ifdef HILL_BLEND
     // Bodendunst: nur unten dicht, damit der Hang darüber zu sehen ist
-    if (vHang.y > 0.5) dunst += 0.45 * exp(-vUp / 32.0);
+    if (vHang.y > 0.5) dunst += ${KETTE_DUNST.boden} * exp(-vUp / ${KETTE_DUNST.hoehe.toFixed(1)});
   #endif
   // bei Regen verschwindet alles im Grau, nach hinten im Dunst wie die Welt davor (SKY_BACK)
   float haze = clamp(max(dunst + uOvercast * 1.1, vBack), 0.0, 1.0);
@@ -1074,6 +1119,7 @@ export class Sky {
     geo.setAttribute('aHang', new THREE.BufferAttribute(hang, 4));
     this.ridgeGeo = geo;
     this.fillRidges();
+    this.fernRing();
     const mesh = new THREE.Mesh(geo, this.hillBlendMat);
     mesh.frustumCulled = false;
     mesh.renderOrder = SKY_ORDER.ridges;
@@ -1285,6 +1331,7 @@ export class Sky {
     const B = this.hillBlend;
     if (blend) {
       this.holdHills();
+      this.fernAlt = fern.value.slice(0, 2 * FERN.n);
       B.t = 0;
       B.s = 0;
       B.moving = false;
@@ -1295,6 +1342,7 @@ export class Sky {
     B.job = -1;
     this.fillRidges();
     this.placeDetails();
+    this.fernRing();
     B.t = 0;
     B.s = 1;
     B.moving = false;
@@ -1318,8 +1366,8 @@ export class Sky {
   /** Ferndetails und Windräder auf die (neue) nahe Kette setzen. */
   placeDetails() {
     for (const d of this.detStellen) {
+      d.mass = this.detailMass(d.a, d.dorf);
       d.fuss = this.detailFuss(d.a, d.dorf);
-      d.mass = d.dorf ? 1 : this.detailMass(d.a);
     }
     const P = this.detGeo.attributes.position;
     for (let i = 0; i < P.count; i++) {
@@ -1379,6 +1427,7 @@ export class Sky {
         return;
       }
       this.placeDetails();
+      this.fernRing();
       B.job = -1;
       B.moving = true;
       return;
@@ -1528,6 +1577,60 @@ export class Sky {
   shadowAxes() {
     this.eU.crossVectors(FORWARD, this.sunDir).normalize();
     this.eV.crossVectors(this.sunDir, this.eU);
+  }
+
+  /**
+   * Kamm und Bewuchs der Ketten je Richtung für das, was weit weg davor steht (FERN): aus der fertigen Form der Ketten,
+   * als neues Ziel; alt bleibt, was gerade zu sehen ist (hillBlend blendet).
+   */
+  fernRing() {
+    const P = this.ridgeGeo.attributes.position.array;
+    const n = FERN.n;
+    const neu = new Float32Array(2 * n);
+    for (const L of this.hillLayers) {
+      const sum = new Float32Array(n);
+      const zahl = new Float32Array(n);
+      for (let k = 0; k < L.angles.length; k++) {
+        const i = Math.round((L.angles[k] / (Math.PI * 2)) * n) % n;
+        sum[i] += P[(L.v0 + k * L.rows + L.rows - 1) * 3 + 1];
+        zahl[i]++;
+      }
+      // (eine fernere Kette erscheint so hoch wie eine nahe, die im selben Maß niedriger ist)
+      for (let i = 0; i < n; i++) neu[2 * i] = Math.max(neu[2 * i], ((sum[i] / zahl[i]) * HANG_R) / L.R);
+    }
+    const H = this.horizon;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const fels = this.felsAt(this.hillLayers[2], a);
+      // so viel des Hangs deckt der Wald in seiner Mitte (hang.js bewuchs; die Karte streut dort um ein Halbes)
+      const wald = clamp((0.36 * (H ? ringAt(H.cur.wood, a) : 0.5) + 0.02) / 0.3, 0, 1);
+      neu[2 * i + 1] = fels > 0.02 ? 1 + fels : wald;
+    }
+    this.fernZiel = neu;
+    // Mittel über die Felder und Wiesen (hang.js flur), Kronen und Schatten im Wald, Stein mit etwas Schnee
+    const B = H && H.boden;
+    const gruen = B ? B.gruen : 1;
+    const ton = this.kettenTon(this.hillLayers[2]);
+    this.fernFarben = [ton.map((v, i) => v * lerp(1, [1.1, 0.74, 0.48][i], 0.3 + 0.7 * gruen)), [0.043, 0.155, 0.048], [0.46, 0.49, 0.56]];
+  }
+
+  /** Werte für das, was weit weg vor den Ketten steht (FERN), für dieses Bild. */
+  stelleFern(hillY, fogFar) {
+    const F = fern.value;
+    const Z = this.fernZiel;
+    const s = this.hillBlend.s;
+    if (s >= 1 || !this.fernAlt) F.set(Z);
+    else for (let i = 0; i < Z.length; i++) F[i] = lerp(this.fernAlt[i], Z[i], s);
+    const o = this.overcast;
+    // (bei Regen stecken auch die Ketten im Grau)
+    F.set([this.hills.visible ? clamp(1 - 2 * o, 0, 1) : 0, fogFar, hillY, this.mirror ? -1 : 1, Math.cos(this.psi), Math.sin(this.psi)], 2 * FERN.n);
+    // Abends und nachts wie die Ketten (HILL_FRAG), unter Schnee hell
+    const { x: night, y: gold } = this.uniforms.uTimeSky.value;
+    const decke = this.hillBlendMat.uniforms.uDecke.value;
+    this.fernFarben.forEach((farbe, k) => farbe.forEach((v, i) => {
+      const weiss = [[0.7, 0.8, 0.95], [0.3, 0.38, 0.46], [0.75, 0.82, 0.93]][k][i];
+      kette.value[4 * k + i] = lerp(v, weiss, 0.8 * decke) * lerp(1, [0.76, 0.6, 0.78][i], gold * (1 - o)) * lerp(1, [0.027, 0.056, 0.13][i], night);
+    }));
   }
 
   /** Laubwald auf den Hügeln: laub (0 kahl … 1 belaubt) und frisch (junges Laub) am Wagen (xxl/bodenfarbe.js). */
@@ -1735,6 +1838,7 @@ export class Sky {
       this.stepHorizon(dt);
       this.spinRotors(t);
     }
+    this.stelleFern(this.hills.position.y, fog.far);
 
     this.placeShadow(camera, s, view && view.y != null ? view.y : undefined, view ? view.kappa || 0 : 0, view ? view.xref || 0 : 0);
     this.far.place(camera, this.sunDir, this.farU, this.farV, this.farUp, this.farOff);
