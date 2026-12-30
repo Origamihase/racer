@@ -611,7 +611,8 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
     const x = (dd / 2) * (1 - luft / rh);
     const farbe = holz ? CITY.woodDark : CITY.slate;
     F.tri([xm - x, H, 0.02], [xm + x, H, 0.02], [xm, H + rh - luft, 0.02], farbe, { g: [0.9, 1.05] });
-    G.rect(xm, H - 0.12, 0.03, dd - 0.1, 0.14, holz ? farbe : frame);
+    // (6 mm hinter der Stirn der Dachplatte, die 3 cm über die Wand steht: In ihrer Ebene flimmerte das Brett, fassaden-test)
+    G.rect(xm, H - 0.14, 0.024, dd - 0.1, 0.14, holz ? farbe : frame);
     if (holz) for (let y = H + 0.55; y < H + rh * 0.7; y += 0.7) F.rect(xm, y, 0.026, 2 * x * (1 - (y + 0.05 - H) / (rh - luft)), 0.05, farbe, { k: 0.66 });
     b.at(0, 0, 0.02, 0, () => oben(wurf < 0.5));
     if (wurf < 0.3) rebe();
