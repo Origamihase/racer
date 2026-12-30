@@ -249,11 +249,12 @@ function platzfenster(g, seite = 1) {
 }
 /**
  * Leuchten nah und fern dieselben Fenster? Ein Hochhaus fasst fern zwei Schlitze zu einem zusammen (hochhaus.js schlitze):
- * Dann liegt jedes helle Fenster der Nahform in einem der Fernform, und in jedem der Fernform liegt eines der Nahform.
+ * Dann deckt sich jedes helle Fenster der Nahform wenigstens zur Hälfte mit einem der Fernform, und zu jedem der Fernform
+ * gehört eines der Nahform.
  */
 function gleichHell(nah, fern) {
   if (nah.an === fern.an) return true;
-  const darin = ([a, e, u, o], [A, E, U, O]) => a > A - 0.02 && e < E + 0.02 && u > U - 0.02 && o < O + 0.02;
+  const darin = ([a, e, u, o], [A, E, U, O]) => Math.min(e, E) - Math.max(a, A) > 0.5 * (e - a) && Math.min(o, O) - Math.max(u, U) > 0.5 * (o - u);
   return nah.hell.length > 0 && fern.hell.length > 0 && nah.hell.every((f) => fern.hell.some((g) => darin(f, g))) && fern.hell.every((g) => nah.hell.some((f) => darin(f, g)));
 }
 {
