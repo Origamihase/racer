@@ -36,7 +36,7 @@ export const STECKBRIEFE = {
   'Nîmes': { l: 'FR', s: 'med haussmann', f: 'kalkstein creme', d: 'moench', b: 'platane', la: 'alt', p: 'sand', x: 'keinetram', t: 'Arena, Maison Carrée und Jardins de la Fontaine' },
   Nizza: { l: 'FR', s: 'med haussmann', f: 'mittelmeer rose ocker', d: 'moench', b: 'palme', la: 'gas', p: 'granit', fa: 'rot weiss', x: 'tram kueste', t: 'Promenade des Anglais, Belle-Époque-Hotels, ockerfarbene Altstadt' },
   Paris: { l: 'FR', s: 'haussmann', f: 'haussmann', d: 'grau', b: 'platane', la: 'gas', p: 'granit', fa: 'blau rot', c: 0.75, t: 'Boulevards aus hellem Haustein, Zinkdächer, Balkongitter und Kastanien' },
-  "Pont-de-l'Isère": { l: 'FR', s: 'med default', f: 'stein ocker', d: 'moench', b: 'platane', la: 'alt', p: 'sand', t: 'Dorf an der Isère im Rhônetal mit Galets-Mauern aus Flusskieseln' },
+  "Pont-de-l'Isère": { l: 'FR', s: 'med', f: 'stein ocker', d: 'moench', b: 'platane', la: 'alt', p: 'sand', t: 'Dorf an der Isère im Rhônetal mit Galets-Mauern aus Flusskieseln' },
   'Straßburg': { l: 'FR', s: 'fachwerk haussmann', f: 'pastell sandrot', d: 'biber', b: 'platane', la: 'gas', p: 'kopf', fa: 'rot weiss', x: 'tram', t: 'Petite France mit Fachwerk, Münster aus rotem Sandstein, Neustadt im Pariser Stil' },
   'Èze': { l: 'FR', s: 'med', f: 'stein kalkstein', d: 'moench', b: 'palme', la: 'alt', p: 'sand', c: 0.1, t: 'Adlernest über dem Meer: Gassen aus Naturstein, Kakteengarten' },
   Monaco: { l: 'MC', s: 'med haussmann', f: 'mittelmeer pastell rose', d: 'moench', b: 'palme', la: 'gas', p: 'granit', fa: 'rot weiss', c: 0.9, x: 'kueste', t: 'Belle-Époque-Casino, Pastellhäuser am Felsen, Yachten und Formel 1' },
