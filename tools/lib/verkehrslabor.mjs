@@ -311,12 +311,12 @@ export class Beobachter {
   }
 
   /**
-   * Die Schlange vor (seite 1) oder hinter c (−1), vom Nächsten an: alle, die ihm der Breite nach im Weg sind, jeder
+   * Die Schlange vor (seite 1) oder hinter c (−1), vom Nächsten an: auf einer Spur. Jeder Wagen ist
    * höchstens STAU.nah Meter vom vorigen (von Stoßstange zu Stoßstange) und langsamer als STAU.rueckt. Mini Adam zählt
    * mit, hinter c aber keiner, der gerade hinauszieht.
    */
-  schlange(cars, P, c, seite) {
-    const reihe = [P, ...cars].filter((o) => o !== c && seite * (o.s - c.s) > 0 && Math.abs(o.x - c.x) < (o.w + c.w) / 2 && (seite > 0 || !zieht(o)));
+  schlange(cars, P, c, seite, spur) {
+    const reihe = (P ? [P, ...cars] : cars).filter((o) => o !== c && seite * (o.s - c.s) > 0 && aufSpur(o.x, o.w, spur) && (seite > 0 || !o.change || (o.change.rueck && o.lane === spur)));
     reihe.sort((a, b) => seite * (a.s - b.s));
     let am = c;
     const bis = reihe.findIndex((o) => {
@@ -343,9 +343,39 @@ export class Beobachter {
     const m = this.m;
     const { cars } = tr;
     const warnt = (o) => (o === P ? tr.P.blink : o.v.blinkDir) === 2;
-    const hinten = c.speed < STAU.rueckt ? this.schlange(cars, P, c, -1) : [];
-    q.folgt = hinten.length ? q.folgt + dt : 0;
-    q.geloest = hinten.some((o) => o.speed < 0.3 || (o.speed < STAU.v && warnt(o))) ? q.geloest + dt : 0;
+    const spur = c === P ? Math.round((P.x - LANE(0)) / ROAD.laneWidth) : c.lane;
+    const steht = c.speed < 0.3;
+    let folgt = false;
+    let geloest = false;
+    let letzter = false;
+    let dunkel = false;
+    let frei = false;
+    if (c.speed < STAU.rueckt) {
+      // Eine Schlange auf der Nachbarspur kann noch eine Warnung brauchen, obwohl hinter dem Tesla schon einer steht.
+      const spuren = c === P ? [spur, spur - 1, spur + 1].filter((L) => aufSpur(P.x, P.w, L)) : [spur];
+      for (const L of spuren) {
+        const h = this.schlange(cars, P, c, -1, L);
+        const halt = h.some((o) => o.speed < 0.3);
+        const abgabe = halt || h.some((o) => o.speed < STAU.v && warnt(o));
+        folgt ||= h.length > 0;
+        geloest ||= abgabe;
+        if (halt) continue;
+        const zeigen = h.length && h.every((o) => o !== P && o.pflicht !== null && Math.abs(o.v.blinkDir) === 1);
+        if (!steht && c !== P && !zeigen) continue;
+        const v = this.schlange(cars, P, c, 1, L);
+        // Einmal am Ende, darf der Tesla beim Kriechen weiter warnen, bis einer die Warnung übernimmt.
+        if (c === P && (q.warntAmEnde ? !abgabe : !h.length) && v.some((o) => o.speed < (q.warntAmEnde ? STAU.v : 0.3))) frei = true;
+        if ((steht || zeigen) && v.some((o) => o.speed < 0.3)) {
+          if (zeigen) frei = true;
+          if (!steht) continue;
+          letzter = true;
+          if (!h.some(warnt)) dunkel = true;
+        }
+      }
+    }
+    q.warntAmEnde = frei;
+    q.folgt = !frei && folgt ? q.folgt + dt : 0;
+    q.geloest = !frei && geloest ? q.geloest + dt : 0;
     const an = warnt(c);
     const neu = an && !q.warnte;
     q.warnte = an;
@@ -355,10 +385,8 @@ export class Beobachter {
       m.stauMitte += dt;
       if (an) m.stauMitteWarnt += dt;
     }
-    const letzter = c.speed < 0.3 && !hinten.some((o) => o.speed < 0.3);
-    if (!letzter || !this.schlange(cars, P, c, 1).some((o) => o.speed < 0.3)) return;
-    m.stauEnde += dt;
-    if (!an && !hinten.some(warnt)) m.stauDunkel += dt;
+    if (letzter) m.stauEnde += dt;
+    if (!an && dunkel) m.stauDunkel += dt;
   }
 
   bild(tr, P, dt, t, events, opt = {}) {
@@ -368,7 +396,9 @@ export class Beobachter {
     m.anzahl += cars.length * dt;
     const pLane = Math.round((P.x - LANE(0)) / ROAD.laneWidth);
     const seen = new Set();
-    this.stau(tr, P, P, this.adam, dt);
+    // Auf der Bühne ohne Spieler ist P nur der Zuschauer. Er gehört in keine Autobahnschlange.
+    const dabei = !tr.passive || tr.rampe;
+    if (dabei) this.stau(tr, P, P, this.adam, dt);
     for (const c of cars) {
       seen.add(c);
       let q = this.st.get(c);
@@ -407,7 +437,7 @@ export class Beobachter {
       // wie lange einer am Stück steht (ein Verkehr, der sich festfährt, fällt daran auf)
       q.stehT = c.speed < 0.3 ? q.stehT + dt : 0;
       if (q.stehT > m.stehMax) m.stehMax = q.stehT;
-      this.stau(tr, P, c, q, dt);
+      this.stau(tr, dabei || c.weg ? P : null, c, q, dt);
       // Zur Seite nur, so weit er rollt (der Eigentümer, 17.12.2026: „Hier ist gerade ein LKW vom Stand aus nach rechts
       // geslided“): die Meter, die ein Wagen in diesem Bild weiter zur Seite kam, als er vor- oder zurückrollte –
       // steiler als 45° fährt keiner, und wer steht, kommt gar nicht zur Seite. Und die Grad, um die er sich drehte,
