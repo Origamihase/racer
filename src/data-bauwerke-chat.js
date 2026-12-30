@@ -26,6 +26,10 @@ export const BAUWERK_CHAT = {
     'Adam 2017: „Wo sind hier Brunnen in Bamberg?“ Na, der Gabelmann steht gleich vor der Kirche ⛲', // CwcATwClfWg 2:08:16
     'Der Dom in Bamberg? „Seit 18 Uhr geschlossen“, meldete 2017 das Navi. Dann eben St. Martin ⛪', // CwcATwClfWg 0:20:24
   ],
+  Barcelona: [
+    'Kaskaden bis runter zum Brunnen! Adams BrunnenTV-Stimme 2023: „Die Fontäne! Die Fontäne!“ ⛲😂', // MxbZsz6V8Lo 19:57
+    'Ein Palast, endlich passend für König Knolli! 2025 pokerte er in Barcelona mit Adam 👑♠️', // zWC9g-Ydcto 0:02
+  ],
   Basel: [
     'Den echten EM-Pokal sah Adam 2025 auch in einer Kirche, in der Barfüsserkirche ums Eck 🏆⛪', // lbItN-BYlKE 30:53 bis 32:05
     'In der Kirche hier gibt\'s eine Bar! 2025 hieß es in Basel: „Ich bezahle euch ein Bier“ 🍺⛪', // lbItN-BYlKE 29:58
@@ -79,6 +83,10 @@ export const BAUWERK_CHAT = {
   Düsseldorf: [
     'Laut Sage hat der Teufel den Turm verdreht! In Lübeck sollte er 2018 Boxershorts anziehen 😈🩲', // 20GHZq0RCY8 24:47 bis 25:33
     'Altstadt! 2018 hieß es hier im Stream: „Wir sind jetzt auf dem Weg von der Altstadt weg“ 🧭😂', // mfL9SKugyqo 1:32:50
+  ],
+  Erfurt: [
+    'Domstufen, Domplatz! Über die Bratwurst hier hieß es 2017: „Schmeckt wie 50 Pfennig“ 🌭😂', // nDh92KoOLdU 1:06:28
+    'Stufen über Stufen! Adam 2025 in Jerewan: „Du musst immer so ein bisschen nachsetzen.“ 🥾😂', // scseaZ5VoeQ 28:55
   ],
   Eschborn: [
     'Da steht der große Bruder! In klein bekam Adam so einen 2026 geschenkt, für Mini Adam 🪑❤️', // im9BUIO-bAs 17:03 bis 17:16
@@ -340,7 +348,7 @@ export const BAUWERK_CHAT = {
   ],
   'Verwaltungsgemeinschaft Bad Mergentheim': [
     '2018: „Es geht nicht nach Bad Mergentheim.“ 2025 dann doch: Start vom Navi XXL 🧭😂', // lO2fVi53ztY 3:20:28
-    'Reihen 2017: „Achtung, Fachwerkhaus, Kirchenstraße, da bitte nicht weitergehen.“ 🏠🚬', // DpMZB71JMDM 1:10:08
+    'Ein Wappen am Rathaus! Adams Logos 2017: „unsere indischen Freelancer … für 10 $ pro Stück“ 😂', // ooln78a8Hw0 39:26
   ],
   Warschau: [
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md
