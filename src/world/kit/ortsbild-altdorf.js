@@ -306,9 +306,8 @@ function hofmauer(b) {
 
 export const pflegschlossAltdorf = quader(bauwerk(42.4, 18.4, 22.3, b => b.xf([-1.98 * S, 0, 0], [0, 0, 0], S, () => {
   const { F } = b;
-  const { wand } = FARBE;
   vorderseite(b);
-  b.at(0, 0, -TIEF, Math.PI, () => { F.rect(0, 0, 0, 2 * L, TRAUFE - 0.1, wand); F.box(0, TRAUFE - 0.35, 0.27, 2 * L, 0.24, 0.54, FARBE.balken, { skip: 'k', bottom: true }); });
+  b.at(0, 0, -TIEF, Math.PI, () => { F.rect(0, 0, 0, 2 * L, TRAUFE - 0.1, FARBE.grau); F.box(0, TRAUFE - 0.35, 0.27, 2 * L, 0.24, 0.54, FARBE.balken, { skip: 'k', bottom: true }); });
   b.at(-L, 0, ZM, -Math.PI / 2, () => giebel(b, 1));
   b.at(L, 0, ZM, Math.PI / 2, () => giebel(b, -1));
   dach(b);
