@@ -331,7 +331,7 @@ function georgskirche(b) {
   const { F, lod } = b;
   F.box(0, 0, 0, 3.6, 21, 3.4, KIRCHE, { g: [0.94, 1.02], skip: 'b' });
   F.box(0, 20.9, 0, 3.9, 0.3, 3.7, FARBE.sims, { bottom: true });
-  spire(F, ngon(8, 1.75, Math.PI / 8), 21.2, 31, FARBE.kupfer);
+  b.dach(() => spire(F, ngon(8, 1.75, Math.PI / 8), 21.2, 31, FARBE.kupfer));
   F.rod([0, 30.4, 0], [0, 32.6, 0], 0.06, FARBE.eisen, { seg: lod ? 4 : 6, caps: true });
   F.box(0, 31.9, 0, 0.62, 0.09, 0.09, FARBE.eisen, { bottom: true });
   if (!lod) F.box(0, 32.5, 0, 0.3, 0.3, 0.12, P.gold, { bottom: true });

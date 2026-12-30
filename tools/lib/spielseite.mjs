@@ -25,20 +25,19 @@ export const DOCS = join(HIER, '..', '..', 'docs');
 
 /** Vor dem ersten Script der Seite: fester Zufall und eine Uhr, die sich anhalten lässt (window.__UHR.halt()). */
 function vorab([keim, datum]) {
-  let a = keim >>> 0;
+  let a = null;
   // (neu geladen, neuLaden: ein anderer Zufall. Mit demselben bekäme der Tab dieselbe Kennung wie vor dem Laden, main/tabs.js,
-  // und hielte den Zwischenstand des alten Streams für seinen eigenen, statt ihn zu buchen. Gezählt wird im Namen des Fensters,
-  // er überdauert das Neuladen. Nicht im sessionStorage oder localStorage: Fasst ein Script vor dem ersten der Seite einen davon
-  // auf einer Seite von file:// an, ist er nach dem Neuladen oft leer, und zwar für die ganze Seite. Mitten im Dauertest war
-  // so der Spielstand weg, 30.12.2026)
-  window.__LADUNG = Number(/^geladen (\d+)$/.exec(window.name)?.[1] || 0);
-  window.name = `geladen ${window.__LADUNG + 1}`;
-  a = (a + window.__LADUNG * 7919) >>> 0;
+  // und hielte den Zwischenstand des alten Streams für seinen eigenen, statt ihn zu buchen. Welche Ladung das ist, sagt die
+  // Probe, zaehleLadung, nicht die Seite. Auf einer Seite von file:// überlebt dort nämlich nichts sicher: Fasst ein Script vor
+  // dem ersten der Seite den localStorage oder sessionStorage an, ist er in Chromium nach dem Neuladen oft leer, und zwar für
+  // die ganze Seite, so war mitten im Dauertest der Spielstand weg. Und WebKit vergisst den Namen des Fensters, 30.12.2026)
+  const saeen = () => (window.__KEIM = a = (keim + (window.__LADUNG || 0) * 7919) >>> 0);
   // gezählt (welt-probe: zufall.json, der Bilderbogen vergleicht die Zahl mit main); was in ohneWurf (src/util.js)
   // entsteht, zieht aus einer eigenen Folge und zählt nicht
   window.__ZUFALL = 0;
   Math.random = () => {
     window.__ZUFALL++;
+    if (a === null) saeen(); // erst jetzt: In welcher Reihenfolge die Scripte vor der Seite laufen, ist nicht festgelegt
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
@@ -106,6 +105,11 @@ function vorab([keim, datum]) {
       fest = { p: ende, d: ende + d0 };
     },
   };
+}
+
+/** Eine weitere Ladung derselben Seite. Bei jedem neuLaden kommt dieses Script einmal mehr vor die Seite. */
+function zaehleLadung() {
+  window.__LADUNG = (window.__LADUNG || 0) + 1;
 }
 
 /**
@@ -268,11 +272,12 @@ async function spielseite(browser, index, opt) {
     },
     /** Die Seite neu laden, bis der Titel wieder steht (der Spielstand bleibt). */
     async neuLaden() {
-      const vor = await ev(() => window.__LADUNG);
+      const vor = await ev(() => window.__KEIM);
+      await page.addInitScript(zaehleLadung);
       await page.reload({ waitUntil: 'commit', timeout: 90_000 });
       await page.waitForFunction(() => window.__MA && __MA.state === 'title' && performance.getEntriesByName('ma:frame').length, null, { timeout: 120_000, polling: 250 });
-      const nach = await ev(() => window.__LADUNG);
-      if (!(nach > vor)) throw new Error(`Die neu geladene Seite würfelt wie die alte (Ladung ${nach} nach ${vor}): Ihr Tab hätte dieselbe Kennung, und der alte Stream ginge verloren`);
+      const nach = await ev(() => window.__KEIM);
+      if (nach === vor || !Number.isFinite(nach)) throw new Error(`Die neu geladene Seite würfelt wie die alte (Keim ${nach} nach ${vor}): Ihr Tab hätte dieselbe Kennung, und der alte Stream ginge verloren`);
     },
     async zu() {
       await browser.close();

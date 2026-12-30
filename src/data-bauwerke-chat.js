@@ -50,7 +50,7 @@ export const BAUWERK_CHAT = {
     'Oben auf dem Turm von St. Petri sitzt ein Drache. IceDrache, bist du das? 🐉', // Wiki IceDragon (Sprachstudio)
   ],
   Caorle: [
-    'Runder Turm in Italien! Adam 2018 in Pisa: „Ich bin einer von euch.“ Los, alle stützen ✋😂', // MQH_HsuUCsM 3:29
+    'Runder Turm am Meer! Adam 2018 in Pisa: „Ich bin einer von euch.“ Los, alle stützen ✋😂', // MQH_HsuUCsM 3:29
     'Turm stützen wie in Pisa? Arm hoch, 90 bis 105 Grad. Das maß Adams Experte 2018 nach ✋📐', // MQH_HsuUCsM 9:06
   ],
   Danzig: [

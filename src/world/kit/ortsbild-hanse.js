@@ -238,7 +238,7 @@ export const langerMarktDanzig = klinker(bauwerk(46, 16.6, 42.7, b => {
         F.box(0.24, yk + 4.6, 0, 0.42, 0.24, 0.03, gold, { bottom: true });
       });
       // der Helm: zwei Geschosse mit Fenstern, die Galerie, das offene Glockengeschoss, die Laterne und zuoberst der goldene König
-      const stufe = (r0, r1, y, h, farbe) => loft(F, [[achteck(r0), y], [achteck(r1), y + h]], farbe, { top: false });
+      const stufe = (r0, r1, y, h, farbe) => b.dach(() => loft(F, [[achteck(r0), y], [achteck(r1), y + h]], farbe, { top: false }));
       const rand = (r, y, h, farbe) => loft(F, [[achteck(r), y], [achteck(r), y + h]], farbe, { bottom: true });
       stufe(1.74, 1.7, yk - 0.3, 3.1, kupfer);
       if (!lod) rand(1.86, yk + 2.7, 0.16, braun);
@@ -249,7 +249,7 @@ export const langerMarktDanzig = klinker(bauwerk(46, 16.6, 42.7, b => {
         for (const s of lod ? [0] : [-1, 1]) F.rect(s * r * 0.17, y, 0.03, lod ? r * 0.5 : r * 0.27, h, patina);
       });
       if (!lod) for (const [r, y, h] of [[1.86, yk - 0.2, 3.3], [1.62, yk + 2.86, 2.3]]) rundum(b, 8, r, () => { F.box(0, y, 0.02, 0.2, h, 0.3, kupfer, { skip: 'b' }); F.ball(0, y + h + 0.1, 0.04, 0.11, patina, { ws: 5, hs: 3 }); }, TAU / 16);
-      loft(F, [[achteck(1.24), yk + 5.6], [achteck(1.72), yk + 6.1], [achteck(1.72), yk + 6.24]], kupfer, { bottom: true });
+      b.dach(() => loft(F, [[achteck(1.24), yk + 5.6], [achteck(1.72), yk + 6.1], [achteck(1.72), yk + 6.24]], kupfer, { bottom: true }));
       rundum(b, 8, 1.62 * FLACH, i => { if (lod) F.rect(0, yk + 6.24, 0, 1.3, 0.56, patina); else gelaender(0, yk + 6.24, 0, 1.2, 0.56, patina, 4); });
       const yg = yk + 6.24;
       rundum(b, 8, 1.2, i => { if (!lod || i % 2) F.box(0, yg, 0, 0.26, 2.5, 0.24, kupfer, { skip: 'tb' }); }, TAU / 16);
@@ -258,7 +258,7 @@ export const langerMarktDanzig = klinker(bauwerk(46, 16.6, 42.7, b => {
         for (const y of [1.1, 1.75]) F.cyl(0, yg + y, 0, 1.02, 1.02, 0.07, kupfer, { seg: 8, bottom: true });
         rundum(b, 8, 0.78, i => F.lathe(0, yg + (i % 2 ? 0.5 : 1.2), 0, [[0.24, 0], [0.16, 0.14], [0.13, 0.36], [0.05, 0.46]], braun, { seg: 6, bottom: true }));
       }
-      loft(F, [[achteck(1.3), yg + 2.4], [achteck(1.6), yg + 2.8], [achteck(1.6), yg + 3]], kupfer, { bottom: true });
+      b.dach(() => loft(F, [[achteck(1.3), yg + 2.4], [achteck(1.6), yg + 2.8], [achteck(1.6), yg + 3]], kupfer, { bottom: true }));
       loft(F, [[achteck(1.74), yg + 2.98], [achteck(1.7), yg + 3.22]], gold, { bottom: true });
       loft(F, [[achteck(1.68), yg + 3.2], [achteck(1.5), yg + 3.6], [achteck(0.96), yg + 4], [achteck(0.84), yg + 4.35]], braun);
       const yo = yg + 4.35;

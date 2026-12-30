@@ -7,6 +7,7 @@ import { mix } from './citycore.js';
 import { bauwerk } from './ortsbild-bau.js';
 import { arch } from './haus-bau.js';
 import { loft, ngon } from './wahrzeichen-formen.js';
+import { HECKE } from '../../curve.js';
 
 const TAU = Math.PI * 2;
 const SAND = mix(FASSADE.sandstein, STEIN.bruch, 0.35);
@@ -78,7 +79,7 @@ export const schlossSanssouci = bauwerk(46, 17, 16.6, b => {
       // zu Kegeln geschnittene Eiben
       if (k % 2 === i % 2) {
         const x = s * (knoten[k] + pitch * 0.76);
-        F.cyl(x, y0, z0 + kurve(x) + 0.52, 0.3, 0.02, 1.02, eibe, { seg: lod ? 4 : 6 });
+        b.organisch(() => F.cyl(x, y0, z0 + kurve(x) + 0.52, 0.3, 0.02, 1.02, eibe, { seg: lod ? 4 : 6 }), HECKE);
       }
     }
     // die Treppe: in jeder Terrasse ein Lauf, unten breiter, an den Seiten geschwungene Wangen
@@ -130,7 +131,7 @@ export const schlossSanssouci = bauwerk(46, 17, 16.6, b => {
   };
   band(0.1, yk, yk + 0.44, stein);
   band(0.3, yk + 0.44, yk + 0.62, hell);
-  band(0.36, yk + 0.62, yg, rinne);
+  b.dach(() => band(0.36, yk + 0.62, yg, rinne));
 
   /** Fenstertür mit Bogen: heller Rahmen, weiße Sprossen, unten ein verziertes Brett. */
   const fenster = (x, w, h, licht) => {
