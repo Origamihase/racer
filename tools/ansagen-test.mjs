@@ -1405,7 +1405,14 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // Füße?“ bei 19. Code-Audit 11 R80-A2, 30.12.2026)
       [/\bim Plus\b.*\bTemperaturen\b/, ['plusgrade']],
       [/^Hitzecheck\b|^Warm hier\?|^Mücken hier\?|^Fliegen auf der Scheibe\?|\bmit Schatten“\?|\bdie Füße abkühlen\b/, ['warm']],
-      [/^Kalte Füße\?|\bkalt ist es\b/, ['kalt']],
+      [/^Kalte Füße\?|\bkalt ist es\b|^Kalt(,| und) nass\b/, ['kalt']],
+      // (und was am Himmel zu sehen ist: „… warum bei gutem Wetter so viele im Stream sind. Na, wegen dir! ☀️“ und „Mond am
+      // Himmel?“ schrieb der Chat mitten im Schneetreiben, das erste auch um vier Uhr früh. Code-Audit 11 R80-A8, 30.12.2026,
+      // in vierzig Winterfahrten mit Schneefall mitgelesen)
+      [/\bbei gutem Wetter\b/, ['trocken', 'hell']],
+      [/^Mond (am Himmel\?|in Full HD\b)/, ['spaet', 'dunkel', 'trocken']],
+      // (das Radio läuft auch in der Stadt und beim Laden: Code-Audit 11 R80-A9, 30.12.2026)
+      [/\bfür die Autobahn\b/, ['ab']],
     ];
     const zeilen = [];
     const sammle = (v) => {
@@ -1426,6 +1433,58 @@ function folgenMitschreiben(game, log, seed, episodes) {
       }
     }
     ok(behauptet >= 4, `Nur ${behauptet} Zeilen behaupten etwas über seine Fahrt – sucht der Prüfstand noch?`);
+    // … und wer in einem Zitat ohne Ort und Jahr vom Schnee redet, meint den vor der Tür: Er muss liegen. „Einmal im Schnee
+    // eskalieren müssen wir doch“ schrieb der Chat im Winter auch bei zehn Grad. Fällt er gerade, hat CHAT.snow dieselben Sätze.
+    // (Code-Audit 11 R80-A11, 30.12.2026)
+    {
+      const flocken = new Set([CHAT.snow, CHAT.snowStart, CHAT.snowEnd].flat().map(untag));
+      const schnee = zeilen.filter((z) => !flocken.has(z.text) && /^„[^“]*\bSchnee\b/.test(z.text));
+      for (const z of schnee) ok(z.when.includes('schnee') && z.when.includes('trocken'), `„${z.text}“ kommt auch ohne Schnee oder doppelt zum Schneefall`);
+      ok(schnee.length >= 2, `Vom Schnee vor der Tür reden nur ${schnee.length} Zeilen – sucht der Prüfstand noch?`);
+    }
+    // … und was von einem Ort redet wie von weit weg oder „hier“ mit ihm vergleicht, kommt nicht, während er gerade dort ist:
+    // Die Zeile braucht nicht und den Namen als Stichwort (nichtgifhorn). (Code-Audit 11 R80-A10, 30.12.2026: Beim Funkloch in
+    // Gifhorn sagte OMI „In Gifhorn wollte ein Hausmeister alle Frequenzen löschen. Hier war er nicht.“)
+    {
+      const { places, findPlace } = await import('../src/map/graph.js');
+      const stichwort = (n) => 'nicht' + n.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z]/g, '');
+      const WEIT_WEG = ['[Ii]n {ort}\\b.*\\b[Hh]ier (war|übrigens)', '[Ff]ahrt? nach {ort}', 'nun in {ort}', 'für {ort} bestellt', '[Hh]offentlich (nicht|kein).*wie in {ort}', '^Wie in {ort}', 'wie am .*in {ort}', 'Also: {ort}!'];
+      const orte = new Map(places.map((o) => [o.key, new RegExp(WEIT_WEG.map((m) => m.replace('{ort}', o.key.replace(/[.()]/g, '\\$&') + '(?![a-zäöüß])')).join('|'))]));
+      const gefunden = new Set();
+      for (const z of [...zeilen, ...MEME_CHAT.map((l) => ({ text: untag(l), when: tags(l) }))]) {
+        const text = eigen(z.text);
+        for (const [ort, re] of orte) {
+          if (!text.includes(ort) || !re.test(text)) continue;
+          gefunden.add(ort);
+          ok(z.when.includes(stichwort(ort)), `„${z.text}“ kommt auch in ${ort} (ohne ${stichwort(ort)})`);
+        }
+      }
+      ok(gefunden.size >= 8, `Wie von weit weg: nur ${[...gefunden].join(', ')} – sucht der Prüfstand noch?`);
+      // … und das Stichwort selbst: nicht im Ort, nicht auf dem Weg dorthin, sonst überall. (nichtsiegen fragt nach den Geboten, R53-T1)
+      const da = (ort, ziel) => ({ navi: { target: ziel ? { place: findPlace(ziel) } : null }, world: { trip: () => ({ section: ort ? { kind: 'stadt', place: findPlace(ort) } : { kind: 'ab' } }) } });
+      for (const ort of gefunden) {
+        if (ort === 'Siegen') continue;
+        const gilt = [da(ort), da('', ort), da('', 'Fulda'), da('Fulda')].map((x) => FACTS[stichwort(ort)]?.(x));
+        ok(gilt.join() === 'false,false,true,true', `${stichwort(ort)}: in ${ort}, auf dem Weg dorthin, unterwegs und in Fulda gilt es so: ${gilt.join(', ')}`);
+      }
+      // … und OMI am Funkloch, die ihre Sätze der Reihe nach nimmt
+      const { game: g, step, log } = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+      const echt = FACTS.nichtgifhorn;
+      const omi = DATA.BOARD.funkloch.map(untag);
+      for (const dort of [true, false]) {
+        FACTS.nichtgifhorn = () => !dort;
+        const ab = log.say.length;
+        const gesagt = () => new Set(log.say.slice(ab).map((x) => x.text).filter((x) => x.startsWith('[') || omi.includes(x)));
+        const soll = omi.length - (dort ? 1 : 0);
+        for (let i = 0; i < 60 && (i < 12 || gesagt().size < soll); i++) {
+          g.T.funkloch = 0;
+          step(9);
+        }
+        const saetze = [...gesagt()];
+        ok(saetze.length === soll && saetze.some((x) => /Gifhorn/.test(x)) !== dort, `Funkloch ${dort ? 'in Gifhorn' : 'unterwegs'}: OMI sagt ${saetze.join(' | ')}`);
+      }
+      FACTS.nichtgifhorn = echt;
+    }
     // … und wie der Wagen aussieht: kein Kratzer, alles heil, saubere Fahrt nur, wenn er in diesem Stream wirklich nichts
     // abbekommen hat, auch kein Pflaster; was vom letzten Kratzer erzählt, nur, wenn er einen hat. In „…“ steht, was
     // jemand früher gesagt hat. (Der Eigentümer, 24.12.2026: „Das Sprachstudio meldet „kein Kratzer“, aber das Auto hat

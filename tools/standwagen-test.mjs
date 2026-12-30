@@ -414,6 +414,14 @@ if (teil(3)) {
   }
   console.log(`Heckaufkleber: ${beklebt} von ${pkw} Pkw`);
   ok(beklebt > 0.04 * pkw && beklebt < 0.17 * pkw, `${beklebt} von ${pkw} geparkten Pkw mit Aufkleber`);
+  // Im Ausland parkt niemand mit einem Aufkleber, dessen Witz es nur auf Deutsch gibt, und wo man links fährt (überall dort steht
+  // Englisch auf den Schildern) keiner, der die falsche Seite nennt. (Audit 11, R80-A7, 30.12.2026)
+  for (const [sprache, falsch] of [['fr', (a) => a.nurDeutsch], ['en', (a) => a.nurDeutsch || a.nurRechts]]) {
+    const da = new Set();
+    for (let i = 0; i < 120; i++) for (const w of standwagen(ORTE[0].liste, { ort: 'Probe ' + i, sprache, carU: 0 }).group.userData.wagen) if (w.aufkleber) da.add(w.aufkleber);
+    const nie = AUFKLEBER.filter((a) => !a.nur && !falsch(a) && !da.has(a));
+    ok(![...da].some(falsch) && !nie.length, `${sprache}: Auf geparkten Wagen klebt „${[...da].find(falsch)?.t}“, nie zu sehen ist „${nie[0]?.t}“`);
+  }
   // Die Kennzeichen stehen vor dem Blech und nicht darin (jede Ecke mit einem Strahl nach innen)
   for (const typ of TYPEN) {
     const T = wagenFlaechen(typ, 'nah');

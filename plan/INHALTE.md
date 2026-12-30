@@ -46,10 +46,13 @@ Eine Zeile, die nur manchmal stimmt, braucht ein Stichwort. Die ganze Liste steh
 | Tempo, flott | `zuegig`; Trödeln `troedelt`, mit „langsam“ `langsam troedelt` |
 | Full HD, Netz, Funkloch | `netz` |
 | Regen oder Sonne | `regen`, `trocken` |
-| Abend, Nacht, Laternen, Aussicht | `spaet`, `dunkelt`, `primetime`, `hell` |
+| Schnee | `schnee` (er liegt), `schneit` (er fällt gerade) |
+| Abend, Nacht, Laternen, Aussicht | `spaet` (nach der Uhr, 20 bis 5 Uhr), `dunkel` (nach der Sonne), `dunkelt`, `primetime`, `hell` |
+| wie warm oder kalt es gerade ist | `warm`, `plusgrade`, `kalt` |
 | Autobahn, im Ort, unterwegs | `ab`, `drin`, `unterwegs`; „hier“ nur mit `drin` |
 | Wischer, Lenkrad, Mini Adam im Wagen | `wagen` |
 | links, rechts | `rechtsverkehr` |
+| „hier“ im Vergleich mit einem anderen Ort, oder von ihm wie von weit weg | `nichtgifhorn`, `nichtinnsbruck` … (ein neuer Ort: `woanders` in `FACTS`) |
 | Gebote, Siegen im Navi | `offen`, `siegen`, `nichtsiegen` |
 | Glühwein, Weihnachten | `winter`; alles Festliche über `istZeit(…)` aus `src/game/festzeit.js` |
 

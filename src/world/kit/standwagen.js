@@ -21,7 +21,7 @@ import { lkwNetz, pkwNetz } from '../../models/autobau.js';
 import { folien, fremdeFolien } from '../../models/aufschriften.js';
 import { aufkleberNetz, tafelNetz } from '../../models/schriftflaechen.js';
 import { SPALTEN, INSASSEN_SPALTEN, fernMuster, standMaterial, standV } from '../../models/fernform.js';
-import { KLEBER, fernZoom, kleberPasst } from '../../models/vehicles.js';
+import { KLEBER, fernZoom, kleberPasst, passtInsLand } from '../../models/vehicles.js';
 import { AUFKLEBER, KENNZEICHEN, TRANSPORTER, WOHNMOBILE } from '../../data-aufschriften.js';
 import { ohneWurf, shuffle } from '../../util.js';
 import { FAR_LAYER } from '../farshadow.js';
@@ -148,10 +148,10 @@ export const standForm = (typ, form) => formen(typ)[form]();
 
 /**
  * Kennzeichen, Aufkleber und Firmen für die Wagen ws, fest je Ort: Jede Liste kommt gemischt einmal dran, bevor sich etwas
- * wiederholt (wie im Verkehr, models/vehicles.js neuBeschriften). Was ein Wagen schon mitbringt, bleibt. fremd: Der Ort spricht
- * kein Deutsch.
+ * wiederholt (wie im Verkehr, models/vehicles.js neuBeschriften). Was ein Wagen schon mitbringt, bleibt. sprache: die des
+ * Orts.
  */
-function beschriften(ws, ort, fremd) {
+function beschriften(ws, ort, sprache) {
   const rnd = rng(hashKey('Stehende Wagen ' + ort));
   const reihum = (liste) => {
     const l = shuffle([...liste], rnd);
@@ -180,7 +180,7 @@ function beschriften(ws, ort, fremd) {
     w.platte ??= w.tafel?.platte ?? platte().t;
     if (w.typ === 'lkw' || w.tafel) continue;
     const mit = rnd() < KLEBER.anteil;
-    if (w.aufkleber === undefined) w.aufkleber = mit ? aufkleber((a) => !(fremd && a.nurDeutsch) && kleberPasst(a, w.farbe, w.platte)) : null;
+    if (w.aufkleber === undefined) w.aufkleber = mit ? aufkleber((a) => passtInsLand(a, sprache) && kleberPasst(a, w.farbe, w.platte)) : null;
   }
 }
 
@@ -360,7 +360,7 @@ function nahStoff(farbe) {
 export function standwagen(liste, { pad = 14, ort = '', sprache = 'de', carU = null } = {}) {
   const ws = liste.map((w) => ({ ...w, u: -w.z, c: Math.cos(w.ry), s: Math.sin(w.ry), zeile: 0, stufe: 2, platz: -1, vorn: 0, d: Infinity }))
     .sort((a, b) => a.u - b.u || a.x - b.x);
-  beschriften(ws, ort, sprache !== 'de');
+  beschriften(ws, ort, sprache);
   // (die Zeile der Palette zu seiner Farbe; die erste baut die Palette)
   ohneWurf(() => {
     for (const w of ws) w.zeile = Math.round(standV(w.farbe) * 65535);

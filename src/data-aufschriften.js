@@ -116,12 +116,15 @@ export const SPEDITIONEN = [
   { n: 'Die Großfamilie', s: 'Krass, oder? Überdachter Parkplatz.', bg: '#f4efe4', fg: '#205439', art: 'laFamila', q: 'XsAC2aZgJEk?t=2870' },
 ];
 
-/** Heckportale der Sattelzüge, unabhängig von der Firma (wer dahinter hängt, liest genau das). */
+/**
+ * Heckportale der Sattelzüge, unabhängig von der Firma (wer dahinter hängt, liest genau das). nurRechts: Der Spruch nennt eine
+ * Seite und stimmt im Linksverkehr nicht; in englischer Sprache kommt er deshalb nicht dazu.
+ */
 export const HECKZEILEN = [
   { t: 'Abstand halten!', q: 'spiel' },
   { t: 'Wie fahre ich? 0800-BRUNNEN', q: 'spiel' },
   { t: 'Ladung: 33.333 Kürbisse', q: 'spiel' },
-  { t: 'Rechts fahren ist Ehrensache', q: 'spiel' },
+  { t: 'Rechts fahren ist Ehrensache', nurRechts: true, q: 'spiel' },
   { t: 'Mein Wischer zuckt auch', q: 'spiel' },
   { t: 'Grüße an die Polizei Gifhorn', q: 'spiel' },
   { t: 'Nicht hupen, Fahrer träumt von Elsa', q: 'spiel' },
@@ -268,7 +271,7 @@ export const WOHNMOBILE = [
 
 /**
  * Aufkleber auf der Heckscheibe der Pkw: höchstens zwei kurze Zeilen (|). nur: nur bei diesem Anfang des Kennzeichens
- * ('GF') oder dieser Lackfarbe ('blau'). nurDeutsch: siehe SPEDITIONEN.
+ * ('GF') oder dieser Lackfarbe ('blau'). nurDeutsch: siehe SPEDITIONEN, nurRechts: siehe HECKZEILEN.
  */
 export const AUFKLEBER = [
   // ein echter Aufkleber aus der Tauschrunde: „leicht verdellt leider, mit der Aufschrift: Ich frag für einen Freund“
@@ -312,7 +315,7 @@ export const AUFKLEBER = [
   // „145 Eskalatoren sind gerade live dabei.“
   { t: '145 Eskalatoren|live dabei', q: 'jn-wmgW15JA?t=16158' },
   // „Bei der Fahrt sitze ich vorne links im Auto, also bin ich der Fahrer. Oder es gibt Linksverkehr.“
-  { t: 'Vorne links|sitzt der Fahrer', q: 'Z-eX-SwT8Is?t=277' },
+  { t: 'Vorne links|sitzt der Fahrer', nurRechts: true, q: 'Z-eX-SwT8Is?t=277' },
   // „Nicht über die Sticker wundern, die sind von meiner kleinen Cousine. Die durfte ich nicht abmachen.“
   { t: 'Sticker von der|kleinen Cousine', q: 'N8Bt2GhCdHg?t=669' },
   // vor einem Stapel Kartons in der Fußgängerzone: „I love erneut reduziert. Links sind wirklich schöne Kartons.“

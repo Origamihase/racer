@@ -18,6 +18,8 @@ import { MEME_CHAT } from '../src/data-memes.js';
 import { places } from '../src/map/graph.js';
 import { FACTS, ORTSGEDAECHTNIS } from '../src/game/parts/ereignisse.js';
 import { untag } from '../src/game/parts/stream.js';
+import { kern } from '../src/game/durchsagen.js';
+import { ANDENKEN, andenkenAm } from '../src/data-andenken.js';
 
 let fails = 0;
 let checks = 0;
@@ -70,7 +72,8 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
   // Wagen durch ihn fährt). Was sonst „hier“ sagt, meint die Straße, auf der er gerade ist: Ein Fischbrötchen kostet nur im
   // Ort etwas. (Code-Audit 11 R70-A14, 23.12.2026: „Hier saß Adam früher im Studiopublikum“ stand auf der ganzen Fahrt nach
   // Köln im Chat)
-  const ortsTag = (k) => /\bhier\(g, /.test(String(FACTS[k]));
+  // (nicht aber nicht…, etwa nichtinnsbruck: überall sonst)
+  const ortsTag = (k) => /(?<!!)\bhier\(g, /.test(String(FACTS[k]));
   const memes = MEME_CHAT.filter((l) => tags(l).some(ortsTag));
   ok(memes.length > 30, `nur ${memes.length} Memes zu einem Ort – prüft der Abschnitt noch?`);
   for (const l of memes) ok(!falschDa(l), `Meme: die Zeile ${falschDa(l)}: ${l}`);
@@ -83,6 +86,17 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
   for (const [art, l, falsch] of [['land', 'Grenznähe Schweiz: gleich springt das Handy', true], ['ort', '[unterwegs] Gleich Buxtehude.', true], ['ort', '[unterwegs nah] Gleich Buxtehude.', false], ['ort', '[drin] Gleich kommt das Bankenviertel', false], ['land', 'Japan: Da stürmen gleich drei Leute los', false]]) ok(falschGleich({ art, l }) === falsch, `Gegenprobe: „${l}“`);
   for (const l of ['Dieses Dorf heißt Rex.', '[unterwegs] Der Chat hat Adam hierher gelotst', 'Schweiz! Adam spricht hier Hochdeutsch', 'Ab Ellwangen Richtung Süden! Der Chat weiß ja, wo Süden ist']) ok(falschDa(l), `Gegenprobe: „${l}“ fällt nicht auf`);
   for (const l of ['[drin] Krakau! Hier spielt der Trompeter', 'Adam: „Ich bin zum ersten Mal hier“', 'Ab Ellwangen ging\'s 2021 Richtung Süden!', 'Hierarchie, Papier und Klavier']) ok(!falschDa(l), `Gegenprobe: „${l}“ fällt zu Unrecht auf`);
+  // Und dasselbe Zitat steht zu einem Ort nur in einer Zeile, auch wenn die eine zum Weihnachtsmarkt oder zum Bauwerk gehört:
+  // Sonst schreibt der Chat es bei einem Besuch zweimal. Nur auf dem Weg dorthin darf er es vorwegnehmen („Endlich die
+  // Uniklinik, …“). (Code-Audit 11 R80-A13, 30.12.2026: In Rüdesheim stand „Aber ich bin nicht so groß“ in beiden Listen)
+  const glatt = (l) => l.toLowerCase().replace(/[^a-zäöüß ]/g, '').replace(/ +/g, ' ');
+  const zitate = (l) => [...l.matchAll(/„([^“]+)“/g)].map((m) => glatt(m[1]).trim()).filter((z) => z.split(' ').length > 3);
+  const doppelt = (a, b) => zitate(a).some((z) => zitate(b).some((y) => y.includes(z) || z.includes(y)));
+  for (const key of keys) {
+    const da = [ORT_CHAT, MARKT_CHAT, BAUWERK_CHAT].flatMap((topf) => topf[key] ?? []).filter((l) => !tags(l).includes('unterwegs'));
+    da.forEach((a, i) => da.slice(i + 1).forEach((b) => ok(!doppelt(a, b), `${key}: Dasselbe Zitat steht zweimal: ${a} · ${b}`)));
+  }
+  ok(doppelt('Adam: „Aber ich bin nicht so groß“ 🚂', '„Nur für Kinder … aber ich bin nicht so groß“') && !doppelt('„Ich bin hier“', '„Ich bin hier, und du?“'), 'Gegenprobe: dasselbe Zitat');
   console.log(`  Vorrat: ${summe} Zeilen (CHAT ${chatZeilen.length}, davon ${mehr.length} neu aus data-chat.js · ${ortZeilen.length} Zeilen zu ${Object.keys(ORT_CHAT).length} Orten · ${landZeilen.length} zu ${Object.keys(LAND_CHAT).length} Ländern)`);
 }
 
@@ -177,6 +191,60 @@ for (let seed = 1; seed <= 20 && !(land.hier >= 1 && land.weg >= 1); seed++) {
 ok(gezeigt >= 8, `in zwei Streams nur ${gezeigt} Zeilen aus dem Ortsgedächtnis`);
 ok(drinN >= 2, `nur ${drinN} Zeilen in einem Ort selbst`);
 ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier} im Land, ${land.weg} auf dem Weg dorthin`);
+
+// --- am Fundstück: Seine Geschichte erzählt der Chat nur einmal ------------------------------------------------------
+// (Code-Audit 11 R80-A12, 30.12.2026: Im Vorbeifahren schreibt der Chat den Satz zum Fundstück, andenken-test. „Ich sehe aus wie
+// so eine Schildkröte“ stand in Volente danach noch einmal darunter, als Zeile über den Ort)
+{
+  const g = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true }).game;
+  const besuch = (key, nr, stueck, start = false) => {
+    const place = places.findIndex((p) => p.key === key);
+    const section = { kind: 'stadt', place, s0: 0, s1: 1200, spotS: 700, start };
+    g.navi.target = null;
+    g.streamNr = nr;
+    g.world.trip = () => ({ section, s: 100, country: places[place].cc });
+    g.world.town = () => ({ plan: { place: places[place], andenken: stueck } });
+    g.ortReset();
+    const geteilt = (l, satz) => [...kern(untag(l), key)].filter((w) => kern(satz, key).has(w)).length;
+    const offen = () => {
+      g.ortCtx = { drin: true, key };
+      const l = ORT_CHAT[key].filter((x) => !g.ortUsed.has(x) && g.fits(x));
+      g.ortCtx = null;
+      return l;
+    };
+    const gesagt = [];
+    for (let i = 0; i < 400 && offen().length && gesagt.length < ORT_CHAT[key].length; i++) {
+      g.t += ORTSGEDAECHTNIS.drin[1] + 1;
+      const vorher = offen();
+      const l = g.ortChat();
+      if (l && ORT_CHAT[key].some((x) => untag(x) === l)) gesagt.push({ l, vorher });
+    }
+    return { gesagt, geteilt };
+  };
+  let [weg, zuletzt] = [0, 0];
+  g.ds.erzaehlt = () => false; // (was die Durchsagen erzählt haben, prüft durchsagen-test)
+  for (const key of Object.keys(ANDENKEN).filter((k) => ORT_CHAT[k])) for (const nr of [0, 1]) {
+    const { name, satz } = andenkenAm(key, nr);
+    if (nr && name === andenkenAm(key, 0).name) continue;
+    const { gesagt, geteilt } = besuch(key, nr, name);
+    ok(gesagt.length > 0, `${key}: Neben dem Fundstück ${name} fällt dem Chat zum Ort nichts mehr ein`);
+    for (const { l, vorher } of gesagt) {
+      const n = geteilt(l, satz);
+      ok(n < 2, `${key}: Der Chat erzählt die Geschichte des Fundstücks noch einmal: „${satz}“ · „${l}“`);
+      if (n) zuletzt++;
+      ok(!n || vorher.every((x) => geteilt(x, satz)), `${key}: „${l}“ hat mit dem Fundstück zu tun und kommt vor dem, was der Chat sonst über den Ort weiß`);
+    }
+    weg += ORT_CHAT[key].filter((l) => geteilt(l, satz) > 1).length;
+  }
+  ok(weg > 50 && zuletzt > 50, `Fundstücke: nur ${weg} Zeilen mit derselben Geschichte, ${zuletzt} mit einem gemeinsamen Wort – prüft der Abschnitt noch?`);
+  // Steht es nicht da, oder fährt er im Startort los, kommt jede Zeile
+  const { name, satz } = andenkenAm('Volente (Texas)', 0);
+  for (const [stueck, start] of [[undefined, false], [name, true]]) {
+    const { gesagt, geteilt } = besuch('Volente (Texas)', 0, stueck, start);
+    ok(gesagt.some(({ l }) => geteilt(l, satz) > 1), `Volente ${start ? 'als Startort' : 'ohne Fundstück'}: Die Zeile mit der Schildkröte fehlt`);
+  }
+  console.log(`  Fundstücke: ${weg} Zeilen erzählen dieselbe Geschichte und bleiben dort weg, ${zuletzt} mit einem gemeinsamen Wort kommen zuletzt`);
+}
 
 // --- der Zufall des Chats: ohne Ortsgedächtnis verläuft der Stream sonst genauso -------------------------------------
 // (Am 22.12.2026 entschied ein Würfel des Chats auch darüber, ob jemand etwas zu einem Betrag sagt, nebenbei in game.js.

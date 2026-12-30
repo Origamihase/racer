@@ -127,7 +127,7 @@ export const STAMM_LINES = {
 export const RADIO_LINES = {
   jamfm: ['JAM FM! Da war Adam doch auch 📻', 'Ahh, JAM FM, da war Adam live zu Gast ❤', 'JAM FM im Wagen, so muss das', 'Lauter! 🔊',
     'Grüße an JAM FM aus dem Tesla 👋', 'Endlich Musik zum Fahren 🎶'],
-  bayern1: ['Bayern 1, jetzt wird es gemütlich 😄', 'Oldies für die Autobahn 🎶', 'Bayern 1? Respekt, Mini Adam', 'Die Musik von früher, schön ❤',
+  bayern1: ['Bayern 1, jetzt wird es gemütlich 😄', '[ab] Oldies für die Autobahn 🎶', 'Bayern 1? Respekt, Mini Adam', 'Die Musik von früher, schön ❤',
     'Jetzt noch eine Brotzeit dazu 🥨', 'Mitsingen ist Pflicht'],
   // Bananensaft Boost: das Lied des Eigentümers (docs/audio/); der Chat zitiert es (Hook, Bridge, Outro des Liedtexts)
   bananensaft: ['Bananensaft Boost! 🍌🔊', 'Eskalieren – koordinieren – detonieren! 🍌', 'Skyline TV mit Adam – wir sind hier zum Pionier\'n! ❤',
@@ -983,7 +983,7 @@ export const CHAT = {
   hupe: ['HUP HUP', 'Hupkonzert!'],
   hupeSelbst: ['Bimmel hurra! 📯'],
   // nach dem Megafon (Taste H, Game.useMegafon): Auf jede Durchsage antwortet einer
-  megafon: ['Wie in Gifhorn 📢', 'MEGAFON 😂', 'Platz da!'],
+  megafon: ['[nichtgifhorn] Wie in Gifhorn 📢', 'MEGAFON 😂', 'Platz da!'],
   trunk: ['Kofferraum auf! 😂', 'Was ist da drin?', 'Bitspende-Eskalation', 'Konfetti im Kofferraum?'],
   brunnen: ['BRUNNENTV!!!', 'Herr Schönnbrun!', 'Brunnen gesichtet! ⛲', 'Neue Folge BrunnenTV!'],
   elsa: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Spirit-Animal gesichtet!', '👑🐟', 'Pssst, heute kein Fischbrötchen vor Elsa 🐟🙈'],
@@ -1870,7 +1870,7 @@ export const DURCHSAGEN = [
   // belegt: yrzjiFv1ucU (Elend 28.12.2017) 48:00 „und dann müsst ihr aber wieder zurück, weil ihr euch verfahren habt“
   { voice: 'weronika', text: 'Routenhinweis: Ihr müsst jetzt wieder zurück, weil ihr euch verfahren habt.', when: 'wende' },
   // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 2:17:55, aus dem Chat: „Fahr nach San Francisco zum Big Ben.“
-  { voice: 'kevin', text: 'Mini Adam, fahr nach San Francisco! Zum Big Ben! Ach so, der ist da gar nicht?', when: 'offen' },
+  { voice: 'kevin', text: 'Mini Adam, fahr nach San Francisco! Zum Big Ben! Ach so, der ist da gar nicht?', when: 'offen nichtsanfrancisco' },
   // belegt: 7EESxS1l9fA (Grüne Woche 25.01.2025) 27:30 „Wie komme ich jetzt nach Bayern? … auch gerne Kuba, Fidschi.“
   { voice: 'karla', text: 'Wir hätten gern Bayern als nächstes Ziel. Oder auch gerne Kuba. Oder Fidschi.', when: 'offen' },
   // belegt: yrzjiFv1ucU (Elend 28.12.2017) 1:23:35, im Spendenrennen führt „bei mir zu Hause“, von mehreren Leuten
@@ -1963,7 +1963,7 @@ export const DURCHSAGEN = [
   // … Gifhorn, 10.05.2018 (hwIbo9D8WAI), wörtlich oder fast wörtlich Durchsagen: 1:01:22 („habe mich leider verfahren, bin falsch
   // abgebogen und befinde mich nun in Braunschweig, soll ich noch kommen?“), 1:30:51 (zehn Kniebeugen), 2:42:09 („Ich suche gerade
   // meine Brille“)
-  { voice: 'william', text: 'Bin falsch abgebogen und befinde mich nun in Braunschweig! Soll ich noch kommen?' },
+  { voice: 'william', text: 'Bin falsch abgebogen und befinde mich nun in Braunschweig! Soll ich noch kommen?', when: 'nichtbraunschweig' },
   { voice: 'kevin', text: 'Sportdurchsage! Alle, die zuschauen: zehn Kniebeugen! Mini Adam darf sitzen bleiben!' },
   { voice: 'weronika', text: 'Ich suche gerade meine Brille. Hat jemand meine Brille gesehen? Ich ja nicht.' },
   // … Magdeburg, 03.05.2018 (CcC1Kzms8r4), wörtlich oder fast wörtlich Durchsagen: 1:33:11 („hier ist ein Rap für dich: Adam W.,
@@ -2024,7 +2024,7 @@ export const DURCHSAGEN_REGEN = [
   // Regen, der eigentlich für Bocholt bestellt war.“ · Greifswald 26.04.2018, aNI0JC6-m9M 1:05:20 „Da haben wir wahnsinnig guten
   // Content, wenn's regnet.“, 1:10:40 „Oh, meine Socke ist nass. Komisch, wieso das denn?“ · Düsseldorf 25.01.2018, mfL9SKugyqo 1:11:15 „Und
   // deswegen putze ich jetzt euren Monitor.“, 1:45:00 „Was gibt's Schöneres im Regen als leuchtende Bänke?“)
-  { voice: 'kassandra', text: 'Das ist der Regen, der eigentlich für Bocholt bestellt war. Bitte nachsenden.' },
+  { voice: 'kassandra', text: 'Das ist der Regen, der eigentlich für Bocholt bestellt war. Bitte nachsenden.', when: 'nichtbocholt' },
   { voice: 'william', text: 'Regen! Wahnsinnig guter Content! Das hat Adam selbst gesagt!' },
   { voice: 'kevin', text: 'Oh, meine Socke ist nass! Komisch, wieso das denn? Ich schaue doch nur zu!' },
   { voice: 'weronika', text: 'Bei Regen wischte Adam mal die Kamera ab. Er sagte: Ich putze jetzt euren Monitor.' },
@@ -2038,7 +2038,7 @@ export const DURCHSAGEN_REGEN = [
  * XRwjv__9TuI 1:17:54 Schneeballschlacht gegen die eigene Kamera, „voll daneben“.
  */
 export const DURCHSAGEN_SCHNEE = [
-  { voice: 'kassandra', text: 'Eine wichtige Durchsage: In Münster schneit es. Hier übrigens auch.' },
+  { voice: 'kassandra', text: 'Eine wichtige Durchsage: In Münster schneit es. Hier übrigens auch.', when: 'nichtmuenster' },
   { voice: 'kassandra', text: 'Schnee auf der Scheibe. Der automatische Wischer befindet sich weiterhin in der Beta-Phase.' },
   { voice: 'weronika', text: 'Mini Adam, denk dran, was Adam in Torfhaus gesagt hat: Kein gelber Schnee!' },
   { voice: 'karla', text: 'Hat jemand Salz dabei? In Seattle hat Adam damit einen Parkplatz gestreut.' },
@@ -2086,7 +2086,7 @@ export const BOARD = {
   // beim Funkloch der Reihe nach (Game.funklochN): Leipzig 2018 und die 15 SIM-Karten eines Streams 2026, der Titel
   // seiner Biografie aus dem Podcast, und einer, der wirklich alle Frequenzen löschen lassen wollte (data-lafamila.js)
   funkloch: ['Verbindung schwach. Mobilfunk wird neu gebündelt.', 'Verbindung schwach. Alle fünfzehn SIM-Karten werden neu gebündelt.',
-    'Funkloch. Dreizehn SIM-Karten waren nicht genug.', 'Funkloch. In Gifhorn wollte ein Hausmeister alle Frequenzen löschen. Hier war er nicht.'],
+    'Funkloch. Dreizehn SIM-Karten waren nicht genug.', '[nichtgifhorn] Funkloch. In Gifhorn wollte ein Hausmeister alle Frequenzen löschen. Hier war er nicht.'],
   reverse: 'Rückwärtsgang eingelegt.',
   reverseEnd: 'Weiter zurück geht es hier nicht. Bitte wieder vorwärtsfahren.',
 };

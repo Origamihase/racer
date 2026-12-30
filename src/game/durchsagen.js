@@ -71,7 +71,7 @@ const keysOf = (d) => (d.when ? d.when.split(' ') : []);
  * Stichwort hatten, kamen beide in 27 von 28 mitgelesenen Streams, eine ohne Stichwort höchstens in zehn. trocken und
  * faehrt ebenso: „Das Wetter: heiter bis Alter“ nicht bei Regen, „Hier fährt der Erfinder von IRL“ nicht im Stand)
  */
-const NUR_OHNE = new Set(['nichtsiegen', 'neuling', 'trocken', 'faehrt']);
+const NUR_OHNE = new Set(['nichtsiegen', 'nichtbocholt', 'nichtbraunschweig', 'nichtmuenster', 'nichtsanfrancisco', 'neuling', 'trocken', 'faehrt']);
 /** Handelt die Durchsage von der Lage: Autobahn, Ort, Regen, Akku, Laune, Ziel … (ein Stichwort außer NUR_OHNE)? */
 export const zurLage = (d) => keysOf(d).some((k) => !NUR_OHNE.has(k));
 
