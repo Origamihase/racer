@@ -63,6 +63,8 @@ import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
 import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
+import { lindenplatzOffenburg } from './ortsbild-offenburg.js';
+import { rathausVilnius } from './ortsbild-vilnius.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
 import { marktHilpoltstein } from './ortsbild-hilpoltstein.js';
 import { marktStaufen } from './ortsbild-staufen.js';
@@ -398,7 +400,8 @@ export function ortsbilder() {
   platz('Nürnberg', 'Frauenkirche mit dem Männleinlaufen', frauenkircheNuernberg);
   platz('Nürburg', 'Tribüne und Zielgerade am Ring', tribuene, buero(10, 18, rot));
   platz('Offenbach am Main', 'Arkaden des Isenburger Schlosses', spitz(5, 21, ziegel), lauben(21, 15, ziegel, schiefer), spitz(5, 21, ziegel));
-  platz('Offenburg', 'Barockrathaus der Ortenau', palais(19, 13, lachs, rot), land(12, 11, sand));
+  platz('Offenburg', 'Grünes Eckhaus und Kaufhaus am Lindenplatz', lindenplatzOffenburg);
+  dahinter('Offenburg', 'Barockrathaus der Ortenau', palais(19, 13, lachs, rot), land(12, 11, sand));
   platz('Orlando', 'Riesenrad über den Palmen', palme(16), rad('riesenrad', 12, weiss), palme(13));
   platz('Osaka', 'Burg mit gestaffelten grünen Dächern', burgOsaka);
   platz('Osijek', 'Doppeltürme in der Tvrđa', zwiebel(6, 24, gelb, schiefer), palais(14, 12, gelb, ton), zwiebel(6, 24, gelb, schiefer));
@@ -504,7 +507,8 @@ export function ortsbilder() {
   platz('Veitsbronn', 'St. Veit im Zenngrund', kirche(12, 10, sand, rot), spitz(6, 22, sand, rot), baum('obst', 11));
   platz('Verwaltungsgemeinschaft Bad Mergentheim', 'Das Alte Rathaus mit seinem Staffelgiebel und die Fachwerkhäuser am Marktplatz', marktMergentheim);
   dahinter('Verwaltungsgemeinschaft Bad Mergentheim', 'Das Münster St. Johannes mit seinem gelben Turm', muensterMergentheim);
-  platz('Vilnius', 'Tor der Morgenröte', lauben(9, 11, sand), boegen(1, 12, 7, stein, palais(12, 9, hellblau, schiefer)), land(10, 12, weiss));
+  platz('Vilnius', 'Rathaus mit sechs weißen Säulen', rathausVilnius);
+  dahinter('Vilnius', 'Tor der Morgenröte', lauben(9, 11, sand), boegen(1, 12, 7, stein, palais(12, 9, hellblau, schiefer)), land(10, 12, weiss));
   platz('Vohenstrauß', 'Schloss Friedrichsburg', rund(6, 22, sand, rot), giebel(14, 15, sand), rund(6, 22, sand, rot));
   platz('Volente (Texas)', 'Holzhäuser am Lake Travis', giebel(11, 7, PAL.wood, grau), segel(16, gelb), tanne(13));
   platz('Volkmarsen', 'Bergfried der Kugelsburg', linde(14), bruchstein(zinnen(9, 24, stein)), bruchstein(turm('wehr', 12, 12, grau)));
