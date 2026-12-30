@@ -115,13 +115,13 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
   // Alte, dunkle Quader zwischen den hellen neuen: einzelne Steine im Verband, verstreut über das Wandfeld um die Mitte x. Das Fenster
   // von fy bis fo bleibt mit seinem Gewände frei.
   const alteSteine = (x, y0, y1, fy, fo) => {
-    const [lang, hoch] = [1.42, 0.72];
+    const [lang, hoch] = [7 / 6, 0.66];
     for (let r = 0; y0 + (r + 1) * hoch < y1; r++) for (let k = -3; k <= 2; k++) {
       const wurf = rnd();
       const u = (k + (r % 2 ? 0.5 : 0)) * lang;
       const y = y0 + r * hoch;
-      if (wurf > 0.2 || u < -3.5 || u + lang > 3.5 || (y + hoch > fy - 0.4 && y < fo + 0.9 && u + lang > -2.2 && u < 2.2)) continue;
-      G.rect(x + u + lang / 2, y, 0.03, lang - 0.06, hoch - 0.06, wurf < 0.08 ? D.dark : D.mid);
+      if (wurf > 0.24 || u < -3.51 || u + lang > 3.51 || (y + hoch > fy - 0.4 && y < fo + 0.9 && u + lang > -2.2 && u < 2.2)) continue;
+      G.rect(x + u + lang / 2, y, 0.03, lang - 0.06, hoch - 0.06, wurf < 0.1 ? D.dark : D.mid);
     }
   };
   const H0 = 27; // Hauptgesims

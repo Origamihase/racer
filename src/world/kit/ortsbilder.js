@@ -535,7 +535,7 @@ export function ortsbilder() {
   platz('São Vicente', 'Bunte Kolonialfassaden am Hafen von Mindelo', lauben(11, 9, hellblau), palme(13), land(10, 9, gelb), segel(14, rot));
   platz('Teplice', 'Kaiserbad am Kurgarten', kaiserbadTeplice);
   dahinter('Teplice', 'Weiße Kolonnaden und Schlosskirche', zwiebel(7, 24, weiss, schiefer), boegen(5, 24, 7, weiss, land(23, 8, gelb, grau)));
-  platz('The Colony', 'Riesenrad am Brunnen', giebel(13, 7, ziegel, holz), rad('riesenrad', 11, weiss));
+  platz('The Colony', 'Riesenrad im Einkaufsviertel', giebel(13, 7, ziegel, holz), rad('riesenrad', 11, weiss));
   platz('Thun', 'Schloss mit vier Ecktürmen', rund(6, 25, weiss, rot), giebel(15, 18, weiss, holz), rund(6, 25, weiss, rot));
   platz('Timmendorfer Strand', 'Strandpromenade und Seebrücke', hotel(19, 16), boegen(3, 15, 5, weiss, giebel(9, 6, weiss, grau)));
   platz('Titisee-Neustadt', 'Schwarzwaldhof mit großer Uhr', tanne(17), uhr(11, 19, holz, holz), alm(14, 9, sand));
