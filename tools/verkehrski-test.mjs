@@ -1514,6 +1514,50 @@ function teil4() {
     ok(g.lupft > -0.05, `Rücksicht auf den Blinkenden, Gegenprobe (sieht den Blinker nicht): nahm trotzdem Gas weg (${f1(g.lupft, 2)} m/s²)`);
   }
 
+  // Spurwechsel im Regen (#541). Das Wunschtempo so wählen, dass die beiden Wagen auch
+  // bei Nässe mit demselben Tempo ankommen. Früher rechnete nur der Fahrer selbst mit
+  // dem Regenabstand, die Freigabe und der Schulterblick rechneten durchweg trocken.
+  for (const rain of [0, 1]) {
+    const env = { difficulty: 0, leftOpen: true, rain };
+    const optionen = (kmh) => ({ bleibt: true, wunsch: kmh / (1 - FAHRER.nass.tempo * rain) });
+    // 71,5 m frei, 105 gegen 50 km/h. Hinter dem anderen Wagen müsste der Schnellere
+    // trocken mit 3,965 m/s² bremsen, bei Regen mit 4,178. Die Grenze ist FAHRER.sicher.
+    for (const hinten of [false, true]) {
+      const B = buehne({ env });
+      const schnell = B.auto(0, hinten ? 2 : 3, 105, optionen(105));
+      const langsam = B.auto(85, hinten ? 3 : 2, 50, optionen(50));
+      B.spiele(DT);
+      langsam.s = schnell.s + 71.5 + (schnell.len + langsam.len) / 2;
+      const wechsler = hinten ? langsam : schnell;
+      const passt = B.tr.passt(B.tr.hin, wechsler, 2, 'normal');
+      // Was würde der Fahrer bei genau dieser Lücke auf der Zielspur tun?
+      wechsler.lane = 2;
+      wechsler.x = LANE(2);
+      const a = B.tr.laengs(B.tr.hin, schnell, DT);
+      const wert = `71,5 m frei nach ${hinten ? 'hinten' : 'vorn'}, Regen ${rain}, Wechsel ${passt}, Bremsung ${f1(-a, 3)} m/s²`;
+      zeige(wert);
+      ok(schnell.vor === langsam && passt === !rain && passt === (a >= -FAHRER.sicher), wert);
+    }
+    // Nur das Blinken vorgeben, die Freigabe nach 1,2 s entscheidet der Schulterblick.
+    // 62,25 m von Mitte zu Mitte lassen dann 41,556 m frei. Im Regen wären 5,349 m/s²
+    // nötig statt der erlaubten 5,333. Mit 25 cm mehr oder trocken darf er hinüber.
+    for (const abstand of [62.25, 62.5]) {
+      const B = buehne({ env });
+      const schnell = B.auto(-abstand, 2, 140, optionen(140));
+      const langsam = B.auto(0, 3, 90, optionen(90));
+      B.wechsle(langsam, 2, { blinken: 1.2, dauer: 3 });
+      let quer = 0;
+      let bremsung = 0;
+      B.spiele(5, () => {
+        quer = Math.max(quer, Math.abs(langsam.x - LANE(3)));
+        bremsung = Math.max(bremsung, -schnell.acc);
+      });
+      const wert = `Schulterblick bei ${abstand} m, Regen ${rain}, ${f1(quer, 2)} m zur Seite, Bremsung ${f1(bremsung, 3)} m/s²`;
+      zeige(wert);
+      ok(rain && abstand === 62.25 ? quer < 0.1 && bremsung < FAHRER.sicher : langsam.lane === 2, wert);
+    }
+  }
+
   // Schulterblick: Einer blinkt 1,5 s nach links, während dort ein Schneller (170 gegen 90) von hinten kommt. Vor dem
   // Hinüberziehen schaut er noch einmal – und bleibt. Gegenprobe: ohne den Blick zieht er an (anderthalb Meter weit,
   // dann sieht er ihn neben sich und zieht zurück), und der Schnelle muss stärker bremsen, als ein Wechsel einem
@@ -1665,6 +1709,64 @@ function teil4() {
     zeige(`vor der Baustelle: Wechsel beginnt ${f1(frueh, 0)} m davor (spät: ${f1(spaet, 0)} m)`);
     // (120 m früher, mit einem Sechstel Spielraum)
     ok(frueh >= spaet + 100 && spaet > 0, `Früh einordnen: Der Wechsel beginnt ${f1(frueh, 0)} m vor der Baustelle, im letzten Augenblick wären es ${f1(spaet, 0)} m`);
+  }
+
+  // Die alte KI kannte für Mini Adam noch kein tr.P. Auch dann muss der Vergleich im
+  // Verkehrslabor laufen. Nur der Warnblinker zählt, nicht der Richtungsblinker.
+  {
+    const P = new Fahrer({ kmh: 0 });
+    const labor = new Beobachter();
+    for (const [welt, an] of [[{}, false], [{ P: { blink: 2 } }, true], [{ P: { blink: 1 } }, false]]) {
+      labor.bild({ cars: [], oncoming: [], ...welt }, P, DT, DT, []);
+      ok(labor.adam.warnte === an, `Labor mit Spielersignal ${welt.P?.blink}: Warnung ${labor.adam.warnte}`);
+    }
+  }
+
+  // Schon beim Füllen der ersten Autobahn müssen dieselben Bedingungen wie beim Fahren
+  // gelten. Früher würfelte das Labor die ersten Fahrer immer auf Stufe 0 mit Trockenabstand.
+  class Startprobe extends LaborVerkehr {
+    populate(...args) {
+      this.start = { nass: this.nass, abstand: this.Tn, stufe: this.difficulty };
+      super.populate(...args);
+    }
+  }
+  for (const [regen, schwierig] of [[0, 1], [1, 0], [0.5, 0.5]]) {
+    const { verkehr: tr } = lauf({ keim: 17, regen, schwierig, minuten: DT / 60, Verkehr: Startprobe });
+    const lage = `Laborstart bei Regen ${regen}, Stufe ${schwierig}`;
+    ok(tr.start.stufe === schwierig, `${lage}: Fahrer mit Stufe ${tr.start.stufe} gewürfelt`);
+    ok(tr.start.nass === regen && tr.start.abstand === tr.Tn, `${lage}: Abstandsfaktor ${tr.start.abstand} statt ${tr.Tn}`);
+  }
+
+  // Noch vor dem ersten Fahrbild muss das Ende für beide Fahrtrichtungen gelten.
+  // Auf der eigenen Seite bleiben die letzten 650 m vor der Ausfahrt zum Einordnen frei.
+  for (const ende of [500, 1000, 1500]) {
+    const { verkehr: tr } = lauf({ keim: 1, ende, minuten: 0 });
+    const lage = `Laborstart mit Ausfahrt nach ${ende} m`;
+    ok(tr.cars.every(c => c.s <= ende - 650), `${lage}: Wagen im Einordnungsbereich`);
+    ok(tr.oncoming.every(c => c.s <= tr.end.s1 - 30), `${lage}: Gegenverkehr jenseits der Einsetzgrenze`);
+    // Bei 1500 m ist der erste Wurf auf beiden Seiten sicher im erlaubten Bereich.
+    if (ende === 1500) ok(tr.cars.length > 0 && tr.oncoming.length > 0, `${lage}: eine Fahrtrichtung blieb leer`);
+  }
+
+  // Einsetzen im Regen (#541). Zwei Wagen von je 5 m mit 45 m freier Lücke. Bei 25 m/s
+  // braucht der Hintere trocken 2 + 25 × 1,6 = 42 m, bei vollem Regen 52 m. Vor der Korrektur
+  // begann er in beiden Fällen mit 25,1674 m/s und holte auch bei zu wenig Platz weiter auf.
+  for (const dir of [1, -1]) {
+    const tempo = (rain) => {
+      const B = buehne({ env: { difficulty: 0, leftOpen: true, rain } });
+      const vorn = (dir === 1 ? B.auto : B.gegen)(0, 1, 90, { wunsch: 90 / (1 - FAHRER.nass.tempo * rain), bleibt: true });
+      B.spiele(DT); // Das Wetter kommt aus dem ersten Bild der Fahrt.
+      vorn.len = 5;
+      const R = dir === 1 ? B.tr.hin : B.tr.gegen;
+      return B.tr.einsetzTempo(R, pkwFahrer({ T: 1.6, s0: 2, b: 2 }), 5, 1, vorn.s - dir * 50, 35);
+    };
+    const trocken = tempo(0);
+    const leicht = tempo(0.1);
+    const nass = tempo(1);
+    const werte = `Einsetztempo ${dir === 1 ? 'hin' : 'zurück'} in m/s, trocken ${f1(trocken, 4)}, leichter Regen ${f1(leicht, 4)}, voller Regen ${f1(nass, 4)}`;
+    zeige(werte);
+    // Bei leichtem Regen bleiben 2 m statt 3 m zum sanften Bremsen mit 70 % von b.
+    ok(Math.abs(trocken - Math.sqrt(625 + 2 * 0.7 * 2 * 3)) < 1e-6 && Math.abs(leicht - Math.sqrt(625 + 2 * 0.7 * 2 * 2)) < 1e-6 && nass === 25, werte);
   }
 
   // Nachschub in der Baustelle: Wer neu hinzukommt, beginnt in der Gasse höchstens so schnell, wie dort gefahren wird
