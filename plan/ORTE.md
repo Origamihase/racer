@@ -430,6 +430,7 @@ Beim Bau lag nur das Foto aus Bispingen vor. Die anderen Modelle folgen den Besc
 | Stavanger | Sverd i fjell | drei Bronzeschwerter im Fels, 10 m, das größte für Harald Schönhaar, 1983 ([Sverd i fjell](https://en.wikipedia.org/wiki/Sverd_i_fjell)) | [Foto](https://commons.wikimedia.org/wiki/File:Sverd_i_fjell.jpg) | 10 bis 14 m, braun bis goldbraun, jeder Griff anders |
 | Vatikanstadt | Kolonnaden am Petersplatz | von Gian Lorenzo Bernini, 1656 bis 1667, 284 Säulen toskanischer Ordnung in vier Reihen, 15 m hoch, darauf 140 Heilige von je 3,2 m, nördlich der Brunnen von Carlo Maderno ([Petersplatz](https://de.wikipedia.org/wiki/Petersplatz)) | [Brunnen und Kolonnaden](https://commons.wikimedia.org/wiki/File:0_Palazzo_Apostolico_-_Piazza_San_Pietro_(1).JPG) | 20 m mit dem Palast dahinter, 19 Säulen in der vorderen Reihe |
 | Wuppertal | Rathaus Elberfeld | ab 1895 von Reinhardt & Süßenguth, eingeweiht am 24. Oktober 1900 am selben Tag wie die Schwebebahn, Turm gut 79 m, Flächen aus Londorfer Basaltlava, Schmuck aus Sandstein, Haube aus Kupferblech ([Rathaus Elberfeld](https://de.wikipedia.org/wiki/Rathaus_Elberfeld)), davor der [Jubiläumsbrunnen](https://de.wikipedia.org/wiki/Jubil%C3%A4umsbrunnen_(Wuppertal)) | [Front](https://commons.wikimedia.org/wiki/File:Wuppertal,_Neumarkt,_Rathaus_Elberfeld,_Bild_4.jpg) | 42 m, etwa halb so groß |
+| Wuppertal | Schwebebahn | Landstrecke in Vohwinkel, 2,7 km auf 99 Bögen über der Straße, alle 11,4 m einer, Beine 6,86 m hoch, Schiene 8 m über Land, Wagenboden 5,30 m über der Fahrbahn ([Wuppertaler Schwebebahn](https://de.wikipedia.org/wiki/Wuppertaler_Schwebebahn)), Wagen der Generation 15: 24,06 m lang, 2,2 m breit, drei Teile, im Dienst seit dem 18. Dezember 2016 ([GTW Generation 15](https://en.wikipedia.org/wiki/GTW_Generation_15)) | [Wagen 19 über der Kaiserstraße](https://commons.wikimedia.org/wiki/File:Wagen_19,_1,_Vohwinkel,_Wuppertal.jpg), [Bögen und Fahrbahn](https://commons.wikimedia.org/wiki/File:Wuppertal-Vohwinkel-Schwebebahn-Kaiserstr.jpg) | Maßstab 1:1, sieben Bögen gleich hinter dem Platz |
 | Wüstenrot | Burg Maienfels | Burg auf einem Bergvorsprung, Ringmauer mit Abwurferker über der Pforte zur Kirche, Eckturm mit Fachwerkaufsatz, in dem lange die Glocken der Kirche hingen ([Burg Maienfels](https://de.wikipedia.org/wiki/Burg_Maienfels)) | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Maienfels_gesamt_20060916.jpg) | 18 m, links Flügel und Fachwerkhaus, rechts der kleine Turm mit schwarzen Kreuzen |
 | Zgorzelec | Dom Kultury | früher Oberlausitzer Gedenkhalle, 42 m, Kuppel mit Kaiserkrone ([MDK Zgorzelec](https://www.mdk.zgorzelec.eu/historia/budowa-i-architektura/)), vergoldet ([Görlitz-Tourismus](https://goerlitz-tourismus.de/2024/03/29/dom-kultury-zgorzelec/)), vier ionische Säulen und eine Viktoria aus Bronze ([Potestas](https://www.e-revistes.uji.es/index.php/potestas/article/download/4348/3885/18313)) | [Foto](https://commons.wikimedia.org/wiki/File:Miejski_Dom_Kultury,_Zgorzelec.jpg) | 24 m, vierseitige grüne Kuppel mit dunklen Glasfeldern zwischen den Rippen |
 | Zürich | Fraumünster | Kirche am Münsterhof, zwei Türme von 1150 und 1250, der südliche 1728 abgerissen, der nördliche 1732 erhöht ([Fraumünster](https://de.wikipedia.org/wiki/Fraum%C3%BCnster)) | [Münsterhof mit Brunnen](https://commons.wikimedia.org/wiki/File:Fraum%C3%BCnster_-_M%C3%BCnsterhof_Brunnen_20160620_181012.jpg) | 40 m, am Turm steht wie in echt 1732 |
@@ -489,6 +490,19 @@ Auch hier steht das Bauwerk in echt genau hinter dem Brunnen, den das Spiel scho
 | Wuppertal: abgeschrägte Ecke mit Steinbild, Gauben und Giebel zur Seite | [von rechts](https://commons.wikimedia.org/wiki/File:Wuppertal_Rathaus_Elberfeld_gesamtfront.jpg) | der lange Seitenflügel ist auf vier Achsen gekürzt |
 | Jerewan: offene Halle mit elf Bögen, der mittlere mehrfach gestuft, Bündel schmaler Säulen, achteckige Fenster, geknicktes Gesims mit Zahnschnitt | [Front mit Fontänen](https://commons.wikimedia.org/wiki/File:National_Gallery_of_Armenia_and_History_Museum_of_Armenia_-_Yerevan.jpg) | die Rankenmuster fehlen, Plakate und Antennen auch |
 | Jerewan: Saalbau mit abgeschrägten Ecken, Nischen und zwei Reihen Fenster, Seiten mit Bogenfenstern über Rechteckfenstern | [von der Ecke](https://commons.wikimedia.org/wiki/File:Building_of_National_Gallery_of_Armenia_and_History_Museum_of_Armenia_03.jpg), [Seitenflügel](https://commons.wikimedia.org/wiki/File:Building_of_National_Gallery_of_Armenia_and_History_Museum_of_Armenia_10.jpg) | die niedrigen Seitenflügel fehlen |
+
+### Wuppertal · Schwebebahn
+
+Bis zum 30.12.2026 stand sie als Brücke hinter den Häusern, vom Wagen aus sah man sie durch eine Lücke. Wie in Vohwinkel hängt sie jetzt über der Straße, die Mini Adam fährt.
+
+| Teil | Foto | Im Spiel vereinfacht |
+| --- | --- | --- |
+| Grüne Bögen, Beine unten schmal und oben breit, helle Kanten, Rippen, braunes Blech über der Bahn, Nummer am Bein | [Wagen 19](https://commons.wikimedia.org/wiki/File:Wagen_19,_1,_Vohwinkel,_Wuppertal.jpg) | sieben von 99 Bögen, je Bogen 18 Felder |
+| Runde steinerne Tröge um die Füße | dasselbe Foto | kleiner, mit etwas Grün |
+| Dunkle Fahrbahn mit offener Mitte, darüber der grüne Träger | [Kaiserstraße](https://commons.wikimedia.org/wiki/File:Wuppertal-Vohwinkel-Schwebebahn-Kaiserstr.jpg) | gerade Bleche, ein Träger mit einfachen Streben |
+| Hellblauer Wagen, schwarze Scheibe, orange Anzeige, Schild mit Nummer, weißes Lichtband, zwei Faltenbälge | [Wagen 19](https://commons.wikimedia.org/wiki/File:Wagen_19,_1,_Vohwinkel,_Wuppertal.jpg) | die Anzeige zeigt Lichtpunkte statt eines Ziels, keine Werbung |
+
+Der Wagen kommt dem Tesla links entgegen, auch die Schwebebahn fährt rechts. Angestrahlt wird sie nachts nicht, es leuchten Fenster, Anzeige und Lichtband.
 
 ### Freiburg, Darmstadt und Bad Hersfeld
 
@@ -2174,6 +2188,21 @@ nach Fotos geschätzt.
 Die Häuser davor sind erfunden, nach dem Bild der Ufer auf Fotos (Wikimedia Commons, nur angesehen): der Frankfurter Mainkai mit
 hellen Putzhäusern unter Schiefer und rotem Sandstein, der Kölner Rheingarten mit bunten Giebelhäusern, der Hamburger Hafenrand
 mit Speichern aus Backstein und Kontorhäusern.
+
+## Wasser am Platz
+
+Bei der Durchsicht aller Orte am 30.12.2026 fiel auf, dass vier Orte am Wasser davon nichts zeigten. Seitdem öffnet sich dort die linke Seite des Brunnenplatzes (`kit/platzufer.js`), wie schon in Rostock oder Binz. Die Spielorte sind verdichtet: In Friedrichstadt liegt der Graben wirklich am Markt, bei den anderen drei Orten ist der Abstand zwischen Brunnen und Wasser nicht geprüft.
+
+| Ort | Teil | Foto | Im Spiel vereinfacht |
+| --- | --- | --- | --- |
+| Friedrichstadt | Mittelburggraben: Rasen bis an die Holzkante, Linden, eine Weide über dem Wasser, kleine Motorboote | [am Markt](https://commons.wikimedia.org/wiki/File:Mittelburggraben_Friedrichstadt_Markt_2022.jpg), [mit Weide](https://commons.wikimedia.org/wiki/File:2017-04-20_Friedrichstadt_Mittelburggraben.jpg) | der Rasen nur am anderen Ufer, diesseits der Kai |
+| Friedrichstadt | Steinbrücke mit einem Bogen und Eisengeländer | [Foto](https://commons.wikimedia.org/wiki/File:Friedrichstadt_-_Mittelburggraben.jpg) | glatte Steinwand |
+| Friedrichstadt | Giebelhäuser gegenüber | [Weiße Treppengiebel an der Gracht](https://commons.wikimedia.org/wiki/File:Friedrichstadt-_holländische_Häuser_mit_Gracht_(Mittelburggraben)_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._069469.jpg) | sechs Häuser in der Art des Ortes, keins davon ist einem bestimmten nachgebaut |
+| Friedrichshafen | Moleturm mit offenen Treppen und weiter Plattform auf der dunklen Mole, weiße Fähre, Schweizer Ufer, dahinter das Gebirge | [Turm und Berge](https://commons.wikimedia.org/wiki/File:Friedrichshafen,_Hafenturm_--_2026_--_2400.jpg), [mit Fähre](https://commons.wikimedia.org/wiki/File:Friedrichshafen,_Hafenturm_--_2026_--_2411.jpg) | acht Geschosse, die Berge blass und ohne einzelne Gipfel |
+| Eckernförde | Holzbrücke auf Pfählen, in der Mitte höher, daneben ein weißes Häuschen auf einem Pfahl | [Foto](https://commons.wikimedia.org/wiki/File:Eckernförde_Holzbrücke.jpg), [im Winter](https://commons.wikimedia.org/wiki/File:Eckernfoerde-Hafen-Holzbruecke-Winter-2006.JPG) | gerade Bretter, einfache Böcke |
+| Eckernförde | rote Werfthalle mit flachem Giebel, hohem Tor und Terrasse über dem Wasser, Häuser mit orangen Ziegeln | [Halle](https://commons.wikimedia.org/wiki/File:Eckernförde_-_Vogelsang_-_Siefried-Werft_(Schiffbrücke)_01_ies.jpg), [mit Brücke](https://commons.wikimedia.org/wiki/File:Eckernförde_-_Vogelsang_-_Hafenbrücke_+_Siegfried-Werft_(Schiffbrücke)_01_ies.jpg) | das Schild bleibt leer |
+| Eckernförde | Bojen mit orangen Fähnchen am Kai | [Foto](https://commons.wikimedia.org/wiki/File:2019-04-22_Eckernförde_Hafen_02.jpg) | neun Stück |
+| Büsum | Museumshafen: Blick durch das Becken aufs Meer, links weiße Häuser mit Markisen, rechts brauner Klinker mit Glas, Pfähle mit weißen Köpfen, schwarze Laternen | [Überblick](https://commons.wikimedia.org/wiki/File:Büsum_Museumshafen_Überblick.jpg), [abends](https://commons.wikimedia.org/wiki/File:Büsum_Museumshafen_abends.jpg), [Leuchtturmblick](https://commons.wikimedia.org/wiki/File:Büsum_Museumshafen_Leuchtturmblick.jpg) | vier Häuser links, der Leuchtturm steht wie bisher am Ortsrand |
 
 ## Bildvorlagen
 

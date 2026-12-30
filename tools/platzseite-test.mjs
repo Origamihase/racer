@@ -13,6 +13,7 @@ const { marktOf } = await import('../src/data-weihnachtsmarkt.js');
 const orte = [
   'Hamburg', 'Rostock', 'Konstanz', 'Kreuzlingen', 'Genf', 'Bergen', 'Stavanger',
   'Göteborg', 'Oslo', 'Helsinki', 'Hirtshals', 'Hellesylt', 'Binz', 'Hannover',
+  'Friedrichstadt', 'Friedrichshafen', 'Eckernförde', 'Büsum',
 ];
 // Der neue Strand reicht 370 m nach links. Im noch nicht gewählten Zweig läge er
 // quer über der Autobahn, auch wenn dort kein Loch für einen Fluss nötig ist.
@@ -119,6 +120,15 @@ for (const name of orte) {
         assert.ok(normal.getY(i) > 0.99 && Math.abs(see.geometry.attributes.uv.getY(i)) <= aUfer.getX(i) + 1e-4, wo);
         assert.ok(position.getZ(i) + see.position.z < -2 && (position.getZ(i) < -38 || Math.abs(position.getX(i)) < v.halb), wo);
       }
+    }
+    // In Binz stehen am Strand nur im Sommer Sonnenschirme, höher als alles andere auf dem Sand. Am 30.12.2026 standen sie im Schnee.
+    if (name === 'Binz') {
+      const hoch = bild.children.filter((m) => m !== see).reduce((n, m) => {
+        const p = m.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) if (p.getY(i) > 2.3 && p.getY(i) < 3.3 && p.getZ(i) + m.position.z < -8 && p.getZ(i) + m.position.z > -12.3 && Math.abs(p.getX(i) + m.position.x) < 20) n++;
+        return n;
+      }, 0);
+      assert.ok(winter ? hoch === 0 : hoch > 60, wo + ': ' + hoch + ' Ecken von Sonnenschirmen');
     }
     let dreiecke = 0;
     let frei = 0;
