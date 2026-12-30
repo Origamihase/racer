@@ -1133,6 +1133,19 @@ function folgenMitschreiben(game, log, seed, episodes) {
       `„${line}“ zitiert eine Zuschauerzahl von damals ohne ihr Jahr, das Glotzometer zeigt eine andere`);
   }
   ok(gezaehlt >= 15, `Nur ${gezaehlt} Zitate mit einer Zuschauerzahl – sucht der Prüfstand noch?`);
+  // … und „schon wieder“ heißt es erst beim zweiten Mal: mit einem Stichwort, das ein Vorher kennt, mit einem Jahr, oder der
+  // Anlass selbst wiederholt sich (eine Serie knapper Manöver, das zuckende Wischblatt, das Netz nach dem Funkloch).
+  // (Code-Audit 11 R81-A23, 30.12.2026: „Steht schon wieder“ kam beim ersten Halt, „Schon wieder wenden“ bei der ersten Wende)
+  const VORHER = ['umgestellt', 'wieder', 'ziele', 'mehrabos', 'polizeiwieder', 'polizei3'];
+  const WIEDERHOLT = ['nearMissSerie', 'wiper', 'funklochBack'];
+  let nochmal = 0;
+  for (const [name, list] of Object.entries(CHAT)) {
+    for (const line of Array.isArray(list) ? list.filter((l) => /\bschon wieder\b/i.test(eigen(l))) : []) {
+      nochmal++;
+      ok(WIEDERHOLT.includes(name) || /\b20\d\d\b/.test(eigen(line)) || tags(line).some((k) => VORHER.includes(k)), `${name}: „${line}“ kann auch beim ersten Mal kommen`);
+    }
+  }
+  ok(nochmal >= 10, `Nur ${nochmal} Zeilen mit „schon wieder“ – sucht der Prüfstand noch?`);
   // … und misst eine Zeile heute an einer Zahl von damals, trägt sie das Stichwort mit genau dieser Zahl. (R74-A1: „Ostern
   // 2024 haben über 7000 zugeguckt. Da geht noch was“ konnte auch bei 30.000 Zuschauern kommen, „sind es wieder nur 3.000“
   // kam bei 2.486)

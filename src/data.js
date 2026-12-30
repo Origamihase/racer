@@ -141,7 +141,7 @@ export const RADIO_LINES = {
     'Hands-only hero, make it last 💪', 'Nichts machen ist schlimmer als falsch machen ❤', 'Unveröffentlicht? Und wir hören es im Tesla 😱'],
   pushdontblushEnde: ['Nochmal! 🫀🔁', 'You’re the reason she can survive ❤', '30 Mal drücken, dann zweimal beatmen. Gemerkt! 🫀',
     'Hände in die Brustmitte, 5 bis 6 cm tief 👐'],
-  aus: ['Radio aus, jetzt liest das Sprachstudio wieder vor 🎧', 'Ruhe im Wagen', 'Schade, war gerade ein gutes Lied', 'Okay, jetzt hören wir den Chat'],
+  aus: ['Radio aus, jetzt hören wir das Sprachstudio in Ruhe 🎧', 'Ruhe im Wagen', 'Schade, war gerade ein gutes Lied', 'Okay, jetzt hören wir den Chat'],
 };
 
 // Das Sprachstudio sagt Bananensaft Boost an (der Eigentümer, 07.12.2026: „Die Idee ist geil“, „Würde auch für das

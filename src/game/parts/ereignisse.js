@@ -420,6 +420,9 @@ export const FACTS = {
   nichtsanfrancisco: woanders('San Francisco'),
   polen: (g) => imLand(g, 'PL'),
   frankreich: (g) => imLand(g, 'FR'),
+  // (deutschland: Der Wagen ist gerade dort, egal wohin er fährt. Code-Audit 11 R81-A23, 30.12.2026: „Das ist normal in
+  // Deutschland“ schrieb der Chat auch, wenn der Wagen in Italien stand)
+  deutschland: (g) => g.world.trip?.()?.country === 'DE',
   // europa: der Wagen fährt in Europa. (Über vier Wohnmobile schrieb der Chat auch in Japan und Südafrika „Die fahren
   // bestimmt alle an die Nordsee“, Code-Audit 11 R70-A5, 23.12.2026)
   europa: (g) => !UEBERSEE.has(g.world.trip?.()?.country),
