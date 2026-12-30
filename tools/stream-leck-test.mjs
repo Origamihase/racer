@@ -334,6 +334,22 @@ function vergleicheNeustart(weg, zFrisch, logFrisch, zFrischDanach) {
 }
 console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
 
+// Die Startszene liest den Pegel noch vor dem ersten Fahrbild. Bei einem direkten Neustart
+// aus der Pause oder dem Abspann gibt es kein startTitle, das das Martinshorn abstellt.
+for (const weg of ['Pause', 'Abspann', 'Titel']) {
+  const h = makeGame();
+  beginne(h);
+  const g = h.game;
+  g.policeCar = { s: g.player.s - 40 };
+  g.traffic.cars = [g.policeCar];
+  fahre(h, 1 / 30);
+  ok(g.sirenLevel > 0.5, weg + ': Streifenwagen vor dem Neustart nicht zu hören');
+  if (weg !== 'Pause') g.end('quit');
+  if (weg === 'Titel') g.startTitle();
+  beginne(h);
+  ok(!g.policeCar && g.sirenLevel === 0, weg + ': Martinshorn in der Startszene der nächsten Fahrt');
+}
+
 // --- 4. Das Autoradio nach dem Ende ----------------------------------------------------------------------------------
 {
   const vorher = fails;
@@ -550,7 +566,6 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
  * Felder einer Klasse, die je Stream neu gebaut wird.
  */
 const RESET_FREI = [
-  ['Game.sirenLevel', 'Lautstärke des Martinshorns: update setzt sie am Anfang jedes Bilds (0, dann die Polizei), startTitle auf 0'],
   ['Game.device', 'das Eingabegerät des Spielers (Tastatur, Touch, Gamepad) gehört zur Sitzung, nicht zum Stream: genannt wird die Taste des zuletzt bedienten'],
   ['WorldNavi.list', 'Zwischenspeicher der Gebotsziele: WorldNavi.reset leert listKey, candidates() rechnet die Liste vor dem ersten Lesen neu (wie in BLEIBT)'],
   ['Player.mayR', 'Player.update schreibt es am Anfang jedes Bilds aus env.reverse, bevor reverseStep es liest (wie in BLEIBT)'],

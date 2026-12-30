@@ -562,6 +562,7 @@ export class Game {
     this.funklochDanach = null; // was kommt, wenn das Bild wieder da ist (sonst funklochVorbei)
     this.said = { t: -99, voice: null, end: -99 }; // die letzte Sprachdurchsage (FACTS.durchsage), end: wann sie endet
     this.policeCar = null;
+    this.sirenLevel = 0; // Die Startszene spielt schon Ton, bevor das erste update der Fahrt läuft.
     // wer die Polizei Gifhorn rammt, wird verhaftet (arrest); Prüfstände, die endlos durchfahren (tools/dauerfahrt.mjs,
     // wie dort maxHits), schalten es ab
     this.verhaftbar = true;
@@ -587,8 +588,9 @@ export class Game {
     // geboten, der Stream endet; said: was OMI zuletzt angesagt hat – Ziel, Bieter und Betrag, und ob die Durchsage
     // schon begonnen hat ({ t, wer, gebot, gesagt }, ziel.js announceTarget)
     this.auction = { phase: 'offen', said: null, until: 0, warned: false };
+    // Die erste Autobahn füllt xxlStart, sobald ihre Grenzen feststehen.
+    // Hier gälten noch die der vorigen Fahrt und wir würden alle Wagen zweimal würfeln.
     this.traffic.reset();
-    this.traffic.populate(0, p.speed);
     this.pickups.reset();
     this.speech.stopAll();
     this.windshield.clear();
@@ -991,7 +993,7 @@ export class Game {
     // onEnd läuft auch nach einem Abbruch. Nur auf die ganze, unverändert gültige Ansage reagieren.
     let ganz = true;
     const dur = this.speech.say(text, 'board', {
-      onEnd: () => { if (ganz) nachSatz?.(); },
+      onEnd: (fertig = true) => { if (ganz && fertig) nachSatz?.(); },
       priority: priority || vorn,
       episode: scene && !!this.tv,
       // (ihr Satz im Ladestopp gehört zur Szene: Er darf dort beginnen, anderes wartet – speech.js szene)

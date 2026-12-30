@@ -227,7 +227,7 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   const SAATEN = ['gags', 'memes', 'stamm', 'wetten', 'lava', 'kaugummi', 'markt', 'bau', 'muster', 'discord', 'five', 'modell', 'oha', 'freund'];
   // (der Chat der SkylineTV-LIVE-Stadt gehört zu den Running Gags, game/gags.js)
   const teilVon = (g, k) => (k === 'modell' ? g.gags.modell : g[k]);
-  const stream = (t, saat, erste) => {
+  const stream = (t, saat, erste, verkehr) => {
     const merk = Math.random;
     Math.random = mulberry32(5);
     try {
@@ -235,7 +235,7 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
       let ids = 0;
       const g = new Game({
         uhr: () => t,
-        traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
+        traffic: verkehr ?? loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
         scenery: loose({ reset: () => (ids = 0), request: () => ++ids, landmarkSpot: (x) => x, placed: () => null }),
         road: loose(), sky: loose(), rain: loose(), windshield: loose({ firmware: 0, manual: () => 'wipe' }),
         cockpit: loose({ nomi: loose() }), audio: loose(), speech: loose({ say: () => 2.5, busy: false, queue: NONE, current: null }),
@@ -263,6 +263,7 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
         }
       }
       g.start({ upgrades: {}, best: {}, stats: {}, album: { n: 0, list: [] } });
+      if (verkehr) return; // der erste Wurf gehört dem Verkehr unten
       const drei = (f) => [0, 1, 2].map(() => f().toFixed(9)).join(',');
       const out = {};
       for (const b of ['verkehr', 'gegenverkehr', 'fahrzeugbau', 'optik']) out[b] = drei(() => zufall(b).random());
@@ -281,6 +282,38 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
       Math.random = merk;
     }
   };
+  // Neustart mit demselben Verkehr wie im vorigen Stream. Game.start kennt noch die alte
+  // Autobahngrenze. Erst mit der neuen Grenze dürfen Wagen entstehen (main/fahrt.js).
+  const verkehr = new Traffic({ add() {} });
+  const nachNeustart = (saat, vorher) => {
+    verkehr.begin = vorher;
+    stream(PRUEF_ZEIT, saat, null, verkehr);
+    ok(!verkehr.cars.length && !verkehr.oncoming.length, 'Neustart erzeugt Wagen für die alte Autobahn');
+    verkehr.begin = 410;
+    verkehr.populate(1, 12);
+    return JSON.stringify([...verkehr.cars, ...verkehr.oncoming].map((o) => [o.kind, o.lane, o.s, o.speed]));
+  };
+  const bild = nachNeustart(42, null);
+  ok(bild === nachNeustart(42, 25000), 'Die vorige Autobahn verändert den Verkehr im nächsten Stream');
+  ok(bild !== nachNeustart(43, null), 'Ein anderer Keim ändert den Verkehr auf der ersten Autobahn nicht');
+
+  // Auf nasser Straße gebremst. Auf der nächsten Autobahn derselben Fahrt ist beides
+  // noch aktuell, im ersten Bild des nächsten Streams weder Nässe noch Bremsung.
+  const wagen = { s: 14, x: 2, v: 30, w: 1.9, len: 4.8 };
+  verkehr.spieler(wagen, 0.1, 12);
+  wagen.v = 29.2;
+  verkehr.spieler(wagen, 0.1, 12.1);
+  const bremsung = verkehr.P.acc;
+  verkehr.nass = 1;
+  verkehr.Tn = 1.5;
+  verkehr.wechsel();
+  ok(verkehr.nass === 1 && verkehr.Tn === 1.5 && bremsung < 0 && verkehr.P.acc === bremsung && verkehr.pV === wagen.v && verkehr.pT === 12.1, 'Autobahnwechsel verliert Regen oder Bremsung');
+  const trocken = nachNeustart(42, null);
+  ok(verkehr.nass === 0 && verkehr.Tn === 1 && trocken === bild, 'Der Regen der letzten Fahrt bremst den neuen Verkehr');
+  ok(verkehr.pV === 0 && verkehr.pT === -Infinity, 'Der Verkehr kennt noch das Tempo der vorigen Fahrt');
+  verkehr.spieler(wagen, 1 / 60, 1 / 60);
+  ok(verkehr.P.acc === 0, 'Der Verkehr hält Mini Adam nach dem Neustart noch für einen Bremser');
+
   const A = stream(PRUEF_ZEIT);
   const b = stream(PRUEF_ZEIT).out;
   const C = stream(PRUEF_ZEIT + 24 * 3600e3 + 1234);

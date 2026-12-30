@@ -60,7 +60,10 @@ export function pieceKey(sec, chunk, prev, next, forest) {
   let f = '';
   for (const r of forest) if (r.s1 > chunk.a && r.s0 < chunk.b) f += (f ? ',' : '') + Math.round(r.s0) + '-' + Math.round(r.s1);
   const p = chunk.a < sec.s0 + NB_REACH ? nbKey(prev) : '';
-  const n = chunk.b > sec.s1 - NB_REACH ? nbKey(next) : '';
+  // Am offenen Ende einer Ortsdurchfahrt sieht die Straße schon so aus wie vor einer Landstraße.
+  // Ein Zubringer hat dasselbe Profil „land“, braucht aber seinen eigenen Anschluss (#549).
+  const offen = !next && sec.kind === 'stadt' && sec.inline && sec.profile === 'stadt';
+  const n = chunk.b > sec.s1 - NB_REACH ? (offen ? 'land:land' : nbKey(next)) : '';
   return secSeedKey(sec) + '@' + Math.round(sec.s0 * 10) + '#' + chunk.i + '<' + p + '>' + n + '~' + f;
 }
 

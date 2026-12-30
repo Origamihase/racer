@@ -281,6 +281,8 @@ export class Speech {
    * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt (QUEUE_MAX). Untertitel
    * zeigt der Aufrufer mit onStart(dur, text) (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der
    * Satz wird nie oder nicht zu Ende gesprochen (verfallen, beim Beginn einer Folge abgebrochen, stopAll).
+   * onEnd(ganz) meldet das Ende auch nach einem Abbruch (ganz ist dann false). Ohne Stimme gilt der Satz nach der
+   * geschätzten Dauer als vollständig. Ein Stimmfehler beendet ihn, der Untertitel bleibt lesbar.
    * wortlaut: Der Satz bekommt seinen Wortlaut erst, wenn er dran ist (() => Text, oder null: er gilt nicht mehr und
    * entfällt, onDrop) – OMIs Richtigstellung einer Ausfahrt nennt so die Meter und den Plan von dann, nicht die vom
    * Einreihen. ersetzt: (laufender Satz) => wahr, wenn dieser Satz ihn berichtigt – dann endet er gleich (onDrop): Eine
@@ -307,7 +309,7 @@ export class Speech {
   say(text, voiceKey = 'board', opts = {}) {
     const v = VOICES[voiceKey] || VOICES.board;
     const dur = opts.dauer ?? estimateSpeech(text, v.rate);
-    const item = { text, voiceKey, opts, dur, at: jetzt() };
+    const item = { text, voiceKey, opts, dur, at: this.pausedAt ?? jetzt() };
     const rank = (q) => (q.opts.episode ? 0 : q.opts.gleich ? 0.5 : q.opts.priority ? 1 : 2);
     const r = rank(item);
     this.prune();
@@ -518,7 +520,7 @@ export class Speech {
       }
     }
     if (dropped) rufe(c?.opts.onDrop, 'Sprache');
-    rufe(c?.opts.onEnd, 'Sprache');
+    rufe(c?.opts.onEnd, 'Sprache', false);
     this.pump();
   }
 
@@ -663,7 +665,7 @@ export class Speech {
     const zeigen = () => rufe(item.opts.onStart, 'Sprache', item.dur, item.text);
     if (this.zuSatz) this.zuSatz(zeigen, () => this.current === item);
     else zeigen();
-    const done = () => {
+    const done = (ganz = true) => {
       if (this.current !== item) return;
       if (item.timer) clearTimeout(item.timer);
       this.current = null;
@@ -675,7 +677,7 @@ export class Speech {
         this.satzPause = null;
         this.pump();
       }, this.queue[0]?.opts.episode ? 0 : SATZ_PAUSE * 1000);
-      rufe(item.opts.onEnd, 'Sprache');
+      rufe(item.opts.onEnd, 'Sprache', ganz);
     };
     if (this.supported && this.enabled && this.voices.length) {
       // (so klingt er: im Linksverkehr mit getauschten Seiten, wort)
@@ -691,8 +693,8 @@ export class Speech {
         u.pitch = this.pitchFor(item.voiceKey);
         u.rate = v.rate;
         u.volume = Math.max(0, Math.min(1, (v.volume ?? 1) * this.volume));
-        u.onend = done;
-        u.onerror = done;
+        u.onend = () => done();
+        u.onerror = () => done(false);
         // festhalten, bis er fertig ist: Sammelt Chrome den Satz vorher ein, kommt sein onend nie, und die Warteschlange
         // stünde bis zum Sicherheitsnetz – der nächste Satz käme Sekunden zu spät
         item.u = u;

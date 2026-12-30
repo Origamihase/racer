@@ -21,7 +21,7 @@
 import { leereForm } from '../src/world/kit/shapes.js';
 import { Fernnetze } from '../src/world/xxl/fernnetze.js';
 import { makeWorld, ziele, THREE, G } from './lib/xxlwelt.mjs';
-import { squareOf } from '../src/world/xxl/plan.js';
+import { neighbours, squareOf } from '../src/world/xxl/plan.js';
 import { Raten, NAH, RATE_MS } from '../src/world/xxl/raten.js';
 import { ROW } from '../src/world/rowcull.js';
 
@@ -417,7 +417,7 @@ function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
   return { W, fertig, arten, strassenbilder, doppelt };
 }
 
-// In Uelzen baut die Welt das Straßenstück erneut, sobald die anschließende Landstraße feststeht (#549).
+// Die Landstraße hinter Uelzen lässt die Straße im Ort stehen. Der Zubringer hinter Lüneburg ändert sie (#549).
 // Den Brunnen nur einmal, in einem eigenen Bild, und spätestens an der Nahgrenze aufstellen.
 {
   const { now } = performance;
@@ -472,9 +472,28 @@ function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
     const f = p.fountain;
     ok(f && R.zeit === RATE_MS && gebaut === 1, 'Uelzen baut den Brunnen nicht in der nächsten Rate');
     ok(f && zustand === 'gefroren' && f.userData.zustand === zustand, 'der Zustand des Brunnens ändert sich beim Bau');
-    while (W.p.s < 2600) W.step(5, 36);
-    const steht = !p.group.parent && f?.parent?.parent && X.square(p.sec)?.object === f;
-    ok(steht && gebaut === 1 && !abgebaut, 'beim neuen Nachbarn verschwindet der Brunnen oder entsteht noch einmal');
+    // Beide Orte bestehen aus zwei Stücken, der Brunnen steht im zweiten. In beiden Fällen hat der
+    // Nachbar das Profil „land“. Nur in Lüneburg muss das zweite Stück den Brunnen an ein neues abgeben.
+    const nachbar = (ort, bis, art) => {
+      const stuecke = () => [...X.pieces.values()].filter((q) => q.sec.kind === 'stadt' && q.sec.place === ort.i).sort((a, b) => a.a - b.a);
+      while (W.p.s < bis - 60) W.step(5, 36);
+      const [anfang, ende] = stuecke();
+      const brunnen = ende?.fountain;
+      if (!brunnen || neighbours(X.trip.cur, ende.sec).next) throw new Error(`${ort.key}: Brunnen fehlt oder der Nachbar steht schon fest`);
+      while (W.p.s < bis) W.step(5, 36);
+      const [vorn, hinten] = stuecke();
+      const { next } = neighbours(X.trip.cur, ende.sec);
+      ok(next?.kind === art && next.profile === 'land', `${ort.key}: erwarteter Anschluss ${art} fehlt`);
+      ok(vorn === anfang && vorn.group.parent, `${ort.key}: das erste Stück entsteht neu oder fehlt`);
+      if (art === 'land') ok(hinten === ende, `${ort.key}: das Stück am Brunnen entsteht für dieselbe Landstraße neu`);
+      else ok(hinten !== ende && !ende.group.parent, `${ort.key}: das Stück am Brunnen wechselt beim Zubringer nicht`);
+      ok(hinten?.fountain === brunnen && brunnen.parent === hinten.group && hinten.group.parent && X.square(hinten.sec)?.object === brunnen,
+        `${ort.key}: beim neuen Nachbarn verschwindet der Brunnen oder entsteht noch einmal`);
+    };
+    nachbar(ziel, 2600, 'land');
+    ok(p.fountain === f && gebaut === 1 && !abgebaut, 'Uelzen gibt den Brunnen ab oder baut ihn erneut');
+    X.advance(W.p, 4960 - W.p.s);
+    nachbar(G.places.find((q) => q.key === 'Lüneburg'), 5340, 'zub');
     const leer = bisZumPlatz(0);
     ok(abgebaut === 1 && !leer.fountain, 'der alte Brunnen bleibt oder der neue kommt zu früh');
     W.step(leer.a - NAH - W.p.s - 1, 36);
