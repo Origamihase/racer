@@ -95,13 +95,19 @@ function makeTownFountain(b, lod, pass) {
   b.recol = stone ? stoneRecol(stone) : null;
   const DECO = { fig: pass.fig, figOpt: pass.figOpt, statue: statueRecol(pass.mat, stone, robe), placed: false, form: pass.form, mosaik: pass.mosaik, farben: pass.crest, statur: pass.statur };
   setDeco(DECO);
+  b.kraft = pass.ankunft?.strahl ?? 1;
+  // Dem ankommenden Wagen zugewandt (rad, nur eigene Aufbauten), und der Garten vor ihm bleibt frei (islandGarden)
+  const ankunft = pass.ankunft ? { ankunft: { dreh: ((pass.extra && pass.ankunft.dreh ? pass.ankunft.dreh : 0) * Math.PI) / 180 } } : {};
   let info;
   try {
     if (pass.extra) {
       // Eigenständige Aufbauten bringen ihre Figuren, Wasserläufe und Verzierungen selbst mit.
-      if (pass.extra === 'mikrofon') info = mikrofonbrunnen(b, pass);
-      else info = pass.extra === 'tritonen' ? tritonFountain(b, lod) : vorbild(b, pass);
-      return { ...info, title: pass.name, place: true };
+      // (die Kamera der Nahaufnahme dreht sich nicht mit)
+      b.at(0, 0, 0, ankunft.ankunft?.dreh ?? 0, () => {
+        if (pass.extra === 'mikrofon') info = mikrofonbrunnen(b, pass);
+        else info = pass.extra === 'tritonen' ? tritonFountain(b, lod) : vorbild(b, pass);
+      });
+      return { ...info, title: pass.name, place: true, ...ankunft };
     }
     info = defs[kind].make(b, lod);
     const rim = RIM[kind];
@@ -120,7 +126,7 @@ function makeTownFountain(b, lod, pass) {
     b.recol = null;
     setDeco(null);
   }
-  return { ...info, title: pass.name ?? info.title, place: true };
+  return { ...info, title: pass.name ?? info.title, place: true, ...ankunft };
 }
 
 // Garten um einen Brunnen, der kleiner ist als seine Insel (die Insel richtet sich nach dem Platz des Orts, layout.js
@@ -133,7 +139,7 @@ export const GARDEN = { min: 1.1, bench: 1.7 };
 const NIEDRIG = 2;
 /** Von dort kommt der Wagen: Winkel um den Brunnen, von weitem bis zum Halt (heading in xxl/plan.js: vorn ist +z). */
 const ANFAHRT = [-0.62, 0.3];
-/** Dasselbe für die Brunnen in brunnen-anfahrt.js: Dort ist der ganze Bogen frei, den der Wagen bis zum Halt fährt. */
+/** Dasselbe für die Brunnen in brunnen-ankunft.js: Dort ist der ganze Bogen frei, den der Wagen bis zum Halt fährt. */
 const ANFAHRT_GANZ = [-1.2, 0.3];
 
 /** Garten im Ring von ri (Pflaster des Brunnens) bis ro (Insel), cam: Nahaufnahme des Brunnens (bleibt frei), offen: In

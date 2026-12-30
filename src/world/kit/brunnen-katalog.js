@@ -132,7 +132,7 @@ export const ORTSBRUNNEN = {
   'Markkleeberg': { name: 'Fontäne im agra-Park', kinds: ['fountainMarket'], fig: null, stone: 'muschel', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'original' } },
   'Mazara del Vallo': { name: 'Fontana Mokarta', kinds: ['fountainMarket'], fig: 'segel', stone: 'weiss', mat: 'bronze', extra: 'ortsmodell', stoff: 'Bronze und Beton', bau: { typ: 'segel' } },
   'Mdina': { name: 'Stufenbrunnen', kinds: ['fountainCascade'], fig: 'rohr', stone: 'muschel', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'dreieck' } },
-  'Mellieha': { name: 'Fontäne am Papstplatz', kinds: ['fountainStar'], fig: 'rosette', stone: 'backstein', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'feld', nx: 3, nz: 1, h: 0.76 } },
+  'Mellieha': { name: 'Fontäne am Papstplatz', kinds: ['fountainStar'], fig: 'rosette', stone: 'backstein', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'feld', nx: 3, nz: 1, h: 1.05 } },
   'Meschede': { name: 'Kleines Welttheater', kinds: ['fountainStar'], fig: 'grazie', stone: 'grau', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'theater' } },
   'Mittweida': { name: 'Friedensengel', kinds: ['fountainMarket'], fig: 'engel', stone: 'rot', mat: 'gold', extra: 'ortsmodell', figOpt: { weit: true }, bau: { typ: 'original' } },
   'Mogendorf': { name: 'Gussbrunnen', kinds: ['fountainTrough'], fig: 'spitze', stone: 'basalt', mat: 'gold', extra: 'ortsmodell', stoff: 'Gusseisen', bau: { typ: 'guss' } },

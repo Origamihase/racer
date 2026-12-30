@@ -204,10 +204,11 @@ function feldpumpe(b) {
   b.at(0, 0, -0.46, 0, () => spout(b, 0, 0.08, 1.41, 0.54, { len: 0.54, v: 0.72 }));
   for (const k of seiten) {
     const x = k * 1.72;
-    F.rbox(x, 0.1, -0.11, 0.72, 0.21, 2.41, 0.06, wood);
-    F.box(x, 0.31, -0.11, 0.61, 0.038, 2.28, PAL.walnut);
+    // (neben und hinter der Pumpe: Vor dem Trog verdeckten sie dem ankommenden Wagen das Wasser)
+    F.rbox(x, 0.1, -0.93, 0.72, 0.21, 2.41, 0.06, wood);
+    F.box(x, 0.31, -0.93, 0.61, 0.038, 2.28, PAL.walnut);
     for (let j = -2; j <= 2; j++) {
-      const z = j * 0.45 - 0.11;
+      const z = j * 0.45 - 0.93;
       F.ball(x, 0.35, z, 0.13, k < 0 ? CITY.falu : PAL.orange, { sy: 0.77 });
       kreis(5, 0.13, (dx, dz, a) => F.rod([x, 0.41, z], [x + dx, 0.61 + 0.092 * sin(a + j), z + dz], 0.039, CITY.leaf, { r1: 0.067, caps: 'end' }));
     }

@@ -103,7 +103,8 @@ function schwan(b) {
     for (let i = 0; i < 5; i++) b.F.rod([k * 0.27, 1.29, 0], [k * (1.11 - i * 0.091), 1.89 + i * 0.18, -i * 0.17], 0.135, PAL.darkMetal, { r1: 0.022 });
     spout(b, k * 0.81, 0.39, 0.77, 0.42, { v: 0.97, len: 0.31 });
   }
-  for (let i = -10; i <= 10; i++) b.F.ball(2.12 * Math.sin(i * 0.183), 0.42, -2.12 * Math.cos(i * 0.183), 0.31, CITY.leaf, { sy: 1.22, ws: 8, hs: 5 });
+  // (hinter dem Schwan: Bis zur Seite herum verdeckte die Hecke dem ankommenden Wagen das Becken)
+  for (let i = -7; i <= 7; i++) b.F.ball(2.12 * Math.sin(i * 0.183), 0.42, -2.12 * Math.cos(i * 0.183), 0.31, CITY.leaf, { sy: 1.22, ws: 8, hs: 5 });
   return [0.42, 2.66, true];
 }
 function reiher(b) {

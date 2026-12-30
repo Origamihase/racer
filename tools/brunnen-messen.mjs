@@ -9,7 +9,7 @@
 // 1/k Umdrehung für k = 3 … 8). Beiwerk (Kübel, Bänke, Tauben, Moos, Blumen: citycore.js Bau.beiwerk) zählt zur Größe der
 // Anlage, aber nicht zur Symmetrie: Ein Kübel am Rand machte sonst aus einem runden Brunnen einen schiefen, und er
 // verschob die Mitte, um die gemessen wird. Was die Wertung sagt, steht so wirklich im Bild (Regel des Besitzers,
-// 01.12.2026). Steht ein Brunnen dem ankommenden Wagen zugewandt (kit/brunnen-anfahrt.js), wird er zum Messen
+// 01.12.2026). Steht ein Brunnen dem ankommenden Wagen zugewandt (kit/brunnen-ankunft.js), wird er zum Messen
 // zurückgedreht: Er ist deshalb nicht breiter und nicht weniger spiegelgleich.
 import { writeFileSync, readFileSync } from 'node:fs';
 

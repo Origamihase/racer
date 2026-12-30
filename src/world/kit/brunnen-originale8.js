@@ -599,7 +599,8 @@ function volkmarsen(b) {
     });
     seiten(b, n, R, (i, w) => {
       F.box(0, 2.38, 0, w, 0.18, 0.12, CITY.brickDark, { bottom: true });
-      if (i === 0) return;
+      // (zwei Seiten sind offen: durch die eine sieht der ankommende Wagen die Hähne, durch die andere BrunnenTV)
+      if (i <= 1) return;
       F.box(0, 0.2, 0, w - 0.14, 0.36, 0.08, CITY.brickDark, { k: 0.85 });
       F.box(0, 0.56, 0, w - 0.15, 1.8, 0.03, PAL.glassDark);
       if (!b.lod) F.box(0, 1.42, 0, w - 0.14, 0.05, 0.06, CITY.brickDark, { bottom: true });
@@ -612,12 +613,12 @@ function volkmarsen(b) {
   const wy = 0.94;
   trog(b, 0, 2.0, 1.1, 0.56, wy);
   roh(b, () => {
-    F.box(0, 0.2, 1.62, 1.1, 1.36, 0.16, PAL.steel, { k: 0.9 });
+    F.box(0, 0.2, 1.62, 1.1, 1.62, 0.16, PAL.steel, { k: 0.9 });
     for (const k of [-1, 1]) {
-      F.rod([k * 0.27, 1.36, 1.7], [k * 0.27, 1.34, 1.98], 0.03, PAL.steel, { seg: 7, caps: true });
-      F.cyl(k * 0.27, 1.22, 1.97, 0.026, 0.032, 0.14, PAL.steel, { seg: 7, bottom: true });
-      F.box(k * 0.27, 1.38, 1.84, 0.13, 0.04, 0.04, PAL.signBlue, { bottom: true });
-      bogen(b, [k * 0.27, 1.22, 1.97], [0, -0.05, 0.02], wy, 0.024);
+      F.rod([k * 0.27, 1.62, 1.7], [k * 0.27, 1.6, 1.98], 0.036, PAL.steel, { seg: 7, caps: true });
+      F.cyl(k * 0.27, 1.48, 1.97, 0.036, 0.04, 0.14, PAL.steel, { seg: 7, bottom: true });
+      F.box(k * 0.27, 1.65, 1.84, 0.17, 0.05, 0.05, PAL.signBlue, { bottom: true });
+      bogen(b, [k * 0.27, 1.48, 1.97], [0, -0.05, 0.02], wy, 0.036);
     }
   });
   return [wy, 5.1, true];
@@ -763,7 +764,7 @@ function lauterbrunnen(b) {
     F.rod([0.98, 1.52, 0], [0.95, 1.42, 0], 0.035, IRON, { seg: 8, caps: true });
     F.lathe(1.72, 2.08, 0, [[0.2, 0], [0.34, 0.2], [0.36, 0.24], [0.3, 0.24]], DECKE.terra, { seg: b.lod ? 8 : 16, bottom: true });
   });
-  bogen(b, [0.94, 1.41, 0], [-0.25, -0.05, 0], wy, 0.034);
+  bogen(b, [0.94, 1.41, 0], [-0.25, -0.05, 0], wy, 0.046);
   b.at(1.72, 0, 0, 0, () => {
     blumenkranz(b, b.lod ? 4 : 8, 0.26, 2.3, { g: 0.17 });
     blumenkranz(b, b.lod ? 1 : 4, 0.1, 2.44, { g: 0.17, phase: 0.5 });

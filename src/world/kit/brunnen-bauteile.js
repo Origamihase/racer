@@ -18,9 +18,7 @@ export function becken(b, r, wy, n = 0, sz = 1, z = 0) {
   b.W.pool(0, wy, z, rw, SURF, { sz, seg, a0, hit: r * 0.61, rings: 0.85 });
 }
 
-// (b.strahl: kräftigerer Auslauf an diesem Ort, brunnen-anfahrt.js)
-export function bogen(b, p, v, wy, dicke = 0.035) {
-  const r = dicke * (b.strahl ?? 1);
+export function bogen(b, p, v, wy, r = 0.035) {
   const hit = b.W.jet(p, v, wy, r, JET, { n: b.lod ? 5 : 12, seg: b.lod ? 3 : 6, ph: p[0] * 2 + p[2] });
   if (!b.lod) b.W.splash(hit[0], wy + 0.012, hit[2], 0.03, 0.24, SURF, { T: 1.1, ph: p[0] });
 }

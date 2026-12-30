@@ -439,15 +439,14 @@ let grashalme = 0;
     if (patina) bronze++;
     ok(!blaetter, `Brunnen in ${p.name}: ${blaetter} Ecken eines Standbilds bekommen die Blattstruktur, die Bronze sieht aus wie ein Busch`);
     if (!(r - info.r >= GARDEN.min) || info.special) continue;
-    const kurz = `Garten:${info.r}|${r.toFixed(2)}|${pass.kind}`;
-    if (da.has(kurz)) continue;
-    da.add(kurz);
+    // (vor manchen Brunnen ist er zum Wagen hin frei: fountains.js garten gibt ihm dann einen eigenen Namen)
     mitschrift = [];
     K.onIsland(pass.kind, r, def);
-    // (vor einem niedrigen Brunnen bleibt der Blick aus dem Wagen frei: Dann heißt der Garten „…|offen“, fountains.js onIsland)
-    const name = K.list().includes(kurz + '|offen') ? kurz + '|offen' : kurz;
     const S = sortiert(mitschrift);
     mitschrift = null;
+    const name = K.list('garten').find((k) => !da.has(k));
+    if (!name) continue;
+    da.add(name);
     const g = K.geo(name);
     gaerten++;
     const wo = `Garten in ${p.name}`;

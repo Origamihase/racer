@@ -1870,6 +1870,7 @@ export function* planOrt(place, opts = {}) {
     if (FRIESISCH.has(place.key ?? place.name)) yield* heimisch(STATT_FRIESISCH);
   }
   if (opts.heimat !== false && size === 'stadt') yield* bloeckeErsetzen();
+  let faerbeKulisse = null;
   if (opts.nachbarn !== false) yield* nachbarnOrdnen();
   /**
    * Hof und Gasthof gibt es nur aus Fachwerk. Wo es keins gibt, stehen auf ihrem Grundstück Häuser der Gegend, statt des
@@ -1993,14 +1994,16 @@ export function* planOrt(place, opts = {}) {
       return PAINTED.has(info.kind) && prof.walls.length ? [...new Set(farbenVon(name, info))] : info.tints;
     };
     yield* ordneNachbarn({ zeilen, passt, ersatz, farben });
-    // Das Haus, vor dem der Zielbrunnen beim Ankommen steht, trägt eine andere Farbe als er (kulisse.js)
-    if (isl) {
-      const alle = [...zeilen[1], ...zeilen[-1]];
+    // Das Haus, vor dem der Zielbrunnen beim Ankommen steht, trägt eine andere Farbe als er (kulisse.js). Welches das ist, steht
+    // erst fest, wenn die Sichtlinien geräumt sind
+    if (isl) faerbeKulisse = () => {
+      const da = new Set(plan.items);
+      const alle = [...zeilen[1], ...zeilen[-1]].filter((h) => da.has(h.it));
       for (const { q } of dahinter(alle.map((h) => ({ q: h, x: h.it.x, seite: h.side, u: h.u, w: h.w, d: h.d })), main.f)) {
         const neben = [zeilen[q.side][q.i - 1], zeilen[q.side][q.i + 1]].filter(Boolean).map((n) => n.tint);
-        q.tint = kulissenfarbe(place.key, q.tint, farben(q.name), neben, hashKey('Kulisse ' + place.key));
+        q.it.tint = q.tint = kulissenfarbe(place.key, q.tint, farben(q.name), neben, hashKey('Kulisse ' + place.key));
       }
-    }
+    };
     for (const h of [...zeilen[1], ...zeilen[-1]]) {
       const { it } = h;
       const name = h.name + h.ecke;
@@ -2392,6 +2395,7 @@ export function* planOrt(place, opts = {}) {
     stumm(() => infoOf(it.name));
     yield;
   }
+  faerbeKulisse?.();
   // An jeder Brunneninsel sieht man auch den linken Giebel hinter dem Brunnen.
   if (opts.has) {
     const stirnwand = (seite, kante, richtung, ende, frei = Infinity) => {
