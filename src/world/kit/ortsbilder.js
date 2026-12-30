@@ -35,6 +35,7 @@ import { marktplatzLudwigsburg } from './ortsbild-ludwigsburg.js';
 import { operMontpellier } from './ortsbild-montpellier.js';
 import { placeMassena } from './ortsbild-nizza.js';
 import { steipeTrier } from './ortsbild-trier.js';
+import { rathausGraz } from './ortsbild-graz.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -218,7 +219,8 @@ export function ortsbilder() {
   platz('Gera', 'Renaissance-Rathaus mit achteckigem Turm', palais(18, 12, sand, rot), turm('haube', 7, 26, stein));
   platz('Gersfeld', 'Barockschloss im Park', tanne(14), palais(18, 11, gelb, ton), linde(13));
   platz('Gmund am Tegernsee', 'Lüftlmalerei und Segel am Tegernsee', alm(15, 11), segel(16, hellblau), tanne(13));
-  platz('Graz', 'Uhrturm auf dem Schlossberg', grazerUhr, lauben(15, 10, lachs));
+  platz('Graz', 'Rathaus am Hauptplatz', rathausGraz);
+  dahinter('Graz', 'Uhrturm auf dem Schlossberg', grazerUhr, lauben(15, 10, lachs));
   platz('Greifswald', 'Dom St. Nikolai neben einem Backsteingiebel', klinker(stufen(8, 12, rot)), domGreifswald);
   platz('Grindelwald', 'Dunkle Chalets unter dem Eiger', tanne(16), alm(15, 11, PAL.wood), alm(11, 8, holz));
   platz('Großarl', 'Almhof mit Blumenbalkonen', alm(18, 12), tanne(17), giebel(10, 7, holz, holz));

@@ -75,6 +75,10 @@ export const BAUWERK_CHAT = {
   'Freiburg im Breisgau': [
     'Kein Pixelfehler! Adam 2018: „Es ist nur einfach eine generelle Treppchenbildung“ 😂', // iFPh4Q1aXaY 33:18
   ],
+  Graz: [
+    'Die Kunst steht hier als weiße Figur vorm Rathaus. Graz 2017: „Wenn nicht Kunst, was dann?“ 🎨😂', // 0HELCCdt_1w 2:45 bis 2:50, die vier Figuren: plan/ORTE.md
+    'Am Uhrturm zeigt der große Zeiger die Stunden. Darum 2017 Regen „seit 21 Uhr in der Zukunft“ 🕰️', // Hy8dqfKvJkU 1:30:06, der Zeiger: plan/ORTE.md
+  ],
   Göteborg: [
     'Kunst! Adam 2021: „Ich selbst bin ja ein großer Kunstkenner“. – „Ja, glaub ich dir nicht“ 🎨😂', // uVCZlG6ZH1w 6:04 bis 6:08
     'Brunnen vorm Museum! In Basel ging beides: „… dass ich noch Brunnenfacts droppen kann“ ⛲😂', // lbItN-BYlKE 31:17
