@@ -1433,6 +1433,15 @@ function folgenMitschreiben(game, log, seed, episodes) {
       }
     }
     ok(behauptet >= 4, `Nur ${behauptet} Zeilen behaupten etwas über seine Fahrt – sucht der Prüfstand noch?`);
+    // … und wer in einem Zitat ohne Ort und Jahr vom Schnee redet, meint den vor der Tür: Er muss liegen. „Einmal im Schnee
+    // eskalieren müssen wir doch“ schrieb der Chat im Winter auch bei zehn Grad. Fällt er gerade, hat CHAT.snow dieselben Sätze.
+    // (Code-Audit 11 R80-A11, 30.12.2026)
+    {
+      const flocken = new Set([CHAT.snow, CHAT.snowStart, CHAT.snowEnd].flat().map(untag));
+      const schnee = zeilen.filter((z) => !flocken.has(z.text) && /^„[^“]*\bSchnee\b/.test(z.text));
+      for (const z of schnee) ok(z.when.includes('schnee') && z.when.includes('trocken'), `„${z.text}“ kommt auch ohne Schnee oder doppelt zum Schneefall`);
+      ok(schnee.length >= 2, `Vom Schnee vor der Tür reden nur ${schnee.length} Zeilen – sucht der Prüfstand noch?`);
+    }
     // … und was von einem Ort redet wie von weit weg oder „hier“ mit ihm vergleicht, kommt nicht, während er gerade dort ist:
     // Die Zeile braucht nicht und den Namen als Stichwort (nichtgifhorn). (Code-Audit 11 R80-A10, 30.12.2026: Beim Funkloch in
     // Gifhorn sagte OMI „In Gifhorn wollte ein Hausmeister alle Frequenzen löschen. Hier war er nicht.“)

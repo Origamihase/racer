@@ -70,6 +70,17 @@ export const PLAUDER_RUHE = 1200;
 export const GRAD_REIN = /\bbin grad (?:erst )?rein\b|\berster stream für mich\b/i;
 /** Der Satz ohne seine Stichworte: „[ab] Wir sind …“ → „Wir sind …“. */
 export const untag = (line) => (line.charCodeAt(0) === 91 ? line.slice(line.indexOf(']') + 2) : line);
+/**
+ * Das Fundstück (data-andenken.js) am Straßenrand des Orts, durch den der Wagen gerade fährt. Seinen Satz schreibt der Chat im
+ * Vorbeifahren (andenkenChat). undefined im Startort, ohne Fundstück und solange der Ort noch nicht gebaut ist.
+ */
+export function fundstueckHier(g) {
+  const sec = g.world.trip?.()?.section;
+  if (sec?.kind !== 'stadt' || sec.start || sec.spotS === undefined) return undefined;
+  const plan = g.world.town?.(sec)?.plan;
+  const stueck = plan?.andenken ? andenkenAm(plan.place.key, g.streamNr) : undefined;
+  return stueck?.name === plan?.andenken ? stueck : undefined;
+}
 
 /**
  * Name für eine Spende des Streams: gewürfelt wie immer, außer ein Stammgast gibt sie (Game.stamm.donor) oder einer der
@@ -596,10 +607,8 @@ export class StreamPart {
     if (sec?.kind !== 'stadt' || sec.start || sec.spotS === undefined) return;
     const weg = sec.spotS - tr.s;
     if (weg > 39 || weg < 0) return;
-    const plan = this.world.town?.(sec)?.plan;
-    if (!plan?.andenken) return;
-    const stueck = andenkenAm(plan.place.key, this.streamNr);
-    if (stueck?.name !== plan.andenken || this.ortUsed.has(stueck.satz)) return;
+    const stueck = fundstueckHier(this);
+    if (!stueck || this.ortUsed.has(stueck.satz)) return;
     this.ortUsed.add(stueck.satz);
     this.chat(stueck.satz, viewerNameAt(sec.place * 7919));
   }

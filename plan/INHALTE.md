@@ -46,6 +46,7 @@ Eine Zeile, die nur manchmal stimmt, braucht ein Stichwort. Die ganze Liste steh
 | Tempo, flott | `zuegig`; Trödeln `troedelt`, mit „langsam“ `langsam troedelt` |
 | Full HD, Netz, Funkloch | `netz` |
 | Regen oder Sonne | `regen`, `trocken` |
+| Schnee | `schnee` (er liegt), `schneit` (er fällt gerade) |
 | Abend, Nacht, Laternen, Aussicht | `spaet` (nach der Uhr, 20 bis 5 Uhr), `dunkel` (nach der Sonne), `dunkelt`, `primetime`, `hell` |
 | wie warm oder kalt es gerade ist | `warm`, `plusgrade`, `kalt` |
 | Autobahn, im Ort, unterwegs | `ab`, `drin`, `unterwegs`; „hier“ nur mit `drin` |
