@@ -62,13 +62,20 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
   // jemand in „…“ gesagt hat, zählt nicht. (Code-Audit 11 R61-I5, 22.12.2026: mitten in einer anderen Stadt „Dieses Dorf
   // heißt Rex.“, vor der Grenze „Schweiz! Adam spricht hier Hochdeutsch“, auf dem Weg „hierher gelotst“, „Ab Ellwangen
   // Richtung Süden!“)
-  const falschDa = (l) => {
+  const falschDa = (l, ort = '') => {
     const t = untag(l).replace(/„[^“]*“/g, '');
     if (!tags(l).includes('drin') && /(?<!\p{L})(?:hier|hierher|hergelotst|diese[rms]? (?:\p{Ll}+ )?(?:Dorf|Ort|Stadt|Insel))(?!\p{L})/iu.test(t)) return 'zeigt auf den Ort, kommt aber auch auf dem Weg dorthin';
+    // (… und die Hymne singt er erst dort, wo sie sagt, dass wir sind. Mit einem Jahr oder Adam davor erzählt die Zeile von
+    // damals. Code-Audit 11 R81-A30, 31.12.2026: „Wir sind in Bad Malente-Gremsmühlen und streamen in Full HD“ kurz hinter
+    // der Fähre in Kiel, „Alle mitsingen“ mit Ingolstadt schon auf der Autobahn. „Heute ist der Brunnen dran“ gilt, solange
+    // seine Folge noch aussteht)
+    const da = l.match(/(?<!\p{L})(?:(?:[Ww]ir (?:sind|sitzen)|[Ii]ch bin)(?: ja)? in|[Ww]illkommen aus)(?: der [\p{L}-]+)? (?:Bad )?(\p{Lu}\p{L}+)/u);
+    if (da && ort.includes(da[1]) && !tags(l).includes('drin') && !/\d{4}|Adam/.test(t)) return 'sagt, wir seien schon dort, kommt aber auch auf dem Weg dorthin';
+    if (!tags(l).includes('vorfolge') && /(?<!\p{L})Heute (?:geht|ist der \p{L}*[Bb]runnen)/u.test(t)) return 'kündigt eine Folge an, die schon vorbei sein kann';
     if (t.split(/[.!?]+ /).some((s) => /^(?:Ab|Von|Weiter|Jetzt|Gleich) (?:.* )?Richtung /.test(s) && !/ (?:ging|fuhr|kam|lief|startete)/.test(s))) return 'behauptet eine Fahrtrichtung';
     return '';
   };
-  for (const z of orte) ok(!falschDa(z.l), `${z.key}: die Zeile ${falschDa(z.l)}: ${z.l}`);
+  for (const z of orte) ok(!falschDa(z.l, z.key), `${z.key}: die Zeile ${falschDa(z.l, z.key)}: ${z.l}`);
   // … und dasselbe gilt für die Memes zu einem Ort (data-memes.js; ihr Stichwort gilt, wenn er das Navi-Ziel ist oder der
   // Wagen durch ihn fährt). Was sonst „hier“ sagt, meint die Straße, auf der er gerade ist: Ein Fischbrötchen kostet nur im
   // Ort etwas. (Code-Audit 11 R70-A14, 23.12.2026: „Hier saß Adam früher im Studiopublikum“ stand auf der ganzen Fahrt nach
@@ -85,8 +92,8 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
   const falschGleich = (z) => /(?<!\p{L})(?:Grenznähe|[Gg]leich (?:springt|kommt|sind|ist|[A-ZÄÖÜ]))/u.test(untag(z.l).replace(/„[^“]*“/g, '')) && (z.art === 'land' || !tags(z.l).some((k) => k === 'drin' || k === 'nah'));
   for (const z of orte) ok(!falschGleich(z), `${z.key}: die Zeile kündigt etwas an, das dort nicht gleich kommt: ${z.l}`);
   for (const [art, l, falsch] of [['land', 'Grenznähe Schweiz: gleich springt das Handy', true], ['ort', '[unterwegs] Gleich Buxtehude.', true], ['ort', '[unterwegs nah] Gleich Buxtehude.', false], ['ort', '[drin] Gleich kommt das Bankenviertel', false], ['land', 'Japan: Da stürmen gleich drei Leute los', false]]) ok(falschGleich({ art, l }) === falsch, `Gegenprobe: „${l}“`);
-  for (const l of ['Dieses Dorf heißt Rex.', '[unterwegs] Der Chat hat Adam hierher gelotst', 'Schweiz! Adam spricht hier Hochdeutsch', 'Ab Ellwangen Richtung Süden! Der Chat weiß ja, wo Süden ist']) ok(falschDa(l), `Gegenprobe: „${l}“ fällt nicht auf`);
-  for (const l of ['[drin] Krakau! Hier spielt der Trompeter', 'Adam: „Ich bin zum ersten Mal hier“', 'Ab Ellwangen ging\'s 2021 Richtung Süden!', 'Hierarchie, Papier und Klavier']) ok(!falschDa(l), `Gegenprobe: „${l}“ fällt zu Unrecht auf`);
+  for (const l of ['Dieses Dorf heißt Rex.', '[unterwegs] Der Chat hat Adam hierher gelotst', 'Schweiz! Adam spricht hier Hochdeutsch', 'Ab Ellwangen Richtung Süden! Der Chat weiß ja, wo Süden ist', 'Alle mitsingen: „Wir sind in Ingolstadt und streamen in Full HD“ 🎶', '„Herzlich willkommen aus der Pinguin-Hauptstadt Ingolstadt“', '[drin] Heute ist der Rutenbrunnen dran']) ok(falschDa(l, 'Ingolstadt'), `Gegenprobe: „${l}“ fällt nicht auf`);
+  for (const l of ['[drin] Krakau! Hier spielt der Trompeter', 'Adam: „Ich bin zum ersten Mal hier“', 'Ab Ellwangen ging\'s 2021 Richtung Süden!', 'Hierarchie, Papier und Klavier', '„Wir sind in Ingolstadt und streamen in Full HD“ – 2018 zur Hymne erklärt 🎶']) ok(!falschDa(l, 'Ingolstadt'), `Gegenprobe: „${l}“ fällt zu Unrecht auf`);
   // Und dasselbe Zitat steht zu einem Ort nur in einer Zeile, auch wenn die eine zum Weihnachtsmarkt oder zum Bauwerk gehört:
   // Sonst schreibt der Chat es bei einem Besuch zweimal. Nur auf dem Weg dorthin darf er es vorwegnehmen („Endlich die
   // Uniklinik, …“). (Code-Audit 11 R80-A13, 30.12.2026: In Rüdesheim stand „Aber ich bin nicht so groß“ in beiden Listen)

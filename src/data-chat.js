@@ -3910,7 +3910,7 @@ export const CHAT_MEHR = {
     'Dieses Ziel? „Vielleicht seid ihr ein bisschen sadistisch“ 😅',
     '[wieder] Da war Adam doch schon! Seine Idee: die erste Folge 1:1 mit Komparsen nachspielen 🎭',
     'Zuschlag! Adam wusste es: „am Ende errate ich die Sachen hundertprozentig richtig“ 🎯',
-    'Zuschlag für einen Freizeitpark? Dann laut Adam „auf dem Parkplatz von 18 bis 22 Uhr“ 😂',
+    'Zuschlag! Wäre es ein Freizeitpark, dann laut Adam „auf dem Parkplatz von 18 bis 22 Uhr“ 😂',
     'Zuschlag! Und wie Adam mal sagte: „Wenn ich bezahle, muss er fahren.“ 🚗',
     '„Da hat wohl der eine oder andere nicht mitgerechnet“ 😂',
     'Zuschlag! 2018 klang das so: „Ja, nächste Woche tatsächlich wirklich Kapstadt.“ ✈️',
