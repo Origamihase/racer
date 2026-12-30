@@ -65,6 +65,8 @@ import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
 import { backesNeurath } from './ortsbild-bacharach.js';
+import { stadtkircheLangen } from './ortsbild-langen.js';
+import { oswaldSeefeld } from './ortsbild-seefeld.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
 import { kaiserbadTeplice } from './ortsbild-teplice.js';
 import { marktkircheNeuwied } from './ortsbild-neuwied.js';
@@ -347,7 +349,8 @@ export function ortsbilder() {
   platz('Landsberg am Lech', 'Historisches Rathaus', hauptplatzLandsberg);
   dahinter('Landsberg am Lech', 'Bayertor', spitz(5, 17, ziegel, rot), tor(12, 27, ziegel, ton), spitz(5, 17, ziegel, rot));
   platz('Landshut', 'Backsteinturm von St. Martin', giebel(10, 13, gelb), klinker(spitz(8, 48, rot)), klinker(kirche(17, 17, ziegel, rot)));
-  platz('Langen', 'Fachwerk am Alten Rathaus', fach(12, 11, weiss, rot), uhr(6, 18, sand, schiefer), fach(9, 9, gelb));
+  platz('Langen', 'Stadtkirche am Vierröhrenbrunnen', stadtkircheLangen);
+  dahinter('Langen', 'Fachwerk am Alten Rathaus', fach(12, 11, weiss, rot), uhr(6, 18, sand, schiefer), fach(9, 9, gelb));
   platz('Langgöns', 'Hofeinfahrt mit Fachwerkscheune', fach(10, 10, sand, holz), boegen(1, 8, 6, ziegel), giebel(11, 7, holz));
   platz('Lappland', 'Kota zwischen Fichten', tanne(17), pyramide(13, 12, holz), tanne(12));
   platz('Lauterbrunnen', 'Staubbachfall über den Chalets', felsen('fall', 16, 33, grau), alm(13, 9, PAL.wood));
@@ -457,7 +460,8 @@ export function ortsbilder() {
   platz('Schweinfurt', 'Renaissance-Rathaus am Markt', stufen(11, 14, sand), turm('haube', 6, 25, sand, kupfer), stufen(11, 14, sand));
   platz('Schwetzingen', 'Gartenmoschee mit Minaretten', spitz(4, 26, rosa, kupfer), kuppel(15, 19, rosa, schiefer), spitz(4, 26, rosa, kupfer));
   platz('Seattle', 'Space Needle', buero(10, 21, stahl), aussicht('nadel', 49, weiss), buero(9, 29, glas));
-  platz('Seefeld in Tirol', 'Seekirchl vor den Bergen', tanne(15), kuppel(12, 15, weiss, schiefer), zwiebel(5, 21, weiss, kupfer));
+  platz('Seefeld in Tirol', 'Pfarrkirche St. Oswald am Dorfplatz', oswaldSeefeld);
+  dahinter('Seefeld in Tirol', 'Seekirchl vor den Bergen', tanne(15), kuppel(12, 15, weiss, schiefer), zwiebel(5, 21, weiss, kupfer));
   platz('Seesen', 'Fachwerk an der Sehusa', fach(11, 10, gelb, holz), turm('haube', 7, 19, weiss), fach(9, 11));
   platz('Siegen', 'Goldenes Krönchen der Nikolaikirche', turm('krone', 9, 31, ziegel), kirche(17, 13, ziegel), fach(8, 10, grau));
   platz('Singen (Hohentwiel)', 'Vulkanfelsen und Industrie', felsen('nadeln', 19, 23), werk(15, 10, grau));
