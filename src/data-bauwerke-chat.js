@@ -128,6 +128,10 @@ export const BAUWERK_CHAT = {
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
   ],
+  'Landsberg am Lech': [
+    '„Ihre Haare flogen im Wind, bis Edwald kam.“ Das Rathaus hat\'s gesehen und schweigt 🏛️🤫', // 1K5fyG-7hfY 0:16, Marienbrunnen in Landsberg am Lech
+    '„Ich mag diesen Brunnen bis heute.“ Und dahinter ein Rathaus wie eine Torte 🎂', // 1K5fyG-7hfY 0:32
+  ],
   Fritzlar: [
     'Vier Fachwerkhäuser am Stück! 2019 hatte der VIP-Stream hier zum ersten Mal einen Guide 🏘️', // Wiki, 05.07.2019 Fritzlar - Street Food Festival
     'Der Ritter vorm Fachwerk wartet: VIP-Brunnen von BrunnenTV wurde 2019 hier der Kump ⚔️⛲', // Wls1JLCBUvU 0:27, Der Kump-Brunnen in Fritzlar
