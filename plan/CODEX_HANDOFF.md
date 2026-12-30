@@ -1,5 +1,14 @@
 # Übergabe für Claude Code
 
+## Nachtmeldungen · `codex/nachtmeldungen`
+
+[Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8197462097) · [Fall mit mehreren Seiten](https://github.com/Origamihase/racer/issues/540#issuecomment-8200048762)
+
+- Dauertest und Rüttel-Probe suchten nur auf der ersten Seite und nur nach dem Titel. Damit konnten sie ein fremdes Issue kommentieren oder schließen. Lag die Meldung erst auf der nächsten Seite, konnte die Nacht ein zweites Issue eröffnen.
+- Beide suchen alle Seiten nach einem offenen Issue von `github-actions[bot]` mit dem genauen Titel ab. PRs zählen nicht. Bei mehreren Treffern gilt die neueste Meldung. Scheitert ein Abruf, bricht der Schritt vor dem ersten Schreibzugriff ab.
+- `ci-test` prüft beide Suchbefehle und spielt in Bash leere, einzelne und mehrere Treffer sowie einen Lesefehler nach. In der separaten Probe mit dem echten `gh` am lokalen Testserver lagen je 102 von 168 Abläufen daneben. Nach der Änderung stimmen alle 336, auch bei Fehlern auf Folgeseiten.
+- Die Schreibzugriffe sind lokal nachgestellt. Auf GitHub blieb es bei der Suche. Erst die nächste planmäßige Nacht schreibt wieder eine Meldung, falls sie nötig ist. Die Firefox-Probe bleibt ein eigener Auftrag.
+
 ## Nachtrag zu Lauf 56 und zur Browser-Probe
 
 [Lauf 56 #650](https://github.com/Origamihase/racer/pull/650) · [Prüfungen](https://github.com/Origamihase/racer/actions/runs/52567752003) · [Veröffentlichung](https://github.com/Origamihase/racer/actions/runs/52584382501)
