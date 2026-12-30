@@ -6,6 +6,9 @@
 //
 // In den gebauten Orten steckt bei Regen kein Schirm eines Fans in etwas, das dort steht, gemessen an den Ecken des Schirms und
 // am Grundriss der Bausteine. Wo Platz ist, spannen sie ihn weiter auf.
+//
+// 30.12.2026: Wer einen Schirm dabeihat, wird reihum längs der Straße verteilt und ändert sich, sobald im Ort jemand dazukommt.
+// Darum bekommt hier jeder Fan einen, der ihn aufspannen dürfte.
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -13,7 +16,7 @@ installDom();
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { figurNetz, GELENK, FACH } = await import('../src/world/kit/figur.js');
-const { stellung, stelleAuf } = await import('../src/world/kit/leben.js');
+const { besetze, stellung, stelleAuf } = await import('../src/world/kit/leben.js');
 const HA = await import('../src/world/kit/haltung.js');
 const { aabb } = await import('../src/world/kit/layout.js');
 const { places, townLen } = await import('../src/map/graph.js');
@@ -48,7 +51,6 @@ function schirm(w) {
   return out;
 }
 
-let offen = 0;
 for (const name of ['Leuna', 'San Francisco', 'Königsbrunn', 'München', 'Hanau']) {
   const p = places.find((q) => q.name === name);
   const len = townLen(p.pop);
@@ -57,9 +59,13 @@ for (const name of ['Leuna', 'San Francisco', 'Königsbrunn', 'München', 'Hanau
   const fans = g.leben.userData.leute.filter((w) => w.halter && w.halter === g.fans);
   ok(fans.length > 5, `${name}: nur ${fans.length} Fans`);
   const fest = plan.items.filter((it) => it.fp && !it.external && !it.tiefe && it.fp.h > 1.6 && !/^(pavement|plaza|lawn)/.test(it.name) && city.info(it.name).kind !== 'tree').map((it) => ({ it, r: aabb(it.fp) }));
+  let hier = 0;
   for (const w of fans) {
-    if (!w.look.schirm) continue;
-    offen++;
+    ok(!w.unter || !w.look.schirm, `${name}: ${w.art} (${w.tut}) steht an einer Wand und spannt seinen Schirm auf`);
+    if (w.unter || w.tut !== 'winkt' || w.art === 'kind') continue;
+    besetze(w, 17, { schirm: true });
+    ok(w.look.schirm, `${name}: ${w.art} bekommt keinen Schirm`);
+    hier++;
     const ecken = schirm(w);
     ok(ecken.length > 20, `${name}: ${w.art} hat einen Schirm ohne Stoff`);
     for (const { it, r } of fest) {
@@ -67,9 +73,10 @@ for (const name of ['Leuna', 'San Francisco', 'Königsbrunn', 'München', 'Hanau
       ok(!drin.length, `${name}: Der Schirm von ${w.art} (${w.tut}) bei x ${w.x.toFixed(1)}, u ${w.u.toFixed(1)} steckt mit ${drin.length} Ecken in ${it.name}`);
     }
   }
+  // Von den beiden Winkenden steht einer an der Wand, der andere hat Platz
+  ok(hier === 1, `${name}: ${hier} statt 1 Fan kann seinen Schirm aufspannen`);
   city.release(g);
 }
-ok(offen >= 4, `Nur ${offen} Fans haben einen Schirm`);
 
 console.log(fails ? `${fails} von ${checks} Prüfungen fehlgeschlagen` : `Schirme der Fans: ${checks} Prüfungen, alle grün`);
 process.exit(fails ? 1 : 0);
