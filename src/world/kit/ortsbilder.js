@@ -64,6 +64,7 @@ import { domPaderborn } from './ortsbild-paderborn.js';
 import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { lindenplatzOffenburg } from './ortsbild-offenburg.js';
+import { universitaetRostock } from './ortsbild-rostock.js';
 import { rathausVilnius } from './ortsbild-vilnius.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
 import { marktHilpoltstein } from './ortsbild-hilpoltstein.js';
@@ -436,7 +437,8 @@ export function ortsbilder() {
   platz('Rex', 'Kapelle unter der großen Linde', linde(16), giebel(6, 6, weiss, rot), baum('obst', 9));
   platz('Riedstadt', 'Büchnerhaus im Ried', land(16, 8, sand, rot), linde(13), giebel(9, 7, weiss));
   platz('Romanshorn', 'Kirche am Fährhafen', kirche(12, 9, stein, rot), giebel(7, 15, weiss), segel(14, sand));
-  platz('Rostock', 'Kröpeliner Tor', stufen(9, 14), klinker(tor(10, 32, rot, rot)), stufen(8, 12, sand));
+  platz('Rostock', 'Hauptgebäude der Universität am Universitätsplatz', universitaetRostock);
+  dahinter('Rostock', 'Kröpeliner Tor', stufen(9, 14), klinker(tor(10, 32, rot, rot)), stufen(8, 12, sand));
   platz('Rotterdam', 'Gelbe Kubushäuser', kubushaeuserRotterdam);
   platz('Roßhaupt', 'Zwiebelturm in Rozvadov', tanne(14), kirche(11, 9, weiss, grau), zwiebel(5, 17, gelb, schiefer));
   platz('Rumia', 'Kaschubische Giebel und Kiefern', giebel(10, 8, sand, rot), tanne(16), giebel(9, 8, weiss, schiefer));
