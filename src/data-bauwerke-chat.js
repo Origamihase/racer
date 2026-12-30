@@ -149,6 +149,10 @@ export const BAUWERK_CHAT = {
     'Sechs Pfeiler! So zählte Adam 2023 in Helsinki nach: „2, 4, 6, ja, ja, das ist es“ 🏛️', // XRwjv__9TuI 34:58
     'Blau! Adam 2023: „In Finnland gehört es zur breiten Tradition, blaue Fenster zu benutzen“ 💙', // XRwjv__9TuI 33:49
   ],
+  Herford: [
+    'Große Uhr am Turm! Adam 2023: „Ich habe nämlich, glaube ich, kein Uhrheberrecht“ 🕰️😂', // 0V_p1Y-0-hQ 18:30
+    'Giebel! Adam aus der Architektur-AG: „Keiner hat gemerkt, dass ich nicht der Lehrer bin“ 😂', // EoJcCoobhek 0:14, BrunnenTV 2020
+  ],
   Hilpoltstein: [
     'Am Markt steht ein rosa Haus! Adam 2018: „ich denke nie an einen rosa Elefanten“ 🐘', // hwIbo9D8WAI 2:49:12
     'Laden im Fachwerk! Verkäuferin: „da bin ich die Falsche“ – „Du bist doch die Einzige hier“ 😂', // YKOWUZebxEw 1:53:13
@@ -416,6 +420,10 @@ export const BAUWERK_CHAT = {
   ],
   Wüstenrot: [
     'Eine Burg! In Hameln kaufte Adam 2025 ein Schwert und hieß dann „Adam Lord von Wolke“ 🏰⚔️', // t0DozIeITSU 15:36 bis 16:46
+  ],
+  Überlingen: [
+    'Adam 2017 in Konstanz zu Gästen aus Überlingen: „Gibt es noch einen Lingen?“ „Nein.“ 😂🌊', // Kj4ybwL1-0Y 2:30:58
+    'Rechts, Haus Fauler Pelz! Adam 2018 über seine Datenbank: „weil ich zu faul bin“ 😴💻', // f1jqNVUH5Co 3:06:32, Potsdam 22.03.2018
   ],
   Zgorzelec: [
     'Kulturhaus! Adam über verschiedene Kulturen: „Du kommst aus Bayern, ich stream in Full HD“ 😂', // 9gUbPeF9DaI 3:16:35

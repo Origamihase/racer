@@ -311,7 +311,8 @@ export const LANDMARK_DIMS = {
   "platz-Helsinki": {"w":42,"d":16.4,"h":17.6},
   "platz-Hemmoor": {"w":23,"d":11,"h":22},
   "platz-Hennigsdorf": {"w":31,"d":11,"h":30},
-  "platz-Herford": {"w":34,"d":16,"h":24},
+  "hinten-Herford": {"w":34,"d":16,"h":24},
+  "platz-Herford": {"w":39.8,"d":18.6,"h":44.6},
   "platz-Hermeskeil": {"w":31,"d":28,"h":16},
   "platz-Hilpoltstein": {"w":41.4,"d":18.2,"h":25},
   "platz-Hirtshals": {"w":25,"d":11,"h":26},
@@ -557,5 +558,7 @@ export const LANDMARK_DIMS = {
   "platz-Zürich": {"w":35.6,"d":13.4,"h":40.3},
   "platz-Èze": {"w":36,"d":12,"h":23},
   "platz-Überlingen": {"w":32,"d":11,"h":30},
+  "hinten-Überlingen": {"w":30,"d":11,"h":30},
+  "platz-Überlingen": {"w":45.8,"d":18.6,"h":21.2},
   "platz-SkylineTV-LIVE-Stadt": {"w":28,"d":12,"h":24},
 };
