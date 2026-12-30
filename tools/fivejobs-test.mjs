@@ -444,7 +444,28 @@ console.log('8. Ohne Berührung:');
   g.player.collide = collide;
   S.step(1);
   ok(W.stats.lost === 1 && W.stats.won === 0, `Spontan-Wette „sauber“ nach dem Rempler: gewonnen ${W.stats.won}, verloren ${W.stats.lost}`);
-  console.log('  Baustelle mit und ohne Rempler (Keime 11, 12), Spontan-Wette „sauber“ mit Rempler');
+  // Eine Wette gilt ab der Hupe. Was zwischen Angebot und Hupe war, zählt nicht. (30.12.2026: Die Zählerstände stammten
+  // vom Angebot, bis zu zwölf Sekunden davor: Ein Kratzer dazwischen verlor „ohne Kratzer“ im Bild nach dem Hupen, zwei
+  // knappe Manöver gewannen „2× haarscharf“ sofort)
+  for (const [kind, davor, danach, soll] of [
+    ['sauber', (h) => h.player.damage.scrape('right'), null, 'offen'],
+    ['sauber', null, (h) => h.player.damage.scrape('right'), 'verloren'],
+    ['haarscharf', (h) => (h.stats.nearMisses += 2), null, 'offen'],
+    ['haarscharf', null, (h) => (h.stats.nearMisses += 2), 'gewonnen'],
+  ]) {
+    const L = lauf(9);
+    L.S.step(60);
+    const Q = L.g.wetten;
+    Q.offer = { kind, w: WETTEN[kind].make(L.g, () => 0), name: 'Prüfer', text: `Wette ${kind}`, until: L.g.t + 12 };
+    davor?.(L.g);
+    hupeFrei(L.g);
+    ok(Q.horn(), `Die Spontan-Wette „${kind}“ ließ sich nicht annehmen`);
+    danach?.(L.g);
+    L.S.step(0.2);
+    const ist = Q.stats.won ? 'gewonnen' : Q.stats.lost ? 'verloren' : 'offen';
+    ok(ist === soll, `Spontan-Wette „${kind}“, das Ereignis kam ${davor ? 'vor' : 'nach'} der Hupe: ${ist} statt ${soll}`);
+  }
+  console.log('  Baustelle mit und ohne Rempler (Keime 11, 12), Spontan-Wetten mit Rempler, Kratzer und Haarscharf vor und nach der Hupe');
 }
 
 // --- 9. Der letzte Job in einer Szene: Mini Adams Dank kommt danach ---------------------------------------------------

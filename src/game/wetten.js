@@ -39,7 +39,9 @@ function freieAutobahn(g, meter) {
 /**
  * Die Wetten. ok(g): passt sie gerade, auch zum Weg, der noch kommt; secs: ihre Frist, wo sie fest ist (oder zur Wahl
  * steht); make(g, rnd): Ziel, Frist (Sekunden, Infinity: keine; mit uhr in Sekunden der Uhr des Spiels, Wetten.now),
- * Einsatz und die Zahlen für den Text; done/lost(g, w): gewonnen, verloren (sonst läuft sie weiter, bis die Frist um
+ * Einsatz und die Zahlen für den Text; ab(g): die Zählerstände, ab denen sie gilt, genommen beim Annehmen (30.12.2026:
+ * Sie stammten vom Angebot, bis zu zwölf Sekunden davor. Wer dazwischen die Leitplanke streifte, verlor „ohne Kratzer und
+ * Rempler“ im Bild nach dem Hupen, und zwei knappe Manöver vor der Hupe gewannen „2× haarscharf“ sofort); done/lost(g, w): gewonnen, verloren (sonst läuft sie weiter, bis die Frist um
  * ist); halt(g): ruht gerade (wie in einer Folge: Die Frist steht); show(g, w): Stand für die Zeile in der Jobliste
  * (0..1).
  */
@@ -47,7 +49,8 @@ export const WETTEN = {
   haarscharf: {
     ok: (g) => g.player.kmh > 90 && freieAutobahn(g, (g.player.kmh / 3.6) * (WETTE.offer + WETTEN.haarscharf.secs)),
     secs: 60,
-    make: (g, rnd) => ({ k: 2, secs: WETTEN.haarscharf.secs, stake: 5 + 5 * Math.floor(rnd() * 2), base: g.stats.nearMisses }),
+    make: (g, rnd) => ({ k: 2, secs: WETTEN.haarscharf.secs, stake: 5 + 5 * Math.floor(rnd() * 2) }),
+    ab: (g) => ({ base: g.stats.nearMisses }),
     count: (g, w) => g.stats.nearMisses - w.base,
     done: (g, w) => WETTEN.haarscharf.count(g, w) >= w.k,
     show: (g, w) => WETTEN.haarscharf.count(g, w) / w.k,
@@ -57,8 +60,9 @@ export const WETTEN = {
     ok: (g) => g.player.kmh > 60,
     make: (g, rnd) => {
       const min = 1 + Math.floor(rnd() * 3);
-      return { min, dauer: min === 1 ? 'Eine Minute' : `${min} Minuten`, secs: min * 60, stake: 5 * min, hits: g.stats.crashes, marks: scratchMarks(g.player.damage) };
+      return { min, dauer: min === 1 ? 'Eine Minute' : `${min} Minuten`, secs: min * 60, stake: 5 * min };
     },
+    ab: (g) => ({ hits: g.stats.crashes, marks: scratchMarks(g.player.damage) }),
     done: (g, w) => g.t - w.t0 >= w.secs,
     lost: (g, w) => g.stats.crashes !== w.hits || scratchMarks(g.player.damage) !== w.marks,
     // (im Stand ruht sie. Code-Audit 11 R69-A7, 23.12.2026: „3 Minuten ohne Kratzer und Rempler“ gewann auch, wer nach dem
@@ -241,7 +245,7 @@ export class Wetten {
     if (!o || this.bet || (g.landmark && g.landmark.seen && !g.landmark.greeted) || g.muster?.grussOffen?.(true) || g.memes?.wagenOffen?.(true) || g.gags?.hupeOffen?.()) return false;
     this.offer = null;
     const t0 = this.now(o.w);
-    this.bet = { ...o, ...o.w, t0, end: t0 + o.w.secs, seen: t0 };
+    this.bet = { ...o, ...o.w, ...WETTEN[o.kind].ab?.(g), t0, end: t0 + o.w.secs, seen: t0 };
     this.stats.taken++;
     g.ui.dropKey('wette');
     g.ui.toast(`🤝 Wette gilt: ${o.text}`, 'good', 'wette', null, FRIST.antwort);
