@@ -155,7 +155,7 @@ export const tetraederHalde = davorFrei(teil(42, 20.6, 29, b => {
     rohr(halb[i], punkt(boden[i], boden[j]), 0.15);
     rohr(halb[i], punkt(boden[i], boden[k]), 0.15);
     rohr(halb[i], fuss[i], 0.13);
-    F.rod([fuss[i][0] * 1.12, h - 0.4, fuss[i][2] + (fuss[i][2] - mitte[2]) * 0.12], [fuss[i][0], y0 - 0.05, fuss[i][2]], 0.5, FASSADE.kiesel, { seg: lod ? 6 : 10, r1: 0.4 });
+    F.rod([fuss[i][0] * 1.16, h - 1.3, fuss[i][2] + (fuss[i][2] - mitte[2]) * 0.16], [fuss[i][0], y0 - 0.05, fuss[i][2]], 0.5, FASSADE.kiesel, { seg: lod ? 6 : 10, r1: 0.4 });
     if (lod) continue;
     rohr(fuss[i], punkt(boden[i], boden[j]), 0.12);
     rohr(fuss[i], punkt(boden[i], boden[k]), 0.12);
@@ -168,7 +168,7 @@ export const tetraederHalde = davorFrei(teil(42, 20.6, 29, b => {
   F.cyl(0, h - 0.4, mitte[2], 0.46, 0.4, 3.4, FASSADE.kiesel, { seg: lod ? 6 : 10 });
   // Zwei Aussichtsringe, der obere liegt schräg, dazu die Treppen
   const ring = (x, y, z, r, kipp) => b.xf([x, y, z], [kipp, 0, -kipp * 0.6], 1, () => {
-    F.lathe(0, 0, 0, [[r - 0.75, 0], [r, 0], [r, 0.7], [r - 0.12, 0.7], [r - 0.12, 0.14], [r - 0.63, 0.14], [r - 0.63, 0.7], [r - 0.75, 0.7], [r - 0.75, 0]], P.darkMetal, { seg: lod ? 10 : 18 });
+    F.lathe(0, 0, 0, [[r - 0.75, 0], [r, 0], [r, 0.7], [r - 0.12, 0.7], [r - 0.12, 0.14], [r - 0.63, 0.14], [r - 0.63, 0.7], [r - 0.75, 0.7], [r - 0.75, 0]], P.darkMetal, { seg: lod ? 10 : 18, bottom: true });
   });
   ring(1.5, y0 + 5.7, mitte[2] + 0.4, 1.9, 0);
   ring(-0.9, y0 + 8.1, mitte[2] - 0.2, 1.75, 0.2);
