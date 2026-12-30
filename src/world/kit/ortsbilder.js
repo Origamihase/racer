@@ -73,6 +73,7 @@ import { martinskircheLandshut } from './ortsbild-landshut.js';
 import { stadtkircheLangen } from './ortsbild-langen.js';
 import { oswaldSeefeld } from './ortsbild-seefeld.js';
 import { domFreising } from './ortsbild-freising.js';
+import { hafenStade } from './ortsbild-stade.js';
 import { kaiserbadTeplice } from './ortsbild-teplice.js';
 import { marktHilpoltstein } from './ortsbild-hilpoltstein.js';
 import { marktStaufen } from './ortsbild-staufen.js';
@@ -490,7 +491,7 @@ export function ortsbilder() {
   platz('St. Goar', 'Mauern von Rheinfels', bruchstein(boegen(3, 18, 11, grau)), bruchstein(turm('wehr', 10, 16, stein)), linde(13));
   platz('St. Goarshausen', 'Burg Katz mit rundem Bergfried', bruchstein(rund(5, 17.4)), bruchstein(giebel(12, 14, stein, schiefer)), bruchstein(zinnen(9, 25, grau)));
   platz('St. Wendel', 'Wendalinusbasilika', turm('haube', 10, 31, sand, schiefer), kirche(17, 15, stein), land(11, 10, gelb, schiefer));
-  platz('Stade', 'Schwedenspeicher am Hafen', haus('speicher', 16, 13, ziegel, rot), segel(15, sand));
+  platz('Stade', 'Schwedenspeicher am Alten Hafen', hafenStade);
   platz('Stockholm', 'Kulturhuset am Sergels torg', kulturhusetStockholm);
   platz('Staufen im Breisgau', 'Das Rathaus mit seinen Staffelgiebeln, dem Uhrtürmchen und den gemalten Wappen', marktStaufen);
   platz('Stavanger', 'Sverd i fjell, drei Schwerter im Fels, und Holzhäuser', giebel(8, 7, weiss, schiefer), giebel(8, 8, rosa, grau), schwerterImFels);

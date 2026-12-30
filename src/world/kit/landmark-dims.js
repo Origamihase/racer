@@ -488,7 +488,7 @@ export const LANDMARK_DIMS = {
   "platz-St. Goar": {"w":35,"d":11,"h":16},
   "platz-St. Goarshausen": {"w":26,"d":11,"h":25},
   "platz-St. Wendel": {"w":38,"d":11,"h":31},
-  "platz-Stade": {"w":28,"d":11,"h":22.58},
+  "platz-Stade": {"w":43.4,"d":18.6,"h":21},
   "platz-Stockholm": {"w":46,"d":17,"h":17.8},
   "platz-Staufen im Breisgau": {"w":39.4,"d":16.8,"h":39.5},
   "platz-Stavanger": {"w":34,"d":13,"h":15.2},
