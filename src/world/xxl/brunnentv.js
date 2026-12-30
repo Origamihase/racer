@@ -286,15 +286,17 @@ function vorderseite(f, fi) {
  */
 export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   const P = { ...CLASSIC, ...(plan || {}) };
-  // Fenster: 0,1 m höher als zuerst gebaut, damit die Leiste unter dem Fenster den Trichter weiter unten quert. Ganz
-  // darunter läuft sie aus keiner Kamerahöhe: Sie liegt nur gut 10 cm vor dem Trichter, dessen Rand unter ihre Höhe
-  // reicht; frei wäre er erst bei knapp 2 m, und schon ab 1,4 m schiebt sich die A-Säule vor Mini Adams Auge.
-  const fenster = [MOUTH[0] - 1.3, MOUTH[1] + 0.3, MOUTH[2] - 1.0];
   // Mini Adams Mund: geht die Folge durchs Fenster des Beifahrers (fi.seite −1, brunnenSeite), sitzt er auf der anderen
   // Seite des Wagens und ruft quer über den Beifahrersitz hinaus – Fenster und Profil stehen weiter vor dem offenen
   // Fenster zum Brunnen, schauen aber hinein auf ihn und das Megafon
   const drueben = !!fi && fi.seite < 0;
   const mund = drueben ? [-MOUTH[0], MOUTH[1], MOUTH[2]] : MOUTH;
+  // Fenster: 0,1 m höher als zuerst gebaut, damit die Leiste unter dem Fenster den Trichter weiter unten quert. Ganz
+  // darunter läuft sie aus keiner Kamerahöhe: Sie liegt nur gut 10 cm vor dem Trichter, dessen Rand unter ihre Höhe
+  // reicht; frei wäre er erst bei knapp 2 m, und schon ab 1,4 m schiebt sich die A-Säule vor Mini Adams Auge.
+  // Drüben sitzt er weiter weg, der Blick quert die Scheibe also weiter vorn und höher: Die Kamera steht dort tiefer und
+  // weiter hinten, sonst läuft die A-Säule quer über Auge und Nase (London, 30.12.2026; brunnenblick-test).
+  const fenster = [MOUTH[0] - 1.3, MOUTH[1] + (drueben ? 0.17 : 0.3), MOUTH[2] - (drueben ? 0.68 : 1.0)];
   // Maße des Brunnens und sein eigener Rahmen (+z: seine Vorderseite) wie beim Standbild (stillShot)
   const fr = fi && fi.r > 0 ? fi.r : Math.max(1.5, r - 0.8);
   const vorn = vorderseite(f, fi);

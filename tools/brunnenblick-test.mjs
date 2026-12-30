@@ -1,9 +1,9 @@
 // Was man bei BrunnenTV wirklich im Bild sieht, durch die echte Szene (scenes/tv.js tvBegin, tvPlace, kameras.js setFov),
 // mit dem gebauten Wagen, der echten Figur und dem gebauten Brunnen, in vier Bildformaten.
-//   1. Mini Adams Gruß (Einstellung „Profil“, durchs Fenster des Fahrers und im Linksverkehr des Beifahrers): Augen,
+//   1. Mini Adams Gruß („Fenster“ und „Profil“, durchs Fenster des Fahrers und im Linksverkehr des Beifahrers): Augen,
 //      Nase und Mund sind im Bild, und keine Säule, kein Holm und kein getöntes Glas steht davor, sein Kopf ist fast ganz
 //      zu sehen. Geschnitten werden die Dreiecke des Wagens. (Fehlersuche 30.12.2026: „Profil“ zeigte in jeder zweiten
-//      Folge nur den halben Kopf hinter der B-Säule.)
+//      Folge nur den halben Kopf hinter der B-Säule, im Linksverkehr lief die A-Säule quer über das Gesicht.)
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
 import { installHud } from './lib/fakedom.mjs';
 
@@ -137,7 +137,7 @@ let uhr = 0;
 const orte = ['Würzburg', 'Hamburg', 'Mainz', 'Paris', 'London', 'Dublin', 'Valletta', 'Tokio', 'Kapstadt'].map((n) => places.find((p) => p.name === n));
 for (const p of orte) {
   const wo = platz(p);
-  for (const a of ['profil']) {
+  for (const a of ['fenster', 'profil']) {
     for (const [dz, schnitt] of [[0, undefined], [ZIEL_FENSTER.after, SCHNITT[1]], [-WAY.before, SCHNITT[1]]]) {
       tvStop();
       tvRun.plan = null;
@@ -175,7 +175,7 @@ for (const p of orte) {
   tvStop();
   wo.object.userData.unref?.();
 }
-ok(gruss.seiten.size === 2 && gruss.bilder > 100, `nur ${gruss.bilder} Bilder vom Gruß (${[...gruss.seiten].join(', ')})`);
+ok(gruss.seiten.size === 4 && gruss.bilder > 200, `nur ${gruss.bilder} Bilder vom Gruß (${[...gruss.seiten].join(', ')})`);
 
 console.log(`Gruß: ${gruss.bilder} Bilder an ${orte.length} Orten, vom Kopf mindestens ${(gruss.kopf * 100).toFixed(0)} % zu sehen`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);
