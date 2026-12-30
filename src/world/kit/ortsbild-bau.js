@@ -1,7 +1,8 @@
 // Kleine Wahrzeichen am Brunnenplatz. Jedes Teil steht um x = 0, vor der Wand ist +z.
 // Die Breiten ergeben zusammen die Platzbreite. Türme springen vor, Flügel liegen weiter
 // hinten, damit die Silhouette auch bei der schrägen Anfahrt lesbar bleibt.
-import { PAL as P } from './palette.js';
+import { PAVES } from './steckbrief.js';
+import { FASSADE, PAL as P } from './palette.js';
 import { mix } from './citycore.js';
 import { arch, archWin, clock, dome, onion } from './haus-bau.js';
 import { spruce, kahlerBaum, herbstton } from './parts.js';
@@ -21,6 +22,21 @@ export const bruchstein = gemauert(BRUCHSTEIN);
 export const quader = gemauert(QUADER);
 /** Teil, für das der Ort bekannt ist. Es steht rechts am Platz (rechts, weil der Wagen von dort kommt), und davor bleibt es frei. */
 export const bauwerk = (w, d, h, bau) => ({ ...teil(w, d, h, bau), bekannt: true });
+
+/** Das Kopfsteinpflaster des Platzes in den Hof oder unter die Markisen fortsetzen (street.js, plaza:kopf). */
+export function platzpflaster(F, links, rechts, vorn, hinten) {
+  const [a, dunkel] = PAVES.kopf.slab;
+  const licht = mix(a, FASSADE.weiss, 0.08);
+  const y = 0.12;
+  for (let z = vorn; z > hinten; z -= 2) {
+    const z1 = Math.max(z - 2, hinten);
+    for (let x = links; x < rechts; x += 2) {
+      const x1 = Math.min(x + 2, rechts);
+      const farbe = Math.round((x + z) / 2) % 2 ? licht : dunkel;
+      F.quad([x, y, z], [x1, y, z], [x1, y, z1], [x, y, z1], farbe, { flat: true });
+    }
+  }
+}
 
 export function platz(key, title, ...teile) {
   const w = teile.reduce((sum, t) => sum + t.w, 0);
