@@ -211,6 +211,26 @@ for (const [szene, an, aus] of [
   ok(!mitten, `Hey OMI, ${szene}: Die Bitte platzt in die Szene`);
   ok(da() === 1, `Hey OMI, ${szene}: bezahlt und danach ${da()}-mal zu hören statt einmal`);
 }
+// (Hinweis von Codex, 30.12.2026: Begann die Szene erst nach der Bitte, noch vor der Antwort, blieben Heizung und OMI ganz aus)
+for (const szene of ['charging', 'automat']) {
+  const { S, g, step } = stream(7);
+  step(30);
+  for (let i = 0; i < 600 && (g.tv || g.charging || g.automat || g.funkloch > 0 || g.speech.busy); i++) step(0.5);
+  const v = HEY_OMI[(g.heyOmiN || 0) % HEY_OMI.length];
+  const t0 = g.t;
+  const gesagt = (wer, text) => S.log.speak.filter((l) => l.t >= t0 && l.who === wer && l.text === text).length;
+  g.liveAktion(AKTIONEN.find((a) => a.id === 'heyomi'), 'Brunnenfreund');
+  for (let i = 0; i < 2400 && !gesagt('durchsage', v.bitte); i++) step(0.05);
+  step(v.bitte.length / 14 + 0.12);
+  ok(gesagt('durchsage', v.bitte) === 1 && !gesagt('nomi', v.omi), `Hey OMI, ${szene}: Die Szene soll zwischen Bitte und Antwort beginnen`);
+  Object.defineProperty(g, szene, { get: () => ({}), configurable: true });
+  step(50);
+  const mitten = gesagt('nomi', v.omi);
+  delete g[szene];
+  step(40);
+  ok(!mitten && gesagt('nomi', v.omi) === 1, `Hey OMI, ${szene} nach der Bitte: OMI antwortet ${mitten}-mal in der Szene und ${gesagt('nomi', v.omi)}-mal insgesamt statt einmal danach`);
+  ok(g.heizung[v.heiz], `Hey OMI, ${szene} nach der Bitte: Die Heizung bleibt aus`);
+}
 console.log('Hey OMI: nach der Szene');
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

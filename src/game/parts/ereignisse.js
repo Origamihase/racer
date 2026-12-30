@@ -882,8 +882,9 @@ export class EreignissePart {
           if (answered || item.dropped) return;
           // spricht die Bitte noch (die Sprachausgabe braucht länger als geschätzt), wartet OMI, bis sie fertig ist
           if (!item.ended && this.speech.current && this.speech.current.text === v.bitte) return void this.later(0.3, answer);
+          // … und ebenso das Ende einer Szene, die gerade begonnen hat (30.12.2026: Heizung und OMI entfielen für immer)
+          if (scene()) return void this.later(0.5, answer);
           answered = true;
-          if (scene()) return;
           this.say(v.omi, 'happy');
           this.heizung[v.heiz] = true;
           this.eco.cheer('funny');

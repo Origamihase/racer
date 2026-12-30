@@ -953,10 +953,11 @@ export class Game {
     else if (chance(0.7)) this.later(0.6, () => this.chat(this.chatLine(wer.konter)));
   }
 
-  burst(pool, n = 3, spread = 2.5) {
+  /** Mehrere Chatzeilen kurz nacheinander. gilt: Bedingung, die jede Zeile noch einmal prüft, wenn sie dran ist. */
+  burst(pool, n = 3, spread = 2.5, gilt = null) {
     const list = typeof pool === 'function' ? null : pool;
     for (let i = 0; i < n; i++) {
-      this.later(rand(0.1, spread), () => this.chat(list ? this.chatLine(list) : pool()));
+      this.later(rand(0.1, spread), () => (!gilt || gilt()) && this.chat(list ? this.chatLine(list) : pool()));
     }
   }
 
@@ -1486,8 +1487,13 @@ export class Game {
       if (this.radioTuned !== n || this.t > bis) return;
       if (!spielt()) return void this.later(0.5, antwort);
       if (this.t - (this.radioT ?? -99) < RADIO_CHAT.pause) return;
-      this.radioT = this.t;
-      this.burst(lines, id ? 2 : 1, 2);
+      // (auch die Zeilen selbst kommen erst nach und nach: Wer dazwischen weiterschaltete, las noch zweimal den alten Sender)
+      const gilt = () => {
+        if (this.radioTuned !== n || !spielt()) return false;
+        this.radioT = this.t;
+        return true;
+      };
+      this.burst(lines, id ? 2 : 1, 2, gilt);
     };
     if (lines) this.later(RADIO_CHAT.nach, antwort);
   }
