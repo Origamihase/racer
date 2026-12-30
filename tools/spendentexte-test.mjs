@@ -15,7 +15,9 @@ import { anlaesse, quellenFehler } from './lib/quellen.mjs';
 import { DATEIEN, LISTEN, tabelle } from './lib/spendentexte-liste.mjs';
 import { BERUF_KM, BERUFE, berufFor, WIKI_LISTE } from '../src/data-berufe.js';
 import { DISCORD_ANTWORTEN, DISCORD_HERZEN } from '../src/data-discord.js';
+import { CHAT } from '../src/data.js';
 import * as daten from '../src/data-spenden.js';
+import { untag } from '../src/game/parts/stream.js';
 import { ORT_ANTEIL, ortsspende, Spendentexte } from '../src/game/spendentexte.js';
 import { places } from '../src/map/graph.js';
 import { fmtCent } from '../src/util.js';
@@ -212,6 +214,16 @@ let imSpiel = 0;
     }
   }
   ok(ortsspende('Gast', 5, '') === `Ortsspende von Gast: ${fmtCent(5)}` && ortsspende('Gast', 5, 'Südpol') === `Ortsspende von Gast: ${fmtCent(5)} für »Südpol«`, 'James’ Zeile zur Ortsspende');
+  // Über die Ortsspenden redet der Chat erst, wenn James die erste gemeldet hat (Audit 11 R82-A32)
+  {
+    const { log, step } = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+    step(1800);
+    const dazu = new Set(CHAT.ortsspende.map(untag));
+    const james = log.chat.filter((m) => m.bot === 'james' && m.text.startsWith('Ortsspende von '));
+    const gesagt = log.chat.filter((m) => !m.bot && dazu.has(m.text));
+    const zuFrueh = gesagt.filter((m) => !james.some((j) => m.t > j.t && m.t - j.t < 8));
+    ok(gesagt.length >= 2 && !zuFrueh.length, `Der Chat redet über Ortsspenden, ehe eine da ist: ${zuFrueh.map((m) => m.text).join(' | ') || `nur ${gesagt.length} Zeilen, das prüft nichts`}`);
+  }
   // onArrive und der Zwischenstopp gehen denselben Weg
   const ziel = readFileSync(new URL('../src/game/parts/ziel.js', import.meta.url), 'utf8');
   ok((ziel.match(/this\.ortsspenden\(t, /g) ?? []).length === 2 && !/'Ortsspende von/.test(ziel), 'ziel.js: Ankunft oder Zwischenstopp schreibt die Ortsspenden an spendentexte.js vorbei');

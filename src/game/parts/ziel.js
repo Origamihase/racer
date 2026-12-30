@@ -930,7 +930,9 @@ export class ZielPart {
     // bis hier steht die letzte Ortsspende spätestens im Chat (ein „5 Cent“-Angebot zum Ziel kommt erst danach)
     this.cent5.arrivedT = this.t + 2.4 + (gifts.length - 1) * 1.1;
     this.ortsspenden(t, gifts);
-    this.later(1.2, () => this.chat(this.chatLine(CHAT.ortsspende)));
+    // (erst, wenn die erste dasteht: Sie kommt nach 1,8 bis 2,4 Sekunden. Audit 11 R82-A32, 31.12.2026: Der Chat rief an
+    // jedem Ziel „Ortsspende! Und wer legt 2 € fürs Bananenmuseum Sierksdorf drauf?“, und dann kam James mit der ersten)
+    this.later(3, () => this.chat(this.chatLine(CHAT.ortsspende)));
     // danach beginnt eine neue Bieterrunde beim ersten Zehner
     this.duel = null;
     this.auction.phase = 'folge';
