@@ -309,7 +309,7 @@ function rundbau(b) {
   const wand = mix(rot, gelb, 0.14);
   const weich = { smooth: 0.7 };
   prism(F, halbrund(R, n, w0), 0, 13.75, wand, { ...weich, top: false });
-  loft(F, [[halbrund(R + 0.3, n, w0), 0], [halbrund(R + 0.3, n, w0), 0.95], [halbrund(R + 0.02, n, w0), 1.1]], sockel, { ...weich, top: false });
+  loft(F, [[halbrund(R + 0.3, n, w0), 0], [halbrund(R + 0.3, n, w0), 0.95], [halbrund(R + 0.02, n, w0), 1.1]], mix(sockel, gelb, 0.03), { ...weich, top: false }); // (eigener Ton: ohne Quader, die liefen um die Rundung ungleich breit)
   loft(F, [[halbrund(R + 0.02, n, w0), 11.95], [halbrund(R + 0.75, n, w0), 12.05], [halbrund(R + 0.75, n, w0), 12.62], [halbrund(R + 0.6, n, w0), 12.75], [halbrund(R + 0.6, n, w0), 13.7]], mix(rot, gelb, 0.3), { ...weich, top: false });
   loft(F, [[halbrund(R + 0.6, n, w0), 13.68], [halbrund(R + 1.35, n, w0), 13.98], [halbrund(R + 1.4, n, w0), 14.5]], sims, weich);
   // oberes Geschoss mit Gesims, Zinkrand und Kuppel
