@@ -12,6 +12,8 @@
 //    sitzt, haben keinen, von den anderen genug.
 // 4. Ein ganzer Schauer, vom ersten Tropfen bis wieder trocken: Beim Auf- und Zuklappen geht der Schirm durch keinen Kopf und
 //    springt nicht. Nicht alle spannen im selben Augenblick auf, und wenn es trocken ist, hat ihn keiner mehr in der Hand.
+// 5. Schirm und Handy gehören in dieselbe Hand: Wer beides hat, steckt das Handy ein, bevor der Schirm erscheint, und holt es
+//    wieder heraus, wenn er weg ist (30.12.2026: Bei 41 Leuten in vier Orten ging der Stiel durch das Handy).
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -288,6 +290,33 @@ for (const { name, plan, ws } of ORTE) {
     ok(letzte - erste > 1, `${name}: Alle spannen im selben Augenblick auf (${(letzte - erste).toFixed(1)} s zwischen dem ersten und dem letzten)`);
     console.log(`${name}: ${mit.length} Schirme durch einen Schauer, der erste ist nach ${erste.toFixed(1)} s offen, der letzte nach ${letzte.toFixed(1)} s; höchstens ${schnell[0].toFixed(1)} m/s`);
   }
+}
+
+// --- 5. Schirm und Handy -------------------------------------------------------------------------------------------------
+{
+  const J = GELENK.telefon * 12;
+  let leute = 0;
+  for (const { name, ws } of ORTE) for (const w of ws) {
+    if (!w.look.schirm || !w.look.telefon) continue;
+    leute++;
+    // (hin und zurück durch jede Stärke des Regens; er zieht das Handy aus dem Mantel und schiebt es wieder hinein, ohne Sprung)
+    let [vor, beides, weg, sprung] = [1, 0, false, 0];
+    const N = 1500;
+    for (let i = 0; i <= N; i++) {
+      stellung(w, 8 + i / 60, null, Math.min(i, N - i) / (N / 2), h, o);
+      stelleAuf(w, h, o, 8 + i / 60, B);
+      const [quer, hoch] = [0, 1].map((a) => Math.hypot(B[J + a], B[J + 3 + a], B[J + 6 + a]));
+      if (h[HA.H.schirm] > 0) beides = Math.max(beides, quer, hoch);
+      weg ||= hoch < 1e-6;
+      sprung = Math.max(sprung, Math.abs(hoch - vor));
+      vor = hoch;
+      if (i === 0 || i === N) ok(Math.abs(hoch - 1) < 1e-6 && Math.abs(quer - 1) < 1e-6, `${name}: ${w.art} (${w.tut}) hat im Trockenen kein ganzes Handy in der Hand (${hoch.toFixed(2)})`);
+    }
+    ok(beides < 1e-6 && weg, `${name}: ${w.art} (${w.tut}, Aussehen ${w.kleid ?? w.seed}) hält Schirm und Handy in derselben Hand`);
+    ok(sprung < 0.2, `${name}: ${w.art} (${w.tut}): Das Handy verschwindet auf einen Schlag (${(sprung * 100).toFixed(0)} % in einem Bild)`);
+  }
+  ok(leute > 20, `nur ${leute} Leute mit Schirm und Handy`);
+  console.log(`${leute} Leute mit Schirm und Handy`);
 }
 
 console.log(fails ? `${fails} von ${checks} Prüfungen fehlgeschlagen` : `Schirme: ${checks} Prüfungen, alle grün`);

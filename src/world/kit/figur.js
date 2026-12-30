@@ -580,6 +580,7 @@ export function koerper(look) {
     kopfY: M.hals + M.hr * 0.94, // Kopfmitte über dem Halsansatz
   };
   K.huelle = aussen(K, 1); // (davor bleiben die Hände, haltung.js vorBauch)
+  K.bauchVorn = Math.max(...K.huelle.map((r) => r.z + r.rz)); // (so viel Platz braucht er bis zum Tisch, haltung.js sitzen)
   return K;
 }
 
