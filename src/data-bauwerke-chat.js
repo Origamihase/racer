@@ -217,6 +217,10 @@ export const BAUWERK_CHAT = {
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
     'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
   ],
+  Luxemburg: [
+    'Goldener Pelikan! Jemand schrieb mal „Du Vogel“. Adams Antwort: „alter du Wellensittich“ 🐦😂', // t1fI5VnsV1s 7:44 bis 7:51, der Pelikan: plan/ORTE.md
+    'Lauter Schaufenster! Bad Homburg 2022, Adam vor Ravioli: „Hä, aber das ist echtes Essen?“ 🍝😂', // 80jJ5wVKZ_c 4:00 bis 4:11
+  ],
   Lüneburg: [
     'Für den Brunnen vorm Rathaus war 2017 „sogar eine längere Geschichte ausgedacht“. Erzähl! ⛲📖', // -o6f2Zr1xNM 1:38:37
     '2017: „Schlossplatz, glaube ich“ … „Rathausplatz, genau.“ Sieht ja auch aus wie ein Schloss 🏰😂', // -o6f2Zr1xNM 1:38:32 bis 1:38:36
@@ -341,6 +345,10 @@ export const BAUWERK_CHAT = {
   Warschau: [
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md
     'Acht Häuser, aber eine Rechnung: „Versucht mal zum Beispiel in Polen einzeln zu bezahlen“ 💸😂', // 7egdG4gxRYs 7:27
+  ],
+  Wetzlar: [
+    'Adam 2017 in Reihen: „Achtung, Fachwerkhaus, Kirchenstraße, da bitte nicht weitergehen“ 🏘️😂', // DpMZB71JMDM 1:10:08, Reihen bei Sinsheim
+    'Alte Münz heißt das Haus. 2018 in Mainz presste Adam „diese lustige Münze für das Publikum“ 🪙', // RaxZ46YXOaU 1:56:49 bis 1:56:53, der Name: plan/ORTE.md
   ],
   Worms: [
     'Kirche! Hannover, nach dem Zaubertrick: „Ciao, ich werde jetzt in die Kirche gehen.“ 🎩⛪', // fY5BlgRN4Mk 27:16
