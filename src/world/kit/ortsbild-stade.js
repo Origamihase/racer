@@ -205,7 +205,7 @@ function speicher(b) {
     });
   }
   walm(b, [-4.62, 4.62, t - 0.36, 0.36], 13.02, 17.6, [0, -2.9], [0, t + 2.9], ziegel);
-  F.box(0, 12.62, 0.16, 8.3, 0.4, 0.24, luecke, { bottom: true });
+  F.box(0, 12.62, 0.16, 8, 0.4, 0.24, luecke, { bottom: true });
   F.box(0, 12.36, 0.06, 7.86, 0.3, 0.16, sand, VORN);
   gaube(b);
   // die Giebelwand
