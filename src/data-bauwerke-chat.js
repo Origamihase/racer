@@ -89,6 +89,10 @@ export const BAUWERK_CHAT = {
     'Vier am Stück! 2017 suchte Adam Fachwerk: „Ich glaube, ich weiß nicht, wie der Ort heißt“ 🧭😂', // dlHhuuqDtjI 2:39:05, auf dem Weg zu Fachwerkhäusern
     'Ein Schiff auf dem Giebel, unten 2021 ein Goldschmied. Der Beruf hätte Adam auch gefallen ⛵💍', // ptA5QyqOMfQ 1:30:30, der Laden: plan/ORTE.md
   ],
+  Coburg: [
+    'Webcam-Jagd hier am Markt 2017: „Blöd nur, dass hier überall Häuser sind.“ 📷😂', // 9W-j7EIyuj4 1:11:21
+    'Genau hier 2017: „und haben hier natürlich dann auch unser Rathaus“. Es steht noch 🏛️😄', // 9W-j7EIyuj4 1:07:35
+  ],
   Danzig: [
     'Danzig, vom Riesenrad aus 2017: „Das sind doch schöne Häuser.“ Und eins bunter als das andere 😍', // dEbgyKT-xbo 2:40:57, M3eXZ3FXdUs 13:21
     'Adam 2017 über Danzig: „hier wurde wahnsinnig viel restauriert“. Man sieht es, alles glänzt ✨', // M3eXZ3FXdUs 13:30
@@ -248,6 +252,10 @@ export const BAUWERK_CHAT = {
   Regensburg: [
     'Auf den Zinnen ist Platz für viele Tauben. 2019 traf Adam hier eine echte Taubenschützerin 🕊️❤️', // Y5QNyLM1Gxg 0:23, Regensburg 04.04.2019
     'Regensburg 2019: Der Kellner sah den Stream und brachte, was der Chat wollte. Dort auch? 🍹', // Y5QNyLM1Gxg 3:29
+  ],
+  Kleve: [
+    'Ein Schwan auf der Spitze! Hamburg 2017: „dann kannst du dich an die Schwäne verfüttern“ 🦢😂', // AMnB8bdbpdM 0:23:48
+    'Zum Team gehören laut Adam 2017 alle „bis hin zur Schwanenfamilie“. Da oben sitzt der Chef 🦢👑', // th6np8QXaNY 1:21, Heide-Park Soltau 20.07.2017
   ],
   Koblenz: [
     'Sechs Bögen, kaum Interviews: „Meine Quote bei Interviews ist hier nicht so gut heute“ 🎤😅', // SrPchdojOIc 8:24, Koblenz 31.05.2018
@@ -477,6 +485,10 @@ export const BAUWERK_CHAT = {
   Trondheim: [
     '57 Figuren am Dom! Im Spielzeugladen in Nürnberg hieß es 2018: „Drei Figuren kosten 7 Euro“ 🗿💶', // 15dMc9rcCLo 1:46:49; die 57 Figuren: plan/ORTE.md
     'Nürnberg 2018, am Schönen Brunnen: „40 Figuren zieren“ die Pyramide. Der Dom hier hat 57 ⛲🗿', // 15dMc9rcCLo 45:04 bis 45:16; die 57 Figuren: plan/ORTE.md
+  ],
+  Turku: [
+    'Adam 2023 hier: „Jetzt sind wir bei der Burg Turku.“ Und jetzt sind wir es auch 🥹🏰', // XRwjv__9TuI 38:37
+    'In der Burg fehlt 2023 ein Geländer. Adam: „das ist ja voll die Stolperfalle“ 😅🏰', // XRwjv__9TuI 39:17
   ],
   Valencia: [
     'Adam als Stadtführer in Valencia: „Das ist der Palazzo del Mar... irgendwas.“ 🏛️😂', // j_mqexUfTEM 0:05:38
