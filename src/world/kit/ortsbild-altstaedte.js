@@ -871,7 +871,7 @@ export const konstmuseumGoeteborg = klinker(quader(bauwerk(46, 17, 16.6, b => {
     for (let i = 0; i < 4; i++) F.box(0, yt, (zf - 0.02 + zf + 1.6 - i * 0.4) / 2, 27 - i * 0.05, (i + 1) * 0.3, 1.62 - i * 0.4, i % 2 ? granit : platte, { skip: 'bk' });
     for (const s of [-1, 1]) {
       statue(s * 5.27, yt, zf + 1.1, 1.3);
-      statue(s * 13.2, yt, zf + 1.4, 1.1);
+      statue(s * 13.14, yt, zf + 1.4, 1.1);
     }
     // Die Terrasse mit Pollern und Ketten, dahinter fünf Fahnenmasten
     F.box(0, 0, (zt + zf) / 2, 2 * R, yt - 0.16, zt - zf, granit, { skip: 'bk' });
