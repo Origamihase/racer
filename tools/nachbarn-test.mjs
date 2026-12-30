@@ -99,7 +99,7 @@ const MITTE = new Set(['DE', 'AT', 'CH', 'LI', 'LU', 'CZ', 'PL']);
 let fern = 0;
 for (const p of places) {
   const dorf = p.pop < 5000;
-  if (MITTE.has(p.cc) || p.name === 'Burnhaupt-le-Haut' || !(dorf || ['Amman', 'Tokio', 'Palma'].includes(p.name))) continue;
+  if (MITTE.has(p.cc) || p.name === 'Burnhaupt-le-Haut' || !(dorf || ['Amman', 'Tokio', 'Palma', 'Chicago', 'Los Angeles'].includes(p.name))) continue;
   fern++;
   const namen = planVon(p, true).items.map((it) => it.name);
   ok(!namen.some((n) => /^(inn|farm|timberHouse\d|villageChurch\d)(-|$)/.test(n)), `${p.name} (${p.cc}): Fachwerkhof, Gasthof oder Dorfkirche aus Mitteleuropa`);

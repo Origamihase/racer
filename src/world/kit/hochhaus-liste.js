@@ -27,7 +27,9 @@ export const HOCHHAUS_STAEDTE = {
   'Frankfurt am Main': { echt: 44, ab: 100, q: HD, art: ['hochBank', 'hochRund', 'hochStahl', 'hochStein', 'hochSchraeg', 'hochKisten', 'hochWohn', 'hochScheibe', 'hochKupfer', 'hochKlinker'] },
   Berlin: { echt: 12, ab: 100, q: HD, art: ['hochKlinker', 'hochKisten', 'hochSchraeg', 'hochScheibe', 'hochBunt', 'hochStein'] },
   Köln: { echt: 9, ab: 100, q: HD, art: ['hochScheibe', 'hochRund', 'hochBunt', 'hochKisten', 'hochWohn'] },
-  München: { echt: 6, ab: 100, q: HD, art: ['hochZwilling', 'hochScheibe', 'hochRund', 'hochKisten'] },
+  // (um den Marienplatz steht keins: „auch außerhalb des Stadtkerns auf die Turmhöhe der Frauenkirche von 100 Metern begrenzt“,
+  // de:Liste der Hochhäuser in München)
+  München: { echt: 6, ab: 100, q: HD, aussen: true, art: ['hochZwilling', 'hochScheibe', 'hochRund', 'hochKisten'] },
   Mannheim: { echt: 4, ab: 100, q: HD, art: RUHR },
   Hamburg: { echt: 3, ab: 100, q: HD, art: ['hochKlinker', 'hochScheibe', 'hochKisten'] },
   Essen: { echt: 3, ab: 100, q: HD, art: ['hochRund', 'hochScheibe', 'hochKlinker'] },
@@ -35,7 +37,8 @@ export const HOCHHAUS_STAEDTE = {
   Bonn: { echt: 3, ab: 100, q: HD, art: ['hochKisten', 'hochScheibe', 'hochRund'] },
   Augsburg: { echt: 1, ab: 100, q: HD, art: ['hochHotel'] },
   Leipzig: { echt: 1, ab: 100, q: HD, art: ['hochSchraeg', 'hochScheibe'] },
-  Nürnberg: { echt: 1, ab: 100, q: HD, art: ['hochRund'] },
+  // (der Business Tower an der Ostendstraße, am Ostring: de:Business Tower Nürnberg)
+  Nürnberg: { echt: 1, ab: 100, q: HD, aussen: true, art: ['hochRund'] },
   Stuttgart: { flach: 1, q: HD, art: ['hochScheibe'] },
   Dortmund: { flach: 1, q: HD, art: ['hochBunt'] },
   Bremen: { flach: 1, q: HD, art: ['hochBunt'] },

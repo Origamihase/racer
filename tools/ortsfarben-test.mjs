@@ -1,0 +1,118 @@
+// Farben und Häuser, wie sie zum Ort passen (30.12.2026, Eigentümer: „Geh bitte nochmal jede Stadt durch. Suche nach Fehlern
+// und Optimierungspotenzial.“):
+//   1. ortsfarben.js an einfachen Fällen: Weiß bleibt weiß, ein Ort aus lauter Schiefer bekommt gestrichene Häuser dazu.
+//   2. In einem Ort trägt nicht fast jedes Haus denselben Ton (Zilshausen war schwarz, Beverungen beige, Schwangau braun).
+//      Geprüft an den Orten, in denen es auffiel, und an jedem 7. Ort. Einfarbig bleiben, die es wirklich sind (EINTON).
+//   3. Keine Plattenbauten zwischen Fachwerk und Barock, kein Fachwerk in den Alpen und an der Ostsee, Haus an Haus in kleinen
+//      Städten, Reet nur dort, wo der Steckbrief es nennt, und nie auf hohen Häusern. Keine Türme über dem Marienplatz.
+//   4. Ortstafeln in den Farben des Lands (signs.js): gelb nur in Deutschland.
+// node tools/ortsfarben-test.mjs
+import { installDom } from './lib/fakedom.mjs';
+
+installDom();
+const { W } = await import('../src/curve.js');
+const { createCityKit } = await import('../src/world/kit/city.js');
+const { places, townLen } = await import('../src/map/graph.js');
+const { townPlan } = await import('../src/world/xxl/towns.js');
+const { profileOf } = await import('../src/world/kit/ortsprofil.js');
+const { PAL } = await import('../src/world/kit/palette.js');
+const { abstand } = await import('../src/world/kit/kulisse.js');
+const { stil } = await import('../src/world/kit/stil.js');
+const { VERSCHIEDEN, anstrich, groessterAnteil, hausfarben } = await import('../src/world/kit/ortsfarben.js');
+const { ortstafel } = await import('../src/world/xxl/signs.js');
+
+let fails = 0;
+let checks = 0;
+const ok = (c, text) => {
+  checks++;
+  if (c) return;
+  fails++;
+  if (fails <= 40) console.error('  ✗ ' + text);
+};
+const ort = (name) => places.find((p) => p.name === name) ?? ok(false, `${name} steht nicht auf der Karte`);
+const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+
+// 1. Rechnung
+{
+  const hell = (c) => Math.min(c >> 16, (c >> 8) & 255, c & 255);
+  for (const c of PAL.tuenche) ok(stil(c, true) === c && hell(c) >= 0xe6, `Der Stilfilter macht aus der weißen Wand ${hex(c)} ${hex(stil(c, true))}`);
+  ok(hell(stil(0xfaf7f0, true)) < 0xd0, 'Gegenprobe: Das alte Weiß wurde schon vorher nicht beige');
+  ok(anstrich(0xfaf7f0) === PAL.tuenche[0] && anstrich(0xe5b75a) === 0xe5b75a, 'anstrich tauscht das Falsche');
+  const kit0 = createCityKit(W);
+  const p = ort('Zilshausen');
+  const info = kit0.info('cottage1@schiefer');
+  const grund = info.tints.slice(0, 3);
+  const neu = hausfarben('cottage1@schiefer', info, profileOf(p), 5, grund);
+  ok(groessterAnteil(grund) === 1, 'Gegenprobe: Die drei Schiefertöne unterscheiden sich');
+  ok(groessterAnteil(neu) < 0.7, `Zilshausen: ${Math.round(100 * groessterAnteil(neu))} % der Auswahl sehen gleich aus`);
+  ok(neu.some((c) => grund.concat(info.tints).some((g) => abstand(stil(c, true), stil(g, true)) < VERSCHIEDEN)), 'Zilshausen hat keinen Schiefer mehr');
+}
+
+// 2. und 3. Ganze Orte
+const HAUS = new Set(['village', 'shop', 'town', 'city', 'region']);
+const city = createCityKit(W);
+const planVon = (p) => {
+  const len = townLen(p.pop);
+  return townPlan(city, { kind: 'stadt', profile: 'stadt', place: p.i, s0: 5000, s1: 5000 + len, spotS: 5000 + Math.round(len * 0.6), link: {} });
+};
+const plaene = new Map();
+const plan = (name) => {
+  if (!plaene.has(name)) plaene.set(name, planVon(ort(name)));
+  return plaene.get(name);
+};
+const strasse = (pl) => pl.items.filter((it) => !it.tiefe && HAUS.has(city.info(it.name).kind) && it.name !== 'maypole' && it.tint !== undefined);
+// Haustein in Paris und Genf, Kalkstein auf Malta, Beton in Japan, Bädervillen in Weiß, Backstein im Norden: Das ist ihr Bild
+const EINTON = /haussmann|levante|japanese|baeder/;
+const AUFFAELLIG = ['Zilshausen', 'Beverungen', 'Edertal', 'Warstein', 'Schwangau', 'Dinxperlo', 'Aldenhoven', 'Lahti', 'Perth', 'Fulda', 'Celle'];
+const anteile = [];
+for (const p of places) {
+  if (!AUFFAELLIG.includes(p.name) && p.i % 7 !== 3) continue;
+  const haeuser = strasse(plan(p.name)).map((it) => stil(it.tint, true));
+  const a = groessterAnteil(haeuser);
+  anteile.push(a);
+  const einton = profileOf(p).looks.some(([l]) => EINTON.test(l));
+  ok(a <= (AUFFAELLIG.includes(p.name) ? 0.65 : einton ? 1 : 0.82), `${p.name}: ${Math.round(100 * a)} % der Häuser haben dieselbe Farbe`);
+}
+const viele = anteile.filter((a) => a >= 0.7).length;
+const mittel = anteile.reduce((n, a) => n + a, 0) / anteile.length;
+// (vorher 127 von 427 Orten, im Mittel 60 %)
+ok(viele <= anteile.length * 0.1 && mittel < 0.5, `${viele} von ${anteile.length} Orten sind fast einfarbig, im Mittel tragen ${Math.round(100 * mittel)} % der Häuser denselben Ton`);
+{
+  const binz = strasse(plan('Binz'));
+  const weiss = binz.filter((it) => PAL.tuenche.includes(it.tint)).length / binz.length;
+  ok(weiss > 0.7 && weiss < 0.95, `Binz: ${Math.round(100 * weiss)} % weiße Häuser`);
+}
+const zahl = (name, re) => strasse(plan(name)).filter((it) => re.test(it.name)).length;
+for (const name of ['Celle', 'Fulda', 'Görlitz', 'Konstanz']) ok(zahl(name, /^apartment$/) <= 2, `${name}: ${zahl(name, /^apartment$/)} Wohnblöcke in der Zeile`);
+ok(zahl('Wolfsburg', /^apartment$/) > 2, 'Wolfsburg hat seine Wohnblöcke verloren');
+for (const name of ['Schwangau', 'Prora', 'Zernez', 'Helgoland', 'Wyk auf Föhr']) ok(zahl(name, /^(inn|farm|timberHouse\d)(-|$)/) === 0, `${name}: Hof, Gasthof oder Haus aus Fachwerk`);
+for (const name of ['Prora', 'Wyk auf Föhr']) ok(zahl(name, /^shopCafe/) <= 1, `${name}: ${zahl(name, /^shopCafe/)} Cafés im Dorf`);
+for (const name of ['Rattenberg', 'Mdina', 'Vatikanstadt']) {
+  const stadt = zahl(name, /^(townHouse|oldTown|shop)/);
+  ok(stadt > strasse(plan(name)).length * 0.6, `${name}: nur ${stadt} von ${strasse(plan(name)).length} Häusern stehen Wand an Wand`);
+}
+// Reet
+{
+  const THATCH = city.info('cottage1@brick').roofCol;
+  const reet = (name) => strasse(plan(name)).filter((it) => (it.roof ?? city.info(it.name).roofCol) === THATCH);
+  ok(reet('Werl').length === 0, `Werl: ${reet('Werl').length} Häuser mit Reet`);
+  ok(reet('Sylt').length > 5, `Sylt: nur ${reet('Sylt').length} Häuser mit Reet`);
+  for (const [name] of plaene) for (const it of reet(name)) ok(city.info(it.name).kind === 'village', `${name}: Reet auf ${it.name}`);
+}
+for (const name of ['München', 'Nürnberg']) {
+  const pl = plan(name);
+  const z = pl.fountains.find((f) => f.goal).z;
+  const nah = pl.items.filter((it) => /^hoch/.test(it.name) && Math.abs(it.z - z) < 300);
+  ok(nah.length === 0, `${name}: ${nah.map((it) => it.name)} am Hauptplatz`);
+}
+
+// 4. Ortstafeln
+for (const cc of new Set(places.map((p) => p.cc))) {
+  const t = ortstafel(cc);
+  ok(cc === 'DE' ? t.grund === ortstafel().grund : t.grund !== ortstafel().grund, `${cc}: Ortstafel in ${t.grund}`);
+  ok(t.grund !== t.schrift, `${cc}: Schrift und Grund der Ortstafel sind gleich`);
+}
+ok(ortstafel('FR').rand !== ortstafel('FR', true).rand, 'Frankreich: Der rote Rand gehört nur an den Ortsanfang');
+
+console.log(`ortsfarben-test: ${plaene.size} Orte, häufigste Farbe im Mittel ${Math.round(100 * mittel)} %, ${viele} Orte ab 70 %, ${checks} Prüfungen, ${fails} Fehler`);
+process.exit(fails ? 1 : 0);

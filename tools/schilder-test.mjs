@@ -127,6 +127,7 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
 // --- 3. Auswahl ---------------------------------------------------------------------------------------------------
 {
   const w0 = wuerfe;
+  const mitEszett = (k) => ['n', 's', 't'].some((f) => eintrag(k)?.[f]?.includes('ß'));
   for (const f of [...LAEDEN, ...FILME, ...PLAKATE, ...FANSCHILDER]) ok(!f.ort || places.some((p) => p.key === f.ort), `„${f.n ?? f.t}“: den Ort ${f.ort} gibt es nicht`);
   const abstand = (a, b) => (b.lat - a.lat) ** 2 + ((b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180)) ** 2;
   const naechster = ORTE.map((a, i) => ORTE.reduce((best, b, j) => (j !== i && (best < 0 || abstand(a, b) < abstand(a, ORTE[best])) ? j : best), -1));
@@ -138,7 +139,9 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
     const ueberall = alle.filter((k) => !eintrag(k)?.nurDeutsch);
     ok(ueberall.length >= 3, `Gruppe ${gruppe}: im Ausland nur ${ueberall.length} Aufschriften`);
     reihen.forEach((r, i) => {
-      const soll = aufDeutsch(ORTE[i]) ? alle : ueberall;
+      // (in der Schweiz und in Liechtenstein schreibt man kein ß)
+      const soll = ['CH', 'LI'].includes(ORTE[i].cc) ? alle.filter((k) => !mitEszett(k)) : aufDeutsch(ORTE[i]) ? alle : ueberall;
+      ok(soll.length >= 3, `${ORTE[i].key}, ${gruppe}: nur ${soll.length} Aufschriften`);
       ok(r.length === soll.length && new Set(r).size === r.length && soll.every((k) => r.includes(k)), `${ORTE[i].key}, ${gruppe}: nicht jede Aufschrift genau einmal`);
     });
     // das Fundstück des Orts zuerst (mehrere: alle vor den anderen)

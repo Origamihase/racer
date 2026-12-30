@@ -25,6 +25,7 @@ import { BREITE, ECKNAMEN, NAMEN, glatt, grossstadt } from './grossstadt-plan.js
 import { HOCHHAUS_MASSE } from './hochhaus-liste.js';
 import { dahinter, kulissenfarbe } from './kulisse.js';
 import { hausBasis, ordneNachbarn } from './nachbarn.js';
+import { hausfarben, kleidVon } from './ortsfarben.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
 import { amStueck, inHuelle } from '../../util.js';
@@ -93,6 +94,13 @@ const BLOCK_SWAP = new Map([
   ['apartment', ['townHouse1', 'townHouse2', 'townHouse3', 'townHouse4']],
   ['office', ['townHouse2', 'townHouse4', 'shopBank']],
 ]);
+// Wohnblöcke am Rand einer Stadt (50.000 bis 300.000 Einwohner): In diesen Bauweisen bleibt nur der angegebene Teil, die
+// äußersten. In Celle standen zwischen den Fachwerkhäusern sechs Plattenbauten mit lila und türkisen Balkonen in der Zeile
+// (Durchsicht 30.12.2026). Was hier fehlt (Platte, Wiederaufbau, Gründerzeit), behält alle, bei einem
+// Ort mit mehreren Bauweisen zählt ihr Anteil
+const BLOCK_BLEIBT = { fachwerk: 0, baeder: 0, schwarzwald: 0, alpine: 0, altstadt: 0, laube: 0, barock: 0.15, sandstein: 0.15, med: 0.2, kurort: 0.2, brick: 0.3, schiefer: 0.3 };
+// … und auf sein Grundstück (22 m) passen genau drei Bürgerhäuser
+const DREI_HAEUSER = [['townHouse3', 'townHouse2', 'townHouse4'], ['townHouse1', 'townHouse2', 'townHouse1'], ['townHouse4', 'townHouse1', 'townHouse4'], ['townHouse2', 'townHouse4', 'townHouse3']];
 
 /**
  * Ortsbild eines Orts (Schlüssel in LOOKS bzw. town.js REGIONS): die erste Bauweise seines Steckbriefs (steckbrief.js),
@@ -189,8 +197,20 @@ const BLICK = { von: 40, bis: 12, zeile: 12 };
 // Hier passen Fachwerkhof, Gasthof und eine Kirche mit Schieferhelm; anderswo steht, was dort hingehört
 const MITTE = new Set(['DE', 'AT', 'CH', 'LI', 'LU', 'CZ', 'PL']);
 const STATT = { farm: ['cottage3', 'cottage1'], inn: ['shopCafe'] };
+// … auch in den Alpen, an der Ostsee und auf Helgoland, obwohl sie zu Mitteleuropa gehören: In Schwangau, Prora und Zernez
+// standen vier Fachwerkhäuser mit rotem Steildach am Platz (Durchsicht 30.12.2026)
+const OHNE_FACHWERK = new Set(['alpine', 'baeder', 'laube', 'nachkrieg']);
+// Das Friesenhaus ist aus rotem Ziegel, oft weiß getüncht, und mit Reet gedeckt (de.wikipedia.org/wiki/Uthlandfriesisches_Haus),
+// das hohe Backsteinhaus der übrigen Dörfer im Norden hat Fachwerk
+const FRIESISCH = new Set(['Sylt', 'Wyk auf Föhr']);
+const STATT_FRIESISCH = { 'timberHouse1@brick': ['cottage1'], 'timberHouse2@brick': ['cottage3'], 'cottage2@brick': ['cottage1'] };
+// Kleine Orte, die trotzdem eine Stadt sind: Haus an Haus statt frei stehender Höfe mit Wiese dazwischen. Rattenberg ist mit 464
+// Einwohnern „die kleinste Stadtgemeinde Österreichs“, erbaut im Inn-Salzach-Stil (de.wikipedia.org/wiki/Rattenberg_(Tirol)), Mdina
+// hat 244 und steht mit „schmalen Gassen“ hinter „einer starken Festungsmauer“ (de.wikipedia.org/wiki/Mdina)
+const STADT_IM_KLEINEN = new Set(['Rattenberg', 'Mdina', 'Vatikanstadt']);
+const HAUS_AN_HAUS = ['townHouse1', 'townHouse2', 'townHouse3', 'townHouse4', 'oldTown1', 'oldTown2', 'oldTown4', 'shopCafe', 'shopBooks'];
 // Länder, in denen keine Stadtkirche mit spitzem Helm und Wetterhahn am Hauptplatz steht: Dort schließt ein Stadthaus die Lücke
-const OHNE_SPITZHELM = new Set(['JO', 'JP', 'ES', 'PT', 'IT', 'MT', 'GR', 'MC', 'CV', 'DO', 'MX', 'AM']);
+const OHNE_SPITZHELM = new Set(['JO', 'JP', 'ES', 'PT', 'IT', 'MT', 'GR', 'MC', 'CV', 'DO', 'MX', 'AM', 'US']);
 // Briefkästen haben je Land ihre Farbe (en.wikipedia.org/wiki/Post_box). Deutschland und alle Länder mit gelben Kästen
 // fehlen hier; wo der Artikel nichts sagt oder es keine mehr gibt (Dänemark), steht keiner
 const [ROT, BLAU, ORANGE, GRUEN] = [0xcf2e25, 0x24539c, 0xf0761f, 0x1f7a48];
@@ -756,19 +776,37 @@ export function* planOrt(place, opts = {}) {
   const squareMark = marks.find((m) => m.slot === 'square');
   const busy = []; // belegte Grundrisse (Häuser, Plätze), um Überschneidungen zu vermeiden
 
+  // Farben je Bauweise (ortsfarben.js), jede einmal gerechnet; vom Baustoff, den der Steckbrief nicht nennt, je Ort nur drei Töne
+  const ort0 = place.key ?? place.name ?? '';
+  const ortsfarben = new Map();
+  const farbenVon = (name, info) => {
+    const kleid = kleidVon(name, prof) + (info.material ? '!' : '');
+    if (!ortsfarben.has(kleid)) {
+      const k = hashKey('Baustoff ' + name.slice(name.indexOf('@') + 1) + ort0);
+      ortsfarben.set(kleid, hausfarben(name, info, prof, hashKey('Dazu ' + ort0) >>> 4, info.material ? [0, 1, 2].map((i) => info.tints[(k + i) % info.tints.length]) : null));
+    }
+    return ortsfarben.get(kleid);
+  };
+  // Reet liegt nur auf niedrigen Häusern: Auf vier Geschossen in Sylt und Kapstadt sah es wie eine Strohmütze aus. Und nur dort, wo
+  // der Steckbrief es nennt, nicht auf jedem Backsteinhof in Westfalen (Werl)
+  const reetOrt = prof.roofs.some(([c]) => c === THATCH);
+  const andere = prof.roofs.filter(([c]) => c !== THATCH);
+  const dachVon = (roof, name, info) => {
+    if (roof === THATCH && info.kind !== 'village') return andere[0]?.[0] ?? info.roofCol;
+    if (roof === undefined && info.roofCol === THATCH && !reetOrt && andere.length && name.includes('@brick')) return andere[0][0];
+    return roof;
+  };
+
   const add = (name, x, y, z, ry, o = {}) => {
     const info = infoOf(name);
     const it = { name, x, y, z, ry, ...o };
     if (o.tint === undefined && info.tints && info.tints.length > 1) it.tint = pick(rnd, info.tints);
-    // Häuser in den Farben des Orts: Putz und Gefache aus seinen Paletten; Baustoffe (Backstein, Schiefer, Sandstein,
-    // Holz) behalten ihre Töne, je Ort nur zwei, drei davon. Dächer in seinen Dachfarben, Reet bleibt Reet.
-    if (o.tint === undefined && PAINTED.has(info.kind)) {
-      if (info.material && info.tints && info.tints.length > 1) {
-        const k = hashKey('Baustoff ' + name.slice(name.indexOf('@') + 1) + (place.key ?? place.name ?? ''));
-        it.tint = info.tints[(k + Math.floor(srnd() * 3)) % info.tints.length];
-      } else if (prof.walls.length) it.tint = pick(srnd, prof.walls);
-    }
+    // Häuser in den Farben des Orts: Putz und Gefache aus seinen Paletten, Baustoffe (Backstein, Schiefer, Sandstein, Holz) in
+    // ihren Tönen und je Bauweise ein Teil gestrichen (ortsfarben.js). Dächer in seinen Dachfarben, Reet bleibt Reet.
+    if (o.tint === undefined && PAINTED.has(info.kind) && prof.walls.length) it.tint = pick(srnd, farbenVon(name, info));
     if (o.roof === undefined && info.roofCol !== undefined && info.roofCol !== THATCH && prof.roofs.length) it.roof = weighted(prof.roofs, srnd());
+    const dach = dachVon(it.roof, name, info);
+    if (dach !== undefined) it.roof = dach;
     it.fp = footprint(it, info);
     plan.items.push(it);
     return it;
@@ -1716,7 +1754,8 @@ export function* planOrt(place, opts = {}) {
   // Hr sieht man ein Stück im seitlichen Abstand X erst ab 1,2 + (Hr − 1,2) · X / 11 m, also hält die Altstadt die
   // Türme frei
   const harbour = size !== 'dorf' && (HARBOUR.has(place.key) || HARBOUR.has(place.name));
-  const rows = modell ? MODELL_ROWS : harbour ? { ...ROWS[size], edge: [...ROWS[size].edge, 'speicher1', 'speicher2', 'speicher1'] } : ROWS[size];
+  const klein = size === 'dorf' && STADT_IM_KLEINEN.has(place.key ?? place.name) ? { edge: HAUS_AN_HAUS, mid: HAUS_AN_HAUS, gap: ROWS.klein.gapMid, gapMid: ROWS.klein.gapMid } : null;
+  const rows = klein ? klein : modell ? MODELL_ROWS : harbour ? { ...ROWS[size], edge: [...ROWS[size].edge, 'speicher1', 'speicher2', 'speicher1'] } : ROWS[size];
   const once = new Set();
   const oldTown = (size === 'gross' || size === 'stadt') ? plan.landmarks.filter((l) => l.slot === 'skyline' && l.placed).map((l) => {
     const r = Math.min(infoOf(l.name).w, 160) / 2 + 70;
@@ -1824,27 +1863,53 @@ export function* planOrt(place, opts = {}) {
 
   // --- 4b. Dieselben Häuser und Läden stehen nicht nebeneinander (nachbarn.js): Was gleich ist, tauscht den Platz. Vor allem
   // anderen, damit Kleinkram, Bäume und Höfe sich nach den Häusern richten, die dann dort stehen
-  if (opts.heimat !== false && size === 'dorf' && !MITTE.has(place.cc) && !prof.looks.some(([l]) => l === 'fachwerk')) yield* heimisch();
+  // (Orte mit Fachwerk im Steckbrief behalten es, auch im Elsass und in Frankenmuth)
+  if (opts.heimat !== false && !modell && !prof.looks.some(([l]) => l === 'fachwerk')) {
+    if (size === 'dorf' && (!MITTE.has(place.cc) || prof.looks.some(([l]) => OHNE_FACHWERK.has(l)))) yield* heimisch(STATT);
+    if (FRIESISCH.has(place.key ?? place.name)) yield* heimisch(STATT_FRIESISCH);
+  }
+  if (opts.heimat !== false && size === 'stadt') yield* bloeckeErsetzen();
   if (opts.nachbarn !== false) yield* nachbarnOrdnen();
   /**
-   * Hof und Gasthof gibt es nur aus Fachwerk. Außerhalb Mitteleuropas stehen auf ihrem Grundstück Häuser der Gegend, statt des
+   * Hof und Gasthof gibt es nur aus Fachwerk. Wo es keins gibt, stehen auf ihrem Grundstück Häuser der Gegend, statt des
    * Gasthofs ein Café (in Florida standen Fachwerkgasthaus und Scheune, Durchsicht 30.12.2026). Eigener Zufall für die Farben.
    */
-  function* heimisch() {
+  function* heimisch(statt) {
     const h = rng(hashKey('Heimisch ' + (place.key ?? place.name)));
-    for (const it of plan.items.filter((o) => STATT[o.name] && !o.tiefe)) {
-      yield;
-      const neu = STATT[it.name].map((b) => [b, ...prof.looks.map(([l]) => b + '@' + l)].findLast((n) => opts.has?.(n)) ?? b);
-      const infos = neu.map((n) => stumm(() => infoOf(n)));
-      const luft = (infoOf(it.name).w - infos.reduce((n, i) => n + i.w, 0)) / neu.length;
-      let u = -it.z - infoOf(it.name).w / 2 + luft / 2;
-      plan.items.splice(plan.items.indexOf(it), 1);
-      for (const [i, name] of neu.entries()) {
-        const info = infos[i];
-        const roof = info.roofCol !== undefined && info.roofCol !== THATCH && prof.roofs.length ? weighted(prof.roofs, h()) : undefined;
-        add(name, it.x, 0, -(u + info.w / 2), it.ry, { tint: pick(h, prof.walls.length && !info.material ? prof.walls : info.tints), ...(roof === undefined ? {} : { roof }) });
-        u += info.w + luft;
-      }
+    const kleider = prof.looks.map(([l]) => l);
+    let cafe = MITTE.has(place.cc);
+    for (const it of plan.items.filter((o) => statt[o.name] && !o.tiefe)) {
+      // (ein Café genügt. In Mitteleuropa keins: In Helgoland steckten die Buden des Weihnachtsmarkts in seiner Markise)
+      const basen = it.name === 'inn' && cafe ? ['cottage3'] : statt[it.name];
+      cafe ||= it.name === 'inn';
+      yield* setzeStatt(it, basen.map((b) => [b, ...kleider.map((l) => b + '@' + l)].findLast((n) => opts.has?.(n)) ?? b), h);
+    }
+  }
+  /** Drei Bürgerhäuser statt eines Wohnblocks, wo er nicht ins Stadtbild passt (BLOCK_BLEIBT); die äußersten bleiben. */
+  function* bloeckeErsetzen() {
+    const alt = prof.looks.filter(([l]) => BLOCK_BLEIBT[l] !== undefined);
+    if (!alt.length || !opts.has) return;
+    const h = rng(hashKey('Wohnblöcke ' + (place.key ?? place.name)));
+    const bloecke = plan.items.filter((o) => o.name === 'apartment' && !o.tiefe).sort((a, b) => Math.abs(-b.z - uc) - Math.abs(-a.z - uc));
+    const summe = alt.reduce((n, [, w]) => n + w, 0);
+    const bleibt = Math.round(bloecke.length * prof.looks.reduce((n, [l, w]) => n + w * (BLOCK_BLEIBT[l] ?? 1), 0));
+    for (const it of bloecke.slice(bleibt)) {
+      const kleid = '@' + weighted(alt.map(([l, w]) => [l, w / summe]), h());
+      yield* setzeStatt(it, pick(h, DREI_HAEUSER).map((b) => (opts.has(b + kleid) ? b + kleid : b)), h);
+    }
+  }
+  /** Auf dem Grundstück von it stehen stattdessen die Häuser neu, gleichmäßig verteilt. h: Zufall für ihre Farben. */
+  function* setzeStatt(it, neu, h) {
+    yield;
+    const infos = neu.map((n) => stumm(() => infoOf(n)));
+    const luft = (infoOf(it.name).w - infos.reduce((n, i) => n + i.w, 0)) / neu.length;
+    let u = -it.z - infoOf(it.name).w / 2 + luft / 2;
+    plan.items.splice(plan.items.indexOf(it), 1);
+    for (const [i, name] of neu.entries()) {
+      const info = infos[i];
+      const roof = info.roofCol !== undefined && info.roofCol !== THATCH && prof.roofs.length ? weighted(prof.roofs, h()) : undefined;
+      add(name, it.x, 0, -(u + info.w / 2), it.ry, { tint: pick(h, farbenVon(name, info)), ...(roof === undefined ? {} : { roof }) });
+      u += info.w + luft;
     }
   }
   function* nachbarnOrdnen() {
@@ -1924,11 +1989,7 @@ export function* planOrt(place, opts = {}) {
       const info = infoOf(name);
       const kleid = name.slice(hausBasis(name).length);
       if (stadt && kleid) return [...new Set(plan.items.filter((it) => it.name.includes(kleid)).map((it) => it.tint))];
-      if (info.material) {
-        const k = hashKey('Baustoff ' + name.slice(name.indexOf('@') + 1) + (place.key ?? place.name ?? ''));
-        return [0, 1, 2].map((i) => info.tints[(k + i) % info.tints.length]);
-      }
-      return PAINTED.has(info.kind) && prof.walls.length ? prof.walls : info.tints;
+      return PAINTED.has(info.kind) && prof.walls.length ? [...new Set(farbenVon(name, info))] : info.tints;
     };
     yield* ordneNachbarn({ zeilen, passt, ersatz, farben });
     // Das Haus, vor dem der Zielbrunnen beim Ankommen steht, trägt eine andere Farbe als er (kulisse.js)
@@ -1946,7 +2007,8 @@ export function* planOrt(place, opts = {}) {
       Object.assign(it, { name, tint: h.tint, z: -h.u });
       const info = stumm(() => infoOf(name));
       if (h.ecke) yield;
-      if (h.roof !== undefined && info.roofCol !== undefined) it.roof = h.roof;
+      const dach = info.roofCol === undefined ? undefined : dachVon(h.roof, name, info);
+      if (dach !== undefined) it.roof = dach;
       else delete it.roof;
       it.fp = footprint(it, info);
     }

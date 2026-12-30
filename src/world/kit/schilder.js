@@ -396,12 +396,12 @@ const GRUPPEN = new Map();
   for (const [mass, { frei }] of Object.entries(PLAETZE)) {
     plaetze[mass] = frei.flatMap(([x, y, spalten, zeilen]) => Array.from({ length: spalten * zeilen }, (_, i) => [x + (i % spalten) * PLAETZE[mass].w, y + Math.floor(i / spalten) * PLAETZE[mass].h]));
   }
-  const setzeFeld = (gruppe, mass, key, { ort, nurDeutsch }, zeichne) => {
+  const setzeFeld = (gruppe, mass, key, { ort, nurDeutsch, n, s, t }, zeichne) => {
     const platz = plaetze[mass].shift();
     if (!platz) throw new Error(`Schilder-Atlas: kein Platz mehr für ${key} (${mass})`);
     SCHILD_FELDER.push([key, platz[0], platz[1], PLAETZE[mass].w, PLAETZE[mass].h, zeichne]);
     if (!GRUPPEN.has(gruppe)) GRUPPEN.set(gruppe, []);
-    GRUPPEN.get(gruppe).push({ key, ort, nurDeutsch });
+    GRUPPEN.get(gruppe).push({ key, ort, nurDeutsch, eszett: `${n}${s}${t}`.includes('ß') });
   };
   // die Schilder von früher wechseln sich mit ab
   for (const an of new Set(LAEDEN.map((f) => f.an))) GRUPPEN.set(an, [{ key: an }]);
@@ -468,6 +468,10 @@ export function nachbarschaft() {
   return naehe;
 }
 
+/** Was an einem Ort nicht hängt: im Ausland, was nur auf Deutsch ein Witz ist, in der Schweiz und in Liechtenstein alles mit ß. */
+const OHNE_ESZETT = new Set(['CH', 'LI']);
+const fehlt = (place, f) => (f.nurDeutsch && spracheVon(place) !== 'de') || (f.eszett && OHNE_ESZETT.has(place.cc));
+
 let vorne = null; // Gruppe → je Ort (Nummer in places) der Platz in GRUPPEN, der dort zuerst hängt
 /**
  * Was wo zuerst hängt: am Fundort das Fundstück, sonst das Schild, das die Nachbarn am wenigsten zeigen. Einmal für alle
@@ -483,7 +487,7 @@ function vorneJeOrt() {
       if (v[i] >= 0) continue;
       const last = felder.map(() => 0);
       for (const [j, gewicht] of nachbarn[i]) if (v[j] >= 0) last[v[j]] += gewicht;
-      if (spracheVon(places[i]) !== 'de') felder.forEach((f, k) => f.nurDeutsch && (last[k] = Infinity));
+      felder.forEach((f, k) => fehlt(places[i], f) && (last[k] = Infinity));
       const wenig = Math.min(...last);
       const frei = last.flatMap((n, k) => (n === wenig ? [k] : []));
       v[i] = frei[hashString(gruppe + ' ' + places[i].key) % frei.length];
@@ -499,7 +503,7 @@ function vorneJeOrt() {
  */
 export function schildReihe(place, gruppe) {
   const alle = GRUPPEN.get(gruppe);
-  const felder = spracheVon(place) === 'de' ? alle : alle.filter((f) => !f.nurDeutsch);
+  const felder = alle.filter((f) => !fehlt(place, f));
   const key = place.key ?? place.name ?? 'Ort';
   const i = places.findIndex((p) => p.key === key);
   const rest = shuffle([...felder], mulberry32(hashString(`Schilder ${gruppe} ${key}`)));

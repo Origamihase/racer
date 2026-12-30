@@ -73,6 +73,7 @@ export const PAL = {
   granite: 0x91908b,
   rust: 0xa33e28,
   chalk: 0xf4efe4,
+  tuenche: [0xeff2f8, 0xe9edf3, 0xf1f2f4, 0xe6ebf0], // frisch geweißte Wände (ortsfarben.js), heller als jede andere Fassade
   brass: 0xffdc8c,
   fir: 0x205439,
   patina: 0x237665,
