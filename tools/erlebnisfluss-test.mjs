@@ -1,9 +1,11 @@
-// Die Erlebnisse an der Parklücke laufen weich: 60 Bilder je Sekunde, jedes mit dem davor verglichen (scenes/erlebnis.js, hinueber.js, weich.js).
+// Die Erlebnisse an der Parklücke laufen weich: 60 Bilder je Sekunde und auf langsamen Geräten 30, jedes mit dem davor verglichen
+// (scenes/erlebnis.js, hinueber.js, weich.js).
 //
 //   1. Gleich nach einem Schnitt stehen alle schon so da wie im nächsten Bild. Bis zum 30.12.2026 kamen die Leute dort ein Bild zu spät: Nach jedem
 //      Schnitt blitzte kurz ihre Haltung von vorhin auf, in Speyer sogar der Gast von vorhin.
 //   2. Ohne Schnitt springt nichts: nicht Mini Adam mit Kopf, Ellbogen und Händen, nicht die Leute dort und nicht, was sie in den Händen haben.
-//      Bis dahin sprangen seine Hände bis zu 55 cm weit, sobald ein neuer Satz begann, und seine Ellbogen klappten um.
+//      Bis dahin sprangen seine Hände bis zu 55 cm weit, sobald ein neuer Satz begann, und seine Ellbogen klappten um. Bei 30 Bildern blieb
+//      ein Teil davon übrig: Dort sah ein Sprung aus wie eine zügige Bewegung (Codex, 30.12.2026, der Pilot in Warstein).
 //   3. Beim Aussteigen warten schon die Leute auf ihn, mit denen der Besuch beginnt, und bei der Auswahl in Speyer ist zu sehen, wen er gerade
 //      fragt. Vom dritten Besuch an waren es die Falschen.
 //
@@ -57,12 +59,19 @@ if (nur && !SZENEN[nur]) {
   schnell.springt(0, 0);
   ok([0.05, 0.12, 0.24, 0.4].every((weit, i) => !schnell.springt(weit, (i + 1) * bild)), 'Eine Bewegung, die schneller wird, gilt als Sprung');
   ok(schnell.springt(0, 5 * bild, true), 'Ein neues Ziel beginnt keinen Übergang');
+  // Bei 30 Bildern je Sekunde ist derselbe Sprung noch einer, und eine Bewegung, die schneller wird, noch keiner
+  const langsam = new Sprung(9);
+  langsam.springt(0, 0);
+  ok(!langsam.springt(0.02, 2 * bild) && langsam.springt(0.243, 4 * bild), 'Bei 30 Bildern je Sekunde wird ein Sprung nicht bemerkt');
+  langsam.vergiss();
+  langsam.springt(0, 0);
+  ok([0.1, 0.28, 0.5].every((weit, i) => !langsam.springt(weit, (i + 1) * 2 * bild)), 'Bei 30 Bildern je Sekunde gilt eine Bewegung, die schneller wird, als Sprung');
   schnell.vergiss();
   ok(schnell.k(5 * bild) === 0 && !schnell.springt(3, 6 * bild), 'Nach einem Schnitt geht noch etwas hinüber');
 }
 
 // --- Die Erlebnisse --------------------------------------------------------------------------------------------------
-const TAKT = 1 / 60;
+const RATEN = [60, 30];
 /** Was von Natur aus springt: Wasser, Krümel, Münzen und Blätter, die neu fallen, blinzelnde Augen, eine Anzeige, das Muster des Laufbands. */
 const SPRINGT = /Krümel|Tropfen|Rauch|Seite|Ziffer|Lid|Laufband|Ein Cent|Gischt|Spritzer|Strahl/;
 /** So weit darf es in einem Bild (m), ohne dass es zählt. */
@@ -132,7 +141,8 @@ for (const [key, E] of Object.entries(ERLEBNISSE).filter(([k]) => SZENEN[k] && (
   gruppe.add(ort.group);
   // Jeder Besuch einmal, jedes Mal mit der nächsten Entscheidung (die letzte: Er lässt den Chat entscheiden)
   const viele = Math.max(...Object.values(E.wahlen).map((w) => w.dinge.length));
-  for (let lauf = 0; lauf < E.besuche.length + 2; lauf++) {
+  for (const [rate, lauf] of RATEN.flatMap((r) => Array.from({ length: E.besuche.length + 2 }, (_, i) => [r, i]))) {
+    const takt = 1 / rate;
     const S = neben(sec, plan, buchtOf(sec).s0 + 7.6, 9, {});
     const { g } = S;
     g.save.erlebnisse = { [key]: lauf };
@@ -158,12 +168,12 @@ for (const [key, E] of Object.entries(ERLEBNISSE).filter(([k]) => SZENEN[k] && (
     let kam = null;
     let wartet = null;
     for (let k = 0; k < 30000 && g.markt.run === R && R.phase !== 'ausparken'; k++) {
-      S.step(TAKT, null, TAKT);
+      S.step(takt, null, takt);
       if (g.markt.run !== R) break;
       if (R.phase === 'wahl' && !R.gibt && nimmt < viele && g.t - R.phaseT > 1.5) waehle(R.wahl, { ding: nimmt });
       m.worldT = g.t;
       ort.update?.(g.t, -(ort.haus?.z ?? 0), true);
-      mkPlace(TAKT);
+      mkPlace(takt);
       const erzaehlt = R.phase === 'besuch' || R.phase === 'danach';
       if (!erzaehlt && R.phase !== 'wahl' && R.phase !== 'zahlt' && R.phase !== 'aus') continue;
       ort.group.updateMatrixWorld(true);
@@ -175,7 +185,7 @@ for (const [key, E] of Object.entries(ERLEBNISSE).filter(([k]) => SZENEN[k] && (
         continue;
       }
       const s = R.schritt;
-      const was = `${key}, Besuch ${lauf + 1}, ${R.phase === 'wahl' ? 'Auswahl' : `„${s?.t ?? s?.tut}“ (${s?.bild})`} nach ${(g.t - (erzaehlt ? R.seit : R.phaseT)).toFixed(2)} s`;
+      const was = `${key}, Besuch ${lauf + 1} mit ${rate} Bildern je Sekunde, ${R.phase === 'wahl' ? 'Auswahl' : `„${s?.t ?? s?.tut}“ (${s?.bild})`} nach ${(g.t - (erzaehlt ? R.seit : R.phaseT)).toFixed(2)} s`;
       // (kurz danach: Früher kamen die Leute ein Bild zu spät)
       if (wartet && g.t - R.seit > 0.05) {
         ok(jetzt.every((name) => wartet.includes(name)), `${was}: Beim Aussteigen warten ${wartet.join(', ') || 'niemand'}, dann sind es ${jetzt.join(', ')}`);

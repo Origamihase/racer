@@ -6,6 +6,12 @@ import { smoothstep } from './util.js';
 /** So lange dauert es (s). */
 export const DAUER = 0.26;
 
+/**
+ * Auf langsamen Geräten liegt mehr Zeit zwischen zwei Bildern (s), und derselbe Sprung sieht aus wie eine zügige Bewegung. Länger als bei
+ * 60 Bildern je Sekunde zählt sie darum nicht: Bei 30 sprang in Warstein der Arm des Piloten (Codex, 30.12.2026).
+ */
+const BILD = 1 / 60;
+
 /** Achtet auf einen Wert. grenze: Schneller (je Sekunde) bewegt sich nichts von einem Bild aufs nächste, wenn es sich im Bild davor kaum bewegt hat. */
 export class Sprung {
   constructor(grenze) {
@@ -26,7 +32,7 @@ export class Sprung {
       return false;
     }
     const tempo = dt > 0 ? weit / dt : 0;
-    const ja = neu || (tempo > this.grenze && tempo > 3 * this.tempo);
+    const ja = neu || (weit > this.grenze * Math.min(dt, BILD) && tempo > 3 * this.tempo);
     if (dt > 0) this.tempo = tempo;
     this.t = t;
     if (ja) this.seit = t;

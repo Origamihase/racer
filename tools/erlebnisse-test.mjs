@@ -283,7 +283,8 @@ for (const [wer, s] of dauern) ok(s > 35 && s < (/geschätzte/.test(wer) ? 95 : 
 /**
  * Was die Prüfung von einer Szene wissen muss: festes(plan) – was im Weg stehen kann, als [Baustein, Matrix], koepfe(ort) – je Stimme
  * der Kopf (Gruppe und Punkt darin), dinge(suche) – je tut, was dabei zu sehen sein muss, haelt(suche) – je tut, was er dabei in der rechten Hand hält, dazu(ort, adam, tut, was) – was nur hier gilt (immer: dasselbe
- * in jedem Zwanzigstel einer Sekunde), blicke – je tut die Zeitpunkte, zu denen hingesehen wird (sonst nach 0,4 und 1,5 s).
+ * in jedem Zwanzigstel einer Sekunde), blicke – je tut die Zeitpunkte, zu denen hingesehen wird (sonst nach 0,4 und 1,5 s),
+ * wahl – die bei der Auswahl.
  */
 const BILD = {
   kinderauto: {
@@ -341,6 +342,8 @@ const BILD = {
     dazu: katzenOrdnung,
     // (eine Katze darf ihm vor dem Bauch sitzen, aber nicht vor den Augen)
     davor: (ort) => Object.values(ort.katzen).map((k) => k.root),
+    // (nach gut drei Sekunden hebt er bei der ersten Wahl den Kopf am höchsten: auch von Codex)
+    wahl: [0.4, 1.38, 1.5, 3.25],
     // (gleich am Anfang hat er das Leckerli schon in der Hand, und mitten in „Dankeschön.“ springt die graue Katze: beides von Codex gefunden, 30.12.2026)
     blicke: { gebueckt: [0.1, 0.4, 1.5], lockt: [0.1, 0.4, 1.5], naechste: [0.1, 0.4, 1.5], setztSich: [0.4, 1.35, 1.5] },
     bleibt: ['katzenwirt'],
@@ -1132,7 +1135,7 @@ for (const [key, E, tag] of ZEITEN) {
       const schluessel = `${R.phase}${R.i}.${R.k}`;
       // je Schritt zweimal hinsehen: gleich am Anfang und kurz bevor der nächste kommt (nach 1,5 s)
       // (bei der Wahl dreimal: Dort bewegt er den Kopf, und knapp vor dem letzten Blick stand er im Bällebad am höchsten)
-      const zeiten = R.phase === 'wahl' ? [0.4, 1.38, 1.5] : B0.blicke?.[R.schritt?.tut] ?? [0.4, 1.5];
+      const zeiten = R.phase === 'wahl' ? B0.wahl ?? [0.4, 1.38, 1.5] : B0.blicke?.[R.schritt?.tut] ?? [0.4, 1.5];
       const wann = schluessel === vorher && seit > zeiten[geschaut] ? geschaut + 1 : 0;
       if (schluessel !== vorher) [vorher, geschaut] = [schluessel, 0];
       if (!wann || !(erzaehlt || R.phase === 'wahl')) {
