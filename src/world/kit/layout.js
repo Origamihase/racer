@@ -29,6 +29,7 @@ import { hausfarben, kleidVon } from './ortsfarben.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
 import { planPlatzrand } from './platzrand.js';
+import { terrassenBaeume } from './terrassen.js';
 import { amStueck, inHuelle } from '../../util.js';
 
 // Ortsprofil und Brunnenauswahl stehen in ortsprofil.js (darauf baut auch brunnenpass.js); hier weitergereicht
@@ -1011,6 +1012,7 @@ export function* planOrt(place, opts = {}) {
   const bi = infoOf(backName);
   if (squareMark) {
     add(squareMark.name, sx(1, sq.d1), 0, -uc, toRoad(1));
+    baumFlaeche = terrassenBaeume(squareMark.name, sq.d1, uc, { add, sx, infoOf, kasten: aabbOf }) ?? baumFlaeche;
     plan.landmarks.push({ name: squareMark.name, slot: 'square', placed: true });
   } else if (bi.w <= S + 0.5) {
     const rueck = add(backName, sx(1, sq.d1), 0, -uc, toRoad(1));
@@ -2417,7 +2419,7 @@ export function* planOrt(place, opts = {}) {
     const hof = plan.charge?.park;
     const imHof = (b) => hof && b[1] > hof[1] && b[0] < hof[1] + 60 && b[3] > hof[2] - 40 && b[2] < hof[3] + 5;
     yield* inHuelle(stumm, planPlatzrand(plan, {
-      ort: place.key ?? place.name ?? 'Ort', size, zonen, vorn: opts.vorn, note: prof.note, trees, add, infoOf: infoRest, has: opts.has, sx, toRoad, lineD, top, aabb, touches,
+      ort: place.key ?? place.name ?? 'Ort', size, zonen, vorn: opts.vorn, note: prof.note, trees, add, infoOf: infoRest, has: opts.has, sx, toRoad, lineD, top, aabb, touches, imHof,
       frei: (it, b, hoch) => nachRegeln(it, infoRest) && !(river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank + 1)) &&
         !(hoch && (imHof(b) || imBlick(it.x > STREET.curbL ? 1 : -1, b))) && !keep.some((q) => touches(aabbOf(q.side, 0, lineD + 60, q.u0, q.u1), b)) && -b[3] > 14 && -b[2] < len - 14,
     }));

@@ -573,7 +573,7 @@ export function createCityKit(F, { bend = null } = {}) {
         const cz = -(ci + 0.5) * CHUNK;
         const vorn = list.filter((it) => !it.tiefe);
         const hinten = list.filter((it) => it.tiefe);
-        const setz = (it, g) => ({ g, x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof, schild: schildAn(it) });
+        const setz = (it, g) => ({ g, x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, s: it.baumMass, tint: it.tint, roof: it.roof, schild: schildAn(it) });
         // die hinteren Reihen der Stadttiefe (layout.js planTiefe) in einem eigenen Schritt vorab verschmolzen, mit
         // geteilten Ecken; das Ortsstück nimmt sie dann als ein Stück dazu (nah und fern dieselben, kein Aufruf mehr).
         // Ihre Abrufe holen keine Würfe nach (citycore.js stumm)
