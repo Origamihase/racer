@@ -77,7 +77,7 @@ function gaupe(b, x, y0, z, o) {
   const lang = (h + giebel) / 0.62;
   b.at(x, 0, z, 0, () => {
     F.box(0, y0 - 0.3, -lang / 2 - 0.02, w - 0.04, h + 0.3, lang, schiefer, { skip: 'fkbt' });
-    F.extrude([[-w / 2, y0 - 0.3], [w / 2, y0 - 0.3], [w / 2, y0 + h], [0, y0 + h + giebel - 0.06], [-w / 2, y0 + h]], -0.1, 0, weiss, { caps: 'f' });
+    F.extrude([[-w / 2, y0 - 0.3], [w / 2, y0 - 0.3], [w / 2, y0 + h - 0.06], [0, y0 + h + giebel - 0.06], [-w / 2, y0 + h - 0.06]], -0.1, 0, weiss, { caps: 'f' });
     if (lamellen) F.rect(0, y0 + 0.12, 0.03, w * 0.62, h - 0.28, kante);
     else { F.rect(0, y0 + 0.12, 0.03, w * 0.66, h - 0.26, holz); for (const s of [-1, 1]) G.rect(s * w * 0.155, y0 + 0.2, 0.045, w * 0.25, h - 0.42, glas); }
     if (!lod) F.box(0, y0 + h - 0.05, 0.06, w + 0.1, 0.09, 0.14, weiss, { skip: 'k', bottom: true });
