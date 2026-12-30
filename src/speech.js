@@ -309,7 +309,7 @@ export class Speech {
   say(text, voiceKey = 'board', opts = {}) {
     const v = VOICES[voiceKey] || VOICES.board;
     const dur = opts.dauer ?? estimateSpeech(text, v.rate);
-    const item = { text, voiceKey, opts, dur, at: jetzt() };
+    const item = { text, voiceKey, opts, dur, at: this.pausedAt ?? jetzt() };
     const rank = (q) => (q.opts.episode ? 0 : q.opts.gleich ? 0.5 : q.opts.priority ? 1 : 2);
     const r = rank(item);
     this.prune();

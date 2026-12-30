@@ -2296,6 +2296,20 @@ function folgenMitschreiben(game, log, seed, episodes) {
       const fehlt = [...wartend.map(([t]) => t), 'Während der Pause dazu.'].filter((t) => !log.includes('spricht: ' + t));
       ok(!fehlt.length && !log.some((l) => l.startsWith('verfällt')), `Nach ${lang / 1000} s Pause verfällt, was zeitnah gekommen wäre: ${log.join(' / ')}`);
     }
+    // Auch beim Einordnen zählt die Zeit in der Pause nicht. Der Blitzer (3 s) hat nach dem
+    // Fortsetzen weniger Zeit als die Akkumeldung, egal wie lange das Menü offen war.
+    for (const ms of [0, 500, 30_000, 300_000]) {
+      log.length = 0;
+      say('Los.');
+      say('Akku bei zwanzig Prozent. Nächster Ladestopp in sieben Kilometern. Einplanen?', { priority: true });
+      run(400);
+      sp.pause(true);
+      run(ms);
+      say('Blitzer voraus.', { priority: true, stale: 3 });
+      sp.pause(false);
+      run(30_000);
+      ok(log[1] === 'spricht: Blitzer voraus.' && log[2]?.startsWith('spricht: Akku'), `Reihenfolge nach ${ms} ms Pause: ${log.join(' / ')}`);
+    }
     // ohne Pause verfällt die Ausfahrt weiter, wenn sie zu lange wartet (hinter einem langen Satz), auch wenn
     // zwischendurch eine Pause war
     log.length = 0;
