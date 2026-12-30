@@ -133,12 +133,12 @@ export const GARDEN = { min: 1.1, bench: 1.7 };
 const NIEDRIG = 2;
 /** Von dort kommt der Wagen: Winkel um den Brunnen, von weitem bis zum Halt (heading in xxl/plan.js: vorn ist +z). */
 const ANFAHRT = [-0.62, 0.3];
-/** Dasselbe schon ab 60 m, für Brunnen mit offen in brunnen-anfahrt.js. */
-const ANFAHRT_WEIT = [-1.12, 0.3];
+/** Dasselbe für die Brunnen in brunnen-anfahrt.js: Dort ist der ganze Bogen frei, den der Wagen bis zum Halt fährt. */
+const ANFAHRT_GANZ = [-1.2, 0.3];
 
 /** Garten im Ring von ri (Pflaster des Brunnens) bis ro (Insel), cam: Nahaufnahme des Brunnens (bleibt frei), offen: In
- * diesem Winkel [von, bis] bleibt der Blick aus dem Wagen auf einen niedrigen Brunnen frei. */
-function islandGarden(b, ri, ro, cam, seed, offen = false) {
+ * diesem Bogen bleibt der Blick aus dem Wagen auf den Brunnen frei. */
+function islandGarden(b, ri, ro, cam, seed, offen = null) {
   const { F } = b;
   const rnd = rng(seed);
   const a = ri + 0.06;
@@ -215,11 +215,11 @@ export function createFountainKit(F) {
   /** Baustein des Gartens um den Brunnen g (kit.geo) der Art kind auf der Insel vom Radius r; null: keiner. */
   const garten = (kind, r, g) => {
     // (make bleibt für immer in defs: Es darf nur die Maße festhalten, nicht g, sonst bleibt der ganze Brunnen im Speicher)
-    const { r: ri, cam, special, offen: frei } = g.info;
+    const { r: ri, cam, special } = g.info;
     if (!(r - ri >= GARDEN.min) || special) return null;
     // der Garten hängt nur an der Art und den Radien (ein Ortsbrunnen teilt ihn mit seiner Art)
-    const offen = frei ? ANFAHRT_WEIT : hoehe(g) < NIEDRIG && ANFAHRT;
-    const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind + (offen ? (frei ? '|weit' : '|offen') : '');
+    const offen = g.info.ankunft ? ANFAHRT_GANZ : hoehe(g) < NIEDRIG ? ANFAHRT : null;
+    const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind + (offen ? '|offen' + offen[0] : '');
     defs[def] ??= {
       kind: 'garten',
       zu: true, // die Kameras der Folge stehen mitten darin

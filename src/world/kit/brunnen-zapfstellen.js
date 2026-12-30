@@ -115,7 +115,7 @@ function volksloh(b) {
   // (der Trog ist so breit, dass die Säule daneben kein Automat ist)
   trog(b, 0, 0.66, 1.9, 1.16, 0.58, steel, VOLL);
   ueberlauf(b, 0, 0.61, 1.24, 1.2);
-  bogen(b, [0, 1.09, 0.31], [0, -0.32, 0.55], 0.58, 0.082);
+  bogen(b, [0, 1.06, 0.31], [0, -0.32, 0.55], 0.58, 0.082);
   for (const k of seiten) {
     F.cyl(k * 1.06, 0.1, -0.44, 0.34, 0.43, 0.36, STONE, { seg: 8 });
     figureAt(b, k * 1.06, 0.43, -0.44, -k * 0.4, 0.65);
