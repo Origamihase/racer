@@ -111,9 +111,9 @@ export function icon3d(b, kind, stab) {
       }
       break;
     case 'cup':
-      F.lathe(0, -0.56, 0, [[0.12, 0], [0.2, 0.08], [0.24, 0.4], [0.2, 0.4], [0.16, 0.12]], PAL.frame, { seg: 10, bottom: true, top: false });
+      F.lathe(0, -0.56, 0, [[0.12, 0], [0.2, 0.08], [0.24, 0.4], [0.2, 0.4], [0.16, 0.12]], PAL.signBlue, { seg: 10, bottom: true, top: false }); // (blau: Weiß verschwand vor jeder weißen Wand)
       F.cyl(0, -0.3, 0, 0.19, 0.19, 0.01, CITY.woodDark, { seg: 10 });
-      b.xf([0.26, -0.34, 0], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.1, 0.03, PAL.frame, { seg: 8, tube: 5 }));
+      b.xf([0.26, -0.34, 0], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.1, 0.03, PAL.signBlue, { seg: 8, tube: 5 }));
       break;
     case 'mic':
       F.cyl(0, -0.66, 0, 0.045, 0.06, 0.36, CITY.ink, { seg: 7, bottom: true });
@@ -472,7 +472,7 @@ function ironBalcony(b, x, yF, ww) {
   for (const sgn of [-1, 1]) {
     const sx = x + sgn * (bw / 2 - 0.02);
     F.box(sx, yF + 0.86, 0.27, 0.04, 0.05, 0.5, PAL.darkMetal, { skip: 'k' });
-    for (const z of [0.13, 0.27, 0.41]) F.box(sx, yF + 0.02, z, 0.03, 0.84, 0.03, PAL.darkMetal, { skip: 'tb' });
+    for (const z of [0.13, 0.27, 0.41]) G.quad([sx, yF + 0.02, z + 0.018], [sx, yF + 0.02, z - 0.018], [sx, yF + 0.86, z - 0.018], [sx, yF + 0.86, z + 0.018], PAL.darkMetal, { beide: true }); // (flach wie vorn)
   }
 }
 
@@ -506,7 +506,10 @@ function balcony(b, w, y, jet, o, frei = 0) {
     // (stehen: ihre Stellen aus house(), zwischen Fenstern und Tür darunter; ohne sie gleichmäßig verteilt)
     const nk = Math.max(2, Math.round(bw / 2.4) + 1);
     const stehen = o.stehen ?? Array.from({ length: nk }, (_, i) => -bw / 2 + 0.5 + (i * (bw - 1)) / (nk - 1));
-    for (const x of stehen) if (!frei || Math.abs(x) - 0.07 >= frei) F.box(Math.min(bw / 2 - 0.12, Math.max(0.12 - bw / 2, x)), y - 0.75, jet + 0.34, 0.14, 0.6, 0.68, col);
+    // Streben: oben so tief wie der halbe Balkon, unten an der Wand. Als volle Bretter hingen sie von der Seite wie leere
+    // graue Schilder unter weißen Balkonen
+    const strebe = [[0.02, y - 0.75], [0.02, y - 0.16], [-0.68, y - 0.16], [-0.68, y - 0.27], [-0.11, y - 0.75]];
+    for (const x of stehen) if (!frei || Math.abs(x) - 0.07 >= frei) b.at(Math.min(bw / 2 - 0.12, Math.max(0.12 - bw / 2, x)), 0, jet, Math.PI / 2, () => F.extrude(strebe, -0.06, 0.06, col, { crease: 2 }));
   }
   if (o.flowers) {
     F.box(0, y + 0.95, jet + bd - 0.12, bw - 0.3, 0.2, 0.26, col);
@@ -542,6 +545,28 @@ function wein(b, x, h, seite, gross = 1) {
   }), true);
 }
 
+/**
+ * Bild an der freien Giebelwand eines Ladens, 1,85 m breit um (x, 3.65): die Keramiksonne, eine Sonnenuhr oder keins, nach einem
+ * festen Los je Haus und Seite. Dieselbe blaue Sonne hing an fast jedem Giebel, in Karlsruhe an zweien gegenüber.
+ */
+const giebelbild = (p, seite) => ['sonne', 'uhr', '', ''][Math.floor(rng(hashKey(`giebelbild ${p.gegend ?? p.platz} ${p.shop} ${seite}`))() * 4)];
+function maleGiebelbild(b, art, x) {
+  const { G } = b;
+  if (art === 'sonne') G.sign(x, 3.65, 0.045, 1.85, 'sonne');
+  if (art !== 'uhr') return;
+  // Sonnenuhr: heller Putzspiegel im Rahmen, Stundenstriche im Halbkreis, der Schattenstab ragt schräg nach unten aus der Wand
+  const y = 5.1;
+  G.rect(x, 3.65, 0.03, 1.85, 1.75, CITY.sandDark);
+  G.rect(x, 3.74, 0.045, 1.67, 1.57, CITY.ivory);
+  for (let i = 0; i <= 6; i++) {
+    const a = Math.PI + (i / 6) * Math.PI;
+    const [c, s] = [Math.cos(a), Math.sin(a)];
+    const [r0, r1, t] = [i % 3 ? 0.6 : 0.52, 0.76, i % 3 ? 0.02 : 0.035];
+    G.quad([x + c * r1 + s * t, y + s * r1 * 1.5 - c * t, 0.06], [x + c * r1 - s * t, y + s * r1 * 1.5 + c * t, 0.06], [x + c * r0 - s * t, y + s * r0 * 1.5 + c * t, 0.06], [x + c * r0 + s * t, y + s * r0 * 1.5 - c * t, 0.06], CITY.ink, { beide: true });
+  }
+  b.F.rod([x, y, 0.04], [x, y - 0.42, 0.5], 0.025, PAL.darkMetal, { seg: 4 });
+}
+
 // Laubengänge haben keine geschlossene Wand für das Spalier. Ob die Hauszeile am
 // Platz endet, ändert nur die Lage des Gitters, nicht die Bauarten mit Bewuchs.
 const mitSpalier = (p) => p.terrace && p.roof !== 'flat' && !p.arcade;
@@ -564,10 +589,10 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
   const decke = (f) => base + gh + (f - 1) * fh; // Oberkante des Geschosses f (1: Erdgeschoss)
   // (nachts dunkel, es sind Dachboden und Treppenhaus: Die Fernform hat diese Fenster nicht, beim Heranfahren gingen sie
   // sonst auf einen Schlag an)
-  const fenster = (x, y, breit = 0.7, hoch = 0.95) => {
+  const fenster = (x, y, breit = 0.7, hoch = 0.95, sprosse = true) => {
     G.rect(x, y - 0.09, 0.012, breit + 0.18, hoch + 0.18, frame);
     G.rect(x, y, 0.018, breit, hoch, FENSTER.glas, { g: [1.12, 0.7], glas: b.fensterWahl(x, y) });
-    G.rect(x, y, 0.024, 0.05, hoch, frame);
+    if (sprosse) G.rect(x, y, 0.024, 0.05, hoch, frame);
   };
   /** Zwei Fenster im Giebel oder eins, je nach Platz unter dem Dach. */
   const oben = (paar) => {
@@ -579,16 +604,26 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
   };
   /** Fenster in den Obergeschossen, an den Stellen xs: höchstens zwei Geschosse, das oberste zuerst. */
   const obergeschoss = (xs, wieViele = 2) => {
-    for (let f = floors - 1; f >= Math.max(1, floors - wieViele); f--) for (const x of xs) fenster(x, decke(f) + 0.85);
+    if (floors === 1) for (const x of xs) fenster(x, base + 1); // (kein Stock darüber: sonst bliebe sie kahl)
+    for (let f = floors - 1; f >= Math.max(1, floors - wieViele); f--) for (const x of xs) if (!sonne || Math.abs(x - tx) > 1.4 || decke(f) > 5) fenster(x, decke(f) + 0.85); // (nicht unter dem Bild am Giebel)
   };
-  // Kleine Keramiksonne, wo die Wand unten frei bleibt
+  // Keramiksonne oder Sonnenuhr, wo die Wand unten frei bleibt
   const tx = -len * 0.22;
-  const sonne = p.ground === 'shop' && H > 6 && len > 7 && (seite === 1) === !!p.doorLeft;
-  if (sonne) G.sign(tx, 3.65, 0.045, 1.85, 'sonne');
+  const sonne = giebel && !p.arcade && p.ground === 'shop' && H > 6 && len > 7 && (seite === 1) === !!p.doorLeft ? giebelbild(p, seite) : '';
+  maleGiebelbild(b, sonne, tx);
   const rebe = () => {
     b.bepflanzt = true;
     const gross = sonne ? 1 : Math.min(1.25 + 0.4 * los(), (H - base - 0.6) / 2.75);
     if (!b.winter) wein(b, tx, base + 2.6 * gross, seite, gross);
+  };
+  /** Giebelwerbung: ein großes Plakat im Rahmen. */
+  const plakat = () => {
+    const key = ['p:live', 'p:fest', 'p:floh'][Math.floor(los() * 3)];
+    const breit = Math.min(2.5, len * 0.3, (H - 2.2) * atlasAspect(key));
+    const hoch = breit / atlasAspect(key);
+    // (vor dem Band auf Höhe der Decke, nicht in seiner Ebene: Dort flimmerte der Rahmen, ortsbau-test)
+    G.rect(tx, 1.52, 0.03, breit + 0.24, hoch + 0.24, PAL.darkMetal);
+    G.sign(tx, 1.64, 0.045, breit, key);
   };
   const holz = style === 'siding' || gegend === 'alpine' || gegend === 'schwarzwald';
   if (style === 'timber') {
@@ -604,6 +639,13 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
     if (wurf < 0.3) rebe();
     else if (giebel) oben(false);
     else obergeschoss([0], wurf < 0.65 ? 1 : 2);
+  } else if (style === 'panel') {
+    // Plattenbau: die Fugen der Großtafeln laufen um die Ecke, daneben übereinander die kleinen Fenster der Bäder. Fünf
+    // Geschosse ohne ein Fenster standen in jeder Lücke der Zeile
+    for (let f = 1; f < floors; f++) b.T.rect(0, decke(f) - 0.03, 0.018, len - 2 * R, 0.06, p.wall ?? WHITE, { k: 0.78 });
+    b.T.rect(0, base, 0.034, 0.05, H - base, p.wall ?? WHITE, { k: 0.8 });
+    const x = len * (wurf < 0.5 ? 0.2 : -0.2);
+    for (let f = 0; f < floors; f++) fenster(x, (f ? decke(f) : base) + 0.95, 0.7, 0.95, false);
   } else if (p.ziegel) {
     // Maueranker halten die Balken der Decken: schwarze Splinte, darüber ein helles Band
     for (let f = 1; f < floors; f++) {
@@ -611,7 +653,8 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
       for (const s of [-0.3, 0.3]) for (const q of [-1, 1]) b.xf([s * len, decke(f) - 0.55, 0.02], [0, 0, q * 0.6], 1, () => G.rect(0, -0.32, 0, 0.07, 0.64, PAL.darkMetal));
     }
     if (giebel) G.rect(0, H - 0.12, 0.012, len - 2 * R, 0.14, p.band ?? CITY.sand);
-    if (wurf < 0.25) rebe();
+    if (wurf < 0.25 && !p.arcade) rebe();
+    else if (gegend === 'american' && wurf < 0.75 && H > 6.2) plakat(); // (Reklame an der Ziegelwand wie in den Main Streets)
     else if (giebel) oben(wurf < 0.65);
     else obergeschoss(wurf < 0.6 ? [0] : [-len * 0.14, len * 0.14], 1);
   } else if (giebel && (holz || gegend === 'schiefer')) {
@@ -627,17 +670,11 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
     else if (floors > 2) obergeschoss([-tx], 1);
   } else {
     if (p.lowerCol === undefined && floors > 1) G.rect(0, decke(1) - 0.16, 0.012, len - 2 * R, 0.14, mix(frame, PAL.stone, 0.35), { g: [0.65, 1.12] });
-    if (wurf < 0.3) {
+    if (wurf < 0.3 && !p.arcade) {
       rebe();
       oben(false);
     } else if (wurf < 0.52 && H > 6.2 && !sonne) {
-      // Giebelwerbung: ein großes Plakat im Rahmen
-      const key = ['p:live', 'p:fest', 'p:floh'][Math.floor(los() * 3)];
-      const breit = Math.min(2.5, len * 0.3, (H - 2.2) * atlasAspect(key));
-      const hoch = breit / atlasAspect(key);
-      // (vor dem Band auf Höhe der Decke, nicht in seiner Ebene: Dort flimmerte der Rahmen, ortsbau-test)
-      G.rect(tx, 1.52, 0.03, breit + 0.24, hoch + 0.24, PAL.darkMetal);
-      G.sign(tx, 1.64, 0.042, breit, key);
+      plakat();
       oben(true);
     } else if (wurf < 0.75) {
       // (höchstens drei Fenster je Wand: Die Fernform hat sie nicht, mit vieren spiegelte ein schmales Haus nah doppelt so viel)
@@ -670,7 +707,7 @@ function platzwand(b, p, base, gh, fh, floors, H, seite) {
   // Auf dem langen Giebel beide Achsen etwas näher zur Mitte, der Wein bleibt dazwischen.
   const abstand = japan ? Math.min(d * 0.255, Math.max(2.15, d * 0.2)) : d * 0.255;
   const achsen = [-abstand, abstand];
-  const sonne = p.ground === 'shop' && H > 6 && !!p.doorLeft === (seite === 'r') && p.roof !== 'flat' && !p.arcade;
+  const sonne = p.ground === 'shop' && H > 6 && !!p.doorLeft === (seite === 'r') && p.roof !== 'flat' && !p.arcade ? giebelbild(p, seite === 'r' ? 1 : -1) : '';
   b.sides(w, d, () => {
     for (let f = 0; f < floors; f++) {
       const unten = f ? base + gh + (f - 1) * fh : base;
@@ -714,9 +751,10 @@ function platzwand(b, p, base, gh, fh, floors, H, seite) {
     if (!nah) return;
     if (!fachwerk) {
       for (const s of [-1, 1]) G.rect(s * (d / 2 - 0.3), base, 0.019, 0.23, H - base - 0.15, leiste);
-      if (platte) G.rect(0, base, 0.018, 0.54, H - base - 0.26, p.loggia?.[0] ?? CITY.slate);
+      // (nur die Fuge der Platten: Ein halber Meter in Grau oder Hellblau stand hinter dem Brunnen wie ein zweiter Obelisk)
+      if (platte) T.rect(0, base, 0.018, 0.07, H - base - 0.26, p.wall ?? WHITE, { k: 0.78 });
     }
-    if (sonne) G.sign(0, 3.65, 0.045, 1.85, 'sonne');
+    maleGiebelbild(b, sonne, 0);
     // Dasselbe Spalier wie auf der anderen Seite der Hauszeile. Hier steht es
     // mittig zwischen den Fenstern, damit der Wein die Scheiben frei lässt.
     if (mitSpalier(p)) {
@@ -785,6 +823,9 @@ export function house(b, p) {
   // Ein eigener Stein (baseCol) bekommt überall den Ton des Bands darüber: Unter dem grauen Band stand sonst am
   // Sandsteinhaus noch ein sattroter Streifen
   const sockel = mix(p.baseCol ?? PAL.stone, CITY.ink ?? 0x2a2a2a, 0.28);
+  // Fallrohr an jedem zweiten Haus (nach seinem Ort), damit Zeilen nicht in gleichen Strichen stehen
+  const ort = b.m.elements;
+  const rohr = !p.arcade && roof !== 'flat' && (((Math.round(ort[12] * 3.1) * 73856093) ^ (Math.round(ort[14] * 3.1) * 19349663)) >>> 0) % 2 === 0;
   F.rbox(0, 0, -d / 2, w + 0.1, base, d + 0.1, R, p.baseCol === undefined || p.arcade ? p.baseCol ?? PAL.stone : sockel);
   const wallKs = [0.68, 0.97, 1.06, 0.65];
   const body = (y0, y1, depth, z) => T.rbox(0, y0, z, w, y1 - y0, depth, R, wand, {
@@ -824,19 +865,16 @@ export function house(b, p) {
       const yl = shop ? base + gh : base + 0.55; // (am Laden erst über dem Erdgeschoss: Unten reicht die Tür fast bis an die Ecke)
       for (const sg of [-1, 1]) b.at(0, 0, jet, 0, () => T.box(sg * (w / 2 - 0.2), yl, 0.02, 0.4, H - yl - 0.05, 0.04, wand, { skip: 'b', k: 1.04 })); // (mit Rückseite: an der runden Ecke steht die Lisene frei)
     }
-    // Fallrohr an jedem zweiten Haus (nach seinem Ort), damit Zeilen nicht in gleichen Strichen stehen
-    const e = b.m.elements;
-    const los = ((Math.round(e[12] * 3.1) * 73856093) ^ (Math.round(e[14] * 3.1) * 19349663)) >>> 0;
-    if (roof !== 'flat' && los % 2 === 0) {
-      const fx = (p.doorLeft ? 1 : -1) * (w / 2 - 0.12);
+    if (rohr) {
+      const fx = (p.doorLeft ? 1 : -1) * (w / 2 - 0.05);
       // (sein Ende steckt im Dach, 8 cm unter der Dachhaut: Genau in ihrer Ebene schien es als Punkt durch)
       b.at(0, 0, jet, 0, () => F.box(fx, 0, 0.07, 0.08, H - 0.12, 0.08, mix(PAL.darkMetal, PAL.stone, 0.45), { skip: 'b', g: [0.9, 1.05] }));
     }
-    // Giebelwand am Zeilen-Ende (Seitenwände eines Reihenhauses; in der Zeile verdeckt). Freistehende Häuser haben dort
-    // ohnehin Fenster.
-    if (mitSpalier(p) && p.platzseiten !== 'rl') {
-      b.sides(w, d, (len, side) => brandwand(b, p, { len, seite: side === 'r' ? 1 : -1, base, gh, fh, floors, H, rh, jet, dd, frame }), p.platzseiten === 'l' ? 'r' : p.platzseiten === 'r' ? 'l' : 'rl');
-    }
+  }
+  // Giebelwand am Zeilen-Ende (Seitenwände eines Reihenhauses; in der Zeile verdeckt), auch unter einem flachen Dach und hinter
+  // Lauben. Freistehende Häuser haben dort ohnehin Fenster.
+  if (near && p.terrace && p.platzseiten !== 'rl') {
+    b.sides(w, d, (len, side) => brandwand(b, p, { len, seite: side === 'r' ? 1 : -1, base, gh, fh, floors, H, rh, jet, dd, frame }), p.platzseiten === 'l' ? 'r' : p.platzseiten === 'r' ? 'l' : 'rl');
   }
   if (p.platzseiten) for (const seite of p.platzseiten) platzwand(b, p, base, gh, fh, floors, H, seite);
 
@@ -885,7 +923,7 @@ export function house(b, p) {
   // Fachwerk
   if (style === 'timber') {
     for (let f = p.timberFrom === 0 ? 0 : 1; f < floors; f++) {
-      const ya = f === 0 ? base : base + gh + (f - 1) * fh;
+      const ya = f === 0 ? base + 0.55 : base + gh + (f - 1) * fh; // (unten steht es auf dem Steinband, die Balken liefen darüber bis zum Boden)
       const yb = f === 0 ? base + gh : ya + fh;
       b.sides(w, d, (len, side) => {
         const n = side === 'f' || side === 'k' ? cols : seitenCols;
@@ -964,7 +1002,7 @@ export function house(b, p) {
   // Breite der Läden: ein halbes Fenster, an schmalen Häusern nur bis kurz vor die Hauskante (am äußersten Fenster hing
   // der Laden sonst bis zu 14 cm neben der Wand in der Luft oder vor dem Nachbarhaus). 0,11 ist die Fasche (winA), 0,03
   // der Spalt zwischen ihr und dem Laden
-  const ladenB = Math.min(ww / 2, w / cols / 2 - ww / 2 - 0.11 - 0.03 - 0.02);
+  const ladenB = Math.min(ww / 2, w / cols / 2 - ww / 2 - 0.11 - 0.03 - (rohr ? 0.11 : 0.02)); // (neben dem Fallrohr 2 cm Luft)
   const winOpt = (f, i) => ({
     frame,
     cross: p.cross ?? 2,
@@ -1241,7 +1279,8 @@ export function clock(b, x, y, r) {
 
 /** Fahnenmast mit wehender Fahne (Streifen cols von oben nach unten). */
 // Fahnen nur in Pastell mit Weiß: festlich, ohne an Landesflaggen zu erinnern
-export const FLAG = { pink: [0xf4a6c0, PAL.frame], mint: [0x8fd3c2, PAL.frame], apricot: [0xf6c56b, PAL.frame], lilac: [0xc3a6e6, PAL.frame] };
+// (Farbe auch unten: Ein weißer Streifen am Rand verschwand vor der hellen Wand, die Fahne sah abgeschnitten aus)
+export const FLAG = Object.fromEntries(Object.entries({ pink: 0xf4a6c0, mint: 0x8fd3c2, apricot: 0xf6c56b, lilac: 0xc3a6e6 }).map(([k, c]) => [k, [c, PAL.frame, c]]));
 export function flag(b, x, y, z, h, cols, fw = 1.5) {
   const { F } = b;
   F.cyl(x, y, z, 0.05, 0.035, h, PAL.steel, { seg: 6 });
