@@ -8,6 +8,7 @@
 // sich der Stecker bewegt (in der Szene), in vorher angelegte Puffer.
 import * as THREE from 'three';
 import { W } from '../../curve.js';
+import { nurImBlick } from '../blickfeld.js';
 
 const CABLE_R = 0.032; // wie im Baukasten
 const ALONG = 48;
@@ -71,7 +72,7 @@ export function buildChargeRig() {
   geo.setIndex(idx);
   const cable = new THREE.Mesh(geo, cableMat);
   cable.castShadow = true;
-  cable.frustumCulled = false;
+  nurImBlick(cable);
   group.add(cable);
 
   const curve = new THREE.CatmullRomCurve3([...Array(9)].map(() => new THREE.Vector3()), false, 'centripetal');

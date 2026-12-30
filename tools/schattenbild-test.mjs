@@ -13,12 +13,23 @@ const log = [];
 // (wie in three.js: Jeder Durchgang rechnet die Lagen der Szene neu, solange matrixWorldAutoUpdate gilt)
 let lagen = 0;
 const scene = { matrixWorldAutoUpdate: true, updateMatrixWorld: () => lagen++ };
+// Was auf den Schirm kommt: im Cockpit Innenraum und Weltbild in einem Durchgang, der Vorpass der nassen Scheibe davor
+const schirm = [];
+const compScene = {};
+const compInnen = { parent: null };
+const innen = { children: [], add(o) {
+  o.parent = this;
+  this.children.push(o);
+} };
+const windshield = { angles: [0, 0], vorab: false, project: () => schirm.push('Scheibe') };
 const renderer = {
   domElement: { addEventListener: leer },
   shadowMap: { needsUpdate: false },
   getContext: () => ({ flush: () => log.push('Senden') }),
   setRenderTarget: leer, clearDepth: leer,
   render(s, cam) {
+    if (s === compScene) schirm.push('Weltbild allein');
+    if (s === innen) schirm.push(`Cockpit${innen.children.includes(compInnen) ? ' mit Weltbild' : ''}${windshield.vorab ? ', Scheibe fertig' : ''}`);
     if (s !== scene) return;
     if (scene.matrixWorldAutoUpdate) scene.updateMatrixWorld();
     if (this.shadowMap.needsUpdate) {
@@ -40,8 +51,8 @@ const verkehr = { formen: leer };
 const kontext = {
   scene, renderer, U, quality, settings: { quality: 'mittel' }, traffic: verkehr, gegen: verkehr,
   sky: { far: { render: () => log.push(lagen === 1 ? 'Fern' : 'Fern ohne Lagen') } },
-  tesla: { root: {}, setWipers: leer }, windshield: { angles: [0, 0] },
-  cockpit: { rear, recLed: {} }, ui: {}, camera: kamera('Welt'), cockpitCam: kamera('Cockpit'),
+  tesla: { root: {}, setWipers: leer }, windshield, compScene, compInnen,
+  cockpit: { rear, recLed: {}, scene: innen }, ui: {}, camera: kamera('Welt'), cockpitCam: kamera('Cockpit'),
   mirrorEvery: () => 2, rearCam: kamera('Spiegel'),
 };
 setSceneContext(kontext);
@@ -62,7 +73,13 @@ rear.on = true;
 pruefe(() => renderFrame(true), 'Fern Senden Karte R Welt');
 pruefe(() => renderFrame(true), 'Fern Senden Karte Spiegel R Welt');
 pruefe(() => redraw(true), 'Fern Senden Karte Spiegel R Welt');
+schirm.length = 0;
+pruefe(() => redraw(true), 'Fern Senden Karte Spiegel R Welt');
+assert.equal(schirm.join(' | '), 'Scheibe | Cockpit mit Weltbild, Scheibe fertig');
+assert.equal(windshield.vorab, false, 'Nach dem Cockpit gilt die Scheibe weiter als fertig');
+schirm.length = 0;
 pruefe(() => renderFrame(false), 'Fern Senden Karte Welt');
+assert.equal(schirm.join(' | '), 'Weltbild allein', 'Ohne Cockpit');
 // Einmal vor dem ersten Durchgang, auch bei mehreren Kameras. Ein erneuter Blick
 // ist ein neues Bild. Ohne Raten (oben und im Regen) kann die Kamera weiter zeichnen.
 const raten = { ms: 4, netze: { bild(r, s, fest) {

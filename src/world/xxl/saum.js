@@ -206,7 +206,6 @@ class Satz {
     let cap = t ? 128 : 1024;
     while (cap < n) cap *= 2;
     const m = (this.netze[t] = ohneWurf(() => cullByRows(new THREE.InstancedMesh(geo, mat, cap), this.cull)));
-    m.frustumCulled = false;
     m.receiveShadow = true;
     m.name = t ? `XXL-Blumen ${SORTEN[t]}` : 'XXL-Gras';
     this.group.add(m);

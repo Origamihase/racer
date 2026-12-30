@@ -141,6 +141,7 @@ export class Windshield {
     this.speed = 0;
     this.flow = 0; // Lage der Wellen im Wasserfilm (Zellen des Musters, siehe FLOW)
     this.camera = null;
+    this.vorab = false; // dieses Bild ist schon projiziert (main/bild.js renderCockpit)
     this.carMatrix = null;
     this.glassMatrix = new THREE.Matrix3();
     this.m4 = new THREE.Matrix4();
@@ -1384,9 +1385,10 @@ export function createCompositeMaterial(sceneTex, ws) {
       uPivots: { value: new THREE.Vector4(ws.kin[0].px, ws.kin[0].pu, ws.kin[1].px, ws.kin[1].pu) },
       uPane: { value: new THREE.Vector3(WINDSHIELD.length, WINDSHIELD.halfBase, WINDSHIELD.halfTop) },
     },
+    // (z = w: ganz hinten im Bild. Mit Cockpit liegt es so hinter allem, was der Innenraum schon verdeckt, main/bild.js)
     vertexShader: /* glsl */ `
       varying vec2 vUv;
-      void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+      void main() { vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D tScene;
       uniform sampler2D tFilm;
@@ -1583,11 +1585,10 @@ export function createCompositeMaterial(sceneTex, ws) {
           gl_FragColor.rgb *= 1.0 - uFade;
         }
       }`,
-    depthTest: false,
     depthWrite: false,
   });
   ws.uniforms = mat.uniforms;
-  mat.onBeforeRender = (renderer) => ws.project(renderer);
+  mat.onBeforeRender = (renderer) => ws.vorab || ws.project(renderer);
   ws.layer = createDropLayer(ws, mat.uniforms);
   return mat;
 }

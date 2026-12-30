@@ -24,6 +24,7 @@ import { VIS, VERGE } from './roadkit.js';
 import { bridgesOf, DECK, terrainAt, profileOf, waterEnd, STATIONS, stationOf, uferVon } from './bridgeplan.js';
 import { NAH, Raten } from './raten.js';
 import { uferMaterial, mitUferrand, uferPlan, Bewuchs } from './ufer.js';
+import { nurImBlick } from '../blickfeld.js';
 
 export { bridgesOf, bridgeCuts, inWater, DECK } from './bridgeplan.js';
 
@@ -681,7 +682,7 @@ export class Bridges {
         group.add(m);
       });
     }
-    for (const m of group.children) m.frustumCulled = false;
+    for (const m of group.children) if (m.isMesh && !m.isInstancedMesh) nurImBlick(m); // (Schilf und Steine: ufer.js)
     this.setReach(it, STATIONS.length - 1, STATIONS.length - 1);
   }
 

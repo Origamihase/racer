@@ -11,6 +11,7 @@ import { pflanzGeo } from './pflanzen.js';
 import { HOCH, hofRaten, liegtSchnee, monatVon } from './umland-hof.js';
 import { AUGE, hoehe, umlandPlanRaten } from './umland-plan.js';
 import { ohneWurf } from '../../util.js';
+import { nurImBlick } from '../blickfeld.js';
 
 const srgb = new THREE.Color();
 const linear = ([r, g, b]) => srgb.setRGB(r, g, b, THREE.SRGBColorSpace).toArray();
@@ -107,7 +108,7 @@ export function* umlandRaten(plan, kalender, core, grad) {
   const land = new THREE.Mesh(feld.fertig(), erde);
   land.name = 'Felder und Hügel';
   land.receiveShadow = true;
-  land.frustumCulled = false;
+  nurImBlick(land);
   group.add(land);
   yield;
 
@@ -115,7 +116,7 @@ export function* umlandRaten(plan, kalender, core, grad) {
   const strassen = new THREE.Mesh(weg.fertig(), belag);
   strassen.name = 'Nebenstraßen und Wege';
   strassen.receiveShadow = true;
-  strassen.frustumCulled = false;
+  nurImBlick(strassen);
   group.add(strassen);
   yield;
 
