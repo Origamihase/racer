@@ -21,7 +21,7 @@ import { ISLAND_H } from './roadkit.js';
 import { CHARGE, chargeOf, linksBucht, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from './schranke.js';
-import { laFamilaOf, laFamilaRaten } from './lafamila.js';
+import { LAFAMILA, laFamilaOf, laFamilaRaten } from './lafamila.js';
 import { ERLEBNIS_BAU } from './erlebnisse.js';
 import { camerasOf } from './blitzer.js';
 import { automatOf, automatFrei } from './kaugummi.js';
@@ -134,6 +134,7 @@ function ortsWunsch(sec, markt, andenken, kalender) {
   const grad = kalender && gradAmOrt(kalender, p);
   if (kalender && wunsch && !wunsch.laden) wunsch.schnee = !wunsch.warm && schneedecke(grad) > 0;
   // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
+  const familie = laFamilaOf(sec);
   const luecke = buchtOf(sec);
   const imAdvent = marktOf(p) && luecke;
   // Dieselben Rasenstücke wie im Sommer. Löwenzahn blüht ab Mitte
@@ -164,6 +165,8 @@ function ortsWunsch(sec, markt, andenken, kalender) {
     weihnachten: istZeit('advent') && !marktOf(p) && !['Sosberg', 'Amman', 'Petra'].includes(p.key),
     ...(imAdvent ? { marktBucht: imAdvent.s1 - sec.s0 } : {}),
     // in jedem Ort: Vor der Parklücke mündet keine Gasse
+    // unter dem Pylon der Großfamilie (6,4 m breit) kein Beet vom Rand des Brunnenplatzes
+    ...(familie ? { platzFrei: { x: LAFAMILA.pylon.x, u: familie.mitte - LAFAMILA.pylon.vor, hw: 3.5, hd: 0.6 } } : {}),
     ...(luecke ? { luecke: { u0: luecke.s0 - sec.s0, u1: luecke.s1 - sec.s0 } } : {}),
   };
 }
