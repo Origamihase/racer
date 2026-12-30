@@ -261,7 +261,7 @@ function fluegel(b, s) {
     }
   });
   // helle Gauben mit einem kleinen dunklen Giebel
-  for (const v of s > 0 ? [1.45, 4.75, 8] : [6.75]) b.at(x(v), 0, FZ - 0.35, 0, () => {
+  for (const v of s > 0 ? [1.45, 4.75, 7.85] : [6.75]) b.at(x(v), 0, FZ - 0.35, 0, () => {
     F.box(0, 8.25, -0.6, 1.12, 1.3, 1.2, stein, { skip: 'kbt' });
     b.G.rect(0, 8.42, 0.015, 0.84, 0.94, glas, { licht: b.brennt(v, 8) });
     sprossen(b, 0, 8.42, 0.84, 0.94, 2, 3, 0.03, holz);
