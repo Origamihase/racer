@@ -174,7 +174,8 @@ const SHARES = [[1], [0.7, 0.3], [0.6, 0.25, 0.15]];
 
 /**
  * Steckbrief eines Orts, aufgelöst zu Farben und Bausteinen: { looks: [[look, Anteil], …], walls: [sRGB, …] (drei bis
- * fünf Töne, je Ort aus seinen Paletten gezogen), roofs: [[sRGB, Anteil], …], trees: [Baustein, …], lamp, pave
+ * fünf Töne, je Ort aus seinen Paletten gezogen), farben: [[Palette, [sRGB, …]], …] (dieselben, je Palette; welches Haus sie
+ * trägt, sagt ortsfarben.js), roofs: [[sRGB, Anteil], …], trees: [Baustein, …], lamp, pave
  * ({ slab, cobble }), flag: [sRGB, sRGB] | null, cars (Anteil oder null), tram (true/false/null = nach Größe), bushalt, flowers, kueste, maibaum,
  * note, own (hat einen eigenen Eintrag) }. entries: die Einträge (steckbriefe-de.js und steckbriefe-ausland.js), region: Gegend nach
  * layout.js regionOf, fallbackLook: Bauweise, wenn ein deutscher Ort keinen Eintrag hat.
@@ -189,11 +190,13 @@ export function resolveProfile(place, entries, region, fallbackLook = 'default')
   // Fassaden: aus jeder Palette des Orts zwei, drei Töne (je Ort andere), zusammen drei bis fünf
   const pals = words(e.f);
   const walls = [];
+  const farben = [];
   pals.forEach((pk, i) => {
     const pal = WALLS[pk];
     const n = pals.length === 1 ? Math.min(pal.length, 4) : i === 0 ? 3 : 2;
     const start = (h >>> (i * 5)) % pal.length;
-    for (let k = 0; k < n; k++) walls.push(pal[(start + k) % pal.length]);
+    farben.push([pk, Array.from({ length: n }, (_, k) => pal[(start + k) % pal.length])]);
+    walls.push(...farben.at(-1)[1]);
   });
   const roofsW = words(e.d);
   const roofs = roofsW.map((r, i) => [ROOFS[r], roofsW.length === 1 ? 1 : i === 0 ? 0.7 : 0.3 / (roofsW.length - 1)]);
@@ -203,6 +206,7 @@ export function resolveProfile(place, entries, region, fallbackLook = 'default')
     own: !!own,
     looks: looks.map((l, i) => [l, sh[i]]),
     walls: [...new Set(walls)],
+    farben,
     roofs,
     trees: TREES[e.b ?? 'gemischt'],
     lamp: e.la ? LAMPS[e.la] : null,

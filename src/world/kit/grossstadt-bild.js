@@ -27,11 +27,11 @@ export const STADTBILD = {
   // Königsallee: dichte Kastanien, Raster aus Stein und Glas, gelber Sandstein, Kaufhaus mit Pfeilern
   Düsseldorf: { bau: 'gruenderzeit 50 nachkrieg 50', farben: 'weiss sandgelb stein', baum: 'kastanie 8', heute: 0.32 },
   // Königstraße: dichte Baumreihen, schlichte Kaufhäuser und Nachkriegsbauten aus hellem Kalkstein
-  Stuttgart: { bau: 'nachkrieg 78 gruenderzeit 22', farben: 'kalkstein stein weiss', baum: 'platane 9' },
+  Stuttgart: { bau: 'nachkrieg 78 gruenderzeit 22', farben: 'kalkstein stein weiss weiss grau pastell', baum: 'platane 9' },
   // Kettwiger Straße: gelber Klinker und Sandstein, einzelne Jugendstilgiebel
   Essen: { bau: 'nachkrieg 58 gruenderzeit 42', farben: 'gelbklinker sandgelb grau', baum: 'platane 19' },
   // Westenhellweg: Klinker, helle Eckhäuser mit rundem Turm, Fassaden der Fünfziger
-  Dortmund: { bau: 'nachkrieg 52 brick 28 gruenderzeit 20', farben: 'creme stein weiss', baum: 'platane 22' },
+  Dortmund: { bau: 'nachkrieg 52 brick 28 gruenderzeit 20', farben: 'creme stein weiss grau pastell', baum: 'platane 22' },
   // Königstraße: barocke Häuser in Creme, Rosé und Ocker, vier Geschosse, rote Dächer mit Gauben, Linden
   Dresden: { bau: 'barock 72 gruenderzeit 16 platte 12', farben: 'barock rose sandgelb', baum: 'linde 11' },
   // Obernstraße: Giebel aus Backstein und Klinker neben hellen Fassaden, Straßenbahn, kaum Bäume
@@ -63,7 +63,7 @@ export const STADTBILD = {
   // Herrengasse: schmale Häuser des Barocks in Grün, Rosé, Graublau und Creme, rote Dächer, Straßenbahn, keine Bäume
   Graz: { bau: 'barock 82 gruenderzeit 18', farben: 'pastell gruen rose blau' },
   // Bahnhofstrasse: helle Steinfassaden mit vielen Achsen, alle gleich hoch, eine Reihe Linden, Straßenbahn
-  Zürich: { bau: 'gruenderzeit 56 haussmann 30 altstadt 14', farben: 'stein grau creme', baum: 'linde 9' },
+  Zürich: { bau: 'gruenderzeit 56 haussmann 30 altstadt 14', farben: 'stein grau creme weiss pastell', baum: 'linde 9' },
 
   // --- Großbritannien und Irland ---
   // Oxford Street: roter Backstein mit hellen Bändern neben weißem Portland-Stein, Kuppeln an den Ecken, einzelne Platanen
@@ -97,7 +97,7 @@ export const STADTBILD = {
   // Calle Colón: hohe Häuser der Fünfziger bis Siebziger mit Balkonen, dazwischen helle Eckhäuser mit Türmchen, runde Bäume
   Valencia: { bau: 'haussmann 40 nachkrieg 36 med 24', farben: 'weiss creme ocker', baum: 'kugel 9' },
   // Gran Vía: graubeiger Stein, runde Eckhäuser, verglaste Erker, Platanen
-  Bilbao: { bau: 'haussmann 48 gruenderzeit 38 nachkrieg 14', farben: 'stein grau weiss', baum: 'platane 13' },
+  Bilbao: { bau: 'haussmann 48 gruenderzeit 38 nachkrieg 14', farben: 'stein grau weiss weiss rose', baum: 'platane 13' },
   // Passeig des Born: Ocker, Rosé und Creme, grüne Klappläden, dichte Platanenallee
   Palma: { bau: 'med 100', farben: 'kalkstein rose ocker creme', baum: 'platane 9' },
   // Rua Augusta, Avenida da Liberdade: gleichmäßige Reihen in Creme, Ocker und Hellgrün, Mansarden, auf der Avenida Bäume

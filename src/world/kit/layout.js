@@ -25,6 +25,7 @@ import { BREITE, ECKNAMEN, NAMEN, glatt, grossstadt } from './grossstadt-plan.js
 import { HOCHHAUS_MASSE } from './hochhaus-liste.js';
 import { dahinter, kulissenfarbe } from './kulisse.js';
 import { hausBasis, ordneNachbarn } from './nachbarn.js';
+import { hausfarben, kleidVon } from './ortsfarben.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
 import { amStueck, inHuelle } from '../../util.js';
@@ -760,14 +761,9 @@ export function* planOrt(place, opts = {}) {
     const info = infoOf(name);
     const it = { name, x, y, z, ry, ...o };
     if (o.tint === undefined && info.tints && info.tints.length > 1) it.tint = pick(rnd, info.tints);
-    // Häuser in den Farben des Orts: Putz und Gefache aus seinen Paletten; Baustoffe (Backstein, Schiefer, Sandstein,
-    // Holz) behalten ihre Töne, je Ort nur zwei, drei davon. Dächer in seinen Dachfarben, Reet bleibt Reet.
-    if (o.tint === undefined && PAINTED.has(info.kind)) {
-      if (info.material && info.tints && info.tints.length > 1) {
-        const k = hashKey('Baustoff ' + name.slice(name.indexOf('@') + 1) + (place.key ?? place.name ?? ''));
-        it.tint = info.tints[(k + Math.floor(srnd() * 3)) % info.tints.length];
-      } else if (prof.walls.length) it.tint = pick(srnd, prof.walls);
-    }
+    // Häuser in den Farben des Orts: Putz und Gefache aus seinen Paletten, Baustoffe (Backstein, Schiefer, Sandstein, Holz) in
+    // ihren Tönen und je Bauweise ein Teil gestrichen (ortsfarben.js). Dächer in seinen Dachfarben, Reet bleibt Reet.
+    if (o.tint === undefined && PAINTED.has(info.kind) && prof.walls.length) it.tint = pick(srnd, farbenVon(name, info));
     if (o.roof === undefined && info.roofCol !== undefined && info.roofCol !== THATCH && prof.roofs.length) it.roof = weighted(prof.roofs, srnd());
     it.fp = footprint(it, info);
     plan.items.push(it);
@@ -775,6 +771,27 @@ export function* planOrt(place, opts = {}) {
   };
   // Seitenrahmen: side +1 rechts, −1 links; d = Abstand von der Bordsteinkante nach außen
   const sx = (side, d) => (side > 0 ? STREET.curbR + d : STREET.curbL - d);
+  // Farben je Bauweise (ortsfarben.js), jede einmal gerechnet; vom Baustoff, den der Steckbrief nicht nennt, je Ort nur drei Töne
+  const ort0 = place.key ?? place.name ?? '';
+  const ortsfarben = new Map();
+  const farbenVon = (name, info) => {
+    const kleid = kleidVon(name, prof) + (info.material ? '!' : '');
+    if (!ortsfarben.has(kleid)) {
+      const k = hashKey('Baustoff ' + name.slice(name.indexOf('@') + 1) + ort0);
+      ortsfarben.set(kleid, hausfarben(name, info, prof, hashKey('Dazu ' + ort0) >>> 4, info.material ? [0, 1, 2].map((i) => info.tints[(k + i) % info.tints.length]) : null));
+    }
+    return ortsfarben.get(kleid);
+  };
+  // Reet liegt nur auf niedrigen Häusern: Auf vier Geschossen in Sylt und Kapstadt sah es wie eine Strohmütze aus. Und nur dort, wo
+  // der Steckbrief es nennt, nicht auf jedem Backsteinhof in Westfalen (Werl)
+  const reetOrt = prof.roofs.some(([c]) => c === THATCH);
+  const andere = prof.roofs.filter(([c]) => c !== THATCH);
+  const dachVon = (roof, name, info) => {
+    if (roof === THATCH && info.kind !== 'village') return andere[0]?.[0] ?? info.roofCol;
+    if (roof === undefined && info.roofCol === THATCH && !reetOrt && andere.length && name.includes('@brick')) return andere[0][0];
+    return roof;
+  };
+
   // Welches Rasenstück bei u in der Tiefe d liegt: vorn am Gehweg steht das Gras etwas länger, auf gut der Hälfte blüht es,
   // und nebenan nie gleich (die Ziffern sind die Muster, 0: keine Blümchen)
   const wiese0 = hashKey('Rasen ' + (place.key ?? place.name ?? ''));
@@ -788,6 +805,8 @@ export function* planOrt(place, opts = {}) {
   const lineD = STREET.pave; // Häuserflucht
 
   // --- 0. Fluss quer durch den Ort (opts.river, map/rivers.js riverOf): sein Band samt Uferweg bleibt frei. Häuser,
+    const dach = dachVon(it.roof, name, info);
+    if (dach !== undefined) it.roof = dach;
   // Plätze und Sichtlücken weichen ihm aus (busy: so tief, wie die tiefsten Häuser der Zeile reichen), auf Streifen
   // und Gehweg (wet) stehen dort nur die Laternen der Brücke
   const river = opts.river ?? null;
@@ -1924,11 +1943,7 @@ export function* planOrt(place, opts = {}) {
       const info = infoOf(name);
       const kleid = name.slice(hausBasis(name).length);
       if (stadt && kleid) return [...new Set(plan.items.filter((it) => it.name.includes(kleid)).map((it) => it.tint))];
-      if (info.material) {
-        const k = hashKey('Baustoff ' + name.slice(name.indexOf('@') + 1) + (place.key ?? place.name ?? ''));
-        return [0, 1, 2].map((i) => info.tints[(k + i) % info.tints.length]);
-      }
-      return PAINTED.has(info.kind) && prof.walls.length ? prof.walls : info.tints;
+      return PAINTED.has(info.kind) && prof.walls.length ? [...new Set(farbenVon(name, info))] : info.tints;
     };
     yield* ordneNachbarn({ zeilen, passt, ersatz, farben });
     // Das Haus, vor dem der Zielbrunnen beim Ankommen steht, trägt eine andere Farbe als er (kulisse.js)
@@ -1946,7 +1961,8 @@ export function* planOrt(place, opts = {}) {
       Object.assign(it, { name, tint: h.tint, z: -h.u });
       const info = stumm(() => infoOf(name));
       if (h.ecke) yield;
-      if (h.roof !== undefined && info.roofCol !== undefined) it.roof = h.roof;
+      const dach = info.roofCol === undefined ? undefined : dachVon(h.roof, name, info);
+      if (dach !== undefined) it.roof = dach;
       else delete it.roof;
       it.fp = footprint(it, info);
     }
