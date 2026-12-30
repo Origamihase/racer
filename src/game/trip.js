@@ -1351,8 +1351,13 @@ export class Trip {
     let real = true;
     let realM = 0;
     let hop = 0;
+    const letzter = P.legs.at(-1);
     for (const L of P.legs) {
-      if (L.s1 <= s) continue;
+      // (der Weg endet am Brunnen des Zielorts; die Ladesäule dahinter liegt noch in demselben Abschnitt. Bis Code-Audit 11
+      // R80-A17, 30.12.2026, zählte die Strecke zu ihr nur bis zum Brunnen: OMI nannte sie „in 0,2 Kilometern“, das Navi
+      // zeigte 450 m)
+      const s1 = L === letzter && to > L.s1 ? Math.min(to, L.sec.s1) : L.s1;
+      if (s1 <= s) continue;
       if (L.s0 >= to) break;
       // (die Überfahrt selbst kostet keine Zeit: weder Uhr noch Fahrzeit des Navis – bis zum 17.12.2026 zählte secs je
       // Überfahrt PACE.transit dazu, 25 s, die nie vergingen; Durchsicht DA4, L6)
@@ -1361,7 +1366,7 @@ export class Trip {
         hop += L.hop;
         real = false;
       }
-      const len = Math.min(L.s1, to) - Math.max(L.s0, s);
+      const len = Math.min(s1, to) - Math.max(L.s0, s);
       const t = len / L.pace;
       km += len * L.k;
       secs += t;
