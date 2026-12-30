@@ -163,15 +163,6 @@ export function gradierwerk(w, h) {
   });
 }
 
-export function schanze(h, farbe) {
-  return teil(12, 8, h, ({ F }) => {
-    F.box(-4, 0, -4, 1.4, h - 1, 3.2, P.steel);
-    F.box(-4, h - 2.4, -4, 3.9, 2.4, 4.5, farbe);
-    F.extrude([[-5, h - 2], [-3, h - 2], [3, 5], [6, 5.5], [6, 4], [2, 3]], -6, -2, P.chalk);
-    F.box(2.4, 0, -4, 1.15, 4, 3, P.steel);
-  });
-}
-
 // Einzelstücke mit eigener Silhouette
 export const zeppelin = teil(32, 13, 23, b => {
   const { F, G, lod } = b;
@@ -197,18 +188,6 @@ export const rakete = teil(15, 13, 37, ({ F }) => {
     F.extrude([[0, 2], [s * 7.5, 0.5], [s * 2.4, 9]], -6.4, -5.6, P.red);
   }
   F.cyl(0, 15, -6, 3.36, 3.31, 2, P.ink);
-});
-
-export const tetraeder = teil(25, 21, 24, ({ F, lod }) => {
-  const punkte = [[-12, 0, -1], [12, 0, -1], [0, 0, -20], [0, 23.6, -8]];
-  for (const [i, p] of punkte.entries()) for (const q of punkte.slice(i + 1)) F.rod(p, q, 0.52, P.darkMetal, { caps: true });
-  const mitten = punkte.slice(0, 3).map(p => p.map((v, j) => (v + punkte[3][j]) / 2));
-  for (const [i, p] of mitten.entries()) F.rod(p, mitten[(i + 1) % 3], 0.32, P.rust, { caps: true });
-  for (let j = 0; j < 3; j++) {
-    F.cyl(0, j * 5 + 2, -8, 3.4 - j * 0.5, 3.4 - j * 0.5, 0.6, P.steel, { bottom: true });
-    if (!lod) F.rod([0, j * 5, -8], mitten[j], 0.11, P.steel);
-  }
-  F.cyl(0, 0, -8, 0.68, 0.32, 23, P.rust);
 });
 
 // Rückingen. Gebrochene Hausecke mit Fenster, roter Bogenfries und Tor zur Hofmauer.
