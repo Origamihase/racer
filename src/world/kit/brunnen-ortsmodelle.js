@@ -166,6 +166,10 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
     F.rod([1.51, 2.54, 0], [1.51, 2.17, 0.26], 0.053, IRON);
     F.rod([1.51, 2.17, 0.26], [1.81, 2.17, 0.26], 0.07, IRON, { caps: true });
     figureAt(b, 0, 0.71, 0, 0, 1.83);
+    // der Eimer hängt an der Kette knapp über den Zinnen
+    F.lathe(0, 1.47, 0, [[0.17, 0], [0.22, 0.32], [0.18, 0.32], [0.16, 0.06]], wood, { seg: 12, bottom: true, ks: [0.8, 1, 0.9, 0.6] });
+    for (const y of [1.53, 1.72]) F.torus(0, y, 0, 0.17 + (y - 1.47) * 0.16, 0.016, IRON);
+    b.xf([0, 1.79, 0], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.2, 0.016, IRON, { a0: PI / 2, a1: 1.5 * PI }));
     return [0.29, 2.81];
   }
   if (glas) {

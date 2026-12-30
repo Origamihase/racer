@@ -217,18 +217,23 @@ function winkel(b) {
   return [0.56, 1.77, true];
 }
 function rinne(b) {
-  trog(b, -1.11, 0, 1.67, 1.41, 0.83);
-  trog(b, 0.97, 0, 2.56, 0.53, 0.42);
-  b.F.box(-1.11, 0.09, -0.89, 1.94, 1.59, 0.47, STONE);
-  b.at(-1.11, 0, -0.71, 0, () => spout(b, 0, 0, 1.23, 0.83));
-  b.at(-0.29, 0, 0, PI / 2, () => spout(b, 0, 0, 0.89, 0.42, { len: 0.27 }));
+  trog(b, -1.31, 0, 1.67, 1.41, 0.83);
+  trog(b, 0.77, 0, 2.56, 0.53, 0.42);
+  b.F.box(-1.31, 0.09, -0.89, 1.94, 1.59, 0.47, STONE);
+  b.at(-1.31, 0, -0.71, 0, () => spout(b, 0, 0, 1.42, 0.83));
+  b.at(-0.49, 0, 0, PI / 2, () => spout(b, 0, 0, 0.89, 0.42, { len: 0.27 }));
+  // am Ende der Rinne läuft es weiter, über einen Schnabel in den Rost im Pflaster
+  b.F.box(2.12, 0.4, 0, 0.26, 0.05, 0.24, STONE, { bottom: true });
+  b.F.box(2.36, 0.09, 0, 0.3, 0.05, 0.5, PAL.darkMetal);
+  bogen(b, [2.24, 0.48, 0], [0.32, 0, 0], 0.145, 0.045);
   return [0.42, 1.74, true];
 }
 function dorfwand(b) {
   const { F } = b;
   F.rbox(0, 0.11, -0.74, 2.11, 2.48, 0.47, 0.08, STONE);
   F.ball(0, 2.51, -0.74, 1.04, STONE, { sy: 0.39, sz: 0.23 });
-  figur(b, 'esche', -1.36, 0.11, -0.91, 1.31, 3.74, 'bunt');
+  // (rechts der Mauer: links stünde der Baum zwischen der Schale und dem ankommenden Wagen)
+  figur(b, 'esche', 1.46, 0.11, -0.91, 1.31, 3.74, 'bunt');
   F.cyl(0, 0.11, 0.29, 0.42, 0.24, 1.13, STONE);
   b.at(0, 0, 0.29, 0, () => {
     const y = schale(b, 1.19, 0.83, 0.14, 0);

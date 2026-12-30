@@ -43,8 +43,9 @@ function adderley(b, pass, rnd) {
 // Uelzen
 function wohnhof(b) {
   const wy = 0.39;
+  // Ein Halbkreis: Zwei Häuser mehr an den Enden, und der ankommende Wagen sah nur ihre Rückwände
   kreis(14, 3.14, (x, z, a, i) => {
-    if (i >= 3 && i <= 11) hausAmBrunnen(b, x, z, a + Math.PI, 1.31);
+    if (i >= 4 && i <= 10) hausAmBrunnen(b, x, z, a + Math.PI, 1.31);
   });
   becken(b, 1.79, wy, 8);
   sockel(b, 0, 0, 1.18, 0.48);

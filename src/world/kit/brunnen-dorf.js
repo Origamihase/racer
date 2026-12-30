@@ -221,7 +221,11 @@ function pavillondach(b) {
   F.cyl(0, 0.1, 0, 1.89, 1.89, 0.17, weiss, rand);
   F.box(0, 0.1, 1.86, 1.29, 0.084, 0.41, CITY.wood);
   F.lathe(0, 0, 0, [[0.74, 0.27], [0.74, 0.98], [0.82, 1.04], [0.82, 1.18], [0.62, 1.18], [0.62, 0.31]], CITY.wood, rand);
-  b.W.pool(0, 0.58, 0, 0.62, SURF, rand);
+  b.W.pool(0, 1.02, 0, 0.62, SURF, rand);
+  // Der Eimer hängt am Seil über dem Schacht: Ohne ihn hielt man das Ganze für einen Musikpavillon
+  F.rod([0, 1.86, 0], [0, 2.66, 0], 0.022, CITY.sandDark);
+  F.lathe(0, 1.36, 0, [[0.17, 0], [0.24, 0.36], [0.2, 0.36], [0.17, 0.06]], PAL.steel, { seg: 14, bottom: true, ks: [0.8, 1.05, 0.9, 0.6] });
+  b.xf([0, 1.72, 0], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.22, 0.016, IRON, { a0: PI / 2, a1: 1.5 * PI }));
   kreis(8, 1.77, (x, z) => F.box(x, 0.23, z, 0.14, 2.43, 0.14, weiss), PI / 8);
   kreis(8, 1.64, (x, z, a, i) => b.at(x, 0, z, a, () => {
     F.box(0, 2.34, 0, 1.36, 0.29, 0.16, brett);
@@ -234,6 +238,6 @@ function pavillondach(b) {
   F.lathe(0, 0, 0, [[2.16, 2.74], [1.83, 2.92], [1.37, 3.42], [0.34, 3.67], [0.12, 3.81]], PAL.walnut, rand);
   F.ball(0, 3.86, 0, 0.144, weiss);
   figureAt(b, 0, 3.98, 0, 0, 0.52);
-  return [0.58, 4.52, true];
+  return [1.02, 4.52, true];
 }
 export const DORFBRUNNEN = { radpumpe, monolith, birx, sosberg, strick, stauden, hoerner, jagdhaus, hintergasse, lueftung, burgplatz, eichel, pavillondach };

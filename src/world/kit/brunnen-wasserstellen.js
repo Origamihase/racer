@@ -167,9 +167,15 @@ function lokka(b) {
   });
   for (const x of [0.47, 1.63]) F.cyl(x, 0.1, -0.42, 0.117, 0.111, 1.25 - x * 0.11, holz);
   b.xf([0.29, 1.31, -0.42], [0, 0, -0.11], 1, () => {
-    F.box(0.85, 0, 0, 1.7, 0.088, 0.37, holz);
-    for (const k of paar) F.box(0.85, 0.08, k * 0.149, 1.71, 0.17, 0.08, hell);
+    F.box(0.75, 0, 0, 1.5, 0.088, 0.37, holz);
+    for (const k of paar) F.box(0.75, 0.08, k * 0.149, 1.51, 0.17, 0.08, hell);
+    b.W.poolRect(0.76, 0.15, 0, 1.5, 0.24, SURF, { rings: 0 });
   });
+  // am Ende der Rinne fällt das Wasser in einen Bottich
+  bogen(b, [1.79, 1.26, -0.42], [0.3, 0, 0], 0.42, 0.05);
+  F.lathe(1.93, 0, -0.42, [[0.31, 0.09], [0.36, 0.5], [0.31, 0.5], [0.3, 0.36]], hell, { seg: 14, top: false, ks: [0.8, 1, 1.05, 0.7] });
+  for (const y of [0.18, 0.4]) F.torus(1.93, y, -0.42, 0.315 + y * 0.12, 0.018, IRON);
+  b.W.pool(1.93, 0.42, -0.42, 0.31, SURF, { seg: 14, hit: 0.1 });
   return [0.34, 4.03, true];
 }
 

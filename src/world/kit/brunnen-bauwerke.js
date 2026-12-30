@@ -1,6 +1,6 @@
 // Vom Dorfbrunnen zum abstrakten Kunstwerk. Jeder Aufbau liefert Wasserstand und Höhe.
 import { CITY, PAL } from './citycore.js';
-import { STONE, IRON, figureAt, spout } from './brunnen-formen.js';
+import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { kreis, becken, bogen, duese, figur, sockel, schale } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
 import { tub } from './parts.js';
@@ -78,7 +78,8 @@ function waldquelle(b, { ruine, stufen, kasten }) {
   const { F } = b;
   const r = ruine ? 1.66 : 2.21;
   trog(b, 0, 0.51, 2 * r, 1.71, 0.43);
-  if (!stufen) figureAt(b, -r * 0.67, 0.11, -0.94, 0.37, ruine ? 2.47 : kasten ? 1.58 : 2.86);
+  // (in Petra hinter den Quadern, sonst verdeckte er dem ankommenden Wagen den Auslauf)
+  if (!stufen) figureAt(b, -r * 0.67, 0.11, ruine ? -1.38 : -0.94, 0.37, ruine ? 2.47 : kasten ? 1.58 : 2.86);
   const n = ruine ? 4 : 1;
   for (let j = 0; j < n; j++) for (let i = -2; i <= 2; i++) {
     if (j === 3 && i < 1) continue;
@@ -94,7 +95,7 @@ function waldquelle(b, { ruine, stufen, kasten }) {
   if (!ruine) for (let i = 0; i < 11; i++) F.ball(1.1 + i * 0.09, 0.34, -0.78, 0.48 - i * 0.022, CITY.leaf, { ws: 7, hs: 5 });
   b.at(0, 0, -0.32, 0, () => {
     if (!ruine) F.ball(0, 0.48, -0.19, 0.37, STONE, { ws: 8, hs: 4 });
-    spout(b, 0, ruine ? -0.12 : 0, ruine ? 1.07 : 0.67, 0.43, { len: ruine ? 0.57 : 0.45, v: 0.86 });
+    spout(b, 0, ruine ? -0.12 : 0, ruine ? 1.22 : 0.67, 0.43, { len: ruine ? 0.57 : 0.45, v: 0.86 });
   });
   return [0.43, ruine ? 2.61 : kasten ? 1.76 : 3.04, true];
 }
@@ -147,6 +148,19 @@ function roemer(b) {
     F.box(0, 0.12 + i * 0.179, k * 1.03, 2.51, 0.165, 0.18, CITY.wood);
     F.box(k * 1.14, 0.12 + i * 0.179, 0, 0.18, 0.165, 2.27, CITY.wood);
   }
+  // Eine Rinne führt durch die vordere Wand, unter ihr steht ein halber Baumstamm: So sieht der ankommende Wagen Wasser
+  b.at(-0.36, 0, 0.98, 0, () => {
+    F.box(0, 0.98, 0.18, 0.34, 0.06, 0.84, CITY.woodDark, { bottom: true });
+    for (const k of paar) F.box(k * 0.15, 1.0, 0.18, 0.05, 0.16, 0.84, CITY.woodDark, { bottom: true });
+    b.W.poolRect(0, 1.09, 0.18, 0.25, 0.83, SURF, { rings: 0 });
+    bogen(b, [0, 1.06, 0.6], [0, 0, 0.45], 0.36, 0.05);
+    F.rbox(0, 0.09, 0.78, 1.1, 0.2, 0.62, 0.05, CITY.woodDark);
+    for (const k of paar) {
+      F.rbox(0, 0.25, 0.78 + k * 0.27, 1.1, 0.2, 0.09, 0.03, CITY.woodDark);
+      F.rbox(k * 0.5, 0.25, 0.78, 0.1, 0.2, 0.47, 0.03, CITY.woodDark);
+    }
+    b.W.poolRect(0, 0.36, 0.78, 0.92, 0.47, SURF);
+  });
   // Fragment vom Reiterstandbild, das aus dem Schacht geborgen wurde.
   F.rod([0, 0.27, -0.49], [0, 1.41, 0.02], 0.39, CITY.gold, { r1: 0.28 });
   F.rod([0, 1.46, 0], [0.29, 1.12, 0.62], 0.32, CITY.gold, { r1: 0.169, caps: true });
@@ -173,7 +187,7 @@ function tiere(b) {
     b.F.box(0, 0.17, 0, 1.06, 0.73, 1.08, STONE);
     b.F.box(0, 0.89, 0, 1.16, 0.1, 1.19, PAL.steel);
     figur(b, ['schnecke', 'fisch', 'echse', 'kroete', 'schlange'][i], 0, 0.99, 0, 2.23, [0.65, 0.74, 0.28, 0.56, 0.61][i], 'bronze');
-    spout(b, PI, 0.53, 0.91, 0.69, { len: 0.17 });
+    spout(b, PI, 0.53, 0.95, 0.69, { len: 0.17, v: 0.85, vy: 2.5 }); // im Bogen über den Rand, sonst sieht ihn nur, wer davorsteht
   }));
   return [0.69, 1.79];
 }
