@@ -81,7 +81,7 @@ const glatt = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 const ALLERWELT = new Set(
   (
     'der die das den dem des ein eine einen einem einer eines ich wir ihr sie wer was wie wo und auf bei beim von vor zum zur mit nur für ach man mal hat ist gab ' +
-    'adam adams mini chat navi auto herr euro cent brunnen schönnbrun schöner stream livestream sprachstudio durchsage achtung hinweis grüße hallo bitte danke heute damals dann ' +
+    'adam adams mini skylinetv live chat navi auto herr euro cent brunnen schönnbrun schöner stream livestream sprachstudio durchsage achtung hinweis grüße hallo bitte danke heute damals dann ' +
     'immer einmal wieder endlich einfach leider sofort trotzdem weiter gleich nicht nichts nach noch auch aber kein keine keiner alle alles ' +
     'andere ganze große gute kleine erst erste zwei drei vier fünf sehr ohne hier euer eure steht stehen stand liegt liegen kommt kommen heißt macht machen fahrt wurde werden waren ' +
     'hatte haben wollte zurück durch minute stunde meter jahre kamera wasser zuschauer deutsch stadt straße sankt leute immerhin selbst schon sogar'

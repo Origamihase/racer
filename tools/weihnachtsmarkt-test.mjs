@@ -427,6 +427,8 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
   const { ORT_CHAT, LAND_CHAT } = await import('../src/data-orte-chat.js');
   const { FACTS, MARKT_NAH, ORTSGEDAECHTNIS } = await import('../src/game/parts/ereignisse.js');
   const { untag } = await import('../src/game/parts/stream.js');
+  const { kern } = await import('../src/game/durchsagen.js');
+  const { nichtsNeues } = await import('../src/game/erzaehlt.js');
   // der Vorrat: jeder Markt hat etwas zu erzählen, keine Zeile steht zweimal da, keine ist zu lang
   const eigen = [...Object.values(MARKT_CHAT).flat(), ...MARKT_CHAT_ALLE, ...MARKT_KAUF];
   ok(Object.keys(MARKT_CHAT).every((k) => MARKT_ORTE[k]), 'MARKT_CHAT nennt einen Ort ohne Weihnachtsmarkt');
@@ -478,8 +480,10 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
     ok(vomOrt.includes(erste), `${key}: am Weihnachtsmarkt schreibt der Chat zuerst „${erste}“`);
     ok(g.ortChat() === '', `${key}: zwei Zeilen ohne Pause`);
     const alle = [erste, ...schreibt(80)];
+    // (oder sie wartet auf einen anderen Stream: Was sie erzählt, stand gerade schon da, erzaehlt.js)
     const immer = marktChat(key).filter((l) => l === untag(l));
-    ok(immer.every((l) => alle.includes(l)), `${key}: ${immer.filter((l) => !alle.includes(l))} kommt nie`);
+    const nie = immer.filter((l) => !alle.includes(l) && !alle.some((a) => nichtsNeues(kern(l, key), kern(a, key))));
+    ok(!nie.length, `${key}: ${nie} kommt nie`);
     ok(alle.filter((l) => MARKT_CHAT_ALLE.includes(l)).length === MARKT_CHAT_ALLE.length && new Set(alle).size === alle.length, `${key}: die Zeilen für alle Märkte fehlen, oder eine kommt zweimal`);
     // davor, dahinter und außerhalb der Zeit: keine davon
     for (const [wo, weg, t] of [['davor', MARKT_NAH.vor + 5], ['dahinter', -MARKT_NAH.nach - 5], ['im Oktober', 50, Date.UTC(2026, 9, 20)], ['Ende Januar', 50, Date.UTC(2027, 0, 25)]]) {
