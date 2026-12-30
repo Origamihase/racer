@@ -269,6 +269,10 @@ export const BAUWERK_CHAT = {
     'Kloster! Magdeburg 2018, als der Audioguide loslegt: „Okay, okay, okay, ich hab\'s kapiert“ 😂', // CcC1Kzms8r4 2:07:49
     'Saarbrücken 2018: „Was hängt da über der Tür?“ – „Da hängt ein Wappen.“ Hier auch! 🛡️🚪', // uhSYD9Nwb7w 43:48 bis 43:57
   ],
+  'Königstein im Taunus': [
+    'Adam 2017: „Ich will euch nämlich noch die Fachwerkhäuser zeigen.“ Bitte sehr, in Rot 🏘️❤️', // dlHhuuqDtjI 2:11:38
+    'Hamburg 2017: „Ich dachte, die fahren schon durch den Torbogen.“ Hier geht das auch 🚕🏰', // AMnB8bdbpdM 2:21:47
+  ],
   Königsbrunn: [
     'Ein Riesenglobus! Adam beim Karneval 2023: „Du hast einen sehr schönen Globus auf dem Kopf“ 🌍', // pCal9GzbbYg 16:46
     '„Diese riesen Weltkugel da oben, ist das nicht geil?“ Adam 2024, passt hier genauso 🌍', // hTPANuVQmSE 0:24

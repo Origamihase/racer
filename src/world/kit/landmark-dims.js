@@ -353,7 +353,7 @@ export const LANDMARK_DIMS = {
   "platz-Kuopio": {"w":22,"d":13,"h":35},
   "platz-Köckern": {"w":23,"d":11,"h":18},
   "platz-Königsbrunn": {"w":35,"d":16,"h":10.8},
-  "platz-Königstein im Taunus": {"w":28,"d":11,"h":19},
+  "platz-Königstein im Taunus": {"w":35,"d":13,"h":31},
   "platz-Laboe": {"w":42,"d":14.6,"h":38},
   "platz-Lahden seutukunta": {"w":45,"d":17.6,"h":36},
   "platz-Lahnau": {"w":29,"d":11,"h":16.1},
