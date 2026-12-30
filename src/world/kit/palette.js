@@ -114,6 +114,8 @@ export const BACKSTEINE = {
   gracht: [0x8a4636, 0x7d4436, 0x9a5240, 0x74402f, 0xa45a44],
 };
 export const REET = 0xb2915e;
+/** Wände mit Schieferbehang, Blaugrau (Anthrazit kam im Spiel schwarz heraus: Sie standen wie Löcher in der Zeile). */
+export const SCHIEFERBEHANG = [0x6b7580, 0x76808b, 0x636d78, 0x7c858f];
 
 /**
  * Fassaden der Großstadt (stadthaus.js, hochhaus.js): Putz, Naturstein, Beton, Metall und Klinker, vom Hellen zum Dunklen.

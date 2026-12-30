@@ -1,7 +1,7 @@
 // Stadt-Baukasten, Teil Häuser: die regionalen Spielarten (name@gegend) – Farben, Ortsbilder (DRESS), Hof, Vorbau
 // und das regionale Haus. Aus town.js gelöst; town.js trägt jede Haus-Variante damit in jeder Gegend ein.
 import { PAL } from './citycore.js';
-import { BACKSTEINE, REET } from './palette.js';
+import { BACKSTEINE, REET, SCHIEFERBEHANG } from './palette.js';
 import { house } from './haus-bau.js';
 import { RINDE } from '../../curve.js';
 
@@ -44,8 +44,7 @@ const R_TINTS = {
   jp: [0xf2efe6, 0xe9e4d8, 0xdcd8cf, 0xe8e0cc],
   // Gefache: weiß, Creme, helles Ocker, Rosé (das Holz ist dunkel)
   fachwerk: [0xf4efe4, 0xefe4cc, 0xf0dcb4, 0xeed8cc, 0xe6e8da],
-  // Schieferbehang in Blaugrau (Anthrazit kam im Spiel schwarz heraus: Die Wände standen wie Löcher in der Zeile)
-  schiefer: [0x6b7580, 0x76808b, 0x636d78, 0x7c858f],
+  schiefer: SCHIEFERBEHANG,
   // Bäderarchitektur in Pastell
   kurort: [0xf6efe0, 0xf3e2b8, 0xeed6d2, 0xdfe8dc, 0xf4f0ea, 0xdde6ee],
   // Stuck und Sandstein der Gründerzeit
@@ -171,7 +170,7 @@ export const DRESS = {
       // Stadthaus hinter einem Vorgarten: verputzt oder aus Stein in den Farben des Orts, ein bis zwei Geschosse, Flachdach mit
       // Gesims, manches mit Erker. (Bis zum 30.12.2026 standen hier Brownstones aus New York mit hoher Treppe, auch in
       // Kalifornien, Florida und Texas. New York selbst baut seine Straßen in stadthaus.js)
-      return { tints: R_TINTS.usSiding, p: { ...PLAIN, floors: h % 3 ? 2 : 1, gh: 3.1, roof: 'flat', parapet: 0.6, cornice: R_FRAME, roofCol: PAL.concrete, base: 0.4, bay: h % 2 ? true : undefined, bayRoof: R_SLATE, frame: R_FRAME, cross: 1, winW: 1.15, winH: 1.5, door: pickN(h >> 2, [0x2e6a72, 0x8a3b32, 0x3a4660]), flowers: undefined, chimney: false, setback: 2.4, yard: 'garden' } };
+      return { tints: R_TINTS.usSiding, p: { ...PLAIN, floors: h % 3 ? 2 : 1, gh: 3.1, roof: 'flat', parapet: 0.6, cornice: R_FRAME, roofCol: PAL.concrete, base: 0.4, bay: h % 2 ? true : undefined, bayRoof: R_SLATE, frame: R_FRAME, cross: 1, winW: 1.15, winH: 1.5, door: pickN(h >> 2, PAL.door), flowers: undefined, chimney: false, setback: 2.4, yard: 'garden' } };
     }
     // Main Street: Backstein, Flachdach hinter hoher Blendfassade mit Gesims
     return { tints: R_TINTS.usMain, p: { ...PLAIN, style: 'brick', band: R_CREAM, roof: 'flat', parapet: 1.2, cornice: R_FRAME, roofCol: PAL.concrete, frame: R_FRAME, cross: 1, flowers: undefined, chimney: false } };
