@@ -403,7 +403,7 @@ export class Beobachter {
       seen.add(c);
       let q = this.st.get(c);
       if (!q) {
-        q = { s: c.s, v: c.speed, hart: false, not: false, ch: null, last: null, hogT: 0, haengtT: 0, stehT: 0, folgt: 0, geloest: 0, warnte: true, blinkSeit: null, lane: c.lane, x: c.x, bildX: c.v.group.position.x, weg: 0, gier: c.v.group.rotation.y, rutscht: 0 };
+        q = { s: c.s, v: c.speed, hart: false, not: false, ch: null, last: null, hogT: 0, haengtT: 0, stehT: 0, folgt: 0, geloest: 0, warnte: true, blinkDir: c.v.blinkDir, blinkSeit: Math.abs(c.v.blinkDir) === 1 ? t : null, lane: c.lane, x: c.x, bildX: c.v.group.position.x, weg: 0, gier: c.v.group.rotation.y, rutscht: 0 };
         this.st.set(c, q);
         m.autos++;
         continue;
@@ -466,10 +466,11 @@ export class Beobachter {
           if (q.rutscht > m.rutscht) m.rutscht = q.rutscht;
         } else q.rutscht = 0;
       } else if (rollt === 0) q.rutscht = 0;
-      // Blinker: seit wann
-      const blink = c.v.blinkDir === -1 || c.v.blinkDir === 1;
-      if (blink && q.blinkSeit === null) q.blinkSeit = t;
-      if (!blink && !c.change) q.blinkSeit = null;
+      // Nur eine durchgehende Anzeige derselben Richtung zählt für die Vorlaufzeit.
+      if (q.blinkDir !== c.v.blinkDir) {
+        q.blinkDir = c.v.blinkDir;
+        q.blinkSeit = Math.abs(q.blinkDir) === 1 ? t : null;
+      }
       // Spurwechsel: Beginn (Entscheidung), Beginn der Querfahrt, Ende
       const ch = c.change;
       if (ch && !q.ch) {
@@ -501,7 +502,8 @@ export class Beobachter {
       if (ch && q.ch && !q.ch.quer && Math.abs(c.x - q.ch.x0) > 0.05) {
         q.ch.quer = true;
         // wie lange vorher der Blinker schon an war
-        const vor = q.blinkSeit === null ? 0 : t - q.blinkSeit;
+        // Auf Nanosekunden runden. 42 Bilder bei 60 Hz sind genau 0,7 s, auch spät im Lauf.
+        const vor = q.blinkSeit !== null && q.blinkDir === Math.sign(ch.to - ch.from) ? Math.round((t - q.blinkSeit) * 1e9) / 1e9 : 0;
         m.blinkSumme += vor;
         m.blinkN++;
         if (vor < 0.7) m.blinkKurz++;

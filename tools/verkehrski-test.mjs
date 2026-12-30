@@ -472,6 +472,33 @@ function teil2() {
     zeige(`in unserer Richtung steckten ${n}-mal zwei Wagen ineinander`);
     ok(n <= grenze('ineinander'), `in unserer Richtung steckten ${n}-mal zwei Wagen ineinander (Grenze ${GRENZEN.ineinander}): ${alle.filter(([, r]) => r.roh.ineinander).map(([name, r]) => `${name} ${r.roh.ineinander}`).join(', ')}`);
   }
+  // Ein Fahrer wartet blinkend auf eine Lücke, zieht dann manchmal zur anderen Seite.
+  // Nur der durchgehende Blinker zur Zielspur zählt (verkehr-mess, Grenze 0,7 s).
+  for (const [wunsch, delay] of [[1, 18], [3, 18], [3, 34], [3, 35], [3, 36]]) {
+    const B = buehne();
+    const c = B.auto(1000, 2, 85, { bleibt: true });
+    const beob = new Beobachter();
+    // Gegenprobe mit der alten Uhr. Sie lief beim direkten Richtungswechsel weiter.
+    let seit = null;
+    let alt = 0;
+    const bild = (t, ev) => {
+      const an = Math.abs(c.v.blinkDir) === 1;
+      if (an && seit === null) seit = t;
+      if (!an && !c.change) seit = null;
+      if (!beob.m.blinkN && seit !== null) alt = t - seit;
+      beob.bild(B.tr, B.P, 1 / 60, t + 150, ev);
+    };
+    B.spiele(0.5, bild);
+    c.will = wunsch;
+    B.spiele(1, bild);
+    // Bei dieser Dauer ist die erste Querbewegung über 5 cm sieben Bilder nach dem Vorlauf.
+    B.wechsle(c, 1, { blinken: delay / 60, dauer: 2, fest: true });
+    B.spiele(1, bild);
+    const m = beob.m;
+    const bilder = delay + 7 + (wunsch === 1 ? 60 : 0);
+    ok(m.blinkN === 1 && Math.abs(60 * m.blinkSumme - bilder) < 1e-6 && m.blinkKurz === (bilder < 42 ? 1 : 0), `Blinkzeit vor dem Wechsel nach links (Wunsch ${wunsch}): ${f1(m.blinkSumme, 3)} s für ${bilder} Bilder, ${m.blinkKurz} von ${m.blinkN} kurz`);
+    if (wunsch === 3 && delay === 18) ok(Math.abs(alt - m.blinkSumme - 1) < 1e-6, `Gegenprobe, eine Sekunde rechts vor dem Wechsel nach links: ${f1(alt, 3)} s statt ${f1(m.blinkSumme, 3)} s`);
+  }
   // die Rampe am Ende der Autobahn, als gebaute Lage: ein Lkw mit 40 km/h kurz hinter der Gabelung, 100 m dahinter ein
   // Pkw mit 80. Er bleibt hinter ihm (alt: rot – hinter der Gabelung trug x den Versatz der Rampe, der mit jedem Meter
   // wächst: Für den Blick voraus fuhren die beiden auf verschiedenen Spuren, und der Pkw fuhr durch den Lkw. Seit dem
