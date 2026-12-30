@@ -439,7 +439,7 @@ function joch(b, [x0, x1], t, h, tuer) {
     for (const s of [-1, 1]) { F.box(s * (r - 0.05), 0, 0.5, 0.9, 6, 1, alt, { skip: 'kb' }); F.frust(s * (r - 0.05), 6, 0.45, 0.9, 1.06, 0.9, 0.3, 1.6, sims, { skip: 'b' }); }
     b.dach(() => {
       for (const s of [-1, 1]) {
-        const q = [[s * r, t, -0.2], [0, h, -0.2], [0, h, -9.5], [s * r, t, -5]];
+        const q = [[s * r, t, -0.2], [0, h, -0.2], [0, h, -9.5], [s * r, t, -9.5]];
         F.quad(...(s > 0 ? q.reverse() : q), dach);
       }
     });
@@ -453,21 +453,23 @@ function kirche(b) {
   joch(b, [-12.6, -4.1], 10.5, 17.2, true);
   joch(b, [-4.1, 4.4], 10.5, 17.2, false);
   joch(b, [4.4, 13], 11, 18.4, false);
+  b.at(13, 0, -3.2, Math.PI / 2, () => F.rect(0, 0, 0, 6.4, 11, alt));
   // die Westwand des Seitenschiffs und das hohe Mittelschiff
   b.at(-21.6, 0, -4.3, -Math.PI / 2, () => F.rect(0, 0, 0, 8.6, 10.5, alt));
   F.box(-0.7, 0, -12.75, 27, 15.3, 13, stein, { skip: 'tb' });
   b.at(13, 0, -12.75, Math.PI / 2, () => deckgiebel(b, 6.6, 15.3, 23.6, stein));
+  F.tri([-14.15, 15.05, -19.4], [-14.15, 15.05, -6.1], [-14.15, 23.4, -12.75], stein);
   b.dach(() => {
     F.quad([-14.2, 15.1, -5.9], [12.8, 15.1, -5.9], [12.8, 23.6, -12.75], [-14.2, 23.6, -12.75], dach);
     F.quad([12.8, 15.1, -19.6], [-14.2, 15.1, -19.6], [-14.2, 23.6, -12.75], [12.8, 23.6, -12.75], dach);
   });
   // das nördliche Seitenschiff schaut nur mit seiner Westseite hervor
   b.at(-21.6, 0, -19.3, -Math.PI / 2, () => F.extrude(outward([[-6, 0], [0, 0], [0, 14.4], [-6, 8.75]]), -34.4, 0, alt, { caps: 'fb' }));
-  b.dach(() => F.quad([12.9, 8.8, -25.4], [-21.65, 8.8, -25.4], [-21.65, 14.5, -19.25], [12.9, 14.5, -19.25], dach));
+  b.at(-21.65, 0, -19.3, -Math.PI / 2, () => b.dach(() => F.extrude(outward([[-6.1, 8.73], [0.05, 14.52], [0.05, 14.7], [-6.1, 8.91]]), -34.5, 0, dach, { caps: 'fb' })));
   // der Chor im Osten ist niedriger und endet in fünf Seiten
   const chor = [[13, -19], [18.6, -19], [22.2, -15.4], [22.2, -10.1], [18.6, -6.5], [13, -6.5]];
   loft(F, [[outward(chor), 0], [outward(chor), 10.4]], alt, { top: false });
   b.dach(() => loft(F, [[outward(chor.map(([x, z]) => [x > 13 ? x + 0.3 : x, z + (z < -12.75 ? -0.3 : 0.3)])), 10.3], [outward(chor.map(([x]) => [Math.min(x, 16.5), -12.75])), 17.4]], dach, { top: false, bottom: true }));
   for (const [x, z, a] of [[15.8, -6.5, 0], [20.4, -8.3, Math.PI / 4], [22.2, -12.75, Math.PI / 2]]) b.at(x, 0, z, a, () => { F.extrude(arch(0, 2.2, 2.8, 6.8, 7, true), 0, 0.09, sims, { caps: 'f' }); F.extrude(arch(0, 1.7, 3.1, 6.2, 7, true), 0.09, 0.104, blei, NUR); });
 }
-export const marktkircheHameln = quader(bauwerk(31, 14.6, 48, b => b.xf([0, 0, 0], [0, 0, 0], KS, () => kirche(b))), KIRCHE.stein, KIRCHE.alt);
+export const marktkircheHameln = quader(bauwerk(31, 15.8, 48, b => b.xf([0, 0, 0], [0, 0, 0], KS, () => kirche(b))), KIRCHE.stein, KIRCHE.alt);
