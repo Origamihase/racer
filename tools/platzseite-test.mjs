@@ -13,6 +13,7 @@ const { marktOf } = await import('../src/data-weihnachtsmarkt.js');
 const orte = [
   'Hamburg', 'Rostock', 'Konstanz', 'Kreuzlingen', 'Genf', 'Bergen', 'Stavanger',
   'Göteborg', 'Oslo', 'Helsinki', 'Hirtshals', 'Hellesylt', 'Binz', 'Hannover',
+  'Friedrichstadt', 'Friedrichshafen', 'Eckernförde', 'Büsum',
 ];
 // Der neue Strand reicht 370 m nach links. Im noch nicht gewählten Zweig läge er
 // quer über der Autobahn, auch wenn dort kein Loch für einen Fluss nötig ist.

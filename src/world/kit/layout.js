@@ -40,6 +40,7 @@ export { sizeOf, regionOf, profileOf, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND
 const OFFEN = new Set([
   'Hamburg', 'Rostock', 'Konstanz', 'Kreuzlingen', 'Genf', 'Bergen', 'Stavanger',
   'Göteborg', 'Oslo', 'Helsinki', 'Hirtshals', 'Hellesylt', 'Binz', 'Hannover',
+  'Friedrichstadt', 'Friedrichshafen', 'Eckernförde', 'Büsum',
 ]);
 
 export const STREET = {

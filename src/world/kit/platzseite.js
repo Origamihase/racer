@@ -6,6 +6,7 @@ import { mitUfer, riverWater } from './river.js';
 import { hang, seitenweg, uferzeilen } from './uferrand.js';
 import { HAFEN, UFER } from './palette.js';
 import { herrenhausen } from './herrenhausen.js';
+import { binnenhafen, bodensee, gracht, museumshafen } from './platzufer.js';
 
 const { weiss: WEISS, tau: TAU, blau: BLAU, rot: ROT, eisen: EISEN } = HAFEN;
 const SEE = 0.045;
@@ -15,11 +16,12 @@ const KAI = 0.12;
 // In Streifen unterteilen, damit auch die äußeren Ränder der Krümmung der Straße folgen.
 function wasser(core, halb, key) {
   const meer = key === 'Binz' || key === 'Hirtshals';
-  const kanal = key === 'Göteborg';
+  const weit = meer || key === 'Büsum' || key === 'Friedrichshafen';
+  const kanal = { Göteborg: 35, Friedrichstadt: 21.4 }[key];
   const vorn = key === 'Binz' ? 13.85 : 2.14;
-  const hinten = meer ? 370 : kanal ? 35 : 78;
+  const hinten = weit ? 370 : kanal ?? 78;
   // Erst jenseits der letzten Häuserzeile darf das Wasser seitlich über die Platzbreite hinaus.
-  const fern = meer ? 170 : 95;
+  const fern = weit ? 170 : 95;
   const rand = meer ? 38 : 62;
   const reihen = kanal ? [hinten, 18, vorn] : [hinten, rand + 2, rand, 24, vorn];
   const geo = new THREE.PlaneGeometry(2, 2, 10, reihen.length - 1);
@@ -33,7 +35,7 @@ function wasser(core, halb, key) {
     // Daraus bestimmt der Shader +x für die Spiegelung der Fenster.
     uv.setXY(i, x, d - (hinten + vorn) / 2);
   }
-  mitUfer(geo, [(hinten - vorn) / 2, KAI - SEE, meer ? 0.06 : 0]);
+  mitUfer(geo, [(hinten - vorn) / 2, KAI - SEE, weit ? 0.06 : 0]);
   geo.userData.merged = true;
   const see = new THREE.Mesh(geo, riverWater(core));
   see.name = 'Wasser am Platz';
@@ -80,6 +82,15 @@ function boot(b, x, z, winkel, mass, farbe, art) {
     }
     F.quad(hinten(fuss[0]), fuss[0], rand[0], hinten(rand[0]), farbe);
     F.quad(hinten(rand[0]), rand[0], deck[0], hinten(deck[0]), WEISS);
+    if (art === 'kahn') {
+      // Offenes Motorboot mit Sitzbank, Scheibe und weißem Sonnendach
+      F.box(-1.9, 0.83, 0, 1.1, 0.34, 1.7, HAFEN.holz);
+      F.box(0.9, 0.83, 0, 0.18, 0.62, 1.8, BLAU);
+      F.box(2.2, 0.83, 0, 2.2, 0.16, 1.5, WEISS);
+      for (const i of [-2.4, 0.7]) for (const s of [-1, 1]) F.rod([i, 0.83, s * 0.95], [i, 2.5, s * 0.95], 0.035, WEISS, { seg: 4 });
+      F.box(-0.85, 2.5, 0, 3.5, 0.1, 2.2, WEISS);
+      return;
+    }
     const faehre = art === 'faehre';
     const dampfer = art === 'schiff' || faehre;
     const segler = art === 'segel';
@@ -333,6 +344,33 @@ function* ufer(b, key, halb, winter) {
       break;
     case 'Binz':
       strand(b, halb, winter);
+      break;
+    case 'Friedrichstadt':
+      yield* gracht(b);
+      yield;
+      boot(b, -9, 18.7, 0.04, 0.95, HAFEN.seeblau, 'kahn');
+      boot(b, 5, 18.8, -0.03, 0.88, WEISS, 'kahn');
+      boot(b, -21, 18.8, 0.02, 0.82, HAFEN.tannengruen, 'kahn');
+      break;
+    case 'Friedrichshafen':
+      yield* bodensee(b);
+      yield;
+      boot(b, -13, 33, 0.3, 2.35, 0xe3ebee, 'faehre');
+      boot(b, 17, 22, -0.3, 1.2, BLAU, 'segel');
+      boot(b, 0, 74, 0.4, 1.3, ROT, 'segel');
+      break;
+    case 'Eckernförde':
+      yield* binnenhafen(b);
+      yield;
+      boot(b, -16, 12, 0.22, 1.5, HAFEN.tuerkis, 'kutter');
+      boot(b, 18.5, 14.5, -0.3, 1.25, HAFEN.kutterrot, 'segel');
+      break;
+    case 'Büsum':
+      yield* museumshafen(b);
+      yield;
+      boot(b, -7.5, 17, 1.35, 1.75, ROT, 'kutter');
+      boot(b, 8, 27, 1.72, 1.9, HAFEN.marine, 'kutter');
+      boot(b, -7, 46, 1.5, 1.5, HAFEN.tannengruen, 'kutter');
       break;
   }
 }

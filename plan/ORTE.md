@@ -1903,6 +1903,21 @@ Die Häuser davor sind erfunden, nach dem Bild der Ufer auf Fotos (Wikimedia Com
 hellen Putzhäusern unter Schiefer und rotem Sandstein, der Kölner Rheingarten mit bunten Giebelhäusern, der Hamburger Hafenrand
 mit Speichern aus Backstein und Kontorhäusern.
 
+## Wasser am Platz
+
+Bei der Durchsicht aller Orte am 30.12.2026 fiel auf, dass vier Orte am Wasser davon nichts zeigten. Seitdem öffnet sich dort die linke Seite des Brunnenplatzes (`kit/platzufer.js`), wie schon in Rostock oder Binz. Die Spielorte sind verdichtet: In Friedrichstadt liegt der Graben wirklich am Markt, bei den anderen drei Orten ist der Abstand zwischen Brunnen und Wasser nicht geprüft.
+
+| Ort | Teil | Foto | Im Spiel vereinfacht |
+| --- | --- | --- | --- |
+| Friedrichstadt | Mittelburggraben: Rasen bis an die Holzkante, Linden, eine Weide über dem Wasser, kleine Motorboote | [am Markt](https://commons.wikimedia.org/wiki/File:Mittelburggraben_Friedrichstadt_Markt_2022.jpg), [mit Weide](https://commons.wikimedia.org/wiki/File:2017-04-20_Friedrichstadt_Mittelburggraben.jpg) | der Rasen nur am anderen Ufer, diesseits der Kai |
+| Friedrichstadt | Steinbrücke mit einem Bogen und Eisengeländer | [Foto](https://commons.wikimedia.org/wiki/File:Friedrichstadt_-_Mittelburggraben.jpg) | glatte Steinwand |
+| Friedrichstadt | Giebelhäuser gegenüber | [Weiße Treppengiebel an der Gracht](https://commons.wikimedia.org/wiki/File:Friedrichstadt-_holländische_Häuser_mit_Gracht_(Mittelburggraben)_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._069469.jpg) | sechs Häuser in der Art des Ortes, keins davon ist einem bestimmten nachgebaut |
+| Friedrichshafen | Moleturm mit offenen Treppen und weiter Plattform auf der dunklen Mole, weiße Fähre, Schweizer Ufer, dahinter das Gebirge | [Turm und Berge](https://commons.wikimedia.org/wiki/File:Friedrichshafen,_Hafenturm_--_2026_--_2400.jpg), [mit Fähre](https://commons.wikimedia.org/wiki/File:Friedrichshafen,_Hafenturm_--_2026_--_2411.jpg) | acht Geschosse, die Berge blass und ohne einzelne Gipfel |
+| Eckernförde | Holzbrücke auf Pfählen, in der Mitte höher, daneben ein weißes Häuschen auf einem Pfahl | [Foto](https://commons.wikimedia.org/wiki/File:Eckernförde_Holzbrücke.jpg), [im Winter](https://commons.wikimedia.org/wiki/File:Eckernfoerde-Hafen-Holzbruecke-Winter-2006.JPG) | gerade Bretter, einfache Böcke |
+| Eckernförde | rote Werfthalle mit flachem Giebel, hohem Tor und Terrasse über dem Wasser, Häuser mit orangen Ziegeln | [Halle](https://commons.wikimedia.org/wiki/File:Eckernförde_-_Vogelsang_-_Siefried-Werft_(Schiffbrücke)_01_ies.jpg), [mit Brücke](https://commons.wikimedia.org/wiki/File:Eckernförde_-_Vogelsang_-_Hafenbrücke_+_Siegfried-Werft_(Schiffbrücke)_01_ies.jpg) | das Schild bleibt leer |
+| Eckernförde | Bojen mit orangen Fähnchen am Kai | [Foto](https://commons.wikimedia.org/wiki/File:2019-04-22_Eckernförde_Hafen_02.jpg) | neun Stück |
+| Büsum | Museumshafen: Blick durch das Becken aufs Meer, links weiße Häuser mit Markisen, rechts brauner Klinker mit Glas, Pfähle mit weißen Köpfen, schwarze Laternen | [Überblick](https://commons.wikimedia.org/wiki/File:Büsum_Museumshafen_Überblick.jpg), [abends](https://commons.wikimedia.org/wiki/File:Büsum_Museumshafen_abends.jpg), [Leuchtturmblick](https://commons.wikimedia.org/wiki/File:Büsum_Museumshafen_Leuchtturmblick.jpg) | vier Häuser links, der Leuchtturm steht wie bisher am Ortsrand |
+
 ## Bildvorlagen
 
 Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten, Dachformen und Farben dienten. Zu jedem Foto stehen Urheber und Lizenz auf der verlinkten Dateiseite. Die Modelle bestehen aus eigener Geometrie. Das Spiel liefert keine Fotos mit und lädt keine nach.

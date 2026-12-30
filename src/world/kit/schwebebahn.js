@@ -179,9 +179,10 @@ function wagen(b) {
 
 export function registerSchwebebahn(T) {
   T.landmark('schwebebahn', { places: ['Wuppertal'], slot: 'strasse', title: 'Schwebebahn' }, function* (b) {
-    for (let i = 0; i < zahl; i++) bogen(b, STRECKE / 2 - i * abstand, 41 + i);
+    // Auf dem grünen Stahl bleibt der Schnee liegen wie auf einem Dach.
+    b.dach(() => { for (let i = 0; i < zahl; i++) bogen(b, STRECKE / 2 - i * abstand, 41 + i); });
     yield;
-    fahrbahn(b);
+    b.dach(() => fahrbahn(b));
     yield;
     b.at(-spur, 0, 0, 0, () => wagen(b));
     return { w: 9.1, d: Math.round(LAENGE * 10) / 10, h: 11.2, centre: true };
