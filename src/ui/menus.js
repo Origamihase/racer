@@ -190,15 +190,15 @@ function jobRow(parent, j) {
  * Die Rückfrage vor dem Löschen des Spielstands bestätigt nur ein eigener Klick (Audit 9, Befund ZS8, 16.12.2026: Ein
  * Doppelklick – zwei click auf denselben Knopf – oder Enter, etwas länger gehalten – der Browser klickt bei jeder
  * Wiederholung –, löschte alles ohne Rückfrage). Nicht der zweite Klick eines Doppelklicks (detail), nicht ein Klick der
- * Tastatur, solange seit der Rückfrage keine Taste losgelassen wurde (keyUp: Zeit des letzten keyup – ein neuer
- * Tastendruck, keine Wiederholung), und keiner in den ersten CONFIRM_PAUSE ms (auch nicht mit dem Gamepad). armed: Zeit
+ * Tastatur, dessen Druck schon vor der Rückfrage begann (tastenStart), und keiner in den ersten CONFIRM_PAUSE ms
+ * (auch nicht mit dem Gamepad). armed: Zeit
  * der Rückfrage, e: das click-Ereignis, now: jetzt (ms, performance.now).
  */
 export const CONFIRM_PAUSE = 800;
-export function confirmClick(armed, e, keyUp, now) {
+export function confirmClick(armed, e, tastenStart, now) {
   if (!(now - armed >= CONFIRM_PAUSE) || (e && e.detail > 1)) return false;
   // (ein Klick der Tastatur ist echt und hat detail 0 – Enter klickt beim Drücken und bei jeder Wiederholung)
-  return !(e && e.isTrusted && e.detail === 0 && !(keyUp > armed));
+  return !(e && e.isTrusted && e.detail === 0 && !(tastenStart > armed));
 }
 
 /**
@@ -253,6 +253,7 @@ export class Menus {
     this.speicherKlick = -Infinity;
     speicherAnzeige({ menu: () => this.speicherNeu() });
     this.root.addEventListener('click', (e) => {
+      if (e.isTrusted && e.detail === 0 && this.kurzbefehl) return;
       const b = e.target.closest('[data-action]');
       for (const l of this.listen) if (l.offen && l.key !== b?.dataset.liste) l.schliesse(false);
       if (!b || b.disabled) return;
@@ -263,14 +264,20 @@ export class Menus {
       this.action(b.dataset.action, b, e);
     });
     window.addEventListener('keydown', (e) => this.onKey(e));
-    // wann zuletzt eine Taste losgelassen wurde (confirmClick: erst danach ist Enter ein neuer Tastendruck)
-    this.keyUpAt = -Infinity;
+    // Enter klickt schon beim Drücken, die Leertaste erst beim Loslassen. Für die Rückfrage zählt jeweils
+    // der Beginn. So wirkt Enter gleich nach einer Frage per Maus, die zuvor gehaltene Leertaste aber nicht.
+    this.tastenStart = -Infinity;
+    this.leerSeit = -Infinity;
     // wann zuletzt im Shop gekauft wurde (nochKauf)
     this.boughtAt = -Infinity;
     // Tasten, die gedrückt wurden, während ein Menü offen war, und noch unten sind (onKey: nur ihre Wiederholungen wirken)
     this.gedrueckt = new Set();
     window.addEventListener('keyup', (e) => {
-      this.keyUpAt = performance.now();
+      if (this.current && e.code === 'Space') {
+        // Strg kann schon wieder oben sein. Dann fehlt der gültige Druck im Menü.
+        if (!this.gedrueckt.has(e.code) || e.ctrlKey || e.altKey || e.metaKey) this.sperreTastenklick();
+        else this.tastenStart = this.leerSeit;
+      }
       this.gedrueckt.delete(e.code);
     });
     // (Fokus weg: kein keyup mehr – alles los, wie in der Fahrt)
@@ -474,14 +481,14 @@ export class Menus {
       case 'restartja':
         // (bestätigt nur mit einem eigenen Klick, nicht mit dem zweiten eines Doppelklicks oder Doppeltipps, gehaltenem
         // Enter oder zweimal A am Gamepad – confirmClick, wie beim Zurücksetzen)
-        if (!confirmClick(Number(b.dataset.armed), e, this.keyUpAt, performance.now())) break;
+        if (!confirmClick(Number(b.dataset.armed), e, this.tastenStart, performance.now())) break;
         this.rueckfrage = null;
         this.h.action?.(a.slice(0, -2), b);
         break;
       case 'reset':
         if (b.dataset.confirm === '1') {
           // (bestätigt nur mit einem eigenen Klick, nicht mit dem zweiten eines Doppelklicks oder gehaltenem Enter)
-          if (!confirmClick(Number(b.dataset.armed), e, this.keyUpAt, performance.now())) break;
+          if (!confirmClick(Number(b.dataset.armed), e, this.tastenStart, performance.now())) break;
           this.h.resetSave();
           this.render_settings(this.screens.settings, this.h.dataFor('settings'));
           this.watchScroll(this.screens.settings);
@@ -632,6 +639,14 @@ export class Menus {
     if (box) box.scrollIntoView?.({ block: 'start' });
   }
 
+  // Trotz Kurzbefehl klickt der Browser mitunter den Knopf an, in Firefox sogar ohne ctrlKey am Klick.
+  // Nur diesen Tastaturklick abfangen. Der Kurzbefehl selbst bleibt dem Browser (#541).
+  sperreTastenklick() {
+    this.tastenStart = -Infinity;
+    this.kurzbefehl = true;
+    setTimeout(() => { this.kurzbefehl = false; }, 0);
+  }
+
   onKey(e) {
     if (!this.current) return;
     // Esc im Vollbild beendet nur das Vollbild (der Browser), nicht auch noch die Pause oder ein Untermenü
@@ -642,12 +657,20 @@ export class Menus {
     // 16.12.2026: Strg+S/Strg+D blätterten im Menü statt zu speichern bzw. ein Lesezeichen zu setzen; Esc oder P etwas
     // länger gehalten öffnete die Pause, und die erste Wiederholung schloss sie gleich wieder – ein gehaltenes Esc sprang
     // durch mehrere Untermenüs, ein gehaltenes Enter klickte einen Knopf immer wieder)
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const enter = e.code === 'Enter' || e.code === 'NumpadEnter';
+    this.kurzbefehl = false;
+    if (e.ctrlKey || e.altKey || e.metaKey) {
+      if (enter || e.code === 'Space') this.sperreTastenklick();
+      return;
+    }
     // Eine Wiederholung wirkt nur, wenn ihre Taste gedrückt wurde, während ein Menü offen war (gedrueckt) – wie in der
     // Fahrt (input.js). (Audit 11 R9-I2, 19.12.2026: Endete der Stream, während ↑ oder W noch gehalten war, liefen deren
     // Wiederholungen im Abspann ~30-mal je Sekunde durch die Knöpfe; Enter nach dem Loslassen traf einen beliebigen)
-    if (!e.repeat) this.gedrueckt.add(e.code);
-    else if (ONCE_KEYS.has(e.code) || !this.gedrueckt.has(e.code)) {
+    if (!e.repeat) {
+      this.gedrueckt.add(e.code);
+      if (enter) this.tastenStart = performance.now();
+      if (e.code === 'Space') this.leerSeit = performance.now();
+    } else if (ONCE_KEYS.has(e.code) || !this.gedrueckt.has(e.code)) {
       e.preventDefault();
       return;
     }
@@ -696,7 +719,7 @@ export class Menus {
       else if (this.current === 'pause' && this.rueckfrage) this.frage(null);
       else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
-    } else if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') {
+    } else if (enter || e.code === 'Space') {
       if (document.activeElement && btns.includes(document.activeElement)) {
         // einen Link (Feedback, Wiki) öffnet der Browser nur mit Enter selbst – mit der Leertaste wie einen Knopf
         if (e.code === 'Space' && document.activeElement.tagName === 'A') {

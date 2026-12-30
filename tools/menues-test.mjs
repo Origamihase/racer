@@ -1184,18 +1184,18 @@ let credits;
   ok(!confirmClick(t0, taste, t0 + 100, t0 + 300), 'Rückfrage: Enter losgelassen und gleich (300 ms) neu gedrückt bestätigt');
   ok(confirmClick(t0, taste, t0 + 1500, t0 + 1500), 'Rückfrage: die Leertaste (Klick beim Loslassen) bestätigt nicht');
   ok(!confirmClick(t0, pad, vorher, t0 + 200) && confirmClick(t0, pad, vorher, t0 + 1000), 'Rückfrage: Gamepad (A zweimal schnell / einmal nach 1 s) falsch');
-  // im Menü: der Klick bringt sein Ereignis mit, das Loslassen einer Taste zählt, und jede Rückfrage in src/ui fragt
+  // im Menü: der Klick bringt sein Ereignis mit, der Beginn des Drucks zählt, und jede Rückfrage in src/ui fragt
   // confirmClick
   const m = src('src/ui/menus.js');
   ok(/this\.action\(b\.dataset\.action, b, e\);/.test(m), 'Menüs: der Klick gibt sein Ereignis nicht an action weiter');
-  ok(/addEventListener\('keyup', \(e\) => \{\n\s*this\.keyUpAt = performance\.now\(\);/.test(m), 'Menüs: wann zuletzt eine Taste losgelassen wurde, fehlt (keyUpAt)');
+  ok(m.includes("addEventListener('keyup',"), 'Menüs: das Loslassen der Leertaste fehlt');
   const ui = readdirSync(fileURLToPath(new URL('../src/ui/', import.meta.url))).filter((f) => f.endsWith('.js'));
   let fragen = 0;
   for (const f of ui) {
     const c = src('src/ui/' + f);
     const n = (c.match(/dataset\.confirm === '1'/g) || []).length;
     fragen += n;
-    ok(!n || (c.match(/confirmClick\(Number\(b\.dataset\.armed\), e, this\.keyUpAt, performance\.now\(\)\)/g) || []).length >= n, `src/ui/${f}: eine Rückfrage ohne confirmClick (${n})`);
+    ok(!n || (c.match(/confirmClick\(Number\(b\.dataset\.armed\), e, this\.tastenStart, performance\.now\(\)\)/g) || []).length >= n, `src/ui/${f}: eine Rückfrage ohne confirmClick (${n})`);
   }
   ok(fragen >= 1, 'Rückfrage: keine gefunden – die Prüfung sieht sie nicht mehr');
 }
@@ -1624,8 +1624,11 @@ let credits;
     const { Menus } = await import('../src/ui/menus.js');
     const g = makeStream({ seed: 4 }).game;
     const tat = [];
-    const m = new Menus(body, { action: (a) => tat.push(a), dataFor: (n) => (n === 'pause' ? g : null), radioLabel: () => '📻 Radio' });
-    const knopf = (a) => fd.all(m.screens.pause).find((n) => n.dataset?.action === a && !n.disabled) || null;
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const tasten = {};
+    globalThis.window.addEventListener = (name, f) => { tasten[name] = f; };
+    const m = new Menus(body, { action: (a) => tat.push(a), resetSave: () => tat.push('reset'), dataFor: (n) => (n === 'pause' ? g : DEFAULT_SAVE.settings), radioLabel: () => '📻 Radio' });
+    const knopf = (a) => fd.all(m.screens[m.current]).find((n) => n.dataset?.action === a && !n.disabled) || null;
     const klick = (a, detail, isTrusted = true) => {
       const b = knopf(a);
       if (b) klickHoerer({ target: { closest: () => b }, detail, isTrusted, timeStamp: jetzt });
@@ -1638,6 +1641,7 @@ let credits;
       tat.length = 0;
       jetzt += 5000;
     };
+    const sende = (art, code, mehr = {}) => tasten[art]({ code, target: globalThis.document.activeElement, preventDefault() {}, ...mehr });
     const RUECKFRAGEN = [
       ['quit', 'Stream beenden', 'Ja, Stream beenden', /Stream wirklich beenden\? Danach kommt der Abspann\./],
       ['restart', 'Neustart', 'Ja, neu starten', /Stream wirklich neu starten\?/],
@@ -1674,14 +1678,18 @@ let credits;
       ok(tat.join() === start, `Maus: „${jaWort}“ nach 1 s: ${tat.join(', ') || 'nichts'}`);
       // Tastatur: Enter klickt (detail 0, echt) – gehalten nie, losgelassen und neu gedrückt ja; Esc nimmt die Frage zurück
       neu();
-      m.keyUpAt = jetzt - 500;
+      knopf(start).focus();
+      sende('keydown', 'Enter');
       klick(start, 0);
       jetzt += 1200;
       klick(ja, 0);
       ok(!tat.length && frage(), `Tastatur: gehaltenes Enter bestätigt (${tat.join(', ')})`);
-      m.keyUpAt = jetzt - 300;
+      sende('keyup', 'Enter');
+      knopf(ja).focus();
+      sende('keydown', 'Enter');
       klick(ja, 0);
       ok(tat.join() === start, `Tastatur: Enter losgelassen und neu gedrückt bestätigt nicht (${tat.join(', ') || 'nichts'})`);
+      sende('keyup', 'Enter');
       for (const code of ['Escape', 'Backspace', 'KeyP']) {
         neu();
         klick(start, 1);
@@ -1711,6 +1719,39 @@ let credits;
       klick(start, 1);
       neu();
       ok(knopf(start) && !knopf(ja), 'Neue Pause: die Rückfrage steht noch da');
+    }
+    // Browser klicken bei Enter schon beim Drücken, bei der Leertaste erst beim Loslassen.
+    // Auch nach einem Kurzbefehl kann der Klick noch kommen, in Firefox sogar ohne ctrlKey.
+    for (const start of ['reset', 'quit', 'restart']) {
+      const ja = start === 'reset' ? start : start + 'ja';
+      const frag = (halten = false) => {
+        neu();
+        if (start === 'reset') m.show('settings', DEFAULT_SAVE.settings);
+        knopf(start).focus();
+        if (halten) sende('keydown', 'Space');
+        klick(start, 1);
+        knopf(ja).focus();
+        jetzt += 1000;
+      };
+      for (const code of ['Enter', 'NumpadEnter', 'Space']) {
+        for (const mod of [null, 'ctrlKey', 'metaKey', 'altKey']) {
+          frag();
+          if (mod) {
+            // Eine fremde Taste darf den Klick nicht freigeben.
+            sende('keydown', 'KeyX');
+            sende('keyup', 'KeyX');
+          }
+          sende('keydown', code, mod ? { [mod]: true } : {});
+          if (code === 'Space') sende('keyup', code);
+          klick(ja, 0);
+          if (code !== 'Space') sende('keyup', code);
+          ok(tat.join() === (mod ? '' : start), `Rückfrage ${start} per Maus, dann ${mod || ''} ${code}: ${tat.join() || 'nichts'}`);
+        }
+      }
+      frag(true);
+      sende('keyup', 'Space');
+      klick(ja, 0);
+      ok(!tat.length, `Rückfrage ${start} durch eine schon vorher gehaltene Leertaste bestätigt`);
     }
     // das Grün des „Nein“, in Ruhe und gewählt (es hat gleich den Fokus): Grün überwiegt, weiße Schrift hebt sich 4,5 : 1 ab
     const gruen = [...src('docs/style.css').matchAll(/^\.btn\.primary\.weiter(?::hover, \.btn\.primary\.weiter:focus-visible)? \{ background: linear-gradient\(180deg, #(\w{6}), #(\w{6})\); \}$/gm)];
