@@ -403,6 +403,9 @@ function hoehe(g, x, z) {
 // Blüten [Etage, Winkel, Anteil des Radius], dorthin gelegt, wo die Etage über ihren Nachbarn liegt und die Fläche groß
 // genug für eine Blüte ist (auf einer Kante schwebte die Hälfte von ihr)
 const BLUETEN = [[0, 1, 0.65], [0, 3.3, 0.35], [1, 2.6, 0.65], [2, 0.2, 0.6], [3, 1.6, 0.2]];
+/** So viele Einträge im Index gehören den Blüten. Sie stehen am Ende der Nahform (bushNah): Ohne sie ist der Busch nur grün
+ * (xxl/pflanzen.js buschBluete). */
+export const BUSCH_BLUETEN = BLUETEN.length * 30;
 function blueten(polster) {
   const oben = (x, z) => Math.max(...polster.map((g) => hoehe(g, x, z)));
   return BLUETEN.map(([e, a, f]) => {

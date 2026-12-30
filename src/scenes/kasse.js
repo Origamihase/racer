@@ -436,5 +436,8 @@ function zeichne(R, { dt, probe }) {
   E.ort.probe();
 }
 
+/** Was außer den Leuten weich hinübergeht (hinueber.js): Die Dose hält er zur Kamera gekippt, in der Tüte liegt sie gerade. */
+const dinge = () => Object.values(E.waren);
+
 /** Diese Szene für erlebnis.js. */
-export const KASSE_SZENE = { name: 'Kasse 2: Besuch', shots: KASSE_SHOTS, licht: AN_DER_KASSE, bauen, beginnt, endet, schritt, bild, zeichne, frei: [-0.6, 2.8, 4.6] };
+export const KASSE_SZENE = { name: 'Kasse 2: Besuch', shots: KASSE_SHOTS, licht: AN_DER_KASSE, bauen, beginnt, endet, schritt, bild, zeichne, dinge, frei: [-0.6, 2.8, 4.6] };

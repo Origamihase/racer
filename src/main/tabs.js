@@ -394,14 +394,17 @@ export class Tabs {
     this.forget(st.n);
     // (die Einstellungen bleiben die dieses Tabs: Sie gelten hier, und main.js settings zeigt auf sie; beim Laden gelten
     // noch keine, dann die gelesenen)
-    acc.settings = this.h.settings() || acc.settings;
+    const settings = this.h.settings();
+    acc.settings = settings || acc.settings;
     this.mine = kopie(acc);
     // (ebenso, wenn dort ein älterer Zwischenstand dieses Tabs steht, keiner mehr oder der eines anderen Tabs: Den
     // letzten dieses Tabs bucht sonst niemand, endet die Seite jetzt)
     if (own && !samePending(st.pending, own)) this.ownOwe = true;
     for (const k of Object.keys(save)) delete save[k];
     Object.assign(save, acc);
-    save.pending = theirs || own;
+    // (beim Laden bleibt ein Zwischenstand ohne Kennung stehen, den schrieb das Spiel von vor den Kennungen: recover() bucht
+    // ihn gleich. Von Codex gefunden, 29.12.2026, https://github.com/Origamihase/racer/issues/540)
+    if (settings || st.pending?.tab) save.pending = theirs || own;
     return theirs;
   }
 

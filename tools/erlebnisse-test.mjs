@@ -7,7 +7,8 @@
 //      schreibt nach dem Satz, auf den er sich bezieht, bezahlt wird, was dort steht, und nichts erinnert an einen Mitleidskauf.
 //      Ohne Geld geht es nicht los, und endet der Stream mittendrin, ist auch die Musik aus.
 //   3. Bild: Wer spricht, ist zu sehen, im Fenster wie auf dem Handy, und nichts steht davor. Was jemand in der Hand hält oder
-//      worum es geht, auch, und beim Aussuchen verdeckt die Tafel am Rand ihn nicht.
+//      worum es geht, auch, und beim Aussuchen verdeckt die Tafel am Rand ihn nicht. Nachts fällt das Licht der Szene auf das
+//      Gesicht, das zur Kamera schaut, und was er in der Hand hält, liegt auch darin.
 // Ed Debbie’s in Chicago prüft eddebevics-test genauer, hier zählen davon nur die Texte.
 // node tools/erlebnisse-test.mjs [Schlüssel]   (ohne: alle)
 import { pruefeAugen } from './lib/augenhoehe.mjs';
@@ -31,7 +32,7 @@ const { kalender } = await import('../src/world/jahreszeit.js');
 const { tafelFrei } = await import('../src/ui/sicht.js');
 const { m } = await import('../src/scenes/context.js');
 const { mkBegin, mkPlace, mkStop } = await import('../src/scenes/marktkauf.js');
-const { SZENEN } = await import('../src/scenes/erlebnis.js');
+const { SZENEN, erlebnisLicht } = await import('../src/scenes/erlebnis.js');
 const { GESTURES } = await import('../src/models/adamMimic.js');
 const { ERLEBNIS_BAU } = await import('../src/world/xxl/erlebnisse.js');
 const { KASSE } = await import('../src/world/kit/kasse.js');
@@ -281,8 +282,9 @@ for (const [wer, s] of dauern) ok(s > 35 && s < (/geschätzte/.test(wer) ? 95 : 
 // --- 3. Bild ---------------------------------------------------------------------------------------------------------
 /**
  * Was die Prüfung von einer Szene wissen muss: festes(plan) – was im Weg stehen kann, als [Baustein, Matrix], koepfe(ort) – je Stimme
- * der Kopf (Gruppe und Punkt darin), dinge(suche) – je tut, was dabei zu sehen sein muss, dazu(ort, adam, tut, was) – was nur hier gilt (immer: dasselbe
- * in jedem Zwanzigstel einer Sekunde).
+ * der Kopf (Gruppe und Punkt darin), dinge(suche) – je tut, was dabei zu sehen sein muss, haelt(suche) – je tut, was er dabei in der rechten Hand hält, dazu(ort, adam, tut, was) – was nur hier gilt (immer: dasselbe
+ * in jedem Zwanzigstel einer Sekunde), blicke – je tut die Zeitpunkte, zu denen hingesehen wird (sonst nach 0,4 und 1,5 s),
+ * wahl – die bei der Auswahl.
  */
 const BILD = {
   kinderauto: {
@@ -336,9 +338,14 @@ const BILD = {
       kommtRunter: suche('Katze schwarz'), frisst: suche('Katze grau'), aua: suche('Katze grau'), gurkeLiegt: suche('gurke'), gurkeSchlaeft: suche('Katze grau'), yogaKatze: suche('Katze grau'), spiegelt: suche('Katze grau'), wagenKatze: suche('Katze tiger'),
       serviert: suche('tasse'), heimlich: suche('tasse'), pause: suche('dose'), wagenRollt: suche('Kinderwagen'),
     }),
+    haelt: (suche) => ({ lockt: suche('happen'), naechste: suche('happen'), kommtRunter: suche('happen'), frisst: suche('happen'), klaut: suche('happen') }),
     dazu: katzenOrdnung,
     // (eine Katze darf ihm vor dem Bauch sitzen, aber nicht vor den Augen)
     davor: (ort) => Object.values(ort.katzen).map((k) => k.root),
+    // (nach gut drei Sekunden hebt er bei der ersten Wahl den Kopf am höchsten: auch von Codex)
+    wahl: [0.4, 1.38, 1.5, 3.25],
+    // (gleich am Anfang hat er das Leckerli schon in der Hand, und mitten in „Dankeschön.“ springt die graue Katze: beides von Codex gefunden, 30.12.2026)
+    blicke: { gebueckt: [0.1, 0.4, 1.5], lockt: [0.1, 0.4, 1.5], naechste: [0.1, 0.4, 1.5], setztSich: [0.4, 1.35, 1.5] },
     bleibt: ['katzenwirt'],
   },
   bulle: {
@@ -367,6 +374,7 @@ const BILD = {
       haelt: suche('handy'), telefon: suche('handy'), spricht: suche('handy'), zeigtDose: suche('Ballon am Himmel: dose'), beruhigt: suche('Ballon am Himmel: dose'), staunt: suche('Ballon am Himmel: schrauber'),
       bittet: suche('falsch'), nimmt: suche('falsch'), falsch: suche('falsch'), feuerDa: suche('feuerzeug'), feuer: suche('feuerzeug'), eimerDa: suche('eimer'), guss: suche('eimer'), erde: suche('erde'), erdeDrauf: suche('erde'), ueberreicht: suche('urkunde'), ehre: suche('urkunde'),
     }),
+    haelt: (suche) => ({ haelt: suche('handy'), telefon: suche('handy'), spricht: suche('handy') }),
     dazu: ballonOrdnung,
     immer: ballonFaehrt,
     // (Rand, Riemen und Gestell des Korbs dürfen vor seinem Bauch sein, aber nicht vor den Augen)
@@ -998,6 +1006,32 @@ const WAHL_ENG = [['schmale Spalte', 800, 768], ['Streifen', 600, 360], ['niedri
   ['Streifen neben dem Info-Feld', 630, 375], ['kleinstes Fenster', 360, 300], ['kleines Fenster', 375, 320], ['kleines niedriges Fenster', 375, 309], ['kleinstes niedriges Fenster', 360, 302]];
 const strahl = new THREE.Raycaster();
 const auge = new THREE.Vector3();
+/**
+ * Wie viel vom Licht der Szene (die Leuchte des Wagens, scenes/erlebnis.js kamera) nachts auf ein Gesicht fällt, das zur Kamera schaut, sonst
+ * null. Gerechnet wie im Shader: Kegel mit weichem Rand, Abnahme mit der Entfernung, Winkel zum Gesicht. Bis zum 29.12.2026 stand Mini Adam im
+ * Bällebad vor dem Anlauf und bei der Auswahl im Dunkeln, der Kunde dort und Mini Adam vor der Massage auch (alle 0,00, sonst überall über 0,55).
+ */
+function lichtAuf(p, kopf) {
+  const { distance = 2.2, angle = 0.62, userData: { woanders: von }, target } = m.tesla.cabinLight;
+  const vorn = new THREE.Vector3(0, 0, 1).applyQuaternion(kopf.getWorldQuaternion(new THREE.Quaternion()));
+  const zurKamera = auge.setFromMatrixPosition(m.camera.matrixWorld).clone().sub(p).normalize();
+  if (vorn.dot(zurKamera) < 0.35) return null;
+  const strahlt = p.clone().sub(von);
+  const weg = strahlt.length();
+  strahlt.normalize();
+  const kegel = THREE.MathUtils.smoothstep(target.userData.woanders.clone().sub(von).normalize().dot(strahlt), Math.cos(angle), Math.cos(angle * 0.4));
+  const fern = weg ** -1.5 * Math.max(0, 1 - (weg / distance) ** 4) ** 2;
+  return erlebnisLicht(1) * kegel * fern * Math.max(0, -strahlt.dot(vorn.add(zurKamera).normalize()));
+}
+/** So weit ist ein Ding von Mini Adams rechtem Handgelenk weg (m). */
+function vonDerHand(adam, ding) {
+  const hand = adam.getObjectByName('armL').skeleton.bones[2].getWorldPosition(new THREE.Vector3());
+  let weit = Infinity;
+  ding.traverse((o) => {
+    for (let i = 0, a = o.geometry?.attributes.position; i < (a?.count ?? 0); i++) weit = Math.min(weit, new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).distanceTo(hand));
+  });
+  return weit;
+}
 globalThis.window = {};
 let schoten = 0;
 // In Orten mit Weihnachtsmarkt (Gifhorn, Speyer) noch einmal zur Marktzeit, am ersten Tag und mitten im Winter: Steht dort ein anderes
@@ -1058,9 +1092,12 @@ for (const [key, E, tag] of ZEITEN) {
   };
   const gesehen = new Set();
   const viele = Math.max(...Object.values(E.wahlen).map((w) => w.dinge.length));
-  // (mit Gästen jeder Besuch mit jeder Entscheidung: So kommt auch jeder ihrer Akte an jede Stelle)
-  for (let lauf = 0; lauf < (E.gaeste ? E.besuche.length * (viele + 1) : Math.max(E.besuche.length, viele + 1)); lauf++) {
-    const nimmt = lauf % (viele + 1) === viele ? null : lauf % (viele + 1);
+  // Jeder Besuch mit jeder Entscheidung (bis zum 29.12.2026 nur jeder zweite Fall: Beim Wettrennen im Bällebad, beim Yoga und beim Kinderwagen im
+  // Katzencafé fehlte auf dem Handy hochkant, wer spricht), mit Gästen kommt so auch jeder ihrer Akte an jede Stelle. Im Advent genügt jeder einmal.
+  const [zahl, faelle] = [E.besuche.length, E.besuche.length * (viele + 1)];
+  for (let lauf = 0; lauf < (tag === TAGE[0] || E.gaeste ? faelle : Math.max(zahl, viele + 1)); lauf++) {
+    const nr = E.gaeste || tag !== TAGE[0] ? lauf % (viele + 1) : Math.floor(lauf / zahl);
+    const nimmt = nr === viele ? null : nr;
     const S = neben(sec, plan, buchtOf(sec).s0 + 7.6, 9, {});
     const { g } = S;
     g.save.erlebnisse = { [key]: lauf };
@@ -1083,6 +1120,7 @@ for (const [key, E, tag] of ZEITEN) {
       return da;
     };
     const dinge = B0.dinge(suche);
+    const haelt = B0.haelt?.(suche) ?? {};
     const koepfe = B0.koepfe(ort);
     let vorher = '';
     let geschaut = 0;
@@ -1097,7 +1135,7 @@ for (const [key, E, tag] of ZEITEN) {
       const schluessel = `${R.phase}${R.i}.${R.k}`;
       // je Schritt zweimal hinsehen: gleich am Anfang und kurz bevor der nächste kommt (nach 1,5 s)
       // (bei der Wahl dreimal: Dort bewegt er den Kopf, und knapp vor dem letzten Blick stand er im Bällebad am höchsten)
-      const zeiten = R.phase === 'wahl' ? [0.4, 1.38, 1.5] : [0.4, 1.5];
+      const zeiten = R.phase === 'wahl' ? B0.wahl ?? [0.4, 1.38, 1.5] : B0.blicke?.[R.schritt?.tut] ?? [0.4, 1.5];
       const wann = schluessel === vorher && seit > zeiten[geschaut] ? geschaut + 1 : 0;
       if (schluessel !== vorher) [vorher, geschaut] = [schluessel, 0];
       if (!wann || !(erzaehlt || R.phase === 'wahl')) {
@@ -1144,6 +1182,13 @@ for (const [key, E, tag] of ZEITEN) {
         if (s?.w === 'adam') pruefeAugen(ok, was, kopfAdam, m.camera, B, H);
         if (R.phase === 'wahl') zeigt('adam', kopf('adam'), F.bottom - F.top < 60 ? 4 : 8);
         if (R.phase === 'wahl' || s?.w === 'adam') ok(gesicht(kopfAdam), `${was}: Mini Adams Gesicht ist verdeckt`);
+        if (wo === FENSTER[0][0] && (s?.t || R.phase === 'wahl')) {
+          const w = s?.w ?? 'adam';
+          const hell = lichtAuf(kopf(w), w === 'adam' ? kopfAdam : koepfe[w][0]);
+          ok(hell === null || hell > 0.4, `${was}: Nachts liegt das Gesicht von ${w} im Dunkeln (${hell?.toFixed(2)})`);
+        }
+        const inHand = wo === FENSTER[0][0] && haelt[s?.tut]?.();
+        if (inHand?.visible) ok(vonDerHand(adam, inHand) < 0.09, `${was}: ${inHand.name} schwebt ${(vonDerHand(adam, inHand) * 100).toFixed(0)} cm neben seiner Hand`);
         const ding = dinge[s?.tut ?? R.phase];
         if (ding && wann === zeiten.length) {
           const o = ding();

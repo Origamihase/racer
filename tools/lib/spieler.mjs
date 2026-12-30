@@ -31,7 +31,7 @@ export async function ganz(schritte, spiele, verstecke) {
 }
 
 /** Zwei Beträge in Euro sind auf den Cent gleich. Was keine Zahl ist, ist nie gleich. */
-export const centgleich = (a, b) => Math.abs(a - b) < 0.005;
+export const centgleich = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < 0.005;
 
 /** Startzeit für das Menü: volle Stunde 0 bis 23 in Minuten seit Mitternacht (save.js startzeit), sonst null. */
 export function startMinuten(uhr) {
@@ -75,12 +75,12 @@ export const uhrzeit = (t) => `${Math.floor(t / 3600)}:${String(Math.floor(t / 6
  * Was der Spieler Nummer i (Reihenfolge in SPIELER) in einer Nacht spielt. nacht: Jahr und Tag im Jahr (26363, date +%y%j). Jede
  * Nacht ein anderer Tag im Jahr, eine andere Uhrzeit und ein anderer Zufall, abwechselnd am Rechner und am Handy. In 365 Nächten
  * kommt jeder Tag dran, in 48 jede Stunde an beiden Geräten. (Codex, 29.12.2026: Nach der Zahl allein spielte jeder Spieler je Gerät
- * immer zu denselben drei Stunden.)
+ * immer zu denselben drei Stunden. Und nach Jahr und Tag statt der fortlaufenden Nacht kam über Neujahr mancher Tag doppelt.)
  */
 export function nachtPlan(nacht, i) {
   const keim = nacht * 4 + i;
   const n = Math.round(Date.UTC(2000 + Math.floor(nacht / 1000), 0, nacht % 1000) / 864e5);
-  return { keim, handy: (n + i) % 2 === 1, datum: Date.UTC(2027, 0, 1 + ((keim * 97) % 365), 12), uhr: (7 * Math.floor(n / 2) + 13 * (n % 2) + 6 * i) % 24 };
+  return { keim, handy: (n + i) % 2 === 1, datum: Date.UTC(2027, 0, 1 + (((n * 4 + i) * 97) % 365), 12), uhr: (7 * Math.floor(n / 2) + 13 * (n % 2) + 6 * i) % 24 };
 }
 
 export function spieler([typ, keim]) {
@@ -94,7 +94,7 @@ export function spieler([typ, keim]) {
   const M = window.__MA;
   const g = M.game;
   const p = g.player;
-  const centgleich = (x, y) => Math.abs(x - y) < 0.005; // (wie oben: Diese Funktion läuft in der Seite)
+  const centgleich = (x, y) => Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) < 0.005; // (wie oben: Diese Funktion läuft in der Seite)
   // was geschah (Buch der Ereignisse) und was nicht stimmt
   const S = (window.__SPIELER = { t: 0, buch: [], maengel: [], zahl: {}, texte: [], hoch: {}, unten: new Map() });
   const zaehle = (was) => (S.zahl[was] = (S.zahl[was] || 0) + 1);

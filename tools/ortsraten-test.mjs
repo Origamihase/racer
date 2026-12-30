@@ -192,6 +192,20 @@ function anfahrt(kit, secs, { ms, schritt = 0.6, markt = '', bis = Infinity }) {
   return { teile, neu, n, orte, wuerfe };
 }
 
+/**
+ * anfahrt auf sec, wenn der Baukasten alles hat, was er behält: so oft, bis zweimal gleich viele Teile entstehen. Zweimal reicht
+ * nicht immer: Von den Körperteilen der Leute merkt sich figur.js 1200 und wirft dann die ältesten weg. Fällt das in die erste
+ * Anfahrt, entstehen in der zweiten ein paar noch einmal (30.12.2026: 2214 statt 2207 Teile, je nachdem, wer unterwegs ist).
+ */
+function eingespielt(kit, sec, wie) {
+  let da = anfahrt(kit, [sec], wie);
+  for (let k = 0, davor = -1; k < 6 && da.teile.length !== davor; k++) {
+    davor = da.teile.length;
+    da = anfahrt(kit, [sec], wie);
+  }
+  return da;
+}
+
 // --- 1. Anfahrt auf Orte jeder Art -----------------------------------------------------------------------------------
 const faehre = Array.from({ length: edges.length * 2 }, (_, de) => de).find((de) => deKind(de) === 'faehre');
 const WOHIN = {
@@ -270,8 +284,7 @@ ok(laengster < 0.1, `an jedem Ort braucht ein einziger Teil mindestens ${Math.ro
   const [sec] = WOHIN['SkylineTV-LIVE-Stadt'];
   const texte = () => kit.core.textMats.size;
   const langsam = { ms: 1, schritt: 0.3 }; // langsam genug, dass der ganze Ort in Raten entsteht
-  anfahrt(kit, [sec], langsam);
-  const ganz = anfahrt(kit, [sec], langsam);
+  const ganz = eingespielt(kit, sec, langsam);
   const { geruest, halbe } = ganz.orte[0];
   const alle = ganz.teile.length;
   const vorher = texte();
@@ -322,8 +335,7 @@ ok(laengster < 0.1, `an jedem Ort braucht ein einziger Teil mindestens ${Math.ro
   const eigen = (info) => info.kind === 'landmark' || info.name.startsWith('Ort:');
   const da = () => [kit.fountains, kit.landmarks].flatMap((k) => k.list().filter((name) => eigen({ name, kind: k === kit.landmarks ? 'landmark' : '' }) && (k.built(name) || k.built(name, true))));
   const langsam = { ms: 1, schritt: 0.3 };
-  anfahrt(kit, [sec], langsam);
-  const stellen = anfahrt(kit, [sec], langsam).neu.flatMap((q, i) => (q.some(eigen) ? [i + 1] : []));
+  const stellen = eingespielt(kit, sec, langsam).neu.flatMap((q, i) => (q.some(eigen) ? [i + 1] : []));
   ok(stellen.length >= 3, `nur ${stellen.length} Teile bauen etwas, das nur diesem Ort gehört (erwartet: Brunnen, Mühle fern, Mühle nah)`);
   for (const nach of stellen) {
     const { towns } = anfahrt(kit, [sec], { ...langsam, bis: nach });

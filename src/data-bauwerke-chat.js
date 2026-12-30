@@ -10,9 +10,17 @@
 //
 // Schlüssel: places[].key (map/data.js), wie in data-orte-chat.js.
 export const BAUWERK_CHAT = {
+  Aachen: [
+    'Warum heißt es Rathaus? Drinnen „haben sie geraten. Deshalb das Rathaus“, hieß es 2018 🏰😂', // bdOKRYb-va4 6:16 bis 6:23
+    'Hässlichste Stadt? Adam 2023: „Dann nehme ich Aachen einfach nur wegen der Klinik dort“ 🏥😅', // MxbZsz6V8Lo 16:16
+  ],
   'Bad Hersfeld': [
     'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
     'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18
+  ],
+  Bamberg: [
+    'Adam 2017: „Wo sind hier Brunnen in Bamberg?“ Na, der Gabelmann steht gleich vor der Kirche ⛲', // CwcATwClfWg 2:08:16
+    'Der Dom in Bamberg? „Seit 18 Uhr geschlossen“, meldete 2017 das Navi. Dann eben St. Martin ⛪', // CwcATwClfWg 0:20:24
   ],
   Basel: [
     'Den echten EM-Pokal sah Adam 2025 auch in einer Kirche, in der Barfüsserkirche ums Eck 🏆⛪', // lbItN-BYlKE 30:53 bis 32:05
@@ -29,9 +37,25 @@ export const BAUWERK_CHAT = {
     'Verkehrt herum! Adam 2018 zu so einem Fernseher: „Könnt ihr das nicht wenigstens drehen?“ 🙃', // 6d8w-vcrk18 1:30:57
     'Kopfüber wie der Fernseher in Wolfsburg. Lesen konnte man den laut Adam nur im Handstand 🤸🙃', // 6d8w-vcrk18 1:31:58
   ],
+  Bocholt: [
+    '„Seht ihr das nicht, Leute? Das ist doch kein Brunnen“, hieß es 2018. Hier ist aber einer ⛲', // i18ttNga9wE 1:54:46 bis 1:54:49
+    'An der Georgskirche hier ist die Biermeile, erfuhr Adam 2018 und fragte: „Die Bierhalle?“ 🍺😂', // i18ttNga9wE 18:20 bis 18:45
+  ],
+  Bonn: [
+    'Kartonturm 2017 in Bonn: „Ich finde, das kann man noch höher bauen.“ Hier sind es 81 Meter ⛪📦', // DzLLyDbcqIA 1:50:32 (Bad Godesberg), Höhe: plan/ORTE.md
+    'Fünf Türme! Adam 2017 in Bonn: „Ich habe mich ein bisschen im Kontext verloren“ ⛪😂', // DzLLyDbcqIA 1:33:45
+  ],
   Buxtehude: [
     'Hier bellen die Hunde mit dem Schwanz! Kommt von den Kirchenglocken, lernte Adam 2017 🔔🐕', // xiTq20NvYaM 31:59
     'Oben auf dem Turm von St. Petri sitzt ein Drache. IceDrache, bist du das? 🐉', // Wiki IceDragon (Sprachstudio)
+  ],
+  Caorle: [
+    'Runder Turm am Meer! Adam 2018 in Pisa: „Ich bin einer von euch.“ Los, alle stützen ✋😂', // MQH_HsuUCsM 3:29
+    'Turm stützen wie in Pisa? Arm hoch, 90 bis 105 Grad. Das maß Adams Experte 2018 nach ✋📐', // MQH_HsuUCsM 9:06
+  ],
+  Danzig: [
+    'Danzig, vom Riesenrad aus 2017: „Das sind doch schöne Häuser.“ Und eins bunter als das andere 😍', // dEbgyKT-xbo 2:40:57, M3eXZ3FXdUs 13:21
+    'Adam 2017 über Danzig: „hier wurde wahnsinnig viel restauriert“. Man sieht es, alles glänzt ✨', // M3eXZ3FXdUs 13:30
   ],
   Darmstadt: [
     'Marktplatz! 2017 wollte Adam hier „ganz laut schreien, ich habe 1000 Abonnenten“ 📣😂', // Sjnbu_zuts4 1:19:05
@@ -50,6 +74,10 @@ export const BAUWERK_CHAT = {
   ],
   'Freiburg im Breisgau': [
     'Kein Pixelfehler! Adam 2018: „Es ist nur einfach eine generelle Treppchenbildung“ 😂', // iFPh4Q1aXaY 33:18
+  ],
+  Göteborg: [
+    'Kunst! Adam 2021: „Ich selbst bin ja ein großer Kunstkenner“. – „Ja, glaub ich dir nicht“ 🎨😂', // uVCZlG6ZH1w 6:04 bis 6:08
+    'Brunnen vorm Museum! In Basel ging beides: „… dass ich noch Brunnenfacts droppen kann“ ⛲😂', // lbItN-BYlKE 31:17
   ],
   Greifswald: [
     'Auf dem Dom St. Nikolai hingen 2018 Antennen fürs Freifunk-WLAN. Empfang von oben 📡⛪', // aNI0JC6-m9M 1:23:17
@@ -76,6 +104,10 @@ export const BAUWERK_CHAT = {
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
   ],
+  Kopenhagen: [
+    'Englische Kirche, dänisches Geld. Adam 2023: „Ich habe vergessen, dass du hier Kronen hast“ 👑⛪', // XRwjv__9TuI 4:52
+    'Ob Kopenhagen oder Koblenz: „Hauptsache Brunnen“, hieß es 2018. Hier mit Kirche dazu ⛲⛪', // GRBA3CXbrhk 2:50:55 bis 2:51:01
+  ],
   Königsbrunn: [
     'Ein Riesenglobus! Adam beim Karneval 2023: „Du hast einen sehr schönen Globus auf dem Kopf“ 🌍', // pCal9GzbbYg 16:46
     '„Diese riesen Weltkugel da oben, ist das nicht geil?“ Adam 2024, passt hier genauso 🌍', // hTPANuVQmSE 0:24
@@ -96,18 +128,42 @@ export const BAUWERK_CHAT = {
     'Flagge oben! Kassandra 2018 vor London: „Ich verkleide mich als Queen und lauere euch auf.“ 👑', // lwxJ23KDycI 3:30:52 bis 3:30:57
     'Ein Haus voller Bilder! London 2018, da duckten sich welche, „und jetzt sind sie im Bild“ 🖼️', // u8sHNWmPoNY 48:53 bis 49:01
   ],
+  Ludwigsburg: [
+    'Zwei Kirchen am Marktplatz! „Wenn man unentschlossen ist, kann man hier quasi wechseln“ ⛪😄', // 9LlhMHVoA3c 9:03
+    'Adam 2018 zur Begrüßung: „18 Uhr, die Dorfglocken läuten hier in Ludwigsburg“ 🔔', // 9LlhMHVoA3c 0:00
+  ],
+  Mailand: [
+    'Castello Sforzesco! Im Stream ging es 2019 um die Ecktürme, „die etwa 20 Meter hoch sind“ 🏰', // 7Eh9VfC5Y2c 9:42 bis 9:47
+    'Dahinten der Dom! 2019 hieß es: „Ich habe noch Zahlen“. Es wurden 3.500 Skulpturen ⛪📊', // 7Eh9VfC5Y2c 4:52 bis 4:56
+  ],
   Malente: [
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
     'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
+  ],
+  Marseille: [
+    'MC Adam 2023 über den Dächern von Marseille: „Hier ne geile Aussicht“. Von hier aus auch 🎤🏛️', // Twitch-Clip HeadstrongOutstandingBearCharlietheUnicorn-vSJ_fr86xJDbRyGF 0:00
+    'Zehn Segelschiffe hatte MC Adam 2023 hier im Hafen, hat er gereimt. Und den Palast dazu? 🏛️⛵', // derselbe Clip 0:46
+  ],
+  Montpellier: [
+    'Adam 2015 hier: „Auf der weltweit größten Fußgängerzone“, so sagte es die Stadtrundfahrt 🚶😄', // 5LuiPJK5fo4 5:06 bis 5:16
+    'Montpellier ohne Karussell? „An jedem dritten Platz“ steht eins, hieß es hier 2015 🎠', // 5LuiPJK5fo4 6:18
   ],
   München: [
     'Das neue Rathaus sieht älter aus als das alte! Fiel 2017 schon im Stream auf 🏛️😂', // jxYlIGuXPlo 2:14:10
     '43 Glocken im Turm! In Bochum gab\'s 2017 fünf Euro fürs Läuten: „ich brauche beide Hände“ 🔔😂', // iuLY_5R3ZRc 0:27
     'Achtung, Maut! 2017 hieß es: Das Pflaster hier klopften die Römer, zahlbar nur in Gulden 😂', // jxYlIGuXPlo 2:12:09
   ],
+  Münster: [
+    'Am Rathaus 2018: „Was ich halt sehr auffällig finde, sind die mehreren Stromkästen“ 🔌😂', // v7vaRUgBeNw 20:22 bis 20:40
+    '„Stellt euch vor, es ist 6 Uhr morgens“, hieß es 2018 am Rathaus. Dann Crêpes ohne Strom 🥞🔌', // v7vaRUgBeNw 20:22 bis 20:35
+  ],
   'New York City': [
     '2014: „An keinem öffentlichen Ort der Welt spielen mehr Filme als im Central Park“ 🎬', // J9Kf62FNtBQ 2:00
     'Central Park 2014: Adam macht hier Hallo-Interviews. Man muss dabei nur Hallo sagen 👋😂', // YNwSxj95R34 6:52 bis 6:57
+  ],
+  Nizza: [
+    'Rote Häuser, Arkaden, Sonnenbrunnen: Genau hier drehte Adam im März 2022 BrunnenTV ☀️⛲', // Wiki, 09.03.2022 Monaco und Nizza
+    'Erster Livestream aus Frankreich: Nizza 2022! Von den Nachbarländern fehlte nur Dänemark 🇫🇷', // Wiki, 09.03.2022 Ankunft in Nizza
   ],
   Nürnberg: [
     'Um 12 kommt hier der Kaiser raus, und alle laufen dreimal herum. Haben wir 2018 gelernt ⏰👑', // 15dMc9rcCLo 56:10
@@ -117,9 +173,17 @@ export const BAUWERK_CHAT = {
     '2018 kletterte Adam in Gifhorn auf eine Skulptur: „Ja, okay, dann ist es Kunst“ 🗿😂', // hwIbo9D8WAI 3:24:56
     'So viele Figuren! 2023 bewegte sich eine. Adam: „Das ist doch ein Mensch“ 🗿😳', // Rk8wBt3yK2A 11:42 bis 11:47
   ],
+  Potsdam: [
+    'Potsdam: „Habt ihr denn schon einen Brunnen?“ – „Einen Brunnen hatten wir noch nicht.“ Jetzt! ⛲', // f1jqNVUH5Co 1:33:38
+    'Sanssouci heißt ohne Sorge. Und was hieß es 2018 im Stream aus Potsdam? „Keine Sorge.“ Passt 😄', // f1jqNVUH5Co 3:24:27
+  ],
   Prag: [
     'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
+  ],
+  Salzburg: [
+    'Der Dom ist hinten rund! 2018 hieß es: „in die Richtung, in die der Po vom Dom zeigt“ 🍑⛪', // RaxZ46YXOaU 3:01:52
+    'Zu dunkel? Rat aus dem Chat von 2018: „Nimm die Fernbedienung und mach den Dom an“ 📺⛪', // RaxZ46YXOaU 2:58:13
   ],
   'San Francisco': [
     'Vier Uhren am Turm! Vier Minuten Massage am Pier, und Adam war 2022 „völlig entspannt“ 💆⏰', // DveQdqttqB8 11:21 (vier Minuten) und 12:01
@@ -144,6 +208,14 @@ export const BAUWERK_CHAT = {
   Stockholm: [
     'Kulturhaus! In Norwegen hieß es 2023 im Stream: „Genau, ihr Kulturbanausen, Leute“ 🎭😂', // XRwjv__9TuI 1:43:29
     'Alle dürfen rein! In einer Kneipe hier waren 2023 „Kinderwagen, Kinder und Hunde“ tabu 🐕', // XRwjv__9TuI 17:01
+  ],
+  Trier: [
+    'Trier 2018, die Legende vom Platz: Händler stritten um jeden Meter, bis man Grenzen zog 📏', // K-63iuFbHcc 15:08
+    'Adam am Brunnen in Trier 2018: „Was machen wir überhaupt hier?“ BrunnenTV, was sonst ⛲😂', // K-63iuFbHcc 16:36
+  ],
+  Valencia: [
+    'Adam als Stadtführer in Valencia: „Das ist der Palazzo del Mar... irgendwas.“ 🏛️😂', // j_mqexUfTEM 0:05:38
+    'Adam war an einem Donnerstag in Valencia. Da tagt hier am Tor mittags das Wassergericht 💧⚖️', // j_mqexUfTEM vom 14.06.2018, https://de.wikipedia.org/wiki/Wassergericht_von_Valencia
   ],
   Valletta: [
     'So hieß es 2018 im Stream: „Der Eingang von Valletta ist hier hinter diesem Brunnen“ ⛲🚪', // XuR-yL3Ily0 4:01:55

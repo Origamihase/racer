@@ -98,9 +98,10 @@ export function blicke(b, n = 8) {
 }
 
 /**
- * Rastert die Dreiecke aus dem Blick v in ein Bild von w × h und gibt { loch, flaeche, bild } zurück: Bildpunkte, die
- * mit beiden Seiten Geometrie zeigen (flaeche), davon im Spiel Himmel (loch); bild (Uint8Array, nur mit mitBild):
- * 0 Himmel, 1 Fläche, 2 Loch.
+ * Rastert die Dreiecke aus dem Blick v in ein Bild von w × h und gibt { loch, flaeche, offen, bild } zurück: Bildpunkte,
+ * die mit beiden Seiten Geometrie zeigen (flaeche), davon im Spiel Himmel (loch); offen: Fläche in cm², auf der vorn eine
+ * fehlende Rückseite liegt und dahinter irgendetwas anderes zu sehen ist, sei es Himmel oder das nächste Teil; bild
+ * (Uint8Array, nur mit mitBild): 0 Himmel, 1 Fläche, 2 Loch.
  */
 export function rastere(tris, v, w = 96, h = 72, mitBild = false) {
   const { o, fw, r, up, th } = v;
@@ -163,15 +164,18 @@ export function rastere(tris, v, w = 96, h = 72, mitBild = false) {
   }
   let loch = 0;
   let flaeche = 0;
+  let offen = 0;
   const bild = mitBild ? new Uint8Array(w * h) : null;
   for (let k = 0; k < w * h; k++) {
     if (zBeide[k] === Infinity) continue;
     flaeche++;
+    // 3 cm: aufgesetzte Schilder und Schriften liegen so dicht vor ihrem Grund
+    if (zVorn[k] - zBeide[k] > 0.03) offen += ((zBeide[k] * 2 * th * 100) / h) ** 2;
     const l = zVorn[k] === Infinity;
     if (l) loch++;
     if (bild) bild[k] = l ? 2 : 1;
   }
-  return { loch, flaeche, bild };
+  return { loch, flaeche, offen, bild };
 }
 
 /**
@@ -213,6 +217,26 @@ function blickAuf(o, tgt, fov, vw) {
 }
 
 /**
+ * Größte offene Fläche (cm², siehe rastere) eines kleinen Stücks am Straßenrand, das mit der Schauseite nach +z steht: von der
+ * Seite bis von vorn, aus dem Wagen (1,25 m, 3 m vor dem Rand) und aus der Drohne (3,6 m, 4 m davor). { offen, vw, y }
+ */
+export function offenAmRand(tris, w = 200, h = 150) {
+  const b = box(tris);
+  const [cx, cz] = [(b[0] + b[3]) / 2, (b[2] + b[5]) / 2];
+  const R = Math.max(0.6, Math.hypot(b[3] - b[0], b[5] - b[2]) / 2);
+  let best = { offen: 0, vw: 0, y: 0 };
+  for (let vw = -3; vw <= 3; vw++) for (const [y, vor] of [[1.25, 3], [3.6, 4]]) {
+    const a = (vw / 6) * Math.PI;
+    const o = [cx + Math.sin(a) * (R + vor), y, cz + Math.cos(a) * (R + vor)];
+    const ziel = [cx, b[4] / 2, cz];
+    const weit = Math.hypot(R + vor, y - ziel[1]);
+    const { offen } = rastere(tris, blickAuf(o, ziel, (Math.atan((Math.max(R, b[4] / 2) * 1.15) / weit) * 360) / Math.PI, vw), w, h);
+    if (offen > best.offen) best = { offen, vw, y };
+  }
+  return best;
+}
+
+/**
  * Nahe Blicke auf ein langes Bauteil (Code-Audit 9, Überfahrten, Durchsicht W4, 17.12.2026: Die acht Blicke rundum
  * stehen bei einem 148 m langen Schiff 77 bis 150 m weit weg, eine fehlende Stirnwand am Aufbau war dort kein ganzer
  * Bildpunkt). Rundum im Abstand d vom Rand alle step Meter, Auge auf 1,6 m, Blick auf den Rand in 60 % der Höhe; aus dem
@@ -246,3 +270,54 @@ export function nahDurchsicht(tris, opts = {}, w = 192, h = 144) {
 }
 
 export { box as grenzen };
+
+/**
+ * Teile, die in der Luft hängen: Was über gemeinsame Ecken zusammenhängt, ist ein Teil. Berührt seine Hülle (achsparalleler Kasten,
+ * rand Meter Luft) keine andere, über die es bis auf den Boden geht, schwebt es. Hüllen sind großzügig: Gemeldet wird nur, was
+ * sicher frei steht. tris: dreieckeVon samt Wasser (darauf liegt manches). Ergebnis: [{ gross, mitte: [x, y, z] }], ab klein Meter.
+ */
+export function schwebend(tris, { rand = 0.05, boden = 0.1, klein = 0.15 } = {}) {
+  const nummer = new Map();
+  const zu = [];
+  const wurzel = (a) => {
+    while (zu[a] !== a) a = zu[a] = zu[zu[a]];
+    return a;
+  };
+  const ecke = (p) => {
+    const k = `${Math.round(p[0] * 500)},${Math.round(p[1] * 500)},${Math.round(p[2] * 500)}`;
+    let i = nummer.get(k);
+    if (i === undefined) nummer.set(k, (i = zu.push(zu.length) - 1));
+    return i;
+  };
+  const erste = tris.map((t) => {
+    const [a, b, c] = [ecke(t[0]), ecke(t[1]), ecke(t[2])];
+    zu[wurzel(a)] = wurzel(b);
+    zu[wurzel(b)] = wurzel(c);
+    return a;
+  });
+  const huelle = new Map();
+  for (const [i, t] of tris.entries()) {
+    const w = wurzel(erste[i]);
+    let h = huelle.get(w);
+    if (!h) huelle.set(w, (h = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]));
+    for (let v = 0; v < 3; v++) for (let k = 0; k < 3; k++) {
+      h[k] = Math.min(h[k], t[v][k]);
+      h[k + 3] = Math.max(h[k + 3], t[v][k]);
+    }
+  }
+  // Vom Boden aus alles einsammeln, was sich berührt
+  let offen = [...huelle.values()];
+  let rand0 = offen.filter((h) => h[1] <= boden);
+  offen = offen.filter((h) => h[1] > boden);
+  while (rand0.length && offen.length) {
+    const neu = [];
+    offen = offen.filter((h) => {
+      const nah = rand0.some((q) => h[0] <= q[3] + rand && h[3] >= q[0] - rand && h[1] <= q[4] + rand && h[4] >= q[1] - rand && h[2] <= q[5] + rand && h[5] >= q[2] - rand);
+      if (nah) neu.push(h);
+      return !nah;
+    });
+    rand0 = neu;
+  }
+  return offen.map((h) => ({ gross: Math.hypot(h[3] - h[0], h[4] - h[1], h[5] - h[2]), mitte: [0, 1, 2].map((k) => (h[k] + h[k + 3]) / 2) }))
+    .filter((q) => q.gross > klein).sort((p, q) => q.gross - p.gross);
+}

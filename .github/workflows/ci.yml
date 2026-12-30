@@ -8,8 +8,9 @@
 # - zwei unabhängige Welt-Rundfahrten für PRs, mit denselben Werkzeugen. Jede fährt alle Halte. Der Bilderbogen
 #   vergleicht den neuen Stand mit der genauen Basis seines Probe-Merges. Auf main genügt der neue Stand.
 # - Entwürfe im gemeinsamen Lauf belegen nur den Rechner für ESLint, Build und geänderte Prüfstände. Sobald ein PR
-#   zur Durchsicht bereit ist, laufen alle Prüfungen. Bei codex/lauf-… und claude/lauf-… laufen zusätzlich sämtliche
-#   Prüfstände mit Verschiebung 1, 2 und 3. Die geänderten bekommen wie sonst ihre weiteren 15 Minuten.
+#   zur Durchsicht bereit ist, laufen alle Prüfungen. Bei codex/lauf-…, claude/lauf-… und jedem Titel „Lauf …“ laufen
+#   zusätzlich sämtliche Prüfstände mit Verschiebung 1, 2 und 3, auf sechs Rechnern. Die geänderten bekommen wie sonst ihre
+#   weiteren 15 Minuten. (Lauf 58 hieß nur im Titel so: 123 geänderte Prüfstände dreimal auf einem Rechner, Abbruch nach 90 Minuten.)
 # Bei einem Push auf main prüft vorab, ob der Inhalt des Merges mit dem grünen PR übereinstimmt. Dann entfallen
 # die doppelten Proben. Build, Versionsmarke, Artefakt und die Kontrolle des aktuellen Stands bleiben in jedem Fall.
 # Im vollständigen Lauf gilt: Nur wenn auf main alle Jobs außer der Safari-Probe grün sind – Build und Prüfstände, Browser-Probe, Dauerfahrt (mit der
@@ -116,7 +117,7 @@ jobs:
           test "${{ needs.facecam.result }}" = success
 
       - name: Ganzen gemeinsamen Lauf prüfen
-        if: github.event_name == 'pull_request' && github.event.pull_request.draft != true && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-'))
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft != true && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-') || startsWith(github.event.pull_request.title, 'Lauf '))
         run: test "${{ needs.gesamt.result }}" = success
 
       # (Audit 3, Befund 12: game.js und style.css tragen den Commit, damit kein Browser nach einem Update alt und neu mischt)
@@ -550,12 +551,12 @@ jobs:
 
       - name: Geänderte Prüfstände mit verschobenem Zufall
         env:
-          NUR_ABSCHNITTE: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft != true && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-')) }}
+          NUR_ABSCHNITTE: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft != true && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-') || startsWith(github.event.pull_request.title, 'Lauf ')) }}
         run: npm run ruettel -- --geaendert HEAD^1
 
   # Die Schritte der Nacht, hier ohne den Workflow für das Issue (der braucht Schreibrecht).
   gesamt:
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft != true && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-'))
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft != true && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-') || startsWith(github.event.pull_request.title, 'Lauf '))
     name: Zufall um ${{ matrix.k }} verschoben, Teil ${{ matrix.teil }}
     runs-on: ubuntu-latest
     timeout-minutes: 90

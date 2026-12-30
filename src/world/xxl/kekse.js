@@ -201,7 +201,7 @@ function bauen(core, haus, L, da, G, teil, sachen, zettel) {
       if (!w.fig.visible) continue;
       const q = h[n];
       HA.stehen(q, t, 7 * i, { neugier: w.spiel ? 0.15 : 0.5 });
-      if (n === 'keksfrau') HA.hand(q, 1, 0.12, -0.8, 0.2, 0.4, -0.2, -1);
+      if (n === 'keksfrau') HA.hand(q, 1, 0.18, -0.78, 0.25, 0.4, -0.2, -1);
       if (w.spiel) w.spiel(q, t);
       else if (n === 'keksfan') HA.winken(q, t, -1, weg < 45 ? clamp((45 - weg) / 10, 0, 1) : 0, 5);
       w.fig.userData.zeige(q, w.spiel ? 0 : Math.max(0, weg - 8), 0, t);

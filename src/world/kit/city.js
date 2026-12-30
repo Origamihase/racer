@@ -3,7 +3,7 @@
 // Ort in wenige verschmolzene Stücke, goalFountain() einen Zielbrunnen mit kleinem Platz an eine beliebige Stelle,
 // buildRest() eine ganze Rastanlage.
 import * as THREE from 'three';
-import { cityCore, compose, composeRaten, geoRaten, huelle, release, Bau, stumm, vorrechnen } from './citycore.js';
+import { cityCore, compose, composeRaten, geoRaten, huelle, naechsterOrt, release, Bau, stumm, vorrechnen } from './citycore.js';
 import { beetzeit, winterbeet } from './winterblumen.js';
 import { createTownKit } from './town.js';
 import { createStreetKit, ortsbaum } from './street.js';
@@ -43,6 +43,21 @@ const EIGENES_SCHILD = new Set(['snackBooth']);
 const FAN_BOX = [-0.285, 2.442, -3.824, 3.631];
 // Die Welt wird im Shader gebogen: Hüllkugeln großzügiger, damit nichts am Bildrand zu früh verschwindet
 const BEND_PAD = 14;
+
+/**
+ * Belegte Zellen eines Hauses (formOf): has(x, y, z) in seinen Koordinaten. Eine eigene Funktion, damit has nichts als das
+ * Raster festhält: In formOf entstanden, hielt es alle Formen des Bausteins mit fest, auch wenn sie längst weggeräumt waren.
+ */
+const raster = (bits, von, zahl, zelle) => ({
+  has(x, y, z) {
+    const ix = Math.floor((x - von[0]) / zelle[0]);
+    const iy = Math.floor((y - von[1]) / zelle[1]);
+    const iz = Math.floor((z - von[2]) / zelle[2]);
+    if (ix < 0 || ix >= zahl[0] || iy < 0 || iy >= zahl[1] || iz < 0 || iz >= zahl[2]) return false;
+    const i = (iy * zahl[2] + iz) * zahl[0] + ix;
+    return (bits[i >> 3] & (1 << (i & 7))) !== 0;
+  },
+});
 
 /** Alle Baukästen für eine Material-Fabrik F (W aus curve.js); bend(v) biegt einen Punkt wie der Shader (curvePoint). */
 export function createCityKit(F, { bend = null } = {}) {
@@ -154,22 +169,28 @@ export function createCityKit(F, { bend = null } = {}) {
           }
         }
       });
-      f = {
-        has(x, y, z) {
-          const ix = Math.floor((x - xa) / S);
-          const iy = Math.floor((y - Y0) / H);
-          const iz = Math.floor((z - za) / S);
-          if (ix < 0 || ix >= nx || iy < 0 || iy >= ny || iz < 0 || iz >= nz) return false;
-          const i = (iy * nz + iz) * nx + ix;
-          return (bits[i >> 3] & (1 << (i & 7))) !== 0;
-        },
-      };
+      f = raster(bits, [xa, Y0, za], [nx, ny, nz], [S, H, S]);
     }
     FORMEN.set(name, f);
     return f;
   };
   // Bausteine, nach deren Maßen ein Plan schon gefragt hat
   const sized = new Set();
+  // Was seit so vielen Orten keiner mehr gebraucht hat und auch keiner braucht, an dem noch gebaut wird, räumt der nächste weg
+  // (citycore.js raeumen). Laternen, Bäume und die üblichen Häuser braucht fast jeder Ort, sie bleiben also
+  const BLEIBT = 4;
+  const geplant = new WeakMap(); // Plan → seine Nummer
+  const nummern = new Map(); // Ort, der noch nicht ganz gebaut ist → seine Nummer
+  const neuerOrt = () => {
+    const nr = naechsterOrt();
+    const vor = Math.min(nr - BLEIBT, ...nummern.values());
+    for (const k of new Set(owner.values())) for (const name of k.raeumen?.(vor) ?? []) sized.delete(name);
+    return nr;
+  };
+  const abraeumen = (obj) => {
+    nummern.delete(obj);
+    release(obj);
+  };
   /**
    * Zu einem Baustein, dessen nahe Fassung ein Plan eben gebaut hat, gleich das Übrige, in Teilen: die Fernfassung (stumm,
    * ihre Würfe zieht der erste Abruf im Ortsstück nach) und was beide zum Verschmelzen brauchen (citycore.js vorrechnen).
@@ -317,7 +338,7 @@ export function createCityKit(F, { bend = null } = {}) {
     /** Gesetzte Bausteine verschmelzen: items = [{ g, x, y, z, ry, s, tint }] → Group mit höchstens vier Meshes. */
     compose: (items, opts) => compose(core, items, opts),
     /** Ein gebautes Stück (Ort, Brunnen, Rastanlage) abräumen: gibt nur frei, was eigens dafür verschmolzen wurde. */
-    release,
+    release: abraeumen,
     /** Wasser der Brunnen bewegen: t = Zeit in Sekunden, rain = Regen 0 … 1. */
     setWater: (t, rain) => core.setWater(t, rain),
     /** Wasserspiel der Brunnen (BrunnenTV Spezial): k = Stärke 0 … 1, t = Zeit der Show. */
@@ -345,6 +366,7 @@ export function createCityKit(F, { bend = null } = {}) {
         }
         return out;
       };
+      const nr = neuerOrt();
       const gen = planOrt(place, { formOf, ...opts, infoOf, stumm, has: (n) => owner.has(n), landmarks: opts.landmarks ?? landmarkFor(place) });
       for (;;) {
         const r = gen.next();
@@ -353,6 +375,7 @@ export function createCityKit(F, { bend = null } = {}) {
           // Halteverbote mit „SAUF BUS“, nur in Frankreich (sauf.js): in den fertigen Plan, der sich dadurch nicht ändert
           const sauf = saufStellen(r.value, info, opts.poles);
           if (sauf.length) r.value.sauf = sauf;
+          geplant.set(r.value, nr);
           return r.value;
         }
         yield;
@@ -384,7 +407,8 @@ export function createCityKit(F, { bend = null } = {}) {
     /** buildTown als Generator, in Teilen (xxl/raten.js). Bricht man ihn ab (return), ist frei, was er schon angelegt hatte. */
     *ortsBau(plan, opts = {}) {
       const root = new THREE.Group();
-      let steht = false;
+      let fertig = false;
+      nummern.set(root, geplant.get(plan) ?? naechsterOrt());
       try {
         // Was auf den Schildern steht, richtet sich nach dem Land (aufschriften/sprachen.js), auch in den späteren Stücken
         const sprache = spracheVon(opts.land ?? plan.place);
@@ -393,10 +417,10 @@ export function createCityKit(F, { bend = null } = {}) {
         const { stueck, step } = root;
         root.stueck = () => inHuelle(inLandessprache, stueck());
         root.step = () => inLandessprache(step);
-        steht = true;
+        fertig = true;
         return root;
       } finally {
-        if (!steht) release(root);
+        if (!fertig) abraeumen(root);
       }
     },
     /** Der Ort zu plan in root (buildTown), in Teilen; sprache: die der Schilder, in ihr läuft er auch (ortsBau). */
@@ -438,7 +462,7 @@ export function createCityKit(F, { bend = null } = {}) {
       // Dazu kommen die vielen, die nur unterwegs sind (stadtleben.js); wo die Fans stehen, geht keiner durch
       const platz = spot ? [[spot.x + FAN_BOX[0] - 0.3, spot.x + FAN_BOX[1] + 0.3, spot.z + FAN_BOX[2] - 0.3, spot.z + FAN_BOX[3] + 0.3]] : [];
       for (const q of plan.sauf ?? []) platz.push([q.x - 0.3, q.x + 0.3, q.z - 0.3, q.z + 0.3]);
-      const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz }) : plan.fusswege ? yield* vorstadtLeben(plan, { uhr }) : { leute: [], dinge: [] };
+      const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz, fans: gruppe }) : plan.fusswege ? yield* vorstadtLeben(plan, { uhr }) : { leute: [], dinge: [] };
       yield;
       const { leute, hunde, tafeln } = darsteller(menschen, dazu.leute, info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad, spaet: tageszeit(uhr) < 0.5, unter: dazu.unter, leereSitze: dazu.leereSitze });
       yield;
@@ -699,6 +723,7 @@ export function createCityKit(F, { bend = null } = {}) {
         jobs.shift();
         root.pending = jobs.length;
         root.pendingFar = Math.max(0, jobs.length - nearJobs.length);
+        if (!jobs.length) nummern.delete(root); // (ganz gebaut: Er braucht keinen Baustein mehr)
       };
       root.step = () => {
         amStueck(root.stueck());

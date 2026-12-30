@@ -723,7 +723,16 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   ok(press('pause', key('Escape')).includes('Aktion resume') && press('pause', key('KeyP')).includes('Aktion resume'), 'Pause: Esc oder P fährt nicht weiter');
   ok(press('settings', key('Escape')).includes('Zurück') && press('settings', key('Backspace')).includes('Zurück'), 'Einstellungen: Esc geht nicht zurück');
   ok(press('karte', key('Escape'), { sel: 3 }).includes('Ort -1'), 'Karte: Esc wählt den Ort nicht ab');
-  ok(press('pause', key('Enter')).includes('Klick Weiterfahren'), 'Pause: Enter klickt nicht');
+  // Beide Enter-Tasten tun überall dasselbe. (Code-Audit 12, 29.12.2026: Das Enter des Ziffernblocks nahm die Zeile einer
+  // Auswahlliste, klickte aber ohne gewählten Knopf nichts – der Titel sagt „Enter: Losfahren“ –, und in der Fahrt und den
+  // Szenen fehlte es ganz: Die Tipps gingen damit nicht aus, die Kauftafel nahm keine Wahl)
+  for (const code of ['Enter', 'NumpadEnter']) {
+    ok(press('pause', key(code)).includes('Klick Weiterfahren'), `Pause: ${code} klickt nicht`);
+    const input = new Input();
+    input.onKey(key(code), true);
+    ok(input.take('confirm'), `Fahrt: ${code} bestätigt nicht`);
+  }
+  ok(rowOf('confirm')[0].keys.filter((k) => k === 'Enter').length === 1, `Übersicht: Enter steht dort ${rowOf('confirm')[0].keys.join(', ')}`);
   // (… sofern die Taste im Menü gedrückt wurde)
   m.gedrueckt.clear();
   press('settings', key('ArrowDown'), { focus: btns[0] });

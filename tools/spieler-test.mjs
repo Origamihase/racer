@@ -49,7 +49,7 @@ function seite({ money = 0, breakdown = {} } = {}) {
   const gut = [[1, { spenden: 1 }], [0.3, { a: 0.1, b: 0.2 }], [201, { a: 200.99, b: 0.01 }]].filter((x) => kasse(...x));
   const falsch = [[1, { spenden: 1.01 }], [1.01, { spenden: 1 }], [NaN, { spenden: 1 }], [1, { spenden: NaN }], [Infinity, { spenden: Infinity }]].filter((x) => !kasse(...x));
   ok(!gut.length && !falsch.length, `die Kasse ist auf den Cent die Summe ihrer Posten (zu Unrecht gemeldet: ${JSON.stringify(gut)}, übersehen: ${JSON.stringify(falsch)})`);
-  ok(centgleich(139.22, 32.22 + 107) && !centgleich(201.01, 201) && !centgleich(NaN, NaN) && !centgleich(undefined, 1), 'nach dem Neuladen zählt jeder Cent');
+  ok(centgleich(139.22, 32.22 + 107) && !centgleich(201.01, 201) && !centgleich(NaN, NaN) && !centgleich(undefined, 1) && [null, false, '0', [], ''].every((x) => !centgleich(x, 0) && !centgleich(0, x) && !centgleich(x, x)), 'nach dem Neuladen zählt jeder Cent, und was keine Zahl ist, sind keine 0 €');
 }
 
 {
@@ -96,8 +96,9 @@ function seite({ money = 0, breakdown = {} } = {}) {
     for (let k = 0; k < 48; k++) for (let i = 0; i < 4; i++) da.add([i, nachtPlan(nummer(start + s + k), i).handy, nachtPlan(nummer(start + s + k), i).uhr].join());
     if (da.size !== 192) luecken.push(`${nummer(start + s)}: ${da.size}`);
   }
-  const tage = new Set(Array.from({ length: 365 }, (_, k) => nachtPlan(nummer(start + 17 + k), 2).datum));
-  ok(!luecken.length && tage.size === 365, `in 48 Nächten spielt jeder zu jeder Stunde am Rechner und am Handy, in einem Jahr an jedem Tag (${luecken.slice(0, 3).join(', ') || 'keine Lücke'}, ${tage.size} Tage)`);
+  // ab Neujahr und ab dem 1. Juli: Bis zum 29.12.2026 zählte Jahr und Tag statt der Nacht, über Neujahr kam mancher Tag doppelt
+  const tage = [start + 17, start + 198].flatMap((ab) => [0, 1, 2, 3].map((i) => new Set(Array.from({ length: 365 }, (_, k) => nachtPlan(nummer(ab + k), i).datum)).size));
+  ok(!luecken.length && tage.every((n) => n === 365), `in 48 Nächten spielt jeder zu jeder Stunde am Rechner und am Handy, in einem Jahr an jedem Tag (${luecken.slice(0, 3).join(', ') || 'keine Lücke'}, ${tage.join(' ')} Tage)`);
 }
 
 console.log('2. Meldungen der Konsole');

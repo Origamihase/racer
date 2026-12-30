@@ -35,7 +35,7 @@ const DAUER = estimateSpeech(SATZ, VOICES.board.rate);
  * Stimme auf dem Gerät). tun(S): was sonst geschieht. Ergebnis: wie lange der Untertitel zu sehen war, wie lange OMI redete
  * und wann der Satz endete, in Sekunden seit seinem Beginn.
  */
-function satz({ stimme = null, tun = null, sek = 40, verbunden = true, wer = 'board' }) {
+function satz({ stimme = null, tun = null, sek = 40, verbunden = true, wer = 'board', text: worte = SATZ }) {
   const saved = { perf: performance.now, set: globalThis.setTimeout, clear: globalThis.clearTimeout, utt: globalThis.SpeechSynthesisUtterance };
   let now = 0;
   let timers = [];
@@ -65,7 +65,7 @@ function satz({ stimme = null, tun = null, sek = 40, verbunden = true, wer = 'bo
       nomi.spricht = () => sp.current?.voiceKey === 'board' && !sp.current.imGong;
     }
     let line = null;
-    sp.say(SATZ, wer, {
+    sp.say(worte, wer, {
       onStart: (d, text) => {
         S.dauer = d;
         line = hud.naviDurchsage(text, d + 1.5);
@@ -77,7 +77,7 @@ function satz({ stimme = null, tun = null, sek = 40, verbunden = true, wer = 'bo
         line.t = 0;
       },
     });
-    ok(hud.lines[0]?.text === SATZ && !hud.subEl.classList.contains('hidden'), 'Der Untertitel erscheint nicht mit dem Satz');
+    ok(hud.lines[0]?.text === worte && !hud.subEl.classList.contains('hidden'), 'Der Untertitel erscheint nicht mit dem Satz');
     tun?.(S);
     const dt = 1 / 20;
     for (let t = 0; t < sek; t += dt) {
@@ -134,6 +134,25 @@ const UNTERTITEL = DAUER + 1.5;
   // eine Stimme, die sich nie meldet: bis zum Sicherheitsnetz (speech.js hakt)
   const S = satz({ stimme: () => {} });
   ok(nah(S.ende, DAUER + 4) && nah(S.weg, S.ende + NACHKLANG), `Hängende Stimme: Der Satz endet nach ${S.ende} s, der Untertitel nach ${S.weg} s`);
+}
+{
+  // eine langsame Stimme, die nur ihr Ende meldet, und eine Jahreszahl im Namen: Gesprochen ist der Satz viel länger als
+  // geschrieben, das Sicherheitsnetz wartet so lange (Rüttel-Probe, 30.12.2026: „… von Erzieherin1965“ brach kurz vor dem Ende ab)
+  const text = 'Alter. 100,00 € von Erzieherin1965. Da musste ich zweimal hinschauen.';
+  let lang = 0;
+  const S = satz({ text, wer: 'sprachstudio', stimme: (u, Q) => {
+    lang = 1.35 * estimateSpeech(u.text, VOICES.sprachstudio.rate);
+    Q.in(lang, () => u.onend?.());
+  } });
+  ok(lang > estimateSpeech(text, VOICES.sprachstudio.rate) + 4 && nah(S.ende, lang), `Zahl im Namen: Der Satz endet nach ${S.ende} s, die Stimme braucht ${lang.toFixed(1)} s`);
+  // dieselbe Stimme meldet auch ihren Beginn und liest noch langsamer: Die Frist ab dem Beginn rechnet genauso
+  const kurz = 'Erzieherin1965 grüßt Erzieher1977.';
+  const B = satz({ text: kurz, wer: 'sprachstudio', stimme: (u, Q) => {
+    lang = 2.4 * estimateSpeech(u.text, VOICES.sprachstudio.rate);
+    Q.in(0.2, () => u.onstart?.());
+    Q.in(0.2 + lang, () => u.onend?.());
+  } });
+  ok(lang > 2 * estimateSpeech(kurz, VOICES.sprachstudio.rate) + 4 && nah(B.ende, 0.2 + lang), `Zahl im Namen, Beginn gemeldet: Der Satz endet nach ${B.ende} s, die Stimme braucht ${lang.toFixed(1)} s`);
 }
 {
   // eine Folge BrunnenTV beginnt und schneidet ihn ab: Der Untertitel geht mit dem Satz, auch wenn seine Zeit längst um war

@@ -14,7 +14,7 @@ import { KATZENCAFE_BESUCH } from '../data-erlebnis-katzencafe.js';
 import { buildMiniAdam } from '../models/miniAdam.js';
 import { clamp, lerp, smoothstep } from '../util.js';
 import { m } from './context.js';
-import { greift, greiftZu, hand, redet as redetGerade, reicht, seitJetzt, tutJetzt } from './erlebnis-spiel.js';
+import { greift, greiftZu, hand, handJetzt, redet as redetGerade, reicht, seitJetzt, tutJetzt } from './erlebnis-spiel.js';
 
 const { H } = HA;
 const S0 = STUEHLE[0];
@@ -41,6 +41,8 @@ export const KATZENCAFE_SHOTS = {
   stuhl: { pos: [0.08, 1.17, 1.12], look: [-0.55, 0.81, -0.42], fov: 38, felder: 38, hin: [-0.08, 0, -0.1] },
   beide: { pos: [-1.75, 1.42, 1.85], look: [0.2, 1.0, -0.38], fov: 50, felder: 50, hin: [0.12, 0, -0.08] },
   tisch: { pos: [-0.31, 1.14, 1.5], look: [-0.25, 0.92, -0.3], fov: 38, quer: 38, hin: [0.02, 0, -0.12] },
+  // (von weiter oben: Die Graue springt vor seinem Gesicht auf den Tisch)
+  hinsetzen: { pos: [-0.31, 1.89, 1.5], look: [-0.25, 0.92, -0.3], fov: 38, quer: 38, hin: [0.02, 0, -0.12] },
   tischWeit: { pos: [-1.1, 1.4, 1.42], look: [0.02, 0.97, -0.35], fov: 46, felder: 46, hin: [0.1, 0, -0.1] },
   mikro: { pos: [-0.3, 1.06, 1.12], look: [-0.25, 0.93, -0.16], fov: 42, quer: 42, hin: [0.02, 0, -0.06] },
   oben: { pos: [-0.72, 0.95, 1.05], look: [0.05, 1.45, -1.0], fov: 60, quer: 50, hin: [0.03, 0.02, -0.05] },
@@ -51,12 +53,12 @@ export const KATZENCAFE_SHOTS = {
   spiegel: { pos: [1.12, 1.14, 0.74], look: [-0.2, 0.9, -0.08], fov: 42, quer: 42, hin: [-0.05, 0, -0.03] },
   vorn: { pos: [-0.35, 1.25, 3.55], look: [-0.36, 0.95, 1.1], fov: 42, felder: 44, hin: [0.04, 0, -0.14], licht: VOR_DEM_CAFE },
   egal: { pos: [-0.75, 0.82, 2.95], look: [-0.85, 0.62, 1.2], fov: 40, felder: 40, hin: [0.03, 0, -0.12], licht: VOR_DEM_CAFE },
-  gebueckt: { pos: [-1.72, 1.08, 2.2], look: [-0.58, 0.66, 1.2], fov: 40, quer: 40, hin: [0.06, 0, -0.06], licht: VOR_DEM_CAFE },
+  gebueckt: { pos: [-1.72, 1.08, 2.2], look: [-0.55, 0.66, 1.2], fov: 40, quer: 40, hin: [0.06, 0, -0.06], licht: VOR_DEM_CAFE },
   aufrecht: { pos: [-0.42, 0.95, 2.5], look: [-0.62, 0.76, 1.14], fov: 36, quer: 34, hin: [-0.03, 0.02, -0.12], licht: VOR_DEM_CAFE },
-  yoga: { pos: [-0.2, 1.0, 3.35], look: [-0.06, 0.86, 1.0], fov: 42, felder: 44, hin: [0.05, 0, -0.14], licht: VOR_DEM_CAFE },
+  yoga: { pos: [-0.2, 1.0, 3.35], look: [-0.06, 0.86, 1.0], fov: 42, felder: 44, hin: [0.05, 0, -0.14], licht: VOR_DEM_CAFE, hoch: { pos: [-0.14, 1.08, 4.4], look: [-0.02, 0.88, 1.0] } },
   gurke: { pos: [-0.38, 1.14, 1.34], look: [-0.19, 0.82, 0.0], fov: 40, quer: 40, hin: [0.03, -0.02, -0.08] },
-  wagen: { pos: [-0.6, 1.35, 5.2], look: [-0.75, 0.82, 2.0], fov: 42, felder: 44, hin: [0.05, 0, -0.2], licht: { ...VOR_DEM_CAFE, von: [-0.6, 2.8, 5.0], zu: [-0.9, 0.6, 2.2] } },
-  wartetErst: { pos: [-0.31, 1.18, 1.4], look: [-0.25, 0.92, -0.3], fov: 38, quer: 38, tafel: true, hin: [0.03, 0, -0.08], hoch: { look: [-0.25, 1.02, -0.3] } },
+  wagen: { pos: [-0.6, 1.35, 5.2], look: [-0.75, 0.82, 2.0], fov: 42, felder: 44, hin: [0.05, 0, -0.2], licht: { ...VOR_DEM_CAFE, von: [-0.6, 2.8, 5.0], zu: [-0.9, 0.6, 2.2] }, hoch: { pos: [-0.6, 1.55, 6.9], look: [-0.78, 0.88, 2.0] } },
+  wartetErst: { pos: [-0.31, 1.18, 1.4], look: [-0.25, 0.94, -0.3], fov: 38, quer: 38, tafel: true, hin: [0.03, 0, -0.08], hoch: { look: [-0.25, 1.02, -0.3] } },
   wartetDann: {
     pos: [-0.31, 1.14, 1.26], look: [-0.25, 0.94, -0.36], fov: 38, quer: 38, tafel: true, hin: [0.03, 0, -0.08], hoch: { look: [-0.25, 1.0, -0.36] },
     // Bleibt neben der Tafel nur ein sehr niedriger Streifen (360 × 302), schaut sie noch etwas höher, sonst stieße sein Kopf an den Chat
@@ -65,8 +67,8 @@ export const KATZENCAFE_SHOTS = {
 };
 
 // ort – was der Ort dazu gebaut hat, adam, schaum – der auf seinem Schnurrbart, wo – sein Platz, k – je Katze, wo sie war, wohin sie will
-// und seit wann, phi – so weit ist er vorgebeugt
-const E = { ort: null, rahmen: null, adam: null, schaum: null, wo: '', k: {}, phi: 0 };
+// und seit wann, phi – so weit ist er vorgebeugt, schnitt – der Schritt beginnt mit einem anderen Bild
+const E = { ort: null, rahmen: null, adam: null, schaum: null, wo: '', k: {}, phi: 0, schnitt: true };
 const rechts = hand(-1);
 const links = hand(1);
 const P = new THREE.Vector3();
@@ -94,7 +96,7 @@ function beginnt(ort) {
     E.schaum.position.set(...SCHAUM);
     E.adam.head.add(E.schaum);
   }
-  Object.assign(E, { ort, wo: '', phi: 0 });
+  Object.assign(E, { ort, wo: '', phi: 0, schnitt: true });
   E.k = Object.fromEntries(KATZEN.map((n) => [n, { von: PLATZ[DAHEIM[n]], platz: DAHEIM[n], los: -1e9, dauer: 1 }]));
   ort.spielt(true);
 }
@@ -129,8 +131,10 @@ function will(name, platz, los = 0, dauer = 0.75, hoch = 0.28) {
   const { position: p, rotation: r } = E.ort.katzen[name].root;
   Object.assign(K, { von: [p.x, p.y, p.z, r.y, E.ort.katzen[name].wie], platz, los: m.game.t + los, dauer, hoch });
 }
-/** Ohne Weg: Sie ist schon dort. */
+/** Ohne Weg: Sie ist schon dort. Bleibt die Einstellung stehen und die Katze ist darin zu sehen, geht sie hin. */
 function ist(name, platz) {
+  const { root } = E.ort.katzen[name];
+  if (!E.schnitt && root.visible) return will(name, platz, 0, 0.6, 0.2);
   Object.assign(E.k[name], { von: PLATZ[platz], platz, los: -1e9, dauer: 1 });
 }
 const dreh = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
@@ -199,7 +203,8 @@ Object.assign(PLATZ, {
 });
 
 /** Ein Schritt beginnt. */
-function schritt(s) {
+function schritt(s, R, schnitt) {
+  E.schnitt = schnitt;
   if (MIENE[s.tut]) E.adam.setMood(...MIENE[s.tut]);
   GEHT[s.tut]?.();
 }
@@ -210,7 +215,7 @@ const vonAdam = (x, y, z) => {
   return P.set(x, y, z).applyMatrix4(E.adam.root.matrix);
 };
 
-function katzen(R, tut, ts) {
+function katzen(R, tut, ts, schnitt) {
   const { ort } = E;
   const t = m.worldT;
   const [ax, ay, az] = E.adam.root.position.toArray();
@@ -293,9 +298,9 @@ function katzen(R, tut, ts) {
       if (tut === 'frisst') ziel = vonAdam(-0.05, 0.5, 0.35).toArray();
     }
     if (tut === 'chillt' && name !== 'schwarz') o.zu = smoothstep(0.6, 1.4, ts - KATZEN.indexOf(name) * 0.12);
-    if (['lockt'].includes(tut)) ziel = vonAdam(-0.2, 0.95, 0.1).toArray();
+    if (['lockt'].includes(tut)) ziel = vonAdam(LOCKT.x, 0.71, LOCKT.z).toArray();
     if (name === 'creme' && !k0(tut, 'alleDa', 'serviert', 'heimlich', 'liebt', 'essen', 'zeigtChat') && kat.wie === 'liegt') o.zu = 1;
-    ort.lebt(name, t, ziel, o);
+    ort.lebt(name, t, ziel, o, schnitt);
   }
 }
 const YACHSE = new THREE.Vector3(0, 1, 0);
@@ -384,22 +389,30 @@ function sachen(R, tut, ts) {
     const k = smoothstep(0.5, 1.3, ts);
     S.tasse.position.set(lerp(0.5, TASSE[0], k), lerp(1.08, TASSE[1], k * k), lerp(-0.24, TASSE[2], k));
   }
+}
+/** Leckerli und Gurke liegen in seiner rechten Hand, auch auf dem Weg dorthin (nach adamTut): so weit weg von ihrer Mitte. */
+const IN_DER_HAND = { lockt: [0, 0.068, 0], naechste: [0, 0.04, 0.02], sonst: [0.02, 0.035, 0.04] };
+function inDerHand(tut, ts) {
+  const { happen, gurke } = E.ort.sachen;
+  const { x, y, z } = handJetzt(E.adam, rechts);
   if (tut === 'gurkeKommt') {
+    // … bis er sie auf den Tisch legt
     const k = smoothstep(0.5, 1.1, ts);
-    const h = vonAdam(-0.16, 0.62, 0.26);
-    S.gurke.position.set(lerp(h.x, GURKE[0], k), lerp(h.y, GURKE[1], k) + 0.1 * Math.sin(k * Math.PI), lerp(h.z, GURKE[2], k));
+    const h = vonAdam(x + (-0.16 - rechts.pos.x) * k, y + 0.02 + (0.6 - rechts.pos.y) * k, z + 0.02 + (0.24 - rechts.pos.z) * k);
+    gurke.position.set(lerp(h.x, GURKE[0], k), lerp(h.y, GURKE[1], k) + 0.1 * Math.sin(k * Math.PI), lerp(h.z, GURKE[2], k));
   }
-  if (S.happen.visible) {
-    const h = E.happen;
-    S.happen.position.copy(vonAdam(...(tut === 'lockt' ? [-0.2, 0.98, 0.14] : tut === 'naechste' ? [-0.26, 0.66, 0.24] : h)));
-  }
+  if (!happen.visible) return;
+  const [dx, dy, dz] = IN_DER_HAND[tut] ?? IN_DER_HAND.sonst;
+  happen.position.copy(vonAdam(x + dx, y + dy, z + dz));
 }
 /** Wo er die Tasse hält: erst trinkt er, dann ist sie vor seinem Bauch. */
 const TRINKT = {
   y: (tut, ts) => (tut === 'heimlich' ? lerp(0.68, 0.5, smoothstep(0.9, 1.3, ts)) : 0.5 + 0.02 * Math.sin(ts * 3)),
   z: (tut, ts) => (tut === 'heimlich' ? lerp(0.27, 0.25, smoothstep(0.9, 1.3, ts)) : 0.25),
 };
-E.happen = [-0.04, 0.52, 0.34];
+E.happen = [-0.04, 0.52, 0.29];
+/** So hoch hält er das Leckerli für die Katze ganz oben: höher reicht sein Arm nicht (sonst schwebt es über der Hand). */
+const LOCKT = { x: -0.33, y: (ts) => 0.65 + 0.025 * Math.sin(ts * 9), z: 0.12 };
 
 /** Ein Punkt der Szene im Rahmen von Mini Adams Körper. */
 const inAdam = ([x, y, z]) => {
@@ -432,7 +445,7 @@ function adamTut(R, tut, ts) {
     greiftZu(rechts, k, -0.12, 0.48 + 0.03 * Math.sin(w), 0.28, 0, 0.8, 0.6);
   } else if (tut === 'schnuppert') greift(links, 0.13, 0.52, 0.26, -0.6, 0, 0.5);
   else if (tut === 'zeigtChat') kam(rechts, -0.24, 0.6 + 0.03 * Math.sin(w), 0.2);
-  else if (tut === 'lockt') greiftZu(rechts, k, -0.2, 0.92 + 0.03 * Math.sin(ts * 9), 0.12, 0, 0.6, -0.7);
+  else if (tut === 'lockt') greiftZu(rechts, k, LOCKT.x, LOCKT.y(ts), LOCKT.z, 0, 0.6, -0.7);
   else if (tut === 'frisst' || tut === 'klaut' || tut === 'kommtRunter') greiftZu(rechts, 1, E.happen[0] - 0.02, E.happen[1] - 0.035, E.happen[2] - 0.04, 0, 1, 0.2);
   else if (tut === 'aua') {
     // die Hand weg und schütteln
@@ -565,21 +578,28 @@ const erste = (R) => R.frage === KATZENCAFE_BESUCH.wahlen.leckerli;
 const bild = (R) => (R.phase === 'aus' ? (R.nr % 2 ? 'leer' : 'totale') : R.phase === 'wahl' ? (erste(R) ? 'wartetErst' : 'wartetDann') : R.schritt?.bild);
 const kameraOrt = (R) => KATZENCAFE_SHOTS[bild(R) ?? 'tisch'].pos;
 
-function zeichne(R, { probe }) {
+function zeichne(R, { probe, schnitt }) {
   const aus = R.nr % 2 ? 'keineKatzen' : 'begruesst';
   const tut = R.phase === 'aus' ? aus : R.phase === 'wahl' ? (erste(R) ? 'waehltLeckerli' : 'waehltSpiel') : tutJetzt(R) ?? aus;
   const ts = R.phase === 'aus' ? 0 : seitJetzt(R);
-  if (R.phase === 'aus') GEHT[aus]();
+  if (R.phase === 'aus') {
+    E.schnitt = true;
+    GEHT[aus]();
+  }
   stelleAdam(tut, ts);
   sachen(R, tut, ts);
-  katzen(R, tut, ts);
+  katzen(R, tut, ts, schnitt);
   inhaber(R, tut, ts);
   adamTut(R, tut, ts);
+  inDerHand(tut, ts);
   if (probe) {
     E.ort.probe();
     E.schaum.visible = true;
   }
 }
 
+/** Was außer den Leuten weich hinübergeht (hinueber.js). */
+const dinge = (ort) => [ort.sachen.dose];
+
 /** Diese Szene für erlebnis.js. */
-export const KATZENCAFE_SZENE = { name: 'Das Katzencafé: Besuch', shots: KATZENCAFE_SHOTS, licht: IM_CAFE, bauen, beginnt, endet, schritt, bild, zeichne, frei: [-0.4, 2.6, 5.2] };
+export const KATZENCAFE_SZENE = { name: 'Das Katzencafé: Besuch', shots: KATZENCAFE_SHOTS, licht: IM_CAFE, bauen, beginnt, endet, schritt, bild, zeichne, dinge, frei: [-0.4, 2.6, 5.2] };

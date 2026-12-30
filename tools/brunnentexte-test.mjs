@@ -2,7 +2,7 @@
 // Ruf „Schöner Brunnen!“ zu Ende gesprochen sind, OMI-Sätze, die so kurz sind wie ihr längster Bordsatz, Chatzeilen
 // zur Figur, und kein Platzhalter bleibt stehen. Jede Figur des Brunnenpasses und jeder berühmte Brunnen hat Sätze.
 import { places } from '../src/map/graph.js';
-import { FIGUR, ECHT, FAKT, ART, STOFF, STOFF_EXTRA, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
+import { FIGUR, ECHT, FAKT, ART, STEIN_OMI, STOFF, STOFF_EXTRA, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
 import { FIG_NAMES, REAL, STONES, RULES, NOT_ABROAD, allPasses, kleidKey, passOf, regelText } from '../src/world/kit/brunnenpass.js';
 import * as BRUNNENTEXTE from '../src/game/brunnentexte.js';
 import * as RUBRIKEN from '../src/game/rubriken.js';
@@ -83,6 +83,13 @@ const rex = folgeTexte(places.find((p) => p.key === 'Rex'));
 ok(!rex.chat.some((l) => /Was macht denn|Petersberg/.test(l)), 'Rex: der Chat verrät die Pointe');
 ok(rex.fakt.includes('Blumenmauer') && rex.fakt.includes('Kernort Petersberg'), 'Rex: der Standort des Originals fehlt');
 ok(FAKT.chance > 0 && FAKT.chance < 1, 'Anteil der Ortszeilen');
+
+// Vom „Stein“ des Brunnens spricht OMI nur, wo er aus Stein ist. (Code-Audit 12, 29.12.2026: Am eisernen Pumpbrunnen in
+// Lahnstein sagte OMI „Ich habe den Stein gescannt: Gusseisen.“)
+for (const p of places) {
+  const T = folgeTexte(p);
+  if (T.omi.some((l) => STEIN_OMI.includes(l))) ok(!/eisen|holz|metall|stahl|bronze|beton|bambus|glas|pflaster/i.test(T.stoff), `${p.name}: OMI scannt den Stein, der Brunnen ist aus ${T.stoff}`);
+}
 
 // Der Stein im Satz (Audit 11 R13-C1, 19.12.2026: OMI sagte „Dieser Brunnen ist aus Gelber Sandstein“, das Interview
 // „Aus Roter Sandstein.“ – der Stein stand immer groß und im Nominativ): Jeder Satz mit {stein} (Folge, Rubriken,

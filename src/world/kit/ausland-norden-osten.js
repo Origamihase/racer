@@ -35,7 +35,7 @@ export function registerNordenOsten(T) {
       if (near) F.rod([mx, y + 0.75 + mh, z], [x + len * 0.48, y + 1.0, z], 0.035, C.mast, { seg: 3 });
     }
   }
-  landmark('nyhavn', { places: ['Kopenhagen'], slot: 'square', title: 'Bunte Hafenhäuser' }, (b) => {
+  const nyhavn = (b) => {
     const { F } = b;
     const C = NYH;
     waterFront(b, 64, -20, C);
@@ -45,7 +45,10 @@ export function registerNordenOsten(T) {
     woodBoat(b, 2, 0.3, -15.5, 9, C.hulls[1], 1);
     woodBoat(b, 19, 0.3, -9.5, 10, C.hulls[2], 1);
     return { w: 64, d: 34, h: 23 };
-  });
+  };
+  // (in Kopenhagen steht am Platz die Kirche neben dem Gefionbrunnen, ortsbild-alban.js, der Hafen liegt dort dahinter)
+  landmark('nyhavn', { places: [], slot: 'square', title: 'Bunte Hafenhäuser' }, nyhavn);
+  landmark('nyhavnHinten', { places: ['Kopenhagen'], slot: 'skyline', title: 'Bunte Hafenhäuser', strahler: 0 }, nyhavn);
   // ===========================================================================================================
   // Norden: Stockholm (Rathaus mit drei Kronen), Oslo (Oper), Helsinki (weiße Kathedrale), Polarkreis
   // ===========================================================================================================

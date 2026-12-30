@@ -32,6 +32,7 @@ import { feldFlaechen } from './feldbau.js';
 import { BELAG } from './vorgarten.js';
 import { VERGE, VIS } from './querschnitt.js';
 import { vorstaedteVon } from './vorstadt.js';
+import { nurImBlick } from '../blickfeld.js';
 
 // die sichtbaren Querschnitte stehen in querschnitt.js (darauf baut auch bandplan.js); hier weitergereicht
 export { VERGE, VIS };
@@ -1200,8 +1201,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
     const m = new THREE.Mesh(geo, mat);
     m.receiveShadow = true;
     m.castShadow = cast;
-    m.frustumCulled = false;
-    g.add(m);
+    g.add(nurImBlick(m));
   };
   add(asph, mats.asphalt);
   add(under, mats.asphaltUnder);

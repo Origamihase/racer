@@ -594,6 +594,38 @@ await loadLandscape();
   console.log(`  Seiten am eigenen Wagen: ${faelle.length} Fälle (Leitplanke, seitlicher Rempler, Bake je Seite, beide Richtungen) gegen die Bildseite, ${stellen} Stellen in src/ nehmen die Seite am Wagen`);
 }
 
+// --- Nach einem Zurücksetzen der Grafikkarte -------------------------------------------------------------------------
+// (Fehlersuche 29.12.2026: three.js legt seinen Zustand danach neu an, renderer.state ist dann ein anderes Objekt. Der Tausch
+// der Vorderseite saß nur am alten: In London und Kapstadt waren Himmel und Straße danach schwarz, bis man neu lud.) Geprüft
+// mit einem Gerät, das wie WebGLRenderer über renderBufferDirect und state.setMaterial zeichnet, vor und nach dem Ereignis.
+{
+  const THREE = await import('three');
+  const { installSpiegelRender } = await import('../src/world/spiegel.js');
+  const welt = new THREE.Scene();
+  const andere = new THREE.Scene();
+  const zustand = () => ({ umlauf: null, setMaterial(_, cw) { this.umlauf = cw; } });
+  const geraet = {
+    domElement: new EventTarget(), state: zustand(),
+    renderBufferDirect() { geraet.state.setMaterial(null, false); },
+    render(szene, kam) { geraet.renderBufferDirect(kam); },
+  };
+  installSpiegelRender(geraet, welt);
+  const kam = new THREE.PerspectiveCamera();
+  const gedreht = (szene, an) => {
+    SPIEGEL.on = an;
+    geraet.render(szene, kam);
+    SPIEGEL.on = false;
+    return geraet.state.umlauf;
+  };
+  for (const wann of ['vor dem Zurücksetzen', 'nach dem ersten Zurücksetzen', 'nach dem zweiten']) {
+    ok(gedreht(welt, true) === true, `${wann}: Im Linksverkehr zeichnet die Welt ihre Rückseiten statt der Vorderseiten`);
+    ok(gedreht(welt, false) === false, `${wann}: Im Rechtsverkehr sind die Vorderseiten der Welt vertauscht`);
+    ok(gedreht(andere, true) === false, `${wann}: Cockpit und Mini Adam werden nicht gespiegelt, ihre Vorderseiten aber vertauscht`);
+    geraet.state = zustand();
+    geraet.domElement.dispatchEvent(new Event('webglcontextrestored'));
+  }
+}
+
 // --- Pfeile, die über Bilder stehen bleiben, nach dem Wechsel der Fahrseite ------------------------------------------
 // (Audit 11 R8-J1: Die HUD-Zeile (ui.js setTurn) malte ihren Pfeil nur bei neuer Art der Ansage neu. Hinter dem
 // Eurotunnel war die Ansage schon vor dem Kippen der Welt „Auffahrt M20“ (merge) – der Pfeil fädelte im Linksverkehr

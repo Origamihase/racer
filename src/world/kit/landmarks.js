@@ -73,7 +73,7 @@ const BY_COUNTRY = {
   AT: { dorf: ['alpenGipfel'], klein: ['alpenGipfel'], stadt: ['burgBerg'], gross: ['burgBerg'] },
   CH: { all: ['alpenGipfel'] },
   LI: { all: ['burgBerg'] },
-  IT: { gross: ['stadion'], all: ['campanile'] },
+  IT: { gross: ['stadion'] },
   ES: { gross: ['stadion'], all: ['mittelmeerDorf'] },
   PT: { all: ['tramHuegel'] },
   HR: { all: [] },

@@ -18,6 +18,9 @@ export const greiftZu = (h, k, x, y, z, px, py, pz) => {
   h.palm.lerp(ZIEL.set(px, py, pz), k).normalize();
 };
 const ZIEL = new THREE.Vector3();
+const HAND = new THREE.Vector3();
+/** Hier (Rahmen seines Körpers) ist diese Hand nach animate wirklich, auch solange sie erst noch hingeht (hinueber.js): Was er darin hält, geht mit. */
+export const handJetzt = (adam, h) => HAND.copy(h.pos).add(adam.root.userData.hinueber.rest[h.side < 0 ? 0 : 1]);
 /** Eine Hand (seite 1 links, −1 rechts) von jemandem dort (wer: { fig, K }) geht im Anteil w zu einem Punkt der Szene. */
 export function reicht(h, wer, seite, [x, y, z], w) {
   const { K, fig } = wer;

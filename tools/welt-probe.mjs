@@ -10,7 +10,7 @@
 //   npm run welt -- --docs ORDNER         ein anderer gebauter Stand (z. B. main, für tools/bilderbogen.mjs)
 //   npm run welt -- --nur-bilder          nur fahren und Bilder ablegen, nichts prüfen
 //   npm run welt -- --halte 8             nur die ersten 8 Halte (zum Ausprobieren)
-//   npm run welt -- --facecam             nur die Meldung ohne Grenze: das Cockpit-Bild mit Facecam (siehe unten)
+//   npm run welt -- --facecam             nur das Cockpit-Bild mit Facecam: die Meldung ohne Grenze und Prüfung 11
 //
 // Geprüft wird:
 // 1. Rundfahrt: Jedes Ziel wird erreicht, jede Art von Halt kommt vor, die Seite wirft unterwegs keinen Fehler.
@@ -42,6 +42,10 @@
 //    Lagen der Szene rechnet ein Bild nur einmal (main/bild.js renderFrame). Beides sieht man keinem Bild an: Bis zum
 //    22.12.2026 suchte jedes Bild 11 bis 18 Programme neu und rechnete die Lagen in jedem Durchgang, und das kostete auf
 //    dem Laptop des Eigentümers gut 0,8 ms je Bild.
+// 11. Blickfeld (im Lauf mit --facecam): Was eine Kamera nicht sehen kann, zeichnet sie nicht (src/world/blickfeld.js), und
+//    im Cockpit zeichnet sich das Weltbild nach dem Innenraum (main/bild.js renderCockpit). An jedem Halt derselbe Stand
+//    mit allem und in der alten Reihenfolge: Jedes Bild muss Punkt für Punkt gleich sein, auch im Rückspiegel, im
+//    Seitenfenster, in der Facecam und im Regen (tools/lib/blickfeld.mjs). Fehlt etwas, nennt die Probe das Netz.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
@@ -49,6 +53,7 @@ import { grafikMitschreiben, grafikGrenzen } from './lib/grafikgrenzen.mjs';
 import { rundfahrt, KAMERA } from './lib/rundfahrt.mjs';
 import { stuetzFehler } from './lib/stuetzpunkte.mjs';
 import { einrichten } from './lib/bildpunkte.mjs';
+import { RANG_PUNKTE, blickVergleich, rangVergleich } from './lib/blickfeld.mjs';
 
 const arg = (name) => {
   const i = process.argv.indexOf('--' + name);
@@ -277,6 +282,49 @@ if (FACECAM) {
   const mehr = { geometrien: 0, texturen: 0 };
   let halte = 0;
   let kann = true;
+  // Prüfung 11: Cockpit an jedem Halt, von den Ansichten außen je eine reihum
+  const blick = { bilder: 0, weg: 0, gefragt: 0, rang: 0, kante: 0, dauer: 0 };
+  const pruefeBlick = async (wo, cockpit) => {
+    const tb = Date.now();
+    const B = await f.ev(blickVergleich, cockpit);
+    blick.bilder += B.ziele.length;
+    blick.weg += B.weg;
+    blick.gefragt += B.gefragt;
+    ok(B.ziele.length >= (cockpit ? 3 : 1), `Blickfeld, ${wo}: nur ${B.ziele.length} Bilder der Welt verglichen`);
+    ok(!B.bruch, `Blickfeld, ${wo}: Mit und ohne Weglassen lässt sich nicht vergleichen, ${B.bruch}`);
+    ok(!B.anders.length, B.anders.length && `Blickfeld, ${wo}: Es fehlt etwas (src/world/blickfeld.js): ${B.schuld.join(', ') || 'kein einzelnes Netz'}, in ${B.anders.map((a) => `${a.punkte} Bildpunkten von ${a.breite} × ${a.hoehe}, einer bei ${a.wo}`).join('; ')}`);
+    if (cockpit) {
+      const G = await f.ev(rangVergleich);
+      blick.rang++;
+      blick.kante += G.punkte;
+      ok(!G.bruch, `Weltbild hinter dem Cockpit, ${wo}: Die beiden Reihenfolgen lassen sich nicht vergleichen, ${G.bruch}`);
+      ok(G.mal === 1 && G.punkte <= RANG_PUNKTE, `Weltbild hinter dem Cockpit, ${wo}: ${G.punkte} Bildpunkte anders als mit dem Weltbild zuerst, einer bei ${G.wo} (main/bild.js renderCockpit, ${G.mal} Durchgänge)`);
+    }
+    blick.dauer += Date.now() - tb;
+  };
+  // Die Gegenprobe, am ersten Halt: Fehlt wirklich ein Netz oder deckt das Weltbild das Cockpit zu, muss die Probe es sagen
+  const gegenprobe = async () => {
+    const probe = await f.ev(() => {
+      // (die Fahrbahn unter dem Wagen ist immer im Bild)
+      const netz = __MA.road.road;
+      window.__NETZ = [netz, netz.intersectsFrustum, netz.name];
+      netz.name = 'Gegenprobe';
+      netz.intersectsFrustum = () => !__MA.blickfeld;
+      return netz.visible;
+    });
+    const B = await f.ev(blickVergleich, false);
+    ok(probe && B.anders.length > 0 && B.schuld.some((x) => x.startsWith('Gegenprobe')), `Blickfeld, Gegenprobe: Die Fahrbahn fehlt, und die Probe sagt es nicht (sichtbar: ${probe}, ${B.anders.length} Bilder anders, Netz: ${B.schuld.join(', ')})`);
+    await f.ev(() => {
+      const [netz, frage, name] = window.__NETZ;
+      netz.intersectsFrustum = frage;
+      netz.name = name;
+      __MA.cockpit.scene.getObjectByName('Weltbild').material.depthTest = false;
+    });
+    ok((await f.ev(rangVergleich)).punkte > 1000, 'Weltbild hinter dem Cockpit, Gegenprobe: Liegt es darüber, bleibt die Probe grün');
+    await f.ev(() => {
+      __MA.cockpit.scene.getObjectByName('Weltbild').material.depthTest = true;
+    });
+  };
   try {
     await rundfahrt(f, async (h) => {
       const th = Date.now();
@@ -287,6 +335,7 @@ if (FACECAM) {
         }, sicht);
         await f.kamera(kam);
         await f.schritt(1 / 30);
+        if (name === ANSICHTEN[1 + (h.nr % (ANSICHTEN.length - 1))][0]) await pruefeBlick(`Halt ${h.nr}, Ansicht ${name}`, false);
         if (name !== 'cockpit') continue;
         F = await f.ev(() => {
           const r = __MA.renderer.info;
@@ -303,6 +352,8 @@ if (FACECAM) {
           r.autoReset = true;
           return { ohne, mit, geometrien: r.memory.geometries - vorher.geometries, texturen: r.memory.textures - vorher.textures };
         });
+        if (F.mit.aufrufe > F.ohne.aufrufe) await pruefeBlick(`Halt ${h.nr}, Cockpit`, true);
+        if (h.nr === 1) await gegenprobe();
       }
       await f.kamera(null);
       // (ein gebauter Stand ohne __MA.redraw(true) zeichnet zweimal dasselbe Bild: Dann gibt es nichts zu melden)
@@ -320,6 +371,20 @@ if (FACECAM) {
     }, HALTE < Infinity ? { muss: {} } : {});
   } catch (e) {
     if (e.message !== 'genug') ok(false, e.message);
+  }
+  if (kann && halte) {
+    try {
+      // dasselbe mit nasser Scheibe: Tropfen, Wasserfilm und Wischer liegen zwischen Weltbild und Cockpit
+      await f.ev(() => {
+        __MA.view = 'cockpit';
+        __MA.rain(1);
+      });
+      await f.schritt(3);
+      await pruefeBlick('Regen', true);
+    } catch (e) {
+      ok(false, `Blickfeld: ${e.message}`);
+    }
+    console.log(`Blickfeld: ${blick.bilder} Bilder der Welt mit und ohne Weglassen verglichen (${blick.weg} von ${blick.gefragt} gefragten Netzen weggelassen), ${blick.rang} Cockpit-Bilder in beiden Reihenfolgen, ${blick.kante} Bildpunkte darin anders (${Math.round(blick.dauer / 1000)} s)`);
   }
   ok(!f.fehler.length, `Die Seite meldet Fehler:\n    ${f.fehler.slice(0, 8).join('\n    ')}`);
   await f.zu();

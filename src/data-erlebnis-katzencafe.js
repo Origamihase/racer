@@ -19,7 +19,7 @@ const akte = {
       { w: ADAM, t: 'Katze, würdest du dich bequemen, meinen Platz freizumachen?', bild: 'stuhl', tut: 'bittet', chat: true, q: V + 314 },
       { w: ADAM, t: 'Ich weiß, du stehst hier an Stelle 1.', bild: 'stuhl', tut: 'bittetNoch', q: V + 317 },
       { bild: 'stuhl', tut: 'raeumt', dauer: 1.5 },
-      { w: ADAM, t: 'Dankeschön.', bild: 'tisch', tut: 'setztSich', q: V + 323 },
+      { w: ADAM, t: 'Dankeschön.', bild: 'hinsetzen', tut: 'setztSich', q: V + 323 },
     ],
     chat: [
       { t: 'Der Stuhl gehört ihr. Du hast nur bezahlt 😼', q: V + 74 },

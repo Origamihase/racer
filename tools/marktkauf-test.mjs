@@ -20,7 +20,7 @@
 //      auch wenn noch jemand spricht. Wer dort langsam wird, hört danach noch einmal, wo er anhalten und welche Taste er
 //      drücken soll. Kein Satz beginnt, der nicht mehr stimmt, und keiner kommt zu oft.
 //   (Dasselbe für die Läden, die sonst dort stehen: tools/platzladen-test.mjs. Womit beide prüfen: tools/lib/parkluecke.mjs.)
-import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, breiteste, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, musterTaugen, nachbarnBleiben, neben, nimm as nimmtWunsch, rangiert, saetzeTaugen, spiel } from './lib/parkluecke.mjs';
+import { FREMD, LAGEN, HALTE, abschnitt, beginne, bilderAm, breiteste, bildFuerBild, city, druck, einkauf, entschieden, kopf, mitUhr, musterTaugen, nachbarnBleiben, neben, nimm as nimmtWunsch, rangiert, saetzeTaugen, spiel, vorDrohne } from './lib/parkluecke.mjs';
 
 const { LADEN_SZENE } = await import('../src/data-platzladen.js');
 const { places } = await import('../src/map/graph.js');
@@ -118,6 +118,7 @@ for (const key of orte) {
     O.step(1);
     ok(!druck(O) && !O.g.markt.run && !O.log.toast.length, `${wo}: Szene ohne gebauten Ort`);
     rangiert(ok, wo, sec, plan, HALTE(b), enge);
+    ok(!vorDrohne(sec, plan).length, `${wo}: zwischen Drohne und Wagen steht ${vorDrohne(sec, plan)}`);
   }
 }
 // Die gebaute Straße (xxl/roadkit.js): In der Bucht liegt das Pflaster auf Höhe der Fahrbahn, und der Bordstein steht

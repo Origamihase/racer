@@ -192,15 +192,16 @@ export function createFountainKit(F) {
   const kit = makeKit(F, defs);
   /** Baustein des Gartens um den Brunnen g (kit.geo) der Art kind auf der Insel vom Radius r; null: keiner. */
   const garten = (kind, r, g) => {
-    const ri = g.info.r;
-    if (!(r - ri >= GARDEN.min) || g.info.special) return null;
+    // (make bleibt für immer in defs: Es darf nur die Maße festhalten, nicht g, sonst bleibt der ganze Brunnen im Speicher)
+    const { r: ri, cam, special } = g.info;
+    if (!(r - ri >= GARDEN.min) || special) return null;
     // der Garten hängt nur an der Art und den Radien (ein Ortsbrunnen teilt ihn mit seiner Art)
     const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind;
     defs[def] ??= {
       kind: 'garten',
       zu: true, // die Kameras der Folge stehen mitten darin
       make(b) {
-        islandGarden(b, ri, r, g.info.cam, Math.round(r * 100) + ri * 10);
+        islandGarden(b, ri, r, cam, Math.round(r * 100) + ri * 10);
         return { name: 'garden', kind: 'fountain' };
       },
     };

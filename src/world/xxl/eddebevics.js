@@ -11,7 +11,7 @@ import { Bau, compose, plueschStoff, soften, textMaterial } from '../kit/citycor
 import { ED, ED_FARBEN, discokugel, drinnen } from '../kit/eddebevics.js';
 import { einzelnerRaten } from '../kit/leben.js';
 import * as HA from '../kit/haltung.js';
-import { GELENK, amKopf, koerper } from '../kit/figur.js';
+import { GELENK, GESICHT, amKopf, koerper } from '../kit/figur.js';
 import { sunUniforms, weich } from '../../curve.js';
 import { css } from '../../models/piktogramme.js';
 import { SCHRIFTEN, setze } from '../../schriftsatz.js';
@@ -297,16 +297,17 @@ const reihe = (breit, fn, n = 8) => Array.from({ length: n + 1 }, (_, i) => {
 });
 const [MUND, RACHEN, BRAUE, ZAHN] = [0x8a4a3c, 0x7a2a26, 0x3a281d, 0xfffaf0];
 const rund = (x) => Math.sqrt(Math.max(0, 1 - x * x));
-const brauen = (la, kippen) => [-1, 1].map((sx) => [sx * 21, la, sx * kippen, reihe(0.165, (x) => -0.03 - 0.012 * rund(x)), reihe(0.165, (x) => 0.002 + 0.034 * rund(x)), BRAUE]);
+const brauen = (la, kippen) => [-1, 1].map((sx) => [sx * GESICHT.braue[0], la, sx * kippen, reihe(0.165, (x) => -0.03 - 0.012 * rund(x)), reihe(0.165, (x) => 0.002 + 0.034 * rund(x)), BRAUE]);
 const MIENEN = {
-  boese: brauen(16.5, 0.42),
-  hoch: brauen(20.5, -0.16),
+  // (die Augen sitzen seit dem 29.12.2026 tief, figur.js GESICHT: die Brauen knapp darüber)
+  boese: brauen(GESICHT.auge[1] + 14.5, 0.42),
+  hoch: brauen(GESICHT.auge[1] + 19, -0.16),
   schmollt: [[0, -30, 0, reihe(0.17, (x) => -0.075 * x * x), reihe(0.17, (x) => -0.075 * x * x + 0.05 * (1 - x * x)), MUND]],
   redet: [[0, -29.5, 0, reihe(0.1, (x) => -0.052 * rund(x)), reihe(0.1, (x) => 0.05 * rund(x)), RACHEN]],
   ruft: [[0, -31, 0, reihe(0.135, (x) => -0.115 * rund(x)), reihe(0.135, (x) => 0.085 * rund(x)), RACHEN]],
   lacht: [
-    [0, -25, 0, reihe(0.27, (x) => 0.1 * x * x - 0.2 * (1 - x * x)), reihe(0.27, (x) => 0.1 * x * x - 0.01 * (1 - x * x)), RACHEN],
-    [0, -25, 0, reihe(0.21, (x) => 0.1 * 0.6 * x * x - 0.072 * (1 - x * x) + 0.002), reihe(0.21, (x) => 0.1 * 0.6 * x * x - 0.012 * (1 - x * x)), ZAHN, 0.006],
+    [0, -26.5, 0, reihe(0.25, (x) => 0.1 * x * x - 0.2 * (1 - x * x)), reihe(0.25, (x) => 0.1 * x * x - 0.01 * (1 - x * x)), RACHEN],
+    [0, -26.5, 0, reihe(0.195, (x) => 0.1 * 0.6 * x * x - 0.072 * (1 - x * x) + 0.002), reihe(0.195, (x) => 0.1 * 0.6 * x * x - 0.012 * (1 - x * x)), ZAHN, 0.006],
   ],
 };
 function mienen(bau, eigen, K) {

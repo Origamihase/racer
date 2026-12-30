@@ -45,7 +45,7 @@ function schiefefenster({ F, lod }) {
   for (const s of [-1, 1]) F.rod(l(s, 0), l(s, 1), 0.026, hellholz, { seg: 4, caps: true });
   const n = lod ? 4 : 7;
   for (let i = 1; i <= n; i++) F.rod(l(-1, i / (n + 1)), l(1, i / (n + 1)), 0.02, holz, { seg: 4, caps: true });
-  F.lathe(-0.36, 0, 0.36, [[0.13, 0], [0.18, 0.26]], blau, { seg: lod ? 7 : 10, top: false });
+  F.lathe(-0.36, 0, 0.36, [[0.13, 0], [0.18, 0.26], [0.168, 0.26], [0.16, 0.21]], blau, { seg: lod ? 7 : 10, top: false });
   F.disc(-0.36, 0.23, 0.36, 0.17, PAL.water, { up: true, seg: lod ? 7 : 10 });
   F.ball(-0.42, 0.25, 0.36, 0.075, weiss, klein);
   F.ball(-0.31, 0.25, 0.4, 0.06, weiss, klein);
@@ -94,7 +94,7 @@ function farbfenster({ F, lod }) {
   vier(F, [0.45, 0.55, 0.246], [0.63, 0.55, 0.246], [0.63, 0.24, 0.31], [0.45, 0.24, 0.31], weiss);
   F.ball(-0.12, 0.475, 0.14, 0.14, PAL.signYellow, { ...rund, sy: 0.36 });
   F.ball(-0.02, 0.485, 0.17, 0.08, gruen, { ...klein, sy: 0.5 });
-  F.lathe(-0.46, 0, 0.36, [[0.14, 0], [0.19, 0.28]], PAL.lavendel[1], { seg: lod ? 7 : 10, top: false });
+  F.lathe(-0.46, 0, 0.36, [[0.14, 0], [0.19, 0.28], [0.178, 0.28], [0.17, 0.23]], PAL.lavendel[1], { seg: lod ? 7 : 10, top: false });
   F.disc(-0.46, 0.25, 0.36, 0.18, gruen, { up: true, seg: lod ? 7 : 10 });
   if (!lod) for (const [x, z, c] of [[-0.16, 0.36, rot], [0.1, 0.42, gruen], [0.26, 0.36, rot]]) F.disc(x, 0.014, z, 0.055, c, { up: true, seg: 7 });
   return { w: 1.6, d: 1.16, h: 1.76, fleck: [1.5, 1.0] };
@@ -284,7 +284,7 @@ function schildschild({ F, lod }) {
     for (const z of zug[c]) rohr(F, z.map(([u, v]) => p(u, v)), 0.023, [rot, blau, gruen, PAL.orange, PAL.lavendel[1], rot][i], 6);
   });
   // Farbeimer mit Pinsel, ein Klecks daneben
-  F.lathe(-0.46, 0, 0.16, [[0.17, 0], [0.17, 0.3]], chrom, { seg: lod ? 7 : 12, top: false });
+  F.lathe(-0.46, 0, 0.16, [[0.17, 0], [0.17, 0.3], [0.157, 0.3], [0.157, 0.25]], chrom, { seg: lod ? 7 : 12, top: false });
   F.disc(-0.46, 0.27, 0.16, 0.165, rot, { up: true, seg: lod ? 7 : 12 });
   F.rod([-0.42, 0.26, 0.17], [-0.24, 0.58, 0.2], 0.022, hellholz, stab);
   F.rod([-0.46, 0.2, 0.163], [-0.4, 0.3, 0.173], 0.045, rot, stab);
@@ -448,7 +448,7 @@ function kutschpreis({ F, lod }) {
 // Sinsheim. Aus dem Ablaufplan gefaltet und zu Wasser gelassen: Es ist ein Schiff, kein Floß.
 function papierschiff({ F, lod }) {
   const seg = lod ? 10 : 18;
-  F.lathe(0, 0, 0, [[0.6, 0], [0.68, 0.4], [0.72, 0.42], [0.66, 0.44]], [chrom, PAL.granite, chrom], { seg, top: false });
+  F.lathe(0, 0, 0, [[0.6, 0], [0.68, 0.4], [0.72, 0.42], [0.66, 0.44], [0.655, 0.36]], [chrom, PAL.granite, chrom, PAL.granite], { seg, top: false });
   F.lathe(0, 0.18, 0, [[0.645, 0], [0.662, 0.05]], PAL.granite, { seg });
   F.disc(0, 0.4, 0, 0.675, PAL.skyTop, { up: true, seg });
   for (const s of [-1, 1]) rohr(F, [[s * 0.7, 0.3, -0.1], [s * 0.78, 0.34, -0.1], [s * 0.78, 0.34, 0.1], [s * 0.7, 0.3, 0.1]], 0.02, tinte);

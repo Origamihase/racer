@@ -615,7 +615,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     for (const m of ['megafon', 'nomi', 'studio', 'durchsage', 'adam', 'naviDurchsage']) g.ui[m] = (...a) => sub[m](...a);
     const OMI = 'Achtung, da vorne steht ein Brunnen.';
     let asked = null;
-    let studioText = null;
+    let studioSatz = null;
     const seen = [];
     for (let i = 0; i < 150 * 30; i++) {
       S.step(1 / 30);
@@ -627,7 +627,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
       // ist hier die gestellte Uhr clock, also Spielzeit: jeder Lauf gleich, auf jedem Rechner)
       if (asked === null && c && /^sprachstudio/.test(c.voiceKey) && performance.now() - c.start > 500 && sub.lines.some((l) => l.who === 'studio')) {
         asked = g.t;
-        studioText = c.text;
+        studioSatz = engine.speaking;
         g.say(OMI, 'talk');
       }
       if (asked !== null) {
@@ -637,8 +637,11 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     }
     const omiAt = seen.find((s) => s.omi);
     const said = engine.log.find((e) => e.text === OMI);
-    // (derselbe Satz kann früher im Stream schon einmal gekommen sein: der, der sprach, als OMI etwas sagen wollte)
-    const st = engine.log.findLast((e) => e.text === studioText && e.start <= said?.start);
+    // (der Satz selbst, der sprach, als OMI etwas sagen wollte, nicht sein Text: Derselbe kann früher im Stream schon einmal
+    // gekommen sein, und die Stimme bekommt manche Wörter in Lautschrift, speech.js aussprache: Rüttel-Probe, 30.12.2026,
+    // Verschiebung 8)
+    const st = studioSatz;
+    const studioText = st?.text;
     const endDt = st ? st.end - (asked + clock.t - g.t) : Infinity;
     // (sein Untertitel bleibt stehen – bis 09.12.2026 ging er mit dem abgebrochenen Satz sofort; er läuft nach der
     // geschätzten Dauer ab, die nachgebaute Stimme ist langsamer – und OMI beginnt nach der kleinen Pause zwischen zwei

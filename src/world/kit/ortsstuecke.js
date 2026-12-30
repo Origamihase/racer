@@ -67,7 +67,8 @@ function kaktusbanane({ F, lod }) {
   const gruen = 0x299e5a;
   const rippe = 0x43b873;
   F.cyl(0, 0.64, -0.08, 0.21, 0.21, 0.95, gruen, { seg: 9 });
-  F.ball(0, 1.58, -0.08, 0.21, gruen, rund);
+  // nah nur die obere Hälfte, die untere steckt im Stamm
+  F.ball(0, 1.58, -0.08, 0.21, gruen, lod ? rund : { ws: 18, hs: 6, lat: [0, Math.PI / 2], fest: true });
   // Rippen am Stamm, die Dornen sitzen darauf
   if (!lod) for (let i = 0; i < 9; i++) {
     const w = i * 0.698 + 0.35;

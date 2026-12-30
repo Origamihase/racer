@@ -216,7 +216,6 @@ export class PropSet {
         while (cap < counts[t]) cap *= 2;
         // (ohneWurf: Welche Art zuerst auftaucht, hängt an der Strecke, die Zufallsfolge des Spiels darf das nicht)
         m = this.meshes[t] = ohneWurf(() => cullByRows(new THREE.InstancedMesh(gestalt(S, t), S.mat[t], cap), this.cull));
-        m.frustumCulled = false;
         m.castShadow = S.shadow[t];
         if (S.depth[t]) m.customDepthMaterial = S.depth[t];
         if (S.shadow[t] && !NAHER_SCHATTEN.has(TYPES[t])) m.layers.enable(FAR_LAYER);

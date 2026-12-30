@@ -343,21 +343,29 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
     Häuserzeile erst hinter ihr beginnt. Über den Dächern ragen der Westturm des Kaiserdoms und der Vierungsturm von Groß
     St. Martin auf, nachts angestrahlt. Die Fenster spiegeln sich im Wasser, so weit Häuser stehen.
   - Dieselben Fenster leuchten nah und fern: Was die Fernform weglässt, bleibt auch in der Nahform dunkel (`licht: false`).
-  - Menschen: ein Grundkörper im Maß 1 : 4 (bis zum 23.12.2026 1 : 4,5, B11) mit Gelenken, Gesicht, Händen und eigener
+  - Menschen: ein Grundkörper im Maß 1 : 3,5 (seit dem 29.12.2026, vorher 1 : 4, bis zum 23.12.2026 1 : 4,5, B11) mit Gelenken, Gesicht, Händen und eigener
     Kleidung (`src/world/kit/figur.js`), rund bis 11 m, voll bis 34 m, sparsam bis 60 m, einfach dahinter (`NETZE` in
     `src/world/kit/leben.js`). Prall gestopft wie Stoffpuppen: runder Kopf direkt auf dem Kragen, Knopfaugen, Stupsnase,
-    Filzohren, runde Ellbogen und Knie, Umschläge mit Stichen an den Säumen. Wen eine Szene stellt und nicht der Ort (Walte
-    in BrunnenTV, der Hausmeister der Großfamilie), den zeichnet `einzelnerRaten` in denselben Formen. Die alte Form
-    (`plueschfigur.js`) steht nur noch als Standbild auf Brunnen.
+    Filzohren, runde Ellbogen und Knie, Umschläge mit Stichen an den Säumen.
+  - Knuffig (29.12.2026, der Eigentümer: „Bei den Figuren soll der knuffige Plüschstil optimiert werden.“, gemeint: „Eher Passanten
+    und andere Tiere“; Vorbild sind die Katzen im Katzencafé). Für Menschen und Tiere gilt dasselbe: großer runder Kopf, breiter als
+    hoch; große Knopfaugen, tief und weit auseinander, mit einem großen Licht und gegenüber einem kleinen; kleine Nase, rosige
+    Backen, ein gesticktes Lächeln; dicke kurze Beine, ein Bauch wie eine Birne, runde Ohren aus Filz. Wo das Gesicht eines
+    Menschen sitzt, steht einmal in `figur.js` (`GESICHT`): Wer eine Miene oder eine Brille malt, richtet sich danach. Hände
+    schiebt `vorBauch` (`haltung.js`) aus dem runden Bauch heraus.
+  - Wen eine Szene stellt und nicht der Ort (Walte in BrunnenTV, der Hausmeister der Großfamilie), den zeichnet
+    `einzelnerRaten` in denselben Formen. Die alte Form (`plueschfigur.js`) steht nur noch als Standbild auf Brunnen.
   - Was jemand über der Kleidung trägt (Gürtel, Riemen, Bänder, Abzeichen, Kragen), misst sich an dem, was dort außen liegt
     (`aussen` und `auflegen` in `figur.js`), nie am Körper darunter: Eine Winterjacke ist 2 bis 3 cm dicker als ein Hemd.
     Mantel und Kleid sind vom Kragen bis zum Saum ein Stück, denn an der Taille dreht sich der Oberkörper. Ärmel und
     Hosenbeine sind unten zu und innen dunkel, sonst sieht man neben der Hand und über dem Fuß hindurch. Was in der Farbe
     der Jacke auf ihr liegt, etwa ein Kragen, bekommt einen Saum mit Stichen.
   - Tiere (`src/world/kit/tiere.js`, die Hunde in `figur.js`): wenige gestopfte Teile (`wulst`), aufgenähter Filz (`filz`) und
-    Knopfaugen (`auge`), in einer Form für jeden Abstand. Taube, Ente, Schwan, Koi und Frosch stecken im Netz ihres Ortsstücks
+    Knopfaugen (`auge`), Backen (`backe`) und Fäden (`faden`, `laecheln`), in einer Form für jeden Abstand. Taube, Ente, Schwan, Koi und Frosch stecken im Netz ihres Ortsstücks
     und in dessen Material, aus ihrer Entfernung zählt die Form. Reh, Rentier, Giraffe, Elefant und Eichhörnchen sind aus dem
     Stoff der Menschen. Das Reh tritt aus der Hecke am Waldrand; bis dahin sah man vom Wagen nur seinen Kopf.
+    Die Herden (`weidetiere.js`) haben vier Formen: Gesicht und runde Flächen nur ganz nah (bis 40 m, `userData.fein`), die
+    danach ist so sparsam wie vor dem 29.12.2026. Der Rand eines Flecks läuft quer durch die Felder (`wulst`, `fleck`), nie in Zacken.
 - Menschen bewegen sich immer (23.12.2026): Wer geht, dessen Fuß steht am Boden still. Wer steht, atmet, sieht sich um
   oder redet. Kleidung passt zur Temperatur, Schirme gehen nur bei Regen auf, nachts sind wenige und keine Kinder
   unterwegs. Niemand kommt dem Wagen in die Quere, und niemand verstellt einen Brunnen.

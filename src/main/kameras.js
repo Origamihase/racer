@@ -18,6 +18,8 @@ export const ONE = new THREE.Vector3(1, 1, 1);
 export const tmpV = new THREE.Vector3();
 export const tmpV2 = new THREE.Vector3();
 export const drone = { pos: new THREE.Vector3(0, 4, 10), look: new THREE.Vector3(0, 1, -10), init: false };
+/** So weit hinter der Mitte des Wagens und so hoch fliegt die Drohne (m). */
+export const DROHNE = { hinter: 9.2, y: 3.3 };
 
 // Fahrwerk (src/game/chassis.js): Wanken, Kopf, Neigung der Cockpitkamera, Verfolgerkamera – straff, ohne Schaukeln
 export const chassis = new Chassis();
@@ -221,7 +223,7 @@ export function placeDrone(dt, mode) {
     droneQuat.setFromAxisAngle(UP_AXIS, -p.yaw * CHASSIS.droneYaw);
     // (ohne den Hub der Karosserie: Die Drohne zuckt bei Fugen nicht mit)
     droneMatrix.compose(dronePos.set(carPos.x, 0, carPos.z), droneQuat, ONE);
-    pos = droneAim.pos.set(-p.vx * CHASSIS.lag, 3.3, 9.2).applyMatrix4(droneMatrix);
+    pos = droneAim.pos.set(-p.vx * CHASSIS.lag, DROHNE.y, DROHNE.hinter).applyMatrix4(droneMatrix);
     look = droneAim.look.set(0, 1.0, -14).applyMatrix4(droneMatrix);
     // in die Kurve schauen (um die Kamera gedreht) und mit der Straße etwas hoch oder runter
     look.sub(pos).applyAxisAngle(UP_AXIS, lookAhead.yaw * 0.6);

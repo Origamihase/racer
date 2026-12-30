@@ -75,8 +75,8 @@ function zurFlaeche(p, { p: [a, b, c] }) {
 }
 
 /**
- * Fehler einer Leine oder null. figur: stelle(), lod: Form, krumm: verbiegt die Leine (Gegenprobe). Die ersten 8 cm steckt
- * sie in der Hand, die letzten 3 cm liegt sie am Halsband.
+ * Fehler einer Leine oder null. figur: stelle(), lod: Form, krumm: verbiegt die Leine (Gegenprobe). Die ersten 10,5 cm steckt
+ * sie in der Hand (ein dicker Fäustling, bis 29.12.2026 waren es 8 cm), die letzten 3 cm liegt sie am Halsband.
  */
 function pruefe(figur, lod, krumm = (p) => p) {
   const tris = flaechenVon(figur, lod);
@@ -104,7 +104,7 @@ function pruefe(figur, lod, krumm = (p) => p) {
   const [imHund, imMenschen] = [koerper(hund, punkte), koerper(mensch, punkte)];
   for (const p of punkte) {
     if (weg(p, kragen) > 0.03 && imHund(p)) return `geht ${(weg(p, kragen) * 100).toFixed(0)} cm vor dem Halsband durch den Hund (${p.map((v) => v.toFixed(2)).join(', ')})`;
-    if (weg(p, hand) > 0.08 && imMenschen(p)) return `geht ${(weg(p, hand) * 100).toFixed(0)} cm von der Hand durch den Menschen (${p.map((v) => v.toFixed(2)).join(', ')})`;
+    if (weg(p, hand) > 0.105 && imMenschen(p)) return `geht ${(weg(p, hand) * 100).toFixed(0)} cm von der Hand durch den Menschen (${p.map((v) => v.toFixed(2)).join(', ')})`;
   }
   return null;
 }

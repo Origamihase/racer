@@ -221,9 +221,10 @@ function bauen(core, haus, look, fig, katzen) {
   };
   ruhe();
 
-  /** Was jede Katze immer tut: atmen, blinzeln, mit dem Schwanz zucken; ziel: wohin sie schaut (im Rahmen des Cafés). */
+  /** Was jede Katze immer tut: atmen, blinzeln, mit dem Schwanz zucken; ziel: wohin sie schaut (im Rahmen des Cafés), sofort: nach einem Schnitt. */
   const V = new THREE.Vector3();
-  const lebt = (name, t, ziel, o = {}) => {
+  const blick = Object.fromEntries(KATZEN.map((n) => [n, { q: 0, h: 0.05, t: -1 }]));
+  const lebt = (name, t, ziel, o = {}, sofort = false) => {
     const k = katzen[name];
     const i = KATZEN.indexOf(name);
     const blinzelt = smoothstep(0.965, 0.985, Math.sin(t * 0.9 + i * 2.1)) * (1 - smoothstep(0.996, 0.9999, Math.sin(t * 0.9 + i * 2.1)));
@@ -233,8 +234,17 @@ function bauen(core, haus, look, fig, katzen) {
       const weit = Math.hypot(V.x, V.z);
       let quer = Math.atan2(V.x, V.z) - k.root.rotation.y;
       quer = Math.atan2(Math.sin(quer), Math.cos(quer));
-      schau = [quer, Math.atan2(V.y - KATZENAUGEN[k.wie], Math.max(0.15, weit))];
+      // (was hinter ihr ist, sieht sie nicht: Sonst springt der Kopf von der einen Schulter zur anderen)
+      schau = [clamp(quer, -1.4, 1.4) * (1 - smoothstep(2.2, 2.9, Math.abs(quer))), Math.atan2(V.y - KATZENAUGEN[k.wie], Math.max(0.15, weit))];
     }
+    // Der Kopf dreht sich dorthin, er springt nicht
+    const b = blick[name];
+    const dt = t - b.t;
+    const flink = sofort || dt < 0 || dt > 0.5 ? 1 : 1 - Math.exp(-dt * 9);
+    b.q += (schau[0] - b.q) * flink;
+    b.h += (schau[1] - b.h) * flink;
+    b.t = t;
+    schau = [b.q, b.h];
     k.stelle({ schau, zu: blinzelt, schwanz: Math.sin(t * 1.3 + i * 1.9) * smoothstep(0.1, 0.9, Math.sin(t * 0.37 + i)), atmet: Math.sin(t * 2.4 + i), ...o });
   };
   const update = (t, u, nah = false) => {

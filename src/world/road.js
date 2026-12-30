@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { W, CURVE_GLSL, curveUniforms, sunUniforms } from '../curve.js';
 import { ROAD, roadTexture, grassTexture, guardrailTexture } from '../textures.js';
+import { nurImBlick } from './blickfeld.js';
 
 export const MEDIAN_X = -9.0; // Mitte der Mittelleitplanke
 export const ONCOMING = (x) => 2 * MEDIAN_X - x; // spiegelt eine x-Position auf die Gegenfahrbahn
@@ -367,7 +368,6 @@ export class Road {
     ], rows);
     this.road = new THREE.Mesh(roadGeo, this.roadMat);
     this.road.receiveShadow = true;
-    this.road.frustumCulled = false;
     this.group.add(this.road);
 
     // --- Gras-Bankette und Felder ---------------------------------------
@@ -385,7 +385,6 @@ export class Road {
     Object.assign(this.grassMat, opts.vergeLayer);
     this.verge = new THREE.Mesh(verge, this.grassMat);
     this.verge.receiveShadow = true;
-    this.verge.frustumCulled = false;
     this.group.add(this.verge);
 
     // --- Schutzplanken --------------------------------------------------
@@ -407,7 +406,6 @@ export class Road {
     this.rails = new THREE.Mesh(stripGeometry(rails, rows), this.railMat);
     this.rails.castShadow = false;
     this.rails.receiveShadow = true;
-    this.rails.frustumCulled = false;
     this.group.add(this.rails);
 
     // Pfosten (alle 2 m) – periodische Instanzen, verschoben um s mod 2
@@ -426,7 +424,6 @@ export class Road {
         this.posts.setMatrixAt(k++, m4);
       }
     }
-    this.posts.frustumCulled = false;
     // Kein Schatten, wie bei der Planke: Sonst huschte neben der Straße alle 2 m ein einzelner dunkler Strich vorbei,
     // bei Tempo 100 vierzehn je Sekunde (Testfahrt 23.12.2026: „jede Menge flimmernder Schatten“). Gilt für alle
     // Planken: xxl/roadkit.js, xxl/junction.js, xxl/anschluss.js.
@@ -460,7 +457,6 @@ export class Road {
       rMesh.setMatrixAt(i, m4);
     }
     for (const mm of [dMesh, bMesh, rMesh]) {
-      mm.frustumCulled = false;
       delin.add(mm);
     }
     this.delin = delin;
@@ -522,10 +518,12 @@ export class Road {
       { a: [ROAD.laneCenter(0) - 1.8, 0.025], b: [ROAD.laneCenter(0) + 1.8, 0.025], uv: (x) => [(x - (ROAD.laneCenter(0) - 1.8)) / 3.6, 0] },
     ]);
     this.lane = new THREE.Mesh(laneGeo, laneMat);
-    this.lane.frustumCulled = false;
     this.lane.renderOrder = 1;
     this.lane.visible = false;
     this.group.add(this.lane);
+
+    // Nur, wo eine Kamera das Stück zwischen Anfang und Ende der Fahrbahn sehen kann (den Rest verwirft der Shader)
+    for (const mesh of [this.road, this.verge, this.rails, this.posts, dMesh, bMesh, rMesh, this.lane]) nurImBlick(mesh, this.zoneU.uXxlClip.value);
   }
 
   /**

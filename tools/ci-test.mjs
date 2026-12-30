@@ -69,7 +69,7 @@ const BAU = [...GRUPPEN, 'facecam'];
 const RUNDEN = ['aktuell', 'basis'];
 const SZENEN = ['buehnen', 'besuche1', 'besuche2'];
 const BEREIT = 'github.event.pull_request.draft != true';
-const GEMEINSAM = "github.event_name == 'pull_request' && " + BEREIT + " && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-'))";
+const GEMEINSAM = "github.event_name == 'pull_request' && " + BEREIT + " && (startsWith(github.head_ref, 'codex/lauf-') || startsWith(github.head_ref, 'claude/lauf-') || startsWith(github.event.pull_request.title, 'Lauf '))";
 const NACH_VORAB = {
   pruefen: '${{ !cancelled() && ' + BEREIT + ' }}',
   ...Object.fromEntries([...PROBEN, 'safari', ...BAU, ...SZENEN, 'aktuell'].map((name) => [name, '${{ !cancelled() && (' + VOLL + ') && ' + BEREIT + ' }}'])),

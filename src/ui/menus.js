@@ -696,7 +696,7 @@ export class Menus {
       else if (this.current === 'pause' && this.rueckfrage) this.frage(null);
       else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
-    } else if (e.code === 'Enter' || e.code === 'Space') {
+    } else if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') {
       if (document.activeElement && btns.includes(document.activeElement)) {
         // einen Link (Feedback, Wiki) öffnet der Browser nur mit Enter selbst – mit der Leertaste wie einen Knopf
         if (e.code === 'Space' && document.activeElement.tagName === 'A') {

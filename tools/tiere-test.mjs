@@ -1,4 +1,5 @@
-// Tiere aus Plüsch (kit/tiere.js): Taube, Ente, Schwan, Koi, Frosch, Reh, Rentier, Giraffe, Elefant und Eichhörnchen
+// Tiere aus Plüsch (kit/tiere.js): Taube, Ente, Schwan, Koi, Frosch, Reh, Rentier, Giraffe, Elefant, Eichhörnchen und die
+// Katze im Blumenkübel (Augsburg)
 // node tools/tiere-test.mjs
 //
 // Michael 23.12.2026: „Menschliche und tierische NPCs sollen mehr nach Plüsch aussehen.“ Geprüft:
@@ -7,7 +8,9 @@
 //     schwimmt, taucht ein);
 //  3. niemand ist durchsichtig: Rundum, aus Augenhöhe, aus dem Wagen und aus der Drohne sieht man in keine offene Stelle, und
 //     jede Normale zeigt nach außen;
-//  4. zwei Knopfaugen mit Lichtpunkt liegen frei auf dem Kopf und schauen nach vorn;
+//  4. zwei Knopfaugen mit Lichtpunkt liegen frei auf dem Kopf und schauen nach vorn. Seit dem 29.12.2026 („Bei den Figuren soll der
+//     knuffige Plüschstil optimiert werden.“, gemeint: „Eher Passanten und andere Tiere“) sind sie groß, haben gegenüber einen
+//     zweiten, kleinen Lichtpunkt, und jedes Tier außer dem Koi hat rosige Backen;
 //  5. der Stoff (pluesch.js): Glattes hat keinen Flor, an jedem großen Tier läuft eine Naht, und ihre Stiche sind überall gleich
 //     lang (an großen Tieren liefen sie erst dicht an dicht);
 //  6. im Spiel: Die Kleinen gehören zu ihrem Ortsstück und bekommen nie Blätter, die Großen stehen als ein Netz aus Plüsch auf dem
@@ -40,20 +43,22 @@ const norm = (v) => v.map((q) => q / (Math.hypot(...v) || 1));
 
 /**
  * Je Tier: höchstens so viele Dreiecke, Höhe, Länge (m), Füße am Boden (0: schwimmt); gross: ein eigenes Netz aus dem Stoff der
- * Menschen, die anderen stecken im Netz ihres Ortsstücks.
+ * Menschen, die anderen stecken im Netz ihres Ortsstücks. auge: Durchmesser der Knopfaugen (m), kleiner dürfen sie nicht wieder
+ * werden. topf: sitzt in der Erde eines Kübels, die Pfoten auf seinem Rand, der Schwanz auf einer Seite.
  */
 const SOLL = {
-  taube: { d: 380, hoch: 0.25, lang: 0.32, fuss: 2 },
-  taubePickt: { d: 380, hoch: 0.2, lang: 0.31, fuss: 2 },
-  ente: { d: 430, hoch: 0.41, lang: 0.59, fuss: 0 },
-  schwan: { d: 450, hoch: 0.69, lang: 0.92, fuss: 0 },
-  koi: { d: 130, hoch: 0.07, lang: 0.73, fuss: 0 },
-  frosch: { d: 350, hoch: 0.19, lang: 0.28, fuss: 4 },
-  reh: { d: 1050, hoch: 1.98, lang: 1.77, fuss: 4, gross: true },
-  rentier: { d: 1250, hoch: 2.98, lang: 2.7, fuss: 4, gross: true },
-  giraffe: { d: 1550, hoch: 8.24, lang: 4.61, fuss: 4, gross: true },
-  elefant: { d: 1850, hoch: 3.77, lang: 6.13, fuss: 4, gross: true },
-  eichhorn: { d: 1600, hoch: 1.33, lang: 1.2, fuss: 2, gross: true },
+  taube: { d: 600, hoch: 0.25, lang: 0.32, fuss: 2, auge: 0.03 },
+  taubePickt: { d: 600, hoch: 0.2, lang: 0.31, fuss: 2, auge: 0.03 },
+  ente: { d: 900, hoch: 0.41, lang: 0.59, fuss: 0, auge: 0.05 },
+  schwan: { d: 1150, hoch: 0.69, lang: 0.92, fuss: 0, auge: 0.037 },
+  koi: { d: 320, hoch: 0.07, lang: 0.73, fuss: 0, auge: 0.05 },
+  frosch: { d: 1050, hoch: 0.19, lang: 0.28, fuss: 4, auge: 0.055 },
+  reh: { d: 2200, hoch: 1.98, lang: 1.77, fuss: 4, auge: 0.13, gross: true },
+  rentier: { d: 2500, hoch: 2.98, lang: 2.7, fuss: 4, auge: 0.165, gross: true },
+  giraffe: { d: 2450, hoch: 8.24, lang: 4.61, fuss: 4, auge: 0.24, gross: true },
+  elefant: { d: 2150, hoch: 3.77, lang: 6.13, fuss: 4, auge: 0.36, gross: true },
+  eichhorn: { d: 1850, hoch: 1.33, lang: 1.2, fuss: 2, auge: 0.11, gross: true },
+  topfkatze: { d: 2700, hoch: 0.61, lang: 0.73, fuss: 0, auge: 0.095, topf: true },
 };
 const ecke = (t, e, a = t.p) => [a[e * 3], a[e * 3 + 1], a[e * 3 + 2]];
 const dreiecke = (t) => Array.from({ length: t.i.length / 3 }, (_, q) => {
@@ -67,7 +72,7 @@ let offen = 0;
 for (const name of TIERE) {
   const t = stofftier(name);
   const D = dreiecke(t);
-  const { d, hoch, lang, fuss, gross } = SOLL[name];
+  const { d, hoch, lang, fuss, gross, topf, auge } = SOLL[name];
 
   // --- 1. Was es kostet -----------------------------------------------------------------------------------------------
   ok(D.length <= d && t.n < D.length * 1.35, `${name}: ${D.length} Dreiecke (höchstens ${d}), ${t.n} Ecken`);
@@ -79,7 +84,7 @@ for (const name of TIERE) {
   });
   ok(Math.abs(box[1][1] - hoch) < 0.03 * hoch + 0.005, `${name}: ${f2(box[1][1])} m hoch statt ${hoch}`);
   ok(Math.abs(box[2][1] - box[2][0] - lang) < 0.03 * lang + 0.005, `${name}: ${f2(box[2][1] - box[2][0])} m lang statt ${lang}`);
-  ok(Math.abs(box[0][0] + box[0][1]) < 0.02 * (box[0][1] - box[0][0]), `${name}: links ${f2(-box[0][0])} m breit, rechts ${f2(box[0][1])}`);
+  ok(topf || Math.abs(box[0][0] + box[0][1]) < 0.02 * (box[0][1] - box[0][0]), `${name}: links ${f2(-box[0][0])} m breit, rechts ${f2(box[0][1])}`);
   if (fuss) {
     ok(Math.abs(box[1][0]) < 0.004 * Math.max(1, hoch), `${name}: steht auf ${box[1][0].toFixed(3)} m`);
     // Füße: was in der untersten Schicht liegt, nach links und rechts, vorn und hinten getrennt
@@ -87,7 +92,8 @@ for (const name of TIERE) {
     const mitte = tief.reduce((a, p) => a + p[2], 0) / tief.length;
     const wo = new Set(tief.map((p) => (p[0] < 0 ? 'l' : 'r') + (fuss === 4 ? (p[2] < mitte ? 'h' : 'v') : '')));
     ok(wo.size === fuss, `${name}: ${wo.size} von ${fuss} Füßen am Boden`);
-  } else ok(box[1][0] < -0.02, `${name}: schwimmt auf dem Wasser statt darin (${f2(box[1][0])} m)`);
+  } else if (topf) ok(box[1][0] > -0.04 && box[1][0] <= 0, `${name}: Die Pfoten hängen auf ${f2(box[1][0])} m, die Erde liegt auf 0`);
+  else ok(box[1][0] < -0.02, `${name}: schwimmt auf dem Wasser statt darin (${f2(box[1][0])} m)`);
 
   // --- 3. Niemand ist durchsichtig ------------------------------------------------------------------------------------
   const weit = Math.max(hoch, lang);
@@ -116,15 +122,28 @@ for (const name of TIERE) {
     return best;
   };
   for (const seite of [-1, 1]) {
-    const punkt = D.filter((q) => q.fach === FACH.glanz && q.p[0][0] * seite > 0);
+    // (das große Licht: die erste Scheibe, danach kommt ihr kleiner Widerschein)
+    const alle = D.filter((q) => q.fach === FACH.glanz && q.p[0][0] * seite > 0);
+    const punkt = alle.filter((q) => q.e === alle[0].e);
+    ok(alle.length > punkt.length, `${name}: im ${seite < 0 ? 'linken' : 'rechten'} Auge fehlt der kleine Widerschein`);
     ok(punkt.length >= 3, `${name}: kein Lichtpunkt im ${seite < 0 ? 'linken' : 'rechten'} Auge`);
     if (!punkt.length) continue;
+    // (der Knopf: die Ecken des Auges gleich vor denen seines Lichts)
+    const knopf = [];
+    for (let e = punkt[0].e - 1; e >= 0; e--) {
+      if (t.f[e] === FACH.auge) knopf.push(ecke(t, e));
+      else if (knopf.length) break;
+    }
+    const breit = Math.max(...knopf.slice(0, 29).flatMap((a) => knopf.slice(0, 29).map((b) => Math.hypot(...sub(a, b)))));
+    ok(breit >= auge, `${name}: Knopfauge nur ${(100 * breit).toFixed(1)} cm groß statt ${100 * auge}`);
     const m = [0, 1, 2].map((k) => punkt.reduce((a, q) => a + q.p[0][k] + q.p[1][k] + q.p[2][k], 0) / (3 * punkt.length));
     const n = norm([0, 1, 2].map((k) => punkt.reduce((a, q) => a + q.n[k], 0)));
     const [weg, was] = erst(m.map((v, k) => v + n[k] * weit), n.map((v) => -v));
     ok(was === FACH.glanz && Math.abs(weg - weit) < 0.01 * weit, `${name}: Im ${seite < 0 ? 'linken' : 'rechten'} Auge liegt etwas vor dem Lichtpunkt`);
     ok(n[2] > 0.1 && (n[1] > 0 || name === 'taubePickt'), `${name}: Das ${seite < 0 ? 'linke' : 'rechte'} Auge schaut nach ${n.map(f2).join(' / ')}`);
   }
+
+  ok(name === 'koi' || D.filter((q) => q.fach === FACH.haut).length >= 12, `${name}: keine rosigen Backen`);
 
   // --- 5. Der Stoff ---------------------------------------------------------------------------------------------------
   const ort = (e) => [0, 1, 2].map((a) => (t.stoff[e * 4 + a] / 32767) * WEITE);

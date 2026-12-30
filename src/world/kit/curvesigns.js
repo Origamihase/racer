@@ -12,6 +12,7 @@ import { ROAD } from '../../textures.js';
 import { MEDIAN_X } from '../road.js';
 import { SIGN_R, ADVISE_R } from '../../game/course.js';
 import { TEMPO_ARTEN, tempoArt, tempoZahl } from '../tempo-land.js';
+import { nurImBlick } from '../blickfeld.js';
 import { PAL } from './palette.js';
 
 const CREAM = '#fdfbf5';
@@ -389,7 +390,7 @@ export class CurveSigns {
       const mesh = new THREE.InstancedMesh(geo, mat, cap);
       mesh.count = 0;
       mesh.visible = false;
-      mesh.frustumCulled = false; // die Instanzen liegen kilometerweit auseinander und werden verbogen
+      nurImBlick(mesh); // die Instanzen liegen kilometerweit auseinander und werden verbogen
       mesh.castShadow = shadow;
       mesh.receiveShadow = true;
       this.group.add(mesh);

@@ -1,12 +1,12 @@
 // Stadt-Baukasten, Teil Menschen: die Maße eines Körpers (masse) und die Röhre (tube) mit geteilten Ecken und ovalem
-// Querschnitt. Proportion Kopf zu Körpergröße 1 : 4 (23.12.2026, Michael: „mehr nach Plüsch“; davor 1 : 4,5, bei Gate 4 am
-// 13.12.2026 natürlicher als die alte Plüschfigur mit 1 : 3,2: So passen sie weiter zu Wagen und Türen); die Statur macht
-// schmal oder kräftig, Kinder sind kleiner und haben einen verhältnismäßig größeren Kopf. Den Körper dazu baut figur.js,
+// Querschnitt. Proportion Kopf zu Körpergröße 1 : 3,5 (29.12.2026, Michael: „Bei den Figuren soll der knuffige Plüschstil optimiert
+// werden.“, „Eher Passanten und andere Tiere“; seit dem 23.12. 1 : 4, davor 1 : 4,5). So groß wie bisher sind sie geblieben, damit
+// sie zu Wagen und Türen passen: Nur der Kopf ist größer, die Beine sind kürzer und dicker. Die Statur macht schmal oder kräftig, Kinder sind kleiner und haben einen verhältnismäßig größeren Kopf. Den Körper dazu baut figur.js,
 // seine Haltungen stehen in haltung.js.
 const TAU = Math.PI * 2;
 
 /** Kopf zu Körpergröße und Größe eines Erwachsenen (m). */
-export const FORM = { kopf: 4.0, H: 1.68 };
+export const FORM = { kopf: 3.5, H: 1.68 };
 
 // --- kleine Vektorhelfer ---------------------------------------------------------------------------------------
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -130,7 +130,7 @@ export function masse(s = 1, st = 1) {
   const F = FORM;
   const kind = s < 0.9;
   // Kinder: Kopf verhältnismäßig größer (eine halbe Stufe näher am Kindchenschema)
-  const k = kind ? F.kopf - 0.6 : F.kopf;
+  const k = kind ? F.kopf - 0.5 : F.kopf;
   const H = F.H * s;
   const t = (k - 3.2) / 1.3; // 0 = Plüsch 1 : 3,2, 1 = natürlich 1 : 4,5
   const lerp = (a, b) => a + (b - a) * t;
@@ -138,8 +138,8 @@ export function masse(s = 1, st = 1) {
   const hr = Dh / 2 / 0.98;
   const hals = H * -0.012; // der Kopf sitzt auf dem Kragen, ohne Hals (Plüsch)
   const yN = H - Dh - hals; // Halsansatz (oberer Rand des Rumpfs)
-  const hipY = H * lerp(0.354, 0.445);
-  const yS = yN - H * lerp(0.03, 0.045); // Schultergelenk
+  const hipY = H * lerp(0.332, 0.44);
+  const yS = yN - H * lerp(0.044, 0.05); // Schultergelenk
   const w = st * (H / 1.6); // Breiten wachsen mit der Größe, die Statur macht schmal oder kräftig
   const ws = (a, b) => lerp(a, b) * w;
   const ANK = 0.064 * s;
@@ -148,16 +148,16 @@ export function masse(s = 1, st = 1) {
     s, st, H, k, t, Dh, hr, hals, yN, hipY, yS, ANK,
     hipX: ws(0.1, 0.088),
     schulter: ws(0.19, 0.172), // halbe Schulterbreite (Gelenk)
-    arm: (yS - hipY) * lerp(0.95, 1.22), // Schulter bis Mitte der Hand
+    arm: (yS - hipY) * lerp(1.04, 1.22), // Schulter bis Mitte der Hand
     bein, // Hüfte bis Knöchel, gestreckt
-    oberschenkel: ws(0.085, 0.092),
-    knie: ws(0.08, 0.068),
-    knoechel: ws(0.072, 0.052),
-    oberarm: ws(0.066, 0.06),
-    ellbogen: ws(0.062, 0.05),
-    handgelenk: ws(0.06, 0.043),
-    hand: ws(0.078, 0.062),
-    schuh: ws(0.09, 0.075),
+    oberschenkel: ws(0.096, 0.098),
+    knie: ws(0.09, 0.074),
+    knoechel: ws(0.08, 0.058),
+    oberarm: ws(0.074, 0.066),
+    ellbogen: ws(0.07, 0.056),
+    handgelenk: ws(0.066, 0.048),
+    hand: ws(0.084, 0.068),
+    schuh: ws(0.104, 0.082),
     schritt: bein / 0.496, // Schrittlänge im Verhältnis zur heutigen Figur (Bein 0,496 m)
   };
 }

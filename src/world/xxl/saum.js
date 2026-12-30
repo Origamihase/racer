@@ -21,7 +21,8 @@ import { SEG } from '../scenery.js';
 import { WIND_TAKT_Z } from '../wind.js';
 import { RowCull, cullByRows } from '../rowcull.js';
 import { VERGE } from './querschnitt.js';
-import { JAHRESFORMEN, grundform } from './pflanzen.js';
+import { buschblueht } from '../jahreszeit.js';
+import { JAHRESFORMEN, buschBluete, grundform } from './pflanzen.js';
 import { PROP, STRIDE } from './forest.js';
 import { Bodenfarbe } from './bodenfarbe.js';
 import { wiesenflor } from './wiesenflor.js';
@@ -206,7 +207,6 @@ class Satz {
     let cap = t ? 128 : 1024;
     while (cap < n) cap *= 2;
     const m = (this.netze[t] = ohneWurf(() => cullByRows(new THREE.InstancedMesh(geo, mat, cap), this.cull)));
-    m.frustumCulled = false;
     m.receiveShadow = true;
     m.name = t ? `XXL-Blumen ${SORTEN[t]}` : 'XXL-Gras';
     this.group.add(m);
@@ -242,6 +242,8 @@ export class Saum {
     this.reihe = reihe;
     this.stand = this.world.abgleiche;
     this.offen = false;
+    const ort = Bodenfarbe.ort(this.world.trip.cur.sections, s);
+    buschBluete(buschblueht(this.world.towns?.kalender, ort.key, ort.h));
     // Die Lagen zählen ab einem Punkt in der Nähe (höchstens 1,4 km weit: als float32 auf 0,1 mm genau). Er springt um
     // ganze Takte des Winds, damit dabei kein Halm zuckt (wind.js)
     this.ref = Math.round(s / WIND_TAKT_Z) * WIND_TAKT_Z;

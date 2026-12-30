@@ -21,7 +21,7 @@ export const MARKT = { zeit: '' };
  */
 export const BUCHT = { ab: 10.6, lang: 19.4, rein: 2.6, raus: 6.5, tief: 2.45, x: 12 };
 /** Hier mündet rechts gleich hinter dem Platz eine Querstraße: Die Lücke fängt entsprechend früher an (ab). */
-export const BUCHT_FRUEHER = { Hagen: 7.6, Siegen: 7.3 };
+export const BUCHT_FRUEHER = { Hagen: 7.6, Luxemburg: 8.4, Montpellier: 8.4, Siegen: 7.3 };
 
 /** Kante des Bordsteins in der Bucht (x), dort beginnt der Gehweg. */
 export const BUCHT_RAND = STREET.curbR + BUCHT.tief;

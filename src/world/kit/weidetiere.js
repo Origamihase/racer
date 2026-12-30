@@ -6,28 +6,46 @@
 // Eine Herde (HERDEN) ist eine kleine Gruppe, etwa drei Kühe: Eine steht, eine frisst, eine liegt, jede mit eigenen Flecken.
 // Sie steht als eine Instanz da, so kosten zwölf Kühe vier Instanzen eines Netzes. Dieselbe Tiere gibt es in drei Formen wie die
 // Bäume (shapes.js formen): ganz genäht, ab 120 m aus wenigen Flächen, ab 300 m nur noch der Umriss.
+//
+// Seit dem 29.12.2026 sind sie knuffiger (der Besitzer: „Bei den Figuren soll der knuffige Plüschstil optimiert werden.“, gemeint
+// waren „Eher Passanten und andere Tiere“), nach dem Muster der Katzen im Katzencafé: großer runder Kopf, große tief sitzende
+// Knopfaugen mit zwei Lichtern, rosige Backen, ein gesticktes Lächeln, runde Ohren, kurze dicke Beine. Damit das nicht mehr
+// kostet, gibt es dafür eine vierte Form ganz nah (bis 40 m, wie bei den Laubbäumen: shapes.js formen, userData.fein; im Code
+// N.fein): Nur sie hat die runden Flächen und das Gesicht, die Form danach ist so sparsam wie vorher.
 import { amStueck, mulberry32, ohneWurf } from '../../util.js';
 import { FACH } from './figur.js';
 import { PAL } from './palette.js';
 import { formen } from './shapes.js';
-import { auf, auge, blatt, filz, naehe, norm, plus, rundum, tierGeometrie, wulst } from './tiere.js';
+import { auf, auge, backe, blatt, filz, laecheln, naehe, norm, plus, rundblatt, rundum, tierGeometrie, weich, wulst } from './tiere.js';
 
 const F = FACH;
 const TAU = Math.PI * 2;
 const D = Math.PI / 180;
 
 /** Ecken rundum je Form; mit weniger Ecken wird ein Leib schmaler, deshalb ist er dann um so viel dicker (DICK). */
+const FEIN = rundum(0, 20, 40, 60, 80, 100, 120, 140, 160, 180);
+const FEIN_KLEIN = rundum(0, 24, 48, 72, 96, 120, 150, 180); // Schafe und Ziegen, im Bild halb so groß wie eine Kuh
 const RUND = [rundum(0, 30, 60, 90, 120, 150, 180), rundum(0, 60, 120, 180), rundum(45, 135)];
-const KOPF = [rundum(0, 28, 72, 122, 180), rundum(0, 72, 144), rundum(45, 135)];
+const RUND_KLEIN = rundum(0, 40, 80, 120, 150, 180);
+const KOPF = [rundum(0, 32, 76, 124, 180), rundum(0, 72, 144), rundum(45, 135)];
 const BEIN = [rundum(0, 72, 144), rundum(45, 135), rundum(0, 120)];
+const BEIN_FEIN = rundum(0, 45, 90, 135, 180);
 const DICK = [1, 1.07, 1.18];
 const BAUCH = 120 * D;
-/** Aus n Reihen je Form: alle, jede zweite, drei. */
+/** Aus n Reihen je Form: alle (ganz nah dazwischen je eine, siehe leib), jede zweite, drei. */
 const REIHEN = [(n) => Array.from({ length: n }, (_, i) => i), (n) => [0.6, ...Array.from({ length: Math.ceil(n / 2) - 1 }, (_, i) => 2 * i + 2), n - 1], (n) => [0.8, (n - 1) * 0.55, n - 1]];
 /** Zwischenwert der Reihen R an der Stelle o (auch zwischen zwei Reihen). */
 const an = (R, o) => {
   const i = Math.min(R.length - 2, Math.floor(o));
   return R[i].map((v, k) => v + (R[i + 1][k] - v) * (o - i));
+};
+/** … rund zwischen den Reihen, für die Form ganz nah: Ein Stofftier hat keine Knicke. */
+const rundAn = (R, o) => {
+  const i = Math.min(R.length - 2, Math.floor(o));
+  const t = o - i;
+  if (!t) return R[i];
+  const [a, b, c, d] = [R[Math.max(0, i - 1)], R[i], R[i + 1], R[Math.min(R.length - 1, i + 2)]];
+  return b.map((v, k) => v + (t / 2) * (c[k] - a[k] + t * (2 * a[k] - 5 * v + 4 * c[k] - d[k] + t * (3 * (v - c[k]) + d[k] - a[k]))));
 };
 /** Winkel der Feldmitte j, links negativ, 0 ist der Rücken (rad). */
 const seite = (winkel, j) => {
@@ -54,49 +72,65 @@ function setze(N, von, ort, nick, dreh, s = 1) {
  * ecken() dieselben zwei Zahlen für die vier Ecken des Felds reihum (für Flecken, siehe gescheckt).
  */
 function leib(N, stufe, R, winkel, fach, o = {}) {
-  const W = REIHEN[stufe](R.length);
+  const teile = N.fein ? 2 : 1;
+  const fleck = N.fein && o.fleck;
+  const W = N.fein ? Array.from({ length: (R.length - 1) * teile + 1 }, (_, i) => i / teile) : REIHEN[stufe](R.length);
   const k = DICK[stufe];
-  const reihen = W.map((w) => an(R, w)).map(([x, y, z, b, h]) => [x, y, z, b * k, h * k]);
+  const reihen = W.map((w) => (N.fein ? rundAn : an)(R, w)).map(([x, y, z, b, h]) => [x, y, z, b * k, h * k]);
   const naht = stufe === 0 && o.naht;
   const m = winkel.length;
-  const wackel = stufe ? undefined : o.wackel;
+  const merk = new Map(); // (jede Ecke wird vielfach gefragt, vom Netz und von der Farbe jedes Felds)
+  const wackel = stufe || fleck || !o.wackel ? undefined : (i, j) => {
+    const nr = i * m + j;
+    if (!merk.has(nr)) merk.set(nr, o.wackel(W[i], j, teile));
+    return merk.get(nr);
+  };
   const ecke = (i, j) => {
     const [da, l] = wackel ? wackel(i, j % m) : [0, 0];
     return [W[i] + l / JE_REIHE, winkel[j % m] + (j >= m ? TAU : 0) + da];
   };
   return wulst(N, reihen, winkel, (i, w, j) => fach((W[i] + W[i + 1]) / 2, seite(winkel, j), () => [ecke(i, j), ecke(i, j + 1), ecke(i + 1, j + 1), ecke(i + 1, j)]), {
-    anfang: o.anfang, ende: o.ende, wackel, ...(naht ? { laengs: BAUCH, ab: 1 } : {}),
+    anfang: o.anfang, ende: o.ende, wackel, ...(naht ? { laengs: BAUCH, ab: teile } : {}),
+    ...(fleck ? { fleck: { wert: (i, j) => fleck.wert(W[i], winkel[j]), farben: fleck.farben } } : {}),
   });
 }
 
 /**
  * Ein Weidetier in der Form stufe (0 ganz nah). A beschreibt die Art: rumpf und hals (Reihen je Haltung), schaedel (Reihen des
  * Kopfs, sein Ansatz im Ursprung), kopf (wo er je Haltung sitzt), bein (Reihen von oben nach unten), beine (wo sie ansetzen),
+ * mund (Mitte, um die er läuft, und wie tief), klein: im Bild so klein, dass weniger Ecken genügen, kurz: so viel kürzer sind die Beine als in echt (29.12.2026, „knuffiger Plüschstil“).
  * dazu(N, stufe, haltung, f) näht an, was nur diese Art hat, amKopf dasselbe am Kopf, bevor er seinen Platz bekommt. f sagt je
  * Körperteil die Farbe: f.rumpf(o, a), f.kopf(o, a), f.bein(o, vorn, sx).
  */
 function vierbeiner(N, stufe, A, haltung, f, { dreh = 0, schritt = 0 } = {}) {
+  const fein = N.fein && (A.klein ? FEIN_KLEIN : FEIN);
   // Kopf
-  leib(N, stufe, A.schaedel.map((r) => [0, ...r]), KOPF[stufe], f.kopf, { anfang: 0.03, ende: A.schnauze });
+  leib(N, stufe, A.schaedel.map((r) => [0, ...r]), fein || KOPF[stufe], f.kopf, { anfang: 0.03, ende: A.schnauze });
   const mitte = [0, A.auge[1], A.auge[2]];
   for (const sx of [-1, 1]) {
     const { ort, steht, schaut, breit, lang } = A.ohr;
     const o = [sx * ort[0], ort[1], ort[2]];
     const s = norm([sx * steht[0], steht[1], steht[2]]);
     const v = norm([sx * schaut[0], schaut[1], schaut[2]]);
-    if (stufe === 0) {
-      auge(N, mitte, [sx, 0.16, A.auge[3]], A.auge[0], { n: 8 });
-      filz(N, o, v, s, blatt(breit, lang), 0.02, f.ohr, { hinten: f.ohr });
-      filz(N, plus(plus(o, s, 0.12 * lang), v, 0.014), v, s, [[0, 0], [0.3 * breit, 0.3 * lang], [0, 0.72 * lang], [-0.3 * breit, 0.3 * lang]], 0.01, F.haut);
+    if (stufe === 0 && !N.fein) {
+      auge(N, mitte, [sx, 0.06, A.auge[3]], A.auge[0], { n: 6 });
+      filz(N, o, v, s, [[0, 0], [0.48 * breit, 0.36 * lang], [0.3 * breit, 0.84 * lang], [-0.3 * breit, 0.84 * lang], [-0.48 * breit, 0.36 * lang]], 0.024, f.ohr, { hinten: f.ohr });
+      if (!A.klein) filz(N, plus(plus(o, s, 0.13 * lang), v, 0.016), v, s, [[0, 0], [0.3 * breit, 0.3 * lang], [0, 0.72 * lang], [-0.3 * breit, 0.3 * lang]], 0.012, F.haut);
+    } else if (stufe === 0) {
+      auge(N, mitte, [sx, 0.06, A.auge[3]], A.auge[0], { n: 12 });
+      backe(N, mitte, [sx * 1.15, -0.5, A.auge[3] * 0.92], [A.auge[0] * 0.72, A.auge[0] * 0.54], 8);
+      filz(N, o, v, s, rundblatt(breit, lang), 0.024, f.ohr, { hinten: f.ohr });
+      filz(N, plus(plus(o, s, 0.13 * lang), v, 0.016), v, s, blatt(0.62 * breit, 0.72 * lang), 0.012, F.haut);
     } else if (stufe === 1) filz(N, o, v, s, [[-0.4 * breit, 0.3 * lang], [0, lang], [0.4 * breit, 0.3 * lang], [0, -0.1 * lang]], 0, f.ohr, { hinten: f.ohr });
   }
+  if (N.fein) laecheln(N, A.mund.slice(0, 3), 0.62, A.mund[3], 0.26, A.auge[0] * 0.12, 4);
   A.amKopf?.(N, stufe, haltung, f);
   setze(N, 0, [0, ...A.kopf[haltung].slice(0, 2)], A.kopf[haltung][2], dreh);
   // Rumpf und Hals sind ein Stück, der Bauch ist angenäht
-  leib(N, stufe, [...A.rumpf[haltung], ...A.hals[haltung]].map((r) => [0, ...r]), RUND[stufe], f.rumpf, { anfang: 0.05, ende: 0.02, naht: true, wackel: f.wackel });
+  leib(N, stufe, [...A.rumpf[haltung], ...A.hals[haltung]].map((r) => [0, ...r]), fein || (A.klein && !stufe ? RUND_KLEIN : RUND[stufe]), f.rumpf, { anfang: 0.05, ende: 0.02, naht: true, wackel: f.wackel, fleck: f.fleck });
   if (haltung !== 'liegt') {
-    const reihen = stufe === 0 ? A.bein : stufe === 1 ? [A.bein[0], A.bein[Math.ceil(A.bein.length / 2)], A.bein.at(-1)] : [A.bein[0], A.bein.at(-1)];
-    const o = stufe === 0 ? (i) => i : (i) => (i * (A.bein.length - 1)) / (reihen.length - 1);
+    const reihen = N.fein ? weich(A.bein, 2) : stufe === 0 ? A.bein : stufe === 1 ? [A.bein[0], A.bein[Math.ceil(A.bein.length / 2)], A.bein.at(-1)] : [A.bein[0], A.bein.at(-1)];
+    const o = N.fein ? (i) => i / 2 : stufe === 0 ? (i) => i : (i) => (i * (A.bein.length - 1)) / (reihen.length - 1);
     for (const sx of [-1, 1]) {
       for (const vorn of [1, 0]) {
         const [x, z] = A.beine[vorn];
@@ -105,29 +139,35 @@ function vierbeiner(N, stufe, A, haltung, f, { dreh = 0, schritt = 0 } = {}) {
         const t = schritt * oben * (vorn ? sx : -sx * 0.7);
         const k = DICK[stufe] * (vorn ? 1 : 1.08);
         const R = reihen.map(([y, dz, b, h]) => [sx * x * (0.9 + 0.1 * Math.min(1, (oben - y) / 0.3)), y, z + (vorn ? dz : -dz * 1.6) + t * (1 - y / oben), b * k, h * k * (vorn ? 1 : 1 + 0.25 * (y / oben))]);
-        wulst(N, R, BEIN[stufe], (i) => f.bein(o(i + 0.5), vorn, sx), stufe === 0 ? { ring: [A.bein.length - 2] } : {});
+        wulst(N, R, N.fein ? BEIN_FEIN : BEIN[A.klein || f.jung ? Math.max(1, stufe) : stufe], (i) => f.bein(o(i + 0.5), vorn, sx), stufe === 0 ? { ring: [reihen.length - (N.fein ? 3 : 2)] } : {});
       }
     }
   }
   A.dazu(N, stufe, haltung, f);
+  if (haltung === 'liegt') return;
+  // Kurze, dicke Beine: Alles rückt um A.kurz (m) nach unten, die Beine werden um so viel kürzer
+  const [hoch, tiefer] = [A.bein[0][0], A.kurz];
+  for (let e = 1; e < N.p.length; e += 3) N.p[e] -= tiefer * Math.min(1, Math.max(0, N.p[e] / hoch));
 }
 
 // --- Rinder -----------------------------------------------------------------------------------------------------------------
-const RUMPF_RIND = [[1.28, -1.17, 0.17, 0.19], [1.23, -1.05, 0.37, 0.36], [1.15, -0.72, 0.51, 0.49], [1.1, -0.3, 0.575, 0.545], [1.1, 0.1, 0.56, 0.54], [1.15, 0.45, 0.47, 0.5]];
+const RUMPF_RIND = [[1.28, -1.17, 0.19, 0.2], [1.22, -1.05, 0.41, 0.39], [1.14, -0.72, 0.56, 0.52], [1.09, -0.3, 0.63, 0.58], [1.09, 0.1, 0.615, 0.57], [1.15, 0.45, 0.52, 0.52]];
 const LIEGT_RIND = [[0.66, -1.12, 0.17, 0.19], [0.6, -1.02, 0.4, 0.36], [0.53, -0.7, 0.56, 0.48], [0.49, -0.28, 0.63, 0.485], [0.49, 0.12, 0.61, 0.485], [0.55, 0.46, 0.5, 0.47]];
 const RIND = {
   rumpf: { steht: RUMPF_RIND, frisst: RUMPF_RIND, liegt: LIEGT_RIND },
   hals: {
-    steht: [[1.26, 0.74, 0.34, 0.42], [1.41, 0.98, 0.25, 0.32], [1.56, 1.16, 0.2, 0.25]],
-    frisst: [[1.02, 0.78, 0.34, 0.41], [0.82, 1.04, 0.25, 0.31], [0.63, 1.2, 0.2, 0.25]],
-    liegt: [[0.7, 0.74, 0.35, 0.41], [0.88, 0.97, 0.25, 0.32], [1.04, 1.13, 0.2, 0.25]],
+    steht: [[1.26, 0.74, 0.37, 0.44], [1.41, 0.98, 0.29, 0.34], [1.56, 1.14, 0.24, 0.27]],
+    frisst: [[1.02, 0.78, 0.37, 0.43], [0.84, 1.03, 0.29, 0.33], [0.68, 1.18, 0.24, 0.27]],
+    liegt: [[0.7, 0.74, 0.38, 0.43], [0.88, 0.97, 0.29, 0.34], [1.04, 1.11, 0.24, 0.27]],
   },
-  kopf: { steht: [1.62, 1.2, 0.3], frisst: [0.56, 1.3, 1.02], liegt: [1.1, 1.17, 0.22] },
-  schaedel: [[0.03, -0.12, 0.13, 0.13], [0.04, -0.02, 0.205, 0.19], [0.03, 0.13, 0.225, 0.205], [-0.01, 0.3, 0.185, 0.17], [-0.05, 0.45, 0.16, 0.145], [-0.075, 0.56, 0.178, 0.15], [-0.085, 0.65, 0.14, 0.115]],
-  schnauze: 0.035,
-  auge: [0.05, 0.05, 0.12, 0.72], // Radius, Mitte dahinter (y, z), so weit schaut es nach vorn
-  ohr: { ort: [0.17, 0.1, -0.01], steht: [1, -0.12, -0.12], schaut: [0.12, 0.35, 1], breit: 0.17, lang: 0.27 },
-  bein: [[0.98, 0, 0.15, 0.17], [0.72, 0, 0.135, 0.15], [0.42, 0.02, 0.095, 0.105], [0.13, 0, 0.09, 0.1], [0, 0.015, 0.11, 0.125]],
+  kopf: { steht: [1.62, 1.2, 0.22], frisst: [0.62, 1.29, 0.98], liegt: [1.1, 1.17, 0.16] },
+  schaedel: [[0.04, -0.14, 0.17, 0.17], [0.055, -0.03, 0.29, 0.265], [0.04, 0.12, 0.325, 0.29], [-0.01, 0.28, 0.28, 0.245], [-0.06, 0.41, 0.24, 0.2], [-0.085, 0.52, 0.255, 0.195], [-0.095, 0.61, 0.2, 0.15]],
+  schnauze: 0.05,
+  mund: [0, -0.1, 0.5, -0.5],
+  kurz: 0.15,
+  auge: [0.082, 0.04, 0.12, 1.1], // Radius, Mitte dahinter (y, z), so weit schaut es nach vorn
+  ohr: { ort: [0.25, 0.14, -0.01], steht: [1, -0.12, -0.12], schaut: [0.12, 0.35, 1], breit: 0.21, lang: 0.31 },
+  bein: [[0.98, 0, 0.17, 0.19], [0.72, 0, 0.165, 0.18], [0.42, 0.02, 0.135, 0.145], [0.15, 0, 0.13, 0.14], [0, 0.015, 0.145, 0.16]],
   beine: { 1: [0.29, 0.42], 0: [0.31, -0.8] },
 };
 
@@ -141,11 +181,12 @@ function flecken(seed, n, r) {
   const P = Array.from({ length: n }, (_, i) => [(8.4 * (i + 0.15 + 0.7 * rnd())) / n - 0.2, (i % 2 ? 1 : -1) * (0.4 + 1.55 * rnd()), r * (0.7 + 0.6 * rnd())]);
   return (o, a) => {
     const w = a - TAU * Math.round(a / TAU);
-    const v = P.reduce((q, [po, pa, pr]) => q + 0.5 ** ((((o - po) * JE_REIHE) ** 2 + ((w - pa) * JE_RAD) ** 2) / (pr * pr)), -0.5);
+    let v = -0.5;
+    for (const [po, pa, pr] of P) v += Math.exp((-Math.LN2 * (((o - po) * JE_REIHE) ** 2 + ((w - pa) * JE_RAD) ** 2)) / (pr * pr));
     return Math.min(v, (122 * D - Math.abs(w)) * 0.6);
   };
 }
-/** Rückt die Ecken am Rand eines Flecks auf diesen Rand [rundum (rad), längs (m)]: So ist er rund, ohne mehr Ecken. */
+/** Rückt die Ecken am Rand eines Flecks auf diesen Rand [rundum (rad), längs (m)]: So ist er rund, ohne mehr Ecken (ganz nah läuft er genau, siehe wulst fleck). */
 const anDenRand = (feld, winkel) => (i, j) => {
   if (i < 1 || i > 7) return [0, 0];
   const [o, a] = [i, winkel[j]];
@@ -164,8 +205,12 @@ function hoerner(N, stufe, punkte, radien) {
     const P = punkte.map(([x, y, z]) => [sx * x, y, z]);
     if (stufe) N.schlauch(0, [P[0], P[n >> 1], P[n - 1]], [radien[0], radien[n >> 1], radien[n - 1]], F.hut, { n: 3 });
     else {
-      N.schlauch(0, P.slice(0, -1), radien.slice(0, -1), F.hut, { n: 5 });
-      N.schlauch(0, P.slice(-2), radien.slice(-2), F.hut2, { n: 5, spitze: 0.05 });
+      // (ganz nah läuft die Bahn rund durch die Punkte)
+      const Q = P.map((p, i) => [...p, radien[i] * 1.2]);
+      const [B, t] = N.fein ? [weich(Q, 3), 3] : [Q, 1];
+      const teil = (L, f, o) => N.schlauch(0, L.map((q) => q.slice(0, 3)), L.map((q) => q[3]), f, { n: N.fein ? 8 : 4, ...o });
+      teil(B.slice(0, B.length - t), F.hut);
+      teil(B.slice(-t - 1), F.hut2, { spitze: 0.04 });
     }
   }
 }
@@ -176,37 +221,37 @@ const rind = (o) => ({
   amKopf(N, stufe, haltung, f) {
     if (o.horn && !f.jung) hoerner(N, stufe, ...o.horn);
     if (stufe) return;
-    for (const sx of [-1, 1]) {
-      const q = auf(N, [0, -0.07, 0.56], [sx * 0.5, 0.35, 1]);
-      N.kuppe(0, { p: q.p, w: q.w }, [0.03, 0.022], 0.008, F.dunkel, { n: 5, tief: 3 });
+    if (N.fein) for (const sx of [-1, 1]) {
+      const q = auf(N, [0, -0.08, 0.5], [sx * 0.55, 0.4, 1]);
+      N.kuppe(0, { p: q.p, w: q.w }, [0.036, 0.026], 0.01, F.dunkel, { n: 7, tief: 3 });
     }
     // Zotteln hängen über die Stirn
-    if (o.zottel) for (const a of [-1, -0.35, 0.35, 1]) filz(N, [a * 0.11, 0.26, 0.0], norm([a * 0.7, 1, 0.45]), norm([a * 0.3, -0.24, 1]), blatt(0.19, 0.46), 0.05, F.fell2, { hinten: F.fell2 });
+    if (o.zottel) for (const a of [-1, -0.35, 0.35, 1]) filz(N, [a * 0.15, 0.32, -0.02], norm([a * 0.7, 1, 0.45]), norm([a * 0.34, -0.3, 1]), N.fein ? rundblatt(0.19, 0.36) : blatt(0.19, 0.36), 0.055, F.fell2, { hinten: F.fell2 });
   },
   dazu(N, stufe, haltung, f) {
     const tief = haltung === 'liegt' ? 0.62 : 0;
     if (stufe < 2) {
-      const W = stufe ? 3 : 4;
+      const W = N.fein ? 6 : 3;
       const oben = [0, 1.4 - tief, -1.17];
       N.schlauch(0, stufe ? [oben, [0, 0.72 - tief * 0.55, -1.3]] : [oben, plus(oben, [0, -0.14, -0.09]), [0, 0.98 - tief * 0.8, -1.29], [0, 0.72 - tief * 0.55, -1.27]], stufe ? [0.045, 0.045] : [0.05, 0.042, 0.034, 0.03], F.fell, { n: W });
-      if (!stufe) N.kugel(0, [0, 0.64 - tief * 0.55, -1.27], [0.06, 0.13, 0.06], f.quaste ?? F.fell2, { ws: 5, hs: 3 });
+      if (!stufe) N.kugel(0, [0, 0.64 - tief * 0.55, -1.27], [0.08, 0.13, 0.08], f.quaste ?? F.fell2, N.fein ? { ws: 9, hs: 6 } : { ws: 5, hs: 3 });
     }
     if (haltung === 'liegt') {
       if (stufe === 2) return;
-      const o1 = stufe ? { ws: 5, hs: 2 } : { ws: 7, hs: 4 };
+      const o1 = N.fein ? { ws: 12, hs: 7 } : stufe ? { ws: 5, hs: 2 } : { ws: 6, hs: 3 };
       for (const sx of [-1, 1]) {
         N.kugel(0, [sx * 0.46, 0.24, -0.62], [0.2, 0.24, 0.42], f.bein(0, 0, sx), o1);
         N.kugel(0, [sx * 0.5, 0.075, -0.16], [0.095, 0.08, 0.26], f.bein(2, 0, sx), o1);
         N.kugel(0, [sx * 0.24, 0.15, 0.66], [0.14, 0.15, 0.3], f.bein(1, 1, sx), o1);
       }
     } else if (o.euter && stufe < 2) {
-      N.kugel(0, [0, 0.62, -0.62], [0.21, 0.17, 0.25], F.haut, stufe ? { ws: 5, hs: 2 } : { ws: 8, hs: 4 });
-      if (!stufe) for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) N.kugel(0, [x * 0.09, 0.47, -0.62 + z * 0.1], [0.03, 0.055, 0.03], F.haut, { ws: 4, hs: 2 });
+      N.kugel(0, [0, 0.62, -0.62], [0.21, 0.17, 0.25], F.haut, N.fein ? { ws: 12, hs: 6 } : stufe ? { ws: 5, hs: 2 } : { ws: 6, hs: 3 });
+      if (N.fein) for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) N.kugel(0, [x * 0.09, 0.45, -0.62 + z * 0.1], [0.036, 0.055, 0.036], F.haut, { ws: 5, hs: 3 });
     }
-    if (o.glocke && stufe === 0) {
+    if (o.glocke && stufe === 0) { // (auch auf 100 m an ihrem Glanz zu erkennen)
       const H = RIND.hals[haltung];
       const [a, b] = [an(H, 0.75), an(H, 1.05)];
-      wulst(N, [a, b].map(([y, z, br, h]) => [0, y, z, br + 0.022, h + 0.022]), RUND[0], () => F.band);
+      wulst(N, [a, b].map(([y, z, br, h]) => [0, y, z, br + 0.022, h + 0.022]), N.fein ? FEIN : RUND[0], () => F.band);
       const [, y, z, , h] = [0, ...an(H, 0.9)];
       const nach = norm(plus([0, b[0], b[1]], [0, a[0], a[1]], -1)); // unter dem Hals, quer zu seiner Bahn
       const p = [0, y - nach[2] * (h + 0.03), z + nach[1] * (h + 0.03)];
@@ -229,7 +274,8 @@ const gescheckt = (seed, n, r) => {
     // Ein Feld am Rand eines Flecks ist halb gefärbt: geteilt über die Ecken, zwischen denen der Rand läuft
     rumpf: (o, a, ecken) => {
       const E = ecken();
-      const in3 = (...k) => k.reduce((s, q) => s + feld(...E[q]), 0) / 3 + feld(k.reduce((s, q) => s + E[q][0], 0) / 3, k.reduce((s, q) => s + E[q][1], 0) / 3);
+      const V = E.map((q) => feld(...q));
+      const in3 = (...k) => k.reduce((s, q) => s + V[q], 0) / 3 + feld(k.reduce((s, q) => s + E[q][0], 0) / 3, k.reduce((s, q) => s + E[q][1], 0) / 3);
       const [p, q, s, t] = [in3(0, 1, 2), in3(0, 2, 3), in3(3, 0, 1), in3(3, 1, 2)];
       const f = (v) => (v > 0 ? F.fell : F.fell2);
       return Math.abs(p) + Math.abs(q) >= Math.abs(s) + Math.abs(t) ? [f(p), f(q), 1] : [f(s), f(t), 0];
@@ -239,6 +285,7 @@ const gescheckt = (seed, n, r) => {
     bein: (o) => (o > 3 ? F.hut2 : F.fell2),
     quaste: F.fell2,
     wackel: anDenRand(feld, RUND[0]),
+    fleck: { wert: feld, farben: [F.fell, F.fell2] },
   };
 };
 const einfarbig = (o = {}) => ({
@@ -250,7 +297,7 @@ const einfarbig = (o = {}) => ({
 });
 
 // --- Schafe und Ziegen ------------------------------------------------------------------------------------------------------
-const RUMPF_SCHAF = [[0.74, -0.6, 0.13, 0.14], [0.73, -0.5, 0.27, 0.26], [0.7, -0.24, 0.345, 0.33], [0.7, 0.08, 0.35, 0.34], [0.74, 0.34, 0.3, 0.31]];
+const RUMPF_SCHAF = [[0.74, -0.62, 0.16, 0.16], [0.73, -0.51, 0.32, 0.29], [0.7, -0.24, 0.41, 0.37], [0.7, 0.08, 0.415, 0.375], [0.74, 0.34, 0.355, 0.34]];
 const SCHAF = {
   rumpf: { steht: RUMPF_SCHAF, frisst: RUMPF_SCHAF, liegt: RUMPF_SCHAF.map(([y, z, b, h]) => [y - 0.37, z, b * 1.06, h * 0.97]) },
   hals: {
@@ -258,19 +305,22 @@ const SCHAF = {
     frisst: [[0.67, 0.56, 0.22, 0.24], [0.5, 0.72, 0.15, 0.17]],
     liegt: [[0.5, 0.5, 0.22, 0.24], [0.63, 0.59, 0.15, 0.17]],
   },
-  kopf: { steht: [1.05, 0.62, 0.28], frisst: [0.43, 0.79, 0.95], liegt: [0.68, 0.62, 0.15] },
-  schaedel: [[0.01, -0.08, 0.08, 0.085], [0.02, 0, 0.13, 0.13], [0.0, 0.12, 0.13, 0.13], [-0.03, 0.24, 0.1, 0.1], [-0.05, 0.33, 0.078, 0.072]],
-  schnauze: 0.022,
-  auge: [0.028, 0.02, 0.06, 0.72],
-  ohr: { ort: [0.1, 0.05, 0.0], steht: [1, -0.14, -0.1], schaut: [0.1, 0.35, 1], breit: 0.1, lang: 0.18 },
-  bein: [[0.52, 0, 0.08, 0.09], [0.36, 0, 0.062, 0.066], [0.14, 0, 0.047, 0.05], [0.06, 0, 0.05, 0.055], [0, 0.01, 0.058, 0.068]],
+  kopf: { steht: [1.04, 0.63, 0.2], frisst: [0.45, 0.79, 0.92], liegt: [0.68, 0.63, 0.1] },
+  schaedel: [[0.01, -0.09, 0.1, 0.1], [0.025, -0.01, 0.18, 0.17], [0.005, 0.1, 0.192, 0.178], [-0.03, 0.21, 0.155, 0.142], [-0.05, 0.295, 0.115, 0.1]],
+  schnauze: 0.03,
+  klein: true,
+  mund: [0, -0.055, 0.23, -0.34],
+  kurz: 0.1,
+  auge: [0.05, 0.015, 0.06, 1.05],
+  ohr: { ort: [0.15, 0.07, 0.0], steht: [1, -0.2, -0.1], schaut: [0.1, 0.35, 1], breit: 0.115, lang: 0.19 },
+  bein: [[0.52, 0, 0.09, 0.1], [0.36, 0, 0.08, 0.085], [0.16, 0, 0.069, 0.073], [0.075, 0, 0.073, 0.077], [0, 0.01, 0.079, 0.088]],
   beine: { 1: [0.17, 0.28], 0: [0.18, -0.38] },
 };
 /** Locken: jede zweite Ecke der Wolle steht ein wenig vor. */
 const LOCKEN = (() => {
   const rnd = mulberry32(3);
-  const W = Array.from({ length: 128 }, (_, i) => [(rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.04, (i % 2 ? 0.026 : -0.012) + (rnd() - 0.5) * 0.02]);
-  return (i, j) => W[(i * 13 + j) % 128];
+  const W = Array.from({ length: 128 }, (_, i) => [(rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.04, (i % 2 ? 0.032 : -0.014) + (rnd() - 0.5) * 0.02]);
+  return (o, j, teile) => W[(o * teile * 13 + j) % 128];
 })();
 /** Ein Schaf: Wolle in fell, Kopf und Beine in fell2. o.horn: Hörner, o.schopf: Wolle auf der Stirn. */
 const schaf = (o = {}) => ({
@@ -278,67 +328,75 @@ const schaf = (o = {}) => ({
   amKopf(N, stufe, haltung, f) {
     if (o.horn && !f.jung) hoerner(N, stufe, ...o.horn);
     if (stufe === 0) {
-      N.kuppe(0, { p: [0, -0.02, 0.352], w: norm([0, 0.25, 1]) }, [0.036, 0.024], 0.014, F.nase, { n: 6 });
-      if (o.schopf !== false) N.kugel(0, [0, 0.11, -0.03], [0.115, 0.075, 0.1], F.fell, { ws: 7, hs: 4 });
+      const q = auf(N, [0, -0.045, 0.25], [0, 0.35, 1]);
+      N.kuppe(0, { p: q.p, w: q.w }, [0.042, 0.029], 0.018, F.nase, N.fein ? { n: 10, tief: 6 } : { n: 5 });
+      if (o.schopf !== false && !N.fein) N.kugel(0, [0, 0.15, -0.03], [0.15, 0.08, 0.1], F.fell, { ws: 6, hs: 3 });
+      else if (o.schopf !== false) for (const [x, y, z, g] of [[0, 0.165, 0, 1], [-0.1, 0.13, -0.03, 0.85], [0.1, 0.13, -0.03, 0.85], [0, 0.14, -0.1, 0.9]]) N.kugel(0, [x, y, z], [0.095 * g, 0.075 * g, 0.095 * g], F.fell, { ws: 8, hs: 4 });
     }
   },
   dazu(N, stufe, haltung) {
     const y = haltung === 'liegt' ? 0.45 : 0.8;
-    if (stufe === 0) N.kugel(0, [0, y - 0.1, -0.66], [0.055, 0.13, 0.05], F.fell, { ws: 6, hs: 3 });
-    if (haltung === 'liegt' && stufe < 2) for (const sx of [-1, 1]) for (const z of [0.3, -0.28]) N.kugel(0, [sx * 0.22, 0.06, z], [0.075, 0.06, 0.16], F.fell2, stufe ? { ws: 4, hs: 2 } : { ws: 6, hs: 3 });
+    if (stufe === 0) N.kugel(0, [0, y - 0.1, -0.68], [0.075, 0.12, 0.07], F.fell, N.fein ? { ws: 9, hs: 6 } : { ws: 5, hs: 3 });
+    if (haltung === 'liegt' && stufe < 2) for (const sx of [-1, 1]) for (const z of [0.3, -0.28]) N.kugel(0, [sx * 0.22, 0.06, z], [0.075, 0.06, 0.16], F.fell2, N.fein ? { ws: 10, hs: 6 } : stufe ? { ws: 4, hs: 2 } : { ws: 5, hs: 3 });
   },
 });
 const schafFarben = { rumpf: () => F.fell, kopf: () => F.fell2, ohr: F.fell2, bein: (o) => (o > 2 ? F.hut2 : F.fell2), wackel: LOCKEN };
 
-const RUMPF_ZIEGE = [[0.86, -0.56, 0.09, 0.11], [0.83, -0.46, 0.19, 0.22], [0.78, -0.18, 0.25, 0.28], [0.77, 0.1, 0.24, 0.28], [0.82, 0.32, 0.2, 0.25]];
+const RUMPF_ZIEGE = [[0.86, -0.56, 0.11, 0.12], [0.83, -0.46, 0.23, 0.25], [0.77, -0.18, 0.305, 0.32], [0.76, 0.1, 0.295, 0.32], [0.82, 0.32, 0.24, 0.28]];
 const ZIEGE = {
   rumpf: { steht: RUMPF_ZIEGE, frisst: RUMPF_ZIEGE, liegt: RUMPF_ZIEGE.map(([y, z, b, h]) => [y - 0.5, z, b * 1.08, h * 0.98]) },
   hals: {
-    steht: [[0.98, 0.47, 0.13, 0.17], [1.15, 0.57, 0.1, 0.13]],
-    frisst: [[0.72, 0.52, 0.13, 0.17], [0.5, 0.68, 0.1, 0.13]],
-    liegt: [[0.48, 0.47, 0.13, 0.17], [0.65, 0.57, 0.1, 0.13]],
+    steht: [[0.98, 0.47, 0.17, 0.2], [1.13, 0.56, 0.135, 0.15]],
+    frisst: [[0.72, 0.52, 0.17, 0.2], [0.52, 0.67, 0.135, 0.15]],
+    liegt: [[0.48, 0.47, 0.17, 0.2], [0.63, 0.56, 0.135, 0.15]],
   },
-  kopf: { steht: [1.21, 0.6, 0.42], frisst: [0.42, 0.75, 1.02], liegt: [0.71, 0.6, 0.35] },
-  schaedel: [[0.01, -0.08, 0.075, 0.08], [0.02, 0, 0.115, 0.115], [0.0, 0.12, 0.112, 0.115], [-0.03, 0.25, 0.078, 0.082], [-0.045, 0.35, 0.062, 0.062]],
-  schnauze: 0.02,
-  auge: [0.026, 0.02, 0.06, 0.6],
-  ohr: { ort: [0.085, 0.05, -0.01], steht: [1, -0.3, -0.05], schaut: [0.15, 0.35, 1], breit: 0.09, lang: 0.2 },
-  bein: [[0.66, 0, 0.075, 0.09], [0.45, 0, 0.055, 0.062], [0.2, 0, 0.042, 0.046], [0.06, 0, 0.044, 0.05], [0, 0.01, 0.052, 0.062]],
+  kopf: { steht: [1.19, 0.61, 0.28], frisst: [0.45, 0.75, 0.98], liegt: [0.69, 0.61, 0.2] },
+  schaedel: [[0.01, -0.09, 0.095, 0.095], [0.025, -0.01, 0.165, 0.155], [0.005, 0.1, 0.17, 0.16], [-0.03, 0.22, 0.128, 0.122], [-0.045, 0.31, 0.095, 0.088]],
+  schnauze: 0.026,
+  klein: true,
+  mund: [0, -0.05, 0.25, -0.34],
+  kurz: 0.13,
+  auge: [0.046, 0.015, 0.06, 0.95],
+  ohr: { ort: [0.13, 0.07, -0.01], steht: [1, -0.3, -0.05], schaut: [0.15, 0.35, 1], breit: 0.105, lang: 0.22 },
+  bein: [[0.66, 0, 0.085, 0.1], [0.45, 0, 0.074, 0.08], [0.2, 0, 0.063, 0.067], [0.08, 0, 0.066, 0.07], [0, 0.01, 0.072, 0.081]],
   beine: { 1: [0.13, 0.28], 0: [0.14, -0.38] },
 };
 const ziege = {
   ...ZIEGE,
   amKopf(N, stufe, haltung, f) {
-    if (!f.jung) hoerner(N, stufe, [[0.05, 0.1, 0], [0.08, 0.24, -0.06], [0.13, 0.32, -0.18]], [0.03, 0.026, 0.016]);
+    if (!f.jung) hoerner(N, stufe, [[0.06, 0.13, 0], [0.09, 0.28, -0.06], [0.14, 0.36, -0.18]], [0.034, 0.03, 0.02]);
     if (stufe) return;
-    N.kuppe(0, { p: [0, -0.03, 0.368], w: norm([0, 0.25, 1]) }, [0.03, 0.022], 0.012, F.nase, { n: 6 });
-    if (!f.jung) filz(N, [0, -0.09, 0.27], [0, 0.35, 1], [0, -1, 0.25], blatt(0.07, 0.17), 0.02, F.fell2, { hinten: F.fell2 });
+    const q = auf(N, [0, -0.04, 0.26], [0, 0.35, 1]);
+    N.kuppe(0, { p: q.p, w: q.w }, [0.036, 0.026], 0.016, F.nase, N.fein ? { n: 10, tief: 6 } : { n: 5 });
+    if (!f.jung) filz(N, [0, -0.12, 0.25], [0, 0.35, 1], [0, -1, 0.25], N.fein ? blatt(0.07, 0.17) : [[0, 0], [0.035, 0.08], [0, 0.17], [-0.035, 0.08]], 0.02, F.fell2, { hinten: F.fell2 });
   },
   dazu(N, stufe, haltung) {
     const y = haltung === 'liegt' ? 0.42 : 0.92;
     if (stufe === 0) {
-      N.schlauch(0, [[0, y, -0.6], [0, y + 0.12, -0.68]], [0.035, 0.025], F.fell, { n: 5, spitze: 0.03 });
-      if (haltung !== 'liegt') N.kugel(0, [0, 0.52, -0.3], [0.09, 0.09, 0.1], F.haut, { ws: 6, hs: 3 });
+      N.schlauch(0, [[0, y, -0.58], [0, y + 0.07, -0.64], [0, y + 0.14, -0.67]], [0.045, 0.042, 0.032], F.fell, { n: N.fein ? 8 : 4, spitze: 0.03 });
+      if (haltung !== 'liegt') N.kugel(0, [0, 0.49, -0.3], [0.1, 0.09, 0.11], F.haut, N.fein ? { ws: 10, hs: 6 } : { ws: 5, hs: 3 });
     }
-    if (haltung === 'liegt' && stufe < 2) for (const sx of [-1, 1]) for (const z of [0.3, -0.28]) N.kugel(0, [sx * 0.17, 0.06, z], [0.075, 0.06, 0.16], F.fell2, stufe ? { ws: 4, hs: 2 } : { ws: 6, hs: 3 });
+    if (haltung === 'liegt' && stufe < 2) for (const sx of [-1, 1]) for (const z of [0.3, -0.28]) N.kugel(0, [sx * 0.17, 0.06, z], [0.075, 0.06, 0.16], F.fell2, N.fein ? { ws: 10, hs: 6 } : stufe ? { ws: 4, hs: 2 } : { ws: 5, hs: 3 });
   },
 };
 const ziegenFarben = { rumpf: () => F.fell, kopf: () => F.fell, ohr: F.fell, bein: (o) => (o > 2 ? F.hut2 : o > 1 ? F.fell2 : F.fell) };
 
 // --- Pferde -----------------------------------------------------------------------------------------------------------------
-const RUMPF_PFERD = [[1.47, -0.99, 0.16, 0.19], [1.43, -0.89, 0.34, 0.35], [1.37, -0.55, 0.42, 0.42], [1.33, -0.12, 0.42, 0.42], [1.36, 0.3, 0.39, 0.43], [1.44, 0.58, 0.32, 0.42]];
+const RUMPF_PFERD = [[1.47, -0.99, 0.18, 0.2], [1.43, -0.89, 0.38, 0.38], [1.36, -0.55, 0.48, 0.46], [1.32, -0.12, 0.485, 0.465], [1.35, 0.3, 0.45, 0.465], [1.44, 0.58, 0.37, 0.44]];
 const PFERD = {
   rumpf: { steht: RUMPF_PFERD, frisst: RUMPF_PFERD },
   hals: {
-    steht: [[1.66, 0.82, 0.23, 0.33], [1.93, 1.0, 0.18, 0.26], [2.16, 1.1, 0.15, 0.2]],
-    frisst: [[1.28, 0.86, 0.23, 0.33], [0.98, 1.14, 0.18, 0.26], [0.72, 1.34, 0.15, 0.2]],
+    steht: [[1.66, 0.8, 0.28, 0.36], [1.9, 0.96, 0.23, 0.29], [2.1, 1.05, 0.2, 0.23]],
+    frisst: [[1.28, 0.86, 0.28, 0.36], [1.0, 1.12, 0.23, 0.29], [0.76, 1.31, 0.2, 0.23]],
   },
-  kopf: { steht: [2.24, 1.13, 0.62], frisst: [0.63, 1.41, 1.05] },
-  schaedel: [[0.0, -0.12, 0.1, 0.12], [0.01, -0.01, 0.155, 0.18], [-0.01, 0.16, 0.16, 0.19], [-0.03, 0.35, 0.122, 0.145], [-0.05, 0.54, 0.1, 0.11], [-0.055, 0.67, 0.112, 0.11], [-0.06, 0.75, 0.085, 0.085]],
-  schnauze: 0.025,
-  auge: [0.042, 0.04, 0.12, 0.45],
-  ohr: { ort: [0.09, 0.17, -0.03], steht: [0.28, 1, 0.1], schaut: [0.25, -0.1, 1], breit: 0.1, lang: 0.2 },
-  bein: [[1.15, 0, 0.14, 0.17], [0.86, 0, 0.115, 0.135], [0.54, 0.01, 0.078, 0.088], [0.14, 0, 0.07, 0.08], [0, 0.02, 0.095, 0.115]],
+  kopf: { steht: [2.2, 1.1, 0.44], frisst: [0.68, 1.4, 1.02] },
+  schaedel: [[0.0, -0.13, 0.13, 0.15], [0.015, -0.02, 0.225, 0.24], [0.0, 0.14, 0.245, 0.25], [-0.03, 0.31, 0.2, 0.205], [-0.055, 0.46, 0.168, 0.16], [-0.065, 0.58, 0.178, 0.158], [-0.07, 0.66, 0.138, 0.118]],
+  schnauze: 0.035,
+  mund: [0, -0.075, 0.56, -0.44],
+  kurz: 0.24,
+  auge: [0.076, 0.05, 0.12, 1.35],
+  ohr: { ort: [0.12, 0.23, -0.03], steht: [0.28, 1, 0.1], schaut: [0.25, -0.1, 1], breit: 0.13, lang: 0.23 },
+  bein: [[1.15, 0, 0.16, 0.19], [0.86, 0, 0.15, 0.17], [0.54, 0.01, 0.12, 0.13], [0.17, 0, 0.115, 0.125], [0, 0.02, 0.135, 0.152]],
   beine: { 1: [0.22, 0.44], 0: [0.23, -0.68] },
 };
 /** Oberkante eines Leibs R an der Stelle o, h weiter draußen: [y, z]. */
@@ -353,21 +411,22 @@ const pferd = {
   ...PFERD,
   amKopf(N, stufe) {
     if (stufe) return;
-    for (const sx of [-1, 1]) {
-      const q = auf(N, [0, -0.05, 0.68], [sx * 0.7, 0.3, 1]);
-      N.kuppe(0, { p: q.p, w: q.w }, [0.022, 0.016], 0.006, F.dunkel, { n: 5, tief: 3 });
+    if (N.fein) for (const sx of [-1, 1]) {
+      const q = auf(N, [0, -0.06, 0.58], [sx * 0.7, 0.3, 1]);
+      N.kuppe(0, { p: q.p, w: q.w }, [0.026, 0.02], 0.008, F.dunkel, { n: 7, tief: 3 });
     }
     // Schopf
-    for (const a of [-1, 1]) filz(N, [a * 0.03, 0.21, -0.04], norm([a * 0.6, 1, 0.3]), norm([a * 0.14, -0.1, 1]), blatt(0.13, 0.36), 0.04, F.haar, { hinten: F.haar });
+    for (const a of [-1, 1]) filz(N, [a * 0.045, 0.27, -0.05], norm([a * 0.6, 1, 0.3]), norm([a * 0.2, -0.2, 1]), N.fein ? rundblatt(0.16, 0.34) : blatt(0.16, 0.34), 0.05, F.haar, { hinten: F.haar });
   },
   dazu(N, stufe, haltung) {
     if (stufe === 2) return;
     // Mähne auf dem Kamm des Halses und ein langer Schweif
     const R = [...PFERD.rumpf[haltung], ...PFERD.hals[haltung]];
-    const M = stufe ? [5.3, 8] : [5, 5.8, 6.6, 7.4, 8];
-    wulst(N, M.map((o, i) => [0, ...kamm(R, o, 0.02), 0.06, i === 0 ? 0.05 : 0.11]), stufe ? rundum(0, 120) : rundum(0, 72, 144), () => F.haar, { anfang: 0.04, ende: 0.05 });
-    const T = [[1.55, -1.03, 0.05, 0.05], [1.42, -1.17, 0.085, 0.08], [1.05, -1.22, 0.11, 0.1], [0.62, -1.18, 0.085, 0.08]];
-    wulst(N, (stufe ? [T[0], T[2], T[3]] : T).map((r) => [0, ...r]), stufe ? rundum(0, 120) : rundum(0, 72, 144), () => F.haar, { ende: 0.12 });
+    const M = (stufe ? [5.3, 8] : [5, 5.8, 6.6, 7.4, 8]).map((o, i) => [0, ...kamm(R, o, 0.02), 0.085, i === 0 ? 0.06 : 0.13]);
+    const rund = N.fein ? rundum(0, 36, 72, 108, 144, 180) : stufe ? rundum(0, 120) : rundum(0, 72, 144);
+    wulst(N, N.fein ? weich(M, 3).map((r, i) => (i % 2 ? r.with(3, 0.1).with(4, r[4] + 0.022) : r)) : M, rund, () => F.haar, { anfang: 0.04, ende: 0.05 });
+    const T = [[1.55, -1.03, 0.06, 0.06], [1.42, -1.17, 0.11, 0.1], [1.05, -1.22, 0.145, 0.13], [0.66, -1.18, 0.11, 0.1]];
+    wulst(N, (N.fein ? weich(T, 3) : stufe ? [T[0], T[2], T[3]] : T).map((r) => [0, ...r]), rund, () => F.haar, { ende: 0.12 });
   },
 };
 const pferdeFarben = {
@@ -378,29 +437,42 @@ const pferdeFarben = {
 };
 
 // --- Gänse ------------------------------------------------------------------------------------------------------------------
+/** Reihen eines Vogels je Form: ganz nah rund, dann alle, drei, zwei. */
+const vogelReihen = (N, stufe, R) => (N.fein ? weich(R, 2) : stufe === 2 && R.length > 3 ? [R[1], R.at(-2)] : stufe && R.length > 3 ? [R[0], R[2], R.at(-1)] : R);
+const VOGEL = [rundum(0, 45, 90, 135, 180), rundum(0, 72, 144), rundum(0, 120)];
+/** Kopf eines Vogels: rund wie ein Ball, große Knopfaugen, Backen; r Halbmesser, blick: wohin die Augen schauen (rechts). */
+function vogelKopf(N, stufe, kopf, r, blick, knopf) {
+  N.kugel(0, kopf, [r, r * 0.98, r * 1.1], F.fell, N.fein ? { ws: 16, hs: 11 } : stufe ? { ws: 4, hs: 2 } : { ws: 8, hs: 5 });
+  if (stufe) return;
+  for (const sx of [-1, 1]) {
+    auge(N, kopf, [sx * blick[0], blick[1], blick[2]], knopf, { n: N.fein ? 12 : 6 });
+    if (N.fein) backe(N, kopf, [sx * blick[0], blick[1] - 0.62, blick[2] + 0.12], [knopf * 0.85, knopf * 0.62], 8);
+  }
+}
 /** Hausgans, 0,95 m hoch, weiß mit orangem Schnabel; frisst: der Hals nach unten. */
 function gans(N, stufe, haltung) {
   const frisst = haltung === 'frisst';
-  const W = [rundum(0, 45, 90, 135, 180), rundum(0, 72, 144), rundum(0, 120)][stufe];
   const k = [1, 1.08, 1.3][stufe];
-  const teil = (R, f, o = {}, w = W) => wulst(N, (stufe === 2 && R.length > 3 ? [R[1], R.at(-2)] : stufe && R.length > 3 ? [R[0], R[2], R.at(-1)] : R).map(([y, z, b, h]) => [0, y, z, b * k, h * k]), w, typeof f === 'function' ? f : () => f, o);
-  teil([[0.42, -0.42, 0.04, 0.03], [0.37, -0.32, 0.12, 0.1], [0.32, -0.12, 0.195, 0.175], [0.32, 0.08, 0.2, 0.19], [0.39, 0.23, 0.14, 0.15]], F.fell, { anfang: 0.05, ende: 0.03 });
-  const hals = frisst ? [[0.4, 0.25, 0.1, 0.1], [0.32, 0.43, 0.065, 0.07], [0.18, 0.53, 0.056, 0.06]] : [[0.45, 0.22, 0.1, 0.1], [0.63, 0.28, 0.066, 0.07], [0.8, 0.28, 0.056, 0.06]];
-  if (stufe < 2) teil(hals, F.fell, {}, stufe ? rundum(0, 120) : rundum(0, 72, 144));
+  const teil = (R, f, o = {}, w = N.fein ? FEIN : VOGEL[stufe]) => wulst(N, vogelReihen(N, stufe, R).map(([y, z, b, h]) => [0, y, z, b * k, h * k]), w, typeof f === 'function' ? f : () => f, o);
+  teil([[0.43, -0.42, 0.055, 0.045], [0.375, -0.32, 0.155, 0.125], [0.32, -0.12, 0.235, 0.2], [0.32, 0.08, 0.24, 0.215], [0.39, 0.24, 0.17, 0.175]], F.fell, { anfang: 0.05, ende: 0.05 });
+  const hals = frisst ? [[0.4, 0.25, 0.13, 0.13], [0.32, 0.43, 0.09, 0.094], [0.2, 0.53, 0.078, 0.08]] : [[0.45, 0.21, 0.13, 0.13], [0.61, 0.27, 0.09, 0.094], [0.77, 0.275, 0.078, 0.08]];
+  if (stufe < 2) teil(hals, F.fell, {}, N.fein ? BEIN_FEIN : stufe ? rundum(0, 120) : rundum(0, 72, 144));
   else teil([hals[0], hals[2]], F.fell, {}, rundum(0, 120));
-  const kopf = frisst ? [0, 0.14, 0.56] : [0, 0.84, 0.31];
-  N.kugel(0, kopf, [0.068, 0.068, 0.088], F.fell, stufe ? { ws: 4, hs: 2 } : { ws: 7, hs: 4 });
-  const nach = frisst ? norm([0, -0.75, 0.65]) : norm([0, -0.12, 1]);
-  N.schlauch(0, [plus(kopf, nach, 0.055), plus(kopf, nach, 0.125)], [0.038, 0.028], F.nase, { n: stufe ? 3 : 6, spitze: 0.035 });
+  const kopf = frisst ? [0, 0.15, 0.57] : [0, 0.84, 0.3];
+  vogelKopf(N, stufe, kopf, 0.105, frisst ? [1, -0.3, 0.75] : [1, 0.2, 0.8], 0.028);
+  const nach = frisst ? norm([0, -0.75, 0.65]) : norm([0, -0.16, 1]);
+  const s = (weit) => plus(kopf, nach, weit);
+  if (N.fein) N.schlauch(0, [s(0.08), s(0.115), s(0.15), s(0.175)], [0.052, 0.05, 0.043, 0.032], F.nase, { n: 10, spitze: 0.02 });
+  else N.schlauch(0, [s(0.08), s(0.165)], [0.052, 0.038], F.nase, { n: stufe ? 3 : 6, spitze: 0.03 });
   if (stufe === 2) return;
   for (const sx of [-1, 1]) {
     // Flügel liegen an, die Spitzen über dem Bürzel
     if (stufe === 0) {
-      wulst(N, [[0.155, 0.41, 0.12, 0.05, 0.1], [0.185, 0.39, -0.05, 0.05, 0.14], [0.15, 0.41, -0.28, 0.04, 0.09], [0.06, 0.44, -0.47, 0.02, 0.03]].map(([x, ...r]) => [sx * x, ...r]), rundum(0, 60, 120, 180), () => F.hut, { anfang: 0.04, ende: 0.04 });
-      auge(N, kopf, frisst ? [sx, -0.1, 0.2] : [sx, 0.12, 0.25], 0.015, { n: 5, punkt: false });
-      N.kuppe(0, { p: [sx * 0.085, 0.002, 0.05], w: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1] }, [0.05, 0.07], 0.02, F.nase, { n: 5 });
+      const R = [[0.19, 0.41, 0.13, 0.055, 0.11], [0.225, 0.39, -0.05, 0.055, 0.155], [0.185, 0.41, -0.28, 0.045, 0.105], [0.08, 0.45, -0.48, 0.025, 0.04]].map(([x, ...r]) => [sx * x, ...r]);
+      wulst(N, N.fein ? weich(R, 2) : R, N.fein ? BEIN_FEIN : rundum(0, 60, 120, 180), () => F.hut, { anfang: 0.05, ende: 0.04 });
+      N.kuppe(0, { p: [sx * 0.095, 0.002, 0.055], w: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1] }, [0.065, 0.085], 0.03, F.nase, { n: N.fein ? 9 : 5 });
     }
-    N.stab(0, [sx * 0.08, 0.2, -0.01], [sx * 0.085, 0, 0.01], 0.02, F.nase, { n: 3 });
+    N.stab(0, [sx * 0.09, 0.2, -0.01], [sx * 0.095, 0, 0.01], 0.03, F.nase, { n: N.fein ? 7 : 3 });
   }
 }
 
@@ -411,25 +483,22 @@ function gans(N, stufe, haltung) {
 function storch(N, stufe, haltung) {
   if (haltung === 'horst') return horst(N, stufe);
   const y = haltung === 'sitzt' ? -0.42 : 0;
-  const W = [rundum(0, 45, 90, 135, 180), rundum(0, 72, 144), rundum(0, 120)][stufe];
   const k = [1, 1.06, 1.25][stufe];
-  const teil = (R, f, o = {}, w = W) => wulst(N, (stufe === 2 && R.length > 3 ? [R[1], R.at(-2)] : stufe && R.length > 3 ? [R[0], R[2], R.at(-1)] : R).map(([h, z, b, d]) => [0, h + y, z, b * k, d * k]), w, () => f, o);
-  teil([[0.62, -0.34, 0.04, 0.04], [0.64, -0.24, 0.12, 0.11], [0.67, -0.04, 0.175, 0.165], [0.72, 0.13, 0.165, 0.17], [0.83, 0.25, 0.11, 0.12]], F.fell, { anfang: 0.05, ende: 0.03 });
-  teil([[0.84, 0.23, 0.09, 0.1], [1.0, 0.3, 0.062, 0.066], [1.15, 0.29, 0.056, 0.06]], F.fell, {}, stufe ? rundum(0, 120) : rundum(0, 72, 144));
-  const kopf = [0, 1.2 + y, 0.32];
-  N.kugel(0, kopf, [0.076, 0.076, 0.096], F.fell, stufe ? { ws: 4, hs: 2 } : { ws: 7, hs: 4 });
+  const teil = (R, f, o = {}, w = N.fein ? FEIN : VOGEL[stufe]) => wulst(N, vogelReihen(N, stufe, R).map(([h, z, b, d]) => [0, h + y, z, b * k, d * k]), w, () => f, o);
+  teil([[0.62, -0.34, 0.055, 0.055], [0.63, -0.24, 0.155, 0.14], [0.665, -0.04, 0.215, 0.2], [0.72, 0.13, 0.205, 0.2], [0.83, 0.24, 0.145, 0.15]], F.fell, { anfang: 0.05, ende: 0.05 });
+  teil([[0.84, 0.22, 0.12, 0.13], [0.99, 0.28, 0.088, 0.092], [1.13, 0.28, 0.078, 0.082]], F.fell, {}, N.fein ? BEIN_FEIN : stufe ? rundum(0, 120) : rundum(0, 72, 144));
+  const kopf = [0, 1.2 + y, 0.31];
+  vogelKopf(N, stufe, kopf, 0.112, [1, 0.2, 0.8], 0.03);
   const nach = norm([0, -0.3, 1]);
-  N.schlauch(0, [plus(kopf, nach, 0.06), plus(kopf, nach, 0.36)], [0.036 * k, 0.014 * k], F.nase, { n: stufe ? 3 : 6, spitze: 0.02 });
+  N.schlauch(0, N.fein ? [plus(kopf, nach, 0.085), plus(kopf, nach, 0.2), plus(kopf, nach, 0.33)] : [plus(kopf, nach, 0.085), plus(kopf, nach, 0.33)], N.fein ? [0.05, 0.039, 0.022] : [0.05 * k, 0.022 * k], F.nase, { n: N.fein ? 9 : stufe ? 3 : 6, spitze: 0.02 });
   for (const sx of [-1, 1]) {
     // die Schwungfedern: schwarz, sie decken das Hinterteil
-    const fluegel = [[0.14, 0.76, 0.09, 0.04, 0.09], [0.165, 0.72, -0.1, 0.05, 0.14], [0.12, 0.68, -0.32, 0.045, 0.1], [0.04, 0.63, -0.52, 0.02, 0.03]].map(([x, h, ...r]) => [sx * x, h + y, ...r]);
-    if (stufe === 0) {
-      wulst(N, fluegel, rundum(0, 60, 120, 180), (i) => (i ? F.fell2 : F.fell), { anfang: 0.03, ende: 0.02 });
-      auge(N, kopf, [sx, 0.12, 0.3], 0.016, { n: 5, punkt: false });
-    } else if (stufe === 1) wulst(N, [fluegel[1], fluegel[3]], rundum(0, 90, 180), () => F.fell2, { anfang: 0.04 });
-    if (y === 0 && stufe < 2) N.stab(0, [sx * 0.06, 0.6, 0.0], [sx * 0.065, 0, 0.02], stufe ? 0.024 : 0.018, F.band, { n: 3 });
+    const fluegel = [[0.175, 0.76, 0.1, 0.05, 0.1], [0.205, 0.72, -0.1, 0.055, 0.155], [0.155, 0.68, -0.32, 0.05, 0.11], [0.06, 0.63, -0.52, 0.025, 0.035]].map(([x, h, ...r]) => [sx * x, h + y, ...r]);
+    if (stufe === 0) wulst(N, N.fein ? weich(fluegel, 2) : fluegel, N.fein ? BEIN_FEIN : rundum(0, 60, 120, 180), (i) => (i > (N.fein ? 1 : 0) ? F.fell2 : F.fell), { anfang: 0.04, ende: 0.03 });
+    else if (stufe === 1) wulst(N, [fluegel[1], fluegel[3]], rundum(0, 90, 180), () => F.fell2, { anfang: 0.04 });
+    if (y === 0 && stufe < 2) N.stab(0, [sx * 0.07, 0.6, 0.0], [sx * 0.075, 0, 0.02], stufe ? 0.03 : 0.026, F.band, { n: N.fein ? 7 : 3 });
   }
-  if (stufe === 2) wulst(N, [[0, 0.69 + y, -0.08, 0.2, 0.16], [0, 0.62 + y, -0.5, 0.05, 0.04]], rundum(0, 120), () => F.fell2, {});
+  if (stufe === 2) wulst(N, [[0, 0.69 + y, -0.08, 0.23, 0.19], [0, 0.62 + y, -0.5, 0.06, 0.05]], rundum(0, 120), () => F.fell2, {});
 }
 function horst(N, stufe) {
   const H = 7.4;
@@ -453,11 +522,11 @@ function horst(N, stufe) {
 // --- Herden -----------------------------------------------------------------------------------------------------------------
 // Hörner: Punkte und Radien. Kurz (Braunvieh), weit und hochgebogen (Hochlandrind), wie eine Leier (Graurinder der Steppe), sehr weit
 // zur Seite (Longhorn), Schnecke (Heidschnucke)
-const HORN = [[[0.1, 0.2, 0], [0.27, 0.26, 0.03], [0.34, 0.42, 0.08]], [0.045, 0.04, 0.026]];
-const WEIT = [[[0.1, 0.2, 0], [0.42, 0.18, 0.06], [0.6, 0.3, 0.13], [0.62, 0.5, 0.15]], [0.055, 0.05, 0.042, 0.026]];
-const LEIER = [[[0.1, 0.2, 0], [0.32, 0.3, 0], [0.47, 0.56, 0.02], [0.43, 0.82, 0]], [0.055, 0.05, 0.042, 0.026]];
-const LONGHORN = [[[0.1, 0.2, 0], [0.5, 0.24, 0.04], [0.86, 0.26, 0.1], [1.02, 0.46, 0.12]], [0.06, 0.055, 0.045, 0.028]];
-const SCHNECKE = [[[0.06, 0.12, 0.02], [0.18, 0.15, -0.06], [0.24, 0.04, -0.13], [0.23, -0.08, -0.06], [0.27, -0.1, 0.06]], [0.042, 0.04, 0.034, 0.026, 0.016]];
+const HORN = [[[0.13, 0.25, 0], [0.31, 0.32, 0.03], [0.38, 0.48, 0.08]], [0.045, 0.04, 0.026]];
+const WEIT = [[[0.13, 0.25, 0], [0.46, 0.26, 0.06], [0.64, 0.38, 0.13], [0.66, 0.58, 0.15]], [0.055, 0.05, 0.042, 0.026]];
+const LEIER = [[[0.13, 0.25, 0], [0.36, 0.36, 0], [0.5, 0.62, 0.02], [0.46, 0.86, 0]], [0.055, 0.05, 0.042, 0.026]];
+const LONGHORN = [[[0.13, 0.25, 0], [0.52, 0.3, 0.04], [0.88, 0.32, 0.1], [1.02, 0.5, 0.12]], [0.06, 0.055, 0.045, 0.028]];
+const SCHNECKE = [[[0.08, 0.16, 0.02], [0.21, 0.19, -0.06], [0.28, 0.07, -0.13], [0.27, -0.06, -0.06], [0.3, -0.08, 0.06]], [0.042, 0.04, 0.034, 0.026, 0.016]];
 
 /**
  * Herden: art (Schnitt), farben, tiere je [Haltung, x, z, Drehung (Grad), Kopf zur Seite (Grad), Größe, Nummer, y = 0] und f(nr),
@@ -507,16 +576,17 @@ const fertig = new Map();
  */
 export function* herdeRaten(name) {
   const { art, farben, tiere, f, mass = 2.6 } = HERDEN[name];
-  const bau = (stufe, haltung, dreh, jung, nr) => (N) => {
+  const bau = (stufe, haltung, dreh, jung, nr, fein) => (N) => {
+    N.fein = fein;
     if (art.bau) art.bau(N, stufe, haltung);
     else vierbeiner(N, stufe, art, haltung, { ...f(nr), jung }, { dreh: dreh * D, schritt: haltung === 'frisst' ? 0.16 : 0.07 });
   };
   const stuecke = [];
-  for (const stufe of [0, 1, 2]) {
+  for (const [stufe, fein] of [[0], [1], [2], [0, true]]) {
     stuecke.push([]);
     for (const [haltung, x, z, ry, dreh, s, nr, y = 0] of tiere) {
       if (fertig.has(name)) return;
-      stuecke[stufe].push(ohneWurf(() => ({ netz: naehe({ mass, bau: bau(stufe, haltung, dreh, s < 0.7, nr) }), x, y, z, ry: ry * D, s, farben })));
+      stuecke.at(-1).push(ohneWurf(() => ({ netz: naehe({ mass, bau: bau(stufe, haltung, dreh, s < 0.7, nr, fein) }), x, y, z, ry: ry * D, s, farben })));
       yield;
     }
   }
@@ -527,7 +597,7 @@ export function* herdeRaten(name) {
   }
   if (!fertig.has(name)) fertig.set(name, ohneWurf(() => formen(...formenDerHerde)));
 }
-/** Geometrie einer Herde für das Material Plüsch mit ihren drei Formen (shapes.js formen); immer dieselbe, nie freigeben. */
+/** Geometrie einer Herde für das Material Plüsch mit ihren drei Formen und der vierten ganz nah (shapes.js formen); immer dieselbe, nie freigeben. */
 export function herde(name) {
   if (!fertig.has(name)) amStueck(herdeRaten(name));
   return fertig.get(name);

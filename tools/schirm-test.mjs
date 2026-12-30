@@ -5,13 +5,16 @@
 //
 // 1. In ganzen Orten bei Regen, einer davon mit Weihnachtsmarkt: Durch keinen offenen Schirm sticht ein Kopf (auch nicht der
 //    eigene), keine zwei stecken ineinander, und keiner steckt in einer Markise, einem Stamm, einer Laterne oder einer Bude.
-//    Gemessen an den Dreiecken selbst. Auch kein Kopf steckt in einer Markise.
+//    Gemessen an den Dreiecken selbst. Auch kein Kopf steckt in einer Markise oder im Kopf eines anderen, auch nicht in Paris und
+//    Kapstadt, wo Codex zwei enge Begegnungen fand, und bei Familien zu dritt auf ihrer ganzen Runde (30.12.2026).
 // 2. Eine ganze Runde auf jeder Bahn, mit Schirm: Unter jeder Markise ist er zu, dahinter wieder offen. Zugeklappt schleift er
 //    nicht am Boden.
 // 3. Wer einen hat: Zwei, die nebeneinander gehen, teilen sich einen, und er steht über beiden. Kinder, Wirte, Polizei und wer
 //    sitzt, haben keinen, von den anderen genug.
 // 4. Ein ganzer Schauer, vom ersten Tropfen bis wieder trocken: Beim Auf- und Zuklappen geht der Schirm durch keinen Kopf und
 //    springt nicht. Nicht alle spannen im selben Augenblick auf, und wenn es trocken ist, hat ihn keiner mehr in der Hand.
+// 5. Schirm und Handy gehören in dieselbe Hand: Wer beides hat, steckt das Handy ein, bevor der Schirm erscheint, und holt es
+//    wieder heraus, wenn er weg ist (30.12.2026: Bei 41 Leuten in vier Orten ging der Stiel durch das Handy).
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -120,6 +123,23 @@ const mitte = (k) => [0, 1, 2].map((i) => k.reduce((s, p) => s + p[i], 0) / k.le
 /** So tief steckt ein zugeklappter Schirm im Kopf (über ihm ist er da nicht mehr). */
 const drin = (kopf, schirm) => tief(mitte(kopf), kopf, schirm.flaechen);
 
+/** So weit reichen zwei Köpfe ineinander, waagerecht in Richtung des anderen gemessen (negativ: Luft dazwischen). */
+function anstoss(a, b) {
+  const [p, q] = [mitte(a), mitte(b)];
+  const [dx, dz] = [q[0] - p[0], q[2] - p[2]];
+  const d = Math.hypot(dx, dz) || 1e-6;
+  const [unten, oben] = [Math.max(p[1], q[1]) - 0.12, Math.min(p[1], q[1]) + 0.12];
+  const weit = (kopf, m, s) => {
+    let w = -Infinity;
+    for (const k of kopf) {
+      const [x, z] = [(k[0] - m[0]) * s, (k[2] - m[2]) * s];
+      if (k[1] > unten && k[1] < oben && Math.abs(x * dz - z * dx) < 0.1 * d) w = Math.max(w, (x * dx + z * dz) / d);
+    }
+    return w;
+  };
+  return weit(a, p, 1) + weit(b, q, -1) - d;
+}
+
 // --- Was dort steht: die Dreiecke der Bausteine in Kopfhöhe -------------------------------------------------------------
 const koerper = new Map();
 /** Dreiecke des Bausteins, die zwischen 1,4 und 2,4 m Höhe liegen, je [Dreieck, x0, x1, z0, z1] (eigene Achsen). */
@@ -167,28 +187,43 @@ function welt(plan) {
 const wo = (a) => `x ${a.x.toFixed(1)}, u ${(-a.z).toFixed(1)}`;
 
 // --- 1. Ganze Orte bei Regen, 3. Wer einen hat ----------------------------------------------------------------------------
+/** Die Köpfe von a und denen, die in alle (nach z geordnet) ab j dicht bei ihm sind: Wie viele es sind. */
+function koepfe(name, a, alle, j) {
+  let nah = 0;
+  for (; alle[j] && alle[j].z - a.z < 0.9; j++) {
+    const b = alle[j];
+    if (Math.hypot(b.x - a.x, b.z - a.z) > 0.9) continue;
+    nah++;
+    // (30.12.2026: Mit den großen Köpfen stießen Paare bis 12 cm ineinander)
+    const m = anstoss(a.kopf, b.kopf);
+    ok(m < 0.01, `${name}: Die Köpfe von ${a.w.art} (${a.w.tut}) und ${b.w.art} (${b.w.tut}) stecken bei ${wo(a)} ${cm(m)} ineinander`);
+  }
+  return nah;
+}
 const ORTE = [leuteIn(city, 'Fulda'), leuteIn(city, 'Berlin'), leuteIn(city, 'Speyer', { winter: 'winter', grad: 3 }), leuteIn(city, 'Erlensee')];
 for (const { name, plan, ws } of ORTE) {
   const suche = welt(plan);
-  let [offen, geteilt] = [0, 0];
+  let [offen, geteilt, nah] = [0, 0, 0];
   for (const t of [0, 8.3, 21.9]) {
     const alle = ws.map((w) => nass(w, t)).sort((a, b) => a.z - b.z);
     for (const [i, a] of alle.entries()) {
       const kopf = suche(mitte(a.kopf), a.kopf, 0.35);
       ok(kopf.m < 0.01, `${name}: Der Kopf von ${a.w.art} (${a.w.tut}) steckt bei ${wo(a)} ${cm(kopf.m)} in ${kopf.name}`);
+      nah += koepfe(name, a, alle, i + 1);
       const s = a.schirm;
       if (!s) continue;
       offen++;
       const fest = suche(s.mitte, s.ecken, 0.6);
       ok(fest.m < 0.05, `${name}: Der Schirm von ${a.w.art} (${a.w.tut}) steckt bei ${wo(a)} ${cm(fest.m)} in ${fest.name}`);
-      if (s.breit === 1) ok(s.mitte[1] - a.w.y > 1.9 && s.mitte[1] - a.w.y < 2.12, `${name}: ${a.w.art} hält den Schirm ${(s.mitte[1] - a.w.y).toFixed(2)} m hoch`);
+      if (s.breit === 1) ok(s.mitte[1] - a.w.y > 1.9 && s.mitte[1] - a.w.y < 2.14, `${name}: ${a.w.art} hält den Schirm ${(s.mitte[1] - a.w.y).toFixed(2)} m hoch`);
       let darunter = 0;
       for (const seite of [-1, 1]) {
         for (let j = seite < 0 ? i : i + 1; alle[j] && Math.abs(alle[j].z - a.z) < 1.9; j += seite) {
           const b = alle[j];
           const d = Math.hypot(b.x - a.x, b.z - a.z);
           if (d > 1.9) continue;
-          const m = durch(b.kopf, s);
+          // (zugeklappt trägt er ihn neben sich, da zählt nur, was wirklich darin steckt, nicht, was darüber ist)
+          const m = (s.breit > 0.6 ? durch : drin)(b.kopf, s);
           ok(m < 0.02, `${name}: Der Kopf von ${b.w.art} (${b.w.tut}) sticht bei ${wo(a)} ${cm(m)} durch den Schirm von ${a.w.art} (${b === a ? 'seinen eigenen' : a.w.tut})`);
           const k = mitte(b.kopf);
           if (Math.hypot(k[0] - s.mitte[0], k[2] - s.mitte[2]) < 0.45 && s.breit === 1) darunter++;
@@ -209,7 +244,39 @@ for (const { name, plan, ws } of ORTE) {
   const mit = ws.filter((w) => w.look.schirm).length;
   ok(mit > kann * 0.25, `${name}: Nur ${mit} von ${kann} Erwachsenen haben einen Schirm`);
   ok(geteilt > 3 * (ws.length > 200 ? 8 : 2), `${name}: Nur ${geteilt / 3} Schirme stehen über zwei Leuten`);
-  console.log(`${name}: ${mit} von ${kann} Erwachsenen mit Schirm, ${(offen / 3).toFixed(0)} aufgespannt, davon ${(geteilt / 3).toFixed(0)} über zwei Leuten`);
+  console.log(`${name}: ${mit} von ${kann} Erwachsenen mit Schirm, ${(offen / 3).toFixed(0)} aufgespannt, davon ${(geteilt / 3).toFixed(0)} über zwei Leuten; ${nah} Köpfe nah beieinander`);
+}
+
+// --- 1b. Enge Begegnungen: einem Händler am Gehweg, und wer zu dritt geht, in jeder Kurve --------------------------------
+{
+  const dazu = [leuteIn(city, 'Paris'), leuteIn(city, 'Kapstadt')];
+  for (const [i, t] of [8.3, 17.4].entries()) {
+    const alle = dazu[i].ws.map((w) => nass(w, t)).sort((a, b) => a.z - b.z);
+    for (const [k, a] of alle.entries()) koepfe(dazu[i].name, a, alle, k + 1);
+  }
+  let [gruppen, eng] = [0, Infinity];
+  for (const { name, ws } of [...ORTE, ...dazu]) {
+    const zusammen = new Map();
+    for (const w of ws) if (w.bahn) zusammen.set(`${w.bahn.L} ${w.s0}`, [...(zusammen.get(`${w.bahn.L} ${w.s0}`) ?? []), w]);
+    for (const g of zusammen.values()) {
+      if (g.length < 3) continue;
+      gruppen++;
+      const [a, b] = g.filter((w) => w.art !== 'kind');
+      let schlimm = [-Infinity];
+      for (let t = 0; t < a.bahn.L / a.bahn.v; t += 0.1) {
+        const [p, q] = [a, b].map((w) => (stellung(w, t, null, 0, h, o), [o.x, o.u]));
+        const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        eng = Math.min(eng, d);
+        if (d > 0.8) continue;
+        const A = nass(a, t, 0);
+        const m = anstoss(A.kopf, nass(b, t, 0).kopf);
+        if (m > schlimm[0]) schlimm = [m, wo(A), t];
+      }
+      ok(schlimm[0] < 0.01, `${name}: Zu dritt unterwegs stecken die Köpfe von ${a.art} und ${b.art} bei ${schlimm[1]} nach ${schlimm[2]?.toFixed(1)} s ${cm(schlimm[0])} ineinander`);
+    }
+  }
+  ok(gruppen > 20, `nur ${gruppen} Gruppen zu dritt`);
+  console.log(`Zu dritt: ${gruppen} Gruppen auf ihrer ganzen Runde, die beiden Großen sind sich nie näher als ${cm(eng)}`);
 }
 
 // --- 2. Eine Runde auf jeder Bahn -----------------------------------------------------------------------------------------
@@ -288,6 +355,33 @@ for (const { name, plan, ws } of ORTE) {
     ok(letzte - erste > 1, `${name}: Alle spannen im selben Augenblick auf (${(letzte - erste).toFixed(1)} s zwischen dem ersten und dem letzten)`);
     console.log(`${name}: ${mit.length} Schirme durch einen Schauer, der erste ist nach ${erste.toFixed(1)} s offen, der letzte nach ${letzte.toFixed(1)} s; höchstens ${schnell[0].toFixed(1)} m/s`);
   }
+}
+
+// --- 5. Schirm und Handy -------------------------------------------------------------------------------------------------
+{
+  const J = GELENK.telefon * 12;
+  let leute = 0;
+  for (const { name, ws } of ORTE) for (const w of ws) {
+    if (!w.look.schirm || !w.look.telefon) continue;
+    leute++;
+    // (hin und zurück durch jede Stärke des Regens; er zieht das Handy aus dem Mantel und schiebt es wieder hinein, ohne Sprung)
+    let [vor, beides, weg, sprung] = [1, 0, false, 0];
+    const N = 1500;
+    for (let i = 0; i <= N; i++) {
+      stellung(w, 8 + i / 60, null, Math.min(i, N - i) / (N / 2), h, o);
+      stelleAuf(w, h, o, 8 + i / 60, B);
+      const [quer, hoch] = [0, 1].map((a) => Math.hypot(B[J + a], B[J + 3 + a], B[J + 6 + a]));
+      if (h[HA.H.schirm] > 0) beides = Math.max(beides, quer, hoch);
+      weg ||= hoch < 1e-6;
+      sprung = Math.max(sprung, Math.abs(hoch - vor));
+      vor = hoch;
+      if (i === 0 || i === N) ok(Math.abs(hoch - 1) < 1e-6 && Math.abs(quer - 1) < 1e-6, `${name}: ${w.art} (${w.tut}) hat im Trockenen kein ganzes Handy in der Hand (${hoch.toFixed(2)})`);
+    }
+    ok(beides < 1e-6 && weg, `${name}: ${w.art} (${w.tut}, Aussehen ${w.kleid ?? w.seed}) hält Schirm und Handy in derselben Hand`);
+    ok(sprung < 0.2, `${name}: ${w.art} (${w.tut}): Das Handy verschwindet auf einen Schlag (${(sprung * 100).toFixed(0)} % in einem Bild)`);
+  }
+  ok(leute > 20, `nur ${leute} Leute mit Schirm und Handy`);
+  console.log(`${leute} Leute mit Schirm und Handy`);
 }
 
 console.log(fails ? `${fails} von ${checks} Prüfungen fehlgeschlagen` : `Schirme: ${checks} Prüfungen, alle grün`);

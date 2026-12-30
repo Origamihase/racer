@@ -132,13 +132,19 @@ export function tafelLage(w) {
   return { x: w.x + Math.sin(w.yaw) * v, y: w.y + y * w.gross - 0.02, z: -w.u + Math.cos(w.yaw) * v, ry: w.yaw };
 }
 
+/** Im Café (street.js cafeSet) beginnt die Tischplatte so weit vor der Mitte des Stuhls (m). */
+const TISCH = 0.3;
+
 /**
  * Gespräche: Wer eine Gruppe hat (mit.gruppe, stadtleben.js), redet mit ihr; dazu Stehende des Plans, die höchstens 1,9 m
  * auseinander stehen, und Nachbarn auf einer Bank. Danach hat jeder mit = { seed, k (der wievielte), zu: [Winkel zu jedem] }.
  */
 function gespraeche(ws) {
   const gruppen = new Map();
-  for (const w of ws) if (w.mit) gruppen.set(w.mit.gruppe, [...(gruppen.get(w.mit.gruppe) ?? []), w]);
+  for (const w of ws) if (w.mit) {
+    gruppen.set(w.mit.gruppe, [...(gruppen.get(w.mit.gruppe) ?? []), w]);
+    w.tisch = /^cafe/.test(w.mit.gruppe);
+  }
   const rede = (g, seed) => {
     for (const p of g) {
       const zu = g.map((q) => (q === p ? 0 : w0(p) ? p.mit.blick : kurz(Math.atan2(q.x - p.x, -(q.u - p.u)) - p.yaw)));
@@ -197,7 +203,7 @@ function schirme(ws) {
       const v = ws.find((q) => q.bahn && q.bahn === w.bahn && q.s0 === w.s0 && Math.abs(q.quer - w.quer) > 0.3);
       // (links geht, wer ihn in der rechten Hand zwischen beiden trägt)
       if (w.weg || v?.quer > w.quer) zu(w);
-      else if (v) Object.assign(w.dach, { x: (v.quer - w.quer) / 2 / w.gross, y: w.dach.y + 0.055, z: ((v.laengs - w.laengs) / 2 + 0.12) / w.gross });
+      else if (v) Object.assign(w.dach, { x: (v.quer - w.quer) / 2 / w.gross, y: w.dach.y + 0.085, z: ((v.laengs - w.laengs) / 2 + 0.12) / w.gross });
       // (nur wer allein geht, hat vor sich Platz, ihn hinunterzuschwenken)
       w.dach.schwenkt = !!w.bahn && !ws.some((q) => q !== w && q.bahn === w.bahn && q.s0 === w.s0);
     }
@@ -206,6 +212,9 @@ function schirme(ws) {
     const [c, s] = [Math.cos(w.yaw) * w.gross, Math.sin(w.yaw) * w.gross];
     const [mx, mu] = [w.x + c * x + s * z, w.u + s * x - c * z];
     if (offen.some(([a, b]) => Math.hypot(a - mx, b - mu) < 1.12)) return false;
+    // (zugeklappt hält er ihn rechts vorn neben dem Kopf, haltung.js schirmen: Steht dort einer, ginge er beim Aufspannen durch ihn)
+    const [kx, ku] = [w.x - 0.31 * c + 0.34 * s, w.u - 0.31 * s - 0.34 * c];
+    if (steht.some((q) => q !== w && Math.hypot(q.x - kx, q.u - ku) < 0.42)) return false;
     offen.push([mx, mu]);
     // (steht jemand am Rand darunter, hält er ihn höher)
     const hoch = steht.some((q) => q !== w && Math.abs(Math.hypot(q.x - mx, q.u - mu) - 0.6) < 0.25);
@@ -334,7 +343,7 @@ export function aufBahn(w, t, out) {
   bei(w, s, out);
   if (out.eng > 0 && w.quer) {
     // (wer weiter innen geht, muss weniger ausweichen)
-    s += klemme(w.quer / 0.24, -1, 1) * 0.4 * out.eng;
+    s += klemme(w.quer / 0.24, -1, 1) * 0.4 * Math.min(1, 1.5 * out.eng);
     bei(w, s, out);
   }
   const mitte = w.eile ? HA.LAUF_MITTE : HA.MITTE;
@@ -477,7 +486,7 @@ export function stellung(w, t, carU, regen, h, out) {
     }
   }
   // Grundhaltung
-  if (w.tut === 'sitzt') HA.sitzen(h, w.K, 0.475 / w.gross, t, seed);
+  if (w.tut === 'sitzt') HA.sitzen(h, w.K, 0.475 / w.gross, t, seed, w.tisch ? TISCH / w.gross : 0);
   else if (w.tut === 'schild') HA.schildhalten(h, w.K, t, seed);
   else if (w.eile) HA.rennen(h, out.p, w.weite, w.K);
   else if (out.geht === 1) {
@@ -528,14 +537,15 @@ export function stellung(w, t, carU, regen, h, out) {
   if (w.tut === 'spielt') HA.spielen(h, w.K, t, seed);
   if (look.tasche === 'becher') HA.trinken(h, t, seed);
   if (look.stock) HA.hand(h, 1, 0.12, -0.72, 0.26 + (out.geht > 0 ? 0.1 * out.geht * Math.cos(Math.PI * 2 * out.p) : 0), 0.5, -0.2, -1);
-  if (look.hund) HA.hand(h, 1, 0.12, -0.8, 0.2, 0.4, -0.2, -1);
+  if (look.hund) HA.hand(h, 1, 0.18, -0.78, 0.25, 0.4, -0.2, -1);
   if (look.ballon) HA.hand(h, 1, 0.2, -0.34, 0.32, 0.6, -0.7, -0.3);
+  const auf = look.schirm ? klemme((regen - w.dach.ab) / 0.3, 0, 1) : 0;
   if (look.telefon && w.tut !== 'filmt') {
-    // eine Weile aufs Telefon, dann wieder in die Welt
-    const telefon = weich((wechsel(t, 11, 0.9, seed + 81) - 0.42) * 8) * (1 - 0.8 * wagen);
+    // eine Weile aufs Telefon, dann wieder in die Welt; kommt Regen, steckt er es ein, bevor er nach dem Schirm greift (schirmen)
+    h[H.eingesteckt] = weich(auf * 10);
+    const telefon = weich((wechsel(t, 11, 0.9, seed + 81) - 0.42) * 8) * (1 - 0.8 * wagen) * (1 - h[H.eingesteckt]);
     HA.telefon(h, t, telefon, seed);
   }
-  const auf = look.schirm ? klemme((regen - w.dach.ab) / 0.3, 0, 1) : 0;
   if (look.schirm) HA.schirmen(h, w.K, auf, w.dach, out.eng, regen > 0 && w.bahn ? markise(w, out.c) : 0);
   if (w.tut === 'filmt') HA.filmen(h, t, 1, seed, !traegtLinks(look));
   // (hält die Hand, mit der er winkt, gerade den Schirm, winkt er nicht)
@@ -623,7 +633,7 @@ export function besetze(w, grad = 17, o = null, schrank = null) {
   w.winkt = r(6) < (erwachsen ? 0.12 : 0.55) && !look.gitarre && w.tut !== 'schild' && !w.hand && w.winkArm !== 0;
   w.laune = !look.gitarre && !look.tasche && !look.stock && !look.hund && !look.ballon && !look.schirm && !look.telefon && !look.schuerze;
   // (ab: So stark regnet es, wenn er den Schirm aufspannt)
-  w.dach = { x: -0.08, y: (1.97 + 0.04 * r(8)) / look.gross, z: 0.26, ab: 0.03 + 0.22 * r(9) };
+  w.dach = { x: -0.08, y: (1.99 + 0.04 * r(8)) / look.gross, z: 0.26, ab: 0.03 + 0.22 * r(9) };
   w.weite = 1;
   if (w.bahn) planeBahn(w, K);
   else if (w.weg) plane(w, K);
@@ -691,7 +701,7 @@ function huellen(g) {
 const DARSTELLER = {
   // aus dem Plan (darsteller, stadtleben.js)
   art: '', tut: '', x: 0.5, y: 0.5, u: 0.5, yaw: 0.5, kleid: undefined, seed: 0, bahn: undefined, s0: undefined, weg: undefined, mit: undefined,
-  hand: undefined, eile: undefined, fang: undefined, hoert: undefined, schaut: undefined, schirm: undefined, unter: undefined, halter: undefined,
+  hand: undefined, eile: undefined, fang: undefined, hoert: undefined, schaut: undefined, schirm: undefined, unter: undefined, halter: undefined, tisch: false,
   // wen er gerade bedient (scenes/marktkauf.js): { blick: Winkel zu ihm, laut: 0 … 1, so sehr redet er selbst }
   kunde: null,
   // was fest ist (besetze, plane, planeBahn, haendchen)

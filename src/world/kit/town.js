@@ -292,7 +292,7 @@ defs.maypole = {
       const y = 4.6 + i * 2.3;
       const l = 1.9 - i * 0.3;
       F.box(0, y, 0, l * 2, 0.09, 0.09, CITY.woodDark);
-      if (near) for (const s of [-1, 1]) b.at(s * (l - 0.35), y, 0, 0, () => icon3d(b, icons[i * 2 + (s > 0 ? 1 : 0)]));
+      if (near) for (const s of [-1, 1]) b.at(s * (l - 0.35), y, 0, 0, () => icon3d(b, icons[i * 2 + (s > 0 ? 1 : 0)], 0));
     }
     return { w: 4, d: 4, h: h + 2.2, centre: true };
   },
@@ -458,7 +458,7 @@ hofgiebel('hinterAlm', 'village', { w: 9, d: 8, floors: 2, rh: 2.1, roofCol: ROO
   F.tri([-4.4, h, 0.02], [4.4, h, 0.02], [0, h + 2.04, 0.02], CITY.woodDark);
   F.rect(0, h + 0.27, 0.04, 1, 0.85, CITY.wood);
   F.rect(0, h + 0.37, 0.05, 0.8, 0.65, CITY.ink);
-  F.box(0, 3, 0.26, 8.6, 0.24, 0.62, CITY.woodDark, { skip: 'kb' });
+  F.box(0, 3, 0.26, 8.6, 0.24, 0.62, CITY.woodDark, { skip: 'k' });
   F.rect(0, 3.22, 0.55, 8.5, 0.88, CITY.wood);
   for (let i = -4; i <= 4; i++) F.rect(i, 3.24, 0.57, 0.13, 0.86, CITY.woodDark);
   F.rect(0, 4.1, 0.57, 8.6, 0.15, CITY.woodDark);
@@ -800,8 +800,14 @@ defs.supermarket = {
       for (const [x, z] of [[-1.1, -2.2], [1.1, -2.2], [-1.1, 2.2], [1.1, 2.2]]) F.cyl(x, 0.08, z, 0.05, 0.05, 2.1, PAL.steel, { seg: 5 });
       F.rbox(0, 2.15, 0, 2.6, 0.12, 5, 0.3, PAL.awning[1], { bottom: true });
       if (near) for (let i = 0; i < 5; i++) {
-        F.box(0, 0.5, -1.6 + i * 0.5, 0.6, 0.5, 0.42, PAL.steel, { g: [0.9, 1.05] });
-        G.box(0, 0.98, -1.4 + i * 0.5, 0.62, 0.06, 0.06, PAL.red);
+        const z = -1.6 + i * 0.5;
+        F.box(0, 0.5, z, 0.6, 0.5, 0.42, PAL.steel, { g: [0.9, 1.05] });
+        G.box(0, 0.98, z + 0.2, 0.62, 0.06, 0.06, PAL.red);
+        // Gestell und Rollen: Ohne sie schwebten die Körbe einen halben Meter über dem Asphalt
+        for (const x of [-0.25, 0.25]) {
+          F.box(x, 0.18, z, 0.04, 0.34, 0.36, PAL.steel, { skip: 'tb' });
+          for (const s of [-0.14, 0.14]) F.box(x, 0.08, z + s, 0.05, 0.1, 0.1, PAL.ink, { skip: 'b' });
+        }
       }
     });
     // Halle mit Farbband, Glaseingang und Schild

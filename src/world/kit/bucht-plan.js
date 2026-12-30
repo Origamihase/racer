@@ -12,8 +12,10 @@ export const TIEF = 3.46;
 export const LUFT = 0.25;
 /** So weit hinter dem Bordstein stehen die Laternen eines Orts. */
 export const LATERNEN = 0.45;
-// Parkschild: so weit vor dem ersten Auto und vom Bordstein (hinter der Reihe der Laternen, vor dem Gehweg)
-const PARKEN = { vor: 0.5, d: 1.35, suche: 1.6 };
+// Parkschild: so weit vor dem ersten Auto und vom Bordstein (hinter der Reihe der Laternen, vor dem Gehweg). drohne: Steht vor
+// der Lücke kein Auto, dann wenigstens so weit vor ihr. Die Drohne folgt dem geparkten Wagen 1,3 m vor der Lücke, genau in
+// der Höhe des P (main/kameras.js): Bei 0,5 m stand es 80 cm vor ihr und verdeckte beim Ein- und Ausparken alles.
+const PARKEN = { vor: 0.5, d: 1.35, suche: 1.6, drohne: 1.9 };
 // Geparkte Autos auf dem Streifen am Bordstein. aussen: So weit hinter ihm ist ihre rechte Seite – weiter rechts geht, wer
 // einen Hund an der Leine hat (layout.js planWalkers). Eines steht vor der Parklücke, noch am Platz, wo niemand geht:
 // platz – dort etwas weiter rechts, so bleibt beim Einlenken mehr Luft (weiter als 2,16 m steht im Ort keines), rand – so dicht an der Lücke, ab – sein Heck
@@ -150,7 +152,7 @@ export function buchtPlan(plan, bucht, { platz, h, schild, kleid, unten, gehalte
   }
   // Das Parkschild steht kurz vor dem ersten Auto, hinter der Reihe der Laternen; sein Platz am Bordstein geht vor
   let parkschild = null;
-  const anfang = Math.min(bucht.u0, ...autos.map((a) => a.u0)) - PARKEN.vor;
+  const anfang = Math.min(bucht.u0 - PARKEN.drohne, ...autos.map((a) => a.u0 - PARKEN.vor));
   for (let k = 0; !parkschild && k <= PARKEN.suche; k += 0.2) {
     const it = add(schild, sx(1, PARKEN.d), top, -(anfang - k), 0);
     const b = aabb(it.fp);

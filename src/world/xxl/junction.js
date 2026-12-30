@@ -14,6 +14,7 @@ import { ONCOMING, MEDIAN_X } from '../road.js';
 import { GeoBuf, boxInto, crossSection, markLine, upQuad, AB_RAIL, RAIL_U, ASPHALT_TILE, VERGE } from './roadkit.js';
 import { BEACON_D, BEACON_X, EDGE_SIGN_X, END_SIGN_D, BEGIN_SIGN_U } from './signplan.js';
 import { UNTER_Y } from './ground.js';
+import { nurImBlick } from '../blickfeld.js';
 
 
 /** Schraffur der Sperrfläche einer Ausfahrt oder Einfädelung bis u = uMax hinter der Spitze, Rahmen der Autobahn. */
@@ -293,8 +294,7 @@ function signPanel(g, solid, mat, x, z, size) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
   m.position.set(x, 1.5 + size / 2, z + 0.03);
   m.castShadow = true;
-  m.frustumCulled = false;
-  g.add(m);
+  g.add(nurImBlick(m));
   boxInto(solid, x, 1.5 + size / 2, z, size / 2, size / 2, 0.025, new THREE.Color(0x9aa0a6));
   for (const dx of [-size * 0.3, size * 0.3]) boxInto(solid, x + dx, 0.75 + size / 2, z - 0.06, 0.04, 0.75 + size / 2, 0.04, new THREE.Color(0x9aa0a6));
 }
@@ -387,7 +387,7 @@ export class Junctions {
     const geo = buf.build();
     if (!geo) return;
     const m = new THREE.Mesh(geo, mat);
-    m.frustumCulled = false;
+    nurImBlick(m);
     m.castShadow = shadow;
     m.receiveShadow = true;
     g.add(m);
@@ -405,7 +405,7 @@ export class Junctions {
     const gore = goreGeometry(link, rampSec, prev, next, forced ? J.endCap - BAR_BACK - 0.5 : J.gore);
     if (gore) {
       const m = new THREE.Mesh(gore, mats.mark);
-      m.frustumCulled = false;
+      nurImBlick(m);
       m.receiveShadow = true;
       g.add(m);
     }
@@ -424,7 +424,7 @@ export class Junctions {
         m.userData.shared = true;
         m.userData.netzAb = link.s - d; // bis zu 300 m vor dem Rest des Knotens
         m.position.set(BEACON_X, 0, d);
-        m.frustumCulled = false;
+        nurImBlick(m);
         m.castShadow = true;
         g.add(m);
       });

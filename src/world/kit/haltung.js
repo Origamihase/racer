@@ -22,8 +22,9 @@ export const H = {
   telefon: 39, // Neigung des Telefons
   abgestellt: 40, // 1: Die Tasche hängt nicht an der Hand, sie steht neben den Füßen am Boden
   dach: 41, breit: 44, lang: 45, // Mitte des Schirmdachs (x, y, z ab dem Boden unter der Figur), wie breit und wie lang es ist (1: offen)
+  eingesteckt: 46, // 1: Das Telefon ist in der Tasche, die Hand braucht er für den Schirm
 };
-export const HALTUNG = 46;
+export const HALTUNG = 47;
 export const neueHaltung = () => new Float64Array(HALTUNG);
 export const neueGelenke = () => new Float64Array(GELENKE * 12);
 
@@ -111,6 +112,41 @@ export const beinMass = (K) => K.bein / 0.6836;
 /** Der weiteste Schritt (gehen a): Ein enger Rock lässt nur kleine zu. */
 export const schrittMax = (K) => (K.saum && K.look.eng ? 0.78 : 1.12);
 
+/** Arme: Stelle ihrer Hand in der Haltung, Gelenke von Oberarm, Ellbogen und Unterarm. */
+const ARME = [[12, J.oaL, J.ebL, J.uaL], [18, J.oaR, J.ebR, J.uaR]];
+const ZIEL = [0, 0, 0];
+/**
+ * Ziel der Hand (von der Schulter oa aus), aus dem Bauch heraus gerückt: Ein Kuscheltier ist rund, und eine Hand, die darin steckt,
+ * sieht aus wie abgeschnitten. Gemessen am Stoff, der außen liegt (figur.js huelle), auf der Höhe der Hand; darunter und darüber
+ * läuft es aus.
+ */
+function vorBauch({ huelle: S, hand: faust }, B, oa, tx, ty, tz) {
+  const o = J.brust * 12;
+  const q = oa * 12 + 9;
+  const [vx, vy, vz] = [B[q] + tx - B[o + 9], B[q + 1] + ty - B[o + 10], B[q + 2] + tz - B[o + 11]];
+  // (in den Achsen der Brust)
+  const x = B[o] * vx + B[o + 3] * vy + B[o + 6] * vz;
+  const y = B[o + 1] * vx + B[o + 4] * vy + B[o + 7] * vz;
+  const z = B[o + 2] * vx + B[o + 5] * vy + B[o + 8] * vz;
+  [ZIEL[0], ZIEL[1], ZIEL[2]] = [tx, ty, tz];
+  const rand = faust * 0.75;
+  const [unten, oben] = [S[0].y - faust, S[S.length - 2].y];
+  if (y <= unten || y >= oben) return ZIEL;
+  let i = 1;
+  while (i < S.length - 1 && S[i].y < y) i++;
+  const [A, C] = [S[i - 1], S[i]];
+  const t = Math.min(1, Math.max(0, (y - A.y) / (C.y - A.y)));
+  const m = A.z + (C.z - A.z) * t;
+  const rx = A.rx + (C.rx - A.rx) * t + rand;
+  const rz = A.rz + (C.rz - A.rz) * t + rand;
+  const d = Math.sqrt((x / rx) ** 2 + ((z - m) / rz) ** 2) || 1e-6;
+  if (d >= 1) return ZIEL;
+  const w = Math.min(1, (y - unten) / faust, (oben - y) / faust) * (1 / d - 1);
+  const [dx, dz] = [x * w, (z - m) * w];
+  for (let k = 0; k < 3; k++) ZIEL[k] += B[o + k * 3] * dx + B[o + k * 3 + 2] * dz;
+  return ZIEL;
+}
+
 /**
  * Lage aller Gelenke für die Haltung h einer Figur mit den Maßen K (figur.js koerper), in B. Die Figur steht bei
  * (x, y, z) und schaut nach yaw (0 = +z, wächst nach +x).
@@ -134,8 +170,10 @@ export function gelenke(K, h, B, x = 0, y = 0, z = 0, yaw = 0) {
   an(B, J.brust, J.oaL, K.schulterX, ys, 0);
   an(B, J.brust, J.oaR, -K.schulterX, ys, 0);
   const a = K.arm;
-  glied(B, J.oaL, J.ebL, J.uaL, K.A1, (cy * h[12] + sy * h[14]) * a, h[13] * a, (cy * h[14] - sy * h[12]) * a, cy * h[15] + sy * h[17], h[16], cy * h[17] - sy * h[15], 1);
-  glied(B, J.oaR, J.ebR, J.uaR, K.A1, (cy * h[18] + sy * h[20]) * a, h[19] * a, (cy * h[20] - sy * h[18]) * a, cy * h[21] + sy * h[23], h[22], cy * h[23] - sy * h[21], 1);
+  for (const [i, oa, eb, ua] of ARME) {
+    const T = vorBauch(K, B, oa, (cy * h[i] + sy * h[i + 2]) * a, h[i + 1] * a, (cy * h[i + 2] - sy * h[i]) * a);
+    glied(B, oa, eb, ua, K.A1, T[0], T[1], T[2], cy * h[i + 3] + sy * h[i + 5], h[i + 4], cy * h[i + 5] - sy * h[i + 3], 1);
+  }
   // Beine: Hüfte am Becken, der Knöchel steht zum Boden
   an(B, J.becken, J.osL, K.hipX, 0, 0);
   an(B, J.becken, J.osR, -K.hipX, 0, 0);
@@ -355,7 +393,11 @@ export function anhang(K, h, B, x = 0, y = 0, z = 0, yaw = 0) {
     ORT2[2] = z - sy * lx + cy * lz;
     spanne(B, J.stock, handOrt(K, B, 1, ORT), ORT2, sy, cy);
   }
-  if (look.telefon) anHand(K, B, J.telefon, -1, yaw + h[H.ky], h[H.telefon], 0);
+  // (hängt das Handy, kippt es unten etwas nach außen, weg von Mantel und Bein)
+  if (look.telefon) {
+    const a = anHand(K, B, J.telefon, -1, yaw + h[H.ky], h[H.telefon], 0.2 * Math.max(0, h[H.telefon] - 1.25));
+    if (h[H.eingesteckt]) for (let i = 0; i < 9; i++) B[a + i] *= 1 - h[H.eingesteckt];
+  }
   if (look.ballon) anHand(K, B, J.ballon, 1, yaw, h[H.schwung] * 0.5, h[H.schwung] * 0.4);
   if (look.schirm) {
     // der Stiel zeigt von der Hand zur Mitte des Dachs, es sitzt an seinem Ende
@@ -471,13 +513,14 @@ export function wechsel(t, T, dauer, seed) {
 /** Aufrecht, Arme hängen. */
 export function ruhe(h) {
   h.fill(0);
-  h[H.hL] = 0.1;
-  h[H.hL + 1] = -0.968;
+  h[H.telefon] = 2.75; // (in der hängenden Hand zeigt es nach unten, sonst stäche es aus dem Handrücken)
+  h[H.hL] = 0.26;
+  h[H.hL + 1] = -0.93;
   h[H.hL + 2] = 0.05;
   h[H.eL] = 0.3;
   h[H.eL + 2] = -1;
-  h[H.hR] = -0.1;
-  h[H.hR + 1] = -0.968;
+  h[H.hR] = -0.26;
+  h[H.hR + 1] = -0.93;
   h[H.hR + 2] = 0.05;
   h[H.eR] = -0.3;
   h[H.eR + 2] = -1;
@@ -638,6 +681,7 @@ export function gehen(h, p, o = {}) {
     h[k + 1] = -Math.cos(v) * r;
     h[k + 2] = Math.sin(v) * r;
   }
+  if (o.K?.look?.telefon) h[H.hR] -= 0.15; // (das Handy in der Hand schwingt am Mantel vorbei)
   h[H.schwung] = -0.16 * a * Math.cos(w - 0.5);
   stockSchritt(h, q, a);
   return h;
@@ -801,12 +845,12 @@ export function filmen(h, t, w, seed = 1, beide = true) {
   const s = 0.012 * Math.sin(t * 1.3 + seed);
   hand(h, -1, -0.2, 0.2 + s, 0.62, 0.8, -0.8, 0, w);
   if (beide) hand(h, 1, -0.22, 0.13 + s, 0.6, 0.8, -0.8, 0, w);
-  h[H.telefon] = 0;
+  h[H.telefon] -= h[H.telefon] * w;
   return h;
 }
 
 /** So hoch (m) hält jemand mit den Maßen K ein Schild an seiner Unterkante, und so weit vor der Körpermitte. */
-export const schildOrt = (K) => [K.yS + 0.88 * K.arm, 0.3 * K.arm];
+export const schildOrt = (K) => [K.yS + 0.9 * K.arm, 0.16 * K.arm];
 /**
  * Ein Schild über den Kopf halten. Die Tafel steht fest (schildOrt), der Körper federt darunter: Er verschiebt sich nur, dreht
  * sich nicht, und die Hände gehen den Weg der Schultern zurück. So bleiben sie genau an der Unterkante.
@@ -819,9 +863,9 @@ export function schildhalten(h, K, t, seed = 1) {
   h[H.fL] = 0.03;
   h[H.fR] = -0.03;
   const [y, z] = schildOrt(K);
-  // (die Arme so weit außen und der Kopf nur so weit gedreht, dass kein Ellbogen vor dem Gesicht steht)
-  for (const sx of [1, -1]) hand(h, sx, 0.28 - (sx * h[H.px] * q) / K.arm, (y - K.yS - h[H.py] * q) / K.arm, z / K.arm, 1, -0.4, -0.2);
-  umsehen(h, t, seed, 0.35);
+  // (die Arme so weit außen, die Ellbogen so weit hinten und der Kopf nur so weit gedreht, dass nichts vor dem breiten Gesicht steht)
+  for (const sx of [1, -1]) hand(h, sx, 0.39 - (sx * h[H.px] * q) / K.arm, (y - K.yS - h[H.py] * q) / K.arm, z / K.arm, 1, 0, -2);
+  umsehen(h, t, seed, 0.25);
   return h;
 }
 
@@ -830,7 +874,7 @@ export function telefon(h, t, w, seed = 1) {
   hand(h, -1, -0.1, -0.3 + 0.01 * Math.sin(t * 2 + seed), 0.5, 0.5, -0.9, -0.3, w);
   h[H.kx] += (0.4 - h[H.kx]) * w;
   h[H.ky] += (-0.12 - h[H.ky]) * w;
-  h[H.telefon] = -0.75;
+  h[H.telefon] += (-0.75 - h[H.telefon]) * w;
   return h;
 }
 
@@ -863,21 +907,28 @@ export function spielen(h, K, t, seed = 1) {
   return h;
 }
 
+/** So weit vor der Mitte des Sitzes liegen die Knie (m): 5 cm vor dem vordersten Brett der Bank (parts.js bench), 5 cm vor dem Stuhl im Café. */
+const KNIE = { bank: 0.3, stuhl: 0.26 };
 /**
  * Sitzen auf einer Fläche in der Höhe sitz (m über dem Boden), weich, wie sie sind, sinken sie ein Stück ein. Die Beine sind
  * kürzer, als eine Bank hoch ist: Die Knie liegen etwas tiefer als die Hüfte, dann stehen die Füße am Boden. Kinder reichen
- * nicht hinunter, sie lassen die Beine baumeln.
+ * nicht hinunter, sie lassen die Beine baumeln. Sie sitzen vorn auf der Kante: Weiter hinten lägen die Knie noch über dem Sitz,
+ * und sein vorderstes Brett schnitte durch die Schienbeine. tisch: so weit vor der Mitte des Sitzes beginnt eine Tischplatte (m).
  */
-export function sitzen(h, K, sitz, t, seed = 1) {
+export function sitzen(h, K, sitz, t, seed = 1, tisch = 0) {
   ruhe(h);
   const q = K.bein / 0.6836;
-  const huefte = sitz + K.oberschenkel * 0.76;
+  const huefte = sitz + K.oberschenkel * 0.5;
   h[H.py] = (huefte - K.hipY) / q;
   h[H.bx] = -0.08;
   h[H.rx] = -0.05 + 0.01 * Math.sin(t * 1.5 + seed);
   const fehlt = huefte - K.ANK - K.L1;
-  const tief = Math.max(0, Math.min(fehlt, K.L1 * 0.6)); // so viel liegt das Knie tiefer
+  const tief = Math.max(0, Math.min(fehlt, K.L1 * 0.74)); // so viel liegt das Knie tiefer
   const vorn = Math.sqrt(K.L1 * K.L1 - tief * tief); // so weit vor der Hüfte
+  // (am Tisch rückt niemand weiter vor, als sein Bauch Platz hat)
+  const platz = tisch ? tisch - K.bauchVorn : 1;
+  const vor = Math.max(0, Math.min(tief, platz, (tisch ? KNIE.stuhl : KNIE.bank) - vorn));
+  h[H.pz] = vor / q;
   const luft = Math.max(0, fehlt - tief);
   const baumelt = weich(luft / 0.06);
   for (const [i, sx] of [[H.fL, 1], [H.fR, -1]]) {
@@ -886,7 +937,7 @@ export function sitzen(h, K, sitz, t, seed = 1) {
     const schwingt = baumelt * Math.sin(t * 2.3 + seed + (sx > 0 ? 0 : 2.4)) * (0.45 + 0.55 * wechsel(t, 7, 1.5, seed + 35));
     h[i] = sx * 0.012;
     h[i + 1] = (luft + baumelt * 0.012 * (1 + schwingt * schwingt)) / q;
-    h[i + 2] = vorn / q + setzt * (1 - baumelt) + (0.075 * K.s * schwingt) / q;
+    h[i + 2] = (vorn + vor) / q + setzt * (1 - baumelt) + (0.075 * K.s * schwingt) / q;
     h[i + 3] = baumelt * (0.22 - 0.3 * schwingt);
   }
   // Die Hände liegen vorn auf den Oberschenkeln, vor dem Stoff (weiter hinten steckten sie im Saum), so tief die Arme reichen
@@ -895,6 +946,12 @@ export function sitzen(h, K, sitz, t, seed = 1) {
   const auf = Math.max((oben - (K.yS - K.hipY)) / K.arm, -Math.sqrt(Math.max(0.1, 0.95 - weit * weit)));
   hand(h, 1, -0.08, auf, weit, 0.8, -0.5, -0.6);
   hand(h, -1, -0.08, auf, weit, 0.8, -0.5, -0.6);
+  if (K.look.telefon) {
+    // (das Handy liegt flach über dem Schoß, die Hand etwas höher und weiter vorn: Mit der Kante nach unten steckte es im Mantel)
+    h[H.hR + 1] += 0.14;
+    h[H.hR + 2] += 0.12;
+    h[H.telefon] = 1.25;
+  }
   h[H.abgestellt] = 1;
   umsehen(h, t, seed, 1);
   return h;

@@ -700,6 +700,8 @@ export class Speech {
         // tatsächlichen Start zählt die Sprechdauer. Bei Ziffern und Namen kann sie deutlich länger
         // ausfallen. Solange neue Wörter kommen, bleiben wenigstens vier Sekunden bis zum Abbruch.
         // Manche Stimmen melden weder Start noch Wörter. Auch dann bleibt die Wartezeit begrenzt.
+        // Gerechnet wird mit dem, was die Stimme sagt: Aus „1965“ in einem Namen wird „neunzehnhundertfünfundsechzig“.
+        const sprechzeit = Math.max(item.dur, estimateSpeech(gesagt, v.rate));
         const hakt = () => {
           if (this.current === item) this.cancelCurrent();
         };
@@ -709,7 +711,7 @@ export class Speech {
           if (this.current !== item || index <= zeichen) return;
           zeichen = index;
           const rest = this.paused ? item.left : (item.due - jetzt()) / 1000;
-          const zeit = begonnen ? 4 : 2 * item.dur + 4;
+          const zeit = begonnen ? 4 : 2 * sprechzeit + 4;
           begonnen = true;
           if (rest >= zeit) return;
           if (this.paused) item.left = zeit;
@@ -727,7 +729,7 @@ export class Speech {
         };
         // Schon vor speak scharfstellen. Manche Stimmen melden sich synchron. Ohne Rückmeldung
         // bleibt der bisherige Schutz gegen eine festhängende Sprachausgabe erhalten.
-        this.arm(item, hakt, item.dur + 4);
+        this.arm(item, hakt, sprechzeit + 4);
         window.speechSynthesis.speak(u);
         return;
       } catch (e) {

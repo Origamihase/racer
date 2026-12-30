@@ -168,7 +168,28 @@ function renderWorld(cam, { cockpitOn, drops }) {
   U.uDrops.value = drops ? 1 : 0;
   // mit Cockpit kommen Blitz, Vignette & Co. erst danach über das ganze Bild (postPass)
   U.uPost.value = cockpitOn ? 0 : 1;
-  renderer.render(m.compScene, m.compCam);
+  if (!cockpitOn) renderer.render(m.compScene, m.compCam);
+}
+
+/**
+ * Das Cockpit und dahinter das fertige Weltbild, in einem Durchgang: Erst zeichnet der Innenraum, dann füllt das Weltbild,
+ * was er frei lässt (z = w in fx/windshield.js), zuletzt kommen Scheiben, Tropfen und alles andere Durchsichtige. Bis zum
+ * 29.12.2026 lag das Weltbild zuerst auf dem ganzen Bildschirm, und Armaturenbrett, Lenkrad und Dachhimmel deckten danach
+ * über die Hälfte davon wieder zu: Seine Farben, im Regen auch Wasserfilm und Lichthöfe, waren dort umsonst gerechnet.
+ * Das Bild ist dasselbe bis auf einzelne Kantenpunkte (tools/lib/blickfeld.mjs RANG_PUNKTE).
+ */
+function renderCockpit() {
+  const { renderer, cockpit, windshield, compInnen } = m;
+  // (erst jetzt hinein: Beim Laden übersetzte renderer.compile das Programm sonst ein zweites Mal, mit den Lichtern des Cockpits)
+  if (!compInnen.parent) cockpit.scene.add(compInnen);
+  // Der Vorpass der nassen Scheibe zeichnet in ein eigenes Bild: vorher, nicht mitten im Durchgang des Bildschirms
+  windshield.project(renderer);
+  windshield.vorab = true;
+  try {
+    renderer.render(cockpit.scene, m.cockpitCam);
+  } finally {
+    windshield.vorab = false;
+  }
 }
 
 const kopf = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), qc: new THREE.Quaternion(), rel: new THREE.Matrix4(), inv: new THREE.Matrix4(), rp: new THREE.Vector3(), rq: new THREE.Quaternion(), sc: new THREE.Vector3() };
@@ -357,9 +378,8 @@ function durchgaenge(cockpitOn) {
       const y = ((1 - tmpV.y) / 2) * window.innerHeight;
       if (x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < r.bottom + 8) led.visible = false;
     }
+    renderCockpit();
     renderer.autoClear = false;
-    renderer.clearDepth();
-    renderer.render(cockpit.scene, cockpitCam);
     postPass();
     // Facecam als Teil des Stream-Overlays über allem (Rahmen aus ui.js); neu gefilmt nur jedes 2. bzw. 3. Bild,
     // in der Pause gar nicht

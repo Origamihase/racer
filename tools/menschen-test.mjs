@@ -5,8 +5,9 @@
 //  1. Was sie kosten: Dreiecke und Ecken je Form (rund, voll, sparsam, einfach), im Mittel und höchstens, über alle, die ein
 //     Ort kennt, in Kleidung für Sommer, Übergang und Winter. Die Bausteine haben dieselben Attribute wie alle anderen (keine
 //     neue Textur, kein neues Programm);
-//  2. die Proportionen (Michael, Gate 4 am 13.12.2026, seit „mehr nach Plüsch“ am 23.12.2026 Kopf 1 : 4 statt 1 : 4,5): Kinder
-//     kleiner und mit größerem Kopf, runde Schultern über dem Gelenk, die Arme hängen im Stand nah am Körper;
+//  2. die Proportionen (Michael, Gate 4 am 13.12.2026, seit „mehr nach Plüsch“ am 23.12.2026 Kopf 1 : 4 statt 1 : 4,5, seit
+//     „knuffiger“ am 29.12.2026 1 : 3,5): Kinder kleiner und mit größerem Kopf, runde Schultern über dem Gelenk, die Arme hängen im
+//     Stand nah am Körper, der Kopf ist breiter als hoch, und das Gesicht hat große, tief sitzende Knopfaugen mit zwei Lichtern;
 //  3. niemand ist durchsichtig: Rundum, aus Augenhöhe, aus dem Wagen und aus der Drohne sieht man in keine offene Stelle
 //     (Strohhut, Schürze und Rock waren von unten und hinten offen, 23.12.2026);
 //  4. Haare stehen nicht durch Hut oder Mütze, reichen hinten bis in den Nacken und lassen keine Haut durchschauen, die Hose
@@ -28,15 +29,22 @@
 //     (23.12.2026: Im Winter war von manchem Gürtel nur noch die Schnalle zu sehen).
 // 12. Ärmel, Hosenbeine und Hände: Jeder Ärmel ist unten zu, ebenso jedes Hosenbein, ein langes aus der Nähe (neben der Hand und
 //     über dem Fuß, den jemand beim Gehen hebt, sah man hindurch). Wer sitzt, dessen Hände liegen vor der Jacke auf den Knien
-//     statt halb in ihrem Saum, und wer Gitarre spielt, greift um ihren Hals (24.12.2026).
+//     statt halb in ihrem Saum, und wer Gitarre spielt, greift um ihren Hals (24.12.2026). Das Handy in der Hand steckt im Sitzen,
+//     Stehen und Gehen weder in Mantel noch Bein (29.12.2026).
+// 13. Sitzen: Die Knie liegen vor der Bank, ihr vorderstes Brett schneidet nicht durch die Beine, und im Café steckt kein Bauch im
+//     Tisch (30.12.2026).
+// 14. Kopf und Weg: So breit, wie die Köpfe am Netz sind, rechnet auch die Planung der Gehwege (stadtleben.js WEG), und zwei, die
+//     zusammen gehen, haben nebeneinander Platz. Wer die Figuren ändert, merkt hier, dass die Wege nicht mehr passen (30.12.2026:
+//     Mit den größeren Köpfen stießen Paare bis 12 cm ineinander). Ob sich im Ort Köpfe berühren, prüft schirm-test, Punkt 1.
 // Walte und den Hausmeister der Großfamilie zeichnet das Spiel für sich: einzelne-test.
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
 
+const { Box3, Triangle } = await import('three');
 const { W } = await import('../src/curve.js');
 const { masse, FORM } = await import('../src/world/kit/mensch.js');
-const { figurNetz, koerper, FACH, FRISUREN, GELENK, GITARRE } = await import('../src/world/kit/figur.js');
+const { figurNetz, koerper, FACH, FRISUREN, GELENK, GITARRE, BREIT: KOPFBREIT } = await import('../src/world/kit/figur.js');
 const HA = await import('../src/world/kit/haltung.js');
 const { HAUSMEISTER } = await import('../src/world/kit/people.js');
 const { teilung } = await import('../src/world/kit/citycore.js');
@@ -69,7 +77,9 @@ const jede = function* (zahl, grade) {
 // --- 1. Was sie kosten ------------------------------------------------------------------------------------------------
 // je Form [Name, Dreiecke im Mittel, Dreiecke höchstens, Ecken im Mittel] (Mitte Dezember 2026 hatte jeder Mensch nah rund
 // 480 und fern 200 Dreiecke; dafür zeichnet das Spiel jetzt ab 60 m die einfache Form, LEBEN in leben.js)
-const KOSTEN = [['voll', 800, 1450, 610], ['sparsam', 330, 640, 270], ['rund', 2950, 5000, 1850], ['einfach', 170, 430, 150]];
+// 29.12.2026 („der knuffige Plüschstil“): In der runden Form kamen das gestickte Lächeln, zwei Lichter je Auge, rundere Backen und
+// ein runderer Hund dazu, man sieht sie bis 11 m, also an einer Handvoll Leute.
+const KOSTEN = [['voll', 820, 1600, 620], ['sparsam', 330, 660, 270], ['rund', 3200, 5900, 1950], ['einfach', 170, 460, 150]];
 {
   const summe = KOSTEN.map(() => ({ d: [], e: [] }));
   for (const wer of jede(20, [2, 13, 25])) {
@@ -89,7 +99,8 @@ const KOSTEN = [['voll', 800, 1450, 610], ['sparsam', 330, 640, 270], ['rund', 2
 // --- 2. Proportionen --------------------------------------------------------------------------------------------------
 {
   const M = masse();
-  ok(Math.abs(M.H / M.Dh - FORM.kopf) < 1e-9 && FORM.kopf === 4, `Kopf ${M.H / M.Dh} statt 1 : 4`);
+  // (bis 29.12.2026 war er 1 : 4. „Bei den Figuren soll der knuffige Plüschstil optimiert werden“: großer Kopf, kurze Beine)
+  ok(Math.abs(M.H / M.Dh - FORM.kopf) < 1e-9 && FORM.kopf === 3.5, `Kopf ${M.H / M.Dh} statt 1 : 3,5`);
   const K = masse(0.7);
   ok(K.H < M.H * 0.75 && K.H / K.Dh < M.H / M.Dh, 'Kinder kleiner und mit größerem Kopf');
   ok(M.hipY > 0.3 * M.H && M.yS > M.hipY && M.yN > M.yS, 'Hüfte, Schulter, Hals in der Reihenfolge');
@@ -106,7 +117,24 @@ for (const [name, look] of Object.entries({ Mann: { art: 'm' }, Frau: { art: 'f'
   const hoch = Math.max(...kopf.map((p) => p[1]));
   const breit = Math.max(...kopf.map((p) => p[0])) * 2;
   ok(Math.abs(hoch / K.H - 1) < 0.03, `${name}: ${hoch.toFixed(2)} m hoch statt ${K.H.toFixed(2)}`);
-  ok(breit / K.H > 0.24 && breit / K.H < (K.kind ? 0.35 : 0.3), `${name}: Der Kopf ist ${(breit / K.H).toFixed(3)} der Größe breit`);
+  // (mit den Ohren)
+  ok(breit > (hoch - Math.min(...kopf.map((p) => p[1]))) * 0.97, `${name}: Der Kopf ist höher als breit`);
+  ok(breit / K.H > 0.3 && breit / K.H < (K.kind ? 0.42 : 0.36), `${name}: Der Kopf ist ${(breit / K.H).toFixed(3)} der Größe breit`);
+  // Das Gesicht (29.12.2026): große Knopfaugen unter der Mitte des Kopfs, weit auseinander, mit zwei Lichtern, darunter die Backen
+  const ganzNah = ecken({ w: { look: voll }, B: G }, 2).flatMap(({ t, P, gelenk }) => [...t.f].flatMap((f, e) => (gelenk[e] === GELENK.kopf ? [{ f, x: P[e * 3], y: P[e * 3 + 1] }] : [])));
+  const mitte = G[GELENK.kopf * 12 + 10] + K.kopfY;
+  const lage = (f, sx) => {
+    const L = ganzNah.filter((q) => q.f === f && q.x * sx > 0);
+    const [x, y] = [L.map((q) => q.x * sx), L.map((q) => q.y)];
+    return { n: L.length, breit: Math.max(...x) - Math.min(...x), x: (Math.max(...x) + Math.min(...x)) / 2, y: (Math.max(...y) + Math.min(...y)) / 2, hoch: Math.max(...y) - Math.min(...y) };
+  };
+  for (const sx of [-1, 1]) {
+    const [auge, licht, wange] = [FACH.auge, FACH.glanz, FACH.wange].map((f) => lage(f, sx));
+    ok(auge.hoch > 0.36 * K.hr && auge.breit > 0.27 * K.hr, `${name}: Knopfauge nur ${(auge.breit * 100).toFixed(1)} × ${(auge.hoch * 100).toFixed(1)} cm groß`);
+    ok(auge.y < mitte && auge.y > mitte - 0.2 * K.hr && auge.x > 0.32 * K.hr, `${name}: Das Auge sitzt ${((auge.y - mitte) * 100).toFixed(1)} cm über der Mitte des Kopfs und ${(auge.x * 100).toFixed(1)} cm neben ihr`);
+    ok(licht.n >= 12 && licht.hoch > 0.1 * K.hr, `${name}: im Auge fehlt der zweite Lichtpunkt`);
+    ok(wange.n > 0 && wange.y < auge.y - 0.15 * K.hr && wange.x > auge.x, `${name}: keine Backe unter dem Auge`);
+  }
   // Schultern: Der Ring des Rumpfs reicht fast bis ans Gelenk (die Kuppe des Ärmels liegt darüber), darüber fällt er rund ab
   ok(K.R.schulter[0] > K.schulterX * 0.84 && K.R.kragen[0] < K.R.schulter[0] * 0.7, `${name}: eckige Schulter (Ring ${K.R.schulter[0].toFixed(3)}, Gelenk ${K.schulterX.toFixed(3)}, Kragen ${K.R.kragen[0].toFixed(3)})`);
   // Arme im Stand: Die Hand hängt höchstens so weit neben der Hüfte
@@ -204,7 +232,7 @@ const HUETE = ['muetze', 'kappe', 'stroh', 'schieber', 'polizei', 'helm', 'zipfe
     const mitte = [0, 3, 6].map((i, q) => G[k + i + 1] * K.kopfY + G[k + 9 + q]);
     const tris = flaechenVon({ w: { look }, B: G }, lod).filter((t) => t.gelenk === GELENK.kopf);
     // (die Ohren stehen durch das Haar, das sollen sie)
-    const ohr = (p) => Math.hypot(Math.abs(p[0] - mitte[0]) / K.hr - 1, (p[1] - mitte[1]) / K.hr + 0.07, (p[2] - mitte[2]) / K.hr + 0.05) < 0.24;
+    const ohr = (p) => Math.hypot(Math.abs(p[0] - mitte[0]) / (K.hr * KOPFBREIT[0]) - 1, (p[1] - mitte[1]) / K.hr + 0.07, (p[2] - mitte[2]) / K.hr + 0.05) < 0.24;
     /** Flächen nach ihrer Richtung um die Hochachse sortiert (Fächer zu 10°): Jeder Strahl prüft nur, was dort liegt. */
     const faecher = (l) => {
       const f = Array.from({ length: 36 }, () => []);
@@ -250,7 +278,7 @@ const HUETE = ['muetze', 'kappe', 'stroh', 'schieber', 'polizei', 'helm', 'zipfe
   console.log(`${strahlen} Strahlen durch Haar und Haut`);
 }
 {
-  // Schnitte knapp über dem Saum: Dort liegt die Hose ganz im Oberteil
+  // Schnitte knapp über dem Saum (er steht im Gehen bis 2,1 cm schief): Dort liegt die Hose ganz im Oberteil
   const schnitt = (P, idx, y) => {
     const s = [];
     for (let e = 0; e < idx.length; e += 3) {
@@ -293,7 +321,7 @@ const HUETE = ['muetze', 'kappe', 'stroh', 'schieber', 'polizei', 'helm', 'zipfe
       const [{ P: P1 }, { t: rumpf, P: P2, gelenk }] = ecken({ w: { look }, B }, lod);
       top ??= wahl(rumpf, (e) => (gelenk[e] <= GELENK.brust || gelenk[e] === GELENK.rock) && rumpf.f[e] !== FACH.haut);
       const saum = Math.min(...top.map((e) => P2[e * 3 + 1]));
-      for (const dy of [0.02, 0.05]) {
+      for (const dy of [0.025, 0.055]) {
         const s2 = schnitt(P2, top, saum + dy);
         for (const p of schnitt(P1, hose, saum + dy).flat()) {
           if (innen(p, s2)) continue;
@@ -425,7 +453,8 @@ for (const name of ['Hanau', 'Fulda']) {
   // von Form zu Form: ein Bildpunkt (m) in dem Abstand, in dem sie wechseln (leben.js NETZE), so viel vom Umriss und so viele
   // Farbstufen (von 255, im Mittel über die Figur vor hellem Grau) dürfen anders sein; zuletzt die Farbstufen in einem Streifen
   // von 12 cm Höhe: Im Mittel über alles fällt ein Stiefel, der die Farbe der Hose annimmt, nicht auf
-  const WECHSEL = [[2, 0, 0.012, 0.08, 11, 24], [0, 1, 0.036, 0.17, 21, 44], [1, 3, 0.064, 0.29, 28, 63]];
+  // (29.12.2026: Mit den großen Augen und Köpfen macht ein Bildpunkt Unterschied etwas mehr aus)
+  const WECHSEL = [[2, 0, 0.012, 0.08, 11, 24], [0, 1, 0.036, 0.17, 22, 48], [1, 3, 0.064, 0.29, 28, 66]];
   const groesste = WECHSEL.map(() => [0, 0, 0]);
   for (const wer of jede(1, [3, 14, 24])) {
     const figur = stelle(wer.art, wer.tut, wer);
@@ -872,8 +901,129 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
     ok(Math.hypot(links.q, links.vor - 0.025) < 0.04 && links.l > 0.36 && links.l < 0.62, `musik (${kleidung(figur.w)}): Die linke Hand greift neben den Hals (${Object.values(links).map((v) => (v * 100).toFixed(0)).join(' / ')} cm)`);
     ok(Math.abs(rechts.l - 0.08) < 0.1 && Math.abs(rechts.q) < 0.08 && rechts.vor > 0.075 && rechts.vor < 0.15, `musik (${kleidung(figur.w)}): Die rechte Hand schlägt nicht über dem Schallloch (${Object.values(rechts).map((v) => (v * 100).toFixed(0)).join(' / ')} cm)`);
   }
+  // Das Handy in der Hand: Kein Dreieck von Rumpf, Kleidung, Bein oder Kopf reicht in seinen Kasten, 5 mm nach innen gerückt.
+  // (Bis zum 29.12.2026 hing es im Sitzen mit der Kante nach unten und steckte bei jedem dritten im Mantel oder im Schoß.)
+  const AM_HANDY = new Set([GELENK.oaR, GELENK.ebR, GELENK.uaR, GELENK.telefon]);
+  const [kasten, dreieck] = [new Box3(), new Triangle()];
+  const [handys, treffer] = [{}, {}];
+  const amHandy = (figur) => {
+    const o = GELENK.telefon * 12;
+    const B = figur.B;
+    const lokal = (ziel, P, i) => {
+      const v = [P[i * 3] - B[o + 9], P[i * 3 + 1] - B[o + 10], P[i * 3 + 2] - B[o + 11]];
+      return ziel.set(...[0, 1, 2].map((a) => v[0] * B[o + a] + v[1] * B[o + 3 + a] + v[2] * B[o + 6 + a]));
+    };
+    for (const lod of [2, 0, 1]) {
+      const teile = ecken(figur, lod);
+      kasten.makeEmpty();
+      for (const { P, gelenk } of teile) for (let i = 0; i < gelenk.length; i++) if (gelenk[i] === GELENK.telefon) kasten.expandByPoint(lokal(dreieck.a, P, i));
+      if (kasten.isEmpty()) continue;
+      kasten.expandByScalar(-0.005);
+      const { art, tut } = figur.w;
+      let drin = 0;
+      for (const { t, P, gelenk } of teile) for (let e = 0; e < t.i.length; e += 3) {
+        if (AM_HANDY.has(gelenk[t.i[e]])) continue;
+        lokal(dreieck.a, P, t.i[e]);
+        lokal(dreieck.b, P, t.i[e + 1]);
+        lokal(dreieck.c, P, t.i[e + 2]);
+        if (kasten.intersectsTriangle(dreieck)) drin++;
+      }
+      handys[tut] = (handys[tut] ?? 0) + 1;
+      if (drin) treffer[tut] = (treffer[tut] ?? 0) + 1;
+      ok(!drin, `${art} (${tut}; ${kleidung(figur.w)}), Form „${KOSTEN[lod][0]}“: Das Handy steckt im Körper oder in der Kleidung (${drin} Dreiecke)`);
+    }
+  };
+  // (dabei der Mann im Mantel und der Fan, an denen es aufgefallen ist)
+  for (const [art, seed, t] of [['mann', 58, 7], ['fan', 112, 0]]) amHandy(stelle(art, 'sitzt', { seed, grad: -2, t }));
+  for (const [art, tuts] of Object.entries(ARTEN)) for (const tut of tuts) {
+    if (!/^(sitzt|steht|geht)$/.test(tut)) continue;
+    for (let seed = 2; seed < 200; seed += 7) {
+      const grad = [-2, 14, 25][seed % 3];
+      if (stelle(art, tut, { seed, grad }).w.look.telefon) for (const t of [1, 7, 16]) amHandy(stelle(art, tut, { seed, grad, t }));
+    }
+  }
+  ok(['sitzt', 'steht', 'geht'].every((tut) => handys[tut] > 300), `zu wenige Handys geprüft: ${JSON.stringify(handys)}`);
+  console.log(`Handys: ${Object.entries(handys).map(([tut, n]) => `${tut} ${n}, davon im Stoff ${treffer[tut] ?? 0}`).join('; ')}`);
   ok(haende > 200 && schnitte.size > 20 && hosen.size > 12, `nur ${haende} Hände, ${schnitte.size} Schnitte, ${hosen.size} Hosen`);
   console.log(`Ärmel: ${schnitte.size} Schnitte ohne offene Kante, Hosenbeine: ${hosen.size}, ${haende} Hände im Sitzen höchstens zu ${(tief * 100).toFixed(0)} % im Stoff, höchstens ${(davor * 100).toFixed(1)} cm davor, an der Gitarre höchstens ${(daneben * 100).toFixed(1)} cm neben dem Hals`);
+}
+
+// --- 13. Bank und Tisch -----------------------------------------------------------------------------------------------
+{
+  // Das vorderste Brett der Bank (parts.js bench: 25 cm vor der Mitte, 42 bis 47,5 cm hoch, die Leute stehen 3 cm höher als sie),
+  // von vorn: In der Breite beider Beine liegt überall Stoff davor. Im Café (street.js cafeSet) beginnt der Tisch 30 cm vor der
+  // Mitte des Stuhls, ein Kreis von 38 cm Radius; auf der Höhe seiner Platte reicht niemand hinein.
+  const VORN = [0, 0, -1];
+  let [leute, stellen, knapp, luft] = [0, 0, Infinity, Infinity];
+  for (const [art, tuts] of Object.entries(ARTEN)) if (tuts.includes('sitzt')) for (const grad of [2, 24]) for (let seed = 1; seed <= 16; seed++) for (const tisch of [false, true]) {
+    const figur = stelle(art, 'sitzt', { grad, seed, t: 3 + seed, tisch });
+    const { w, B } = figur;
+    const g = w.gross;
+    const rumpf = flaechenVon(figur, 0).filter((f) => ![GELENK.oaL, GELENK.ebL, GELENK.uaL, GELENK.oaR, GELENK.ebR, GELENK.uaR, GELENK.telefon].includes(f.gelenk));
+    leute++;
+    if (!tisch) {
+      const beine = rumpf.filter((f) => f.p.some((q) => q[1] < 0.6));
+      for (const [os, us] of [[GELENK.osL, GELENK.usL], [GELENK.osR, GELENK.usR]]) for (const quer of [-0.5, 0, 0.5]) for (const y of [0.395, 0.43, 0.47]) {
+        const x = (B[os * 12 + 9] + B[us * 12 + 9]) / 2 + quer * koerper(w.look).oberschenkel;
+        const f = erste([x, y / g, 2], VORN, beine, 2);
+        const z = f ? 2 + mal(vek(f.p[0], [x, y / g, 2]), f.n) / f.n[2] : 0;
+        stellen++;
+        knapp = Math.min(knapp, z * g - 0.25);
+        ok(z * g > 0.25, `${art} (sitzt; ${kleidung(w)}): Das vorderste Brett der Bank schneidet ${((0.25 - z * g) * 100).toFixed(1)} cm tief durch das Bein`);
+      }
+      continue;
+    }
+    // (wo eine Kante die Höhe der Platte kreuzt)
+    let vor = Infinity;
+    for (const f of rumpf) for (let i = 0; i < 3; i++) for (const y of [0.705, 0.73, 0.755]) {
+      const [p, q] = [f.p[i], f.p[(i + 1) % 3]];
+      const k = (y / g - p[1]) / (q[1] - p[1]);
+      if (!(k >= 0 && k <= 1)) continue;
+      const [x, z] = [0, 2].map((a) => (p[a] + (q[a] - p[a]) * k) * g);
+      vor = Math.min(vor, Math.hypot(x, z - 0.68) - 0.38);
+    }
+    luft = Math.min(luft, vor);
+    ok(vor > 0.005, `${art} (sitzt im Café; ${kleidung(w)}): Der Bauch steckt ${(-vor * 100).toFixed(1)} cm im Tisch`);
+  }
+  ok(leute > 300 && stellen > 2500, `nur ${leute} Sitzende, ${stellen} Stellen an der Bank`);
+  console.log(`Sitzen: ${leute} Leute, die Beine mindestens ${(knapp * 100).toFixed(1)} cm vor der Bank, der Bauch mindestens ${(luft * 100).toFixed(1)} cm vor dem Tisch`);
+}
+
+// --- 14. Kopf und Weg -------------------------------------------------------------------------------------------------
+{
+  const { WEG, gemeinsam } = await import('../src/world/kit/stadtleben.js');
+  /** Halbe Breite des Kopfs samt Haar und Hut, gemessen am Netz (m). */
+  const halb = ({ w, B }) => {
+    const m = B[GELENK.kopf * 12 + 9];
+    let h = 0;
+    for (const { P, gelenk } of ecken({ w, B }, 0)) for (let i = 0; i < gelenk.length; i++) if (gelenk[i] === GELENK.kopf) h = Math.max(h, Math.abs(P[i * 3] - m) * w.gross);
+    return h;
+  };
+  const teil = (l, q) => l.sort((a, b) => a - b)[Math.floor((l.length - 1) * q)];
+  const jede = {};
+  for (const [art, tuts] of Object.entries(ARTEN)) if (tuts.includes('geht')) jede[art] = [-2, 2, 12, 25].flatMap((grad) => Array.from({ length: 24 }, (_, i) => halb(stelle(art, 'geht', { grad, seed: i + 1, t: i }))));
+  // (die breitesten sind Strohhüte: Ihre Krempe darf streifen, der Kopf nicht)
+  const breit = teil(Object.values(jede).flat(), 0.95);
+  ok(breit <= WEG.halb + 1e-9, `Der Kopf ist ${breit.toFixed(3)} m halb so breit, die Gehwege rechnen mit ${WEG.halb} (stadtleben.js WEG.halb)`);
+  ok(2 * breit <= WEG.vorbei + 1e-9, `Zwei Köpfe brauchen ${(2 * breit).toFixed(3)} m, zwei Leute gehen mit ${WEG.vorbei} m aneinander vorbei (WEG.vorbei)`);
+  const r = (() => {
+    let q = 0.5;
+    return () => (q = (q * 9301 + 0.49297) % 1);
+  })();
+  const paare = new Map();
+  for (let i = 0; i < 4000; i++) {
+    const [a, b] = gemeinsam(r, { spaet: i % 4 === 0, gross: true });
+    if (b && !b.hand) paare.set(`${a.art} und ${b.art}`, [a, b]);
+  }
+  let luft = Infinity;
+  for (const [name, [a, b]] of paare) {
+    const d = Math.hypot(a.quer - b.quer, a.laengs - b.laengs);
+    const braucht = teil(jede[a.art], 0.5) + teil(jede[b.art], 0.5);
+    luft = Math.min(luft, d - braucht);
+    ok(d >= braucht, `${name} gehen ${d.toFixed(2)} m nebeneinander, ihre Köpfe sind zusammen ${braucht.toFixed(2)} m breit`);
+  }
+  ok(paare.size > 15 && paare.has('polizei und polizei'), `nur ${paare.size} verschiedene Paare`);
+  console.log(`Kopf und Weg: halbe Breite ${breit.toFixed(3)} m (Weg ${WEG.halb}), ${paare.size} verschiedene Paare mit mindestens ${(luft * 100).toFixed(1)} cm Luft zwischen den Köpfen`);
 }
 
 if (fails) {

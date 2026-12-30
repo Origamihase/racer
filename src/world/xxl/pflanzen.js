@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { birkeHerbst, bucheHerbst, WINTER, zweigStart } from './herbstlaub.js';
 import { windGeo } from '../wind.js';
-import { neuePflanze } from '../kit/baeume.js';
+import { BUSCH_BLUETEN, neuePflanze } from '../kit/baeume.js';
 import { ARTEN, baumart } from '../kit/baumarten.js';
 import { SACHEN, WIEGT, waldsache } from '../kit/waldsachen.js';
 import { FLURSACHEN, STARR, flursache } from '../kit/flursachen.js';
@@ -111,6 +111,16 @@ export function pflanzGeo(name) {
   return g;
 }
 
+/**
+ * Die Blüten der Büsche zeigen oder weglassen (jahreszeit.js buschblueht), für alle auf einmal: Es gibt sie nur in der
+ * Nahform, dort zählt die Stelle des Wagens. Bis zum 29.12.2026 lagen sie auch im Januar gelb auf dem Schnee.
+ */
+export function buschBluete(an) {
+  const nah = pflanzGeo('bush').userData.formen[0];
+  nah.voll ??= nah.count;
+  nah.count = an ? nah.voll : nah.voll - BUSCH_BLUETEN;
+}
+
 // --- Was ein Wald kostet ----------------------------------------------------------------------------------------------
 // Bis zum 24.12.2026 stand überall derselbe Mischwald: je 100 m und Seite so viele Dreiecke in der nahen, der mittleren
 // und der fernen Form seiner Bäume und in der Schattenkarte der Sonne. Mehr soll kein anderer Wald die Grafikkarte
@@ -129,8 +139,8 @@ const last = (v, wo) => v.reduce((q, n, f) => q + n * SICHT[wo][f], 0);
  * doppelt so groß noch viel kleiner im Bild als ein Baum in Normgröße: Er schiebt nichts hinaus. Häuser zählen nicht (0).
  */
 export const wechsel = (geo, big) => (geo.userData.formen ? (geo.userData.klein ? 1 : big) : 0);
-/** Dreiecke der Pflanze name in den drei Formen [nah, mittel, fern]. */
-export const dreiecke = (name) => pflanzGeo(name).userData.formen.map((f) => (f ? f.count / 3 : 0));
+/** Dreiecke der Pflanze name in den drei Formen [nah, mittel, fern], ein Busch mit Blüten: Der Wald steht das ganze Jahr gleich dicht. */
+export const dreiecke = (name) => pflanzGeo(name).userData.formen.map((f) => (f ? (f.voll ?? f.count) / 3 : 0));
 /** Dieselben, viertens, was sie in die Schattenkarte zeichnet, und fünftens, was ganz nah dazukommt. */
 const mitSchatten = (t) => {
   const d = dreiecke(t);

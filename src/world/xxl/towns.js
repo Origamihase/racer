@@ -31,7 +31,7 @@ import { ladePreis } from '../../map/ladepreis.js';
 import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
-import { ANDENKEN } from '../../data-andenken.js';
+import { andenkenAm } from '../../data-andenken.js';
 import { gradAmOrt } from '../temperatur.js';
 import { feldtag, natur, schneedecke } from '../jahreszeit.js';
 import { gegendVon } from './gegend.js';
@@ -278,6 +278,7 @@ export class Towns {
      */
     this.holes = [];
     this.marktzeit = '';
+    this.streamNr = 0; // wie viele Streams schon hinter uns liegen: Große Städte wechseln danach ihr Fundstück (data-andenken.js)
     // Außentemperatur bei uns (°C, main/fahrt.js): Danach kleiden sich die Menschen (kit/garderobe.js); die Uhrzeit in
     // Minuten (nachts sind wenige unterwegs, kit/stadtleben.js), die Kamera, die sie zeigt (ohne: am Steuer), und ob es
     // dazu einen Rückspiegel gibt
@@ -443,7 +444,7 @@ export class Towns {
     if (sec.start || !squareOf(sec) || heute() === null) return;
     const ort = places[sec.place].key;
     const erste = this.ersteDurchfahrt.get(sec.place);
-    if (erste === undefined || erste === key) return ANDENKEN[ort]?.name;
+    if (erste === undefined || erste === key) return andenkenAm(ort, this.streamNr)?.name;
   }
 
   /** lay in Teilen; it.plan und it.group kommen zuletzt, wenn alles steht. */

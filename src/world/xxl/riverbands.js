@@ -16,6 +16,7 @@ import { terrainAt, uferVon } from './bridgeplan.js';
 import { bandsOf, centreline, ARM_STATIONS } from './bandplan.js';
 import { NAH, Raten } from './raten.js';
 import { mitUferrand, uferPlan, Bewuchs } from './ufer.js';
+import { nurImBlick } from '../blickfeld.js';
 
 export { bandsOf, inBand } from './bandplan.js';
 
@@ -307,7 +308,7 @@ export class RiverBands {
       // (Namen für die Prüfstände, wie an den Brücken)
       m.name = mat === water ? 'Wasser' : mat === this.bankMat ? 'Böschung' : 'Stirn';
       m.receiveShadow = true;
-      m.frustumCulled = false;
+      nurImBlick(m);
       g.userData.merged = true;
       group.add(m);
       return m;
