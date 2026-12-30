@@ -2779,7 +2779,7 @@ export class Traffic {
   }
 
   /** Polizei Gifhorn kommt von hinten auf der Überholspur. */
-  police(sPlayer, text, vPlayer = 0) {
+  police(sPlayer, text, vPlayer = 0, { ehrenrunde = false } = {}) {
     // Nur auf der Autobahn, auf der Mini Adam fährt (auf der Rampe an ihrem Ende noch: rampe). Audit 11, R9-V2,
     // 19.12.2026: Die Sammelaktion „Ehrenrunde der Polizei Gifhorn“ endet auch auf der Landstraße, im Ort oder im
     // Ladepark – dann kam die Polizei auf den passiven Verkehr einer Autobahn, die gerade niemand sieht: 14 s Martinshorn
@@ -2787,17 +2787,37 @@ export class Traffic {
     // Polizeisirene, aber sehe keine Polizei“). Ebenso das Megafon: Es schickte Wagen dieser Autobahn zur Seite, und der
     // Rand meldete sie („2 Fahrzeuge machen Platz“).
     if (!this.dabei()) return null;
-    this.policeText = text;
     // einzige Rücksicht auf die freigeschaltete Spur: Dort säße sie Mini Adam sonst im Nacken
     const lane = this.leftOpen ? 1 : 0;
     // nicht vor dem Beginn dieser Autobahn (dort ist keine Straße): bis 40 m dahinter, und reicht das nicht für einen
     // Anlauf von hinten, kommt sie diesmal nicht
-    const s = this.begin !== null ? Math.max(sPlayer - 170, this.begin + 40) : sPlayer - 170;
-    if (s > sPlayer - 60) return null;
-    // und nicht auf einer Spur, die eine Baustelle sperrt (wie der Nachschub von hinten; die Aufrufer geben bei null auf).
-    // (Audit 8, Befund W2, 16.12.2026: Sammelaktion, Rechtsfahrgebot und Standstreifen riefen sie auch in der Baustelle,
-    // dann fuhr sie mit 185 km/h zwischen den Baken der gesperrten Spuren.)
-    if (this.workClosed(lane, s, 600)) return null;
+    let s = this.begin !== null ? Math.max(sPlayer - 170, this.begin + 40) : sPlayer - 170;
+    const grenze = this.end ? Math.min(sPlayer - 60, this.end.fs - 2 * END_ROOM) : sPlayer - 60;
+    // Wie beim schnellen Nachschub auch Blinkende berücksichtigen. Sonst setzt die Polizei
+    // im Spiegel einen Wagen zurück. Ohne Lücke wartet die bezahlte Ehrenrunde (sobald).
+    const abstand = 40;
+    if (ehrenrunde) {
+      // Hinter einem langsameren Wagen kann die bezahlte Runde schon wieder vorbei sein,
+      // bevor sie auch nur in Hörweite kommt. Dann erst vor diesem Wagen suchen.
+      for (const c of this.cars) {
+        if (c.s >= sPlayer + abstand || c.speed >= vPlayer) continue;
+        if (laneOverlap(c, lane) || c.change?.to === lane) s = Math.max(s, c.s + c.len + abstand + 1e-6);
+      }
+    }
+    if (s > grenze || this.workClosed(lane, s, 600)) return null;
+    if (!this.laneFree(lane, s, abstand)) {
+      // Jede mögliche Lücke beginnt am Ende des Abstands zu einem Wagen. Auch schmale
+      // Lücken zwischen zwei Wagen treffen, unabhängig von ihrer Reihenfolge im Feld.
+      let frei = Infinity;
+      for (const c of this.cars) {
+        if (c.s >= grenze) continue;
+        const ab = Math.min(grenze, c.s + c.len + abstand + 1e-6); // Rundung am Rand
+        if (ab > s && ab < frei && this.laneFree(lane, ab, abstand)) frei = ab;
+      }
+      if (frei > grenze || this.workClosed(lane, frei, 600)) return null;
+      s = frei;
+    }
+    this.policeText = text;
     // (schneller als der Wagen, auch wenn Mini Adam rast: Sonst fuhr sie mit Martinshorn ewig unsichtbar hinter ihm her –
     // Testfahrt 11.12.2026: „Ich höre oft eine Polizeisirene, aber sehe keine Polizei“)
     const v = Math.max(185 * KMH, vPlayer + POLICE_GAIN);
