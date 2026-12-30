@@ -76,6 +76,10 @@ export const BAUWERK_CHAT = {
     'Da steht der große Bruder! In klein bekam Adam so einen 2026 geschenkt, für Mini Adam 🪑❤️', // im9BUIO-bAs 17:03 bis 17:16
     'Den Stuhl gab\'s 2026 auch in klein. Adam: „Nennt man das schon Fehlproduktion?“ 🪑😂', // im9BUIO-bAs 16:52
   ],
+  Flensburg: [
+    'Wetterfahne auf dem Dach! Adam 2025 in Wacken: „die wunderschöne norddeutsche Brise“ 💨', // iEuybtca6M8 1:35
+    'Weiß, Gelb, Rot! Adam 2023 vor bunten Häusern in Norwegen: „Guck mal, wie schön“ 🏘️', // XRwjv__9TuI 1:20:01
+  ],
   'Freiburg im Breisgau': [
     'Kein Pixelfehler! Adam 2018: „Es ist nur einfach eine generelle Treppchenbildung“ 😂', // iFPh4Q1aXaY 33:18
   ],

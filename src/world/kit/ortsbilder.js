@@ -38,6 +38,7 @@ import { steipeTrier } from './ortsbild-trier.js';
 import { rathausGraz } from './ortsbild-graz.js';
 import { schlossBayreuth } from './ortsbild-bayreuth.js';
 import { stadtkircheKarlsruhe } from './ortsbild-karlsruhe.js';
+import { nordermarktFlensburg } from './ortsbild-flensburg.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -200,7 +201,8 @@ export function ortsbilder() {
   platz('Essen', 'Rote Stahlgerüste von Zollverein', rad('foerderturm', 5, rot), werk(16, 13, ziegel));
   platz('Feldkirch', 'Katzenturm an der Altstadt', rund(10, 25, weiss, rot), lauben(16, 12, gelb));
   platz('Feucht', 'Zeidlerschloss', turm('rund', 5, 18, sand, ton), fach(13, 12, weiss, rot), turm('rund', 5, 18, sand, ton));
-  platz('Flensburg', 'Nordertor und Kaufmannshof', stufen(11, 12), klinker(boegen(1, 9, 7, ziegel, stufen(9, 7))), giebel(10, 10, gelb));
+  platz('Flensburg', 'Nordermarkt mit dem Schrangen', nordermarktFlensburg);
+  dahinter('Flensburg', 'Nordertor und Kaufmannshof', stufen(11, 12), klinker(boegen(1, 9, 7, ziegel, stufen(9, 7))), giebel(10, 10, gelb));
   platz('Flörsheim am Main', 'Barockkirche St. Gallus', kirche(14, 11, gelb, ton), zwiebel(7, 27, weiss, schiefer), linde(13));
   platz('Fort Worth', 'Backsteinfront der Stockyards', klinker(stufen(12, 10, rot)), klinker(boegen(2, 14, 8, ziegel)), giebel(10, 9));
   platz('Frankenmuth Township', 'Glockenspiel in Little Bavaria', fach(12, 11, weiss, ton), zwiebel(7, 23, weiss, kupfer), alm(12, 10));
