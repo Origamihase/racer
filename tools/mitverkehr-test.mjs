@@ -528,7 +528,7 @@ for (const kind of ['lkw', 'schwer']) for (const hz of [30, 120]) {
   ok(langsam.froh === 1 && langsam.zahl === 1 && vorbei.froh === 0, `Überholt: Der Chat freut sich ${langsam.froh}-mal, über einen auf der Autobahn nebenan ${vorbei.froh}-mal`);
 
   let rufe = 0; // „Hupen! Der Brunnen will gegrüßt werden“ (muster.js ruf)
-  const muster = new Verkehrsmuster({ player: p, traffic: tr, offAutobahn: true, world: { trip: () => T }, chatLine: (zeilen) => zeilen[0], chat: () => void rufe++ });
+  const muster = new Verkehrsmuster({ player: p, traffic: tr, offAutobahn: true, world: { trip: () => T }, chatLine: (zeilen) => zeilen[0], chat: () => void rufe++, later: () => {} });
   const gruss = (weg) => {
     muster.schwer = { car: schwer, greeted: false, ruf: false };
     rufe = 0;
