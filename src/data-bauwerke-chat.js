@@ -128,6 +128,10 @@ export const BAUWERK_CHAT = {
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
   ],
+  Friedrichstadt: [
+    'Kein Bildfehler! Adam 2018 vor so einem Giebel in Ingolstadt: „wir sind weiterhin Full HD“ 📺😂', // iFPh4Q1aXaY 33:18
+    'So ein Giebel war für Adam 2018 „nur einfach eine generelle Treppchenbildung“ 😂📶', // iFPh4Q1aXaY 33:18
+  ],
   Cochem: [
     'BrunnenTV in Cochem: „Was gibt\'s Schöneres?“ Vielleicht noch so ein Giebel voller Glocken 🔔😍', // keq5lcStScw 0:00
     '„So schön am Brunnen“, Cochem 2020. Und dahinter fünf Häuser, da staunt der Nasenbär 🏘️👀', // keq5lcStScw 0:05

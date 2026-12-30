@@ -259,7 +259,7 @@ export const LANDMARK_DIMS = {
   "platz-Freising": {"w":29,"d":11,"h":28},
   "platz-Friedrichsdorf": {"w":27,"d":11,"h":16.1},
   "platz-Friedrichshafen": {"w":32,"d":13,"h":23},
-  "platz-Friedrichstadt": {"w":31,"d":11,"h":17.52},
+  "platz-Friedrichstadt": {"w":46.7,"d":13,"h":17.8},
   "platz-Fritzlar": {"w":37,"d":15.4,"h":31.2},
   "hinten-Fritzlar": {"w":27,"d":11.4,"h":26},
   "platz-Fränkisch-Crumbach": {"w":28,"d":11,"h":23},
