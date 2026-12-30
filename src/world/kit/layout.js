@@ -29,7 +29,7 @@ import { hausfarben, kleidVon } from './ortsfarben.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
 import { planPlatzrand } from './platzrand.js';
-import { SCHWEBEBAHN, STRECKE, planSchwebebahn } from './schwebebahn-plan.js';
+import { QUERSTRASSE, SCHWEBEBAHN, STRECKE, planSchwebebahn } from './schwebebahn-plan.js';
 import { terrassenBaeume } from './terrassen.js';
 import { amStueck, inHuelle } from '../../util.js';
 
@@ -2337,7 +2337,7 @@ export function* planOrt(place, opts = {}) {
       const probe = { items: [{ ...neu, fp: footprint(neu, infoRest(it.name)) }] };
       return fountains.every((f) => !sightBlockers(probe, f).length) && !(st && steleBlockers(probe, st, infoRest).length);
     };
-    const { u, boegen, weg, rueckt } = planSchwebebahn({ ab: bahn.ab, x, dinge, sperren: gaps.map((g) => ({ u0: g.u, u1: g.u + g.breit })), passt });
+    const { u, boegen, weg, rueckt } = planSchwebebahn({ ab: bahn.ab, x, dinge, sperren: (plan.tiefe?.quer ?? []).map((q) => ({ u0: q.u - QUERSTRASSE, u1: q.u + QUERSTRASSE })), passt });
     plan.items = plan.items.filter((it) => !weg.has(it));
     for (const [it, z] of rueckt) {
       it.z = z;

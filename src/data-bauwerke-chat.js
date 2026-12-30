@@ -93,6 +93,10 @@ export const BAUWERK_CHAT = {
     'Webcam-Jagd hier am Markt 2017: „Blöd nur, dass hier überall Häuser sind.“ 📷😂', // 9W-j7EIyuj4 1:11:21
     'Genau hier 2017: „und haben hier natürlich dann auch unser Rathaus“. Es steht noch 🏛️😄', // 9W-j7EIyuj4 1:07:35
   ],
+  'Corte Belluno': [
+    'Am Stand mit italienischem Glühwein in Nürnberg fiel 2025 das Wort „Dolomiti“. Da sind sie! 🏔️😍', // Ku4PjFMt8CM 12:25
+    '„Questo anno Cortina“, hörte Adam 2025 in Nürnberg. Und zum Glühwein: „Sehr lecker“ 🍷😂', // Ku4PjFMt8CM 12:28 bis 12:36, die Winterspiele 2026
+  ],
   Danzig: [
     'Danzig, vom Riesenrad aus 2017: „Das sind doch schöne Häuser.“ Und eins bunter als das andere 😍', // dEbgyKT-xbo 2:40:57, M3eXZ3FXdUs 13:21
     'Adam 2017 über Danzig: „hier wurde wahnsinnig viel restauriert“. Man sieht es, alles glänzt ✨', // M3eXZ3FXdUs 13:30

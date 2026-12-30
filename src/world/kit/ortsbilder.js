@@ -98,6 +98,7 @@ import { oswaldSeefeld } from './ortsbild-seefeld.js';
 import { domFreising } from './ortsbild-freising.js';
 import { hafenStade } from './ortsbild-stade.js';
 import { rathausWindsheim } from './ortsbild-windsheim.js';
+import { basilikaCortina } from './ortsbild-cortina.js';
 import { kaiserbadTeplice } from './ortsbild-teplice.js';
 import { marktkircheNeuwied } from './ortsbild-neuwied.js';
 import { kaiserstrasseRastatt } from './ortsbild-rastatt.js';
@@ -271,7 +272,7 @@ export function ortsbilder() {
   platz('Coburg', 'Rathaus am Markt', rathausCoburg);
   platz('Cochem', 'Giebelhäuser am Markt', marktCochem);
   platz('Comunità montana della Valtellina di Sondrio', 'Steinturm und Lauben im Veltlin', uhr(8, 24, stein), lauben(17, 12, lachs, grau));
-  platz('Corte Belluno', 'Weißer Glockenturm von Cortina', alm(13, 11, gelb), spitz(7, 34, weiss, kupfer), tanne(16));
+  platz('Corte Belluno', 'Glockenturm und Basilika am Corso Italia', alm(13, 11, weiss), basilikaCortina);
   platz('Cuxhaven', 'Kugelbake an der Elbmündung', kugelbake, segel(16, weiss));
   platz('Céret', 'Kirschblüte am Pont du Diable', kirsch(11), boegen(1, 17, 11, stein), linde(14));
   platz('Danzig', 'Rathaus und Artushof am Langen Markt', langerMarktDanzig);

@@ -225,7 +225,7 @@ function auffahrt(b) {
   });
 }
 
-export const schwanenburgKleve = davorFrei(quader(klinker(bauwerk(38, 17, 40, b => b.xf([-5.3 * S, 0, 0], [0, 0, 0], S, () => {
+export const schwanenburgKleve = davorFrei(quader(klinker(bauwerk(38, 17.4, 40.6, b => b.xf([-5.3 * S, 0, 0], [0, 0, 0], S, () => {
   torhaus(b);
   schwanenturm(b);
   arkadenfluegel(b);
