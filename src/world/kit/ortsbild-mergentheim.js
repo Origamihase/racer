@@ -227,7 +227,7 @@ function rathaus(b) {
   F.box(0, boden(12) + 0.31, 0.108, 0.36, 0.4, 0.03, FARBE.tief, { skip: 'k' });
   fahne(b, boden(12) + 1.5, -0.22, rot, 1.05, 0.3);
   satteldach(b, [-r - 0.35, traufe - 0.4], [r + 0.35, traufe - 0.4], first, { z0: -0.5, farbe: ziegel });
-  mauern(b, r, traufe, first, [putz, putz], putz);
+  mauern(b, r, traufe - 0.06, first - 0.06, [putz, putz], putz);
   for (const s of [-1, 1]) {
     quadern(b, s * r, -s, 0.35, 12.02, rot, [0.52, 0.76], 0.05);
     b.at(s * r, 0, -0.25, (s * Math.PI) / 2, () => F.box(-s * 0.02, 0.35, 0.015, 0.54, 11.66, 0.05, rot, { skip: 'k' }));
@@ -592,8 +592,9 @@ function schiff(b, [x0, x1], [z0, z1], traufe, first) {
   const { F } = b;
   const { ocker, hausstein, dachrot } = FARBE;
   const [m, l, zm] = [(x0 + x1) / 2, x1 - x0, (z0 + z1) / 2];
-  F.box(m, 0, zm, l, traufe, z0 - z1, ocker, { skip: 'tb' });
-  for (const [x, s] of [[x0, -1], [x1, 1]]) b.at(x, 0, zm, (s * Math.PI) / 2, () => F.extrude([[-(z0 - z1) / 2, traufe], [(z0 - z1) / 2, traufe], [0, first - 0.08]], -0.3, 0, ocker, FLACH));
+  const oben = traufe - 0.06; // die Mauern enden unter der Dachhaut
+  F.box(m, 0, zm, l, oben, z0 - z1, ocker, { skip: 'tb' });
+  for (const [x, s] of [[x0, -1], [x1, 1]]) b.at(x, 0, zm, (s * Math.PI) / 2, () => F.extrude([[-(z0 - z1) / 2, oben], [(z0 - z1) / 2, oben], [0, first - 0.08]], -0.3, 0, ocker, FLACH));
   F.box(m, traufe - 0.36, zm, l + 0.1, 0.3, z0 - z1 + 0.4, hausstein, { bottom: true });
   const k = (first - traufe) / ((z0 - z1) / 2);
   const [a, y] = [0.45, traufe - 0.45 * k];
