@@ -37,6 +37,10 @@ export const BAUWERK_CHAT = {
     'Verkehrt herum! Adam 2018 zu so einem Fernseher: „Könnt ihr das nicht wenigstens drehen?“ 🙃', // 6d8w-vcrk18 1:30:57
     'Kopfüber wie der Fernseher in Wolfsburg. Lesen konnte man den laut Adam nur im Handstand 🤸🙃', // 6d8w-vcrk18 1:31:58
   ],
+  Bocholt: [
+    '„Seht ihr das nicht, Leute? Das ist doch kein Brunnen“, hieß es 2018. Hier ist aber einer ⛲', // i18ttNga9wE 1:54:46 bis 1:54:49
+    'An der Georgskirche hier ist die Biermeile, erfuhr Adam 2018 und fragte: „Die Bierhalle?“ 🍺😂', // i18ttNga9wE 18:20 bis 18:45
+  ],
   Bonn: [
     'Kartonturm 2017 in Bonn: „Ich finde, das kann man noch höher bauen.“ Hier sind es 81 Meter ⛪📦', // DzLLyDbcqIA 1:50:32 (Bad Godesberg), Höhe: plan/ORTE.md
     'Fünf Türme! Adam 2017 in Bonn: „Ich habe mich ein bisschen im Kontext verloren“ ⛪😂', // DzLLyDbcqIA 1:33:45

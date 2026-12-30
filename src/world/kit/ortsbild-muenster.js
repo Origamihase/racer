@@ -18,7 +18,7 @@ const FARBE = {
 const FLACH = { caps: 'f', sides: false };
 
 /** Kleine Figur aus Stein: Gewand, Schultern, Kopf. fluegel: ein Engel. */
-function figur(b, x, y, z, h, farbe, fluegel = false) {
+export function figur(b, x, y, z, h, farbe, fluegel = false) {
   const { F, lod } = b;
   if (lod) return void F.frust(x, y, z, h * 0.34, h * 0.3, h * 0.2, h * 0.2, h, farbe, { skip: 'b' });
   F.frust(x, y, z, h * 0.32, h * 0.28, h * 0.22, h * 0.2, h * 0.56, farbe, { skip: 'b' });
@@ -262,17 +262,17 @@ function rathaus(b) {
 }
 
 // ---- Das Stadtweinhaus ---------------------------------------------------------------------------------------------------------
-/** Obelisk mit goldener Kugel und Flamme. */
-function obelisk(b, x, y, z, h) {
+/** Obelisk mit Kugel und Flamme, in Münster golden. */
+export function obelisk(b, x, y, z, h, farbe = FARBE.grau, kugel = P.gold) {
   const { F, lod } = b;
-  F.frust(x, y, z, 0.4, 0.4, 0.13, 0.13, h, FARBE.grau, { skip: 'b' });
-  if (!lod) for (const t of [0.2, 0.45, 0.7]) F.box(x, y + h * t, z, 0.4 - t * 0.26, 0.06, 0.4 - t * 0.26, FARBE.grau, { bottom: true });
-  F.box(x, y + h, z, 0.17, 0.17, 0.17, P.gold, { bottom: true });
-  if (!lod) F.frust(x, y + h + 0.17, z, 0.13, 0.05, 0.05, 0.05, 0.26, P.gold, { skip: 'b' });
+  F.frust(x, y, z, 0.4, 0.4, 0.13, 0.13, h, farbe, { skip: 'b' });
+  if (!lod) for (const t of [0.2, 0.45, 0.7]) F.box(x, y + h * t, z, 0.4 - t * 0.26, 0.06, 0.4 - t * 0.26, farbe, { bottom: true });
+  F.box(x, y + h, z, 0.17, 0.17, 0.17, kugel, { bottom: true });
+  if (!lod) F.frust(x, y + h + 0.17, z, 0.13, 0.05, 0.05, 0.05, 0.26, kugel, { skip: 'b' });
 }
 
 /** Volute am Giebel: Schnecke außen, Schwung nach oben zur Wand. x an der Wand, s zeigt nach außen. */
-function volute(b, x, y, w, h, s) {
+export function volute(b, x, y, w, h, s, farbe = FARBE.grau, feld = WAND) {
   const { F, lod } = b;
   const r = Math.min(w * 0.3, h * 0.34);
   const cx = w - r;
@@ -280,10 +280,10 @@ function volute(b, x, y, w, h, s) {
   const rund = Array.from({ length: m + 1 }, (_, i) => { const a = -Math.PI / 2 + (i / m) * Math.PI * 1.25; return [cx + r * Math.cos(a), r + r * Math.sin(a)]; });
   const bogen = lod ? [[w * 0.3, h * 0.5]] : [[cx - r * 0.95, r * 1.25], [w * 0.36, h * 0.42], [w * 0.2, h * 0.62], [w * 0.2, h * 0.78]];
   const pts = [[0, 0], ...rund, ...bogen, [w * 0.3, h * 0.9], [w * 0.16, h], [0, h]].map(([px, py]) => [x + s * px, y + py]);
-  F.extrude(pts, -0.4, -0.12, FARBE.grau);
+  F.extrude(pts, -0.4, -0.12, farbe);
   if (!lod) {
     const kreis = rr => circle(rr, 8).map(([px, pz]) => [x + s * cx + px, y + r + pz]);
-    F.extrude(kreis(r * 0.68), -0.12, -0.06, WAND, { caps: 'f', holes: [kreis(r * 0.34)] });
+    F.extrude(kreis(r * 0.68), -0.12, -0.06, feld, { caps: 'f', holes: [kreis(r * 0.34)] });
   }
 }
 

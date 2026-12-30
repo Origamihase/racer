@@ -26,6 +26,7 @@ import { langerMarktDanzig } from './ortsbild-hanse.js';
 import { schlossSanssouci } from './ortsbild-schloss.js';
 import { albanKopenhagen } from './ortsbild-alban.js';
 import { martinBamberg } from './ortsbild-bamberg.js';
+import { rathausBocholt } from './ortsbild-bocholt.js';
 import { muensterBonn } from './ortsbild-bonn.js';
 import { domplatzCaorle } from './ortsbild-caorle.js';
 import { prinzipalmarktMuenster } from './ortsbild-muenster.js';
@@ -126,7 +127,7 @@ export function ortsbilder() {
   platz('Bispingen', 'Das verrückte Haus steht auf dem Dach', linde(12), tanne(15), verruecktesHaus);
   platz('Bitterfeld-Wolfen', 'Pegelturm am Goitzschesee', aussicht('pegel', 27, stahl), segel(15, gelb));
   platz('Bludenz', 'Laubengasse und Stadttor', lauben(16, 11, lachs), tor(8, 17, weiss, rot), alm(10, 10));
-  platz('Bocholt', 'Historisches Rathaus mit Ziergiebeln', stufen(9, 12), stufen(12, 15, sand), stufen(9, 12));
+  platz('Bocholt', 'Historisches Rathaus am Markt', rathausBocholt);
   platz('Bochum', 'Grünes Fördergerüst des Bergbau-Museums', rad('foerderturm', 6, kupfer), werk(12, 9, sand));
   platz('Bochum - Wattenscheid', 'Zechentor und Backsteinhäuser', giebel(8, 8), klinker(tor(9, 15, ziegel)), giebel(8, 8));
   platz('Bonn', 'Bonner Münster', muensterBonn);

@@ -181,7 +181,7 @@ export const LANDMARK_DIMS = {
   "platz-Bispingen": {"w":32,"d":14,"h":15},
   "platz-Bitterfeld-Wolfen": {"w":24,"d":13,"h":27},
   "platz-Bludenz": {"w":34,"d":11,"h":17},
-  "platz-Bocholt": {"w":30,"d":11,"h":22.26},
+  "platz-Bocholt": {"w":27,"d":18,"h":32.8},
   "platz-Bochum": {"w":37.8,"d":11,"h":30.7},
   "platz-Bochum - Wattenscheid": {"w":25,"d":11,"h":15},
   "platz-Bonn": {"w":46.8,"d":17,"h":41.7},
