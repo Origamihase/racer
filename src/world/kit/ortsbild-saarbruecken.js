@@ -72,10 +72,10 @@ function flachesHaus(b) {
     b.at(-r, 0, -T / 2, -Math.PI / 2, () => reihen([4.2], 0.86));
     // der Laden: dunkle Scheiben über Eck, darüber die Markise
     F.box(0, 3.62, 0.05, 2 * r - 0.02, 0.14, 0.14, sims, { skip: 'k', bottom: true });
-    F.rect(-0.22, 0.12, 0.02, 4.1, 3.2, tief);
+    F.rect(-0.22, 0.14, 0.02, 4.1, 3.18, tief);
     for (const x of [-1.55, -0.2, 1.15]) G.rect(x, 0.5, 0.035, 1.2, 2.55, glas, { licht: true });
-    if (!lod) for (const x of [-0.88, 0.48]) F.box(x, 0.12, 0.05, 0.08, 3.1, 0.06, rinne, { skip: 'k' });
-    F.box(0, 0, 0.03, 2 * r - 0.02, 0.12, 0.08, rinne, { skip: 'k' });
+    if (!lod) for (const x of [-0.88, 0.48]) F.box(x, 0.13, 0.05, 0.08, 3.09, 0.06, rinne, { skip: 'k' });
+    F.box(0, 0, 0.03, 2 * r - 0.02, 0.14, 0.08, rinne, { skip: 'k' });
     markise(b, -0.2, 4.3, 3.5, 2.75, 1.35);
     // das Fallrohr an der Ecke zum blaugrünen Haus
     if (!lod) F.box(r - 0.16, 0.12, 0.1, 0.12, H - 0.54, 0.12, blech, { skip: 'kt' });
