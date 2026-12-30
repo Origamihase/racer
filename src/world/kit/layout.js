@@ -191,7 +191,7 @@ const BLICK = { von: 40, bis: 12, zeile: 12 };
 const MITTE = new Set(['DE', 'AT', 'CH', 'LI', 'LU', 'CZ', 'PL']);
 const STATT = { farm: ['cottage3', 'cottage1'], inn: ['shopCafe'] };
 // Länder, in denen keine Stadtkirche mit spitzem Helm und Wetterhahn am Hauptplatz steht: Dort schließt ein Stadthaus die Lücke
-const OHNE_SPITZHELM = new Set(['JO', 'JP', 'ES', 'PT', 'IT', 'MT', 'GR', 'MC', 'CV', 'DO', 'MX', 'AM']);
+const OHNE_SPITZHELM = new Set(['JO', 'JP', 'ES', 'PT', 'IT', 'MT', 'GR', 'MC', 'CV', 'DO', 'MX', 'AM', 'US']);
 // Briefkästen haben je Land ihre Farbe (en.wikipedia.org/wiki/Post_box). Deutschland und alle Länder mit gelben Kästen
 // fehlen hier; wo der Artikel nichts sagt oder es keine mehr gibt (Dänemark), steht keiner
 const [ROT, BLAU, ORANGE, GRUEN] = [0xcf2e25, 0x24539c, 0xf0761f, 0x1f7a48];
