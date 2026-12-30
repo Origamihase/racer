@@ -161,7 +161,7 @@ function hirschenhaus(b) {
     }
     // die sechs Fenster in ihren gemalten Rahmen, dazwischen König und Edelmann, oben zwei Konsolen
     for (const x of [-3.95, -0.05, 3.9]) for (const y of [4.95, 8.1]) malfenster(b, x, y);
-    for (const [x, wer] of [[-2, koenig], [1.98, edelmann]]) {
+    const maennerfeld = (x, wer) => {
       bild(b, x, 4.2, kasten(1.4, 0.16), 1, malbraun);
       bild(b, x, 4.36, kasten(1.18, 0.5), 1, malgold);
       bild(b, x, 4.86, kasten(1.32, 0.12), 1, malbraun);
@@ -169,7 +169,9 @@ function hirschenhaus(b) {
       wer(b, x, 4.98);
       bild(b, x, 9.5, [[-0.14, 0], [0.14, 0], [0.24, 0.4], [0.36, 0.84], [-0.36, 0.84], [-0.24, 0.4]], 1, malgold);
       if (!lod) bild(b, x, 9.92, circle(0.13, 7), 2, mallicht);
-    }
+    };
+    maennerfeld(-2, koenig);
+    maennerfeld(1.98, edelmann);
     // im Giebel vier Nischen mit Figuren, zwei kleine Fenster und in der Mitte die Bogentür mit dem Balkon
     for (const [x, gewand, mantel] of [[-2.5, mallicht, olive], [-1.6], [1.62, weiss, malrot], [2.56, malgrau, purpur]]) nische(b, x, 11.02, gewand, mantel);
     for (const s of [-1, 1]) {

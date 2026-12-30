@@ -1,5 +1,27 @@
 # Übergabe für Claude Code
 
+## Im Shop zählt das Angebot auf dem Knopf · `codex/lesefehler`
+
+[Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8208361030) · [Kauf in zwei Tabs](https://github.com/Origamihase/racer/issues/540#issuecomment-8207841871)
+
+- A bietet den ersten Boost für 1.800 € an. B kauft ihn. Kam der neue Spielstand bei A vor der Preisprüfung an, kostete der alte Knopf 2.500 €. Kam er erst beim Schreiben an, zahlte A erneut 1.800 € für die schon gekaufte Stufe.
+- A prüft die angebotene Stufe und das Guthaben nach beiden Lesevorgängen. Nach einer Änderung stehen das neue Angebot und die Ausstattung von B sofort da. Es gibt keinen zweiten Kaufklang. Die kurze Sperre gegen einen zweiten Tipp gilt auch beim Erneuern des Angebots.
+- [Fehlender Zugriff beim Kauf](https://github.com/Origamihase/racer/issues/540#issuecomment-8210140438) konnte bei der nächsten Speicherung zu Boost 4 und −4.200 € führen. Hatte die Seite schon einen gespeicherten Stand, bleibt der Kauf bis zum nächsten erfolgreichen Lesen gesperrt. Eine Partie, die durchgehend ohne Speicher läuft, kann weiter lokal einkaufen.
+- Bleibt der Preis gedeckt und die angebotene Stufe gleich, klappt der Kauf bis auf den letzten Cent. Die Grenze zweier gleichzeitiger Schreibvorgänge, die einander noch nicht sehen, bleibt bestehen.
+
+## Spielstand bei gesperrtem Lesen schützen · `codex/lesefehler`
+
+[Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8207561915) · [Gegenprobe](https://github.com/Origamihase/racer/issues/540#issuecomment-8207502388)
+
+- Schrieb ein zweiter Tab direkt vor dem letzten Lesen beim Start und scheiterte nur dieses Lesen, konnte der erste Tab den neuen Stand mit seiner älteren Kopie überschreiben. Im Test blieben 100 € statt 2.837,77 €.
+- Ein leerer Speicher erlaubt den ersten Schreibvorgang. Bei einem Lesefehler fragt das Spiel einmal nach. Bleibt der Zugriff gesperrt, zeigt es den vorhandenen Speicherhinweis und behält die Änderungen im Tab. Nach Freigabe liest es vor dem nächsten Schreiben erneut und führt die Änderungen zusammen.
+- Bei einem alten Zwischenstand ohne Kennung, der erst nach dem Laden lesbar wird, ist die Abrechnung zum Start schon vorbei. `reload` bucht ihn vor dem Ersetzen über `settlePending`. Die vorhandene Altkennung verhindert eine doppelte Buchung.
+- Auch bei einer frei gewordenen Tab-Sperre zählt der gelesene Stand. `watch` gibt ihn direkt an `sync` weiter. So gehen die letzten 11 € und 10 m beim Schließen der anderen Seite auch dann nicht verloren, wenn ein weiteres Lesen scheitern würde.
+- `tabs-test` prüft den dritten Lesezugriff beim Start und einen längeren Ausfall mit zwei Tabs. Bleibt Lesen bis zum Schließen gesperrt, können ungesicherte Änderungen weiterhin verloren gehen.
+- [Fotos](https://github.com/Origamihase/racer/issues/540#issuecomment-8208796303) liegen separat. Scheitert der Zugriff zweimal, bleiben die vorhandenen Fotos erhalten. Die neue Folge bekommt dann die gezeichnete Karte. Ist der Schlüssel leer, speichert das Spiel schon das erste Foto.
+- [Sicherung](https://github.com/Origamihase/racer/issues/540#issuecomment-8209017738) auch beim Nachlesen. Ist die erste Ablage belegt oder nicht lesbar, bleibt die erste Kopie geschützt. Kann das Spiel die neue Kopie nicht bestätigen, bleibt der beschädigte Text stehen und der nächste Schreibvorgang versucht es erneut. Bei vollem Speicher gilt weiter die Ausnahme mit Hinweis im Titel.
+- [Einsteigertipps](https://github.com/Origamihase/racer/issues/540#issuecomment-8209151625) haben ebenfalls eine eigene Liste. Vor dem Schreiben werden die bekannten Tipps beider Seiten zusammengeführt. Hat eine Seite die Tipps abgeschaltet, schaltet ein alter Tab sie beim Speichern nicht wieder ein. Der einmalige Steuerhinweis schreibt nur einen festen Marker.
+
 ## Nachtmeldungen · `codex/nachtmeldungen`
 
 [Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8197462097) · [Fall mit mehreren Seiten](https://github.com/Origamihase/racer/issues/540#issuecomment-8200048762)
@@ -8,6 +30,22 @@
 - Beide suchen alle Seiten nach einem offenen Issue von `github-actions[bot]` mit dem genauen Titel ab. PRs zählen nicht. Bei mehreren Treffern gilt die neueste Meldung. Scheitert ein Abruf, bricht der Schritt vor dem ersten Schreibzugriff ab.
 - `ci-test` prüft beide Suchbefehle und spielt in Bash leere, einzelne und mehrere Treffer sowie einen Lesefehler nach. In der separaten Probe mit dem echten `gh` am lokalen Testserver lagen je 102 von 168 Abläufen daneben. Nach der Änderung stimmen alle 336, auch bei Fehlern auf Folgeseiten.
 - Die Schreibzugriffe sind lokal nachgestellt. Auf GitHub blieb es bei der Suche. Erst die nächste planmäßige Nacht schreibt wieder eine Meldung, falls sie nötig ist. Die Firefox-Probe bleibt ein eigener Auftrag.
+
+## Rückfragen vor dem Löschen · `codex/rueckfrage-enter`
+
+[Auftrag zu #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8206574977)
+
+- Wer die Rückfrage mit der Maus öffnete, konnte sie mit dem ersten Enter auch nach der Wartezeit nicht bestätigen. Umgekehrt konnte Strg und Leertaste den Spielstand löschen, wenn man Strg zuerst losließ.
+- Beim Zurücksetzen des Spielstands, beim Beenden und beim Neustart zählt der Beginn des Tastendrucks. Enter löst den Klick schon beim Drücken aus, die Leertaste erst beim Loslassen. Eine fremde Taste zwischendurch gibt keinen Klick frei. Kurzbefehle bleiben dem Browser überlassen.
+- Die Browserprobe öffnet die Rückfrage, hält Strg und die Leertaste, lässt erst Strg und dann die Leertaste los. Auch nach Ablauf der Wartezeit muss der Spielstand erhalten bleiben. `menues-test` prüft zusätzlich den ersten neuen Druck auf Enter nach dem Öffnen per Maus.
+
+## WebKit im Dauertest · `codex/rueckfrage-enter`
+
+[Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8208742181)
+
+- Meldet der Größenbeobachter die neue Höhe des Chats, kann das Kürzen der neuesten Zeile die Höhe noch einmal ändern. In WebKit genügen eine leere Liste und ein langer Beitrag. Der Beobachter lässt das Kürzen deshalb im nächsten Bild ausführen.
+- Bei einer lokalen Datei meldet WebKit sogar einen echten Skriptfehler ohne seinen Text. Die WebKit-Proben laden das Spiel über den lokalen HTTP-Server. Auch eine anonyme Meldung bleibt im Fehlerkasten sichtbar. Nur die zwei bekannten Texte des Größenbeobachters ohne Fehlerobjekt werden übergangen.
+- Der Zügige in Chromium brauchte in Nacht 26364 bereits für 90 Spielminuten fast die zwei Stunden des Jobs. Für dieses Paar gilt im nächtlichen und im manuell gestarteten Workflow eine Grenze von 60 Spielminuten. Andere Spieler, WebKit und kürzere Vorgaben behalten die gewünschte Dauer.
 
 ## Nachtrag zu Lauf 56 und zur Browser-Probe
 

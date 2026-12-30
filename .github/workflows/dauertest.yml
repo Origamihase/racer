@@ -1,5 +1,5 @@
 # Dauertest wie ein echter Spieler, jede Nacht (`npm run spieler`, tools/spieler-probe.mjs, #540): Vier Spieler – Trödler,
-# Gemütlicher, Zügiger und Kind – spielen das gebaute Spiel je zwei Stunden Spielzeit mit Tasten und Klicks, in Chromium und in
+# Gemütlicher, Zügiger und Kind – spielen das gebaute Spiel bis zu zwei Stunden Spielzeit mit Tasten und Klicks, in Chromium und in
 # WebKit (Safari), abwechselnd am Rechner und am Handy, jede Nacht an einem anderen Tag des Jahres und zu einer anderen Uhrzeit.
 # Kein Pflicht-Check und kein Teil der CI eines Pull Requests: Er hält nichts auf und veröffentlicht nichts. Alles, was im Chat,
 # am Rand und zu hören war, liegt zum Lesen am Lauf („buch-…“).
@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       minuten:
-        description: 'Spielminuten je Spieler'
+        description: 'Spielminuten je Spieler (Zügiger in Chromium höchstens 60)'
         default: '120'
       browser:
         description: 'Browser, etwa ["webkit"]'
@@ -35,7 +35,7 @@ jobs:
   spielen:
     name: Dauertest ${{ matrix.spieler }}, ${{ matrix.browser }}
     runs-on: ubuntu-latest
-    # Zwei Stunden Spielzeit dauern in Chromium rund 25 Minuten, in WebKit länger
+    # Der Zügige in Chromium brauchte für 90 Spielminuten fast zwei Stunden (Nacht 26364).
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -72,6 +72,9 @@ jobs:
           NACHT: ${{ inputs.nacht }}
         run: |
           set -o pipefail
+          if [[ "$SPIELER" == zuegig && "$BROWSER" == chromium ]]; then
+            MINUTEN=$(node -p 'const m = Number(process.env.MINUTEN); m > 60 && m < 1e5 ? 60 : process.env.MINUTEN')
+          fi
           mkdir -p buch
           npm run spieler -- --typ "$SPIELER" --browser "$BROWSER" --minuten "$MINUTEN" --nacht "${NACHT:-$(date -u +%y%j)}" --buch buch/buch.txt | tee -a "$GITHUB_STEP_SUMMARY"
 

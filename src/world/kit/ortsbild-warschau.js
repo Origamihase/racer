@@ -556,7 +556,14 @@ function laterne(b, x, z) {
 }
 
 export const altstadtmarktWarschau = bauwerk(46.8, 16, 32.2, b => {
-  for (const teil of [olivesHaus, schiffhaus, bandhaus, blauesHaus, braunesHaus, rosaHaus, grauesHaus, loewenhaus]) teil(b);
+  olivesHaus(b);
+  schiffhaus(b);
+  bandhaus(b);
+  blauesHaus(b);
+  braunesHaus(b);
+  rosaHaus(b);
+  grauesHaus(b);
+  loewenhaus(b);
   kirchturm(b, 1.6, -13);
   for (const x of [-10.5, 12.6]) laterne(b, x, 1.6);
 });

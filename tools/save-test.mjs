@@ -30,7 +30,7 @@ globalThis.localStorage = {
   },
   setItem: (k, v) => {
     if (locked) throw new Error('gesperrt');
-    if (full && String(v).length > (box.has(k) ? box.get(k).length : 0)) throw new Error('QuotaExceededError');
+    if (full && String(v).length > (box.has(k) ? box.get(k).length : 0)) throw new DOMException('Speicher voll', 'QuotaExceededError');
     box.set(k, String(v));
   },
   removeItem: (k) => {
@@ -448,6 +448,87 @@ const { startMemory } = await import('../src/game/gedaechtnis.js');
   ok(box.get(BROKEN_KEY) === '42', 'Spielstand, der kein Objekt ist: nicht gesichert');
   box.delete(BROKEN_KEY);
   box.delete(KEY);
+}
+// Bei einem Zugriffsfehler gilt die erste Sicherung nicht als freier Platz. Auch das erste Nachlesen
+// durch Tabs kann einen beschädigten Stand finden, wenn main.js ihn vorher noch nicht lesen konnte.
+{
+  const { Tabs } = await import('../src/main/tabs.js');
+  const alt = '{"wallet": 77.77, "album": {"n": 3, "li';
+  const defekt = '{"wallet": 118.25, "album": {"n": 5, "li';
+  for (const wann of [0, 1, 2]) for (const fall of ['frei', 'Sicherung gesperrt', 'erstes Lesen scheitert', 'erst nach dem Laden lesbar']) {
+    box.clear();
+    put(wann ? { wallet: 300 } : defekt);
+    box.set(BROKEN_KEY, alt);
+    const lesen = localStorage.getItem;
+    let n = 0;
+    localStorage.getItem = (key) => {
+      if (key === BROKEN_KEY && fall === 'Sicherung gesperrt') throw new Error('Zugriff gesperrt');
+      if (key === KEY) {
+        n++;
+        if ((fall === 'erstes Lesen scheitert' && n === 1) || (fall === 'erst nach dem Laden lesbar' && n <= 4)) throw new Error('Zugriff gesperrt');
+      }
+      return lesen(key);
+    };
+    const s = loadSave();
+    if (wann === 1) put(defekt);
+    let settings = null;
+    const tabs = new Tabs(s, { id: 'a', locks: null, hooks: { settings: () => settings, open: () => false } });
+    if (wann === 2) put(defekt);
+    tabs.write(() => tabs.recover());
+    settings = s.settings;
+    tabs.write(() => (s.visits.Mainz = 1));
+    localStorage.getItem = lesen;
+    ok(box.get(BROKEN_KEY) === alt, `Erste Sicherung überschrieben bei ${wann}, ${fall}`);
+    ok(box.get(BROKEN_KEY_NEU) === defekt && saveRescued()?.key === BROKEN_KEY_NEU, `Zweite Sicherung fehlt bei ${wann}, ${fall}`);
+  }
+  box.clear();
+}
+// Der beschädigte Text muss bis zur bestätigten Sicherung stehen bleiben. Auch ein erneuter
+// Versuch mit unverändertem Text muss die Sperre aufheben können (Tabs.stale).
+{
+  const { Tabs } = await import('../src/main/tabs.js');
+  const { SPIELSTAND_GESICHERT } = await import('../src/data.js');
+  for (const spaet of [false, true]) for (const sperre of ['beide', 'zweite', 'schreiben', 'nicht übernommen', 'nicht bestätigt']) {
+    box.clear();
+    const a = '{"erste":';
+    const b = '{"zweite":';
+    const text = '{"stream":"' + sperre;
+    const was = sperre + (spaet ? ' beim Nachlesen' : ' beim Start');
+    put(spaet ? { wallet: 40 } : text);
+    box.set(BROKEN_KEY, a);
+    box.set(BROKEN_KEY_NEU, b);
+    box.set(PIC_KEY, JSON.stringify({ 1: 'data:image/png;base64,AAAA' }));
+    let versuche = 0;
+    const { getItem, setItem } = localStorage;
+    localStorage.getItem = (key) => {
+      if ((key === BROKEN_KEY && sperre === 'beide') || (key === BROKEN_KEY_NEU && (['beide', 'zweite'].includes(sperre) || (sperre === 'nicht bestätigt' && versuche)))) throw new Error('Zugriff gesperrt');
+      return getItem(key);
+    };
+    localStorage.setItem = (key, v) => {
+      if (key === BROKEN_KEY || key === BROKEN_KEY_NEU) {
+        versuche++;
+        if (sperre === 'schreiben') throw new Error('Zugriff gesperrt');
+        if (sperre === 'nicht übernommen') return;
+      }
+      setItem(key, v);
+    };
+    const s = loadSave();
+    const tabs = new Tabs(s, { id: 'a', locks: null, hooks: { settings: () => s.settings, open: () => false } });
+    if (spaet) put(text);
+    tabs.write(() => (s.visits.Mainz = 1));
+    ok(tabs.failed && box.get(KEY) === text, 'Defekter Stand vor Sicherung ersetzt bei ' + was);
+    ok(box.get(BROKEN_KEY) === a && box.has(PIC_KEY), 'Erste Sicherung oder Foto fehlt bei ' + was);
+    ok(box.get(BROKEN_KEY_NEU) === (sperre === 'nicht bestätigt' ? text : b), 'Zweite Sicherung verändert bei ' + was);
+    if (sperre === 'beide' || sperre === 'zweite') ok(!versuche, 'Eine gesperrte Ablage beschrieben bei ' + was);
+    localStorage.getItem = getItem;
+    localStorage.setItem = setItem;
+    tabs.write(() => (s.visits.Hanau = 2));
+    const key = saveRescued()?.key;
+    ok(key === BROKEN_KEY_NEU && box.get(key) === text && SPIELSTAND_GESICHERT(key).includes('„' + key + '“'), 'Falsche Sicherung im Titel bei ' + was);
+    const stand = loadSave();
+    ok(!tabs.failed && stand.visits.Mainz === 1 && stand.visits.Hanau === 2, 'Änderungen nach der Freigabe fehlen bei ' + was);
+  }
+  box.clear();
 }
 // Zweiter unlesbarer Spielstand (Audit 11, Befund B6, 19.12.2026): Der Titel nannte immer BROKEN_KEY, dort lag aber nur
 // die erste Kopie, und der neue unlesbare Stand wurde gleich überschrieben. Jetzt liegt jeder unlesbare Stand danach im
