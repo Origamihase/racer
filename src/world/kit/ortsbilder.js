@@ -96,6 +96,8 @@ import { martinskircheLandshut } from './ortsbild-landshut.js';
 import { stadtkircheLangen } from './ortsbild-langen.js';
 import { oswaldSeefeld } from './ortsbild-seefeld.js';
 import { domFreising } from './ortsbild-freising.js';
+import { hafenStade } from './ortsbild-stade.js';
+import { rathausWindsheim } from './ortsbild-windsheim.js';
 import { kaiserbadTeplice } from './ortsbild-teplice.js';
 import { marktkircheNeuwied } from './ortsbild-neuwied.js';
 import { kaiserstrasseRastatt } from './ortsbild-rastatt.js';
@@ -199,7 +201,7 @@ export function ortsbilder() {
   platz('Bad Sassendorf', 'Gradierwerk im Kurpark', gradierwerkSassendorf);
   platz('Bad Soden-Salmünster', 'Therme und Fachwerk im Kinzigtal', fach(9, 10, gelb), halle(20, 11, glas));
   platz('Bad Vilbel', 'Wasserburg an der Nidda', land(13, 10, stein), bruchstein(tor(9, 19, stein, schiefer)), quader(boegen(2, 11, 6, stein)));
-  platz('Bad Windsheim', 'Fränkischer Museumshof', fach(11, 7, weiss, ton), land(12, 8, gelb), baum('obst', 12));
+  platz('Bad Windsheim', 'Rathaus am Marktplatz', rathausWindsheim);
   platz('Baden-Baden', 'Kurhaus', kurhausBaden);
   platz('Bamberg', 'St. Martin am Grünen Markt', martinBamberg);
   dahinter('Bamberg', 'Altes Rathaus auf der Regnitzbrücke', boegen(2, 15, 7, stein, palais(14, 11, lachs, ton)), zwiebel(7, 29, sand, schiefer), boegen(1, 10, 6, stein, fach(9, 10, gelb, rot)));
@@ -529,7 +531,7 @@ export function ortsbilder() {
   platz('St. Goar', 'Stiftskirche St. Goar', stiftskirche);
   platz('St. Goarshausen', 'Burg Katz mit rundem Bergfried', bruchstein(rund(5, 17.4)), bruchstein(giebel(12, 14, stein, schiefer)), bruchstein(zinnen(9, 25, grau)));
   platz('St. Wendel', 'Wendalinusbasilika', wendalinus);
-  platz('Stade', 'Schwedenspeicher am Hafen', haus('speicher', 16, 13, ziegel, rot), segel(15, sand));
+  platz('Stade', 'Schwedenspeicher am Alten Hafen', hafenStade);
   platz('Stockholm', 'Kulturhuset am Sergels torg', kulturhusetStockholm);
   platz('Staufen im Breisgau', 'Das Rathaus mit seinen Staffelgiebeln, dem Uhrtürmchen und den gemalten Wappen', marktStaufen);
   platz('Stavanger', 'Sverd i fjell, drei Schwerter im Fels, und Holzhäuser', giebel(8, 7, weiss, schiefer), giebel(8, 8, rosa, grau), schwerterImFels);
