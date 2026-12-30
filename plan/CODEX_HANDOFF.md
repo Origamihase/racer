@@ -1,5 +1,12 @@
 # Übergabe für Claude Code
 
+## Erfurt am Minervabrunnen · Lauf 64
+
+[Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/erfurt)
+
+- Am Brunnen steht nun der rechte Teil des Dombergs mit der Severikirche, der Treppe und dem Haus mit den drei Gauben. Den Chor des Doms sieht man bei der Anfahrt bereits links in der Ferne. Die erste Fassung zeigte ihn doppelt.
+- In beiden Detailstufen zusätzlich die Tiefe der Treppe unten, in der Mitte und oben gemessen, da die Mauer dahinter fast dieselbe Farbe hat. Alle sechs Gegenproben schlugen an. Keine überlappenden Flächen in `buendig`.
+
 ## Barcelona an der Font Màgica · Lauf 64
 
 [Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/barcelona)
