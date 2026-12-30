@@ -116,7 +116,7 @@ jobs:
           TITEL='Rüttel-Probe rot'
           NR=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --paginate --jq "map(select(.user.login == \"github-actions[bot]\" and .title == \"$TITEL\" and (.pull_request | not)))[0].number // empty")
           NR=${NR%%$'\n'*} # bei Treffern auf mehreren Seiten nur die neueste Meldung
-          if [ "$ERGEBNIS" = "failure" ] || [ "$FIREFOX" = "failure" ]; then
+          if [ "$ERGEBNIS" = "failure" ] || [ "$FIREFOX" = "failure" ] || [ "$ERGEBNIS" = "cancelled" ] || [ "$FIREFOX" = "cancelled" ]; then
             TEXT="Die Rüttel-Probe der Nacht ($(date -u +%d.%m.%Y)) ist rot: $LAUF – Zufallsprobe $ERGEBNIS, Firefox $FIREFOX. Hinweise stehen in tools/PRUEFEN.md."
             if [ -n "$NR" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$NR/comments" -f body="$TEXT" > /dev/null
             else gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$TITEL" -f body="$TEXT" > /dev/null; fi
