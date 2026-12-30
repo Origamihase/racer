@@ -2089,7 +2089,7 @@ Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten
 | Bremerhaven | [Foto](https://commons.wikimedia.org/wiki/File:ATLANTIC_Hotel_SAIL_City_Bremerhaven.jpg) | Turm und Segelmotiv |
 | Brenham (Texas) | [Foto](https://commons.wikimedia.org/wiki/File:Washington_county_courthouse_texas.jpg) | Heller Flachdachbau zwischen Bäumen |
 | Bröllin | [Foto](https://commons.wikimedia.org/wiki/File:Gutshaus_Schloss_Broellin1.jpg) | Langes Gutshaus mit viereckigem Turm |
-| Bruchsal | [Foto](https://commons.wikimedia.org/wiki/File:Bruchsal%2C_Schloss%2C_Corps_de_Logis%2C_Ansicht_von_Westen_20170531_004.jpg) | Rosa Fassade mit Mittelgiebel |
+| Bruchsal | [Foto](https://commons.wikimedia.org/wiki/File:Bruchsal%2C_Schloss%2C_Corps_de_Logis%2C_Ansicht_von_Westen_20170531_004.jpg) | Rosa Hauptbau mit Säulen und Wappengiebel, goldene Drachen an den Ecken, seit dem 30.12.2026 Teil für Teil nach Fotos |
 | Brüssel | [Foto](https://commons.wikimedia.org/wiki/File:Grand-Place_%28Brussels%29_-_Frontal_view_of_the_Brussels_Town_Hall_facade_and_central_Gothic_spire.jpg) | Gotisches Rathaus mit hohem Turm und Zunfthäuser mit Gold an der Grand-Place, seit dem 30.12.2026 [Teil für Teil nach Fotos](#brüssel) |
 | Bühl | [Foto](https://commons.wikimedia.org/wiki/File:Buehl_Neues_Rathaus_%28fcm%29.jpg) | Seitlicher Turm am Rathaus |
 | Burghaun | [Foto](https://commons.wikimedia.org/wiki/File:Burghaun_pfarrkirchen.jpg) | Zwei Kirchen mit Hauben, roter Sandstein |
