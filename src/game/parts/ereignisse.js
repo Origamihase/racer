@@ -1221,8 +1221,8 @@ export class EreignissePart {
       this.burst(CHAT.sammel, 2, 3);
     }
 
-    // Polizei Gifhorn einfach mal so
-    if (T.police <= 0 && p.s > 2500 && !this.offAutobahn && !this.bau.active) {
+    // Polizei Gifhorn einfach mal so (nicht vor einer bezahlten Ehrenrunde: finishSammel)
+    if (T.police <= 0 && !this.ehrenrunde && p.s > 2500 && !this.offAutobahn && !this.bau.active) {
       T.police = rand(220, 340);
       this.eco.cheer('funny');
       this.callPolice(pick(POLICE_TEXTS));

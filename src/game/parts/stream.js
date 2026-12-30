@@ -416,10 +416,14 @@ export class StreamPart {
         this.flackern(3);
         break;
       default: {
-        // (sie fährt nur auf der Autobahn vor, auf der er fährt, nicht in der Baustelle und nie zu zweit)
+        // (sie fährt nur auf der Autobahn vor, auf der er fährt, nicht in der Baustelle und nie zu zweit. Solange sie
+        // aussteht, kommt keine Streife einfach mal so: updateEvents. Code-Audit 11 R81-A25, 30.12.2026, beim Mitlesen: Nach
+        // drei Minuten in Soltau kam auf der Autobahn sofort die zufällige, die bezahlte erst zwei Minuten später)
         const seit = this.t;
+        this.ehrenrunde = true;
         this.sobald('🚓 Ehrenrunde der Polizei Gifhorn: Sie kommt auf der nächsten freien Autobahn', () => {
           if (this.offAutobahn || this.bau.active || !this.callPolice('DANKE, CHAT!', { ehrenrunde: true })) return false;
+          this.ehrenrunde = false;
           if (this.t - seit > 10) this.ui.toast('🚓 Jetzt kommt sie: die Ehrenrunde der Polizei Gifhorn', 'good', 'sammel', null, FRIST.jetzt);
           return true;
         });
