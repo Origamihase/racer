@@ -333,6 +333,20 @@ function pruefe(dateien) {
     }
   }
   const rue = dateien['ruettel.yml'];
+  // Firefox läuft einmal in der Nacht, auch wenn ein Teil der Rüttel-Probe vorher scheitert.
+  const ff = jobsJe['ruettel.yml'].find((j) => j.name === 'firefox');
+  const melden = jobsJe['ruettel.yml'].find((j) => j.name === 'melden');
+  const meldung = melden?.steps.map((s) => s.run).join('\n') ?? '';
+  if (ff?.if !== "github.event_name == 'schedule'" || ff.needs.length
+    || !ff.steps.some((s) => !s.if && s.run === 'xvfb-run -a node tools/firefox-probe.mjs')
+    || alle.filter((s) => s.run.includes('firefox-probe.mjs')).length !== 1
+    || melden?.if !== "always() && github.event_name == 'schedule'"
+    || !meldung.includes('[ "$ERGEBNIS" = "failure" ] || [ "$FIREFOX" = "failure" ]')
+    || !meldung.includes('[ "$ERGEBNIS" = "success" ] && [ "$FIREFOX" = "success" ]')
+    || !melden?.needs.includes('firefox') || !melden.needs.includes('ruetteln')
+    || !rue.includes('needs.firefox.result') || !rue.includes('needs.ruetteln.result')) {
+    fehler.push('Firefox-Probe fehlt in der Nacht, läuft im PR oder fehlt beim Melden');
+  }
   const schritte = (job) => job?.text.split('    steps:')[1]?.replace(/^ *#.*$/gm, '').trim();
   if (ci.find((j) => j.name === 'gesamt')?.if !== GEMEINSAM || !jobs.gesamt?.text.includes('k: [1, 2, 3]\n        teil: [1/2, 2/2]')
     || schritte(jobs.gesamt) !== schritte(jobsVon(rue).ruetteln) || !runde('gesamt', 'npm run ruettel -- "$K"')
@@ -618,6 +632,12 @@ const GEGEN_ANDERE = [
   ...NACH_ROT.map(([datei]) => [datei, 'geschlossene Nachtmeldung', (t) => t.replace('issues?state=open', 'issues?state=closed'), /Nachtmeldung muss vom eigenen Bot/]),
   ...NACH_ROT.map(([datei]) => [datei, 'Nachtmeldung nur auf der ersten Seite gesucht', (t) => t.replace(' --paginate --jq', ' --jq'), /Nachtmeldung muss vom eigenen Bot/]),
   ...NACH_ROT.map(([datei]) => [datei, 'fremdes Issue mit gleichem Titel', (t) => t.replace(String.raw`.user.login == \"github-actions[bot]\" and `, ''), /Nachtmeldung muss vom eigenen Bot/]),
+  ['ruettel.yml', 'Firefox abgeschaltet', (t) => t.replace('xvfb-run -a node tools/firefox-probe.mjs', 'true'), /Firefox-Probe fehlt/],
+  ['ruettel.yml', 'Firefox nicht gemeldet', (t) => t.replace('needs: [ruetteln, firefox]', 'needs: ruetteln'), /Firefox-Probe fehlt/],
+  ['ruettel.yml', 'nur der Rüttelstand gezählt', (t) => t.replaceAll('needs.firefox.result', 'needs.ruetteln.result'), /Firefox-Probe fehlt/],
+  ['ruettel.yml', 'Firefox läuft auch bei Handstart', (t) => t.replace("if: github.event_name == 'schedule'", "if: true"), /Firefox-Probe fehlt/],
+  ['ruettel.yml', 'nur bei zwei Fehlern rot', (t) => t.replace('|| [ "$FIREFOX"', '&& [ "$FIREFOX"'), /Firefox-Probe fehlt/],
+  ['ruettel.yml', 'Firefox genügt für Grün', (t) => t.replace('&& [ "$FIREFOX"', '|| [ "$FIREFOX"'), /Firefox-Probe fehlt/],
   ['ruettel.yml', 'nur halbe Prüfung', (t) => t.replace('teil: [1/2, 2/2]', 'teil: [1/2]'), /Rüttel-Probe unvollständig/],
   ['ruettel.yml', '`issues: write` wieder für den ganzen Workflow', (t) => t.replace(/^(permissions:\n  contents: read\n)/m, '$1  issues: write\n'), /permissions` des ganzen Workflows mit Schreibrecht/],
   ['ruettel.yml', 'Zeitgrenze der Rüttel-Probe wieder auf 30 Minuten', (t) => t.replace(/^(    timeout-minutes: )\d+\n/m, (_, a) => `${a}30\n`), /Job ruetteln: `timeout-minutes: 30`/],

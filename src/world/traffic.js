@@ -473,7 +473,16 @@ export class Traffic {
     v.group.visible = false;
   }
 
-  reset() {
+  reset({ gleicheFahrt = false } = {}) {
+    // Die erste Autobahn füllt sich vor dem ersten update der neuen Fahrt. Beim Wechsel
+    // innerhalb der Fahrt gelten dagegen Wetter und Bremsung weiter.
+    if (!gleicheFahrt) {
+      this.nass = 0;
+      this.Tn = 1;
+      this.P.acc = 0;
+      this.pV = 0;
+      this.pT = -Infinity;
+    }
     for (const c of this.cars) this.releaseVehicle(c.v);
     for (const c of this.oncoming) {
       this.releaseVehicle(c.v);
@@ -496,7 +505,7 @@ export class Traffic {
   wechsel() {
     const weiter = this.cars.filter((c) => c.weg);
     this.cars = this.cars.filter((c) => !c.weg);
-    this.reset();
+    this.reset({ gleicheFahrt: true });
     this.cars = weiter;
   }
 

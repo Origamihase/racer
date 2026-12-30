@@ -49,6 +49,9 @@ import { marktplatzFritzlar } from './ortsbild-fritzlar.js';
 import { hauptplatzLandsberg } from './ortsbild-landsberg.js';
 import { marktGera } from './ortsbild-gera.js';
 import { marktCochem } from './ortsbild-cochem.js';
+import { marktFriedrichstadt } from './ortsbild-friedrichstadt.js';
+import { stadtschlossEisenach } from './ortsbild-eisenach.js';
+import { marktBensheim } from './ortsbild-bensheim.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -133,7 +136,7 @@ export function ortsbilder() {
   platz('Bay Lake', 'Einschienenbahn zwischen Palmen', palme(16), steg('bahn', 25, 13, weiss));
   platz('Bayreuth', 'Neues Schloss', schlossBayreuth);
   dahinter('Bayreuth', 'Festspielhaus auf dem Grünen Hügel', giebel(10, 12, ziegel, schiefer), palais(19, 16, ziegel), linde(15));
-  platz('Bensheim', 'Fachwerk am Markt unter dem Kirchberg', fach(10, 13, sand, ton), fach(8, 9, weiss, rot), spitz(6, 25, ziegel));
+  dahinter('Bensheim', 'Fachwerk am Markt unter dem Kirchberg', fach(10, 13, sand, ton), fach(8, 9, weiss, rot), spitz(6, 25, ziegel));
   platz('Berchtesgaden', 'Hirschenhaus am Marktplatz', hirschenhausBerchtesgaden);
   dahinter('Berchtesgaden', 'Doppeltürme der Stiftskirche', spitz(6, 29, weiss), lauben(17, 11, weiss), spitz(6, 29, weiss));
   platz('Berlin', 'Rotes Rathaus hinter dem Neptunbrunnen', rathausBerlin);
@@ -199,7 +202,7 @@ export function ortsbilder() {
   platz('Eckernförde', 'Sprottenräucherei am Hafen', schlot(20), haus('speicher', 12, 9, ziegel), segel(17, sand));
   platz('Edertal', 'Edertalsperre mit Mauertürmen', bruchstein(rund(6, 17)), bruchstein(boegen(5, 24, 12, grau)), bruchstein(rund(6, 17)));
   platz('Eichenzell', 'Schloss Fasanerie', zwiebel(6, 21, weiss, schiefer), palais(18, 12, weiss), zwiebel(6, 21, weiss, schiefer));
-  platz('Eisenach', 'Lutherhaus unter der Wartburg', fach(13, 12, gelb, ton), boegen(1, 7, 6, stein), fach(9, 10));
+  dahinter('Eisenach', 'Lutherhaus unter der Wartburg', fach(13, 12, gelb, ton), boegen(1, 7, 6, stein), fach(9, 10));
   platz('Elend', 'Kleine Holzkirche im Harz', tanne(14), kirche(10, 6, holz), spitz(4, 14, holz), tanne(11));
   platz('Ellwangen', 'Wallfahrtskirche auf dem Schönenberg', zwiebel(7, 27, gelb, schiefer), kirche(13, 14, weiss, ton), zwiebel(7, 27, gelb, schiefer));
   platz('Elmshorn', 'Wasserturm an der Krückau', werk(14, 8), speicher('wasser', 10, 27, ziegel));
@@ -223,7 +226,9 @@ export function ortsbilder() {
   platz('Freising', 'Domberg mit weißen Doppeltürmen', spitz(7, 28, weiss, kupfer), lauben(15, 13, sand), spitz(7, 28, weiss, kupfer));
   platz('Friedrichsdorf', 'Backhaus in der Hugenottensiedlung', fach(10, 10, weiss, ton), schlot(15), land(12, 9, gelb, schiefer));
   platz('Friedrichshafen', 'Zeppelin am Hafenbahnhof', zeppelin);
-  platz('Friedrichstadt', 'Treppengiebel an der Gracht', stufen(8, 11, ziegel), stufen(7, 13, weiss), klinker(stufen(9, 12, rot)), stufen(7, 10, gelb));
+  platz('Eisenach', 'Stadtschloss am Markt', stadtschlossEisenach);
+  platz('Bensheim', 'St. Georg und die Fachwerkhäuser am Markt', marktBensheim);
+  platz('Friedrichstadt', 'Treppengiebel am Markt', marktFriedrichstadt);
   platz('Fritzlar', 'Fachwerk am Marktplatz', marktplatzFritzlar);
   dahinter('Fritzlar', 'Dom St. Peter', spitz(7, 26, stein), boegen(3, 13, 6, sand, kirche(13, 9, stein)), spitz(7, 26, stein));
   platz('Fränkisch-Crumbach', 'Schloss und Kirche im Odenwald', land(11, 10, weiss, holz), spitz(5, 23, weiss), kirche(12, 8, weiss, rot));

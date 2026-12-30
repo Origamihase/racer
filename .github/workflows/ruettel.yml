@@ -72,10 +72,34 @@ jobs:
           PRUEF_TEIL: ${{ matrix.teil }}
         run: npm run ruettel -- "$K"
 
+  # Einmal parallel zu den sechs Teilen. Keine neue Prüfung im PR oder bei Verschiebungen von Hand.
+  firefox:
+    name: Firefox-Probe
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps firefox
+      - run: npm run build
+      - name: Karte, Fahrt, BrunnenTV, Ladestopp und Spielstand
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GDK_BACKEND: x11
+          MOZ_ENABLE_WAYLAND: '0'
+        run: xvfb-run -a node tools/firefox-probe.mjs
+
   # ein rotes Ergebnis landet dort, wo man es sieht: im Issue „Rüttel-Probe rot“ (eins für alle Nächte)
   melden:
     name: Ergebnis melden
-    needs: ruetteln
+    needs: [ruetteln, firefox]
     if: always() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -84,6 +108,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       ERGEBNIS: ${{ needs.ruetteln.result }}
+      FIREFOX: ${{ needs.firefox.result }}
       LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Issue öffnen, ergänzen oder schließen
@@ -91,11 +116,11 @@ jobs:
           TITEL='Rüttel-Probe rot'
           NR=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --paginate --jq "map(select(.user.login == \"github-actions[bot]\" and .title == \"$TITEL\" and (.pull_request | not)))[0].number // empty")
           NR=${NR%%$'\n'*} # bei Treffern auf mehreren Seiten nur die neueste Meldung
-          if [ "$ERGEBNIS" = "failure" ]; then
-            TEXT="Die Rüttel-Probe der Nacht ($(date -u +%d.%m.%Y)) ist rot: $LAUF – welche Prüfstände nur mit Glück grün sind, steht in der Zusammenfassung des Laufs; was zu tun ist, in tools/PRUEFEN.md unter „Zufall“."
+          if [ "$ERGEBNIS" = "failure" ] || [ "$FIREFOX" = "failure" ]; then
+            TEXT="Die Rüttel-Probe der Nacht ($(date -u +%d.%m.%Y)) ist rot: $LAUF – Zufallsprobe $ERGEBNIS, Firefox $FIREFOX. Hinweise stehen in tools/PRUEFEN.md."
             if [ -n "$NR" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$NR/comments" -f body="$TEXT" > /dev/null
             else gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$TITEL" -f body="$TEXT" > /dev/null; fi
-          elif [ "$ERGEBNIS" = "success" ] && [ -n "$NR" ]; then
+          elif [ "$ERGEBNIS" = "success" ] && [ "$FIREFOX" = "success" ] && [ -n "$NR" ]; then
             gh api "repos/$GITHUB_REPOSITORY/issues/$NR/comments" -f body="Wieder grün: $LAUF" > /dev/null
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$NR" -f state=closed > /dev/null
           fi
