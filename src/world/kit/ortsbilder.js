@@ -56,6 +56,7 @@ import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { domWorms, marktWorms } from './ortsbild-worms.js';
 import { residenzPassau } from './ortsbild-passau.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
@@ -498,7 +499,8 @@ export function ortsbilder() {
   platz('Wilhelmshaven', 'Kaiser-Wilhelm-Brücke am Jadebusen', steg('seil', 28, 15, petrol), klinker(rund(7, 13, ziegel, rot)));
   platz('Witzenhausen', 'Fachwerk zur Kirschblüte', kirsch(13), fach(13, 11, weiss, ton), kirsch(11));
   platz('Wolfsburg', 'Glastürme der Autostadt', speicher('glas', 11, 33, stahl), halle(13, 9, stahl), speicher('glas', 11, 33, stahl));
-  platz('Worms', 'Kaiserdom mit runden Türmen', rund(7, 32, ziegel), kuppel(14, 22, ziegel, rot), rund(7, 32, ziegel));
+  platz('Worms', 'Dreifaltigkeitskirche und Haus zur Münze am Marktplatz', marktWorms);
+  dahinter('Worms', 'Der Kaiserdom mit seinen runden Osttürmen', domWorms);
   platz('Wuppertal', 'Rathaus Elberfeld am Neumarkt', rathausElberfeld);
   platz('Wurster Nordseeküste', 'Leuchtturm Obereversand auf Stelzen', obereversand, segel(15, rot));
   platz('Wurzen', 'Dom und Schloss an der Mulde', spitz(6, 25, sand, rot), kirche(14, 12, stein, rot), turm('wehr', 9, 18, sand));
