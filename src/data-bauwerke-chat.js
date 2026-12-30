@@ -14,6 +14,10 @@ export const BAUWERK_CHAT = {
     'Warum heißt es Rathaus? Drinnen „haben sie geraten. Deshalb das Rathaus“, hieß es 2018 🏰😂', // bdOKRYb-va4 6:16 bis 6:23
     'Hässlichste Stadt? Adam 2023: „Dann nehme ich Aachen einfach nur wegen der Klinik dort“ 🏥😅', // MxbZsz6V8Lo 16:16
   ],
+  Arles: [
+    'Zwölf Apostel über der Tür? In Kapstadt hieß es 2018: „Eigentlich gibt es 17 davon“ ⛰️😂', // UpscqyLN138 1:15:12, gemeint sind die Gipfel am Tafelberg
+    'Fünf Fahnen am Rathaus! In Jordanien stand 2020 nur eine: „Das Ding ist 126 Meter groß“ 🚩', // OMe3tAuuczs 12:36
+  ],
   'Bad Hersfeld': [
     'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
     'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18
@@ -156,6 +160,10 @@ export const BAUWERK_CHAT = {
     'Vier Fachwerkhäuser am Stück! 2019 hatte der VIP-Stream hier zum ersten Mal einen Guide 🏘️', // Wiki, 05.07.2019 Fritzlar - Street Food Festival
     'Der Ritter vorm Fachwerk wartet: VIP-Brunnen von BrunnenTV wurde 2019 hier der Kump ⚔️⛲', // Wls1JLCBUvU 0:27, Der Kump-Brunnen in Fritzlar
   ],
+  Ravensburg: [
+    'Stadttor! In Mdina, Adam: „Habt ihr jemals schon mal gesehen, dass Trompeten verboten ist?“ 🎺', // Kw387jcei5E 8:54
+    'Bunte Läden! Im Jagdschloss gingen sie zu: „Oha, dann beile ich mich noch umso mehr“ 😂', // dlHhuuqDtjI 1:01:57
+  ],
   Regensburg: [
     'Auf den Zinnen ist Platz für viele Tauben. 2019 traf Adam hier eine echte Taubenschützerin 🕊️❤️', // Y5QNyLM1Gxg 0:23, Regensburg 04.04.2019
     'Regensburg 2019: Der Kellner sah den Stream und brachte, was der Chat wollte. Dort auch? 🍹', // Y5QNyLM1Gxg 3:29
@@ -236,6 +244,18 @@ export const BAUWERK_CHAT = {
   Oslo: [
     '2018 kletterte Adam in Gifhorn auf eine Skulptur: „Ja, okay, dann ist es Kunst“ 🗿😂', // hwIbo9D8WAI 3:24:56
     'So viele Figuren! 2023 bewegte sich eine. Adam: „Das ist doch ein Mensch“ 🗿😳', // Rk8wBt3yK2A 11:42 bis 11:47
+  ],
+  Paderborn: [
+    'Da oben hängt die Domglocke! Bielefeld 2018, Adam: „Wieso klingelt gerade die Kirche?“ 🔔😂', // R3Z_xuWR_9w 31:05
+    'Turmuhr! In Vancouver qualmt sie: „Scheint so, als wenn der neue kanadische Papst feststeht“ 😂', // 01MnQ0igURQ 13:48
+  ],
+  Palermo: [
+    'Bunte Kacheln auf der Kuppel! In Bielefeld ging mehr: „Das Haus ist komplett eingekachelt“ 😂', // Lj-wsEu6bNQ 3:24
+    'So viele Balkone! In Valencia hing 2018 überall „diese schwere Box der Klimaanlagen“ dran 😄', // 8aEVevIBkFo 10:24
+  ],
+  Passau: [
+    'Zwei gleiche Portale! Adam am Brunnen in Funchal: „Heute ist alles doppelt“ 😄', // aW3LTbZewEs 15:11
+    'Statuen am Dach! Kapstadt 2018: „die sind halt eben dort und stehen da den ganzen Tag rum“ 😂', // UpscqyLN138 2:35:55
   ],
   Potsdam: [
     'Potsdam: „Habt ihr denn schon einen Brunnen?“ – „Einen Brunnen hatten wir noch nicht.“ Jetzt! ⛲', // f1jqNVUH5Co 1:33:38

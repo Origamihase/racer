@@ -122,6 +122,8 @@ for (const p of places) {
     if (l.view === null) continue;
     const it = plan.items.find((i) => i.name === l.name);
     const { w: breite, mitte } = city.info(l.name);
+    // Die Kuppeln in Passau standen 235 m tief hinter der Festung, vom Dom sah man fast nur Dächer davor (30.12.2026)
+    if (l.name.startsWith('hinten-') && plan.landmarks.some((q) => q.name.startsWith('burg-'))) ok(STREET.curbL - it.x < 60, `${p.name}, ${l.name}: steht ${Math.round(STREET.curbL - it.x)} m hinter der Straße statt vor der Burg`);
     const [von, bis] = [l.view - 80, l.u + breite / 2 + 40];
     ok(bis > von, `${p.name}, ${l.name}: Nach vorn ist die Suche nach Häusern offen (Breite ${breite})`);
     const [vorn, hinten, baeume] = [[], [], []];
