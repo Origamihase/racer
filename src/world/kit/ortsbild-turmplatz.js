@@ -73,7 +73,7 @@ export const wendalinus = davorFrei(quader(teil(36, 16, 41, b => {
       for (const y of [5, 12.8]) F.extrude(arch(s * 5.2, 0.6, y, 1.6, lod ? 4 : 7), 0, 0.05, dunkel, { caps: 'f' });
       b.at(0, 0, -0.45, 0, () => { for (const u of [-0.4, 0.4]) F.extrude(arch(s * 5 + u, 0.55, 19.9, 1.3, lod ? 4 : 7), 0, 0.05, dunkel, { caps: 'f' }); });
     });
-    b.at(0, 0, 0.02, 0, () => { F.disc(0, 20.5, 0.02, 1.62, buntdunkel, { seg: lod ? 10 : 24 }); b.at(0, 0, 0.02, 0, () => clock(b, 0, 20.5, 1.42)); });
+    b.at(0, 0, 0.02, 0, () => { F.disc(0, 20.95, 0.02, 1.36, buntdunkel, { seg: lod ? 10 : 24 }); b.at(0, 0, 0.02, 0, () => clock(b, 0, 20.95, 1.18)); });
   });
   b.at(w / 2, 0, z, PI / 2, () => { fenster(b, 0, 10.8, 1.4, 5.2, buntdunkel); for (const y of [4, 20]) F.extrude(arch(0, 0.7, y, 1.4, lod ? 4 : 7), y > 9 ? -0.45 : 0, y > 9 ? -0.4 : 0.05, dunkel, { caps: 'f' }); });
   // Links und rechts die steilen Helme, in der Mitte der Turm mit Haube, Laterne und Spitze
@@ -124,7 +124,7 @@ export const wasserturmMittweida = davorFrei(klinker(teil(26, 16, 36, b => {
   const strich = lod ? 0 : 40;
   for (const [k, y] of [[0, 19.7], [1, 20.5], [0, 24.1], [1, 24.8]]) for (let i = 0; i < strich; i++) b.at(0, y, z, (i + k * 0.5) * 2 * PI / strich, () => F.box(0, 0, 7.22, 0.52, 0.13, 0.12, braun, { skip: 'k', bottom: true }));
   for (let i = 0; i < 10; i++) b.at(0, 22.3, z, i * PI / 5, () => {
-    for (const [u, v, c] of [[0, 0, braun], [0.52, 0, rotband], [-0.52, 0, rotband], [0, 0.52, rotband], [0, -0.52, rotband]]) F.extrude([[u - 0.36, v], [u, v - 0.36], [u + 0.36, v], [u, v + 0.36]], 7.1, 7.32, c, { caps: 'f' });
+    for (const [u, v, c] of [[0, 0, braun], [0.52, 0, rotband], [-0.52, 0, rotband], [0, 0.52, rotband], [0, -0.52, rotband]]) F.extrude([[u - 0.25, v], [u, v - 0.25], [u + 0.25, v], [u, v + 0.25]], 7.1, 7.32, c, { caps: 'f' });
   });
   b.dach(() => F.lathe(0, 26.4, z, [[7.8, 0], [7.5, 0.6], [6, 1.7], [3.6, 2.6], [1.7, 3]], helm, { seg, bottom: true }));
   F.lathe(0, 29.3, z, [[1.25, 0], [1.2, 1.7]], dunkel, { seg: lod ? 8 : 12, top: false });
@@ -171,7 +171,7 @@ export const marienkircheOder = davorFrei(klinker(teil(44, 17, 41, b => {
   b.at(x0 - 6, 0, z, -PI / 2, () => fenster(b, 0, 3.2, 1.7, 7.6, formstein));
   // In der Mitte die Kapelle mit dem hellen Giebel und ihrem Pyramidendach
   F.box(4.2, 0, -1.7, 6.2, 9, 2.8, backstein, { skip: 'tb' });
-  F.extrude([[1, 8.9], [7.4, 8.9], [4.2, 14.6]], -0.7, -0.3, feld);
+  F.extrude([[1, 9.02], [7.4, 9.02], [4.2, 14.6]], -0.7, -0.28, feld);
   b.gable(4.2, 8.85, -1.9, 6.2, 2.6, 5.4, DECKE.dunkelrot, { axis: 'z', oe: 0.2, og: -0.2, ridge: false });
   b.at(4.2, 0, -0.3, 0, () => {
     F.extrude(arch(0, 3.4, 0, 6.2, lod ? 6 : 10, true), 0, 0.16, feld, { caps: 'f' });

@@ -96,8 +96,8 @@ export const meldorferDom = davorFrei(klinker(teil(44.6, 16, 42, b => {
   b.at(22.2, 0, -7, PI / 2, () => { gotisch(b, 0, 4.6, 2, 6.4, domband); beide(s => gotisch(b, s * 2.9, 4.6, 1.3, 5, domband)); });
   for (const x of [15.8, 21.6]) strebepfeiler(b, x, -2.1, 8.6, domstein);
   strebepfeiler(b, 10.9, -2.1, 8.6, domstein);
-  const [rx, rz] = [8.4, -8.6];
-  b.dach(() => loft(F, [[achteck(0.95, rx, rz), 19], [achteck(0.85, rx, rz), 22.6], [achteck(1.12, rx, rz), 22.8], [achteck(0.06, rx, rz), 31.6]], kupfer, { top: false, smooth: 2 }));
+  const [rx, rz] = [10.7, -7];
+  b.dach(() => loft(F, [[achteck(0.95, rx, rz), 18.4], [achteck(0.85, rx, rz), 22.6], [achteck(1.12, rx, rz), 22.8], [achteck(0.06, rx, rz), 31.6]], kupfer, { top: false, smooth: 2 }));
   if (!lod) for (let i = 0; i < 8; i++) b.at(rx, 0, rz, i * PI / 4, () => F.extrude(arch(0, 0.4, 20.4, 1.7, 5, true), 0.9, 0.93, dunkel, EBEN));
 }), domstein, domband));
 
@@ -185,11 +185,11 @@ export const roterTurm = davorFrei(klinker(bruchstein(teil(32, 14, 34, b => {
   const [x, z, r] = [-3.4, -6.2, 4.6];
   // Der Schaft aus Bruchstein, oben kragt das Geschoss aus Ziegeln mit seinen Blendbögen aus
   F.frust(x, 0, z, 2 * r + 0.7, 2 * r + 0.7, 2 * r, 2 * r, 20.4, porphyr, { skip: 'b' });
+  F.box(x, 20.7, z, 2 * r + 0.7, 4.4, 2 * r + 0.7, turmziegel, { bottom: true });
+  F.box(x, 20.64, z, 2 * r + 0.86, 0.26, 2 * r + 0.86, BACKSTEINE.klinker[1], { bottom: true });
   for (let i = 0; i < 4; i++) b.at(x, 0, z, i * PI / 2, () => b.at(0, 0, r, 0, () => {
     const n = lod ? 3 : 6;
     for (let k = 0; k < n; k++) F.box((k - (n - 1) / 2) * 2 * r / n, 20, 0.05, 0.5, 0.75, 0.55, turmziegel, { skip: 'k', bottom: true });
-    F.box(0, 20.7, -0.05, 2 * r + 0.8, 4.4, 0.8, turmziegel, { bottom: true });
-    F.box(0, 20.7, 0.38, 2 * r + 0.86, 0.26, 0.1, BACKSTEINE.klinker[1], { skip: 'k', bottom: true });
     for (let k = 0; k < 4; k++) {
       F.extrude(arch((k - 1.5) * 2.2, 1.5, 21.5, 2.5, lod ? 4 : 8), 0.35, 0.39, BACKSTEINE.klinker[1], { caps: 'f' });
       if (k % 3) G.box((k - 1.5) * 2.2, 21.9, 0.41, 0.7, 1.1, 0.03, P.glassDark, { skip: 'k', bottom: true, licht: b.brennt(k, i) });

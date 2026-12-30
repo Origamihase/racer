@@ -42,7 +42,7 @@ export const fasanerie = davorFrei(teil(46, 17, 31, b => {
   // Der Teich mit seinem Rand aus Gras, in der Mitte die Figur auf ihrem Felsen
   b.organisch(() => {
     F.box(0, 0, -8.4, 45.9, 0.5, 16.4, P.grass[1], { skip: 'b' });
-    F.box(0, 0.4, -12.4, 45.9, 0.9, 8.4, P.grass[2], { skip: 'b' });
+    F.box(0, 0.5, -12.4, 45.8, 0.8, 8.4, P.grass[2], { skip: 'b' });
   }, RINDE);
   const rand = rrect(38, 5.2, 2.4, lod ? 2 : 5, 0, -3.4);
   const wasser = rrect(37.2, 4.4, 2, lod ? 2 : 5, 0, -3.4);
@@ -54,7 +54,7 @@ export const fasanerie = davorFrei(teil(46, 17, 31, b => {
   F.box(0, 0.5, -8.4, 32, 1.5, 0.6, STEIN.kalk, { skip: 'b' });
   for (let i = 0; i < 4; i++) F.box(0, 0.5, -7.9 + i * -0.02 + (3 - i) * 0.3, 6 - i * 0.3, 0.37 * (i + 1), 0.32, FASSADE.kiesel, { skip: 'bk' });
   const boden = 1.9;
-  F.box(0, 0.6, -12.6, 45.6, boden - 0.6, 8.2, FASSADE.kiesel, { skip: 'b' });
+  F.box(0, 0.6, -12.6, 45.5, boden - 0.6, 8.1, FASSADE.kiesel, { skip: 'b' });
   // Der lange Flügel, in seiner Mitte der Pavillon mit Pilastern, Rundfenster und Dreiecksgiebel
   const [fz, traufe] = [-10, 8.9];
   F.box(0, boden - 0.4, fz - 3, 33, traufe - boden + 0.4, 6, putz, { skip: 'b' });

@@ -124,7 +124,8 @@ export const segelhochhaus = davorFrei(teil(46, 16, 45, b => {
   ufer(b, 45.9, -4, { mauer: mix(STEIN.grauwacke, FASSADE.schiefer, 0.4), kante: mix(STEIN.grauwacke, FASSADE.kiesel, 0.5), wasser: mix(SURF, LACK.see, 0.6) });
   // Der Deich: erst Gras, dann der Weg
   b.organisch(() => { for (let i = 0; i < 12; i++) { const [x0, x1] = [-22.95 + i * 3.825, -22.95 + (i + 1) * 3.825]; F.quad([x0, 0.6, -4.5], [x1, 0.6, -4.5], [x1, 1.5, -6.6], [x0, 1.5, -6.6], deich[(i * 7) % 3 ? 0 : 1]); } }, RINDE);
-  F.box(0, 0, -11.3, 45.9, 1.5, 9.4, FASSADE.kiesel, { skip: 'bf' });
+  F.box(0, 0, -11.3, 45.9, 1.5, 9.4, FASSADE.kiesel, { skip: 'b' });
+  beide(s => F.tri([s * 22.95, 0, -4.5], [s * 22.95, 0, -6.6 - 0.01], [s * 22.95, 1.5, -6.6], deich[0], { beide: true }));
   // Der Turm ist im Grundriss eine Linse. Links steht seine Kante senkrecht, rechts wölbt sie sich wie ein Segel im Wind
   const [fuss, dach, x0] = [1.4, 35.4, -9.4];
   const rechts = y => { const u = (y - fuss) / (dach - fuss); return 12.6 + 3.3 * sin(PI * min(1, 0.16 + 0.78 * u)) - 2.6 * max(0, u - 0.62) ** 1.4 * 3; };

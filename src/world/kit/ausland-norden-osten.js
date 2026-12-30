@@ -398,7 +398,7 @@ export function registerNordenOsten(T) {
       F.extrude([[-7, 0], [7, 0], [7, 24], [0, 34.2], [-7, 24]], -0.4, 0, C.brick, { g: [0.9, 1.05] });
       for (const y of [8.4, 22.6]) F.box(0, y, 0.08, 14, 0.4, 0.24, C.brickDark, { skip: 'k', bottom: true });
       for (const [x, y, h] of [[-2.6, 23.6, 3.4], [0, 23.6, 6.4], [2.6, 23.6, 3.4]]) F.extrude(arch(x, 1.3, y, h, near ? 8 : 4, true), 0, 0.05, C.brickDark, { caps: 'f' });
-      F.extrude(arch(0, 4.5, 9.6, 11, near ? 10 : 5, true), 0, 0.03, C.brickLight, { caps: 'f' });
+      F.extrude(arch(0, 4.5, 9.6, 11, near ? 10 : 5, true), 0, 0.012, C.brickLight, { caps: 'f' });
     });
     b.gable(cx, 24, -24, 14, 32, 10, C.roof, { axis: 'z', oe: 0.4, og: 0.4, ridge: near });
     b.at(cx, 0, -8, 0, () => {
@@ -409,7 +409,7 @@ export function registerNordenOsten(T) {
       const tx = cx + s * 10;
       F.box(tx, 0, -12, 8, h, 8, C.brick, { g: [0.84, 1.04], skip: 'b' });
       for (let y = 9; y < h; y += 9.2) F.box(tx, y, -12, 8.5, 0.45, 8.5, C.brickDark, { bottom: true });
-      b.at(tx, 0, -8, 0, () => { for (let k = 0; k < (h > 40 ? 5 : 4); k++) for (const u of k ? [-1.7, 1.7] : [0]) { F.extrude(arch(u, 1.9, 2.6 + k * 9.2, 5.2, near ? 6 : 4, true), 0, 0.02, C.brickLight, { caps: 'f' }); lancet(b, u, 2.9 + k * 9.2, 1.2, 4.6, C.dark); } });
+      b.at(tx, 0, -8, 0, () => { for (let k = 0; k < (h > 40 ? 5 : 4); k++) for (const u of k ? [-1.7, 1.7] : [0]) { F.extrude(arch(u, 1.9, 2.6 + k * 9.2, 5.2, near ? 6 : 4, true), 0, 0.012, C.brickLight, { caps: 'f' }); lancet(b, u, 2.9 + k * 9.2, 1.2, 4.6, C.dark); } });
       if (s < 0) {
         // hoher Turm: Spitzhelm mit acht Ecktürmchen, auf halber Höhe eine goldene Krone
         F.box(tx, h, -12, 8.6, 0.6, 8.6, C.brickLight);

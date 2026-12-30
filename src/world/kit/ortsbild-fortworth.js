@@ -116,7 +116,7 @@ export const stockyards = davorFrei(klinker(teil(45.6, 13.5, 17, b => {
   // Auf dem Dach weht die Fahne: Streifen, links oben das blaue Feld
   F.cyl(mx + 3.4, mh, -2.6, 0.08, 0.05, 5.4, P.steel, { seg: 5 });
   for (let i = 0; i < 7; i++) F.box(mx + 4.85, mh + 3.3 + i * 0.22, -2.6, 2.7, 0.22, 0.05, i % 2 ? kalk : LACK.geranie, { bottom: true });
-  F.box(mx + 4.1, mh + 4.18, -2.6, 1.2, 0.68, 0.08, P.marine, { bottom: true });
+  F.box(mx + 4.08, mh + 4.18, -2.6, 1.2, 0.69, 0.08, P.marine, { bottom: true });
   // Rechts der weiße Laden: roter Ziegelstreifen unter der Traufe, der geschwungene Giebel, Balkon mit dem Pferd
   const [wx, ww, wh] = [15, 15.2, 9.4];
   F.box(wx, 0, -6.4, ww, wh, 11, kalk, { skip: 'b' });
