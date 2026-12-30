@@ -196,6 +196,10 @@ export const BAUWERK_CHAT = {
     'BrunnenTV in Cochem: „Was gibt\'s Schöneres?“ Vielleicht noch so ein Giebel voller Glocken 🔔😍', // keq5lcStScw 0:00
     '„So schön am Brunnen“, Cochem 2020. Und dahinter fünf Häuser, da staunt der Nasenbär 🏘️👀', // keq5lcStScw 0:05
   ],
+  Genf: [
+    'Vorn Säulen, hinten Gotik! Adam 2018: „Und hier ist die Fassade zu Ende. Wahnsinn“ 😂🏛️', // R3Z_xuWR_9w 3:22:37, Bielefeld; die Front von 1756 vor der gotischen Kirche: plan/ORTE.md
+    'Glocken im Turm! Adam 2018 in Potsdam: „Ganz oben ist wahrscheinlich das Glockenwerk“ 🔔👀', // f1jqNVUH5Co 55:44; die Glocken: plan/ORTE.md
+  ],
   Gera: [
     '2022 in Gera: „Der Führerschein ist leider hiermit weg.“ Vom Turm da sieht man jeden Fehler 👀🏰', // twc-FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj 0:00, Führerscheinprüfung in Gera
     'Führerschein weg? „Was sagt denn die Bundesrepublik dazu?“ Da ist das Rathaus, frag mal 🏛️😅', // twc-FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj 0:13

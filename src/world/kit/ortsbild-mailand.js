@@ -359,9 +359,8 @@ function vierungsturm(b) {
   F.cyl(0, 79.9, 0, 0.75, 0.75, 0.4, gold, { seg: 8, bottom: true });
   G.lathe(0, 80.3, 0, [[0.6, 0], [0.78, 0.35], [0.5, 1.5], [0.62, 2.3], [0.5, 2.9], [0.2, 3.1]], gold, { seg: lod ? 6 : 10 });
   G.ball(0, 83.75, 0, 0.42, gold, { ws: lod ? 5 : 8, hs: lod ? 3 : 6 });
-  if (lod) return;
-  for (const s of [-1, 1]) G.rod([s * 0.45, 82.9, 0], [s * 0.95, 81.7, 0.45], 0.16, gold, { caps: true });
-  G.rod([-0.98, 80.4, 0.4], [-0.98, 85.4, 0.4], 0.06, gold, { caps: true });
+  G.rod([-0.98, 80.4, 0.4], [-0.98, 85.4, 0.4], 0.06, gold, { caps: true, seg: lod ? 3 : 6 });
+  if (!lod) for (const s of [-1, 1]) G.rod([s * 0.45, 82.9, 0], [s * 0.95, 81.7, 0.45], 0.16, gold, { caps: true });
 }
 
 /** Der Dom in echten Metern: 61,5 m breit wie in Wirklichkeit, aber mit vier statt vierzehn Jochen und einem niedrigeren Hauptturm. */

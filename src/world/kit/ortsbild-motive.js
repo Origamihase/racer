@@ -321,16 +321,6 @@ export const kugelbake = teil(16, 15, 28, b => {
 });
 export const flugzeug = teil(26, 28, 12, b => b.xf([0, 0, -14], [0, 0, 0], 0.8, () => cargoPlane(b, 0, 0, 0)));
 
-export const jet = teil(13, 11, 33, ({ F, G, lod }) => {
-  G.cyl(0, 0, -5.5, 5.3, 5.3, 0.74, P.water);
-  G.cyl(0, 0.74, -5.5, 0.82, 0.41, 32, P.chalk);
-  for (let i = 0; i < (lod ? 5 : 12); i++) {
-    const x = Math.sin(i * 2.4);
-    const z = Math.cos(i * 2.4);
-    F.rod([0, 32 - i * 0.37, -5.5], [x * 3.8, 0.69, -5.5 + z * 3.8], 0.28, P.glass, { r1: 0.09, caps: true });
-  }
-});
-
 export const grazerUhr = teil(15, 15, 24, b => {
   const { F } = b;
   F.box(0, 0, -7.5, 11, 15, 11, P.chalk);
@@ -497,36 +487,6 @@ export const rathausStralsund = klinker(teil(33, 11, 25, b => {
   // (5 cm hinter der Vorderkante der Pfeiler, sonst flimmern beide)
   for (const y of [6, 11, 15]) F.box(0, y, -0.2, 33.5, 0.25, 0.48, P.wall[0]);
 }), P.brick, P.rust);
-
-// Fünf Portale, helle Strebepfeiler und Fialen auf der ansteigenden Marmorfront.
-export const duomo = teil(35, 18, 38, b => {
-  const { F, G } = b;
-  for (let i = -2; i <= 2; i++) {
-    const y = 24 - Math.abs(i) * 4;
-    b.at(i * 7, 0, -1.6, 0, () => {
-      F.box(0, 0, -8, 7, y, 16, P.chalk);
-      F.extrude([[-3.5, y], [3.5, y], [0, y + 4]], -16, 0, P.chalk);
-      archWin(b, 0, 0.25, 3.65, i === 0 ? 8.3 : 6.2, { frame: P.stone, pane: P.patina, pointed: true, fw: 0.35 });
-      for (const s of [-1, 1]) archWin(b, s * 1.13, y - 6, 1.62, 5.3, { pointed: true, frame: P.stone });
-      if (i === 0) {
-        G.disc(0, 13, 0.1, 3.1, P.stone);
-        G.disc(0, 13, 0.17, 2.6, P.glassDark);
-        if (!b.lod) for (let k = 0; k < 12; k++) F.rod([0, 13, 0.22], [2.6 * Math.cos(k * TAU / 12), 13 + 2.6 * Math.sin(k * TAU / 12), 0.22], 0.1, P.chalk);
-      }
-      for (const z of [-2, -8, -14]) {
-        const spitze = i === 0 && z === -8;
-        F.frust(0, y + 2, z, 1.68, 1.68, 0.13, 0.13, spitze ? 11 : 4.7, P.chalk);
-        if (spitze) G.ball(0, 37.45, z, 0.62, P.gold);
-      }
-    });
-  }
-  for (let i = -2.5; i <= 2.5; i++) {
-    const y = 27 - Math.abs(i) * 4;
-    F.box(i * 7, 0, -1.25, 1, y, 2, P.concrete);
-    F.frust(i * 7, y, -1.25, 1.56, 1.56, 0.08, 0.08, 5, P.chalk);
-    if (!b.lod) for (let j = 3; j < y; j += 4) F.box(i * 7, j, -1.25, 1.34, 0.48, 2.36, P.chalk);
-  }
-});
 
 export const mole = teil(18, 17, 47, b => {
   const { F, G } = b;
