@@ -261,6 +261,14 @@ function platzfenster(g, seite = 1) {
     if (nah.glas < 4 || fern.glas < 4) kahl.push(stelle + ' (' + it.name + ')');
     ok(nah.an === fern.an, stelle + ' Lichtwechsel an ' + it.name);
   };
+  let blockenden = 0;
+  const ortsende = (zeile, side, ort) => {
+    const haus = zeile.at(-1);
+    if (!haus?.name.includes('-gross')) return;
+    offen(haus, -side, ort + ' am Ortsende ' + (side < 0 ? 'links' : 'rechts'));
+    blockenden++;
+    return haus;
+  };
   let waende = 0, vorInsel = 0, linkerRand = 0, luecken = 0, gassen = 0;
   for (const p of places) {
     const len = townLen(p.pop);
@@ -308,6 +316,8 @@ function platzfenster(g, seite = 1) {
     // dem Abspann zwischen dem Bürohaus und dem Eckcafé genau auf das Neue Rathaus.
     if (p.pop >= 300000) for (const side of [-1, 1]) {
       const anDerStrasse = side < 0 ? links : reihe(plan, 1);
+      const ende = ortsende(anDerStrasse, side, p.name);
+      if (ende) (side === -1 ? rechtsOffen : linksOffen).add(ende);
       for (let i = 1; i < anDerStrasse.length; i++) {
         const a = anDerStrasse[i - 1], b = anDerStrasse[i];
         const abstand = a.z - b.z - a.fp.hw - b.fp.hw;
@@ -339,13 +349,19 @@ function platzfenster(g, seite = 1) {
   const pizza = links.find(it => it.name.startsWith('shopPizza@') && Math.abs(it.z + 531) < 1);
   ok(pizza, 'Chicago: Pizzeria hinter der Gasse nicht gefunden');
   if (pizza) offen(pizza, -1, 'Chicago am Start');
+  // Dieselbe Straße kann beim Start mit anderen Häusern enden. In Mannheim stehen dann
+  // anstelle des Büro- und Wohnhauses zwei Läden gegenüber.
+  const ma = places.find(p => p.name === 'Mannheim');
+  const abfahrt = townPlan(city, { kind: 'stadt', start: true, place: ma.i, s0: -300, s1: townLen(ma.pop) - 300, spotS: 0 });
+  for (const side of [-1, 1]) ok(ortsende(reihe(abfahrt, side), side, ma.name + ' am Start'), 'Mannheim ohne letzte Hauswand');
+  ok(blockenden > 120, blockenden + ' freie Stirnwände am Ortsende geprüft');
   ok(gassen > 1000, gassen + ' Seiten an Querstraßen geprüft');
   ok(luecken >= 30, luecken + ' Sichtlücken geprüft');
   ok(waende === places.length, `${waende} von ${places.length} Hauptplätzen geprüft`);
   ok(linkerRand >= 425, `Nur ${linkerRand} linke Wände geprüft`);
   ok(vorInsel > 400, `Nur ${vorInsel} Häuser vor der Brunneninsel geprüft`);
-  ok(!kahl.length, `${kahl.length} von ${waende + vorInsel + linkerRand + luecken + gassen} freien Seitenwänden ohne Fenster, darunter ${kahl.slice(0, 8).join(', ')}`);
-  zeilen.push(`${places.length} Hauptplätze, ${vorInsel} Wände vor der Brunneninsel, ${waende} rechte und ${linkerRand} linke Wände und ${luecken} Seiten an Sichtlücken, ${gassen} Seiten an Gassen`);
+  ok(!kahl.length, `${kahl.length} von ${waende + vorInsel + linkerRand + luecken + gassen + blockenden} freien Seitenwänden ohne Fenster, darunter ${kahl.slice(0, 8).join(', ')}`);
+  zeilen.push(`${places.length} Hauptplätze, ${vorInsel} Wände vor der Brunneninsel, ${waende} rechte und ${linkerRand} linke Wände und ${luecken} Seiten an Sichtlücken, ${gassen} Seiten an Gassen, ${blockenden} am Ortsende`);
 }
 
 // Die Sichtprobe in Tokio, Chicago und Portland. Die Breite und Lage jeder

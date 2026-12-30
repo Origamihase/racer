@@ -24,6 +24,10 @@
 //   Navi dessen Ausfahrt als nächste, auch wo die Route geradeaus bleibt); Ansage, Kärtchen und HUD-Zeile nennen im Zielort dieselbe
 //   Zahl; eine Entfernungstafel, die das Ziel nennt, zeigt die Kilometer des Navis; jeder Abschnitt zählt, was die
 //   Karte für seine Kante sagt (Rampen, Verbindungen und Orte: ihre Meter).
+// - Karte und Ansage auf vielen Fahrten (auch an Ausfahrten ab, die das Navi nicht nennt): Die Entfernung bis zur selben
+//   Ausfahrt steigt nie, das Auto der Karte läuft je Meter Straße höchstens KARTE.schnell-mal so weit wie im Mittel des
+//   Abschnitts und rückt auf jedem Meter vor (wo die Karte vom Abschnitt überhaupt etwas zeigt), und baut das Navi
+//   seinen Weg neu, bleibt es, wo es ist.
 // - Die erste Runde eines Streams (navi.js OPENING, economy.js OPENING_CALM): Bis zum ersten Halt an einem Brunnen
 //   nennen die Gebote nur nahe Orte (höchstens OPENING.secs im Tempo des Navis, nie den Startort, nie mit „Bitte
 //   wenden“ als erster Ansage), kein spätes Gebot kurz vor dem Ziel und keins, während der Wagen schon im Zielort
@@ -35,19 +39,20 @@
 // stehen am Ende der Ausgabe; wer an den Bieterregeln dreht, liest sie dort ab.
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
-import { places, nodes, nodeTitle, deEdge, deRoad, stateOfNode, OFF_KM, townLen, spotIn } from '../src/map/graph.js';
+import { places, nodes, edges, nodeTitle, deEdge, deFrom, deTo, deRoad, stateOfNode, routeTo, straight, edgeLen, distKm, OFF_KM, townLen, spotIn } from '../src/map/graph.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
 import { ZWISCHEN } from '../src/game/zwischenstopp.js';
 import { MapDemo } from './mapdemo.mjs';
 import { Game, TOWN_HOLD, AUKTION, EXIT_CALL, exitLine } from '../src/game/game.js';
 import { WorldNavi, OPENING, TAKT, ETAPPEN, taktFenster, bidKm, bidSecs } from '../src/game/navi.js';
 import { INSIDER_ORTE, JOB_TEMPLATES, SCHOENER_BRUNNEN, AKKU_TEMPO } from '../src/data.js';
-import { NavModel, BOARD_M, NEAR_M, fmtRoad, fmtKm } from '../src/map/navroute.js';
+import { NavModel, BOARD_M, NEAR_M, fmtRoad, fmtKm, fmtExit } from '../src/map/navroute.js';
+import { kmPerUnit } from '../src/map/mapview.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
 import { goalName } from '../src/world/kit/layout.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { signsAlong, BOARD_D } from '../src/world/xxl/signplan.js';
-import { parkBoard, PARK_STOP_AFTER, PARKS, postName } from '../src/map/parks.js';
+import { parkBoard, PARK_BOARD, PARK_STOP_AFTER, PARKS, postName } from '../src/map/parks.js';
 
 // Der Wochentag steht fest (ein Mittwoch): Das Stichwort „donnerstag“ der Sprachdurchsagen (game/parts/ereignisse.js)
 // fragt die echte Uhr, donnerstags zöge der Zufall der Streams also anders – und die Grenzen dieses Prüfstands gelten
@@ -481,8 +486,9 @@ function numbers(trip, nav, nv, N, game) {
       } else if (ins.turn === 'exit') {
         ok(ins.toTarget === text, `Kärtchen „${ins.toTarget}“, HUD-Zeile „${text}“`);
         if (ins.calm) {
-          // (auf den letzten NEAR_M Metern schon in Metern: dann ist die Tafel zu sehen)
-          const metres = !g.far && g.dist <= Math.max(parkBoard(g.fork), NEAR_M);
+          // (auf den letzten NEAR_M Metern schon in Metern: dann ist die Tafel zu sehen – und wo die Straße bis dorthin
+          // mehr Meter hat als die Reise, sonst stiege die Zahl beim Wechsel)
+          const metres = (!g.far && g.dist <= Math.max(parkBoard(g.fork), NEAR_M)) || g.dist > g.toKm * 1000 + 1e-6;
           ok(ins.say === (metres ? fmtRoad(g.dist) : fmtKm(g.toKm)) && (g.far || g.dist > (parkBoard(g.fork) || BOARD_M)), `Vorschau „${ins.say}“ ${g.dist.toFixed(0)} m vor ${ins.head}`);
           ok(!ins.fork || !calmDone.has(ins.fork), `Die Ansage vor ${ins.head} fällt von Metern zurück in die Vorschau`);
           N.calm++;
@@ -1249,6 +1255,151 @@ if (OPENINGS > 0) {
   for (let r = 0; r < 3; r++) rolled += stream(roller, OPEN_MIN, 31000 + r, true).rolled;
   ok(rolled >= 2, `Erste Runde, Durchroller: nur ${rolled}× am Brunnen vorbeigerollt in 3 Streams (die Prüfungen dazu liefen kaum)`);
   console.log(`Erste Runde, Durchroller (hält am Brunnen nicht an): ${rolled}× in 3 Streams vorbeigerollt (geprüft je Mal: das nächste Gebot nach höchstens 3 s, „vorbeigerollt“ in HUD und Navi)`);
+}
+
+// --- Karte und Ansage auf vielen Fahrten --------------------------------------------------------------------------------
+// Fehlersuche 30.12.2026, drei Funde: Vor dem Frankfurter Flughafen stieg die Ansage von „1,1 km“ auf „1500 m“ (das Stück
+// davor ist im Spiel 1400 m lang, in Wirklichkeit 500 m); wo die Welt zwei Flüsse unter eine Brücke legt, lief das Auto
+// der Karte bis zu 13,5-mal so schnell wie im Mittel (A1 vor dem Westhofener Kreuz: 5,7 km je Sekunde), auf 38 von 119
+// Fahrten; und an jeder Ausfahrt, die das Navi nicht nannte, sprang es 280 m nach Süden und drehte nach Norden.
+// (gemessen: 3,5-mal vor Leuna, wo zwei Brücken je eines Flusses dicht hintereinander stehen, sonst höchstens 3-mal;
+// am langsamsten 0,12 m je Meter Straße. So langsam ist es, wo ein Fluss auf der Karte gleich am Knoten liegt: Die Brücke
+// der Welt braucht Abstand von ihm, und das Auto der Karte muss über den Fluss, wenn der Wagen auf ihr ist, bruecken-test)
+const KARTE = { schnell: 3.6, steht: 0.1, sprung: 20 };
+{
+  const rng = mulberry32(3012);
+  // Alle Autobahnstücke vor einer Ausfahrt, mit allen Wegen dorthin (geradeaus von der Autobahn davor und über eine
+  // Auffahrt, dort ist die Straße echt): Ausfahrt mit und ohne Tafel eines Ladeparks, vom Anfang des Wegs bis zur Gabelung
+  let wege = 0;
+  const kurz = [];
+  for (let de = 0; de < edges.length * 2; de++) {
+    const e = deEdge(de);
+    if (e.kind !== 'ab') continue;
+    if (e.km * 1000 < edgeLen(e)) kurz.push(de);
+    const pruefe = (kette, len) => {
+      wege++;
+      for (const near of [NEAR_M, PARK_BOARD]) {
+        let q = Infinity;
+        let meter = false;
+        for (let m = len + J.auf + J.conn; m >= 0; m -= 5) {
+          let rest = m;
+          let km = 0;
+          for (let i = kette.length - 1; i >= 0 && rest > 0; i--) {
+            const k = deEdge(kette[i]);
+            km += (Math.min(rest, edgeLen(k)) * k.km) / edgeLen(k);
+            rest -= edgeLen(k);
+          }
+          const say = fmtExit(m, km + Math.max(rest, 0) / 1000, near);
+          const w = shownMetres(say);
+          ok(w <= q, `Ansage steigt vor ${nodeTitle(deTo(de))} (${deRoad(de).label}), ${m} m davor, von ${q} m auf „${say}“`);
+          ok(!meter || say.endsWith(' m'), `Ansage vor ${nodeTitle(deTo(de))} (${deRoad(de).label}) wechselt ${m} m davor von Metern zurück zu „${say}“`);
+          q = w;
+          meter = say.endsWith(' m');
+        }
+      }
+      if (len > 2 * PARK_BOARD) return;
+      for (const o of nodes[deFrom(kette[0])].edges) if (deEdge(o).kind === 'ab' && straight(o ^ 1) === kette[0]) pruefe([o ^ 1, ...kette], len + edgeLen(deEdge(o)));
+    };
+    pruefe([de], edgeLen(e));
+  }
+  const K = { fahrten: 0, schritte: 0, neu: 0, falsch: 0, schnell: 0, langsam: Infinity, kurz: new Set(), sprung: 0 };
+  /** Vom Ort p0 zum Ort p1; abwege: an manchen Gabelungen anders als das Navi (falsch ab oder vorbei). */
+  const fahre = (p0, p1, abwege) => {
+    const trip = new Trip({ start: p0.node, place: p0.i, rng });
+    trip.setTarget(p1.i);
+    const nav = new NavModel(trip);
+    nav.update(0);
+    K.fahrten++;
+    const wo = () => `${p0.name} → ${p1.name}, ${trip.section.kind} bei s=${trip.s.toFixed(0)}`;
+    const eigen = new Map(); // Gabelung → fährt hier anders als das Navi
+    let vor = null; // die Entfernungen des letzten Schritts, je Ausfahrt
+    for (let i = 0; i < 20000 && trip.target >= 0; i++) {
+      const sec = trip.section;
+      let x = J.L0;
+      if (sec.kind === 'ab') {
+        const f = sec.fork;
+        if (!eigen.has(f)) eigen.set(f, abwege && !f.forced && rng() < 0.12);
+        const ab = f.forced || (trip.planFor(f) === 'exit') !== eigen.get(f);
+        x = ab && f.s - trip.s < J.decel ? 9 : 5.6;
+      }
+      const alt = nav.cur;
+      const s0 = trip.s;
+      const a0 = nav.pose.a;
+      const ds = 2;
+      const evs = trip.update(s0 + ds, x, 36);
+      nav.update(ds / 36);
+      K.schritte++;
+      if (evs.some((e) => (e.type === 'fork' && e.wrong) || e.type === 'arrive')) vor = null;
+      K.falsch += evs.filter((e) => e.type === 'fork' && e.wrong && e.taken === 'exit').length;
+      const jeKm = kmPerUnit(nav.pose.y) * 1000; // Meter je Karteneinheit
+      if (nav.cur !== alt) {
+        // der Weg ist neu: dieselbe Stelle auf dem alten und dem neuen (der neue beginnt vielleicht erst hier)
+        const s = Math.max(s0, nav.cur.map[0].s0);
+        const a = alt.aOf(s);
+        const b = nav.cur.aOf(s);
+        if (a >= 0 && b >= 0 && !nav.hop) {
+          const P = [0, 0];
+          const Q = [0, 0];
+          alt.at(a, P);
+          nav.cur.at(b, Q);
+          const d = Math.hypot(P[0] - Q[0], P[1] - Q[1]) * jeKm;
+          K.neu++;
+          K.sprung = Math.max(K.sprung, d);
+          ok(d <= KARTE.sprung, `Das Auto der Karte springt beim Neubau des Wegs um ${d.toFixed(0)} m (${wo()})`);
+        }
+      } else if (trip.section === sec && !nav.hop && (sec.kind === 'ab' || sec.kind === 'land')) {
+        const v = ((nav.pose.a - a0) * jeKm) / ds;
+        const mittel = ((nav.cur.aOf(sec.s1 - 1e-6) - nav.cur.aOf(sec.s0)) * jeKm) / sec.len;
+        ok(v <= KARTE.schnell * mittel + 1e-6, `Das Auto der Karte rast: ${(v / mittel).toFixed(1)}-mal so schnell wie im Mittel (${wo()}, vor ${nodeTitle(sec.node)})`);
+        // (hat der Abschnitt auf der Karte selbst weniger Meter als auf der Straße, läuft es dort gleichmäßig langsam: Die
+        // Auffahrt kam erst kurz vor dem Ende der Kante auf sie, A40 Bochum-Zentrum – Kreuz Bochum)
+        if (mittel < 1) K.kurz.add(sec);
+        else {
+          K.langsam = Math.min(K.langsam, v);
+          K.schnell = Math.max(K.schnell, v / mittel);
+        }
+        ok(v >= Math.min(KARTE.steht, mittel * 0.5), `Das Auto der Karte steht: ${v.toFixed(3)} m je Meter Straße (${wo()}, vor ${nodeTitle(sec.node)})`);
+      }
+      const ins = nav.instruction();
+      const jetzt = {};
+      if (ins.turn === 'exit') jetzt['Ansage ' + ins.node] = ins.say;
+      if (ins.next) jetzt['Nächste Ausfahrt ' + ins.next.fork.id] = ins.next.say;
+      if (vor) for (const k in jetzt) if (vor[k]) ok(shownMetres(jetzt[k]) <= shownMetres(vor[k]), `${k.replace(/ \d+$/, '')} steigt von „${vor[k]}“ auf „${jetzt[k]}“ (${wo()})`);
+      vor = jetzt;
+    }
+  };
+  const orte = places.filter((p) => p.node >= 0);
+  const um = (p, km) => orte.filter((q) => q.node !== p.node && distKm(p.lat, p.lon, q.lat, q.lon) < km);
+  for (let i = 0; i < 100; i++) {
+    const p = orte[Math.floor(rng() * orte.length)];
+    const nah = um(p, 250);
+    if (nah.length) fahre(p, nah[Math.floor(rng() * nah.length)], i % 2 === 1);
+  }
+  // über jedes Stück, das im Spiel länger ist als in Wirklichkeit, und an seinem Ende ab
+  let kurzGefahren = 0;
+  for (const de of kurz) {
+    const nah = um({ ...nodes[deFrom(de)], node: -1 }, 60);
+    const ab = (von, zu) => {
+      const pol = routeTo(zu.i);
+      for (let st = stateOfNode(von.node), n = 0; st >= 0 && st !== pol.goal && n < 40; n++) {
+        const t = pol.next[st];
+        if (!t) return false;
+        if (st === de) return t.type === 'exit';
+        st = t.to;
+      }
+      return false;
+    };
+    const paar = nah.flatMap((von) => nah.map((zu) => [von, zu])).find(([von, zu]) => von.node !== zu.node && ab(von, zu));
+    if (!paar) continue;
+    kurzGefahren++;
+    fahre(...paar, false);
+  }
+  ok(wege > 1500 && kurz.length >= 12, `Ansage vor den Ausfahrten: nur ${wege} Wege, ${kurz.length} kurze Stücke geprüft`);
+  ok(kurzGefahren >= 8 && K.neu > 3000 && K.falsch >= 15, `Karte und Ansage: zu wenig geprüft (${kurzGefahren} von ${kurz.length} kurzen Stücken gefahren, ${K.neu}× neu gebaut, ${K.falsch}× falsch ab)`);
+  console.log(
+    `Karte und Ansage: ${K.fahrten} Fahrten, ${K.falsch}× ab, wo das Navi geradeaus wollte · Auto der Karte höchstens ${fmt(K.schnell, 1)}-mal so schnell wie im Mittel, mindestens ${fmt(K.langsam, 2)} m je Meter Straße (ohne ${K.kurz.size} Abschnitte, von denen die Karte weniger Meter zeigt als die Straße hat), ` +
+      `${K.neu}× neu gebaut mit höchstens ${fmt(K.sprung, 1)} m Sprung · Ansage auf ${wege} Wegen vor Ausfahrten und über ${kurzGefahren} von ${kurz.length} Stücken, die im Spiel länger sind als in Wirklichkeit, nie gestiegen`,
+  );
 }
 
 // genug geprüft?

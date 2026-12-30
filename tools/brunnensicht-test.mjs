@@ -783,6 +783,24 @@ console.log(`Rinnsal: ${rinnsale} Brunnen, Strahlen: ${strahlen} landen im Wasse
     ok(/Fußball/.test(satz) && /EM 2024/.test(satz) && /Trinkbrunnen/.test(satz), `Seesen: OMI erklärt den Fußball nicht („${satz}“)`);
   }
 }
+// Von Sonne und Schatten spricht OMI nur, wenn die Sonne scheint. (30.12.2026: „Vier in der Mitte, zwei liegen in der Sonne“
+// kam in Rostock auch um 23 Uhr im Regen)
+{
+  let mit = 0;
+  for (const p of places) {
+    const texte = folgeTexte(p);
+    if (texte.omiPointe) continue;
+    for (const [clock, level, sonnig] of [[12 * 60, 0, true], [23 * 60, 0, false], [12 * 60, 0.8, false]]) {
+      const spiel = { spezialOmi: () => null, tvFresh: ZielPart.prototype.tvFresh, clock, weather: { level, sky: level }, tvSeen: [] };
+      const saetze = new Set();
+      for (let i = 0; i < texte.omi.length + 1; i++) saetze.add(ZielPart.prototype.brunnenOmi.call(spiel, { texte, zustand: 'an', n: 7, rng: () => 0 }));
+      const satz = [...saetze].find((l) => /in der Sonne|Schatten/.test(l));
+      if (sonnig) mit += !!satz;
+      else ok(!satz, `${p.name} um ${clock / 60} Uhr${level ? ' im Regen' : ''}: „${satz}“`);
+    }
+  }
+  ok(mit >= 4, `Sonne und Schatten: nur ${mit} Brunnen mit so einem Satz am sonnigen Mittag`);
+}
 const STRAHL = /strahl|fontäne|spritz|sprudel|sprüh|düse|speit|spuckt/i;
 for (const p of jedesKleid(places)) {
   const pass = allPasses().get(p.key);

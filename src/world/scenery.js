@@ -8,6 +8,7 @@ import { windMaterials, WIND_TAKT_Z } from './wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W, sunUniforms } from '../curve.js';
 import { BANNER } from '../data-aufschriften.js';
+import { seitenTausch } from '../map/linksverkehr.js';
 import {
   ROAD, signTexture, speedSignTexture, roundRect, grassTexture, fitTextCenter, masonryTexture,
 } from '../textures.js';
@@ -374,6 +375,8 @@ export class Scenery {
     this.gantryTexts = () => null;
     // Sprache der Schilder bei s (xxl/world.js, aufschriften/sprachen.js)
     this.schildSprache = () => 'de';
+    // Fährt man bei s links? (xxl/world.js)
+    this.linksBei = () => false;
     // Bezugspunkt der Instanzen (REANCHOR)
     this.ref = 0;
 
@@ -1738,7 +1741,11 @@ export class Scenery {
     const kalt = ort && winterbeet(Math.round(temperatur(this.kalender, ort.lat, ort.lon, ort.h)), ort.lat, this.kalender.datum);
     geo.setDrawRange(0, kalt ? ohne : geo.index.count);
     const { banner, tuch } = b.userData;
-    const spruch = BANNER[Math.floor(rnd() * BANNER.length)].t;
+    // (im Linksverkehr keiner, der eine Seite nennt, dann der nächste: In England hing „Keep right, Adam!“ über der
+    // Autobahn, 30.12.2026)
+    let i = Math.floor(rnd() * BANNER.length);
+    if (this.linksBei(s)) while (seitenTausch(BANNER[i].t) !== BANNER[i].t) i = (i + 1) % BANNER.length;
+    const spruch = BANNER[i].t;
     inSprache(this.schildSprache(s), () => zeichneBanner(tuch, tuch.canvas.width, tuch.canvas.height, wort(spruch)));
     schriftNeu(banner.material.map);
     banner.position.x = -12 + rnd() * 20;

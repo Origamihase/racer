@@ -14,7 +14,7 @@
 // Farbverlauf, bei Regen etwas weniger. Dafür stehen die weichen Verläufe (wo Wald steht, Mulden und Rücken, wie schief
 // die Felder liegen) in der Karte. Im Shader gerechnet kosteten sie 0,8 ms mehr.
 import * as THREE from 'three';
-import { mulberry32, ohneWurf } from '../util.js';
+import { clamp, mulberry32, ohneWurf } from '../util.js';
 
 /** Radius der nahen Kette (m) und Umfang des Musters. */
 export const HANG_R = 1820;
@@ -56,13 +56,16 @@ export function hangKarte() {
     };
   };
   const [gross, klein, falten, laengs, hoeher] = [feld(43, 72), feld(101, 38), feld(47, 800), feld(38, 130), feld(38, 130)];
+  // (zuletzt gewürfelt: Mulden und Felder liegen, wo sie lagen)
+  const fein = feld(229, 17);
   const data = new Uint8Array(breit * hoch * 4);
   for (let j = 0, o = 0; j < hoch; j++) {
     const y = ((j + 0.5) / hoch) * meter;
     for (let i = 0; i < breit; i++, o += 4) {
       const x = ((i + 0.5) / breit) * UMFANG;
       const schraeg = x + 0.7 * y; // Rücken und Mulden laufen leicht schräg den Hang hinab
-      data[o] = 255 * (gross(x, y) * 0.6 + klein(x, y) * 0.4);
+      // (ohne das feine Drittel hatten die Wälder glatte, eirunde Umrisse, wie aufgeklebt: 30.12.2026)
+      data[o] = 255 * clamp(gross(x, y) * 0.5 + klein(x, y) * 0.32 + fein(x, y) * 0.3 - 0.06, 0, 1);
       data[o + 1] = 127.5 + 510 * (falten(schraeg + 46, y) - falten(schraeg, y)); // (bleibt unter ±0,25)
       data[o + 2] = 255 * laengs(x, y);
       data[o + 3] = 255 * hoeher(x, y);
@@ -184,15 +187,17 @@ float fensterlicht(vec3 m, float px) {
 
 // Fels: Von jedem Gipfel (w zählt sie rundum, die Spitze liegt in der Mitte, siehe Sky.gipfel) läuft ein Grat herab, eine
 // Seite hell, eine dunkel; vom Grat fallen nach beiden Seiten Rippen ab. t = Höhe 0 … 1, s = Schnee, fern = wie bläulich
-// (0 nah … 1 weit weg)
-vec3 fels(float fern, vec4 rau, float w, float t, float s, float seite) {
+// (0 nah … 1 weit weg), trocken = Boden aus Stroh und Erde ringsum: Dort ist auch der Stein erdig. Blaugrau und hell sahen
+// die Gipfel über Teneriffa auch ohne Schnee verschneit aus
+vec3 fels(float fern, vec4 rau, float w, float t, float s, float seite, float trocken) {
   float d = fract(w + (rau.r - 0.5) * 0.7 * (1.0 - t)) - 0.5;
   float hin = d < 0.0 ? -1.0 : 1.0;
   float art = wurf(vec2(floor(w), 11.0), 4096.0);
   float g = fract(t * (4.0 + 2.0 * art) + abs(d) * (1.6 + 2.0 * art) + 0.8 * rau.b);
   float licht = hin * (0.4 * seite + 0.16) + mix(0.09, -0.1, smoothstep(0.42 + 0.3 * art, 0.47 + 0.3 * art, g));
   float liegt = step(1.0 - 0.6 * s + (g - 0.5) * 0.2 + abs(d) * 0.15, t);
-  vec3 stein = mix(vec3(0.41, 0.42, 0.44), vec3(0.3, 0.4, 0.58), fern) * (1.0 + 1.2 * licht);
+  vec3 stein = mix(mix(vec3(0.41, 0.42, 0.44), vec3(0.3, 0.4, 0.58), fern), mix(vec3(0.35, 0.25, 0.18), vec3(0.33, 0.25, 0.22), fern), trocken);
+  stein *= 1.0 + 1.2 * licht;
   vec3 schnee = mix(vec3(0.5, 0.62, 0.84), vec3(0.94, 0.95, 0.97), clamp(0.55 + 1.8 * licht, 0.0, 1.0));
   return mix(stein, schnee, liegt * step(0.01, s));
 }
@@ -204,6 +209,8 @@ uniform float uDecke;
 uniform vec2 uWald;
 vec4 hang(vec3 farbe, vec4 art, vec4 land, vec2 sonne, float px) {
   vec3 kahl = vec3(0.105, 0.082, 0.058);
+  // Wo der Boden Stroh und Erde zeigt (xxl/bodenfarbe.js), steht der Wald licht: Kiefern und Macchie, kein sattes Dunkelgrün
+  float trocken = 1.0 - smoothstep(0.95, 1.6, farbe.g / max(farbe.r, 0.001));
   // Auch das Grün auf dem Kamm und die ferne Kette übernehmen die örtliche Schneedecke.
   // (die Kronen auf dem Kamm sind Misch- und Nadelwald: Kahl wird davon die Hälfte)
   if (land.x > 2.9) farbe = mix(farbe, kahl * (0.5 + 3.5 * farbe.g), 0.5 * uWald.x);
@@ -235,12 +242,13 @@ vec4 hang(vec3 farbe, vec4 art, vec4 land, vec2 sonne, float px) {
   }
   if (land.y > 0.0) {
     vec4 rau = karte(vec2(q.x * 3.0, q.y)); // dieselbe Karte, dreimal so fein
-    boden = mix(boden, fels(0.6 - 0.6 * art.z, rau, art.y, t, max(land.z, uDecke * .83), sonne.x), smoothstep(0.5, 0.505 + 0.004 * px, t * land.y + (rau.r - 0.5) * 0.16));
+    boden = mix(boden, fels(0.6 - 0.6 * art.z, rau, art.y, t, max(land.z, uDecke * .83), sonne.x, trocken), smoothstep(0.5, 0.505 + 0.004 * px, t * land.y + (rau.r - 0.5) * 0.16));
   }
   if (art.z == 0.0) return vec4(boden * licht, 0.0);
   // unter den Kronen dunkel; aus der Ferne (Spiegel) nur noch die Fläche des Walds, im Mittel gleich hell
-  float innen = smoothstep(0.5, 0.53, dicht);
-  vec3 c = mix(boden, mix(mix(vec3(0.046, 0.158, 0.042), kahl, 0.5 * uWald.x), vec3(.25,.33,.41), uDecke), innen);
+  float innen = smoothstep(0.5 - 0.1 * trocken, 0.53 + 0.12 * trocken, dicht) * (1.0 - 0.3 * trocken);
+  vec3 krone = mix(vec3(0.046, 0.158, 0.042), vec3(0.085, 0.125, 0.052), trocken);
+  vec3 c = mix(boden, mix(mix(krone, kahl, 0.5 * uWald.x), vec3(.25,.33,.41), uDecke), innen);
   if (px < 6.0) {
     vec4 b = baeume(q, land, sonne.x, px);
     vec3 blatt = mix(vec3(0.16, 0.37, 0.075) * mix(vec3(1.0), vec3(1.6, 1.25, 0.9), uWald.y), 2.1 * kahl, uWald.x);

@@ -773,9 +773,10 @@ export class EreignissePart {
    * entfällt sie), ready(): ist ihr Moment da (sonst wartet sie), wait: so lange wartet sie höchstens, hold: so lange
    * hält sie sich die Lücke vor dem Sprachstudio frei (dsHold; der Stapel wartet ohnehin auf den Takt; gesprochen oder entfallen, gibt sie sie wieder her). Ergebnis über done(dur, item): gesprochen, mit Dauer; item.dropped
    * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist. dauer: so lange spricht sie,
-   * wenn die Schätzung nach ihrer Länge nicht stimmt (ein Countdown).
+   * wenn die Schätzung nach ihrer Länge nicht stimmt (ein Countdown). bezahlt: Das Geld ist schon gebucht. Dann wartet sie
+   * auch hinter einer Szene und ohne Frist, statt zu entfallen.
    */
-  extraDurchsage(text, voice, name, { goal = true, wait = 40, hold = DS.speak, still = () => true, ready = () => true, done = null, quiet = DS.quiet, dauer } = {}) {
+  extraDurchsage(text, voice, name, { goal = true, bezahlt = false, wait = bezahlt ? Infinity : 40, hold = DS.speak, still = () => true, ready = () => true, done = null, quiet = DS.quiet, dauer } = {}) {
     const D = this.ds;
     D.boughtT = this.t;
     const before = this.voiceUntil;
@@ -797,7 +798,9 @@ export class EreignissePart {
       offen = false;
     };
     const go = () => {
-      if (this.t > until || this.tv || this.charging || this.automat || !still()) return void release();
+      const szene = this.tv || this.charging || this.automat;
+      if (this.t > until || (szene && !bezahlt) || !still()) return void release();
+      if (szene) return void this.later(1, go);
       // (gleich beginnt eine Folge, und sie käme nicht mehr zu Ende: Sie wartet, statt hineinzusprechen; speech.js
       // FOLGE_HALTEN – in der Warteschlange verfiele sie bezahlt)
       if (this.folgeIn() < (dauer ?? estimateSpeech(text, VOICES[voice]?.rate)) + FOLGE_HALTEN.vorlauf) return void this.later(0.5, go);
@@ -846,7 +849,7 @@ export class EreignissePart {
    * Darf ein Zuschauer jetzt „Hey OMI“ kaufen (AKTIONEN heyomi)? Die drei Bitten kommen je einmal im Stream, danach
    * bittet niemand mehr; keine, solange eine gekaufte Durchsage noch wartet (zwei bezahlte in derselben Lücke, und eine
    * verfällt ungehört) – und keine kurz vor einer Folge BrunnenTV: Die Bitte spricht wie jede Durchsage nicht kurz vor
-   * dem Brunnen (dsQuiet, DS.goal) und nie in die Folge, beginnt die, entfällt sie (extraDurchsage). Wie die Hymne
+   * dem Brunnen (dsQuiet, DS.goal) und nie in die Folge, beginnt die, wartet sie dahinter (extraDurchsage). Wie die Hymne
    * bekommt sie mindestens HYMNE_VOR_FOLGE Sekunden dafür. (Code-Audit 11 R42-S1, 20.12.2026: Zwölf Sekunden vor der
    * Folge gekauft, dankte James für »Hey OMI«, die Bitte des Streams war verbraucht – und sie war nie zu hören.)
    */
@@ -867,7 +870,10 @@ export class EreignissePart {
     const v = HEY_OMI[this.heyOmiN++ % HEY_OMI.length];
     const voice = pick(HEY_OMI_STIMMEN);
     const scene = () => this.tv || this.charging || this.automat;
+    // (bezahlt beim Kauf, liveAktion: Begann gleich danach ein Ladestopp oder kam 40 Sekunden lang keine Lücke, war sie
+    // früher nie zu hören, etwa jede dreißigste. 30.12.2026)
     this.extraDurchsage(v.bitte, voice, name, {
+      bezahlt: true,
       done: (dur, item) => {
         // (OMI braucht einen Moment länger: Bis sie fertig ist, spricht keiner dazwischen)
         this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 3);
@@ -876,8 +882,9 @@ export class EreignissePart {
           if (answered || item.dropped) return;
           // spricht die Bitte noch (die Sprachausgabe braucht länger als geschätzt), wartet OMI, bis sie fertig ist
           if (!item.ended && this.speech.current && this.speech.current.text === v.bitte) return void this.later(0.3, answer);
+          // … und ebenso das Ende einer Szene, die gerade begonnen hat (30.12.2026: Heizung und OMI entfielen für immer)
+          if (scene()) return void this.later(0.5, answer);
           answered = true;
-          if (scene()) return;
           this.say(v.omi, 'happy');
           this.heizung[v.heiz] = true;
           this.eco.cheer('funny');
@@ -1357,11 +1364,11 @@ export class EreignissePart {
   }
 
   /** Die Polizei Gifhorn kommt mit text auf dem Dach von hinten. Wahr, wenn sie kommt. */
-  callPolice(text) {
+  callPolice(text, options) {
     if (this.policeCar) return false;
     // die Seiten so, wie man sie sieht (map/linksverkehr.js seiten), wie Toast und Chat: im Linksverkehr „BITTE LINKS
     // FAHREN“ (Audit 9, Befund RD4, 16.12.2026: Die Laufschrift nannte beim Rechtsfahrgebot die falsche Seite)
-    this.policeCar = this.traffic.police(this.player.s, seiten(text), this.player.speed);
+    this.policeCar = this.traffic.police(this.player.s, seiten(text), this.player.speed, options);
     if (!this.policeCar) return false; // (gleich hinter dem Beginn einer Autobahn hat sie keinen Platz)
     this.burst(CHAT.police, 3, 2.5);
     this.later(1, () => this.cockpit.nomi.setMood('worried', 2.5));

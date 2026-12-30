@@ -2,7 +2,7 @@
 // auf dem Handy die Daumen-Bedienung, mit Gamepad dessen Knöpfe. Danach nur noch der kurze Tipp wie bisher. Auf
 // derselben Karte stehen danach die Tipps der ersten Minuten (first-tips.js, showTip).
 import { TIPS } from './first-tips.js';
-import { deviceKey, keyName } from './controls.js';
+import { deviceKey, keyName, tippText } from './controls.js';
 
 const SEEN = 'mini-adam-so-steuerst-du';
 
@@ -16,7 +16,7 @@ const el = (tag, cls, parent, text) => {
 
 /** Zeilen des Hinweises: [[Tasten …], Text, Unterzeile?]; Tasten als Gruppen, '/' trennt gleichwertige. */
 export function hintRows(device, ds) {
-  const lenk = ds.tipLane ? 'kurz tippen: eine Spur weiter · halten: frei lenken' : 'kurz tippen: ein Stück zur Seite · halten: Spur wechseln';
+  const lenk = tippText(ds);
   if (device === 'gamepad') {
     return [
       [['Stick', '/', '✚'], 'lenken', 'Steuerkreuz: ' + lenk],

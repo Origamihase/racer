@@ -117,6 +117,9 @@ if (typeof window !== 'undefined' && window.addEventListener) {
   // nächste Bild verschoben)
   window.addEventListener('error', (e) => {
     if (!e.error && /^ResizeObserver loop (completed with undelivered notifications|limit exceeded)\.?$/.test(e.message)) return;
+    // (steht schon auf dem Schirm, main.js: kein WebGL. 30.12.2026: Neben der Tafel, die sagt, was zu tun ist, stand unten
+    // links noch „Skript: Error creating WebGL context“)
+    if (e.error?.gemeldet) return;
     reportError(e.error || e.message, 'Skript');
   });
   window.addEventListener('unhandledrejection', (e) => reportError(e.reason, 'Ablauf'));

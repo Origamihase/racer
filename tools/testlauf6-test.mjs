@@ -281,6 +281,8 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
     const DOPPELT = /\b(der|die|das|den|dem|des|ein|einen|einem|eines) (der|die|das|den|dem|des)\b/i;
     ok(DOPPELT.test('Grüße an den Der Schöne Brunnen') && !DOPPELT.test('Grüße an den Marktbrunnen'), 'Gegenprobe: doppelter Artikel wird nicht erkannt');
     const falsch = new Set();
+    // (30.12.2026: „Grüße an den Förderbrunnen von Wacken in Wacken!“ – vier Brunnen heißen nach ihrem Ort)
+    const zweimal = new Set();
     let n = 0;
     for (const p of places) {
       g.navi.target = { name: p.name, goal: goalName(p) };
@@ -290,8 +292,10 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
         const text = fillTemplate(d.text, w);
         n++;
         if (DOPPELT.test(text) || /\{\w+\}|undefined/.test(text)) falsch.add(text);
+        if (/\{brunnen\}/.test(d.text) && text.split(p.name).length > d.text.split('{ziel}').length) zweimal.add(text);
       }
     }
+    ok(!zweimal.size, `Durchsagen nennen den Ort zweimal: ${[...zweimal].slice(0, 4).join(' · ')}`);
     ok(n > 10000 && !falsch.size, `Durchsagen mit Zielen der Karte: ${[...falsch].slice(0, 4).join(' · ')}`);
     // … und hinter „den“ und „Der“ steht ein …brunnen (Code-Audit 11 R69-A10, 23.12.2026: „Grüße an den Große Fontäne
     // Herrenhausen in Hannover!“; 246 von 427 Namen passen nicht hinter einen Artikel: „Schöner Brunnen am Weinmarkt“,

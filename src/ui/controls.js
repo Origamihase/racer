@@ -92,11 +92,17 @@ export function tasteGesprochen(action, device) {
 }
 
 /**
+ * Was ein kurzer Tipp auf die Lenktasten tut, je nach „Spurwechsel per Tipp“ (ds: drive-settings.js). Steht auf „So
+ * steuerst du“ und in der Übersicht „Steuerung“. (30.12.2026: Dort stand auch mit „Ein“ „ein Stück zur Seite“)
+ */
+export const tippText = (ds) => (ds.tipLane ? 'kurz tippen: eine Spur weiter · halten: frei lenken' : 'kurz tippen: ein Stück zur Seite · halten: Spur wechseln');
+
+/**
  * Die Zeilen der Übersicht: { id, text, keys, pad, touch, note } – keys/pad/touch sind Listen gleichwertiger
  * Belegungen (leer: auf diesem Gerät nicht belegt), note eine kurze Erklärung darunter. id ist die Aktion aus den
  * Tabellen (lenken: left/right, die übrigen Zeilen ohne eigene Aktion heißen nach dem, was sie tun).
  */
-export function controlRows() {
+export function controlRows(ds = {}) {
   const pair = (a, b) => keysOf(a).map((k, i) => k + ' ' + keysOf(b)[i]);
   const one = (action, text, note) => ({ id: action, text, keys: keysOf(action), pad: padOf(action), touch: touchOf(action) ? [touchOf(action)] : [], note });
   const vorOrt = (action, text, note) => ({
@@ -110,7 +116,7 @@ export function controlRows() {
     {
       id: 'left/right', text: 'Lenken', keys: pair('left', 'right'), pad: [stick, '✚ ' + DPAD[PAD_DRIVE.left] + ' ' + DPAD[PAD_DRIVE.right]],
       touch: [TOUCH_LABELS.drag, TOUCH_LABELS.left + ' ' + TOUCH_LABELS.right],
-      note: 'Kurz tippen: ein Stück zur Seite, halten: Spur wechseln. Touch: links ziehen (kurz wischen wechselt die Spur) oder die Lenkknöpfe – einstellbar unter Fahren.',
+      note: tippText(ds).replace('kurz', 'Kurz').replace(' ·', ',') + '. Touch: links ziehen (kurz wischen wechselt die Spur) oder die Lenkknöpfe – einstellbar unter Fahren.',
     },
     { id: 'gas', text: 'Strom geben', keys: keysOf('gas'), pad: PAD_DRIVE.gas.map(padName), touch: [TOUCH_LABELS.gas] },
     { id: 'brake', text: 'Bremsen', ...brake },
