@@ -1,5 +1,29 @@
 # Übergabe für Claude Code
 
+## Nachtrag zu Lauf 56 und zur Browser-Probe
+
+[Lauf 56 #650](https://github.com/Origamihase/racer/pull/650) · [Prüfungen](https://github.com/Origamihase/racer/actions/runs/52567752003) · [Veröffentlichung](https://github.com/Origamihase/racer/actions/runs/52584382501)
+
+- `#642` mit dem Dom zu Speyer fuhr auf `d22267dc` mit. Die HUD-Probe wartet nach dem Anfahren weitere 350 ms und prüft, dass das Ladebild weg ist. Damit zählt sie die unsichtbare Schrift beim Ausblenden nicht mehr als Hindernis. Alle 2.576 Messungen gelangen, eine absichtlich deckende Fläche fiel weiter auf.
+- Die Steuerungsübersicht und die Ladezeile nennen auch „Abbrechen“ beim Warten vor der Säule. Sieben Fenstergrößen in Chromium, Firefox und WebKit geprüft. In `fernwechsel-test` gehören die verglichenen Netze zur selben Fahrt. Auch mit Verschiebungen 5 bis 12 blieb der Prüfstand grün.
+- Alle 23 Prüfungen für `9cdc1c3f` bestanden nach einer Wiederholung der Browser-Probe. Veröffentlicht als `a60a9d6f`. Spiel und CSS auf Pages stimmen mit dem eigenen Build überein.
+
+### Browser-Probe · `codex/browser-fahrt`
+
+[Erster Lauf und Gegenprobe](https://github.com/Origamihase/racer/pull/650#issuecomment-8194284512) · [Absprache](https://github.com/Origamihase/racer/pull/650#issuecomment-8194366628)
+
+- Die Software-Grafik konnte beim ersten Bild die ganzen 30 Sekunden für die Fahrt verbrauchen. Erst ein Bild vom Browser abholen, auch nach Rückkehr des Grafikkontexts. Für fünf Meter Fahrt und drei Meter nach dem Bildfehler bleiben je 30 Sekunden. Nach dem Fehler erneut per Pfeiltaste Strom geben. Bei vollem Speicher wartet der echte Klick auf das fertig eingeblendete ⓘ in der Pause.
+- Erst nach der sichtbaren Fehlermeldung die drei Meter zählen. Nur die eine erwartete Konsolenmeldung entfernen. Ein zweiter Fehler fiel vorher unter den Tisch. Die Gegenproben mit zusätzlicher, doppelter oder fehlender Meldung, falschem Text und ausbleibender Fahrt schlagen an.
+- Nach dem Neuladen stand der Titel schon da, während Chromium noch die Grafikprogramme vorbereitete. Die Rückfrage bekam Eingaben teils erst nach Ablauf der 30 Sekunden. Vor dem Öffnen der Einstellungen auf `ma:compiled` warten und ein Bild abholen. Die Frist für den Doppelklick bleibt. Auch bei gehaltenem Enter muss die Rückfrage sichtbar sein und der Spielstand erhalten bleiben.
+- Der Zwischenstand nach `pagehide` muss zur laufenden Abrechnung passen. Nach Neuladen und Tabwechsel das Guthaben auf den Cent prüfen. Im dritten Tab erst die Buchung und den Empfang des geänderten Zeitstempels abwarten, dann prüfen, ob der Titel stehen geblieben ist.
+- Gegenproben mit verschlucktem Doppelklick oder Enter, veraltetem Zwischenstand, fehlendem oder zusätzlichem Cent, offener Buchung und ausgebliebenem Speicherereignis wurden vorher übersehen und fallen jetzt auf. Der zweite Tab startet weiterhin sofort. Am Spiel ändert dieser Zweig nichts.
+- Die [Browser-Probe in #661](https://github.com/Origamihase/racer/actions/runs/52607820340/job/162790012984) kam in 30 Sekunden auf 3,6 Meter, [beim zweiten Mal](https://github.com/Origamihase/racer/actions/runs/52607820340/job/162813863143) auf 3,9 Meter. Lokal brauchte das erste Bild mit vierfacher CPU-Bremse 82,2 Sekunden. Die fünf Meter danach dauerten 8,4 Sekunden.
+- Nur der erste Tab zeichnet die WebGL-Aufrufe auf. Beim Wechsel in den zweiten Tab hielt die Spielschleife wie vorgesehen an, aber LIVE und Chat liefen weiter. Jetzt pausieren in diesem Moment auch ihre Animationen. Der zweite Tab startet nach wie vor beim ersten möglichen Klick. Beide Tabs teilen den Speicher und empfangen weiterhin Änderungen.
+- Auf dem Handy holt die Probe das erste Bild der Fahrt auch ohne Bilddatei ab. Sonst wartete der erste Fingertipp auf das ⓘ in der Pause länger als 30 Sekunden. In der Einzelprobe mit vierfacher CPU-Bremse dauerte das Bild 20 Sekunden und der erste Fingertipp 3,2 Sekunden. Pause, Karte, Abspann und Titel wurden hochkant und quer mit insgesamt acht Fingertipps geprüft.
+- Vor dem Neuladen und beim Tabwechsel prüft jetzt `cleanStream` aus dem Spiel auch die Zwischenstände der Probe. Ein leeres Objekt galt zuvor schon als anderer Tab, ein fehlender Betrag konnte als null Euro durchgehen. In 1.347 Gegenproben mit gültigen und ungültigen Werten lagen vor der Korrektur 390 Ergebnisse falsch, danach keines. In der Fahrt selbst fehlte kein Betrag.
+- Chromium mit normalem und vierfach gebremstem Prozessor hat auf Grundlage von `3c6bd7cb` das Zurücksetzen, den vollen Speicher, die zwei Tabs, die acht Fingertipps, 92 Menükombinationen und den Start im Hintergrund bestanden. Die strengeren Prüfungen der Zwischenstände kamen danach dazu.
+- Nach der Ergänzung alle 1.347 Gegenproben auf der geänderten Datei wiederholt. Build, ESLint und die Prüfstände `tabs`, `save`, `menues`, `fehlerkasten`, `langsam` und `ci` auf `3c6bd7cb` grün, auch mit den Verschiebungen 1, 2 und 3. Die automatische Auswahl über `--geaendert` nennt bei diesem Zweig keinen Prüfstand.
+
 ## Bauzeit der Straße und des Brunnens · Lauf 56
 
 [Kurze Hänger beim Fahren #549](https://github.com/Origamihase/racer/issues/549) · [Gegenprobe mit zwei Reihenfolgen](https://github.com/Origamihase/racer/issues/549#issuecomment-8179997006)

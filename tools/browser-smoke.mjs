@@ -25,6 +25,7 @@ import { menuTextProbe, RECHNER, titelAmRechner } from './lib/menutext.mjs';
 import { CAR_TYPES } from '../src/models/vehicles.js';
 import { JOB_TEMPLATES } from '../src/data.js';
 import { AKTIV_JOBS } from '../src/game/fivejobs.js';
+import { cleanStream } from '../src/save.js';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -54,11 +55,13 @@ try {
     if (zeigtFehler(m, kontextWeg)) fehler.push(`Konsole: ${m.text()}`);
   });
   // Software-Grafik (SwiftShader) schafft nur wenige Bilder je Sekunde: auf Fortschritt warten statt auf eine feste Zeit.
-  const faehrt = async (ab, was) => {
+  const faehrt = async (ab, was, timeout = 30_000) => {
     try {
-      await page.waitForFunction((km) => __MA.game.odometer > km, ab, { timeout: 30_000 });
+      await page.waitForFunction((km) => __MA.game.odometer > km, ab, { timeout });
     } catch {
-      throw new Error(was);
+      // Auch bei blockierter Seite muss die Probe mit einer Fehlermeldung enden.
+      const z = await Promise.race([lies(), page.waitForTimeout(3000)]).catch(() => null);
+      throw new Error(`${was}, nach ${timeout / 1000} s: ${z ? `${z.km.toFixed(1)} m, ${z.kmh.toFixed(0)} km/h, Zustand ${z.state}` : 'die Seite antwortet nicht'}`);
     }
   };
   const lies = () => page.evaluate(() => ({ state: __MA.state, km: __MA.game.odometer, kmh: __MA.game.player.speed * 3.6 }));
@@ -67,7 +70,8 @@ try {
   let t0 = Date.now();
   // (der Lader in index.html meldet nur, wenn game.js geladen, aber nie gelaufen ist – nie bei einem gewöhnlichen
   // Laden; das Ladebild ist nach dem Titel fort, darum merkt sich die Seite, was es bis dahin sagte)
-  await page.context().addInitScript(() => {
+  // Nur im ersten Tab prüfen wir jede Zeichnung der Grafikkarte. Die anderen Tabs laden ohne diese Messung.
+  await page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
       const st = document.querySelector('.load-status');
       if (st) new MutationObserver(() => st.dataset.fehler && (window.__ladeFehler = st.textContent)).observe(st, { attributes: true, childList: true });
@@ -86,7 +90,7 @@ try {
       return mark(n, ...a);
     };
   });
-  await page.context().addInitScript(mitschreiben);
+  await page.addInitScript(mitschreiben);
   await page.goto(seite, NAV);
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 });
   pruefe(await page.isVisible('.screen-title'), 'Titelbild ist nicht sichtbar');
@@ -120,11 +124,21 @@ try {
   const a = await lies();
   console.log(`✓ Fahrt läuft (${a.kmh.toFixed(0)} km/h)`);
 
+  schritt = 'erstes Bild der Fahrt';
+  // Die Software-Grafik der CI baut die Fassungen der Programme beim ersten Zeichnen. Erst ein späteres
+  // Bild wartet darauf. Am 29.12.2026 dauerte das 13 bis 53 s. Diese Zeit gehört noch zum Start.
+  t0 = Date.now();
+  await faehrt(a.km, 'Nach dem Start kommt kein zweites Bild', 120_000);
+  // Die CPU kann schon mehrere Schritte voraus sein. Das Bild vom Browser abholen, damit auch die Grafik fertig ist.
+  await page.screenshot({ timeout: 120_000 });
+  a.km = (await lies()).km;
+  console.log(`✓ erstes Bild der Fahrt (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+
   schritt = 'Spielschleife in Echtzeit';
   t0 = Date.now();
-  // die Fahrt beginnt im Stand, Strom gibt nur der Spieler (Besitzer, 14.12.2026): hier die Taste für Strom halten
+  // Nach der Ausfahrt aus dem Ladepark rollt der Wagen. Für die nächsten fünf Meter die Taste für Strom halten.
   await page.keyboard.down('ArrowUp');
-  await faehrt(a.km + 5, `Wagen kommt nicht voran (${a.km.toFixed(1)} m)`);
+  await faehrt(a.km + 5, `Wagen kommt nicht voran, er stand bei ${a.km.toFixed(1)} m`);
   await page.keyboard.up('ArrowUp');
   const b = await lies();
   pruefe(b.state === 'drive', `Zustand nach der Fahrt: ${b.state}`);
@@ -437,7 +451,10 @@ try {
     pruefe(/neu laden/.test(h.lange) && !h.danach, `Grafik-Kontext bleibt weg: kein Hinweis aufs Neuladen, oder er bleibt danach stehen: ${JSON.stringify(h)}`);
     const k1 = await lies();
     await page.evaluate(() => __MA.resume());
-    await faehrt(k1.km, 'nach dem Kontextverlust fährt der Wagen nicht weiter');
+    // Auch nach der Wiederherstellung muss die Software-Grafik die Programme neu aufbauen.
+    // Das fertige Bild abholen, bevor die nächste Probe ihren Fehler auslöst.
+    await faehrt(k1.km, 'nach dem Kontextverlust fährt der Wagen nicht weiter', 120_000);
+    await page.screenshot({ timeout: 120_000 });
     console.log('✓ Kontextverlust pausiert, sagt warum (nach 5 s: neu laden), nimmt kein Bild aus der leeren Leinwand, danach geht es weiter');
   }
 
@@ -447,7 +464,6 @@ try {
 
   // (zuletzt: Der Fehlerkasten erscheint, wenn ein Bild wirft, und das Spiel fährt danach weiter – src/ui/errorbox.js)
   schritt = 'Fehlerkasten';
-  const k2 = await lies();
   await page.evaluate(() => {
     const g = __MA.game;
     const u = g.update;
@@ -460,8 +476,14 @@ try {
   await page.waitForSelector('.errbox', { timeout: 20_000 });
   const kasten = await page.textContent('.errbox');
   pruefe(/Bild: Probe/.test(kasten) && /Stand /.test(kasten), `Fehlerkasten: ${kasten}`);
-  await faehrt(k2.km + 3, 'nach dem Fehler fährt der Wagen nicht weiter');
-  fehler.length = 0;
+  const k2 = await lies();
+  // Seit der ersten Messung rollt der Wagen aus. Für die drei Meter erneut Strom geben.
+  await page.keyboard.down('ArrowUp');
+  await faehrt(k2.km + 3, `nach dem Fehler fährt der Wagen nicht weiter, er stand bei ${k2.km.toFixed(1)} m`);
+  await page.keyboard.up('ArrowUp');
+  // Nur die absichtliche Meldung von reportError darf in der Liste stehen, kein zweiter Fehler.
+  pruefe(fehler.length === 1 && fehler[0].split('\n')[0] === 'Konsole: [Bild] Error: Probe', 'Erwartet wurde nur der absichtliche Bildfehler');
+  fehler.pop();
   console.log('✓ Fehlerkasten erscheint, danach geht es weiter');
 
   // Neu laden mitten im Stream (Audit 9, Befund ZS1, 16.12.2026): Die neue Seite hielt den Zwischenstand, den die alte
@@ -469,12 +491,14 @@ try {
   // Browser die Sperre der alten Seite freigibt (src/main/tabs.js) – genau einmal, und der Titel sagt es. (Angehalten:
   // So schreibt die alte Seite beim Verlassen dieselben Zahlen wie hier.)
   schritt = 'Neu laden mitten im Stream';
-  await page.evaluate(() => {
+  const betrag = await page.evaluate(() => {
     __MA.pause();
     window.dispatchEvent(new Event('pagehide'));
+    return __MA.game.interim().money;
   });
   const alt = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
-  pruefe(alt.pending && Number.isFinite(alt.pending.money), `kein Zwischenstand vor dem Neuladen: ${JSON.stringify(alt.pending)}`);
+  pruefe(cleanStream(alt.pending), `kein Zwischenstand vor dem Neuladen: ${JSON.stringify(alt.pending)}`);
+  pruefe(alt.pending.money === betrag, `veralteter Zwischenstand vor dem Neuladen: ${alt.pending.money} statt ${betrag} €`);
   t0 = Date.now();
   // (nicht auf „load“ warten, mit Playwrights Frist von 30 s: Auf der Software-Grafik der CI baut die Seite oft länger,
   // und der Schritt brach dreimal dort ab – Code-Audit 10, Befund P3, 18.12.2026. Wie beim verdeckten Tab: nur bis die
@@ -488,7 +512,7 @@ try {
   });
   const frisch = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   const soll = Math.round((alt.wallet + alt.pending.money) * 100) / 100;
-  pruefe(Math.abs(frisch.wallet - soll) < 0.011 && frisch.stats.runs === alt.stats.runs + 1 && !frisch.pending, `nach dem Neuladen nicht genau einmal gebucht: Guthaben ${frisch.wallet} statt ${soll}, Streams ${alt.stats.runs} → ${frisch.stats.runs}, offen ${JSON.stringify(frisch.pending)}`);
+  pruefe(frisch.wallet === soll && frisch.stats.runs === alt.stats.runs + 1 && !frisch.pending, `nach dem Neuladen nicht genau einmal gebucht: Guthaben ${frisch.wallet} statt ${soll}, Streams ${alt.stats.runs} → ${frisch.stats.runs}, offen ${JSON.stringify(frisch.pending)}`);
   const titel = await page.textContent('.screen-title');
   pruefe(/Voriger Stream ohne Abspann gebucht/.test(titel), 'der Titel sagt nicht, dass der Stream gebucht ist');
   console.log(`✓ neu geladen mitten im Stream: gebucht (${alt.pending.money} €), der Titel sagt es (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
@@ -497,6 +521,10 @@ try {
   // (der Browser klickt bei jeder Wiederholung) bestätigten die Rückfrage gleich mit, und alles war gelöscht. Hier lassen
   // beide den Spielstand stehen (src/ui/menus.js confirmClick; ein eigener Klick bestätigt, prüft tools/menues-test.mjs).
   schritt = 'Rückfrage beim Zurücksetzen';
+  // Der Titel steht schon, während die übrigen Grafikprogramme entstehen. Erst ein fertiges
+  // Bild danach abholen, damit der Doppelklick und die Wiederholungen von Enter nicht darauf warten.
+  await page.waitForFunction(() => performance.getEntriesByName('ma:compiled').length > 0, null, { timeout: LOS, polling: 500 });
+  await page.screenshot({ timeout: 120_000 });
   const gesichert = () => page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   const einstellungen = async () => {
     await page.click('.screen-title [data-action="settings"]');
@@ -504,6 +532,7 @@ try {
   };
   const unberuehrt = async (was) => {
     await page.waitForTimeout(300);
+    pruefe(await page.isVisible('.screen-settings [data-action="reset"][data-confirm="1"]'), `${was} stellt keine Rückfrage`);
     const s = await gesichert();
     pruefe(s && s.wallet === frisch.wallet && s.stats.runs === frisch.stats.runs, `${was} löscht den Spielstand: ${JSON.stringify(s && { wallet: s.wallet, runs: s.stats.runs })}`);
   };
@@ -566,7 +595,9 @@ try {
   await page.waitForTimeout(400);
   const imMenu = await page.evaluate(zeileMessen, false);
   pruefe(!imMenu.probleme.length, `Speicher voll, Pause: ${imMenu.probleme.join(' · ')}`);
-  await page.click('.screen-pause .speicher-info');
+  // Die Pausenkarte blendet sich beim ersten Zeichnen noch ein. Mit SwiftShader dauerte es bis zum nächsten Bild
+  // 57 s (29.12.2026). Weiter auf einen sichtbaren und stabilen Knopf warten, bevor der echte Klick kommt.
+  await page.click('.screen-pause .speicher-info', { timeout: 120_000 });
   await page.waitForTimeout(300);
   const erklaert = await page.evaluate(zeileMessen, true);
   pruefe(!erklaert.probleme.length, `Speicher voll, Pause, ⓘ: ${erklaert.probleme.join(' · ')}`);
@@ -601,11 +632,16 @@ try {
   schritt = 'Zwei Tabs';
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   const vorher = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
-  pruefe(vorher.pending && vorher.pending.tab, 'Zwischenstand ohne Kennung des Tabs');
+  pruefe(cleanStream(vorher.pending)?.tab, 'Zwischenstand des ersten Tabs fehlt oder ist unvollständig');
   const stand = (pg) => pg.evaluate(() => ({ state: __MA.state, over: __MA.game.over && __MA.game.over.reason, running: __MA.game.running, paused: __MA.paused, pending: __MA.save.pending && __MA.save.pending.tab, ls: (JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).pending || {}).tab }));
   // der erste Tab hält seine Bilder an (__MA.frozen), sonst teilen sich zwei Spiele die Software-Grafik der CI und der
   // zweite lädt minutenlang; was hier geprüft wird, hängt nicht an Bildern: Der Spielstand und sein storage-Ereignis
-  await page.evaluate(() => (__MA.frozen = true));
+  await page.evaluate(() => {
+    __MA.frozen = true;
+    // Das LIVE-Zeichen pulsiert auch bei stehender Spielschleife. Es kostet den zweiten Tab unter der
+    // CPU-Bremse die Zeit fürs Aufwärmen. Nur im ersten Tab auch die laufenden Animationen anhalten.
+    for (const a of document.getAnimations()) a.pause();
+  });
   const page2 = await page.context().newPage();
   page2.on('pageerror', (e) => fehler.push(`Seitenfehler (2. Tab): ${e.message}`));
   // (Code-Audit 8, Befund T1: der zweite Tab sammelte keine Konsolenfehler)
@@ -654,20 +690,22 @@ try {
   // selben Augenblick – unter Last kennt er die Buchung dann noch nicht und schreibt über sie hinweg –, liest der erste
   // das, führt zusammen und schreibt die Buchung zurück: src/main/tabs.js payBack, hinten mit gedrosselten Zeitgebern
   // etwa eine Sekunde später. Darauf warten, statt nur einmal zu lesen; Folge zu Audit 9, 17.12.2026)
+  pruefe(Number.isFinite(erst.money), 'Betrag des ersten Tabs fehlt');
   const sollGeld = Math.round((vorher.wallet + erst.money) * 100) / 100;
   await page
     .waitForFunction(
       ([geld, runs]) => {
         const s = JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1'));
-        return Math.abs(s.wallet - geld) < 0.011 && s.stats.runs === runs;
+        return s.wallet === geld && s.stats.runs === runs;
       },
       [sollGeld, vorher.stats.runs + 1],
       { timeout: 20_000, polling: 250 },
     )
     .catch(() => {});
   const nachher = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
-  pruefe(Math.abs(nachher.wallet - sollGeld) < 0.011 && nachher.stats.runs === vorher.stats.runs + 1, `1. Tab nicht genau einmal gebucht (nach bis zu 20 s): vorher ${vorher.wallet} + ${erst.money}, jetzt ${nachher.wallet}, Streams ${vorher.stats.runs} → ${nachher.stats.runs}`);
-  pruefe(nachher.pending && nachher.pending.tab !== vorher.pending.tab, 'der Zwischenstand des 2. Tabs fehlt');
+  pruefe(nachher.wallet === sollGeld && nachher.stats.runs === vorher.stats.runs + 1, `1. Tab nicht genau einmal gebucht (nach bis zu 20 s): vorher ${vorher.wallet} + ${erst.money}, jetzt ${nachher.wallet}, Streams ${vorher.stats.runs} → ${nachher.stats.runs}`);
+  const zweiterTab = cleanStream(nachher.pending)?.tab;
+  pruefe(zweiterTab && zweiterTab !== vorher.pending.tab, 'der Zwischenstand des 2. Tabs fehlt oder ist unvollständig');
   await page2.close();
   console.log('✓ zwei Tabs: der zweite bucht nichts doppelt, der erste endet gebucht');
 
@@ -693,7 +731,7 @@ try {
   await pageTitel.waitForFunction(() => window.__MA && __MA.state === 'title' && __MA.menus.current === 'title', null, { timeout: 240_000, polling: 500 });
   await pageTitel.evaluate(() => __MA.tips?.stop?.());
   // (der Zwischenstand des geschlossenen 2. Tabs ist dann gebucht: Danach ändert sich das Guthaben nur noch hier)
-  await pageTitel.waitForFunction(() => !__MA.save.pending, null, { timeout: 30_000, polling: 250 }).catch(() => {});
+  await pageTitel.waitForFunction(() => !__MA.save.pending, null, { timeout: 30_000, polling: 250 });
   await pageTitel.waitForTimeout(1000);
   const titelText = () => pageTitel.evaluate(() => document.querySelector('.screen-title .title-stats').textContent);
   const zuvor = await pageTitel.evaluate(() => ({ wallet: __MA.save.wallet, start: __MA.save.startNext }));
@@ -708,7 +746,8 @@ try {
     localStorage.setItem('mini-adam-tesla-navi-v1', JSON.stringify(s));
     return s.letzterStream;
   });
-  await pageTitel.waitForFunction((t) => __MA.save.letzterStream === t, stempel, { timeout: 20_000, polling: 250 }).catch(() => {});
+  // Die alte Zeile bliebe auch dann stehen, wenn das Speicherereignis nie ankäme.
+  await pageTitel.waitForFunction((t) => __MA.save.letzterStream === t, stempel, { timeout: 20_000, polling: 250 });
   pruefe(await pageTitel.evaluate(() => document.querySelector('.screen-title .title-stats').dataset.alt === '1'), 'ein Schreibvorgang ohne gezeigte Änderung baut den Titel neu auf');
   await page.evaluate(([ziel]) => {
     const s = JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1'));
@@ -733,6 +772,10 @@ try {
   const begonnen = await pageTitel.evaluate(() => __MA.save.start);
   pruefe(begonnen === ziel, `der Titel nannte Start ${ziel}, der Stream beginnt in ${begonnen}`);
   await pageTitel.close();
+  // Die nächsten Proben verwenden jeweils ihren eigenen Spielstand. Jetzt auch den ersten
+  // Tab schließen, damit er die Software-Grafik nicht weiter mit den Touch-Proben teilt.
+  await page.context().close();
+  page = null;
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log(`✓ Titel nach dem Schreibvorgang eines anderen Tabs: ${geld} €, Start ${ziel}, der Stream beginnt dort`);
   console.log(`✓ Titel am Rechner: ${RECHNER.length} Fenster ohne Rollen, der Tastenhinweis steht frei`);
