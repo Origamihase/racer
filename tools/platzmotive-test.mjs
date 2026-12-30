@@ -29,7 +29,7 @@ const { PAL, STEIN } = await import('../src/world/kit/palette.js');
 const { grazerUhr } = await import('../src/world/kit/ortsbild-motive.js');
 const { haus } = await import('../src/world/kit/ortsbild-bau.js');
 const { segel, wasserfall } = await import('../src/world/kit/ortsbild-wasser.js');
-const berge = await import('../src/world/kit/ortsbild-fels.js');
+const berge = { ...await import('../src/world/kit/ortsbild-fels.js'), langeAnna: (await import('../src/world/kit/ortsbild-helgoland.js')).langeAnna };
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
@@ -232,6 +232,12 @@ const FELSEN = {
   eze: h => stufen(h) >= 3 && hoechste(teilVon(h, 0.4, 0.7)) === hoechste(h) && h[2] < 0.4 * hoechste(h) && h[37] < 0.45 * hoechste(h),
   // eine geschlossene Wand über der ganzen Breite
   petra: h => tiefste(teilVon(h, 0.05, 0.95)) > 0.7 * hoechste(h),
+  // Helgoland: links die Steilküste, rechts frei im Wasser der Pfeiler, höher als alles andere und oben nur noch halb so breit wie am Fuß
+  langeAnna: h => {
+    const [kueste, pfeiler] = [teilVon(h, 0, 0.5), teilVon(h, 0.64, 1)];
+    const breit = y => pfeiler.filter(z => z > y * hoechste(h)).length;
+    return hoechste(pfeiler) === hoechste(h) && hoechste(kueste) > 0.7 * hoechste(h) && tiefste(teilVon(h, 0.6, 0.7)) < 0.25 * hoechste(h) && breit(0.05) <= 14 && breit(0.93) <= 0.55 * breit(0.2);
+  },
 };
 for (const lod of [0, 1]) {
   const formen = Object.fromEntries(Object.keys(FELSEN).map(k => [k, umriss(bauen(berge[k], lod).flaechen)]));
@@ -248,6 +254,10 @@ for (const lod of [0, 1]) {
   const graz = bauen(berge.schlossberg(grazerUhr), lod).flaechen;
   const berg = Math.max(...graz.filter(f => f.col === PAL.grass[1] || f.col === PAL.grass[2]).map(f => spanne(f.punkte, 1)[1]));
   pruefe(berg > 20 && Math.max(...graz.flatMap(f => f.punkte.map(p => p[1]))) > berg + 8, `Graz, lod ${lod}: Der Uhrturm steht nicht auf dem Berg (${berg.toFixed(1)} m)`);
+  // Helgoland: Das Meer reicht über die ganze Breite, und der Fels liegt in dünnen, durchlaufenden Lagen
+  const insel = bauen(berge.langeAnna, lod).flaechen;
+  const meer = insel.filter(f => f.eimer === 'W').flatMap(f => f.punkte);
+  pruefe(spanne(meer, 0)[1] - spanne(meer, 0)[0] > 40 && spanne(meer, 2)[1] - spanne(meer, 2)[0] > 14 && spanne(meer, 1)[1] < 1, `Helgoland, lod ${lod}: Die Lange Anna steht nicht im Meer`);
   // Regensburg: Unter jedem Bogen der Brücke, der über dem Fluss steht, ist Wasser
   const ufer = bauen(donauufer, lod).flaechen;
   const fluss = ufer.filter(f => f.eimer === 'W').flatMap(f => f.punkte);
@@ -306,6 +316,46 @@ for (const fern of [false, true]) {
     if (n.y > 0.3 * n.length() && C.getZ(i) < 0.2 * C.getX(i) && C.getY(i) > 0.3 * C.getX(i)) gold += n.length() / 2;
   }
   pruefe(gold > 20, `Innsbruck, ${fern ? 'fern' : 'nah'}: nur ${gold.toFixed(1)} m² goldenes Dach`);
+}
+
+// Stadion und Hang in Lissabon: Von der Straße aus steht dort keine kahle Wand. Gemessen wird in einem Raster von einem Meter, welcher
+// Teil der Seite weiter als vier Meter vom nächsten Fenster, Tor oder Fahnentuch weg ist
+function kahl(geo, [achse, zeichen], [a, e], hoch) {
+  const quer = 2 - achse;
+  const treffer = new Map();
+  for (const eimer of ['fixed', 'gloss']) {
+    const { position: P } = geo[eimer].attributes;
+    for (let i = 0; i < P.count; i += 3) {
+      const [u, y, t] = [quer, 1, achse].map(k => [0, 1, 2].map(j => P.array[(i + j) * 3 + k]));
+      const flaeche = (u[1] - u[0]) * (y[2] - y[0]) - (u[2] - u[0]) * (y[1] - y[0]);
+      if (Math.abs(flaeche) < 1e-6) continue;
+      const steigt = (u[1] - u[0]) * (t[2] - t[0]) - (u[2] - u[0]) * (t[1] - t[0]); // Dächer zählen nicht als Wand
+      const art = eimer === 'gloss' ? 'offen' : Math.abs(steigt) > 0.3 * Math.abs(flaeche) ? 'dach' : 'wand';
+      for (let x = Math.max(a, Math.ceil(Math.min(...u))); x <= Math.min(e, Math.max(...u)); x++) for (let h = Math.max(1, Math.ceil(Math.min(...y))); h <= Math.min(hoch, Math.max(...y)); h++) {
+        const p = ((x - u[0]) * (y[2] - y[0]) - (u[2] - u[0]) * (h - y[0])) / flaeche;
+        const q = ((u[1] - u[0]) * (h - y[0]) - (x - u[0]) * (y[1] - y[0])) / flaeche;
+        if (p < 0 || q < 0 || p + q > 1) continue;
+        const vorn = zeichen * (t[0] + p * (t[1] - t[0]) + q * (t[2] - t[0]));
+        if (!(treffer.get(`${x} ${h}`)?.[0] >= vorn)) treffer.set(`${x} ${h}`, [vorn, art]);
+      }
+    }
+  }
+  const nah = (x, h) => [...Array(81)].some((_, k) => {
+    const [dx, dy] = [k % 9 - 4, Math.floor(k / 9) - 4];
+    return dx * dx + dy * dy <= 16 && treffer.get(`${x + dx} ${h + dy}`)?.[1] === 'offen';
+  });
+  const orte = [...treffer].filter(([, [, art]]) => art !== 'dach').map(([k]) => k.split(' ').map(Number));
+  return treffer.size > 0.7 * (e - a) * hoch ? orte.filter(([x, h]) => !nah(x, h)).length / orte.length : 1;
+}
+for (const fern of [false, true]) {
+  const [stadion, hang] = ['stadion', 'tramHuegel'].map(k => kit.landmarks.geo(k, fern));
+  for (const [wer, geo, seite, strecke, hoch] of [['Stadion zur Straße', stadion, [2, 1], [-38, 38], 21], ['Stadion an der Stirn', stadion, [0, -1], [-94, -46], 21], ['Lissabon, das Ende am Hang', hang, [0, -1], [-86, -22], 24]]) {
+    const teil = kahl(geo, seite, strecke, hoch);
+    if (process.env.ZEIGE) console.log(wer, fern, teil.toFixed(3), kahl(hang, [0, 1], [-86, -22], 24).toFixed(3));
+    pruefe(teil < 0.25, `${wer}, ${fern ? 'fern' : 'nah'}: ${Math.round(teil * 100)} % sind kahle Wand`);
+  }
+  // Gegenprobe: das andere Ende des Hangs, das man von der Straße nie sieht, ist glatt geblieben
+  pruefe(kahl(hang, [0, 1], [-86, -22], 24) > 0.6, `Lissabon, ${fern ? 'fern' : 'nah'}: Die glatte Mauer am fernen Ende geht als bebaut durch`);
 }
 
 // ---- 7. Bauten nach Fotos -----------------------------------------------------------------------------------------------------

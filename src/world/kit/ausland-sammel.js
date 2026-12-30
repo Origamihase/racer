@@ -3,10 +3,10 @@
 // Aus abroad.js gelöst; dieselben Regeln wie dort. abroad.js ruft die Teile der Reihe nach auf und reicht die Werkzeuge
 // von landmarks.js (T) und die Helfer der Teile davor herein.
 import { HECKE } from '../../curve.js';
-import { mix, textPanel, fitFont } from './citycore.js';
+import { PAL, mix, textPanel, fitFont } from './citycore.js';
 import { bewalde, gelaende, linien, rausch } from './berge.js';
 import { ELEFANT, GIRAFFE, tierNetz } from './tiere.js';
-import { ss, around } from './wahrzeichen-formen.js';
+import { TAU, ss, around } from './wahrzeichen-formen.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer). */
 export function registerAuslandSammel(T) {
@@ -276,8 +276,37 @@ export function registerAuslandSammel(T) {
     return { w: 130, d: 72, h: 27 };
   });
 
-  const STA = { shell: 0xf2f1ec, shellDark: 0xc9cbce, rib: 0xdcdee2, roof: 0xe6e8ea, roofEdge: 0xb9bec4, under: 0x9aa0a8, seatA: 0xd2453a, seatB: 0x3f7ab8, walk: 0xe9e6de, wall: 0x6a7078, pitch: 0x6fb04f, pitch2: 0x7fbf5a, apron: 0x5f9a4a, line: 0xf6f6f2, mast: 0xb9bec4, lamp: 0xfff1c8, ground: 0xc9c2b4, dark: 0x4a4f58, flag: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a] };
-  landmark('stadion', { places: [], slot: 'skyline', far: true, title: 'Stadion' }, (b) => {
+  const STA = { glas: mix(PAL.glassDark, PAL.steel, 0.25), shell: 0xf2f1ec, shellDark: 0xc9cbce, rib: 0xdcdee2, roof: 0xe6e8ea, roofEdge: 0xb9bec4, under: 0x9aa0a8, seatA: 0xd2453a, seatB: 0x3f7ab8, walk: 0xe9e6de, wall: 0x6a7078, pitch: 0x6fb04f, pitch2: 0x7fbf5a, apron: 0x5f9a4a, line: 0xf6f6f2, mast: 0xb9bec4, lamp: 0xfff1c8, ground: 0xc9c2b4, dark: 0x4a4f58, flag: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a] };
+  /** Fußball als runde Tafel (Halbmesser 4,2 m) um die Höhe y, z vor der Wand. */
+  function fussball(b, y, z, near) {
+    const { F, G } = b;
+    const p = (r, a) => [r * Math.sin(a), y + r * Math.cos(a)];
+    F.extrude(circle(4.2, near ? 28 : 14).map(([x, v]) => [x, v + y]), z - 1.6, z, STA.line, { caps: 'fb' });
+    const flach = (pts) => G.extrude(pts.reverse(), z, z + 0.03, STA.dark, { caps: 'f', sides: false });
+    flach(Array.from({ length: 5 }, (_, i) => p(1.45, (i * TAU) / 5)));
+    for (let i = 0; i < 5; i++) {
+      const a = (i * TAU) / 5;
+      flach([p(2.75, a), p(3.35, a + 0.3), p(4.05, a + 0.24), p(4.05, a - 0.24), p(3.35, a - 0.3)]);
+      if (near) flach([p(1.4, a + 0.05), p(2.8, a + 0.025), p(2.8, a - 0.025), p(1.4, a - 0.05)]);
+    }
+  }
+  // Über den Eingängen steht, was in den Stadien vor der Kamera gesagt wurde (Quellen: plan/AUFSCHRIFTEN.md)
+  const TAFELN = [['1. Liga, SkylineTV!', '#2f5f9e', [0, 9.5, -8.72], 0], ['Adamkurve', '#2f7a3a', [-78.28, 9.5, -70], -Math.PI / 2]];
+  const stadiontafeln = (kit) => TAFELN.map(([text, grund, ort, dreh]) => {
+    const m = textPanel(kit.core, 'sign:stadion-' + text, 14, 2, 1024, (ctx, cw, ch) => {
+      ctx.fillStyle = grund;
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.fillStyle = '#fdfbf5';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      fitFont(ctx, text, Math.round(ch * 0.72), cw - 60);
+      ctx.fillText(text, cw / 2, ch * 0.54);
+    });
+    m.position.set(...ort);
+    m.rotation.y = dreh;
+    return m;
+  });
+  landmark('stadion', { places: [], slot: 'skyline', far: true, title: 'Stadion', extras: stadiontafeln }, (b) => {
     const { F, G, L } = b;
     const near = !b.lod;
     const C = STA;
@@ -310,17 +339,46 @@ export function registerAuslandSammel(T) {
         F.box(s * 48, 2.58, cz, 0.15, 0.15, 7.45, C.line);
       }
     }
-    // Rippen auf der Außenhaut (Ecken: Ringpunkte, Geraden: gleiche Abstände), Eingänge zur Straße, Fahnen
-    const rib = (p) => {
-      for (let j = 1; j < 3; j++) F.rod([p[j][0], ring[j][1], p[j][1]], [p[j + 1][0], ring[j + 1][1], p[j + 1][1]], 0.45, C.rib, { seg: 4 });
-    };
-    const st = near ? 1 : 2;
-    for (let i = 0; i < top.length; i += st) rib(ring.map(([pts]) => pts[i]));
-    const half = ring.map(([pts]) => [Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1] - cz))]);
-    for (let j = 1; j < 10; j += st) for (const s of [-1, 1]) rib(half.map(([, hz]) => [-39 + 7.8 * j, cz + s * hz]));
-    for (let j = 1; j < 6; j += st) for (const s of [-1, 1]) rib(half.map(([hx]) => [s * hx, cz - 22 + (44 * j) / 6]));
-    b.at(0, 0, cz + 58, 0, () => {
-      for (const x of [-35.1, -19.5, -3.9, 3.9, 19.5, 35.1]) darkArch(b, x, 0.1, 3.6, 3.8, C.dark);
+    // Rippen auf der Außenhaut, gleich weit voneinander. Dazwischen unten Glas und Tore, darüber Fensterbänder und Fahnenbahnen in den
+    // Farben der Ränge, unter dem Dach der offene Umlauf. Bis zum 30.12.2026 war hier nur glatter Beton (#672)
+    const saeulen = top.flatMap((_, i) => {
+      const [p, q] = [0, 1].map((o) => ring.map(([pts]) => pts[(i + o) % pts.length]));
+      const l = Math.hypot(q[0][0] - p[0][0], q[0][1] - p[0][1]);
+      const n = l < 20 ? 1 : Math.round(l / (near ? 7.6 : 15));
+      return Array.from({ length: n }, (__, f) => p.map(([x, z], j) => [x + ((q[j][0] - x) * f) / n, z + ((q[j][1] - z) * f) / n]));
+    });
+    for (const p of saeulen) for (let j = 1; j < 3; j++) F.rod([p[j][0], ring[j][1], p[j][1]], [p[j + 1][0], ring[j + 1][1], p[j + 1][1]], 0.45, C.rib, { seg: 4 });
+    saeulen.forEach((p, i) => {
+      const q = saeulen[(i + 1) % saeulen.length];
+      const l = Math.hypot(q[0][0] - p[0][0], q[0][1] - p[0][1]);
+      const [nx, nz] = [(q[0][1] - p[0][1]) / l, (p[0][0] - q[0][0]) / l];
+      const punkt = (f, y) => {
+        const j = y < 4.4 ? 0 : y < 21 ? 1 : 2;
+        const u = (y - ring[j][1]) / (ring[j + 1][1] - ring[j][1]);
+        const [x, z] = [0, 1].map((o) => (p[j][o] + (p[j + 1][o] - p[j][o]) * u) * (1 - f) + (q[j][o] + (q[j + 1][o] - q[j][o]) * u) * f);
+        return [x + nx * 0.14, y, z + nz * 0.14];
+      };
+      const feld = (f0, f1, y0, y1, col, o) => G.quad(punkt(f1, y0), punkt(f0, y0), punkt(f0, y1), punkt(f1, y1), col, o);
+      const an = b.brennt(i, 0);
+      feld(0.08, 0.92, 0.5, 4.1, C.glas, { licht: an });
+      if (i % 3 === 1) feld(0.24, 0.76, 7, 18.4, C.flag[i % 4]);
+      else for (const y of near ? [7.2, 11.2, 15.2] : [7.2, 13]) feld(0.12, 0.88, y, y + (near ? 2.3 : 3.6), C.glas, { licht: b.brennt(i, y) });
+      feld(0.07, 0.93, 21.4, 23.9, C.dark);
+      if (near) for (const f of [0.35, 0.65]) feld(f - 0.012, f + 0.012, 0.5, 4.1, C.rib);
+    });
+    // Vordach rundum in der Vereinsfarbe, darunter die Kassen
+    loft(F, [[R(149, 115, 35.5), 4.55], [R(153.4, 119.4, 37.7), 4.7], [R(153.4, 119.4, 37.7), 5.3], [R(149, 115, 35.5), 5.5]], [C.under, C.seatA, C.seatA], { top: false, smooth: 0.9 });
+    // Haupteingang zur Straße und einer an der Stirn, darüber ein großer Fußball
+    for (const [x, z, a] of [[0, cz + 58, 0], [-75, cz, -Math.PI / 2]]) b.at(x, 0, z, a, () => {
+      F.box(0, 0.1, 1.2, 15.6, 7.4, 3.6, C.shell, { skip: 'b' });
+      F.box(0, 7.5, 1.4, 16.8, 0.6, 5, C.seatA, { bottom: true });
+      for (const u of [-5, 0, 5]) {
+        G.rect(u, 0.3, 3.03, 4, 4.6, C.glas, { licht: true });
+        if (near) for (const v of [-1, 0, 1]) G.rect(u + v, 0.3, 3.05, 0.12, 4.6, C.rib);
+        G.rect(u, 5.4, 3.03, 4, 1.3, C.seatB);
+      }
+      F.box(0, 8.1, 2.9, 14.6, 2.8, 0.7, C.seatB, { bottom: true });
+      fussball(b, 15.6, 1.3, near);
     });
     if (near) {
       for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {

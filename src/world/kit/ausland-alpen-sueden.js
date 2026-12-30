@@ -524,6 +524,17 @@ export function registerAlpenSueden(T) {
     });
     F.rod([x - 1.4, 3.5, z], [x + 2.2, 6.15, z], 0.05, C.pole, { seg: 4 });
   }
+  /** Bunte Häuser für eine Zeile, bis sie so breit ist wie gewünscht: [Liste, Breite]. */
+  const zeile = (k, breit, mehr = 0) => {
+    const list = [];
+    let w = 0;
+    for (let i = 0; w < breit; i++) {
+      const hw = 6 + ((i * 7 + k * 3) % 4);
+      list.push([hw, 9 + mehr + ((i * 5 + k * 2) % 4) * 1.3, LIS_COLS[(i + k * 3) % LIS_COLS.length], (i + k) % 3 === 0 ? 'z' : 'x']);
+      w += hw;
+    }
+    return [list, w];
+  };
   landmark('tramHuegel', { places: ['Lissabon'], slot: 'skyline', title: 'Gelbe Tram am Hang' }, (b) => {
     const { F } = b;
     const near = !b.lod;
@@ -541,25 +552,25 @@ export function registerAlpenSueden(T) {
     for (let k = 0; k < 4; k++) {
       const y = k * 6.5;
       const z = -12 - k * 11;
-      // Terrasse: Stützmauer (hell), oben ein Pflasterweg vor der Zeile
+      // Terrasse: Stützmauer (hell), oben ein Pflasterweg vor der Zeile. Links beginnt sie erst hinter den Häusern der Treppengasse
+      const links = k > 2 ? -41 : -49;
       if (k > 0) {
-        F.box(0, 0, z - 4.5, 100, y, 13, C.wall, { skip: 'tb' });
-        F.quad([-50, y, z + 2], [50, y, z + 2], [50, y, z - 11], [-50, y, z - 11], C.cobble);
+        F.box((links + 50) / 2, 0, z - 4.5, 50 - links, y, 13, C.wall, { skip: 'tb' });
+        F.quad([links, y, z + 2], [50, y, z + 2], [50, y, z - 11], [links, y, z - 11], C.cobble);
       }
-      const list = [];
-      let w = 0;
-      for (let i = 0; w < 92; i++) {
-        const hw = 6 + ((i * 7 + k * 3) % 4);
-        list.push([hw, 9 + ((i * 5 + k * 2) % 4) * 1.3, LIS_COLS[(i + k * 3) % LIS_COLS.length], (i + k) % 3 === 0 ? 'z' : 'x']);
-        w += hw;
-      }
-      houseRow(b, -w / 2, z, list, { y, d: 9, fh: 3.0 });
+      const [list, w] = zeile(k, k ? 47 - links - 8 : 92);
+      houseRow(b, k ? 47 - w : -w / 2, z, list, { y, d: 9, fh: 3.0 });
     }
+    // Das linke Ende sieht man von der Straße aus zuerst: Dort steigt eine Häuserzeile den Hang hinauf, darüber auf halber Höhe die zweite
+    F.box(-45, 0, -66.5, 8, 13, 43, C.wall, { skip: 'tbr' });
+    F.quad([-49, 13, -45], [-41, 13, -45], [-41, 13, -88], [-49, 13, -88], C.cobble);
+    b.at(-50, 0, 0, -Math.PI / 2, () => houseRow(b, -88, 0, zeile(5, 60)[0], { d: 8, fh: 3.0 }));
+    b.at(-42, 0, 0, -Math.PI / 2, () => houseRow(b, -88, 0, zeile(6, 38, 1.6)[0], { y: 13, d: 8, fh: 3.0 }));
     // oben: helle Kirche mit zwei Glockentürmen, Hang mit Bäumen
     const cy = 26;
     const cz = -56;
-    F.box(0, 0, cz - 15, 100, cy, 34, C.wall, { skip: 'tb' });
-    F.quad([-50, cy, cz + 2], [50, cy, cz + 2], [50, cy, cz - 32], [-50, cy, cz - 32], C.green);
+    F.box(4.5, 0, cz - 15, 91, cy, 34, C.wall, { skip: 'tb' });
+    F.quad([-41, cy, cz + 2], [50, cy, cz + 2], [50, cy, cz - 32], [-41, cy, cz - 32], C.green);
     F.box(10, cy, cz - 9, 18, 13, 18, C.church, { g: [0.88, 1.04], skip: 'tb' });
     b.at(10, 0, cz - 9, 0, () => F.extrude([[-9, cy + 13], [9, cy + 13], [0, cy + 17.5]], -9, 9, C.church));
     b.gable(10, cy + 13, cz - 9, 18, 18, 4.5, C.roof, { axis: 'z', oe: 0.4, og: 0.4, ridge: near });
@@ -569,7 +580,7 @@ export function registerAlpenSueden(T) {
       b.at(10 + s * 11.5, 0, cz, 0, () => darkArch(b, 0, cy + 15, 1.6, 3.0));
     }
     b.at(10, 0, cz, 0, () => darkArch(b, 0, cy, 2.6, 4.4));
-    if (near) for (const [x, z] of [[-34, -60], [-20, -66], [-44, -70], [36, -64], [44, -72], [-8, -76]]) ballTree(b, x, cy, z, 2.4, 6.8, PAL.crown[(x > 0) | 0]);
+    if (near) for (const [x, z] of [[-28, -60], [-20, -66], [-26, -74], [36, -64], [44, -72], [-8, -76]]) ballTree(b, x, cy, z, 2.4, 6.8, PAL.crown[(x > 0) | 0]);
     return { w: 100, d: 90, h: 52 };
   });
 
