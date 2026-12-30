@@ -1868,7 +1868,7 @@ export class Traffic {
       // Wechsel dauert, sonst führen sie ineinander)
       // (im Stand und im Kriechen genügen wenige Meter, FAHRER.luecke.stand: Sonst wartete im Stau einer vor der
       // Sperrung auf acht Meter Lücke, die ihm der Wartende neben ihm nicht mehr aufmachen kann)
-      if (vor && (U.gVor < Math.max(Math.min(8, L.stand + v * 0.5), v * 0.3) || beschleunigung(f, v, c.vZiel, U.gVor, vor.speed, vor.acc || 0, FAHRER.knapp * f.T) < -FAHRER.sicher)) return false;
+      if (vor && (U.gVor < Math.max(Math.min(8, L.stand + v * 0.5), v * 0.3) || beschleunigung(f, v, c.vZiel, U.gVor, vor.speed, vor.acc || 0, FAHRER.knapp * f.T * this.Tn) < -FAHRER.sicher)) return false;
       if (!h) return true;
       if (h.isPlayer) return vorSpielerFrei(U.gHinter, h.speed - v, h.speed, 'schlampig');
       return U.gHinter >= Math.min(8, L.stand + h.speed * 0.5) + this.schlampigHinter(c, h);
@@ -1878,14 +1878,14 @@ export class Traffic {
     if (vor) {
       if (U.gVor < Math.max(Math.min(L.min, L.stand + v * 0.5), L.vor * f.T * v) * k) return false;
       const T = clamp((U.gVor - f.s0) / Math.max(v, 5), FAHRER.knapp * f.T, f.T);
-      if (beschleunigung(f, v, c.vZiel, U.gVor, vor.speed, vor.acc || 0, T) < hart) return false;
+      if (beschleunigung(f, v, c.vZiel, U.gVor, vor.speed, vor.acc || 0, T * this.Tn) < hart) return false;
     }
     if (!h) return true;
     if (h.isPlayer) return vorSpielerFrei(U.gHinter, h.speed - v, h.speed, weise === 'normal' ? 'normal' : 'eng');
     const fh = h.f;
     if (U.gHinter < Math.max(Math.min(L.min, L.stand + h.speed * 0.5), L.hinter * fh.T * h.speed) * k) return false;
     const T = clamp((U.gHinter - fh.s0) / Math.max(h.speed, 5), FAHRER.knapp * fh.T, fh.T);
-    return beschleunigung(fh, h.speed, h.vZiel, U.gHinter, v, c.acc, T) >= hart;
+    return beschleunigung(fh, h.speed, h.vZiel, U.gHinter, v, c.acc, T * this.Tn) >= hart;
   }
 
   /**

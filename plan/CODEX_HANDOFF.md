@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Schulterblick im Regen · Lauf 64
+
+[Freigabe und offene Einzelfälle #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8221062563) · [Vergleich der Regenfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8220755766)
+
+- Die drei Prognosen in `passt` rechneten bei Nässe mit dem Abstand für trockene Fahrbahn. Mit dem Regenfaktor aus der Längsregelung lehnt der Fahrer den Spurwechsel auch dann ab, wenn der neue Hintermann sonst zu stark bremsen müsste.
+- Drei neue Gegenproben waren vor der Änderung rot. Build, Lint, fünf Prüfstände und `verkehrski` mit allen drei Verschiebungen grün. In je 320 Spielminuten sank die Zahl der Spurwechsel pro 100 Auto-km von 83,25 auf 82,48. Die Zahl der verschiedenen Fahrzeuge mit Notbremsung blieb bei 16.
+- Versatz des Lkw nach Spielerkontakt bei Keim 3 und starkes Bremsen des Transporters bei Keim 10 bleiben laut Absprache offen.
+
 ## Anfangstempo im Regen · Lauf 64
 
 [Freigabe #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8220045873)

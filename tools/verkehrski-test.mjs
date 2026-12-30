@@ -1514,6 +1514,50 @@ function teil4() {
     ok(g.lupft > -0.05, `Rücksicht auf den Blinkenden, Gegenprobe (sieht den Blinker nicht): nahm trotzdem Gas weg (${f1(g.lupft, 2)} m/s²)`);
   }
 
+  // Spurwechsel im Regen (#541). Das Wunschtempo so wählen, dass die beiden Wagen auch
+  // bei Nässe mit demselben Tempo ankommen. Früher rechnete nur der Fahrer selbst mit
+  // dem Regenabstand, die Freigabe und der Schulterblick rechneten durchweg trocken.
+  for (const rain of [0, 1]) {
+    const env = { difficulty: 0, leftOpen: true, rain };
+    const optionen = (kmh) => ({ bleibt: true, wunsch: kmh / (1 - FAHRER.nass.tempo * rain) });
+    // 71,5 m frei, 105 gegen 50 km/h. Hinter dem anderen Wagen müsste der Schnellere
+    // trocken mit 3,965 m/s² bremsen, bei Regen mit 4,178. Die Grenze ist FAHRER.sicher.
+    for (const hinten of [false, true]) {
+      const B = buehne({ env });
+      const schnell = B.auto(0, hinten ? 2 : 3, 105, optionen(105));
+      const langsam = B.auto(85, hinten ? 3 : 2, 50, optionen(50));
+      B.spiele(DT);
+      langsam.s = schnell.s + 71.5 + (schnell.len + langsam.len) / 2;
+      const wechsler = hinten ? langsam : schnell;
+      const passt = B.tr.passt(B.tr.hin, wechsler, 2, 'normal');
+      // Was würde der Fahrer bei genau dieser Lücke auf der Zielspur tun?
+      wechsler.lane = 2;
+      wechsler.x = LANE(2);
+      const a = B.tr.laengs(B.tr.hin, schnell, DT);
+      const wert = `71,5 m frei nach ${hinten ? 'hinten' : 'vorn'}, Regen ${rain}, Wechsel ${passt}, Bremsung ${f1(-a, 3)} m/s²`;
+      zeige(wert);
+      ok(schnell.vor === langsam && passt === !rain && passt === (a >= -FAHRER.sicher), wert);
+    }
+    // Nur das Blinken vorgeben, die Freigabe nach 1,2 s entscheidet der Schulterblick.
+    // 62,25 m von Mitte zu Mitte lassen dann 41,556 m frei. Im Regen wären 5,349 m/s²
+    // nötig statt der erlaubten 5,333. Mit 25 cm mehr oder trocken darf er hinüber.
+    for (const abstand of [62.25, 62.5]) {
+      const B = buehne({ env });
+      const schnell = B.auto(-abstand, 2, 140, optionen(140));
+      const langsam = B.auto(0, 3, 90, optionen(90));
+      B.wechsle(langsam, 2, { blinken: 1.2, dauer: 3 });
+      let quer = 0;
+      let bremsung = 0;
+      B.spiele(5, () => {
+        quer = Math.max(quer, Math.abs(langsam.x - LANE(3)));
+        bremsung = Math.max(bremsung, -schnell.acc);
+      });
+      const wert = `Schulterblick bei ${abstand} m, Regen ${rain}, ${f1(quer, 2)} m zur Seite, Bremsung ${f1(bremsung, 3)} m/s²`;
+      zeige(wert);
+      ok(rain && abstand === 62.25 ? quer < 0.1 && bremsung < FAHRER.sicher : langsam.lane === 2, wert);
+    }
+  }
+
   // Schulterblick: Einer blinkt 1,5 s nach links, während dort ein Schneller (170 gegen 90) von hinten kommt. Vor dem
   // Hinüberziehen schaut er noch einmal – und bleibt. Gegenprobe: ohne den Blick zieht er an (anderthalb Meter weit,
   // dann sieht er ihn neben sich und zieht zurück), und der Schnelle muss stärker bremsen, als ein Wechsel einem
