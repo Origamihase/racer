@@ -115,6 +115,8 @@ export const isWinter = (t) => jahreszeit(t) === 'winter';
 
 /** Außentemperatur (°C) im Sommerhalbjahr und an sonnigen Tagen der übrigen Monate: wie das Cockpit sie bisher zeigte. */
 export const SOMMER_TEMP = 17;
+/** Ab so viel Grad ist es warm: Die Läden verkaufen Eis (gags.js angebotAmOrt), im Chat gilt das Stichwort warm. */
+export const WARM_AB = 15;
 
 /**
  * Referenz für den Stream im Rhein-Main-Tiefland (DWD Frankfurt/Main). Auf der Straße und an jedem Brunnen gilt

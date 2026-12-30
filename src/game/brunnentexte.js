@@ -1651,7 +1651,7 @@ export const ZIER = {
   },
   laternen: {
     mega: ['Schöner Brunnen. Schöne Laternen!', 'Zwei Laternen! Schönes Licht!'],
-    chat: ['Schöner Brunnen, schöne Laternen ✨', 'Die Laternen 😍', 'Abends bestimmt wunderschön 🏮'],
+    chat: ['Schöner Brunnen, schöne Laternen ✨', 'Die Laternen 😍', 'Abends besonders schön 🏮'],
     omi: ['Zwei Laternen stehen am Brunnen. Schöner Brunnen, schönes Licht.', 'Hinter dem Brunnen zwei Laternen. Für BrunnenTV bei Nacht ist gesorgt.'],
   },
   poller: {

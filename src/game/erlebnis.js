@@ -15,7 +15,7 @@
 // Eine Entscheidung (wahlen): kopf, wo – die beiden Zeilen im Kopf der Tafel, frage, regel – die Zeile unter der Auswahl, tippe – die
 // Anleitung am Touchscreen, nimmt – das Tätigkeitswort zur Taste, ergebnis – was danach dort steht ({t}: der Preis, {w}: der Name),
 // sonst – was ohne Wahl geschieht · dinge – [{ was, euro (fehlt: kein Preis), danach (Schritte), chat }], ohne – dasselbe, wenn er
-// nichts nimmt · karte – { rechnung, bezahlt, ohne }: Danach bezahlt er mit Karte, rechnung und euro zusammen · art – 'rechnung': Die Tafel
+// nichts nimmt, ohneMarkt – statt ohne, solange Weihnachtsmarktzeit ist · karte – { rechnung, bezahlt, ohne }: Danach bezahlt er mit Karte, rechnung und euro zusammen · art – 'rechnung': Die Tafel
 // sieht aus wie ein Kassenzettel.
 //
 // Gäste (gaeste): Wo echte Fans mitspielen (Speyer), kommen bei jedem Besuch andere. Der Spielstand merkt sich, wer in dieser Runde schon da
@@ -23,6 +23,7 @@
 //
 // Bild, Figuren und Bewegungen macht scenes/erlebnis.js. Es liest run: akt, schritt (aus den Daten), seit (wann er begann).
 import { ERLEBNISSE } from '../data-erlebnisse.js';
+import { marktzeit } from '../data-weihnachtsmarkt.js';
 import { FRIST } from './frist.js';
 import { fillTemplate } from '../data.js';
 import { fmtEuro } from '../util.js';
@@ -43,7 +44,9 @@ const vorbei = (dauer, soll) => dauer + 1e-9 >= soll;
 /** Was die Schritte s zusammen kosten. */
 const summe = (s) => s.reduce((n, { zahlt }) => n + Math.max(0, zahlt?.euro ?? 0), 0);
 /** Alles, was in dieser Entscheidung am Ende herauskommen kann. */
-export const enden = (wahl) => [...wahl.dinge, wahl.ohne];
+export const enden = (wahl) => [...wahl.dinge, wahl.ohne, ...(wahl.ohneMarkt ? [wahl.ohneMarkt] : [])];
+/** Was geschieht, wenn der Spieler nichts aussucht. Zur Weihnachtsmarktzeit gilt ohneMarkt, wo es das gibt. */
+export const ohneWahl = (wahl, g) => (wahl.ohneMarkt && marktzeit(g.streamT, g.jahreszeit) ? wahl.ohneMarkt : wahl.ohne);
 const wahlKostet = (w) => Math.max(...enden(w).map((d) => (w.karte ? w.karte.rechnung + (d.euro ?? 0) : 0) + summe(d.danach)));
 
 /** Was ein Besuch von E (ERLEBNISSE) höchstens kostet: So viel muss die Kasse hergeben. */
@@ -208,7 +211,7 @@ export class Erlebnis {
       } else if (R.wahl.fest || this.rest() === 0) {
         // (was nur markiert ist, zählt nicht)
         if (!R.wahl.fest) R.wahl.zeiger = null;
-        R.gibt = R.wahl.auswahl[R.wahl.zeiger] ?? R.frage.ohne;
+        R.gibt = R.wahl.auswahl[R.wahl.zeiger] ?? ohneWahl(R.frage, g);
         R.seit = g.t;
       }
     } else if (R.phase === 'zahlt') {
