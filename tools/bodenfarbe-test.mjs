@@ -182,13 +182,18 @@ console.log('3. Fahrt');
 
 // Echte Fahrten samt Abfahrten: Beim Abbiegen liegt voraus auf einmal eine andere Straße, und hinten fällt gefahrene weg. Bis zum
 // 29.12.2026 sprang die Farbe dann in einem Bild um bis zu 0,11 (Abfahrten auf dem Weg nach München), hier in 2 m höchstens 0,006.
+// Gemessen wird der Rasen so, wie der Shader ihn färbt: Steht uWiese.w auf 0, färbt er nichts um (im Juli sprang das bei fast
+// gleichem Ton um 0,02). Und wer mitten im Übergang 100 m weiter gesetzt wird, sieht gleich die Farbe dort.
 {
   const { naturUniforms } = await import('../src/curve.js');
   let sprung = [0];
   let wechsel = 0;
   let abfahrten = 0;
   let ueber = 0;
-  for (const [von, nach, monat, tag] of [['Erlensee', 'München', 3, 28], ['Erlensee', 'München', 0, 20], ['Stuer', 'Hamburg', 3, 28], ['Grindelwald', 'Erlensee', 0, 20]]) {
+  let gesetzt = [0, 0]; // so oft gesetzt, größter Unterschied zur frischen Farbe
+  const rasen = () => { const w = naturUniforms.uWiese.value; return w.w ? w.toArray().slice(0, 3) : [1, 1, 1]; };
+  const alles = (B) => [...B.jetzt().farbe, B.gruen, B.laub, B.frisch, ...rasen()];
+  for (const [von, nach, monat, tag] of [['Erlensee', 'München', 3, 28], ['Erlensee', 'München', 0, 20], ['Stuer', 'Hamburg', 3, 28], ['Grindelwald', 'Erlensee', 0, 20], ['Erlensee', 'München', 6, 15]]) {
     const [a, b] = [von, nach].map((k) => places.find((p) => p.key === k));
     const trip = new Trip({ start: a.node, place: a.i, rng: mulberry32(44) });
     trip.setTarget(b.i);
@@ -209,13 +214,20 @@ console.log('3. Fahrt');
       if (trip.cur !== cur) abfahrten++;
       if (trip.version !== version) wechsel++;
       B.update(trip, s);
-      const jetzt = [...B.jetzt().farbe, B.gruen, B.laub, B.frisch, ...naturUniforms.uWiese.value.toArray().slice(0, 3)];
+      const jetzt = alles(B);
       const d = vor ? Math.max(...jetzt.map((v, i) => Math.abs(v - vor[i]))) : 0;
       if (d > sprung[0]) sprung = [d, `${von} → ${nach} bei ${Math.round(s)} m`];
       if ([B.gruen, B.laub, B.frisch].some((v) => !(v > -1e-9 && v < 1 + 1e-9))) ueber++;
       vor = jetzt;
+      if (n % 25 === 0 && s - B.ab < 300) for (const weit of [-102, 102]) {
+        const hier = Object.assign(new Bodenfarbe(new THREE.Matrix3()), B, { ziel: new THREE.Matrix3(), stellen: new Map(B.stellen), summe: B.summe.slice(), alt: B.alt.slice() });
+        const neu = Object.assign(new Bodenfarbe(new THREE.Matrix3()), { kalender: B.kalender });
+        const [u, v] = [hier, neu].map((q) => (q.update(trip, s + weit), alles(q)));
+        gesetzt = [gesetzt[0] + 1, Math.max(gesetzt[1], ...u.map((w, i) => Math.abs(w - v[i])))];
+      }
     }
   }
+  ok(gesetzt[0] > 40 && gesetzt[1] < 1e-9, `${gesetzt[0]}-mal mitten im Übergang 102 m weiter oder zurück gesetzt: Es gilt gleich die Farbe dort (höchstens ${gesetzt[1].toFixed(4)} daneben)`);
   ok(abfahrten >= 6 && wechsel > 100 && sprung[0] < 0.006 && !ueber, `auf ${abfahrten} Abfahrten und bei ${wechsel} Änderungen des Wegs springt keine Farbe (höchstens ${sprung[0].toFixed(4)} auf 2 m, ${sprung[1]})`);
 }
 

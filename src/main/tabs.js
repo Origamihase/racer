@@ -110,7 +110,7 @@ export class Tabs {
   /**
    * save: der Spielstand dieser Seite (wird bei Änderungen anderer Tabs an Ort und Stelle ersetzt). hooks: open() – läuft
    * hier ein Stream, der noch nicht abgerechnet ist; interim() – sein Zwischenstand (Game.interim); settings() – die
-   * Einstellungen dieses Tabs (bleiben beim Neulesen); endHere() – den Stream hier beenden und abrechnen, weil ein
+   * Einstellungen dieses Tabs (bleiben beim Neulesen; null: noch keine, dann gelten die gelesenen); endHere() – den Stream hier beenden und abrechnen, weil ein
    * anderer Tab einen neueren gestartet hat; booked() – ein fremder Stream ist gebucht (Titel neu zeichnen).
    */
   constructor(save, { hooks, locks = browserLocks(), now = () => Date.now(), id = Math.random().toString(36).slice(2, 12), wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
@@ -131,7 +131,15 @@ export class Tabs {
     // der Text im Speicher, den dieser Tab zuletzt gelesen oder geschrieben hat (stale), und der Stand darin
     this.text = savedText();
     this.stand = this.text ? parseSave(this.text) : null;
-    if (annehmen(this.stand, this.text)) save.era = this.stand.era;
+    annehmen(this.stand, this.text);
+    // main.js las den Spielstand einen Augenblick vorher (save.js loadSave). Schrieb dazwischen ein anderer Tab, oder
+    // scheiterte nur jenes erste Lesen, stand hier der neue Text und in save der alte Stand: Der erste Schreibvorgang
+    // hielt den neuen für bekannt und überschrieb ihn, samt Guthaben und offenem Zwischenstand. Es gilt der hier gelesene
+    // (von Codex gefunden, 29.12.2026, https://github.com/Origamihase/racer/issues/540).
+    if (this.stand) {
+      for (const k of Object.keys(save)) delete save[k];
+      Object.assign(save, kopie(this.stand));
+    }
     // die Änderungen dieses Tabs am Spielstand (save.js saveDelta, dazu k: ihre Nummer, n: der Schreibvorgang, mit dem
     // sie in den Speicher kam – undefined: noch nicht), so viele bisher (k), und der Inhalt, auf den die nächste kommt
     this.log = [];
@@ -384,8 +392,9 @@ export class Tabs {
       if (d.n !== undefined) this.owe = true;
     }
     this.forget(st.n);
-    // (die Einstellungen bleiben die dieses Tabs: Sie gelten hier, und main.js settings zeigt auf sie)
-    acc.settings = this.h.settings();
+    // (die Einstellungen bleiben die dieses Tabs: Sie gelten hier, und main.js settings zeigt auf sie; beim Laden gelten
+    // noch keine, dann die gelesenen)
+    acc.settings = this.h.settings() || acc.settings;
     this.mine = kopie(acc);
     // (ebenso, wenn dort ein älterer Zwischenstand dieses Tabs steht, keiner mehr oder der eines anderen Tabs: Den
     // letzten dieses Tabs bucht sonst niemand, endet die Seite jetzt)
