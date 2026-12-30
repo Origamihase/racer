@@ -88,7 +88,7 @@ export function blattLassen(lang) {
  * Passt der Eintrag f (data-aufschriften.js) in ein Land mit der Sprache lang? Alle Länder mit Linksverkehr (map/linksverkehr.js)
  * sind englisch beschildert: Dort fährt niemand mit „Keeping right is a matter of honour“ (tools/aufschriften-test.mjs).
  */
-const passtInsLand = (f, lang) => !(f.nurDeutsch && lang !== 'de') && !(f.nurRechts && lang === 'en');
+export const passtInsLand = (f, lang) => !(f.nurDeutsch && lang !== 'de') && !(f.nurRechts && lang === 'en');
 
 // ---------------------------------------------------------------------------
 // Gemeinsame Materialien
