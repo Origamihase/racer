@@ -128,6 +128,10 @@ export const BAUWERK_CHAT = {
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
   ],
+  Cochem: [
+    'BrunnenTV in Cochem: „Was gibt\'s Schöneres?“ Vielleicht noch so ein Giebel voller Glocken 🔔😍', // keq5lcStScw 0:00
+    '„So schön am Brunnen“, Cochem 2020. Und dahinter fünf Häuser, da staunt der Nasenbär 🏘️👀', // keq5lcStScw 0:05
+  ],
   Gera: [
     '2022 in Gera: „Der Führerschein ist leider hiermit weg.“ Vom Turm da sieht man jeden Fehler 👀🏰', // twc-FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj 0:00, Führerscheinprüfung in Gera
     'Führerschein weg? „Was sagt denn die Bundesrepublik dazu?“ Da ist das Rathaus, frag mal 🏛️😅', // twc-FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj 0:13

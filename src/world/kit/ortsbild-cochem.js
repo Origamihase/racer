@@ -94,6 +94,7 @@ function eckhaus(b) {
     F.frust(0, 5.95, 0.12, 0.32, 0.26, 0.44, 0.28, 0.42, haut);
     F.ball(0, 6.5, 0.2, 0.15, haut, { ws: lod ? 5 : 8, hs: lod ? 4 : 6 });
     F.ball(0, 6.56, 0.12, 0.19, braun, { ws: lod ? 5 : 8, hs: lod ? 4 : 6 });
+    if (!lod) F.ball(0, 6.4, 0.29, 0.1, braun, { ws: 6, hs: 5 }); // der Bart
     F.rod([0.2, 6.26, 0.16], [0.62, 6.55, -0.32], 0.06, haut, { seg: 5, caps: true });
   });
   // die Traufe läuft auch unter den Giebeln durch
@@ -242,7 +243,7 @@ function glockenhaus(b) {
       F.box(x, y + d * 0.84, -0.12, 0.06, oben - y - d * 0.84 + 0.04, 0.06, bronze, { skip: 'tb' });
     };
     for (const x of [-3.72, -2.62, -1.52, -0.52, 0.52, 1.52, 2.62, 3.72]) glocke(x, traufe + 0.2, Math.abs(x) > 3 ? 0.36 : 0.52, q1);
-    for (const x of [-2.72, 2.72]) glocke(x, q1 + 0.42, 0.4, q2);
+    for (const x of [-2.36, 2.36]) glocke(x, q1 + 0.42, 0.3, q2);
     for (const x of [-1.5, -0.5, 0.5, 1.5]) glocke(x, q2 + 0.46, 0.36, q3);
     for (const x of lod ? [0] : [-0.95, -0.28, 0.28, 0.95]) glocke(x, q3 + 0.3, 0.32, q4);
     if (!lod) for (const x of [-0.26, 0.26]) glocke(x, q4 + 0.28, 0.24, q4 + 0.62);
@@ -285,6 +286,18 @@ function schmalhaus(b) {
   if (!lod) for (const [x, y] of [[0, 1.55], [0, 0.72], [-2.35, 1.84], [2.35, 1.84], [-2.35, 0.86], [2.35, 0.86], [-0.7, 2.52], [0.7, 2.52], [-1.85, 2.62], [1.85, 2.62]]) for (const s of [-1, 1]) {
     flach(b, [[0, -0.18], [s * 0.18, -0.06], [s * 0.26, 0.16], [s * 0.1, 0.08]], x, Y[0] + y, 0.02, ranke);
   }
+  // … und die Stiele mit ihren eingerollten Trieben dahinter
+  if (!lod) b.at(0, Y[0], -0.022, 0, () => {
+    for (const [x, oben] of [[0, 2.05], [-2.35, 2.4], [2.35, 2.4]]) {
+      F.rect(x, 0.2, 0.034, 0.05, oben - 0.2, ranke);
+      for (let i = 0; i < 6; i++) for (const s of x ? [-1, 1] : [i % 2 ? -1 : 1]) {
+        const y = 0.3 + (i * (oben - 0.35)) / 6;
+        const aus = x ? 0.32 : 0.46;
+        krumm(b, [x, y], [x + s * aus, y + 0.24], -s * 0.09, ranke, 0.045);
+        flach(b, circle(0.05, 6), x + s * aus, y + 0.2, 0.034, ranke);
+      }
+    }
+  });
   F.rect(0, Y[1] - 0.02, 0, 2 * r, traufe - Y[1] - 0.2, creme);
   // drei Stockwerke Fachwerk
   for (const [i, y0] of Y.slice(1).entries()) {
@@ -455,7 +468,7 @@ function rechtshaus(b) {
   hinten(b, [[-r, 0], [r, 0], [r, traufe], [0, first - 0.04], [-r, traufe]], hellgelb);
 }
 
-export const marktCochem = bauwerk(44.6, 13.4, 21, b => b.xf([0, 0, 0], [0, 0, 0], S, () => {
+export const marktCochem = bauwerk(45.6, 13.4, 21, b => b.xf([0, 0, 0], [0, 0, 0], S, () => {
   b.at(ECKE.mitte, 0, 0, 0, () => eckhaus(b));
   b.at(GLOCKEN.mitte, 0, 0, 0, () => glockenhaus(b));
   b.at(SCHMAL.mitte, 0, 0, 0, () => schmalhaus(b));

@@ -212,7 +212,7 @@ export const LANDMARK_DIMS = {
   "platz-Chemnitz": {"w":32,"d":11,"h":26},
   "platz-Clausthal-Zellerfeld": {"w":29,"d":11,"h":25},
   "platz-Coburg": {"w":27,"d":11,"h":22},
-  "platz-Cochem": {"w":44.6,"d":13.4,"h":21},
+  "platz-Cochem": {"w":45.6,"d":13.4,"h":21},
   "platz-Comunità montana della Valtellina di Sondrio": {"w":25,"d":11,"h":24},
   "platz-Corte Belluno": {"w":25,"d":11,"h":34},
   "platz-Cuxhaven": {"w":28,"d":15,"h":28},
