@@ -3,6 +3,7 @@
 // Quellen, Fotos und was vereinfacht ist, stehen Teil für Teil in plan/ORTE.md.
 // Gerechnet wird in echten Metern. +z zeigt zum Platz, die Wände der Flügel stehen bei z = 0, der Säulengang davor.
 import { FASSADE, HOLZ, LACK, DECKE, PAL as P, STEIN } from './palette.js';
+import { DACH } from '../../curve.js';
 import { mix } from './citycore.js';
 import { bauwerk } from './ortsbild-bau.js';
 import { schrift } from './ortsbild-bauwerke.js';
@@ -336,18 +337,19 @@ function dach(b) {
   const { F } = b;
   const { schiefer, kante } = FARBE;
   const ring = (x, z0, z1, y) => [[[-x, z1], [x, z1], [x, z0], [-x, z0]], y];
+  // ebenso über der Mitte der Schmalseiten
+  const eck = (s, x0, x1, z, y) => [[[s * x0, -D], [s * x1, -D], [s * x1, z], [s * x0, z]], y];
   b.dach(() => {
     loft(F, [ring(H + 0.2, 0.2, -D, TRAUFE - 0.06), ring(H - 2, -2, -D, 23.7)], schiefer, { top: false });
-    loft(F, [ring(H - 1.84, -1.84, -D, 23.6), ring(H - 1.84, -1.84, -D, 23.9), ring(H - 7, -7, -D, 24.9)], kante, { bottom: true });
     // über der Mitte steigt es höher
     loft(F, [ring(R + 0.05, RZ + 0.12, -12.2, TRAUFE - 0.02), ring(R - 2, -1.9, -10.4, 25)], schiefer, { top: false });
+    for (const s of [-1, 1]) loft(F, [eck(s, 15, H + SV - 0.12, -SR - 0.1, TRAUFE - 0.03), eck(s, 15, H - 1.9, -SR - 1.5, 25)], schiefer, { top: false });
+  }, DACH);
+  // oben ein dunkler Rand aus Blech
+  b.dach(() => {
+    loft(F, [ring(H - 1.84, -1.84, -D, 23.6), ring(H - 1.84, -1.84, -D, 23.9), ring(H - 7, -7, -D, 24.9)], kante, { bottom: true });
     loft(F, [ring(R - 1.8, -1.7, -10.6, 24.9), ring(R - 1.8, -1.7, -10.6, 25.34)], kante, { bottom: true });
-    for (const s of [-1, 1]) {
-      // ebenso über der Mitte der Schmalseiten
-      const eck = (x0, x1, z, y) => [[[s * x0, -D], [s * x1, -D], [s * x1, z], [s * x0, z]], y];
-      loft(F, [eck(15, H + SV - 0.12, -SR - 0.1, TRAUFE - 0.03), eck(15, H - 1.9, -SR - 1.5, 25)], schiefer, { top: false });
-      loft(F, [eck(15, H - 1.7, -SR - 1.3, 24.9), eck(15, H - 1.7, -SR - 1.3, 25.34)], kante, { bottom: true });
-    }
+    for (const s of [-1, 1]) loft(F, [eck(s, 15, H - 1.7, -SR - 1.3, 24.9), eck(s, 15, H - 1.7, -SR - 1.3, 25.34)], kante, { bottom: true });
   });
   b.at(0, 0, RZ, 0, () => { for (const x of [-9, 7.6, 9.2]) auge(b, x, 0, 0.6, 70 + x); });
 }

@@ -51,8 +51,8 @@ export const GESCHICHTEN = {
   },
   'Bacharach': {
     mega: ['Grüße aus Neurath!', 'Hallo, Neurather Laufbrunnen!'],
-    chat: ['Die Nische mit dem breiten Bogen'],
-    omi: ['Das Rohr sitzt in einer Nische. Der Trog passt gerade noch unter den Bogen.'],
+    chat: ['Neun schwarze Öffnungen unten am Trog'],
+    omi: ['Das Rohr kommt aus dem Pfeiler. Der Trog trägt oben Holz und darunter lauter Blätter.'],
     fakt: 'Der Laufbrunnen in Bacharach-Neurath stammt aus der Rheinböllerhütte.',
   },
   'Bad Hindelang': {

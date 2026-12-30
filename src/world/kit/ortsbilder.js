@@ -64,6 +64,7 @@ import { domPaderborn } from './ortsbild-paderborn.js';
 import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { backesNeurath } from './ortsbild-bacharach.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
 import { kaiserbadTeplice } from './ortsbild-teplice.js';
 import { marktkircheNeuwied } from './ortsbild-neuwied.js';
@@ -139,7 +140,8 @@ export function ortsbilder() {
   platz('Arona', 'Hafen von Los Cristianos', hotel(13, 18, sand, weiss), palme(17), segel(15, hellblau));
   platz('Aschaffenburg', 'Schloss Johannisburg', quader(zwiebel(8, 32, rot, schiefer)), quader(palais(21, 17, ziegel)), quader(zwiebel(8, 32, rot, schiefer)));
   platz('Auerswalde', 'Dorfkirche im Erzgebirgsvorland', kirche(13, 9, weiss), spitz(5, 21, weiss), tanne(13));
-  platz('Bacharach', 'Altes Haus und Fachwerkgasse', fach(9, 11, weiss, rot), fach(12, 14), fach(7, 9, gelb));
+  platz('Bacharach', 'Backes und Weinpresse in Neurath', backesNeurath);
+  dahinter('Bacharach', 'Altes Haus und Fachwerkgasse', fach(9, 11, weiss, rot), fach(12, 14), fach(7, 9, gelb));
   platz('Bad Arolsen', 'Ehrenhof der Residenz', land(8, 11, gelb, schiefer), palais(17, 13), land(8, 11, gelb, schiefer));
   platz('Bad Godesberg', 'Bergfried der Godesburg', bruchstein(boegen(2, 14, 7, grau)), bruchstein(zinnen(9, 30, grau)), bruchstein(boegen(1, 8, 7, grau)));
   platz('Bad Hersfeld', 'Rathaus am Lullusbrunnen', rathausHersfeld);

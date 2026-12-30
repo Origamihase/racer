@@ -22,6 +22,10 @@ export const BAUWERK_CHAT = {
     'Zwölf Apostel über der Tür? In Kapstadt hieß es 2018: „Eigentlich gibt es 17 davon“ ⛰️😂', // UpscqyLN138 1:15:12, gemeint sind die Gipfel am Tafelberg
     'Fünf Fahnen am Rathaus! In Jordanien stand 2020 nur eine: „Das Ding ist 126 Meter groß“ 🚩', // OMe3tAuuczs 12:36
   ],
+  Bacharach: [
+    'Eine Weinpresse! Adam 2022: „Also wie viel säuft man als Winzer eigentlich so?“ 🍷😂', // KFcfbK3_UnU 17:05
+    'Gelber Kasten! MülleimerTV: „In diesem zum Beispiel werden frische Briefe eingeworfen“ 📮😂', // 2asxBlYvOmI 0:51
+  ],
   'Bad Hersfeld': [
     'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
     'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18
@@ -345,6 +349,10 @@ export const BAUWERK_CHAT = {
   Straßburg: [
     'Die Oper! Adam 2024 in Mexiko: „Jetzt habt ihr mir richtig Lust gemacht in die Oper zu gehen“ 🎭', // qiWidVrKN8c 1:55, zwei Opernsänger hatten gesungen
     'Ein Turm am Münster! Bamberg 2017: „Vier Türme da rum. Und die wollen versorgt sein“ ⛪😄', // CwcATwClfWg 52:50 bis 52:51, dort ging es um den Dom
+  ],
+  Teplice: [
+    'So edel! Augsburg 2017: „Ich komme jetzt aus Edlemhausen, versteht mich nicht falsch“ 👑😂', // hVvaesQ4uh0 1:03:22
+    'Kaiserbad! Adam 2017 in Klockenhagen: „Kurort, so wie irgendwie fast alles hier“ ♨️😂', // dlHhuuqDtjI 1:23:41
   ],
   Trier: [
     'Trier 2018, die Legende vom Platz: Händler stritten um jeden Meter, bis man Grenzen zog 📏', // K-63iuFbHcc 15:08
