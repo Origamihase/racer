@@ -29,11 +29,12 @@ const { SIEDLUNGSHAEUSER } = await import('../src/world/kit/siedlung-haus.js');
 const { UFERHAEUSER } = await import('../src/world/kit/uferhaus.js');
 
 // Stand vor B8 (main cd1350e, gezählt mit derselben Zählung): Mittel der Dreiecke je Haus, nah und fern (shop fern bis
-// 22.12.2026: 358; im Plattenbau bleibt die Achse mit dem Ladenzeichen ohne Loggia, Code-Audit 11 R61-D20)
+// 22.12.2026: 358; im Plattenbau bleibt die Achse mit dem Ladenzeichen ohne Loggia, Code-Audit 11 R61-D20; town fern bis
+// 30.12.2026: 378; das amerikanische Wohnhaus ist kein Brownstone mit Freitreppe mehr)
 const VORHER = {
   village: { nah: 1035, fern: 384 },
   shop: { nah: 1156, fern: 357 },
-  town: { nah: 1011, fern: 378 },
+  town: { nah: 1011, fern: 376 },
   city: { nah: 996, fern: 746 },
 };
 const TEILE = ['tint', 'fixed', 'gloss', 'water', 'light', 'roof'];
