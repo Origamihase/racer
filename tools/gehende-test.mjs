@@ -1,5 +1,9 @@
 // Prüft, wer im Ort wohin geht und wo jemand steht und sitzt (kit/layout.js planWalkers, kit/stadtleben.js lebenPlanen):
-// node tools/gehende-test.mjs
+// node tools/gehende-test.mjs            jeder dritte Ort, mit gehende2 und gehende3 zusammen alle
+// GEHENDE_TEIL=1/1 node tools/gehende-test.mjs   alle Orte am Stück
+//
+// (In drei Teilen seit dem 30.12.2026: Am Stück brauchte er 620 bis 720 s, und auf einem langsamen Rechner von GitHub brach ihn
+// die Grenze von 900 s ab. Ein Teil prüft jeden dritten Ort der Karte, gemischt nach der Reihenfolge der Liste.)
 //
 // 1. Die Gehenden des Plans. Michael 01.12.2026: „manche Passanten wirken während des Gehens eingefroren“ – Figuren in der
 //    Haltung 'walk' standen still mitten im Schritt. Seitdem gilt für jeden Ort der Karte:
@@ -16,6 +20,7 @@
 //    - es sind viel mehr Leute als vorher, und derselbe Ort hat immer dieselben (kein Wurf aus der Zufallsfolge des Spiels).
 // Dass niemand in Stufen, Kübeln und Auslagen der Häuser steht oder geht, prüft tools/vorbau-test.mjs, wie sie sich bewegen,
 // tools/leben-test.mjs.
+import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -29,6 +34,11 @@ const { townPlan } = await import('../src/world/xxl/towns.js');
 const { BUCHT_RAND } = await import('../src/world/xxl/marktbucht.js');
 const { amStueck } = await import('../src/util.js');
 
+// [Nummer, Zahl der Teile]: Dieser Lauf prüft jeden wievielten Ort?
+const [TEIL, TEILE] = (process.env.GEHENDE_TEIL ?? '1/3').split('/').map(Number);
+if (!(TEIL >= 1 && TEIL <= TEILE)) throw new Error(`GEHENDE_TEIL ${process.env.GEHENDE_TEIL} gibt es nicht`);
+// (der Startort und der zweite Plan hängen an der Nummer des Orts: Gezählt wird deshalb in Neunern)
+const dran = (i) => Math.floor(i / 9) % TEILE === TEIL - 1;
 let fails = 0;
 const ok = (cond, msg) => {
   if (!cond) {
@@ -36,6 +46,13 @@ const ok = (cond, msg) => {
     if (fails <= 40) console.log('FEHLER:', msg);
   }
 };
+// (zu jedem weiteren Teil gibt es eine Datei, die ihn startet: Sonst bliebe ein Teil der Orte ungeprüft)
+if (!process.env.GEHENDE_TEIL) {
+  for (let n = 2; n <= TEILE; n++) {
+    const text = readFileSync(new URL(`gehende${n}-test.mjs`, import.meta.url), 'utf8');
+    ok(text.includes(`process.env.GEHENDE_TEIL = '${n}/${TEILE}'`), `gehende${n}-test.mjs startet nicht Teil ${n} von ${TEILE}`);
+  }
+}
 const city = createCityKit(W);
 // (gasse: das Pflaster einer Querstraße, so hoch wie der Gehweg daneben)
 const ground = /^(pavement|plaza|lawn|gasse)/;
@@ -44,7 +61,8 @@ const MITTE = (STREET.curbL + STREET.curbR) / 2;
 // --- 1. Die Gehenden des Plans ---------------------------------------------------------------------------------------
 let walkers = 0;
 let towns = 0;
-for (const place of places) {
+for (const [nr, place] of places.entries()) {
+  if (!dran(nr)) continue;
   for (const size of [undefined, 'dorf', 'gross']) {
     const plan = city.planTown(place, size ? { size } : {});
     towns++;
@@ -197,6 +215,7 @@ function pruefe(wo, plan, { leute, platz }, nachts) {
   if (nachts) ok(!leute.some((w) => /kind/.test(w.art)), `${wo}: ein Kind ist nachts unterwegs`);
 }
 for (const [i, place] of places.entries()) {
+  if (!dran(i)) continue;
   for (const start of i % 3 ? [false] : [false, true]) {
     const sec = abschnitt(place, start);
     for (const zeit of ['', 'winter']) {
@@ -230,4 +249,4 @@ if (fails) {
   console.log(`${fails} Fehler`);
   process.exit(1);
 }
-console.log('Gehende: alles in Ordnung');
+console.log(`Gehende: alles in Ordnung (Teil ${TEIL} von ${TEILE})`);
