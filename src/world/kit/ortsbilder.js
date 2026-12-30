@@ -113,6 +113,8 @@ import { marktRiedlingen } from './ortsbild-riedlingen.js';
 import { langeAnna } from './ortsbild-helgoland.js';
 import { rathausSchweinfurt } from './ortsbild-schweinfurt.js';
 import { schlossSchwetzingen } from './ortsbild-schwetzingen.js';
+import { juergenHeide } from './ortsbild-heide.js';
+import { lutherturmLudwigshafen } from './ortsbild-ludwigshafen.js';
 import { schlossErlangen } from './ortsbild-erlangen.js';
 import { haupttorMdina } from './ortsbild-mdina.js';
 import { palastNarbonne } from './ortsbild-narbonne.js';
@@ -356,7 +358,8 @@ export function ortsbilder() {
   platz('Hammersbach', 'Hof in Marköbel', boegen(1, 7, 6, ziegel), fach(11, 10, weiss, schiefer), land(11, 7, sand, rot));
   platz('Haunetal', 'Fachwerk am Schloss Neukirchen', fach(12, 9, weiss, holz), turm('haube', 6, 19, stein, schiefer), tanne(11));
   platz('Haverslev', 'Weißer Kirchturm mit rotem Dach', giebel(8, 13, weiss, rot), kirche(12, 7, weiss, rot), linde(10));
-  platz('Heide', 'Wasserturm im Stadtpark', linde(14), speicher('wasser', 11, 28, stein), linde(10));
+  platz('Heide', 'St.-Jürgen-Kirche am Markt', juergenHeide);
+  dahinter('Heide', 'Wasserturm im Stadtpark', linde(14), speicher('wasser', 11, 28, stein), linde(10));
   platz('Heidelberg', 'Heiliggeistkirche am Herkulesbrunnen', hausAmMarkt, heiliggeist);
   platz('Helgoland', 'Lange Anna vor der Steilküste', langeAnna);
   platz('Hellesylt', 'Wasserfall zwischen den Fjordhäusern', giebel(8, 7, weiss, schiefer), wasserfall('kaskade', 24, 15), giebel(8, 7, rot, schiefer));
@@ -421,7 +424,8 @@ export function ortsbilder() {
   platz('Liverpool', 'Uhrtürme des Royal Liver Building', royalLiver);
   platz('London', 'National Gallery am Trafalgar Square', nationalGallery);
   platz('Ludwigsburg', 'Stadtkirche und Arkaden am Marktplatz', marktplatzLudwigsburg);
-  platz('Ludwigshafen', 'Rheinisches Chemiewerk', speicher('tank', 9, 15, stahl), schlot(34, grau), schlot(27, ziegel), werk(16, 11, stahl));
+  platz('Ludwigshafen', 'Turm der Lutherkirche', linde(11), lutherturmLudwigshafen);
+  dahinter('Ludwigshafen', 'Rheinisches Chemiewerk', speicher('tank', 9, 15, stahl), schlot(34, grau), schlot(27, ziegel), werk(16, 11, stahl));
   platz('Lutterberg', 'Fachwerk am Kaufunger Wald', tanne(14), tanne(11), fach(12, 9, weiss, holz));
   platz('Luxemburg', 'Häuserzeile am Roude Pëtz mit dem goldenen Pelikan', roudePetzLuxemburg);
   dahinter('Luxemburg', 'Kasematten und Viadukt über dem Grund', bruchstein(zinnen(9, 18, sand)), quader(boegen(4, 25, 16, stein)));

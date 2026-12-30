@@ -281,6 +281,14 @@ export const BAUWERK_CHAT = {
     'Dortmund 2023, Adam vor einer Figur: „Ach so, warte mal, der ist echt, oder?“ Hier: acht 🗿', // Rk8wBt3yK2A 11:42
     'Koblenz 2018: „Kommen wir zurück zu der Schönheit der Natur. Alles duftet schön.“ 🌹🏰', // SrPchdojOIc 12:33
   ],
+  Heide: [
+    'Kirche am Platz! Nürnberg 2018: „Bim Bam an der Kirche. So viele Geräusche gerade hier.“ 🔔😂', // 15dMc9rcCLo 2:40:30
+    'Adams Tourgedicht 2025: Stream-Sniper „standen hinter der Hecke“. Hier wäre auch eine 🌿👀', // LhKE0J8pkpo 0:00
+  ],
+  Ludwigshafen: [
+    'London 2018, das Ratefoto zeigt Martin Luther. Adam: „Nein, nicht Martin Luther King!“ 😂', // u8sHNWmPoNY 1:20:10
+    'Wie hoch der Turm ist? „Lass mich nicht lügen.“ – „Ja, ich lasse dich nicht lügen.“ 61 Meter 😂', // CcC1Kzms8r4 1:02:42; die Höhe: plan/ORTE.md
+  ],
   Königsbrunn: [
     'Ein Riesenglobus! Adam beim Karneval 2023: „Du hast einen sehr schönen Globus auf dem Kopf“ 🌍', // pCal9GzbbYg 16:46
     '„Diese riesen Weltkugel da oben, ist das nicht geil?“ Adam 2024, passt hier genauso 🌍', // hTPANuVQmSE 0:24
