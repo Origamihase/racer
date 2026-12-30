@@ -916,10 +916,10 @@ Der Marktbrunnen steht vor der Ecke des Rathauses ([Foto](https://commons.wikime
 
 | Teil | Foto | Im Spiel vereinfacht |
 | --- | --- | --- |
-| Uhrturm auf dem Dach mit dreiteiligem Fenster, Uhren, vier Spitzen an den Ecken und geschweifter Haube aus Schiefer | [Foto](https://commons.wikimedia.org/wiki/File:Nossen_Sachsen_Rathaus.jpg), [die Ecke](https://commons.wikimedia.org/wiki/File:Rathaus_Nossen_(1).jpg) | die Haube glatt, ohne einzelne Schieferplatten |
+| Uhrturm auf dem Dach mit dreiteiligem Fenster, Uhr, vier Spitzen an den Ecken und geschweifter Haube aus Schiefer | [Foto](https://commons.wikimedia.org/wiki/File:Nossen_Sachsen_Rathaus.jpg), [die Ecke](https://commons.wikimedia.org/wiki/File:Rathaus_Nossen_(1).jpg) | die Haube glatt, ohne einzelne Schieferplatten |
 | Portal aus rotem Sandstein mit eisernem Gitter | [Foto](https://commons.wikimedia.org/wiki/File:Rathaus_Nossen_(2).jpg) | der Schmuck am Gewände in flachen Stücken |
 | Marktseite: oben fünf Fenster mit Blumenkästen, unten Fenster in Nischen mit Eisenkörben | [Foto](https://commons.wikimedia.org/wiki/File:Nossen_Sachsen_Rathaus.jpg), [das Portal](https://commons.wikimedia.org/wiki/File:Rathaus_Nossen_(2).jpg) | die Blumen als kleine Kugeln; auf manchen Fotos fehlen die Kästen |
-| Drei runde Eckerker mit Schieferhauben und doppelten Kugeln | [die Ecke](https://commons.wikimedia.org/wiki/File:Rathaus_Nossen_(1).jpg), [die Straßenseite](https://commons.wikimedia.org/wiki/File:Rathaus_Markt_31_Nossen_1.JPG) | wenige Kanten je Rundung |
+| Drei Erker an den Ecken, zwei davon schräg gestellt, mit bauchigen Schieferhauben und doppelten Kugeln | [die Ecke](https://commons.wikimedia.org/wiki/File:Rathaus_Nossen_(1).jpg), [die Straßenseite](https://commons.wikimedia.org/wiki/File:Rathaus_Markt_31_Nossen_1.JPG) | die Hauben mit wenigen Kanten |
 | Straßenseite mit vier Fenstern oben und drei unten, darüber der weiße Rundgiebel | [Foto](https://commons.wikimedia.org/wiki/File:Rathaus_Markt_31_Nossen_1.JPG), [von weiter weg](https://commons.wikimedia.org/wiki/File:Nossen-town_hall.jpg) | der Giebel ohne Feinheiten |
 | Sockel aus Bruchstein, hohes Schieferdach in zwei Neigungen mit Gauben | [Foto](https://commons.wikimedia.org/wiki/File:Rathaus_Nossen_(3).jpg), [die Marktseite](https://commons.wikimedia.org/wiki/File:Nossen_Sachsen_Rathaus.jpg) | die Steine zufällig verteilt |
 | Tafeln neben der Tür und der Gedenkstein an der Ecke | [Foto](https://commons.wikimedia.org/wiki/File:Rathaus_Nossen_(3).jpg) | ohne Text, der Kopf nur angedeutet |
