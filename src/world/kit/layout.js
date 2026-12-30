@@ -23,6 +23,7 @@ import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
 import { KETTE, kettenImWeg, kettenStellen, planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
 import { BREITE, ECKNAMEN, NAMEN, glatt, grossstadt } from './grossstadt-plan.js';
 import { HOCHHAUS_MASSE } from './hochhaus-liste.js';
+import { dahinter, kulissenfarbe } from './kulisse.js';
 import { hausBasis, ordneNachbarn } from './nachbarn.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
@@ -1930,6 +1931,14 @@ export function* planOrt(place, opts = {}) {
       return PAINTED.has(info.kind) && prof.walls.length ? prof.walls : info.tints;
     };
     yield* ordneNachbarn({ zeilen, passt, ersatz, farben });
+    // Das Haus, vor dem der Zielbrunnen beim Ankommen steht, trägt eine andere Farbe als er (kulisse.js)
+    if (isl) {
+      const alle = [...zeilen[1], ...zeilen[-1]];
+      for (const { q } of dahinter(alle.map((h) => ({ q: h, x: h.it.x, seite: h.side, u: h.u, w: h.w, d: h.d })), main.f)) {
+        const neben = [zeilen[q.side][q.i - 1], zeilen[q.side][q.i + 1]].filter(Boolean).map((n) => n.tint);
+        q.tint = kulissenfarbe(place.key, q.tint, farben(q.name), neben, hashKey('Kulisse ' + place.key));
+      }
+    }
     for (const h of [...zeilen[1], ...zeilen[-1]]) {
       const { it } = h;
       const name = h.name + h.ecke;
