@@ -212,6 +212,10 @@ export const BAUWERK_CHAT = {
     'Vorn Säulen, hinten Gotik! Adam 2018: „Und hier ist die Fassade zu Ende. Wahnsinn“ 😂🏛️', // R3Z_xuWR_9w 3:22:37, Bielefeld; die Front von 1756 vor der gotischen Kirche: plan/ORTE.md
     'Glocken im Turm! Adam 2018 in Potsdam: „Ganz oben ist wahrscheinlich das Glockenwerk“ 🔔👀', // f1jqNVUH5Co 55:44; die Glocken: plan/ORTE.md
   ],
+  Gelnhausen: [
+    'So viele Türme! Adam 2017: „Ravensburg ist die Stadt der Türme“. Und was ist das hier? ⛪😄', // EDj1s8gKIN8 44:04, auch Kj4ybwL1-0Y 2:56:38
+    'Die Engel da oben haben Aussicht! Hamburg 2018: „da kann man auch bis aufs Dach hochlaufen“ 😇', // QuPqjF-hmGY 5:54, gemeint ist die Petrikirche
+  ],
   Gera: [
     '2022 in Gera: „Der Führerschein ist leider hiermit weg.“ Vom Turm da sieht man jeden Fehler 👀🏰', // twc-FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj 0:00, Führerscheinprüfung in Gera
     'Führerschein weg? „Was sagt denn die Bundesrepublik dazu?“ Da ist das Rathaus, frag mal 🏛️😅', // twc-FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj 0:13
@@ -457,6 +461,10 @@ export const BAUWERK_CHAT = {
   Warschau: [
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md
     'Acht Häuser, aber eine Rechnung: „Versucht mal zum Beispiel in Polen einzeln zu bezahlen“ 💸😂', // 7egdG4gxRYs 7:27
+  ],
+  Weingarten: [
+    '2017 aus Ravensburg: „ach ja, das ist die Basilika, obwohl ich sein Display gar nicht sehe“ 😂', // EDj1s8gKIN8 1:31:16, gemeint ist das Bild des Kameramanns
+    'So ein Riesenbau! Adam 2017 in Danzig: „Ganz große Kirche, schöne Kirche“ ⛪', // dEbgyKT-xbo 3:45:54
   ],
   Wetzlar: [
     'Adam 2017 in Reihen: „Achtung, Fachwerkhaus, Kirchenstraße, da bitte nicht weitergehen“ 🏘️😂', // DpMZB71JMDM 1:10:08, Reihen bei Sinsheim

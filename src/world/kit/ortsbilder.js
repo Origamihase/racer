@@ -113,6 +113,8 @@ import { domWorms, marktWorms } from './ortsbild-worms.js';
 import { residenzPassau } from './ortsbild-passau.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
+import { marienkircheGelnhausen } from './ortsbild-gelnhausen.js';
+import { basilikaWeingarten } from './ortsbild-weingarten.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
@@ -306,7 +308,7 @@ export function ortsbilder() {
   platz('Funchal', 'Jesuitenkirche und Rathaus an der Praça do Município', pracaFunchal);
   platz('Geiselwind', 'Kirche vor dem Freizeitpark', kirche(16, 10, weiss, ton), zwiebel(5, 19, sand, schiefer));
   platz('Gelbensande', 'Jagdschloss mit Fachwerk über Backstein', jagdschloss, tanne(16));
-  platz('Gelnhausen', 'Marienkirche mit spitzen Turmhelmen', spitz(6, 33, ziegel), spitz(6, 36, ziegel), kirche(13, 15, ziegel), turm('haube', 6, 24, sand));
+  platz('Gelnhausen', 'Marienkirche mit vier spitzen Türmen', marienkircheGelnhausen);
   platz('Genf', 'Kathedrale Saint-Pierre', kathedraleGenf);
   platz('Gera', 'Rathaus am Markt', marktGera);
   platz('Gersfeld', 'Barockschloss im Park', tanne(14), palais(18, 11, gelb, ton), linde(13));
@@ -566,7 +568,7 @@ export function ortsbilder() {
   dahinter('Warschau', 'Kulturpalast mit hoher Spitze', palastWarschau);
   platz('Warstein', 'Brauerei unter den Schieferdächern', giebel(10, 10, weiss, schiefer), speicher('tank', 8, 19, stahl), speicher('tank', 8, 19, stahl), schlot(23, ziegel));
   platz('Weimar', 'Goethehaus am Frauenplan', linde(14), land(22, 12, gelb, schiefer), land(10, 10, sand, grau));
-  platz('Weingarten', 'Barockbasilika auf dem Martinsberg', zwiebel(7, 29, stein), kuppel(13, 26, weiss, rot), zwiebel(7, 29, stein));
+  platz('Weingarten', 'Barockbasilika auf dem Martinsberg', basilikaWeingarten);
   platz('Werl', 'Wallfahrtsbasilika mit grünen Spitzen', werlBasilika);
   platz('Werne', 'Marktplatz mit Spitzgiebeln', stufen(10, 12, sand), boegen(3, 13, 5, stein, stufen(13, 9, sand)), fach(10, 9, weiss, rot));
   platz('Wetzlar', 'Die Alte Münz und das Fachwerk am Eisenmarkt', eisenmarktWetzlar);
