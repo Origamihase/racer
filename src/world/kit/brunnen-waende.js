@@ -181,7 +181,7 @@ function weber(b) {
     linie([0.03 + k * 0.02, 1.13], [0.03 + k * 0.13, 0.97], [0.03 + k * 0.3, 0.86]);
   }
   trog(b, 0, 0.68, 1.95, 0.92, y);
-  spout(b, 0, 0, 0.74, y, { len: 0.3, v: 0.85, pipe: 0.065, r: 0.055 });
+  spout(b, 0, 0, 0.74, y, { len: 0.3, v: 0.85, pipe: 0.05, r: 0.05 });
   // Zwischen den Mauern ist das Gras länger, wo kein Stein steht
   const steine = [[0, -0.3, 1.95, 0.45], [0, 0.68, 0.98, 0.46], [-1.7, -1.72, 0.62, 0.21]];
   wiese(b, 0.1, 3.4, 0.1, gras, (x, z, r) => Math.abs(x) < w - 0.16 - r && Math.abs(z) < t - 0.16 - r && steine.every(([mx, mz, hx, hz]) => Math.abs(x - mx) > hx + r || Math.abs(z - mz) > hz + r), 354);

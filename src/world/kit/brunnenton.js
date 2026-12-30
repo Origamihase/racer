@@ -296,7 +296,7 @@ export const BRUNNENTON = {
   "Palma": 0xc5bda3,
   "Paris": 0x43664f,
   "Passau": 0xd6d2cd,
-  "Perth (Schottland)": 0xacaba6,
+  "Perth (Schottland)": 0xadaba7,
   "Petersberg": 0x7f7a6b,
   "Petra": 0x938767,
   "Pfronten": 0x979b95,

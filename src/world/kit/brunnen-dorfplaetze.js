@@ -191,7 +191,7 @@ function brauquelle(b) {
     figureAt(b, 0.91 * k, 0.13, -0.29, -k * 0.97, 0.73);
   }
   // Sie entspringt so hoch, dass das Wasser über die Steine am Ufer hinweg zu sehen ist
-  bogen(b, [0, 0.93, -0.44], [0, 0.18, 0.95], 0.26, 0.052);
+  bogen(b, [0, 0.93, -0.2], [0, 0.18, 0.95], 0.26, 0.052);
   for (let i = 0; i < 3; i++) {
     const x = (i - 1) * 1.02;
     const z = i === 1 ? -1.37 : -0.98;
