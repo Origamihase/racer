@@ -1,34 +1,35 @@
 // Wasser am Brunnenplatz: Segelschiffe in ihrem Hafenbecken und die vier Wasserfälle.
 // Bis zum 30.12.2026 lag unter jedem Schiff nur eine dünne blaue Platte, und ein Wasserfall war eine Reihe Säulen mit blauen Kegeln (#672).
 // Maße und Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, vorn ist +z.
-import { DECKE, FASSADE, HOLZ, LACK, PAL as P, STEIN } from './palette.js';
+import { FASSADE, HOLZ, LACK, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { SURF } from './brunnen-formen.js';
 import { loft } from './wahrzeichen-formen.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
+import { busch, fels, felsblock, felswand, findling, zufall } from './ortsbild-fels.js';
 import { spruce } from './parts.js';
-import { RINDE } from '../../curve.js';
 
-const { sin, cos, hypot, min, max, floor, PI } = Math;
+const { sin, cos, hypot, min, max, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
 
 // ==== Hafenbecken =========================================================================================================================
-const [LANG, TIEF, RAND, KAI, PEGEL] = [14, 9, 0.7, 0.68, 0.36];
+const [LANG, TIEF, RAND, KAI, PEGEL] = [14, 9, 0.7, 0.64, 0.36]; // der Sockel nebenan ist 68 cm hoch, die Mauer bleibt 4 cm darunter
 const kai = { mauer: mix(STEIN.grauwacke, STEIN.kalk, 0.45), kante: mix(STEIN.kalk, FASSADE.kiesel, 0.5), grund: mix(LACK.see, P.ink, 0.45), see: mix(SURF, LACK.see, 0.45), pfahl: mix(HOLZ.teer, HOLZ.grau, 0.35), tau: P.hay };
 
 /** Kaimauer mit Pollern und Rettungsring, darin Wasser. */
 function hafenbecken(b) {
   const { F, W, lod } = b;
-  const [w, d] = [LANG - 2 * RAND, TIEF - 2 * RAND];
+  const breit = LANG - 0.06; // etwas schmaler als der Platz, sonst läge die Mauer in der Hauswand nebenan
+  const [w, d] = [breit - 2 * RAND, TIEF - 2 * RAND];
   const quer = (z) => {
-    F.box(0, 0, z, LANG, KAI - 0.13, RAND, kai.mauer, { skip: 'tb' });
-    F.box(0, KAI - 0.13, z, LANG, 0.13, RAND + 0.12, kai.kante, { bottom: true });
+    F.box(0, 0, z, breit, KAI - 0.13, RAND, kai.mauer, { skip: 'tb' });
+    F.box(0, KAI - 0.13, z, breit, 0.13, RAND + 0.12, kai.kante, { bottom: true });
   };
   quer(-RAND / 2);
   quer(RAND / 2 - TIEF);
   beide(s => {
-    F.box(s * (LANG - RAND) / 2, 0, -TIEF / 2, RAND, KAI - 0.13, d, kai.mauer, { skip: 'tbfk' });
-    F.box(s * (LANG - RAND - 0.06) / 2, KAI - 0.13, -TIEF / 2, RAND + 0.06, 0.13, d - 0.12, kai.kante, { skip: 'fk', bottom: true });
+    F.box(s * (breit - RAND) / 2, 0, -TIEF / 2, RAND, KAI - 0.13, d, kai.mauer, { skip: 'tbfk' });
+    F.box(s * (breit - RAND - 0.06) / 2, KAI - 0.13, -TIEF / 2, RAND + 0.06, 0.13, d - 0.12, kai.kante, { skip: 'fk', bottom: true });
   });
   F.box(0, 0, -TIEF / 2, w, 0.08, d, kai.grund, { skip: 'bfklr' });
   W.poolRect(0, PEGEL, -TIEF / 2, w, d, kai.see, { rings: 0.08 });
@@ -122,37 +123,6 @@ export function segel(h, farbe) {
 }
 
 // ==== Wasserfälle =========================================================================================================================
-const fels = {
-  kalk: mix(STEIN.grauwacke, FASSADE.travertin, 0.45), kalkhell: mix(FASSADE.travertin, FASSADE.kiesel, 0.4), kalkdunkel: mix(STEIN.bruch, FASSADE.blech, 0.35),
-  gneis: mix(FASSADE.schiefer, P.darkMetal, 0.35), gneishell: mix(STEIN.schiefer, FASSADE.schiefer, 0.4), nass: mix(P.darkMetal, FASSADE.schiefer, 0.3),
-  moos: mix(LACK.oliv, DECKE.gras, 0.55), weiss: mix(SURF, P.chalk, 0.8), tief: mix(SURF, LACK.see, 0.6),
-};
-const zufall = (i, j) => { const x = sin(i * 12.9898 + j * 78.233) * 43758.5453; return x - floor(x); };
-
-/**
- * Felswand aus schrägen Flächen, rundum geschlossen. spalten: [x, Höhe] von links nach rechts, reihen: [Anteil der Höhe, z] vom
- * Fuß vorn über die Kante bis zum Fuß hinten. farbe(i, j) je Feld, grün ist Wiese. ruhig(x): Hier läuft Wasser, da springt nichts vor.
- */
-function felswand(b, { spalten, reihen, zacken, farbe, ruhig }) {
-  const punkt = (i, j) => {
-    const [x, h] = spalten[i];
-    const [t, z] = reihen[j];
-    const frei = j === 0 || j === reihen.length - 1 || ruhig(x) ? 0 : zacken;
-    const quer = i % (spalten.length - 1) ? (zufall(i, j) - 0.5) * frei * 1.1 : 0;
-    return [x + quer, max(0, h * t + (zufall(j, i) - 0.5) * frei * 0.9 * min(1, h / 6)), z - (zufall(i + 7, j) - 0.35) * frei];
-  };
-  const wiese = [];
-  for (let j = 0; j + 1 < reihen.length; j++) {
-    for (let i = 0; i + 1 < spalten.length; i++) {
-      const c = farbe(i, j);
-      const ecken = [punkt(i, j), punkt(i + 1, j), punkt(i + 1, j + 1), punkt(i, j + 1)];
-      if (c === P.grass[1] || c === P.grass[2]) wiese.push([ecken, c]);
-      else b.F.quad(...ecken, c);
-    }
-  }
-  b.organisch(() => { for (const [ecken, c] of wiese) b.F.quad(...ecken, c); }, RINDE);
-}
-
 /** Wasser, das über den Fels läuft: weg = [x, y, z, Breite] von oben nach unten, weiß und in Fäden wie ein Überlauf (brunnenwasser.js, Art 1). */
 function wasserband(b, weg, { tempo = 7, phase = 0 } = {}) {
   const [P0, UV, idx] = [[], [], []];
@@ -166,25 +136,6 @@ function wasserband(b, weg, { tempo = 7, phase = 0 } = {}) {
     if (k) idx.push(2 * k - 2, 2 * k, 2 * k - 1, 2 * k - 1, 2 * k, 2 * k + 1);
   });
   b.W.mesh(P0, null, idx, fels.weiss, { flat: true, kind: 1, flow: [tempo * 0.4, 0, phase, -0.25] }, UV);
-}
-
-/** Findling: kantiger Stein, halb im Boden. */
-const findling = (b, [x, y, z], r, farbe, i = 0) => b.F.ball(x, y, z, r, farbe, { sx: 1 + 0.4 * zufall(i, 3), sy: 0.8 + 0.3 * zufall(i, 5), sz: 0.9, facet: true, ws: b.lod ? 5 : 7, hs: b.lod ? 3 : 5, a0: i });
-
-/** Felsblock im Wasser: Ringe mit unruhigem Umriss, oben breiter Kopf mit Büschen. */
-function felsblock(b, [x, z], r, h, saat) {
-  const n = b.lod ? 6 : 9;
-  const ringe = b.lod ? [[0, 1.2], [0.5, 0.95], [0.82, 1], [1, 0.6]] : [[0, 1.25], [0.2, 1.02], [0.42, 1.08], [0.62, 0.84], [0.82, 0.96], [0.94, 0.8], [1, 0.42]];
-  const punkt = (i, j) => {
-    const [t, k] = ringe[j];
-    const a = 2 * PI * (i % n) / n + saat;
-    const q = r * k * (0.78 + 0.44 * zufall((i % n) + saat, j % 3));
-    return [x + sin(a) * q * 1.15, h * (t + (t > 0 && t < 1 ? 0.09 * (zufall(j, (i % n) + saat) - 0.5) : 0)), z + cos(a) * q * 0.85];
-  };
-  for (let j = 0; j + 1 < ringe.length; j++) for (let i = 0; i < n; i++) {
-    b.F.quad(punkt(i, j), punkt(i + 1, j), punkt(i + 1, j + 1), punkt(i, j + 1), j === 0 ? fels.nass : [fels.gneishell, fels.kalkdunkel, fels.gneis, fels.kalk][floor(zufall(i + saat, j + 5) * 4)]);
-  }
-  b.organisch(() => b.F.poly(Array.from({ length: n }, (_, i) => punkt(i, ringe.length - 1)), P.grass[1]), RINDE);
 }
 
 /** Becken am Fuß: Wasser zwischen Findlingen. */
@@ -203,8 +154,6 @@ function gischt(b, orte) {
   if (b.lod) return;
   orte.forEach(([x, y, z, r], i) => b.W.kugel(x, y, z, r, r * 0.7, P.chalk, { flat: true, kind: 4, flow: [0, 0, 0, i * 0.37] }, 0));
 }
-const busch = (b, x, y, z, r) => b.organisch(() => b.F.ball(x, y, z, r, P.crown[1], { sy: 0.8, ws: b.lod ? 6 : 8, hs: b.lod ? 4 : 5 }), true);
-
 /** Staubbachfall: Eine schmale Fahne fällt frei vor der hohen Kalkwand, unten der grüne Hang, oben am Rand der Wald. */
 function staubbach(b, w, h) {
   const { lod } = b;
