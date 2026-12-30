@@ -201,6 +201,10 @@ export const BAUWERK_CHAT = {
     'Englische Kirche, dänisches Geld. Adam 2023: „Ich habe vergessen, dass du hier Kronen hast“ 👑⛪', // XRwjv__9TuI 4:52
     'Ob Kopenhagen oder Koblenz: „Hauptsache Brunnen“, hieß es 2018. Hier mit Kirche dazu ⛲⛪', // GRBA3CXbrhk 2:50:55 bis 2:51:01
   ],
+  Kreuzlingen: [
+    'Kloster! Magdeburg 2018, als der Audioguide loslegt: „Okay, okay, okay, ich hab\'s kapiert“ 😂', // CcC1Kzms8r4 2:07:49
+    'Saarbrücken 2018: „Was hängt da über der Tür?“ – „Da hängt ein Wappen.“ Hier auch! 🛡️🚪', // uhSYD9Nwb7w 43:48 bis 43:57
+  ],
   Königsbrunn: [
     'Ein Riesenglobus! Adam beim Karneval 2023: „Du hast einen sehr schönen Globus auf dem Kopf“ 🌍', // pCal9GzbbYg 16:46
     '„Diese riesen Weltkugel da oben, ist das nicht geil?“ Adam 2024, passt hier genauso 🌍', // hTPANuVQmSE 0:24
@@ -269,6 +273,10 @@ export const BAUWERK_CHAT = {
   Nizza: [
     'Rote Häuser, Arkaden, Sonnenbrunnen: Genau hier drehte Adam im März 2022 BrunnenTV ☀️⛲', // Wiki, 09.03.2022 Monaco und Nizza
     'Erster Livestream aus Frankreich: Nizza 2022! Von den Nachbarländern fehlte nur Dänemark 🇫🇷', // Wiki, 09.03.2022 Ankunft in Nizza
+  ],
+  Nossen: [
+    'Schöne Turmuhr! Malente 2018: „ist die Uhr da hinten richtig?“ Die hier hoffentlich auch 🕰️😄', // lwxJ23KDycI 2:05:22
+    'Unten Bruchstein! 2018 vor dem Rathaus in Hamburg: „Das hat schöne Steine.“ Das hier auch 🏛️😄', // s-PawEX72hw 41:35 bis 41:40
   ],
   Nürnberg: [
     'Um 12 kommt hier der Kaiser raus, und alle laufen dreimal herum. Haben wir 2018 gelernt ⏰👑', // 15dMc9rcCLo 56:10
