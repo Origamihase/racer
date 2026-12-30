@@ -65,6 +65,10 @@ export const BAUWERK_CHAT = {
     'Runder Turm am Meer! Adam 2018 in Pisa: „Ich bin einer von euch.“ Los, alle stützen ✋😂', // MQH_HsuUCsM 3:29
     'Turm stützen wie in Pisa? Arm hoch, 90 bis 105 Grad. Das maß Adams Experte 2018 nach ✋📐', // MQH_HsuUCsM 9:06
   ],
+  Celle: [
+    'Vier am Stück! Adam 2017: „Achtung, Fachwerkhaus, Kirchenstraße, da bitte nicht weitergehen“ 🚧😂', // DpMZB71JMDM 1:10:08
+    'Ein Schiff auf dem Giebel, unten 2021 ein Goldschmied. Das wäre Adams Handwerk gewesen ⛵💍', // ptA5QyqOMfQ 1:30:30, der Laden: plan/ORTE.md
+  ],
   Danzig: [
     'Danzig, vom Riesenrad aus 2017: „Das sind doch schöne Häuser.“ Und eins bunter als das andere 😍', // dEbgyKT-xbo 2:40:57, M3eXZ3FXdUs 13:21
     'Adam 2017 über Danzig: „hier wurde wahnsinnig viel restauriert“. Man sieht es, alles glänzt ✨', // M3eXZ3FXdUs 13:30

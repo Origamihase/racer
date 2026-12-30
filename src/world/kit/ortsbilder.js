@@ -59,6 +59,7 @@ import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { grosserPlanCelle } from './ortsbild-celle.js';
 import { kubushaeuserRotterdam } from './ortsbild-rotterdam.js';
 import { domWorms, marktWorms } from './ortsbild-worms.js';
 import { residenzPassau } from './ortsbild-passau.js';
@@ -186,7 +187,7 @@ export function ortsbilder() {
   platz('Calella', 'Weißer Leuchtturm am Kap', palme(11), turm('feuer', 6, 18, weiss, grau), land(11, 7, weiss));
   platz('Callenberg', 'Vierseithof im Zwickauer Land', giebel(10, 8, gelb), boegen(1, 7, 6, weiss), fach(11, 10, weiss, ton));
   platz('Caorle', 'Dom und runder Campanile', domplatzCaorle);
-  platz('Celle', 'Rathausgiebel und Fachwerk', stufen(13, 14, stein), fach(7, 12, gelb, rot), fach(9, 13, hellblau, rot));
+  platz('Celle', 'Fachwerkhäuser am Großen Plan', grosserPlanCelle);
   platz('Celrà', 'Backsteinfabrik am Ter', werk(18, 9, ziegel), schlot(23), linde(15));
   platz('Chemnitz', 'Roter Turm am Wall', buero(12, 13, sand), quader(turm('haube', 9, 26, ziegel)), buero(11, 13, sand));
   platz('Clausthal-Zellerfeld', 'Blaue Marktkirche aus Holz', zwiebel(7, 25, hellblau, grau), kirche(22, 12, hellblau, grau));

@@ -209,7 +209,7 @@ export const LANDMARK_DIMS = {
   "platz-Calella": {"w":24,"d":11,"h":18},
   "platz-Callenberg": {"w":28,"d":11,"h":16.68},
   "platz-Caorle": {"w":32,"d":18.6,"h":42},
-  "platz-Celle": {"w":29,"d":11,"h":21.84},
+  "platz-Celle": {"w":45.2,"d":13.2,"h":17.2},
   "platz-Celrà": {"w":30,"d":11,"h":23},
   "platz-Chemnitz": {"w":32,"d":11,"h":26},
   "platz-Clausthal-Zellerfeld": {"w":29,"d":11,"h":25},
