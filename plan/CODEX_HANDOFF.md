@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Anfangstempo im Regen · Lauf 64
+
+[Freigabe #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8220045873)
+
+- Bei 45 m Lücke und 25 m/s braucht der Fahrer trocken 42 m und bei vollem Regen 52 m. Bisher holte der neu eingesetzte Wagen in beiden Fällen auf. `einsetzTempo` berücksichtigt jetzt den Regenfaktor `Tn` genau wie der Fahrer im nächsten Bild.
+- `verkehrski`, Teil 4, prüft dieselbe Lücke in beiden Richtungen bei trockenem Wetter, leichtem und vollem Regen. Vor der Korrektur scheiterten genau die beiden neuen Prüfungen.
+- Build, Lint, fünf Prüfstände und `verkehrski` mit allen drei Verschiebungen grün. Den Schulterblick beim Spurwechsel deckt der nächste Commit ab.
+
 ## Bäume am Brunnenplatz und an Wahrzeichen · Lauf 63
 
 [Auftrag und Durchsicht #644](https://github.com/Origamihase/racer/issues/644) · [Vier Jahreszeiten](https://github.com/Origamihase/racer/tree/92c6f5353c44ee1e06207d6fdbef2c3016c84134/bauwerklaub) · [Blätter und Blüten nach der Durchsicht](https://github.com/Origamihase/racer/tree/b8de388ad0042f119c4ab54d61c32f0f66b29ae3/bauwerklaub-2)

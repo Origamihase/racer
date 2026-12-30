@@ -1667,6 +1667,27 @@ function teil4() {
     ok(frueh >= spaet + 100 && spaet > 0, `Früh einordnen: Der Wechsel beginnt ${f1(frueh, 0)} m vor der Baustelle, im letzten Augenblick wären es ${f1(spaet, 0)} m`);
   }
 
+  // Einsetzen im Regen (#541). Zwei Wagen von je 5 m mit 45 m freier Lücke. Bei 25 m/s
+  // braucht der Hintere trocken 2 + 25 × 1,6 = 42 m, bei vollem Regen 52 m. Vor der Korrektur
+  // begann er in beiden Fällen mit 25,1674 m/s und holte auch bei zu wenig Platz weiter auf.
+  for (const dir of [1, -1]) {
+    const tempo = (rain) => {
+      const B = buehne({ env: { difficulty: 0, leftOpen: true, rain } });
+      const vorn = (dir === 1 ? B.auto : B.gegen)(0, 1, 90, { wunsch: 90 / (1 - FAHRER.nass.tempo * rain), bleibt: true });
+      B.spiele(DT); // Das Wetter kommt aus dem ersten Bild der Fahrt.
+      vorn.len = 5;
+      const R = dir === 1 ? B.tr.hin : B.tr.gegen;
+      return B.tr.einsetzTempo(R, pkwFahrer({ T: 1.6, s0: 2, b: 2 }), 5, 1, vorn.s - dir * 50, 35);
+    };
+    const trocken = tempo(0);
+    const leicht = tempo(0.1);
+    const nass = tempo(1);
+    const werte = `Einsetztempo ${dir === 1 ? 'hin' : 'zurück'} in m/s, trocken ${f1(trocken, 4)}, leichter Regen ${f1(leicht, 4)}, voller Regen ${f1(nass, 4)}`;
+    zeige(werte);
+    // Bei leichtem Regen bleiben 2 m statt 3 m zum sanften Bremsen mit 70 % von b.
+    ok(Math.abs(trocken - Math.sqrt(625 + 2 * 0.7 * 2 * 3)) < 1e-6 && Math.abs(leicht - Math.sqrt(625 + 2 * 0.7 * 2 * 2)) < 1e-6 && nass === 25, werte);
+  }
+
   // Nachschub in der Baustelle: Wer neu hinzukommt, beginnt in der Gasse höchstens so schnell, wie dort gefahren wird
   // – und fährt Mini Adam dort seine 80, kommt von hinten niemand: Schneller als er darf dort keiner. Gebaut ist der
   // echte Nachschub des Verkehrs (nachschub, mit seinem Würfel: je Lage 20 leere Straßen, bis jede voll ist), einmal

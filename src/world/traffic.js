@@ -702,7 +702,7 @@ export class Traffic {
       const d = R.dir * (o.s - s);
       if (d <= 0 || d > 600) return;
       const vl = Math.max(0, o.speed);
-      const raum = Math.max(0, d - (o.len + len) / 2 - f.s0 - vl * f.T);
+      const raum = Math.max(0, d - (o.len + len) / 2 - f.s0 - vl * f.T * this.Tn);
       v = Math.min(v, Math.sqrt(vl * vl + 2 * NACHSCHUB.sanft * f.b * raum));
     };
     for (const o of R.cars) if (o !== selbst && (laneOverlap(o, lane) || (o.change && o.change.to === lane))) mass(o);
