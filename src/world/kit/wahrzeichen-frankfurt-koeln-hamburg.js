@@ -252,7 +252,7 @@ function dreiecksturm(b) {
     const a = Math.PI / 2 + (k * TAU) / 3;
     const x = Math.cos(a) * (R - 4);
     const z = cz + Math.sin(a) * (R - 4);
-    const top = k === 2 ? H + 14 : H + (k === 1 ? 6 : 0);
+    const top = k === 2 ? H + 14 : H + (k === 1 ? 6 : 0.6);
     prism(F, circle(5.2, near ? 12 : 8, x, z), 26, top, 0xe4e8ec, { smooth: 0.8, g: [0.9, 1.04] });
     if (k === 2) mast(b, x, top, z, 36, 1.6, 0.5, 0xc8ccd2);
   }

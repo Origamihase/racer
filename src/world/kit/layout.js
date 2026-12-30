@@ -714,11 +714,7 @@ export function* planOrt(place, opts = {}) {
   plan.note = prof.note;
   // eigener Zufall für Stil und Farben: der Plan des Orts (Plätze, Brunnen, Lücken) bleibt davon unberührt
   const srnd = rng(hashKey('Ortsstil ' + (place.key ?? place.name ?? 'Ort')));
-  // Steht außer der Burg noch ein Bauwerk hinter der Zeile (ortsbilder.js dahinter), kommt es zuerst: Sonst stünde es 235 m weit hinter
-  // dem Burgberg, wie die Domkuppeln in Passau (wahrzeichenblick-test.mjs)
-  const alle = opts.landmarks ?? [];
-  const burg = (m) => m.name.startsWith('burg-');
-  const marks = alle.some((m) => m.name.startsWith('hinten-')) ? [...alle].sort((m, n) => burg(m) - burg(n)) : alle;
+  const marks = opts.landmarks ?? [];
   // Spielart eines Hauses nach einer Bauweise des Orts (Anteile laut Steckbrief), wenn es sie gibt (town.js:
   // name@bauweise; 'default' sind die Grundhäuser)
   const reg = (name) => {

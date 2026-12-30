@@ -21,7 +21,6 @@ const { ORT_DURCHSAGEN } = await import('../src/data-orte-durchsagen.js');
 const { DURCHSAGE_ANTWORT } = await import('../src/data-memes.js');
 const { BANNER } = await import('../src/data-aufschriften.js');
 const { SCHILDER } = await import('../src/data-apostroph.js');
-const { BAUWERK_CHAT } = await import('../src/data-bauwerke-chat.js');
 const { BERUFE, BERUF_KM } = await import('../src/data-berufe.js');
 const { MARKT_ORTE } = await import('../src/data-weihnachtsmarkt.js');
 const { ORTSSPENDEN, SPENDENGRUESSE, SPENDENZWECKE } = await import('../src/data-spenden.js');
@@ -38,6 +37,7 @@ const { FIRST_START } = await import('../src/game/starts.js');
 const { places } = await import('../src/map/graph.js');
 const { controlRows } = await import('../src/ui/controls.js');
 const { Menus } = await import('../src/ui/menus.js');
+const { landmarkFor } = await import('../src/world/kit/landmarks.js');
 const { GEGENDEN } = await import('../src/world/xxl/gegend.js');
 
 let fails = 0;
@@ -87,7 +87,8 @@ const durchsagen = [...D.DURCHSAGEN, ...D.DURCHSAGEN_REGEN, ...Object.values(ORT
   zahlen('INSIDER.md', 'hängen # verschiedene Banner', new Set(BANNER.map((b) => b.t)).size);
   zahlen('INSIDER.md', 'alle # Orte, im Ausland # Länder', places.length, new Set(places.map((p) => p.cc)).size - 1);
   zahlen('INSIDER.md', 'Brunnenplatz von # Orten ein Weihnachtsmarkt', Object.keys(MARKT_ORTE).length);
-  zahlen('INSIDER.md', 'An # Orten steht am Brunnenplatz ein Bauwerk', Object.keys(BAUWERK_CHAT).length);
+  // Wie in bauwerkchat-test zählt der freie Platz vor dem Bauwerk, auch wenn der Chat noch schweigt.
+  zahlen('INSIDER.md', 'An # Orten steht am Brunnenplatz ein Bauwerk', places.filter((p) => landmarkFor(p).some((m) => m.frei)).length);
   zahlen('INSIDER.md', 'alle # Reisekilometer die nächste von #', BERUF_KM, BERUFE.length);
   zahlen('INSIDER.md', 'hängen # solche Schilder', Object.values(SCHILDER).filter((s) => s.fund === 'Deppenapostroph').length);
   zahlen('INSIDER.md', 'Etwa in jedem # Stream fragt der Chat, ob', Math.round(1 / MEMES.eberChance));

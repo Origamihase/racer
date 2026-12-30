@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
 import { wort } from '../../aufschriften/sprachen.js';
-import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, flowerBed, bike, baumStamm, astZiele } from './parts.js';
+import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, flowerBed, bike, baumStamm, astZiele, kahlerBaum } from './parts.js';
 import { strauss, rasen } from './blumen.js';
 import { schirmstaender } from './schirmstaender.js';
 import { hundeplatz } from './hundeplatz.js';
@@ -36,7 +36,6 @@ import { frei } from './stil.js';
 import { weihnachtsschmuck } from './weihnachtsschmuck.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
 import { CAR_TYPES, COLORS } from '../../models/vehicles.js';
-import { WINTER } from '../xxl/herbstlaub.js';
 import { ohneWurf } from '../../util.js';
 import { NADEL, RINDE, STOFFDACH } from '../../curve.js';
 import { schriftFeld } from '../../schrift.js';
@@ -1180,24 +1179,6 @@ const ORTSBAUM = {
   streetTreeTall: 'saeule', parkTree: 'buche', parkTree2: 'decid',
 };
 const kahl = new WeakMap();
-const winterholz = new Map();
-// Nah und fern derselbe Maßstab. Sonst zieht ein einzelner fehlender Zweig
-// die ganze Fernform in die Breite (bei der Birke um 15 Prozent).
-function baumpaar(art) {
-  if (winterholz.has(art)) return winterholz.get(art);
-  const baum = WINTER[art + 'Winter'];
-  const nah = baum(1), fern = baum(3);
-  let r = 0, h = 0;
-  for (const { attributes: { position: p } } of [nah, fern]) {
-    for (let i = 0; i < p.count; i++) {
-      r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i)));
-      h = Math.max(h, p.getY(i));
-    }
-  }
-  const paar = { nah, fern, r, h };
-  winterholz.set(art, paar);
-  return paar;
-}
 export function ortsbaum(g, it, far, laub) {
   if (!laub || g?.info?.kind !== 'tree') return g;
   const name = it.name.replace(/Wiese$/, '');
@@ -1212,18 +1193,7 @@ export function ortsbaum(g, it, far, laub) {
     b.wiese = name !== it.name || name.startsWith('park');
     grate(b);
     if (name.startsWith('streetTree')) buegel(b);
-    // Auf die im Plan reservierte Breite und Höhe beschränken, auch bei gedrehten Bäumen.
-    const { nah, fern, r, h } = baumpaar(art);
-    const holz = (far ? fern : nah).clone();
-    const { position: p, color } = holz.attributes;
-    const sk = g.info.r / r;
-    holz.scale(sk, g.info.h / h, sk);
-    const birke = art === 'birke';
-    const licht = Array.from({ length: p.count }, (_, i) => color.getY(i) / (birke ? 0.65 : 0.1));
-    // Die dünnen Reiser liegen zweimal mit entgegengesetztem Umlauf vor.
-    // Richtet der Bau beide nach der Beleuchtungsnormalen aus, fehlt die Rückseite.
-    b.organisch(() => b.F.mesh(p.array, holz.attributes.normal.array, holz.index.array,
-      birke ? PAL.birch : mix(PAL.timber, PAL.rindeTot[0], 0.25), { umlauf: true }, null, licht), RINDE);
+    kahlerBaum(b, art, g.info.r, g.info.h);
     return b.done(g.info);
   }));
   return kahl.get(g);
