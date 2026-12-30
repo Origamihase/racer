@@ -24,6 +24,8 @@
 //   Navi dessen Ausfahrt als nächste, auch wo die Route geradeaus bleibt); Ansage, Kärtchen und HUD-Zeile nennen im Zielort dieselbe
 //   Zahl; eine Entfernungstafel, die das Ziel nennt, zeigt die Kilometer des Navis; jeder Abschnitt zählt, was die
 //   Karte für seine Kante sagt (Rampen, Verbindungen und Orte: ihre Meter).
+// - Karte und Ansage auf vielen Fahrten (auch an Ausfahrten ab, die das Navi nicht nennt): Das Auto der
+//   Karte läuft je Meter Straße höchstens KARTE.schnell-mal so weit wie im Mittel des Abschnitts und steht nie.
 // - Die erste Runde eines Streams (navi.js OPENING, economy.js OPENING_CALM): Bis zum ersten Halt an einem Brunnen
 //   nennen die Gebote nur nahe Orte (höchstens OPENING.secs im Tempo des Navis, nie den Startort, nie mit „Bitte
 //   wenden“ als erster Ansage), kein spätes Gebot kurz vor dem Ziel und keins, während der Wagen schon im Zielort
@@ -35,7 +37,7 @@
 // stehen am Ende der Ausgabe; wer an den Bieterregeln dreht, liest sie dort ab.
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
-import { places, nodes, nodeTitle, deEdge, deRoad, stateOfNode, OFF_KM, townLen, spotIn } from '../src/map/graph.js';
+import { places, nodes, nodeTitle, deEdge, deRoad, stateOfNode, distKm, OFF_KM, townLen, spotIn } from '../src/map/graph.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
 import { ZWISCHEN } from '../src/game/zwischenstopp.js';
 import { MapDemo } from './mapdemo.mjs';
@@ -43,6 +45,7 @@ import { Game, TOWN_HOLD, AUKTION, EXIT_CALL, exitLine } from '../src/game/game.
 import { WorldNavi, OPENING, TAKT, ETAPPEN, taktFenster, bidKm, bidSecs } from '../src/game/navi.js';
 import { INSIDER_ORTE, JOB_TEMPLATES, SCHOENER_BRUNNEN, AKKU_TEMPO } from '../src/data.js';
 import { NavModel, BOARD_M, NEAR_M, fmtRoad, fmtKm } from '../src/map/navroute.js';
+import { kmPerUnit } from '../src/map/mapview.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
 import { goalName } from '../src/world/kit/layout.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
@@ -1249,6 +1252,72 @@ if (OPENINGS > 0) {
   for (let r = 0; r < 3; r++) rolled += stream(roller, OPEN_MIN, 31000 + r, true).rolled;
   ok(rolled >= 2, `Erste Runde, Durchroller: nur ${rolled}× am Brunnen vorbeigerollt in 3 Streams (die Prüfungen dazu liefen kaum)`);
   console.log(`Erste Runde, Durchroller (hält am Brunnen nicht an): ${rolled}× in 3 Streams vorbeigerollt (geprüft je Mal: das nächste Gebot nach höchstens 3 s, „vorbeigerollt“ in HUD und Navi)`);
+}
+
+// --- Karte und Ansage auf vielen Fahrten --------------------------------------------------------------------------------
+// Fehlersuche 30.12.2026: Wo die Welt zwei Flüsse unter eine Brücke legt, lief das Auto
+// der Karte bis zu 13,5-mal so schnell wie im Mittel (A1 vor dem Westhofener Kreuz: 5,7 km je Sekunde), auf 38 von 119
+// Fahrten.
+// (gemessen: 3,5-mal vor Leuna, wo zwei Brücken je eines Flusses dicht hintereinander stehen, sonst höchstens 3-mal;
+// am langsamsten 0,12 m je Meter Straße. So langsam ist es, wo ein Fluss auf der Karte gleich am Knoten liegt: Die Brücke
+// der Welt braucht Abstand von ihm, und das Auto der Karte muss über den Fluss, wenn der Wagen auf ihr ist, bruecken-test)
+const KARTE = { schnell: 3.6, steht: 0.1 };
+{
+  const rng = mulberry32(3012);
+  const K = { fahrten: 0, schritte: 0, falsch: 0, schnell: 0, langsam: Infinity, kurz: new Set() };
+  /** Vom Ort p0 zum Ort p1; abwege: an manchen Gabelungen anders als das Navi (falsch ab oder vorbei). */
+  const fahre = (p0, p1, abwege) => {
+    const trip = new Trip({ start: p0.node, place: p0.i, rng });
+    trip.setTarget(p1.i);
+    const nav = new NavModel(trip);
+    nav.update(0);
+    K.fahrten++;
+    const wo = () => `${p0.name} → ${p1.name}, ${trip.section.kind} bei s=${trip.s.toFixed(0)}`;
+    const eigen = new Map(); // Gabelung → fährt hier anders als das Navi
+    for (let i = 0; i < 20000 && trip.target >= 0; i++) {
+      const sec = trip.section;
+      let x = J.L0;
+      if (sec.kind === 'ab') {
+        const f = sec.fork;
+        if (!eigen.has(f)) eigen.set(f, abwege && !f.forced && rng() < 0.12);
+        const ab = f.forced || (trip.planFor(f) === 'exit') !== eigen.get(f);
+        x = ab && f.s - trip.s < J.decel ? 9 : 5.6;
+      }
+      const alt = nav.cur;
+      const s0 = trip.s;
+      const a0 = nav.pose.a;
+      const ds = 2;
+      const evs = trip.update(s0 + ds, x, 36);
+      nav.update(ds / 36);
+      K.schritte++;
+      K.falsch += evs.filter((e) => e.type === 'fork' && e.wrong && e.taken === 'exit').length;
+      const jeKm = kmPerUnit(nav.pose.y) * 1000; // Meter je Karteneinheit
+      if (nav.cur === alt && trip.section === sec && !nav.hop && (sec.kind === 'ab' || sec.kind === 'land')) {
+        const v = ((nav.pose.a - a0) * jeKm) / ds;
+        const mittel = ((nav.cur.aOf(sec.s1 - 1e-6) - nav.cur.aOf(sec.s0)) * jeKm) / sec.len;
+        ok(v <= KARTE.schnell * mittel + 1e-6, `Das Auto der Karte rast: ${(v / mittel).toFixed(1)}-mal so schnell wie im Mittel (${wo()}, vor ${nodeTitle(sec.node)})`);
+        // (hat der Abschnitt auf der Karte selbst weniger Meter als auf der Straße, läuft es dort gleichmäßig langsam: Die
+        // Auffahrt kam erst kurz vor dem Ende der Kante auf sie, A40 Bochum-Zentrum – Kreuz Bochum)
+        if (mittel < 1) K.kurz.add(sec);
+        else {
+          K.langsam = Math.min(K.langsam, v);
+          K.schnell = Math.max(K.schnell, v / mittel);
+        }
+        ok(v >= Math.min(KARTE.steht, mittel * 0.5), `Das Auto der Karte steht: ${v.toFixed(3)} m je Meter Straße (${wo()}, vor ${nodeTitle(sec.node)})`);
+      }
+    }
+  };
+  const orte = places.filter((p) => p.node >= 0);
+  const um = (p, km) => orte.filter((q) => q.node !== p.node && distKm(p.lat, p.lon, q.lat, q.lon) < km);
+  for (let i = 0; i < 100; i++) {
+    const p = orte[Math.floor(rng() * orte.length)];
+    const nah = um(p, 250);
+    if (nah.length) fahre(p, nah[Math.floor(rng() * nah.length)], i % 2 === 1);
+  }
+  ok(K.schritte > 1e6 && K.falsch >= 15, `Karte und Ansage: zu wenig geprüft (${K.schritte} Schritte, ${K.falsch}× falsch ab)`);
+  console.log(
+    `Karte und Ansage: ${K.fahrten} Fahrten, ${K.falsch}× ab, wo das Navi geradeaus wollte · Auto der Karte höchstens ${fmt(K.schnell, 1)}-mal so schnell wie im Mittel, mindestens ${fmt(K.langsam, 2)} m je Meter Straße (ohne ${K.kurz.size} Abschnitte, von denen die Karte weniger Meter zeigt als die Straße hat)`,
+  );
 }
 
 // genug geprüft?

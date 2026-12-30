@@ -326,16 +326,13 @@ function penOf(out) {
 /**
  * Stellen, an denen der Weg eines Abschnitts mit Brücken (crossings.js sectionWater) geteilt wird: jede Stelle der
  * Karte, an der er über Wasser führt, mit dem s, bei dem der Wagen in der Welt über die Mitte der Brücke fährt
- * (zwei Gewässer unter einer Brücke: verteilt über ihre halbe Breite). sec.orig: der ursprüngliche Abschnitt, wenn sec
+ * (mehrere Gewässer unter einer Brücke: um sie verteilt, crossings.js). sec.orig: der ursprüngliche Abschnitt, wenn sec
  * nur sein Rest ab dem Auto ist (recut).
  */
 function waterCuts(sec) {
   const base = sec.orig || sec;
   const cuts = [];
-  for (const b of sectionWater(base)) {
-    const m = b.map.length;
-    b.map.forEach((q, j) => cuts.push({ x: q.x, y: q.y, s: base.s0 + b.s + (m > 1 ? (j / (m - 1) - 0.5) * b.half : 0) }));
-  }
+  for (const b of sectionWater(base)) for (const q of b.map) cuts.push({ x: q.x, y: q.y, s: base.s0 + q.s });
   return cuts;
 }
 /**
