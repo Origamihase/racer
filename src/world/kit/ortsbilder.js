@@ -64,6 +64,7 @@ import { domPaderborn } from './ortsbild-paderborn.js';
 import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { rathausNossen } from './ortsbild-nossen.js';
+import { klosterKreuzlingen, ulrichKreuzlingen } from './ortsbild-kreuzlingen.js';
 import { lindenplatzOffenburg } from './ortsbild-offenburg.js';
 import { rathausVilnius } from './ortsbild-vilnius.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
@@ -331,7 +332,8 @@ export function ortsbilder() {
   platz('Kopenhagen', 'St. Alban’s Church neben dem Gefionbrunnen', albanKopenhagen);
   platz('Kranenburg', 'Stadtmauer und Mühlenturm', linde(15), rund(9, 22, rot, schiefer), boegen(2, 12, 6, ziegel));
   platz('Krausnick', 'Luftschiffhalle am Spreewald', halle(31, 19, stahl), palme(13));
-  platz('Kreuzlingen', 'Klosterkirche St. Ulrich', zwiebel(6, 21), kirche(18, 11, weiss, holz), linde(12));
+  platz('Kreuzlingen', 'Ehemaliges Kloster mit dem Portal von 1761', klosterKreuzlingen);
+  dahinter('Kreuzlingen', 'Klosterkirche St. Ulrich', ulrichKreuzlingen);
   platz('Kuopio', 'Puijo-Turm über dem Wald', tanne(17), aussicht('puijo', 35, stein), tanne(13));
   platz('Köckern', 'Rast an der Seenlandschaft', haus('flach', 16, 7, weiss, blau), speicher('wasser', 7, 18, stahl));
   platz('Königsbrunn', 'Mercateum, der begehbare Globus am Lechfeld', haus('flach', 12, 8, weiss, grau), kirsch(10), mercateum);
