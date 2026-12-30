@@ -64,6 +64,8 @@ import { domPaderborn } from './ortsbild-paderborn.js';
 import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { rathausNossen } from './ortsbild-nossen.js';
+import { rathausWurzen } from './ortsbild-wurzen.js';
+import { bezirksgerichtRattenberg } from './ortsbild-rattenberg.js';
 import { klosterKreuzlingen, ulrichKreuzlingen } from './ortsbild-kreuzlingen.js';
 import { lindenplatzOffenburg } from './ortsbild-offenburg.js';
 import { rathausVilnius } from './ortsbild-vilnius.js';
@@ -425,7 +427,7 @@ export function ortsbilder() {
   platz('Prien am Chiemsee', 'Anleger am Chiemsee', segel(15, weiss), alm(12, 10), segel(17, blau));
   platz('Prora', 'Langer Ferienblock am Strand', hotel(33, 17, stein, weiss), tanne(16));
   platz('Rastatt', 'Rote Barockresidenz', palais(14, 13, ziegel), kuppel(10, 19, lachs), palais(14, 13, ziegel));
-  platz('Rattenberg', 'Bunte Fassaden am Inn', haus('flach', 10, 12, lachs, ton), lauben(10, 13, mint), haus('flach', 9, 10, gelb, rot));
+  platz('Rattenberg', 'Das alte Rathaus mit Uhrtürmchen und Torbogen, daneben die bunten Bürgerhäuser', bezirksgerichtRattenberg);
   platz('Ravensburg', 'Das Obertor am Ende der Marktstraße mit den bunten Häusern links und rechts', marktRavensburg);
   platz('Regensburg', 'Goldenes Kreuz am Haidplatz', haidplatzRegensburg);
   dahinter('Ravensburg', 'Der Mehlsack, der weiße Rundturm über der Altstadt', mehlsack);
@@ -534,7 +536,8 @@ export function ortsbilder() {
   dahinter('Worms', 'Der Kaiserdom mit seinen runden Osttürmen', domWorms);
   platz('Wuppertal', 'Rathaus Elberfeld am Neumarkt', rathausElberfeld);
   platz('Wurster Nordseeküste', 'Leuchtturm Obereversand auf Stelzen', obereversand, segel(15, rot));
-  platz('Wurzen', 'Dom und Schloss an der Mulde', spitz(6, 25, sand, rot), kirche(14, 12, stein, rot), turm('wehr', 9, 18, sand));
+  platz('Wurzen', 'Das Alte Rathaus mit den Bürgerhäusern am Markt', rathausWurzen);
+  dahinter('Wurzen', 'Dom und Schloss an der Mulde', spitz(6, 25, sand, rot), kirche(14, 12, stein, rot), turm('wehr', 9, 18, sand));
   platz('Wyk auf Föhr', 'Friesenhäuser am Hafen', giebel(12, 7, rot, PAL.hay), segel(17, weiss), giebel(10, 7, weiss, PAL.hay));
   platz('Wächtersbach', 'Schloss und Fachwerk im Kinzigtal', fach(10, 9, gelb), palais(15, 12, sand, rot), rund(6, 21, weiss, rot));
   platz('Würzburg', 'Residenz am Frankoniabrunnen', residenzWuerzburg);
