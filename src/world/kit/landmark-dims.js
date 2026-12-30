@@ -312,7 +312,7 @@ export const LANDMARK_DIMS = {
   "platz-Hennigsdorf": {"w":31,"d":11,"h":30},
   "platz-Herford": {"w":34,"d":16,"h":24},
   "platz-Hermeskeil": {"w":31,"d":28,"h":16},
-  "platz-Hilpoltstein": {"w":29,"d":10,"h":26},
+  "platz-Hilpoltstein": {"w":41.4,"d":18.2,"h":25},
   "platz-Hirtshals": {"w":25,"d":11,"h":26},
   "platz-Horn-Bad Meinberg": {"w":31,"d":12,"h":27},
   "platz-Houston": {"w":32,"d":16,"h":37},

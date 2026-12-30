@@ -64,6 +64,7 @@ import { domPaderborn } from './ortsbild-paderborn.js';
 import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { marktHilpoltstein } from './ortsbild-hilpoltstein.js';
 import { marktStaufen } from './ortsbild-staufen.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
@@ -299,7 +300,7 @@ export function ortsbilder() {
   platz('Hennigsdorf', 'Stahlwerk an der Havel', schlot(30, stahl), werk(18, 12, grau), speicher('tank', 8, 18, stahl));
   platz('Herford', 'Rote Hallen des Marta', halle(12, 13, rot), speicher('tank', 8, 24, stahl), halle(14, 17, ziegel));
   platz('Hermeskeil', 'Flugausstellung', flugzeug, tanne(16));
-  platz('Hilpoltstein', 'Heller Bergfried der Burgruine', quader(turm('wehr', 9, 26, sand)), bruchstein(boegen(2, 13, 9, stein)), linde(13));
+  platz('Hilpoltstein', 'Rathaus mit Fachwerkgiebel am Marktplatz', marktHilpoltstein);
   platz('Hirtshals', 'Weißer Leuchtturm an der Nordsee', giebel(9, 7, weiss), turm('feuer', 7, 26, weiss, schiefer), giebel(9, 7, weiss));
   platz('Horn-Bad Meinberg', 'Externsteine', tanne(14), felsen('nadeln', 26, 27, stein));
   platz('Houston', 'Raumfahrtzentrum', halle(17, 12, stahl), rakete);

@@ -141,6 +141,10 @@ export const BAUWERK_CHAT = {
     'Sechs Pfeiler! So zählte Adam 2023 in Helsinki nach: „2, 4, 6, ja, ja, das ist es“ 🏛️', // XRwjv__9TuI 34:58
     'Blau! Adam 2023: „In Finnland gehört es zur breiten Tradition, blaue Fenster zu benutzen“ 💙', // XRwjv__9TuI 33:49
   ],
+  Hilpoltstein: [
+    'Am Markt steht ein rosa Haus! Adam 2018: „ich denke nie an einen rosa Elefanten“ 🐘', // hwIbo9D8WAI 2:49:12
+    'Laden im Fachwerk! Verkäuferin: „da bin ich die Falsche“ – „Du bist doch die Einzige hier“ 😂', // YKOWUZebxEw 1:53:13
+  ],
   Jerewan: [
     'Im Museum hier liegen 400.000 Stücke. Auf dem Markt hieß es 2025: „Alles kostet 1.000“ 🏺😂', // scseaZ5VoeQ 8:35
     'Alte Schätze! Adam 2025 hier beim Handeln: „Nicht, dass ich damit einen Fluch auslöse“ 🏺😱', // scseaZ5VoeQ 15:46
