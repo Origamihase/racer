@@ -88,7 +88,6 @@ function sockel(b, w, d, h, o = {}) {
     if (near) F.box(s * Math.sin(0.62) * 1.06, 0.15, 0.33 + Math.cos(0.62) * 1.06, 0.1, 2.39, 0.1, STAHL, { skip: 'tb' });
   }
   if (near) F.lathe(0, 2.53, 0.33, [[0, 0], [1.12, 0], [1.12, 0.3], [0, 0.3]], STAHL, { seg: 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
-  else F.box(0, 2.53, 0.72, 2, 0.3, 1.4, STAHL, { skip: 'klrt' });
   if (near) {
     for (const s of [-1, 1]) b.at(0, 0, 0.33, (s * Math.PI) / 4, () => {
       // (ein Flügel ist die vordere Hälfte seiner Ebene, die andere steckt im Haus)
