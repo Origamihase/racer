@@ -22,8 +22,9 @@ export const H = {
   telefon: 39, // Neigung des Telefons
   abgestellt: 40, // 1: Die Tasche hängt nicht an der Hand, sie steht neben den Füßen am Boden
   dach: 41, breit: 44, lang: 45, // Mitte des Schirmdachs (x, y, z ab dem Boden unter der Figur), wie breit und wie lang es ist (1: offen)
+  eingesteckt: 46, // 1: Das Telefon ist in der Tasche, die Hand braucht er für den Schirm
 };
-export const HALTUNG = 46;
+export const HALTUNG = 47;
 export const neueHaltung = () => new Float64Array(HALTUNG);
 export const neueGelenke = () => new Float64Array(GELENKE * 12);
 
@@ -392,7 +393,11 @@ export function anhang(K, h, B, x = 0, y = 0, z = 0, yaw = 0) {
     ORT2[2] = z - sy * lx + cy * lz;
     spanne(B, J.stock, handOrt(K, B, 1, ORT), ORT2, sy, cy);
   }
-  if (look.telefon) anHand(K, B, J.telefon, -1, yaw + h[H.ky], h[H.telefon], 0);
+  // (hängt das Handy, kippt es unten etwas nach außen, weg von Mantel und Bein)
+  if (look.telefon) {
+    const a = anHand(K, B, J.telefon, -1, yaw + h[H.ky], h[H.telefon], 0.2 * Math.max(0, h[H.telefon] - 1.25));
+    if (h[H.eingesteckt]) for (let i = 0; i < 9; i++) B[a + i] *= 1 - h[H.eingesteckt];
+  }
   if (look.ballon) anHand(K, B, J.ballon, 1, yaw, h[H.schwung] * 0.5, h[H.schwung] * 0.4);
   if (look.schirm) {
     // der Stiel zeigt von der Hand zur Mitte des Dachs, es sitzt an seinem Ende
@@ -676,6 +681,7 @@ export function gehen(h, p, o = {}) {
     h[k + 1] = -Math.cos(v) * r;
     h[k + 2] = Math.sin(v) * r;
   }
+  if (o.K?.look?.telefon) h[H.hR] -= 0.15; // (das Handy in der Hand schwingt am Mantel vorbei)
   h[H.schwung] = -0.16 * a * Math.cos(w - 0.5);
   stockSchritt(h, q, a);
   return h;
@@ -901,12 +907,15 @@ export function spielen(h, K, t, seed = 1) {
   return h;
 }
 
+/** So weit vor der Mitte des Sitzes liegen die Knie (m): 5 cm vor dem vordersten Brett der Bank (parts.js bench), 5 cm vor dem Stuhl im Café. */
+const KNIE = { bank: 0.3, stuhl: 0.26 };
 /**
  * Sitzen auf einer Fläche in der Höhe sitz (m über dem Boden), weich, wie sie sind, sinken sie ein Stück ein. Die Beine sind
  * kürzer, als eine Bank hoch ist: Die Knie liegen etwas tiefer als die Hüfte, dann stehen die Füße am Boden. Kinder reichen
- * nicht hinunter, sie lassen die Beine baumeln.
+ * nicht hinunter, sie lassen die Beine baumeln. Sie sitzen vorn auf der Kante: Weiter hinten lägen die Knie noch über dem Sitz,
+ * und sein vorderstes Brett schnitte durch die Schienbeine. tisch: so weit vor der Mitte des Sitzes beginnt eine Tischplatte (m).
  */
-export function sitzen(h, K, sitz, t, seed = 1) {
+export function sitzen(h, K, sitz, t, seed = 1, tisch = 0) {
   ruhe(h);
   const q = K.bein / 0.6836;
   const huefte = sitz + K.oberschenkel * 0.5;
@@ -916,6 +925,10 @@ export function sitzen(h, K, sitz, t, seed = 1) {
   const fehlt = huefte - K.ANK - K.L1;
   const tief = Math.max(0, Math.min(fehlt, K.L1 * 0.74)); // so viel liegt das Knie tiefer
   const vorn = Math.sqrt(K.L1 * K.L1 - tief * tief); // so weit vor der Hüfte
+  // (am Tisch rückt niemand weiter vor, als sein Bauch Platz hat)
+  const platz = tisch ? tisch - K.bauchVorn : 1;
+  const vor = Math.max(0, Math.min(tief, platz, (tisch ? KNIE.stuhl : KNIE.bank) - vorn));
+  h[H.pz] = vor / q;
   const luft = Math.max(0, fehlt - tief);
   const baumelt = weich(luft / 0.06);
   for (const [i, sx] of [[H.fL, 1], [H.fR, -1]]) {
@@ -924,7 +937,7 @@ export function sitzen(h, K, sitz, t, seed = 1) {
     const schwingt = baumelt * Math.sin(t * 2.3 + seed + (sx > 0 ? 0 : 2.4)) * (0.45 + 0.55 * wechsel(t, 7, 1.5, seed + 35));
     h[i] = sx * 0.012;
     h[i + 1] = (luft + baumelt * 0.012 * (1 + schwingt * schwingt)) / q;
-    h[i + 2] = vorn / q + setzt * (1 - baumelt) + (0.075 * K.s * schwingt) / q;
+    h[i + 2] = (vorn + vor) / q + setzt * (1 - baumelt) + (0.075 * K.s * schwingt) / q;
     h[i + 3] = baumelt * (0.22 - 0.3 * schwingt);
   }
   // Die Hände liegen vorn auf den Oberschenkeln, vor dem Stoff (weiter hinten steckten sie im Saum), so tief die Arme reichen
@@ -933,6 +946,12 @@ export function sitzen(h, K, sitz, t, seed = 1) {
   const auf = Math.max((oben - (K.yS - K.hipY)) / K.arm, -Math.sqrt(Math.max(0.1, 0.95 - weit * weit)));
   hand(h, 1, -0.08, auf, weit, 0.8, -0.5, -0.6);
   hand(h, -1, -0.08, auf, weit, 0.8, -0.5, -0.6);
+  if (K.look.telefon) {
+    // (das Handy liegt flach über dem Schoß, die Hand etwas höher und weiter vorn: Mit der Kante nach unten steckte es im Mantel)
+    h[H.hR + 1] += 0.14;
+    h[H.hR + 2] += 0.12;
+    h[H.telefon] = 1.25;
+  }
   h[H.abgestellt] = 1;
   umsehen(h, t, seed, 1);
   return h;
