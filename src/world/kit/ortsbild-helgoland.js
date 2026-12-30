@@ -33,6 +33,7 @@ const lagen = (n, saat) => {
   });
 };
 
+const senk = ([x, y, z]) => [x, y - 0.015, z]; // ein Tritt beginnt knapp unter der Kante, damit keine Wand in seiner Fläche endet
 /**
  * Fels aus Lagen: umriss ist der Grundriss gegen den Uhrzeigersinn, profil(t) [Vielfaches, Versatz nach rechts] in der Höhe t, kipp die
  * Neigung der Lagen (Meter Höhe je Meter nach rechts), rau wie weit die Lagen vor- und zurücktreten, stufen wie weit die Wand nach oben absatzweise zurückspringt, kopf ab welcher Höhe
@@ -52,27 +53,28 @@ function schichtfels(b, { umriss, h, profil, kipp, rau, stufen, kopf, kuppe, anz
     const [q, dx] = profil(t);
     const vor = (aus + (zufall(k + saat, j) - 0.5) * 0.55) * rau - (t > 0.25 + 0.6 * zufall(k, saat) ? stufen * (0.4 + 0.6 * zufall(k, saat + 1)) : 0) - (t > 0.6 + 0.3 * zufall(k, saat + 5) ? stufen * 0.6 : 0);
     const [x, z] = [mx + dx + (umriss[k][0] - mx) * q + nach[k][0] * vor, mz + (umriss[k][1] - mz) * q + nach[k][1] * vor];
-    return (y, hub) => [x, y ? max(0.2, h * y + (kipp * (x - mx) + hub * 0.5) * min(1, y * 3)) : 0, z];
+    return [x, z];
   };
+  const auf = ([x, z], y, hub) => [x, y ? max(0.2, h * y + (kipp * (x - mx) + hub * 0.5) * min(1, y * 3)) : 0, z];
   let [unten, vor] = [0, null];
   const gras = [];
   for (const [j, [t, aus, ton]] of lagen(anzahl, saat).entries()) {
     const ecke = Array.from({ length: n + 1 }, (_, i) => punkt(i, (t + unten) / 2, j, aus));
-    const hub = m => i => (m === anzahl ? 0 : zufall((i % n) + saat, m + 40) - 0.5);
-    const [fuss, kante] = [[unten, hub(j)], [t, hub(j + 1)]].map(([y, f]) => ecke.map((p, i) => p(y, f(i))));
+    const hub = (m, i) => (m === anzahl ? 0 : zufall((i % n) + saat, m + 40) - 0.5);
+    const [fuss, kante] = [[unten, j], [t, j + 1]].map(([y, m]) => ecke.map((p, i) => auf(p, y, hub(m, i))));
     const hell = max(0, min(0.72, (t - kopf) * 2.2)) * (0.55 + 0.45 * zufall(j, saat + 9));
     for (let i = 0; i < n; i++) {
       const c = j && zufall(i + saat, j + 3) > 0.74 ? mix(ton, rot[(i + j) % 4], 0.6) : ton;
       F.quad(fuss[i], fuss[i + 1], kante[i + 1], kante[i], mix(c, guano, hell * (0.7 + 0.6 * zufall(i, j))));
       if (!vor) continue;
-      const tritt = [vor[i], vor[i + 1], fuss[i + 1], fuss[i]];
+      const tritt = [senk(vor[i]), senk(vor[i + 1]), fuss[i + 1], fuss[i]];
       if (kuppe === wiese && t > 0.3 && zufall(i, j + 21) > 0.45 && nach[i][1] > 0.3) gras.push(tritt);
       else F.quad(...tritt, mix(mix(c, guano, 0.15), guano, hell));
     }
     [vor, unten] = [kante, t];
   }
   const mitte = [mx + profil(1)[1], vor.slice(0, n).reduce((s, p) => s + p[1], 0) / n + 0.35, mz];
-  const oben = () => { for (let i = 0; i < n; i++) F.tri(vor[i], vor[i + 1], mitte, kuppe); };
+  const oben = () => { for (let i = 0; i < n; i++) F.tri(senk(vor[i]), senk(vor[i + 1]), mitte, kuppe); };
   if (kuppe === wiese) b.organisch(() => { oben(); for (const q of gras) F.quad(...q, wiese); }, RINDE);
   else oben();
   return vor;
