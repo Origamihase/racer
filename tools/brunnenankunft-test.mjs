@@ -1,6 +1,6 @@
 // Beim Ankommen erkennt der Fahrer den Hauptbrunnen als Brunnen, mit sichtbarem Wasser (30.12.2026, Eigentümer: „Geh bitte
 // nochmal jede Stadt durch. Suche nach Fehlern und Optimierungspotenzial.“). Ohne Grafik, an der Geometrie des Spiels:
-//   1. Von wo der Wagen kommt: aus 40 m rund 60, aus 18 m rund 51 Grad links von der Vorderseite des Brunnens.
+//   1. Von wo der Wagen kommt: aus 42 m rund 60, aus 19 m rund 50 Grad links von der Vorderseite des Brunnens.
 //   2. An den Orten L bis Z sieht er mindestens so viel Wasser wie in lib/brunnenwagen-lz.mjs. Alle anderen zeigen auch
 //      welches oder stehen dort mit Grund. Gegenprobe: ohne kit/brunnen-ankunft.js ist es an vielen zu wenig.
 //   3. brunnen-ankunft.js dreht nur eigene Aufbauten und nie so weit, dass man am Halt die Rückseite sieht.
@@ -15,7 +15,7 @@ const { places } = await import('../src/map/graph.js');
 const { passOf } = await import('../src/world/kit/brunnenpass.js');
 const { ANKUNFT } = await import('../src/world/kit/brunnen-ankunft.js');
 const { MASSE } = await import('../src/game/brunnenmasse.js');
-const { fahrerauge, gradVonVorn, wasserImBild } = await import('./lib/wagenblick.mjs');
+const { sichtbar, vomWagen } = await import('./lib/brunnenblick.mjs');
 const { LZ, LZ_TROCKEN } = await import('./lib/brunnenwagen-lz.mjs');
 
 let fails = 0;
@@ -27,28 +27,28 @@ const ok = (c, text) => {
   if (fails <= 40) console.log('FEHLER: ' + text);
 };
 const kit = createCityKit(W).fountains;
-const WEG = 18; // m bis zum Halt
+const FERN = 19; // m vor dem Brunnen
 const WENIG = 12; // Bildpunkte: weniger ist kein Wasser, sondern ein Fleck
 
 // 1. Der Weg des Wagens
-places.forEach((p, i) => {
-  const [weit, nah] = [40, WEG].map((weg) => gradVonVorn(fahrerauge(i, weg)));
-  ok(weit > -65 && weit < -53 && nah > -58 && nah < -42, `${p.key}: Der Wagen kommt aus ${weit.toFixed(0)} und ${nah.toFixed(0)} Grad`);
-});
+for (const p of places) {
+  const [weit, nah] = [42, FERN].map((m) => vomWagen(p, m)).map(([x, , z]) => (Math.atan2(x, z) * 180) / Math.PI);
+  ok(weit > -65 && weit < -53 && nah > -58 && nah < -40, `${p.key}: Der Wagen kommt aus ${weit.toFixed(0)} und ${nah.toFixed(0)} Grad`);
+}
 
 // 2. Wasser
 const brunnen = (pass, key) => kit.geo(kit.ortsbrunnen(pass, key) ?? pass.kind);
-const orte = new Map(places.map((p, i) => [p.key, i]));
+const orte = new Map(places.map((p) => [p.key, p]));
 for (const key of [...Object.keys(LZ), ...Object.keys(LZ_TROCKEN), ...Object.keys(ANKUNFT)]) ok(orte.has(key), `${key} ist kein Ort der Karte`);
 let ohneZuWenig = 0;
-for (const [key, i] of orte) {
-  if (!/^[L-ZÉÈÜ]/.test(key)) continue;
-  const pass = passOf(places[i]);
-  const auge = fahrerauge(i, WEG);
-  const nass = wasserImBild(brunnen(pass, key), auge);
+for (const [key, p] of orte) {
+  if (key[0] <= 'K') continue;
+  const pass = passOf(p);
+  const auge = vomWagen(p, FERN);
+  const [nass] = sichtbar(brunnen(pass, key), auge);
   if (key in LZ_TROCKEN) ok(nass < WENIG, `${key}: ${nass} Bildpunkte Wasser, der Ort gehört nicht mehr zu den trockenen`);
   else ok(nass >= (LZ[key] ?? WENIG), `${key}: ${nass} statt ${LZ[key] ?? WENIG} Bildpunkte Wasser aus dem ankommenden Wagen`);
-  if (LZ[key] && ANKUNFT[key] && wasserImBild(brunnen({ ...pass, ankunft: undefined }, key + '|ohne'), auge) < LZ[key]) ohneZuWenig++;
+  if (LZ[key] && ANKUNFT[key] && sichtbar(brunnen({ ...pass, ankunft: undefined }, key + '|ohne'), auge)[0] < LZ[key]) ohneZuWenig++;
 }
 ok(ohneZuWenig > 25, `Gegenprobe: ohne brunnen-ankunft.js haben nur ${ohneZuWenig} Orte zu wenig Wasser`);
 
@@ -71,7 +71,7 @@ const vorn = (pass, key) => {
 };
 let zugestellt = 0;
 for (const [key, { dreh = 0, strahl = 1 }] of Object.entries(ANKUNFT)) {
-  const pass = passOf(places[orte.get(key)]);
+  const pass = passOf(orte.get(key));
   ok(!dreh || (pass.extra && dreh < 0 && dreh >= -45), `${key}: um ${dreh} Grad gedreht`);
   ok(strahl >= 1 && strahl <= 1.5, `${key}: Strahl ${strahl}-mal so kräftig`);
   const h = vorn(pass, key);

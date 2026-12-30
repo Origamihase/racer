@@ -1,6 +1,6 @@
 // Wie ein Hauptbrunnen den ankommenden Wagen empfängt (Eigentümer, 30.12.2026: „Geh bitte nochmal jede Stadt durch. Suche nach
 // Fehlern und Optimierungspotenzial.“). Gebaut ist jeder mit seiner Vorderseite (+z) zum haltenden Wagen (xxl/plan.js squareOf).
-// Der ankommende sieht ihn aber von links: aus 40 m um 60, aus 18 m um 51 Grad neben der Vorderseite (tools/lib/wagenblick.mjs).
+// Der ankommende sieht ihn aber von links: aus 42 m um 60, aus 19 m um 50 Grad neben der Vorderseite (tools/lib/brunnenblick.mjs).
 //   dreh    Grad, um die er sich dem ankommenden Wagen zuwendet (minus: nach links), wo von dort sonst ein Stock, eine
 //           Seitenwand oder eine Figur vor dem Wasser steht. Höchstens die Hälfte bis drei Viertel des Wegs: Am Halt und in den
 //           Kamerafahrten von BrunnenTV, die auf der anderen Seite stehen, sieht man seine Vorderseite auch.
