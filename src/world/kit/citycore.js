@@ -2235,6 +2235,7 @@ GLAS.add(RAUM);
 const LAIBUNG = 0x3b3a3c;
 const LICHT_AN = 3; // nachts brennt Licht in Fenstern mit fensterWahl darunter (drei von sieben), dazu in jedem Schaufenster
 const SOFFIT_DACH = 0x7d7064; // Untersicht der Haus-Dächer (Sattel- und Walmdach)
+const TRAUFBRETT = mix(CITY.woodDark, CITY.ink, 0.6);
 // für die schlanke Hinterhaus-Form (haus-bau.js hinterhaus): dieselben Farben wie die Fenster der Häuser vorn
 export const FENSTER = { glas: PANE_A, raum: RAUM, gardine: GARDINE, rollo: ROLLO, laibung: LAIBUNG, untersicht: SOFFIT_DACH };
 
@@ -2723,10 +2724,11 @@ export class Bau {
       this.dach(() => P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT_DACH, downTo: this.F }), art);
       if (neu) this.dach(() => P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 }), P === this.R ? 0 : STOFFDACH);
       if (neu) {
-        // Traufbrett vor der Stirn beider Traufen, dunkles Holz
+        // Traufbrett vor der Stirn beider Traufen, dunkles Holz (dunkler als Fass und Bank: Unter Schiefer und Steinplatten
+        // leuchtete es rostorange wie eine Kante aus Ziegeln)
         for (const sg of [-1, 1]) {
           const xs = sg * (span + oe + 0.015);
-          this.F.box(xs, ye - t - 0.04, 0, 0.05, t + 0.06, 2 * (len + og) + 0.04, CITY.woodDark ?? PAL.timber, { skip: 'tb', g: [0.9, 1.02] });
+          this.F.box(xs, ye - t - 0.04, 0, 0.05, t + 0.06, 2 * (len + og) + 0.04, TRAUFBRETT, { skip: 'tb', g: [0.9, 1.02] });
         }
         // glatt: drei leichte Helligkeitsbänder je Dachseite, knapp über der Fläche
         if (art === STOFFDACH) this.dach(() => {

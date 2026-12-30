@@ -41,7 +41,7 @@ export const WALLS = {
   backstein: BACKSTEINE.backstein,
   klinker: BACKSTEINE.klinker,
   gelbklinker: BACKSTEINE.gelbklinker,
-  schiefer: [0x474c54, 0x51565f, 0x3f444b, 0x5a5f66],
+  schiefer: [0x6b7580, 0x76808b, 0x636d78, 0x7c858f],
   holz: [0x9a6a44, 0x8a5c3b, 0xa8774d, 0x7e5536],
   falun: [0xa8443a, 0x9c3e36, 0xb24c40],
   barock: [0xf1d27a, 0xeec27f, 0xf0cdbf, 0xe4ddcf, 0xf3e1a6, 0xe9b98f],
