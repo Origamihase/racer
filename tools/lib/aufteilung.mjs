@@ -14,7 +14,7 @@ const kosten = [
   'streamgags 106 mitverkehr 100 standwagen 100 nahansicht 98 stadttiefe 94 xxl 93 spielspass 89',
   'koplanar 88 leine 83 lichtkarte 81 wiederholung 83 scheiben 73 schilder 73 brunnenhalt 73',
   'weihnachtsmarkt 72 vorderseiten 72 sprache 70 fernziel 69 laden2 67 brunnen 67 taktgeber 63',
-  'brunnensicht 62 fernverkehr 60 nachtlicht 59 reihen 59 tafelplatz 58 bausteine 54 raten 54',
+  'brunnensicht 62 brunnenblick 60 fernverkehr 60 nachtlicht 59 reihen 59 tafelplatz 58 bausteine 54 raten 54',
   'wasser 53 flusskarte 53 ortsraten 52 schirm 52 burgen 52 grossstadt 52 lava 51',
   'testlauf5 50 heyomi 49 marktkauf 49 rubriken 48 wiper 48 durchsicht 47 wahrzeichenblick 46',
   'ortsbilder 43 ortschat 42 verkehr 42 leben 41 geaendert 40 prost 39 sperrflaechen 39',
