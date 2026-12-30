@@ -37,6 +37,8 @@ const LESER = [0.44, 1.06, 1.12];
 const HALS = new THREE.Vector3(0, 0.6, -0.006);
 
 const IM_STAND = { tag: 5, nacht: 13, weit: 6, winkel: 0.8, von: [-2.2, 2.35, 1.5], zu: [-0.5, 0.95, -0.1] };
+// Wenn er sie nach den Minuten fragt, schaut er zu ihr: Das Licht des Stands traf nur seinen Hinterkopf
+const VON_IHR_HER = { ...IM_STAND, von: [1.5, 2.3, 2.4], zu: [0.05, 1.0, 1.0] };
 const VOR_DEM_STAND = { tag: 0, nacht: 13, weit: 7, winkel: 0.8, von: [-0.7, 2.5, 5], zu: [-1.3, 0.6, 2.7] };
 
 /** Einstellungen (Felder: erlebnis.js). */
@@ -45,7 +47,7 @@ export const MASSAGE_SHOTS = {
   preis: { pos: [-0.3, 0.7, 4.2], look: [-0.97, 0.9, 2.3], fov: 34, quer: 38, hin: [-0.02, 0.02, -0.14], licht: VOR_DEM_STAND, hoch: { look: [-1.07, 0.9, 2.3] } },
   adam: { pos: [-1.25, 0.86, 4.35], look: [-1.1, 0.74, 2.7], fov: 38, quer: 34, hin: [0.05, 0, -0.16], licht: VOR_DEM_STAND },
   sie: { pos: [-0.35, 1.42, 2.55], look: [0.88, 1.42, 0.95], fov: 38, quer: 34, hin: [0.06, 0, -0.12] },
-  fragt: { pos: [0.62, 1.3, 2.7], look: [0.0, 1.13, 1.0], fov: 38, quer: 34, hin: [-0.05, 0, -0.14] },
+  fragt: { pos: [0.62, 1.3, 2.7], look: [0.0, 1.13, 1.0], fov: 38, quer: 34, hin: [-0.05, 0, -0.14], licht: VON_IHR_HER },
   liegt: { pos: [-2.15, 1.75, 1.75], look: [-0.1, 1.02, -0.15], fov: 42, quer: 40, hin: [0.2, -0.05, -0.15] },
   kopf: { pos: [-2.0, 1.2, 0.42], look: [-0.78, 1.06, -0.1], fov: 38, quer: 34, hin: [0.12, 0, -0.04] },
   seite: { pos: [-0.75, 1.5, 1.45], look: [-0.3, 1.05, -0.1], fov: 44, quer: 40, hin: [0.25, -0.03, -0.1] },

@@ -7,7 +7,7 @@ import { ACTIONS, PAD_BUTTONS, PAD_DRIVE } from '../input.js';
 import { AKTIONEN, TOUCH_BUTTONS, TOUCH_LABELS } from './touch.js';
 import { FULLSCREEN_KEY } from './fullscreen.js';
 
-const KEY_NAMES = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Leertaste', Escape: 'Esc', Enter: 'Enter' };
+const KEY_NAMES = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Leertaste', Escape: 'Esc', Enter: 'Enter', NumpadEnter: 'Enter' };
 // Belegung der Tastatur des Systems (e.code → Zeichen), sobald loadKeyLayout sie hat; sonst null
 let layout = null;
 /**
@@ -50,8 +50,8 @@ const DPAD = { 12: '↑', 13: '↓', 14: '←', 15: '→' };
 /** Name eines Gamepad-Knopfs (Nummer der Standard-Belegung). */
 export const padName = (i) => (DPAD[i] ? '✚ ' + DPAD[i] : PAD_NAMES[i] ?? 'Knopf ' + i);
 
-/** Tasten einer Aktion, in der Reihenfolge der Tabelle (['↑', 'W']). */
-export const keysOf = (action) => Object.keys(ACTIONS).filter((c) => ACTIONS[c] === action).map(keyName);
+/** Tasten einer Aktion, in der Reihenfolge der Tabelle (['↑', 'W']). Beide Enter heißen gleich und stehen einmal da. */
+export const keysOf = (action) => [...new Set(Object.keys(ACTIONS).filter((c) => ACTIONS[c] === action).map(keyName))];
 /** Gamepad-Knöpfe einer Aktion (['Y']). */
 export const padOf = (action) => Object.keys(PAD_BUTTONS).filter((i) => PAD_BUTTONS[i] === action).map((i) => padName(+i));
 /** Beschriftung des Touch-Knopfs einer Aktion (mit Symbol) oder null. */

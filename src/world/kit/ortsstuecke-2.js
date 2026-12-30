@@ -470,7 +470,7 @@ function mobilerBrunnen({ F, lod }) {
   const seg = lod ? 8 : 14;
   F.rbox(0, 0, 0, 1.06, 0.12, 1.0, 0.05, PAL.lavendel[1]);
   F.lathe(0, 0.11, 0.1, [[0.26, 0], [0.2, 0.14], [0.21, 0.24], [0.37, 0.44], [0.41, 0.5]], [weiss, weiss, weiss, weiss], { seg, top: false });
-  F.lathe(0, 0.6, 0.1, [[0.4, 0], [0.45, 0.02], [0.43, 0.07], [0.29, 0.06]], [PAL.awning[1], PAL.awning[1], PAL.awning[1]], { seg, top: false });
+  F.lathe(0, 0.6, 0.1, [[0.4, 0], [0.45, 0.02], [0.43, 0.07], [0.29, 0.06], [0.285, 0.01]], PAL.awning[1], { seg, top: false });
   F.disc(0, 0.625, 0.1, 0.31, PAL.wall[3], { up: true, seg });
   F.rbox(0, 0.55, -0.33, 0.76, 0.52, 0.24, 0.06, weiss);
   F.rbox(0, 1.05, -0.33, 0.82, 0.08, 0.29, 0.03, PAL.awning[1]);

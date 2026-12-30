@@ -64,4 +64,32 @@ for (const art of [(r) => saum.stueck(stueck, r), (r) => saum.autobahn(r)]) {
   for (const [i, n] of winter.entries()) assert.equal(n[0], summe(sommer[i]), 'Stellen am Rand verschoben');
   assert.deepEqual(beete(12), winter);
 }
+
+// Die Büsche daneben blühen nur, solange die Bäume Laub tragen und kein Herbst ist. Gezählt wird, was gezeichnet würde:
+// Ecken der Nahform, deren Farbe kein Grün ist.
+const { nodes } = await import('../src/map/graph.js');
+const { dreiecke, pflanzGeo } = await import('../src/world/xxl/pflanzen.js');
+const buschBei = (name, k) => {
+  const node = name ? nodes.findIndex((n) => n.name === name) : -1;
+  assert(!name || node >= 0, name + ' fehlt auf der Karte');
+  Object.assign(world, { view: null, pieces: new Map(), frames: { byId: new Map() }, trip: { cur: { sections: [{ s0: 0, s1: 1000, len: 1000, node }] } } });
+  world.towns.kalender = k;
+  world.abgleiche = (world.abgleiche ?? 0) + 1;
+  saum.update(500, 0);
+  const g = pflanzGeo('bush'), [{ start, count }] = g.userData.formen, C = g.attributes.color;
+  let bunt = 0;
+  for (let i = start; i < start + count; i++) if (C.getX(g.index.getX(i)) >= C.getY(g.index.getX(i))) bunt++;
+  return { bunt, gruen: count - bunt };
+};
+const voll = dreiecke('bush');
+const sommerbusch = buschBei(null, null);
+assert(sommerbusch.bunt > 0, 'Im Sommer hat der Busch keine Blüten');
+for (const [name, monate] of [[null, [5, 6, 7, 8, 9]], ['Kapstadt', [10, 11, 12, 1, 2, 3]], ['Miami', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]]) {
+  for (let m = 1; m <= 12; m++) {
+    const { bunt, gruen } = buschBei(name, tag(m));
+    assert.equal(bunt, monate.includes(m) ? sommerbusch.bunt : 0, `Blüten am Busch, ${name ?? 'Mitte'}, Monat ${m}`);
+    assert.equal(gruen, sommerbusch.gruen, 'Das Laub des Busches bleibt ganz');
+    assert.deepEqual(dreiecke('bush'), voll, 'Die Dichte des Waldes hängt am Kalender');
+  }
+}
 console.log('Straßenrand in ' + Object.keys(FLOR).length + ' Gegenden und zwölf Monaten geprüft.');

@@ -40,6 +40,11 @@ export const ANLAUF = { los: 0.15, stufe: 0.85, ab: 1.12, platsch: 1.75, flug: 0
 const GAST_LAUF = { los: 0, stufe: 0.7, ab: 0.92, platsch: 1.45, flug: 0.3 };
 
 const IN_DER_HALLE = { tag: 4.5, nacht: 12, weit: 6.5, winkel: 0.95, von: [-0.2, 2.5, 2.4], zu: [0.5, 0.6, -0.4] };
+// Vor dem Anlauf steht er draußen auf dem Platz: Das Licht der Halle scheint über ihn hinweg hinein, nachts stand er im Dunkeln
+const VOR_DER_HALLE = { tag: 3, nacht: 12, weit: 7.5, winkel: 0.95, von: [-0.5, 2.5, 5.1], zu: [0.45, 0.6, 2.2] };
+
+// Der Gast an der Theke schaut herein: Das Licht der Halle traf nur seinen Rücken
+const AUF_DEN_KUNDEN = { ...IN_DER_HALLE, von: [0.5, 2.4, 0.1], zu: [1.6, 1.2, 1.84] };
 
 /** Einstellungen (Felder: erlebnis.js). */
 export const BAELLEBAD_SHOTS = {
@@ -47,7 +52,7 @@ export const BAELLEBAD_SHOTS = {
   klein: { pos: [0.15, 1.35, 3.3], look: [-1.15, 0.62, 0.9], fov: 42, quer: 44, hin: [-0.1, -0.03, -0.14] },
   gross: { pos: [-1.35, 1.5, 3.35], look: [0.35, 0.78, 0.1], fov: 46, quer: 46, hin: [0.12, 0.02, -0.16] },
   adam: { pos: [-0.35, 1.02, 3.0], look: [-0.42, 0.92, 1.4], fov: 40, quer: 38, hin: [0.05, 0, -0.14] },
-  anlauf: { pos: [0.02, 0.92, 4.75], look: [0.36, 0.78, 2.6], fov: 38, quer: 36, hin: [0.05, 0, -0.16] },
+  anlauf: { pos: [0.02, 0.92, 4.75], look: [0.36, 0.78, 2.6], fov: 38, quer: 36, hin: [0.05, 0, -0.16], licht: VOR_DER_HALLE },
   sprung: { pos: [-1.05, 1.42, 1.6], look: [0.34, 0.86, 0.35], fov: 62, quer: 58, hin: [0, 0.02, -0.05], blick: [0.3, 0.02, -0.8], dauer: 1.9 },
   drin: { pos: [1.16, 1.2, 0.8], look: [0.68, 0.74, -0.52], fov: 40, quer: 38, hin: [-0.04, -0.02, -0.08] },
   kleinNah: { pos: [-1.35, 1.0, 2.05], look: [-1.8, 0.42, 0.3], fov: 40, quer: 38, hin: [-0.06, -0.03, -0.1] },
@@ -56,13 +61,17 @@ export const BAELLEBAD_SHOTS = {
   gast: { pos: [0.2, 1.3, 1.0], look: [1.25, 0.86, -0.75], fov: 46, felder: 44, hin: [0.05, 0, -0.1], hoch: { pos: [0.3, 1.4, 1.6], quer: 44 } },
   theke: { pos: [1.36, 1.12, 2.75], look: [1.66, 0.86, 1.0], fov: 38, quer: 36, hin: [0.03, 0, -0.14] },
   kasse: { pos: [-0.45, 1.3, 2.25], look: [1.6, 1.04, 1.4], fov: 42, felder: 42, hin: [0.16, 0, -0.06], hoch: { pos: [-0.75, 1.4, 2.5], quer: 40 } },
-  kunde: { pos: [1.08, 1.14, 0.62], look: [1.62, 1.38, 1.84], fov: 44, quer: 40, hin: [0.03, 0, 0.06] },
+  kunde: { pos: [1.08, 1.14, 0.62], look: [1.62, 1.38, 1.84], fov: 44, quer: 40, hin: [0.03, 0, 0.06], licht: AUF_DEN_KUNDEN },
   rettung: { pos: [0.55, 1.34, 1.3], look: [0.22, 0.98, -0.5], fov: 50, quer: 46, hin: [-0.03, 0, -0.1] },
   becken: { pos: [-0.35, 2.1, 1.5], look: [0.95, 0.42, -0.72], fov: 56, quer: 60, hin: [0.12, 0.05, -0.1] },
-  rennen: { pos: [0.6, 1.5, 1.95], look: [0.9, 0.62, -0.75], fov: 54, quer: 62, hin: [0.3, -0.04, -0.12], dauer: 3.4 },
+  // (hochkant passt die Bahn nicht ganz ins Bild: Die Kamera steht weiter hinten und schwenkt mit, sonst fehlt Mini Adam am Start)
+  rennen: {
+    pos: [0.6, 1.5, 1.95], look: [0.9, 0.62, -0.75], fov: 54, quer: 62, hin: [0.3, -0.04, -0.12], dauer: 3.4,
+    hoch: { pos: [0.4, 1.6, 3.0], look: [0.05, 0.62, -0.75], quer: 41, blick: [1.3, 0, 0], dauer: 5 },
+  },
   sieg: { pos: [1.5, 1.12, 0.9], look: [2.02, 0.78, -0.42], fov: 40, quer: 38, hin: [0.05, 0, -0.08] },
   wartetVorn: {
-    pos: [0.1, 1.0, 4.6], look: [0.32, 0.62, 2.9], fov: 40, quer: 38, tafel: true, hin: [0.05, 0, -0.1],
+    pos: [0.1, 1.0, 4.6], look: [0.32, 0.62, 2.9], fov: 40, quer: 38, tafel: true, hin: [0.05, 0, -0.1], licht: VOR_DER_HALLE,
     // Bleibt neben der Tafel nur ein sehr niedriger Streifen (375 × 309), schaut sie etwas höher, sonst stieße sein Kopf an den Chat
     imQuerformat: (F) => F.left === 0 && F.bottom - F.top >= 48 && F.bottom - F.top < 120 && { look: [0.32, 0.7, 2.9] },
   },

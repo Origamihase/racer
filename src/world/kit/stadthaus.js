@@ -1490,6 +1490,8 @@ export const KLEID = {
           for (const f of [1, 2]) for (let i = 0; i < n; i++) {
             const y = m.boden(f) + 2.97;
             F.quad([m.x(i) - 0.85, y - 0.55, 0.75], [m.x(i) + 0.85, y - 0.55, 0.75], [m.x(i) + 0.85, y, 0.06], [m.x(i) - 0.85, y, 0.06], 0x8f3a3f, { g: [0.88, 1.05] });
+            // die Unterseite: Von der Straße aus sieht man das Tuch nur von unten
+            F.quad([m.x(i) - 0.85, y, 0.06], [m.x(i) + 0.85, y, 0.06], [m.x(i) + 0.85, y - 0.55, 0.75], [m.x(i) - 0.85, y - 0.55, 0.75], 0x8f3a3f, { k: 0.72 });
             F.box(m.x(i), y - 0.72, 0.74, 1.7, 0.18, 0.04, 0x7d2f35, { skip: 'k' });
           }
           for (const f of [3, 5]) balkon(b, 0, m.boden(f), w - 0.5, 1);

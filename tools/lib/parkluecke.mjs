@@ -26,7 +26,8 @@ const { tafelFrei, tafelMasse } = await import('../../src/ui/sicht.js');
 const { PROFILES } = await import('../../src/game/trip.js');
 const { PerspectiveCamera, Group, Vector3, Matrix4, Box3 } = await import('three');
 const { setSceneContext } = await import('../../src/scenes/context.js');
-const { setFov } = await import('../../src/main/kameras.js');
+const { DROHNE, setFov } = await import('../../src/main/kameras.js');
+const { parkZiel } = await import('../../src/world/xxl/parkfahrt.js');
 const { MK_STAND, mkRun, mkBegin, mkPlace, mkTick } = await import('../../src/scenes/marktkauf.js');
 const { haltVon } = await import('../../src/models/mitbringsel.js');
 const { EYE_C, EYE_R, HEAD_C, STACHE_C } = await import('../../src/models/adamSculpt.js');
@@ -136,6 +137,20 @@ export function neben(sec, plan, s, x, o) {
 
 /** Wo neben der Lücke b er anhalten kann: vorn, in der Mitte und hinten, links und rechts in seiner Spur ([s, x]). */
 export const HALTE = (b) => [[b.s0, PARK.links], [b.s0, PARK.rechts], [(b.s0 + b.s1) / 2, 9], [b.s1, PARK.links], [b.s1, PARK.rechts]];
+
+/**
+ * Was der Drohne den geparkten Wagen verdeckt (Namen): was im Ort so hoch ist wie ihr Blick und zwischen ihr und dem Dach
+ * oder den Rückleuchten steht. (Code-Audit 12, 29.12.2026: In Gifhorn, Siegen und Hagen parkt vor der Lücke kein Auto. Dort stand das
+ * Parkschild 80 cm vor der Drohne, das P in ihrer Augenhöhe: Beim Ein- und Ausparken war nichts als ein blaues Feld zu sehen)
+ */
+export function vorDrohne(sec, plan) {
+  const u = parkZiel(buchtOf(sec)) - sec.s0;
+  const auge = [BUCHT.x, DROHNE.hinter - u];
+  const ziele = [[0, -0.5], [-0.8, -2.2], [0.8, -2.2]];
+  return plan.items
+    .filter((it) => it.fp.h > DROHNE.y - 0.5 && Math.hypot(it.x - auge[0], it.z - auge[1]) < 14 && ziele.some(([dx, du]) => segHitsBox(auge[0], auge[1], BUCHT.x + dx, -(u + du), it.fp.thin ?? it.fp, 0.05)))
+    .map((it) => it.name);
+}
 
 /**
  * Der Wagen parkt von jedem Halt aus lagen (HALTE) ein und wieder aus: Die ganze Karosserie, auch die beim Rückwärtsfahren

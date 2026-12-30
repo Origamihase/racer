@@ -95,7 +95,7 @@ export const REAL = {
   'Kapstadt': { name: 'Adderley Street Fountain', kinds: ['fountainRing'], fig: 'palme', stone: 'muschel', mat: 'bunt', extra: 'adderley' },
   'Kleve': { name: 'Schwanenbrunnen', kinds: ['fountainMarket'], fig: 'schwan', stone: 'basalt', mat: 'dunkel', extra: 'original', stoff: 'Bronze' },
   'Königsbrunn': { name: 'Historischer Königsbrunnen', kinds: ['fountainTempel'], fig: null, stone: 'backstein', mat: 'dunkel', extra: 'original', stoff: 'Ziegel, Holz und Eisen' },
-  'Lahnstein': { name: 'Eiserner Pumpbrunnen', kinds: ['fountainPump'], fig: 'schwengel', stone: 'grau', mat: 'dunkel', extra: 'original' },
+  'Lahnstein': { name: 'Eiserner Pumpbrunnen', kinds: ['fountainPump'], fig: 'schwengel', stone: 'grau', mat: 'dunkel', extra: 'original', stoff: 'Gusseisen' },
   'Landshut': { name: 'Narrenbrunnen an der Altstadt', kinds: ['fountainMarket'], fig: 'narr', stone: 'basalt', mat: 'dunkel', extra: 'original', stoff: 'Bronze' },
   'Lörrach': { name: 'Marktbrunnen aus Jurakalk', kinds: ['fountainTrough'], fig: 'zierstock', stone: 'muschel', mat: 'stein', extra: 'original' },
   'Malmö': { name: 'Fem fontäner och ett klot', kinds: ['fountainRing'], fig: 'steinkugel', stone: 'rosa', mat: 'bronze', extra: 'original', stoff: 'Granit und Bronze' },
