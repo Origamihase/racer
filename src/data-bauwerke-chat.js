@@ -14,6 +14,10 @@ export const BAUWERK_CHAT = {
     'Warum heißt es Rathaus? Drinnen „haben sie geraten. Deshalb das Rathaus“, hieß es 2018 🏰😂', // bdOKRYb-va4 6:16 bis 6:23
     'Hässlichste Stadt? Adam 2023: „Dann nehme ich Aachen einfach nur wegen der Klinik dort“ 🏥😅', // MxbZsz6V8Lo 16:16
   ],
+  'Altdorf bei Nürnberg': [
+    'Polizei im Schloss! 2025 sagte die Polizei Berlin zu Adam: „kannst du bei uns anfangen“ 👮😂', // AiUypYYfA60 11:09, bei den 9:16 Awards
+    'Eine Uhr am Turm! Wie 2019 in Uelzen: „Das ist der Kirchturm mit der schönen Uhr“ ⛪😄', // l0wdWS7X-gU 13:12
+  ],
   Arles: [
     'Zwölf Apostel über der Tür? In Kapstadt hieß es 2018: „Eigentlich gibt es 17 davon“ ⛰️😂', // UpscqyLN138 1:15:12, gemeint sind die Gipfel am Tafelberg
     'Fünf Fahnen am Rathaus! In Jordanien stand 2020 nur eine: „Das Ding ist 126 Meter groß“ 🚩', // OMe3tAuuczs 12:36
