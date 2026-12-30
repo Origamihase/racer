@@ -1822,12 +1822,14 @@ export class ZielPart {
   }
 
   /**
-   * Kam das Gewünschte schon von selbst? Der Regen (beim Wunsch war es trocken, wunschStart) oder der Raid von dem, den
-   * sich jemand gewünscht hat (jeder raidet höchstens einmal, grosse.js).
+   * Ist das Gewünschte da? Der Raid von dem, den sich jemand gewünscht hat (jeder raidet höchstens einmal, grosse.js), oder
+   * der Schauer (beim Wunsch war es trocken, wunschStart). Der zählt erst, wenn etwas fällt, denn ob es Regen oder Schnee
+   * wird, zeigt sich am ersten Tropfen: Zieht er auf, während es taut, wird aus dem gewünschten Schnee Regen.
    */
   wunschDa({ kind, gast, schnee = false }) {
     if (kind === 'raid') return !this.grosse.offen.includes(gast);
-    return kind === 'regen' && (this.weather.active || this.weather.front > 0) && this.schneit === schnee;
+    const W = this.weather;
+    return kind === 'regen' && W.active && W.level > 0 && this.schneit === schnee;
   }
 
   /**
@@ -1852,36 +1854,42 @@ export class ZielPart {
       w.at = this.t + 5;
       return;
     }
-    this.wunschOffen = null;
     const { kind, rng: R } = w;
+    const W = this.weather;
+    if (kind === 'regen' && !w.da && !W.active) {
+      // (es zieht gerade zu: abwarten, was fällt)
+      if (W.front > 0) return;
+      // Der Schauer wird bestellt, wenn noch einer frei ist (regenFrei) und jetzt das Gewünschte daraus würde. Erfüllt ist
+      // der Wunsch mit dem ersten Tropfen, der ersten Flocke. (cool: steht nach dem Schauer wieder auf der langen Pause)
+      if (w.ok && (w.bestellt ? W.cool <= 0 : this.regenFrei() && this.flockenHier() > 0.5 === !!w.schnee)) {
+        w.bestellt = true;
+        W.cool = 0;
+        W.calm = Math.max(W.calm, 30);
+        return;
+      }
+    }
+    this.wunschOffen = null;
     const pickR = (list) => list[Math.floor(R() * list.length)];
-    // (ist kein Schauer mehr frei, regenFrei, bleibt es trocken: Der Chat merkt es. Genauso, wenn es inzwischen taut und
-    // aus dem gewünschten Schnee Regen würde)
-    if (!w.ok || (kind === 'regen' && !w.da && !(this.regenFrei() && this.flockenHier() > 0.5 === !!w.schnee))) {
+    // (bleibt es trocken oder fällt das andere, merkt es der Chat)
+    if (!w.ok || (kind === 'regen' && !w.da)) {
       this.chat(fillTemplate(pickR(WUNSCH.nicht), { ort: w.ort }), w.name);
       this.stats.wuensche = { ...(this.stats.wuensche || {}), nicht: ((this.stats.wuensche || {}).nicht || 0) + 1 };
       return;
     }
     const D = wunschTexte(kind, w.gast, w.schnee);
-    const W = this.weather;
     if (kind === 'geld') {
       const [lo, hi] = WUNSCH.geld;
       const euro = lo + 5 * Math.floor(R() * ((hi - lo) / 5 + 1));
       this.donate(w.name, euro, 'den Wunschbrunnen');
-    } else if (!w.da) {
-      if (kind === 'raid') this.crewT.raid = 0;
-      else {
-        W.cool = 0;
-        W.calm = Math.max(W.calm, 30);
-      }
-    }
+    } else if (kind === 'raid' && !w.da) this.crewT.raid = 0;
     this.stats.wuensche = { ...(this.stats.wuensche || {}), [kind]: ((this.stats.wuensche || {})[kind] || 0) + 1 };
     this.ui.toast(`⛲ Wunsch erfüllt: ${D.kurz}`, 'good', 'wunsch');
-    this.later(kind === 'regen' ? 9 : 2.5, () => {
+    this.later(kind === 'regen' ? 4 : 2.5, () => {
       // („Es regnet!“ nur, solange es regnet: Kam der Schauer während einer Szene, ist er danach womöglich schon vorbei)
-      if (kind !== 'regen' || W.active || W.front > 0) this.chat(pickR(D.erfuellt));
+      if (kind !== 'regen' || this.wunschDa(w)) this.chat(pickR(D.erfuellt));
     });
-    this.later(kind === 'regen' ? 2 : 4, () => this.say(fillTemplate(pickR(WUNSCH.omi), { ort: w.ort, wunsch: D.kurz }), 'happy', { priority: false }));
+    // (beim Schauer nach OMIs Ansage, dass es regnet oder schneit)
+    this.later(kind === 'regen' ? 6 : 4, () => this.say(fillTemplate(pickR(WUNSCH.omi), { ort: w.ort, wunsch: D.kurz }), 'happy', { priority: false }));
   }
 
   /** Ein Zuschauer weiß etwas über den Ort: der berühmte Brunnen oder die Zeile seines Steckbriefs. */

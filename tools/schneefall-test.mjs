@@ -21,7 +21,11 @@ import { ALL } from '../src/game/durchsagen.js';
 import { lichtAus, wertungFor, WERTUNG_CHAT } from '../src/game/wertung.js';
 import { wunschTexte } from '../src/game/rubriken.js';
 import { flockenBei, SCHAUER } from '../src/game/zustand.js';
+import { kalender } from '../src/world/jahreszeit.js';
+import { places } from '../src/map/graph.js';
+import { loadLandscape } from '../src/map/landscape.js';
 
+await loadLandscape();
 let checks = 0;
 let fails = 0;
 const ok = (c, text) => {
@@ -68,6 +72,16 @@ for (const [grad, soll] of [[-9, 1], [-3, 1], [-0.5, 1], [0, 0.5], [0.5, 0], [3,
   }
   ok(groesster <= s.DT / 5 && dauer > 4 && dauer < 9, `Schnee → Regen: ${dauer.toFixed(1)} s, größter Schritt ${groesster.toFixed(3)}`);
   ok(!g.schneit && g.aussenHier() >= 0, 'Bei 4 °C schneit es weiter');
+}
+// am echten Startort: Mitten im Winter regnet es in Kapstadt und in Funchal, in Oslo schneit es im selben Schauer. (Die
+// Gegenprobe von Codex, Issue 673: Dort schneit es an keinem Tag des Jahres)
+for (const [name, soll] of [['Oslo', 1], ['Kapstadt', 0], ['Funchal', 0]]) {
+  const p = places.find((x) => x.name === name);
+  const { game: g } = makeStream({ seed: 4, start: p.node, place: p.i });
+  for (const [tag, winter] of soll ? [[new Date(2028, 0, 15, 12), true]] : [[new Date(2028, 0, 15, 12), true], [new Date(2028, 6, 15, 12), true], [new Date(2028, 6, 15, 12), false]]) {
+    g.kalender = kalender(+tag, winter ? 'winter' : undefined);
+    ok(g.flockenHier() === soll, `${name}, ${tag.toLocaleDateString('de')}: Anteil Schnee ${g.flockenHier()} bei ${g.gradHier().toFixed(1)} °C`);
+  }
 }
 
 // --- 2. Niemand redet im Schnee vom Regen ---
@@ -120,6 +134,48 @@ ok(ALL.filter((d) => / ?schneit$/.test(d.when || '')).length === DURCHSAGEN_SCHN
   ok(!z.regenbogen && z.zeilen.every((q) => q.icon && !REGEN.test(String(q.wert))), 'Wertung: Regen oder Regenbogen im Schnee');
   ok(WERTUNG_CHAT.schnee.every((q) => !REGEN.test(q)), 'Wertung: Der Chat zeigt im Schnee auf den Regen');
   for (const t of Object.values(wunschTexte('regen', null, true)).flat()) ok(!REGEN.test(t) && (SCHNEE.test(t) || /zuckt/.test(t)), `Wunschbrunnen bei Frost: „${t}“`);
+}
+
+// Es taut (oder friert), während der Schauer aufzieht: Der Wunsch vom Wunschbrunnen erfüllt sich nur mit dem, was wirklich
+// fällt, und genau einmal. (Codex, Issue 673: Um 9 s stand „WUNSCH ERFÜLLT! Es schneit!“ im Chat, und es regnete)
+for (const grad of [-4, 4]) for (const wechsel of [null, 1, 3]) for (const selbst of [false, true]) {
+  const { s, g } = strom(grad, 4);
+  const schnee = grad < 0;
+  const fall = `Wunsch ${schnee ? 'Schnee' : 'Regen'}, ${selbst ? 'der Schauer kommt von selbst' : 'bestellt'}${wechsel ? `, nach ${wechsel} s schlägt das Wetter um` : ''}`;
+  if (selbst) Object.assign(g.weather, { cool: 0, calm: 99 });
+  // (kommt er von selbst, ist der Wunsch eine Niete und noch nicht fällig: Der Schauer erfüllt ihn trotzdem)
+  g.wunschOffen = { kind: 'regen', schnee, name: 'Testerin', ok: !selbst, ort: 'Fulda', rng: () => 0, at: g.t + (selbst ? 5 : 0) };
+  const ab = s.log.chat.length;
+  for (let t = 0; t < 22; t += s.DT) {
+    if (wechsel && t > wechsel) g.aussen = -grad;
+    s.step(s.DT);
+  }
+  const von = s.log.chat.slice(ab).filter((c) => c.name === 'Testerin' || /WUNSCH ERFÜLLT/.test(c.text)).map((c) => c.text);
+  const zahl = g.stats.wuensche || {};
+  ok(g.weather.active && g.schneit === (wechsel ? !schnee : schnee), `${fall}: Es fällt das Falsche`);
+  ok(g.wunschOffen === null, `${fall}: Der Wunsch bleibt offen`);
+  if (wechsel) ok(!zahl.regen && zahl.nicht === 1 && !von.some((z) => /ERFÜLLT/.test(z)), `${fall}: ${JSON.stringify(zahl)} ${von.join(' | ')}`);
+  else ok(zahl.regen === 1 && !zahl.nicht && von.filter((z) => /ERFÜLLT/.test(z)).length === 1, `${fall}: ${JSON.stringify(zahl)} ${von.join(' | ')}`);
+}
+// … und die fünf Zeilen, mit denen der Chat den Schauer begrüßt, verteilen sich auf fünf Sekunden: Jede passt zu dem, was
+// gerade fällt
+for (const [grad, um] of [[0.2, -1], [-0.2, 1]]) for (let seed = 1; seed <= 8; seed++) {
+  const { s, g } = strom(grad, seed);
+  const W = g.weather;
+  Object.assign(W, { cool: 0, calm: 99 });
+  const falsch = [];
+  let n = s.log.chat.length;
+  for (let t = 0; t < 22; t += s.DT) {
+    if (W.announced) g.aussen += um * 0.3 * s.DT;
+    const war = g.schneit;
+    s.step(s.DT);
+    for (; n < s.log.chat.length; n++) {
+      const z = untag(s.log.chat[n].text);
+      // (schlägt es im selben Schritt um, war die Zeile richtig, als sie kam)
+      if (war === g.schneit && (g.schneit ? CHAT.rainStart : CHAT.snowStart).some((x) => untag(x) === z)) falsch.push(z);
+    }
+  }
+  ok(!falsch.length, `Wechsel beim Anfang des Schauers (${grad} °C, Keim ${seed}): „${falsch.join('“, „')}“`);
 }
 
 // --- 3. Die Flocken hängen in der Welt ---

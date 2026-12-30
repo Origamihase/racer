@@ -190,7 +190,8 @@ export class SpurWetterPart {
       this.onMood('rain', 1);
       // Regen ist Unterhaltung: Der Chat wird wach (Geld gibt es dafür nicht)
       this.eco.cheer('rainStart');
-      this.burst(this.schneit ? CHAT.snowStart : CHAT.rainStart, 5, 5);
+      // (jede Zeile sieht beim Schreiben nach: In den fünf Sekunden kann aus Regen Schnee werden)
+      this.burst(() => this.chatLine(this.schneit ? CHAT.snowStart : CHAT.rainStart), 5, 5);
       this.audio.whoosh();
     }
     // der zuckende Wischer ist ein Dauerbrenner (gezählt wird in onWiper): alle paar Sekunden ein Lacher
