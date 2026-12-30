@@ -133,7 +133,8 @@ function ortsWunsch(sec, markt, andenken, kalender) {
   const grad = kalender && gradAmOrt(kalender, p);
   if (kalender && wunsch && !wunsch.laden) wunsch.schnee = !wunsch.warm && schneedecke(grad) > 0;
   // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
-  const imAdvent = marktOf(p) && buchtOf(sec);
+  const luecke = buchtOf(sec);
+  const imAdvent = marktOf(p) && luecke;
   // Dieselben Rasenstücke wie im Sommer. Löwenzahn blüht ab Mitte
   // April, Gänseblümchen noch im Sommer, auf den Inseln auch länger.
   const tag = kalender && feldtag(kalender, gegendVon(p.cc, p.lat, p.lon));
@@ -157,6 +158,8 @@ function ortsWunsch(sec, markt, andenken, kalender) {
     // Die Marktorte und Sosberg haben ihren eigenen Schmuck. Amman und Petra bleiben unverändert.
     weihnachten: istZeit('advent') && !marktOf(p) && !['Sosberg', 'Amman', 'Petra'].includes(p.key),
     ...(imAdvent ? { marktBucht: imAdvent.s1 - sec.s0 } : {}),
+    // in jedem Ort: Vor der Parklücke mündet keine Gasse
+    ...(luecke ? { luecke: { u0: luecke.s0 - sec.s0, u1: luecke.s1 - sec.s0 } } : {}),
   };
 }
 /**

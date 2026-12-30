@@ -3,7 +3,9 @@
 const kosten = [
   // Lauf 57 (#535, #536): neu dabei oder deutlich länger geworden, gemessen im Vorlauf
   'platzladen-orte 312 festtage 150 andenken 100 erlebnisse 100 landessprache 65 platzsicht 65 dorf 62',
-  'gehende 353 startorte 346 journey 326 verkehrski 319 zielwahl 316 citykit-orte3 302',
+  // gehende seit dem 30.12.2026 in drei Teilen (vorher 353 s, zuletzt um die Hälfte länger)
+  'gehende 180 gehende2 175 gehende3 165',
+  'startorte 346 journey 326 verkehrski 319 zielwahl 316 citykit-orte3 302',
   'citykit-orte1 292 citykit-orte2 291 citykit-orte4 289 memeslive 244 vorbau 228 kronen 218 steine 184',
   // #635: die bisherigen 356 s im Verhältnis der beiden Messungen (431 s und 275 s) aufteilen.
   'ortsbau-stuecke 245 ortsbau 139',
