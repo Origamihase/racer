@@ -318,10 +318,17 @@ export class Facecam {
           // Tropfen: Zellen auf der Scheibe (Meter: x längs, y hoch), bei Fahrt wandern sie langsam nach hinten; jeder
           // bricht das Bild dahinter ein wenig, je mehr Regen, desto mehr Zellen tragen einen
           vec2 g = vec2(-1.2 * vUv.x + uDrift, vUv.y * 0.52) * vec2(24.0, 30.0);
+          // (jede Spalte ein Stück versetzt, sonst sitzen sie in Reihen)
+          float versatz = hash(vec2(floor(g.x), 5.3));
+          g.y += versatz;
           vec2 id = floor(g);
-          vec2 dv = (fract(g) - 0.5 - (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.4) * vec2(1.0, 1.3);
-          float r = 0.2 + 0.14 * hash(id + 1.3);
-          float drop = step(1.0 - mix(0.8, 0.5, uFlocken) * uRain, hash(id)) * (1.0 - smoothstep(r * 0.55, r, length(dv)));
+          float zufall = hash(id + 1.3);
+          // Flocken: große und kleine durcheinander, und unten am Gummi sammelt sich der Schnee
+          float r = mix(0.2 + 0.14 * zufall, 0.12 + 0.22 * zufall * zufall, uFlocken);
+          float tief = clamp(1.0 - (id.y + 0.5 - versatz) / 15.6, 0.0, 1.0);
+          float viele = mix(0.8, 0.22 + 0.6 * tief * tief * tief, uFlocken);
+          vec2 dv = (fract(g) - 0.5 - (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * mix(0.4, 1.0 - 2.0 * r, uFlocken)) * vec2(1.0, 1.3);
+          float drop = step(1.0 - viele * uRain, hash(id)) * (1.0 - smoothstep(r * mix(0.55, 0.35, uFlocken), r, length(dv)));
           vec2 bend = dv * drop * 0.04 * (1.0 - uFlocken);
           // u läuft in Fahrtrichtung nach hinten: die Landschaft wandert mit wachsendem uScroll nach hinten
           vec3 c = texture2D(tFar, vec2(vUv.x * 0.6 - uScroll.x, vUv.y) + bend).rgb;
@@ -337,7 +344,7 @@ export class Facecam {
           col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 0.92 + 0.02 * uTag, 0.3 * uRain * (1.0 - 0.6 * uFlocken));
           col = col * (1.0 - 0.18 * drop) + drop * smoothstep(0.3, 1.0, length(dv) / r) * 0.12 * uTag;
           // bei Frost sind es Flocken: weiß, so hell wie der Tag
-          col = mix(col, vec3(0.95) * (0.1 + 0.9 * uTag), 0.75 * drop * uFlocken);
+          col = mix(col, vec3(0.95) * (0.1 + 0.9 * uTag), (0.55 + 0.35 * zufall) * drop * uFlocken);
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
