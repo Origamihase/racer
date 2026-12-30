@@ -119,6 +119,10 @@ export const BAUWERK_CHAT = {
   'Freiburg im Breisgau': [
     'Kein Pixelfehler! Adam 2018: „Es ist nur einfach eine generelle Treppchenbildung“ 😂', // iFPh4Q1aXaY 33:18
   ],
+  Funchal: [
+    'Zweimal weiß mit dunklem Stein! Adam 2023 in Funchal: „Mensch, was sehe ich denn doppelt?“ 😂', // aW3LTbZewEs 15:11
+    'Fünf Zuckerhüte im Wappen am Rathaus! Adam 2024: „Süßigkeiten sind echt mein Laster“ 🍬😂', // ow8tRU17ptg 14:17; das Wappen: plan/ORTE.md
+  ],
   'Görlitz': [
     'Die Alte Waage! Adam 2026 an der Münzwaage im Supermarkt: „Achso, das geht nach Gewicht“ ⚖️', // 1id6oxNrd5k 4:55
     'Rot, Weiß, Gelb! Adam 2022 in Hamburg: „Ich habe alle bunten Elemente zu Hause vergessen“ 🏠', // _kStNUwezjY 3:08
@@ -337,6 +341,9 @@ export const BAUWERK_CHAT = {
   Rostock: [
     'Eine Universität! Adam 2017: „Ist irgendjemand Mikroökonom, Biologe?“ Es ging um Pommes 🍟😂', // 1Nlgg8Q7lFk 11:58
     'Eine echte Uni! Bielefeld 2018: „schlauchförmige Schläuche, die aneinander schlauchen“ 🏫😂', // R3Z_xuWR_9w 3:26:53
+  Rastatt: [
+    'Alle Blicke zum Turm! Live-Kommentar in Rastatt 2022: „Alle Blicke gehen rüber auf Adam“ 👀😂', // Clip CredulousUglyFriesTBCheesePull, 0:24
+    'Die Turmuhr läuft! Rastatt 2022, Akku bei 1 %: „Mein Handy wäre schon ausgegangen“ ⏰🔋', // Clip CredulousUglyFriesTBCheesePull, 0:27 bis 0:29
   ],
   Rotterdam: [
     'Diesmal neigt Adam nicht die Kamera wie 2024 in Rotterdam: Die Häuser stehen so schief 🙃', // QtIUi7hYbXo 4:58
