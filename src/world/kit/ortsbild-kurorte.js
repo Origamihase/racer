@@ -357,7 +357,7 @@ export const tabakscheunen = davorFrei(klinker(teil(37, 13, 12, b => {
   F.box(ax, 0, av - 5, aw, ah, 10, hofmauer, { skip: 'tb' });
   b.gable(ax, ah - 0.04, av - 5, aw, 10, ar, dachbraun, { axis: 'z', oe: 0.6, og: 0.4, giebel: bretter[1] });
   b.at(ax, 0, av, 0, () => { bretterwand(b, aw, ah, ar); beide(s => F.box(s * 1.9, 2.3, 0.1, 0.5, 6.4, 0.08, mix(HOLZ.eiche, HOLZ.dunkel, 0.45), { skip: 'k', bottom: true })); });
-  b.at(ax + aw / 2, 0, av - 5, PI / 2, () => { for (const y of [2.6, 4.4, 6.2]) for (let i = 0; i < (lod ? 3 : 6); i++) F.box(-4 + i * (lod ? 4 : 1.6), y, 0.03, lod ? 3.2 : 1.1, 1.1, 0.08, luke, { skip: 'k', bottom: true }); });
+  b.at(ax + aw / 2, 0, av - 5, PI / 2, () => { for (const y of [2.6, 4.4, 6.2]) for (let i = 0; i < (lod ? 3 : 6); i++) F.box(lod ? 3.2 * i - 3.2 : 1.6 * i - 4, y, 0.03, lod ? 2.6 : 1.1, 1.1, 0.08, luke, { skip: 'k', bottom: true }); });
   // Davor die Hofmauer aus rotem Sandstein mit dem braunen Schiebetor
   F.box(-14.5, 0, -0.7, 5, 2.4, 0.5, hofmauer, { skip: 'b' });
   F.box(-2.9, 0, -0.7, 4.8, 2.4, 0.5, hofmauer, { skip: 'b' });

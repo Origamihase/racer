@@ -106,6 +106,7 @@ import { edertalsperre } from './ortsbild-edertal.js';
 import { grandPlace } from './ortsbild-bruessel.js';
 import { johanneskircheFeldkirch, marktFeldkirch } from './ortsbild-feldkirch.js';
 import { marktRiedlingen } from './ortsbild-riedlingen.js';
+import { langeAnna } from './ortsbild-helgoland.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
@@ -342,6 +343,7 @@ export function ortsbilder() {
   platz('Haverslev', 'Weißer Kirchturm mit rotem Dach', giebel(8, 13, weiss, rot), kirche(12, 7, weiss, rot), linde(10));
   platz('Heide', 'Wasserturm im Stadtpark', linde(14), speicher('wasser', 11, 28, stein), linde(10));
   platz('Heidelberg', 'Heiliggeistkirche am Herkulesbrunnen', hausAmMarkt, heiliggeist);
+  platz('Helgoland', 'Lange Anna vor der Steilküste', langeAnna);
   platz('Hellesylt', 'Wasserfall zwischen den Fjordhäusern', giebel(8, 7, weiss, schiefer), wasserfall('kaskade', 24, 15), giebel(8, 7, rot, schiefer));
   platz('Helsinki', 'Rathaus mit der Halle am Marktplatz', rathausHelsinki);
   platz('Hemmoor', 'Backsteinkirche an der Oste', tanne(12), klinker(kirche(12, 9, ziegel, rot)), klinker(spitz(6, 22, ziegel)));

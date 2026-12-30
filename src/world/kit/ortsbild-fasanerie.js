@@ -45,9 +45,12 @@ export const fasanerie = davorFrei(teil(46, 17, 31, b => {
     F.box(0, 0.5, -12.4, 45.8, 0.8, 8.4, P.grass[2], { skip: 'b' });
   }, RINDE);
   const rand = rrect(38, 5.2, 2.4, lod ? 2 : 5, 0, -3.4);
-  const wasser = rrect(37.2, 4.4, 2, lod ? 2 : 5, 0, -3.4);
   loft(F, [[rand, 0.4], [rand, 0.6]], STEIN.feldstein, { smooth: 0.5 });
-  loft(W, [[wasser, 0.58], [wasser, 0.63]], mix(SURF, LACK.see, 0.7), { smooth: 0.5 });
+  // (jede Ecke am Ufer hängt am nächsten Punkt der Mittellinie, so stimmt der Abstand zum Rand: wasser-test)
+  const ufer = rrect(37.2, 4.4, 2, lod ? 2 : 5).reverse();
+  const n = ufer.length;
+  W.poolNetz(0, 0.63, -3.4, ufer.flatMap(([x, z]) => [[x, z, 0], [Math.sign(x) * Math.min(16.4, Math.abs(x)), 0, 2.2]]),
+    ufer.flatMap((_, i) => [2 * i, 2 * ((i + 1) % n), 2 * ((i + 1) % n) + 1, 2 * i, 2 * ((i + 1) % n) + 1, 2 * i + 1]), 2.2, mix(SURF, LACK.see, 0.7), { rings: 0.08 });
   F.lathe(0, 0.5, -3.4, [[0.95, 0], [0.8, 0.5], [0.45, 0.9], [0.3, 1.2]], STEIN.grauwacke, { seg: lod ? 6 : 9 });
   b.organisch(() => { F.lathe(0, 1.6, -3.4, [[0.34, 0], [0.24, 0.7], [0.32, 1.15], [0.12, 1.4]], FASSADE.weiss, { seg: lod ? 6 : 10 }); F.ball(0, 3.12, -3.4, 0.2, FASSADE.weiss, { ws: 7, hs: 5 }); F.rod([0.2, 2.6, -3.4], [0.62, 3.3, -3.3], 0.07, FASSADE.weiss, { seg: 5, caps: true }); });
   // Die Terrasse mit ihrer Mauer und der Treppe

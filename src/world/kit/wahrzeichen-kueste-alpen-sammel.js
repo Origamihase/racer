@@ -1,11 +1,11 @@
-// Stadt-Baukasten, Teil Wahrzeichen: Konstanz (Hafen), Kiel (Fähre), Sylt (Leuchtturm), Wacken (Bühne), Helgoland (Lange Anna), die
+// Stadt-Baukasten, Teil Wahrzeichen: Konstanz (Hafen), Kiel (Fähre), Sylt (Leuchtturm), Wacken (Bühne), die
 // Alpen (Gipfelkreuz) und die Sammelsätze (Kirmes, Zeche, Flughafen; die Burgen auf dem Berg stehen in burgen.js).
 // Aus landmarks.js gelöst; dieselben Regeln wie dort (Kopf von landmarks.js), angemeldet mit landmark()
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
 import { HECKE } from '../../curve.js';
 import { CITY, PAL, mix } from './citycore.js';
 import { arch } from './town.js';
-import { TAU, ngon, grow, scaleP, loft } from './wahrzeichen-formen.js';
+import { TAU, scaleP, loft } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { alpenberg, gelaende, linien, rausch } from './berge.js';
 import { burgen } from './burgen.js';
@@ -338,49 +338,6 @@ landmark('wackenBuehne', { places: ['Wacken'], slot: 'skyline', far: true, title
     b.gable(x, 2.6, z, 10, 8, 2.4, C.tent, { axis: 'x', oe: 0.2, og: 0.2, ridge: false });
   }
   return { w: 110, d: 72, h: 26.8 };
-});
-
-// =============================================================================================================
-// Helgoland: Lange Anna – roter Felsturm vor dem Klippenrand, Brandung, die Nordsee ringsum
-// =============================================================================================================
-const HE = { rock: 0xb4583f, rock2: 0xc86a4c, rockDark: 0x8f4433, grass: 0x8fb46a, sea: 0x5fa8c8, foam: 0xf3f6f7, bird: 0xf6f4ee };
-
-landmark('langeAnna', { places: ['Helgoland'], slot: 'skyline', far: true, title: 'Lange Anna' }, (b) => {
-  const { F, G, W } = b;
-  const near = !b.lod;
-  const C = HE;
-  W.poolRect(0, 0.1, -50, 130, 100, C.sea, { rings: 0.05 });
-  F.box(0, -1.2, -50, 130.4, 1.2, 100.4, 0x4f8fae);
-  // Klippe rechts: Schichten nach oben schmaler, grüne Hochfläche
-  const cliff = [[2, -30], [60, -26], [64, -96], [10, -98], [-6, -72], [-4, -44]];
-  // jede Kante bekommt zwei Zwischenpunkte, quer versetzt; jede Schicht anders (Abbrüche, Rinnen)
-  const jag = (pts, amp, seed) => pts.flatMap((p, i) => {
-    const q = pts[(i + 1) % pts.length];
-    const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
-    const nx = (q[1] - p[1]) / l;
-    const nz = -(q[0] - p[0]) / l;
-    const out = [p];
-    for (const t of [0.34, 0.68]) {
-      const o = amp * Math.sin(seed + i * 2.7 + t * 9.1);
-      out.push([p[0] + (q[0] - p[0]) * t + nx * o, p[1] + (q[1] - p[1]) * t + nz * o]);
-    }
-    return out;
-  });
-  const lay = (k) => jag(cliff.map(([x, z]) => [x + (x < 20 ? k * 0.6 : -k * 0.2), z]), 2.2, k * 0.8);
-  loft(F, [[lay(0), 0], [lay(2), 12], [lay(3), 24], [lay(5), 38], [lay(6), 46]], [C.rockDark, C.rock, C.rock2, C.rock], { g: [0.8, 1.04], capCol: C.grass });
-  if (near) for (const y of [12, 24, 38]) loft(F, [[grow(lay(y / 8), 0.3), y - 0.4], [grow(lay(y / 8), 0.3), y]], C.rock2, { top: false });
-  // Lange Anna: freistehender Felsturm, unten breiter, oben gekappt, mit grüner Kappe
-  const sx = -26;
-  const sz = -46;
-  const stack = (k, rx, rz) => ngon(9, 1, 0.4, 0, 0, 0, 0).map(([x, z], i) => [sx + x * rx * k * (1 + 0.1 * Math.sin(i * 2.3 + rx)), sz + z * rz * k * (1 + 0.1 * Math.cos(i * 1.9 + rz))]);
-  loft(F, [[stack(1, 9, 7), 0], [stack(1, 8, 6.4), 14], [stack(1, 7, 5.6), 30], [stack(1, 6.2, 4.6), 42], [stack(1, 5.4, 4.0), 47]], [C.rockDark, C.rock, C.rock2, C.rock], { g: [0.8, 1.06], capCol: C.grass });
-  // Brandung um den Fuß von Turm und Klippe
-  W.pool(sx, 0.18, sz, 11, C.foam, { r0: 8.5, rings: 0.4, seg: near ? 20 : 10 });
-  if (near) for (let i = 0; i < 14; i++) {
-    const a = i * 2.4;
-    G.disc(sx + Math.cos(a) * (6 + (i % 3)), 20 + (i * 7) % 24, sz + 5.6 + 0.2 * (i % 2), 0.35, C.bird, { seg: 6 });
-  }
-  return { w: 130, d: 100, h: 47 };
 });
 
 // =============================================================================================================
