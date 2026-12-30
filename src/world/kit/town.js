@@ -56,8 +56,15 @@ defs.farm = {
     b.at(-1.3, 0, -0.5, 0, () => {
       F.extrude([[-2.5, 0], [2.5, 0], [2.5, 4.3], [-2.5, 4.3]], -0.25, 0.25, PAL.stone, { holes: [gate], g: [0.86, 1.02] });
       b.gable(0, 4.3, 0, 5, 0.5, 0.3, PAL.roof[1], { axis: 'x', oe: 0.18, og: 0.02, t: 0.12, ridge: false, giebel: PAL.stone });
-      // offene Torflügel
-      for (const s of [-1, 1]) b.at(s * 1.8, 0, -0.25, s * 1.25, () => G.box(s * -0.85, 0.15, 0, 1.7, 2.6, 0.1, DOORS[0]));
+      // offene Torflügel, in den Hof geöffnet (nach vorn standen sie quer auf dem Gehweg): Bretter, innen zwei Bänder und eine Strebe
+      for (const s of [-1, 1]) b.at(s * 1.8, 0, -0.25, s * -1.25, () => {
+        G.box(s * -0.85, 0.05, 0, 1.7, 2.7, 0.1, DOORS[0], { g: [0.9, 1.03] });
+        if (!near) return;
+        for (const z of [-1, 1]) b.at(s * -0.85, 0, 0, z > 0 ? 0 : Math.PI, () => {
+          for (let i = 1; i < 6; i++) G.rect(-0.85 + (i * 1.7) / 6, 0.07, 0.065, 0.03, 2.66, DOORS[0], { k: 0.7 });
+          for (const y of [0.45, 2.15]) G.rect(0, y, 0.08, 1.6, 0.12, PAL.darkMetal);
+        });
+      });
     });
     // Scheune: Bretterwände, großes Tor, Heuluke
     const bw = 11;
@@ -770,7 +777,10 @@ defs.hotel = {
       const sh = G.sign(0, H + 3.5, 0.06, 5.2, 's:hotel');
       G.box(0, H + 3.5, 0, 5.2, sh, 0.12, CITY.ink, { skip: 'f' });
     });
-    if (near) for (const s of [-1, 1]) b.xf([s * 5, 3.9, 0.1], [0.6, 0, 0], 1, () => flag(b, 0, 0, 0, 2.4, s > 0 ? FLAG.pink : FLAG.mint, 1.1));
+    if (near) for (const s of [-1, 1]) b.xf([s > 0 ? 3.62 : -4.78, 3.9, 0.1], [0.6, 0, 0], 1, () => { // (zwischen den Fenstern, in einem Halter an der Wand)
+      F.box(0, -0.08, 0, 0.16, 0.3, 0.2, PAL.darkMetal);
+      flag(b, 0, 0, 0, 2.4, s > 0 ? FLAG.pink : FLAG.mint, 1.1);
+    });
     return { ...info, h: H + 5, over: 2.2 };
   },
 };
@@ -1109,9 +1119,10 @@ const LOAD = 0x3f6b55; // dunkelgrüne Ladeluken
 function loadingAxis(b, x, base, gh, fh, floors, near) {
   const { F, G } = b;
   b.at(x, 0, 0, 0, () => {
-    G.rect(0, base, 0.02, 2.5, 2.9, R_FRAME_CITY);
-    G.rect(0, base + 0.05, 0.03, 2.2, 2.75, LOAD, { g: [0.9, 1.05] });
-    if (near) G.rect(0, base + 0.05, 0.035, 0.06, 2.75, mix(LOAD, CITY.ink, 0.35));
+    // (vor dem Granitband, sockelband)
+    G.rect(0, base, 0.05, 2.9, 3.4, R_FRAME_CITY);
+    G.rect(0, base + 0.03, 0.065, 2.56, 3.2, LOAD, { g: [0.9, 1.05] });
+    if (near) G.rect(0, base + 0.03, 0.08, 0.06, 3.2, mix(LOAD, CITY.ink, 0.35));
     for (let f = 1; f < floors; f++) {
       const y = base + gh + (f - 1) * fh + 0.25;
       G.rect(0, y, 0.02, 1.6, 2.35, R_FRAME_CITY);
@@ -1122,6 +1133,14 @@ function loadingAxis(b, x, base, gh, fh, floors, near) {
       }
     }
   });
+}
+/** Granitband am Fuß eines Speichers bis unter die Fenster, nah und fern, unterbrochen an den Toren [Mitte, halbe Breite] (von links nach rechts). */
+function sockelband(b, w, tore) {
+  let x0 = -w / 2;
+  for (const [x, halb] of [...tore, [w / 2 + 1, 1]]) {
+    b.F.rect((x0 + x - halb) / 2, 0, 0.03, x - halb - x0, 0.95, GRANITE, { g: [0.86, 1] });
+    x0 = x + halb;
+  }
 }
 /** Kupfertürmchen: runder Schaft aus Backstein (Instanzfarbe) mit Fensterchen, grüner Kegelhelm mit Knauf. */
 function copperTurret(b, x, y, z, r, h, near) {
@@ -1142,8 +1161,10 @@ defs.speicher1 = {
   make(b) {
     const near = b.lod === 0;
     const w = 16;
-    const p = { w, d: 14, floors: 6, gh: 3.6, fh: 3.1, base: 1.3, baseCol: GRANITE, style: 'brick', band: R_CREAM, roof: 'front', gable: 'step', rh: w * 0.55, roofCol: COPPER, cols: 4, winW: 0.95, winH: 1.7, frame: R_FRAME_CITY, door: LOAD, doorCol: 0, cross: 1, flowers: null, chimney: false, hoist: true, flatWin: true, lamp: false, sideWin: false };
+    // (Tür und Tor auf Höhe des Gehwegs: Über einem glatten Sockel von 1,3 m hingen sie ohne Treppe und Rampe in der Wand)
+    const p = { w, d: 14, floors: 6, gh: 4.7, fh: 3.1, base: 0.2, baseCol: GRANITE, style: 'brick', band: R_CREAM, roof: 'front', gable: 'step', rh: w * 0.55, roofCol: COPPER, cols: 4, winW: 0.95, winH: 1.7, frame: R_FRAME_CITY, door: LOAD, doorCol: 0, cross: 1, flowers: null, chimney: false, hoist: true, flatWin: true, lamp: false, sideWin: false };
     const info = house(b, p);
+    sockelband(b, w, [[-w / 2 + w / 8, 0.62], [0, 1.45]]);
     loadingAxis(b, 0, p.base, p.gh, p.fh, p.floors, near);
     copperTurret(b, w / 2 - 0.8, info.eaves - 2.2, -0.8, 0.8, 4.0, near);
     return { ...info, h: Math.max(info.h, info.eaves + 1.8 + 0.45 + 0.8 * 2.6 + 0.15) };
@@ -1159,8 +1180,9 @@ defs.speicher2 = {
     const { F } = b;
     const near = b.lod === 0;
     const w = 24;
-    const p = { w, d: 14, floors: 5, gh: 3.6, fh: 3.1, base: 1.3, baseCol: GRANITE, style: 'brick', band: R_CREAM, roof: 'side', rh: 5.2, roofCol: COPPER, cols: 6, winW: 0.95, winH: 1.7, frame: R_FRAME_CITY, door: LOAD, doorCol: 0, cross: 1, flowers: null, chimney: false, dormers: 3, flatWin: true, lamp: false };
+    const p = { w, d: 14, floors: 5, gh: 4.7, fh: 3.1, base: 0.2, baseCol: GRANITE, style: 'brick', band: R_CREAM, roof: 'side', rh: 5.2, roofCol: COPPER, cols: 6, winW: 0.95, winH: 1.7, frame: R_FRAME_CITY, door: LOAD, doorCol: 0, cross: 1, flowers: null, chimney: false, dormers: 3, flatWin: true, lamp: false };
     const info = house(b, p);
+    sockelband(b, w, [[-w / 2 + w / 12, 0.62], [-4, 1.45], [4, 1.45]]);
     for (const x of [-4, 4]) {
       loadingAxis(b, x, p.base, p.gh, p.fh, p.floors, near);
       // Windenerker: kleines Dach mit Lastbalken über der obersten Luke

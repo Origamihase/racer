@@ -15,7 +15,7 @@
 // sind Brandmauern; in der Fassung mit „-frei“ am Namen haben sie Fenster (am Ende eines Blocks).
 import { FENSTER, PAL, mix } from './citycore.js';
 import { DOORS, WHITE } from './haus-bau.js';
-import { FASSADE } from './palette.js';
+import { BACKSTEINE, FASSADE } from './palette.js';
 import { fenster } from './siedlung.js';
 import { gaube } from './siedlung-haus.js';
 
@@ -414,8 +414,8 @@ const HAEUSER = {
   uferRhein5: [rheinhaus, { ...RHEIN, w: 10.4, n: 4, floors: 4, form: 'zinnen', laeden: [0xc0392f, FASSADE.weiss] }, [FASSADE.weiss]],
   uferRhein6: [rheinhaus, { ...RHEIN, w: 5.6, n: 2, floors: 4, form: 'spitz', tuer: 1, rh: 5.6 }],
   uferElbe1: [speicher, { ...ELBE, w: 27, n: 11, floors: 6, luken: [2, 8], rahmen: FASSADE.sandstein }, [0xa95640, 0x9c4f3b, 0xb65c42]],
-  uferElbe2: [speicher, { ...ELBE, w: 19.5, n: 8, floors: 5, luken: [3], tuer: 6, rahmen: FASSADE.sandstein }, [0x94503e, 0xa95640]],
-  uferElbe3: [kontorhaus, { ...ELBE, w: 24, n: 9, floors: 6, fh: 3.3, ww: 1.5, wh: 1.7, stein: FASSADE.dunkelrot }, [0x8a4636, 0x7d4436, 0x6f3c30]],
+  uferElbe2: [speicher, { ...ELBE, w: 19.5, n: 8, floors: 5, luken: [3], tuer: 6, rahmen: FASSADE.sandstein }, [BACKSTEINE.klinker[3], 0xa95640]],
+  uferElbe3: [kontorhaus, { ...ELBE, w: 24, n: 9, floors: 6, fh: 3.3, ww: 1.5, wh: 1.7, stein: FASSADE.dunkelrot }, BACKSTEINE.klinker.slice(0, 3)],
   uferElbe4: [mainhaus, { ...MAIN, w: 14.6, n: 5, floors: 4, fh: 3.5, balkon: true }, [FASSADE.weiss, FASSADE.frost, FASSADE.creme]],
   uferElbe5: [hafenbuero, { w: 23, d: 15, floors: 6 }, [WHITE]],
 };

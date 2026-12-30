@@ -110,11 +110,13 @@ export const PAL = {
  */
 export const BACKSTEINE = {
   backstein: [0xc0613f, 0xb65c42, 0xa95640, 0x9c4f3b],
-  klinker: [0x8a4636, 0x7d4436, 0x6f3c30, 0x94503e],
+  klinker: [0xa05a48, 0x965244, 0x8b4b3d, 0xa96551], // (heller als der echte Stein: Im Schatten stand sonst ein schwarzes Haus im Gitter seiner Fugen)
   gelbklinker: [0xe2c98e, 0xd8bb7a, 0xead6a4, 0xcdb070],
   gracht: [0x8a4636, 0x7d4436, 0x9a5240, 0x74402f, 0xa45a44],
 };
 export const REET = 0xb2915e;
+/** Wände mit Schieferbehang, Blaugrau (Anthrazit kam im Spiel schwarz heraus: Sie standen wie Löcher in der Zeile). */
+export const SCHIEFERBEHANG = [0x6b7580, 0x76808b, 0x636d78, 0x7c858f];
 
 /**
  * Fassaden der Großstadt (stadthaus.js, hochhaus.js): Putz, Naturstein, Beton, Metall und Klinker, vom Hellen zum Dunklen.

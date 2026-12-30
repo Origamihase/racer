@@ -10,7 +10,7 @@
 // Dieselben Regeln wie in town.js: Mitte der Vorderkante im Ursprung, schaut nach +z, reicht nach −z. Wände in T (Farbe
 // des Orts), Dachflächen in R (Dachfarbe des Orts), Fenster, Türen und Schilder in G, der Rest in F.
 import { PAL, CITY, FENSTER, atlasAspect, dachbelag, mix } from './citycore.js';
-import { DOORS, R, WHITE, mansardprofil, onion, schildBreite, shopFront } from './haus-bau.js';
+import { DOORS, R, WHITE, ladenzeichen, mansardprofil, onion, schildBreite, shopFront } from './haus-bau.js';
 import { BACKSTEINE, FASSADE } from './palette.js';
 import { ECKNAMEN, NAMEN } from './grossstadt-plan.js';
 
@@ -410,6 +410,49 @@ function wandplakat(b, m, [key, w]) {
   b.G.sign(0, y, 0.135, w, key);
 }
 
+/**
+ * Hängt die Zeichen der Läden auf (zeichen: [{ x, w, key, left }], wie sie shopFront bekam), wenn alles steht, was vorn vorragt:
+ * am Ausleger über dem Schild; steckte es dort in Vordach, Balkon oder Erker, an einem Stab unter dessen Platte; steht dort der
+ * Eckturm, dasselbe am anderen Rand des Ladens, zuletzt weiter innen. Gemessen an den fertigen Dreiecken, so gilt es für jede Bauweise.
+ */
+function haengeZeichen(b, zeichen) {
+  if (b.lod) return;
+  const teile = [b.T, b.F];
+  // die unterste waagerechte Fläche über dem Punkt (x, z), ab der Höhe des Ladenschilds
+  const platte = (x, z) => {
+    let u = Infinity;
+    for (const { p } of teile) for (let i = 0; i < p.length; i += 9) {
+      const y = p[i + 1];
+      if (y < SCHILD - 0.4 || y > Math.min(u, 6) || Math.abs(p[i + 4] - y) > 1e-3 || Math.abs(p[i + 7] - y) > 1e-3) continue;
+      const seite = (k, l) => (p[i + l] - p[i + k]) * (z - p[i + k + 2]) - (p[i + l + 2] - p[i + k + 2]) * (x - p[i + k]);
+      const s = [seite(0, 3), seite(3, 6), seite(6, 0)];
+      if (Math.min(...s) >= 0 || Math.max(...s) <= 0) u = y;
+    }
+    return u;
+  };
+  // Ragt etwas in den Platz der Figur? (rund 0,2 m dick, 0,7 m breit und 0,75 m hoch, y: ihre Oberkante)
+  const frei = (x, y, z) => {
+    const [lo, hi] = [[x - 0.16, y - 0.76, z - 0.36], [x + 0.16, y, z + 0.36]];
+    for (const { p } of teile) for (let i = 0; i < p.length; i += 9) {
+      if ([0, 1, 2].every((a) => Math.max(p[i + a], p[i + 3 + a], p[i + 6 + a]) > lo[a] && Math.min(p[i + a], p[i + 3 + a], p[i + 6 + a]) < hi[a])) return false;
+    }
+    return true;
+  };
+  for (const { x, w, key, left } of zeichen) {
+    const plaetze = [];
+    for (const rand of [0.35, w - 0.75, 1.2, w - 1.6, w / 2]) {
+      const wx = x + (left ? w / 2 - rand : rand - w / 2) * LADEN;
+      const arm = { z: 0, y: 4, L: 0.95, rand };
+      const z = 0.95 * 0.66 * LADEN;
+      if (frei(wx, SCHWELLE + 3.86 * LADEN, z)) plaetze.push(arm);
+      const u = platte(wx, z);
+      // (die Platte liegt in Metern, der Laden ist um LADEN größer; ihr Stab ist 18 cm lang)
+      if (u < 6 && frei(wx, u - 0.2 * LADEN, z)) plaetze.push({ z: z / LADEN, y: (u - SCHWELLE) / LADEN, L: 0, rand });
+    }
+    if (plaetze.length) b.xf([x, SCHWELLE, 0], [0, 0, 0], LADEN, () => ladenzeichen(b, w, key, left, plaetze[0]));
+  }
+}
+
 const BAND = 1.05; // über den Bögen bleibt so viel Wand für die Ladenschilder
 /** Bogengang vor den Läden (Turin): Wand aus Bögen in der Front, Decke darüber; tief: so weit liegen die Läden dahinter. */
 function bogengang(b, m, tief) {
@@ -437,7 +480,13 @@ function bogengang(b, m, tief) {
   }
   // Decke des Gangs, mit einer Reihe Laternen
   F.quad([-w / 2, y1 - 0.02, -tief], [w / 2, y1 - 0.02, -tief], [w / 2, y1 - 0.02, -0.7], [-w / 2, y1 - 0.02, -0.7], FASSADE.muschel, { k: 0.8 });
-  for (let i = 1; i < n; i += 2) b.G.box(m.x(i), y1 - 1.3, -tief / 2 - 0.3, 0.34, 0.5, 0.34, FASSADE.licht, { licht: true, skip: 't' });
+  for (let i = 1; i < n; i += 2) {
+    const z = -tief / 2 - 0.3;
+    b.G.box(m.x(i), y1 - 1.3, z, 0.34, 0.5, 0.34, FASSADE.licht, { licht: true, skip: 't' });
+    // Deckel und Stab bis zur Decke: Ohne sie schwebten die Laternen
+    F.box(m.x(i), y1 - 0.8, z, 0.42, 0.07, 0.42, EISEN);
+    F.box(m.x(i), y1 - 0.73, z, 0.06, 0.71, 0.06, EISEN, { skip: 'tb' });
+  }
 }
 
 // --- Haus -----------------------------------------------------------------------------------------------------------
@@ -489,6 +538,7 @@ export function stadthaus(b, p) {
   if (gang) bogengang(b, m, gang);
 
   // Erdgeschoss: ein oder zwei Läden, die Haustür dazwischen oder am Rand
+  const zeichen = [];
   b.at(0, 0, -gang, 0, () => {
     if (p.eingang) p.eingang(b, m);
     else if (p.laeden) {
@@ -498,9 +548,10 @@ export function stadthaus(b, p) {
       p.laeden.forEach((key, i) => {
         const x = zwei ? ((i ? 1 : -1) * (tuer + breit)) / 2 : -tuer / 2;
         b.xf([x, SCHWELLE, 0], [0, 0, 0], LADEN, () => {
-          const over = shopFront(b, (breit - 0.1) / LADEN, key, 0, { doorLeft: zwei && i === 1, frame: p.ladenrahmen ?? p.rahmen, door: p.tuerfarbe ?? DOORS[(i + n) % DOORS.length], plinth: p.ladensockel, awning: p.markisen, fall: MARKISE, zeichen: { z: 0, y: 4, L: 0.95, rand: 0.35 }, gang: gang ? { z: gang / LADEN, y: (y1 - BAND + 0.04 - SCHWELLE) / LADEN } : undefined });
+          const over = shopFront(b, (breit - 0.1) / LADEN, key, 0, { doorLeft: zwei && i === 1, frame: p.ladenrahmen ?? p.rahmen, door: p.tuerfarbe ?? DOORS[(i + n) % DOORS.length], plinth: p.ladensockel, awning: p.markisen, fall: MARKISE, zeichen: { z: 0, y: 4, L: 0.95, rand: 0.35, spaeter: !gang }, gang: gang ? { z: gang / LADEN, y: (y1 - BAND + 0.04 - SCHWELLE) / LADEN } : undefined });
           if (!gang) m.vor = Math.max(m.vor, over * LADEN);
         });
+        if (!gang) zeichen.push({ x, w: (breit - 0.1) / LADEN, key, left: zwei && i === 1 });
         const s = (schildBreite((breit - 0.1) / LADEN, key) * LADEN) / 2;
         m.schilder.push([x - s, x + s, gang ? y1 - BAND : SCHWELLE + 2.62 * LADEN]);
       });
@@ -603,6 +654,7 @@ export function stadthaus(b, p) {
   }, 'l');
   p.dach(b, m);
   if (m.turmX !== null) eckturm(b, m, p.turm);
+  haengeZeichen(b, zeichen);
   return { w, d, h: m.h + 0.1, eaves: H, over: m.vor, rh: m.h - H, schilder: m.schilder, roofCol: p.dachfarbe ?? SCHIEFER, ...(p.backstein !== undefined ? { backstein: p.backstein } : {}), ...(p.material ? { material: true } : {}) };
 }
 
@@ -656,8 +708,12 @@ function eckturm(b, m, { ueber = 2.6, haube = 'kegel', col, wand } = {}) {
   for (let f = 1; f <= m.floors; f++) {
     const y = m.boden(f) + (f === m.floors ? 0.65 : m.fenster.brust);
     const h = f === m.floors ? ueber - 1.15 : m.fenster.h;
-    for (const k of [0, 1, 2]) b.at(x, 0, z, (s * k * Math.PI) / 4, () => b.at(0, 0, ap, 0, () => G.rect(0, y, 0.02, r * 0.5, h, FENSTER.glas, { g: [1.1, 0.7], licht: b.brennt(k, y), glas: k + f })));
-    if (near && f > 1) F.lathe(x, m.boden(f) - 0.18, z, [[r + 0.02, 0], [r + 0.14, 0.05], [r + 0.14, 0.17], [r + 0.02, 0.2]], m.gesims, { seg: 8, a0: Math.PI / 8, top: false, facet: true });
+    for (const k of [0, 1, 2]) b.at(x, 0, z, (s * k * Math.PI) / 4, () => b.at(0, 0, ap, 0, () => {
+      if (near) G.rect(0, y - 0.09, 0.02, r * 0.5 + 0.18, h + 0.18, m.rahmen);
+      G.rect(0, y, near ? 0.035 : 0.02, r * 0.5, h, FENSTER.glas, { g: [1.1, 0.7], licht: b.brennt(k, y), glas: k + f });
+      if (near) G.rect(0, y + h * 0.66, 0.05, r * 0.5, 0.07, m.rahmen); // (Kämpfer; ohne Rahmen sahen sie aus wie aufgeklebte Himmelsbilder)
+    }));
+    if (near && f > 1) F.lathe(x, m.boden(f) - 0.18, z, [[r + 0.02, 0], [r + 0.14, 0.15], [r + 0.02, 0.2]], m.gesims, { seg: 8, a0: Math.PI / 8, top: false, facet: true });
   }
   F.lathe(x, y1 - 0.05, z, [[r + 0.05, 0], [r + 0.34, 0.12], [r + 0.34, 0.32]], m.gesims, { seg: 8, a0: Math.PI / 8, bottom: true, facet: true });
   const D = col === undefined ? b.R : F;

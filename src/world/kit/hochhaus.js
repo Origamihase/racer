@@ -54,8 +54,21 @@ function sockel(b, w, d, h, o = {}) {
       b.xf([x, 0.15, 0], [0, 0, 0], LADEN, () => shopFront(b, (lad - 0.3) / LADEN, key, 0, { doorLeft: i === 1, frame: FASSADE.weiss, fall: MARKISE, zeichen: { z: 0, y: 4, L: 0.95, rand: 0.35 } }));
       schilder.push([x - s, x + s, 0.15 + 2.62 * LADEN]);
     });
-    // Büros über den Läden
-    if (h > 8) b.glasband(0, 5.6, 0.03, w - 1.2, h - 7, GLAS, Math.round(w / 5));
+    // Büros über den Läden: Pfeiler teilen das Band in Fenster, nah stehen darin Sprossen und ein Rahmen. Zwanzig Meter Glas
+    // am Stück sahen aus wie eine leere Plakatwand
+    if (h > 8) {
+      const [n, y, hb] = [Math.round(w / 5), 5.6, h - 7];
+      const feld = (w - 1.2) / n;
+      // (fern stehen dieselben Fenster einzeln in der Wand, ohne Pfeiler davor: gleich viele Dreiecke wie das Band)
+      if (!near) for (let i = 0; i < n; i++) G.rect(-w / 2 + 0.6 + feld * (i + 0.5), y, 0.03, feld - 0.62, hb, GLAS, { licht: b.brennt(i, y) });
+      else {
+        b.glasband(0, y, 0.03, w - 1.2, hb, GLAS, n);
+        for (let i = 0; i <= n; i++) P.box(-w / 2 + 0.6 + feld * i, y - 0.12, 0.09, i % n ? 0.62 : 0.4, hb + 0.24, 0.18, col, { skip: 'k', g: [0.9, 1.02] });
+        for (let i = 0; i < n; i++) for (const q of [-1, 1]) G.rect(-w / 2 + 0.6 + feld * (i + 0.5) + (q * (feld - 0.62)) / 6, y, 0.05, 0.1, hb, STAHL);
+        if (hb > 1.8) F.box(0, y + hb * 0.68, 0.05, w - 1.2, 0.1, 0.06, STAHL, { skip: 'k' });
+        for (const q of [-0.1, hb]) F.box(0, y + q, 0.06, w - 1.2, 0.1, 0.12, STAHL, { skip: 'k' });
+      }
+    }
   } else for (const s of [-1, 1]) halle(b, (s * (w + ein)) / 4, (w - ein) / 2 - 0.9, 0.5, hoch - 0.35, 0);
   // Seitenwände (an einer Querstraße oder einem Platz zu sehen): Pfeiler teilen das Glas
   const felder = Math.max(3, Math.round((d - 1.6) / 5));
@@ -63,13 +76,38 @@ function sockel(b, w, d, h, o = {}) {
     halle(b, 0, d - 2, 0.9, hoch - 0.75, felder);
     for (let i = 0; i <= felder; i++) P.box(-d / 2 + 1 + ((d - 2) * i) / felder, 0.15, 0.12, 0.7, h - 0.15, 0.24, col, { skip: 'kbt', g: [0.82, 1.02] });
   });
-  // Eingang: Drehtür zwischen zwei Glasfeldern, das Vordach hängt an zwei Stangen (Stützen verdeckten die Ladenschilder)
-  G.rect(0, 0.15, 0.03, ein - 0.6, Math.min(hoch, 5) + 0.1, HELLGLAS, { g: [1.05, 0.9], licht: true });
+  // Eingang: Drehtür zwischen zwei Glastüren, das Vordach hängt an zwei Stangen (Stützen verdeckten die Ladenschilder). Das Glas
+  // endet unter dem Vordach: Es lief dahinter weiter, und oben blieb ein schmaler Streifen stehen
+  G.rect(0, 0.15, 0.03, ein - 0.6, 3.98, HELLGLAS, { g: [1.05, 0.9], licht: true });
   F.rbox(0, 4.1, 1.2, ein + 1.5, 0.28, 2.9, 0.14, rand, { seg: 1, bottom: true });
-  G.lathe(0, 0.35, 0.33, [[1.06, 0], [1.06, 2.1]], HELLGLAS, { seg: 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false, licht: true });
+  // Drehtür: zwei gläserne Wangen, dazwischen offen, vier Flügel über Kreuz, ein Deckel. Ein geschlossener Zylinder sah aus wie
+  // eine leere Litfaßsäule. Der Deckel liegt über 2,5 m: Darunter klappt, wer vorbeigeht, den Schirm zu (grossstadt-test)
+  for (const s of [-1, 1]) {
+    const [a, e] = s < 0 ? [-Math.PI / 2, -0.62] : [0.62, Math.PI / 2];
+    G.lathe(0, 0.15, 0.33, [[1.06, 0], [1.06, 2.39]], HELLGLAS, { seg: near ? 4 : 1, a0: a, a1: e, top: false, licht: true });
+    if (near) F.box(s * Math.sin(0.62) * 1.06, 0.15, 0.33 + Math.cos(0.62) * 1.06, 0.1, 2.39, 0.1, STAHL, { skip: 'tb' });
+  }
+  if (near) F.lathe(0, 2.53, 0.33, [[0, 0], [1.12, 0], [1.12, 0.3], [0, 0.3]], STAHL, { seg: 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
+  else F.box(0, 2.53, 0.72, 2, 0.3, 1.4, STAHL, { skip: 'klrt' });
   if (near) {
-    F.lathe(0, 0.15, 0.3, [[1.05, 0], [1.05, 2.7], [0, 2.7]], STAHL, { seg: 8, a0: -Math.PI / 2, a1: Math.PI / 2 });
-    for (const s of [-1, 1]) F.rod([s * (ein / 2 + 0.2), 5.9, 0.02], [s * (ein / 2 + 0.2), 4.3, 2.35], 0.05, STAHL, { seg: 5 });
+    for (const s of [-1, 1]) b.at(0, 0, 0.33, (s * Math.PI) / 4, () => {
+      // (ein Flügel ist die vordere Hälfte seiner Ebene, die andere steckt im Haus)
+      G.rect((-s * 0.98) / 2, 0.2, 0, 0.98, 2.3, GLAS, { g: [1.1, 0.9], beide: true });
+      for (const x of [0.04, 0.95]) F.box(-s * x, 0.15, 0, 0.07, 2.39, 0.07, STAHL, { skip: 'tb' });
+      for (const y of [0.17, 1.1, 2.43]) F.box((-s * 0.98) / 2, y, 0, 0.9, y === 1.1 ? 0.06 : 0.1, 0.06, STAHL, { skip: 'lr' });
+    });
+    // Glastüren daneben mit Griffen, darüber ein Kämpfer
+    for (const s of [-1, 1]) {
+      for (const x of [1.22, 2.28]) G.rect(s * x, 0.15, 0.05, 0.12, 3.98, STAHL);
+      F.box(s * 1.42, 0.95, 0.1, 0.05, 0.8, 0.08, PAL.steel);
+    }
+    F.box(0, 2.66, 0.05, ein - 0.6, 0.14, 0.08, STAHL, { skip: 'k' });
+    // (die Stangen halten an der Wand, auch wo der Sockel niedriger ist: Dort ragte ihr Ende in die Luft)
+    const halt = Math.min(lad ? 5.4 : 5.9, h - 0.1);
+    for (const s of [-1, 1]) {
+      F.rod([s * (ein / 2 + 0.2), halt, 0.02], [s * (ein / 2 + 0.2), 4.3, 2.35], 0.05, STAHL, { seg: 5 });
+      F.box(s * (ein / 2 + 0.2), halt - 0.14, 0.03, 0.26, 0.26, 0.06, STAHL, { skip: 'k' });
+    }
     const n = Math.max(2, Math.round((w - ein) / 2 / 3.4));
     if (!lad) for (const s of [-1, 1]) for (let i = 0; i <= n; i++) P.box(s * (ein / 2 + 0.05 + ((w - ein) / 2 - 0.6) * (i / n)) + s * 0.25, 0.15, 0.17, 0.6, h - 0.15, 0.34, col, { skip: 'kbt', g: [0.82, 1.02] });
     // Hecke auf dem Dach des Sockels
