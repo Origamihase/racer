@@ -11,8 +11,8 @@
 export const ANFAHRT = {
   Adeje: { dreh: -0.35, strahl: 1.6 },
   Aldenhoven: { strahl: 1.5 },
-  Alfeld: { strahl: 1.6 },
-  Bacharach: { strahl: 1.6 },
+  Alfeld: { strahl: 1.8 },
+  Bacharach: { strahl: 1.8 },
   'Bad Arolsen': { strahl: 1.5 },
   'Bad Godesberg': { strahl: 1.5 },
   'Bad Hindelang': { strahl: 1.5 },

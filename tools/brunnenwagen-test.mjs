@@ -1,6 +1,6 @@
-// Beim Ankommen erkennt der Fahrer den Hauptbrunnen als Brunnen (Durchsicht aller Orte, 30.12.2026): An 60 kleinen
-// Brunnen war aus dem Wagen kein Wasser zu sehen. Der Aufbau zeigte dem Fahrer die Seite oder den Rücken, das Wasser lag tief
-// im Trog, ein Kasten, ein Zaun oder ein Baum stand davor. Ohne Grafik, an der Geometrie des Spiels, gesehen vom Auge des
+// Beim Ankommen erkennt der Fahrer den Hauptbrunnen als Brunnen (Durchsicht aller Orte, 30.12.2026): An 64
+// Orten von A bis K sah er aus dem Wagen kein oder kaum Wasser. Der Aufbau zeigte ihm die Seite oder den Rücken, das Wasser
+// lag tief im Trog, ein Kasten, ein Zaun oder ein Baum stand davor. Ohne Grafik, an der Geometrie des Spiels, gesehen vom Auge des
 // Fahrers (tools/lib/brunnenblick.mjs) 19 m vor dem Brunnen, an jedem Ort:
 //   1. Im Bild sind genug Punkte Wasser (1 Punkt: rund 9 × 9 cm) und genug Punkte Aufbau über 0,3 m.
 //   2. Die umgebauten Brunnen behalten, was sie gewonnen haben (AK, für L bis Z tools/lib/brunnenwagen-lz.mjs).
@@ -34,25 +34,23 @@ const AK = {
 const lz = new URL('./lib/brunnenwagen-lz.mjs', import.meta.url);
 const LZ = existsSync(lz) ? (await import(lz)).LZ : null;
 
-const SCHACHT = 'gemauerter Ziehbrunnen wie auf dem Foto: Das Wasser steht tief im Schacht';
-const RAND = 'hoher Rand wie auf dem Foto: Das Wasser sieht man erst beim Halt';
+const SCHACHT = 'Ziehbrunnen: Das Wasser steht tief im gemauerten Schacht';
+const SCHALE = 'die Schale steht über Augenhöhe';
+const RAND = 'hoher Rand und dünne Strahlen';
 // Hier sieht man vom Wagen aus kein Wasser
 const TROCKEN = {
   Aschaffenburg: SCHACHT, Auerswalde: SCHACHT, Bispingen: SCHACHT, 'Eltville am Rhein': SCHACHT, Erlensee: SCHACHT,
   Friedrichstadt: SCHACHT, Hanau: SCHACHT, Herford: SCHACHT, Königsbrunn: SCHACHT,
-  Dettenheim: 'Rundschacht mit Rad und Kette, das Wasser steht tief darin',
-  'Bischofsheim in der Rhön': 'Kasten aus Eisenplatten, höher als das Auge des Fahrers (Foto)',
-  Feldkirch: 'Schale über Augenhöhe (Foto)',
-  Fulda: 'Schale über Augenhöhe (Foto)',
+  Dettenheim: SCHACHT, Feldkirch: SCHALE, Fulda: SCHALE,
 };
 // Hier sieht man es erst beim Halt
 const ERST_BEIM_HALT = {
   'Bad Arolsen': RAND, 'Bad Sassendorf': RAND, 'Bad Soden-Salmünster': RAND, Birx: RAND, 'Freiburg im Breisgau': RAND, Konstanz: RAND,
-  'Bad Homburg vor der Höhe': 'die Quelle liegt zwischen den Säulen des Tempels (Foto)',
-  'Bad Salzig': 'die Quelle läuft in der Nische zwischen Wänden aus Schiefer (Foto)',
-  'Bad Salzschlirf': 'das Wasser läuft in der Nische der Fliesenwand (Foto)',
-  'Bad Vilbel': 'der Sprudel liegt zwischen den Säulen des Tempels (Foto)',
-  Eichenzell: 'dünne Strahlen aus den Köpfen (Foto)',
+  'Bad Homburg vor der Höhe': 'die Quelle liegt im Halbrund vor dem Tempel',
+  'Bad Salzig': 'ein Zapfhahn an einem Block aus Basalt',
+  'Bad Salzschlirf': 'Trinknische mit einem Hahn über dem Metallbecken',
+  'Bad Vilbel': 'das Becken liegt hinter Mauerring, Säulen und Geranien',
+  Eichenzell: 'hohe Schale, zwischen den Köpfen auf ihrem Rand sieht man das Wasser kaum',
 };
 // Düsen im Pflaster, einen Aufbau gibt es nicht
 const FLACH = { Amsterdam: 'Düsen im Pflaster', Büsum: 'Düsen im Pflaster', Dinxperlo: 'niedrige Düsen neben dem Grenzstein' };

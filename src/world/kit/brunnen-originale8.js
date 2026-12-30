@@ -512,7 +512,7 @@ function eichenzell(b) {
     for (const k of [-1, 1]) F.ball(k * 0.06, 0.13, 0.145, 0.022, grau(60), { ws: 5, hs: 3 });
     F.ball(0, -0.0, 0.14, 0.035, grau(170), { ws: 6, hs: 3, sy: 0.6 });
   }));
-  const wy = 1.24;
+  const wy = 1.285; // knapp unter dem Rand der Schale
   const r = 1.12;
   // (helle Patina: Fast schwarz sah man vom Wagen nur eine Vase)
   erz(b, 'dunkel', () => {

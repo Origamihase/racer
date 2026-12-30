@@ -672,7 +672,7 @@ function bischofsheim(b) {
   const { F } = b;
   const eisen = (fn) => guss(b, CITY.slateDark, fn);
   const sand = mix(DECKE.kalkplatte, DECKE.schindel, 0.3);
-  const wy = 0.92;
+  const wy = 1.02; // knapp unter dem Rand der Platten
   b.at(-2.05, 0, 1.0, 0, () => {
     const r = 1.55;
     F.lathe(0, 0, 0, [[r + 0.36, 0.09], [r + 0.36, 0.25], [0.1, 0.26]], STONE, vieleck(8));

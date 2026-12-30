@@ -35,15 +35,15 @@ function bogenwand(b, { alfeld, eier, vogel }) {
     });
     for (const x of [-1.23, -0.54, 0.89, 1.38]) figureAt(b, x, 2.46 + 0.46 * Math.sin(x * 4), -0.47, x, 0.51);
   } else {
-    trog(b, 0, 0.19, 2.17, 1.38, 0.69, alfeld ? STONE : PAL.asphalt);
+    trog(b, 0, 0.19, 2.17, 1.38, 0.77, alfeld ? STONE : PAL.asphalt, VOLL);
     if (alfeld) {
       F.ball(0, 1.83, -0.61, 0.81, IRON, { sz: 0.13 });
       figureAt(b, 0, 1.39, -0.51, 0, 0.91);
       if (eier) for (const k of paar) tub(b, k * 1.36, 0.11, 0.89, 0.29);
     } else F.box(0, 0.51, -0.57, 0.91, 1.48, 0.16, PAL.brick);
-    b.at(0, 0, -0.49, 0, () => spout(b, 0, 0, 1.21, 0.69, { v: 0.83 }));
+    b.at(0, 0, -0.49, 0, () => spout(b, 0, 0, 1.21, 0.77, { v: 0.83 }));
   }
-  return [vogel ? 0.52 : 0.69, r + h + 0.23, true];
+  return [vogel ? 0.52 : 0.77, r + h + 0.23, true];
 }
 function salinen(b) {
   const { F } = b;
