@@ -34,9 +34,9 @@ export function fiale(b, x, y, z, w, h, farbe) {
 }
 
 /** Maßwerkfenster: dunkle Scheibe mit Rahmen, senkrechten Stäben und einem Ring im Bogen. */
-export function masswerk(b, x, y, w, h, bahnen, rahmen, fw = 0.18) {
+export function masswerk(b, x, y, w, h, bahnen, rahmen, fw = 0.18, scheibe = P.petrol) {
   const { G, lod } = b;
-  archWin(b, x, y, w, h, { frame: rahmen, pane: P.petrol, cross: 0, fw, pointed: true });
+  archWin(b, x, y, w, h, { frame: rahmen, pane: scheibe, cross: 0, fw, pointed: true });
   if (lod) return;
   for (let i = 1; i < bahnen; i++) G.rect(x - w / 2 + (i * w) / bahnen, y, 0.03, 0.07, h - w * 0.75, rahmen);
   G.rect(x, y + h * 0.42, 0.035, w, 0.07, rahmen);

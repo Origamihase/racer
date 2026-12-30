@@ -6,7 +6,7 @@
 // Ein Eintrag: { bau: Bauweisen mit Anteil in Prozent, farben: Farben der Putzhäuser (Paletten aus steckbrief.js WALLS, was
 //   zweimal dasteht, kommt doppelt so oft; ohne: die Farben aus dem Steckbrief), baum: Alleebaum und Abstand in Metern (ohne:
 //   keine Allee, am Bordstein stehen Blumenkübel), heute: Anteil der Neubauten (ohne: nach der Bauweise), block: Länge
-//   eines Häuserblocks in Metern, art: nur für Amerika und Japan, wie oft die vier Hausarten vorkommen: Amerika Backstein mit
+//   eines Häuserblocks in Metern, wurf: ein anderer Zufall für die kleinen Brunnenplätze, art: nur für Amerika und Japan, wie oft die vier Hausarten vorkommen: Amerika Backstein mit
 //   Feuertreppe, heller Stein mit Kupfergesims, Art déco mit Stufen, Glas und Stahl; Japan Fliesen, dunkler Stein, helle
 //   Tafeln, Glas }.
 import { WALLS, TREES } from './steckbrief.js';
@@ -19,7 +19,7 @@ export const STADTBILD = {
   // Kurfürstendamm: breite Allee, heller Stein der Gründerzeit, Scheiben der Sechziger, Kandelaber
   Berlin: { bau: 'gruenderzeit 60 nachkrieg 22 platte 18', farben: 'stein creme saniert', baum: 'linde 10' },
   // Mönckebergstraße: Kontorhäuser aus rotbraunem Klinker mit Staffelgeschossen und Kupferdächern, dazwischen Sandstein, Weiß
-  Hamburg: { bau: 'brick 58 gruenderzeit 27 nachkrieg 15', farben: 'weiss sandgelb creme', baum: 'linde 16' },
+  Hamburg: { bau: 'brick 58 gruenderzeit 27 nachkrieg 15', farben: 'weiss sandgelb creme', baum: 'linde 16', block: 85 },
   // Sendlinger Straße: Putz in Gelb, Orange und Creme, fünf Geschosse, Erker, rote Dächer, dazwischen helle Raster
   München: { bau: 'gruenderzeit 45 barock 40 nachkrieg 15', farben: 'gelb creme ocker barock', baum: 'kastanie 24' },
   // Hohenzollernring: breiter Ring mit dichten Platanenreihen, Gründerzeit aus Sandstein neben schlichten Nachkriegshäusern
@@ -133,7 +133,7 @@ export const STADTBILD = {
   // Długa: schmale, hohe Giebelhäuser in vielen Farben, keine Bäume
   Danzig: { bau: 'altstadt 86 brick 14', farben: 'altstadt hanse gruen' },
   // Václavské náměstí: breiter Boulevard, Neorenaissance und Jugendstil in Creme, Hellgelb und Grau, Linden
-  Prag: { bau: 'gruenderzeit 50 barock 30 altstadt 20', farben: 'creme gelb rose grau', baum: 'linde 12' },
+  Prag: { bau: 'gruenderzeit 50 barock 30 altstadt 20', farben: 'creme gelb rose grau', baum: 'linde 12', wurf: 'c' },
   // Gedimino prospektas: Historismus in Weiß, Creme und Ziegelrosé, vier bis fünf Geschosse, dichte Linden
   Vilnius: { bau: 'barock 46 gruenderzeit 44 altstadt 10', farben: 'weiss creme rose', baum: 'linde 9' },
   // Abovjan-Straße: rosa, orangebrauner und dunkelgrauer Tuff, Rundbögen, viele Straßenbäume
@@ -194,7 +194,7 @@ export function bauVon(s) {
   return out;
 }
 
-/** Bild einer Stadt für den Plan: { bau, farben (Töne), baum: { arten, abstand } | null, heute, block, art }; ohne Eintrag null. */
+/** Bild einer Stadt für den Plan: { bau, farben (Töne), baum: { arten, abstand } | null, heute, block, wurf, art }; ohne Eintrag null. */
 export function stadtbild(key) {
   const e = STADTBILD[key];
   if (!e) return null;
@@ -203,6 +203,6 @@ export function stadtbild(key) {
     bau: bauVon(e.bau),
     farben: e.farben ? zahlen(e.farben).flatMap((p) => WALLS[p]) : null,
     baum: baum && { arten: TREES[baum[0]], abstand: +baum[1] },
-    heute: e.heute, block: e.block, art: e.art ?? null,
+    heute: e.heute, block: e.block, wurf: e.wurf ?? '', art: e.art ?? null,
   };
 }

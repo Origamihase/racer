@@ -55,7 +55,8 @@ const loseIn = (platz, infoOf) => (it) => it.fountain === undefined && !/^founta
  * was lose(it) erfüllt, weicht. Ergebnis: das Haus oder null.
  */
 function stelleVorn(platz, { sq, sx }, name, { breit, tief, rand }, lose, luft, farben) {
-  const z = -(sq.u1 - tief / 2 - 0.25);
+  // (luft auch nach hinten: Dort steht ein Haus, dessen Gesimse 25 cm vorstehen. In San Francisco steckte der Stand mit 2 cm im Hochhaus)
+  const z = -(sq.u1 - tief / 2 - 0.25 - luft);
   for (let d = sq.d0 + rand + breit / 2; d + breit / 2 <= sq.d1 - 0.2; d += RUECKT) {
     const x = sx(1, d);
     platz.weicht(x, z, breit + luft, tief + luft, lose);

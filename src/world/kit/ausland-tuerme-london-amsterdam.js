@@ -264,7 +264,7 @@ export function registerTuermeLondonAmsterdam(T) {
       }
     });
   }
-  landmark('bigBen', { places: ['London'], slot: 'square', title: 'Uhrturm', strahler: 0 }, (b) => {
+  landmark('bigBen', { places: ['London'], slot: 'skyline', title: 'Uhrturm', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = LON;
