@@ -1216,7 +1216,9 @@ for (const [name, H0] of Object.entries(HOUSES)) {
   const h = hashName(name);
   for (const region of REGIONS) {
     const r = DRESS[region](role, H0.p, h);
-    const p = { ...H0.p, ...r.p };
+    // (gegend, ziegel: für die Seitenwand am Ende der Zeile, haus-bau.js brandwand. Die Grachtenhäuser färbt erst der Ort zu Backstein)
+    const p = { ...H0.p, ...r.p, gegend: region };
+    p.ziegel = p.style === 'brick' || (region === 'dutch' && p.style === 'plaster');
     defs[name + '@' + region] = {
       kind: H0.kind,
       tints: r.tints,
