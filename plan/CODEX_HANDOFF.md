@@ -1,5 +1,89 @@
 # Übergabe für Claude Code
 
+## Startverkehr und Wetter · Lauf 62
+
+[Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8214159301) · [Vergleich nach Celle](https://github.com/Origamihase/racer/issues/541#issuecomment-8213838355)
+
+- Beim Neustart würfelte `Game.start` Wagen für die vorige Autobahn. `xxlStart` räumte sie sofort wieder ab. Dadurch standen beim selben Keim 42 in Erlensee nach einer kurzen Fahrt ab Celle 26 Wagen, nach einer langen 25.
+- `Game.start` räumt den Verkehr auf. `xxlStart` verwendet für die erste sichtbare Autobahn denselben Abgleich wie `xxlStep`. Der Rahmen verhindert einen zweiten Aufbau. Ohne sichtbare Autobahn bleibt der Verkehr leer, bis die erste in Sicht kommt.
+- Vor der ersten Bewegung setzt die neue Fahrt Nässe, Sicherheitsabstand und Bremsung zurück. Beim Autobahnwechsel in derselben Fahrt bleiben alle drei erhalten. `zufall-test` vergleicht Startgrenze, Wetter, Bremsung und einen anderen Keim. Sieben Prüfungen scheitern am vorigen Stand.
+
+- Im selben Chromium mit Softwaregrafik bei 640 × 360 und wechselnder Reihenfolge waren nach einem Kaltstart 10 von 14 Fahrbildern früher fertig. Median bis zum fertigen Bild 3235 → 3114 ms, reine Rechenzeit 37,55 → 43,60 ms. In zwei getrennten Browsern lagen die Mediane bei 3247 → 3369 ms und 38,50 → 38,45 ms. Die Unterschiede wechselten die Richtung. Der zweite Aufbau entfiel dagegen jedes Mal. [Messwerte](https://github.com/Origamihase/racer/issues/541#issuecomment-8215012330)
+
+## Martinshorn im Ladepark · Lauf 62
+
+[Messung in Chromium](https://github.com/Origamihase/racer/issues/541#issuecomment-8214220110)
+
+- Nach einem Neustart aus der Pause oder dem Abspann klang die Sirene 7,7 Sekunden weiter. Der Streifenwagen war weg, sein Pegel blieb bis zum ersten Fahrbild erhalten.
+- `Game.start` stellt den Pegel sofort auf null. `stream-leck-test` prüft die Startszene vor der ersten Bewegung, auch mit dem Umweg über den Titel. Die ursprüngliche Fassung scheitert an beiden direkten Wegen und am Feldvergleich. In Chromium fiel die Zahl der positiven Lautstärkevorgaben ohne Streifenwagen bei beiden Neustarts von 231 auf 0.
+
+## Firefox in der Nacht · Lauf 62
+
+[#540, Punkt 2.7](https://github.com/Origamihase/racer/issues/540)
+
+- Die Firefox-Probe lädt das gebaute Spiel über den lokalen Server wie WebKit. Sie öffnet die Karte, gibt mit der Pfeiltaste Gas, fährt zu BrunnenTV in Gelnhausen und prüft die Weiterfahrt. Vor dem geplanten Ladestopp fährt sie bis zu 250 m selbst. Schäden bleiben aktiv. Nach dem Neuladen müssen Streamzahl und Guthaben genau einmal steigen.
+- Die Gegenprobe mit einem Konsolenfehler und einer WebGL-Warnung erkennt beide schon am Titel. Die nächtliche Rüttel-Probe und Firefox melden gemeinsam. 48 Kombinationen mit keinem, einem oder mehreren Treffern wurden mit lokalen Ersatzbefehlen geprüft. Die Suche behält die Prüfung des Bot-Kontos über alle Ergebnisseiten bei. Die erste Nacht auf GitHub steht aus.
+
+## Straßenstücke in Uelzen · Lauf 62
+
+[#549](https://github.com/Origamihase/racer/issues/549) · [Nachprüfung von #656](https://github.com/Origamihase/racer/pull/656#issuecomment-8213116736)
+
+- Ab Celle entstand bei Streckenmeter 2560 die Straße in Uelzen erneut, sobald die anschließende Landstraße feststand. Beide Stücke hatten schon die richtige Form. `pieceKey` behandelt das offene Ende einer Ortsdurchfahrt mit Stadtprofil jetzt wie eine folgende Landstraße.
+- `raten-test` prüft die Identität beider Stücke und des Brunnens. Beim Zubringer hinter Lüneburg muss weiterhin das letzte Stück wechseln und den Brunnen übernehmen. Im getrennten Vergleich von 11 Netzen je Jahreszeit blieben jeweils 201.132 Bytes gleich. Der eigenständige Fall in Hamburg bleibt offen.
+
+## Prüfung und Übergabe · Lauf 62
+
+- Auf `31bfb1eb` geprüft und auf den inhaltsgleichen Merge `dc6fd0bb` übernommen. Build, ESLint, `ci` mit 297 Prüfungen, `verkehrski`, `startorte` und die Firefox-Fahrt mit allen Änderungen. Der erste Lauf über die Startorte erreichte unter Last nach 900 Sekunden die Zeitgrenze. Im Einzeltest bestanden 4.439 Prüfungen an allen 401 Startorten, darunter 213 Brücken und je ein kompletter Weg bis zur ersten Folge.
+- Normal und mit Verschiebungen 1 bis 3 liefen `raten`, `ci` und die 15 Prüfstände für den Neustart einschließlich `verkehr`, `mitverkehr`, `spielspass`, `stream-leck` und `testfahrt1112`. Ab 4 liefen 37 Abschnitte von `ci`, `raten`, `zufall` und `stream-leck` zusammen 7.307-mal.
+- Die drei Dateien für Uelzen entsprechen dem Entwurf #656. Den Entwurf erst schließen, sobald Lauf 62 auf main ist.
+
+## Rest der Satzpause vor OMIs Berichtigung · `codex/stauende`
+
+[Ansagen bei Friedrichsdorf](https://github.com/Origamihase/racer/issues/541#issuecomment-8212526103)
+
+- Bei Rüttel 4 und Saat 13 drehte die Route 270 m vor der Gabelung. Der Prüfstand rechnete mit einem sofortigen Gong, obwohl die Satzpause noch 188 ms lief. Mit der verbleibenden Zeit und dem Gong kann OMI erst unterhalb der Grenze von 250 m beginnen.
+- `ansagen` liest beim Richtungswechsel den noch ausstehenden Teil der Satzpause von seiner Uhr. Für den Gong, die Grenze am Verzögerungsstreifen, falsche Untertitel und die Häufigkeit der Ausnahmen gelten dieselben Regeln wie zuvor. Der Spielcode bleibt unverändert.
+- Drei gebaute Fälle bei 270 m und 40 m/s prüfen die Berichtigung 60, 200 und 300 ms nach dem Ende des vorherigen Satzes. Wer die Pause ganz auslässt, scheitert im ersten Fall. Wer immer die vollen 250 ms ansetzt, scheitert im zweiten.
+
+## Eine Kamera ist kein Mitfahrer · `codex/stauende`
+
+[Auftrag zu #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8212163297) · [Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8212005875)
+
+- Auf der leeren Autobahn im Verkehrslabor fuhr die Kamera 60 Meter hinter dem einzigen Wagen her. Wechselte er von Spur 2 auf 3, zählte das als Einscheren vor Mini Adam. Auch nach der Ausfahrt konnte der Beobachter dem Fahrer zu dichtes Auffahren oder Überholen auf der rechten Seite zuschreiben.
+- Bei Abstand, freier Spur, Spurwechsel und Rechtsüberholen gilt die gleiche Bedingung wie beim Stau. Der Spieler zählt auf der gemeinsamen Fahrbahn, auch auf der Rampe. Für die Lage der Umgebung bleibt die Kamera maßgeblich.
+- `verkehrski` prüft den allein fahrenden Wagen mit Keim 1, einen passiven Spieler, die gemeinsame Rampe und eine Fahrt auf der Autobahn. Im alten Labor scheitern fünf der vierzehn neuen Prüfungen. Die Fahrlogik und die Grenzwerte sind unverändert.
+
+## Reihenfolge der Ansagen nach einer Pause · `codex/stauende`
+
+[Warteschlange in #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8211005151)
+
+- Wurde ein dringender Hinweis während der Pause eingereiht, konnte die Akkuwarnung vor ihm stehen und er beim Fortsetzen verfallen. Die Zeit der Pause zählt nun auch beim Einordnen nicht mit.
+- `ansagen` vergleicht dieselben Sätze mit kurzer und langer Pause. Die zusätzliche Probe mit 3.456 Varianten bleibt außerhalb der CI. Sie prüft die Warteschlange direkt. Im gewöhnlichen Pausenmenü steht die Fahrt still.
+
+## Sprachabbrüche bei Lava, Geboten und Chatfragen · `codex/stauende`
+
+[Auftrag zu #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8211263889) · [Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8211177377)
+
+- Bei „Der Boden ist Lava“ konnte ein Abschalten der Stimme nach sechs Sekunden sofort die Runde beenden und die nächste um vier Sekunden verkürzen. Bei einer Brücke nach zehn Sekunden verlor Mini Adam die laufende Runde.
+- `onEnd(ganz)` meldet, ob der Satz vollständig war. Bei einem Abbruch oder Stimmfehler bleiben die Aufräumarbeiten und die bisherige Behandlung der Untertitel erhalten. Lava zählt nach der Uhr weiter, die Reaktion auf eine große Spende oder ein hohes Gebot und die Antworten auf eine abgebrochene Frage entfallen. Ohne Stimme gilt der vollständig angezeigte Satz weiterhin als gesprochen.
+- `lava` prüft die Wertung und die Dauer der nächsten Runde, `oha` Spende und Gebot, `freund` die drei Antworten. Auch ein Gerät ohne Stimme und eine langsame Stimme mit Startsignal kommen vor.
+- Ohne jede Rückmeldung des Browsers kann die Wertung weiter erst beim Zeitlimit erfolgen. Das ändert die Dauer der nächsten Runde jetzt nicht mehr.
+
+## Blinkdauer im Verkehrslabor · `codex/stauende`
+
+[Messung zu #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8210491862) · [Abstimmung](https://github.com/Origamihase/racer/issues/541#issuecomment-8210637676)
+
+- Mit `lauf({ keim: 2, minuten: 1.2, fahrer: { kmh: 0, lane: 2.5 }, schwierig: 0.5 })` blinkt ein Wagen ab 66,783 s links, ab 71 s rechts und wechselt ab 71,517 s nach rechts. Der Beobachter zählte die ganze Zeit seit dem linken Signal mit.
+- Für den Vorlauf zählt jede ununterbrochene Anzeige in Richtung der Zielspur ab ihrem ersten Bild. Die Differenz der Zeitstempel wird auf Nanosekunden gerundet, damit genau 42 Bilder bei 60 Hz auch später im Lauf als 0,7 Sekunden gelten. Die Grenze bleibt bei weniger als 0,7 Sekunden. Diese Änderung betrifft nur die Messung.
+
+## Warnblinker am Stauende · `codex/stauende`
+
+[Auftrag zu #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8208361208) · [Abbruch beim Schulterblick](https://github.com/Origamihase/racer/issues/541#issuecomment-8209484432)
+
+- Bei Keim 42 fehlte die Warnung 107 Bilder lang. Solange der Hintermann noch rollt und die Richtung zur vorgeschriebenen Spur anzeigen muss, warnt der Letzte weiter. Ein Fahrer, der den Spurwechsel abbricht, kann die Warnung nur in seiner eigenen Spur übernehmen.
+- Eine alte Stauwarnung endet mit dem Richtungsblinker. Die Warnung vor einer anderen Gefahr bleibt davon unabhängig. Bricht der Fahrer den Wechsel ab, zählt sofort, ob noch jemand hinter ihm ist.
+- Die Gegenprobe ohne die Regel für den rollenden Hintermann ließ in 576 Varianten mit Mini Adam zwischen den Spuren 8.952 Lückenbilder entstehen. Mit der Regel war die Warnung durchgehend sichtbar.
+
 ## Im Shop zählt das Angebot auf dem Knopf · `codex/lesefehler`
 
 [Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8208361030) · [Kauf in zwei Tabs](https://github.com/Origamihase/racer/issues/540#issuecomment-8207841871)
