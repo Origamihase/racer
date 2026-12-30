@@ -173,8 +173,8 @@ export class Freund {
         if (zeile) zeile.t = 0;
       },
       // Erst nach dem letzten Wort: d ist nur geschätzt, und onEnd folgt auch auf onDrop.
-      onEnd: () => {
-        if (!weg) for (const a of antworten) g.later(a.t, () => g.chat(a.text, a.name));
+      onEnd: (ganz = true) => {
+        if (!weg && ganz) for (const a of antworten) g.later(a.t, () => g.chat(a.text, a.name));
       },
     });
   }

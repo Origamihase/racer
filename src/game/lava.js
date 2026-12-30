@@ -205,7 +205,7 @@ export class Lava {
   vorbei() {
     const L = this.on;
     const t = this.g.t - L.start;
-    if (L.satz && (L.satz.dropped || (L.satz.ended && t < LAVA.min))) L.satz = null;
+    if (L.satz && (L.satz.dropped || L.satz.abgebrochen || (L.satz.ended && t < LAVA.min))) L.satz = null;
     if (!L.satz) return t >= this.T;
     if (L.satz.ended) this.T = t;
     return L.satz.ended || t >= LAVA.max;
