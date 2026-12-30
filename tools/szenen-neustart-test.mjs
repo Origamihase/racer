@@ -73,7 +73,8 @@ const tesla = loose({
   seatMegaphone: () => seen.megafonSitz++,
 });
 const xxl = loose({
-  trip: null, arrival: {}, signs: null, towns: {},
+  // keine Autobahn in Sicht (view null), wie im Ort: Diese Probe prüft die Szenen, den Verkehr prüft gegenverkehr-test
+  trip: null, arrival: {}, signs: null, towns: {}, view: null, shear: new Map(), zonesChanged: false,
   reset(start, place) {
     this.trip = new Trip({ start, place });
   },
@@ -83,7 +84,7 @@ const xxl = loose({
 const fxState = { fade: 0 };
 setSceneContext({
   fxState, xxl, traffic: loose(), gegen: loose(), pickups: loose(), popStand: loose(), scenery: loose(), tesla,
-  game: { player: loose({ s: 0, x: 0, speed: 0, setLimits: noop }) }, startId: 'Erlensee', DEBUG: false,
+  game: { player: loose({ s: 0, x: 0, speed: 0, setLimits: noop }), dropRoadside: noop }, startId: 'Erlensee', DEBUG: false,
 });
 // nach dem Laden: main.js zeigt den Titel (xxlStart(true)) – das ist der Stand, mit dem jeder Stream beginnen soll
 xxlStart(true);
