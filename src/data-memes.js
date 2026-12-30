@@ -354,7 +354,7 @@ export const WALTE = {
 export const ABBRUCH = {
   name: 'Streamabbruch',
   start: 'Sammelaktion gestartet: »{name}« – Ziel: {ziel}. Wird sie voll, ist für heute Schluss 👋',
-  chat: ['Nein, nicht abbrechen! 😭', '[spaet] Doch, ab ins Bett 😴', '[spaet] Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂', 'Das wird teuer, das schafft ihr nie 😂'],
+  chat: ['Nein, nicht abbrechen! 😭', '[spaet] Doch, ab ins Bett 😴', '[spaet kalt] Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂', 'Das wird teuer, das schafft ihr nie 😂'],
   voll: 'Die Sammelaktion ist voll: Technik kaputt, dunkel, kalt, reicht für heute. Gute Nacht! 🌙',
   // solange die Reiseuhr noch keine Nacht zeigt
   vollTag: 'Die Sammelaktion ist voll: Technik kaputt, reicht für heute. Bis zum nächsten Mal! 👋',

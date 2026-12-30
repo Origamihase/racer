@@ -20,11 +20,12 @@ import { ModellstadtChat } from './modellstadtchat.js';
 import { Schilderjagd } from './schilderjagd.js';
 import { istZeit } from './festzeit.js';
 import { LaFamila } from './lafamila.js';
+import { WARM_AB } from './zustand.js';
 
 // Beim Halt vor einem Laden und beim Einparken am Platz gilt dieselbe Temperatur
 // wie für das Straßencafé. Vor der Ziehung filtern, damit nichts aus dem Stapel fällt.
 export function angebotAmOrt(dinge, kalender, ort) {
-  if (!kalender || !ort || !dinge.some((e) => e.eis) || Math.round(gradAmOrt(kalender, ort)) >= 15) return dinge;
+  if (!kalender || !ort || !dinge.some((e) => e.eis) || Math.round(gradAmOrt(kalender, ort)) >= WARM_AB) return dinge;
   return dinge.filter((e) => !e.eis);
 }
 

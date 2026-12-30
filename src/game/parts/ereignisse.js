@@ -16,7 +16,7 @@ import { DS, STAPEL, kern } from '../durchsagen.js';
 import { istZeitAm } from '../festzeit.js';
 import { FRIST } from '../frist.js';
 import { jahreszeit } from '../../world/jahreszeit.js';
-import { TROCKEN } from '../zustand.js';
+import { SOMMER_TEMP, TROCKEN, WARM_AB } from '../zustand.js';
 import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
@@ -80,6 +80,8 @@ function amPlatz(g, nah) {
 }
 // Ohne gestellten Tag verwenden die Prüfstände wie bisher den Tag des Streams.
 const saison = (g) => jahreszeit(g.weltT ?? g.streamT ?? Date.now(), g.world?.trip?.()?.position?.()?.lat);
+/** Die Außentemperatur im Cockpit. Eine Bühne ohne eigenes Thermometer hat Sommer. */
+const grad = (g) => g.aussenHier?.() ?? SOMMER_TEMP;
 
 /** Der Weihnachtsmarkt (data-weihnachtsmarkt.js), an dem der Wagen gerade vorbeikommt: Schlüssel des Orts, '' ohne. */
 function marktHier(g) {
@@ -266,6 +268,12 @@ export const FACTS = {
   sommer: (g) => saison(g) === 'sommer',
   herbst: (g) => saison(g) === 'herbst',
   schnee: (g) => !!g.schneeHier?.(),
+  // (plusgrade, warm, kalt: was das Thermometer im Cockpit gerade zeigt. Code-Audit 11 R80-A2, 30.12.2026, beim Mitlesen dreier
+  // Streams: „Wir sind gerade im Plus … ich meine nur die Temperaturen“ schrieb der Chat bei −2 °C, „Wer bietet auf „irgendwo
+  // mit Schatten“?“ bei −6 und „Kalte Füße?“ bei 19)
+  plusgrade: (g) => grad(g) > 0,
+  warm: (g) => grad(g) >= WARM_AB,
+  kalt: (g) => grad(g) <= 5,
   // (der Besitzer, 24.12.2026: „Weihnachtsdeko zu Weihnachten“. Mit winter flogen in Celle noch im Februar Weihnachtsbäume)
   advent: (g) => istZeitAm('advent', g.streamT, g.jahreszeit),
   trocken: (g) => !FACTS.regen(g),

@@ -37,7 +37,7 @@ import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN
  * daraus trinken oder sich darin abkühlen will (R78-A18, 24.12.2026: „Nur gucken, nicht wieder draus trinken“ am leeren).
  */
 const NASS = /trinken|abkühl|plätscher|💦|wasser|spritz|geglänzt|fontän|strahl|sprudel|sprüh|düse|speit|spuck|bögen|riesel|tropf|schäum|fließt/i;
-// Sätze, die nur bei Sonnenschein stimmen (brunnenOmi)
+// Sätze, die nur bei Sonnenschein stimmen (tvSonne)
 const SONNE = /in der Sonne|Schatten/;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
@@ -1411,6 +1411,15 @@ export class ZielPart {
   }
 
   /**
+   * Sätze ohne Sonne und Schatten (SONNE), wenn sie nicht scheint (wertung.js lichtAus): „Vier in der Mitte, zwei liegen in der Sonne“
+   * sagte OMI in Rostock auch um 23 Uhr im Regen, 30.12.2026; „Ein Schattenplatz!“ rief Mini Adam in Ulrichstein ebenso (Code-Audit 11
+   * R80-A3, 30.12.2026). Kann leer sein, dann kommt der allgemeine Satz.
+   */
+  tvSonne(list) {
+    return lichtAus(this.weather, this.clock).key === 'sonne' ? list : list.filter((l) => !SONNE.test(l));
+  }
+
+  /**
    * Solange die Folge läuft, wartet die nächste Bieterrunde; ihre Momente kommen je einmal zu ihrer Zeit, und sie endet
    * erst bei TV.end – überspringen lässt sie sich nicht (brunnentv.js), der Ruf „Schöner Brunnen!“ kommt in jeder Folge.
    */
@@ -1546,8 +1555,9 @@ export class ZielPart {
     const generic = fits.length ? pick(fits) : null;
     const T = tv.texte;
     const ohneTV = (list) => list.filter((l) => !l.includes('BrunnenTV'));
-    // (an einem Brunnen, der nicht an ist, nichts über laufendes Wasser: tvTrocken; „Frohe Ostern!“ nur an Ostern)
-    const own = T && !abroad ? fit(ohneTV(this.tvTrocken(T.mega).filter((l) => passtZumTag(l, this.streamT, this.jahreszeit)).map((l) => fuelle(l, T, tv.n)))) : [];
+    // (an einem Brunnen, der nicht an ist, nichts über laufendes Wasser: tvTrocken; „Ein Schattenplatz!“ nur bei Sonne: tvSonne;
+    // „Frohe Ostern!“ nur an Ostern)
+    const own = T && !abroad ? fit(ohneTV(this.tvSonne(this.tvTrocken(T.mega)).filter((l) => passtZumTag(l, this.streamT, this.jahreszeit)).map((l) => fuelle(l, T, tv.n)))) : [];
     const frage = fit(FRAGE);
     let text = null;
     // an einem Brunnen, der nicht an ist: meist ein Gruß zu seinem Zustand (zustand.js, wie in BrunnenTV)
@@ -1707,10 +1717,7 @@ export class ZielPart {
     if (tv.texte?.omiPointe) return tv.texte.omiPointe;
     const generic = fillTemplate(pick(BRUNNEN_NOMI), { n: fmtNum(tv.n) });
     const T = tv.texte;
-    // (Sonne und Schatten nur, wenn sie scheint, wertung.js lichtAus: „Vier in der Mitte, zwei liegen in der Sonne“ sagte OMI in Rostock
-    // auch um 23 Uhr im Regen, 30.12.2026)
-    const sonnig = lichtAus(this.weather, this.clock).key === 'sonne';
-    const own = T ? T.omi.filter((l) => sonnig || !SONNE.test(l)).map((l) => fuelle(l, T, fmtNum(tv.n))) : [];
+    const own = T ? this.tvSonne(T.omi).map((l) => fuelle(l, T, fmtNum(tv.n))) : [];
     return T?.omi.length && tv.rng() < (T.echt ? 0.9 : ANTEIL.omi) && own.length ? this.tvFresh(own, tv.rng) : generic;
   }
 

@@ -690,7 +690,7 @@ export const CHAT = {
   meme: [
     '[offen] Von den Spenden gehen noch 19 % ans Finanzamt, wie immer 🤓', '[offen] Jetzt wird es eng da oben 👀',
     '[offen] Nächstes Ziel bitte: bei MIR zuhause! 🏠', '[offen] Nächstes Ziel: irgendwas mit Walte, egal was! 🙌', '[offen] 10,01 schlägt 10,00, Mathe ist brutal',
-    '[offen] Wer bietet auf „irgendwo mit Schatten“? 😎', '[offen] Früher zu Fuß, heute per Navi 😂',
+    '[offen warm hell trocken] Wer bietet auf „irgendwo mit Schatten“? 😎', '[offen] Früher zu Fuß, heute per Navi 😂',
     '[donnerstag] ENDLICH DONNERSTAG 🎉', '[start] Schon live? Rekordpünktlich ⏰',
     '[studio] Gruß an die ruhige Stimme im Ohr 🎧', '[studio] Wer hat heute Dienst am Mikro? 🎙️',
     '[weit] Fünf Minuten noch, sagt Meister Pünktlich 😂', '[nah] Gleich BrunnenTV, wie früher am Donnerstag ⛲',
