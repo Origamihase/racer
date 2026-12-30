@@ -434,7 +434,7 @@ export class XxlWorld {
       if (alt) p.da = alt.da;
       else netze.vormerken(p.group, p.a);
       if (!p.insel) continue;
-      // In Uelzen ändert sich nur der Nachbar. Der Brunnen steht schon, wenn das Stück neu entsteht.
+      // In Lüneburg kommt ein Zubringer dazu. Der Brunnen steht schon, wenn das Stück neu entsteht.
       const vor = alte.find((q) => q.fountain && q.a === p.a && q.insel === p.insel && q.zcfg === this.zustandCfg);
       if (vor) {
         p.fountain = vor.fountain;
