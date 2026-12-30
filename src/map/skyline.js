@@ -17,13 +17,13 @@ const COV = { forest: 0, urban: 0, crop: 0, rock: 0 };
  * Horizont am Kartenpunkt (x, y) in n Richtungen (Peilung im Uhrzeigersinn ab Norden, i · 360°/n): Erhebungswinkel
  * (rad) je Band in near, mid, far (Erdkrümmung und Lichtbrechung abgezogen), wood (0..1: Waldanteil auf den nahen
  * Hügeln), topN, topM, topF (m über dem Meer: Höhe des Punkts, der im Band den Kamm bildet; im Kinzigtal zählen die
- * Alpen also nicht, der Schwarzwald verdeckt sie). Ohne Daten null.
+ * Alpen also nicht, der Schwarzwald verdeckt sie), dazu der Punkt selbst (x, y). Ohne Daten null.
  */
 export function skyline(x, y, n = 360) {
   if (!landscapeReady()) return null;
   const kpu = kmPerUnit(y);
   const h0 = heightAt(x, y) + SKY.eye;
-  const out = { n, near: new Float32Array(n), mid: new Float32Array(n), far: new Float32Array(n), wood: new Float32Array(n), topN: new Float32Array(n), topM: new Float32Array(n), topF: new Float32Array(n) };
+  const out = { n, x, y, near: new Float32Array(n), mid: new Float32Array(n), far: new Float32Array(n), wood: new Float32Array(n), topN: new Float32Array(n), topM: new Float32Array(n), topF: new Float32Array(n) };
   // Abtaststellen einmal für alle Strahlen
   const D = [];
   for (let d = SKY.near[0], st = SKY.step0; d < SKY.far[1]; d += st, st *= SKY.grow) D.push(d);
