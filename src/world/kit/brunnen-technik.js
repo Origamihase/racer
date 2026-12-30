@@ -1,8 +1,10 @@
-// Geschlossene Wasseranlagen. Kein freier Strahl, keine offene Wasserfläche.
+// Wasseranlagen. Lutterberg und Neustadt-Glewe haben einen Auslauf in einen kleinen Trog, damit man sie beim Ankommen für einen
+// Brunnen hält (ihre Form ist frei, plan/BRUNNEN.md). Der Schacht in Prora ist zu wie sein Vorbild.
 // Das Manometer zeigt zum Betrachter, der Flansch sitzt auf dem Standrohr.
 import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, figureAt } from './brunnen-formen.js';
-import { kreis } from './brunnen-bauteile.js';
+import { kreis, bogen } from './brunnen-bauteile.js';
+import { trog } from './brunnen-quellen.js';
 
 const { steel, red } = PAL;
 const blau = PAL.signBlue;
@@ -21,6 +23,16 @@ function ventil(b, x, y, z, farbe) {
   kreis(4, 0.23, (dx, dz) => F.rod([x, y, z], [x + dx, y, z + dz], 0.027, farbe));
 }
 
+/** Auslauf nach vorn: vom Standrohr bei (x, z) auf der Höhe y ein Rohr bis z1 und ein Knie, darunter ein Trog (Wasser bei wy). */
+function auslauf(b, x, y, z, z1, wy, farbe) {
+  const { F } = b;
+  F.rod([x, y, z], [x, y, z1], 0.085, farbe, { seg: 10, caps: true });
+  F.rod([x, y, z1], [x, y - 0.17, z1 + 0.09], 0.085, farbe, { seg: 10, r1: 0.075, caps: true });
+  F.torus(x, y - 0.17, z1 + 0.09, 0.075, 0.022, IRON);
+  trog(b, x, z1 + 0.27, 1.0, 0.74, wy);
+  bogen(b, [x, y - 0.2, z1 + 0.1], [0, -0.1, 0.42], wy, 0.05);
+}
+
 function fassung(b) {
   const { F } = b;
   F.cyl(0, 0.11, 0, 1.49, 1.49, 0.34, STONE, { seg: 12, facet: true });
@@ -36,6 +48,7 @@ function fassung(b) {
   F.rod([0, 1.71, 0], [0, 1.71, 0.31], 0.15, steel);
   figureAt(b, 0, 1.37, 0.31, 0, 0.68);
   ventil(b, 0.69, 2.12, 0, red);
+  auslauf(b, -0.74, 1.36, 0, 1.3, 0.5, gruen);
   return [0, 2.16, true];
 }
 
@@ -57,6 +70,7 @@ function dublette(b) {
     figureAt(b, x * 0.49, 1.05, 0.32, 0, 0.36);
     ventil(b, x, 2.03, 0.23, c);
   }
+  auslauf(b, 0.88, 1.12, 0.23, 1.12, 0.46, blau);
   return [0, 2.08, true];
 }
 

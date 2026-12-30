@@ -31,6 +31,8 @@ export const kontrast = (ton, anstrich) => weit(lab(kanaele(ton)), lab(kanaele(a
 // Kräftige Anstriche, wie sie in jeder Stadt an einem einzelnen Haus vorkommen: nur, wo keine Farbe des Orts genügt
 // (Ocker, Ziegelrot, Salbei, Himmelblau, Rosa, Kalkweiß, Kastanie, Taubenblau)
 const EINZELSTUECK = [PAL.field[1], PAL.brick, PAL.olive[0], PAL.glass, PAL.wall[2], PAL.chalk, PAL.roof[4], PAL.roof[3]];
+// (und für wenige mittelgraue Brunnen, vor denen keine davon genügt: Lindgrün, Lavendel, Goldgelb)
+const NOTFALLS = [PAL.field[2], PAL.lavendel[1], PAL.awning[3]];
 
 /**
  * Farbe für das Haus hinter dem Brunnen des Orts key: seine eigene, wo sie genügt, sonst eine aus farben (die des Orts), sonst ein
@@ -45,7 +47,8 @@ export function kulissenfarbe(key, jetzt, farben, neben, saat) {
     const gut = sortiert(liste.filter((f) => !neben.includes(f))).filter(([k]) => k >= ZIEL).slice(0, 3);
     if (gut.length) return gut[saat % gut.length][1];
   }
-  return sortiert([jetzt, ...farben, ...EINZELSTUECK])[0][1];
+  const [k, beste] = sortiert([jetzt, ...farben, ...EINZELSTUECK])[0];
+  return (k < KLAR && NOTFALLS.find((f) => !neben.includes(f) && kontrast(ton, f) >= ZIEL)) || beste;
 }
 
 /**

@@ -10,6 +10,7 @@ import { weighted } from './steckbrief.js';
 import { hashKey } from './ortsprofil.js';
 import { HOCHHAUS_MASSE, hochhaeuserIn } from './hochhaus-liste.js';
 import { stadtbild } from './grossstadt-bild.js';
+import { anstrich } from './ortsfarben.js';
 
 /** Die elf Häuser je Bauweise: Name@bauweise-gross. Der Name vor dem @ sagt dem Spiel, welcher Laden darin ist. */
 export const NAMEN = ['shopBakery', 'shopIce', 'shopDoner', 'shopPharmacy', 'shopBank', 'shopCafe', 'shopToys', 'shopPizza', 'shopTravel', 'shopElectro', 'townHouse2'];
@@ -203,7 +204,7 @@ export function grossstadt(k) {
   const farbe = (name, info, vor) => {
     const putz = bild?.farben ?? prof.walls;
     const eigen = info.material || !putz.length || info.kind === 'city';
-    const list = eigen ? info.tints : putz;
+    const list = eigen ? info.tints : putz.map(anstrich);
     if (info.material && info.kind !== 'city') {
       const h = hashKey('Baustoff ' + name.slice(name.indexOf('@') + 1) + key);
       const drei = [0, 1, 2].map((i) => list[(h + i) % list.length]);

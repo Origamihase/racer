@@ -368,6 +368,8 @@ function hausfassaden() {
         fenster.push({
           w: wand(this.bau), p: [[l, y], [r, y], [r, y + h], [l, y + h]],
           punkt: new Vector3(x, y + h / 2, z).applyMatrix4(this.bau.m),
+          // Ein Fensterband teilen Wandstreifen in Fenster: Seine Mitte darf dahinter liegen, frei sein muss ein Drittel der Breite
+          band: w > 3 ? Array.from({ length: 61 }, (_, i) => new Vector3(l + (w * (i + 0.5)) / 61, y + h / 2, z).applyMatrix4(this.bau.m)) : null,
           normal: new Vector3(0, 0, 1).transformDirection(this.bau.m),
         });
       }
@@ -389,7 +391,8 @@ function hausfassaden() {
       if (g.info.eaves || balken.length) dachkante(g, name, fern);
       const haus = [g.fixed, g.tint].filter(Boolean).map(mesh);
       scheiben += fenster.length;
-      if (fenster.some(f => abstand(haus, f.punkt, f.normal) >= -0.0005)) fehler.push(name + ' – Wand vor Scheibe ' + (fern ? 'fern' : 'nah'));
+      const zu = (f, punkt) => abstand(haus, punkt, f.normal) >= -0.0005;
+      if (fenster.some(f => zu(f, f.punkt) && !(f.band?.filter(q => !zu(f, q)).length > 20))) fehler.push(name + ' – Wand vor Scheibe ' + (fern ? 'fern' : 'nah'));
       for (const punkt of oberlicht) {
         const n = new Vector3(0, 0, 1);
         const rahmen = abstand([mesh(g.gloss)], punkt, n);

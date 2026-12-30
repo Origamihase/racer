@@ -45,8 +45,8 @@ function feld(b, { nx, nz, h, abstand = 0.87, licht }, rnd) {
 function schloss(b, o, rnd) {
   trog(b, 0, 0, 6.01, 2.48, 0.42);
   b.organisch(() => [-1, 1].forEach((k) => b.F.rbox(0, 0.1, 1.54 * k, 6.1, 0.46, 0.5, 0.14, CITY.leaf)), true);
-  for (let j = -2; j <= 2; j++) rosette(b, 1.12 * j, 0, 0.42, j ? 0.68 : 2.39, rnd, 0.047);
-  return [0.42, 3.01];
+  for (let j = -2; j <= 2; j++) rosette(b, 1.12 * j, 0, 0.42, j ? 1.55 - 0.2 * Math.abs(j) : 2.95, rnd, j ? 0.06 : 0.085); // (über die Hecken)
+  return [0.42, 3.57];
 }
 function vilnius(b) {
   becken(b, 3.42, 0.49, 8);

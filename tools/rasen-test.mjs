@@ -75,6 +75,19 @@ const eben = (d) => d.n.every((n) => n[0] * d.N[0] + n[1] * d.N[1] + n[2] * d.N[
     for (const name of K.list()) {
       for (const fern of [false, true]) {
         const g = K.geo(name, fern);
+        // #644. Die schrägen Wiesen waren als Dach markiert. Auch die kleinen
+        // Dreiecke am Rand des Hangs müssen im Winter dieselbe Grasfarbe tragen.
+        if (name === 'platz-Potsdam' || name === 'platz-Marseille') {
+          let rasen = 0, fehlt = 0;
+          for (const d of dreiecke(g.fixed)) {
+            if (d.N[1] <= 0.08 || !gras(farbe(d))) continue;
+            const fl = d.fl * d.N[1];
+            rasen += fl;
+            if (d.art !== RINDE) fehlt += fl;
+          }
+          const min = name === 'platz-Potsdam' ? 85 : 120;
+          ok(rasen > min && fehlt === 0, `${name} (fern ${fern}): ${rasen.toFixed(2)} m² Rasen in der Draufsicht, ${fehlt.toFixed(2)} m² ohne Halme`);
+        }
         let [halme, ohne, huegel, sonst] = [0, 0, 0, 0];
         for (const d of dreiecke(g?.fixed)) {
           if (d.N[1] < 0.72 || d.fl < 4.5) continue;

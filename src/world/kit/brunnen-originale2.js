@@ -3,7 +3,7 @@
 import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { kreis, bogen, duese, figur } from './brunnen-bauteile.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, VOLL } from './brunnen-quellen.js';
 import { BRONZE, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, schaft, pfeiler, speier, blumenkranz, rosette, relief, wappen } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
@@ -127,8 +127,8 @@ function gelnhausen(b) {
   for (const k of [-1, 1]) F.box(k * 0.58, 0.66, z0 + 0.24, 0.15, 0.72, 0.13, STONE);
   F.box(0, 0.86, z0 + 0.42, 1.0, 0.16, 0.46, STONE, { bottom: true });
   figureAt(b, 0, 1.02, z0 + 0.44, 0, 0.56);
-  bogen(b, [0, 1.2, z0 + 0.98], [0, 0.2, 0.42], wy, 0.03);
-  trog(b, 0, z0 + 1.03, 1.72, 1.02, wy);
+  bogen(b, [0, 1.2, z0 + 0.98], [0, 0.2, 0.42], wy, 0.05);
+  trog(b, 0, z0 + 1.03, 1.72, 1.02, wy, STONE, VOLL);
   for (const k of [-1, 1]) b.at(k * 1.08, 0, z0 + 0.12, 0, () => b.xf([0, 0, 0], [0, k * 0.24 - PI / 2, 0], 1, () => {
     F.extrude([[-0.05, 0.09], [3.35, 0.09], [3.35, 0.5], [2.95, 0.52], [0, 1.52], [-0.05, 1.52]], -0.15, 0.15, STONE);
   }));
@@ -142,9 +142,9 @@ function gelnhausen(b) {
 // De Perdsbor: Pferdetränke. Vorn der Trog aus Bruchsteinen, dahinter eine niedrige halbrunde Mauer und der Holzstock mit dem Rohr.
 function hermeskeil(b) {
   const { F } = b;
-  const wy = 0.62;
+  const wy = 0.72;
   const bruch = (x, y, z, r, i) => F.ball(x, y, z, r, STONE, { ws: 7, hs: 5, sy: 0.68, k: 0.82 + (i % 4) * 0.07 });
-  trog(b, 0, 0.78, 3.3, 1.35, wy);
+  trog(b, 0, 0.78, 3.3, 1.35, wy, STONE, VOLL);
   for (let j = 0; j < 2; j++) for (let i = 0; i < 9; i++) bruch(-1.5 + i * 0.375 + (j % 2) * 0.1, 0.24 + j * 0.24, 1.42, 0.23, i + j);
   for (const k of [-1, 1]) for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) bruch(k * 1.62, 0.24 + j * 0.24, 0.3 + i * 0.34, 0.23, i + j);
   // die Mauer im Halbrund
@@ -156,8 +156,8 @@ function hermeskeil(b) {
   F.lathe(0, 0, 0.12, [[2.42, 0.09], [2.42, 0.8], [2.1, 0.8], [2.1, 0.09]], STONE, { a0: PI / 2, a1: 1.5 * PI, seg: 20, sz: 0.93, ks: [0.7, 0.9, 0.95, 0.75], top: false });
   F.box(0, 0.09, -0.22, 0.42, 1.72, 0.4, woodDark);
   F.frust(0, 1.81, -0.22, 0.5, 0.48, 0.12, 0.12, 0.24, wood);
-  F.rod([0, 1.24, -0.05], [0, 1.18, 0.52], 0.07, wood, { seg: 8, caps: true });
-  bogen(b, [0, 1.15, 0.55], [0, 0.02, 0.62], wy, 0.045);
+  F.rod([0, 1.5, -0.05], [0, 1.44, 0.52], 0.09, wood, { seg: 8, caps: true });
+  bogen(b, [0, 1.41, 0.55], [0, 0.02, 0.62], wy, 0.082);
   figureAt(b, 1.32, 0.09, -1.02, 0.4, 0.86);
   return [wy, 2.1, true];
 }

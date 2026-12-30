@@ -1432,6 +1432,121 @@ function teil4() {
     ok(g.rempler > 0, 'Auffahrschutz, Gegenprobe (ohne den Schutz): kein Rempler – die Lage verlangt ihn gar nicht');
   }
 
+  // #541. Der stehende Lkw gibt die Spur mit der Mitte frei. Sein Heck steht
+  // noch darin. Mit geradem Lkw reicht der Platz auch ohne Bremsen.
+  for (const gegen of [false, true]) for (const wechsel of [false, true]) {
+    const begegnung = (winkel) => {
+      const B = buehne({ spieler: adam(6500, 2, 0) });
+      B.spiele(DT);
+      const auto = gegen ? B.gegen : B.auto;
+      const dir = gegen ? -1 : 1;
+      const l = auto(B.P.s - dir * 12, wechsel ? 3 : 2, 0, { bleibt: true, kind: 'lkw' });
+      if (wechsel) B.wechsle(l, 2, { k: 0.68, blinken: 0, fest: true });
+      else l.x = LANE(3) - 2.9;
+      l.gier = -winkel * Math.PI / 180;
+      const c = auto(B.P.s - dir * 58, 3, 38, { bleibt: true });
+      const beob = new Beobachter();
+      B.spiele(7, (t, ev) => beob.bild(B.tr, B.P, DT, t, ev));
+      const n = (b) => gegen ? b.m.geister : b.m.ineinander;
+      const beruehrt = n(beob);
+      const vorbei = dir * (c.s - l.s);
+      // Den Pkw genau ans schräge Heck stellen. Der alte Beobachter sah auch
+      // jetzt keinen Kontakt, weil er beide Wagen gerade rechnete.
+      l.x = LANE(3) - 2.9;
+      l.gier = -winkel * Math.PI / 180;
+      c.x = LANE(3);
+      c.gier = 0;
+      c.s = l.s - dir * 9.4;
+      const probe = new Beobachter();
+      probe.bild(B.tr, B.P, DT, B.t + DT, []);
+      return { beruehrt, probe: n(probe), vorbei };
+    };
+    const schief = begegnung(9);
+    const gerade = begegnung(0);
+    const fall = (gegen ? 'Gegenfahrbahn' : 'eigene Fahrbahn') + (wechsel ? ' im Wechsel' : ' nach dem Wechsel');
+    ok(!schief.beruehrt && schief.vorbei < -11, fall + ' am schrägen Heck des Lkw warten');
+    ok(!gerade.beruehrt && gerade.vorbei > 20, fall + ' ohne Umweg am geraden Lkw vorbei');
+    ok(schief.probe === 1 && gerade.probe === 0, fall + ' Gegenprobe an der Ecke des Hecks');
+  }
+  // #541. Der Lkw schert im Kriechen aus. Auch wenn der Hintermann noch
+  // nicht auf gleicher Höhe ist, braucht der Lkw Zeit zum Anhalten. Seine
+  // linke vordere Ecke stand beim Vorbeifahren bis zu 26 cm im Kombi.
+  for (const careless of [false, true]) for (const [rain, ab, k] of [[1, 45, 0.22], [0, 50, 0.224]]) {
+    const B = buehne({ env: { difficulty: 1, leftOpen: false, rain } });
+    const l = B.auto(6500, 2, 1.8, { kind: 'lkw', wunsch: 85 });
+    B.wechsle(l, 1, { k, blinken: 0 }).eng = true;
+    l.gier = -0.1;
+    l.steig = Math.tan(l.gier);
+    const c = B.auto(6500 - ab, 1, 95, { kind: 'kombi', wunsch: 140, bleibt: true, fahrer: { careless } });
+    let luft = Infinity;
+    B.spiele(8, () => {
+      const cos = Math.cos(l.gier), sin = Math.sin(l.gier);
+      const s = l.s + (l.len * cos + l.w * sin) / 2;
+      if (Math.abs(c.s - s) < c.len / 2) {
+        const x = l.x + (l.len * sin - l.w * cos) / 2;
+        luft = Math.min(luft, x - c.x - c.w / 2);
+      }
+    });
+    ok(Number.isFinite(luft) && luft > 0 && c.s > l.s + 20,
+      `Vorbeifahrt am Bug des Lkw, Kombi ${careless ? 'unachtsam' : 'achtsam'}: ${luft} m Luft bei ${ab} m Abstand`);
+  }
+  {
+    // Der Lkw hat die Spur schon so weit belegt, dass der zweite Lkw
+    // dahinter bleiben muss. Wartet der erste zu früh, schwenkt sein Heck
+    // nach fünf Sekunden beim Abbruch des Wechsels in den Hintermann.
+    const B = buehne({ env: { difficulty: 1, leftOpen: false, rain: 1 } });
+    const l = B.auto(6500, 2, 9.75, { kind: 'lkw', wunsch: 85 });
+    B.wechsle(l, 3, { k: 0.29, blinken: 0 }).eng = true;
+    l.gier = 0.19;
+    l.steig = Math.tan(l.gier);
+    B.auto(6465.5, 3, 67, { kind: 'lkw', wunsch: 85, bleibt: true, fahrer: { careless: true } });
+    const beob = new Beobachter();
+    B.spiele(12, (t, ev) => beob.bild(B.tr, B.P, DT, t, ev));
+    ok(!beob.m.ineinander && !beob.m.ruecksetzer && l.lane === 3 && !l.change, 'Lkw beendet seinen Wechsel vor dem zweiten Lkw ohne Kontakt');
+  }
+  {
+    // Der unachtsame SUV reagiert erst auf das Hindernis selbst. Wartet
+    // er damit bis zum Stillstand des Lkw, reicht selbst die Vollbremsung nicht.
+    const B = buehne({ env: { difficulty: 1, leftOpen: true, rain: 1 } });
+    const l = B.auto(6500, 2, 7.35, { kind: 'lkw', wunsch: 85 });
+    B.wechsle(l, 1, { k: 0.15, blinken: 0 }).eng = true;
+    l.gier = -0.117;
+    l.steig = Math.tan(l.gier);
+    const c = B.auto(6448, 1, 62, { kind: 'suv', wunsch: 115, bleibt: true, fahrer: { careless: true } });
+    const beob = new Beobachter();
+    B.spiele(10, (t, ev) => beob.bild(B.tr, B.P, DT, t, ev));
+    ok(!beob.m.ineinander && !beob.m.ruecksetzer && l.lane === 1 && l.s > c.s + (l.len + c.len) / 2, 'Der SUV bleibt hinter dem einscherenden Lkw');
+  }
+  for (const seite of [-1, 1]) {
+    // Die Limousine steht schon neben dem Heck. Beim Zurückziehen nach
+    // fünf Sekunden darf der Lkw sie nicht mit dem Heck streifen.
+    const B = buehne({ env: { difficulty: 1, leftOpen: false, rain: 0 } });
+    const l = B.auto(6500, 2, 0, { kind: 'lkw', wunsch: 85 });
+    const ch = B.wechsle(l, 2 + seite, { k: 0.313, blinken: 0 });
+    ch.eng = ch.wartet = true;
+    ch.warteT = 3;
+    l.gier = seite * 0.0857;
+    l.steig = Math.tan(l.gier);
+    const c = B.auto(6492.4, 2 + seite, 0, { kind: 'limo', wunsch: 116, bleibt: true, fahrer: { careless: true } });
+    const beob = new Beobachter();
+    let luft = Infinity;
+    B.spiele(18, (t, ev) => {
+      beob.bild(B.tr, B.P, DT, t, ev);
+      if (ch.rueck && Math.abs(c.s - l.s) < (l.len + c.len) / 2) {
+        const heck = l.x + (seite * l.w * Math.cos(l.gier) - l.len * Math.sin(l.gier)) / 2;
+        luft = Math.min(luft, seite * (c.x - heck) - c.w / 2);
+      }
+    });
+    ok(Number.isFinite(luft) && luft > 0 && !beob.m.ineinander && !beob.m.ruecksetzer && c.speed > 1 && l.speed > 1,
+      `Lkw zieht zurück, Limousine auf Spur ${2 + seite}: ${luft} m am Heck`);
+  }
+  {
+    // Zwei Wagen ziehen aus dem Stand nach links. Beim ursprünglichen Fehler
+    // überschneiden sich Transporter und Lkw bei 197,43 s um 41 cm.
+    const r = lauf({ keim: 4, minuten: 3.34, fahrer: { kmh: 0, lane: 3 }, schwierig: 0.65, fps: 30 });
+    ok(!r.roh.ineinander, 'Stau hinter dem stehenden Tesla auf Spur 3, Kontakt beim Ausscheren');
+  }
+
   // Das Netz unter dem Seil: Stecken zwei Wagen einer Spur ineinander, setzt der Verkehr den Hinteren im selben Bild
   // hinter den Vorderen (einen halben Meter Luft). Gegenprobe: ohne das Netz bleiben sie ineinander.
   {
@@ -2793,6 +2908,9 @@ function teil4() {
       return { vorbei, rempler, zeigtNoch, netz: beob.m.ruecksetzer, ineinander: beob.m.ineinander, gleitet: beob.m.gleitet, rutscht: beob.m.rutscht };
     };
     const LAGEN = [
+      // #541. Bei 42 % streift der letzte Pkw die Nase des schräg stehenden
+      // Transporters, wenn nur das Heck zählt. Mit den beiden Abständen
+      // geschah das ab 22,68 bzw. 33,75 s. Beobachter prüft auch diese Ecke.
       [0.42, [5.1, 5.4]],
       [0.42, [3, 3]],
       [0.53, [5.1, 5.4]],

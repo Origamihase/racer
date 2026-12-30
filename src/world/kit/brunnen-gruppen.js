@@ -26,7 +26,7 @@ function zeche(b, o, rnd) {
   figur(b, 'schwein', 0, 0.51, 1.74, -1.08, 0.88);
   return [0.32, 4.25, true];
 }
-function bodel(b) {
+function bodel(b, o, rnd) {
   trog(b, 0, 0, 5.3, 3.55, 0.51);
   const F = b.F;
   F.box(0, 0.22, -0.21, 3.11, 0.71, 1.42, STONE);
@@ -35,7 +35,9 @@ function bodel(b) {
   figur(b, 'schild', 0, 3.06, 0.34, 0, 0.85);
   figureAt(b, -1.07, 0.91, -0.09, 0.31, 1.83);
   figur(b, 'sitzend', 1.07, 0.71, 0.14, -0.49, 1.62);
-  spout(b, 0, 0.49, 1.24, 0.51, { v: 0.99 });
+  spout(b, 0, 0.49, 1.24, 0.51, { v: 0.99, r: 0.062, pipe: 0.066 });
+  // neben den Figuren steigen zwei Sprudel auf, hell vor dem schwarzen Stein
+  for (const k of paar) duese(b, k * 1.45, 1.05, 0.51, 1.05, rnd, 0.08);
   return [0.51, 5.39, true];
 }
 function pfeifer(b, o, rnd) {
@@ -46,7 +48,7 @@ function pfeifer(b, o, rnd) {
     b.F.box(x, 0.11, -0.37, 1.14, h - 0.11, 0.91, STONE);
     if (!j) figureAt(b, x, h, -0.36, 0.91, 1.68);
     else figur(b, 'kind', x, h, -0.36, 0.98, j % 2 ? 1.21 : 1.07);
-    duese(b, x, 0.45, 0.43, 0.29 + j * 0.09, rnd);
+    duese(b, x, 0.45, 0.43, 0.62 + j * 0.16, rnd, 0.07); // (vor jeder Stufe bis an die Füße)
   }
   return [0.43, 2.72, true];
 }
@@ -101,7 +103,8 @@ function schwan(b) {
     for (let i = 0; i < 5; i++) b.F.rod([k * 0.27, 1.29, 0], [k * (1.11 - i * 0.091), 1.89 + i * 0.18, -i * 0.17], 0.135, PAL.darkMetal, { r1: 0.022 });
     spout(b, k * 0.81, 0.39, 0.77, 0.42, { v: 0.97, len: 0.31 });
   }
-  for (let i = -10; i <= 10; i++) b.F.ball(2.12 * Math.sin(i * 0.183), 0.42, -2.12 * Math.cos(i * 0.183), 0.31, CITY.leaf, { sy: 1.22, ws: 8, hs: 5 });
+  // (hinter dem Schwan: Bis zur Seite herum verdeckte die Hecke dem ankommenden Wagen das Becken)
+  for (let i = -7; i <= 7; i++) b.F.ball(2.12 * Math.sin(i * 0.183), 0.42, -2.12 * Math.cos(i * 0.183), 0.31, CITY.leaf, { sy: 1.22, ws: 8, hs: 5 });
   return [0.42, 2.66, true];
 }
 function reiher(b) {

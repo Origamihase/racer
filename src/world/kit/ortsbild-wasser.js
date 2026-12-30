@@ -138,10 +138,27 @@ function wasserband(b, weg, { tempo = 7, phase = 0 } = {}) {
   b.W.mesh(P0, null, idx, fels.weiss, { flat: true, kind: 1, flow: [tempo * 0.4, 0, phase, -0.25] }, UV);
 }
 
+/**
+ * Ovale Wasserfläche (rx > rz): vom Rand geht es rechtwinklig bis zur Mittellinie, so stimmt der Abstand zum Ufer auch an den spitzen
+ * Enden, und der helle Saum ist überall gleich breit (wasser-test).
+ */
+function oval(b, x, z, [rx, rz]) {
+  const n = b.lod ? 14 : 28;
+  const ecken = [];
+  const idx = [];
+  for (let i = 0; i < n; i++) {
+    const [s, c] = [sin(i * 2 * PI / n), cos(i * 2 * PI / n)];
+    ecken.push([s * rx, c * rz, 0], [s * (rx - rz * rz / rx), 0, rz / rx * hypot(rx * c, rz * s)]);
+    const [q, w] = [2 * i, 2 * ((i + 1) % n)];
+    idx.push(q, w, w + 1, q, w + 1, q + 1);
+  }
+  b.W.poolNetz(x, 0.3, z, ecken, idx, rz, fels.tief, { rings: 0.9 });
+}
+
 /** Becken am Fuß: Wasser zwischen Findlingen. */
 function tosbecken(b, x, z, [rx, rz], steine) {
   b.F.cyl(x, 0, z, 1, 1, 0.09, kai.grund, { seg: 16, sx: rx, sz: rz });
-  b.W.pool(x, 0.3, z, 1, fels.tief, { sx: rx, sz: rz, seg: b.lod ? 12 : 24, rings: 0.9 });
+  oval(b, x, z, [rx, rz]);
   const n = b.lod ? 9 : 16;
   for (let i = 0; i <= n; i++) {
     const a = -PI * 0.62 + PI * 1.24 * i / n;
@@ -272,7 +289,7 @@ function rheinfall(b, w, h) {
   strom(r * 0.565, r * 0.42, 0.9);
   // Unten das türkisgrüne Becken
   F.cyl(0, 0, -0.9, 1, 1, 0.09, kai.grund, { seg: 20, sx: r * 0.86, sz: 2.5 });
-  b.W.pool(0, 0.3, -0.9, 1, fels.tief, { sx: r * 0.86, sz: 2.5, seg: lod ? 14 : 28, rings: 0.9 });
+  oval(b, 0, -0.9, [r * 0.86, 2.5]);
   const n = lod ? 12 : 22;
   for (let i = 0; i <= n; i++) { const a = -PI * 0.55 + PI * 1.1 * i / n; findling(b, [sin(a) * r * 0.86, 0.12, -0.9 + cos(a) * 2.5], 0.4 + 0.3 * zufall(i, 11), [fels.gneis, fels.gneishell, fels.kalk][i % 3], i); }
   gischt(b, Array.from({ length: 11 }, (_, i) => [(-0.76 + 0.152 * i) * r, 0.4, -1.9 + 0.3 * (i % 2), 1.3 + 0.5 * zufall(i, 9)]));

@@ -411,6 +411,27 @@ console.log('7. Im Lauf des Jahres');
   am(tag(4, 28));
   const danach = am(null);
   ok(danach.rasen[3] === 0 && danach.blatt.every((v) => v === 1) && danach.laub === 1, 'ein anderer Tag gilt sofort, ohne dass der Weg sich ändert');
+
+  // Ein Rasenstück am Brunnenplatz ist so grün wie die Wiese daneben (30.12.2026): Im Harz lag es wie ein Teppich auf der gelberen
+  // Wiese, weil es nur dem Kalender folgte. Wo fast nichts wächst, bleibt es dazwischen: trocken, aber kein Sand
+  const { gegend } = Bodenfarbe;
+  const kante = [];
+  const teppich = [];
+  let frueher = 0;
+  for (const g of ALLE) {
+    Bodenfarbe.gegend = () => g;
+    const N = new Bodenfarbe(new THREE.Matrix3());
+    N.kalender = tag(7, 12);
+    N.update({ version: 1, cur: { sections: [{ s0: 0, s1: 1000, len: 1000, kind: 'ab' }] } }, 500);
+    const { farbe, gruen } = N.jetzt();
+    const soll = farbe.map((v, i) => v / WIESE[i]);
+    const ist = naturUniforms.uWiese.value.toArray();
+    if (gruen > 0.95 && soll.some((v, i) => Math.abs(v - ist[i]) > 0.05 * v)) kante.push(g);
+    if (gruen < 0.5 && !(ist[0] / ist[1] < 0.95 * (soll[0] / soll[1]) && ist[0] / ist[1] > 1.1)) teppich.push(g);
+    if (gruen > 0.95 && soll.some((v, i) => Math.abs(v - farbe[i] / BODEN[g].farbe[i]) > 0.05 * v)) frueher++;
+  }
+  Bodenfarbe.gegend = gegend;
+  ok(!kante.length && !teppich.length && frueher > 20, `der Rasen im Ort hat im Juli den Ton der Wiese daneben (Kante: ${kurz(kante)}; in der Wüste satt oder Sand: ${kurz(teppich)}). Nur nach dem Kalender gefärbt stünde er in ${frueher} Gegenden als Teppich darin`);
 }
 
 console.log(fails ? `${fails} FEHLER` : 'alles in Ordnung');

@@ -89,6 +89,7 @@ const GEFUEHLT = 'Ich glaube, ich habe so einen Mitleidskauf noch nie so sehr ge
  * 'chat' und ding sind, woher die Sätze kommen und was nach der Wahl niemand mehr sagt. Je Einkauf (EINKAEUFE t) wer was
  * sagt, meist genau das Gespräch zu diesem Einkauf; q nennt die Stellen. c: die Zeile danach im Chat, wenn die aus EINKAEUFE
  * einen der Sätze wiederholen würde. auspacken: Danach macht er auf, was er gekauft hat (SCAMTUETE).
+ * Der Stream beginnt meist am Vormittag: Kein Satz nennt eine Tageszeit („noch kein Abendbrot“, Code-Audit 11 R80-A5, 30.12.2026).
  */
 export const LADEN_SZENE = {
   // --- Bäckerei
@@ -153,7 +154,7 @@ export const LADEN_SZENE = {
   // (die zweite Lesung am 24.12.2026: Gemeint war ein Trinkpäckchen, der Markenname fehlt hier)
   'ein warmes Trinkpäckchen': {
     ding: 'trinkpaeckchen', rede: [['adam', 'Wenn Sie das warme loswerden wollen, nehme ich das.'], ['stand', 'Das ist so warm, das kocht da schon.'], ['adam', 'Ich koche ja innerlich sowieso.']],
-    dazu: 'Ich bin begeistert, dass der Kiosk noch auf hat.', c: 'Kalt war keins mehr da. Adam nahm es warm: „Das wäre okay für mich“ 🥵😂', q: 'JSuTsiSuUBg?t=1645 JSuTsiSuUBg?t=1638',
+    dazu: SCHLIMMER, c: 'Kalt war keins mehr da. Adam nahm es warm: „Das wäre okay für mich“ 🥵😂', q: 'JSuTsiSuUBg?t=1645 3-VHUGBulVs?t=165',
   },
   'indische Kekse': {
     ding: 'indischekekse', rede: [['adam', 'Ich wollte nicht rausgehen, ohne etwas zu kaufen.'], ['stand', 'Das ist nett.']], dazu: 'Indische Kekse, teils aus Britannien, keine Ahnung.', c: 'Eigentlich suchte er einen Kiosk mit Lotto. Jetzt hat er halt Kekse 😂🍪', q: 'tsrvTDiWvLI?t=2801',
@@ -227,7 +228,7 @@ export const LADEN_SZENE = {
     ding: 'currywurst', rede: [['adam', 'Zwei Leute haben mich so dreist gefragt, einfach nach einer Wurst.'], ['stand', 'Eine für zwei?'], ['adam', 'Die können sich auch eine teilen.']], dazu: 'Eine Wurst gebe ich immer gerne aus.', q: 'SCftwqZKT1U?t=859 SCftwqZKT1U?t=838 SCftwqZKT1U?t=831 SCftwqZKT1U?t=825',
   },
   'genau 15 Pommes': { ding: 'pommes', rede: [['adam', 'Ich habe gedacht, ich kriege gerade einen Rest.'], ['stand', 'Das ist eine Portion Pommes.'], ['adam', 'Ach so.']], dazu: 'Das sind einfach gezählt, glaube ich, 15 Stück oder so.', q: 'KnjQ5gSVLlI?t=38 KnjQ5gSVLlI?t=43' },
-  'eine große Pommes': { ding: 'grossepommes', rede: [['adam', 'Ich nehme jetzt auch noch eine Pommes, und dann ist auch mal Schluss hier.'], ['stand', 'Kein Problem.']], dazu: 'Ich hatte wirklich noch kein Abendbrot.', q: 'ul7OBS7nqoM?t=4311 ul7OBS7nqoM?t=4324' },
+  'eine große Pommes': { ding: 'grossepommes', rede: [['adam', 'Ich nehme jetzt auch noch eine Pommes, und dann ist auch mal Schluss hier.'], ['stand', 'Kein Problem.']], dazu: 'Ich esse auch mal nichts vor Livestreams, und dann bekomme ich Hunger.', q: 'ul7OBS7nqoM?t=4311 ul7OBS7nqoM?t=4328' },
   // --- Pizzeria
   'eine Pizza Funghi': {
     ding: 'pizza', rede: [['adam', 'Auf der Funghi ist ein bisschen Salami, oder?'], ['stand', 'Nee.'], ['adam', 'Ah, cool, dann würde ich die nehmen.']], dazu: GEFUEHLT,
@@ -239,8 +240,7 @@ export const LADEN_SZENE = {
   },
   // (im Mitschnitt „gemacht wie Eis“, gemeint war wohl die Pizza)
   'ein Pizza-Eis': {
-    ding: 'pizzaeis', rede: [['adam', 'Pizza-Eis?'], ['stand', 'Das ist gemacht wie Pizza, aber es ist aus Eis.'], ['adam', 'Nehme ich.']], dazu: 'Eis ist ja auch ein interessantes Abendessen.',
-    c: 'Adam: „Ich dachte vielleicht Pizza, aber wenn es jetzt keine Pizza mehr gibt, dann …“ 😂', q: 'xiTq20NvYaM?t=11986 WR8rOduG4tA?t=879',
+    ding: 'pizzaeis', rede: [['adam', 'Pizza-Eis?'], ['stand', 'Das ist gemacht wie Pizza, aber es ist aus Eis.'], ['adam', 'Nehme ich.']], dazu: 'Wir müssen uns ja ordentlich gönnen.', q: 'xiTq20NvYaM?t=11986 WR8rOduG4tA?t=879 xiTq20NvYaM?t=12110',
   },
   'Pizza-Popcorn': {
     ding: 'pizzapopcorn', rede: [['adam', 'Nach welcher Pizza schmeckt es?'], ['stand', 'Das kann alles sein.'], ['adam', 'Nehme ich.']], dazu: 'Das ist ein Traumpopcorn. Da kannst du alles reindeuten.',

@@ -416,7 +416,7 @@ export const BAUWERK_CHAT = {
   ],
   Speyer: [
     'Der Dom! Adam 2025: „das Einzige, also eines der vielen Sachen, die sie haben“ ⛪😅', // 5UPO34y5bkY 0:40
-    'Warum Speyer? Adam 2025: „Nette Leute, schöner Dom und der einzige Weihnachtsmarkt noch“ ⛪', // 5UPO34y5bkY 7:17
+    'Warum Speyer? „Nette Leute, schöner Dom und der einzige Weihnachtsmarkt, der noch offen hat“ ⛪', // 5UPO34y5bkY 7:19
   ],
   'Staufen im Breisgau': [
     'Viele Wappen am Rathaus! 2017 zeigte Adam eins mit falschen Farben, der Passant merkte nichts 😂', // ooln78a8Hw0 40:08

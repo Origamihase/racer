@@ -5,7 +5,7 @@ import { ORTSBRUNNEN } from './brunnen-katalog.js';
 import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { becken, kreis, figur, bogen, sockel, schale } from './brunnen-bauteile.js';
 import { blossom } from './parts.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, auslauf } from './brunnen-quellen.js';
 import { FONTÄNEN } from './brunnen-fontaenen.js';
 import { WÄNDE } from './brunnen-waende.js';
 import { TRINKSTELLEN } from './brunnen-trinkstellen.js';
@@ -150,7 +150,10 @@ function lese(b) {
 function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) {
   const { F } = b;
   F.lathe(0, 0, 0, [[r, 0.11], [r, 0.96], [r + 0.06, 1], [r + 0.06, 1.15], [r - 0.19, 1.15], [r - 0.19, 0.15]], STONE, { seg: e, facet: true, a0: PI / e, ks: [0.81, 1, 0.92, 1, 0.94, 0.29] });
-  b.W.pool(0, 0.29, 0, r - 0.19, SURF, { seg: e, a0: PI / e });
+  // (unter einem halb offenen Deckel steht das Wasser bis unter den Rand)
+  const wy = deckel ? 1.08 : 0.29;
+  const vorn = r * Math.cos(PI / e);
+  b.W.pool(0, wy, 0, r - 0.19, SURF, { seg: e, a0: PI / e });
   if (ruine) {
     for (let i = 0; i < 3; i++) kreis(e, r, (x, z, a, j) => {
       F.ball(x, 0.21 + i * 0.35, z, 0.29, STONE, { ws: 7, hs: 4, sy: 0.86 + Math.cos(j) * 0.1, k: 0.9 + (j % 3) * 0.06 });
@@ -166,6 +169,10 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
     F.rod([1.51, 2.54, 0], [1.51, 2.17, 0.26], 0.053, IRON);
     F.rod([1.51, 2.17, 0.26], [1.81, 2.17, 0.26], 0.07, IRON, { caps: true });
     figureAt(b, 0, 0.71, 0, 0, 1.83);
+    // der Eimer hängt an der Kette knapp über den Zinnen
+    F.lathe(0, 1.47, 0, [[0.17, 0], [0.22, 0.32], [0.18, 0.32], [0.16, 0.06]], wood, { seg: 12, bottom: true, ks: [0.8, 1, 0.9, 0.6] });
+    for (const y of [1.53, 1.72]) F.torus(0, y, 0, 0.17 + (y - 1.47) * 0.16, 0.016, IRON);
+    b.xf([0, 1.79, 0], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.2, 0.016, IRON, { a0: PI / 2, a1: 1.5 * PI }));
     return [0.29, 2.81];
   }
   if (glas) {
@@ -181,9 +188,11 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
     F.rod([-0.91, 2.16, 0], [0.91, 2.16, 0], 0.08, wood);
     F.cyl(0, 1.66, 0, 0.019, 0.019, 0.51, IRON);
     figureAt(b, 0, 1.06, 0, 0, 0.61);
+    auslauf(b, 0, 0.84, vorn, { w: 1.62, d: 0.86 });
     return [0.29, 3.17];
   }
-  if (zaun) kreis(12, 1.93, (x, z, a) => b.at(x, 0, z, a, () => {
+  // (zum Wagen hin ist der Zaun offen)
+  if (zaun) kreis(12, 1.93, (x, z, a) => Math.cos(a + 0.15) < 0.8 && b.at(x, 0, z, a, () => {
     F.box(0, 0.08, 0, 0.071, 0.68, 0.071, IRON);
     F.box(0, 0.61, 0, 1.13, 0.079, 0.08, IRON);
   }));
@@ -192,9 +201,13 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
       F.box(k * 1.48, 0.12, 0, 0.11, 1.22, 0.14, wood);
       F.torus(0, 0.6 + k * 0.24, 0, r, 0.033, IRON, { seg: e, a0: PI / e, a1: PI / e + PI * 2 });
     }
-    if (zaun) for (let j = -2; j <= 2; j++) F.box(0, 1.15, 0.31 * j, 1.6, 0.11, 0.3, wood);
-    else figureAt(b, 0, 1.15, 0, 0, 0.14);
-    return [0.29, 1.34];
+    if (zaun) {
+      for (let j = -2; j <= 0; j++) F.box(0, 1.15, 0.31 * j, 1.6, 0.11, 0.3, wood);
+      auslauf(b, 0, 0.88, vorn + 0.02, { w: 1.38, d: 0.84 });
+    } else {
+      figureAt(b, 0, 1.15, 0, 0, 0.14);
+    }
+    return [wy, 1.34];
   }
   for (const k of [-1, 1]) {
     F.cyl(k * 1.09, 1.1, 0, 0.064, 0.042, 1.32, IRON);

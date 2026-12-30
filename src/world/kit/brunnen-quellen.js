@@ -4,15 +4,35 @@ import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { becken, figur } from './brunnen-bauteile.js';
 
 // Der Rand ist auch innen geschlossen. Wasser und Boden enden vor den Wänden.
-export function trog(b, x, z, w, d, y, farbe = STONE) {
+// hoch: Höhe der Wände (VOLL: Das Wasser steht drei Zentimeter unter dem Rand, so sieht man es vom Wagen).
+export const VOLL = 0.24;
+export function trog(b, x, z, w, d, y, farbe = STONE, hoch = 0.32) {
   const F = b.F;
   // (genau bis unter die Wände: Überlappten sie sich, flimmerte außen rundum ein Streifen, Audit 11 R58-B5)
   F.rbox(x, 0.09, z, w, y - 0.3, d, 0.043, farbe);
   for (const k of [-1, 1]) {
-    F.rbox(x, y - 0.21, z + k * (d - 0.17) / 2, w, 0.32, 0.17, 0.046, farbe);
-    F.rbox(x + k * (w - 0.17) / 2, y - 0.21, z, 0.17, 0.32, d - 0.28, 0.044, farbe);
+    F.rbox(x, y - 0.21, z + k * (d - 0.17) / 2, w, hoch, 0.17, 0.046, farbe);
+    F.rbox(x + k * (w - 0.17) / 2, y - 0.21, z, 0.17, hoch, d - 0.28, 0.044, farbe);
   }
   b.W.poolRect(x, y, z, w - 0.26, d - 0.26, SURF);
+}
+
+/**
+ * Überlauf eines vollen Trogs: Vorn läuft das Wasser über den Rand und als dünne Haut an der Wand herab in einen Rost.
+ * (x, z) Mitte der Vorderkante, y Höhe des Rands, w Breite. Aus dem Wagen sieht man den Wasserspiegel selbst kaum (19 m
+ * weit und nur 1,4 m hoch), diese Haut schon.
+ */
+export function ueberlauf(b, x, y, z, w, unten = 0.13) {
+  const h = y - unten;
+  b.xf([x, unten + h / 2, z + 0.025], [Math.PI / 2, 0, 0], 1, () => b.W.poolRect(0, 0, 0, w, h, SURF, { c: [0, -h], rings: 0.9, offen: true }));
+  if (unten < 0.2) b.F.box(x, 0.09, z + 0.12, w + 0.12, 0.04, 0.24, IRON);
+}
+
+/** Auslauf vorn an einem Schacht: ein Rohr in der Höhe y und darunter ein kleiner Trog. (x, z): die Wand des Schachts. */
+export function auslauf(b, x, y, z, { w = 1.15, d = 0.78, wy = 0.42, farbe = STONE, len = 0.26 } = {}) {
+  trog(b, x, z + d / 2 + 0.03, w, d, wy, farbe, VOLL);
+  ueberlauf(b, x, wy + 0.03, z + d + 0.03, w * 0.62);
+  b.at(x, 0, z, 0, () => spout(b, 0, 0, y, wy, { len, v: 0.55, r: 0.068, pipe: 0.072 }));
 }
 
 function pumpe(b, pass) {

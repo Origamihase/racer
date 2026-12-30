@@ -21,7 +21,7 @@ import { ISLAND_H } from './roadkit.js';
 import { CHARGE, chargeOf, linksBucht, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from './schranke.js';
-import { laFamilaOf, laFamilaRaten } from './lafamila.js';
+import { LAFAMILA, laFamilaOf, laFamilaRaten } from './lafamila.js';
 import { ERLEBNIS_BAU } from './erlebnisse.js';
 import { camerasOf } from './blitzer.js';
 import { automatOf, automatFrei } from './kaugummi.js';
@@ -35,6 +35,7 @@ import { andenkenAm } from '../../data-andenken.js';
 import { gradAmOrt } from '../temperatur.js';
 import { feldtag, natur, schneedecke } from '../jahreszeit.js';
 import { gegendVon } from './gegend.js';
+import { VORN } from './vorgarten.js';
 import { heute, istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
 import { ERLEBNIS_ORTE } from '../../data-erlebnisse.js';
@@ -133,12 +134,17 @@ function ortsWunsch(sec, markt, andenken, kalender) {
   const grad = kalender && gradAmOrt(kalender, p);
   if (kalender && wunsch && !wunsch.laden) wunsch.schnee = !wunsch.warm && schneedecke(grad) > 0;
   // (das ganze Jahr, auch ohne Markt: Die Alleebäume einer Großstadt stehen im Sommer, wo sie im Advent stehen)
+  const familie = laFamilaOf(sec);
   const luecke = buchtOf(sec);
   const imAdvent = marktOf(p) && luecke;
   // Dieselben Rasenstücke wie im Sommer. Löwenzahn blüht ab Mitte
   // April, Gänseblümchen noch im Sommer, auf den Inseln auch länger.
   const tag = kalender && feldtag(kalender, gegendVon(p.cc, p.lat, p.lon));
+  const { x, y } = project(p.lat, p.lon);
+  const key = gegendVon(p.cc, p.lat, p.lon, heightAt(x, y));
   return {
+    // Zäune und Blumen der Gegend, für den Rand des Brunnenplatzes (kit/platzrand.js)
+    vorn: { key, ...(VORN[key] ?? VORN.mitte) },
     // Wie bei der Kleidung (garderobe.js) endet der kühle Bereich bei gerundeten 14 °C.
     aussencafe: !kalender || Math.round(grad) > 14,
     rasenbluete: tag == null || (tag >= 105 && tag < 244),
@@ -158,6 +164,8 @@ function ortsWunsch(sec, markt, andenken, kalender) {
     // Die Marktorte und Sosberg haben ihren eigenen Schmuck. Amman und Petra bleiben unverändert.
     weihnachten: istZeit('advent') && !marktOf(p) && !['Sosberg', 'Amman', 'Petra'].includes(p.key),
     ...(imAdvent ? { marktBucht: imAdvent.s1 - sec.s0 } : {}),
+    // unter dem Pylon der Großfamilie (6,4 m breit) kein Beet vom Rand des Brunnenplatzes
+    ...(familie ? { platzFrei: { x: LAFAMILA.pylon.x, u: familie.mitte - LAFAMILA.pylon.vor, hw: 3.5, hd: 0.6 } } : {}),
     // in jedem Ort: Vor der Parklücke mündet keine Gasse
     ...(luecke ? { luecke: { u0: luecke.s0 - sec.s0, u1: luecke.s1 - sec.s0 } } : {}),
   };
