@@ -55,7 +55,6 @@ function dachstuhl(b) {
   for (const k of seiten) F.box(0, 2.51, k * 1.27, 2.74, 0.09, 0.116, wood);
   F.rod([0, 2.33, 0], [0.56, 2.33, 0.37], 0.063, IRON);
   figureAt(b, 0.55, 1.04, 0.37, 0, 1.34);
-  auslauf(b, -0.3, 0.86, 1.24, { w: 1.36, farbe: PAL.earth });
   return [0.31, 4.12, true];
 }
 

@@ -178,8 +178,6 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
   if (glas) {
     F.cyl(0, 1.14, 0, r, 0.16, 0.82, 0x8bc4ce, { seg: 8, facet: true });
     kreis(8, r, (x, z) => F.rod([x, 1.14, z], [0, 2.03, 0], 0.035, IRON));
-    // Die Zisternen hielten Löschwasser vor: vorn der Auslauf für die Eimer
-    auslauf(b, 0, 0.84, vorn, { w: 1.5, d: 0.7 });
     return [0.29, 2.04];
   }
   if (dach) {
@@ -207,11 +205,9 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
       for (let j = -2; j <= 0; j++) F.box(0, 1.15, 0.31 * j, 1.6, 0.11, 0.3, wood);
       auslauf(b, 0, 0.88, vorn + 0.02, { w: 1.38, d: 0.84 });
     } else {
-      // Der Deckel ist halb zurückgeschoben, auf dem Rand steht der Eimer
-      for (let j = 0; j < 4; j++) F.box(0, 1.15, -0.95 + 0.28 * j, 2 * Math.sqrt(r * r - (0.95 - 0.28 * j) ** 2) + 0.1, 0.09, 0.27, wood);
-      figur(b, 'eimer', 0.52, 1.13, 0.86, 0.4, 0.62, 'bunt');
+      figureAt(b, 0, 1.15, 0, 0, 0.14);
     }
-    return [wy, zaun ? 1.34 : 1.75];
+    return [wy, 1.34];
   }
   for (const k of [-1, 1]) {
     F.cyl(k * 1.09, 1.1, 0, 0.064, 0.042, 1.32, IRON);

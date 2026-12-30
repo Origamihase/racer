@@ -7,7 +7,6 @@ export const LZ = {
   Lahnau: 5,
   Lahnstein: 2,
   Langgöns: 12,
-  Lappland: 7,
   Lauterbrunnen: 8,
   Lübeck: 55,
   Ludwigsburg: 15,
@@ -83,6 +82,7 @@ export const LZ = {
 
 /** Hier sieht man beim Ankommen kein oder kaum Wasser, und das ist richtig so. */
 export const LZ_TROCKEN = {
+  Lappland: 'Ziehbrunnen von Lokka nach dem Foto, das Wasser steht im Schacht und in der flachen Rinne',
   Nürburg: 'Rundmauer mit Holztür, das Wasser steht im Schacht',
   Paris: 'der dünne Strahl des Wallace-Brunnens fällt zwischen den vier Figuren',
   Prora: 'der verschraubte Deckel ist das Vorbild',
