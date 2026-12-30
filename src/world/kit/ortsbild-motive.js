@@ -105,11 +105,10 @@ export function steg(art, w, h, farbe) {
 }
 
 export function felsen(art, w, h, farbe = P.granite) {
-  const fall = art === 'fall';
   const hoch = art === 'nadeln';
   return teil(w, 12, h, b => {
-    const { F, G } = b;
-    const linie = hoch ? [0.66, 0.94, 0.57, 1, 0.76] : fall ? [0.71, 0.96, 0.88, 1, 0.61] : [0.42, 0.72, 1, 0.8, 0.52];
+    const { F } = b;
+    const linie = hoch ? [0.66, 0.94, 0.57, 1, 0.76] : [0.42, 0.72, 1, 0.8, 0.52];
     linie.forEach((v, i) => {
       const r = w * 0.134;
       const x = (i - 2) * w * 0.18;
@@ -117,10 +116,6 @@ export function felsen(art, w, h, farbe = P.granite) {
       const z = -6.6 - i % 2;
       F.lathe(x, 0, z, [[r, 0], [r * 0.83, y * 0.52], [r * (hoch ? 0.62 : 0.82), y * 0.91], [r * 0.44, y]],
         farbe, { facet: true, seg: b.lod ? 5 : 7, a0: i, sz: 4.3 / r });
-      if (fall && i > 0 && i < 4) {
-        G.rod([x, y * 0.86, z + 2.1], [x, 0.4, -2.2], r * 0.34, P.water, { r1: r * 0.75, caps: true, sz: 0.62 });
-        F.ball(x, 0.65, -2.32, r * 0.86, P.chalk, { sy: 0.34, sz: 0.7 });
-      }
     });
   });
 }
@@ -146,18 +141,6 @@ export function aussicht(art, h, farbe) {
     G.lathe(0, y - 1, z, [[r * 0.83, 2.5], [r * 0.9, 5]], P.petrol, { ...opt, top: false, bottom: false, licht: true });
     G.lathe(0, y - 1, z, [[r * 0.9, 5], [r, 5.3], [r * 0.4, 7.6]], [P.chalk, nadel ? P.orange : farbe], { ...opt, bottom: false });
     F.cyl(0, y + 6.4, z, 0.65, 0.13, h - y - 6.4, farbe, opt);
-  });
-}
-
-export function segel(h, farbe) {
-  return teil(12, 8, h, ({ F, G, lod }) => {
-    G.box(0, 0, -4, 12, 0.41, 8, P.water);
-    if (!lod) for (const x of [-4, 0.7, 3.8]) F.box(x, 0.41, -1.15 + 0.52 * Math.cos(x), 2.2, 0.09, 0.15, P.chalk);
-    F.frust(0, 0, -4, 8, 2.7, 11.6, 4.3, 2.6, P.marine);
-    F.box(0, 2.6, -4, 11.6, 0.46, 4.3, P.chalk);
-    F.cyl(0, 3, -4, 0.21, 0.12, h - 3, P.timber);
-    F.extrude([[-5.7, 4], [-0.05, 4], [-0.05, h - 0.6], [-3.6, h * 0.59]], -4.1, -3.72, farbe);
-    F.extrude([[0.05, 4.3], [5.4, 4.3], [0.05, h * 0.76]], -4.1, -3.8, P.chalk);
   });
 }
 

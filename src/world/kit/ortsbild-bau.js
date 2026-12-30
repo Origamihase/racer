@@ -4,7 +4,7 @@
 import { PAVES } from './steckbrief.js';
 import { FASSADE, PAL as P } from './palette.js';
 import { mix } from './citycore.js';
-import { arch, archWin, clock, dome, onion } from './haus-bau.js';
+import { arch, archWin, clock, dome, onion, timber, timberGable } from './haus-bau.js';
 import { spruce, kahlerBaum, herbstton } from './parts.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { BUNTLAUB, NADEL, RINDE, BACKSTEIN, BRUCHSTEIN, QUADER } from '../../curve.js';
@@ -84,7 +84,9 @@ function gebaeude(art, w, h, wand, dach) {
     const etagen = art === 'kirche' ? 1 : Math.max(2, Math.round(h / 3.8));
     const dy = h / etagen;
     const balken = art === 'alm' ? P.timber : dach;
-    F.box(0, 0, -d / 2, w, h, d, wand, { g: [0.8, 1.05] });
+    // Wand und Giebel sind ein Stück: Zwischen zwei Körpern blitzte auf Traufhöhe eine punktierte Naht
+    if (giebel) F.extrude([[-r, 0], [r, 0], [r, h], [0, h + rh], [-r, h]], -d, 0, wand, { g: [0.8, 1.05] });
+    else F.box(0, 0, -d / 2, w, h, d, wand, { g: [0.8, 1.05] });
     F.box(0, 0, -d / 2, w + 0.14, 0.55, d + 0.14, P.stone);
     if (flach) {
       F.box(0, h, -d / 2, w + 0.5, 0.6, d + 0.6, dach);
@@ -95,7 +97,6 @@ function gebaeude(art, w, h, wand, dach) {
         });
       }
     } else if (giebel) {
-      F.extrude([[-r, h], [r, h], [0, h + rh]], -d, 0, wand);
       b.gable(0, h, -d / 2, w, d, rh, dach, { axis: 'z', og: stufen ? -0.1 : 0.35 });
       if (stufen) {
         for (let i = 0; i < 5; i++) {
@@ -104,10 +105,10 @@ function gebaeude(art, w, h, wand, dach) {
           F.box(0, y + rh / 5 - 0.18, 0.18, w * (1 - i / 5) + 0.18, 0.21, 0.7, P.chalk);
         }
       }
-      b.at(0, h + 0.36, stufen ? 0.43 : 0, 0, () => {
-        archWin(b, 0, 0, w * 0.17, rh * 0.47, { frame: P.chalk, licht: b.brennt(0, 0) });
-        if (fach) for (const s of [-1, 1]) F.rod([s * r * 0.88, 0, 0.06], [s * 0.8, rh * 0.52, 0.06], 0.15, P.timber);
-      });
+      if (fach) {
+        timberGable(b, w, h, rh);
+        for (const x of w < 11 ? [0] : [-0.95, 0.95]) b.win(x, h + 0.62, w < 11 ? 1.2 : 1.05, Math.min(1.75, rh * 0.5 - 1), { cross: 2 });
+      } else b.at(0, h + 0.36, stufen ? 0.43 : 0, 0, () => archWin(b, 0, 0, w * 0.17, rh * 0.47, { frame: P.chalk, licht: b.brennt(0, 0) }));
     } else {
       b.dach(() => F.frust(0, h, -d / 2, w + 0.66, d + 0.96, Math.max(w - 6, 1), 0.45, rh, dach, { g: [0.76, 1.12] }));
       if (art === 'palais') {
@@ -125,6 +126,7 @@ function gebaeude(art, w, h, wand, dach) {
       const lang = breite - (vorn ? 0.06 : 0.2);
       for (let j = 0; j < etagen; j++) {
         const y = j * dy;
+        const tuer = i => vorn && !j && i === Math.floor(spalten / 2);
         if (art === 'glas' || art === 'werk') {
           G.box(0, y + 0.9, 0, breite + 0.05, dy - 1.2, 0.16, P.glassDark, { g: [1.32, 0.76], skip: 'f' });
           b.glasband(0, y + 0.9, 0.08, breite + 0.05, dy - 1.2, P.glassDark, spalten, { g: [1.32, 0.76] });
@@ -136,7 +138,7 @@ function gebaeude(art, w, h, wand, dach) {
           if (vorn && !j && art === 'lauben') {
             // (2 cm vor der Wand: Der Rahmen läge sonst in der Ebene des Sockels und flimmerte)
             b.at(0, 0, 0.02, 0, () => archWin(b, x, 0.18, dx * 0.78, dy - 0.38, { cross: 0, pane: P.walnut, frame: P.chalk }));
-          } else if (vorn && !j && i === Math.floor(spalten / 2)) {
+          } else if (tuer(i)) {
             F.box(x, 0, 0.1, dx * 0.67, Math.min(4, dy * 0.8), 0.26, P.door[0]);
             F.box(x, Math.min(4, dy * 0.8), 0.2, dx * 0.88, 0.22, 0.78, dach);
           } else if (bogen || art === 'speicher') {
@@ -145,13 +147,12 @@ function gebaeude(art, w, h, wand, dach) {
             b.win(x, y + 0.79, dx * 0.46, dy - 1.32, { cross: 2, shutter: art === 'land' ? P.patina : null });
           }
         }
-        if (fach || art === 'holz') {
+        // Fachwerk wie an den Häusern der Straße: Ständer neben den Fenstern, Streben nur in den freien Feldern
+        if (fach) timber(b, breite, j ? y : 0.56, y + dy, Array.from({ length: spalten }, (_, i) => [(i - (spalten - 1) / 2) * dx, dx * (tuer(i) ? 0.56 : 0.46)]));
+        if (art === 'holz') {
           F.box(0, y + 0.23, 0.08, lang, 0.26, 0.26, P.timber);
           // (an den Seiten 1 cm schmaler: Der Eckbalken ragt vor das Nachbarhaus, in die Ebene seiner Fensterläden)
           for (let i = 0; i <= spalten; i++) F.box(i * dx - breite / 2, y + 0.34, 0.04, vorn ? 0.18 : 0.17, dy - 0.34, 0.21, P.timber);
-          if (!b.lod && fach) for (const s of [-1, 1]) {
-            F.rod([s * (breite / 2 - 0.13), y + 0.34, 0.12], [s * (breite / 2 - dx * 0.29), y + dy - 0.3, 0.12], 0.12, P.timber);
-          }
         }
         if ((art === 'alm' || art === 'hotel') && j) {
           F.box(0, y - 0.2, 0.46, lang, 0.25, 1.25, balken);

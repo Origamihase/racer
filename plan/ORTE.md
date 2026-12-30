@@ -8,6 +8,17 @@ Die [Ortsbilder](../src/world/kit/ortsbilder.js) ergänzen die großen Einzelmod
 
 Die Modelle sind für den Blick beim Vorbeifahren vereinfacht. Proportionen und Nachbarschaften folgen dem Platz im Spiel. Manche Motive zeigen eine typische Szene aus dem Ort, etwa Segel am See oder einen Fachwerkhof. Die Lage zum Brunnen ist frei gewählt. Gemeinsame Hintergründe wie die Alpen bleiben an mehreren Orten sichtbar.
 
+### Schiffe, Wasserfälle und Fachwerk am Platz
+
+Diese Motive stehen an vielen Orten und wurden am 30.12.2026 neu gebaut ([ortsbild-wasser.js](../src/world/kit/ortsbild-wasser.js), [ortsbild-bau.js](../src/world/kit/ortsbild-bau.js)).
+
+- **Lauterbrunnen:** Der Staubbach fällt als schmale Fahne frei vor einer hohen, hellen Kalkwand. Unten liegt ein grüner Hang, oben am Rand steht Wald ([Foto der Wand](https://commons.wikimedia.org/wiki/File:Staubbachfall_in_Lauterbrunnen_BE.jpg), [Foto im Sommer](https://commons.wikimedia.org/wiki/File:Staubbachfall_-_Lauterbrunnen_BE_-_Sommer_2020_01.jpg)). Die Wand ist im Spiel 30 m hoch, in Wirklichkeit rund zehnmal so viel.
+- **Hellesylt:** Der Hellesyltfossen schäumt breit über dunkle Felsen. Oben kommt er unter einer steinernen Bogenbrücke hervor ([Foto von unten](https://commons.wikimedia.org/wiki/File:Hellesyltfoss,_Hellesylt,_Noruega,_2019-09-07,_DD_02.jpg), [Foto mit Brücke](https://commons.wikimedia.org/wiki/File:Hellesyltfossen_(1).jpg)).
+- **Röttle:** Das Wasser fällt in zwei Absätzen, der untere ist von Steinen in schmale Fäden geteilt ([Foto des Falls](https://commons.wikimedia.org/wiki/File:Röttlefallet.jpg), [Foto aus der Nähe](https://commons.wikimedia.org/wiki/File:Röttle_waterfall.jpg)).
+- **Neuhausen am Rheinfall:** Zwei bewachsene Felsen stehen in der breiten Fallkante, auf dem größeren weht die Schweizer Fahne ([Foto der Felsen](https://commons.wikimedia.org/wiki/File:Rheinfall_Rheinfallfelsen_Gischt_20_20080706.jpg), [Foto vom Belvedere](https://commons.wikimedia.org/wiki/File:Rheinfall_Belvedere_360_20080706.jpg)). Das Becken davor ist türkis.
+- **Segelschiffe** sind Miniaturen ohne einzelnes Vorbild. Sie liegen in einem gemauerten Hafenbecken mit Pollern, Rettungsring und Steg.
+- **Fachwerkhäuser** ohne eigenes Vorbild tragen dasselbe Balkenwerk wie die Fachwerkhäuser der Straße.
+
 ### Hannover · Neues Rathaus
 
 Vom Platz im Spiel blickt man über den Maschteich auf die [Südseite](https://www.hannover.de/Kultur-Freizeit/Geschichte-Geschichten/Echt-hann%C3%B6versch/Das-Neue-Rathaus-im-Detail/Rundgang-um-und-in-das-Neue-Rathaus/Das-Rathaus-von-Au%C3%9Fen-S%C3%BCd) mit ihren drei Giebeln.
