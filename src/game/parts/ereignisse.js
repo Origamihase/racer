@@ -822,7 +822,10 @@ export class EreignissePart {
           if (sofort) jetzt = d;
           else done?.(d, item);
         },
-        onEnd: () => (item.ended = true),
+        onEnd: (ganz = true) => {
+          item.ended = true;
+          if (!ganz) item.abgebrochen = true;
+        },
         onDrop: () => {
           item.dropped = true;
           if (item.line) item.line.t = 0;

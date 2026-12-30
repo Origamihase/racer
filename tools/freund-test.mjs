@@ -91,6 +91,29 @@ for (const [fall, los] of Object.entries(STOERT)) probe((g, bild, fragen) => {
   assert.deepEqual(fragen(), [], fall);
 });
 
+// Verlorene Stimme und abgebrochene Frage lösen auch ohne ausdrückliches onDrop keine Antwort aus.
+// Ohne aktivierte Stimme ist die vollständig gezeigte Frage dagegen beabsichtigt.
+for (const ende of ['aus', 'fehler', 'hakt', 'stumm']) probe((g, bild, fragen, chat, saetze) => {
+  const sp = g.speech;
+  const geplante = [];
+  g.later = (dt, fn) => geplante.push(fn);
+  if (ende === 'stumm') sp.enabled = false;
+  if (ende === 'hakt') globalThis.window.speechSynthesis.speak = () => {};
+  g.freund.stelle(FREUND_FRAGEN[0]);
+  bild(0.1);
+  if (ende === 'aus') {
+    sp.pause(true);
+    sp.enabled = false;
+    sp.stopAll();
+    sp.pause(false);
+  } else if (ende === 'fehler') sp.current.u.onerror({ error: 'interrupted' });
+  for (let i = 0; i < 400; i++) bild(0.05);
+  for (const fn of geplante) fn();
+  assert.equal(chat.length, ende === 'stumm' ? 3 : 0, ende);
+  assert.equal(saetze[0].ganz, ende === 'stumm', ende);
+  assert.ok(!sp.busy && !sp.queue.length);
+});
+
 // Drei Antworten von drei Leuten: zwei auf die Frage, dazwischen eine auf den Freund, alle erst nach dem letzten Wort,
 // auch wenn die Stimme langsamer spricht als geschätzt. Bricht die Frage kurz vor Schluss ab, antwortet keiner.
 for (const tempo of [1, 1.5, 2]) for (const f of FREUND_FRAGEN) {
@@ -100,6 +123,8 @@ for (const tempo of [1, 1.5, 2]) for (const f of FREUND_FRAGEN) {
     g.later = (dt, fn) => spaeter.push({ t: g.t + dt, fn });
     const los = g.t;
     g.freund.stelle(f);
+    // Die langsame Stimme meldet ihren Beginn. Ohne Startsignal würde hier der Notstopp die Frage beenden.
+    if (tempo > 1) g.speech.current.u.onstart();
     const satz = saetze.at(-1);
     assert.equal(satz.text, f.frage);
     let ende = null;
@@ -118,6 +143,7 @@ for (const tempo of [1, 1.5, 2]) for (const f of FREUND_FRAGEN) {
     }
     assert.ok(ende !== null, 'die Frage endet nie');
     assert.equal(chat.length, abbruch ? 0 : 3, `${f.id}, Tempo ${tempo}`);
+    assert.equal(satz.ganz, !abbruch);
     if (abbruch) return;
     dauer = ende - los;
     assert.ok(f.chat.includes(chat[0].text) && FREUND_CHAT.includes(chat[1].text) && f.chat.includes(chat[2].text));

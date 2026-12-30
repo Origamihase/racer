@@ -991,7 +991,7 @@ export class Game {
     // onEnd läuft auch nach einem Abbruch. Nur auf die ganze, unverändert gültige Ansage reagieren.
     let ganz = true;
     const dur = this.speech.say(text, 'board', {
-      onEnd: () => { if (ganz) nachSatz?.(); },
+      onEnd: (fertig = true) => { if (ganz && fertig) nachSatz?.(); },
       priority: priority || vorn,
       episode: scene && !!this.tv,
       // (ihr Satz im Ladestopp gehört zur Szene: Er darf dort beginnen, anderes wartet – speech.js szene)

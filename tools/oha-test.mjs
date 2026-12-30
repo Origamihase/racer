@@ -87,6 +87,48 @@ for (const abbruch of [false, true]) probe((g, zeit, rufe, saetze) => {
   }
 });
 
+// Ein abgebrochener Satz räumt über onEnd auf, löst aber keine Antwort aus.
+// Früher war nur cancelCurrent(true) abgedeckt. Bei einem Stopp während des Sprechens,
+// bei onerror und bei einem ausbleibenden Ende erkannte die Antwort den Abbruch nicht.
+for (const art of ['spende', 'gebot']) for (const ende of ['normal', 'stumm', 'aus', 'abbruch', 'fehler', 'hakt']) {
+  probe((g, zeit, rufe, saetze) => {
+    const sp = g.speech;
+    const anlaesse = [];
+    const merke = g.oha.merke.bind(g.oha);
+    g.oha.merke = (a, gilt) => {
+      anlaesse.push(a);
+      merke(a, gilt);
+    };
+    if (ende === 'stumm') sp.enabled = false;
+    if (ende === 'hakt') globalThis.window.speechSynthesis.speak = () => {};
+    if (art === 'spende') {
+      g.studio.donated('Test', 100);
+      g.studio.update();
+    } else {
+      g.later = (s, fn) => setTimeout(fn, 1000 * s);
+      const ziel = { name: 'Leuna' };
+      Object.assign(g.navi, { target: ziel, bidder: 'Test', bid: 120, cent: 0 });
+      g.auction.said = null;
+      g.announceTarget(ziel, true, '', true);
+    }
+    for (let i = 0; i < 50 && !saetze.length; i++) zeit(0.05);
+    assert.ok(saetze[0]?.voice.startsWith(art === 'spende' ? 'sprachstudio' : 'board'));
+    zeit(0.1);
+    if (ende === 'aus') {
+      sp.pause(true);
+      sp.enabled = false;
+      sp.stopAll();
+    } else if (ende === 'abbruch') sp.cancelCurrent(true);
+    else if (ende === 'fehler') sp.current.u.onerror({ error: 'interrupted' });
+    for (let i = 0; i < 400; i++) zeit(0.05);
+    const ganz = ende === 'normal' || ende === 'stumm';
+    assert.deepEqual(anlaesse, ganz ? [art] : [], art + ' ' + ende);
+    assert.equal(saetze[0].ganz, ganz);
+    if (!ganz) assert.equal(rufe().length, 0);
+    assert.ok(!sp.busy && !sp.queue.length);
+  });
+}
+
 for (const fall of ['tv', 'halt', 'funkloch', 'automat', 'laden', 'stopp', 'vorbei', 'regen', 'zu spät', 'rempler']) probe((g, zeit, rufe) => {
   if (fall === 'regen') {
     g.weather.front = 0.01;
