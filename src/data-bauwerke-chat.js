@@ -250,6 +250,10 @@ export const BAUWERK_CHAT = {
     'Um 12 kommt hier der Kaiser raus, und alle laufen dreimal herum. Haben wir 2018 gelernt ⏰👑', // 15dMc9rcCLo 56:10
     'Die Figuren an der Uhr machen „Nussstulle, Nussstulle“. Steht so in keinem Reiseführer 🔔', // 15dMc9rcCLo 1:02:12
   ],
+  Offenburg: [
+    'Goldene Brezel und Bäckerei! 2017 in Braunschweig: „Das ist eine sehr schöne Bäckerei.“ 🥨😂', // puFlEtgZFv4 33:22, die Brezel: plan/ORTE.md
+    'Augsburg 2017: „so eine Brezel jetzt nehmen und voll gegen die Kamera werfen“. Bitte nicht! 🥨📷', // hVvaesQ4uh0 5:18
+  ],
   Oslo: [
     '2018 kletterte Adam in Gifhorn auf eine Skulptur: „Ja, okay, dann ist es Kunst“ 🗿😂', // hwIbo9D8WAI 3:24:56
     'So viele Figuren! 2023 bewegte sich eine. Adam: „Das ist doch ein Mensch“ 🗿😳', // Rk8wBt3yK2A 11:42 bis 11:47
@@ -321,6 +325,10 @@ export const BAUWERK_CHAT = {
   Vatikanstadt: [
     '140 Heilige auf dem Dach! Adam 2022: „Chat, wer ist das da oben?“ Such dir einen aus 🗿😂', // b2Pq4dgkSMg 1:12
     'Alle schauen zu den Statuen hoch. Im Stream 2022 hieß es: „Boah, das sind einige Stühle“ 🪑😂', // b2Pq4dgkSMg 0:52
+  ],
+  Vilnius: [
+    'Magdeburg 2018: „guckt euch das mal an, alle diese Säulen“. Hier sind es sechs in Weiß 🏛️😍', // CcC1Kzms8r4 1:56:26 bis 1:56:29
+    'Adam kaufte in Vilnius Magnete. Das Rathaus hier passt leider an keinen Kühlschrank 🧲🏛️😂', // 9Wi3KmwuPUA 2:19
   ],
   Warschau: [
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md

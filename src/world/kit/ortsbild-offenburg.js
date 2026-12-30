@@ -338,6 +338,26 @@ function blenden(b, x, y, w, h, n) {
   G.rect(x, y + 0.08, 0.04, w - 0.16, h - 0.16, glas, { licht: b.brennt(x, y) });
   for (let i = 0; i < n; i++) b.at(x + ((i + 0.5) / n - 0.5) * w, 0, 0.2, 0.5, () => F.box(0, y - 0.05, 0, w / n * 0.62, h + 0.1, 0.08, metall, { bottom: true }));
 }
+/** Hohes Fenster an der Seite: dunkles Glas vom weißen Band bis zur Traufe, davor fünf weiße Rippen und zwei Querriegel. */
+function hochfenster(b, x) {
+  const { F, G } = b;
+  const { beton, glas, rahmen } = FARBE;
+  F.rect(x, WAND, 0.025, 2.5, OBEN - WAND, rahmen);
+  for (const [y0, y1] of [[WAND + 0.1, 6], [6.2, 10.1], [10.3, OBEN - 0.1]]) G.rect(x, y0, 0.04, 2.36, y1 - y0, glas, { licht: b.brennt(x, y0) });
+  for (const y of [6.02, 10.12]) F.box(x, y, 0.08, 2.5, 0.16, 0.1, beton, { skip: 'klr', bottom: true });
+  for (let i = -2; i <= 2; i++) F.box(x + i * 0.52, WAND - 0.05, 0.19, 0.2, OBEN - WAND + 0.02, 0.36, beton, { skip: 'kt', bottom: true });
+}
+/** Schräges Dachfenster in einem Rahmen aus Kupfer; auf(z, t, d): Punkt auf der Dachfläche, t weit oberhalb der Traufe, d darüber. */
+function dachfenster(b, auf, z, s) {
+  const { F, G } = b;
+  const { kupfer, rahmen, glas } = FARBE;
+  const feld = (q, t0, t1, d) => [auf(z - s * q, t0, d), auf(z + s * q, t0, d), auf(z + s * q, t1, d), auf(z - s * q, t1, d)];
+  b.dach(() => {
+    F.quad(...feld(1, 1.1, 3.4, 0.06), kupfer);
+    F.quad(...feld(0.84, 1.25, 3.2, 0.09), rahmen);
+    G.quad(...feld(0.7, 1.35, 2.6, 0.11), glas);
+  });
+}
 /** Weißes Vordach auf Rahmen aus Metall, vorn eine dicke Kante. */
 function vordach(b, x0, x1, z, t) {
   const { F } = b;
@@ -347,7 +367,7 @@ function vordach(b, x0, x1, z, t) {
 }
 function kaufhaus(b) {
   const { F, G, lod } = b;
-  const { beton, platte, gelbplatte, hellplatte, grauplatte, braunplatte, kaufdach, kupfer, rahmen, schaufenster: dunkel, glas } = FARBE;
+  const { beton, platte, gelbplatte, hellplatte, grauplatte, braunplatte, kaufdach, rahmen, schaufenster: dunkel, glas } = FARBE;
   const { a, w, vor, hinten } = KAUF;
   const bunt = [gelbplatte, hellplatte, grauplatte, gelbplatte, null];
   const braun = [braunplatte, grauplatte, hellplatte, braunplatte, null];
@@ -362,17 +382,20 @@ function kaufhaus(b) {
     unten(a, 0, a / 2, 0, 5);
     unten(w - a, 0, (a + w) / 2, vor, 5);
     unten(T, -Math.PI / 2, 0, hinten / 2, 6);
-    b.at(w, 0, (vor + hinten) / 2, Math.PI / 2, () => { F.rect(0, 0, 0, T + vor, BAND, braunplatte); F.box(0, BAND, 0.02, T + vor, WAND - BAND, 0.08, beton, { skip: 'kblr', bottom: true }); });
+    b.at(w, 0, (vor + hinten) / 2, Math.PI / 2, () => {
+      platten(b, T + vor, 0, BAND, braun, braunplatte, 83);
+      F.box(0, BAND, 0.02, T + vor, WAND - BAND, 0.08, beton, { skip: 'kblr', bottom: true });
+      platten(b, T + vor, WAND, OBEN, braun, braunplatte, 47);
+      for (const x of [3, 9.3]) hochfenster(b, x - (T + vor) / 2);
+    });
     b.at(a, 0, vor / 2, -Math.PI / 2, () => { F.rect(0, 0, 0, vor, BAND, rahmen); F.rect(0, BAND, 0, vor, WAND - BAND, beton); });
     for (const [x, z] of [[0.5, 0], [w - 0.5, vor]]) F.box(x, 0, z + 0.03, 0.96, BAND, 0.12, grauplatte, { skip: 'kbt' });
     b.at(0, 0, -0.5, -Math.PI / 2, () => F.box(0, 0, 0.03, 0.96, BAND, 0.12, grauplatte, { skip: 'kbt' }));
-    b.at(w, 0, 0, 0, () => F.rect(-w / 2, 0, hinten, 0.02, 0.02, rahmen));
     b.at(w / 2, 0, hinten, Math.PI, () => F.rect(0, 0, 0, w, OBEN + 0.2, platte));
     // die Wände aus Platten
     b.at(a / 2, 0, 0, 0, () => platten(b, a, WAND, OBEN, bunt, platte, 71));
     b.at((a + w) / 2, 0, vor, 0, () => platten(b, w - a, WAND, OBEN, braun, braunplatte, 29));
     b.at(0, 0, hinten / 2, -Math.PI / 2, () => platten(b, T, WAND, OBEN, bunt, platte, 13));
-    b.at(w, 0, (vor + hinten) / 2, Math.PI / 2, () => platten(b, T + vor, WAND, OBEN, braun, braunplatte, 47));
     b.at(a, 0, vor / 2, -Math.PI / 2, () => platten(b, vor, WAND, OBEN, braun, braunplatte, 5));
     // links die Fenster hinter ihren Blenden, daneben der schmale Schlitz aus Glas
     b.at(0, 0, 0.012, 0, () => blenden(b, 4.9, 4.95, 5.6, 2.9, lod ? 6 : 8));
@@ -413,14 +436,12 @@ function kaufhaus(b) {
     b.at(0, 0, 0, Math.PI / 2, () => b.dach(() => F.extrude(outward([[-zw - 0.03, TR - 0.1], [-zw - 0.03, TR + 0.22], [-zr, f + 0.26], [-hinten, yh + 0.26], [-hinten, TR - 0.1]]), a - 0.12, a + 0.46, beton, { caps: 'fb' })));
     b.at(0, 0, hinten, Math.PI, () => F.poly([[-we, TR - 0.1, 0.01], [-a, TR - 0.1, 0.01], [-a, yh - 0.05, 0.01], [-xh, yh - 0.05, 0.01]], beton));
     b.at((xl + a) / 2, 0, hinten, Math.PI, () => F.poly([[-(a - xl) / 2, OBEN + 0.2, 0.01], [(a - xl) / 2, OBEN + 0.2, 0.01], [(a - xl) / 2, TR - 0.05, 0.01], [-(a - xl) / 2, y1 - 0.05, 0.01]], beton));
-    // zwei Dachfenster in Rahmen aus Kupfer
+    // je zwei Dachfenster links und rechts
     const n = Math.hypot(1, NEIGUNG);
-    const auf = (z, t, d) => [xl + t / n - (d * NEIGUNG) / n, TR + (t * NEIGUNG) / n + d / n, z];
-    for (const z of [-2.6, -6.2]) b.dach(() => {
-      F.quad(auf(z - 1, 1.1, 0.06), auf(z + 1, 1.1, 0.06), auf(z + 1, 3.4, 0.06), auf(z - 1, 3.4, 0.06), kupfer);
-      F.quad(auf(z - 0.84, 1.25, 0.09), auf(z + 0.84, 1.25, 0.09), auf(z + 0.84, 3.2, 0.09), auf(z - 0.84, 3.2, 0.09), rahmen);
-      G.quad(auf(z - 0.7, 1.35, 0.11), auf(z + 0.7, 1.35, 0.11), auf(z + 0.7, 2.6, 0.11), auf(z - 0.7, 2.6, 0.11), glas);
-    });
+    for (const z of [-2.6, -6.2]) dachfenster(b, (zz, t, d) => [xl + t / n - (d * NEIGUNG) / n, TR + (t * NEIGUNG) / n + d / n, zz], z, 1);
+    const k = (f - TR) / (we - xr);
+    const m = Math.hypot(1, k);
+    for (const z of [-7.6, -10.4]) dachfenster(b, (zz, t, d) => [we - t / m + (d * k) / m, TR + (t * k) / m + d / m, zz], z, -1);
     // die beiden Vordächer, dazwischen das Glas über dem Eingang
     vordach(b, 0.95, a, 0.06, 2.2);
     vordach(b, a, a + 2.6, vor + 0.06, 1.2);
