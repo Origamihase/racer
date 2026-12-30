@@ -113,6 +113,7 @@ import { palastNarbonne } from './ortsbild-narbonne.js';
 import { rathausCoburg } from './ortsbild-coburg.js';
 import { schwanenburgKleve } from './ortsbild-kleve.js';
 import { burgTurku } from './ortsbild-turku.js';
+import { altesRathausKoenigstein } from './ortsbild-koenigstein.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
@@ -392,7 +393,7 @@ export function ortsbilder() {
   platz('Kuopio', 'Puijo-Turm über dem Wald', tanne(17), aussicht('puijo', 35, stein), tanne(13));
   platz('Köckern', 'Rast an der Seenlandschaft', haus('flach', 16, 7, weiss, blau), speicher('wasser', 7, 18, stahl));
   platz('Königsbrunn', 'Mercateum, der begehbare Globus am Lechfeld', haus('flach', 12, 8, weiss, grau), kirsch(10), mercateum);
-  platz('Königstein im Taunus', 'Villen unter der Burgruine', palais(17, 13, weiss), rund(6, 19, weiss, kupfer), tanne(15));
+  platz('Königstein im Taunus', 'Altes Rathaus auf dem Burgtor', altesRathausKoenigstein);
   platz('Laboe', 'Turm des Marine-Ehrenmals', ehrenmal);
   platz('Lahden seutukunta', 'Drei Schanzen von Lahti', sprungschanzen);
   platz('Lahnau', 'Hofzeile im Lahntal', land(12, 8, gelb, rot), fach(10, 10, sand), linde(13));

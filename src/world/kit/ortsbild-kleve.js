@@ -13,7 +13,7 @@ import { zufall } from './ortsbild-fels.js';
 const { PI, cos, sin } = Math;
 const S = 0.74;
 const FARBE = {
-  gelb: mix(PUTZ.land[1], PUTZ.bunt[0], 0.4), stein: mix(STEIN.sandstein, STEIN.bruch, 0.3), bank: mix(STEIN.bruch, FASSADE.schiefer, 0.4), schiefer: mix(DECKE.schiefer, DECKE.pech, 0.35),
+  gelb: mix(PUTZ.land[1], PUTZ.bunt[0], 0.4), stein: mix(STEIN.sandstein, STEIN.bruch, 0.3), bank: mix(STEIN.bruch, FASSADE.schiefer, 0.4), schiefer: mix(DECKE.schiefer, DECKE.anthrazit, 0.5),
   tuff: mix(mix(STEIN.grauwacke, STEIN.kalk, 0.35), STEIN.bruch, 0.2), putz: mix(STEIN.kalk, STEIN.grauwacke, 0.35), quader: mix(STEIN.kalk, FASSADE.kiesel, 0.4), braun: mix(BACKSTEINE.backstein[3], STEIN.bruch, 0.4),
   ziegel: mix(BACKSTEINE.backstein[2], mix(STEIN.bruch, STEIN.sandstein, 0.35), 0.55), dunkelziegel: mix(BACKSTEINE.gracht[0], BACKSTEINE.backstein[3], 0.3), spiegel: mix(BACKSTEINE.backstein[1], STEIN.sandstein, 0.5),
   weiss: FASSADE.weiss, dunkel: mix(HOLZ.schwarz, FASSADE.anthrazit, 0.6), glas: mix(P.glassDark, FASSADE.anthrazit, 0.4), rot: LACK.geranie, gold: mix(P.gold, LACK.sonne, 0.3), eisen: mix(P.darkMetal, P.ink, 0.4), wiese: P.grass[1],
