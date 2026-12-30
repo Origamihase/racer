@@ -55,6 +55,7 @@ import { marktBensheim } from './ortsbild-bensheim.js';
 import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
+import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
 import { residenzPassau } from './ortsbild-passau.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
@@ -397,8 +398,9 @@ export function ortsbilder() {
   platz('Prora', 'Langer Ferienblock am Strand', hotel(33, 17, stein, weiss), tanne(16));
   platz('Rastatt', 'Rote Barockresidenz', palais(14, 13, ziegel), kuppel(10, 19, lachs), palais(14, 13, ziegel));
   platz('Rattenberg', 'Bunte Fassaden am Inn', haus('flach', 10, 12, lachs, ton), lauben(10, 13, mint), haus('flach', 9, 10, gelb, rot));
-  platz('Ravensburg', 'Mehlsack und Stadttor', zinnen(8, 32, weiss), land(11, 10, gelb), tor(8, 19, weiss, ton));
+  platz('Ravensburg', 'Das Obertor am Ende der Marktstraße mit den bunten Häusern links und rechts', marktRavensburg);
   platz('Regensburg', 'Goldenes Kreuz am Haidplatz', haidplatzRegensburg);
+  dahinter('Ravensburg', 'Der Mehlsack, der weiße Rundturm über der Altstadt', mehlsack);
   dahinter('Regensburg', 'Steinerne Brücke und Brückturm', quader(boegen(5, 28, 7, stein)), tor(8, 23, sand, ton));
   platz('Rendsburg', 'Eisenbahnhochbrücke mit Schwebefähre', fachwerkbruecke(true));
   platz('Reutte (Österreich)', 'Hängebrücke bei Ehrenberg', tanne(17), steg('seil', 29, 13, grau), tanne(11));

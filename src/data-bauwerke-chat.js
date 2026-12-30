@@ -160,6 +160,10 @@ export const BAUWERK_CHAT = {
     'Vier Fachwerkhäuser am Stück! 2019 hatte der VIP-Stream hier zum ersten Mal einen Guide 🏘️', // Wiki, 05.07.2019 Fritzlar - Street Food Festival
     'Der Ritter vorm Fachwerk wartet: VIP-Brunnen von BrunnenTV wurde 2019 hier der Kump ⚔️⛲', // Wls1JLCBUvU 0:27, Der Kump-Brunnen in Fritzlar
   ],
+  Ravensburg: [
+    'Stadttor! In Mdina, Adam: „Habt ihr jemals schon mal gesehen, dass Trompeten verboten ist?“ 🎺', // Kw387jcei5E 8:54
+    'Bunte Läden! Im Jagdschloss gingen sie zu: „Oha, dann beile ich mich noch umso mehr“ 😂', // dlHhuuqDtjI 1:01:57
+  ],
   Regensburg: [
     'Auf den Zinnen ist Platz für viele Tauben. 2019 traf Adam hier eine echte Taubenschützerin 🕊️❤️', // Y5QNyLM1Gxg 0:23, Regensburg 04.04.2019
     'Regensburg 2019: Der Kellner sah den Stream und brachte, was der Chat wollte. Dort auch? 🍹', // Y5QNyLM1Gxg 3:29
