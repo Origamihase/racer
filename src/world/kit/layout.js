@@ -666,7 +666,8 @@ export function sightDistance(plan, f, max = 120) {
  * nextName (nächster Ort, klein unter dem Ortsende-Schild), charge ({ u, kind, stop }: ein Ladepark rechts, Abschnitt 1c;
  * dann plan.charge = { u, x, kind, park }), markt (Weihnachtsmarkt auf dem Hauptplatz: marktOf in data-weihnachtsmarkt.js;
  * dann plan.markt, siehe weihnachtsmarkt-plan.js), marktBucht (das ganze Jahr: der Meter, an dem dort im Advent die Parklücke
- * endet, damit die Allee einer Großstadt den Lichterketten Platz lässt) }. Für den Straßenbau, der Fahrbahn, Bordstein und Gehweg
+ * endet, damit die Allee einer Großstadt den Lichterketten Platz lässt), luecke ({ u0, u1 }: die Parklücke in jedem Ort, vor ihr
+ * mündet keine Gasse) }. Für den Straßenbau, der Fahrbahn, Bordstein und Gehweg
  * selbst baut: mainKind (Art des Hauptbrunnens, z. B. goalKind(place)), pavement: false (keine Gehwegkacheln),
  * signs: false (keine Ortsschilder) und island = { u, x, y, r, ry, u0, u1, kerb(u) }: der Hauptbrunnen steht auf einer
  * Insel mitten in der Straße (Mitte (x, −u), Höhe y, Drehung ry), die sich dafür von u0 bis u1 nach links weitet
@@ -1740,8 +1741,10 @@ export function* planOrt(place, opts = {}) {
       const info = infoOf(name);
       // Querstraße: alle 110–160 m eine Lücke von 10 m (nicht in Dörfern)
       if (size !== 'dorf' && sinceStreet > (modell ? MODELL_QUER : 110) + rnd() * 50) {
-        // (ob ein Stummel hineinführt, zieht ein eigener Zufall: die Zeile bleibt, wie sie war, nur um die Einmündung verschoben)
-        const stummel = !modell && stummelRnd() < TIEFE[size].stummel;
+        // (ob ein Stummel hineinführt, zieht ein eigener Zufall: die Zeile bleibt, wie sie war, nur um die Einmündung verschoben;
+        // vor der Parklücke hinter dem Platz nie, dort bleibt es bei der Lücke in der Zeile)
+        const vorLuecke = side === 1 && !!opts.luecke && u < opts.luecke.u1 && u + QUER.stummel > opts.luecke.u0;
+        const stummel = !modell && stummelRnd() < TIEFE[size].stummel && !vorLuecke;
         const breit = stummel ? QUER.stummel : QUER.breit;
         gaps.push({ side, u, breit, stummel });
         u += breit;
