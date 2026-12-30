@@ -112,6 +112,7 @@ import { haupttorMdina } from './ortsbild-mdina.js';
 import { palastNarbonne } from './ortsbild-narbonne.js';
 import { rathausCoburg } from './ortsbild-coburg.js';
 import { schwanenburgKleve } from './ortsbild-kleve.js';
+import { burgTurku } from './ortsbild-turku.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
@@ -555,7 +556,7 @@ export function ortsbilder() {
   dahinter('Trier', 'Porta Nigra', quader(porta, grau, stein));
   platz('Trondheim', 'Nidarosdom und Speicherhäuser', spitz(9, 36, grau, kupfer), kirche(15, 16, grau, kupfer), giebel(9, 12, rot, schiefer));
   platz('Turin', 'Mole Antonelliana', lauben(10, 12, gelb), mole, lauben(10, 12, gelb));
-  platz('Turku', 'Dom und Holzhäuser am Aurajoki', spitz(8, 31, ziegel, kupfer), giebel(10, 8, gelb, schiefer), giebel(9, 8, mint, rot));
+  platz('Turku', 'Burg Turku', burgTurku);
   platz('Uelzen', 'Hundertwasser-Bahnhof mit goldenen Kugeln', klinker(bahnhofsturm(17), ziegel), klinker(lauben(17, 12, ziegel, kupfer)), klinker(bahnhofsturm(15), ziegel));
   platz('Ulrichstein', 'Basaltturm auf dem Schlossberg', bruchstein(boegen(2, 12, 6, grau)), bruchstein(uhr(8, 16, grau, rot)), tanne(14));
   platz('VVG der Stadt Riedlingen', 'Marktplatz mit Fachwerkgiebeln und Eckerker', marktRiedlingen);

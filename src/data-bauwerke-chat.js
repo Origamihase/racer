@@ -462,6 +462,10 @@ export const BAUWERK_CHAT = {
     'Trier 2018, die Legende vom Platz: Händler stritten um jeden Meter, bis man Grenzen zog 📏', // K-63iuFbHcc 15:08
     'Adam am Brunnen in Trier 2018: „Was machen wir überhaupt hier?“ BrunnenTV, was sonst ⛲😂', // K-63iuFbHcc 16:36
   ],
+  Turku: [
+    'Adam 2023 hier: „Jetzt sind wir bei der Burg Turku.“ Und jetzt sind wir es auch 🥹🏰', // XRwjv__9TuI 38:37
+    'In der Burg fehlt 2023 ein Geländer. Adam: „das ist ja voll die Stolperfalle“ 😅🏰', // XRwjv__9TuI 39:17
+  ],
   Valencia: [
     'Adam als Stadtführer in Valencia: „Das ist der Palazzo del Mar... irgendwas.“ 🏛️😂', // j_mqexUfTEM 0:05:38
     'Adam war an einem Donnerstag in Valencia. Da tagt hier am Tor mittags das Wassergericht 💧⚖️', // j_mqexUfTEM vom 14.06.2018, https://de.wikipedia.org/wiki/Wassergericht_von_Valencia

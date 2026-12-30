@@ -517,7 +517,7 @@ export const LANDMARK_DIMS = {
   "hinten-Trier": {"w":35,"d":16,"h":25},
   "platz-Trondheim": {"w":33,"d":11,"h":36},
   "platz-Turin": {"w":38,"d":17,"h":47},
-  "platz-Turku": {"w":27,"d":11,"h":31},
+  "platz-Turku": {"w":37,"d":17,"h":36},
   "platz-Uelzen": {"w":29,"d":11,"h":17},
   "platz-Ulrichstein": {"w":25,"d":9,"h":16},
   "platz-VVG der Stadt Riedlingen": {"w":46.8,"d":13.4,"h":22.2},
