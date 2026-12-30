@@ -1,5 +1,16 @@
 # Übergabe für Claude Code
 
+## Schräge Fahrzeuge im Stau und Anfahrt der Polizei · Lauf 66
+
+[Staufahrten und Vergleich der Karosserien](https://github.com/Origamihase/racer/issues/541#issuecomment-8229511124)
+
+- An einem schräg stehenden Fahrzeug ragte das Heck oder die Nase noch in die Nachbarspur. `voraus` berücksichtigt im Stand beide Enden, beim Anfahren das ausschwenkende Heck. Auch ein unachtsamer Hintermann erkennt den Bug, wenn der schon im Weg ist. Die 25 cm Seitenabstand zählen nur einmal.
+- Kriechende Lkw rechnen beim Ausscheren mit dem Bremsweg des schnelleren Hintermanns. Ist er beim Abbruch des Wechsels schon neben dem Heck, begrenzt der freie Platz den Lenkeinschlag. Der Kombi berührte den Lkw in einer der Lagen erst nach 4,1 Sekunden. Die Probe dauert jetzt acht Sekunden. Die Limousine neben dem Heck steht in der Probe einmal links und einmal rechts.
+- Der Beobachter prüft die vier Achsen der gedrehten Fahrzeuge, auch im Gegenverkehr. Die Toleranzen und die eigene Prüfung auf Rampen bleiben erhalten. `verkehrski` prüft das schräge Heck und die freie Fahrt am geraden Lkw, beide Fälle am Transporter bei 42 % des Spurwechsels und die Kolonne auf Spur 3 bei Keim 4.
+- In den 48 Fahrten zu fünf Minuten gab es 16.050 Spurwechsel ohne Überdeckung und ohne Versetzen. Der längste Stillstand lag bei 122 statt 196 Sekunden. In 80 weiteren Staus auf nasser und trockener Straße und 36 Fahrten mit 4, 25 und 50 km/h blieben auch die gedrehten Umrisse ohne Überschneidung. In der festgefahrenen Kette fuhr der Hintermann nach 13,7 Sekunden vorbei.
+- Durchfluss in denselben 48 Staus (Keime 1–12, Spur 1, 2, 2½ und 3, Spieler steht, trocken, linke Spur zu, Schwierigkeit 0,65, 30 Hz). Pro Wagen zählt das erste Vorbeifahren auf Höhe des Spielers. Auf `14ab328a` waren es 7.443 Vorbeifahrten, jetzt 7.496 (+0,71 %). Mit allen Änderungen außer dem längeren Blick in `nebenan` waren es 7.502. Bei 12 von 1.360 Lkw-Manövern wartete der Lkw mindestens ein Bild allein wegen des längeren Blicks. In diesen Bildern hätte der alte Blick freie Fahrt gemeldet. Zusammen waren es 159 Bilder (5,3 s).
+- `testfahrt1112` ruft auf freier Autobahn die Polizei bei 100 und 215 km/h, jeweils im gewöhnlichen Einsatz und zur Ehrenrunde, bei gesperrter und bei offener linker Spur. Die vier schnellen Fahrten schlagen an, wenn beim Anruf die Geschwindigkeit fehlt. Die vier langsamen erkennen, wenn das Mindesttempo von 185 km/h wegfällt.
+
 ## Bäume auf den Plätzen und Rasen am Hang · Lauf 66
 
 [Sommer und Winter in Oslo und New York](https://github.com/Origamihase/racer/tree/codex/bilder/terrassen) · [#644](https://github.com/Origamihase/racer/issues/644)
