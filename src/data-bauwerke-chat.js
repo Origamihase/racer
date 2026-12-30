@@ -145,6 +145,10 @@ export const BAUWERK_CHAT = {
     '43 Glocken im Turm! In Bochum gab\'s 2017 fünf Euro fürs Läuten: „ich brauche beide Hände“ 🔔😂', // iuLY_5R3ZRc 0:27
     'Achtung, Maut! 2017 hieß es: Das Pflaster hier klopften die Römer, zahlbar nur in Gulden 😂', // jxYlIGuXPlo 2:12:09
   ],
+  Münster: [
+    'Am Rathaus 2018: „Was ich halt sehr auffällig finde, sind die mehreren Stromkästen“ 🔌😂', // v7vaRUgBeNw 20:22 bis 20:40
+    '„Stellt euch vor, es ist 6 Uhr morgens“, hieß es 2018 am Rathaus. Dann Crêpes ohne Strom 🥞🔌', // v7vaRUgBeNw 20:22 bis 20:35
+  ],
   'New York City': [
     '2014: „An keinem öffentlichen Ort der Welt spielen mehr Filme als im Central Park“ 🎬', // J9Kf62FNtBQ 2:00
     'Central Park 2014: Adam macht hier Hallo-Interviews. Man muss dabei nur Hallo sagen 👋😂', // YNwSxj95R34 6:52 bis 6:57

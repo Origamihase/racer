@@ -371,7 +371,7 @@ export const LANDMARK_DIMS = {
   "platz-Montpellier": {"w":37,"d":11,"h":20.9},
   "platz-München": {"w":47.4,"d":13.4,"h":39.4},
   "platz-Mülheim an der Ruhr": {"w":32,"d":11,"h":19},
-  "platz-Münster": {"w":30,"d":11.4,"h":23.68},
+  "platz-Münster": {"w":28.6,"d":12.6,"h":28.6},
   "platz-Narbonne": {"w":32,"d":11,"h":24},
   "platz-Netzschkau": {"w":36,"d":6.800000000000001,"h":25},
   "platz-Neuhausen am Rheinfall": {"w":32,"d":12,"h":18},

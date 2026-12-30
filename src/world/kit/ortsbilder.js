@@ -28,6 +28,7 @@ import { albanKopenhagen } from './ortsbild-alban.js';
 import { martinBamberg } from './ortsbild-bamberg.js';
 import { muensterBonn } from './ortsbild-bonn.js';
 import { domplatzCaorle } from './ortsbild-caorle.js';
+import { prinzipalmarktMuenster } from './ortsbild-muenster.js';
 import { plazaValencia } from './ortsbild-valencia.js';
 import { marktplatzLudwigsburg } from './ortsbild-ludwigsburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
@@ -315,7 +316,7 @@ export function ortsbilder() {
   platz('Montpellier', 'Oper an der Place de la Comédie', palais(22, 16, sand, grau), kuppel(8, 20, stein, grau), linde(12));
   platz('München', 'Neues Rathaus mit dem Glockenspiel', rathausMuenchen);
   platz('Mülheim an der Ruhr', 'Schloss Broich', bruchstein(turm('wehr', 8, 19, stein)), bruchstein(land(16, 12, stein, schiefer)), bruchstein(boegen(1, 8, 7, grau)));
-  platz('Münster', 'Bögen und Giebel am Prinzipalmarkt', boegen(3, 10, 5, sand, stufen(10, 10, sand)), boegen(3, 11, 5, stein, stufen(11, 12, stein)), boegen(3, 9, 5, sand, stufen(9, 9, sand)));
+  platz('Münster', 'Rathaus und Stadtweinhaus am Prinzipalmarkt', prinzipalmarktMuenster);
   platz('Narbonne', 'Erzbischofspalast', quader(turm('wehr', 9, 24, stein)), quader(lauben(16, 13, sand)), quader(turm('wehr', 7, 19, sand)));
   platz('Netzschkau', 'Göltzschtalbrücke aus Ziegeln', klinker(boegen(4, 36, 11, rot, boegen(6, 36, 8, ziegel, boegen(9, 36, 6, rot))), ziegel));
   platz('Neuhausen am Rheinfall', 'Rheinfall und Felsinsel', felsen('fall', 23, 14), felsen('nadeln', 9, 18, stein));
