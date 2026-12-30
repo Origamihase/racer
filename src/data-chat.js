@@ -3825,7 +3825,7 @@ export const CHAT_MEHR = {
   wololo: [
     '„… ich bin ein Wizard!“ 🪄',
     '„Ich liebe Bekehrungen“ 🧙',
-    'Auf der LAN 2024 kam erst das Air-Horn, dann Wololo. Wir sind da direkter 📯😂',
+    'LAN 2024: erst Air-Horn, dann Wololo 📯',
     '„Die waren das halt.“ 😇',
     '„Der klingt geil“ 🎺',
     'Kuchen vom Orden der Zitronenrolle 🍋',
