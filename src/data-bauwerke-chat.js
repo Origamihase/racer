@@ -73,6 +73,10 @@ export const BAUWERK_CHAT = {
     'Runder Turm am Meer! Adam 2018 in Pisa: „Ich bin einer von euch.“ Los, alle stützen ✋😂', // MQH_HsuUCsM 3:29
     'Turm stützen wie in Pisa? Arm hoch, 90 bis 105 Grad. Das maß Adams Experte 2018 nach ✋📐', // MQH_HsuUCsM 9:06
   ],
+  Celle: [
+    'Vier am Stück! 2017 suchte Adam Fachwerk: „Ich glaube, ich weiß nicht, wie der Ort heißt“ 🧭😂', // dlHhuuqDtjI 2:39:05, auf dem Weg zu Fachwerkhäusern
+    'Ein Schiff auf dem Giebel, unten 2021 ein Goldschmied. Der Beruf hätte Adam auch gefallen ⛵💍', // ptA5QyqOMfQ 1:30:30, der Laden: plan/ORTE.md
+  ],
   Danzig: [
     'Danzig, vom Riesenrad aus 2017: „Das sind doch schöne Häuser.“ Und eins bunter als das andere 😍', // dEbgyKT-xbo 2:40:57, M3eXZ3FXdUs 13:21
     'Adam 2017 über Danzig: „hier wurde wahnsinnig viel restauriert“. Man sieht es, alles glänzt ✨', // M3eXZ3FXdUs 13:30
@@ -266,6 +270,10 @@ export const BAUWERK_CHAT = {
     'Am Rathaus 2018: „Was ich halt sehr auffällig finde, sind die mehreren Stromkästen“ 🔌😂', // v7vaRUgBeNw 20:22 bis 20:40
     '„Stellt euch vor, es ist 6 Uhr morgens“, hieß es 2018 am Rathaus. Dann Crêpes ohne Strom 🥞🔌', // v7vaRUgBeNw 20:22 bis 20:35
   ],
+  Neuwied: [
+    'Stein auf Stein bis zur Uhr! Adam 2023 in Neuwied: „auch ein bisschen hoch gestapelt“ 🧱😂', // uy5tdNgHiFw 9:04
+    'Zaun vor der Kirche! Am Baumarkt-Stand hieß es hier 2023: „Einen Zaun kann ich empfehlen“ 🔨😂', // uy5tdNgHiFw 13:06
+  ],
   'New York City': [
     '2014: „An keinem öffentlichen Ort der Welt spielen mehr Filme als im Central Park“ 🎬', // J9Kf62FNtBQ 2:00
     'Central Park 2014: Adam macht hier Hallo-Interviews. Man muss dabei nur Hallo sagen 👋😂', // YNwSxj95R34 6:52 bis 6:57
@@ -369,6 +377,7 @@ export const BAUWERK_CHAT = {
   'Verwaltungsgemeinschaft Bad Mergentheim': [
     '2018: „Es geht nicht nach Bad Mergentheim.“ 2025 dann doch: Start vom Navi XXL 🧭😂', // lO2fVi53ztY 3:20:28
     'Ein Wappen am Rathaus! Adams Logos 2017: „unsere indischen Freelancer … für 10 $ pro Stück“ 😂', // ooln78a8Hw0 39:26
+  ],
   Vilnius: [
     'Magdeburg 2018: „guckt euch das mal an, alle diese Säulen“. Hier sind es sechs in Weiß 🏛️😍', // CcC1Kzms8r4 1:56:26 bis 1:56:29
     'Adam kaufte in Vilnius Magnete. Das Rathaus hier passt leider an keinen Kühlschrank 🧲🏛️😂', // 9Wi3KmwuPUA 2:19

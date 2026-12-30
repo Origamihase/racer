@@ -70,6 +70,8 @@ import { marktHilpoltstein } from './ortsbild-hilpoltstein.js';
 import { marktStaufen } from './ortsbild-staufen.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
+import { grosserPlanCelle } from './ortsbild-celle.js';
+import { marktkircheNeuwied } from './ortsbild-neuwied.js';
 import { kubushaeuserRotterdam } from './ortsbild-rotterdam.js';
 import { laurentiusAltdorf, pflegschlossAltdorf } from './ortsbild-altdorf.js';
 import { muensterStrassburg, operStrassburg } from './ortsbild-strassburg.js';
@@ -201,7 +203,7 @@ export function ortsbilder() {
   platz('Calella', 'Weißer Leuchtturm am Kap', palme(11), turm('feuer', 6, 18, weiss, grau), land(11, 7, weiss));
   platz('Callenberg', 'Vierseithof im Zwickauer Land', giebel(10, 8, gelb), boegen(1, 7, 6, weiss), fach(11, 10, weiss, ton));
   platz('Caorle', 'Dom und runder Campanile', domplatzCaorle);
-  platz('Celle', 'Rathausgiebel und Fachwerk', stufen(13, 14, stein), fach(7, 12, gelb, rot), fach(9, 13, hellblau, rot));
+  platz('Celle', 'Fachwerkhäuser am Großen Plan', grosserPlanCelle);
   platz('Celrà', 'Backsteinfabrik am Ter', werk(18, 9, ziegel), schlot(23), linde(15));
   platz('Chemnitz', 'Roter Turm am Wall', buero(12, 13, sand), quader(turm('haube', 9, 26, ziegel)), buero(11, 13, sand));
   platz('Clausthal-Zellerfeld', 'Blaue Marktkirche aus Holz', zwiebel(7, 25, hellblau, grau), kirche(22, 12, hellblau, grau));
@@ -390,7 +392,8 @@ export function ortsbilder() {
   platz('Neuhausen am Rheinfall', 'Rheinfall und Felsinsel', felsen('fall', 23, 14), felsen('nadeln', 9, 18, stein));
   platz('Neuhof', 'Weiße Kalihalde', felsen('halde', 25, 19, weiss), schlot(23, grau));
   platz('Neustadt-Glewe', 'Backsteinburg an der Elde', klinker(rund(9, 21, rot, ton)), klinker(turm('wehr', 12, 13, ziegel)), klinker(rund(5, 12, ziegel, ton)));
-  platz('Neuwied', 'Gelbes Schloss am Rheindeich', palais(24, 13, gelb), linde(12), segel(13, weiss));
+  platz('Neuwied', 'Marktkirche am Marktplatz', marktkircheNeuwied);
+  dahinter('Neuwied', 'Gelbes Schloss am Rheindeich', palais(24, 13, gelb), linde(12), segel(13, weiss));
   platz('New York City', 'Bethesda Terrace im Central Park', bethesdaTerrace);
   platz('Newport Beach', 'Balboa Fun Zone am Pier', palme(14), rad('riesenrad', 8, weiss), segel(16, blau));
   platz('Nizza', 'Place Masséna', placeMassena);
