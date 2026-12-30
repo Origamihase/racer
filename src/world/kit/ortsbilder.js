@@ -48,6 +48,7 @@ import { haidplatzRegensburg } from './ortsbild-regensburg.js';
 import { marktplatzFritzlar } from './ortsbild-fritzlar.js';
 import { hauptplatzLandsberg } from './ortsbild-landsberg.js';
 import { marktGera } from './ortsbild-gera.js';
+import { marktCochem } from './ortsbild-cochem.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -175,7 +176,7 @@ export function ortsbilder() {
   platz('Chemnitz', 'Roter Turm am Wall', buero(12, 13, sand), quader(turm('haube', 9, 26, ziegel)), buero(11, 13, sand));
   platz('Clausthal-Zellerfeld', 'Blaue Marktkirche aus Holz', zwiebel(7, 25, hellblau, grau), kirche(22, 12, hellblau, grau));
   platz('Coburg', 'Stadthaus am Markt', palais(22, 14, sand), zwiebel(5, 22, sand));
-  platz('Cochem', 'Weingasse unter der Reichsburg', fach(7, 10, gelb), fach(8, 13, weiss, rot), fach(8, 12, lachs), fach(7, 9, weiss));
+  platz('Cochem', 'Giebelhäuser am Markt', marktCochem);
   platz('Comunità montana della Valtellina di Sondrio', 'Steinturm und Lauben im Veltlin', uhr(8, 24, stein), lauben(17, 12, lachs, grau));
   platz('Corte Belluno', 'Weißer Glockenturm von Cortina', alm(13, 11, gelb), spitz(7, 34, weiss, kupfer), tanne(16));
   platz('Cuxhaven', 'Kugelbake an der Elbmündung', kugelbake, segel(16, weiss));

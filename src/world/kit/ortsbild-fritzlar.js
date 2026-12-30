@@ -21,11 +21,11 @@ const FLACH = { caps: 'f', sides: false };
 
 // ---- Fachwerk ------------------------------------------------------------------------------------------------------------------------
 /** Pfosten von y0 bis y1, unten und oben schließt ein Balken an. */
-const pfosten = (b, x, y0, y1, farbe, w = 0.28) => b.F.box(x, y0, 0.03, w, y1 - y0, 0.066, farbe, { skip: 'ktb' });
+export const pfosten = (b, x, y0, y1, farbe, w = 0.28) => b.F.box(x, y0, 0.03, w, y1 - y0, 0.066, farbe, { skip: 'ktb' });
 /** Waagerechter Balken von x0 bis x1, Unterkante bei y. */
-const riegel = (b, x0, x1, y, h, farbe, vor = 0.045) => b.F.box((x0 + x1) / 2, y, vor / 2 - 0.005, x1 - x0, h, vor + 0.01, farbe, { skip: 'k', bottom: true });
+export const riegel = (b, x0, x1, y, h, farbe, vor = 0.045) => b.F.box((x0 + x1) / 2, y, vor / 2 - 0.005, x1 - x0, h, vor + 0.01, farbe, { skip: 'k', bottom: true });
 /** Schräger Balken zwischen zwei Punkten, flach auf der Wand. */
-function strebe(b, x0, y0, x1, y1, farbe, w = 0.24) {
+export function strebe(b, x0, y0, x1, y1, farbe, w = 0.24) {
   const h = w / 2 / (Math.abs(x1 - x0) / Math.hypot(x1 - x0, y1 - y0) || 1);
   if (Math.abs(y1 - y0) > Math.abs(x1 - x0)) {
     const q = w / 2 / (Math.abs(y1 - y0) / Math.hypot(x1 - x0, y1 - y0));
@@ -56,7 +56,7 @@ function stock(b, o) {
 /** Rückwand eines Hauses als Vieleck [[x, y], …]. */
 const hinten = (b, form, farbe) => b.at(0, 0, -TIEF, Math.PI, () => b.F.poly(outward(form).map(([x, y]) => [x, y, 0]), farbe));
 /** Windbrett: ein Brett von z0 bis z1 entlang der Punkte [[x, y], …], d hoch. */
-function brett(b, punkte, d, z0, z1, farbe) {
+export function brett(b, punkte, d, z0, z1, farbe) {
   const form = [...punkte, ...punkte.map(([x, y]) => [x, y - d]).reverse()];
   b.F.extrude(outward(form), z0, z1, farbe, { bottom: true });
 }
