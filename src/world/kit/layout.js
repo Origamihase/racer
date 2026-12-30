@@ -1280,7 +1280,9 @@ export function* planOrt(place, opts = {}) {
     // die Bäume der Stadttiefe und Boden und Hecken ihrer Höfe: am Ende noch einmal gegen alles, was dann steht
     const baeume = [];
     const pflanze = (it) => {
-      if (imBlick(it.x > STREET.curbL ? 1 : -1, aabb(it.fp))) {
+      const [side, b] = [it.x > STREET.curbL ? 1 : -1, aabb(it.fp)];
+      // (so nah an der Straße steht er selbst in einer Lücke der Zeile, kein Haus begrenzt dort den Blick)
+      if (imBlick(side, b, dOf(side, b)[0] < lineD + BLICK.zeile)) {
         plan.items.pop();
         return null;
       }
@@ -1615,7 +1617,8 @@ export function* planOrt(place, opts = {}) {
   // Hochzeitsturm in Darmstadt nichts, vom Herkules in Kassel 8 % und vom Eiffelturm ein Viertel (23.12.2026,
   // „Grafik weiter verbessern“, Teil 13; wahrzeichenblick-test.mjs misst es nach). Gerechnet in Steigungen vom Auge aus
   // (Meter längs je Meter quer), von BLICK.von bis BLICK.bis Metern vor der Mitte der Lücke
-  const imBlick = (side, b) => {
+  // luecke: b steht selbst in einer Lücke der Zeile, durch sie sieht man das Wahrzeichen ein zweites Mal (Büsum, Leuchtturm)
+  const imBlick = (side, b, luecke = false) => {
     const [f, h] = side > 0 ? [b[0] - STREET.curbR, b[1] - STREET.curbR] : [STREET.curbL - b[1], STREET.curbL - b[0]];
     return views.some((v) => {
       if (!v.blick || v.side !== side) return false;
@@ -1624,7 +1627,7 @@ export function* planOrt(place, opts = {}) {
         const s = (d, u) => (u - c) / (d + STREET.lane - STREET.curbL);
         // was von hier aus frei ist: zwischen den Häusern der Zeile links und rechts der Lücke, so weit das Stück reicht
         const lo = Math.max(s(lineD, v.u0), Math.min(s(d0, u0), s(d1, u0)));
-        const hi = Math.min(s(lineD + BLICK.zeile, v.u1), Math.max(s(d0, u1), s(d1, u1)));
+        const hi = Math.min(luecke ? Infinity : s(lineD + BLICK.zeile, v.u1), Math.max(s(d0, u1), s(d1, u1)));
         if (Math.min(s(f, -b[3]), s(h, -b[3])) < hi && Math.max(s(f, -b[2]), s(h, -b[2])) > lo && lo < hi) return true;
       }
       return false;

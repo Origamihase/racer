@@ -4,9 +4,11 @@
 // Gerechnet wird in echten Metern. +z zeigt zum Platz, die Vorderwand steht bei z = 0.
 import { DECKE, FASSADE, HOLZ, LACK, PAL as P, PUTZ, STEIN } from './palette.js';
 import { mix } from './citycore.js';
-import { bauwerk } from './ortsbild-bau.js';
-import { arch } from './haus-bau.js';
+import { bauwerk, teil } from './ortsbild-bau.js';
+import { arch, clock } from './haus-bau.js';
 import { circle, loft, outward } from './wahrzeichen-formen.js';
+import { busch } from './ortsbild-fels.js';
+import { SURF } from './brunnen-formen.js';
 import { DUNKEL } from './ortsbild-grossstadt.js';
 import { fenster } from './ortsbild-goerlitz.js';
 import { flachbogen } from './ortsbild-lueneburg.js';
@@ -321,4 +323,63 @@ export const haidplatzRegensburg = bauwerk(46.6, 15, 28.4, b => {
   fluegel(b);
   turm(b);
   gelbesHaus(b);
+});
+
+// ---- Hinter dem Platz: Salzstadel, Brückturm und die Steinerne Brücke, von der Donau aus gesehen -----------------------------------------
+const DONAU = {
+  putz: mix(FASSADE.nebel, FASSADE.creme, 0.5), dach: mix(DECKE.braun, DECKE.terra, 0.3), turm: mix(LACK.lachs, STEIN.tufflicht, 0.45), kante: mix(STEIN.tufflicht, FASSADE.creme, 0.4),
+  bruecke: mix(STEIN.kalk, STEIN.grauwacke, 0.35), kai: mix(STEIN.grauwacke, STEIN.bruch, 0.4), wasser: mix(SURF, LACK.see, 0.55), grund: mix(LACK.see, P.ink, 0.45), helm: mix(DECKE.schiefer, P.darkMetal, 0.4),
+};
+export const donauufer = teil(44, 16, 34, b => {
+  const { F, W, lod } = b;
+  const { PI } = Math;
+  // Kaimauer und Fluss davor
+  F.box(0, 0, -8.6, 44, 1.7, 7.2, DONAU.kai);
+  F.box(0, 0, -2.5, 43.4, 0.1, 5, DONAU.grund, { skip: 'b' });
+  W.poolRect(0, 0.42, -2.6, 43.2, 4.8, DONAU.wasser, { rings: 0.08 });
+  F.box(0, 0, -0.06, 44, 0.7, 0.4, DONAU.kai);
+  for (const s of [-1, 1]) F.box(s * 21.8, 0, -2.6, 0.4, 0.7, 4.7, DONAU.kai);
+  // Salzstadel: links der weiße Giebel, darüber das riesige Dach mit den schrägen Reihen der Luken
+  const [sx, sw, st, wand, first] = [-12.2, 17, 10, 8.4, 20.6];
+  b.at(sx, 1.7, -5.4, 0, () => {
+    F.box(0, 0, -st / 2, sw, wand, st, DONAU.putz, { skip: 'b' });
+    b.gable(0, wand, -st / 2, sw, st, first - wand, DONAU.dach, { axis: 'x', og: 0.2, oe: 0.35, giebel: DONAU.putz });
+    if (!lod) {
+      for (const [y, n] of [[2.2, 6], [5.4, 6]]) for (let i = 0; i < n; i++) b.win((i - (n - 1) / 2) * 2.7, y, 0.62, 0.8, { flat: true });
+      b.at(-sw / 2, 0, -st / 2, -PI / 2, () => { for (const [y, n] of [[2.2, 3], [5.4, 3], [9, 3], [12, 2], [15, 1]]) for (let i = 0; i < n; i++) b.win((i - (n - 1) / 2) * 2.4, y, 0.6, 0.75, { flat: true }); });
+    }
+    // Luken: zwei Reihen, jede läuft schräg über das Dach
+    const steil = (first - wand) / (st / 2);
+    for (const x of [-4.2, 2.6]) for (let i = 0; i < 4; i++) {
+      const y = wand + 1.5 + i * 2.5;
+      const z = -(y - wand) / steil;
+      F.extrude([[x + i * 0.75 - 0.6, y - 0.1], [x + i * 0.75 + 0.6, y - 0.1], [x + i * 0.75, y + 1.1]], z - 1, z + 0.34, DONAU.putz);
+    }
+  });
+  // Torbau und Brückturm in Lachsrosa mit weißen Ecken, Uhr und geschweifter Haube
+  const [tx, tb, th] = [1.2, 5.4, 19];
+  F.box(tx, 1.7, -8.4, tb, th - 1.7, tb, DONAU.turm, { skip: 'b' });
+  for (const s of [-1, 1]) for (const z of [-8.4 - tb / 2 + 0.3, -8.4 + tb / 2 - 0.3]) F.box(tx + s * (tb / 2 - 0.27), 1.7, z, 0.66, th - 1.7, 0.66, DONAU.kante, { skip: 'b' });
+  F.box(tx, th, -8.4, tb + 0.8, 0.5, tb + 0.8, DONAU.kante, { bottom: true });
+  b.dach(() => {
+    F.frust(tx, th + 0.5, -8.4, tb + 0.6, tb + 0.6, 2, 2, 2.3, DONAU.helm);
+    F.lathe(tx, th + 2.8, -8.4, [[1.45, 2], [1.55, 2.2], [1.05, 2.9], [1.15, 3.5], [0.5, 4.4], [0.08, 6.4]], DONAU.helm, { seg: lod ? 8 : 14, bottom: true });
+  });
+  F.cyl(tx, th + 2.7, -8.4, 1.05, 1.05, 2.2, mix(DONAU.helm, P.ink, 0.4), { seg: lod ? 6 : 10 });
+  for (const [dx, dz, dreh] of [[0, tb / 2, 0], [tb / 2, 0, PI / 2], [-tb / 2, 0, -PI / 2]]) b.at(tx + dx, 0, -8.4 + dz, dreh, () => {
+    b.at(0, 0, 0.02, 0, () => clock(b, 0, th - 5, 1.35));
+    if (!lod) for (const [x, y] of [[-1.3, th - 2.2], [1.3, th - 2.2], [0, th - 8.2], [0, th - 11.4]]) b.win(x, y, 0.6, 0.85, { frame: LACK.weinrot, flat: true });
+  });
+  F.box(-2.6, 1.7, -8.6, 2.4, 8.6, 4.4, DONAU.turm, { skip: 'b' });
+  b.gable(-2.6, 10.3, -8.6, 2.4, 4.4, 1.6, DONAU.dach, { axis: 'x', og: -0.05, oe: 0.3 });
+  // Die Brücke: ein Bogen am Ufer, zwei über dem Wasser, dazwischen Pfeiler mit spitzen Eisbrechern, rechts die Rampe ans andere Ufer
+  const [x0, x1, bahn, dick] = [tx + tb / 2, 21.8, 6.9, 4.4];
+  const boegen = [[6.3, 3.8, 5.2], [12.2, 5.2, 5.6], [18.6, 4.6, 5.4]].map(([x, w, hoch]) => arch(x, w, 0, hoch, lod ? 6 : 12));
+  F.extrude([[x0, 0], [x1, 0], [x1, bahn - 0.4], [12, bahn + 0.35], [x0, bahn]], -7.6, -7.6 + dick, DONAU.bruecke, { holes: boegen });
+  F.extrude([[x0, bahn - 0.05], [12, bahn + 0.3], [x1, bahn - 0.45], [x1, bahn + 0.55], [12, bahn + 1.3], [x0, bahn + 0.95]], -7.6 + dick - 0.35, -7.6 + dick + 0.12, DONAU.kante);
+  F.extrude([[x0, bahn - 0.05], [12, bahn + 0.3], [x1, bahn - 0.45], [x1, bahn + 0.55], [12, bahn + 1.3], [x0, bahn + 0.95]], -7.72, -7.25, DONAU.kante);
+  for (const x of [9, 15.6]) F.extrude([[x - 0.72, 0], [x + 0.72, 0], [x + 0.72, 2.6], [x - 0.72, 2.6]], -3.2, -1.9, DONAU.bruecke);
+  // Das Ufer gegenüber mit Büschen
+  F.box(21.4, 0, -5.4, 1.1, bahn - 0.6, 5.4, DONAU.kai);
+  for (const [x, z, r] of [[20.9, -1.5, 1.2], [21, -9, 1.6], [-21, -2, 0.9]]) busch(b, x, 0.7 + r * 0.6, z, r);
 });
