@@ -112,6 +112,7 @@ import { marktRiedlingen } from './ortsbild-riedlingen.js';
 import { langeAnna } from './ortsbild-helgoland.js';
 import { rathausSchweinfurt } from './ortsbild-schweinfurt.js';
 import { haupttorMdina } from './ortsbild-mdina.js';
+import { palastNarbonne } from './ortsbild-narbonne.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
@@ -443,7 +444,7 @@ export function ortsbilder() {
   platz('München', 'Neues Rathaus mit dem Glockenspiel', rathausMuenchen);
   platz('Mülheim an der Ruhr', 'Schloss Broich', bruchstein(turm('wehr', 8, 19, stein)), bruchstein(land(16, 12, stein, schiefer)), bruchstein(boegen(1, 8, 7, grau)));
   platz('Münster', 'Rathaus und Stadtweinhaus am Prinzipalmarkt', prinzipalmarktMuenster);
-  platz('Narbonne', 'Erzbischofspalast', quader(turm('wehr', 9, 24, stein)), quader(lauben(16, 13, sand)), quader(turm('wehr', 7, 19, sand)));
+  platz('Narbonne', 'Palast der Erzbischöfe', palastNarbonne);
   platz('Netzschkau', 'Göltzschtalbrücke aus Ziegeln', klinker(boegen(4, 36, 11, rot, boegen(6, 36, 8, ziegel, boegen(9, 36, 6, rot))), ziegel));
   platz('Neuhausen am Rheinfall', 'Rheinfall und Felsinsel', wasserfall('rheinfall', 36, 13));
   platz('Neuhof', 'Weiße Kalihalde', schlot(23, grau), monteKali);
