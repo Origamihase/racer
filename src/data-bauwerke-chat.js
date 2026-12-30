@@ -89,6 +89,10 @@ export const BAUWERK_CHAT = {
     'Vier am Stück! 2017 suchte Adam Fachwerk: „Ich glaube, ich weiß nicht, wie der Ort heißt“ 🧭😂', // dlHhuuqDtjI 2:39:05, auf dem Weg zu Fachwerkhäusern
     'Ein Schiff auf dem Giebel, unten 2021 ein Goldschmied. Der Beruf hätte Adam auch gefallen ⛵💍', // ptA5QyqOMfQ 1:30:30, der Laden: plan/ORTE.md
   ],
+  Coburg: [
+    'Webcam-Jagd hier am Markt 2017: „Blöd nur, dass hier überall Häuser sind.“ 📷😂', // 9W-j7EIyuj4 1:11:21
+    'Genau hier 2017: „und haben hier natürlich dann auch unser Rathaus“. Es steht noch 🏛️😄', // 9W-j7EIyuj4 1:07:35
+  ],
   Danzig: [
     'Danzig, vom Riesenrad aus 2017: „Das sind doch schöne Häuser.“ Und eins bunter als das andere 😍', // dEbgyKT-xbo 2:40:57, M3eXZ3FXdUs 13:21
     'Adam 2017 über Danzig: „hier wurde wahnsinnig viel restauriert“. Man sieht es, alles glänzt ✨', // M3eXZ3FXdUs 13:30

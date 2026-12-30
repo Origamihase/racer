@@ -110,6 +110,7 @@ import { langeAnna } from './ortsbild-helgoland.js';
 import { rathausSchweinfurt } from './ortsbild-schweinfurt.js';
 import { haupttorMdina } from './ortsbild-mdina.js';
 import { palastNarbonne } from './ortsbild-narbonne.js';
+import { rathausCoburg } from './ortsbild-coburg.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
@@ -253,7 +254,7 @@ export function ortsbilder() {
   platz('Celrà', 'Backsteinfabrik am Ter', werk(18, 9, ziegel), schlot(23), linde(15));
   platz('Chemnitz', 'Roter Turm am Wall', roterTurm);
   platz('Clausthal-Zellerfeld', 'Blaue Marktkirche aus Holz', zwiebel(7, 25, hellblau, grau), kirche(22, 12, hellblau, grau));
-  platz('Coburg', 'Stadthaus am Markt', palais(22, 14, sand), zwiebel(5, 22, sand));
+  platz('Coburg', 'Rathaus am Markt', rathausCoburg);
   platz('Cochem', 'Giebelhäuser am Markt', marktCochem);
   platz('Comunità montana della Valtellina di Sondrio', 'Steinturm und Lauben im Veltlin', uhr(8, 24, stein), lauben(17, 12, lachs, grau));
   platz('Corte Belluno', 'Weißer Glockenturm von Cortina', alm(13, 11, gelb), spitz(7, 34, weiss, kupfer), tanne(16));
