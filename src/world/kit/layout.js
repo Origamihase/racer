@@ -1476,9 +1476,11 @@ export function* planOrt(place, opts = {}) {
       // die Häuser, deren Umkreis näher als r an (x, z) heranreicht: Nur sie können etwas dort treffen
       const nah = (x, z, r) => fps.filter((f) => Math.hypot(f.cx - x, f.cz - z) < Math.hypot(f.hw, f.hd) + r + 0.1);
       const weg = new Set();
+      // (auch einer, der in einem Straßenbaum steht: In Bacharach und an der Nürburg waren es zwei Stämme auf einem halben Meter)
+      const staemme = items.filter((it) => !it.tiefe && infoRest(it.name).kind === 'tree');
       for (const it of baeume) {
         const r = krone.get(it);
-        if (nah(it.x, it.z, r).some((f) => abstandGrundriss(f, it.x, it.z) < r)) weg.add(it);
+        if (nah(it.x, it.z, r).some((f) => abstandGrundriss(f, it.x, it.z) < r) || staemme.some((q) => Math.hypot(q.x - it.x, q.z - it.z) < r)) weg.add(it);
         yield;
       }
       // Ein Baum vor einem Turm, den vom Wagen aus auch kein Haus der Zeile verdeckt, entfällt (Büsum: Hinter dem letzten

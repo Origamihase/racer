@@ -139,7 +139,7 @@ for (const name of ['zeileSattel3', 'zeileSattel4']) for (const fern of [false, 
     if (h !== null && h > 5) hoch = Math.max(hoch, y - h);
   }
   ok(hoch > -9 && hoch < 0, `${name}${fern ? ' fern' : ''}: das Gesims stößt ${(hoch * 100).toFixed(0)} cm durch das Dach`);
-  // Rückseite in der Höhe der Fenster im ersten Stock: abwechselnd Wand und Glas, kein Glas breiter als 2,2 m
+  // Rückseite in der Höhe der Fenster im ersten Stock: abwechselnd Wand und Glas, kein Glas breiter als 2,2 m (fern, ab 260 m, zwei statt drei Fenster je Feld: 2,7 m)
   const [x0, x1] = [Math.min(...t.map((d) => spanne(d, 0)[0])) + 2, Math.max(...t.map((d) => spanne(d, 0)[1])) - 2];
   const wand = t.filter((d) => d.n[2] < -0.9);
   const y = [4.2, 4.6, 5].find((h) => wand.some((d) => d.e === 'gloss' && schnitt(d, 2, 0.13, h) !== null)) ?? 4.6;
@@ -153,12 +153,13 @@ for (const name of ['zeileSattel3', 'zeileSattel4']) for (const fern of [false, 
     glas = vorn?.e === 'gloss' ? glas + 0.1 : 0;
     breit = Math.max(breit, glas);
   }
-  ok(breit > 0.4 && breit < 2.2, `${name}${fern ? ' fern' : ''}: hinten ${breit.toFixed(1)} m Glas am Stück`);
+  ok(breit > 0.4 && breit < (fern ? 2.7 : 2.2), `${name}${fern ? ' fern' : ''}: hinten ${breit.toFixed(1)} m Glas am Stück`);
 }
 {
   const t = dreiecke(geo('zeileSattel4'));
-  const stab = (s) => t.filter((d) => d.e === 'gloss' && d.n[2] * s > 0.9 && spanne(d, 2)[0] > 1.1 && spanne(d, 0)[1] - spanne(d, 0)[0] < 0.06).length;
-  ok(stab(1) > 0 && stab(-1) === stab(1), `zeileSattel4: ${stab(1)} Dreiecke der Balkonstäbe von vorn, ${stab(-1)} von hinten`);
+  // (die Stäbe an den Seiten sieht man von innen wie von außen, die vorn nur von der Straße)
+  const stab = (a, s) => t.filter((d) => d.e === 'gloss' && d.n[a] * s > 0.9 && spanne(d, 2)[0] > (a ? 1.1 : 0.05) && spanne(d, 2)[1] < 1.2 && spanne(d, a ? 0 : 2)[1] - spanne(d, a ? 0 : 2)[0] < 0.06).length;
+  ok(stab(2, 1) > 0 && stab(0, 1) > 0 && stab(0, -1) === stab(0, 1), `zeileSattel4: ${stab(2, 1)} Dreiecke der Balkonstäbe vorn, an den Seiten ${stab(0, 1)} nach rechts und ${stab(0, -1)} nach links`);
   ok(t.some((d) => d.e === 'fixed' && Math.abs(d.n[0]) > 0.9 && spanne(d, 2)[1] - spanne(d, 2)[0] > 1 && spanne(d, 1)[1] - spanne(d, 1)[0] < 0.1 && spanne(d, 2)[0] > -0.05), 'zeileSattel4: kein Handlauf an der Seite der Balkone');
 }
 
