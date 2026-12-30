@@ -118,6 +118,7 @@ import { juergenHeide } from './ortsbild-heide.js';
 import { lutherturmLudwigshafen } from './ortsbild-ludwigshafen.js';
 import { rathausgasseBludenz } from './ortsbild-bludenz.js';
 import { friedrichsburg } from './ortsbild-vohenstrauss.js';
+import { marktErkelenz } from './ortsbild-erkelenz.js';
 import { schlossErlangen } from './ortsbild-erlangen.js';
 import { haupttorMdina } from './ortsbild-mdina.js';
 import { palastNarbonne } from './ortsbild-narbonne.js';
@@ -302,7 +303,7 @@ export function ortsbilder() {
   platz('Eltville am Rhein', 'Burgturm und Rosengarten', kirsch(9), uhr(10, 29, stein), fach(11, 10, rosa));
   platz('Enschede', 'Textilfabrik in Twente', schlot(28), klinker(werk(18, 13, rot)), giebel(8, 11));
   platz('Erfurt', 'Domstufen und Severikirche', domstufen);
-  platz('Erkelenz', 'Alter Markt mit Backsteinrathaus', stufen(14, 11), klinker(spitz(7, 29, rot)), linde(12));
+  platz('Erkelenz', 'Altes Rathaus und Lambertusturm am Markt', marktErkelenz);
   platz('Erlangen', 'Markgräfliches Schloss Erlangen vom Schlossgarten', schlossErlangen);
   platz('Erlensee', 'Wasserburg Rückingen mit Hoftor', wasserburg, bruchstein(boegen(1, 6, 6, stein)), giebel(8, 7, stein, schiefer));
   platz('Eschborn', 'Der 25 m hohe Stuhl vor den Bürotürmen', fach(9, 10), buero(11, 41), riesenstuhl);

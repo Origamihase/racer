@@ -249,7 +249,7 @@ export const LANDMARK_DIMS = {
   "platz-Eltville am Rhein": {"w":28,"d":11,"h":29},
   "platz-Enschede": {"w":31,"d":11,"h":28},
   "platz-Erfurt": {"w":33,"d":17,"h":33.4},
-  "platz-Erkelenz": {"w":28,"d":11,"h":29},
+  "platz-Erkelenz": {"w":40,"d":18.6,"h":46.4},
   "platz-Erlangen": {"w":46.8,"d":13.8,"h":19.4},
   "platz-Erlensee": {"w":30,"d":13,"h":16},
   "platz-Eschborn": {"w":35,"d":14,"h":41.9},
