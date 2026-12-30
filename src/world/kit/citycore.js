@@ -2058,14 +2058,17 @@ class Part {
   /**
    * Wasserstrahl: Röhre entlang der Wurfparabel ab p0 mit der Anfangsgeschwindigkeit v0 (m/s), bis sie auf die Höhe
    * yEnd gefallen ist (o.apex: nur bis zum Scheitel). r = Radius am Anfang, o.r1 am Ende. Gibt Auftreffpunkt und
-   * Flugdauer zurück: [x, y, z, T].
+   * Flugdauer zurück: [x, y, z, T]. bau.kraft: So viel kräftiger läuft der ganze Brunnen (brunnen-ankunft.js), am Rohr
+   * höchstens um ein Viertel, sonst wäre der Strahl dicker als das Rohr.
    */
   jet(p0, v0, yEnd, r, col, o = {}) {
     const g = 9.81;
+    const kraft = this.bau.kraft ?? 1;
     const T = o.apex ? v0[1] / g : (v0[1] + Math.sqrt(Math.max(0, v0[1] * v0[1] + 2 * g * (p0[1] - yEnd)))) / g;
     const n = o.n ?? 8;
     const seg = o.seg ?? 5;
-    const r1 = o.r1 ?? r * 1.5;
+    const r1 = (o.r1 ?? r * 1.5) * kraft;
+    r *= Math.min(kraft, 1.25);
     const hs = Math.hypot(v0[0], v0[2]);
     // feste Querachse (waagrecht, quer zur Flugebene)
     const sxv = hs > 1e-4 ? -v0[2] / hs : 1;
