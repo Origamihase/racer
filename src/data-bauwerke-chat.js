@@ -128,6 +128,10 @@ export const BAUWERK_CHAT = {
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
   ],
+  Regensburg: [
+    'Auf den Zinnen ist Platz für viele Tauben. 2019 traf Adam hier eine echte Taubenschützerin 🕊️❤️', // Y5QNyLM1Gxg 0:23, Regensburg 04.04.2019
+    'Regensburg 2019: Der Kellner sah den Stream und brachte, was der Chat wollte. Dort auch? 🍹', // Y5QNyLM1Gxg 3:29
+  ],
   Koblenz: [
     'Sechs Bögen, kaum Interviews: „Meine Quote bei Interviews ist hier nicht so gut heute“ 🎤😅', // SrPchdojOIc 8:24, Koblenz 31.05.2018
     'Der Rathaushof? Mit Adam gesagt: „nicht so eskalationshaft, aber es ist echt hübsch“ 🏛️😂', // SrPchdojOIc 11:54, dort über einen Park

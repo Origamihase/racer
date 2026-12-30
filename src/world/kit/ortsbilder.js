@@ -44,6 +44,7 @@ import { hirschenhausBerchtesgaden } from './ortsbild-berchtesgaden.js';
 import { marktSaarbruecken } from './ortsbild-saarbruecken.js';
 import { altstadtmarktWarschau } from './ortsbild-warschau.js';
 import { rathaushofKoblenz } from './ortsbild-koblenz.js';
+import { haidplatzRegensburg } from './ortsbild-regensburg.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -379,7 +380,8 @@ export function ortsbilder() {
   platz('Rastatt', 'Rote Barockresidenz', palais(14, 13, ziegel), kuppel(10, 19, lachs), palais(14, 13, ziegel));
   platz('Rattenberg', 'Bunte Fassaden am Inn', haus('flach', 10, 12, lachs, ton), lauben(10, 13, mint), haus('flach', 9, 10, gelb, rot));
   platz('Ravensburg', 'Mehlsack und Stadttor', zinnen(8, 32, weiss), land(11, 10, gelb), tor(8, 19, weiss, ton));
-  platz('Regensburg', 'Steinerne Brücke und Brückturm', quader(boegen(5, 28, 7, stein)), tor(8, 23, sand, ton));
+  platz('Regensburg', 'Goldenes Kreuz am Haidplatz', haidplatzRegensburg);
+  dahinter('Regensburg', 'Steinerne Brücke und Brückturm', quader(boegen(5, 28, 7, stein)), tor(8, 23, sand, ton));
   platz('Rendsburg', 'Eisenbahnhochbrücke mit Schwebefähre', fachwerkbruecke(true));
   platz('Reutte (Österreich)', 'Hängebrücke bei Ehrenberg', tanne(17), steg('seil', 29, 13, grau), tanne(11));
   platz('Rex', 'Kapelle unter der großen Linde', linde(16), giebel(6, 6, weiss, rot), baum('obst', 9));
