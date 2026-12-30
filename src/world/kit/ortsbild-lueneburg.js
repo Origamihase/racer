@@ -34,7 +34,7 @@ const PFEILER = [-8.95, -4.72, 0, 4.72, 8.95];
 const ACHSEN = [-6.83, -2.36, 2.36, 6.83];
 
 /** Fläche mit flachem Bogen: h bis zum Scheitel, stich die Höhe des Bogens. */
-function flachbogen(x, w, y, h, stich, n) {
+export function flachbogen(x, w, y, h, stich, n) {
   const r = (w * w) / 4 / (2 * stich) + stich / 2;
   const a = Math.asin(w / 2 / r);
   const oben = Array.from({ length: n + 1 }, (_, i) => { const t = a - (2 * a * i) / n; return [x + r * Math.sin(t), y + h - r + r * Math.cos(t)]; });

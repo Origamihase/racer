@@ -36,6 +36,7 @@ import { operMontpellier } from './ortsbild-montpellier.js';
 import { placeMassena } from './ortsbild-nizza.js';
 import { steipeTrier } from './ortsbild-trier.js';
 import { rathausGraz } from './ortsbild-graz.js';
+import { schlossBayreuth } from './ortsbild-bayreuth.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -118,7 +119,8 @@ export function ortsbilder() {
   platz('Basel', 'Elisabethenkirche über der Kunsthalle am Theaterplatz', elisabethenkircheBasel);
   platz('Baunatal', 'Werkshallen und Schornsteine', schlot(23, grau), schlot(23, grau), werk(21, 10, stahl));
   platz('Bay Lake', 'Einschienenbahn zwischen Palmen', palme(16), steg('bahn', 25, 13, weiss));
-  platz('Bayreuth', 'Festspielhaus auf dem Grünen Hügel', giebel(10, 12, ziegel, schiefer), palais(19, 16, ziegel), linde(15));
+  platz('Bayreuth', 'Neues Schloss', schlossBayreuth);
+  dahinter('Bayreuth', 'Festspielhaus auf dem Grünen Hügel', giebel(10, 12, ziegel, schiefer), palais(19, 16, ziegel), linde(15));
   platz('Bensheim', 'Fachwerk am Markt unter dem Kirchberg', fach(10, 13, sand, ton), fach(8, 9, weiss, rot), spitz(6, 25, ziegel));
   platz('Berchtesgaden', 'Doppeltürme der Stiftskirche', spitz(6, 29, weiss), lauben(17, 11, weiss), spitz(6, 29, weiss));
   platz('Berlin', 'Rotes Rathaus hinter dem Neptunbrunnen', rathausBerlin);

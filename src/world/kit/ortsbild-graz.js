@@ -84,9 +84,8 @@ function muschelnische(b, x, y, w, h) {
   for (const a of [-0.9, -0.3, 0.3, 0.9]) F.extrude(outward([[x, m], [x + Math.sin(a - 0.13) * w * 0.46, m + Math.cos(a - 0.13) * w * 0.46], [x + Math.sin(a + 0.13) * w * 0.46, m + Math.cos(a + 0.13) * w * 0.46]]), 0.065, 0.08, hell, FLACH);
 }
 /** Brüstung aus Stein von x0 bis x1 in der Ebene z: Sockel, durchbrochene Felder, Handlauf. */
-function bruestung(b, x0, x1, y, z, h = 1.05) {
+export function bruestung(b, x0, x1, y, z, h = 1.05, hell = FARBE.hell) {
   const { F, lod } = b;
-  const { hell } = FARBE;
   const [m, l] = [(x0 + x1) / 2, x1 - x0];
   if (lod) { F.box(m, y, z, l, h, 0.24, hell, { skip: 'b' }); return; }
   F.box(m, y, z, l, 0.16, 0.26, hell, { skip: 'b' });

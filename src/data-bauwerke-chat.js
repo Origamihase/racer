@@ -26,6 +26,10 @@ export const BAUWERK_CHAT = {
     'Den echten EM-Pokal sah Adam 2025 auch in einer Kirche, in der Barfüsserkirche ums Eck 🏆⛪', // lbItN-BYlKE 30:53 bis 32:05
     'In der Kirche hier gibt\'s eine Bar! 2025 hieß es in Basel: „Ich bezahle euch ein Bier“ 🍺⛪', // lbItN-BYlKE 29:58
   ],
+  Bayreuth: [
+    'Sind die Statuen da oben echt? Adam 2023: „Das ist doch ein Mensch, wie der sich bewegt“ 🗿', // Rk8wBt3yK2A 11:42 bis 11:47, die Statuen: plan/ORTE.md
+    'Schöne Grüße aus Coburg ans Schloss! 2017 hieß es dort: „Wir kommen schon miteinander aus“ 🏰😄', // 9W-j7EIyuj4 3:21:18 bis 3:21:29
+  ],
   Berlin: [
     'Am Alex hieß es 2017 dauernd: „Wie spät ist es?“ Da oben hängen doch vier Uhren! 🕰️😂', // LGfQ7_gUVdw 4:21 bis 4:37
     'Rathausrot! 2017 ums Eck die Idee: „Haare live im Stream färben und dann noch für Spenden“ 💇😂', // LGfQ7_gUVdw 6:14 bis 6:27
