@@ -129,6 +129,8 @@ const ZU_VIEL = [
   { topf: 'bidDuel', re: /^bieterduell (um cents|im cent)/i },
   { topf: 'bidDuelEnd', re: /^einer gegen alle/i },
   { topf: 'zehnerChaos', re: /^keine inseln/i },
+  // … und das Chaos beginnt mit dem ersten Gebot der Runde (R81-A21)
+  { topf: 'zehnerChaos', re: /überboten|schon wieder/i, nur: 'umgestellt' },
   // eine volle Minute ohne Kratzer: Davor kann es gekracht haben (R67-A7)
   { topf: 'clean', re: HEIL, nur: 'unfallfrei' },
   // ein Gebot: Das erste einer Runde löst kein Ziel ab (R67-A9)

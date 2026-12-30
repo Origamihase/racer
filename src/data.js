@@ -759,7 +759,7 @@ export const CHAT = {
     'Na also, wir haben ein Ziel'],
   // geboten wird in Zehnern, bis in die Hunderte: Chaos am Anfang der Runde, großes Gebot
   zehnerChaos: ['Zehner drauf! 🤑', '+10 €!', 'Zehner-Krieg 😂', 'Das Navi dreht durch', 'Wohin denn jetzt?!',
-    'Überboten in 2 Sekunden lol', 'Bieter-Chaos! 🍿', 'Route wird neu berechnet. Schon wieder.',
+    '[umgestellt] Überboten in 2 Sekunden lol', 'Bieter-Chaos! 🍿', '[umgestellt] Route wird neu berechnet. Schon wieder.',
     'Das ist doch der Sound! 🔔', 'Früher hat 1 Cent zum Überbieten gereicht 😂',
     'Erst Richtung Dänemark, dann Sizilien. Kennen wir von Ostern 😂', 'Mafia-Auktion! 🔨',
     'Liberec, Burg Hauneck, Hamburg … das Navi hat schon alles gesehen 🗺️'],

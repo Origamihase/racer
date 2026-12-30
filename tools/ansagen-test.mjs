@@ -1120,6 +1120,19 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(/\b20\d\d\b|\bFrüher\b|\bAb \d+ Zuschauern\b/.test(eigen(line)), `„${line}“ nennt eine Zuschauerzahl, die nicht stimmt`);
   }
   ok(glotz >= 5, `Nur ${glotz} Zeilen zur Zuschauerzahl nennen eine Zahl – sucht der Prüfstand noch?`);
+  // … auch in einem Zitat. (Code-Audit 11 R81-A22, 30.12.2026, beim Mitlesen: „Ich habe kein Erfolgsgeheimnis, deswegen sind
+  // wir immer noch nur 300“ schrieb der Chat neben einem Glotzometer von 960, und „zwischen 200 und 300 Zuschauern“ bei
+  // über 2.000. Ohne Jahr stehen hier nur die, in denen er etwas anderes zählt oder die immer stimmen)
+  const ANDERS_GEZAEHLT = [/^\[glotz\] Adam-Brauch: /, /^\[ort\] Adam fragt ja vorher immer /, /^\[laden\] Snack\? /, /10, 12 Leute klatschen/, /zwei Leute klatschen/,
+    /^Popcorn-Zeit! .*über 200 Leuten gleichzeitig zu essen/];
+  const GEZAEHLT = /„[^“]*(\b\d[\d.]*|\bzwei|\bhunderte) (Zuschauern?|Leuten?|Party ?[Pp]eople)\b[^“]*“|„[^“]*\b(nur|wieder) \d[\d.]*“/;
+  let gezaehlt = 0;
+  for (const line of zeilenAlle.filter((l) => GEZAEHLT.test(l))) {
+    gezaehlt++;
+    ok(/\b20\d\d\b|\b[Ff]rüher\b|\bhieß es\b/.test(eigen(line)) || tags(line).some((k) => /^ueber\d/.test(k)) || ANDERS_GEZAEHLT.some((re) => re.test(line)),
+      `„${line}“ zitiert eine Zuschauerzahl von damals ohne ihr Jahr, das Glotzometer zeigt eine andere`);
+  }
+  ok(gezaehlt >= 15, `Nur ${gezaehlt} Zitate mit einer Zuschauerzahl – sucht der Prüfstand noch?`);
   // … und misst eine Zeile heute an einer Zahl von damals, trägt sie das Stichwort mit genau dieser Zahl. (R74-A1: „Ostern
   // 2024 haben über 7000 zugeguckt. Da geht noch was“ konnte auch bei 30.000 Zuschauern kommen, „sind es wieder nur 3.000“
   // kam bei 2.486)
