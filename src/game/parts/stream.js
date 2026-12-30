@@ -406,7 +406,7 @@ export class StreamPart {
         // (sie fährt nur auf der Autobahn vor, auf der er fährt, nicht in der Baustelle und nie zu zweit)
         const seit = this.t;
         this.sobald('🚓 Ehrenrunde der Polizei Gifhorn: Sie kommt auf der nächsten freien Autobahn', () => {
-          if (this.offAutobahn || this.bau.active || !this.callPolice('DANKE, CHAT!')) return false;
+          if (this.offAutobahn || this.bau.active || !this.callPolice('DANKE, CHAT!', { ehrenrunde: true })) return false;
           if (this.t - seit > 10) this.ui.toast('🚓 Jetzt kommt sie: die Ehrenrunde der Polizei Gifhorn', 'good', 'sammel', null, FRIST.jetzt);
           return true;
         });

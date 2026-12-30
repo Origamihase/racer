@@ -129,8 +129,14 @@ function makeTownFountain(b, lod, pass) {
 // der Folge sieht man über den Garten auf den Brunnen.
 export const GARDEN = { min: 1.1, bench: 1.7 };
 
-/** Garten im Ring von ri (Pflaster des Brunnens) bis ro (Insel), cam: Nahaufnahme des Brunnens (bleibt frei). */
-function islandGarden(b, ri, ro, cam, seed) {
+/** Unter dieser Höhe (m) verdeckt schon ein Beet einen Brunnen: Vorn bleibt dann Rasen (30.12.2026, Durchsicht aller Orte). */
+const NIEDRIG = 2;
+/** Von dort kommt der Wagen: Winkel um den Brunnen, von weitem bis zum Halt (heading in xxl/plan.js: vorn ist +z). */
+const ANFAHRT = [-0.62, 0.3];
+
+/** Garten im Ring von ri (Pflaster des Brunnens) bis ro (Insel), cam: Nahaufnahme des Brunnens (bleibt frei), offen: Der
+ * Blick aus dem Wagen auf einen niedrigen Brunnen bleibt frei. */
+function islandGarden(b, ri, ro, cam, seed, offen = false) {
   const { F } = b;
   const rnd = rng(seed);
   const a = ri + 0.06;
@@ -149,7 +155,12 @@ function islandGarden(b, ri, ro, cam, seed) {
   const low = ri + STILL_LOW.d;
   const spots = [[Math.sin(STILL_LOW.a) * low, Math.cos(STILL_LOW.a) * low]];
   if (cam) spots.push([cam.pos[0], cam.pos[2]]);
-  const free = (x, z, r) => spots.every(([sx, sz]) => Math.hypot(x - sx, z - sz) > r + 0.45);
+  const davor = (x, z, r) => {
+    const w = Math.atan2(x, z);
+    const breit = r / Math.hypot(x, z);
+    return offen && w + breit > ANFAHRT[0] && w - breit < ANFAHRT[1];
+  };
+  const free = (x, z, r) => !davor(x, z, r) && spots.every(([sx, sz]) => Math.hypot(x - sx, z - sz) > r + 0.45);
   const seats = c - a >= GARDEN.bench;
   const besetzt = []; // Beete, Buchs, Bänke und Tauben: [x, z, Radius], dort wächst kein Gras
   for (let i = 0; i < n; i++) {
@@ -190,18 +201,28 @@ function islandGarden(b, ri, ro, cam, seed) {
  */
 export function createFountainKit(F) {
   const kit = makeKit(F, defs);
+  /** So hoch ist der Brunnen g ohne sein Wasser. */
+  const hoehe = (g) => {
+    let h = 0;
+    for (const k of ['tint', 'fixed', 'gloss', 'roof']) {
+      const P = g[k]?.attributes?.position.array ?? [];
+      for (let i = 1; i < P.length; i += 3) h = Math.max(h, P[i]);
+    }
+    return h;
+  };
   /** Baustein des Gartens um den Brunnen g (kit.geo) der Art kind auf der Insel vom Radius r; null: keiner. */
   const garten = (kind, r, g) => {
     // (make bleibt für immer in defs: Es darf nur die Maße festhalten, nicht g, sonst bleibt der ganze Brunnen im Speicher)
     const { r: ri, cam, special } = g.info;
     if (!(r - ri >= GARDEN.min) || special) return null;
     // der Garten hängt nur an der Art und den Radien (ein Ortsbrunnen teilt ihn mit seiner Art)
-    const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind;
+    const offen = hoehe(g) < NIEDRIG;
+    const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind + (offen ? '|offen' : '');
     defs[def] ??= {
       kind: 'garten',
       zu: true, // die Kameras der Folge stehen mitten darin
       make(b) {
-        islandGarden(b, ri, r, cam, Math.round(r * 100) + ri * 10);
+        islandGarden(b, ri, r, cam, Math.round(r * 100) + ri * 10, offen);
         return { name: 'garden', kind: 'fountain' };
       },
     };

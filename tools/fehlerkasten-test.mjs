@@ -228,6 +228,11 @@ ok(safe && !safe.still, 'src/main.js safeScreen: Ein Fehler des Mittelbildschirm
     meldungen.length = 0;
     for (const message of ['ResizeObserver loop completed with undelivered notifications.', 'ResizeObserver loop limit exceeded']) handler.error({ message });
     ok(!meldungen.length, 'Eine verschobene Größenmeldung erreicht den Fehlerkasten');
+    // Ohne WebGL steht auf dem Schirm schon, was zu tun ist (main.js). (30.12.2026: Daneben lag noch „Skript: Error
+    // creating WebGL context“)
+    handler.error({ message: 'Uncaught Error', error: Object.assign(new Error('Error creating WebGL context.'), { gemeldet: true }) });
+    ok(!meldungen.length, 'Ohne WebGL: Zur Tafel kommt noch der Fehlerkasten');
+    ok(/WebGL konnte nicht gestartet werden[^\n]*\n[^\n]*\n\s*if \(e instanceof Error\) e\.gemeldet = true;\n\s*throw e;/.test(readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')), 'main.js: Der Fehler ohne WebGL ist nicht als gemeldet markiert');
     handler.error({ message: 'ResizeObserver loop limit exceeded', error: new Error('Defekt') });
     handler.error({ message: 'Fehler vor ResizeObserver loop' });
     handler.unhandledrejection({ reason: 'Script error.' });

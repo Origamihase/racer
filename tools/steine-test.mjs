@@ -434,6 +434,17 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     }
     pruefe('frauenkirche', 'Hauben', p => p.every(([, y]) => y > 65 && y < 80), 420, KUPPEL);
     pruefe('fuldaerDom', 'Vierung', p => p.every(([x, y]) => Math.abs(x) < 9.1 && y > 34 && y < 45), 140, KUPPEL);
+    // Zwei Dächer, denen die Kennung fehlte (Codex, 30.12.2026): die mit Kupfer gedeckte Kante am Münster und die sehr steilen
+    // Schieferspitzen von St. Severi. bergschnee sieht beide nicht, das eine ist zu klein, das andere nicht grün.
+    pruefe('hinten-Verwaltungsgemeinschaft Bad Mergentheim', 'Kupferkante', p => p.every(([x, y]) => x < -17 && y > 16), 7);
+    pruefe('platz-Erfurt', 'Spitzen der Severikirche', p => p.every(([, y]) => y > 20.9) && p.some(([, y]) => y > 30), 135, DACH);
+    // Die echten Bauwerke hinter ihrem Brunnen hatten lange glatte Dächer neben den Ziegeln der Nachbarhäuser (30.12.2026):
+    // Rot, Braun und dunkles Grau tragen jetzt Steine (gedeckt, citycore.js), Kupfer, Blei und Zink bleiben glatt.
+    for (const [ort, m2] of [['Ravensburg', 520], ['Hameln', 900], ['Cochem', 850], ['Lüneburg', 500], ['Eisenach', 700], ['Worms', 550], ['Speyer', 0], ['Helsinki', 0], ['Rotterdam', 0], ['Monaco', 100]]) {
+      const summe = art => [...dreiecke(kit.geo('platz-' + ort, fern).fixed)].reduce((a, d) => a + (d.art === art && schraeg(d) ? d.fl : 0), 0);
+      const [ziegel, glatt] = [summe(DACH), summe(STOFFDACH)];
+      ok(m2 ? ziegel > m2 : ziegel === 0 && glatt > 300, `platz-${ort}${fern ? ' fern' : ' nah'}: ${ziegel.toFixed(0)} m² Dach mit Ziegeln oder Schiefer, ${glatt.toFixed(0)} m² glatt`);
+    }
     pruefe('wasserturmMannheim', 'Kuppeldach', p => p.every(([, y]) => y > 38.7 && y < 47), 300, KUPPEL);
   }
   let [mit, bunt, anders] = [0, [], []];

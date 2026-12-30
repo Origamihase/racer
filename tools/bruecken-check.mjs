@@ -100,26 +100,33 @@ export function waterOnPieces(pieces) {
   return { rivers, lakes };
 }
 
-/** Die Brücken der Welt auf dem Abschnitt sec: [{s (Mitte der Brücke über diesem Wasser, Meter der Fahrt), s0, s1 (Wasser der Welt), x, y, ri, cls, name}]. */
+/**
+ * Liegen mehrere Gewässer der Karte unter einer Brücke der Welt, überquert das Auto der Karte sie nicht alle über deren
+ * Mitte, aber höchstens so viele Meter vor oder hinter ihrem Wasser (gut zwei Sekunden auf der Autobahn).
+ */
+export const NEBEN = 85;
+/**
+ * Die Brücken der Welt auf dem Abschnitt sec: [{s (Mitte der Brücke, Meter der Fahrt), weit (so viele Meter davon darf
+ * das Auto der Karte dieses Wasser überqueren: 0, unter einer Brücke über mehrere Gewässer ihre halbe Breite und NEBEN),
+ * s0, s1 (Wasser der Welt), x, y, ri, cls, name}].
+ */
 export function bridgesOf(sec) {
   const base = sec.orig || sec;
   const out = [];
   for (const b of sectionWater(base)) {
-    const m = b.map.length;
-    b.map.forEach((q, j) => {
-      const s = base.s0 + b.s + (m > 1 ? (j / (m - 1) - 0.5) * b.half : 0);
-      out.push({ s, s0: base.s0 + b.s - b.half, s1: base.s0 + b.s + b.half, x: q.x, y: q.y, ri: q.ri, cls: q.cls, name: q.name });
-    });
+    const s = base.s0 + b.s;
+    const weit = b.map.length > 1 ? b.half + NEBEN : 0;
+    for (const q of b.map) out.push({ s, weit, s0: s - b.half, s1: s + b.half, x: q.x, y: q.y, ri: q.ri, cls: q.cls, name: q.name });
   }
   const rv = base.kind === 'stadt' ? riverOfSec(base, places) : null;
   const tr = rv ? townRiverOnMap(base.place) : null;
-  if (tr) out.push({ s: base.s0 + rv.u, s0: base.s0 + rv.u - rv.half / rv.cos, s1: base.s0 + rv.u + rv.half / rv.cos, x: tr.x, y: tr.y, ri: tr.w.ri, cls: tr.w.cls, name: tr.name, town: true });
+  if (tr) out.push({ s: base.s0 + rv.u, weit: 0, s0: base.s0 + rv.u - rv.half / rv.cos, s1: base.s0 + rv.u + rv.half / rv.cos, x: tr.x, y: tr.y, ri: tr.w.ri, cls: tr.w.cls, name: tr.name, town: true });
   return out;
 }
 
 /**
  * Probe eines Abschnitts: Liste der Widersprüche zwischen Karte und Welt (leer: alles stimmt). tol: so viele Meter darf
- * die Stelle der Karte von der Mitte der Brücke abweichen.
+ * die Stelle der Karte von der Mitte der Brücke abweichen (dazu weit, bridgesOf).
  */
 export function checkSection(sec, pieces, tol = 0.5) {
   const bad = [];
@@ -129,15 +136,15 @@ export function checkSection(sec, pieces, tol = 0.5) {
   const s0 = Math.min(...pieces.map((p) => p.s0));
   const s1 = Math.max(...pieces.map((p) => p.s1));
   for (const r of rivers) {
-    const m = exp.find((e) => e.ri === r.ri && Math.abs(e.s - r.s) <= tol);
+    const m = exp.find((e) => e.ri === r.ri && Math.abs(e.s - r.s) <= tol + e.weit);
     if (!m) bad.push(`${sec.kind} ${sec.id}: Weg der Karte über ${r.name || 'Fluss'} bei s ${(r.s - sec.s0).toFixed(1)}/${sec.len}, in der Welt keine Brücke dort${tag()}`);
   }
   for (const l of lakes) {
-    if (!exp.some((e) => e.cls === 3 && e.s >= l.s0 - tol && e.s <= l.s1 + tol)) bad.push(`${sec.kind} ${sec.id}: Weg der Karte über ${l.name || 'See'} bei s ${(l.s0 - sec.s0).toFixed(1)} … ${(l.s1 - sec.s0).toFixed(1)}/${sec.len}, in der Welt keine Brücke dort${tag()}`);
+    if (!exp.some((e) => e.cls === 3 && e.s >= l.s0 - tol - e.weit && e.s <= l.s1 + tol + e.weit)) bad.push(`${sec.kind} ${sec.id}: Weg der Karte über ${l.name || 'See'} bei s ${(l.s0 - sec.s0).toFixed(1)} … ${(l.s1 - sec.s0).toFixed(1)}/${sec.len}, in der Welt keine Brücke dort${tag()}`);
   }
   for (const e of exp) {
     if (e.s < s0 - 1e-6 || e.s > s1 + 1e-6) continue; // nicht in diesen Stücken (Rest nach recut)
-    const found = e.cls === 3 ? lakes.some((l) => e.s >= l.s0 - tol && e.s <= l.s1 + tol) : rivers.some((r) => r.ri === e.ri && Math.abs(e.s - r.s) <= tol);
+    const found = e.cls === 3 ? lakes.some((l) => e.s >= l.s0 - tol - e.weit && e.s <= l.s1 + tol + e.weit) : rivers.some((r) => r.ri === e.ri && Math.abs(e.s - r.s) <= tol + e.weit);
     if (!found) bad.push(`${sec.kind} ${sec.id}: Brücke über ${e.name} bei s ${(e.s - sec.s0).toFixed(1)}/${sec.len}, der Weg der Karte führt dort nicht über das Wasser`);
   }
   return bad;

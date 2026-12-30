@@ -41,7 +41,7 @@ export const SPIEGEL = { on: false };
 // „Vorsicht mit Links“), nichts in „…“ (Zitate) und keine Seite, die überall gilt: Das Gaspedal ist auch in einem
 // Rechtslenker das rechte, und auf dem Boot am Rheinfall saßen alle links.
 const TAUSCH = { links: 'rechts', rechts: 'links', Links: 'Rechts', Rechts: 'Links', LINKS: 'RECHTS', RECHTS: 'LINKS', link: 'recht', recht: 'link', Link: 'Recht', Recht: 'Link' };
-const WORT = /„[^“]*“|⬅️|➡️|\b(Keine[- ]Rechte|Alle Links|Gas ist rechts|sitzen alle links)\b|\b(links|rechts|Links|Rechts|LINKS|RECHTS)(?=fahrgebot\b|\b)|\b(link|recht|Link|Recht)(e[nrms]?)\b/gu;
+const WORT = /„[^“]*“|⬅️|➡️|\b(Keine[- ]Rechte|Alle Links|Gas ist rechts|sitzen alle links|Box steht rechts)\b|\b(links|rechts|Links|Rechts|LINKS|RECHTS)(?=fahrgebot\b|\b)|\b(link|recht|Link|Recht)(e[nrms]?)\b/gu;
 // Rechte und Verweise mitten im Satz: großgeschrieben hinter einem kleingeschriebenen Wort, und dahinter steht weder ein
 // Hauptwort („die Linke Spur“, „Linke-Spur-Sammelaktion“) noch der Rest eines Worts („Linksfahrgebot“). (Der Blick
 // zurück geht über die Stelle im Text: Einen Rückblick im Muster kennt Safari vor 16.4 nicht.)

@@ -30,7 +30,7 @@ const { townPlan } = await import('../src/world/xxl/towns.js');
 
 const city = createCityKit(W);
 const HAUS = new Set(['village', 'shop', 'town', 'city', 'region']);
-const KLEIN = new Set(['bin', 'bench', 'postBox', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter', 'papphaufen']);
+const KLEIN = new Set(['bin', 'bench', 'postBox', 'postBoxLand', 'phoneBoxRed', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter', 'papphaufen']);
 const TEILE = ['tint', 'fixed', 'gloss', 'water', 'light', 'roof'];
 
 // je Haus die Dreiecke vor der Wand als Kästen [x0, x1, y0, z1] (Hausmaß: Ursprung Mitte der Vorderkante, vorn +z)

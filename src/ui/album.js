@@ -38,7 +38,8 @@ function button(parent, text, action, cls = '') {
 export const folgen = (n) => (n === 1 ? '1 Folge' : `${fmtNum(n)} Folgen`);
 
 /**
- * Die Seite in den Abschnitt s zeichnen. d = { save, pics (Map Folge → Bild), tab ('folgen' | 'fehlen' | 'kaugummi') }.
+ * Die Seite in den Abschnitt s zeichnen. d = { save, pics (Map Folge → Bild), tab ('folgen' | 'fehlen' | 'kaugummi'),
+ * odo (Meter des laufenden Streams in der Pause, sonst null) }.
  * Die Reiter sind Knöpfe (data-action 'albumtab'), Menus.action zeichnet die Seite mit dem anderen Reiter neu.
  */
 export function renderAlbum(s, d) {
@@ -65,7 +66,7 @@ export function renderAlbum(s, d) {
   // der 1. FC Brunnen-Fanclub (game/spezialfolgen.js), sobald es ihn gibt
   const fc = cleanFanclub(d.save.fanclub);
   if (fc.m > 0) chip(FANCLUB.icon, `${FANCLUB.name}: ${fc.m === 1 ? 'ein Mitglied' : fmtNum(fc.m) + ' Mitglieder'} · seit Folge ${fmtNum(fc.seit)}`, 'fanclub');
-  sucheBox(card, album, d.save);
+  sucheBox(card, album, d.save, d.odo);
   const tabs = el('div', 'seg album-tabs', card);
   for (const [k, label] of [['folgen', '📺 Folgen'], ['fehlen', '🔎 Fehlen noch'], ['kaugummi', '🍬 Kaugummi-Heft']]) {
     const b = button(tabs, label, 'albumtab', k === tab ? 'on' : 'off');
@@ -88,11 +89,13 @@ export const ZUSTAND_MARKE = { aus: '🔌 war aus', leer: '🕳️ war leer', ge
  * Brunnen gesehen, viele waren aus, viele waren an. Ein paar waren kaputt, andere hatten einen Zaun.“): wie weit die
  * Reise ging, wie die Brunnen waren und ob er den schönen Brunnen schon gefunden hat.
  */
-export function sucheLines(album, save) {
+export function sucheLines(album, save, odo = 0) {
   const S = suche(album);
   // (wie Titel und große Karte: abgerundet wie ein Kilometerzähler, unter 10 km mit Komma – gerundet stand hier
   // „123.457 km gereist“ neben „123.456 km gefahren“, Code-Audit 11 R48-T3)
-  const km = fmtOdo((save && save.stats && save.stats.reiseKm) || 0);
+  // (in der Pause samt den Kilometern des laufenden Streams, odo in Metern: Seine Folgen stehen schon im Album, und neben
+  // „267 km“ in der Pause stand hier „0,0 km gereist, einen Brunnen gesehen“. 30.12.2026)
+  const km = fmtOdo(((save && save.stats && save.stats.reiseKm) || 0) + (odo || 0) / 1000);
   const z = S.z;
   const teile = [[z.an, 'an'], [z.aus, 'aus'], [z.leer, 'leer'], [z.kaputt, 'kaputt'], [z.zaun, 'mit Zaun'], [z.gefroren, 'zugefroren']].filter(([v]) => v > 0).map(([v, t]) => `${fmtNum(v)} ${t}`);
   // wie viele Brunnen: verschiedene (albumCounts), nicht Folgen; die Zustände zählen je Folge – sind es mehr Folgen als
@@ -106,8 +109,8 @@ export function sucheLines(album, save) {
   return { weg, fund, gefunden: !!S.fin };
 }
 
-function sucheBox(card, album, save) {
-  const L = sucheLines(album, save);
+function sucheBox(card, album, save, odo) {
+  const L = sucheLines(album, save, odo);
   const box = el('section', 'album-suche' + (L.gefunden ? ' found' : ''), card);
   el('h3', '', box, '🔎 Herrn Schönnbruns Suche');
   el('p', '', box, L.weg);

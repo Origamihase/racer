@@ -204,7 +204,8 @@ await loadLandscape();
   for (const f of readdirSync(src)) if (/^data.*\.js$/.test(f)) sammle({ ...(await import(new URL(f, src))) });
   const ZITAT = /„[^“]*“/g;
   const HAUPTWORT = /[a-zäöüß]+,? (?:Links|Rechte|Linke)(?![-\wäöüß]| [A-ZÄÖÜ])/g;
-  const PEDAL = /\b(?:Gas|Bremse|Kupplung|Pedal)\b[^.!?]*\b(?:links|rechts)\b/;
+  // (und nichts im Wagen: Das Cockpit bleibt, wie es ist, die Bonding-Box steht auch in England rechts vom Bildschirm)
+  const PEDAL = /\b(?:Gas|Bremse|Kupplung|Pedal|Box)\b[^.!?]*\b(?:links|rechts)\b/;
   const verdreht = (t) => {
     const [vor, nach] = [t, seitenTausch(t)].map((x) => x.replace(ZITAT, ''));
     return (vor.match(HAUPTWORT) || []).join() !== (nach.match(HAUPTWORT) || []).join() || (PEDAL.test(vor) && vor !== nach);
@@ -697,6 +698,37 @@ await loadLandscape();
   ok(!kopfFalsch, `HUD-Zeile der nächsten Gabelung: ${kopfFalsch}`);
   ok(naechste.get('Ausfahrt') > 0 && naechste.get('Dreieck oder Verzweigung') > 0, `HUD-Zeile der nächsten Gabelung: nur ${[...naechste.keys()].join(', ')} gefahren`);
   console.log(`  HUD-Pfeil: ${takte} Takte mit Ausfahrt oder Einfädeln über den Ärmelkanal, ${wechsel} Seitenwechsel; nächste Gabelung: ${[...naechste].map(([a, n]) => `${n} × ${a}`).join(', ')}`);
+}
+
+// --- 7b. Die Jobs im Linksverkehr -------------------------------------------------------------------------------------
+// (30.12.2026: „20 Sekunden auf der freigeschalteten linken Spur“ stand in England die ganze Fahrt in der Jobliste,
+// während OMI, der Balken und der Chat von der rechten sprachen, ebenso auf dem Zettel am Handy, in Pause und Abspann)
+{
+  const { all } = await import('./lib/fakedom.mjs');
+  const { JOB_TEMPLATES: JOBS } = await import('../src/data.js');
+  const { UI } = await import('../src/ui/ui.js');
+  const mitSeite = JOBS.filter((j) => /linke|rechte/i.test(j.text));
+  ok(mitSeite.length > 0, 'Jobs: keiner nennt eine Seite');
+  const liste = mitSeite.map((j) => ({ ...j, done: false, failed: false, progress: 0 }));
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const setzt = main.slice(main.indexOf('function setSpiegel('), main.indexOf('function spiegelTick('));
+  ok(/ui\.jobs\(game\.jobs, game\.fiveStand\(\)\)/.test(setzt), 'main.js setSpiegel: Die Jobliste wird beim Wechsel der Fahrseite nicht neu geschrieben');
+  for (const on of [false, true, false]) {
+    SPIEGEL.on = on;
+    const ui = new UI(document.createElement('div'));
+    const toasts = [];
+    ui.toast = (t) => toasts.push(t);
+    ui.jobs(liste, null);
+    for (const j of liste) ui.jobDone(j.text);
+    const zeilen = all(ui.jobsEl).filter((n) => n.className === 'job-text').map((n) => n.textContent);
+    liste.forEach((j, i) => {
+      const soll = on ? seitenTausch(j.text) : j.text;
+      ok(zeilen[i] === soll, `Jobliste ${on ? 'im Linksverkehr' : 'im Rechtsverkehr'}: „${zeilen[i]}“ statt „${soll}“`);
+      ok(toasts[i] === `✅ Job erledigt: ${soll}`, `Job erledigt ${on ? 'im Linksverkehr' : 'im Rechtsverkehr'}: „${toasts[i]}“ statt „${soll}“`);
+    });
+  }
+  SPIEGEL.on = false;
+  ok(/el\('span', 'job-text', r, seiten\(j\.text\)\)/.test(readFileSync(new URL('../src/ui/menus.js', import.meta.url), 'utf8')), 'menus.js jobRow: Pause und Abspann nennen die Seite wie im Rechtsverkehr');
 }
 
 // --- 8. OMIs Stimme und ihr Untertitel im Linksverkehr -----------------------------------------------------------

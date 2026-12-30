@@ -58,7 +58,7 @@ function severi(b) {
       // Ein kurzer grüner Walm, dann der sehr schlanke dunkle Helm mit Kugel.
       b.dach(() => loft(F, [[chamfer(w + 0.39, w + 0.39), h], [chamfer(w * 0.61, w * 0.61), h + 1.21]], kupfer, { bottom: true }));
       const ring = ngon(8, w * 0.327, Math.PI / 8);
-      spire(F, ring, h + 1.19, spitze, schiefer);
+      b.dach(() => spire(F, ring, h + 1.19, spitze, schiefer));
       if (!lod) for (const [u, v] of ring) F.rod([u, h + 1.22, v], [0, spitze, 0], 0.039, kupfer, { seg: 4 });
       F.ball(0, spitze, 0, 0.2, DECKE.kupfer, { ws: 8, hs: 4 });
     });

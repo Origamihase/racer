@@ -456,11 +456,47 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
   const g = S.game;
   S.step(5);
   const n0 = S.log.chat.length;
+  // (30.12.2026: Der Chat antwortete auf den ersten Tastendruck statt auf den Sender, der dann lief, auch wenn er keinen
+  // Empfang hatte)
+  const zu = (ab) => [...new Set(S.log.chat.slice(ab).flatMap((c) => Object.keys(RADIO_LINES).filter((k) => RADIO_LINES[k].includes(c.text))))].join();
   g.onRadio('jamfm');
   g.onRadio('bayern1');
   S.step(5);
-  const lines = S.log.chat.slice(n0).map((c) => c.text);
-  ok(lines.some((t) => RADIO_LINES.jamfm.includes(t)) && !lines.some((t) => RADIO_LINES.bayern1.includes(t)), `Chat zum Radio: ${lines.join(' | ')}`);
+  ok(zu(n0) === 'bayern1', `Chat zum Radio: weitergeschaltet bis Bayern 1, er schreibt zu „${zu(n0)}“`);
+  const n00 = S.log.chat.length;
+  g.onRadio('jamfm');
+  S.step(5);
+  ok(zu(n00) === '', `Chat zum Radio: antwortet auf jedes schnelle Weiterschalten (${zu(n00)})`);
+  S.step(10);
+  g.onRadio('jamfm');
+  S.step(0.3);
+  g.onRadio(null);
+  const naus = S.log.chat.length;
+  S.step(5);
+  ok(zu(naus) === 'aus', `Chat zum Radio: an und gleich wieder aus, er schreibt zu „${zu(naus)}“`);
+  S.step(10);
+  // (Hinweis von Codex, 30.12.2026: Die Zeilen kommen bis zu 2 s nach der Prüfung des Senders. Wer genau dazwischen
+  // umschaltete, ausschaltete oder den Empfang verlor, las noch zweimal den alten Sender)
+  for (const [was, tun, soll] of [['weitergeschaltet', () => g.onRadio('bayern1'), 'bayern1'], ['ausgeschaltet', () => g.onRadio(null), 'aus'], ['ohne Empfang', () => (g.radioSpielt = () => false), '']]) {
+    g.radioSpielt = () => true;
+    g.onRadio('jamfm');
+    S.step(1.26);
+    const ab = S.log.chat.length;
+    tun();
+    S.step(6);
+    ok(zu(ab) === soll, `Chat zum Radio: 1,26 s nach JAM FM ${was}, er schreibt zu „${zu(ab)}“ statt „${soll}“`);
+    S.step(12);
+  }
+  let empfang = false;
+  g.radioSpielt = () => empfang;
+  const nk = S.log.chat.length;
+  g.onRadio('jamfm');
+  S.step(8);
+  ok(zu(nk) === '', 'Chat zum Radio: JAM FM ohne Empfang, der Chat freut sich über die Musik');
+  empfang = true;
+  S.step(3);
+  ok(zu(nk) === 'jamfm', `Chat zum Radio: JAM FM hat jetzt Empfang, er schreibt zu „${zu(nk)}“`);
+  delete g.radioSpielt;
   S.step(10);
   g.onRadio(null);
   S.step(5);
@@ -532,6 +568,7 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
   S.step(10);
   // (hier mit der echten Warteschlange der Sprachausgabe, speech.js)
   const sp = new Speech();
+  Object.defineProperty(sp, 'hoerbar', { value: true }); // (wie auf einem Gerät mit deutscher Stimme: Game.radioDuck, onRadio)
   g.speech = sp;
   // (in einem Augenblick, in dem das Studio sprechen darf – nicht während BrunnenTV, im Funkloch, beim Laden, am
   // Kaugummiautomaten: studio.js radio – und niemand spricht; beginnt eins davon mittendrin, noch einmal etwas später.
@@ -577,6 +614,39 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
     ok(lauf.danach === 1, `Bananensaft Boost beginnt nach seiner Ansage nicht: ${lauf.danach}`);
   }
 }
+// Hört man keine Stimme („Sprache“ aus, Regler auf null, kein deutsches Gerät: speech.hoerbar), wird für sie auch nichts
+// leiser, und ein Lied wartet nicht stumm auf seine Ansage. Die Folge BrunnenTV bleibt der leise Moment. (30.12.2026: 161
+// Absenkungen in 30 Minuten, ohne dass jemand sprach)
+{
+  const S = makeStream({ driver: DRIVERS.mittel, seed: 6, endless: true });
+  const g = S.game;
+  S.step(5);
+  const sp = new Speech();
+  let hoerbar = true;
+  Object.defineProperty(sp, 'hoerbar', { get: () => hoerbar });
+  g.speech = sp;
+  for (let i = 0; i < 600 && (g.tv || g.charging || g.automat || g.funkloch > 0 || sp.busy || sp.queue.length || g.radioDuck); i++) S.step(0.5);
+  sp.say('Ein Satz, den man hört oder nicht hört, je nachdem.', 'board', { priority: true });
+  g.voiceUntil = g.t + 5;
+  ok(sp.busy && g.radioDuck === true, 'Radio: wird für eine hörbare Stimme nicht leiser');
+  hoerbar = false;
+  ok(g.radioDuck === false, 'Radio: wird leiser, obwohl man keine Stimme hört');
+  g.tv = g.tv || {};
+  ok(g.radioDuck === true, 'Radio: in der Folge BrunnenTV nicht leiser');
+  g.tv = null;
+  sp.stopAll();
+  g.voiceUntil = g.t;
+  for (const [h, soll] of [[false, true], [true, false]]) {
+    hoerbar = h;
+    for (let i = 0; i < 600 && (g.tv || g.charging || g.automat || g.funkloch > 0 || sp.busy || sp.queue.length || sp.satzPause); i++) S.step(0.5);
+    let frei = false;
+    g.onRadio(null);
+    g.onRadio('bananensaft', () => (frei = true));
+    S.step(1);
+    ok(frei === soll, `Radio: Das Lied ${frei ? 'beginnt' : 'wartet'} nach 1 s, die Ansage ist ${h ? 'zu hören' : 'nicht zu hören'}`);
+    sp.stopAll();
+  }
+}
 // Ansagen und Umschalten im Stream, wie im Spiel: echtes Radio (Attrappe des Geräts), echte Sprachausgabe, Verdrahtung
 // wie main.js radioCycle und radio.onChange (die Zeilen prüft der Abschnitt „main.js“ unten). Jede Ansage gehört zu
 // genau einem Umschalten (radio.tuned, Game.onRadio). (Audit 10, 18.12.2026: S1 – während der Abschlussansage von
@@ -589,6 +659,7 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
     const g = S.game;
     S.step(5);
     const sp = new Speech();
+    Object.defineProperty(sp, 'hoerbar', { value: true }); // (wie auf einem Gerät mit deutscher Stimme: Game.radioDuck, onRadio)
     g.speech = sp;
     let el = null;
     const r = new Radio(() => (el = fakeAudio()));
@@ -680,6 +751,7 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
   // verspricht; sonst wartet, wer an onDrop hängt – ein Lied, ein Angebot am Rand, ein Untertitel –, vergeblich)
   {
     const sp = new Speech();
+    Object.defineProperty(sp, 'hoerbar', { value: true }); // (wie auf einem Gerät mit deutscher Stimme: Game.radioDuck, onRadio)
     const weg = [];
     sp.say('Der erste Satz spricht.', 'board', { onDrop: () => weg.push(1) });
     sp.say('Der zweite wartet.', 'board', { onDrop: () => weg.push(2) });

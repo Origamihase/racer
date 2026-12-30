@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { LIGHTS } from '../src/models/vehicles.js';
-import { BRAKE, brakeLight, ELEPHANTS, elephantPair } from '../src/world/traffic.js';
+import { BRAKE, brakeLight, ELEPHANTS, elephantPair, laneOverlap } from '../src/world/traffic.js';
 import { PerspectiveCamera } from 'three';
 import { Game, ELEFANT } from '../src/game/game.js';
 import { BOARD } from '../src/data.js';
@@ -200,8 +200,14 @@ const real = {};
   tr.reset();
   const P = { s: 1000, x: 0, speed: 30, v: 30, len: 4.7, w: 1.9 };
   const env = { difficulty: 0, leftOpen: false, rain: 0 };
+  tr.passive = true; // freier Einsatzort, hier geht es um die Dauer des Rennens
   tr.update(1 / 30, 10, P, env);
+  tr.passive = false;
   const [a, b] = tr.elefantenrennen(P.s);
+  // Beide Lkw kommen zusammen aus der Ferne. Der linke wird nicht später neben den rechten gesetzt.
+  const gemeinsam = () => a.v.group.scale.x === b.v.group.scale.x && a.v.group.position.z < -ELEPHANTS.far && b.v.group.position.z < -ELEPHANTS.far;
+  ok(gemeinsam() && a.v.group.scale.x === 0, 'Ein Lkw ist schon im ersten Bild des Rennens zu sehen');
+  ok(a.elefantUntil === 36 && b.elefantUntil === 36 && b.lane === 2, 'Der Überholer fehlt oder die Dauer des Rennens ist verändert');
   // nach 26 s Spielzeit fahren beide wieder normal, auch der Lkw rechts (die Uhr ist die des Spiels, keine Wanduhr)
   let t = 10;
   const at = (sec) => {
@@ -211,6 +217,10 @@ const real = {};
     }
     return a.behavior + '/' + b.behavior;
   };
+  at(10.35);
+  ok(gemeinsam() && a.v.group.scale.x > 0 && a.v.group.scale.x < 1, 'Die Lkw erscheinen nicht zusammen');
+  at(11);
+  ok(gemeinsam() && a.v.group.scale.x === 1, 'Das Rennen ist nach einer Sekunde nicht vollständig da');
   real.mid = at(30);
   real.end = at(37);
   ok(real.mid === 'elefant/elefant' && real.end === 'normal/normal', `Elefantenrennen nach 20 s ${real.mid}, nach 27 s ${real.end}`);
@@ -218,9 +228,66 @@ const real = {};
   tr.begin = P.s - 80;
   ok(tr.police(P.s, 'X') === null, 'Polizei kommt, obwohl hinter dem Wagen nur 80 m Autobahn sind');
   for (const [back, want] of [[150, -110], [400, -170]]) {
+    tr.reset(); // freie Strecke, auch kein Streifenwagen vom vorherigen Versuch
     tr.begin = P.s - back;
     const cop = tr.police(P.s, 'X');
     ok(cop && cop.s - P.s === want, `Polizei mit ${back} m Autobahn dahinter bei ${cop && (cop.s - P.s).toFixed(0)} m statt ${want} m`);
+  }
+}
+
+// --- Platz für die Polizei (#541) -----------------------------------------------------------------------------------
+// In der Rückschau sprang ein Wagen unmittelbar bei ihrem Erscheinen mehrere Meter zurück.
+// Beide Einsatzspuren, auch wenn ein Nachbar bisher nur blinkt, und die Grenzen der Platzsuche.
+{
+  const { buehne, LANE, autobahnEnde } = await import('./lib/verkehrslabor.mjs');
+  for (const leftOpen of [false, true]) {
+    const lane = leftOpen ? 1 : 0;
+    const P = { s: 3000, x: LANE(3), v: 30, speed: 30, len: 4.7, w: 1.9 };
+    const B = buehne({ spieler: P, env: { difficulty: 0, leftOpen, rain: 0 } });
+    const { tr } = B;
+    const ruf = () => tr.police(P.s, 'X', P.speed);
+    for (const wechsel of [false, true]) {
+      tr.reset();
+      B.spiele(dt);
+      const c = B.auto(P.s - 170, wechsel ? lane + 1 : lane, 130, { bleibt: true });
+      if (wechsel) B.wechsle(c, lane);
+      const pol = ruf();
+      ok(pol && pol.lane === lane && pol.s <= P.s - 60 && pol.s - c.s >= 40 + c.len, `Polizei auf Spur ${lane} ohne Abstand zum ${wechsel ? 'blinkenden' : 'anderen'} Wagen`);
+      const s = c.s;
+      const start = pol?.s;
+      B.spiele(dt);
+      ok(c.s >= s && pol?.s >= start, `Auf Spur ${lane} springt ein Wagen im ersten Bild zurück`);
+    }
+    // Zwischen den Abständen bei −160 und −70 m liegt eine schmale Lücke zwischen
+    // zwei Zehnermarken. Auf beiden Seiten muss der volle Abstand bleiben.
+    tr.reset();
+    B.spiele(dt);
+    const vorn = B.auto(P.s - 70, lane, 130);
+    const hinten = B.auto(P.s - 160, lane, 130);
+    const dazwischen = ruf();
+    ok(dazwischen && dazwischen.s - hinten.s >= 40 + hinten.len && vorn.s - dazwischen.s >= 40 + vorn.len, `Lücke zwischen zwei Wagen auf Spur ${lane} verpasst`);
+    tr.reset();
+    B.spiele(dt);
+    B.auto(P.s - 105, lane, 130);
+    B.auto(P.s - 176, lane, 130);
+    // Am ersten freien Platz beginnt schon die Sperre, der ursprüngliche Startpunkt wäre noch offen.
+    tr.work = { s0: P.s + 720 };
+    ok(!tr.workClosed(lane, P.s - 170, 600) && !ruf(), `Suche auf Spur ${lane} bis in die Baustelle`);
+    tr.work = null;
+    tr.end = autobahnEnde(P.s + 100);
+    ok(!ruf(), `Polizei auf Spur ${lane} in der Sperrfläche`);
+    tr.end = autobahnEnde(P.s + 1180);
+    ok(!ruf(), `Suche auf Spur ${lane} bis in den Anlauf zur Ausfahrt`);
+    tr.end = null;
+    B.auto(P.s - 60, lane, 130);
+    ok(!ruf() && tr.cars.length === 3, `Polizei drängt sich auf die volle Spur ${lane}`);
+    // Die Auffahrt schneidet die ersten 25 m ab. Es bleibt nur der letzte Meter bei 60 m Anlauf.
+    tr.reset();
+    B.spiele(dt);
+    tr.begin = P.s - 185;
+    const mitte = B.auto(P.s - 105, lane, 130);
+    const pol = ruf();
+    ok(pol && pol.s - mitte.s >= 40 + mitte.len && pol.s <= P.s - 60, `Letzte Lücke auf Spur ${lane} nicht genutzt`);
   }
 }
 
@@ -320,7 +387,8 @@ const bauWege = {};
     }
   }
   ok(!gesperrt.length, `${gesperrt.length} Fahrzeuge auf einer Spur eingesetzt, die die Baustelle sperrt: ${[...new Set(gesperrt)].slice(0, 6).join(' · ')}`);
-  // ohne Baustelle setzt jeder Weg Fahrzeuge ein (der Drängler nur hinter dem Wagen auf der linken Spur – und nur, wo
+  // Ohne Baustelle setzt jeder Weg Fahrzeuge ein. Für Polizei und Elefantenrennen muss Platz sein.
+  // (Der Drängler kommt nur hinter dem Wagen auf der linken Spur und nur, wo
   // hinter ihm Platz ist: Seine Gegenprobe beginnt deshalb auf leerer Autobahn. Seit dem 17.12.2026 kommt der
   // Nachschub für Schnellere von hinten und setzte im ersten Bild in 60 von 400 Anläufen einen Wagen gerade dorthin,
   // wo der Drängler beginnen müsste; das Spiel versucht es dann 300 m später wieder, MUSTER.draengler.retry)
@@ -329,7 +397,7 @@ const bauWege = {};
     const vor = gesetzt[name] || 0;
     for (const kmh of TEMPO[name] || [80]) {
       const davor = gesetzt[name] || 0;
-      lauf(name, 0, name === 'draengler' ? 0 : 3, false, false, kmh, name === 'draengler');
+      lauf(name, 0, name === 'draengler' ? 0 : 3, false, false, kmh, ['draengler', 'police', 'elefantenrennen'].includes(name));
       ok((gesetzt[name] || 0) > davor, `Gegenprobe: ${name} setzt bei ${kmh} km/h auch ohne Baustelle kein Fahrzeug ein – die Prüfung oben sagt über diesen Weg nichts`);
     }
     ohne[name] = (gesetzt[name] || 0) - vor;
@@ -352,12 +420,71 @@ const bauWege = {};
   Object.assign(bauWege, { wege: Object.keys(wege).length, ohne });
 }
 
+// --- Ein Nachbar blinkt herüber oder hat die Spur noch nicht ganz verlassen (#541) ----------------------------------
+// Der Wechsel ist erst halb fertig, wenn die Spur im Wagen umspringt. Auch den ersten,
+// gewöhnlichen Wagen erst entfernen, wenn für das ganze Muster Platz ist.
+{
+  const { buehne, LANE } = await import('./lib/verkehrslabor.mjs');
+  for (const [name, ab, innen, aussen] of [['kolonne', 480, 3, 2], ['elefantenrennen', 426, 2, 1], ['schwertransport', 650, 3, 4]]) {
+    for (const lage of ['blinkt', 'hinein', 'heraus', 'daneben']) {
+      const P = { s: 3000, x: LANE(3), v: 25, speed: 25, len: 4.7, w: 1.9 };
+      const B = buehne({ spieler: P });
+      const { tr } = B;
+      B.spiele(dt);
+      const wagen = B.auto(P.s + ab + 45, innen, 90, { bleibt: true });
+      const nachbar = B.auto(P.s + ab, lage === 'heraus' ? innen : aussen, 90, { bleibt: true, kind: name === 'kolonne' ? 'lkw' : 'kompakt' });
+      if (lage === 'blinkt') B.wechsle(nachbar, innen);
+      if (lage === 'hinein') B.wechsle(nachbar, innen, { blinken: 0, k: 0.49 });
+      if (lage === 'heraus') B.wechsle(nachbar, aussen, { blinken: 0, k: 0.51 });
+      B.spiele(dt);
+      const wo = name + ', Nachbar ' + lage;
+      ok(nachbar.lane === aussen && laneOverlap(nachbar, innen) === (lage === 'hinein' || lage === 'heraus'), wo + ' – falsche Ausgangslage');
+      if (lage !== 'daneben') {
+        ok(tr[name](P.s) === null, wo + ' – Muster vor Ende des Spurwechsels eingesetzt');
+        ok(tr.cars.length === 2 && tr.cars.includes(wagen) && wagen.v.inUse && tr.cars.includes(nachbar) && nachbar.v.inUse, wo + ' – vor der Zusage schon einen Wagen entfernt');
+        nachbar.s += 280; // der Wechsel liegt jetzt außerhalb des Platzes für das Muster
+      }
+      const bleibt = name === 'elefantenrennen';
+      ok(Array.isArray(tr[name](P.s)) && tr.cars.includes(nachbar) && tr.cars.includes(wagen) === bleibt, wo + ' – auf freier Spur fehlt das Muster oder der Nachbar ist weg');
+    }
+  }
+}
+
+// Beim Start des Rennens verschwand ein gewöhnlicher Wagen im Sichtfeld, etwa 365 bis 430 m voraus.
+// Nur auf freier Strecke einsetzen, auch beim zweiten Versuch. Kein Wagen wird dafür weggenommen.
+{
+  const { buehne, LANE } = await import('./lib/verkehrslabor.mjs');
+  for (const besetzt of [[], [365], [389], [430], [365, 430, 530, 615]]) {
+    const P = { s: 6500, x: LANE(3), v: 25, speed: 25, len: 4.7, w: 1.9 };
+    const B = buehne({ spieler: P });
+    B.spiele(dt);
+    const vorher = besetzt.map((d, i) => B.auto(P.s + d, 2 + i % 2, 90));
+    const ruf = (s) => B.tr.elefantenrennen(s);
+    let s = P.s;
+    let paar = ruf(s);
+    if (besetzt.length === 4) {
+      ok(!paar && B.tr.cars.length === vorher.length, 'Elefantenrennen auf voller Strecke');
+      s += ELEFANT.retry;
+      paar = ruf(s);
+    }
+    const ort = 'Elefantenrennen, ' + (besetzt.length ? 'Wagen bei ' + besetzt.join('/') + ' m' : 'freie Strecke');
+    ok(paar?.length === 2 && B.tr.cars.length === vorher.length + 2, ort + ' – trotz Platz fehlen Wagen');
+    ok(vorher.every((c) => B.tr.cars.includes(c) && c.v.inUse), ort + ' – ein Wagen verschwindet');
+    if (!paar) continue;
+    const ab = paar[0].s - s;
+    ok(ab >= 450 && ab <= 650 && vorher.every((c) => paar.every((lkw) => Math.abs(c.s - lkw.s) >= 60)), ort + ' – zu eng oder außerhalb des Bereichs');
+    if (!besetzt.length) ok(ab === 450, 'Auf freier Strecke beginnt das Elefantenrennen nicht an der ersten freien Stelle');
+    ok(paar.every((c) => c.s - c.len / 2 - s > 430) && !elephantPair(paar, s), ort + ' – schon beim Start im Blick');
+    ok(paar[1].s === paar[0].s - 3 && paar[1].speed > paar[0].speed, ort + ' – der Überholer soll von hinten aufschließen');
+  }
+}
+
 // --- Ein Muster räumt kein anderes ab (Audit 11, R36-V1, 20.12.2026) ------------------------------------------------
-// Elefantenrennen, Kolonne und Schwertransport räumen sich ihren Platz voraus frei (clearAt). Bis dahin räumten sie
+// Elefantenrennen, Kolonne und Schwertransport brauchen Platz voraus (musterPlatz). Früher räumten sie
 // alles ab, was dort fuhr: das Elefantenrennen den Schwertransport samt Begleitfahrzeug (im Labor 460 m vor Mini Adam),
 // Wohnmobile einer Kolonne, die Kolonne einen der beiden Elefanten. Hier steht in der Mitte jedes Platzes, den eines
 // räumt, auf jeder seiner Spuren ein Wagen jeder Rolle – er bleibt, und das Muster kommt nicht (null); ein gewöhnlicher
-// Wagen dort wird abgeräumt, und das Muster kommt (Gegenprobe). Dazu statisch: Abgeräumt wird nur in reset, update
+// Wagen bleibt beim Rennen ebenfalls, das Muster findet Platz (Gegenprobe). Abgeräumt wird nur in reset, update
 // und clearAt – ein neuer Weg, Wagen wegzunehmen, fällt auf. (Und in hinterFrei: nur auf unserer Straße hinter Mini
 // Adam, wo eine Szene läuft und ihre Kamera nicht hinsieht, tools/mitverkehr-test.mjs.) Am Stand davor: 31 Fehler.
 const raeumt = { lagen: 0 };
@@ -384,7 +511,7 @@ const raeumt = { lagen: 0 };
         ok(r.bleibt && !r.neu, `${name} räumt ${behavior} auf Spur ${lane} ${PLATZ[name][0]} m voraus ab (bleibt: ${r.bleibt}, Muster kommt: ${r.neu})`);
       }
       const g = lage(name, lane, 'kompakt', 'normal');
-      ok(!g.bleibt && g.neu, `Gegenprobe: ${name} räumt einen gewöhnlichen Wagen auf Spur ${lane} nicht ab (bleibt: ${g.bleibt}) oder kommt nicht (${g.neu})`);
+      ok(g.bleibt === (name === 'elefantenrennen') && g.neu, `Gegenprobe: ${name}, gewöhnlicher Wagen auf Spur ${lane} (bleibt: ${g.bleibt}, Muster kommt: ${g.neu})`);
     }
   }
   let methode = '';

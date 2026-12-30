@@ -14,7 +14,9 @@ for (const taste of ['E', '.']) {
   kaugummiHeft(heft, {});
   const leer = all(heft).find((e) => e.className === 'album-empty').textContent;
   assert(leer.includes('Taste ' + taste) && leer.includes('RB') && leer.includes('„Kaugummi ziehen“'), leer);
-  Object.create(Menus.prototype).render_controls(seite);
+  // (die Seite liest die Einstellungen, seit sie beim Tippen sagt, was gerade gilt: ab Werk)
+  const menue = Object.assign(Object.create(Menus.prototype), { h: { dataFor: () => ({}) } });
+  menue.render_controls(seite);
   assert.doesNotMatch(seite.textContent, /undefined/);
   const tipps = all(seite).find((e) => e.className === 'tips');
   for (const knopf of ['BrunnenTV hier', 'Jetzt laden', 'Einparken', 'Kaugummi ziehen']) {

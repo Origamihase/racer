@@ -77,6 +77,10 @@ export const BAUWERK_CHAT = {
     'Runder Turm am Meer! Adam 2018 in Pisa: „Ich bin einer von euch.“ Los, alle stützen ✋😂', // MQH_HsuUCsM 3:29
     'Turm stützen wie in Pisa? Arm hoch, 90 bis 105 Grad. Das maß Adams Experte 2018 nach ✋📐', // MQH_HsuUCsM 9:06
   ],
+  Celle: [
+    'Vier am Stück! 2017 suchte Adam Fachwerk: „Ich glaube, ich weiß nicht, wie der Ort heißt“ 🧭😂', // dlHhuuqDtjI 2:39:05, auf dem Weg zu Fachwerkhäusern
+    'Ein Schiff auf dem Giebel, unten 2021 ein Goldschmied. Der Beruf hätte Adam auch gefallen ⛵💍', // ptA5QyqOMfQ 1:30:30, der Laden: plan/ORTE.md
+  ],
   Danzig: [
     'Danzig, vom Riesenrad aus 2017: „Das sind doch schöne Häuser.“ Und eins bunter als das andere 😍', // dEbgyKT-xbo 2:40:57, M3eXZ3FXdUs 13:21
     'Adam 2017 über Danzig: „hier wurde wahnsinnig viel restauriert“. Man sieht es, alles glänzt ✨', // M3eXZ3FXdUs 13:30
@@ -156,6 +160,10 @@ export const BAUWERK_CHAT = {
   Helsinki: [
     'Sechs Pfeiler! So zählte Adam 2023 in Helsinki nach: „2, 4, 6, ja, ja, das ist es“ 🏛️', // XRwjv__9TuI 34:58
     'Blau! Adam 2023: „In Finnland gehört es zur breiten Tradition, blaue Fenster zu benutzen“ 💙', // XRwjv__9TuI 33:49
+  ],
+  Hilpoltstein: [
+    'Am Markt steht ein rosa Haus! Adam 2018: „ich denke nie an einen rosa Elefanten“ 🐘', // hwIbo9D8WAI 2:49:12
+    'Laden im Fachwerk! Verkäuferin: „da bin ich die Falsche“ – „Du bist doch die Einzige hier“ 😂', // YKOWUZebxEw 1:53:13
   ],
   Jerewan: [
     'Im Museum hier liegen 400.000 Stücke. Auf dem Markt hieß es 2025: „Alles kostet 1.000“ 🏺😂', // scseaZ5VoeQ 8:35
@@ -278,6 +286,10 @@ export const BAUWERK_CHAT = {
     'Am Rathaus 2018: „Was ich halt sehr auffällig finde, sind die mehreren Stromkästen“ 🔌😂', // v7vaRUgBeNw 20:22 bis 20:40
     '„Stellt euch vor, es ist 6 Uhr morgens“, hieß es 2018 am Rathaus. Dann Crêpes ohne Strom 🥞🔌', // v7vaRUgBeNw 20:22 bis 20:35
   ],
+  Neuwied: [
+    'Stein auf Stein bis zur Uhr! Adam 2023 in Neuwied: „auch ein bisschen hoch gestapelt“ 🧱😂', // uy5tdNgHiFw 9:04
+    'Zaun vor der Kirche! Am Baumarkt-Stand hieß es hier 2023: „Einen Zaun kann ich empfehlen“ 🔨😂', // uy5tdNgHiFw 13:06
+  ],
   'New York City': [
     '2014: „An keinem öffentlichen Ort der Welt spielen mehr Filme als im Central Park“ 🎬', // J9Kf62FNtBQ 2:00
     'Central Park 2014: Adam macht hier Hallo-Interviews. Man muss dabei nur Hallo sagen 👋😂', // YNwSxj95R34 6:52 bis 6:57
@@ -289,6 +301,10 @@ export const BAUWERK_CHAT = {
   Nürnberg: [
     'Um 12 kommt hier der Kaiser raus, und alle laufen dreimal herum. Haben wir 2018 gelernt ⏰👑', // 15dMc9rcCLo 56:10
     'Die Figuren an der Uhr machen „Nussstulle, Nussstulle“. Steht so in keinem Reiseführer 🔔', // 15dMc9rcCLo 1:02:12
+  ],
+  Offenburg: [
+    'Goldene Brezel und Bäckerei! 2017 in Braunschweig: „Das ist eine sehr schöne Bäckerei.“ 🥨😂', // puFlEtgZFv4 33:22, die Brezel: plan/ORTE.md
+    'Augsburg 2017: „so eine Brezel jetzt nehmen und voll gegen die Kamera werfen“. Bitte nicht! 🥨📷', // hVvaesQ4uh0 5:18
   ],
   Oslo: [
     '2018 kletterte Adam in Gifhorn auf eine Skulptur: „Ja, okay, dann ist es Kunst“ 🗿😂', // hwIbo9D8WAI 3:24:56
@@ -318,6 +334,10 @@ export const BAUWERK_CHAT = {
     'Alle Blicke zum Turm! Live-Kommentar in Rastatt 2022: „Alle Blicke gehen rüber auf Adam“ 👀😂', // Clip CredulousUglyFriesTBCheesePull, 0:24
     'Die Turmuhr läuft! Rastatt 2022, Akku bei 1 %: „Mein Handy wäre schon ausgegangen“ ⏰🔋', // Clip CredulousUglyFriesTBCheesePull, 0:27 bis 0:29
   ],
+  Rostock: [
+    'Eine Universität! Adam 2017: „Ist irgendjemand Mikroökonom, Biologe?“ Es ging um Pommes 🍟😂', // 1Nlgg8Q7lFk 11:58
+    'Eine echte Uni! Bielefeld 2018: „schlauchförmige Schläuche, die aneinander schlauchen“ 🏫😂', // R3Z_xuWR_9w 3:26:53
+  ],
   Rotterdam: [
     'Diesmal neigt Adam nicht die Kamera wie 2024 in Rotterdam: Die Häuser stehen so schief 🙃', // QtIUi7hYbXo 4:58
     'Würfel zum Wohnen! Adam hat sich 2023 lieber einen mit 100 Seiten gekauft 🎲😂', // gZIZq9Ia09I 19:23
@@ -345,6 +365,10 @@ export const BAUWERK_CHAT = {
   Speyer: [
     'Der Dom! Adam 2025: „das Einzige, also eines der vielen Sachen, die sie haben“ ⛪😅', // 5UPO34y5bkY 0:40
     'Warum Speyer? Adam 2025: „Nette Leute, schöner Dom und der einzige Weihnachtsmarkt noch“ ⛪', // 5UPO34y5bkY 7:17
+  ],
+  'Staufen im Breisgau': [
+    'Viele Wappen am Rathaus! 2017 zeigte Adam eins mit falschen Farben, der Passant merkte nichts 😂', // ooln78a8Hw0 40:08
+    'Das Rathausmuseum zeigt Doktor Faust! Adam zu einem Dr. Faust: „Glückwunsch zum Doktortitel“ 🎓', // xiTq20NvYaM 25:04
   ],
   Stavanger: [
     'Bitte stecken lassen! Solange die Schwerter im Fels sind, bleibt Skandinavien friedlich ⚔️🕊️', // XRwjv__9TuI 1:59:37
@@ -381,6 +405,10 @@ export const BAUWERK_CHAT = {
   'Verwaltungsgemeinschaft Bad Mergentheim': [
     '2018: „Es geht nicht nach Bad Mergentheim.“ 2025 dann doch: Start vom Navi XXL 🧭😂', // lO2fVi53ztY 3:20:28
     'Ein Wappen am Rathaus! Adams Logos 2017: „unsere indischen Freelancer … für 10 $ pro Stück“ 😂', // ooln78a8Hw0 39:26
+  ],
+  Vilnius: [
+    'Magdeburg 2018: „guckt euch das mal an, alle diese Säulen“. Hier sind es sechs in Weiß 🏛️😍', // CcC1Kzms8r4 1:56:26 bis 1:56:29
+    'Adam kaufte in Vilnius Magnete. Das Rathaus hier passt leider an keinen Kühlschrank 🧲🏛️😂', // 9Wi3KmwuPUA 2:19
   ],
   Warschau: [
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md
