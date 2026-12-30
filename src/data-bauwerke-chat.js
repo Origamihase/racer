@@ -65,6 +65,10 @@ export const BAUWERK_CHAT = {
     'Kartonturm 2017 in Bonn: „Ich finde, das kann man noch höher bauen.“ Hier sind es 81 Meter ⛪📦', // DzLLyDbcqIA 1:50:32 (Bad Godesberg), Höhe: plan/ORTE.md
     'Fünf Türme! Adam 2017 in Bonn: „Ich habe mich ein bisschen im Kontext verloren“ ⛪😂', // DzLLyDbcqIA 1:33:45
   ],
+  'Brüssel': [
+    'Goldenes Schwert auf 96 m! Adam 2025: „Wie ist die beste Platzierung für dieses Schwert?“ ⚔️', // t0DozIeITSU 19:34; der Erzengel auf dem Turm: plan/ORTE.md
+    'Goldene Giebel! Adam 2025: „Du bekommst eine hochwertige, vergoldete 15 Karat Uhr“ ⌚😂', // 3B4N3bsBl7s 1:38
+  ],
   Buxtehude: [
     'Hier bellen die Hunde mit dem Schwanz! Kommt von den Kirchenglocken, lernte Adam 2017 🔔🐕', // xiTq20NvYaM 31:59
     'Oben auf dem Turm von St. Petri sitzt ein Drache. IceDrache, bist du das? 🐉', // Wiki IceDragon (Sprachstudio)
@@ -91,6 +95,10 @@ export const BAUWERK_CHAT = {
   Dortmund: [
     'Ein Platz in Dortmund sieht aus „wie der Heumarkt“, hieß es 2017 im Stream. Passt! 😄', // ul7OBS7nqoM 1:51:15
     'Eine Kirche am Markt! 2017 in Dortmund lag die richtige Bude rechts neben einer Kirche 🍟', // ul7OBS7nqoM 0:59:26
+  ],
+  Edertal: [
+    'Ist der See voll, läuft er durch die Bögen! Adam 2017: „BrunnenTV extrem von oben“ 💦⛲', // Z_VXgDzcmUY 2:59:30; der Überlauf: plan/ORTE.md
+    'Wasser marsch an der Staumauer! Adam 2021: „Ich wollte nur kurz draufdrücken“ 💦😂', // yRfbcfxJWC4 0:11
   ],
   Erfurt: [
     'Domstufen, Domplatz! Über die Bratwurst hier hieß es 2017: „Schmeckt wie 50 Pfennig“ 🌭😂', // nDh92KoOLdU 1:06:28
