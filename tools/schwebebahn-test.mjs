@@ -7,7 +7,7 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { createLandmarkKit, landmarkFor } = await import('../src/world/kit/landmarks.js');
 const { STREET, TOWN_LEN, hashKey, sightBlockers } = await import('../src/world/kit/layout.js');
-const { SCHWEBEBAHN, STRECKE, planSchwebebahn } = await import('../src/world/kit/schwebebahn-plan.js');
+const { QUERSTRASSE, SCHWEBEBAHN, STRECKE, planSchwebebahn } = await import('../src/world/kit/schwebebahn-plan.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { marktzeit } = await import('../src/data-weihnachtsmarkt.js');
@@ -32,7 +32,7 @@ function imWeg(plan) {
     const [x, z] = [bahn.x + s * SCHWEBEBAHN.bein, bahn.z + STRECKE / 2 - i * SCHWEBEBAHN.abstand];
     beine.push([x - SCHWEBEBAHN.fuss[0], x + SCHWEBEBAHN.fuss[0], z - SCHWEBEBAHN.fuss[1], z + SCHWEBEBAHN.fuss[1]]);
   }
-  const quer = (plan.tiefe?.quer ?? []).map((q) => [q.side > 0 ? STREET.curbR : STREET.curbL - 5, q.side > 0 ? STREET.curbR + 5 : STREET.curbL, -(q.u + 3), -(q.u - 3)]);
+  const quer = (plan.tiefe?.quer ?? []).map((q) => [q.side > 0 ? STREET.curbR : STREET.curbL - 5, q.side > 0 ? STREET.curbR + 5 : STREET.curbL, -(q.u + QUERSTRASSE), -(q.u - QUERSTRASSE)]);
   return [...plan.items.filter((it) => it.name !== 'schwebeFuss' && it.fp.h > STREET.top + 0.01).map((it) => [it.name, box(city.info(it.name).kind === 'tree' ? it.fp : (it.fp.thin ?? it.fp))]), ...quer.map((b) => ['Querstraße', b])]
     .filter(([, b]) => beine.some((q) => beruehrt(b, q))).map(([name]) => name);
 }
@@ -116,7 +116,10 @@ for (const [monat, tag] of [[6, 12], [11, 12], [0, 3]]) {
     const goal = k % 3 ? Math.round(TOWN_LEN[size] * (k % 3 === 1 ? 0.6 : 0.7)) : undefined;
     const plan = city.planTown(ort, { size, seed: hashKey(ort.key) + k * 7919, goal });
     for (const f of plan.fountains) assert.deepEqual(sightBlockers(plan, f).map((i) => plan.items[i].name), [], `${size} Keim ${k}: Sicht auf ${f.kind} verstellt`);
-    geprueft += plan.ueber?.length ?? 0;
+    if (!plan.ueber?.length) continue;
+    geprueft++;
+    // (Befund von Codex: In seltenen Varianten stand ein Bogen auf der Fahrbahn einer Querstraße)
+    assert.deepEqual(imWeg(plan), [], `${size} Keim ${k}: Etwas steht an einer Stütze`);
   }
   assert.ok(geprueft > 20, 'nur ' + geprueft + ' Pläne mit Bahn');
 }
