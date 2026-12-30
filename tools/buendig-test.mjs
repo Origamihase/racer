@@ -31,10 +31,23 @@ for (const [tiefer, soll] of [[0, true], [0.02, false]]) {
   ok(l.some((e) => e.n[2] > 0.9) === soll, `Gegenprobe Feld in der Wand ${tiefer} m tiefer: ${l.length} Stellen`);
 }
 
+// Gegenprobe (Codex, 30.12.2026): zwei verschieden gefärbte Dreiecke auf einem flach nach rechts geneigten Dach. Fläche und Mitte stimmen, sonst
+// bliebe eine zu große Stelle unter der Grenze
+for (const y of [0, 10]) for (const s of [-1, 1]) {
+  const b = new Bau({ lod: 0 });
+  const [q, t] = [Math.sqrt(0.84), y - 0.4];
+  const p = s > 0 ? [[0, y, 0], [q, t, 0], [0, y, -0.8]] : [[0, y, -0.8], [-q, t, 0], [0, y, 0]];
+  for (const farbe of [0xc0a080, 0x405060]) b.F.tri(...p, farbe);
+  const l = buendig(flaechen({ fixed: b.F.geometry() }));
+  const m = [0, 1, 2].map((k) => (p[0][k] + p[1][k] + p[2][k]) / 3);
+  ok(Math.abs(summe(l) - 0.4) < 0.001 && Math.hypot(...l[0].m.map((v, k) => v - m[k])) < 0.001, `Gegenprobe schräges Dach: ${summe(l).toFixed(3)} m² bei ${l[0]?.m.map((v) => v.toFixed(2))}`);
+}
+
 const kit = createCityKit(W);
 const nur = process.argv[2];
-for (const name of kit.landmarks.list()) {
-  if (nur && name !== nur) continue;
+const namen = kit.landmarks.list().filter((name) => !nur || name === nur);
+ok(namen.length, `Ein Wahrzeichen „${nur}“ gibt es nicht`);
+for (const name of namen) {
   for (const fern of [false, true]) {
     const l = buendig(flaechen(kit.landmarks.geo(name, fern)));
     const a = summe(l);
@@ -44,4 +57,4 @@ for (const name of kit.landmarks.list()) {
   }
 }
 if (fehler) { console.error(`${fehler} von ${geprueft} Prüfungen fehlgeschlagen`); process.exit(1); }
-console.log(`Bündige Flächen: ${geprueft} Prüfungen grün, ${kit.landmarks.list().length} Wahrzeichen nah und fern`);
+console.log(`Bündige Flächen: ${geprueft} Prüfungen grün, ${namen.length} Wahrzeichen nah und fern`);

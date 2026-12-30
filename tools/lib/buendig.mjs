@@ -68,7 +68,7 @@ export function buendig(tris, { tol = 0.0004, ab = 0.06, blicke = [[0, 0, 1], [1
     if (g.length < 2) continue;
     g.sort((a, b) => a.d - b.d);
     const n = g[0].n;
-    const u = Math.abs(n[1]) < 0.9 ? [n[2], 0, -n[0]] : [1, 0, 0];
+    const u = Math.abs(n[1]) < 0.9 ? [n[2], 0, -n[0]] : [n[1], -n[0], 0]; // senkrecht auf n, sonst schrumpft ein schräges Dach
     const v = cross(n, u);
     for (const t of g) {
       t.q = t.p.map((e) => [dot(e, u), dot(e, v)]);
