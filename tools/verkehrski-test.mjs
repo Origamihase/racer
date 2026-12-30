@@ -2008,6 +2008,90 @@ function teil4() {
     }
   }
 
+  // #541: Beim Bremsen sprang der Drängler im Spiegel mehrmals zurück. Echte Bremsen und derselbe
+  // gemessene Weg wie im Verkehrslabor, auch direkt nach einer Auffahrt mit nur 80 m Anlauf.
+  {
+    const drang = (kmh, fps, ab, pedal, anlauf = 160, rollen = false, eng = false) => {
+      const p = new Player();
+      p.reset({ vmax: 3 });
+      Object.assign(p, { s: 8500, x: LANE(1), speed: kmh * KMH, cruiseSet: kmh * KMH, brakeLevel: pedal === 1 ? 2 : 0 });
+      const { tr, env, auto } = buehne({ spieler: p, keim: 644, env: { difficulty: 1, rain: 0, leftOpen: false } });
+      tr.begin = p.s - anlauf - 40;
+      const d = tr.draengler(p);
+      if (!d) throw new Error('Drängler fehlt');
+      let rechts, links, flankiert = false;
+      const daneben = c => Math.abs(c.s - d.s) < (c.len + d.len) / 2;
+      let sprung = 0;
+      let blinker = 0;
+      let nah = 0;
+      let luecke;
+      let rempler = false;
+      let geloest = false;
+      for (let i = 1; i <= 42 * fps; i++) {
+        const t = i / fps;
+        const s = d.s;
+        const v = d.speed;
+        if (!pedal && i === ab * fps + 1) p.x = LANE(2);
+        if (rollen && p.speed < 3 * KMH) geloest = true;
+        p.update(1 / fps, { steer: 0, brake: t > ab && !geloest ? pedal : 0 }, { wet: 0, grade: rollen && t < 2 ? 0.04 : 0 });
+        const ev = tr.update(1 / fps, t, p, env);
+        // Bei Rollenende überholt er den Lkw rechts, der Kombi daneben hält die linke Spur.
+        if (eng && i === 10 * fps) {
+          rechts = auto(p.s + 20 * (kmh - 90) * KMH, 2, 90, { kind: 'lkw', bleibt: true });
+          links = auto(p.s + 20 * (kmh - 160) * KMH - 15, 0, 160, { kind: 'kombi', bleibt: true });
+        }
+        if (eng && t >= 30 && d.lane === 1 && daneben(rechts) && daneben(links)) flankiert = true;
+        if (ev.some(e => e.type === 'crash')) rempler = true;
+        sprung = Math.max(sprung, Math.abs(d.s - s - (v + d.speed) / (2 * fps)));
+        if (d.v.blinkDir === -1) {
+          if (!blinker && d.draengt) blinker = t;
+          if (!nah && d.close) nah = t;
+        }
+        if (i === ab * fps) luecke = p.s - d.s - (p.len + d.len) / 2;
+        const halt = rollen ? geloest && t >= 12 : p.speed === 0 && d.speed === 0;
+        if (t > ab && (pedal ? halt : d.free && d.s > p.s + 10)) return { flankiert, sprung, blinker, nah, luecke, rempler, ende: t };
+      }
+      return { flankiert, sprung, blinker, nah, luecke, rempler };
+    };
+    for (const [kmh, fps, ab, pedal, anlauf] of [[144, 60, 12, 6 / 9.5, 160], [167, 20, 9, 1, 160], [120, 20, 0, 1, 80]]) {
+      const r = drang(kmh, fps, ab, pedal, anlauf);
+      const wo = `Drängler bei ${kmh} km/h aus ${anlauf} m, Bremsung nach ${ab} s: Halt nach ${f1(r.ende)} s, Versatz ${f1(r.sprung, 3)} m`;
+      zeige(wo);
+      ok(!r.rempler && r.ende && r.sprung < 0.05, wo);
+    }
+    // Er bremst noch, wenn die Rolle endet. Einmal hat er Platz, einmal fahren ein Lkw und ein Kombi neben ihm.
+    for (const [kmh, fps, ab, eng] of [[167, 20, 28.5, false], [200, 60, 30, true]]) {
+      const r = drang(kmh, fps, ab, 1, 160, false, eng);
+      const wo = `Drängler am Rollenende bei ${kmh} km/h: Versatz ${f1(r.sprung, 3)} m, Rempler ${r.rempler}, zwischen Lkw und Kombi ${r.flankiert}`;
+      zeige(wo);
+      ok(!r.rempler && r.sprung < 0.05 && (!eng || r.flankiert), wo);
+    }
+    // Adam nimmt die Bremse bei 3 km/h zurück. Bis dahin ging es zwei Sekunden lang bergauf.
+    const rollt = drang(120, 60, 0, 1, 100, true);
+    ok(rollt.ende && !rollt.rempler && rollt.sprung < 0.05, `Drängler nach dem Lösen der Bremse: Versatz ${f1(rollt.sprung, 3)} m`);
+    // Vor der Änderung kamen Blinker und Nahmeldung nach 4,0/7,7 bzw. 5,5/9,25 s. Eine Sekunde Spielraum.
+    for (const [kmh, blink, nah] of [[120, 4, 7.7], [167, 5.5, 9.25]]) {
+      const r = drang(kmh, 60, 20, 0);
+      const wo = `Drängler bei ${kmh} km/h: blinkt ab ${f1(r.blinker, 2)} s, dicht ab ${f1(r.nah, 2)} s, ${f1(r.luecke)} m Abstand, vorbei nach ${f1(r.ende)} s`;
+      zeige(wo);
+      ok(r.blinker > 0 && r.blinker <= blink + 1 && r.nah >= r.blinker && r.nah <= nah + 1 && Math.abs(r.luecke - 10) < 1 && !r.rempler && r.ende, wo);
+    }
+    // In derselben Notlage gilt die stärkere Bremse nur in der Rolle direkt hinter Mini Adam.
+    const notbremse = (kind, behavior, frei, anderer) => {
+      const B = buehne({ spieler: adam(8500, 1, 0) });
+      const c = B.auto(8480, 1, 120, { kind, behavior, bleibt: true });
+      c.free = frei;
+      if (anderer) B.auto(8491, 1, 0, { bleibt: true });
+      B.tr.update(1 / 60, 1 / 60, B.P, B.env);
+      return -c.acc;
+    };
+    ok(notbremse('sport', 'draengler', false, false) > FAHRER.bNot, 'Drängler bremst in der Not nicht stärker');
+    for (const [kind, rolle, frei, anderer] of [['sport', 'normal', false, false], ['kombi', 'draengler', false, false], ['sport', 'draengler', true, false], ['sport', 'draengler', false, true]]) {
+      const b = notbremse(kind, rolle, frei, anderer);
+      ok(b === FAHRER.bNot, `Notbremsung ${kind} als ${rolle}, frei ${frei}, anderer Vordermann ${anderer}: ${b} statt ${FAHRER.bNot} m/s²`);
+    }
+  }
+
   // Vortritt in der Schlange: Mini Adam steht auf der rechten Spur, dahinter ein Lkw, dahinter ein Pkw – jeder mit
   // dem Abstand, mit dem er im Verkehr dort hält (der Lkw 16,4 m hinter Mini Adam, der Pkw 5,8 m hinter dem Lkw:
   // ausscherRaum in traffic.js). Links zieht eine Kette vorbei (vier Wagen mit 30 km/h, alle 20 m); der Lkw blinkt

@@ -23,6 +23,7 @@
 import * as THREE from 'three';
 import { planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
 import { ROAD } from '../textures.js';
+import { brakeDecel } from '../game/player.js';
 import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
 import { parkGrenze, parkHalt } from './xxl/parkfahrt.js';
@@ -1321,6 +1322,7 @@ export class Traffic {
     const Tn = this.Tn;
     const V = this.voraus(R, c);
     const lead = V.lead;
+    let bNot = FAHRER.bNot;
     let acc;
     if (lead) {
       // (hinter einem, der steht oder kaum rollt, so viel mehr Abstand, dass er noch ausscheren könnte: AUS – außer
@@ -1335,6 +1337,11 @@ export class Traffic {
         const tJetzt = (gap - f.s0) / Math.max(v, 5);
         if (tJetzt < c.T) c.T = Math.max(FAHRER.knapp * f.T, tJetzt);
       }
+      const draengt = c.behavior === 'draengler' && c.kind === 'sport' && lead.isPlayer && !c.free;
+      // Die Sportbremse fällt nach 30 s weg. Um die Differenz der Anhaltezeiten vorher
+      // lässt er sich auf einen üblichen Zeitabstand zurückfallen, ohne Adams Spur zu verlassen.
+      const rolltAus = draengt && c.elefantUntil - this.t <= v * (1 / FAHRER.bNot - 1 / DRANG.bNot);
+      if (rolltAus && c.TSonst !== undefined) c.T = Math.max(c.TSonst, 1.2);
       acc = beschleunigung(f, v, v0, gap, lead.speed, lead.acc || 0, c.T * Tn);
       // (und steht vor dem Stehenden Mini Adam, hält er auch zu ihm den Platz, den er selbst hinter ihm braucht:
       // hinterDemHindernis)
@@ -1344,11 +1351,29 @@ export class Traffic {
       // Platz, platzMachen)
       const zur = this.rueckRaum(lead);
       if (zur > 0) acc = Math.min(acc, Math.max(beschleunigung(f, v, v0, gap - zur, 0, 0, c.T * Tn), -f.b));
-      // der Drängler rauscht heran und hängt sich dicht dran (statt wie alle vorausschauend zu bremsen)
-      if (c.behavior === 'draengler' && lead.isPlayer && !c.free) acc = clamp(0.35 * (gap - 10) - 1.25 * (v - lead.speed), -7, 3);
+      // Der Drängler will zehn Meter hinter Adam bleiben. Auch beim Anlauf muss er eine Vollbremsung
+      // mitmachen können, sonst setzt ihn der Auffahrschutz im Spiegel sichtbar zurück (#541).
+      if (draengt) {
+        const zu = v - lead.speed;
+        const rest = gap - DRANG.abstand;
+        const drang = clamp(0.35 * rest - 1.25 * zu, -DRANG.b, 3);
+        if (lead.acc < -1 || (zu > 0 && zu * zu > 2 * DRANG.b * (gap - f.s0))) {
+          // Löst Adam die Bremse im Rollen, muss der Drängler den Tempounterschied noch vor dem
+          // Standabstand abbauen können. Sonst braucht er die Notbremse weiter.
+          bNot = DRANG.bNot;
+          acc = Math.min(acc, drang);
+        } else {
+          // Von der Lücke bleibt nach dem Anhalten die Differenz der Bremswege abzuziehen.
+          // Bremst er mit bNot * zu / v, verkürzt sich sein Bremsweg so schnell, wie er aufholt.
+          const platz = rest + bremswegAdam(lead.speed) - (v * v) / (2 * DRANG.bNot);
+          acc = Math.min(rolltAus ? Math.max(-f.b, acc) : Infinity, drang, Math.max(-DRANG.b, 0.35 * platz - (DRANG.bNot * zu) / Math.max(1, v)));
+        }
+      }
     } else acc = freieFahrt(f, v, v0);
     c.vor = lead;
     if (c.T < f.T) c.T = Math.min(f.T, c.T + (dt * f.T * (1 - FAHRER.knapp)) / FAHRER.entspannen);
+    // Wer nach dem Drängeln mehr Abstand als gewöhnlich hält, holt ihn ebenso allmählich auf.
+    else if (c.T > f.T && c.TSonst === undefined) c.T = Math.max(f.T, c.T - (dt * f.T * (1 - FAHRER.knapp)) / FAHRER.entspannen);
     // Wer hinter einem Stehenden steht und hinauswill – er blinkt dorthin und wartet auf seine Lücke –, rückt nicht
     // weiter auf: Den Platz vor sich braucht er zum Ausscheren. Und wer dafür zurücksetzt, gibt kein Gas.
     if (lead && v < STAND_V && lead.speed < STAND_V && (c.will !== null || (c.change && c.change.t < c.change.delay))) acc = Math.min(acc, 0);
@@ -1475,7 +1500,7 @@ export class Traffic {
     }
     // (angehalten von der Polizei: game.js arrest)
     if (c.halt) acc = Math.min(acc, -6);
-    return clamp(acc, -FAHRER.bNot, Math.max(f.a, 3));
+    return clamp(acc, -bNot, Math.max(f.a, 3));
   }
 
   /**
@@ -2813,6 +2838,10 @@ export class Traffic {
     const s = this.begin !== null ? Math.max(player.s - 160, this.begin + 40) : player.s - 160;
     if (s > player.s - 80 || !this.laneFree(lane, s, 40)) return null;
     const c = this.spawn(s, lane, { kind: 'sport', speed: Math.max(player.speed + 12, 210 * KMH), behavior: 'draengler', careless: true });
+    // Gleich hinter einer Auffahrt bleiben bisweilen nur 80 statt 160 m Anlauf. Bei 210 km/h
+    // reicht dort selbst eine sofortige Vollbremsung nicht mehr. Nur so schnell einsetzen, wie Platz ist.
+    const platz = player.s - s - (player.len + c.len) / 2 - DRANG.abstand + bremswegAdam(player.speed);
+    c.speed = Math.min(c.speed, Math.sqrt(2 * DRANG.bNot * platz));
     c.v0 = 240 * KMH;
     c.cruise = 200 * KMH;
     c.TSonst = c.f.T;
@@ -2949,6 +2978,9 @@ const POLICE_GAIN = 60 * KMH;
 // Abstand in Sekunden: die Wohnmobile einer Kolonne untereinander, der Drängler hinter jedem
 const KOLONNE_T = 0.8;
 const DRAENGLER_T = 0.35;
+// Nur der drängelnde Sportwagen hat diese Notbremse (m/s²). Adam kann die stärksten Sportbremsen haben.
+const DRANG = { abstand: 10, b: 7, bNot: 12.5 };
+const bremswegAdam = v => (v * v) / (2 * brakeDecel(2, 0));
 
 // so weit vor der letzten Ausfahrt einer endenden Autobahn kommen keine Fahrzeuge mehr hinzu und alle ordnen sich rechts ein
 const END_ROOM = 650;
