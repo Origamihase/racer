@@ -1857,11 +1857,12 @@ export function* planOrt(place, opts = {}) {
     const vorn = (info) => (info.vor ? Math.max(0, ...info.vor.z) : 0);
     for (const it of plan.items) {
       const info = infoOf(it.name);
-      if (!HOUSE_KINDS.has(info.kind)) continue;
+      // (der Maibaum gehört zu den Dorfbauten: Zählte er mit, stünden im Mai andere Häuser am Platz als im Juli)
+      if (!HOUSE_KINDS.has(info.kind) || it.name === 'maypole') continue;
       const side = it.x > STREET.curbL ? 1 : -1;
       const inZeile = it.x === sx(side, lineD);
-      // (Hochhäuser stehen neben dem Blick auf ein Wahrzeichen)
-      const fest = !(inZeile || it.x === xInsel) || it.name in HOCHHAUS_MASSE || ONCE.has(it.name);
+      // (Hochhäuser stehen neben dem Blick auf ein Wahrzeichen, die Szenen der SkylineTV-LIVE-Stadt an ihrem Platz)
+      const fest = !(inZeile || it.x === xInsel) || it.name in HOCHHAUS_MASSE || ONCE.has(it.name) || szenen.some((q) => q.szene.name === it.name);
       // (die freie Wand eines Eckhauses gehört zu seinem Platz an der Querstraße, nicht zum Haus: Dort steht nach dem Tausch
       // wieder ein Eckhaus)
       const ecke = /-eck[rl]$/.exec(it.name)?.[0] ?? '';
@@ -2204,7 +2205,8 @@ export function* planOrt(place, opts = {}) {
     const boden = plan.items.filter((it) => infoRest(it.name).kind === 'ground').map((it) => ({ gras: it.name.startsWith('lawn'), b: aabb(it.fp) }));
     for (const it of plan.items) {
       if (infoRest(it.name).kind !== 'tree' || it.name.endsWith('Wiese') || !opts.has(it.name + 'Wiese')) continue;
-      const da = boden.filter(({ b }) => it.x > b[0] && it.x < b[1] && it.z > b[2] && it.z < b[3]);
+      // (die Platzmitte liegt genau auf der Kante zweier Platten)
+      const da = boden.filter(({ b }) => it.x > b[0] - 0.01 && it.x < b[1] + 0.01 && it.z > b[2] - 0.01 && it.z < b[3] + 0.01);
       const hinten = it.x > STREET.curbR + STREET.pave || it.x < STREET.curbL - STREET.pave;
       if (da.length ? da.every((q) => q.gras) : hinten && !it.river) it.name += 'Wiese';
     }

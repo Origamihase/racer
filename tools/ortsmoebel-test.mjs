@@ -56,14 +56,13 @@ for (const p of places) {
       zahl.zellen++;
       ok(it.name === postImLand('phoneBox', p.cc)[0], `${p.name}: ${it.name}`);
     }
-    if (!BAEUME.has(it.name + 'Wiese')) {
-      if (BAEUME.has(it.name) && it.name.endsWith('Wiese')) zahl.gras++;
-      continue;
-    }
-    zahl.scheiben++;
-    const da = boden.filter(({ b }) => it.x > b[0] && it.x < b[1] && it.z > b[2] && it.z < b[3]);
+    const wiese = BAEUME.has(it.name) && it.name.endsWith('Wiese');
+    if (!wiese && !BAEUME.has(it.name + 'Wiese')) continue;
+    zahl[wiese ? 'gras' : 'scheiben']++;
+    const da = boden.filter(({ b }) => it.x > b[0] - 0.01 && it.x < b[1] + 0.01 && it.z > b[2] - 0.01 && it.z < b[3] + 0.01);
     const hinten = it.x > STREET.curbR + STREET.pave || it.x < STREET.curbL - STREET.pave;
-    ok(da.length ? da.some((q) => !q.gras) : !hinten || it.river, `${p.name}: Baumscheibe im Gras bei ${Math.round(it.x)} / ${Math.round(-it.z)} m`);
+    const pflaster = da.length ? da.some((q) => !q.gras) : !hinten || !!it.river;
+    ok(pflaster !== wiese, `${p.name}: ${wiese ? 'Baum ohne Baumscheibe im Pflaster' : 'Baumscheibe im Gras'} bei ${Math.round(it.x)} / ${Math.round(-it.z)} m`);
   }
 }
 ok(zahl.kasten > 20 && zahl.zellen > 5 && zahl.scheiben > 200 && zahl.gras > 100, 'Zu wenig geprüft: ' + JSON.stringify(zahl));
