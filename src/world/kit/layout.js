@@ -9,7 +9,7 @@
 // (Bäume, Autos, Buden, Menschen), wird nach dem Planen aus den Sichtlinien geräumt; sightBlockers() prüft das
 // und wird vom Planer und vom Node-Test (tools/citykit-test.mjs) gleichermaßen benutzt.
 
-import { ladeviertel } from './ladeviertel.js';
+import { hofblick, ladeviertel } from './ladeviertel.js';
 import { istZeit } from '../../game/festzeit.js';
 import { planSchmuck } from './weihnachtsschmuck-plan.js';
 import { platzbaum } from './platzzeit.js';
@@ -2418,8 +2418,9 @@ export function* planOrt(place, opts = {}) {
     // Der Blick über den Ladepark (Titelbild) bleibt so weit offen, wie ladeviertel.js ihn lässt: Dort nichts Hohes mehr
     const hof = plan.charge?.park;
     const imHof = (b) => hof && b[1] > hof[1] && b[0] < hof[1] + 60 && b[3] > hof[2] - 40 && b[2] < hof[3] + 5;
+    const titelbild = hof && hofblick(plan.charge);
     yield* inHuelle(stumm, planPlatzrand(plan, {
-      ort: place.key ?? place.name ?? 'Ort', size, zonen, vorn: opts.vorn, note: prof.note, trees, add, infoOf: infoRest, has: opts.has, sx, toRoad, lineD, top, aabb, touches, imHof,
+      ort: place.key ?? place.name ?? 'Ort', size, zonen, vorn: opts.vorn, note: prof.note, trees, add, infoOf: infoRest, has: opts.has, sx, toRoad, lineD, top, aabb, touches, imTitelbild: (b) => imHof(b) && titelbild(b) !== 0,
       frei: (it, b, hoch) => nachRegeln(it, infoRest) && !(river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank + 1)) &&
         !(hoch && (imHof(b) || imBlick(it.x > STREET.curbL ? 1 : -1, b))) && !keep.some((q) => touches(aabbOf(q.side, 0, lineD + 60, q.u0, q.u1), b)) && -b[3] > 14 && -b[2] < len - 14,
     }));
