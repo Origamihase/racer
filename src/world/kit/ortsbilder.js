@@ -67,6 +67,7 @@ import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { kubushaeuserRotterdam } from './ortsbild-rotterdam.js';
+import { laurentiusAltdorf, pflegschlossAltdorf } from './ortsbild-altdorf.js';
 import { muensterStrassburg, operStrassburg } from './ortsbild-strassburg.js';
 import { domWorms, marktWorms } from './ortsbild-worms.js';
 import { residenzPassau } from './ortsbild-passau.js';
@@ -125,7 +126,8 @@ export function ortsbilder() {
   platz('Aldenhoven', 'Alter Turm aus Backstein', giebel(9, 7), klinker(rund(9, 16, ziegel, holz)), linde(11));
   platz('Alfeld', 'Kirchturm und Obstwiese im Nürnberger Land', baum('obst', 9), spitz(5, 23, sand, rot), fach(9, 7, sand, rot));
   platz('Alsdorf', 'Maschinenhalle und Fördergerüst der Grube Anna', werk(15, 11), rad('foerderturm', 4.5, schiefer));
-  platz('Altdorf bei Nürnberg', 'Sandsteintor am Marktplatz', fach(8, 8, gelb, rot), quader(tor(10, 22, stein, ton)), land(11, 8, sand));
+  platz('Altdorf bei Nürnberg', 'Pflegschloss am Wallensteinbrunnen', pflegschlossAltdorf);
+  dahinter('Altdorf bei Nürnberg', 'Laurentiuskirche mit ihrem Turm', laurentiusAltdorf);
   platz('Anaheim', 'Kuppel und Palmen im historischen Zentrum', land(11, 9, sand), kuppel(10, 19, weiss, ton), palme(15));
   dahinter('Arles', 'Römische Arena und Wehrturm', quader(boegen(4, 28, 8, sand, quader(boegen(5, 28, 6, stein)))), quader(zinnen(8, 21, sand)));
   dahinter('Palermo', 'Rote Kuppeln und Palmen', palme(17), kuppel(10, 14, sand, rot), kuppel(8, 11, stein, rot), kuppel(10, 16, sand, rot));
