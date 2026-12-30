@@ -208,6 +208,7 @@ export function* bodensee(b) {
       F.box(X, y + h, Z + q * s, 2 * s, 0.05, 0.05, EISEN);
       F.box(X + q * s, y + h, Z, 0.05, 0.05, 2 * s, EISEN);
     }
+    for (const i of [-s, s]) for (const j of [-s, s]) F.rod([X + i, y + 0.14, Z + j], [X + i, y + 1.08, Z + j], 0.045, EISEN, { seg: 4 });
     // Der Treppenlauf wechselt von Geschoss zu Geschoss die Richtung.
     const d = k % 2 ? 1 : -1;
     const tief = (OBEN - 1.4) / 8;
@@ -280,8 +281,10 @@ export function* binnenhafen(b) {
     F.quad([x, y(x), Z + 1.2], [x + 4, y(x + 4), Z + 1.2], [x + 4, y(x + 4), Z - 1.2], [x, y(x), Z - 1.2], PLANKEN);
     for (const s of [-1, 1]) F.quad([x + (s < 0 ? 4 : 0), y(x + (s < 0 ? 4 : 0)) - 0.36, Z + s * 1.2], [x + (s < 0 ? 0 : 4), y(x + (s < 0 ? 0 : 4)) - 0.36, Z + s * 1.2], [x + (s < 0 ? 0 : 4), y(x + (s < 0 ? 0 : 4)), Z + s * 1.2], [x + (s < 0 ? 4 : 0), y(x + (s < 0 ? 4 : 0)), Z + s * 1.2], HOLZ);
     F.quad([x, y(x) - 0.36, Z - 1.2], [x + 4, y(x + 4) - 0.36, Z - 1.2], [x + 4, y(x + 4) - 0.36, Z + 1.2], [x, y(x) - 0.36, Z + 1.2], HOLZ);
-    for (const s of [-1, 1]) F.rod([x + 2, -0.1, Z + s * 1.75], [x + 2, y(x + 2) - 0.1, Z + s * 0.95], 0.17, HOLZ, { seg: 5 });
-    if (Math.abs(x + 4) > 5) F.rod([x + 2, 0.35, Z + 1.55], [x + 5.9, y(x + 5.9) - 0.5, Z + 1.15], 0.08, HOLZ, { seg: 4 });
+    // Das Brett liegt gerade zwischen seinen Enden, der Pfahl endet in der Mitte seiner Dicke.
+    const mitte = (y(x) + y(x + 4)) / 2 - 0.18;
+    for (const s of [-1, 1]) F.rod([x + 2, -0.1, Z + s * 1.75], [x + 2, mitte, Z + s * 0.95], 0.17, HOLZ, { seg: 5 });
+    if (Math.abs(x + 4) > 5 && x + 6 <= 26) F.rod([x + 2, 0.35, Z + 1.55], [x + 5.9, y(x + 5.9) - 0.5, Z + 1.15], 0.08, HOLZ, { seg: 4 });
   }
   for (const s of [-1, 1]) gelaender(F, Array.from({ length: 14 }, (_, i) => [-26 + i * 4, y(-26 + i * 4), Z + s * 1.12]), 1.05, HOLZ);
   yield;

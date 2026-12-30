@@ -7,6 +7,8 @@ installDom();
 const { cityKit, townPlan, islandOf, Towns } = await import('../src/world/xxl/towns.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { aabb, STREET, sightBlockers } = await import('../src/world/kit/layout.js');
+const { Bau } = await import('../src/world/kit/citycore.js');
+const platzufer = await import('../src/world/kit/platzufer.js');
 const { stelleTag } = await import('../src/game/festzeit.js');
 const { marktOf } = await import('../src/data-weihnachtsmarkt.js');
 
@@ -35,6 +37,60 @@ const orte = [
   stadt.update(3, rahmen, 3, 0, autobahn);
   assert.ok(!seite.visible, 'Strand bleibt nach dem Wechsel auf die Autobahn');
   stadt.reset();
+}
+
+// Die Bauten am anderen Ufer hängen zusammen (Befund von Codex, 30.12.2026: Am Moleturm schwebten die Geländer, an der
+// Holzbrücke in Eckernförde ragten Pfähle durch das Brett und eine Strebe endete in der Luft). Jedes Teil berührt eins, das
+// auf Boden oder Wasser steht (Fenster liegen bis 16 cm davor), jeder Stab mit beiden Enden, und kein Pfahl schaut oben aus einem Brett.
+function lose(baue) {
+  const b = new Bau({ fade: 2, low: 0.86 });
+  const teile = [];
+  let tief = 0;
+  const eimer = [...new Set([b.F, b.G, b.R, b.T])].filter(Boolean);
+  // Ein Dach (gable, hip) zählt als ein Teil, auch wenn es aus mehreren Aufrufen besteht.
+  const horche = (ziel, art) => {
+    const echt = ziel[art];
+    if (!echt) return;
+    ziel[art] = function (...a) {
+      const von = eimer.map((P) => P.ecken);
+      tief++;
+      const zurueck = echt.apply(ziel, a);
+      if (--tief) return zurueck;
+      const kasten = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
+      eimer.forEach((P, n) => {
+        for (let i = von[n] * 3; i < P.ecken * 3; i++) {
+          const k = (i % 3) * 2;
+          kasten[k] = Math.min(kasten[k], P.roh.p[i]);
+          kasten[k + 1] = Math.max(kasten[k + 1], P.roh.p[i]);
+        }
+      });
+      if (kasten[0] < Infinity) teile.push({ art, kasten, a });
+      return zurueck;
+    };
+  };
+  for (const P of eimer) for (const art of ['box', 'cyl', 'ball', 'rod', 'quad', 'tri', 'extrude', 'rect', 'lathe']) horche(P, art);
+  for (const art of ['gable', 'hip']) horche(b, art);
+  for (const _ of baue(b)) { /* in einem Zug */ }
+  const nah = (p, q, luft) => [0, 2, 4].every((k) => p[k] < q[k + 1] + luft && q[k] < p[k + 1] + luft);
+  const fest = teile.filter((t) => t.kasten[2] < 0.15);
+  const offen = new Set(teile.filter((t) => t.kasten[2] >= 0.15));
+  for (let i = 0; i < fest.length; i++) for (const t of offen) if (nah(t.kasten, fest[i].kasten, t.art === 'rect' ? 0.16 : 0.07)) { offen.delete(t); fest.push(t); }
+  const text = (t) => t.art + ' bei ' + [0, 2, 4].map((k) => ((t.kasten[k] + t.kasten[k + 1]) / 2).toFixed(1)).join(' ');
+  const fehler = [...offen].map((t) => 'schwebt: ' + text(t));
+  // Bretter sind Vierecke, die nach oben schauen. Lenker und Sättel der Räder vorn am Kai enden frei.
+  const bretter = teile.filter((t) => t.art === 'quad' && t.a[1][0] > t.a[0][0] && t.a[2][2] < t.a[0][2] - 1).map((t) => t.a);
+  for (const t of teile) if (t.art === 'rod' && t.kasten[4] < -2) for (const [x, y, z] of t.a.slice(0, 2)) if (y > 0.15) {
+    const unter = bretter.filter(([p, q, r]) => x > p[0] && x < q[0] && z < p[2] && z > r[2]).map(([p, q]) => p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]) - y);
+    const imBrett = unter.some((h) => h > -0.2 && h < 0.36);
+    if (!imBrett && !teile.some((q) => q !== t && nah([x, x, y, y, z, z], q.kasten, 0.07))) fehler.push('loses Ende: ' + text(t));
+    if (t.a[2] > 0.1 && unter.some((h) => h > -0.2 && y + h < t.kasten[3])) fehler.push('schaut durchs Brett: ' + text(t));
+  }
+  return { fehler, teile: teile.length };
+}
+for (const [name, baue] of Object.entries(platzufer)) {
+  const { fehler, teile } = lose(baue);
+  assert.ok(teile > 60, name + ': nur ' + teile + ' Teile gelesen');
+  assert.deepEqual(fehler, [], name);
 }
 
 const kit = cityKit();
