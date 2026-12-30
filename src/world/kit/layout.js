@@ -21,7 +21,9 @@ import { riverSpan, riverHits, riverAt, riverAlong, riverCross } from '../../map
 import { passOf } from './brunnenpass.js';
 import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
 import { KETTE, kettenImWeg, kettenStellen, planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
-import { glatt, grossstadt } from './grossstadt-plan.js';
+import { ECKNAMEN, NAMEN, glatt, grossstadt } from './grossstadt-plan.js';
+import { HOCHHAUS_MASSE } from './hochhaus-liste.js';
+import { hausBasis, ordneNachbarn } from './nachbarn.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
 import { amStueck, inHuelle } from '../../util.js';
@@ -1785,6 +1787,104 @@ export function* planOrt(place, opts = {}) {
       // der Zeile (Messe 34 m, Kaufhaus 20 m)
       const tb = aabb(it.fp);
       if (skyBoxes.some((b) => touches(b, tb)) || imBlick(side, tb) || (river && inRiver(it, river.bank)) || plan.items.some((o) => o !== it && HOUSE_KINDS.has(infoOf(o.name).kind) && touches(aabb(o.fp), tb))) plan.items.pop();
+    }
+  }
+
+  // --- 4b. Dieselben Häuser und Läden stehen nicht nebeneinander (nachbarn.js): Was gleich ist, tauscht den Platz. Vor allem
+  // anderen, damit Kleinkram, Bäume und Höfe sich nach den Häusern richten, die dann dort stehen
+  if (opts.nachbarn !== false) yield* nachbarnOrdnen();
+  function* nachbarnOrdnen() {
+    const zeilen = { 1: [], [-1]: [] };
+    const xInsel = isl ? isl.kerb(isl.u) - lineD : null;
+    const getrennt = (side, u0, u1) => busy.some((b) => b.side === side && b.u1 > u0 + 0.05 && b.u0 < u1 - 0.05) || gaps.some((g) => g.side === side && g.u + g.breit > u0 + 0.05 && g.u < u1 - 0.05);
+    const vorn = (info) => (info.vor ? Math.max(0, ...info.vor.z) : 0);
+    for (const it of plan.items) {
+      const info = infoOf(it.name);
+      if (!HOUSE_KINDS.has(info.kind)) continue;
+      const side = it.x > STREET.curbL ? 1 : -1;
+      const inZeile = it.x === sx(side, lineD);
+      // (Hochhäuser stehen neben dem Blick auf ein Wahrzeichen)
+      const fest = !(inZeile || it.x === xInsel) || it.name in HOCHHAUS_MASSE || ONCE.has(it.name);
+      // (die freie Wand eines Eckhauses gehört zu seinem Platz an der Querstraße, nicht zum Haus: Dort steht nach dem Tausch
+      // wieder ein Eckhaus)
+      const ecke = /-eck[rl]$/.exec(it.name)?.[0] ?? '';
+      zeilen[side].push({ it, ecke, name: it.name.slice(0, it.name.length - ecke.length), u: -it.z, w: info.w, d: info.d, vor: vorn(info), tint: it.tint, roof: it.roof, fest, insel: !inZeile });
+    }
+    let lauf = 0;
+    for (const side of [1, -1]) {
+      zeilen[side].sort((a, b) => a.u - b.u);
+      zeilen[side].forEach((h, i) => {
+        const v = zeilen[side][i - 1];
+        // (die Insel des Zielbrunnens steht selbst in busy)
+        if (v && (v.it.x !== h.it.x || !h.insel && getrennt(side, v.u + v.w / 2, h.u - h.w / 2))) lauf++;
+        h.lauf = lauf;
+      });
+      lauf++;
+      for (const h of zeilen[side]) {
+        const nach = [...busy.filter((b) => b.side === side).map((b) => b.u0), ...gaps.filter((g) => g.side === side).map((g) => g.u)].filter((u) => u > h.u);
+        h.bis = h.insel ? isl?.u1 - 0.5 : Math.min(len - 14, ...nach);
+      }
+    }
+    yield;
+    // Was wo stehen darf: niedrige Häuser vor einem Wahrzeichen, Läden in der Mitte, Höfe und Wohnhäuser am Rand
+    const klasse = (side, u0) => {
+      if (side === -1 && oldTown.some(([a, b]) => u0 + 6 > a && u0 < b)) return OLD_TOWN;
+      if (modell && side === -1 && u0 < NIEDRIG_BIS) return rows.niedrig;
+      return Math.abs(u0 - uc) < len * 0.28 ? rows.mid : rows.edge;
+    };
+    const gross = (h) => h.name.includes('-gross');
+    const passt = (h, platz, u0) => {
+      if (platz.insel && h.vor > Math.max(platz.vor, 0.45)) return false;
+      if (stadt) return gross(h) === gross(platz) && h.d < platz.d + 1.5 && (!platz.ecke || (ECKNAMEN.includes(hausBasis(h.name)) && opts.has(h.name + platz.ecke)));
+      if (h.insel && platz.insel) return true;
+      const k = klasse(platz.side, u0);
+      return k === klasse(h.side, h.u - h.w / 2) || k.includes(hausBasis(h.name));
+    };
+    const steht = new Set([...zeilen[1], ...zeilen[-1]].map((h) => h.name));
+    function* ersatz(h, da) {
+      const kleid = h.name.slice(hausBasis(h.name).length);
+      const list = stadt ? (!gross(h) ? OLD_TOWN : h.ecke ? ECKNAMEN : NAMEN) : h.insel ? rows.mid : klasse(h.side, h.u - h.w / 2);
+      // (im Dorf und am Rand der Kleinstadt liegt zwischen den Häusern Garten: Dort bleibt ein schmaleres in der Mitte)
+      const garten = !h.insel && (size === 'dorf' || (size === 'klein' && list === rows.edge));
+      const out = [];
+      for (const b of new Set(list)) {
+        if (!/^(shop|townHouse|oldTown|cottage|timberHouse)/.test(b)) continue;
+        const name = opts.has?.(b + kleid) ? b + kleid : b;
+        // (Stadthäuser der Großstadt nur, wo sie schon stehen: Eins zu bauen dauert)
+        if (steht.has(name) !== da) continue;
+        if (!da) {
+          if (stadt) continue;
+          yield;
+        }
+        const info = stumm(() => infoOf(name));
+        const mehr = info.w - h.w;
+        // (die Blöcke der Großstadt gehen auf den Meter genau auf: grossstadt-plan.js)
+        if (!stadt || Math.abs(mehr) < 0.02) out.push({ name, w: info.w, d: info.d, vor: vorn(info), mittig: garten && mehr < 0 && mehr > -3.1 });
+      }
+      return out;
+    }
+    // Farben wie in add, in der Großstadt die, in denen Häuser dieser Bauweise hier schon stehen (grossstadt-bild.js)
+    const farben = (name) => {
+      const info = infoOf(name);
+      const kleid = name.slice(hausBasis(name).length);
+      if (stadt && kleid) return [...new Set(plan.items.filter((it) => it.name.includes(kleid)).map((it) => it.tint))];
+      if (info.material) {
+        const k = hashKey('Baustoff ' + name.slice(name.indexOf('@') + 1) + (place.key ?? place.name ?? ''));
+        return [0, 1, 2].map((i) => info.tints[(k + i) % info.tints.length]);
+      }
+      return PAINTED.has(info.kind) && prof.walls.length ? prof.walls : info.tints;
+    };
+    yield* ordneNachbarn({ zeilen, passt, ersatz, farben });
+    for (const h of [...zeilen[1], ...zeilen[-1]]) {
+      const { it } = h;
+      const name = h.name + h.ecke;
+      if (name === it.name && h.tint === it.tint && h.roof === it.roof && h.u === -it.z) continue;
+      Object.assign(it, { name, tint: h.tint, z: -h.u });
+      const info = stumm(() => infoOf(name));
+      if (h.ecke) yield;
+      if (h.roof !== undefined && info.roofCol !== undefined) it.roof = h.roof;
+      else delete it.roof;
+      it.fp = footprint(it, info);
     }
   }
 
