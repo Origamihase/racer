@@ -65,6 +65,7 @@ import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { lindenplatzOffenburg } from './ortsbild-offenburg.js';
 import { universitaetRostock } from './ortsbild-rostock.js';
+import { neuerMarktHerford } from './ortsbild-herford.js';
 import { rathausVilnius } from './ortsbild-vilnius.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
 import { marktHilpoltstein } from './ortsbild-hilpoltstein.js';
@@ -306,7 +307,8 @@ export function ortsbilder() {
   platz('Helsinki', 'Rathaus mit der Halle am Marktplatz', rathausHelsinki);
   platz('Hemmoor', 'Backsteinkirche an der Oste', tanne(12), klinker(kirche(12, 9, ziegel, rot)), klinker(spitz(6, 22, ziegel)));
   platz('Hennigsdorf', 'Stahlwerk an der Havel', schlot(30, stahl), werk(18, 12, grau), speicher('tank', 8, 18, stahl));
-  platz('Herford', 'Rote Hallen des Marta', halle(12, 13, rot), speicher('tank', 8, 24, stahl), halle(14, 17, ziegel));
+  dahinter('Herford', 'Rote Hallen des Marta', halle(12, 13, rot), speicher('tank', 8, 24, stahl), halle(14, 17, ziegel));
+  platz('Herford', 'Johanniskirche und Wulferthaus am Neuen Markt', neuerMarktHerford);
   platz('Hermeskeil', 'Flugausstellung', flugzeug, tanne(16));
   platz('Hilpoltstein', 'Rathaus mit Fachwerkgiebel am Marktplatz', marktHilpoltstein);
   platz('Hirtshals', 'Weißer Leuchtturm an der Nordsee', giebel(9, 7, weiss), turm('feuer', 7, 26, weiss, schiefer), giebel(9, 7, weiss));
