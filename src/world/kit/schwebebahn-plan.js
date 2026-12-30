@@ -14,6 +14,8 @@ export const SCHWEBEBAHN = { abstand: 11.4, zahl: 7, bein: 4.15, beinH: 6.86, sc
 
 /** Länge vom ersten zum letzten Bogen. */
 export const STRECKE = SCHWEBEBAHN.abstand * (SCHWEBEBAHN.zahl - 1);
+/** Halbe Breite der Fahrbahn einer Querstraße (street.js). */
+export const QUERSTRASSE = 3.5;
 /** Eine Krone reicht höchstens so nah an einen Bogen. */
 const LAUB = 0.35;
 /** So weit (m) rückt ein parkender Wagen höchstens, damit er zwischen zwei Stützen steht. */
@@ -41,7 +43,7 @@ export function planSchwebebahn({ ab, x, dinge, sperren, passt = () => true }) {
     const weg = new Set();
     const rueckt = new Map();
     let note = k * 0.001;
-    if (boegen.some((u) => sperren.some((q) => u > q.u0 - fuss[1] - 0.4 && u < q.u1 + fuss[1] + 0.4))) note += 1000;
+    note += 1000 * boegen.filter((u) => sperren.some((q) => u > q.u0 - fuss[1] - 0.4 && u < q.u1 + fuss[1] + 0.4)).length;
     for (const { it, box, art } of reihe) {
       const luft = art === 'baum' ? LAUB : 0.25;
       const b = [box[0] - luft, box[1] + luft, box[2] - luft, box[3] + luft];
