@@ -209,6 +209,10 @@ export const BAUWERK_CHAT = {
     'Kulturhaus! In Norwegen hieß es 2023 im Stream: „Genau, ihr Kulturbanausen, Leute“ 🎭😂', // XRwjv__9TuI 1:43:29
     'Alle dürfen rein! In einer Kneipe hier waren 2023 „Kinderwagen, Kinder und Hunde“ tabu 🐕', // XRwjv__9TuI 17:01
   ],
+  Trier: [
+    'Trier 2018, die Legende vom Platz: Händler stritten um jeden Meter, bis man Grenzen zog 📏', // K-63iuFbHcc 15:08
+    'Adam am Brunnen in Trier 2018: „Was machen wir überhaupt hier?“ BrunnenTV, was sonst ⛲😂', // K-63iuFbHcc 16:36
+  ],
   Valencia: [
     'Adam als Stadtführer in Valencia: „Das ist der Palazzo del Mar... irgendwas.“ 🏛️😂', // j_mqexUfTEM 0:05:38
     'Adam war an einem Donnerstag in Valencia. Da tagt hier am Tor mittags das Wassergericht 💧⚖️', // j_mqexUfTEM vom 14.06.2018, https://de.wikipedia.org/wiki/Wassergericht_von_Valencia

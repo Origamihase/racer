@@ -34,6 +34,7 @@ import { plazaValencia } from './ortsbild-valencia.js';
 import { marktplatzLudwigsburg } from './ortsbild-ludwigsburg.js';
 import { operMontpellier } from './ortsbild-montpellier.js';
 import { placeMassena } from './ortsbild-nizza.js';
+import { steipeTrier } from './ortsbild-trier.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
 import { landmark } from './wahrzeichen-liste.js';
@@ -421,7 +422,8 @@ export function ortsbilder() {
   platz('Titisee-Neustadt', 'Schwarzwaldhof mit großer Uhr', tanne(17), uhr(11, 19, holz, holz), alm(14, 9, sand));
   platz('Torfhaus', 'Aussichtsturm am Brocken', tanne(17), aussicht('harz', 31, holz), alm(13, 8, holz));
   platz('Traben-Trarbach', 'Jugendstil-Brückentor', rund(7, 18, lachs), boegen(1, 13, 9, rosa, land(13, 7, lachs, schiefer)), rund(7, 18, lachs));
-  platz('Trier', 'Porta Nigra', quader(porta, grau, stein));
+  platz('Trier', 'Steipe und Rotes Haus', steipeTrier);
+  dahinter('Trier', 'Porta Nigra', quader(porta, grau, stein));
   platz('Trondheim', 'Nidarosdom und Speicherhäuser', spitz(9, 36, grau, kupfer), kirche(15, 16, grau, kupfer), giebel(9, 12, rot, schiefer));
   platz('Turin', 'Mole Antonelliana', lauben(10, 12, gelb), mole, lauben(10, 12, gelb));
   platz('Turku', 'Dom und Holzhäuser am Aurajoki', spitz(8, 31, ziegel, kupfer), giebel(10, 8, gelb, schiefer), giebel(9, 8, mint, rot));
