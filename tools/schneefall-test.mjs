@@ -12,7 +12,7 @@
 //
 //   node tools/schneefall-test.mjs
 import * as THREE from 'three';
-import { makeStream } from './stream-sim.mjs';
+import { DRIVERS, makeStream } from './stream-sim.mjs';
 import { mitStimme } from './lib/stimme.mjs';
 import { rechner } from './lib/glsl.mjs';
 import { CHAT, BOARD, DURCHSAGEN_REGEN, DURCHSAGEN_SCHNEE } from '../src/data.js';
@@ -23,6 +23,7 @@ import { wunschTexte } from '../src/game/rubriken.js';
 import { flockenBei, SCHAUER } from '../src/game/zustand.js';
 import { kalender } from '../src/world/jahreszeit.js';
 import { places } from '../src/map/graph.js';
+import { J } from '../src/game/trip.js';
 import { loadLandscape } from '../src/map/landscape.js';
 
 await loadLandscape();
@@ -82,6 +83,39 @@ for (const [name, soll] of [['Oslo', 1], ['Kapstadt', 0], ['Funchal', 0]]) {
     g.kalender = kalender(+tag, winter ? 'winter' : undefined);
     ok(g.flockenHier() === soll, `${name}, ${tag.toLocaleDateString('de')}: Anteil Schnee ${g.flockenHier()} bei ${g.gradHier().toFixed(1)} °C`);
   }
+}
+
+// … und in den Süden: Der Schauer fliegt mit, der Schnee nicht. Bei der Überfahrt springt der Ort, während das Bild schwarz
+// ist, und schon in der Halle drüben fällt, was dort fällt. (Codex, Issue 673: 46 m hinter der Landung in Kapstadt waren noch
+// 45 % Flocken aus Frankfurt dabei)
+for (const [von, nach] of [['Frankfurt am Main', 'Kapstadt'], ['Kapstadt', 'Frankfurt am Main']]) {
+  const [a, b] = [von, nach].map((n) => places.find((x) => x.name === n));
+  const { step, trip, game: g, DT } = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: true, start: a.node, place: a.i });
+  g.navi.opening = false;
+  g.navi.overbid(trip.s, 'Prüfstand', 10, g.navi.targets[b.i]);
+  g.T.funkloch = Infinity;
+  g.kalender = kalender(+new Date(2028, 0, 15, 12), 'winter');
+  const W = g.weather;
+  let term = null;
+  let drueben = 0;
+  for (let k = 0; k < 60000 && !(term && trip.s > term.s1 + J.termOut); k++) {
+    // (das Ziel bleibt: kein Gebot, kein Zuschlag)
+    g.T.bid = Math.max(g.T.bid, 99);
+    g.auction.abFor = null;
+    g.eco.sinceArrival = 0;
+    if (g.auction.phase === 'fest') g.auction.phase = 'offen';
+    if (trip.section.kind === 'term') {
+      term ??= trip.section;
+      Object.assign(W, { active: true, level: 1, target: 1, dur: 60, announced: true });
+    }
+    if (!step(term ? DT : 0.5)) break;
+    const wo = term ? trip.s - term.s1 : -Infinity;
+    // (ein Schritt: Das Wetter rechnet mit der Stelle von eben)
+    if (wo < 2 || trip.section.kind !== 'term') continue;
+    drueben++;
+    ok(W.flocken === g.flockenHier() && g.schneit === (nach !== 'Kapstadt'), `${von} → ${nach}, ${wo.toFixed(0)} m hinter der Landung: Anteil Schnee ${W.flocken.toFixed(2)} statt ${g.flockenHier().toFixed(2)}`);
+  }
+  ok(term?.transit === 'flug' && drueben > 30, `${von} → ${nach}: kein Flug (${term?.transit}, ${drueben} Schritte)`);
 }
 
 // --- 2. Niemand redet im Schnee vom Regen ---

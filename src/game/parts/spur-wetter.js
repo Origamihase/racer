@@ -173,10 +173,13 @@ export class SpurWetterPart {
         this.later(8, () => this.chat(this.chatLine(schnee ? CHAT.snowEnd : CHAT.rainEnd)));
       }
     }
-    // Regen oder Schnee? Das sagt die Luft an der Straße. Unterwegs geht das eine in ein paar Sekunden ins andere über
+    // Regen oder Schnee? Das sagt die Luft an der Straße. Unterwegs geht das eine in ein paar Sekunden ins andere über. Im
+    // Terminal gilt sofort, was dort fällt: Bei der Überfahrt springt der Ort, während das Bild schwarz ist (spiegel.js
+    // abblende), und der Schnee aus Frankfurt fliegt nicht mit nach Kapstadt
     if (W.active || W.front > 0 || W.level > 0) {
       const schnee = this.flockenHier();
-      W.flocken = W.level > 0 ? W.flocken + clamp(schnee - W.flocken, -dt / 6, dt / 6) : schnee;
+      const weich = W.level > 0 && this.world?.trip?.()?.section?.kind !== 'term';
+      W.flocken = weich ? W.flocken + clamp(schnee - W.flocken, -dt / 6, dt / 6) : schnee;
     }
     const rate = W.target > W.level ? 0.12 : 0.15;
     W.level += clamp(W.target - W.level, -rate * dt, rate * dt);
