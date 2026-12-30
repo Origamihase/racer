@@ -553,9 +553,11 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
   const wurf = los();
   const xm = (-seite * jet) / 2; // der First steht bei vorkragendem Obergeschoss nicht über der Mitte der Wand
   const decke = (f) => base + gh + (f - 1) * fh; // Oberkante des Geschosses f (1: Erdgeschoss)
+  // (nachts dunkel, es sind Dachboden und Treppenhaus: Die Fernform hat diese Fenster nicht, beim Heranfahren gingen sie
+  // sonst auf einen Schlag an)
   const fenster = (x, y, breit = 0.7, hoch = 0.95) => {
     G.rect(x, y - 0.09, 0.012, breit + 0.18, hoch + 0.18, frame);
-    G.rect(x, y, 0.018, breit, hoch, FENSTER.glas, { g: [1.12, 0.7], licht: b.brennt(x + seite * 3, y), glas: b.fensterWahl(x, y) });
+    G.rect(x, y, 0.018, breit, hoch, FENSTER.glas, { g: [1.12, 0.7], glas: b.fensterWahl(x, y) });
     G.rect(x, y, 0.024, 0.05, hoch, frame);
   };
   /** Zwei Fenster im Giebel oder eins, je nach Platz unter dem Dach. */
