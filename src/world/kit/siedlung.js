@@ -128,7 +128,13 @@ function hinten(b, w, d, y0, n, fh, h = 1.3) {
       b.glasband(0, y, 0.04, w - 1.6, h, FENSTER.glas, felder, { g: [1.15, 0.78], zeile: y0 + f * fh });
     }
     const [unten, oben] = [y0 + 0.7, y0 + (n - 1) * fh + 1 + h];
-    for (let i = 0; i <= achsen; i++) b.T.rect(-w / 2 + 0.8 + i * a, unten, 0.06, a * 0.56, oben - unten, WHITE, { k: 0.98 });
+    // (an langen Häusern reichten die äußersten um die Ecke: Sie enden davor und sind zur Seite hin geschlossen)
+    const rand = Math.min(w / 2 - 0.06, w / 2 - 0.8 + a * 0.28);
+    for (let i = 0; i <= achsen; i++) {
+      const [x0, x1] = [-1, 1].map((q) => Math.min(rand, Math.max(-rand, -w / 2 + 0.8 + i * a + q * a * 0.28)));
+      b.T.rect((x0 + x1) / 2, unten, 0.06, x1 - x0, oben - unten, WHITE, { k: 0.98 });
+    }
+    for (const q of [-1, 1]) b.at(q * rand, 0, 0.03, (q * Math.PI) / 2, () => b.T.rect(0, unten, 0, 0.06, oben - unten, WHITE, { k: 0.9 }));
   });
 }
 
@@ -548,7 +554,7 @@ function zeile(b, { auf = 3, sek = 13, floors = 3, fh = 2.85, d = 10.5, dach = '
         if (b.lod) F.box(x, y + 0.1, 1.17, 2.7, 0.85, 0.05, col, { skip: 'kb' });
         else {
           // (Handlauf auch an den Seiten, und jeder Stab von beiden Seiten: Schräg gesehen standen sie einzeln in der Luft)
-          F.box(x, y + 0.95, 1.16, 2.7, 0.07, 0.07, col, { skip: 'k' });
+          F.box(x, y + 0.95, 1.16, 2.7, 0.07, 0.07, col);
           for (const q of [-1, 1]) F.box(x + q * 1.315, y + 0.95, 0.56, 0.07, 0.07, 1.12, col, { skip: 'kf' });
           for (let k = 0; k <= 9; k++) G.rect(x - 1.32 + k * 0.2933, y, 1.17, 0.05, 0.96, col, { beide: true });
           for (const q of [-1, 1]) b.at(x + q * 1.33, 0, 0.6, (q * Math.PI) / 2, () => { for (let k = 0; k < 4; k++) G.rect(-0.45 + k * 0.3, y, 0, 0.05, 0.96, col, { beide: true }); });
