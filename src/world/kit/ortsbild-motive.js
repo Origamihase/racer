@@ -148,21 +148,6 @@ export function halle(w, h, farbe) {
   });
 }
 
-export function gradierwerk(w, h) {
-  return teil(w, 9, h, b => {
-    const { F, lod } = b;
-    F.box(0, 0, -4, w, h - 1.5, 5, P.walnut);
-    b.dach(() => F.frust(0, h - 1.5, -4, w + 0.6, 8, w - 2, 1, 1.5, P.darkMetal));
-    const n = Math.round(w / 3);
-    for (let i = 0; i <= n; i++) {
-      const x = w * (i / n - 0.5);
-      F.rod([x, 0, -0.2], [x, h - 1.5, -1.4], 0.25, P.wood);
-      if (!lod && i < n) F.rod([x, 0, -0.5], [x + w / n, h - 1.5, -1.5], 0.14, P.wood);
-    }
-    for (const t of [0.3, 0.66]) F.box(0, h * t, -0.88, w, 0.32, 1.1, P.wood);
-  });
-}
-
 // Einzelstücke mit eigener Silhouette
 export const zeppelin = teil(32, 13, 23, b => {
   const { F, G, lod } = b;
