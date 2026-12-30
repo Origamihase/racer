@@ -1,5 +1,53 @@
 # Übergabe für Claude Code
 
+## Startbedingungen im Verkehrslabor · Lauf 64
+
+[Nachweis und Vergleichsfahrt #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8221895968)
+
+- Die ersten Fahrer im Labor hielten beim Einsetzen immer Trockenabstand und bekamen die Schwierigkeitsstufe 0. Bei Keim 17 und vollem Regen startete der fünfte Wagen mit 96,04 statt 91,63 km/h. Im Spiel übernimmt der Autobahnwechsel schon alle drei Werte.
+- `lauf` setzt vor dem ersten `populate` neben der Nässe den Regenfaktor und die gewählte Schwierigkeit. Für Vergleiche mit dem älteren Verkehr ohne `fahrer.js` bleibt der Import optional. Am Spiel und an den Grenzwerten ändert sich nichts.
+- Vor der Korrektur waren vier der sechs neuen Prüfungen rot. Nach der Korrektur stimmen 900 Starts mit einer Vergleichsklasse überein, die die Werte unmittelbar beim Aufruf setzt. Geprüft mit den Keimen 1 bis 100, drei Regenstärken und drei Einstellungen der Schwierigkeit.
+- Beim [Vergleich mit der alten KI](https://github.com/Origamihase/racer/issues/541#issuecomment-8222219370) fehlte außerdem das Signal für den Warnblinker. Der Beobachter zählt dann keine Spielerwarnung. Für `traffic.js` aus `7e46c0f2` liefert `verkehr-mess` wieder alle zwölf Lagen. Mit der aktuellen KI blieb das JSON bei zwei Keimen und sechs Sekunden je Lage bytegleich. Die drei zusätzlichen Prüfungen unterscheiden ein fehlendes Signal, Warnblinker und Richtungsblinker.
+- Auf [kurzen Autobahnen im Labor](https://github.com/Origamihase/racer/issues/541#issuecomment-8222713231) kam das erste `tr.end` zu spät. Bei Keim 1 und einer Ausfahrt nach 500 m standen Fahrzeuge bis Meter 833, obwohl die Straße bei 540 m endet. Wie im Spiel setzt der erste Abschnitt sein Ende nun vor `populate`. Vier Prüfungen waren vorher rot. Nach der Korrektur stimmten beide Fahrtrichtungen bei 210 Starts mit der Reihenfolge aus dem Spiel überein. Das Spiel blieb unverändert.
+
+## Dortmund am Bläserbrunnen · Lauf 64
+
+[Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/dortmund)
+
+- St. Reinoldi mit den beiden grünen Hauben und der Uhr steht hinter den Giebeln am Alten Markt. Die Frontkamera verdeckt bei der Anfahrt aus 120 m einen Teil des Turms. Bei 70 m sieht man die obere Haube über der Apotheke.
+- Der erste Test erkannte die Zierleiste auch bei fehlendem Dach als Giebelspitze. Ein weiterer Messpunkt innerhalb der Giebelfläche deckt den Fehler ab. Sechs Gegenproben schlugen an. Keine überlappenden Flächen in `buendig`.
+
+## Erfurt am Minervabrunnen · Lauf 64
+
+[Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/erfurt)
+
+- Am Brunnen steht nun der rechte Teil des Dombergs mit der Severikirche, der Treppe und dem Haus mit den drei Gauben. Den Chor des Doms sieht man bei der Anfahrt bereits links in der Ferne. Die erste Fassung zeigte ihn doppelt.
+- In beiden Detailstufen zusätzlich die Tiefe der Treppe unten, in der Mitte und oben gemessen, da die Mauer dahinter fast dieselbe Farbe hat. Alle sechs Gegenproben schlugen an. Keine überlappenden Flächen in `buendig`.
+
+## Barcelona an der Font Màgica · Lauf 64
+
+[Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/barcelona)
+
+- Hinter dem Brunnen standen gewöhnliche Häuser. Jetzt führen vier Säulen, Kaskaden und Treppen zum Palau Nacional. Der Palast hat drei Kuppeln und zwei Türme. Die Treppen sind verkürzt.
+- Bei der Anfahrt verdeckt der Rückspiegel zeitweise Teile der Fassade. Beide Detailstufen bei Tag und Nacht angesehen. Sechs Gegenproben ohne Bauteil schlugen an, darunter die entfernten Kaskaden. Keine überlappenden Flächen in `buendig`.
+- Die Gesamtzahl der Bauwerke in INSIDER und die Chattexte ergänzt Claude beim Zusammenführen.
+
+## Schulterblick im Regen · Lauf 64
+
+[Freigabe und offene Einzelfälle #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8221062563) · [Vergleich der Regenfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8220755766)
+
+- Die drei Prognosen in `passt` rechneten bei Nässe mit dem Abstand für trockene Fahrbahn. Mit dem Regenfaktor aus der Längsregelung lehnt der Fahrer den Spurwechsel auch dann ab, wenn der neue Hintermann sonst zu stark bremsen müsste.
+- Drei neue Gegenproben waren vor der Änderung rot. Build, Lint, fünf Prüfstände und `verkehrski` mit allen drei Verschiebungen grün. In je 320 Spielminuten sank die Zahl der Spurwechsel pro 100 Auto-km von 83,25 auf 82,48. Die Zahl der verschiedenen Fahrzeuge mit Notbremsung blieb bei 16.
+- Versatz des Lkw nach Spielerkontakt bei Keim 3 und starkes Bremsen des Transporters bei Keim 10 bleiben laut Absprache offen.
+
+## Anfangstempo im Regen · Lauf 64
+
+[Freigabe #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8220045873)
+
+- Bei 45 m Lücke und 25 m/s braucht der Fahrer trocken 42 m und bei vollem Regen 52 m. Bisher holte der neu eingesetzte Wagen in beiden Fällen auf. `einsetzTempo` berücksichtigt jetzt den Regenfaktor `Tn` genau wie der Fahrer im nächsten Bild.
+- `verkehrski`, Teil 4, prüft dieselbe Lücke in beiden Richtungen bei trockenem Wetter, leichtem und vollem Regen. Vor der Korrektur scheiterten genau die beiden neuen Prüfungen.
+- Build, Lint, fünf Prüfstände und `verkehrski` mit allen drei Verschiebungen grün. Den Schulterblick beim Spurwechsel deckt der nächste Commit ab.
+
 ## Bäume am Brunnenplatz und an Wahrzeichen · Lauf 63
 
 [Auftrag und Durchsicht #644](https://github.com/Origamihase/racer/issues/644) · [Vier Jahreszeiten](https://github.com/Origamihase/racer/tree/92c6f5353c44ee1e06207d6fdbef2c3016c84134/bauwerklaub) · [Blätter und Blüten nach der Durchsicht](https://github.com/Origamihase/racer/tree/b8de388ad0042f119c4ab54d61c32f0f66b29ae3/bauwerklaub-2)

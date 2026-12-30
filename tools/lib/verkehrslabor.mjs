@@ -21,6 +21,7 @@
 // es geht – für gebaute Lagen statt gesuchter Keime.
 //
 // Gebraucht von tools/verkehr-mess.mjs (Tabellen) und tools/verkehrski-test.mjs (Grenzen und gebaute Lagen).
+import { existsSync } from 'node:fs';
 import { Traffic, KMH, elephantPair } from '../../src/world/traffic.js';
 import { CAR_TYPES, SCHWER_W, setVehicleLights } from '../../src/models/vehicles.js';
 import { ROAD } from '../../src/textures.js';
@@ -29,6 +30,10 @@ import { closeLine } from '../../src/world/xxl/junction.js';
 import { zufallKeim, zufall, mitZufall } from '../../src/zufall.js';
 import { TESLA } from '../../src/models/tesla.js';
 import { BAUSTELLE } from '../../src/game/baustelle.js';
+
+// Für Vergleiche mit dem Verkehr vor der Überarbeitung, als es fahrer.js noch nicht gab.
+const modell = new URL('../../src/world/fahrer.js', import.meta.url);
+const { FAHRER } = existsSync(modell) ? await import(modell) : {};
 
 export { KMH, ROAD };
 export const LANE = (i) => ROAD.laneCenter(i);
@@ -342,7 +347,8 @@ export class Beobachter {
   stau(tr, P, c, q, dt) {
     const m = this.m;
     const { cars } = tr;
-    const warnt = (o) => (o === P ? tr.P.blink : o.v.blinkDir) === 2;
+    // Beim Vergleich mit der alten KI gibt es noch keinen Warnblinker am Spieler.
+    const warnt = (o) => (o === P ? tr.P?.blink : o.v.blinkDir) === 2;
     const spur = c === P ? Math.round((P.x - LANE(0)) / ROAD.laneWidth) : c.lane;
     const steht = c.speed < 0.3;
     let folgt = false;
@@ -821,11 +827,14 @@ export function lauf({ keim = 1, minuten = 20, fahrer = {}, schwierig = null, re
     const dt = 1 / fps;
     let t = 0;
     const s0 = P.s;
-    // (der Verkehr kennt das Wetter schon, wenn die Autobahn beginnt – wie im Spiel nach dem ersten Bild)
+    // Wie beim Autobahnwechsel im Spiel kennen schon die ersten Fahrer die Schwierigkeit
+    // und rechnen beim Einsetzen mit demselben Regenabstand wie im ersten Fahrbild.
+    tr.difficulty = schwierig ?? 0;
     tr.nass = regen;
+    if (FAHRER) tr.Tn = 1 + FAHRER.nass.abstand * regen;
+    if (ende) tr.end = autobahnEnde(P.s + ende);
     tr.populate(P.s, P.speed);
     let bauNext = baustelle ? P.s + baustelle.ab / 2 : Infinity;
-    if (ende) tr.end = autobahnEnde(P.s + ende);
     const opt = { spuren: P.spuren, protokoll, s0 };
     const welt = { s: P.s, x: P.x, speed: P.speed, v: P.speed, len: P.len, w: P.w };
     const env = { difficulty: 0, leftOpen, rain: regen };

@@ -30,6 +30,10 @@ export const BAUWERK_CHAT = {
     'Adam 2017: „Wo sind hier Brunnen in Bamberg?“ Na, der Gabelmann steht gleich vor der Kirche ⛲', // CwcATwClfWg 2:08:16
     'Der Dom in Bamberg? „Seit 18 Uhr geschlossen“, meldete 2017 das Navi. Dann eben St. Martin ⛪', // CwcATwClfWg 0:20:24
   ],
+  Barcelona: [
+    'Kaskaden bis runter zum Brunnen! Adams BrunnenTV-Stimme 2023: „Die Fontäne! Die Fontäne!“ ⛲😂', // MxbZsz6V8Lo 19:57
+    'Ein Palast, endlich passend für König Knolli! 2025 pokerte er in Barcelona mit Adam 👑♠️', // zWC9g-Ydcto 0:02
+  ],
   Basel: [
     'Den echten EM-Pokal sah Adam 2025 auch in einer Kirche, in der Barfüsserkirche ums Eck 🏆⛪', // lbItN-BYlKE 30:53 bis 32:05
     'In der Kirche hier gibt\'s eine Bar! 2025 hieß es in Basel: „Ich bezahle euch ein Bier“ 🍺⛪', // lbItN-BYlKE 29:58
@@ -84,6 +88,14 @@ export const BAUWERK_CHAT = {
     'Laut Sage hat der Teufel den Turm verdreht! In Lübeck sollte er 2018 Boxershorts anziehen 😈🩲', // 20GHZq0RCY8 24:47 bis 25:33
     'Altstadt! 2018 hieß es hier im Stream: „Wir sind jetzt auf dem Weg von der Altstadt weg“ 🧭😂', // mfL9SKugyqo 1:32:50
   ],
+  Dortmund: [
+    'Ein Platz in Dortmund sieht aus „wie der Heumarkt“, hieß es 2017 im Stream. Passt! 😄', // ul7OBS7nqoM 1:51:15
+    'Eine Kirche am Markt! 2017 in Dortmund lag die richtige Bude rechts neben einer Kirche 🍟', // ul7OBS7nqoM 0:59:26
+  ],
+  Erfurt: [
+    'Domstufen, Domplatz! Über die Bratwurst hier hieß es 2017: „Schmeckt wie 50 Pfennig“ 🌭😂', // nDh92KoOLdU 1:06:28
+    'Stufen über Stufen! Adam 2025 in Jerewan: „Du musst immer so ein bisschen nachsetzen.“ 🥾😂', // scseaZ5VoeQ 28:55
+  ],
   Eschborn: [
     'Da steht der große Bruder! In klein bekam Adam so einen 2026 geschenkt, für Mini Adam 🪑❤️', // im9BUIO-bAs 17:03 bis 17:16
     'Den Stuhl gab\'s 2026 auch in klein. Adam: „Nennt man das schon Fehlproduktion?“ 🪑😂', // im9BUIO-bAs 16:52
@@ -120,6 +132,10 @@ export const BAUWERK_CHAT = {
     'Das Rathaus! 2017 im Stream direkt davor: „1344 erbaut, oder so“. Es ist von 1897 🏛️😂', // AMnB8bdbpdM 1:17:49
     'Regen in Hamburg 2017: überdacht bis zum Rathaus, und „keiner darf den Boden berühren“ ☔😂', // AMnB8bdbpdM 1:15:17 bis 1:15:23
     '2017 wollten sie hier „ins Rathaus gehen und ein paar Veranstaltungen stürmen“ 🏛️🏃', // AMnB8bdbpdM 1:13:34
+  ],
+  Hameln: [
+    'Drei Türen, drei Etagen: Die Drei ist heilig, man braucht ja auch „drei Klinkenkabel“ 🎧😂', // MN0-hF9yrss 14:32
+    'Das Hochzeitshaus! Hier zählte 2020 der Rattenfänger vor: drei Eingänge, vier Inschriften 🐀🔍', // MN0-hF9yrss 16:10
   ],
   Heidelberg: [
     'Läden an der Kirche! 2025 bei den Souvenirs: „So funktioniert das doch gar nicht.“ Doch! 🛍️😂', // lbItN-BYlKE 5:34, Schweiz 2025
@@ -221,6 +237,10 @@ export const BAUWERK_CHAT = {
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
     'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
   ],
+  Luxemburg: [
+    'Goldener Pelikan! Jemand schrieb mal „Du Vogel“. Adams Antwort: „alter du Wellensittich“ 🐦😂', // t1fI5VnsV1s 7:44 bis 7:51, der Pelikan: plan/ORTE.md
+    'Lauter Schaufenster! Bad Homburg 2022, Adam vor Ravioli: „Hä, aber das ist echtes Essen?“ 🍝😂', // 80jJ5wVKZ_c 4:00 bis 4:11
+  ],
   Lüneburg: [
     'Für den Brunnen vorm Rathaus war 2017 „sogar eine längere Geschichte ausgedacht“. Erzähl! ⛲📖', // -o6f2Zr1xNM 1:38:37
     '2017: „Schlossplatz, glaube ich“ … „Rathausplatz, genau.“ Sieht ja auch aus wie ein Schloss 🏰😂', // -o6f2Zr1xNM 1:38:32 bis 1:38:36
@@ -228,6 +248,10 @@ export const BAUWERK_CHAT = {
   Marseille: [
     'MC Adam 2023 über den Dächern von Marseille: „Hier ne geile Aussicht“. Von hier aus auch 🎤🏛️', // Twitch-Clip HeadstrongOutstandingBearCharlietheUnicorn-vSJ_fr86xJDbRyGF 0:00
     'Zehn Segelschiffe hatte MC Adam 2023 hier im Hafen, hat er gereimt. Und den Palast dazu? 🏛️⛵', // derselbe Clip 0:46
+  ],
+  Monaco: [
+    'Goldene Buchstaben, grüne Engel: Vor diesem Casino war Adam im März 2022 live 🎰📱', // Wiki, 09.03.2022 Monaco und Nizza
+    'Casino voraus! Adam 2018: „in den meisten Casinos gesperrt“, er sei ja Kesselgucker 🎰😂', // 15dMc9rcCLo 2:50:55
   ],
   Montpellier: [
     'Adam 2015 hier: „Auf der weltweit größten Fußgängerzone“, so sagte es die Stadtrundfahrt 🚶😄', // 5LuiPJK5fo4 5:06 bis 5:16
@@ -277,6 +301,10 @@ export const BAUWERK_CHAT = {
   Prag: [
     'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
+  ],
+  Rotterdam: [
+    'Diesmal neigt Adam nicht die Kamera wie 2024 in Rotterdam: Die Häuser stehen so schief 🙃', // QtIUi7hYbXo 4:58
+    'Würfel zum Wohnen! Adam hat sich 2023 lieber einen mit 100 Seiten gekauft 🎲😂', // gZIZq9Ia09I 19:23
   ],
   Saarbrücken: [
     'Schöne Häuser hier! 2017 im Stream: „Ist halt auch viel Kameratechnik, muss man dazu sagen“ 🎥', // UOBSMzpMcIM 26:52
@@ -334,9 +362,17 @@ export const BAUWERK_CHAT = {
     '140 Heilige auf dem Dach! Adam 2022: „Chat, wer ist das da oben?“ Such dir einen aus 🗿😂', // b2Pq4dgkSMg 1:12
     'Alle schauen zu den Statuen hoch. Im Stream 2022 hieß es: „Boah, das sind einige Stühle“ 🪑😂', // b2Pq4dgkSMg 0:52
   ],
+  'Verwaltungsgemeinschaft Bad Mergentheim': [
+    '2018: „Es geht nicht nach Bad Mergentheim.“ 2025 dann doch: Start vom Navi XXL 🧭😂', // lO2fVi53ztY 3:20:28
+    'Ein Wappen am Rathaus! Adams Logos 2017: „unsere indischen Freelancer … für 10 $ pro Stück“ 😂', // ooln78a8Hw0 39:26
+  ],
   Warschau: [
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md
     'Acht Häuser, aber eine Rechnung: „Versucht mal zum Beispiel in Polen einzeln zu bezahlen“ 💸😂', // 7egdG4gxRYs 7:27
+  ],
+  Wetzlar: [
+    'Adam 2017 in Reihen: „Achtung, Fachwerkhaus, Kirchenstraße, da bitte nicht weitergehen“ 🏘️😂', // DpMZB71JMDM 1:10:08, Reihen bei Sinsheim
+    'Alte Münz heißt das Haus. 2018 in Mainz presste Adam „diese lustige Münze für das Publikum“ 🪙', // RaxZ46YXOaU 1:56:49 bis 1:56:53, der Name: plan/ORTE.md
   ],
   Worms: [
     'Kirche! Hannover, nach dem Zaubertrick: „Ciao, ich werde jetzt in die Kirche gehen.“ 🎩⛪', // fY5BlgRN4Mk 27:16

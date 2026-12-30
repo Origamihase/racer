@@ -398,7 +398,7 @@ const BUCHSTABEN = {
 };
 
 /** Schrift, Mitte bei u = 0, Höhe 1: auf(u, v) setzt einen Punkt der Schrift auf die Fläche. s: Strichstärke. */
-function schrift(F, text, auf, farbe, s = 0.17) {
+export function schrift(F, text, auf, farbe, s = 0.17) {
   const breite = c => Math.max(...BUCHSTABEN[c].flat().map(p => p[0]));
   const luft = 0.24;
   let x = -[...text].reduce((sum, c) => sum + breite(c) + luft, -luft) / 2;
