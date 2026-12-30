@@ -440,14 +440,16 @@ function haengeZeichen(b, zeichen) {
   };
   for (const { x, w, key, left } of zeichen) {
     const plaetze = [];
-    for (const rand of [0.35, w - 0.75, 1.2, w - 1.6, w / 2]) {
+    // (vor dem Schild, auch dem des Nachbarn, hängt nichts: Dort bleibt nur, was über ihm Platz hat; der Globus ist rund)
+    const vorm = (wx, unten) => unten < SCHILD && zeichen.some((q) => Math.abs(wx - q.x) < (schildBreite(q.w, q.key) * LADEN) / 2 + (key === 'travel' ? 0.36 : 0.2));
+    for (const rand of [0.35, w - 0.75, 0.2, w - 0.2, 1.2, w - 1.6, w / 2]) {
       const wx = x + (left ? w / 2 - rand : rand - w / 2) * LADEN;
       const arm = { z: 0, y: 4, L: 0.95, rand };
       const z = 0.95 * 0.66 * LADEN;
       if (frei(wx, SCHWELLE + 3.86 * LADEN, z)) plaetze.push(arm);
       const u = platte(wx, z);
       // (die Platte liegt in Metern, der Laden ist um LADEN größer; ihr Stab ist 18 cm lang)
-      if (u < 6 && frei(wx, u - 0.2 * LADEN, z)) plaetze.push({ z: z / LADEN, y: (u - SCHWELLE) / LADEN, L: 0, rand });
+      if (u < 6 && !vorm(wx, u - 1.1 * LADEN) && frei(wx, u - 0.2 * LADEN, z)) plaetze.push({ z: z / LADEN, y: (u - SCHWELLE) / LADEN, L: 0, rand });
     }
     if (plaetze.length) b.xf([x, SCHWELLE, 0], [0, 0, 0], LADEN, () => ladenzeichen(b, w, key, left, plaetze[0]));
   }

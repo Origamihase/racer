@@ -443,19 +443,19 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
         ok(zu < 1e-4, `${name} (${fern ? 'fern' : 'nah'}): Vor dem Schild ${k} steht etwas vom Haus (${Math.round(zu * 1e4)} cm²)`);
       }
       if (fern || tafeln.size) continue;
-      // die Konsolen unter dem Holzbalkon, zu erkennen an ihrer Stirn (14 × 60 cm)
+      // die Streben unter dem Holzbalkon, zu erkennen an ihrer Stirn (12 × 11 cm, haus-bau.js strebe)
       const mitten = new Set();
       for (const t of teile) {
         dreiecke(t, (p) => {
           const [von, bis] = [Math.min, Math.max].map((f) => [0, 1, 2].map((k) => f(...p.map((q) => q[k]))));
-          if (bis[2] - von[2] < 1e-3 && Math.abs(bis[0] - von[0] - 0.14) < 1e-3 && Math.abs(bis[1] - von[1] - 0.6) < 1e-3) mitten.add(Math.round((von[0] + bis[0]) * 50) / 100);
+          if (bis[2] - von[2] < 1e-3 && Math.abs(bis[0] - von[0] - 0.12) < 1e-3 && Math.abs(bis[1] - von[1] - 0.11) < 1e-3) mitten.add(Math.round((von[0] + bis[0]) * 50) / 100);
         });
       }
       if (!mitten.size) continue;
       balkone++;
       const reihe = [...mitten].sort((a, b) => a - b);
       const luecke = Math.max(...reihe.slice(1).map((x, i) => x - reihe[i]));
-      ok(luecke < 3, `${name}: Unter dem Balkon fehlt eine Konsole, obwohl dort kein Schild hängt (${luecke.toFixed(1)} m Lücke)`);
+      ok(luecke < 3, `${name}: Unter dem Balkon fehlt eine Strebe, obwohl dort kein Schild hängt (${luecke.toFixed(1)} m Lücke)`);
     }
   }
   ok(zahl > 800 && stile.size > 20, `Freie Sicht: nur ${zahl} Schilder in ${stile.size} Baustilen gemessen`);
