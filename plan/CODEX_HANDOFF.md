@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Fenster am Ende der Häuserzeile · Lauf 65
+
+[Auftrag und Zeichenaufrufe in Köln](https://github.com/Origamihase/racer/issues/532#issuecomment-8224548327)
+
+- Am Ortsausgang waren die letzten Hausseiten aus der Vorstadt in beiden Spiegeln und in der Rückfahrkamera kahl. `planOrt` verwendet an der offenen Seite jeder Reihe die vorhandene Fensterform. Der Platz, die Gassen und die Sichtlücken haben bis dahin ihre Fenster schon bekommen.
+- `haeuser` prüft die Scheiben und die Lichtwahl in beiden Detailstufen. In Mannheim fielen zuvor bei Start und Ankunft alle vier Wände durch. In der Gegenprobe an 148 Ortsplänen änderten sich 277 Stirnwände. Lage, Drehung und Maße der 158.327 aufgestellten Teile blieben gleich.
+- Im gebauten Spiel, Grafik Hoch, 640 × 360, blieben die Zeichenaufrufe in allen zwölf Messbildern gleich. In Köln im Rückwärtsgang mittags 360 / 361 / 360, nachts 361 / 362 / 361. Die 744 zusätzlichen Dreiecke am Modell werden je nach Blick bis zu dreimal gezeichnet. Beide Vorwärtsbilder waren pixelgleich.
+
 ## Startbedingungen im Verkehrslabor · Lauf 64
 
 [Nachweis und Vergleichsfahrt #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8221895968)
