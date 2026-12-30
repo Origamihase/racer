@@ -504,7 +504,7 @@ const [KB, CHOR, JOCH, KH, KF] = [12, 10, 7.8, 12.5, 19.7]; // halbe Breite, Lä
 const OST = -CHOR;
 const WEST = OST - 2 * JOCH;
 const [TB, TH, TIP] = [4.75, 34, 66.2]; // Turm: halbe Breite, Mauer, Spitze
-const TZ = WEST - TB + 0.1;
+const TZ = WEST - TB + 0.7; // 60 cm tiefer im Schiff als in echt, sonst ragt der Turm hinten über den Bauplatz
 const chorplan = [[4.3, -CHOR + 0.1], [4.3, -2.52], [1.78, 0], [-1.78, 0], [-4.3, -2.52], [-4.3, -CHOR + 0.1]];
 /** Hohes Fenster mit Spitzbogen: Rahmen aus hellem Stein, Bahnen und oben Maßwerk. */
 function kirchenfenster(b, x, y, w, h, bahnen = 3) {
