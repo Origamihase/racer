@@ -128,6 +128,10 @@ export const BAUWERK_CHAT = {
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
   ],
+  Gera: [
+    '2022 in Gera: „Der Führerschein ist leider hiermit weg.“ Vom Turm da sieht man jeden Fehler 👀🏰', // twc-FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj 0:00, Führerscheinprüfung in Gera
+    'Führerschein weg? „Was sagt denn die Bundesrepublik dazu?“ Da ist das Rathaus, frag mal 🏛️😅', // twc-FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj 0:13
+  ],
   'Landsberg am Lech': [
     '„Ihre Haare flogen im Wind, bis Edwald kam.“ Das Rathaus hat\'s gesehen und schweigt 🏛️🤫', // 1K5fyG-7hfY 0:16, Marienbrunnen in Landsberg am Lech
     '„Ich mag diesen Brunnen bis heute.“ Und dahinter ein Rathaus wie eine Torte 🎂', // 1K5fyG-7hfY 0:32

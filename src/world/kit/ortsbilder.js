@@ -47,6 +47,7 @@ import { rathaushofKoblenz } from './ortsbild-koblenz.js';
 import { haidplatzRegensburg } from './ortsbild-regensburg.js';
 import { marktplatzFritzlar } from './ortsbild-fritzlar.js';
 import { hauptplatzLandsberg } from './ortsbild-landsberg.js';
+import { marktGera } from './ortsbild-gera.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -231,7 +232,7 @@ export function ortsbilder() {
   platz('Gelbensande', 'Jagdschloss mit Fachwerk über Backstein', klinker(boegen(2, 12, 6, ziegel, fach(12, 8))), klinker(boegen(2, 10, 6, ziegel, fach(10, 7))), tanne(16));
   platz('Gelnhausen', 'Marienkirche mit spitzen Turmhelmen', spitz(6, 33, ziegel), spitz(6, 36, ziegel), kirche(13, 15, ziegel), turm('haube', 6, 24, sand));
   platz('Genf', 'Jet d’eau am See', segel(14, weiss), jet);
-  platz('Gera', 'Renaissance-Rathaus mit achteckigem Turm', palais(18, 12, sand, rot), turm('haube', 7, 26, stein));
+  platz('Gera', 'Rathaus am Markt', marktGera);
   platz('Gersfeld', 'Barockschloss im Park', tanne(14), palais(18, 11, gelb, ton), linde(13));
   platz('Gmund am Tegernsee', 'Lüftlmalerei und Segel am Tegernsee', alm(15, 11), segel(16, hellblau), tanne(13));
   platz('Graz', 'Rathaus am Hauptplatz', rathausGraz);

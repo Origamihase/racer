@@ -20,14 +20,14 @@ const FARBE = {
 const FLACH = { caps: 'f', sides: false };
 
 /** Waagerechte Leiste vor der Wand, Unterkante bei y. */
-const leiste = (b, x, y, w, h, vor, farbe) => b.F.box(x, y, vor / 2 - 0.005, w, h, vor + 0.01, farbe, { skip: 'k', bottom: true });
+export const leiste = (b, x, y, w, h, vor, farbe) => b.F.box(x, y, vor / 2 - 0.005, w, h, vor + 0.01, farbe, { skip: 'k', bottom: true });
 /** Aufgemaltes oder flaches Stück Stuck: die Punkte pts um (x, y), seine Fläche liegt bei z. */
-const flach = (b, pts, x, y, z, farbe) => b.F.extrude(outward(pts.map(([p, q]) => [x + p, y + q])), z - 0.012, z, farbe, FLACH);
+export const flach = (b, pts, x, y, z, farbe) => b.F.extrude(outward(pts.map(([p, q]) => [x + p, y + q])), z - 0.012, z, farbe, FLACH);
 /** Dasselbe erhaben: es steht von der Wand bis z vor. */
 const erhaben = (b, pts, x, y, z, farbe) => b.F.extrude(outward(pts.map(([p, q]) => [x + p, y + q])), 0, z, farbe, { caps: 'f', bottom: true });
 /** Punkte rechts der Mitte an der Achse x = 0 spiegeln und zu einem Umriss schließen. */
-const beidseits = pts => [...pts, ...pts.map(([x, y]) => [-x, y]).reverse()];
-const oval = (rx, ry, n) => circle(1, n).map(([p, q]) => [p * rx, q * ry]);
+export const beidseits = pts => [...pts, ...pts.map(([x, y]) => [-x, y]).reverse()];
+export const oval = (rx, ry, n) => circle(1, n).map(([p, q]) => [p * rx, q * ry]);
 /**
  * Rankenwerk aus Stuck in einem Feld: ein Stiel mit Blattpaaren, w breit und h hoch, unten bei y. Von weitem nur ein Umriss.
  * o: { z: so weit vor der Wand, paare, farbe }
@@ -48,7 +48,7 @@ function ranke(b, x, y, w, h, o) {
     flach(b, raute(w * 0.24, t * 0.5), x, y + v + t * 0.62, z + 0.016, farbe);
   }
 }
-const raute = (w, h) => [[w / 2, 0], [0, h / 2], [-w / 2, 0], [0, -h / 2]];
+export const raute = (w, h) => [[w / 2, 0], [0, h / 2], [-w / 2, 0], [0, -h / 2]];
 
 // ---- Das Historische Rathaus -------------------------------------------------------------------------------------------------------
 const R = 6.5; // halbe Breite

@@ -269,7 +269,7 @@ export const LANDMARK_DIMS = {
   "platz-Gelbensande": {"w":27,"d":11.4,"h":21.26},
   "platz-Gelnhausen": {"w":31,"d":11,"h":36},
   "platz-Genf": {"w":25,"d":11,"h":33},
-  "platz-Gera": {"w":25,"d":11,"h":26},
+  "platz-Gera": {"w":24,"d":12.4,"h":42.2},
   "platz-Gersfeld": {"w":30,"d":11,"h":15.9},
   "platz-Gmund am Tegernsee": {"w":32,"d":11,"h":16},
   "platz-Graz": {"w":42,"d":12.6,"h":32.2},
