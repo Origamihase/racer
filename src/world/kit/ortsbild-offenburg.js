@@ -68,9 +68,9 @@ function stockfenster(b, x, y, zu, schmal = 1) {
 function blechdach(b, x, w, vor = 1) {
   const { F, lod } = b;
   const { blech, falz, brett } = FARBE;
-  F.box(x, 3.06, vor / 2, w, 0.16, vor, brett, { skip: 'kt', bottom: true });
+  F.box(x, 3.06, vor / 2, w, 0.15, vor, brett, { skip: 'kt', bottom: true }); // endet unter dem Blech
   b.dach(() => {
-    F.frust(x, 3.2, 0, w + 0.06, 2 * vor + 0.06, w - 0.5, vor * 1.2, 0.3, blech, { skip: 'kb' });
+    F.frust(x, 3.2, 0, w + 0.2, 2 * vor + 0.2, w - 0.5, vor * 1.2, 0.3, blech, { skip: 'k', bottom: true });
     F.frust(x, 3.5, 0, w - 0.5, vor * 1.2, w - 0.8, 0.3, 0.52, blech, { skip: 'kb' });
     F.box(x, 4.02, 0.04, w - 0.76, 0.07, 0.24, falz, { skip: 'k', bottom: true });
   });
@@ -78,9 +78,9 @@ function blechdach(b, x, w, vor = 1) {
   // die Stehfalze
   const n = Math.round(w / 0.62);
   for (let i = 1; i < n; i++) {
-    const [u0, u1, u2] = [w, w - 0.5, w - 0.8].map(q => x + (i / n - 0.5) * q);
+    const [u0, u1, u2] = [w + 0.14, w - 0.5, w - 0.8].map(q => x + (i / n - 0.5) * q);
     b.dach(() => {
-      F.quad([u0 - 0.02, 3.215, vor + 0.03], [u0 + 0.02, 3.215, vor + 0.03], [u1 + 0.02, 3.515, vor * 0.6 + 0.015], [u1 - 0.02, 3.515, vor * 0.6 + 0.015], falz);
+      F.quad([u0 - 0.02, 3.215, vor + 0.1], [u0 + 0.02, 3.215, vor + 0.1], [u1 + 0.02, 3.515, vor * 0.6 + 0.015], [u1 - 0.02, 3.515, vor * 0.6 + 0.015], falz);
       F.quad([u1 - 0.02, 3.515, vor * 0.6 + 0.015], [u1 + 0.02, 3.515, vor * 0.6 + 0.015], [u2 + 0.02, 4.02, 0.165], [u2 - 0.02, 4.02, 0.165], falz);
     });
   }
@@ -296,9 +296,10 @@ function hinterhaus(b) {
   const { rosa, dachrot, brett } = FARBE;
   const [x0, x1, t, f, z0, z1] = [-1.5, 5.6, 8.6, 15.4, -TIEF - 0.05, -18.9];
   const [m, k] = [(x0 + x1) / 2, (f - t) / ((x1 - x0) / 2)];
-  F.poly([[x0, 0, z0], [x1, 0, z0], [x1, t, z0], [m, f - 0.06, z0], [x0, t, z0]], rosa);
-  F.poly([[x1, 0, z1], [x0, 0, z1], [x0, t, z1], [m, f - 0.06, z1], [x1, t, z1]], rosa);
-  for (const [s, x] of [[-1, x0], [1, x1]]) b.at(x, 0, (z0 + z1) / 2, (s * Math.PI) / 2, () => F.rect(0, 0, 0, z0 - z1, t, rosa));
+  const [th, fh] = [t - 0.08, f - 0.08]; // die Wände enden unter der Dachfläche
+  F.poly([[x0, 0, z0], [x1, 0, z0], [x1, th, z0], [m, fh, z0], [x0, th, z0]], rosa);
+  F.poly([[x1, 0, z1], [x0, 0, z1], [x0, th, z1], [m, fh, z1], [x1, th, z1]], rosa);
+  for (const [s, x] of [[-1, x0], [1, x1]]) b.at(x, 0, (z0 + z1) / 2, (s * Math.PI) / 2, () => F.rect(0, 0, 0, z0 - z1, th, rosa));
   const v = 0.35;
   b.dach(() => F.extrude(outward([[x0 - v, t - v * k], [m, f], [x1 + v, t - v * k], [x1 + v, t - v * k + 0.2], [m, f + 0.24], [x0 - v, t - v * k + 0.2]]), z1 - 0.2, z0 + 0.22, dachrot, { caps: 'fb', bottom: true }));
   if (!lod) F.box(m, 12.6, z0 + 0.03, 0.7, 0.9, 0.06, brett, { skip: 'k', bottom: true });
