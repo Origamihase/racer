@@ -35,6 +35,7 @@ import { andenkenAm } from '../../data-andenken.js';
 import { gradAmOrt } from '../temperatur.js';
 import { feldtag, natur, schneedecke } from '../jahreszeit.js';
 import { gegendVon } from './gegend.js';
+import { VORN } from './vorgarten.js';
 import { heute, istZeit } from '../../game/festzeit.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
 import { ERLEBNIS_ORTE } from '../../data-erlebnisse.js';
@@ -138,7 +139,11 @@ function ortsWunsch(sec, markt, andenken, kalender) {
   // Dieselben Rasenstücke wie im Sommer. Löwenzahn blüht ab Mitte
   // April, Gänseblümchen noch im Sommer, auf den Inseln auch länger.
   const tag = kalender && feldtag(kalender, gegendVon(p.cc, p.lat, p.lon));
+  const { x, y } = project(p.lat, p.lon);
+  const key = gegendVon(p.cc, p.lat, p.lon, heightAt(x, y));
   return {
+    // Zäune und Blumen der Gegend, für den Rand des Brunnenplatzes (kit/platzrand.js)
+    vorn: { key, ...(VORN[key] ?? VORN.mitte) },
     // Wie bei der Kleidung (garderobe.js) endet der kühle Bereich bei gerundeten 14 °C.
     aussencafe: !kalender || Math.round(grad) > 14,
     rasenbluete: tag == null || (tag >= 105 && tag < 244),
