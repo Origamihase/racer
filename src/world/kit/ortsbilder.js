@@ -65,6 +65,7 @@ import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
 import { grosserPlanCelle } from './ortsbild-celle.js';
+import { kaiserbadTeplice } from './ortsbild-teplice.js';
 import { marktkircheNeuwied } from './ortsbild-neuwied.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
 import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
@@ -481,7 +482,8 @@ export function ortsbilder() {
   platz('Stuer', 'Holztor am Bärenwald', tanne(17), boegen(1, 10, 8, holz, giebel(10, 6, holz, schiefer)), tanne(14));
   platz('Sylt', 'Friesenhaus am Leuchtturm', giebel(14, 7, weiss, PAL.hay), turm('feuer', 6, 22, weiss, rot));
   platz('São Vicente', 'Bunte Kolonialfassaden am Hafen von Mindelo', lauben(11, 9, hellblau), palme(13), land(10, 9, gelb), segel(14, rot));
-  platz('Teplice', 'Weiße Kolonnaden und Schlosskirche', zwiebel(7, 24, weiss, schiefer), boegen(5, 24, 7, weiss, land(23, 8, gelb, grau)));
+  platz('Teplice', 'Kaiserbad am Kurgarten', kaiserbadTeplice);
+  dahinter('Teplice', 'Weiße Kolonnaden und Schlosskirche', zwiebel(7, 24, weiss, schiefer), boegen(5, 24, 7, weiss, land(23, 8, gelb, grau)));
   platz('The Colony', 'Backsteinhäuser am Lewisville Lake', giebel(13, 7, ziegel, holz), speicher('wasser', 9, 23, hellblau), linde(12));
   platz('Thun', 'Schloss mit vier Ecktürmen', rund(6, 25, weiss, rot), giebel(15, 18, weiss, holz), rund(6, 25, weiss, rot));
   platz('Timmendorfer Strand', 'Strandpromenade und Seebrücke', hotel(19, 16), boegen(3, 15, 5, weiss, giebel(9, 6, weiss, grau)));
