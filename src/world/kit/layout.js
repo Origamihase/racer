@@ -27,6 +27,7 @@ import { dahinter, kulissenfarbe } from './kulisse.js';
 import { hausBasis, ordneNachbarn } from './nachbarn.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
+import { planPlatzrand } from './platzrand.js';
 import { amStueck, inHuelle } from '../../util.js';
 
 // Ortsprofil und Brunnenauswahl stehen in ortsprofil.js (darauf baut auch brunnenpass.js); hier weitergereicht
@@ -2292,6 +2293,17 @@ export function* planOrt(place, opts = {}) {
       strasse: marktStrasse(), sx, top, aabb, touches,
     });
     yield;
+  }
+  // Der Rand des Brunnenplatzes und der Lücken vor einem Wahrzeichen (platzrand.js): zuletzt, eigener Zufall. Der übrige Plan bleibt,
+  // wie er ist. Bäume und Zäune stehen erst hinter der Sichtlinie (views), davor nur Niedriges.
+  if (opts.vorn && !modell && opts.tiefe !== false && opts.has) {
+    const zonen = views.filter((v) => v.blick).map((v) => ({ side: v.side, u0: v.u0, u1: v.u1, tief: v.tief })).filter((v) => v.tief < lineD + 60);
+    zonen.unshift({ side: 1, u0: greenU0, u1: sq.u0, tief: sq.d1 + 4, platz: sq.d1, stadt: !!stadt });
+    yield* inHuelle(stumm, planPlatzrand(plan, {
+      ort: place.key ?? place.name ?? 'Ort', size, zonen, vorn: opts.vorn, note: prof.note, trees, add, infoOf: infoRest, has: opts.has, sx, toRoad, lineD, top, aabb, touches,
+      frei: (it, b, hoch) => nachRegeln(it, infoRest) && !(river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank + 1)) &&
+        !(hoch && imBlick(it.x > STREET.curbL ? 1 : -1, b)) && !keep.some((q) => touches(aabbOf(q.side, 0, lineD + 60, q.u0, q.u1), b)) && -b[3] > 14 && -b[2] < len - 14,
+    }));
   }
   // An einem offenen Platz sieht man die Giebel der nächsten hinteren Häuserreihen.
   // Nur diese bekommen Seitenfenster, bei unverändertem Grundriss und Farbton.

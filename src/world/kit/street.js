@@ -32,6 +32,7 @@ import { ortsstueckeWechsel3 } from './ortsstuecke-wechsel3.js';
 import { fein, ring as reif, schlaufe } from './feinbau.js';
 import { platzkatze } from './platzkatze.js';
 import { PAVES } from './steckbrief.js';
+import { RAND } from './platzrand.js';
 import { frei } from './stil.js';
 import { weihnachtsschmuck } from './weihnachtsschmuck.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
@@ -367,7 +368,8 @@ for (const [key, P] of Object.entries(PAVES)) {
  * Rasenstück 8 × 8 m (Ursprung in der Mitte) für Grünstreifen, Höfe und kleine Parks (blumen.js rasen). lawn:1 … lawn:3
  * blühen, jedes an anderen Stellen; lawn:r … lawn:r3 liegen mit der Seite −x am Gehweg.
  */
-const LAWN = mix(mix(PAL.grass[0], PAL.grass[1], 0.35), mix(PAL.grass[1], PAL.grass[2], 0.2), 0.5);
+// (im Sommer so hell wie die Wiese daneben, ground.js: Sonst liegt das Stück mit einer Kante darin wie ein Teppich)
+const LAWN = mix(PAL.grass[1], PAL.grass[2], 0.22);
 for (const kante of [false, true]) for (const bluete of [0, 1, 2, 3]) {
   const name = 'lawn' + (kante || bluete ? ':' : '') + (kante ? 'r' : '') + (bluete || '');
   defs[name] = {
@@ -388,7 +390,12 @@ defs.gasse = {
   kind: 'ground', far: true, fade: 0.2, low: 1,
   make(b) {
     flat(b.F, -3.5, -4, 3.5, 4, 0.03, PAL.asphaltTown);
-    for (const s of [-1, 1]) flat(b.F, s > 0 ? 3.5 : -6, -4, s > 0 ? 6 : -3.5, 4, GROUND_Y, SLAB[s > 0 ? 0 : 1]);
+    // (mit Bordstein: Ohne ihn stand zwischen Asphalt und Gehweg eine Handbreit Wiese, nachts eine leuchtend grüne Linie)
+    for (const s of [-1, 1]) {
+      flat(b.F, s > 0 ? 3.7 : -6, -4, s > 0 ? 6 : -3.7, 4, GROUND_Y, SLAB[s > 0 ? 0 : 1]);
+      b.F.quad([s * 3.7, GROUND_Y, -4 * s], [s * 3.5, GROUND_Y, -4 * s], [s * 3.5, GROUND_Y, 4 * s], [s * 3.7, GROUND_Y, 4 * s], KERB, { flat: true });
+      b.F.quad([s * 3.5, GROUND_Y, -4 * s], [s * 3.5, -0.03, -4 * s], [s * 3.5, -0.03, 4 * s], [s * 3.5, GROUND_Y, 4 * s], KERB, { flat: true, k: 0.86 });
+    }
     return { w: 12, d: 8, h: GROUND_Y, r: 6, centre: true };
   },
 };
@@ -1067,14 +1074,19 @@ function kastanie(b, kerzen) {
   return { w: 4.0, d: 4.0, h: 6.2, r: 2.0 };
 }
 prop('treeKastanie', 'tree', (b) => kastanie(b, false));
-/** Rindenflecken und -striche: kleine Rechtecke auf dem geschwungenen Stamm (mitte aus baumStamm, Radius r verjüngt). */
+/**
+ * Rindenflecken und -striche auf dem geschwungenen Stamm (mitte aus baumStamm, Radius r verjüngt): Sie liegen um ihn herum und
+ * laufen zu den Seiten hin aus. Als ebene Rechtecke standen sie bis zum 30.12.2026 am Rand vom Stamm ab wie Klebezettel.
+ */
 function rinde(b, mitte, th, r, n, y0, dy, w, hh, cols, da) {
   for (let i = 0; i < n; i++) {
     const a = i * da;
     const y = y0 + i * dy;
-    const [cx, , cz] = mitte(y);
-    const rr = r * (1 - (0.3 * y) / th) + 0.004;
-    b.at(cx + Math.sin(a) * rr, y, cz + Math.cos(a) * rr, a, () => b.F.rect(0, 0, 0.004, w, hh, cols[i % cols.length], { flat: true }));
+    const [cx, , cz] = mitte(y + hh / 2);
+    const rr = r * (1 - (0.3 * y) / th) + 0.006;
+    const p = (q, t) => [cx + Math.sin(a + (q * w) / rr / 2) * rr, y + hh * t, cz + Math.cos(a + (q * w) / rr / 2) * rr];
+    const u = 0.14 * Math.sin(i * 3.7);
+    b.F.poly([p(-1, 0.3 - u), p(-0.35, u > 0 ? 0 : 0.08), p(0.4, u > 0 ? 0.1 : 0), p(1, 0.36 + u), p(1, 0.66 + u), p(0.3, 1), p(-0.4, 0.93), p(-1, 0.7 - u)], cols[i % cols.length], { flat: true });
   }
 }
 // Platane: gefleckter, heller Stamm, lichte, unregelmäßige Krone in hellem Grün
@@ -1084,7 +1096,7 @@ prop('treePlatane', 'tree', (b) => {
   const near = b.lod === 0;
   const bark = 0xc9bfa8;
   const mitte = baumStamm(b, 0, 0, 0, 5.0, { r: 0.17, col: bark, schwung: [0.16, -0.1], aeste: near ? astZiele(PLATANE, 4) : [], ab: 0.66 });
-  if (near) rinde(b, mitte, 5.0, 0.17, 7, 0.5, 0.4, 0.14, 0.22, [0xe4dcc6, 0x9c9478], 1.7);
+  if (near) rinde(b, mitte, 5.0, 0.17, 7, 0.5, 0.4, 0.17, 0.3, [0xdcd3bc, 0xa79d82], 1.7);
   polster(b, near ? PLATANE : [[0, 5.0, 0, 2.0, 0.9]], TREE_COL.platane);
   return { w: 4.0, d: 4.0, h: 7.0, r: 2.0 };
 });
@@ -1836,6 +1848,8 @@ unique('carouselTurning', 'fair', { w: 9.2, d: 9.2, h: 7, animated: true }, (kit
 });
 defs.carouselBase = { kind: 'part', far: true, tints: [PAL.red, 0x3f8fd0, 0xf4a6c0], make: (b) => (carouselParts(b, false), { w: 9.2, d: 9.2, h: 7 }) };
 defs.carouselRide = { kind: 'part', far: true, make: (b) => (carouselParts(b, true), { w: 8, d: 8, h: 4 }) };
+// Beete, Zäune und Pflanzen am Rand des Brunnenplatzes (platzrand.js)
+for (const [name, { kind, make }] of Object.entries(RAND)) prop(name, kind, make);
 
 /** Straßenmöbel und Plätze. */
 export function createStreetKit(F) {
