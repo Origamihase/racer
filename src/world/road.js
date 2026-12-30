@@ -15,6 +15,8 @@ export const GRASS_TINT = new THREE.Color(1, 1, 1);
 // Asphalt trocken und bei Nässe w (0 … 1: dunkler und spiegelnder): für die Autobahn und für die Straßen der XXL-Welt
 // (roadkit.js), damit der Belag an Ausfahrt und Auffahrt ohne Kante weiterläuft
 export const ASPHALT = { roughness: 0.9, metalness: 0, envMapIntensity: 0.3 };
+/** So nass macht ein Schauer der Stärke w die Straße, wenn der Anteil flocken davon Schnee ist: Bei Frost ist sie nur feucht. */
+export const nassBei = (w, flocken) => w * (1 - 0.55 * flocken);
 export function wetAsphalt(m, w) {
   m.roughness = ASPHALT.roughness - w * 0.64;
   m.color.setScalar(1 - w * 0.42);

@@ -1073,7 +1073,7 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
       a = STEUER;
       a.u = wagen ?? 0;
     }
-    const regen = core.uWater ? core.uWater.value.y : 0;
+    const regen = core.schauer ?? 0;
     bild++;
     // (nach einem Schnitt oder Sprung stimmt nichts mehr von eben)
     messen(t, a, !(Math.abs(t - letzt.t) < 0.3 && Math.abs(a.x - letzt.x) + Math.abs(a.u - letzt.a) < 4));

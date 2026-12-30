@@ -2924,6 +2924,47 @@ export const CHAT_MEHR = {
     'Alles aufgegessen! „Wieso regnet es dann jetzt?“ – „Ich weiß es auch nicht.“ 🍽️🌧️',
     'Hannover 2017: „Leute, das eskaliert draußen gerade richtig.“ 🌧️🔥',
   ],
+  // Schneefall (Game.schneit), Belege in dieser Reihenfolge. snow: Torfhaus 07.12.2017 (noKPMVtPuT0 5:22; qZpPanLJ5TY 1:36:03,
+  // 1:44:01, 2:09:49, 1:36:51, 2:12, 3:38:34, 36:26) · Twitch Clips Folge 6 (w-RJzKA3xv0 2:07) · Seattle 28.12.2021 (5ByMA-cwhyk
+  // 10:16, 12:25) und 29.12.2021 (HbYc0dIOaOU 0:13, 6:06) · Elend 28.12.2017 (yrzjiFv1ucU 31:58) · Messe 04.02.2024 (7Gos6aPOktI
+  // 8:08) · Clip „Leise rieselt der Schnee“ 16.12.2023 (0:22) · Saarbrücken 31.01.2017 (UOBSMzpMcIM 3:36:59) · Miniatur
+  // Wunderland 29.03.2018 (s-PawEX72hw 3:56:03) · Malente 01.03.2018 (lwxJ23KDycI 11:57)
+  snow: [
+    '„Denkt dran: kein gelber Schnee.“ ❄️😂',
+    'Torfhaus 2017: „Den coolen Schnee müssen wir trennen von dem nicht coolen Schnee“ 😎❄️',
+    'Hunger? Adam hat 2017 Plätzchen aus Schnee gebacken. „Umluft ist King“ 🍪❄️',
+    'Nudeln in Schneewasser: „Und die haben sogar Wasser gespart, was ich eh nicht bezahle.“ 🍝❄️',
+    '„Schnee ist nun mal manchmal eigenwillig. Es ist nur Wasser.“ ❄️😇',
+    'Schneeball werfen? In Torfhaus wehte der Wind Adam die Schneebälle aus der Hand 🌬️❄️',
+    'Ein Schneeengel? „Ja, gerne. Äh, gleich. Ich hab nur eine Hose.“ 👖❄️',
+    'Adam in Torfhaus: „Wie viel Schnee liegt hier eigentlich im Sommer?“ – „Im Sommer gar nicht.“ ☀️😂',
+    'Terrine mit Schnee aufgießen? „Das ist ja schließlich auch Wasser“ 🍜❄️',
+    'Winterdienst à la Adam: In Seattle bestellte er 21 Mal Gratis-Salz. Er bekam zwei 🧂😂',
+    'Adam im Schnee von Seattle: „Aber ich habe zu viel Salz!“ 🧂❄️',
+    '„Hier ist gestreut. Nein, das ist Schnee.“ ❄️😂',
+    '„Komm, wir gucken uns an, wie der Schnee runterkommt.“ Zwei Sekunden später traf er Adam im Gesicht ❄️😂',
+    'Kekse in den Schnee gefallen? Dafür hatte Adam die „Zwei-bis-fünf-Sekunden-Regel“ 🍪❄️',
+    '„Ich bin ein Schneemann?“ – „Nein.“ ⛄😂',
+    'Leise rieselt der Schnee … „Wie geht\'s denn dann weiter?“ – „Ja, das weiß ich nicht.“ 🎶😂',
+    'Adam hatte früher eine Homepage „mit Schneeflocken und JavaScript“. Sieht hier gerade auch so aus 💻❄️',
+    'Schneemann bauen? Im Miniatur Wunderland steht einer im Dixi-Klo ⛄🚽',
+    '[fruehling] Wie Adam im März in Malente: „wie Weihnachtsschnee – drei Monate zu spät, Leute“ 📅❄️',
+  ],
+  // snowEnd: Torfhaus 07.12.2017 (qZpPanLJ5TY 1:51:09) · Elend 28.12.2017 (yrzjiFv1ucU 33:40) · Seattle 29.12.2021 (HbYc0dIOaOU 5:16)
+  snowEnd: [
+    '[schnee] Und jetzt? Adam 2017: „Und dann hat man Schnee, mit dem man Iglo bauen kann.“ ⛄',
+    'Schneefall vorbei. „Ich will ein bisschen Gras über die Sache wachsen lassen.“ 🌱❄️',
+    '[schnee] Wer räumt jetzt? In Seattle keiner: Da wartet man, bis alles wieder weg ist ❄️😂',
+  ],
+  // snowStart: Kapstadt 18.01.2018 (KgxbC_v_Z24 0:06) · Norwegen 30.04.2023 (Clip von F Cam) · Osthessen 05.10.2017 (9gUbPeF9DaI
+  // 1:09:47) · Lahnstein 30.11.2017 (Z273llf3ERk 1:29) · Torfhaus 07.12.2017 (qZpPanLJ5TY 8:48, der Chat)
+  snowStart: [
+    'Adam 2018 aus Kapstadt: „Party People, es ist Schneesturm in Deutschland“ 🌨️',
+    'Wie in Norwegen: „Schneeballschlacht!“ ❄️',
+    '„Einmal im Schnee eskalieren müssen wir doch“ ❄️🔥',
+    'Schnee! Wie 2017 in Lahnstein, da schneite es gleich zum Streamstart ❄️',
+    'Wie der Chat in Torfhaus: Wenn heute keine Schneeballschlacht kommt, „dann weine ich“ ❄️😭',
+  ],
   rechtsFahren: [
     '„Falsche Seite. Wo will er hin? Zurück.“ ➡️😂',
     '[rechtsverkehr] „… ich bin jetzt der Schnellste auf meiner linken Spur.“ Rechts rüber! ➡️😂',

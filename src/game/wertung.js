@@ -43,12 +43,13 @@ export const ZUSTAND = {
   zaun: { deckel: 5, titel: 'Ein Brunnen mit Zaun', fazit: ['Dieser hier hat einen Zaun.', 'Aber trotzdem ist es ein Brunnen.'], strahlen: true },
 };
 
-const LICHT_ICON = { sonne: '☀️', regen: '🌧️', wolken: '⛅', nacht: '🌙', daemmerung: '🌆' };
+const LICHT_ICON = { sonne: '☀️', regen: '🌧️', schnee: '❄️', wolken: '⛅', nacht: '🌙', daemmerung: '🌆' };
 
 /** Dasselbe Licht wie in der Szene (game.weather und die Reiseuhr in Minuten). */
 export function lichtAus(weather, clock = START_MINUTEN) {
   const level = weather?.level ?? 0;
   const sky = weather?.sky ?? 0;
+  if (level > 0.2 && (weather.flocken ?? 0) > 0.5) return { key: 'schnee', text: 'Schneefall', punkte: 6 };
   if (level > 0.2) return { key: 'regen', text: 'Regen', punkte: 4 };
   if (istNacht(clock)) return { key: 'nacht', text: 'Nacht', punkte: 6 };
   const phase = tageslicht(clock);
@@ -150,6 +151,7 @@ export const WERTUNG_CHAT = {
   zustand: ['Trotzdem ein Brunnen ❤', 'Armer Brunnen 😢', 'Wir sammeln fleißig, auch solche Brunnen 😅'],
   regenbogen: ['REGENBOGEN 🌈', 'Brunnen UND Regenbogen 🌈⛲', 'Seht ihr den Regenbogen?! 🌈'],
   regen: ['Dieser Regen ist auch ein schöner Brunnen 🌧️', 'Der Regen ist auch ein schöner Brunnen 💦'],
+  schnee: ['Ein Brunnen im Schneegestöber ❄️⛲', 'Oben Schnee, unten Wasser. Schöner Brunnen! ❄️💦'],
   fantasie: ['Nach Adams Maßband bestimmt {m} 😂', 'Adam schätzt wieder {m} 📏', '{m}?? Glaub ich sofort 😂'],
   zuSchoen: ['Es ist zu schön. Ich kann das nicht. 😭', 'Zu schön 😭🌈'],
 };

@@ -938,9 +938,12 @@ export function cityCore(F) {
       textMats: new Map(),
       // je Seite (vorn / beidseitig) das zuletzt freigegebene Textmaterial, ohne Leinwand (siehe release)
       textKeep: new Map(),
-      /** Wasser bewegen: t = Zeit in Sekunden (steht sie, steht das Wasser), rain = Regenstärke 0 … 1. */
-      setWater(t, rain = 0) {
-        uWater.value.set(t % 3600, rain);
+      // Stärke des Schauers, ob Regen oder Schnee: Danach gehen die Schirme auf (leben.js)
+      schauer: 0,
+      /** Wasser bewegen: t = Zeit in Sekunden (steht sie, steht das Wasser), rain = Schauer 0 … 1, davon flocken Schnee. */
+      setWater(t, rain = 0, flocken = 0) {
+        uWater.value.set(t % 3600, rain * (1 - flocken));
+        this.schauer = rain;
         // die Bodenflecken werden bei Regen kräftiger, wie die der Autos (dort fehlt der Schatten der Sonne)
         regen = rain;
         if (fleck) fleck.opacity = fleckDeckung(rain);

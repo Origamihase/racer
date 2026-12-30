@@ -200,6 +200,8 @@ export function ausrichten(a, psi, grenze) {
 // Viertel seiner Buntheit (Stylized 3D, Paket P1). Mit AgX allein stand der Zenit bei OKLab L 0,64 und C 0,125, die
 // Mitte bei L 0,75 und C 0,095; das fand der Eigentümer nach Stufe 1 „noch etwas fahl“. Mit dem Look der Welt jetzt
 // Zenit L 0,61 bei C 0,150, Mitte L 0,74 bei C 0,112: ein klarer Sonnenhimmel, ein Hauch kräftiger als vor dem Umbau.
+// Schneefall: fast weiß, kaum blau (setSchneefall)
+const SCHNEE_DUNST = new THREE.Color(0.74, 0.78, 0.84);
 const ABEND_DUNST = new THREE.Color(1.34, 0.53, 0.29);
 const NACHT_DUNST = new THREE.Color(0.026, 0.051, 0.115);
 const ABEND_LICHT = new THREE.Color(1.0, 0.46, 0.20);
@@ -692,6 +694,7 @@ export class Sky {
     this.renderer = renderer;
     this.scene = scene;
     this.overcast = 0;
+    this.schneefall = 0;
     // Sonne im Kartenrahmen (fest) und in der Welt (um den Kurs psi des Spielers gedreht, siehe turn)
     this.sunDirMap = new THREE.Vector3(0.52, 0.6, 0.6).normalize();
     this.sunDir = this.sunDirMap.clone();
@@ -1575,6 +1578,11 @@ export class Sky {
     this.overcast = clamp(v, 0, 1);
   }
 
+  /** Schneefall 0 … 1: Die Ferne verschwindet heller und näher als im Regen. */
+  setSchneefall(v) {
+    this.schneefall = clamp(v, 0, 1);
+  }
+
   /** Schattenkasten passend zur Schattenkarte der Qualitätsstufe (2048: voll, 1024: 0,7). Gibt den Faktor zurück. */
   shadowBox() {
     const sh = this.sun.shadow;
@@ -1697,7 +1705,7 @@ export class Sky {
     const gold = (phase?.gold ?? 0) * (1 - o);
     this.uniforms.uTimeSky.value.set(night, phase?.gold ?? 0);
     this.uniforms.uOvercast.value = o;
-    this.fogColor.copy(this.fogClear).lerp(this.fogRain, o);
+    this.fogColor.copy(this.fogClear).lerp(this.fogRain, o).lerp(SCHNEE_DUNST, this.schneefall * 0.6);
     this.envFog.copy(this.fogColor);
     this.fogColor.lerp(ABEND_DUNST, gold).lerp(NACHT_DUNST, night);
     this.scene.environmentIntensity = (1 - 0.4 * gold) * (1 - (1 - SPIEGELUNG_NACHT) * night);
@@ -1705,7 +1713,8 @@ export class Sky {
     sunUniforms.uTag.value = (1 - 0.53 * gold) * (1 - 0.87 * night);
     const fog = this.scene.fog;
     fog.near = lerp(FOG.near, FOG.rainNear, o);
-    fog.far = lerp(FOG.far, FOG.rainFar, o);
+    fog.far = lerp(FOG.far, FOG.rainFar, o) * lerp(1, 0.68, this.schneefall);
+    fog.near *= lerp(1, 0.5, this.schneefall);
     const light = worldLight(o, this.light);
     this.sun.intensity = light.sun;
     this.sun.color.fromArray(light.sunColor);

@@ -110,6 +110,12 @@ export const WUENSCHE = {
     wunsch: 'Regen, damit der Wischer zuckt! 🌧️',
     kurz: 'Regen für den Wischer',
     erfuellt: ['WUNSCH ERFÜLLT! Es regnet! 🌧️⛲', 'Der Wunschbrunnen liefert 🌧️', 'Jetzt zuckt er gleich 😂🌧️'],
+    // … und bei Frost
+    schnee: {
+      wunsch: 'Schnee, damit der Wischer zuckt! ❄️',
+      kurz: 'Schnee für den Wischer',
+      erfuellt: ['WUNSCH ERFÜLLT! Es schneit! ❄️⛲', 'Der Wunschbrunnen liefert Schnee ❄️', 'Jetzt zuckt er gleich 😂❄️'],
+    },
   },
   raid: {
     wunsch: 'einen Raid von {gast}! {zeichen}',
@@ -122,9 +128,9 @@ export const WUENSCHE = {
     erfuellt: ['WUNSCH ERFÜLLT! 💶⛲', 'Der Wunschbrunnen zahlt aus 💶', 'Geldregen, wie bestellt 💶✨'],
   },
 };
-/** Die Texte eines Wunschs (wunsch, kurz, erfuellt), beim Raid mit dem, der ihn bringt (gast: grosse.js RAIDER). */
-export function wunschTexte(kind, gast = null) {
-  const { wunsch, kurz, erfuellt } = WUENSCHE[kind];
+/** Die Texte eines Wunschs (wunsch, kurz, erfuellt), beim Raid mit dem, der ihn bringt (gast: grosse.js RAIDER), Regen bei Frost als Schnee. */
+export function wunschTexte(kind, gast = null, schnee = false) {
+  const { wunsch, kurz, erfuellt } = (schnee && WUENSCHE[kind].schnee) || WUENSCHE[kind];
   const setze = (t) => (gast ? t.replace('{gast}', gast.name).replace('{ruf}', gast.kurz).replace('{zeichen}', gast.zeichen) : t);
   return { wunsch: setze(wunsch), kurz: setze(kurz), erfuellt: erfuellt.map(setze) };
 }

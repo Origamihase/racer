@@ -1673,8 +1673,13 @@ export class ZielPart {
     const stufe = w.zustand !== 'an' ? C.zustand : C[w.stufe.key];
     this.later(1.4, () => this.chat(one(stufe), name()));
     if (w.regenbogen) this.later(2.6, () => this.chat(one(w.gesamt >= 10 ? C.zuSchoen : C.regenbogen), name()));
-    // (die Wertung kennt das Wetter vom Halt: Der Chat zeigt auf den Regen nur, wenn es jetzt noch regnet)
-    else if (w.zeilen.some((z) => z.name === 'Licht' && z.wert === 'Regen')) this.later(2.6, () => lichtAus(this.weather, this.clock).key === 'regen' && this.chat(one(C.regen), name()));
+    // (die Wertung kennt das Wetter vom Halt: Der Chat zeigt auf Regen oder Schnee nur, wenn er jetzt noch fällt)
+    else if (w.zeilen.some((z) => z.name === 'Licht' && (z.wert === 'Regen' || z.wert === 'Schneefall'))) {
+      this.later(2.6, () => {
+        const jetzt = lichtAus(this.weather, this.clock).key;
+        if (jetzt === 'regen' || jetzt === 'schnee') this.chat(one(C[jetzt]), name());
+      });
+    }
     else if (R() < 0.35) {
       const m = meter(w.fantasie);
       this.later(2.8, () => this.chat(one(C.fantasie).replace('{m}', m), name()));
@@ -1778,10 +1783,12 @@ export class ZielPart {
     const name = viewerNameAt(Math.floor(R() * 9973));
     // (ein Raid: von dem, der als Nächster vorbeikommt, König Knolli oder Scarbex – grosse.js)
     const gast = kind === 'raid' ? this.grosse.raider : null;
-    tv.wunsch = { kind, name, gast, ok: R() < WUNSCH.chance };
+    // (bei Frost wünscht er sich Schnee)
+    const schnee = kind === 'regen' && this.flockenHier() > 0.5;
+    tv.wunsch = { kind, name, gast, schnee, ok: R() < WUNSCH.chance };
     const a = W.chatAufruf[Math.floor(R() * W.chatAufruf.length)];
     this.later(1.0 + R() * 0.5, () => this.chat(a, viewerNameAt(Math.floor(R() * 9973))));
-    this.later(2.4, () => this.chat('🪙 Ich wünsche mir ' + wunschTexte(kind, gast).wunsch, name));
+    this.later(2.4, () => this.chat('🪙 Ich wünsche mir ' + wunschTexte(kind, gast, schnee).wunsch, name));
     if (tv.debate) this.later(3.6, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
   }
 
@@ -1811,16 +1818,16 @@ export class ZielPart {
     const W = WUNSCHBRUNNEN;
     const c = W.chatNach[Math.floor(R() * W.chatNach.length)];
     this.later(2.4, () => this.chat(c, viewerNameAt(Math.floor(R() * 9973))));
-    return fuelle(this.tvFresh(W.omi, R), tv.texte || {}, fmtNum(tv.n)).replace('{wunsch}', wunschTexte(tv.wunsch.kind, tv.wunsch.gast).kurz);
+    return fuelle(this.tvFresh(W.omi, R), tv.texte || {}, fmtNum(tv.n)).replace('{wunsch}', wunschTexte(tv.wunsch.kind, tv.wunsch.gast, tv.wunsch.schnee).kurz);
   }
 
   /**
    * Kam das Gewünschte schon von selbst? Der Regen (beim Wunsch war es trocken, wunschStart) oder der Raid von dem, den
    * sich jemand gewünscht hat (jeder raidet höchstens einmal, grosse.js).
    */
-  wunschDa({ kind, gast }) {
+  wunschDa({ kind, gast, schnee = false }) {
     if (kind === 'raid') return !this.grosse.offen.includes(gast);
-    return kind === 'regen' && (this.weather.active || this.weather.front > 0);
+    return kind === 'regen' && (this.weather.active || this.weather.front > 0) && this.schneit === schnee;
   }
 
   /**
@@ -1848,13 +1855,14 @@ export class ZielPart {
     this.wunschOffen = null;
     const { kind, rng: R } = w;
     const pickR = (list) => list[Math.floor(R() * list.length)];
-    // (ist kein Schauer mehr frei, regenFrei, bleibt es trocken: Der Chat merkt es)
-    if (!w.ok || (kind === 'regen' && !w.da && !this.regenFrei())) {
+    // (ist kein Schauer mehr frei, regenFrei, bleibt es trocken: Der Chat merkt es. Genauso, wenn es inzwischen taut und
+    // aus dem gewünschten Schnee Regen würde)
+    if (!w.ok || (kind === 'regen' && !w.da && !(this.regenFrei() && this.flockenHier() > 0.5 === !!w.schnee))) {
       this.chat(fillTemplate(pickR(WUNSCH.nicht), { ort: w.ort }), w.name);
       this.stats.wuensche = { ...(this.stats.wuensche || {}), nicht: ((this.stats.wuensche || {}).nicht || 0) + 1 };
       return;
     }
-    const D = wunschTexte(kind, w.gast);
+    const D = wunschTexte(kind, w.gast, w.schnee);
     const W = this.weather;
     if (kind === 'geld') {
       const [lo, hi] = WUNSCH.geld;

@@ -13,7 +13,7 @@
 // es zur Situation passt - wie beim Strafzettel.“).
 // Eigener Zufall je Stream (mulberry32, wie die Gags): Abstände, Stapel, Käufer und Platzhalter ziehen nie aus
 // Math.random. Gesprochen wird nur in einer ruhigen Lücke (game/parts/ereignisse.js updateDurchsagen).
-import { DURCHSAGEN, DURCHSAGEN_REGEN, CHAT_CITIES, viewerNameAt } from '../data.js';
+import { DURCHSAGEN, DURCHSAGEN_REGEN, DURCHSAGEN_SCHNEE, CHAT_CITIES, viewerNameAt } from '../data.js';
 import { ORT_DURCHSAGEN } from '../data-orte-durchsagen.js';
 import { hashString, mulberry32 } from '../util.js';
 import { GEHOERT_MAX } from '../save.js';
@@ -47,8 +47,9 @@ const MOMENT_KEYS = new Set(Object.values(MOMENTS));
  */
 export const SLOTS = { city: [], ort: ['ort'], gleich: ['gleich'], ziel: ['ziel', 'nah', 'weit', 'offen'], brunnen: ['ziel', 'nah', 'weit', 'offen'], spender: ['spende'] };
 
-/** Die allgemeinen Durchsagen: die Regen-Durchsagen tragen ihr Stichwort mit. */
-export const ALL = [...DURCHSAGEN, ...DURCHSAGEN_REGEN.map((d) => ({ ...d, when: d.when ? d.when + ' regen' : 'regen' }))];
+/** Die allgemeinen Durchsagen: Die für Regen und die für Schneefall tragen ihr Stichwort mit. */
+const beiWetter = (list, wort) => list.map((d) => ({ ...d, when: d.when ? d.when + ' ' + wort : wort }));
+export const ALL = [...DURCHSAGEN, ...beiWetter(DURCHSAGEN_REGEN, 'regen'), ...beiWetter(DURCHSAGEN_SCHNEE, 'schneit')];
 /** Der ganze Stapel: die allgemeinen, dahinter die eigenen der Orte (sie tragen ihren Ort, places[].key). */
 export const STAPEL = [...ALL, ...Object.entries(ORT_DURCHSAGEN).flatMap(([ort, list]) => list.map((d) => ({ ...d, ort })))];
 /**

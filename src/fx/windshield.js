@@ -12,6 +12,10 @@
 // Leuchtflecken verschmiert; um die zuckenden Blätter ist er verschmiert statt gewischt. Hört der Regen auf, ist
 // die Scheibe nach gut 8 s wieder trocken.
 //
+// Bei Frost (setRain mit flocken) landen statt der Tropfen Schneeflocken auf dem Glas: weiße Sterne, die auf der warmen
+// Scheibe liegen bleiben, langsam schmelzen und als kleiner Tropfen enden. Die Wischer tun dasselbe wie im Regen, also
+// nichts: Sie stehen und zucken, und an ihren Blättern bleibt der Schnee hängen, den sie dabei zusammenschieben.
+//
 // Tropfen und Film liegen in Scheiben-Koordinaten (x quer, u die Scheibe hinauf, in Metern). Die Tropfen
 // zeichnet die Grafikkarte als Instanzen in einer Schicht auf der Scheibe (layer, gehört ins Cockpitbild: hinter
 // allem im Innenraum und den Wischern draußen; scharf auf jedem Bildschirm), der Film ist ein kleines Datenbild
@@ -40,6 +44,16 @@ const DROP = {
   vis: 1.15, // im Bild etwas größer als echt: Tropfen sollen lesbar sein, nicht nur Pünktchen
   u0: 0.15, // darunter: außen die Sockelleiste der Wischer, die der Fahrer im flachen Blick davor sieht
   lift: 0.06, // so hoch über dem Glas verdecken Teile außen die Tropfen (Achskappe der Wischer: 5,2 cm)
+};
+// Schneeflocken auf der Scheibe. r ist auch bei ihnen der Radius des Wassers darin, die Flocke ist STERN-mal so groß.
+const STERN = 2.3;
+const FLOCKE = {
+  r: [0.0015, 0.0032], // m
+  rate: 13, // je s bei vollem Schneefall im Stand …
+  fahrt: 0.35, // … und je m/s dazu (die meisten trägt der Fahrtwind über das Dach)
+  taut: [0.09, 0.2], // Anteil je s, den die warme Scheibe schmilzt
+  nass: 0.4, // so nass wird die Scheibe gegen den Regen
+  wulst: 18, // so viele bleiben je s an den beiden stehenden Wischblättern hängen
 };
 // Raster für die Nachbarsuche der Tropfen (Zusammenfließen, Aufsammeln)
 const GRID = { x0: -0.82, u0: -0.06, cell: 0.02, cols: 82, rows: 52 };
@@ -130,6 +144,8 @@ export class Windshield {
     this.uniforms = null;
 
     this.intensity = 0;
+    this.flocken = 0; // so viel davon ist Schnee (0 … 1)
+    this.wulstAcc = 0;
     // unter einem Dach (0 … 1, world/dach.js): keine neuen Tropfen, die Scheibe trocknet wie nach dem Schauer; der
     // Regensensor und die Wischer gehen weiter nach dem Wetter (intensity)
     this.cover = 0;
@@ -207,8 +223,10 @@ export class Windshield {
     this.emit('jerk');
   }
 
-  setRain(v) {
+  /** Stärke des Schauers (0 … 1) und wie viel davon als Schnee fällt (0 … 1). */
+  setRain(v, flocken = 0) {
     this.intensity = clamp(v, 0, 1);
+    this.flocken = clamp(flocken, 0, 1);
   }
 
   /** Wie sehr die Scheibe unter einem Dach ist (0 … 1, weich an dessen Rand: world/dach.js coverBox). */
@@ -731,7 +749,7 @@ export class Windshield {
     this.updateWiper(dt);
 
     // Nässe der Scheibe: baut sich im Regen in gut 10 s auf, trocknet danach in wenigen Sekunden ab
-    const target = clamp(this.rainHere / 0.85, 0, 1);
+    const target = clamp(this.rainHere / 0.85, 0, 1) * lerp(1, FLOCKE.nass, this.flocken);
     const tau = target > this.wet ? 4.2 : 1.5;
     this.wet += (target - this.wet) * (1 - Math.exp(-dt / tau));
     if (target === 0 && this.wet < 0.003) this.wet = 0;
@@ -803,7 +821,7 @@ export class Windshield {
 
   addDrop(x, u, r) {
     if (this.drops.length >= DROP.max || u - r < DROP.u0) return null;
-    const d = this.pool.pop() || { x: 0, u: 0, r: 0, age: 0, tx: 0, tu: 1, trail: 0, drip: 0, trk: 0, seed: 0 };
+    const d = this.pool.pop() || { x: 0, u: 0, r: 0, age: 0, tx: 0, tu: 1, trail: 0, drip: 0, trk: 0, seed: 0, eis: 0 };
     d.x = x;
     d.u = u;
     d.r = r;
@@ -814,6 +832,7 @@ export class Windshield {
     d.drip = 0.01;
     d.trk = 0;
     d.seed = this.drng();
+    d.eis = 0;
     this.drops.push(d);
     return d;
   }
@@ -838,6 +857,48 @@ export class Windshield {
     } else this.addDrop(x, u, r);
   }
 
+  /** Eine Schneeflocke; trifft sie eine andere, bleiben beide als dickere liegen, trifft sie Wasser, schmilzt sie darin. */
+  spawnFlocke() {
+    const W = WINDSHIELD;
+    const rnd = this.drng;
+    const r = lerp(FLOCKE.r[0], FLOCKE.r[1], rnd() ** 1.6);
+    const u = DROP.u0 + r + rnd() * (W.length - DROP.u0 - r);
+    const x = (rnd() * 2 - 1) * (halfAt(u) - 0.004);
+    const n = this.gather(x, u, r * 0.8, 1);
+    const hit = n > 0 ? this.drops[this.hits[0]] : null;
+    if (!hit) this.addFlocke(x, u, r);
+    else if (hit.eis > 0) {
+      hit.eis = Math.min(1, hit.eis + 0.4);
+      hit.r = Math.min(FLOCKE.r[1] * 1.15, Math.cbrt(hit.r ** 3 + 0.5 * r ** 3));
+    } else hit.r = Math.cbrt(hit.r ** 3 + r ** 3);
+  }
+
+  /** eis: 1 ist eine frische Flocke, mehr liegt entsprechend länger. */
+  addFlocke(x, u, r, eis = 1) {
+    const d = this.addDrop(x, u, r);
+    if (d) d.eis = eis;
+    return d;
+  }
+
+  /** An den stehenden Wischblättern bleibt liegen, was der Fahrtwind die Scheibe hinaufschiebt. */
+  stepWulst(dt) {
+    if (this.st.mode !== 'stand') return;
+    this.wulstAcc += this.rainHere * this.flocken * FLOCKE.wulst * dt;
+    while (this.wulstAcc >= 1) {
+      this.wulstAcc -= 1;
+      const i = this.drng() < 0.5 ? 0 : 1;
+      this.anBlatt(i, this.wiperAngles[i], this.drng() < 0.5 ? 1 : -1, this.drng());
+    }
+  }
+
+  /** Eine Flocke an der Kante von Blatt i (beim Armwinkel angle, auf der Seite side), t: 0 … 1 längs des Blatts. */
+  anBlatt(i, angle, side, t) {
+    const k = this.kin[i];
+    const r = lerp(k.rIn + 0.02, k.rOut - 0.012, t);
+    const at = angle + Math.asin(k.off / r) + (side * (0.003 + this.drng() * 0.016)) / r;
+    this.addFlocke(k.px + Math.cos(at) * r, k.pu + Math.sin(at) * r, lerp(FLOCKE.r[0], FLOCKE.r[1], this.drng()), 1.9);
+  }
+
   stepDrops(dt, speed) {
     const drops = this.drops;
     const rain = this.rainHere;
@@ -847,21 +908,32 @@ export class Windshield {
     const air = airOf(speed);
     const rc = lerp(0.0062, 0.0034, air);
     const dry = rain < 0.02;
+    const kalt = this.flocken > 0.5;
     this.buildGrid();
     if (!dry) {
-      this.spawnAcc += rain * (24 + 1.5 * speed) * dt;
+      const f = this.flocken;
+      this.spawnAcc += rain * lerp(24 + 1.5 * speed, FLOCKE.rate + FLOCKE.fahrt * speed, f) * dt;
       while (this.spawnAcc >= 1) {
         this.spawnAcc -= 1;
-        this.spawnDrop();
+        if (f > 0 && (f >= 1 || this.drng() < f)) this.spawnFlocke();
+        else this.spawnDrop();
       }
+      if (f > 0) this.stepWulst(dt);
     }
     for (let i = 0; i < drops.length; i++) {
       const d = drops[i];
       if (d.r <= 0) continue;
       d.age += dt;
+      if (d.eis > 0) {
+        // die Flocke taut (nach dem Schauer schneller), erst danach ist sie ein Tropfen wie jeder andere
+        d.eis = Math.max(0, d.eis - dt * lerp(FLOCKE.taut[0], FLOCKE.taut[1], d.seed) * (dry ? 2.5 : 1));
+        d.u += air * 0.006 * dt;
+        continue;
+      }
       // trocken: verdunsten, unterschiedlich schnell (nicht alle im selben Augenblick weg); große Tropfen schneller,
       // sie zerfließen im Fahrtwind – rund 5 s nach dem letzten Tropfen ist die Scheibe wieder trocken
-      if (dry) d.r -= DROP.evap * dt * (0.7 + 0.6 * d.seed) * (1 + d.r / 0.004);
+      // (bei Frost ist die Luft trocken und das Glas geheizt: Was geschmolzen ist, verschwindet auch im Schneefall)
+      if (dry || kalt) d.r -= DROP.evap * dt * (0.7 + 0.6 * d.seed) * (1 + d.r / 0.004);
       else if (d.r < rc) d.r += DROP.grow * rain * dt * (0.5 + d.seed);
       const m = clamp((d.r - rc) / 0.0016, 0, 1);
       if (m > 0) this.moveDrop(d, i, m, air, dt);
@@ -986,6 +1058,11 @@ export class Windshield {
     k.travel = 0;
     const count = Math.min(16, Math.round(k.load * 0.6 + this.wet * 6));
     k.load = 0;
+    if (this.flocken > 0.5) {
+      // im Schnee schiebt es keinen Wassersaum, sondern einen kleinen Wulst vor sich her
+      for (let j = 0; j < count; j++) this.anBlatt(i, angle, side, (j + this.drng()) / count);
+      return;
+    }
     for (let j = 0; j < count; j++) {
       const r = lerp(k.rIn + 0.02, k.rOut - 0.012, (j + this.drng()) / count);
       const at = angle + Math.asin(k.off / r) + (side * (0.011 + this.drng() * 0.008)) / r;
@@ -1146,7 +1223,8 @@ export class Windshield {
       B[j] = d.tx;
       B[j + 1] = d.tu;
       // die Spur endet an der Unterkante (sonst läge sie hell auf der Sockelleiste)
-      B[j + 2] = d.tu > 0.05 ? Math.min(d.trail, (d.u - DROP.u0) / d.tu) : d.trail;
+      // (eine Flocke hat keine Spur: Dort steht negativ, wie viel an ihr noch Eis ist)
+      B[j + 2] = d.eis > 0 ? -Math.min(1, d.eis) : d.tu > 0.05 ? Math.min(d.trail, (d.u - DROP.u0) / d.tu) : d.trail;
       B[j + 3] = d.seed;
     }
     this.dropGeo.instanceCount = n;
@@ -1616,7 +1694,7 @@ function createDropLayer(ws, U) {
     },
     vertexShader: /* glsl */ `
       attribute vec4 aA; // Mitte (x, u), Radius, Deckkraft
-      attribute vec4 aB; // Laufrichtung (x, u), Spurlänge, Zufall
+      attribute vec4 aB; // Laufrichtung (x, u), Spurlänge (negativ: Eis einer Flocke), Zufall
       uniform float uDrops;
       varying vec2 vLocal;
       varying vec4 vBasis;
@@ -1644,12 +1722,13 @@ function createDropLayer(ws, U) {
         float r = aA.z;
         vec2 t = aB.xy;
         vec2 nr = vec2(-t.y, t.x);
-        float m = 1.3;
-        float along = position.x > 0.0 ? r * m : -(aB.z + r * m);
+        float m = aB.z < 0.0 ? ${(STERN * 1.1).toFixed(2)} : 1.3;
+        float spur = max(aB.z, 0.0);
+        float along = position.x > 0.0 ? r * m : -(spur + r * m);
         float acr = position.y * r * m;
         gl_Position = toClip(aA.xy + t * along + nr * acr);
         vLocal = vec2(along, acr) / r;
-        vTrail = aB.z / r;
+        vTrail = aB.z < 0.0 ? aB.z : aB.z / r;
         vDir = t;
         vAlpha = aA.w;
         vSeed = aB.w;
@@ -1692,7 +1771,31 @@ function createDropLayer(ws, U) {
         }
         float aa = fwidth(d) * 0.7 + 1e-4;
         float cover = 1.0 - smoothstep(-aa, aa, d);
-        if (cover * vAlpha < 0.004) discard;
+        // Schneeflocke: sechs Arme mit je zwei Ästen um einen Kern, jede anders gedreht und unterschiedlich dick. Taut sie,
+        // werden die Arme kürzer und der Kern zum Tropfen
+        float stern = 0.0;
+        if (vTrail < 0.0) {
+          float eis = clamp(-vTrail, 0.0, 1.0);
+          float gross = ${STERN.toFixed(2)} * (0.45 + 0.55 * sqrt(eis));
+          float w6 = atan(p.y, p.x) + vSeed * 6.2832;
+          w6 = abs(mod(w6, 1.0472) - 0.5236);
+          float r6 = length(p) / gross;
+          vec2 h = r6 * vec2(cos(w6), sin(w6));
+          float dick = 0.075 + 0.05 * fract(vSeed * 17.0) + 0.12 * (1.0 - eis);
+          float arm = max(h.y - dick, h.x - 1.0);
+          // Äste schräg nach außen (60 Grad zum Arm)
+          vec2 a1 = h - vec2(0.38, 0.0);
+          vec2 a2 = h - vec2(0.66, 0.0);
+          float n1 = abs(dot(a1, vec2(-0.866, 0.5)));
+          float n2 = abs(dot(a2, vec2(-0.866, 0.5)));
+          float ast = min(max(n1 - dick * 0.75, dot(a1, vec2(0.5, 0.866)) - 0.34), max(n2 - dick * 0.75, dot(a2, vec2(0.5, 0.866)) - 0.22));
+          float dF = min(min(arm, ast), r6 - 0.24);
+          float aF = fwidth(dF) + 0.03;
+          stern = (1.0 - smoothstep(-aF, aF, dF)) * smoothstep(0.0, 0.25, eis);
+          // darunter das Wasser: erst wenn sie taut
+          cover *= 1.0 - smoothstep(0.1, 0.6, eis);
+        }
+        if (max(cover, stern) * vAlpha < 0.004) discard;
         vec2 uv = gl_FragCoord.xy * uTexel;
         // Kopf oder Spur (weicher Übergang am Ansatz)
         float isHead = clamp((dTrail - dHead) * 3.0 + 0.5, 0.0, 1.0);
@@ -1717,6 +1820,12 @@ function createDropLayer(ws, U) {
         vec3 col = mix(trail, head, isHead);
         float fade = (1.0 - k) * (1.0 - k);
         float alpha = cover * vAlpha * mix((1.0 - e * e) * fade * 0.6 * (0.4 + 0.6 * uWet), 1.0, isHead);
+        if (stern > 0.0) {
+          // Schnee leuchtet nicht: so hell wie der Himmel dahinter und der Tag, nachts nur ein Schimmer
+          vec3 weiss = mix(sky, vec3(uTag), 0.6) * (0.98 + 0.1 * q.y) + 0.25 * textureLod(tSoft, uv, uSoftLod + 2.0).rgb;
+          col = mix(col, min(weiss, vec3(1.05)), stern);
+          alpha = max(alpha, 0.92 * stern * vAlpha);
+        }
         ${OUTPUT}
         gl_FragColor = vec4(col, alpha);
         ${WELT_TONWERT_SCHRITT}
