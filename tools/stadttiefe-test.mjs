@@ -135,7 +135,8 @@ const planOf = (p, an) => {
   ok(haus(443, 'shopCafe')?.endsWith('-kai'), 'freie Wand am Café');
   ok(haus(479, 'office')?.endsWith('-stufe'), 'Treppenhaus über den Dächern fehlt');
 }
-const ohneTiefe = (items) => JSON.stringify(items.filter((it) => !it.tiefe));
+// (der bepflanzte Rand des Platzes kommt zuletzt dazu und hat seine eigene Prüfung: platzrand-test)
+const ohneTiefe = (items) => JSON.stringify(items.filter((it) => !it.tiefe && !it.rand));
 const je = {};
 let n = 0;
 for (const p of places) {
