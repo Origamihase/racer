@@ -241,6 +241,10 @@ export const BAUWERK_CHAT = {
     '2018 kletterte Adam in Gifhorn auf eine Skulptur: „Ja, okay, dann ist es Kunst“ 🗿😂', // hwIbo9D8WAI 3:24:56
     'So viele Figuren! 2023 bewegte sich eine. Adam: „Das ist doch ein Mensch“ 🗿😳', // Rk8wBt3yK2A 11:42 bis 11:47
   ],
+  Palermo: [
+    'Bunte Kacheln auf der Kuppel! In Bielefeld ging mehr: „Das Haus ist komplett eingekachelt“ 😂', // Lj-wsEu6bNQ 3:24
+    'So viele Balkone! In Valencia hing 2018 überall „diese schwere Box der Klimaanlagen“ dran 😄', // 8aEVevIBkFo 10:24
+  ],
   Potsdam: [
     'Potsdam: „Habt ihr denn schon einen Brunnen?“ – „Einen Brunnen hatten wir noch nicht.“ Jetzt! ⛲', // f1jqNVUH5Co 1:33:38
     'Sanssouci heißt ohne Sorge. Und was hieß es 2018 im Stream aus Potsdam? „Keine Sorge.“ Passt 😄', // f1jqNVUH5Co 3:24:27
