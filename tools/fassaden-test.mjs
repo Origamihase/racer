@@ -369,7 +369,7 @@ function hausfassaden() {
           w: wand(this.bau), p: [[l, y], [r, y], [r, y + h], [l, y + h]],
           punkt: new Vector3(x, y + h / 2, z).applyMatrix4(this.bau.m),
           // Ein Fensterband teilen Wandstreifen in Fenster: Seine Mitte darf dahinter liegen, frei sein muss ein Drittel der Breite
-          band: w > 4 ? Array.from({ length: 61 }, (_, i) => new Vector3(l + (w * (i + 0.5)) / 61, y + h / 2, z).applyMatrix4(this.bau.m)) : null,
+          band: w > 3 ? Array.from({ length: 61 }, (_, i) => new Vector3(l + (w * (i + 0.5)) / 61, y + h / 2, z).applyMatrix4(this.bau.m)) : null,
           normal: new Vector3(0, 0, 1).transformDirection(this.bau.m),
         });
       }
