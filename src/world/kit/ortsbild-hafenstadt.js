@@ -98,7 +98,7 @@ export const guggenheim = davorFrei(quader(teil(45, 17.5, 27, b => {
   schale(b, [[9, -8, -13.6, 2, 1.8, 0.2], [14, -7.6, -13.7, 2.4, 1.8, 0.1], [17.6, -8.4, -13.8, 2.8, 1.6, -0.1]], { spitz: 1.5, neigung: 0.35, farben: [titan[2], titan[0]], reihen: 8 });
   G.box(0.4, 0.6, -13.2, 9, 9, 1.2, glas, { skip: 'bk', licht: b.brennt(2, 1) }); // die Halle zwischen den Schalen
   // Links das Glas der Halle und das große Vordach auf einem einzigen Pfeiler, dahinter ein flacher Rücken
-  G.box(-8.6, 0.6, -11.6, 3.6, 11.4, 3, glas, { skip: 'b', licht: b.brennt(1, 1) });
+  G.box(-8.6, 0.6, -11.6, 3.6, 11.2, 3, glas, { skip: 'b', licht: b.brennt(1, 1) });
   if (!lod) for (let i = 0; i < 4; i++) F.box(-8.6, 2.8 + i * 2.6, -10.06, 3.64, 0.14, 0.12, FASSADE.alu, { skip: 'k', bottom: true });
   schale(b, [[0.5, -13.6, -13, 4.6, 3, 0.05], [4.4, -13.7, -13, 4.9, 3.1, 0.05], [8, -14, -13.1, 4.2, 2.7, 0.08], [9.8, -14.4, -13.2, 2.8, 1.9, 0.1]], { spitz: 0.9, neigung: 0.18, reihen: 8 });
   b.dach(() => loft(F, [[outward([[-17.4, -7.2], [-6.2, -6.8], [-6.6, -11.2], [-16.6, -11.6]]), 11.3], [outward([[-17.6, -7], [-6, -6.6], [-6.4, -11.2], [-16.8, -11.6]]), 12]], titan[2], { bottom: true }));
@@ -119,7 +119,7 @@ const band = mix(FASSADE.weiss, FASSADE.alu, 0.18);
 const scheibe = mix(P.glassDark, FASSADE.anthrazit, 0.3);
 const deich = [P.grass[1], P.grass[2]];
 
-export const segelhochhaus = davorFrei(teil(46, 16, 45, b => {
+export const segelhochhaus = davorFrei(teil(46, 16, 47, b => {
   const { F, G, lod } = b;
   ufer(b, 45.9, -4, { mauer: mix(STEIN.grauwacke, FASSADE.schiefer, 0.4), kante: mix(STEIN.grauwacke, FASSADE.kiesel, 0.5), wasser: mix(SURF, LACK.see, 0.6) });
   // Der Deich: erst Gras, dann der Weg

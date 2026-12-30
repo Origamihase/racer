@@ -47,7 +47,7 @@ export const pegelturm = davorFrei(teil(45, 16, 33, b => {
     const [a, c, d, e] = [ort(i, 0.26, 0), ort(i, r, 0), ort(i + 1, r, 0), ort(i + 1, 0.26, 0)];
     F.quad(a, c, d, e, rand);
     const [a2, c2, d2, e2] = [ort(i, 0.26, -0.14), ort(i, r, -0.14), ort(i + 1, r, -0.14), ort(i + 1, 0.26, -0.14)];
-    F.quad(e2, d2, c2, a2, blech);
+    F.quad(d2, c2, a2, e2, blech); // (dieselbe Diagonale wie oben: Die Fläche ist verwunden, sonst stößt die Unterseite durch)
     F.quad(c2, d2, ort(i + 1, r, 0.2), ort(i, r, 0.2), rand);
     F.quad(ort(i + 1, r - 0.05, 0), ort(i, r - 0.05, 0), ort(i, r - 0.05, 0.2), ort(i + 1, r - 0.05, 0.2), blech);
     if (!lod) F.quad(ort(i, r, 1.02), ort(i + 1, r, 1.02), ort(i + 1, r, 1.1), ort(i, r, 1.1), P.steel, { beide: true });
@@ -85,7 +85,7 @@ function fachwand(b, w, y, h, felder) {
   const { F, lod } = b;
   const f = w / felder.length;
   const brust = h * 0.36;
-  for (const [u, t] of [[0, 0.24], [brust, 0.15], [h - 0.24, 0.24]]) F.box(0, y + u, 0.04, w + 0.1, t, 0.12, balken, { bottom: true });
+  for (const [u, t] of [[0, 0.24], [brust, 0.15], [h - 0.24, 0.24]]) F.box(0, y + u - (u ? 0 : 0.03), 0.04, w + 0.1, t, 0.12, balken, { bottom: true });
   for (let i = 0; i <= felder.length; i++) F.box(-w / 2 + i * f, y + 0.2, 0.03, 0.19, h - 0.4, 0.1, balken, { skip: 'kbt' });
   felder.forEach((art, i) => {
     const x = -w / 2 + (i + 0.5) * f;
@@ -123,7 +123,7 @@ function laube(b, x, y, w, h) {
   if (!lod) for (let i = 0; i < 9; i++) F.box(x + (i - 4) * w / 9.4, y, 0.2, 0.16, 0.9, 0.12, zierstein, { skip: 'bt' });
 }
 
-export const jagdschloss = davorFrei(klinker(teil(33, 18, 23, b => {
+export const jagdschloss = davorFrei(klinker(teil(33, 18, 21, b => {
   const { F, lod } = b;
   const [hb, ht, rh] = [7.6, 11.1, 7];
   const boden = 2.9; // das Hauptgeschoss liegt über einem hohen Keller
@@ -144,7 +144,7 @@ export const jagdschloss = davorFrei(klinker(teil(33, 18, 23, b => {
   F.box(qx, 0, qv - 2, qw, hb, 4, ziegel, { skip: 'tbk' });
   F.box(qx, hb, qv - 2, qw + 0.5, ht - hb, 4.5, putz, { bottom: true, skip: 'tk' });
   F.box(qx, boden - 0.35, qv - 1.9, qw + 0.24, 0.26, 4.04, zierstein, { bottom: true, skip: 'k' });
-  b.gable(qx, ht - 0.03, qv - 3.45, qw + 0.5, 7.4, rh * 0.86, pfannen, { axis: 'z', oe: 0.4, og: 0.3, vordergiebel: putz });
+  b.gable(qx, ht - 0.03, qv - 3.45, qw + 0.5, 7.4, rh * 0.86, pfannen, { axis: 'z', oe: 0.33, og: 0.3, vordergiebel: putz });
   b.at(qx, 0, qv + 0.25, 0, () => { fachwand(b, qw + 0.5, hb, ht - hb, [0, 1, 0, 1, 0]); fachgiebel(b, qw + 0.5, ht, rh * 0.86, 2); });
   // Der kleine Turm an der Ecke des Querhauses mit seinem spitzen Helm aus Zink
   const tx = qx + qw / 2 + 1.1;
@@ -204,7 +204,7 @@ function fahne(b, x, z, h, streifen, [fw, fh]) {
   F.box(x + 0.09 + fw / 2, h - 0.25 - fh, z, fw, fh + 0.01, 0.08, P.marine, { bottom: true });
 }
 
-export const gerichtBrenham = davorFrei(quader(teil(42, 14, 17, b => {
+export const gerichtBrenham = davorFrei(quader(teil(42, 14, 14, b => {
   const { F, G, lod } = b;
   const [w, h, vorn, d] = [19.6, 13.4, -3, 10];
   F.box(0, 0, vorn - d / 2, w, h, d, kalk, { skip: 'b' });
@@ -262,7 +262,7 @@ const hautdunkel = mix(FASSADE.zink, FASSADE.blech, 0.55);
 const folie = mix(FASSADE.frost, P.glass, 0.3);
 const bogen = FASSADE.weiss;
 
-export const luftschiffhalle = davorFrei(teil(46, 18.4, 16, b => {
+export const luftschiffhalle = davorFrei(teil(46, 18.4, 15, b => {
   const { F, lod } = b;
   const [lang, rx, rz, h, zm] = [12.6, 10.2, 8.8, 14.4, -9];
   const [nb, nt] = [6, lod ? 8 : 14]; // Felder der Länge nach, Teilung des Bogens von vorn nach hinten

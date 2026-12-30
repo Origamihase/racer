@@ -180,11 +180,11 @@ const porphyr = mix(STEIN.tuff, STEIN.bruch, 0.42);
 const turmziegel = mix(BACKSTEINE.backstein[2], BACKSTEINE.klinker[3], 0.5);
 const schieferblau = mix(DECKE.schiefer, DECKE.schieferhell, 0.4);
 
-export const roterTurm = davorFrei(klinker(bruchstein(teil(32, 14, 34, b => {
+export const roterTurm = davorFrei(klinker(bruchstein(teil(26, 14, 34, b => {
   const { F, G, lod } = b;
-  const [x, z, r] = [-3.4, -6.2, 4.6];
+  const [x, z, r] = [-7, -6.2, 4.6];
   // Der Schaft aus Bruchstein, oben kragt das Geschoss aus Ziegeln mit seinen Blendbögen aus
-  F.frust(x, 0, z, 2 * r + 0.7, 2 * r + 0.7, 2 * r, 2 * r, 20.4, porphyr, { skip: 'b' });
+  F.box(x, 0, z, 2 * r + 0.3, 20.4, 2 * r + 0.3, porphyr, { skip: 'b' });
   F.box(x, 20.7, z, 2 * r + 0.7, 4.4, 2 * r + 0.7, turmziegel, { bottom: true });
   F.box(x, 20.64, z, 2 * r + 0.86, 0.26, 2 * r + 0.86, BACKSTEINE.klinker[1], { bottom: true });
   for (let i = 0; i < 4; i++) b.at(x, 0, z, i * PI / 2, () => b.at(0, 0, r, 0, () => {
@@ -195,12 +195,12 @@ export const roterTurm = davorFrei(klinker(bruchstein(teil(32, 14, 34, b => {
       if (k % 3) G.box((k - 1.5) * 2.2, 21.9, 0.41, 0.7, 1.1, 0.03, P.glassDark, { skip: 'k', bottom: true, licht: b.brennt(k, i) });
     }
     if (i % 2 === 0 || i === 1) for (const [u, y] of [[0.4, 17.4], [0.4, 13.6], [i ? -1.4 : 0.4, 8.4]]) {
-      const vor = 0.36 * (1 - y / 20.4);
+      const vor = 0.15;
       F.box(u, y, vor + 0.03, 1.3, 1.9, 0.14, FASSADE.sandstein, { skip: 'k', bottom: true });
       G.box(u, y + 0.22, vor + 0.11, 0.8, 1.4, 0.04, P.glassDark, { skip: 'k', bottom: true, licht: b.brennt(u, y) });
     }
   }));
-  b.at(x, 0, z + r + 0.34, 0, () => {
+  b.at(x, 0, z + r + 0.14, 0, () => {
     F.extrude(arch(0, 2.5, 0, 3.7, lod ? 5 : 10), -0.05, 0.12, FASSADE.sandstein, { caps: 'f' });
     F.extrude(arch(0, 1.6, 0.01, 3, lod ? 5 : 10), 0.125, 0.135, mix(HOLZ.dunkel, P.ink, 0.2), EBEN);
   });
@@ -210,9 +210,9 @@ export const roterTurm = davorFrei(klinker(bruchstein(teil(32, 14, 34, b => {
   F.lathe(x, 29.2, z, [[0.55, 0], [0.4, 1.1], [0.66, 1.3], [0.16, 2.1], [0.36, 2.5], [0.03, 4]], schieferblau, { seg: lod ? 6 : 10 });
   if (!lod) beide(s => { b.at(x + s * 1.3, 26.5, z + r - 0.35, 0, () => F.extrude(arch(0, 0.8, 0, 0.7, 6), -0.7, 0.1, schieferblau)); });
   // Dahinter und rechts mit Abstand das niedrige Einkaufshaus aus Glas und hellem Stein
-  F.box(10.4, 0, -10.6, 11, 8.4, 6, FASSADE.travertin, { skip: 'b' });
-  G.box(10.4, 0.6, -7.56, 9.8, 5.6, 0.1, mix(P.glass, FASSADE.stahl, 0.35), { skip: 'k', bottom: true, licht: true });
-  if (!lod) for (let i = 0; i < 6; i++) F.box(5.9 + i * 1.8, 0.6, -7.48, 0.12, 5.6, 0.1, LACK.graphit, { skip: 'k', bottom: true });
-  F.box(10.4, 6.6, -7.2, 11.2, 0.34, 1.5, FASSADE.alu, { bottom: true });
-  G.box(5.88 - 1, 0.6, -10.6, 0.06, 5, 4.6, mix(P.glass, FASSADE.stahl, 0.35), { skip: 'r', bottom: true, licht: true });
+  F.box(6.8, 0, -10.6, 11, 8.4, 6, FASSADE.travertin, { skip: 'b' });
+  G.box(6.8, 0.6, -7.56, 9.8, 5.6, 0.1, mix(P.glass, FASSADE.stahl, 0.35), { skip: 'k', bottom: true, licht: true });
+  if (!lod) for (let i = 0; i < 6; i++) F.box(2.3 + i * 1.8, 0.6, -7.48, 0.12, 5.6, 0.1, LACK.graphit, { skip: 'k', bottom: true });
+  F.box(6.8, 6.6, -7.2, 11.2, 0.34, 1.5, FASSADE.alu, { bottom: true });
+  G.box(1.28, 0.6, -10.6, 0.06, 5, 4.6, mix(P.glass, FASSADE.stahl, 0.35), { skip: 'r', bottom: true, licht: true });
 }), porphyr), turmziegel));

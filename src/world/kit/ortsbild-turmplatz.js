@@ -165,7 +165,7 @@ export const marienkircheOder = davorFrei(klinker(teil(44, 17, 41, b => {
   F.extrude([[-halb, traufe - 0.1], [halb, traufe - 0.1], [0, first + 0.1]].map(([u, v]) => [u, v]), 0, 0.01, backstein, { caps: false, sides: false });
   b.at(x1, 0, z, PI / 2, () => F.extrude([[-halb - 0.3, 0], [halb + 0.3, 0], [halb + 0.3, traufe + 0.3], [0, first + 0.5], [-halb - 0.3, traufe + 0.3]], -0.3, 0.3, backstein));
   b.at(0, 0, z + halb, 0, () => { for (let i = 0; i < 5; i++) fenster(b, x0 + 2.6 + i * 4.4, 3.2, 1.9, 7.6, formstein); });
-  for (let i = 0; i < 6; i++) F.box(x0 + 0.4 + i * 4.4, 0, z + halb + 0.5, 1, 10.6, 1.3, backstein, { skip: 'kb' });
+  for (let i = 0; i < 6; i++) F.box(x0 + 0.4 + i * 4.4, 0, z + halb + 0.5, 1, 10.52, 1.3, backstein, { skip: 'kb' });
   for (let i = 0; i < 6; i++) b.dach(() => F.quad([x0 - 0.2 + i * 4.4, 10.55, z + halb + 1.2], [x0 + 1 + i * 4.4, 10.55, z + halb + 1.2], [x0 + 1 + i * 4.4, 11.8, z + halb - 0.02], [x0 - 0.2 + i * 4.4, 11.8, z + halb - 0.02], DECKE.dunkelrot, { beide: true }));
   for (const s of [-1, 1]) b.at(x0 - 3, 0, z + s * (3 + halb) / 2, s > 0 ? -0.61 : PI + 0.61, () => fenster(b, 0, 3.2, 1.7, 7.6, formstein));
   b.at(x0 - 6, 0, z, -PI / 2, () => fenster(b, 0, 3.2, 1.7, 7.6, formstein));

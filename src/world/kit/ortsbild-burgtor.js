@@ -50,7 +50,7 @@ function eckturm(b, x, z, s) {
 }
 /** Kleines Türmchen an einer Ecke des hohen Turms. */
 function tuermchen(b, x, y, z) {
-  b.F.lathe(x, y, z, [[0.2, -1.5], [0.98, 0], [0.98, 2.5], [1.14, 2.62], [1.14, 2.9], [0.8, 2.96]], ziegel, { seg: b.lod ? 7 : 12, bottom: true });
+  b.F.lathe(x, y, z, [[0.2, -1.5], [0.98, 0], [0.98, 2.5], [1.14, 2.62], [1.14, 2.9], [0.8, 2.96]], ziegel, { seg: b.lod ? 8 : 12, bottom: true });
   kegel(b, x, y + 2.92, z, 0.98, 3.1, moenchskappe);
 }
 
@@ -129,7 +129,7 @@ function arkade(b, x, y, n, bogen) {
 function giebelhaus(b, x, w, traufe, first, vorn, tief) {
   const { F } = b;
   F.extrude([[x - w / 2, 0], [x + w / 2, 0], [x + w / 2, traufe], [x, first], [x - w / 2, traufe]], vorn - 0.5, vorn, mauer);
-  beide(s => F.box(x + s * (w / 2 - 0.2), 0, vorn - tief / 2 - 0.25, 0.4, traufe, tief - 0.5, mauer, { skip: 'tbf' }));
+  beide(s => F.box(x + s * (w / 2 - 0.2), 0, vorn - tief / 2 - 0.25, 0.4, traufe - 0.09, tief - 0.5, mauer, { skip: 'tbf' }));
   b.gable(x, traufe - 0.12, vorn - 0.42 - tief / 2, w + 0.1, tief, first - traufe - 0.25, DECKE.hellrot, { axis: 'z', oe: 0.3, og: 0 });
   beide(s => { const [a, c] = [[x + s * (w / 2 + 0.12), traufe - 0.12], [x, first + 0.12]]; F.extrude([a, [a[0], a[1] + 0.32], [c[0], c[1] + 0.32], c], vorn - 0.56, vorn + 0.1, gewaende); });
 }
@@ -155,7 +155,7 @@ function loewe(b, x, z) {
   });
 }
 
-export const dankwarderode = davorFrei(bruchstein(teil(46, 14, 27, b => {
+export const dankwarderode = davorFrei(bruchstein(teil(44, 14, 27, b => {
   const { F, lod } = b;
   // Der lange Saal unter seinem roten Dach, rechts endet es an einem hohen Giebel mit Schornsteinen
   const [saal, traufe, tief] = [-2.4, 9.4, 10];

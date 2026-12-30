@@ -231,6 +231,7 @@ function platzfenster(g, seite = 1) {
   const P = g.gloss?.attributes.position;
   const U = g.gloss?.attributes.uv;
   const an = [];
+  const hell = [];
   let glas = 0;
   for (let i = 0; i < (P?.count ?? 0); i += 3) {
     const dx = seite * P.getX(i) - x;
@@ -239,9 +240,28 @@ function platzfenster(g, seite = 1) {
     const y = [0, 1, 2].map((j) => P.getY(i + j));
     if (Math.max(...z) > -0.3 || Math.max(...z) - Math.min(...z) < 0.65 || Math.max(...y) - Math.min(...y) < 0.86) continue;
     glas++;
-    if (Math.abs(U.getX(i) - FENSTER_U) < 1e-4) an.push([Math.min(...z), Math.min(...y)].join('/'));
+    if (Math.abs(U.getX(i) - FENSTER_U) < 1e-4) {
+      an.push([Math.min(...z), Math.min(...y)].join('/'));
+      hell.push([Math.min(...z), Math.max(...z), Math.min(...y), Math.max(...y)]);
+    }
   }
-  return { glas, an: an.sort().join(',') };
+  return { glas, an: an.sort().join(','), hell };
+}
+/**
+ * Leuchten nah und fern dieselben Fenster? Ein Hochhaus fasst fern zwei Schlitze zu einem zusammen (hochhaus.js schlitze):
+ * Dann liegt jedes helle Fenster der Nahform in einem der Fernform, und in jedem der Fernform liegt eines der Nahform.
+ */
+function gleichHell(nah, fern) {
+  if (nah.an === fern.an) return true;
+  const darin = ([a, e, u, o], [A, E, U, O]) => a > A - 0.02 && e < E + 0.02 && u > U - 0.02 && o < O + 0.02;
+  return nah.hell.length > 0 && fern.hell.length > 0 && nah.hell.every((f) => fern.hell.some((g) => darin(f, g))) && fern.hell.every((g) => nah.hell.some((f) => darin(f, g)));
+}
+{
+  // Gegenprobe: Ein Fenster mehr, das nur nah oder nur fern leuchtet, fällt auf
+  const bild = (...hell) => ({ an: hell.join(), hell });
+  const [l, r, weit] = [[-4, -2.4, 10, 18], [-1.2, 0.4, 10, 18], [-4.1, 0.5, 10, 18]];
+  ok(gleichHell(bild(l, r), bild(weit)) && !gleichHell(bild(l, r), bild()) && !gleichHell(bild(), bild(weit)) && !gleichHell(bild(l, r, [3, 4, 10, 18]), bild(weit))
+    && !gleichHell(bild(l, r), bild(weit, [3, 6, 10, 18])), 'Gegenprobe: Der Lichtwechsel zwischen Nah- und Fernform wird nicht erkannt');
 }
 
 {
@@ -259,7 +279,7 @@ function platzfenster(g, seite = 1) {
     const nah = platzfenster(city.town.geo(it.name), seite);
     const fern = platzfenster(city.town.geo(it.name, true), seite);
     if (nah.glas < 4 || fern.glas < 4) kahl.push(stelle + ' (' + it.name + ')');
-    ok(nah.an === fern.an, stelle + ' Lichtwechsel an ' + it.name);
+    ok(gleichHell(nah, fern), stelle + ' Lichtwechsel an ' + it.name);
   };
   let blockenden = 0;
   const ortsende = (zeile, side, ort) => {
@@ -295,7 +315,7 @@ function platzfenster(g, seite = 1) {
       const nah = platzfenster(city.town.geo(danach.name), -1);
       const fern = platzfenster(city.town.geo(danach.name, true), -1);
       if (nah.glas < 4 || fern.glas < 4) kahl.push(p.name + ' links (' + danach.name + ')');
-      ok(nah.an === fern.an, p.name + ': Lichtwechsel links hinter dem Brunnen');
+      ok(gleichHell(nah, fern), p.name + ': Lichtwechsel links hinter dem Brunnen');
     }
     const linksOffen = new Set([danach]);
     const rechtsOffen = new Set([haus, davor]);

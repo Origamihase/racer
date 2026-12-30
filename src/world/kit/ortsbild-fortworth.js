@@ -79,7 +79,7 @@ function gatter(b, [x0, z0], [x1, z1], h) {
   for (let k = 0; k < 4; k++) F.rod([x0, 0.35 + k * (h - 0.4) / 3, z0], [x1, 0.35 + k * (h - 0.4) / 3, z1], 0.075, holz, { seg: 4 });
 }
 
-export const stockyards = davorFrei(klinker(teil(45.6, 13.5, 17, b => {
+export const stockyards = davorFrei(klinker(teil(45.6, 13.5, 18, b => {
   const { F, G, lod } = b;
   // Links das Tor: zwei runde Pfeiler, dazwischen der Gitterträger mit dem weißen Schild
   const tx = -15.4;
@@ -121,7 +121,7 @@ export const stockyards = davorFrei(klinker(teil(45.6, 13.5, 17, b => {
   const [wx, ww, wh] = [15, 15.2, 9.4];
   F.box(wx, 0, -6.4, ww, wh, 11, kalk, { skip: 'b' });
   b.at(wx, 0, -0.9, 0, () => {
-    b.dach(() => beide(s => F.quad([s > 0 ? 1.2 : -ww / 2 - 0.1, 8.5, 0.95], [s > 0 ? ww / 2 + 0.1 : -5.2, 8.5, 0.95], [s > 0 ? ww / 2 + 0.1 : -5.2, 9.5, -0.1], [s > 0 ? 1.2 : -ww / 2 - 0.1, 9.5, -0.1], DECKE.rot, { beide: true })));
+    b.dach(() => beide(s => F.quad([s > 0 ? 1.2 : -ww / 2 - 0.1, 8.5, 0.95], [s > 0 ? ww / 2 + 0.1 : -5.2, 8.5, 0.95], [s > 0 ? ww / 2 + 0.1 : -5.2, 9.62, -0.1], [s > 0 ? 1.2 : -ww / 2 - 0.1, 9.62, -0.1], DECKE.rot, { beide: true })));
     if (!lod) for (let i = 0; i < 12; i++) { const x = -7.2 + i * 1.3; if (x < -5.4 || x > 1.4) F.box(x, 8.2, 0.42, 0.16, 0.22, 0.86, rot, { skip: 'k', bottom: true }); }
     const g = [[-5.2, 8], [1.2, 8], [1.2, 9.9], [0.5, 10], [0.2, 10.9], [-0.6, 11.1], [-0.75, 12.1], [-1.3, 12.7], [-2, 12.9], [-2.7, 12.7], [-3.25, 12.1], [-3.4, 11.1], [-4.2, 10.9], [-4.5, 10], [-5.2, 9.9]];
     F.extrude(g, -0.6, 0.24, kalk);
