@@ -312,7 +312,6 @@ function doppelhaus(b, { w = 13.6, d = 8.8, tueren }) {
 
 /** Craftsman-Bungalow: breites flaches Giebeldach, davor eine Veranda mit eigenem Giebel auf dicken, nach oben schmaleren Pfosten. */
 function bungalow(b, { w = 11, d = 13, seite = 1, walm = false }) {
-  const { G } = b;
   const near = !b.lod;
   const H = 3.6;
   const rh = walm ? 2.7 : 2.8;
@@ -336,7 +335,8 @@ function bungalow(b, { w = 11, d = 13, seite = 1, walm = false }) {
       if (near) for (const x of [-0.86, -0.45, 0.45, 0.86]) b.F.box((x * w) / 2, H + rh * (1 - Math.abs(x)) - 0.3, 0.32, 0.16, 0.26, 0.7, WEISS, { skip: 'k' });
     } else gaube(b, 0, H + 1.1, -1.7, 2.6, 1.15, 2.6);
     // Schindeln: feine waagerechte Schatten (nur nah)
-    if (near) for (let y = 1; y < H - 0.2; y += 0.42) G.rect(0, y, 0.012, w - 0.04, 0.035, FASSADE.beton, { k: 1.1 });
+    // (in der Farbe der Wand: Graue Striche liefen auch über die Bungalows aus Backstein, quer zu ihren Fugen, und flimmerten)
+    if (near) for (let y = 1; y < H - 0.2; y += 0.42) b.T.rect(0, y, 0.012, w - 0.04, 0.035, WHITE, { k: 0.84 });
     rundum(b, w, d, [-3.6, 0.4, 3.8], [1.25], 1.4, 1.25, { sprossen: 1 });
     schornstein(b, -seite * (w / 2 + 0.2), 0, -d * 0.4, H + rh * 0.75, ZIEGEL, 1);
   });
@@ -345,7 +345,7 @@ function bungalow(b, { w = 11, d = 13, seite = 1, walm = false }) {
 
 /** Viktorianisches Holzhaus mit zwei Geschossen: Giebel zur Straße, Veranda unten und oben, Schindeln, Erker mit Spitzdach. */
 function verandahaus(b, { w = 9.6, d = 12, turm = false }) {
-  const { F, G } = b;
+  const { F } = b;
   const near = !b.lod;
   const H = 6.6;
   const t = 2.3;
@@ -366,7 +366,7 @@ function verandahaus(b, { w = 9.6, d = 12, turm = false }) {
       // Zierrat im Giebel und Klötzchen unter der Traufe
       for (const s of [-1, 1]) F.box(s * 1.75, H + 1.75, 0.26, 0.18, 0.3, 0.5, WEISS, { skip: 'k' });
       F.box(0, H + 2.95, 0.3, 1.7, 0.14, 0.14, WEISS);
-      for (let y = 1.1; y < H - 0.2; y += 0.42) G.rect(0, y, 0.012, w - 0.04, 0.035, FASSADE.beton, { k: 1.12 });
+      for (let y = 1.1; y < H - 0.2; y += 0.42) b.T.rect(0, y, 0.012, w - 0.04, 0.035, WHITE, { k: 0.84 });
     }
     if (turm) {
       // Eckturm mit Spitzhelm
