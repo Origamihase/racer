@@ -287,13 +287,15 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
           if (CHAT.heyOmi.includes(text)) jubel.push(g.t);
           return chat.call(this, text, ...rest);
         };
+        // (sonst kauft hier niemand etwas, die Ausfahrten sind weit, und es bleibt trocken: „Regen erkannt“ ist wichtig und
+        // darf vor Mini Adams Staunen, wenn es schon länger wartet)
         const bild = () => {
+          g.T.trunk = 60;
+          g.weather.cool = 600;
           S.step(S.DT);
           takt();
         };
-        // (sonst kauft hier niemand etwas, und die Ausfahrten sind weit)
         while (g.t < 40 || g.navi.driveSecs() < 90 || !g.heyOmiKaufbar()) {
-          g.T.trunk = 60;
           bild();
           if (g.t > 900) break;
         }
@@ -301,10 +303,7 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
         g.heyOmi('Prüfstand');
         const hoert = (text) => gesagt.find((s) => s.text === text);
         const bis = (fertig, sek) => {
-          for (const ende = g.t + sek; g.t < ende && !fertig(); ) {
-            g.T.trunk = 60;
-            bild();
-          }
+          for (const ende = g.t + sek; g.t < ende && !fertig(); ) bild();
         };
         bis(() => hoert(v.bitte), 300);
         const bitte = hoert(v.bitte);
