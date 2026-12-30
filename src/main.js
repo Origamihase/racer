@@ -162,6 +162,8 @@ try {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 } catch (e) {
   loadingEl.innerHTML = '<div class="load-card"><h1>Mini Adam</h1><p>WebGL konnte nicht gestartet werden. Bitte eine aktuelle Version von Google Chrome verwenden und die Hardware-Beschleunigung einschalten.</p></div>';
+  // (die Tafel sagt es schon: errorbox.js legt nicht noch den Fehlerkasten mit dem englischen Wortlaut darüber)
+  if (e instanceof Error) e.gemeldet = true;
   throw e;
 }
 let pixelRatio = quality.pr;
