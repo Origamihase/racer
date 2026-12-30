@@ -47,7 +47,8 @@ export const WEG = {
   kurz: 15, // kürzere Stücke bleiben leer
   brunnen: 6.5, // so weit um das Becken eines Brunnens am Gehweg bleibt der Weg davor leer
 };
-const KOPF = 0.06; // (m) so viel mehr Abstand halten Gehende von einem Menschen als von einem Ding: Beide Köpfe sind breit
+// (m) so viel mehr Abstand halten Gehende von einem Menschen als von einem Ding: Beide Köpfe sind breit. Ein Händler beugt sich vor
+const KOPF = { markt: 0.16, sonst: 0.06 };
 const SCHIRM_AB = 1.6; // (m) so hoch hängt der Rand eines Regenschirms: Was niedriger ist, stört ihn nicht
 const BODEN = /^(pavement|plaza|lawn)/;
 const OHNE = /^(pigeon|lampBanner|xmasBogen|guitarCase)/;
@@ -68,7 +69,7 @@ function hindernisse(plan, infoOf, hoch = 0.2) {
     if (info.kind === 'tree') out.push([fp.cx - stamm, fp.cx + stamm, fp.cz - stamm, fp.cz + stamm]);
     else if (/^msWegweiser/.test(it.name)) out.push([fp.cx - 0.2, fp.cx + 0.2, fp.cz - 0.2, fp.cz + 0.2]);
     else if (info.sit) out.push(aabb({ ...fp, cx: it.x + Math.sin(it.ry) * 0.15, cz: it.z + Math.cos(it.ry) * 0.15, hd: 0.48 }));
-    else if (info.person) out.push([...aabb(fp), KOPF]);
+    else if (info.person) out.push([...aabb(fp), KOPF[info.person] ?? KOPF.sonst]);
     else out.push(aabb(fp));
   }
   for (const m of plan.gehweg?.masten ?? []) out.push([m.x - 0.9, m.x + 0.9, -m.u - 1, -m.u + 1]);
@@ -360,7 +361,8 @@ export function gemeinsam(r, { spaet, gross }) {
   if (q < 0.84) {
     const links = r() < 0.5 ? 1 : -1;
     const paar = [{ art: nimm(r, ['frau', 'mann', 'frau2', 'oma']), quer: 0.24 * links, laengs: 0.06 * links, hand: 1 }, { art: 'kind', quer: -0.24 * links, laengs: -0.06 * links, hand: 1 }];
-    return q < 0.8 ? paar : [...paar, { art: nimm(r, ['mann', 'frau2', 'opa']), quer: 0.02 * links, laengs: -1.05 }];
+    // (der Dritte geht so weit dahinter, dass Platz bleibt, wo die beiden vorn hintereinander gehen)
+    return q < 0.8 ? paar : [...paar, { art: nimm(r, ['mann', 'frau2', 'opa']), quer: 0.02 * links, laengs: -1.46 }];
   }
   if (q < 0.93) return neben(nimm(r, ['fan2', 'frau2', 'frau']), nimm(r, ['fan2', 'frau', 'frau2']));
   if (q < 0.97 || !gross) return neben(nimm(r, ['fan', 'mann']), nimm(r, ['fan', 'mann']));

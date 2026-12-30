@@ -5,7 +5,8 @@
 //
 // 1. In ganzen Orten bei Regen, einer davon mit Weihnachtsmarkt: Durch keinen offenen Schirm sticht ein Kopf (auch nicht der
 //    eigene), keine zwei stecken ineinander, und keiner steckt in einer Markise, einem Stamm, einer Laterne oder einer Bude.
-//    Gemessen an den Dreiecken selbst. Auch kein Kopf steckt in einer Markise oder im Kopf eines anderen.
+//    Gemessen an den Dreiecken selbst. Auch kein Kopf steckt in einer Markise oder im Kopf eines anderen, auch nicht in Paris und
+//    Kapstadt, wo Codex zwei enge Begegnungen fand, und bei Familien zu dritt auf ihrer ganzen Runde (30.12.2026).
 // 2. Eine ganze Runde auf jeder Bahn, mit Schirm: Unter jeder Markise ist er zu, dahinter wieder offen. Zugeklappt schleift er
 //    nicht am Boden.
 // 3. Wer einen hat: Zwei, die nebeneinander gehen, teilen sich einen, und er steht über beiden. Kinder, Wirte, Polizei und wer
@@ -186,6 +187,19 @@ function welt(plan) {
 const wo = (a) => `x ${a.x.toFixed(1)}, u ${(-a.z).toFixed(1)}`;
 
 // --- 1. Ganze Orte bei Regen, 3. Wer einen hat ----------------------------------------------------------------------------
+/** Die Köpfe von a und denen, die in alle (nach z geordnet) ab j dicht bei ihm sind: Wie viele es sind. */
+function koepfe(name, a, alle, j) {
+  let nah = 0;
+  for (; alle[j] && alle[j].z - a.z < 0.9; j++) {
+    const b = alle[j];
+    if (Math.hypot(b.x - a.x, b.z - a.z) > 0.9) continue;
+    nah++;
+    // (30.12.2026: Mit den großen Köpfen stießen Paare bis 12 cm ineinander)
+    const m = anstoss(a.kopf, b.kopf);
+    ok(m < 0.01, `${name}: Die Köpfe von ${a.w.art} (${a.w.tut}) und ${b.w.art} (${b.w.tut}) stecken bei ${wo(a)} ${cm(m)} ineinander`);
+  }
+  return nah;
+}
 const ORTE = [leuteIn(city, 'Fulda'), leuteIn(city, 'Berlin'), leuteIn(city, 'Speyer', { winter: 'winter', grad: 3 }), leuteIn(city, 'Erlensee')];
 for (const { name, plan, ws } of ORTE) {
   const suche = welt(plan);
@@ -195,14 +209,7 @@ for (const { name, plan, ws } of ORTE) {
     for (const [i, a] of alle.entries()) {
       const kopf = suche(mitte(a.kopf), a.kopf, 0.35);
       ok(kopf.m < 0.01, `${name}: Der Kopf von ${a.w.art} (${a.w.tut}) steckt bei ${wo(a)} ${cm(kopf.m)} in ${kopf.name}`);
-      // (30.12.2026: Mit den großen Köpfen stießen Paare bis 12 cm ineinander)
-      for (let j = i + 1; alle[j] && alle[j].z - a.z < 0.9; j++) {
-        const b = alle[j];
-        if (Math.hypot(b.x - a.x, b.z - a.z) > 0.9) continue;
-        nah++;
-        const m = anstoss(a.kopf, b.kopf);
-        ok(m < 0.01, `${name}: Die Köpfe von ${a.w.art} (${a.w.tut}) und ${b.w.art} (${b.w.tut}) stecken bei ${wo(a)} ${cm(m)} ineinander`);
-      }
+      nah += koepfe(name, a, alle, i + 1);
       const s = a.schirm;
       if (!s) continue;
       offen++;
@@ -238,6 +245,38 @@ for (const { name, plan, ws } of ORTE) {
   ok(mit > kann * 0.25, `${name}: Nur ${mit} von ${kann} Erwachsenen haben einen Schirm`);
   ok(geteilt > 3 * (ws.length > 200 ? 8 : 2), `${name}: Nur ${geteilt / 3} Schirme stehen über zwei Leuten`);
   console.log(`${name}: ${mit} von ${kann} Erwachsenen mit Schirm, ${(offen / 3).toFixed(0)} aufgespannt, davon ${(geteilt / 3).toFixed(0)} über zwei Leuten; ${nah} Köpfe nah beieinander`);
+}
+
+// --- 1b. Enge Begegnungen: einem Händler am Gehweg, und wer zu dritt geht, in jeder Kurve --------------------------------
+{
+  const dazu = [leuteIn(city, 'Paris'), leuteIn(city, 'Kapstadt')];
+  for (const [i, t] of [8.3, 17.4].entries()) {
+    const alle = dazu[i].ws.map((w) => nass(w, t)).sort((a, b) => a.z - b.z);
+    for (const [k, a] of alle.entries()) koepfe(dazu[i].name, a, alle, k + 1);
+  }
+  let [gruppen, eng] = [0, Infinity];
+  for (const { name, ws } of [...ORTE, ...dazu]) {
+    const zusammen = new Map();
+    for (const w of ws) if (w.bahn) zusammen.set(`${w.bahn.L} ${w.s0}`, [...(zusammen.get(`${w.bahn.L} ${w.s0}`) ?? []), w]);
+    for (const g of zusammen.values()) {
+      if (g.length < 3) continue;
+      gruppen++;
+      const [a, b] = g.filter((w) => w.art !== 'kind');
+      let schlimm = [-Infinity];
+      for (let t = 0; t < a.bahn.L / a.bahn.v; t += 0.1) {
+        const [p, q] = [a, b].map((w) => (stellung(w, t, null, 0, h, o), [o.x, o.u]));
+        const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        eng = Math.min(eng, d);
+        if (d > 0.8) continue;
+        const A = nass(a, t, 0);
+        const m = anstoss(A.kopf, nass(b, t, 0).kopf);
+        if (m > schlimm[0]) schlimm = [m, wo(A), t];
+      }
+      ok(schlimm[0] < 0.01, `${name}: Zu dritt unterwegs stecken die Köpfe von ${a.art} und ${b.art} bei ${schlimm[1]} nach ${schlimm[2]?.toFixed(1)} s ${cm(schlimm[0])} ineinander`);
+    }
+  }
+  ok(gruppen > 20, `nur ${gruppen} Gruppen zu dritt`);
+  console.log(`Zu dritt: ${gruppen} Gruppen auf ihrer ganzen Runde, die beiden Großen sind sich nie näher als ${cm(eng)}`);
 }
 
 // --- 2. Eine Runde auf jeder Bahn -----------------------------------------------------------------------------------------
