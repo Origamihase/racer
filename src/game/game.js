@@ -973,9 +973,10 @@ export class Game {
    * und beendet ihn, falls der noch spricht (beides speech.js); gesagt(text, Untertitel, Dauer): er beginnt. onStart:
    * wenn sie den Satz wirklich spricht (auch erst nach einer Szene, sayHeld, oder noch einmal nach einer Folge, die ihn
    * abbrach); onDrop: wenn er nicht zu Ende gesprochen wird (verfallen, von einer Folge abgebrochen) – so erscheint,
-   * was zum Satz gehört (das Angebot „Ladestopp einplanen“ am Rand), mit ihm und geht mit ihm.
+   * was zum Satz gehört (das Angebot „Ladestopp einplanen“ am Rand), mit ihm und geht mit ihm. gleich: Er antwortet auf den
+   * Satz, der gerade endet, und kommt vor allem, was schon wartet (speech.js).
    */
-  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale, wortlaut, ersetzt, gesagt, onStart, onDrop, nachSatz } = {}) {
+  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, gleich = false, stale, wortlaut, ersetzt, gesagt, onStart, onDrop, nachSatz } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
     // (… solange der Stream läuft: Nach dem Ende – end, ihr Abschied – endet keine Szene mehr, der Ladestopp läuft in den
@@ -1011,6 +1012,7 @@ export class Game {
       // (ihr Satz im Ladestopp gehört zur Szene: Er darf dort beginnen, anderes wartet – speech.js szene)
       ...(scene ? { scene: true } : {}),
       ...(navi ? { stale: Infinity } : stale !== undefined ? { stale } : {}),
+      ...(gleich ? { gleich } : {}),
       ...(wortlaut ? { wortlaut } : {}),
       ...(ersetzt ? { ersetzt } : {}),
       gong: {

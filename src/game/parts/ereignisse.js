@@ -819,7 +819,8 @@ export class EreignissePart {
    * spricht in der ersten ruhigen (dsQuiet; goal false: auch kurz vor dem Brunnen). still(): gilt sie noch (sonst
    * entfällt sie), ready(): ist ihr Moment da (sonst wartet sie), wait: so lange wartet sie höchstens, hold: so lange
    * hält sie sich die Lücke vor dem Sprachstudio frei (dsHold; der Stapel wartet ohnehin auf den Takt; gesprochen oder entfallen, gibt sie sie wieder her). Ergebnis über done(dur, item): gesprochen, mit Dauer; item.dropped
-   * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist. dauer: so lange spricht sie,
+   * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist; item.danach (setzt done) läuft
+   * dann sofort, bevor der Nächste in der Warteschlange spricht (heyOmi). dauer: so lange spricht sie,
    * wenn die Schätzung nach ihrer Länge nicht stimmt (ein Countdown). bezahlt: Das Geld ist schon gebucht. Dann wartet sie
    * auch hinter einer Szene und ohne Frist, statt zu entfallen.
    */
@@ -875,6 +876,7 @@ export class EreignissePart {
         onEnd: (ganz = true) => {
           item.ended = true;
           if (!ganz) item.abgebrochen = true;
+          item.danach?.();
         },
         onDrop: () => {
           item.dropped = true;
@@ -912,11 +914,40 @@ export class EreignissePart {
    * sie verklungen ist (nie mitten hinein; verdrängt, gar nicht), und danach ist es auf dem Mittelbildschirm warm
    * (screenState heizung) – bis zum Ende des Streams, „bis zum Ende des Tages“. Mini Adam merkt es (adam), der Chat
    * freut sich (CHAT.heyOmi). Die drei Bitten kommen der Reihe nach, jede einmal im Stream (updateEvents).
+   *
+   * Bitte, Antwort und Mini Adams Staunen sind ein Gespräch: Was hinter der Bitte wartet, kommt danach (speech.js gleich).
+   * (Code-Audit 11 R81-A24, 30.12.2026, beim Mitlesen: „Hey OMI, mir ist richtig kalt. …“, und OMI sagte „Entschuldigung.
+   * Der automatische Scheibenwischer ist noch in der Beta.“ Der Satz hatte hinter der Bitte gewartet, die Antwort stellte
+   * sich erst 0,4 s nach ihr an und kam sieben Sekunden zu spät. Warm war es da schon, und der Chat hatte gejubelt.)
    */
   heyOmi(name) {
     const v = HEY_OMI[this.heyOmiN++ % HEY_OMI.length];
     const voice = pick(HEY_OMI_STIMMEN);
     const scene = () => this.tv || this.charging || this.automat;
+    let staunt = !!v.adam;
+    const staunen = () => {
+      if (!staunt || scene()) return;
+      staunt = false;
+      let said = null;
+      // (vor allem, was ohne Vorrang wartet; eine Ausfahrt ist eiliger)
+      const d = this.speech.say(v.adam, 'adam', {
+        priority: true,
+        stale: 8,
+        onStart: (dd) => (said = this.ui.adam(v.adam, dd + 0.8)),
+        onDrop: () => said && (said.t = 0),
+      });
+      if (d) this.voiceUntil = Math.max(this.voiceUntil, this.t + d + 0.6);
+    };
+    // (OMI antwortet jetzt wirklich; bricht eine Folge sie ab, sagt sie es danach noch einmal, warm wird es nur einmal)
+    let warm = false;
+    const heizt = () => {
+      if (warm) return;
+      warm = true;
+      this.heizung[v.heiz] = true;
+      this.eco.cheer('funny');
+      this.burst(CHAT.heyOmi, 3, 2.5);
+      this.later(2.4, staunen);
+    };
     // (bezahlt beim Kauf, liveAktion: Begann gleich danach ein Ladestopp oder kam 40 Sekunden lang keine Lücke, war sie
     // früher nie zu hören, etwa jede dreißigste. 30.12.2026)
     this.extraDurchsage(v.bitte, voice, name, {
@@ -932,18 +963,10 @@ export class EreignissePart {
           // … und ebenso das Ende einer Szene, die gerade begonnen hat (30.12.2026: Heizung und OMI entfielen für immer)
           if (scene()) return void this.later(0.5, answer);
           answered = true;
-          this.say(v.omi, 'happy');
-          this.heizung[v.heiz] = true;
-          this.eco.cheer('funny');
-          this.burst(CHAT.heyOmi, 3, 2.5);
-          if (!v.adam) return;
-          this.later(2.4, () => {
-            if (scene()) return;
-            let said = null;
-            const d = this.speech.say(v.adam, 'adam', { onStart: (dd) => (said = this.ui.adam(v.adam, dd + 0.8)), onDrop: () => said && (said.t = 0) });
-            if (d) this.voiceUntil = Math.max(this.voiceUntil, this.t + d + 0.6);
-          });
+          this.say(v.omi, 'happy', { gleich: true, stale: Infinity, onStart: heizt, nachSatz: staunen });
         };
+        // (gleich am Ende der Bitte; meldet die Stimme es nicht, nach der geschätzten Dauer)
+        item.danach = answer;
         this.later(dur + 0.4, answer);
       },
     });

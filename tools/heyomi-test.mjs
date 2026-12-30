@@ -7,6 +7,8 @@
 //   freut sich; nie in einer Folge, und die drei Bitten kommen der Reihe nach
 // - OMI wartet, solange die Bitte noch spricht (die Sprachausgabe braucht länger als geschätzt), und antwortet gar
 //   nicht, wenn die Bitte verdrängt wurde
+// - zwischen Bitte und Antwort spricht niemand (echte Warteschlange, hörbare Stimmen), und warm wird es erst, wenn OMI
+//   antwortet
 // node tools/heyomi-test.mjs
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { readFileSync } from 'node:fs';
@@ -14,7 +16,7 @@ import { PerspectiveCamera } from 'three';
 import { Trip, J } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
-import { AKTIONEN, HEY_OMI, CHAT, VOICES } from '../src/data.js';
+import { AKTIONEN, HEY_OMI, BOARD, CHAT, VOICES } from '../src/data.js';
 import { HYMNE_VOR_FOLGE } from '../src/game/parts/ereignisse.js';
 import { DS } from '../src/game/durchsagen.js';
 
@@ -260,6 +262,71 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
   ok(r.said.some((s) => BITTEN.includes(s.text)), 'verdrängt: keine Bitte');
   ok(!r.said.some((s) => s.voice === 'board' && HEY_OMI.some((v) => v.omi === s.text && v.omi !== 'Kein Problem.')), 'OMI antwortet auf eine verdrängte Bitte');
   ok(!r.game.heizung.temp && !r.game.heizung.sitz && !r.game.heizung.beifahrer, 'verdrängte Bitte heizt trotzdem');
+}
+
+// --- Zwischen Bitte und Antwort spricht niemand (Code-Audit 11 R81-A24) --------------------------------------------------
+// Beim Mitlesen eines Streams (30.12.2026): „Hey OMI, mir ist richtig kalt. …“, und OMI sagte „Entschuldigung. Der
+// automatische Scheibenwischer ist noch in der Beta.“ Der Satz wartete hinter der Bitte, und die Antwort stellte sich erst
+// 0,4 s nach ihrem Ende an. Warm war es da schon, und der Chat jubelte. Hier wartet er bei jeder Bitte.
+{
+  const { DRIVERS, makeStream } = await import('./stream-sim.mjs');
+  const { mitStimme } = await import('./lib/stimme.mjs');
+  const wischer = BOARD.wiperSorry[0];
+  const abstand = [];
+  HEY_OMI.forEach((v, nr) => {
+    // (tempo: Die Stimme spricht schneller oder langsamer als geschätzt)
+    for (const stimme of [{ tempo: 0.8 }, { tempo: 1.3 }, { stumm: true }]) {
+      const wo = `„${v.bitte.slice(0, 32)}…“, ${JSON.stringify(stimme)}`;
+      mitStimme(({ spricht, takt }) => {
+        const S = makeStream({ seed: 7, driver: DRIVERS.zuegig, endless: true });
+        const g = S.game;
+        const gesagt = spricht(g);
+        const jubel = [];
+        const { chat } = g;
+        g.chat = function (text, ...rest) {
+          if (CHAT.heyOmi.includes(text)) jubel.push(g.t);
+          return chat.call(this, text, ...rest);
+        };
+        const bild = () => {
+          S.step(S.DT);
+          takt();
+        };
+        // (sonst kauft hier niemand etwas, und die Ausfahrten sind weit)
+        while (g.t < 40 || g.navi.driveSecs() < 90 || !g.heyOmiKaufbar()) {
+          g.T.trunk = 60;
+          bild();
+          if (g.t > 900) break;
+        }
+        g.heyOmiN = nr;
+        g.heyOmi('Prüfstand');
+        const hoert = (text) => gesagt.find((s) => s.text === text);
+        const bis = (fertig, sek) => {
+          for (const ende = g.t + sek; g.t < ende && !fertig(); ) {
+            g.T.trunk = 60;
+            bild();
+          }
+        };
+        bis(() => hoert(v.bitte), 300);
+        const bitte = hoert(v.bitte);
+        ok(!!bitte, `${wo}: Die Bitte spricht fünf Minuten lang nicht`);
+        if (!bitte) return;
+        g.say(wischer, 'worried', { priority: false });
+        let warm = Infinity;
+        bis(() => (warm === Infinity && g.heizung[v.heiz] && (warm = g.t), hoert(v.omi)?.bis && (!v.adam || hoert(v.adam))), 40);
+        const danach = gesagt.slice(gesagt.indexOf(bitte) + 1).map((s) => s.text);
+        ok(danach[0] === v.omi, `${wo}: Nach der Bitte kommt „${danach[0]}“ statt OMIs Antwort`);
+        ok(!v.adam || danach[1] === v.adam, `${wo}: Nach OMIs Antwort kommt „${danach[1]}“ statt Mini Adams Staunen`);
+        const omi = hoert(v.omi);
+        if (!omi) return;
+        abstand.push(omi.von - bitte.bis);
+        ok(omi.von - bitte.bis < 1.6, `${wo}: OMI antwortet erst ${(omi.von - bitte.bis).toFixed(1)} s nach der Bitte`);
+        ok(warm >= omi.von && warm < omi.von + 0.1, `${wo}: Warm wird es ${(warm - omi.von).toFixed(1)} s nach OMIs Antwort`);
+        bis(() => false, 3);
+        ok(jubel.length === 3 && jubel.every((t) => t >= omi.von), `${wo}: Der Chat jubelt ${jubel.map((t) => (t - omi.von).toFixed(1)).join(', ')} s nach dem Beginn der Antwort`);
+      }, stimme);
+    }
+  });
+  console.log(`  mit hörbarer Stimme: OMI antwortet ${Math.min(...abstand).toFixed(1)} bis ${Math.max(...abstand).toFixed(1)} s nach dem Ende der Bitte, vor allem, was wartet`);
 }
 
 // --- Kurz vor einer Folge kauft niemand „Hey OMI“ (Code-Audit 11 R42-S1) -------------------------------------------------
