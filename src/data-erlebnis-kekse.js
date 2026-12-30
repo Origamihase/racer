@@ -282,6 +282,16 @@ const dame = {
   ],
   ohne: {
     danach: [
+      { w: FRAU, t: 'Dies ist ein Scherzkeks.', bild: 'spruch', tut: 'liest', wovon: 'scherz', dauer: 3.2, ton: KNACK, chat: true, q: V + 657 },
+      { w: FRAU, t: 'Ja, gut.', bild: 'dame', tut: 'liebtKekse', dauer: 1.8, q: V + 658 },
+      { w: ADAM, t: 'Da hat der Autor wahrscheinlich versucht, lustig zu sein.', bild: 'dame', tut: 'hofft', q: V + 660 },
+    ],
+    chat: [{ t: 'Der Autor steht direkt vor ihr 😂🥠', q: V + 660 }],
+  },
+  // (diesen Keks nur, solange dort der Weihnachtsmarkt steht. Code-Audit 11 R80-A4, 30.12.2026: Auch im Juli schickte er sie zum
+  // Glühweinstand, und Mini Adam sagte: „Dann finden Sie dort weiteres Glück“)
+  ohneMarkt: {
+    danach: [
       { w: FRAU, t: 'Dein Weg zum Erfolg ist die Schlange zum Glühweinstand.', bild: 'spruch', tut: 'liest', wovon: 'erfolg', dauer: 4, ton: KNACK, chat: true, q: V + 371 },
       { w: FRAU, t: 'Perfekt.', bild: 'dame', tut: 'liebtKekse', dauer: 1.8, q: V + 377 },
       { w: ADAM, t: 'Sehr gut. Dann finden Sie dort weiteres Glück.', bild: 'dame', tut: 'hofft', q: V + 378 },
@@ -294,7 +304,7 @@ const dame = {
 export const ZETTEL = {
   foto: ['NEIN, DU BEKOMMST', 'KEIN FOTO.'], herd: ['DU HAST DEN HERD', 'ANGELASSEN.'], platz: ['DIES IST EIN PLATZHALTER.', 'BITTE NICHT VORLESEN.'],
   anderer: ['DEIN GLÜCK BEFINDET SICH', 'IN EINEM ANDEREN KEKS.'], brille: ['NEHMEN SIE NÄCHSTES MAL', 'IHRE LESEBRILLE MIT.'], morgen: ['DU WIRST MORGEN GLÜCK HABEN,', 'ABER HEUTE HAST DU NUR DIESEN KEKS.'],
-  gewinn: ['HERZLICHEN GLÜCKWUNSCH,', 'SIE HABEN 0 EURO GEWONNEN.'], startup: ['DEIN START-UP', 'WIRD SCHEITERN.'], erfolg: ['DEIN WEG ZUM ERFOLG IST DIE', 'SCHLANGE ZUM GLÜHWEINSTAND.'],
+  gewinn: ['HERZLICHEN GLÜCKWUNSCH,', 'SIE HABEN 0 EURO GEWONNEN.'], startup: ['DEIN START-UP', 'WIRD SCHEITERN.'], erfolg: ['DEIN WEG ZUM ERFOLG IST DIE', 'SCHLANGE ZUM GLÜHWEINSTAND.'], scherz: ['DIES IST', 'EIN SCHERZKEKS.'],
   danke: ['DANKE FÜR', 'DEINE HILFE HEUTE.'], muetze: ['DEINE SCHWARZE MÜTZE WIRD', 'DIR VIEL GLÜCK BRINGEN.'], rose: ['ICH HABE HEUTE KEINE', 'ROSEN FÜR DICH.'],
   akku: ['DEIN HANDYAKKU IST ZWISCHEN', '40 UND 50 PROZENT.'], scam: ['GLÜCKWUNSCH ZUM', 'ECHTEN SCAM-BETRUG.'], eis: ['GUTSCHEIN FÜR EINE KUGEL EIS,', 'EINLÖSBAR AB JULI.'],
   weihnachten: ['DER WEIHNACHTSMANN WAR', 'SELBST NICHT BRAV.'],

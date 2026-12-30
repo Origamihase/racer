@@ -20,7 +20,7 @@ const { townPlan } = await import('../src/world/xxl/towns.js');
 const { buchtOf } = await import('../src/world/xxl/plan.js');
 const { ERLEBNISSE, ERLEBNIS_ORTE, KULISSE, OHNE_MITLEIDSKAUF } = await import('../src/data-erlebnisse.js');
 const { LADEN_ORTE } = await import('../src/data-platzladen.js');
-const { TAKT, hoechstens, nachDemBesuch, naechsteGaeste } = await import('../src/game/erlebnis.js');
+const { TAKT, enden, hoechstens, nachDemBesuch, naechsteGaeste } = await import('../src/game/erlebnis.js');
 const { KAUF, KAUF_TEXT } = await import('../src/game/marktkauf.js');
 const { FINES, VOICES } = await import('../src/data.js');
 const { ORTE_CHAT } = await import('../src/data-orte-chat.js').then((d) => ({ ORTE_CHAT: JSON.stringify(d) }));
@@ -81,7 +81,7 @@ const mitGast = (E, t) => t?.replace('{gast}', [...(E.gaeste?.namen ?? [''])].so
 for (const [key, E] of ALLE) {
   const shots = SZENEN[key].shots;
   const zeilen = [];
-  const teile = [...Object.entries(E.akte), ...Object.entries(E.wahlen).flatMap(([n, w]) => [...w.dinge, w.ohne].map((d, i) => [`${n} ${i + 1}`, { schritte: d.danach, chat: d.chat }]))];
+  const teile = [...Object.entries(E.akte), ...Object.entries(E.wahlen).flatMap(([n, w]) => enden(w).map((d, i) => [`${n} ${i + 1}`, { schritte: d.danach, chat: d.chat }]))];
   // (was in „…“ steht, ist zitiert: aus der Szene oder aus dem Video, das dabei steht. Aus der Szene darf es gekürzt sein)
   for (const [name, { schritte, chat }] of teile) {
     const wo = `${key}, ${name}`;
@@ -160,11 +160,18 @@ for (const [key, E] of ALLE.filter(([, e]) => e.gaeste)) {
   ok(erste.size > 12, `${key}: Die Ersten sind fast immer dieselben (${[...erste]})`);
 }
 
+// Glühwein gibt es nur, solange der Weihnachtsmarkt steht (Code-Audit 11 R80-A4, 30.12.2026)
+for (const [key, E] of ALLE) {
+  const immer = [...Object.values(E.akte).flatMap((a) => a.schritte), ...Object.values(E.wahlen).flatMap((w) => [...w.dinge, w.ohne].flatMap((d) => d.danach))];
+  const falsch = immer.filter((s) => /glühwein|weihnachtsmarkt/i.test(s.t ?? '')).map((s) => s.t);
+  ok(!falsch.length, `${key}: Das ganze Jahr über heißt es dort „${falsch}“`);
+}
+
 // --- 2. Ablauf -------------------------------------------------------------------------------------------------------
 const NEUE = ALLE.filter(([key]) => key !== 'edDebevics');
 const ortVon = (key) => places.find((p) => ERLEBNIS_ORTE[p.key] === key);
-/** Was in einem Besuch der Reihe nach geschieht: nimmt – je Entscheidung die Nummer, null: keine, gaeste – die Namen der Gäste. */
-function drehbuch(E, n, nimmt, gaeste) {
+/** Was in einem Besuch der Reihe nach geschieht: nimmt – je Entscheidung die Nummer, null: keine, gaeste – die Namen der Gäste, markt – es ist Weihnachtsmarktzeit. */
+function drehbuch(E, n, nimmt, gaeste, markt) {
   const teile = [];
   for (const x of E.besuche[n % E.besuche.length]) {
     if (typeof x === 'string') teile.push(E.akte[x]);
@@ -174,15 +181,24 @@ function drehbuch(E, n, nimmt, gaeste) {
     }
     else {
       const w = E.wahlen[x.wahl];
-      const d = nimmt === null ? w.ohne : w.dinge[nimmt];
+      const d = nimmt === null ? (markt && w.ohneMarkt) || w.ohne : w.dinge[nimmt];
       teile.push({ schritte: d.danach, chat: d.chat });
     }
   }
   return teile;
 }
 const dauern = new Map();
-function besuch(key, E, [lage, tempo, stumm, vorher], n, nimmt, start) {
-  const wo = `${key}, Besuch ${n + 1}, ${lage}, Entscheidung ${nimmt === null ? 'keine' : nimmt + 1}`;
+/** Tage, an denen ein Weihnachtsmarkt steht (markt), und solche ohne. Wer in den Einstellungen eine Jahreszeit wählt (wahl), hat keinen. */
+const MARKTTAGE = [
+  { name: '10. Juli', t: new Date(2026, 6, 10, 18).getTime(), markt: false },
+  { name: '31. Oktober', t: new Date(2026, 9, 31, 18).getTime(), markt: false },
+  { name: '1. November', t: new Date(2026, 10, 1, 18).getTime(), markt: true },
+  { name: '6. Januar', t: new Date(2027, 0, 6, 18).getTime(), markt: true },
+  { name: '7. Januar', t: new Date(2027, 0, 7, 18).getTime(), markt: false },
+  { name: '10. Dezember im Sommer', t: new Date(2026, 11, 10, 18).getTime(), wahl: 'sommer', markt: false },
+];
+function besuch(key, E, [lage, tempo, stumm, vorher], n, nimmt, start, tag = null) {
+  const wo = `${key}, Besuch ${n + 1}, ${lage}, Entscheidung ${nimmt === null ? 'keine' : nimmt + 1}${tag ? `, ${tag.name}` : ''}`;
   const sec = abschnitt(ortVon(key), start);
   const plan = townPlan(city, sec);
   mitUhr(({ lauf, stimme }) => {
@@ -193,6 +209,7 @@ function besuch(key, E, [lage, tempo, stumm, vorher], n, nimmt, start) {
     const toene = [];
     g.audio = new Proxy(g.audio, { get: (t, k) => (k in t ? t[k] : (...a) => toene.push([k, ...a])) });
     g.save.erlebnisse = { [key]: n };
+    if (tag) Object.assign(g, { streamT: tag.t, jahreszeit: tag.wahl ?? 'datum' });
     const b = buchtOf(sec);
     trip.s = (b.s0 + b.s1) / 2 + 3;
     g.player.x = 9;
@@ -218,7 +235,7 @@ function besuch(key, E, [lage, tempo, stumm, vorher], n, nimmt, start) {
     });
     speech.stopAll();
     ok(beginn.weg && !g.markt.besuch.drin && tafel > 0 === E.besuche[n % E.besuche.length].some((x) => x.wahl), `${wo}: Der Besuch endet nicht, Tafel ${tafel}`);
-    const D = drehbuch(E, n, nimmt, g.save.gaesteDran?.zuletzt);
+    const D = drehbuch(E, n, nimmt, g.save.gaesteDran?.zuletzt, tag?.markt);
     const soll = D.flatMap((a) => a.schritte).filter((s) => s.t);
     ok(log.adam.map((x) => x.text).join('|') === soll.map((s) => s.t).join('|') && log.adam.every((x, i) => x.name === (soll[i].w === 'adam' ? 'Mini Adam' : E.leute[soll[i].w])), `${wo}: ${log.adam.map((x) => `${x.name}: ${x.text}`).join(' | ')}`);
     ok(log.adam.every((x, i) => !i || x.t >= log.adam[i - 1].t + log.adam[i - 1].dur - KAUF.pause - 0.06), `${wo}: Zwei Sätze überlappen sich`);
@@ -256,6 +273,10 @@ for (const [key, E] of NEUE) {
       for (let k = 0; k <= viele; k++) if (!i || (k + n + i) % 3 === 0) besuch(key, E, lage, n, k === viele ? null : k, !!(n % 2));
     }
   }
+  // (Code-Audit 11 R80-A4, 30.12.2026: In Speyer empfahl der Glückskeks auch im Juli die Schlange zum Glühweinstand)
+  E.besuche.forEach((b, n) => {
+    if (b.some((x) => E.wahlen[x.wahl]?.ohneMarkt)) for (const tag of MARKTTAGE) besuch(key, E, LAGEN[0], n, null, false, tag);
+  });
   const sec = abschnitt(ortVon(key), false);
   const plan = townPlan(city, sec);
   const b = buchtOf(sec);
@@ -1101,6 +1122,7 @@ for (const [key, E, tag] of ZEITEN) {
     const S = neben(sec, plan, buchtOf(sec).s0 + 7.6, 9, {});
     const { g } = S;
     g.save.erlebnisse = { [key]: lauf };
+    g.streamT = tag;
     g.audio = new Proxy(g.audio, { get: (t, k) => (k in t ? t[k] : () => {}) });
     Object.assign(m, { game: Object.assign(g, { over: null }), xxl: { town: () => ({ plan, group: gruppe }), towns: { erlebnis: () => ort } } });
     m.fxState.fade = 0;
