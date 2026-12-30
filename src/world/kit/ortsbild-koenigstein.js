@@ -180,7 +180,7 @@ function giebelhaus(b) {
   b.at(HX + HB, 0, 0, PI / 2, () => { for (const u of [1.7, 4.2, 6.7]) { gross(u, 3.55, 0.92, 1.35); gross(u, 0.95, 0.96, 1.3); } });
 }
 
-export const altesRathausKoenigstein = davorFrei(bauwerk(35, 13, 31, b => {
+export const altesRathausKoenigstein = davorFrei(bauwerk(35, 13, 32.2, b => {
   platzpflaster(b.F, -16.6, 3.6, 0, -T * S);
   b.xf([-12.15 * S, 0, 0], [0, 0, 0], S, () => {
     unterbau(b);
