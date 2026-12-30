@@ -10,6 +10,7 @@
 - Auch bei einer frei gewordenen Tab-Sperre zählt der gelesene Stand. `watch` gibt ihn direkt an `sync` weiter. So gehen die letzten 11 € und 10 m beim Schließen der anderen Seite auch dann nicht verloren, wenn ein weiteres Lesen scheitern würde.
 - `tabs-test` prüft den dritten Lesezugriff beim Start und einen längeren Ausfall mit zwei Tabs. Bleibt Lesen bis zum Schließen gesperrt, können ungesicherte Änderungen weiterhin verloren gehen.
 - [Fotos](https://github.com/Origamihase/racer/issues/540#issuecomment-8208796303) liegen separat. Scheitert der Zugriff zweimal, bleiben die vorhandenen Fotos erhalten. Die neue Folge bekommt dann die gezeichnete Karte. Ist der Schlüssel leer, speichert das Spiel schon das erste Foto.
+- [Sicherung](https://github.com/Origamihase/racer/issues/540#issuecomment-8209017738) auch beim Nachlesen. Ist die erste Ablage belegt oder nicht lesbar, bleibt die erste Kopie geschützt. Kann das Spiel die neue Kopie nicht bestätigen, bleibt der beschädigte Text stehen und der nächste Schreibvorgang versucht es erneut. Bei vollem Speicher gilt weiter die Ausnahme mit Hinweis im Titel.
 - [Einsteigertipps](https://github.com/Origamihase/racer/issues/540#issuecomment-8209151625) haben ebenfalls eine eigene Liste. Vor dem Schreiben werden die bekannten Tipps beider Seiten zusammengeführt. Hat eine Seite die Tipps abgeschaltet, schaltet ein alter Tab sie beim Speichern nicht wieder ein. Der einmalige Steuerhinweis schreibt nur einen festen Marker.
 
 ## Nachtmeldungen · `codex/nachtmeldungen`

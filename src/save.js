@@ -202,18 +202,27 @@ const lies = (key) => {
   try {
     return localStorage.getItem(key);
   } catch (e) {
-    return null;
+    return undefined;
   }
 };
 function rescue(raw) {
   // (schon gesichert – dieselbe Seite lädt ihn noch einmal, oder sie konnte seither nicht speichern)
-  for (const key of [BROKEN_KEY, BROKEN_KEY_NEU]) if (lies(key) === raw) return (rescued = { key });
-  const key = lies(BROKEN_KEY) === null ? BROKEN_KEY : BROKEN_KEY_NEU;
+  // Nur eine nachweislich leere erste Ablage ist frei. Bei Lesefehler die erste Kopie schützen.
+  rescued = null;
+  const erste = lies(BROKEN_KEY);
+  if (erste === raw) return (rescued = { key: BROKEN_KEY });
+  const zweite = lies(BROKEN_KEY_NEU);
+  if (zweite === raw) return (rescued = { key: BROKEN_KEY_NEU });
+  if (erste !== null && zweite === undefined) return false;
+  const key = erste === null ? BROKEN_KEY : BROKEN_KEY_NEU;
   for (let tries = 0; ; tries++) {
     try {
       localStorage.setItem(key, raw);
+      if (lies(key) !== raw) return false;
       return (rescued = { key });
     } catch (e) {
+      // Nur bei Platzmangel dürfen Fotos weichen oder ein neuer Spielstand ohne Kopie beginnen.
+      if (e?.name !== 'QuotaExceededError') return false;
       if (tries > 3 || !trimPictures()) return (rescued = { key: null });
     }
   }
@@ -291,13 +300,17 @@ export function parseSave(raw) {
   }
 }
 
-export function loadSave() {
-  const raw = savedText();
-  if (!raw) return structuredClone(DEFAULT_SAVE);
+/** Auch einen erst beim Nachlesen gefundenen beschädigten Spielstand vor dem nächsten Schreiben sichern.
+ * false sperrt das Schreiben bis zum nächsten Versuch, null erlaubt einen neuen Stand. */
+export function readStored(raw) {
+  if (!raw) return null;
   const save = parseSave(raw);
-  if (save) return save;
-  rescue(raw);
-  return structuredClone(DEFAULT_SAVE);
+  if (!save && !rescue(raw)) return false;
+  return save;
+}
+
+export function loadSave() {
+  return readStored(savedText()) || structuredClone(DEFAULT_SAVE);
 }
 
 // --- Abrechnung eines Streams -----------------------------------------------------------------------------------------

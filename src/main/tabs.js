@@ -57,7 +57,7 @@
 // neueren gestartet hat, und fremde Zwischenstände buchen nur sync – auf das storage-Ereignis, beim Zwischenstand und aus
 // dem bfcache, nie mitten in einem Rückruf des Spiels (Durchsicht der Folge zu Audit 9, 17.12.2026: Ein Besuch oder eine
 // Folge BrunnenTV beendete sonst den Stream mitten in game.update).
-import { savedText, parseSave, storeSave, settleStream, settlePending, livePending, sameSave, samePending, saveDelta, applyDelta, DEFAULT_SAVE, VV_SPAN } from '../save.js';
+import { savedText, readStored, parseSave, storeSave, settleStream, settlePending, livePending, sameSave, samePending, saveDelta, applyDelta, DEFAULT_SAVE, VV_SPAN } from '../save.js';
 import { reportError } from '../ui/errorbox.js';
 import { speicherHinweis } from '../ui/speicherhinweis.js';
 
@@ -130,7 +130,9 @@ export class Tabs {
     this.leaving = false;
     // der Text im Speicher, den dieser Tab zuletzt gelesen oder geschrieben hat (stale), und der Stand darin
     this.text = savedText();
-    this.stand = this.text ? parseSave(this.text) : null;
+    const stand = readStored(this.text);
+    this.lesefehler = stand === false;
+    this.stand = stand || null;
     annehmen(this.stand, this.text);
     // main.js las den Spielstand einen Augenblick vorher (save.js loadSave). Schrieb dazwischen ein anderer Tab, oder
     // scheiterte nur jenes erste Lesen, stand hier der neue Text und in save der alte Stand: Der erste Schreibvorgang
@@ -351,8 +353,9 @@ export class Tabs {
     if (text === false) text = savedText(false);
     this.lesefehler = text === false;
     if (this.lesefehler) return null;
-    if (text === null || (!auchBekannt && text === this.text)) return null;
-    const st = parseSave(text);
+    if (text === null || (!auchBekannt && this.stand && text === this.text)) return null;
+    const st = readStored(text);
+    if (st === false) this.lesefehler = true;
     if (!st) return null;
     TEXT.set(st, text);
     return st;
