@@ -134,7 +134,7 @@ function sprung(ts, Z, von, nach) {
     const k = clamp((ts - Z.los) / (Z.stufe - Z.los), 0, 1);
     const z = lerp(von[2], vorStufe, k * (0.4 + 0.6 * k));
     // (auf halbem Weg beginnt der Boden des Stands)
-    return { ort: [STUFEN.x, von[1] + (M.boden - von[1]) * smoothstep(M.d / 2 + 0.12, M.d / 2 - 0.05, z), z], flug: 0, rennt: k > 0 && k < 1 };
+    return { ort: [STUFEN.x, von[1] + (M.boden - von[1]) * smoothstep(M.d / 2 + 0.12, M.d / 2 - 0.05, z), z], flug: 0, rennt: ts >= Z.los && k < 1 };
   }
   if (ts < Z.ab) {
     const k = (ts - Z.stufe) / (Z.ab - Z.stufe);

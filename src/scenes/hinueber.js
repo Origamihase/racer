@@ -9,6 +9,9 @@ import { H } from '../world/kit/haltung.js';
 /** Weiter (m) geht nichts hinüber, das wäre ein Rutschen: Wer woanders steht, braucht einen Schnitt. */
 const WEIT = 0.6;
 
+/** Wo in der Haltung ihre Hände stehen (x, y, z ab der Schulter), und auf welcher Seite. */
+const HAENDE = [[H.hL, 1], [H.hR, -1]];
+
 const EINS = new THREE.Quaternion();
 const Q = new THREE.Quaternion();
 const zuSehen = (o) => {
@@ -43,6 +46,12 @@ class Wer {
     for (let i = 0; i < h.length; i++) {
       ziel[i] = h[i];
       ist[i] = h[i] + weg[i] * k;
+    }
+    // (von oben nach unten im Bogen außen herum, nicht durch die Schulter: Dort klappte der Ellbogen um, wie bei haltung.js hand)
+    for (const [i, sx] of HAENDE) {
+      const bogen = 2 * k * (1 - k) * Math.max(0, -h[i + 1] * (h[i + 1] + weg[i + 1]));
+      ist[i] += sx * bogen;
+      ist[i + 2] += 0.6 * bogen;
     }
     return ist;
   }

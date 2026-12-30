@@ -70,6 +70,8 @@ const ADAM = 0.1;
 const LEUTE = 0.1;
 const DING = 0.05;
 const DREHT = 0.6;
+/** So viele Punkte jeder Figur, über sie verteilt. */
+const PUNKTE = 150;
 
 const P = new THREE.Vector3();
 const S3 = new THREE.Vector3();
@@ -86,8 +88,8 @@ function aufnahme(ort, adam, leute) {
     const netz = fig.children.find((c) => c.visible && c.name !== 'Bodenflecken' && c.geometry?.attributes.position.count > 200);
     if (!netz) continue;
     const { position } = netz.geometry.attributes;
-    const q = new Float32Array(180);
-    for (let i = 0; i < 60; i++) P.fromBufferAttribute(position, Math.floor((i * position.count) / 60)).applyMatrix4(netz.matrixWorld).toArray(q, i * 3);
+    const q = new Float32Array(3 * PUNKTE);
+    for (let i = 0; i < PUNKTE; i++) P.fromBufferAttribute(position, Math.floor((i * position.count) / PUNKTE)).applyMatrix4(netz.matrixWorld).toArray(q, i * 3);
     da.set(name, [q, null, LEUTE]);
   }
   const fest = new Set([...leute.map(([, fig]) => fig), adam[0][1]]);
