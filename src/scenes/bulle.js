@@ -73,8 +73,8 @@ export const BULLE_SHOTS = {
 
 // ort – was der Ort dazu gebaut hat, adam, da – das erste Bild ist gestellt, wo – Mini Adams Platz, basis – wohin der Bulle schaut, wild – wie sehr er bockt,
 // los – seit wann, start – woher Mini Adam und sein Hut fliegen, bild – die letzte Einstellung, tut, nochmal – der letzte Schritt, und ob dieser dasselbe
-// weitermacht, sek – was auf der Anzeige steht
-const E = { ort: null, adam: null, da: false, wo: '', basis: 0, wild: 0, los: 0, sek: 0, tut: '', nochmal: false, start: { p: new THREE.Vector3(), q: new THREE.Quaternion() }, hutVon: { p: new THREE.Vector3(), q: new THREE.Quaternion() }, bild: '' };
+// weitermacht, sek – was auf der Anzeige steht, schau – wohin der Bulle den Kopf dreht (seitlich, hoch)
+const E = { ort: null, adam: null, da: false, wo: '', basis: 0, wild: 0, los: 0, sek: 0, tut: '', nochmal: false, start: { p: new THREE.Vector3(), q: new THREE.Quaternion() }, hutVon: { p: new THREE.Vector3(), q: new THREE.Quaternion() }, bild: '', schau: [0, 0] };
 const rechts = hand(-1);
 const links = hand(1);
 const P = new THREE.Vector3();
@@ -155,7 +155,7 @@ const neuerHut = (R) => {
 
 // --- Der Bulle ----------------------------------------------------------------------------------------------------------------
 const wende = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-function stier(tut, ts, dt) {
+function stier(tut, ts, dt, schnitt) {
   const { bulle } = E.ort;
   const t = m.worldT;
   const folgt = 1 - Math.exp(-dt * 3.5);
@@ -170,10 +170,14 @@ function stier(tut, ts, dt) {
   const ruhig = 1 - smoothstep(0.02, 0.25, E.wild);
   let nickt = r.nickt + ruhig * 0.03 * Math.sin(t * 1.4);
   let zu = lerp(0.05, 0.32, ruhig);
-  // Blick: ruhig zu Mini Adam, im Galopp geradeaus
-  const kopf = E.adam.root.position;
-  P.set(kopf.x - RING.x, 0, kopf.z - RING.z);
-  const schau = [clamp(wende(Math.atan2(P.x, P.z) - dreht), -0.7, 0.7) * ruhig, (E.wo === 'liegt' ? -0.45 : 0.02) * ruhig];
+  // Blick: ruhig zu Mini Adam, im Galopp geradeaus und auch, wenn der hinter oder auf ihm ist
+  const wo = WO[tut] ?? 'vorn';
+  const [kx, , kz] = wo === 'liegt' ? LANDET.p : ORT[wo] ?? [RING.x, 0, RING.z];
+  const seite = wende(Math.atan2(kx - RING.x, kz - RING.z) - dreht);
+  const dort = (ORT[wo] || wo === 'liegt' ? 1 : 0) * (1 - smoothstep(2.2, 2.9, Math.abs(seite))) * (tut === 'steigt' ? 1 - smoothstep(1.25, 1.85, ts) : 1);
+  const schau = [clamp(seite, -0.7, 0.7) * ruhig * dort, (wo === 'liegt' ? -0.45 : 0.02) * ruhig];
+  const flink = schnitt ? 1 : 1 - Math.exp(-dt * 7);
+  for (const i of [0, 1]) schau[i] = E.schau[i] += (schau[i] - E.schau[i]) * flink;
   let kippt = r.kippt;
   if (tut === 'klopft') {
     // er lässt sich nicht gern anstupsen: Er schüttelt den Kopf
@@ -539,8 +543,9 @@ function sachen(R, tut, ts) {
   const schreibt = tut === 'unterschreibt';
   D.krakel.visible = schreibt ? ts > 0.9 : R.nr % 2 === 1 || !['begruesst', 'hut', 'mustert', 'klopft', 'stapel'].includes(tut);
   if (schreibt) {
-    // die Spitze fährt über die Linie
-    const k = (ts * 1.6) % 1;
+    // die Spitze fährt über die Linie und schnell wieder zurück
+    const s = (ts * 1.6) % 1;
+    const k = s < 0.78 ? s / 0.78 : 1 - smoothstep(0.78, 1, s);
     D.stift.position.set(PAPIER.blatt[0] - 0.03 + 0.12 * k, PAPIER.blatt[1] + 0.006, PAPIER.blatt[2] + 0.105 + 0.014 * Math.sin(ts * 23));
     D.stift.rotation.set(-0.5, 0, 0.35);
   } else {
@@ -573,8 +578,8 @@ function cowboy(R, tut, ts) {
   D.hebel.rotation.set(0, 0, lerp(0.35, -0.5, faehrt ? E.wild : 0));
   const seit = m.game.t - E.los;
   if (tut === 'zuschaut' || tut === 'zufrieden') {
-    const faellt = tut === 'zufrieden' ? 1 : clamp((seit - PROFI.bis) / 0.75, 0, 1);
-    // auf dem Bullen, dann im Bogen auf die Matte
+    // auf dem Bullen, dann im Bogen auf die Matte (bei „zufrieden“ ist er oft noch in der Luft)
+    const faellt = clamp((seit - PROFI.bis) / 0.75, 0, 1);
     M.copy(rumpf()).multiply(N.makeTranslation(0, SITZ.y + 0.075 - K.hipY + 0.05 * E.wild * Math.abs(Math.sin(6.1 * seit)), SITZ.z));
     M.decompose(fig.position, fig.quaternion, S);
     if (faellt > 0) {
@@ -632,7 +637,7 @@ function cowboy(R, tut, ts) {
 const bild = (R) => (R.phase === 'aus' ? 'totale' : R.phase === 'wahl' ? (R.nr % 2 ? 'wartetHut' : 'wartet') : R.schritt?.bild);
 const kameraOrt = (R) => BULLE_SHOTS[bild(R) ?? 'totale'].pos;
 
-function zeichne(R, { dt, probe }) {
+function zeichne(R, { dt, probe, schnitt }) {
   const { ort } = E;
   if (!E.da) {
     E.da = true;
@@ -643,7 +648,7 @@ function zeichne(R, { dt, probe }) {
   const aus = R.nr % 2 ? 'ohneHut' : 'begruesst';
   const tut = R.phase === 'aus' ? aus : R.phase === 'wahl' ? (R.nr % 2 ? 'suchtHut' : 'reitetGleich') : tutJetzt(R) ?? aus;
   const ts = R.phase === 'aus' ? 0 : seitJetzt(R);
-  stier(tut, ts, dt);
+  stier(tut, ts, dt, schnitt);
   stelleAdam(R, tut, ts);
   sachen(R, tut, ts);
   cowboy(R, tut, ts);
@@ -655,5 +660,8 @@ function zeichne(R, { dt, probe }) {
   if (probe) ort.probe();
 }
 
+/** Was außer den Leuten weich hinübergeht (hinueber.js). */
+const dinge = (ort) => [ort.sachen.stift];
+
 /** Diese Szene für erlebnis.js. */
-export const BULLE_SZENE = { name: 'Der Bulle: Besuch', shots: BULLE_SHOTS, licht: LICHT, bauen, beginnt, endet, schritt, bild, zeichne, frei: [-0.3, 3.4, 5.2] };
+export const BULLE_SZENE = { name: 'Der Bulle: Besuch', shots: BULLE_SHOTS, licht: LICHT, bauen, beginnt, endet, schritt, bild, zeichne, dinge, frei: [-0.3, 3.4, 5.2] };

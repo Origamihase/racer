@@ -149,7 +149,7 @@ function bauen(core, haus, look, fig, bulle, huete) {
       h.position.set(...HUTPLATZ);
       h.rotation.set(-0.12, 0, 0.06);
     } else {
-      group.add(h);
+      (wer === 'cowboy' ? fig : group).add(h);
       if (wer === 'brett') {
         h.position.set(...AUF_DEM_BRETT[name]);
         h.rotation.set(0, name === 'ballon' ? 0.5 : -0.25, 0);
@@ -168,15 +168,14 @@ function bauen(core, haus, look, fig, bulle, huete) {
     },
     spiele: (fn) => (cowboy.spiel = fn),
   };
-  // Der Hut sitzt auf seinem Kopf, wie immer er ihn hält
+  // Der Hut sitzt auf seinem Kopf, wie immer er ihn hält (er hängt an ihm: Sonst blieb er zurück, wenn der Bulle ihn abwirft)
   const M = new THREE.Matrix4();
-  const kopfHut = () => {
+  const kopfHut = (q) => {
     const o = GELENK.kopf * 12;
-    fig.updateMatrix();
     for (const name of HUTNAMEN) {
       if (traeger[name] !== 'cowboy') continue;
-      HA.gelenke(K, h, B);
-      M.set(B[o], B[o + 1], B[o + 2], B[o + 9], B[o + 3], B[o + 4], B[o + 5], B[o + 10], B[o + 6], B[o + 7], B[o + 8], B[o + 11], 0, 0, 0, 1).premultiply(fig.matrix);
+      HA.gelenke(K, q, B);
+      M.set(B[o], B[o + 1], B[o + 2], B[o + 9], B[o + 3], B[o + 4], B[o + 5], B[o + 10], B[o + 6], B[o + 7], B[o + 8], B[o + 11], 0, 0, 0, 1);
       const hut = huete[name];
       hut.position.set(0, K.kopfY + K.hr * 0.36, 0.004).applyMatrix4(M);
       hut.quaternion.setFromRotationMatrix(M);
@@ -220,8 +219,8 @@ function bauen(core, haus, look, fig, bulle, huete) {
     HA.stehen(h, t, 7, { neugier: cowboy.spiel ? 0.15 : 0.6 });
     if (!cowboy.spiel) HA.hand(h, 1, 0.35, -0.24, 0.62, 0.8, -0.6, -0.1);
     cowboy.spiel?.(h, t);
-    fig.userData.zeige(h, cowboy.spiel ? 0 : Math.max(0, weg - 8), 0);
-    kopfHut();
+    // (geht seine Haltung gerade weich hinüber, zeigt er eine andere als h: scenes/hinueber.js)
+    kopfHut(fig.userData.zeige(h, cowboy.spiel ? 0 : Math.max(0, weg - 8), 0) ?? h);
     if (spielt) return;
     // ohne Reiter dreht er sich gemächlich und schaut dem Wagen nach
     const dreht = -0.35 + 0.55 * Math.sin(t * 0.5);
