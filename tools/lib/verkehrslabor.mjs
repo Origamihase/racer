@@ -396,11 +396,12 @@ export class Beobachter {
     m.anzahl += cars.length * dt;
     const pLane = Math.round((P.x - LANE(0)) / ROAD.laneWidth);
     const seen = new Set();
-    // Auf der Bühne ohne Spieler ist P nur der Zuschauer. Er gehört in keine Autobahnschlange.
+    // Ohne Spieler bleibt P die Kamera für die Umgebung. Als Verkehrsteilnehmer zählt er nur auf derselben Straße.
     const dabei = !tr.passive || tr.rampe;
     if (dabei) this.stau(tr, P, P, this.adam, dt);
     for (const c of cars) {
       seen.add(c);
+      const mitSpieler = dabei || c.weg;
       let q = this.st.get(c);
       if (!q) {
         q = { s: c.s, v: c.speed, hart: false, not: false, ch: null, last: null, hogT: 0, haengtT: 0, stehT: 0, folgt: 0, geloest: 0, warnte: true, blinkDir: c.v.blinkDir, blinkSeit: Math.abs(c.v.blinkDir) === 1 ? t : null, lane: c.lane, x: c.x, bildX: c.v.group.position.x, weg: 0, gier: c.v.group.rotation.y, rutscht: 0 };
@@ -422,7 +423,7 @@ export class Beobachter {
       if (versetzt) {
         m.ruecksetzer++;
         const ds = P.s - c.s;
-        if (ds > 0 && ds < 12 && Math.abs(c.x - P.x) < 2) m.ruecksetzerSpieler++;
+        if (mitSpieler && ds > 0 && ds < 12 && Math.abs(c.x - P.x) < 2) m.ruecksetzerSpieler++;
       }
       // (gezählt ab 18 km/h: Wer im Schritttempo anhält, bremst kurz kräftig, aber nicht hart)
       if (acc < -4.5 && q.v > BREMS_AB && !versetzt) {
@@ -437,7 +438,7 @@ export class Beobachter {
       // wie lange einer am Stück steht (ein Verkehr, der sich festfährt, fällt daran auf)
       q.stehT = c.speed < 0.3 ? q.stehT + dt : 0;
       if (q.stehT > m.stehMax) m.stehMax = q.stehT;
-      this.stau(tr, dabei || c.weg ? P : null, c, q, dt);
+      this.stau(tr, mitSpieler ? P : null, c, q, dt);
       // Zur Seite nur, so weit er rollt (der Eigentümer, 17.12.2026: „Hier ist gerade ein LKW vom Stand aus nach rechts
       // geslided“): die Meter, die ein Wagen in diesem Bild weiter zur Seite kam, als er vor- oder zurückrollte –
       // steiler als 45° fährt keiner, und wer steht, kommt gar nicht zur Seite. Und die Grad, um die er sich drehte,
@@ -482,7 +483,7 @@ export class Beobachter {
           if (o !== c && ds > 0 && ds < 150 && (aufSpur(o.x, o.w, ch.from) || (o.change && o.change.to === ch.from)) && (!vor || o.s < vor.s)) vor = o;
         }
         const dsP = P.s - c.s;
-        if (dsP > 0 && dsP < 150 && aufSpur(P.x, P.w, ch.from) && (!vor || P.s < vor.s)) vor = P;
+        if (mitSpieler && dsP > 0 && dsP < 150 && aufSpur(P.x, P.w, ch.from) && (!vor || P.s < vor.s)) vor = P;
         q.ch = { from: ch.from, to: ch.to, t, quer: false, x0: c.x, vor, weg: 0 };
         m.wechsel++;
         if (c.truck) m.wechselLkw++;
@@ -508,7 +509,7 @@ export class Beobachter {
         m.blinkN++;
         if (vor < 0.7) m.blinkKurz++;
         // zieht er in Mini Adams Spur?
-        if (aufSpur(P.x, P.w, ch.to)) {
+        if (mitSpieler && aufSpur(P.x, P.w, ch.to)) {
           const half = (c.len + P.len) / 2;
           const ds = c.s - P.s;
           if (Math.abs(ds) < half + 1.5) {
@@ -542,7 +543,7 @@ export class Beobachter {
       const rechts = c.truck ? 3 : 3;
       if (c.lane < rechts && c.lane <= 3 && !ch && !['elefant', 'polizei', 'draengler'].includes(c.behavior) && !(tr.end && c.s > tr.end.fs - 700)) {
         m.linksZeit += dt;
-        if (this.frei(cars, P, c, c.lane + 1, -40, 220) && !tr.workClosed?.(c.lane + 1, c.s, 300)) {
+        if (this.frei(cars, mitSpieler ? P : null, c, c.lane + 1, -40, 220) && !tr.workClosed?.(c.lane + 1, c.s, 300)) {
           q.hogT += dt;
           if (q.hogT > 6) m.hogZeit += dt;
         } else q.hogT = 0;
@@ -557,8 +558,8 @@ export class Beobachter {
           if (o !== c && ds > 0 && ds < 80 && aufSpur(o.x, o.w, c.lane) && (!lead || o.s < lead.s)) lead = o;
         }
         const dsP = P.s - c.s;
-        if (dsP > 0 && dsP < 80 && aufSpur(P.x, P.w, c.lane) && (!lead || P.s < lead.s)) lead = P;
-        if (lead && lead.speed < c.v0 - 5 && this.frei(cars, P, c, c.lane - 1, -70, 110) && !tr.workClosed?.(c.lane - 1, c.s, 400) && !(tr.end && c.s > tr.end.fs - 700)) haengt = true;
+        if (mitSpieler && dsP > 0 && dsP < 80 && aufSpur(P.x, P.w, c.lane) && (!lead || P.s < lead.s)) lead = P;
+        if (lead && lead.speed < c.v0 - 5 && this.frei(cars, mitSpieler ? P : null, c, c.lane - 1, -70, 110) && !tr.workClosed?.(c.lane - 1, c.s, 400) && !(tr.end && c.s > tr.end.fs - 700)) haengt = true;
       }
       if (haengt) {
         q.haengtT += dt;
@@ -572,7 +573,7 @@ export class Beobachter {
           if (o !== c && ds > 0 && aufSpur(o.x, o.w, c.lane)) gap = Math.min(gap, ds - (o.len + c.len) / 2);
         }
         const dsP = P.s - c.s;
-        if (dsP > 0 && aufSpur(P.x, P.w, c.lane)) gap = Math.min(gap, dsP - (P.len + c.len) / 2);
+        if (mitSpieler && dsP > 0 && aufSpur(P.x, P.w, c.lane)) gap = Math.min(gap, dsP - (P.len + c.len) / 2);
         if (gap < c.speed * 0.4) m.dichtZeit += dt;
       }
       if (c.truck && c.lane < 2 && !ch) m.lkwLinks += dt;
@@ -603,7 +604,7 @@ export class Beobachter {
         this.paare.set(key, d);
       }
       // an Mini Adam rechts vorbei (er fährt links daneben)
-      if (a.lane === pLane + 1 && a.lane <= 3 && Math.abs(a.s - P.s) < 60) {
+      if ((dabei || a.weg) && a.lane === pLane + 1 && a.lane <= 3 && Math.abs(a.s - P.s) < 60) {
         const key = a.id * 1e6;
         live.add(key);
         const d = a.s - P.s;

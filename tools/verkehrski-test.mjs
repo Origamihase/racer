@@ -3930,6 +3930,49 @@ function teil4() {
       ok(!labor.m.stauDunkel && !labor.m.stauMitteAn && !labor.m.stauMitteWarnt, `${ort}: Labor meldet Lücke oder Warnung in der Mitte`);
     }
 
+    // Die Kamera der leeren Bühne folgt 60 m hinter dem letzten Wagen auf Spur 3.
+    // Nur ein echter Spieler dort, auch auf der Rampe, ist ein Hintermann.
+    for (const art of ['Zuschauer', 'Ausfahrt', 'Rampe', 'Autobahn']) {
+      const spieler = art === 'Zuschauer' ? null : new Fahrer({ s: -60, kmh: 60, lane: 3 });
+      const B = buehne({ spieler, keim: 1 });
+      if (art === 'Ausfahrt' || art === 'Rampe') B.tr.passive = true;
+      B.tr.rampe = art === 'Rampe';
+      const labor = new Beobachter();
+      const c = B.auto(0, 2, 60, { bleibt: true });
+      const bild = (t, ev) => labor.bild(B.tr, B.P, DT, t, ev);
+      B.spiele(0.5, bild);
+      B.wechsle(c, 3, { blinken: 0.5, dauer: 2, fest: true });
+      B.spiele(3, bild);
+      const soll = art === 'Rampe' || art === 'Autobahn' ? 1 : 0;
+      ok(c.lane === 3 && labor.m.einscherer === soll, `${art}: Vor Mini Adam eingeschert ${labor.m.einscherer}-mal statt ${soll}-mal`);
+    }
+
+    // Zehn Meter vor und rechts neben einem Pkw darf der passive Spieler die Spur weder
+    // belegen noch den Abstand verkürzen. Auf der gemeinsamen Rampe zählt er weiter.
+    for (const rampe of [false, true]) for (const lane of [1, 2]) {
+      const B = buehne({ spieler: new Fahrer({ s: 10, kmh: 85, lane }) });
+      B.tr.passive = true;
+      B.tr.rampe = rampe;
+      B.auto(0, 1, 85, { bleibt: true });
+      const labor = new Beobachter();
+      B.spiele(10, (t, ev) => labor.bild(B.tr, B.P, DT, t, ev));
+      const { dichtZeit, hogZeit } = labor.m;
+      const ort = rampe ? 'Rampe' : 'Ausfahrt';
+      ok(rampe && lane === 1 ? dichtZeit > 0 : dichtZeit === 0, `${ort}, Spur ${lane}: ${f1(dichtZeit, 2)} s zu dicht aufgefahren`);
+      ok(rampe && lane === 2 ? hogZeit === 0 : hogZeit > 3, `${ort}, Spur ${lane}: ${f1(hogZeit, 2)} s links geblieben, obwohl rechts frei`);
+    }
+
+    // Derselbe Wagen fährt rechts an der Kamera oder am echten Spieler vorbei.
+    for (const rampe of [false, true]) {
+      const B = buehne({ spieler: new Fahrer({ s: 0, kmh: 85, lane: 1 }) });
+      B.tr.passive = true;
+      B.tr.rampe = rampe;
+      const c = B.auto(-5, 2, 120, { bleibt: true });
+      const labor = new Beobachter();
+      B.spiele(3, (t, ev) => labor.bild(B.tr, B.P, DT, t, ev));
+      ok(c.s > B.P.s && labor.m.rechtsAmSpieler === (rampe ? 1 : 0), `Rechts vorbei, Rampe ${rampe}: ${labor.m.rechtsAmSpieler}-mal gezählt`);
+    }
+
     // Ohne Spieler ist die Kamera 60 m hinter dem letzten Wagen auf Spur 3 nur Zuschauer.
     // Eine echte Lücke in der Warnung muss der Beobachter weiterhin bemerken.
     for (const anzahl of [1, 2]) for (const aus of [false, true]) {
@@ -3943,7 +3986,6 @@ function teil4() {
       const { stauEnde, stauDunkel, stauMitteWarnt } = labor.m;
       ok((anzahl === 2 ? stauEnde > 4 : !stauEnde) && (aus ? stauDunkel === stauEnde : !stauDunkel) && !stauMitteWarnt, `Zuschauer bei ${anzahl} Wagen, Licht aus ${aus}: ${stauEnde} s Stau, ${stauDunkel} s dunkel, ${stauMitteWarnt} s in der Mitte`);
     }
-
 
     // Das Stauende ist beim dritten Wagen angekommen. Die alte Stauwarnung des zweiten läuft noch.
     // Hat er schon die Richtung angezeigt, bleibt sie aus. Andere Warnungen gelten unabhängig davon.
