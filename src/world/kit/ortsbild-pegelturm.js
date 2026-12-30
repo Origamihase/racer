@@ -5,10 +5,11 @@ import { BACKSTEINE, DECKE, FASSADE, HOLZ, LACK, PAL as P, STEIN } from './palet
 import { mix } from './citycore.js';
 import { arch } from './haus-bau.js';
 import { davorFrei, klinker, quader, teil } from './ortsbild-bau.js';
+import { fachwerk } from './ortsbild-fachwerk.js';
 import { busch } from './ortsbild-fels.js';
 import { ufer } from './ortsbild-hafenstadt.js';
 
-const { cos, sin, hypot, floor, PI } = Math;
+const { cos, sin, hypot, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const dunkel = mix(P.ink, P.glassDark, 0.35);
@@ -73,46 +74,8 @@ const putz = FASSADE.weiss;
 const pfannen = mix(DECKE.orange, DECKE.rot, 0.4);
 const tief = mix(ziegel, P.ink, 0.62);
 const holzrahmen = mix(HOLZ.laerche, HOLZ.dunkel, 0.5);
+const { wand: fachwand, giebel: fachgiebel } = fachwerk(balken, holzrahmen);
 
-/** Schräger Balken von p nach q, t breit, flach vor der Wand. */
-function strebe(b, [x0, y0], [x1, y1], t = 0.17) {
-  const l = hypot(x1 - x0, y1 - y0);
-  const [nx, ny] = [-(y1 - y0) / l * t / 2, (x1 - x0) / l * t / 2];
-  b.F.quad([x0 - nx, y0 - ny, 0.06], [x1 - nx, y1 - ny, 0.06], [x1 + nx, y1 + ny, 0.06], [x0 + nx, y0 + ny, 0.06], balken);
-}
-/** Fachwerkgeschoss um x = 0, w breit. felder: 1 Fenster, 0 gekreuzte Streben. */
-function fachwand(b, w, y, h, felder) {
-  const { F, lod } = b;
-  const f = w / felder.length;
-  const brust = h * 0.36;
-  for (const [u, t] of [[0, 0.24], [brust, 0.15], [h - 0.24, 0.24]]) F.box(0, y + u - (u ? 0 : 0.03), 0.04, w + 0.1, t, 0.12, balken, { bottom: true });
-  for (let i = 0; i <= felder.length; i++) F.box(-w / 2 + i * f, y + 0.2, 0.03, 0.19, h - 0.4, 0.1, balken, { skip: 'kbt' });
-  felder.forEach((art, i) => {
-    const x = -w / 2 + (i + 0.5) * f;
-    const [l, r] = [x - f / 2 + 0.09, x + f / 2 - 0.09];
-    if (art) b.win(x, y + brust + 0.24, f - 0.5, h - brust - 0.62, { frame: holzrahmen, cross: 2, sill: false });
-    if (lod) return;
-    const felderHier = art ? [[0.2, brust]] : [[0.2, brust], [brust + 0.12, h - 0.24]];
-    for (const [von, bis] of felderHier) { strebe(b, [l, y + von], [r, y + bis]); strebe(b, [r, y + von], [l, y + bis]); }
-  });
-}
-/** Giebel aus Fachwerk über w, Traufe y, rh hoch: Kehlbalken, Pfosten, Streben und in der Mitte die Fenster. */
-function fachgiebel(b, w, y, rh, fenster) {
-  const { F, lod } = b;
-  const halb = u => (w / 2 - 0.25) * (1 - u / rh);
-  for (const u of [rh * 0.42, rh * 0.7]) F.box(0, y + u, 0.04, 2 * halb(u), 0.18, 0.12, balken, { bottom: true });
-  const n = floor(w / 1.7);
-  for (let i = 0; i <= n; i++) {
-    const x = (i / n - 0.5) * (w - 1.4);
-    const bis = Math.min(rh * 0.42, rh * (1 - Math.abs(x) / (w / 2)) - 0.35);
-    if (bis > 0.5) F.box(x, y + 0.1, 0.03, 0.17, bis - 0.1, 0.1, balken, { skip: 'kbt' });
-  }
-  beide(s => strebe(b, [s * (w / 2 - 0.12), y + 0.05], [0, y + rh - 0.06], 0.3)); // Ortgang
-  for (let i = 0; i < fenster; i++) b.win((i - (fenster - 1) / 2) * 1.15, y + 0.75, 0.9, rh * 0.42 - 1.1, { frame: holzrahmen, cross: 2, sill: false });
-  if (lod) return;
-  b.win(0, y + rh * 0.42 + 0.3, 1.1, rh * 0.28 - 0.4, { frame: holzrahmen, cross: 1, sill: false });
-  beide(s => { strebe(b, [s * 0.7, y + rh * 0.42 + 0.14], [s * halb(rh * 0.7), y + rh * 0.7]); strebe(b, [s * (w / 2 - 0.9), y + 0.2], [s * w * 0.27, y + rh * 0.42]); });
-}
 /** Hoher Bogen der Laube: vorn der Kranz aus hellen und roten Steinen, dahinter Schatten, unten die Brüstung. */
 function laube(b, x, y, w, h) {
   const { F, lod } = b;
