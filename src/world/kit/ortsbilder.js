@@ -54,6 +54,7 @@ import { stadtschlossEisenach } from './ortsbild-eisenach.js';
 import { marktBensheim } from './ortsbild-bensheim.js';
 import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
+import { residenzPassau } from './ortsbild-passau.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -113,6 +114,7 @@ export function ortsbilder() {
   platz('Anaheim', 'Kuppel und Palmen im historischen Zentrum', land(11, 9, sand), kuppel(10, 19, weiss, ton), palme(15));
   dahinter('Arles', 'Römische Arena und Wehrturm', quader(boegen(4, 28, 8, sand, quader(boegen(5, 28, 6, stein)))), quader(zinnen(8, 21, sand)));
   dahinter('Palermo', 'Rote Kuppeln und Palmen', palme(17), kuppel(10, 14, sand, rot), kuppel(8, 11, stein, rot), kuppel(10, 16, sand, rot));
+  dahinter('Passau', 'Grüne Kuppeln des Stephansdoms', zwiebel(8, 30), kuppel(14, 24, weiss), zwiebel(8, 30));
   platz('Arnhem', 'Eusebiuskerk am Rhein', turm('flach', 10, 39, stein), kirche(20, 17, ziegel));
   platz('Arona', 'Hafen von Los Cristianos', hotel(13, 18, sand, weiss), palme(17), segel(15, hellblau));
   platz('Aschaffenburg', 'Schloss Johannisburg', quader(zwiebel(8, 32, rot, schiefer)), quader(palais(21, 17, ziegel)), quader(zwiebel(8, 32, rot, schiefer)));
@@ -378,7 +380,7 @@ export function ortsbilder() {
   platz('Oslo', 'Monolith im Vigelandpark', monolithOslo);
   platz('Osnabrück', 'Friedensrathaus', rund(4, 14, stein), land(20, 12, stein, schiefer), rund(4, 14, stein));
   platz('Paderborn', 'Kalksteindom mit Westturm', spitz(11, 39, stein, kupfer), kirche(19, 14, stein));
-  platz('Passau', 'Grüne Kuppeln des Stephansdoms', zwiebel(8, 30), kuppel(14, 24, weiss), zwiebel(8, 30));
+  platz('Passau', 'Neue Bischöfliche Residenz mit ihren zwei Portalen am Residenzplatz', residenzPassau);
   platz('Perth (Schottland)', 'Graue Turmspitze am Tay', land(14, 11, stein, schiefer), spitz(7, 32, grau), boegen(2, 14, 7, stein));
   platz('Petersberg', 'Propstei auf dem Berg', rund(6, 16, weiss, schiefer), kirche(14, 11, weiss, ton), land(11, 9, sand));
   platz('Petra', 'Rosarote Fassade des Schatzhauses', felsen('nadeln', 8, 24, ziegel), schatzhaus, felsen('nadeln', 9, 25, ziegel));

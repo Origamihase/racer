@@ -245,6 +245,10 @@ export const BAUWERK_CHAT = {
     'Bunte Kacheln auf der Kuppel! In Bielefeld ging mehr: „Das Haus ist komplett eingekachelt“ 😂', // Lj-wsEu6bNQ 3:24
     'So viele Balkone! In Valencia hing 2018 überall „diese schwere Box der Klimaanlagen“ dran 😄', // 8aEVevIBkFo 10:24
   ],
+  Passau: [
+    'Zwei gleiche Portale! Adam am Brunnen in Funchal: „Heute ist alles doppelt“ 😄', // aW3LTbZewEs 15:11
+    'Statuen am Dach! Kapstadt 2018: „die sind halt eben dort und stehen da den ganzen Tag rum“ 😂', // UpscqyLN138 2:35:55
+  ],
   Potsdam: [
     'Potsdam: „Habt ihr denn schon einen Brunnen?“ – „Einen Brunnen hatten wir noch nicht.“ Jetzt! ⛲', // f1jqNVUH5Co 1:33:38
     'Sanssouci heißt ohne Sorge. Und was hieß es 2018 im Stream aus Potsdam? „Keine Sorge.“ Passt 😄', // f1jqNVUH5Co 3:24:27
