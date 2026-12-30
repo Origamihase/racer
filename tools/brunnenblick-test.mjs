@@ -8,6 +8,8 @@
 //      ohne Verzerrung hineinpasst, der Wagen nie. Der Blick geht ruhig dorthin, ohne Sprung. (Bis dahin füllte in
 //      Hamburg, Hannover, Halle an der Saale und Genf ein Stück Wassersäule das Bild.) Dass an niedrigeren Brunnen beim
 //      Heranfahren eine Figur vorn am Becken oben hinausragt, zählt hier nicht.
+//   3. Stickstoff: Kein Bausch des Nebels steckt im Stein oder im Pflaster. (Bis dahin war er dort wie mit dem Lineal
+//      abgeschnitten.)
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
 import { installHud } from './lib/fakedom.mjs';
 
@@ -281,7 +283,55 @@ for (const name of ['Genf', 'Hannover', 'Hamburg', 'Halle an der Saale', 'Potsda
 ok(ruf.ohneBecken.handy.size + ruf.ohneBecken.breit.size <= 8, `Becken fehlt beim Ruf an mehr Orten als nötig: ${[...ruf.ohneBecken.breit].join(', ')}`);
 ok(ruf.orte >= places.length && ruf.ohneSpitze.quer.size <= 5, `Spitze fehlt beim Ruf an mehr Orten als nötig: ${[...ruf.ohneSpitze.quer].join(', ')}`);
 
+// --- 3. Der Stickstoffnebel --------------------------------------------------------------------------------------------
+const nebel = { bausche: 0, nah: 9 };
+const halb = new Vector3();
+const [rechts, oben] = [new Vector3(), new Vector3()];
+for (const name of ['Marburg', 'Kassel', 'Mainz', 'Genf', 'Nürnberg', 'Trier', 'London', 'Rom', 'Friedrichstadt', 'Bad Salzig']) {
+  const p = places.find((q) => q.name === name);
+  const wo = platz(p, 'leer');
+  for (const c of ['schwenk', 'gegenschwenk']) {
+    tvStop();
+    tvRun.plan = null;
+    beginne(p, wo, folge(p, { c }));
+    game.tv.spezial = { key: 'stickstoff' };
+    wo.object.position.set(wo.sq.x, 0, wo.sq.stop - wo.sq.s);
+    wo.object.rotation.y = wo.sq.heading;
+    wo.object.updateMatrixWorld(true);
+    for (const f of ['quer', 'hochkant']) {
+      format(f);
+      for (t = 13.6; t < 16.6; t += 0.7) {
+        tvPlace(1 / 30);
+        kamera.updateMatrixWorld();
+        rechts.setFromMatrixColumn(kamera.matrixWorld, 0);
+        oben.setFromMatrixColumn(kamera.matrixWorld, 1);
+        const alle = scene.children.filter((o) => o.isGroup && o.visible).flatMap((g) => g.children.filter((o) => o.isSprite));
+        ok(alle.length > 8, `${name}: kein Nebel bei ${t.toFixed(1)} s`);
+        for (const s of alle) {
+          nebel.bausche++;
+          s.getWorldPosition(halb);
+          nebel.nah = Math.min(nebel.nah, halb.distanceTo(kamera.position));
+          // (weiter außen als sieben Zehntel des Radius ist ein Bausch fast durchsichtig)
+          let zu = 0;
+          for (let i = 0; i < 9; i++) {
+            const q = v.copy(halb);
+            if (i) q.addScaledVector(rechts, Math.cos((i * Math.PI) / 4) * 0.35 * s.scale.x).addScaledVector(oben, Math.sin((i * Math.PI) / 4) * 0.35 * s.scale.x);
+            ok(q.y > 0, `${name}, ${f}: Ein Bausch steckt bei ${t.toFixed(1)} s im Pflaster`);
+            strahl.far = q.sub(kamera.position).length();
+            strahl.set(kamera.position, q.normalize());
+            zu += strahl.intersectObject(wo.object, true).length ? 1 : 0;
+          }
+          ok(!zu, `${name}, ${f}: Der Brunnen schneidet bei ${t.toFixed(1)} s einen Bausch des Nebels ab`);
+        }
+      }
+    }
+  }
+  tvStop();
+  wo.object.userData.unref?.();
+}
+
 console.log(`Gruß: ${gruss.bilder} Bilder an ${orte.length} Orten, vom Kopf mindestens ${(gruss.kopf * 100).toFixed(0)} % zu sehen`);
 console.log(`Ruf: ${ruf.halte} Halte, Bild höchstens ${ruf.fov.toFixed(0)}° hoch, Blick höchstens ${ruf.blick.toFixed(1)}°/s, Bildwinkel ${ruf.zoom.toFixed(1)}°/s; ohne Spitze ${Object.entries(ruf.ohneSpitze).map(([f, s]) => `${f}: ${[...s].join(', ') || 'keiner'}`).join(' · ')}; ohne Becken handy: ${[...ruf.ohneBecken.handy].join(', ') || 'keiner'} · breit: ${[...ruf.ohneBecken.breit].join(', ') || 'keiner'}`);
+console.log(`Nebel: ${nebel.bausche} Bäusche geprüft, der nächste ${nebel.nah.toFixed(2)} m vor der Kamera`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);
 process.exit(fails ? 1 : 0);

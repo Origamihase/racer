@@ -22,6 +22,7 @@ export function nebelAt(t) {
 }
 
 const fx = { nebel: null, showOn: false, tex: null };
+const auge = new THREE.Vector3();
 
 function puffTexture() {
   if (fx.tex) return fx.tex;
@@ -92,15 +93,24 @@ export function spezialFx(r, t) {
   g.position.copy(r.f).applyMatrix4(m.carMatrix);
   const rad = r.fi && r.fi.r > 0 ? Math.min(3.2, r.fi.r) : 1.8;
   const tn = t - (TV.call + STICKSTOFF.nebel.ab);
+  // Ein Bausch ist ein flaches Bild: Wo er im Stein steckte, war der Nebel wie mit dem Lineal abgeschnitten (Kassel,
+  // Marburg, 30.12.2026). Deshalb rückt jeder auf seinem Sehstrahl zur Kamera, bis er vor dem ganzen Brunnen steht, und
+  // wird dabei so viel kleiner, dass er im Bild gleich groß bleibt; was hinten liegt, ist dafür dünner.
+  auge.copy(m.camera.position).sub(g.position);
+  const weit = Math.hypot(auge.x, auge.z);
+  const vorn = Math.min((r.fi && r.fi.r > 0 ? r.fi.r : rad) + 0.5, weit - 0.6);
   for (const s of g.children) {
     const u = s.userData;
     const grow = 0.55 + 0.45 * smoothstep(0, 1.6, tn);
     const d = u.d * rad * (0.55 + 0.35 * smoothstep(0, 2.4, tn));
     const size = u.size * grow * Math.min(1.2, rad / 2);
-    s.scale.setScalar(size);
     // (der Bausch bleibt über dem Pflaster: Ein Sprite, das den Boden schneidet, hätte unten eine harte Kante)
     s.position.set(Math.cos(u.a) * d, size * 0.42 + u.y * 0.5 + u.rise * Math.max(0, tn) * 0.3 + 0.05 * Math.sin(tn * 2 + u.ph), Math.sin(u.a) * d);
-    s.material.opacity = 0.8 * k;
+    const tief = (s.position.x * auge.x + s.position.z * auge.z) / weit;
+    const f = Math.min(1, (weit - vorn) / (weit - tief));
+    s.position.sub(auge).multiplyScalar(f).add(auge);
+    s.scale.setScalar(size * f);
+    s.material.opacity = (0.6 + 0.25 * (tief / rad)) * k;
     s.material.color.setScalar(sunUniforms.uTag.value); // (nachts so dunkel wie der Platz, curve.js uTag)
   }
 }
