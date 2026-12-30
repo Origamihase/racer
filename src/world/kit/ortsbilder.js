@@ -51,6 +51,7 @@ import { marktGera } from './ortsbild-gera.js';
 import { marktCochem } from './ortsbild-cochem.js';
 import { marktFriedrichstadt } from './ortsbild-friedrichstadt.js';
 import { stadtschlossEisenach } from './ortsbild-eisenach.js';
+import { marktBensheim } from './ortsbild-bensheim.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -135,7 +136,7 @@ export function ortsbilder() {
   platz('Bay Lake', 'Einschienenbahn zwischen Palmen', palme(16), steg('bahn', 25, 13, weiss));
   platz('Bayreuth', 'Neues Schloss', schlossBayreuth);
   dahinter('Bayreuth', 'Festspielhaus auf dem Grünen Hügel', giebel(10, 12, ziegel, schiefer), palais(19, 16, ziegel), linde(15));
-  platz('Bensheim', 'Fachwerk am Markt unter dem Kirchberg', fach(10, 13, sand, ton), fach(8, 9, weiss, rot), spitz(6, 25, ziegel));
+  dahinter('Bensheim', 'Fachwerk am Markt unter dem Kirchberg', fach(10, 13, sand, ton), fach(8, 9, weiss, rot), spitz(6, 25, ziegel));
   platz('Berchtesgaden', 'Hirschenhaus am Marktplatz', hirschenhausBerchtesgaden);
   dahinter('Berchtesgaden', 'Doppeltürme der Stiftskirche', spitz(6, 29, weiss), lauben(17, 11, weiss), spitz(6, 29, weiss));
   platz('Berlin', 'Rotes Rathaus hinter dem Neptunbrunnen', rathausBerlin);
@@ -226,6 +227,7 @@ export function ortsbilder() {
   platz('Friedrichsdorf', 'Backhaus in der Hugenottensiedlung', fach(10, 10, weiss, ton), schlot(15), land(12, 9, gelb, schiefer));
   platz('Friedrichshafen', 'Zeppelin am Hafenbahnhof', zeppelin);
   platz('Eisenach', 'Stadtschloss am Markt', stadtschlossEisenach);
+  platz('Bensheim', 'St. Georg und die Fachwerkhäuser am Markt', marktBensheim);
   platz('Friedrichstadt', 'Treppengiebel am Markt', marktFriedrichstadt);
   platz('Fritzlar', 'Fachwerk am Marktplatz', marktplatzFritzlar);
   dahinter('Fritzlar', 'Dom St. Peter', spitz(7, 26, stein), boegen(3, 13, 6, sand, kirche(13, 9, stein)), spitz(7, 26, stein));

@@ -128,6 +128,10 @@ export const BAUWERK_CHAT = {
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
   ],
+  Bensheim: [
+    '2017: „Und da gucken wir uns ein Museum an mit, wie heißen die, Viecher.“ Gemeint: Fachwerk 🐄😂', // dlHhuuqDtjI 1:53:22
+    '1682 gebaut vom Stadttrommler! Adam 2017 in Augsburg: live „durch eine Blechtrommel-Leitung“ 🥁😂', // g9CFsU0o6gQ 2:08
+  ],
   Eisenach: [
     'Palma 2018, am Palast: „Jetzt kommen wir endlich in die Dimension, wo Adam hingehört“ 👑🏰', // yHwhxv_Gzxk 6:06
     'Drei Stockwerke und ein Türmchen: Das schreit nach „meine Sommerresidenz“ 🏰😂', // MkRd4CYfwiE 1:33
