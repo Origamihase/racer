@@ -1405,7 +1405,12 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // Füße?“ bei 19. Code-Audit 11 R80-A2, 30.12.2026)
       [/\bim Plus\b.*\bTemperaturen\b/, ['plusgrade']],
       [/^Hitzecheck\b|^Warm hier\?|^Mücken hier\?|^Fliegen auf der Scheibe\?|\bmit Schatten“\?|\bdie Füße abkühlen\b/, ['warm']],
-      [/^Kalte Füße\?|\bkalt ist es\b/, ['kalt']],
+      [/^Kalte Füße\?|\bkalt ist es\b|^Kalt(,| und) nass\b/, ['kalt']],
+      // (und was am Himmel zu sehen ist: „… warum bei gutem Wetter so viele im Stream sind. Na, wegen dir! ☀️“ und „Mond am
+      // Himmel?“ schrieb der Chat mitten im Schneetreiben, das erste auch um vier Uhr früh. Code-Audit 11 R80-A8, 30.12.2026,
+      // in vierzig Winterfahrten mit Schneefall mitgelesen)
+      [/\bbei gutem Wetter\b/, ['trocken', 'hell']],
+      [/^Mond (am Himmel\?|in Full HD\b)/, ['spaet', 'dunkel', 'trocken']],
     ];
     const zeilen = [];
     const sammle = (v) => {
