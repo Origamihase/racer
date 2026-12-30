@@ -341,7 +341,7 @@ function pruefe(dateien) {
     || !ff.steps.some((s) => !s.if && s.run === 'xvfb-run -a node tools/firefox-probe.mjs')
     || alle.filter((s) => s.run.includes('firefox-probe.mjs')).length !== 1
     || melden?.if !== "always() && github.event_name == 'schedule'"
-    || !meldung.includes('[ "$ERGEBNIS" = "failure" ] || [ "$FIREFOX" = "failure" ]')
+    || !meldung.includes('[ "$ERGEBNIS" = "failure" ] || [ "$FIREFOX" = "failure" ] || [ "$ERGEBNIS" = "cancelled" ] || [ "$FIREFOX" = "cancelled" ]')
     || !meldung.includes('[ "$ERGEBNIS" = "success" ] && [ "$FIREFOX" = "success" ]')
     || !melden?.needs.includes('firefox') || !melden.needs.includes('ruetteln')
     || !rue.includes('needs.firefox.result') || !rue.includes('needs.ruetteln.result')) {
@@ -496,6 +496,37 @@ for (const [datei, job] of NACH_ROT) {
   }
 }
 
+// Beide Nachtjobs können ihr Zeitlimit erreichen. Die echte Shell aller Ergebnispaare bleibt lokal.
+{
+  const schritt = alle.find((s) => s.datei === 'ruettel.yml' && s.job === 'melden' && s.run.includes('TITEL='));
+  ok(!!schritt, 'Die Nachtmeldung der Rüttel-Probe fehlt');
+  if (schritt) {
+    // gh schreibt sein Protokoll auf Kanal 3, auch wenn der Workflow die Antwort nach /dev/null umleitet.
+    const ersatz = `PATH=
+exec 3>&1
+date() { echo 30.12.2026; }
+gh() {
+  case "$2" in
+    *"?state=open"*) echo "$OFFEN" ;;
+    */comments) echo kommentar >&3 ;;
+    */issues) echo neu >&3 ;;
+    -X) [ "$3" = PATCH ] && [ "$5" = -f ] && [ "$6" = state=closed ] && echo zu >&3 ;;
+    *) return 1 ;;
+  esac
+}
+`;
+    const werte = ['success', 'failure', 'cancelled', 'skipped'];
+    for (const ERGEBNIS of werte) for (const FIREFOX of werte) for (const OFFEN of ['', '77']) {
+      const env = { PATH: process.env.PATH, GITHUB_REPOSITORY: 'lokal/probe', LAUF: 'Probe', ERGEBNIS, FIREFOX, OFFEN };
+      const r = spawnSync('bash', ['-eu', '-c', ersatz + schritt.run], { env, encoding: 'utf8' });
+      const rot = [ERGEBNIS, FIREFOX].some((wert) => wert === 'failure' || wert === 'cancelled');
+      const gruen = ERGEBNIS === 'success' && FIREFOX === 'success';
+      const soll = rot ? (OFFEN ? 'kommentar' : 'neu') : gruen && OFFEN ? 'kommentar zu' : '';
+      ok(r.status === 0 && r.stdout.trim().split('\n').join(' ') === soll, `Nachtmeldung ${ERGEBNIS}/${FIREFOX}, Issue ${OFFEN || 'fehlt'}: ${r.stdout} ${r.stderr}`);
+    }
+  }
+}
+
 // Die tatsächlichen Prüfzeilen der Sammeljobs unter derselben Shell wie im Workflow ausführen.
 for (const schritt of alle.filter((s) => s.datei === 'ci.yml' && s.run.trim().startsWith('test "${{ needs.'))) {
   const lauf = (wer, status) => {
@@ -638,6 +669,8 @@ const GEGEN_ANDERE = [
   ['ruettel.yml', 'Firefox läuft auch bei Handstart', (t) => t.replace("if: github.event_name == 'schedule'", "if: true"), /Firefox-Probe fehlt/],
   ['ruettel.yml', 'nur bei zwei Fehlern rot', (t) => t.replace('|| [ "$FIREFOX"', '&& [ "$FIREFOX"'), /Firefox-Probe fehlt/],
   ['ruettel.yml', 'Firefox genügt für Grün', (t) => t.replace('&& [ "$FIREFOX"', '|| [ "$FIREFOX"'), /Firefox-Probe fehlt/],
+  ['ruettel.yml', 'Abbruch in Firefox bleibt still', (t) => t.replace(' || [ "$FIREFOX" = "cancelled" ]', ''), /Firefox-Probe fehlt/],
+  ['ruettel.yml', 'Abbruch in der Zufallsprobe bleibt still', (t) => t.replace(' || [ "$ERGEBNIS" = "cancelled" ]', ''), /Firefox-Probe fehlt/],
   ['ruettel.yml', 'nur halbe Prüfung', (t) => t.replace('teil: [1/2, 2/2]', 'teil: [1/2]'), /Rüttel-Probe unvollständig/],
   ['ruettel.yml', '`issues: write` wieder für den ganzen Workflow', (t) => t.replace(/^(permissions:\n  contents: read\n)/m, '$1  issues: write\n'), /permissions` des ganzen Workflows mit Schreibrecht/],
   ['ruettel.yml', 'Zeitgrenze der Rüttel-Probe wieder auf 30 Minuten', (t) => t.replace(/^(    timeout-minutes: )\d+\n/m, (_, a) => `${a}30\n`), /Job ruetteln: `timeout-minutes: 30`/],

@@ -1,5 +1,42 @@
 # Übergabe für Claude Code
 
+## Bäume am Brunnenplatz und an Wahrzeichen · Lauf 63
+
+[Auftrag und Durchsicht #644](https://github.com/Origamihase/racer/issues/644) · [Vier Jahreszeiten](https://github.com/Origamihase/racer/tree/92c6f5353c44ee1e06207d6fdbef2c3016c84134/bauwerklaub) · [Blätter und Blüten nach der Durchsicht](https://github.com/Origamihase/racer/tree/b8de388ad0042f119c4ab54d61c32f0f66b29ae3/bauwerklaub-2)
+
+- Die fest eingebauten Bäume behielten ihre Sommerkrone. Jetzt bestimmen Ort und Kalender den Austrieb, die Blüte, das Herbstlaub und die kahlen Äste. Beim erneuten Besuch wird der richtige Zustand gewählt. Die Laubkennung bleibt auch bei Rosa, Kupfer und Weiß erhalten.
+- `bauwerklaub-test` erfasst 64 Orte mit 118 Modellpaaren. Nach der Durchsicht durch Claude fünf Gegenproben zu den Farben, zur Laubstruktur und zu den beiden Detailstufen. Die Obstblüte in Warder ist heller.
+
+## Brunnenplätze in Würzburg und Heidelberg · Lauf 63
+
+[Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Würzburg](https://github.com/Origamihase/racer/tree/861dcffdd26224f863426ee16c9f34130fc25d26/wuerzburg) · [Heidelberg am Herkulesbrunnen](https://github.com/Origamihase/racer/tree/b3d28e8568146440ca7ed5851f89567c9aed5482/heidelberg) · [Farbe und Fenster nach der Durchsicht](https://github.com/Origamihase/racer/tree/9587509d17ab16cd1d075096eb1c7b34c6e18a30/heidelberg-2) · [Vorbild und Vereinfachungen](ORTE.md)
+
+- Die Residenz mit Ehrenhof und die Heiliggeistkirche mit den Läden am Chor stehen anstelle der gewöhnlichen Häuser am Brunnenplatz. Festung Marienberg und Heidelberger Schloss bleiben am Horizont. Das Platzpflaster reicht bis zu den Toren und unter die Markisen.
+- `ortsbau-test` und `ortsbilder-test` prüfen beide Ansichten. Alle 9 Gegenproben in Würzburg und 19 in Heidelberg schlugen an. Die dunklen Chorfenster lassen mehr Platz für den roten Sandstein. Der Umriss prüft am Turm auch den goldenen Rand und einen Zeiger der Uhr. Beim Blick aus dem Wagen bei 70 m verdeckt der Spiegel Teile der Fassaden. Fahrkamera und Spiegel bleiben wie vereinbart.
+- `insider-test` zählte 81 Orte mit Chattext. Die Angabe in INSIDER bezieht sich auf die 83 Orte mit Bauwerk. Der Test zählt sie wie `bauwerkchat-test` mit `landmarkFor` und `m.frei`. Entfernt man in der Gegenprobe Heidelberg oder Würzburg, meldet er 82. Die Chattexte ergänzt Claude.
+- Die neue Reihenfolge in `layout.js` auf `93a0dc51` in Eisenach, Graz, Koblenz und Passau geprüft. Die Passauer Silhouette belegt am besten Messpunkt 335 statt 10 Pixel. [Hinweise zu übereinanderliegenden Flächen](https://github.com/Origamihase/racer/issues/535#issuecomment-8219170649) für Claude. Die Gegenproben an diesen vier Modellen ändern keine seiner Dateien.
+
+## Nächtliche Abbrüche · Lauf 63
+
+[Nachweis #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8216321688)
+
+- `ruettel.yml` öffnete oder ergänzte ein Issue nur bei `failure`. Lief einer der beiden Jobs ins Zeitlimit und GitHub meldete `cancelled`, konnte der Hinweis fehlen. Der Meldejob reagiert jetzt auf beide Ergebnisse. Schließen darf er nur, wenn beide Jobs erfolgreich waren.
+- `ci-test` führt den Meldeschritt mit Ersatz für GitHub lokal aus. Von 32 Fällen blieben vor der Korrektur zehn still. Ein kompletter Abbruch, bei dem der Meldejob selbst nicht läuft, ist so nicht abgedeckt.
+
+## Erste Fahrer nach dem Autobahnwechsel · Lauf 63
+
+[Messung #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8217635519)
+
+- Auf der Strecke von Erlensee nach Hamburg fiel die Schwierigkeit nach 20,2 km kurz von 1 auf 0. Die ersten Fahrer hatten dann bereits ihr Wunschtempo und ihre Aufmerksamkeit erhalten. Jetzt setzt nur eine neue Fahrt die Schwierigkeit zurück.
+- `zufall-test` erfasst den Wechsel, die ersten Würfe in `populate` und den Neustart. Im Vorabversuch auf dem Stand von #669 waren alle zwölf Übergänge in drei Fahrten mit der Änderung korrekt. Die unveränderte Fassung verlor die Schwierigkeit jedes Mal.
+- Für die unabhängige Gegenprobe bekamen die Fahrer bei gleichem Keim die zum Streckenmeter passende Stufe vor jedem Wurf. Über jeweils vier Stufen, Keime und Zufallsverschiebungen bei Nässe und Trockenheit stimmten vor der Korrektur 0 von 128 Füllungen mit dieser Vorgabe überein, danach alle 128. Ein absichtliches Runden auf ganze Stufen fällt in `zufall-test` bei 0,5 auf.
+
+## Prüfung und Übergabe · Lauf 63
+
+- Die beiden Brunnenplätze in `f686105f` bauen auf Claudes fünf Orten in `93a0dc51` auf. Build, ESLint, beide Bauproben mit je 21 Prüfungen, die elf Prüfstände zur Anmeldung und `wahrzeichenblick` sind grün. Die Galerie zeigt beide Orte in der Spielwelt.
+- `verkehr`, `mitverkehr` und `verkehrski` liefen mit der Korrektur der Schwierigkeit. Die Gegenprobe mit 2.304 Würfen lief auch nach der Anmeldung der Orte. [Starttempo bei Regen](https://github.com/Origamihase/racer/issues/541#issuecomment-8219331360) bleibt eine eigene Frage für die Projektleitung.
+- Die Ergebnisse der langen Runde und der Rüttel-Probe folgen am [Absprache-Brett](https://github.com/Origamihase/racer/issues/305). Claude übernimmt die Chattexte und öffnet den gemeinsamen PR. Die Prüfungen am gemeinsamen Stand und die Veröffentlichung stehen noch aus.
+
 ## Startverkehr und Wetter · Lauf 62
 
 [Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8214159301) · [Vergleich nach Celle](https://github.com/Origamihase/racer/issues/541#issuecomment-8213838355)
