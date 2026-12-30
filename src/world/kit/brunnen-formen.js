@@ -101,10 +101,13 @@ export function spout(b, a, r0, y, wy, o = {}) {
   const c = Math.cos(a);
   const len = o.len ?? 0.45;
   const r1 = r0 + len;
-  F.rod([s * (r0 - 0.08), y, c * (r0 - 0.08)], [s * r1, y - 0.03, c * r1], o.pipe ?? 0.045, o.col ?? IRON, { seg: 8, caps: true });
-  if (b.lod === 0 && o.tip !== false) F.ball(s * r1, y - 0.03, c * r1, (o.pipe ?? 0.045) * 1.35, o.col ?? IRON, { ws: 8, hs: 4 });
+  const dick = b.strahl ?? 1; // kräftigerer Auslauf an diesem Ort (brunnen-anfahrt.js), das Rohr passt dazu
+  const rohr = (o.pipe ?? 0.045) * dick;
+  F.rod([s * (r0 - 0.08), y, c * (r0 - 0.08)], [s * r1, y - 0.03, c * r1], rohr, o.col ?? IRON, { seg: 8, caps: true });
+  if (b.lod === 0 && o.tip !== false) F.ball(s * r1, y - 0.03, c * r1, rohr * 1.35, o.col ?? IRON, { ws: 8, hs: 4 });
   const v = o.v ?? 1.5;
-  const hit = b.W.jet([s * (r1 + 0.03), y - 0.035, c * (r1 + 0.03)], [s * v, o.vy ?? 0.15, c * v], wy, o.r ?? 0.034, JET, { n: b.lod ? 4 : o.n ?? 9, seg: b.lod ? 3 : o.seg ?? 6, ph: a * 3 });
+  const ab = r1 + 0.03 + rohr * 1.35 * (1 - 1 / dick); // vor der Kugel am Ende, auch wenn das Rohr dicker ist
+  const hit = b.W.jet([s * ab, y - 0.035, c * ab], [s * v, o.vy ?? 0.15, c * v], wy, (o.r ?? 0.034) * dick, JET, { n: b.lod ? 4 : o.n ?? 9, seg: b.lod ? 3 : o.seg ?? 6, ph: a * 3 });
   W.splash(hit[0], wy + 0.012, hit[2], 0.05, 0.42, SURF, { T: 1.3, ph: a });
   if (o.tip !== false) W.splash(hit[0], wy + 0.012, hit[2], 0.05, 0.42, SURF, { T: 1.3, ph: a + 0.5 });
   return hit;

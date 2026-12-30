@@ -12,6 +12,7 @@ import { QUELLEN } from './brunnen-quellen.js';
 import { WASSERSPIELE } from './brunnen-wasserspiele.js';
 import { ORIGINALE } from './brunnen-originale.js';
 import { TAU, SAND, STONE, IRON, paving, figureAt } from './brunnen-formen.js';
+import { ANFAHRT } from './brunnen-anfahrt.js';
 
 // Der ovale Teich in Halle hat genau einen Strahl.
 function hochstrahl(b, pass, rnd) {
@@ -159,10 +160,16 @@ const BAU = {
 export function vorbild(b, pass) {
   const r = FOUNTAIN_R[pass.kind];
   paving(b, r - 0.05);
-  const [water, h, frontal] = BAU[pass.extra](b, pass, rng(137));
+  const anfahrt = ANFAHRT[pass.ort];
+  const { dreh = 0, strahl = 1 } = anfahrt ?? {};
+  let bau;
+  b.strahl = strahl;
+  b.at(0, 0, 0, dreh, () => (bau = BAU[pass.extra](b, pass, rng(137))));
+  const [water, h, frontal] = bau;
   return {
     w: 2 * r, d: 2 * r, h, r, water, size: r > 5 ? 'gross' : r < 3 ? 'klein' : 'stadt',
     oneSided: frontal ?? ['bedriegertjes', 'wohnhof', 'kunz', 'rawa', 'trevi', 'stufen'].includes(pass.extra),
     cam: { pos: [0.24 * r, 1.25, 1.3 * r], look: [0, Math.min(2.6, h * 0.45), 0] },
+    ...(anfahrt && { ankunft: { dreh } }), // (Garten davor frei: fountains.js, Maß ohne die Drehung: tools/brunnen-messen.mjs)
   };
 }

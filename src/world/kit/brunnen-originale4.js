@@ -149,6 +149,9 @@ function buxtehude(b, pass, rnd) {
     if (!b.lod) for (let i = 0; i < 18; i++) for (const k of [-1, 1]) F.rod([-1.28 + i * 0.15, 1.23, z0 + k * 0.5], [-1.24 + i * 0.15, 1.5, z0 + k * 0.5], 0.045, grau(150 + 25 * (i % 2)), { seg: 5 });
     // Grasbüschel, das den Hasen trägt
     for (let i = 0; i < (b.lod ? 5 : 11); i++) F.rod([-0.42 + i * (b.lod ? 0.2 : 0.08), 1.5, z0 + 0.1 * sin(i * 2)], [-0.24 + i * (b.lod ? 0.12 : 0.048), 1.98, z0], 0.05, grau(150), { r1: 0.02, seg: 4 });
+  });
+  // Hase und Igel sind blank, der Acker und das Gras unter ihnen dunkel: In einem Ton war es ein Kübel mit einem Busch
+  erz(b, 'bronze', () => {
     b.xf([0, 2.04, z0], [0, PI, 0.12], 1.12, () => springhase(b));
     b.xf([-1.12, 1.54, z0], [0, PI / 2 - 0.2, 0], 0.98, () => igel(b));
     b.xf([1.4, 0.88, z0], [0, -PI / 2, 0], 1.45, () => igel(b));
@@ -1033,8 +1036,8 @@ function idstein(b) {
       if (i === 0) F.rod([0, 1.3, -0.01], [0, 1.3, 0.06], 0.15, e, { seg: 14, caps: 'end', k: 1.12 });
     }));
   });
-  F.rod([0, 1.3, zp + 0.36], [0, 1.27, zp + 0.8], 0.04, IRON, { seg: 8, caps: true });
-  bogen(b, [0, 1.25, zp + 0.83], [0, 0.05, 0.75], wy, 0.036);
+  F.rod([0, 1.3, zp + 0.36], [0, 1.27, zp + 0.8], 0.062, IRON, { seg: 8, caps: true });
+  bogen(b, [0, 1.25, zp + 0.83], [0, 0.05, 0.75], wy, 0.05);
   return [wy, 3.1, true];
 }
 

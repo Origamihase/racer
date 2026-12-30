@@ -133,10 +133,12 @@ export const GARDEN = { min: 1.1, bench: 1.7 };
 const NIEDRIG = 2;
 /** Von dort kommt der Wagen: Winkel um den Brunnen, von weitem bis zum Halt (heading in xxl/plan.js: vorn ist +z). */
 const ANFAHRT = [-0.62, 0.3];
+/** Dasselbe für die Brunnen in brunnen-anfahrt.js: Dort ist der ganze Bogen frei, den der Wagen bis zum Halt fährt. */
+const ANFAHRT_GANZ = [-1.2, 0.3];
 
-/** Garten im Ring von ri (Pflaster des Brunnens) bis ro (Insel), cam: Nahaufnahme des Brunnens (bleibt frei), offen: Der
- * Blick aus dem Wagen auf einen niedrigen Brunnen bleibt frei. */
-function islandGarden(b, ri, ro, cam, seed, offen = false) {
+/** Garten im Ring von ri (Pflaster des Brunnens) bis ro (Insel), cam: Nahaufnahme des Brunnens (bleibt frei), offen: In
+ * diesem Bogen bleibt der Blick aus dem Wagen auf den Brunnen frei. */
+function islandGarden(b, ri, ro, cam, seed, offen = null) {
   const { F } = b;
   const rnd = rng(seed);
   const a = ri + 0.06;
@@ -158,7 +160,7 @@ function islandGarden(b, ri, ro, cam, seed, offen = false) {
   const davor = (x, z, r) => {
     const w = Math.atan2(x, z);
     const breit = r / Math.hypot(x, z);
-    return offen && w + breit > ANFAHRT[0] && w - breit < ANFAHRT[1];
+    return offen && w + breit > offen[0] && w - breit < offen[1];
   };
   const free = (x, z, r) => !davor(x, z, r) && spots.every(([sx, sz]) => Math.hypot(x - sx, z - sz) > r + 0.45);
   const seats = c - a >= GARDEN.bench;
@@ -216,8 +218,8 @@ export function createFountainKit(F) {
     const { r: ri, cam, special } = g.info;
     if (!(r - ri >= GARDEN.min) || special) return null;
     // der Garten hängt nur an der Art und den Radien (ein Ortsbrunnen teilt ihn mit seiner Art)
-    const offen = hoehe(g) < NIEDRIG;
-    const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind + (offen ? '|offen' : '');
+    const offen = g.info.ankunft ? ANFAHRT_GANZ : hoehe(g) < NIEDRIG ? ANFAHRT : null;
+    const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind + (offen ? '|offen' + offen[0] : '');
     defs[def] ??= {
       kind: 'garten',
       zu: true, // die Kameras der Folge stehen mitten darin
