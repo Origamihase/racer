@@ -5,7 +5,7 @@ import { DECKE, FASSADE, HOLZ, LACK, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { SURF } from './brunnen-formen.js';
 import { loft } from './wahrzeichen-formen.js';
-import { teil } from './ortsbild-bau.js';
+import { davorFrei, teil } from './ortsbild-bau.js';
 import { spruce } from './parts.js';
 import { RINDE } from '../../curve.js';
 
@@ -100,27 +100,25 @@ function segler(b, h, farbe) {
   for (const x of [-2.6, 0.2, 2.6]) F.ball(x, 0.82, 1.74 - 0.05 * x * x, 0.16, x === 0.2 ? P.orange : P.chalk, { sy: 1.8, ws: 8, hs: 6 });
 }
 
-/** Segelschiff an der Kaimauer. Steht es rechts am Platz, bleibt es davor frei (bekannt, ortsbild-bau.js). */
+/** Segelschiff an der Kaimauer. Steht es rechts am Platz, bleibt es davor frei. */
 export function segel(h, farbe) {
-  return {
-    ...teil(LANG, TIEF, h, b => {
-      hafenbecken(b);
-      const z = -TIEF / 2 + 0.15;
-      b.at(0, PEGEL, z, 0, () => segler(b, h - PEGEL, farbe));
-      // Steg an Bord
-      const [z0, z1, y0, y1] = [-0.45, z + 1.42, KAI + 0.03, PEGEL + 1.24];
-      b.F.quad([-2.2, y0, z0], [-1.4, y0, z0], [-1.4, y1, z1], [-2.2, y1, z1], HOLZ.grau, { beide: true });
-      if (b.lod) return;
-      for (let i = 1; i < 6; i++) b.F.box(-1.8, y0 + (y1 - y0) * i / 6, z0 + (z1 - z0) * i / 6, 0.78, 0.05, 0.06, HOLZ.eiche);
-      // Festgemacht an Bug und Heck
-      for (const [x, bord] of [[-5, -4.7], [5, 4.6]]) {
-        const [a, c] = [[x, KAI + 0.3, -0.36], [bord, PEGEL + 1.42, z + (x < 0 ? 0.9 : 0.3)]];
-        const mitte = a.map((v, i) => (v + c[i]) / 2 - (i === 1 ? 0.3 : 0));
-        b.F.rod(a, mitte, 0.035, kai.tau, { seg: 5 });
-        b.F.rod(mitte, c, 0.035, kai.tau, { seg: 5 });
-      }
-    }), bekannt: true,
-  };
+  return davorFrei(teil(LANG, TIEF, h, b => {
+    hafenbecken(b);
+    const z = -TIEF / 2 + 0.15;
+    b.at(0, PEGEL, z, 0, () => segler(b, h - PEGEL, farbe));
+    // Steg an Bord
+    const [z0, z1, y0, y1] = [-0.45, z + 1.42, KAI + 0.03, PEGEL + 1.24];
+    b.F.quad([-2.2, y0, z0], [-1.4, y0, z0], [-1.4, y1, z1], [-2.2, y1, z1], HOLZ.grau, { beide: true });
+    if (b.lod) return;
+    for (let i = 1; i < 6; i++) b.F.box(-1.8, y0 + (y1 - y0) * i / 6, z0 + (z1 - z0) * i / 6, 0.78, 0.05, 0.06, HOLZ.eiche);
+    // Festgemacht an Bug und Heck
+    for (const [x, bord] of [[-5, -4.7], [5, 4.6]]) {
+      const [a, c] = [[x, KAI + 0.3, -0.36], [bord, PEGEL + 1.42, z + (x < 0 ? 0.9 : 0.3)]];
+      const mitte = a.map((v, i) => (v + c[i]) / 2 - (i === 1 ? 0.3 : 0));
+      b.F.rod(a, mitte, 0.035, kai.tau, { seg: 5 });
+      b.F.rod(mitte, c, 0.035, kai.tau, { seg: 5 });
+    }
+  }));
 }
 
 // ==== Wasserfälle =========================================================================================================================
@@ -343,5 +341,5 @@ function rheinfall(b, w, h) {
 
 /** Ein Wasserfall nach seinem Vorbild (Fotos in plan/ORTE.md). */
 export function wasserfall(art, w, h) {
-  return { ...teil(w, 12, h, b => ({ staubbach, kaskade, stufen, rheinfall })[art](b, w, h)), bekannt: true };
+  return davorFrei(teil(w, 12, h, b => ({ staubbach, kaskade, stufen, rheinfall })[art](b, w, h)));
 }

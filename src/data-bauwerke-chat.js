@@ -341,6 +341,7 @@ export const BAUWERK_CHAT = {
   Rostock: [
     'Eine Universität! Adam 2017: „Ist irgendjemand Mikroökonom, Biologe?“ Es ging um Pommes 🍟😂', // 1Nlgg8Q7lFk 11:58
     'Eine echte Uni! Bielefeld 2018: „schlauchförmige Schläuche, die aneinander schlauchen“ 🏫😂', // R3Z_xuWR_9w 3:26:53
+  ],
   Rastatt: [
     'Alle Blicke zum Turm! Live-Kommentar in Rastatt 2022: „Alle Blicke gehen rüber auf Adam“ 👀😂', // Clip CredulousUglyFriesTBCheesePull, 0:24
     'Die Turmuhr läuft! Rastatt 2022, Akku bei 1 %: „Mein Handy wäre schon ausgegangen“ ⏰🔋', // Clip CredulousUglyFriesTBCheesePull, 0:27 bis 0:29
@@ -420,13 +421,6 @@ export const BAUWERK_CHAT = {
   Vilnius: [
     'Magdeburg 2018: „guckt euch das mal an, alle diese Säulen“. Hier sind es sechs in Weiß 🏛️😍', // CcC1Kzms8r4 1:56:26 bis 1:56:29
     'Adam kaufte in Vilnius Magnete. Das Rathaus hier passt leider an keinen Kühlschrank 🧲🏛️😂', // 9Wi3KmwuPUA 2:19
-  Vilnius: [
-    'Magdeburg 2018: „guckt euch das mal an, alle diese Säulen“. Hier sind es sechs in Weiß 🏛️😍', // CcC1Kzms8r4 1:56:26 bis 1:56:29
-    'Adam kaufte in Vilnius Magnete. Das Rathaus hier passt leider an keinen Kühlschrank 🧲🏛️😂', // 9Wi3KmwuPUA 2:19
-  ],
-  'Verwaltungsgemeinschaft Bad Mergentheim': [
-    '2018: „Es geht nicht nach Bad Mergentheim.“ 2025 dann doch: Start vom Navi XXL 🧭😂', // lO2fVi53ztY 3:20:28
-    'Ein Wappen am Rathaus! Adams Logos 2017: „unsere indischen Freelancer … für 10 $ pro Stück“ 😂', // ooln78a8Hw0 39:26
   ],
   Warschau: [
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md

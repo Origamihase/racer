@@ -27,6 +27,8 @@ function mitZiegeln(b, bau) {
   bau(b);
   b.ziegeldach = vorher;
 }
+/** Auch vor diesem Teil sollen keine Marktstände stehen (layout.js): Sie verdeckten Portal, Haustür oder Wasser. */
+export const davorFrei = t => ({ ...t, davorFrei: true });
 /** Teil, für das der Ort bekannt ist. Es steht rechts am Platz (rechts, weil der Wagen von dort kommt), und davor bleibt es frei. */
 export const bauwerk = (w, d, h, bau) => ({ ...teil(w, d, h, b => mitZiegeln(b, bau)), bekannt: true });
 
@@ -50,7 +52,7 @@ export function platz(key, title, ...teile) {
   const d = Math.max(...teile.map(t => t.d));
   const h = Math.round(Math.max(...teile.map(t => t.h)) * 100) / 100;
   const laub = teile.some(t => t.laub);
-  landmark('platz-' + key, { laub, places: [key], slot: 'square', title, frei: teile.at(-1).bekannt, strahler: 0 }, b => {
+  landmark('platz-' + key, { laub, places: [key], slot: 'square', title, frei: teile.at(-1).bekannt || (teile.at(-1).davorFrei && 'stand'), strahler: 0 }, b => {
     let x = -w / 2;
     // Jedes zweite Teil 4 cm weiter hinten: Dachstirnen und Wände von Nachbarn lägen sonst in einer Ebene und flimmerten
     for (const [i, t] of teile.entries()) {
@@ -66,7 +68,7 @@ export function platz(key, title, ...teile) {
 // Giebelhäuser, Speicher und Fabriken in Backsteinrot sind gemauert wie die Häuser des Orts daneben. Bei Kirchen,
 // Palästen und Türmen sagt es klinker: Manche sind aus rotem Sandstein.
 export function haus(art, w, h, wand, dach = P.roof[1]) {
-  const t = gebaeude(art, w, h, wand, dach);
+  const t = { ...gebaeude(art, w, h, wand, dach), davorFrei: art === 'kirche' || art === 'fach' };
   return wand === P.brick && ['giebel', 'stufen', 'speicher', 'werk'].includes(art) ? klinker(t) : t;
 }
 function gebaeude(art, w, h, wand, dach) {

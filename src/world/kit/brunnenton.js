@@ -19,7 +19,7 @@ export const BRUNNENTON = {
   "Aschaffenburg": 0xc9a695,
   "Auerswalde": 0xe3e0db,
   "Augsburg": 0xbbb8ae,
-  "Bacharach": 0xb0a090,
+  "Bacharach": 0x767470,
   "Bad Arolsen": 0x7a7d7c,
   "Bad Godesberg": 0x836e69,
   "Bad Hersfeld": 0xcdbca2,
