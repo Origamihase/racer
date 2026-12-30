@@ -340,7 +340,7 @@ export function createCityKit(F, { bend = null } = {}) {
     /** Ein gebautes Stück (Ort, Brunnen, Rastanlage) abräumen: gibt nur frei, was eigens dafür verschmolzen wurde. */
     release: abraeumen,
     /** Wasser der Brunnen bewegen: t = Zeit in Sekunden, rain = Regen 0 … 1. */
-    setWater: (t, rain) => core.setWater(t, rain),
+    setWater: (t, rain, flocken) => core.setWater(t, rain, flocken),
     /** Wasserspiel der Brunnen (BrunnenTV Spezial): k = Stärke 0 … 1, t = Zeit der Show. */
     setShow: (k, t) => core.setShow(k, t),
 

@@ -171,7 +171,9 @@ export const FACTS = {
   // ortsende: Eben ging es aus einem Ort hinaus, an seinem durchgestrichenen Schild vorbei (signplan.js: 6 m vor dem Ende).
   // (Code-Audit 11 R78-A15, 24.12.2026, beim Mitlesen: „Ortsschild durchgestrichen“ schrieb der Chat mitten in Dublin)
   ortsende: (g) => townHere(g) < 0 && !!g.ds.ort && g.t - g.ds.ortT < ORTSENDE,
-  regen: (g) => g.weather.level > 0.3,
+  // (regen: Es fallen Tropfen · schneit: Es ist Schnee, bei Frost. schnee heißt, dass er liegt)
+  regen: (g) => g.weather.level > 0.3 && !g.schneit,
+  schneit: (g) => g.weather.level > 0.3 && !!g.schneit,
   langsam: (g) => g.player.kmh >= 3 && g.player.kmh < 90,
   offen: (g) => g.auction.phase === 'offen' && !!g.navi.target,
   // geboten: In der letzten Minute hat jemand geboten · ungeboten: in der letzten Minute nicht. offen heißt nur, dass
@@ -188,7 +190,7 @@ export const FACTS = {
   // an der Säule · tv in der Folge · folge2 ab der zweiten · wende das Navi will wenden · siegen/gifhorn das Ziel · akku
   // unter 25 % · party beste Laune · studio das Sprachstudio sprach eben · durchsage eine Durchsage lief eben
   // (kassandra, karla, weronika, william: ihre) · donnerstag Streamtag · winter Dezember bis Februar · advent vom ersten
-  // Advent bis zum 6. Januar, so lange wie der Weihnachtsschmuck · trocken kein Regen · unfallfrei in diesem Stream kein
+  // Advent bis zum 6. Januar, so lange wie der Weihnachtsschmuck · trocken weder Regen noch Schneefall · unfallfrei in diesem Stream kein
   // Rempler und kein Kratzer · wiedersauber mit Kratzern, aber seit drei Minuten Fahrt ohne neue · sauber seit einer Minute
   // Fahrt weder Rempler noch Kratzer · umgestellt das letzte Gebot löste ein anderes Ziel ab
   start: (g) => g.t < 150,
@@ -268,7 +270,7 @@ export const FACTS = {
   schnee: (g) => !!g.schneeHier?.(),
   // (der Besitzer, 24.12.2026: „Weihnachtsdeko zu Weihnachten“. Mit winter flogen in Celle noch im Februar Weihnachtsbäume)
   advent: (g) => istZeitAm('advent', g.streamT, g.jahreszeit),
-  trocken: (g) => !FACTS.regen(g),
+  trocken: (g) => g.weather.level <= 0.3,
   // (unfallfrei: Der Chat lobt jede volle Minute ohne Rempler, CHAT.clean – „Lack wie neu ✨“ und „Heute geht alles
   // reibungslos“ schrieb er auch mit Beule. Nach der Reparatur klebt ein Pflaster. Code-Audit 11 R67-A7, 23.12.2026)
   unfallfrei: (g) => g.player.damage.pristine,

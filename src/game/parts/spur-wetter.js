@@ -148,7 +148,7 @@ export class SpurWetterPart {
       W.front -= dt;
       if (W.front <= 0) {
         W.active = true;
-        this.oha?.merke('regen', () => W.active && W.level > 0);
+        this.oha?.merke('regen', () => W.active && W.level > 0 && !this.schneit);
         W.target = W.next;
         W.dur = rand(28, 70);
         W.announced = false;
@@ -167,10 +167,16 @@ export class SpurWetterPart {
         W.active = false;
         W.target = 0;
         W.cool = rand(REGEN.trocken[0], REGEN.trocken[1]);
-        // (wann der Schauer endete: Danach zeigt BrunnenTV öfter einen Regenbogen, wertung.js)
-        W.endT = this.t;
-        this.later(8, () => this.chat(this.chatLine(CHAT.rainEnd)));
+        // (wann der Regen endete: Danach zeigt BrunnenTV öfter einen Regenbogen, wertung.js. Nach Schnee gibt es keinen)
+        const schnee = this.schneit;
+        if (!schnee) W.endT = this.t;
+        this.later(8, () => this.chat(this.chatLine(schnee ? CHAT.snowEnd : CHAT.rainEnd)));
       }
+    }
+    // Regen oder Schnee? Das sagt die Luft an der Straße. Unterwegs geht das eine in ein paar Sekunden ins andere über
+    if (W.active || W.front > 0 || W.level > 0) {
+      const schnee = this.flockenHier();
+      W.flocken = W.level > 0 ? W.flocken + clamp(schnee - W.flocken, -dt / 6, dt / 6) : schnee;
     }
     const rate = W.target > W.level ? 0.12 : 0.15;
     W.level += clamp(W.target - W.level, -rate * dt, rate * dt);
@@ -179,11 +185,13 @@ export class SpurWetterPart {
     if (W.active && !W.announced && W.level > 0.12) {
       W.announced = true;
       // (nur, solange es regnet: wortlaut, R29-Antwort-13)
-      this.say(BOARD.rain, 'worried', { wortlaut: () => (W.active ? BOARD.rain : null) });
+      const satz = () => (this.schneit ? BOARD.snow : BOARD.rain);
+      this.say(satz(), 'worried', { wortlaut: () => (W.active ? satz() : null) });
       this.onMood('rain', 1);
       // Regen ist Unterhaltung: Der Chat wird wach (Geld gibt es dafür nicht)
       this.eco.cheer('rainStart');
-      this.burst(CHAT.rainStart, 5, 5);
+      // (jede Zeile sieht beim Schreiben nach: In den fünf Sekunden kann aus Regen Schnee werden)
+      this.burst(() => this.chatLine(this.schneit ? CHAT.snowStart : CHAT.rainStart), 5, 5);
       this.audio.whoosh();
     }
     // der zuckende Wischer ist ein Dauerbrenner (gezählt wird in onWiper): alle paar Sekunden ein Lacher
@@ -194,7 +202,7 @@ export class SpurWetterPart {
         this.thrill('wiperTwitch', 'den zuckenden Wischer');
       }
     }
-    this.windshield.setRain(W.level);
+    this.windshield.setRain(W.level, W.flocken);
   }
 
   /**
@@ -263,9 +271,11 @@ export class SpurWetterPart {
 
   manualWiper() {
     const r = this.windshield.manual();
-    if (r === 'wipe') this.ui.toast('🌧️ Wisch! Klare Sicht.', 'info', 'wischer', null, FRIST.antwort);
+    // (von der ersten bis zur letzten Flocke)
+    const zeichen = this.schneit && this.weather.level > 0 ? '❄️' : '🌧️';
+    if (r === 'wipe') this.ui.toast(`${zeichen} Wisch! Klare Sicht.`, 'info', 'wischer', null, FRIST.antwort);
     else if (r === 'twitch') {
-      this.ui.toast('🌧️ Der Wischer zuckt nur …', 'info', 'wischer', null, FRIST.antwort);
+      this.ui.toast(`${zeichen} Der Wischer zuckt nur …`, 'info', 'wischer', null, FRIST.antwort);
       this.onMood('wiper', 1);
       // (chatLine: von Hand zuckt er auch auf trockener Scheibe – Zeilen mit Stichwort nur, wenn es stimmt; R13-C3)
       if (chance(0.4)) this.chat(this.chatLine(CHAT.wiper));

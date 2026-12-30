@@ -572,9 +572,9 @@ export class Towns {
    * Winkel bleiben rechte. Bezug ist die Mitte der eigenen Spur. Im eigenen Rahmen (b = 0, alles näher als die
    * nächste Gabelung) ist das eine reine Verschiebung.
    */
-  update(s, shear, t, rain, cur) {
+  update(s, shear, t, rain, cur, flocken = 0) {
     if (this.eigeneRaten) this.raten.takt();
-    this.kit.setWater(t, rain);
+    this.kit.setWater(t, rain, flocken);
     const xr = STREET.lane;
     let planning = false;
     const band = this.band;
