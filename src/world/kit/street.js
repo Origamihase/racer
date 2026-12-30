@@ -1083,10 +1083,17 @@ function rinde(b, mitte, th, r, n, y0, dy, w, hh, cols, da) {
     const a = i * da;
     const y = y0 + i * dy;
     const [cx, , cz] = mitte(y + hh / 2);
-    const rr = r * (1 - (0.3 * y) / th) + 0.006;
-    const p = (q, t) => [cx + Math.sin(a + (q * w) / rr / 2) * rr, y + hh * t, cz + Math.cos(a + (q * w) / rr / 2) * rr];
-    const u = 0.14 * Math.sin(i * 3.7);
-    b.F.poly([p(-1, 0.3 - u), p(-0.35, u > 0 ? 0 : 0.08), p(0.4, u > 0 ? 0.1 : 0), p(1, 0.36 + u), p(1, 0.66 + u), p(0.3, 1), p(-0.4, 0.93), p(-1, 0.7 - u)], cols[i % cols.length], { flat: true });
+    const rr = r * (1 - (0.3 * y) / th) + 0.008;
+    // vier Spalten um den Stamm, die äußeren kürzer, jede ein wenig versetzt
+    const [P, idx] = [[], []];
+    for (const [k, q] of [-1, -0.4, 0.4, 1].entries()) {
+      const w0 = a + (q * w) / rr / 2;
+      const kurz = k % 3 ? 0.04 * (k - 1) : 0.3;
+      const u = 0.1 * Math.sin(i * 3.7 + k);
+      for (const t of [kurz + u, 1 - kurz + u]) P.push(cx + Math.sin(w0) * rr, y + hh * t, cz + Math.cos(w0) * rr);
+      if (k) idx.push(2 * k - 2, 2 * k, 2 * k + 1, 2 * k - 2, 2 * k + 1, 2 * k - 1);
+    }
+    b.F.mesh(P, null, idx, cols[i % cols.length], { flat: true });
   }
 }
 // Platane: gefleckter, heller Stamm, lichte, unregelmäßige Krone in hellem Grün

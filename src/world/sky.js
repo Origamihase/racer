@@ -9,7 +9,7 @@ import { PAL } from './kit/palette.js';
 import { VIEW_BEHIND } from './road.js';
 import { XXL_BEHIND } from './xxl/plan.js';
 import { ringAt } from '../map/skyline.js';
-import { HANG_GLSL, HANG_KETTE, HANG_R, UMFANG, hangKarte } from './hang.js';
+import { HANG_GLSL, WEINBAU, HANG_KETTE, HANG_R, UMFANG, hangKarte } from './hang.js';
 import { MOND_RICHTUNG, NACHT_FRAG, NACHT_VERT, sternKarte } from './nachthimmel.js';
 import { worldLight } from './light.js';
 import { CLOUD, SHADOW_FADE, setCloudShadows, sunUniforms } from '../curve.js';
@@ -1049,7 +1049,7 @@ export class Sky {
     // (Gemini-Prüfung O1, 02.12.2026); jetzt nur einmal je neuem Horizont (alle 2,5 km).
     this.hillBlend = { s: 1, t: 0, moving: false, job: -1 };
     this.hillBlendMat = new THREE.ShaderMaterial({
-      uniforms: { uCwBack: rueck, uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uTimeSky: this.uniforms.uTimeSky, uMix: { value: 1 }, uWald: { value: new THREE.Vector2() }, uSonne: { value: new THREE.Vector2(this.sunDirMap.x, this.sunDirMap.z) }, uKarte: { value: hangKarte() }, uDecke: { value: 0 } },
+      uniforms: { uCwBack: rueck, uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uTimeSky: this.uniforms.uTimeSky, uMix: { value: 1 }, uWald: { value: new THREE.Vector2() }, uSonne: { value: new THREE.Vector2(this.sunDirMap.x, this.sunDirMap.z) }, uKarte: { value: hangKarte() }, uDecke: { value: 0 }, uReben: { value: 0 } },
       vertexShader: HILL_VERT,
       fragmentShader: HILL_FRAG,
       vertexColors: true,
@@ -1369,7 +1369,7 @@ export class Sky {
     // Fels setzt nicht mit einer Kante ein: über gut 10° laufen Wald und Wiesen zum Massiv hin aus
     for (const k of ['topN', 'topM', 'topF']) cur[k] = geglaettet(sk[k], Math.round(sk[k].length / 60));
     const first = !this.horizon || snap || this.horizon.cur.near.length !== sk.near.length;
-    this.horizon = { cur, boden, relief: reliefVon(sk), ...bergklima(sk, boden && boden.tag), wind: windVon(sk, boden && boden.gegend), europa: !boden || !FERNE_LAENDER.has(boden.gegend) };
+    this.horizon = { cur, boden, relief: reliefVon(sk), ...bergklima(sk, boden && boden.tag), wind: windVon(sk, boden && boden.gegend), europa: !boden || !FERNE_LAENDER.has(boden.gegend), reben: !!boden && WEINBAU.has(boden.gegend) };
     this.refreshHills(!first);
   }
 
@@ -1380,6 +1380,7 @@ export class Sky {
    */
   refreshHills(blend = false) {
     const B = this.hillBlend;
+    this.rebenAlt = this.hillBlendMat.uniforms.uReben.value;
     if (blend) {
       this.holdHills();
       this.fernAlt = fern.value.slice(0, 2 * FERN.n);
@@ -1464,6 +1465,9 @@ export class Sky {
   mixHills() {
     const s = this.hillBlend.s;
     this.hillBlendMat.uniforms.uMix.value = s;
+    // Weinberge an den Hängen (hang.js): kommen und gehen mit der Form
+    const reben = this.horizon && this.horizon.reben ? 1 : 0;
+    this.hillBlendMat.uniforms.uReben.value = s >= 1 ? reben : this.rebenAlt + (reben - this.rebenAlt) * s;
     for (const r of this.rotorSpots) {
       r.pos.y = s >= 1 ? r.y1 : r.y0 + (r.y1 - r.y0) * s;
       r.k = s >= 1 ? r.k1 : r.k0 + (r.k1 - r.k0) * s;

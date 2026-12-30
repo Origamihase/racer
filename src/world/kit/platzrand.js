@@ -13,6 +13,7 @@ import { GARTEN, STUECK } from './dorfgarten.js';
 import { GARTENFARBEN, HOLZ } from './palette.js';
 import { stil } from './stil.js';
 import { hashKey } from './ortsprofil.js';
+import { WEINBAU } from '../hang.js';
 
 const TAU = Math.PI * 2;
 const HELL = 0xffffff;
@@ -223,16 +224,17 @@ const farben = (name) => GARTENFARBEN[name].map(stil);
 const ZAUN = { hofmauer: 'gartenmauer', japanmauer: 'gartenmauer', offen: null };
 const ZAUNFARBE = { hecke: farben('laub'), staketen: farben('natur'), jaegerzaun: farben('jaeger'), ziegelmauer: farben('ziegel'), gartenmauer: farben('kalk'), feldsteinmauer: farben('granit') };
 const HEIDE = [0xb06aa4, 0xa35f9e, 0xc07fb0].map(stil);
-const WEIN = new Set(['weinrhein', 'weinstrasse', 'mosel', 'mainfranken', 'kaiserstuhl', 'elsass', 'wien']);
 const LAVENDEL = new Set(['provence']);
 /** Gegenden, in denen im Sommer kaum etwas von selbst wächst (bodenfarbe.js: Bewuchs unter der Hälfte). */
 const KARG = new Set(['mittelmeer', 'meseta', 'kanaren', 'malta', 'praerie', 'rockies', 'suedwesten', 'grossesbecken', 'kalifornien', 'mexiko', 'jordanien', 'armenien', 'andalusien', 'apulien']);
 
 /** Was hinter dem Zaun wächst: nach dem Steckbrief (note) und der Gegend. */
 export function gartenart(key, note, size, r) {
-  if (/\bWein(?!gart|h)|\bReben|\bWinzer/.test(note ?? '') || WEIN.has(key)) return 'reben';
+  if (size === 'gross') return 'allee';
+  if (/\bWein(?!gart|h)|\bReben|\bWinzer/.test(note ?? '')) return 'reben';
+  if (size === 'stadt') return 'allee';
+  if (WEINBAU.has(key)) return 'reben';
   if (LAVENDEL.has(key)) return 'lavendel';
-  if (size === 'stadt' || size === 'gross') return 'allee';
   if (KARG.has(key)) return 'hain';
   return r < 0.6 ? 'obst' : 'baeume';
 }
@@ -271,8 +273,9 @@ export function* planPlatzrand(plan, { ort, size, zonen, vorn, note, trees, add,
       plan.items.pop();
       return null;
     }
-    // auf dem Rasenstück, sonst auf dem blanken Boden: Was halb darauf steht, steckt lieber ein wenig darin, als zu schweben
-    it.y = y ?? ([[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].every(([x, z]) => da.some(({ b: q }) => x > q[0] - 0.01 && x < q[1] + 0.01 && z > q[2] - 0.01 && z < q[3] + 0.01)) ? top : 0);
+    // auf Rasen oder Pflaster, sonst auf dem blanken Boden: Was nur halb darauf steht, steckt lieber ein wenig darin, als zu schweben
+    const [mx, mz] = [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2];
+    it.y = y ?? ([[mx, mz], [b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].every(([x, z]) => da.some(({ b: q }) => x > q[0] - 0.01 && x < q[1] + 0.01 && z > q[2] - 0.01 && z < q[3] + 0.01)) ? top : 0);
     it.rand = true;
     if (fern) it.fern = true;
     kasten.push(b);
@@ -298,7 +301,7 @@ export function* planPlatzrand(plan, { ort, size, zonen, vorn, note, trees, add,
     // 1. die Kante des Pflasters: Beete, deren Bogen in die Wiese ausschwingt
     if (z.platz) {
       // (zwischen zwei Beeten kommt man vom Pflaster auf die Wiese)
-      const am = (name, d) => setze(name, z.side, d, z.u1 - 1.45, 0, { tint: eine(bluete), y: z.stadt ? top : 0, luft: 0, pflaster: z.stadt });
+      const am = (name, d) => setze(name, z.side, d, z.u1 - 1.45, 0, { tint: eine(bluete), y: z.stadt ? undefined : 0, luft: 0, pflaster: z.stadt });
       let d = z.platz - 0.2;
       for (; d - 8 > lineD + 1.5; d -= 9.1) {
         am('rand:beet', d - 4);
