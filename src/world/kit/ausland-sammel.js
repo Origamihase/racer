@@ -7,6 +7,7 @@ import { PAL, mix, textPanel, fitFont } from './citycore.js';
 import { bewalde, gelaende, linien, rausch } from './berge.js';
 import { ELEFANT, GIRAFFE, tierNetz } from './tiere.js';
 import { TAU, ss, around } from './wahrzeichen-formen.js';
+import { wort } from '../../aufschriften/sprachen.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer). */
 export function registerAuslandSammel(T) {
@@ -290,8 +291,8 @@ export function registerAuslandSammel(T) {
       if (near) flach([p(1.4, a + 0.05), p(2.8, a + 0.025), p(2.8, a - 0.025), p(1.4, a - 0.05)]);
     }
   }
-  // Über den Eingängen steht, was in den Stadien vor der Kamera gesagt wurde (Quellen: plan/AUFSCHRIFTEN.md)
-  const TAFELN = [['1. Liga, SkylineTV!', '#2f5f9e', [0, 9.5, -8.72], 0], ['Adamkurve', '#2f7a3a', [-78.28, 9.5, -70], -Math.PI / 2]];
+  // Über den Eingängen steht, was in den Stadien vor der Kamera gesagt wurde (Quellen: plan/AUFSCHRIFTEN.md), in der Landessprache
+  const TAFELN = [['1. Liga,|SkylineTV!', '#2f5f9e', [0, 9.5, -8.72], 0], ['Adamkurve', '#2f7a3a', [-78.28, 9.5, -70], -Math.PI / 2]];
   const stadiontafeln = (kit) => TAFELN.map(([text, grund, ort, dreh]) => {
     const m = textPanel(kit.core, 'sign:stadion-' + text, 14, 2, 1024, (ctx, cw, ch) => {
       ctx.fillStyle = grund;
@@ -299,8 +300,9 @@ export function registerAuslandSammel(T) {
       ctx.fillStyle = '#fdfbf5';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      fitFont(ctx, text, Math.round(ch * 0.72), cw - 60);
-      ctx.fillText(text, cw / 2, ch * 0.54);
+      const zeile = wort(text).replace('|', ' ');
+      fitFont(ctx, zeile, Math.round(ch * 0.72), cw - 60);
+      ctx.fillText(zeile, cw / 2, ch * 0.54);
     });
     m.position.set(...ort);
     m.rotation.y = dreh;
