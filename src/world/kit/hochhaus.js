@@ -84,7 +84,7 @@ function sockel(b, w, d, h, o = {}) {
   // eine leere Litfaßsäule. Der Deckel liegt über 2,5 m: Darunter klappt, wer vorbeigeht, den Schirm zu (grossstadt-test)
   for (const s of [-1, 1]) {
     const [a, e] = s < 0 ? [-Math.PI / 2, -0.62] : [0.62, Math.PI / 2];
-    G.lathe(0, 0.15, 0.33, [[1.06, 0], [1.06, 2.39]], HELLGLAS, { seg: near ? 4 : 1, a0: a, a1: e, top: false, licht: true });
+    G.lathe(0, 0.15, 0.33, [[1.06, 0], [1.06, 2.39]], HELLGLAS, { seg: near ? 4 : 2, a0: a, a1: e, top: false, licht: true });
     if (near) F.box(s * Math.sin(0.62) * 1.06, 0.15, 0.33 + Math.cos(0.62) * 1.06, 0.1, 2.39, 0.1, STAHL, { skip: 'tb' });
   }
   if (near) F.lathe(0, 2.53, 0.33, [[0, 0], [1.12, 0], [1.12, 0.3], [0, 0.3]], STAHL, { seg: 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
