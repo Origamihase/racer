@@ -300,7 +300,7 @@ export const LANDMARK_DIMS = {
   "platz-Halsskov": {"w":38,"d":8,"h":22},
   "platz-Hamburg": {"w":42,"d":15,"h":38},
   "platz-Hameln": {"w":43.3,"d":15.6,"h":23.3},
-  "hinten-Hameln": {"w":31,"d":14.6,"h":48},
+  "hinten-Hameln": {"w":31,"d":15.8,"h":48},
   "platz-Hammersbach": {"w":29,"d":11,"h":16.68},
   "platz-Haunetal": {"w":23,"d":11,"h":19},
   "platz-Haverslev": {"w":27,"d":11,"h":17.94},
