@@ -2691,12 +2691,23 @@ export class Traffic {
     return n;
   }
 
-  /** Elefantenrennen: zwei Lkw nebeneinander auf den rechten Spuren (null: Dort fährt gerade ein anderes Muster, clearAt). */
+  /** Elefantenrennen: zwei Lkw nebeneinander auf den rechten Spuren (null: kein Platz, später erneut versuchen). */
   elefantenrennen(sPlayer) {
-    const s = sPlayer + 420;
-    if (!this.clearAt(s, [2, 3, 4])) return null;
+    // Ein anderes Muster oder ein Spurwechsel am bisherigen Einsatzort hat Vorrang.
+    const spuren = [2, 3, 4];
+    if (!this.musterPlatz(sPlayer + 360, sPlayer + 480, spuren)) return null;
+    // Eine freie Lücke für beide Lkw suchen, ohne dafür einen Wagen aus dem Bild zu
+    // nehmen. Erst am Rand des Dunsts beginnen (beide Hecks jenseits der 430 m), bis
+    // dorthin, wo auch der Schwertransport startet. Sonst 500 m später erneut versuchen.
+    const versatz = 3;
+    let s = sPlayer + 450;
+    while (this.musterPlatz(s - versatz - 60, s + 60, spuren)?.length !== 0) {
+      s += 10;
+      if (s > sPlayer + 650) return null;
+    }
     const a = this.spawn(s, 3, { kind: 'lkw', speed: 84 * KMH, behavior: 'elefant' });
-    const b = this.spawn(s + 6, 2, { kind: 'lkw', speed: 84.6 * KMH, behavior: 'elefant' });
+    // Der Überholer beginnt drei Meter dahinter. Bei 0,6 km/h Unterschied sind sie nach 18 s gleichauf.
+    const b = this.spawn(s - versatz, 2, { kind: 'lkw', speed: 84.6 * KMH, behavior: 'elefant' });
     // nach 26 s Spielzeit (die Pause und Szenen halten sie an) fahren beide wieder wie alle (update)
     a.elefantUntil = b.elefantUntil = this.t + 26;
     return [a, b];
@@ -2704,19 +2715,35 @@ export class Traffic {
 
   /**
    * Verkehrsmuster (game/parts/ereignisse.js): eine Kolonne Wohnmobile auf der rechten Spur, ein Drängler von hinten,
-   * ein Schwertransport mit Begleitfahrzeug. Wie beim Elefantenrennen räumen sie sich ihren Platz voraus frei und
+   * ein Schwertransport mit Begleitfahrzeug. Kolonne und Schwertransport räumen sich den Platz voraus frei und
    * fahren nach until Sekunden wieder wie alle (Wohnmobile, Drängler) – der Schwertransport bleibt, bis er hinter dem
    * Spieler verschwindet.
-   * Geräumt wird nur gewöhnlicher Verkehr: Fährt dort ein Wagen mit einer Rolle (ein anderes Muster, die Polizei) oder
-   * einer schon auf unserer Straße hinter dem Ende der Autobahn (weg), räumt clearAt nichts und liefert false, und das
+   * musterPlatz liefert die gewöhnlichen Wagen dort. Hat einer eine Rolle (ein anderes Muster, die Polizei) oder
+   * fährt er schon auf unserer Straße hinter dem Ende der Autobahn (weg), liefert die Prüfung null, und das
    * Muster kommt diesmal nicht (die Aufrufer versuchen es später). (Audit 11, R36-V1, 20.12.2026: Bis dahin räumte jedes
    * Muster ab, was dort fuhr – das Elefantenrennen den Schwertransport samt Begleitfahrzeug oder Wohnmobile einer
    * Kolonne, die Kolonne einen der beiden Elefanten, 400 bis 500 m vor Mini Adam im Bild, und vom reisenden Brunnen, über
    * den der Chat gerade schrieb, blieb nichts zum Anhupen.)
    */
+  musterPlatz(von, bis, lanes) {
+    const weg = [];
+    for (const c of this.cars) {
+      if (c.s <= von || c.s >= bis) continue;
+      if (!lanes.includes(c.lane)) {
+        // Noch auf der Nachbarspur, aber schon unterwegs zu uns, oder die Karosserie ragt beim
+        // Hinauswechseln noch herein. Den Nachbarn behalten und das ganze Muster verschieben.
+        if (lanes.some((l) => laneOverlap(c, l) || c.change?.to === l)) return null;
+        continue;
+      }
+      if (c.behavior !== 'normal' || c.weg) return null;
+      weg.push(c);
+    }
+    return weg;
+  }
+
   clearAt(s, lanes, span = 60) {
-    const weg = this.cars.filter((c) => c.s > s - span && c.s < s + span && lanes.includes(c.lane));
-    if (weg.some((c) => c.behavior !== 'normal' || c.weg)) return false;
+    const weg = this.musterPlatz(s - span, s + span, lanes);
+    if (!weg) return false;
     for (const c of weg) this.releaseVehicle(c.v);
     if (weg.length) this.cars = this.cars.filter((c) => !weg.includes(c));
     return true;
