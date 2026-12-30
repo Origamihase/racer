@@ -74,6 +74,8 @@ import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js
 import { grosserPlanCelle } from './ortsbild-celle.js';
 import { marktkircheNeuwied } from './ortsbild-neuwied.js';
 import { kubushaeuserRotterdam } from './ortsbild-rotterdam.js';
+import { johanneskircheFeldkirch, marktFeldkirch } from './ortsbild-feldkirch.js';
+import { marktRiedlingen } from './ortsbild-riedlingen.js';
 import { laurentiusAltdorf, pflegschlossAltdorf } from './ortsbild-altdorf.js';
 import { muensterStrassburg, operStrassburg } from './ortsbild-strassburg.js';
 import { domWorms, marktWorms } from './ortsbild-worms.js';
@@ -245,7 +247,8 @@ export function ortsbilder() {
   platz('Erlensee', 'Wasserburg Rückingen mit Hoftor', wasserburg, bruchstein(boegen(1, 6, 6, stein)), giebel(8, 7, stein, schiefer));
   platz('Eschborn', 'Der 25 m hohe Stuhl vor den Bürotürmen', fach(9, 10), buero(11, 41), riesenstuhl);
   platz('Essen', 'Rote Stahlgerüste von Zollverein', rad('foerderturm', 5, rot), werk(16, 13, ziegel));
-  platz('Feldkirch', 'Katzenturm an der Altstadt', rund(10, 25, weiss, rot), lauben(16, 12, gelb));
+  platz('Feldkirch', 'Laubenhäuser am Marktplatz', marktFeldkirch);
+  dahinter('Feldkirch', 'Johanneskirche und Turm des Doms', johanneskircheFeldkirch);
   platz('Feucht', 'Zeidlerschloss', turm('rund', 5, 18, sand, ton), fach(13, 12, weiss, rot), turm('rund', 5, 18, sand, ton));
   platz('Flensburg', 'Nordermarkt mit dem Schrangen', nordermarktFlensburg);
   dahinter('Flensburg', 'Nordertor und Kaufmannshof', stufen(11, 12), klinker(boegen(1, 9, 7, ziegel, stufen(9, 7))), giebel(10, 10, gelb));
@@ -502,7 +505,7 @@ export function ortsbilder() {
   platz('Turku', 'Dom und Holzhäuser am Aurajoki', spitz(8, 31, ziegel, kupfer), giebel(10, 8, gelb, schiefer), giebel(9, 8, mint, rot));
   platz('Uelzen', 'Hundertwasser-Bahnhof mit goldenen Kugeln', klinker(bahnhofsturm(17), ziegel), klinker(lauben(17, 12, ziegel, kupfer)), klinker(bahnhofsturm(15), ziegel));
   platz('Ulrichstein', 'Basaltturm auf dem Schlossberg', bruchstein(boegen(2, 12, 6, grau)), bruchstein(uhr(8, 16, grau, rot)), tanne(14));
-  platz('VVG der Stadt Riedlingen', 'Riedlinger Fachwerkgiebel', giebel(10, 10, weiss, ton), fach(11, 13, weiss, ton), fach(10, 11, gelb, rot));
+  platz('VVG der Stadt Riedlingen', 'Marktplatz mit Fachwerkgiebeln und Eckerker', marktRiedlingen);
   platz('Vaduz', 'Dunkler Kubus des Kunstmuseums', museum, land(12, 10, weiss, grau));
   platz('Valencia', 'Basilika und Kathedrale an der Plaza de la Virgen', plazaValencia);
   dahinter('Valencia', 'Weiße Schalen der Stadt der Künste', halle(23, 16, weiss), kuppel(14, 10, weiss, glas));
