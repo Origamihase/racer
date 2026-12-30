@@ -755,11 +755,12 @@ ok(xxl.offen === 14, `Offene Platzseiten in der XXL-Welt: ${xxl.offen} statt 13 
     const e = g ? lies(g).filter((v) => v.w !== 0 && !near(v.w, 1.01, 1e-6)) : [];
     ok(!e.length, `${name}${far ? ' (fern)' : ''}: ${e.length} Ecken eines Menschen oder Tiers gelten als Laub, Grün daran sähe aus wie ein Busch`);
   }
-  // (am Reihenhaus wächst wilder Wein: nur an den Seitenwänden und nur dort, wo es an die Gärten grenzt)
+  // (am Reihenhaus wächst wilder Wein: nur an den Seitenwänden und nur dort, wo es an die Gärten grenzt, an einer
+  // Brandwand bis in den ersten Stock)
   for (const name of ['bench', 'lampOld', 'townHouse1']) {
     const e = ecken(name);
     const wand = city.kitOf(name).geo(name).info?.w / 2;
-    const wein = (v) => name === 'townHouse1' && v.w === 1 && Math.abs(v.x) > wand - 0.35 && v.y < 3;
+    const wein = (v) => name === 'townHouse1' && v.w === 1 && Math.abs(v.x) > wand - 0.35 && v.y < 5.6;
     const falsch = e.filter((v) => v.w !== 0 && !wein(v)).length;
     ok(e.length > 0 && !falsch, `organisch ${name}: ${falsch} von ${e.length} Ecken weich (gewollt hart)`);
   }

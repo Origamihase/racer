@@ -21,7 +21,10 @@ import { riverSpan, riverHits, riverAt, riverAlong, riverCross } from '../../map
 import { passOf } from './brunnenpass.js';
 import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
 import { KETTE, kettenImWeg, kettenStellen, planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
-import { glatt, grossstadt } from './grossstadt-plan.js';
+import { BREITE, ECKNAMEN, NAMEN, glatt, grossstadt } from './grossstadt-plan.js';
+import { HOCHHAUS_MASSE } from './hochhaus-liste.js';
+import { dahinter, kulissenfarbe } from './kulisse.js';
+import { hausBasis, ordneNachbarn } from './nachbarn.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
 import { amStueck, inHuelle } from '../../util.js';
@@ -183,6 +186,27 @@ const QUER = { breit: 10, stummel: 12, lang: 32 };
 // Blick durch die Sichtlücke auf ein Wahrzeichen: von so weit bis so weit (m) vor der Mitte der Lücke sieht man am
 // meisten von ihm, zeile = so tief sind die Häuser der Zeile, die ihn begrenzen
 const BLICK = { von: 40, bis: 12, zeile: 12 };
+// Hier passen Fachwerkhof, Gasthof und eine Kirche mit Schieferhelm; anderswo steht, was dort hingehört
+const MITTE = new Set(['DE', 'AT', 'CH', 'LI', 'LU', 'CZ', 'PL']);
+const STATT = { farm: ['cottage3', 'cottage1'], inn: ['shopCafe'] };
+// Länder, in denen keine Stadtkirche mit spitzem Helm und Wetterhahn am Hauptplatz steht: Dort schließt ein Stadthaus die Lücke
+const OHNE_SPITZHELM = new Set(['JO', 'JP', 'ES', 'PT', 'IT', 'MT', 'GR', 'MC', 'CV', 'DO', 'MX', 'AM']);
+// Briefkästen haben je Land ihre Farbe (en.wikipedia.org/wiki/Post_box). Deutschland und alle Länder mit gelben Kästen
+// fehlen hier; wo der Artikel nichts sagt oder es keine mehr gibt (Dänemark), steht keiner
+const [ROT, BLAU, ORANGE, GRUEN] = [0xcf2e25, 0x24539c, 0xf0761f, 0x1f7a48];
+const BRIEFKASTEN = {
+  BE: ROT, CA: ROT, GB: ROT, IT: ROT, JP: ROT, MC: ROT, MT: ROT, MX: ROT, NO: ROT, PL: ROT, PT: ROT, ZA: ROT,
+  US: BLAU, DO: BLAU, CZ: ORANGE, NL: ORANGE, IE: GRUEN,
+};
+const KASTEN_GELB = new Set(['DE', 'AT', 'CH', 'ES', 'FI', 'FR', 'HR', 'LI', 'LT', 'SE', 'VA']);
+// Rote Zellen mit Gewölbe stehen auch auf Malta (en.wikipedia.org/wiki/Red_telephone_box), gelbe nur in Deutschland
+const ZELLE = { DE: 'phoneBox', GB: 'phoneBoxRed', MT: 'phoneBoxRed' };
+/** Briefkasten und Telefonzelle, wie sie im Land cc aussehen; ohne Beleg Kübel oder Bank. → [Baustein, Farbe]. */
+export function postImLand(name, cc = 'DE') {
+  if (name === 'phoneBox') return [ZELLE[cc] ?? 'bench'];
+  if (name !== 'postBox' || KASTEN_GELB.has(cc)) return [name];
+  return BRIEFKASTEN[cc] === undefined ? ['flowerTub'] : ['postBoxLand', BRIEFKASTEN[cc]];
+}
 // Höchstens einmal je Ort (die Messe ist ein Unikat)
 const ONCE = new Set(['messe']);
 // Hafenorte: am Rand der Häuserzeilen stehen Speicher aus Backstein (wie in der Speicherstadt)
@@ -950,11 +974,25 @@ export function* planOrt(place, opts = {}) {
     add(squareMark.name, sx(1, sq.d1), 0, -uc, toRoad(1));
     plan.landmarks.push({ name: squareMark.name, slot: 'square', placed: true });
   } else if (bi.w <= S + 0.5) {
-    add(backName, sx(1, sq.d1), 0, -uc, toRoad(1));
+    const rueck = add(backName, sx(1, sq.d1), 0, -uc, toRoad(1));
     // (in der Großstadt stehen links und rechts davon Stadthäuser: Der Platz hat eine Rückwand)
     if (stadt) for (const s of [-1, 1]) {
       const [a, e] = [uc + s * (bi.w / 2 + 0.4), uc + s * (S / 2 + 6)];
       yield* inHuelle(stumm, stadt.zeile({ side: 1, x: sx(1, sq.d1), u0: Math.min(a, e), u1: Math.max(a, e) }));
+    }
+    // (erst jetzt: Würfe und Nachbarn bleiben, wie sie waren)
+    if (stadt && backName === 'townChurch' && OHNE_SPITZHELM.has(place.cc)) {
+      const wand = plan.items.filter((it) => it.x === rueck.x && it.name.includes('-gross'));
+      const kleid = '@' + (BREITE[plan.look] ? plan.look : 'gruenderzeit');
+      const breite = BREITE[kleid.slice(1)];
+      const frei = NAMEN.filter((n, i) => n !== 'townHouse2' && breite[i] <= bi.w + 0.3 && !wand.some((it) => hausBasis(it.name) === n)).sort((m, n) => breite[NAMEN.indexOf(n)] - breite[NAMEN.indexOf(m)]);
+      const name = (frei[0] ?? 'shopBakery') + kleid + '-gross';
+      const info = stumm(() => infoOf(name));
+      const nah = wand.filter((it) => Math.abs(it.z - rueck.z) < 20).map((it) => it.tint);
+      const list = info.material || info.kind === 'city' || !prof.walls.length ? info.tints : prof.walls;
+      Object.assign(rueck, { name, tint: list.find((c) => !nah.includes(c)) ?? list[0] });
+      delete rueck.roof;
+      rueck.fp = footprint(rueck, info);
     }
   } else add(reg(pick(rnd, ROWS[size].mid)), sx(1, sq.d1), 0, -uc, toRoad(1));
 
@@ -1784,6 +1822,136 @@ export function* planOrt(place, opts = {}) {
     }
   }
 
+  // --- 4b. Dieselben Häuser und Läden stehen nicht nebeneinander (nachbarn.js): Was gleich ist, tauscht den Platz. Vor allem
+  // anderen, damit Kleinkram, Bäume und Höfe sich nach den Häusern richten, die dann dort stehen
+  if (opts.heimat !== false && size === 'dorf' && !MITTE.has(place.cc) && !prof.looks.some(([l]) => l === 'fachwerk')) yield* heimisch();
+  if (opts.nachbarn !== false) yield* nachbarnOrdnen();
+  /**
+   * Hof und Gasthof gibt es nur aus Fachwerk. Außerhalb Mitteleuropas stehen auf ihrem Grundstück Häuser der Gegend, statt des
+   * Gasthofs ein Café (in Florida standen Fachwerkgasthaus und Scheune, Durchsicht 30.12.2026). Eigener Zufall für die Farben.
+   */
+  function* heimisch() {
+    const h = rng(hashKey('Heimisch ' + (place.key ?? place.name)));
+    for (const it of plan.items.filter((o) => STATT[o.name] && !o.tiefe)) {
+      yield;
+      const neu = STATT[it.name].map((b) => [b, ...prof.looks.map(([l]) => b + '@' + l)].findLast((n) => opts.has?.(n)) ?? b);
+      const infos = neu.map((n) => stumm(() => infoOf(n)));
+      const luft = (infoOf(it.name).w - infos.reduce((n, i) => n + i.w, 0)) / neu.length;
+      let u = -it.z - infoOf(it.name).w / 2 + luft / 2;
+      plan.items.splice(plan.items.indexOf(it), 1);
+      for (const [i, name] of neu.entries()) {
+        const info = infos[i];
+        const roof = info.roofCol !== undefined && info.roofCol !== THATCH && prof.roofs.length ? weighted(prof.roofs, h()) : undefined;
+        add(name, it.x, 0, -(u + info.w / 2), it.ry, { tint: pick(h, prof.walls.length && !info.material ? prof.walls : info.tints), ...(roof === undefined ? {} : { roof }) });
+        u += info.w + luft;
+      }
+    }
+  }
+  function* nachbarnOrdnen() {
+    const zeilen = { 1: [], [-1]: [] };
+    const xInsel = isl ? isl.kerb(isl.u) - lineD : null;
+    const getrennt = (side, u0, u1) => busy.some((b) => b.side === side && b.u1 > u0 + 0.05 && b.u0 < u1 - 0.05) || gaps.some((g) => g.side === side && g.u + g.breit > u0 + 0.05 && g.u < u1 - 0.05);
+    const vorn = (info) => (info.vor ? Math.max(0, ...info.vor.z) : 0);
+    for (const it of plan.items) {
+      const info = infoOf(it.name);
+      // (der Maibaum gehört zu den Dorfbauten: Zählte er mit, stünden im Mai andere Häuser am Platz als im Juli)
+      if (!HOUSE_KINDS.has(info.kind) || it.name === 'maypole') continue;
+      const side = it.x > STREET.curbL ? 1 : -1;
+      const inZeile = it.x === sx(side, lineD);
+      // (Hochhäuser stehen neben dem Blick auf ein Wahrzeichen, die Szenen der SkylineTV-LIVE-Stadt an ihrem Platz)
+      const fest = !(inZeile || it.x === xInsel) || it.name in HOCHHAUS_MASSE || ONCE.has(it.name) || szenen.some((q) => q.szene.name === it.name);
+      // (die freie Wand eines Eckhauses gehört zu seinem Platz an der Querstraße, nicht zum Haus: Dort steht nach dem Tausch
+      // wieder ein Eckhaus)
+      const ecke = /-eck[rl]$/.exec(it.name)?.[0] ?? '';
+      zeilen[side].push({ it, ecke, name: it.name.slice(0, it.name.length - ecke.length), u: -it.z, w: info.w, d: info.d, vor: vorn(info), tint: it.tint, roof: it.roof, fest, insel: !inZeile });
+    }
+    let lauf = 0;
+    for (const side of [1, -1]) {
+      zeilen[side].sort((a, b) => a.u - b.u);
+      zeilen[side].forEach((h, i) => {
+        const v = zeilen[side][i - 1];
+        // (die Insel des Zielbrunnens steht selbst in busy)
+        if (v && (v.it.x !== h.it.x || !h.insel && getrennt(side, v.u + v.w / 2, h.u - h.w / 2))) lauf++;
+        h.lauf = lauf;
+      });
+      lauf++;
+      for (const h of zeilen[side]) {
+        const nach = [...busy.filter((b) => b.side === side).map((b) => b.u0), ...gaps.filter((g) => g.side === side).map((g) => g.u)].filter((u) => u > h.u);
+        h.bis = h.insel ? isl?.u1 - 0.5 : Math.min(len - 14, ...nach);
+      }
+    }
+    yield;
+    // Was wo stehen darf: niedrige Häuser vor einem Wahrzeichen, Läden in der Mitte, Höfe und Wohnhäuser am Rand
+    const klasse = (side, u0) => {
+      if (side === -1 && oldTown.some(([a, b]) => u0 + 6 > a && u0 < b)) return OLD_TOWN;
+      if (modell && side === -1 && u0 < NIEDRIG_BIS) return rows.niedrig;
+      return Math.abs(u0 - uc) < len * 0.28 ? rows.mid : rows.edge;
+    };
+    const gross = (h) => h.name.includes('-gross');
+    const passt = (h, platz, u0) => {
+      if (platz.insel && h.vor > Math.max(platz.vor, 0.45)) return false;
+      if (stadt) return gross(h) === gross(platz) && h.d < platz.d + 1.5 && (!platz.ecke || (ECKNAMEN.includes(hausBasis(h.name)) && opts.has(h.name + platz.ecke)));
+      if (h.insel && platz.insel) return true;
+      const k = klasse(platz.side, u0);
+      return k === klasse(h.side, h.u - h.w / 2) || k.includes(hausBasis(h.name));
+    };
+    const steht = new Set([...zeilen[1], ...zeilen[-1]].map((h) => h.name));
+    function* ersatz(h, da) {
+      // (Hotel, Kino und Gasthof haben keine Bauweise: Ihr Ersatz trägt die des Orts)
+      const kleid = h.name.slice(hausBasis(h.name).length) || (stadt || prof.looks[0][0] === 'default' ? '' : '@' + prof.looks[0][0]);
+      const list = stadt ? (!gross(h) ? OLD_TOWN : h.ecke ? ECKNAMEN : NAMEN) : h.insel ? rows.mid : klasse(h.side, h.u - h.w / 2);
+      // (im Dorf und am Rand der Kleinstadt liegt zwischen den Häusern Garten: Dort bleibt ein schmaleres in der Mitte)
+      const garten = !h.insel && (size === 'dorf' || (size === 'klein' && list === rows.edge));
+      const out = [];
+      for (const b of new Set(list)) {
+        if (!/^(shop|townHouse|oldTown|cottage|timberHouse)/.test(b)) continue;
+        const name = opts.has?.(b + kleid) ? b + kleid : b;
+        // (Stadthäuser der Großstadt nur, wo sie schon stehen: Eins zu bauen dauert)
+        if (steht.has(name) !== da) continue;
+        if (!da) {
+          if (stadt) continue;
+          yield;
+        }
+        const info = stumm(() => infoOf(name));
+        const mehr = info.w - h.w;
+        // (die Blöcke der Großstadt gehen auf den Meter genau auf: grossstadt-plan.js)
+        if (!stadt || Math.abs(mehr) < 0.02) out.push({ name, w: info.w, d: info.d, vor: vorn(info), mittig: garten && mehr < 0 && mehr > -3.1 });
+      }
+      return out;
+    }
+    // Farben wie in add, in der Großstadt die, in denen Häuser dieser Bauweise hier schon stehen (grossstadt-bild.js)
+    const farben = (name) => {
+      const info = infoOf(name);
+      const kleid = name.slice(hausBasis(name).length);
+      if (stadt && kleid) return [...new Set(plan.items.filter((it) => it.name.includes(kleid)).map((it) => it.tint))];
+      if (info.material) {
+        const k = hashKey('Baustoff ' + name.slice(name.indexOf('@') + 1) + (place.key ?? place.name ?? ''));
+        return [0, 1, 2].map((i) => info.tints[(k + i) % info.tints.length]);
+      }
+      return PAINTED.has(info.kind) && prof.walls.length ? prof.walls : info.tints;
+    };
+    yield* ordneNachbarn({ zeilen, passt, ersatz, farben });
+    // Das Haus, vor dem der Zielbrunnen beim Ankommen steht, trägt eine andere Farbe als er (kulisse.js)
+    if (isl) {
+      const alle = [...zeilen[1], ...zeilen[-1]];
+      for (const { q } of dahinter(alle.map((h) => ({ q: h, x: h.it.x, seite: h.side, u: h.u, w: h.w, d: h.d })), main.f)) {
+        const neben = [zeilen[q.side][q.i - 1], zeilen[q.side][q.i + 1]].filter(Boolean).map((n) => n.tint);
+        q.tint = kulissenfarbe(place.key, q.tint, farben(q.name), neben, hashKey('Kulisse ' + place.key));
+      }
+    }
+    for (const h of [...zeilen[1], ...zeilen[-1]]) {
+      const { it } = h;
+      const name = h.name + h.ecke;
+      if (name === it.name && h.tint === it.tint && h.roof === it.roof && h.u === -it.z) continue;
+      Object.assign(it, { name, tint: h.tint, z: -h.u });
+      const info = stumm(() => infoOf(name));
+      if (h.ecke) yield;
+      if (h.roof !== undefined && info.roofCol !== undefined) it.roof = h.roof;
+      else delete it.roof;
+      it.fp = footprint(it, info);
+    }
+  }
+
   // --- 5. Gehwege: Kacheln, Laternen, Bäume, Parkplätze, Kleinkram, Menschen -------------------------------------
   for (const side of [1, -1]) {
     // 8-m-Platten bis kurz vor das Ortsende, dann 4-m-Platten: der Gehweg endet genau bei len (Ortslängen sind Vielfache
@@ -1853,11 +2021,11 @@ export function* planOrt(place, opts = {}) {
         // Kleinkram am Rand des Gehwegs (nah an der Hauswand stört er niemanden)
         const small = modell ? MODELL_KLEIN : ['bin', 'bench', 'postBox', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter'];
         if (rnd() < 0.7) {
-          const nm = small[k++ % small.length];
+          const [nm, farbe] = postImLand(small[k++ % small.length], opts.post === false ? 'DE' : place.cc);
           const si = infoOf(nm);
           // (in der Großstadt nicht mitten in der Einmündung einer Querstraße)
           const halb = Math.max(si.d, si.w) / 2;
-          if (!onSquare(u + 9) && !inQuerstrasse(u + 9 - halb, u + 9 + halb)) add(nm, sx(side, lineD - Math.max(si.d, si.w) / 2 - 0.15), top, -(u + 9), toRoad(side) + (nm === 'bikeStand' ? Math.PI / 2 : 0));
+          if (!onSquare(u + 9) && !inQuerstrasse(u + 9 - halb, u + 9 + halb)) add(nm, sx(side, lineD - Math.max(si.d, si.w) / 2 - 0.15), top, -(u + 9), toRoad(side) + (nm === 'bikeStand' ? Math.PI / 2 : 0), farbe === undefined ? {} : { tint: farbe });
         }
         yield;
         // Fußgänger auf dem Gehweg
@@ -2037,6 +2205,18 @@ export function* planOrt(place, opts = {}) {
   // die Gebäude rein“): gemessen an der echten Form, auch an Vordach, Markise, Erker und Balkon (kronenFrei unten)
   // (stumm: die Form liest gebaute Fassungen und holt keine Würfe nach, die Zufallsfolge des Spiels bleibt dieselbe)
   if (opts.formOf) plan.items = yield* kronenFrei(plan.items, infoRest, opts.stumm ? (n) => opts.stumm(() => opts.formOf(n), true) : opts.formOf);
+  // --- 9c2. Eine Baumscheibe liegt im Pflaster. Steht der Stamm auf Rasen oder ohne Belag hinter dem Gehweg, wächst er aus dem Gras
+  if (opts.wiese !== false && opts.has) {
+    const boden = plan.items.filter((it) => infoRest(it.name).kind === 'ground').map((it) => ({ gras: it.name.startsWith('lawn'), b: aabb(it.fp) }));
+    for (const it of plan.items) {
+      if (infoRest(it.name).kind !== 'tree' || it.name.endsWith('Wiese') || !opts.has(it.name + 'Wiese')) continue;
+      // (die Platzmitte liegt genau auf der Kante zweier Platten)
+      const da = boden.filter(({ b }) => it.x > b[0] - 0.01 && it.x < b[1] + 0.01 && it.z > b[2] - 0.01 && it.z < b[3] + 0.01);
+      const hinten = it.x > STREET.curbR + STREET.pave || it.x < STREET.curbL - STREET.pave;
+      if (da.length ? da.every((q) => q.gras) : hinten && !it.river) it.name += 'Wiese';
+    }
+    yield;
+  }
   // --- 9d. Die Wegweiser der SkylineTV-LIVE-Stadt: zuletzt, dort wo auf dem Gehweg noch Platz ist und keiner einen Brunnen
   // verdeckt; jeder zeigt schräg über die Straße zum nächsten (fällt einer aus, geht es erst drüben weiter)
   if (modell) {
@@ -2408,7 +2588,7 @@ function vorSchild(haeuser, infoOf, it) {
   }) ?? null;
 }
 // was so verrückt wird: der Kleinkram der Gehwege und Plätze
-const VOR_KLEIN = new Set(['bin', 'bench', 'postBox', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter', 'papphaufen']);
+const VOR_KLEIN = new Set(['bin', 'bench', 'postBox', 'postBoxLand', 'phoneBoxRed', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter', 'papphaufen']);
 
 /**
  * Lageplan eines geplanten Orts für das Navi: reine Daten, gerundet auf 1 cm, für denselben Ort immer gleich. Alles im

@@ -15,11 +15,15 @@
 //    (lib/glsl.mjs) und angesehen. Muster ohne Naht, aus der Ferne ruhig, Wald nach den Daten, Fels nur im Hochgebirge
 //    und nur oben, Gipfel statt gekappter Mauern, der Dunst liegt unten, nachts leuchten Fenster, Wolken stehen dahinter.
 //    Dazu, was sie schnell hält: weite Dreiecke unter dem Kronensaum (ohne Spalt), kein Muster im vollen Dunst.
+// 8. Nur, was es in der Gegend gibt (Durchsicht vom 30.12.2026): In Florida, Holland und Berlin stand eine 160 m hohe
+//    Bergkette, über Teneriffa lag im Juli Schnee, am Nationalpark Berchtesgaden drehten sich Windräder, hinter Bay Lake
+//    stand ein Dorf mit Kirchturm, und die Wälder an kahlen Hängen waren glatte dunkle Ovale.
 import * as THREE from 'three';
 import { bildpunkt, bildVon } from './lib/glsl.mjs';
 const { loadLandscape } = await import('../src/map/landscape.js');
 const { skyline, ringAt } = await import('../src/map/skyline.js');
 const { Sky } = await import('../src/world/sky.js');
+const { kalender } = await import('../src/world/jahreszeit.js');
 
 let fails = 0;
 let checks = 0;
@@ -84,19 +88,19 @@ const detailOff = () => {
   for (let i = 0; i < yd.length; i += 7) {
     const k = sky.detStelle[i];
     const d = sky.detStellen[k];
-    const neu = sky.detailFuss(d.a, d.dorf) + sky.detBase[i] * (d.dorf ? 1 : sky.detailMass(d.a));
+    const neu = sky.detailFuss(d.a, d.dorf) + sky.detBase[i] * sky.detailMass(d.a, d.dorf);
     m = Math.max(m, Math.abs(yd[i] - zwischen(alt.stellen[k].fuss + sky.detBase[i] * alt.stellen[k].mass, neu)));
   }
   sky.rotorSpots.forEach((r, i) => {
     const mass = sky.detailMass(r.a);
-    m = Math.max(m, Math.abs(r.pos.y - zwischen(alt.rotoren[i].y, sky.nearHeight(r.a) + (r.hub - 2) * mass)), 50 * Math.abs(r.k - zwischen(alt.rotoren[i].k, mass)));
+    m = Math.max(m, Math.abs(r.pos.y - zwischen(alt.rotoren[i].y, sky.detailFuss(r.a, false) + (r.hub - 2) * mass)), 50 * Math.abs(r.k - zwischen(alt.rotoren[i].k, mass)));
   });
   return m;
 };
 // Fuß und Größe an der Kette von jetzt (aus den Höhen gerechnet, nicht aus dem, was placeDetails ablegt)
 const festhalten = () => ({
-  stellen: sky.detStellen.map((d) => ({ fuss: sky.detailFuss(d.a, d.dorf), mass: d.dorf ? 1 : sky.detailMass(d.a) })),
-  rotoren: sky.rotorSpots.map((r) => ({ y: sky.nearHeight(r.a) + (r.hub - 2) * sky.detailMass(r.a), k: sky.detailMass(r.a) })),
+  stellen: sky.detStellen.map((d) => ({ fuss: sky.detailFuss(d.a, d.dorf), mass: sky.detailMass(d.a, d.dorf) })),
+  rotoren: sky.rotorSpots.map((r) => ({ y: sky.detailFuss(r.a, false) + (r.hub - 2) * sky.detailMass(r.a), k: sky.detailMass(r.a) })),
 });
 
 const ORTE = {
@@ -466,6 +470,57 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
   const [wolken] = sky.buildClouds().children;
   const kette = huegel.children.find((o) => o.geometry === sky.ridgeGeo);
   ok(wolken.renderOrder > kette.renderOrder && [wolken, kette].every((o) => o.material.stencilWrite && o.material.stencilFunc === THREE.EqualStencilFunc), 'nahe Wolken stehen vor den Hügeln');
+}
+
+/* ---- 8. Nur, was es in der Gegend gibt ---- */
+{
+  const boden = (gegend, tag = '2026-07-12') => ({ farbe: [0.1, 0.2, 0.05], wiese: [0.1, 0.2, 0.05], gruen: 1, gegend, tag: kalender(Date.parse(tag + 'T12:00:00Z')) });
+  const setze = (lat, lon, ...b) => sky.setSkyline(ring(lat, lon), true, boden(...b));
+  const winkel = Array.from({ length: 360 }, (_, i) => i * RAD);
+  // Höhe über dem Horizont in Grad, Schnee: das meiste rundum
+  const hoch = () => Math.max(...sky.hillLayers.map((L, li) => Math.max(...winkel.map((a) => Math.atan(sky.layerH(li, a) / L.R) / RAD))));
+  const schnee = () => {
+    const { array } = sky.ridgeGeo.attributes.aLand;
+    let m = 0;
+    for (let i = 2; i < array.length; i += 4) m = Math.max(m, array[i]);
+    return m;
+  };
+  const raeder = () => sky.rotorSpots.filter((r) => r.k > 0 && r.pos.y > 0).length;
+  const doerfer = () => sky.detStellen.filter((d) => d.dorf && d.mass > 0 && d.fuss >= 0).length;
+
+  for (const [name, lat, lon, gegend] of [['Bay Lake', 28.4, -81.57, 'florida'], ['Miami', 25.77, -80.19, 'florida'], ['Amsterdam', 52.37, 4.9, 'polder'], ['Berlin', 52.52, 13.4, 'brandenburg']]) {
+    setze(lat, lon, gegend);
+    ok(hoch() < 2, `${name}: Berge bis ${hoch().toFixed(1)}° über dem Horizont, wo das Land flach ist`);
+    ok(gegend !== 'florida' || doerfer() === 0, `${name}: Am Horizont steht ein Dorf mit deutschem Kirchturm`);
+    ok(gegend === 'florida' || (doerfer() > 20 && raeder() === 10), `${name}: Dörfer oder Windräder fehlen`);
+  }
+  for (const tag of ['2026-07-12', '2026-01-15']) {
+    setze(28.1, -16.68, 'kanaren', tag);
+    ok(schnee() === 0 && hoch() > 6, `Teneriffa am ${tag}: Schnee ${schnee().toFixed(2)} auf Bergen, die ${hoch().toFixed(1)}° hoch stehen`);
+  }
+  const alpen = ['2026-07-12', '2026-01-15'].map((tag) => (setze(47.27, 11.39, 'alpen', tag), schnee()));
+  ok(alpen[0] > 0.2 && alpen[1] > alpen[0], `Innsbruck: Schnee auf den Gipfeln im Juli ${alpen[0].toFixed(2)}, im Januar ${alpen[1].toFixed(2)}`);
+  const wind = [[47.63, 13.0, 'alpen'], [47.51, 10.37, 'alpen'], [48.6, 11.8, 'hallertau'], [52.1, 11.2, 'boerde']].map((o) => (setze(...o), raeder()));
+  ok(wind.join() === '0,0,3,10', `Windräder in Berchtesgaden, Bad Hindelang, der Hallertau und der Börde: ${wind.join(', ')} statt 0, 0, 3, 10`);
+
+  // Waldränder: ausgefranst, nicht glatt und rund. Gezählt an der Karte: Wechsel von Wald zu Wiese längs des Hangs
+  const { data, width, height } = sky.hillBlendMat.uniforms.uKarte.value.image;
+  let wechsel = 0;
+  for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) if (data[(j * width + i) * 4] > 148 !== data[(j * width + ((i + 1) % width)) * 4] > 148) wechsel++;
+  ok(wechsel / height > 45, `Wald an kahlen Hängen: nur ${(wechsel / height).toFixed(0)} Ränder rundum, das sind glatte Ovale`);
+  // und dort kein sattes Dunkelgrün: Auf Teneriffas Erde ist die Fläche des Walds nicht so grün wie in Hessen
+  const rechne = bildpunkt(sky.hillBlendMat.fragmentShader, { uKarte: () => [0.9, 0.5, 0.5, 0.5], uDecke: 0, uWald: [0, 0] });
+  const gruen = (farbe) => {
+    const c = rechne.hang(farbe, [500, 1.5, 1, 60], [0.6, 0, 0, 0.5], [0, 0.5], 12);
+    return c[1] / c[0];
+  };
+  ok(gruen([0.3, 0.22, 0.15]) < 0.55 * gruen([0.15, 0.46, 0.1]), `Wald an kahlen Hängen: Grün zu Rot ${gruen([0.3, 0.22, 0.15]).toFixed(1)}, auf Wiesen ${gruen([0.15, 0.46, 0.1]).toFixed(1)}`);
+  // Auch der nackte Fels ist dort erdig, nicht blaugrau: Hell und kühl sah er ohne Schnee noch verschneit aus
+  const stein = (farbe) => {
+    const c = rechne.hang(farbe, [500, 1.5, 0, 60], [0, 1, 0, 0.9], [0, 0.5], 12);
+    return c[2] / c[0];
+  };
+  ok(stein([0.3, 0.22, 0.15]) < 0.8 && stein([0.15, 0.46, 0.1]) > 1.1, `Fels: Blau zu Rot auf kahler Erde ${stein([0.3, 0.22, 0.15]).toFixed(2)}, in den Alpen ${stein([0.15, 0.46, 0.1]).toFixed(2)}`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
