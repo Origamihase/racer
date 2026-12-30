@@ -170,7 +170,7 @@ export const DRESS = {
       // Stadthaus hinter einem Vorgarten: verputzt oder aus Stein in den Farben des Orts, ein bis zwei Geschosse, Flachdach mit
       // Gesims, manches mit Erker. (Bis zum 30.12.2026 standen hier Brownstones aus New York mit hoher Treppe, auch in
       // Kalifornien, Florida und Texas. New York selbst baut seine Straßen in stadthaus.js)
-      return { tints: R_TINTS.usSiding, p: { ...PLAIN, floors: h % 3 ? 2 : 1, gh: 3.1, roof: 'flat', parapet: 0.6, cornice: R_FRAME, roofCol: PAL.concrete, base: 0.4, bay: h % 2 ? true : undefined, bayRoof: R_SLATE, frame: R_FRAME, cross: 1, winW: 1.15, winH: 1.5, door: pickN(h >> 2, PAL.door), flowers: undefined, chimney: false, setback: 2.4, yard: 'garden' } };
+      return { tints: R_TINTS.usSiding, p: { ...PLAIN, floors: h % 3 ? 2 : 1, gh: 3.1, roof: 'flat', parapet: 0.6, cornice: R_FRAME, roofCol: PAL.concrete, base: 0.4, bay: h % 2 ? true : undefined, bayRoof: R_SLATE, frame: R_FRAME, cross: 1, winW: 1.15, winH: 1.5, door: pickN(h >> 2, PAL.door), flowers: undefined, chimney: false, setback: 2.4, yard: 'garden', busch: 0.54 } };
     }
     // Main Street: Backstein, Flachdach hinter hoher Blendfassade mit Gesims
     return { tints: R_TINTS.usMain, p: { ...PLAIN, style: 'brick', band: R_CREAM, roof: 'flat', parapet: 1.2, cornice: R_FRAME, roofCol: PAL.concrete, frame: R_FRAME, cross: 1, flowers: undefined, chimney: false } };
@@ -312,7 +312,7 @@ export const DRESS = {
  * Vorgarten oder Vorplatz vor einem zurückgesetzten Haus (Tiefe sb): Rasen mit Weg und Zaun, oder Pflaster mit Gitter.
  * luecke: So weit links und rechts der Tür (doorX) bleibt das Gitter offen, bis an die Wangen der Treppe.
  */
-function yard(b, w, sb, kind, doorX, luecke) {
+function yard(b, w, sb, kind, doorX, luecke, busch = 0.7) {
   const { F, G } = b;
   const near = b.lod === 0;
   const lawn = kind === 'area' || kind === 'plain' ? PAL.sidewalk : PAL.grass[0];
@@ -342,7 +342,7 @@ function yard(b, w, sb, kind, doorX, luecke) {
       if (x1 - x0 < 0.4) continue;
       b.organisch(() => F.rbox((x0 + x1) / 2, 0.12, -0.45, x1 - x0, 0.75, 0.6, 0.2, PAL.crown[2], { g: [0.8, 1.05] }), true);
     }
-    if (near) F.ball(w / 2 - 1.2, 0.7, -sb + 1.0, 0.7, PAL.crown[1], { ws: 7, hs: 5 });
+    if (near) F.ball(w / 2 - 1.2, busch, -sb + 1.0, busch, PAL.crown[1], { ws: 7, hs: 5 });
   } else {
     // Vorplatz mit schwarzem Gitter (eine Lücke an der Treppe; kein Stab vor ihren Wangen, dort läge er in deren Ebene)
     for (const sgn of [-1, 1]) {
@@ -394,7 +394,7 @@ export function regionalHouse(b, p) {
     const cols = p.cols ?? Math.max(2, Math.round(p.w / 2.4));
     const dc = p.doorCol ?? (cols > 2 ? 1 : 0);
     // (die Wangen aus stoop() in haus-bau.js reichen 49 cm über die Tür hinaus)
-    yard(b, p.w, sb, p.yard ?? 'garden', -p.w / 2 + (p.w / cols) * (dc + 0.5), p.stoop ? (p.doorW ?? 1.05) / 2 + 0.49 : 0.85);
+    yard(b, p.w, sb, p.yard ?? 'garden', -p.w / 2 + (p.w / cols) * (dc + 0.5), p.stoop ? (p.doorW ?? 1.05) / 2 + 0.49 : 0.85, p.busch);
   }
   return { ...info, d: info.d + sb };
 }
