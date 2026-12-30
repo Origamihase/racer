@@ -23,7 +23,7 @@ export const MEME_CHAT = [
   'Im Zug nach Nizza hatte ein Hase einen eigenen Sitzplatz. Ist hier noch einer frei? 🐇',
   'Kopfhörer festhalten! In San Francisco ist Adam einer in den Gulli gefallen 🎧',
   'In London gibt es Chips mit Krabbencocktail-Geschmack. Mini Adam, probierst du? 🦀',
-  '[ort spaet] Eine Handbewegung, und die Laterne geht aus. Das ist eine Superkraft! 🏮',
+  '[ort spaet dunkel] Eine Handbewegung, und die Laterne geht aus. Das ist eine Superkraft! 🏮',
   'Walte hat bestimmt wieder das bessere Hotelzimmer, und billiger war es auch. Sparfuchs 🦊',
   'Wisst ihr noch? Adam filmte einen Fernseher, auf dem er selbst lief. Elsa-Inception 🐟📺',
   'Adams Biografie soll »13 SIM-Karten waren nicht genug« heißen. Ich kauf sie sofort 📖',
@@ -354,7 +354,7 @@ export const WALTE = {
 export const ABBRUCH = {
   name: 'Streamabbruch',
   start: 'Sammelaktion gestartet: »{name}« – Ziel: {ziel}. Wird sie voll, ist für heute Schluss 👋',
-  chat: ['Nein, nicht abbrechen! 😭', '[spaet] Doch, ab ins Bett 😴', '[spaet kalt] Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂', 'Das wird teuer, das schafft ihr nie 😂'],
+  chat: ['Nein, nicht abbrechen! 😭', '[spaet] Doch, ab ins Bett 😴', '[spaet dunkel kalt] Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂', 'Das wird teuer, das schafft ihr nie 😂'],
   voll: 'Die Sammelaktion ist voll: Technik kaputt, dunkel, kalt, reicht für heute. Gute Nacht! 🌙',
   // solange die Reiseuhr noch keine Nacht zeigt
   vollTag: 'Die Sammelaktion ist voll: Technik kaputt, reicht für heute. Bis zum nächsten Mal! 👋',

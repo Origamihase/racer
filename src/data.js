@@ -1663,7 +1663,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Mini Adam, wie viele SIM-Karten hast du dabei? Auf der Landstraße brauchst du alle fünfzehn.', when: 'land' },
   // (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“ – spaet gilt von
   // 20 Uhr bis zum Ende der Nacht um 5 Uhr; das Bild bleibt hell, es gibt keine Nacht in der Welt)
-  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Gehen wieder alle Laternen aus, wenn Mini Adam kommt?', when: 'land spaet' },
+  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Gehen wieder alle Laternen aus, wenn Mini Adam kommt?', when: 'land spaet dunkel' },
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
   { voice: 'weronika', text: 'Es ist spät. Ein Rekordstream ging damals vierzehn Stunden sechsunddreißig. Da geht noch was.', when: 'spaet rekord' },
@@ -1881,7 +1881,7 @@ export const DURCHSAGEN = [
   // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 3:14:20, aus dem Chat: „wir befinden uns in einer Spielstraße“
   { voice: 'weronika', text: 'Augen auf, Mini Adam. Vielleicht befinden wir uns in einer Spielstraße.', when: 'ort faehrt' },
   // belegt: 9Wi3KmwuPUA (Vilnius 14.02.2019) 10:00 „Aber hier ist ja Licht, also kann es sich nur um einen seriösen Ort“
-  { voice: 'karla', text: 'Hier ist ja Licht. Also kann es sich nur um einen seriösen Ort handeln.', when: 'ort spaet' },
+  { voice: 'karla', text: 'Hier ist ja Licht. Also kann es sich nur um einen seriösen Ort handeln.', when: 'ort spaet dunkel' },
   // belegt: ioMFRR0NN_8 (Festival 28.05.2026) 30:35 „Grüße gehen raus an die Nachbarn.“
   { voice: 'william', text: 'Es ist spät, und ich höre den Stream auf voller Lautstärke! Grüße gehen raus an die Nachbarn!', when: 'spaet' },
   // belegt: tsrvTDiWvLI (Oktoberfest 21.09.2017) 1:15:35 „streamen in Full HD, streamen in Full HD, streamen in Full HD“

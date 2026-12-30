@@ -1,4 +1,4 @@
-import { istHell, istSpaet, istPrimetime, wirdDunkel } from '../tageszeit.js';
+import { istHell, istNacht, istSpaet, istPrimetime, wirdDunkel } from '../tageszeit.js';
 // Teil der Regie einer Fahrt (Game, game.js): Ereignisse unterwegs: Blitzer, Polizei Gifhorn, Durchsagen, Rahmen, Elsa,
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
@@ -316,6 +316,9 @@ export const FACTS = {
   // 'land'.)
   land: (g) => g.roadKind() === 'land',
   spaet: (g) => istSpaet(g.clock),
+  // dunkel: Draußen ist es Nacht. (Code-Audit 11 R80-A6, 30.12.2026: Seit die Sonne nach dem Datum untergeht, wird es im Juli erst
+  // nach zehn dunkel. „Alles dunkel draußen“ schrieb der Chat trotzdem ab acht)
+  dunkel: (g) => istNacht(g.clock),
   // hell: Draußen ist es Tag. Einen Regenbogen gibt es nur in der Sonne, und eine schöne Aussicht sieht man nachts nicht.
   // (Code-Audit 11 R71-A8, 23.12.2026: „Hoffentlich kommt ein Regenbogen“ schrieb der Chat um halb drei Uhr nachts)
   hell: (g) => istHell(g.clock),
