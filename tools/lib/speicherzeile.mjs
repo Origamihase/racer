@@ -125,7 +125,9 @@ export async function speicherVollTouch(browser, seite, { NAV = { waitUntil: 'co
     if (fahrt.ecke) befunde.push('In der Fahrt steht die Zeile am Rand – über den Pedalen');
     if (fahrt.toast !== 1) befunde.push(`In der Fahrt ${fahrt.toast} Hinweise oben statt einem`);
     if (fahrt.spaeter) befunde.push('Der nächste gescheiterte Zwischenstand bringt im selben Stream noch einen Hinweis');
-    if (bild) await page.screenshot({ path: bild + '-fahrt.png' });
+    // Das erste gezeichnete Bild auch ohne Bilddatei abholen. Sonst wartet noch der erste
+    // Fingertipp in der Pause auf die Grafik der Fahrt, bei der Software-Grafik über 30 s.
+    await page.screenshot({ path: bild ? bild + '-fahrt.png' : undefined, timeout: 120_000 });
     await page.evaluate(() => (__MA.frozen = false));
     const messen = async (was) => {
       for (const [w, h] of formate) {
