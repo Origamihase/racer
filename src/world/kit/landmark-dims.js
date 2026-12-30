@@ -557,6 +557,7 @@ export const LANDMARK_DIMS = {
   "platz-Zinnwald-Georgenfeld": {"w":32.44,"d":11,"h":19.7},
   "platz-Zürich": {"w":35.6,"d":13.4,"h":40.3},
   "platz-Èze": {"w":36,"d":12,"h":23},
-  "platz-Überlingen": {"w":30,"d":11,"h":30},
+  "hinten-Überlingen": {"w":30,"d":11,"h":30},
+  "platz-Überlingen": {"w":45.8,"d":18.6,"h":21.2},
   "platz-SkylineTV-LIVE-Stadt": {"w":28,"d":12,"h":24},
 };

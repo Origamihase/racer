@@ -66,6 +66,7 @@ import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { lindenplatzOffenburg } from './ortsbild-offenburg.js';
 import { universitaetRostock } from './ortsbild-rostock.js';
 import { neuerMarktHerford } from './ortsbild-herford.js';
+import { landungsplatzUeberlingen } from './ortsbild-ueberlingen.js';
 import { rathausVilnius } from './ortsbild-vilnius.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
 import { marktHilpoltstein } from './ortsbild-hilpoltstein.js';
@@ -553,6 +554,7 @@ export function ortsbilder() {
   platz('Zinnwald-Georgenfeld', 'Bergwerk im Osterzgebirge', tanne(14), rad('foerderturm', 3.8, holz), giebel(10, 7, weiss, grau));
   platz('Zürich', 'Fraumünster mit der grünen Turmnadel', fraumuensterZuerich);
   platz('Èze', 'Felsendorf über dem Mittelmeer', felsen('nadeln', 12, 17, sand), uhr(7, 23, gelb, ton), land(10, 10, stein), palme(14));
-  platz('Überlingen', 'Münster und Fachwerk am Bodensee', fach(10, 11, weiss, ton), spitz(8, 30, stein, rot), segel(17, weiss));
+  dahinter('Überlingen', 'Münster und Fachwerk am Bodensee', fach(10, 11, weiss, ton), spitz(8, 30, stein, rot), segel(17, weiss));
+  platz('Überlingen', 'Greth und Fauler Pelz am Landungsplatz', landungsplatzUeberlingen);
   platz('SkylineTV-LIVE-Stadt', 'Skyline aus Umzugskartons', pappe);
 }

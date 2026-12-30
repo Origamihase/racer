@@ -421,6 +421,10 @@ export const BAUWERK_CHAT = {
   Wüstenrot: [
     'Eine Burg! In Hameln kaufte Adam 2025 ein Schwert und hieß dann „Adam Lord von Wolke“ 🏰⚔️', // t0DozIeITSU 15:36 bis 16:46
   ],
+  Überlingen: [
+    'Adam 2017 in Konstanz zu Gästen aus Überlingen: „Gibt es noch einen Lingen?“ „Nein.“ 😂🌊', // Kj4ybwL1-0Y 2:30:58
+    'Rechts, Haus Fauler Pelz! Adam 2018 über seine Datenbank: „weil ich zu faul bin“ 😴💻', // f1jqNVUH5Co 3:06:32, Potsdam 22.03.2018
+  ],
   Zgorzelec: [
     'Kulturhaus! Adam über verschiedene Kulturen: „Du kommst aus Bayern, ich stream in Full HD“ 😂', // 9gUbPeF9DaI 3:16:35
     '„Kultur im Stream aus Genf: Fehlanzeige“, hieß es 2019. Zgorzelec hat ein ganzes Haus voll 🏛️', // lWgjPuVdPhs 3:58
