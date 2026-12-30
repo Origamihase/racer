@@ -218,9 +218,66 @@ const real = {};
   tr.begin = P.s - 80;
   ok(tr.police(P.s, 'X') === null, 'Polizei kommt, obwohl hinter dem Wagen nur 80 m Autobahn sind');
   for (const [back, want] of [[150, -110], [400, -170]]) {
+    tr.reset(); // freie Strecke, auch kein Streifenwagen vom vorherigen Versuch
     tr.begin = P.s - back;
     const cop = tr.police(P.s, 'X');
     ok(cop && cop.s - P.s === want, `Polizei mit ${back} m Autobahn dahinter bei ${cop && (cop.s - P.s).toFixed(0)} m statt ${want} m`);
+  }
+}
+
+// --- Platz für die Polizei (#541) -----------------------------------------------------------------------------------
+// In der Rückschau sprang ein Wagen unmittelbar bei ihrem Erscheinen mehrere Meter zurück.
+// Beide Einsatzspuren, auch wenn ein Nachbar bisher nur blinkt, und die Grenzen der Platzsuche.
+{
+  const { buehne, LANE, autobahnEnde } = await import('./lib/verkehrslabor.mjs');
+  for (const leftOpen of [false, true]) {
+    const lane = leftOpen ? 1 : 0;
+    const P = { s: 3000, x: LANE(3), v: 30, speed: 30, len: 4.7, w: 1.9 };
+    const B = buehne({ spieler: P, env: { difficulty: 0, leftOpen, rain: 0 } });
+    const { tr } = B;
+    const ruf = () => tr.police(P.s, 'X', P.speed);
+    for (const wechsel of [false, true]) {
+      tr.reset();
+      B.spiele(dt);
+      const c = B.auto(P.s - 170, wechsel ? lane + 1 : lane, 130, { bleibt: true });
+      if (wechsel) B.wechsle(c, lane);
+      const pol = ruf();
+      ok(pol && pol.lane === lane && pol.s <= P.s - 60 && pol.s - c.s >= 40 + c.len, `Polizei auf Spur ${lane} ohne Abstand zum ${wechsel ? 'blinkenden' : 'anderen'} Wagen`);
+      const s = c.s;
+      const start = pol?.s;
+      B.spiele(dt);
+      ok(c.s >= s && pol?.s >= start, `Auf Spur ${lane} springt ein Wagen im ersten Bild zurück`);
+    }
+    // Zwischen den Abständen bei −160 und −70 m liegt eine schmale Lücke zwischen
+    // zwei Zehnermarken. Auf beiden Seiten muss der volle Abstand bleiben.
+    tr.reset();
+    B.spiele(dt);
+    const vorn = B.auto(P.s - 70, lane, 130);
+    const hinten = B.auto(P.s - 160, lane, 130);
+    const dazwischen = ruf();
+    ok(dazwischen && dazwischen.s - hinten.s >= 40 + hinten.len && vorn.s - dazwischen.s >= 40 + vorn.len, `Lücke zwischen zwei Wagen auf Spur ${lane} verpasst`);
+    tr.reset();
+    B.spiele(dt);
+    B.auto(P.s - 105, lane, 130);
+    B.auto(P.s - 176, lane, 130);
+    // Am ersten freien Platz beginnt schon die Sperre, der ursprüngliche Startpunkt wäre noch offen.
+    tr.work = { s0: P.s + 720 };
+    ok(!tr.workClosed(lane, P.s - 170, 600) && !ruf(), `Suche auf Spur ${lane} bis in die Baustelle`);
+    tr.work = null;
+    tr.end = autobahnEnde(P.s + 100);
+    ok(!ruf(), `Polizei auf Spur ${lane} in der Sperrfläche`);
+    tr.end = autobahnEnde(P.s + 1180);
+    ok(!ruf(), `Suche auf Spur ${lane} bis in den Anlauf zur Ausfahrt`);
+    tr.end = null;
+    B.auto(P.s - 60, lane, 130);
+    ok(!ruf() && tr.cars.length === 3, `Polizei drängt sich auf die volle Spur ${lane}`);
+    // Die Auffahrt schneidet die ersten 25 m ab. Es bleibt nur der letzte Meter bei 60 m Anlauf.
+    tr.reset();
+    B.spiele(dt);
+    tr.begin = P.s - 185;
+    const mitte = B.auto(P.s - 105, lane, 130);
+    const pol = ruf();
+    ok(pol && pol.s - mitte.s >= 40 + mitte.len && pol.s <= P.s - 60, `Letzte Lücke auf Spur ${lane} nicht genutzt`);
   }
 }
 
@@ -320,7 +377,8 @@ const bauWege = {};
     }
   }
   ok(!gesperrt.length, `${gesperrt.length} Fahrzeuge auf einer Spur eingesetzt, die die Baustelle sperrt: ${[...new Set(gesperrt)].slice(0, 6).join(' · ')}`);
-  // ohne Baustelle setzt jeder Weg Fahrzeuge ein (der Drängler nur hinter dem Wagen auf der linken Spur – und nur, wo
+  // Ohne Baustelle setzt jeder Weg Fahrzeuge ein. Auch für die Polizei muss die Spur frei sein.
+  // (Der Drängler kommt nur hinter dem Wagen auf der linken Spur und nur, wo
   // hinter ihm Platz ist: Seine Gegenprobe beginnt deshalb auf leerer Autobahn. Seit dem 17.12.2026 kommt der
   // Nachschub für Schnellere von hinten und setzte im ersten Bild in 60 von 400 Anläufen einen Wagen gerade dorthin,
   // wo der Drängler beginnen müsste; das Spiel versucht es dann 300 m später wieder, MUSTER.draengler.retry)
@@ -329,7 +387,7 @@ const bauWege = {};
     const vor = gesetzt[name] || 0;
     for (const kmh of TEMPO[name] || [80]) {
       const davor = gesetzt[name] || 0;
-      lauf(name, 0, name === 'draengler' ? 0 : 3, false, false, kmh, name === 'draengler');
+      lauf(name, 0, name === 'draengler' ? 0 : 3, false, false, kmh, name === 'draengler' || name === 'police');
       ok((gesetzt[name] || 0) > davor, `Gegenprobe: ${name} setzt bei ${kmh} km/h auch ohne Baustelle kein Fahrzeug ein – die Prüfung oben sagt über diesen Weg nichts`);
     }
     ohne[name] = (gesetzt[name] || 0) - vor;

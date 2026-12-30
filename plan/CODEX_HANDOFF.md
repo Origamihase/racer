@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Platz für die Polizei · Lauf 65
+
+[Nachstellung und Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8224588427)
+
+- Bei 4.800 möglichen Einsätzen auf `e2210afb` wäre die Polizei 54-mal im anderen Wagen gelandet. `police` prüft auch belegte Wechselziele. Ist die Spur 170 m hinter Mini Adam besetzt, sucht sie bis 60 m Anlauf die erste Lücke mit vollem Abstand. Anfang, Baustelle und der Anlauf zur erzwungenen Ausfahrt begrenzen die Suche.
+- In der Gegenprobe blieben 4.183 Startpunkte gleich, 544-mal gab es eine Ausweichstelle und 73-mal keinen Platz. Keine Überschneidungen mehr. Ein Raster von zehn Metern übersprang 20 passende Lücken. `verkehr` prüft deshalb auch die schmale Lücke zwischen zwei Wagen bei −160 und −70 m. In `bezahlt` kommt die Ehrenrunde nach 90 Sekunden voller Spur genau einmal.
+- [Getrennter Befund](https://github.com/Origamihase/racer/issues/541#issuecomment-8224628483) · Hinter einem langsamen Vordermann kann ein bereits eingesetzter Streifenwagen außer Hörweite zurückfallen. Nur für die bezahlte Runde sucht die Polizei einen Platz vor solchen Wagen oder wartet. `finishSammel` reicht die Kennung über `callPolice` durch. In 192 gestellten Lagen war sie 120-mal zu hören, danach 192-mal. `bezahlt` prüft Keim 1 mit 130 km/h und einem Kompaktwagen 125 m dahinter mit 70 km/h, dazu den gewöhnlichen Ruf, der an seinem Platz bleibt.
+
 ## Fenster am Ende der Häuserzeile · Lauf 65
 
 [Auftrag und Zeichenaufrufe in Köln](https://github.com/Origamihase/racer/issues/532#issuecomment-8224548327)

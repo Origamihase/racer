@@ -97,6 +97,68 @@ const hinweis = (S, re, ab) => S.log.toast.filter((x) => x.t >= ab && re.test(x.
   ok(!g.offAutobahn && hier.size === 4, `Auf der Autobahn sammelt der Chat für: ${[...hier]}`);
 }
 
+// Volle Überholspur, obwohl die Autobahn selbst frei ist. Hier entscheidet der echte Verkehr über
+// den Platz. Eineinhalb Minuten lang ist jede Lücke zu klein. Erst dann fahren die drei Wagen ab.
+{
+  const { buehne, LANE } = await import('./lib/verkehrslabor.mjs');
+  const P = { s: 6500, x: LANE(3), v: 30, speed: 30, len: 4.7, w: 1.9 };
+  const B = buehne({ spieler: P });
+  B.spiele(1 / 60);
+  for (const d of [176, 115, 60]) B.auto(P.s - d, 1, 128);
+  const { S, g, step } = stream(3);
+  step(1);
+  for (let i = 0; i < 1200 && (g.offAutobahn || g.bau.active); i++) step(0.5);
+  const start = g.t;
+  let versuche = 0;
+  let runden = 0;
+  let bezahlt = true;
+  g.traffic.police = (s, text, v, options) => {
+    if (text !== 'DANKE, CHAT!') return null;
+    versuche++;
+    bezahlt &&= options?.ehrenrunde === true;
+    const wagen = B.tr.police(P.s, text, P.speed, options);
+    if (wagen) runden++;
+    return wagen;
+  };
+  g.finishSammel(sammlung('polizei'), 33.5);
+  step(90);
+  ok(versuche > 1 && !runden, `Volle Spur, nach 90 s ${versuche} Versuche und ${runden} Einsätze`);
+  ok(hinweis(S, /Ehrenrunde.*auf der nächsten freien Autobahn/, start).length === 1, 'Bei voller Spur fehlt der einmalige Hinweis auf die Ehrenrunde');
+  const bisher = versuche;
+  B.tr.reset();
+  B.spiele(1 / 60);
+  for (let i = 0; i < 1200 && !runden; i++) step(0.5);
+  step(30);
+  ok(bezahlt, 'Die bezahlte Runde wird wie ein gewöhnlicher Ruf behandelt');
+  ok(runden === 1 && versuche === bisher + 1, `Nach der Freigabe ${versuche - bisher} neue Versuche und ${runden} Einsätze, jeweils einmal erwartet`);
+  ok(hinweis(S, /^🚓 Jetzt kommt sie/u, start + 90).length === 1, 'Nach 90 s Wartezeit fehlt die einmalige Ankündigung der Ehrenrunde');
+}
+
+// Keim 1, Tempo 130, 125 m hinter Mini Adam fährt ein Kompaktwagen mit 70. Am üblichen Startplatz
+// ist gerade Platz, aber vor dem ersten hörbaren Ton wäre die bezahlte Runde schon verschwunden.
+{
+  const { buehne, LANE } = await import('./lib/verkehrslabor.mjs');
+  const { sirenAt } = await import('../src/game/game.js');
+  for (const ehrenrunde of [false, true]) {
+    const P = { s: 6500, x: LANE(3), v: 130 / 3.6, speed: 130 / 3.6, len: 4.7, w: 1.9 };
+    const B = buehne({ spieler: P, keim: 1 });
+    B.spiele(1 / 60);
+    const langsam = B.auto(P.s - 125, 1, 70);
+    const pol = B.tr.police(P.s, 'X', P.speed, { ehrenrunde });
+    if (!ehrenrunde) {
+      ok(pol && pol.s === P.s - 170, 'Ein gewöhnlicher Ruf sucht vor dem langsameren Wagen');
+      continue;
+    }
+    ok(pol && pol.s - langsam.s >= 40 + langsam.len && pol.s <= P.s - 60, 'Die Ehrenrunde startet hinter dem langsameren Wagen oder ohne Anlauf');
+    let gehoert = false;
+    B.spiele(20, () => {
+      if (!pol || !B.tr.cars.includes(pol)) return false;
+      if (sirenAt(pol.s - P.s) > 0) gehoert = true;
+    });
+    ok(gehoert, 'Die bezahlte Ehrenrunde kommt nicht in Hörweite');
+  }
+}
+
 // --- 2. Eine Sammelaktion wartet, bis die Szene oder das Funkloch vorbei ist ---------------------------------------------
 {
   const lagen = {
