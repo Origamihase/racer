@@ -115,6 +115,7 @@ import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { marienkircheGelnhausen } from './ortsbild-gelnhausen.js';
 import { basilikaWeingarten } from './ortsbild-weingarten.js';
+import { schlossBruchsal } from './ortsbild-bruchsal.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-schauseiten.js';
@@ -227,7 +228,7 @@ export function ortsbilder() {
   platz('Branham', 'Gerichtsgebäude von Brenham', gerichtBrenham);
   platz('Braunschweig', 'Burg Dankwarderode mit dem Löwen', dankwarderode);
   platz('Bremerhaven', 'Segelhochhaus am Deich', segelhochhaus);
-  platz('Bruchsal', 'Rosa Schlossfassade mit Mittelgiebel', lauben(9, 12, lachs, schiefer), palais(19, 16, rosa), lauben(9, 12, lachs, schiefer));
+  platz('Bruchsal', 'Barockschloss mit Ehrenhof', schlossBruchsal);
   platz('Bröllin', 'Gutshaus Bröllin', gutBroellin);
   platz('Burghaun', 'Kirchen von Burghaun', kirchenBurghaun);
   platz('Burnhaupt-le-Haut', 'Elsässer Giebel und Rathaus', fach(9, 9, mint, ton), palais(16, 11, lachs, ton));

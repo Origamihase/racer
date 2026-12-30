@@ -200,7 +200,7 @@ export const LANDMARK_DIMS = {
   "platz-Branham": {"w":42,"d":14,"h":14},
   "platz-Braunschweig": {"w":44,"d":14,"h":27},
   "platz-Bremerhaven": {"w":46,"d":16,"h":47},
-  "platz-Bruchsal": {"w":37,"d":11,"h":20.9},
+  "platz-Bruchsal": {"w":46.6,"d":18.6,"h":17.2},
   "platz-Bröllin": {"w":43,"d":17,"h":29},
   "platz-Burghaun": {"w":43,"d":17.6,"h":36},
   "platz-Burnhaupt-le-Haut": {"w":25,"d":11,"h":15.9},

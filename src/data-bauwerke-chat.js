@@ -212,6 +212,10 @@ export const BAUWERK_CHAT = {
     'Vorn Säulen, hinten Gotik! Adam 2018: „Und hier ist die Fassade zu Ende. Wahnsinn“ 😂🏛️', // R3Z_xuWR_9w 3:22:37, Bielefeld; die Front von 1756 vor der gotischen Kirche: plan/ORTE.md
     'Glocken im Turm! Adam 2018 in Potsdam: „Ganz oben ist wahrscheinlich das Glockenwerk“ 🔔👀', // f1jqNVUH5Co 55:44; die Glocken: plan/ORTE.md
   ],
+  Bruchsal: [
+    'Hier ist ein Musikautomaten-Museum! Stavanger 2023: „da war man früher zivilisiert“ 🎶', // XRwjv__9TuI 2:14:45, vor einem alten Musikautomaten
+    'Reihen 2017, im Dorfmarkt: „in der Großstadt wäre es eine Galerie oder ein Palais“. Hier! 😄', // DpMZB71JMDM 6:22, gemeint ist der Dorfmarkt in Reihen bei Sinsheim
+  ],
   Gelnhausen: [
     'So viele Türme! Adam 2017: „Ravensburg ist die Stadt der Türme“. Und was ist das hier? ⛪😄', // EDj1s8gKIN8 44:04, auch Kj4ybwL1-0Y 2:56:38
     'Die Engel da oben haben Aussicht! Hamburg 2018: „da kann man auch bis aufs Dach hochlaufen“ 😇', // QuPqjF-hmGY 5:54, gemeint ist die Petrikirche
