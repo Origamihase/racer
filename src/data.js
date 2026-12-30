@@ -2039,7 +2039,7 @@ export const DURCHSAGEN_REGEN = [
  */
 export const DURCHSAGEN_SCHNEE = [
   { voice: 'kassandra', text: 'Eine wichtige Durchsage: In Münster schneit es. Hier übrigens auch.' },
-  { voice: 'kassandra', text: 'Schnee auf der Scheibe. Der automatische Scheibenwischer befindet sich weiterhin in der Beta-Phase.' },
+  { voice: 'kassandra', text: 'Schnee auf der Scheibe. Der automatische Wischer befindet sich weiterhin in der Beta-Phase.' },
   { voice: 'weronika', text: 'Mini Adam, denk dran, was Adam in Torfhaus gesagt hat: Kein gelber Schnee!' },
   { voice: 'karla', text: 'Hat jemand Salz dabei? In Seattle hat Adam damit einen Parkplatz gestreut.' },
   { voice: 'kevin', text: 'Schneeballschlacht! In Norwegen warf Adam auf die eigene Kamera. Voll daneben!' },

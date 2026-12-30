@@ -76,7 +76,7 @@ const zeilen = (...vorrat) => {
   vorrat.forEach(geh);
   return alle.size;
 };
-const durchsagen = [...D.DURCHSAGEN, ...D.DURCHSAGEN_REGEN, ...Object.values(ORT_DURCHSAGEN).flat()];
+const durchsagen = [...D.DURCHSAGEN, ...D.DURCHSAGEN_REGEN, ...D.DURCHSAGEN_SCHNEE, ...Object.values(ORT_DURCHSAGEN).flat()];
 {
   const echteSpenden = [...ORTSSPENDEN, ...SPENDENGRUESSE, ...SPENDENZWECKE].filter((e) => e.q !== 'spiel').length;
   zahlen('INSIDER.md', 'nennt James im Chat jetzt # echte', echteSpenden);
