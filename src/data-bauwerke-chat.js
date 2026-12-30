@@ -442,6 +442,10 @@ export const BAUWERK_CHAT = {
     'So viele goldene Figuren! Adams vier Rohstoffe: „Holz, Nahrung, Gold und Pampelmuse“ 😂', // Prc_B7Q2AHw 25:43
     'Turmuhr! Adam 2018: „Ich kann gucken, aber ich warte, bis es mir durchgesagt wird“ 🕰️😂', // lO2fVi53ztY 1:34:52
   ],
+  Soest: [
+    'Adam 2017 in Gelbensande zum Navi: „Nächster Halt, Fachwerkhäuser.“ Hier ist eins 🏘️😂', // dlHhuuqDtjI 2:36:25 bis 2:36:33, Gelbensande 10.08.2017
+    'Ein Turm aus grünem Stein! In Magdeburg waren die Figuren 2018 „sehr dunkel sehr schwarz“ ⛪👀', // CcC1Kzms8r4 2:38:55 bis 2:39:00, am Magdeburger Dom; der grüne Sandstein: plan/ORTE.md
+  ],
   Speyer: [
     'Der Dom! Adam 2025: „das Einzige, also eines der vielen Sachen, die sie haben“ ⛪😅', // 5UPO34y5bkY 0:40
     'Warum Speyer? „Nette Leute, schöner Dom und der einzige Weihnachtsmarkt, der noch offen hat“ ⛪', // 5UPO34y5bkY 7:19

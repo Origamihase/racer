@@ -104,6 +104,7 @@ import { kaiserstrasseRastatt } from './ortsbild-rastatt.js';
 import { pracaFunchal } from './ortsbild-funchal.js';
 import { kathedraleGenf } from './ortsbild-genf.js';
 import { marktHalle } from './ortsbild-halle.js';
+import { domSoest } from './ortsbild-soest.js';
 import { domMailand } from './ortsbild-mailand.js';
 import { edertalsperre } from './ortsbild-edertal.js';
 import { grandPlace } from './ortsbild-bruessel.js';
@@ -527,7 +528,7 @@ export function ortsbilder() {
   platz('Sirmione', 'Scaligerburg am Gardasee', bruchstein(turm('wehr', 7, 18, stein)), bruchstein(boegen(2, 14, 9, sand)), bruchstein(turm('wehr', 8, 25, sand)), segel(14, weiss));
   platz('Sisä-Savon seutukunta', 'Rote Holzhöfe von Suonenjoki', tanne(18), haus('holz', 12, 9, rot, schiefer), giebel(11, 7, rot, grau));
   platz('Slubice', 'Wikipedia-Denkmal neben den Markthallen', halle(13, 9, rot), halle(13, 9, gelb), wikipediaDenkmal);
-  platz('Soest', 'Grünsandsteinkirche am Fachwerkmarkt', fach(10, 11, weiss, rot), kirche(14, 14, mint, schiefer), spitz(8, 33, mint, kupfer));
+  platz('Soest', 'St. Patrokli und Fachwerkhaus', domSoest);
   platz('Solingen', 'Müngstener Brücke mit Zug', fachwerkbruecke(false));
   platz('Soltau', 'Heidestadt und Freizeitpark', giebel(11, 10, ziegel, rot), tanne(16), turm('uhr', 7, 18, ziegel, kupfer));
   platz('Sosberg', 'Geierlay über dem Bachtal', tanne(16), steg('seil', 26, 12, holz), tanne(17));
