@@ -204,5 +204,38 @@ ok(safe && !safe.still, 'src/main.js safeScreen: Ein Fehler des Mittelbildschirm
   console.log('3. Fehlerkasten: lässt sich wegklicken, auch wenn der Fehler in jedem Bild wiederkommt; je Meldung ein Eintrag in der Konsole');
 }
 
+// Auch die völlig anonyme Meldung kann von einer echten Ausnahme stammen.
+{
+  const handler = {};
+  const location = { protocol: 'https:' };
+  const konsole = console.error;
+  const meldungen = [];
+  globalThis.window = { location, addEventListener: (art, f) => { handler[art] = f; } };
+  console.error = (...a) => meldungen.push(a);
+  try {
+    await import('../src/ui/errorbox.js?fenster');
+    const anonym = { message: 'Script error.', filename: '', lineno: 0, colno: 0, error: null };
+    for (const protocol of ['https:', 'http:', 'file:', 'data:']) {
+      location.protocol = protocol;
+      for (const zusatz of [{}, { filename: 'game.js' }, { lineno: 1 }, { colno: 1 }, { error: new Error('Defekt') }, { message: 'Script error' }, { message: 'Daten fehlen' }]) {
+        meldungen.length = 0;
+        handler.error({ ...anonym, ...zusatz });
+        ok(meldungen.length === 1, `Skriptfehler bei ${protocol} und ${JSON.stringify(zusatz)}: ${meldungen.length} Meldungen`);
+      }
+    }
+    location.protocol = 'https:';
+    meldungen.length = 0;
+    for (const message of ['ResizeObserver loop completed with undelivered notifications.', 'ResizeObserver loop limit exceeded']) handler.error({ message });
+    ok(!meldungen.length, 'Eine verschobene Größenmeldung erreicht den Fehlerkasten');
+    handler.error({ message: 'ResizeObserver loop limit exceeded', error: new Error('Defekt') });
+    handler.error({ message: 'Fehler vor ResizeObserver loop' });
+    handler.unhandledrejection({ reason: 'Script error.' });
+    ok(meldungen.length === 3 && meldungen[2][0] === '[Ablauf]', 'Echte Ausnahme oder abgelehntes Promise fehlt');
+  } finally {
+    console.error = konsole;
+    delete globalThis.window;
+  }
+}
+
 console.log(`fehlerkasten-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen; ${alle} catch-Blöcke in ${quellen.length} Dateien, ${stille} davon still)`);
 process.exit(fails ? 1 : 0);

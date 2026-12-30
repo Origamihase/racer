@@ -17,6 +17,14 @@
 - Beim Zurücksetzen des Spielstands, beim Beenden und beim Neustart zählt der Beginn des Tastendrucks. Enter löst den Klick schon beim Drücken aus, die Leertaste erst beim Loslassen. Eine fremde Taste zwischendurch gibt keinen Klick frei. Kurzbefehle bleiben dem Browser überlassen.
 - Die Browserprobe öffnet die Rückfrage, hält Strg und die Leertaste, lässt erst Strg und dann die Leertaste los. Auch nach Ablauf der Wartezeit muss der Spielstand erhalten bleiben. `menues-test` prüft zusätzlich den ersten neuen Druck auf Enter nach dem Öffnen per Maus.
 
+## WebKit im Dauertest · `codex/rueckfrage-enter`
+
+[Auftrag zu #540](https://github.com/Origamihase/racer/issues/540#issuecomment-8208742181)
+
+- Meldet der Größenbeobachter die neue Höhe des Chats, kann das Kürzen der neuesten Zeile die Höhe noch einmal ändern. In WebKit genügen eine leere Liste und ein langer Beitrag. Der Beobachter lässt das Kürzen deshalb im nächsten Bild ausführen.
+- Bei einer lokalen Datei meldet WebKit sogar einen echten Skriptfehler ohne seinen Text. Die WebKit-Proben laden das Spiel über den lokalen HTTP-Server. Auch eine anonyme Meldung bleibt im Fehlerkasten sichtbar. Nur die zwei bekannten Texte des Größenbeobachters ohne Fehlerobjekt werden übergangen.
+- Der Zügige in Chromium brauchte in Nacht 26364 bereits für 90 Spielminuten fast die zwei Stunden des Jobs. Für dieses Paar gilt im nächtlichen und im manuell gestarteten Workflow eine Grenze von 60 Spielminuten. Andere Spieler, WebKit und kürzere Vorgaben behalten die gewünschte Dauer.
+
 ## Nachtrag zu Lauf 56 und zur Browser-Probe
 
 [Lauf 56 #650](https://github.com/Origamihase/racer/pull/650) · [Prüfungen](https://github.com/Origamihase/racer/actions/runs/52567752003) · [Veröffentlichung](https://github.com/Origamihase/racer/actions/runs/52584382501)

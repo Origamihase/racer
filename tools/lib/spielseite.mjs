@@ -12,6 +12,7 @@
 // Die Grafik rechnet die CPU (SwiftShader): ein Bild von 640 × 360 dauert rund eine Sekunde. Bilder deshalb klein
 // halten und zählen.
 import { chromium, webkit } from 'playwright';
+import { spielserver } from './spielserver.mjs';
 import { PNG } from 'pngjs';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -127,28 +128,36 @@ export async function oeffne(opt = {}) {
   const index = join(resolve(docs), 'index.html');
   if (!existsSync(join(resolve(docs), 'game.js'))) throw new Error(`${join(docs, 'game.js')} fehlt: zuerst „npm run build“`);
   const browser = opt.browser === 'webkit' ? await webkit.launch() : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  let server;
   try {
-    return await spielseite(browser, index, opt);
+    if (opt.browser === 'webkit') server = await spielserver(dirname(index));
+    return await spielseite(browser, index, opt, server);
   } catch (e) {
     // Vor der Rückgabe kann der Aufrufer noch kein zu() ausführen. Den Startfehler erhalten,
     // auch wenn Chromium inzwischen selbst abgebrochen ist.
+    server?.close();
     await browser.close().catch(() => {});
     throw e;
   }
 }
 
-async function spielseite(browser, index, opt) {
+async function spielseite(browser, index, opt, server) {
   const { keim = 1, breite = 640, hoehe = 360, hud = false, fahrt = true, datum = Date.UTC(2026, 10, 29, 12), punkte = true } = opt;
   const page = await (await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 1, ...(opt.handy ? { hasTouch: true, isMobile: true } : {}) })).newPage();
   const fehler = [];
   let bilder = 0;
   const gesperrt = new Set(); // diese Abrufe hat die Probe selbst verhindert, ihre Meldungen zählen nicht als Fehler
   if (opt.ohneNetz) await page.route(/^https?:/, (weg) => {
+    if (server && new URL(weg.request().url()).origin === server.origin) return weg.continue();
     gesperrt.add(weg.request().url());
     return weg.abort();
   });
   // („ResizeObserver loop …“ meldet WebKit als Fehler, obwohl nichts kaputt ist: safari-probe.mjs)
-  page.on('pageerror', (e) => /ResizeObserver loop/.test(e.message) || fehler.push(`Seitenfehler: ${e.message}`));
+  page.on('pageerror', (e) => {
+    if (/^ResizeObserver loop (completed with undelivered notifications|limit exceeded)\.?$/.test(e.message)) return;
+    const stelle = e.stack?.split('\n').find((l) => /game\.js[^:]*:\d+/.test(l));
+    fehler.push('Seitenfehler: ' + e.message + (stelle ? ' ' + stelle.trim() : ''));
+  });
   // (auch Warnungen der Grafik: WebGL und three.js melden ihre Fehler so – lib/konsole.mjs)
   page.on('console', (m) => {
     if (zeigtFehler(m) && !wegenSperre(m, gesperrt)) fehler.push(`Konsole: ${m.text()}`);
@@ -158,7 +167,8 @@ async function spielseite(browser, index, opt) {
   if (opt.beimLaden) await page.addInitScript(opt.beimLaden);
   // SPIEL_QUERY: weitere Schalter der Seite, etwa für einen Prototyp hinter ?debug
   // (nur bis die Seite steht: Auf „load“ wartete Playwright höchstens 30 s, in der CI zu kurz – Code-Audit 10, P3)
-  await page.goto(pathToFileURL(index).href + '?debug' + (process.env.SPIEL_QUERY || ''), { waitUntil: 'commit', timeout: 90_000 });
+  const url = server ? server.origin + '/index.html' : pathToFileURL(index).href;
+  await page.goto(url + '?debug' + (process.env.SPIEL_QUERY || ''), { waitUntil: 'commit', timeout: 90_000 });
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 250 });
   const ev = (fn, arg) => page.evaluate(fn, arg);
   // Am Titel steht die Welt ganz da (main.js boot): Ein Bau, der noch in Raten entsteht (xxl/raten.js), zöge je nach Rechner
@@ -280,6 +290,7 @@ async function spielseite(browser, index, opt) {
       if (nach === vor || !Number.isFinite(nach)) throw new Error(`Die neu geladene Seite würfelt wie die alte (Keim ${nach} nach ${vor}): Ihr Tab hätte dieselbe Kennung, und der alte Stream ginge verloren`);
     },
     async zu() {
+      server?.close();
       await browser.close();
     },
   };

@@ -116,7 +116,7 @@ if (typeof window !== 'undefined' && window.addEventListener) {
   // („ResizeObserver loop …“ meldet der Browser als Fehler, obwohl nichts kaputt ist: Er hat eine Größenmeldung nur aufs
   // nächste Bild verschoben)
   window.addEventListener('error', (e) => {
-    if (/ResizeObserver loop/.test(String(e.message))) return;
+    if (!e.error && /^ResizeObserver loop (completed with undelivered notifications|limit exceeded)\.?$/.test(e.message)) return;
     reportError(e.error || e.message, 'Skript');
   });
   window.addEventListener('unhandledrejection', (e) => reportError(e.reason, 'Ablauf'));

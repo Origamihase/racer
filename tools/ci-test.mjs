@@ -452,6 +452,24 @@ for (const [was, aendern, erwartet] of GEGEN) {
   }
 }
 
+// Den echten Aufruf mit einem Ersatz für npm prüfen, ohne eine Fahrt oder ein Protokoll anzulegen.
+{
+  const aufruf = alle.find((s) => s.datei === 'dauertest.yml' && s.job === 'spielen' && s.run.includes('npm run spieler'))?.run;
+  ok(!!aufruf, 'Der Aufruf des Dauertests fehlt');
+  if (aufruf) {
+    const befehl = 'mkdir() { :; }\nnpm() { echo "$@"; }\n' + aufruf;
+    for (const SPIELER of ['zuegig', 'kind', 'troedler', 'gemuetlich']) for (const BROWSER of ['chromium', 'webkit']) {
+      const knapp = SPIELER === 'zuegig' && BROWSER === 'chromium';
+      for (const MINUTEN of ['120', '60', '45', '2.5', 'ungueltig', '100000']) {
+        const env = { PATH: process.env.PATH, SPIELER, BROWSER, MINUTEN, NACHT: '26364', GITHUB_STEP_SUMMARY: '/dev/null' };
+        const r = spawnSync('bash', ['-e', '-c', befehl], { env, encoding: 'utf8' });
+        const soll = knapp && MINUTEN === '120' ? '60' : MINUTEN;
+        ok(r.status === 0 && r.stdout.includes('--minuten ' + soll + ' --nacht 26364 '), `Dauertest ${SPIELER}/${BROWSER}, ${MINUTEN} Minuten: ${r.stdout} ${r.stderr}`);
+      }
+    }
+  }
+}
+
 // gh api gibt je Ergebnisseite höchstens eine Nummer aus. Auch bei zwei Treffern gehört genau eine in die URL.
 for (const [datei, job] of NACH_ROT) {
   const zeilen = alle.filter((s) => s.datei === datei && s.job === job).flatMap((s) => s.run.split('\n'));
