@@ -434,6 +434,10 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     }
     pruefe('frauenkirche', 'Hauben', p => p.every(([, y]) => y > 65 && y < 80), 420, KUPPEL);
     pruefe('fuldaerDom', 'Vierung', p => p.every(([x, y]) => Math.abs(x) < 9.1 && y > 34 && y < 45), 140, KUPPEL);
+    // Zwei Dächer, denen die Kennung fehlte (Codex, 30.12.2026): die mit Kupfer gedeckte Kante am Münster und die sehr steilen
+    // Schieferspitzen von St. Severi. bergschnee sieht beide nicht, das eine ist zu klein, das andere nicht grün.
+    pruefe('hinten-Verwaltungsgemeinschaft Bad Mergentheim', 'Kupferkante', p => p.every(([x, y]) => x < -17 && y > 16), 7);
+    pruefe('platz-Erfurt', 'Spitzen der Severikirche', p => p.every(([, y]) => y > 20.9) && p.some(([, y]) => y > 30), 135);
     pruefe('wasserturmMannheim', 'Kuppeldach', p => p.every(([, y]) => y > 38.7 && y < 47), 300, KUPPEL);
   }
   let [mit, bunt, anders] = [0, [], []];
