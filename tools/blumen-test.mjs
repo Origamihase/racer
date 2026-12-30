@@ -264,7 +264,8 @@ for (const [name, mindestens] of [['flowerTub', 8], ['flowerTubSquare', 6], ['fl
   pruefeBlueten(name, B, B.g);
   const { laub, kahl, stoff } = blattwerk(B.g);
   if (name === 'shopFlowers') {
-    ok(stoff === 7 * 6 && laub >= 300, `${name}: ${stoff} grüne Ecken auf sieben Stoffstreifen und ${laub} am Laub`);
+    // (nur das Laub des Ladens: Den wilden Wein an der Seitenwand lost haus-bau.js brandwand aus, laub-test prüft ihn)
+    ok(stoff === 7 * 6 && laub >= 200, `${name}: ${stoff} grüne Ecken auf sieben Stoffstreifen und ${laub} am Laub`);
   }
   ok(laub > 100 && !kahl, `${name}: ${kahl} von ${laub + kahl} Ecken des Laubs sind glatt, ohne die Struktur der Blätter`);
 }
@@ -438,11 +439,13 @@ let grashalme = 0;
     if (patina) bronze++;
     ok(!blaetter, `Brunnen in ${p.name}: ${blaetter} Ecken eines Standbilds bekommen die Blattstruktur, die Bronze sieht aus wie ein Busch`);
     if (!(r - info.r >= GARDEN.min) || info.special) continue;
-    const name = `Garten:${info.r}|${r.toFixed(2)}|${pass.kind}`;
-    if (da.has(name)) continue;
-    da.add(name);
+    const kurz = `Garten:${info.r}|${r.toFixed(2)}|${pass.kind}`;
+    if (da.has(kurz)) continue;
+    da.add(kurz);
     mitschrift = [];
     K.onIsland(pass.kind, r, def);
+    // (vor einem niedrigen Brunnen bleibt der Blick aus dem Wagen frei: Dann heißt der Garten „…|offen“, fountains.js onIsland)
+    const name = K.list().includes(kurz + '|offen') ? kurz + '|offen' : kurz;
     const S = sortiert(mitschrift);
     mitschrift = null;
     const g = K.geo(name);

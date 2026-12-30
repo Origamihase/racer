@@ -74,6 +74,8 @@ export const ZWISCHEN_TEXT = {
   chat: ['Zwischenstopp? Sehr gut 👍', 'Endlich BrunnenTV unterwegs', '[uneinig] Der Chat ist sich wieder nicht einig 😂'],
   // knapp: Gleichstand, die letzte Nachricht entscheidet (ul7OBS7nqoM 1:37:42)
   knapp: 'Gleichstand im Chat! Die letzte Nachricht entscheidet: {ort}.',
+  // gleich: Gleichstand, und die letzte Nachricht galt einem dritten Brunnen – dann zählt die späteste Stimme für einen der beiden
+  gleich: 'Gleichstand im Chat! Die spätere Stimme entscheidet: {ort}.',
   ergebnis: 'Der Chat hat gewählt: {ort} mit {n} Stimmen.',
   omi: 'Zwischenstopp: Brunnen in {ort}. Danach weiter nach {ziel}.',
   weiter: 'Weiter zum Ziel: {ziel}.',

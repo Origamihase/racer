@@ -332,24 +332,37 @@ const laubig = (d) => gruenlich(d.c) && (d.w === 1 || Math.abs(d.w - NADEL) < 1e
     if (stamm !== null) ok(rinde.length >= 8 && rinde.every(holz), `${name}: Der Stamm hat keine Rinde (${rinde.length} Flächen)`);
     else ok(!rinde.length, `${name}: ${rinde.length} Flächen mit Furchen, wo keine hingehören`);
   }
-  // Der wilde Wein an der Seitenwand eines Reihenhauses: vom Boden bis über zwei Meter, dicht an der Wand, auf beiden Seiten
+  // Der wilde Wein an der Seitenwand eines Reihenhauses (haus-bau.js brandwand lost ihn je Seite aus): Unten steht nur sein Stamm
+  // auf dem Boden, das Laub setzt in Kniehöhe darauf an, reicht bis über zwei Meter und liegt dicht an der Wand
   let haeuser = 0;
+  const reben = { '-1': 0, 1: 0 };
   for (const name of stadt.list()) {
     const g = stadt.geo(name);
     const { info } = g;
     if (!/^oldTown\d|^townHouse\d/.test(name)) continue;
-    const wein = stueck(stadt, name).filter((d) => laubig(d) && Math.abs(d.n[0]) > 0.3 && d.p.every((p) => Math.abs(p[0]) > info.w / 2 - 0.35 && p[2] < -1 && p[1] < 4));
+    const alle = stueck(stadt, name);
+    const wein = alle.filter((d) => laubig(d) && Math.abs(d.n[0]) > 0.3 && d.p.every((p) => Math.abs(p[0]) > info.w / 2 - 0.35 && p[2] < -1 && p[1] < 4));
     if (!wein.length) continue;
     haeuser++;
     for (const s of [-1, 1]) {
       const hier = wein.filter((d) => s * d.p[0][0] > 0);
-      const y = hier.flatMap((d) => d.p.map((p) => p[1]));
-      const x = hier.flatMap((d) => d.p.map((p) => Math.abs(p[0])));
-      ok(hier.length >= 10 && Math.min(...y) < 0.1 && Math.max(...y) > 2.2 && Math.max(...x) - Math.min(...x) < 0.4, `${name}: Der Wein an der ${s < 0 ? 'linken' : 'rechten'} Wand hat ${hier.length} Flächen von ${Math.min(...y).toFixed(1)} bis ${Math.max(...y).toFixed(1)} m Höhe`);
+      if (!hier.length) continue;
+      reben[s]++;
+      const [x, y, z] = [0, 1, 2].map((k) => hier.flatMap((d) => d.p.map((p) => (k ? p[k] : Math.abs(p[0])))));
+      const [unten, oben] = [Math.min(...y), Math.max(...y)];
+      const wer = `${name}: Der Wein an der ${s < 0 ? 'linken' : 'rechten'} Wand`;
+      ok(hier.length >= 20 && unten < 0.8 && oben > 2.2 && Math.max(...x) - Math.min(...x) < 0.4, `${wer} hat ${hier.length} Flächen von ${unten.toFixed(1)} bis ${oben.toFixed(1)} m Höhe`);
+      // Der Stamm: braune Flächen in der Wandebene, höchstens 13 cm breit, vom Boden bis ins Laub
+      const stamm = alle.filter((d) => !laubig(d) && Math.abs(d.n[0]) > 0.95
+        && d.p.every((p) => Math.abs(s * p[0] - info.w / 2) < 0.065 && p[2] >= Math.min(...z) && p[2] <= Math.max(...z))
+        && Math.max(...d.p.map((p) => p[2])) - Math.min(...d.p.map((p) => p[2])) < 0.13
+        && Math.min(...d.p.map((p) => p[1])) < 0.01 && Math.max(...d.p.map((p) => p[1])) > unten && Math.max(...d.p.map((p) => p[1])) < 1.6);
+      ok(stamm.length === 2, `${wer} steht nicht auf einem Stamm am Boden (${stamm.length} Flächen)`);
     }
   }
+  ok(reben[-1] >= 10 && reben[1] >= 10, `Wein nur an ${reben[-1]} linken und ${reben[1]} rechten Wänden`);
   ok(haeuser >= 10, `nur an ${haeuser} Reihenhäusern wächst wilder Wein`);
-  console.log(`4. Kronen, Stämme und Hecken tragen das Richtige, wilder Wein an ${haeuser} Bauarten von Reihenhäusern`);
+  console.log(`4. Kronen, Stämme und Hecken tragen das Richtige, wilder Wein an ${haeuser} Bauarten von Reihenhäusern, ${reben[-1]} links und ${reben[1]} rechts`);
 }
 
 // --- 5. Die Blüten der Büsche -----------------------------------------------------------------------------------------------

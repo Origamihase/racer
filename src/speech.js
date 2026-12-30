@@ -511,14 +511,7 @@ export class Speech {
     if (c?.timer) clearTimeout(c.timer);
     this.current = null;
     this.busy = false;
-    if (this.supported) {
-      try {
-        window.speechSynthesis.cancel();
-        this.cancelAt = jetzt();
-      } catch (e) {
-        /* egal */
-      }
-    }
+    if (this.supported) this.schweig();
     if (dropped) rufe(c?.opts.onDrop, 'Sprache');
     rufe(c?.opts.onEnd, 'Sprache', false);
     this.pump();
@@ -679,6 +672,7 @@ export class Speech {
       }, this.queue[0]?.opts.episode ? 0 : SATZ_PAUSE * 1000);
       rufe(item.opts.onEnd, 'Sprache', ganz);
     };
+    item.fertig = done;
     if (this.supported && this.enabled && this.voices.length) {
       // (so klingt er: im Linksverkehr mit getauschten Seiten, wort)
       let gesagt = (this.wort && rufe(this.wort, 'Sprache', item.text)) || item.text;
@@ -778,6 +772,30 @@ export class Speech {
     }
   }
 
+  /** Die Stimme des Geräts bricht ab, was sie gerade spricht. */
+  schweig() {
+    try {
+      window.speechSynthesis.cancel();
+      this.cancelAt = jetzt();
+    } catch (e) {
+      /* egal */
+    }
+  }
+
+  /**
+   * Der Satz item verstummt, sein Untertitel läuft bis zu seinem geschätzten Ende weiter, wie bei jedem Satz ohne Stimme.
+   * (Die Lautstärke bekommt ein Satz beim Beginn, danach ändert sie keine Sprachausgabe mehr: Wer in der Pause „Sprache“
+   * oder „Gesamt“ auf null stellte, hörte den angehaltenen Satz danach laut zu Ende, eine Durchsage bis zu 20 s lang.
+   * 30.12.2026)
+   */
+  verstumme(item) {
+    clearTimeout(item.timer);
+    item.u.onstart = item.u.onboundary = item.u.onend = item.u.onerror = null;
+    item.u = null;
+    this.schweig();
+    this.arm(item, item.fertig, Math.max(0, item.start + item.dur * 1000 - jetzt()) / 1000);
+  }
+
   stopAll() {
     // was noch wartet, wird nie gesprochen: onDrop, wie say verspricht (Audit 10, Befund P5, 18.12.2026: stopAll warf die
     // Warteschlange ohne onDrop weg – die Ansage eines Liedes, das im Radio auf sie wartete, gab es nie frei, und es blieb
@@ -826,7 +844,8 @@ export class Speech {
       if (this.current && this.current.start !== undefined) this.current.start += now - from;
     }
     const c = this.current;
-    if (c?.timer) {
+    if (!p && c?.u && this.volume <= 0) this.verstumme(c);
+    else if (c?.timer) {
       clearTimeout(c.timer);
       if (p) c.left = Math.max(0, c.due - jetzt()) / 1000;
       else this.arm(c, c.done, c.left ?? 0);

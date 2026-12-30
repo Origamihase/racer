@@ -452,11 +452,12 @@ function shoe(b, x, y, z, ry) {
   });
 }
 
-/** Bauzaun: Gitterfelder (w × h) auf Betonfüßen im Ring vom Radius R um die Mitte, mit Lücke vorn für keine Kamera. */
-function bauzaun(b, R) {
+/** Bauzaun: Gitterfelder (w × h) auf Betonfüßen im Ring vom Radius R um die Mitte, mit Lücke vorn für keine Kamera. H: um einen
+ * niedrigen Brunnen steht ein hüfthohes Absperrgitter, hinter zwei Metern Draht erkannte ihn aus dem Wagen niemand. */
+function bauzaun(b, R, H = 2) {
   const { F } = b;
-  const W = 3.4;
-  const H = 2.0;
+  const W = H < 1.5 ? 2.4 : 3.4;
+  const reihen = Math.round(H * 3.5);
   const n = Math.max(6, Math.ceil((2 * Math.PI * R) / W));
   const chord = 2 * R * Math.sin(Math.PI / n);
   for (let i = 0; i < n; i++) {
@@ -478,7 +479,7 @@ function bauzaun(b, R) {
         const x = -w / 2 + (k * w) / nv;
         F.box(x, 0.2, 0, 0.008, H - 0.2, 0.008, ZINC);
       }
-      for (let k = 1; k < 7; k++) F.box(0, 0.2 + (k * (H - 0.2)) / 7, 0, w, 0.008, 0.008, ZINC);
+      for (let k = 1; k < reihen; k++) F.box(0, 0.2 + (k * (H - 0.2)) / reihen, 0, w, 0.008, 0.008, ZINC);
       // Betonfüße an beiden Enden (mit dem Nachbarfeld geteilt, darum etwas breiter)
       for (const s of [-1, 1]) F.rbox(s * (w / 2 + 0.03), 0, 0, 0.62, 0.14, 0.2, 0.04, FOOT, { seg: 2 });
       // Schelle oben zum Nachbarfeld
@@ -732,7 +733,10 @@ export function applyZustand(obj, z, core, isl) {
   if (z === 'zaun') {
     const fr = info.r ?? 2;
     const R = Math.min(isl - 0.25, fr + 0.45);
-    bauzaun(b, Math.max(fr + 0.2, R));
+    stein = steinDreiecke(obj);
+    let hoch = 0;
+    for (let i = 1; i < stein.length; i += 3) hoch = Math.max(hoch, stein[i]);
+    bauzaun(b, Math.max(fr + 0.2, R), hoch < 2.6 ? 1.1 : 2);
   }
   const g = b.done({ name: 'zustand', kind: 'fountain', tints: [0xffffff] });
   const extra = compose(core, [{ g }], { shadows: true });

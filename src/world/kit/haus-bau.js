@@ -1,19 +1,48 @@
 // Stadt-Baukasten, Teil Häuser: das Haus selbst (house) mit Läden, Fachwerk, Giebeln, Balkonen und Stufen, dazu die
 // Bauteile besonderer Häuser (Bögen, Uhr, Fahne, Wetterhahn, Zwiebel, Kuppel), die auch die Wahrzeichen benutzen. Aus
 // town.js gelöst; dort stehen die Häuser des Baukastens. Dieselben Regeln wie dort (Kopf von town.js).
-import { PAL, CITY, FENSTER, mix, atlasAspect, dachbelag } from './citycore.js';
+import { PAL, CITY, FENSTER, mix, atlasAspect, dachbelag, rng } from './citycore.js';
+import { hashKey } from './ortsprofil.js';
 
 export const WHITE = 0xffffff;
 export const R = 0.14; // Eckradius der Hauswände
 const MANSARD = 1.15; // so weit springt ein Mansarddach oben zurück
 export const DOORS = PAL.door;
 
+/**
+ * Giebeldreieck über der Traufe H (halbe Breite halb, First rh höher) unter einem Dach von b.gable, t dick: Es endet 4 cm
+ * über der Unterseite der Dachplatte, nicht 7 cm unter den Ziegeln. So knapp darunter reicht die Tiefe des Bildes ab rund
+ * 400 m nicht mehr. Auf Bildern ohne Grafikkarte (SwiftShader, alle Proben) steht die Kante schon viel näher als gestrichelte
+ * Linie auf dem Dach: Dort liest die Kantenglättung die Tiefe bis zu 0,75 Bildpunkte neben der Stelle, die sie zeichnet. Eine
+ * Grafikkarte tut das nicht, und mit mehr Abstand rückt die Linie auch dort weiter weg.
+ */
+function giebeldreieck(halb, H, rh, t = 0.24) {
+  const luft = Math.max(0, t - 0.11);
+  const x = halb * (1 - luft / rh);
+  return [[-x, H], [x, H], [0, H + rh - luft]];
+}
+
+const ORTGANG = 0.3;
 /** Nur die Schrägen und die Oberseite der Mansarde tragen das Dachmaterial.
- * Die beiden Giebel schließen den Putz der Seitenwände über dem Gesims ab. */
+ * Die beiden Giebel schließen den Putz der Seitenwände über dem Gesims ab. Ihr Rand zur Straße ist 30 cm breit mit dem
+ * Dachmaterial verkleidet: Zwischen zwei Häusern einer Zeile bleiben bis zu 40 cm Luft, und der sonnige Putz dahinter
+ * stand als heller Strich vom Gesims bis zum First zwischen den dunklen Dächern. */
 export function mansardprofil(b, profil, z, halb, g, wand = WHITE, farbe = WHITE, dach = b.R) {
+  const art = dach === b.R ? 0 : dachbelag(farbe);
+  // (die Straßenseite liegt nach der Drehung bei x < 0, von unten nach oben)
+  const vorn = profil.filter(([x]) => x < 0).sort((p, q) => p[1] - q[1]);
+  const innen = vorn.map(([x, y]) => [Math.min(0, x + ORTGANG), y]);
+  const putz = profil.map((p) => (vorn.includes(p) ? innen[vorn.indexOf(p)] : p));
   b.at(0, 0, z, Math.PI / 2, () => {
-    b.T.extrude(profil, -halb, halb, wand, { sides: false, g });
-    b.dach(() => dach.extrude(profil, -halb, halb, farbe, { caps: '', g, crease: 2 }), dach === b.R ? 0 : dachbelag(farbe));
+    b.T.extrude(putz, -halb, halb, wand, { sides: false, g });
+    b.dach(() => {
+      dach.extrude(profil, -halb, halb, farbe, { caps: '', g, crease: 2 });
+      for (let i = 0; i + 1 < vorn.length; i++) {
+        const ecken = [vorn[i], innen[i], innen[i + 1], vorn[i + 1]];
+        dach.quad(...ecken.map(([x, y]) => [x, y, halb]), farbe, { k: 0.8 });
+        dach.quad(...ecken.reverse().map(([x, y]) => [x, y, -halb]), farbe, { k: 0.8 });
+      }
+    }, art);
   });
 }
 
@@ -477,25 +506,141 @@ function balcony(b, w, y, jet, o, frei = 0) {
   return bd + 0.15;
 }
 
-// Umriss des wilden Weins am Rankgitter gegen den Uhrzeigersinn: Abstand von der Mitte (m), Anteil der Höhe. Unten nur ein
-// Stamm, oben breit: Umgekehrt sieht er von weitem aus wie eine Tanne
-const WEIN = [[-0.15, 0], [0.18, 0], [0.5, 0.27], [0.86, 0.34], [0.78, 0.5], [1.22, 0.62], [0.95, 0.84], [0.46, 0.84], [0.2, 1], [-0.3, 0.85], [-0.84, 0.96], [-1.16, 0.72], [-0.76, 0.56], [-0.84, 0.36]];
-/** Wilder Wein vom Boden bis zur Höhe h: ein Polster aus Laub mit gezacktem Rand an der Wand, seite: ±1, nach dort neigt es sich. */
-function wein(b, x, h, seite) {
-  const P = [x, h * 0.64, 0.22];
-  const N = [0, 0, 1];
-  const idx = [];
-  WEIN.forEach(([qx, qy], i) => {
-    P.push(x + seite * qx, qy * h, 0);
-    N.push(seite * qx, (qy - 0.64) * h * 0.6, 0.6);
-    idx.push(0, 1 + i, 1 + ((i + 1) % WEIN.length));
-  });
-  b.organisch(() => b.F.mesh(P, N, idx, CITY.leaf), true);
+// Polster des wilden Weins: Abstand von der Mitte (m), Anteil der Höhe, Radius (m), dunkles Laub, Ecken. Vier große wachsen
+// ineinander, kleine Büschel lösen den Rand auf. Unten nur der Stamm, oben breit: Umgekehrt sieht er von weitem aus wie
+// eine Tanne
+const WEIN = [[0.02, 0.4, 0.56, 1, 8], [-0.44, 0.62, 0.6, 0, 8], [0.48, 0.63, 0.62, 1, 8], [0.02, 0.84, 0.58, 0, 8], [-0.22, 0.2, 0.3, 0, 5], [0.84, 0.84, 0.36, 0, 5], [-0.76, 0.84, 0.36, 1, 5]];
+// Rand eines Polsters: leicht gelappt, überall anders
+const LAPPEN = [1, 0.9, 1.05, 0.87, 0.98, 0.93, 1.06, 0.85];
+/** Wilder Wein vom Boden bis zur Höhe h: gewölbte Blattpolster mit gelapptem Rand in zwei Grüntönen, die ineinander
+ * wachsen. seite: ±1, nach dort neigt er sich; gross: so viel größer als am Rankgitter. */
+function wein(b, x, h, seite, gross = 1) {
+  const { F } = b;
+  F.quad([x - 0.05, 0, 0.03], [x + 0.05, 0, 0.03], [x + 0.03, h * 0.3, 0.03], [x - 0.03, h * 0.3, 0.03], CITY.woodDark);
+  b.organisch(() => WEIN.forEach(([qx, qy, r, dunkel, n], i) => {
+    const [mx, my] = [x + seite * qx * gross, qy * h];
+    const P = [mx, my, 0.1 + 0.22 * r];
+    const N = [0, 0.25, 1];
+    const idx = [];
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + i;
+      const q = r * gross * LAPPEN[(k + 3 * i) % LAPPEN.length];
+      P.push(mx + Math.cos(a) * q, my + Math.sin(a) * q * 0.92, 0.015 + 0.004 * i);
+      N.push(Math.cos(a), Math.sin(a) + 0.2, 0.7);
+      idx.push(0, 1 + k, 1 + ((k + 1) % n));
+    }
+    F.mesh(P, N, idx, dunkel ? mix(CITY.leaf, CITY.leafDark, 0.6) : CITY.leaf);
+  }), true);
 }
 
 // Laubengänge haben keine geschlossene Wand für das Spalier. Ob die Hauszeile am
 // Platz endet, ändert nur die Lage des Gitters, nicht die Bauarten mit Bewuchs.
 const mitSpalier = (p) => p.terrace && p.roof !== 'flat' && !p.arcade;
+
+/**
+ * Freie Seitenwand am Ende einer Häuserzeile, seite: 1 rechts, −1 links. Aus dem Wagen ist sie oft das größte Teil im Bild
+ * und war bis auf einen Kaminzug und ein Rankgitter kahl. Jede bekommt genau eine Aufgabe, nach Bauweise und einem festen
+ * Los je Haus und Seite: Fachwerk, Verbretterung oder Schiefer im Giebel, Maueranker und Bänder am Backstein, kleine
+ * Fenster, ein Plakat (aus dem Atlas, je Ort ein anderes) oder wilden Wein. Mehr nicht: Sie steckt in jedem Haus der Zeile,
+ * auch wo der Nachbar sie verdeckt, und kostet zusammen nicht mehr als vorher.
+ */
+function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, frame }) {
+  const { F, G } = b;
+  const { style } = p;
+  const gegend = p.gegend ?? p.platz;
+  const giebel = (p.roof ?? 'side') === 'side';
+  const los = rng(hashKey(`brandwand ${gegend} ${style} ${p.w} ${p.d} ${floors} ${p.shop} ${p.roofCol} ${p.door} ${seite}`));
+  const wurf = los();
+  const xm = (-seite * jet) / 2; // der First steht bei vorkragendem Obergeschoss nicht über der Mitte der Wand
+  const decke = (f) => base + gh + (f - 1) * fh; // Oberkante des Geschosses f (1: Erdgeschoss)
+  // (nachts dunkel, es sind Dachboden und Treppenhaus: Die Fernform hat diese Fenster nicht, beim Heranfahren gingen sie
+  // sonst auf einen Schlag an)
+  const fenster = (x, y, breit = 0.7, hoch = 0.95) => {
+    G.rect(x, y - 0.09, 0.012, breit + 0.18, hoch + 0.18, frame);
+    G.rect(x, y, 0.018, breit, hoch, FENSTER.glas, { g: [1.12, 0.7], glas: b.fensterWahl(x, y) });
+    G.rect(x, y, 0.024, 0.05, hoch, frame);
+  };
+  /** Zwei Fenster im Giebel oder eins, je nach Platz unter dem Dach. */
+  const oben = (paar) => {
+    if (!giebel || rh < 2.4) return;
+    const y = H + Math.min(0.62, rh * 0.18);
+    const x = Math.min(1.15, (dd / 2) * (1 - (y + 1.25 - H) / rh) - 0.5);
+    if (paar && x > 0.6) for (const s of [-1, 1]) fenster(xm + s * x, y);
+    else fenster(xm, y);
+  };
+  /** Fenster in den Obergeschossen, an den Stellen xs: höchstens zwei Geschosse, das oberste zuerst. */
+  const obergeschoss = (xs, wieViele = 2) => {
+    for (let f = floors - 1; f >= Math.max(1, floors - wieViele); f--) for (const x of xs) fenster(x, decke(f) + 0.85);
+  };
+  // Kleine Keramiksonne, wo die Wand unten frei bleibt
+  const tx = -len * 0.22;
+  const sonne = p.ground === 'shop' && H > 6 && len > 7 && (seite === 1) === !!p.doorLeft;
+  if (sonne) G.sign(tx, 3.65, 0.045, 1.85, 'sonne');
+  const rebe = () => {
+    b.bepflanzt = true;
+    const gross = sonne ? 1 : Math.min(1.25 + 0.4 * los(), (H - base - 0.6) / 2.75);
+    if (!b.winter) wein(b, tx, base + 2.6 * gross, seite, gross);
+  };
+  const holz = style === 'siding' || gegend === 'alpine' || gegend === 'schwarzwald';
+  if (style === 'timber') {
+    // Fachwerk ab dem ersten Stock: Schwellen auf jeder Decke, vier Ständer, zwei Streben
+    const [u, t, z] = [decke(1), 0.16, 0.012];
+    const x = len / 2 - 0.1;
+    for (let f = 1; f <= floors; f++) G.rect(0, decke(f) - (f > 1 ? t : 0), z, 2 * x, t, PAL.timber);
+    if (floors > 1) {
+      for (const q of [-1, -0.36, 0.36, 1]) G.rect(q * (x - t / 2), u, z, t, H - u, PAL.timber);
+      for (const s of [-1, 1]) G.quad([s * x * 0.4 - 0.1, u + t, z], [s * x * 0.4 + 0.1, u + t, z], [s * (x - 0.2) + 0.1, u + fh - t, z], [s * (x - 0.2) - 0.1, u + fh - t, z], PAL.timber);
+    }
+    if (giebel) b.at(xm, 0, 0, 0, () => timberGable(b, dd, H, rh));
+    if (wurf < 0.3) rebe();
+    else if (giebel) oben(false);
+    else obergeschoss([0], wurf < 0.65 ? 1 : 2);
+  } else if (p.ziegel) {
+    // Maueranker halten die Balken der Decken: schwarze Splinte, darüber ein helles Band
+    for (let f = 1; f < floors; f++) {
+      G.rect(0, decke(f) - 0.12, 0.012, len - 2 * R, 0.14, p.band ?? CITY.sand);
+      for (const s of [-0.3, 0.3]) for (const q of [-1, 1]) b.xf([s * len, decke(f) - 0.55, 0.02], [0, 0, q * 0.6], 1, () => G.rect(0, -0.32, 0, 0.07, 0.64, PAL.darkMetal));
+    }
+    if (giebel) G.rect(0, H - 0.12, 0.012, len - 2 * R, 0.14, p.band ?? CITY.sand);
+    if (wurf < 0.25) rebe();
+    else if (giebel) oben(wurf < 0.65);
+    else obergeschoss(wurf < 0.6 ? [0] : [-len * 0.14, len * 0.14], 1);
+  } else if (giebel && (holz || gegend === 'schiefer')) {
+    // Alpen, Schwarzwald, Holzhäuser: das Giebeldreieck verbrettert. Schiefergegenden: die Wetterseite verschiefert
+    const luft = (p.roofT ?? 0.24) - 0.04;
+    const x = (dd / 2) * (1 - luft / rh);
+    const farbe = holz ? CITY.woodDark : CITY.slate;
+    F.tri([xm - x, H, 0.02], [xm + x, H, 0.02], [xm, H + rh - luft, 0.02], farbe, { g: [0.9, 1.05] });
+    // (6 mm hinter der Stirn der Dachplatte, die 3 cm über die Wand steht: In ihrer Ebene flimmerte das Brett, fassaden-test)
+    G.rect(xm, H - 0.14, 0.024, dd - 0.1, 0.14, holz ? farbe : frame);
+    if (holz) for (let y = H + 0.55; y < H + rh * 0.7; y += 0.7) F.rect(xm, y, 0.026, 2 * x * (1 - (y + 0.05 - H) / (rh - luft)), 0.05, farbe, { k: 0.66 });
+    b.at(0, 0, 0.02, 0, () => oben(wurf < 0.5));
+    if (wurf < 0.3) rebe();
+    else if (floors > 2) obergeschoss([-tx], 1);
+  } else {
+    if (p.lowerCol === undefined && floors > 1) G.rect(0, decke(1) - 0.16, 0.012, len - 2 * R, 0.14, mix(frame, PAL.stone, 0.35), { g: [0.65, 1.12] });
+    if (wurf < 0.3) {
+      rebe();
+      oben(false);
+    } else if (wurf < 0.52 && H > 6.2 && !sonne) {
+      // Giebelwerbung: ein großes Plakat im Rahmen
+      const key = ['p:live', 'p:fest', 'p:floh'][Math.floor(los() * 3)];
+      const breit = Math.min(2.5, len * 0.3, (H - 2.2) * atlasAspect(key));
+      const hoch = breit / atlasAspect(key);
+      // (vor dem Band auf Höhe der Decke, nicht in seiner Ebene: Dort flimmerte der Rahmen, ortsbau-test)
+      G.rect(tx, 1.52, 0.03, breit + 0.24, hoch + 0.24, PAL.darkMetal);
+      G.sign(tx, 1.64, 0.042, breit, key);
+      oben(true);
+    } else if (wurf < 0.75) {
+      // (höchstens drei Fenster je Wand: Die Fernform hat sie nicht, mit vieren spiegelte ein schmales Haus nah doppelt so viel)
+      obergeschoss([-tx * 0.7], 2);
+      oben(false);
+    } else {
+      obergeschoss([-len * 0.22, len * 0.22], giebel ? 1 : 2);
+      oben(false);
+    }
+  }
+}
 
 /** Nur die freie Stirnwand am Platz. Alle Teile landen in den vorhandenen Netzen des Hauses.
  * Zwei Fensterachsen lassen die Mitte für das Spalier und an manchen Läden die Keramiksonne frei.
@@ -629,7 +774,10 @@ export function house(b, p) {
   let top = 0; // höchster Punkt eines Schaugiebels
 
   // Sockel und Wandkörper
-  F.rbox(0, 0, -d / 2, w + 0.1, base, d + 0.1, R, p.baseCol ?? PAL.stone);
+  // Ein eigener Stein (baseCol) bekommt überall den Ton des Bands darüber: Unter dem grauen Band stand sonst am
+  // Sandsteinhaus noch ein sattroter Streifen
+  const sockel = mix(p.baseCol ?? PAL.stone, CITY.ink ?? 0x2a2a2a, 0.28);
+  F.rbox(0, 0, -d / 2, w + 0.1, base, d + 0.1, R, p.baseCol === undefined || p.arcade ? p.baseCol ?? PAL.stone : sockel);
   const wallKs = [0.68, 0.97, 1.06, 0.65];
   const body = (y0, y1, depth, z) => T.rbox(0, y0, z, w, y1 - y0, depth, R, wand, {
     prof: [[0, 0], [0, 0.5], [0, y1 - y0 - 0.5], [0, y1 - y0]], ks: wallKs, top: false,
@@ -651,11 +799,12 @@ export function house(b, p) {
   // Ecklisenen an großen Wänden, Fallrohr an einer vorderen Ecke. Flach auf oder knapp vor der Wand, vor allem anderen
   // (Türen und Fenster liegen davor).
   if (near && !p.arcade) {
-    const sockel = mix(p.baseCol ?? PAL.stone, CITY.ink ?? 0x2a2a2a, 0.28);
     // (Sockel und Eckbretter reichen bis in die runde Hausecke und stehen dort frei: von der Seite sieht man ihre
     // Rückseite, darum beidseitig – Code-Audit 6)
     // (an der Wand des Erdgeschosses, auch wenn die Obergeschosse vorkragen: 20 cm davor verdeckte er die Tür)
-    b.sides(w, d, (len) => G.rect(0, 0, 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1], beide: true }), p.terrace ? 'f' : 'frl');
+    // (ein eigener Stein bleibt im matten Eimer wie der Sockel darunter: Glatt daneben sah derselbe Ton grau aus)
+    const band = p.baseCol === undefined ? G : F;
+    b.sides(w, d, (len) => band.rect(0, 0, p.baseCol === undefined ? 0.006 : 0.01, len - 0.02, base + 0.55, sockel, { g: [0.86, 1], beide: true }), p.terrace ? 'f' : 'frl');
     if (gurt) {
       const gesims = mix(frame, wand === 0xffffff ? PAL.stone : wand, 0.35);
       for (let f = 1; f < floors; f++) {
@@ -675,39 +824,27 @@ export function house(b, p) {
       // (sein Ende steckt im Dach, 8 cm unter der Dachhaut: Genau in ihrer Ebene schien es als Punkt durch)
       b.at(0, 0, jet, 0, () => F.box(fx, 0, 0.07, 0.08, H - 0.12, 0.08, mix(PAL.darkMetal, PAL.stone, 0.45), { skip: 'b', g: [0.9, 1.05] }));
     }
-    // Giebelwand am Zeilen-Ende (Seitenwände eines Reihenhauses; in der Zeile verdeckt): Kaminzug bis in den Giebel,
-    // Rankgitter mit wildem Wein. Freistehende Häuser haben dort ohnehin Fenster.
+    // Giebelwand am Zeilen-Ende (Seitenwände eines Reihenhauses; in der Zeile verdeckt). Freistehende Häuser haben dort
+    // ohnehin Fenster.
     if (mitSpalier(p) && p.platzseiten !== 'rl') {
-      const oben = roof === 'side' ? H + rh * 0.62 : H - 0.05;
-      b.sides(w, d, (len, side) => {
-        T.box(len * 0.18, base + 0.55, 0.06, 0.75, oben - base - 0.55, 0.12, wand, { skip: roof === 'side' ? 'kb' : 'kbt', k: 0.95 });
-        const tx = -len * 0.22;
-        // Kleine Keramiksonne an den fensterlosen Brandwänden über dem Rankgitter.
-        if (shop && H > 6 && len > 7 && (side === 'r') === !!p.doorLeft) {
-          G.sign(tx, 3.65, 0.045, 1.85, 'sonne');
-        }
-        const holz = CITY.woodDark;
-        for (const q of [-0.6, 0.6]) G.rect(tx + q, base + 0.6, 0.02, 0.04, 1.9, holz);
-        for (let j = 0; j < 4; j++) G.rect(tx, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, holz);
-        wein(b, tx, base + 2.6, side === 'r' ? 1 : -1);
-      }, p.platzseiten === 'l' ? 'r' : p.platzseiten === 'r' ? 'l' : 'rl');
+      b.sides(w, d, (len, side) => brandwand(b, p, { len, seite: side === 'r' ? 1 : -1, base, gh, fh, floors, H, rh, jet, dd, frame }), p.platzseiten === 'l' ? 'r' : p.platzseiten === 'r' ? 'l' : 'rl');
     }
   }
   if (p.platzseiten) for (const seite of p.platzseiten) platzwand(b, p, base, gh, fh, floors, H, seite);
 
   // Giebeldreiecke und Dach
   if (roof === 'side') {
-    b.at(0, 0, zc, Math.PI / 2, () => T.extrude([[-dd / 2, H], [dd / 2, H], [0, H + rh]], -w / 2 + 0.01, w / 2 - 0.01, wand, { sides: false, g: [0.94, 1] }));
+    b.at(0, 0, zc, Math.PI / 2, () => T.extrude(giebeldreieck(dd / 2, H, rh, p.roofT), -w / 2 + 0.01, w / 2 - 0.01, wand, { sides: false, g: [0.94, 1] }));
     b.gable(0, H, zc, w, dd, rh, rc, { axis: 'x', og: sideOver, oe: p.oe, t: p.roofT, ...rp });
   } else if (roof === 'front' && p.gable) {
     // Schaugiebel: Mauerscheibe 0,45 m stark vor dem Dach, ragt über die Dachfläche; das Dach beginnt dahinter
     const gz = 0.45;
-    T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -d + 0.01, jet - gz, wand, { sides: false, g: [0.94, 1] });
+    T.extrude(giebeldreieck(w / 2, H, rh, p.roofT), -d + 0.01, jet - gz, wand, { sides: false, g: [0.94, 1] });
     const back = -d - (p.og ?? 0.3);
     b.gable(0, H, (back + jet - gz) / 2, w, jet - gz - back, rh, rc, { axis: 'z', oe: sideOver ?? p.oe, og: 0, t: p.roofT, ...rp });
     top = showGable(b, p.gable, w, H, rh, jet, gz, { wall: wand, frame, cream: p.band ?? CITY.sand, hoist: p.hoist });
   } else if (roof === 'front') {
-    T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -d + 0.01, jet - 0.01, wand, { sides: false, g: [0.94, 1] });
+    T.extrude(giebeldreieck(w / 2, H, rh, p.roofT), -d + 0.01, jet - 0.01, wand, { sides: false, g: [0.94, 1] });
     b.gable(0, H, zc, w, dd, rh, rc, { axis: 'z', oe: sideOver ?? p.oe, og: p.og, t: p.roofT, ...rp });
     if (p.horse && near) {
       // gekreuzte Giebelbretter (Pferdeköpfe) über dem First
@@ -894,18 +1031,36 @@ export function house(b, p) {
   // dunkle Decke; der Gang liegt vor der Fassade, auf dem Vorplatz des zurückgesetzten Hauses (setback = Tiefe)
   if (gang) {
     const aw = w / cols;
-    T.box(0, base + ah, ad / 2, w, gh - ah + 0.35, ad, wand, { skip: 'k', g: [0.9, 1] });
-    F.box(0, base + ah - 0.02, ad / 2, w - 0.1, 0.03, ad - 0.1, 0x6a645c, { skip: 't' });
+    const kopf = base + ah; // Unterkante des Sturzes
+    T.box(0, kopf, ad / 2, w, gh - ah + 0.35, ad, wand, { skip: 'k', g: [0.9, 1] });
+    F.box(0, kopf - 0.02, ad / 2, w - 0.1, 0.03, ad - 0.1, 0x6a645c, { skip: 't' });
+    // Pfeiler schlank (44 cm), an der Hauskante 30: Dort steht der des Nachbarn daneben
+    const kante = (i, s) => (i === 0 ? -w / 2 + 0.3 : i === cols ? w / 2 - 0.3 : -w / 2 + aw * i + s * 0.22);
     for (let i = 0; i <= cols; i++) {
-      const x = -w / 2 + aw * i + (i === 0 ? 0.25 : i === cols ? -0.25 : 0);
-      // (Pfeiler und Zwickel stehen frei vor der Fassade: Unter dem Gang und schräg von der Seite sieht man auch ihre
+      const [x0, x1] = [i ? kante(i, -1) : -w / 2, i < cols ? kante(i, 1) : w / 2];
+      // (Pfeiler und Bogen stehen frei vor der Fassade: Unter dem Gang und schräg von der Seite sieht man auch ihre
       // Rückseite; ohne sie sah man durch sie hindurch – Code-Audit 6, Durchsicht-Prüfung)
       // (sie stehen auf dem Boden des Gangs, haus-regionen.js yard: 0,13; in ihm flimmerten sie mit seiner Kante)
-      T.box(x, 0.13, ad - 0.3, 0.5, base + ah - 0.13, 0.6, wand, { skip: 'b', g: [0.86, 1] });
+      T.box((x0 + x1) / 2, 0.13, ad - 0.25, x1 - x0, kopf - 0.13, 0.5, wand, { skip: 'b', g: [0.86, 1] });
       if (near && i < cols) {
-        // Bogen: zwei Zwickel unter dem Sturz
-        const xm = -w / 2 + aw * (i + 0.5);
-        for (const sgn of [-1, 1]) T.box(xm + sgn * (aw / 2 - 0.55), base + ah - 0.45, ad - 0.05, 0.7, 0.45, 0.1, wand, near ? undefined : { skip: 'k' });
+        // Rundbogen von Pfeiler zu Pfeiler, bündig mit ihnen, 34 cm stark. Seine Höhe lässt darunter Platz für die
+        // Schaufenster: An einer breiten Achse wird er zum Korbbogen.
+        const [a, e] = [x1, kante(i + 1, -1)];
+        const r = (e - a) / 2;
+        const hoch = Math.min(r, ah * 0.34);
+        const n = 8;
+        const bogen = Array.from({ length: n + 1 }, (_, k) => [(a + e) / 2 - Math.cos((k / n) * Math.PI) * r, kopf - 0.1 - hoch + Math.sin((k / n) * Math.PI) * hoch]);
+        T.extrude([...bogen, [e, kopf], [a, kopf]], ad - 0.34, ad, wand, { sides: false });
+        const [P, N, idx] = [[], [], []];
+        bogen.forEach(([x, y], k) => {
+          const v = [-(x - (a + e) / 2) / r, -(y - (kopf - 0.1 - hoch)) / hoch, 0];
+          for (const z of [ad - 0.34, ad]) {
+            P.push(x, y, z);
+            N.push(...v);
+          }
+          if (k) idx.push(2 * k - 2, 2 * k - 1, 2 * k + 1, 2 * k - 2, 2 * k + 1, 2 * k);
+        });
+        T.mesh(P, N, idx, wand, { k: 0.86 });
       }
     }
     over = Math.max(over, ad + 0.05);

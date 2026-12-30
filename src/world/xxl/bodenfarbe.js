@@ -233,9 +233,12 @@ export class Bodenfarbe {
     return S;
   }
 
-  /** Die Farbe am Wagen für die Hügel am Horizont (sky.js setSkyline): ihr Ton, der Bewuchs und die Wiese der Kachel. */
+  /**
+   * Die Farbe am Wagen für die Hügel am Horizont (sky.js setSkyline): ihr Ton, der Bewuchs und die Wiese der Kachel, dazu
+   * die Gegend (gegend.js) und der Tag (jahreszeit.js kalender).
+   */
   jetzt() {
     const S = this.summe;
-    return { farbe: [0, 3, 6].map((i) => S[i] * WIESE[0] + S[i + 1] * WIESE[1] + S[i + 2] * WIESE[2]), gruen: this.gruen, wiese: WIESE, laub: this.laub, frisch: this.frisch };
+    return { farbe: [0, 3, 6].map((i) => S[i] * WIESE[0] + S[i + 1] * WIESE[1] + S[i + 2] * WIESE[2]), gruen: this.gruen, wiese: WIESE, laub: this.laub, frisch: this.frisch, gegend: this.stellen.get(Math.round(this.s / TAKT))?.key, tag: this.kalender };
   }
 }

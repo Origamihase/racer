@@ -11,7 +11,8 @@ const WURZEL = new URL('../..', import.meta.url).pathname;
 // dieselben Orte wie in der Phase 1: was die Welt, die Fahrzeuge, das Cockpit und ihre Texturen färbt
 export const ORTE = ['src/world', 'src/models', 'src/cockpit', 'src/fx', 'src/scenes', 'src/textures.js'];
 export const PALETTE = 'src/world/kit/palette.js';
-const FILTER = 'src/world/kit/stil.js';
+// Der Stilfilter und die gemessenen Brunnentöne (brunnenton.js) färben nichts
+const AUSSEN_VOR = ['src/world/kit/stil.js', 'src/world/kit/brunnenton.js'];
 const HEX = /0x([0-9a-fA-F]{6})\b/g;
 const TEXT = /['"`]#([0-9a-fA-F]{6})\b/g;
 
@@ -21,7 +22,7 @@ export function dateien(p) {
   return readdirSync(voll, { recursive: true })
     .filter((f) => f.endsWith('.js'))
     .map((f) => join(voll, f))
-    .filter((f) => relative(WURZEL, f) !== FILTER)
+    .filter((f) => !AUSSEN_VOR.includes(relative(WURZEL, f)))
     .sort();
 }
 

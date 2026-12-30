@@ -436,6 +436,7 @@ for (const weg of ['Pause', 'Abspann', 'Titel']) {
       const S = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
       const g = S.game;
       const sp = new Speech();
+      Object.defineProperty(sp, 'hoerbar', { value: true }); // (wie auf einem Gerät mit deutscher Stimme: Game.radioDuck, onRadio)
       g.speech = sp;
       let spricht = 0;
       let gewartet = 0;

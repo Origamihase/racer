@@ -37,6 +37,7 @@ import { weihnachtsschmuck } from './weihnachtsschmuck.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
 import { CAR_TYPES, COLORS } from '../../models/vehicles.js';
 import { ohneWurf } from '../../util.js';
+import { heute } from '../../game/festzeit.js';
 import { NADEL, RINDE, STOFFDACH } from '../../curve.js';
 import { schriftFeld } from '../../schrift.js';
 
@@ -881,6 +882,20 @@ prop('postBox', 'small', (b) => {
   G.sign(0, 0.72, 0.232, 0.26, 'y:mail');
   return { w: 0.6, d: 0.45, h: 1.15 };
 });
+/**
+ * Der Briefkasten anderer Länder in deren Farbe (Instanzfarbe, layout.js BRIEFKASTEN). Das gelbe Feld mit dem Umschlag
+ * gehört zum deutschen Kasten; hier steht unter dem Schlitz nur das weiße Schild mit den Leerungszeiten.
+ */
+prop('postBoxLand', 'small', (b) => {
+  const { F, G, T } = b;
+  post(b, 0, -0.1, 1.0, 0.05, POLE);
+  T.rbox(0, 0.62, 0.05, 0.56, 0.62, 0.36, 0.1, 0xffffff, { seg: 3, prof: [[0, 0], [0, 0.5], [0.06, 0.62]], ks: [0.86, 1, 1.05] });
+  T.box(0, 1.08, 0.05, 0.62, 0.05, 0.42, 0xffffff, { k: 0.8 });
+  G.rect(0, 1.0, 0.232, 0.36, 0.035, CITY.ink);
+  F.rect(0, 0.74, 0.232, 0.26, 0.18, PAL.frame);
+  if (!b.lod) for (const y of [0.78, 0.82, 0.86]) G.rect(0, y, 0.234, 0.2, 0.012, CITY.ink);
+  return { w: 0.6, d: 0.45, h: 1.15 };
+}, { tints: [0xcf2e25] });
 prop('hydrant', 'small', (b) => {
   const { F } = b;
   const near = b.lod === 0;
@@ -1002,14 +1017,24 @@ function streetTree(b, crown, tall) {
 const TREE_COL = {
   linde: 0x6fb352, kastanie: 0x4a8f4a, platane: 0x86bf5c, kugel: 0x5aa046, birke: 0x9ccc5a, kiefer: 0x3f7d55, obst: 0x6aa84a,
 };
-/** Baumscheibe mit Gitter und Erde (wie bei streetTree). */
+/**
+ * Baumscheibe: Erde in einem Rahmen, darüber die Stäbe des Gusseisenrosts, um den Stamm bleibt sie offen. Sie liegt bündig im
+ * Gehweg (1 bis 2 cm, unter der Höhe der Bodenflecken, citycore.js FLECK). Bis zum 30.12.2026 war sie eine 6 cm dicke
+ * schwarze Platte. Im Gras: keine.
+ */
+const ROST = mix(IRON, 0x8a5230, 0.12);
+const SCHEIBE_ERDE = mix(PAL.earth, 0x000000, 0.25);
+const NUR_OBEN = { skip: 'bfrkl' };
 function grate(b) {
-  const { F, G } = b;
-  const near = b.lod === 0;
+  const { F } = b;
   if (b.wiese) return;
-  F.box(0, 0, 0, 1.6, 0.06, 1.6, IRON, { skip: 'b' });
-  if (near) for (const x of [-0.6, 0.6]) G.box(x, 0.06, 0, 0.05, 0.004, 1.4, mix(IRON, 0x000000, 0.3), { skip: 'b' });
-  F.disc(0, 0.062, 0, 0.3, PAL.earth, { up: true, seg: 8 });
+  F.box(0, 0, 0, 1.6, 0.01, 1.6, b.lod ? mix(ROST, SCHEIBE_ERDE, 0.45) : ROST, { skip: 'b' });
+  if (b.lod) return;
+  F.box(0, 0.01, 0, 1.46, 0.003, 1.46, SCHEIBE_ERDE, NUR_OBEN);
+  for (const s of [-1, 1]) {
+    for (const z of [0.29, 0.42, 0.55, 0.68]) F.box(0, 0.013, s * z, 1.46, 0.004, 0.06, ROST, NUR_OBEN);
+    for (const z of [-0.13, 0, 0.13]) F.box(s * 0.505, 0.013, z, 0.45, 0.004, 0.06, ROST, NUR_OBEN);
+  }
 }
 // Alle Ortsbäume wie der Laubbaum der Landschaft gebaut (parts.js baumStamm): leicht geschwungener Stamm mit
 // Wurzelanlauf, der in der Krone endet, und Äste, die sichtbar in die unteren Polster laufen; die Polster gegeneinander
@@ -1023,14 +1048,14 @@ prop('treeLinde', 'tree', (b) => {
   polster(b, near ? LINDE : [[0, 5.0, 0, 1.9, 1.3]], TREE_COL.linde);
   return { w: 4.0, d: 4.0, h: 7.4, r: 2.0 };
 });
-// Rosskastanie: breite, dichte, dunkle Kuppel mit weißen Blütenkerzen
+// Rosskastanie: breite, dichte, dunkle Kuppel; ihre weißen Blütenkerzen trägt sie nur im Mai (ortsbaum unten)
 const KASTANIE = [[-0.85, 3.65, 0.35, 1.1, 0.75], [0.85, 3.6, -0.3, 1.1, 0.75], [0.15, 3.75, 0.9, 1.0, 0.75], [-0.1, 3.8, -0.9, 1.0, 0.75], [0.3, 4.75, 0.15, 1.3, 0.72], [-0.3, 5.45, -0.1, 0.8, 0.85]];
-prop('treeKastanie', 'tree', (b) => {
+function kastanie(b, kerzen) {
   grate(b);
   const near = b.lod === 0;
   baumStamm(b, 0, 0, 0, 4.2, { r: 0.18, schwung: [-0.1, 0.08], aeste: near ? astZiele(KASTANIE, 4) : [], ab: 0.6 });
   const krone = polster(b, near ? KASTANIE : [[0, 4.2, 0, 2.0, 0.95]], TREE_COL.kastanie);
-  if (near) {
+  if (near && kerzen) {
     // Blütenkerzen auf der Oberfläche der Polster (ihr Fuß 0,08 m darin), nicht auf einem gedachten Kugelradius
     for (let i = 0; i < 9; i++) {
       const a = i * 2.39;
@@ -1040,7 +1065,8 @@ prop('treeKastanie', 'tree', (b) => {
     }
   }
   return { w: 4.0, d: 4.0, h: 6.2, r: 2.0 };
-});
+}
+prop('treeKastanie', 'tree', (b) => kastanie(b, false));
 /** Rindenflecken und -striche: kleine Rechtecke auf dem geschwungenen Stamm (mitte aus baumStamm, Radius r verjüngt). */
 function rinde(b, mitte, th, r, n, y0, dy, w, hh, cols, da) {
   for (let i = 0; i < n; i++) {
@@ -1163,6 +1189,8 @@ for (const name of ['treeLinde', 'treeKastanie', 'treePlatane', 'treeKugel', 'tr
     b.wiese = true;
     return { ...make(b), fleck: [1.5, 1.5] };
   }, { tints });
+  // (im Ort steht sie für denselben Baum mit Scheibe: Die Zufallsfolge des Spiels bleibt, wie sie ist)
+  defs[name + 'Wiese'].statt = name;
 }
 
 function buegel(b) {
@@ -1179,6 +1207,10 @@ const ORTSBAUM = {
   streetTreeTall: 'saeule', parkTree: 'buche', parkTree2: 'decid',
 };
 const kahl = new WeakMap();
+// Die Rosskastanie blüht je nach Wetter von Ende April bis Anfang Juni (de.wikipedia.org/wiki/Gewöhnliche_Rosskastanie), im
+// Spiel den ganzen Mai: Es zählt der Tag, nach dem sich der Ort richtet. Ohne gestellten Tag blüht nichts.
+const bluehend = new WeakMap();
+const kastanienbluete = () => heute() !== null && new Date(heute()).getMonth() === 4;
 export function ortsbaum(g, it, far, laub) {
   if (!laub || g?.info?.kind !== 'tree') return g;
   const name = it.name.replace(/Wiese$/, '');
@@ -1187,7 +1219,16 @@ export function ortsbaum(g, it, far, laub) {
   const anteil = name === 'treeObst' ? laub.obst : name === 'treeBirke' ? laub.birke : laub.buche;
   // Ein festes Los aus der Position vermeidet zusätzliche Würfe im Stream.
   const wert = it.x * 0.3767 + it.z * 0.2414;
-  if (wert - Math.floor(wert) < anteil) return g;
+  if (wert - Math.floor(wert) < anteil) {
+    if (name !== 'treeKastanie' || far || !kastanienbluete()) return g;
+    if (!bluehend.has(g)) bluehend.set(g, ohneWurf(() => {
+      const b = new Bau({ lod: 0, fade: 1.2, low: 0.82 });
+      b.wiese = name !== it.name;
+      kastanie(b, true);
+      return b.done(g.info);
+    }));
+    return bluehend.get(g);
+  }
   if (!kahl.has(g)) kahl.set(g, ohneWurf(() => {
     const b = new Bau({ lod: far ? 1 : 0, fade: 1.2, low: 0.82 });
     b.wiese = name !== it.name || name.startsWith('park');

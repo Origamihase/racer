@@ -714,6 +714,13 @@ console.log(`Album und Route: ${checks} Prüfungen`);
     const weg = sucheLines({ n: 0, list: [], orte: {}, ziele: {}, z: {} }, { stats: { reiseKm: km } }).weg;
     ok(weg.startsWith(fmtOdo(km) + ' gereist'), `Suche bei ${km} km: „${weg.split(',')[0]}“, Titel und Karte „${fmtOdo(km)}“`);
   }
+  // In der Pause gehören die Kilometer des laufenden Streams dazu: Seine Folgen stehen schon im Album. (30.12.2026: „0,0 km
+  // gereist, einen Brunnen gesehen“ neben „267 km“ auf der Karte)
+  const pause = sucheLines({ n: 1, list: [], orte: {}, ziele: {}, z: {} }, { stats: { reiseKm: 100 } }, 34500).weg;
+  ok(pause.startsWith(fmtOdo(134.5) + ' gereist'), `Suche in der Pause nach 34,5 km dieses Streams: „${pause.split(',')[0]}“ statt „${fmtOdo(134.5)} gereist“`);
+  const mainSrc = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  ok(/name === 'album'\) return \{[^}]*odo: paused \? game\.odometer : null/.test(mainSrc), 'main.js: Das Album in der Pause bekommt den Kilometerzähler des Streams nicht');
+  ok(/sucheBox\(card, album, d\.save, d\.odo\)/.test(readFileSync(new URL('../src/ui/album.js', import.meta.url), 'utf8')), 'album.js: Die Suche zeigt die Kilometer des laufenden Streams nicht');
   // jede Anzeige der Kilometer der ganzen Reise in src/ui geht durch fmtOdo (auf derselben Zeile)
   for (const f of readdirSync(new URL('../src/ui/', import.meta.url)).filter((f) => f.endsWith('.js'))) {
     readFileSync(new URL('../src/ui/' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => {

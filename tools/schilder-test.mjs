@@ -24,6 +24,7 @@ import { mulberry32 } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
+import { readFileSync } from 'node:fs';
 const ok = (c, text) => {
   checks++;
   if (!c) {
@@ -319,6 +320,19 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
     ok(banner.position.x >= -12 && banner.position.x <= 8, `das Banner hängt bei x = ${banner.position.x}`);
   }
   ok(kamen.size === BANNER.length, `${kamen.size} von ${BANNER.length} Sprüchen kamen an die Reihe`);
+  // Im Linksverkehr hängt keiner, der eine Straßenseite nennt, alle anderen schon. (30.12.2026: „Keep right, Adam!“ in England)
+  const links = new Set();
+  sc.linksBei = () => true;
+  for (let i = 0; i < 600; i++) {
+    const { tuch } = bruecken[i % 2].userData;
+    const n = tuch.canvas.texte.length;
+    sc.labelBridge(bruecken[i % 2], rnd);
+    links.add(tuch.canvas.texte.slice(n).map((t) => t.text).join(' '));
+  }
+  sc.linksBei = () => false;
+  const weg = [...kamen].filter((t) => !links.has(t));
+  ok(weg.length === 2 && weg.every((t) => /rechts|linke/i.test(t)) && ![...links].some((t) => /\b(rechts|links|rechte|linke)\b/i.test(t)), `Banner im Linksverkehr: es fehlen „${weg.join('“, „')}“`);
+  ok(/scenery\.linksBei = \(s\) => secLinks\(/.test(readFileSync(new URL('../src/world/xxl/world.js', import.meta.url), 'utf8')), 'world.js: Die Szenerie weiß nicht, wo man links fährt');
   ok(leinwaende === l0 && new THREE.Texture().id === t0 + 1 && schriftZahl() === vorher + 2, 'beim Bemalen entstanden neue Leinwände oder Texturen');
 }
 
