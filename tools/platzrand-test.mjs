@@ -161,12 +161,12 @@ function* flaechen(name) {
   ok(kante === 4, `die Gasse hat auf beiden Seiten einen Bordstein (${kante} von 4 Dreiecken senkrecht an der Fahrbahn)`);
 }
 {
-  // Kein Dreieck am Stamm (1 bis 3,2 m) spannt weit um ihn herum: Als ebene Flecken standen sie am Rand ab wie Klebezettel (17 cm)
+  // Kein Dreieck am Stamm (1 bis 3,2 m) spannt weit um ihn herum: Als ebene Flecken standen sie am Rand ab wie Klebezettel (14 cm)
   const T = [...flaechen('treePlatane')].filter(([e]) => e.every((q) => q[1] > 0.9 && q[1] < 3.3 && Math.hypot(q[0], q[2]) < 0.6));
   const farbe = ([, c]) => c[0][2] / c[0][0];
   const toene = [...new Set(T.map((t) => farbe(t).toFixed(2)))];
   const breit = T.map(([e]) => Math.max(...[0, 1, 2].map((k) => Math.hypot(e[k][0] - e[(k + 1) % 3][0], e[k][2] - e[(k + 1) % 3][2]))));
-  ok(T.length > 20 && toene.length >= 2 && Math.max(...breit) < 0.16, `Rinde der Platane: ${T.length} Dreiecke in ${toene.length} Tönen, keins spannt breiter als ${(100 * Math.max(...breit)).toFixed(0)} cm um den Stamm`);
+  ok(T.length > 20 && toene.length >= 2 && Math.max(...breit) < 0.1, `Rinde der Platane: ${T.length} Dreiecke in ${toene.length} Tönen, keins spannt breiter als ${(100 * Math.max(...breit)).toFixed(0)} cm um den Stamm`);
 }
 
 console.log(fails ? `${fails} FEHLER` : 'alles in Ordnung');
