@@ -485,7 +485,7 @@ function eckhaus(b) {
     loft(F, [[viereck(4.15, 4.05), oben - 0.02], [viereck(3.35, 3.35), m]], schieferhell);
     loft(F, [[viereck(3.5, 3.5), m], [viereck(0.06, 0.4), m + 1.9]], schieferhell, { bottom: true });
   });
-  F.box(0, m - 0.12, zm, 6.95, 0.14, 6.95, schatten, { bottom: true });
+  F.box(0, m - 0.14, zm, 6.95, 0.12, 6.95, schatten, { bottom: true }); // (endet unter der Dachhaut, nicht genau in ihr)
   vase(b, 0, m + 1.8, zm + 0.3, 1.2);
   // drei Gauben, neben der mittleren zwei blaue Löwen
   for (const x of [-1.78, 0, 1.78]) {
