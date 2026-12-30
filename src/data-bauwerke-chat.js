@@ -330,6 +330,10 @@ export const BAUWERK_CHAT = {
     'Am Rathaus 2018: „Was ich halt sehr auffällig finde, sind die mehreren Stromkästen“ 🔌😂', // v7vaRUgBeNw 20:22 bis 20:40
     '„Stellt euch vor, es ist 6 Uhr morgens“, hieß es 2018 am Rathaus. Dann Crêpes ohne Strom 🥞🔌', // v7vaRUgBeNw 20:22 bis 20:35
   ],
+  Narbonne: [
+    'Augsburg 2017: „Hört ihr die Glocken? Also die Spendenphase dürfte jetzt vorbei sein.“ 🔔😂', // hVvaesQ4uh0 2:56:43; die Glocken: plan/ORTE.md
+    'Flagge nicht erkannt? Dann „liegt das natürlich ausschließlich daran, dass es zu weit weg ist“', // JPueL2uHDsg 9:26, Paris 2024
+  ],
   Neuwied: [
     'Stein auf Stein bis zur Uhr! Adam 2023 in Neuwied: „auch ein bisschen hoch gestapelt“ 🧱😂', // uy5tdNgHiFw 9:04
     'Zaun vor der Kirche! Am Baumarkt-Stand hieß es hier 2023: „Einen Zaun kann ich empfehlen“ 🔨😂', // uy5tdNgHiFw 13:06
