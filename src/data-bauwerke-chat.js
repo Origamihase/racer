@@ -273,6 +273,14 @@ export const BAUWERK_CHAT = {
     'Adam 2017: „Ich will euch nämlich noch die Fachwerkhäuser zeigen.“ Bitte sehr, in Rot 🏘️❤️', // dlHhuuqDtjI 2:11:38
     'Hamburg 2017: „Ich dachte, die fahren schon durch den Torbogen.“ Hier geht das auch 🚕🏰', // AMnB8bdbpdM 2:21:47
   ],
+  Schwetzingen: [
+    'Glücksrad 2024: „die ganze Zeit einfach nur orange zu drehen“. Hier reicht ein Blick 🧡', // jKAoJwmRK3o 28:18
+    'Koblenz 2018, Adam im Schlossgarten: „Fühlt sich gut an, so frei.“ Hier ist auch Platz 🌳🎶', // GRBA3CXbrhk 2:29:16
+  ],
+  Erlangen: [
+    'Dortmund 2023, Adam vor einer Figur: „Ach so, warte mal, der ist echt, oder?“ Hier: acht 🗿', // Rk8wBt3yK2A 11:42
+    'Koblenz 2018: „Kommen wir zurück zu der Schönheit der Natur. Alles duftet schön.“ 🌹🏰', // SrPchdojOIc 12:33
+  ],
   Königsbrunn: [
     'Ein Riesenglobus! Adam beim Karneval 2023: „Du hast einen sehr schönen Globus auf dem Kopf“ 🌍', // pCal9GzbbYg 16:46
     '„Diese riesen Weltkugel da oben, ist das nicht geil?“ Adam 2024, passt hier genauso 🌍', // hTPANuVQmSE 0:24

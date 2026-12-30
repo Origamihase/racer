@@ -112,6 +112,8 @@ import { johanneskircheFeldkirch, marktFeldkirch } from './ortsbild-feldkirch.js
 import { marktRiedlingen } from './ortsbild-riedlingen.js';
 import { langeAnna } from './ortsbild-helgoland.js';
 import { rathausSchweinfurt } from './ortsbild-schweinfurt.js';
+import { schlossSchwetzingen } from './ortsbild-schwetzingen.js';
+import { schlossErlangen } from './ortsbild-erlangen.js';
 import { haupttorMdina } from './ortsbild-mdina.js';
 import { palastNarbonne } from './ortsbild-narbonne.js';
 import { rathausCoburg } from './ortsbild-coburg.js';
@@ -296,7 +298,7 @@ export function ortsbilder() {
   platz('Enschede', 'Textilfabrik in Twente', schlot(28), klinker(werk(18, 13, rot)), giebel(8, 11));
   platz('Erfurt', 'Domstufen und Severikirche', domstufen);
   platz('Erkelenz', 'Alter Markt mit Backsteinrathaus', stufen(14, 11), klinker(spitz(7, 29, rot)), linde(12));
-  platz('Erlangen', 'Hugenottenkirche', kirche(15, 12, sand), zwiebel(7, 28, sand, schiefer), land(10, 10, gelb, ton));
+  platz('Erlangen', 'Markgräfliches Schloss Erlangen vom Schlossgarten', schlossErlangen);
   platz('Erlensee', 'Wasserburg Rückingen mit Hoftor', wasserburg, bruchstein(boegen(1, 6, 6, stein)), giebel(8, 7, stein, schiefer));
   platz('Eschborn', 'Der 25 m hohe Stuhl vor den Bürotürmen', fach(9, 10), buero(11, 41), riesenstuhl);
   platz('Essen', 'Rote Stahlgerüste von Zollverein', rad('foerderturm', 5, rot), werk(16, 13, ziegel));
@@ -521,7 +523,7 @@ export function ortsbilder() {
   platz('Schneverdingen', 'Heidekirche zwischen Bäumen', tanne(14), spitz(5, 23, rot, kupfer), kirche(12, 8, ziegel, rot), linde(11));
   platz('Schriesheim', 'Altes Rathaus', rathausSchriesheim);
   platz('Schweinfurt', 'Rathaus am Markt', rathausSchweinfurt);
-  platz('Schwetzingen', 'Gartenmoschee mit Minaretten', spitz(4, 26, rosa, kupfer), kuppel(15, 19, rosa, schiefer), spitz(4, 26, rosa, kupfer));
+  platz('Schwetzingen', 'Schloss Schwetzingen von der Gartenseite', schlossSchwetzingen);
   platz('Seattle', 'Space Needle', buero(10, 21, stahl), aussicht('nadel', 49, weiss), buero(9, 29, glas));
   platz('Seefeld in Tirol', 'Pfarrkirche St. Oswald am Dorfplatz', oswaldSeefeld);
   dahinter('Seefeld in Tirol', 'Seekirchl vor den Bergen', tanne(15), kuppel(12, 15, weiss, schiefer), zwiebel(5, 21, weiss, kupfer));
