@@ -1157,7 +1157,10 @@ export class NavModel {
   rebuild() {
     const trip = this.trip;
     this.curVersion = trip.version;
-    const { pieces, pen } = this.build(trip.cur, null);
+    // Eben an einer Ausfahrt ab, die der Plan nicht nahm: Ihr Zweig ist noch nicht gebaut (buildRoute baut nur den
+    // geplanten) und beginnt, wo die Autobahn aufhört. Ohne ihr Ende finge er südlich des Knotens Richtung Norden an
+    const vor = trip.cur.fork && this.cache.get(trip.cur.fork.sec.id);
+    const { pieces, pen } = this.build(trip.cur, vor ? vor.pen : null);
     const cur = new Line();
     for (const p of pieces) cur.push(p.pts, p.s0, p.s1, p.kind);
     this.cur = cur;

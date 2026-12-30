@@ -25,7 +25,8 @@
 //   Zahl; eine Entfernungstafel, die das Ziel nennt, zeigt die Kilometer des Navis; jeder Abschnitt zählt, was die
 //   Karte für seine Kante sagt (Rampen, Verbindungen und Orte: ihre Meter).
 // - Karte und Ansage auf vielen Fahrten (auch an Ausfahrten ab, die das Navi nicht nennt): Das Auto der
-//   Karte läuft je Meter Straße höchstens KARTE.schnell-mal so weit wie im Mittel des Abschnitts und steht nie.
+//   Karte läuft je Meter Straße höchstens KARTE.schnell-mal so weit wie im Mittel des Abschnitts und steht nie, und baut
+//   das Navi seinen Weg neu, bleibt es, wo es ist.
 // - Die erste Runde eines Streams (navi.js OPENING, economy.js OPENING_CALM): Bis zum ersten Halt an einem Brunnen
 //   nennen die Gebote nur nahe Orte (höchstens OPENING.secs im Tempo des Navis, nie den Startort, nie mit „Bitte
 //   wenden“ als erster Ansage), kein spätes Gebot kurz vor dem Ziel und keins, während der Wagen schon im Zielort
@@ -1257,14 +1258,14 @@ if (OPENINGS > 0) {
 // --- Karte und Ansage auf vielen Fahrten --------------------------------------------------------------------------------
 // Fehlersuche 30.12.2026: Wo die Welt zwei Flüsse unter eine Brücke legt, lief das Auto
 // der Karte bis zu 13,5-mal so schnell wie im Mittel (A1 vor dem Westhofener Kreuz: 5,7 km je Sekunde), auf 38 von 119
-// Fahrten.
+// Fahrten; und an jeder Ausfahrt, die das Navi nicht nannte, sprang es 280 m nach Süden und drehte nach Norden.
 // (gemessen: 3,5-mal vor Leuna, wo zwei Brücken je eines Flusses dicht hintereinander stehen, sonst höchstens 3-mal;
 // am langsamsten 0,12 m je Meter Straße. So langsam ist es, wo ein Fluss auf der Karte gleich am Knoten liegt: Die Brücke
 // der Welt braucht Abstand von ihm, und das Auto der Karte muss über den Fluss, wenn der Wagen auf ihr ist, bruecken-test)
-const KARTE = { schnell: 3.6, steht: 0.1 };
+const KARTE = { schnell: 3.6, steht: 0.1, sprung: 20 };
 {
   const rng = mulberry32(3012);
-  const K = { fahrten: 0, schritte: 0, falsch: 0, schnell: 0, langsam: Infinity, kurz: new Set() };
+  const K = { fahrten: 0, schritte: 0, neu: 0, falsch: 0, schnell: 0, langsam: Infinity, kurz: new Set(), sprung: 0 };
   /** Vom Ort p0 zum Ort p1; abwege: an manchen Gabelungen anders als das Navi (falsch ab oder vorbei). */
   const fahre = (p0, p1, abwege) => {
     const trip = new Trip({ start: p0.node, place: p0.i, rng });
@@ -1292,7 +1293,22 @@ const KARTE = { schnell: 3.6, steht: 0.1 };
       K.schritte++;
       K.falsch += evs.filter((e) => e.type === 'fork' && e.wrong && e.taken === 'exit').length;
       const jeKm = kmPerUnit(nav.pose.y) * 1000; // Meter je Karteneinheit
-      if (nav.cur === alt && trip.section === sec && !nav.hop && (sec.kind === 'ab' || sec.kind === 'land')) {
+      if (nav.cur !== alt) {
+        // der Weg ist neu: dieselbe Stelle auf dem alten und dem neuen (der neue beginnt vielleicht erst hier)
+        const s = Math.max(s0, nav.cur.map[0].s0);
+        const a = alt.aOf(s);
+        const b = nav.cur.aOf(s);
+        if (a >= 0 && b >= 0 && !nav.hop) {
+          const P = [0, 0];
+          const Q = [0, 0];
+          alt.at(a, P);
+          nav.cur.at(b, Q);
+          const d = Math.hypot(P[0] - Q[0], P[1] - Q[1]) * jeKm;
+          K.neu++;
+          K.sprung = Math.max(K.sprung, d);
+          ok(d <= KARTE.sprung, `Das Auto der Karte springt beim Neubau des Wegs um ${d.toFixed(0)} m (${wo()})`);
+        }
+      } else if (trip.section === sec && !nav.hop && (sec.kind === 'ab' || sec.kind === 'land')) {
         const v = ((nav.pose.a - a0) * jeKm) / ds;
         const mittel = ((nav.cur.aOf(sec.s1 - 1e-6) - nav.cur.aOf(sec.s0)) * jeKm) / sec.len;
         ok(v <= KARTE.schnell * mittel + 1e-6, `Das Auto der Karte rast: ${(v / mittel).toFixed(1)}-mal so schnell wie im Mittel (${wo()}, vor ${nodeTitle(sec.node)})`);
@@ -1314,9 +1330,10 @@ const KARTE = { schnell: 3.6, steht: 0.1 };
     const nah = um(p, 250);
     if (nah.length) fahre(p, nah[Math.floor(rng() * nah.length)], i % 2 === 1);
   }
-  ok(K.schritte > 1e6 && K.falsch >= 15, `Karte und Ansage: zu wenig geprüft (${K.schritte} Schritte, ${K.falsch}× falsch ab)`);
+  ok(K.neu > 3000 && K.falsch >= 15, `Karte und Ansage: zu wenig geprüft (${K.neu}× neu gebaut, ${K.falsch}× falsch ab)`);
   console.log(
-    `Karte und Ansage: ${K.fahrten} Fahrten, ${K.falsch}× ab, wo das Navi geradeaus wollte · Auto der Karte höchstens ${fmt(K.schnell, 1)}-mal so schnell wie im Mittel, mindestens ${fmt(K.langsam, 2)} m je Meter Straße (ohne ${K.kurz.size} Abschnitte, von denen die Karte weniger Meter zeigt als die Straße hat)`,
+    `Karte und Ansage: ${K.fahrten} Fahrten, ${K.falsch}× ab, wo das Navi geradeaus wollte · Auto der Karte höchstens ${fmt(K.schnell, 1)}-mal so schnell wie im Mittel, mindestens ${fmt(K.langsam, 2)} m je Meter Straße (ohne ${K.kurz.size} Abschnitte, von denen die Karte weniger Meter zeigt als die Straße hat), ` +
+      `${K.neu}× neu gebaut mit höchstens ${fmt(K.sprung, 1)} m Sprung`,
   );
 }
 
