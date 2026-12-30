@@ -29,7 +29,8 @@ import { secLinks } from './linksverkehr.js';
  * bis in den Dunst, dazu der Übergang) · gap: mindestens so viel Land zwischen den Ruhezonen zweier Brücken · deg:
  * Winkel gegen die Senkrechte zur Straße (höchstens) · reach: so weit nach beiden Seiten reicht das Wasser (Dunst ab
  * 1550 m dicht) · win: so weit vom Anfang und Ende eines Abschnitts bleibt die Mitte jeder Ruhezone weg (Knotenpunkte,
- * Szenenwechsel im Wald, Ortstafel).
+ * Szenenwechsel im Wald, Ortstafel) · eile: Liegen die Gewässer einer Brücke auf der Karte weit auseinander, fährt das
+ * Auto der Karte zwischen ihnen höchstens so viel Mal so schnell wie im Mittel des Abschnitts.
  */
 export const BRIDGE = {
   half: [95, 42, 20],
@@ -41,6 +42,7 @@ export const BRIDGE = {
   deg: 4,
   reach: 1500,
   win: { ab: [420, 420], land: [220, 220], zub: [420, 90], back: [640, 140] },
+  eile: 3,
 };
 /** Halbe Länge der geraden, ebenen Ruhezone um eine Brücke mit halber Wasserbreite half. */
 export const zoneHalf = (half) => half + BRIDGE.bank + BRIDGE.slack;
@@ -340,9 +342,10 @@ const secCache = new WeakMap();
 /**
  * Brücken eines Abschnitts der Fahrt (trip.js), nach Lage geordnet: [{s (Meter ab Abschnittsanfang: Mitte des
  * Wassers), half, drop, ang (Winkel des Flusses gegen die Senkrechte zur Straße, rad, + = rechtes Ende voraus), name,
- * cls, zone (halbe Länge der geraden, ebenen Ruhezone), map: [{x, y}] (die Stellen auf der Karte, über die das Auto
- * fährt, während der Wagen über die Mitte dieser Brücke fährt, mit Name, Klasse und Lage auf dem Fluss wie lineWater), key}]. Ortsdurchfahrten: [] (die Flussorte bauen ihren
- * Fluss selbst, rivers.js).
+ * cls, zone (halbe Länge der geraden, ebenen Ruhezone), map: [{x, y, s}] (die Stellen auf der Karte, über die das Auto
+ * fährt, während der Wagen bei s über diese Brücke fährt, mit Name, Klasse und Lage auf dem Fluss wie lineWater), key}].
+ * Ein Wasser unter der Brücke: s ist ihre Mitte. Mehrere: rund um ihre Mitte verteilt wie auf der Karte. Ortsdurchfahrten:
+ * [] (die Flussorte bauen ihren Fluss selbst, rivers.js).
  */
 export function sectionWater(sec) {
   let out = secCache.get(sec);
@@ -388,6 +391,13 @@ export function sectionWater(sec) {
       const half = items.length > 1 ? g.z - BRIDGE.bank - BRIDGE.slack : main.half;
       const cls = Math.min(...items.map((it) => it.q.cls));
       const sgn = main.q.sin >= 0 ? 1 : -1;
+      // Mehrere Gewässer unter dieser einen Brücke: Nahe überquert das Auto der Karte im üblichen Tempo, weiter
+      // auseinander liegende über die halbe Breite des Wassers verteilt. Liegen sie Kilometer auseinander (die Welt hat
+      // auf kurzen Kanten nur für eine Brücke Platz), wäre das ein Satz über die Karte: dann höchstens BRIDGE.eile-mal
+      // so schnell wie im Mittel, die äußeren kommen dafür kurz vor und hinter der Brücke
+      const weit = items[items.length - 1].d - items[0].d;
+      const breit = Math.max(Math.min(weit, half), weit / BRIDGE.eile);
+      const stelle = (it) => g.s + (weit > 0 ? ((it.d - items[0].d) / weit - 0.5) * breit : 0);
       const ang = sgn * Math.min(BRIDGE.deg, 1 + Math.abs(Math.asin(clamp(main.q.sin, -1, 1))) * (180 / Math.PI) * 0.06) * (Math.PI / 180);
       out.push({
         s: g.s,
@@ -397,7 +407,7 @@ export function sectionWater(sec) {
         name: main.q.name,
         cls,
         zone: g.z,
-        map: items.map((it) => ({ x: it.q.x, y: it.q.y, a: it.q.a, name: it.q.name, cls: it.q.cls, ri: it.q.ri, j: it.q.j, t: it.q.t })),
+        map: items.map((it) => ({ x: it.q.x, y: it.q.y, s: stelle(it), a: it.q.a, name: it.q.name, cls: it.q.cls, ri: it.q.ri, j: it.q.j, t: it.q.t })),
         key: ref + ':' + Math.round(main.q.a * 1e5),
       });
     }

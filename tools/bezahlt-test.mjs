@@ -3,7 +3,7 @@
 // 33,50 € für die „Ehrenrunde der Polizei Gifhorn“, und niemand kam. Die Polizei fährt nur auf der Autobahn vor, auf der
 // Mini Adam fährt, verkehr-test, und wurde der Topf woanders voll, fiel die Ehrenrunde aus: 12 von 24 Mal in acht
 // simulierten Streams. In den Szenen und aus der Drohne ging die Kofferraum-Kamera an, die nur der Mittelbildschirm zeigt.)
-import { AKTIONEN, MEGAFON_WUENSCHE, SAMMELAKTIONEN } from '../src/data.js';
+import { AKTIONEN, HEY_OMI, MEGAFON_WUENSCHE, SAMMELAKTIONEN } from '../src/data.js';
 import { places } from '../src/map/graph.js';
 import { DRIVERS, makeStream } from './stream-sim.mjs';
 
@@ -184,6 +184,34 @@ const hinweis = (S, re, ab) => S.log.toast.filter((x) => x.t >= ab && re.test(x.
   ok(wunsch().length === 1 && !g.tv, `Megafon-Wunsch: Nach der Folge ruft ihn niemand (${wunsch().length}-mal)`);
   console.log('Megafon-Wunsch: nach der Szene');
 }
+
+// --- 5. „Hey OMI“ wartet hinter einer Szene ---------------------------------------------------------------------------------
+// (30.12.2026: James dankte für »Hey OMI«, die 5 € waren gebucht, und gleich danach begann ein Ladestopp oder eine Folge:
+// Die Bitte entfiel still, und die nächste zahlte schon für die nächste. Etwa jede dreißigste war nie zu hören)
+for (const [szene, an, aus] of [
+  ['Laden', (g) => Object.defineProperty(g, 'charging', { get: () => true, configurable: true }), (g) => delete g.charging],
+  ['Kaugummiautomat', (g) => Object.defineProperty(g, 'automat', { get: () => ({}), configurable: true }), (g) => delete g.automat],
+]) {
+  const { S, g, step } = stream(7);
+  step(30);
+  for (let i = 0; i < 600 && (g.tv || g.charging || g.automat || g.funkloch > 0 || g.speech.busy); i++) step(0.5);
+  const t0 = g.t;
+  const bitte = HEY_OMI[(g.heyOmiN || 0) % HEY_OMI.length].bitte;
+  g.liveAktion(AKTIONEN.find((a) => a.id === 'heyomi'), 'Brunnenfreund');
+  an(g);
+  const da = () => S.log.speak.filter((l) => l.t >= t0 && l.who === 'durchsage' && l.text === bitte).length;
+  // (die Szene steht hier still, ohne Ladevorgang oder Ziehung: länger als die 40 s, die eine unbezahlte Durchsage wartet)
+  for (let i = 0; i < 100; i++) {
+    step(0.5);
+    an(g);
+  }
+  const mitten = da();
+  aus(g);
+  for (let i = 0; i < 480 && !da(); i++) step(0.5);
+  ok(!mitten, `Hey OMI, ${szene}: Die Bitte platzt in die Szene`);
+  ok(da() === 1, `Hey OMI, ${szene}: bezahlt und danach ${da()}-mal zu hören statt einmal`);
+}
+console.log('Hey OMI: nach der Szene');
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);

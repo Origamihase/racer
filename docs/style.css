@@ -1281,7 +1281,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
   .pause-card > .menu.row .btn { padding-inline: 13px; }
 }
 .summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 14px 0; }
-.sum { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; }
+.sum { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .sum .k { font-size: 12px; color: var(--sub); }
 .sum .v { font-weight: 700; font-size: 16px; }
 .sum .v.minus { color: #ff8a80; }
@@ -1767,6 +1767,8 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .card h2 { font-size: 24px; }
   .wallet { font-size: 18px; }
   .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  /* „Heinzelmännchenbrunnen, Köln“ lag in halber Breite auf der Zahl daneben (30.12.2026) */
+  .sum.breit { grid-column: 1 / -1; }
 }
 
 /* --- BrunnenTV-Album der Reise (src/ui/album.js) ---------------------------------------------------------------- */

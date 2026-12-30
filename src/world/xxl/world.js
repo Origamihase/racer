@@ -14,6 +14,7 @@
 // geplanter Zweig sieht genauso aus wie vorher.
 import * as THREE from 'three';
 import { Trip, J, R as rampR } from '../../game/trip.js';
+import { secLinks } from '../../map/linksverkehr.js';
 import { hashString, mulberry32 } from '../../util.js';
 import { rufe } from '../../ui/errorbox.js';
 import { FramePool } from './frames.js';
@@ -91,6 +92,7 @@ export class XxlWorld {
     // keine Zufallstexte auf Schildern (COMMON.md 9): die Schilderbrücken tragen Entfernungstafeln aus der Fahrt
     scenery.gantryTexts = (s) => this.gantryTexts(s);
     scenery.schildSprache = (s) => this.schildSprache(s);
+    scenery.linksBei = (s) => secLinks(this.view?.secs.find((c) => s >= c.s0 && s < c.s1));
     this.ground = new Ground(this.root);
     // seine Farbe in der Gegend, durch die der Wagen gerade fährt (bodenfarbe.js)
     this.bodenfarbe = new Bodenfarbe(BODEN);

@@ -11,6 +11,7 @@ import { BAU_LEN, bauGasse, bauShift, bauShiftRate, gelbPhase, bauStilName, bauG
 import { folge } from '../zufall.js';
 import { ROAD } from '../textures.js';
 import { fmtRoad } from '../map/navroute.js';
+import { smoothstep } from '../util.js';
 
 /**
  * every: so viele Meter liegen zwischen zwei Baustellen (die erste nach first), ahead: so weit vor dem Wagen beginnt
@@ -24,6 +25,12 @@ import { fmtRoad } from '../map/navroute.js';
  * wie sonst, fiele gut jede fünfte Baustelle aus: tools/baustellenschilder-test.mjs).
  */
 export const BAUSTELLE = { first: [5000, 8000], every: [10000, 16000], ahead: 1300, sign: 1000, limit: 200, room: 250, cool: 1.2, zone: 80, brake: 250, tidy: 300, nah: 250, pad: 0.04, touch: 0.01, look: 0.9, shift: 20 };
+
+/**
+ * Auf so vielen Metern laufen die Grenzen des Wagens am Beginn der Baustelle vom Rand der Straße auf die Gasse zu:
+ * rechts, solange dort noch keine Bake steht (die erste steht bei gut 60 m, bakenBetween), links bis zur zweiten.
+ */
+export const EINLAUF = { links: 9, rechts: 54 };
 
 /** Eine Strecke, wie OMI sie sagt: auf 100 Meter genau, „in einem Kilometer“, „in 800 Metern“. */
 export function strecke(m) {
@@ -117,12 +124,16 @@ export class Baustelle {
       }
       const half = p.w / 2 + BAUSTELLE.pad;
       const L = p.limits;
-      const left = Math.max(L.left, G.left + half);
-      const right = Math.min(L.right, G.right - half);
+      // (die Gasse beginnt schmaler, als der Wagen fahren darf: rechts am Rand der Fahrspuren, links ein Stück vor der
+      // Leitplanke. Die Grenzen laufen darum vom Fahrbahnrand her zu, EINLAUF. 30.12.2026: Wer auf dem Standstreifen
+      // hineinfuhr, stand im nächsten Bild 3,5 m weiter links auf der rechten Spur, oft in einem anderen Wagen. Solange
+      // rechts noch keine Bake steht, zählt es auch nicht als Berührung)
+      const left = Math.max(L.left, L.left + (G.left + half - L.left) * smoothstep(0, EINLAUF.links, u));
+      const right = Math.min(L.right, L.right + (G.right - half - L.right) * smoothstep(0, EINLAUF.rechts, u));
       // liegt der Wagen an den Baken an (die Verengung oder Verschwenkung schiebt ihn, oder er lehnt sich an), zählt das
       // wie Streifen (wer aktiv hineinlenkt, schrammt dazu wie an der Leitplanke: rail)
       if (p.x < left + BAUSTELLE.touch) this.touch(-1, true);
-      else if (p.x > right - BAUSTELLE.touch) this.touch(1, true);
+      else if (p.x > right - BAUSTELLE.touch && u > EINLAUF.rechts) this.touch(1, true);
       // die Spuren der Autobahn mit der Verschwenkung der Gasse, und wie schnell sie gerade quer wandern: Spurhalte-
       // assistent, Tipp und Wischen führen in die beiden Gassenspuren beiderseits der gelben Leitlinie und fahren den
       // Schwenk mit (Audit 9, Befund FP1, 16.12.2026: Die Grenzen schwenkten mit, die Spuren blieben die der Autobahn –

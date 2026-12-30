@@ -4,13 +4,15 @@
 // gilt: Jede Stelle, an der sein Weg über Wasser der Karte führt (map/water.js), ist in der Welt eine Brücke über
 // dieses Wasser (map/crossings.js sectionWater), und das Auto der Karte steht genau dann auf dem Strich des Flusses,
 // wenn der Wagen über die Mitte der Brücke fährt. Jede Brücke der Welt liegt auf dem Weg der Karte über ihrem Wasser.
+// Hat die Welt für mehrere Gewässer nur eine Brücke, liegen sie dicht um sie, und das Auto der Karte rast nicht dorthin.
 // Dazu die Lage der Brücken: im Fenster ihres Abschnitts, nicht übereinander, für denselben Abschnitt dieselben.
 // Und ihr Bau, jede Bauart aus dem Wagen angesehen: Nirgends sieht man durch ein Bauteil hindurch.
 const G = await import('../src/map/graph.js');
 const { Trip, J } = await import('../src/game/trip.js');
-const { NavModel } = await import('../src/map/navroute.js');
+const { NavModel, sectionPieces } = await import('../src/map/navroute.js');
 const { sectionWater, zubLine, townEdge, BRIDGE, lineWater } = await import('../src/map/crossings.js');
 const { dePts } = await import('../src/map/navroute.js');
+const { polyLength } = await import('../src/map/mapview.js');
 const { secLinks } = await import('../src/map/linksverkehr.js');
 const { startNode } = await import('../src/game/starts.js');
 // die zwölf Startorte bis zum 07.12.2026 (seitdem kann jeder Ort einer sein; den Weg aus jedem prüft startorte-test)
@@ -157,6 +159,12 @@ ok(stat.navi > 300, `Wasser der Brücken in der Nahansicht des Navis geprüft ($
 // Fluss der Karte auf dem Weg in Fahrtrichtung (lineWater auf dePts, „+ = sein rechtes Ende liegt voraus“) – in beiden
 // Richtungen jeder Kante; im Linksverkehr mit Absicht andersherum (die Simulation ist dort seitenverkehrt). Vorher
 // drehte sectionWater das Vorzeichen für die Richtung b→a um: jede zweite Brücke stand verkehrt herum schräg.
+// Und das Tempo des Autos der Karte (Fehlersuche 30.12.2026): Zwischen zwei Brücken läuft es höchstens EILE-mal so weit je
+// Meter Straße wie im Mittel der Kante. Wo die Welt zwei Flüsse unter eine Brücke legt, die auf der Karte bis zu 14 km
+// auseinander liegen, waren es bis zu 13,5-mal (A1 Kreuz Dortmund/Unna – Westhofener Kreuz: 12,6 km auf 80 m), auf 38
+// davon mehr als 3-mal. (gemessen: 3,2-mal zwischen zwei Brücken je eines Flusses, unter einer gemeinsamen 3-mal)
+const EILE = 3.3;
+const tempo = { kanten: 0, mehrere: 0, max: 0 };
 const schraeg = { 0: { ok: 0, bad: 0 }, 1: { ok: 0, bad: 0 }, links: 0 };
 {
   let n = 0;
@@ -189,10 +197,25 @@ const schraeg = { 0: { ok: 0, bad: 0 }, 1: { ok: 0, bad: 0 }, links: 0 };
         ok(Math.abs(b.ang) <= (BRIDGE.deg * Math.PI) / 180 + 1e-9 && b.half > 0 && b.drop > 0, `Kante ${i}: Brücke ${b.name} mit Maßen`);
         worst = Math.max(worst, b.half);
       }
+      if (B.length) {
+        const teile = sectionPieces({ ...sec, id: de, node: G.deTo(de), place: -1 }, null, undefined);
+        const weit = teile.map((p) => polyLength(p.pts));
+        const mittel = weit.reduce((a, b) => a + b, 0) / len;
+        const v = Math.max(...teile.map((p, k) => weit[k] / (p.s1 - p.s0) / mittel));
+        const strecke = `Kante ${i} ${dir ? 'b→a' : 'a→b'} (${G.deRoad(de).label} nach ${G.nodeTitle(G.deTo(de))})`;
+        tempo.kanten++;
+        tempo.max = Math.max(tempo.max, v);
+        ok(v <= EILE, `${strecke}: Das Auto der Karte läuft zwischen zwei Brücken ${v.toFixed(1)}-mal so schnell wie im Mittel`);
+        if (B.some((b) => b.map.length > 1)) {
+          tempo.mehrere++;
+          for (const m of checkSection({ ...sec, id: de }, teile)) ok(false, `${strecke}: ${m}`);
+        }
+      }
       const B2 = sectionWater({ ...sec });
       ok(B2.length === B.length && B2.every((b, k) => b.s === B[k].s && b.key === B[k].key), `Kante ${i}: dieselben Brücken für denselben Abschnitt`);
     }
   }
+  ok(tempo.kanten > 1000 && tempo.mehrere >= 20, `Tempo auf der Karte nur an wenigen Kanten geprüft: ${JSON.stringify(tempo)}`);
   ok(n > 500, `Brücken auf den Kanten (${n}, breiteste ${worst.toFixed(0)} m halb)`);
   ok(schraeg[0].ok + schraeg[0].bad > 500 && schraeg[1].ok + schraeg[1].bad > 500 && schraeg.links > 10, `Schräge der Brücken nur an wenigen geprüft: ${JSON.stringify(schraeg)}`);
 }
@@ -245,5 +268,5 @@ const bauarten = new Set();
   ok(bauarten.size >= 8, `nur ${bauarten.size} Bauarten von Brücken gebaut`);
 }
 
-console.log(fails ? `${fails} Fehler in ${checks} Prüfungen` : `Brücken: alles in Ordnung (${JSON.stringify({ ...stat, arrived: arrivedN, kinds, wetTowns: wetTowns.length, bauarten: bauarten.size })}; Schräge wie der Fluss der Karte: a→b ${schraeg[0].ok}, b→a ${schraeg[1].ok}, davon ${schraeg.links} im Linksverkehr gespiegelt; ${checks} Prüfungen)`);
+console.log(fails ? `${fails} Fehler in ${checks} Prüfungen` : `Brücken: alles in Ordnung (${JSON.stringify({ ...stat, arrived: arrivedN, kinds, wetTowns: wetTowns.length, bauarten: bauarten.size })}; Schräge wie der Fluss der Karte: a→b ${schraeg[0].ok}, b→a ${schraeg[1].ok}, davon ${schraeg.links} im Linksverkehr gespiegelt; Auto der Karte auf ${tempo.kanten} Kanten mit Brücken höchstens ${tempo.max.toFixed(1)}-mal so schnell wie im Mittel, auf ${tempo.mehrere} davon mehrere Gewässer unter einer Brücke; ${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

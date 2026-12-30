@@ -19,7 +19,7 @@ import { limitsFor, autoDrive, autoTarget } from '../src/world/xxl/plan.js';
 import { places } from '../src/map/graph.js';
 import { mulberry32 } from '../src/util.js';
 import { Baustelle } from '../src/game/baustelle.js';
-import { BAU, BAU_LEN, bauShift, bauShiftRate } from '../src/world/baustelle-plan.js';
+import { BAU, BAU_LEN, bakenBetween, bauGasse, bauShift, bauShiftRate } from '../src/world/baustelle-plan.js';
 import { readdirSync } from 'node:fs';
 
 const VERBOSE = process.argv.includes('--verbose');
@@ -589,6 +589,43 @@ section('Baustelle: Spuren der Gasse');
         check(`${how} mitten im Schwenk (u ${uTip} m) von der ${NAME[lane]} Gassenspur${S}: endet in der Mitte der verschobenen Nachbarspur (± 5 cm), bleibt dort ohne Bake`, r.done && Math.abs(r.done.off) < 0.05 && r.wrong === 0 && r.maxOff < 0.3 && r.touches === 0, r.done ? `fertig bei u ${f3(r.done.u)} m, ${f3(r.done.off)} m daneben; ${fmt(r)}` : 'kein Spurwechsel');
         const a = gasse({ lane, uTip, how, sens, opts: { laneAssist: 'aus' } });
         check(`${how} ohne Assistent mitten im Schwenk von der ${NAME[lane]} Gassenspur${S}: endet in der Mitte der verschobenen Nachbarspur (± 5 cm)`, a.done && Math.abs(a.done.off) < 0.05, a.done ? `${f3(a.done.off)} m daneben` : 'kein Spurwechsel');
+      }
+    }
+  }
+  // Wer vom Standstreifen oder ganz links in die Baustelle fährt, wird auf den ersten Metern hineingeführt, nicht in einem
+  // Bild versetzt, und steht vor der ersten rechten Bake in der Gasse. (30.12.2026: Er sprang im ersten Bild 3,5 m nach
+  // links, oft in einen anderen Wagen)
+  {
+    const erste = Math.min(...bakenBetween(0, BAU_LEN).filter((b) => b.side > 0).map((b) => b.u));
+    for (const [wo, x0] of [['Standstreifen', PROFILES.ab.xmax], ['linker Rand', PROFILES.ab.xmin]]) {
+      for (const kmh of [60, 130, 200]) {
+        const p = new Player();
+        p.reset({});
+        p.configure({ laneAssist: 'aus', curveAssist: 'sanft' });
+        const g = new Proxy({ player: p, offAutobahn: false, traffic: { work: null }, t: 0 }, { get: (t, k) => (k in t ? t[k] : leer) });
+        const bau = new Baustelle(g);
+        bau.zone = { s0: S0, touches: 0, entered: false, done: false, t0: 0, work: { s0: S0 } };
+        g.traffic.work = bau.zone.work;
+        p.s = S0 - 20;
+        p.x = x0;
+        p.speed = kmh * KMH;
+        p.cruiseSet = p.speed;
+        const dt = 1 / 60;
+        let sprung = 0;
+        let quer = 0;
+        let drin = null;
+        while (p.s < S0 + BAU.taper) {
+          g.t += dt;
+          p.setLimits({ left: PROFILES.ab.xmin, right: PROFILES.ab.xmax, lanes: PROFILES.ab.lanes, shoulder: 7.9, extraLane: null, laneDrift: 0 });
+          bau.update();
+          const x = p.x;
+          p.update(dt, { steer: 0, steerKey: 0, steerLog: [], analog: 0, throttle: 0, brake: 0, lane: 0 }, {});
+          sprung = Math.max(sprung, Math.abs(p.x - x));
+          quer = Math.max(quer, Math.abs(p.x - x) / Math.max(1e-6, p.speed * dt));
+          const u = p.s - S0;
+          if (u >= erste - 1 && drin === null) drin = p.x + p.w / 2 <= bauGasse(u).right + 0.1 && p.x - p.w / 2 >= bauGasse(u).left - 0.1;
+        }
+        check(`${wo}, ${kmh} km/h: in die Baustelle geführt statt versetzt`, quer < 0.25 && drin, `${f3(sprung)} m in einem Bild, ${f3(quer)} m quer je Meter, vor der ersten rechten Bake ${drin ? 'in' : 'neben'} der Gasse`);
       }
     }
   }
