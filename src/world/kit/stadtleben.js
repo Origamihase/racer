@@ -10,7 +10,7 @@
 // BrunnenTV), am Kaugummiautomaten, am Ladepark, in der freien Parklücke am Weihnachtsmarkt und vor dessen erster Hütte auch
 // nicht (dort steigt Mini Adam aus). Niemand steht einem Brunnen im Weg (layout.js sightBlockers) oder in dem, was der Plan aufgestellt hat.
 // Alles hängt nur am Ort: derselbe Plan, dieselben Leute (tools/gehende-test.mjs).
-import { rng } from './citycore.js';
+import { rng, stumm } from './citycore.js';
 import { STREET, aabb, hashKey, sightBlockers, vorTiefe, vorbauHaus } from './layout.js';
 import { shuffle } from '../../util.js';
 
@@ -375,10 +375,12 @@ export function gemeinsam(r, { spaet, gross }) {
  * (hin und her, layout.js planWalkers), bahn mit s0, quer und laengs, mit (Gespräch), hand, hund, eile. dinge: was sie
  * mitbringen und was stehen bleibt (Gitarrenkoffer, Rad), Bausteine wie in plan.items. unter: die Menschen des Plans, die dort
  * keinen Regenschirm aufspannen können (bei leute: unter).
- * infoOf: Angaben der Bausteine · uhr: Uhrzeit in Minuten · platz: [Hüllen], die frei bleiben (die Fangruppe am Brunnen) ·
+ * angaben: Angaben der Bausteine (city.js info) · uhr: Uhrzeit in Minuten · platz: [Hüllen], die frei bleiben (die Fangruppe am Brunnen) ·
  * fans: die Leute darin, wie leben.js darsteller sie bekommt; auch bei ihnen steht dann unter.
  */
-export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [], fans = [] } = {}) {
+export function* lebenPlanen(plan, angaben, { uhr = 840, platz = [], fans = [] } = {}) {
+  // (Ein stumm gebauter Baustein, etwa vom Rand des Platzes, holt seine Würfe nicht hier nach: citycore.js stumm)
+  const infoOf = (name) => stumm(() => angaben(name), true);
   const ort = plan.place.key ?? plan.place.name;
   const r = rng(hashKey('Stadtleben ' + ort));
   const los = LOS[plan.size] ?? LOS.klein;
