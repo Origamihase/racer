@@ -16,7 +16,7 @@ import { cityKit } from './towns.js';
 import { buildAutomat } from '../../models/kaugummiautomat.js';
 import { STREET } from '../kit/layout.js';
 import { schriftTextur, schriftFeld, sammleFelder } from '../../schrift.js';
-import { spracheBei } from './landessprache.js';
+import { landOf, spracheBei } from './landessprache.js';
 import { inSprache, wort } from '../../aufschriften/sprachen.js';
 
 const FONT = '"DIN Alternate", "Arial Narrow", Arial, sans-serif';
@@ -24,6 +24,8 @@ const BLUE = '#1452a8';
 const WHITE = '#ffffff';
 const YELLOW = '#f6c51b';
 const INK = '#151515';
+const SCHILDROT = '#d23a2c';
+const GRUEN = '#0f6b3c';
 const PX = 150; // Pixel je Meter Tafel
 
 /** Text auf höchstens maxW Pixel Breite: erst schmaler (bis 72 %), dann kleiner. Nie abgeschnitten. */
@@ -361,15 +363,31 @@ function aufTexture(road, towards, wM, hM) {
   return toTexture(c);
 }
 
-/** Gelbe Ortstafel; end: Ortsende mit rotem Schrägbalken. Lange Namen in zwei Zeilen. */
-function townTexture(name, end, wM, hM) {
+// Ortstafeln sehen in jedem Land anders aus, die gelbe gibt es nur in Deutschland. [Grund, Schrift, Rand am Ortsanfang]:
+// Frankreich weiß mit rotem Rand (vroomvroom.fr, „fond blanc, comprenant également une bordure rouge“, am Ortsende schwarz),
+// Schweiz auf Hauptstraßen „weisse Schrift auf blauem Grund“ (Signalisationsverordnung, Art. 50), Niederlande blau (anwb.nl,
+// „Bebouwde kom“), USA „white legend on a green … background“ (California MUTCD, 2H.02). Sonst, was das Wiener Übereinkommen
+// verlangt: dunkle Schrift auf hellem Grund, am Ortsende ein roter Balken von rechts oben (de.wikipedia.org/wiki/Ortstafel)
+const ORTSTAFEL = {
+  DE: [YELLOW, INK], FR: [WHITE, INK, SCHILDROT], MC: [WHITE, INK, SCHILDROT],
+  CH: [BLUE, WHITE], LI: [BLUE, WHITE], NL: [BLUE, WHITE], US: [GRUEN, WHITE],
+};
+/** Farben der Ortstafel im Land cc: { grund, schrift, rand }. */
+export function ortstafel(cc = 'DE', end = false) {
+  const [grund, schrift, rand] = ORTSTAFEL[cc] ?? [WHITE, INK];
+  return { grund, schrift, rand: (!end && rand) || schrift };
+}
+
+/** Ortstafel des Lands cc; end: Ortsende mit rotem Schrägbalken. Lange Namen in zwei Zeilen. */
+function townTexture(name, end, wM, hM, cc) {
   const w = Math.round(wM * PX);
   const h = Math.round(hM * PX);
   const c = makeCanvas(w, h);
   const ctx = c.getContext('2d');
-  plate(ctx, w, h, YELLOW, INK, 7);
+  const { grund, schrift, rand } = ortstafel(cc, end);
+  plate(ctx, w, h, grund, rand, rand === schrift ? 7 : 14);
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = INK;
+  ctx.fillStyle = schrift;
   const lines = splitName(wort(name));
   const lh = (h - 60) / lines.length;
   const size = Math.round(Math.min(lh * 0.7, h * 0.36));
@@ -378,7 +396,7 @@ function townTexture(name, end, wM, hM) {
     fitText(ctx, ln, w / 2, 30 + lh * (i + 0.5) + 2, w - 56, 'center');
   });
   if (end) {
-    ctx.strokeStyle = '#d23a2c';
+    ctx.strokeStyle = SCHILDROT;
     ctx.lineWidth = h * 0.09;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -523,7 +541,7 @@ function zeichne(e, L) {
     case 'ladestele':
       return steleTexture(e.texts, L.w, L.h);
     default:
-      return townTexture(e.texts[0], e.kind === 'ortsende', L.w, L.h);
+      return townTexture(e.texts[0], e.kind === 'ortsende', L.w, L.h, landOf(e)?.cc);
   }
 }
 

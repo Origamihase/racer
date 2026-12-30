@@ -2,7 +2,7 @@
 import { CITY, PAL, einheit } from './citycore.js';
 import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { becken, kreis, bogen } from './brunnen-bauteile.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, ueberlauf, VOLL } from './brunnen-quellen.js';
 
 const { PI, sin } = Math;
 const { wood, gold } = CITY;
@@ -10,11 +10,11 @@ const { steel } = PAL;
 const seiten = [-1, 1];
 
 // Das Rohr reicht 42 cm über den Ansatz hinaus. Das Wasser beginnt an seiner Mündung.
-function hahn(b, x, y, z, wy) {
+function hahn(b, x, y, z, wy, dicke = 0.035) {
   figureAt(b, x, y, z, 0, 0.15);
   b.F.cyl(x, y, z + 0.21, 0.038, 0.031, 0.17, steel);
   b.F.rod([x - 0.116, y + 0.17, z + 0.21], [x + 0.116, y + 0.17, z + 0.21], 0.041, gold);
-  bogen(b, [x, y, z + 0.42], [0, -0.07, 0.67], wy);
+  bogen(b, [x, y, z + 0.42], [0, -0.07, 0.67], wy, dicke);
 }
 
 function festival(b) {
@@ -38,25 +38,29 @@ function festival(b) {
 
 function ferjekai(b) {
   const { F } = b;
-  for (let i = 0; i < 10; i++) F.box(0, 0.12 + 0.264 * i, -0.76, 3.34, 0.257, 0.31, PAL.rust, { k: 0.84 + 0.027 * i });
+  for (let i = 0; i < 10; i++) F.box(0, 0.12 + 0.264 * i, -0.76, 3.34, 0.257, 0.31, CITY.ivory, { k: 0.84 + 0.02 * i });
   for (const k of seiten) {
-    F.box(k * 1.58, 0.11, -0.55, 0.16, 2.65, 0.143, PAL.birch);
+    F.box(k * 1.58, 0.11, -0.55, 0.16, 2.65, 0.143, PAL.rust);
     F.rod([0, 3.26, -0.74], [k * 1.94, 2.76, -0.74], 0.16, CITY.ink, { seg: 4, caps: true });
   }
   F.extrude([[-1.67, 2.74], [0, 3.24], [1.67, 2.74]], -0.925, -0.61, PAL.rust);
   F.rbox(-0.51, 2.06, -0.56, 0.59, 0.46, 0.12, 0.031, PAL.birch);
   for (let j = 0; j < 5; j++) F.box(-0.51, 2.12 + 0.077 * j, -0.49, 0.41, 0.032, 0.042, IRON);
-  trog(b, -0.54, 0.27, 1.44, 1.51, 0.42, steel);
-  F.rod([-0.54, 1.37, -0.66], [-0.54, 1.37, -0.31], 0.167, steel, { caps: true });
-  F.rod([-0.54, 1.37, -0.41], [-0.54, 1.37, -0.29], 0.214, IRON, { caps: true });
-  hahn(b, -0.54, 1.37, -0.31, 0.42);
+  // Weiße Bretter und zwei kräftige Strahlen: Rot in Rot und mit dem Trog am Boden hielt man ihn für ein Bootshaus
+  trog(b, -0.4, 0.33, 2.1, 1.56, 0.66, steel, VOLL);
+  ueberlauf(b, -0.4, 0.69, 1.11, 1.5);
+  for (const x of [-0.94, 0.02]) {
+    F.rod([x, 1.52, -0.66], [x, 1.52, -0.31], 0.167, steel, { caps: true });
+    F.rod([x, 1.52, -0.41], [x, 1.52, -0.29], 0.214, IRON, { caps: true });
+    hahn(b, x, 1.52, -0.31, 0.66, 0.07);
+  }
   F.rod([0.71, 1.93, -0.71], [0.71, 1.93, -0.046], 0.078, steel);
   b.xf([0.71, 1.44, -0.37], [PI / 2, 0, 0], 1, () => {
     for (let j = 0; j < 3; j++) F.torus(0, j * 0.091, 0, 0.396, 0.051, PAL.gold);
   });
   F.rod([1.107, 1.46, -0.19], [1.107, 0.53, -0.19], 0.052, PAL.gold);
   F.cyl(1.107, 0.42, -0.19, 0.077, 0.077, 0.174, IRON);
-  return [0.42, 3.42, true];
+  return [0.66, 3.42, true];
 }
 
 function regenklappe(b) {
@@ -73,18 +77,20 @@ function regenklappe(b) {
   for (const y of [0.35, 1.29, 1.73, 2.6]) F.cyl(-0.98, y, -0.31, 0.15, 0.15, 0.064, IRON);
   F.rod([-0.98, 1.58, -0.31], [-0.98, 1.48, 0.09], 0.132, steel, { caps: 'end' });
   F.ball(-0.98, 1.51, 0.12, 0.14, IRON, { sy: 0.37 });
-  F.cyl(-0.98, 0.09, 0.61, 0.701, 0.701, 0.13, STONE);
-  figureAt(b, -0.98, 0.21, 0.61, 0, 0.099);
-  b.W.pool(-0.98, 0.318, 0.61, 0.57, SURF);
-  bogen(b, [-0.98, 1.524, 0.269], [0, -0.21, 0.78], 0.318, 0.032);
-  return [0.318, 3.17, true];
+  // Das Becken steht frei vor dem Fallrohr und ist voll: Als flache Platte sah man es vom Wagen nicht
+  b.at(-0.98, 0, 0.86, 0, () => becken(b, 0.88, 0.56));
+  figureAt(b, -0.98, 0.48, 1.18, 0, 0.099);
+  bogen(b, [-0.98, 1.524, 0.269], [0, -0.21, 1.05], 0.56, 0.08);
+  for (const k of seiten) bogen(b, [-0.98 + k * 0.05, 1.52, 0.262], [k * 0.34, -0.2, 0.86], 0.56, 0.03);
+  return [0.56, 3.17, true];
 }
 
 function zeltplatz(b) {
   const { F } = b;
-  trog(b, -0.61, 0.64, 1.42, 1.21, 0.48, wood);
-  F.box(-0.61, 0.1, -0.13, 0.23, 1.53, 0.23, wood);
-  hahn(b, -0.61, 1.23, -0.052, 0.48);
+  trog(b, -0.66, 0.66, 1.72, 1.25, 0.68, wood, VOLL);
+  ueberlauf(b, -0.66, 0.71, 1.285, 0.86);
+  F.box(-0.61, 0.1, -0.13, 0.23, 1.76, 0.23, wood);
+  hahn(b, -0.61, 1.5, -0.052, 0.68, 0.075);
   F.extrude([[-0.23, 0.11], [0.73, 1.62], [1.69, 0.11]], -1.32, 0.06, PAL.gold);
   F.extrude([[0.21, 0.11], [0.73, 1.24], [1.25, 0.11]], 0.067, 0.081, PAL.petrol);
   for (const k of seiten) {
@@ -93,7 +99,7 @@ function zeltplatz(b) {
     F.rod([0.73, 1.62, -0.32], [x, 0.15, -0.74], 0.016, PAL.chalk);
     F.cyl(x, 0.11, -0.74, 0.041, 0.033, 0.204, IRON);
   }
-  return [0.48, 1.69, true];
+  return [0.68, 1.86, true];
 }
 
 function volksloh(b) {
@@ -102,17 +108,19 @@ function volksloh(b) {
   F.rbox(0, 0.09, -0.28, 0.78, 1.81, 0.54, 0.052, PAL.birch);
   F.rbox(0, 1.84, -0.28, 0.84, 0.19, 0.58, 0.055, blau);
   F.box(0, 0.77, -0.002, 0.54, 0.82, 0.036, blau);
-  F.rod([0, 1.01, 0], [0, 1.01, 0.31], 0.064, steel);
-  F.cyl(0, 0.88, 0.31, 0.064, 0.064, 0.19, steel);
-  F.ball(0, 1.37, 0.037, 0.098, 0xe9f9ff, { sz: 0.43 });
-  F.cyl(0, 1.41, 0.037, 0.093, 0.006, 0.12, 0xe9f9ff);
-  trog(b, 0, 0.51, 1.02, 0.92, 0.32, steel);
-  bogen(b, [0, 0.875, 0.31], [0, -0.32, 0], 0.32);
+  F.rod([0, 1.24, 0], [0, 1.24, 0.31], 0.084, steel);
+  F.cyl(0, 1.08, 0.31, 0.084, 0.084, 0.24, steel);
+  F.ball(0, 1.46, 0.037, 0.078, 0xe9f9ff, { sz: 0.43 });
+  F.cyl(0, 1.49, 0.037, 0.074, 0.006, 0.09, 0xe9f9ff);
+  // (der Trog ist so breit, dass die Säule daneben kein Automat ist)
+  trog(b, 0, 0.66, 1.9, 1.16, 0.58, steel, VOLL);
+  ueberlauf(b, 0, 0.61, 1.24, 1.2);
+  bogen(b, [0, 1.06, 0.31], [0, -0.32, 0.55], 0.58, 0.082);
   for (const k of seiten) {
-    F.cyl(k * 1.06, 0.1, -0.14, 0.34, 0.43, 0.36, STONE, { seg: 8 });
-    figureAt(b, k * 1.06, 0.43, -0.14, -k * 0.4, 0.65);
+    F.cyl(k * 1.06, 0.1, -0.44, 0.34, 0.43, 0.36, STONE, { seg: 8 });
+    figureAt(b, k * 1.06, 0.43, -0.44, -k * 0.4, 0.65);
   }
-  return [0.32, 2.03, true];
+  return [0.58, 2.03, true];
 }
 
 function koeckern(b) {
@@ -127,10 +135,12 @@ function koeckern(b) {
     // Zwei weiße Fahrstreifen und die Brücke wie auf einem Autobahnschild.
     for (const l of seiten) F.rod([x + l * 0.09, 1.29, -0.497], [x + l * 0.05, 1.59, -0.497], 0.021, PAL.chalk);
     F.box(x, 1.46, -0.491, 0.32, 0.047, 0.031, PAL.chalk);
-    trog(b, x, 0.21, 1.03, 1.36, 0.55, steel);
-    hahn(b, x, 1.08, -0.54, 0.55);
+    // (volle Tröge, die vorn überlaufen: Zwei Stelen allein hielt man für Zapfsäulen)
+    trog(b, x, 0.21, 1.03, 1.36, 0.66, steel, VOLL);
+    ueberlauf(b, x, 0.69, 0.89, 0.7);
+    hahn(b, x, 1.2, -0.54, 0.66, 0.07);
   }
-  return [0.55, 1.76, true];
+  return [0.66, 1.76, true];
 }
 
 function hafen(b) {
@@ -194,10 +204,11 @@ function feldpumpe(b) {
   b.at(0, 0, -0.46, 0, () => spout(b, 0, 0.08, 1.41, 0.54, { len: 0.54, v: 0.72 }));
   for (const k of seiten) {
     const x = k * 1.72;
-    F.rbox(x, 0.1, -0.11, 0.72, 0.21, 2.41, 0.06, wood);
-    F.box(x, 0.31, -0.11, 0.61, 0.038, 2.28, PAL.walnut);
+    // (neben und hinter der Pumpe: Vor dem Trog verdeckten sie dem ankommenden Wagen das Wasser)
+    F.rbox(x, 0.1, -0.93, 0.72, 0.21, 2.41, 0.06, wood);
+    F.box(x, 0.31, -0.93, 0.61, 0.038, 2.28, PAL.walnut);
     for (let j = -2; j <= 2; j++) {
-      const z = j * 0.45 - 0.11;
+      const z = j * 0.45 - 0.93;
       F.ball(x, 0.35, z, 0.13, k < 0 ? CITY.falu : PAL.orange, { sy: 0.77 });
       kreis(5, 0.13, (dx, dz, a) => F.rod([x, 0.41, z], [x + dx, 0.61 + 0.092 * sin(a + j), z + dz], 0.039, CITY.leaf, { r1: 0.067, caps: 'end' }));
     }

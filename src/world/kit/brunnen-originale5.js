@@ -1303,9 +1303,10 @@ function dublin(b, pass, rnd) {
   roh(b, () => F.lathe(0, 0, 0, [[3.6, 0.43], [3.58, 0.12]], PAL.darkMetal, { ...rund, ks: [1, 0.8] }));
   F.lathe(0, 0, 0, [[3.59, 0.13], [0.02, 0.13]], FLOOR, rund);
   b.W.pool(0, wy, 0, 3.585, SURF, { seg: rund.seg, sz: 0.86, hit: 1.6 });
-  const g = grau(150);
-  const hell = grau(195);
-  const dunkel = grau(105);
+  // (helle Patina: Fast schwarz war sie vom Wagen nur ein Zapfen vor der Wand)
+  const g = grau(205);
+  const hell = grau(245);
+  const dunkel = grau(150);
   erz(b, 'dunkel', () => b.xf([-0.55, 0.1, 0.15], [0, 0.16, 0], 1.32, () => b.organisch(() => {
     const zug = (p, col, seg = b.lod ? 6 : 10) => p.forEach((q, i) => { if (i) F.rod(p[i - 1].slice(0, 3), q.slice(0, 3), p[i - 1][3], col, { r1: q[3], seg, caps: true }); });
     // der Sockel unter der Hüfte und die kleine Stütze an den Füßen

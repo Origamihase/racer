@@ -78,8 +78,13 @@ export function hangKarte() {
   return t;
 }
 
+/** Gegenden (xxl/gegend.js), in denen an den Hängen Wein wächst: Mosel, Rhein, Pfalz, Main, Kaiserstuhl, Elsass und Wien. */
+export const WEINBAU = new Set(['mosel', 'weinrhein', 'weinstrasse', 'mainfranken', 'kaiserstuhl', 'elsass', 'wien']);
+
 export const HANG_GLSL = /* glsl */ `
 const float UMFANG = ${UMFANG.toFixed(2)};
+// so viel vom Hang ist Weinberg (0 … 1: eine Gegend mit Weinbau)
+uniform float uReben;
 uniform sampler2D uKarte;
 vec4 karte(vec2 q) { return textureLod(uKarte, q / vec2(UMFANG, ${KARTE.meter.toFixed(1)}), 0.0); }
 // wo Wald steht: über 0,5
@@ -95,7 +100,8 @@ float wurf(vec2 p, float n) {
 // Wie viel Wald (Aufschlag auf waldig) in der Höhe t (0 Fuß … 1 Kamm): unten eher Felder, oben eher Wald, im
 // Hochgebirge bis zur Baumgrenze. land = (Wald, Fels, Schnee, t)
 float bewuchs(vec4 land, float t) {
-  return land.x * 0.36 - 0.26 + 0.22 * t + land.y * (0.12 - 1.2 * smoothstep(0.34, 0.6, t));
+  // (über den Weinbergen steht der Wald nur noch auf dem Rücken)
+  return land.x * 0.36 - 0.26 + 0.22 * t + land.y * (0.12 - 1.2 * smoothstep(0.34, 0.6, t)) - 0.34 * uReben * (1.0 - smoothstep(0.5, 0.8, t));
 }
 
 // Bäume in Reihen, jeder ganz oder gar nicht (ob er steht, entscheidet sein Fuß): x = Deckung, y = Helligkeit,
@@ -136,6 +142,8 @@ vec4 baeume(vec2 q, vec4 land, float seite, float px) {
   return aus;
 }
 
+// Laubwald: x = so viele Bäume sind kahl, y = so jung ist das Laub (sky.js laubwald)
+uniform vec2 uWald;
 // Felder und Wiesen: Vierecke, von der Karte (schief) verschoben, an manchen Rändern eine Hecke oder ein Weg
 vec3 flur(vec3 farbe, vec2 q, vec2 schief, float px) {
   vec2 g = vec2(q.x * 88.0 / UMFANG, q.y / 42.0) + 1.1 * schief;
@@ -146,6 +154,16 @@ vec3 flur(vec3 farbe, vec2 q, vec2 schief, float px) {
   // wo der Boden Stroh und Erde zeigt (xxl/bodenfarbe.js), liegt kaum ein Feld und wächst keine Hecke
   float gruen = smoothstep(0.95, 1.6, farbe.g / max(farbe.r, 0.001));
   vec3 c = farbe * mix(vec3(1.0), ton, 0.3 + 0.7 * gruen);
+  if (uReben > 0.0) {
+    // Weinberg: Zeilen den Hang hinauf, in jedem Stück ein wenig anders geneigt, dazwischen der helle Boden. Wo eine Zeile
+    // schmaler wird als ein Bildpunkt, bleibt der Ton aus beidem. Alle 12 m eine (gröber als in
+    // Wirklichkeit wie die Bäume daneben), rundum eine ganze Zahl
+    float neigung = 0.5 * (fract(t * 13.0) - 0.5);
+    float streif = 0.5 + 0.5 * cos((q.x + neigung * q.y) * ${((Math.round(UMFANG / 12) * 2 * Math.PI) / UMFANG).toFixed(7)});
+    streif = mix(streif, 0.5, smoothstep(3.5, 7.0, px));
+    vec3 laub = mix(vec3(0.13, 0.30, 0.05), vec3(0.22, 0.17, 0.10), 0.85 * uWald.x);
+    c = mix(c, mix(vec3(0.44, 0.42, 0.21), laub, smoothstep(0.2, 0.7, streif)), uReben * step(fract(t * 7.0), 0.72));
+  }
   vec2 s = step(0.5, r);
   vec2 rand = min(r, 1.0 - r) * vec2(130.0, 42.0);
   float laengs = wurf(vec2(z.x, z.y + s.y + 700.0), 88.0);
@@ -205,8 +223,6 @@ vec3 fels(float fern, vec4 rau, float w, float t, float s, float seite, float tr
 // Farbe des Hangs: art = (Bogen, Gipfelmaß, Gewicht von Flur und Wald, Höhe), land = (Wald, Fels, Schnee, Höhe 0 … 1),
 // sonne = (längs des Hangs, von vorn), px = Meter je Bildpunkt; w = wie hell dort nachts ein Fenster leuchtet
 uniform float uDecke;
-// Laubwald: x = so viele Bäume sind kahl, y = so jung ist das Laub (sky.js laubwald)
-uniform vec2 uWald;
 vec4 hang(vec3 farbe, vec4 art, vec4 land, vec2 sonne, float px) {
   vec3 kahl = vec3(0.105, 0.082, 0.058);
   // Wo der Boden Stroh und Erde zeigt (xxl/bodenfarbe.js), steht der Wald licht: Kiefern und Macchie, kein sattes Dunkelgrün

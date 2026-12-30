@@ -9,7 +9,8 @@
 // 1/k Umdrehung für k = 3 … 8). Beiwerk (Kübel, Bänke, Tauben, Moos, Blumen: citycore.js Bau.beiwerk) zählt zur Größe der
 // Anlage, aber nicht zur Symmetrie: Ein Kübel am Rand machte sonst aus einem runden Brunnen einen schiefen, und er
 // verschob die Mitte, um die gemessen wird. Was die Wertung sagt, steht so wirklich im Bild (Regel des Besitzers,
-// 01.12.2026).
+// 01.12.2026). Steht ein Brunnen dem ankommenden Wagen zugewandt (kit/brunnen-ankunft.js), wird er zum Messen
+// zurückgedreht: Er ist deshalb nicht breiter und nicht weniger spiegelgleich.
 import { writeFileSync, readFileSync } from 'node:fs';
 
 const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
@@ -34,13 +35,15 @@ function points(g) {
   const bau = [];
   const kern = [];
   const strahlen = [];
+  const dreh = g.info.ankunft?.dreh ?? 0;
+  const [s, c] = [Math.sin(dreh), Math.cos(dreh)];
   for (const k of ['tint', 'fixed', 'gloss', 'roof', 'water']) {
     const attr = g[k]?.attributes;
     if (!attr) continue;
     const a = attr.position.array;
     const neben = (g.info.beiwerk ?? []).filter(([teil]) => teil === k);
     for (let i = 0; i < a.length; i += 3) {
-      const p = [a[i], a[i + 1], a[i + 2]];
+      const p = dreh ? [a[i] * c - a[i + 2] * s, a[i + 1], a[i] * s + a[i + 2] * c] : [a[i], a[i + 1], a[i + 2]];
       if (k === 'water') {
         if (attr.aKind.array[i / 3] === 1) strahlen.push(p);
       } else if (p[1] > 0.101) {

@@ -844,7 +844,7 @@ export const GESCHICHTEN = {
   'Neustadt-Glewe': {
     mega: ['Wärme aus der Tiefe!', 'Hallo, Neustadt-Glewe!'],
     chat: ['Zwei Leitungen in Rot und Blau'],
-    omi: ['Das Wasser kommt heiß herauf und fließt abgekühlt zurück. Dafür braucht es zwei Rohre.'],
+    omi: ['Heiß herauf, abgekühlt hinunter: Das sind zwei Rohre. Ein bisschen plätschert in den Trog.'],
     fakt: 'Die Geothermieanlage in Neustadt-Glewe nutzt zwei Bohrungen. Beide reichen mehr als zwei Kilometer tief.',
   },
   'Neuwied': {

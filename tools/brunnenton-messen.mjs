@@ -12,12 +12,12 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { places } = await import('../src/map/graph.js');
 const { passOf } = await import('../src/world/kit/brunnenpass.js');
 const { abstand } = await import('../src/world/kit/kulisse.js');
+const { vomWagen } = await import('./lib/brunnenblick.mjs');
 
 const ZIEL = new URL('../src/world/kit/brunnenton.js', import.meta.url);
 const kit = createCityKit(W).fountains;
-// Blick vom Wagen auf den Brunnen: Er kommt gut 8 m rechts davon an und sieht ihn aus 20 m schräg von vorn (im Bild des Brunnens
-// ist vorn +z, heading in xxl/plan.js)
-const AUGE = [-6, 1.4, 19];
+// Blick vom Wagen auf den Brunnen, 25 m vor ihm: schräg von links, wie der Fahrer ihn beim Ankommen sieht
+const VOR = 25;
 const ZIELHOEHE = 1.6;
 const AB = 0.3; // m: Pflaster und Beete darunter zählen nicht
 const N = 128; // Bildpunkte je Seite
@@ -25,7 +25,7 @@ const GISCHT = 0xdfe9ee; // Strahlen und Schleier: Wo sie das meiste sind, zähl
 
 const srgb = (v) => Math.round(255 * Math.min(1, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
 /** Mittlere Farbe der sichtbaren Bildpunkte über AB, ohne Wasser: ein kleines Bild mit Tiefe, je Dreieck eine Farbe. */
-export function tonVon(g) {
+export function tonVon(g, AUGE) {
   const L = Math.hypot(AUGE[0], AUGE[1] - ZIELHOEHE, AUGE[2]);
   const vor = [-AUGE[0] / L, (ZIELHOEHE - AUGE[1]) / L, -AUGE[2] / L];
   const rl = Math.hypot(vor[0], vor[2]);
@@ -78,7 +78,7 @@ const rows = [];
 for (const p of places) {
   const pass = passOf(p);
   const def = kit.ortsbrunnen(pass, p.key) ?? pass.kind;
-  const ton = tonVon(kit.geo(def));
+  const ton = tonVon(kit.geo(def), vomWagen(p, VOR));
   rows.push([p.key, ton]);
 }
 if (process.argv.includes('--pruefen')) {
