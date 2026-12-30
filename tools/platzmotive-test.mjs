@@ -11,9 +11,11 @@
 //     Bögen in Regensburg fließt Wasser.
 //  6. Burgberge (ortsbild-burgberge.js): Godesburg, Sparrenburg und der Tetraeder in Bottrop stehen oben auf einem grünen Berg, das
 //     Ehrenmal in Laboe schwingt unten weit aus und ist bis zum Fuß gemauert, das Goldene Dachl hat ein goldenes Dach.
-//  7. Sechzehn Bauten nach Fotos (ortsbild-burgtor, -hafenstadt, -lahti, -kirchplatz, -fasanerie, -turmplatz, -fortworth): Jeder hat
+//  7. Zwanzig Bauten nach Fotos (ortsbild-burgtor, -hafenstadt, -lahti, -kirchplatz, -fasanerie, -turmplatz, -fortworth, -pegelturm): Jeder hat
 //     den Umriss, an dem man ihn erkennt, und keiner geht als ein anderer durch. Vorher waren es Türme und Kästen aus dem Baukasten.
-//  8. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
+//  8. Die Bodenseefähre schwimmt im Becken, links und rechts von ihr bleibt Wasser, und unter dem Kragarm der Containerbrücke liegt Wasser.
+//     Vorher stand die große Ostseefähre auch am Bodensee, und der Lastkahn der Brücke hatte keinen Hafen.
+//  9. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
 //   node tools/platzmotive-test.mjs
 import * as THREE from 'three';
 import assert from 'node:assert/strict';
@@ -29,7 +31,7 @@ const berge = await import('../src/world/kit/ortsbild-fels.js');
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
-const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
+const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
 const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 
@@ -340,6 +342,14 @@ const NACH_FOTO = {
   // eine gerade Kante über die ganze Breite
   blockProra: h => tiefste(h) > 0.95,
   // links nur das Tor, in der Mitte die Flachdächer, rechts der geschwungene Giebel; nirgends eine Spitze
+  // ein dünner Turm steht allein im Wasser, daneben nur der niedrige Steg
+  pegelturm: h => mitte(h) > 0.65 && mitte(h) < 0.73 && breite(h, 0.5) >= 4 && breite(h, 0.5) <= 7 && max(h, 0, 0.6) < 0.15 && max(h, 0.78, 1) < 0.1,
+  // ein langer First, nur das Türmchen am Querhaus und ein Schornstein ragen darüber
+  jagdschloss: h => min(h, 0, 1) > 0.86 && min(h, 0, 1) < 0.95 && max(h, 0.32, 0.4) > 0.93 && max(h, 0.4, 0.6) < 0.94 && breite(h, 0.97) <= 3,
+  // flach und gestuft: die Mitte ist gleichmäßig höher als die beiden Flügel
+  gerichtBrenham: h => min(h, 0.28, 0.72) > 0.98 && max(h, 0, 0.22) < 0.85 && min(h, 0, 0.22) > 0.72 && max(h, 0.78, 1) < 0.85 && min(h, 0.78, 1) > 0.72,
+  // eine liegende halbe Röhre: in der Mitte gleich hoch, an beiden Enden rund bis zum Boden
+  luftschiffhalle: h => h[0] < 0.4 && h[39] < 0.4 && min(h, 0.22, 0.78) > 0.94 && h[4] > h[2] && h[2] > h[0] + 0.2 && h[35] > h[37] && h[37] > h[39] + 0.2,
   stockyards: h => max(h, 0, 0.3) < 0.5 && min(h, 0.34, 0.6) > 0.65 && min(h, 0.68, 0.98) > 0.48 && max(h, 0.72, 0.85) > 0.65,
 };
 const teilUmriss = (teil, lod) => { const h = umriss(bauen(teil, lod).flaechen); return h.map(y => y / hoechste(h)); };
@@ -371,7 +381,26 @@ for (const lod of [0, 1]) {
   pruefe(rand(wasser, 19.2, 1) > 1.25 * rand(wasser, 12.4, 1), `Mittweida, lod ${lod}: Der Behälter lädt nicht aus`);
 }
 
-// ---- 8. Quelltext -------------------------------------------------------------------------------------------------------------
+// ---- 8. Fähre und Hafenbecken -------------------------------------------------------------------------------------------------
+{
+  const kit = createCityKit(W).landmarks;
+  const punkte = (geo) => { const P = geo?.attributes.position.array ?? []; return Array.from({ length: P.length / 3 }, (_, i) => [P[3 * i], P[3 * i + 1], P[3 * i + 2]]); };
+  const wasser = (g) => punkte(g.water).filter(p => p[1] > -0.5 && p[1] < 0.6);
+  const spanne = (ps, k) => [Math.min(...ps.map(p => p[k])), Math.max(...ps.map(p => p[k]))];
+  for (const fern of [false, true]) {
+    const lage = fern ? 'fern' : 'nah';
+    const faehre = kit.geo('bodenseeFaehre', fern);
+    const [see, rumpf] = [wasser(faehre), punkte(faehre.fixed).filter(p => p[1] > 0.8 && p[1] < 2.4 && p[2] < -24)];
+    pruefe(see.length > 0 && rumpf.length > 20, `Bodenseefähre, ${lage}: kein Becken oder kein Rumpf`);
+    const [[wl, wr], [rl, rr]] = [spanne(see, 0), spanne(rumpf, 0)];
+    pruefe(rl > wl + 3 && rr < wr - 3, `Bodenseefähre, ${lage}: Der Rumpf (${rl.toFixed(1)} bis ${rr.toFixed(1)}) reicht nicht von Wasser zu Wasser (${wl.toFixed(1)} bis ${wr.toFixed(1)})`);
+    const becken = wasser(kit.geo('containerCrane', fern));
+    pruefe(becken.length > 0 && spanne(becken, 2)[0] < -100, `Containerbrücke, ${lage}: unter dem Kragarm liegt kein Wasser`);
+  }
+  for (const ort of ['Romanshorn', 'Friedrichshafen']) pruefe(kit.list().some(n => n === 'bodenseeFaehre' && kit.info(n).places.includes(ort)) && !kit.info('kielFaehre').places.includes(ort), `${ort}: am Bodensee fährt die Autofähre, nicht das Schiff nach Oslo`);
+}
+
+// ---- 9. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');
 const orte = lies('ortsbilder.js');
 pruefe(/import \{[^}]*segel[^}]*wasserfall[^}]*\} from '\.\/ortsbild-wasser\.js'/.test(orte), 'ortsbilder.js holt Schiffe und Wasserfälle aus ortsbild-wasser.js');
