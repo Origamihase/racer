@@ -264,7 +264,7 @@ export const LANDMARK_DIMS = {
   "platz-Frankfurt (Oder)": {"w":31,"d":11,"h":27},
   "platz-Fredericksburg (Texas)": {"w":33,"d":11,"h":14.1},
   "platz-Freiburg im Breisgau": {"w":42,"d":15.5,"h":23.2},
-  "platz-Freising": {"w":29,"d":11,"h":28},
+  "platz-Freising": {"w":40.6,"d":18.6,"h":41.7},
   "platz-Friedrichsdorf": {"w":27,"d":11,"h":16.1},
   "platz-Friedrichshafen": {"w":32,"d":13,"h":23},
   "platz-Eisenach": {"w":46.7,"d":18,"h":29.9},

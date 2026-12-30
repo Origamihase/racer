@@ -233,6 +233,10 @@ export const BAUWERK_CHAT = {
     'Der Turm! Landshut 2017: „man kann sogar hochgehen“ „Echt?“ „Ja. Aber es ist anstrengend.“ 😂', // XPobwL75B_Q 2:35:18 bis 2:35:29
     'Die Uhr! Adam 2017: „ganz drüber haben sie noch mal so eine Uhr darauf gesetzt, ja komisch“ 🕙', // XPobwL75B_Q 2:35:14, vor St. Martin
   ],
+  Freising: [
+    'Zwei Türme! FIBO 2026: „Stehst du noch am Kölner Dom oder so.“ Nein, am Dom in Freising 😂', // V0KkmYixWr0 12:09, zu jemandem, der beim Seilspringen aus der Halle läuft
+    'Der Dom! Köln 2017: „Falsche Bude, da habt ihr recht.“ „Falscher Dom.“ Hier der richtige ⛪', // JntdW7LG-h4 4:02:07, das Taxi hielt am Kölner Dom statt am Sender
+  ],
   Langen: [
     'Riesige Kirche! Adam 2017 in Danzig: „In Anzahl der Steckdosen, Knöpfe, Bitrate oder was?“ ⛪😂', // dEbgyKT-xbo 3:45:37
     'Rollläden halb zu! Adam 2017, etwas lauter: „dann gehen immer gleich die Rollläden zu“ 🪟😂', // hVvaesQ4uh0 5:27:36
