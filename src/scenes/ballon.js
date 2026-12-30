@@ -70,8 +70,9 @@ export const BALLON_SHOTS = {
   telefon: { pos: [0.74, 0.98, 3.0], look: [1.25, 0.86, 1.5], fov: 38, quer: 38, hin: [0.02, 0, -0.1] },
 };
 
-// ort – was der Ort dazu gebaut hat, adam, da – das erste Bild ist gestellt, wo – Mini Adams Platz, taufe – was er schon abbekommen hat
-const E = { ort: null, adam: null, da: false, wo: '', bild: '' };
+// ort – was der Ort dazu gebaut hat, adam, da – das erste Bild ist gestellt, wo – Mini Adams Platz, taufe – was er schon abbekommen hat,
+// eimer – so weit hat der Pilot den Eimer aufgehoben (0 … 1), leer – er hat ihn ausgekippt
+const E = { ort: null, adam: null, da: false, wo: '', bild: '', eimer: 0, leer: false };
 const rechts = hand(-1);
 const links = hand(1);
 const P = new THREE.Vector3();
@@ -86,7 +87,7 @@ function bauen(rahmen) {
 }
 
 function beginnt(ort) {
-  Object.assign(E, { ort, da: false, wo: '', bild: '' });
+  Object.assign(E, { ort, da: false, wo: '', bild: '', eimer: 0, leer: false });
 }
 
 function endet(ort) {
@@ -141,9 +142,9 @@ const HEIZT = {
 const TAKT = 0.86;
 const huepfer = (ts) => {
   const t = ts - 0.25;
-  if (t < 0 || t > 3 * TAKT) return [0, t > 0 ? Math.exp(-(t - 3 * TAKT) * 4) * Math.cos((t - 3 * TAKT) * 9) : 0];
+  if (t < 0 || t > 3 * TAKT) return [0, t > 0 ? Math.exp(-(t - 3 * TAKT) * 4) * Math.sin((t - 3 * TAKT) * 9) : 0];
   const k = (t % TAKT) / TAKT;
-  return [k < 0.6 ? 4 * (k / 0.6) * (1 - k / 0.6) : 0, k > 0.6 ? Math.sin(((k - 0.6) / 0.4) * Math.PI) : t > TAKT && k < 0.2 ? -0.3 * (1 - k / 0.2) : 0];
+  return [k < 0.6 ? 4 * (k / 0.6) * (1 - k / 0.6) : 0, k > 0.6 ? Math.sin(((k - 0.6) / 0.4) * Math.PI) : t > TAKT && k < 0.2 ? -0.3 * Math.sin((k / 0.2) * Math.PI) : 0];
 };
 function lage(R, tut, ts) {
   const { ort } = E;
@@ -459,7 +460,9 @@ function traegt(k) {
 
 // --- Seine Sachen ----------------------------------------------------------------------------------------------------------------------------
 /** Wann bei der Taufe was geschieht: Beginn des Feuers, des Wassers und der Erde (s im Schritt), oder null. */
-const TEILE = { feuer: { feuer: 0.4 }, guss: { wasser: 0.7 }, erde: { erde: 0.9 }, alles: { feuer: -0.2, wasser: 1.5, erde: 3.1 } };
+const TEILE = { feuer: { feuer: 0.4 }, guss: { wasser: 0.7 }, erde: { erde: 0.9 }, alles: { feuer: -0.2, wasser: 1.5, erde: 4.1 } };
+/** Bei der Taufe steht der Eimer rechts neben den Füßen des Piloten (sein Rahmen): Von dort hebt er ihn auf, und dort stellt er ihn wieder ab. */
+const BEIM_PILOTEN = [-0.36, 0, 0.06];
 /** Der Kopf mit der Mütze: ein Punkt darüber (Rahmen der Wiese). */
 const ueberKopf = (hoch, zur = 0) => vonAdam(-zur, 0.945 + hoch, 0.02);
 
@@ -488,6 +491,7 @@ function sachen(R, tut, ts) {
   const zuend = D.feuerzeug;
   zuend.visible = tut === 'feuerDa' || tut === 'feuer' || (tut === 'alles' && ts < 1.4);
   D.flaemmchen.visible = zuend.visible;
+  zuend.scale.setScalar(tut === 'alles' ? 1 - 0.98 * smoothstep(1.15, 1.4, ts) : 1);
   if (zuend.visible) {
     const an = T.feuer !== undefined ? smoothstep(T.feuer, T.feuer + 0.5, ts) * (1 - smoothstep(T.feuer + 1.5, T.feuer + 1.9, ts)) : 0;
     const [ax, ay, az] = ueberKopf(0.02, 0.14);
@@ -505,28 +509,33 @@ function sachen(R, tut, ts) {
     if (!o.visible) continue;
     const [wx, wy, wz] = ueberKopf(0, 0.06);
     o.position.set(wx + 0.05 * Math.sin(k * 6 + i * 2), wy + 0.03 + 0.42 * k, wz + 0.04 * Math.cos(k * 5 + i));
-    o.scale.setScalar(0.35 + 1.1 * k * (1 - 0.55 * k));
+    o.scale.setScalar((0.35 + 1.1 * k * (1 - 0.55 * k)) * (1 - 0.98 * smoothstep(0.7, 1, k)));
     o.rotation.y = i * 1.3 + k;
   }
 
   // Wasser: Der Eimer geht hoch, kippt, und alles läuft über ihn
   const ei = D.eimer;
   const giesst = T.wasser !== undefined ? ts - T.wasser : null;
-  const inHand = tut === 'eimerDa' || (giesst !== null && giesst > -0.9);
-  if (inHand) {
-    const vor = pilotPunkt([0.05, 1.02, 0.34]);
+  const inHand = tut === 'eimerDa' ? 1 : giesst === null ? 0 : smoothstep(-1.2, -0.75, giesst) * (1 - smoothstep(2.0, 2.4, giesst));
+  E.eimer = inHand;
+  if (inHand > 0) {
+    // (vom Boden herauf, im Bogen um seine Beine)
+    const [bx, by, bz] = BEIM_PILOTEN;
+    const vor = pilotPunkt([lerp(bx, 0.05, inHand), lerp(by, 1.02, inHand), lerp(bz, 0.34, inHand) + 0.16 * Math.sin(inHand * Math.PI)]);
     const [ox, oy, oz] = ueberKopf(0.24, 0.13);
     const hoch = giesst === null ? 0 : smoothstep(-0.65, -0.05, giesst) * (1 - smoothstep(1.6, 2.1, giesst));
     ei.position.set(lerp(vor[0], ox - 0.05, hoch), lerp(vor[1], oy, hoch), lerp(vor[2], oz, hoch));
     const kippt = giesst === null ? 0 : smoothstep(0, 0.35, giesst) * (1 - smoothstep(1.5, 1.9, giesst));
-    ei.rotation.set(0.12, 0, -2.0 * kippt);
-    D.buegel.rotation.set(-0.3, 0, 0);
+    ei.rotation.set(0.12 * inHand, 0, -2.0 * kippt);
+    D.buegel.rotation.set(lerp(-1.25, -0.3, smoothstep(0, 0.3, inHand)), 0, 0);
   } else {
-    ei.position.set(...EIMER);
+    ei.position.set(...(R.phase === 'danach' && E.wo === 'taufe' ? pilotPunkt(BEIM_PILOTEN) : EIMER));
     ei.rotation.set(0, 0, 0);
     D.buegel.rotation.set(-1.25, 0, 0);
   }
-  D.wasser.visible = !(giesst !== null && giesst > 0.3) && tut !== 'erdeDrauf';
+  // (einmal ausgekippt, bleibt er leer)
+  if (giesst > 0.3) E.leer = true;
+  D.wasser.visible = !E.leer;
   for (const [i, o] of D.tropfen.entries()) {
     // erst fällt er aus dem Eimer auf die Mütze, dann läuft und spritzt er zur Seite weg
     const k = giesst === null ? -1 : giesst - 0.18 - (i / D.tropfen.length) * 1.15;
@@ -555,7 +564,8 @@ function sachen(R, tut, ts) {
   const er = D.erde;
   const legt = T.erde !== undefined ? smoothstep(T.erde, T.erde + 0.7, ts) : 0;
   const drauf = tut === 'erdeDrauf' || (T.erde !== undefined && legt >= 1) || (R.nr % 2 === 1 && E.erde && ['ueberreicht', 'ehre', 'feierlich', 'telefon', 'spricht'].includes(tut) && R.phase !== 'wahl');
-  er.visible = drauf || (T.erde !== undefined && ts > T.erde - 0.7);
+  er.visible = drauf || (T.erde !== undefined && ts > T.erde - 0.5);
+  er.scale.setScalar(drauf ? 1 : smoothstep(-0.55, -0.2, ts - (T.erde ?? 0)));
   if (drauf) {
     E.erde = true;
     if (er.parent !== adam.head) adam.head.add(er);
@@ -665,7 +675,10 @@ function pilotTut(R, tut, ts) {
     } else if (D.feuerzeug.visible) {
       const { x, y, z } = D.feuerzeug.position;
       zuAdam([x, y, z], 1);
-    } else if (D.eimer.position.y > 0.6) {
+      // (mit der anderen Hand hebt er schon den Eimer auf)
+      if (E.eimer > 0) reicht(h, C, -1, D.eimer.position.toArray(), E.eimer);
+    } else if (E.eimer > 0 && E.eimer < 1) reicht(h, C, -1, D.eimer.position.toArray(), E.eimer);
+    else if (E.eimer > 0) {
       const { x, y, z } = D.eimer.position;
       zuAdam([x + 0.02, y + 0.02, z - 0.06], 1);
       reicht(h, C, -1, [x - 0.12, y + 0.05, z + 0.05], 1);
@@ -718,5 +731,8 @@ function zeichne(R, { probe }) {
   if (probe) ort.probe();
 }
 
+/** Was außer den Leuten weich hinübergeht (hinueber.js). */
+const dinge = (ort) => [ort.sachen.feuerzeug];
+
 /** Diese Szene für erlebnis.js. */
-export const BALLON_SZENE = { name: 'Der Ballon: Besuch', shots: BALLON_SHOTS, licht: LICHT, bauen, beginnt, endet, schritt, bild, zeichne, bei, frei: [0.8, 3.0, 5.4] };
+export const BALLON_SZENE = { name: 'Der Ballon: Besuch', shots: BALLON_SHOTS, licht: LICHT, bauen, beginnt, endet, schritt, bild, zeichne, bei, dinge, frei: [0.8, 3.0, 5.4] };

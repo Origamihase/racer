@@ -1135,9 +1135,10 @@ export class Audio {
   // --- Der Heißluftballon in Warstein (data-erlebnis-ballon.js) ---
   /**
    * 0: Der Brenner faucht. 1: Der Korb setzt auf, nach einem Drittel einer Sekunde. 2: Mini Adams Lied, ein eigener ruhiger Takt mit ein paar
-   * hellen Tönen (höchstens eine halbe Minute). 3: Ein Eimer Wasser wird ausgekippt. 4: Es zischt, wo das Feuer den Plüsch berührt.
+   * hellen Tönen (höchstens eine halbe Minute). 3: Ein Eimer Wasser wird ausgekippt, ab Sekunden später. 4: Es zischt, wo das Feuer den Plüsch
+   * berührt.
    */
-  ballon(was = 0) {
+  ballon(was = 0, ab = 0) {
     if (!this.ready) return;
     if (was === 1) {
       this.noiseBurst(0.3, 0.2, { type: 'lowpass', freq: 520, slideTo: 110, when: 0.33 });
@@ -1147,8 +1148,8 @@ export class Audio {
       return;
     }
     if (was === 3) {
-      this.noiseBurst(1.3, 0.13, { type: 'bandpass', freq: 1500, slideTo: 620, q: 0.6, when: 0.75 });
-      for (let i = 0; i < 14; i++) this.tone(700 + 520 * ((i * 0.37) % 1), 0.06, 'sine', 0.03 * (1 - i / 18), 1.0 + i * 0.11, 380 + 300 * ((i * 0.61) % 1));
+      this.noiseBurst(1.3, 0.13, { type: 'bandpass', freq: 1500, slideTo: 620, q: 0.6, when: ab + 0.75 });
+      for (let i = 0; i < 14; i++) this.tone(700 + 520 * ((i * 0.37) % 1), 0.06, 'sine', 0.03 * (1 - i / 18), ab + 1.0 + i * 0.11, 380 + 300 * ((i * 0.61) % 1));
       return;
     }
     if (was === 4) {

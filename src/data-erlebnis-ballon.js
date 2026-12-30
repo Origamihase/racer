@@ -13,6 +13,7 @@ const FEUER = ['ballon', 0];
 const PLUMPS = ['ballon', 1];
 const LIED = ['ballon', 2];
 const GUSS = ['ballon', 3];
+const GUSS_NACH_DEM_FEUER = ['ballon', 3, 0.8];
 const ZISCH = ['ballon', 4];
 
 const akte = {
@@ -182,7 +183,7 @@ const taufe = {
   ],
   ohne: {
     danach: [
-      { bild: 'taufe', tut: 'alles', dauer: 4.6, ton: GUSS },
+      { bild: 'taufe', tut: 'alles', dauer: 5, ton: GUSS_NACH_DEM_FEUER },
       { w: ADAM, t: 'Und ihr macht das mit jedem, oder was?', bild: 'taufe', tut: 'erdeDrauf', chat: true, q: V + 1500 },
       { w: ADAM, t: 'Habt ihr hier zufällig so mobile Duschen?', bild: 'taufe', tut: 'erdeDrauf', q: V + 1520 },
     ],
