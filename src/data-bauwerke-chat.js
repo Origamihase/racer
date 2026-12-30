@@ -152,6 +152,10 @@ export const BAUWERK_CHAT = {
     'Eine Antenne auf dem Dom störte mal die Amateurfunker. Freifunk hat es 2018 live gebeichtet 📡', // aNI0JC6-m9M 1:26:05
     'Am Dom lief Adam 2018 im Regen vorbei. Hier begrüßt die Uni ihre Erstsemester ⛪🎓', // aNI0JC6-m9M 59:41 bis 1:00:30
   ],
+  'Halle an der Saale': [
+    'Fünf Türme! Konstanz 2017: „Wie viele Türme haben wir in Ravensburg?“ „Oh mein Gott.“ 🗼😂', // Kj4ybwL1-0Y 2:57:02 bis 2:57:06, Konstanz 18.05.2017; die fünf Türme: plan/ORTE.md
+    'Ein Roter Turm! Den aus Chemnitz bekam Adam 2025 als Spülmittelflasche geschenkt 🧴😂', // nLK-0cZH8kM 4:20 bis 4:52, Chemnitz 14.08.2025; der Name des Turms in Halle: plan/ORTE.md
+  ],
   Hamburg: [
     'Das Rathaus! 2017 im Stream direkt davor: „1344 erbaut, oder so“. Es ist von 1897 🏛️😂', // AMnB8bdbpdM 1:17:49
     'Regen in Hamburg 2017: überdacht bis zum Rathaus, und „keiner darf den Boden berühren“ ☔😂', // AMnB8bdbpdM 1:15:17 bis 1:15:23

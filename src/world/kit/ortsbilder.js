@@ -103,6 +103,7 @@ import { marktkircheNeuwied } from './ortsbild-neuwied.js';
 import { kaiserstrasseRastatt } from './ortsbild-rastatt.js';
 import { pracaFunchal } from './ortsbild-funchal.js';
 import { kathedraleGenf } from './ortsbild-genf.js';
+import { marktHalle } from './ortsbild-halle.js';
 import { domMailand } from './ortsbild-mailand.js';
 import { edertalsperre } from './ortsbild-edertal.js';
 import { grandPlace } from './ortsbild-bruessel.js';
@@ -337,7 +338,7 @@ export function ortsbilder() {
   platz('Hagen', 'Bahnhof mit quadratischem Uhrturm', uhr(7, 27, sand, grau), halle(24, 13, stahl));
   platz('Haidt', 'Rast am Rand der Weinberge', haus('flach', 18, 7, sand, rot), linde(15), baum('obst', 10));
   platz('Halhjem', 'Fähranleger am Bjørnafjord', halle(14, 9, stahl), segel(16, weiss), tanne(12));
-  platz('Halle an der Saale', 'Roter Turm am Markt', lauben(12, 11, lachs), quader(spitz(10, 42, grau)), lauben(11, 12, weiss));
+  platz('Halle an der Saale', 'Roter Turm und Marktkirche', marktHalle);
   platz('Halsskov', 'Brücke über den Großen Belt', steg('seil', 38, 22, stahl));
   platz('Hamburg', 'Rathaus hinter der Alsterfontäne', rathausHamburg);
   platz('Hameln', 'Das Hochzeitshaus mit dem Glockenspiel und seinen Volutengiebeln', hochzeitshausHameln);
