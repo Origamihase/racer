@@ -1026,18 +1026,36 @@ export function house(b, p) {
   // dunkle Decke; der Gang liegt vor der Fassade, auf dem Vorplatz des zurückgesetzten Hauses (setback = Tiefe)
   if (gang) {
     const aw = w / cols;
-    T.box(0, base + ah, ad / 2, w, gh - ah + 0.35, ad, wand, { skip: 'k', g: [0.9, 1] });
-    F.box(0, base + ah - 0.02, ad / 2, w - 0.1, 0.03, ad - 0.1, 0x6a645c, { skip: 't' });
+    const kopf = base + ah; // Unterkante des Sturzes
+    T.box(0, kopf, ad / 2, w, gh - ah + 0.35, ad, wand, { skip: 'k', g: [0.9, 1] });
+    F.box(0, kopf - 0.02, ad / 2, w - 0.1, 0.03, ad - 0.1, 0x6a645c, { skip: 't' });
+    // Pfeiler schlank (44 cm), an der Hauskante 30: Dort steht der des Nachbarn daneben
+    const kante = (i, s) => (i === 0 ? -w / 2 + 0.3 : i === cols ? w / 2 - 0.3 : -w / 2 + aw * i + s * 0.22);
     for (let i = 0; i <= cols; i++) {
-      const x = -w / 2 + aw * i + (i === 0 ? 0.25 : i === cols ? -0.25 : 0);
-      // (Pfeiler und Zwickel stehen frei vor der Fassade: Unter dem Gang und schräg von der Seite sieht man auch ihre
+      const [x0, x1] = [i ? kante(i, -1) : -w / 2, i < cols ? kante(i, 1) : w / 2];
+      // (Pfeiler und Bogen stehen frei vor der Fassade: Unter dem Gang und schräg von der Seite sieht man auch ihre
       // Rückseite; ohne sie sah man durch sie hindurch – Code-Audit 6, Durchsicht-Prüfung)
       // (sie stehen auf dem Boden des Gangs, haus-regionen.js yard: 0,13; in ihm flimmerten sie mit seiner Kante)
-      T.box(x, 0.13, ad - 0.3, 0.5, base + ah - 0.13, 0.6, wand, { skip: 'b', g: [0.86, 1] });
+      T.box((x0 + x1) / 2, 0.13, ad - 0.25, x1 - x0, kopf - 0.13, 0.5, wand, { skip: 'b', g: [0.86, 1] });
       if (near && i < cols) {
-        // Bogen: zwei Zwickel unter dem Sturz
-        const xm = -w / 2 + aw * (i + 0.5);
-        for (const sgn of [-1, 1]) T.box(xm + sgn * (aw / 2 - 0.55), base + ah - 0.45, ad - 0.05, 0.7, 0.45, 0.1, wand, near ? undefined : { skip: 'k' });
+        // Rundbogen von Pfeiler zu Pfeiler, bündig mit ihnen, 34 cm stark. Seine Höhe lässt darunter Platz für die
+        // Schaufenster: An einer breiten Achse wird er zum Korbbogen.
+        const [a, e] = [x1, kante(i + 1, -1)];
+        const r = (e - a) / 2;
+        const hoch = Math.min(r, ah * 0.34);
+        const n = 8;
+        const bogen = Array.from({ length: n + 1 }, (_, k) => [(a + e) / 2 - Math.cos((k / n) * Math.PI) * r, kopf - 0.1 - hoch + Math.sin((k / n) * Math.PI) * hoch]);
+        T.extrude([...bogen, [e, kopf], [a, kopf]], ad - 0.34, ad, wand, { sides: false });
+        const [P, N, idx] = [[], [], []];
+        bogen.forEach(([x, y], k) => {
+          const v = [-(x - (a + e) / 2) / r, -(y - (kopf - 0.1 - hoch)) / hoch, 0];
+          for (const z of [ad - 0.34, ad]) {
+            P.push(x, y, z);
+            N.push(...v);
+          }
+          if (k) idx.push(2 * k - 2, 2 * k - 1, 2 * k + 1, 2 * k - 2, 2 * k + 1, 2 * k);
+        });
+        T.mesh(P, N, idx, wand, { k: 0.86 });
       }
     }
     over = Math.max(over, ad + 0.05);
