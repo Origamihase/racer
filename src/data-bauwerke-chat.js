@@ -104,6 +104,10 @@ export const BAUWERK_CHAT = {
     'Da steht der große Bruder! In klein bekam Adam so einen 2026 geschenkt, für Mini Adam 🪑❤️', // im9BUIO-bAs 17:03 bis 17:16
     'Den Stuhl gab\'s 2026 auch in klein. Adam: „Nennt man das schon Fehlproduktion?“ 🪑😂', // im9BUIO-bAs 16:52
   ],
+  Feldkirch: [
+    'Das Männchen auf der Kirche läutet! 2023: „Hallo kleiner Mann, Vorsicht kleiner Mann“ 🔔😂', // GlUFEMIJ6Hs 10:28, im Spiegelkabinett
+    'Unter den Lauben bleibt man trocken! Hannover 2017: zu zweit mit einem Schirm durchs Unwetter ☔', // Z_VXgDzcmUY 2:51:25 bis 2:51:37
+  ],
   Flensburg: [
     'Wetterfahne auf dem Dach! Adam 2025 in Wacken: „die wunderschöne norddeutsche Brise“ 💨', // iEuybtca6M8 1:35
     'Weiß, Gelb, Rot! Adam 2023 vor bunten Häusern in Norwegen: „Guck mal, wie schön“ 🏘️', // XRwjv__9TuI 1:20:01
@@ -369,6 +373,10 @@ export const BAUWERK_CHAT = {
   Valletta: [
     'So hieß es 2018 im Stream: „Der Eingang von Valletta ist hier hinter diesem Brunnen“ ⛲🚪', // XuR-yL3Ily0 4:01:55
     'Valletta 2018: „Der Eingang? Das Ding hat einen Eingang.“ Ja, und was für einen! 🚪😂', // XuR-yL3Ily0 4:01:53
+  ],
+  'VVG der Stadt Riedlingen': [
+    'Ein goldener Ochse am Haus! Gamescom 2024, ein Rätsel: „Ochsen geben gar keine Milch“ 🐂😂', // 3tvfJlWPcZs 3:16
+    'Das rote Haus war mal Apotheke! Berlin 2017, Adam liest an einer das Wetter: „Plus nichts“ 🌡️😂', // sczCF5oOubM 29:34 bis 29:41; die Apotheke: plan/ORTE.md
   ],
   Vatikanstadt: [
     '140 Heilige auf dem Dach! Adam 2022: „Chat, wer ist das da oben?“ Such dir einen aus 🗿😂', // b2Pq4dgkSMg 1:12
