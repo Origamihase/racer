@@ -352,11 +352,11 @@ export function registerAuslandSammel(T) {
       const q = saeulen[(i + 1) % saeulen.length];
       const l = Math.hypot(q[0][0] - p[0][0], q[0][1] - p[0][1]);
       const [nx, nz] = [(q[0][1] - p[0][1]) / l, (p[0][0] - q[0][0]) / l];
-      const punkt = (f, y) => {
+      const punkt = (f, y, vor = 0.14) => {
         const j = y < 4.4 ? 0 : y < 21 ? 1 : 2;
         const u = (y - ring[j][1]) / (ring[j + 1][1] - ring[j][1]);
         const [x, z] = [0, 1].map((o) => (p[j][o] + (p[j + 1][o] - p[j][o]) * u) * (1 - f) + (q[j][o] + (q[j + 1][o] - q[j][o]) * u) * f);
-        return [x + nx * 0.14, y, z + nz * 0.14];
+        return [x + nx * vor, y, z + nz * vor];
       };
       const feld = (f0, f1, y0, y1, col, o) => G.quad(punkt(f1, y0), punkt(f0, y0), punkt(f0, y1), punkt(f1, y1), col, o);
       const an = b.brennt(i, 0);
@@ -364,7 +364,8 @@ export function registerAuslandSammel(T) {
       if (i % 3 === 1) feld(0.24, 0.76, 7, 18.4, C.flag[i % 4]);
       else for (const y of near ? [7.2, 11.2, 15.2] : [7.2, 13]) feld(0.12, 0.88, y, y + (near ? 2.3 : 3.6), C.glas, { licht: b.brennt(i, y) });
       feld(0.07, 0.93, 21.4, 23.9, C.dark);
-      if (near) for (const f of [0.35, 0.65]) feld(f - 0.012, f + 0.012, 0.5, 4.1, C.rib);
+      // Die Sprossen stehen 2 cm vor dem Glas, in seiner Ebene flimmerten sie
+      if (near) for (const f of [0.35, 0.65]) G.quad(...[[0.012, 0.5], [-0.012, 0.5], [-0.012, 4.1], [0.012, 4.1]].map(([u, y]) => punkt(f + u, y, 0.16)), C.rib);
     });
     // Vordach rundum in der Vereinsfarbe, darunter die Kassen
     loft(F, [[R(149, 115, 35.5), 4.55], [R(153.4, 119.4, 37.7), 4.7], [R(153.4, 119.4, 37.7), 5.3], [R(149, 115, 35.5), 5.5]], [C.under, C.seatA, C.seatA], { top: false, smooth: 0.9 });
