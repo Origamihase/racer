@@ -244,11 +244,20 @@ export function shopFront(b, w, key, y0, o = {}) {
     over = Math.max(over, 1.1);
   }
   if (shop.icon) {
-    const { z, y, L = 0.95, rand = 0.25 } = o.zeichen;
-    b.at(0, 0, z, 0, () => hangIcon(b, left ? w / 2 - rand : rand - w / 2, y, shop.icon, left ? -1 : 1, L));
+    const { z, L = 0.95, spaeter } = o.zeichen;
+    if (!spaeter) ladenzeichen(b, w, key, left, o.zeichen);
     over = Math.max(over, z + (L ? L + 0.05 : 0.3));
   }
   return over;
+}
+
+/**
+ * Das Zeichen des Ladens key am Rand seiner w breiten Front (left: rechts), rand: so weit von ihrer Kante. Das Stadthaus hängt es
+ * erst auf, wenn Vordach, Balkone und Erker stehen (zeichen.spaeter, stadthaus.js).
+ */
+export function ladenzeichen(b, w, key, left, { z, y, L = 0.95, rand = 0.25 }) {
+  const icon = SHOPS[key]?.icon;
+  if (icon) b.at(0, 0, z, 0, () => hangIcon(b, left ? w / 2 - rand : rand - w / 2, y, icon, left ? -1 : 1, L));
 }
 
 /** Fachwerk auf einer Wand der Breite w zwischen y0 und y1: Schwellen, Ständer, Riegel und Streben (flach, im Eimer G). */
