@@ -161,6 +161,10 @@ export const BAUWERK_CHAT = {
     '2014: „An keinem öffentlichen Ort der Welt spielen mehr Filme als im Central Park“ 🎬', // J9Kf62FNtBQ 2:00
     'Central Park 2014: Adam macht hier Hallo-Interviews. Man muss dabei nur Hallo sagen 👋😂', // YNwSxj95R34 6:52 bis 6:57
   ],
+  Nizza: [
+    'Rote Häuser, Arkaden, Sonnenbrunnen: Genau hier drehte Adam im März 2022 BrunnenTV ☀️⛲', // Wiki, 09.03.2022 Monaco und Nizza
+    'Erster Livestream aus Frankreich: Nizza 2022! Von den Nachbarländern fehlte nur Dänemark 🇫🇷', // Wiki, 09.03.2022 Ankunft in Nizza
+  ],
   Nürnberg: [
     'Um 12 kommt hier der Kaiser raus, und alle laufen dreimal herum. Haben wir 2018 gelernt ⏰👑', // 15dMc9rcCLo 56:10
     'Die Figuren an der Uhr machen „Nussstulle, Nussstulle“. Steht so in keinem Reiseführer 🔔', // 15dMc9rcCLo 1:02:12
