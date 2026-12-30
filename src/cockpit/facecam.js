@@ -343,8 +343,8 @@ export class Facecam {
           // Regen: das Glas wird matt und grauer, die Tropfen dunkeln ab und glänzen am Rand (im Tageslicht: uTag, curve.js)
           col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 0.92 + 0.02 * uTag, 0.3 * uRain * (1.0 - 0.6 * uFlocken));
           col = col * (1.0 - 0.18 * drop) + drop * smoothstep(0.3, 1.0, length(dv) / r) * 0.12 * uTag;
-          // bei Frost sind es Flocken: weiß, so hell wie der Tag
-          col = mix(col, vec3(0.95) * (0.1 + 0.9 * uTag), (0.55 + 0.35 * zufall) * drop * uFlocken);
+          // bei Frost sind es Flocken: weiß, so hell wie der Tag (nachts bleibt ein Schimmer, ohne Tageslicht nichts)
+          col = mix(col, vec3(0.95) * mix(uTag, sqrt(uTag), 0.3), (0.55 + 0.35 * zufall) * drop * uFlocken);
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
