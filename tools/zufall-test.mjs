@@ -314,6 +314,25 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   verkehr.spieler(wagen, 1 / 60, 1 / 60);
   ok(verkehr.P.acc === 0, 'Der Verkehr hält Mini Adam nach dem Neustart noch für einen Bremser');
 
+  // Eine Auffahrt bei halber Schwierigkeit und die bei Fulda nach gut 20 km.
+  // Auch der zweite Wechsel in populate muss den Wert schon für den ersten Wurf behalten.
+  const wuerfeln = verkehr.wuerfeln;
+  for (const stufe of [0.5, 1]) {
+    const stufen = [];
+    verkehr.wuerfeln = function () {
+      stufen.push(this.difficulty);
+      return wuerfeln.call(this);
+    };
+    verkehr.difficulty = stufe;
+    verkehr.wechsel();
+    ok(verkehr.difficulty === stufe, 'Autobahnwechsel verliert Schwierigkeit ' + stufe);
+    verkehr.populate(stufe === 1 ? 20200 : 8000, 22);
+    delete verkehr.wuerfeln;
+    ok(stufen.length > 0 && stufen.every((s) => s === stufe) && verkehr.difficulty === stufe, 'Erste Fahrer der nächsten Autobahn haben die falsche Schwierigkeit bei Stufe ' + stufe);
+    verkehr.reset();
+    ok(verkehr.difficulty === 0, 'Der neue Stream übernimmt die Schwierigkeit der letzten Fahrt');
+  }
+
   const A = stream(PRUEF_ZEIT);
   const b = stream(PRUEF_ZEIT).out;
   const C = stream(PRUEF_ZEIT + 24 * 3600e3 + 1234);
