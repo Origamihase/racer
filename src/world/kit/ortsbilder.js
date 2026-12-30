@@ -64,6 +64,8 @@ import { domPaderborn } from './ortsbild-paderborn.js';
 import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { roudePetzLuxemburg } from './ortsbild-luxemburg.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { kaiserstrasseRastatt } from './ortsbild-rastatt.js';
+import { pracaFunchal } from './ortsbild-funchal.js';
 import { johanneskircheFeldkirch, marktFeldkirch } from './ortsbild-feldkirch.js';
 import { marktRiedlingen } from './ortsbild-riedlingen.js';
 import { hochzeitshausHameln, marktkircheHameln } from './ortsbild-hameln.js';
@@ -263,7 +265,7 @@ export function ortsbilder() {
   dahinter('Fritzlar', 'Dom St. Peter', spitz(7, 26, stein), boegen(3, 13, 6, sand, kirche(13, 9, stein)), spitz(7, 26, stein));
   platz('Fränkisch-Crumbach', 'Schloss und Kirche im Odenwald', land(11, 10, weiss, holz), spitz(5, 23, weiss), kirche(12, 8, weiss, rot));
   platz('Fuldabrück', 'Hofzeile an der Fulda', fach(9, 9, sand), klinker(giebel(11, 10, rot)), land(9, 8, weiss, rot));
-  platz('Funchal', 'Weiße Hanghäuser und Blüten auf Madeira', palme(16), land(10, 12), land(11, 9, lachs), kirsch(10));
+  platz('Funchal', 'Jesuitenkirche und Rathaus an der Praça do Município', pracaFunchal);
   platz('Geiselwind', 'Kirche vor dem Freizeitpark', kirche(16, 10, weiss, ton), zwiebel(5, 19, sand, schiefer));
   platz('Gelbensande', 'Jagdschloss mit Fachwerk über Backstein', klinker(boegen(2, 12, 6, ziegel, fach(12, 8))), klinker(boegen(2, 10, 6, ziegel, fach(10, 7))), tanne(16));
   platz('Gelnhausen', 'Marienkirche mit spitzen Turmhelmen', spitz(6, 33, ziegel), spitz(6, 36, ziegel), kirche(13, 15, ziegel), turm('haube', 6, 24, sand));
@@ -420,7 +422,7 @@ export function ortsbilder() {
   platz('Prag', 'Heilig-Kreuz-Kapelle im zweiten Hof der Burg', burghofPrag);
   platz('Prien am Chiemsee', 'Anleger am Chiemsee', segel(15, weiss), alm(12, 10), segel(17, blau));
   platz('Prora', 'Langer Ferienblock am Strand', hotel(33, 17, stein, weiss), tanne(16));
-  platz('Rastatt', 'Rote Barockresidenz', palais(14, 13, ziegel), kuppel(10, 19, lachs), palais(14, 13, ziegel));
+  platz('Rastatt', 'Stadtkirche St. Alexander an der Kaiserstraße', kaiserstrasseRastatt);
   platz('Rattenberg', 'Bunte Fassaden am Inn', haus('flach', 10, 12, lachs, ton), lauben(10, 13, mint), haus('flach', 9, 10, gelb, rot));
   platz('Ravensburg', 'Das Obertor am Ende der Marktstraße mit den bunten Häusern links und rechts', marktRavensburg);
   platz('Regensburg', 'Goldenes Kreuz am Haidplatz', haidplatzRegensburg);
