@@ -1,8 +1,8 @@
 // Vom Dorfbrunnen zum abstrakten Kunstwerk. Jeder Aufbau liefert Wasserstand und Höhe.
 import { CITY, PAL } from './citycore.js';
-import { STONE, IRON, figureAt, spout } from './brunnen-formen.js';
+import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { kreis, becken, bogen, duese, figur, sockel, schale } from './brunnen-bauteile.js';
-import { trog } from './brunnen-quellen.js';
+import { trog, ueberlauf, VOLL } from './brunnen-quellen.js';
 import { tub } from './parts.js';
 
 const paar = [-1, 1];
@@ -35,15 +35,15 @@ function bogenwand(b, { alfeld, eier, vogel }) {
     });
     for (const x of [-1.23, -0.54, 0.89, 1.38]) figureAt(b, x, 2.46 + 0.46 * Math.sin(x * 4), -0.47, x, 0.51);
   } else {
-    trog(b, 0, 0.19, 2.17, 1.38, 0.69, alfeld ? STONE : PAL.asphalt);
+    trog(b, 0, 0.19, 2.17, 1.38, 0.77, alfeld ? STONE : PAL.asphalt, VOLL);
     if (alfeld) {
       F.ball(0, 1.83, -0.61, 0.81, IRON, { sz: 0.13 });
       figureAt(b, 0, 1.39, -0.51, 0, 0.91);
       if (eier) for (const k of paar) tub(b, k * 1.36, 0.11, 0.89, 0.29);
     } else F.box(0, 0.51, -0.57, 0.91, 1.48, 0.16, PAL.brick);
-    b.at(0, 0, -0.49, 0, () => spout(b, 0, 0, 1.21, 0.69, { v: 0.83 }));
+    b.at(0, 0, -0.49, 0, () => spout(b, 0, 0, 1.21, 0.77, { v: 0.83 }));
   }
-  return [vogel ? 0.52 : 0.69, r + h + 0.23, true];
+  return [vogel ? 0.52 : 0.77, r + h + 0.23, true];
 }
 function salinen(b) {
   const { F } = b;
@@ -77,8 +77,15 @@ function europa(b) {
 function waldquelle(b, { ruine, stufen, kasten }) {
   const { F } = b;
   const r = ruine ? 1.66 : 2.21;
-  trog(b, 0, 0.51, 2 * r, 1.71, 0.43);
-  if (!stufen) figureAt(b, -r * 0.67, 0.11, -0.94, 0.37, ruine ? 2.47 : kasten ? 1.58 : 2.86);
+  // Die Quelle selbst liegt höher und läuft vorn über: Aus dem Wagen sah man nur Steine und den Baum
+  const y = ruine ? 0.43 : 0.54;
+  if (ruine) trog(b, 0, 0.51, 2 * r, 1.71, y);
+  else {
+    trog(b, 0, 0.51, 2 * r, 1.71, y, STONE, VOLL);
+    ueberlauf(b, stufen ? 0.5 : kasten ? -0.35 : 0, y + 0.03, 1.365, stufen ? 1.5 : kasten ? 2.4 : 1.1);
+  }
+  // (in Petra hinter den Quadern, sonst verdeckte er dem ankommenden Wagen den Auslauf)
+  if (!stufen) figureAt(b, -r * 0.67, 0.11, ruine ? -1.38 : -0.94, 0.37, ruine ? 2.47 : kasten ? 1.58 : 2.86);
   const n = ruine ? 4 : 1;
   for (let j = 0; j < n; j++) for (let i = -2; i <= 2; i++) {
     if (j === 3 && i < 1) continue;
@@ -89,26 +96,26 @@ function waldquelle(b, { ruine, stufen, kasten }) {
     figur(b, 'esche', -1.32, 0.11, -1.35, 0, 2.85, 'bunt');
     figureAt(b, 0.48, 0.19, -0.97, 0, 0.84);
   }
-  if (kasten) F.box(0, 0.31, -0.71, 0.99, 0.42, 0.89, STONE);
-  if (kasten) b.organisch(() => F.box(0, 0.73, -0.71, 1.04, 0.09, 0.93, CITY.leaf), true);
+  if (kasten) F.box(0, 0.31, -0.71, 0.99, 0.8, 0.89, STONE);
+  if (kasten) b.organisch(() => F.box(0, 1.11, -0.71, 1.04, 0.09, 0.93, CITY.leaf), true);
   if (!ruine) for (let i = 0; i < 11; i++) F.ball(1.1 + i * 0.09, 0.34, -0.78, 0.48 - i * 0.022, CITY.leaf, { ws: 7, hs: 5 });
   b.at(0, 0, -0.32, 0, () => {
-    if (!ruine) F.ball(0, 0.48, -0.19, 0.37, STONE, { ws: 8, hs: 4 });
-    spout(b, 0, ruine ? -0.12 : 0, ruine ? 1.07 : 0.67, 0.43, { len: ruine ? 0.57 : 0.45, v: 0.86 });
+    if (!ruine) for (const [h, d] of kasten ? [] : [[0.48, 0.37], [0.92, 0.33]]) F.ball(0, h, -0.19, d, STONE, { ws: 8, hs: 4 });
+    spout(b, 0, ruine ? -0.12 : 0, ruine ? 1.22 : 0.98, y, { len: ruine ? 0.57 : 0.45, v: 0.86 });
   });
-  return [0.43, ruine ? 2.61 : kasten ? 1.76 : 3.04, true];
+  return [y, ruine ? 2.61 : kasten ? 1.76 : 3.04, true];
 }
 function eisen(b) {
   const F = b.F;
-  const c = PAL.petrol;
+  const c = 0x5b9c84; // helles Grün mit goldenen Leisten, sonst steht sie schwarz vor der Wand
   F.box(0, 0.11, -0.26, 0.77, 1.91, 0.76, c);
-  for (const y of [0.19, 0.29, 1.51, 1.87, 1.97]) F.box(0, y, -0.26, 0.87, 0.064, 0.89, IRON);
+  for (const y of [0.19, 0.29, 1.51, 1.87, 1.97]) F.box(0, y, -0.26, 0.87, 0.064, 0.89, y > 1 ? CITY.gold : IRON);
   F.cyl(0, 2, -0.26, 0.69, 0.141, 0.27, c, { seg: 4, a0: PI / 4 });
   F.ball(0, 2.39, -0.26, 0.136, c);
-  trog(b, 0, 0.71, 1.12, 1.09, 0.34);
-  for (let i = -3; i <= 3; i++) F.box((i + 0.5) * 0.115, 0.42, 0.68, 0.038, 0.043, 0.91, IRON);
-  spout(b, 0, 0.11, 1.38, 0.34, { v: 0.63, col: c });
-  return [0.34, 2.53, true];
+  trog(b, 0, 0.77, 1.5, 1.2, 0.56, STONE, VOLL);
+  for (let i = -3; i <= 3; i++) F.box((i + 0.5) * 0.115, 0.6, 0.2, 0.038, 0.043, 0.2, IRON);
+  spout(b, 0, 0.11, 1.42, 0.56, { v: 0.63, col: CITY.gold });
+  return [0.56, 2.53, true];
 }
 function muehle(b, o, rnd) {
   becken(b, 2.99, 0.38);
@@ -147,6 +154,19 @@ function roemer(b) {
     F.box(0, 0.12 + i * 0.179, k * 1.03, 2.51, 0.165, 0.18, CITY.wood);
     F.box(k * 1.14, 0.12 + i * 0.179, 0, 0.18, 0.165, 2.27, CITY.wood);
   }
+  // Eine Rinne führt durch die vordere Wand, unter ihr steht ein halber Baumstamm: So sieht der ankommende Wagen Wasser
+  b.at(-0.36, 0, 0.98, 0, () => {
+    F.box(0, 0.98, 0.18, 0.34, 0.06, 0.84, CITY.woodDark, { bottom: true });
+    for (const k of paar) F.box(k * 0.15, 1.0, 0.18, 0.05, 0.16, 0.84, CITY.woodDark, { bottom: true });
+    b.W.poolRect(0, 1.09, 0.18, 0.25, 0.83, SURF, { rings: 0 });
+    bogen(b, [0, 1.06, 0.6], [0, 0, 0.45], 0.36, 0.05);
+    F.rbox(0, 0.09, 0.78, 1.1, 0.2, 0.62, 0.05, CITY.woodDark);
+    for (const k of paar) {
+      F.rbox(0, 0.25, 0.78 + k * 0.27, 1.1, 0.2, 0.09, 0.03, CITY.woodDark);
+      F.rbox(k * 0.5, 0.25, 0.78, 0.1, 0.2, 0.47, 0.03, CITY.woodDark);
+    }
+    b.W.poolRect(0, 0.36, 0.78, 0.92, 0.47, SURF);
+  });
   // Fragment vom Reiterstandbild, das aus dem Schacht geborgen wurde.
   F.rod([0, 0.27, -0.49], [0, 1.41, 0.02], 0.39, CITY.gold, { r1: 0.28 });
   F.rod([0, 1.46, 0], [0.29, 1.12, 0.62], 0.32, CITY.gold, { r1: 0.169, caps: true });
@@ -173,7 +193,7 @@ function tiere(b) {
     b.F.box(0, 0.17, 0, 1.06, 0.73, 1.08, STONE);
     b.F.box(0, 0.89, 0, 1.16, 0.1, 1.19, PAL.steel);
     figur(b, ['schnecke', 'fisch', 'echse', 'kroete', 'schlange'][i], 0, 0.99, 0, 2.23, [0.65, 0.74, 0.28, 0.56, 0.61][i], 'bronze');
-    spout(b, PI, 0.53, 0.91, 0.69, { len: 0.17 });
+    spout(b, PI, 0.53, 0.95, 0.69, { len: 0.17, v: 0.85, vy: 2.5 }); // im Bogen über den Rand, sonst sieht ihn nur, wer davorsteht
   }));
   return [0.69, 1.79];
 }

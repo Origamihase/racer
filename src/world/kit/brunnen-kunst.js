@@ -94,7 +94,7 @@ function mosaik(b) {
     F.rod([0, 0.49, 1.32], [Math.sin(t) * 0.28, 0.49 + Math.cos(t) * 0.28, 1.32], 0.095, 0xf5654a, { r1: 0.015 });
   }
   F.cyl(-0.67, 0.47, 0, 0.61, 0.52, 0.44, STONE);
-  for (const z of [-0.42, 0, 0.42]) bogen(b, [1.04, 1.39, z], [-0.87, 0.03, 0], 0.71);
+  for (const z of [-0.68, -0.23, 0.23, 0.68]) bogen(b, [1.04, 1.39, z], [-0.87, 0.03, 0], 0.71, 0.075);
   return [0.71, 1.43, true];
 }
 function orgel(b, o, rnd) {

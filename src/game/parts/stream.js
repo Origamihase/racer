@@ -24,7 +24,7 @@ const minuten = ([von, bis]) => rand(von, bis) * 60;
 // Passt eins zur Lage, darf es kommen, sobald die Uhr weniger als so viele Sekunden zeigt: Ein Ziel, ein Brunnen
 // oder Elsa sind nur kurz da und selten, ein Laster, Regen oder eine lange Gerade öfter.
 export const LAGE_SHARE = 0.4;
-const OFFER_EARLY = { ziel: 100, brunnen: 100, elsa: 100, laster: 50, regen: 50, gerade: 40 };
+const OFFER_EARLY = { ziel: 100, brunnen: 100, elsa: 100, laster: 50, regen: 50, schnee: 50, gerade: 40 };
 // Lange Gerade: Die Krümmung unter dem Wagen (aus dem Kurs, siehe course.js) bleibt so klein, dass die Straße auf
 // 200 m höchstens 1 m zur Seite läuft, und das schon so viele Meter lang.
 const STRAIGHT_KAPPA = 1 / 20000;
@@ -614,7 +614,7 @@ export class StreamPart {
       const lv = this.eco.level;
       const rainy = this.weather.level > 0.3;
       this.chatT = rand(1.5, 3.8) * clamp(600 / Math.max(this.viewers, 1), 0.75, 1.4) * CHAT_PACE[lv] * (rainy ? 0.9 : 1);
-      const pool = rainy && chance(0.22) ? CHAT.rain
+      const pool = rainy && chance(0.22) ? (this.schneit ? CHAT.snow : CHAT.rain)
         : lv < 2 && chance(lv === 0 ? 0.65 : 0.4) ? CHAT.restless
           : lv > 2 && chance(lv === 4 ? 0.65 : 0.4) ? CHAT.cheerful
             : chance(MEME_SHARE) ? CHAT.meme
@@ -726,7 +726,7 @@ export class StreamPart {
       const d = c.s - p.s;
       if (c.truck && (!this.offAutobahn || c.weg) && d > 25 && d < 110 && Math.abs(c.x - p.x) < 2) return 'laster';
     }
-    if (this.weather.level > 0.4) return 'regen';
+    if (this.weather.level > 0.4) return this.schneit ? 'schnee' : 'regen';
     if (this.cent5.straightS > STRAIGHT_RUN) return 'gerade';
     return null;
   }

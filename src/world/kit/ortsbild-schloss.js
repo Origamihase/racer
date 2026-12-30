@@ -7,7 +7,7 @@ import { mix } from './citycore.js';
 import { bauwerk } from './ortsbild-bau.js';
 import { arch } from './haus-bau.js';
 import { loft, ngon } from './wahrzeichen-formen.js';
-import { HECKE } from '../../curve.js';
+import { HECKE, RINDE } from '../../curve.js';
 
 const TAU = Math.PI * 2;
 const SAND = mix(FASSADE.sandstein, STEIN.bruch, 0.35);
@@ -95,10 +95,12 @@ export const schlossSanssouci = bauwerk(46, 17, 16.6, b => {
     }
   }
   // Links und rechts läuft der Hang als Wiese aus, am Ende jeder Terrasse steht eine geschnittene Hecke
-  b.dach(() => {
+  b.organisch(() => {
     const yt = 6 * stufenHoch - 0.12;
     const hang = (s, x, z) => [[s * (xa - 0.2), z], [s * (x - 0.9), z], [s * x, z - 0.9], [s * x, zh], [s * (xa - 0.2), zh]];
     for (const s of [-1, 1]) loft(F, [[hang(s, 23, 0.1), 0], [hang(s, 22.7, -1.5), yt * 0.3], [hang(s, 22.2, -4.1), yt * 0.62], [hang(s, 21.7, -6.8), yt * 0.88], [hang(s, 21.3, -8.6), yt]], rasen, { smooth: 0.5 });
+  }, RINDE);
+  b.dach(() => {
     for (const s of [-1, 1]) for (let i = 0; i < 6; i++) F.box(s * (xa - 0.3), (i + 1) * stufenHoch, -0.3 - (i + 0.62) * tief, 0.5, 0.6, tief * 0.66, eibe, { skip: 'b' });
   });
 

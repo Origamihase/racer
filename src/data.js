@@ -690,7 +690,7 @@ export const CHAT = {
   meme: [
     '[offen] Von den Spenden gehen noch 19 % ans Finanzamt, wie immer 🤓', '[offen] Jetzt wird es eng da oben 👀',
     '[offen] Nächstes Ziel bitte: bei MIR zuhause! 🏠', '[offen] Nächstes Ziel: irgendwas mit Walte, egal was! 🙌', '[offen] 10,01 schlägt 10,00, Mathe ist brutal',
-    '[offen] Wer bietet auf „irgendwo mit Schatten“? 😎', '[offen] Früher zu Fuß, heute per Navi 😂',
+    '[offen warm hell trocken] Wer bietet auf „irgendwo mit Schatten“? 😎', '[offen] Früher zu Fuß, heute per Navi 😂',
     '[donnerstag] ENDLICH DONNERSTAG 🎉', '[start] Schon live? Rekordpünktlich ⏰',
     '[studio] Gruß an die ruhige Stimme im Ohr 🎧', '[studio] Wer hat heute Dienst am Mikro? 🎙️',
     '[weit] Fünf Minuten noch, sagt Meister Pünktlich 😂', '[nah] Gleich BrunnenTV, wie früher am Donnerstag ⛲',
@@ -713,6 +713,11 @@ export const CHAT = {
     'Regenschirm festhalten, wie damals in Gifhorn ☂️', '[netz] Regen in Full HD 🌧', '[wagen] Der Wischer hat Lampenfieber',
     '[netz] Aquarium in Full HD 🐟', 'Bei dem Regen würde ich auch im Tesla übernachten, wie Adam ☔',
     '[wagen] Wisch! … oder auch nicht 😂', 'Wischwasser noch voll? Sonst lernt Mini Adam gleich Wischwasser kennen 🧴'],
+  // bei Frost fällt er als Schnee (Game.schneit): Dann kommen statt rain, rainStart und rainEnd diese drei
+  snow: ['Schneeflocken in Full HD ❄️', '[wagen] Der Wischer hat kalte Füße 🥶', '[wagen] Jede Flocke auf der Scheibe ein kleiner Stern ❄️',
+    '[wagen] Wisch! … oder auch nicht. Dann bleibt der Schnee eben liegen 😂'],
+  snowStart: ['Schnee ❄️', 'Es schneit! ❄️', 'Alle ans Fenster, es schneit 👀', '[wagen] Auto-Wischer (Beta), jetzt auch mit Schnee 😂'],
+  snowEnd: ['Es schneit nicht mehr 🙌', 'Das war es mit den Flocken ❄️', '[wagen] Der Wischer taut wieder auf'],
   // jemand ist zum ersten Mal da und stellt sich vor – das Sprachstudio begrüßt ihn dann mit Namen (studio.js update)
   newViewer: ['Hallo! Bin zum ersten Mal hier 👋', 'Hallo Chat, ich wurde geboren 👶',
     'Hi, bin neu. Warum fährt da ein Plüschmann? 😄', 'Moin aus {city}! Was sind das alles für Insider hier? 😅',
@@ -1051,6 +1056,8 @@ export const CHAT = {
   fuenfCentLage: {
     regen: ['5 Cent, wenn du jedem Regentropfen einzeln Hallo sagst 🌧', '5 Cent, wenn du dem Wischer im Takt „Hau ruck!“ zurufst',
       '5 Cent, wenn du die Tropfen auf der Scheibe nach Größe sortierst'],
+    schnee: ['5 Cent, wenn du jeder Schneeflocke einen Namen gibst ❄️', '5 Cent, wenn du dem Wischer „Schneeballschlacht!“ zurufst ❄️',
+      '5 Cent, wenn du die Flocken auf der Scheibe nach Schönheit sortierst'],
     laster: ['5 Cent, wenn du dem Laster da vorne sagst, wie schön er glänzt ✨', '5 Cent, wenn du den Lkw vor uns fragst, was er geladen hat 📦'],
     brunnen: ['5 Cent, wenn du für den Brunnen da vorne ein Gedicht aufsagst ⛲', '5 Cent, wenn du dem Brunnen da fünf Sterne gibst ⭐'],
     elsa: ['5 Cent, wenn du Elsa da vorne ein Ständchen singst 🎶', '5 Cent, wenn du Elsa da drüben fragst, ob sie mitfahren will 👑'],
@@ -1482,7 +1489,7 @@ export const STUDIO = {
       spur: ['Die linke Spur kam gut an.', 'Wer die linke Spur gespendet hat, ist sehr zufrieden.'],
       gebot: ['Das große Gebot ist Gesprächsthema.', 'So ein Gebot sieht man nicht alle Tage.'],
       spass: ['Die Aktionen sorgen für Stimmung.', 'Es wird viel gelacht.'],
-      regen: ['[regen] Der Regen macht sie munter.', 'Der Wischer hat inzwischen einen Fanclub.'],
+      regen: ['[regen] Der Regen macht sie munter.', '[schneit] Der Schnee macht sie munter.', 'Der Wischer hat inzwischen einen Fanclub.'],
       rekord: ['Der Zuschauerrekord beflügelt sie.', 'So viele waren noch nie dabei.'],
       job: ['Die erledigte Challenge feiern sie noch.', 'Die eingelöste Challenge kam richtig gut an.'],
       brunnen: ['Die Folge BrunnenTV wirkt noch nach.', 'Alle schwärmen noch vom schönen Brunnen.', 'BrunnenTV hat sie glücklich gemacht.'],
@@ -1663,7 +1670,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Mini Adam, wie viele SIM-Karten hast du dabei? Auf der Landstraße brauchst du alle fünfzehn.', when: 'land' },
   // (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“ – spaet gilt von
   // 20 Uhr bis zum Ende der Nacht um 5 Uhr; das Bild bleibt hell, es gibt keine Nacht in der Welt)
-  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Gehen wieder alle Laternen aus, wenn Mini Adam kommt?', when: 'land spaet' },
+  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Gehen wieder alle Laternen aus, wenn Mini Adam kommt?', when: 'land spaet dunkel' },
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
   { voice: 'weronika', text: 'Es ist spät. Ein Rekordstream ging damals vierzehn Stunden sechsunddreißig. Da geht noch was.', when: 'spaet rekord' },
@@ -1881,7 +1888,7 @@ export const DURCHSAGEN = [
   // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 3:14:20, aus dem Chat: „wir befinden uns in einer Spielstraße“
   { voice: 'weronika', text: 'Augen auf, Mini Adam. Vielleicht befinden wir uns in einer Spielstraße.', when: 'ort faehrt' },
   // belegt: 9Wi3KmwuPUA (Vilnius 14.02.2019) 10:00 „Aber hier ist ja Licht, also kann es sich nur um einen seriösen Ort“
-  { voice: 'karla', text: 'Hier ist ja Licht. Also kann es sich nur um einen seriösen Ort handeln.', when: 'ort spaet' },
+  { voice: 'karla', text: 'Hier ist ja Licht. Also kann es sich nur um einen seriösen Ort handeln.', when: 'ort spaet dunkel' },
   // belegt: ioMFRR0NN_8 (Festival 28.05.2026) 30:35 „Grüße gehen raus an die Nachbarn.“
   { voice: 'william', text: 'Es ist spät, und ich höre den Stream auf voller Lautstärke! Grüße gehen raus an die Nachbarn!', when: 'spaet' },
   // belegt: tsrvTDiWvLI (Oktoberfest 21.09.2017) 1:15:35 „streamen in Full HD, streamen in Full HD, streamen in Full HD“
@@ -2024,6 +2031,21 @@ export const DURCHSAGEN_REGEN = [
   { voice: 'karla', text: 'Was gibt es Schöneres im Regen als leuchtende Bänke? Die fand Adam in Düsseldorf.' },
 ];
 
+/**
+ * … und bei Schneefall (Stichwort schneit). Belege: Prora 12.04.2018, GxoBgkmQ68M 38:23, die Durchsage „in Münster schneit
+ * es“ im Stream · Torfhaus 07.12.2017, noKPMVtPuT0 5:22 „Denkt dran: kein gelber Schnee.“, qZpPanLJ5TY 1:44:01
+ * Eisplätzchen, „Umluft ist King“ · Seattle 28.12.2021, 5ByMA-cwhyk 10:18 Salz auf dem Parkplatz gestreut · Norwegen 2023,
+ * XRwjv__9TuI 1:17:54 Schneeballschlacht gegen die eigene Kamera, „voll daneben“.
+ */
+export const DURCHSAGEN_SCHNEE = [
+  { voice: 'kassandra', text: 'Eine wichtige Durchsage: In Münster schneit es. Hier übrigens auch.' },
+  { voice: 'kassandra', text: 'Schnee auf der Scheibe. Der automatische Wischer befindet sich weiterhin in der Beta-Phase.' },
+  { voice: 'weronika', text: 'Mini Adam, denk dran, was Adam in Torfhaus gesagt hat: Kein gelber Schnee!' },
+  { voice: 'karla', text: 'Hat jemand Salz dabei? In Seattle hat Adam damit einen Parkplatz gestreut.' },
+  { voice: 'kevin', text: 'Schneeballschlacht! In Norwegen warf Adam auf die eigene Kamera. Voll daneben!' },
+  { voice: 'william', text: 'Plätzchen aus Schnee! Adam hat sie wirklich gebacken! Umluft ist King!' },
+];
+
 // ---------------------------------------------------------------------------
 // Boardcomputer-Sätze
 export const BOARD = {
@@ -2049,6 +2071,7 @@ export const BOARD = {
     weiterKurz: 'Geradeaus, {road}.',
   },
   rain: 'Regen erkannt. Automatische Scheibenwischer aktiviert.',
+  snow: 'Schnee erkannt. Automatische Scheibenwischer aktiviert.',
   // OMI entschuldigt sich ab und zu für den hängenden Wischer
   wiperSorry: [
     'Entschuldigung. Der automatische Scheibenwischer ist noch in der Beta.',
@@ -2106,7 +2129,7 @@ export const JOB_TEMPLATES = [
   { id: 'park1', text: 'An der Ladesäule den Akku füllen', sag: 'Füll an der Ladesäule den Akku.', goal: 1, stat: 'parkCharges', wenn: 'du an der Ladesäule den Akku füllst' },
   { id: 'dist50', text: '50 km Strecke schaffen', sag: 'Schaffe 50 Kilometer Strecke.', goal: 50000, stat: 'distance', wenn: 'du 50 km weit kommst' },
   { id: 'blitzfrei', text: 'An einem Blitzer vorbei, ohne geblitzt zu werden', sag: 'Fahr an einem Blitzer vorbei, ohne geblitzt zu werden.', goal: 1, stat: 'blitzerClean', wenn: 'du brav am Blitzer vorbeikommst' },
-  { id: 'rain8', text: '8 km im Regen fahren', sag: 'Fahr acht Kilometer im Regen.', goal: 8000, stat: 'rainDistance', wenn: 'du 8 km im Regen durchhältst' },
+  { id: 'rain8', text: '8 km im Regen oder Schnee fahren', sag: 'Fahr acht Kilometer im Regen oder im Schnee.', goal: 8000, stat: 'rainDistance', wenn: 'du 8 km im Regen oder Schnee durchhältst' },
 ];
 
 // Reise: OMIs Akku-Warnungen nennen einen Ladeplatz mit Entfernung (akku.js journeyBattery: ein Ladepark oder die

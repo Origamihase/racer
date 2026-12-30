@@ -113,10 +113,29 @@ function fugen(b, w, y0, n, fh, xs) {
   for (const x of xs) b.G.rect(x, y0, 0.012, 0.07, n * fh, FUGE, { k: 0.9 });
 }
 
-/** Rückseite: je Geschoss ein Fensterband (man sieht sie nur im Rückspiegel). */
+/**
+ * Rückseite: je Geschoss ein Band aus Glas zwischen hellen Rahmen, davor Streifen der Wand über die ganze Höhe. So stehen dort
+ * einzelne Fenster für eine Handvoll Dreiecke. Ohne die Streifen sah das Haus von hinten aus wie durchgebrochen (Stockholm).
+ */
 function hinten(b, w, d, y0, n, fh, h = 1.3) {
+  const felder = Math.max(3, Math.round(w / 9));
+  // (Vielfaches: Das Licht wechselt am Band alle drei Fenster, immer hinter einem Streifen. Fern breitere Fenster bei gleich viel Glas)
+  const achsen = felder * (b.lod ? 2 : 3);
+  const a = (w - 1.6) / achsen;
   b.at(0, 0, -d, Math.PI, () => {
-    for (let f = 0; f < n; f++) b.glasband(0, y0 + f * fh + 0.85, 0.04, w - 1.6, h, FENSTER.glas, Math.max(3, Math.round(w / 9)), { g: [1.15, 0.78], zeile: y0 + f * fh });
+    for (let f = 0; f < n; f++) {
+      const y = y0 + f * fh + 0.85;
+      if (!b.lod) b.G.rect(0, y - 0.1, 0.02, w - 1.6 - a / 2, h + 0.2, RAHMEN);
+      b.glasband(0, y, 0.04, w - 1.6, h, FENSTER.glas, felder, { g: [1.15, 0.78], zeile: y0 + f * fh });
+    }
+    const [unten, oben] = [y0 + 0.7, y0 + (n - 1) * fh + 1 + h];
+    // (an langen Häusern reichten die äußersten um die Ecke: Sie enden davor und sind zur Seite hin geschlossen)
+    const rand = Math.min(w / 2 - 0.06, w / 2 - 0.8 + a * 0.28);
+    for (let i = b.lod ? 1 : 0; i <= achsen - (b.lod ? 1 : 0); i++) {
+      const [x0, x1] = [-1, 1].map((q) => Math.min(rand, Math.max(-rand, -w / 2 + 0.8 + i * a + q * a * 0.28)));
+      b.T.rect((x0 + x1) / 2, unten, 0.06, x1 - x0, oben - unten, WHITE, { k: 0.98 });
+    }
+    if (!b.lod) for (const q of [-1, 1]) b.at(q * rand, 0, 0.03, (q * Math.PI) / 2, () => b.T.rect(0, unten, 0, 0.06, oben - unten, WHITE, { k: 0.9 }));
   });
 }
 
@@ -535,9 +554,11 @@ function zeile(b, { auf = 3, sek = 13, floors = 3, fh = 2.85, d = 10.5, dach = '
         F.box(x, y - 0.14, 0.6, 2.7, 0.16, 1.2, BETON, { skip: 'k', g: [0.62, 1.04] });
         if (b.lod) F.box(x, y + 0.1, 1.17, 2.7, 0.85, 0.05, col, { skip: 'kb' });
         else {
-          F.box(x, y + 0.95, 1.16, 2.7, 0.07, 0.07, col, { skip: 'k' });
-          for (let k = 0; k <= 9; k++) G.rect(x - 1.32 + k * 0.2933, y, 1.17, 0.05, 0.96, col);
-          for (const q of [-1, 1]) b.at(x + q * 1.33, 0, 0.6, (q * Math.PI) / 2, () => { for (let k = 0; k < 4; k++) G.rect(-0.45 + k * 0.3, y, 0, 0.05, 0.96, col); });
+          // (Handlauf auch an den Seiten, und deren Stäbe von innen wie außen: Schräg gesehen standen sie einzeln in der Luft)
+          F.box(x, y + 0.95, 1.16, 2.7, 0.07, 0.07, col, { skip: 'lr' });
+          for (const q of [-1, 1]) F.box(x + q * 1.315, y + 0.95, 0.56, 0.07, 0.07, 1.12, col, { skip: 'kftb' });
+          for (let k = 0; k <= 6; k++) G.rect(x - 1.32 + k * 0.44, y, 1.17, 0.05, 0.96, col);
+          for (const q of [-1, 1]) b.at(x + q * 1.33, 0, 0.6, (q * Math.PI) / 2, () => { for (const k of [-0.36, 0.08]) G.rect(k, y, 0, 0.05, 0.96, col, { beide: true }); });
         }
       } else P.box(x, y - 0.14, 0.62, 2.7, 1.12, 1.24, col, { skip: b.lod ? 'kb' : 'k', g: [0.82, 1.04] });
     }
@@ -550,7 +571,9 @@ function zeile(b, { auf = 3, sek = 13, floors = 3, fh = 2.85, d = 10.5, dach = '
     h += 1.8;
   } else {
     const rh = dach === 'walm' ? 3.5 : 4;
-    F.box(0, H - 0.3, 0.135, w, 0.3, 0.27, gesims ?? RAHMEN, { skip: 'k', g: [0.72, 1.05] });
+    // (am Satteldach steckt seine Oberkante in der Dachplatte: Auf Höhe der Traufe stieß das Gesims 13 cm vor der Wand durch die Ziegel und lief als
+    // weißer Strich übers ganze Dach)
+    F.box(0, H - (dach === 'walm' ? 0.3 : 0.52), 0.135, w, 0.3, 0.27, gesims ?? RAHMEN, { skip: 'k', g: [0.72, 1.05] });
     if (dach === 'walm') b.hip(0, H, -d / 2, w, d, rh, WHITE, { part: R, oe: 0.5, ridge: 1 });
     else {
       b.gable(0, H, -d / 2, w, d, rh, WHITE, { axis: 'x', part: R, oe: 0.45, og: 0.25, ridge: false });

@@ -90,7 +90,8 @@ export const GRENZEN = {
   // WebGL-Kontext und die zwei Shader der Bildpunktprobe (Auslesen und absichtlich ungültige Farbe).
   // Uniforms: 123 gemessen, dazu seit dem 30.12.2026 die 35 Vektoren uCwFern und uCwKette (world/sky.js; WebGL2 gibt
   // jedem Grafikchip mindestens 224, noch nicht neu gemessen)
-  grafik: { sampler: 12, varyings: 14, uniforms: 158, kante: 2048, feld: 2352, karte: 2560, programme: 144 },
+  // Programme: seit dem 30.12.2026 eins mehr für den Schneefall (fx/schneefall.js, Issue 673). Der Titel wärmt es auf
+  grafik: { sampler: 12, varyings: 14, uniforms: 158, kante: 2048, feld: 2352, karte: 2560, programme: 145 },
 };
 // ab hier gilt ein Bauteil als „gerade in der Kurve“: Abweichung über 0,4 m und über 0,6 % der Entfernung
 const STUETZ = { hinten: 100, vorn: 300, fehler: 0.4, winkel: 0.006 };

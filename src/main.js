@@ -18,7 +18,7 @@ import * as mapGraph from './map/graph.js';
 import * as mapShapes from './map/shapes.js';
 import { sectionWater } from './map/crossings.js';
 import { setMaxAnisotropy } from './textures.js';
-import { Road } from './world/road.js';
+import { nassBei, Road } from './world/road.js';
 import { XxlWorld, ROAD_OPTS } from './world/xxl/world.js';
 import { FANG_LAYER } from './world/xxl/fangboden.js';
 import { Gegenverkehr } from './world/xxl/gegenverkehr.js';
@@ -327,7 +327,7 @@ const curveSigns = new CurveSigns(scene, {
   land: (s, path) => (courseTrip ? courseTrip.countryAt(s, path || undefined) : null),
 });
 const phase = tageslicht(settings.startzeit ?? START_MINUTEN);
-const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0, kappa: 0, xref: 0, phase };
+const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0, kappa: 0, xref: 0, psi: 0, phase };
 const windshield = new Windshield();
 
 // Render-Ziele
@@ -1564,6 +1564,7 @@ function step(dt, { render = true, t } = {}) {
   // --- Welt aktualisieren -------------------------------------------------------
   const s = p.s;
   const w = game.weather ? game.weather.level : 0;
+  const flocken = game.weather?.flocken ?? 0; // so viel davon ist Schnee
   // der Himmel zieht schon vor dem Schauer zu und klart erst danach auf
   const cloud = Math.max(w, game.weather ? game.weather.sky || 0 : 0);
   tageslicht(state === 'title' ? (settings.startzeit ?? START_MINUTEN) : (game.clock ?? START_MINUTEN), phase);
@@ -1572,7 +1573,7 @@ function step(dt, { render = true, t } = {}) {
     // die Weltuhr geht mit der Welt (alles in diesem Block liest sie und keine andere Uhr – weltuhr-test)
     worldT += dt;
     // zuerst die Fahrt fortschreiben (trip.update) – der Kurs liest gleich danach, welchen Weg sie nimmt
-    xxlStep(p, w, dt);
+    xxlStep(p, w, dt, flocken);
     // Ladestopp: Wagen und Kamera der Szene im Rahmen des Parks, wie ihn xxlStep eben gestellt hat
     if (stopRun.on) {
       const a = stopPlace(dt);
@@ -1612,6 +1613,7 @@ function step(dt, { render = true, t } = {}) {
       skyView.y = st.y;
       skyView.kappa = st.kappa;
       skyView.xref = st.xref;
+      skyView.psi = st.psi;
     }
     sky.schneedecke(game.schneeHier());
     sky.laubwald(xxl.bodenfarbe.laub, xxl.bodenfarbe.frisch);
@@ -1628,10 +1630,12 @@ function step(dt, { render = true, t } = {}) {
     const L = game.left || { glow: 0 };
     road.update(s, dt, worldT, L.glow || 0, L.open && L.timer < 10 ? 1 : 0);
     curveSigns.update(course, s, xxlSignShear);
-    road.setWet(w);
-    scenery.setWet(w);
+    const nass = nassBei(w, flocken);
+    road.setWet(nass);
+    scenery.setWet(nass);
     scenery.update(s, dt);
     sky.setOvercast(cloud * 0.95);
+    sky.setSchneefall(w * flocken);
     const tr = xxl.trip;
     const Q = dachQuellen;
     Q.sections = tr ? tr.cur.sections : undefined;
@@ -1653,7 +1657,7 @@ function step(dt, { render = true, t } = {}) {
     const seitenZiel = w * (1 - dachCover);
     seitenRegen += (seitenZiel - seitenRegen) * (1 - Math.exp(-dt / (seitenZiel < seitenRegen ? 1.5 : 2.5)));
     windshield.setCover(dachCover);
-    rain.update(dt, worldT, { speed: p.speed, s, camX: camera.position.x, intensity: w, roofs: daecher });
+    rain.update(dt, worldT, { speed: p.speed, s, camX: camera.position.x, intensity: w, roofs: daecher, flocken, camera, lage: skyView });
     // Lenkrad, Hände und Vorderräder zeigen die Lenkung des Bilds (Linksverkehr: die Simulation lenkt seitenverkehrt)
     const wheelV = SPIEGEL.on ? -p.wheel : p.wheel;
     tesla.update(dt, stopRun.on ? stopRun.v : p.v, wheelV, worldT); // rückwärts drehen die Räder rückwärts
@@ -1675,7 +1679,7 @@ function step(dt, { render = true, t } = {}) {
     facecam.adam.animate(worldT, adamOpts);
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
     const sunHere = cloudSunAt(p.x, 0) * (1 - 0.9 * phase.nacht) * (1 - 0.4 * phase.gold);
-    facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, nacht: phase.nacht, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, world: sideOn() });
+    facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, nacht: phase.nacht, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, flocken, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || (mkRun.on && !mkRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     // (nachts gedimmt: Dann ist sie das einzige Licht im Wagen, und Mini Adams Nase war weiß)
     // (beim Einkauf leuchtet sie Mini Adam an, scenes/marktkauf.js)
@@ -1746,7 +1750,7 @@ function step(dt, { render = true, t } = {}) {
   radio.update(dt, { sound: settings.sound, duck: radioLeise(), gain: settings.radioVolume * settings.volume * (game.radioStumm ? 0 : 1), paused: frozen });
   audio.update(dt, {
     // (unter einem Dach trommelt kein Regen auf den Wagen)
-    speed: p.speed, throttle: p.throttle, rain: w * (1 - dachCover), sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
+    speed: p.speed, throttle: p.throttle, rain: w * (1 - dachCover), flocken, sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
     // Quietschen an der Haftgrenze; Klappern wächst mit den verbrauchten Karosserie-Punkten (0 … 3)
     squeal: state === 'drive' ? p.squeal : 0, rattle: state === 'drive' ? (3 * p.hits) / p.maxHits : 0,
     abs: state === 'drive' ? p.abs : 0,

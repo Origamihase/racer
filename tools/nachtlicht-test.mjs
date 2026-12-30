@@ -205,7 +205,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   };
   const tag = stand(1);
   const nacht = stand(0.13);
-  ok(ruhig.length === 6, `${ruhig.length} Materialien ohne Beleuchtung, die nicht leuchten: ${ruhig.map(([m]) => m.type)} (Regen, Gischt, Dampf und Staub außen und im Cockpit; Neues hier prüfen)`);
+  ok(ruhig.length === 7, `${ruhig.length} Materialien ohne Beleuchtung, die nicht leuchten: ${ruhig.map(([m]) => m.type)} (Regen, Schnee, Gischt, Dampf und Staub außen und im Cockpit; Neues hier prüfen)`);
   ruhig.forEach(([m, n], i) => ok(nacht[i] <= 0.2 * tag[i] && tag[i] > 0.7, `${m.type} (${n.type}): nachts ${nacht[i].toFixed(3)}, am Tag ${tag[i].toFixed(3)} – es bleibt taghell`));
   // Beleuchtetes Material, das dazu von selbst leuchtet (emissive): Nachts wäre es heller als alles um es herum. Mehr als
   // ein Drittel einer weißen Fläche bei Nacht haben nur Lampen: Leuchten der Wagen, Blinker, Blaulicht, und die
@@ -782,7 +782,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   const klemme = (x, a, b) => Math.min(b, Math.max(a, x));
   const GL = {
     texture2D: () => 0, textureLod: () => 0, glowAt: () => 0, lightOf: () => 0,
-    vec2: zahl, vec3: zahl, vec4: zahl, max: Math.max, min: Math.min, abs: Math.abs, exp: Math.exp, length: Math.abs, dot: (a, b) => a * b,
+    vec2: zahl, vec3: zahl, vec4: zahl, max: Math.max, min: Math.min, abs: Math.abs, exp: Math.exp, sqrt: Math.sqrt, length: Math.abs, dot: (a, b) => a * b,
     clamp: klemme, mix: (a, b, k) => a + (b - a) * k,
     smoothstep: (a, b, x) => { const t = klemme((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); },
   };
@@ -791,7 +791,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     // (Blitz, Frosch, Störung und Überblendung sind Effekte des Spiels, hier aus)
     const fest = { uTag: tag, uHimmel: tag, uLight: tag, uFlash: 0, uGreen: 0, uFade: 0, uPost: 0 };
     const rumpf = text.slice(text.indexOf('void main()')).replace(/\/\/.*$/gm, '');
-    const zeilen = [...rumpf.matchAll(/^\s*(?:vec[34] |float )?(col|c|n|l|acc|head|trail|sky|sharp|soft|wide|gl)(?:\.rgb)? (=|\+=|\*=)\s([^;]+);/gm)]
+    const zeilen = [...rumpf.matchAll(/^\s*(?:vec[34] |float )?(col|c|n|l|acc|head|trail|sky|sharp|soft|wide|gl|weiss)(?:\.rgb)? (=|\+=|\*=)\s([^;]+);/gm)]
       .map(([, ziel, op, rechnung]) => ({ ziel, op, f: new Function('S', `with (S) { return (${rechnung.replace(/\.(xyzw|xyz|rgb|xy|zw|[xyzwrgba])\b/g, '')}); }`) }));
     let mehr = 0;
     for (let lauf = 0; lauf < 400; lauf++) {

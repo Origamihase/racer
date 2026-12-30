@@ -328,10 +328,17 @@ const anschlussPlaene = [];
 // obwohl sein Anfang noch über dem Dach liegt. Auf der Brücke selbst muss es weiter regnen.
 const { Rain } = await import('../src/fx/rain.js');
 const { rechner: regenRechner } = await import('./lib/glsl.mjs');
-const regenText = new Rain(new THREE.Scene(), 1).lines.material.vertexShader;
-const rechnung = regenText.slice(regenText.indexOf('vec3 p = position;', regenText.lastIndexOf('void main()')), regenText.lastIndexOf('vLicht = cwTag(p);'))
-  .replace(/cwSample\(d,[^;]*\);/g, 'Q = vec2(0.0, -d); th = 0.0; Y = d * steigung;');
-const regenAlpha = regenRechner(`float regenAlpha() { float vA; ${rechnung} return vA; }`, 'regenAlpha');
+const { DACH_GLSL } = await import('../src/fx/ueberdacht.js');
+const probe = new Rain(new THREE.Scene(), 1);
+const regenText = probe.lines.material.vertexShader;
+const rechnung = regenText.slice(regenText.indexOf('vec3 p = position;', regenText.lastIndexOf('void main()')), regenText.lastIndexOf('vLicht = cwTag(p);'));
+const dachText = DACH_GLSL.replace(/cwSample\(d,[^;]*\);/g, 'Q = vec2(0.0, -d); th = 0.0; Y = d * steigung;');
+const imDach = regenRechner(dachText, 'ueberdacht');
+const alphaOhneDach = regenRechner(`float regenAlpha() { float vA; ${rechnung} return vA; }`, 'regenAlpha');
+const regenAlpha = (U) => alphaOhneDach({ ...U, ueberdacht: (p) => imDach({ uRoofN: U.uRoof.length, ...U }, p) });
+// Der Schnee fällt unter denselben Dächern nicht: dieselbe Rechnung, dieselben Werte
+ok(probe.schnee.netz.material.vertexShader.includes(DACH_GLSL) && /vA \*= \(1\.0 - ueberdacht\(fest\)\)/.test(probe.schnee.netz.material.vertexShader), 'Schneefall: Die Flocken fragen nicht nach dem Dach');
+for (const k of ['uRoof', 'uRoofY', 'uRoofN']) ok(probe.schnee.netz.material.uniforms[k] === probe.lines.material.uniforms[k], `Schneefall: ${k} ist nicht das des Regens`);
 function regenAmDach(wo, y) {
   for (const speed of [0, 30, 55]) {
     const laenge = 0.35 + speed * 0.012;

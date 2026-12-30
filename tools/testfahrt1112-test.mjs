@@ -11,7 +11,8 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { placeLabels } from '../src/map/mapview.js';
-import { SIRENE, sirenAt } from '../src/game/game.js';
+import { Game, SIRENE, sirenAt } from '../src/game/game.js';
+import { buehne, LANE } from './lib/verkehrslabor.mjs';
 import { Arrival, POST_ZONE, BRAKE_PLAN } from '../src/world/xxl/plan.js';
 import { POST } from '../src/map/parks.js';
 
@@ -49,8 +50,22 @@ const src = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')
 {
   ok(sirenAt(-170) === 0 && sirenAt(-SIRENE.behind - 1) === 0, `Martinshorn schon ${170} m hinter dem Wagen zu hören (${sirenAt(-170)})`);
   ok(sirenAt(-30) > 0.5 && sirenAt(0) === 1 && sirenAt(100) > 0.5 && sirenAt(SIRENE.ahead + 1) === 0, 'Martinshorn: nah zu leise oder vorn zu lang');
-  const tr = src('world/traffic.js');
-  ok(/Math\.max\(185 \* KMH, vPlayer \+ POLICE_GAIN\)/.test(tr) && /police\(this\.player\.s, (?:seiten\(text\)|text), this\.player\.speed[,)]/.test(src('game/parts/ereignisse.js')), 'Polizei holt einen rasenden Wagen nicht ein');
+  // Die Polizei muss auch einen rasenden Wagen einholen. Auf freier Strecke
+  // startet sie mit mindestens 185 km/h und fährt aus 170 m Rückstand vorbei.
+  for (const kmh of [100, 215]) for (const ehrenrunde of [false, true]) for (const leftOpen of [false, true]) {
+    const v = kmh / 3.6;
+    const player = { s: 6500, x: LANE(3), v, speed: v, w: 1.9, len: 4.7 };
+    const B = buehne({ spieler: player, env: { difficulty: 0, leftOpen, rain: 0 } });
+    B.spiele(1 / 60);
+    const g = { player, traffic: B.tr, burst() {}, later() {} };
+    Game.prototype.callPolice.call(g, 'TEST', ehrenrunde ? { ehrenrunde } : undefined);
+    const pol = g.policeCar;
+    const ab = pol && pol.s - player.s;
+    const tempo = pol && pol.speed * 3.6;
+    B.spiele(12);
+    ok(ab === -170 && tempo >= 185 - 1e-6 && pol.s > player.s + 20,
+      `Polizei bei ${kmh} km/h, Ehrenrunde ${ehrenrunde}, linke Spur offen ${leftOpen}: Start ${ab} m mit ${tempo} km/h, Ende ${pol && pol.s - player.s} m`);
+  }
 }
 
 // --- 3. Schattenkanten ohne Rauschen ---------------------------------------------------------------------------------

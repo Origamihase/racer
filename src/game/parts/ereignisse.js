@@ -1,4 +1,4 @@
-import { istHell, istSpaet, istPrimetime, wirdDunkel } from '../tageszeit.js';
+import { istHell, istNacht, istSpaet, istPrimetime, wirdDunkel } from '../tageszeit.js';
 // Teil der Regie einer Fahrt (Game, game.js): Ereignisse unterwegs: Blitzer, Polizei Gifhorn, Durchsagen, Rahmen, Elsa,
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
@@ -16,7 +16,7 @@ import { DS, STAPEL, kern } from '../durchsagen.js';
 import { istZeitAm } from '../festzeit.js';
 import { FRIST } from '../frist.js';
 import { jahreszeit } from '../../world/jahreszeit.js';
-import { TROCKEN } from '../zustand.js';
+import { SOMMER_TEMP, TROCKEN, WARM_AB } from '../zustand.js';
 import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
@@ -80,6 +80,8 @@ function amPlatz(g, nah) {
 }
 // Ohne gestellten Tag verwenden die Prüfstände wie bisher den Tag des Streams.
 const saison = (g) => jahreszeit(g.weltT ?? g.streamT ?? Date.now(), g.world?.trip?.()?.position?.()?.lat);
+/** Die Außentemperatur im Cockpit. Eine Bühne ohne eigenes Thermometer hat Sommer. */
+const grad = (g) => g.aussenHier?.() ?? SOMMER_TEMP;
 
 /** Der Weihnachtsmarkt (data-weihnachtsmarkt.js), an dem der Wagen gerade vorbeikommt: Schlüssel des Orts, '' ohne. */
 function marktHier(g) {
@@ -171,7 +173,9 @@ export const FACTS = {
   // ortsende: Eben ging es aus einem Ort hinaus, an seinem durchgestrichenen Schild vorbei (signplan.js: 6 m vor dem Ende).
   // (Code-Audit 11 R78-A15, 24.12.2026, beim Mitlesen: „Ortsschild durchgestrichen“ schrieb der Chat mitten in Dublin)
   ortsende: (g) => townHere(g) < 0 && !!g.ds.ort && g.t - g.ds.ortT < ORTSENDE,
-  regen: (g) => g.weather.level > 0.3,
+  // (regen: Es fallen Tropfen · schneit: Es ist Schnee, bei Frost. schnee heißt, dass er liegt)
+  regen: (g) => g.weather.level > 0.3 && !g.schneit,
+  schneit: (g) => g.weather.level > 0.3 && !!g.schneit,
   langsam: (g) => g.player.kmh >= 3 && g.player.kmh < 90,
   offen: (g) => g.auction.phase === 'offen' && !!g.navi.target,
   // geboten: In der letzten Minute hat jemand geboten · ungeboten: in der letzten Minute nicht. offen heißt nur, dass
@@ -188,7 +192,7 @@ export const FACTS = {
   // an der Säule · tv in der Folge · folge2 ab der zweiten · wende das Navi will wenden · siegen/gifhorn das Ziel · akku
   // unter 25 % · party beste Laune · studio das Sprachstudio sprach eben · durchsage eine Durchsage lief eben
   // (kassandra, karla, weronika, william: ihre) · donnerstag Streamtag · winter Dezember bis Februar · advent vom ersten
-  // Advent bis zum 6. Januar, so lange wie der Weihnachtsschmuck · trocken kein Regen · unfallfrei in diesem Stream kein
+  // Advent bis zum 6. Januar, so lange wie der Weihnachtsschmuck · trocken weder Regen noch Schneefall · unfallfrei in diesem Stream kein
   // Rempler und kein Kratzer · wiedersauber mit Kratzern, aber seit drei Minuten Fahrt ohne neue · sauber seit einer Minute
   // Fahrt weder Rempler noch Kratzer · umgestellt das letzte Gebot löste ein anderes Ziel ab
   start: (g) => g.t < 150,
@@ -266,9 +270,15 @@ export const FACTS = {
   sommer: (g) => saison(g) === 'sommer',
   herbst: (g) => saison(g) === 'herbst',
   schnee: (g) => !!g.schneeHier?.(),
+  // (plusgrade, warm, kalt: was das Thermometer im Cockpit gerade zeigt. Code-Audit 11 R80-A2, 30.12.2026, beim Mitlesen dreier
+  // Streams: „Wir sind gerade im Plus … ich meine nur die Temperaturen“ schrieb der Chat bei −2 °C, „Wer bietet auf „irgendwo
+  // mit Schatten“?“ bei −6 und „Kalte Füße?“ bei 19)
+  plusgrade: (g) => grad(g) > 0,
+  warm: (g) => grad(g) >= WARM_AB,
+  kalt: (g) => grad(g) <= 5,
   // (der Besitzer, 24.12.2026: „Weihnachtsdeko zu Weihnachten“. Mit winter flogen in Celle noch im Februar Weihnachtsbäume)
   advent: (g) => istZeitAm('advent', g.streamT, g.jahreszeit),
-  trocken: (g) => !FACTS.regen(g),
+  trocken: (g) => g.weather.level <= 0.3,
   // (unfallfrei: Der Chat lobt jede volle Minute ohne Rempler, CHAT.clean – „Lack wie neu ✨“ und „Heute geht alles
   // reibungslos“ schrieb er auch mit Beule. Nach der Reparatur klebt ein Pflaster. Code-Audit 11 R67-A7, 23.12.2026)
   unfallfrei: (g) => g.player.damage.pristine,
@@ -308,6 +318,9 @@ export const FACTS = {
   // 'land'.)
   land: (g) => g.roadKind() === 'land',
   spaet: (g) => istSpaet(g.clock),
+  // dunkel: Draußen ist es Nacht. (Code-Audit 11 R80-A6, 30.12.2026: Seit die Sonne nach dem Datum untergeht, wird es im Juli erst
+  // nach zehn dunkel. „Alles dunkel draußen“ schrieb der Chat trotzdem ab acht)
+  dunkel: (g) => istNacht(g.clock),
   // hell: Draußen ist es Tag. Einen Regenbogen gibt es nur in der Sonne, und eine schöne Aussicht sieht man nachts nicht.
   // (Code-Audit 11 R71-A8, 23.12.2026: „Hoffentlich kommt ein Regenbogen“ schrieb der Chat um halb drei Uhr nachts)
   hell: (g) => istHell(g.clock),

@@ -53,7 +53,7 @@ import { StreamPart, LAGE_SHARE, QUOTE_DT, STILL, TROEDEL, untag } from './parts
 import { SpezialPart } from './parts/spezial.js';
 import { kalender, schneedecke } from '../world/jahreszeit.js';
 import { gradUnterwegs } from '../world/temperatur.js';
-import { aussenTemp, imRegen, tempAm, SOMMER_TEMP } from './zustand.js';
+import { aussenTemp, flockenBei, imRegen, tempAm, SOMMER_TEMP } from './zustand.js';
 import { reportError, rufe } from '../ui/errorbox.js';
 import { hinweisTaste } from '../ui/controls.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
@@ -543,7 +543,7 @@ export class Game {
     const ls = up.linksspur || 0;
     this.left = { open: false, timer: 0, dur: 60 + 10 * ls, next: rand(22, 30), warned: false, glow: 0, rg: 0, grace: 0, freq: 1 - 0.3 * ls, idle: 0, teased: 0, donor: '' };
     // Wetter: der erste Schauer kommt erst nach einem trockenen Start (cool, siehe updateWeather)
-    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: rand(100, 140), announced: false, twitches: 0, laughT: 0, sky: 0, front: 0, next: 0, calm: 0, crashes: 0, starts: [] };
+    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: rand(100, 140), announced: false, twitches: 0, laughT: 0, sky: 0, front: 0, next: 0, calm: 0, crashes: 0, starts: [], flocken: 0 };
     // Ereignis-Uhren (Sekunden) und Strecken-Marken (Meter); das erste Navi-Gebot plant die Stream-Kasse (siehe unten)
     // (die beiden Uhren des Sprachstudios laufen bei ihm, studio.js countdown; gewürfelt werden sie hier zwischen den
     // anderen, damit der Zufall des Streams derselbe bleibt)
@@ -739,7 +739,7 @@ export class Game {
     this.voiceUntil = 0;
     this.akku.charging = null;
     this.player.reset({});
-    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: 0, announced: false, sky: 0, front: 0, next: 0, calm: 0, crashes: 0, starts: [] };
+    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: 0, announced: false, sky: 0, front: 0, next: 0, calm: 0, crashes: 0, starts: [], flocken: 0 };
     this.left = { open: false, timer: 0, glow: 0 };
     this.sirenLevel = 0;
     // nach einer Regenfahrt: Scheibe trocken, Wischer still (auch kein Fehlalarm im Titelbild)
@@ -1848,16 +1848,30 @@ export class Game {
     return v >= TROEDELT.min && v < TROEDELT.kmh && !this.stuck && !this.haeltLimit();
   }
 
-  /** An der Straße gilt die Temperatur des Orts. Ohne Kalender behalten Prüfstände ihren vorgegebenen Wert. */
-  aussenHier() {
+  /** Trockene Luft an der Straße, in Grad und ungerundet. Ohne Kalender behalten Prüfstände ihren vorgegebenen Wert. */
+  gradHier() {
     if (this.kalender) {
       const trip = this.world.trip();
-      if (trip?.position) return Math.round(imRegen(gradUnterwegs(this.kalender, trip), this.weather.level));
+      if (trip?.position) return gradUnterwegs(this.kalender, trip);
     }
     const basis = this.aussen ?? SOMMER_TEMP;
     const ort = basis < SOMMER_TEMP ? this.world.trip().position?.() : null;
-    const temp = ort ? tempAm(basis, ort.lat, ort.lon) : basis;
-    return Math.round(imRegen(temp, this.weather.level));
+    return ort ? tempAm(basis, ort.lat, ort.lon) : basis;
+  }
+
+  /** An der Straße gilt die Temperatur des Orts, im Regen etwas weniger. */
+  aussenHier() {
+    return Math.round(imRegen(this.gradHier(), this.weather.level));
+  }
+
+  /** So viel des Schauers fällt hier gerade als Schnee (0 … 1). */
+  flockenHier() {
+    return flockenBei(this.gradHier());
+  }
+
+  /** Ist, was gerade fällt (oder gleich aufzieht), Schnee? Danach richten sich Ansagen, Chat und Wertung. */
+  get schneit() {
+    return this.weather.flocken > 0.5;
   }
 
   /** Schnee auf dem Boden folgt dem Tag, nicht der kurzen Abkühlung durch einen Schauer. */

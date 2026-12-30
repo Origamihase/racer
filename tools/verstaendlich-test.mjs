@@ -13,6 +13,7 @@ import { installDom } from './lib/fakedom.mjs';
 
 installDom();
 const { ERLEBNISSE } = await import('../src/data-erlebnisse.js');
+const { enden: alleEnden } = await import('../src/game/erlebnis.js');
 const { DURCHSAGEN, STUDIO, CHAT, HEY_OMI } = await import('../src/data.js');
 const { ORT_DURCHSAGEN } = await import('../src/data-orte-durchsagen.js');
 const memes = await import('../src/data-memes.js');
@@ -52,7 +53,7 @@ const echtGenug = (weg) => weg.length > 0 && weg.filter((s) => s.frei).length * 
 let eigene = 0;
 let gesprochen = 0;
 for (const [key, E] of Object.entries(ERLEBNISSE)) {
-  const wahlen = Object.fromEntries(Object.entries(E.wahlen).map(([n, w]) => [n, [...w.dinge, w.ohne].map((d) => d.danach)]));
+  const wahlen = Object.fromEntries(Object.entries(E.wahlen).map(([n, w]) => [n, alleEnden(w).map((d) => d.danach)]));
   for (const [name, schritte] of [...Object.entries(E.akte).map(([n, a]) => [n, a.schritte]), ...Object.entries(wahlen).flatMap(([n, ds]) => ds.map((d, i) => [`${n} ${i + 1}`, d]))]) {
     const erster = schritte.find((s) => s.t);
     ok(!erster || !MITTENDRIN.test(erster.t), `${key}, ${name}: beginnt mitten im Gespräch: „${erster?.t}“`);

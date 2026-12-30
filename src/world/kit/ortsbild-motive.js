@@ -104,27 +104,6 @@ export function steg(art, w, h, farbe) {
   });
 }
 
-export function felsen(art, w, h, farbe = P.granite) {
-  const fall = art === 'fall';
-  const hoch = art === 'nadeln';
-  return teil(w, 12, h, b => {
-    const { F, G } = b;
-    const linie = hoch ? [0.66, 0.94, 0.57, 1, 0.76] : fall ? [0.71, 0.96, 0.88, 1, 0.61] : [0.42, 0.72, 1, 0.8, 0.52];
-    linie.forEach((v, i) => {
-      const r = w * 0.134;
-      const x = (i - 2) * w * 0.18;
-      const y = h * v;
-      const z = -6.6 - i % 2;
-      F.lathe(x, 0, z, [[r, 0], [r * 0.83, y * 0.52], [r * (hoch ? 0.62 : 0.82), y * 0.91], [r * 0.44, y]],
-        farbe, { facet: true, seg: b.lod ? 5 : 7, a0: i, sz: 4.3 / r });
-      if (fall && i > 0 && i < 4) {
-        G.rod([x, y * 0.86, z + 2.1], [x, 0.4, -2.2], r * 0.34, P.water, { r1: r * 0.75, caps: true, sz: 0.62 });
-        F.ball(x, 0.65, -2.32, r * 0.86, P.chalk, { sy: 0.34, sz: 0.7 });
-      }
-    });
-  });
-}
-
 export function aussicht(art, h, farbe) {
   const nadel = art === 'nadel';
   const w = nadel ? 18 : 12;
@@ -146,18 +125,6 @@ export function aussicht(art, h, farbe) {
     G.lathe(0, y - 1, z, [[r * 0.83, 2.5], [r * 0.9, 5]], P.petrol, { ...opt, top: false, bottom: false, licht: true });
     G.lathe(0, y - 1, z, [[r * 0.9, 5], [r, 5.3], [r * 0.4, 7.6]], [P.chalk, nadel ? P.orange : farbe], { ...opt, bottom: false });
     F.cyl(0, y + 6.4, z, 0.65, 0.13, h - y - 6.4, farbe, opt);
-  });
-}
-
-export function segel(h, farbe) {
-  return teil(12, 8, h, ({ F, G, lod }) => {
-    G.box(0, 0, -4, 12, 0.41, 8, P.water);
-    if (!lod) for (const x of [-4, 0.7, 3.8]) F.box(x, 0.41, -1.15 + 0.52 * Math.cos(x), 2.2, 0.09, 0.15, P.chalk);
-    F.frust(0, 0, -4, 8, 2.7, 11.6, 4.3, 2.6, P.marine);
-    F.box(0, 2.6, -4, 11.6, 0.46, 4.3, P.chalk);
-    F.cyl(0, 3, -4, 0.21, 0.12, h - 3, P.timber);
-    F.extrude([[-5.7, 4], [-0.05, 4], [-0.05, h - 0.6], [-3.6, h * 0.59]], -4.1, -3.72, farbe);
-    F.extrude([[0.05, 4.3], [5.4, 4.3], [0.05, h * 0.76]], -4.1, -3.8, P.chalk);
   });
 }
 
@@ -645,25 +612,3 @@ export const maisonCarree = teil(21, 11, 16.9, ({ F, lod }) => {
 });
 
 // Petra: aus dem Fels gearbeitete Säulen, gesprengter Giebel und runder Aufsatz.
-export const schatzhaus = teil(18, 11, 24, ({ F, G, lod }) => {
-  const stein = P.wall[2];
-  // (der Fels 20 cm schmaler als die Fassade: Seitenflächen in einer Ebene flimmern)
-  F.box(0, 0, -7, 17.6, 20, 7, P.brick);
-  F.box(0, 0, -4.9, 18, 0.66, 9.6, stein);
-  F.box(0, 9.1, -4.9, 18, 1.05, 9.6, stein);
-  F.extrude([[-6, 10], [6, 10], [0, 12.9]], -4, -0.5, stein);
-  G.box(0, 0.65, -3.4, 4.1, 6.9, 0.5, P.walnut);
-  for (const etage of [0, 1]) for (const x of [-7.8, -5, -2.65, 2.65, 5, 7.8]) {
-    const top = etage ? 19 : 9.1;
-    // oben stehen die äußeren vier auf der Attika, die inneren zwei auf der Schräge des Giebels
-    const y = !etage ? 0.6 : Math.abs(x) > 4 ? 12.7 : 11.2;
-    F.cyl(x, y, -1.64, 0.7, 0.52, top - y - 0.3, stein, { seg: lod ? 6 : 12, facet: true });
-    F.box(x, top - 0.7, -1.64, 1.6, 0.7, 1.6, P.wall[0]);
-  }
-  for (const s of [-1, 1]) {
-    F.extrude([[s * 9, 19], [s * 4.1, 19], [s * 4.1, 22.2]], -5, -0.6, stein);
-    F.box(s * 6.5, 10.1, -2.8, 5, 2.6, 4.2, stein);
-  }
-  F.lathe(0, 12.3, -3.8, [[2.3, 0], [2.3, 6.7], [3, 7.2], [0.55, 10]], stein, { seg: 12, bottom: true });
-  F.ball(0, 23, -3.8, 0.94, P.wall[0]);
-});

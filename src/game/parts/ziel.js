@@ -37,7 +37,7 @@ import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN
  * daraus trinken oder sich darin abkühlen will (R78-A18, 24.12.2026: „Nur gucken, nicht wieder draus trinken“ am leeren).
  */
 const NASS = /trinken|abkühl|plätscher|💦|wasser|spritz|geglänzt|fontän|strahl|sprudel|sprüh|düse|speit|spuck|bögen|riesel|tropf|schäum|fließt/i;
-// Sätze, die nur bei Sonnenschein stimmen (brunnenOmi)
+// Sätze, die nur bei Sonnenschein stimmen (tvSonne)
 const SONNE = /in der Sonne|Schatten/;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
@@ -1411,6 +1411,15 @@ export class ZielPart {
   }
 
   /**
+   * Sätze ohne Sonne und Schatten (SONNE), wenn sie nicht scheint (wertung.js lichtAus): „Vier in der Mitte, zwei liegen in der Sonne“
+   * sagte OMI in Rostock auch um 23 Uhr im Regen, 30.12.2026; „Ein Schattenplatz!“ rief Mini Adam in Ulrichstein ebenso (Code-Audit 11
+   * R80-A3, 30.12.2026). Kann leer sein, dann kommt der allgemeine Satz.
+   */
+  tvSonne(list) {
+    return lichtAus(this.weather, this.clock).key === 'sonne' ? list : list.filter((l) => !SONNE.test(l));
+  }
+
+  /**
    * Solange die Folge läuft, wartet die nächste Bieterrunde; ihre Momente kommen je einmal zu ihrer Zeit, und sie endet
    * erst bei TV.end – überspringen lässt sie sich nicht (brunnentv.js), der Ruf „Schöner Brunnen!“ kommt in jeder Folge.
    */
@@ -1546,8 +1555,9 @@ export class ZielPart {
     const generic = fits.length ? pick(fits) : null;
     const T = tv.texte;
     const ohneTV = (list) => list.filter((l) => !l.includes('BrunnenTV'));
-    // (an einem Brunnen, der nicht an ist, nichts über laufendes Wasser: tvTrocken; „Frohe Ostern!“ nur an Ostern)
-    const own = T && !abroad ? fit(ohneTV(this.tvTrocken(T.mega).filter((l) => passtZumTag(l, this.streamT, this.jahreszeit)).map((l) => fuelle(l, T, tv.n)))) : [];
+    // (an einem Brunnen, der nicht an ist, nichts über laufendes Wasser: tvTrocken; „Ein Schattenplatz!“ nur bei Sonne: tvSonne;
+    // „Frohe Ostern!“ nur an Ostern)
+    const own = T && !abroad ? fit(ohneTV(this.tvSonne(this.tvTrocken(T.mega)).filter((l) => passtZumTag(l, this.streamT, this.jahreszeit)).map((l) => fuelle(l, T, tv.n)))) : [];
     const frage = fit(FRAGE);
     let text = null;
     // an einem Brunnen, der nicht an ist: meist ein Gruß zu seinem Zustand (zustand.js, wie in BrunnenTV)
@@ -1673,8 +1683,13 @@ export class ZielPart {
     const stufe = w.zustand !== 'an' ? C.zustand : C[w.stufe.key];
     this.later(1.4, () => this.chat(one(stufe), name()));
     if (w.regenbogen) this.later(2.6, () => this.chat(one(w.gesamt >= 10 ? C.zuSchoen : C.regenbogen), name()));
-    // (die Wertung kennt das Wetter vom Halt: Der Chat zeigt auf den Regen nur, wenn es jetzt noch regnet)
-    else if (w.zeilen.some((z) => z.name === 'Licht' && z.wert === 'Regen')) this.later(2.6, () => lichtAus(this.weather, this.clock).key === 'regen' && this.chat(one(C.regen), name()));
+    // (die Wertung kennt das Wetter vom Halt: Der Chat zeigt auf Regen oder Schnee nur, wenn er jetzt noch fällt)
+    else if (w.zeilen.some((z) => z.name === 'Licht' && (z.wert === 'Regen' || z.wert === 'Schneefall'))) {
+      this.later(2.6, () => {
+        const jetzt = lichtAus(this.weather, this.clock).key;
+        if (jetzt === 'regen' || jetzt === 'schnee') this.chat(one(C[jetzt]), name());
+      });
+    }
     else if (R() < 0.35) {
       const m = meter(w.fantasie);
       this.later(2.8, () => this.chat(one(C.fantasie).replace('{m}', m), name()));
@@ -1707,10 +1722,7 @@ export class ZielPart {
     if (tv.texte?.omiPointe) return tv.texte.omiPointe;
     const generic = fillTemplate(pick(BRUNNEN_NOMI), { n: fmtNum(tv.n) });
     const T = tv.texte;
-    // (Sonne und Schatten nur, wenn sie scheint, wertung.js lichtAus: „Vier in der Mitte, zwei liegen in der Sonne“ sagte OMI in Rostock
-    // auch um 23 Uhr im Regen, 30.12.2026)
-    const sonnig = lichtAus(this.weather, this.clock).key === 'sonne';
-    const own = T ? T.omi.filter((l) => sonnig || !SONNE.test(l)).map((l) => fuelle(l, T, fmtNum(tv.n))) : [];
+    const own = T ? this.tvSonne(T.omi).map((l) => fuelle(l, T, fmtNum(tv.n))) : [];
     return T?.omi.length && tv.rng() < (T.echt ? 0.9 : ANTEIL.omi) && own.length ? this.tvFresh(own, tv.rng) : generic;
   }
 
@@ -1778,10 +1790,12 @@ export class ZielPart {
     const name = viewerNameAt(Math.floor(R() * 9973));
     // (ein Raid: von dem, der als Nächster vorbeikommt, König Knolli oder Scarbex – grosse.js)
     const gast = kind === 'raid' ? this.grosse.raider : null;
-    tv.wunsch = { kind, name, gast, ok: R() < WUNSCH.chance };
+    // (bei Frost wünscht er sich Schnee)
+    const schnee = kind === 'regen' && this.flockenHier() > 0.5;
+    tv.wunsch = { kind, name, gast, schnee, ok: R() < WUNSCH.chance };
     const a = W.chatAufruf[Math.floor(R() * W.chatAufruf.length)];
     this.later(1.0 + R() * 0.5, () => this.chat(a, viewerNameAt(Math.floor(R() * 9973))));
-    this.later(2.4, () => this.chat('🪙 Ich wünsche mir ' + wunschTexte(kind, gast).wunsch, name));
+    this.later(2.4, () => this.chat('🪙 Ich wünsche mir ' + wunschTexte(kind, gast, schnee).wunsch, name));
     if (tv.debate) this.later(3.6, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
   }
 
@@ -1811,16 +1825,18 @@ export class ZielPart {
     const W = WUNSCHBRUNNEN;
     const c = W.chatNach[Math.floor(R() * W.chatNach.length)];
     this.later(2.4, () => this.chat(c, viewerNameAt(Math.floor(R() * 9973))));
-    return fuelle(this.tvFresh(W.omi, R), tv.texte || {}, fmtNum(tv.n)).replace('{wunsch}', wunschTexte(tv.wunsch.kind, tv.wunsch.gast).kurz);
+    return fuelle(this.tvFresh(W.omi, R), tv.texte || {}, fmtNum(tv.n)).replace('{wunsch}', wunschTexte(tv.wunsch.kind, tv.wunsch.gast, tv.wunsch.schnee).kurz);
   }
 
   /**
-   * Kam das Gewünschte schon von selbst? Der Regen (beim Wunsch war es trocken, wunschStart) oder der Raid von dem, den
-   * sich jemand gewünscht hat (jeder raidet höchstens einmal, grosse.js).
+   * Ist das Gewünschte da? Der Raid von dem, den sich jemand gewünscht hat (jeder raidet höchstens einmal, grosse.js), oder
+   * der Schauer (beim Wunsch war es trocken, wunschStart). Der zählt erst, wenn etwas fällt, denn ob es Regen oder Schnee
+   * wird, zeigt sich am ersten Tropfen: Zieht er auf, während es taut, wird aus dem gewünschten Schnee Regen.
    */
-  wunschDa({ kind, gast }) {
+  wunschDa({ kind, gast, schnee = false }) {
     if (kind === 'raid') return !this.grosse.offen.includes(gast);
-    return kind === 'regen' && (this.weather.active || this.weather.front > 0);
+    const W = this.weather;
+    return kind === 'regen' && W.active && W.level > 0 && this.schneit === schnee;
   }
 
   /**
@@ -1845,35 +1861,42 @@ export class ZielPart {
       w.at = this.t + 5;
       return;
     }
-    this.wunschOffen = null;
     const { kind, rng: R } = w;
+    const W = this.weather;
+    if (kind === 'regen' && !w.da && !W.active) {
+      // (es zieht gerade zu: abwarten, was fällt)
+      if (W.front > 0) return;
+      // Der Schauer wird bestellt, wenn noch einer frei ist (regenFrei) und jetzt das Gewünschte daraus würde. Erfüllt ist
+      // der Wunsch mit dem ersten Tropfen, der ersten Flocke. (cool: steht nach dem Schauer wieder auf der langen Pause)
+      if (w.ok && (w.bestellt ? W.cool <= 0 : this.regenFrei() && this.flockenHier() > 0.5 === !!w.schnee)) {
+        w.bestellt = true;
+        W.cool = 0;
+        W.calm = Math.max(W.calm, 30);
+        return;
+      }
+    }
+    this.wunschOffen = null;
     const pickR = (list) => list[Math.floor(R() * list.length)];
-    // (ist kein Schauer mehr frei, regenFrei, bleibt es trocken: Der Chat merkt es)
-    if (!w.ok || (kind === 'regen' && !w.da && !this.regenFrei())) {
+    // (bleibt es trocken oder fällt das andere, merkt es der Chat)
+    if (!w.ok || (kind === 'regen' && !w.da)) {
       this.chat(fillTemplate(pickR(WUNSCH.nicht), { ort: w.ort }), w.name);
       this.stats.wuensche = { ...(this.stats.wuensche || {}), nicht: ((this.stats.wuensche || {}).nicht || 0) + 1 };
       return;
     }
-    const D = wunschTexte(kind, w.gast);
-    const W = this.weather;
+    const D = wunschTexte(kind, w.gast, w.schnee);
     if (kind === 'geld') {
       const [lo, hi] = WUNSCH.geld;
       const euro = lo + 5 * Math.floor(R() * ((hi - lo) / 5 + 1));
       this.donate(w.name, euro, 'den Wunschbrunnen');
-    } else if (!w.da) {
-      if (kind === 'raid') this.crewT.raid = 0;
-      else {
-        W.cool = 0;
-        W.calm = Math.max(W.calm, 30);
-      }
-    }
+    } else if (kind === 'raid' && !w.da) this.crewT.raid = 0;
     this.stats.wuensche = { ...(this.stats.wuensche || {}), [kind]: ((this.stats.wuensche || {})[kind] || 0) + 1 };
     this.ui.toast(`⛲ Wunsch erfüllt: ${D.kurz}`, 'good', 'wunsch');
-    this.later(kind === 'regen' ? 9 : 2.5, () => {
+    this.later(kind === 'regen' ? 4 : 2.5, () => {
       // („Es regnet!“ nur, solange es regnet: Kam der Schauer während einer Szene, ist er danach womöglich schon vorbei)
-      if (kind !== 'regen' || W.active || W.front > 0) this.chat(pickR(D.erfuellt));
+      if (kind !== 'regen' || this.wunschDa(w)) this.chat(pickR(D.erfuellt));
     });
-    this.later(kind === 'regen' ? 2 : 4, () => this.say(fillTemplate(pickR(WUNSCH.omi), { ort: w.ort, wunsch: D.kurz }), 'happy', { priority: false }));
+    // (beim Schauer nach OMIs Ansage, dass es regnet oder schneit)
+    this.later(kind === 'regen' ? 6 : 4, () => this.say(fillTemplate(pickR(WUNSCH.omi), { ort: w.ort, wunsch: D.kurz }), 'happy', { priority: false }));
   }
 
   /** Ein Zuschauer weiß etwas über den Ort: der berühmte Brunnen oder die Zeile seines Steckbriefs. */

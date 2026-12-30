@@ -1,4 +1,4 @@
-// Regen in der Welt: fallende Regenstriche rund um die Kamera (komplett im Shader animiert)
+// Regen in der Welt: fallende Regenstriche rund um die Kamera (komplett im Shader animiert), bei Frost Schnee (schneefall.js),
 // und Gischt hinter Lkw und Autos auf nasser Fahrbahn.
 import * as THREE from 'three';
 import { CURVE_GLSL, TAG_GLSL, curveUniforms, tagUniforms } from '../curve.js';
@@ -6,6 +6,9 @@ import { softDotTexture } from '../textures.js';
 import { smoothstep } from '../util.js';
 import { zufall } from '../zufall.js';
 import { DACH_MAX } from '../world/dach.js';
+import { nassBei } from '../world/road.js';
+import { DACH_GLSL, dachUniforms } from './ueberdacht.js';
+import { Schneefall } from './schneefall.js';
 
 // eigener Zufall (zufall.js): was nur das Bild oder den Klang ausschmückt, zieht nicht aus Math.random
 const OPTIK = zufall('optik');
@@ -43,22 +46,17 @@ export class Rain {
       uCurve: curveUniforms.uCurve,
       // Regen leuchtet nicht: tags so hell wie der Himmel, nachts nur im Abblendlicht zu sehen
       ...tagUniforms(),
-      // Dächer über der Fahrbahn (world/dach.js): (d0, d1, x0, x1) in Metern vor dem Wagen in der ungebogenen Welt,
-      // seitlich wie der Spieler; darunter bis zur Höhe uRoofY über der Straße fällt kein Regen. Leer: weit weg.
-      uRoof: { value: Array.from({ length: DACH_MAX }, () => new THREE.Vector4(1e5, 1e5, 0, 0)) },
-      uRoofY: { value: new Array(DACH_MAX).fill(-100) },
+      // Dächer über der Fahrbahn (world/dach.js, ueberdacht.js): darunter fällt kein Regen
+      ...dachUniforms(),
     };
     const mat = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
-      vertexShader: CURVE_GLSL + TAG_GLSL + /* glsl */ `
-        #define DACH_MAX ${DACH_MAX}
+      vertexShader: CURVE_GLSL + TAG_GLSL + DACH_GLSL + /* glsl */ `
         attribute float aEnd;
         uniform float uTime;
         uniform float uSpeed;
         uniform float uS;
         uniform vec3 uCam;
-        uniform vec4 uRoof[DACH_MAX];
-        uniform float uRoofY[DACH_MAX];
         varying float vA;
         varying vec3 vLicht;
         void main() {
@@ -74,22 +72,7 @@ export class Rain {
           vec3 spitze = p + strich;
           p += strich * aEnd;
           vA = 1.0 - smoothstep(10.0, 24.0, abs(p.z + 10.0));
-          // unter einem Dach: Lage des Strichs in der ungebogenen Welt (Meter voraus d, seitlich f, Höhe über der Straße
-          // h) aus der Bahn der Straße, die Länge einmal nachgebessert
-          vec2 Q; float th; float Y; float k; float dk; float xr; float g;
-          float d = -spitze.z;
-          cwSample(d, Q, th, Y, k, dk, xr, g);
-          d += dot(spitze.xz - Q, vec2(-sin(th), -cos(th)));
-          cwSample(d, Q, th, Y, k, dk, xr, g);
-          float f = dot(spitze.xz - Q, vec2(cos(th), -sin(th)));
-          float h = spitze.y - Y;
-          float roof = 0.0;
-          for (int i = 0; i < DACH_MAX; i++) {
-            vec4 r = uRoof[i];
-            float e = min(min(d - r.x, r.y - d), min(f - r.z, r.w - f));
-            roof = max(roof, smoothstep(-0.3, 0.3, e) * (1.0 - step(uRoofY[i], h)));
-          }
-          vA *= 1.0 - roof;
+          vA *= 1.0 - ueberdacht(spitze);
           vLicht = cwTag(p);
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }`,
@@ -106,6 +89,9 @@ export class Rain {
     this.lines.visible = false;
     this.lines.name = 'Regen'; // (die Flimmer-Probe blendet ihn aus und sieht sich die nasse Straße an)
     scene.add(this.lines);
+    // bei Frost fällt Schnee (schneefall.js), unter denselben Dächern wie der Regen nicht
+    this.schnee = new Schneefall(scene);
+    for (const k of ['uRoof', 'uRoofY', 'uRoofN']) this.schnee.uniforms[k] = this.uniforms[k];
 
     // Gischt
     this.maxSpray = 700;
@@ -213,10 +199,11 @@ export class Rain {
 
   /**
    * Bild für Bild: roofs (world/dach.js Daecher, die Kästen in Metern der Fahrt) gehen relativ zum Wagen bei s an den
-   * Shader; ohne roofs regnet es überall.
+   * Shader; ohne roofs regnet es überall. flocken 0 … 1: so viel davon fällt als Schnee (camera: die Kamera der Welt,
+   * lage: Kurs, Krümmung und Höhe der Straße am Wagen, schneefall.js fuehre).
    */
-  update(dt, t, { speed, s, camX, intensity, roofs = null }) {
-    this.intensity = intensity;
+  update(dt, t, { speed, s, camX, intensity, roofs = null, flocken = 0, camera = null, lage = null }) {
+    this.intensity = nassBei(intensity, flocken); // (für die Gischt)
     this.roofs = roofs;
     this.s = s;
     const u = this.uniforms;
@@ -237,12 +224,15 @@ export class Rain {
         RY[i] = -100;
       }
     }
+    u.uRoofN.value = Math.min(n, DACH_MAX);
+    if (camera) this.schnee.update(t, { s, speed, stark: intensity * flocken, camera, lage });
     u.uTime.value = t;
     u.uSpeed.value = speed;
     u.uS.value = s % 70;
     u.uCam.value.x = camX;
-    u.uOpacity.value = intensity;
-    this.lines.visible = intensity > 0.02;
+    const regen = intensity * (1 - flocken);
+    u.uOpacity.value = regen;
+    this.lines.visible = regen > 0.02;
 
     // Gischt bewegt sich relativ zum Spieler: Welt steht, Spieler fährt mit speed
     const pos = this.sprayGeo.attributes.position.array;

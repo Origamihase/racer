@@ -7,8 +7,9 @@ import { fmtStreamDate } from '../src/game/album.js';
 import { fmtClock } from '../src/util.js';
 import { stelleTag } from '../src/game/festzeit.js';
 import { lichtAus } from '../src/game/wertung.js';
-import { CHAT, SCHOENNBRUN } from '../src/data.js';
-import { ABBRUCH } from '../src/data-memes.js';
+import { CHAT, DURCHSAGEN, SCHOENNBRUN } from '../src/data.js';
+import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
+import { ABBRUCH, MEME_CHAT } from '../src/data-memes.js';
 import { folgeTexte } from '../src/game/brunnentexte.js';
 import { places } from '../src/map/graph.js';
 import { jedesKleid } from './lib/festkleider.mjs';
@@ -117,6 +118,14 @@ for (let min = 0; min < 1440; min++) {
   const amTag = alle.filter(([, l]) => AM_TAG.test(l));
   assert.ok(amTag.length >= 5, `nur ${amTag.length} Zeilen vom Tag gefunden`);
   assert.deepEqual(amTag.filter(([, l]) => !/^\[[^\]]*\bhell\b/.test(l)), [], 'Zeilen vom Tag ohne [hell]');
+  // … und dunkel ist es draußen nicht um acht, sondern wenn die Sonne weg ist. (Code-Audit 11 R80-A6, 30.12.2026: „Alles dunkel
+  // draußen“, „Mond in Full HD“ und „Auf der Landstraße ist es so dunkel“ kamen im Juli zwei Stunden vor der Dämmerung)
+  sammle(MEME_CHAT, 'MEME_CHAT');
+  for (const [pfad, liste] of [['DURCHSAGEN', DURCHSAGEN], ...Object.entries(ORT_DURCHSAGEN)]) for (const d of liste) alle.push([pfad, `[${d.when ?? ''}] ${d.text}`]);
+  const DUNKEL = /\b(so|ganz|alles|schon|nass und) dunkel\b|(^|\] )(Dunkel (und kalt|ist)|Nachtfahrt|Mond (in|am)|Licht an, Mini Adam|Hier ist ja Licht)\b|\bLaternen? (geht )?aus\b/i;
+  const imDunkeln = alle.filter(([pfad, l]) => pfad !== 'ABBRUCH.voll' && DUNKEL.test(ohneZitat(l)));
+  assert.ok(imDunkeln.length >= 11, `nur ${imDunkeln.length} Zeilen aus der Dunkelheit gefunden`);
+  assert.deepEqual(imDunkeln.filter(([, l]) => !/^\[[^\]]*\bdunkel\b/.test(l)), [], 'Zeilen aus der Dunkelheit ohne [dunkel]');
   for (const [clock, gruss, voll] of [[600, 'Tschüss, Chat!', ABBRUCH.vollTag], [1320, 'Gute Nacht, Chat!', ABBRUCH.voll]]) {
     const { game, log } = makeStream({ seed: 7 });
     game.clock = clock;
@@ -138,6 +147,16 @@ assert.ok(screen().dark && !g.fits('[spaet] x') && !g.fits('[hell] x') && !g.fit
 assert.equal(lichtAus(null, g.clock).key, 'nacht');
 g.clock -= 30;
 assert.ok(g.fits('[dunkelt] x'));
+// (dunkel folgt der Sonne, spaet der Uhr: im Dezember um fünf nur das eine, im Juli um neun nur das andere, R80-A6)
+g.clock += 30;
+assert.ok(g.fits('[dunkel] x') && !g.fits('[spaet dunkel] x'));
+stelleTag(+new Date(2027, 6, 10, 12));
+for (const [min, spaet, dunkel] of [[19 * 60 + 59, false, false], [21 * 60, true, false], [22 * 60 + 30, true, true], [26 * 60, true, true]]) {
+  g.clock = min;
+  assert.deepEqual([g.fits('[spaet] x'), g.fits('[dunkel] x')], [spaet, dunkel], `10. Juli, ${fmtClock(min)}`);
+}
+stelleTag(+new Date(2026, 11, 24, 12));
+g.clock = 16 * 60 + 30;
 stelleBreite(-33.9);
 assert.ok(!screen().dark && g.fits('[hell] x'));
 assert.equal(lichtAus(null, g.clock).key, 'sonne');

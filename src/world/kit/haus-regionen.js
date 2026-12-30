@@ -1,7 +1,7 @@
 // Stadt-Baukasten, Teil Häuser: die regionalen Spielarten (name@gegend) – Farben, Ortsbilder (DRESS), Hof, Vorbau
 // und das regionale Haus. Aus town.js gelöst; town.js trägt jede Haus-Variante damit in jeder Gegend ein.
 import { PAL } from './citycore.js';
-import { BACKSTEINE, REET } from './palette.js';
+import { BACKSTEINE, REET, SCHIEFERBEHANG } from './palette.js';
 import { house } from './haus-bau.js';
 import { RINDE } from '../../curve.js';
 
@@ -40,13 +40,11 @@ const R_TINTS = {
   gbCottage: [0xf4efe4, 0xefe6d2, 0xe8dcc0],
   gbStone: [0xd8c18e, 0xcdb582, 0xe2cfa0],
   usSiding: [0xf4f1ea, 0xc9dbe8, 0xf2e2a8, 0xc7d6b8, 0xdedbd2],
-  usBrown: [0x8a5a44, 0x7a4e3c, 0x9a6650, 0x86523f],
   usMain: [0xb5654a, 0xc9a26a, 0xd8cbb0, 0x9a5a44],
   jp: [0xf2efe6, 0xe9e4d8, 0xdcd8cf, 0xe8e0cc],
   // Gefache: weiß, Creme, helles Ocker, Rosé (das Holz ist dunkel)
   fachwerk: [0xf4efe4, 0xefe4cc, 0xf0dcb4, 0xeed8cc, 0xe6e8da],
-  // Schieferbehang in Anthrazit und Blaugrau
-  schiefer: [0x474c54, 0x51565f, 0x3f444b, 0x5a5f66],
+  schiefer: SCHIEFERBEHANG,
   // Bäderarchitektur in Pastell
   kurort: [0xf6efe0, 0xf3e2b8, 0xeed6d2, 0xdfe8dc, 0xf4f0ea, 0xdde6ee],
   // Stuck und Sandstein der Gründerzeit
@@ -75,7 +73,7 @@ const R_TINTS = {
   // Altstädte Mitteleuropas (Prag, Krakau, Danzig, Vilnius): bunte Bürgerhäuser
   altstadt: [0xf2c46a, 0xe89a7a, 0x9cc4b0, 0xf0e0b0, 0xd6a0b8, 0xa8c4e0],
 };
-export const MATERIAL = new Set([R_TINTS.brick, R_TINTS.dutch, R_TINTS.zaan, R_TINTS.wood, R_TINTS.nordWood, R_TINTS.gbBrick, R_TINTS.gbStone, R_TINTS.usBrown, R_TINTS.usMain, R_TINTS.schiefer, R_TINTS.sandstein, R_TINTS.swHolz]);
+export const MATERIAL = new Set([R_TINTS.brick, R_TINTS.dutch, R_TINTS.zaan, R_TINTS.wood, R_TINTS.nordWood, R_TINTS.gbBrick, R_TINTS.gbStone, R_TINTS.usMain, R_TINTS.schiefer, R_TINTS.sandstein, R_TINTS.swHolz]);
 const GB_DOORS = [0xb33a3a, 0x2f3f66, 0x2f5d4a, 0xe0b83a, 0x2e3036];
 export const hashName = (n) => {
   let h = 7;
@@ -169,8 +167,10 @@ export const DRESS = {
       return { tints: R_TINTS.usSiding, p: { ...PLAIN, style: 'siding', corners: R_FRAME, roof: role === 'cottage' ? 'side' : 'front', rh: (role === 'cottage' ? d : p.w) * 0.42, roofCol: 0x5a5e66, frame: R_FRAME, shutter: pickN(h, [0x2e3a35, 0x3a4660, undefined]), porch: true, dormers: role === 'cottage' ? 2 : 0, ground: 'door', flowers: undefined, setback: 3.4, yard: 'picket' } };
     }
     if (role === 'town') {
-      // Brownstone: Hochparterre mit Treppe, Flachdach mit kräftigem Gesims
-      return { tints: R_TINTS.usBrown, p: { ...PLAIN, roof: 'flat', parapet: 0.7, cornice: 0x6a5446, roofCol: PAL.concrete, base: 1.5, stoop: true, frame: R_FRAME, cross: 1, winH: 1.7, door: 0x3a2e28, flowers: undefined, chimney: false, setback: 2.4, yard: 'area' } };
+      // Stadthaus hinter einem Vorgarten: verputzt oder aus Stein in den Farben des Orts, ein bis zwei Geschosse, Flachdach mit
+      // Gesims, manches mit Erker. (Bis zum 30.12.2026 standen hier Brownstones aus New York mit hoher Treppe, auch in
+      // Kalifornien, Florida und Texas. New York selbst baut seine Straßen in stadthaus.js)
+      return { tints: R_TINTS.usSiding, p: { ...PLAIN, floors: h % 3 ? 2 : 1, gh: 3.1, roof: 'flat', parapet: 0.6, cornice: R_FRAME, roofCol: PAL.concrete, base: 0.4, bay: h % 2 ? true : undefined, bayRoof: R_SLATE, frame: R_FRAME, cross: 1, winW: 1.15, winH: 1.5, door: pickN(h >> 2, PAL.door), flowers: undefined, chimney: false, setback: 2.4, yard: 'garden', busch: 0.54 } };
     }
     // Main Street: Backstein, Flachdach hinter hoher Blendfassade mit Gesims
     return { tints: R_TINTS.usMain, p: { ...PLAIN, style: 'brick', band: R_CREAM, roof: 'flat', parapet: 1.2, cornice: R_FRAME, roofCol: PAL.concrete, frame: R_FRAME, cross: 1, flowers: undefined, chimney: false } };
@@ -280,14 +280,15 @@ export const DRESS = {
     // Levante: würfelige Häuser aus Kalkstein, Flachdach mit niedriger Brüstung, kleine Fenster ohne Läden, Holztüren
     const flat = { ...PLAIN, roof: 'flat', parapet: 0.6, cornice: 0xf0dfba, roofCol: 0xd9c49a, frame: 0xf0dfba, cross: 0, winW: 0.8, winH: 1.05, door: pickN(h, [0x6b4a32, 0x2f6b8a, 0x5a7a4a]), flowers: undefined, chimney: false, base: 0.2, baseCol: 0xc9ae7a };
     if (role === 'cottage' || role === 'house') return { tints: R_TINTS.levante, p: { ...flat, floors: Math.min(2, p.floors ?? 2) } };
-    return { tints: R_TINTS.levante, p: { ...flat, floors: Math.min(4, Math.max(2, p.floors ?? 3)), balcony: h % 3 === 0 ? { col: 0x6b4a32, flowers: undefined } : undefined } };
+    // (manches mit Balkönchen aus Eisen vor hohen Fenstertüren: Hölzerne über die ganze Front gehören in die Alpen)
+    return { tints: R_TINTS.levante, p: { ...flat, floors: Math.min(4, Math.max(2, p.floors ?? 3)), ...(h % 3 === 0 ? { balc: 'iron', winH: 1.9, winW: 0.9 } : {}) } };
   },
   kolonial(role, p, h) {
-    // Kolonialstil: ein, zwei Geschosse in kräftigen Farben, hohe Fenstertüren mit Läden, Holzbalkon, Attika über dem
-    // Flachdach mit weißem Gesims
+    // Kolonialstil: ein, zwei Geschosse in kräftigen Farben, hohe Fenstertüren mit Läden, weiß gestrichener Holzbalkon (dunkel
+    // und voller Geranien sah er nach Alpen aus), Attika über dem Flachdach mit weißem Gesims
     const shutter = pickN(h, [0x2f6b8a, 0x3f7a4a, 0xf3ecdd, 0x8a3b32]);
     const low = role === 'cottage' || role === 'house';
-    return { tints: R_TINTS.kolonial, p: { ...PLAIN, floors: low ? 1 : 2, gh: p.ground === 'shop' ? 3.4 : 3.2, fh: 3.0, roof: 'flat', parapet: 0.9, cornice: R_FRAME, roofCol: 0xe8dcc6, frame: R_FRAME, cross: 0, winW: 1.0, winH: 2.1, shutter, base: 0.3, baseCol: 0xf3ecdd, balcony: !low && h % 2 === 0 ? { col: 0x6b4a32, flowers: R_GERANIUM } : undefined, flowers: undefined, chimney: false } };
+    return { tints: R_TINTS.kolonial, p: { ...PLAIN, floors: low ? 1 : 2, gh: p.ground === 'shop' ? 3.4 : 3.2, fh: 3.0, roof: 'flat', parapet: 0.9, cornice: R_FRAME, roofCol: 0xe8dcc6, frame: R_FRAME, cross: 0, winW: 1.0, winH: 2.1, shutter, base: 0.3, baseCol: 0xf3ecdd, balcony: !low && h % 2 === 0 ? { col: R_FRAME, flowers: undefined } : undefined, flowers: undefined, chimney: false } };
   },
   altstadt(role, p, h) {
     // Altstadt Mitteleuropas: schmale, hohe Bürgerhäuser in kräftigem Putz, geschweifter oder Treppengiebel zur Straße,
@@ -311,7 +312,7 @@ export const DRESS = {
  * Vorgarten oder Vorplatz vor einem zurückgesetzten Haus (Tiefe sb): Rasen mit Weg und Zaun, oder Pflaster mit Gitter.
  * luecke: So weit links und rechts der Tür (doorX) bleibt das Gitter offen, bis an die Wangen der Treppe.
  */
-function yard(b, w, sb, kind, doorX, luecke) {
+function yard(b, w, sb, kind, doorX, luecke, busch = 0.7) {
   const { F, G } = b;
   const near = b.lod === 0;
   const lawn = kind === 'area' || kind === 'plain' ? PAL.sidewalk : PAL.grass[0];
@@ -341,7 +342,7 @@ function yard(b, w, sb, kind, doorX, luecke) {
       if (x1 - x0 < 0.4) continue;
       b.organisch(() => F.rbox((x0 + x1) / 2, 0.12, -0.45, x1 - x0, 0.75, 0.6, 0.2, PAL.crown[2], { g: [0.8, 1.05] }), true);
     }
-    if (near) F.ball(w / 2 - 1.2, 0.7, -sb + 1.0, 0.7, PAL.crown[1], { ws: 7, hs: 5 });
+    if (near) F.ball(w / 2 - 1.2, busch, -sb + 1.0, busch, PAL.crown[1], { ws: 7, hs: 5 });
   } else {
     // Vorplatz mit schwarzem Gitter (eine Lücke an der Treppe; kein Stab vor ihren Wangen, dort läge er in deren Ebene)
     for (const sgn of [-1, 1]) {
@@ -393,7 +394,7 @@ export function regionalHouse(b, p) {
     const cols = p.cols ?? Math.max(2, Math.round(p.w / 2.4));
     const dc = p.doorCol ?? (cols > 2 ? 1 : 0);
     // (die Wangen aus stoop() in haus-bau.js reichen 49 cm über die Tür hinaus)
-    yard(b, p.w, sb, p.yard ?? 'garden', -p.w / 2 + (p.w / cols) * (dc + 0.5), p.stoop ? (p.doorW ?? 1.05) / 2 + 0.49 : 0.85);
+    yard(b, p.w, sb, p.yard ?? 'garden', -p.w / 2 + (p.w / cols) * (dc + 0.5), p.stoop ? (p.doorW ?? 1.05) / 2 + 0.49 : 0.85, p.busch);
   }
   return { ...info, d: info.d + sb };
 }

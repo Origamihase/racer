@@ -9,7 +9,7 @@ import { PAL } from './kit/palette.js';
 import { VIEW_BEHIND } from './road.js';
 import { XXL_BEHIND } from './xxl/plan.js';
 import { ringAt } from '../map/skyline.js';
-import { HANG_GLSL, HANG_KETTE, HANG_R, UMFANG, hangKarte } from './hang.js';
+import { HANG_GLSL, WEINBAU, HANG_KETTE, HANG_R, UMFANG, hangKarte } from './hang.js';
 import { MOND_RICHTUNG, NACHT_FRAG, NACHT_VERT, sternKarte } from './nachthimmel.js';
 import { worldLight } from './light.js';
 import { CLOUD, SHADOW_FADE, setCloudShadows, sunUniforms } from '../curve.js';
@@ -255,6 +255,8 @@ export function ausrichten(a, psi, grenze) {
 // Viertel seiner Buntheit (Stylized 3D, Paket P1). Mit AgX allein stand der Zenit bei OKLab L 0,64 und C 0,125, die
 // Mitte bei L 0,75 und C 0,095; das fand der Eigentümer nach Stufe 1 „noch etwas fahl“. Mit dem Look der Welt jetzt
 // Zenit L 0,61 bei C 0,150, Mitte L 0,74 bei C 0,112: ein klarer Sonnenhimmel, ein Hauch kräftiger als vor dem Umbau.
+// Schneefall: fast weiß, kaum blau (setSchneefall)
+const SCHNEE_DUNST = new THREE.Color(0.74, 0.78, 0.84);
 const ABEND_DUNST = new THREE.Color(1.34, 0.53, 0.29);
 const NACHT_DUNST = new THREE.Color(0.026, 0.051, 0.115);
 const ABEND_LICHT = new THREE.Color(1.0, 0.46, 0.20);
@@ -788,6 +790,7 @@ export class Sky {
     this.renderer = renderer;
     this.scene = scene;
     this.overcast = 0;
+    this.schneefall = 0;
     // Sonne im Kartenrahmen (fest) und in der Welt (um den Kurs psi des Spielers gedreht, siehe turn)
     this.sunDirMap = new THREE.Vector3(0.52, 0.6, 0.6).normalize();
     this.sunDir = this.sunDirMap.clone();
@@ -1057,7 +1060,7 @@ export class Sky {
     // (Gemini-Prüfung O1, 02.12.2026); jetzt nur einmal je neuem Horizont (alle 2,5 km).
     this.hillBlend = { s: 1, t: 0, moving: false, job: -1 };
     this.hillBlendMat = new THREE.ShaderMaterial({
-      uniforms: { uCwBack: rueck, uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uTimeSky: this.uniforms.uTimeSky, uMix: { value: 1 }, uWald: { value: new THREE.Vector2() }, uSonne: { value: new THREE.Vector2(this.sunDirMap.x, this.sunDirMap.z) }, uKarte: { value: hangKarte() }, uDecke: { value: 0 } },
+      uniforms: { uCwBack: rueck, uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uTimeSky: this.uniforms.uTimeSky, uMix: { value: 1 }, uWald: { value: new THREE.Vector2() }, uSonne: { value: new THREE.Vector2(this.sunDirMap.x, this.sunDirMap.z) }, uKarte: { value: hangKarte() }, uDecke: { value: 0 }, uReben: { value: 0 } },
       vertexShader: HILL_VERT,
       fragmentShader: HILL_FRAG,
       vertexColors: true,
@@ -1377,7 +1380,7 @@ export class Sky {
     // Fels setzt nicht mit einer Kante ein: über gut 10° laufen Wald und Wiesen zum Massiv hin aus
     for (const k of ['topN', 'topM', 'topF']) cur[k] = geglaettet(sk[k], Math.round(sk[k].length / 60));
     const first = !this.horizon || snap || this.horizon.cur.near.length !== sk.near.length;
-    this.horizon = { cur, boden, relief: reliefVon(sk), ...bergklima(sk, boden && boden.tag), wind: windVon(sk, boden && boden.gegend), europa: !boden || !FERNE_LAENDER.has(boden.gegend) };
+    this.horizon = { cur, boden, relief: reliefVon(sk), ...bergklima(sk, boden && boden.tag), wind: windVon(sk, boden && boden.gegend), europa: !boden || !FERNE_LAENDER.has(boden.gegend), reben: !!boden && WEINBAU.has(boden.gegend) };
     this.refreshHills(!first);
   }
 
@@ -1388,6 +1391,7 @@ export class Sky {
    */
   refreshHills(blend = false) {
     const B = this.hillBlend;
+    this.rebenAlt = this.hillBlendMat.uniforms.uReben.value;
     if (blend) {
       this.holdHills();
       this.fernAlt = fern.value.slice(0, 2 * FERN.n);
@@ -1472,6 +1476,9 @@ export class Sky {
   mixHills() {
     const s = this.hillBlend.s;
     this.hillBlendMat.uniforms.uMix.value = s;
+    // Weinberge an den Hängen (hang.js): kommen und gehen mit der Form
+    const reben = this.horizon && this.horizon.reben ? 1 : 0;
+    this.hillBlendMat.uniforms.uReben.value = s >= 1 ? reben : this.rebenAlt + (reben - this.rebenAlt) * s;
     for (const r of this.rotorSpots) {
       r.pos.y = s >= 1 ? r.y1 : r.y0 + (r.y1 - r.y0) * s;
       r.k = s >= 1 ? r.k1 : r.k0 + (r.k1 - r.k0) * s;
@@ -1745,6 +1752,11 @@ export class Sky {
     this.overcast = clamp(v, 0, 1);
   }
 
+  /** Schneefall 0 … 1: Die Ferne verschwindet heller und näher als im Regen. */
+  setSchneefall(v) {
+    this.schneefall = clamp(v, 0, 1);
+  }
+
   /** Schattenkasten passend zur Schattenkarte der Qualitätsstufe (2048: voll, 1024: 0,7). Gibt den Faktor zurück. */
   shadowBox() {
     const sh = this.sun.shadow;
@@ -1867,7 +1879,7 @@ export class Sky {
     const gold = (phase?.gold ?? 0) * (1 - o);
     this.uniforms.uTimeSky.value.set(night, phase?.gold ?? 0);
     this.uniforms.uOvercast.value = o;
-    this.fogColor.copy(this.fogClear).lerp(this.fogRain, o);
+    this.fogColor.copy(this.fogClear).lerp(this.fogRain, o).lerp(SCHNEE_DUNST, this.schneefall * 0.6);
     this.envFog.copy(this.fogColor);
     this.fogColor.lerp(ABEND_DUNST, gold).lerp(NACHT_DUNST, night);
     this.scene.environmentIntensity = (1 - 0.4 * gold) * (1 - (1 - SPIEGELUNG_NACHT) * night);
@@ -1875,7 +1887,8 @@ export class Sky {
     sunUniforms.uTag.value = (1 - 0.53 * gold) * (1 - 0.87 * night);
     const fog = this.scene.fog;
     fog.near = lerp(FOG.near, FOG.rainNear, o);
-    fog.far = lerp(FOG.far, FOG.rainFar, o);
+    fog.far = lerp(FOG.far, FOG.rainFar, o) * lerp(1, 0.68, this.schneefall);
+    fog.near *= lerp(1, 0.5, this.schneefall);
     const light = worldLight(o, this.light);
     this.sun.intensity = light.sun;
     this.sun.color.fromArray(light.sunColor);

@@ -167,7 +167,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 // --- 2. Mehr Sprachdurchsagen, mehr Abwechslung --------------------------------------------------------------------
 {
   console.log('2 Mehr Sprachdurchsagen, mehr Abwechslung');
-  const { DURCHSAGEN, DURCHSAGEN_REGEN, VOICES } = await import('../src/data.js');
+  const { DURCHSAGEN, DURCHSAGEN_REGEN, DURCHSAGEN_SCHNEE, VOICES } = await import('../src/data.js');
   const { FACTS } = await import('../src/game/game.js');
   const { Durchsagen, DS, ALL, STAPEL, SLOTS, MOMENTS } = await import('../src/game/durchsagen.js');
   const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
@@ -178,7 +178,9 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   // Vorrat: alle alten bleiben (der Unterhosen-Witz vorn, „Mein Sack ist nass!“, das Tralala), mindestens 60 neue
   ok(DURCHSAGEN.length >= 17 + 60 && DURCHSAGEN_REGEN.length >= 4, `nur ${DURCHSAGEN.length - 17} neue Durchsagen`);
   ok(DURCHSAGEN[0].text.startsWith('Treffen sich zwei Unterhosen.') && DURCHSAGEN.some((d) => d.text === 'Mein Sack ist nass!') && DURCHSAGEN.some((d) => d.text === 'Achtung, Achtung. Das Tralala bitte nicht anfassen.'), 'eine der festen Durchsagen fehlt');
-  ok(ALL.length === DURCHSAGEN.length + DURCHSAGEN_REGEN.length && ALL.slice(DURCHSAGEN.length).every((d) => d.when.split(' ').includes('regen')), 'der Stapel hat nicht alle Durchsagen (oder Regen ohne Stichwort)');
+  // (hinten die für den Regen, dann die für den Schneefall, jede mit ihrem Stichwort)
+  const wetter = ALL.slice(DURCHSAGEN.length).map((d) => ['regen', 'schneit'].filter((k) => d.when.split(' ').includes(k)).join());
+  ok(wetter.join() === [...DURCHSAGEN_REGEN.map(() => 'regen'), ...DURCHSAGEN_SCHNEE.map(() => 'schneit')].join(), 'der Stapel hat nicht alle Durchsagen (oder Regen und Schnee ohne ihr Stichwort)');
   // Stimmen: jede Durchsage spricht ein Zuschauer, alle fünf kommen oft vor; Kevin klingt anders als alle
   const count = {};
   for (const d of ALL) count[d.voice] = (count[d.voice] || 0) + 1;
