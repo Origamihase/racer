@@ -14,6 +14,10 @@ export const BAUWERK_CHAT = {
     'Warum heißt es Rathaus? Drinnen „haben sie geraten. Deshalb das Rathaus“, hieß es 2018 🏰😂', // bdOKRYb-va4 6:16 bis 6:23
     'Hässlichste Stadt? Adam 2023: „Dann nehme ich Aachen einfach nur wegen der Klinik dort“ 🏥😅', // MxbZsz6V8Lo 16:16
   ],
+  Arles: [
+    'Zwölf Apostel über der Tür? In Kapstadt hieß es 2018: „Eigentlich gibt es 17 davon“ ⛰️😂', // UpscqyLN138 1:15:12, gemeint sind die Gipfel am Tafelberg
+    'Fünf Fahnen am Rathaus! In Jordanien stand 2020 nur eine: „Das Ding ist 126 Meter groß“ 🚩', // OMe3tAuuczs 12:36
+  ],
   'Bad Hersfeld': [
     'Am Rathaus hier speien Drachenköpfe aus Kupfer das Regenwasser. IceDrache, alles klar? 🐉', // Wiki IceDragon (Sprachstudio)
     'Rathaus! 2017 wollte Adam einen Bürgermeister fragen, „warum der mir nicht geantwortet hat“ 📬', // DpMZB71JMDM 1:08:18

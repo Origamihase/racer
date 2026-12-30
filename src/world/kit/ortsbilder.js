@@ -52,6 +52,7 @@ import { marktCochem } from './ortsbild-cochem.js';
 import { marktFriedrichstadt } from './ortsbild-friedrichstadt.js';
 import { stadtschlossEisenach } from './ortsbild-eisenach.js';
 import { marktBensheim } from './ortsbild-bensheim.js';
+import { platzArles } from './ortsbild-arles.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -109,7 +110,7 @@ export function ortsbilder() {
   platz('Alsdorf', 'Maschinenhalle und Fördergerüst der Grube Anna', werk(15, 11), rad('foerderturm', 4.5, schiefer));
   platz('Altdorf bei Nürnberg', 'Sandsteintor am Marktplatz', fach(8, 8, gelb, rot), quader(tor(10, 22, stein, ton)), land(11, 8, sand));
   platz('Anaheim', 'Kuppel und Palmen im historischen Zentrum', land(11, 9, sand), kuppel(10, 19, weiss, ton), palme(15));
-  platz('Arles', 'Römische Arena und Wehrturm', quader(boegen(4, 28, 8, sand, quader(boegen(5, 28, 6, stein)))), quader(zinnen(8, 21, sand)));
+  dahinter('Arles', 'Römische Arena und Wehrturm', quader(boegen(4, 28, 8, sand, quader(boegen(5, 28, 6, stein)))), quader(zinnen(8, 21, sand)));
   platz('Arnhem', 'Eusebiuskerk am Rhein', turm('flach', 10, 39, stein), kirche(20, 17, ziegel));
   platz('Arona', 'Hafen von Los Cristianos', hotel(13, 18, sand, weiss), palme(17), segel(15, hellblau));
   platz('Aschaffenburg', 'Schloss Johannisburg', quader(zwiebel(8, 32, rot, schiefer)), quader(palais(21, 17, ziegel)), quader(zwiebel(8, 32, rot, schiefer)));
@@ -227,6 +228,7 @@ export function ortsbilder() {
   platz('Friedrichsdorf', 'Backhaus in der Hugenottensiedlung', fach(10, 10, weiss, ton), schlot(15), land(12, 9, gelb, schiefer));
   platz('Friedrichshafen', 'Zeppelin am Hafenbahnhof', zeppelin);
   platz('Eisenach', 'Stadtschloss am Markt', stadtschlossEisenach);
+  platz('Arles', 'Rathaus, Uhrturm und Saint-Trophime an der Place de la République', platzArles);
   platz('Bensheim', 'St. Georg und die Fachwerkhäuser am Markt', marktBensheim);
   platz('Friedrichstadt', 'Treppengiebel am Markt', marktFriedrichstadt);
   platz('Fritzlar', 'Fachwerk am Marktplatz', marktplatzFritzlar);
