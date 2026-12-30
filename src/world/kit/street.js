@@ -1021,8 +1021,8 @@ const TREE_COL = {
  * Baumscheibe: Erde in einem Rahmen, darüber die Stäbe des Gusseisenrosts, um den Stamm bleibt sie offen. Sie liegt bündig im
  * Gehweg, nur der Rahmen steht 2 cm vor. (Bis zum 30.12.2026 war sie eine 6 cm dicke schwarze Platte.) Im Gras: keine.
  */
-const ROST = mix(IRON, 0x8a5230, 0.4);
-const SCHEIBE_ERDE = mix(PAL.earth, 0x000000, 0.18);
+const ROST = mix(IRON, 0x8a5230, 0.12);
+const SCHEIBE_ERDE = mix(PAL.earth, 0x000000, 0.25);
 const NUR_OBEN = { skip: 'bfrkl' };
 function grate(b) {
   const { F } = b;
