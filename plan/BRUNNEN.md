@@ -43,6 +43,12 @@ Ohne brauchbares Foto, also nicht noch einmal suchen:
 - Weiter mit †: Borrassà, Bröllin, Callenberg, Dassow, Dettenheim, Diemelsee, Grindelwald, Halhjem, Halsskov, Hammersbach, Haunetal, Haverslev, Hirtshals, Hodenhagen, Jämsän seutukunta, Jüchen, Kirchheim, Laboe, Lahnau, Langgöns, Lutterberg, Neuhausen am Rheinfall, Neustadt-Glewe, Nürburg (eine Rundmauer mit Holztür, Wasser ist nicht zu sehen), Pfungstadt, Pohlheim, Pont-de-l'Isère, Riedstadt, Roßhaupt, Santo Domingo Este, Sinsheim-Reihen, St. Goar, St. Goarshausen, Stor-Elvdal, Waldbreitbach, Warder, Wieda, Wurster Nordseeküste und Zinnwald-Georgenfeld. In Hellesylt und Röttle zeigen die Fotos nur Wasserfälle, in Inglewood nur Brunnen auf Friedhöfen, in Köckern nur den Marktbrunnen von Sandersdorf-Brehna.
 - Nicht angefasst: Gersfeld, Seesen, Rex und Sisä-Savon. Uelzen hat Codex gebaut.
 
+Beim Ankommen als Brunnen zu erkennen (Durchsicht aller Orte, 30.12.2026, L bis Z). Der Wagen kommt von links, 60 bis 50 Grad neben der Vorderseite. [brunnen-ankunft.js](../src/world/kit/brunnen-ankunft.js) dreht manche ein Stück zu ihm und lässt das Wasser kräftiger laufen:
+
+- Bei freien Entwürfen ist ein Auslauf ergänzt: in Lutterberg und Neustadt-Glewe ein Rohr mit Trog, in Lahnau eine Holzrinne aus dem Schacht in einen Trog, in St. Goar der Überlauf am Ende der Rinne. In Lappland endet die Rinne zum Stall über einem Holzzuber. Der Zuber ist frei gestaltet.
+- In St. Goarshausen, Traben-Trarbach und Sisä-Savon hängt ein Eimer über dem Schacht. In Volkmarsen sind zwei statt einer Seite des Häuschens offen, die Hähne sitzen etwas höher. In Uelzen stehen die Häuser nur noch hinter dem Becken.
+- Trocken bleiben Nürburg, Prora, Sirmione, Stuer und Wacken: Dort zeigt auch das Vorbild kein laufendes Wasser.
+
 Gefrorenes Wasser hängt an steilen Flächen seitdem als Eisvorhang mit Zapfen, und ist der Brunnen aus oder leer, läuft dort auch kein Wasserfall mehr ([brunnen-zustand.js](../src/world/kit/brunnen-zustand.js)). Modelle, die kein Ort mehr nutzt, sind entfernt.
 
 ## Achte Recherche
