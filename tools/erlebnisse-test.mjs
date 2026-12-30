@@ -342,7 +342,7 @@ const BILD = {
     // (eine Katze darf ihm vor dem Bauch sitzen, aber nicht vor den Augen)
     davor: (ort) => Object.values(ort.katzen).map((k) => k.root),
     // (gleich am Anfang hat er das Leckerli schon in der Hand, und mitten in „Dankeschön.“ springt die graue Katze: beides von Codex gefunden, 30.12.2026)
-    blicke: { lockt: [0.1, 0.4, 1.5], naechste: [0.1, 0.4, 1.5], setztSich: [0.4, 1.35, 1.5] },
+    blicke: { gebueckt: [0.1, 0.4, 1.5], lockt: [0.1, 0.4, 1.5], naechste: [0.1, 0.4, 1.5], setztSich: [0.4, 1.35, 1.5] },
     bleibt: ['katzenwirt'],
   },
   bulle: {
