@@ -131,7 +131,7 @@ export const LANDMARK_DIMS = {
   "ferropolis": {"w":202,"d":130.3,"h":52.1},
   "chemiepark": {"w":174.6,"d":90,"h":110},
   "neuschwanstein": {"w":148,"d":96,"h":101.4},
-  "schwebebahn": {"w":154,"d":43,"h":14.1},
+  "schwebebahn": {"w":9.1,"d":73.6,"h":11.2,"centre":true},
   "hochzeitsturm": {"w":81,"d":54,"h":44.5},
   "platz-Aachen": {"w":41,"d":14,"h":35.8},
   "hinten-Aachen": {"w":36,"d":17,"h":41},

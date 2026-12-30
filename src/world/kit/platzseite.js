@@ -207,11 +207,12 @@ function mole(b, x, z, ton) {
   F.cyl(x, 7.18, -z, 0.99, 0.06, 0.81, ton);
 }
 
-function strand(b, halb) {
+/** winter: Bei Frost sind die Sonnenschirme eingeräumt, die Strandkörbe bleiben. */
+function strand(b, halb, winter) {
   const { F } = b;
   F.box(0, -0.02, -7, 2 * halb, 0.13, 14, 0xefdaae);
   F.box(0, -0.02, -14.6, 2 * halb - 7, 0.1, 1.2, 0xd7b781);
-  for (const x of [-18, 8, 17]) {
+  for (const x of winter ? [] : [-18, 8, 17]) {
     const z = x === 8 ? -9.7 : -10.6;
     F.cyl(x, 0.11, z, 0.053, 0.054, 2.25, WEISS);
     F.cyl(x, 2.36, z, 1.56, 0.11, 0.74, x === 8 ? 0xe9933d : 0xef654b, { seg: 10, facet: true, bottom: true });
@@ -235,7 +236,7 @@ function strand(b, halb) {
   }
 }
 
-function* ufer(b, key, halb) {
+function* ufer(b, key, halb, winter) {
   const { F } = b;
   const sand = key === 'Binz';
   yield* seitenweg(b, halb, key);
@@ -331,7 +332,7 @@ function* ufer(b, key, halb) {
       boot(b, -6, 25, -0.33, 2.56, HAFEN.stahlblau, 'schiff');
       break;
     case 'Binz':
-      strand(b, halb);
+      strand(b, halb, winter);
       break;
   }
 }
@@ -341,7 +342,7 @@ export function* platzseite(core, { key, x, u, halb }, winter) {
   const b = new Bau({ fade: 2, low: 0.86 });
   const garten = key === 'Hannover';
   if (garten) yield* herrenhausen(b, halb, winter);
-  else yield* ufer(b, key, halb);
+  else yield* ufer(b, key, halb, winter);
   yield;
   const g = b.done({});
   yield;

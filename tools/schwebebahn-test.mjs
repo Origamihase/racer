@@ -1,0 +1,108 @@
+// Wuppertals Schwebebahn hängt über der Straße (Vohwinkel, plan/ORTE.md): Ihre Beine stehen neben der Fahrbahn zwischen Laternen
+// und Wagen, kein Baum wächst hinein, darunter passt jeder Lastwagen durch, und der Wagen kommt dem Tesla links entgegen.
+import assert from 'node:assert/strict';
+import { installDom } from './lib/fakedom.mjs';
+installDom();
+const { W } = await import('../src/curve.js');
+const { createCityKit } = await import('../src/world/kit/city.js');
+const { createLandmarkKit, landmarkFor } = await import('../src/world/kit/landmarks.js');
+const { STREET } = await import('../src/world/kit/layout.js');
+const { SCHWEBEBAHN, STRECKE } = await import('../src/world/kit/schwebebahn-plan.js');
+const { townPlan } = await import('../src/world/xxl/towns.js');
+const { places, townLen } = await import('../src/map/graph.js');
+const { marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { stelleTag } = await import('../src/game/festzeit.js');
+
+const city = createCityKit(W);
+const ort = places.find((p) => p.key === 'Wuppertal');
+assert.deepEqual(landmarkFor(ort).filter((l) => l.slot === 'strasse').map((l) => l.name), ['schwebebahn']);
+for (const p of places) if (p !== ort) assert.ok(!landmarkFor(p).some((l) => l.name === 'schwebebahn'), p.key + ' hat keine Schwebebahn');
+
+const box = (fp) => {
+  const [c, s] = [Math.abs(Math.cos(fp.ang)), Math.abs(Math.sin(fp.ang))];
+  const [w, d] = [fp.hw * c + fp.hd * s, fp.hw * s + fp.hd * c];
+  return [fp.cx - w, fp.cx + w, fp.cz - d, fp.cz + d];
+};
+const beruehrt = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
+/** Was einer Stütze im Weg steht (Kronen ganz, Laternen nur mit dem Mast). */
+function imWeg(plan) {
+  const [bahn] = plan.ueber;
+  const beine = [];
+  for (let i = 0; i < SCHWEBEBAHN.zahl; i++) for (const s of [-1, 1]) {
+    const [x, z] = [bahn.x + s * SCHWEBEBAHN.bein, bahn.z + STRECKE / 2 - i * SCHWEBEBAHN.abstand];
+    beine.push([x - SCHWEBEBAHN.fuss[0], x + SCHWEBEBAHN.fuss[0], z - SCHWEBEBAHN.fuss[1], z + SCHWEBEBAHN.fuss[1]]);
+  }
+  const quer = (plan.tiefe?.quer ?? []).map((q) => [q.side > 0 ? STREET.curbR : STREET.curbL - 5, q.side > 0 ? STREET.curbR + 5 : STREET.curbL, -(q.u + 3), -(q.u - 3)]);
+  return [...plan.items.filter((it) => it.name !== 'schwebeFuss' && it.fp.h > STREET.top + 0.01).map((it) => [it.name, box(city.info(it.name).kind === 'tree' ? it.fp : (it.fp.thin ?? it.fp))]), ...quer.map((b) => ['Querstraße', b])]
+    .filter(([, b]) => beine.some((q) => beruehrt(b, q))).map(([name]) => name);
+}
+
+const len = townLen(ort.pop);
+for (const [monat, tag] of [[6, 12], [11, 12], [0, 3]]) {
+  const zeit = new Date(2026, monat, tag, 12).getTime();
+  stelleTag(zeit);
+  const plan = townPlan(city, { kind: 'stadt', place: ort.i, s0: 5000, s1: 5000 + len, spotS: 5000 + Math.round(len * 0.6), frame: 7 }, marktzeit(zeit));
+  const wann = `am ${tag}.${monat + 1}.`;
+  assert.equal(plan.ueber.length, 1, wann);
+  const [bahn] = plan.ueber;
+  const [von, bis] = [-bahn.z - STRECKE / 2, -bahn.z + STRECKE / 2];
+  assert.equal(bahn.x, (STREET.curbL + STREET.curbR) / 2);
+  // gleich hinter dem Platz: Man sieht sie von dort, wo der Tesla vor dem Brunnen hält
+  const platz = Math.max(...plan.squares.filter((q) => q.u0 < len * 0.6 && q.u1 > len * 0.6).map((q) => q.u1));
+  assert.ok(von > platz + 4 && von < platz + 20, `${wann}: der erste Bogen steht ${(von - platz).toFixed(1)} m hinter dem Platz`);
+  assert.ok(bis < len - 20);
+  // alle 11,4 m einer, je Bogen zwei Tröge am Rand des Gehwegs, keiner ragt über den Bordstein oder in den Weg der Fußgänger
+  const troege = plan.items.filter((it) => it.name === 'schwebeFuss');
+  assert.equal(troege.length, 2 * SCHWEBEBAHN.zahl, wann);
+  for (const t of troege) {
+    const [x0, x1] = box(t.fp);
+    assert.ok(x0 > STREET.curbR || x1 < STREET.curbL, wann + ': ein Trog steht auf der Fahrbahn');
+    assert.ok(x1 < STREET.curbR + STREET.strip && x0 > STREET.curbL - STREET.strip, wann + ': ein Trog versperrt den Gehweg');
+    const n = (-t.z - von) / SCHWEBEBAHN.abstand;
+    assert.ok(Math.abs(n - Math.round(n)) < 1e-6);
+  }
+  assert.deepEqual(imWeg(plan), [], wann);
+  // Zwischen den Stützen stehen weiter Wagen und Laternen, die Straße ist nicht leer geräumt
+  const strecke = plan.items.filter((it) => -it.z > von && -it.z < bis);
+  assert.ok(strecke.filter((it) => it.name.startsWith('car')).length >= 2, wann + ': keine parkenden Wagen');
+  assert.ok(strecke.filter((it) => it.name.startsWith('lamp')).length >= 3, wann + ': keine Laternen');
+  // Lichterketten und Bögen über der Straße hingen mitten im Träger
+  for (const it of strecke) if (it.name !== 'schwebeFuss' && it.fp.h > STREET.top + 0.01) {
+    const [x0, x1] = box(it.fp.thin ?? it.fp);
+    assert.ok(x1 < STREET.curbL + 0.5 || x0 > STREET.curbR - 0.5, `${wann}: ${it.name} steht unter der Bahn auf der Straße`);
+  }
+  // Gegenprobe: Ein Wagen an einer Stütze und ein Baum daneben fallen auf
+  const wagen = strecke.find((it) => it.name.startsWith('car'));
+  const vorher = wagen.fp;
+  wagen.fp = { ...vorher, cx: troege[0].x, cz: troege[0].z };
+  assert.deepEqual(imWeg(plan), [wagen.name]);
+  wagen.fp = vorher;
+}
+
+// --- Das Modell --------------------------------------------------------------------------------------------------
+const kit = createLandmarkKit(W);
+for (const fern of [false, true]) {
+  const geo = kit.geo('schwebebahn', fern);
+  const form = fern ? 'Fernform' : 'Nahform';
+  const { w, d, h, tris } = geo.info;
+  assert.deepEqual([w, d, h], [9.1, 73.6, 11.2]);
+  assert.ok(tris <= (fern ? 3400 : 8200), `${form} hat ${tris} Dreiecke`);
+  const ecken = Object.entries(geo).filter(([, g]) => g?.isBufferGeometry).flatMap(([teil, g]) => {
+    const p = g.attributes.position;
+    return Array.from({ length: p.count }, (_, i) => ({ teil, x: p.getX(i), y: p.getY(i), z: p.getZ(i) }));
+  });
+  // Über der Fahrbahn hängt nichts tiefer als der Wagenboden (ein Lastwagen ist höchstens 4 m hoch)
+  const halb = (STREET.curbR - STREET.curbL) / 2;
+  const tief = Math.min(...ecken.filter((e) => Math.abs(e.x) < halb).map((e) => e.y));
+  assert.ok(tief > 5.2 && tief < 5.35, `${form}: Durchfahrt ${tief.toFixed(2)} m`);
+  assert.ok(ecken.some((e) => e.y < 0.2 && Math.abs(e.x) > halb), form + ': die Beine stehen nicht auf dem Gehweg');
+  // Der Wagen hängt links (in Deutschland fährt auch sie rechts) und schaut mit Anzeige und Lichtband zum Tesla
+  const vorn = ecken.filter((e) => e.teil === 'light' && e.z > 0);
+  assert.ok(vorn.length >= (fern ? 8 : 28), form + ': vorn fehlt das Licht');
+  for (const e of vorn) assert.ok(e.x < -0.9 && e.x > -3.2 && e.y > SCHWEBEBAHN.boden, form);
+  const glas = ecken.filter((e) => e.teil === 'gloss');
+  assert.ok(glas.every((e) => e.x > -3.2 && e.x < -0.8), form + ': Fenster außerhalb des Wagens');
+  assert.ok(Math.max(...glas.map((e) => e.z)) > Math.max(...glas.map((e) => e.z).filter((z) => z < 24)) && Math.min(...glas.map((e) => e.z)) < 1, form + ': Bug und Heck');
+  console.log(`${form}: ${tris} Dreiecke, Durchfahrt ${tief.toFixed(2)} m`);
+}
+console.log('Schwebebahn: drei Tage, vierzehn Tröge, freie Durchfahrt');
