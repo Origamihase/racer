@@ -630,8 +630,9 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
       G.sign(tx, 1.64, 0.02, breit, key);
       oben(true);
     } else if (wurf < 0.75) {
+      // (höchstens drei Fenster je Wand: Die Fernform hat sie nicht, mit vieren spiegelte ein schmales Haus nah doppelt so viel)
       obergeschoss([-tx * 0.7], 2);
-      oben(true);
+      oben(false);
     } else {
       obergeschoss([-len * 0.22, len * 0.22], giebel ? 1 : 2);
       oben(false);
