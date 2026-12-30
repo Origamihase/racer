@@ -7,7 +7,7 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { createLandmarkKit, landmarkFor } = await import('../src/world/kit/landmarks.js');
 const { STREET } = await import('../src/world/kit/layout.js');
-const { SCHWEBEBAHN, STRECKE } = await import('../src/world/kit/schwebebahn-plan.js');
+const { SCHWEBEBAHN, STRECKE, planSchwebebahn } = await import('../src/world/kit/schwebebahn-plan.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { marktzeit } = await import('../src/data-weihnachtsmarkt.js');
@@ -37,7 +37,32 @@ function imWeg(plan) {
     .filter(([, b]) => beine.some((q) => beruehrt(b, q))).map(([name]) => name);
 }
 
+// Der Planer allein (Befund von Codex, 30.12.2026): Ein Mast ohne z machte jeden Versatz zu NaN und sperrte die Straßenseite.
+{
+  const wagenBei = (u) => ({ it: { z: -u }, art: 'wagen', box: [11.2, 13, -u - 2.45, -u + 2.45] });
+  const dinge = [wagenBei(381.4), wagenBei(409.9)];
+  const plane = (mehr) => planSchwebebahn({ ab: 370, x: 7.45, sperren: [], dinge: [...dinge, ...mehr] });
+  const bild = (p) => [p.u, p.weg.size, ...dinge.map((d) => p.rueckt.get(d.it))].join();
+  const allein = plane([]);
+  assert.ok(allein.rueckt.size > 0 && allein.weg.size === 0, 'kein Wagen rückt');
+  assert.equal(bild(plane([{ it: { x: 12.35, u: 1194 }, art: 'fest', box: [11.75, 12.95, -1194.7, -1193.3] }])), bild(allein), 'ein ferner Mast ändert den Plan');
+  // Ein Stamm genau dort, wohin der Wagen gerückt wäre: Er weicht woandershin aus oder entfällt.
+  const [it, z] = [...allein.rueckt][0];
+  const stamm = [12, 12.4, z - 0.2, z + 0.2];
+  const mit = plane([{ it: { z }, art: 'baum', box: stamm, stamm }]);
+  for (const d of dinge) if (!mit.weg.has(d.it)) {
+    const dz = (mit.rueckt.get(d.it) ?? d.it.z) - d.it.z;
+    assert.ok(!beruehrt([d.box[0], d.box[1], d.box[2] + dz, d.box[3] + dz], stamm), 'ein Wagen steht im Baumstamm');
+  }
+  assert.ok(it);
+}
+
 const len = townLen(ort.pop);
+/** Parkende Wagen am Bordstein, die in einem anderen Ding stehen (Bäume nur mit dem Stamm). */
+const imAnderen = (plan) => {
+  const feste = plan.items.filter((it) => it.fp.h > STREET.top + 0.01 && it.x > STREET.curbL - STREET.strip - 2 && it.x < STREET.curbR + STREET.strip + 2).map((it) => [it, box(it.fp.thin ?? it.fp)]);
+  return feste.filter(([it]) => it.name.startsWith('car')).flatMap(([it, b]) => feste.filter(([c, q]) => c !== it && beruehrt(b, q)).map(([c]) => it.name + ' in ' + c.name));
+};
 for (const [monat, tag] of [[6, 12], [11, 12], [0, 3]]) {
   const zeit = new Date(2026, monat, tag, 12).getTime();
   stelleTag(zeit);
@@ -62,6 +87,11 @@ for (const [monat, tag] of [[6, 12], [11, 12], [0, 3]]) {
     assert.ok(Math.abs(n - Math.round(n)) < 1e-6);
   }
   assert.deepEqual(imWeg(plan), [], wann);
+  assert.deepEqual(imAnderen(plan), [], wann);
+  // Auch als Startort: Dann beginnt der Ort 300 m früher, und die Tafel der nächsten Ladesäule steht schon da.
+  const start = townPlan(city, { kind: 'stadt', place: ort.i, s0: -300, s1: 900, start: true, spotS: 0, frame: 7 }, marktzeit(zeit));
+  assert.equal(start.ueber.length, 1, wann);
+  assert.deepEqual([imWeg(start), imAnderen(start)], [[], []], wann + ' als Startort');
   // Zwischen den Stützen stehen weiter Wagen und Laternen, die Straße ist nicht leer geräumt
   const strecke = plan.items.filter((it) => -it.z > von && -it.z < bis);
   assert.ok(strecke.filter((it) => it.name.startsWith('car')).length >= 2, wann + ': keine parkenden Wagen');

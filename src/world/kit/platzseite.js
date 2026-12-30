@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import { Bau, composeRaten } from './citycore.js';
 import { mitUfer, riverWater } from './river.js';
 import { hang, seitenweg, uferzeilen } from './uferrand.js';
-import { HAFEN, UFER } from './palette.js';
+import { HAFEN, PLATZUFER, UFER } from './palette.js';
 import { herrenhausen } from './herrenhausen.js';
-import { binnenhafen, bodensee, gracht, museumshafen } from './platzufer.js';
+import { binnenhafen, bodensee, gracht, grachtenguertel, museumshafen } from './platzufer.js';
 
 const { weiss: WEISS, tau: TAU, blau: BLAU, rot: ROT, eisen: EISEN } = HAFEN;
 const SEE = 0.045;
@@ -17,7 +17,7 @@ const KAI = 0.12;
 function wasser(core, halb, key) {
   const meer = key === 'Binz' || key === 'Hirtshals';
   const weit = meer || key === 'Büsum' || key === 'Friedrichshafen';
-  const kanal = { Göteborg: 35, Friedrichstadt: 21.4 }[key];
+  const kanal = { Göteborg: 35, Friedrichstadt: 21.4, Amsterdam: 26.4 }[key];
   const vorn = key === 'Binz' ? 13.85 : 2.14;
   const hinten = weit ? 370 : kanal ?? 78;
   // Erst jenseits der letzten Häuserzeile darf das Wasser seitlich über die Platzbreite hinaus.
@@ -89,6 +89,24 @@ function boot(b, x, z, winkel, mass, farbe, art) {
       F.box(2.2, 0.83, 0, 2.2, 0.16, 1.5, WEISS);
       for (const i of [-2.4, 0.7]) for (const s of [-1, 1]) F.rod([i, 0.83, s * 0.95], [i, 2.5, s * 0.95], 0.035, WEISS, { seg: 4 });
       F.box(-0.85, 2.5, 0, 3.5, 0.1, 2.2, WEISS);
+      return;
+    }
+    if (art === 'rundfahrt' || art === 'hausboot') {
+      // Rundfahrtboot: Glas bis unter das flache Dach. Hausboot: ein Holzhaus auf dem Rumpf, Blumen an Deck
+      const haus = art === 'hausboot';
+      const [mitte, lang, oben] = [-0.75, haus ? 5.6 : 6.6, haus ? 2.25 : 1.75];
+      F.box(mitte, 0.81, 0, lang, haus ? oben - 0.81 : 0.24, 1.86, haus ? HAFEN.holz : WEISS);
+      if (!haus) F.box(mitte, 1.03, 0, lang - 0.1, oben - 1.02, 1.74, BLAU);
+      F.box(mitte, oben, 0, lang + 0.2, 0.1, 2, haus ? PLATZUFER.bootsdach : WEISS);
+      const n = haus ? 5 : 11;
+      for (const s of [-1, 1]) b.at(mitte, 0, 0, s < 0 ? Math.PI : 0, () => {
+        for (let i = 0; i < n; i++) {
+          const px = ((i + 0.5) / n - 0.5) * lang;
+          if (haus) G.rect(px, 1.22, 1, 0.68, 0.66, WEISS);
+          G.rect(px, haus ? 1.28 : 1.08, haus ? 1.05 : 0.95, haus ? 0.54 : lang / n - 0.1, haus ? 0.54 : 0.6, BLAU, { licht: true });
+        }
+      });
+      if (haus) for (const i of [2.4, 2.9, 3.4]) F.ball(i, 1.0, 0.3 * Math.sin(i * 9), 0.24, i > 2.6 && i < 3 ? ROT : UFER.laub, { ws: 5, hs: 3 });
       return;
     }
     const faehre = art === 'faehre';
@@ -345,6 +363,13 @@ function* ufer(b, key, halb, winter) {
     case 'Binz':
       strand(b, halb, winter);
       break;
+    case 'Amsterdam':
+      yield* grachtenguertel(b);
+      yield;
+      boot(b, -7, 12.5, 0.05, [1.85, 1.25, 1.75], HAFEN.marine, 'rundfahrt');
+      boot(b, -15, 23.4, 0.01, [1.55, 1.2, 1.5], PLATZUFER.hausboot, 'hausboot');
+      boot(b, 5.5, 23.8, -0.02, 0.85, HAFEN.seeblau, 'kahn');
+      break;
     case 'Friedrichstadt':
       yield* gracht(b);
       yield;
@@ -355,7 +380,7 @@ function* ufer(b, key, halb, winter) {
     case 'Friedrichshafen':
       yield* bodensee(b);
       yield;
-      boot(b, -13, 33, 0.3, 2.35, 0xe3ebee, 'faehre');
+      boot(b, -13, 33, 0.3, 2.35, PLATZUFER.faehre, 'faehre');
       boot(b, 17, 22, -0.3, 1.2, BLAU, 'segel');
       boot(b, 0, 74, 0.4, 1.3, ROT, 'segel');
       break;

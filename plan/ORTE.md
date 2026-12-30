@@ -2244,7 +2244,7 @@ mit Speichern aus Backstein und Kontorhäusern.
 
 ## Wasser am Platz
 
-Bei der Durchsicht aller Orte am 30.12.2026 fiel auf, dass vier Orte am Wasser davon nichts zeigten. Seitdem öffnet sich dort die linke Seite des Brunnenplatzes (`kit/platzufer.js`), wie schon in Rostock oder Binz. Die Spielorte sind verdichtet: In Friedrichstadt liegt der Graben wirklich am Markt, bei den anderen drei Orten ist der Abstand zwischen Brunnen und Wasser nicht geprüft.
+Bei der Durchsicht aller Orte am 30.12.2026 fiel auf, dass fünf Orte am Wasser davon nichts zeigten. Seitdem öffnet sich dort die linke Seite des Brunnenplatzes (`kit/platzufer.js`), wie schon in Rostock oder Binz. Die Spielorte sind verdichtet: In Friedrichstadt liegt der Graben wirklich am Markt, bei den anderen Orten ist der Abstand zwischen Brunnen und Wasser nicht geprüft.
 
 | Ort | Teil | Foto | Im Spiel vereinfacht |
 | --- | --- | --- | --- |
@@ -2256,6 +2256,9 @@ Bei der Durchsicht aller Orte am 30.12.2026 fiel auf, dass vier Orte am Wasser d
 | Eckernförde | rote Werfthalle mit flachem Giebel, hohem Tor und Terrasse über dem Wasser, Häuser mit orangen Ziegeln | [Halle](https://commons.wikimedia.org/wiki/File:Eckernförde_-_Vogelsang_-_Siefried-Werft_(Schiffbrücke)_01_ies.jpg), [mit Brücke](https://commons.wikimedia.org/wiki/File:Eckernförde_-_Vogelsang_-_Hafenbrücke_+_Siegfried-Werft_(Schiffbrücke)_01_ies.jpg) | das Schild bleibt leer |
 | Eckernförde | Bojen mit orangen Fähnchen am Kai | [Foto](https://commons.wikimedia.org/wiki/File:2019-04-22_Eckernförde_Hafen_02.jpg) | neun Stück |
 | Büsum | Museumshafen: Blick durch das Becken aufs Meer, links weiße Häuser mit Markisen, rechts brauner Klinker mit Glas, Pfähle mit weißen Köpfen, schwarze Laternen | [Überblick](https://commons.wikimedia.org/wiki/File:Büsum_Museumshafen_Überblick.jpg), [abends](https://commons.wikimedia.org/wiki/File:Büsum_Museumshafen_abends.jpg), [Leuchtturmblick](https://commons.wikimedia.org/wiki/File:Büsum_Museumshafen_Leuchtturmblick.jpg) | vier Häuser links, der Leuchtturm steht wie bisher am Ortsrand |
+| Amsterdam | Gracht mit Kaimauer aus Backstein und Bäumen, schmale hohe Häuser mit Treppen-, Hals- und Glockengiebeln oder geradem Gesims, Balken am Giebel | [Prinsengracht](https://commons.wikimedia.org/wiki/File:Prinsengracht_330-320,_KAM_5838_(9255971873).jpg), [Kaimauer und Häuser](https://commons.wikimedia.org/wiki/File:Canal_Cruise,_Amsterdam,_Netherlands_(264661214).jpg) | acht Häuser in der Art des Grachtengürtels, keins davon ist einem bestimmten nachgebaut |
+| Amsterdam | Backsteinbrücke mit hellem Steinbogen, nachts von Glühbirnen gesäumt | [bei Tag](https://commons.wikimedia.org/wiki/File:Amsterdam_free_canal_photo_with_brick_old_bridge,_location_Reguliersgracht_01-2022,_Fons_Heijnbroek.jpg), [am Abend](https://commons.wikimedia.org/wiki/File:KeizersgrachtReguliersgrachtAmsterdam.jpg) | ein Bogen, elf Lampen |
+| Amsterdam | Rundfahrtboot mit Glasdach, Hausboot, Fahrräder am Kai | [Rundfahrtboot](https://commons.wikimedia.org/wiki/File:Boat_Amsterdam.jpg), [Hausboote](https://commons.wikimedia.org/wiki/File:Prinsengracht_towads_Lekkeresluis_from_Bridge_Prinsenstraat_2016-09-12.jpg) | ohne Aufschrift, das Dach des Rundfahrtboots ist geschlossen |
 
 ## Bildvorlagen
 

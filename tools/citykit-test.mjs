@@ -553,7 +553,7 @@ for (const p of places) {
   // die Fangruppe am Brunnen steht frei: in keinem Café, keiner Laterne, keinem Kind, keiner Bank (am Start und am Ziel)
   for (const [pl, what] of [[sp, 'am Start'], [plan, 'am Ziel']]) fansFree(pl, `${where} ${what}`);
 }
-ok(xxl.offen === 14, `Offene Platzseiten in der XXL-Welt: ${xxl.offen} statt 13 Ufern und Herrenhausen`);
+ok(xxl.offen === 19, `Offene Platzseiten in der XXL-Welt: ${xxl.offen} statt 18 Ufern und Herrenhausen`);
 // Die Fangruppe im gebauten Ort steht genau dort, wo fanSpot sie plant (Erlensee am Start): die Leute (kit/leben.js) auf der
 // Fläche, die der Plan für sie freihält, ihre Schilder in root.fans, das die Einkaufsszene ausblendet
 {

@@ -22,8 +22,8 @@ const RUECKEN = 5;
 const frei = (a, b) => a[1] <= b[0] || b[1] <= a[0] || a[3] <= b[2] || b[3] <= a[2];
 
 /**
- * Wo die Bögen stehen und wer ihnen weicht. ab: frühestens hier der erste, x: Mitte der Straße, dinge: [{ it, box, art }], was
- * am Bordstein steht, box = [x0, x1, z0, z1] (bei Bäumen die Krone, sonst der Mast), art 'fest' (Laternen, Ampeln, Schilder),
+ * Wo die Bögen stehen und wer ihnen weicht. ab: frühestens hier der erste, x: Mitte der Straße, dinge: [{ it, box, stamm, art }],
+ * was am Bordstein steht, box = [x0, x1, z0, z1] (bei Bäumen die Krone, sonst der Mast; stamm: nur der Stamm), art 'fest' (Laternen, Ampeln, Schilder),
  * 'wagen', 'baum' oder 'klein'; sperren: [{ u0, u1 }] (Einmündungen), dort steht kein Bein.
  * Ergebnis: { u (Mitte der Strecke), boegen: [u], weg: Set der Dinge, die weichen, rueckt: Map Ding → neues z }.
  * Unter allen Lagen gewinnt die, bei der das Wenigste weicht.
@@ -31,6 +31,8 @@ const frei = (a, b) => a[1] <= b[0] || b[1] <= a[0] || a[3] <= b[2] || b[3] <= a
 export function planSchwebebahn({ ab, x, dinge, sperren }) {
   const { abstand, zahl, bein, fuss } = SCHWEBEBAHN;
   const beine = (u) => [-1, 1].map((s) => [x + s * bein - fuss[0], x + s * bein + fuss[0], -u - fuss[1], -u + fuss[1]]);
+  // Erst alles, was nicht rücken kann. Dann ist entschieden, an welchen Bäumen ein Wagen noch vorbei muss.
+  const reihe = [...dinge.filter((d) => d.art !== 'wagen'), ...dinge.filter((d) => d.art === 'wagen')];
   let best = null;
   for (let k = 0; k * 0.2 < abstand; k++) {
     const boegen = Array.from({ length: zahl }, (_, i) => ab + k * 0.2 + i * abstand);
@@ -39,15 +41,17 @@ export function planSchwebebahn({ ab, x, dinge, sperren }) {
     const rueckt = new Map();
     let note = k * 0.001;
     if (boegen.some((u) => sperren.some((q) => u > q.u0 - fuss[1] - 0.4 && u < q.u1 + fuss[1] + 0.4))) note += 1000;
-    for (const { it, box, art } of dinge) {
+    for (const { it, box, art } of reihe) {
       const luft = art === 'baum' ? LAUB : 0.25;
       const b = [box[0] - luft, box[1] + luft, box[2] - luft, box[3] + luft];
       if (kasten.every((q) => frei(b, q))) continue;
       if (art === 'wagen') {
-        // (zwischen die Stützen, wo auch sonst nichts steht)
-        const andere = dinge.filter((d) => d.it !== it && !weg.has(d.it) && d.art !== 'baum').map((d) => {
-          const dz = (rueckt.get(d.it) ?? d.it.z) - d.it.z;
-          return [d.box[0], d.box[1], d.box[2] + dz, d.box[3] + dz];
+        // (zwischen die Stützen, wo auch sonst nichts steht. Unter einer Krone darf er stehen, im Stamm nicht. Ein Mast hat
+        // kein z, deshalb zählt der Versatz nur bei dem, was wirklich gerückt ist)
+        const andere = dinge.filter((d) => d.it !== it && !weg.has(d.it)).map((d) => {
+          const q = d.art === 'baum' ? (d.stamm ?? d.box) : d.box;
+          const dz = rueckt.has(d.it) ? rueckt.get(d.it) - d.it.z : 0;
+          return [q[0], q[1], q[2] + dz, q[3] + dz];
         });
         let dz = null;
         for (let r = 0.2; r <= RUECKEN && dz === null; r += 0.2) for (const s of [-1, 1]) {

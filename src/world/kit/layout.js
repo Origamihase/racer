@@ -40,7 +40,7 @@ export { sizeOf, regionOf, profileOf, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND
 const OFFEN = new Set([
   'Hamburg', 'Rostock', 'Konstanz', 'Kreuzlingen', 'Genf', 'Bergen', 'Stavanger',
   'Göteborg', 'Oslo', 'Helsinki', 'Hirtshals', 'Hellesylt', 'Binz', 'Hannover',
-  'Friedrichstadt', 'Friedrichshafen', 'Eckernförde', 'Büsum',
+  'Friedrichstadt', 'Friedrichshafen', 'Eckernförde', 'Büsum', 'Amsterdam',
 ]);
 
 export const STREET = {
@@ -2326,9 +2326,9 @@ export function* planOrt(place, opts = {}) {
   // Straße und belegt keinen Grundriss (plan.ueber). Im Weg stehen nur Kronen und Kleinkram, parkende Wagen rücken
   if (bahn) {
     const x = (STREET.curbL + STREET.curbR) / 2;
-    const dinge = plan.items.filter((it) => -it.z > bahn.u0 - 6 && -it.z < bahn.u1 + 6 && it.fp.h > top + 0.01 && it.x > STREET.curbL - STREET.strip - 2 && it.x < STREET.curbR + STREET.strip + 2 && !HOUSE_KINDS.has(infoRest(it.name).kind)).map((it) => {
+    const dinge = plan.items.filter((it) => -it.z > bahn.u0 - 14 && -it.z < bahn.u1 + 14 && it.fp.h > top + 0.01 && it.x > STREET.curbL - STREET.strip - 2 && it.x < STREET.curbR + STREET.strip + 2 && !HOUSE_KINDS.has(infoRest(it.name).kind)).map((it) => {
       const { kind } = infoRest(it.name);
-      return { it, box: aabb(kind === 'tree' ? it.fp : (it.fp.thin ?? it.fp)), art: kind === 'tree' ? 'baum' : it.name.startsWith('car') ? 'wagen' : THIN.has(kind) ? 'fest' : 'klein' };
+      return { it, box: aabb(kind === 'tree' ? it.fp : (it.fp.thin ?? it.fp)), stamm: it.fp.thin && aabb(it.fp.thin), art: kind === 'tree' ? 'baum' : it.name.startsWith('car') ? 'wagen' : THIN.has(kind) ? 'fest' : 'klein' };
     });
     for (const cm of opts.poles || []) dinge.push({ it: cm, box: [cm.x - 0.6, cm.x + 0.6, -cm.u - 0.7, -cm.u + 0.7], art: 'fest' });
     const { u, boegen, weg, rueckt } = planSchwebebahn({ ab: bahn.ab, x, dinge, sperren: gaps.map((g) => ({ u0: g.u, u1: g.u + g.breit })) });
