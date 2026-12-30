@@ -4,6 +4,10 @@
 //      Nase und Mund sind im Bild, und keine Säule, kein Holm und kein getöntes Glas steht davor, sein Kopf ist fast ganz
 //      zu sehen. Geschnitten werden die Dreiecke des Wagens. (Fehlersuche 30.12.2026: „Profil“ zeigte in jeder zweiten
 //      Folge nur den halben Kopf hinter der B-Säule, im Linksverkehr lief die A-Säule quer über das Gesicht.)
+//   2. „Schöner Brunnen!“: Das Becken ist beim Ruf im Bild und bleibt es, über 6,5 m hoch auch die Spitze, wo beides
+//      ohne Verzerrung hineinpasst, der Wagen nie. Der Blick geht ruhig dorthin, ohne Sprung. (Bis dahin füllte in
+//      Hamburg, Hannover, Halle an der Saale und Genf ein Stück Wassersäule das Bild.) Dass an niedrigeren Brunnen beim
+//      Heranfahren eine Figur vorn am Becken oben hinausragt, zählt hier nicht.
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
 import { installHud } from './lib/fakedom.mjs';
 
@@ -12,15 +16,16 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { allPasses } = await import('../src/world/kit/brunnenpass.js');
 const { applyZustand } = await import('../src/world/kit/brunnen-zustand.js');
+const { TROCKEN } = await import('../src/game/zustand.js');
 const { places } = await import('../src/map/graph.js');
 const { linksIn } = await import('../src/map/linksverkehr.js');
 const { WAY } = await import('../src/game/parts/ziel.js');
-const { J } = await import('../src/game/trip.js');
-const { squareOf, ZIEL_FENSTER, brunnenRadius } = await import('../src/world/xxl/plan.js');
-const { SCHNITT, TV, tvPlan } = await import('../src/world/xxl/brunnentv.js');
+const { J, PROFILES } = await import('../src/game/trip.js');
+const { squareOf, squareXmin, ZIEL_FENSTER, brunnenRadius } = await import('../src/world/xxl/plan.js');
+const { SCHNITT, TV, carOff, tvPlan } = await import('../src/world/xxl/brunnentv.js');
 const { buildTesla } = await import('../src/models/tesla.js');
 const { setSceneContext } = await import('../src/scenes/context.js');
-const { tvBegin, tvPlace, tvRun, tvStop } = await import('../src/scenes/tv.js');
+const { tvBegin, tvKamera, tvPlace, tvRun, tvStop } = await import('../src/scenes/tv.js');
 const { carMatrix, setFov, updateCarMatrix, tmpV, tmpV2 } = await import('../src/main/kameras.js');
 
 let fails = 0;
@@ -31,6 +36,7 @@ const ok = (c, msg) => {
   fails++;
   if (fails <= 30 || process.env.ALLF) console.error('FEHLER: ' + msg);
 };
+const GRAD = 180 / Math.PI;
 const FORMATE = { quer: [1280, 720], handy: [844, 390], breit: [2560, 1080], hochkant: [390, 844] };
 const noop = () => {};
 let t = 0;
@@ -177,6 +183,105 @@ for (const p of orte) {
 }
 ok(gruss.seiten.size === 4 && gruss.bilder > 200, `nur ${gruss.bilder} Bilder vom Gruß (${[...gruss.seiten].join(', ')})`);
 
+// --- 2. Der Ruf --------------------------------------------------------------------------------------------------------
+const ruf = { orte: 0, halte: 0, ohneBecken: { quer: new Set(), handy: new Set(), breit: new Set(), hochkant: new Set() }, ohneSpitze: Object.fromEntries(Object.keys(FORMATE).map((f) => [f, new Set()])), blick: 0, zoom: 0, fov: 0 };
+/** Was den gebauten Brunnen oben begrenzt: der höchste Punkt je Feld von 25 cm, ohne Laternen und Zaun daneben. */
+const spitzen = (object) => {
+  const { r } = object.userData.info;
+  const felder = new Map();
+  for (const n of object.children) {
+    if (!n.visible || !n.geometry) continue;
+    const P = n.geometry.attributes.position;
+    for (let i = 0; i < P.count; i++) {
+      const q = new Vector3().fromBufferAttribute(P, i).applyMatrix4(n.matrix);
+      if (Math.hypot(q.x, q.z) > r) continue;
+      const k = `${Math.round(q.x * 4)} ${Math.round(q.z * 4)}`;
+      if (!(felder.get(k)?.y >= q.y)) felder.set(k, q);
+    }
+  }
+  return [...felder.values()].filter((q, _, alle) => q.y > 0.6 * Math.max(...alle.map((z) => z.y)));
+};
+function pruefeRuf(p, zustand = null) {
+  const wo = platz(p, zustand);
+  const oben = spitzen(wo.object);
+  const turm = Math.max(...oben.map((q) => q.y)) > 6.5;
+  const { water } = wo.object.userData.info;
+  const { sq } = wo;
+  ruf.orte++;
+  const rand = (dz, lane, seite) => (seite < 0 ? Math.max(J.L0 - lane, squareXmin(sq, sq.stop + dz, PROFILES.stadt.xmin)) : Math.min(J.L0 + lane, PROFILES.stadt.xmax));
+  const halte = zustand ? [[0, J.L0]] : [[0, J.L0], [ZIEL_FENSTER.after, rand(ZIEL_FENSTER.after, ZIEL_FENSTER.lane, 1)], [-WAY.before, rand(-WAY.before, WAY.lane, -1)]];
+  for (const [i, [dz, x]] of halte.entries()) {
+    ruf.halte++;
+    tvStop();
+    tvRun.plan = null;
+    beginne(p, wo, folge(p, { c: (p.i + i) % 2 ? 'schwenk' : 'gegenschwenk' }), { dz, x });
+    const world = new Vector3(sq.x, 0, sq.stop - sq.s + dz);
+    const welt = (q) => new Vector3(q.x, Math.min(16, q.y), q.z).applyAxisAngle(kamera.up, sq.heading).add(world);
+    const hoch = oben.map(welt);
+    const becken = new Vector3(world.x, Math.min(0.4, water || 0.4), world.z);
+    for (const f of Object.keys(FORMATE)) {
+      format(f);
+      const im = `${p.name}${zustand ? ` (${zustand})` : ''}, ${dz} m neben dem Haltepunkt, ${f}`;
+      for (t = TV.call; t < TV.back[0]; t += 0.9) {
+        tvPlace(0);
+        const { pos, look } = tvRun.pose;
+        const quer = Math.atan(Math.tan(kamera.fov / 2 / GRAD) * kamera.aspect) * GRAD;
+        ok(carOff(pos, look) > quer, `${im}: Beim Ruf ragt der Wagen ins Bild`);
+        ruf.fov = Math.max(ruf.fov, f === 'hochkant' ? 0 : kamera.fov);
+        ok(kamera.fov <= (f === 'hochkant' ? 78 : 65), `${im}: Das Bild verzerrt, ${kamera.fov.toFixed(0)}° hoch`);
+        ok(Math.abs(pos[1] - 1.55) < 0.01, `${im}: Die Kamera steht nicht auf Augenhöhe`);
+        const spitze = Math.max(...hoch.map((q) => bild(q).y));
+        const mitte = bild(becken).y;
+        // (so weit liegen Becken und Spitze auseinander: Passt das ins Bild, muss beides zu sehen sein)
+        const winkel = Math.max(...hoch.map((q) => Math.atan2(q.y - kamera.position.y, v.copy(q).sub(kamera.position).setY(0).length()))) - Math.atan2(becken.y - kamera.position.y, v.copy(becken).sub(kamera.position).setY(0).length());
+        const eng = winkel * GRAD > (f === 'hochkant' ? 72 : f === 'quer' ? 59 : 49);
+        // (in 21:9 ist manches Bild dafür zu niedrig: Dann bleibt die Spitze, wo sie zu sehen war, vom Becken der hintere Teil)
+        ok(mitte > -1 || (f !== 'quer' && f !== 'hochkant' && eng && spitze <= 1), `${im}: Beim Ruf (${t.toFixed(1)} s) fehlt das Becken im Bild (${mitte.toFixed(2)})`);
+        if (mitte <= -1) ruf.ohneBecken[f].add(p.name);
+        // Der Blick auf das Becken schiebt keine Spitze hinaus, die sonst zu sehen wäre
+        if (spitze > 1 && f !== 'hochkant') {
+          const s = tvRun.shots[tvKamera(t)];
+          const { ganz } = s;
+          s.ganz = null;
+          tvPlace(0);
+          const sonst = Math.max(...hoch.map((q) => bild(q).y));
+          s.ganz = ganz;
+          tvPlace(0);
+          ok(sonst > 0.99, `${im}: Beim Ruf (${t.toFixed(1)} s) ist die Spitze weg, die ohne den Blick aufs Becken im Bild wäre (${sonst.toFixed(2)}, jetzt ${spitze.toFixed(2)})`);
+        }
+        if (!turm) continue;
+        if (spitze > 1) ruf.ohneSpitze[f].add(p.name);
+        ok(spitze <= 1 || eng, `${im}: Beim Ruf (${t.toFixed(1)} s) fehlt die Spitze (${spitze.toFixed(2)}), dabei wären Becken und Spitze nur ${(winkel * GRAD).toFixed(0)}° auseinander`);
+      }
+      // Ruhig dorthin, bis zur Blende: höchstens 11° in der Sekunde, der Bildwinkel höchstens 5°, kein Ruck
+      if (i || (f !== 'quer' && f !== 'hochkant')) continue;
+      let vorher = null;
+      for (let k = Math.ceil((TV.cams.brunnen + 0.01) * 30); k / 30 < TV.back[0] + TV.fade; k++) {
+        t = k / 30;
+        tvPlace(1 / 30);
+        const neu = { hoch: Math.asin(kamera.getWorldDirection(v).y) * GRAD, fov: kamera.fov };
+        if (vorher) {
+          const [dh, df] = [Math.abs(neu.hoch - vorher.hoch) * 30, Math.abs(neu.fov - vorher.fov) * 30];
+          ruf.blick = Math.max(ruf.blick, dh);
+          ruf.zoom = Math.max(ruf.zoom, df);
+          ok(dh < 11 && df < 5, `${im}: Der Blick springt bei ${t.toFixed(2)} s (${dh.toFixed(1)}° und ${df.toFixed(1)}° Bildwinkel in der Sekunde)`);
+          if (vorher.dh !== undefined) ok(Math.abs(dh - vorher.dh) < 0.6, `${im}: Ruck im Blick bei ${t.toFixed(2)} s`);
+          neu.dh = dh;
+        }
+        vorher = neu;
+      }
+    }
+  }
+  tvStop();
+  wo.object.userData.unref?.();
+}
+for (const p of places) pruefeRuf(p);
+// Ohne Wasser ist nur noch der Stein da: Auch dann gehört das Becken ins Bild
+for (const name of ['Genf', 'Hannover', 'Hamburg', 'Halle an der Saale', 'Potsdam']) for (const z of TROCKEN) pruefeRuf(places.find((p) => p.name === name), z);
+ok(ruf.ohneBecken.handy.size + ruf.ohneBecken.breit.size <= 8, `Becken fehlt beim Ruf an mehr Orten als nötig: ${[...ruf.ohneBecken.breit].join(', ')}`);
+ok(ruf.orte >= places.length && ruf.ohneSpitze.quer.size <= 5, `Spitze fehlt beim Ruf an mehr Orten als nötig: ${[...ruf.ohneSpitze.quer].join(', ')}`);
+
 console.log(`Gruß: ${gruss.bilder} Bilder an ${orte.length} Orten, vom Kopf mindestens ${(gruss.kopf * 100).toFixed(0)} % zu sehen`);
+console.log(`Ruf: ${ruf.halte} Halte, Bild höchstens ${ruf.fov.toFixed(0)}° hoch, Blick höchstens ${ruf.blick.toFixed(1)}°/s, Bildwinkel ${ruf.zoom.toFixed(1)}°/s; ohne Spitze ${Object.entries(ruf.ohneSpitze).map(([f, s]) => `${f}: ${[...s].join(', ') || 'keiner'}`).join(' · ')}; ohne Becken handy: ${[...ruf.ohneBecken.handy].join(', ') || 'keiner'} · breit: ${[...ruf.ohneBecken.breit].join(', ') || 'keiner'}`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);
 process.exit(fails ? 1 : 0);
