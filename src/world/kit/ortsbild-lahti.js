@@ -10,7 +10,7 @@ import { berg, fels, teilung, zufall } from './ortsbild-fels.js';
 import { spruce } from './parts.js';
 
 const { floor, hypot } = Math;
-const matte = [mix(LACK.tanne, LACK.tuerkis, 0.55), mix(LACK.tanne, LACK.tuerkis, 0.3)];
+const matte = [mix(mix(LACK.tanne, LACK.tuerkis, 0.3), P.gold, 0.12), mix(LACK.tanne, P.gold, 0.12)]; // so grün, dass die Halme darauf passen (rasen-test)
 const beton = mix(FASSADE.beton, FASSADE.kiesel, 0.55);
 const betondunkel = mix(FASSADE.beton, FASSADE.schiefer, 0.4);
 const spur = mix(FASSADE.frost, FASSADE.alu, 0.5);
