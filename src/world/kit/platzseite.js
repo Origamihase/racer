@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Bau, composeRaten } from './citycore.js';
 import { mitUfer, riverWater } from './river.js';
 import { hang, seitenweg, uferzeilen } from './uferrand.js';
-import { HAFEN, UFER } from './palette.js';
+import { HAFEN, PLATZUFER, UFER } from './palette.js';
 import { herrenhausen } from './herrenhausen.js';
 import { binnenhafen, bodensee, gracht, grachtenguertel, museumshafen } from './platzufer.js';
 
@@ -97,7 +97,7 @@ function boot(b, x, z, winkel, mass, farbe, art) {
       const [mitte, lang, oben] = [-0.75, haus ? 5.6 : 6.6, haus ? 2.25 : 1.75];
       F.box(mitte, 0.81, 0, lang, haus ? oben - 0.81 : 0.24, 1.86, haus ? HAFEN.holz : WEISS);
       if (!haus) F.box(mitte, 1.03, 0, lang - 0.1, oben - 1.02, 1.74, BLAU);
-      F.box(mitte, oben, 0, lang + 0.2, 0.1, 2, haus ? 0x4b4f55 : WEISS);
+      F.box(mitte, oben, 0, lang + 0.2, 0.1, 2, haus ? PLATZUFER.bootsdach : WEISS);
       const n = haus ? 5 : 11;
       for (const s of [-1, 1]) b.at(mitte, 0, 0, s < 0 ? Math.PI : 0, () => {
         for (let i = 0; i < n; i++) {
@@ -367,7 +367,7 @@ function* ufer(b, key, halb, winter) {
       yield* grachtenguertel(b);
       yield;
       boot(b, -7, 12.5, 0.05, [1.85, 1.25, 1.75], HAFEN.marine, 'rundfahrt');
-      boot(b, -15, 23.4, 0.01, [1.55, 1.2, 1.5], 0x3a4c44, 'hausboot');
+      boot(b, -15, 23.4, 0.01, [1.55, 1.2, 1.5], PLATZUFER.hausboot, 'hausboot');
       boot(b, 5.5, 23.8, -0.02, 0.85, HAFEN.seeblau, 'kahn');
       break;
     case 'Friedrichstadt':
@@ -380,7 +380,7 @@ function* ufer(b, key, halb, winter) {
     case 'Friedrichshafen':
       yield* bodensee(b);
       yield;
-      boot(b, -13, 33, 0.3, 2.35, 0xe3ebee, 'faehre');
+      boot(b, -13, 33, 0.3, 2.35, PLATZUFER.faehre, 'faehre');
       boot(b, 17, 22, -0.3, 1.2, BLAU, 'segel');
       boot(b, 0, 74, 0.4, 1.3, ROT, 'segel');
       break;

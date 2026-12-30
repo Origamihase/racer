@@ -239,6 +239,27 @@ export const UFER = {
   kai: 0x948b82, dachrot: 0x9a4935, blech: 0x51525a, fenster: 0x4a6179,
 };
 
+/** Gegenüber am Brunnenplatz (platzufer.js), Farben nach den Fotos in plan/ORTE.md, „Wasser am Platz“. */
+export const PLATZUFER = {
+  // die beiden Grachten
+  holz: 0x5d4c3c, bruchstein: 0x6f685f, weg: 0xa39a8c, gewoelbe: 0x4e4943, tuer: 0x35564a, kalkweiss: 0xf3ede0, pfanne: 0x51484a,
+  ziegelrot: 0xa4533c, pfanneRot: 0x8d3f31, ziegelhell: 0xb4654a, creme: 0xeee3c8, pfanneBraun: 0x7f3d31, kalkhell: 0xf5f0e6, ziegeltief: 0x9c4c38,
+  schiefer: 0x4b4648, weide: 0x93a544, weideTief: 0x8a9c40, weideHell: 0x9dae4d, schieferdach: 0x4a4648, tuerGrachten: 0x24433a, kaimauer: 0x86584a,
+  klinkerweg: 0x9a7568, ochsenblut: 0x6e3a30, teer: 0x3f3b3a, sandstein: 0xe9e2d3, backstein: 0x8d4a38, braun: 0x57423b, backsteinHell: 0xa65a43,
+  russ: 0x44403f, backsteinTief: 0x7b4334, ulme: 0x6f8f3e,
+  // Räder am Kai, Friedrichshafen
+  radBlau: 0x3c5f8a, radRot: 0xb23c33, radSchwarz: 0x2f2f33, radGruen: 0x4d7a57, radGelb: 0xc99a3a, mole: 0x7e776c, treppe: 0x6b6a66,
+  huegel: 0x5d7a78, huegelHell: 0x6b8886, alpen: 0x8299ad, alpenHell: 0xa9b9c6,
+  // Eckernförde
+  werft: 0xa23a30, werftdach: 0xb9b4aa, fuge: 0x8a2f28, hafenhaus: 0xb0563f, pfanneOrange: 0xc9683c, eisenpfahl: 0x3f4144, haeuschen: 0xe9eae6,
+  deckel: 0xc9cbc6, faehnchen: 0xf2622a,
+  // Büsum
+  pfanneHafen: 0xa8452f, schieferHafen: 0x59565a, putz: 0xf1f0ea, putzHell: 0xfbfaf4, schaufenster: 0x3c5a70, markiseBlau: 0x2f5f94, markiseRot: 0xc23b30,
+  rahmen: 0xd9d2c2, klinkerbraun: 0x9a6b45, dachaufbau: 0xb9c0c2, glasbau: 0x6d8796, glas: 0x4d7288, schuppen: 0x8c4a36,
+  // Boote
+  hausboot: 0x3a4c44, bootsdach: 0x4b4f55, faehre: 0xe3ebee,
+};
+
 /** Tiefbau. Lack, Kette und Löffel des Baggers, dann der offene Belag und die Schichten im Graben. */
 export const BAUFELD = {
   gelb: 0xffb21c, hell: 0xffcf46, lueftung: 0xcd7b0e, klappe: 0xbc720e, ruecklicht: 0xac2d1f, glas: 0x416880,
