@@ -626,8 +626,9 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
       const key = ['p:live', 'p:fest', 'p:floh'][Math.floor(los() * 3)];
       const breit = Math.min(2.5, len * 0.3, (H - 2.2) * atlasAspect(key));
       const hoch = breit / atlasAspect(key);
-      G.rect(tx, 1.52, 0.012, breit + 0.24, hoch + 0.24, PAL.darkMetal);
-      G.sign(tx, 1.64, 0.02, breit, key);
+      // (vor dem Band auf Höhe der Decke, nicht in seiner Ebene: Dort flimmerte der Rahmen, ortsbau-test)
+      G.rect(tx, 1.52, 0.03, breit + 0.24, hoch + 0.24, PAL.darkMetal);
+      G.sign(tx, 1.64, 0.042, breit, key);
       oben(true);
     } else if (wurf < 0.75) {
       // (höchstens drei Fenster je Wand: Die Fernform hat sie nicht, mit vieren spiegelte ein schmales Haus nah doppelt so viel)
