@@ -478,7 +478,7 @@ export const LANDMARK_DIMS = {
   "platz-Sirmione": {"w":41,"d":9,"h":25},
   "platz-Sisä-Savon seutukunta": {"w":28,"d":11,"h":18},
   "platz-Slubice": {"w":36,"d":16,"h":10.4},
-  "platz-Soest": {"w":32,"d":11,"h":33},
+  "platz-Soest": {"w":27,"d":17.4,"h":40.2},
   "platz-Solingen": {"w":40,"d":9,"h":23},
   "platz-Soltau": {"w":23,"d":11,"h":18},
   "platz-Sosberg": {"w":36,"d":9,"h":17},

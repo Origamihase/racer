@@ -370,6 +370,10 @@ export const BAUWERK_CHAT = {
     'Das Wikipedia-Denkmal! 2018 stand SkylineTV in der englischen, im Artikel zu einem Song 📚😎', // K-63iuFbHcc 16:53
     'Und das Denkmal fürs SkylineTV-Wiki? Das hat eine eigene Seite über Sprünge in Pappkartons 📦📚', // Wiki „Pappkarton-Sprünge“
   ],
+  Soest: [
+    'Adam 2017 in Gelbensande zum Navi: „Nächster Halt, Fachwerkhäuser.“ Hier ist eins 🏘️😂', // dlHhuuqDtjI 2:36:25 bis 2:36:33, Gelbensande 10.08.2017
+    'Ein Turm aus grünem Stein! In Magdeburg waren die Figuren 2018 „sehr dunkel sehr schwarz“ ⛪👀', // CcC1Kzms8r4 2:38:55 bis 2:39:00, am Magdeburger Dom; der grüne Sandstein: plan/ORTE.md
+  ],
   Speyer: [
     'Der Dom! Adam 2025: „das Einzige, also eines der vielen Sachen, die sie haben“ ⛪😅', // 5UPO34y5bkY 0:40
     'Warum Speyer? Adam 2025: „Nette Leute, schöner Dom und der einzige Weihnachtsmarkt noch“ ⛪', // 5UPO34y5bkY 7:17
