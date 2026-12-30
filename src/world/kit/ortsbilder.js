@@ -55,6 +55,7 @@ import { marktBensheim } from './ortsbild-bensheim.js';
 import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
+import { eisenmarktWetzlar } from './ortsbild-wetzlar.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
 import { residenzPassau } from './ortsbild-passau.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
@@ -493,7 +494,8 @@ export function ortsbilder() {
   platz('Weingarten', 'Barockbasilika auf dem Martinsberg', zwiebel(7, 29, stein), kuppel(13, 26, weiss, rot), zwiebel(7, 29, stein));
   platz('Werl', 'Wallfahrtsbasilika mit grünen Spitzen', spitz(7, 30, sand, kupfer), giebel(12, 13, sand, kupfer), spitz(7, 30, sand, kupfer));
   platz('Werne', 'Marktplatz mit Spitzgiebeln', stufen(10, 12, sand), boegen(3, 13, 5, stein, stufen(13, 9, sand)), fach(10, 9, weiss, rot));
-  platz('Wetzlar', 'Dom mit unvollendeter Doppelturmfront', turm('wehr', 8, 16, grau), kirche(14, 16, stein), turm('haube', 9, 31, ziegel, kupfer));
+  platz('Wetzlar', 'Die Alte Münz und das Fachwerk am Eisenmarkt', eisenmarktWetzlar);
+  dahinter('Wetzlar', 'Dom mit unvollendeter Doppelturmfront', turm('wehr', 8, 16, grau), kirche(14, 16, stein), turm('haube', 9, 31, ziegel, kupfer));
   platz('Wieda', 'Weiße Kirche am Südharz', tanne(16), kirche(15, 10, weiss, grau), tanne(12));
   platz('Wilhelmshaven', 'Kaiser-Wilhelm-Brücke am Jadebusen', steg('seil', 28, 15, petrol), klinker(rund(7, 13, ziegel, rot)));
   platz('Witzenhausen', 'Fachwerk zur Kirschblüte', kirsch(13), fach(13, 11, weiss, ton), kirsch(11));

@@ -317,6 +317,10 @@ export const BAUWERK_CHAT = {
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md
     'Acht Häuser, aber eine Rechnung: „Versucht mal zum Beispiel in Polen einzeln zu bezahlen“ 💸😂', // 7egdG4gxRYs 7:27
   ],
+  Wetzlar: [
+    'Adam 2017 in Reihen: „Achtung, Fachwerkhaus, Kirchenstraße, da bitte nicht weitergehen“ 🏘️😂', // DpMZB71JMDM 1:10:08, Reihen bei Sinsheim
+    'Alte Münz heißt das Haus. 2018 in Mainz presste Adam „diese lustige Münze für das Publikum“ 🪙', // RaxZ46YXOaU 1:56:49 bis 1:56:53, der Name: plan/ORTE.md
+  ],
   Wuppertal: [
     'Rathaus und Schwebebahn: am selben Tag eingeweiht! SkylineTV fuhr 2019 mit der Bahn 🚝👑', // Wiki 07.11.2019
     'Ein Rathaus! Rathaussturm 2025: „Das Rathaus ist besetzt. Haben wir Forderungen?“ 🏰🎉', // vi9jLkqra8A 10:00
