@@ -3,7 +3,7 @@
 // Licht, Nebel und die Umgebungsreflexion. Bei Regen zieht es zu (overcast 0 → 1): weiches Graublau, die Wolken
 // behalten ihre Form.
 import * as THREE from 'three';
-import { lerp, clamp, mulberry32, ohneWurf } from '../util.js';
+import { lerp, clamp, mulberry32, ohneWurf, smoothstep } from '../util.js';
 import { ball, box, rod, cone, prism, fuse, move } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
 import { VIEW_BEHIND } from './road.js';
@@ -17,6 +17,8 @@ import { setWind } from './wind.js';
 import { FarShadow, FAR_LAYER } from './farshadow.js';
 import { FARBPUFFER } from '../farbpuffer.js';
 import { SPIEGELUNG_NACHT } from '../game/tageszeit.js';
+import { GEGENDEN, breite } from './xxl/gegend.js';
+import { luft } from './jahreszeit.js';
 
 // Schattenkasten der Sonne (Licht-Einheiten bei 2048er Schattenkarte, „mittel“ mit 1024 nimmt 0,7 davon): u quer
 // zur Straße (±63 m), v längs (rund 220 m, davon 40 m hinter der Kamera, der Rest in Blickrichtung). Am Boden
@@ -716,6 +718,47 @@ function ridgePoint(G, v, x, z, y, r, g, b, hz, wald, fels, schnee, t) {
   return v + 1;
 }
 
+/**
+ * Wie bergig jede Richtung ist (0 flach … 1), aus den Daten der Gegend: Bis zum 30.12.2026 stand auch hinter Bay Lake und
+ * Amsterdam eine 160 m hohe Bergkette, die es nur im Spiel gab. Voll ab einem halben Grad über dem Horizont.
+ */
+function reliefVon(sk) {
+  const hoch = Float32Array.from(sk.near, (e, i) => clamp(Math.max(e, sk.mid[i], sk.far[i]) / (Math.PI / 360), 0, 1));
+  return geglaettet(hoch, Math.round(sk.near.length / 24));
+}
+
+/**
+ * Wo auf den Bergen der Gegend Schnee liegt: das ganze Jahr ab grenze Metern, heute auch darunter, wenn es dort friert (grad:
+ * Temperatur in der Höhe h). In den Alpen ab 2300 m, in warmen Breiten höher, je Grad im Jahresmittel um 167 m (0,6 °C je
+ * 100 m, jahreszeit.js luft). Bis zum 30.12.2026 galten die 2300 m überall: Im Juli standen verschneite Gipfel über Teneriffa.
+ */
+function bergklima(sk, tag) {
+  if (sk.x === undefined) return { grenze: 2300, grad: null };
+  const lat = breite(sk.y);
+  let jahr = 0;
+  for (let a = 0; a < 12; a++) jahr += luft({ a, b: a, anteil: 0, winter: 0, los: 4.5 }, lat, sk.x, 0) / 12;
+  return { grenze: 2300 + Math.max(0, jahr - ALPEN_JAHR) / 0.006, grad: tag ? (h) => luft({ ...tag, los: 4.5 }, lat, sk.x, h) : null };
+}
+/** Jahresmittel in den Alpen, auf Meereshöhe gerechnet (°C). */
+const ALPEN_JAHR = 13;
+
+/**
+ * Anteil der Windräder am Horizont, den es in der Gegend gibt (gegend.js WIND, voll ab 150 kW je km²). Zwischen hohen Bergen
+ * (über 1900 m im Umkreis von 45 km) stehen keine: Am Nationalpark Berchtesgaden drehten sie sich vor dem Watzmann.
+ */
+function windVon(sk, gegend) {
+  if (Math.max(...sk.topN, ...sk.topM) > 1900) return 0;
+  return gegend && GEGENDEN[gegend] ? clamp(GEGENDEN[gegend].wind / VOLL_WIND, 0, 1) : 1;
+}
+const VOLL_WIND = 0.1;
+/** Gruppen der Windräder am Horizont: in einer windarmen Gegend steht nur die erste. */
+const WINDPARKS = [[-0.25, -0.215, -0.185], [0.47, 0.5], [2.2, 2.24, 2.275], [-2.1, -2.06]];
+/** Nummer der Gruppe bei a, −1: dort steht kein Windrad. */
+const windpark = (a) => WINDPARKS.findIndex((p) => p.some((b) => Math.abs(a - b) < 0.012));
+
+/** Gegenden, in denen kein Dorf mit deutschem Kirchturm am Horizont steht. */
+const FERNE_LAENDER = new Set('florida suedstaaten texas neuengland praerie grosseseen rockies grossesbecken suedwesten kalifornien pazifik mexiko karibik jordanien kap japan'.split(' '));
+
 /** Richtungen der fernen Dörfer und Grün der Bäume davor (buildFarDetails). */
 const DOERFER = [0.2, Math.PI + 0.55, -1.25];
 const LAUB = [0x4c9138, 0x387a36, 0x62a03e];
@@ -1027,10 +1070,11 @@ export class Sky {
     this.gen = [far, mid, near];
     this.horizon = null; // { cur: { near, mid, far, wood, topN, topM, topF } } je 360 Richtungen
     this.nearHeight = (a) => this.layerH(2, a);
+    // (flach: so viel der erfundenen Höhe bleibt, wo ringsum nichts über den Horizont ragt. Nah bleibt der Waldrand)
     this.hillLayers = [
-      { R: 2350, n: 720, top: [0.12, 0.28, 0.55], blau: 0.8, haze: 0.26, key: 'far', kamm: 'topF', ex: 4, base: 76, max: 420 },
-      { R: 2080, n: 900, top: [0.11, 0.38, 0.32], blau: 0.4, haze: 0.12, key: 'mid', kamm: 'topM', ex: 3.5, base: 40, max: 380 },
-      { R: HANG_R, n: 720, top: [0.15, 0.46, 0.1], blau: 0, haze: 0.07, woods: true, key: 'near', kamm: 'topN', ex: 3.5, base: 6, max: 330 },
+      { R: 2350, n: 720, top: [0.12, 0.28, 0.55], blau: 0.8, haze: 0.26, key: 'far', flach: 0.3, kamm: 'topF', ex: 4, base: 76, max: 420 },
+      { R: 2080, n: 900, top: [0.11, 0.38, 0.32], blau: 0.4, haze: 0.12, key: 'mid', flach: 0.35, kamm: 'topM', ex: 3.5, base: 40, max: 380 },
+      { R: HANG_R, n: 720, top: [0.15, 0.46, 0.1], blau: 0, haze: KETTE_DUNST.luft, woods: true, key: 'near', flach: 0.8, kamm: 'topN', ex: 3.5, base: 6, max: 330 },
     ];
     const TAU = Math.PI * 2;
     // Aufbau je Kette (fest): Stützstellen rund um den Horizont, unter den Waldkronen der nahen Kette viermal so dicht
@@ -1165,7 +1209,8 @@ export class Sky {
     // erfundenen Kuppen
     const e = ringAt(H.cur[L.key], a);
     const real = e > 0 ? L.R * Math.tan(Math.min(1.2, e * L.ex)) : 0;
-    const h = L.base + real + (g - L.base) * 0.34;
+    // Die erfundene Höhe schrumpft, wo das Land flach ist (reliefAt)
+    const h = (L.base + (g - L.base) * 0.34) * lerp(L.flach, 1, ringAt(H.relief, a)) + real;
     // Hohe Berge werden zum Höchstmaß hin gestaucht, nicht abgeschnitten: gekappt stand vor den Alpen und im Kinzigtal
     // eine Mauer mit waagerechter Oberkante, jetzt bleibt jeder Gipfel ein Gipfel
     const k = 0.45 * L.max;
@@ -1173,6 +1218,12 @@ export class Sky {
     // im Hochgebirge Spitzen und Scharten statt runder Kuppen
     const fels = this.felsAt(L, a);
     return fels > 0 ? sanft * (1 + fels * (0.36 * this.zacke(L, a) - 0.14)) : sanft;
+  }
+
+  /** Schnee auf Bergen der Höhe h (m) in der Gegend: 0 … 1. */
+  schneeAuf(h) {
+    const { grenze, grad } = this.horizon;
+    return Math.max(clamp((h - grenze) / 900, 0, 1), grad ? smoothstep(1, -5, grad(h)) : 0);
   }
 
   /** Fels auf der Kette L bei a (0..1): ab 1700 m über dem Meer, ab 2300 m ganz. */
@@ -1242,7 +1293,7 @@ export class Sky {
         // Was dort wächst, nach den Daten der Gegend: Wald, im Hochgebirge Fels und Schnee
         const wald = H ? ringAt(H.cur.wood, a) : 0.5;
         const fels = this.felsAt(L, a);
-        const schnee = H ? clamp((ringAt(H.cur[L.kamm], a) - 2300) / 900, 0, 1) : 0;
+        const schnee = H ? this.schneeAuf(ringAt(H.cur[L.kamm], a)) : 0;
         let tree = 0;
         let shade = 1;
         if (L.woods) {
@@ -1318,7 +1369,7 @@ export class Sky {
     // Fels setzt nicht mit einer Kante ein: über gut 10° laufen Wald und Wiesen zum Massiv hin aus
     for (const k of ['topN', 'topM', 'topF']) cur[k] = geglaettet(sk[k], Math.round(sk[k].length / 60));
     const first = !this.horizon || snap || this.horizon.cur.near.length !== sk.near.length;
-    this.horizon = { cur, boden };
+    this.horizon = { cur, boden, relief: reliefVon(sk), ...bergklima(sk, boden && boden.tag), wind: windVon(sk, boden && boden.gegend), europa: !boden || !FERNE_LAENDER.has(boden.gegend) };
     this.refreshHills(!first);
   }
 
@@ -1351,15 +1402,22 @@ export class Sky {
 
   /**
    * Fuß der Ferndetails bei a: auf dem Kamm der nahen Kette; Dörfer vor hohen Hängen unten am Hang, sonst thronten sie
-   * auf den Bergen.
+   * auf den Bergen. Was es hier nicht gibt (detailMass 0), liegt flach unter dem Horizont.
    */
   detailFuss(a, dorf) {
+    if (this.detailMass(a, dorf) === 0) return -60;
     const h = this.nearHeight(a);
     return dorf && h > 70 ? 70 + (h - 70) * 0.2 : h;
   }
 
-  /** Größe von Windrädern und Aussichtsturm bei a (1 … 0): auf Fels baut niemand, zum Hochgebirge hin schrumpfen sie weg. */
-  detailMass(a) {
+  /**
+   * Größe von Dörfern, Windrädern und Aussichtsturm bei a (1 … 0): auf Fels baut niemand, zum Hochgebirge hin schrumpfen sie
+   * weg. Windräder nur so viele, wie es in der Gegend gibt, Dörfer mit Kirchturm nur, wo es solche gibt.
+   */
+  detailMass(a, dorf = false) {
+    const H = this.horizon;
+    if (dorf) return !H || H.europa ? 1 : 0;
+    if (H && windpark(a) >= Math.ceil(WINDPARKS.length * H.wind - 0.1)) return 0;
     return clamp(1 - 4 * this.felsAt(this.hillLayers[2], a), 0, 1);
   }
 
@@ -1508,7 +1566,7 @@ export class Sky {
     // Aussichtsturm auf einer Kuppe
     put([rod(7, 5, 46, { seg: 8, col: PAL.stone, ao: 0.25 }), rod(8.5, 8.5, 6, { at: [0, 44, 0], seg: 8, caps: true, col: PAL.wall[0], ao: 0 }), beschneit(cone(10.5, 12, { at: [0, 50, 0], seg: 8, col: PAL.roof[0], ao: 0 }))], -0.52, -2);
     // Windräder: Türme hier, Rotoren als Instanzen (drehen sich)
-    const mills = [-0.25, -0.215, -0.185, 0.47, 0.5, 2.2, 2.24, 2.275, -2.1, -2.06];
+    const mills = WINDPARKS.flat();
     const hub = 88;
     for (const a of mills) put([rod(3.2, 1.7, hub, { seg: 8, col: 0xf4f5f7, ao: 0.12 }), ball(4, { at: [0, hub, 2], s: [1, 1, 1.9], d: 1, col: 0xf4f5f7, ao: 0 })], a, -2, R - 14);
     for (const g of parts.flat()) {
