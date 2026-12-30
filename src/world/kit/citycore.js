@@ -671,11 +671,11 @@ function fensterlicht(mat) {
       vLeuchtfeld = ${imLeuchtfeld()} ? 1.0 : 0.0;`);
     shader.fragmentShader = 'varying float vLeuchtfeld;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
-      if (uLampe > 0.0 && vLeuchtfeld > 0.999) totalEmissiveRadiance += diffuseColor.rgb * (uLampe * ${LEUCHTKASTEN});
       if (uLampe > 0.0 && abs(vMapUv.y - ${WHITE_V + 6 / ATLAS}) < ${8 / ATLAS}) {
         vec3 ckLicht = abs(vMapUv.x - ${FENSTER_U}) < 0.0001 ? vec3(1.0, 0.49, 0.155) : abs(vMapUv.x - ${SCHEIN_U}) < 0.0001 ? vec3(0.345, 0.157, 0.015) : vec3(0.0);
         totalEmissiveRadiance += ckLicht * (uLampe * (0.50 + diffuseColor.b));
       }
+      if (uLampe > 0.0 && vLeuchtfeld > 0.999) totalEmissiveRadiance += diffuseColor.rgb * (uLampe * ${LEUCHTKASTEN});
     `);
   });
 }
