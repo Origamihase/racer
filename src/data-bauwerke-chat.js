@@ -84,6 +84,10 @@ export const BAUWERK_CHAT = {
     'Laut Sage hat der Teufel den Turm verdreht! In Lübeck sollte er 2018 Boxershorts anziehen 😈🩲', // 20GHZq0RCY8 24:47 bis 25:33
     'Altstadt! 2018 hieß es hier im Stream: „Wir sind jetzt auf dem Weg von der Altstadt weg“ 🧭😂', // mfL9SKugyqo 1:32:50
   ],
+  Dortmund: [
+    'Ein Platz in Dortmund sieht aus „wie der Heumarkt“, hieß es 2017 im Stream. Passt! 😄', // ul7OBS7nqoM 1:51:15
+    'Eine Kirche am Markt! 2017 in Dortmund lag die richtige Bude rechts neben einer Kirche 🍟', // ul7OBS7nqoM 0:59:26
+  ],
   Erfurt: [
     'Domstufen, Domplatz! Über die Bratwurst hier hieß es 2017: „Schmeckt wie 50 Pfennig“ 🌭😂', // nDh92KoOLdU 1:06:28
     'Stufen über Stufen! Adam 2025 in Jerewan: „Du musst immer so ein bisschen nachsetzen.“ 🥾😂', // scseaZ5VoeQ 28:55
