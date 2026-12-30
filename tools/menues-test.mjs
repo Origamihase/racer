@@ -262,7 +262,17 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   const block = (name) => m.slice(m.indexOf(`  render_${name}(`), m.indexOf('\n  }\n', m.indexOf(`  render_${name}(`)));
   ok(/'controls'\)/.test(block('title')), 'Titel: Knopf Steuerung fehlt');
   ok(/'controls'\)/.test(block('pause')), 'Pause: Knopf Steuerung fehlt');
-  ok(/controlRows\(\)/.test(block('controls')), 'Steuerung: Zeilen nicht aus controls.js');
+  // „Steuerung“ und „So steuerst du“ erklären das Tippen gleich, bei beiden Einstellungen von „Spurwechsel per Tipp“.
+  // (30.12.2026: Mit „Ein“ stand in der Steuerung weiter „Kurz tippen: ein Stück zur Seite, halten: Spur wechseln“)
+  for (const tipLane of [false, true]) {
+    const note = controlRows({ tipLane }).find((r) => r.id === 'left/right').note;
+    const tipp = hintRows('keyboard', { tipLane, laneAssist: 'sanft' }).flat(2).join(' ');
+    for (const t of tipLane ? ['tippen: eine Spur weiter', 'halten: frei lenken'] : ['tippen: ein Stück zur Seite', 'halten: Spur wechseln']) ok(note.includes(t) && tipp.includes(t), `Spurwechsel per Tipp ${tipLane ? 'ein' : 'aus'}: „${t}“ fehlt in der Steuerung („${note}“) oder in „So steuerst du“`);
+  }
+  // Das Navi-Ziel („Heinzelmännchenbrunnen, Köln“) lag am Handy in halber Breite auf der Zahl daneben (30.12.2026): Es
+  // bekommt eine ganze Zeile, und keine Kachel lässt ihren Text hinaus
+  ok(/k === 'Navi-Ziel' \? 'sum breit' : 'sum'/.test(block('pause')) && /\.sum\.breit \{ grid-column: 1 \/ -1; \}/.test(src('docs/style.css')) && /^\.sum \{[^}]*min-width: 0;[^}]*overflow-wrap: anywhere;/m.test(src('docs/style.css')), 'Pause: Das Navi-Ziel hat am Handy keine ganze Zeile, oder eine Kachel lässt ihren Text hinaus');
+  ok(/controlRows\(driveSettings\(/.test(block('controls')), 'Steuerung: Zeilen nicht aus controls.js, oder ohne die Fahr-Einstellungen');
 }
 
 // ---------- Belegung der Tastatur (AZERTY, Dvorak) ----------
@@ -723,6 +733,28 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   ok(press('pause', key('Escape')).includes('Aktion resume') && press('pause', key('KeyP')).includes('Aktion resume'), 'Pause: Esc oder P fährt nicht weiter');
   ok(press('settings', key('Escape')).includes('Zurück') && press('settings', key('Backspace')).includes('Zurück'), 'Einstellungen: Esc geht nicht zurück');
   ok(press('karte', key('Escape'), { sel: 3 }).includes('Ort -1'), 'Karte: Esc wählt den Ort nicht ab');
+  // Ein Knopf neben der Reihe der Pfeiltasten – das × der Ortskarte, das des Fehlerkastens – bekommt Enter und Leertaste vom
+  // Browser. (30.12.2026: Mit Tab angesteuert, klickte Enter dort „Karte schließen“, im Titel „Losfahren“)
+  {
+    const neben = (wo) => {
+      const b = { ...btn('×'), closest: (w) => (w.startsWith('button') ? b : w === '.errbox' && wo === 'fehler' ? {} : null) };
+      return b;
+    };
+    screen.contains = (n) => n?.wo === 'karte';
+    for (const cur of ['pause', 'karte']) {
+      for (const code of ['Enter', 'NumpadEnter', 'Space']) {
+        for (const wo of ['karte', 'fehler', 'fremd']) {
+          const b = neben(wo);
+          b.wo = wo;
+          const e = key(code);
+          const did = press(cur, e, { focus: b }).filter((x) => x.startsWith('Klick'));
+          if (wo !== 'fremd') ok(!did.length && !e.defaultPrevented, `Menü ${cur}: ${code} auf dem × (${wo === 'karte' ? 'Ortskarte' : 'Fehlerkasten'}) wirkt auf „${did.join(', ')}“`);
+          else if (code !== 'Space') ok(did.length === 1, `Menü ${cur}: ${code} ohne Knopf des Menüs im Fokus klickt den ersten nicht mehr`);
+        }
+      }
+    }
+    delete screen.contains;
+  }
   // Beide Enter-Tasten tun überall dasselbe. (Code-Audit 12, 29.12.2026: Das Enter des Ziffernblocks nahm die Zeile einer
   // Auswahlliste, klickte aber ohne gewählten Knopf nichts – der Titel sagt „Enter: Losfahren“ –, und in der Fahrt und den
   // Szenen fehlte es ganz: Die Tipps gingen damit nicht aus, die Kauftafel nahm keine Wahl)

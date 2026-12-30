@@ -721,7 +721,11 @@ export class Menus {
       else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     } else if (enter || e.code === 'Space') {
-      if (document.activeElement && btns.includes(document.activeElement)) {
+      // (auch die Knöpfe, die nicht in der Reihe der Pfeiltasten stehen: das × der Ortskarte und das des Fehlerkastens.
+      // 30.12.2026: Mit Tab angesteuert, schloss Enter dort die ganze Karte, und im Titel begann der Stream)
+      const knopf = document.activeElement?.closest?.('button:not([disabled]), a[href]');
+      const eigener = knopf && (s.contains(knopf) || knopf.closest('.errbox'));
+      if (document.activeElement && (eigener || btns.includes(document.activeElement))) {
         // einen Link (Feedback, Wiki) öffnet der Browser nur mit Enter selbst – mit der Leertaste wie einen Knopf
         if (e.code === 'Space' && document.activeElement.tagName === 'A') {
           e.preventDefault();
@@ -923,8 +927,9 @@ export class Menus {
     if (canFullscreen()) button(tools, fullscreenLabel(), 'vollbild', 'fs-btn');
     el('p', 'sub', card, 'Kappandramäßige Zusammenfassung für alle, die gerade erst reingekommen sind:');
     const grid = el('div', 'summary-grid', card);
+    // (das Navi-Ziel ist oft das längste Wort der Seite: Am Handy bekommt es eine ganze Zeile, style.css .sum.breit)
     const item = (k, v, cls = '') => {
-      const r = el('div', 'sum', grid);
+      const r = el('div', k === 'Navi-Ziel' ? 'sum breit' : 'sum', grid);
       el('span', 'k', r, k);
       el('span', cls ? 'v ' + cls : 'v', r, v);
     };
@@ -1381,7 +1386,7 @@ export class Menus {
     const tbl = el('div', 'controls-grid', card);
     const head = el('div', 'crow head', tbl);
     for (const h of ['Aktion', 'Tastatur', 'Gamepad', 'Touch']) el('span', '', head, h);
-    for (const r of controlRows()) {
+    for (const r of controlRows(driveSettings(this.h.dataFor('settings')))) {
       const row = el('div', 'crow', tbl);
       const act = el('span', 'c-act', row);
       el('span', 'c-name', act, r.text);
