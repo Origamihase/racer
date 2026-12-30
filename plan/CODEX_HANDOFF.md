@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Barcelona an der Font Màgica · Lauf 64
+
+[Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/barcelona)
+
+- Hinter dem Brunnen standen gewöhnliche Häuser. Jetzt führen vier Säulen, Kaskaden und Treppen zum Palau Nacional. Der Palast hat drei Kuppeln und zwei Türme. Die Treppen sind verkürzt.
+- Bei der Anfahrt verdeckt der Rückspiegel zeitweise Teile der Fassade. Beide Detailstufen bei Tag und Nacht angesehen. Sechs Gegenproben ohne Bauteil schlugen an, darunter die entfernten Kaskaden. Keine überlappenden Flächen in `buendig`.
+- Die Gesamtzahl der Bauwerke in INSIDER und die Chattexte ergänzt Claude beim Zusammenführen.
+
 ## Schulterblick im Regen · Lauf 64
 
 [Freigabe und offene Einzelfälle #541](https://github.com/Origamihase/racer/issues/541#issuecomment-8221062563) · [Vergleich der Regenfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8220755766)

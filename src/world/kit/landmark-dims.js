@@ -166,6 +166,7 @@ export const LANDMARK_DIMS = {
   "platz-Baden-Baden": {"w":38,"d":11,"h":16.9},
   "platz-Bamberg": {"w":30,"d":17,"h":27.2},
   "hinten-Bamberg": {"w":32,"d":11.4,"h":29},
+  "platz-Barcelona": {"w":48,"d":17,"h":23.9},
   "platz-Basel": {"w":43,"d":17,"h":43.1},
   "platz-Baunatal": {"w":31,"d":11,"h":23},
   "platz-Bay Lake": {"w":32,"d":9,"h":16},

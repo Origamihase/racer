@@ -53,6 +53,7 @@ import { marktFriedrichstadt } from './ortsbild-friedrichstadt.js';
 import { stadtschlossEisenach } from './ortsbild-eisenach.js';
 import { heiliggeist, hausAmMarkt } from './ortsbild-heidelberg.js';
 import { residenzWuerzburg } from './ortsbild-wuerzburg.js';
+import { palauNacional } from './ortsbild-barcelona.js';
 import { marktBensheim } from './ortsbild-bensheim.js';
 import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
@@ -141,6 +142,7 @@ export function ortsbilder() {
   platz('Baden-Baden', 'Kurhauskolonnaden', boegen(2, 10, 6, weiss), palais(18, 12, sand, grau), boegen(2, 10, 6, weiss));
   platz('Bamberg', 'St. Martin am Grünen Markt', martinBamberg);
   dahinter('Bamberg', 'Altes Rathaus auf der Regnitzbrücke', boegen(2, 15, 7, stein, palais(14, 11, lachs, ton)), zwiebel(7, 29, sand, schiefer), boegen(1, 10, 6, stein, fach(9, 10, gelb, rot)));
+  platz('Barcelona', 'Palau Nacional an der Font Màgica', palauNacional);
   platz('Basel', 'Elisabethenkirche über der Kunsthalle am Theaterplatz', elisabethenkircheBasel);
   platz('Baunatal', 'Werkshallen und Schornsteine', schlot(23, grau), schlot(23, grau), werk(21, 10, stahl));
   platz('Bay Lake', 'Einschienenbahn zwischen Palmen', palme(16), steg('bahn', 25, 13, weiss));
