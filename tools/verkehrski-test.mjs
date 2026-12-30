@@ -1711,6 +1711,32 @@ function teil4() {
     ok(frueh >= spaet + 100 && spaet > 0, `Früh einordnen: Der Wechsel beginnt ${f1(frueh, 0)} m vor der Baustelle, im letzten Augenblick wären es ${f1(spaet, 0)} m`);
   }
 
+  // Die alte KI kannte für Mini Adam noch kein tr.P. Auch dann muss der Vergleich im
+  // Verkehrslabor laufen. Nur der Warnblinker zählt, nicht der Richtungsblinker.
+  {
+    const P = new Fahrer({ kmh: 0 });
+    const labor = new Beobachter();
+    for (const [welt, an] of [[{}, false], [{ P: { blink: 2 } }, true], [{ P: { blink: 1 } }, false]]) {
+      labor.bild({ cars: [], oncoming: [], ...welt }, P, DT, DT, []);
+      ok(labor.adam.warnte === an, `Labor mit Spielersignal ${welt.P?.blink}: Warnung ${labor.adam.warnte}`);
+    }
+  }
+
+  // Schon beim Füllen der ersten Autobahn müssen dieselben Bedingungen wie beim Fahren
+  // gelten. Früher würfelte das Labor die ersten Fahrer immer auf Stufe 0 mit Trockenabstand.
+  class Startprobe extends LaborVerkehr {
+    populate(...args) {
+      this.start = { nass: this.nass, abstand: this.Tn, stufe: this.difficulty };
+      super.populate(...args);
+    }
+  }
+  for (const [regen, schwierig] of [[0, 1], [1, 0], [0.5, 0.5]]) {
+    const { verkehr: tr } = lauf({ keim: 17, regen, schwierig, minuten: DT / 60, Verkehr: Startprobe });
+    const lage = `Laborstart bei Regen ${regen}, Stufe ${schwierig}`;
+    ok(tr.start.stufe === schwierig, `${lage}: Fahrer mit Stufe ${tr.start.stufe} gewürfelt`);
+    ok(tr.start.nass === regen && tr.start.abstand === tr.Tn, `${lage}: Abstandsfaktor ${tr.start.abstand} statt ${tr.Tn}`);
+  }
+
   // Einsetzen im Regen (#541). Zwei Wagen von je 5 m mit 45 m freier Lücke. Bei 25 m/s
   // braucht der Hintere trocken 2 + 25 × 1,6 = 42 m, bei vollem Regen 52 m. Vor der Korrektur
   // begann er in beiden Fällen mit 25,1674 m/s und holte auch bei zu wenig Platz weiter auf.

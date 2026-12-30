@@ -56,7 +56,7 @@ function severi(b) {
         if (!lod) for (const u of [-0.87, 0.87]) F.rect(u, 14.46, 0.04, 0.21, 0.74, glas);
       });
       // Ein kurzer grüner Walm, dann der sehr schlanke dunkle Helm mit Kugel.
-      loft(F, [[chamfer(w + 0.39, w + 0.39), h], [chamfer(w * 0.61, w * 0.61), h + 1.21]], kupfer, { bottom: true });
+      b.dach(() => loft(F, [[chamfer(w + 0.39, w + 0.39), h], [chamfer(w * 0.61, w * 0.61), h + 1.21]], kupfer, { bottom: true }));
       const ring = ngon(8, w * 0.327, Math.PI / 8);
       spire(F, ring, h + 1.19, spitze, schiefer);
       if (!lod) for (const [u, v] of ring) F.rod([u, h + 1.22, v], [0, spitze, 0], 0.039, kupfer, { seg: 4 });
@@ -118,7 +118,7 @@ function stufen(b) {
   }
   // Das Portal über der Treppe, dahinter ein schmaler grüner Dachreiter.
   F.box(-0.88, 5.24, -12.56, 10.54, 7.42, 4.78, sand);
-  b.hip(-0.88, 12.66, -12.56, 10.54, 4.78, 3.3, kupfer, { oe: 0.13 });
+  b.dach(() => b.hip(-0.88, 12.66, -12.56, 10.54, 4.78, 3.3, kupfer, { oe: 0.13 }));
   b.at(-0.88, 0, -10.17, 0, () => {
     for (const [w, h, z, col] of [[4.13, 5.94, 0.05, grau], [3.53, 5.4, 0.09, sims], [3, 4.93, 0.13, HOLZ.schwarz]]) {
       F.extrude(arch(0, w, 5.26, h, lod ? 5 : 10, true), 0, z, col, flach);
@@ -126,7 +126,7 @@ function stufen(b) {
     for (const s of [-1, 1]) fenster(b, s * 3.27, 8.33, 1.22, 3.38);
   });
   F.box(-2, 10, -11.78, 2.57, 4.16, 2.73, stein);
-  spire(F, ngon(8, 1.52, Math.PI / 8, 0, 2, -2, -11.78), 14.16, 20.14, kupfer, { ax: -2, az: -11.78 });
+  b.dach(() => spire(F, ngon(8, 1.52, Math.PI / 8, 0, 2, -2, -11.78), 14.16, 20.14, kupfer, { ax: -2, az: -11.78 }));
   F.ball(-2, 20.14, -11.78, 0.14, DECKE.kupfer, { ws: 7, hs: 4 });
 }
 
