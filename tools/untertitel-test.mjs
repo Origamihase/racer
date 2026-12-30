@@ -145,6 +145,14 @@ const UNTERTITEL = DAUER + 1.5;
     Q.in(lang, () => u.onend?.());
   } });
   ok(lang > estimateSpeech(text, VOICES.sprachstudio.rate) + 4 && nah(S.ende, lang), `Zahl im Namen: Der Satz endet nach ${S.ende} s, die Stimme braucht ${lang.toFixed(1)} s`);
+  // dieselbe Stimme meldet auch ihren Beginn und liest noch langsamer: Die Frist ab dem Beginn rechnet genauso
+  const kurz = 'Erzieherin1965 grüßt Erzieher1977.';
+  const B = satz({ text: kurz, wer: 'sprachstudio', stimme: (u, Q) => {
+    lang = 2.4 * estimateSpeech(u.text, VOICES.sprachstudio.rate);
+    Q.in(0.2, () => u.onstart?.());
+    Q.in(0.2 + lang, () => u.onend?.());
+  } });
+  ok(lang > 2 * estimateSpeech(kurz, VOICES.sprachstudio.rate) + 4 && nah(B.ende, 0.2 + lang), `Zahl im Namen, Beginn gemeldet: Der Satz endet nach ${B.ende} s, die Stimme braucht ${lang.toFixed(1)} s`);
 }
 {
   // eine Folge BrunnenTV beginnt und schneidet ihn ab: Der Untertitel geht mit dem Satz, auch wenn seine Zeit längst um war
