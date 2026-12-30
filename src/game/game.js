@@ -466,6 +466,7 @@ export class Game {
     this.scrapeT = -9;
     this.naviSaidT = -99;
     this.gebotT = -99;
+    this.geschenkt = 0; // so viele Abos verschenkte der Letzte (FACTS mehrabos)
     // die nächste Ausfahrt (exitCall): die Gabelung, die OMI zuletzt genannt hat, wann und mit welchem Plan (exitFix)
     this.exitSaid = null;
     this.exitSaidT = -99;
@@ -571,6 +572,7 @@ export class Game {
     this.funklochDanach = null; // was kommt, wenn das Bild wieder da ist (sonst funklochVorbei)
     this.said = { t: -99, voice: null, end: -99 }; // die letzte Sprachdurchsage (FACTS.durchsage), end: wann sie endet
     this.policeCar = null;
+    this.polizeiN = 0; // so oft kam die Polizei Gifhorn schon (FACTS polizeiwieder)
     this.sirenLevel = 0; // Die Startszene spielt schon Ton, bevor das erste update der Fahrt läuft.
     // wer die Polizei Gifhorn rammt, wird verhaftet (arrest); Prüfstände, die endlos durchfahren (tools/dauerfahrt.mjs,
     // wie dort maxHits), schalten es ab

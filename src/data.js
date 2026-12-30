@@ -732,7 +732,7 @@ export const CHAT = {
   // zu sub dazu: ein neues Abo (subNeu) – oder eins, das jemand verlängert (resub)
   subNeu: ['Herzlich willkommen 👋'],
   resub: ['Danke fürs Verlängern! ❤', 'Stammgast! 👏'],
-  subGift: ['GESCHENKE! 🎁', 'Ich hab eins bekommen, DANKE ❤', 'Abo-Regen 🎁🎁🎁',
+  subGift: ['[mehrabos] GESCHENKE! 🎁', 'Ich hab eins bekommen, DANKE ❤', '[mehrabos] Abo-Regen 🎁🎁🎁',
     'Bescherung im Chat, wie beim Weihnachtsmarkt-Marathon 🎄', 'Hab leider keins abbekommen 😅',
     'Der Abspann wird heute lang 🎬', 'Wer die meisten verschenkt, steht im Abspann ganz oben 👀'],
   vip: ['Neuer VIP 👑', 'Die VIP-Lounge wird voll', 'Willkommen im Live-Bereich!',

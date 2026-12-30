@@ -294,6 +294,15 @@ export const FACTS = {
   // (umgestellt: Das erste Gebot einer Runde überbietet niemanden. Code-Audit 11 R67-A9, 23.12.2026: „Überboten! 🤑“ und
   // „Ziel getauscht?“ schrieb der Chat auch, wenn das Navi vorher gar kein Ziel hatte)
   umgestellt: (g) => g.navi.umgestellt,
+  // (mehrabos, abos5: Eben hat jemand mehrere Abos verschenkt, oder genau fünf. Oft ist es nur eins. Code-Audit 11
+  // R81-A19, 30.12.2026, beim Mitlesen: „einfach_erwin verschenkt ein Abo an den Chat!“, und der Chat rief „Ach du grüne
+  // Neune. Sub-Bombe!“. In 20 Streams kamen auf 68 einzelne Abos 40 solche Zeilen, vom „Abo-Regen“ bis zu „fünf Subs“)
+  mehrabos: (g) => g.geschenkt > 1,
+  abos5: (g) => g.geschenkt === 5,
+  // (polizeiwieder, polizei3: Die Polizei Gifhorn kommt in diesem Stream nicht zum ersten Mal, oder genau zum dritten.
+  // R81-A20, 30.12.2026: „Das ist schon die dritte Polizei“ schrieb der Chat auch zum ersten Streifenwagen)
+  polizeiwieder: (g) => g.polizeiN > 1,
+  polizei3: (g) => g.polizeiN === 3,
   // … und für die Running Gags (gags.js): gleich ein Ort liegt kurz voraus auf dem Weg (der Geo-Tracker nennt ihn) ·
   // glotz die Zuschauerzahl steht (kein Funkloch; das Glotzometer nennt sie) · faehrt der Wagen ist in Fahrt (die
   // Paketsuche; am Brunnen und an der Säule rollt er nur noch aus)
@@ -1406,6 +1415,7 @@ export class EreignissePart {
     // FAHREN“ (Audit 9, Befund RD4, 16.12.2026: Die Laufschrift nannte beim Rechtsfahrgebot die falsche Seite)
     this.policeCar = this.traffic.police(this.player.s, seiten(text), this.player.speed, options);
     if (!this.policeCar) return false; // (gleich hinter dem Beginn einer Autobahn hat sie keinen Platz)
+    this.polizeiN++;
     this.burst(CHAT.police, 3, 2.5);
     this.later(1, () => this.cockpit.nomi.setMood('worried', 2.5));
     return true;
