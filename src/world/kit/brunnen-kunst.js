@@ -1,7 +1,7 @@
 import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, figureAt, spout } from './brunnen-formen.js';
 import { becken, kreis, bogen, duese, figur, sockel } from './brunnen-bauteile.js';
-import { trog, ueberlauf, VOLL } from './brunnen-quellen.js';
+import { trog, ueberlauf } from './brunnen-quellen.js';
 
 function pfau(b) {
   const { F } = b;
