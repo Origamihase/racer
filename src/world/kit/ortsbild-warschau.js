@@ -382,7 +382,7 @@ function loewe(b, r, y) {
   const { weiss, gold, pfirsich } = FARBE;
   const koerper = [[0.1, 0.62], [0.42, 0.98], [0.86, 0.94], [1.12, 0.78], [1.2, 0.4], [1.06, 0.4], [1, 0.62], [0.74, 0.6], [0.5, 0.44], [0.1, 0.3]];
   const schnoerkel = [[0.02, -0.18], [0.36, -0.12], [0.5, 0.06], [0.86, -0.02], [1.28, 0.06], [1.34, 0.26], [1, 0.36], [0.5, 0.4], [0.02, 0.34]];
-  const schweif = [[1.12, 0.74], [1.36, 0.52], [1.52, 0.62], [1.5, 0.94], [1.62, 0.98], [1.6, 1.06], [1.42, 1.02], [1.43, 0.68], [1.34, 0.64], [1.17, 0.84]];
+  const schweif = [[1.12, 0.74], [1.34, 0.52], [1.47, 0.62], [1.44, 0.94], [1.5, 0.98], [1.49, 1.06], [1.36, 1.02], [1.37, 0.68], [1.34, 0.64], [1.17, 0.84]];
   const seite = s => {
     F.extrude(outward(koerper.map(([px, py]) => [s * px, y + py])), 0, 0.16, weiss, { caps: 'f', bottom: true });
     F.extrude(outward(schnoerkel.map(([px, py]) => [s * px, y + py])), 0, 0.12, weiss, { caps: 'f', bottom: true });
@@ -452,11 +452,11 @@ function loewenhaus(b) {
     b.at(r, 0, -TIEF / 2, Math.PI / 2, () => {
       wand(TIEF);
       const m = a => a - TIEF / 2;
-      for (const a of [1.7, 4.7, 6.3, 8.2, 9.7]) { paar(m(a), 3.9, 1.4); paar(m(a), 6.84, 1.4); }
+      for (const a of [2.15, 4.7, 6.3, 8.2, 9.7]) { paar(m(a), 3.9, 1.4); paar(m(a), 6.84, 1.4); }
       // die gemalte Sonnenuhr
-      mal(b, m(3.2), 6.8, feld(1.1, 1.5), 1, fuge);
-      mal(b, m(3.2), 7.55, rund(0.36, 0.54, lod ? 6 : 12), 2, orange);
-      if (!lod) F.rod([m(3.2), 7.9, 0.04], [m(3.05), 7.45, 0.3], 0.018, FARBE.gold, { seg: 4, caps: true });
+      mal(b, m(3.45), 6.8, feld(1.1, 1.5), 1, fuge);
+      mal(b, m(3.45), 7.55, rund(0.36, 0.54, lod ? 6 : 12), 2, orange);
+      if (!lod) F.rod([m(3.45), 7.9, 0.04], [m(3.3), 7.45, 0.3], 0.018, FARBE.gold, { seg: 4, caps: true });
       // unten ein Schaufenster, zwei kleine Fenster und zwei Türen
       for (const [a, w, y, h] of [[1.7, 0.8, 0.8, 1.2], [3.1, 0.42, 1.2, 0.8], [4.2, 0.46, 1.2, 0.8], [9.2, 1.4, 0.7, 1.4]]) {
         F.box(m(a), y - 0.12, 0.02, w + 0.28, h + 0.24, 0.06, stein, { skip: 'k', bottom: true });
