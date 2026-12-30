@@ -58,6 +58,7 @@ import { platzArles } from './ortsbild-arles.js';
 import { platzPalermo } from './ortsbild-palermo.js';
 import { domPaderborn } from './ortsbild-paderborn.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { marktMergentheim, muensterMergentheim } from './ortsbild-mergentheim.js';
 import { domWorms, marktWorms } from './ortsbild-worms.js';
 import { residenzPassau } from './ortsbild-passau.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
@@ -482,7 +483,8 @@ export function ortsbilder() {
   platz('Vancouver', 'Weiße Segel am Canada Place', canadaPlace);
   platz('Vatikanstadt', 'Kolonnaden am Petersplatz vor dem Apostolischen Palast', kolonnadenVatikan);
   platz('Veitsbronn', 'St. Veit im Zenngrund', kirche(12, 10, sand, rot), spitz(6, 22, sand, rot), baum('obst', 11));
-  platz('Verwaltungsgemeinschaft Bad Mergentheim', 'Deutschordensschloss', tor(10, 21, sand), palais(17, 13, weiss, ton), zwiebel(6, 23, weiss, schiefer));
+  platz('Verwaltungsgemeinschaft Bad Mergentheim', 'Das Alte Rathaus mit seinem Staffelgiebel und die Fachwerkhäuser am Marktplatz', marktMergentheim);
+  dahinter('Verwaltungsgemeinschaft Bad Mergentheim', 'Das Münster St. Johannes mit seinem gelben Turm', muensterMergentheim);
   platz('Vilnius', 'Tor der Morgenröte', lauben(9, 11, sand), boegen(1, 12, 7, stein, palais(12, 9, hellblau, schiefer)), land(10, 12, weiss));
   platz('Vohenstrauß', 'Schloss Friedrichsburg', rund(6, 22, sand, rot), giebel(14, 15, sand), rund(6, 22, sand, rot));
   platz('Volente (Texas)', 'Holzhäuser am Lake Travis', giebel(11, 7, PAL.wood, grau), segel(16, gelb), tanne(13));
