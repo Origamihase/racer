@@ -832,9 +832,9 @@ export function lauf({ keim = 1, minuten = 20, fahrer = {}, schwierig = null, re
     tr.difficulty = schwierig ?? 0;
     tr.nass = regen;
     if (FAHRER) tr.Tn = 1 + FAHRER.nass.abstand * regen;
+    if (ende) tr.end = autobahnEnde(P.s + ende);
     tr.populate(P.s, P.speed);
     let bauNext = baustelle ? P.s + baustelle.ab / 2 : Infinity;
-    if (ende) tr.end = autobahnEnde(P.s + ende);
     const opt = { spuren: P.spuren, protokoll, s0 };
     const welt = { s: P.s, x: P.x, speed: P.speed, v: P.speed, len: P.len, w: P.w };
     const env = { difficulty: 0, leftOpen, rain: regen };

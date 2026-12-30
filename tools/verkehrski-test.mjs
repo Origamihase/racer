@@ -1737,6 +1737,17 @@ function teil4() {
     ok(tr.start.nass === regen && tr.start.abstand === tr.Tn, `${lage}: Abstandsfaktor ${tr.start.abstand} statt ${tr.Tn}`);
   }
 
+  // Noch vor dem ersten Fahrbild muss das Ende für beide Fahrtrichtungen gelten.
+  // Auf der eigenen Seite bleiben die letzten 650 m vor der Ausfahrt zum Einordnen frei.
+  for (const ende of [500, 1000, 1500]) {
+    const { verkehr: tr } = lauf({ keim: 1, ende, minuten: 0 });
+    const lage = `Laborstart mit Ausfahrt nach ${ende} m`;
+    ok(tr.cars.every(c => c.s <= ende - 650), `${lage}: Wagen im Einordnungsbereich`);
+    ok(tr.oncoming.every(c => c.s <= tr.end.s1 - 30), `${lage}: Gegenverkehr jenseits der Einsetzgrenze`);
+    // Bei 1500 m ist der erste Wurf auf beiden Seiten sicher im erlaubten Bereich.
+    if (ende === 1500) ok(tr.cars.length > 0 && tr.oncoming.length > 0, `${lage}: eine Fahrtrichtung blieb leer`);
+  }
+
   // Einsetzen im Regen (#541). Zwei Wagen von je 5 m mit 45 m freier Lücke. Bei 25 m/s
   // braucht der Hintere trocken 2 + 25 × 1,6 = 42 m, bei vollem Regen 52 m. Vor der Korrektur
   // begann er in beiden Fällen mit 25,1674 m/s und holte auch bei zu wenig Platz weiter auf.

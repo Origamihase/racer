@@ -9,6 +9,7 @@ import { rundum } from './ortsbild-kirchen.js';
 
 const stein = mix(STEIN.gelbsand, FASSADE.creme, 0.2);
 const licht = mix(STEIN.hellsand, FASSADE.weiss, 0.3);
+const zier = mix(stein, licht, 0.25); // dünne runde Teile ohne Quader: sie wären dort viel zu breit
 const relief = mix(STEIN.gelbsand, STEIN.bruch, 0.41);
 const sockel = mix(STEIN.sandstein, STEIN.bruch, 0.5);
 const schatten = mix(HOLZ.dunkel, STEIN.bruch, 0.21);
@@ -29,7 +30,7 @@ function saeulen(b) {
     F.lathe(x, 0.86, z, [[0.56, 0], [0.54, 0.21], [0.41, 0.28], [0.36, 5.65], [0.5, 5.86]], licht, { seg: lod ? 6 : 12 });
     F.box(x, 6.72, z, 1.12, 0.22, 0.92, licht);
     if (!lod) for (const s of [-1, 1]) {
-      F.rod([x + s * 0.47, 6.68, z - 0.48], [x + s * 0.47, 6.68, z + 0.48], 0.17, stein, { caps: true, seg: 10 });
+      F.rod([x + s * 0.47, 6.68, z - 0.48], [x + s * 0.47, 6.68, z + 0.48], 0.17, zier, { caps: true, seg: 10 });
       F.rod([x + s * 0.47, 6.68, z + 0.45], [x + s * 0.47, 6.68, z + 0.49], 0.09, relief, { caps: true });
     }
   }
@@ -171,7 +172,7 @@ function kuppel(b, gross) {
     }
   });
   const k = gross ? 1 : 0.59;
-  F.lathe(0, y + h, 0, [[0.59, 0], [0.45, 0.28], [0.45, 1.22], [0.61, 1.27], [0.37, 1.8], [0.07, 2.06], [0.04, 2.62]].map(([x, v]) => [x * k, v * k]), [licht, schatten, licht, stein, dach, P.gold], { seg: lod ? 6 : 12 });
+  F.lathe(0, y + h, 0, [[0.59, 0], [0.45, 0.28], [0.45, 1.22], [0.61, 1.27], [0.37, 1.8], [0.07, 2.06], [0.04, 2.62]].map(([x, v]) => [x * k, v * k]), [licht, schatten, licht, zier, dach, P.gold], { seg: lod ? 6 : 12 });
   if (!lod) rundum(b, 8, 0.46 * k, () => F.cyl(0, y + h + 0.12 * k, 0, 0.072 * k, 0.063 * k, 1.15 * k, licht, { seg: 6 }));
 }
 
@@ -187,10 +188,10 @@ function turm(b) {
       leiste(b, s * 0.84, 14.48, 0.22, 1.83, 0.19, licht);
       if (!lod) F.rect(s * 0.61, 12.62, 0.35, 0.24, 0.47, schatten);
     }
-    F.lathe(1.38, 14.47, 0.14, [[0.28, 0], [0.26, 0.77], [0.13, 1.08], [0.02, 1.9]], stein, { seg: lod ? 4 : 8 });
+    F.lathe(1.38, 14.47, 0.14, [[0.28, 0], [0.26, 0.77], [0.13, 1.08], [0.02, 1.9]], zier, { seg: lod ? 4 : 8 });
   });
   F.box(0, 16.36, 0, 2.81, 0.24, 2.81, licht);
-  F.lathe(0, 16.6, 0, [[1.24, 0], [0.97, 0.5], [0.77, 1.3], [0.64, 1.42], [0.56, 2.36], [0.7, 2.52], [0.33, 2.86], [0.05, 3.66]], [dach, stein, licht, schatten, stein, licht, dach], { seg: lod ? 6 : 12, facet: true });
+  F.lathe(0, 16.6, 0, [[1.24, 0], [0.97, 0.5], [0.77, 1.3], [0.64, 1.42], [0.56, 2.36], [0.7, 2.52], [0.33, 2.86], [0.05, 3.66]], [dach, zier, licht, schatten, zier, licht, dach], { seg: lod ? 6 : 12, facet: true });
 }
 
 export const palauNacional = quader(bauwerk(48, 17, 23.9, b => {
