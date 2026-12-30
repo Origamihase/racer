@@ -33,6 +33,7 @@ import { fein, ring as reif, schlaufe } from './feinbau.js';
 import { platzkatze } from './platzkatze.js';
 import { PAVES } from './steckbrief.js';
 import { RAND } from './platzrand.js';
+import { schwebeFuss } from './schwebebahn.js';
 import { frei } from './stil.js';
 import { weihnachtsschmuck } from './weihnachtsschmuck.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
@@ -990,6 +991,7 @@ prop('phoneBoxRed', 'small', (b) => phoneBooth(b, true), { tints: [0xd23a2c] });
 
 // --- Grün ---------------------------------------------------------------------------------------------------------
 for (const [name, bau] of Object.entries({ schirmstaender, platzkatze, hundeplatz, messedrache, ...ortsstuecke, ...ortsstuecke2, ...ortsstuecke3, ...ortsstuecke4, ...ortsstueckeNorden, ...ortsstueckeUebersee, ...ortsstueckeSueden, ...ortsstueckeNordwest, ...ortsstueckeSuedwest, ...ortsstueckeKleinorte, ...ortsstueckeKleinorte2, ...ortsstueckeKleinorte3, ...ortsstueckeKleinorte4, ...ortsstueckeKleinorte5, ...ortsstueckeKleinorte6, ...ortsstueckeWechsel1, ...ortsstueckeWechsel2, ...ortsstueckeWechsel3 })) prop(name, 'small', fein(bau));
+prop('schwebeFuss', 'green', schwebeFuss);
 prop('flowerTub', 'green', (b) => {
   tub(b, 0, 0, 0, 0.5);
   return { w: 1.1, d: 1.1, h: 1.0, fleck: [1.45, 1.45] };

@@ -29,6 +29,7 @@ import { hausfarben, kleidVon } from './ortsfarben.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
 import { PLATZ, parkreihe } from './parkreihe.js';
 import { planPlatzrand } from './platzrand.js';
+import { QUERSTRASSE, SCHWEBEBAHN, STRECKE, planSchwebebahn } from './schwebebahn-plan.js';
 import { terrassenBaeume } from './terrassen.js';
 import { amStueck, inHuelle } from '../../util.js';
 
@@ -39,6 +40,7 @@ export { sizeOf, regionOf, profileOf, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND
 const OFFEN = new Set([
   'Hamburg', 'Rostock', 'Konstanz', 'Kreuzlingen', 'Genf', 'Bergen', 'Stavanger',
   'Göteborg', 'Oslo', 'Helsinki', 'Hirtshals', 'Hellesylt', 'Binz', 'Hannover',
+  'Friedrichstadt', 'Friedrichshafen', 'Eckernförde', 'Büsum', 'Amsterdam',
 ]);
 
 export const STREET = {
@@ -1714,7 +1716,14 @@ export function* planOrt(place, opts = {}) {
   let deepFar = lineD + 90;
   let back = lineD; // tiefste Hinterkante aller bisher gesetzten Stücke
   let inRow = 0;
+  // Die Schwebebahn (schwebebahn-plan.js) steht gleich hinter den Plätzen über der Straße; wo genau, entscheidet Abschnitt 8b
+  let bahn = null;
   for (const m of marks) {
+    if (m.slot === 'strasse') {
+      const ab = Math.max(sq.u1, isl?.u1 ?? 0) + 6;
+      bahn = { name: m.name, ab, u0: ab - SCHWEBEBAHN.kragt, u1: ab + SCHWEBEBAHN.abstand + STRECKE + SCHWEBEBAHN.kragt };
+      continue;
+    }
     if (m.slot !== 'skyline') {
       // 'square' steht am Hauptplatz, 'river' und 'open' am Fluss (Abschnitt 0)
       if (m.slot === 'square' || plan.landmarks.some((l) => l.name === m.name)) continue;
@@ -2168,7 +2177,7 @@ export function* planOrt(place, opts = {}) {
   // Der Weihnachtsmarkt (Abschnitt 9e) und seine Lichterketten: Am Bordstein bleibt frei, was auch die Laternen freilassen,
   // Einfahrt des Ladeparks und Ufer, dazu die Querstraßen; und auch ihm gelten die Regeln der Abschnitte 6 bis 9 (Brunnen,
   // Fluss, Stele, Masten) und der Platz von Walte
-  const marktStrasse = () => ({ u0: Math.min(sq.u0, isl?.u0 ?? sq.u0), u1: Math.max(sq.u1, isl?.u1 ?? sq.u1), len, leer: [...keep, ...gaps.map((g) => ({ side: g.side, u0: g.u, u1: g.u + g.breit }))] });
+  const marktStrasse = () => ({ u0: Math.min(sq.u0, isl?.u0 ?? sq.u0), u1: Math.max(sq.u1, isl?.u1 ?? sq.u1), len, leer: [...keep, ...(bahn ? [bahn] : []), ...gaps.map((g) => ({ side: g.side, u0: g.u, u1: g.u + g.breit }))] });
   const nachRegeln = (it, info) => !fountains.some((f) => sightBlockers({ items: [it] }, f).length) &&
     !(river && inRiver(it, RIVER_CLEAR)) && !(opts.charge?.stele && steleBlockers({ items: [it] }, opts.charge.stele, info).length) &&
     !(opts.poles || []).some((cm) => poleBlockers({ items: [it] }, cm, info).length) &&
@@ -2313,6 +2322,32 @@ export function* planOrt(place, opts = {}) {
     if (drop.size) plan.items = plan.items.filter((_, i) => !drop.has(i));
   }
   yield;
+  // --- 8b. Die Schwebebahn: Ihre Beine stehen am Rand des Gehwegs zwischen Laternen und Wagen, sie selbst hängt über der
+  // Straße und belegt keinen Grundriss (plan.ueber). Im Weg stehen nur Kronen und Kleinkram, parkende Wagen rücken
+  if (bahn) {
+    const x = (STREET.curbL + STREET.curbR) / 2;
+    const dinge = plan.items.filter((it) => -it.z > bahn.u0 - 14 && -it.z < bahn.u1 + 14 && it.fp.h > top + 0.01 && it.x > STREET.curbL - STREET.strip - 2 && it.x < STREET.curbR + STREET.strip + 2 && !HOUSE_KINDS.has(infoRest(it.name).kind)).map((it) => {
+      const { kind } = infoRest(it.name);
+      return { it, box: aabb(kind === 'tree' ? it.fp : (it.fp.thin ?? it.fp)), stamm: it.fp.thin && aabb(it.fp.thin), art: kind === 'tree' ? 'baum' : it.name.startsWith('car') ? 'wagen' : THIN.has(kind) ? 'fest' : 'klein' };
+    });
+    for (const cm of opts.poles || []) dinge.push({ it: cm, box: [cm.x - 0.6, cm.x + 0.6, -cm.u - 0.7, -cm.u + 0.7], art: 'fest' });
+    // Die Sichtlinien aus 6. und 7. sind schon frei: Ein Wagen rückt nicht wieder hinein (im Probeplan steht nur er)
+    const passt = (it, z) => {
+      const neu = { ...it, z };
+      const probe = { items: [{ ...neu, fp: footprint(neu, infoRest(it.name)) }] };
+      return fountains.every((f) => !sightBlockers(probe, f).length) && !(st && steleBlockers(probe, st, infoRest).length);
+    };
+    const { u, boegen, weg, rueckt } = planSchwebebahn({ ab: bahn.ab, x, dinge, sperren: (plan.tiefe?.quer ?? []).map((q) => ({ u0: q.u - QUERSTRASSE, u1: q.u + QUERSTRASSE })), passt });
+    plan.items = plan.items.filter((it) => !weg.has(it));
+    for (const [it, z] of rueckt) {
+      it.z = z;
+      it.fp = footprint(it, infoRest(it.name));
+    }
+    for (const v of boegen) for (const s of [-1, 1]) add('schwebeFuss', x + s * SCHWEBEBAHN.bein, top, -v, 0);
+    plan.ueber = [{ name: bahn.name, x, y: 0, z: -u, ry: 0 }];
+    plan.landmarks.push({ name: bahn.name, slot: 'strasse', placed: true, u });
+    yield;
+  }
   // --- 9. Im Fluss steht nichts (Regel, nicht Zufall): was mit seinem Grundriss ins Wasser oder auf die Uferkante
   // ragte, entfällt – bis auf das, was zum Fluss gehört (river: Laternen der Brücke) und die Wahrzeichen (die setzt der
   // Plan mit Abstand, tools/fluesse-test.mjs prüft es)

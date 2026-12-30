@@ -22,6 +22,10 @@ export const BAUWERK_CHAT = {
     'Zwölf Apostel über der Tür? In Kapstadt hieß es 2018: „Eigentlich gibt es 17 davon“ ⛰️😂', // UpscqyLN138 1:15:12, gemeint sind die Gipfel am Tafelberg
     'Fünf Fahnen am Rathaus! In Jordanien stand 2020 nur eine: „Das Ding ist 126 Meter groß“ 🚩', // OMe3tAuuczs 12:36
   ],
+  Aschaffenburg: [
+    'Vier Türme! Am Dom in Bamberg hieß es 2017: „Da ist immer ein Turm im Gerüst.“ Hier nicht 🏰', // CwcATwClfWg 52:30
+    'So ein Schloss! Magdeburg 2018: „Ich möchte aber auch nicht wissen, wie teuer das hier ist.“ 💶', // CcC1Kzms8r4 2:00:18, dort ging es um die Grüne Zitadelle
+  ],
   Bacharach: [
     'Eine Weinpresse! Adam 2022: „Also wie viel säuft man als Winzer eigentlich so?“ 🍷😂', // KFcfbK3_UnU 17:05
     'Gelber Kasten! MülleimerTV: „In diesem zum Beispiel werden frische Briefe eingeworfen“ 📮😂', // 2asxBlYvOmI 0:51
@@ -84,6 +88,14 @@ export const BAUWERK_CHAT = {
   Celle: [
     'Vier am Stück! 2017 suchte Adam Fachwerk: „Ich glaube, ich weiß nicht, wie der Ort heißt“ 🧭😂', // dlHhuuqDtjI 2:39:05, auf dem Weg zu Fachwerkhäusern
     'Ein Schiff auf dem Giebel, unten 2021 ein Goldschmied. Der Beruf hätte Adam auch gefallen ⛵💍', // ptA5QyqOMfQ 1:30:30, der Laden: plan/ORTE.md
+  ],
+  Coburg: [
+    'Webcam-Jagd hier am Markt 2017: „Blöd nur, dass hier überall Häuser sind.“ 📷😂', // 9W-j7EIyuj4 1:11:21
+    'Genau hier 2017: „und haben hier natürlich dann auch unser Rathaus“. Es steht noch 🏛️😄', // 9W-j7EIyuj4 1:07:35
+  ],
+  'Corte Belluno': [
+    'Am Stand mit italienischem Glühwein in Nürnberg fiel 2025 das Wort „Dolomiti“. Da sind sie! 🏔️😍', // Ku4PjFMt8CM 12:25
+    '„Questo anno Cortina“, hörte Adam 2025 in Nürnberg. Und zum Glühwein: „Sehr lecker“ 🍷😂', // Ku4PjFMt8CM 12:28 bis 12:36, die Winterspiele 2026
   ],
   Danzig: [
     'Danzig, vom Riesenrad aus 2017: „Das sind doch schöne Häuser.“ Und eins bunter als das andere 😍', // dEbgyKT-xbo 2:40:57, M3eXZ3FXdUs 13:21
@@ -148,6 +160,10 @@ export const BAUWERK_CHAT = {
     'Eine Antenne auf dem Dom störte mal die Amateurfunker. Freifunk hat es 2018 live gebeichtet 📡', // aNI0JC6-m9M 1:26:05
     'Am Dom lief Adam 2018 im Regen vorbei. Hier begrüßt die Uni ihre Erstsemester ⛪🎓', // aNI0JC6-m9M 59:41 bis 1:00:30
   ],
+  'Halle an der Saale': [
+    'Fünf Türme! Konstanz 2017: „Wie viele Türme haben wir in Ravensburg?“ „Oh mein Gott.“ 🗼😂', // Kj4ybwL1-0Y 2:57:02 bis 2:57:06, Konstanz 18.05.2017; die fünf Türme: plan/ORTE.md
+    'Ein Roter Turm! Den aus Chemnitz bekam Adam 2025 als Spülmittelflasche geschenkt 🧴😂', // nLK-0cZH8kM 4:20 bis 4:52, Chemnitz 14.08.2025; der Name des Turms in Halle: plan/ORTE.md
+  ],
   Hamburg: [
     'Das Rathaus! 2017 im Stream direkt davor: „1344 erbaut, oder so“. Es ist von 1897 🏛️😂', // AMnB8bdbpdM 1:17:49
     'Regen in Hamburg 2017: überdacht bis zum Rathaus, und „keiner darf den Boden berühren“ ☔😂', // AMnB8bdbpdM 1:15:17 bis 1:15:23
@@ -204,6 +220,18 @@ export const BAUWERK_CHAT = {
     'BrunnenTV in Cochem: „Was gibt\'s Schöneres?“ Vielleicht noch so ein Giebel voller Glocken 🔔😍', // keq5lcStScw 0:00
     '„So schön am Brunnen“, Cochem 2020. Und dahinter fünf Häuser, da staunt der Nasenbär 🏘️👀', // keq5lcStScw 0:05
   ],
+  Genf: [
+    'Vorn Säulen, hinten Gotik! Adam 2018: „Und hier ist die Fassade zu Ende. Wahnsinn“ 😂🏛️', // R3Z_xuWR_9w 3:22:37, Bielefeld; die Front von 1756 vor der gotischen Kirche: plan/ORTE.md
+    'Glocken im Turm! Adam 2018 in Potsdam: „Ganz oben ist wahrscheinlich das Glockenwerk“ 🔔👀', // f1jqNVUH5Co 55:44; die Glocken: plan/ORTE.md
+  ],
+  Bruchsal: [
+    'Hier ist ein Musikautomaten-Museum! Stavanger 2023: „da war man früher zivilisiert“ 🎶', // XRwjv__9TuI 2:14:45, vor einem alten Musikautomaten
+    'Reihen 2017, im Dorfmarkt: „in der Großstadt wäre es eine Galerie oder ein Palais“. Hier! 😄', // DpMZB71JMDM 6:22, gemeint ist der Dorfmarkt in Reihen bei Sinsheim
+  ],
+  Gelnhausen: [
+    'So viele Türme! Adam 2017: „Ravensburg ist die Stadt der Türme“. Und was ist das hier? ⛪😄', // EDj1s8gKIN8 44:04, auch Kj4ybwL1-0Y 2:56:38
+    'Die Engel da oben haben Aussicht! Hamburg 2018: „da kann man auch bis aufs Dach hochlaufen“ 😇', // QuPqjF-hmGY 5:54, gemeint ist die Petrikirche
+  ],
   Gera: [
     '2022 in Gera: „Der Führerschein ist leider hiermit weg.“ Vom Turm da sieht man jeden Fehler 👀🏰', // twc-FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj 0:00, Führerscheinprüfung in Gera
     'Führerschein weg? „Was sagt denn die Bundesrepublik dazu?“ Da ist das Rathaus, frag mal 🏛️😅', // twc-FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj 0:13
@@ -216,6 +244,10 @@ export const BAUWERK_CHAT = {
     'Vier Fachwerkhäuser am Stück! 2019 hatte der VIP-Stream hier zum ersten Mal einen Guide 🏘️', // Wiki, 05.07.2019 Fritzlar - Street Food Festival
     'Der Ritter vorm Fachwerk wartet: VIP-Brunnen von BrunnenTV wurde 2019 hier der Kump ⚔️⛲', // Wls1JLCBUvU 0:27, Der Kump-Brunnen in Fritzlar
   ],
+  Osnabrück: [
+    'Ein Rathaus von 1512! Bielefeld 2018: „ich finde das neue Rathaus nicht besonders hübsch“ 🏛️😂', // R3Z_xuWR_9w 9:11; das Baujahr: plan/ORTE.md
+    'Die Stadtwaage! Saarbrücken 2018: „Eine Waage. Das passt auch zu meinem Sternzeichen“ ⚖️😄', // uhSYD9Nwb7w 1:39:03 bis 1:39:06, die Waage fürs Wettessen
+  ],
   Ravensburg: [
     'Stadttor! In Mdina, Adam: „Habt ihr jemals schon mal gesehen, dass Trompeten verboten ist?“ 🎺', // Kw387jcei5E 8:54
     'Bunte Läden! Im Jagdschloss gingen sie zu: „Oha, dann beile ich mich noch umso mehr“ 😂', // dlHhuuqDtjI 1:01:57
@@ -224,6 +256,10 @@ export const BAUWERK_CHAT = {
   Regensburg: [
     'Auf den Zinnen ist Platz für viele Tauben. 2019 traf Adam hier eine echte Taubenschützerin 🕊️❤️', // Y5QNyLM1Gxg 0:23, Regensburg 04.04.2019
     'Regensburg 2019: Der Kellner sah den Stream und brachte, was der Chat wollte. Dort auch? 🍹', // Y5QNyLM1Gxg 3:29
+  ],
+  Kleve: [
+    'Ein Schwan auf der Spitze! Hamburg 2017: „dann kannst du dich an die Schwäne verfüttern“ 🦢😂', // AMnB8bdbpdM 0:23:48
+    'Zum Team gehören laut Adam 2017 alle „bis hin zur Schwanenfamilie“. Da oben sitzt der Chef 🦢👑', // th6np8QXaNY 1:21, Heide-Park Soltau 20.07.2017
   ],
   Koblenz: [
     'Sechs Bögen, kaum Interviews: „Meine Quote bei Interviews ist hier nicht so gut heute“ 🎤😅', // SrPchdojOIc 8:24, Koblenz 31.05.2018
@@ -237,6 +273,10 @@ export const BAUWERK_CHAT = {
     'Kloster! Magdeburg 2018, als der Audioguide loslegt: „Okay, okay, okay, ich hab\'s kapiert“ 😂', // CcC1Kzms8r4 2:07:49
     'Saarbrücken 2018: „Was hängt da über der Tür?“ – „Da hängt ein Wappen.“ Hier auch! 🛡️🚪', // uhSYD9Nwb7w 43:48 bis 43:57
   ],
+  'Königstein im Taunus': [
+    'Adam 2017: „Ich will euch nämlich noch die Fachwerkhäuser zeigen.“ Bitte sehr, in Rot 🏘️❤️', // dlHhuuqDtjI 2:11:38
+    'Hamburg 2017: „Ich dachte, die fahren schon durch den Torbogen.“ Hier geht das auch 🚕🏰', // AMnB8bdbpdM 2:21:47
+  ],
   Königsbrunn: [
     'Ein Riesenglobus! Adam beim Karneval 2023: „Du hast einen sehr schönen Globus auf dem Kopf“ 🌍', // pCal9GzbbYg 16:46
     '„Diese riesen Weltkugel da oben, ist das nicht geil?“ Adam 2024, passt hier genauso 🌍', // hTPANuVQmSE 0:24
@@ -244,6 +284,22 @@ export const BAUWERK_CHAT = {
   Lampertheim: [
     'Der Kölner Dom! Ach nee. Den gab\'s im Stream auch schon in Düsseldorf, Hamburg und Marburg ⛪😂', // mfL9SKugyqo 1:18:11, Ki-YHZHriUw 1:25, FrbtZZxtuB4 9:46
     'Ein Dom ohne Riesenrad? In Hamburg stand eins, und Adam durfte es 2025 sogar steuern 🎡⛪', // pgo5rmDcsbI 10:40
+  ],
+  Landshut: [
+    'Der Turm! Landshut 2017: „man kann sogar hochgehen“ „Echt?“ „Ja. Aber es ist anstrengend.“ 😂', // XPobwL75B_Q 2:35:18 bis 2:35:29
+    'Die Uhr! Adam 2017: „ganz drüber haben sie noch mal so eine Uhr darauf gesetzt, ja komisch“ 🕙', // XPobwL75B_Q 2:35:14, vor St. Martin
+  ],
+  Freising: [
+    'Zwei Türme! FIBO 2026: „Stehst du noch am Kölner Dom oder so.“ Nein, am Dom in Freising 😂', // V0KkmYixWr0 12:09, zu jemandem, der beim Seilspringen aus der Halle läuft
+    'Der Dom! Köln 2017: „Falsche Bude, da habt ihr recht.“ „Falscher Dom.“ Hier der richtige ⛪', // JntdW7LG-h4 4:02:07, das Taxi hielt am Kölner Dom statt am Sender
+  ],
+  Stade: [
+    'Schwedenspeicher! 2018 Thema der Stadtführung im Stream, mit Durchsagen dazwischen 📢😂', // RGbLlH2SLKc 2:21 bis 2:43, am Alten Hafen
+    'Der Kran! Augsburg 2017: „Schöner Kran aber, ne? Hoch.“ „Schön! Schöner Kran!“ 🏗️😂', // hVvaesQ4uh0 0:43:21 bis 0:43:28, der Chat wollte, dass jemand hinaufklettert
+  ],
+  'Bad Windsheim': [
+    'Das Rathaus! Schriesheim 2023: „Das sieht echt aus wie ein Rathaus.“ Das hier erst recht 🏛️😂', // Vayg1c8GCdo 17:05 bis 17:08
+    'Die große Uhr! Bamberg 2017, auch am Rathaus: „Schöne Uhr.“ Passt zum Schönen Brunnen 🕙', // CwcATwClfWg 0:48:32
   ],
   Langen: [
     'Riesige Kirche! Adam 2017 in Danzig: „In Anzahl der Steckdosen, Knöpfe, Bitrate oder was?“ ⛪😂', // dEbgyKT-xbo 3:45:37
@@ -264,6 +320,10 @@ export const BAUWERK_CHAT = {
   Ludwigsburg: [
     'Zwei Kirchen am Marktplatz! „Wenn man unentschlossen ist, kann man hier quasi wechseln“ ⛪😄', // 9LlhMHVoA3c 9:03
     'Adam 2018 zur Begrüßung: „18 Uhr, die Dorfglocken läuten hier in Ludwigsburg“ 🔔', // 9LlhMHVoA3c 0:00
+  ],
+  Mdina: [
+    'Die Mauer! Mdina 2018: „Man darf ja auch nicht runterfallen laut dem Schild“ 🏰😂', // XuR-yL3Ily0 3:06:07
+    'Leute am Tor! Mdina 2018: „So, das sind die ganzen Komparsen-Darsteller“ 🎬😂', // XuR-yL3Ily0 2:38:26
   ],
   Mailand: [
     'Castello Sforzesco! Im Stream ging es 2019 um die Ecktürme, „die etwa 20 Meter hoch sind“ 🏰', // 7Eh9VfC5Y2c 9:42 bis 9:47
@@ -301,6 +361,10 @@ export const BAUWERK_CHAT = {
   Münster: [
     'Am Rathaus 2018: „Was ich halt sehr auffällig finde, sind die mehreren Stromkästen“ 🔌😂', // v7vaRUgBeNw 20:22 bis 20:40
     '„Stellt euch vor, es ist 6 Uhr morgens“, hieß es 2018 am Rathaus. Dann Crêpes ohne Strom 🥞🔌', // v7vaRUgBeNw 20:22 bis 20:35
+  ],
+  Narbonne: [
+    'Augsburg 2017: „Hört ihr die Glocken? Also die Spendenphase dürfte jetzt vorbei sein.“ 🔔😂', // hVvaesQ4uh0 2:56:43; die Glocken: plan/ORTE.md
+    'Flagge nicht erkannt? Dann „liegt das natürlich ausschließlich daran, dass es zu weit weg ist“', // JPueL2uHDsg 9:26, Paris 2024
   ],
   Neuwied: [
     'Stein auf Stein bis zur Uhr! Adam 2023 in Neuwied: „auch ein bisschen hoch gestapelt“ 🧱😂', // uy5tdNgHiFw 9:04
@@ -390,6 +454,14 @@ export const BAUWERK_CHAT = {
     'Das Wikipedia-Denkmal! 2018 stand SkylineTV in der englischen, im Artikel zu einem Song 📚😎', // K-63iuFbHcc 16:53
     'Und das Denkmal fürs SkylineTV-Wiki? Das hat eine eigene Seite über Sprünge in Pappkartons 📦📚', // Wiki „Pappkarton-Sprünge“
   ],
+  Schweinfurt: [
+    'So viele goldene Figuren! Adams vier Rohstoffe: „Holz, Nahrung, Gold und Pampelmuse“ 😂', // Prc_B7Q2AHw 25:43
+    'Turmuhr! Adam 2018: „Ich kann gucken, aber ich warte, bis es mir durchgesagt wird“ 🕰️😂', // lO2fVi53ztY 1:34:52
+  ],
+  Soest: [
+    'Adam 2017 in Gelbensande zum Navi: „Nächster Halt, Fachwerkhäuser.“ Hier ist eins 🏘️😂', // dlHhuuqDtjI 2:36:25 bis 2:36:33, Gelbensande 10.08.2017
+    'Ein Turm aus grünem Stein! In Magdeburg waren die Figuren 2018 „sehr dunkel sehr schwarz“ ⛪👀', // CcC1Kzms8r4 2:38:55 bis 2:39:00, am Magdeburger Dom; der grüne Sandstein: plan/ORTE.md
+  ],
   Speyer: [
     'Der Dom! Adam 2025: „das Einzige, also eines der vielen Sachen, die sie haben“ ⛪😅', // 5UPO34y5bkY 0:40
     'Januar 2025: „Nette Leute, schöner Dom und der einzige Weihnachtsmarkt, der noch offen hat“ ⛪', // 5UPO34y5bkY 7:19, auf die Frage, warum Speyer
@@ -418,6 +490,14 @@ export const BAUWERK_CHAT = {
     'Trier 2018, die Legende vom Platz: Händler stritten um jeden Meter, bis man Grenzen zog 📏', // K-63iuFbHcc 15:08
     'Adam am Brunnen in Trier 2018: „Was machen wir überhaupt hier?“ BrunnenTV, was sonst ⛲😂', // K-63iuFbHcc 16:36
   ],
+  Trondheim: [
+    '57 Figuren am Dom! Im Spielzeugladen in Nürnberg hieß es 2018: „Drei Figuren kosten 7 Euro“ 🗿💶', // 15dMc9rcCLo 1:46:49; die 57 Figuren: plan/ORTE.md
+    'Nürnberg 2018, am Schönen Brunnen: „40 Figuren zieren“ die Pyramide. Der Dom hier hat 57 ⛲🗿', // 15dMc9rcCLo 45:04 bis 45:16; die 57 Figuren: plan/ORTE.md
+  ],
+  Turku: [
+    'Adam 2023 hier: „Jetzt sind wir bei der Burg Turku.“ Und jetzt sind wir es auch 🥹🏰', // XRwjv__9TuI 38:37
+    'In der Burg fehlt 2023 ein Geländer. Adam: „das ist ja voll die Stolperfalle“ 😅🏰', // XRwjv__9TuI 39:17
+  ],
   Valencia: [
     'Adam als Stadtführer in Valencia: „Das ist der Palazzo del Mar... irgendwas.“ 🏛️😂', // j_mqexUfTEM 0:05:38
     'Adam war an einem Donnerstag in Valencia. Da tagt hier am Tor mittags das Wassergericht 💧⚖️', // j_mqexUfTEM vom 14.06.2018, https://de.wikipedia.org/wiki/Wassergericht_von_Valencia
@@ -445,6 +525,10 @@ export const BAUWERK_CHAT = {
   Warschau: [
     'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md
     'Acht Häuser, aber eine Rechnung: „Versucht mal zum Beispiel in Polen einzeln zu bezahlen“ 💸😂', // 7egdG4gxRYs 7:27
+  ],
+  Weingarten: [
+    '2017 aus Ravensburg: „ach ja, das ist die Basilika, obwohl ich sein Display gar nicht sehe“ 😂', // EDj1s8gKIN8 1:31:16, gemeint ist das Bild des Kameramanns
+    'So ein Riesenbau! Adam 2017 in Danzig: „Ganz große Kirche, schöne Kirche“ ⛪', // dEbgyKT-xbo 3:45:54
   ],
   Wetzlar: [
     'Adam 2017 in Reihen: „Achtung, Fachwerkhaus, Kirchenstraße, da bitte nicht weitergehen“ 🏘️😂', // DpMZB71JMDM 1:10:08, Reihen bei Sinsheim

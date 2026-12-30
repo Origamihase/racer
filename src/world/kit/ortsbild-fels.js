@@ -100,7 +100,7 @@ const linie = (punkte, u) => {
  * Berg als Gelände über einer Grundfläche w × tief. kamm: Höhe je Stelle u von −1 bis 1, hang: Anteil davon je Stelle v von 0 (vorn)
  * bis 1 (hinten), rippe(u, v): Vielfaches von v, damit Grate und Rinnen nach unten laufen. farbe(steil, y, i, j). Ergebnis: Höhe an (x, z).
  */
-function berg(b, { w, tief, vorn, h, kamm, hang, us, vs, rauh, rippe = () => 1, farbe }) {
+export function berg(b, { w, tief, vorn, h, kamm, hang, us, vs, rauh, rippe = () => 1, farbe }) {
   const hoehe = (u, v, i = 0, j = 0) => {
     const rand = abs(u) > 0.999 || v < 0.001 || v > 0.999;
     if (rand) return 0;
@@ -128,7 +128,7 @@ function berg(b, { w, tief, vorn, h, kamm, hang, us, vs, rauh, rippe = () => 1, 
   b.organisch(() => { for (const [p, q, r, f] of wiese) b.F.tri(p, q, r, f); }, RINDE);
   return (x, z) => hoehe(x / (w / 2), (vorn - z) / tief);
 }
-const teilung = (n, a = 0, e = 1) => Array.from({ length: n + 1 }, (_, i) => a + (e - a) * i / n);
+export const teilung = (n, a = 0, e = 1) => Array.from({ length: n + 1 }, (_, i) => a + (e - a) * i / n);
 
 // ==== Externsteine ========================================================================================================================
 const sand = [mix(STEIN.grauwacke, STEIN.granit, 0.5), mix(STEIN.granit, FASSADE.travertin, 0.45), mix(STEIN.schiefer, STEIN.grauwacke, 0.4), mix(STEIN.granit, STEIN.kalk, 0.25)];

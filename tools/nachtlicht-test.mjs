@@ -545,7 +545,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   // strahler), die Wand und nicht nur ein Zipfel davon, alles andere hat helle Fenster oder Lampen, nah und fern dieselben:
   // Beim Heranfahren geht nichts an. Dunkel bleibt nur, was hier steht.
   const DUNKEL = {
-    alpenGipfel: 'ein Berg', langeAnna: 'ein Fels', skylineLetters: 'Buchstaben am Hang', containerStack: 'Container am Kai', zooEingang: 'abends geschlossen',
+    alpenGipfel: 'ein Berg', skylineLetters: 'Buchstaben am Hang', containerStack: 'Container am Kai', zooEingang: 'abends geschlossen',
     ferropolis: 'Licht nur bei Konzerten', eisernerSteg: 'kein Beleg für eine Beleuchtung',
   };
   const { META } = await import('../src/world/kit/wahrzeichen-liste.js');

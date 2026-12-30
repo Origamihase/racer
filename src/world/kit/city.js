@@ -520,6 +520,8 @@ export function createCityKit(F, { bend = null } = {}) {
         if (!chunks.has(ci)) chunks.set(ci, []);
         chunks.get(ci).push(it);
       }
+      // was über der Straße hängt und keinen Grundriss belegt: Wuppertals Schwebebahn (schwebebahn-plan.js)
+      marks.push(...(plan.ueber ?? []));
       // SkylineTV-LIVE-Stadt (modellstadt-plan.js): die Hochbahn, die Berge mit dem Schattenbahnhof und die großen Tafeln
       // gehören mit in die Ortsstücke, sie kosten keinen Aufruf mehr
       for (const it of plan.modell?.bauten ?? []) {

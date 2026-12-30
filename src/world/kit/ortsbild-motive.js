@@ -148,30 +148,6 @@ export function halle(w, h, farbe) {
   });
 }
 
-export function gradierwerk(w, h) {
-  return teil(w, 9, h, b => {
-    const { F, lod } = b;
-    F.box(0, 0, -4, w, h - 1.5, 5, P.walnut);
-    b.dach(() => F.frust(0, h - 1.5, -4, w + 0.6, 8, w - 2, 1, 1.5, P.darkMetal));
-    const n = Math.round(w / 3);
-    for (let i = 0; i <= n; i++) {
-      const x = w * (i / n - 0.5);
-      F.rod([x, 0, -0.2], [x, h - 1.5, -1.4], 0.25, P.wood);
-      if (!lod && i < n) F.rod([x, 0, -0.5], [x + w / n, h - 1.5, -1.5], 0.14, P.wood);
-    }
-    for (const t of [0.3, 0.66]) F.box(0, h * t, -0.88, w, 0.32, 1.1, P.wood);
-  });
-}
-
-export function schanze(h, farbe) {
-  return teil(12, 8, h, ({ F }) => {
-    F.box(-4, 0, -4, 1.4, h - 1, 3.2, P.steel);
-    F.box(-4, h - 2.4, -4, 3.9, 2.4, 4.5, farbe);
-    F.extrude([[-5, h - 2], [-3, h - 2], [3, 5], [6, 5.5], [6, 4], [2, 3]], -6, -2, P.chalk);
-    F.box(2.4, 0, -4, 1.15, 4, 3, P.steel);
-  });
-}
-
 // Einzelstücke mit eigener Silhouette
 export const zeppelin = teil(32, 13, 23, b => {
   const { F, G, lod } = b;
@@ -197,18 +173,6 @@ export const rakete = teil(15, 13, 37, ({ F }) => {
     F.extrude([[0, 2], [s * 7.5, 0.5], [s * 2.4, 9]], -6.4, -5.6, P.red);
   }
   F.cyl(0, 15, -6, 3.36, 3.31, 2, P.ink);
-});
-
-export const tetraeder = teil(25, 21, 24, ({ F, lod }) => {
-  const punkte = [[-12, 0, -1], [12, 0, -1], [0, 0, -20], [0, 23.6, -8]];
-  for (const [i, p] of punkte.entries()) for (const q of punkte.slice(i + 1)) F.rod(p, q, 0.52, P.darkMetal, { caps: true });
-  const mitten = punkte.slice(0, 3).map(p => p.map((v, j) => (v + punkte[3][j]) / 2));
-  for (const [i, p] of mitten.entries()) F.rod(p, mitten[(i + 1) % 3], 0.32, P.rust, { caps: true });
-  for (let j = 0; j < 3; j++) {
-    F.cyl(0, j * 5 + 2, -8, 3.4 - j * 0.5, 3.4 - j * 0.5, 0.6, P.steel, { bottom: true });
-    if (!lod) F.rod([0, j * 5, -8], mitten[j], 0.11, P.steel);
-  }
-  F.cyl(0, 0, -8, 0.68, 0.32, 23, P.rust);
 });
 
 // Rückingen. Gebrochene Hausecke mit Fenster, roter Bogenfries und Tor zur Hofmauer.
@@ -287,16 +251,6 @@ export const kugelbake = teil(16, 15, 28, b => {
   F.ball(0, 27, -7.5, 0.84, P.gold);
 });
 export const flugzeug = teil(26, 28, 12, b => b.xf([0, 0, -14], [0, 0, 0], 0.8, () => cargoPlane(b, 0, 0, 0)));
-
-export const jet = teil(13, 11, 33, ({ F, G, lod }) => {
-  G.cyl(0, 0, -5.5, 5.3, 5.3, 0.74, P.water);
-  G.cyl(0, 0.74, -5.5, 0.82, 0.41, 32, P.chalk);
-  for (let i = 0; i < (lod ? 5 : 12); i++) {
-    const x = Math.sin(i * 2.4);
-    const z = Math.cos(i * 2.4);
-    F.rod([0, 32 - i * 0.37, -5.5], [x * 3.8, 0.69, -5.5 + z * 3.8], 0.28, P.glass, { r1: 0.09, caps: true });
-  }
-});
 
 export const grazerUhr = teil(15, 15, 24, b => {
   const { F } = b;
@@ -464,36 +418,6 @@ export const rathausStralsund = klinker(teil(33, 11, 25, b => {
   // (5 cm hinter der Vorderkante der Pfeiler, sonst flimmern beide)
   for (const y of [6, 11, 15]) F.box(0, y, -0.2, 33.5, 0.25, 0.48, P.wall[0]);
 }), P.brick, P.rust);
-
-// Fünf Portale, helle Strebepfeiler und Fialen auf der ansteigenden Marmorfront.
-export const duomo = teil(35, 18, 38, b => {
-  const { F, G } = b;
-  for (let i = -2; i <= 2; i++) {
-    const y = 24 - Math.abs(i) * 4;
-    b.at(i * 7, 0, -1.6, 0, () => {
-      F.box(0, 0, -8, 7, y, 16, P.chalk);
-      F.extrude([[-3.5, y], [3.5, y], [0, y + 4]], -16, 0, P.chalk);
-      archWin(b, 0, 0.25, 3.65, i === 0 ? 8.3 : 6.2, { frame: P.stone, pane: P.patina, pointed: true, fw: 0.35 });
-      for (const s of [-1, 1]) archWin(b, s * 1.13, y - 6, 1.62, 5.3, { pointed: true, frame: P.stone });
-      if (i === 0) {
-        G.disc(0, 13, 0.1, 3.1, P.stone);
-        G.disc(0, 13, 0.17, 2.6, P.glassDark);
-        if (!b.lod) for (let k = 0; k < 12; k++) F.rod([0, 13, 0.22], [2.6 * Math.cos(k * TAU / 12), 13 + 2.6 * Math.sin(k * TAU / 12), 0.22], 0.1, P.chalk);
-      }
-      for (const z of [-2, -8, -14]) {
-        const spitze = i === 0 && z === -8;
-        F.frust(0, y + 2, z, 1.68, 1.68, 0.13, 0.13, spitze ? 11 : 4.7, P.chalk);
-        if (spitze) G.ball(0, 37.45, z, 0.62, P.gold);
-      }
-    });
-  }
-  for (let i = -2.5; i <= 2.5; i++) {
-    const y = 27 - Math.abs(i) * 4;
-    F.box(i * 7, 0, -1.25, 1, y, 2, P.concrete);
-    F.frust(i * 7, y, -1.25, 1.56, 1.56, 0.08, 0.08, 5, P.chalk);
-    if (!b.lod) for (let j = 3; j < y; j += 4) F.box(i * 7, j, -1.25, 1.34, 0.48, 2.36, P.chalk);
-  }
-});
 
 export const mole = teil(18, 17, 47, b => {
   const { F, G } = b;
