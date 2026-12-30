@@ -16,6 +16,73 @@ export const SPIELER = {
   kind: { name: 'Kind', tempo: 1.2, quote: { ziel: 0.6, brunnen: 0.3, automat: 0.8, luecke: 0.8 }, akku: 10, patzer: 25, pause: 200, spiel: 6, bremst: 0.5 },
 };
 
+/**
+ * Genau so viele Schritte spielen, auch wenn der Tab dazwischen verborgen liegt: Dann hört spiele(schritte) früher auf und meldet
+ * { schritte, verborgen }, verstecke(Sekunden) legt den Tab nach hinten und holt ihn wieder, und der Rest wird nachgeholt.
+ */
+export async function ganz(schritte, spiele, verstecke) {
+  let r;
+  for (let offen = schritte; offen > 0; offen -= r.schritte) {
+    r = await spiele(offen);
+    if (!(r.schritte > 0)) throw new Error('der Spieler kommt nicht weiter');
+    if (r.verborgen) await verstecke(r.verborgen);
+  }
+  return r;
+}
+
+/** Zwei Beträge in Euro sind auf den Cent gleich. Was keine Zahl ist, ist nie gleich. */
+export const centgleich = (a, b) => Math.abs(a - b) < 0.005;
+
+/** Startzeit für das Menü: volle Stunde 0 bis 23 in Minuten seit Mitternacht (save.js startzeit), sonst null. */
+export function startMinuten(uhr) {
+  const h = typeof uhr === 'string' && /^\d+$/.test(uhr) ? Number(uhr) : uhr;
+  return Number.isInteger(h) && h >= 0 && h < 24 ? h * 60 : null;
+}
+
+/**
+ * Mitten im Stream neu geladen: Was stimmt danach nicht? vor kurz nach pagehide: wallet, offen (was das Spiel selbst als Stand des
+ * Streams nennt, game.interim), gemerkt (was davon im Spielstand liegt), streams und visits; nach dem Neuladen wallet, streams,
+ * visits und offen (steht der alte Stream noch da?).
+ */
+export function nachNeuladen(vor, nach) {
+  const rot = [];
+  if (!Number.isFinite(vor.offen)) return [`vor dem Neuladen nennt der laufende Stream keinen Betrag (${vor.offen})`];
+  if (!centgleich(vor.gemerkt, vor.offen)) rot.push(`beim Schließen der Seite sind ${vor.gemerkt} € gemerkt, der Stream steht bei ${vor.offen} €`);
+  const soll = Math.round((vor.wallet + vor.offen) * 100) / 100;
+  if (!centgleich(nach.wallet, soll)) rot.push(`nach dem Neuladen ${nach.wallet} € statt ${soll} € (vorher ${vor.wallet}, offen ${vor.offen})`);
+  if (nach.streams !== vor.streams + 1) rot.push(`nach dem Neuladen ${nach.streams} gezählte Streams statt ${vor.streams + 1}`);
+  if (!(nach.visits >= vor.visits)) rot.push(`nach dem Neuladen nur noch ${nach.visits} statt ${vor.visits} besuchte Orte`);
+  if (nach.offen) rot.push('nach dem Neuladen steht der alte Stream noch offen');
+  return rot;
+}
+
+/**
+ * Was der Spieler aufschrieb, als Zeilen für Buch, Texte und Fehler. ab: so viele Sekunden waren schon gespielt, als seine Seite
+ * lud – nach dem Neuladen zählt er wieder von vorn, das Buch zählt weiter.
+ */
+export function zeilen(r, ab = 0) {
+  return {
+    buch: [...r.buch.map((b) => `${uhrzeit(b[0] + ab)}  ${b[1]}  ${b[2]}`), ...r.leer.map((l) => `        ohne Folge: ${l}`)],
+    texte: r.texte.map(([t, wer, was]) => `${uhrzeit(t + ab)}  ${wer}: ${was}`),
+    rot: r.maengel.map((m) => `${m.art} (${m.t + ab} s, ${m.wo}): ${m.text}`),
+  };
+}
+
+/** Spielzeit in Sekunden als h:mm:ss. */
+export const uhrzeit = (t) => `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+/**
+ * Was der Spieler Nummer i (Reihenfolge in SPIELER) in einer Nacht spielt. nacht: Jahr und Tag im Jahr (26363, date +%y%j). Jede
+ * Nacht ein anderer Tag im Jahr, eine andere Uhrzeit und ein anderer Zufall, abwechselnd am Rechner und am Handy. In 365 Nächten
+ * kommt jeder Tag dran, in 48 jede Stunde an beiden Geräten. (Codex, 29.12.2026: Nach der Zahl allein spielte jeder Spieler je Gerät
+ * immer zu denselben drei Stunden.)
+ */
+export function nachtPlan(nacht, i) {
+  const keim = nacht * 4 + i;
+  const n = Math.round(Date.UTC(2000 + Math.floor(nacht / 1000), 0, nacht % 1000) / 864e5);
+  return { keim, handy: (n + i) % 2 === 1, datum: Date.UTC(2027, 0, 1 + ((keim * 97) % 365), 12), uhr: (7 * Math.floor(n / 2) + 13 * (n % 2) + 6 * i) % 24 };
+}
+
 export function spieler([typ, keim]) {
   let a = keim >>> 0;
   const z = () => {
@@ -27,6 +94,7 @@ export function spieler([typ, keim]) {
   const M = window.__MA;
   const g = M.game;
   const p = g.player;
+  const centgleich = (x, y) => Math.abs(x - y) < 0.005; // (wie oben: Diese Funktion läuft in der Seite)
   // was geschah (Buch der Ereignisse) und was nicht stimmt
   const S = (window.__SPIELER = { t: 0, buch: [], maengel: [], zahl: {}, texte: [], hoch: {}, unten: new Map() });
   const zaehle = (was) => (S.zahl[was] = (S.zahl[was] || 0) + 1);
@@ -46,7 +114,7 @@ export function spieler([typ, keim]) {
   g.start = (save) => {
     if (S.guthaben !== null && g.running && !g.over) {
       const soll = Math.round((S.guthaben + g.interim().money) * 100) / 100;
-      if (Math.abs(soll - save.wallet) > 0.011) mangel('Geld', `Neustart: am Guthaben stehen ${save.wallet} € statt ${soll} €`);
+      if (!centgleich(soll, save.wallet)) mangel('Geld', `Neustart: am Guthaben stehen ${save.wallet} € statt ${soll} €`);
       S.buch.push([Math.round(S.t), 'Neustart', `${S.guthaben} € + ${g.interim().money} € = ${save.wallet} €`]);
     }
     S.guthaben = save.wallet;
@@ -59,7 +127,7 @@ export function spieler([typ, keim]) {
     if (S.guthaben === null || S.gebucht === o || !o?.booked) return;
     S.gebucht = o;
     const soll = Math.round((S.guthaben + o.money) * 100) / 100;
-    if (Math.abs(soll - M.save.wallet) > 0.011) mangel('Geld', `Der Stream endete (${o.reason}) mit ${o.money} €, am Guthaben stehen ${M.save.wallet} € statt ${soll} €`);
+    if (!centgleich(soll, M.save.wallet)) mangel('Geld', `Der Stream endete (${o.reason}) mit ${o.money} €, am Guthaben stehen ${M.save.wallet} € statt ${soll} €`);
     S.buch.push([Math.round(S.t), 'Stream zu Ende', `(${o.reason}) ${o.money} €, Guthaben ${M.save.wallet} €`]);
   };
 
@@ -280,8 +348,7 @@ export function spieler([typ, keim]) {
     const T = M.trip;
     // Geld: Die Summe der Posten ist der Stand der Kasse, und jede Zahl ist eine
     const summe = Object.values(g.breakdown ?? {}).reduce((x, y) => x + y, 0);
-    if (g.running && !Number.isFinite(g.money)) mangel('Geld', `Kasse ${g.money}`);
-    else if (g.running && Math.abs(rund(summe) - rund(g.money)) > 0.011) mangel('Geld', `Kasse ${rund(g.money)} €, Summe der Posten ${rund(summe)} €: ${JSON.stringify(g.breakdown)}`);
+    if (g.running && !centgleich(summe, g.money)) mangel('Geld', `Kasse ${rund(g.money)} €, Summe der Posten ${rund(summe)} €: ${JSON.stringify(g.breakdown)}`);
     // Stillstand: Er gibt Strom, und der Wagen kommt nicht voran
     const inSzene = M.tv.on ? 'BrunnenTV' : M.stop.on ? 'Ladestopp' : M.markt.on ? 'Parklücke' : M.kaugummi.on ? 'Automat' : g.halt ? 'Halt' : '';
     if (M.state === 'drive' && !M.paused && !inSzene && S.unten.has('ArrowUp') && Math.abs(p.speed) < 0.2) still += dt;
@@ -354,16 +421,17 @@ export function spieler([typ, keim]) {
       takt = 0;
     }
   };
-  /** sek Sekunden spielen, Bilder zu dt; nur das letzte zeichnen (bild). */
-  S.spiele = (sek, dt, bild) => {
-    const n = Math.round(sek / dt);
+  /** n Bilder zu dt spielen, nur das letzte zeichnen (bild). Liegt der Tab dabei verborgen, hört er früher auf (schritte). */
+  S.spiele = (n, dt, bild) => {
+    let schritte = 0;
     for (let i = 0; i < n; i++) {
       S.vor(dt);
       window.__UHR.vor(dt * 1000);
       M.step(dt, dt, bild && i === n - 1);
+      schritte++;
       if (S.verborgen) break;
     }
-    return { t: S.t, verborgen: S.verborgen || 0, state: M.state, km: g.odometer / 1000 };
+    return { schritte, t: S.t, verborgen: S.verborgen || 0, state: M.state, km: g.odometer / 1000 };
   };
   return Object.keys(typ).length;
 }

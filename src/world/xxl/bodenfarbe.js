@@ -172,8 +172,10 @@ export class Bodenfarbe {
   update(trip, s) {
     // Nach einem Startortwechsel kann der neue Weg dieselbe Versionsnummer haben.
     let vorher = null;
+    const nah = Math.abs(s - this.s) < TAKT;
+    if (!nah) this.ab = -Infinity; // nach einem Sprung gilt sofort die Farbe dort
     if (trip.cur !== this.weg || trip.version !== this.version || this.kalender !== this.tag) {
-      const weiter = this.kalender === this.tag && Math.abs(s - this.s) < TAKT && (trip.cur === this.weg || !!trip.cur.fork);
+      const weiter = this.kalender === this.tag && nah && (trip.cur === this.weg || !!trip.cur.fork);
       if (weiter) vorher = { stellen: this.stellen, summe: this.summe.slice() };
       else this.ab = -Infinity;
       this.weg = trip.cur;
@@ -195,9 +197,10 @@ export class Bodenfarbe {
     this.ziel.set(S[0], S[1], S[2], S[3], S[4], S[5], S[6], S[7], S[8]);
     [this.gruen, this.laub, this.frisch] = [S[9], S[13], S[14]];
     // Rasen und Laub der Bausteine bringen ihre Farbe mit (kit/): Sie werden um so viel anders wie die Wiese seit dem Sommer
+    // (0 an vierter Stelle schaltet das ganz ab. Das darf nur sein, wo sich nichts ändert, sonst springt der Ton dort)
     const { farbe } = this.jetzt();
     const [r, g, b] = farbe.map((v, i) => v / S[10 + i]);
-    naturUniforms.uWiese.value.set(r, g, b, Math.max(Math.abs(r - 1), Math.abs(g - 1), Math.abs(b - 1)) > 0.02 ? farbe[0] / farbe[1] : 0);
+    naturUniforms.uWiese.value.set(r, g, b, Math.max(Math.abs(r - 1), Math.abs(g - 1), Math.abs(b - 1)) > 1e-6 ? farbe[0] / farbe[1] : 0);
     naturUniforms.uLaub.value.fromArray(JUNG).sub(EINS).multiplyScalar(this.frisch).add(EINS);
   }
 

@@ -98,7 +98,7 @@ export const FOLGE_ANHALTEN = 3;
  */
 const CHAT_ALT = 0.4;
 const CHAT_EBEN = 14;
-/** Das Merkmal einer Chatzeile im Spielstand (save.gelesen): SPUR Zeichen, einmal berechnet. */
+/** Das Merkmal einer Chatzeile im Spielstand (save.chatspuren): SPUR Zeichen, einmal berechnet. */
 const spuren = new Map();
 const spur = (line) => {
   let m = spuren.get(line);
@@ -436,8 +436,8 @@ export class Game {
     // welcher Satz als wievielter aus einem Vorrat kam (chatLine)
     this.chatWann = new Map();
     this.chatNr = 0;
-    // … und was in den Streams davor im Chat stand, das älteste zuerst (save.gelesen): Merkmal → als wievielter
-    this.chatFrueher = new Map(((save.gelesen || '').match(new RegExp(`.{${SPUR}}`, 'g')) || []).map((m, i) => [m, i]));
+    // … und was in den Streams davor im Chat stand, das älteste zuerst (save.chatspuren): Merkmal → als wievielter
+    this.chatFrueher = new Map(((save.chatspuren || '').match(new RegExp(`.{${SPUR}}`, 'g')) || []).map((m, i) => [m, i]));
     // Welche Zeile der Chat aus einem Vorrat nimmt, würfelt sein eigener Zufall: So verschiebt eine neue Zeile in
     // data-chat.js nicht alles, was danach im Stream geschieht (Prüfstände; Michaels Wunsch nach 5000 Zeilen, 08.12.)
     this.chatRnd = folge(((this.stammSeed ?? this.streamT) ^ 0xc4a7) >>> 0);
@@ -816,7 +816,7 @@ export class Game {
    * Eine Zeile aus dem Vorrat. Jeder Satz kommt einmal dran, bevor sich einer wiederholt, und danach einer von denen, die
    * am längsten nicht im Chat standen – zweimal derselbe Satz untereinander sähe nach einem Fehler aus. Kurze Rufe („F“)
    * dürfen sich häufen, die merkt sich der Chat nicht. Was in den letzten Streams schon dran war, wartet, solange der
-   * Vorrat etwas anderes hat (save.gelesen).
+   * Vorrat etwas anderes hat (save.chatspuren).
    * (22.12.2026: Vorher merkte er sich nur die letzten 14 Sätze. Von rund 440 Randbemerkungen in einer Stunde waren nur
    * rund 300 verschieden, einzelne kamen bis zu sechsmal. 29.12.2026: Jeder Stream begann ohne Gedächtnis. Wer zwei zu
    * zwölf Minuten hintereinander spielte, las im zweiten jeden vierten Satz noch einmal, bei über 4000 im Vorrat.)
@@ -855,14 +855,14 @@ export class Game {
     return line.replace(/\{city\}/g, () => CHAT_CITIES[Math.floor(rnd() * CHAT_CITIES.length)]);
   }
 
-  /** Eine Zeile steht im Chat: Ihr Merkmal m kommt ans Ende von save.gelesen (wie Durchsagen.merke). */
+  /** Eine Zeile steht im Chat: Ihr Merkmal m kommt ans Ende von save.chatspuren (wie Durchsagen.merke). */
   merkeZeile(m) {
     if (!this.save) return;
-    const alt = this.save.gelesen || '';
-    // (in Schritten von SPUR suchen: Dieselben vier Zeichen können auch über einer Grenze stehen)
+    const alt = this.save.chatspuren || '';
+    // (in Schritten von SPUR suchen: Dieselben Zeichen können auch über einer Grenze stehen)
     let i = alt.indexOf(m);
     while (i % SPUR > 0) i = alt.indexOf(m, i + 1);
-    this.save.gelesen = ((i < 0 ? alt : alt.slice(0, i) + alt.slice(i + SPUR)) + m).slice(-GELESEN_MAX * SPUR);
+    this.save.chatspuren = ((i < 0 ? alt : alt.slice(0, i) + alt.slice(i + SPUR)) + m).slice(-GELESEN_MAX * SPUR);
   }
 
   /** Stand der Satz eben erst im Chat, unter den letzten CHAT_EBEN, die er aus einem Vorrat nahm? */

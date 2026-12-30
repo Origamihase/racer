@@ -1,14 +1,17 @@
-// Prüfstand: Der Chat weiß auch im nächsten Stream noch, was er schon geschrieben hat (Game.chatLine, save.gelesen).
+// Prüfstand: Der Chat weiß auch im nächsten Stream noch, was er schon geschrieben hat (Game.chatLine, save.chatspuren).
 // Beim Dauertest wie ein echter Spieler gefunden (29.12.2026, tools/spieler-probe.mjs): Nach der Abrechnung begann der
 // zweite Stream, und in zwölf Minuten standen rund 60 Sätze aus dem ersten noch einmal da, bei über 4000 im Vorrat.
 //   1. Der Spielstand: Das Gedächtnis übersteht Speichern und Laden, ein älterer oder kaputter Stand bringt keins, es wächst
 //      nicht über GELESEN_MAX hinaus, und jeder Satz steht darin einmal.
 //   2. chatLine: zuerst, was in keinem der letzten Streams stand, danach das älteste. Im selben Stream bleibt es dabei, dass
 //      jeder Satz einmal kommt, bevor sich einer wiederholt.
-//   3. Drei Streams zu zwölf Minuten mit demselben Spielstand: Kaum ein Satz kommt aus dem Stream davor. Gegenprobe: ohne
+//   3. Jeder Satz des Chats hat sein eigenes Merkmal: Sonst gilt einer als gesagt, der nie im Chat stand (Codex, 29.12.2026).
+//   4. Drei Streams zu zwölf Minuten mit demselben Spielstand: Kaum ein Satz kommt aus dem Stream davor. Gegenprobe: ohne
 //      Spielstand viele.
 //   node tools/chatgedaechtnis-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { CHAT } from '../src/data.js';
+import { untag } from '../src/game/parts/stream.js';
 import { DEFAULT_SAVE, GELESEN_MAX, SPUR, parseSave } from '../src/save.js';
 
 let fails = 0;
@@ -24,9 +27,9 @@ const saetze = (n, was = 'im Vorrat') => Array.from({ length: n }, (_, i) => `Sa
 
 // --- 1. der Spielstand ------------------------------------------------------------------------------------------------
 {
-  const lade = (gelesen) => parseSave(JSON.stringify({ ...DEFAULT_SAVE, gelesen })).gelesen;
-  ok(DEFAULT_SAVE.gelesen === '' && lade('0abc1def') === '0abc1def', 'die geschriebenen Zeilen überstehen Speichern und Laden nicht');
-  ok([undefined, null, 7, ['0abc'], {}, '0abc1', '0ab"', 'ÄÖÜß'].every((x) => lade(x) === ''), 'ein älterer oder kaputter Spielstand bringt ein kaputtes Gedächtnis');
+  const lade = (chatspuren) => parseSave(JSON.stringify({ ...DEFAULT_SAVE, chatspuren })).chatspuren;
+  ok(DEFAULT_SAVE.chatspuren === '' && lade('0abcd1defg') === '0abcd1defg', 'die geschriebenen Zeilen überstehen Speichern und Laden nicht');
+  ok([undefined, null, 7, ['0abcd'], {}, '0abcd1', '0abc"', 'ÄÖÜßä'].every((x) => lade(x) === ''), 'ein älterer oder kaputter Spielstand bringt ein kaputtes Gedächtnis');
   const viele = Array.from({ length: GELESEN_MAX + 5 }, (_, i) => i.toString(36).padStart(SPUR, '0'));
   ok(lade(viele.join('')) === viele.slice(5).join(''), 'das geladene Gedächtnis ist zu lang oder behält die ältesten');
 
@@ -34,13 +37,13 @@ const saetze = (n, was = 'im Vorrat') => Array.from({ length: n }, (_, i) => `Sa
   const g = S.game;
   for (const l of saetze(GELESEN_MAX + 300)) g.chatLine([l]);
   g.chatLine(['Satz 1000 im Vorrat']);
-  const t = teile(g.save.gelesen);
+  const t = teile(g.save.chatspuren);
   ok(t.length === GELESEN_MAX && new Set(t).size === t.length, `das Gedächtnis hat ${t.length} Einträge, ${new Set(t).size} verschiedene, erwartet ${GELESEN_MAX}`);
-  const davor = g.save.gelesen;
+  const davor = g.save.chatspuren;
   g.chatLine(['F']);
-  ok(g.save.gelesen === davor, 'ein kurzer Ruf steht im Gedächtnis: Er dürfte dann nicht mehr so oft kommen, wie er im Vorrat steht');
+  ok(g.save.chatspuren === davor, 'ein kurzer Ruf steht im Gedächtnis: Er dürfte dann nicht mehr so oft kommen, wie er im Vorrat steht');
   g.chatLine(['Satz 2000 im Vorrat']);
-  ok(g.save.gelesen.length === davor.length && g.save.gelesen !== davor && davor.includes(g.save.gelesen.slice(-SPUR)), 'ein Satz, der noch einmal kommt, rückt nicht ans Ende');
+  ok(g.save.chatspuren.length === davor.length && g.save.chatspuren !== davor && davor.includes(g.save.chatspuren.slice(-SPUR)), 'ein Satz, der noch einmal kommt, rückt nicht ans Ende');
 }
 
 // --- 2. chatLine ------------------------------------------------------------------------------------------------------
@@ -51,7 +54,7 @@ const saetze = (n, was = 'im Vorrat') => Array.from({ length: n }, (_, i) => `Sa
     // im ersten Stream stehen zwölf der zwanzig im Chat, in dieser Reihenfolge
     const gelesen = pool.slice(0, 12);
     for (const l of gelesen) erst.chatLine([l]);
-    const g = makeStream({ seed: seed + 100, gelesen: erst.save.gelesen }).game;
+    const g = makeStream({ seed: seed + 100, gelesen: erst.save.chatspuren }).game;
     const kam = Array.from({ length: 20 }, () => g.chatLine(pool));
     ok(kam.slice(0, 8).every((l) => !gelesen.includes(l)), `Keim ${seed}: Im nächsten Stream kam ein Satz aus dem letzten, obwohl ${20 - 12} andere noch nicht dran waren`);
     ok(new Set(kam).size === 20, `Keim ${seed}: In den ersten 20 Zeilen aus einem Vorrat von 20 kamen nur ${new Set(kam).size} verschiedene Sätze`);
@@ -68,10 +71,44 @@ const saetze = (n, was = 'im Vorrat') => Array.from({ length: n }, (_, i) => `Sa
   };
   const voll = makeStream({ seed: 9 }).game;
   for (const l of saetze(12)) voll.chatLine([l]);
-  ok(wuerfe(null) === wuerfe(voll.save.gelesen), 'mit Gedächtnis würfelt der Chat anders oft als ohne');
+  ok(wuerfe(null) === wuerfe(voll.save.chatspuren), 'mit Gedächtnis würfelt der Chat anders oft als ohne');
 }
 
-// --- 3. drei Streams --------------------------------------------------------------------------------------------------
+// --- 3. die Merkmale --------------------------------------------------------------------------------------------------
+{
+  const alle = new Set();
+  const sammle = (x) => {
+    if (typeof x === 'string') alle.add(untag(x));
+    else if (x && typeof x === 'object') Object.values(x).forEach(sammle);
+  };
+  sammle(CHAT);
+  const g = makeStream({ seed: 7 }).game;
+  const wem = new Map();
+  for (const l of [...alle].filter((x) => x.length > 3)) {
+    const davor = g.save.chatspuren;
+    g.chatLine([l]);
+    if (g.save.chatspuren === davor) continue;
+    const m = g.save.chatspuren.slice(-SPUR);
+    ok(!wem.has(m), `„${l}“ und „${wem.get(m)}“ haben dasselbe Merkmal ${m}: SPUR ein Zeichen länger machen`);
+    wem.set(m, l);
+  }
+  ok(wem.size > 4000, `nur ${wem.size} Sätze mit Merkmal, prüft der Abschnitt noch?`);
+
+  // … am Beispiel: Alle Sätze eines Vorrats bis auf einen standen im Chat, dazu einer, der mit vier Zeichen das Merkmal des
+  // fehlenden hatte. Im nächsten Stream kommt trotzdem zuerst der fehlende
+  const [fehlt, doppelt] = ['Partypeople, bietet mal! ⏳', CHAT.alter100.map(untag).find((l) => l.includes('Ein Alter oder ein Malta'))];
+  const vorrat = CHAT.fensterBald.map(untag);
+  ok(vorrat.includes(fehlt) && doppelt, 'die beiden Sätze des Beispiels stehen nicht mehr im Chat: andere nehmen');
+  const erst = makeStream({ seed: 321 }).game;
+  for (const l of vorrat) if (l !== fehlt) erst.chatLine([l]);
+  if (doppelt) erst.chatLine([doppelt]);
+  for (let seed = 1; seed <= 20; seed++) {
+    const kam = makeStream({ seed, gelesen: erst.save.chatspuren }).game.chatLine(vorrat);
+    ok(kam === fehlt, `Keim ${seed}: Statt des einzigen neuen Satzes kam „${kam}“`);
+  }
+}
+
+// --- 4. drei Streams --------------------------------------------------------------------------------------------------
 {
   /** Drei Streams nacheinander; Ergebnis: je Stream ab dem zweiten der Anteil seiner Sätze, die schon im Stream davor kamen. */
   const lauf = (merken) => {
@@ -89,7 +126,7 @@ const saetze = (n, was = 'im Vorrat') => Array.from({ length: n }, (_, i) => `Sa
         return l;
       };
       S.step(12 * 60);
-      if (merken) gelesen = parseSave(JSON.stringify({ ...DEFAULT_SAVE, gelesen: g.save.gelesen })).gelesen;
+      if (merken) gelesen = parseSave(JSON.stringify({ ...DEFAULT_SAVE, chatspuren: g.save.chatspuren })).chatspuren;
       ok(kam.length > 250, `Stream ${s + 1}: nur ${kam.length} Sätze aus den Vorräten, prüft der Abschnitt noch?`);
       if (s) anteile.push(kam.filter((l) => davor.has(l)).length / kam.length);
       davor = new Set(kam);
