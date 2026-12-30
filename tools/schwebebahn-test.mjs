@@ -6,7 +6,7 @@ installDom();
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { createLandmarkKit, landmarkFor } = await import('../src/world/kit/landmarks.js');
-const { STREET } = await import('../src/world/kit/layout.js');
+const { STREET, TOWN_LEN, hashKey, sightBlockers } = await import('../src/world/kit/layout.js');
 const { SCHWEBEBAHN, STRECKE, planSchwebebahn } = await import('../src/world/kit/schwebebahn-plan.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { places, townLen } = await import('../src/map/graph.js');
@@ -107,6 +107,18 @@ for (const [monat, tag] of [[6, 12], [11, 12], [0, 3]]) {
   wagen.fp = { ...vorher, cx: troege[0].x, cz: troege[0].z };
   assert.deepEqual(imWeg(plan), [wagen.name]);
   wagen.fp = vorher;
+}
+
+// Ein Wagen, der einer Stütze ausweicht, stellt sich vor keinen Brunnen (30.12.2026, citykit-orte1: ein Kombi vor dem Teich).
+{
+  let geprueft = 0;
+  for (const size of ['dorf', 'klein', 'stadt', 'gross']) for (let k = 0; k < 24; k++) {
+    const goal = k % 3 ? Math.round(TOWN_LEN[size] * (k % 3 === 1 ? 0.6 : 0.7)) : undefined;
+    const plan = city.planTown(ort, { size, seed: hashKey(ort.key) + k * 7919, goal });
+    for (const f of plan.fountains) assert.deepEqual(sightBlockers(plan, f).map((i) => plan.items[i].name), [], `${size} Keim ${k}: Sicht auf ${f.kind} verstellt`);
+    geprueft += plan.ueber?.length ?? 0;
+  }
+  assert.ok(geprueft > 20, 'nur ' + geprueft + ' Pläne mit Bahn');
 }
 
 // --- Das Modell --------------------------------------------------------------------------------------------------

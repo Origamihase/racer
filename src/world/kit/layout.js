@@ -2331,7 +2331,13 @@ export function* planOrt(place, opts = {}) {
       return { it, box: aabb(kind === 'tree' ? it.fp : (it.fp.thin ?? it.fp)), stamm: it.fp.thin && aabb(it.fp.thin), art: kind === 'tree' ? 'baum' : it.name.startsWith('car') ? 'wagen' : THIN.has(kind) ? 'fest' : 'klein' };
     });
     for (const cm of opts.poles || []) dinge.push({ it: cm, box: [cm.x - 0.6, cm.x + 0.6, -cm.u - 0.7, -cm.u + 0.7], art: 'fest' });
-    const { u, boegen, weg, rueckt } = planSchwebebahn({ ab: bahn.ab, x, dinge, sperren: gaps.map((g) => ({ u0: g.u, u1: g.u + g.breit })) });
+    // Die Sichtlinien aus 6. und 7. sind schon frei: Ein Wagen rückt nicht wieder hinein (im Probeplan steht nur er)
+    const passt = (it, z) => {
+      const neu = { ...it, z };
+      const probe = { items: [{ ...neu, fp: footprint(neu, infoRest(it.name)) }] };
+      return fountains.every((f) => !sightBlockers(probe, f).length) && !(st && steleBlockers(probe, st, infoRest).length);
+    };
+    const { u, boegen, weg, rueckt } = planSchwebebahn({ ab: bahn.ab, x, dinge, sperren: gaps.map((g) => ({ u0: g.u, u1: g.u + g.breit })), passt });
     plan.items = plan.items.filter((it) => !weg.has(it));
     for (const [it, z] of rueckt) {
       it.z = z;

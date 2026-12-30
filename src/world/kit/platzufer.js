@@ -79,7 +79,7 @@ export function* gracht(b) {
   F.box(0, -0.02, -21.2, 2 * B, 0.4, 0.42, HOLZ);
   for (let x = -25; x <= 25; x += 5) F.cyl(x, -0.02, -20.86, 0.13, 0.12, 0.62, HOLZ, { seg: 5 });
   F.quad([-B, 0.36, -21.4], [B, 0.36, -21.4], [B, 1.3, -28], [-B, 1.3, -28], GRAS);
-  F.box(0, -0.02, -32, 2 * B, 1.33, 8, HAFEN.pflaster, { skip: 'b' });
+  F.box(0, -0.02, -36, 2 * B, 1.33, 16, HAFEN.pflaster, { skip: 'b' });
   for (const s of [-1, 1]) F.tri([s * B, -0.02, -21.4], [s * B, 0.36, -21.4], [s * B, 1.3, -28], GRAS, { beide: true });
   yield;
   bogenbruecke(F, 17, -1.7, 0.13, -28.4, 1.31, 4.4);
@@ -162,9 +162,9 @@ export function* grachtenguertel(b) {
   const { F, G } = b;
   const B = 26;
   const KLINKER = U.kaimauer;
-  F.box(0, -0.05, -28.5, 2 * B, 1.17, 5, KLINKER);
+  F.box(0, -0.05, -34.75, 2 * B, 1.17, 17.5, KLINKER);
   F.box(0, 1.1, -26.25, 2 * B, 0.16, 0.7, HAFEN.kante);
-  F.box(0, 1.12, -31, 2 * B, 0.1, 8.8, U.klinkerweg);
+  F.box(0, 1.12, -35.05, 2 * B, 0.1, 16.9, U.klinkerweg);
   yield;
   bogenbruecke(F, 18.4, -1.7, 0.13, -26.2, 1.24, 5.6, KLINKER, HAFEN.kante);
   // Nachts zeichnen Glühbirnen den Bogen nach.
@@ -235,8 +235,8 @@ export function* bodensee(b) {
 /** Eckernförde: über den Binnenhafen die Holzbrücke auf Pfählen, drüben die rote Werfthalle und Ziegeldächer unter Bäumen. */
 export function* binnenhafen(b) {
   const { F, G } = b;
-  F.box(0, -0.02, -60, 54, 1.02, 11, HAFEN.sockel);
-  F.box(0, 1, -60, 54.2, 0.18, 11.2, HAFEN.mauer);
+  F.box(0, -0.02, -61.5, 54, 1.02, 14, HAFEN.sockel);
+  F.box(0, 1, -61.5, 54.2, 0.18, 14.2, HAFEN.mauer);
   const ROT = U.werft;
   // Werfthalle: breiter roter Bretterbau mit flachem Giebel, weißen Kanten und hohem Tor zum Wasser
   const halle = (x, z, w, h, hoch, gross) => {
@@ -258,7 +258,7 @@ export function* binnenhafen(b) {
   };
   halle(-5, -56.5, 17, 5.9, 2.3, true);
   yield;
-  halle(16.5, -57, 9.5, 3.3, 1.7, false);
+  halle(16.1, -57, 7, 3.3, 1.7, false);
   yield;
   // Wohnhäuser aus rotem Backstein mit orangen Ziegeln, Zwerchgiebel zur Hafenseite
   for (const [x, z, w, h] of [[-20.5, -58, 11.5, 5.4], [8, -61, 8.4, 6], [23.3, -60.4, 6.6, 5.6]]) {

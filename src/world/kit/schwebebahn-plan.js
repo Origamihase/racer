@@ -24,11 +24,12 @@ const frei = (a, b) => a[1] <= b[0] || b[1] <= a[0] || a[3] <= b[2] || b[3] <= a
 /**
  * Wo die Bögen stehen und wer ihnen weicht. ab: frühestens hier der erste, x: Mitte der Straße, dinge: [{ it, box, stamm, art }],
  * was am Bordstein steht, box = [x0, x1, z0, z1] (bei Bäumen die Krone, sonst der Mast; stamm: nur der Stamm), art 'fest' (Laternen, Ampeln, Schilder),
- * 'wagen', 'baum' oder 'klein'; sperren: [{ u0, u1 }] (Einmündungen), dort steht kein Bein.
+ * 'wagen', 'baum' oder 'klein'; sperren: [{ u0, u1 }] (Einmündungen), dort steht kein Bein; passt(it, z): Darf der Wagen dort
+ * stehen, ohne einen Brunnen oder die Stele zu verdecken?
  * Ergebnis: { u (Mitte der Strecke), boegen: [u], weg: Set der Dinge, die weichen, rueckt: Map Ding → neues z }.
  * Unter allen Lagen gewinnt die, bei der das Wenigste weicht.
  */
-export function planSchwebebahn({ ab, x, dinge, sperren }) {
+export function planSchwebebahn({ ab, x, dinge, sperren, passt = () => true }) {
   const { abstand, zahl, bein, fuss } = SCHWEBEBAHN;
   const beine = (u) => [-1, 1].map((s) => [x + s * bein - fuss[0], x + s * bein + fuss[0], -u - fuss[1], -u + fuss[1]]);
   // Erst alles, was nicht rücken kann. Dann ist entschieden, an welchen Bäumen ein Wagen noch vorbei muss.
@@ -56,7 +57,7 @@ export function planSchwebebahn({ ab, x, dinge, sperren }) {
         let dz = null;
         for (let r = 0.2; r <= RUECKEN && dz === null; r += 0.2) for (const s of [-1, 1]) {
           const c = [b[0], b[1], b[2] + s * r, b[3] + s * r];
-          if (dz === null && [...kasten, ...andere].every((q) => frei(c, q))) dz = s * r;
+          if (dz === null && [...kasten, ...andere].every((q) => frei(c, q)) && passt(it, it.z + s * r)) dz = s * r;
         }
         if (dz !== null) {
           rueckt.set(it, it.z + dz);

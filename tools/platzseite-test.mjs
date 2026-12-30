@@ -85,11 +85,22 @@ function lose(baue) {
     if (!imBrett && !teile.some((q) => q !== t && nah([x, x, y, y, z, z], q.kasten, 0.07))) fehler.push('loses Ende: ' + text(t));
     if (t.a[2] > 0.1 && unter.some((h) => h > -0.2 && y + h < t.kasten[3])) fehler.push('schaut durchs Brett: ' + text(t));
   }
-  return { fehler, teile: teile.length };
+  // Häuser stehen mit der ganzen Fläche auf und nicht ineinander (Codex, 30.12.2026: Hinten endete der Sockel vor der Wand).
+  const kaesten = teile.filter((t) => t.art === 'box').map((t) => t.kasten);
+  const haeuser = kaesten.filter((k) => k[3] - k[2] > 2.9 && k[1] - k[0] > 4 && k[5] - k[4] > 4 && k[2] > 0.5 && k[2] < 2);
+  for (const [i, h] of haeuser.entries()) {
+    const wo = ' Haus bei ' + ((h[0] + h[1]) / 2).toFixed(1) + ' ' + ((h[4] + h[5]) / 2).toFixed(1);
+    for (const s of [0.02, 0.5, 0.98]) for (const t of [0.02, 0.5, 0.98]) {
+      const [x, z] = [h[0] + s * (h[1] - h[0]), h[4] + t * (h[5] - h[4])];
+      if (!kaesten.some((k) => k !== h && x > k[0] && x < k[1] && z > k[4] && z < k[5] && Math.abs(k[3] - h[2]) < 0.03)) fehler.push('ohne Boden: ' + wo + ', Tiefe ' + z.toFixed(1));
+    }
+    for (const g of haeuser.slice(0, i)) if ([0, 2, 4].every((k) => Math.min(h[k + 1], g[k + 1]) - Math.max(h[k], g[k]) > 0.02)) fehler.push('ineinander: ' + wo);
+  }
+  return { fehler, teile: teile.length, haeuser: haeuser.length };
 }
 for (const [name, baue] of Object.entries(platzufer)) {
-  const { fehler, teile } = lose(baue);
-  assert.ok(teile > 60, name + ': nur ' + teile + ' Teile gelesen');
+  const { fehler, teile, haeuser } = lose(baue);
+  assert.ok(teile > 60 && haeuser >= { gracht: 6, grachtenguertel: 8, binnenhafen: 5, museumshafen: 6, bodensee: 0 }[name], name + ': nur ' + teile + ' Teile und ' + haeuser + ' Häuser gelesen');
   assert.deepEqual(fehler, [], name);
 }
 
