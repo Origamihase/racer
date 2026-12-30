@@ -26,6 +26,7 @@ import { langerMarktDanzig } from './ortsbild-hanse.js';
 import { schlossSanssouci } from './ortsbild-schloss.js';
 import { albanKopenhagen } from './ortsbild-alban.js';
 import { martinBamberg } from './ortsbild-bamberg.js';
+import { muensterBonn } from './ortsbild-bonn.js';
 import { plazaValencia } from './ortsbild-valencia.js';
 import { marktplatzLudwigsburg } from './ortsbild-ludwigsburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
@@ -126,7 +127,8 @@ export function ortsbilder() {
   platz('Bocholt', 'Historisches Rathaus mit Ziergiebeln', stufen(9, 12), stufen(12, 15, sand), stufen(9, 12));
   platz('Bochum', 'Grünes Fördergerüst des Bergbau-Museums', rad('foerderturm', 6, kupfer), werk(12, 9, sand));
   platz('Bochum - Wattenscheid', 'Zechentor und Backsteinhäuser', giebel(8, 8), klinker(tor(9, 15, ziegel)), giebel(8, 8));
-  platz('Bonn', 'Altes Rathaus und Kirschblüte', palais(23, 13, rosa), kirsch(14));
+  platz('Bonn', 'Bonner Münster', muensterBonn);
+  dahinter('Bonn', 'Altes Rathaus und Kirschblüte', palais(23, 13, rosa), kirsch(14));
   platz('Borken (Hessen)', 'Fachwerk am Marktplatz', fach(10, 11, sand, ton), linde(11), fach(13, 9, weiss, rot));
   platz('Borrassà', 'Steinhof im Empordà', land(15, 8, stein), uhr(6, 18, sand, ton));
   platz('Bottrop', 'Tetraeder auf der Halde', tetraeder);
