@@ -228,6 +228,7 @@ export function createFountainKit(F) {
     };
     return def;
   };
+  kit.gartenName = garten;
   kit.onIsland = (kind, r, def = kind, winter = false) => {
     const g = kit.geo(def, false, winter);
     const gg = garten(kind, r, g);
