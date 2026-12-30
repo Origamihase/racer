@@ -220,7 +220,7 @@ export const LANDMARK_DIMS = {
   "platz-Coburg": {"w":44,"d":14.2,"h":28},
   "platz-Cochem": {"w":45.6,"d":13.4,"h":21},
   "platz-Comunità montana della Valtellina di Sondrio": {"w":25,"d":11,"h":24},
-  "platz-Corte Belluno": {"w":25,"d":11,"h":34},
+  "platz-Corte Belluno": {"w":34,"d":18.2,"h":41},
   "platz-Cuxhaven": {"w":30,"d":15,"h":28},
   "platz-Céret": {"w":31,"d":9,"h":14},
   "platz-Danzig": {"w":46,"d":16.6,"h":42.7},
