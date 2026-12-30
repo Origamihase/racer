@@ -22,6 +22,10 @@ export const BAUWERK_CHAT = {
     'Zwölf Apostel über der Tür? In Kapstadt hieß es 2018: „Eigentlich gibt es 17 davon“ ⛰️😂', // UpscqyLN138 1:15:12, gemeint sind die Gipfel am Tafelberg
     'Fünf Fahnen am Rathaus! In Jordanien stand 2020 nur eine: „Das Ding ist 126 Meter groß“ 🚩', // OMe3tAuuczs 12:36
   ],
+  Aschaffenburg: [
+    'Vier Türme! Am Dom in Bamberg hieß es 2017: „Da ist immer ein Turm im Gerüst.“ Hier nicht 🏰', // CwcATwClfWg 52:30
+    'So ein Schloss! Magdeburg 2018: „Ich möchte aber auch nicht wissen, wie teuer das hier ist.“ 💶', // CcC1Kzms8r4 2:00:18, dort ging es um die Grüne Zitadelle
+  ],
   Bacharach: [
     'Eine Weinpresse! Adam 2022: „Also wie viel säuft man als Winzer eigentlich so?“ 🍷😂', // KFcfbK3_UnU 17:05
     'Gelber Kasten! MülleimerTV: „In diesem zum Beispiel werden frische Briefe eingeworfen“ 📮😂', // 2asxBlYvOmI 0:51
@@ -224,6 +228,10 @@ export const BAUWERK_CHAT = {
   Lampertheim: [
     'Der Kölner Dom! Ach nee. Den gab\'s im Stream auch schon in Düsseldorf, Hamburg und Marburg ⛪😂', // mfL9SKugyqo 1:18:11, Ki-YHZHriUw 1:25, FrbtZZxtuB4 9:46
     'Ein Dom ohne Riesenrad? In Hamburg stand eins, und Adam durfte es 2025 sogar steuern 🎡⛪', // pgo5rmDcsbI 10:40
+  ],
+  Landshut: [
+    'Der Turm! Landshut 2017: „man kann sogar hochgehen“ „Echt?“ „Ja. Aber es ist anstrengend.“ 😂', // XPobwL75B_Q 2:35:18 bis 2:35:29
+    'Die Uhr! Adam 2017: „ganz drüber haben sie noch mal so eine Uhr darauf gesetzt, ja komisch“ 🕙', // XPobwL75B_Q 2:35:14, vor St. Martin
   ],
   Langen: [
     'Riesige Kirche! Adam 2017 in Danzig: „In Anzahl der Steckdosen, Knöpfe, Bitrate oder was?“ ⛪😂', // dEbgyKT-xbo 3:45:37

@@ -67,7 +67,9 @@ import { lindenplatzOffenburg } from './ortsbild-offenburg.js';
 import { universitaetRostock } from './ortsbild-rostock.js';
 import { rathausVilnius } from './ortsbild-vilnius.js';
 import { marktRavensburg, mehlsack } from './ortsbild-ravensburg.js';
+import { schlossAschaffenburg } from './ortsbild-aschaffenburg.js';
 import { backesNeurath } from './ortsbild-bacharach.js';
+import { martinskircheLandshut } from './ortsbild-landshut.js';
 import { stadtkircheLangen } from './ortsbild-langen.js';
 import { oswaldSeefeld } from './ortsbild-seefeld.js';
 import { kaiserbadTeplice } from './ortsbild-teplice.js';
@@ -147,7 +149,7 @@ export function ortsbilder() {
   dahinter('Passau', 'Grüne Kuppeln des Stephansdoms', zwiebel(8, 30), kuppel(14, 24, weiss), zwiebel(8, 30));
   platz('Arnhem', 'Eusebiuskerk am Rhein', turm('flach', 10, 39, stein), kirche(20, 17, ziegel));
   platz('Arona', 'Hafen von Los Cristianos', hotel(13, 18, sand, weiss), palme(17), segel(15, hellblau));
-  platz('Aschaffenburg', 'Schloss Johannisburg', quader(zwiebel(8, 32, rot, schiefer)), quader(palais(21, 17, ziegel)), quader(zwiebel(8, 32, rot, schiefer)));
+  platz('Aschaffenburg', 'Schloss Johannisburg', schlossAschaffenburg);
   platz('Auerswalde', 'Dorfkirche im Erzgebirgsvorland', kirche(13, 9, weiss), spitz(5, 21, weiss), tanne(13));
   platz('Bacharach', 'Backes und Weinpresse in Neurath', backesNeurath);
   dahinter('Bacharach', 'Altes Haus und Fachwerkgasse', fach(9, 11, weiss, rot), fach(12, 14), fach(7, 9, gelb));
@@ -356,7 +358,7 @@ export function ortsbilder() {
   platz('Lampertheim', 'Domkirche neben einem Spargelhof im Ried', land(15, 8, sand), domLampertheim);
   platz('Landsberg am Lech', 'Historisches Rathaus', hauptplatzLandsberg);
   dahinter('Landsberg am Lech', 'Bayertor', spitz(5, 17, ziegel, rot), tor(12, 27, ziegel, ton), spitz(5, 17, ziegel, rot));
-  platz('Landshut', 'Backsteinturm von St. Martin', giebel(10, 13, gelb), klinker(spitz(8, 48, rot)), klinker(kirche(17, 17, ziegel, rot)));
+  platz('Landshut', 'Stiftsbasilika St. Martin', martinskircheLandshut);
   platz('Langen', 'Stadtkirche am Vierröhrenbrunnen', stadtkircheLangen);
   dahinter('Langen', 'Fachwerk am Alten Rathaus', fach(12, 11, weiss, rot), uhr(6, 18, sand, schiefer), fach(9, 9, gelb));
   platz('Langgöns', 'Hofeinfahrt mit Fachwerkscheune', fach(10, 10, sand, holz), boegen(1, 8, 6, ziegel), giebel(11, 7, holz));
