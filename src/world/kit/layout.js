@@ -21,7 +21,7 @@ import { riverSpan, riverHits, riverAt, riverAlong, riverCross } from '../../map
 import { passOf } from './brunnenpass.js';
 import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
 import { KETTE, kettenImWeg, kettenStellen, planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
-import { ECKNAMEN, NAMEN, glatt, grossstadt } from './grossstadt-plan.js';
+import { BREITE, ECKNAMEN, NAMEN, glatt, grossstadt } from './grossstadt-plan.js';
 import { HOCHHAUS_MASSE } from './hochhaus-liste.js';
 import { hausBasis, ordneNachbarn } from './nachbarn.js';
 import { planUfer, uferstrassen } from './ufer-plan.js';
@@ -185,6 +185,11 @@ const QUER = { breit: 10, stummel: 12, lang: 32 };
 // Blick durch die Sichtlücke auf ein Wahrzeichen: von so weit bis so weit (m) vor der Mitte der Lücke sieht man am
 // meisten von ihm, zeile = so tief sind die Häuser der Zeile, die ihn begrenzen
 const BLICK = { von: 40, bis: 12, zeile: 12 };
+// Hier passen Fachwerkhof, Gasthof und eine Kirche mit Schieferhelm; anderswo steht, was dort hingehört
+const MITTE = new Set(['DE', 'AT', 'CH', 'LI', 'LU', 'CZ', 'PL']);
+const STATT = { farm: ['cottage3', 'cottage1'], inn: ['shopCafe'] };
+// Länder, in denen keine Stadtkirche mit spitzem Helm und Wetterhahn am Hauptplatz steht: Dort schließt ein Stadthaus die Lücke
+const OHNE_SPITZHELM = new Set(['JO', 'JP', 'ES', 'PT', 'IT', 'MT', 'GR', 'MC', 'CV', 'DO', 'MX', 'AM']);
 // Höchstens einmal je Ort (die Messe ist ein Unikat)
 const ONCE = new Set(['messe']);
 // Hafenorte: am Rand der Häuserzeilen stehen Speicher aus Backstein (wie in der Speicherstadt)
@@ -956,11 +961,25 @@ export function* planOrt(place, opts = {}) {
     add(squareMark.name, sx(1, sq.d1), 0, -uc, toRoad(1));
     plan.landmarks.push({ name: squareMark.name, slot: 'square', placed: true });
   } else if (bi.w <= S + 0.5) {
-    add(backName, sx(1, sq.d1), 0, -uc, toRoad(1));
+    const rueck = add(backName, sx(1, sq.d1), 0, -uc, toRoad(1));
     // (in der Großstadt stehen links und rechts davon Stadthäuser: Der Platz hat eine Rückwand)
     if (stadt) for (const s of [-1, 1]) {
       const [a, e] = [uc + s * (bi.w / 2 + 0.4), uc + s * (S / 2 + 6)];
       yield* inHuelle(stumm, stadt.zeile({ side: 1, x: sx(1, sq.d1), u0: Math.min(a, e), u1: Math.max(a, e) }));
+    }
+    // (erst jetzt: Würfe und Nachbarn bleiben, wie sie waren)
+    if (stadt && backName === 'townChurch' && OHNE_SPITZHELM.has(place.cc)) {
+      const wand = plan.items.filter((it) => it.x === rueck.x && it.name.includes('-gross'));
+      const kleid = '@' + (BREITE[plan.look] ? plan.look : 'gruenderzeit');
+      const breite = BREITE[kleid.slice(1)];
+      const frei = NAMEN.filter((n, i) => n !== 'townHouse2' && breite[i] <= bi.w + 0.3 && !wand.some((it) => hausBasis(it.name) === n)).sort((m, n) => breite[NAMEN.indexOf(n)] - breite[NAMEN.indexOf(m)]);
+      const name = (frei[0] ?? 'shopBakery') + kleid + '-gross';
+      const info = stumm(() => infoOf(name));
+      const nah = wand.filter((it) => Math.abs(it.z - rueck.z) < 20).map((it) => it.tint);
+      const list = info.material || info.kind === 'city' || !prof.walls.length ? info.tints : prof.walls;
+      Object.assign(rueck, { name, tint: list.find((c) => !nah.includes(c)) ?? list[0] });
+      delete rueck.roof;
+      rueck.fp = footprint(rueck, info);
     }
   } else add(reg(pick(rnd, ROWS[size].mid)), sx(1, sq.d1), 0, -uc, toRoad(1));
 
@@ -1792,7 +1811,29 @@ export function* planOrt(place, opts = {}) {
 
   // --- 4b. Dieselben Häuser und Läden stehen nicht nebeneinander (nachbarn.js): Was gleich ist, tauscht den Platz. Vor allem
   // anderen, damit Kleinkram, Bäume und Höfe sich nach den Häusern richten, die dann dort stehen
+  if (opts.heimat !== false && size === 'dorf' && !MITTE.has(place.cc) && !prof.looks.some(([l]) => l === 'fachwerk')) yield* heimisch();
   if (opts.nachbarn !== false) yield* nachbarnOrdnen();
+  /**
+   * Hof und Gasthof gibt es nur aus Fachwerk. Außerhalb Mitteleuropas stehen auf ihrem Grundstück Häuser der Gegend, statt des
+   * Gasthofs ein Café (in Florida standen Fachwerkgasthaus und Scheune, Durchsicht 30.12.2026). Eigener Zufall für die Farben.
+   */
+  function* heimisch() {
+    const h = rng(hashKey('Heimisch ' + (place.key ?? place.name)));
+    for (const it of plan.items.filter((o) => STATT[o.name] && !o.tiefe)) {
+      yield;
+      const neu = STATT[it.name].map((b) => [b, ...prof.looks.map(([l]) => b + '@' + l)].findLast((n) => opts.has?.(n)) ?? b);
+      const infos = neu.map((n) => stumm(() => infoOf(n)));
+      const luft = (infoOf(it.name).w - infos.reduce((n, i) => n + i.w, 0)) / neu.length;
+      let u = -it.z - infoOf(it.name).w / 2 + luft / 2;
+      plan.items.splice(plan.items.indexOf(it), 1);
+      for (const [i, name] of neu.entries()) {
+        const info = infos[i];
+        const roof = info.roofCol !== undefined && info.roofCol !== THATCH && prof.roofs.length ? weighted(prof.roofs, h()) : undefined;
+        add(name, it.x, 0, -(u + info.w / 2), it.ry, { tint: pick(h, prof.walls.length && !info.material ? prof.walls : info.tints), ...(roof === undefined ? {} : { roof }) });
+        u += info.w + luft;
+      }
+    }
+  }
   function* nachbarnOrdnen() {
     const zeilen = { 1: [], [-1]: [] };
     const xInsel = isl ? isl.kerb(isl.u) - lineD : null;
@@ -1842,7 +1883,8 @@ export function* planOrt(place, opts = {}) {
     };
     const steht = new Set([...zeilen[1], ...zeilen[-1]].map((h) => h.name));
     function* ersatz(h, da) {
-      const kleid = h.name.slice(hausBasis(h.name).length);
+      // (Hotel, Kino und Gasthof haben keine Bauweise: Ihr Ersatz trägt die des Orts)
+      const kleid = h.name.slice(hausBasis(h.name).length) || (stadt || prof.looks[0][0] === 'default' ? '' : '@' + prof.looks[0][0]);
       const list = stadt ? (!gross(h) ? OLD_TOWN : h.ecke ? ECKNAMEN : NAMEN) : h.insel ? rows.mid : klasse(h.side, h.u - h.w / 2);
       // (im Dorf und am Rand der Kleinstadt liegt zwischen den Häusern Garten: Dort bleibt ein schmaleres in der Mitte)
       const garten = !h.insel && (size === 'dorf' || (size === 'klein' && list === rows.edge));

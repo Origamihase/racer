@@ -94,8 +94,21 @@ ok(zahl.tuer <= zahl.laeden * 0.015, `${zahl.tuer} von ${zahl.laeden} Läden lie
 ok(zahl.nah <= zahl.laeden * 0.05, `${zahl.nah} von ${zahl.laeden} Läden stehen kurz vor demselben`);
 ok(zahl.gleich <= zahl.haeuser * 0.01, `${zahl.gleich} von ${zahl.haeuser} Häusern stehen neben dem gleichen`);
 
+// --- 3. Nichts Mitteleuropäisches, wo es nicht hingehört ----------------------------------------------------------------------
+const MITTE = new Set(['DE', 'AT', 'CH', 'LI', 'LU', 'CZ', 'PL']);
+let fern = 0;
+for (const p of places) {
+  const dorf = p.pop < 5000;
+  if (MITTE.has(p.cc) || p.name === 'Burnhaupt-le-Haut' || !(dorf || ['Amman', 'Tokio', 'Palma'].includes(p.name))) continue;
+  fern++;
+  const namen = planVon(p, true).items.map((it) => it.name);
+  ok(!namen.some((n) => /^(inn|farm|timberHouse\d|villageChurch\d)(-|$)/.test(n)), `${p.name} (${p.cc}): Fachwerkhof, Gasthof oder Dorfkirche aus Mitteleuropa`);
+  if (!dorf) ok(!namen.includes('townChurch'), `${p.name}: Kirche mit Schieferhelm und Wetterhahn am Hauptplatz`);
+}
+ok(fern > 15, `nur ${fern} Orte in der Ferne geprüft`);
+
 if (fehler.length) {
   console.error(`nachbarn-test: ${fehler.length} Fehler\n  ` + fehler.slice(0, 40).join('\n  '));
   process.exit(1);
 }
-console.log(`nachbarn-test: ${zahl.orte} Orte, ${zahl.haeuser} Häuser, ${zahl.laeden} Läden, davon ${zahl.tuer} neben und ${zahl.nah} kurz vor demselben, ${zahl.gleich}-mal zwei gleiche Häuser (nie in derselben Farbe)`);
+console.log(`nachbarn-test: ${zahl.orte} Orte, ${zahl.haeuser} Häuser, ${zahl.laeden} Läden, davon ${zahl.tuer} neben und ${zahl.nah} kurz vor demselben, ${zahl.gleich}-mal zwei gleiche Häuser (nie in derselben Farbe); ${fern} Orte in der Ferne ohne Fachwerk`);
