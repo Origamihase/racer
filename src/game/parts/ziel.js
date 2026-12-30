@@ -37,6 +37,8 @@ import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN
  * daraus trinken oder sich darin abkühlen will (R78-A18, 24.12.2026: „Nur gucken, nicht wieder draus trinken“ am leeren).
  */
 const NASS = /trinken|abkühl|plätscher|💦|wasser|spritz|geglänzt|fontän|strahl|sprudel|sprüh|düse|speit|spuck|bögen|riesel|tropf|schäum|fließt/i;
+// Sätze, die nur bei Sonnenschein stimmen (brunnenOmi)
+const SONNE = /in der Sonne|Schatten/;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
 export const scratchMarks = (damage) => damage.scraped || 0;
@@ -1705,8 +1707,11 @@ export class ZielPart {
     if (tv.texte?.omiPointe) return tv.texte.omiPointe;
     const generic = fillTemplate(pick(BRUNNEN_NOMI), { n: fmtNum(tv.n) });
     const T = tv.texte;
-    const own = T ? T.omi.map((l) => fuelle(l, T, fmtNum(tv.n))) : [];
-    return own.length && tv.rng() < (T.echt ? 0.9 : ANTEIL.omi) ? this.tvFresh(own, tv.rng) : generic;
+    // (Sonne und Schatten nur, wenn sie scheint, wertung.js lichtAus: „Vier in der Mitte, zwei liegen in der Sonne“ sagte OMI in Rostock
+    // auch um 23 Uhr im Regen, 30.12.2026)
+    const sonnig = lichtAus(this.weather, this.clock).key === 'sonne';
+    const own = T ? T.omi.filter((l) => sonnig || !SONNE.test(l)).map((l) => fuelle(l, T, fmtNum(tv.n))) : [];
+    return T?.omi.length && tv.rng() < (T.echt ? 0.9 : ANTEIL.omi) && own.length ? this.tvFresh(own, tv.rng) : generic;
   }
 
   /**
