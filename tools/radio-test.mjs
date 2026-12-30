@@ -475,6 +475,18 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
   S.step(5);
   ok(zu(naus) === 'aus', `Chat zum Radio: an und gleich wieder aus, er schreibt zu „${zu(naus)}“`);
   S.step(10);
+  // (Hinweis von Codex, 30.12.2026: Die Zeilen kommen bis zu 2 s nach der Prüfung des Senders. Wer genau dazwischen
+  // umschaltete, ausschaltete oder den Empfang verlor, las noch zweimal den alten Sender)
+  for (const [was, tun, soll] of [['weitergeschaltet', () => g.onRadio('bayern1'), 'bayern1'], ['ausgeschaltet', () => g.onRadio(null), 'aus'], ['ohne Empfang', () => (g.radioSpielt = () => false), '']]) {
+    g.radioSpielt = () => true;
+    g.onRadio('jamfm');
+    S.step(1.26);
+    const ab = S.log.chat.length;
+    tun();
+    S.step(6);
+    ok(zu(ab) === soll, `Chat zum Radio: 1,26 s nach JAM FM ${was}, er schreibt zu „${zu(ab)}“ statt „${soll}“`);
+    S.step(12);
+  }
   let empfang = false;
   g.radioSpielt = () => empfang;
   const nk = S.log.chat.length;
