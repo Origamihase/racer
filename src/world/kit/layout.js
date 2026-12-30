@@ -2189,6 +2189,11 @@ export function* planOrt(place, opts = {}) {
     // in Karlsruhe und Weimar. Erst nach den Sichtlücken: Hat das Haus dort schon Fenster links,
     // bekommt es die beidseitige Form -kai-platz (Düsseldorf und Innsbruck).
     if (isl && stirnwand(-1, isl.u0, -1, '-platz')) yield;
+    // Beim Zurückblicken aus der Vorstadt sieht man die beiden letzten Hauswände
+    // der Großstadt in voller Höhe. Nur an der offenen Seite die Fenster fortsetzen.
+    if (stadt) for (const side of [-1, 1]) {
+      if (stirnwand(side, len, -1, side === -1 ? '-platz' : '-kai')) yield;
+    }
   }
   // Erst nach dem Freiräumen die Berliner Bank austauschen. Der Chat setzt das gebaute Stück voraus.
   if (andenken && plan.items.includes(andenken)) {
