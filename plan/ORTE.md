@@ -44,7 +44,7 @@ Seit Lauf 67 stehen diese Bauwerke dort, wo sie hingehören: auf ihrem Berg ([or
 
 ### Tore, Türme und Kirchen, die nur am Namen zu erkennen waren
 
-Seit Lauf 67 sind diese Bauten nach Fotos neu gebaut. Vorher waren sie aus denselben Bauteilen zusammengesetzt wie viele andere und sahen dem Original kaum ähnlich. Zahl der Fenster, Steine und Figuren ist überall vereinfacht. Was auf den Fotos nicht zu sehen ist, bleibt glatt. Die Modelle: [ortsbild-burgtor.js](../src/world/kit/ortsbild-burgtor.js), [ortsbild-hafenstadt.js](../src/world/kit/ortsbild-hafenstadt.js), [ortsbild-lahti.js](../src/world/kit/ortsbild-lahti.js), [ortsbild-kirchplatz.js](../src/world/kit/ortsbild-kirchplatz.js), [ortsbild-fasanerie.js](../src/world/kit/ortsbild-fasanerie.js), [ortsbild-turmplatz.js](../src/world/kit/ortsbild-turmplatz.js), [ortsbild-fortworth.js](../src/world/kit/ortsbild-fortworth.js) und [ortsbild-pegelturm.js](../src/world/kit/ortsbild-pegelturm.js), Krakau steht in [ausland-norden-osten.js](../src/world/kit/ausland-norden-osten.js), die Bodenseefähre in [wahrzeichen-kueste-alpen-sammel.js](../src/world/kit/wahrzeichen-kueste-alpen-sammel.js).
+Seit Lauf 67 sind diese Bauten nach Fotos neu gebaut. Vorher waren sie aus denselben Bauteilen zusammengesetzt wie viele andere und sahen dem Original kaum ähnlich. Zahl der Fenster, Steine und Figuren ist überall vereinfacht. Was auf den Fotos nicht zu sehen ist, bleibt glatt. Die Modelle: [ortsbild-burgtor.js](../src/world/kit/ortsbild-burgtor.js), [ortsbild-hafenstadt.js](../src/world/kit/ortsbild-hafenstadt.js), [ortsbild-lahti.js](../src/world/kit/ortsbild-lahti.js), [ortsbild-kirchplatz.js](../src/world/kit/ortsbild-kirchplatz.js), [ortsbild-fasanerie.js](../src/world/kit/ortsbild-fasanerie.js), [ortsbild-turmplatz.js](../src/world/kit/ortsbild-turmplatz.js), [ortsbild-fortworth.js](../src/world/kit/ortsbild-fortworth.js), [ortsbild-pegelturm.js](../src/world/kit/ortsbild-pegelturm.js), [ortsbild-rheinorte.js](../src/world/kit/ortsbild-rheinorte.js) und [ortsbild-seekirchen.js](../src/world/kit/ortsbild-seekirchen.js), Krakau steht in [ausland-norden-osten.js](../src/world/kit/ausland-norden-osten.js), die Bodenseefähre in [wahrzeichen-kueste-alpen-sammel.js](../src/world/kit/wahrzeichen-kueste-alpen-sammel.js).
 
 - **Ingolstadt:** Das Kreuztor aus Backstein mit seinem steilen roten Helm, den Türmchen an den Ecken und dem Spitzbogen über der Durchfahrt, links und rechts weiße Häuser mit roten Dächern ([Foto von außen](https://commons.wikimedia.org/wiki/File:Kreuztor_Ingolstadt_au%C3%9Fen.jpg), [Foto von 2009](https://commons.wikimedia.org/wiki/File:Ingolstadt_-_Kreuztor.jpg)).
 - **Braunschweig:** Der lange Saal der Burg Dankwarderode mit den Rundbogenfenstern, dem großen Giebel und der Treppe an der Wand, links das Torhaus, hinten der achteckige Turm, davor der Löwe auf seinem Sockel ([Foto der Burg](https://commons.wikimedia.org/wiki/File:Braunschweig_Burg_Dankwarderode_general_view.jpg), [Foto mit dem Löwen](https://commons.wikimedia.org/wiki/File:Braunschweig_Burg_Dankwarderode_mit_Loewe.JPG)).
@@ -66,6 +66,14 @@ Seit Lauf 67 sind diese Bauten nach Fotos neu gebaut. Vorher waren sie aus dense
 - **Gelbensande:** Das Jagdschloss: unten Backstein mit hohen Fenstern, darüber das Geschoss aus Fachwerk, zwei Lauben mit Rundbögen, die Treppe, das Türmchen mit dem Helm aus Zink und der Erker am Querhaus. Die Zahl der Balken ist vereinfacht ([Foto von 2016](https://commons.wikimedia.org/wiki/File:Jagdschloss_Gelbensande_-_Mai_2016.jpg), [zweites Foto](https://commons.wikimedia.org/wiki/File:Jagdschloss_Gelbensande_Mai_2016_2.jpg)).
 - **Brenham:** Das Gericht des Washington County als heller, gestufter Block mit den hohen Fensterbahnen in der Mitte und den Fahnen davor ([Foto](https://commons.wikimedia.org/wiki/File:Washington_county_courthouse_texas.jpg), [zweites Foto](https://commons.wikimedia.org/wiki/File:Brenham_Washington_County_Courthouse.JPG)).
 - **Krausnick:** Die Luftschiffhalle, in der heute ein Tropenbad ist: eine liegende halbe Röhre mit den Bögen über der Haut und den runden Toren an beiden Enden. Im Spiel ist sie viel kleiner als in Wirklichkeit ([Foto von außen](https://commons.wikimedia.org/wiki/File:Tropical_Islands_von_au%C3%9Fen_im_April_2016_%281%29.JPG), [Foto der Halle](https://commons.wikimedia.org/wiki/File:Brand_Cargolifter_Halle.jpg)).
+- **Lahnstein:** Das Wirtshaus an der Lahn: links der hohe Turm aus Bruchstein, der oben ein Geschoss aus Fachwerk und ein steiles Dach trägt, rechts daran das Haus mit seinem Giebel aus Fachwerk, davor die niedrige Mauer mit Pflanzen ([Foto](https://commons.wikimedia.org/wiki/File:Wirtshaus_an_der_Lahn_in_Lahnstein.jpg), [Foto des Turms](https://commons.wikimedia.org/wiki/File:Lahnstein_-_Altes_Zollhaus,_Fachwerkturm.jpg)).
+- **Schriesheim:** Das Alte Rathaus mit seinem Giebel aus rotem Fachwerk auf der offenen Laube, oben auf dem First das Türmchen mit der Uhr, davor die Treppe. Links und rechts stehen Häuser wie auf den Fotos ([Foto von 2010](https://commons.wikimedia.org/wiki/File:Schriesheim_Altes_Rathaus_20100920.jpg), [Foto von 2012](https://commons.wikimedia.org/wiki/File:Altes_Rathaus_Schriesheim_2012.JPG)).
+- **St. Goar:** Die Stiftskirche, hell verputzt mit rotem Stein an Kanten, Pfeilern und Fenstern: links der Turm mit Zinnen und Spitzhelm, dann das Treppentürmchen und das lange Dach bis zum Chor ([Foto](https://commons.wikimedia.org/wiki/File:Stiftskirche_St._Goar,_Southeast_partial_view_20150514_1.jpg)).
+- **Lörrach:** Die Stadtkirche: Der alte Turm mit Eckquadern aus rotem Sandstein, Uhr und geschwungenem Helm steht rechts neben der breiten Giebelwand der Kirche ([Foto](https://commons.wikimedia.org/wiki/File:Stadtkirche_Loerrach_2.jpg)).
+- **Großpösna:** Vineta auf dem Störmthaler See: der achteckige Aufbau mit der offenen Kuppel aus Rippen und den schrägen Dächern steht auf einer schwimmenden Insel mit Geländer. Sie erinnert an die Kirche von Magdeborn. Im Spiel liegt sie dicht am Ufer ([Foto von 2010](https://commons.wikimedia.org/wiki/File:Vineta_2010.jpg), [Foto vom See](https://commons.wikimedia.org/wiki/File:Vineta_-_Floating_Island_on_the_Stoermthaler_Lake.jpg)).
+- **Burghaun:** Zwei Kirchen stehen nebeneinander, dazwischen ein Haus mit Giebel aus Fachwerk: links die schlichte evangelische, rechts die katholische mit ihrer Front aus rotem Sandstein, dem geschweiften Giebel und den Figuren in den Nischen ([Foto beider Kirchen](https://commons.wikimedia.org/wiki/File:Burghaun_pfarrkirchen.jpg), [zweites Foto](https://commons.wikimedia.org/wiki/File:Kirchen_zu_Burghaun.JPG)).
+- **Mellieħa:** Die Pfarrkirche aus goldgelbem Stein mit ihren zwei Glockentürmen, den Uhren und den Spitzen, dahinter die rötliche Kuppel ([Foto](https://commons.wikimedia.org/wiki/File:Mellieha_Parish_church_Malta_1.jpg), [Foto mit der Kuppel](https://commons.wikimedia.org/wiki/File:Mellieha_Parish_Church.jpg)).
+- **Bröllin:** Das Gutshaus: ein langes, niedriges Haus mit Gauben, rechts der viereckige Turm ([Foto](https://commons.wikimedia.org/wiki/File:Gutshaus_Schloss_Broellin1.jpg)).
 - **Romanshorn und Friedrichshafen:** Am Bodensee liegt jetzt die Autofähre mit ihren zwei Brücken und der langen Reihe Fenster am Anleger, nicht mehr das große Schiff aus Kiel ([Foto in Romanshorn](https://commons.wikimedia.org/wiki/File:Bodensee,_F%C3%A4hre_Romanshorn,_11.jpeg), [Foto am Anleger](https://commons.wikimedia.org/wiki/File:Bodenseef%C3%A4hre_%22Friedrichshafen%22_am_Anleger_in_Romanshorn.jpg)).
 
 ### Hannover · Neues Rathaus
@@ -1917,10 +1925,10 @@ Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten
 | Bottrop | [Foto](https://commons.wikimedia.org/wiki/File:Bottrop_%28DE%29%2C_Tetraeder_--_2022_--_0402.jpg) | Dreieckiges Stahlgerüst mit Plattformen |
 | Bremerhaven | [Foto](https://commons.wikimedia.org/wiki/File:ATLANTIC_Hotel_SAIL_City_Bremerhaven.jpg) | Turm und Segelmotiv |
 | Brenham (Texas) | [Foto](https://commons.wikimedia.org/wiki/File:Washington_county_courthouse_texas.jpg) | Heller Flachdachbau zwischen Bäumen |
-| Bröllin | [Foto](https://commons.wikimedia.org/wiki/File:Schloss_Br%C3%B6llin.jpg) | Steinscheunen |
+| Bröllin | [Foto](https://commons.wikimedia.org/wiki/File:Gutshaus_Schloss_Broellin1.jpg) | Langes Gutshaus mit viereckigem Turm |
 | Bruchsal | [Foto](https://commons.wikimedia.org/wiki/File:Bruchsal%2C_Schloss%2C_Corps_de_Logis%2C_Ansicht_von_Westen_20170531_004.jpg) | Rosa Fassade mit Mittelgiebel |
 | Bühl | [Foto](https://commons.wikimedia.org/wiki/File:Buehl_Neues_Rathaus_%28fcm%29.jpg) | Seitlicher Turm am Rathaus |
-| Burghaun | [Foto](https://commons.wikimedia.org/wiki/File:Kirchen_zu_Burghaun.JPG) | Turmhaube und helle Kirchenfassade |
+| Burghaun | [Foto](https://commons.wikimedia.org/wiki/File:Burghaun_pfarrkirchen.jpg) | Zwei Kirchen mit Hauben, roter Sandstein |
 | Burnhaupt-le-Haut | [Foto](https://commons.wikimedia.org/wiki/File:Burnhaupt-le-Haut%2C_Mairie-%C3%A9cole.jpg) | Pastellfarben des Rathauses |
 | Büsingen am Hochrhein | [Foto](https://commons.wikimedia.org/wiki/File:06060809_Bergkirche_Buesing.jpg) | Schmaler heller Kirchturm |
 | Büsum | [Foto](https://commons.wikimedia.org/wiki/File:Rickmer_Bock%2C_Museumshafen_B%C3%BCseum%2C_2023.jpg) | Fischerhafen |
@@ -1982,13 +1990,13 @@ Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten
 | Kreuzlingen | [Foto](https://commons.wikimedia.org/wiki/File:Kath._Kirche_St._Ulrich_und_Afra_in_Kreuzlingen.jpg) | Heller Kirchturm links vom Schiff |
 | Kuopio | [Foto](https://commons.wikimedia.org/wiki/File:Puijo_tower.jpg) | Kanzel auf einem hohen Schaft |
 | Laboe | [Foto](https://commons.wikimedia.org/wiki/File:Marine_-_Ehrenmal_Laboe.jpg) | Hoher Backsteinturm |
-| Lahnstein | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Lahneck_2010.jpg) | Wehrtürme und steile Dächer |
+| Lahnstein | [Foto](https://commons.wikimedia.org/wiki/File:Wirtshaus_an_der_Lahn_in_Lahnstein.jpg) | Turm und Giebel aus Fachwerk |
 | Lahti | [Foto](https://commons.wikimedia.org/wiki/File:Lahti_skijumps.jpg) | Drei gestaffelte Schanzen |
 | Landsberg am Lech | [Foto](https://commons.wikimedia.org/wiki/File:Landsberg-bayertor.jpg) | Bogen und kleinere Seitentürme |
 | Landshut | [Foto](https://commons.wikimedia.org/wiki/File:Martinskirche_Landshut_02.jpg) | Hohe schlanke Spitze |
 | Lauterbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Lauterbrunnen_Staubbach.jpg) | Schmaler Wasserfall an der Steilwand |
 | Liverpool | [Foto](https://commons.wikimedia.org/wiki/File:Royal_Liver_Building.jpg) | Paar von Uhrtürmen |
-| Lörrach | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_View_-_Burg_R%C3%B6tteln3.jpg) | Gestaffelte Ruinentürme |
+| Lörrach | [Foto](https://commons.wikimedia.org/wiki/File:Stadtkirche_Loerrach_2.jpg) | Turm mit geschwungenem Helm |
 | Lüneburg | [Foto](https://commons.wikimedia.org/wiki/File:060_2015_07_17_Am_Fischmarkt_Kran.jpg) | Schräger Ausleger am Holzkran |
 | Mailand | [Foto](https://commons.wikimedia.org/wiki/File:Milano_Italy_Duomo-Milan-01.jpg) | Helle Domfront mit Fialen |
 | Malente | [Foto](https://commons.wikimedia.org/wiki/File:Gut_Rothensande-Herrenhaus-msu-1772-.jpg) | Herrenhaus mit dunklem Walmdach |
@@ -2031,7 +2039,7 @@ Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten
 | Schlitz | [Foto](https://commons.wikimedia.org/wiki/File:Schlitz_Hinterturm.jpg) | Hoher Rundturm |
 | Schlüchtern | [Foto](https://commons.wikimedia.org/wiki/File:Kloster_Schl%C3%BCchtern_Westfassade_1.jpg) | Kirchenbau aus Stein |
 | Schneverdingen | [Foto](https://commons.wikimedia.org/wiki/File:Peter-und-Paul-Kirche_IMG_2066.jpg) | Kirchturm zwischen Bäumen |
-| Schriesheim | [Foto](https://commons.wikimedia.org/wiki/File:Strahlenburg2%28gwz%29.jpg) | Runder Bergfried neben der Ruine |
+| Schriesheim | [Foto](https://commons.wikimedia.org/wiki/File:Schriesheim_Altes_Rathaus_20100920.jpg) | Fachwerkgiebel über der Laube, Türmchen |
 | Schwetzingen | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Mosque_in_the_Schwetzingen_Palace_gardens_%28view_from_the_southeast%29.jpg) | Kuppel und Minarette |
 | Seattle | [Foto](https://commons.wikimedia.org/wiki/File:SpaceNeedleQAClose.jpg) | Sich verjüngende Beine und breite Aussichtsplattform |
 | Seesen | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Sehusa_Front.jpg) | Heller Bau mit roten Dächern |
@@ -2040,7 +2048,7 @@ Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten
 | Solingen | [Foto](https://commons.wikimedia.org/wiki/File:Muengstener_Bruecke.jpg) | Stahlbogen unter den Gleisen |
 | Sosberg | [Foto](https://commons.wikimedia.org/wiki/File:Geierlay_HDR6.jpg) | Hängebrücke zwischen Bäumen |
 | Speyer | [Foto](https://commons.wikimedia.org/wiki/File:Speyer---Cathedral---South-View---%28Gentry%29.jpg) | Roter Sandstein mit grünen Dächern, seit dem 29.12.2026 [Teil für Teil nach Fotos](#der-dom-zu-speyer) |
-| St. Goar | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Rheinfels_Bild_1.jpg) | Gestaffelte Burgmauern |
+| St. Goar | [Foto](https://commons.wikimedia.org/wiki/File:Stiftskirche_St._Goar,_Southeast_partial_view_20150514_1.jpg) | Turm mit Zinnen und Spitzhelm, hoher Chor |
 | St. Goarshausen | [Foto](https://commons.wikimedia.org/wiki/File:Castle_Katz_-_1.jpg) | Runder Turm über Giebeln |
 | St. Wendel | [Foto](https://commons.wikimedia.org/wiki/File:StWendelBasilika-1.jpg) | Turmhaube |
 | Stade | [Foto](https://commons.wikimedia.org/wiki/File:Schwedenspeicher_Stade1.jpg) | Breiter Backsteingiebel |

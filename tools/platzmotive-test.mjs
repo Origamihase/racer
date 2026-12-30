@@ -31,7 +31,7 @@ const berge = await import('../src/world/kit/ortsbild-fels.js');
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
-const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
+const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
 const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 
@@ -341,7 +341,6 @@ const NACH_FOTO = {
   marienkircheOder: h => mitte(h) > 0.8 && h[39] > 0.7 && breite(h, 0.6) >= 16 && min(h, 0.25, 0.65) > 0.62 && max(h, 0, 0.6) < 0.7 && breite(h, 0.74) <= 10,
   // eine gerade Kante über die ganze Breite
   blockProra: h => tiefste(h) > 0.95,
-  // links nur das Tor, in der Mitte die Flachdächer, rechts der geschwungene Giebel; nirgends eine Spitze
   // ein dünner Turm steht allein im Wasser, daneben nur der niedrige Steg
   pegelturm: h => mitte(h) > 0.65 && mitte(h) < 0.73 && breite(h, 0.5) >= 4 && breite(h, 0.5) <= 7 && max(h, 0, 0.6) < 0.15 && max(h, 0.78, 1) < 0.1,
   // ein langer First, nur das Türmchen am Querhaus und ein Schornstein ragen darüber
@@ -350,7 +349,24 @@ const NACH_FOTO = {
   gerichtBrenham: h => min(h, 0.28, 0.72) > 0.98 && max(h, 0, 0.22) < 0.85 && min(h, 0, 0.22) > 0.72 && max(h, 0.78, 1) < 0.85 && min(h, 0.78, 1) > 0.72,
   // eine liegende halbe Röhre: in der Mitte gleich hoch, an beiden Enden rund bis zum Boden
   luftschiffhalle: h => h[0] < 0.4 && h[39] < 0.4 && min(h, 0.22, 0.78) > 0.94 && h[4] > h[2] && h[2] > h[0] + 0.2 && h[35] > h[37] && h[37] > h[39] + 0.2,
+  // links nur das Tor, in der Mitte die Flachdächer, rechts der geschwungene Giebel; nirgends eine Spitze
   stockyards: h => max(h, 0, 0.3) < 0.5 && min(h, 0.34, 0.6) > 0.65 && min(h, 0.68, 0.98) > 0.48 && max(h, 0.72, 0.85) > 0.65,
+  // links der lange Nachbar, in der Mitte der Dachreiter über dem Giebel, dann eine Lücke und rechts ein kleiner Giebel
+  rathausSchriesheim: h => Math.abs(mitte(h) - 0.475) < 0.05 && breite(h, 0.7) <= 5 && min(h, 0.68, 0.74) < 0.05 && max(h, 0.76, 1) > 0.44 && max(h, 0.76, 1) < 0.56 && min(h, 0, 0.25) > 0.45,
+  // der breite Turm mit seinem geraden First, rechts daran der Giebel, außen nur die Stadtmauer
+  wirtshausLahn: h => breite(h, 0.85) >= 15 && breite(h, 0.85) <= 20 && min(h, 0.3, 0.6) > 0.85 && max(h, 0, 0.25) < 0.3 && max(h, 0.82, 1) < 0.3 && max(h, 0.68, 0.74) > 0.85,
+  // links der Turm mit seinem Helm, das Dach des Chors halb so hoch und bis zum runden Ende gerade
+  stiftskirche: h => mitte(h) < 0.2 && breite(h, 0.7) <= 7 && min(h, 0.3, 0.8) > 0.44 && max(h, 0.3, 0.8) < 0.52 && h[39] < 0.32 && h[36] > h[39],
+  // rechts der einzelne Turm, links daneben die Giebelwand der Kirche, nicht halb so hoch
+  stadtkircheLoerrach: h => mitte(h) > 0.75 && mitte(h) < 0.86 && breite(h, 0.7) >= 14 && breite(h, 0.7) <= 18 && max(h, 0, 0.58) < 0.5 && h[13] > h[6] && h[6] > h[0] && h[13] > h[22] && breite(h, 0.9) <= 7,
+  // ein kleiner Bau mit steilen Dächern auf einer flachen Insel, sonst nur Wasser
+  vineta: h => mitte(h) > 0.52 && mitte(h) < 0.62 && breite(h, 0.6) >= 6 && breite(h, 0.6) <= 10 && max(h, 0, 0.33) < 0.12 && max(h, 0.8, 1) < 0.08,
+  // zwei Kirchen mit einer Lücke dazwischen: links der kleinere Turm, rechts der höhere
+  kirchenBurghaun: h => mitte(h) > 0.66 && mitte(h) < 0.74 && max(h, 0.2, 0.34) > 0.66 && max(h, 0.2, 0.34) < 0.82 && min(h, 0.58, 0.66) < 0.05 && max(h, 0.36, 0.56) < 0.4 && min(h, 0.72, 1) > 0.36,
+  // zwei gleiche Glockentürme, dazwischen die Kuppel fast so hoch
+  pfarrkircheMellieha: h => max(h, 0.18, 0.28) > 0.96 && max(h, 0.74, 0.82) > 0.96 && max(h, 0.46, 0.54) > 0.76 && max(h, 0.46, 0.54) < 0.9 && min(h, 0.3, 0.7) > 0.5 && max(h, 0, 0.09) < 0.36,
+  // das lange, niedrige Gutshaus, rechts der viereckige Turm mehr als doppelt so hoch
+  gutBroellin: h => breite(h, 0.9) >= 6 && breite(h, 0.9) <= 8 && min(h, 0.78, 0.92) > 0.9 && max(h, 0, 0.74) < 0.5 && max(h, 0.95, 1) < 0.2,
 };
 const teilUmriss = (teil, lod) => { const h = umriss(bauen(teil, lod).flaechen); return h.map(y => y / hoechste(h)); };
 for (const lod of [0, 1]) {

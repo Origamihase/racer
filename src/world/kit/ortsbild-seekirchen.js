@@ -46,7 +46,7 @@ export const vineta = davorFrei(teil(38, 17, 25, b => {
   loft(F, [[acht(4.3, x, z), boden], [acht(4.3, x, z), oben]], weiss, {});
   for (let i = 0; i < 4; i++) b.at(x, 0, z, i * PI / 2 + PI / 4, () => {
     const [w, a, e] = [2.95, 3.7, 7.1];
-    b.dach(() => { beide(s => F.quad(...(s > 0 ? [[w, boden, e], [w, boden, a], [0, oben - 0.3, a], [0, oben - 0.3, e]] : [[-w, boden, a], [-w, boden, e], [0, oben - 0.3, e], [0, oben - 0.3, a]]), haut)); });
+    b.dach(() => { beide(s => F.quad(...(s > 0 ? [[w, boden, e], [w, boden, a], [0, oben - 0.3, a], [0, oben - 0.3, e]] : [[-w, boden, a], [-w, boden, e], [0, oben - 0.3, e], [0, oben - 0.3, a]]), haut, { beide: true })); });
     F.extrude([[-w + 0.1, boden], [w - 0.1, boden], [0, oben - 0.5]], e - 0.2, e - 0.05, weiss, { caps: 'fb' });
   });
   for (let i = 0; i < 4; i++) if (i !== 2) b.at(x, 0, z, i * PI / 2, () => b.at(0, 0, 4.3, 0, () => {

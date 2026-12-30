@@ -170,7 +170,7 @@ export const stiftskirche = davorFrei(teil(32, 16.6, 43, b => {
   // Das Schiff und der Chor, der rechts in ein halbes Achteck ausläuft
   const [x0, x1, vorn, hinten, traufe, first] = [-5.8, 9.6, -4.6, -14.6, 11.6, 19.4];
   const mz = (vorn + hinten) / 2;
-  const grund = e => [[x0, vorn + e], [x1, vorn + e], [x1 + 3.9 + e, vorn - 2.9 + e * 0.4], [x1 + 3.9 + e, hinten + 2.9 - e * 0.4], [x1, hinten - e], [x0, hinten - e]];
+  const grund = e => [[x0 - e, vorn + e], [x1, vorn + e], [x1 + 3.9 + e, vorn - 2.9 + e * 0.4], [x1 + 3.9 + e, hinten + 2.9 - e * 0.4], [x1, hinten - e], [x0 - e, hinten - e]];
   loft(F, [[grund(0), 0], [grund(0), traufe]], weiss, { top: false });
   loft(F, [[grund(0.16), 0], [grund(0.16), 0.9]], stiftrot, {});
   loft(F, [[grund(0.2), traufe - 0.6], [grund(0.2), traufe - 0.05]], stiftrot, { bottom: true });
