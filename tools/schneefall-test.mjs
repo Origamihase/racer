@@ -152,7 +152,10 @@ for (const [grad, name, falsch] of [[-4, 'Schnee', REGEN], [6, 'Regen', /\bes sc
         satz(z);
         // (Zitate erzählen, was damals war: „Es regnet nicht nur …“ darf stehen bleiben, wenn der Topf nicht vom Wetter jetzt handelt)
         const wetter = [...CHAT.rain, ...CHAT.rainStart, ...CHAT.rainEnd, ...DURCHSAGEN_REGEN.map((d) => d.text), BOARD.rain].map(untag).includes(untag(z));
-        ok(!(grad < 0 && wetter) && !(falsch.test(z) && !/„/.test(z)), `${name}: „${z}“`);
+        // Angebot und Job zählen beides, „acht Kilometer im Regen oder im Schnee“ passt immer. Und „regenmachtnix“ oder
+        // „Regenschirmoma“ ist nur ein Zuschauer (data-nicks.js)
+        const nur = z.replace(/Regen oder (im )?Schnee|\bregenmachtnix\b|\bRegenschirm(?!e?n?s?\b)[\wäöüß]+/gi, '');
+        ok(!(grad < 0 && wetter) && !(falsch.test(nur) && !/„/.test(z)), `${name}: „${z}“`);
       }
     }
   });
