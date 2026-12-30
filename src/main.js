@@ -677,25 +677,36 @@ const menus = new Menus(app, {
     if (name === 'over') return lastOver ? overDaten() : data;
     return data;
   },
-  buy: (id) => {
+  buy: (id, angebot) => {
+    // Wenn fresh oder write den anderen Tab schon übernommen hat, sieht der storage-Hörer keine Änderung mehr.
+    // Dann auch bei abgelehntem Kauf die Ausstattung aus dessen Stand zeigen.
+    const vorher = save.upgrades;
+    const abgelehnt = () => {
+      if (save.upgrades !== vorher) applyCosmetics();
+      return false;
+    };
     const it = SHOP.find((x) => x.id === id);
     // (mit dem neuesten Guthaben entscheiden: Ein anderer Tab hat vielleicht seither gebucht oder gekauft)
     tabs.fresh();
     const lvl = save.upgrades[id] || 0;
-    if (!it || lvl >= UPGRADE_LIMITS[id]) return false;
+    if (!it || lvl !== angebot || lvl >= UPGRADE_LIMITS[id]) return abgelehnt();
     const price = shopPrice(it, lvl);
     // im Minus ist der Shop zu (data.js canBuy), sonst reicht das Guthaben für den Preis oder nicht
     if (!canBuy(save.wallet, price)) {
       audio.bad();
-      return false;
+      return abgelehnt();
     }
     // (kaufen zwei Tabs dasselbe Upgrade auf seiner letzten Stufe, bevor einer vom Kauf des anderen weiß, zählen beide
     // Käufe: eine Stufe über der Grenze, beide bezahlt – tools/PRUEFEN.md, Grenze der Zeile „Ein Tab schreibt über einen
     // Stand, den er noch nicht kennt“)
-    tabs.write(() => {
+    // Der andere Tab kann auch erst beim Neulesen in write sichtbar werden. Nur die angezeigte Stufe kaufen.
+    const gekauft = tabs.write(() => {
+      if (tabs.kaufUnsicher || (save.upgrades[id] || 0) !== angebot || !canBuy(save.wallet, price)) return false;
       save.wallet = Math.round((save.wallet - price) * 100) / 100;
       save.upgrades[id] = lvl + 1;
+      return true;
     });
+    if (!gekauft) return abgelehnt();
     audio.coin();
     applyCosmetics();
     return true;

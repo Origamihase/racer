@@ -550,9 +550,16 @@ try {
   }
   await page.keyboard.up('Enter');
   await unberuehrt('gehaltenes Enter');
+  // Über 1,2 s seit der Frage. Der Browser kann auch für einen Kurzbefehl den fokussierten Knopf
+  // anklicken. Beim Loslassen der Leertaste ist Strg hier schon wieder oben (#541).
+  await page.keyboard.down('Control');
+  await page.keyboard.down('Space');
+  await page.keyboard.up('Control');
+  await page.keyboard.up('Space');
+  await unberuehrt('Strg + Leertaste');
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
-  console.log('✓ Rückfrage beim Zurücksetzen: Doppelklick und gehaltenes Enter löschen nichts');
+  console.log('✓ Rückfrage beim Zurücksetzen: Doppelklick, gehaltenes Enter und Strg + Leertaste löschen nichts');
   // Speicher voll (Code-Audit 11, Befund B1, 19.12.2026): Nahm localStorage keinen Spielstand mehr (die Herkunft teilt
   // ihr Kontingent mit anderen Seiten), lief das Spiel still weiter, und nach dem Neuladen war der Stream fort. Jetzt
   // steht ein Hinweis am Rand (src/ui/speicherhinweis.js, nicht mitten im Bild), bis ein Schreibvorgang wieder

@@ -308,9 +308,17 @@ export class UI {
     // Der obere Streifen liegt zwischen den Feldern links und rechts. Ist dort kein Platz (Handy hochkant), steht er
     // unter den Feldern, statt sie zu überdecken.
     if (typeof ResizeObserver !== 'undefined') {
+      // Das Kürzen einer langen Nachricht kann den beobachteten Chat selbst verkleinern.
+      // Erst im nächsten Bild kürzen, sonst meldet WebKit eine Schleife im ResizeObserver.
+      let geplant = false;
       const ro = new ResizeObserver(() => {
         this.layout();
-        this.trimChat();
+        if (geplant) return;
+        geplant = true;
+        requestAnimationFrame(() => {
+          geplant = false;
+          this.trimChat();
+        });
       });
       ro.observe(info);
       ro.observe(this.chatEl);

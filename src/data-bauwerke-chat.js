@@ -26,6 +26,14 @@ export const BAUWERK_CHAT = {
     'Den echten EM-Pokal sah Adam 2025 auch in einer Kirche, in der Barfüsserkirche ums Eck 🏆⛪', // lbItN-BYlKE 30:53 bis 32:05
     'In der Kirche hier gibt\'s eine Bar! 2025 hieß es in Basel: „Ich bezahle euch ein Bier“ 🍺⛪', // lbItN-BYlKE 29:58
   ],
+  Bayreuth: [
+    'Sind die Statuen da oben echt? Adam 2023: „Das ist doch ein Mensch, wie der sich bewegt“ 🗿', // Rk8wBt3yK2A 11:42 bis 11:47, die Statuen: plan/ORTE.md
+    'Schöne Grüße aus Coburg ans Schloss! 2017 hieß es dort: „Wir kommen schon miteinander aus“ 🏰😄', // 9W-j7EIyuj4 3:21:18 bis 3:21:29
+  ],
+  Berchtesgaden: [
+    'Bemaltes Haus! Adam 2018 in Bielefeld: „Gemälde analysieren? Na klar, können wir machen“ 🎨', // R3Z_xuWR_9w 47:44
+    'Der türkise Balkon! 2024 im Stream der Stadt Kiel stand: „Lasst Adam auf den Balkon“ 😂', // AtOnP6baL8c 10:05
+  ],
   Berlin: [
     'Am Alex hieß es 2017 dauernd: „Wie spät ist es?“ Da oben hängen doch vier Uhren! 🕰️😂', // LGfQ7_gUVdw 4:21 bis 4:37
     'Rathausrot! 2017 ums Eck die Idee: „Haare live im Stream färben und dann noch für Spenden“ 💇😂', // LGfQ7_gUVdw 6:14 bis 6:27
@@ -72,8 +80,20 @@ export const BAUWERK_CHAT = {
     'Da steht der große Bruder! In klein bekam Adam so einen 2026 geschenkt, für Mini Adam 🪑❤️', // im9BUIO-bAs 17:03 bis 17:16
     'Den Stuhl gab\'s 2026 auch in klein. Adam: „Nennt man das schon Fehlproduktion?“ 🪑😂', // im9BUIO-bAs 16:52
   ],
+  Flensburg: [
+    'Wetterfahne auf dem Dach! Adam 2025 in Wacken: „die wunderschöne norddeutsche Brise“ 💨', // iEuybtca6M8 1:35
+    'Weiß, Gelb, Rot! Adam 2023 vor bunten Häusern in Norwegen: „Guck mal, wie schön“ 🏘️', // XRwjv__9TuI 1:20:01
+  ],
   'Freiburg im Breisgau': [
     'Kein Pixelfehler! Adam 2018: „Es ist nur einfach eine generelle Treppchenbildung“ 😂', // iFPh4Q1aXaY 33:18
+  ],
+  'Görlitz': [
+    'Die Alte Waage! Adam 2026 an der Münzwaage im Supermarkt: „Achso, das geht nach Gewicht“ ⚖️', // 1id6oxNrd5k 4:55
+    'Rot, Weiß, Gelb! Adam 2022 in Hamburg: „Ich habe alle bunten Elemente zu Hause vergessen“ 🏠', // _kStNUwezjY 3:08
+  ],
+  Graz: [
+    'Die Kunst steht hier als weiße Figur vorm Rathaus. Graz 2017: „Wenn nicht Kunst, was dann?“ 🎨😂', // 0HELCCdt_1w 2:45 bis 2:50, die vier Figuren: plan/ORTE.md
+    'Am Uhrturm zeigt der große Zeiger die Stunden. Darum 2017 Regen „seit 21 Uhr in der Zukunft“ 🕰️', // Hy8dqfKvJkU 1:30:06, der Zeiger: plan/ORTE.md
   ],
   Göteborg: [
     'Kunst! Adam 2021: „Ich selbst bin ja ein großer Kunstkenner“. – „Ja, glaub ich dir nicht“ 🎨😂', // uVCZlG6ZH1w 6:04 bis 6:08
@@ -100,9 +120,25 @@ export const BAUWERK_CHAT = {
   'Key West': [
     '90 Meilen bis Kuba! Adam 2024: YouTube könnte man glatt erzählen, wir hätten dort gestreamt 🌴😂', // ci4FQHyDId4 24:40
   ],
+  Karlsruhe: [
+    'Mit der Bahn vor die Kirche? Adam 2017: „Da könnte man mit dem ICE durch die Stadt fahren“ 🚄', // hVvaesQ4uh0 5:15:40 bis 5:15:52, es ging um die Straßenbahn in Karlsruhe
+    'Geht die Uhr oben am Turm richtig? 2019 hieß es: „Kirche bimmelt erst um 18 Uhr eins“ ⛪⏰', // IBSfCCOd8pU 0:14
+  ],
   Kissimmee: [
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
+  ],
+  Fritzlar: [
+    'Vier Fachwerkhäuser am Stück! 2019 hatte der VIP-Stream hier zum ersten Mal einen Guide 🏘️', // Wiki, 05.07.2019 Fritzlar - Street Food Festival
+    'Der Ritter vorm Fachwerk wartet: VIP-Brunnen von BrunnenTV wurde 2019 hier der Kump ⚔️⛲', // Wls1JLCBUvU 0:27, Der Kump-Brunnen in Fritzlar
+  ],
+  Regensburg: [
+    'Auf den Zinnen ist Platz für viele Tauben. 2019 traf Adam hier eine echte Taubenschützerin 🕊️❤️', // Y5QNyLM1Gxg 0:23, Regensburg 04.04.2019
+    'Regensburg 2019: Der Kellner sah den Stream und brachte, was der Chat wollte. Dort auch? 🍹', // Y5QNyLM1Gxg 3:29
+  ],
+  Koblenz: [
+    'Sechs Bögen, kaum Interviews: „Meine Quote bei Interviews ist hier nicht so gut heute“ 🎤😅', // SrPchdojOIc 8:24, Koblenz 31.05.2018
+    'Der Rathaushof? Mit Adam gesagt: „nicht so eskalationshaft, aber es ist echt hübsch“ 🏛️😂', // SrPchdojOIc 11:54, dort über einen Park
   ],
   Kopenhagen: [
     'Englische Kirche, dänisches Geld. Adam 2023: „Ich habe vergessen, dass du hier Kronen hast“ 👑⛪', // XRwjv__9TuI 4:52
@@ -139,6 +175,10 @@ export const BAUWERK_CHAT = {
   Malente: [
     '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
     'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
+  ],
+  Lüneburg: [
+    'Für den Brunnen vorm Rathaus war 2017 „sogar eine längere Geschichte ausgedacht“. Erzähl! ⛲📖', // -o6f2Zr1xNM 1:38:37
+    '2017: „Schlossplatz, glaube ich“ … „Rathausplatz, genau.“ Sieht ja auch aus wie ein Schloss 🏰😂', // -o6f2Zr1xNM 1:38:32 bis 1:38:36
   ],
   Marseille: [
     'MC Adam 2023 über den Dächern von Marseille: „Hier ne geile Aussicht“. Von hier aus auch 🎤🏛️', // Twitch-Clip HeadstrongOutstandingBearCharlietheUnicorn-vSJ_fr86xJDbRyGF 0:00
@@ -180,6 +220,10 @@ export const BAUWERK_CHAT = {
   Prag: [
     'Brunnen hinter Gittern! Nürnberg 2018: „Womit die aber nicht gerechnet haben … mit uns“ ⛲😂', // 15dMc9rcCLo 48:12 bis 48:14, hier der alte Brunnen im Käfig
     'Auf Malta hieß es 2018: „Kapelle oder Kirche, bin mir nicht sicher.“ Hier: Kapelle! ⛪🤷', // Kw387jcei5E 11:21
+  ],
+  Saarbrücken: [
+    'Schöne Häuser hier! 2017 im Stream: „Ist halt auch viel Kameratechnik, muss man dazu sagen“ 🎥', // UOBSMzpMcIM 26:52
+    'Die Laterne! 2017 sah der Chat hier eine kaputte, die vor Ort keiner bemerkt hatte 😂', // UOBSMzpMcIM 33:37
   ],
   Salzburg: [
     'Der Dom ist hinten rund! 2018 hieß es: „in die Richtung, in die der Po vom Dom zeigt“ 🍑⛪', // RaxZ46YXOaU 3:01:52
@@ -224,6 +268,10 @@ export const BAUWERK_CHAT = {
   Vatikanstadt: [
     '140 Heilige auf dem Dach! Adam 2022: „Chat, wer ist das da oben?“ Such dir einen aus 🗿😂', // b2Pq4dgkSMg 1:12
     'Alle schauen zu den Statuen hoch. Im Stream 2022 hieß es: „Boah, das sind einige Stühle“ 🪑😂', // b2Pq4dgkSMg 0:52
+  ],
+  Warschau: [
+    'Eine Sonnenuhr! 2022 warnte Adam an der Côte d\'Azur einen Passanten vor der „kaputten“ Uhr ☀️😂', // Wiki, 09.03.2022 Monaco und Nizza; die Sonnenuhr am Eckhaus: plan/ORTE.md
+    'Acht Häuser, aber eine Rechnung: „Versucht mal zum Beispiel in Polen einzeln zu bezahlen“ 💸😂', // 7egdG4gxRYs 7:27
   ],
   Wuppertal: [
     'Rathaus und Schwebebahn: am selben Tag eingeweiht! SkylineTV fuhr 2019 mit der Bahn 🚝👑', // Wiki 07.11.2019

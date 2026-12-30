@@ -45,7 +45,8 @@ const STILL = [
   ['src/save.js', 'return localStorage.getItem(key);', 'Speicher gesperrt: keine Kopie eines unlesbaren Spielstands zu lesen'],
   ['src/save.js', 'return localStorage.getItem(KEY);', 'Speicher gesperrt: kein Spielstand zu lesen (savedText null), das Spiel beginnt mit dem Standard'],
   ['src/save.js', 'const parsed = JSON.parse(raw);', 'Spielstand unlesbar: parseSave gibt null, loadSave sichert ihn unter BROKEN_KEY, der Titel sagt es (saveRescued)'],
-  ['src/save.js', 'localStorage.getItem(PIC_KEY)', 'Speicher gesperrt: keine Bilder, das Album zeichnet seine Karten'],
+  ['src/save.js', 'localStorage.getItem(PIC_KEY)', 'Speicher gesperrt: keine Fotos überschreiben, das Album zeichnet die Karten'],
+  ['src/save.js', "JSON.parse(text || '{}')", 'Beschädigte Bildersammlung: Platz für neue Fotos, für frühere Folgen zeichnet das Album die Karten'],
   ['src/save.js', 'return pics.has(n);', 'Speicher voll: Die ältesten Bilder weichen'],
   ['src/save.js', 'else localStorage.removeItem(PIC_KEY)', 'Speicher gesperrt oder voll: Bilder bleiben, wie sie sind'],
   ['src/save.js', 'localStorage.setItem(KEY, json)', 'Speicher voll: erst weichen Bilder (trimPictures), dann gibt storeSave false zurück'],
@@ -55,7 +56,7 @@ const STILL = [
   ['src/speech.js', 'window.speechSynthesis.pause()', 'Browser: Sprachausgabe verweigert'],
   ['src/speech.js', "new SpeechSynthesisUtterance('')", 'Browser: Sprachausgabe verweigert die Freigabe (unlock) – die nächste Geste versucht es wieder'],
   ['src/ui/drive-hint.js', 'localStorage.getItem(SEEN)', 'Speicher gesperrt (privates Fenster): einmal je Sitzung'],
-  ['src/ui/first-tips.js', 'return localStorage.getItem(KEY)', 'Speicher gesperrt: Tipps von vorn'],
+  ['src/ui/first-tips.js', 'return localStorage.getItem(KEY)', 'Speicher gesperrt: Tipps gelten für die Sitzung, gespeicherte Tipps bleiben erhalten'],
   ['src/ui/first-tips.js', 'localStorage.setItem(KEY, tips.stored)', 'Speicher gesperrt: Tipps nur für diese Sitzung'],
   ['src/ui/fullscreen.js', 'requestFullscreen', 'Browser: Vollbild verweigert'],
   ['src/ui/mapscreen.js', 'trip.reach().km', '* Karte: ist der Weg nicht zu rechnen, fehlt nur die Zeile „Weg“ (der try-Block umschließt die Wegberechnung des Spiels; ohne Weg steht dort „Kein Weg“)'],
@@ -202,6 +203,39 @@ ok(safe && !safe.still, 'src/main.js safeScreen: Ein Fehler des Mittelbildschirm
     delete globalThis.document;
   }
   console.log('3. Fehlerkasten: lässt sich wegklicken, auch wenn der Fehler in jedem Bild wiederkommt; je Meldung ein Eintrag in der Konsole');
+}
+
+// Auch die völlig anonyme Meldung kann von einer echten Ausnahme stammen.
+{
+  const handler = {};
+  const location = { protocol: 'https:' };
+  const konsole = console.error;
+  const meldungen = [];
+  globalThis.window = { location, addEventListener: (art, f) => { handler[art] = f; } };
+  console.error = (...a) => meldungen.push(a);
+  try {
+    await import('../src/ui/errorbox.js?fenster');
+    const anonym = { message: 'Script error.', filename: '', lineno: 0, colno: 0, error: null };
+    for (const protocol of ['https:', 'http:', 'file:', 'data:']) {
+      location.protocol = protocol;
+      for (const zusatz of [{}, { filename: 'game.js' }, { lineno: 1 }, { colno: 1 }, { error: new Error('Defekt') }, { message: 'Script error' }, { message: 'Daten fehlen' }]) {
+        meldungen.length = 0;
+        handler.error({ ...anonym, ...zusatz });
+        ok(meldungen.length === 1, `Skriptfehler bei ${protocol} und ${JSON.stringify(zusatz)}: ${meldungen.length} Meldungen`);
+      }
+    }
+    location.protocol = 'https:';
+    meldungen.length = 0;
+    for (const message of ['ResizeObserver loop completed with undelivered notifications.', 'ResizeObserver loop limit exceeded']) handler.error({ message });
+    ok(!meldungen.length, 'Eine verschobene Größenmeldung erreicht den Fehlerkasten');
+    handler.error({ message: 'ResizeObserver loop limit exceeded', error: new Error('Defekt') });
+    handler.error({ message: 'Fehler vor ResizeObserver loop' });
+    handler.unhandledrejection({ reason: 'Script error.' });
+    ok(meldungen.length === 3 && meldungen[2][0] === '[Ablauf]', 'Echte Ausnahme oder abgelehntes Promise fehlt');
+  } finally {
+    console.error = konsole;
+    delete globalThis.window;
+  }
 }
 
 console.log(`fehlerkasten-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen; ${alle} catch-Blöcke in ${quellen.length} Dateien, ${stille} davon still)`);

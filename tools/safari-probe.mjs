@@ -12,29 +12,14 @@
 //   npm run safari -- iphone        nur einer der Läufe (rechner, iphone)
 //   SAFARI_BILD=ordner npm run safari   legt je Lauf ein Bildschirmfoto ab
 import { webkit, devices } from 'playwright';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { spielserver } from './lib/spielserver.mjs';
 import { mkdirSync } from 'node:fs';
-import { dirname, extname, join, normalize } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
-const ARTEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
-// wie GitHub Pages: docs/ über http (WebKit lädt Module und Audio von file:// anders als vom Server)
-const server = createServer(async (req, res) => {
-  const pfad = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
-  try {
-    if (pfad.split(/[/\\]/).includes('..')) throw new Error('außerhalb von docs/');
-    const body = await readFile(join(docs, pfad || 'index.html'));
-    res.writeHead(200, { 'content-type': ARTEN[extname(pfad || 'index.html')] || 'application/octet-stream' });
-    res.end(body);
-  } catch {
-    res.writeHead(404);
-    res.end();
-  }
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const seite = `http://127.0.0.1:${server.address().port}/index.html?debug`;
+const server = await spielserver(docs);
+const seite = server.origin + '/index.html?debug';
 
 const LAEUFE = {
   rechner: { viewport: { width: 1280, height: 720 } },
@@ -189,6 +174,41 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
         }
       }
       ok(`${knoepfe.length} Touch-Knöpfe angetippt`);
+    }
+
+    if (handy) {
+      schritt = 'Lange erste Chatnachricht';
+      const chat = await page.evaluate(async () => {
+        const { ui } = window.__MA;
+        const alt = __MA.frozen;
+        const stand = [...ui.chatList.childNodes];
+        const neu = ui.chatNeu;
+        const bild = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const meldungen = [];
+        const melde = (e) => {
+          if (/ResizeObserver loop/.test(e.message)) meldungen.push(e.message);
+        };
+        try {
+          // Ein einzelner langer Beitrag im leeren Chat. Die normale Spielschleife darf ihn
+          // hier nicht vor dem Größenbeobachter kürzen, sonst fehlt die Gegenprobe.
+          __MA.frozen = true;
+          ui.chatList.replaceChildren();
+          await bild();
+          window.addEventListener('error', melde);
+          ui.chat({ name: 'Probe', text: 'Am Brunnen '.repeat(60) });
+          await bild();
+          const zeile = ui.chatList.lastElementChild;
+          return { sichtbar: zeile.offsetHeight > 0 && zeile.classList.contains('cut') && !zeile.classList.contains('gone'), meldungen };
+        } finally {
+          window.removeEventListener('error', melde);
+          ui.chatList.replaceChildren(...stand);
+          ui.chatNeu = neu;
+          ui.trimChat();
+          __MA.frozen = alt;
+        }
+      });
+      pruefe(chat.sichtbar && !chat.meldungen.length, 'Chat wurde nicht sauber gekürzt ' + JSON.stringify(chat));
+      ok('lange erste Chatnachricht ohne Rückkopplung gekürzt');
     }
 
     schritt = 'Fehler';

@@ -698,6 +698,39 @@ for (const mode of MODES) {
     }
     await finish(w, `${L}, Tab im Hintergrund (${weg})`);
   }
+  // Nach Freigabe der Sperre darf ein Lesefehler weder die Buchung verhindern noch einen älteren Betrag buchen.
+  if (wirken(mode)) for (const ende of ['Absturz', 'Schließen']) {
+    const w = new Welt(mode);
+    const a = await w.open('a');
+    const b = await w.open('b');
+    await w.act(a, () => a.start());
+    await w.act(a, () => a.drive(222, 900));
+    await w.act(a, () => a.interim());
+    await w.idle();
+    const schliesst = ende === 'Schließen';
+    if (schliesst) {
+      await w.act(a, () => a.drive(11, 10));
+      await w.close(a);
+    } else await w.crash(a);
+    // Der neue Text ist schon da, das Ereignis kommt erst nach der Buchung.
+    const spaeter = b.tasks.filter((t) => t.kind === 'storage');
+    b.tasks = b.tasks.filter((t) => t.kind !== 'storage');
+    const lesen = localStorage.getItem;
+    let n = 0;
+    localStorage.getItem = (k) => {
+      if (k === SAVE_KEY && ++n === (schliesst ? 2 : 1)) throw new Error('Zugriff gesperrt');
+      return lesen(k);
+    };
+    await w.idle();
+    localStorage.getItem = lesen;
+    const soll = schliesst ? 233 : 222;
+    const s = stored();
+    const was = `${L}, Lesefehler bei ${ende}`;
+    ok(!s.pending && s.wallet === soll && s.stats.runs === 1 && b.save.wallet === soll && b.booked === 1, `${was}: Speicher ${s.wallet} €, Seite ${b.save.wallet} €, erwartet ${soll} €`);
+    b.tasks.push(...spaeter);
+    await w.idle();
+    await finish(w, was);
+  }
   // zwei Tabs: A schließt mitten im Stream, B steht im Titel – B bucht ihn (und sagt es), einmal
   {
     const w = new Welt(mode);
@@ -1432,6 +1465,33 @@ for (const mode of MODES) {
     ok(s.visits.Hanau === 1 && s.visits.Fulda === 1, `${was}: Hanau ${s.visits.Hanau}, Fulda ${s.visits.Fulda} statt je 1`);
     await finish(w, was);
   }
+  // Wenn nur das Lesen gesperrt ist, darf A den neueren Stand von B nicht durch die eigene Kopie ersetzen.
+  // Sobald A wieder lesen kann, müssen die Besuche beider Seiten genau einmal dastehen (#540).
+  for (const anzahl of [1, 3, 30]) {
+    const was = `${L}: Lesen gesperrt bei ${anzahl} Schreibversuchen`;
+    const w = new Welt(mode);
+    const a = await w.open('a');
+    ok(w.box.has(SAVE_KEY) && !a.tabs.failed && !speicherFehlt(), `${was}: Schon der erste Start bei leerem Speicher scheitert`);
+    const b = await w.open('b');
+    await w.idle();
+    await w.run(b, () => b.besuchen('Fulda'));
+    await w.zeit();
+    w.kill(b);
+    const vorher = w.seq;
+    const lesen = globalThis.localStorage.getItem;
+    globalThis.localStorage.getItem = (k) => {
+      if (k === SAVE_KEY && w.current === a) throw Object.assign(new Error('Lesen gesperrt'), { name: 'SecurityError' });
+      return lesen(k);
+    };
+    for (let i = 0; i < anzahl; i++) await w.run(a, () => a.besuchen('Hanau'));
+    globalThis.localStorage.getItem = lesen;
+    ok(w.seq === vorher && stored().visits.Fulda === 1, `${was}: A schreibt, ohne den Besuch von B gelesen zu haben`);
+    ok(a.tabs.failed && speicherFehlt() && a.save.visits.Hanau === anzahl, `${was}: Hinweis oder Besuche der Seite fehlen`);
+    await w.run(a, () => a.besuchen('Hanau'));
+    const s = stored();
+    ok(s.visits.Fulda === 1 && s.visits.Hanau === anzahl + 1 && !a.tabs.failed && !speicherFehlt(), `${was}: Nach Freigabe ${JSON.stringify(s.visits)}, Hinweis ${speicherFehlt()}`);
+    await finish(w, was);
+  }
   // Befund 3: Ein Besuch kommt nicht in den Speicher (voll oder gesperrt); danach nimmt er wieder an, und die Seite geht
   // ohne offenen Stream zu oder wird eingefroren: Beim Verlassen schreibt sie ihn. (Vorher schrieb sie ohne Stream nur,
   // was dem Stand im Speicher fehlte, seit ein anderer darüber geschrieben hatte – nicht, was nie hineinkam. Gegenstück:
@@ -1882,7 +1942,7 @@ for (const locks of ['halten', null]) {
     const A = JSON.stringify(alt);
     const B = JSON.stringify(neu);
     // was die ersten Lesevorgänge liefern, danach immer B oder was der Start selbst geschrieben hat
-    for (const [wann, folge] of [['nichts dazwischen', [B]], ['vor dem zweiten Lesen', [A, B]], ['vor dem dritten Lesen', [A, A, B]], ['das erste Lesen leer', [null, B]], ['das erste Lesen scheitert', [WIRFT, B]], ['das zweite Lesen scheitert', [B, WIRFT, B]]]) {
+    for (const [wann, folge] of [['nichts dazwischen', [B]], ['vor dem zweiten Lesen', [A, B]], ['vor dem dritten Lesen', [A, A, B]], ['das erste Lesen leer', [null, B]], ['das erste Lesen scheitert', [WIRFT, B]], ['das zweite Lesen scheitert', [B, WIRFT, B]], ['das dritte Lesen scheitert', [A, A, WIRFT, B]], ['bis zum nächsten Schreiben gesperrt', [A, A, WIRFT, WIRFT]], ['beim Start ganz gesperrt', [WIRFT, WIRFT, WIRFT, WIRFT]]]) {
       let box = B;
       let i = 0;
       globalThis.localStorage = {
@@ -1906,7 +1966,20 @@ for (const locks of ['halten', null]) {
             super(save, { ...o, locks, wait: tick });
           }
         };
-        const seite = start(loadSave, MitSperre, refundMegafon, upcomingStart, () => {}, false, () => {}, { getElementById: () => null }, () => false, { refresh: () => {} });
+        const laden = () => start(loadSave, MitSperre, refundMegafon, upcomingStart, () => {}, false, () => {}, { getElementById: () => null }, () => false, { refresh: () => {} });
+        const seite = laden();
+        if (folge.at(-1) === WIRFT) {
+          // Erst nach dem Start lesbar. Ein Besuch schreibt den neuen Stand, der nächste Start muss ihn wiederfinden.
+          ok(box === B && seite.tabs.failed, `${fall}: Der gesperrte Stand wurde überschrieben oder der Hinweis fehlt`);
+          for (let t = 0; t < 4; t++) await tick();
+          seite.tabs.write(() => (seite.save.visits.Mainz = 1));
+          const naechste = laden();
+          for (let t = 0; t < 4; t++) await tick();
+          const da = loadSave();
+          ok(!da.pending && da.wallet === 2837.77 && naechste.save.wallet === da.wallet, `${fall}: Nach Freigabe ${da.wallet} € statt 2837,77 €`);
+          ok(da.visits.Mainz === 1 && da.visits.Fulda === neu.visits.Fulda && !seite.tabs.failed, `${fall}: Nach Freigabe fehlen Besuche oder der Speicherhinweis bleibt`);
+          continue;
+        }
         for (let t = 0; t < 4; t++) await tick();
         // der Titel zeigt den Spielstand dieser Seite: Die Buchung und die Erstattung stehen schon beim ersten Mal da
         ok(seite.save.wallet === 2837.77 && !seite.save.pending, `${fall}: Der Titel zeigt ${seite.save.wallet} €${seite.save.pending ? ' und bucht den Zwischenstand nicht' : ''} statt 2837,77 €`);

@@ -336,6 +336,43 @@ const pic = (n, len) => 'data:image/webp;base64,' + String(n % 10).repeat(len - 
   locked = false;
   ok(!threw, 'Gesperrter Speicher wirft');
 }
+// Ein fehlender Schlüssel beim ersten Bild ist ein lesbarer, leerer Speicher.
+{
+  box.clear();
+  const s = structuredClone(DEFAULT_SAVE);
+  const e = addEpisode(s, { place: idx('Hanau'), t: 1000, clock: 60, roll: 1 });
+  storeSave(s);
+  ok(localStorage.getItem(PIC_KEY) === null, 'Vor dem ersten Foto ist schon ein Bild gespeichert');
+  const bild = pic(1, 500);
+  ok(storePicture(e.n, bild, e) && loadPictures().get(e.n) === bild, 'Der allerersten Folge fehlt das Foto');
+}
+// Nur das Lesen der Bilder scheitert. Ein erneut erlaubtes Schreiben darf die früheren Fotos nicht ersetzen.
+for (const sperre of [1, 2, 30]) {
+  box.clear();
+  const s = structuredClone(DEFAULT_SAVE);
+  const folge = (t) => addEpisode(s, { place: idx('Hanau'), t, clock: 60, roll: 1 });
+  for (let i = 1; i <= 3; i++) {
+    const e = folge(1000 * i);
+    storeSave(s);
+    ok(storePicture(e.n, pic(i, 500), e), 'Bild fehlt schon vor der Sperre');
+  }
+  const ziel = folge(4000);
+  storeSave(s);
+  const alt = box.get(PIC_KEY);
+  const lesen = localStorage.getItem;
+  let versuche = 0;
+  localStorage.getItem = (key) => {
+    if (key === PIC_KEY && ++versuche <= sperre) throw new Error('Zugriff gesperrt');
+    return lesen(key);
+  };
+  const bild = pic(4, 500);
+  const fertig = storePicture(ziel.n, bild, ziel);
+  localStorage.getItem = lesen;
+  const jetzt = loadPictures();
+  ok([1, 2, 3].every((n) => jetzt.get(n) === pic(n, 500)), `Nach ${sperre} Lesefehlern fehlen frühere Bilder: ${[...jetzt.keys()]}`);
+  ok(sperre === 1 ? fertig && jetzt.get(4) === bild : !fertig && box.get(PIC_KEY) === alt, `${sperre} Lesefehler: unerwartetes Ergebnis ${fertig}`);
+  ok(storePicture(ziel.n, bild, ziel) && loadPictures().size === 4, 'Nach Freigabe müssen alle vier Bilder da sein');
+}
 // Zurücksetzen löscht auch die Bilder
 {
   box.clear();

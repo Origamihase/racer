@@ -280,24 +280,26 @@ const NB = ' ';
   ok(!canBuy(-0.01, 0) && !canBuy(-500, 90) && !canBuy(89.99, 90) && canBuy(90, 90) && canBuy(5000, 1900), 'canBuy: falsche Grenze');
   // der Kauf aus main.js, so wie er dort steht (mit Ersatz für Ton, Speicher und Kosmetik)
   const main = src('src/main.js');
-  const at = main.indexOf('  buy: (id) => {');
+  const at = main.indexOf('  buy: (id');
   const body = main.slice(at + '  buy: '.length, main.indexOf('\n  },\n', at) + 4);
   ok(at > 0 && /if \(!canBuy\(save\.wallet, price\)\)/.test(body), 'main.js: der Kauf fragt nicht canBuy');
   const sounds = [];
+  let weste;
   const save = { wallet: -500, upgrades: {} };
   let stored = 0;
   // (geschrieben wird über tabs: neu lesen, ändern, schreiben – main/tabs.js write)
   const tabs = { fresh: () => {}, write: (change) => (stored++, change ? change(save) : undefined) };
-  const buy = new Function('SHOP', 'UPGRADE_LIMITS', 'shopPrice', 'canBuy', 'save', 'audio', 'tabs', 'applyCosmetics', 'return ' + body)(
-    SHOP, UPGRADE_LIMITS, shopPrice, canBuy, save, { bad: () => sounds.push('bad'), coin: () => sounds.push('coin') }, tabs, () => {});
+  const kaufFuer = (konto, seite, kosmetik) => new Function('SHOP', 'UPGRADE_LIMITS', 'shopPrice', 'canBuy', 'save', 'audio', 'tabs', 'applyCosmetics', 'return ' + body)(
+    SHOP, UPGRADE_LIMITS, shopPrice, canBuy, konto, { bad: () => sounds.push('bad'), coin: () => sounds.push('coin') }, seite, kosmetik);
+  const buy = kaufFuer(save, tabs, () => (weste = !!save.upgrades.weste));
   const cheap = SHOP.reduce((a, b) => (shopPrice(b, 0) < shopPrice(a, 0) ? b : a));
-  ok(buy(cheap.id) === false && save.wallet === -500 && !save.upgrades[cheap.id] && stored === 0 && sounds.pop() === 'bad', `Kauf bei −500 €: ${JSON.stringify(save)}`);
+  ok(buy(cheap.id, 0) === false && save.wallet === -500 && !save.upgrades[cheap.id] && stored === 0 && sounds.pop() === 'bad', `Kauf bei −500 €: ${JSON.stringify(save)}`);
   save.wallet = -0.01;
-  ok(buy('weste') === false && save.wallet === -0.01 && !save.upgrades.weste, 'Kauf bei −0,01 €: nicht abgelehnt');
+  ok(buy('weste', 0) === false && save.wallet === -0.01 && !save.upgrades.weste, 'Kauf bei −0,01 €: nicht abgelehnt');
   // spätere Streams bringen das Guthaben ins Plus: Dann geht der Kauf wieder
   settleStream(Object.assign(save, { best: {}, stats: {} }), { money: 600.01, distance: 9000 });
   const price = shopPrice(cheap, 0);
-  ok(save.wallet === 600 && buy(cheap.id) === true && save.wallet === 600 - price && save.upgrades[cheap.id] === 1 && stored === 1 && sounds.pop() === 'coin', `Kauf im Plus: ${JSON.stringify({ w: save.wallet, u: save.upgrades })}`);
+  ok(save.wallet === 600 && buy(cheap.id, 0) === true && save.wallet === 600 - price && save.upgrades[cheap.id] === 1 && stored === 1 && sounds.pop() === 'coin', `Kauf im Plus: ${JSON.stringify({ w: save.wallet, u: save.upgrades })}`);
   // der Shop zeigt es: im Minus der Grund oben und alle Knöpfe gesperrt; im Plus wie immer
   const menus = Object.create(Menus.prototype);
   const shopAt = (wallet) => {
@@ -315,7 +317,92 @@ const NB = ' ';
   ok(!plus.lock && plus.buys.every((b) => !b.disabled && /^Kaufen · /.test(b.textContent)), `Shop mit ${top} €: gesperrt`);
   const some = shopAt(150);
   ok(!some.lock && some.buys.some((b) => !b.disabled) && some.buys.some((b) => b.disabled && / · fehlt noch /.test(b.textContent)), 'Shop mit 150 €: „fehlt noch“ fehlt oder alles gesperrt');
+  // Zwei Tabs im Shop (#540). Der andere kauft, nachdem der Knopf gezeichnet wurde. Seine Änderung kommt
+  // entweder vor der Preisprüfung an oder erst beim Neulesen unmittelbar vor dem Abbuchen.
+  const it = SHOP.find((x) => x.id === 'boost');
+  const letzte = UPGRADE_LIMITS[it.id] - 1;
+  for (const zeit of ['fresh', 'write']) for (const stufe of [0, letzte]) {
+    const preis = shopPrice(it, stufe);
+    for (const fall of ['anderer Kauf', 'genau passend', 'ein Cent zu wenig', 'im Minus']) {
+      const fremd = fall === 'anderer Kauf';
+      const passt = fall === 'genau passend';
+      const geld = fremd ? 10000 : passt ? preis : fall === 'im Minus' ? -3 : preis - 0.01;
+      const stand = (w, n) => Object.assign(save, { wallet: w, upgrades: { [it.id]: n } });
+      stand(10000 + preis, stufe);
+      const lesen = (t) => {
+        if (zeit !== t) return;
+        stand(geld, stufe + Number(fremd));
+        if (fremd) save.upgrades.weste = 1;
+      };
+      tabs.fresh = () => lesen('fresh');
+      tabs.write = (change) => {
+        lesen('write');
+        return change(save);
+      };
+      sounds.length = 0;
+      weste = false;
+      const shop = node('div');
+      menus.screens = { shop };
+      menus.boughtAt = -Infinity;
+      menus.watchScroll = () => {};
+      menus.h = { buy, dataFor: () => save };
+      menus.render_shop(shop, save);
+      const knopf = () => all(shop).find((b) => b.dataset?.action === 'buy' && b.dataset.id === it.id);
+      const was = `Shop, ${zeit}, Stufe ${stufe}, ${fall}`;
+      menus.action('buy', knopf(), { detail: 1, timeStamp: 5000 });
+      const soll = stufe + Number(fremd || passt);
+      ok(save.wallet === (passt ? 0 : geld) && save.upgrades[it.id] === soll, `${was}: ${save.wallet} €, Stufe ${save.upgrades[it.id]}`);
+      ok(sounds.filter((s) => s === 'coin').length === Number(passt), `${was}: Kaufklang ${sounds}`);
+      ok(weste === fremd, was + ": Die Weste des anderen Tabs fehlt oder taucht ohne Kauf auf");
+      const neu = knopf();
+      ok(soll > letzte ? !neu : Number(neu?.dataset.stufe) === soll && !!neu.disabled === !fremd, `${was}: falscher Knopf nach dem Kauf`);
+    }
+  }
   // Titel, Pause und Abspann führen in denselben Shop: Nur Titel und Abspann haben den Knopf, die Pause keinen
+  // Hat eine andere Seite schon gezahlt, darf ein Lesefehler den Kauf nicht bis zum nächsten
+  // Schreiben aufschieben. Wer von Anfang an lokal spielt, darf aber weiter einkaufen.
+  {
+    const { Tabs } = await import('../src/main/tabs.js');
+    const { SAVE_KEY } = await import('../src/save.js');
+    const lesen = localStorage.getItem;
+    for (const art of ['im Shop', 'ab dem zweiten Lesen', 'immer lokal']) {
+      const lokal = art === 'immer lokal';
+      box.clear();
+      const it = SHOP.find((v) => v.id === 'boost');
+      const lvl = UPGRADE_LIMITS[it.id] - 1;
+      const geld = shopPrice(it, lvl);
+      storeSave({ ...structuredClone(DEFAULT_SAVE), wallet: geld, upgrades: { boost: lvl } });
+      const sperre = (k) => {
+        if (k === SAVE_KEY) throw new Error('Zugriff gesperrt');
+        return lesen(k);
+      };
+      if (lokal) {
+        box.clear();
+        localStorage.getItem = sperre;
+      }
+      const stand = loadSave();
+      if (art === 'ab dem zweiten Lesen') localStorage.getItem = sperre;
+      const seite = new Tabs(stand, { id: 'a', locks: null, hooks: { open: () => false, settings: () => null } });
+      if (lokal) stand.wallet = geld;
+      else {
+        const b = { ...structuredClone(stand), wallet: 0, upgrades: { boost: lvl + 1 } };
+        storeSave(b);
+      }
+      localStorage.getItem = sperre;
+      const kaufen = kaufFuer(stand, seite, () => {});
+      sounds.length = 0;
+      const gekauft = kaufen(it.id, lokal ? 0 : lvl);
+      const ziel = lokal ? 1 : lvl;
+      ok(gekauft === lokal && stand.upgrades.boost === ziel && sounds.includes('coin') === lokal && seite.failed, 'Kauf bei Lesesperre ' + art);
+      localStorage.getItem = lesen;
+      seite.write(() => (stand.visits.Mainz = 1));
+      const nach = loadSave();
+      const rest = lokal ? geld - shopPrice(it, 0) : 0;
+      ok(!seite.failed && nach.visits.Mainz === 1 && nach.wallet === rest && nach.upgrades.boost === (lokal ? 1 : lvl + 1), 'Nach Freigabe ' + art + ': ' + JSON.stringify([nach.wallet, nach.upgrades.boost]));
+    }
+    box.clear();
+  }
+
   const m = src('src/ui/menus.js');
   const pause = m.slice(m.indexOf('  render_pause('), m.indexOf('  render_over('));
   ok(!/'shop'/.test(pause) && (m.match(/button\(menu, '🛒 {1,2}Shop', 'shop'\)/g) || []).length === 2, 'Shop-Knöpfe: Titel und Abspann, nicht die Pause');
