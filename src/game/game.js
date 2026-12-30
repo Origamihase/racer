@@ -807,7 +807,13 @@ export class Game {
       const badge = this.fanclubBadge(name);
       if (badge) opts = { ...opts, badge };
     }
+    this.gefallen(text);
     if (this.ui.chat) this.ui.chat({ name, text: fillTemplate(text), ...opts });
+  }
+
+  /** Diese Worte waren eben zu lesen oder zu hören (Chat, Sprachdurchsage, eine Szene): Der Chat bringt sie nicht bald noch einmal. */
+  gefallen(text) {
+    this.erzaehlt.merke(text, this.chatNr);
   }
 
   /**
@@ -831,7 +837,7 @@ export class Game {
    * Eine Zeile aus dem Vorrat. Jeder Satz kommt einmal dran, bevor sich einer wiederholt, und danach einer von denen, die
    * am längsten nicht im Chat standen – zweimal derselbe Satz untereinander sähe nach einem Fehler aus. Kurze Rufe („F“)
    * dürfen sich häufen, die merkt sich der Chat nicht. Was in den letzten Streams schon dran war, wartet, solange der
-   * Vorrat etwas anderes hat (save.chatspuren).
+   * Vorrat etwas anderes hat (save.chatspuren), ebenso ein Zitat, das eben mit anderen Worten drumherum fiel (erzaehlt.js).
    * (22.12.2026: Vorher merkte er sich nur die letzten 14 Sätze. Von rund 440 Randbemerkungen in einer Stunde waren nur
    * rund 300 verschieden, einzelne kamen bis zu sechsmal. 29.12.2026: Jeder Stream begann ohne Gedächtnis. Wer zwei zu
    * zwölf Minuten hintereinander spielte, las im zweiten jeden vierten Satz noch einmal, bei über 4000 im Vorrat.)
@@ -851,23 +857,40 @@ export class Game {
       // nur er übrig, und wer trödelte, las bis zu 20-mal in einer Minute „zzz“ (22.12.2026, von Codex gefunden)
       const saetze = fits.filter((l) => l.length > 3 && !(ruhe && this.chatNr - wann.get(l) < ruhe));
       if (!saetze.length) return '';
-      let dran = saetze.filter((l) => !wann.has(l));
+      const heuteNeu = saetze.filter((l) => !wann.has(l));
+      let dran = heuteNeu;
       if (dran.length) {
         const alt = this.chatFrueher;
         const neu = alt.size ? dran.filter((l) => !alt.has(spur(l))) : dran;
-        dran = neu.length ? neu : aelteste(dran, (l) => alt.get(spur(l)));
+        dran = neu.length ? neu : aelteste([...dran], (l) => alt.get(spur(l)));
       } else {
         dran = aelteste(saetze, (l) => wann.get(l));
         // (keiner der letzten 14 Sätze, solange ein anderer passt)
         const frisch = dran.filter((l) => !this.eben(l));
         if (frisch.length) dran = frisch;
       }
-      line = dran[Math.floor(rnd() * dran.length)];
+      // Fiel sein Zitat eben erst, mit anderen Worten drumherum, kommt ohne neuen Wurf ein anderer Satz: einer, der heute noch
+      // nicht dran war, sonst einer, der lange zurückliegt. Hat der Vorrat nichts anderes, bleibt es bei ihm (mit ruhe: keiner)
+      const wurf = rnd();
+      line = this.andererSatz(dran, wurf) || this.andererSatz(heuteNeu, wurf)
+        || this.andererSatz(aelteste(saetze.filter((l) => wann.has(l) && !this.eben(l)), (l) => wann.get(l)), wurf)
+        || (ruhe ? '' : dran[Math.floor(wurf * dran.length)]);
+      if (!line) return '';
       wann.set(line, ++this.chatNr);
       this.merkeZeile(spur(line));
     }
     // (auch die Stadt eines Grußes würfelt der Zufall des Chats: fillTemplate fände sonst eine Lücke und würfelte selbst)
     return line.replace(/\{city\}/g, () => CHAT_CITIES[Math.floor(rnd() * CHAT_CITIES.length)]);
+  }
+
+  /** Ab der Stelle wurf (0 bis 1) der nächste aus saetze, dessen Zitat nicht eben erst in anderen Worten fiel (erzaehlt.js); sonst ''. */
+  andererSatz(saetze, wurf) {
+    const ab = Math.floor(wurf * saetze.length);
+    for (let k = 0; k < saetze.length; k++) {
+      const l = saetze[(ab + k) % saetze.length];
+      if (!this.erzaehlt.schon(l, this.chatNr, this.chatWann.get(l))) return l;
+    }
+    return '';
   }
 
   /** Eine Zeile steht im Chat: Ihr Merkmal m kommt ans Ende von save.chatspuren (wie Durchsagen.merke). */

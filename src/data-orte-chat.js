@@ -2954,8 +2954,8 @@ export const ORT_CHAT = {
     'Santa Monica 2022: Automuseum, FBI-Tower, Pier. BrunnenTV zeigt den Trinkbrunnen 🚰',
   ],
   'Santo Domingo Este': [
-    'Santo Domingo! Stadttour im April 2026, fast fünf Stunden bis nach Mitternacht 🌴',
-    'Santo Domingo 2026: fast fünf Stunden Stadttour, und die Kamera hält Adam selbst 💪🌴',
+    'Santo Domingo! Stadttour im April 2026, fast fünf Stunden 🌴',
+    'Santo Domingo 2026: Bis nach Mitternacht hält Adam die Kamera selbst 💪🌴',
     'Santo Domingo hat zwei Brunnen nebeneinander. Herr Schönnbrun putzt erst mal die Brille ⛲🤓',
   ],
   Scharbeutz: [

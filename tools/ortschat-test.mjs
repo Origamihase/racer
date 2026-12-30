@@ -18,6 +18,7 @@ import { MEME_CHAT } from '../src/data-memes.js';
 import { places } from '../src/map/graph.js';
 import { FACTS, ORTSGEDAECHTNIS } from '../src/game/parts/ereignisse.js';
 import { untag } from '../src/game/parts/stream.js';
+import { nichtsNeues } from '../src/game/erzaehlt.js';
 import { kern } from '../src/game/durchsagen.js';
 import { ANDENKEN, andenkenAm } from '../src/data-andenken.js';
 
@@ -206,20 +207,23 @@ ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier}
     g.world.town = () => ({ plan: { place: places[place], andenken: stueck } });
     g.ortReset();
     const geteilt = (l, satz) => [...kern(untag(l), key)].filter((w) => kern(satz, key).has(w)).length;
+    const gesagt = [];
+    // (was nach dem Gesagten nichts Neues mehr bringt, wartet auf einen anderen Stream: Abschnitt darunter)
+    const wartet = (x) => g.erzaehlt.schon(untag(x), g.chatNr) || gesagt.some(({ l }) => nichtsNeues(kern(untag(x), key), kern(l, key)));
     const offen = () => {
       g.ortCtx = { drin: true, key };
       const l = ORT_CHAT[key].filter((x) => !g.ortUsed.has(x) && g.fits(x));
       g.ortCtx = null;
       return l;
     };
-    const gesagt = [];
-    for (let i = 0; i < 400 && offen().length && gesagt.length < ORT_CHAT[key].length; i++) {
+    for (let i = 0; i < 400 && offen().some((x) => !wartet(x)); i++) {
       g.t += ORTSGEDAECHTNIS.drin[1] + 1;
-      const vorher = offen();
+      const vorher = offen().filter((x) => !wartet(x));
       const l = g.ortChat();
       if (l && ORT_CHAT[key].some((x) => untag(x) === l)) gesagt.push({ l, vorher });
+      if (l) g.chat(l);
     }
-    return { gesagt, geteilt };
+    return { gesagt, geteilt, warten: offen().length };
   };
   let [weg, zuletzt] = [0, 0];
   g.ds.erzaehlt = () => false; // (was die Durchsagen erzählt haben, prüft durchsagen-test)
@@ -244,6 +248,26 @@ ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier}
     ok(gesagt.some(({ l }) => geteilt(l, satz) > 1), `Volente ${start ? 'als Startort' : 'ohne Fundstück'}: Die Zeile mit der Schildkröte fehlt`);
   }
   console.log(`  Fundstücke: ${weg} Zeilen erzählen dieselbe Geschichte und bleiben dort weg, ${zuletzt} mit einem gemeinsamen Wort kommen zuletzt`);
+
+  // --- zwei Zeilen über dasselbe: In einem Stream kommt nur eine, oder erst die knappe und dann die mit dem Witz ---------
+  // (Code-Audit 11 R81-A29, 31.12.2026: „Prag 2021: Spielemuseum mitten im Einkaufszentrum“ und zehn Sekunden später „Prag
+  // 2021: Spielemuseum im Einkaufszentrum“. In 67 Orten sagte eine Zeile nach einer anderen nichts Neues)
+  let gehalten = 0;
+  const stumm = [];
+  for (const key of Object.keys(ORT_CHAT)) {
+    const { gesagt, warten } = besuch(key, 0, undefined);
+    const worum = gesagt.map(({ l }) => kern(l, key));
+    if (!gesagt.length) stumm.push(key);
+    worum.forEach((w, i) => worum.slice(0, i).forEach((v, j) => ok(!nichtsNeues(w, v), `${key}: „${gesagt[i].l}“ sagt nach „${gesagt[j].l}“ nichts Neues`)));
+    if (warten) gehalten++;
+  }
+  ok(!stumm.length, `zu diesen Orten fällt dem Chat nichts mehr ein: ${stumm.join(', ')}`);
+  ok(gehalten > 20, `nur in ${gehalten} Orten blieb eine Zeile weg, die dasselbe erzählt, prüft der Abschnitt noch?`);
+  // Keine fällt ganz weg: In einem anderen Stream ist die andere dran
+  const prag = ORT_CHAT.Prag.filter((l) => l.includes('Einkaufszentrum')).map(untag);
+  const kam = new Set(Array.from({ length: 30 }, () => besuch('Prag', 0, undefined).gesagt.map(({ l }) => l).filter((l) => prag.includes(l))).flat());
+  ok(prag.length === 2 && kam.size === 2, `Prag: In 30 Besuchen kamen nur ${kam.size} von ${prag.length} Zeilen zum Spielemuseum`);
+  console.log(`  Zwei Zeilen über dasselbe: in ${gehalten} Orten wartet eine auf einen anderen Stream`);
 }
 
 // --- der Zufall des Chats: ohne Ortsgedächtnis verläuft der Stream sonst genauso -------------------------------------

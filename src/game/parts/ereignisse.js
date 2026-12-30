@@ -13,6 +13,7 @@ import { curvePoint } from '../../curve.js';
 import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, STAPEL, kern } from '../durchsagen.js';
+import { Erzaehlt, nichtsNeues } from '../erzaehlt.js';
 import { istZeitAm } from '../festzeit.js';
 import { FRIST } from '../frist.js';
 import { jahreszeit } from '../../world/jahreszeit.js';
@@ -507,6 +508,7 @@ export const FACTS = {
  * (fundstueckHier): Zwei gemeinsame Wörter, und die Zeile bleibt in diesem Ort weg; eins, und sie kommt nach allen anderen.
  * (Code-Audit 11 R80-A12, 30.12.2026: „Ich sehe aus wie so eine Schildkröte“ stand in Volente zweimal in einer Minute im
  * Chat. Eins genügt hier nicht: In Binz handelt alles von Prora, dort bliebe der Chat stumm)
+ * Und von zwei Zeilen über dasselbe kommt in einem Stream nur eine, wenn die andere danach nichts Neues bringt (erzaehlt.js).
  */
 export const ORTSGEDAECHTNIS = { share: 0.6, drin: [8, 14], ziel: [28, 55], zielAnteil: 0.6, echo: 20 };
 // Radarwarner (Shop): so viele Meter vor dem Tempo-120-Schild eines Blitzers schlägt er an (ahead); erst piept das
@@ -515,9 +517,11 @@ export const ORTSGEDAECHTNIS = { share: 0.6, drin: [8, 14], ziel: [28, 55], ziel
 export const RADAR = { ahead: 180, lead: 0.7, stale: 3 };
 
 export class EreignissePart {
-  /** Das Ortsgedächtnis vergisst (neuer Stream): keine Zeile ist schon gelaufen. */
+  /** Das Ortsgedächtnis vergisst (neuer Stream): keine Zeile ist schon gelaufen, und nichts ist erzählt (erzaehlt.js). */
   ortReset() {
+    this.erzaehlt = new Erzaehlt();
     this.ortUsed = new Set();
+    this.ortKern = new Map(); // worum es in den Zeilen eines Ortes schon ging (kern), je Schlüssel eine Liste
     this.ortN = new Map();
     this.ortChatT = 0;
     this.ortCtx = null;
@@ -566,17 +570,20 @@ export class EreignissePart {
       this.ortCtx = { drin, key };
       const bald = this.T.durchsage < O.echo;
       const fund = kern((drin && fundstueckHier(this)?.satz) || '', key);
+      const davor = this.ortKern.get(key) || [];
       const topf = [[], []]; // ohne ein Wort aus dem Satz zum Fundstück, mit einem
       for (const l of zeilen) {
-        if (this.ortUsed.has(l) || !this.fits(l)) continue;
+        if (this.ortUsed.has(l) || !this.fits(l) || this.erzaehlt.schon(untag(l), this.chatNr)) continue;
         const worum = kern(untag(l), key);
-        if (!this.ds.erzaehlt(key, worum, bald)) topf[[...worum].filter((w) => fund.has(w)).length]?.push(l);
+        if (davor.some((k) => nichtsNeues(worum, k)) || this.ds.erzaehlt(key, worum, bald)) continue;
+        topf[[...worum].filter((w) => fund.has(w)).length]?.push(l);
       }
       const frei = topf[0].length ? topf[0] : topf[1];
       this.ortCtx = null;
       if (!frei.length) continue;
       const line = frei[Math.floor(this.chatRnd() * frei.length)];
       this.ortUsed.add(line);
+      this.ortKern.set(key, [...davor, kern(untag(line), key)]);
       this.ortN.set(key, n + 1);
       this.ortChatT = this.t + gap[0] + this.chatRnd() * (gap[1] - gap[0]);
       this.platzGesagt = blick || this.platzGesagt;
@@ -807,6 +814,7 @@ export class EreignissePart {
     });
     if (!dur) return;
     D.merke(P.i);
+    this.gefallen(text);
     this.said = { t: this.t, voice: d.voice, end: this.t + dur };
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
     // (eine Durchsage, auf die der Chat mit Adams Antwort von damals reagiert: Meister Pünktlich hat Frau Eber getroffen)
