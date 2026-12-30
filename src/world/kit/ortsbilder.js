@@ -93,6 +93,7 @@ import { backesNeurath } from './ortsbild-bacharach.js';
 import { martinskircheLandshut } from './ortsbild-landshut.js';
 import { stadtkircheLangen } from './ortsbild-langen.js';
 import { oswaldSeefeld } from './ortsbild-seefeld.js';
+import { domFreising } from './ortsbild-freising.js';
 import { kaiserbadTeplice } from './ortsbild-teplice.js';
 import { marktkircheNeuwied } from './ortsbild-neuwied.js';
 import { kaiserstrasseRastatt } from './ortsbild-rastatt.js';
@@ -293,7 +294,7 @@ export function ortsbilder() {
   platz('Frankfurt (Oder)', 'Marienkirche mit ihrem hohen Turm', marienkircheOder);
   platz('Fredericksburg (Texas)', 'Kalksteinhäuser an der Main Street', giebel(10, 8, stein, grau), lauben(14, 9, sand, holz), giebel(9, 8, stein, grau));
   platz('Freiburg im Breisgau', 'Kornhaus am Münsterplatz', kornhausFreiburg);
-  platz('Freising', 'Domberg mit weißen Doppeltürmen', spitz(7, 28, weiss, kupfer), lauben(15, 13, sand), spitz(7, 28, weiss, kupfer));
+  platz('Freising', 'Dom St. Maria und St. Korbinian', domFreising);
   platz('Friedrichsdorf', 'Backhaus in der Hugenottensiedlung', fach(10, 10, weiss, ton), schlot(15), land(12, 9, gelb, schiefer));
   platz('Friedrichshafen', 'Zeppelin am Hafenbahnhof', zeppelin);
   platz('Eisenach', 'Stadtschloss am Markt', stadtschlossEisenach);
