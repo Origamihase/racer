@@ -195,7 +195,8 @@ for (const name of ['zeileSattel3', 'zeileSattel4']) for (const fern of [false, 
     let [stein, n] = [0, 0];
     for (let x = x0 + 0.5; x < x1 - 0.5; x += 0.13) {
       n++;
-      if (t.some((d) => d.e !== 'gloss' && d.n[2] > 0.9 && (schnitt(d, 2, x, 6) ?? 0) > 0.05)) stein++;
+      const vorn = (glas) => Math.max(...t.filter((d) => (d.e === 'gloss') === glas && d.n[2] > 0.9).map((d) => schnitt(d, 2, x, 6) ?? -9));
+      if (vorn(false) > vorn(true)) stein++;
     }
     ok(stein / n > 0.06 && stein / n < 0.5, `${wo}: ${((100 * stein) / n).toFixed(0)} % Pfeiler im Band der Büros`);
   }

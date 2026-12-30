@@ -713,7 +713,7 @@ function eckturm(b, m, { ueber = 2.6, haube = 'kegel', col, wand } = {}) {
       G.rect(0, y, near ? 0.035 : 0.02, r * 0.5, h, FENSTER.glas, { g: [1.1, 0.7], licht: b.brennt(k, y), glas: k + f });
       if (near) G.rect(0, y + h * 0.66, 0.05, r * 0.5, 0.07, m.rahmen); // (Kämpfer; ohne Rahmen sahen sie aus wie aufgeklebte Himmelsbilder)
     }));
-    if (near && f > 1) F.lathe(x, m.boden(f) - 0.18, z, [[r + 0.02, 0], [r + 0.14, 0.05], [r + 0.14, 0.17], [r + 0.02, 0.2]], m.gesims, { seg: 8, a0: Math.PI / 8, top: false, facet: true });
+    if (near && f > 1) F.lathe(x, m.boden(f) - 0.18, z, [[r + 0.02, 0], [r + 0.14, 0.15], [r + 0.02, 0.2]], m.gesims, { seg: 8, a0: Math.PI / 8, top: false, facet: true });
   }
   F.lathe(x, y1 - 0.05, z, [[r + 0.05, 0], [r + 0.34, 0.12], [r + 0.34, 0.32]], m.gesims, { seg: 8, a0: Math.PI / 8, bottom: true, facet: true });
   const D = col === undefined ? b.R : F;
