@@ -257,8 +257,40 @@ function hoeflich(mitStimme, wie) {
   return log.join(' ');
 }
 
+// Wer in der Pause „Sprache“ oder „Gesamt“ auf null stellt, hört den angehaltenen Satz danach nicht weiter; sein Untertitel
+// läuft bis zu seinem Ende, dann kommt der nächste. Mit unveränderter Lautstärke spricht er weiter. (30.12.2026: Eine
+// Äußerung behält die Lautstärke, mit der sie begann – die Durchsage lief laut zu Ende, bis zu 20 s)
+function reglerAufNull(null_) {
+  timers = [];
+  const s = window.speechSynthesis;
+  const sp = new Speech();
+  const log = [];
+  const t0 = now;
+  let klingt = 0;
+  const speak = s.speak;
+  const cancel = s.cancel;
+  s.speak = (u) => (klingt++, speak(u));
+  s.cancel = () => ((klingt = 0), cancel());
+  sp.say(`Das Navi-Ziel ist neu ${'·'.repeat(60)}`, 'board', { priority: true, stale: Infinity, onEnd: () => log.push('ende'), onDrop: () => log.push('weg') });
+  const dauer = sp.current.dur * 1000;
+  bis(now + 1500);
+  ok(klingt === 1, 'Regler auf null: Die Durchsage spricht nicht', `${klingt}`);
+  sp.pause(true);
+  bis(now + 4000);
+  if (null_) sp.volume = 0;
+  sp.pause(false);
+  ok(null_ ? klingt === 0 && !!sp.current : klingt === 1, null_ ? 'Regler in der Pause auf null: Der angehaltene Satz spricht laut weiter, oder sein Untertitel ist weg' : 'Pause ohne Regler: Der Satz spricht nicht weiter', `klingt ${klingt}, dran ${!!sp.current}`);
+  bis(t0 + 4000 + dauer - 1500);
+  ok(!log.length || !null_, 'Regler in der Pause auf null: Der Untertitel endet zu früh', log.join());
+  bis(t0 + 4000 + dauer * 2 + 5000);
+  ok(log.join() === 'ende' && !sp.busy && !sp.queue.length, 'Regler in der Pause: Der Satz endet nicht genau einmal', `${log.join()}, busy ${sp.busy}`);
+  s.speak = speak;
+  s.cancel = cancel;
+}
+
 for (const mitStimme of [false, true]) {
   if (mitStimme) attrappe();
+  if (mitStimme) for (const aus of [true, false]) reglerAufNull(aus);
   for (let run = 0; run < 400; run++) lauf(run, mitStimme);
   const ohne = hoeflich(mitStimme, 'ohne Pause');
   for (const wie of ['Folge vor der Pause', 'Folge in der Pause']) {
