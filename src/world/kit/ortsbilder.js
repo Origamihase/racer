@@ -45,6 +45,7 @@ import { marktSaarbruecken } from './ortsbild-saarbruecken.js';
 import { altstadtmarktWarschau } from './ortsbild-warschau.js';
 import { rathaushofKoblenz } from './ortsbild-koblenz.js';
 import { haidplatzRegensburg } from './ortsbild-regensburg.js';
+import { marktplatzFritzlar } from './ortsbild-fritzlar.js';
 import { rathausLueneburg } from './ortsbild-lueneburg.js';
 import { palaisLongchamp } from './ortsbild-longchamp.js';
 import { castelloMailand, domSalzburg, konstmuseumGoeteborg, rathausAachen } from './ortsbild-altstaedte.js';
@@ -220,7 +221,8 @@ export function ortsbilder() {
   platz('Friedrichsdorf', 'Backhaus in der Hugenottensiedlung', fach(10, 10, weiss, ton), schlot(15), land(12, 9, gelb, schiefer));
   platz('Friedrichshafen', 'Zeppelin am Hafenbahnhof', zeppelin);
   platz('Friedrichstadt', 'Treppengiebel an der Gracht', stufen(8, 11, ziegel), stufen(7, 13, weiss), klinker(stufen(9, 12, rot)), stufen(7, 10, gelb));
-  platz('Fritzlar', 'Dom St. Peter', spitz(7, 26, stein), boegen(3, 13, 6, sand, kirche(13, 9, stein)), spitz(7, 26, stein));
+  platz('Fritzlar', 'Fachwerk am Marktplatz', marktplatzFritzlar);
+  dahinter('Fritzlar', 'Dom St. Peter', spitz(7, 26, stein), boegen(3, 13, 6, sand, kirche(13, 9, stein)), spitz(7, 26, stein));
   platz('Fränkisch-Crumbach', 'Schloss und Kirche im Odenwald', land(11, 10, weiss, holz), spitz(5, 23, weiss), kirche(12, 8, weiss, rot));
   platz('Fuldabrück', 'Hofzeile an der Fulda', fach(9, 9, sand), klinker(giebel(11, 10, rot)), land(9, 8, weiss, rot));
   platz('Funchal', 'Weiße Hanghäuser und Blüten auf Madeira', palme(16), land(10, 12), land(11, 9, lachs), kirsch(10));

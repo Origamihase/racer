@@ -128,6 +128,10 @@ export const BAUWERK_CHAT = {
     'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
     '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
   ],
+  Fritzlar: [
+    'Vier Fachwerkhäuser am Stück! 2019 hatte der VIP-Stream hier zum ersten Mal einen Guide 🏘️', // Wiki, 05.07.2019 Fritzlar - Street Food Festival
+    'Der Ritter vorm Fachwerk wartet: VIP-Brunnen von BrunnenTV wurde 2019 hier der Kump ⚔️⛲', // Wls1JLCBUvU 0:27, Der Kump-Brunnen in Fritzlar
+  ],
   Regensburg: [
     'Auf den Zinnen ist Platz für viele Tauben. 2019 traf Adam hier eine echte Taubenschützerin 🕊️❤️', // Y5QNyLM1Gxg 0:23, Regensburg 04.04.2019
     'Regensburg 2019: Der Kellner sah den Stream und brachte, was der Chat wollte. Dort auch? 🍹', // Y5QNyLM1Gxg 3:29
