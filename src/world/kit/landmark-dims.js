@@ -233,6 +233,7 @@ export const LANDMARK_DIMS = {
   "platz-Dießen am Ammersee": {"w":36,"d":11,"h":32},
   "platz-Dinxperlo": {"w":22,"d":11,"h":26},
   "platz-Dithmarschen": {"w":29,"d":11,"h":37},
+  "platz-Dortmund": {"w":36,"d":17,"h":39.6},
   "platz-Dreieich": {"w":30,"d":11,"h":22},
   "platz-Düsseldorf": {"w":31,"d":16.7,"h":37.6},
   "platz-Eckernförde": {"w":29,"d":11,"h":20},

@@ -1,5 +1,12 @@
 # Übergabe für Claude Code
 
+## Dortmund am Bläserbrunnen · Lauf 64
+
+[Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/dortmund)
+
+- St. Reinoldi mit den beiden grünen Hauben und der Uhr steht hinter den Giebeln am Alten Markt. Die Frontkamera verdeckt bei der Anfahrt aus 120 m einen Teil des Turms. Bei 70 m sieht man die obere Haube über der Apotheke.
+- Der erste Test erkannte die Zierleiste auch bei fehlendem Dach als Giebelspitze. Ein weiterer Messpunkt innerhalb der Giebelfläche deckt den Fehler ab. Sechs Gegenproben schlugen an. Keine überlappenden Flächen in `buendig`.
+
 ## Erfurt am Minervabrunnen · Lauf 64
 
 [Auftrag #535](https://github.com/Origamihase/racer/issues/535) · [Spielbilder und Fotos](https://github.com/Origamihase/racer/tree/7b83fb4f63cc5e797e1066e4c469286b191ac2d7/erfurt)

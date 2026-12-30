@@ -51,6 +51,7 @@ import { marktGera } from './ortsbild-gera.js';
 import { marktCochem } from './ortsbild-cochem.js';
 import { marktFriedrichstadt } from './ortsbild-friedrichstadt.js';
 import { domstufen } from './ortsbild-erfurt.js';
+import { alterMarkt } from './ortsbild-dortmund.js';
 import { stadtschlossEisenach } from './ortsbild-eisenach.js';
 import { heiliggeist, hausAmMarkt } from './ortsbild-heidelberg.js';
 import { residenzWuerzburg } from './ortsbild-wuerzburg.js';
@@ -210,6 +211,7 @@ export function ortsbilder() {
   platz('Dießen am Ammersee', 'Marienmünster am See', zwiebel(8, 32, weiss, schiefer), kirche(16, 15, weiss, rot), segel(14, hellblau));
   platz('Dinxperlo', 'Backsteinkirche an der Grenze', klinker(spitz(7, 26, ziegel)), klinker(kirche(15, 12, ziegel, ton)));
   platz('Dithmarschen', 'Meldorfer Dom', kirche(20, 15, rot, ton), spitz(9, 37, ziegel, kupfer));
+  platz('Dortmund', 'Alter Markt mit St. Reinoldi', alterMarkt);
   platz('Dreieich', 'Burg Hayn', bruchstein(turm('wehr', 9, 22, stein)), bruchstein(boegen(2, 11, 7, grau)), fach(10, 10, gelb, rot));
   platz('Düsseldorf', 'Schlossturm am Burgplatz, dahinter St. Lambertus', schlossturmDuesseldorf);
   platz('Eckernförde', 'Sprottenräucherei am Hafen', schlot(20), haus('speicher', 12, 9, ziegel), segel(17, sand));
