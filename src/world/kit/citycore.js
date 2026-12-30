@@ -68,6 +68,16 @@ export function dachart(hex) {
   return ziegel ? DACH : 0;
 }
 
+/**
+ * Ist das die Farbe eines Dachs aus Ziegeln oder Schiefer? Rot, Rotbraun oder Braun wie gebrannter Ton, oder ein dunkles Grau.
+ * Helles Grau ist an den echten Bauwerken Blei oder Zink, Grün ist Kupfer: Die bleiben glatt.
+ */
+export function gedeckt(hex) {
+  const [r, g, b] = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+  if (Math.max(r, g, b) <= 108 && dachart(hex) === DACH) return true;
+  return g >= b - 8 && (r < 150 ? g < 0.86 * r && r - b > 0.2 * r : g < 0.74 * r && r - b > 0.32 * r);
+}
+
 /** Erst beim Bauen oder Einfärben steht fest, dass die Farbe zu einem Dach gehört.
  * Auch glattes Blech trägt Schnee. Die Halme auf Reet behalten ihre Maserung. */
 export function dachbelag(hex, glatt = false) {
@@ -1220,6 +1230,7 @@ class Part {
     // An gemauerten Giebeln gehören die senkrechten Stirnflächen zum Mauerwerk.
     const mauer = L.f && (!B.weich || B.weich === STOFFDACH) && B.steine?.get(c);
     const rasen = L.f && !N && !B.weich && typeof c === 'number' && rasenton(c);
+    const ziegel = L.f && B.ziegeldach && B.weich === STOFFDACH && typeof c === 'number' && gedeckt(c);
     let r = 0;
     let ecke = this.ecken;
     for (let t = 0; t < idx.length; t += 3) {
@@ -1240,11 +1251,13 @@ class Part {
       fx /= fl;
       fy /= fl;
       fz /= fl;
+      let aussen = 1;
       if (N && !(o && o.umlauf) && fx * N[ia] + fy * N[ia + 1] + fz * N[ia + 2] < 0) {
         // Umlaufsinn nach den mitgegebenen Normalen richten (Röhren, Ringe; umlauf: true, wenn er schon stimmt)
         const sw = ib;
         ib = ic;
         ic = sw;
+        aussen = -1;
       }
       let art = B.weich;
       // Mauerwerk (Bau.steine), wo die Wand steht; Bruchstein und Quader auch, wo sie sich zurücklehnt wie an einer Bastion. Ist
@@ -1260,6 +1273,11 @@ class Part {
       // Rasen: jede größere Fläche in Grasgrün, die nach oben schaut (Vorgarten, Park, Spielfeld), trägt Halme wie Reet. o.rasen: Auch
       // kleine Dreiecke, wo sie zu einer Wiese gehören (Fächer zu runden Ecken): Sonst laufen glatte Streifen durchs Gras
       if (rasen && (fl > 8 || o?.rasen) && einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1] > 0.7) art = RINDE;
+      // Ziegel und Schiefer (Bau.ziegeldach): jede größere schräge Dachfläche in ihrer Farbe, First und Gauben bleiben glatt
+      if (ziegel && fl > 1.2) {
+        const ny = aussen * einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1];
+        if (ny > 0.12 && ny < 0.97) art = DACH;
+      }
       for (let s = 0; s < 3; s++) {
         const i = s === 0 ? ia : (s === 1) !== flip ? ib : ic;
         const x = P[i];
@@ -2227,6 +2245,7 @@ export class Bau {
     this.low = low;
     this.band = fuss ?? (low < 1 ? fade * 0.1 : 0);
     this.weich = false;
+    this.ziegeldach = false; // auch glatt angelegte Dächer tragen Ziegel oder Schiefer, wenn ihre Farbe danach ist (bauwerk, ortsbild-bau.js)
     this.licht = null;
     this.steine = null;
     this.m = new THREE.Matrix4();
