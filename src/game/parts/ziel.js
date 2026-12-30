@@ -2134,6 +2134,7 @@ export class ZielPart {
         if (this.zwVote !== V) return;
         V.stimmen[i]++;
         V.letzte = i;
+        (V.zuletzt ??= {})[i] = V.nr = (V.nr || 0) + 1;
         this.chat(text, name);
       });
     }
@@ -2162,7 +2163,9 @@ export class ZielPart {
     let aus = nv.stopping || this.halt || nv.etappe !== this.zwEtappe ? 'ziel' : nv.target !== V.haupt ? 'neu' : trip.stop >= 0 || trip.post >= 0 ? 'laden' : !(max > 0) ? 'still' : null;
     const top = V.stimmen.map((k, i) => (k === max ? i : -1)).filter((i) => i >= 0);
     const knapp = top.length > 1;
-    const i = knapp && top.includes(V.letzte) ? V.letzte : top[0];
+    // (von den Brunnen gleichauf der mit der spätesten Stimme. 30.12.2026: Galt die letzte Nachricht einem dritten, gewann
+    // still der erste der Liste, und am Rand stand trotzdem „Die letzte Nachricht entscheidet“)
+    const i = top.reduce((a, b) => ((V.zuletzt?.[b] || 0) > (V.zuletzt?.[a] || 0) ? b : a), top[0]);
     const o = V.opt[i];
     // (hat die Abstimmung eine Szene abgewartet – etwa einen Ladestopp von ein paar Minuten –, passt der Umweg samt Halt
     // vielleicht nicht mehr in ZWISCHEN.takt, so wie zwischenTick es zu Beginn verlangt hat: Dann fällt er aus.
@@ -2189,7 +2192,7 @@ export class ZielPart {
     this.zwischen = { t: o.t, haupt: V.haupt, folge: false, t0: this.t, umweg };
     this.stats.zwischen = (this.stats.zwischen || 0) + 1;
     nv.zwischenZiel(o.t);
-    this.ui.toast('🛑 ' + fillTemplate(knapp ? ZWISCHEN_TEXT.knapp : ZWISCHEN_TEXT.ergebnis, { ort: o.t.name, n: max }), 'good', 'zwischen', null, FRIST.neu);
+    this.ui.toast('🛑 ' + fillTemplate(!knapp ? ZWISCHEN_TEXT.ergebnis : V.letzte === i ? ZWISCHEN_TEXT.knapp : ZWISCHEN_TEXT.gleich, { ort: o.t.name, n: max }), 'good', 'zwischen', null, FRIST.neu);
     // (gilt, solange dieser Zwischenstopp vor dem Wagen liegt – R29-Antwort-13)
     const zw = this.zwischen;
     const omi = fillTemplate(ZWISCHEN_TEXT.omi, { ort: o.t.name, ziel: V.haupt.name });
