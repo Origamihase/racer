@@ -2030,10 +2030,11 @@ let abspannBis = 0;
  * Frist auf der Wanduhr ab dem Einreihen einer Liedansage: Die Antwort der Stadtpolizei lief über das Radio in voller
  * Lautstärke.) In der Pause spricht niemand: Dort klingt es so laut wie eingestellt. (R78-A19, 24.12.2026: Der angehaltene Satz
  * zählte weiter, das Radio blieb die ganze Pause auf RADIO.duck, und wer dabei den Regler einstellte, stellte ihn zu laut)
+ * Und nie für Stimmen, die man nicht hört (Game.radioDuck).
  */
 function radioLeise() {
   if (paused) return false;
-  return game.radioDuck || (imAbspann() && (!!speech.busy || performance.now() < abspannBis));
+  return game.radioDuck || (imAbspann() && speech.hoerbar !== false && (!!speech.busy || performance.now() < abspannBis));
 }
 function abspannAnsage(id, done = null, tuned = radio.tuned) {
   // (aus einem älteren Umschalten – done der Abschlussansage, die das Weiterschalten gerade zurückzieht: nichts mehr
