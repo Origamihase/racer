@@ -1454,7 +1454,7 @@ export const FAHRZEUGE = {
     fr: 'Arrosage Automatique',
     es: 'Sistemas de Riego',
     it: 'Impianti di Irrigazione',
-    nl: 'Sproeiinstallaties',
+    nl: 'Sproei-installaties',
     pl: 'Systemy Zraszania',
     pt: 'Sistemas de Rega',
     da: 'Vandingsanlæg',

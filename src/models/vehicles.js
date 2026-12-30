@@ -84,8 +84,11 @@ export function blattLassen(lang) {
   fremdeFolien().lass(BEREIT.get(lang));
   BEREIT.delete(lang);
 }
-/** Passt der Eintrag f (data-aufschriften.js) in ein Land mit der Sprache lang? */
-const passtInsLand = (f, lang) => lang === 'de' || !f.nurDeutsch;
+/**
+ * Passt der Eintrag f (data-aufschriften.js) in ein Land mit der Sprache lang? Alle Länder mit Linksverkehr (map/linksverkehr.js)
+ * sind englisch beschildert: Dort fährt niemand mit „Keeping right is a matter of honour“ (tools/aufschriften-test.mjs).
+ */
+const passtInsLand = (f, lang) => !(f.nurDeutsch && lang !== 'de') && !(f.nurRechts && lang === 'en');
 
 // ---------------------------------------------------------------------------
 // Gemeinsame Materialien
@@ -700,7 +703,7 @@ export class Vehicle {
     // (nie eine Firma, die gerade auf einem anderen Lkw unterwegs ist, und der allerletzte Weihnachtsbaum nur im Advent)
     const unterwegs = new Set([...mats().planen.values()].filter((q) => q !== p && [...q.nutzer].some((v) => v.inUse)).map((q) => q.firma));
     p.firma = NAECHSTE.spedition((f) => !unterwegs.has(f) && istZeit(f.zeit) && passtInsLand(f, lang));
-    p.zeile = NAECHSTE.heckzeile().t;
+    p.zeile = NAECHSTE.heckzeile((z) => passtInsLand(z, lang)).t;
     p.sprache = lang;
     this.company = p.firma.n;
     if (!wartend.length) planenRuhe = PLANEN_RUHE;
