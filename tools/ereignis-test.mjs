@@ -116,6 +116,8 @@ const ZU_VIEL = [
   { topf: 'police', re: /dritte polizei/i, nur: 'polizei3' },
   { topf: 'police', re: /quote der streifenwagen|schon wieder/i, nur: 'polizeiwieder' },
   { topf: 'police', re: /^polizei auf den straßenbahnschienen/i },
+  // … und sie kommt von hinten: Der Chat schreibt in den ersten drei Sekunden, vorbei ist sie frühestens nach sechs (R83-A65)
+  { topf: 'police', re: /\bfährt\b.*\bvorbei\b/i },
   // vielleicht das erste Popcorn des Streams, und ein großes Gebot kann genau 100 € sein (R81-A20)
   { topf: 'popcorn', re: /^schon wieder/i },
   { topf: 'zehnerGross', re: /^über 100 €/i },

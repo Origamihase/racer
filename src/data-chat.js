@@ -2699,7 +2699,8 @@ export const CHAT_MEHR = {
     '„Polizei Gifhorn hat mich immer schon vorher rausgelassen.“ 🚓😂',
     '„Welcome to Chase Network“, heute live mit der Polizei Gifhorn 🚁',
     'Schnell, „Licht an! Minus und Plus!“ 🚨',
-    'Polizei Gifhorn ist informiert. Ach, die fährt ja schon vorbei 🚓',
+    // (nicht „die fährt ja schon vorbei“: Sie kommt gerade erst von hinten. Code-Audit 11 R83-A65, 31.12.2026)
+    'Polizei Gifhorn ist informiert. Ach, da kommt sie ja schon 🚓',
     'Polizei! „Habt ihr auch grad gedacht, es gibt Ärger?“ 😅',
     'Polizei! Adam hatte 2026 selbst mal eine Polizeimütze auf. Kollegen quasi 👮',
     'Polizei! „Er hat mir freundlich zugenickt.“ 😇🚓',
