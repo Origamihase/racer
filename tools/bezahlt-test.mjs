@@ -4,6 +4,8 @@
 // Mini Adam fährt, verkehr-test, und wurde der Topf woanders voll, fiel die Ehrenrunde aus: 12 von 24 Mal in acht
 // simulierten Streams. In den Szenen und aus der Drohne ging die Kofferraum-Kamera an, die nur der Mittelbildschirm zeigt.)
 import { AKTIONEN, HEY_OMI, MEGAFON_WUENSCHE, SAMMELAKTIONEN } from '../src/data.js';
+import { chargeOf, dockHalt } from '../src/world/xxl/charge.js';
+import { messen } from './sprache-probe.mjs';
 import { places } from '../src/map/graph.js';
 import { DRIVERS, makeStream } from './stream-sim.mjs';
 
@@ -199,7 +201,9 @@ const hinweis = (S, re, ab) => S.log.toast.filter((x) => x.t >= ab && re.test(x.
   for (const [name, beginnt] of Object.entries(lagen)) {
     for (const { id } of SAMMELAKTIONEN) {
       const { S, g, kam, step } = stream(4);
+      step(2);
       for (let i = 0; i < 1200 && (g.offAutobahn || g.bau.active); i++) step(0.5);
+      ok(S.trip.section.kind === 'ab' && !g.offAutobahn && !g.bau.active, `${name} soll auf freier Autobahn beginnen`);
       const laeuft = beginnt(g);
       step(1);
       ok(laeuft(), `${name} beginnt nicht, prüft der Abschnitt noch?`);
@@ -345,6 +349,63 @@ for (const szene of ['charging', 'automat']) {
   ok(g.heizung[v.heiz], `Hey OMI, ${szene} nach der Bitte: Die Heizung bleibt aus`);
 }
 console.log('Hey OMI: nach der Szene');
+
+// Echte Sprachschlange. Die Bitte wartet in der Satzpause oder spricht bereits,
+// wenn die Ladeszene beginnt. Der Wunsch findet die Schlange voll oder wartet länger als 30 s.
+for (const lage of ['Satzpause', 'spricht', 'voll', 'lang']) {
+  const omi = lage === 'Satzpause' || lage === 'spricht';
+  const aktion = AKTIONEN.find((a) => a.id === (omi ? 'heyomi' : 'megafon'));
+  let kauf, bitte, spiel;
+  const toene = [];
+  const titel = [];
+  const { saetze } = messen({ min: 2, laeufe: [['mittel', 5]], vorbereiten(g) {
+    spiel = g;
+    g.T.trunk = g.T.durchsage = Infinity;
+    g.world.hold = () => {};
+    g.audio.megafon = () => toene.push(g.t);
+    const zeige = g.ui.megafon;
+    g.ui.megafon = (...args) => (titel.push(g.t), zeige(...args));
+    const update = g.update.bind(g);
+    g.update = (...args) => {
+      const r = update(...args);
+      const sp = g.speech;
+      if (!kauf && g.t > 16 && g.dsQuiet(g.voiceUntil) && g.heyOmiKaufbar() && !sp.satzPause && !sp.current) {
+        kauf = g.t;
+        bitte = HEY_OMI[g.heyOmiN || 0];
+        g.liveAktion(aktion, 'Brunnenfreund');
+        sp.say('Einen Moment.', 'adam', { dauer: omi ? 1.15 : lage === 'lang' ? 35 : 5 });
+        if (lage === 'voll') for (let i = 0; i < 3; i++) sp.say('Wartet ' + i, 'adam');
+        if (omi) g.later(lage === 'spricht' ? 2 : 1.28, () => {
+          const s0 = g.player.s - dockHalt(chargeOf({ kind: 'park', park: 0 }).u);
+          g.akku.start({ park: 0, name: 'Prüfplatz', sec: { kind: 'park', park: 0, s0, s1: g.player.s + 200 } });
+        });
+      }
+      return r;
+    };
+  } });
+  const ganz = saetze.filter((s) => s.started >= kauf && s.ended && !s.cutBy);
+  if (omi) {
+    for (const text of [bitte?.bitte, bitte?.omi]) ok(ganz.filter((s) => s.text === text).length === 1, `Laden (${lage}): „${text}“ fehlt oder kommt mehrmals`);
+    ok(bitte && spiel.heizung[bitte.heiz] && !spiel.ds.extra, `Laden (${lage}): Heizung aus oder Bitte noch offen`);
+  } else {
+    ok(titel.length === 1 && toene.filter((t) => t === titel[0]).length === 1 && ganz.filter((s) => MEGAFON_WUENSCHE.includes(s.text)).length === 1, `Megafon (${lage}): Ton bei ${toene} und Untertitel bei ${titel}`);
+  }
+}
+
+// Beim Direktkauf soll der Chat den Einsatz auch sehen können.
+{
+  const { g, step } = stream(4);
+  step(2);
+  for (let i = 0; i < 1200 && (g.player.s < 3000 || g.sammelWartet()); i++) step(0.5);
+  const kauf = [];
+  g.liveAktion = (a) => kauf.push([a.id, g.funkloch]);
+  g.bildWeg(6);
+  g.T.trunk = 0;
+  step(1);
+  ok(g.funkloch > 0 && !kauf.length, 'Einzelaktion während des Funklochs gekauft');
+  step(8);
+  ok(kauf.length === 1 && !(kauf[0][1] > 0), 'Einzelaktion nach dem Funkloch nicht genau einmal gekauft');
+}
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);

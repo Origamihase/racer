@@ -341,6 +341,32 @@ let orte;
   dauer('Mini Adam steht', t0);
 }
 
+// Auch aus der Ankunftsstadt der Überfahrt führt die Gegenfahrbahn
+// noch in den Dunst des Rückspiegels. Im Terminal selbst startet niemand.
+for (const name of ['Helgoland', 'Sylt', 'London', 'Chicago']) {
+  const T = new Trip();
+  T.setTarget(ORT(name));
+  const an = T.ueberfahrten()[0];
+  const p = { s: an.s1 + 15, x: 9, speed: 0, v: 0, len: 4.69, w: 1.85 };
+  for (let s = 0; s < an.s0; s += 10) T.update(s, autoTarget(T, null));
+  zufallKeim(23);
+  const g = new Gegenverkehr(null, { make });
+  T.update(an.s1 - 2, 9);
+  g.update(DT, T, { ...p, s: T.s }, T.shears());
+  ok(!g.cars.length, name + ' Gegenverkehr schon im Terminal');
+  T.update(p.s, 9);
+  let c, ab, tempo = 0;
+  for (let i = 0; i < 75 / DT; i++) {
+    g.update(DT, T, p, T.shears(), i * DT);
+    c ??= g.cars[0];
+    if (!g.cars.includes(c)) break;
+    if (c.sec.arrival) tempo = Math.max(tempo, c.speed * 3.6);
+    if (c.v.group.visible) ab = p.s - c.s;
+  }
+  ok(c && !g.cars.includes(c) && ab > 0 && backFog(ab) >= DUNST, name + ' entfernt bei ' + ab + ' m');
+  ok(tempo > 0 && tempo <= 50.01, name + ' Tempo im Terminal ' + tempo);
+}
+
 // --- 4. BrunnenTV: Während die Kamera außen filmt, ist der Platz leer (main/fahrt.js platzFrei) --------------------------
 {
   const t0 = performance.now();

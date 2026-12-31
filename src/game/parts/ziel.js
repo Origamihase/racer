@@ -243,6 +243,12 @@ export class ZielPart {
       vorn: true,
       stale,
       wortlaut: ask.wortlaut,
+      // Beim Gasgeben sind die 250 m früher erreicht als beim Einreihen gedacht. Wenn OMI auf „Hey OMI“
+      // antwortet, braucht sie für den Vorrang der Berichtigung die Zeit beim jetzigen Tempo (#541).
+      restzeit: fix ? () => {
+        const jetzt = this.world.trip().nextExit();
+        return jetzt?.fork === ask.fork ? (jetzt.dist - EXIT_CALL.fix) / Math.max(1, this.player.speed) : Infinity;
+      } : undefined,
       ersetzt: alt ? (cur) => cur.opts.wortlaut === alt.wortlaut && this.exitZuSpaet(alt) : undefined,
       gesagt: (text, line, d) => this.exitSaying(ask, line, d),
     });
@@ -301,6 +307,17 @@ export class ZielPart {
     const p = this.player;
     const nv = this.navi;
     const A = this.auction;
+    // Erst wenn die Warnung an der Reihe ist, hat die Anzeige ihren Wortlaut abgefragt.
+    const w = A.wendeHinweis;
+    if (w) {
+      if (w.t !== nv.target || w.n?.gone || !nv.wendetNoch()) {
+        w.n?.drop?.();
+        A.wendeHinweis = null;
+      } else if (w.antwort && !w.n?.wortlaut) {
+        w.antwort = false;
+        this.later(1.5, () => nv.target === w.t && this.chat(this.chatLine(CHAT.ortWende)));
+      }
+    }
     if (nv.opening && !nv.changes) nv.vorrechnen();
     // Ein Gebot rechnet die Entfernungen über die ganze Karte aus, bewertet alle Orte und plant den neuen Weg. In einem Bild
     // stockte es (#549): Die ersten beiden Schritte kommen in die zwei Bilder davor, ihr Ergebnis merken sich trip und navi.
@@ -570,10 +587,7 @@ export class ZielPart {
       // einmal, einen Cent mehr (memes.js)
       if (plan.kind !== 'bontana') this.memes.bid(bidder, t, next.delay);
       this.onMood('curious', 1);
-      this.zielHinweise(t, nv.wende);
-      // (erst nach dem Navi: „Wenn möglich, bitte wenden. OMI hat gesprochen 😂“ stand im Chat, zwei Sekunden bevor es das
-      // am Rand sagte. Code-Audit 11 R82-A35, 31.12.2026, beim Mitlesen)
-      if (nv.wende) this.later(5, () => nv.target === t && this.chat(this.chatLine(CHAT.ortWende)));
+      this.zielHinweise(t, nv.wende, true);
     }
   }
 
@@ -583,10 +597,20 @@ export class ZielPart {
    * fahren, darum eine Warnung. (Code-Audit 11 R78-A26, 24.12.2026: Bei einem Fernziel und bei jedem anderen, das OMI erst
    * mit dem Zuschlag ansagt, fehlte beides. Nach Sylt etwa stand das Interview bei Radio Nordfriesland nie da)
    */
-  zielHinweise(t, wende) {
+  zielHinweise(t, wende, antwort = false) {
     const nv = this.navi;
     if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
-    if (wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
+    if (!wende) return;
+    const zeigen = () => {
+      const text = '↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt';
+      const wortlaut = () => nv.target === t && nv.wendetNoch() ? text : null;
+      if (!wortlaut()) return;
+      const n = this.ui.toast(text, 'warn', 'wende', null, { wortlaut });
+      this.auction.wendeHinweis = { t, n, antwort };
+    };
+    // Bei einer nahen Ausfahrt die Warnung sofort einreihen, solange noch Zeit zum Einordnen bleibt.
+    if (nv.trip.guidance().dist <= (3.5 + RUEBER) * Math.max(1, this.player.speed)) zeigen();
+    else this.later(3.5, zeigen);
   }
 
   /**
@@ -782,8 +806,7 @@ export class ZielPart {
    * die Durchsage kommt, ist es ein großes Ding“; sie ersetzt „Ferngesteuert von“ im Navi). Sie geht nie verloren: in
    * einer Szene wartet sie bis zu deren Ende (say, heldSay), in der Warteschlange veraltet sie nicht. Die Navi-Zeile
    * zeigt das Ziel hervorgehoben.
-   * Was das Navi sonst dazu sagt – die Zeile zum Ort, „Bitte wenden“ –, steht als Hinweis mit dem Schlüssel 'navi'
-   * darunter: immer nur einer, und er geht mit dem Ziel, zu dem er gehört.
+   * Ort und Wende haben eigene Schlüssel, damit die Warnung einen noch wartenden Ortshinweis nicht verdrängt.
    * Dieselbe Durchsage kommt nicht zweimal (das letzte Gebot eines Rennens und der Zuschlag darauf): auction.said merkt
    * sich Ziel, Bieter und Betrag. Endet ein Rennen beim Ziel, das schon angesagt war, aber mit anderem Bieter oder
    * Betrag, sagt OMI es noch einmal an – mit dem Gewinner und seinem Gebot, im selben Wortlaut wie beim Cent mehr
@@ -1027,6 +1050,7 @@ export class ZielPart {
     // (drüben liegt der Ort von vorher nicht mehr gleich hinter dem Wagen: dsHier)
     else if (e.type === 'transit') this.ds.ort = '';
     else if (e.type === 'fork') {
+      if (e.taken === 'exit') this.auction.wendeHinweis?.n?.drop?.();
       // anders gefahren als angesagt: Die Fahrt plant von dort neu, und OMI sagt es (am geplanten Ladestopp vorbei:
       // der Stopp ist weg, die nächste Warnung bietet den nächsten Park an)
       // (gleich als Nächstes: Zehn Sekunden später steht der neue Weg längst im Navi)

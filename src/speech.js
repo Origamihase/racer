@@ -278,7 +278,7 @@ export class Speech {
   }
 
   /**
-   * Text sprechen. opts: { episode, scene, gleich, dauer, priority, stale, wortlaut, ziffernEinzeln, ersetzt, gong, onStart, onEnd, onDrop }
+   * Text sprechen. opts: { episode, scene, gleich, dauer, priority, stale, restzeit, wortlaut, ziffernEinzeln, ersetzt, gong, onStart, onEnd, onDrop }
    * ziffernEinzeln: Nur die Stimme liest jede Ziffer einzeln vor. Im Untertitel bleibt der Sync-Code eine Zahl.
    * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt (QUEUE_MAX). Untertitel
    * zeigt der Aufrufer mit onStart(dur, text) (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der
@@ -294,6 +294,8 @@ export class Speech {
    * Satz gehört zur laufenden Szene (Ladestopp, Automat) und darf in ihr beginnen (szene).
    * gleich: gehört zum Satz, der gerade endet, und kommt vor allen, die schon warten (die Auflösung nach dem Countdown,
    * game/lava.js), außer vor denen mit priority, die danach zu spät kämen; mit priority und stale. dauer: so lange spricht er, wenn die Schätzung nach der Länge nicht stimmt.
+   * restzeit: Sekunden bis zur letzten Gelegenheit für den Satz, beim Einordnen gegenüber gleich neu abgefragt.
+   * Sie kann die Wartezeit für diesen Vergleich verkürzen. Wann der Satz verfällt, bestimmt weiterhin stale.
    * gong: { sec, ton, warte, weiter } – OMIs Gong (Game.say): Ist der Satz dran und gilt er (wortlaut), klingt ton (Gong,
    * Glocke, Miene), sec Sekunden später beginnt der Satz (warte(sec, fertig): auf der Uhr des Aufrufers, der Spielzeit);
    * so lange spricht niemand sonst. weiter() (falls da) entscheidet dann,
@@ -324,7 +326,10 @@ export class Speech {
     // (gleich lässt vor, wessen Frist es sonst verstreichen ließe: Auf „Hey OMI, mir ist richtig kalt“ antwortete sie zuerst,
     // und bis dahin war der Wagen an der Ausfahrt, deren alte Ansage sie berichtigen wollte. Rüttel-Probe 4, 31.12.2026)
     const vorlauf = (q) => q.opts.gong?.sec || 0;
-    const eilt = (q, vor) => due(q) < jetzt() + 1000 * (vorlauf(vor) + vor.dur * SPEECH_SLACK + SATZ_PAUSE + vorlauf(q));
+    const eilt = (q, vor) => {
+      const rest = Math.min((due(q) - (this.pausedAt ?? jetzt())) / 1000, rufe(q.opts.restzeit, 'Sprache') ?? Infinity);
+      return rest < vorlauf(vor) + vor.dur * SPEECH_SLACK + SATZ_PAUSE + vorlauf(q);
+    };
     const zuerst = (q) => {
       const rq = rank(q);
       if (rq === 1 && r === 0.5) return eilt(q, item);

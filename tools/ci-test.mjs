@@ -333,6 +333,15 @@ function pruefe(dateien) {
       fehler.push(`${datei}: Nachtmeldung muss vom eigenen Bot stammen und ein offenes Issue mit passendem Titel sein`);
     }
   }
+  // Ein Abbruch eines Spielers kann die ganze Matrix auf cancelled setzen, auch bei einem Fehler daneben (#540).
+  const dauer = jobsJe['dauertest.yml'];
+  const bericht = dauer?.find((j) => j.name === 'melden');
+  if (dauer?.find((j) => j.name === 'spielen')?.grenze !== 150) fehler.push('Dauertest braucht 150 Minuten je Spieler');
+  if (bericht?.if !== "always() && github.event_name == 'schedule'" || !bericht.needs.includes('spielen')
+    || !dateien['dauertest.yml'].includes('ERGEBNIS: ${{ needs.spielen.result }}')
+    || !bericht.steps.some((s) => s.run.includes('[ "$ERGEBNIS" = "failure" ] || [ "$ERGEBNIS" = "cancelled" ]'))) {
+    fehler.push('Dauertest meldet Fehler oder Abbruch der Nacht nicht');
+  }
   const rue = dateien['ruettel.yml'];
   // Firefox läuft einmal in der Nacht, auch wenn ein Teil der Rüttel-Probe vorher scheitert.
   const ff = jobsJe['ruettel.yml'].find((j) => j.name === 'firefox');
@@ -497,10 +506,10 @@ for (const [datei, job] of NACH_ROT) {
   }
 }
 
-// Beide Nachtjobs können ihr Zeitlimit erreichen. Die echte Shell aller Ergebnispaare bleibt lokal.
-{
-  const schritt = alle.find((s) => s.datei === 'ruettel.yml' && s.job === 'melden' && s.run.includes('TITEL='));
-  ok(!!schritt, 'Die Nachtmeldung der Rüttel-Probe fehlt');
+// Beide Nachtläufe können ihr Zeitlimit erreichen. Die echte Shell aller Ergebnisse bleibt lokal.
+for (const [datei, job] of NACH_ROT) {
+  const schritt = alle.find((s) => s.datei === datei && s.job === job && s.run.includes('TITEL='));
+  ok(!!schritt, `Die Nachtmeldung in ${datei} fehlt`);
   if (schritt) {
     // gh schreibt sein Protokoll auf Kanal 3, auch wenn der Workflow die Antwort nach /dev/null umleitet.
     const ersatz = `PATH=
@@ -517,13 +526,15 @@ gh() {
 }
 `;
     const werte = ['success', 'failure', 'cancelled', 'skipped'];
-    for (const ERGEBNIS of werte) for (const FIREFOX of werte) for (const OFFEN of ['', '77']) {
+    const firefox = datei === 'ruettel.yml';
+    for (const ERGEBNIS of werte) for (const FIREFOX of firefox ? werte : [undefined]) for (const OFFEN of ['', '77']) {
       const env = { PATH: process.env.PATH, GITHUB_REPOSITORY: 'lokal/probe', LAUF: 'Probe', ERGEBNIS, FIREFOX, OFFEN };
       const r = spawnSync('bash', ['-eu', '-c', ersatz + schritt.run], { env, encoding: 'utf8' });
-      const rot = [ERGEBNIS, FIREFOX].some((wert) => wert === 'failure' || wert === 'cancelled');
-      const gruen = ERGEBNIS === 'success' && FIREFOX === 'success';
+      const ergebnisse = firefox ? [ERGEBNIS, FIREFOX] : [ERGEBNIS];
+      const rot = ergebnisse.some((wert) => wert === 'failure' || wert === 'cancelled');
+      const gruen = ergebnisse.every((wert) => wert === 'success');
       const soll = rot ? (OFFEN ? 'kommentar' : 'neu') : gruen && OFFEN ? 'kommentar zu' : '';
-      ok(r.status === 0 && r.stdout.trim().split('\n').join(' ') === soll, `Nachtmeldung ${ERGEBNIS}/${FIREFOX}, Issue ${OFFEN || 'fehlt'}: ${r.stdout} ${r.stderr}`);
+      ok(r.status === 0 && r.stdout.trim().split('\n').join(' ') === soll, `Nachtmeldung ${datei} ${ergebnisse.join('/')}, Issue ${OFFEN || 'fehlt'}: ${r.stdout} ${r.stderr}`);
     }
   }
 }
@@ -664,6 +675,8 @@ const GEGEN_ANDERE = [
   ...NACH_ROT.map(([datei]) => [datei, 'geschlossene Nachtmeldung', (t) => t.replace('issues?state=open', 'issues?state=closed'), /Nachtmeldung muss vom eigenen Bot/]),
   ...NACH_ROT.map(([datei]) => [datei, 'Nachtmeldung nur auf der ersten Seite gesucht', (t) => t.replace(' --paginate --jq', ' --jq'), /Nachtmeldung muss vom eigenen Bot/]),
   ...NACH_ROT.map(([datei]) => [datei, 'fremdes Issue mit gleichem Titel', (t) => t.replace(String.raw`.user.login == \"github-actions[bot]\" and `, ''), /Nachtmeldung muss vom eigenen Bot/]),
+  ['dauertest.yml', 'Abbruch eines Spielers bleibt still', (t) => t.replace(' || [ "$ERGEBNIS" = "cancelled" ]', ''), /Dauertest meldet/],
+  ['dauertest.yml', 'Dauertest wieder nach zwei Stunden abgebrochen', (t) => t.replace('timeout-minutes: 150', 'timeout-minutes: 120'), /Dauertest braucht/],
   ['ruettel.yml', 'Firefox abgeschaltet', (t) => t.replace('xvfb-run -a node tools/firefox-probe.mjs', 'true'), /Firefox-Probe fehlt/],
   ['ruettel.yml', 'Firefox nicht gemeldet', (t) => t.replace('needs: [ruetteln, firefox]', 'needs: ruetteln'), /Firefox-Probe fehlt/],
   ['ruettel.yml', 'nur der Rüttelstand gezählt', (t) => t.replaceAll('needs.firefox.result', 'needs.ruetteln.result'), /Firefox-Probe fehlt/],
