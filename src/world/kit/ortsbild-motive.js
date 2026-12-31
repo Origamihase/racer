@@ -237,7 +237,7 @@ export const burgOsaka = teil(30, 21, 33, b => {
 export const torso = teil(17, 18, 54, b => {
   for (let j = 0; j < 9; j++) b.at(0, j * 6, -9, j * Math.PI / 16, () => {
     b.F.box(0, 0, 0, 9.6, 6, 9.6, P.chalk);
-    for (let i = 0; i < 3; i++) b.G.box(0, 0.34 + 1.68 * i, 0, 9.76, 0.95, 9.76, P.glassDark, { licht: b.brennt(i, j) });
+    for (let i = 0; i < 3; i++) b.G.box(0, 0.34 + 1.68 * i, 0, 9.04, 0.95, 9.76, P.glassDark, { licht: b.brennt(i, j), skip: 'lr' }); // (zwischen den Seitenwänden, darin steckte es vorher)
     for (const s of [-1, 1]) b.F.box(4.76 * s, 0, 0, 0.47, 6, 9.96, P.chalk);
   });
 });

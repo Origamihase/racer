@@ -9,7 +9,7 @@
 // Aus der Ferne trägt ein Turm Umriss und Fassade, nicht das einzelne Fenster: fern fasst jede Fassade zwei Geschosse
 // zusammen. Nachts brennt in drei von sieben Feldern Licht, dazu in der Lobby, in der Krone und rot an der Spitze. Nah und
 // fern leuchten dieselben Stellen (stockwerke, schlitze): Der Grundriss der Glashaut ist darum in beiden Formen derselbe.
-import { PAL, CITY, mix } from './citycore.js';
+import { PAL, CITY, GLAS_FERN, mix } from './citycore.js';
 import { WHITE, schildBreite, shopFront } from './haus-bau.js';
 import { FASSADE } from './palette.js';
 import { LADEN, MARKISE, busch } from './stadthaus.js';
@@ -159,6 +159,7 @@ function seiten(b, pts, fn) {
  */
 function pfeiler(b, pts, y0, y1, achse, pb, t, P, col, skip = 'kbt', ecke = 0) {
   const f = b.lod ? 2 : 1;
+  if (b.lod) t = Math.max(t, 0.08 + GLAS_FERN); // (0,08: So weit steht das Glas vor der Wand)
   seiten(b, pts, (L, seitlich) => {
     const n = Math.max(1, Math.round(L / (achse * f)));
     const l = L - (seitlich ? 2 * ecke : 0);
@@ -469,7 +470,8 @@ export const HOCHHAEUSER = {
         prism(F, grow(g, 0.5), y1 - 0.9, y1 + 0.5, STEIN, { bottom: true });
         for (const s of [-1, 1]) F.box(s * (w / 2 - 0.4), y1 + 0.5, cz + d / 2 - 0.4, 1, 2.2, 1, STEIN, { skip: 'b' });
       });
-      lichtring(b, chamfer(12.7, 11.7, 0, 0, cz), 80.7, 81.3, 0xffd48a);
+      const vor = b.lod ? 0.24 : 0; // (das Licht liegt um die Pfeiler, und die stehen fern 12 cm weiter vor)
+      lichtring(b, chamfer(12.7 + vor, 11.7 + vor, 0, 0, cz), 80.7, 81.3, 0xffd48a);
       F.box(0, 92.5, cz, 6, 4, 5, KUPFER, { skip: 'b' });
       mast(b, 0, 96.5, cz, 11, 0.35, 0.12);
       return { w: 28, d: 26, h: 108 };
@@ -541,7 +543,7 @@ export const HOCHHAEUSER = {
       const { T, F } = b;
       const cz = -17;
       // (sims: Vor der Ecke steht ein Pfeiler. Das Ende des Gesimses sah daneben aus wie ein Klotz am Nachbarhaus)
-      const schilder = sockel(b, 38, 34, 9, { laeden: p.laeden, col: FASSADE.rosenstein, hecke: false, sims: 0.02 });
+      const schilder = sockel(b, 38, 34, 9, { laeden: p.laeden, col: FASSADE.rosenstein, hecke: false, sims: b.lod ? 0.08 : 0.02 }); // (fern flackerte ein Zentimeter)
       const teile = [[38, 34, 9, 38], [29, 26, 38, 118], [22, 19, 118, 146], [14, 12, 146, 160]];
       for (const [w, d, y0, y1] of teile) {
         // (die Pfeiler des Fußes stehen über den Sockel hinaus, die oberen fußen im Absatz darunter)

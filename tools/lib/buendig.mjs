@@ -15,7 +15,7 @@ function farbe(t, q) {
   return [0, 1, 2].map((k) => Math.max(0, t.c[k] * (1 - s - r) + t.c[3 + k] * s + t.c[6 + k] * r) ** 0.4545);
 }
 /** Gemeinsame Fläche zweier Dreiecke in der Ebene (x, y): { a (Fläche), m (Schwerpunkt) } oder null. */
-function schnitt(A, B) {
+export function schnitt(A, B) {
   let poly = A;
   const o = (B[1][0] - B[0][0]) * (B[2][1] - B[0][1]) - (B[2][0] - B[0][0]) * (B[1][1] - B[0][1]) > 0 ? 1 : -1;
   for (let i = 0; i < 3 && poly.length; i++) {

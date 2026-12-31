@@ -274,7 +274,8 @@ function fourT1(b) {
   const n = near ? 9 : 5;
   const umriss = (y) => move(rrect(28, 26, 8, near ? 3 : 2), 0, -14, (y / 196) * 0.42);
   loft(b.F, Array.from({ length: n + 1 }, (_, i) => [umriss((i / n) * 196), (i / n) * 196]), 0x7fae9f, { smooth: 0.8, g: [0.84, 1.06] });
-  bands(b, umriss, 4, 194, near ? 4 : 8, near ? 1.6 : 2.8, 0x4f7a70, { e: 0.12, smooth: 0.8 });
+  // (fern sind die Wände zwischen den fünf Ringen gröber gedreht als die Bänder, sie ragten bis zu einem halben Meter durch das Glas)
+  bands(b, umriss, 4, 194, near ? 4 : 8, near ? 1.6 : 2.8, 0x4f7a70, { e: near ? 0.12 : 0.7, smooth: 0.8 });
   return { w: 32, d: 30, h: 196 };
 }
 

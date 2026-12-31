@@ -880,7 +880,12 @@ function atlasTexture() {
 // gegen die Wand flimmern. Bewusst ohne den Steigungsanteil (Factor) wie bei FRONT in scenery.js: Der zieht fast
 // von der Kante gesehene Flächen (Oberseiten von Rahmenleisten) so weit vor, dass sie durch die Dachkante davor
 // stechen. Alle Aufsätze haben hier echten Abstand zur Wand, dafür genügt der feste Anteil.
-const FRONT = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6 };
+// Nur zwei Stufen: Eine Stufe wächst mit dem Quadrat der Entfernung (in 550 m sind es 36 mm), und mit sechs schob sich das Glas
+// der Hochhäuser zwischen 350 und 760 m vor die Pfeiler, die davor stehen (am Gerät gemessen, 31.12.2026). Was vor dem Glas
+// steht, braucht in der Fernform deshalb GLAS_FERN (tools/tiefe-test.mjs).
+export const FRONT = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 };
+/** So weit (m) steht in der Fernform eine matte Fläche vor dem Glas, damit sie bis in den Dunst davor bleibt. */
+export const GLAS_FERN = 0.46;
 
 /** Hängt einen weiteren Shader-Eingriff an ein Material der Fabrik (deren eigener Eingriff, die Weltkrümmung, bleibt). */
 export function patch(mat, key, fn) {

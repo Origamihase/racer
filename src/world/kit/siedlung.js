@@ -6,7 +6,7 @@
 // Stadt). R trägt bei schrägen Dächern die Dachfarbe, bei den flachen Häusern die bunte Farbe der Balkone und Streifen
 // (info.glatt: ohne Ziegelmuster). Man sieht diese Häuser aus 20 bis 300 m und im Vorbeifahren, deshalb trägt der Umriss:
 // Loggien, Balkonbänder, Treppenhäuser, Aufbauten. Fenster sind Scheibe und Rahmen in zwei Flächen.
-import { PAL, FENSTER, mix } from './citycore.js';
+import { PAL, FENSTER, GLAS_FERN, mix } from './citycore.js';
 import { DOORS, WHITE } from './haus-bau.js';
 import { FASSADE } from './palette.js';
 import { prisma } from './stadthaus.js';
@@ -133,9 +133,9 @@ function hinten(b, w, d, y0, n, fh, h = 1.3) {
     const rand = Math.min(w / 2 - 0.06, w / 2 - 0.8 + a * 0.28);
     for (let i = b.lod ? 1 : 0; i <= achsen - (b.lod ? 1 : 0); i++) {
       const [x0, x1] = [-1, 1].map((q) => Math.min(rand, Math.max(-rand, -w / 2 + 0.8 + i * a + q * a * 0.28)));
-      b.T.rect((x0 + x1) / 2, unten, 0.06, x1 - x0, oben - unten, WHITE, { k: 0.98 });
+      b.T.rect((x0 + x1) / 2, unten, b.lod ? 0.04 + GLAS_FERN : 0.075, x1 - x0, oben - unten, WHITE, { k: 0.98 });
     }
-    if (!b.lod) for (const q of [-1, 1]) b.at(q * rand, 0, 0.03, (q * Math.PI) / 2, () => b.T.rect(0, unten, 0, 0.06, oben - unten, WHITE, { k: 0.9 }));
+    if (!b.lod) for (const q of [-1, 1]) b.at(q * rand, 0, 0.0375, (q * Math.PI) / 2, () => b.T.rect(0, unten, 0, 0.075, oben - unten, WHITE, { k: 0.9 }));
   });
 }
 
