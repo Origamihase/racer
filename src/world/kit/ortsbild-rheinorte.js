@@ -193,14 +193,27 @@ export const stiftskirche = davorFrei(teil(32, 16.6, 43, b => {
   b.at(sx, 0, sz + 1.35, 0, () => { for (const y of [3, 7.8, 12]) F.box(0, y, 0.02, 0.34, 1.1, 0.06, nacht, { skip: 'k', bottom: true }); });
   // Davor die niedrige Vorhalle mit dem großen Bogen
   const [vx, vw] = [5.6, 6.6];
-  F.box(vx, 0, vorn + 1.5, vw, 3.9, 3, weiss, { skip: 'tbk' });
-  b.dach(() => F.quad([vx - vw / 2 - 0.3, 3.8, vorn + 3.3], [vx + vw / 2 + 0.3, 3.8, vorn + 3.3], [vx + vw / 2 + 0.3, 5.1, vorn - 0.04], [vx - vw / 2 - 0.3, 5.1, vorn - 0.04], schiefer, { beide: true }));
-  beide(s => { const q = [[3, 3.86], [0, 3.86], [0, 5]].map(([z, y]) => [vx + s * vw / 2, y, vorn + z]); F.tri(...(s > 0 ? q : q.reverse()), weiss); });
+  // Die Wände enden unter dem Dachüberstand. Beide Seiten folgen genau derselben Schräge wie das Dach.
+  const [rand, hintenDach] = [3.3, -0.04];
+  const hoehe = z => 3.8 + (rand - z) * (5.1 - 3.8) / (rand - hintenDach);
+  const dachrand = (z, h) => [-z, hoehe(z) + h];
+  F.box(vx, 0, vorn + 1.5, vw, hoehe(3), 3, weiss, { skip: 'tbk' });
+  // Die Deckung hat eine eigene Oberseite. Sonst zeichnet sich die helle Wand
+  // von oben als gepunktete Linie auf dem Schiefer ab.
+  b.dach(() => b.at(vx, 0, vorn, PI / 2, () => {
+    const halb = vw / 2 + 0.3;
+    F.extrude([dachrand(rand, 0), dachrand(hintenDach, 0), dachrand(hintenDach, 0.1), dachrand(rand, 0.1)], -halb, halb, schiefer, { bottom: true });
+  }));
+  beide(s => {
+    const x = vx + s * vw / 2;
+    const q = [[x, hoehe(3), vorn + 3], [x, hoehe(3), vorn], [x, hoehe(0), vorn]];
+    F.tri(...(s > 0 ? q : q.reverse()), weiss);
+  });
   b.at(vx, 0, vorn + 3, 0, () => {
     F.extrude(arch(0, 4.4, 0, 3.4, lod ? 6 : 12), 0, 0.12, stiftrot, { caps: 'f' });
     F.extrude(arch(0, 3.4, 0.01, 2.9, lod ? 6 : 12), 0.125, 0.135, nacht, EBEN);
     F.box(0, 0, 0.17, 1.7, 2.3, 0.08, HOLZ.dunkel, { skip: 'bk' });
-    beide(s => F.box(s * (vw / 2 - 0.35), 0, 0.06, 0.7, 3.8, 0.16, stiftrot, { skip: 'btk' }));
+    beide(s => F.box(s * (vw / 2 - 0.33), 0, 0.06, 0.7, 3.8, 0.16, stiftrot, { skip: 'btk' }));
   });
 }));
 

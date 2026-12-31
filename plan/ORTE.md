@@ -8,6 +8,16 @@ Die [Ortsbilder](../src/world/kit/ortsbilder.js) ergänzen die großen Einzelmod
 
 Die Modelle sind für den Blick beim Vorbeifahren vereinfacht. Proportionen und Nachbarschaften folgen dem Platz im Spiel. Manche Motive zeigen eine typische Szene aus dem Ort, etwa Segel am See oder einen Fachwerkhof. Die Lage zum Brunnen ist frei gewählt. Gemeinsame Hintergründe wie die Alpen bleiben an mehreren Orten sichtbar.
 
+### Brücken am Brunnenplatz
+
+Der [Brückenbaustein](../src/world/kit/ortsbild-bruecken.js) zeigt jeweils einen kurzen Ausschnitt mit den beiden Ufern. Die Höhen und Spannweiten sind auf den Platz im Spiel verkürzt. Die Fotos für die folgenden drei Orte hat die Projektleitung in [#672](https://github.com/Origamihase/racer/issues/672#issuecomment-8234791652) mit dem Modell verglichen.
+
+- **Céret** zeigt den [Pont du Diable](https://commons.wikimedia.org/wiki/File:Pont_du_Diable_C%C3%A9ret_20170729.jpg) am Tech. Die Fahrbahn steigt zur Mitte an. Neben dem großen steinernen Bogen liegen [links drei kleine Öffnungen und rechts zwei](https://commons.wikimedia.org/wiki/File:2018-02-24_-_C%C3%A9ret_Pont_du_Diable.jpg). Die neuere Straßenbrücke im Vordergrund entfällt.
+- **Portland** zeigt die St. Johns Bridge mit [grünen Stahlpylonen, Spitzbögen und Tragseilen](https://commons.wikimedia.org/wiki/File:St._Johns_Bridge_%28Portland,_Oregon%29.jpg). Unter der Fahrbahn sitzen das Stahlfachwerk und die [Betonbögen der Zufahrt](https://commons.wikimedia.org/wiki/File:St_Johns_Bridge_from_Cathedral_Park_piers_-_Portland,_Oregon.jpg).
+- **Bay Lake** zeigt zwei [Betonträger auf gemeinsamen Querarmen](https://commons.wikimedia.org/wiki/File:View_showing_monorail_near_Disney%27s_Contemporary_Resort_hotel_at_the_Magic_Kingdom_in_Orlando,_Florida_%285761604265%29.jpg). Der [Zug](https://commons.wikimedia.org/wiki/File:DisneyworldTronMonorail.jpg) umgreift einen Träger. Er trägt einen Farbstreifen und ein dunkles Fensterband, keine Beschriftung.
+
+Die übrigen Vorlagen stehen in den Fototabellen dieser Seite. In Rendsburg schwebt die Fähre über dem Kanal, in Solingen fährt ein vereinfachter Zug über den Stahlbogen, in Wilhelmshaven treffen sich die Drehflügel über dem Wasser. Reutte und Sosberg haben schmale, durchhängende Stege. In Halsskov trägt ein Paar hoher Betonpylone die Seile. In Bamberg fließt die Regnitz beiderseits des Turms. In Netzschkau quert der Fluss eines der unteren Felder.
+
 ### Schiffe, Wasserfälle und Fachwerk am Platz
 
 Diese Motive stehen an vielen Orten und wurden am 30.12.2026 neu gebaut ([ortsbild-wasser.js](../src/world/kit/ortsbild-wasser.js), [ortsbild-bau.js](../src/world/kit/ortsbild-bau.js)).

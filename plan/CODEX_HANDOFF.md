@@ -1,5 +1,22 @@
 # Übergabe für Claude Code
 
+## Innenseite der Bastion und Vorhalle der Stiftskirche · Lauf 69
+
+[Messungen in Bielefeld und St. Goar](https://github.com/Origamihase/racer/issues/672#issuecomment-8241557755) · [Bildpaare](https://github.com/Origamihase/racer/tree/4ee158e0b50a748f3b712f1b8ff879d0f845eed5/platzbruecken)
+
+- Auf der Sparrenburg reichte die Innenseite der Mauer nur bis 10,6 m hinunter. Dort, wo der Hang tiefer liegt, konnte man von schräg oben durch die Mauer sehen. Sie reicht nun innen wie außen bis in den Hang. In St. Goar stehen die roten Pfeiler der Vorhalle seitlich 2 cm vor dem Putz. Damit flimmern die Seitenflächen beim Vorbeifahren nicht mehr.
+- In der Vorhalle folgten die Seitenwände einer flacheren Schräge als das Dach. Die Wände reichen jetzt bis zur Unterseite des Dachs. Die Deckung hat eine eigene Oberseite, damit sich die helle Wand von oben nicht als Punktlinie auf dem Schiefer abzeichnet.
+- Die 24 ergänzten Prüfungen in `platzbruecken` schlugen vor der Korrektur an. Am Ausgangsstand `42521f89` meldete die gesamte Probe 200 Fehler. Mit den Brücken und den beiden Korrekturen sind alle 300 Prüfungen grün, auch mit den drei verschobenen Zufallsfolgen.
+
+## Brücken und Bögen am Brunnenplatz · Lauf 69
+
+[Auftrag und Fotobelege](https://github.com/Origamihase/racer/issues/672) · [Gegenprobe Regensburg](https://github.com/Origamihase/racer/issues/672#issuecomment-8240297874) · [Bildpaare](https://github.com/Origamihase/racer/tree/4ee158e0b50a748f3b712f1b8ff879d0f845eed5/platzbruecken)
+
+- Acht Fahrbahnen endeten frei in der Luft. Der neue Baustein `ortsbild-bruecken.js` enthält die Auflager, Ufer, Durchfahrten und Zugmodelle. Bei der Müngstener Brücke tragen die äußeren Füße des Stahlfachwerks eigene Fundamente. Die Fichten stehen am Fuß und auf Absätzen der Böschung.
+- Céret bekommt den hohen Bogen mit den fünf kleineren Öffnungen, Bamberg Wasser unter beiden Teilen der Regnitzbrücke und Netzschkau ein Tal mit Wasserlauf. In Regensburg teilen sich Brüstungen und Mauerwerk die Oberkante. Die um 5 cm überlappenden Stirnseiten flimmerten zuvor in drei Straßenansichten.
+- An der Sparrenburg in Bielefeld und der Stiftskirche in St. Goar stehen seit Lauf 67 die neuen Modelle. Die Prüfungen erfassen auch ihre Maueranschlüsse. Göteborg und die Arkaden anderer Plätze bleiben unverändert.
+- `platzbruecken` misst beide Modellstufen an allen 14 Orten. Die zusätzliche Gegenprobe mit versetztem Wasser in Regensburg fällt an allen zwölf Messpunkten durch.
+
 ## Hintermann beim Bremsen · Lauf 68
 
 [Vergleich mit zwanzig Fahrten und Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8237398118)
