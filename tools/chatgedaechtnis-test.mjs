@@ -11,9 +11,10 @@
 //   5. Dasselbe Zitat mit anderen Worten drumherum (erzaehlt.js; Code-Audit 11 R81-A29, 31.12.2026): Es wartet rund eine
 //      halbe Stunde, solange der Vorrat etwas anderes hat, auch vom Vorrat zum Ort und zurück. Keine der Zeilen fällt weg.
 //   6. Im Geplauder steht jede Geschichte nur einmal (Code-Audit 11 R82-A34, 31.12.2026).
+//   7. Derselbe Zuschauer schreibt sich immer gleich (Code-Audit 11 R82-A43, 31.12.2026).
 //   node tools/chatgedaechtnis-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { CHAT } from '../src/data.js';
+import { CHAT, viewerNameAt } from '../src/data.js';
 import { ORT_CHAT } from '../src/data-orte-chat.js';
 import { places } from '../src/map/graph.js';
 import { untag } from '../src/game/parts/stream.js';
@@ -286,6 +287,29 @@ const saetze = (n, was = 'im Vorrat') => Array.from({ length: n }, (_, i) => `Sa
   const probe = aehnlich([...geplauder, 'Keks-Logik: zweite Packung auf, dann wirkt die erste nur „angebrochen“ 🍪']);
   ok(probe.length === 1, `Gegenprobe: Mit der zweiten Zeile über die Kekspackung findet der Abschnitt ${probe.length} Paare statt einem`);
   console.log(`Geplauder: ${geplauder.length} Zeilen, keine zwei erzählen dieselbe Geschichte in anderen Worten`);
+}
+
+// --- 7. derselbe Zuschauer schreibt sich immer gleich ------------------------------------------------------------------
+// (Code-Audit 11 R82-A43, 31.12.2026, beim Mitlesen eines Abends in den Alpen: „Mettbrötchen“ schrieb nach 762 Sekunden,
+// „mettbrötchen“ nach 774, „nudel_nele“ nach 173 und „NudelNele“ nach 189. Groß und klein ist auf Twitch derselbe Mensch.
+// Rund zwanzig Namen je Stream standen in zwei Schreibweisen da. Und „immerdabei_seit_2017“ bekam manchmal noch eine Zahl.)
+{
+  const wie = new Map();
+  let klein = 0;
+  for (let n = 0; n < 60_000; n++) {
+    const name = viewerNameAt(n);
+    // (mit Zahl oder Punkt sind es zwei: „Leon98“ und „leon_98“, „OlafQ“ und „olaf.q“)
+    const wer = /[\d.]/.test(name) ? name.toLowerCase() : name.toLowerCase().replace(/_/g, '');
+    if (!wie.has(wer)) wie.set(wer, new Set());
+    wie.get(wer).add(name);
+    if (name === name.toLowerCase()) klein++;
+  }
+  const zwei = [...wie.values()].filter((s) => s.size > 1).map((s) => [...s].join(' und '));
+  ok(!zwei.length, `${zwei.length} Zuschauer schreiben sich mal so, mal so: ${zwei.slice(0, 4).join(', ')}`);
+  const doppelt = [...wie.keys()].filter((n) => /(_2017|_a7)\d/.test(n));
+  ok(!doppelt.length, `Zahl an Zahl: ${doppelt.slice(0, 4).join(', ')}`);
+  ok(klein > 10_000 && klein < 40_000 && wie.size > 10_000, `${klein} von 60000 Namen sind klein geschrieben, ${wie.size} verschiedene – prüft der Abschnitt noch?`);
+  console.log(`Namen: ${wie.size} Zuschauer, jeder schreibt sich immer gleich`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

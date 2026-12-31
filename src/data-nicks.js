@@ -109,6 +109,16 @@ const jahr = (r) => 1955 + Math.floor(r() * 55); // 1955–2009
 const p = (r, arr) => arr[Math.floor(r() * arr.length)];
 const vorname = (r) => p(r, VORNAME);
 const klein = (s) => s.toLowerCase();
+/**
+ * Schreibt sich dieser Name klein? In anteil der Fälle, und immer gleich: Das hängt am Namen, nicht am Wurf. (Code-Audit 11
+ * R82-A43, 31.12.2026: Rund zwanzig Zuschauer je Stream standen in zwei Schreibweisen im Chat, „Mettbrötchen“ und zwölf
+ * Sekunden später „mettbrötchen“. Bei Twitch ist das derselbe Mensch)
+ */
+const immerKlein = (name, anteil) => {
+  let h = 2166136261;
+  for (const c of name) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+  return mulberry32(h >>> 0)() < anteil;
+};
 /** Ein Spitzname, [Ding, Vorname], gern mit gleichem Anfang: „Krümel“ und „Karl“ */
 const spitzname = (r) => {
   const v = vorname(r);
@@ -141,25 +151,28 @@ const MUSTER = [
   // Spitzname: Ding + Vorname: „KrümelKarl“, „socken_susi“
   [12, (r) => {
     const [d, v] = spitzname(r);
-    return r() < 0.25 ? klein(d) + '_' + klein(v) : d + v;
+    return immerKlein(d + v, 0.25) ? klein(d) + '_' + klein(v) : d + v;
   }],
   // Titel vor einem Wort: „Herr_Rasthof“, „OnkelPommes“, „Baron_von_Ebbelwoi“
   [9, (r) => p(r, TITEL) + p(r, WORT)],
-  // kleingeschriebene Sätze, manchmal mit Zahl
-  [11, (r) => p(r, SATZ) + (r() < 0.25 ? String(Math.floor(r() * 100)) : '')],
+  // kleingeschriebene Sätze, manchmal mit Zahl (nicht hinter einer: „immerdabei_seit_201783“, R82-A43)
+  [11, (r) => {
+    const s = p(r, SATZ);
+    return s + (r() < 0.25 && !/\d$/.test(s) ? String(Math.floor(r() * 100)) : '');
+  }],
   // Herkunft: „Nordlicht_Deern“, „PfälzerBub“
   [9, (r) => p(r, HERKUNFT) + p(r, HERKUNFT_TYP)],
   // Tiere: „DachsMitHut“, „igel_turbo“
   [9, (r) => {
     const t = p(r, TIER) + p(r, TIER_MIT);
-    return r() < 0.3 ? klein(t) : t;
+    return immerKlein(t, 0.3) ? klein(t) : t;
   }],
   // Berufe und Hobbys: „Kleingärtner_a_D“, „Nachtschicht84“
   [8, (r) => p(r, BERUF) + p(r, BERUF_MIT)],
   // Essen
   [5, (r) => {
     const e = p(r, ESSEN);
-    return r() < 0.3 ? klein(e) : e;
+    return immerKlein(e, 0.3) ? klein(e) : e;
   }],
   // Gamer-Schnörkel um ein Wort: „xX_Wischer_Xx“, „TheRealKürbis“
   [7, (r) => p(r, ZIER)(p(r, r() < 0.5 ? WORT : TIER))],
