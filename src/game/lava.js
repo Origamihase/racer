@@ -44,7 +44,8 @@ export const LAVA_TEXTE = {
     '„Oh, nicht schon wieder. Zählst du da noch runter oder nicht?“ 🌋😂', // RaxZ46YXOaU?t=4688
     '„Muss schon runterzählen, sonst gildet das nicht.“ 🌋🤓', // RaxZ46YXOaU?t=4700
     '„Warte, stell dich auf meine Schuhe.“ 🌋👟', // u8sHNWmPoNY?t=11793
-    '„Boden ist Lava? Ja, dann gehe ich auf den Schnee.“ 🌋😂', // qZpPanLJ5TY?t=8887
+    // (nur, wo Schnee liegt: Code-Audit 11 R83-A59, 31.12.2026)
+    '[schnee] „Boden ist Lava? Ja, dann gehe ich auf den Schnee.“ 🌋😂', // qZpPanLJ5TY?t=8887
     'Die Box zählte 2018 so: „zehn, acht, sieben, sechs, drei, zwei“ 🌋😂', // CcC1Kzms8r4?t=1631
   ],
   geschafft: ['Gerettet! 🌉', 'Auf der Brücke, keine Lava 😅', 'Boden ist Lava, Brücke ist sicher 🌉', 'Haarscharf! 🌋🌉',

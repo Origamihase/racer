@@ -96,7 +96,9 @@ export const MEME_CHAT = [
   'Einen bürstigen Tag euch allen! Auf Wieder-Bürsten 🧹',
   '[leipzig] Leipzig! Ist die Bürstenfrau wieder auf der Messe? 🧹❤',
   '[leipzig] Auf der Messe in Leipzig gab es den eigenen Scambetrugstüten-Stand 🛍️',
-  '[berlin] Grüne Woche! Für jedes Problem die passende Bürste 🧹',
+  // (die Messe ist im Januar, die Zeile kommt das ganze Jahr: Code-Audit 11 R83-A58, 31.12.2026 – sie rief auch im Juli
+  // „Grüne Woche!“. Darum steht hier der Titel des Videos: im9BUIO-bAs)
+  '[berlin] Adams Video von der Grünen Woche 2026: „Für JEDES PROBLEM die PASSENDE BÜRSTE?!“ 🧹',
   // … und aus den Twitch-Clips (Grüne Woche 17.01.2026, Clip „Alle Bürsten“; Leipzig 07.02.2026, Clip „Alle Bürsten
   // da!“): Viele hören sich die Liste seit drei Jahren an; Adam wollte beim Wiedersehen mitsprechen, aber „Es ist eine
   // andere Reihenfolge“, und sie: „Es kommt immer mal eine neue Bürste dazu“ (Wellensittich-, Goldfisch-,

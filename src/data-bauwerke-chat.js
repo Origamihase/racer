@@ -464,7 +464,8 @@ export const BAUWERK_CHAT = {
   ],
   Salzburg: [
     'Der Dom ist hinten rund! 2018 hieß es: „in die Richtung, in die der Po vom Dom zeigt“ 🍑⛪', // RaxZ46YXOaU 3:01:52
-    'Zu dunkel? Rat aus dem Chat von 2018: „Nimm die Fernbedienung und mach den Dom an“ 📺⛪', // RaxZ46YXOaU 2:58:13
+    // (nur, wenn es dunkel ist: Code-Audit 11 R83-A60, 31.12.2026)
+    '[dunkel] Zu dunkel? Am Mainzer Dom hieß es 2018: „Nimm die Fernbedienung und mach den Dom an“ 📺⛪', // RaxZ46YXOaU 2:58:13
   ],
   'San Francisco': [
     'Vier Uhren am Turm! Vier Minuten Massage am Pier, und Adam war 2022 „völlig entspannt“ 💆⏰', // DveQdqttqB8 11:21 (vier Minuten) und 12:01

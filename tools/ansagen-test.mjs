@@ -25,7 +25,7 @@
 // - Handy hochkant: Wo der Mittelbildschirm rechts aus dem Bild ragt, steht seine Akku-Karte als kleine Kopie oben in
 //   der zweiten Reihe (statt des Spur-Balkens), sonst nirgends.
 import { mainSource, gameSource } from './lib/main-source.mjs';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
 import { ALL as ALLGEMEIN, zurLage } from '../src/game/durchsagen.js';
@@ -1455,26 +1455,46 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // liegen leider kaum Pilze“ auf der A-68 in Spanien. Code-Audit 11 R83-A55, 31.12.2026)
       [/\bGerman Highway\b|\b[Aa]uf deutschen Autobahnen\b/, ['ab', 'deutschland']],
       [/^Regen an, Regen aus\b/, ['wiederregen']],
+      // („Boden ist Lava? Ja, dann gehe ich auf den Schnee.“ schrieb der Chat auch im Juli, und am Salzburger Dom fragte er
+      // mittags „Zu dunkel?“. Code-Audit 11 R83-A59 und R83-A60, 31.12.2026)
+      [/\bauf den Schnee\b/, ['schnee']],
+      [/^Zu dunkel\?/, ['dunkel']],
     ];
-    const zeilen = [];
-    const sammle = (v) => {
-      if (typeof v === 'string') zeilen.push({ text: untag(v), when: v.startsWith('[') ? v.slice(1, v.indexOf(']')).split(' ') : [] });
-      else if (Array.isArray(v)) v.forEach(sammle);
-      else if (v && typeof v === 'object') {
-        if (typeof v.text === 'string' && 'voice' in v) zeilen.push({ text: v.text, when: v.when ? v.when.split(' ') : [] });
-        else Object.values(v).forEach(sammle);
+    const sammle = (v, ziel, tief = 0) => {
+      if (typeof v === 'string') ziel.push({ text: untag(v), when: v.startsWith('[') ? v.slice(1, v.indexOf(']')).split(' ') : [] });
+      else if (Array.isArray(v)) v.forEach((x) => sammle(x, ziel, tief + 1));
+      else if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype && tief < 9) {
+        if (typeof v.text === 'string' && 'voice' in v) ziel.push({ text: v.text, when: (v.when ?? v.anderswo ?? '').split(' ') });
+        else Object.values(v).forEach((x) => sammle(x, ziel, tief + 1));
       }
+      return ziel;
     };
-    Object.values(DATA).forEach(sammle);
+    const zeilen = sammle(Object.values(DATA), []);
+    // (und alle anderen Vorräte: Memes, Orte, Länder, Bauwerke, Läden, Baustelle, Lava … Bis zum 31.12.2026 sah der Prüfstand
+    // nur data.js, und vier Zeilen draußen stimmten nicht: Code-Audit 11 R83-A58 bis R83-A61. Drei behaupten nichts über
+    // jetzt: das Stück eines Namens, James über den Kratzer selbst und eine Erinnerung mit Jahr)
+    const src = new URL('../src/', import.meta.url);
+    const js = (ordner) => readdirSync(new URL(ordner, src)).filter((f) => f.endsWith('.js')).map((f) => ordner + f);
+    const draussen = [];
+    for (const f of [...js('').filter((f) => /^data-/.test(f)), ...js('game/')]) sammle(Object.values(await import(new URL(f, src))), draussen);
+    ok(draussen.length > 10000, `Außerhalb von data.js nur ${draussen.length} Zeilen – sucht der Prüfstand noch?`);
+    const alle = [...zeilen, ...draussen];
+    const NICHT_JETZT = /^Leitplanke$|^Leitplanke \{wo\} gestreift|^Halsskov 2023: /;
     let behauptet = 0;
-    for (const z of zeilen) {
+    for (const z of alle) {
       for (const [re, keys] of BEHAUPTET) {
-        if (!re.test(z.text)) continue;
+        if (!re.test(z.text) || NICHT_JETZT.test(z.text)) continue;
         behauptet++;
         ok(keys.every((k) => z.when.includes(k)), `„${z.text}“ behauptet etwas über seine Fahrt ohne ${keys.filter((k) => !z.when.includes(k)).join(', ')}`);
       }
     }
     ok(behauptet >= 4, `Nur ${behauptet} Zeilen behaupten etwas über seine Fahrt – sucht der Prüfstand noch?`);
+    for (const { text } of alle) {
+      // Eine Messe ist nur ein paar Tage im Jahr: Keine Zeile ruft sie aus, als wäre sie heute (R83-A58: „Grüne Woche!“ in Berlin)
+      ok(!/^(Grüne Woche|gamescom|Buchmesse|Oktoberfest|Wiesn|Kieler Woche|Dokomi|Volksfest|Kirmes)!/i.test(text), `„${text}“ ruft das ganze Jahr eine Messe aus`);
+      // … und im Verkehr sitzt niemand sichtbar am Steuer (R83-A61: „Der Fahrer winkt! 😄“ nach dem Gruß an den Tieflader)
+      ok(!/\bFahrer(in)? (winkt|grinst|lacht|nickt)\b/.test(text), `„${text}“, und am Steuer ist niemand zu sehen`);
+    }
     // … und das Stichwort selbst, am echten Wetter: Es gilt, sobald der erste Regen vorbei ist (nach Schnee nicht)
     {
       const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 1 });

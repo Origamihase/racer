@@ -187,7 +187,7 @@ export const MUSTER_LINES = {
     '„Sorry, ich habe Karton. Schwertransporter hier!“ 🚛😂'],
   // … und sobald ihn die Hupe erreicht (muster.js ruf)
   schwerNah: ['Hupen! Der Brunnen will gegrüßt werden 📯', 'Jetzt hupen, Mini Adam! Der Brunnen wartet 📯⛲', 'Einmal hupen für den Brunnen! 📯'],
-  gruss: ['Der Brunnen grüßt zurück ⛲👋', 'Gruß angekommen! 📯', 'Schönster Gruß des Tages', 'Der Fahrer winkt! 😄'],
+  gruss: ['Der Brunnen grüßt zurück ⛲👋', 'Gruß angekommen! 📯', 'Schönster Gruß des Tages', 'Grüße auch an den Fahrer! 😄'],
   tschuess: ['Tschüss, reisender Brunnen 👋⛲', 'Gute Reise, Brunnen!', 'Der Brunnen kommt hoffentlich gut an 🙏'],
 };
 
