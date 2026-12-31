@@ -551,7 +551,10 @@ export class Akku {
     // (plaetze(A.satz): Sie nannte ihn, weil eine Ausfahrt zu einem näheren für ihren Satz schon zu nah war)
     const frage = this.angebot && this.g.t - this.angebot.t < A.angebot ? this.angebot : null;
     const an = frage && [...rs, ...this.plaetze(A.satz)].find((q) => gleich(q, frage));
-    const r = an && (this.reachable(an) || !rs.some((q) => this.reachable(q))) ? an : this.naechste(rs);
+    // (Hier zählt der ganze Akku, wie danach beim eingeplanten Stopp: Bis der Fahrer drückt, ist er etwas leerer.
+    // Code-Audit 11 R81-A33, 31.12.2026: „Ladepark Worms in 28 Kilometern liegt noch in Reichweite. Ladestopp
+    // einplanen?“ mit 25,9 %, sieben Sekunden später waren es 25,5 %, und L plante den Ladepark Lampertheim)
+    const r = an && (this.reachable(an, 1) || !rs.some((q) => this.reachable(q))) ? an : this.naechste(rs);
     this.angebot = null;
     if (!r) {
       this.ohnePlan(A.noPark);
