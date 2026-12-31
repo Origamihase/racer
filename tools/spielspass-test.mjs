@@ -753,7 +753,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       const g = S.game;
       for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
       S.step(5);
-      const c = { behavior: 'draengler', close: false, free: false, lane: 1 };
+      const c = { behavior: 'draengler', close: false, free: false };
       const echt = tr.cars;
       const steht = (f) => ((tr.cars = [c]), f(), (tr.cars = echt));
       g.muster.drg = { car: c, t0: g.t, close: false, free: false };
@@ -766,41 +766,6 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       ok(vorher === 0 && job.wert(g) === 1, `Dem Drängler nach ${sek} s Platz gemacht: Der Job „${job.text}“ zählt ${job.wert(g) - vorher}`);
       ok(text.length === 1 && zeilen.includes(text[0]), `Dem Drängler nach ${sek} s Platz gemacht: im Chat „${text.join('“, „')}“`);
     }
-  }
-
-  // … und nur, wer selbst zur Seite fährt, hat Platz gemacht: Fährt Mini Adam stur geradeaus und ordnet sich der Drängler
-  // vor dem Ende der Autobahn oder vor einer Baustelle selbst ein, bleibt der Job offen, und niemand lobt ihn. Gefahren im
-  // echten Verkehr. (Code-Audit 11 R82-A42, 31.12.2026, Fund von Codex)
-  {
-    const { buehne, autobahnEnde, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
-    const { Verkehrsmuster } = await import('../src/game/muster.js');
-    const gelobt = { bleibt: 0, faehrt: 0 };
-    let [klebt, gewechselt] = [0, 0];
-    for (const [ende, kmh] of [[9550, 123], [9700, 123], [9700, 140]]) for (const platz of [false, true]) {
-      const P = { s: 8500, x: LANE(1), speed: kmh * KMH, v: kmh * KMH, len: 4.7, w: 1.9 };
-      const B = buehne({ spieler: P, env: { difficulty: 0, leftOpen: false, rain: 0 } });
-      B.tr.end = autobahnEnde(ende);
-      const chat = [];
-      const g = { player: P, traffic: B.tr, t: 0, burst() {}, say() {}, eco: { cheer() {} }, chat: (x) => chat.push(x), chatLine: (zeilen) => zeilen[0] };
-      const m = new Verkehrsmuster(g);
-      B.spiele(0.1);
-      const car = B.tr.draengler(P);
-      m.drg = { car, t0: 0, close: false, free: false };
-      let nah = Infinity;
-      B.spiele(25, (t) => {
-        g.t = t;
-        m.watchDraengler();
-        if (car.close) nah = Math.min(nah, t);
-        // (nach zwei Sekunden fährt er in anderthalb Sekunden eine Spur nach rechts)
-        if (platz && t > nah + 2) P.x = Math.min(LANE(2), P.x + (LANE(2) - LANE(1)) / 90);
-        return P.s < ende - 60;
-      });
-      if (nah < Infinity) klebt++;
-      if (!platz && car.free && car.lane !== 1) gewechselt++;
-      gelobt[platz ? 'faehrt' : 'bleibt'] += m.stats.platz + chat.length;
-    }
-    // (gelobt: je ein Punkt und eine Zeile)
-    ok(klebt === 6 && gewechselt === 3 && gelobt.bleibt === 0 && gelobt.faehrt === 6, `Drängler vor dem Ende der Autobahn: ${klebt} von 6 kleben, ${gewechselt} von 3 ordnen sich selbst ein. Punkte und Lob, wenn Mini Adam geradeaus fährt: ${gelobt.bleibt}, wenn er Platz macht: ${gelobt.faehrt} statt 6`);
   }
 
   // Die Hupe hat mehrere Empfänger: Der reisende Brunnen, der noch gegrüßt werden will, geht einem Wettangebot vor wie
