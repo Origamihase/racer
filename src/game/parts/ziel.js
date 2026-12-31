@@ -17,7 +17,7 @@ import { DS } from '../durchsagen.js';
 import { SYNC_CODE } from '../synccode.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
-import { aussprache, estimateSpeech, SATZ_PAUSE, GONG } from '../../speech.js';
+import { aussprache, estimateSpeech, SATZ_PAUSE, SPEECH_SLACK, GONG } from '../../speech.js';
 import { TROEDEL } from './stream.js';
 import { ortsspende } from '../spendentexte.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
@@ -44,9 +44,6 @@ const TROCKEN = /^(?!.*(?:Dach|Häuschen|Turm|Geldbeutel)).*trocken/i;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
 export const scratchMarks = (damage) => damage.scraped || 0;
-// So viel langsamer als geschätzt (estimateSpeech) sprechen echte Stimmen höchstens: Der Gruß einer Folge BrunnenTV muss
-// auch dann vor ihrem Ruf zu Ende sein
-const SPEECH_SLACK = 1.35;
 // Staffelfinale: so viele Sekunden länger als geschätzt wartet ein Satz der Erzählung höchstens auf den vorigen
 const FIN_WAIT = 8;
 // BrunnenTV am Navi-Ziel (Reise): Fahrplan der Folge in world/xxl/brunnentv.js (TV); das erste Gebot der nächsten
@@ -1550,6 +1547,7 @@ export class ZielPart {
     }
     // (echte Stimmen sprechen oft langsamer als geschätzt: Die Sätze lassen dem Ruf Luft)
     const est = (l) => estimateSpeech(l, VOICES.adam.rate);
+    // (auch eine langsame Stimme ist vor dem Ruf fertig)
     const room = (TV.gruss - TV.line - 0.3) / SPEECH_SLACK;
     const R = tv.rng;
     const eroeffnung = tv.eroeffnung || EROEFFNUNG[Math.floor(R() * EROEFFNUNG.length)];

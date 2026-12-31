@@ -2954,6 +2954,37 @@ function folgenMitschreiben(game, log, seed, episodes) {
       else ok(sp.current === alt && zeile?.t > 0, 'Ausfahrt-Ansage: gültige Richtung zurückgenommen');
       sp.stopAll();
     }
+    // Rüttel 4, Saat 13 (31.12.2026): „Hey OMI, mir ist richtig kalt“ endet, die Richtigstellung wartet schon, und OMI
+    // antwortet (gleich). Reicht die Zeit für beide, antwortet sie zuerst. Reicht sie nicht, geht die Ausfahrt vor. Und auch,
+    // wenn die Route erst kippt, während die Antwort noch wartet.
+    for (const [dist, spaeter] of [[420, false], [420, true], [800, false], [800, true]]) {
+      clock.timers.length = 0;
+      const { game: g, trip, p } = makeStream({ seed: 1 });
+      const sp = new Speech();
+      g.speech = sp;
+      const nx = { fork: {}, name: 'Darmstadt', kind: 'ausfahrt', plan: 'stay', exit: false, dist, road: 'A5' };
+      trip.nextExit = () => nx;
+      g.later = (s, fn) => setTimeout(fn, 1000 * s);
+      g.ui.nomi = (text, t) => ({ text, t });
+      p.speed = 40;
+      g.exitSaid = nx.fork;
+      g.exitSaidPlan = 'exit';
+      const ANTWORT = DATA.HEY_OMI[0].omi;
+      const folge = [];
+      const pump0 = sp.beginne.bind(sp);
+      sp.beginne = (item, ...rest) => (folge.push(item.text), pump0(item, ...rest));
+      const antwort = () => g.say(ANTWORT, 'happy', { gleich: true, stale: Infinity });
+      sp.say('Hey OMI, mir ist richtig kalt.', 'kassandra', { dauer: 1, onEnd: () => (spaeter ? (antwort(), g.exitCall()) : antwort()) });
+      if (!spaeter) g.exitCall();
+      for (let i = 0; i < 30 * 16; i++) {
+        nx.dist = Math.max(1, nx.dist - p.speed / 30);
+        g.t += 1 / 30;
+        tick(1000 / 30);
+      }
+      const [a, b] = [folge.indexOf(ANTWORT), folge.findIndex((t) => t.includes(T.stay.split('{')[0]) || t.includes(T.weiterKurz.split('{')[0]))];
+      ok(a > 0 && b > 0 && g.exitSaidPlan === 'stay' && a < b === (dist === 800), `Ausfahrt-Ansage: ${dist} m vor der Ausfahrt nach „Hey OMI“${spaeter ? ' (Route kippt danach)' : ''}: ${folge.join(' | ')}`);
+      sp.stopAll();
+    }
   } finally {
     Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout });
     Date.now = saved.now;

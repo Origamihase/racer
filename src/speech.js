@@ -81,6 +81,8 @@ export const FOLGE_HALTEN = { vorlauf: 3, max: 30 };
  * Folge BrunnenTV keine). Wer einen Satz hinter einem anderen einplant, rechnet sie mit (ziel.js exitZuSpaet).
  */
 export const SATZ_PAUSE = 0.25;
+/** So viel langsamer als geschätzt (estimateSpeech) sprechen echte Stimmen höchstens. */
+export const SPEECH_SLACK = 1.35;
 /**
  * So viele Sekunden nach ihrem Gong beginnt OMIs Satz (Game.say, opts.gong): omi ihr Satz, navi die Navi-Durchsage. Der
  * Gong klingt erst, wenn der Satz dran ist (pump) – wer einen Satz OMIs hinter einem anderen einplant, rechnet ihn mit
@@ -291,7 +293,7 @@ export class Speech {
    * beginnt sofort (episode(true), höflich), ihre Sätze (episode) kommen vor allen anderen und der Reihe nach. scene: der
    * Satz gehört zur laufenden Szene (Ladestopp, Automat) und darf in ihr beginnen (szene).
    * gleich: gehört zum Satz, der gerade endet, und kommt vor allen, die schon warten (die Auflösung nach dem Countdown,
-   * game/lava.js); mit priority und stale. dauer: so lange spricht er, wenn die Schätzung nach der Länge nicht stimmt.
+   * game/lava.js), außer vor denen mit priority, die danach zu spät kämen; mit priority und stale. dauer: so lange spricht er, wenn die Schätzung nach der Länge nicht stimmt.
    * gong: { sec, ton, warte, weiter } – OMIs Gong (Game.say): Ist der Satz dran und gilt er (wortlaut), klingt ton (Gong,
    * Glocke, Miene), sec Sekunden später beginnt der Satz (warte(sec, fertig): auf der Uhr des Aufrufers, der Spielzeit);
    * so lange spricht niemand sonst. weiter() (falls da) entscheidet dann,
@@ -319,8 +321,18 @@ export class Speech {
     // hat (die Ausfahrt in 750 Metern vor der Akku-Warnung, die Navi-Durchsage, die immer kommt, zuletzt), bei gleicher
     // Frist und ohne Vorrang der Reihe nach
     const due = (q) => q.at + this.staleOf(q) * 1000;
+    // (gleich lässt vor, wessen Frist es sonst verstreichen ließe: Auf „Hey OMI, mir ist richtig kalt“ antwortete sie zuerst,
+    // und bis dahin war der Wagen an der Ausfahrt, deren alte Ansage sie berichtigen wollte. Rüttel-Probe 4, 31.12.2026)
+    const vorlauf = (q) => q.opts.gong?.sec || 0;
+    const eilt = (q, vor) => due(q) < jetzt() + 1000 * (vorlauf(vor) + vor.dur * SPEECH_SLACK + SATZ_PAUSE + vorlauf(q));
+    const zuerst = (q) => {
+      const rq = rank(q);
+      if (rq === 1 && r === 0.5) return eilt(q, item);
+      if (rq === 0.5 && r === 1) return !eilt(item, q);
+      return rq < r || (rq === r && (r !== 1 || due(q) <= due(item)));
+    };
     let i = 0;
-    while (i < this.queue.length && (rank(this.queue[i]) < r || (rank(this.queue[i]) === r && (r !== 1 || due(this.queue[i]) <= due(item))))) i++;
+    while (i < this.queue.length && zuerst(this.queue[i])) i++;
     this.queue.splice(i, 0, item);
     // ein Satz der Folge: Was dann noch spricht und nicht zur Folge gehört, endet (wie beim Beginn der Folge, episode)
     const cur = this.current;
