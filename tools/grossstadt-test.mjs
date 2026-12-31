@@ -11,6 +11,10 @@
 //      Mansarddach, auf dem Gehweg lagen drei Lichtpunkte im Schatten.
 //      Unter Markise und Vordach klappt jeder den Schirm zu: Was tiefer hängt als eine Schirmspitze, steht im Profil des Hauses
 //      (info.vor.dach). In Berlin hing der Rand einer Markise auf 2,24 m, der Schirm blieb offen und stach hindurch.
+//      Seite an Seite: Kein Haus reicht mit einer Wand in der Häuserflucht über seine Breite hinaus, und zwei Türme einer Stadt
+//      haben dort, wo sie sich berühren, keine Flächen in derselben Ebene. Der Art-déco-Turm steckte mit seinen Eckpfeilern
+//      einen halben Meter im Nachbarhaus, in acht Städten flackerte dort ein Streifen (31.12.2026).
+//      Unter keinem Gesims schaut ein Feld der Wand ein paar Zentimeter heraus, das darüber weitergeht.
 //   4. Jede Großstadt, so wie die XXL-Welt sie plant: Haus an Haus ohne Loch (jede Lücke ist eine Querstraße, ein Platz, ein
 //      Fluss, ein Ladepark oder der Blick auf ein Wahrzeichen), im Mittel mindestens 20 m hoch; alle Hochhäuser stehen; jeder
 //      Laden, ein Hotel, ein Kino und ein Kaufhaus sind da (Schilder und Mitleidskauf brauchen sie); die Allee steht im Abstand
@@ -174,6 +178,67 @@ for (const name of city.town.list()) {
   a.nah += v[0];
   a.fern += v[1];
 }
+// Seite an Seite. stirnen: was zur Straße schaut und am linken oder rechten Rand des Hauses liegt, je Dreieck seine Ebene und
+// sein Rechteck [z, x0, x1, y0, y1]
+const stirnen = (name, fern) => {
+  const [g, rand, out] = [city.town.geo(name, fern), city.info(name).w / 2 - 0.12, []];
+  for (const k of TEILE) {
+    const p = g[k]?.attributes.position.array ?? [];
+    for (let i = 0; i < p.length; i += 9) {
+      const [xs, ys, zs] = [0, 1, 2].map((a) => [p[i + a], p[i + a + 3], p[i + a + 6]]);
+      const vorn = (xs[1] - xs[0]) * (ys[2] - ys[0]) - (ys[1] - ys[0]) * (xs[2] - xs[0]);
+      if (vorn > 1e-4 && Math.max(...zs) - Math.min(...zs) < 0.001 && Math.max(...xs.map(Math.abs)) > rand) out.push([zs[0], Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]);
+    }
+  }
+  return out;
+};
+/** Die Flächen einer Schicht, die genau zur Straße schauen: [z, x0, x1, y0, y1] je Viereck (zwei Dreiecke). */
+const felder = (g, k) => {
+  const p = g[k]?.attributes.position.array ?? [];
+  const out = [];
+  for (let i = 0; i + 17 < p.length; i += 18) {
+    const [xs, ys, zs] = [0, 1, 2].map((a) => [0, 3, 6, 9, 12, 15].map((j) => p[i + j + a]));
+    if (Math.max(...zs) - Math.min(...zs) < 0.001) out.push([zs[0], Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]);
+  }
+  return out;
+};
+let reste = 0;
+for (const name of city.town.list()) {
+  if (!artVon(name)) continue;
+  const g = city.town.geo(name, false);
+  const gesimse = felder(g, 'fixed').filter(([z, x0, x1, y0, y1]) => z > 0.15 && z < 0.6 && x1 - x0 > city.info(name).w * 0.8 && y1 - y0 < 0.8);
+  const unten = felder(g, 'gloss').filter(([z, x0, x1, y0, y1]) => z < 0.1 && x1 - x0 > 0.8 && gesimse.some(([, , , a, e]) => y0 < a - 0.015 && y0 > a - 0.15 && y1 > e + 0.1));
+  ok(!unten.length, `${name}: Unter dem Gesims schauen ${unten.length} Felder heraus, das erste bei ${unten[0]?.[3].toFixed(2)} m Höhe`);
+  reste += gesimse.length;
+}
+ok(reste > 1000, `nur ${reste} Gesimse geprüft`);
+let nebenan = 0;
+for (const name of city.town.list()) {
+  if (!artVon(name)) continue;
+  for (const fern of [false, true]) {
+    const w = city.info(name).w / 2 + 0.02;
+    let m2 = 0;
+    for (const [z, x0, x1, y0, y1] of stirnen(name, fern)) if (Math.abs(z) < 0.02 && y1 > 1) m2 += (Math.min(x1 - x0, Math.max(0, x1 - w, -w - x0)) * (y1 - y0)) / 2;
+    ok(m2 < 0.25, `${name} ${fern ? 'fern' : 'nah'}: ${m2.toFixed(2)} m² Wand in der Häuserflucht stehen vor dem Nachbarhaus`);
+    nebenan = Math.max(nebenan, m2);
+  }
+}
+const SPALT = 0.1; // (so viel lässt der Plan zwischen zwei Türmen, tiefer als drei Meter sieht niemand hinein)
+const paare = new Set(Object.values(HOCHHAUS_STAEDTE).flatMap(({ art = [] }) => art.flatMap((a) => art.filter((b) => b !== a).map((b) => `${a} ${b}`))));
+let turmPaar = 0;
+for (const paar of paare) {
+  const [links, rechts] = paar.split(' ');
+  const mitte = (city.info(links).w + city.info(rechts).w) / 2 + SPALT; // (so weit rechts von links steht die Mitte von rechts)
+  let m2 = 0;
+  const R = stirnen(rechts, false);
+  for (const [z, x0, x1, y0, y1] of stirnen(links, false)) for (const [z2, a0, a1, b0, b1] of R) {
+    const [breit, hoch] = [Math.min(x1, a1 + mitte) - Math.max(x0, a0 + mitte), Math.min(y1, b1) - Math.max(y0, b0)];
+    if (z > -3 && Math.abs(z - z2) < 0.004 && breit > 0 && hoch > 0) m2 = Math.max(m2, breit * hoch);
+  }
+  ok(m2 < 0.05, `${links} neben ${rechts}: ${m2.toFixed(2)} m² in derselben Ebene`);
+  turmPaar = Math.max(turmPaar, m2);
+}
+ok(paare.size > 100, `nur ${paare.size} Turmpaare geprüft`);
 for (const [art, B] of Object.entries(BUDGET)) {
   const a = arten[art];
   ok(a?.n >= (art === 'Hochhaus' ? 16 : 150), `${art}: nur ${a?.n ?? 0} gefunden`);
@@ -345,6 +410,6 @@ if (!nur) for (const p of places) {
   ok(!it, `${p.name}: ${it?.name} gehört nur in die Großstädte`);
 }
 if (fails > 40) console.log(`… und ${fails - 40} weitere`);
-if (process.env.ZEIGE) console.log(`höchstens ${hellste.toFixed(1)} m² Licht durch ein Haus, streifend ${(fuge * 1e4).toFixed(0)} cm² (${streift} Häuser)`);
+if (process.env.ZEIGE) console.log(`höchstens ${hellste.toFixed(1)} m² Licht durch ein Haus, streifend ${(fuge * 1e4).toFixed(0)} cm² (${streift} Häuser); vor dem Nachbarn ${nebenan.toFixed(2)} m², zwischen zwei Türmen ${turmPaar.toFixed(2)} m²`);
 console.log(`grossstadt-test: ${bilder.length} Großstädte, am ähnlichsten ${naechste.a} und ${naechste.b} (${Math.round(100 * naechste.wert)} % gemeinsam), ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

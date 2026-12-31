@@ -1297,7 +1297,11 @@ export const KLEID = {
           for (let i = 0; i < n; i++) verdachung(b, 'gerade', m.x(i), m.boden(2) + 2.7, 1.25, stein);
         } else if (art === 2) {
           lisenen(b, m, achsen(0, n), y1 - 0.1, H + 0.6, 0.62, 0.3);
-          for (let f = 1; f < floors; f++) for (let i = 0; i < n; i++) G.rect(m.x(i), m.boden(f) - 0.42, 0.012, 1.3, 1.04, mix(FASSADE.schiefer, KUPFER, 0.35), { g: [0.86, 1.08] });
+          // Felder unter den Fenstern (im ersten Stock erst ab dem Gurtgesims, sonst schauen darunter graue Streifen heraus)
+          for (let f = 1; f < floors; f++) for (let i = 0; i < n; i++) {
+            const tief = f > 1 ? 0.42 : 0.2;
+            G.rect(m.x(i), m.boden(f) - tief, 0.012, 1.3, 0.62 + tief, mix(FASSADE.schiefer, KUPFER, 0.35), { g: [0.86, 1.08] });
+          }
         } else for (let f = 2; f < floors; f++) leiste(b, 0, w, m.boden(f) - 0.2, 0.34, 0.12, FASSADE.anthrazit);
         if (art < 2) {
           leiste(b, 0, w, H - 0.48, 0.2, 0.45, m.gesims);

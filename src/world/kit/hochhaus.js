@@ -42,7 +42,9 @@ function sockel(b, w, d, h, o = {}) {
   const rand = o.rand ?? mix(o.col ?? STEIN, FASSADE.schiefer, 0.25);
   F.box(0, 0, -d / 2, w + 0.04, 0.15, d + 0.04, PAL.stone, { skip: 'b' });
   P.box(0, 0.15, -d / 2, w, h - 0.15, d, col, { skip: 'bt', g: [0.82, 1.02] });
-  F.box(0, h, -d / 2, w + 0.5, 0.5, d + 0.5, rand, { g: [0.8, 1.05] });
+  // (Gesims: vorn steht es je nach Breite des Turms 25 bis 29 cm vor. Gleich weit flackerten zwei gleich hohe Sockel an der Ecke,
+  // und bei 22 oder 30 cm liegen Gesimse der Nachbarhäuser)
+  F.box(0, h, -d / 2, w + (o.sims ?? 0.5), 0.5, d + 0.5 + (w % 9) * 0.012, rand, { g: [0.8, 1.05] });
   const hoch = Math.min(h - 1.5, 7.2);
   const ein = 5.4; // Breite des Eingangs
   const lad = o.laeden ? (w - ein) / 2 : 0;
@@ -70,11 +72,13 @@ function sockel(b, w, d, h, o = {}) {
       }
     }
   } else for (const s of [-1, 1]) halle(b, (s * (w + ein)) / 4, (w - ein) / 2 - 0.9, 0.5, hoch - 0.35, 0);
-  // Seitenwände (an einer Querstraße oder einem Platz zu sehen): Pfeiler teilen das Glas
+  // Seitenwände (an einer Querstraße oder einem Platz zu sehen): Pfeiler teilen das Glas. Links beginnen sie 5 cm weiter hinten
+  // als rechts: Zwischen zwei Türmen bleibt ein Spalt von 10 cm, darin lagen die Stirnen beider Pfeiler in einer Ebene
   const felder = Math.max(3, Math.round((d - 1.6) / 5));
   for (const s of [-1, 1]) b.at((s * w) / 2, 0, -d / 2, (s * Math.PI) / 2, () => {
     halle(b, 0, d - 2, 0.9, hoch - 0.75, felder);
-    for (let i = 0; i <= felder; i++) P.box(-d / 2 + 1 + ((d - 2) * i) / felder, 0.15, 0.12, 0.7, h - 0.15, 0.24, col, { skip: 'kbt', g: [0.82, 1.02] });
+    const l = d - (s > 0 ? 2 : 2.1);
+    for (let i = 0; i <= felder; i++) P.box(-l / 2 + (l * i) / felder, 0.15, 0.12, 0.7, h - 0.15, 0.24, col, { skip: o.sims === undefined || !near ? 'kbt' : 'kb', g: [0.82, 1.02] });
   });
   // Eingang: Drehtür zwischen zwei Glastüren, das Vordach hängt an zwei Stangen (Stützen verdeckten die Ladenschilder). Das Glas
   // endet unter dem Vordach: Es lief dahinter weiter, und oben blieb ein schmaler Streifen stehen
@@ -132,26 +136,29 @@ function halle(b, x, w, y, h, n) {
   for (let i = 1; i < m; i++) if (!n || (i * n) % m) G.rect(x - w / 2 + (w * i) / m, y, 0.05, 0.12, h, STAHL);
 }
 
-/** Je Seite des Grundrisses pts, die länger als 4 m ist: fn(Länge) im Bild der Wand (z = 0, schaut nach außen). */
+/** Je Seite des Grundrisses pts, die länger als 4 m ist: fn(Länge, Seitenwand?) im Bild der Wand (z = 0, schaut nach außen). */
 function seiten(b, pts, fn) {
   const p = outward(pts);
   p.forEach((a, i) => {
     const q = p[(i + 1) % p.length];
     const [dx, dz] = [q[0] - a[0], q[1] - a[1]];
     const L = Math.hypot(dx, dz);
-    if (L >= 4) b.at((a[0] + q[0]) / 2, 0, (a[1] + q[1]) / 2, Math.atan2(dz, -dx), () => fn(L));
+    if (L >= 4) b.at((a[0] + q[0]) / 2, 0, (a[1] + q[1]) / 2, Math.atan2(dz, -dx), () => fn(L, Math.abs(dx) < 0.01));
   });
 }
 
 /**
  * Pfeiler vor der Fassade, vom Sockel bis zum Dach: Breite pb, Tiefe t, je achse Meter einer, auch an den Ecken. skip: Wo sie
- * über den Sockel hinausstehen, brauchen sie Unterseite und Kopf ('k').
+ * über den Sockel hinausstehen, brauchen sie Unterseite und Kopf ('k'). ecke: So weit bleiben sie an den Seitenwänden von den
+ * Ecken weg. Wo der Turm so breit ist wie sein Platz, stecken sie im Nachbarhaus. Bis an die Ecke lag ihre Stirn dort in der
+ * Ebene seiner Fassade, und ein halber Meter Wand flackerte in beiden Farben
  */
-function pfeiler(b, pts, y0, y1, achse, pb, t, P, col, skip = 'kbt') {
+function pfeiler(b, pts, y0, y1, achse, pb, t, P, col, skip = 'kbt', ecke = 0) {
   const f = b.lod ? 2 : 1;
-  seiten(b, pts, (L) => {
+  seiten(b, pts, (L, seitlich) => {
     const n = Math.max(1, Math.round(L / (achse * f)));
-    for (let i = 0; i <= n; i++) P.box(-L / 2 + (L * i) / n + (i ? (i === n ? -0.5 : 0) : 0.5) * pb * (b.lod ? 1.5 : 1), y0, t / 2, pb * (b.lod ? 1.5 : 1), y1 - y0, t, col, { skip, g: [0.92, 1.05] });
+    const l = L - (seitlich ? 2 * ecke : 0);
+    for (let i = 0; i <= n; i++) P.box(-l / 2 + (l * i) / n + (i ? (i === n ? -0.5 : 0) : 0.5) * pb * (b.lod ? 1.5 : 1), y0, t / 2, pb * (b.lod ? 1.5 : 1), y1 - y0, t, col, { skip, g: [0.92, 1.05] });
   });
 }
 
@@ -529,15 +536,16 @@ export const HOCHHAEUSER = {
     bau(b, p) {
       const { T, F } = b;
       const cz = -17;
-      const schilder = sockel(b, 38, 34, 9, { laeden: p.laeden, col: FASSADE.rosenstein, hecke: false });
+      // (sims: Vor der Ecke steht ein Pfeiler. Das Ende des Gesimses sah daneben aus wie ein Klotz am Nachbarhaus)
+      const schilder = sockel(b, 38, 34, 9, { laeden: p.laeden, col: FASSADE.rosenstein, hecke: false, sims: 0.02 });
       const teile = [[38, 34, 9, 38], [29, 26, 38, 118], [22, 19, 118, 146], [14, 12, 146, 160]];
       for (const [w, d, y0, y1] of teile) {
         // (die Pfeiler des Fußes stehen über den Sockel hinaus, die oberen fußen im Absatz darunter)
         const g = chamfer(w, d, 0, 0, cz);
         prism(T, g, y0, y1, WHITE, { g: [0.92, 1.04] });
         schlitze(b, g, y0 + 1.2, y1 - 2.4, 2.8, 1.9, DUNKEL);
-        pfeiler(b, g, y0 - 0.6, y1 + 1, w > 30 ? 9.5 : w / 3, 1.5, 0.5, T, WHITE, w > 30 ? 'k' : 'kb');
-        prism(F, grow(g, 0.3), y1 - 1, y1 + 0.3, STEIN, { bottom: true });
+        pfeiler(b, g, y0 - 0.6, y1 + 1, w > 30 ? 9.5 : w / 3, 1.5, 0.5, T, WHITE, w > 30 ? 'k' : 'kb', w > 30 ? 0.4 : 0);
+        prism(F, grow(g, 0.34), y1 - 1, y1 + 0.3, STEIN, { bottom: true }); // (nicht 0,3: So weit steht das Dach des Nachbarn vor)
       }
       // Krone: Lichtband, darüber die Spitze in drei Stufen
       lichtring(b, chamfer(14.7, 12.7, 0, 0, cz), 160.3, 161.5);
