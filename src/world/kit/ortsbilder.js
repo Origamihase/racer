@@ -21,6 +21,7 @@ import { gradierwerkOrb, gradierwerkSassendorf, kircheDennhausen, philippReisHau
 import { elisabethkirche, goethehaus, kurhausBaden, maeuseturm, rathausKiel, schlossThun } from './ortsbild-stadtzeichen.js';
 import { gutBroellin, kirchenBurghaun, pfarrkircheMellieha, vineta } from './ortsbild-seekirchen.js';
 import { blockProra, marienkircheOder, wasserturmMittweida, wendalinus } from './ortsbild-turmplatz.js';
+import { villaMarianne, villaVeranden } from './ortsbild-binz.js';
 import { stockyards } from './ortsbild-fortworth.js';
 import { ehrenmal, godesburg, sparrenburg, tetraederHalde } from './ortsbild-burgberge.js';
 import { segel, wasserfall } from './ortsbild-wasser.js';
@@ -238,7 +239,7 @@ export function ortsbilder() {
   platz('Bielefeld', 'Sparrenburg auf ihrem Berg', sparrenburg);
   platz('Bilbao', 'Guggenheim-Museum am Nervión', guggenheim);
   platz('Bingen am Rhein', 'Mäuseturm auf seiner Insel im Rhein', maeuseturm);
-  platz('Binz', 'Bädervillen mit weißen Loggien', hotel(11, 13, PAL.tuenche[0], grau), tor(7, 18, PAL.tuenche[1], grau), hotel(11, 13, PAL.tuenche[2]), tanne(14));
+  platz('Binz', 'Bädervillen mit weißen Loggien', villaVeranden, tanne(12), villaMarianne);
   platz('Birx', 'Martin-Luther-Kirche in der Rhön', tanne(11), giebel(8, 7, weiss, schiefer), lutherBirx);
   platz('Bischofsheim in der Rhön', 'Zentturm', fach(10, 9, weiss, ton), quader(uhr(8, 27, stein, rot)));
   platz('Bispingen', 'Das verrückte Haus steht auf dem Dach', linde(12), tanne(15), verruecktesHaus);

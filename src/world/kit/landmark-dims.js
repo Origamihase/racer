@@ -183,7 +183,7 @@ export const LANDMARK_DIMS = {
   "platz-Bielefeld": {"w":44,"d":16.6,"h":37},
   "platz-Bilbao": {"w":45,"d":17.5,"h":27},
   "platz-Bingen am Rhein": {"w":36,"d":17.4,"h":24.6},
-  "platz-Binz": {"w":34,"d":11,"h":18},
+  "platz-Binz": {"w":34,"d":11,"h":12},
   "platz-Birx": {"w":30,"d":11,"h":16.6},
   "platz-Bischofsheim in der Rhön": {"w":18,"d":11,"h":27},
   "platz-Bispingen": {"w":32,"d":14,"h":15},

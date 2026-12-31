@@ -34,6 +34,7 @@ const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
 const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
+const binz = await import('../src/world/kit/ortsbild-binz.js');
 const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 
@@ -513,6 +514,15 @@ for (const lod of [0, 1]) {
     // die Mauer unter der Krone ist dunkelroter Backstein (Rot überwiegt, und sie ist dunkler als halb hell)
     const wand = dreiecke(u.fixed).filter(d => d.ecken.every(e => e[1] > 9 && e[1] < 47) && spanne([d], 1) > 20);
     pruefe(wand.length > 8 && wand.every(({ farbe: [r, g, b] }) => r > 1.5 * b && r < 0.4 && r > g), `Dortmunder U, ${lage}: Der Turm ist nicht aus dunklem Backstein`);
+    // Vom Turm der Reinoldikirche gesehen (Foto in plan/ORTE.md): links der Turm mit der Krone, rechts daran der ebenso breite Flügel. Bis zum
+    // 31.12.2026 stand er links, schmal und fast so hoch wie die Mauer des Turms, rechts war ein erfundener Anbau
+    const alle = [...dreiecke(u.fixed), ...dreiecke(u.gloss)];
+    const hoch = (x) => Math.max(...alle.filter(d => { const q = d.ecken.map(e => e[0]); return Math.min(...q) <= x && Math.max(...q) >= x; }).flatMap(d => d.ecken.map(e => e[1])));
+    pruefe([-29, -27, -4, -2].every(x => hoch(x) > 45 && hoch(x) < 48) && hoch(-17.7) > 70 && hoch(-15.4) < 65, `Dortmunder U, ${lage}: Die Krone schließt links und rechts nicht bündig mit dem Turm ab`);
+    pruefe([2, 6].every(x => hoch(x) > 42 && hoch(x) < 46) && [12, 20, 28].every(x => hoch(x) > 39 && hoch(x) < 44), `Dortmunder U, ${lage}: Rechts am Turm fehlt der lange, niedrigere Flügel`);
+    // Das U ist nur am Rand golden, vorn sind helle Felder
+    const feld = dreiecke(u.gloss).filter(({ ecken, farbe: [r, g, b] }) => ecken.every(e => e[1] > 60.5) && Math.min(r, g, b) > 0.5 && b > 0.9 * r);
+    pruefe(feld.length > 40 && spanne(feld, 1) > 10, `Dortmunder U, ${lage}: Die Schauseiten des U sind nicht hell`);
   }
   // Die alten Steine der Frauenkirche sind einzelne Quader, kein ganzes Wandfeld
   const kirche = kit.geo('frauenkircheDresden', false);
@@ -521,7 +531,29 @@ for (const lod of [0, 1]) {
   pruefe(alt.every(d => spanne([d], 1) < 0.8 && Math.hypot(spanne([d], 0), spanne([d], 2)) < 1.4), 'Dresden: ein dunkler Fleck ist größer als ein Quader');
 }
 
-// ---- 10. Quelltext -------------------------------------------------------------------------------------------------------------
+// ---- 10. Gradierwerk in Bad Sassendorf und Veranden in Binz, wie auf den Fotos ----------------------------------------------------
+for (const lod of [0, 1]) {
+  const { flaechen } = bauen(nachFoto.gradierwerkSassendorf, lod);
+  const hell = (f) => { const c = new THREE.Color(f.col); return Math.max(c.r, c.g, c.b); };
+  const box = (f) => [0, 1, 2].map(k => [Math.min(...f.punkte.map(p => p[k])), Math.max(...f.punkte.map(p => p[k]))]);
+  // Die Wand aus Schwarzdorn ist nass und dunkel. Hellbraun sah sie aus wie ein Bretterzaun
+  const wand = flaechen.filter(f => { const [x, y, z] = box(f); return x[1] < 15.3 && y[0] < 0.7 && y[1] > 9.7 && z[1] > -6.3; });
+  pruefe(wand.length > 8 && wand.every(f => hell(f) < 0.1), `Bad Sassendorf, lod ${lod}: Das Reisig ist zu hell (${Math.max(...wand.map(hell)).toFixed(2)})`);
+  // Die Stützen enden im unteren Drittel, und an der Wand läuft kein Balken von einem Ende zum anderen
+  const quer = flaechen.filter(f => { const [x, y] = box(f); return x[1] - x[0] > 30 && y[0] > 1 && y[1] < 9; });
+  pruefe(!quer.length, `Bad Sassendorf, lod ${lod}: Vor dem Reisig hängt ein durchgehender Balken`);
+  // Das Geländer oben hat waagerechte Latten
+  const latten = new Set(flaechen.filter(f => { const [x, y] = box(f); return x[1] - x[0] > 30 && y[0] > 10.1 && y[1] < 10.85; }).map(f => box(f)[1][0].toFixed(2)));
+  pruefe(latten.size >= (lod ? 1 : 2), `Bad Sassendorf, lod ${lod}: Am Laufgang fehlen die waagerechten Latten`);
+}
+{
+  const { flaechen, fenster } = bauen(binz.villaVeranden, 0);
+  const rauten = flaechen.filter(f => f.eimer === 'F' && f.punkte.length === 4 && new Set(f.punkte.map(p => p[0].toFixed(3))).size === 3 && new Set(f.punkte.map(p => p[1].toFixed(3))).size === 3);
+  pruefe(rauten.length > 60, `Binz: Die Laubsägearbeit über den Fenstern der Veranden fehlt (${rauten.length} Rauten)`);
+  pruefe(fenster.length >= 28, `Binz: Die Veranden bestehen nicht aus Fenstern (${fenster.length})`);
+}
+
+// ---- 11. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');
 const orte = lies('ortsbilder.js');
 pruefe(/import \{[^}]*segel[^}]*wasserfall[^}]*\} from '\.\/ortsbild-wasser\.js'/.test(orte), 'ortsbilder.js holt Schiffe und Wasserfälle aus ortsbild-wasser.js');

@@ -461,74 +461,127 @@ landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus 
 });
 
 // =============================================================================================================
-// Dortmund: Dortmunder U (früheres Brauerei-Hochhaus mit dem goldenen U auf dem Dach)
+// Dortmund: Dortmunder U (früheres Kellerhochhaus der Union-Brauerei), so wie man es vom Turm der Reinoldikirche sieht
 // =============================================================================================================
-const DOU = { wall: mix(BACKSTEINE.klinker[0], DECKE.braun, 0.4), dunkel: mix(BACKSTEINE.klinker[2], DECKE.braun, 0.35), beton: mix(FASSADE.muschel, FASSADE.sandstein, 0.35), pane: 0x4c5868, gold: 0xf0c247 };
+// Gemessen am Foto vom Turm der Reinoldikirche (plan/ORTE.md), 70 m hoch, das U darauf gut 10 m.
+const DOU = {
+  wall: mix(BACKSTEINE.klinker[0], DECKE.braun, 0.4), putz: mix(FASSADE.ziegelrot, DECKE.braun, 0.3), beton: mix(FASSADE.beton, FASSADE.muschel, 0.6),
+  platte: mix(FASSADE.kalk, FASSADE.muschel, 0.25), blech: mix(DECKE.braun, DECKE.pech, 0.55), dunkel: DECKE.pech, pane: 0x4c5868,
+  himmel: 0x5b98dc, wiese: 0x5f9447, feld: 0xd9dce0, gold: 0xf0c247,
+};
 
-/** Ein U als flaches Profil in der Ebene z = 0, Breite w, Höhe h, Stärke t (Blick nach +z). */
-function letterU(b, w, h, t, col) {
+const { cos, sin, PI } = Math;
+/** Ein U, Breite w, Höhe h, Strich t, Dicke d (Blick nach +z): rundum vergoldet, vorn helle Felder, die nachts leuchten. */
+function letterU(b, w, h, t, d) {
   const n = b.lod ? 4 : 8;
-  const r = w / 2;
-  const ri = r - t;
-  const out = [[-r, h], [-r + t, h]];
-  for (let i = 0; i <= n; i++) {
-    const a = Math.PI + (i / n) * Math.PI;
-    out.push([Math.cos(a) * ri, r + Math.sin(a) * ri]);
-  }
-  out.push([r - t, h], [r, h]);
-  for (let i = n; i >= 0; i--) {
-    const a = Math.PI + (i / n) * Math.PI;
-    out.push([Math.cos(a) * r, r + Math.sin(a) * r]);
-  }
-  b.G.extrude(out, -0.35, 0.35, col, { crease: 2 });
+  const bogen = (r) => Array.from({ length: n + 1 }, (_, i) => [cos(PI + (i / n) * PI) * r, w / 2 + sin(PI + (i / n) * PI) * r]);
+  const form = (rand) => [[-w / 2 + rand, h - rand], [-w / 2 + t - rand, h - rand], ...bogen(w / 2 - t + rand), [w / 2 - t + rand, h - rand], [w / 2 - rand, h - rand], ...bogen(w / 2 - rand).reverse()];
+  b.G.extrude(form(0), -d, 0, DOU.gold, { crease: 2 });
+  b.G.extrude(form(0.14), 0, 0.05, DOU.feld, { caps: 'f', sides: false, licht: true });
 }
 
-landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, title: 'Dortmunder U', backstein: [DOU.wall, DOU.dunkel] }, (b) => {
+landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, title: 'Dortmunder U', backstein: [DOU.wall] }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const C = DOU;
-  // Drei Blöcke aus dunklem Backstein: links der breite Flügel, in der Mitte der Turm, rechts der niedrige Anbau. [Mitte x, z, Breite, Tiefe, Höhe]
-  const [turm, fluegel, anbau] = [[5, -19, 34, 30, 46], [-21.5, -20, 19, 26, 38], [26.5, -18, 9, 22, 21]];
-  for (const [x, z, w, d, h] of [turm, fluegel, anbau]) {
-    F.box(x, 0, z, w, 9, d, C.dunkel, { skip: 'tb' });
-    F.box(x, 9, z, w, 0.7, d + 0.3, C.beton, { bottom: true });
-    F.box(x, 9.7, z, w, h - 9.7, d, C.wall, { skip: 'tb' });
-    F.box(x, h - 0.05, z, w + 0.6, 0.9, d + 0.6, C.beton, { bottom: true });
-  }
-  // Kleine Fenster in hellen Rahmen, je zwei Paare nebeneinander, unten die hohen Öffnungen der Halle
-  const scheiben = (w, h, n) => {
-    for (let i = 0; i < n; i++) {
-      const x = (i - (n - 1) / 2) * (w - 3) / n;
-      G.rect(x, 1.2, 0.03, (w - 3) / n - 1.5, 5.6, C.pane, { licht: b.brennt(i, 1) });
-      for (let y = 12, r = 0; y < h - 4; y += 4.7, r++) for (const u of near ? [-0.95, 0.95] : [0]) {
-        F.box(x + u, y - 0.2, 0.05, near ? 1.5 : 3.2, 2, 0.12, C.beton, { skip: 'k', bottom: true });
-        G.rect(x + u, y, 0.13, near ? 1.1 : 2.8, 1.6, C.pane, { licht: b.brennt(i + u, r) });
-      }
+  // Links der Turm, rechts der lange Flügel mit dem Treppenhaus davor. Unten roter Putz, darüber Backstein
+  const [tx, tz, tw] = [-15.4, -18.65, 29.3];
+  const [fuss, traufe] = [18.7, 36];
+  const mauer = (x, z, w, d, h) => {
+    F.box(x, 0, z, w, fuss, d, C.putz, { skip: 'tb' });
+    F.box(x, fuss, z, w, h - fuss, d, C.wall, { skip: 'tb' });
+    F.box(x, fuss - 0.3, z, w + 0.36, 0.6, d + 0.36, C.beton, { bottom: true });
+  };
+  mauer(tx, tz, tw, tw, traufe);
+  // im Putz sitzen die Fenster tief in dunklen Leibungen
+  const tief = (x, y) => { G.rect(x, y, 0.03, 2, 2, C.dunkel); G.rect(x + 0.12, y + 0.12, 0.05, 1.6, 1.65, C.pane, { licht: b.brennt(x, y) }); };
+  const fenster = (x, y, w, h, z = 0.04) => G.rect(x, y, z, w, h, C.pane, { licht: b.brennt(x, y) });
+  // Zur Stadt hin je drei Fenster in einer hellen Platte, drei Platten nebeneinander
+  b.at(tx, 0, tz + tw / 2, 0, () => {
+    for (const y of [31.8, 25.65, 19.4]) for (const u of [-8, 0, 7.95]) {
+      F.box(u, y, 0.05, 6.15, 2.2, 0.14, C.platte, { skip: 'k', bottom: true });
+      for (const v of near ? [-2.15, 0, 2.15] : [-1.1, 1.1]) fenster(u + v, y + 0.4, near ? 0.95 : 1.4, 1.4, 0.14);
     }
-  };
-  for (const [[x, z, w, d, h], n, m] of [[turm, 7, 6], [fluegel, 4, 5], [anbau, 2, 4]]) {
-    b.at(x, 0, z + d / 2, 0, () => scheiben(w, h, n));
-    for (const s of [-1, 1]) b.at(x + s * w / 2, 0, z, s * Math.PI / 2, () => scheiben(d, h, m));
-  }
-  // Die Krone in Stufen: erst das breite Geschoss aus Pfeilern und Glas, darüber das kleine, obenauf der Sockel
-  const [tx, tz] = turm;
-  const stufe = (w, d, y, h, n, m, reihen) => {
-    F.box(tx, y, tz, w - 0.9, h, d - 0.9, C.beton, { skip: 'tb' });
-    b.at(tx, 0, tz + d / 2, 0, () => b.sides(w, d, (breit) => {
-      const k = breit === w ? n : m;
-      for (let i = 0; i <= k; i++) F.box((i / k - 0.5) * (breit - 0.7), y, -0.2, 0.7, h, 0.5, C.beton, { skip: 'tbk' });
-      for (let r = 0; r < reihen; r++) {
-        for (let i = 0; i < k; i++) G.rect(((i + 0.5) / k - 0.5) * (breit - 0.7), y + 0.5 + r * h / reihen, -0.42, (breit - 0.7) / k - 0.7, h / reihen - 1, C.pane, { licht: b.brennt(i, r + y) });
-        if (r) F.box(0, y + r * h / reihen - 0.3, -0.2, breit - 0.1, 0.5, 0.46, C.beton, { bottom: true, skip: 'k' });
+  });
+  // Nach Süden einzelne Fenster in hellen Rahmen, oben zwei Reihen, darunter eine
+  b.at(tx - tw / 2, 0, tz, -PI / 2, () => {
+    for (const y of [32.4, 29, 22.5]) for (let i = 0; i < 5; i++) {
+      const u = -1.1 + (i - 2) * 3.77;
+      F.box(u, y - 0.35, 0.05, 1.9, 2.1, 0.12, C.platte, { skip: 'k', bottom: true });
+      fenster(u, y, 1.2, 1.4, 0.13);
+    }
+    for (const u of [-9, -3, 3, 9]) tief(u, 11.6);
+  });
+
+  // Krone in Stufen: Rahmen aus Beton um jedes Fenster. In den Fenstern laufen Filme, hier steht ein Bild davon: Himmel über einer Wiese
+  const stufe = (w, y, h, n, zeilen, [fu, fo], feld) => {
+    F.box(tx, y, tz, w - 0.7, h, w - 0.7, C.beton, { skip: 'tb' });
+    b.at(tx, 0, tz + w / 2, 0, () => b.sides(w, w, () => {
+      const b0 = (w - 0.9) / n;
+      for (let i = 0; i <= n; i++) F.box((i - n / 2) * b0, y, -0.16, b0 - feld, h, 0.42, C.beton, { skip: 'tbk' });
+      const zh = h / zeilen;
+      for (let r = 0; r <= zeilen; r++) {
+        const [u, o] = [r ? y + r * zh - fo : y, r < zeilen ? y + r * zh + fu : y + h];
+        F.box(0, u, -0.13, w - 0.3, o - u, 0.36, C.beton, { bottom: true, skip: 'k' });
       }
+      for (let r = 0; r < zeilen; r++) for (let i = 0; i < n; i++) {
+        const [u, z0, z1] = [(i + 0.5 - n / 2) * b0, y + r * zh + fu, y + (r + 1) * zh - fo];
+        const gras = zeilen > 1 ? 0 : 0.24 * (z1 - z0);
+        G.rect(u, z0 + gras, -0.3, feld, z1 - z0 - gras, C.himmel, { g: [1.12, 0.86], licht: true });
+        if (gras) G.rect(u, z0, -0.3, feld, gras, C.wiese, { g: [0.8, 1.1], licht: true });
+      }
+      if (near) for (let i = 0; i <= n; i++) F.box((i - n / 2) * b0, y + 0.1, 0.09, 0.26, h - 0.2, 0.16, C.platte, { skip: 'tbk' });
     }, 'frkl'));
-    F.box(tx, y + h - 0.02, tz, w + 0.5, 0.75, d + 0.5, C.beton, { bottom: true });
+    F.box(tx, y + h - 0.04, tz, w + 0.4, 0.42, w + 0.4, C.beton, { bottom: true });
   };
-  stufe(32, 28, 46.8, 5.6, near ? 11 : 6, near ? 9 : 5, near ? 2 : 1);
-  stufe(17, 15, 53.1, 5.4, 5, 4, near ? 2 : 1);
-  F.box(tx, 59.2, tz, 10.4, 1.3, 9.4, C.beton, { skip: 'b' });
-  // Das U steht in alle vier Richtungen, die vier Zeichen berühren sich an den Ecken
-  for (let s = 0; s < 4; s++) b.at(tx, 60.5, tz, (s * Math.PI) / 2, () => b.at(0, 0, 3.95, 0, () => letterU(b, 8.3, 11, 2.3, C.gold)));
+  F.box(tx, traufe, tz, tw + 0.7, 0.5, tw + 0.7, C.beton, { bottom: true });
+  stufe(tw, traufe + 0.5, 9.8, 8, 1, [1.3, 1.1], 2.4);
+  b.dach(() => F.frust(tx, 46.6, tz, 19.6, 19.6, 14.7, 14.7, 2.2, C.blech, { skip: 'tb' }));
+  stufe(14.6, 48.7, 6.9, 4, 2, [0.55, 0.65], 2.3);
+  // Sockel mit zwei schmalen Fenstern, darauf der dunkle Schaft und das U nach allen vier Seiten
+  F.box(tx, 55.9, tz, 7.5, 2.2, 7.5, C.beton, { skip: 'tb' });
+  for (const [y, w] of [[57.6, 8], [58.3, 7.8]]) F.box(tx, y, tz, w, 0.5, w, C.beton, { bottom: true });
+  if (near) b.at(tx, 0, tz + 3.75, 0, () => b.sides(7.5, 7.5, () => { for (const u of [-1.65, 1.65]) fenster(u, 56.15, 2.2, 0.75); }));
+  F.cyl(tx, 58.7, tz, 1.3, 1.3, 4.6, C.dunkel, { seg: near ? 10 : 6 });
+  // Träger vom Schaft zu den vier Zeichen
+  for (const [w, d] of [[5.8, 0.5], [0.48, 5.8]]) F.box(tx, w > d ? 61.5 : 61.52, tz, w, 0.5, d, C.dunkel, { bottom: true });
+  for (let s = 0; s < 4; s++) b.at(tx, 60.7, tz, s * PI / 2, () => b.at(0, 0, 3.68, 0, () => letterU(b, 5.66, 10.9, 1.9, 0.85)));
+
+  // Der Flügel: zwei helle Gesimse, vier helle Streifen mit Fenstern, oben die Oberlichter als Zacken
+  const [fx, fz, fw, fd] = [14.45, -17.5, 30.4, 24];
+  const vorn = fz + fd / 2;
+  mauer(fx, fz, fw, fd, 39.8);
+  const treppe = [4, vorn, 8.7];
+  F.box(treppe[0], 0, vorn, treppe[2], fuss, 1.2, C.putz, { skip: 'tbk' });
+  F.box(treppe[0], fuss, vorn - 3, treppe[2], 42.6 - fuss, 7.2, C.wall, { skip: 'b' });
+  F.box(treppe[0], fuss - 0.32, vorn, treppe[2] + 0.36, 0.64, 1.56, C.beton, { bottom: true, skip: 'k' });
+  for (const [y, h] of [[36.8, 0.5], [39.05, 0.8]]) {
+    F.box(fx, y, fz, fw + 0.4, h, fd + 0.4, C.platte, { bottom: true });
+    F.box(treppe[0], y - 0.01, vorn, treppe[2] + 0.4, h + 0.02, 1.6, C.platte, { bottom: true, skip: 'k' });
+  }
+  b.at(0, 0, vorn, 0, () => {
+    for (const y of [14.6, 10.6, 6.6]) for (const x of [11.2, 15.4]) tief(x, y);
+    for (const x of [11.2, 16.05, 20.8, 25.6]) {
+      F.box(x, fuss + 0.2, 0.02, 1.7, 15.3, 0.1, C.platte, { skip: 'k', bottom: true });
+      for (const y of [32.3, 28.6, 23.2]) fenster(x, y, 1, 1.4, 0.09);
+      if (near && x < 25) fenster(x + 1.2, 37.9, 0.7, 0.75, 0.03);
+    }
+  });
+  b.at(treppe[0], 0, vorn + 0.6, 0, () => {
+    // die Fenster des Treppenhauses in einer Spalte, links und rechts davon Rippen aus Backstein
+    for (const y of [32.4, 29.2, 26.2, 23.2]) fenster(0.1, y, 1.6, y > 32 ? 3.4 : 1.7);
+    if (near) for (const u of [-1.6, 1.75]) for (let y = 21.4; y < 36; y += 0.9) F.box(u, y, 0.06, 1.3, 0.5, 0.16, C.wall, { skip: 'k', bottom: true });
+  });
+  // Terrasse mit Brüstung aus Glas auf dem Treppenhaus
+  b.at(treppe[0], 42.6, vorn + 0.5, 0, () => b.sides(8.5, 7, (w) => G.rect(0, 0, 0, w, 2.3, mix(C.pane, FASSADE.frost, 0.45), { beide: true }), 'frl'));
+  // Zacken: links senkrecht aus Blech, rechts schräg aus Glas
+  const [z0, z1] = [fz - fd / 2 + 1.5, vorn - 1];
+  const breit = 20.4 / 7;
+  for (let i = 0; i < 7; i++) {
+    const x = 9 + i * breit;
+    b.dach(() => F.extrude([[x, 39.8], [x + breit - 0.05, 39.8], [x + breit * 0.68, 42.9], [x + 0.1, 42.9]], z0, z1, C.blech, { caps: 'fb' }));
+    b.at(x + breit * 0.84 - 0.02, 0, (z0 + z1) / 2, 0, () => G.quad([0.44, 39.95, 0.5 * (z1 - z0) - 0.6], [0.44, 39.95, -0.5 * (z1 - z0) + 0.6], [-0.36, 42.75, -0.5 * (z1 - z0) + 0.6], [-0.36, 42.75, 0.5 * (z1 - z0) - 0.6], mix(C.pane, FASSADE.frost, 0.6)));
+  }
   return { w: 62, d: 38, h: 71.6 };
 });
 
