@@ -153,8 +153,8 @@ export const GESCHICHTEN = {
   },
   'Borrassà': {
     mega: ['Grüße an die Studenten!', 'Hallo, Font dels Estudiants!'],
-    chat: ['Steinstufen zwischen den Büschen'],
-    omi: ['Die Stufen verschwinden unter den Blättern. Unten liegt die Quelle im Schatten.'],
+    chat: ['Der Fels trägt einen Pelz aus Farn 🌿'],
+    omi: ['Zwei Bänke vor einem Fels voller Farn. Das Rohr sitzt so tief, da verbeugt sich jeder.'],
     fakt: 'Die Font dels Estudiants liegt in Borrassà nahe der Riera d’Àlguema.',
   },
   'Bottrop': {
@@ -404,10 +404,10 @@ export const GESCHICHTEN = {
     fakt: 'Der Froschbrunnen steht im Gelnhäuser Ortsteil Höchst.',
   },
   'Gersfeld': {
-    mega: ['Immer der Nase nach!', 'Hallo, Nasenbrunnen in Gersfeld!'],
-    chat: ['Das Rohr wie eine krumme Nase'],
-    omi: ['Die Nase zeigt nach unten. Ein Taschentuch wird hier wenig helfen.'],
-    fakt: 'In Gersfeld ist ein Trinkbrunnen vom Typ Nasone verzeichnet. Der Name bedeutet große Nase.',
+    mega: ['Grüße nach Gersfeld!', 'Hallo, Brunnen an der Fliegerstraße!'],
+    chat: ['Moos am Trog, Zapfen auf der Säule'],
+    omi: ['Ein langer Trog auf zwei Steinblöcken. An einem Ende hält sich das Moos fest.'],
+    fakt: 'An der Fliegerstraße in Gersfeld liegt ein langer Steintrog auf zwei Blöcken. Dahinter steht eine graublaue Säule mit einem Zapfen obendrauf.',
   },
   'Gifhorn': {
     mega: ['Hallo vom Gifhorner Markt!', 'Hallo, Gifhorner Marktbrunnen!'],
@@ -572,10 +572,10 @@ export const GESCHICHTEN = {
     fakt: 'Der Martinsbrunnen in Illertissen hat einen viereckigen Stock mit Kugel.',
   },
   'Inglewood': {
-    mega: ['Gerechtigkeit für Inglewood!', 'Hallo, Pillar of Justice Fountain!'],
-    chat: ['Die Waage über dem Achteck'],
-    omi: ['Die Waage steht hoch über dem Wasser. Acht Seiten halten sich die Balance.'],
-    fakt: 'In Inglewood hat der Pillar of Justice Fountain einen achteckigen Grundriss.',
+    mega: ['Grüße ans Rathaus von Inglewood!', 'Hallo, Brunnen am Rathaus!'],
+    chat: ['Blaue Stufen und mittendrin ein Turm aus Stahl'],
+    omi: ['Acht Ecken und lauter blaue Stufen. Die Säule in der Mitte ist innen offen.'],
+    fakt: 'Am Rathaus von Inglewood steht seit 1975 „Skedans“ von Tony DeLap: eine 15 Meter hohe Stahlsäule in einem gekachelten Achteck.',
   },
   'Ismaning': {
     mega: ['Grüße aus dem Schlosspark!', 'Hallo, Schlossparkbrunnen!'],
@@ -596,10 +596,10 @@ export const GESCHICHTEN = {
     fakt: 'Im Gemeindegebiet von Jämsä ist ein Brunnen mit Handpumpe verzeichnet.',
   },
   'Jüchen': {
-    mega: ['Grüße aus Bedburdyck!', 'Hallo, Brunnenplatz Bedburdyck!'],
+    mega: ['Grüße aus Gubberath!', 'Hallo, Brunnenplatz Gubberath!'],
     chat: ['Acht Bögen aus acht Ecken'],
     omi: ['Acht Ecken, acht Bögen. Für die Mitte blieb noch eine Düse übrig.'],
-    fakt: 'In Bedburdyck in der Stadt Jüchen ist am Brunnenplatz ein Zierbrunnen kartiert.',
+    fakt: 'In Gubberath in der Stadt Jüchen ist am Brunnenplatz ein Zierbrunnen kartiert.',
   },
   'Kajaanin seutukunta': {
     mega: ['Hei, Kajaani!', 'Hallo, Kajaanis Wasserrechteck!'],
@@ -705,8 +705,8 @@ export const GESCHICHTEN = {
   },
   'Langgöns': {
     mega: ['Einen Hub für Lang-Göns!', 'Hallo, Kolbenpumpe!'],
-    chat: ['Blaue Pumpe mit langem Hebel'],
-    omi: ['Mit dem langen Hebel geht das Pumpen leichter. Mir gefällt das tiefe Blau.'],
+    chat: ['Die Pumpe trägt ihre Schale um den Bauch'],
+    omi: ['Hinter der Pumpe läuft die Bank im Halbkreis. Da rückt jeder ein Stück zur Mitte.'],
     fakt: 'In Lang-Göns ist bei der Jakobuskirche ein handbetriebener Kolbenbrunnen erfasst.',
   },
   'Lappland': {
@@ -867,8 +867,8 @@ export const GESCHICHTEN = {
   },
   'Nürburg': {
     mega: ['Grüße vom Burgplatz!', 'Hallo, Burgplatz!'],
-    chat: ['Der Eimer im spitzen Torbogen'],
-    omi: ['Ob das Tor für den Eimer gebaut wurde? Für einen Ritter wäre es mir zu eng.'],
+    chat: ['Eine Kurbel an der runden Holztür'],
+    omi: ['Der Brunnen hat eine eigene Haustür. Ob man anklopft, bevor man kurbelt?'],
     fakt: 'In der Denkmalliste von Nürburg ist am Burgplatz ein Brunnen eingetragen.',
   },
   'Offenbach am Main': {
@@ -926,10 +926,10 @@ export const GESCHICHTEN = {
     fakt: 'In Pfungstadt ist ein langes, schmales Brunnenbecken von rund fünfeinhalb Metern Länge verzeichnet.',
   },
   'Pohlheim': {
-    mega: ['Wasser für Grüningen!', 'Hallo, Grüninger Dorfpumpe!'],
-    chat: ['Eine Pumpe über dem roten Trog'],
-    omi: ['Der Griff macht einen großen Bogen. Kurz vor dem Wasser hört er auf.'],
-    fakt: 'Im Pohlheimer Stadtteil Grüningen ist am Dorf-Güller Weg ein Brunnen mit Handpumpe kartiert.',
+    mega: ['Wasser für Grüningen!', 'Hallo, Brunnenkammer in Grüningen!'],
+    chat: ['Auf dem Brunnen wächst Gras 🌱'],
+    omi: ['Der Bogen ist hell, die Mauer dunkel. Und obendrauf müsste mal jemand mähen.'],
+    fakt: 'Die Brunnenkammer bei Grüningen fasst die Quelle des untergegangenen Dorfs Bergheim. Sie entstand zwischen 750 und 800.',
   },
   'Pont-de-l\'Isère': {
     mega: ['Bonjour, Pont-de-l’Isère!', 'Grüße vom Breitengrad!'],

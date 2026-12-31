@@ -3,7 +3,7 @@
 // abgeschnitten: Stoßen zwei im Winkel aneinander, klafft außen ein Keil bis zur Mitte des Rohrs. Das war an 73 Brunnen so,
 // world/kit/knie.js schließt sie. Ohne Grafik, an der Geometrie des Spiels, für den Brunnen jedes Orts:
 //   1. Von außen auf jeden Knick geschaut, ist dort Material, so dick wie der Stab.
-//   2. Das Rohr des Nasenbrunnens in Gersfeld läuft vom Säulenrand in einem Bogen nach unten, überall gleich dick.
+//   2. Das Rohr in Gersfeld kommt waagerecht aus der Säule, und das Wasser fällt vorn nach unten heraus.
 //   3. Die Säule eines Trinkbrunnens steht hinter dem Becken und nicht in seinem Rand.
 import * as THREE from 'three';
 
@@ -165,19 +165,17 @@ for (const p of jedesKleid(places)) {
   const s = offen[0];
   ok(!s, `${wer}: ${offen.length} Knicke klaffen, der schlimmste bei ${s?.ort.toArray().map((x) => x.toFixed(2)).join(' / ')} (${grad(s?.knick).toFixed(0)}°, außen nur ${s?.dick.toFixed(2)}-mal so dick wie der Stab)`);
 
-  // --- 2. Gersfeld: ein Rohr aus einem Stück ---
+  // --- 2. Gersfeld: Das Rohr kommt aus der Säule und zeigt vorn nach unten ---
   if (p.key === 'Gersfeld') {
-    // vom Wasser zurück bis zur Säule
-    const rohr = [];
-    let ab = gebaut.strahlen[0];
-    for (let teil; (teil = gebaut.staebe.find((st) => !rohr.some((e) => st.includes(e)) && st.some((e) => e.ort.distanceTo(ab) < 0.01))); ab = rohr.at(-1).ort) {
-      const [a, b] = teil;
-      rohr.push(...(b.ort.distanceTo(ab) < 0.01 ? [b, a] : [a, b]));
-    }
-    const ecken = rohr.slice(1, -1).flatMap((e, i) => (i % 2 ? [] : [grad(Math.PI - e.hin.angleTo(rohr[i + 2].hin))]));
-    ok(gebaut.strahlen.length === 1 && rohr[0]?.hin.y < -0.95 && Math.abs(rohr.at(-1).hin.y) < 0.05, 'Gersfeld: Das Rohr geht waagerecht aus der Säule, und das Wasser kommt unten heraus');
-    ok(ecken.length > 3 && Math.max(...ecken) < 20, `Gersfeld: Das Rohr hat eine Ecke von ${Math.max(...ecken).toFixed(0)}°`);
-    ok(rohr.every((e) => Math.abs(e.r - rohr[0]?.r) < 0.002), 'Gersfeld: Das Rohr ist überall gleich dick');
+    // der Auslauf endet am Wasser, der Arm steckt in ihm
+    const am = (st, q, weit) => st.some((e) => e.ort.distanceTo(q) < weit);
+    const mund = gebaut.staebe.find((st) => am(st, gebaut.strahlen[0], 0.01));
+    const unten = mund?.find((e) => e.ort.distanceTo(gebaut.strahlen[0]) < 0.01);
+    const arm = gebaut.staebe.find((st) => st !== mund && mund && am(st, mund[0].ort.clone().lerp(mund[1].ort, 0.5), 0.08));
+    ok(unten?.hin.y < -0.95, 'Gersfeld: Das Wasser kommt nicht unten aus dem Rohr');
+    ok(arm && Math.abs(arm[0].hin.y) < 0.05, 'Gersfeld: Der Arm läuft nicht waagerecht in den Auslauf');
+    const hinten = arm?.map((e) => e.ort).sort((x, y) => y.distanceTo(unten.ort) - x.distanceTo(unten.ort))[0];
+    ok(hinten && imKoerper(T, hinten), 'Gersfeld: Der Arm endet vor der Säule in der Luft');
   }
 
   // --- 3. Trinkbrunnen: Die Krone des Beckenrands ist rundum frei ---
@@ -191,7 +189,7 @@ for (const p of jedesKleid(places)) {
   obj.userData.unref?.();
 }
 ok(zahl > 2000 && mit > 90, `Es sind genug Knicke geprüft: ${zahl} an ${mit} Brunnen`);
-ok(becken === 3, `Alle drei Trinkbrunnen mit Becken sind geprüft: ${becken}`);
+ok(becken === 2, `Beide Trinkbrunnen mit Becken sind geprüft: ${becken}`);
 
 console.log(`\nBrunnenrohre: ${orte} Brunnen, ${zahl} Knicke an ${mit} davon, keiner klafft: ${fails ? 'nein' : 'ja'}.`);
 if (fails) {

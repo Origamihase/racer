@@ -375,7 +375,7 @@ export class Durchsagen {
       // brunnentexte.js fuelle ohne Namen: „auf den Der Ursprung“, Audit 11 R4-Q3, und „Grüße an den Große Fontäne
       // Herrenhausen in Hannover!“, R69-A10)
       // (und ohne den Ort am Ende, den nennt die Durchsage selbst: „Grüße an den Förderbrunnen von Wacken in Wacken!“,
-      // 30.12.2026; ebenso Gersfeld, Rust und Zernez)
+      // 30.12.2026; ebenso Rust und Zernez)
       let b = String(t.goal || t.name).split(',')[0];
       for (const ende of [` ${vorOrt('in', t.name)}`, ` von ${t.name}`, ` ${t.name}`]) if (b.endsWith(ende)) b = b.slice(0, -ende.length);
       v.brunnen = DEN_BRUNNEN.test(b) ? b : 'Brunnen';

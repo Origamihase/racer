@@ -12,6 +12,7 @@ import { ORIGINALE5 } from './brunnen-originale5.js';
 import { ORIGINALE6 } from './brunnen-originale6.js';
 import { ORIGINALE7 } from './brunnen-originale7.js';
 import { ORIGINALE8 } from './brunnen-originale8.js';
+import { ORIGINALE9 } from './brunnen-originale9.js';
 import { GRUEN, grau, roh, erz, stufen, wanne, seiten, ecken, passbecken, zaun, zaunLinie, schaft, speier, delfin, blumenkranz, teller, rosette, relief, wappen } from './brunnen-original-teile.js';
 
 const { PI, sin, cos } = Math;
@@ -521,5 +522,5 @@ export const ORIGINALE = {
   Aachen: aachen, Wuppertal: wuppertal, Erfurt: erfurt, Ludwigsburg: ludwigsburg, London: london, 'New York City': newyork,
   Danzig: danzig, Braunschweig: braunschweig, Heidelberg: heidelberg, Bern: bern, 'Frankfurt am Main': frankfurt,
   Flensburg: flensburg, Görlitz: goerlitz, Stuttgart: stuttgart, Würzburg: wuerzburg, Bamberg: bamberg, Dresden: dresden,
-  Koblenz: koblenz, Lüneburg: lueneburg, ...ORIGINALE2, ...ORIGINALE3, ...ORIGINALE4, ...ORIGINALE5, ...ORIGINALE6, ...ORIGINALE7, ...ORIGINALE8,
+  Koblenz: koblenz, Lüneburg: lueneburg, ...ORIGINALE2, ...ORIGINALE3, ...ORIGINALE4, ...ORIGINALE5, ...ORIGINALE6, ...ORIGINALE7, ...ORIGINALE8, ...ORIGINALE9,
 };

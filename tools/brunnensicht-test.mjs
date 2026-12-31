@@ -584,13 +584,13 @@ for (const k of KINDS) {
         if (schuh > (vorbild.userData.info.water ?? 0.5) + 0.6) schuhOben++;
         else schuhRand++;
         // Er steht auf dem Stein und steckt nicht darin (24.12.2026: auf Helgoland und in Dautphetal steckte er zur Hälfte
-        // drin, in Gersfeld hing er halb neben der Säule). Zwischen Palmblättern darf ein Teil von ihm verschwinden.
+        // drin, in Gersfeld hing er halb neben der alten Säule). Zwischen Palmblättern darf ein Teil von ihm verschwinden.
         const lage = schuhLage(dreiecke(obj, true, false), tris);
         if (process.env.LOCH) console.log('Schuh', p.key, lage.n, lage.auf.toFixed(2), lage.drin.toFixed(2), lage.mitte);
         ok(lage.n > 15 && lage.mitte, `${p.name} kaputt: Der Schuh hängt neben dem Stein in der Luft`);
         ok(lage.drin <= 0.45, `${p.name} kaputt: Der Schuh steckt zu ${Math.round(100 * lage.drin)} % im Stein`);
-        // (die Säulen dieser Trinkbrunnen sind oben breit genug für ihn)
-        if (['Gersfeld', 'Sankt Tönis'].includes(p.key)) ok(lage.auf > 0.9, `${p.name} kaputt: Nur ${Math.round(100 * lage.auf)} % der Schuhsohle liegen auf der Säule`);
+        // (die Säule dieses Trinkbrunnens ist oben breit genug für ihn)
+        if (p.key === 'Sankt Tönis') ok(lage.auf > 0.9, `${p.name} kaputt: Nur ${Math.round(100 * lage.auf)} % der Schuhsohle liegen auf der Säule`);
       }
       obj.userData.unref?.();
     }
