@@ -167,7 +167,9 @@ export class Memes {
 
   // --- Chat -----------------------------------------------------------------------------------------------------
   say(text, name = this.name(), opts = {}) {
-    if (text) this.g.ui.chat({ name, text: fillTemplate(text), gag: true, ...opts });
+    if (!text) return;
+    this.g.gefallen?.(text); // (der Chat erzählt dasselbe nicht gleich noch einmal, erzaehlt.js)
+    this.g.ui.chat({ name, text: fillTemplate(text), gag: true, ...opts });
   }
 
   /** James meldet etwas (wie in gags.js: direkt, ohne die Uhr des Chats zu schieben). */
@@ -176,9 +178,14 @@ export class Memes {
     this.g.ui.chat({ name: b.name, text, bot: 'james', icon: b.icon, gag: true });
   }
 
-  /** Eine Zeile aus pool, die gerade stimmt (FACTS) und je Stream noch nicht dran war; sonst ''. */
+  /**
+   * Eine Zeile aus pool, die gerade stimmt (FACTS) und je Stream noch nicht dran war; sonst ''. Auch keine Geschichte, die der
+   * Chat eben erst in anderen Worten erzählt hat (erzaehlt.js). (Code-Audit 11 R83-A51, 31.12.2026, beim Mitlesen: Dass Adam in
+   * San Francisco ein Kopfhörer in den Gully fiel, stand binnen sechs Minuten zweimal im Chat, einmal von hier)
+   */
   fresh(pool, used = this.used) {
-    const fits = pool.filter((l) => !used.has(l) && this.g.fits(l));
+    const { g } = this;
+    const fits = pool.filter((l) => !used.has(l) && g.fits(l) && !g.erzaehlt?.schon(l, g.chatNr));
     if (!fits.length) return '';
     const l = this.pick(fits);
     used.add(l);

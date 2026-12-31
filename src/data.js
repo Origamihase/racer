@@ -668,11 +668,12 @@ export const CHAT = {
     'Mini Adam fährt wie ein Meister 🧸', '[lange rekord] Heute knacken wir den Rekord von 2021: 14 Stunden 36 ⏱️',
     'Eskalation, Eskalation, das muss auch sein 🔥', 'Hab Popcorn geholt 🍿',
     'Besser als Fernsehen. Eine Reisecomedy, wie Adam sagt 📺', 'Wer jetzt abschaltet: Tschüss, du Betrüger! 😂',
-    'Hypetrain Level 11, jetzt muss getanzt werden! 🚂🕺', 'Ehrenmann, weil ehrenamtlich 🙏', 'LIVE-ESKALATION 🔥',
-    'Live ist live ❤', 'Kuss geht raus, Mini Adam! 😘', 'Ich bleib bis zum Abspann',
+    'Ehrenmann, weil ehrenamtlich 🙏', 'LIVE-ESKALATION 🔥', 'Live ist live ❤', 'Kuss geht raus, Mini Adam! 😘',
+    'Ich bleib bis zum Abspann',
     '[netz] Full HD! „Ich bin sehr zufrieden, dass man es sieht.“ 😌',
     'Mini Adam fährt, der Chat lenkt. Alles machen, was die anderen sagen ❤',
-    'Das kommt zum Clip des Jahres. Diesmal wirklich 🎬', 'Wenn die Leute lachen, ist das das größte Trinkgeld 😂',
+    'Das kommt zum Clip des Jahres. Diesmal wirklich 🎬',
+    '„Lachen ist die größte Form des Trinkgeldes?“ Dann ist der Chat heute spendabel 😂',
     'Ich wusste, dass das eskaliert 😂'],
   // … und unruhig, wenn zu wenig passiert
   restless: ['Wir haben nichts erwartet und wurden trotzdem enttäuscht 😴',
@@ -1659,7 +1660,9 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Der Chat fragt {city}: Welche Farbe hat eure Parkbank? Es ist wichtig.' },
   { voice: 'william', text: 'Mini Adam, erzähl die Raab-Story! Wie du ihn getroffen hast, als du dringend mal musstest!' },
   // (when: nur, wenn es gerade stimmt – game.js FACTS)
-  { voice: 'karla', text: 'Autobahn und Full HD! Wäre Mini Adam Kanzler, gäbe es hier überall Vier K.', when: 'ab netz' },
+  // (nur in Deutschland: In Italien hätte auch ein Kanzler Adam nichts zu sagen. Code-Audit 11 R83-A49, 31.12.2026, beim
+  // Mitlesen eines Streams rund um Rom)
+  { voice: 'karla', text: 'Autobahn und Full HD! Wäre Mini Adam Kanzler, gäbe es hier überall Vier K.', when: 'ab netz deutschland' },
   { voice: 'kassandra', text: 'Bitte rechts fahren. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'ab linkszu nichtrechts' },
   { voice: 'weronika', text: 'Mini Adam, wer am meisten bietet, steuert dein Navi. So ist das Gesetz.' },
   { voice: 'karla', text: 'Frag den Chat lieber nie nach einer Zahl, Mini Adam. Es kommt immer eine Drei.' },
@@ -1959,8 +1962,8 @@ export const DURCHSAGEN = [
   // belegt: tsrvTDiWvLI (Oktoberfest 21.09.2017) 1:15:35 „streamen in Full HD, streamen in Full HD, streamen in Full HD“
   { voice: 'william', text: 'Wir streamen in Full HD! In Full HD! Ich wiederhole: in Full HD!', when: 'netz' },
   // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 1:26:45 „Ich habe fünf Provider aneinander gebunden. Es gibt in Deutschland
-  // nur drei, aber egal.“
-  { voice: 'kassandra', text: 'Adam hat mal fünf Mobilfunknetze gebündelt. In Deutschland gibt es nur drei, aber egal.', when: 'netz' },
+  // nur drei, aber egal.“ (Damals: Seit dem 8.12.2023 gibt es ein viertes Netz. Code-Audit 11 R83-A50, 31.12.2026)
+  { voice: 'kassandra', text: 'Adam hat mal fünf Mobilfunknetze gebündelt. In Deutschland gab es da nur drei, aber egal.', when: 'netz' },
   // belegt: tsrvTDiWvLI (Oktoberfest 21.09.2017) 39:15 „ich glaube, wir können es fahren, aber ich glaube, wir dürfen es nicht“
   { voice: 'karla', text: 'Die linke Spur? Ich glaube, wir können sie fahren. Aber wir dürfen sie nicht fahren.', when: 'ab linkszu' },
   // belegt: Vayg1c8GCdo (Schriesheim 05.03.2023) 10:50 „Ich gebe Ihnen 5 Cent, wenn Sie Autopilot anmachen.“

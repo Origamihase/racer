@@ -1445,6 +1445,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // („… hier für 50 Euro bekommen. Was ist hier los in Deutschland?“ schrieb der Chat in Vaduz, „Regen an, Regen aus“ im
       // ersten Regen. Code-Audit 11 R82-A44 und R82-A46, 31.12.2026, beim Mitlesen)
       [/\bhier\b.*\bin Deutschland\b/, ['deutschland']],
+      // („Wäre Mini Adam Kanzler, gäbe es hier überall Vier K“, sagte Karla auf der Autobahn hinter Rom. Code-Audit 11 R83-A49,
+      // 31.12.2026)
+      [/\bKanzler\b.*\bhier\b/, ['deutschland']],
       [/^Regen an, Regen aus\b/, ['wiederregen']],
     ];
     const zeilen = [];

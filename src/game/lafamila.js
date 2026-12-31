@@ -481,6 +481,7 @@ export class LaFamila {
   }
 
   sage(text, name = this.jemand()) {
+    this.g.gefallen?.(text);
     this.g.ui.chat({ name, text, gag: true });
   }
 

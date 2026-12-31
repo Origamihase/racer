@@ -308,6 +308,11 @@ export const FACTS = {
   // Neune. Sub-Bombe!“. In 20 Streams kamen auf 68 einzelne Abos 40 solche Zeilen, vom „Abo-Regen“ bis zu „fünf Subs“)
   mehrabos: (g) => g.geschenkt > 1,
   abos5: (g) => g.geschenkt === 5,
+  // (grosszuegig: Der Letzte gab mindestens zwanzig Euro · nachgezogen: genauso viel wie ein anderer eben vor ihm. Code-Audit 11
+  // R83-A54, 31.12.2026, beim Mitlesen: „So großzügig?“ hieß es auch zu 1,50 €, und „Er hat gesehen, wie viel du gegeben hast,
+  // und gab einfach genauso viel“ nach einer Spende wie jeder anderen)
+  grosszuegig: (g) => g.spende.betrag >= 20,
+  nachgezogen: (g) => g.spende.nachgezogen,
   // (polizeiwieder, polizei3: Die Polizei Gifhorn kommt in diesem Stream nicht zum ersten Mal, oder genau zum dritten.
   // R81-A20, 30.12.2026: „Das ist schon die dritte Polizei“ schrieb der Chat auch zum ersten Streifenwagen)
   polizeiwieder: (g) => g.polizeiN > 1,
@@ -1378,7 +1383,9 @@ export class EreignissePart {
     const air = this.airtime;
     if (hour !== this.lastHugo && this.t > 5 && air >= 3600) {
       this.lastHugo = hour;
-      if (hour === 21) this.bot('hugo', '21 Uhr: Ortsspenden-Schluss! … Verlängerung um 5 Minuten 😉');
+      // (nur, solange geboten werden darf: Nach dem Zuschlag gibt es nichts zu verlängern. Code-Audit 11 R83-A52, 31.12.2026,
+      // beim Mitlesen: „Jetzt gilt es, keine Gebote mehr“, und zehn Minuten später rief Hugo die Verlängerung aus)
+      if (hour === 21 && (this.auction.phase === 'offen' || this.auction.phase === 'fenster')) this.bot('hugo', '21 Uhr: Ortsspenden-Schluss! … Verlängerung um 5 Minuten 😉');
       else if (hour === 22) this.bot('hugo', 'Eigentlich wäre jetzt Sendeschluss. Wir fahren einfach weiter!');
       else if (hour === 0) this.bot('hugo', 'Mitternacht! Der Stream läuft einfach weiter. 🌙');
       else if (hour < 6) this.bot('hugo', `Es ist ${hour} Uhr nachts. Sendezeit läuft immer noch.`);

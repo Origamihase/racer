@@ -566,7 +566,7 @@ export class ZielPart {
       // der Ort mit jedem zweiten Gebot wieder: „SIEGEN SETZT SICH DURCH?!“ stand dreimal in 16 Sekunden im Chat, und
       // zweimal war Siegen gleich wieder überboten. Rüttel-Probe, 22.12.2026)
       // Trier: 2021 zweimal angesteuert, nie erreicht (data-memes.js) – der Chat glaubt nicht daran
-      const staunen = { siegen: ['SIEGEN SETZT SICH DURCH?! 😱'], trier: ['TRIER?! Das schaffen wir nie 😂', 'Trier … der dritte Versuch 🍷', 'Ich glaub es erst, wenn wir da sind'] }[t.special];
+      const staunen = { siegen: ['SIEGEN SETZT SICH DURCH?! 😱'], trier: ['TRIER?! Das schaffen wir nie 😂', 'Jetzt der dritte Versuch nach Trier 🍷', 'Ich glaub es erst, wenn wir da sind'] }[t.special];
       if (staunen && !staunen.every((l) => this.eben(l))) this.later(1.4, () => this.chat(this.chatLine(staunen)));
       this.announceTarget(t, true, '', plan.increment >= 100);
       // das Ziel steht eine Weile (nicht beim Auftritt eines Großbieters): Einmal je Stream bietet derselbe Bieter gleich noch

@@ -12,7 +12,7 @@
 /**
  * Was der Chat ab und zu schreibt (Memes.updateChat). Jede Zeile kommt je Stream höchstens einmal.
  * Ohne Stichwort: kleine Insider (Wüstenrot 2017 drei Kinder und zwei Atomkraftwerke, der sprechende Kaktus vom
- * Flohmarkt 2022, Reutlingen, der Hase mit Sitzplatz in Nizza, Kopfhörer im Gulli in San Francisco, Krabbencocktail-
+ * Flohmarkt 2022, Reutlingen, der Hase mit Sitzplatz in Nizza, Kopfhörer im Gully in San Francisco, Krabbencocktail-
  * Chips aus London, die Laternen-Superkraft, Walte als Sparfuchs, Elsa im Schaufenster-Fernseher, die Biografie aus
  * dem Podcast, die Fleetball-WM aus Buxtehude 2017).
  */
@@ -21,11 +21,11 @@ export const MEME_CHAT = [
   'Der sprechende Kaktus vom Flohmarkt sollte „Mach mich billiger“ sagen. Wollte er nicht 🌵',
   'Falls jemand fragt: Wir kommen aus Reutlingen. Hat Adam am Automaten auch behauptet 😄',
   'Im Zug nach Nizza hatte ein Hase einen eigenen Sitzplatz. Ist hier noch einer frei? 🐇',
-  'Kopfhörer festhalten! In San Francisco ist Adam einer in den Gulli gefallen 🎧',
+  'Kopfhörer festhalten! In San Francisco ist Adam einer in den Gully gefallen 🎧',
   'In London gibt es Chips mit Krabbencocktail-Geschmack. Mini Adam, probierst du? 🦀',
   '[ort spaet dunkel] Eine Handbewegung, und die Laterne geht aus. Das ist eine Superkraft! 🏮',
   'Walte hat bestimmt wieder das bessere Hotelzimmer, und billiger war es auch. Sparfuchs 🦊',
-  'Wisst ihr noch? Adam filmte einen Fernseher, auf dem er selbst lief. Elsa-Inception 🐟📺',
+  'Wisst ihr noch, 2022? Adam filmt einen Fernseher, darin sein Stream. Elsa-Inception 🐟📺',
   'Adams Biografie soll »13 SIM-Karten waren nicht genug« heißen. Ich kauf sie sofort 📖',
   'Fleetball-WM, mit zwei Frisbees und einem Ball. Gab es die wirklich? 🏸',
   'Wäre Adam Kanzler, gäbe es überall Vier K. Und was käme als Zweites? 😄',

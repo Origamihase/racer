@@ -250,8 +250,12 @@ export class StreamGags {
   }
 
   // --- Chat --------------------------------------------------------------------------------------------------------
-  /** Eine Zeile im Chat (fertig ausgefüllt), von name; gag markiert sie für die Prüfstände (die Oberfläche übergeht es). */
+  /**
+   * Eine Zeile im Chat (fertig ausgefüllt), von name; gag markiert sie für die Prüfstände (die Oberfläche übergeht es).
+   * Auch sie merkt sich der Chat, damit er dasselbe nicht gleich noch einmal erzählt (erzaehlt.js; R83-A51, 31.12.2026).
+   */
   say(text, name = this.name()) {
+    this.g.gefallen?.(text);
     this.g.ui.chat({ name, text, gag: true });
   }
 
