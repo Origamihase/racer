@@ -434,6 +434,7 @@ const strecken = edges.filter((e) => e.kind === 'land').map((e) => [0, 1].map((r
   const ohneKirche = [];
   const anders = [];
   const orte = []; // [Abschnitt, Dörfer], zum Bauen
+  const alle = []; // dasselbe von jedem Abschnitt mit einem Dorf
   const zahlen = { orte: 0, bauten: 0, kirchen: 0, km: 0, wege: 0 };
   const [zufall, gezogen] = [Math.random, []];
   Math.random = () => (gezogen.push(1), 0.5);
@@ -444,6 +445,7 @@ const strecken = edges.filter((e) => e.kind === 'land').map((e) => [0, 1].map((r
       if (!P.length) continue;
       if (JSON.stringify(doerferAn({ ...sec })) !== JSON.stringify(P)) falsch.push(`${sec.de} ist beim zweiten Mal anders`);
       if (P.length > orte.length % 4) orte.push([sec, P]);
+      alle.push([sec, P]);
       const [wasser, felder] = [bridgesOf(sec), fieldsOf(sec)];
       for (const { side, r0, r1, plan } of P) {
         const kante = side > 0 ? VIS.land.aR + VIS.land.verge : VIS.land.aL - VIS.land.verge;
@@ -572,6 +574,28 @@ const strecken = edges.filter((e) => e.kind === 'land').map((e) => [0, 1].map((r
     }
   }
   ok(!verdreht.length && gebaut.gehweg > 1000 && gebaut.streifen > 50 && gebaut.weg > 500 && innen >= 0.1 && hoch < 0.1, `Gehwege (${gebaut.gehweg.toFixed(0)} m²), ihr Pflaster (${gebaut.streifen.toFixed(0)} m²) und die Wege (${gebaut.weg.toFixed(0)} m²) zeigen nach oben und liegen ${innen.toFixed(1)} m neben der Fahrbahn, ${(hoch * 100).toFixed(0)} cm hoch (verdreht: ${kurz([...new Set(verdreht)])})`);
+  // Leitpfosten stehen alle 50 m, auch in einem Dorf ohne Gehweg (roadkit.js delineator, am weißen Kopf in 1,07 m Höhe zu
+  // erkennen): keiner mitten in einer Einfahrt oder auf dem Weg zu einer Haustür (31.12.2026)
+  const pfosten = (sec, P, s, side) => {
+    const g = buildPiece(stoffe, sec, null, null, s - 5, s + 5, false, P);
+    let da = false;
+    for (const m of g.children) {
+      const Q = m.material === solid && m.geometry.attributes.position;
+      for (let i = 0; Q && i < Q.count; i++) da ||= Math.abs(Q.getY(i) - 1.07) < 0.004 && Math.abs(Q.getZ(i) + 5) < 0.1 && Q.getX(i) > VIS.land.mid.x === side > 0;
+      m.geometry.dispose();
+    }
+    return da;
+  };
+  const [versperrt, blind] = [[], []];
+  let stellen = 0;
+  for (const [sec, P] of alle) for (const { side, r0, r1, plan } of P) for (let s = Math.ceil(r0 / 50) * 50; s < r1; s += 50) {
+    if (plan.quer || !plan.wege.some((w) => w.d0 < 0 && s > w.s0 && s < w.s1)) continue;
+    stellen++;
+    const wo = `${sec.de} bei ${s}`;
+    if (pfosten(sec, P, s, side)) versperrt.push(wo);
+    if (!pfosten(sec, P.map((q) => ({ ...q, plan: { ...q.plan, wege: [] } })), s, side)) blind.push(wo);
+  }
+  ok(!versperrt.length && !blind.length && stellen > 8, `in ${stellen} Einfahrten, die dort liegen, wo alle 50 m ein Leitpfosten hinkäme, steht keiner (doch: ${kurz(versperrt)}; ohne die Einfahrt fehlt er auch: ${kurz(blind)})`);
 }
 
 // --- 7. Kosten -----------------------------------------------------------------------------------------------------------

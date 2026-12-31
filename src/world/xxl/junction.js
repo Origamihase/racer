@@ -315,17 +315,18 @@ function turnLoopInto(asph, grass, marks, sEdge, dir, sRef) {
   const N = 48;
   const z = (s) => -(s - sRef);
   const A = (x, s) => asph.vert(x, 2 * UNTER_Y, z(s), 0, 1, 0, x / ASPHALT_TILE, (s - sRef) / ASPHALT_TILE);
-  const G = (x, s) => grass.vert(x, 0, z(s), 0, 1, 0, x / 7, (s - sRef) / 7);
+  // (nach außen läuft das Bankett in den Boden aus, wie überall: roadkit.js)
+  const G = ([x, s], boden = 0) => grass.vert(x, 0, z(s), 0, 1, 0, x / 7, (s - sRef) / 7, boden);
   const at = (r, k) => [xc + r * Math.cos((Math.PI * k) / N), sEdge + dir * r * Math.sin((Math.PI * k) / N)];
   for (let k = 0; k < N; k++) {
     const [a, b, c, d] = [at(ri, k), at(ro, k), at(ro, k + 1), at(ri, k + 1)];
     upQuad(asph, A(...a), A(...b), A(...c), A(...d));
     const [e, f, g, h] = [at(ro - 0.02, k), at(ro + VERGE, k), at(ro + VERGE, k + 1), at(ro - 0.02, k + 1)];
-    upQuad(grass, G(...e), G(...f), G(...g), G(...h));
-    const m = G(xc, sEdge);
+    upQuad(grass, G(e), G(f, 1), G(g, 1), G(h));
+    const m = G([xc, sEdge]);
     const p = at(ri + 0.02, k);
     const q = at(ri + 0.02, k + 1);
-    upQuad(grass, m, G(...p), G(...q), m);
+    upQuad(grass, m, G(p), G(q), m);
   }
   for (const sg of [1, -1]) {
     const x0 = xc + sg * ri;
