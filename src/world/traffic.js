@@ -46,6 +46,12 @@ const KONTAKT = { quer: 0.08, laengs: 0.05 }; // Toleranz der Karosserien in Met
 // Für beide Einparkhilfen: Wo ist die Fahrzeugfront nach einem Bild (15 Hz) und dem Bremsweg?
 const bugBeiHalt = (c) => c.s + c.len / 2 + c.speed / 15 + c.speed ** 2 / (2 * FAHRER.sicher);
 
+// Auch nach dem Megafon zählt beim Vorrollen die hinterste Ecke des schräg stehenden Wagens.
+function heckBeiHalt(c) {
+  const a = c.gier;
+  return c.s - (a ? (c.len * Math.abs(Math.cos(a)) + c.w * Math.abs(Math.sin(a))) / 2 : c.len / 2);
+}
+
 // Wunschtempo je Spur (km/h, links → rechts): Damit wird gewürfelt, wer wo beginnt. Danach sucht sich jeder Fahrer
 // seine Spur selbst – wer schneller will, überholt links, wer frei fahren kann, fährt rechts.
 const LANE_SPEEDS = [
@@ -515,7 +521,7 @@ export class Traffic {
   parkwegVersperrt(p, b) {
     return this.cars.some((c) => {
       if (!c.weg) return false;
-      if (c.s >= p.s) return c.s - c.len / 2 < parkHalt(b, p.s, p.x) + p.len / 2 + 0.5;
+      if (c.s >= p.s) return heckBeiHalt(c) < parkHalt(b, p.s, p.x) + p.len / 2 + 0.5;
       return bugBeiHalt(c) > parkGrenze(b, p, c.x + c.w / 2 - KONTAKT.quer) + KONTAKT.laengs;
     });
   }
@@ -547,12 +553,7 @@ export class Traffic {
     // der Wagen vorrollen, obwohl die Verkehrsprüfung keinen Vorrollweg sieht.
     if (p.s - sec.s0 >= halt - CREEP.min) return true;
     const bis = sec.s0 + halt + p.len / 2 + 0.5;
-    return !this.cars.some((c) => {
-      if (!c.weg || c.s <= p.s) return false;
-      const a = c.gier;
-      const hinten = a ? (c.len * Math.abs(Math.cos(a)) + c.w * Math.abs(Math.sin(a))) / 2 : c.len / 2;
-      return c.s - hinten < bis;
-    });
+    return !this.cars.some((c) => c.weg && c.s > p.s && heckBeiHalt(c) < bis);
   }
 
   /** Wer steht beim Einlegen von R im Rückweg zur Säule? Bei schräg rollenden Wagen die ganze Breite freihalten. */
@@ -1080,7 +1081,10 @@ export class Traffic {
    * hinter Mini Adam oder vor der Bezahlschranke hält, hält wie jeder im Verkehr.
    */
   warntHier(c) {
-    return !c.weg || this.dabei();
+    // Am Rampenende können Spieler und Lkw bereits auf verschiedenen Abschnitten sein.
+    if (!c.weg) return true;
+    const sec = this.strasse?.abschnitt?.(c.s);
+    return sec ? sec.kind === 'ramp' : this.dabei();
   }
 
   /** Ist c gerade der Letzte eines Staus (stauende)? */
@@ -1419,7 +1423,11 @@ export class Traffic {
     // Unachtsame merken von alldem nichts, bis er vor ihnen ist.
     const w = V.weich;
     let wartet = false;
-    if (w && V.dWeich < V.dLead && !c.careless) {
+    // In einer kriechenden Kolonne passt der lange Auflieger erst zwischen zwei Autos,
+    // wenn der hintere schon Platz lässt, solange der vordere noch daneben rollt.
+    const anDerAuffahrt = w && w.auf !== null && w.pflicht === 3 && !w.change && w.truck && w.steht > REGEL.warten &&
+      c.lane === 3 && !c.change && v < AUS.kriech && lead && !lead.change && V.dWeich - V.dLead < (w.len + lead.len) / 2 + REGEL.neben;
+    if (w && (V.dWeich < V.dLead || anDerAuffahrt) && !c.careless) {
       const gap = V.dWeich - (w.len + c.len) / 2;
       const grenze = f.b * (1 - smoothstep(REGEL.fremd[0], REGEL.fremd[1], v - w.speed));
       const muss = (w.pflicht !== null || w.will !== null) && !w.change;
