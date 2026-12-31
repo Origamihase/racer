@@ -124,7 +124,7 @@ function wellengiebel(b, seite) {
 // ---- Das Schloss ------------------------------------------------------------------------------------------------------------------------
 export const friedrichsburg = bauwerk(45, 18.6, 22.9, b => {
   const { F: boden } = b;
-  platzpflaster(boden, -22.5, 22.5, 2.7, -4);
+  platzpflaster(boden, -22.5, 22.5, 2.68, -4);
   b.xf([0, 0, 0], [0, 0, 0], S, () => b.at(0, 0, WAND, 0, () => {
     const { F, G, lod } = b;
     const { weiss, granit, dach, traufe, sockel, tief } = FARBE;
