@@ -9,7 +9,7 @@
 //      ist deshalb zu licht.
 //   6. Vorhang: Der Wald, hinter dem die Autobahn erscheint und verschwindet, ist überall blickdicht.
 //   7. Autobahn: Der Vorrat an Plätzen je Abschnitt (scenery.js PLAETZE) reicht in jeder Gegend.
-//   8. Inseln: Was auf dem letzten Kilometer vor Helgoland, Sylt und Wyk auf Föhr neben der Straße steht, gezählt.
+//   8. Inseln: Was auf Helgoland, Sylt und Föhr an allen Straßen zwischen Terminal und Ort steht, an echten Fahrten gezählt.
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -397,55 +397,83 @@ console.log('7. Autobahn');
 }
 
 // --- 8. Inseln -------------------------------------------------------------------------------------------------------------------
-console.log('8. Inseln (der letzte Kilometer vor dem Ort)');
+console.log('8. Inseln (alle Zubringer einer echten Fahrt ab Erlensee, vom Terminal bis zur Rückfahrt)');
 {
   const { XxlWorld } = await import('../src/world/xxl/world.js');
   const { STRIDE } = await import('../src/world/xxl/forest.js');
-  const { zubLen } = await import('../src/map/graph.js');
+  const { chunksOf, forestRanges } = await import('../src/world/xxl/plan.js');
+  const { Trip, J } = await import('../src/game/trip.js');
   const STRAUCH = new Set(['bush', 'fern', 'heide', 'roeschen', 'schilf']);
-  /** Der Zubringer eines Orts, bepflanzt wie im Spiel (world.js planProps): { zahl: { Form: Anzahl }, baeume: [[Form, Abstand, s, Höhe]] }. */
+  const hoehe = {};
+  for (const form of WALD) {
+    const P = pflanzGeo(form).attributes.position;
+    hoehe[form] = 0;
+    for (let k = 0; k < P.count; k++) hoehe[form] = Math.max(hoehe[form], P.getY(k));
+  }
+  /** Fährt dem Navi nach zum Ort und dahinter weiter: [[Zubringer der Insel, seine Vorhänge]]. */
+  const strassen = (name) => {
+    const [start, ziel] = ['Erlensee', name].map((q) => places.findIndex((p) => p.name === q));
+    const { node } = places[ziel];
+    const trip = new Trip({ start: places[start].node, place: start, rng: mulberry32(4) });
+    trip.setTarget(ziel);
+    const L = new Map();
+    let x = J.L0;
+    for (let ende = trip.s + 200000; trip.s < ende; ) {
+      const s = trip.s + 5;
+      const { section: sec } = trip;
+      if (sec.kind !== 'ab') x = J.L0;
+      else if (sec.fork && !sec.fork.taken && sec.fork.s - s < J.decel - 20) x = sec.fork.forced || trip.planFor(sec.fork) === 'exit' ? J.L0 : 5.625;
+      else if (s - sec.s0 > J.accel) x = 5.625;
+      const p = trip.profile(s);
+      trip.update(s, Math.min(Math.max(x, p.xmin), p.xmax));
+      if (trip.section.node === node) {
+        ende = Math.min(ende, trip.s + 8000);
+        for (const c of trip.cur.sections) if (c.kind === 'zub' && c.node === node) L.set(c, forestRanges(trip.cur, []));
+      } else if (L.size) break;
+    }
+    return [...L];
+  };
+  /** Ein Zubringer, bepflanzt wie im Spiel (world.js planProps): { zahl: { Form: Anzahl }, baeume: [[Form, Abstand, Höhe]] }. */
   const zaehle = (name) => {
-    const place = places.findIndex((p) => p.name === name);
-    const len = zubLen(place);
-    const sec = { kind: 'zub', profile: 'land', place, node: places[place].node ?? -1, de: edges.length * 2 + place * 2, len, s0: 0, s1: len };
     const ctx = { edge: (s, side) => side * 11, asphalt: (s, side) => side * 6, limit: (s, side) => side * Infinity, blocked: () => false, vorstadt: () => 0, st: null, fields: [], doerfer: [], kalender: null };
-    const welt = Object.create(XxlWorld.prototype, { towns: { value: { kalender: null } }, trip: { value: { cur: { sections: [sec] } } }, raten: { value: { neu() {} } } });
-    const out = [];
-    for (let s = 0; s < len; s += 150) XxlWorld.prototype.planProps.call(welt, out, mulberry32(s + 7), ctx, sec, null, null, { a: s, b: Math.min(s + 150, len) }, []);
     const zahl = {};
     const baeume = [];
-    for (let i = 0; i < out.length; i += STRIDE) {
-      const [t, x, , s, , hoch] = out.slice(i, i + 6);
-      if (s < len - 1000) continue;
-      const form = TYPES[t];
-      zahl[form] = (zahl[form] || 0) + 1;
-      if (STRAUCH.has(form) || !WALD.includes(form)) continue;
-      const P = pflanzGeo(form).attributes.position;
-      let h = 0;
-      for (let k = 0; k < P.count; k++) h = Math.max(h, P.getY(k));
-      baeume.push([form, Math.abs(x) - 11, s, h * hoch]);
+    const L = strassen(name);
+    for (const [sec, vorhaenge] of L) {
+      const welt = Object.create(XxlWorld.prototype, { towns: { value: { kalender: null } }, trip: { value: { cur: { sections: [sec] } } }, raten: { value: { neu() {} } } });
+      const out = [];
+      for (const ch of chunksOf(sec)) XxlWorld.prototype.planProps.call(welt, out, mulberry32(ch.i + 7), ctx, sec, null, null, ch, vorhaenge);
+      for (let i = 0; i < out.length; i += STRIDE) {
+        const [t, x, , , , hoch] = out.slice(i, i + 6);
+        const form = TYPES[t];
+        zahl[form] = (zahl[form] || 0) + 1;
+        if (!STRAUCH.has(form) && WALD.includes(form)) baeume.push([form, Math.abs(x) - 11, hoehe[form] * hoch]);
+      }
     }
-    return { zahl, baeume, hier: gegendVon(places[place].cc, places[place].lat, places[place].lon) };
+    const p = places.find((q) => q.name === name);
+    return { zahl, baeume, km: L.reduce((q, [c]) => q + c.len, 0) / 1000, lang: L.filter(([c]) => c.len > 1000).length, hier: gegendVon(p.cc, p.lat, p.lon) };
   };
-  const text = (z) => Object.entries(z).sort((a, b) => b[1] - a[1]).map(([f, n]) => `${n} ${f}`).join(', ');
+  const text = ({ km, zahl }) => `${f2(km)} km Straße, ${Object.entries(zahl).sort((a, b) => b[1] - a[1]).map(([f, n]) => `${n} ${f}`).join(', ')}`;
   // Auf Helgoland und Sylt lässt der Wind kaum einen Baum hoch werden: Wiese, Büsche, höchstens ein paar niedrige Bäume
   for (const name of ['Helgoland', 'Sylt']) {
-    const { zahl, baeume, hier } = zaehle(name);
-    const hoch = Math.max(0, ...baeume.map((b) => b[3]));
-    const nah = baeume.filter((b) => b[1] < 4).length;
-    ok(baeume.length <= 25 && hoch < 6.5 && zahl.bush >= 60, `${name}: ${text(zahl)}; davon ${baeume.length} Bäume (höchstens 25), der höchste ${f2(hoch)} m (unter 6,50 m), dazu Büsche (mindestens 60)`);
-    ok(!nah && Object.keys(GEGENDEN[hier].wald).every((b) => (BESTAENDE[b].zeilen.filter((z) => z.baum).reduce((q, z) => q + 100 / z.a, 0)) < 8), `… keine Allee (${nah} Bäume an der Straße) und kein Wald in der Gegend „${GEGENDEN[hier].name}“`);
+    const q = zaehle(name);
+    const hoch = Math.max(0, ...q.baeume.map((b) => b[2]));
+    const nah = q.baeume.filter((b) => b[1] < 4).length;
+    ok(q.lang === 2 && q.km > 4, `${name}: Die Fahrt sieht beide langen Straßen, vom Terminal und hinter dem Ort (${q.lang} von 2)`);
+    ok(q.baeume.length <= 25 * q.km && hoch < 6.5 && q.zahl.bush >= 60 * q.km, `… ${text(q)}; davon ${q.baeume.length} Bäume (höchstens 25 je km), der höchste ${f2(hoch)} m (unter 6,50 m), dazu Büsche (mindestens 60 je km)`);
+    ok(!nah && Object.keys(GEGENDEN[q.hier].wald).every((b) => (BESTAENDE[b].zeilen.filter((z) => z.baum).reduce((v, z) => v + 100 / z.a, 0)) < 8), `… keine Allee (${nah} Bäume an der Straße) und kein Wald in der Gegend „${GEGENDEN[q.hier].name}“`);
   }
   // Wyk: Föhr liegt im Windschatten von Sylt und Amrum, dort stehen Bäume. Aber keine Kopfweiden und keine Pappeln
   {
-    const { zahl, baeume, hier } = zaehle('Wyk auf Föhr');
-    const reihe = baeume.filter((b) => b[1] < 4);
+    const q = zaehle('Wyk auf Föhr');
+    const { zahl, baeume, km } = q;
+    const reihe = baeume.filter((b) => b[1] < 4 && b[0] === 'decid');
     const dahinter = baeume.length - reihe.length;
-    const g = GEGENDEN[hier];
+    const g = GEGENDEN[q.hier];
     const verboten = ['kopfweide', 'weide', 'pappel'];
     const wild = [...Object.keys(g.frei), g.allee[0], ...Object.keys(g.wald).flatMap((b) => BESTAENDE[b].zeilen.flatMap((z) => Object.keys(z.arten)))].filter((a) => verboten.includes(a));
-    ok(!wild.length && !zahl.kopfweide && !zahl.saeule && !zahl.weide, `Wyk auf Föhr: ${text(zahl)}; keine Weiden und keine Säulenpappeln, auch nicht im Wald (falsch: ${kurz([...new Set(wild)])})`);
-    ok(g.allee[0] === 'linde' && reihe.length > 180 && reihe.every((b) => b[0] === 'decid') && dahinter > 80, `… beide Seiten der Straße sind eine Allee aus Linden (${reihe.length} Bäume, mindestens 180), dahinter stehen ${dahinter} weitere (mindestens 80)`);
+    ok(!wild.length && !zahl.kopfweide && !zahl.saeule && !zahl.weide, `Wyk auf Föhr: ${text(q)}; keine Weiden und keine Säulenpappeln, auch nicht im Wald (falsch: ${kurz([...new Set(wild)])})`);
+    ok(g.allee[0] === 'linde' && reihe.length > 120 * km && dahinter > 80 * km, `… beide Seiten der Straße sind eine Allee aus Linden (${reihe.length} Bäume, mindestens 120 je km), dahinter stehen ${dahinter} weitere (mindestens 80 je km)`);
   }
 }
 

@@ -2,10 +2,11 @@
 // und geschnitten werden, wo Wald steht, was für den Spieler gilt (Grenzen, Spuren, Tempo, Halt am Ziel) und wohin der
 // Autopilot der Prüfhilfen lenkt. Alles hängt nur an trip.js und an stabilen Schlüsseln der Abschnitte.
 import { J, PROFILES } from '../../game/trip.js';
-import { places } from '../../map/graph.js';
+import { COST, deKind, nodes, places } from '../../map/graph.js';
 import { islandRadius } from '../kit/layout.js';
 import { PARKS, PARK, PARK_STOP_AFTER, POST, postName } from '../../map/parks.js';
 import { BUCHT, BUCHT_FRUEHER } from './marktbucht.js';
+import { GEGENDEN, gegendVon } from './gegend.js';
 
 /** So weit hinter dem Spieler gibt es Welt (Boden, Straßen, Autobahn); dahinter beginnt der Himmel wie bisher. */
 export const XXL_BEHIND = 300;
@@ -135,6 +136,11 @@ export const FOREST_IN = 40;
 export const FOREST_OUT = 60;
 /** Wo auf einem langen Zubringer zurück die nächste Autobahn erscheint, falls danach eine Auffahrt kommt (J.back). */
 const BACK_SHOW = J.back + J.auf - J.show;
+/**
+ * Knoten ohne Vorhang: Auf Sylt und Helgoland kommt nie eine Autobahn (jede ihrer Kanten ist Fähre oder Zug), und dort steht
+ * kein Wald (gegend.js kahl). Bis zum 31.12.2026 wuchs am Terminal und am Ortsende trotzdem einer, bis 18,8 m hoch.
+ */
+const OHNE_VORHANG = nodes.map((n) => !!GEGENDEN[gegendVon(n.cc, n.lat, n.lon)].kahl && n.edges.every((de) => COST.transit[deKind(de)]));
 
 /**
  * Waldstücke eines Wegs [{s0, s1, why}], nur aus seinem eigenen Aufbau abgeleitet, also unabhängig davon, wann
@@ -142,7 +148,7 @@ const BACK_SHOW = J.back + J.auf - J.show;
  * Wald steckt; der Wald darf dann nicht neu wachsen):
  * - hinter der Ausfahrt eines Zweigs: dort verschwindet die verlassene Autobahn (fork.s + J.hide),
  * - auf jedem langen Zubringer zurück (J.back): dort erscheint die nächste Autobahn, wenn eine Auffahrt folgt
- *   (sonst ist es einfach ein Waldstück). Auf einer Verbindungsfahrbahn fällt beides zusammen.
+ *   (sonst ist es einfach ein Waldstück, auf einer kahlen Insel nichts). Auf einer Verbindungsfahrbahn fällt beides zusammen.
  * tools/xxl-test.mjs prüft, dass jeder Vorhang des eigenen Wegs darin liegt.
  */
 export function forestRanges(path, out = []) {
@@ -154,7 +160,7 @@ export function forestRanges(path, out = []) {
     out.push({ s0: exitAt - J.curtainBefore - FOREST_IN, s1: exitAt + J.curtainAfter + FOREST_OUT, why: 'exit' });
   }
   for (const c of path.sections) {
-    if (c.kind !== 'zub' || !c.back || c.len < J.back - 1) continue;
+    if (c.kind !== 'zub' || !c.back || c.len < J.back - 1 || OHNE_VORHANG[c.node]) continue;
     const at = c.s0 + BACK_SHOW;
     if (Math.abs(at - exitAt) < 1) continue;
     out.push({ s0: at - J.curtainBefore - FOREST_IN, s1: at + J.curtainAfter + FOREST_OUT, why: 'merge' });

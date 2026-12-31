@@ -194,7 +194,7 @@ console.log('4. In der Welt');
     const place = (i * 17 + K * 5) % places.length;
     const p = places[place];
     if (p.lat < 45.5 || p.lat > 60 || p.lon < -11 || p.lon > 25) continue;
-    const len = zubLen(place);
+    const len = zubLen(p.zubKm);
     const sec = { kind: 'zub', profile: 'land', place, node: p.node ?? -1, de: deFrom.length + place * 2, len, s0: 0, s1: len };
     const doerfer = doerferAn(sec);
     if (doerfer.some((d) => d.plan.vorn.some(([n]) => n === 'beet'))) strassen.push([p.name, sec, doerfer]);

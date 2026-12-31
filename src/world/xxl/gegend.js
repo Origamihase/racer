@@ -11,6 +11,7 @@
 //   wald    Waldbestände (bestand.js BESTAENDE) mit Gewicht; oben: dasselbe ab der Höhe hoch in Metern
 //   frei    Bäume auf der Flur, an Feldrainen und in kleinen Gehölzen, mit Gewicht
 //   allee   [Baum, Abstand in m, Anteil der Landstraßen mit Allee, Größe]; alleeZub: auch die Zubringer sind eine
+//   kahl    kein Wald, auch nicht als Vorhang, wo keine Straße der Karte hinführt (plan.js forestRanges)
 //   stein   Gestein der Findlinge und Felsen (kit/waldsachen.js STEINFARBEN)
 //   wind    Windräder an der Autobahn: Wahrscheinlichkeit je Seite und 100 m offenes Land (WIND)
 //   hecken  Feldhecken quer zur Landstraße, 1 ist das übliche Maß (HECKEN)
@@ -29,7 +30,7 @@ export const GEGENDEN = {
   // Auf Sylt und Helgoland lässt der Wind kaum einen Baum hoch werden: Wiese, Holunder und Kartoffelrosen, hier und da ein
   // niedriger Ahorn. Föhr liegt im Windschatten der beiden Nachbarinseln und heißt „die grüne Insel“: Dort bleibt der Wald, in
   // Wyk stehen Linden an der Straße. Auf keiner der drei gibt es eine Landstraße, nur den Zubringer zum Ort
-  nordseeinsel: G('Sylt und Helgoland', { inselgebuesch: 1 }, { holunder: 5, kartoffelrose: 4, zwergahorn: 0.4 }, ['zwergahorn', 12, 0, 0.9]),
+  nordseeinsel: G('Sylt und Helgoland', { inselgebuesch: 1 }, { holunder: 5, kartoffelrose: 4, zwergahorn: 0.4 }, ['zwergahorn', 12, 0, 0.9], { kahl: true }),
   foehr: G('Föhr', { eichenmisch: 3, birkenwald: 1 }, { laub: 3, linde: 2 }, ['linde', 9.5, 1, 1.2], { alleeZub: true }),
   knicks: G('Holsteinische Knicks', { buchenhalle: 5, eichenmisch: 3, fichtenforst: 1 }, { eiche: 3, laub: 3, birke: 1 }, ['eiche', 14, 0.5, 1.15]),
   ostsee: G('Ostseeküste und Rügen', { buchenhalle: 5, kiefernforst: 2, birkenmoor: 1 }, { laub: 4, kopfweide: 1, birke: 1 }, ['linde', 9.5, 0.85, 1.35], { stein: 'kalk' }),
