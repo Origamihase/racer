@@ -216,6 +216,31 @@ function fakeGame(secs, { gate = true } = {}) {
 // --- 2. Bezahlschranke: sie hält niemanden auf, ist selten, und der Chat zahlt -------------------------------------
 {
   const town = (s0) => ({ kind: 'stadt', place: 165, s0, s1: s0 + 500 });
+  // Neun Lkw reichen bis vor den Zahlbereich. Nur eine durchgehende,
+  // stehende Schlange bis zum Spieler löst die Zahlung schon hier aus.
+  for (const fall of ['Stau', 'weit weg', 'Lücke', 'rollt', 'andere Strecke']) {
+    const sec = town(1000);
+    const strecke = [sec];
+    const g = fakeGame(strecke);
+    const s = schrankeOf(sec).s;
+    g.t = g.gags.gateT;
+    g.player.s = s - 236;
+    g.gags.chance = () => true;
+    g.gags.updateGate();
+    ok(g.gates.get(sec) === 0, 'Schranke schließt nicht, ' + fall);
+    const cars = Array.from({ length: 9 }, (_, i) => ({ weg: true, speed: 0, s: s - 11.75 - i * 19.5 }));
+    if (fall === 'Lücke') cars[4].weg = false;
+    if (fall === 'rollt') cars[4].speed = 4;
+    if (fall === 'andere Strecke') strecke.length = 0;
+    g.traffic = { cars: cars.reverse() };
+    g.player.s = s - (fall === 'weit weg' ? 250 : 183);
+    for (let i = 0; i < 120; i++) g.step(1 / 30);
+    const zahl = fall === 'Stau' ? 1 : 0;
+    ok(g.donations.length === zahl && g.omi.length === zahl, fall + ' vor dem Zahlbereich: ' + g.donations.length + ' Zahlungen, ' + g.omi.length + ' Ansagen');
+    if (zahl) ok(g.gates.get(sec) === 1, 'Schranke bleibt bei langer Schlange zu');
+    ok(g.traffic.cars[0] === cars[0] && cars[0].s < cars[1].s, 'Reihenfolge der Fahrzeuge verändert');
+  }
+
   // Wenn die Sperrfrist erst kurz vor einem Ort endet, ist ein Mitfahrer womöglich schon unter dem Arm.
   // Entfernungen der Lkw-Front aus der Fahrt nach Wolfsburg (mitverkehr, Keim 3, 95 m Vorsprung, Wunsch 90).
   for (const [luft, kmh, los, zu] of [[4.15, 50.2, true, false], [-5.63, 49.8, true, false], [27.95, 55.3, true, false],

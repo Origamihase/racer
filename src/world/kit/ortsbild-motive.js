@@ -1,5 +1,6 @@
 // Freistehende Motive für die Brunnenplätze. Maße und Bezugspunkt wie in ortsbild-bau.js.
-import { PAL as P } from './palette.js';
+import { PAL as P, STEIN } from './palette.js';
+import { mix } from './citycore.js';
 import { archWin, clock } from './haus-bau.js';
 import { chamfer, prism } from './wahrzeichen-formen.js';
 import { teil, boegen, klinker } from './ortsbild-bau.js';
@@ -253,18 +254,48 @@ export const kugelbake = teil(16, 15, 28, b => {
 });
 export const flugzeug = teil(26, 28, 12, b => b.xf([0, 0, -14], [0, 0, 0], 0.8, () => cargoPlane(b, 0, 0, 0)));
 
-export const grazerUhr = teil(15, 15, 24, b => {
-  const { F } = b;
-  F.box(0, 0, -7.5, 11, 15, 11, P.chalk);
-  F.box(0, 14.5, -7.5, 14, 2.8, 14, P.timber);
-  b.dach(() => F.frust(0, 17.3, -7.5, 15, 15, 2, 2, 6.7, P.darkMetal));
-  b.at(0, 0, -2, 0, () => b.sides(11, 11, () => {
+/**
+ * Der Grazer Uhrturm: heller Schaft mit einem Zifferblatt von sieben Metern, darüber der Wehrgang aus Holz mit einem Erker an jeder Ecke
+ * und das hohe, steile Dach mit der Glockengaube. Bis zum 31.12.2026 war das Dach eine flache Pyramide über dem Wehrgang.
+ */
+export const grazerUhr = teil(18, 18, 34.5, b => {
+  const { F, lod } = b;
+  const z = -9;
+  const holz = mix(P.timber, STEIN.granit, 0.45);
+  const schindel = mix(P.timber, STEIN.granit, 0.65);
+  F.box(0, 0, z, 11, 15.4, 11, P.chalk);
+  b.at(0, 0, z + 5.5, 0, () => b.sides(11, 11, () => {
     // Holzscheibe als Körper vor der Wand: Ein Zifferblatt 1 cm vor einer flachen Scheibe flimmerte ab 205 m
-    b.xf([0, 10.1, 0], [Math.PI / 2, 0, 0], 1, () => F.cyl(0, 0, 0, 4, 4, 0.25, P.walnut, { seg: b.lod ? 12 : 24 }));
-    b.at(0, 0, 0.25, 0, () => clock(b, 0, 10.1, 3.65));
-    for (let i = -3; i <= 3; i++) F.box(i * 1.8, 15.1, 1.5, 1.17, 1.48, 0.2, P.petrol);
-    b.dach(() => F.frust(0, 16.8, 1.1, 6, 3, 0.7, 0.7, 3.45, P.darkMetal));
+    b.xf([0, 7, 0], [Math.PI / 2, 0, 0], 1, () => F.cyl(0, 0, 0, 3.7, 3.7, 0.25, P.walnut, { seg: lod ? 12 : 24 }));
+    b.at(0, 0, 0.25, 0, () => clock(b, 0, 7, 3.4));
+    if (lod) return;
+    b.win(0, 12, 0.9, 0.9, { frame: P.walnut });
+    for (const x of [-2, 2]) F.rect(x, 15.55, 0.03, 1.2, 1.2, P.petrol);
   }));
+  // Wehrgang: unten eingezogen, außen Bretter, oben ein schmales Pultdach
+  F.frust(0, 11.2, z, 11.1, 11.1, 15, 15, 1, holz, { bottom: true });
+  F.box(0, 12.2, z, 15, 2.5, 15, holz, { skip: 'tb' });
+  b.dach(() => F.frust(0, 14.7, z, 15.6, 15.6, 11, 11, 1.5, schindel, { bottom: true }));
+  if (!lod) b.at(0, 0, z + 7.5, 0, () => b.sides(15, 15, () => { for (const x of [-2.2, 1.8]) F.rect(x, 12.9, 0.03, 0.8, 0.8, P.petrol); }));
+  // die vier Erker an den Ecken, jeder unter seinem eigenen Dach
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const [ex, ez] = [sx * 7, z + sz * 7];
+    F.frust(ex - sx * 0.5, 10.9, ez - sz * 0.5, 2.4, 2.4, 3.9, 3.9, 1.1, holz, { bottom: true });
+    F.box(ex, 12, ez, 3.9, 3.3, 3.9, holz, { skip: 'tb' });
+    b.dach(() => F.frust(ex, 15.3, ez, 4.5, 4.5, 1.2, 1.2, 1.5, schindel, { bottom: true }));
+    if (!lod) for (const [x, zz, ry] of [[ex, ez + sz * 1.95, sz > 0 ? 0 : Math.PI], [ex + sx * 1.95, ez, sx * Math.PI / 2]]) b.at(x, 0, zz, ry, () => F.rect(0, 13.2, 0.03, 1.5, 1.3, P.petrol));
+  }
+  // Der obere Schaft und das hohe Dach, oben ein kurzer First mit zwei Spitzen
+  F.box(0, 15.4, z, 10.8, 2, 10.8, P.chalk, { skip: 'tb' });
+  b.dach(() => F.frust(0, 17.4, z, 11.6, 11.6, 5.6, 3.4, 12.6, P.darkMetal, { bottom: true }));
+  for (const x of [-2.5, 2.5]) F.rod([x, 29.9, z], [x, 34, z], 0.16, P.patina, { seg: 4 });
+  // Vorn und an den Seiten je eine offene Gaube, darin hängt eine Glocke
+  b.at(0, 0, z + 5.3, 0, () => b.sides(10.6, 10.6, () => {
+    F.box(0, 18.4, 0, 3.5, 3.9, 2.4, P.walnut, { skip: 'k', bottom: true });
+    F.rect(0, 18.9, 1.23, 2.5, 3.1, P.ink);
+    F.cyl(0, 20, 1.3, 0.75, 0.35, 1.2, P.patina, { seg: lod ? 6 : 10, bottom: true });
+    b.dach(() => F.extrude([[-2.2, 22.1], [2.2, 22.1], [0, 24.6]], -2.6, 1.7, schindel));
+  }, 'frl'));
 });
 
 export function ring(r, farbe) {

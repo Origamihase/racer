@@ -232,7 +232,7 @@ export function shopFront(b, w, key, y0, o = {}) {
   // Schaufenster mit Brüstung
   G.box(wc, y0, 0.04, ww + 0.2, 0.42, 0.08, o.plinth ?? mix(PAL.stone, PAL.darkMetal, 0.25), { skip: 'kb' });
   b.win(wc, y0 + 0.5, ww, 1.7, { cross: 0, frame, sill: false, shop: true });
-  if (b.lod === 0 && ww > 2.4) G.rect(wc, y0 + 0.5, 0.04, 0.06, 1.7, frame);
+  if (b.lod === 0 && ww > 2.4) G.rect(wc, y0 + 0.5, 0.05, 0.06, 1.7, frame);
   b.door(dx, doorW, 2.2, o.door ?? DOORS[0], { y: y0, glass: true, frame, steps: y0 > 0.2 });
   // Schild über der Front
   const vor = o.gang ? o.gang.z : 0;
@@ -592,8 +592,8 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
   // sonst auf einen Schlag an)
   const fenster = (x, y, breit = 0.7, hoch = 0.95, sprosse = true) => {
     G.rect(x, y - 0.09, 0.012, breit + 0.18, hoch + 0.18, frame);
-    G.rect(x, y, 0.018, breit, hoch, FENSTER.glas, { g: [1.12, 0.7], glas: b.fensterWahl(x, y) });
-    if (sprosse) G.rect(x, y, 0.024, 0.05, hoch, frame);
+    G.rect(x, y, 0.024, breit, hoch, FENSTER.glas, { g: [1.12, 0.7], glas: b.fensterWahl(x, y) });
+    if (sprosse) G.rect(x, y, 0.036, 0.05, hoch, frame);
   };
   /** Zwei Fenster im Giebel oder eins, je nach Platz unter dem Dach. */
   const oben = (paar) => {
@@ -666,7 +666,7 @@ function brandwand(b, p, { len, seite, base, gh, fh, floors, H, rh, jet, dd, fra
     F.tri([xm - x, H, 0.02], [xm + x, H, 0.02], [xm, H + rh - luft, 0.02], farbe, { g: [0.9, 1.05] });
     // (6 mm hinter der Stirn der Dachplatte, die 3 cm über die Wand steht: In ihrer Ebene flimmerte das Brett, fassaden-test)
     G.rect(xm, H - 0.14, 0.024, dd - 0.1, 0.14, holz ? farbe : frame);
-    if (holz) for (let y = H + 0.55; y < H + rh * 0.7; y += 0.7) F.rect(xm, y, 0.026, 2 * x * (1 - (y + 0.05 - H) / (rh - luft)), 0.05, farbe, { k: 0.66 });
+    if (holz) for (let y = H + 0.55; y < H + rh * 0.7; y += 0.7) F.rect(xm, y, 0.0285, 2 * x * (1 - (y + 0.05 - H) / (rh - luft)), 0.05, farbe, { k: 0.66 });
     b.at(0, 0, 0.02, 0, () => oben(wurf < 0.5));
     if (wurf < 0.3) rebe();
     else if (floors > 2) obergeschoss([-tx], 1);
@@ -726,11 +726,11 @@ function platzwand(b, p, base, gh, fh, floors, H, seite) {
         const klein = platz === 'alpine' || platz === 'schiefer' || platz === 'schwarzwald';
         for (let k = 1; k * 0.34 < oben - unten - 0.25; k++) {
           const u = unten + k * 0.34;
-          T.rect(0, u, 0.007, d - 2 * R, 0.032, p.wall ?? WHITE, { k: 0.73 });
+          T.rect(0, u, 0.009, d - 2 * R, 0.032, p.wall ?? WHITE, { k: 0.73 });
           // Zwei versetzte Reihen als Fries genügen auch an vier Stockwerken.
           if (klein && f > 0 && k >= 5 && k <= 6) {
             for (let x = -d / 2 + 0.42 + (k % 2) * 0.34; x < d / 2 - R; x += 0.68) {
-              T.rect(x, u - 0.31, 0.007, 0.025, 0.31, p.wall ?? WHITE, { k: 0.78 });
+              T.rect(x, u - 0.31, 0.009, 0.025, 0.31, p.wall ?? WHITE, { k: 0.78 });
             }
           }
         }
@@ -738,16 +738,16 @@ function platzwand(b, p, base, gh, fh, floors, H, seite) {
       for (const x of achsen) {
         if (nah) {
           b.win(x, y, breite, h, { flat: true, frame, shutter: laden });
-          G.rect(x, y, 0.025, 0.055, h, frame);
-          if (!platte) G.rect(x, y + h * 0.63, 0.027, breite, 0.05, frame);
+          G.rect(x, y, 0.05, 0.055, h, frame); // (vor allem, was winA in die Scheibe legt)
+          if (!platte) G.rect(x, y + h * 0.63, 0.05, breite, 0.05, frame);
           if (style === 'brick' || platz === 'barock' || platz === 'gruenderzeit' || platz === 'haussmann') {
-            G.rect(x, y + h + 0.09, 0.04, breite + 0.48, 0.13, stein, { g: [0.65, 1.1] });
-            G.rect(x, y + h + 0.06, 0.045, 0.24, 0.24, stein);
+            G.rect(x, y + h + 0.09, 0.05, breite + 0.48, 0.13, stein, { g: [0.65, 1.1] });
+            G.rect(x, y + h + 0.06, 0.062, 0.24, 0.24, stein);
           }
         } else {
           G.rect(x, y, 0.015, breite, h, FENSTER.glas, { g: [1.12, 0.7], licht: b.brennt(x, y), glas: b.fensterWahl(x, y) });
         }
-        G.rect(x, y - 0.16, 0.028, breite + 0.38, 0.1, balken ? frame : leiste, { g: [0.7, 1.1] });
+        G.rect(x, y - 0.16, 0.06, breite + 0.38, 0.1, balken ? frame : leiste, { g: [0.7, 1.1] });
       }
     }
     if (!nah) return;
@@ -950,7 +950,7 @@ export function house(b, p) {
   // Holzverschalung: feine Schattenfugen und helle Eckbretter
   if (style === 'siding' && near) {
     for (let y = (p.lowerCol !== undefined ? base + gh : base) + 0.35; y < H - 0.1; y += 0.34) {
-      b.sides(w, d, (len) => T.rect(0, y, 0.008, len - 2 * R, 0.035, wand, { k: 0.84 }), p.terrace ? 'f' : 'frl');
+      b.sides(w, d, (len) => T.rect(0, y, 0.009, len - 2 * R, 0.035, wand, { k: 0.84 }), p.terrace ? 'f' : 'frl');
     }
   }
   if ((style === 'siding' || p.corners) && p.corners !== false) {
@@ -963,11 +963,11 @@ export function house(b, p) {
   if (style === 'panel') {
     for (let f = 1; f <= floors; f++) {
       const y = f === floors ? H - 0.05 : base + gh + (f - 1) * fh - 0.03;
-      b.sides(w, d, (len) => T.rect(0, y, 0.008, len - 2 * R, 0.06, wand, { k: 0.78 }), p.terrace ? 'f' : 'frl');
+      b.sides(w, d, (len) => T.rect(0, y, 0.009, len - 2 * R, 0.06, wand, { k: 0.78 }), p.terrace ? 'f' : 'frl');
     }
     if (near) {
       b.at(0, 0, jet, 0, () => {
-        for (let i = 1; i < cols; i++) T.rect(-w / 2 + (w / cols) * i, base, 0.008, 0.05, H - base, wand, { k: 0.8 });
+        for (let i = 1; i < cols; i++) T.rect(-w / 2 + (w / cols) * i, base, 0.009, 0.05, H - base, wand, { k: 0.8 });
       });
     }
   }
@@ -1370,7 +1370,8 @@ export function hinterhaus(b, p) {
   // (unter einem Satteldach enden sie 5 cm unter der Dachhaut: Genau in ihrer Ebene schien die Kante als Punktreihe durch)
   const luft = roof === 'side' || roof === 'front' ? 0.05 : 0;
   T.box(0, 0, -d / 2, w, H + par - luft, d, WHITE, { skip: 'ktb', g: [0.86, 1] });
-  F.rect(0, 0, 0.012, w, base + 0.25, dunkel, { g: [0.85, 1] });
+  F.rect(0, 0, 0.03, w, base + 0.25, dunkel, { g: [0.85, 1] });
+  const zf = p.glasVor ?? 0.02; // so weit stehen die Scheiben vor der Wand
   // Fenster: Farbfelder nach einem festen Muster je Achse und Geschoss (gleiches Haus, gleiches Bild)
   const seed = Math.round(w * 13 + d * 7 + floors * 3);
   const fuellung = (i, f) => {
@@ -1386,7 +1387,7 @@ export function hinterhaus(b, p) {
     const y = base + f * fh + fh * 0.3;
     if (f === 0 && p.tor) {
       // Tor über die halbe Breite, daneben dunkles Holz als Feld
-      G.rect(0, 0.05, 0.02, Math.min(3.6, w * 0.5), Math.min(3.2, fh * 0.85), p.tor, { g: [0.9, 1.04] });
+      G.rect(0, 0.05, 0.04, Math.min(3.6, w * 0.5), Math.min(3.2, fh * 0.85), p.tor, { g: [0.9, 1.04] });
       continue;
     }
     if (p.band) {
@@ -1395,20 +1396,20 @@ export function hinterhaus(b, p) {
       for (let i = 0; i < 3; i++) {
         const x = -w / 2 + 0.7 + bw * (i + 0.5);
         const was = fuellung(i, f);
-        G.rect(x, y, 0.02, bw - 0.08, wh, was === FENSTER.raum ? mix(FENSTER.raum, FENSTER.glas, 0.5) : FENSTER.glas, { g: [1.2, 0.75], licht: licht(x, y, was), glas: b.fensterWahl(x, y) });
+        G.rect(x, y, zf, bw - 0.08, wh, was === FENSTER.raum ? mix(FENSTER.raum, FENSTER.glas, 0.5) : FENSTER.glas, { g: [1.2, 0.75], licht: licht(x, y, was), glas: b.fensterWahl(x, y) });
       }
       continue;
     }
     for (let i = 0; i < cols; i++) {
       const x = -w / 2 + (w / cols) * (i + 0.5);
       if (f === 0 && i === doorI) {
-        G.rect(x, 0.05, 0.02, 1.1, Math.min(2.3, fh * 0.8), DOORS[(seed + i) % DOORS.length], { g: [0.9, 1.04] });
+        G.rect(x, 0.05, 0.04, 1.1, Math.min(2.3, fh * 0.8), DOORS[(seed + i) % DOORS.length], { g: [0.9, 1.04] });
         continue;
       }
       const was = fuellung(i, f);
       const glas = b.fensterWahl(x, y); // (auch das Fenster mit Gardine liegt hinter Glas)
-      G.rect(x, y, 0.02, ww, wh, was, { g: [1.2, 0.75], licht: licht(x, y, was), glas });
-      if (floors <= 3) G.rect(x, y + wh - 0.1, 0.024, ww, 0.1, FENSTER.laibung, { k: 0.9, glas });
+      G.rect(x, y, zf, ww, wh, was, { g: [1.2, 0.75], licht: licht(x, y, was), glas });
+      if (floors <= 3) G.rect(x, y + wh - 0.1, zf + 0.012, ww, 0.1, FENSTER.laibung, { k: 0.9, glas });
     }
   }
   // p.seiten: so viele Fenster je Geschoss auch in beiden Seitenwänden, ab dem ersten Stock (Großstadt: Man sieht sie vom
@@ -1418,7 +1419,7 @@ export function hinterhaus(b, p) {
       const x = -d / 2 + (d / p.seiten) * (i + 0.5);
       const y = base + f * fh + fh * 0.3;
       const was = fuellung(i + s + 2, f);
-      G.rect(x, y, 0.02, ww, wh, was, { g: [1.2, 0.75], licht: licht(x + s, y, was), glas: b.fensterWahl(x, y) });
+      G.rect(x, y, zf, ww, wh, was, { g: [1.2, 0.75], licht: licht(x + s, y, was), glas: b.fensterWahl(x, y) });
     }
   });
   // Dach

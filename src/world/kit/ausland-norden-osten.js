@@ -6,6 +6,7 @@ import { PAL, CITY, mix, textPanel, fitFont } from './citycore.js';
 import { wort } from '../../aufschriften/sprachen.js';
 import { ALP, bewalde, gelaende, linien, rausch } from './berge.js';
 import { arch } from './town.js';
+import { DECKE } from './palette.js';
 import { ballTree } from './parts.js';
 import { frei } from './stil.js';
 import { RENTIER, tierNetz } from './tiere.js';
@@ -391,6 +392,7 @@ export function registerNordenOsten(T) {
     F.box(0, 0, -20, 70, 0.1, 40, C.plaza, { skip: 'b' });
     // Kirche links: zwei ungleiche Türme, dazwischen der Giebel, dahinter das hohe Schiff
     const cx = -14;
+    const helm = mix(C.copper, DECKE.schiefer, 0.55); // beide Helme sind auf dem Foto dunkel, nicht hellgrün
     F.box(cx, 0, -24, 14, 24, 32, C.brick, { g: [0.86, 1.04], skip: 'tbf' });
     b.at(cx, 0, -40, 0, () => F.extrude([[-7, 24], [7, 24], [0, 34]], 0, 0.4, C.brick));
     // (Front und Giebel in einem Stück, sonst liefe zwischen beiden eine helle Naht quer über die Kirche)
@@ -415,9 +417,9 @@ export function registerNordenOsten(T) {
         F.box(tx, h, -12, 8.6, 0.6, 8.6, C.brickLight);
         for (let k = 0; k < 8; k++) {
           const a = (k / 8) * TAU + Math.PI / 8;
-          pinnacle(b, tx + Math.sin(a) * 4.2, -12 + Math.cos(a) * 4.2, h + 0.6, h + 3, 0.7, 3.4, C.copper);
+          b.dach(() => pinnacle(b, tx + Math.sin(a) * 4.2, -12 + Math.cos(a) * 4.2, h + 0.6, h + 3, 0.7, 3.4, helm));
         }
-        spire(F, ngon(8, 3.8, Math.PI / 8, 0, 0, tx, -12), h + 0.6, h + 18, C.copper, { ax: tx, az: -12, g: [0.86, 1.08], bottom: true });
+        b.dach(() => spire(F, ngon(8, 3.8, Math.PI / 8, 0, 0, tx, -12), h + 0.6, h + 18, helm, { ax: tx, az: -12, g: [0.86, 1.08], bottom: true }));
         b.xf([tx, h + 9.5, -12], [0, 0, 0], 1, () => {
           G.lathe(0, 0, 0, [[1.95, 0], [2.1, 0.5]], C.gold, { seg: 10, top: false, bottom: true });
           if (near) for (let i = 0; i < 6; i++) G.cyl(Math.sin((i / 6) * TAU) * 2.0, 0.45, Math.cos((i / 6) * TAU) * 2.0, 0.22, 0.02, 0.6, C.gold, { seg: 4 });
@@ -426,7 +428,7 @@ export function registerNordenOsten(T) {
       } else {
         // niedriger Turm: Renaissancehaube mit Laterne
         F.box(tx, h, -12, 8.6, 0.6, 8.6, C.brickLight);
-        F.kuppel(tx, h + 0.6, -12, [[4.6, 0], [4.2, 2.2], [2.4, 4.0], [1.2, 4.6], [1.2, 6.4], [1.8, 7.0], [0.9, 8.4], [0.15, 10]], C.copper, { seg: near ? 12 : 8, g: [0.88, 1.06], bottom: true });
+        F.kuppel(tx, h + 0.6, -12, [[4.6, 0], [4.2, 2.2], [2.4, 4.0], [1.2, 4.6], [1.2, 6.4], [1.8, 7.0], [0.9, 8.4], [0.15, 10]], helm, { seg: near ? 12 : 8, g: [0.88, 1.06], bottom: true });
         F.ball(tx, h + 10.3, -12, 0.3, C.gold, { ws: 6, hs: 3 });
       }
     }

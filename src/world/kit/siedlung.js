@@ -24,8 +24,8 @@ export function fenster(b, x, y, w, h, { rahmen = RAHMEN, sprossen = 0, z = 0, l
   const { G } = b;
   const wahl = b.fensterWahl(x, y);
   if (!b.lod) G.rect(x, y - 0.09, z + 0.02, w + 0.18, h + 0.18, rahmen);
-  G.rect(x, y, z + 0.045, w, h, SCHEIBE[wahl], { g: [1.18, 0.76], licht, glas: wahl });
-  if (!b.lod) for (let i = 1; i <= sprossen; i++) G.rect(x + (i / (sprossen + 1) - 0.5) * w, y, z + 0.06, 0.09, h, rahmen);
+  G.rect(x, y, z + 0.052, w, h, SCHEIBE[wahl], { g: [1.18, 0.76], licht, glas: wahl });
+  if (!b.lod) for (let i = 1; i <= sprossen; i++) G.rect(x + (i / (sprossen + 1) - 0.5) * w, y, z + 0.066, 0.09, h, rahmen);
 }
 
 /** Baukörper: Wände, Sockel und die Abdeckung der Attika; oben: das Dach steht darauf (ohne Abdeckung). */
@@ -47,7 +47,7 @@ function aufbau(b, x, z, y, w, h, d) {
  */
 function loggien(b, x, w, y0, n, fh, { t = 1.1, P = b.R, col = WHITE, wangen = BETON, zu = 0 } = {}) {
   const { T, F, G } = b;
-  T.rect(x, y0, 0.014, w, n * fh, WHITE, { k: 0.66 });
+  T.rect(x, y0, 0.03, w, n * fh, WHITE, { k: 0.66 });
   for (let f = 0; f < n; f++) {
     const y = y0 + f * fh;
     const wahl = b.fensterWahl(x, y);
@@ -83,7 +83,7 @@ function eingang(b, x, y1, { fh = 2.8, breit = 1.5, tuer = DOORS[2], dach = BETO
   const { F, G } = b;
   merkeTuer(b, x);
   G.rect(x, 0.12, 0.035, 2.3, 2.35, FENSTER.raum, { g: [0.9, 1.3], licht: true });
-  G.rect(x - 0.45, 0.12, 0.055, 1.05, 2.2, tuer, { g: [0.9, 1.05] });
+  G.rect(x - 0.45, 0.12, 0.068, 1.05, 2.2, tuer, { g: [0.9, 1.05] });
   P.box(x, 2.62, 0.8, 3, 0.24, 1.6, dach, { skip: 'k', g: [0.7, 1.05] });
   if (!b.lod) for (const s of [-1, 1]) F.box(x + s * 1.35, 0, 1.45, 0.12, 2.62, 0.12, PAL.darkMetal, { skip: 'bt' });
   if (!treppe) return;
@@ -101,7 +101,7 @@ function halle(b, x, z, tief, tuer, { P = b.T, wand = WHITE } = {}) {
   b.at(x, 0, z, 0, () => {
     merkeTuer(b, 0);
     G.rect(0, 0.12, 0.03, 3.6, 2.6, FENSTER.raum, { g: [0.9, 1.3], licht: true });
-    G.rect(-0.62, 0.12, 0.05, 1.15, 2.3, tuer, { g: [0.9, 1.05] });
+    G.rect(-0.62, 0.12, 0.063, 1.15, 2.3, tuer, { g: [0.9, 1.05] });
     if (!b.lod) for (const q of [-1.76, 0.02, 0.9, 1.76]) G.rect(q, 0.12, 0.055, 0.09, 2.6, RAHMEN);
   });
 }
@@ -219,7 +219,7 @@ function bandscheibe(b, { w = 50, floors = 9, fh = 2.8, d = 12, t = 1.5, offen =
     const n = Math.max(1, Math.round(lang / feld));
     const s = lang / n;
     b.at((x0 + x1) / 2, 0, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0), () => {
-      T.rect(0, y0, 0.014, lang, floors * fh, WHITE, { k: offen ? 0.8 : 0.7 });
+      T.rect(0, y0, 0.03, lang, floors * fh, WHITE, { k: offen ? 0.8 : 0.7 });
       for (let f = 0; f < floors; f++) {
         const y = y0 + f * fh;
         for (let k = 0; k < n; k++) {
@@ -229,7 +229,7 @@ function bandscheibe(b, { w = 50, floors = 9, fh = 2.8, d = 12, t = 1.5, offen =
           if (offen) {
             // Laubengang: eine bunte Haustür, daneben ein breites Fenster
             G.rect(x + s * 0.12, y + 0.85, 0.04, s * 0.5, 1.4, SCHEIBE[wahl], an);
-            R.rect(x - s * 0.32, y + 0.05, 0.04, 1, 2.2, WHITE, { g: [0.92, 1.03] });
+            R.rect(x - s * 0.32, y + 0.05, 0.065, 1, 2.2, WHITE, { g: [0.92, 1.03] });
           } else G.rect(x, y + 0.15, 0.04, s - 0.7, fh - 0.55, SCHEIBE[wahl], an);
           if (!b.lod && !offen) G.rect(x + (k % 2 ? 0.5 : -0.5), y + 0.15, 0.06, 0.1, fh - 0.55, RAHMEN);
         }
@@ -255,7 +255,7 @@ function bandscheibe(b, { w = 50, floors = 9, fh = 2.8, d = 12, t = 1.5, offen =
       merkeTuer(b, 0);
       G.rect(0, 3.2, 0.03, 1.1, H - 2.4, FENSTER.glas, { g: [1.1, 0.75], licht: true, glas: 1 });
       G.rect(0, 0.12, 0.03, 1.5, 2.3, FENSTER.raum, { g: [0.9, 1.3], licht: true });
-      R.rect(-0.15, 0.12, 0.05, 1, 2.15, WHITE, { g: [0.92, 1.03] });
+      R.rect(-0.15, 0.12, 0.063, 1, 2.15, WHITE, { g: [0.92, 1.03] });
       F.box(0, 2.62, 0.55, 2.6, 0.2, 1.1, BETON, { skip: 'k', g: [0.74, 1.05] });
     });
   }
@@ -332,7 +332,7 @@ function terrassenscheibe(b, { w = 46, floors = 13, stufen = 7, fh = 2.8, d = 11
       const h = f ? fh : fh + y0;
       if (z > 0) T.box(0, y, z / 2, w, h, z, WHITE, { skip: 'kb', g: [0.92, 1.02] });
       b.at(0, 0, z, 0, () => {
-        T.rect(0, y0 + f * fh, 0.014, w, fh, WHITE, { k: 0.72 });
+        T.rect(0, y0 + f * fh, 0.03, w, fh, WHITE, { k: 0.72 });
         for (let k = 0; k < n; k++) {
           const x = -w / 2 + (k + 0.5) * s;
           const wahl = b.fensterWahl(x, y0 + f * fh);

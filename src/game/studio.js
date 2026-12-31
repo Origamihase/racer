@@ -251,6 +251,7 @@ export class Studio {
     // Nur die Stimmung aufschieben. Die Uhr bleibt fällig, der Satz wird erst danach ausgewählt.
     if (mood && g.stimmungWartet?.()) return;
     let text;
+    let kasse = null;
     // der Grund, den der Satz nennt (why), und seine Teile mit ihren Stichworten (roh): Beides muss noch stimmen, wenn der
     // Satz dran ist – sonst entfällt er
     let grundWhy = null;
@@ -303,7 +304,11 @@ export class Studio {
         text = fillTemplate(neu(STUDIO.alter, 'alter'), { name: x.name, betrag: fmtCent(x.amount) });
         this.due = Math.max(this.due, 12);
       } else if (x.kind === 'thanks') text = fillTemplate(neu(STUDIO.thanks, 'thanks'), { name: x.name, betrag: fmtCent(x.amount) });
-      else text = fillTemplate(neu(STUDIO.total, 'total'), { summe: fmtEuro(Math.floor(g.money)) });
+      else {
+        const vorlage = neu(STUDIO.total, 'total');
+        kasse = () => fillTemplate(vorlage, { summe: fmtEuro(Math.floor(g.money)) });
+        text = kasse();
+      }
     }
     let line = null;
     // (wartet der Satz und fährt Mini Adam inzwischen wieder 200, sagt niemand mehr „Sie gähnen und wollen Tempo“:
@@ -311,7 +316,13 @@ export class Studio {
     // Warteschlange verfallen, wenn sie nicht mehr gültig sind.“)
     // (ebenso die Stichworte. Code-Audit 11 R73-A3, 24.12.2026: „Die wollen die linke Spur sehen.“ kam sechs Sekunden,
     // nachdem sie wieder zu war. Wer dem Satz folgte, fuhr ohne Freischaltung links und zahlte Strafe)
-    const wortlaut = () => ((!grundWhy || g.causeTrue(grundWhy)) && roh.every((l) => g.fits(l)) ? text : null);
+    const wortlaut = () => {
+      if ((grundWhy && !g.causeTrue(grundWhy)) || !roh.every((l) => g.fits(l))) return null;
+      if (!kasse) return text;
+      if (g.t > x.until || g.money < x.ab) return null;
+      text = kasse();
+      return text;
+    };
     // Nur wenn genau diese große Spende vorgelesen wurde, erst nach dem letzten Wort. onEnd folgt auch auf onDrop.
     let antwort = !mood && !cheer && !greet && x?.amount >= 100;
     const dur = g.speech.say(text, this.voice(), {

@@ -117,6 +117,33 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
   // ein Eintrag mit Punkt gilt nur vor dem Punkt, und „Ii“ in Finnland ist keine römische Zwei
   gleich(lautschrift('Das macht er selbst. Von selbst geht es nicht.'), 'Das macht er selpst. Von selbst geht es nicht.', 'am Satzende');
   gleich(lautschrift('Ladestopp: Ladepark Ii. Ludwig II. grüßt.'), 'Ladestopp: Ladepark Ieh. Ludwig II. grüßt.', 'Ii');
+  // 517 neue Wörter aus Keksladen, Ballon, Kasse, Bällebad, Katzencafé und den Folgen, gemessen am 31.12.2026: Aus „Makrelenfilet“
+  // wurde „Makronen-eln-Filet“, aus „Livestreams“ „Liewe-Schtre-ams“, aus „Johanner“ „Joi-hanaö“. Und „St.“ klang mit langem a
+  for (const [satz, soll] of [
+    ['Makrelenfilet! Das wollten Sie doch kaufen?', 'Makrelen-Filet! Das wollten Sie doch kaufen?'],
+    ['Ich esse auch mal nichts vor Livestreams, und dann bekomme ich Hunger.', 'Ich esse auch mal nichts vor Leifstriems, und dann bekomme ich Hunger.'],
+    ['Der Brunnen am St. Johanner Markt entstand 1759 und 1760.', 'Der Brunnen am Sankt Jo-Hanner Markt entstand siebzehnhundertneunundfünfzig und siebzehnhundertsechzig.'],
+    ['Thank you so much, Texas!', 'Ssänck you so matsch, Texas!'],
+    ['Und ihr habt ja Dutzende Donations geschickt.', 'Und ihr habt ja Dutzende Donehschens geschickt.'],
+    ['Dann nehme ich zwei Kugeln: Carrot Cake und Kaffee.', 'Dann nehme ich zwei Kugeln: Kärret Keehk und Kaffee.'],
+    ['Die ist ja dunkelblau! Das machen wir in der Postproduction anders.', 'Die ist ja dunkelblau! Das machen wir in der Post-Prodackschen anders.'],
+    ['Ja, schnupper ruhig, das ist das Mikro.', 'Ja, sschnupper ruhig, das ist das Mikro.'],
+    ['Drei Becken wie eine Torte, dazu vier grüne Seepferde.', 'Drei Becken wie eine Thorte, dazu vier grüne Seep-Ferde.'],
+    ['Der Heißluftballon steht, die Ballons werden bunter, sagt der Ballonfahrer.', 'Der Heißluftballon steht, die Ballongs werden bunter, sagt der Ballon-Fahrer.'],
+    ['Glaub mal nicht, dass ich den für dich individualisiert habe.', 'Glaub mal nicht, dass ich den für dich individua-Lisiert habe.'],
+    ['Hallo, St.-Georg-Brunnen! Grüße nach St. Goar und St. Gallen.', 'Hallo, Sankt-Georg-Brunnen! Grüße nach Sankt Go-ahr und Sankt Gallen.'],
+    // (ein ganzes Wort muss es sein: „Rest.“, „am 1.1.“ und „Stadt“ bleiben)
+    ...['Das war der Rest. Danke!', 'Stadt und Stein.', 'Der Seehafen und die Tortenplatte.'].map((t) => [t, t]),
+  ]) gleich(aussprache(satz), soll, 'gemessen am 31.12.2026');
+  // Ortsnamen, wie man sie dort spricht, nach der Lautschrift der Wikipedia: Titisee und Lodz mit kurzem Vokal, das polnische ł wie in
+  // „Kwomnitze“, Helsingborg mit j am Ende. „Bad Krozingen“ bekam ein langes o, das es nicht hat (gemessen am 31.12.2026)
+  for (const [satz, soll] of [
+    ['Das neue Ziel lautet Titisee-Neustadt.', 'Das neue Ziel lautet Tittihsee-Neustadt.'],
+    ['Weiter nach Bad Krozingen.', 'Weiter nach Bad Krozingen.'],
+    ['Weiter nach Helsingborg, Kolding und Lodz.', 'Weiter nach Hels-Ingborj, Kolleng und Lottsch.'],
+    ['Das neue Ziel lautet Slubice.', 'Das neue Ziel lautet Swubitze.'],
+    ...[['Sławno', 'Swaffno'], ['Sławoborze', 'Swawobosche'], ['Słupca', 'Swupza'], ['Włocławek', 'Fwozwaweck'], ['Kłomnice', 'Kwomnitze'], ['Mont-roig del Camp', 'Munrotsch del Kamm'], ['Évora Monte', 'Äwurra Monte'], ['Echallens', 'Eschall-Ang']].map(([ort, laut]) => [`Rasthof ${ort}`, `Rasthof ${laut}`]),
+  ]) gleich(aussprache(satz), soll, 'Ortsname');
   // vor einem Bindestrich liest eine Stimme „TV“ nicht mehr als „Te-Vau“
   gleich(lautschrift('Willkommen bei BrunnenTV, der BrunnenTV-Folge aus der SkylineTV-LIVE-Stadt!'), 'Willkommen bei BrunnenTV, der Brunnen TV-Folge aus der Skyline TV-LIVE-Stadt!', 'TV mit Bindestrich');
 }

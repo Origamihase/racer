@@ -294,9 +294,12 @@ function rheinfall(b, w, h) {
   for (let i = 0; i <= n; i++) { const a = -PI * 0.55 + PI * 1.1 * i / n; findling(b, [sin(a) * r * 0.86, 0.12, -0.9 + cos(a) * 2.5], 0.4 + 0.3 * zufall(i, 11), [fels.gneis, fels.gneishell, fels.kalk][i % 3], i); }
   gischt(b, Array.from({ length: 11 }, (_, i) => [(-0.76 + 0.152 * i) * r, 0.4, -1.9 + 0.3 * (i % 2), 1.3 + 0.5 * zufall(i, 9)]));
   // Die beiden Felsen im Fall
-  for (const [x, k, hoch] of [[-r * 0.235, 2, h - 3.4], [r * 0.3, 1.6, h - 5.2]]) {
+  for (const [x, k, hoch] of [[-r * 0.235, 2, h - 3.4], [r * 0.3, 2.2, h - 4.6]]) {
     felsblock(b, [x, -4.2], k * 1.2, hoch, x > 0 ? 3 : 1);
-    for (const [dx, dz, y, g] of [[0.1, 0.05, 1.02, 0.95], [-0.75, 0.1, 0.98, 0.75], [0.95, 0.25, 0.94, 0.7], [0.2, 0.8, 0.7, 0.6]]) busch(b, x + dx * k, hoch * y, -4.2 + dz * k, g);
+    // Bäume und Sträucher wachsen auf beiden Felsen, auf dem breiteren rechts bis zum Wasser
+    const gruen = [[0, 0.1, 1.02, 1.15], [-0.7, 0.15, 0.9, 1], [0.75, 0.2, 0.86, 0.95], [0.15, 0.85, 0.78, 0.8], [-0.35, 0.7, 0.62, 0.7], [0.95, 0.5, 0.62, 0.75]];
+    if (x > 0) gruen.push([-1, 0.3, 0.66, 0.95], [0.45, 0.95, 0.5, 0.85], [-0.5, 1, 0.42, 0.75]);
+    for (const [dx, dz, y, g] of gruen) busch(b, x + dx * k, hoch * y, -4.2 + dz * k, g);
   }
   const x = -r * 0.235;
   F.cyl(x - 0.5, h - 3.6, -4.2, 0.06, 0.05, 3.55, P.chalk, { seg: 6 });

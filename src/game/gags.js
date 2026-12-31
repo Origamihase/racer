@@ -294,11 +294,10 @@ export class StreamGags {
     if (gt) {
       // zu, bis die Münze fällt, dann öffnet der Arm; vorbei (oder nicht mehr auf dem Weg): sie bleibt offen stehen
       g.world.gate(gt.sec, gt.openAt === Infinity ? 0 : (g.t - gt.openAt) / GATE.open);
-      if (!gt.paid && gt.s - s < near) this.payGate(gt);
       if (s > gt.s + GATE.keep || !trip.cur.sections.includes(gt.sec)) {
         g.world.gate(gt.sec, 1);
         this.gate = null;
-      }
+      } else if (!gt.paid && (gt.s - s < near || this.vorSchrankenstau(gt, s))) this.payGate(gt);
       return;
     }
     if (g.t < this.gateT || g.tv || g.charging || g.automat) return;
@@ -318,6 +317,20 @@ export class StreamGags {
       g.world.gate(sec, 0);
       return;
     }
+  }
+
+  // Bleibt die Kolonne bis vor den Zahlbereich stehen, zahlt der Chat schon am Stauende.
+  vorSchrankenstau(gt, s) {
+    const g = this.g;
+    if (Math.abs(g.player.speed) > 2 || !g.traffic?.cars?.length) return false;
+    const reihe = g.traffic.cars.filter((c) => c.weg && !c.halt && c.speed < 0.3 && c.s > s && c.s < gt.s);
+    reihe.sort((a, b) => b.s - a.s);
+    let von = gt.s;
+    for (const c of reihe) {
+      if (von - c.s >= GATE.room) return false;
+      von = c.s;
+    }
+    return von - s < GATE.room;
   }
 
   /** Der Chat sieht die Schranke: Spam, einer zahlt (James meldet es), die Schranke öffnet, OMI kommentiert. */

@@ -262,7 +262,14 @@ console.log('6. Szene, während Mini Adams Ruf wartet:');
       const ruf = src.slice(i, k);
       const onStart = ruf.indexOf('onStart');
       if (onStart < 0) continue;
-      const szene = /(this|g)\.automat|!frei\(\)/.test(ruf.slice(onStart)) && /return/.test(ruf.slice(onStart));
+      // (nur sein eigener Block: onDrop darf nach der Szene fragen, um eine bezahlte Bitte danach noch einmal aufzunehmen)
+      let bis = ruf.indexOf('{', onStart);
+      for (let offen = 0; bis >= 0 && bis < ruf.length; bis++) {
+        if (ruf[bis] === '{') offen++;
+        else if (ruf[bis] === '}' && --offen === 0) break;
+      }
+      const block = ruf.slice(onStart, bis < 0 ? ruf.length : bis);
+      const szene = /(this|g)\.automat|!frei\(\)/.test(block) && /return/.test(block);
       if (!szene) continue;
       geprueft++;
       ok(/wortlaut:/.test(ruf), `${datei}:${src.slice(0, i).split('\n').length}: onStart bricht in einer Szene ab, aber der Satz fragt keinen Wortlaut`);
@@ -539,6 +546,9 @@ console.log('10. Vorlesen:');
   // jeder Job lässt sich vorlesen: ein kurzer Satz ohne Zeichen, über die eine Stimme stolpert (km/h, 3×, 1.000), und er
   // verlangt dasselbe wie die Zeile in der Liste
   const ZAHL = { 3: 'dreimal', 8: 'acht', '1.000': 'tausend' };
+  // (gezählt wird nur, solange etwas fällt. „Im Schnee fahren“ klang auch nach einer verschneiten Landschaft unter blauem Himmel. #680)
+  const wetter = JOB_TEMPLATES.find((j) => j.stat === 'rainDistance');
+  for (const t of [wetter.text, wetter.sag, wetter.wenn]) ok(/Regen/.test(t) && !/Schnee(?!fall)/.test(t), `Job zum Wetter: „${t}“ klingt nach liegendem Schnee`);
   for (const j of [...AKTIV_JOBS, ...JOB_TEMPLATES]) {
     ok(/^[A-ZÄÖÜ][\p{L}\d, -]+\.$/u.test(j.sag || '') && j.sag.length <= 62, `${j.id}: „${j.sag}“ lässt sich nicht gut vorlesen`);
     ok((j.text.match(/[\p{L}-]{5,}|\d{3}/gu) || []).some((w) => (j.sag || '').includes(w)), `${j.id}: vorgelesen „${j.sag}“, in der Liste „${j.text}“`);

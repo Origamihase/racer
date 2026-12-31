@@ -58,7 +58,7 @@ export const MK_SHOTS = {
   auswahlEng: { pos: [0.78, 1.95, -0.58], look: [0, 1.33, 1.35], fov: 60, quer: 40, hin: [0, 0, 0.06], breiter: 30 },
   kasse: { pos: [0.105, 1.86, 0.56], look: [0, 1.275, 1.42], fov: 51, quer: 42, hin: [-0.025, 0, 0.035] },
   stand: { pos: [0.6, 1.5, 2.4], look: [0, 1.48, 0], fov: 42, quer: 42, hin: [-0.05, 0, -0.12] },
-  gegen: { pos: [0.8, 1.62, -0.7], look: [0, 1.45, 0], fov: 44, quer: 44, hin: [0, 0, 0.05] },
+  gegen: { pos: [1.02, 1.62, -0.72], look: [0, 1.45, 0], fov: 44, quer: 44, hin: [0, 0, 0.05] },
   wuerfel: { pos: [0.075, 1.59, 2.63], look: [0, 1.275, 1.86], fov: 39, quer: 42, hin: [-0.025, -0.03, -0.055], neigung: 0.24 },
   ding: { pos: [0.18, 1.5, 3.05], look: [0, 1.28, 1.7], fov: 42, quer: 42, hin: [-0.08, -0.06, -0.16], hochkant: 0.5 },
 };
@@ -327,7 +327,8 @@ export const standNah = (x, wirt) => Math.max(0, x - wirt) * 0.55;
  * Adam bei 0 steht und der am Stand bei wirt. Sie steht auf der Seite von ihm, auf der auch Mini Adam steht: So liegen beide im
  * Bild am weitesten auseinander, und Mini Adams Blick geht am weitesten an ihr vorbei. Stehen sie sich genau gegenüber, ist es
  * die Seite, auf der nicht der Chat vor dem am Stand liegt. halb: So viele rad sieht sie zur Seite. Ist das Bild schmal, rückt
- * sie dichter hinter ihn, um so mehr, je weiter Mini Adam zur Seite steht.
+ * sie dichter hinter ihn, um so mehr, je weiter Mini Adam zur Seite steht. Ist es breit, steht sie weiter neben ihm und schaut
+ * mehr zu Mini Adam: Der am Stand füllt am Rand höchstens ein Drittel (bis zum 31.12.2026 mit langen Haaren über 40 %).
  */
 export function gegenschuss(wirt, halb) {
   const { pos } = MK_SHOTS.gegen;
@@ -336,7 +337,9 @@ export function gegenschuss(wirt, halb) {
   const x = wirt + seite * mix(clamp(0.55 + 0.5 * wirt * seite, 0.15, 0.6), pos[0], breit);
   const adam = Math.atan2(-x, MK_STAND.z - pos[2]);
   const mensch = Math.atan2(wirt - x, MK_STAND.wirt - pos[2]);
-  return { x, blick: mix(adam, mensch, 0.4) };
+  // (im breiten Bild liegt sein Kopf vier Fünftel des Wegs von der Mitte zum Rand, höchstens so weit, dass Mini Adam auf der anderen Hälfte bleibt)
+  const amRand = mensch + seite * Math.min(Math.atan(0.82 * Math.tan(halb)), 0.53);
+  return { x, blick: mix(mix(adam, mensch, 0.4), amRand, breit) };
 }
 
 /** So weit (rad) sieht die Kamera zur Seite. */

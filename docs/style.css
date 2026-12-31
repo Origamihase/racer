@@ -1771,12 +1771,20 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 }
 /* Auch während der Fahrt muss das Info-Feld über den Tasten enden, selbst wenn
    Rekord, Tempomat und Guthaben umbrechen. Die Tasten bleiben auch ab 633 px. */
-@media (pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (min-height: 320px) and (max-height: 359px) {
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (min-height: 320px) and (max-height: 430px) {
+  .hud { --quer-links: 178px; --quer-rechts: 172px; }
   .hud-info { padding-block: 6px; line-height: 1.15; }
   .stat-rows { gap: 1px; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (max-width: 567px) and (min-height: 320px) and (max-height: 359px) {
-  .bottom-strip:not(.tv):has(> .sub-nomi:not(.hidden)), .rahmen-caption { left: 178px; right: 172px; max-width: calc(100vw - 350px); }
+/* Ab 360 px Höhe wachsen die Tasten, ab 761 px Breite auch das Info-Feld. */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (max-width: 632px) and (min-height: 360px) and (max-height: 430px) {
+  .hud { --quer-links: 186px; --quer-rechts: 184px; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 761px) and (min-height: 360px) and (max-height: 384px) {
+  .hud-info { transform: scale(0.85); transform-origin: top left; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (max-width: 567px) and (min-height: 320px) and (max-height: 430px) {
+  .bottom-strip:not(.tv):has(> .sub-nomi:not(.hidden)), .rahmen-caption { left: var(--quer-links); right: var(--quer-rechts); max-width: calc(100vw - var(--quer-links) - var(--quer-rechts)); }
   .bottom-strip:not(.tv) > .sub-nomi { padding: 3px 4px; gap: 4px; }
   .bottom-strip:not(.tv) > .sub-nomi .sub-words { font-size: 11px; line-height: 1.15; }
   .rahmen-caption { padding: 3px 5px; font-size: 12px; line-height: 1.15; }
@@ -1784,9 +1792,9 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 /* Kleines Touch-Querformat vor dem Wechsel des HUD bei 633 px. Die zweite Reihe braucht
    für den Umbruch in WebKit die volle Breite. Beim Studio bleiben die Kopfhörer. In der
    Folge stehen Hinweis und Bauchbinde links neben der Wertung, der Untertitel neben den Tasten. */
-@media (pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (max-width: 632px) and (min-height: 320px) and (max-height: 359px) {
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (max-width: 632px) and (min-height: 320px) and (max-height: 430px) {
   .hud-narrow .top-row { width: 100%; }
-  .bottom-strip:not(.tv):has(> .sub-studio.eng) { left: 178px; right: 172px; max-width: calc(100vw - 350px); }
+  .bottom-strip:not(.tv):has(> .sub-studio.eng) { left: var(--quer-links); right: var(--quer-rechts); max-width: calc(100vw - var(--quer-links) - var(--quer-rechts)); }
   .sub-studio.eng { padding: 3px 5px; gap: 4px; }
   .sub-studio.eng > .sub-sign { width: 18px; height: 18px; font-size: 13px; }
   .sub-studio.eng .sub-label { display: none; }
@@ -1807,6 +1815,10 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   body.folge .hud.wertung-ecke .brunnentv-place { font-size: clamp(11px, calc(5vw - 16px), 12px); }
   body.folge .hud.wertung-ecke .sub-nomi { padding: 3px 5px; gap: 4px; }
   body.folge .hud.wertung-ecke .sub-nomi .sub-words { font-size: clamp(11px, calc(5vw - 16px), 12px); line-height: 1.1; }
+}
+/* Bei 640 × 360 ragt der Umbruch auch noch in die Bauchbinde neben der Wertung. */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 633px) and (max-width: 760px) and (min-height: 360px) and (max-height: 384px) {
+  body.folge .hud.wertung-ecke :is(.stat:has(> .cruise-badge), .stat-sub) { display: none; }
 }
 /* Rechts bis 186 px für die Bremse, links bis 182 px für Pfeile oder Wischhinweis.
    Ganz niedrig reichen 168 und 174 px, dazu je 4 px Abstand. */

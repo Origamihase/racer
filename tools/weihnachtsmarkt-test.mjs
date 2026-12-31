@@ -154,6 +154,23 @@ for (const n of xmas.filter((q) => HUETTE.test(q))) {
     ok(kern < 100, `${n}: Von innen gesehen sind ${Math.round(kern)} Bildpunkte durchsichtig, bei ${wokern}`);
   }
 }
+// Im breiten Bild (16:9) blickt diese Kamera dem am Stand über die Schulter. Wer lange Haare hat, ist da 28 cm breit nach jeder
+// Seite: Er füllt höchstens ein Drittel des Bilds (bis zum 31.12.2026 bis zu 45 %), und sie steht nicht in der Seitenwand
+{
+  const [HAAR, WAND, halb] = [0.28, 1.49, 0.62];
+  const { pos: [, , z] } = MK_SHOTS.gegen;
+  let [voll, aussen] = [0, 0];
+  for (const x of Object.values(MK_STAND.x)) for (let wirt = -0.15; wirt <= 0.351; wirt += 0.05) {
+    const g = gegenschuss(wirt - x, halb);
+    const [dx, dz] = [wirt - x - g.x, MK_STAND.wirt - z];
+    const [mitte, breit] = [Math.atan2(dx, dz) - g.blick, Math.asin(HAAR / Math.hypot(dx, dz))];
+    const rand = (a) => Math.min(1, Math.max(0, 0.5 + (0.5 * Math.tan(Math.min(1.5, Math.max(-1.5, a)))) / Math.tan(halb)));
+    voll = Math.max(voll, rand(mitte + breit) - rand(mitte - breit));
+    aussen = Math.max(aussen, Math.abs(x + g.x));
+  }
+  ok(voll <= 0.34, `Gegenschuss: Der am Stand füllt ${Math.round(voll * 100)} % der Bildbreite`);
+  ok(aussen <= WAND - 0.1, `Gegenschuss: Die Kamera steht ${aussen.toFixed(2)} m neben der Mitte, die Wand steht bei ${WAND} m`);
+}
 // (so nah zeichnet das Spiel die runde Form, leben.js NETZE; der Kopf ohne die Drehung, mit der er sich umsieht)
 let ohren = 0;
 for (let seed = 1; seed < 9; seed++) {

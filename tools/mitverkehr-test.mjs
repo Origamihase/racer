@@ -443,6 +443,48 @@ for (const kind of ['lkw', 'schwer']) for (const hz of [30, 120]) {
   W.scene.remove(tr.group);
 }
 
+// Wer im Zubringer vor der Schranke wartet, ist nicht mehr auf der
+// Autobahn, auch wenn Mini Adam selbst noch auf der Rampe steht.
+{
+  const tr = new Traffic(W.scene, null);
+  tr.passive = true;
+  const letzte = { weg: true, s: 100 };
+  for (const rampe of [true, false]) for (const kind of ['ramp', 'zub', 'stadt']) {
+    tr.rampe = rampe;
+    tr.strasse = { abschnitt: (s) => s === letzte.s ? { kind } : null };
+    ok(tr.warntHier(letzte) === (kind === 'ramp'), 'Warnblinker bei ' + kind + ', Mini Adam noch auf der Rampe: ' + rampe);
+    ok(tr.warntHier({ weg: false }), 'Warnblinker am Stauende auf der Autobahn fehlen');
+  }
+  tr.reset();
+  W.scene.remove(tr.group);
+}
+
+// Eine Pkw-Kolonne rollt mit 5 km/h. Der wartende Lkw muss vor dem
+// Ende der Kolonne in die Lücke kommen, auch wenn sie erst neben ihm aufgeht.
+{
+  const { buehne } = await import('./lib/verkehrslabor.mjs');
+  for (const kind of ['lkw', 'schwer']) {
+    const { tr, auto, P } = buehne({ keim: 1 });
+    const c = auto(0, 4, 70, { kind, wunsch: 86 });
+    c.auf = J.accel;
+    for (let i = 0; i < 26; i++) {
+      const o = tr.spawn(240 - 9.6 * i, 3, { kind: 'kompakt', speed: 5 * KMH, v0: (i ? 108 : 5) * KMH, careless: false });
+      o.decideIn = Infinity; // Nur längs reagieren, niemand wechselt nach links.
+    }
+    let platz = Infinity;
+    for (let i = 1; i <= 120 / DT && c.auf !== null; i++) {
+      P.s = c.s - 48;
+      tr.update(DT, i * DT, P, { difficulty: 0, leftOpen: false, rain: 0 });
+      for (const o of tr.cars) {
+        if (o !== c && Math.abs(o.x - c.x) < (o.w + c.w) / 2) platz = Math.min(platz, Math.abs(o.s - c.s) - (o.len + c.len) / 2);
+      }
+    }
+    ok(c.lane === 3 && c.auf === null && c.s < J.accel && tr.cars.some((o) => o.s < c.s),
+      kind + ' kommt nicht in die rollende Kolonne');
+    ok(platz > 0, kind + ' zu nah am Nachbarn beim Einfädeln: ' + platz);
+  }
+}
+
 // --- 4. Auf der Rampe: Das Megafon macht niemanden langsamer (überholen geht dort nicht; wer Platz macht, führe sonst
 // mit 64 statt 80), und die Polizei hat Feierabend ---
 {

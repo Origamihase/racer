@@ -168,14 +168,16 @@ export function registerAlpenSueden(T) {
         G.rect(x, y, 0.04, 0.96, 1.6, ROW.pane, { g: [1.12, 0.7] });
       }
     });
-    // Unten am Erker: Kragsteine, Wappen, das breite Fenster zwischen zwei gemalten Feldern
+    // Unten am Erker: zwei Pfeiler mit einem flachen Bogen, die Wappen aus Stein, das breite Fenster zwischen zwei gemalten Feldern
     const [bw, vorn] = [6.2, -0.45];
     const tiefe = vorn - fz;
     const mz = (vorn + fz) / 2;
-    F.frust(0, 4.5, mz - 0.35, bw - 1.4, tiefe - 0.7, bw, tiefe, 0.8, brekzie, { bottom: true });
+    for (const s of [-1, 1]) F.box(s * (bw / 2 - 0.32), 0, vorn - 0.4, 0.64, 4.3, 0.8, brekzie, { skip: 'b' });
+    F.extrude([[-bw / 2, 5.3], [-bw / 2, 4.2], [-bw / 2 + 0.64, 4.2], [-1.5, 4.72], [0, 4.86], [1.5, 4.72], [bw / 2 - 0.64, 4.2], [bw / 2, 4.2], [bw / 2, 5.3]], vorn - 0.8, vorn, brekzie);
+    F.box(0, 4.9, mz - 0.4, bw, 0.4, tiefe - 0.8, brekzie, { skip: 'k', bottom: true });
     F.box(0, 5.3, mz, bw, 4.1, tiefe, breschell, { skip: 'kb' });
     F.box(0, 6.72, mz, bw + 0.24, 0.16, tiefe + 0.24, brekzie, { bottom: true });
-    const wappen = [C.red, C.gold, C.blue, C.red, C.gold, C.blue];
+    const wappen = [mix(brekzie, STEIN.schiefer, 0.6), mix(brekzie, STEIN.schiefer, 0.45)];
     const felder = (y, h, tone, dz) => {
       for (let i = 0; i < 6; i++) F.box(-2.52 + i * 1.008, y, vorn + dz, 0.8, h, 0.08, tone[i % tone.length], { skip: 'k', bottom: true });
       for (const s of [-1, 1]) b.at(s * bw / 2, 0, mz, s * Math.PI / 2, () => { for (const x of [-0.6, 0.6]) F.box(x, y, dz, 0.86, h, 0.08, tone[x > 0 ? 0 : tone.length - 1], { skip: 'k', bottom: true }); });
@@ -183,7 +185,7 @@ export function registerAlpenSueden(T) {
     felder(5.6, 0.92, wappen, 0.03);
     for (const x of [-1.05, 0, 1.05]) for (const y of [7.05, 8.2]) G.rect(x, y, vorn + 0.03, 0.88, 1, mix(PAL.petrol, PAL.ink, 0.3));
     for (const s of [-1, 1]) {
-      F.box(s * 2.38, 7.05, vorn + 0.02, 1.1, 2.15, 0.05, mix(breschell, STEIN.gelbsand, 0.5), { skip: 'k', bottom: true });
+      F.box(s * 2.38, 7.05, vorn + 0.02, 1.1, 2.15, 0.05, mix(breschell, STEIN.rotsand, 0.45), { skip: 'k', bottom: true });
       b.at(s * bw / 2, 0, mz, s * Math.PI / 2, () => G.rect(0, 7.05, 0.03, 1.1, 2.15, mix(PAL.petrol, PAL.ink, 0.3)));
     }
     // Oben: Konsolen, die Brüstung mit den Reliefs, darüber die offene Loggia mit ihren Säulen
@@ -192,15 +194,16 @@ export function registerAlpenSueden(T) {
     F.box(0, ly, vorn + 0.1, lw, 1.25, 0.3, breschell);
     for (const s of [-1, 1]) F.box(s * (lw / 2 - 0.15), ly, mz - 0.1, 0.3, 1.25, tiefe - 0.1, breschell);
     F.box(0, ly - 0.02, mz, lw - 0.5, 0.2, tiefe, brekzie, { skip: 'kb' });
-    felder(ly + 0.16, 0.92, [mix(brekzie, FASSADE.travertin, 0.45)], 0.26);
-    G.rect(0, ly + 0.1, fz + 0.03, lw - 0.4, 3.1, C.dark);
+    felder(ly + 0.16, 0.92, [mix(brekzie, STEIN.schiefer, 0.45)], 0.26);
+    G.rect(0, ly + 0.1, fz + 0.03, lw - 0.4, 3.1, LACK.graphit);
     for (const x of [-lw / 2 + 0.17, -lw / 6, lw / 6, lw / 2 - 0.17]) F.box(x, ly + 1.25, vorn + 0.1, 0.22, 1.6, 0.22, brekzie, { skip: 'tb' });
-    F.box(0, ly + 2.85, mz + 0.05, lw, 0.36, tiefe + 0.4, brekzie, { bottom: true });
+    // unter dem Dach der dunkle Fries aus geschnitztem Maßwerk
+    F.box(0, ly + 2.45, mz + 0.05, lw, 0.76, tiefe + 0.4, mix(brekzie, LACK.graphit, 0.55), { bottom: true });
     // Das goldene Dach: vergoldete Schindeln, vorn und an beiden Seiten abgewalmt, oben an der Wand
     const [ye, yr] = [ly + 3.21, 16.2];
     const [FL, FR, BL, BR] = [[-3.75, ye, 0.25], [3.75, ye, 0.25], [-3.75, ye, fz], [3.75, ye, fz]];
     const [R0, R1] = [[-2.45, yr, fz + 0.12], [2.45, yr, fz + 0.12]];
-    const gold = [mix(PAL.gold, BLUMEN.gold, 0.6), mix(BLUMEN.gold, FASSADE.lehm, 0.45)];
+    const gold = [mix(BLUMEN.gold, PAL.gold, 0.5), BLUMEN.gold];
     const n = near ? 8 : 2;
     b.dach(() => {
       shingles(G, FL, FR, R1, R0, n, gold);

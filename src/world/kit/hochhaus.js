@@ -99,7 +99,7 @@ function sockel(b, w, d, h, o = {}) {
       // (ein Flügel ist die vordere Hälfte seiner Ebene, die andere steckt im Haus)
       G.rect((-s * 0.98) / 2, 0.2, 0, 0.98, 2.3, GLAS, { g: [1.1, 0.9], beide: true });
       for (const x of [0.04, 0.95]) F.box(-s * x, 0.15, 0, 0.07, 2.39, 0.07, STAHL, { skip: 'tb' });
-      for (const y of [0.17, 1.1, 2.43]) F.box((-s * 0.98) / 2, y, 0, 0.9, y === 1.1 ? 0.06 : 0.1, 0.06, STAHL, { skip: 'lr' });
+      for (const y of [0.17, 1.1, 2.43]) F.box((-s * 0.98) / 2, y, 0, 0.9, y === 1.1 ? 0.06 : 0.1, 0.06, STAHL, { skip: y === 0.17 ? 'lrb' : 'lr' });
     });
     // Glastüren daneben mit Griffen, darüber ein Kämpfer
     for (const s of [-1, 1]) {

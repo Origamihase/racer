@@ -3,13 +3,13 @@
 # WebKit (Safari), abwechselnd am Rechner und am Handy, jede Nacht an einem anderen Tag des Jahres und zu einer anderen Uhrzeit.
 # Kein Pflicht-Check und kein Teil der CI eines Pull Requests: Er hält nichts auf und veröffentlicht nichts. Alles, was im Chat,
 # am Rand und zu hören war, liegt zum Lesen am Lauf („buch-…“).
-# Ist er rot, öffnet er ein Issue „Dauertest rot“ (oder schreibt in das offene), wird er wieder grün, schließt er es. Was dann
+# Bei Fehler oder Abbruch öffnet er „Dauertest rot“ oder ergänzt das offene Issue. Bei Erfolg schließt er es. Was dann
 # zu tun ist, steht in tools/PRUEFEN.md unter „Dauertest“.
 name: Dauertest
 
 on:
   schedule:
-    # 23:23 UTC (0:23 Uhr MEZ): fertig, bevor die Rüttel-Probe beginnt
+    # 23:23 UTC (0:23 Uhr MEZ)
     - cron: '23 23 * * *'
   # von Hand auch auf einem Zweig, kürzer oder nur in einem Browser
   workflow_dispatch:
@@ -35,8 +35,8 @@ jobs:
   spielen:
     name: Dauertest ${{ matrix.spieler }}, ${{ matrix.browser }}
     runs-on: ubuntu-latest
-    # Der Zügige in Chromium brauchte für 90 Spielminuten fast zwei Stunden (Nacht 26364).
-    timeout-minutes: 120
+    # Der Gemütliche in Chromium brauchte am 31.12.2026 für 100 Spielminuten schon 6.640 s (#540).
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -104,8 +104,9 @@ jobs:
           TITEL='Dauertest rot'
           NR=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --paginate --jq "map(select(.user.login == \"github-actions[bot]\" and .title == \"$TITEL\" and (.pull_request | not)))[0].number // empty")
           NR=${NR%%$'\n'*} # bei Treffern auf mehreren Seiten nur die neueste Meldung
-          if [ "$ERGEBNIS" = "failure" ]; then
-            TEXT="Der Dauertest der Nacht ($(date -u +%d.%m.%Y)) ist rot: $LAUF – was die Spieler gefunden haben, steht in der Zusammenfassung des Laufs, jede Zeile des Chats in den Büchern darunter. Was zu tun ist, steht in tools/PRUEFEN.md unter „Dauertest“."
+          # Ein Abbruch in der Matrix kann den Fehler eines anderen Spielers verdecken (#540).
+          if [ "$ERGEBNIS" = "failure" ] || [ "$ERGEBNIS" = "cancelled" ]; then
+            TEXT="Der Dauertest der Nacht ($(date -u +%d.%m.%Y)) ist rot ($ERGEBNIS): $LAUF – was die Spieler gefunden haben, steht in der Zusammenfassung des Laufs, jede Zeile des Chats in den Büchern darunter. Was zu tun ist, steht in tools/PRUEFEN.md unter „Dauertest“."
             if [ -n "$NR" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$NR/comments" -f body="$TEXT" > /dev/null
             else gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$TITEL" -f body="$TEXT" > /dev/null; fi
           elif [ "$ERGEBNIS" = "success" ] && [ -n "$NR" ]; then

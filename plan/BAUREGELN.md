@@ -37,6 +37,21 @@ Diese Regeln standen bis zum 27.12.2026 verstreut in erledigten Zeilen am Abspra
 - **Nur schmücken, was man sieht:** Rückseiten, die beim Fahren niemand sieht, bleiben schlicht und geschlossen. Sichtbare Seiten sind nicht kahl (Eigentümer, 27.12.2026).
 - `b.organisch(fn)` baut ein Standbild ohne Blätter, Pflanzen brauchen `b.organisch(fn, true)`, Menschen und Tiere `FIGUR`. Eine Kugel in einer Laubfarbe (`CITY.leaf`, `CITY.leafDark`, `PAL.crown`) ist von selbst ein Busch, glatt bleibt sie mit `laub: false`.
 
+## Echte Bauwerke am Brunnenplatz
+
+Vorbilder zum Abschauen in `src/world/kit/`: `ortsbild-heide.js` (Kirche), `ortsbild-schwetzingen.js` (Schloss), `ortsbild-bludenz.js` (Häuserzeile mit Lauben), `ortsbild-rostock.js` (Rathaus), `ortsbild-burgberge.js` (Burg auf dem Berg), `ortsbild-bruecken.js` und `ortsbild-wasser.js`.
+
+- **Jede Verzierung braucht ein Foto, auf dem man sie sieht** (#548, Eigentümer am 27.12.2026: „Hoffentlich an das Original angelehnt und nicht random irgendwie gestaltet“). Vereinfachen und weglassen ist erlaubt, ausdenken nicht. Ist etwas auf dem Foto nicht zu erkennen, bleibt die Wand dort schlicht. Quelle, Maße und was fehlt, stehen in [ORTE.md](ORTE.md). Vor der Freigabe liegt das Foto neben dem Bild aus dem Spiel, zuerst der Umriss, dann die Einzelheiten.
+- **Brunnen und Bauwerk stehen auch in Wirklichkeit zusammen.** Sonst bleibt es bei einem anderen Motiv.
+- **Schritte:** Modell in echten Metern mit einem gemeinsamen Maßstab, `platz(…)` in `ortsbilder.js` (das Bauwerk ist der letzte Teil, ein zweites kommt mit `dahinter(…)`), `node tools/landmark-dims.mjs`, Umrisspunkte in `ortsbilder-test`, Zeile und Abschnitt in `ORTE.md`, zwei belegte Chatzeilen in `data-bauwerke-chat.js` (höchstens 95 Zeichen).
+- **Grenzen:** `bauwerk(…)` höchstens 46,8 m breit, 18,6 m tief und 47 m hoch, nah höchstens 18.000 und fern 6.800 Dreiecke. In Orten mit Weihnachtsmarkt ragt ein Portal höchstens 0,3 m vor. Der Wagen kommt von rechts (+x), bei Linksverkehr ist die Welt gespiegelt.
+- **Kein Flimmern:** nie zwei Flächen in einer Ebene, dünne Lagen 1 bis 2 cm auseinander, Mauerkronen mindestens 5 cm unter dem Dach. Keine waagrechte Fläche in 0,025 oder 0,145 m Höhe, neben Häusern auch nicht in 0,68 m.
+- **Schnee:** Bleche, Kaminhauben und grüne Helme nach oben gehören in `b.dach(() => …)`, grüne Hänge in `b.organisch(…, RINDE)`.
+- `quader`, `klinker` und `bruchstein` brauchen die Wandfarben als Argument, sonst fehlt das Mauerwerk. Ein Name, den die Palette nicht kennt, wird schwarz.
+- Überstände brauchen `bottom: true`, Durchgänge an beiden Enden eine Innenwand. Alte Fenster und Kirchenfenster sind dunkle Flächen in `b.F`, kein Glas in `b.G`.
+- Schrift an einem Bauwerk im Ausland geht durch `wort(…)` (`src/aufschriften/sprachen.js`).
+- **Prüfstände:** zuerst `bauwerkchat`, `insider`, `stil`, `zitatort`, `regeln`, `bergschnee`, `rueckrufe`, danach `ortsbilder`, `ortsbau`, `buendig`, `koplanar`, `citykit`, `bauwerklaub`, `landessprache`, `platzsicht`, `grossstadt`, `weihnachtsmarkt`, `marktkauf`, `platzladen-orte`, `gehende`, `nachtlicht`, `verborgen`, `wahrzeichenblick`, `dorf`, `kulisse`. Breite Bauten verschieben den Stadtplan, `grossstadt` und `platzsicht` gehören deshalb immer dazu.
+
 ## Dächer, Mauern und Licht
 
 - Backstein, Bruchstein und Quader sagt das Modell an (`backstein: […]`, `bruchstein: […]`, `quader: […]`), mit Quelle in [ORTE.md](ORTE.md). Eine neue Burg am Hang bekommt eine Zeile in `BURGEN` (`src/world/kit/burgen.js`).

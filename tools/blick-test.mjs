@@ -111,6 +111,25 @@ const main = ohneKommentare(src('main.js'));
     kameras.setFov(v, quer);
     ok(Math.abs(passt - camera.fov) < 1e-9, `merkeKamera: Nach dem Zwischenbild passt fitFov ${passt.toFixed(2)}° statt ${camera.fov.toFixed(2)}° ein`);
   }
+  // die nahe Ebene (kameras.js NAH) gehört zur Ansicht: Ein Zwischenbild und ein gedrehtes Fenster behalten sie
+  {
+    const nah = (soll, wann) => ok(camera.near === soll, `Nahe Ebene ${wann}: ${camera.near} statt ${soll} m`);
+    const { fahrt, szene } = kameras.NAH;
+    fenster(1280, 720);
+    kameras.setFov(58, undefined, fahrt);
+    const zurueck = kameras.merkeKamera();
+    kameras.setFov(44);
+    nah(szene, 'in der Szene');
+    zurueck();
+    nah(fahrt, 'der Fahrt nach dem Zwischenbild');
+    fenster(390, 780);
+    kameras.fitFov();
+    nah(fahrt, 'der Fahrt nach dem Drehen');
+    kameras.setFov(44);
+    fenster(780, 390);
+    kameras.fitFov();
+    nah(szene, 'der Szene nach dem Drehen');
+  }
   // onResize nimmt fitFov; das Seitenverhältnis der Hauptkamera setzt sonst niemand
   const resize = main.match(/\nfunction onResize\(\) \{([\s\S]*?)\n\}/);
   ok(!!resize && /\n {2}fitFov\(\);/.test(resize[1]), 'main.js: onResize passt den Bildwinkel nicht über fitFov an');
@@ -151,6 +170,7 @@ const main = ohneKommentare(src('main.js'));
     orbit: 'wie orbitCam',
     fovWant: 'gehört zum Fenster (fitFov), nicht zum Stream; setFov setzt ihn in jedem Bild neu',
     querWant: 'wie fovWant',
+    nahWant: 'wie fovWant (fitFov hält die nahe Ebene derselben Ansicht)',
   };
   const ks = ohneKommentare(src('main/kameras.js'));
   const reset = (ks.match(/\nexport function resetKameras\(\) \{([\s\S]*?)\n\}/) || ['', ''])[1];

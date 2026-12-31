@@ -14,6 +14,7 @@ const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const nacht = mix(P.ink, P.glassDark, 0.35);
 const schiefer = mix(DECKE.schiefer, P.ink, 0.12);
+const eck = (w, d, x, z) => [[x - w / 2, z + d / 2], [x + w / 2, z + d / 2], [x + w / 2, z - d / 2], [x - w / 2, z - d / 2]];
 const acht = (r, x, z) => ngon(8, r / cos(PI / 8), PI / 8, 0, 0, x, z);
 /** Viereck, dessen acht Punkte zu denen von acht passen. */
 const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => { const k = r / max(abs(u), abs(v)); return [x + u * k, z + v * k]; });
@@ -35,33 +36,38 @@ const haut = mix(P.ink, DECKE.schiefer, 0.45);
 export const vineta = davorFrei(teil(38, 17, 25, b => {
   const { F, lod } = b;
   ufer(b, 37, -16.4, { mauer: STEIN.grauwacke, kante: STEIN.granit, wasser: mix(LACK.see, FASSADE.stahl, 0.25) });
-  const [x, z] = [1.5, -8.8];
-  // Der Ponton mit seiner hellen Kante, ringsum das Geländer
-  F.box(x, 0.12, z, 16.4, 0.72, 14.2, STEIN.hellsand, { skip: 'b' });
-  F.box(x, 0.84, z, 16, 0.2, 13.8, FASSADE.beton, { skip: 'b' });
-  for (const [u, v, w, d] of [[0, 6.8, 15.9, 0.06], [-7.9, 0, 0.06, 13.6], [7.9, 0, 0.06, 13.6]]) for (const y of lod ? [1.95] : [1.5, 1.95]) F.box(x + u, y, z + v, w, 0.06, d, P.steel, { bottom: true });
-  if (!lod) for (let i = 0; i < 9; i++) { F.box(x - 7.9 + i * 1.975, 1.04, z + 6.8, 0.06, 0.92, 0.06, P.steel, { skip: 'b' }); if (i < 7) beide(s => F.box(x + s * 7.9, 1.04, z - 6 + i * 2, 0.06, 0.92, 0.06, P.steel, { skip: 'b' })); }
-  // Der weiße Rumpf mit seinen Doppelfenstern, daran lehnen über Eck vier steile dunkle Dächer
-  const [boden, oben] = [1.04, 7.4];
-  loft(F, [[acht(4.3, x, z), boden], [acht(4.3, x, z), oben]], weiss, {});
-  for (let i = 0; i < 4; i++) b.at(x, 0, z, i * PI / 2 + PI / 4, () => {
-    const [w, a, e] = [2.95, 3.7, 7.1];
-    b.dach(() => { beide(s => F.quad(...(s > 0 ? [[w, boden, e], [w, boden, a], [0, oben - 0.3, a], [0, oben - 0.3, e]] : [[-w, boden, a], [-w, boden, e], [0, oben - 0.3, e], [0, oben - 0.3, a]]), haut, { beide: true })); });
-    F.extrude([[-w + 0.1, boden], [w - 0.1, boden], [0, oben - 0.5]], e - 0.2, e - 0.05, weiss, { caps: 'fb' });
+  const [x, z] = [3.6, -8.6];
+  // Der breite Ponton mit seiner hellen Kante, ringsum das Geländer
+  F.box(x, 0.12, z, 23, 0.72, 13.6, STEIN.hellsand, { skip: 'b' });
+  F.box(x, 0.84, z, 22.6, 0.2, 13.2, FASSADE.beton, { skip: 'b' });
+  for (const [u, v, w, d] of [[0, 6.5, 22.5, 0.06], [-11.2, 0, 0.06, 13], [11.2, 0, 0.06, 13]]) for (const y of lod ? [1.95] : [1.5, 1.95]) F.box(x + u, y, z + v, w, 0.06, d, P.steel, { bottom: true });
+  if (!lod) for (let i = 0; i < 12; i++) { F.box(x - 11.2 + i * 2.036, 1.04, z + 6.5, 0.06, 0.92, 0.06, P.steel, { skip: 'b' }); if (i < 7) beide(s => F.box(x + s * 11.2, 1.04, z - 5.8 + i * 1.9, 0.06, 0.92, 0.06, P.steel, { skip: 'b' })); }
+  // Unten ein weißer Würfel, vorn und hinten mit zwei Bogenfenstern. Bis zum 31.12.2026 lehnten hier vier Zelte über Eck an einem Achteck
+  const [boden, oben] = [1.04, 6.6];
+  F.box(x, boden, z, 9, oben - boden, 9, weiss, { skip: 'b' });
+  for (const ry of [0, PI]) b.at(x, 0, z, ry, () => b.at(0, 0, 4.5, 0, () => beide(s => {
+    archWin(b, s * 2.75, boden + 0.35, 1.65, 3.7, { frame: weiss, fw: 0.1 });
+    if (!lod) for (const y of [2.1, 4]) b.G.box(s * 2.75, y, 0.04, 1.65, 0.07, 0.05, weiss, { skip: 'k', bottom: true });
+  })));
+  // Auf seinen vier Ecken kleine dunkle Hauben, sie leiten zum Achteck über
+  for (const [s, t] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) b.dach(() => loft(F, [[eck(3.2, 3.2, x + s * 3.05, z + t * 3.05), oben - 0.02], [eck(0.2, 0.2, x + s * 2.7, z + t * 2.7), oben + 0.75]], haut, { bottom: true }));
+  // Links und rechts je ein Flügel, dessen gewölbtes dunkles Dach bis auf den Boden reicht. Der linke ist länger
+  const bogen = k => { const halb = [[3.6, 0], [3.4, 1.5], [2.75, 3.3], [1.6, 4.8], [0, 5.5]].map(([v, y]) => [v * k, boden + y * k]); return [...halb, ...halb.slice(0, -1).reverse().map(([v, y]) => [-v, y])]; };
+  for (const [s, lang] of [[-1, 6.3], [1, 4]]) b.at(x + s * 4.4, 0, z, s * PI / 2, () => {
+    b.dach(() => F.extrude(bogen(1), 0, lang, haut, { caps: 'f' }));
+    F.extrude(bogen(0.94), lang + 0.005, lang + 0.06, weiss, { caps: 'f' });
+    F.box(0, boden, lang + 0.09, 1.5, 2.3, 0.08, nacht, { skip: 'kb' });
   });
-  for (let i = 0; i < 4; i++) if (i !== 2) b.at(x, 0, z, i * PI / 2, () => b.at(0, 0, 4.3, 0, () => {
-    archWin(b, 0, 2.1, 1.9, 3.9, { frame: haut, fw: 0.12 });
-    if (!lod) for (const y of [3.1, 4.9]) b.F.box(0, y, 0.09, 1.9, 0.08, 0.05, haut, { skip: 'k', bottom: true });
-  }));
-  // Darüber der offene Kranz aus acht Bögen
-  const [r, hoch] = [4.05, 12.2];
+  // Darüber das Achteck, eine Kante zeigt nach vorn: ein offener Kranz aus acht Bögen
+  const [r, hoch] = [4.05, 11.3];
+  const kante = (k) => ngon(8, k / cos(PI / 8), 0, 0, 0, x, z);
   const breit = 2 * r * Math.tan(PI / 8);
-  for (let i = 0; i < 8; i++) b.at(x, 0, z, i * PI / 4, () => F.extrude([[-breit / 2, oben], [breit / 2, oben], [breit / 2, hoch], [-breit / 2, hoch]], r - 0.45, r, weiss, { caps: 'fb', holes: [arch(0, 2.05, oben + 0.7, 3.2, lod ? 5 : 12)] }));
-  loft(F, [[acht(r + 0.12, x, z), hoch], [acht(r + 0.12, x, z), hoch + 0.4]], haut, { bottom: true });
+  for (let i = 0; i < 8; i++) b.at(x, 0, z, (i + 0.5) * PI / 4, () => F.extrude([[-breit / 2, oben], [breit / 2, oben], [breit / 2, hoch], [-breit / 2, hoch]], r - 0.45, r, weiss, { caps: 'fb', holes: [arch(0, 2.15, oben + 0.35, 3.6, lod ? 5 : 10)] }));
+  loft(F, [[kante(r + 0.12), hoch], [kante(r + 0.12), hoch + 0.3]], haut, { bottom: true });
   // Die Kuppel ist nur ein Gerippe, durch das man den Himmel sieht, oben die Laterne und als Wetterfahne ein Schiff
-  const [n, m] = lod ? [8, 3] : [16, 7];
-  const rippe = (i, k) => { const [a, t] = [i * 2 * PI / n + PI / 8, k / m * 0.42 * PI]; return [x + sin(a) * r * cos(t), hoch + 0.35 + 4.9 * sin(t), z + cos(a) * r * cos(t)]; };
-  for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) F.rod(rippe(i, k), rippe(i, k + 1), 0.13, haut, { seg: lod ? 3 : 5 });
+  const [n, m] = lod ? [8, 3] : [8, 9];
+  const rippe = (i, k) => { const [a, t] = [i * 2 * PI / n, k / m * 0.42 * PI]; return [x + sin(a) * r * cos(t), hoch + 0.35 + 4.9 * sin(t), z + cos(a) * r * cos(t)]; };
+  for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) F.rod(rippe(i, k), rippe(i, k + 1), 0.17, haut, { seg: lod ? 4 : 6 });
   const ko = rippe(0, m)[1];
   F.cyl(x, ko - 0.1, z, 1.2, 1.2, 0.3, haut, { seg: lod ? 8 : 14, bottom: true });
   for (let i = 0; i < (lod ? 4 : 8); i++) { const a = i * PI / (lod ? 2 : 4) + 0.3; F.cyl(x + sin(a) * 0.95, ko + 0.2, z + cos(a) * 0.95, 0.09, 0.09, 1.5, haut, { seg: 5 }); }
@@ -69,9 +75,9 @@ export const vineta = davorFrei(teil(38, 17, 25, b => {
   F.cyl(x, ko + 2.9, z, 0.05, 0.05, 2.3, P.steel, { seg: 4 });
   F.extrude([[-0.95, 0], [0.8, 0], [1.1, 0.42], [0.35, 0.42], [0.3, 0.95], [-0.5, 0.42], [-1.1, 0.42]].map(([u, y]) => [x + u, ko + 4.2 + y]), z - 0.04, z + 0.04, P.steel, { caps: 'fb' });
   // Der Steg vom Ufer
-  F.box(-12.1, 0.66, z - 3, 11, 0.2, 1.7, HOLZ.grau, { bottom: true });
-  for (const u of [-16, -12.5, -9]) F.cyl(u, 0.1, z - 3, 0.16, 0.16, 0.6, HOLZ.teer, { seg: 6, top: false });
-  if (!lod) beide(s => { F.rod([-17.4, 1.8, z - 3 + s * 0.8], [-6.8, 1.8, z - 3 + s * 0.8], 0.04, P.steel, { seg: 4 }); for (let i = 0; i < 6; i++) F.box(-17.2 + i * 2, 0.86, z - 3 + s * 0.8, 0.06, 0.95, 0.06, P.steel, { skip: 'b' }); });
+  F.box(-12.6, 0.66, z - 3, 10, 0.2, 1.7, HOLZ.grau, { bottom: true });
+  for (const u of [-16, -13, -10]) F.cyl(u, 0.1, z - 3, 0.16, 0.16, 0.6, HOLZ.teer, { seg: 6, top: false });
+  if (!lod) beide(s => { F.rod([-17.4, 1.8, z - 3 + s * 0.8], [-8, 1.8, z - 3 + s * 0.8], 0.04, P.steel, { seg: 4 }); for (let i = 0; i < 5; i++) F.box(-17.2 + i * 2.2, 0.86, z - 3 + s * 0.8, 0.06, 0.95, 0.06, P.steel, { skip: 'b' }); });
 }));
 
 // ==== Die beiden Kirchen in Burghaun ======================================================================================================

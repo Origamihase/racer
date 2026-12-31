@@ -2957,7 +2957,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
     // Rüttel 4, Saat 13 (31.12.2026): „Hey OMI, mir ist richtig kalt“ endet, die Richtigstellung wartet schon, und OMI
     // antwortet (gleich). Reicht die Zeit für beide, antwortet sie zuerst. Reicht sie nicht, geht die Ausfahrt vor. Und auch,
     // wenn die Route erst kippt, während die Antwort noch wartet.
-    for (const [dist, spaeter] of [[420, false], [420, true], [800, false], [800, true]]) {
+    // 507 m, noch 3,6 s von der Bitte um Sitzheizung (#541). Bei gleichbleibenden 144 km/h ist noch Zeit
+    // für „Kein Problem.“. Mit Vollgas blieb danach „Dort fahren wir ab“ stehen. Bei 800 m reicht es auch mit Gas.
+    for (const [dist, spaeter, gas] of [[420, false], [420, true], [800, false], [800, true], [507, false, false], [507, false, true], [800, false, true]]) {
       clock.timers.length = 0;
       const { game: g, trip, p } = makeStream({ seed: 1 });
       const sp = new Speech();
@@ -2969,20 +2971,29 @@ function folgenMitschreiben(game, log, seed, episodes) {
       p.speed = 40;
       g.exitSaid = nx.fork;
       g.exitSaidPlan = 'exit';
-      const ANTWORT = DATA.HEY_OMI[0].omi;
+      const sitz = gas !== undefined;
+      const ANTWORT = DATA.HEY_OMI[sitz ? 1 : 0].omi;
       const folge = [];
       const pump0 = sp.beginne.bind(sp);
       sp.beginne = (item, ...rest) => (folge.push(item.text), pump0(item, ...rest));
       const antwort = () => g.say(ANTWORT, 'happy', { gleich: true, stale: Infinity });
-      sp.say('Hey OMI, mir ist richtig kalt.', 'kassandra', { dauer: 1, onEnd: () => (spaeter ? (antwort(), g.exitCall()) : antwort()) });
+      const dauer = sp.say(sitz ? DATA.HEY_OMI[1].bitte : 'Hey OMI, mir ist richtig kalt.', 'kassandra', {
+        dauer: sitz ? undefined : 1, onEnd: () => (spaeter ? (antwort(), g.exitCall()) : antwort()),
+      });
+      if (sitz) tick(1000 * (dauer - 3.6));
+      const start = p.s;
+      p.lawful = false;
       if (!spaeter) g.exitCall();
       for (let i = 0; i < 30 * 16; i++) {
-        nx.dist = Math.max(1, nx.dist - p.speed / 30);
+        if (gas) p.longStep(1, 0, false, 0, 1 / 30);
+        nx.dist = Math.max(1, gas ? dist - (p.s - start) : nx.dist - p.speed / 30);
         g.t += 1 / 30;
+        if (sitz) g.exitCall();
         tick(1000 / 30);
       }
       const [a, b] = [folge.indexOf(ANTWORT), folge.findIndex((t) => t.includes(T.stay.split('{')[0]) || t.includes(T.weiterKurz.split('{')[0]))];
-      ok(a > 0 && b > 0 && g.exitSaidPlan === 'stay' && a < b === (dist === 800), `Ausfahrt-Ansage: ${dist} m vor der Ausfahrt nach „Hey OMI“${spaeter ? ' (Route kippt danach)' : ''}: ${folge.join(' | ')}`);
+      const zuerstAntwort = dist === 800 || (sitz && !gas);
+      ok(a > 0 && b > 0 && g.exitSaidPlan === 'stay' && (a < b) === zuerstAntwort, `Ausfahrt-Ansage: ${dist} m vor der Ausfahrt nach „Hey OMI“${spaeter ? ' (Route kippt danach)' : ''}${gas ? ' (Vollgas)' : ''}: ${folge.join(' | ')}`);
       sp.stopAll();
     }
   } finally {
