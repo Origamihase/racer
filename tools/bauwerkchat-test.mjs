@@ -12,6 +12,8 @@ import { landmarkFor } from '../src/world/kit/landmarks.js';
 import { places } from '../src/map/graph.js';
 import { BAUWERK_NAH, FACTS, MARKT_NAH, ORTSGEDAECHTNIS } from '../src/game/parts/ereignisse.js';
 import { untag } from '../src/game/parts/stream.js';
+import { kern } from '../src/game/durchsagen.js';
+import { nichtsNeues } from '../src/game/erzaehlt.js';
 
 let failed = 0;
 const ok = (bedingung, text) => {
@@ -71,7 +73,9 @@ for (const ort of orte) {
   lage(ort, 60);
   g.ortReset();
   const alle = schreibt(80);
-  ok(eigene.every((l) => alle.filter((x) => x === l).length === 1), `${ort}: Nicht jede Zeile zum Bauwerk kommt genau einmal`);
+  // (oder sie wartet auf einen anderen Stream: Was sie erzählt, stand gerade schon da, erzaehlt.js – die 57 Figuren in Trondheim)
+  const wartet = (l) => alle.some((a) => nichtsNeues(kern(l, ort), kern(a, ort)));
+  ok(eigene.every((l) => alle.filter((x) => x === l).length === 1 || (!alle.includes(l) && wartet(l))), `${ort}: Nicht jede Zeile zum Bauwerk kommt genau einmal`);
   ok(eigene.every((l) => alle.indexOf(l) < eigene.length), `${ort}: Eine Zeile zum Bauwerk kommt erst nach den anderen über den Ort`);
   for (const [wo, weg] of [['davor', BAUWERK_NAH.vor + 5], ['dahinter', -BAUWERK_NAH.nach - 5]]) {
     lage(ort, weg);

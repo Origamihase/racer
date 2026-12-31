@@ -26,7 +26,8 @@ import { hinweisTaste } from '../ui/controls.js';
 import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte, AUTOMAT } from '../world/xxl/kaugummi.js';
 
 // Sekunden. Ab dem Ende der Frage bleiben acht Sekunden zum Tippen, auf stummen Geräten
-// ab Anzeige der Tafel. Auch eine Stimme ohne Endmeldung darf die Fahrt nicht festhalten.
+// ab Anzeige der Tafel. Auch eine Stimme ohne Endmeldung darf die Fahrt nicht festhalten:
+// angebotMax nach der Tafel wird spätestens gezogen, die acht Sekunden laufen davor.
 export const KG = {
   aus: 1.3, angebot: 8, angebotMax: 22, nach: 3.8, nachMax: 7, ein: 1.1, remind: 8,
   los: 0.3, takt: 1.15, maximal: 9.0, fall: 0.36,
@@ -588,8 +589,10 @@ export class Kaugummi {
     const t = g.t - R.phaseT;
     if (R.phase === 'aus' && t >= KG.aus) this.angebot();
     else if (R.phase === 'angebot') {
-      if (R.frist === null && this.rede.angebotDurch(0)) R.frist = g.t + KG.angebot;
-      if (t >= KG.angebotMax || (R.frist !== null && g.t >= R.frist)) this.los();
+      // (spätestens angebotMax nach der Tafel wird gezogen, also läuft die Frist rechtzeitig davor an. Code-Audit 11 R81-A18,
+      // 30.12.2026: Sprach vorher noch eine Durchsage, stand „Noch 6 s zum Tippen“ da, und die erste Münze fiel schon)
+      if (R.frist === null && (this.rede.angebotDurch(0) || t >= KG.angebotMax - KG.angebot)) R.frist = g.t + KG.angebot;
+      if (R.frist !== null && g.t >= R.frist) this.los();
     } else if (R.phase === 'ziehen') this.tickZiehen();
     else if (R.phase === 'fertig' && t >= KG.nach && (this.rede.ausgangGesagt() || t >= KG.nachMax)) {
       R.phase = 'ein';

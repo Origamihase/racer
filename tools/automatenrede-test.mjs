@@ -28,7 +28,8 @@ const ORTE = Object.fromEntries(['Borken (Hessen)', 'Alsfeld', 'Gifhorn'].map((n
  * f({ g, runde, lauf }) in einem Stream mit hörbaren Stimmen (tempo, stumm: lib/stimme.mjs). tv: Die erste Runde beginnt mit
  * „Automaten-TV?“ · device, touch: das Gerät des Spielers.
  * runde(nr, opts) spielt die Wette am Automaten in ort. art = ja/nein oder null für Zuschauen.
- * ab: Bedenkzeit seit dem Aussteigen. bild: nach jedem Spielschritt. abbruch beendet den Stream.
+ * ab: Bedenkzeit seit dem Aussteigen. bild: nach jedem Spielschritt. abbruch beendet den Stream. davor: Diese Durchsage
+ * spricht das Studio noch, wenn die Runde beginnt.
  */
 function stream({ seed = 3, tv = false, device, touch = false, tempo = 1, stumm = false } = {}, f) {
   const { chance } = AUTOMATEN_TV;
@@ -53,7 +54,7 @@ function stream({ seed = 3, tv = false, device, touch = false, tempo = 1, stumm 
       g.touchUI = touch;
       g.world.hold = g.world.release = () => {};
       lauf(20);
-      const runde = (nr, { ort = 'Borken (Hessen)', bekannt = false, art = null, ab = null, taste: druck = null, bild = () => {}, abbruch = null } = {}) => {
+      const runde = (nr, { ort = 'Borken (Hessen)', bekannt = false, art = null, ab = null, taste: druck = null, bild = () => {}, abbruch = null, davor = '' } = {}) => {
         const { sec, a } = ORTE[ort];
         const kg = g.kaugummi;
         for (let i = 0; i < 400 && (g.speech.busy || g.speech.queue.length || g.tv || g.charging || g.halt); i++) lauf(0.25);
@@ -66,6 +67,10 @@ function stream({ seed = 3, tv = false, device, touch = false, tempo = 1, stumm 
         kg.wettenFor = () => [w];
         g.save ||= {};
         heftOf(g.save).r = Number(bekannt);
+        if (davor) {
+          g.speech.say(davor, 'sprachstudio', {});
+          lauf(1);
+        }
         const von = { gesagt: gesagt.length, rand: rand.length };
         const t0 = g.t;
         const R = kg.start({ a, sec });
@@ -232,6 +237,23 @@ for (const stumm of [true, false]) {
       for (let j = 1; j < drin.length; j++) ok(drin[j].von >= drin[j - 1].bis - 0.05, `${wo}: „${drin[j].text}“ beginnt, bevor „${drin[j - 1].text}“ zu Ende ist`);
     }
   });
+  // „Noch 5 s zum Tippen“: Wer nur zuschaut, sieht die Sekunden von acht bis null laufen, erst dann fällt die erste Münze.
+  // Auch wenn das Studio vor der Runde noch etwas ansagt oder langsam spricht (Code-Audit 11 R81-A18)
+  const durchsage = 'Achtung, eine Durchsage aus dem Sprachstudio: Der alte Mini Adam wird gebeten, sich am Brunnen zu melden, seine Mama wartet dort schon.';
+  for (const [tempo, davor, tv] of [[1, '', true], [1, durchsage, false], [1.2, '', false], [1.2, durchsage, true]]) {
+    stream({ seed: 3, tempo, tv }, ({ g, runde }) => {
+      for (const nr of ['rot-5-1', 'rosa-14-2', 3]) {
+        for (const bekannt of [false, true]) {
+          const sekunden = [];
+          const E = runde(nr, { bekannt, davor, bild: (R) => R.phase === 'angebot' && sekunden.push(g.kaugummi.tafel().rest) });
+          const da = sekunden.filter((x) => x !== null);
+          const wo = `Wette ${nr}, Tempo ${tempo}${davor ? ', eine Durchsage davor' : ''}${tv ? ', Automaten-TV' : ''}`;
+          ok(da[0] > KG.angebot - 0.2 && da.at(-1) < 0.2, `${wo}: gezogen wird, während ${da.length ? 'noch ' + f1(da.at(-1)) + ' s dastehen' : 'noch keine Frist läuft'}`);
+          ok(E.phase.ziehen - E.phase.angebot < KG.angebotMax + 0.2, `${wo}: gezogen wird erst nach ${f1(E.phase.ziehen - E.phase.angebot)} s`);
+        }
+      }
+    });
+  }
   // Stream beendet, in jeder Phase: Danach beginnt nichts mehr von der Runde, und der nächste Stream fängt von vorn an
   for (const abbruch of [0.2, 1, 3, 7, 12.5, 14, 18, 22]) {
     stream({ seed: 5 }, ({ g, runde }) => {

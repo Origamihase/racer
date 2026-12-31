@@ -213,12 +213,20 @@ export class Baustelle {
     const vmax = Math.max(1, p.speed ?? 0, p.vmax ?? 0);
     const stale = Math.min(12, BAUSTELLE.ahead / vmax - zeit(kurz) - GONG.omi - 0.1);
     let laut = false; // sie hat es gesagt
+    // Der Chat redet darüber, sobald sie es sagt oder es am Rand steht. (Code-Audit 11 R80-A15, 30.12.2026: Er schrieb
+    // immer zweieinhalb Sekunden nach der Planung. Wartete OMI noch auf ihr Wort, stand „Links gesperrt.“ in zwei von zehn
+    // mitgelesenen Baustellen fünf bis neun Sekunden vor der Ansage da, noch rund 200 m vor dem ersten Schild)
+    const bekannt = () => g.later(2.5, () => g.burst(BAUSTELLE_LINES.chatSign, 2, 2.5));
     const rand = () => {
-      if (!laut && g.running && weg() > 0) g.ui.toast(`🚧 Baustelle in ${fmtRoad(weg())} · linke Spuren gesperrt`, 'warn', 'baustelle');
+      if (laut || !g.running || weg() <= 0) return;
+      g.ui.toast(`🚧 Baustelle in ${fmtRoad(weg())} · linke Spuren gesperrt`, 'warn', 'baustelle');
+      bekannt();
     };
-    const gesagt = () => (laut = true);
+    const gesagt = () => {
+      laut = true;
+      bekannt();
+    };
     if (!g.sayFrisch(satz(), 'worried', { priority: false, vorn: true, stale, wortlaut: satz, onStart: gesagt, onDrop: rand }, BAUSTELLE_LINES.omi)) rand();
-    g.later(2.5, () => g.burst(BAUSTELLE_LINES.chatSign, 2, 2.5));
   }
 
   /**

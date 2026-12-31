@@ -111,6 +111,20 @@ export function dR(u) {
   return J.kappa * Math.min(Math.max(u, 0), J.cap);
 }
 
+/**
+ * Die Gabelung, an der der Weg legs (Trip.plan) die Autobahn verlässt, wenn gleich dahinter der Abschnitt sec kommt, ohne
+ * weitere Autobahn oder Landstraße. Sonst null.
+ */
+function abfahrtZu(legs, sec) {
+  let fork = null;
+  for (const L of legs) {
+    if (L.sec === sec) return fork;
+    if (L.sec.kind === 'ab') fork = L.fork;
+    else if (L.sec.kind === 'land' || L.sec.kind === 'term') fork = null;
+  }
+  return null;
+}
+
 /** Länge des Übergangs, auf dem die Fahrbahngrenzen am Ende eines Abschnitts zum nächsten zusammenlaufen. */
 export function taperLen(sec, nxt) {
   return sec.profile === 'verbindung' && nxt.profile === 'rampe' ? J.merge2 : J.taper;
@@ -1337,8 +1351,13 @@ export class Trip {
     let real = true;
     let realM = 0;
     let hop = 0;
+    const letzter = P.legs.at(-1);
     for (const L of P.legs) {
-      if (L.s1 <= s) continue;
+      // (der Weg endet am Brunnen des Zielorts; die Ladesäule dahinter liegt noch in demselben Abschnitt. Bis Code-Audit 11
+      // R80-A17, 30.12.2026, zählte die Strecke zu ihr nur bis zum Brunnen: OMI nannte sie „in 0,2 Kilometern“, das Navi
+      // zeigte 450 m)
+      const s1 = L === letzter && to > L.s1 ? Math.min(to, L.sec.s1) : L.s1;
+      if (s1 <= s) continue;
       if (L.s0 >= to) break;
       // (die Überfahrt selbst kostet keine Zeit: weder Uhr noch Fahrzeit des Navis – bis zum 17.12.2026 zählte secs je
       // Überfahrt PACE.transit dazu, 25 s, die nie vergingen; Durchsicht DA4, L6)
@@ -1347,7 +1366,7 @@ export class Trip {
         hop += L.hop;
         real = false;
       }
-      const len = Math.min(L.s1, to) - Math.max(L.s0, s);
+      const len = Math.min(s1, to) - Math.max(L.s0, s);
       const t = len / L.pace;
       km += len * L.k;
       secs += t;
@@ -1530,7 +1549,9 @@ export class Trip {
    * (Ort der Ladesäule, sonst −1), name, node, m (Meter
    * Straße bis zum Halt an der Säule), realM (die Meter davon auf echter Straße, wie reach), km (Reisekilometer bis
    * dorthin, wie reach und der Kilometerzähler sie zählen), hop (die Kilometer davon auf einer Überfahrt, wie reach),
-   * planned (der geplante Stopp), fork (die Gabelung, wenn die Fahrt sie schon angelegt hat) } oder null. fits(r):
+   * planned (der geplante Stopp), fork (die Gabelung, an der der Weg die Autobahn zu ihm verlässt, wenn die Fahrt sie
+   * schon angelegt hat und er gleich dahinter liegt, ohne weitere Autobahn oder Landstraße; sonst null), ausfahrt (die
+   * Meter Straße bis zu ihr, wenn sie die nächste Ausfahrt ist, nextExit; sonst Infinity) } oder null. fits(r):
    * erreicht der Wagen diesen Park? (das Spiel fragt seinen Akku)
    */
   nextRest(fits = ALL, near = POST.near, alle = false) {
@@ -1567,7 +1588,7 @@ export class Trip {
       // (zu nah, um noch davor zu halten: angeboten wird sie nicht mehr)
       if (!planned && c.postS - s < near) return false;
       const r = this.reach(c.postS);
-      found.push({ park: -1, post: c.place, name: postName(c.place), node: c.node, m: c.postS - s, realM: r.realM, km: r.km, hop: r.hop, planned, fork: null });
+      found.push({ park: -1, post: c.place, name: postName(c.place), node: c.node, m: c.postS - s, realM: r.realM, km: r.km, hop: r.hop, planned, fork: abfahrtZu(P.legs, c) });
       return found.length >= n;
     };
     // (die Gabelung f mit dem Plan, bei dem es dort bleibt, wenn sie so nah ist; sonst null)
@@ -1649,10 +1670,12 @@ export class Trip {
       const here = this.section && this.section.kind === 'stadt' ? this.section.place : -1;
       if (pi >= 0 && pi !== here && !found.some((r) => r.post === pi)) {
         const r = this.detourPost(pi, nah, weit);
-        if (isFinite(r.km) && r.m >= near) found.push({ park: -1, post: pi, name: postName(pi), node: places[pi].node, m: r.m, realM: r.realM, km: r.km, hop: r.hop, planned: false, fork: null, abstecher: true });
+        if (isFinite(r.km) && r.m >= near) found.push({ park: -1, post: pi, name: postName(pi), node: places[pi].node, m: r.m, realM: r.realM, km: r.km, hop: r.hop, planned: false, fork: r.fork, abstecher: true });
       }
     }
     found.sort((a, b) => a.km - b.km);
+    const nx = this.nextExit();
+    for (const r of found) r.ausfahrt = nx && nx.kind === 'ausfahrt' && nx.fork === r.fork ? nx.dist : Infinity;
     return found.slice(0, n);
   }
   /**
@@ -1697,7 +1720,7 @@ export class Trip {
    * (Issue 236, Rüttel-1), aus Arona heraus 18 km, eingeplant flog die Fahrt zum Ziel nach Frankfurt, und von dort führt
    * keine Straße zurück. Rüttel-1 nahm dafür jeden Ort auf seinem Zubringer hinaus aus; Taste L nannte dann auch dort,
    * wo der Weg zurück kurz ist, nicht mehr die nächste Säule (Code-Audit 11 R16-D1: Osnabrück 17,5 km, stattdessen
-   * Ladepark Münster 49 km).
+   * Ladepark Münster 49 km). Dazu fork wie in nextRest: die Gabelung, hinter der ihr Ort gleich kommt, sonst null.
    */
   detourPost(place, nah = null, weit = 0) {
     const t = this.shadow();
@@ -1712,7 +1735,8 @@ export class Trip {
     // (restsAhead fragt nur ohne geplanten Stopp: Der Weg zum Ziel ist policy selbst, wie setPost ihn als then nimmt)
     t.policy = { ...t.postRoute, then: this.policy };
     t.planned = null;
-    return t.reach();
+    const { legs } = t.plan();
+    return { ...t.reach(), fork: legs.length ? abfahrtZu(legs, legs.at(-1).sec) : null };
   }
   /**
    * Der Weg über das Ziel hinaus bis zum nächsten Ladepark von dort (über Straßen; auf einem Schatten: plan() fährt am

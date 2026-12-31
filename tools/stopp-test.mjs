@@ -11,7 +11,7 @@ import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { readFileSync } from 'node:fs';
 import { PerspectiveCamera } from 'three';
 import { CHARGE, DOCK, STOP, SCENE, ROLL_T, dockHalt, dockPath, rollPose, stopEnd, stopPlan, chargeOf, kerbAt } from '../src/world/xxl/charge.js';
-import { PARK, PARKS, POST, parkAt, postName } from '../src/map/parks.js';
+import { PARK, PARKS, POST, parkAt, parkBoard, parkExcursion, postName } from '../src/map/parks.js';
 import { NavModel } from '../src/map/navroute.js';
 import { STREET } from '../src/world/kit/layout.js';
 import { TESLA } from '../src/models/tesla.js';
@@ -36,6 +36,8 @@ const ok = (cond, msg) => {
   if (n <= 3) console.log('FEHLER: ' + msg);
 };
 const near = (a, b, e) => Math.abs(a - b) <= e;
+// ein Ladeplatz (nextRest) als Text, ohne seine Gabelung (sie verweist im Kreis)
+const ladeplatz = (r) => JSON.stringify(r && { ...r, fork: undefined });
 
 // --- 1. Der Weg -----------------------------------------------------------------------------------------------------
 // Ortskoordinaten des Parks (wie charge.js): u = Meter ab Abschnittsbeginn, x seitlich; der Park (kit/rest.js ladepark)
@@ -361,7 +363,7 @@ function postStream() {
   arrival.hold = true;
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
   let ids = 0;
-  const out = { said: [], first: null, card: null, planned: null, guide: null, ins: null, halt: null, scene: null, charged: null, rest: null, wende: 0, wrong: 0, warnHalt: [], knopfHalt: [] };
+  const out = { said: [], first: null, card: null, planned: null, guide: null, ins: null, halt: null, scene: null, charged: null, rest: null, wende: 0, wrong: 0, warnHalt: [], knopfHalt: [], imOrt: [] };
   const game = new Game({
     uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
@@ -399,6 +401,11 @@ function postStream() {
         const ins = new NavModel(trip).instruction();
         out.ins = { turn: ins.turn, head: ins.head };
       }
+    }
+    // im Zielort, jede halbe Sekunde: wie weit es laut restsAhead noch bis zu seiner Säule ist
+    if (i % 15 === 0 && trip.section.kind === 'stadt' && trip.section.place === town) {
+      const q = trip.restsAhead(4).find((r) => r.post === town);
+      if (q) out.imOrt.push({ m: Math.round(q.m), km: Math.round(q.km * 1000), real: Math.round(q.realM) });
     }
     limitsFor(trip, lim, arrival.stop(trip));
     p.setLimits(lim);
@@ -453,7 +460,7 @@ let postRun;
 {
   const R = postStream();
   const name = postName(R.town);
-  ok(name === 'Ladesäule in Hanau' && R.first && R.first.post === R.town && R.first.park === -1 && R.first.name === name && R.first.km > 3, `Ladesäule: als nächster Ladeplatz ${JSON.stringify(R.first)}`);
+  ok(name === 'Ladesäule in Hanau' && R.first && R.first.post === R.town && R.first.park === -1 && R.first.name === name && R.first.km > 3, `Ladesäule: als nächster Ladeplatz ${ladeplatz(R.first)}`);
   const warn = R.said.find((e) => e.text.startsWith('Akku'));
   ok(warn && warn.text.includes(`${name} in `) && R.card && R.card.park === name && R.card.km > 3, `Ladesäule: OMI „${warn ? warn.text : '–'}“, Karte ${JSON.stringify(R.card)}`);
   const set = R.said.find((e) => e.text.startsWith('Ladestopp eingeplant:'));
@@ -467,6 +474,10 @@ let postRun;
   ok(R.warnHalt.length === 0, `Ladesäule: OMI warnt beim Halt an der Säule neu und bietet einen anderen Ladestopp an (Akku ${R.warnHalt.join(', ')})`);
   ok(R.knopfHalt.length === 0, `Ladesäule: Touch-Knopf „Ladestopp einplanen“ beim Halt an der Säule (${R.knopfHalt.length} Bilder, ${R.knopfHalt[0]} … ${R.knopfHalt.at(-1)})`);
   ok(R.rest && R.rest.place === R.town && R.rest.u > R.rest.spot && R.wende === 0 && R.wrong === 0, `Ladesäule: danach am Brunnen ${JSON.stringify(R.rest)}, ${R.wende}× „wenden“, ${R.wrong} falsche Abzweige`);
+  // Im Ort liegt nur echte Straße: Bis zu seiner Säule sind Reisekilometer und Meter dieselbe Strecke, auch wenn sie hinter dem
+  // Brunnen des Zielorts steht. (Code-Audit 11 R80-A17, 30.12.2026: „in 0,2 Kilometern“, im Navi 450 m)
+  const kurz = R.imOrt.filter((q) => !near(q.km, q.m, 1) || !near(q.real, q.m, 1));
+  ok(R.rest?.after && R.imOrt.length > 20 && !kurz.length, `Ladesäule hinter dem Brunnen des Zielorts: bei ${kurz.length} von ${R.imOrt.length} Messungen andere Reisekilometer als Meter (${JSON.stringify(kurz[0])})`);
   postRun = R;
 }
 
@@ -579,7 +590,7 @@ function abstecherStream() {
   const R = abstecherStream();
   const town = R.first ? R.first.post : -1;
   const name = town >= 0 ? postName(town) : '–';
-  ok(R.onRoute && !(R.onRoute.km < 20) && R.parks && R.parks.length && R.parks.every((r) => !(r.km < 20)) && R.first && R.first.post >= 0 && R.first.abstecher && R.first.km < 20, `Abstecher: am Weg ${R.onRoute ? `${R.onRoute.name} ${R.onRoute.km.toFixed(1)} km` : '–'}, Parks ${R.parks ? R.parks.map((r) => `${r.name} ${r.km.toFixed(1)} km`).join(', ') : '–'}, angeboten ${JSON.stringify(R.first)}`);
+  ok(R.onRoute && !(R.onRoute.km < 20) && R.parks && R.parks.length && R.parks.every((r) => !(r.km < 20)) && R.first && R.first.post >= 0 && R.first.abstecher && R.first.km < 20, `Abstecher: am Weg ${R.onRoute ? `${R.onRoute.name} ${R.onRoute.km.toFixed(1)} km` : '–'}, Parks ${R.parks ? R.parks.map((r) => `${r.name} ${r.km.toFixed(1)} km`).join(', ') : '–'}, angeboten ${ladeplatz(R.first)}`);
   const warn = R.said.find((t) => t.startsWith('Akku'));
   ok(warn && warn.includes(`${name} in `), `Abstecher: OMI „${warn || '–'}“`);
   ok(R.planned && R.planned.post === town && R.planned.stop === -1 && R.planned.route, `Abstecher: eingeplant ${JSON.stringify(R.planned)}`);
@@ -1042,7 +1053,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     let line = null;
     g.say = (text) => (line = text);
     g.akku.journeyBattery();
-    ok(!!line === want && (!want || line === fillTemplate(A.last, { pct: 60, park: rests[0].name, km: '30 Kilometern' }) || /liegt noch in Reichweite/.test(line)), `Frühe Akku-Warnung (${what}): ${line || 'keine'}`);
+    ok(!!line === want && (!want || line === fillTemplate(A.last, { pct: 60, park: rests[0].name, wo: 'in 30 Kilometern' }) || /liegt noch in Reichweite/.test(line)), `Frühe Akku-Warnung (${what}): ${line || 'keine'}`);
     if (line) said.push(line);
   }
   console.log(`Frühe Akku-Warnung bei 60 %: ${said.length} von ${cases.length} Lagen („${said[0] || '–'}“), Säulen bis ${A.past} km hinter dem Park zählen nicht`);
@@ -1100,7 +1111,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     g.akku.journeyBattery();
     return lines.join(' | ');
   };
-  const nennt = (line, r) => line === fillTemplate(A.last, { pct: Math.round(g.player.battery), park: r.name, km: r.km < 10 ? String(r.km).replace('.', ',') + ' Kilometern' : r.km + ' Kilometern' });
+  const nennt = (line, r) => line === fillTemplate(A.last, { pct: Math.round(g.player.battery), park: r.name, wo: `in ${String(r.km).replace('.', ',')} Kilometern` });
   const L = [];
   const fall = (was, line, soll) => {
     L.push(`${was}: ${line || '–'}`);
@@ -1218,7 +1229,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   const vorn = rest('Ladesäule in Vorneweg', 0.1, { post: 22, m: 117, realM: 117 });
   const drueben = rest('Ladesäule in Kapstadt', 10809, { m: 4000, hop: 10790, post: 23 });
   // eine Lage: Akku, was am Weg liegt und was L dazu sieht (alle); was OMI sagt, wann der Satz beginnt, was L danach plant
-  const lage = ({ akku, weg, dazu = [], tempo = 14, beginnt = true, warte = 5, dann = null, unterwegs = null }) => {
+  const lage = ({ akku, weg, dazu = [], tempo = 14, beginnt = true, warte = 5, dann = null, unterwegs = null, danach = akku }) => {
     const sim = makeStream({ seed: 4 });
     const g = sim.game;
     let [am, ab] = [weg, dazu];
@@ -1258,6 +1269,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     if (satz && beginnt) opts.onStart(7);
     if (dann) dann(opts);
     g.t += warte;
+    g.player.battery = danach;
     const vorL = gefragt.length;
     g.akku.planStop();
     return { satz, plan: plan.filter(Boolean).join(), gefragt: gefragt.slice(0, vorL), taste: gefragt[vorL] };
@@ -1272,6 +1284,16 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   ok(/nur noch 9 Prozent/.test(L9.satz) && nennt(L9, abseits) && L9.plan === 'post 21 Abstecher', `Mit 9 %: „${L9.satz}“, L: ${L9.plan}`);
   const frueh = lage({ akku: 57, weg: [amWeg], dazu: [abseits] });
   ok(/liegt noch in Reichweite/.test(frueh.satz) && nennt(frueh, amWeg) && frueh.plan === 'park 7', `Früh (57 %): „${frueh.satz}“, fünf Sekunden später plant L ${frueh.plan}`);
+  // Bis der Fahrer drückt, ist der Akku etwas leerer: L plant den genannten Platz, solange der ganze Akku reicht, erst dann
+  // den nächsten (Code-Audit 11 R81-A33, 31.12.2026: „Ladepark Worms in 28 Kilometern liegt noch in Reichweite. Ladestopp
+  // einplanen?“ mit 25,9 %, L sieben Sekunden später mit 25,5 %: Ladepark Lampertheim). Er braucht hier 48,4 %, mit der
+  // Reserve von 15 % sind das 57 %.
+  const jeM = (k) => (A.perM[k] * 75) / makeStream({ seed: 4 }).game.player.capacity;
+  const knappWeg = { ...amWeg, m: 300 + (48.4 - 300 * jeM('real')) / jeM('open') };
+  for (const [danach, soll] of [[57, 'park 7'], [56, 'park 7'], [49, 'park 7'], [48, 'post 21 Abstecher']]) {
+    const L = lage({ akku: 57, weg: [knappWeg], dazu: [abseits], danach });
+    ok(nennt(L, amWeg) && L.plan === soll, `Früh (57 %), gerade noch in Reichweite: „${L.satz}“, mit ${danach} % plant L ${L.plan} statt ${soll}`);
+  }
   const nah = lage({ akku: 57, weg: [vorn, amWeg] });
   ok(nennt(nah, amWeg) && nah.plan === 'park 7', `Früh, eine Säule 117 m voraus: „${nah.satz}“, L plant ${nah.plan}`);
   // die Säule 117 m voraus: In Fahrt ist sie vorbei, ehe OMIs Satz endet, im Stand nennt sie sie – bis dahin kam nach der
@@ -1282,6 +1304,23 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   ok(nennt(letzte, vorn) && letzte.plan === 'post 22', `… und der nächste danach außer Reichweite: „${letzte.satz}“, L plant ${letzte.plan}`);
   const steht = lage({ akku: 9, weg: [vorn, amWeg], tempo: 0.8 });
   ok(nennt(steht, vorn) && steht.plan === 'post 22', `Mit 9 % im Stand, eine Säule 117 m voraus: „${steht.satz}“, L plant ${steht.plan}`);
+  // zählen Tafeln und Navi schon die Meter bis zu seiner Ausfahrt, nennt OMI sie statt der Reisekilometer (R80-A16, unten)
+  const fork = { node: PARKS[7].node, sec: { kind: 'ab', len: 4000 } };
+  for (const [akku, ausfahrt, q, soll] of [
+    [57, 1950, amWeg, 'Akku 57 Prozent. Ladepark Testhausen an der nächsten Ausfahrt liegt noch in Reichweite. Ladestopp einplanen?'],
+    [57, 2050, amWeg, 'Akku 57 Prozent. Ladepark Testhausen in 45 Kilometern liegt noch in Reichweite. Ladestopp einplanen?'],
+    [22, 950, amWeg, 'Akku 22 Prozent. Nächster Ladestopp: Ladepark Testhausen, an der nächsten Ausfahrt. Einplanen?'],
+    [22, 950, { ...amWeg, planned: true }, 'Akku 22 Prozent. Der Ladestopp ist eingeplant: Ladepark Testhausen, an der nächsten Ausfahrt.'],
+    [9, 950, amWeg, 'Akku nur noch 9 Prozent! Ladepark Testhausen an der nächsten Ausfahrt. Bitte dort laden.'],
+    [9, 950, abseits, 'Akku nur noch 9 Prozent! Ladesäule in Abseits hinter der nächsten Ausfahrt. Bitte dort laden.'],
+    // auf dem letzten Kilometer echter Straße die Meter wie im Navi (fmtDistance), davor und auf offener Strecke nicht
+    [22, Infinity, { ...vorn, km: 0.42, m: 417, realM: 417 }, 'Akku 22 Prozent. Nächster Ladestopp: Ladesäule in Vorneweg, in 400 Metern. Einplanen?'],
+    [22, Infinity, { ...vorn, km: 1.02, m: 1020, realM: 1020 }, 'Akku 22 Prozent. Nächster Ladestopp: Ladesäule in Vorneweg, in 1,1 Kilometern. Einplanen?'],
+    [22, Infinity, { ...vorn, km: 3.4, m: 900, realM: 750 }, 'Akku 22 Prozent. Nächster Ladestopp: Ladesäule in Vorneweg, in 3,4 Kilometern. Einplanen?'],
+  ]) {
+    const { satz } = lage({ akku, weg: [{ ...q, fork, ausfahrt }] });
+    ok(satz === soll, `Ausfahrt in ${ausfahrt} m, Akku ${akku} %: „${satz}“ statt „${soll}“`);
+  }
   // ohne Frage, vor ihr und lange nach ihr plant L den wirklich nächsten; ebenso, wenn eine Folge den Satz abbrach
   for (const [was, L] of [
     ['bevor OMI fragt', lage({ akku: 57, weg: [amWeg], dazu: [abseits], beginnt: false })],
@@ -1338,7 +1377,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     let frage = null;
     const say = g.say.bind(g);
     g.say = (text, mood, o) => {
-      const m = /^Akku .*Prozent[.!] (?:Nächster Ladestopp: )?(Lade(?:park|säule) .*?),? in [\d.,]+ Kilometern?\b.*(?:inplanen\?|dort laden\.)$/.exec(text);
+      const m = /^Akku .*Prozent[.!] (?:Nächster Ladestopp: )?(Lade(?:park|säule) .*?),? (?:in [\d.,]+ (?:Kilometern?|Metern)|(?:an|hinter) der nächsten Ausfahrt)\b.*(?:inplanen\?|dort laden\.)$/.exec(text);
       if (m) frage = { text, name: m[1], t: g.t, warte: 0.5 + ((fragen++ * 1.7) % 8.5), ziel: fahrt.target };
       return say(text, mood, o);
     };
@@ -1363,6 +1402,56 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   }
   ok(geprueft >= 12 && !anders.length, `OMIs Fragen im Stream: bei ${anders.length} von ${geprueft} plant L einen anderen Platz (${anders.slice(0, 3).join('; ')})`);
   console.log(`OMIs Frage und Taste L: unter 25 % „${L25.satz}“, früh „${frueh.satz}“, im Stream ${geprueft} Fragen, bei allen plant L den genannten Platz`);
+}
+// --- Kilometer oder Ausfahrt -----------------------------------------------------------------------------------------
+// Code-Audit 11 R80-A16 (30.12.2026), beim Mitlesen eines Streams aus London gefunden: „Nächste Ausfahrt: 5 Rasthof Shap in
+// 450 Metern. Dort fahren wir ab.“ und gleich danach „Ladestopp eingeplant: Ladepark Shap, in 10 Kilometern.“ Das waren
+// Reisekilometer (auf der offenen Strecke rund 19 je Kilometer Straße), Tafeln und Navi zählen so kurz vor einer Ausfahrt
+// längst die Meter: ab der Tafel des Parks, sonst auf den letzten 1500 m (navroute.js NEAR_M). Ab da nennt OMI die Ausfahrt,
+// wenn der Platz gleich hinter ihr liegt. Geprüft in zwei Streams, mit Taste L alle zwei Sekunden: der Satz und, was
+// restsAhead zu jedem Platz sagt, gegen Knoten und Meter gerechnet.
+{
+  const { makeStream } = await import('./stream-sim.mjs');
+  const zumPark = J.ramp + parkExcursion().m;
+  const dahinter = (q, nx) => q.node === nx.fork.node && (q.park >= 0 ? near(q.m - nx.dist, zumPark, 1) : q.m - nx.dist < 5000);
+  let [plaetze, nah, fern] = [0, 0, 0];
+  const falsch = [];
+  const satz = {};
+  for (const seed of [9400, 9402]) {
+    const sim = makeStream({ seed, endless: true, charge: true });
+    const { game: g } = sim;
+    const { say } = g;
+    const fahrt = g.world.trip();
+    for (let i = 0; i < 10 * 60 * 2; i++) {
+      sim.step(0.5);
+      if (sim.p.battery < 30) sim.p.battery = 80;
+      const nx = fahrt.nextExit();
+      if (!nx || nx.dist > 3000) continue;
+      for (const q of fahrt.restsAhead(4, undefined, POST.near, true)) {
+        const da = dahinter(q, nx);
+        plaetze += da;
+        if (q.ausfahrt !== (da ? nx.dist : Infinity)) falsch.push(`${q.name}, ${nx.name} in ${nx.dist.toFixed(0)} m: ausfahrt ${q.ausfahrt}`);
+      }
+      if (i % 4 || fahrt.stop >= 0 || fahrt.post >= 0 || g.charging || g.tv || g.halt) continue;
+      let text = '';
+      g.say = (t) => (text = t);
+      g.akku.planStop();
+      g.say = say;
+      const q = fahrt.nextRest();
+      const ab = fahrt.planFor(nx.fork) === 'exit';
+      fahrt.setStop(-1);
+      fahrt.setPost(-1);
+      if (!text.startsWith('Ladestopp eingeplant')) continue;
+      const soll = !!q && ab && dahinter(q, nx) && nx.dist <= Math.max(parkBoard(nx.fork), 1500);
+      if (soll) nah++;
+      else fern++;
+      const wo = soll ? `, ${q.park >= 0 ? 'an' : 'hinter'} der nächsten Ausfahrt.` : q && q.m <= 1000 && q.m - q.realM < 1 ? ' Metern.' : ' Kilometern.';
+      if (text.endsWith(wo) || (!soll && text.endsWith('in einem Kilometer.'))) satz[wo] ??= text;
+      else falsch.push(`${nx.name} in ${nx.dist.toFixed(0)} m: „${text}“`);
+    }
+  }
+  ok(plaetze > 200 && nah > 20 && fern > 20 && !falsch.length, `Kilometer oder Ausfahrt: ${falsch.length} falsch (${falsch.slice(0, 3).join('; ')}), ${plaetze} Plätze, ${nah} Sätze nah, ${fern} fern`);
+  console.log(`Ladeplatz an der nächsten Ausfahrt: ${plaetze} Plätze, eingeplant ${nah}-mal kurz davor („${Object.values(satz).join('“, „')}“), ${fern}-mal weiter weg; im Zielort ${postRun.imOrt.length}-mal die Säule nachgemessen`);
 }
 // --- Eingeplant kurz vor einer Ausfahrt ------------------------------------------------------------------------------
 // Code-Audit 11 R71-A4 (23.12.2026), beim Mitlesen eines Streams aus Leipzig gefunden: Der Fahrer drückte L kurz vor der

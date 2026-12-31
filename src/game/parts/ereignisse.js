@@ -13,6 +13,7 @@ import { curvePoint } from '../../curve.js';
 import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, STAPEL, kern } from '../durchsagen.js';
+import { Erzaehlt, nichtsNeues } from '../erzaehlt.js';
 import { istZeitAm } from '../festzeit.js';
 import { FRIST } from '../frist.js';
 import { jahreszeit } from '../../world/jahreszeit.js';
@@ -294,6 +295,15 @@ export const FACTS = {
   // (umgestellt: Das erste Gebot einer Runde überbietet niemanden. Code-Audit 11 R67-A9, 23.12.2026: „Überboten! 🤑“ und
   // „Ziel getauscht?“ schrieb der Chat auch, wenn das Navi vorher gar kein Ziel hatte)
   umgestellt: (g) => g.navi.umgestellt,
+  // (mehrabos, abos5: Eben hat jemand mehrere Abos verschenkt, oder genau fünf. Oft ist es nur eins. Code-Audit 11
+  // R81-A19, 30.12.2026, beim Mitlesen: „einfach_erwin verschenkt ein Abo an den Chat!“, und der Chat rief „Ach du grüne
+  // Neune. Sub-Bombe!“. In 20 Streams kamen auf 68 einzelne Abos 40 solche Zeilen, vom „Abo-Regen“ bis zu „fünf Subs“)
+  mehrabos: (g) => g.geschenkt > 1,
+  abos5: (g) => g.geschenkt === 5,
+  // (polizeiwieder, polizei3: Die Polizei Gifhorn kommt in diesem Stream nicht zum ersten Mal, oder genau zum dritten.
+  // R81-A20, 30.12.2026: „Das ist schon die dritte Polizei“ schrieb der Chat auch zum ersten Streifenwagen)
+  polizeiwieder: (g) => g.polizeiN > 1,
+  polizei3: (g) => g.polizeiN === 3,
   // … und für die Running Gags (gags.js): gleich ein Ort liegt kurz voraus auf dem Weg (der Geo-Tracker nennt ihn) ·
   // glotz die Zuschauerzahl steht (kein Funkloch; das Glotzometer nennt sie) · faehrt der Wagen ist in Fahrt (die
   // Paketsuche; am Brunnen und an der Säule rollt er nur noch aus)
@@ -342,8 +352,10 @@ export const FACTS = {
   still: (g) => !!g.chatStill?.(),
   links: (g) => !!g.left && g.left.open,
   // linkszu: Die linke Spur ist nicht freigeschaltet, und der Wagen fährt auch nicht auf ihr. („Jetzt bräuchten wir die
-  // linke Spur“ rief der Chat auch, wenn er auf ihr hinter jemandem klebte: Hinweis von Codex, 22.12.2026)
-  linkszu: (g) => !g.left?.open && !g.player.inLeftLane,
+  // linke Spur“ rief der Chat auch, wenn er auf ihr hinter jemandem klebte: Hinweis von Codex, 22.12.2026) Nicht in einer
+  // Baustelle: Dort sind die linken Spuren gesperrt, und freischalten kann sie niemand (updateLeftLane). (Code-Audit 11
+  // R81-A26, 30.12.2026, beim Mitlesen: „Spendet mal die linke Spur 😏“, mitten in der Gasse)
+  linkszu: (g) => !g.left?.open && !g.player.inLeftLane && !g.bau?.active,
   // nichtrechts: der Wagen fährt nicht auf der rechten Spur (mehr als eine halbe Spur links von der rechtesten
   // befahrbaren Spur unserer Richtung, ohne Ein- und Ausfädelstreifen). Audit 11 R3: „Der alte Mini Adam würde jetzt
   // schön rechts fahren.“ kam auch, wenn er brav rechts fuhr – „Der alte Mini Adam würde …“ darf nie behaupten, dass er
@@ -411,6 +423,9 @@ export const FACTS = {
   nichtsanfrancisco: woanders('San Francisco'),
   polen: (g) => imLand(g, 'PL'),
   frankreich: (g) => imLand(g, 'FR'),
+  // (deutschland: Der Wagen ist gerade dort, egal wohin er fährt. Code-Audit 11 R81-A23, 30.12.2026: „Das ist normal in
+  // Deutschland“ schrieb der Chat auch, wenn der Wagen in Italien stand)
+  deutschland: (g) => g.world.trip?.()?.country === 'DE',
   // europa: der Wagen fährt in Europa. (Über vier Wohnmobile schrieb der Chat auch in Japan und Südafrika „Die fahren
   // bestimmt alle an die Nordsee“, Code-Audit 11 R70-A5, 23.12.2026)
   europa: (g) => !UEBERSEE.has(g.world.trip?.()?.country),
@@ -493,6 +508,7 @@ export const FACTS = {
  * (fundstueckHier): Zwei gemeinsame Wörter, und die Zeile bleibt in diesem Ort weg; eins, und sie kommt nach allen anderen.
  * (Code-Audit 11 R80-A12, 30.12.2026: „Ich sehe aus wie so eine Schildkröte“ stand in Volente zweimal in einer Minute im
  * Chat. Eins genügt hier nicht: In Binz handelt alles von Prora, dort bliebe der Chat stumm)
+ * Und von zwei Zeilen über dasselbe kommt in einem Stream nur eine, wenn die andere danach nichts Neues bringt (erzaehlt.js).
  */
 export const ORTSGEDAECHTNIS = { share: 0.6, drin: [8, 14], ziel: [28, 55], zielAnteil: 0.6, echo: 20 };
 // Radarwarner (Shop): so viele Meter vor dem Tempo-120-Schild eines Blitzers schlägt er an (ahead); erst piept das
@@ -501,9 +517,11 @@ export const ORTSGEDAECHTNIS = { share: 0.6, drin: [8, 14], ziel: [28, 55], ziel
 export const RADAR = { ahead: 180, lead: 0.7, stale: 3 };
 
 export class EreignissePart {
-  /** Das Ortsgedächtnis vergisst (neuer Stream): keine Zeile ist schon gelaufen. */
+  /** Das Ortsgedächtnis vergisst (neuer Stream): keine Zeile ist schon gelaufen, und nichts ist erzählt (erzaehlt.js). */
   ortReset() {
+    this.erzaehlt = new Erzaehlt();
     this.ortUsed = new Set();
+    this.ortKern = new Map(); // worum es in den Zeilen eines Ortes schon ging (kern), je Schlüssel eine Liste
     this.ortN = new Map();
     this.ortChatT = 0;
     this.ortCtx = null;
@@ -552,17 +570,20 @@ export class EreignissePart {
       this.ortCtx = { drin, key };
       const bald = this.T.durchsage < O.echo;
       const fund = kern((drin && fundstueckHier(this)?.satz) || '', key);
+      const davor = this.ortKern.get(key) || [];
       const topf = [[], []]; // ohne ein Wort aus dem Satz zum Fundstück, mit einem
       for (const l of zeilen) {
-        if (this.ortUsed.has(l) || !this.fits(l)) continue;
+        if (this.ortUsed.has(l) || !this.fits(l) || this.erzaehlt.schon(untag(l), this.chatNr)) continue;
         const worum = kern(untag(l), key);
-        if (!this.ds.erzaehlt(key, worum, bald)) topf[[...worum].filter((w) => fund.has(w)).length]?.push(l);
+        if (davor.some((k) => nichtsNeues(worum, k)) || this.ds.erzaehlt(key, worum, bald)) continue;
+        topf[[...worum].filter((w) => fund.has(w)).length]?.push(l);
       }
       const frei = topf[0].length ? topf[0] : topf[1];
       this.ortCtx = null;
       if (!frei.length) continue;
       const line = frei[Math.floor(this.chatRnd() * frei.length)];
       this.ortUsed.add(line);
+      this.ortKern.set(key, [...davor, kern(untag(line), key)]);
       this.ortN.set(key, n + 1);
       this.ortChatT = this.t + gap[0] + this.chatRnd() * (gap[1] - gap[0]);
       this.platzGesagt = blick || this.platzGesagt;
@@ -793,6 +814,7 @@ export class EreignissePart {
     });
     if (!dur) return;
     D.merke(P.i);
+    this.gefallen(text);
     this.said = { t: this.t, voice: d.voice, end: this.t + dur };
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
     // (eine Durchsage, auf die der Chat mit Adams Antwort von damals reagiert: Meister Pünktlich hat Frau Eber getroffen)
@@ -807,7 +829,8 @@ export class EreignissePart {
    * spricht in der ersten ruhigen (dsQuiet; goal false: auch kurz vor dem Brunnen). still(): gilt sie noch (sonst
    * entfällt sie), ready(): ist ihr Moment da (sonst wartet sie), wait: so lange wartet sie höchstens, hold: so lange
    * hält sie sich die Lücke vor dem Sprachstudio frei (dsHold; der Stapel wartet ohnehin auf den Takt; gesprochen oder entfallen, gibt sie sie wieder her). Ergebnis über done(dur, item): gesprochen, mit Dauer; item.dropped
-   * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist. dauer: so lange spricht sie,
+   * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist; item.danach (setzt done) läuft
+   * dann sofort, bevor der Nächste in der Warteschlange spricht (heyOmi). dauer: so lange spricht sie,
    * wenn die Schätzung nach ihrer Länge nicht stimmt (ein Countdown). bezahlt: Das Geld ist schon gebucht. Dann wartet sie
    * auch hinter einer Szene und ohne Frist, statt zu entfallen.
    */
@@ -863,6 +886,7 @@ export class EreignissePart {
         onEnd: (ganz = true) => {
           item.ended = true;
           if (!ganz) item.abgebrochen = true;
+          item.danach?.();
         },
         onDrop: () => {
           item.dropped = true;
@@ -900,11 +924,40 @@ export class EreignissePart {
    * sie verklungen ist (nie mitten hinein; verdrängt, gar nicht), und danach ist es auf dem Mittelbildschirm warm
    * (screenState heizung) – bis zum Ende des Streams, „bis zum Ende des Tages“. Mini Adam merkt es (adam), der Chat
    * freut sich (CHAT.heyOmi). Die drei Bitten kommen der Reihe nach, jede einmal im Stream (updateEvents).
+   *
+   * Bitte, Antwort und Mini Adams Staunen sind ein Gespräch: Was hinter der Bitte wartet, kommt danach (speech.js gleich).
+   * (Code-Audit 11 R81-A24, 30.12.2026, beim Mitlesen: „Hey OMI, mir ist richtig kalt. …“, und OMI sagte „Entschuldigung.
+   * Der automatische Scheibenwischer ist noch in der Beta.“ Der Satz hatte hinter der Bitte gewartet, die Antwort stellte
+   * sich erst 0,4 s nach ihr an und kam sieben Sekunden zu spät. Warm war es da schon, und der Chat hatte gejubelt.)
    */
   heyOmi(name) {
     const v = HEY_OMI[this.heyOmiN++ % HEY_OMI.length];
     const voice = pick(HEY_OMI_STIMMEN);
     const scene = () => this.tv || this.charging || this.automat;
+    let staunt = !!v.adam;
+    const staunen = () => {
+      if (!staunt || scene()) return;
+      staunt = false;
+      let said = null;
+      // (vor allem, was ohne Vorrang wartet; eine Ausfahrt ist eiliger)
+      const d = this.speech.say(v.adam, 'adam', {
+        priority: true,
+        stale: 8,
+        onStart: (dd) => (said = this.ui.adam(v.adam, dd + 0.8)),
+        onDrop: () => said && (said.t = 0),
+      });
+      if (d) this.voiceUntil = Math.max(this.voiceUntil, this.t + d + 0.6);
+    };
+    // (OMI antwortet jetzt wirklich; bricht eine Folge sie ab, sagt sie es danach noch einmal, warm wird es nur einmal)
+    let warm = false;
+    const heizt = () => {
+      if (warm) return;
+      warm = true;
+      this.heizung[v.heiz] = true;
+      this.eco.cheer('funny');
+      this.burst(CHAT.heyOmi, 3, 2.5);
+      this.later(2.4, staunen);
+    };
     // (bezahlt beim Kauf, liveAktion: Begann gleich danach ein Ladestopp oder kam 40 Sekunden lang keine Lücke, war sie
     // früher nie zu hören, etwa jede dreißigste. 30.12.2026)
     this.extraDurchsage(v.bitte, voice, name, {
@@ -920,18 +973,10 @@ export class EreignissePart {
           // … und ebenso das Ende einer Szene, die gerade begonnen hat (30.12.2026: Heizung und OMI entfielen für immer)
           if (scene()) return void this.later(0.5, answer);
           answered = true;
-          this.say(v.omi, 'happy');
-          this.heizung[v.heiz] = true;
-          this.eco.cheer('funny');
-          this.burst(CHAT.heyOmi, 3, 2.5);
-          if (!v.adam) return;
-          this.later(2.4, () => {
-            if (scene()) return;
-            let said = null;
-            const d = this.speech.say(v.adam, 'adam', { onStart: (dd) => (said = this.ui.adam(v.adam, dd + 0.8)), onDrop: () => said && (said.t = 0) });
-            if (d) this.voiceUntil = Math.max(this.voiceUntil, this.t + d + 0.6);
-          });
+          this.say(v.omi, 'happy', { gleich: true, stale: Infinity, onStart: heizt, nachSatz: staunen });
         };
+        // (gleich am Ende der Bitte; meldet die Stimme es nicht, nach der geschätzten Dauer)
+        item.danach = answer;
         this.later(dur + 0.4, answer);
       },
     });
@@ -1186,8 +1231,8 @@ export class EreignissePart {
       this.burst(CHAT.sammel, 2, 3);
     }
 
-    // Polizei Gifhorn einfach mal so
-    if (T.police <= 0 && p.s > 2500 && !this.offAutobahn && !this.bau.active) {
+    // Polizei Gifhorn einfach mal so (nicht vor einer bezahlten Ehrenrunde: finishSammel)
+    if (T.police <= 0 && !this.ehrenrunde && p.s > 2500 && !this.offAutobahn && !this.bau.active) {
       T.police = rand(220, 340);
       this.eco.cheer('funny');
       this.callPolice(pick(POLICE_TEXTS));
@@ -1406,6 +1451,7 @@ export class EreignissePart {
     // FAHREN“ (Audit 9, Befund RD4, 16.12.2026: Die Laufschrift nannte beim Rechtsfahrgebot die falsche Seite)
     this.policeCar = this.traffic.police(this.player.s, seiten(text), this.player.speed, options);
     if (!this.policeCar) return false; // (gleich hinter dem Beginn einer Autobahn hat sie keinen Platz)
+    this.polizeiN++;
     this.burst(CHAT.police, 3, 2.5);
     this.later(1, () => this.cockpit.nomi.setMood('worried', 2.5));
     return true;

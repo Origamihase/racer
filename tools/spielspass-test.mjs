@@ -18,6 +18,8 @@ import { Stammgaeste, cleanStamm, STAMM_CFG } from '../src/game/stamm.js';
 import { PRAISE } from '../src/game/studio.js';
 import { startMemory, episodeMemory, rekordMemory } from '../src/game/gedaechtnis.js';
 import { WETTE, WETTEN } from '../src/game/wetten.js';
+import { MUSTER } from '../src/game/muster.js';
+import { untag } from '../src/game/parts/stream.js';
 import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase, gelbDecke, bauStil, bauStilName, bauGeraet, bauSchildArt } from '../src/world/baustelle-plan.js';
 import { tempoArt, tempoZahl } from '../src/world/tempo-land.js';
 import { ROAD } from '../src/textures.js';
@@ -682,12 +684,68 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     ok(S.log.chat.some((c) => MUSTER_LINES.schwer.includes(c.text)) && S.log.chat.some((c) => MUSTER_LINES.gruss.includes(c.text)), 'Chat sieht den reisenden Brunnen nicht');
   }
 
+  // Der Chat redet erst über das, was voraus fährt, wenn OMI es ansagt oder es zu sehen ist (Code-Audit 11 R81-A31,
+  // 31.12.2026, beim Mitlesen: „Ein Brunnen auf Reisen! ⛲🚛“ vier Sekunden vor „Achtung, Schwertransport voraus“, da fuhr
+  // er noch 600 m voraus. Und „Urlaubszeit! 🚐🚐🚐“ kam immer vier Sekunden nach dem Einsetzen, auch wenn man sie nie einholt)
+  for (const [art, saetze] of [['schwer', MUSTER_LINES.schwer], ['kolonne', MUSTER_LINES.kolonne]]) {
+    const tr = new Traffic({ add() {} }, { emit() {} });
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true, traffic: tr });
+    const g = S.game;
+    for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
+    S.step(5);
+    tr.reset();
+    // (OMI kommt noch nicht zu Wort)
+    const { say } = g;
+    let wartet = null;
+    g.say = function (text, mood, o) {
+      if (text === MUSTER_LINES.omiSchwer) wartet = o;
+      else say.call(this, text, mood, o);
+    };
+    const imChat = () => S.log.chat.filter((c) => saetze.map(untag).includes(c.text)).length;
+    const da = g.muster.start(art);
+    const wagen = art === 'schwer' ? g.muster.schwer.car : g.muster.kolonne;
+    ok(da && !!wagen && wagen.s - g.player.s > MUSTER.sicht + 100, `${art}: setzt nicht weit genug voraus ein`);
+    // so lange fährt der Wagen meter voraus
+    const voraus = (meter, sek) => {
+      for (let i = 0; i < sek * 4; i++) {
+        wagen.s = g.player.s + meter;
+        S.step(0.25);
+      }
+    };
+    voraus(MUSTER.sicht + 60, 12);
+    ok(!imChat(), `${art}: ${MUSTER.sicht + 60} m voraus und nicht angesagt, und der Chat schreibt „${S.log.chat.filter((c) => saetze.map(untag).includes(c.text))[0]?.text}“`);
+    // (sie sagt ihn an: Der Chat antwortet darauf. Die Kolonne sagt niemand an)
+    if (art === 'schwer') wartet.onStart(4);
+    else voraus(MUSTER.sicht - 20, 1);
+    voraus(MUSTER.sicht + 60, 9);
+    ok(imChat() >= 2, `${art}: angesagt oder zu sehen, und der Chat schreibt nur ${imChat()} Zeilen dazu`);
+    const n = imChat();
+    voraus(MUSTER.sicht - 20, 9);
+    ok(imChat() === n, `${art}: Der Chat freut sich ein zweites Mal über denselben`);
+  }
+  // (kommt sie gar nicht zu Wort, freut er sich, sobald der Brunnen zu sehen ist)
+  {
+    const tr = new Traffic({ add() {} }, { emit() {} });
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true, traffic: tr });
+    const g = S.game;
+    for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
+    S.step(5);
+    tr.reset();
+    g.say = () => {};
+    g.muster.start('schwer');
+    const { car } = g.muster.schwer;
+    for (let i = 0; i < 36; i++) {
+      car.s = g.player.s + MUSTER.sicht - 20;
+      S.step(0.25);
+    }
+    ok(S.log.chat.filter((c) => MUSTER_LINES.schwer.includes(c.text)).length === 3, 'OMI kommt nicht zu Wort, und der Chat sieht den Brunnen auf dem Tieflader nicht');
+  }
+
   // Wer dem Drängler Platz macht, hat den Job geschafft, auch wenn er sich damit Zeit lässt: „Dem Drängler Platz machen“
   // nennt keine Frist. Nur der Ton im Chat ist dann ein anderer. (Code-Audit 11 R78-A22, 24.12.2026: Nach mehr als zehn
   // Sekunden hieß es „Na endlich ist der vorbei“, und der Job blieb offen)
   {
     const { AKTIV_JOBS } = await import('../src/game/fivejobs.js');
-    const { MUSTER } = await import('../src/game/muster.js');
     const job = AKTIV_JOBS.find((j) => /Drängler/.test(j.text));
     for (const [sek, zeilen] of [[3, MUSTER_LINES.platz], [MUSTER.draengler.platz + 4, MUSTER_LINES.endlich]]) {
       const tr = new Traffic({ add() {} }, { emit() {} });
@@ -896,7 +954,6 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const tr = new Traffic({ add() {} }, { emit() {} });
     const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true, traffic: tr });
     const g = S.game;
-    const { MUSTER } = await import('../src/game/muster.js');
     // (der Fahrer der Prüfstände sieht echten Verkehr nicht und rempelt: Die Werkstatt soll die Fahrt hier nicht beenden)
     g.end = () => {};
     // Wie in der Dauerfahrt auch keine Festnahme: Sonst bleibt der Streifenwagen stehen, während der

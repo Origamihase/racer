@@ -1120,6 +1120,32 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(/\b20\d\d\b|\bFrüher\b|\bAb \d+ Zuschauern\b/.test(eigen(line)), `„${line}“ nennt eine Zuschauerzahl, die nicht stimmt`);
   }
   ok(glotz >= 5, `Nur ${glotz} Zeilen zur Zuschauerzahl nennen eine Zahl – sucht der Prüfstand noch?`);
+  // … auch in einem Zitat. (Code-Audit 11 R81-A22, 30.12.2026, beim Mitlesen: „Ich habe kein Erfolgsgeheimnis, deswegen sind
+  // wir immer noch nur 300“ schrieb der Chat neben einem Glotzometer von 960, und „zwischen 200 und 300 Zuschauern“ bei
+  // über 2.000. Ohne Jahr stehen hier nur die, in denen er etwas anderes zählt oder die immer stimmen)
+  const ANDERS_GEZAEHLT = [/^\[glotz\] Adam-Brauch: /, /^\[ort\] Adam fragt ja vorher immer /, /^\[laden\] Snack\? /, /10, 12 Leute klatschen/, /zwei Leute klatschen/,
+    /^Popcorn-Zeit! .*über 200 Leuten gleichzeitig zu essen/];
+  const GEZAEHLT = /„[^“]*(\b\d[\d.]*|\bzwei|\bhunderte) (Zuschauern?|Leuten?|Party ?[Pp]eople)\b[^“]*“|„[^“]*\b(nur|wieder) \d[\d.]*“/;
+  let gezaehlt = 0;
+  for (const line of zeilenAlle.filter((l) => GEZAEHLT.test(l))) {
+    gezaehlt++;
+    ok(/\b20\d\d\b|\b[Ff]rüher\b|\bhieß es\b/.test(eigen(line)) || tags(line).some((k) => /^ueber\d/.test(k)) || ANDERS_GEZAEHLT.some((re) => re.test(line)),
+      `„${line}“ zitiert eine Zuschauerzahl von damals ohne ihr Jahr, das Glotzometer zeigt eine andere`);
+  }
+  ok(gezaehlt >= 15, `Nur ${gezaehlt} Zitate mit einer Zuschauerzahl – sucht der Prüfstand noch?`);
+  // … und „schon wieder“ heißt es erst beim zweiten Mal: mit einem Stichwort, das ein Vorher kennt, mit einem Jahr, oder der
+  // Anlass selbst wiederholt sich (eine Serie knapper Manöver, das zuckende Wischblatt, das Netz nach dem Funkloch).
+  // (Code-Audit 11 R81-A23, 30.12.2026: „Steht schon wieder“ kam beim ersten Halt, „Schon wieder wenden“ bei der ersten Wende)
+  const VORHER = ['umgestellt', 'wieder', 'ziele', 'mehrabos', 'polizeiwieder', 'polizei3'];
+  const WIEDERHOLT = ['nearMissSerie', 'wiper', 'funklochBack'];
+  let nochmal = 0;
+  for (const [name, list] of Object.entries(CHAT)) {
+    for (const line of Array.isArray(list) ? list.filter((l) => /\bschon wieder\b/i.test(eigen(l))) : []) {
+      nochmal++;
+      ok(WIEDERHOLT.includes(name) || /\b20\d\d\b/.test(eigen(line)) || tags(line).some((k) => VORHER.includes(k)), `${name}: „${line}“ kann auch beim ersten Mal kommen`);
+    }
+  }
+  ok(nochmal >= 10, `Nur ${nochmal} Zeilen mit „schon wieder“ – sucht der Prüfstand noch?`);
   // … und misst eine Zeile heute an einer Zahl von damals, trägt sie das Stichwort mit genau dieser Zahl. (R74-A1: „Ostern
   // 2024 haben über 7000 zugeguckt. Da geht noch was“ konnte auch bei 30.000 Zuschauern kommen, „sind es wieder nur 3.000“
   // kam bei 2.486)
@@ -1874,6 +1900,27 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // (flott ist, was dem Chat nicht zu langsam ist: Beim Mitlesen, 24.12.2026, schwärmte er bei 109 km/h und gähnte bei 109)
   const grenze = [108, 124, 126].map((kmh) => ((p.speed = kmh / 3.6), [flott(), g.causeTrue('langsam')].join('/')));
   ok(grenze.join(' ') === 'false/true false/true true/false', `Stichwort zuegig und der Grund langsam bei 108, 124 und 126 km/h: ${grenze.join(', ')}`);
+}
+
+// --- Stichwort linkszu: nur, wo die linke Spur aufgehen kann ---------------------------------------------------------------
+// (Code-Audit 11 R81-A26, 30.12.2026, beim Mitlesen eines Streams nach Hannover: „Sonst fährt er ja immer rechts. Spendet mal
+// die linke Spur 😏“ stand im Chat, mitten in der Gasse einer Baustelle. Dort sind die linken Spuren gesperrt)
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+  const { game: g } = sim;
+  let [vorher, drin, danach] = [null, null, null];
+  for (let i = 0; i < 40 * 60 * 2 && danach === null; i++) {
+    sim.step(0.5);
+    if (g.offAutobahn || g.left.open || g.player.inLeftLane) continue;
+    const gilt = g.fits('[ab linkszu] Spendet mal die linke Spur');
+    if (!g.bau.active) drin === null ? (vorher = gilt) : (danach = gilt);
+    else if (g.bau.zone.entered) drin = (drin ?? false) || gilt;
+  }
+  ok(vorher === true && drin === false && danach === true, `Stichwort linkszu vor, in und hinter einer Baustelle: ${[vorher, drin, danach].join(', ')}`);
+  // … und wer sonst von der linken Spur redet, weiß, ob sie offen ist (die Töpfe leftLane… kommen nur, wenn sie aufgeht oder zugeht)
+  const reden = Object.entries(DATA.CHAT).flatMap(([topf, zeilen]) => (/^leftLane/.test(topf) || !Array.isArray(zeilen) ? [] : zeilen.filter((l) => /linke spur/i.test(l))));
+  for (const l of reden) ok(/^\[[^\]]*\blinks(zu)?\b/.test(l), `„${l}“ kommt, ob die linke Spur offen ist oder nicht`);
+  ok(reden.length >= 6, `nur ${reden.length} Zeilen reden von der linken Spur`);
 }
 
 // --- Stichwort vorn: nur, solange wirklich niemand vorbeizieht -----------------------------------------------------------
