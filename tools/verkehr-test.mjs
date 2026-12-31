@@ -369,6 +369,34 @@ const real = {};
   }
 }
 
+// Nach dem letzten Beitrag gibt er Gas. Ohne nachgeführtes Wunschtempo verschwand die
+// Streife bei 130 km/h lautlos, trocken mit beiden Ausbauten und bei Regen sogar ohne.
+{
+  const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
+  const { Player } = await import('../src/game/player.js');
+  const { sirenAt } = await import('../src/game/game.js');
+  const h = 1 / 30;
+  for (const [rain, stufe] of [[0, 3], [1, 0], [1, 3]]) for (const ehrenrunde of [false, true]) {
+    const P = new Player();
+    P.reset({ vmax: stufe, boost: stufe, bremse: 2 });
+    Object.assign(P, { s: 8500, x: LANE(3), speed: 130 * KMH, cruiseSet: 130 * KMH });
+    const B = buehne({ keim: 3, spieler: P, env: { difficulty: 1, leftOpen: false, rain } });
+    B.tr.update(h, 0, P, B.env);
+    const pol = B.tr.police(P.s, 'X', P.speed, { ehrenrunde });
+    let ton = false, vorbei = false;
+    for (let i = 1; pol && i <= 45 * 30; i++) {
+      P.update(h, { steer: 0, throttle: 1, brake: 0 }, { wet: rain });
+      B.tr.update(h, i * h, P, B.env);
+      if (!B.tr.cars.includes(pol)) break;
+      if (sirenAt(pol.s - P.s) > 0) ton = true;
+      if (pol.s > P.s + 5) { vorbei = true; break; }
+    }
+    const ort = 'Vollgas bei 130, Regen ' + rain + ', Ausbau ' + stufe;
+    if (ehrenrunde) ok(pol && ton && vorbei, ort + ': Ehrenrunde bleibt zurück');
+    else ok(pol && !ton && !vorbei, ort + ': Eine gewöhnliche Streife verfolgt ihn auch bei Vollgas');
+  }
+}
+
 // Steht Mini Adam auf derselben Spur auf der Bremse, reicht der Abstand
 // zum anderen Wagen allein nicht. Der Auffahrschutz darf nicht eingreifen.
 {

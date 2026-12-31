@@ -1321,7 +1321,11 @@ export class Traffic {
     // (und wer im Kriechen scharf eingelenkt hinauszieht, wird dabei nicht schneller, als er so lenken kann – erst
     // drüben gibt er Gas. So zählt bis dahin der Weg: Nach kriechWeg Metern ist er drüben, auch wenn vor ihm einer steht)
     const eng = c.change && c.change.eng ? kriechWeg(c, c.change.dur) / c.change.dur : Infinity;
-    const v0 = Math.min(this.beiNaesse(c.v0, c.truck), vc, eng, c.weg ? this.zurueckfallen(c) : Infinity);
+    // Gibt er nach dem Ruf Gas, muss die bezahlte Runde noch aufholen können. Bei Regen
+    // wird auch ihr Mehrtempo kleiner. Kurven, Sperren und die Abstände gelten weiter.
+    let wunsch = this.beiNaesse(c.v0, c.truck);
+    if (c.ehrenrunde && c.sirens) wunsch = Math.max(wunsch, R.P.speed + this.beiNaesse(POLICE_GAIN, false));
+    const v0 = Math.min(wunsch, vc, eng, c.weg ? this.zurueckfallen(c) : Infinity);
     c.vZiel = v0;
     const Tn = this.Tn;
     const V = this.voraus(R, c);
@@ -2986,6 +2990,7 @@ export class Traffic {
     const car = this.spawn(s, lane, { kind: 'polizei', speed: los, v0: v, behavior: 'polizei' });
     // im Einsatz: Sie bleibt auf ihrer Spur, statt sich rechts einzuordnen, und nimmt auf niemanden Rücksicht – die
     // anderen machen ihr Platz (decide, Blaulicht)
+    car.ehrenrunde = ehrenrunde;
     car.f.rechts = 0;
     car.f.hoef = 0;
     car.passed = true; // kommt von hinten – erst wenn sie vorbei ist, kann man sie überholen
