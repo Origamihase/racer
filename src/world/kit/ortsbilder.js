@@ -23,6 +23,7 @@ import { gutBroellin, kirchenBurghaun, pfarrkircheMellieha, vineta } from './ort
 import { blockProra, marienkircheOder, wasserturmMittweida, wendalinus } from './ortsbild-turmplatz.js';
 import { villaMarianne, villaVeranden } from './ortsbild-binz.js';
 import { stockyards } from './ortsbild-fortworth.js';
+import { rasmusKvarn } from './ortsbild-roettle.js';
 import { ehrenmal, godesburg, sparrenburg, tetraederHalde } from './ortsbild-burgberge.js';
 import { segel, wasserfall } from './ortsbild-wasser.js';
 import {
@@ -456,7 +457,7 @@ export function ortsbilder() {
   platz('Molde', 'Weiße Segel und Rosen am Fjord', kirsch(12), giebel(11, 10, weiss, grau), segel(18, weiss));
   platz('Monaco', 'Casino von Monte-Carlo', casinoMonteCarlo);
   platz('Monheim', 'Schelmenturm und Backsteingiebel', giebel(10, 8), klinker(tor(8, 20, rot, schiefer)), giebel(9, 9, sand));
-  platz('Monterrey', 'Glasbauten unter dem Cerro de la Silla', buero(9, 21, glas), buero(7, 15, weiss), cerroSilla);
+  platz('Monterrey', 'Glasbauten unter dem Cerro de la Silla', buero(9, 14, glas), buero(7, 10, weiss), cerroSilla);
   platz('Montpellier', 'Opéra Comédie', operMontpellier);
   platz('München', 'Neues Rathaus mit dem Glockenspiel', rathausMuenchen);
   platz('Mülheim an der Ruhr', 'Schloss Broich', bruchstein(turm('wehr', 8, 19, stein)), bruchstein(land(16, 12, stein, schiefer)), bruchstein(boegen(1, 8, 7, grau)));
@@ -517,7 +518,7 @@ export function ortsbilder() {
   platz('Roßhaupt', 'Zwiebelturm in Rozvadov', tanne(14), kirche(11, 9, weiss, grau), zwiebel(5, 17, gelb, schiefer));
   platz('Rumia', 'Kaschubische Giebel und Kiefern', giebel(10, 8, sand, rot), tanne(16), giebel(9, 8, weiss, schiefer));
   platz('Rust', 'Schloss Balthasar im Freizeitpark', rund(6, 18, sand, rot), fach(13, 10, weiss, rot), rund(6, 18, sand, rot));
-  platz('Röttle', 'Rote Mühle am Wasserfall', giebel(11, 8, rot, schiefer), rad('holz', 3.8, holz), wasserfall('stufen', 18, 9));
+  platz('Röttle', 'Mühle am Wasserfall', rasmusKvarn, wasserfall('stufen', 18, 9));
   platz('Rüdersdorf bei Berlin', 'Schachtofenbatterie im Museumspark', schlot(21), schlot(21), schlot(21), schlot(21), boegen(3, 14, 7, ziegel));
   platz('Rüdesheim', 'Fachwerk in der Drosselgasse', fach(7, 11, sand), fach(8, 13, weiss, ton), fach(7, 10, gelb, holz), fach(8, 12, rosa));
   platz('Saarbrücken', 'Häuser am St. Johanner Markt', marktSaarbruecken);
@@ -624,7 +625,7 @@ export function ortsbilder() {
   platz('Zilshausen', 'Hunsrückdorf mit Schieferturm', fach(10, 8, weiss), spitz(5, 21, grau), tanne(15));
   platz('Zinnwald-Georgenfeld', 'Bergwerk im Osterzgebirge', tanne(14), rad('foerderturm', 3.8, holz), giebel(10, 7, weiss, grau));
   platz('Zürich', 'Fraumünster mit der grünen Turmnadel', fraumuensterZuerich);
-  platz('Èze', 'Felsendorf über dem Mittelmeer', palme(14), uhr(7, 23, gelb, ton), eze);
+  platz('Èze', 'Felsendorf über dem Mittelmeer', eze);
   dahinter('Überlingen', 'Münster und Fachwerk am Bodensee', fach(10, 11, weiss, ton), spitz(8, 30, stein, rot), segel(17, weiss));
   platz('Überlingen', 'Greth und Fauler Pelz am Landungsplatz', landungsplatzUeberlingen);
   platz('SkylineTV-LIVE-Stadt', 'Skyline aus Umzugskartons', pappe);

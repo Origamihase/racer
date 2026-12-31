@@ -185,11 +185,11 @@ export const tetraederHalde = davorFrei(teil(42, 20.6, 29, b => {
 const ehrenziegel = mix(BACKSTEINE.klinker[3], FASSADE.nussbaum, 0.16);
 const ehrendunkel = mix(BACKSTEINE.klinker[1], FASSADE.nussbaum, 0.3);
 /** Der Turm ist hinten senkrecht und schwingt nach vorn und zu beiden Seiten weit aus: [Höhe, halbe Breite, vordere Kante]. */
-const SCHWUNG = [[0, 8.3, 0], [3.9, 8, -0.5], [4.6, 7.9, -0.7], [6.6, 7.1, -1.6], [8.6, 6.25, -2.6], [10.6, 5.3, -3.4], [12.8, 4.35, -4.1], [15.2, 3.6, -4.6], [18, 3.05, -5], [22, 2.75, -5.3], [34.4, 2.5, -5.6]];
+const SCHWUNG = [[0, 8.35, 0], [3.4, 8.3, -0.4], [4.3, 7.8, -0.7], [5.5, 6.2, -1.1], [6.6, 5.05, -1.6], [8.5, 3.9, -2.55], [11, 3.35, -3.5], [14.5, 3.12, -4.4], [18, 2.98, -5], [22, 2.8, -5.3], [34.4, 2.4, -5.6]];
 export const ehrenmal = davorFrei(klinker(teil(42, 14.6, 38, b => {
   const { F, lod } = b;
   const hinten = -13.6;
-  const stufen = lod ? SCHWUNG.filter((_, i) => i !== 2 && i !== 4 && i !== 7) : SCHWUNG;
+  const stufen = lod ? SCHWUNG.filter((_, i) => i !== 2 && i !== 4 && i !== 7 && i !== 9) : SCHWUNG;
   // (Normalen fast waagerecht: So laufen die Backsteine auch über den Schwung, citycore.js schwung)
   const wand = (ecken, [nx, nz]) => F.mesh(ecken.flat(), ecken.flatMap(() => [nx * 0.996, 0.09, nz * 0.996]), [0, 1, 2, 0, 2, 3], ehrenziegel, { schwung: true });
   b.at(0, 0, -0.6, 0, () => {
@@ -202,11 +202,11 @@ export const ehrenmal = davorFrei(klinker(teil(42, 14.6, 38, b => {
     }
     const [y, w, z] = stufen.at(-1);
     F.box(0, y, (z + hinten) / 2, 2 * w, 0.05, z - hinten, FASSADE.kiesel, { skip: 'b' });
-    F.box(0, y, hinten + 2.9, 3, 3.5, 5.4, ehrendunkel, { skip: 'b' });
-    if (!lod) for (const x of [-1.1, 0, 1.1]) F.box(x, y + 3.5, hinten + 2.9, 0.4, 0.6, 5.2, ehrendunkel);
-    // Unten zwei kleine Türen neben der dunklen Tafel
-    for (const x of [-4.9, 4.9]) F.box(x, 0, -0.12, 1.2, 2.3, 0.3, P.walnut);
-    F.box(0, 0.6, -0.14, 5.6, 2.4, 0.3, ehrendunkel);
+    F.box(0, y, hinten + 2.9, 2.7, 3.1, 5.4, ehrendunkel, { skip: 'b' });
+    // Vorn ist der Fuß gerade abgeschnitten: dunkle Mauer, darüber ein heller Streifen, links und rechts je eine Tür
+    F.box(0, 0, -0.35, 10.4, 4.3, 0.9, ehrendunkel, { skip: 'bk' });
+    F.box(0, 4.3, -0.4, 10.7, 0.26, 1.1, FASSADE.kiesel, { skip: 'k', bottom: true });
+    for (const [x, tuer] of [[-3.55, P.walnut], [3.55, FASSADE.kiesel]]) F.box(x, 0, 0.12, 1.1, 2.3, 0.1, tuer, { skip: 'kb' });
   });
   // Links und rechts die Laube aus gemauerten Pfosten, sie öffnet sich im Bogen zum Platz
   const bogen = t => [9.6 + 10.6 * t, -9.6 + 7.4 * t * t];

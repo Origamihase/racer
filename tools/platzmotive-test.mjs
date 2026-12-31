@@ -11,7 +11,8 @@
 //     Bögen in Regensburg fließt Wasser.
 //  6. Burgberge (ortsbild-burgberge.js): Godesburg, Sparrenburg und der Tetraeder in Bottrop stehen oben auf einem grünen Berg, das
 //     Ehrenmal in Laboe schwingt unten weit aus und ist bis zum Fuß gemauert, das Goldene Dachl hat ein goldenes Dach.
-//  7. Bauten nach Fotos (ortsbild-burgtor, -hafenstadt, -lahti, -kirchplatz, -fasanerie, -turmplatz, -fortworth, -pegelturm, -rheinorte, -seekirchen, -kurorte, -stadtzeichen): Jeder hat
+//     Seit dem 31.12.2026 auch: Das Dach des Grazer Uhrturms ist höher als breit, und der Erker in Innsbruck steht auf zwei Pfeilern.
+//  7. Bauten nach Fotos (ortsbild-burgtor, -hafenstadt, -lahti, -kirchplatz, -fasanerie, -turmplatz, -fortworth, -pegelturm, -rheinorte, -seekirchen, -kurorte, -stadtzeichen, -roettle): Jeder hat
 //     den Umriss, an dem man ihn erkennt, und keiner geht als ein anderer durch. Vorher waren es Türme und Kästen aus dem Baukasten.
 //  8. Die Bodenseefähre schwimmt im Becken, links und rechts von ihr bleibt Wasser, und unter dem Kragarm der Containerbrücke liegt Wasser.
 //     Vorher stand die große Ostseefähre auch am Bodensee, und der Lastkahn der Brücke hatte keinen Hafen.
@@ -24,8 +25,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 installDom();
-const { Bau } = await import('../src/world/kit/citycore.js');
-const { PAL, STEIN } = await import('../src/world/kit/palette.js');
+const { Bau, mix } = await import('../src/world/kit/citycore.js');
+const { BLUMEN, FASSADE, PAL, STEIN } = await import('../src/world/kit/palette.js');
 const { grazerUhr } = await import('../src/world/kit/ortsbild-motive.js');
 const { haus } = await import('../src/world/kit/ortsbild-bau.js');
 const { segel, wasserfall } = await import('../src/world/kit/ortsbild-wasser.js');
@@ -33,7 +34,7 @@ const berge = { ...await import('../src/world/kit/ortsbild-fels.js'), langeAnna:
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
-const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
+const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen', 'roettle'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
 const binz = await import('../src/world/kit/ortsbild-binz.js');
 const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
@@ -223,14 +224,14 @@ const FELSEN = {
   hohentwiel: h => h[4] > 0.55 * hoechste(h) && h[35] < 0.45 * hoechste(h) && h.indexOf(hoechste(h)) < 20,
   // ein Tafelberg: über die halbe Breite fast gleich hoch
   monteKali: h => h.filter(y => y > 0.85 * hoechste(h)).length >= 20 && hoechste(h) < 18,
-  // der Sattel: zwei Höhen, dazwischen gut ein Zehntel tiefer, aber keine Lücke
+  // der Sattel: zwei fast gleiche Höhen, dazwischen gut ein Zehntel tiefer, aber keine Lücke, und der Berg ist viel breiter als hoch
   cerroSilla: h => {
     const [a, e] = [hoechste(teilVon(h, 0, 0.45)), hoechste(teilVon(h, 0.55, 1))];
     const tal = tiefste(h.slice(h.indexOf(a), h.lastIndexOf(e) + 1));
-    return Math.min(a, e) - tal > 0.1 * hoechste(h) && tal > 0.5 * hoechste(h);
+    return Math.min(a, e) > 0.88 * hoechste(h) && Math.min(a, e) - tal > 0.1 * hoechste(h) && tal > 0.5 * hoechste(h) && hoechste(h) < 20;
   },
-  // eine Kuppe voller Häuser, in der Mitte die Burg
-  eze: h => stufen(h) >= 3 && hoechste(teilVon(h, 0.4, 0.7)) === hoechste(h) && h[2] < 0.4 * hoechste(h) && h[37] < 0.45 * hoechste(h),
+  // links steigen die Häuser in Stufen an, in der Mitte der Kirchturm und dahinter höher die Burg, rechts bricht der Fels ab
+  eze: h => stufen(h) >= 3 && hoechste(teilVon(h, 0.4, 0.5)) > 0.8 * hoechste(h) && hoechste(teilVon(h, 0.4, 0.5)) < 0.98 * hoechste(h) && tiefste(teilVon(h, 0.5, 0.6)) > 0.7 * hoechste(h) && hoechste(teilVon(h, 0.4, 0.7)) === hoechste(h) && h[2] < 0.4 * hoechste(h) && h[37] < 0.45 * hoechste(h),
   // eine geschlossene Wand über der ganzen Breite
   petra: h => tiefste(teilVon(h, 0.05, 0.95)) > 0.7 * hoechste(h),
   // Helgoland: links die Steilküste, rechts frei im Wasser der Pfeiler, höher als alles andere und oben nur noch halb so breit wie am Fuß
@@ -255,6 +256,18 @@ for (const lod of [0, 1]) {
   const graz = bauen(berge.schlossberg(grazerUhr), lod).flaechen;
   const berg = Math.max(...graz.filter(f => f.col === PAL.grass[1] || f.col === PAL.grass[2]).map(f => spanne(f.punkte, 1)[1]));
   pruefe(berg > 20 && Math.max(...graz.flatMap(f => f.punkte.map(p => p[1]))) > berg + 8, `Graz, lod ${lod}: Der Uhrturm steht nicht auf dem Berg (${berg.toFixed(1)} m)`);
+  // und sein Dach ist höher als breit, darunter steht der Wehrgang mit seinen Erkern weit über den Schaft hinaus. Bis zum 31.12.2026
+  // lag eine flache Pyramide auf einem schmalen Kranz
+  const uhr = bauen(grazerUhr, lod).flaechen;
+  const helm = uhr.filter(f => f.col === PAL.darkMetal).flatMap(f => f.punkte);
+  const schaft = uhr.filter(f => f.col === PAL.chalk).flatMap(f => f.punkte);
+  const gang = uhr.flatMap(f => f.punkte).filter(p => p[1] > 11.5 && p[1] < 15.5);
+  const lang = (punkte, i) => spanne(punkte, i)[1] - spanne(punkte, i)[0];
+  pruefe(lang(helm, 1) > lang(helm, 0), `Graz, lod ${lod}: Das Dach ist flach (${lang(helm, 1).toFixed(1)} m hoch, ${lang(helm, 0).toFixed(1)} m breit)`);
+  pruefe(lang(gang, 0) > 1.5 * lang(schaft, 0), `Graz, lod ${lod}: Der Wehrgang ist nur ${lang(gang, 0).toFixed(1)} m breit, der Schaft ${lang(schaft, 0).toFixed(1)} m`);
+  // Èze: Die gelbe Kirche steht oben auf dem Fels, ihr Turm überragt das Schiff. Vorher stand dort ein Uhrturm neben dem Berg
+  const kirche = bauen(berge.eze, lod).flaechen.filter(f => f.col === mix(FASSADE.lehm, BLUMEN.gelb, 0.18)).flatMap(f => f.punkte);
+  pruefe(kirche.length > 12 && spanne(kirche, 1)[0] > 5 && spanne(kirche, 1)[1] > spanne(kirche, 1)[0] + 6, `Èze, lod ${lod}: Auf dem Fels steht keine Kirche`);
   // Helgoland: Das Meer reicht über die ganze Breite, und der Fels liegt in dünnen, durchlaufenden Lagen
   const insel = bauen(berge.langeAnna, lod).flaechen;
   const meer = insel.filter(f => f.eimer === 'W').flatMap(f => f.punkte);
@@ -285,11 +298,12 @@ for (const lod of [0, 1]) {
   // Gegenprobe: der alte Turm zu ebener Erde
   const alt = umriss(bauen(turm('zinnen', 9, 30, STEIN.granit), lod).flaechen);
   pruefe(!Object.values(BURGEN).some(passt => passt(alt, 0)), `lod ${lod}: ein Turm ohne Berg geht als Burgberg durch`);
-  // Laboe: oben schmal, unten weit ausschwingend, die Kante dazwischen hohl und nicht gerade
+  // Laboe: oben schmal, unten weit ausschwingend, die Kante dazwischen hohl und nicht gerade. Der Schwung beginnt erst im unteren Viertel,
+  // bis zum 31.12.2026 war der Turm auf elf Metern Höhe schon doppelt so breit wie oben (Foto in plan/ORTE.md)
   const ehren = h => {
     const breite = y => h.filter(z => z > y).length;
-    const [oben, mitte, unten] = [breite(28), breite(11), breite(3.6)];
-    return hoechste(h) > 36 && oben <= 6 && unten >= 2.5 * oben && mitte < (oben + unten) / 2 && mitte > oben;
+    const [oben, elf, mitte, unten] = [breite(28), breite(11), breite(7.5), breite(3.6)];
+    return hoechste(h) > 36 && oben <= 6 && unten >= 2.5 * oben && mitte < (oben + unten) / 2 && mitte > oben && elf <= oben + 1;
   };
   const form = umriss(bauen(burgen.ehrenmal, lod).flaechen);
   pruefe(ehren(form), `Laboe, lod ${lod}: Der Turm schwingt unten nicht aus (${form.map(y => y.toFixed(0)).join(' ')})`);
@@ -317,6 +331,20 @@ for (const fern of [false, true]) {
     if (n.y > 0.3 * n.length() && C.getZ(i) < 0.2 * C.getX(i) && C.getY(i) > 0.3 * C.getX(i)) gold += n.length() / 2;
   }
   pruefe(gold > 20, `Innsbruck, ${fern ? 'fern' : 'nah'}: nur ${gold.toFixed(1)} m² goldenes Dach`);
+  // Der Erker steht links und rechts auf einem Pfeiler, und seine Wappen sind aus Stein. Bis zum 31.12.2026 hing er frei, die Wappen
+  // waren rot, gelb und blau
+  const { position: O, color: T } = kit.landmarks.geo('goldenesDachl', fern).fixed.attributes;
+  const [fuss, bunt] = [[0, 0], [0]];
+  for (let i = 0; i < O.count; i++) {
+    const [x, y, z] = [O.getX(i), O.getY(i), O.getZ(i)];
+    if (Math.abs(x) > 3.3 || z < -1.5) continue;
+    if (y < 0.3 && Math.abs(x) > 2) fuss[x < 0 ? 0 : 1]++;
+    const t = [T.getX(i), T.getY(i), T.getZ(i)];
+    if (y > 5.5 && y < 6.6 && Math.max(...t) > 4 * Math.min(...t)) bunt[0]++;
+  }
+  if (process.env.ZEIGE) console.log('Innsbruck', fern, fuss, bunt);
+  pruefe(fuss[0] && fuss[1], `Innsbruck, ${fern ? 'fern' : 'nah'}: Der Erker hängt in der Luft`);
+  pruefe(!bunt[0], `Innsbruck, ${fern ? 'fern' : 'nah'}: ${bunt[0]} Ecken der Wappen sind bunt`);
 }
 
 // Stadion und Hang in Lissabon: Von der Straße aus steht dort keine kahle Wand. Gemessen wird in einem Raster von einem Meter, welcher
@@ -420,6 +448,8 @@ const NACH_FOTO = {
   pfarrkircheMellieha: h => max(h, 0.18, 0.28) > 0.96 && max(h, 0.74, 0.82) > 0.96 && max(h, 0.46, 0.54) > 0.76 && max(h, 0.46, 0.54) < 0.9 && min(h, 0.3, 0.7) > 0.5 && max(h, 0, 0.09) < 0.36,
   // das lange, niedrige Gutshaus, rechts der viereckige Turm mehr als doppelt so hoch
   gutBroellin: h => breite(h, 0.9) >= 6 && breite(h, 0.9) <= 8 && min(h, 0.78, 0.92) > 0.9 && max(h, 0, 0.74) < 0.5 && max(h, 0.95, 1) < 0.2,
+  // rechts die Mühle mit ihrem Giebel, links nur die Rinne auf ihren Pfosten
+  rasmusKvarn: h => mitte(h) > 0.62 && mitte(h) < 0.76 && max(h, 0.02, 0.33) < 0.42 && min(h, 0.02, 0.33) > 0.3 && breite(h, 0.9) <= 14 && h[39] < 0.5,
   // die lange Wand aus Reisig, oben gerade, rechts nur wenig höher das neue Haus mit dem flachen Dach
   gradierwerkSassendorf: h => min(h, 0, 0.82) > 0.87 && max(h, 0, 0.82) < 0.93 && min(h, 0.88, 1) > 0.97,
   // die niedrige Wand, rechts das hohe Haus am Kopfende mit seinem Dachreiter
