@@ -539,6 +539,9 @@ console.log('10. Vorlesen:');
   // jeder Job lässt sich vorlesen: ein kurzer Satz ohne Zeichen, über die eine Stimme stolpert (km/h, 3×, 1.000), und er
   // verlangt dasselbe wie die Zeile in der Liste
   const ZAHL = { 3: 'dreimal', 8: 'acht', '1.000': 'tausend' };
+  // (gezählt wird nur, solange etwas fällt. „Im Schnee fahren“ klang auch nach einer verschneiten Landschaft unter blauem Himmel. #680)
+  const wetter = JOB_TEMPLATES.find((j) => j.stat === 'rainDistance');
+  for (const t of [wetter.text, wetter.sag, wetter.wenn]) ok(/Regen/.test(t) && !/Schnee(?!fall)/.test(t), `Job zum Wetter: „${t}“ klingt nach liegendem Schnee`);
   for (const j of [...AKTIV_JOBS, ...JOB_TEMPLATES]) {
     ok(/^[A-ZÄÖÜ][\p{L}\d, -]+\.$/u.test(j.sag || '') && j.sag.length <= 62, `${j.id}: „${j.sag}“ lässt sich nicht gut vorlesen`);
     ok((j.text.match(/[\p{L}-]{5,}|\d{3}/gu) || []).some((w) => (j.sag || '').includes(w)), `${j.id}: vorgelesen „${j.sag}“, in der Liste „${j.text}“`);

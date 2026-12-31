@@ -2197,7 +2197,7 @@ export const JOB_TEMPLATES = [
   { id: 'park1', text: 'An der Ladesäule den Akku füllen', sag: 'Füll an der Ladesäule den Akku.', goal: 1, stat: 'parkCharges', wenn: 'du an der Ladesäule den Akku füllst' },
   { id: 'dist50', text: '50 km Strecke schaffen', sag: 'Schaffe 50 Kilometer Strecke.', goal: 50000, stat: 'distance', wenn: 'du 50 km weit kommst' },
   { id: 'blitzfrei', text: 'An einem Blitzer vorbei, ohne geblitzt zu werden', sag: 'Fahr an einem Blitzer vorbei, ohne geblitzt zu werden.', goal: 1, stat: 'blitzerClean', wenn: 'du brav am Blitzer vorbeikommst' },
-  { id: 'rain8', text: '8 km im Regen oder Schnee fahren', sag: 'Fahr acht Kilometer im Regen oder im Schnee.', goal: 8000, stat: 'rainDistance', wenn: 'du 8 km im Regen oder Schnee durchhältst' },
+  { id: 'rain8', text: '8 km bei Regen oder Schneefall fahren', sag: 'Fahr acht Kilometer bei Regen oder Schneefall.', goal: 8000, stat: 'rainDistance', wenn: 'du 8 km bei Regen oder Schneefall durchhältst' }, // (liegt der Schnee nur, zählt es nicht, #680)
 ];
 
 // Reise: OMIs Akku-Warnungen nennen einen Ladeplatz mit Entfernung (akku.js journeyBattery: ein Ladepark oder die
