@@ -76,6 +76,10 @@ for (const fall of ['zitat', 'jobs', 'radio']) {
   for (const netz of [true, false]) {
     const S = makeStream({ driver: DRIVERS.mittel, seed: 36, endless: true, live: true });
     const g = S.game;
+    // (bis zum Tausch der Sprachausgabe spricht jeder Satz sofort: Sonst begänne einer, der noch auf seinen Gong wartet, erst
+    // danach, und das Radio bliebe für ihn leise, obwohl die neue Warteschlange ihn nicht kennt)
+    const { say } = g.speech;
+    g.speech.say = (text, stimme, o) => say(text, stimme, o && { ...o, gong: null });
     S.step(20);
     const sp = new Speech();
     g.speech = sp;
