@@ -13,6 +13,9 @@ const VORWORT = new Map([
   ['Wurster Nordseeküste', { in: 'an der', aus: 'von der', nach: 'an die', an: 'an die' }],
 ]);
 
+/** Ist der Ort name eine Insel? Wer dort auf der Straße ist, ist schon da. */
+export const istInsel = (name) => VORWORT.get(name) === INSEL;
+
 /** Das Vorwort wort („in“, „aus“, „nach“, „an“, auch groß) und der Ort name, wie man beides sagt: „auf Sylt“. */
 export function vorOrt(wort, name) {
   const w = VORWORT.get(name)?.[wort.toLowerCase()];

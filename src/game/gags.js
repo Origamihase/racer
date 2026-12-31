@@ -11,6 +11,7 @@ import { BOTS, SCHOENNBRUN, GAGS, viewerNameAt, fillTemplate, canBuy } from '../
 import { OHNE_MITLEIDSKAUF } from '../data-erlebnisse.js';
 import { MARKT_KAUF } from '../data-weihnachtsmarkt.js';
 import { fmtCent, fmtNum, kontoStand } from '../util.js';
+import { istInsel } from '../ortsform.js';
 import { folge, stapel, verteilt, zufall } from '../zufall.js';
 import { schrankeOf } from '../world/xxl/schranke.js';
 import { gradAmOrt } from '../world/temperatur.js';
@@ -397,7 +398,7 @@ export class StreamGags {
         // gesagt wird, was im Moment der Zeile stimmt (der Ort kann inzwischen erreicht sein: dann nichts)
         this.later(this.between(0.6, 2.2), () => {
           const now = this.nextTown();
-          const fits = T.geo.filter((l) => g.fits(l));
+          const fits = (now && istInsel(now.name) ? T.insel : T.geo).filter((l) => g.fits(l));
           if (now && fits.length) this.say(fillTemplate(fits[Math.floor(pick * fits.length)].replace(/^\[[^\]]*\] /, ''), { ort: now.name }), name);
         });
       }

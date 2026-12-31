@@ -15,6 +15,8 @@
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
 import { FERNZIEL, bidSecs } from '../src/game/navi.js';
+import { CHAT } from '../src/data.js';
+import { untag } from '../src/game/parts/stream.js';
 import { fernAnkunft } from '../src/game/parts/ziel.js';
 import { fmtClock } from '../src/util.js';
 
@@ -210,6 +212,7 @@ console.log('5. Hinweis zum Ort und „Bitte wenden“:');
     },
   };
   const zeilen = [];
+  const WENDE = new Set(CHAT.ortWende.map(untag));
   for (const [name, weg] of Object.entries(WEGE)) {
     for (const wende of [true, false]) {
       const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true });
@@ -225,6 +228,7 @@ console.log('5. Hinweis zum Ort und „Bitte wenden“:');
         return { ...r, type: 'exit', then: { ...r.then, wende } };
       };
       const vor = S.log.toast.length;
+      const vorChat = S.log.chat.length;
       weg(g, t);
       g.T.bid = 99;
       ok(nv.target === t, `${name}: ${t.name} steht nicht im Navi`);
@@ -237,6 +241,11 @@ console.log('5. Hinweis zum Ort und „Bitte wenden“:');
       const zurueck = rand.filter((x) => /„Bitte wenden“/.test(x));
       ok(ort.length === 1 && ort[0] === '📍 ' + t.note, `${name}: Hinweis zu ${t.name} am Rand ${ort.length}-mal (${ort.join(' | ')})`);
       ok(zurueck.length === (wende ? 1 : 0), `${name}, ${wende ? 'die Route führt zurück' : 'die Route führt voraus'}: „Bitte wenden“ steht ${zurueck.length}-mal am Rand`);
+      // … und der Chat antwortet erst darauf (Audit 11 R82-A35: „Wenn möglich, bitte wenden. OMI hat gesprochen 😂“ stand
+      // zwei Sekunden vor dem Navi da)
+      const tafel = S.log.toast.slice(vor).find((x) => /„Bitte wenden“/.test(x.text));
+      const dazu = S.log.chat.slice(vorChat).filter((m) => !m.bot && WENDE.has(m.text));
+      ok(dazu.every((m) => tafel && m.t > tafel.t) && dazu.length === (wende && name === 'Gebot' ? 1 : 0), `${name}, ${wende ? 'die Route führt zurück' : 'die Route führt voraus'}: Das Navi sagt „Bitte wenden“ ${tafel ? `bei ${tafel.t.toFixed(1)} s` : 'nicht'}, der Chat ${dazu.map((m) => `bei ${m.t.toFixed(1)} s „${m.text}“`).join(' · ') || 'nichts dazu'}`);
       if (wende) zeilen.push(`${name}: ${ort[0]}`);
     }
   }

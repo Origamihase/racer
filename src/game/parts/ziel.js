@@ -572,7 +572,9 @@ export class ZielPart {
       if (plan.kind !== 'bontana') this.memes.bid(bidder, t, next.delay);
       this.onMood('curious', 1);
       this.zielHinweise(t, nv.wende);
-      if (nv.wende) this.later(1.5, () => this.chat(this.chatLine(CHAT.ortWende)));
+      // (erst nach dem Navi: „Wenn möglich, bitte wenden. OMI hat gesprochen 😂“ stand im Chat, zwei Sekunden bevor es das
+      // am Rand sagte. Code-Audit 11 R82-A35, 31.12.2026, beim Mitlesen)
+      if (nv.wende) this.later(5, () => nv.target === t && this.chat(this.chatLine(CHAT.ortWende)));
     }
   }
 

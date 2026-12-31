@@ -519,6 +519,9 @@ export const GAGS = {
   tracker: {
     seite: 'Glotzometer',
     geo: ['[gleich] Laut Geo-Tracker bist du gleich in {ort} 📍', '[gleich] Geo-Tracker sagt: gleich {ort}! 📍', '[gleich] Mein Geo-Tracker meldet: {ort} kommt gleich 👀'],
+    // (Sylt und Helgoland: Kurz vor dem Ort ist er seit der Überfahrt schon dort. Code-Audit 11 R82-A36, 31.12.2026, beim
+    // Mitlesen: „Laut Geo-Tracker bist du gleich auf Helgoland“ schrieb der Chat eine Minute nach der Fähre)
+    insel: ['[gleich] Laut Geo-Tracker bist du schon in {ort} 📍', '[gleich] Geo-Tracker sagt: {ort} erreicht! 📍', '[gleich] Mein Geo-Tracker meldet: Du bist jetzt in {ort} 👀'],
     glotz: ['[glotz] Laut Glotzometer schauen gerade {n} zu 📈', '[glotz] Glotzometer sagt: {n} Partypeople im Stream 👀', '[glotz] Glotzometer-Check: {n} Zuschauer, läuft 📈'],
   },
   // „Das Leid mit der Paketsuche“: Paketfuchs verfolgt ein Paket für Mini Adam beim ausgedachten Zusteller
@@ -758,7 +761,7 @@ export const CHAT = {
   bidCalm: ['Endlich ein Ziel mit Sitzfleisch 🙏', 'Ziel stabil. Vorerst.', 'Bleibt es jetzt dabei?', 'Ruhe im Navi. Verdächtig.',
     'Na also, wir haben ein Ziel'],
   // geboten wird in Zehnern, bis in die Hunderte: Chaos am Anfang der Runde, großes Gebot
-  zehnerChaos: ['Zehner drauf! 🤑', '+10 €!', 'Zehner-Krieg 😂', 'Das Navi dreht durch', 'Wohin denn jetzt?!',
+  zehnerChaos: ['[zehner] Zehner drauf! 🤑', '[zehner] +10 €!', 'Zehner-Krieg 😂', 'Das Navi dreht durch', 'Wohin denn jetzt?!',
     '[umgestellt] Überboten in 2 Sekunden lol', 'Bieter-Chaos! 🍿', '[umgestellt] Route wird neu berechnet. Schon wieder.',
     'Das ist doch der Sound! 🔔', 'Früher hat 1 Cent zum Überbieten gereicht 😂',
     'Erst Richtung Dänemark, dann Sizilien. Kennen wir von Ostern 😂', 'Mafia-Auktion! 🔨',
@@ -771,7 +774,7 @@ export const CHAT = {
     'Bontana-Modus aktiviert 💸', 'Wo bleibt Bontana? … ach, da ist er 😂', 'Was passiert hier gerade',
     'Hunderter fliegen durch den Chat', 'Der meint das ernst 😳', 'Mini Adam, schau dir das an!'],
   bontanaSelbst: ['Ich lege nach 😎', 'Gute Fahrt, Mini Adam! 💸', 'Das Ziel gefällt mir', 'Da fahren wir hin 😎'],
-  bontanaKonter: ['Der traut sich was!', 'Einfach dagegenhalten 😂', 'Mutig!', '+10 € gegen Bontana lol',
+  bontanaKonter: ['Der traut sich was!', 'Einfach dagegenhalten 😂', 'Mutig!', '[zehner] +10 € gegen Bontana lol',
     'David gegen Goliath', 'Nicht aufgeben!', 'Ehrenmann, hält dagegen'],
   // sein Schlusswort beim letzten Gebot
   bontanaSchluss: ['Mein letztes Gebot. Gute Fahrt, Mini Adam! 😎', 'So, und jetzt ab dahin 💸'],
@@ -798,7 +801,9 @@ export const CHAT = {
   flott: ['[zuegig] Das geht ja zack zack 🏎️', 'Pünktlicher als die Bahn 🚆', 'Mini Adam liefert!',
     '[ziele] Ziel um Ziel, sehr stark', '[zuegig] Läuft wie auf anderthalbfacher Geschwindigkeit ⏩', '[zuegig] Das Navi kommt kaum hinterher 😂',
     '[flink zuegig] Kein Trödel-Adam heute 😎', 'Läuft heute 👌', '[ziele erreicht] Schon wieder ein Ziel geschafft?!',
-    'Die Bieter kommen gar nicht hinterher',
+    // (nur, solange geboten werden darf: Der Zuschlag war dreieinhalb Minuten her und der Wagen im Hafen, Code-Audit 11
+    // R82-A37, 31.12.2026, beim Mitlesen)
+    '[offen zuegig] Die Bieter kommen gar nicht hinterher',
     '„Dort, wo ihr mich hinschickt“, und zwar flott 😎'],
   schneller: ['[faehrt] Schneller! 😩', '[ziel] Wann sind wir da?', '[faehrt] Gib Gas, Mini Adam!', 'Das dauert ja ewig',
     'Ich schlaf gleich ein 😴', '[troedelt] Trödel-Adam! 🐌', '[ziel] Sind wir bald da?', '[ziel] Meister Pünktlich wäre schon da 😂',

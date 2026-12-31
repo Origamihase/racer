@@ -295,6 +295,10 @@ export const FACTS = {
   // (umgestellt: Das erste Gebot einer Runde überbietet niemanden. Code-Audit 11 R67-A9, 23.12.2026: „Überboten! 🤑“ und
   // „Ziel getauscht?“ schrieb der Chat auch, wenn das Navi vorher gar kein Ziel hatte)
   umgestellt: (g) => g.navi.umgestellt,
+  // (zehner: Der Letzte hat genau zehn Euro draufgelegt · dreistellig: So hoch steht das Gebot. Code-Audit 11 R82-A38,
+  // 31.12.2026, beim Mitlesen: „+10 € gegen Bontana lol“ schrieb der Chat, da waren es fünfzig)
+  zehner: (g) => g.navi.mehr === 10,
+  dreistellig: (g) => g.navi.bid >= 100 && g.navi.bid < 1000,
   // (mehrabos, abos5: Eben hat jemand mehrere Abos verschenkt, oder genau fünf. Oft ist es nur eins. Code-Audit 11
   // R81-A19, 30.12.2026, beim Mitlesen: „einfach_erwin verschenkt ein Abo an den Chat!“, und der Chat rief „Ach du grüne
   // Neune. Sub-Bombe!“. In 20 Streams kamen auf 68 einzelne Abos 40 solche Zeilen, vom „Abo-Regen“ bis zu „fünf Subs“)

@@ -1227,6 +1227,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const LOB = [
       [/\b(zu|so) (flott|schnell)\b|^Flott!|\bläuft flott\b|\bfliegen\b|\bheben\b.*\bab\b|\bzum Halten\b|\bVollgas\b|\bkm\/h\b|\bGeschwindigkeit\b|tempo\b|\bkommt kaum hinterher\b|\bweiter!|^Freie Bahn!|\bzack zack\b|Trödel/i, 'zuegig'],
       [/\bZiel um Ziel\b|\bwieder ein Ziel\b/, 'ziele'],
+      // (wer bieten soll, darf es noch: Audit 11 R82-A37)
+      [/\bBieter\b/, 'offen'],
+      [/\bBieter\b/, 'zuegig'],
     ];
     for (const line of CHAT.flott) for (const [re, key] of LOB) if (re.test(untag(line))) ok(tags(line).includes(key), `flott: „${line}“ behauptet etwas (${key}) ohne Stichwort`);
     // … und im Stream: keine davon am Brunnen oder an der Säule, kein Lob in den ersten 150 s, und keins aufs Tempo, solange

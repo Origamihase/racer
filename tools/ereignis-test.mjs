@@ -131,6 +131,11 @@ const ZU_VIEL = [
   { topf: 'zehnerChaos', re: /^keine inseln/i },
   // … und das Chaos beginnt mit dem ersten Gebot der Runde (R81-A21)
   { topf: 'zehnerChaos', re: /überboten|schon wieder/i, nur: 'umgestellt' },
+  // … und wie viel jemand drauflegt, wechselt: im Chaos meist zehn, gegen einen Großbieter auch zwanzig oder fünfzig Euro
+  // (R82-A38)
+  { topf: 'zehnerChaos', re: /^zehner drauf|\+ ?\d+ €/i, nur: 'zehner' },
+  { topf: 'bontanaKonter', re: /\+ ?\d+ €/, nur: 'zehner' },
+  { topf: 'zehnerGross', re: /dreistellig/i, nur: 'dreistellig' },
   // eine volle Minute ohne Kratzer: Davor kann es gekracht haben (R67-A7)
   { topf: 'clean', re: HEIL, nur: 'unfallfrei' },
   // ein Gebot: Das erste einer Runde löst kein Ziel ab (R67-A9)
@@ -290,6 +295,18 @@ for (const { topf, re, nur } of ZU_VIEL) {
       const da = Array.from({ length: 200 }, () => G.chatLine(CHAT[topf])).some((x) => re.test(x));
       ok(da === gilt.includes(n), `${topf}, ${feld} ${n}: ${re} ${da ? 'kommt' : 'fehlt'}`);
     }
+  }
+  // … auch die Zahlen zum Gebot: wie viel der Letzte drauflegte und wie hoch es steht (R82-A38)
+  const nv = G.navi;
+  for (const [topf, re, vor, mehr, gilt] of [
+    ['bontanaKonter', /\+10 €/, 330, 10, true], ['bontanaKonter', /\+10 €/, 330, 50, false],
+    ['zehnerChaos', /\+10 €/, 20, 10, true], ['zehnerChaos', /\+10 €/, 20, 30, false],
+    ['zehnerGross', /dreistellig/i, 60, 150, true], ['zehnerGross', /dreistellig/i, 1500, 150, false],
+  ]) {
+    nv.bid = vor;
+    nv.overbid(G.player.s, 'Prüfstand', mehr, nv.targets[0]);
+    const da = Array.from({ length: 200 }, () => G.chatLine(CHAT[topf])).some((x) => re.test(x));
+    ok(da === gilt, `${topf}, von ${vor} auf ${nv.bid} €: ${re} ${da ? 'kommt' : 'fehlt'}`);
   }
 }
 
