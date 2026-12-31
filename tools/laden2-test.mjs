@@ -12,6 +12,7 @@ import { findPlace } from '../src/map/graph.js';
 import { Arrival, limitsFor, AUTO, POST_ZONE } from '../src/world/xxl/plan.js';
 import { aktion } from '../src/game/aktion.js';
 import { Game } from '../src/game/game.js';
+import { Player } from '../src/game/player.js';
 import { PARK, PARKS, POST, postAt, postName } from '../src/map/parks.js';
 import { dockHalt } from '../src/world/xxl/charge.js';
 import { mulberry32 } from './stream-sim.mjs';
@@ -173,13 +174,14 @@ function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 9
 
 // Beim Zurücksetzen zählt der Weg bis zum Stillstand. Ein Tastendruck unmittelbar vor der Zone darf
 // keinen Halt vorwärts bestellen. Rollt er mit leerem Akku in der Zone aus, kann er dort noch laden.
-function rueckwaerts(hz, start, tempo, taste, leer) {
+function anSaeule(hz, start, taste, vonHinten = false) {
   const { trip, arrival, camera, game, town, p, lim, ctl } = aufbau('Hanau', -1, 30);
   for (let i = 0; i < 20000 && (trip.section.kind !== 'stadt' || trip.section.start || trip.section.place !== town); i++) trip.update(trip.s + 5, 9);
   const sec = trip.section;
   if (sec.place !== town || !sec.postAt) throw new Error('Säule in Hanau nicht erreicht');
   const anfang = sec.s0 + sec.postAt.u - POST_ZONE.back;
-  trip.update(anfang + start, 9);
+  const ende = sec.s0 + sec.postAt.halt + POST_ZONE.ahead;
+  trip.update((vonHinten ? ende : anfang) + start, 9);
   Object.assign(p, { s: trip.s, sFar: trip.s, x: 9, speed: 0, gear: 'D', lawful: false });
   const schritt = (brake, druck = false) => {
     game.offAutobahn = true;
@@ -191,6 +193,10 @@ function rueckwaerts(hz, start, tempo, taste, leer) {
     const rest = arrival.update(trip, evs, p.speed, game.t);
     if (rest) game.onTrip(rest);
   };
+  return { p, game, arrival, schritt, anfang, ende };
+}
+function rueckwaerts(hz, start, tempo, taste, leer) {
+  const { p, game, arrival, schritt, anfang } = anSaeule(hz, start, taste);
   for (let i = 0; i < 6 * hz && !game.over && -p.v < tempo; i++) schritt(1);
   const lage = `Hanau, R mit ${tempo} m/s ab ${start} m, ${hz} Hz, ${taste ? 'E' : 'L'}`;
   ok(!game.over && -p.v >= tempo && (p.s >= anfang) === (start === 12), lage + ': Ausgangslage verfehlt');
@@ -203,6 +209,7 @@ function rueckwaerts(hz, start, tempo, taste, leer) {
   p.empty = true;
   for (let i = 0; i < 6 * hz && !game.over && !game.charging && p.speed > 0; i++) schritt(0);
   if (start < 0) {
+    if (!game.over && !p.speed) schritt(0);
     ok(game.over?.reason === 'akku' && !game.charging, lage + ': leer außerhalb der Zone läuft die Fahrt weiter');
   } else {
     ok(!game.over && !game.charging && !p.speed, lage + ': in der Zone endet die Fahrt, bevor er laden kann');
@@ -216,6 +223,40 @@ function rueckwaerts(hz, start, tempo, taste, leer) {
 rueckwaerts(30, 2, 3, false, false);
 for (const hz of [15, 30, 60]) for (const start of [-1, 12]) {
   for (const tempo of [0.25, 1, 1.35]) for (const taste of [false, true]) rueckwaerts(hz, start, tempo, taste, true);
+}
+
+// Kurz vor der Zone wird der Akku leer. Erst das letzte Stück bringt den
+// Wagen hinein. Bei 1,55 m/s ab 1 m dahinter ist es sogar das letzte Bild.
+for (const hz of [15, 30, 60]) for (const hinten of [false, true]) {
+  for (const [weg, tempo, erreicht] of [[0.2, 1.5, true], [1.4, 1.5, false], ...(hinten ? [[1, 1.55, true]] : [])]) {
+    const { p, game, schritt, anfang, ende } = anSaeule(hz, hinten ? weg : -weg, false, hinten);
+    Object.assign(p, { battery: 0, speed: tempo, gear: hinten ? 'R' : 'D' });
+    const was = `Hanau, leer ${weg} m ${hinten ? 'hinter' : 'vor'} der Zone, ${hz} Hz`;
+    for (let i = 0; i < 6 * hz && !game.over && p.speed > 0; i++) schritt(0);
+    if (!game.over) schritt(0);
+    ok(p.speed === 0 && (p.s >= anfang && p.s <= ende) === erreicht, was + ': nicht am erwarteten Ort ausgerollt');
+    if (!game.over) schritt(0, true);
+    ok(erreicht ? !!game.charging && !game.over : !game.charging && game.over?.reason === 'akku', was + ': Ladebeginn oder Fahrtende falsch');
+  }
+}
+
+// Ein kleiner Druck am Controller darf den Wagen mit leerem Akku bergab
+// nicht weiter tragen als ganz ohne Pedal. In R bremst das Strompedal.
+for (const gear of ['D', 'R']) for (const wet of [0, 1]) {
+  const weg = (druck) => {
+    const p = new Player();
+    p.reset({});
+    Object.assign(p, { gear, s: 8500, sFar: 8500, battery: 0, speed: 1.55 });
+    const pedal = gear === 'D' ? { brakeTrigger: druck, brake: druck } : { gasTrigger: druck, throttle: druck };
+    const env = { wet, grade: gear === 'D' ? -0.07 : 0.07, reverse: true };
+    for (let i = 0; i < 6 * 60 && p.speed > 0; i++) p.update(1 / 60, { steer: 0, ...pedal }, env);
+    ok(p.speed === 0, `Akku leer, ${gear}, Nässe ${wet}, Druck ${druck}: rollt immer weiter`);
+    return Math.abs(p.s - 8500);
+  };
+  const frei = weg(0);
+  const leicht = weg((20 / 255 - 0.05) / 0.9);
+  const voll = weg(1);
+  ok(frei > 0 && leicht <= frei && voll < leicht, `Akku leer, ${gear}, Nässe ${wet}: Weg ohne Pedal ${frei}, leicht ${leicht}, voll ${voll}`);
 }
 
 const L_AFTER = 5;

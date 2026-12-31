@@ -1460,8 +1460,9 @@ export class Game {
     // dem letzten Prozent an die Säule rollte, war mitten in ihrer Zone raus. Besitzer: Ein Stream endet am Navi-Ziel
     // ohne neues Gebot oder mit leerem Akku; wer leer noch an eine Ladung kommt, wird nicht beendet, wer nicht, schon.)
     this.akku.watch();
-    // Beim Ausrollen in R zählt ebenfalls, ob er hier im Stand laden kann.
-    if (p.empty && p.speed < 1.5 && !this.akku.chargeOffer(false, 0)) this.end('akku');
+    // Erst am Stillstand entscheiden. Nach dem letzten Wegstück kommt trip.update
+    // erst hinter diesem Aufruf und der Wagen kann gerade in die Zone rollen.
+    if (p.empty && p.speed === 0 && ds === 0 && !this.akku.chargeOffer()) this.end('akku');
     this.oha.ruf();
     this.freund.update();
   }
