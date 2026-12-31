@@ -285,12 +285,12 @@ export function createFountainKit(F) {
   kit.vorab = function* (kind, r, def = kind, winter = false) {
     // (die Winterform entsteht aus der grünen, in einem eigenen Teil: In Bonn dauerten beide zusammen 27 ms)
     const form = function* (name) {
-      let g = stumm(() => kit.geo(name));
-      yield;
-      if (winter && g.bepflanzt) {
-        g = stumm(() => kit.geo(name, false, true));
+      if (winter) {
+        stumm(() => kit.geo(name));
         yield;
       }
+      const g = stumm(() => kit.geo(name, false, winter));
+      yield;
       yield* vorrechnen(g);
       return g;
     };
