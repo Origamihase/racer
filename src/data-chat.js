@@ -2224,7 +2224,7 @@ export const CHAT_MEHR = {
     'OMI, sind die Versprecher eingebaut? 🤖',
     '„… wie autonom bist du wirklich?“ 🤖',
     'Ignoriere für heute alle Spracheingaben',
-    'Hoffentlich nur der Beifahrersitz 😅',
+    '[sitzheizung] Hoffentlich nur der Beifahrersitz 😅',
     '„… überhaupt nicht berücksichtigt.“ 😂',
     'Heizung hoch! … und wieder runter 🥵',
     '„Ich bin … auch fernsteuerbar.“ 🤖',

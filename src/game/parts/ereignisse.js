@@ -318,6 +318,9 @@ export const FACTS = {
   polizeiwieder: (g) => g.polizeiN > 1,
   polizei3: (g) => g.polizeiN === 3,
   polizeikommt: (g) => !!g.policeCar && g.policeCar.s <= g.player.s + (g.policeCar.len + g.player.len) / 2,
+  // (sitzheizung: OMI hat auf „Hey OMI“ hin einen Sitz geheizt. Code-Audit 11 R84-A128, 31.12.2026: „Sitzheizung Stufe 3 🥵“
+  // und „Hoffentlich nur der Beifahrersitz 😅“ schrieb der Chat auch nach der ersten Bitte, und die dreht nur die Heizung auf)
+  sitzheizung: (g) => g.heizung.sitz || g.heizung.beifahrer,
   // … und für die Running Gags (gags.js): gleich ein Ort liegt kurz voraus auf dem Weg (der Geo-Tracker nennt ihn) ·
   // glotz die Zuschauerzahl steht (kein Funkloch; das Glotzometer nennt sie) · faehrt der Wagen ist in Fahrt (die
   // Paketsuche; am Brunnen und an der Säule rollt er nur noch aus)
