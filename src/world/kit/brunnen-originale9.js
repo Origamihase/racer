@@ -4,7 +4,7 @@ import { BRUCHSTEIN, WIESE } from '../../curve.js';
 import { CITY, PAL, mix } from './citycore.js';
 import { BACKSTEINE, DECKE, FASSADE, HOLZ, LACK, STEIN } from './palette.js';
 import { STONE, IRON, SURF, JET } from './brunnen-formen.js';
-import { felswand, findling, fels, zufall } from './ortsbild-fels.js';
+import { felswand, findling, zufall } from './ortsbild-fels.js';
 import { roh, seiten } from './brunnen-original-teile.js';
 import { blossom } from './parts.js';
 
