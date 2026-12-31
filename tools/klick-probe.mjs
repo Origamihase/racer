@@ -576,19 +576,35 @@ async function menueAmHandy() {
   await fahre();
 }
 
+// Die Uhr der Seite läuft ab dem 12. Dezember 2026, mittags. Die Marktzeit stellt das Spiel vor jeder Fahrt nach dem Datum
+// (main/fahrt.js): Mit der echten Uhr stünde vom 7. Januar bis Ende Oktober an der Parklücke in Frankfurt ein Laden mit
+// vier Waren, und die Probe wäre an jedem dieser Tage rot (Code-Audit 11, R83-A66).
+const IM_ADVENT = () => {
+  const Echt = Date;
+  const vor = Echt.UTC(2026, 11, 12, 12) - Echt.now();
+  window.Date = class extends Echt {
+    constructor(...a) {
+      if (a.length) super(...a);
+      else super(Echt.now() + vor);
+    }
+    static now() {
+      return Echt.now() + vor;
+    }
+  };
+};
+
 /**
  * Kaugummiautomat und Weihnachtsmarkt auf einem kleinen Handy, hochkant (Code-Audit 11 R64-A15, 23.12.2026): In der Szene
  * stehen nur die Touch-Knöpfe da, die dort etwas tun. Vorher lagen „Bremse“ und Megafon auf dem Mitbringsel, das Mini Adam
  * in die Kamera hält. Am Automaten tippt man auf Ja oder Nein, und die Tafel passt mit jeder Wette auf jedes
  * kleine Handy, ohne dass etwas auf Mini Adams Augen liegt (AUTOMAT_SCHAU; Fund von Codex zu #378, 23.12.2026: Dort lag die
  * Wette am Rand auf ihnen, auch wenn „So steuerst du“ noch stand). Lädt ihre Seite selbst; bis zu den Szenen läuft das
- * Spiel ohne Bild.
+ * Spiel ohne Bild. Auf dieser Seite ist immer Advent (IM_ADVENT).
  */
 async function szenenAmHandy() {
   schritt = 'Handy hochkant: Losfahren (Szenen)';
   const handy = { width: 375, height: 553 };
-  await oeffne({ viewport: handy, hasTouch: true, isMobile: true });
-  await page.evaluate(() => (__MA.xxl.world.towns.marktzeit = 'winter'));
+  await oeffne({ viewport: handy, hasTouch: true, isMobile: true }, IM_ADVENT);
   await page.evaluate(AUTOMAT_SCHAU);
   await page.tap('.screen-title [data-action="start"]', { timeout: LOS });
   klicks++;
