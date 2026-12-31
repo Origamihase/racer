@@ -8,13 +8,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../../curve.js';
 import { J, R as rampR } from '../../game/trip.js';
-import { colorize } from '../../models/loft.js';
 import { ROAD, roundRect } from '../../textures.js';
 import { ONCOMING, MEDIAN_X } from '../road.js';
 import { GeoBuf, boxInto, crossSection, markLine, upQuad, AB_RAIL, RAIL_U, ASPHALT_TILE, VERGE } from './roadkit.js';
 import { BEACON_D, BEACON_X, EDGE_SIGN_X, END_SIGN_D, BEGIN_SIGN_U } from './signplan.js';
 import { UNTER_Y } from './ground.js';
 import { nurImBlick } from '../blickfeld.js';
+import { linksIn, secCountry } from '../../map/linksverkehr.js';
+import { schildLeinwand, schriftTextur } from '../../schrift.js';
 
 
 /** Schraffur der Sperrfläche einer Ausfahrt oder Einfädelung bis u = uMax hinter der Spitze, Rahmen der Autobahn. */
@@ -84,26 +85,77 @@ function railEnd(rails, posts, x, s0, s1, sRef) {
 }
 const POST = new THREE.Color(0x8e9398);
 
-let beaconGeos = null;
 /**
- * Baken: weiße Tafel mit 3, 2 oder 1 roten Schrägstreifen auf einem Pfosten (Textur je Anzahl), 0,48 × 1,4 m – groß
- * genug, dass man sie aus dem Cockpit bei Tempo herunterzählt (Besitzer, 21.11.: „Ausfahrten besser ausschildern.“).
+ * Baken 300, 200 und 100 m vor der Ausfahrt: blaue Tafel mit drei, zwei oder einem weißen Streifen, darüber die Entfernung, wie
+ * auf der Straße (Zeichen 450, Maße in Millimetern nach der amtlichen Zeichnung in npm @road-signs/de). Bis zum 31.12.2026
+ * waren sie weiß mit roten Streifen: So stehen sie vor einem Bahnübergang (Code-Audit 11 R84-A153). Die Tafel ist 1,4 m hoch,
+ * damit man sie aus dem Cockpit bei Tempo herunterzählt (Besitzer, 21.11.: „Ausfahrten besser ausschildern.“).
  */
-function beaconGeo(n) {
-  if (!beaconGeos) beaconGeos = {};
-  if (beaconGeos[n]) return beaconGeos[n];
+const BAKE = { b: 650, h: 1500, rand: 25, streifen: 120, unten: 450, px: 0.2, grau: 8 };
+/** Steht auf den Baken im Land cc die Entfernung? Wo man in Meilen fährt, nur die Streifen. (Auch in Japan und Südafrika.) */
+export const bakeMitZahl = (cc) => !linksIn(cc) && cc !== 'US';
+let beaconGeo = null;
+/** Tafel und Pfosten einer Bake. Rückseite, Kanten und Pfosten nehmen den grauen Rand unten im Bild. */
+export function bakenForm() {
+  if (beaconGeo) return beaconGeo;
   const post = new THREE.BoxGeometry(0.09, 1.6, 0.07).toNonIndexed();
   post.translate(0, 0.8, -0.055);
-  const board = new THREE.BoxGeometry(0.48, 1.4, 0.04).toNonIndexed();
-  board.translate(0, 1.55, 0);
-  // der Pfosten nimmt ein weißes Stück der Textur (oben), die Tafel die ganze
-  const n0 = post.attributes.position.count;
-  post.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n0 * 2).map((v, i) => (i % 2 ? 0.99 : 0.5)), 2));
-  const g = mergeGeometries([colorize(post, 0x8e9398), colorize(board, 0xffffff)]);
-  beaconGeos[n] = g;
-  return g;
+  const hoch = 1.4;
+  const board = new THREE.BoxGeometry((hoch * BAKE.b) / BAKE.h, hoch, 0.04).toNonIndexed();
+  board.translate(0, 0.85 + hoch / 2, 0);
+  const bild = BAKE.h * BAKE.px;
+  const rand = BAKE.grau / (bild + BAKE.grau);
+  for (const g of [post, board]) {
+    const { uv, normal } = g.attributes;
+    for (let k = 0; k < uv.count; k++) {
+      if (g === board && normal.getZ(k) > 0.5) uv.setY(k, rand + uv.getY(k) * (1 - rand));
+      else uv.setXY(k, 0.5, rand / 2);
+    }
+  }
+  return (beaconGeo = mergeGeometries([post, board]));
 }
-function beaconTexture(n) {
+/** Das Bild einer Bake: n Streifen, mitZahl: die Entfernung in Metern darüber. */
+export function bakenBild(n, mitZahl) {
+  const c = schildLeinwand(Math.round(BAKE.b * BAKE.px), Math.round(BAKE.h * BAKE.px) + BAKE.grau);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#9aa0a6';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.save();
+  ctx.scale(BAKE.px, BAKE.px);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, BAKE.b, BAKE.h);
+  ctx.fillStyle = '#1452a8'; // das Blau der Tafeln (signs.js)
+  roundRect(ctx, BAKE.rand, BAKE.rand, BAKE.b - 2 * BAKE.rand, BAKE.h - 2 * BAKE.rand, 40);
+  ctx.fill();
+  // die Streifen steigen mit 30 Grad nach rechts, sie fallen also zur Fahrbahn hin; der unterste ist auf allen dreien derselbe
+  ctx.fillStyle = '#ffffff';
+  const schraeg = BAKE.b * Math.tan(Math.PI / 6);
+  const dick = BAKE.streifen / Math.cos(Math.PI / 6);
+  for (let i = 0; i < n; i++) {
+    const y = BAKE.h - BAKE.unten - 2 * dick * i;
+    ctx.beginPath();
+    ctx.moveTo(0, y + schraeg);
+    ctx.lineTo(BAKE.b, y);
+    ctx.lineTo(BAKE.b, y - dick);
+    ctx.lineTo(0, y + schraeg - dick);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (mitZahl) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = 'bold 262px "DIN Alternate", "Arial Narrow", Arial, sans-serif';
+    ctx.fillText(`${n}00`, BAKE.b / 2, 285);
+    ctx.font = 'bold 190px "DIN Alternate", "Arial Narrow", Arial, sans-serif';
+    ctx.fillText('m', BAKE.b / 2, 455);
+  }
+  ctx.restore();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return mitZahl ? schriftTextur(t, [[(BAKE.rand + 40) * BAKE.px, 80 * BAKE.px, (BAKE.b - 2 * BAKE.rand - 80) * BAKE.px, 390 * BAKE.px]]) : t;
+}
+/** Leitbaken der Verengung am Autobahnende: weiß mit roten Streifen (Zeichen 605), auch hinten. */
+function leitbakenBild() {
   const c = document.createElement('canvas');
   c.width = 64;
   c.height = 192;
@@ -111,6 +163,7 @@ function beaconTexture(n) {
   ctx.fillStyle = '#f4f2ec';
   ctx.fillRect(0, 0, 64, 192);
   ctx.fillStyle = '#d8342c';
+  const n = 5;
   for (let i = 0; i < n; i++) {
     const y = 192 * ((i + 0.5) / n) - 24;
     ctx.beginPath();
@@ -303,8 +356,9 @@ export class Junctions {
   constructor(world) {
     this.world = world;
     this.items = new Map(); // Schlüssel → {frame, group}
-    this.beaconMats = [1, 2, 3].map((n) => W.std({ map: beaconTexture(n), roughness: 0.6 }));
-    this.bakeMat = W.std({ map: beaconTexture(5), roughness: 0.6 });
+    // Baken je Zahl der Streifen (1, 2, 3), erst mit der Entfernung, dahinter ohne (Länder, die in Meilen zählen)
+    this.beaconMats = [true, false].flatMap((zahl) => [1, 2, 3].map((n) => W.std({ map: bakenBild(n, zahl), roughness: 0.6 })));
+    this.bakeMat = W.std({ map: leitbakenBild(), roughness: 0.6 });
     this.barMat = W.std({ map: stripeTexture(), roughness: 0.55 });
     this.lampMat = W.std({ color: 0xffd23f, emissive: 0xffb000, emissiveIntensity: 0.9, roughness: 0.4 });
     // Bildseite mit Polygon-Offset vor der Rückwand (die Tiefenauflösung reicht in der Ferne nicht für 5 mm)
@@ -418,9 +472,10 @@ export class Junctions {
     this.addMesh(g, posts, mats.solid, false);
     // Baken vor der Ausfahrt
     if (type === 'exit') {
+      const ohneZahl = bakeMitZahl(secCountry(rampSec)) ? 0 : 3;
       BEACON_D.forEach((d, i) => {
         const n = 3 - i;
-        const m = new THREE.Mesh(beaconGeo(n), this.beaconMats[n - 1]);
+        const m = new THREE.Mesh(bakenForm(), this.beaconMats[ohneZahl + n - 1]);
         m.userData.shared = true;
         m.userData.netzAb = link.s - d; // bis zu 300 m vor dem Rest des Knotens
         m.position.set(BEACON_X, 0, d);
