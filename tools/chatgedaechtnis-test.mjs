@@ -8,10 +8,15 @@
 //   3. Jeder Satz des Chats hat sein eigenes Merkmal: Sonst gilt einer als gesagt, der nie im Chat stand (Codex, 29.12.2026).
 //   4. Drei Streams zu zwölf Minuten mit demselben Spielstand: Kaum ein Satz kommt aus dem Stream davor. Gegenprobe: ohne
 //      Spielstand viele.
+//   5. Dasselbe Zitat mit anderen Worten drumherum (erzaehlt.js; Code-Audit 11 R81-A29, 31.12.2026): Es wartet rund eine
+//      halbe Stunde, solange der Vorrat etwas anderes hat, auch vom Vorrat zum Ort und zurück. Keine der Zeilen fällt weg.
 //   node tools/chatgedaechtnis-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CHAT } from '../src/data.js';
+import { ORT_CHAT } from '../src/data-orte-chat.js';
+import { places } from '../src/map/graph.js';
 import { untag } from '../src/game/parts/stream.js';
+import { ERZAEHLT_RUHE, WORTE, wortfolgen } from '../src/game/erzaehlt.js';
 import { DEFAULT_SAVE, GELESEN_MAX, SPUR, parseSave } from '../src/save.js';
 
 let fails = 0;
@@ -140,6 +145,104 @@ const saetze = (n, was = 'im Vorrat') => Array.from({ length: n }, (_, i) => `Sa
   ok(mit.every((x) => x < 0.06), `Aus dem Stream davor kamen ${pz(mit)} der Sätze`);
   ok(ohne.some((x) => x > 0.1), `Gegenprobe: Ohne Spielstand kamen nur ${pz(ohne)} der Sätze aus dem Stream davor, prüft der Abschnitt noch?`);
   console.log(`Drei Streams zu zwölf Minuten: ${pz(mit)} der Sätze standen schon im Stream davor, ohne Gedächtnis ${pz(ohne)}`);
+}
+
+// --- 5. dasselbe Zitat mit anderen Worten drumherum ---------------------------------------------------------------------
+{
+  const gemeinsam = (a, b) => {
+    const A = new Set(wortfolgen(a));
+    return wortfolgen(b).filter((f) => A.has(f)).length;
+  };
+  const [kurz, lang] = ['Abo! 2015 klang das so: „Jetzt habe ich wieder drei Abonnenten mehr“ 📈', 'Abo! „JETZT habe ich wieder drei Abonnenten mehr, und ich glaube …“ 🥳'];
+  ok(gemeinsam(kurz, lang) === 3, `zwei Fassungen eines Zitats haben ${gemeinsam(kurz, lang)} Folgen von ${WORTE} Wörtern gemeinsam statt 3`);
+  ok(wortfolgen('Das sind hier fünf Wörter').length === 1 && !wortfolgen('Nur vier kurze Wörter').length, `Folgen beginnen nicht bei ${WORTE} Wörtern`);
+  ok(!wortfolgen('Wir fahren jetzt nach {ort} und dann nach Hause').length, 'eine Folge reicht über eine Lücke');
+
+  // aus einem Vorrat von zwölf: Von zwei Fassungen kommt eine erst, wenn sonst nichts mehr da ist. Dann kommt sie aber
+  const andere = Array.from({ length: 10 }, (_, i) => `Das hier ist eine Nummer${i} und sonst Nichts${i}`);
+  for (let seed = 1; seed <= 40; seed++) {
+    const g = makeStream({ seed }).game;
+    const vorrat = [kurz, ...andere.slice(0, 5), lang, ...andere.slice(5)];
+    const kam = [];
+    for (let i = 0; i < 12; i++) {
+      kam.push(g.chatLine(vorrat));
+      g.chat(kam.at(-1));
+    }
+    ok(new Set(kam).size === 12, `Keim ${seed}: aus zwölf Sätzen kamen nur ${new Set(kam).size} verschiedene`);
+    ok([kurz, lang].includes(kam[11]), `Keim ${seed}: Beide Fassungen kamen, obwohl der Vorrat noch etwas anderes hatte (Platz ${kam.indexOf(kurz) + 1} und ${kam.indexOf(lang) + 1})`);
+    // … und eine Weile später stört die eine die andere nicht mehr
+    g.chatWann = new Map();
+    g.chatNr += ERZAEHLT_RUHE;
+    g.chat('Ein anderer Satz, damit das Alte wegfällt');
+    ok(!g.erzaehlt.schon(kurz, g.chatNr) && g.erzaehlt.wann.size < 10, `Keim ${seed}: nach ${ERZAEHLT_RUHE} Zeilen gilt das Zitat noch als eben erzählt`);
+  }
+
+  // vom Vorrat zum Ort und zurück: jede Zeile über einen Ort, die ein Stück mit einer aus dem Vorrat gemeinsam hat
+  const vorrat = [...new Set(Object.values(CHAT).filter(Array.isArray).flat().filter((l) => typeof l === 'string').map(untag))];
+  const bei = new Map();
+  for (const l of vorrat) for (const f of wortfolgen(l)) bei.set(f, l);
+  const g = makeStream({ seed: 11 }).game;
+  const imOrt = (key) => {
+    const place = places.findIndex((p) => p.key === key);
+    const section = { kind: 'stadt', place, s0: 0, s1: 1200, spotS: 700 };
+    g.navi.target = null;
+    g.world.trip = () => ({ section, s: 100, country: places[place].cc });
+    g.world.town = () => ({ plan: { place: places[place] } });
+    g.ortReset();
+  };
+  /** Alles, was dem Chat dort noch einfällt. */
+  const erzaehle = (key) => {
+    const gesagt = [];
+    for (let i = 0; i < 400 && gesagt.length < ORT_CHAT[key].length; i++) {
+      g.t += 100;
+      const l = g.ortChat();
+      if (l) gesagt.push(l);
+    }
+    return gesagt;
+  };
+  g.ds.erzaehlt = () => false;
+  let paare = 0;
+  for (const [key, zeilen] of Object.entries(ORT_CHAT)) for (const z of zeilen.map(untag)) {
+    const topf = wortfolgen(z).map((f) => bei.get(f)).find(Boolean);
+    if (!topf) continue;
+    paare++;
+    imOrt(key);
+    g.chat(topf);
+    ok(!erzaehle(key).includes(z), `${key}: „${z}“ kommt gleich nach „${topf}“`);
+    imOrt(key);
+    g.chat(z);
+    g.chatWann = new Map();
+    ok(g.chatLine([topf, 'Etwas ganz anderes']) !== topf, `„${topf}“ kommt gleich nach „${z}“ (${key})`);
+  }
+  ok(paare >= 15, `nur ${paare} Zeilen über einen Ort mit einem Zitat aus dem Vorrat, prüft der Abschnitt noch?`);
+
+  // im Stream: Wie oft fällt ein Zitat binnen ERZAEHLT_RUHE Zeilen in einer anderen Fassung noch einmal? Gegenprobe: ohne
+  // das Gedächtnis dafür (gemessen am 31.12.2026, auch gerüttelt: 0- bis 2-mal, ohne 14- bis 19-mal)
+  const doppelt = (mit) => {
+    let n = 0;
+    for (const seed of [21, 22]) {
+      const S = makeStream({ seed, live: true, driver: DRIVERS.zuegig, endless: true });
+      const G = S.game;
+      if (!mit) G.erzaehlt.schon = () => false;
+      const zuletzt = new Map();
+      for (const name of ['chatLine', 'ortChat']) {
+        const echt = G[name].bind(G);
+        G[name] = (...a) => {
+          const l = echt(...a);
+          const zitate = [...l.matchAll(/„([^“]+)“/g)].flatMap(([, z]) => wortfolgen(z));
+          if (zitate.some((f) => zuletzt.has(f) && zuletzt.get(f)[0] !== l && G.chatNr - zuletzt.get(f)[1] < ERZAEHLT_RUHE)) n++;
+          for (const f of zitate) zuletzt.set(f, [l, G.chatNr]);
+          return l;
+        };
+      }
+      S.step(40 * 60);
+    }
+    return n;
+  };
+  const [mit, ohne] = [doppelt(true), doppelt(false)];
+  console.log(`Dasselbe Zitat mit anderen Worten drumherum: in zwei Streams zu 40 Minuten ${mit}-mal binnen einer halben Stunde, ohne Gedächtnis dafür ${ohne}-mal · ${paare} Zeilen über einen Ort teilen ein Zitat mit dem übrigen Vorrat`);
+  ok(mit <= 4, `In zwei Streams fiel ${mit}-mal dasselbe Zitat noch einmal, mit anderen Worten drumherum`);
+  ok(ohne > 8, `Gegenprobe: Ohne das Gedächtnis dafür fiel nur ${ohne}-mal ein Zitat noch einmal, prüft der Abschnitt noch?`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

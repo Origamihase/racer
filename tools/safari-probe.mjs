@@ -209,6 +209,15 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
       });
       pruefe(chat.sichtbar && !chat.meldungen.length, 'Chat wurde nicht sauber gekürzt ' + JSON.stringify(chat));
       ok('lange erste Chatnachricht ohne Rückkopplung gekürzt');
+
+      schritt = 'Navi, Untertitel und Wertung im kleinen Querformat';
+      // Letzte Probe der Fahrt, weil sicht-check die Einblendungen und das Navi selbst setzt.
+      await page.evaluate(() => { __MA.frozen = true; });
+      await page.setViewportSize({ width: 568, height: 320 });
+      await page.addScriptTag({ path: join(dirname(fileURLToPath(import.meta.url)), 'sicht-check.js') });
+      const quer = await page.evaluate(() => window.__kleinesQuerformat());
+      pruefe(!quer.length, quer.join(' · '));
+      ok('Navi mit Spur-Balken, Studio und BrunnenTV in 568 × 320');
     }
 
     schritt = 'Fehler';

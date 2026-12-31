@@ -2008,6 +2008,118 @@ function teil4() {
     }
   }
 
+  // #541: Auch ohne Spurwechsel muss der Sportwagen hinter einem voll bremsenden Adam anhalten können.
+  {
+    const p = new Player();
+    p.reset({ vmax: 3 });
+    Object.assign(p, { s: 8500, x: LANE(0), speed: 215 * KMH, cruiseSet: 215 * KMH, brakeLevel: 2 });
+    const { tr, env } = buehne({ spieler: p, keim: 650, env: { difficulty: 1, rain: 0, leftOpen: true } });
+    const d = tr.spawn(p.s - 60, 0, { kind: 'sport', speed: p.speed, v0: 220 * KMH, careless: false });
+    d.decideIn = Infinity;
+    let sprung = 0;
+    let bMax = 0;
+    let rempler = false;
+    for (let i = 1; i <= 32 * 60; i++) {
+      const t = i / 60;
+      const s = d.s;
+      const v = d.speed;
+      p.update(1 / 60, { steer: 0, brake: t > 12 ? 1 : 0 }, { wet: 0 });
+      const ev = tr.update(1 / 60, t, p, env);
+      if (ev.some(e => e.type === 'crash')) rempler = true;
+      bMax = Math.max(bMax, -d.acc);
+      sprung = Math.max(sprung, Math.abs(d.s - s - (v + d.speed) / 120));
+      if (p.speed === 0 && d.speed === 0) break;
+    }
+    // Ein ruhiger Fahrer nähert sich der Null in immer kleineren Schritten (K3).
+    const luecke = p.s - d.s - (p.len + d.len) / 2;
+    const wo = `Normaler Sportwagen aus 215 km/h: Versatz ${f1(sprung, 3)} m, Verzögerung ${f1(bMax, 2)} m/s², Resttempo ${f1(d.speed, 4)} m/s, Lücke ${f1(luecke, 2)} m, Rempler ${rempler}`;
+    zeige(wo);
+    ok(p.speed === 0 && Math.abs(d.speed) < 0.001 && luecke > 0 && bMax <= FAHRER.bNot && !rempler && sprung < 0.05, wo);
+  }
+  // #541: Beim Bremsen sprang der Drängler im Spiegel mehrmals zurück. Echte Bremsen und derselbe
+  // gemessene Weg wie im Verkehrslabor, auch direkt nach einer Auffahrt mit nur 80 m Anlauf.
+  {
+    const drang = (kmh, fps, ab, pedal, anlauf = 160, rollen = false, eng = false) => {
+      const p = new Player();
+      p.reset({ vmax: 3 });
+      Object.assign(p, { s: 8500, x: LANE(1), speed: kmh * KMH, cruiseSet: kmh * KMH, brakeLevel: pedal === 1 ? 2 : 0 });
+      const { tr, env, auto } = buehne({ spieler: p, keim: 644, env: { difficulty: 1, rain: 0, leftOpen: false } });
+      tr.begin = p.s - anlauf - 40;
+      const d = tr.draengler(p);
+      if (!d) throw new Error('Drängler fehlt');
+      let rechts, links, flankiert = false;
+      const daneben = c => Math.abs(c.s - d.s) < (c.len + d.len) / 2;
+      let sprung = 0;
+      let blinker = 0;
+      let nah = 0;
+      let luecke;
+      let rempler = false;
+      let geloest = false;
+      for (let i = 1; i <= 42 * fps; i++) {
+        const t = i / fps;
+        const s = d.s;
+        const v = d.speed;
+        if (!pedal && i === ab * fps + 1) p.x = LANE(2);
+        if (rollen && p.speed < 3 * KMH) geloest = true;
+        p.update(1 / fps, { steer: 0, brake: t > ab && !geloest ? pedal : 0 }, { wet: 0, grade: rollen && t < 2 ? 0.04 : 0 });
+        const ev = tr.update(1 / fps, t, p, env);
+        // Bei Rollenende überholt er den Lkw rechts, der Kombi daneben hält die linke Spur.
+        if (eng && i === 10 * fps) {
+          rechts = auto(p.s + 20 * (kmh - 90) * KMH, 2, 90, { kind: 'lkw', bleibt: true });
+          links = auto(p.s + 20 * (kmh - 160) * KMH - 15, 0, 160, { kind: 'kombi', bleibt: true });
+        }
+        if (eng && t >= 30 && d.lane === 1 && daneben(rechts) && daneben(links)) flankiert = true;
+        if (ev.some(e => e.type === 'crash')) rempler = true;
+        sprung = Math.max(sprung, Math.abs(d.s - s - (v + d.speed) / (2 * fps)));
+        if (d.v.blinkDir === -1) {
+          if (!blinker && d.draengt) blinker = t;
+          if (!nah && d.close) nah = t;
+        }
+        if (i === ab * fps) luecke = p.s - d.s - (p.len + d.len) / 2;
+        const halt = rollen ? geloest && t >= 12 : p.speed === 0 && d.speed === 0;
+        if (t > ab && (pedal ? halt : d.free && d.s > p.s + 10)) return { flankiert, sprung, blinker, nah, luecke, rempler, ende: t };
+      }
+      return { flankiert, sprung, blinker, nah, luecke, rempler };
+    };
+    for (const [kmh, fps, ab, pedal, anlauf] of [[144, 60, 12, 6 / 9.5, 160], [167, 20, 9, 1, 160], [120, 20, 0, 1, 80]]) {
+      const r = drang(kmh, fps, ab, pedal, anlauf);
+      const wo = `Drängler bei ${kmh} km/h aus ${anlauf} m, Bremsung nach ${ab} s: Halt nach ${f1(r.ende)} s, Versatz ${f1(r.sprung, 3)} m`;
+      zeige(wo);
+      ok(!r.rempler && r.ende && r.sprung < 0.05, wo);
+    }
+    // Er bremst noch, wenn die Rolle endet. Einmal hat er Platz, einmal fahren ein Lkw und ein Kombi neben ihm.
+    for (const [kmh, fps, ab, eng] of [[167, 20, 28.5, false], [200, 60, 30, true]]) {
+      const r = drang(kmh, fps, ab, 1, 160, false, eng);
+      const wo = `Drängler am Rollenende bei ${kmh} km/h: Versatz ${f1(r.sprung, 3)} m, Rempler ${r.rempler}, zwischen Lkw und Kombi ${r.flankiert}`;
+      zeige(wo);
+      ok(!r.rempler && r.sprung < 0.05 && (!eng || r.flankiert), wo);
+    }
+    // Adam nimmt die Bremse bei 3 km/h zurück. Bis dahin ging es zwei Sekunden lang bergauf.
+    const rollt = drang(120, 60, 0, 1, 100, true);
+    ok(rollt.ende && !rollt.rempler && rollt.sprung < 0.05, `Drängler nach dem Lösen der Bremse: Versatz ${f1(rollt.sprung, 3)} m`);
+    // Vor der Änderung kamen Blinker und Nahmeldung nach 4,0/7,7 bzw. 5,5/9,25 s. Eine Sekunde Spielraum.
+    for (const [kmh, blink, nah] of [[120, 4, 7.7], [167, 5.5, 9.25]]) {
+      const r = drang(kmh, 60, 20, 0);
+      const wo = `Drängler bei ${kmh} km/h: blinkt ab ${f1(r.blinker, 2)} s, dicht ab ${f1(r.nah, 2)} s, ${f1(r.luecke)} m Abstand, vorbei nach ${f1(r.ende)} s`;
+      zeige(wo);
+      ok(r.blinker > 0 && r.blinker <= blink + 1 && r.nah >= r.blinker && r.nah <= nah + 1 && Math.abs(r.luecke - 10) < 1 && !r.rempler && r.ende, wo);
+    }
+    // In derselben Notlage gilt die stärkere Bremse nur in der Rolle direkt hinter Mini Adam.
+    const notbremse = (kind, behavior, frei, anderer) => {
+      const B = buehne({ spieler: adam(8500, 1, 0) });
+      const c = B.auto(8480, 1, 120, { kind, behavior, bleibt: true });
+      c.free = frei;
+      if (anderer) B.auto(8491, 1, 0, { bleibt: true });
+      B.tr.update(1 / 60, 1 / 60, B.P, B.env);
+      return -c.acc;
+    };
+    ok(notbremse('sport', 'draengler', false, false) > FAHRER.bNot, 'Drängler bremst in der Not nicht stärker');
+    for (const [kind, rolle, frei, anderer] of [['sport', 'normal', false, false], ['kombi', 'draengler', false, false], ['sport', 'draengler', true, false], ['sport', 'draengler', false, true]]) {
+      const b = notbremse(kind, rolle, frei, anderer);
+      ok(b === FAHRER.bNot, `Notbremsung ${kind} als ${rolle}, frei ${frei}, anderer Vordermann ${anderer}: ${b} statt ${FAHRER.bNot} m/s²`);
+    }
+  }
+
   // Vortritt in der Schlange: Mini Adam steht auf der rechten Spur, dahinter ein Lkw, dahinter ein Pkw – jeder mit
   // dem Abstand, mit dem er im Verkehr dort hält (der Lkw 16,4 m hinter Mini Adam, der Pkw 5,8 m hinter dem Lkw:
   // ausscherRaum in traffic.js). Links zieht eine Kette vorbei (vier Wagen mit 30 km/h, alle 20 m); der Lkw blinkt
@@ -2329,6 +2441,62 @@ function teil4() {
     ok(g1.luft < 0 && g1.rempler > 0, `Zurückziehen neben dem rollenden Mini Adam, Gegenprobe (zieht blind zurück): engste Luft ${f1(g1.luft, 2)} m, ${g1.rempler} Rempler – die Lage führt ihn nicht an Mini Adam`);
     ok(r.bremst < 2 && r.vMin > 3, `Wer zurückzieht, bremst nicht für den, der drüben vorbeifährt: höchstens ${f1(r.bremst, 2)} m/s², langsamstes Tempo ${f1(r.vMin / KMH, 0)} km/h`);
     ok(g2.bremst > 8 && g2.vMin < 0.5, `Wer zurückzieht, bremst nicht für den, der drüben vorbeifährt, Gegenprobe (beide Spuren wie eine): bremst nur ${f1(g2.bremst, 2)} m/s², langsamstes Tempo ${f1(g2.vMin / KMH, 0)} km/h – die Kette bremst ihn nicht aus`);
+  }
+
+  // Mini Adam bremst, sobald der Hintermann nach links zieht (#541). Nach 2,15 s traf der Sportwagen
+  // noch die Ecke seines Hecks. Der Lkw muss nach der Vollbremsung wieder loskommen.
+  {
+    const ausweichen = (Verkehr, lkw, fern = false) => {
+      const kmh = lkw ? 60 : 65;
+      const spur = lkw ? 3 : 1;
+      const fps = lkw ? 60 : 20;
+      const p = new Player();
+      p.reset({});
+      Object.assign(p, { s: 8500, x: LANE(spur), speed: kmh * KMH, cruiseSet: kmh * KMH });
+      const B = buehne({ Verkehr, spieler: p, keim: 675, env: { difficulty: 1, rain: 0, leftOpen: false } });
+      const c = B.auto(p.s - 10, spur, kmh, { kind: lkw ? 'lkw' : 'sport', wunsch: lkw ? 90 : 160, bleibt: !lkw, fahrer: { careless: false } });
+      c.s = p.s - (p.len + c.len) / 2 - (fern ? 70 : lkw ? 9 : 3);
+      B.wechsle(c, spur - 1, { blinken: 0.8, dauer: lkw ? 4.75 : 3 });
+      let sprung = 0;
+      for (let i = 1; i <= 60 * fps; i++) {
+        const t = i / fps;
+        const s = c.s;
+        const v = c.speed - c.vz;
+        p.update(1 / fps, { steer: 0, brake: t <= 0.8 ? 0 : fern ? 0.2 : lkw ? 1 : 0.65 }, { wet: 0 });
+        const ev = B.tr.update(1 / fps, t, p, B.env);
+        sprung = Math.max(sprung, Math.abs(c.s - s - (v + c.speed - c.vz) / (2 * fps)));
+        if (ev.some(e => e.type === 'crash')) return { sprung, rempler: t };
+        if (c.lane === spur - 1 && !c.change && c.speed > 1) return { sprung, drueben: t, tempo: c.speed };
+      }
+      return { sprung };
+    };
+    class OhneBremsung extends LaborVerkehr {
+      voraus(...args) {
+        const v = super.voraus(...args);
+        if (v.alt?.isPlayer) v.alt = { ...v.alt, isPlayer: false };
+        return v;
+      }
+    }
+    class OhneBremsweg extends LaborVerkehr {
+      vorbei(c, o, gap) {
+        return super.vorbei(c, { ...o, isPlayer: false }, gap);
+      }
+    }
+    for (const lkw of [false, true]) {
+      const r = ausweichen(LaborVerkehr, lkw);
+      const wer = lkw ? 'Lkw' : 'Sportwagen';
+      const lage = r.rempler ? 'Rempler nach ' + f1(r.rempler, 2) + ' s' : r.drueben ? 'drüben nach ' + f1(r.drueben) + ' s' : 'steckt fest';
+      const meldung = `${wer} hinter bremsendem Adam: ${lage}, Versatz ${f1(r.sprung, 3)} m`;
+      zeige(meldung);
+      ok(r.drueben < (lkw ? 60 : 7) && r.sprung < 0.05, meldung);
+    }
+    ok(ausweichen(OhneBremsung, false).rempler > 0, 'Ausscheren ohne Reaktion auf die Bremsung: Der Sportwagen trifft Adam nicht');
+    // Mit 70 m Vorsprung und leichter Bremsung schafft Adam Platz, bevor der Sportwagen ihn einholt.
+    const fern = ausweichen(LaborVerkehr, false, true);
+    const frei = ausweichen(OhneBremsung, false, true);
+    ok(fern.tempo > 0 && fern.tempo === frei.tempo, `Ausscheren 70 m hinter Adam: Tempo ${fern.tempo} statt ${frei.tempo} m/s`);
+    const fest = ausweichen(OhneBremsweg, true);
+    ok(!fest.drueben && !fest.rempler, 'Ohne Bremsweg: Der Lkw bleibt nicht während des Spurwechsels stehen');
   }
 
   // Ausscheren in einem Zug: Ein Wagen rollt hinter dem stehenden Mini Adam aus, bleibt hinter ihm stehen und zieht

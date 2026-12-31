@@ -18,6 +18,7 @@ import { MEME_CHAT } from '../src/data-memes.js';
 import { places } from '../src/map/graph.js';
 import { FACTS, ORTSGEDAECHTNIS } from '../src/game/parts/ereignisse.js';
 import { untag } from '../src/game/parts/stream.js';
+import { nichtsNeues } from '../src/game/erzaehlt.js';
 import { kern } from '../src/game/durchsagen.js';
 import { ANDENKEN, andenkenAm } from '../src/data-andenken.js';
 
@@ -61,13 +62,20 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
   // jemand in „…“ gesagt hat, zählt nicht. (Code-Audit 11 R61-I5, 22.12.2026: mitten in einer anderen Stadt „Dieses Dorf
   // heißt Rex.“, vor der Grenze „Schweiz! Adam spricht hier Hochdeutsch“, auf dem Weg „hierher gelotst“, „Ab Ellwangen
   // Richtung Süden!“)
-  const falschDa = (l) => {
+  const falschDa = (l, ort = '') => {
     const t = untag(l).replace(/„[^“]*“/g, '');
     if (!tags(l).includes('drin') && /(?<!\p{L})(?:hier|hierher|hergelotst|diese[rms]? (?:\p{Ll}+ )?(?:Dorf|Ort|Stadt|Insel))(?!\p{L})/iu.test(t)) return 'zeigt auf den Ort, kommt aber auch auf dem Weg dorthin';
+    // (… und die Hymne singt er erst dort, wo sie sagt, dass wir sind. Mit einem Jahr oder Adam davor erzählt die Zeile von
+    // damals. Code-Audit 11 R81-A30, 31.12.2026: „Wir sind in Bad Malente-Gremsmühlen und streamen in Full HD“ kurz hinter
+    // der Fähre in Kiel, „Alle mitsingen“ mit Ingolstadt schon auf der Autobahn. „Heute ist der Brunnen dran“ gilt, solange
+    // seine Folge noch aussteht)
+    const da = l.match(/(?<!\p{L})(?:(?:[Ww]ir (?:sind|sitzen)|[Ii]ch bin)(?: ja)? in|[Ww]illkommen aus)(?: der [\p{L}-]+)? (?:Bad )?(\p{Lu}\p{L}+)/u);
+    if (da && ort.includes(da[1]) && !tags(l).includes('drin') && !/\d{4}|Adam/.test(t)) return 'sagt, wir seien schon dort, kommt aber auch auf dem Weg dorthin';
+    if (!tags(l).includes('vorfolge') && /(?<!\p{L})Heute (?:geht|ist der \p{L}*[Bb]runnen)/u.test(t)) return 'kündigt eine Folge an, die schon vorbei sein kann';
     if (t.split(/[.!?]+ /).some((s) => /^(?:Ab|Von|Weiter|Jetzt|Gleich) (?:.* )?Richtung /.test(s) && !/ (?:ging|fuhr|kam|lief|startete)/.test(s))) return 'behauptet eine Fahrtrichtung';
     return '';
   };
-  for (const z of orte) ok(!falschDa(z.l), `${z.key}: die Zeile ${falschDa(z.l)}: ${z.l}`);
+  for (const z of orte) ok(!falschDa(z.l, z.key), `${z.key}: die Zeile ${falschDa(z.l, z.key)}: ${z.l}`);
   // … und dasselbe gilt für die Memes zu einem Ort (data-memes.js; ihr Stichwort gilt, wenn er das Navi-Ziel ist oder der
   // Wagen durch ihn fährt). Was sonst „hier“ sagt, meint die Straße, auf der er gerade ist: Ein Fischbrötchen kostet nur im
   // Ort etwas. (Code-Audit 11 R70-A14, 23.12.2026: „Hier saß Adam früher im Studiopublikum“ stand auf der ganzen Fahrt nach
@@ -84,8 +92,8 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
   const falschGleich = (z) => /(?<!\p{L})(?:Grenznähe|[Gg]leich (?:springt|kommt|sind|ist|[A-ZÄÖÜ]))/u.test(untag(z.l).replace(/„[^“]*“/g, '')) && (z.art === 'land' || !tags(z.l).some((k) => k === 'drin' || k === 'nah'));
   for (const z of orte) ok(!falschGleich(z), `${z.key}: die Zeile kündigt etwas an, das dort nicht gleich kommt: ${z.l}`);
   for (const [art, l, falsch] of [['land', 'Grenznähe Schweiz: gleich springt das Handy', true], ['ort', '[unterwegs] Gleich Buxtehude.', true], ['ort', '[unterwegs nah] Gleich Buxtehude.', false], ['ort', '[drin] Gleich kommt das Bankenviertel', false], ['land', 'Japan: Da stürmen gleich drei Leute los', false]]) ok(falschGleich({ art, l }) === falsch, `Gegenprobe: „${l}“`);
-  for (const l of ['Dieses Dorf heißt Rex.', '[unterwegs] Der Chat hat Adam hierher gelotst', 'Schweiz! Adam spricht hier Hochdeutsch', 'Ab Ellwangen Richtung Süden! Der Chat weiß ja, wo Süden ist']) ok(falschDa(l), `Gegenprobe: „${l}“ fällt nicht auf`);
-  for (const l of ['[drin] Krakau! Hier spielt der Trompeter', 'Adam: „Ich bin zum ersten Mal hier“', 'Ab Ellwangen ging\'s 2021 Richtung Süden!', 'Hierarchie, Papier und Klavier']) ok(!falschDa(l), `Gegenprobe: „${l}“ fällt zu Unrecht auf`);
+  for (const l of ['Dieses Dorf heißt Rex.', '[unterwegs] Der Chat hat Adam hierher gelotst', 'Schweiz! Adam spricht hier Hochdeutsch', 'Ab Ellwangen Richtung Süden! Der Chat weiß ja, wo Süden ist', 'Alle mitsingen: „Wir sind in Ingolstadt und streamen in Full HD“ 🎶', '„Herzlich willkommen aus der Pinguin-Hauptstadt Ingolstadt“', '[drin] Heute ist der Rutenbrunnen dran']) ok(falschDa(l, 'Ingolstadt'), `Gegenprobe: „${l}“ fällt nicht auf`);
+  for (const l of ['[drin] Krakau! Hier spielt der Trompeter', 'Adam: „Ich bin zum ersten Mal hier“', 'Ab Ellwangen ging\'s 2021 Richtung Süden!', 'Hierarchie, Papier und Klavier', '„Wir sind in Ingolstadt und streamen in Full HD“ – 2018 zur Hymne erklärt 🎶']) ok(!falschDa(l, 'Ingolstadt'), `Gegenprobe: „${l}“ fällt zu Unrecht auf`);
   // Und dasselbe Zitat steht zu einem Ort nur in einer Zeile, auch wenn die eine zum Weihnachtsmarkt oder zum Bauwerk gehört:
   // Sonst schreibt der Chat es bei einem Besuch zweimal. Nur auf dem Weg dorthin darf er es vorwegnehmen („Endlich die
   // Uniklinik, …“). (Code-Audit 11 R80-A13, 30.12.2026: In Rüdesheim stand „Aber ich bin nicht so groß“ in beiden Listen)
@@ -206,20 +214,23 @@ ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier}
     g.world.town = () => ({ plan: { place: places[place], andenken: stueck } });
     g.ortReset();
     const geteilt = (l, satz) => [...kern(untag(l), key)].filter((w) => kern(satz, key).has(w)).length;
+    const gesagt = [];
+    // (was nach dem Gesagten nichts Neues mehr bringt, wartet auf einen anderen Stream: Abschnitt darunter)
+    const wartet = (x) => g.erzaehlt.schon(untag(x), g.chatNr) || gesagt.some(({ l }) => nichtsNeues(kern(untag(x), key), kern(l, key)));
     const offen = () => {
       g.ortCtx = { drin: true, key };
       const l = ORT_CHAT[key].filter((x) => !g.ortUsed.has(x) && g.fits(x));
       g.ortCtx = null;
       return l;
     };
-    const gesagt = [];
-    for (let i = 0; i < 400 && offen().length && gesagt.length < ORT_CHAT[key].length; i++) {
+    for (let i = 0; i < 400 && offen().some((x) => !wartet(x)); i++) {
       g.t += ORTSGEDAECHTNIS.drin[1] + 1;
-      const vorher = offen();
+      const vorher = offen().filter((x) => !wartet(x));
       const l = g.ortChat();
       if (l && ORT_CHAT[key].some((x) => untag(x) === l)) gesagt.push({ l, vorher });
+      if (l) g.chat(l);
     }
-    return { gesagt, geteilt };
+    return { gesagt, geteilt, warten: offen().length };
   };
   let [weg, zuletzt] = [0, 0];
   g.ds.erzaehlt = () => false; // (was die Durchsagen erzählt haben, prüft durchsagen-test)
@@ -244,6 +255,26 @@ ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier}
     ok(gesagt.some(({ l }) => geteilt(l, satz) > 1), `Volente ${start ? 'als Startort' : 'ohne Fundstück'}: Die Zeile mit der Schildkröte fehlt`);
   }
   console.log(`  Fundstücke: ${weg} Zeilen erzählen dieselbe Geschichte und bleiben dort weg, ${zuletzt} mit einem gemeinsamen Wort kommen zuletzt`);
+
+  // --- zwei Zeilen über dasselbe: In einem Stream kommt nur eine, oder erst die knappe und dann die mit dem Witz ---------
+  // (Code-Audit 11 R81-A29, 31.12.2026: „Prag 2021: Spielemuseum mitten im Einkaufszentrum“ und zehn Sekunden später „Prag
+  // 2021: Spielemuseum im Einkaufszentrum“. In 67 Orten sagte eine Zeile nach einer anderen nichts Neues)
+  let gehalten = 0;
+  const stumm = [];
+  for (const key of Object.keys(ORT_CHAT)) {
+    const { gesagt, warten } = besuch(key, 0, undefined);
+    const worum = gesagt.map(({ l }) => kern(l, key));
+    if (!gesagt.length) stumm.push(key);
+    worum.forEach((w, i) => worum.slice(0, i).forEach((v, j) => ok(!nichtsNeues(w, v), `${key}: „${gesagt[i].l}“ sagt nach „${gesagt[j].l}“ nichts Neues`)));
+    if (warten) gehalten++;
+  }
+  ok(!stumm.length, `zu diesen Orten fällt dem Chat nichts mehr ein: ${stumm.join(', ')}`);
+  ok(gehalten > 20, `nur in ${gehalten} Orten blieb eine Zeile weg, die dasselbe erzählt, prüft der Abschnitt noch?`);
+  // Keine fällt ganz weg: In einem anderen Stream ist die andere dran
+  const prag = ORT_CHAT.Prag.filter((l) => l.includes('Einkaufszentrum')).map(untag);
+  const kam = new Set(Array.from({ length: 30 }, () => besuch('Prag', 0, undefined).gesagt.map(({ l }) => l).filter((l) => prag.includes(l))).flat());
+  ok(prag.length === 2 && kam.size === 2, `Prag: In 30 Besuchen kamen nur ${kam.size} von ${prag.length} Zeilen zum Spielemuseum`);
+  console.log(`  Zwei Zeilen über dasselbe: in ${gehalten} Orten wartet eine auf einen anderen Stream`);
 }
 
 // --- der Zufall des Chats: ohne Ortsgedächtnis verläuft der Stream sonst genauso -------------------------------------

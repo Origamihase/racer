@@ -304,7 +304,7 @@ export const ORT_CHAT = {
   Basel: [
     'Basel: „Jeder Schluck entspricht im Restaurant 3 Franken“. Adam trinkt aus dem Brunnen ⛲',
     'Basel? Historische Brunnenstöcke im Museum. „Doch, ich liebe Brunnen.“ ⛲',
-    '„Party People, herzlich willkommen aus Basel. Na, ihr kleinen Süßmäuse“ 😄',
+    '[drin] „Party People, herzlich willkommen aus Basel. Na, ihr kleinen Süßmäuse“ 😄',
     'In Basel schwimmt man mit der Tasche im Rhein nach Hause. Stau gibt\'s da keinen 🏊😄',
     '„Was haben wir hier gefunden in Basel?“ Na was wohl. Einen schönen Brunnen ⛲',
     'Basel, Pokalausstellung: Einer wiegt 15 Kilo. Adams Pokal passt wenigstens ins Auto 🏆',
@@ -684,7 +684,7 @@ export const ORT_CHAT = {
   ],
   Chemnitz: [
     'Chemnitz: Spülmittel in Turmform, „Einladung, endlich wieder selbst abzuwaschen“ 🧽',
-    '„Herzlich willkommen aus der Pinguin-Hauptstadt Chemnitz“ 🐧',
+    '[drin] „Herzlich willkommen aus der Pinguin-Hauptstadt Chemnitz“ 🐧',
     '2017 bot einer 35 € für Kuhschnappel bei Chemnitz – Adam checkte erst mal das LTE 📶',
     'Chemnitz: „Ist das der größte Mülleimer Deutschlands?“ War leider Kunst zum Umziehen 🗑️',
     'Chemnitz: Adams Graffiti gab\'s nur für Selbstabholer. Die Post dauert ihm zu lang 🎨📮',
@@ -1281,7 +1281,7 @@ export const ORT_CHAT = {
     'Greifswald-Bahnhof: „Erinnert mich ein bisschen an Mainz letzte Woche, nur ohne Leute.“ Und ohne Bank 🪑',
     'Greifswald! Walte hat da fünf Jahre gelebt und studiert 🎓',
     'Greifswald 2018: Sonnenuntergang live vom Rathausturm 🌅',
-    '„Wir sitzen in Greifswald im fremden Auto und streamen in Full HD.“ 🚗',
+    '[drin] „Wir sitzen in Greifswald im fremden Auto und streamen in Full HD.“ 🚗',
     '„Ich war in Greifswald, nicht im Wald“ 🌲 Klassiker',
     'Nur drei Buslinien in Greifswald? Dafür wurde Adam „der Lüge bezichtigt“ 🚌',
     'Greifswalder Poller: Fährt ein Fremder hinterher, hebt er das Auto gleich mit an 🚗',
@@ -1604,7 +1604,7 @@ export const ORT_CHAT = {
     'Adam fliegt bis nach Los Angeles und geht dann zum deutschen Discounter. Klassiker 🛒',
   ],
   Ingolstadt: [
-    'Alle mitsingen: „Wir sind in Ingolstadt und streamen in Full HD“ 🎶',
+    '[drin] Alle mitsingen: „Wir sind in Ingolstadt und streamen in Full HD“ 🎶',
     '„Das ist vor 22 Uhr. Ihr könnt uns gar nichts in Ingolstadt.“ 😎',
     '[unterwegs] Auf nach Ingolstadt, da hat doch Frankenstein studiert 🧟',
     'Ingolstadt 2018: Universal-Fernbedienung gegen die Schaufenster-TVs. Ohne Batterien 📺',
@@ -1682,7 +1682,7 @@ export const ORT_CHAT = {
     'Bo-Kaap: Laut Adam wird jede Hausfarbe beim Skatabend ausgewürfelt 🎲',
     'Affen auf dem Tafelberg? Adams Begleiterin war 2018 schon zweimal oben: nur „springbockartige Tiere“ 🦌',
     '[drin] Signal Hill: „weil man da ein wunderbares Signal hat“. Ganz oben dann keins 😂',
-    'Hymne! „Ich bin in Kapstadt und wir streamen Full HD“ 🎶',
+    '[drin] Hymne! „Ich bin in Kapstadt und wir streamen Full HD“ 🎶',
     '[drin] Das Riesenrad an der Waterfront war 2018 „arschteuer“ 🎡',
     'Daheim Schneesturm, Adam in Kapstadt bei Sommerhitze. Weißt du noch? ☀️',
     '[unterwegs] Hauptbrunnen Kapstadt? 2018 gab\'s da kaum Brunnen, weil das Wasser fehlte ⛲',
@@ -2182,7 +2182,7 @@ export const ORT_CHAT = {
   ],
   Malente: [
     'Malentes Highlight 2018: der zweite Bahnübergang, „weil hier sonst einfach nichts offen hat“ 🚂',
-    '„Wir sind in Bad Malente-Gremsmühlen und streamen in Full HD“ 🎶',
+    '[drin] „Wir sind in Bad Malente-Gremsmühlen und streamen in Full HD“ 🎶',
     '[drin] Malente! Hier hatte Fräulein Kassandra 2018 ihren allerersten Auftritt 🎙️',
     '250 € für Malente – und die Bielefeld-Guide jodelte, wie versprochen 🏔️',
     '„Ich möchte euch mitnehmen auf eine Reise voller … Malente.“ 🚂',
@@ -2671,7 +2671,7 @@ export const ORT_CHAT = {
   Potsdam: [
     'Potsdam: Buchladen namens Das internationale Buch. Laut Adam gibt\'s da nur eins 📚',
     'Potsdam 2018: Ratespiel, wo Adam ist – die Vorwahl 0331 hat\'s verraten ☎️',
-    '„Aber wir sind ja nicht in Berlin, wir sind in Potsdam.“ ⛲',
+    '[drin] „Aber wir sind ja nicht in Berlin, wir sind in Potsdam.“ ⛲',
     'Potsdam wird pastellbunt saniert – „so bunt wie Kapstadt fast“ 🎨',
     'Der Regen in Potsdam 2018? „Den wir extra eingekauft haben“ 🌧️💶',
     'LIVE-Tour 2017: Potsdam steht bei 70 €, laut Adam „einmal hin und zurück“. Am Ende sind es 110 € 🚆',
@@ -2723,7 +2723,7 @@ export const ORT_CHAT = {
   Ravensburg: [
     'Ravensburg! Ob das eine Burg ist? „Eine ganz blöde Frage“, sagt Adam selbst. Es ist die Stadt der Türme 😂',
     '[unterwegs] Auf nach Ravensburg! Hoffentlich ohne Feiertagsfahrplan diesmal 🚌',
-    'In Folge fünf zählte in Ravensburg sogar der Kanal. Heute ist der Rutenbrunnen dran 🌿',
+    '[vorfolge] In Folge fünf zählte in Ravensburg sogar der Kanal. Heute ist der Rutenbrunnen dran 🌿',
     '[drin] Ravensburg! Hier hat sich Adam 2017 am Kanal „wie in Venedig“ gefühlt 🛶',
     '[unterwegs] „Eigentlich wurde ich nach Ravensburg geschickt …“ und dann erst mal Weingarten 😂',
     'Adams Geschäftsidee aus Ravensburg: „Klassenfahrten für Partypeople so ab 25“ 🚌🎒',
@@ -2954,8 +2954,8 @@ export const ORT_CHAT = {
     'Santa Monica 2022: Automuseum, FBI-Tower, Pier. BrunnenTV zeigt den Trinkbrunnen 🚰',
   ],
   'Santo Domingo Este': [
-    'Santo Domingo! Stadttour im April 2026, fast fünf Stunden bis nach Mitternacht 🌴',
-    'Santo Domingo 2026: fast fünf Stunden Stadttour, und die Kamera hält Adam selbst 💪🌴',
+    'Santo Domingo! Stadttour im April 2026, fast fünf Stunden 🌴',
+    'Santo Domingo 2026: Bis nach Mitternacht hält Adam die Kamera selbst 💪🌴',
     'Santo Domingo hat zwei Brunnen nebeneinander. Herr Schönnbrun putzt erst mal die Brille ⛲🤓',
   ],
   Scharbeutz: [

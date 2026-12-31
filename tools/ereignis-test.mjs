@@ -6,7 +6,8 @@
 //      der Vorrat für alle nennt keinen beim Namen.
 //   2. Bildrahmen im Stream: Zu jedem kommt zwei Sekunden später genau eine Zeile, aus seinem Vorrat oder dem für alle,
 //      zu Elsa und dem Kürbis nur eine eigene (sie sind keine Rahmen ums Bild).
-//   3. Andere Ereignisse: Was sie nicht hergeben, steht in ihrem Vorrat nicht (ZU_VIEL), oder nur mit Stichwort.
+//   3. Andere Ereignisse: Was sie nicht hergeben, steht in ihrem Vorrat nicht (ZU_VIEL), oder nur mit Stichwort. Dazu
+//      gestellt: das erste und ein späteres Gebot, ein verschenktes Abo und viele, der erste bis vierte Streifenwagen.
 //   node tools/ereignis-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CHAT, CREW_LINES, RAHMEN } from '../src/data.js';
@@ -88,6 +89,8 @@ const NENNT = {
 // Eigentümer, 24.12.2026: „Das Sprachstudio meldet „kein Kratzer“, aber das Auto hat definitiv Kratzer abbekommen.“)
 const HEIL = /wie neu|unfallfrei|\bheute\b|hält wort|wort gehalten|\b(kein(e|en)?|ohne( eine| einen)?) (kratzer|schrammen?|beulen?|rempler)\b/i;
 const ABGELOEST = /überboten|schon wieder|getauscht|umgeplant|woandershin|grätscht rein|ziel weg|gewöhnt man sich/i;
+// was nur stimmt, wenn jemand mehrere Abos auf einmal verschenkt
+const VIELE = /abo-regen|abos (verschenkt|verteilen)|(sub|geschenk)-(abos|geschenke)|geschenke!|sub-?bombe|hypetrain|alles einzeln|subs auf einmal/i;
 // Je Topf: was das Ereignis nicht hergibt – oder nur unter einer Bedingung (nur: das Stichwort, das dann davor stehen muss)
 const ZU_VIEL = [
   // haarscharf überholt: niemand hat gebremst, Radler gibt es im Verkehr nicht, und eine Kreuzung ist da auch keine
@@ -100,6 +103,17 @@ const ZU_VIEL = [
   { topf: 'ortWende', re: /^(schon )?wieder wenden/i },
   // ein einziges Abo (die vielen auf einmal haben subGift)
   { topf: 'sub', re: /bei so vielen subs/i },
+  // … aber auch verschenkt wird oft nur eins, und vielleicht das erste des Streams (R81-A19)
+  { topf: 'subGift', re: VIELE, nur: 'mehrabos' },
+  { topf: 'subGift', re: /fünf subs/i, nur: 'abos5' },
+  { topf: 'subGift', re: /^schon wieder/i },
+  // die Polizei Gifhorn kommt vielleicht zum ersten Mal, und immer auf der Autobahn (R81-A20)
+  { topf: 'police', re: /dritte polizei/i, nur: 'polizei3' },
+  { topf: 'police', re: /quote der streifenwagen|schon wieder/i, nur: 'polizeiwieder' },
+  { topf: 'police', re: /^polizei auf den straßenbahnschienen/i },
+  // vielleicht das erste Popcorn des Streams, und ein großes Gebot kann genau 100 € sein (R81-A20)
+  { topf: 'popcorn', re: /^schon wieder/i },
+  { topf: 'zehnerGross', re: /^über 100 €/i },
   // jede Spende: Name und Betrag kennt die Zeile nicht
   { topf: 'thanks', re: /^spender namens/i },
   // Frontalzusammenstoß: In England und auf Malta ist die richtige Seite die linke
@@ -115,6 +129,8 @@ const ZU_VIEL = [
   { topf: 'bidDuel', re: /^bieterduell (um cents|im cent)/i },
   { topf: 'bidDuelEnd', re: /^einer gegen alle/i },
   { topf: 'zehnerChaos', re: /^keine inseln/i },
+  // … und das Chaos beginnt mit dem ersten Gebot der Runde (R81-A21)
+  { topf: 'zehnerChaos', re: /überboten|schon wieder/i, nur: 'umgestellt' },
   // eine volle Minute ohne Kratzer: Davor kann es gekracht haben (R67-A7)
   { topf: 'clean', re: HEIL, nur: 'unfallfrei' },
   // ein Gebot: Das erste einer Runde löst kein Ziel ab (R67-A9)
@@ -221,6 +237,59 @@ for (const { topf, re, nur } of ZU_VIEL) {
     g.navi.umgestellt = da;
     const l = Array.from({ length: 200 }, () => g.chatLine(CHAT.ortChanged)).filter((x) => ABGELOEST.test(x));
     ok(da ? l.length > 20 : !l.length, `${da ? 'Das Gebot löst ein Ziel ab' : 'Das erste Gebot einer Runde'}: ${l.length} von 200 Zeilen reden vom Wechsel`);
+  }
+}
+
+{
+  // … und verschenkte Abos und die Polizei gestellt: eins, drei, fünf und zwanzig Abos, und der erste bis vierte
+  // Streifenwagen (R81-A19 und A20)
+  const ohne = (l) => l.replace(/^\[[^\]]*\] /, '');
+  const S = makeStream({ seed: 22, endless: true, driver: DRIVERS.zuegig, live: true, charge: true });
+  S.step(60);
+  const { game: G, log } = S;
+  // (nur die gestellten Geschenke und Streifenwagen: Im Verkehr des Simulators gibt es keine Polizei, und sie käme sonst
+  // auch von selbst)
+  const echt = G.onStream.bind(G);
+  G.onStream = (e) => (e.type === 'sub' ? undefined : echt(e));
+  const ruf = () => {
+    G.traffic.police = () => ({ s: 0 });
+    const kam = G.callPolice('PROBE');
+    G.traffic.police = () => null;
+    return kam;
+  };
+  const rufe = (topf, tu) => {
+    const alle = new Set(CHAT[topf].map(ohne));
+    const ab = log.chat.length;
+    tu();
+    S.step(2.8);
+    return log.chat.slice(ab).filter((l) => !l.bot && alle.has(l.text)).map((l) => l.text);
+  };
+  const abos = new Map([1, 3, 5, 20].map((n) => [n, []]));
+  const wagen = new Map([1, 2, 3, 4].map((n) => [n, []]));
+  for (let i = 0; i < 40; i++) {
+    for (const [n, l] of abos) l.push(...rufe('subGift', () => echt({ type: 'sub', kind: 'gift', count: n, amount: 5 * n })));
+    G.polizeiN = 0;
+    for (const [n, l] of wagen) l.push(...rufe('police', () => ok(ruf() && G.polizeiN === n, `Streifenwagen ${n}: Der Zähler steht auf ${G.polizeiN}`)));
+  }
+  const mit = (l, re) => l.filter((x) => re.test(x)).length;
+  for (const [n, l] of abos) {
+    ok(l.length >= 40, `${n} verschenkte Abos, 40-mal: nur ${l.length} Zeilen – prüft der Abschnitt noch?`);
+    ok(n > 1 ? mit(l, VIELE) >= 5 : !mit(l, VIELE), `${n} verschenkte Abos: ${mit(l, VIELE)} von ${l.length} Zeilen reden von mehreren (${l.find((x) => VIELE.test(x))})`);
+    ok(n === 5 || !mit(l, /fünf subs/i), `${n} verschenkte Abos: „${l.find((x) => /fünf subs/i.test(x))}“`);
+  }
+  for (const [n, l] of wagen) {
+    ok(l.length >= 80, `Streifenwagen ${n}, 40-mal: nur ${l.length} Zeilen – prüft der Abschnitt noch?`);
+    ok(n === 3 || !mit(l, /dritte polizei/i), `Streifenwagen ${n}: „${l.find((x) => /dritte polizei/i.test(x))}“`);
+    ok(n > 1 || !mit(l, /quote der/i), `Streifenwagen ${n}: „${l.find((x) => /quote der/i.test(x))}“`);
+  }
+  console.log(`Gestellt: je 40-mal 1, 3, 5 und 20 verschenkte Abos (${[...abos.values()].map((l) => mit(l, VIELE)).join(', ')} Zeilen von mehreren), dazu der erste bis vierte Streifenwagen`);
+  // … und jedes Stichwort für sich: Kommt es dran, wenn es gilt?
+  for (const [topf, re, feld, gilt] of [['subGift', /fünf subs/i, 'geschenkt', [5]], ['police', /dritte polizei/i, 'polizeiN', [3]], ['police', /quote der/i, 'polizeiN', [2, 3, 4, 5]]]) {
+    for (let n = 1; n <= 5; n++) {
+      G[feld] = n;
+      const da = Array.from({ length: 200 }, () => G.chatLine(CHAT[topf])).some((x) => re.test(x));
+      ok(da === gilt.includes(n), `${topf}, ${feld} ${n}: ${re} ${da ? 'kommt' : 'fehlt'}`);
+    }
   }
 }
 

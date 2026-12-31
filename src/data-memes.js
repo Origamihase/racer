@@ -114,7 +114,7 @@ export const MEME_CHAT = [
   '[weit] „Ich muss nicht tagelang tausende Kilometer fahren, oder? Bitte, bitte, bitte.“ 😂',
   // Scambetrug (Wiki: Münze rein, nichts raus; Kaugummiwetten 24.03.2022, Mystery-Tüten auf Caggtus und Polaris,
   // „Geniale Erfindung oder Scambetrug?“ in Hannover 2024, Jordanien 2020, New York 2024)
-  'Münze rein, nichts raus: Das ist ein astreiner Scambetrug 😤',
+  'Münze rein, nichts raus: So geht ein astreiner Scambetrug 😤',
   'Wer kauft eine Scambetrugstüte? Warenwert garantiert höher! Vielleicht 🛍️',
   'Noch nie so gescammt worden wie in New York 😂🗽',
   '[hannover] Geniale Erfindung oder Scambetrug? 🤔',

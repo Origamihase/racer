@@ -672,6 +672,7 @@ export class Marktkauf {
       if (S.von !== null) return;
       S.von = g.t;
       S.dur = dur;
+      g.gefallen?.(text);
       g.ui.adam(text, dur + KAUF.pause, wer === 'adam' ? MINI_ADAM : verkauft(R.laden, wer));
       beimStart?.();
     };

@@ -277,6 +277,34 @@ export const BAUWERK_CHAT = {
     'Adam 2017: „Ich will euch nämlich noch die Fachwerkhäuser zeigen.“ Bitte sehr, in Rot 🏘️❤️', // dlHhuuqDtjI 2:11:38
     'Hamburg 2017: „Ich dachte, die fahren schon durch den Torbogen.“ Hier geht das auch 🚕🏰', // AMnB8bdbpdM 2:21:47
   ],
+  Schwetzingen: [
+    'Glücksrad 2024: „die ganze Zeit einfach nur orange zu drehen“. Hier reicht ein Blick 🧡', // jKAoJwmRK3o 28:18
+    'Koblenz 2018, Adam im Schlossgarten: „Fühlt sich gut an, so frei.“ Hier ist auch Platz 🌳🎶', // GRBA3CXbrhk 2:29:16
+  ],
+  Erlangen: [
+    'Dortmund 2023, Adam vor einer Figur: „Ach so, warte mal, der ist echt, oder?“ Hier: acht 🗿', // Rk8wBt3yK2A 11:42
+    'Koblenz 2018: „Kommen wir zurück zu der Schönheit der Natur. Alles duftet schön.“ 🌹🏰', // SrPchdojOIc 12:33
+  ],
+  Heide: [
+    'Kirche am Platz! Nürnberg 2018: „Bim Bam an der Kirche. So viele Geräusche gerade hier.“ 🔔😂', // 15dMc9rcCLo 2:40:30
+    'Adams Tourgedicht 2025: Stream-Sniper „standen hinter der Hecke“. Hier wäre auch eine 🌿👀', // LhKE0J8pkpo 0:00
+  ],
+  Ludwigshafen: [
+    'London 2018, das Ratefoto zeigt Martin Luther. Adam: „Nein, nicht Martin Luther King!“ 😂', // u8sHNWmPoNY 1:20:10
+    'Wie hoch der Turm ist? „Lass mich nicht lügen.“ – „Ja, ich lasse dich nicht lügen.“ 61 Meter 😂', // CcC1Kzms8r4 1:02:42; die Höhe: plan/ORTE.md
+  ],
+  Bludenz: [
+    'Adam 2022 in Bludenz: „Und guckt mal, was das für ein schöner Blick ist.“ Stimmt immer noch 🥹🏘️', // ynuKJTaPL-g 0:12
+    'Ein rotes Rathaus! Adam 2022 hier: „für euch ist es Alltag, aber für mich halt nicht“ ❤️🏔️', // ynuKJTaPL-g 2:15, er meint dort die Berge
+  ],
+  'Vohenstrauß': [
+    'Europa-Tour 2021, Tag 2: von München hierher. Heute mit Halt am Schloss Friedrichsburg 🏰⛲', // skylinetv.live 31.07.2021 Europa-Tour - Tag 2
+    'Sieben Jahre Bauzeit, fünf Türme. Vom Angelcamp nach Hause ging es 2021 schneller 🎣🏰', // skylinetv.live 13.09.2021 Rückfahrt vom Angelcamp; 1586 bis 1593: Wikipedia, Schloss Friedrichsburg
+  ],
+  Erkelenz: [
+    'Offene Bögen rundum! Miami 2024: „Es sind Leute drinnen, aber der Eingang ist nicht offen.“ 😄', // ci4FQHyDId4 14:57
+    'Hier geht es bei Regen unters Rathaus. Adam 2017: „da ist stets der Empfang da“ ☔📶', // DzLLyDbcqIA 1:36:57, Bad Godesberg, ironisch beim Unterstellen
+  ],
   Königsbrunn: [
     'Ein Riesenglobus! Adam beim Karneval 2023: „Du hast einen sehr schönen Globus auf dem Kopf“ 🌍', // pCal9GzbbYg 16:46
     '„Diese riesen Weltkugel da oben, ist das nicht geil?“ Adam 2024, passt hier genauso 🌍', // hTPANuVQmSE 0:24

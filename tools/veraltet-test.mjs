@@ -521,6 +521,12 @@ function ok(cond, msg) {
       satz = sp.queue.find((q) => re.test(q.text));
       if (!satz) sp.queue.length = 0;
     }
+    // (und der Chat redet erst darüber, wenn sie es sagt oder es am Rand steht: Code-Audit 11 R80-A15, 30.12.2026)
+    const imChat = () => sim.log.chat.filter((m) => BAUSTELLE_LINES.chatSign.includes(m.text)).length;
+    const vorher = imChat();
+    sim.step(9);
+    ok(imChat() === vorher, `Baustelle: Der Chat schreibt darüber, während OMI noch auf ihr Wort wartet: ${sim.log.chat.slice(-6).map((m) => m.text).join(' | ')}`);
+    const hier = p.s;
     const s0 = g.bau.zone?.s0 ?? NaN;
     const sagt = (d) => ((p.s = s0 - d), satz?.opts.wortlaut());
     const [weit, km, nah] = [1290, 980, 600].map(sagt);
@@ -536,6 +542,9 @@ function ok(cond, msg) {
     clearTimeout(sp.haltTimer);
     sp.stopAll();
     g.ui.toast = toast;
+    p.s = hier;
+    sim.step(9);
+    ok(imChat() > vorher, 'Baustelle: Sie steht am Rand, und der Chat schreibt nichts dazu');
   }
   performance.now = jetzt0;
   console.log(`  ${kommt.length + 1} beiläufige Sätze OMIs entfallen, wenn ihre Lage vorbei ist: ${kommt.join(', ')}, Baustelle`);

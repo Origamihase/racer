@@ -113,6 +113,13 @@ import { johanneskircheFeldkirch, marktFeldkirch } from './ortsbild-feldkirch.js
 import { marktRiedlingen } from './ortsbild-riedlingen.js';
 import { langeAnna } from './ortsbild-helgoland.js';
 import { rathausSchweinfurt } from './ortsbild-schweinfurt.js';
+import { schlossSchwetzingen } from './ortsbild-schwetzingen.js';
+import { juergenHeide } from './ortsbild-heide.js';
+import { lutherturmLudwigshafen } from './ortsbild-ludwigshafen.js';
+import { rathausgasseBludenz } from './ortsbild-bludenz.js';
+import { friedrichsburg } from './ortsbild-vohenstrauss.js';
+import { marktErkelenz } from './ortsbild-erkelenz.js';
+import { schlossErlangen } from './ortsbild-erlangen.js';
 import { haupttorMdina } from './ortsbild-mdina.js';
 import { palastNarbonne } from './ortsbild-narbonne.js';
 import { rathausCoburg } from './ortsbild-coburg.js';
@@ -230,12 +237,12 @@ export function ortsbilder() {
   platz('Bielefeld', 'Sparrenburg auf ihrem Berg', sparrenburg);
   platz('Bilbao', 'Guggenheim-Museum am Nervión', guggenheim);
   platz('Bingen am Rhein', 'Mäuseturm auf seiner Insel im Rhein', maeuseturm);
-  platz('Binz', 'Bädervillen mit weißen Loggien', hotel(11, 13, PAL.tuenche, grau), tor(7, 18, PAL.tuenche, grau), hotel(11, 13), tanne(14));
+  platz('Binz', 'Bädervillen mit weißen Loggien', hotel(11, 13, PAL.tuenche[0], grau), tor(7, 18, PAL.tuenche[1], grau), hotel(11, 13, PAL.tuenche[2]), tanne(14));
   platz('Birx', 'Martin-Luther-Kirche in der Rhön', tanne(11), giebel(8, 7, weiss, schiefer), lutherBirx);
   platz('Bischofsheim in der Rhön', 'Zentturm', fach(10, 9, weiss, ton), quader(uhr(8, 27, stein, rot)));
   platz('Bispingen', 'Das verrückte Haus steht auf dem Dach', linde(12), tanne(15), verruecktesHaus);
   platz('Bitterfeld-Wolfen', 'Pegelturm am Goitzschesee', pegelturm);
-  platz('Bludenz', 'Laubengasse und Stadttor', lauben(16, 11, lachs), tor(8, 17, weiss, rot), alm(10, 10));
+  platz('Bludenz', 'Laubenhaus und Altes Rathaus in der Rathausgasse', rathausgasseBludenz);
   platz('Bocholt', 'Historisches Rathaus am Markt', rathausBocholt);
   platz('Bochum', 'Grünes Fördergerüst des Bergbau-Museums', rad('foerderturm', 6, kupfer), werk(12, 9, sand));
   platz('Bochum - Wattenscheid', 'Zechentor und Backsteinhäuser', giebel(8, 8), klinker(tor(9, 15, ziegel)), giebel(8, 8));
@@ -296,8 +303,8 @@ export function ortsbilder() {
   platz('Eltville am Rhein', 'Burgturm und Rosengarten', kirsch(9), uhr(10, 29, stein), fach(11, 10, rosa));
   platz('Enschede', 'Textilfabrik in Twente', schlot(28), klinker(werk(18, 13, rot)), giebel(8, 11));
   platz('Erfurt', 'Domstufen und Severikirche', domstufen);
-  platz('Erkelenz', 'Alter Markt mit Backsteinrathaus', stufen(14, 11), klinker(spitz(7, 29, rot)), linde(12));
-  platz('Erlangen', 'Hugenottenkirche', kirche(15, 12, sand), zwiebel(7, 28, sand, schiefer), land(10, 10, gelb, ton));
+  platz('Erkelenz', 'Altes Rathaus und Lambertusturm am Markt', marktErkelenz);
+  platz('Erlangen', 'Markgräfliches Schloss Erlangen vom Schlossgarten', schlossErlangen);
   platz('Erlensee', 'Wasserburg Rückingen mit Hoftor', wasserburg, bruchstein(boegen(1, 6, 6, stein)), giebel(8, 7, stein, schiefer));
   platz('Eschborn', 'Der 25 m hohe Stuhl vor den Bürotürmen', fach(9, 10), buero(11, 41), riesenstuhl);
   platz('Essen', 'Rote Stahlgerüste von Zollverein', rad('foerderturm', 5, rot), werk(16, 13, ziegel));
@@ -355,7 +362,8 @@ export function ortsbilder() {
   platz('Hammersbach', 'Hof in Marköbel', boegen(1, 7, 6, ziegel), fach(11, 10, weiss, schiefer), land(11, 7, sand, rot));
   platz('Haunetal', 'Fachwerk am Schloss Neukirchen', fach(12, 9, weiss, holz), turm('haube', 6, 19, stein, schiefer), tanne(11));
   platz('Haverslev', 'Weißer Kirchturm mit rotem Dach', giebel(8, 13, weiss, rot), kirche(12, 7, weiss, rot), linde(10));
-  platz('Heide', 'Wasserturm im Stadtpark', linde(14), speicher('wasser', 11, 28, stein), linde(10));
+  platz('Heide', 'St.-Jürgen-Kirche am Markt', juergenHeide);
+  dahinter('Heide', 'Wasserturm im Stadtpark', linde(14), speicher('wasser', 11, 28, stein), linde(10));
   platz('Heidelberg', 'Heiliggeistkirche am Herkulesbrunnen', hausAmMarkt, heiliggeist);
   platz('Helgoland', 'Lange Anna vor der Steilküste', langeAnna);
   platz('Hellesylt', 'Wasserfall zwischen den Fjordhäusern', giebel(8, 7, weiss, schiefer), wasserfall('kaskade', 24, 15), giebel(8, 7, rot, schiefer));
@@ -420,7 +428,8 @@ export function ortsbilder() {
   platz('Liverpool', 'Uhrtürme des Royal Liver Building', royalLiver);
   platz('London', 'National Gallery am Trafalgar Square', nationalGallery);
   platz('Ludwigsburg', 'Stadtkirche und Arkaden am Marktplatz', marktplatzLudwigsburg);
-  platz('Ludwigshafen', 'Rheinisches Chemiewerk', speicher('tank', 9, 15, stahl), schlot(34, grau), schlot(27, ziegel), werk(16, 11, stahl));
+  platz('Ludwigshafen', 'Turm der Lutherkirche', linde(11), lutherturmLudwigshafen);
+  dahinter('Ludwigshafen', 'Rheinisches Chemiewerk', speicher('tank', 9, 15, stahl), schlot(34, grau), schlot(27, ziegel), werk(16, 11, stahl));
   platz('Lutterberg', 'Fachwerk am Kaufunger Wald', tanne(14), tanne(11), fach(12, 9, weiss, holz));
   platz('Luxemburg', 'Häuserzeile am Roude Pëtz mit dem goldenen Pelikan', roudePetzLuxemburg);
   dahinter('Luxemburg', 'Kasematten und Viadukt über dem Grund', bruchstein(zinnen(9, 18, sand)), quader(boegen(4, 25, 16, stein)));
@@ -522,7 +531,7 @@ export function ortsbilder() {
   platz('Schneverdingen', 'Heidekirche zwischen Bäumen', tanne(14), spitz(5, 23, rot, kupfer), kirche(12, 8, ziegel, rot), linde(11));
   platz('Schriesheim', 'Altes Rathaus', rathausSchriesheim);
   platz('Schweinfurt', 'Rathaus am Markt', rathausSchweinfurt);
-  platz('Schwetzingen', 'Gartenmoschee mit Minaretten', spitz(4, 26, rosa, kupfer), kuppel(15, 19, rosa, schiefer), spitz(4, 26, rosa, kupfer));
+  platz('Schwetzingen', 'Schloss Schwetzingen von der Gartenseite', schlossSchwetzingen);
   platz('Seattle', 'Space Needle', buero(10, 21, stahl), aussicht('nadel', 49, weiss), buero(9, 29, glas));
   platz('Seefeld in Tirol', 'Pfarrkirche St. Oswald am Dorfplatz', oswaldSeefeld);
   dahinter('Seefeld in Tirol', 'Seekirchl vor den Bergen', tanne(15), kuppel(12, 15, weiss, schiefer), zwiebel(5, 21, weiss, kupfer));
@@ -579,7 +588,7 @@ export function ortsbilder() {
   dahinter('Verwaltungsgemeinschaft Bad Mergentheim', 'Das Münster St. Johannes mit seinem gelben Turm', muensterMergentheim);
   platz('Vilnius', 'Rathaus mit sechs weißen Säulen', rathausVilnius);
   dahinter('Vilnius', 'Tor der Morgenröte', lauben(9, 11, sand), boegen(1, 12, 7, stein, palais(12, 9, hellblau, schiefer)), land(10, 12, weiss));
-  platz('Vohenstrauß', 'Schloss Friedrichsburg', rund(6, 22, sand, rot), giebel(14, 15, sand), rund(6, 22, sand, rot));
+  platz('Vohenstrauß', 'Schloss Friedrichsburg', friedrichsburg);
   platz('Volente (Texas)', 'Holzhäuser am Lake Travis', giebel(11, 7, PAL.wood, grau), segel(16, gelb), tanne(13));
   platz('Volkmarsen', 'Bergfried der Kugelsburg', linde(14), bruchstein(zinnen(9, 24, stein)), bruchstein(turm('wehr', 12, 12, grau)));
   platz('Waldbreitbach', 'Weihnachtsdorf im Wiedtal', tanne(19), fach(11, 9, weiss, schiefer), tanne(13), fach(9, 10, gelb));

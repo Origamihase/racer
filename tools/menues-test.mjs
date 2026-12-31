@@ -1069,7 +1069,8 @@ let credits;
     const kontrast = /@media \(forced-colors: active\) \{\n([\s\S]*?)\n\}/.exec(src('docs/style.css'))?.[1] ?? '';
     const frei = kontrast.split('\n').filter((z) => /forced-color-adjust: none/.test(z)).join(' ');
     const hud = src('src/ui/ui.js');
-    const balken = [...hud.matchAll(/el\('\w+', '([\w-]+-bar)[ \w-]*'/g)].map((m) => m[1]).filter((k) => new RegExp(`\\.${k} \\{[^}]*height: \\d+px`).test(src('docs/style.css')));
+    // (Balken haben eine feste Höhe. Eine Mindesthöhe trägt Text wie die Untertitel, er bleibt dort lesbar)
+    const balken = [...hud.matchAll(/el\('\w+', '([\w-]+-bar)[ \w-]*'/g)].map((m) => m[1]).filter((k) => new RegExp(`\\.${k} \\{(?:[^}]*[\\s;])?height: \\d+px`).test(src('docs/style.css')));
     ok(new Set(balken).size >= 4, `Balken im HUD: nur ${[...new Set(balken)].join(', ')} gefunden`);
     for (const k of [...new Set(balken), 'akku-mini-icon', 'load-bar', 'pip']) ok(new RegExp(`\\.${k}[ ,]`).test(frei), `Kontrastdesign: .${k} besteht nur aus seiner Hintergrundfarbe und ist dort leer`);
     for (const m of src('docs/style.css').matchAll(/^(\.[\w-]+ \.btn\.on) \{/gm)) ok(frei.includes(m[1]), `Kontrastdesign: „${m[1]}“ zeigt die Auswahl nur mit der Hintergrundfarbe`);

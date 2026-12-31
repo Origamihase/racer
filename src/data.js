@@ -141,7 +141,7 @@ export const RADIO_LINES = {
     'Hands-only hero, make it last 💪', 'Nichts machen ist schlimmer als falsch machen ❤', 'Unveröffentlicht? Und wir hören es im Tesla 😱'],
   pushdontblushEnde: ['Nochmal! 🫀🔁', 'You’re the reason she can survive ❤', '30 Mal drücken, dann zweimal beatmen. Gemerkt! 🫀',
     'Hände in die Brustmitte, 5 bis 6 cm tief 👐'],
-  aus: ['Radio aus, jetzt liest das Sprachstudio wieder vor 🎧', 'Ruhe im Wagen', 'Schade, war gerade ein gutes Lied', 'Okay, jetzt hören wir den Chat'],
+  aus: ['Radio aus, jetzt hören wir das Sprachstudio in Ruhe 🎧', 'Ruhe im Wagen', 'Schade, war gerade ein gutes Lied', 'Okay, jetzt hören wir den Chat'],
 };
 
 // Das Sprachstudio sagt Bananensaft Boost an (der Eigentümer, 07.12.2026: „Die Idee ist geil“, „Würde auch für das
@@ -732,7 +732,7 @@ export const CHAT = {
   // zu sub dazu: ein neues Abo (subNeu) – oder eins, das jemand verlängert (resub)
   subNeu: ['Herzlich willkommen 👋'],
   resub: ['Danke fürs Verlängern! ❤', 'Stammgast! 👏'],
-  subGift: ['GESCHENKE! 🎁', 'Ich hab eins bekommen, DANKE ❤', 'Abo-Regen 🎁🎁🎁',
+  subGift: ['[mehrabos] GESCHENKE! 🎁', 'Ich hab eins bekommen, DANKE ❤', '[mehrabos] Abo-Regen 🎁🎁🎁',
     'Bescherung im Chat, wie beim Weihnachtsmarkt-Marathon 🎄', 'Hab leider keins abbekommen 😅',
     'Der Abspann wird heute lang 🎬', 'Wer die meisten verschenkt, steht im Abspann ganz oben 👀'],
   vip: ['Neuer VIP 👑', 'Die VIP-Lounge wird voll', 'Willkommen im Live-Bereich!',
@@ -759,7 +759,7 @@ export const CHAT = {
     'Na also, wir haben ein Ziel'],
   // geboten wird in Zehnern, bis in die Hunderte: Chaos am Anfang der Runde, großes Gebot
   zehnerChaos: ['Zehner drauf! 🤑', '+10 €!', 'Zehner-Krieg 😂', 'Das Navi dreht durch', 'Wohin denn jetzt?!',
-    'Überboten in 2 Sekunden lol', 'Bieter-Chaos! 🍿', 'Route wird neu berechnet. Schon wieder.',
+    '[umgestellt] Überboten in 2 Sekunden lol', 'Bieter-Chaos! 🍿', '[umgestellt] Route wird neu berechnet. Schon wieder.',
     'Das ist doch der Sound! 🔔', 'Früher hat 1 Cent zum Überbieten gereicht 😂',
     'Erst Richtung Dänemark, dann Sizilien. Kennen wir von Ostern 😂', 'Mafia-Auktion! 🔨',
     'Liberec, Burg Hauneck, Hamburg … das Navi hat schon alles gesehen 🗺️'],
@@ -2135,7 +2135,7 @@ export const JOB_TEMPLATES = [
 // Reise: OMIs Akku-Warnungen nennen einen Ladeplatz mit Entfernung (akku.js journeyBattery: ein Ladepark oder die
 // Ladesäule eines Orts, „Ladesäule in …“); Taste L oder der Knopf „Ladestopp einplanen“ machen ihn zum Zwischenziel.
 // Dort parkt der Wagen an der freien Säule ein und lädt im Zeitraffer voll (Akku.start, xxl/charge.js STOP). {pct}
-// Prozent, {park} Name, {km} Weg.
+// Prozent, {park} Name, {wo} „in 39 Kilometern“ oder „an der nächsten Ausfahrt“ (akku.js wo).
 /**
  * So schnell sinkt der Akku, gemessen am ursprünglichen Verbrauch (Player.update: Stream-Technik und Fahren; REISE_AKKU
  * perM rechnet damit): halb so schnell (Besitzer, 27.11.2026: „etwa 50 % langsamer sinken“).
@@ -2158,12 +2158,12 @@ export const REISE_AKKU = {
   // 0,0053 bis 0,0061 samt dem Halt am Brunnen; mal AKKU_TEMPO)
   perM: { open: 0.0052 * AKKU_TEMPO, real: 0.0065 * AKKU_TEMPO },
   measure: 1500,
-  low: 'Akku {pct} Prozent. Nächster Ladestopp: {park}, in {km}. Einplanen?',
-  last: 'Akku {pct} Prozent. {park} in {km} liegt noch in Reichweite. Ladestopp einplanen?',
-  veryLow: 'Akku nur noch {pct} Prozent! {park} in {km}. Bitte dort laden.',
-  planned: 'Akku {pct} Prozent. Der Ladestopp ist eingeplant: {park}, in {km}.',
+  low: 'Akku {pct} Prozent. Nächster Ladestopp: {park}, {wo}. Einplanen?',
+  last: 'Akku {pct} Prozent. {park} {wo} liegt noch in Reichweite. Ladestopp einplanen?',
+  veryLow: 'Akku nur noch {pct} Prozent! {park} {wo}. Bitte dort laden.',
+  planned: 'Akku {pct} Prozent. Der Ladestopp ist eingeplant: {park}, {wo}.',
   none: 'Akku {pct} Prozent, und keine Ladesäule auf dem Weg. Bitte sparsam fahren.',
-  set: 'Ladestopp eingeplant: {park}, in {km}.',
+  set: 'Ladestopp eingeplant: {park}, {wo}.',
   cancel: 'Ladestopp gestrichen.',
   noPark: 'Keine Ladesäule auf dem Weg.',
   missed: 'Ladestopp verpasst.',

@@ -112,7 +112,10 @@
     }
   };
 
-  window.__sichtCheck = () => {
+  // guthaben: So viel Geld hat er während der Folge mit Wertung (sonst seins). Ein langer Betrag bricht im Info-Feld um. Auf
+  // einem frischen Spielstand fehlten der Bauchbinde in 568 × 320 nur ein, zwei Pixel, und die Safari-Probe schlug nur
+  // manchmal an (#541).
+  window.__sichtCheck = ({ guthaben = g.save.wallet } = {}) => {
     const W = innerWidth;
     const H = innerHeight;
     const drone = document.body.classList.contains('drone');
@@ -465,6 +468,8 @@
       // 22.12.2026: Auf Handys lagen Hupe, Scheibenwischer, Megafon, Bremse und „Strom“ auf der Karte, hochkant auch
       // Bauchbinde und Untertitel – „Ein edler Brunnen“ stand unter der Bremse.)
       zeilen[2].wert = 'rundum symmetrisch';
+      const { wallet } = g.save;
+      g.save.wallet = guthaben;
       for (const satz of [null, LONG.nomi]) {
         clear();
         folge(true);
@@ -477,6 +482,8 @@
         if (satz) da.push(['Untertitel nomi', S.HOMES.untertitel, ui.subEl, inFolge]);
         measure('Folge mit Wertung' + (satz ? ' und OMI' : ''), da);
       }
+      g.save.wallet = wallet;
+      ui.update(0.11, g);
       folge(false);
       clear();
     }
@@ -537,6 +544,24 @@
     if (hint) ui.hintEl.classList.remove('hidden');
     if (!rateWarAn) f8();
     return { format: W + '×' + H + (touch ? ' Touch' : ''), view: drone ? 'Drohne' : 'Cockpit', narrow, free: fmt(free), rows, fehler };
+  };
+  // #541, kleines Touch-Querformat. Auch WebKit muss beide Ansagen mit dem Spur-Balken
+  // messen. Sonst wäre eine ausgeblendete Ausfahrt so gut wie eine, die ins Bild passt.
+  window.__kleinesQuerformat = () => {
+    M.view = 'cockpit';
+    ui.setChat(true);
+    M.step(1 / 30, 1 / 30, false);
+    const { rows, format, view, narrow } = window.__sichtCheck({ guthaben: -12345.67 });
+    const fehler = rows.filter(r => !r.ok).map(r => `${r.szene} – ${r.was} (${r.kasten}): ${r.andere.join(', ')}`);
+    if (format !== '568×320 Touch' || view !== 'Cockpit' || !narrow) fehler.push(`Falsche Ansicht: ${format}, ${view}, schmal: ${narrow}`);
+    const spur = rows.filter(r => r.szene === 'Nächste Ausfahrt und Spur-Balken');
+    for (const was of ['Navi-Ansage', 'Spur-Balken']) {
+      if (spur.filter(r => r.was === was && r.kasten).length !== 2) fehler.push(was + ' fehlt bei Rüdersdorf oder Autobahnende');
+    }
+    for (const szene of ['Untertitel studio', 'BrunnenTV und OMI', 'Folge mit Wertung', 'Folge mit Wertung und OMI']) {
+      if (!rows.some(r => r.szene === szene && r.kasten)) fehler.push(szene + ' fehlt');
+    }
+    return fehler;
   };
   return 'sicht-check bereit';
 })()

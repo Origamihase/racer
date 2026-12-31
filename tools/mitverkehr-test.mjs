@@ -18,7 +18,7 @@ const { zufallKeim } = await import('../src/zufall.js');
 const { setSceneContext } = await import('../src/scenes/context.js');
 const { xxlStart, xxlStep } = await import('../src/main/fahrt.js');
 const { stopRun } = await import('../src/scenes/stop.js');
-const { Verkehrsmuster } = await import('../src/game/muster.js');
+const { MUSTER, Verkehrsmuster } = await import('../src/game/muster.js');
 const { CenterScreen } = await import('../src/cockpit/screen.js');
 const { StreamPart } = await import('../src/game/parts/stream.js');
 const { Traffic, WEG } = await import('../src/world/traffic.js');
@@ -528,7 +528,7 @@ for (const kind of ['lkw', 'schwer']) for (const hz of [30, 120]) {
   ok(langsam.froh === 1 && langsam.zahl === 1 && vorbei.froh === 0, `Überholt: Der Chat freut sich ${langsam.froh}-mal, über einen auf der Autobahn nebenan ${vorbei.froh}-mal`);
 
   let rufe = 0; // „Hupen! Der Brunnen will gegrüßt werden“ (muster.js ruf)
-  const muster = new Verkehrsmuster({ player: p, traffic: tr, offAutobahn: true, world: { trip: () => T }, chatLine: (zeilen) => zeilen[0], chat: () => void rufe++ });
+  const muster = new Verkehrsmuster({ player: p, traffic: tr, offAutobahn: true, world: { trip: () => T }, chatLine: (zeilen) => zeilen[0], chat: () => void rufe++, later: () => {} });
   const gruss = (weg) => {
     muster.schwer = { car: schwer, greeted: false, ruf: false };
     rufe = 0;
@@ -538,6 +538,21 @@ for (const kind of ['lkw', 'schwer']) for (const hz of [30, 120]) {
     return muster.grussOffen(true) && rufe === 1 ? 'offen' : muster.grussOffen(true) || rufe ? 'halb' : '';
   };
   ok(gruss(true) === 'offen' && gruss(false) === '', 'Schwertransport: Vor ihm auf der Landstraße lässt sich der Brunnen nicht grüßen, der Chat ruft nicht dazu auf (oder beides noch von der Autobahn nebenan)');
+
+  // (Kolonne: Wer abgefahren ist, sieht die Wohnmobile auf der Autobahn nebenan nicht mehr. Fund von Codex, #541)
+  const urlaub = (weg) => {
+    let gemeldet = 0;
+    const wohnmobil = { s: p.s + MUSTER.sicht + 1, weg };
+    const g = { player: p, traffic: { cars: [wohnmobil] }, offAutobahn: true, world: { trip: () => T }, later: () => void gemeldet++ };
+    const M = new Verkehrsmuster(g);
+    M.kolonne = wohnmobil;
+    for (let i = 0; i < 3; i++) {
+      M.update();
+      wohnmobil.s--;
+    }
+    return gemeldet;
+  };
+  ok(urlaub(true) === 1 && urlaub(false) === 0, `Kolonne nach der Ausfahrt: Der Chat meldet sie ${urlaub(true)}-mal, wenn sie mit hinausfährt, und ${urlaub(false)}-mal, wenn sie auf der Autobahn bleibt`);
 
   let blau = null;
   pol.v.updateLights = (t, an) => void (blau = an);

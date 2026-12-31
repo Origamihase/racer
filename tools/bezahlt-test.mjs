@@ -73,6 +73,20 @@ const hinweis = (S, re, ab) => S.log.toast.filter((x) => x.t >= ab && re.test(x.
     ok(kam.length === 1 && kam[0].was === 'polizei' && kam[0].frei, `Keim ${seed}: Hinter der Baustelle kommt sie nicht`);
   }
   console.log(`Ehrenrunde der Polizei Gifhorn: kommt immer, spätestens nach ${warten.toFixed(0)} s auf der nächsten Autobahn`);
+  // … und keine Streife ohne Anlass drängelt sich vor. (Code-Audit 11 R81-A25, 30.12.2026, beim Mitlesen eines Streams nach
+  // Hannover: Der Topf wurde in Soltau voll. Auf der nächsten Autobahn kam sofort eine zufällige Streife, die nach der Zeit im
+  // Ort auch fällig war. Die bezahlte Ehrenrunde wartete hinter ihr, dann kam eine Baustelle, und es waren zwei Minuten mehr)
+  for (const bezahlt of [true, false]) {
+    for (const seed of [1, 2, 3]) {
+      const { g, kam, step } = stream(seed);
+      for (let i = 0; i < 2400 && !(g.offAutobahn && g.player.s > 3000); i++) step(0.5);
+      ok(g.offAutobahn && !kam.length, `Keim ${seed}: Der Wagen kommt nicht in den nächsten Ort, prüft der Abschnitt noch?`);
+      g.T.police = 0;
+      if (bezahlt) g.finishSammel(sammlung('polizei'), 33.5);
+      for (let i = 0; i < 2400 && !kam.length; i++) step(0.5);
+      ok(kam[0]?.was === (bezahlt ? 'polizei' : 'streife'), `Keim ${seed}: ${bezahlt ? 'Die Ehrenrunde ist bezahlt' : 'Keine Ehrenrunde steht aus'}, und auf der nächsten Autobahn kommt ${kam[0]?.was ?? 'niemand'}`);
+    }
+  }
   // … und wo keine Autobahn ist, sammelt niemand für sie. (Beim Mitlesen eines Streams in Jordanien: Zwischen Amman und
   // Petra gibt es keine, die bezahlte Ehrenrunde wartete vergeblich)
   const { g, step } = stream(4);
