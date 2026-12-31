@@ -417,9 +417,9 @@ export function registerNordenOsten(T) {
         F.box(tx, h, -12, 8.6, 0.6, 8.6, C.brickLight);
         for (let k = 0; k < 8; k++) {
           const a = (k / 8) * TAU + Math.PI / 8;
-          pinnacle(b, tx + Math.sin(a) * 4.2, -12 + Math.cos(a) * 4.2, h + 0.6, h + 3, 0.7, 3.4, helm);
+          b.dach(() => pinnacle(b, tx + Math.sin(a) * 4.2, -12 + Math.cos(a) * 4.2, h + 0.6, h + 3, 0.7, 3.4, helm));
         }
-        spire(F, ngon(8, 3.8, Math.PI / 8, 0, 0, tx, -12), h + 0.6, h + 18, helm, { ax: tx, az: -12, g: [0.86, 1.08], bottom: true });
+        b.dach(() => spire(F, ngon(8, 3.8, Math.PI / 8, 0, 0, tx, -12), h + 0.6, h + 18, helm, { ax: tx, az: -12, g: [0.86, 1.08], bottom: true }));
         b.xf([tx, h + 9.5, -12], [0, 0, 0], 1, () => {
           G.lathe(0, 0, 0, [[1.95, 0], [2.1, 0.5]], C.gold, { seg: 10, top: false, bottom: true });
           if (near) for (let i = 0; i < 6; i++) G.cyl(Math.sin((i / 6) * TAU) * 2.0, 0.45, Math.cos((i / 6) * TAU) * 2.0, 0.22, 0.02, 0.6, C.gold, { seg: 4 });
