@@ -16,6 +16,11 @@ export const rundum = (b, n, r, fn, a0 = 0) => {
   for (let i = 0; i < n; i++) b.at(0, 0, 0, a0 + (i * TAU) / n, () => b.at(0, 0, r, 0, () => fn(i)));
 };
 
+/** Strebepfeiler vor der Wandebene: Umriss [Abstand von der Wand, Höhe], breit in Wandrichtung. */
+export const strebepfeiler = (b, umriss, breit, farbe) => b.at(0, 0, 0, -Math.PI / 2, () => b.F.extrude([[0, 0], ...umriss], -breit / 2, breit / 2, farbe));
+/** Der schlichte: unten 75, oben 45 cm tief, bei x an der Wand, h hoch. */
+const strebe = (b, x, h, breit, farbe) => b.at(x, 0, 0, 0, () => strebepfeiler(b, [[0.75, 0], [0.45, h], [0, h]], breit, farbe));
+
 /** Spitzbogige Blende in der Wandebene: ein mattes Feld mit einem Rand aus dunklen Steinen. */
 function blende(b, x, y, w, h, feld, rand) {
   const { F, lod } = b;
@@ -53,7 +58,7 @@ function basilika(b, { x0, x1, z, mb, mh, mf, sb, sh, sf, joche, oben = joche, w
   for (let i = 0; i < oben; i++) b.at(x0 + ((i + 0.5) * l) / oben, 0, z + mb / 2, 0, () => {
     archWin(b, 0, sf + 0.35, Math.min(1, (l / oben) * 0.5), mh - sf - 0.75, { pointed: true, frame: P.stone, pane: P.petrol, cross: 0 });
   });
-  if (!lod) for (let i = 0; i <= joche; i++) F.frust(x0 + 0.25 + (i * (l - 0.5)) / joche, 0, vorn + 0.3, 0.5, 0.9, 0.5, 0.3, sh - 0.5, wand, { skip: 'bk' });
+  if (!lod) for (let i = 0; i <= joche; i++) b.at(x0 + 0.25 + (i * (l - 0.5)) / joche, 0, vorn, 0, () => strebe(b, 0, sh - 0.5, 0.5, wand));
 }
 
 /** Turmuhr mit schwarzem Zifferblatt, goldenem Rand und goldenen Zeigern in der Wandebene. */
@@ -107,7 +112,7 @@ export const domGreifswald = klinker(bauwerk(28, 14, 43.4, b => {
       spire(F, ngon(4, 0.5, TAU / 8), h - 0.6, h + 0.7, haube);
     });
     b.at(0, 16, 0.1, 0, () => {
-      loft(F, [[achteck(0.5), 0], [achteck(0.5), 1.4]], P.patina);
+      loft(F, [[achteck(0.5), -0.8], [achteck(0.5), 1.4]], P.patina); // greift um die Spitze des Giebels, statt auf ihr zu balancieren
       spire(F, achteck(0.62), 1.4, 3.6, P.patina, { bottom: true });
     });
   });
@@ -243,7 +248,7 @@ export const domLampertheim = bauwerk(18, 16, 32.4, b => {
   for (const s of [-1, 1]) {
     b.at((s * breit) / 2, 0, zm, (s * Math.PI) / 2, () => {
       for (const x of [-3, 0, 3]) archWin(b, x, 2, 1.35, 6.6, { pointed: true, frame: hell, pane: P.petrol });
-      if (!lod) for (const x of [-4.55, -1.5, 1.5, 4.55]) F.frust(x, 0, 0.35, 0.6, 0.9, 0.6, 0.3, 8.6, stein, { skip: 'bk' });
+      if (!lod) for (const x of [-4.55, -1.5, 1.5, 4.55]) strebe(b, x, 8.6, 0.6, stein);
     });
     b.at(s * 4.25, 0, z1, 0, () => {
       archWin(b, 0, 2.4, 1.15, 5.4, { pointed: true, frame: hell, pane: P.petrol });
@@ -268,7 +273,7 @@ export const domLampertheim = bauwerk(18, 16, 32.4, b => {
     // Strebepfeiler an den Ecken, oben je eine kleine Spitze
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       F.box(sx * 2.85, 0, sz * 2.85, 1.05, 11.4, 1.05, stein, { skip: 'b' });
-      F.box(sx * 2.7, 11.4, sz * 2.7, 0.9, 8.2, 0.9, stein, { skip: 'b' });
+      F.box(sx * 2.7, 11.39, sz * 2.7, 0.9, 8.21, 0.9, stein, { skip: 'b' });
       spire(F, ngon(4, 0.8, TAU / 8, 0, 0, sx * 2.7, sz * 2.7), 19.6, 22.6, helm, { ax: sx * 2.7, az: sz * 2.7, bottom: true });
     }
     b.at(0, 0, w / 2, 0, () => {
@@ -332,7 +337,7 @@ export const nikolaiDassow = klinker(bauwerk(16, 16, 22, b => {
     b.at(s * 3.8, 0, -3.2, (s * Math.PI) / 2, () => { for (const z of [-1, 1.1]) archWin(b, z, 1.8, 0.75, 3, { pointed: true, frame: dunkel, pane: P.petrol, cross: 0 }); });
     b.at(s * 5.3, 0, -8.5, (s * Math.PI) / 2, () => {
       for (const z of [-1.5, 1.5]) archWin(b, z, 2, 1.1, 3.9, { pointed: true, frame: dunkel, pane: P.petrol });
-      if (!lod) for (const z of [-2.65, 0, 2.65]) F.frust(z, 0, 0.3, 0.6, 0.9, 0.6, 0.3, 5.6, feld, { skip: 'bk' });
+      if (!lod) for (const z of [-2.65, 0, 2.65]) strebe(b, z, 5.6, 0.6, feld);
     });
     b.at(s * 3.7, 0, -13.4, (s * Math.PI) / 2, () => { for (const y of [4, 8.4]) archWin(b, 0, y, 0.9, 2.4, { pointed: true, frame: dunkel, pane: P.ink, cross: 0 }); });
   }
@@ -464,13 +469,15 @@ export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
   // Chor und Apsis
   F.box(-15.65, 0, z, 5.9, 12.4, 6.6, rot, { ...zug, skip: 'tb' });
   b.gable(-15.65, 12.4, z, 5.9, 6.6, 3.4, kupfer, { axis: 'x', rueckgiebel: rot, og: 0.1, oe: 0.2 });
-  const rund = r => Array.from({ length: 11 }, (_, i) => [-18.6 - Math.sin((i * Math.PI) / 10) * r, z - Math.cos((i * Math.PI) / 10) * r]);
+  // Neun ebene Seiten: in der Mitte jeder Seite zwei Bögen der Galerie, auf jeder dritten ein Fenster. (Bei zehn Seiten saßen
+  // sie genau auf den Ecken, und die Mauer stach mitten durch die Scheiben – Code-Audit 11)
+  const rund = r => Array.from({ length: 10 }, (_, i) => [-18.6 - Math.sin((i * Math.PI) / 9) * r, z - Math.cos((i * Math.PI) / 9) * r]);
   loft(F, [[rund(2.95), 0], [rund(2.95), 9.4]], rot, { top: false, g: [0.88, 1.05] });
   loft(F, [[rund(3.05), 0], [rund(3.05), 0.7]], band);
   b.dach(() => loft(F, [[rund(3.15), 9.3], [rund(3.15), 9.5], [rund(0.02), 12.7]], kupfer, { bottom: true, top: false }));
-  for (let i = 0; i < 5; i++) b.at(-18.6, 0, z, -((i + 0.5) * Math.PI) / 5, () => b.at(0, 0, 2.95 * Math.cos(Math.PI / 20), 0, () => {
-    boegen(0, 7.95, 3, 1.55, 1.15);
-    if (i % 2 === 0) fenster(0, 3.3, 0.6, 2.4, 0.16);
+  for (let i = 0; i < 9; i++) b.at(-18.6, 0, z, -((i + 0.5) * Math.PI) / 9, () => b.at(0, 0, 2.95 * Math.cos(Math.PI / 18), 0, () => {
+    boegen(0, 7.95, 2, 0.94, 1.15);
+    if (i % 3 === 1) fenster(0, 3.3, 0.6, 2.4, 0.16);
   }));
 
   // Westbau aus gelbem Sandstein mit roten Lagen

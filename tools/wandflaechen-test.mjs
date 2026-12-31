@@ -179,7 +179,7 @@ for (const fern of [false, true]) {
     // Die geschlossene Nordseite ist vom Platz aus verdeckt. In der Ferne bleiben die Vorsprünge der Flügel.
     if (seite !== 'Nord') assert.ok(frei <= (fern ? 490 : 90), wo + ' ist zu glatt');
   }
-  assert.ok(t.length <= (fern ? 2279 : 6156), form + ' hat ' + t.length + ' Dreiecke');
+  assert.ok(t.length <= (fern ? 2279 : 6380), form + ' hat ' + t.length + ' Dreiecke'); // (nah mit der Unterseite der Dächer, Bau.dach)
 }
 
 // Die Straße liegt vor dem Modell. Gerade nach hinten gerichtete Scheiben an
@@ -215,14 +215,15 @@ function pruefeRueckseite(t, bau, grenze, rahmen = 0) {
 // Am Michel zusätzlich bis zur Traufe messen. Der hohe Turm verdeckt sonst im
 // Messwert einen Rückfall am Langhaus. Höhen und Flächen im Maßstab des Spiels.
 const bauten = [
-  // Name, Mauerwerk, Mindestfläche pro Ansicht, größte glatte Fläche vorn, seitlich, hinten, Dreiecke
-  ['fuldaerDom', QUADER, 1000, [60, 90, 285], [150, 240, 285], [5722, 3116]],
-  ['kurhaus', QUADER, 250, [65, 70, null], [260, 190, null], [2601, 909]],
-  ['bremerRathaus', BACKSTEIN, 270, [160, 75, 620], [185, 135, 620], [2902, 1259]],
+  // Name, Mauerwerk, Mindestfläche pro Ansicht, größte glatte Fläche vorn, seitlich, hinten, Dreiecke (nah mit der Unterseite der
+  // Dächer, Bau.dach)
+  ['fuldaerDom', QUADER, 1000, [60, 90, 285], [150, 240, 285], [5930, 3116]],
+  ['kurhaus', QUADER, 250, [65, 70, null], [260, 190, null], [2775, 909]],
+  ['bremerRathaus', BACKSTEIN, 270, [160, 75, 620], [185, 135, 620], [3015, 1259]],
   ['michel', BACKSTEIN, 1400, [210, 210, null], [210, 210, null], [5556, 1682]],
   ['magdeburgerDom', QUADER + GROSS, 480, [155, 245, 140], [155, 245, 140], [2700, 1250]],
   ['freiburgerMuenster', QUADER + GROSS, 510, [125, 185, 100], [125, 190, 100], [3700, 1200]],
-  ['mainzerDom', QUADER + GROSS, 440, [220, 180, null], [220, 180, null], [3000, 1550]],
+  ['mainzerDom', QUADER + GROSS, 440, [220, 180, null], [220, 180, null], [3055, 1550]],
   ['frauenkirche', BACKSTEIN, 75, [180, 120, 35], [185, 205, 35], [2800, 1450]],
   ['schloss', null, 300, [285, 165, null], [285, 165, null], [2550, 1200]],
 ];
@@ -538,5 +539,5 @@ for (const fern of [false, true]) {
   const kante = (z) => 100 - strahl(t, [57.9 * 0.85, 100, z * 0.85], [0, -1, 0]);
   for (const z of [-22.75, -60.25]) assert.ok(kante(z) + 2 < kante(-41.5), bau + ' Ostkante gerade bei ' + z);
   pruefeRueckseite(t, bau, 0);
-  assert.ok(t.length <= (fern ? 760 : 3250), bau + ' zu viele Dreiecke');
+  assert.ok(t.length <= (fern ? 760 : 3270), bau + ' zu viele Dreiecke');
 }

@@ -39,7 +39,7 @@ function fenster(b, x, y, w, h, o = {}) {
   for (const s of [-1, 1]) G.rect(x + s * w * 0.235, y + 0.06, 0.06, w * 0.41, h - 0.12, glas, { licht });
   if (!lod) for (const t of o.quer ?? [0.34, 0.67]) F.rect(x, y + h * t - 0.02, 0.068, w - 0.04, 0.045, fluegel);
   if (o.zier) F.box(x, y - r - 0.12, 0.1, w + 0.5, 0.12, 0.2, rahmen, VORN);
-  if (o.korb) F.box(x, y - 0.6, 0.24, w + 0.55, 0.26, 0.3, korb, VORN);
+  if (o.korb) F.box(x, y - 0.6, 0.2, w + 0.55, 0.26, 0.38, korb, VORN);
 }
 /** Die Wand mit ihren Bögen, dahinter der Gang mit den Schaufenstern. boegen: [Mitte, Breite, Höhe], breite Bögen sind oben flacher. */
 function laube(b, h, farbe, boegen, umriss) {

@@ -192,7 +192,7 @@ function glockengiebel(b, x) {
   F.rod([x, 25.55, z + 0.67], [x - 0.12, 26.2, z + 0.67], 0.03, dunkel, { seg: 3 });
   for (const [u, y, r] of [[0, 28.5, 0.36], [-0.42, 27.5, 0.27], [0.42, 27.5, 0.27]]) {
     F.lathe(x + u, y, z, [[r, 0], [r * 0.8, r * 0.3], [r * 0.6, r], [r * 0.3, r * 1.3], [0.02, r * 1.4]], glocke, { seg: 8, bottom: true });
-    F.rod([x - 0.9 + (y > 28 ? 0.3 : 0), y + r * 1.45, z], [x + 0.9 - (y > 28 ? 0.3 : 0), y + r * 1.45, z], 0.05, eisen, { seg: 4 });
+    F.rod([x - 1, y + r * 1.45, z], [x + 1, y + r * 1.45, z], 0.05, eisen, { seg: 4 }); // von Pfeiler zu Pfeiler
   }
 }
 
@@ -232,7 +232,7 @@ function durchgang(b) {
   F.rect(x, 0, v - 6.6, w, 7.4, dunkel);
   flach(b, arch(x - 0.1, 2.2, 0, 4.6, n), 0, 0, v - 6.5, putz);
   F.box(x + w / 2 - 0.2, 0, v - 6, 0.4, 7.4, 6, gasse, { skip: 'bt' });
-  for (const y of [7.4, 12.9, 17.6]) F.box(x, y, v + 0.04, w + 0.06, 0.26, 0.3, rippe, { skip: 'k', bottom: true });
+  for (const y of [7.38, 12.9, 17.6]) F.box(x, y, v + 0.04, w + 0.06, 0.26, 0.3, rippe, { skip: 'k', bottom: true });
   for (const u of [-1.75, -0.95, 0.75, 1.55]) { fenster(b, x + u, 9.2, 0.5, 2.3, v, { spitz: true }); fenster(b, x + u, 13.6, 0.5, 2.7, v); }
   for (const u of [-1.3, 1.2]) fenster(b, x + u, 18.4, 1.25, 3, v, { kreuz: true });
   F.box(x, 22.9, v - 4.4, w + 0.3, 0.3, 9.4, rippe, { bottom: true });

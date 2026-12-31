@@ -51,7 +51,8 @@ export const godesburg = davorFrei(bruchstein(teil(38, 15.6, 36, b => {
   const [x, z, r] = [-5.2, -9.9, 3.75];
   const oben = 15.6;
   rundturm(b, [x, h - 1.4, z], [[r + 0.25, 0], [r + 0.12, 6.9], [r + 0.42, 7], [r + 0.42, 7.5], [r - 0.05, 7.6], [r - 0.2, oben], [r + 0.12, oben + 0.1], [r + 0.12, oben + 1.4]], tuff);
-  for (const [a, y] of [[0.5, 9.6], [-0.35, 3.4], [1.5, 11.4]]) schlitz(b, [x, h - 1.4 + y, z], r - 0.12, a, 0.7, 1.5);
+  // (jeder Schlitz auf dem Umfang seiner Höhe: Unten ist der Turm dicker, dort steckte einer ganz in der Wand)
+  for (const [a, y, q] of [[0.5, 9.6, -0.16], [-0.35, 3.4, 0.11], [1.5, 11.4, -0.19]]) schlitz(b, [x, h - 1.4 + y, z], r + q, a, 0.7, 1.5);
   fahne(b, [x, h + oben - 0.8, z], 5.6, [P.red, P.gold]);
   // Das flache Gebäude neben dem Turm: Glas unter einem weit auskragenden Dach
   F.box(5.6, h - 1, -10, 12.6, 1.5, 5, tuffhell);

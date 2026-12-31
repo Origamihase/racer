@@ -107,12 +107,26 @@ for (const name of ['München', 'Nürnberg']) {
 }
 
 // 4. Ortstafeln
+const farbton = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [hoch, tief] = [Math.max(r, g, b), Math.min(r, g, b)];
+  if (hoch - tief < 40) return hoch > 200 ? 'weiß' : 'schwarz';
+  return r > 180 && g > 150 ? 'gelb' : r === hoch ? 'rot' : g === hoch ? 'grün' : 'blau';
+};
+// (Grund, Schrift, Rand am Anfang, Rand am Ende. Die Quellen stehen in signs.js. Code-Audit 11 R84-A67, 31.12.2026: Österreichs
+// Tafeln hatten einen schwarzen statt den blauen Rand, die polnischen waren weiß statt grün)
+const TAFELN = {
+  DE: 'gelb schwarz schwarz schwarz', HR: 'gelb schwarz schwarz schwarz', AT: 'weiß schwarz blau blau',
+  FR: 'weiß schwarz rot schwarz', MC: 'weiß schwarz rot schwarz', ES: 'weiß schwarz rot schwarz',
+  CH: 'blau weiß weiß weiß', LI: 'blau weiß weiß weiß', NL: 'blau weiß weiß weiß', NO: 'blau weiß weiß weiß',
+  SE: 'blau weiß weiß weiß', LT: 'blau weiß weiß weiß', PL: 'grün weiß weiß weiß', US: 'grün weiß weiß weiß',
+};
 for (const cc of new Set(places.map((p) => p.cc))) {
-  const t = ortstafel(cc);
-  ok(cc === 'DE' ? t.grund === ortstafel().grund : t.grund !== ortstafel().grund, `${cc}: Ortstafel in ${t.grund}`);
-  ok(t.grund !== t.schrift, `${cc}: Schrift und Grund der Ortstafel sind gleich`);
+  const [t, ende] = [ortstafel(cc), ortstafel(cc, true)];
+  const ist = [t.grund, t.schrift, t.rand, ende.rand].map(farbton).join(' ');
+  ok(ist === (TAFELN[cc] ?? 'weiß schwarz schwarz schwarz'), `${cc}: Ortstafel ${ist}`);
+  ok(ende.grund === t.grund && ende.schrift === t.schrift, `${cc}: Am Ortsende hat die Tafel andere Farben`);
 }
-ok(ortstafel('FR').rand !== ortstafel('FR', true).rand, 'Frankreich: Der rote Rand gehört nur an den Ortsanfang');
 
 console.log(`ortsfarben-test: ${plaene.size} Orte, häufigste Farbe im Mittel ${Math.round(100 * mittel)} %, ${viele} Orte ab 70 %, ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

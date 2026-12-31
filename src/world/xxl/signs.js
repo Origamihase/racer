@@ -363,19 +363,26 @@ function aufTexture(road, towards, wM, hM) {
   return toTexture(c);
 }
 
-// Ortstafeln sehen in jedem Land anders aus, die gelbe gibt es nur in Deutschland. [Grund, Schrift, Rand am Ortsanfang]:
+// Ortstafeln sehen in jedem Land anders aus. [Grund, Schrift, Rand am Ortsanfang, Rand am Ortsende]:
+// Österreich „weiß mit blauem Rand und die Schrift ist schwarz“, am Ende ebenso (de.wikipedia.org/wiki/Ortstafel_(Österreich)),
 // Frankreich weiß mit rotem Rand (vroomvroom.fr, „fond blanc, comprenant également une bordure rouge“, am Ortsende schwarz),
-// Schweiz auf Hauptstraßen „weisse Schrift auf blauem Grund“ (Signalisationsverordnung, Art. 50), Niederlande blau (anwb.nl,
-// „Bebouwde kom“), USA „white legend on a green … background“ (California MUTCD, 2H.02). Sonst, was das Wiener Übereinkommen
-// verlangt: dunkle Schrift auf hellem Grund, am Ortsende ein roter Balken von rechts oben (de.wikipedia.org/wiki/Ortstafel)
+// Spanien genauso (S-500 und S-510), Schweiz auf Hauptstraßen „weisse Schrift auf blauem Grund“ (Signalisationsverordnung,
+// Art. 50), Niederlande blau (anwb.nl, „Bebouwde kom“), Norwegen „blå bakgrunn og hvit tekst“ (snl.no, Trafikkskilt 727),
+// Schweden „Blå botten med vit versal text“ (Vägmärkesförordning 2007:90, 14 §, F10), Litauen blau, Kroatien gelb wie
+// Deutschland (C76), Polen „w zielonym kolorze“ (E-17a und E-18a, auto-swiat.pl), USA „white legend on a green … background“
+// (California MUTCD, 2H.02). S-500, C76, E-17a und die Tafel aus Litauen als Zeichnung: npm @road-signs/es, hr, pl und lt.
+// Sonst, was das Wiener Übereinkommen verlangt: dunkle Schrift auf hellem Grund, am Ortsende ein roter Balken von rechts oben
+// (de.wikipedia.org/wiki/Ortstafel). So ist es auch in Dänemark, Italien, Portugal und Tschechien.
 const ORTSTAFEL = {
-  DE: [YELLOW, INK], FR: [WHITE, INK, SCHILDROT], MC: [WHITE, INK, SCHILDROT],
-  CH: [BLUE, WHITE], LI: [BLUE, WHITE], NL: [BLUE, WHITE], US: [GRUEN, WHITE],
+  DE: [YELLOW, INK], HR: [YELLOW, INK], AT: [WHITE, INK, BLUE, BLUE],
+  FR: [WHITE, INK, SCHILDROT], MC: [WHITE, INK, SCHILDROT], ES: [WHITE, INK, SCHILDROT],
+  CH: [BLUE, WHITE], LI: [BLUE, WHITE], NL: [BLUE, WHITE], NO: [BLUE, WHITE], SE: [BLUE, WHITE], LT: [BLUE, WHITE],
+  PL: [GRUEN, WHITE], US: [GRUEN, WHITE],
 };
 /** Farben der Ortstafel im Land cc: { grund, schrift, rand }. */
 export function ortstafel(cc = 'DE', end = false) {
-  const [grund, schrift, rand] = ORTSTAFEL[cc] ?? [WHITE, INK];
-  return { grund, schrift, rand: (!end && rand) || schrift };
+  const [grund, schrift, anfang, ende] = ORTSTAFEL[cc] ?? [WHITE, INK];
+  return { grund, schrift, rand: (end ? ende : anfang) ?? schrift };
 }
 
 /** Ortstafel des Lands cc; end: Ortsende mit rotem Schrägbalken. Lange Namen in zwei Zeilen. */

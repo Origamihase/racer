@@ -107,7 +107,7 @@ function masswerk(b, x, y, w, h, glas, { rand = 0.34, tiefe = 0.02, marmor = tru
     F.extrude(arch(x + s * w * 0.25, w * 0.5, k, w * 0.42, 4, true), tiefe + 0.01, tiefe + 0.09, sims, { ...FLACH, holes: [arch(x + s * w * 0.25, w * 0.36, k + 0.002, w * 0.3, 4, true)] });
     if (marmor) saeule(b, x + s * (w / 2 + 0.11), y, k, 0.34, 0.07);
   }
-  F.extrude(kreis(x, y + h - w * 0.36, w * 0.2, 8), tiefe + 0.01, tiefe + 0.1, sims, { ...FLACH, holes: [vierpass(x, y + h - w * 0.36, w * 0.145)] });
+  F.extrude(kreis(x, y + h - w * 0.36, w * 0.2, 8), tiefe + 0.01, tiefe + 0.04, sims, { ...FLACH, holes: [vierpass(x, y + h - w * 0.36, w * 0.145)] });
 }
 
 // ---- Die Figurenwand --------------------------------------------------------------------------------------------------------------------------
@@ -328,7 +328,7 @@ function turm(b, s) {
   b.at(s * TA, 0, -5.1, (s * Math.PI) / 2, () => {
     schallfenster(b, 27.6, 5.6, 1.5);
     masswerk(b, 0, 10.2, 1.5, 4, FARBE.tief, { rand: 0.36, marmor: false });
-    for (const [y, h] of [[17, 3.2], [22, 3.6]]) for (const q of [-0.72, 0.72]) { F.extrude(arch(q, 0.86, y, h, lod ? 3 : 6, true), 0.01, 0.02, FARBE.tief, FLACH); if (!lod) { bogen(b, q, y, 1.36, h + 0.32, 0.25, 0, 0.04, sims, 4, true); saeule(b, q * 2, y, y + h * 0.7, 0.26, 0.07); } }
+    for (const [y, h] of [[17, 3.2], [22, 3.6]]) for (const q of [-0.72, 0.72]) { F.extrude(arch(q, 0.86, y, h, lod ? 3 : 6, true), 0.01, 0.02, FARBE.tief, FLACH); if (!lod) { bogen(b, q, y, 1.36, h + 0.32, 0.25, 0, 0.04, sims, 4, true); saeule(b, q * 2, y, y + h * 0.7, 0.1, 0.07); } }
     if (!lod) wimperg(b, 0, 3, 25.4, 27, 0.2);
   });
   // Scharten, Nischen und kleine Figuren an den Pfeilern

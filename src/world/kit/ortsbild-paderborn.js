@@ -209,7 +209,7 @@ function giebelschmuck(b, i) {
   if (i === 3) {
     nische(-1, 0.72, 17.9, 2.7); nische(1, 0.72, 17.9, 2.7); nische(0, 1, 17.9, 5.7);
     F.rect(0.1, 18.3, 0.07, 0.38, 2, tief);
-    if (!lod) { rose(b, 0, 22.9, 0.42, 4, 0.16); for (const x of [-0.6, 0.6]) F.cyl(x, 17.9, 0.16, 0.11, 0.11, 3, rand, { seg: 5 }); F.box(0, 20.9, 0.12, 1.1, 0.16, 0.2, rand, { skip: 'k', bottom: true }); }
+    if (!lod) { b.at(0, 0, 0.05, 0, () => rose(b, 0, 22.9, 0.42, 4, 0.16)); for (const x of [-0.6, 0.6]) F.cyl(x, 17.9, 0.16, 0.11, 0.11, 3, rand, { seg: 5 }); F.box(0, 20.9, 0.12, 1.1, 0.16, 0.2, rand, { skip: 'k', bottom: true }); }
   }
   if (i === 4) {
     F.extrude(bluete(0, 23, 1.3, 4, lod ? 3 : 5), 0, 0.05, blende, FLACH); flach(b, circle(0.24, 6), 0, 23, 0.08, tief);
@@ -435,7 +435,7 @@ function ostwand(b) {
   F.box(0, FIRST + 0.8, -0.25, 0.3, 2.7, 0.3, hell); F.box(0, FIRST + 2.3, -0.25, 1.3, 0.3, 0.3, hell, { bottom: true });
   if (lod) return;
   F.extrude(arch(0, 12.4, 6, 12, 14, true), 0, 0.16, hell, { caps: 'f', holes: [arch(0, 11.7, 6, 11.6, 14, true)] });
-  for (const s of [-1, 1]) for (let i = 1; i < 15; i++) F.box((s * i * w) / 15, FIRST + 1.1 - (i * 9.5) / 15, -0.2, 0.34, 0.5, 0.3, hell, { skip: 'b' });
+  for (const s of [-1, 1]) for (let i = 1; i < 15; i++) F.box((s * i * w) / 15, FIRST + 1 - (i * (FIRST - 18)) / 15, -0.2, 0.34, 0.5, 0.3, hell, { skip: 'b' });
 }
 /** Eine der vier Kapellen: Giebel mit Vierpass und Fenster. */
 function kapelle(b, i) {

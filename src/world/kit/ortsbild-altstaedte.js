@@ -200,7 +200,8 @@ export const castelloMailand = klinker(quader(bauwerk(46, 13.4, 33.1, b => {
     });
     wand(2.76, (_, seite) => {
       if (seite === 'r' || seite === 'l') {
-        for (const x of [-1.3, 1.3]) bogenfenster(x, 17.6, 0.4, 0.9);
+        // (die Wand läuft hier noch schräg zu und steht unten 6 cm weiter vorn)
+        b.at(0, 0, 0.06, 0, () => { for (const x of [-1.3, 1.3]) bogenfenster(x, 17.6, 0.4, 0.9); });
         return;
       }
       // die große Uhr: Zifferblatt mit Sonne, darum ein Kranz mit zwölf runden Scheiben, oben ein kleines Dach
@@ -504,7 +505,7 @@ export const rathausAachen = bruchstein(quader(bauwerk(41, 14, 35.8, b => {
     const n = lod ? 11 : 18;
     for (let i = 0; i < n; i++) b.at(0, 0, 0, ((i + 0.5) / n) * Math.PI, () => zinne(0, r - 0.1, lod ? 0.9 : 0.6, 0.44));
     b.at(0, 0, 0, 0, () => haube([[r - 0.6, 15.6], [3.7, 17.4], [2.7, 19.2], [2, 20.9]], 20.7, 1.85, 6.4, 33.4, 24));
-    if (!lod) gaube(-0.4, 17.4, 0.78, () => 3.72);
+    if (!lod) gaube(-0.4, 17.4, 0.78, y => 3.72 - (y - 17.4) / 1.8); // (die Haube wird nach oben schmaler)
     for (const [a, y] of [[1.35, 11.2], [1.75, 6.4], [2.1, 11.2]]) b.at(0, 0, 0, a, () => b.at(0, 0, r, 0, () => F.box(0, y, 0, 0.42, 1, 0.08, feld, { skip: 'k', bottom: true })));
   });
   // davor der Anbau mit der Uhr …

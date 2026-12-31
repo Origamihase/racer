@@ -29,7 +29,7 @@ function figur(b, x, y, z, h, farbe, { arm = false, fluegel = false } = {}) {
 /** Obelisk auf kleinem Sockel, w breit und h hoch. */
 function obelisk(b, x, y, z, w, h, farbe) {
   const { F, lod } = b;
-  if (!lod) F.box(x, y, z, w * 1.25, h * 0.24, w * 1.25, farbe, { skip: 'b' });
+  if (!lod) F.box(x, y, z, w * 1.25, h * 0.24, w * 1.25, farbe, { skip: 'b', unten: true });
   F.frust(x, y + (lod ? 0 : h * 0.24), z, w * 0.84, w * 0.84, w * 0.16, w * 0.16, h * (lod ? 1 : 0.76), farbe, { skip: 'b' });
 }
 

@@ -361,7 +361,7 @@ export function registerAlpenSueden(T) {
         F.ball(tx, y0 + 62.3, tz, 0.4, C.gold, { ws: 6, hs: 4 });
         if (near) for (let k = 0; k < 4; k++) {
           const a = (k / 4) * TAU + Math.PI / 4;
-          pinnacle(b, tx + Math.sin(a) * 5.3, tz + Math.cos(a) * 5.3, y0 + 40, y0 + 43, 0.8, 2.6, C.wallDark);
+          pinnacle(b, tx + Math.sin(a) * 5.3, tz + Math.cos(a) * 5.3, y0 + 34.2, y0 + 43, 0.8, 2.6, C.wallDark); // stehen auf den Ecken des Vierecks
         }
       } else {
         F.kuppel(tx, y0 + 42, tz, [[5.0, 0], [5.1, 0.6], [4.7, 2.6], [3.5, 4.6], [1.7, 6.0], [0.3, 6.7]], C.cap, { seg: near ? 16 : 8, g: [0.86, 1.08], bottom: true });
@@ -468,7 +468,7 @@ export function registerAlpenSueden(T) {
       F.rod([0, h + 6.2, 0], [len * 0.8, h + 1.7, 0], 0.07, SAG.craneDark, { seg: 3 });
       F.rod([0, h + 6.2, 0], [-10, h + 1.7, 0], 0.07, SAG.craneDark, { seg: 3 });
       F.box(1.6, h - 1.6, 0.9, 1.4, 1.6, 1.4, 0xf6f2e8);
-      F.rod([len * 0.6, h + 0.7, 0], [len * 0.6, h * 0.55, 0], 0.05, SAG.dark, { seg: 3 });
+      F.rod([len * 0.6, h + 1.25, 0], [len * 0.6, h * 0.55, 0], 0.05, SAG.dark, { seg: 3 });
       F.box(len * 0.6, h * 0.55 - 0.6, 0, 0.6, 0.6, 0.6, SAG.red);
     });
   }
@@ -492,7 +492,7 @@ export function registerAlpenSueden(T) {
     });
     // Zypresse auf der Fassade mit weißen Tauben
     F.lathe(0, 34, -14.6, [[2.6, 0], [2.4, 3], [1.4, 7], [0.2, 10]], C.green, { seg: near ? 10 : 6, g: [0.9, 1.1] });
-    if (near) for (let i = 0; i < 6; i++) F.ball(Math.sin(i * 2.2) * 1.8, 35.5 + (i % 3) * 2.2, -12.8 - (i % 2) * 0.4, 0.3, C.white, { ws: 5, hs: 3 });
+    if (near) for (const [a, h, r] of [[-0.9, 1.5, 2.5], [-0.35, 1.5, 2.5], [0, 3.7, 2.2], [0.6, 3.7, 2.2], [0.8, 5.9, 1.7], [-0.6, 5.9, 1.7]]) F.ball(Math.sin(a) * r, 34 + h, -14.6 + Math.cos(a) * r, 0.3, C.white, { ws: 5, hs: 3 });
     // vier Türme vorn, vier hinten, vier Evangelistentürme, Mittelturm und Marienturm
     for (const [x, h] of [[-13.5, 74], [-4.5, 84], [4.5, 84], [13.5, 74]]) gaudiTower(b, x, -16, 3.6, h, [C.red, C.yellow]);
     for (const [x, h] of [[-13.5, 70], [-4.5, 80], [4.5, 80], [13.5, 70]]) gaudiTower(b, x, -64, 3.3, h, [C.yellow, C.white]);

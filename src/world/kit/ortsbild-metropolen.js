@@ -87,9 +87,9 @@ export const rathausBerlin = klinker(bauwerk(42, 14.6, 39.6, b => {
   b.dach(() => F.box(0, yt - 0.76, (zw + zh) / 2, 2 * xa - 0.1, 0.06, tief1 - 0.1, dach, { skip: 'b' }));
   for (const s of [-1, 1]) {
     F.box(s * (xm + xf) / 2, y3 + 0.65, zw + 0.02, xf - xm, 0.8, 0.4, rot, { skip: 'b' });
-    F.box(s * (xa - 0.12), y3 + 0.65, (ze + zh) / 2, 0.4, 0.8, ze - zh, rot, { skip: 'b' });
+    F.box(s * (xa + 0.02), y3 + 0.65, (ze + zh) / 2, 0.4, 0.8, ze - zh, rot, { skip: 'b' });
     F.box(s * (xf + 1.5), 0, (ze + zw) / 2 - 0.5, 3, y3 + 0.92, ze - zw + 1, rot, { skip: 'bk' });
-    F.box(s * (xf + 1.5), y3 + 0.92, ze - 0.2, 3, 0.65, 0.44, rot, { skip: 'b' });
+    F.box(s * (xf + 1.5), y3 + 0.92, ze, 3, 0.65, 0.44, rot, { bottom: true });
   }
   F.box(0, y3 + 0.65, zh + 0.2, 2 * xa, 0.8, 0.4, rot, { skip: 'b' });
 
@@ -166,7 +166,7 @@ export const rathausBerlin = klinker(bauwerk(42, 14.6, 39.6, b => {
       loch(b, 0, 11.62, 0.36, 1.9);
       if (lod) return;
       F.rect(0, 3.09, 0.02, 0.5, 0.38, band);
-      F.disc(0, 14.42, 0.14, 0.13, hell, { seg: 6 });
+      F.disc(0, 14.42, 0.16, 0.13, hell, { seg: 6 });
     });
     if (!lod) for (let i = 0; i < 8; i++) {
       const a = TAU / 16 + (i * TAU) / 8;
@@ -352,7 +352,7 @@ export const ferryBuilding = bauwerk(42, 12, 33, b => {
         }
       }
     }
-    F.box(0, 5.16, 0.06, 2 * xm, 0.12, 0.12, hell, { skip: 'k' });
+    F.box(0, 5.17, 0.06, 2 * xm, 0.11, 0.12, hell, { skip: 'k' });
     F.box(0, 6.02, 0.2, 2 * xm, 0.2, 0.4, hell, { skip: 'k' });
     F.box(0, 6.84, 0.04, 2 * xm + 0.08, 0.14, 0.14, hell, { skip: 'k' });
     if (!lod) for (let i = 0; i < 46; i++) F.box(((i + 0.5) / 46 - 0.5) * 2 * xm, 5.84, 0.12, 0.2, 0.18, 0.24, hell, { skip: 'tk' });
@@ -553,7 +553,7 @@ export const nationalGallery = quader(bauwerk(45, 13, 16, b => {
     for (const s of [-1, 1]) saeule(s * 3.5 * 1.573, u, o, -2, 0.29);
     // Banner zwischen den äußeren Säulen, auf dem Gebälk die goldene Schrift, beides nur angedeutet
     for (const s of [-1, 1]) {
-      F.box(s * 4.72, 3.5, -0.45, 0.74, 2.9, 0.04, rot, { bottom: true });
+      F.box(s * 4.72, 3.5, -0.45, 0.74, o - 3.48, 0.04, rot, { bottom: true });
       if (!lod) for (const [x, l, y] of [[-0.14, 1.5, 4.1], [0.14, 1.5, 4.1]]) F.rect(s * 4.72 + x, y, -0.42, 0.13, l, FASSADE.weiss);
     }
     F.box(0, o, -1.5, w, 1, 3, stein, { skip: 'k', bottom: true });

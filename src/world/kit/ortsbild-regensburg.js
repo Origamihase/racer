@@ -295,7 +295,7 @@ function gelbesHaus(b) {
       F.box(s * (r + 0.12), H - 0.32, -LANG / 2 - 0.1, 0.24, 0.3, LANG - 0.4, streifen, { bottom: true });
       F.box(s * (r + 0.26), H - 0.12, -LANG / 2 - 0.1, 0.14, 0.14, LANG - 0.6, eisen, { bottom: true });
     }
-    b.at(-r, 0, -LANG / 2, -Math.PI / 2, () => F.rect(0, 0, 0, LANG - 0.6, H - 0.1, gelb));
+    b.at(-r, 0, -LANG / 2, -Math.PI / 2, () => F.rect(0.15, 0, 0, LANG - 0.3, H - 0.1, gelb)); // (vorn bis an die Vorderwand)
     // rechts um die Ecke: das Eckband, unten ein großes Bogenfenster, oben je ein Fenster, im Dach eine Gaube
     b.at(r, 0, 0, Math.PI / 2, () => {
       F.rect(LANG / 2 - 0.15, 0, 0, LANG - 0.3, H - 0.1, gelb);
@@ -385,5 +385,5 @@ export const donauufer = teil(44, 16, 34, b => {
   for (const x of [9, 15.6]) F.extrude([[x - 0.72, 0], [x + 0.72, 0], [x + 0.72, 2.6], [x - 0.72, 2.6]], -3.2, -1.9, DONAU.bruecke);
   // Das Ufer gegenüber mit Büschen
   F.box(21.4, 0, -5.4, 1.1, bahn - 0.6, 5.4, DONAU.kai);
-  for (const [x, z, r] of [[20.9, -1.5, 1.2], [21, -9, 1.6], [-21, -2, 0.9]]) busch(b, x, 0.7 + r * 0.6, z, r);
+  for (const [x, z, r, y] of [[20.9, -1.5, 1.2, 0.7], [21, -9, 1.6, 0.7], [-21, -2, 0.9, 0.4]]) busch(b, x, y + r * 0.6, z, r);
 });

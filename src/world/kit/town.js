@@ -636,7 +636,7 @@ defs.station = {
     F.rbox(0, 0, -d / 2, cw + 0.1, 0.4, d + 0.1, R, PAL.stone);
     T.rbox(0, 0.4, -d / 2, cw, ch - 0.4, d, R, 0xffffff, { top: false, prof: [[0, 0], [0, 0.6], [0, ch - 0.9], [0, ch - 0.4]], ks: [0.9, 1, 1, 0.88] });
     b.hip(0, ch, -d / 2, cw, d, 3.4, ROOF[1], { oe: 0.5 });
-    T.extrude([[-2.8, ch - 0.1], [2.8, ch - 0.1], [2.8, ch + 1], [0, ch + 3.4], [-2.8, ch + 1]], -2.5, 0.02, 0xffffff, { sides: false });
+    T.extrude([[-2.8, ch - 0.1], [2.8, ch - 0.1], [2.8, ch + 1], [0, ch + 3.4], [-2.8, ch + 1]], -2.5, 0.02, 0xffffff, { sides: near });
     b.gable(0, ch + 1, -1.2, 5.6, 2.6, 2.4, ROOF[1], { axis: 'z', oe: 0.3, og: 0.25 });
     clock(b, 0, ch + 0.9, 1.0);
     for (const k of [-1, 0, 1]) {
@@ -734,8 +734,9 @@ defs.cinema = {
       for (const y of [1.45, 6.85]) G.rect(0, y, 0.02, d - 0.5, 0.2, CITY.ink);
     }, platzseiten);
     // roter Teppich: Oberkante 1 cm über dem Gehweg (STREET.top 0,12). Genau auf Gehweghöhe zeichneten Teppich und
-    // Gehweg um die Wette, er flimmerte (Michaels Testfahrt 16.12.2026)
-    if (near) F.box(0, 0, 1.2, 5, 0.13, 2.4, PAL.red, { skip: 'b', k: 0.9 });
+    // Gehweg um die Wette, er flimmerte (Michaels Testfahrt 16.12.2026). Nach 2,1 m ist er zu Ende: Ab 2,15 m kann die Baumscheibe
+    // eines Straßenbaums liegen, genauso hoch wie er (street.js grate)
+    if (near) F.box(0, 0, 1.05, 5, 0.13, 2.1, PAL.red, { skip: 'b', k: 0.9 });
     return { w, d, h: h + 2.8, over: 2.4 };
   },
 };
@@ -1085,9 +1086,9 @@ defs.messe = {
     b.at(0, 0, -3, 0, () => {
       b.glasband(0, 0.1, 0.02, ew, eh - 0.3, mix(PAL.glass, PAL.glassDark, 0.3), 6, { g: [1.12, 0.82] });
       if (near) for (let i = 0; i <= 6; i++) F.box(-ew / 2 + (i * ew) / 6, 0, 0.08, 0.16, eh, 0.16, R_FRAME_CITY);
-      // Drehtür in der Mitte
-      F.lathe(0, 0, 0.9, [[1.2, 0], [1.2, 2.6]], mix(PAL.glass, 0xffffff, 0.2), { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
-      F.lathe(0, 2.6, 0.9, [[1.35, 0], [1.35, 0.3], [0, 0.3]], R_FRAME_CITY, { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2 });
+      // Drehtür in der Mitte, halb im Glas (sie stand frei davor, ihr Deckel hatte keine Unterseite)
+      F.lathe(0, 0, 0.1, [[1.2, 0], [1.2, 2.6]], mix(PAL.glass, 0xffffff, 0.2), { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
+      F.lathe(0, 2.6, 0.1, [...(near ? [[1.2, 0]] : []), [1.35, 0], [1.35, 0.3], [0, 0.3]], R_FRAME_CITY, { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2 });
     });
     for (const s of [-1, 1]) b.at(s * ew / 2, 0, -5.5, s * Math.PI / 2, () => G.rect(0, 0.1, 0.02, 5, eh - 0.3, mix(PAL.glass, PAL.glassDark, 0.3), { g: [1.12, 0.82] }));
     F.rbox(0, eh, -4.2, 22, 0.55, 8.4, 0.5, PAL.concrete, { seg: near ? 3 : 1, bottom: true, prof: [[0, 0], [0, 0.45], [0.08, 0.55]], ks: [0.9, 1, 1.05] });
@@ -1142,14 +1143,17 @@ function sockelband(b, w, tore) {
     x0 = x + halb;
   }
 }
-/** Kupfertürmchen: runder Schaft aus Backstein (Instanzfarbe) mit Fensterchen, grüner Kegelhelm mit Knauf. */
-function copperTurret(b, x, y, z, r, h, near) {
+/**
+ * Kupfertürmchen: runder Schaft aus Backstein (Instanzfarbe) mit Fensterchen in den Richtungen blick, grüner Kegelhelm mit Knauf. Die Fensterchen sitzen
+ * dicht unter dem Helm: Weiter unten steckt der Schaft im Dach.
+ */
+function copperTurret(b, x, y, z, r, h, near, blick) {
   const { T, F, G } = b;
   const seg = near ? 12 : 6;
   T.lathe(x, y, z, [[r, 0], [r, h]], 0xffffff, { seg, top: false, ks: [0.9, 1] });
   b.dach(() => F.lathe(x, y + h, z, [[r + 0.15, 0], [r + 0.15, 0.2], [0.05, 0.2 + r * 2.6]], COPPER, { seg, bottom: true, g: [0.86, 1.08] }));
   F.ball(x, y + h + 0.25 + r * 2.6, z, 0.12, PAL.signYellow, { ws: 6, hs: 4 });
-  if (near) for (const a of [0.5, -0.5]) b.at(x + Math.sin(a) * r, 0, z + Math.cos(a) * r, a, () => G.rect(0, y + h * 0.35, 0.01, 0.35, 0.8, mix(PAL.glass, PAL.glassDark, 0.3)));
+  if (near) for (const a of blick) b.at(x + Math.sin(a) * r, 0, z + Math.cos(a) * r, a, () => G.rect(0, y + h - 0.75, 0.01, 0.3, 0.55, mix(PAL.glass, PAL.glassDark, 0.3)));
 }
 /**
  * Speicher 1 (16 × 14 m): sechs Geschosse Backstein auf einem Granitsockel, Treppengiebel zur Straße mit Lastbalken,
@@ -1166,7 +1170,7 @@ defs.speicher1 = {
     const info = house(b, p);
     sockelband(b, w, [[-w / 2 + w / 8, 0.62], [0, 1.45]]);
     loadingAxis(b, 0, p.base, p.gh, p.fh, p.floors, near);
-    copperTurret(b, w / 2 - 0.8, info.eaves - 2.2, -0.8, 0.8, 4.0, near);
+    copperTurret(b, w / 2 - 0.8, info.eaves - 2.2, -0.8, 0.8, 4.0, near, [Math.PI / 2, Math.PI * 0.8]); // (vorn verdeckt ihn der Giebel)
     return { ...info, h: Math.max(info.h, info.eaves + 1.8 + 0.45 + 0.8 * 2.6 + 0.15) };
   },
 };
@@ -1189,7 +1193,7 @@ defs.speicher2 = {
       F.box(x, info.eaves - 0.1, 0.55, 1.9, 0.9, 1.1, COPPER, { g: [0.9, 1.05] });
       F.box(x, info.eaves - 0.45, 1.05, 0.16, 0.16, 0.9, CITY.woodDark);
     }
-    copperTurret(b, -w / 2 + 0.8, info.eaves - 2.2, -0.8, 0.8, 3.6, near);
+    copperTurret(b, -w / 2 + 0.8, info.eaves - 2.2, -0.8, 0.8, 3.6, near, [0.5, -0.5]);
     return { ...info, h: Math.max(info.h, info.eaves + 1.4 + 0.45 + 0.8 * 2.6 + 0.15) };
   },
 };

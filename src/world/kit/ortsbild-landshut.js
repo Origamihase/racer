@@ -488,6 +488,8 @@ function turm(b) {
   b.dach(() => loft(F, (lod ? [spitze[0], spitze[2], spitze[4]] : spitze).map(([q, y]) => [achteck(q), H(y)]), helm, { top: false }));
   krone(b, 5.2, 95.2, 105.6, 0.27, weiss, 99.6);
   krone(b, 2.4, 111.4, 116.8, 0.15, FARBE.krone, 112);
+  // Kragsteine verbinden die obere Krone mit dem Helm, um den sie steht
+  if (!lod) for (let i = 0; i < 8; i++) { const [p, q] = [Math.sin(((i + 0.5) * Math.PI) / 4), Math.cos(((i + 0.5) * Math.PI) / 4)]; F.rod([p * 1.65, H(110.8), q * 1.65], [p * 2.4, H(111.8), q * 2.4], 0.13, FARBE.krone, { seg: 4 }); }
   b.dach(() => F.ball(0, H(125), 0, 0.5, gold, { ws: lod ? 5 : 8, hs: lod ? 3 : 5 }));
   F.rod([0, H(125.3), 0], [0, H(130), 0], 0.08, ziffer, { seg: 4 });
   b.dach(() => { F.ball(0, H(127.6), 0, 0.26, gold, { ws: 5, hs: 3 }); F.box(0, H(128.9), 0, 1.3, 0.13, 0.13, gold, { bottom: true }); });

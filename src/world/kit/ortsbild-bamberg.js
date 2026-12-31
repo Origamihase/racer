@@ -166,7 +166,7 @@ export const martinBamberg = quader(bauwerk(30, 17, 27.2, b => {
     for (const s of [-1, 1]) b.at(s * 9.15, 0, -1.1, 0, () => {
       const xn = -s * 0.3;
       nischenwand(b, 4.7, 10.3, 15.2, [xn], 2.4, 4.5, 1.2, stein);
-      F.box(xn, 10.3, -1.25, 2.5, 4.7, 0.1, tief, { skip: 'kb' });
+      F.box(xn, 10.3, -1.25, 2.5, 4.7, 0.1, tief, { skip: 'kb', unten: true });
       F.box(0, 10.3, -1.415, 4.7, 4.9, 0.37, stein, { skip: 'b' });
       b.at(xn, 0, -1.2, 0, () => { for (const [y, h] of [[11.1, 0.95], [13.1, 0.85]]) { F.box(0, y - 0.12, 0.05, 1.2, h + 0.26, 0.1, zier, { skip: 'k', bottom: true }); G.rect(0, y, 0.11, 0.9, h, glas); } });
       bogen(xn, 13.4, 2.4, 1.4, 0.26);
@@ -239,6 +239,6 @@ export const martinBamberg = quader(bauwerk(30, 17, 27.2, b => {
     F.box(0, 3.45, -0.5, 1.7, 0.2, 0.5, zier, { skip: 'b' });
     F.rod([-0.5, 3.9, -0.5], [0.35, 3.95, -0.5], 0.24, hell, { seg: lod ? 5 : 8, caps: true });
     F.ball(-0.62, 4.2, -0.48, 0.28, hell, { ws: 7, hs: 5 });
-    if (!lod) { F.rod([-0.55, 3.74, -0.4], [-0.95, 3.72, -0.36], 0.08, hell, { seg: 5, caps: true }); F.rod([0.5, 3.85, -0.5], [0.75, 4.1, -0.48], 0.05, hell, { seg: 4, caps: true }); }
+    if (!lod) { F.rod([-0.55, 3.74, -0.4], [-0.95, 3.72, -0.36], 0.08, hell, { seg: 5, caps: true }); F.rod([0.33, 3.9, -0.5], [0.75, 4.1, -0.48], 0.05, hell, { seg: 4, caps: true }); }
   });
 }), STEINTON, BAMBERG.zier, BAMBERG.tief);

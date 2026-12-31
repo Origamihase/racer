@@ -43,6 +43,7 @@ export function registerWienRomAmerika(T) {
           const y = Math.sin(a) * (R + 1.9);
           // Waggon als rote Trommel zwischen den Kränzen: sieht in jeder Lage des Rads gleich aus
           b.xf([x, y, -1.35], [Math.PI / 2, 0, 0], 1, () => F.cyl(0, 0, 0, 1.45, 1.45, 2.7, C.red, { seg: near ? 12 : 8, bottom: true, g: [0.9, 1.05] }));
+          if (near) for (const s of [-1, 1]) F.rod([Math.cos(a) * R, Math.sin(a) * R, s * hw], [Math.cos(a) * (R + 0.9), Math.sin(a) * (R + 0.9), s * 1.1], 0.14, C.steelDark, { seg: 4 });
           // Fenster auf beiden Stirnseiten, abends ist jeder Waggon hell
           for (const s of [-1, 1]) b.xf([x, y, s * 1.37], [0, s > 0 ? 0 : Math.PI, 0], 1, () => G.disc(0, 0, 0, 1.0, C.cream, { seg: near ? 10 : 6, licht: true }));
         }
@@ -349,7 +350,7 @@ export function registerWienRomAmerika(T) {
       }
       // erhobener rechter Arm mit Fackel, linker Arm hält die Tafel vor der Brust
       F.rod([0.85, 6.6, 0], [1.15, 9.6, 0.1], 0.32, C.copper, { seg: 6, r1: 0.26 });
-      F.lathe(1.17, 9.6, 0.1, [[0.18, 0], [0.42, 0.55], [0.46, 0.75]], C.copperDark, { seg: 8 });
+      F.lathe(1.15, 9.58, 0.1, [[0.27, 0], [0.42, 0.57], [0.46, 0.77]], C.copperDark, { seg: 8 });
       if (L) L.ball(1.17, 10.55, 0.1, 0.32, 0xffcf5a, { ws: 6, hs: 4, sy: 1.4 });
       else F.ball(1.17, 10.55, 0.1, 0.32, C.gold, { ws: 6, hs: 4, sy: 1.4 });
       F.rod([-0.9, 6.4, 0], [-0.75, 5.2, 0.9], 0.28, C.copper, { seg: 6 });
@@ -475,10 +476,10 @@ export function registerWienRomAmerika(T) {
         prism(F, chamfer(6, 7, 0.6, x, z), 6, 40, C.orange, { g: [0.85, 1.02] });
         prism(F, chamfer(5.2, 6.2, 0.6, x, z), 40, 64, C.orange, { g: [0.95, 1.04] });
         prism(F, chamfer(4.4, 5.4, 0.5, x, z), 64, top, C.orange, { g: [1, 1.06] });
-        if (near) for (const yy of [20, 50, 72]) b.at(x, 0, z, Math.PI / 2 * (s > 0 ? 0 : 2), () => G.rect(0, yy, 3.52, 1.4, 6, C.orangeDark));
+        if (near) for (const [yy, tief] of [[20, 3.5], [50, 3.1], [72, 2.7]]) b.at(x, 0, z, Math.PI / 2 * (s > 0 ? 0 : 2), () => G.rect(0, yy, tief + 0.02, 1.4, 6, C.orangeDark));
       }
       for (const [y0, h] of [[deck + 2, 3], [44, 3], [62, 2.6], [top - 3, 3]]) F.box(x, y0, zc, 4.4, h, 13, C.orange);
-      L.ball(x, top + 1, zc, 0.8, C.feuer, { ws: 6, hs: 4 });
+      L.ball(x, top + 0.6, zc, 0.8, C.feuer, { ws: 6, hs: 4 });
     }
     b.licht = null;
     for (let i = 0; i < 26; i++) for (const s of [-1, 1]) {
@@ -508,6 +509,11 @@ export function registerWienRomAmerika(T) {
     N: [[0, 0], [1.4, 0], [1.4, 4.6], [3.6, 0], [5, 0], [5, 7], [3.6, 7], [3.6, 2.4], [1.4, 7], [0, 7]],
     E: [[0, 0], [5, 0], [5, 1.4], [1.4, 1.4], [1.4, 2.8], [4, 2.8], [4, 4.2], [1.4, 4.2], [1.4, 5.6], [5, 5.6], [5, 7], [0, 7]],
   };
+  /** Liegt der Punkt (x, y) im Vieleck? */
+  const imVieleck = (ecken, x, y) => ecken.reduce((drin, [x0, y0], i) => {
+    const [x1, y1] = ecken[(i + 1) % ecken.length];
+    return (y0 > y) !== (y1 > y) && x < x0 + ((x1 - x0) * (y - y0)) / (y1 - y0) ? !drin : drin;
+  }, false);
   /** Palme: leicht gebogener Stamm, Wedel als flache, hängende Blätter, ein paar Nüsse. */
   function palm(b, x, y, z, h, lean = 0.3, ry = 0) {
     const { F } = b;
@@ -553,7 +559,11 @@ export function registerWienRomAmerika(T) {
       const yb = Math.max(netz.hoehe(x, zl), netz.hoehe(x + w, zl), netz.hoehe(xm, zl - 3)) + 0.6;
       const minX = Math.min(...LETTERS[c].map((p) => p[0]));
       b.at(x, yb, zl, 0, () => F.extrude(LETTERS[c].map(([px, py]) => [(px - minX) * u, py * u]), -0.7, 0, 0xf6f4ee, { crease: 0.3 }));
-      for (const fx of [0.2, 0.8]) F.rod([x + w * fx, netz.hoehe(x + w * fx, zl - 2.4) - 0.5, zl - 2.4], [x + w * fx, yb + 6, zl - 0.7], 0.22, 0x9aa1a8, { seg: 4 });
+      // Jede Stelze stützt den Buchstaben dort, wo er Fläche hat. In halber Höhe endete sie bei Y, L und K daneben in der Luft (Code-Audit 11)
+      for (const fx of [0.2, 0.8]) {
+        const hoch = [6, 10.5, 1].find((y) => [-0.1, 0.1].every((d) => imVieleck(LETTERS[c], minX + (w * fx) / u + d, y / u)));
+        F.rod([x + w * fx, netz.hoehe(x + w * fx, zl - 2.4) - 0.5, zl - 2.4], [x + w * fx, yb + hoch, zl - 0.7], 0.22, 0x9aa1a8, { seg: 4 });
+      }
       F.rod([x + w * 0.2, yb + 0.4, zl - 0.75], [x + w * 0.8, yb + 0.4, zl - 0.75], 0.16, 0x9aa1a8, { seg: 4 });
       x += w + 2.6;
     });
@@ -718,6 +728,7 @@ export function registerWienRomAmerika(T) {
         for (const s of [-1, 1]) {
           F.rod([x, h * 0.45, z], [x + s * 0.9, h * 0.45, z], 0.26, C.cactus, { seg: 6 });
           F.cyl(x + s * 0.9, h * 0.45, z, 0.26, 0.24, h * 0.3, C.cactus, { seg: 6 });
+          F.ball(x + s * 0.9, h * 0.45, z, 0.26, C.cactus, { ws: 6, hs: 4 });
           F.ball(x + s * 0.9, h * 0.75, z, 0.24, C.cactus, { ws: 6, hs: 3 });
         }
       }

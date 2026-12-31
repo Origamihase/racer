@@ -117,7 +117,7 @@ export const kirchenBurghaun = davorFrei(teil(43, 17.6, 36, b => {
     }
     for (let i = 0; i < 5; i++) F.box(0, 0.01, 0.5 + (4 - i) * 0.36, 9, (i + 1) * 0.2, 0.38, STEIN.rotsand, { skip: 'bk' });
     // Obelisken an den Ecken, Kugeln auf den Schultern des Giebels und auf der Spitze
-    beide(s => { F.frust(s * 6.45, h + 1.6, -0.2, 0.55, 0.55, 0.12, 0.12, 3.1, sandrot); F.ball(s * 3.75, h + 6.1, -0.2, 0.36, sandrot, { ws: 7, hs: 5 }); });
+    beide(s => { F.frust(s * 6.45, h + 1.6, -0.2, 0.55, 0.55, 0.12, 0.12, 3.1, sandrot); F.ball(s * 3.75, h + 5.54, -0.2, 0.36, sandrot, { ws: 7, hs: 5 }); });
     F.ball(0, h + 8.4, -0.2, 0.42, sandrot, { ws: 8, hs: 6 });
   });
   b.at(x + w / 2, 0, vorn - d / 2, PI / 2, () => {
@@ -251,7 +251,7 @@ export const gutBroellin = davorFrei(klinker(bruchstein(teil(43, 17, 29, b => {
       const u = -8.2 + i * 2.35;
       b.win(u, 2.1, 1.05, 2.5, { frame: i % 3 ? weiss : rosadunkel, cross: 2, fw: 0.12 });
       if (i % 2 === 0) b.win(u, 6.1, 1, 1.25, { frame: weiss, cross: 2 });
-      if (i % 2) b.win(u, 0.35, 0.8, 0.75, { frame: weiss, cross: 1, sill: false });
+      if (i % 2) b.at(0, 0, 0.15, 0, () => b.win(u, 0.35, 0.8, 0.75, { frame: weiss, cross: 1, sill: false })); // (der Keller steht 15 cm vor)
     }
   });
   for (const u of [-7, 0.4, 5.6]) { F.box(x + u, h + 1.6, vorn - d / 2 - 0.6, 0.95, 2.6, 0.95, lagen, { skip: 'b' }); F.box(x + u, h + 4.2, vorn - d / 2 - 0.6, 1.15, 0.2, 1.15, rosadunkel, { bottom: true }); }

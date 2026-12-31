@@ -31,18 +31,20 @@ landmark('rheinturm', { places: ['Düsseldorf'], slot: 'skyline', far: true, tit
   const seg = near ? 18 : 10;
   b.xf([0, 0, -20], [0, 0, 0], 0.85, () => {
     F.box(0, 0, 0, 30, 6, 26, 0xe7e3da, { g: [0.9, 1] });
-    F.lathe(0, 0, 0, [[9.5, 0], [8.2, 20], [6, 90], [4.6, 160]], CONCRETE, { seg, top: false, g: [0.9, 1.04] });
+    const schaft = [[9.5, 0], [8.2, 20], [6, 90], [4.6, 160]];
+    F.lathe(0, 0, 0, schaft, CONCRETE, { seg, top: false, g: [0.9, 1.04] });
     // Korb: Kelch, Fensterband, flaches Dach
     F.lathe(0, 158, 0, [[4.6, 0], [12.5, 12], [13, 13]], 0xe7e3da, { seg: near ? 24 : 12, top: false });
     G.lathe(0, 171, 0, [[13.05, 0], [13.05, 6]], 0x5f7891, { seg: near ? 24 : 12, top: false, licht: true });
     F.lathe(0, 177, 0, [[13, 0], [12.6, 1.2], [6, 5]], 0xe7e3da, { seg: near ? 24 : 12, bottom: true });
     F.lathe(0, 182, 0, [[4.2, 0], [3.8, 14]], CONCRETE, { seg: 12 });
     antenna(b, 196, 240, 1.8, 0.6, 4, [0xf0eee8, 0xf0eee8, 0xf0eee8, 0xd9573e]);
-    // Lichtzeitpegel: senkrechte Reihe kleiner Lichter an der Schauseite des Schafts, auch von weitem zu sehen
+    // Lichtzeitpegel: senkrechte Reihe kleiner Lichter an der Schauseite des Schafts, auch von weitem zu sehen. Der Schaft ist
+    // geknickt: Auf der geraden Linie vom Fuß zum Kopf hingen die Lampen bis 60 cm davor (Code-Audit 11)
     for (let i = 0; i < 39; i++) {
-      const y = 42 + i * 3 + Math.floor(i / 13) * 4;
-      const r = 9.5 - (9.5 - 4.6) * (y / 160) - 0.05;
-      L.disc(0, y, r + 0.06, 0.45, i % 13 < 5 ? 0xffd98a : 0xfff4d6, { seg: near ? 6 : 4 });
+      const y = 42 + i * 2.8 + Math.floor(i / 13) * 4;
+      const [[r0, y0], [r1, y1]] = y < 90 ? schaft.slice(1) : schaft.slice(2);
+      L.disc(0, y, r0 + ((r1 - r0) * (y - y0)) / (y1 - y0) + 0.05, 0.45, i % 13 < 5 ? 0xffd98a : 0xfff4d6, { seg: near ? 6 : 4 });
     }
   });
   return { w: 30, d: 34, h: 205 };
@@ -78,7 +80,10 @@ landmark('olympiaturm', { places: ['München'], slot: 'skyline', far: true, titl
       // oberer Korb mit Fensterband und Aussichtsdeck
       F.lathe(0, 172, 0, [[4.3, 0], [14.15, 6], [14.15, 15]], 0xe7e3da, { seg: near ? 24 : 14 });
       G.lathe(0, 181, 0, [[14.2, 0], [14.2, 5]], 0x647f98, { seg: near ? 24 : 14, top: false, licht: true });
-      if (near) F.torus(0, 189, 0, 14.15, 0.12, 0x7a7873, { seg: 24, tube: 3 });
+      if (near) {
+        F.torus(0, 189, 0, 14.05, 0.12, 0x7a7873, { seg: 24, tube: 3 });
+        for (let i = 0; i < 12; i++) F.box(Math.sin((i * TAU) / 12) * 14.02, 187, Math.cos((i * TAU) / 12) * 14.02, 0.14, 2, 0.14, 0x7a7873, { skip: 'tb' });
+      }
       F.lathe(0, 187, 0, [[6, 0], [5, 5]], 0xe7e3da, { seg: 12 });
       antenna(b, 192, 291.3, 2.2, 0.6, 7, [0xf0eee8, 0xf0eee8, 0xf0eee8, 0xf0eee8, 0xf0eee8, 0xd9573e, 0xf0eee8]);
     });
@@ -163,7 +168,8 @@ landmark('fernsehturmBerlin', { places: ['Berlin'], slot: 'skyline', far: true, 
       idx.push(q, q + 2, q + 1, q, q + 3, q + 2, q + 2, q + 3, q + 4, q + 1, q + 2, q + 4);
     }
     F.mesh(P, null, idx, 0xf2efe8);
-    F.lathe(0, 0, 0, [[16, 0], [12, 30], [8.5, 120], [6.2, 196]], CONCRETE, { seg, top: false, g: [0.9, 1.04] });
+    // (der Schaft endet erst in der Kugel: Bei 196 m stand sie einen Spalt breit in der Luft – Code-Audit 11)
+    F.lathe(0, 0, 0, [[16, 0], [12, 30], [8.5, 120], [6.1, 200]], CONCRETE, { seg, top: false, g: [0.9, 1.04] });
     // Kugel: glänzend (Sonnenkreuz), Fensterband unter dem Äquator
     G.ball(0, 213, 0, 16, 0xc8ccd2, { ws: near ? 24 : 14, hs: near ? 12 : 8 });
     G.lathe(0, 206, 0, [[15.45, 0], [16.05, 3.4], [16.05, 5.2]], 0x55606e, { seg: near ? 24 : 14, top: false, licht: true });
@@ -185,9 +191,16 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
   const tile = 0xb8603f;
   const dome = 0x82b9a0;
   b.xf([0, 0, 0], [0, 0, 0], 0.9, () => {
-    // Halle, Chor, Pultdach-Schürze und steiles Satteldach
-    F.box(0, 0, -53, 40, 30, 96, brick, { g: [0.85, 1.02] });
-    F.box(0, 0, -53, 40.4, 1.2, 96.4, tuff);
+    // Halle, Chor, Pultdach-Schürze und steiles Satteldach. Die Halle beginnt in voller Breite erst hinter den Türmen, nur
+    // zwischen ihnen reicht sie nach vorn. (Ihre Seitenwand lief vor den Türmen entlang: Sie verdeckte deren Fenster, und das
+    // Gesims der Türme schnitt quer durch das erste Fenster der Halle – Code-Audit 11)
+    const [anfang, ende] = [-14, -101];
+    const mitte = (anfang + ende) / 2;
+    const lang = anfang - ende;
+    F.box(0, 0, mitte, 40, 30, lang, brick, { g: [0.85, 1.02] });
+    F.box(0, 0, mitte, 40.4, 1.2, lang + 0.4, tuff);
+    F.box(0, 0, (anfang - 5) / 2, 12.6, 30, -5 - anfang, brick, { g: [0.85, 1.02], skip: 'lrk' });
+    F.box(0, 0, -5.3, 11.6, 1.2, 1, tuff, { skip: 'lrk' });
     const choir = [];
     for (let i = 0; i <= 4; i++) {
       const a = Math.PI + (i / 4) * Math.PI;
@@ -214,7 +227,7 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
       });
     }
     for (const s of [-1, 1]) {
-      b.dach(() => F.extrude([[s * 16, 30], [s * 20.3, 30], [s * 16, 36]], -101, -5, tile));
+      b.dach(() => F.extrude([[s * 16, 30], [s * 20.3, 30], [s * 16, 36]], ende, anfang, tile));
     }
     // Zwischen den beiden Pultdächern bis zum durchlaufenden Gesims.
     F.box(0, 30, -53, 32, 6, 96, brick, { skip: 'lrtb' });
@@ -263,12 +276,12 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
       for (const y of [12, 31]) F.box(0, y, 0.15, 11.6, 0.62, 0.3, tuff, { skip: 'k' });
       if (near) for (const x of [-1.25, 0, 1.25]) G.rect(x, 14, 0.09, 0.2, x ? 13 : 15, tuff);
     });
-    // Fenster der Halle und Strebepfeiler auf beiden Seiten im gleichen Abstand.
+    // Fenster der Halle und Strebepfeiler auf beiden Seiten im gleichen Abstand, das vorderste Joch gehört dem Turm.
     for (const s of [-1, 1]) {
       b.at(s * 20, 0, -53, (s * Math.PI) / 2, () => {
-        for (let z = -40; z <= 40; z += 10) fenster(z);
-        for (let z = -45; z <= 45; z += 10) F.box(z, 0, 0.4, 1.4, 28, 0.8, brick, { skip: 'kb' });
-        F.box(0, 28.1, 0.16, 96, 0.65, 0.32, tuff, { skip: 'k' });
+        for (let z = -30; z <= 40; z += 10) fenster(s * z);
+        for (let z = -35; z <= 45; z += 10) F.box(s * z, 0, 0.4, 1.4, 28, 0.8, brick, { skip: 'kb' });
+        F.box(s * (-53 - mitte), 28.1, 0.16, lang, 0.65, 0.32, tuff, { skip: 'k' });
       });
     }
     // Türme: Stumpf mit Gesimsbändern, Lanzetten oben, Rundbogenreihe, niedrige grüne Hauben mit Kugel
@@ -285,8 +298,9 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
       const half = (y) => 7.25 - y / 70 + 0.05;
       for (const ry of [0, Math.PI / 2, -Math.PI / 2]) {
         b.at(x, 0, -7.25, ry, () => {
-          for (const [y, w, h] of [[57, 2.2, 9.5], [16, 0.7, 4], [31, 0.7, 4]]) b.at(0, 0, half(y + h / 2), 0, () => lancet(b, 0, y, w, h, 0x5e6c86));
-          if (ry === 0 || Math.sign(ry) === s) {
+          const frei = ry === 0 || Math.sign(ry) === s; // (auf der Innenseite steht unten die Halle davor)
+          for (const [y, w, h] of frei ? [[57, 2.2, 9.5], [16, 0.7, 4], [31, 0.7, 4]] : [[57, 2.2, 9.5]]) b.at(0, 0, half(y + h / 2), 0, () => lancet(b, 0, y, w, h, 0x5e6c86));
+          if (frei) {
             b.at(0, 0, half(45.5), 0, () => {
               G.disc(0, 48, 0.01, 2.78, tuff, { seg: near ? 16 : 10 });
               goldDial(b, 0, 48, 2.45, 0x37302d, tuff);
@@ -371,7 +385,7 @@ export function baroqueHelm(b, x, y, z, s, c) {
   // kleine Laterne mit hellem Band, Nadel, Knauf und Kreuz
   F.cyl(x, y + 11.8 * s, z, 0.95 * s, 0.9 * s, 2.5 * s, c.roof, { seg: near ? 8 : 6, top: false });
   if (near) F.cyl(x, y + 12.4 * s, z, 0.99 * s, 0.97 * s, 1.0 * s, c.light, { seg: 8, top: false });
-  F.kuppel(x, y + 14.3 * s, z, P([[0.8, 0], [0.6, 0.5], [0.36, 3.0], [0.2, 3.5]]), c.roof, { seg: near ? 8 : 5 });
+  F.kuppel(x, y + 14.3 * s, z, P([[0.92, 0], [0.6, 0.5], [0.36, 3.0], [0.2, 3.5]]), c.roof, { seg: near ? 8 : 5 });
   F.ball(x, y + 18.3 * s, z, 0.8 * s, c.gold, { ws: near ? 8 : 6, hs: near ? 5 : 3 });
   F.box(x, y + 19.0 * s, z, 0.24 * s, 3.3 * s, 0.24 * s, c.gold);
   F.box(x, y + 21.0 * s, z, 1.5 * s, 0.24 * s, 0.18 * s, c.gold);
@@ -489,8 +503,8 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
       G.rect(0, 6.16, 0.1, 4.12, 0.37, D.light);
       if (near) {
         G.rect(0, 0.9, 0.06, 0.1, 5.26, D.deep);
-        G.disc(0, 7.83, 0.13, 1.2, D.light, { seg: 10 });
-        G.disc(0, 7.83, 0.15, 0.87, D.stone, { seg: 8 });
+        G.disc(0, 7.83, 0.03, 1.2, D.light, { seg: 10 });
+        G.disc(0, 7.83, 0.05, 0.87, D.stone, { seg: 8 });
       }
       for (const x of [-4.5, -2.8, 2.8, 4.5]) F.cyl(x, 0.9, 0.2, 0.5, 0.46, 8.3, D.light, { seg: near ? 8 : 5, top: false });
       F.box(0, 9.2, 0.0, 11.6, 1.0, 1.2, D.light);
@@ -657,7 +671,7 @@ export function galleryMill(b, x, z) {
     });
   }
   // 2) Galerie: Boden als Ring, Pfosten, Handlauf, Streben
-  F.lathe(x, 4.4, z, [[4.1, 0], [5.9, 0], [5.9, 0.3], [4.1, 0.3]], M.cream, { seg: near ? 16 : 8, crease: 0.3, top: false });
+  F.lathe(x, 4.4, z, [[3.5, 0], [5.9, 0], [5.9, 0.3], [3.5, 0.3]], M.cream, { seg: near ? 16 : 8, crease: 0.3, top: false });
   if (near) {
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * TAU;
@@ -671,13 +685,18 @@ export function galleryMill(b, x, z) {
     }
   } else F.lathe(x, 4.7, z, [[5.8, 0], [5.8, 0.9]], mix(M.cream, M.zinc, 0.35), { seg: 8, top: false });
   // 3) Achtkant mit leichtem Bauch, Blechnähte als dunklere Kanten, kleine Fenster abwechselnd
-  F.lathe(x, 4.7, z, [[3.9, 0], [3.78, 3], [3.42, 6.5], [2.7, 9.5]], M.zinc, { ...oct, top: false, g: [0.88, 1.06] });
+  const bauch = [[3.9, 0], [3.78, 3], [3.42, 6.5], [2.7, 9.5]];
+  F.lathe(x, 4.7, z, bauch, M.zinc, { ...oct, top: false, g: [0.88, 1.06] });
   const wins = [[7.0, 0], [9.5, Math.PI / 2], [12.0, Math.PI / 4], [9.5, -Math.PI / 2], [7.0, Math.PI]];
   for (const [y, a] of wins) {
     if (!near && y > 8) continue;
-    onOctFace(b, x, z, a, 3.9, 2.7, 4.7, 14.2, () => {
-      G.rect(0, y - 4.7 - 0.08, 0.03, 0.66, 0.86, M.frame);
-      G.rect(0, y - 4.7, 0.05, 0.5, 0.7, M.pane, { licht: b.brennt(a, y) });
+    // Jedes Fenster sitzt auf dem Stück der Wand, in dem es liegt: Auf der geraden Linie vom Fuß zur Kappe steckte es im
+    // Bauch der Mühle, und man sah keines (Code-Audit 11)
+    const i = bauch.findIndex(([, h], n) => n && y + 0.35 - 4.7 < h);
+    const [[r0, h0], [r1, h1]] = [bauch[i - 1], bauch[i]];
+    onOctFace(b, x, z, a, r0, r1, 4.7 + h0, 4.7 + h1, () => {
+      G.rect(0, y - 4.7 - h0 - 0.08, 0.03, 0.66, 0.86, M.frame);
+      G.rect(0, y - 4.7 - h0, 0.05, 0.5, 0.7, M.pane, { licht: b.brennt(a, y) });
     });
   }
   // 4) Krühring und Kappe (halbes Ellipsoid), Windrose hinten
@@ -748,7 +767,7 @@ function postMill(b, x, z) {
     if (near) for (let i = 1; i < 8; i++) F.box(0, 4.0 - (i * 3.8) / 8, -(i * 5.0) / 8, 1.4, 0.08, 0.3, M.plank);
     F.rod([0, 3.8, 0], [0, 0.5, -7.2], 0.17, M.plankDark, { seg: 4 });
     F.cyl(0, 0, -7.4, 0.25, 0.25, 0.6, M.plankDark, { seg: 5 });
-    G.rect(0, 4.1, 0.03, 1.0, 1.9, M.door);
+    b.at(0, 0, 0, Math.PI, () => G.rect(0, 4.1, 0.03, 1.0, 1.9, M.door)); // (zur Treppe hin, nicht in die Mühle)
   });
 }
 

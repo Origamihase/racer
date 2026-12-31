@@ -75,8 +75,8 @@ function giebel(b, x, stufen, { figuren, fenster: loecher = [], dick = 0.5 }) {
   for (const [i, [halb, y, h]] of stufen.entries()) {
     F.box(x, y, -dick / 2, halb * 2, h, dick, putz, { bottom: true });
     F.box(x, y + h - 0.2, -dick / 2 + 0.06, halb * 2 + 0.3, 0.24, dick + 0.2, stein, { bottom: true });
-    beide(s => F.box(x + s * (halb - 0.16), y, -dick / 2 + 0.04, 0.36, h - 0.2, dick + 0.12, stein, { skip: 'tb' }));
-    if (!lod) for (let k = 1; k < halb; k++) if (halb > 2 && k % 2) beide(s => F.box(x + s * (halb - 0.16) * (k / (halb - 0.3)), y, 0.01, 0.24, h - 0.2, 0.09, stein, { skip: 'ktb' }));
+    beide(s => F.box(x + s * (halb - 0.16), y - 0.01, -dick / 2 + 0.04, 0.36, h - 0.19, dick + 0.12, stein, { skip: 'tb' }));
+    if (!lod) for (let k = 1; k < halb; k++) if (halb > 2 && k % 2) beide(s => F.box(x + s * (halb - 0.16) * (k / (halb - 0.3)), y - 0.01, 0.01, 0.24, h - 0.19, 0.09, stein, { skip: 'ktb' }));
     const auf = stufen[i + 1];
     if (!auf) continue;
     const [breit, hoch] = [halb - auf[0], auf[2] * 0.92];
@@ -272,7 +272,8 @@ function turm(b) {
     F.cyl(0, 28.1, 0, 0.09, 0.04, 1, patina, { seg: 5 });
     F.ball(0, 29.2, 0, 0.17, gold, { ws: 8, hs: 6 });
     F.cyl(0, 29.3, 0, 0.035, 0.01, 0.75, gold, { seg: 4 });
-    if (!lod) beide(s => F.cyl(s * r * SQRT1_2 * 1.1, 22.3, r * SQRT1_2 * 1.1, 0.14, 0.01, 1.1, patina, { seg: 5 }));
+    // (die beiden Spitzen stehen auf dem Rand der unteren Haube)
+    if (!lod) beide(s => F.cyl(s * r * SQRT1_2, 21.6, r * SQRT1_2, 0.14, 0.01, 1.8, patina, { seg: 5 }));
   });
 }
 

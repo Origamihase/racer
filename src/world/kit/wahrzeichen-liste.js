@@ -8,6 +8,8 @@ import { compose } from './citycore.js';
 import { BACKSTEIN, BRUCHSTEIN, QUADER, GROSS } from '../../curve.js';
 
 export const defs = {};
+/** Augenhöhe im Wagen und auf dem Platz (m): Was an einem Wahrzeichen darüber beginnt, sieht man auch von unten (citycore.js hochOben). */
+const HOCH = 1.2;
 /** Ortsschlüssel → Namen der Wahrzeichen, die zu ihm gehören (in der Reihenfolge der Anmeldung). */
 export const BY_PLACE = new Map();
 /**
@@ -48,6 +50,7 @@ export function landmark(name, meta, make) {
     kind: 'landmark',
     laub: meta.laub,
     far: true,
+    hoch: HOCH,
     fade: meta.fade ?? 4,
     low: meta.low ?? 0.82,
     make: (b, lod) => {
@@ -75,7 +78,7 @@ export function landmark(name, meta, make) {
   };
   if (!meta.spins) return;
   meta.spins.forEach((sp, i) => {
-    defs[name + ':spin' + i] = { kind: 'part', far: true, fade: meta.fade ?? 4, low: meta.low ?? 0.82, make: (b, lod) => (sp.make(b, lod), { w: 1, d: 1, h: 1 }) };
+    defs[name + ':spin' + i] = { kind: 'part', far: true, hoch: HOCH, fade: meta.fade ?? 4, low: meta.low ?? 0.82, make: (b, lod) => (sp.make(b, lod), { w: 1, d: 1, h: 1 }) };
   });
   defs[name].build = (kit, opts = {}) => {
     const far = !!opts.far;

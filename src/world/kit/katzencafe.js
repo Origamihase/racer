@@ -198,6 +198,7 @@ function huelle(b) {
   for (const [x, z] of [[TISCH.x, TISCH.z - 0.1], [1.55, -0.6], [-1.7, 0.4]]) {
     F.rod([x, h - 0.05, z], [x, 2.36, z], 0.007, C.dunkel, { seg: 5 });
     F.lathe(x, 2.18, z, [[0.17, 0], [0.13, 0.09], [0.045, 0.16], [0.02, 0.19]], C.petrol, { seg: 20 });
+    F.cyl(x, 2.24, z, 0.02, 0.02, 0.13, C.dunkel, { seg: 6, top: false });
     L.ball(x, 2.19, z, 0.062, C.licht, { ws: 12, hs: 8, flat: true });
   }
   return mass;

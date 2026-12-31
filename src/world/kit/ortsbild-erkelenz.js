@@ -47,7 +47,7 @@ function arkadenwand(b, breite, offen, zu, saal) {
   F.box(breite / 2, 5.05, 0.05, breite, 0.16, 0.14, stein, VORN);
   for (const x of saal) saalfenster(b, x);
   // Maueranker
-  if (!lod) for (const x of offen.slice(1).map((v, i) => (v + offen[i]) / 2)) for (const y of [4.55, 8.9]) { F.rect(x, y - 0.26, 0.1, 0.07, 0.52, eisen); for (const q of [-0.26, 0.2]) F.rect(x, y + q, 0.105, 0.36, 0.06, eisen); }
+  if (!lod) for (const x of offen.slice(1).map((v, i) => (v + offen[i]) / 2)) for (const y of [4.55, 8.9]) { F.rect(x, y - 0.26, 0.015, 0.07, 0.52, eisen); for (const q of [-0.26, 0.2]) F.rect(x, y + q, 0.02, 0.36, 0.06, eisen); }
 }
 function rathaus(b) {
   const { F, lod } = b;

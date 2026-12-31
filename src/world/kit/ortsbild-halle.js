@@ -131,7 +131,7 @@ function helm(b) {
     b.dach(() => F.frust(0, 48, z + 0.6, 2.1, 1.8, 0.1, 1.4, 1.9, helmhell, { bottom: true }));
     b.dach(() => F.extrude([[-w / 2, 49.9], [w / 2, 49.9], [0, 56.4]], z - 2.6, z - 0.05, dunkel, { caps: 'f' }));
     if (!lod) for (const s of [-1, 1]) F.rod([(s * w) / 2, 50, z + 0.02], [0, 56.4, z + 0.02], 0.1, saum, { seg: 3 });
-    if (!lod) F.ball(0, 57, z - 0.1, 0.24, saum, { ws: 6, hs: 4 });
+    if (!lod) F.ball(0, 56.6, z - 0.1, 0.24, saum, { ws: 6, hs: 4 });
   });
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.at(sx * 5, 0, sz * 3.7, Math.atan2(sx, sz), () => {
     loft(F, [[eck(1.45), 41.9], [eck(1.45), 46.2]], erker, { top: false, bottom: true });
@@ -238,7 +238,7 @@ function ostseite(b) {
   // vor jedem Turm ein hoher Strebepfeiler mit steilem Schieferdach, neben dem Fenster je ein kleiner
   for (const [x, w, vor, h, oben] of [[-HX, 2.5, 3.2, 14, 18], [HX, 2.5, 3.2, 14, 18], [-3.1, 1.2, 1.7, 8.6, 10.6], [3.1, 1.2, 1.7, 8.6, 10.6]]) {
     const z0 = Math.abs(x) > 5 ? -0.1 : -0.5;
-    const [u, o] = [h - 0.12, oben - 0.12]; // die Mauer endet unter dem Dach
+    const [u, o] = [oben - ((oben - h + 0.1) * (vor - z0)) / (vor + 0.12 - z0) - 0.03, oben - 0.03]; // die Mauer endet dicht unter dem Dach
     F.box(x, 0, (z0 + vor) / 2, w, u, vor - z0, pfeiler, { skip: 'tkb' });
     for (const s of [-1, 1]) F.poly((s > 0 ? [[vor, u], [z0, u], [z0, o]] : [[z0, u], [vor, u], [z0, o]]).map(([z, y]) => [x + (s * w) / 2, y, z]), pfeiler);
     b.dach(() => F.quad([x - w / 2 - 0.12, h - 0.1, vor + 0.12], [x + w / 2 + 0.12, h - 0.1, vor + 0.12], [x + w / 2 + 0.12, oben, z0], [x - w / 2 - 0.12, oben, z0], schiefer));

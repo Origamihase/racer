@@ -727,7 +727,7 @@ function chargePost(b, kind, near, body, bare = 0, ports = {}, ac = 1) {
   F.rbox(0, 0, 0, ww + 0.16, y0, dd + 0.14, 0.06, C.footing, { seg: 1 });
   body(y0, ww, hh, dd, seg);
   L.rbox(0, y0 + hh - 0.32, 0, ww + 0.02, 0.13, dd + 0.02, 0.075, C.teal, { seg });
-  F.rbox(0, y0 + hh, 0, ww + 0.04, 0.07, dd + 0.04, 0.08, C.postCap, { seg });
+  F.rbox(0, y0 + hh, 0, ww + 0.04, 0.07, dd + 0.04, 0.08, C.postCap, { seg, bottom: true });
   if (!near) return y0 + hh + 0.07;
   // Bildschirm im hellen Rahmen (postScreen), darunter das Steckerzeichen
   const S = postScreen(kind);

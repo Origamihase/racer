@@ -31,8 +31,8 @@ export function registerNordenOsten(T) {
       const mx = x + (masts === 1 ? 0.1 : (m - 0.5) * len * 0.38);
       const mh = 8.5 - m * 1.5;
       F.cyl(mx, y + 0.75, z, 0.13, 0.07, mh, C.mast, { seg: 5 });
-      F.rod([mx, y + 2.4, z], [mx + len * 0.3, y + 2.0, z], 0.07, C.mast, { seg: 4 });
-      F.rod([mx, y + 2.6, z], [mx + len * 0.28, y + 2.25, z], 0.18, C.sail, { seg: 5 });
+      F.rod([mx, y + 2.4, z], [mx + len * 0.3, y + 2.0, z], 0.07, C.mast, { seg: 4, caps: near });
+      F.rod([mx, y + 2.6, z], [mx + len * 0.28, y + 2.25, z], 0.18, C.sail, { seg: 5, caps: near });
       if (near) F.rod([mx, y + 0.75 + mh, z], [x + len * 0.48, y + 1.0, z], 0.035, C.mast, { seg: 3 });
     }
   }
@@ -257,7 +257,7 @@ export function registerNordenOsten(T) {
       if (near) {
         b.xf([0, 2.0, 0.12], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.32, 0.09, C.pine, { seg: 10, tube: 4 }));
         F.ball(0, 1.72, 0.2, 0.08, C.log, { ws: 5, hs: 3 });
-        for (const x of [-1.0, 1.0]) (L ?? F).ball(x, 2.4, 0.25, 0.14, C.lamp, { ws: 6, hs: 4 });
+        for (const x of [-1.0, 1.0]) (L ?? F).ball(x, 2.4, 0.13, 0.14, C.lamp, { ws: 6, hs: 4 });
       }
     });
     for (const [x, z, h] of [[-17, -19, 7], [-14, -21.2, 8.5], [15, -21, 7.5], [17.5, -17, 6], [-18, -11, 5.5], [1.5, -21.8, 6.5]]) snowSpruce(b, x, z, h);
@@ -597,7 +597,7 @@ export function registerNordenOsten(T) {
       const d = Math.hypot(p[0], p[2] - cz) || 1;
       const ox = (p[0] / d) * 26;
       const oz = ((p[2] - cz) / d) * 26;
-      for (const s of [-1, 1]) F.rod([ox + (s * oz) / 8, 0.1, cz + oz - (s * ox) / 8], [p[0], p[1] - r * 0.7, p[2]], 0.9, C.steelDark, { seg: near ? 6 : 4 });
+      for (const s of [-1, 1]) F.rod([ox + (s * oz) / 8, -0.5, cz + oz - (s * ox) / 8], [p[0], p[1] - r * 0.7, p[2]], 0.9, C.steelDark, { seg: near ? 6 : 4 }); // (schräg: Das Ende steckt ganz im Boden)
     }
     F.box(26, 0.1, -10, 14, 4, 8, C.pavilion, { skip: 'b' });
     return { w: 90, d: 80, h: Math.round(topP[1] + r + 1) };

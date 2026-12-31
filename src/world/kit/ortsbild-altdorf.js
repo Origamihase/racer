@@ -393,7 +393,7 @@ function westgiebel(b) {
   leiste(b, 0, 6.8, 2.9, 0.28, 0.45, kante);
   F.extrude([[-1.45, 7.06], [1.45, 7.06], [1.05, 7.6], [0.5, 7.92], [0, 8.02], [-0.5, 7.92], [-1.05, 7.6]], 0, 0.42, blei, { caps: 'f' });
   // Gebälk zwischen Wand und Giebel
-  for (const [y, hh, vor] of [[11.35, 0.4, 0.2], [11.75, 0.35, 0.38], [12.1, 0.42, 0.6]]) leiste(b, 0, y, BREIT + 2 * vor, hh, vor, kante);
+  for (const [y, hh, vor] of [[11.35, 0.4, 0.2], [11.75, 0.35, 0.38], [12.1, 0.42, 0.6]]) F.box(0, y, vor / 2, BREIT + 2 * vor, hh, vor, kante); // (an den Ecken sieht man es auch von hinten)
   // der Giebel selbst, einen Meter dick
   F.extrude(beidseits([[13.6, 12.4], [13.6, 14.6], ...UNTEN]), -0.9, 0, stein, { caps: 'fb' });
   F.extrude(beidseits([[7.4, 19.9], ...OBERTEIL]), -0.9, 0, stein, { caps: 'fb' });

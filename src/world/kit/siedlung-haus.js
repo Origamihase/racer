@@ -26,13 +26,13 @@ function wand(b, x, z, w, d, y0, y1, col) {
 }
 const sockel = (b, w, d, h = 0.45, col = STEIN) => b.F.box(0, 0, -d / 2, w + 0.1, h, d + 0.1, col, { skip: 'b' });
 
-/** Haustür mit hellem Rahmen, zwei Stufen davor. */
-function tuer(b, x, y, z, col, { w = 1.05, h = 2.15, rahmen = WEISS } = {}) {
+/** Haustür mit hellem Rahmen, davor eine Stufe (nicht auf einer Veranda: Dort läge sie unter dem Boden). */
+function tuer(b, x, y, z, col, { w = 1.05, h = 2.15, rahmen = WEISS, stufe = true } = {}) {
   merkeTuer(b, x);
   if (!b.lod) b.G.rect(x, y, z + 0.02, w + 0.26, h + 0.14, rahmen);
   b.G.rect(x, y, z + 0.045, w, h, col, { g: [0.9, 1.05] });
   b.G.rect(x, y + h * 0.62, z + 0.06, w * 0.6, h * 0.26, FENSTER.glas, { licht: true }); // (auch fern: Es brennt nachts Licht darin)
-  if (!b.lod) b.F.box(x, 0, z + 0.3, w + 0.5, Math.max(0.12, y - 0.04), 0.6, STEIN, { skip: 'kb' });
+  if (stufe && !b.lod) b.F.box(x, 0, z + 0.3, w + 0.5, Math.max(0.12, y - 0.04), 0.6, STEIN, { skip: 'kb' });
 }
 
 /** Satteldach mit Giebelwänden: First längs der Straße ('x') oder zur Straße ('z'); beide Giebel in der Farbe der Wand. */
@@ -264,11 +264,13 @@ function sunsetreihe(b, { farben, zinnen }) {
       F.box(0, y1 - 0.24, 0.13, s - 0.05, 0.22, 0.26, WEISS, { skip: 'k', g: [0.75, 1.04] });
       // Dachkante: Ziegelband, Stufen oder geschwungener Giebel
       const art = zinnen[i];
-      if (art === 'ziegel') b.xf([0, H - 0.1, 0.35], [0.62, 0, 0], 1, () => F.box(0, 0, 0, s - 0.1, 0.18, 1.3, FASSADE.ziegel, { g: [0.85, 1.05] }));
+      // (das Ziegelband liegt auf der Mauerkrone, es schwebte eine Handbreit darüber)
+      if (art === 'ziegel') b.xf([0, H - 0.28, 0.35], [0.62, 0, 0], 1, () => F.box(0, 0, 0, s - 0.1, 0.18, 1.3, FASSADE.ziegel, { g: [0.85, 1.05] }));
       else if (art === 'stufe') {
-        F.box(0, H, -0.18, s - 0.05, 0.35, 0.4, col, { skip: 'b' });
+        const skip = near ? '' : 'b'; // (die Stufen stehen zwei Zentimeter vor der Wand)
+        F.box(0, H, -0.18, s - 0.05, 0.35, 0.4, col, { skip });
         F.box(0, H + 0.35, -0.18, s * 0.5, 0.45, 0.4, col, { skip: 'b' });
-        F.box(0, H + 0.8, -0.18, s * 0.5 + 0.14, 0.12, 0.5, WEISS, { skip: 'b' });
+        F.box(0, H + 0.8, -0.18, s * 0.5 + 0.14, 0.12, 0.5, WEISS, { skip });
       } else {
         const pts = [[-s / 2 + 0.03, H], [s / 2 - 0.03, H], [s / 2 - 0.03, H + 0.35], [s * 0.3, H + 0.45], [s * 0.18, H + 1.05], [0, H + 1.25], [-s * 0.18, H + 1.05], [-s * 0.3, H + 0.45], [-s / 2 + 0.03, H + 0.35]];
         F.extrude(pts, -0.36, 0.02, col, { crease: 0.7 });
@@ -326,7 +328,7 @@ function bungalow(b, { w = 11, d = 13, seite = 1, walm = false }) {
     const vx = seite * (w / 2 - vw / 2);
     satteldach(b, vx, 3.1, t / 2 - 0.1, vw, t + 0.2, 1.75, 'z', { oe: 0.55, og: 0.5 });
     veranda(b, vx, 0, vw, t, 3.1, { pfosten: 3, sockelh: 0.75, dick: 0.3, boden: 0.6, frei: vx + vw / 4 });
-    tuer(b, vx + vw / 4, 0.6, 0, DOORS[seite > 0 ? 0 : 1], { w: 1.1 });
+    tuer(b, vx + vw / 4, 0.6, 0, DOORS[seite > 0 ? 0 : 1], { w: 1.1, stufe: false });
     fenster(b, vx - vw / 4, 1.25, 2.1, 1.4, { sprossen: 2 });
     fenster(b, -seite * (w * 0.33), 1.25, 1.9, 1.4, { sprossen: 1 });
     if (!walm) {
@@ -355,10 +357,10 @@ function verandahaus(b, { w = 9.6, d = 12, turm = false }) {
     satteldach(b, 0, H, -d / 2, w, d, 4, 'z', { oe: 0.5, og: 0.4 });
     veranda(b, 0, 0, w, t, 3.45, { pfosten: 5, boden: 0.7, dick: 0.22, frei: turm ? 1.2 : 0.01 });
     // Verandadach als flache Schräge
-    F.box(0, 3.45, t / 2, w + 0.3, 0.22, t + 0.3, WEISS, { skip: 'k', g: [0.66, 1.02] });
-    b.R.quad([-w / 2 - 0.2, 3.68, t + 0.2], [w / 2 + 0.2, 3.68, t + 0.2], [w / 2 + 0.2, 4.25, 0], [-w / 2 - 0.2, 4.25, 0], WHITE, { g: [0.88, 1.04] });
+    F.box(0, 3.45, t / 2, w + 0.4, 0.22, t + 0.4, WEISS, { skip: 'k', g: [0.66, 1.02] });
+    b.R.quad([-w / 2 - 0.2, 3.67, t + 0.2], [w / 2 + 0.2, 3.67, t + 0.2], [w / 2 + 0.2, 4.25, 0], [-w / 2 - 0.2, 4.25, 0], WHITE, { g: [0.88, 1.04] });
     for (const s of [-1, 1]) b.T.tri([s * (w / 2 + 0.19), 3.66, s > 0 ? t + 0.2 : 0], [s * (w / 2 + 0.19), 3.66, s > 0 ? 0 : t + 0.2], [s * (w / 2 + 0.19), 4.24, 0], WHITE);
-    tuer(b, turm ? 1.2 : 0, 0.7, 0, DOORS[turm ? 2 : 1], { w: 1.2, h: 2.25 });
+    tuer(b, turm ? 1.2 : 0, 0.7, 0, DOORS[turm ? 2 : 1], { w: 1.2, h: 2.25, stufe: false });
     for (const x of turm ? [-2.6, 3.6] : [-2.9, 2.9]) fenster(b, x, 1.35, 1.2, 1.75, { sprossen: 0 });
     for (const x of [-2.9, 0, 2.9]) if (!turm || x > -1) fenster(b, x, 4.45, 1.1, 1.65);
     fenster(b, 0, H + 0.9, 1.2, 1.3, { sprossen: 1 });
@@ -373,7 +375,7 @@ function verandahaus(b, { w = 9.6, d = 12, turm = false }) {
       const [x, z] = [-w / 2 + 0.9, 0.35];
       b.T.lathe(x, 0.5, z, [[1.75, 0], [1.75, H + 0.9]], WHITE, { seg: 8, a0: Math.PI / 8, facet: true, top: false, g: [0.94, 1.03] });
       F.lathe(x, H + 1.3, z, [[1.9, 0], [2, 0.18]], WEISS, { seg: 8, a0: Math.PI / 8, facet: true, bottom: true });
-      b.R.lathe(x, H + 1.45, z, [[2.05, 0], [0, 3.6]], WHITE, { seg: 8, a0: Math.PI / 8, facet: true, g: [0.84, 1.05] });
+      b.R.lathe(x, H + 1.47, z, [[2, 0], [0, 3.58]], WHITE, { seg: 8, a0: Math.PI / 8, facet: true, g: [0.84, 1.05] });
       for (const y of [1.35, 4.45]) for (const k of [-1, 0, 1]) b.at(x, 0, z, (k * Math.PI) / 4, () => fenster(b, 0, y, 0.85, 1.6, { z: 1.62 }));
     }
     rundum(b, w, d, [-3.4, 0.2, 3.6], [1.4, 4.5], 1.1, 1.5);
@@ -806,13 +808,18 @@ function wandbild(b, { h = 20, art = 0 }) {
     kreis(0, h * 0.42, 2.4, 0.05, P[1], 0, Math.PI);
     for (let i = 1; i < 6; i++) { const a = (i / 6) * Math.PI; const [c, s] = [Math.cos(a), Math.sin(a)]; G.quad([c * 3.8 - s * 0.16, h * 0.42 + s * 3.8 + c * 0.16, 0.035], [c * 3.8 + s * 0.16, h * 0.42 + s * 3.8 - c * 0.16, 0.035], [c * 5.6 * 0.78 + s * 0.16, h * 0.42 + s * 5.6 - c * 0.16, 0.035], [c * 5.6 * 0.78 - s * 0.16, h * 0.42 + s * 5.6 + c * 0.16, 0.035], P[0]); }
     G.rect(0, 0, 0.045, w, h * 0.42, P[2]);
-    kreis(-w * 0.2, h * 0.3, 2.4, 0.035, P[2]);
+    // zwei Hügel vor der Sonne, nur was über den Horizont ragt
+    for (const [x, y, r] of [[-w * 0.2, h * 0.345, 2.4], [w * 0.24, h * 0.33, 2.9]]) {
+      const [a, n] = [Math.asin((h * 0.42 - y) / r), b.lod ? 4 : 10];
+      const kuppe = Array.from({ length: n + 1 }, (_, i) => a + ((Math.PI - 2 * a) * i) / n).map((v) => [x + Math.cos(v) * r, y + Math.sin(v) * r]);
+      G.extrude(kuppe, 0.055, 0.065, P[2], { caps: 'f', sides: false });
+    }
   } else if (art === 1) {
     // Blätter: Kreisviertel übereinander
     for (let i = 0; i < 4; i++) {
       const y = h * (0.06 + i * 0.225);
       kreis(-w / 2 + 0.3, y, w * 0.46, 0.05, P[i % 3], 0, Math.PI / 2);
-      kreis(w / 2 - 0.3, y + h * 0.1, w * 0.44, 0.07, P[(i + 1) % 3], Math.PI / 2, Math.PI);
+      kreis(w / 2 - 0.3, y + h * 0.06, w * 0.44, 0.07, P[(i + 1) % 3], Math.PI / 2, Math.PI);
     }
   } else {
     // Ringe und Bänder

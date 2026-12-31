@@ -214,7 +214,7 @@ export const dankwarderode = davorFrei(bruchstein(teil(44, 14, 27, b => {
     beide(s => F.extrude(arch(s * 1.7, 0.56, 9.3, 1.2, lod ? 4 : 8), 0, 0.04, nacht, { caps: 'f', sides: false }));
   });
   esse(b, 18.2, 12.9, -1.15, 1.7);
-  b.at(22.6, 0, -4, PI / 2, () => arkade(b, 0, 5.6, 2));
+  b.at(22.8, 0, -4, PI / 2, () => arkade(b, 0, 5.6, 2)); // (an der Wand des Saals, sie steht 20 cm weiter vorn als die des Giebels)
   // Dahinter der achteckige Turm mit seinem hellen Zeltdach
   const [tx, tz] = [15, -9.4];
   achteck(b, tx, tz, [[2.2, 8], [2.1, 20.6], [2.36, 20.8], [2.36, 21.2]], mauer, { top: false });

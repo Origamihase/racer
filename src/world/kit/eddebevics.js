@@ -125,7 +125,7 @@ function huelle(b) {
   F.box(0, ED.dach, T - 0.09, w + 0.12, 0.1, 0.3, C.alu);
   F.box(0, ED.dach, -T + 0.09, w + 0.12, 0.1, 0.3, C.alu);
   for (const s of [-1, 1]) F.box(s * (H - 0.09), ED.dach, 0, 0.3, 0.1, d - 0.12, C.alu, { skip: 'fk' });
-  F.box(0, ED.dach - 0.12, 0, w - 0.4, 0.08, d - 0.4, mix(PAL.concrete, PAL.darkMetal, 0.35), { skip: 'b' });
+  F.box(0, ED.dach - 0.12, 0, w - 0.4, 0.13, d - 0.4, mix(PAL.concrete, PAL.darkMetal, 0.35), { skip: 'b' });
   if (near) {
     // Lüftung auf dem Dach
     F.rbox(3.6, ED.dach - 0.05, -1.3, 1.7, 0.85, 1.2, 0.08, PAL.steel, { seg: 2 });

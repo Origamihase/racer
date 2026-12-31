@@ -128,7 +128,7 @@ function saeulenhalle(b) {
   // die Wände links und rechts der Halle, dahinter der Vorbau bis zum Kirchenschiff
   for (const s of [-1, 1]) F.box(s * (HB - 0.85), BODEN - 0.03, (RUECK - 1.1) / 2, 1.7, TRAUFE - 0.3 - BODEN, -RUECK - 1.1, halle, { skip: 'kb' });
   F.box(0, 0, (RUECK + ENDE) / 2, 2 * HB, TRAUFE - 0.3, RUECK - ENDE, halle, { skip: 'b' });
-  F.box(0, KOPF - 0.02, (GV + RUECK) / 2, 2 * GB, TRAUFE - KOPF - 0.3, GV - RUECK, farbe, { skip: 'kb' });
+  F.box(0, KOPF - 0.02, (GV + RUECK) / 2, 2 * GB, TRAUFE - KOPF - 0.3, GV - RUECK, farbe, { skip: 'kb', unten: true });
   F.quad([-HB + 1.6, KOPF - 0.02, RUECK], [HB - 1.6, KOPF - 0.02, RUECK], [HB - 1.6, KOPF - 0.02, GV], [-HB + 1.6, KOPF - 0.02, GV], decke);
   b.at(0, 0, RUECK, 0, () => {
     F.rect(0, BODEN, 0.03, 2 * HB - 3.4, KOPF - BODEN, innen);
@@ -339,7 +339,9 @@ function suedturm(b) {
     }
     for (const [d, w] of [[hz, hx], [hx, hz]]) for (const s of [0, 1]) b.at(0, 0, 0, (d === hz ? 0 : Math.PI / 2) + s * Math.PI, () => b.at(0, 0, d, 0, () => {
       const innen = 2 * w - 5.1;
-      for (const y of lod ? [26.6] : [4, 10.2, 14.9, 21.4, 26.6]) leiste(b, 0, y, innen, 0.24, 0.2, kante);
+      // (rechts endet das mittlere Gesims beiderseits der unteren Rose, sonst liefe es quer über ihre Scheibe)
+      const anRose = y => y === 14.9 && d === hx && !s;
+      for (const y of lod ? [26.6] : [4, 10.2, 14.9, 21.4, 26.6]) for (const [x, l] of anRose(y) ? [[-innen / 2 + 0.6, 1.2], [innen / 2 - 0.6, 1.2]] : [[0, innen]]) leiste(b, x, y, l, 0.24, 0.2, kante);
       // unter der Brüstung ein Fries aus kleinen Bögen
       F.box(0, 35.4, 0.12, innen, 1.7, 0.36, hell, VORN);
       if (lod) return;
@@ -365,7 +367,7 @@ function suedturm(b) {
         F.box(x, 0, 1.5, 2.6, 19.2, 2, hell, { skip: 'kb' });
         if (!lod) for (const y of [4, 10.2, 14.9]) F.box(x, y, 1.5, 2.84, 0.24, 2.24, kante, { skip: 'k', bottom: true });
         b.dach(() => F.quad([x - 1.4, 19.1, 2.62], [x + 1.4, 19.1, 2.62], [x + 1.4, 22.4, 0.5], [x - 1.4, 22.4, 0.5], zink));
-        for (const q of [-1, 1]) F.poly((q > 0 ? [[x + 1.3, 19.1, 2.5], [x + 1.3, 19.1, 0.4], [x + 1.3, 22.35, 0.52]] : [[x - 1.3, 19.1, 0.4], [x - 1.3, 19.1, 2.5], [x - 1.3, 22.35, 0.52]]), hell);
+        for (const q of [-1, 1]) F.poly((q > 0 ? [[x + 1.3, 19.1, 2.5], [x + 1.3, 19.1, 0.4], [x + 1.3, 22.35, 0.52], [x + 1.3, 19.27, 2.5]] : [[x - 1.3, 19.1, 0.4], [x - 1.3, 19.1, 2.5], [x - 1.3, 19.27, 2.5], [x - 1.3, 22.35, 0.52]]), hell);
       }
     });
     // Umgang aus Holz unter dem Dach

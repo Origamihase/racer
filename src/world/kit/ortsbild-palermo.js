@@ -176,7 +176,7 @@ function langhaus(b) {
     F.box(x, GURT + 0.2, 0.1, 0.92, 2, 0.76, docke, { skip: 'b' });
     F.box(x, GURT + 2.16, 0.1, 1.1, 0.16, 0.98, docke, { bottom: true });
     vase(b, x, GURT + 2.3, 0.1, 1.24, docke);
-    F.box(x, GURT + 0.2, -1.6, 0.72, 3.1, 0.66, docke, { skip: 'b' });
+    F.box(x, GURT + 0.19, -1.6, 0.72, 3.11, 0.66, docke, { skip: 'b' });
     vase(b, x, 15.38, -1.6, 1.1, FARBE.haube);
     F.box(x, 13, RUECK + 0.05, 0.62, TRAUF - 13, 0.14, streifen, { skip: 'kb' });
     // der Strebebogen mit seinem Rücken aus grün glasierten Ziegeln, oben ein Zapfen
@@ -446,7 +446,7 @@ function ecke(b, x, w) {
   const { ocker, weiss, zier, relief } = FARBE;
   F.box(x, 0, 0.05, w, BEL - 0.3, 0.12, ocker, { skip: 'kb' });
   if (!lod) for (let y = 0.9; y < BEL - 0.5; y += 0.45) F.rect(x, y, 0.122, w, 0.06, relief);
-  F.box(x, BEL + 0.1, 0.05, w, FRIES - BEL - 0.1, 0.12, weiss, { skip: 'kb' });
+  F.box(x, BEL + 0.1, 0.05, w, FRIES - BEL - 0.1, 0.12, weiss, { skip: 'kb', unten: true });
   F.box(x, BEL + 0.1, 0.08, w + 0.08, 0.5, 0.2, zier, { skip: 'kb' });
   F.box(x, ZWEI - 0.3, 0.08, w + 0.1, 0.26, 0.2, zier, { skip: 'k', bottom: true });
 }

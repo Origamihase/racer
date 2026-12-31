@@ -241,7 +241,7 @@ export const burghofPrag = bauwerk(46, 16.8, 21.6, b => {
     F.box(0, 7.7, 0.34, 0.66, 0.3, 0.36, bronze, { bottom: true });
     F.ball(0, 8.2, 0.36, 0.17, bronze, { ws: 6, hs: 4 });
     // die vergoldete Inschrift darüber
-    if (!lod) for (let i = 0; i < 4; i++) G.rect(0, 9.45 + i * 0.22, 0.13, 0.95 - (i % 2) * 0.2, 0.09, mix(P.gold, putz, 0.35));
+    if (!lod) for (let i = 0; i < 4; i++) G.rect(0, 9.45 + i * 0.22, 0.02, 0.95 - (i % 2) * 0.2, 0.09, mix(P.gold, putz, 0.35));
   });
   // Pilaster zwischen den Feldern
   for (const grad of [-75, -45, -15, 15, 45, 75]) rund(grad, () => F.box(0, 5.3, 0.06, 0.5, 5.4, 0.2, weiss, { skip: 'ktb' }));

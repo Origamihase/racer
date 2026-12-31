@@ -324,7 +324,7 @@ function weinhaus(b) {
     const u = [[-w / 2, y1], [-w / 2, k1]];
     for (const s of [-1, 1]) { const [l, r, ...bogen] = arch((s * feld) / 2, feld - 0.5, k1, 0.85, n); u.push(l, ...bogen.reverse(), r); }
     F.extrude([...u, [w / 2, k1], [w / 2, y1]], -0.55, 0, WAND);
-    F.rect(0, boden, -vor - 0.004, w - 0.1, y1 - boden, tief);
+    F.rect(0, boden, 0.012 - vor, w - 0.1, y1 - boden, tief);
     for (const s of [-1, 1]) b.at((s * w) / 2, 0, -vor / 2 - 0.27, (s * Math.PI) / 2, () => {
       const [l, r, ...bogen] = arch(0, vor - 0.75, k1, 0.55, n);
       F.extrude([[-vor / 2 + 0.27, y1], [-vor / 2 + 0.27, k1], l, ...bogen.reverse(), r, [vor / 2 - 0.27, k1], [vor / 2 - 0.27, y1]], -0.5, 0, WAND);

@@ -24,9 +24,10 @@ import { fileURLToPath } from 'node:url';
 // hinten steht, länger als LANGSAM, sagt der Lauf am Ende, dass er nach vorn gehört.
 // Lauf 51004238726 (22.12.2026, 181 Prüfstände in 1788 s): neu geordnet, elf standen zu weit hinten (vorbau 162 s, journey 298 s).
 // Lauf 51133897131 (22.12.2026): ortsbau (169 s) und geld (70 s) nach vorn.
+// 31.12.2026: Die vier neuen aus Runde 84 des Code-Audits 11 (versteckt, eingemauert, spalten und halt, 55 bis 125 s) stehen gleich hier.
 const ZUERST = [
   'zielwahl', 'startorte', 'gehende', 'gehende2', 'gehende3', 'journey', 'verkehrski', 'ortsbau-stuecke', 'ortsbau', 'citykit-orte3', 'citykit-orte4', 'citykit-orte1', 'citykit-orte2', 'platzladen-orte', 'marktkauf', 'memeslive', 'baustellenschilder', 'fassaden',
-  'grossstadt', 'haeuser', 'platzrand', 'ladeviertel', 'wahrzeichenblick', 'nachtlicht',
+  'versteckt', 'grossstadt', 'haeuser', 'eingemauert', 'spalten', 'halt', 'platzrand', 'ladeviertel', 'wahrzeichenblick', 'nachtlicht',
   'zwischenstopp', 'map', 'vorbau', 'ansagen', 'erlebnisse', 'erlebnisfluss', 'gluecksrad', 'auftakt', 'dauerlauf', 'kronen', 'geld', 'stopp', 'mitverkehr', 'xxl', 'citykit',
   'weihnachtsmarkt', 'koplanar', 'wiederholung', 'andenken', 'schilderjagd', 'platzsicht', 'nahansicht', 'brunnen', 'streamgags', 'brunnenhalt', 'raten', 'sprache', 'prost', 'brunnensicht', 'brunnenblick', 'fernziel', 'stadttiefe', 'laden2', 'reihen',
   'leine', 'heyomi', 'spielspass', 'flusskarte', 'lava', 'testlauf5', 'rubriken', 'taktgeber', 'wiper', 'bausteine', 'tafelplatz',

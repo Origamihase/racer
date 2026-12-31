@@ -136,8 +136,9 @@ export const villaMarianne = bauwerk(15, 11, 10.8, b => {
       F.box(u, unten + 0.9, 0.06, 0.15, 1.6, 0.15, FASSADE.weiss, { skip: 'tb' });
       for (const s of u ? [-Math.sign(u)] : [-1, 1]) F.extrude([[u + s * 0.07, 5.55], [u + s * 0.17, 5.55], [u + s * 0.32, 5.95], [u + s * 0.72, 6.2], [u + s * 0.72, 6.3], [u + s * 0.07, 6.3]], 0.02, 0.1, FASSADE.weiss, { caps: lod ? 'f' : 'fb', sides: !lod });
     }
-    F.box(0, 6.26, 0.06, 6.1, 0.22, 0.18, FASSADE.weiss, { bottom: true });
-    if (!lod) for (let i = 0; i < 7; i++) F.box(-2.7 + i * 0.9, 6.3, 0.2, 0.11, 0.13, 0.14, FASSADE.weiss, { skip: 'k', bottom: true });
+    // (unter dem Dachrand: Zwanzig Zentimeter höher steckten Balken und Köpfe im Dach)
+    F.box(0, 6.02, 0.06, 6.1, 0.24, 0.18, FASSADE.weiss, { bottom: true });
+    if (!lod) for (let i = 0; i < 7; i++) F.box(-2.7 + i * 0.9, 6.05, 0.2, 0.11, 0.13, 0.14, FASSADE.weiss, { skip: 'k', bottom: true });
   });
   // Tür und Fenster hinten in der Loggia
   b.at(0, 0, -3.35, 0, () => { b.win(-1.9, unten + 0.1, 0.9, 1.95, { frame: FASSADE.weiss, cross: 1, sill: false }); b.win(1.3, unten + 0.8, 1.9, 1.2, { frame: FASSADE.weiss, cross: 2 }); });

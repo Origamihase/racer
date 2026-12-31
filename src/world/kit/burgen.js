@@ -121,8 +121,8 @@ function* burg(b, C, offen) {
       // Kranz unter dem Dach, unten im Schatten
       F.lathe(x, y0 + 8.7, z, [[3.27, 0], [3.5, 0.4], [3.5, 1.3]], C.rund, { seg: near ? 12 : 8, ks: [0.62, 0.78, 1] });
     }
-    // Scharten nach außen
-    if (near) for (const w of [-0.5, 0.5]) b.at(x, 0, z, (sx * (2 - sz) * Math.PI) / 4 + w, () => F.rect(0, y0 + 5.2, 3.42, 0.34, 1.6, SCHARTE));
+    // Scharten nach außen, auf der Mitte einer Turmseite. (Vor dem Umkreis gemessen schwebten sie 20 cm vor der Wand – Code-Audit 11)
+    if (near) for (const w of [-Math.PI / 6, Math.PI / 6]) b.at(x, 0, z, (sx * (2 - sz) * Math.PI) / 4 + w, () => F.rect(0, y0 + 5.2, 3.22, 0.34, 1.6, SCHARTE));
   }
   yield;
   // Palas mit Gauben, an der Ruine nur seine Mauern mit leeren Fenstern

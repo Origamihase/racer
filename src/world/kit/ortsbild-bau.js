@@ -128,7 +128,7 @@ function gebaeude(art, w, h, wand, dach) {
       const lang = breite - (vorn ? 0.06 : 0.2);
       for (let j = 0; j < etagen; j++) {
         const y = j * dy;
-        const tuer = i => vorn && !j && i === Math.floor(spalten / 2);
+        const tuer = i => vorn && !j && !b.ohneTuer && i === Math.floor(spalten / 2);
         if (art === 'glas' || art === 'werk') {
           G.box(0, y + 0.9, 0, breite + 0.05, dy - 1.2, 0.16, P.glassDark, { g: [1.32, 0.76], skip: 'f' });
           b.glasband(0, y + 0.9, 0.08, breite + 0.05, dy - 1.2, P.glassDark, spalten, { g: [1.32, 0.76] });
@@ -165,7 +165,8 @@ function gebaeude(art, w, h, wand, dach) {
         }
       }
       if (art === 'palais') {
-        for (let i = 0; i <= spalten; i++) F.cyl(i * dx - breite / 2, 0, 0.16, 0.35, 0.28, h, P.chalk, { seg: 8 });
+        // (an den Seiten halb in der Wand: Dort steht das Dach nur 33 cm über, weiter vorn kam die Säule oben am Dachrand wieder heraus)
+        for (let i = 0; i <= spalten; i++) F.cyl(i * dx - breite / 2, 0, vorn ? 0.16 : 0.02, 0.35, 0.28, h, P.chalk, { seg: 8 });
       }
     }, 'frl');
   }), wand);
@@ -253,7 +254,13 @@ export function boegen(n, w, h, farbe, oben) {
     pts.push([w / 2, 0], [w / 2, h - 0.3]);
     b.F.extrude(pts, -d, -0.3, farbe);
     b.F.box(0, h - 0.6, -d / 2, w + 0.42, 0.6, d + 0.32, P.stone);
-    if (oben) b.at(0, h, 0, 0, () => oben.bau(b));
+    // Eine Haustür führte hier oben ins Leere, an ihrer Stelle sitzt ein Fenster. Nur auf der Seebrücke geht man außen um das Haus herum
+    if (oben) b.at(0, h, 0, 0, () => {
+      const vorher = b.ohneTuer;
+      b.ohneTuer = w - oben.w < 5;
+      oben.bau(b);
+      b.ohneTuer = vorher;
+    });
   }, farbe);
 }
 

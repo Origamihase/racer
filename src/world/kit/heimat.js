@@ -66,7 +66,7 @@ export function registerHeimat(T) {
     prism(F, ngon(8, R + 0.25, Math.PI / 8, 0, 0, x, z), y, y + 0.5, c.band);
     if (near) {
       for (let k = 0; k < 8; k++) {
-        const a = ((k + 0.5) / 8) * TAU;
+        const a = (k / 8) * TAU; // (Mitte der Seite: Eine halbe Seite weiter liegt die Ecke, da steckten die Fenster in der Wand)
         const r = R * Math.cos(Math.PI / 8) + 0.02;
         b.at(x + Math.sin(a) * r, 0, z + Math.cos(a) * r, a, () => flatArch(b, 0, y + 1.2, 1.5, 3.8, c.frame, c.pane, 0.2));
       }
@@ -104,7 +104,7 @@ export function registerHeimat(T) {
         const ped = [[-WC / 2 - 0.4, eaveC], [WC / 2 + 0.4, eaveC], [0, eaveC + 7.6]];
         F.extrude(ped, zf - 0.8, zf + 0.06, C.wall, { crease: 2 });
         F.extrude(ped, zf - 14.4, zf - 13.6, C.wall, { crease: 2 });
-        for (const sx of [-1, 1]) F.rod([sx * (WC / 2 + 0.6), eaveC - 0.05, zf + 0.25], [0, eaveC + 7.9, zf + 0.25], 0.36, C.band, { seg: 4 });
+        for (const sx of [-1, 1]) F.rod([sx * (WC / 2 + 0.6), eaveC - 0.05, zf + 0.25], [0, eaveC + 7.9, zf + 0.25], 0.36, C.band, { seg: 4, caps: true });
         F.box(0, eaveC + 7.6, zf - 0.6, 1.4, 0.7, 1.4, C.band);
         // Zirbelnuss: Zapfen auf Kapitell
         F.lathe(0, eaveC + 8.3, zf - 0.6, [[0.45, 0], [0.75, 0.6], [0.8, 1.3], [0.55, 2.1], [0.15, 2.6], [0, 2.7]], C.copper, { seg: near ? 10 : 6 });
@@ -166,20 +166,20 @@ export function registerHeimat(T) {
       // Kirchlein am Fuß: Satteldach quer, kleine Rundbogenfenster
       F.box(px - 1.6, 0, pz - 2, 11.5, 9, 12, C.shade, { g: [0.86, 1.02] });
       b.gable(px - 1.6, 9, pz - 2, 11.5, 12, 6, C.roof, { axis: 'x', oe: 0.4, og: 0.3, ridge: near, giebel: C.shade });
-      b.at(px - 1.6, 0, pz + 4, 0, () => {
-        for (const x of [-3.2, 3.2]) flatArch(b, x, 3.4, 1.6, 3.6, C.frame, C.pane, 0.22);
-        G.extrude(arch(0, 1.8, 0, 3.2, near ? 8 : 5), 0.02, 0.03, C.door, { caps: 'f', sides: false });
-      });
+      // (vorn schaut nur das linke Stück der Wand neben dem Turm hervor: Dort sitzt das Fenster, das vorher halb im Turm steckte)
+      b.at(px - 5.8, 0, pz + 4, 0, () => flatArch(b, 0, 3.4, 1.6, 3.6, C.frame, C.pane, 0.22));
       // Schaft: unten breiter, Gesimsbänder, oben das Achteck mit Rundbögen und der Kuppelhaube
       const T0 = 8.4;
       loft(F, [[chamfer(T0, T0, 0.2, px, pz), 0], [chamfer(T0 - 0.5, T0 - 0.5, 0.2, px, pz), 50]], C.tower, { g: [0.86, 1.03] });
       for (const y of [12, 24, 36, 49.4]) F.box(px, y, pz, T0 + 0.1 - y / 100, 0.55, T0 + 0.1 - y / 100, C.band);
       if (near) {
         for (const ry of [0, Math.PI / 2, -Math.PI / 2]) {
-          b.at(px, 0, pz, ry, () => b.at(0, 0, T0 / 2 - 0.1, 0, () => {
-            for (const y of [16, 28, 40]) flatArch(b, 0, y, 1.1, 2.6, C.frame, C.pane, 0.18);
-            goldDial(b, 0, 45.6, 1.5, C.gold, C.ink);
-          }));
+          // (der Schaft wird nach oben schmaler, 25 cm auf 50 m: Jedes Stück liegt auf seiner Höhe an der Wand)
+          const an = (y, fn) => b.at(0, 0, T0 / 2 - y / 200, 0, fn);
+          b.at(px, 0, pz, ry, () => {
+            for (const y of [16, 28, 40]) an(y, () => flatArch(b, 0, y, 1.1, 2.6, C.frame, C.pane, 0.18));
+            an(45.6, () => goldDial(b, 0, 45.6, 1.5, C.gold, C.ink));
+          });
         }
       }
       const R = 3.9 / Math.cos(Math.PI / 8);
@@ -187,7 +187,7 @@ export function registerHeimat(T) {
       prism(F, ngon(8, R + 0.35, Math.PI / 8, 0, 0, px, pz), 58.5, 59.2, C.band, { bottom: true });
       if (near) {
         for (let k = 0; k < 8; k++) {
-          const a = ((k + 0.5) / 8) * TAU;
+          const a = (k / 8) * TAU;
           const r = R * Math.cos(Math.PI / 8) + 0.02;
           b.at(px + Math.sin(a) * r, 0, pz + Math.cos(a) * r, a, () => flatArch(b, 0, 51.5, 1.4, 5, C.frame, C.pane, 0.2));
         }
@@ -281,7 +281,8 @@ export function registerHeimat(T) {
         const r = 9.6;
         F.cyl(Math.sin(a) * r, y0 + 32, tz + Math.cos(a) * r, 0.42, 0.38, 9.5, C.light, { seg: near ? 6 : 4, top: false });
         const aw = a + Math.PI / nC;
-        b.at(Math.sin(aw) * 9.02, 0, tz + Math.cos(aw) * 9.02, aw, () => flatArch(b, 0, y0 + 33.2, 1.8, 6.2, null, C.pane));
+        const rw = (k % 2 ? 9 : 9 * Math.cos(Math.PI / seg)) + 0.02; // jedes zweite Fenster liegt auf einer Kante des Rings, die anderen auf einer Seite
+        b.at(Math.sin(aw) * rw, 0, tz + Math.cos(aw) * rw, aw, () => flatArch(b, 0, y0 + 33.2, 1.8, 6.2, null, C.pane));
       }
       for (let k = 0; k < (near ? 12 : 6); k++) {
         const a = ((k + 0.5) / (near ? 12 : 6)) * TAU + Math.PI / 12;
@@ -313,11 +314,12 @@ export function registerHeimat(T) {
   // schon beim Bau ein); hier nur angedeutet. Dahinter der Treppengiebel der Stadtseite.
   const HT = { brick: 0xa8503c, brickDark: 0x8a3f31, band: 0xdcc6a0, glaze: 0x3f3532, slate: 0x4c5158, slateLight: 0x5d636b, pane: 0x3c3f46, gate: 0x2e2826, gold: 0xe2b84e, lawn: 0x8fbf6a, path: 0xd6c8ae };
 
-  /** Reihe kleiner Rechteckfenster mit hellem Rahmen rund um einen Rundturm (Mitte x, z; Radius r) in Höhe y. */
-  function towerWindows(b, x, z, r, y, h, n, a0, a1, c) {
+  /** Reihe von n kleinen Rechteckfenstern mit heller Bank um einen Rundturm (Umkreis r, seg Seiten) in Höhe y: auf jeder zweiten Seite eins, in deren Mitte. */
+  function towerWindows(b, r, seg, y, h, n, c) {
+    const wand = r * Math.cos(Math.PI / seg);
     for (let i = 0; i < n; i++) {
-      const a = a0 + ((i + 0.5) / n) * (a1 - a0);
-      b.at(x + Math.sin(a) * (r + 0.02), 0, z + Math.cos(a) * (r + 0.02), a, () => {
+      const a = ((i - (n - 1) / 2) * 2 * TAU) / seg;
+      b.at(Math.sin(a) * wand, 0, Math.cos(a) * wand, a, () => {
         b.G.rect(0, y, 0.02, 0.9, h, c.pane);
         if (!b.lod) b.G.rect(0, y - 0.2, 0.04, 1.3, 0.2, c.band);
       });
@@ -340,15 +342,16 @@ export function registerHeimat(T) {
         const x = sx * 10.8;
         // leicht nach außen geneigt (angedeutet): der Turm als Kegelstumpf, oben etwas versetzt
         b.xf([x, 0, tz], [0, 0, sx * -0.012], 1, () => {
-          F.lathe(0, 0, 0, [[R + 0.6, 0], [R + 0.4, 3.2], [R, 3.6], [R, H]], [C.brickDark, C.brickDark, C.brick], { seg, crease: 2, g: [0.84, 1.02] });
+          const rund = { seg, a0: Math.PI / seg }; // vorn liegt die Mitte einer Seite, dort sitzen die Fenster
+          F.lathe(0, 0, 0, [[R + 0.6, 0], [R + 0.4, 3.2], [R, 3.6], [R, H]], [C.brickDark, C.brickDark, C.brick], { ...rund, crease: 2, g: [0.84, 1.02] });
           // Bänder: hell (Terrakotta), dunkel glasiert
           for (const [y, col, hh] of [[3.6, C.band, 0.5], [7.6, C.glaze, 0.7], [8.3, C.band, 0.6], [12.6, C.glaze, 0.7], [13.3, C.band, 0.6], [17.6, C.glaze, 0.7], [18.3, C.band, 0.6], [H - 0.6, C.band, 0.6]]) {
-            F.lathe(0, y, 0, [[R + 0.06, 0], [R + 0.06, hh]], col, { seg, top: false });
+            F.lathe(0, y, 0, [[R + 0.06, 0], [R + 0.06, hh]], col, { ...rund, top: false });
           }
           // Fensterreihen auf der Schauseite
-          for (const [y, h] of [[5, 1.6], [9.6, 2.0], [14.6, 2.0], [19.1, 1.0]]) towerWindows(b, 0, 0, R + 0.06, y, h, near ? 7 : 4, -Math.PI * 0.72, Math.PI * 0.72, C);
+          for (const [y, h] of [[5, 1.6], [9.6, 2.0], [14.6, 2.0], [19.1, 1.0]]) towerWindows(b, R, seg, y, h, near ? 7 : 4, C);
           // Kegeldach mit Traufe, zwei kleinen Gauben und Knauf
-          b.dach(() => F.lathe(0, H, 0, [[R + 0.7, 0], [R + 0.5, 0.5], [0.25, 16.5]], C.slate, { seg, g: [0.88, 1.1], bottom: true }));
+          b.dach(() => F.lathe(0, H, 0, [[R + 0.7, 0], [R + 0.5, 0.5], [0.25, 16.5]], C.slate, { ...rund, g: [0.88, 1.1], bottom: true }));
           if (near) {
             for (const a of [-0.6, 0.6]) {
               const gx = Math.sin(a) * (R - 1.2);
@@ -767,8 +770,8 @@ export function registerHeimat(T) {
     b.at(0.75, y, 0.1, -0.2, () => {
       F.lathe(0, 0, 0, [[0.5, 0], [0.48, 0.7], [0.4, 1.7], [0.42, 2.25], [0.3, 2.55], [0, 2.6]], c.bronzeLight, { seg });
       F.ball(0, 2.85, 0, 0.25, c.bronzeLight, { ws: seg, hs: 5 });
-      F.rod([-0.35, 2.3, 0], [-0.75, 1.65, 0.35], 0.11, c.bronzeLight, { seg: 4 });
-      F.rod([0.35, 2.3, 0], [0.42, 1.4, 0.05], 0.11, c.bronzeLight, { seg: 4 });
+      F.rod([-0.35, 2.3, 0], [-0.75, 1.65, 0.35], 0.11, c.bronzeLight, { seg: 4, caps: 'end' });
+      F.rod([0.35, 2.3, 0], [0.42, 1.4, 0.05], 0.11, c.bronzeLight, { seg: 4, caps: 'end' });
     });
   }
 
@@ -792,23 +795,21 @@ export function registerHeimat(T) {
       // Mittelrisalit mit Giebel und Uhr
       F.box(0, 0, rz - 0.2, 12, eave + 3, 0.8, C.sand, { g: [0.88, 1.02] });
       F.extrude([[-6.6, eave + 3], [6.6, eave + 3], [0, eave + 7]], rz - 0.4, rz + 0.25, C.sandLight, { crease: 2 });
-      b.at(0, 0, rz + 0.22, 0, () => {
-        goldDial(b, 0, eave + 4.4, 1.1, C.gold, C.deep);
-        // Fenster: unten Arkaden, oben zwei Reihen mit Rahmen; Lisenen aus rotem Sandstein
-        for (let i = -7; i <= 7; i++) {
-          const x = i * 2.85;
-          if (Math.abs(x) < 6.2) {
-            flatArch(b, x, 0.4, 2.0, 3.8, C.sandLight, C.door, 0.25);
-          } else {
-            flatArch(b, x, 1.2, 1.4, 2.6, C.sandLight, C.pane, 0.2);
-          }
-          stoneWin(b, x, 6.4, 1.4, 2.8, C.sandLight, C.pane, { cross: true, fw: 0.22 });
-          stoneWin(b, x, 10.6, 1.4, 2.6, C.sandLight, C.pane, { cross: true, fw: 0.22 });
-        }
-        for (const x of [-RW / 2 + 0.4, -6, 6, RW / 2 - 0.4]) F.box(x, 5.5, 0.1, 0.8, eave - 6.2, 0.3, C.sand);
+      b.at(0, 0, rz + 0.25, 0, () => goldDial(b, 0, eave + 4.4, 1.1, C.gold, C.deep));
+      // Fenster: unten Arkaden und Bogenfenster, oben zwei Reihen mit Rahmen, dazwischen Lisenen aus rotem Sandstein. Drei Achsen stehen im
+      // Mittelrisalit, je fünf auf den Flügeln, jede auf ihrer eigenen Wand (in einer Reihe mit gleichen Abständen schnitt die Lisene zwei Achsen durch)
+      const oben = (x) => { for (const [y, h] of [[6.4, 2.8], [10.6, 2.6]]) stoneWin(b, x, y, 1.4, h, C.sandLight, C.pane, { cross: true, fw: 0.22 }); };
+      const fluegel = [7.9, 10.85, 13.8, 16.75, 19.7].flatMap((x) => [-x, x]);
+      b.at(0, 0, rz + 0.22, 0, () => { for (const x of [-3.7, 0, 3.7]) { flatArch(b, x, 0.4, 2.0, 3.8, C.sandLight, C.door, 0.25); oben(x); } });
+      b.at(0, 0, rz + 0.1, 0, () => { for (const x of fluegel) flatArch(b, x, 1.2, 1.4, 2.6, C.sandLight, C.pane, 0.2); });
+      b.at(0, 0, rz, 0, () => {
+        for (const x of fluegel) oben(x);
+        for (const x of [-RW / 2 + 0.4, RW / 2 - 0.4]) F.box(x, 5.5, 0.125, 0.8, eave - 6.2, 0.25, C.sand, { skip: 'k' });
+        for (const x of [-6, 6]) F.box(x, 5.5, 0.2, 0.8, eave - 6.2, 0.5, C.sand);
       });
-      if (near) for (let i = -2; i <= 2; i++) b.at(i * 7.5, 0, rz - 1.4, 0, () => {
-        F.box(0, eave + 1.2, 0.1, 1.6, 1.8, 1.4, C.roof);
+      // (die Gauben stehen so weit vorn, dass ihre Fenster ganz aus dem steilen Dach schauen; in der Mitte steht der Giebel davor)
+      if (near) for (const i of [-2, -1, 1, 2]) b.at(i * 7.5, 0, rz - 1, 0, () => {
+        F.box(0, eave + 1.2, 0, 1.6, 1.8, 1.6, C.roof);
         G.rect(0, eave + 1.5, 0.82, 0.9, 1.1, C.pane);
       });
       // Dachreiter über der Mitte
@@ -901,7 +902,7 @@ export function registerHeimat(T) {
         const top = 10.5;
         const k = 0.85;
         // sehr steiles Satteldach, Giebel zur Seite; zwei Gauben (5 cm höher als die Wand: Sonst scheint ihr oberster Balken durch)
-        b.gable(0, top + 0.05, z0 - RD / 2 + k / 2, RW + 2 * k, RD + k, 11, C.slate, { axis: 'x', oe: 0.4, og: 0.4, ridge: near });
+        b.gable(0, top + 0.05, z0 - RD / 2 + k / 2, RW + 2 * k, RD + k, 11, C.slate, { axis: 'x', oe: 0.4, og: 0.3, ridge: near }); // (mit og 0,4 stach die Dachecke durch die Erkertürmchen)
         for (const sx of [-1, 1]) b.at(sx * (RW / 2 + k), 0, z0 - RD / 2 + k / 2, (sx * Math.PI) / 2, () => {
           F.extrude([[-(RD + k) / 2, top], [(RD + k) / 2, top], [0, top + 11]], -0.2, 0, C.plaster, { crease: 2 });
           if (near) {
@@ -928,13 +929,14 @@ export function registerHeimat(T) {
           prism(F, ngon(8, R, Math.PI / 8, 0, 0, ex, ez), 4.6, top + 0.6, C.plaster, { g: [0.95, 1.02] });
           prism(F, ngon(8, R + 0.12, Math.PI / 8, 0, 0, ex, ez), 4.2, 4.6, C.beam, { bottom: true }); // (das Erkertürmchen kragt aus: Untersicht)
           prism(F, ngon(8, R + 0.12, Math.PI / 8, 0, 0, ex, ez), 7.3, 7.6, C.beam);
+          // Fenster in der Mitte jeder Seite, die Pfosten an den Ecken. (Beide saßen an den Ecken: Die Pfosten steckten ganz in der
+          // Wand, von den Fenstern blieben zwei schmale Schlitze – Code-Audit 11)
           for (let q = 0; q < 8; q++) {
-            const a = ((q + 0.5) / 8) * TAU;
+            const a = (q / 8) * TAU;
             const r = R * Math.cos(Math.PI / 8) + 0.02;
-            b.at(ex + Math.sin(a) * r, 0, ez + Math.cos(a) * r, a, () => {
-              if (Math.cos(a) > -0.3) G.rect(0, 5.4, 0.02, 0.6, 1.3, C.pane);
-              if (near) G.rect(0, 4.6, 0.03, 0.18, top - 4, C.beam);
-            });
+            if (Math.cos(a) > -0.3) b.at(ex + Math.sin(a) * r, 0, ez + Math.cos(a) * r, a, () => G.rect(0, 5.4, 0.02, 0.6, 1.3, C.pane));
+            const e = a + Math.PI / 8;
+            if (near) b.at(ex + Math.sin(e) * R, 0, ez + Math.cos(e) * R, e, () => F.box(0, 4.6, -0.04, 0.18, top - 4, 0.12, C.beam, { skip: 'kb' }));
           }
           spire(F, ngon(8, R + 0.25, Math.PI / 8, 0, 0, ex, ez), top + 0.6, top + 9.5, C.slate, { ax: ex, az: ez, g: [0.9, 1.08], bottom: true });
           F.ball(ex, top + 9.7, ez, 0.2, C.gold, { ws: 6, hs: 3 });
@@ -1038,7 +1040,9 @@ export function registerHeimat(T) {
         F.quad(...(sx > 0 ? [A, D, Cq, B] : [A, B, Cq, D]), C.membrane, { k: 1.05 });
         F.quad(...(sx > 0 ? [A, B, Cq, D] : [A, D, Cq, B]), mix(C.membrane, 0x9aa0a6, 0.25));
       }
-      for (const z of [z0 - 8, z0 - NL + 8]) F.cyl(0, 19.5, z, 0.18, 0.15, mY + 4.6 - 19.5, C.mast, { seg: 5 });
+      for (const z of [z0 - 8, z0 - NL + 8]) F.cyl(0, 0, z, 0.3, 0.15, mY + 4.6, C.mast, { seg: near ? 6 : 4 });
+      // Seile halten die Ränder an den Mauerkronen. Ohne sie und mit Masten, die erst in 19 m Höhe begannen, schwebte das Dach (Code-Audit 11)
+      if (near) for (const sx of [-1, 1]) for (const [z, y] of [[z0 - 2, mY + 1.8], [z0 - NL / 2, mY], [z0 - NL + 2, mY + 1.8]]) F.rod([sx * 7.5, y, z], [sx * 7.1, 19.3, z], 0.06, C.mast, { seg: 4 });
       void pts;
       // --- Katharinenturm daneben -------------------------------------------------------------------------------
       const kx = 24;
@@ -1172,7 +1176,7 @@ export function registerHeimat(T) {
         const z = 0;
         crawler(b, x - 5, z, Math.PI / 2, 12, 9, C);
         crawler(b, x + 5, z, Math.PI / 2, 12, 9, C);
-        F.box(x, 3.2, z, 16, 2, 8, C.greyDark);
+        F.box(x, 2.9, z, 16, 2.3, 8, C.greyDark); // (liegt auf den Fahrwerken auf)
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) F.rod([x + sx * 6, 5.2, z + sz * 3], [x + sx * 2, 22, z + sz * 1.5], 0.42, C.grey, { seg: 5 });
         F.box(x, 22, z, 8, 5, 6, C.house);
         F.box(x, 27, z, 8.4, 0.5, 6.4, C.grey);
@@ -1210,7 +1214,7 @@ export function registerHeimat(T) {
         const x = 0;
         const z = 0;
         crawler(b, x, z, 0.3, 10, 8, C);
-        F.box(x, 3.2, z, 9, 6, 7, C.orange, { g: [0.86, 1.02] });
+        F.box(x, 2.9, z, 9, 6.3, 7, C.orange, { g: [0.86, 1.02] });
         lattice(b, [x + 3, 8, z + 2], [x + 20, 16, z + 10], 2.2, C.orange, 0.22);
         bucketWheel(b, x + 21.5, 16, z + 10.6, 0.3 + Math.PI / 2, 4, C);
       });
@@ -1242,7 +1246,7 @@ export function registerHeimat(T) {
       F.cyl(x, 0, z, r, r, h, C.steel, { seg, g: [0.86, 1.05] });
       F.lathe(x, h, z, dome(r, r * 0.6, 3), C.steel, { seg });
       for (let y = 10; y < h - 2; y += near ? 9 : 18) F.cyl(x, y, z, r + 0.7, r + 0.7, 0.3, C.steelDark, { seg, bottom: true });
-      for (let y = 11; y < h - 1; y += 18) for (const a of [-0.9, 0.3, 1.5]) L.ball(x + Math.sin(a) * (r + 0.5), y, z + Math.cos(a) * (r + 0.5), 0.36, 0xfff1d0, { ws: 4, hs: 2, flat: true });
+      for (let y = 10.6; y < h - 1.4; y += 18) for (const a of [-0.9, 0.3, 1.5]) L.ball(x + Math.sin(a) * (r + 0.5), y, z + Math.cos(a) * (r + 0.5), 0.36, 0xfff1d0, { ws: 4, hs: 2, flat: true });
     }
     // Kugelbehälter
     for (const [x, z, r] of [[48, -50, 7], [64, -52, 6], [56, -66, 6.5]]) {
@@ -1308,12 +1312,15 @@ export function registerHeimat(T) {
       const TD = 7;
       F.box(tx, 0, tz, TW, 40, TD, C.brick, { g: [0.84, 1.03] });
       F.box(tx, 0, tz, TW + 0.4, 2.4, TD + 0.4, C.stone);
+      F.box(tx, 0, tz + TD / 2 + 0.17, 3.2, 3.9, 0.36, C.stone, { skip: 'kb' }); // Portal: Der Sockel davor hatte die Tür bis auf ihren Bogen verdeckt
       // fünf Finger: Halbzylinder mit Kupferkappe, mittlerer am höchsten
       const fingers = [[-4, 4.4], [-2, 6.4], [0, 8.4], [2, 6.4], [4, 4.4]];
       for (const [fx, h] of fingers) {
         const x = tx + fx;
         F.box(x, 40, tz, 2.0, h, TD, C.brick, { g: [0.9, 1.04] });
         b.xf([x, 40 + h, tz + TD / 2 + 0.05], [-Math.PI / 2, 0, 0], 1, () => F.cyl(0, 0, 0, 1.08, 1.08, TD + 0.1, C.copper, { seg: near ? 10 : 6, a0: -Math.PI / 2, a1: Math.PI / 2, top: true, bottom: true }));
+        // (die Kappe steht rundum einige Zentimeter über, von unten sieht man ihre flache Seite)
+        if (near) F.quad([x - 1.08, 40 + h, tz - TD / 2 - 0.05], [x + 1.08, 40 + h, tz - TD / 2 - 0.05], [x + 1.08, 40 + h, tz + TD / 2 + 0.05], [x - 1.08, 40 + h, tz + TD / 2 + 0.05], C.copper);
       }
       b.at(tx, 0, tz + TD / 2 + 0.01, 0, () => {
         // Fensterband über die Ecke (schmale senkrechte Fenster), große Uhr, Sonnenuhr-artiges Feld
@@ -1323,9 +1330,9 @@ export function registerHeimat(T) {
           G.disc(0, 31.8, 0.04, 1.9, C.gold, { seg: 16 });
           G.quad([0, 31.8, 0.06], [0.12, 31.8, 0.06], [0.12, 33.4, 0.06], [0, 33.4, 0.06], C.ink);
           G.quad([0, 31.8, 0.06], [1.2, 31.2, 0.06], [1.2, 31.35, 0.06], [0, 31.95, 0.06], C.ink);
-          for (const sx of [-1, 1]) F.cyl(sx * 2.9, 29.6, 0.3, 0.12, 0.2, 3.6, C.gold, { seg: 5 });
+          for (const sx of [-1, 1]) F.cyl(sx * 2.9, 29.6, 0.16, 0.12, 0.2, 3.6, C.gold, { seg: 5 });
         }
-        G.extrude(arch(0, 2.2, 0, 3.2, near ? 8 : 5), 0, 0.02, C.ink, { caps: 'f', sides: false });
+        G.extrude(arch(0, 2.2, 0, 3.2, near ? 8 : 5), 0.36, 0.38, C.ink, { caps: 'f', sides: false });
       });
       // Russische Kapelle rechts vorn: weißer Bau, goldene Zwiebeln
       const cx = 24;
@@ -1336,7 +1343,7 @@ export function registerHeimat(T) {
       F.kuppel(cx, 15, cz, onion(2.3, 5.6), C.gold, { seg: near ? 14 : 8 });
       F.box(cx, 20.6, cz, 0.16, 1.6, 0.16, C.gold);
       for (const [dx, dz] of [[-3.6, -3.6], [3.6, -3.6], [-3.6, 3.6], [3.6, 3.6]]) {
-        F.cyl(cx + dx, 9.5, cz + dz, 0.9, 0.9, 2.2, C.chapel, { seg: 8 });
+        F.cyl(cx + dx, 9.1, cz + dz, 0.9, 0.9, 2.6, C.chapel, { seg: 8 }); // bis in das Dach, das nach außen fällt
         F.kuppel(cx + dx, 11.7, cz + dz, onion(0.95, 2.6), C.gold, { seg: near ? 10 : 6 });
       }
       if (near) b.at(cx, 0, cz + 5.02, 0, () => G.extrude(arch(0, 1.8, 0, 3.6, 8), 0, 0.02, C.ink, { caps: 'f', sides: false }));

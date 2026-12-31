@@ -518,7 +518,7 @@ function pupsbus(b) {
       const f = [PAL.birch, PAL.wall[2], PAL.duerr[2]][i];
       F.ball(x, 0.505, 0.295, 0.062, f, { ...rund, sz: 0.5 });
       for (const s of [-1, 1]) {
-        F.ball(x + s * 0.045, 0.563, 0.29, 0.019, f, { ...klein, sz: 0.6 });
+        F.ball(x + s * 0.045, 0.563, 0.308, 0.019, f, { ...klein, sz: 0.6 });
         F.rod([x + s * 0.034, 0.527, 0.325], [x + s * 0.014, 0.518, 0.329], 0.0055, tinte, stab);
       }
       F.ball(x + 0.008, 0.492, 0.33, 0.02, weiss, klein);

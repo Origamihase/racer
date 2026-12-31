@@ -102,9 +102,9 @@ export const scaleP = (pts, sx, sz = sx) => pts.map(([x, z]) => [x * sx, z * sz]
  * Körper aus waagrechten Ringen gleicher Punktzahl, von unten nach oben: rings = [[pts, y], …]; y darf auch eine
  * Funktion (x, z) → y sein (schräge Dächer). Ein Ring darf zu einem Punkt schrumpfen (Spitzen). Seiten knicken
  * scharf, außer zwischen Nachbarseiten, deren Normalen weniger abweichen als o.smooth (cos des Winkels, 0,7 ≈ 45°).
- * o.top / o.bottom: Deckel (oben standardmäßig zu), o.capCol: seine Farbe. o.g: Verlauf [unten, oben] über alle
- * Ringe. col: eine Farbe oder eine je Band. o.hell: je Seite, ob dort nachts Licht brennt (nur G, siehe fensterband; der
- * Grundriss muss dafür schon nach außen zeigen: outward).
+ * o.top / o.bottom: Deckel (oben standardmäßig zu, aus der Nähe unten auch an Dächern und hoch oben: Bau.dach, hochOben),
+ * o.capCol: seine Farbe. o.g: Verlauf [unten, oben] über alle Ringe. col: eine Farbe oder eine je Band. o.hell: je Seite,
+ * ob dort nachts Licht brennt (nur G, siehe fensterband; der Grundriss muss dafür schon nach außen zeigen: outward).
  */
 export function loft(part, rings, col, o = {}) {
   const n = rings[0][0].length;
@@ -184,7 +184,8 @@ export function loft(part, rings, col, o = {}) {
   };
   const last = Array.isArray(col) ? col[col.length - 1] : col;
   if (o.top !== false) cap(R[R.length - 1], true, o.capCol ?? last);
-  if (o.bottom) cap(R[0], false, Array.isArray(col) ? col[0] : col);
+  const auf = R.at(-1)[0][1] > R[0][0][1]; // (von oben nach unten laufen nur Innenwände: Ihr Deckel verschlösse den Hof)
+  if (o.bottom ?? (auf && (part.bau.haut || part.hochOben(...R[0][0])))) cap(R[0], false, Array.isArray(col) ? col[0] : col);
   return part;
 }
 

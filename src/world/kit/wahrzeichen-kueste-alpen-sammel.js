@@ -24,7 +24,7 @@ export function robedFigure(b, h) {
     F.lathe(0, 0, 0, [[2.0, 0], [1.9, 1.2], [1.5, 3.4], [1.05, 5.4], [0.85, 6.3], [1.0, 6.9], [0.8, 7.3], [0.3, 7.5]], [KN.robe2, KN.robe, KN.robe, KN.robe, KN.robe, KN.robe, KN.robe], { seg, g: [0.9, 1.06] });
     F.ball(0, 8.0, 0.05, 0.55, KN.robe, { ws: seg, hs: 5 });
     F.lathe(0, 8.35, 0, [[0.5, 0], [0.62, 0.45], [0.5, 0.5]], CITY.gold, { seg: 8, top: false });
-    for (const s of [-1, 1]) F.rod([s * 0.85, 6.9, 0], [s * 2.0, 6.0, 0.4], 0.2, KN.robe, { seg: 5 });
+    for (const s of [-1, 1]) F.rod([s * 0.85, 6.9, 0], [s * 2.0, 6.0, 0.4], 0.2, KN.robe, { seg: 5, caps: 'end' });
   });
 }
 
@@ -152,7 +152,8 @@ function autofaehre(b) {
     b.at(s * 23, 0, 0, s * Math.PI / 2, () => G.rect(0, 2.5, 0.03, 7.6, 2.7, C.scheibe));
     b.at(0, 0, s * 5.7, s > 0 ? 0 : Math.PI, () => { for (let i = 0; i < 7; i++) G.rect((i - 3) * 6.3, 3.3, 0.03, 4.9, 1.4, C.scheibe, { licht: b.brennt(i, 3) }); });
     b.at(0, 0, s * 5.16, s > 0 ? 0 : Math.PI, () => {
-      for (let i = 0; i < 10; i++) if (i !== 4 && i !== 5) b.xf([(i - 4.5) * 3.5, 6.3, 0.03], [-0.11, 0, 0], 1, () => G.rect(0, 0, 0, 2.7, 1.2, C.scheibe, { licht: b.brennt(i, 6) }));
+      // (die Wand des Salons steht unten 7 cm vor dieser Ebene und neigt sich nach innen)
+      for (let i = 0; i < 10; i++) if (i !== 4 && i !== 5) b.xf([(i - 4.5) * 3.5, 6.3, 0.1], [-0.11, 0, 0], 1, () => G.rect(0, 0, 0, 2.7, 1.2, C.scheibe, { licht: b.brennt(i, 6) }));
       // In der Mitte das rote Wappen mit dem weißen Kreuz
       F.box(0, 6.2, 0.05, 1.5, 1.6, 0.1, 0xd23b34, { skip: 'k', bottom: true });
       F.box(0, 6.88, 0.12, 1, 0.26, 0.08, C.weiss, { skip: 'k', bottom: true });
@@ -225,7 +226,8 @@ export function strandkorb(b, x, z, ry, wick, lining) {
       b.at(s * 0.54, 0, 0, Math.PI / 2, () => F.extrude([[0.55, 0.42], [-0.5, 0.42], [-0.5, 1.0], [-0.1, 1.3], [0.25, 1.45], [0.5, 1.45]].map(([zz, y]) => [-zz, y]), -0.06, 0.06, wick));
     }
     if (near) {
-      G.rect(0, 0.5, -0.36, 1.0, 0.9, lining);
+      // das Polster folgt der Rückwand, die sich oben nach vorn neigt (als ebene Fläche verschwand es ab der halben Höhe in ihr)
+      for (const [y0, z0, y1, z1] of [[0.54, -0.38, 0.86, -0.325], [0.86, -0.325, 1.22, -0.215]]) G.quad([-0.48, y0, z0], [0.48, y0, z0], [0.48, y1, z1], [-0.48, y1, z1], lining);
       F.box(0, 0.42, 0.05, 1.0, 0.12, 0.7, SY.white);
     }
   });
@@ -268,11 +270,16 @@ landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchttu
     F.lathe(lx, y0, lz, [[r0, 0], [r0 - 1.1 / bands, 26 / bands]], i % 2 ? C.white : C.red, { seg: near ? 14 : 8, top: false, g: [0.92, 1.04] });
   }
   F.cyl(lx, ly + 26, lz, 3.4, 3.4, 0.5, C.black, { seg: near ? 14 : 8, bottom: true });
-  if (near) F.torus(lx, ly + 27.4, lz, 3.25, 0.06, C.black, { seg: 14, tube: 3 });
+  if (near) {
+    F.torus(lx, ly + 27.4, lz, 3.25, 0.06, C.black, { seg: 14, tube: 3 });
+    for (let i = 0; i < 7; i++) F.box(lx + Math.sin((i * TAU) / 7) * 3.24, ly + 26.5, lz + Math.cos((i * TAU) / 7) * 3.24, 0.08, 0.9, 0.08, C.black, { skip: 'tb' });
+  }
   G.lathe(lx, ly + 26.5, lz, [[1.8, 0], [1.8, 2.8]], C.lantern, { seg: near ? 12 : 8, top: false, k: 1.15, licht: true });
   F.kuppel(lx, ly + 29.3, lz, [[2.2, 0], [1.8, 1.0], [0.6, 2.4], [0.3, 3.2]], C.black, { seg: near ? 12 : 8, bottom: true });
   F.ball(lx, ly + 32.7, lz, 0.4, C.black, { ws: 6, hs: 3 });
-  b.at(lx, 0, lz + 3.2, 0, () => { G.rect(0, ly + 0.3, 0.03, 1.2, 2.2, 0x5a3a2a); G.rect(0, ly + 9, 0.03, 0.7, 1.0, 0x5e7a8c); });
+  // Tür und Fenster stehen je 5 cm vor der Rundung. (In einer gemeinsamen Ebene steckte die Tür in der Wand, und das Fenster
+  // schwebte 20 cm davor – Code-Audit 11)
+  for (const [h, w, hoch, farbe] of [[0.3, 1.2, 2.2, 0x5a3a2a], [9, 0.7, 1.0, 0x5e7a8c]]) G.box(lx, ly + h, lz + 3.4 - (1.1 * h) / 26 - 0.1, w, hoch, 0.3, farbe, { skip: 'k' });
   // Wärterhäuschen
   const hx = -6;
   const hz = -18;
@@ -304,7 +311,7 @@ landmark('wackenBuehne', { places: ['Wacken'], slot: 'skyline', far: true, title
   const zs = -50;
   F.box(0, 0, zs, 44, 2.2, 18, C.stage);
   F.box(0, 2.2, zs - 7, 44, 18, 4, C.black, { g: [0.9, 1.05] });
-  b.at(0, 0, zs - 4.95, 0, () => {
+  b.at(0, 0, zs - 4.99, 0, () => {
     G.rect(0, 6, 0.03, 20, 11, C.screen);
     // großes Herz auf der Leinwand
     const hp = [];
@@ -413,24 +420,29 @@ landmark('kirmes', {
   const path = Array.from({ length: N }, (_, i) => bahn((i / N) * TAU));
   for (let i = 0; i < 40; i++) {
     const [x, y, z] = bahn((i / 40) * TAU);
-    birne(b, x, y + 0.55, z, 0.3, GONDOLA[i % GONDOLA.length]);
+    birne(b, x, y + 0.35, z, 0.3, GONDOLA[i % GONDOLA.length]);
   }
   for (let i = 0; i < N; i++) {
     const p = path[i];
     const q = path[(i + 1) % N];
-    for (const s of [-0.6, 0.6]) {
-      const dx = q[0] - p[0];
-      const dz = q[2] - p[2];
-      const l = Math.hypot(dx, dz) || 1;
-      const ox = (-dz / l) * s;
-      const oz = (dx / l) * s;
-      F.rod([p[0] + ox, p[1], p[2] + oz], [q[0] + ox, q[1], q[2] + oz], 0.16, FAIR.red, { seg: 4 });
-    }
-    if (i % (near ? 3 : 4) === 0) F.rod([p[0], 0, p[2]], [p[0], p[1] - 0.2, p[2]], 0.18, FAIR.steelDark, { seg: 4 });
+    const dx = q[0] - p[0];
+    const dz = q[2] - p[2];
+    const l = Math.hypot(dx, dz) || 1;
+    const ox = (-dz / l) * 0.6;
+    const oz = (dx / l) * 0.6;
+    for (const s of [-1, 1]) F.rod([p[0] + ox * s, p[1], p[2] + oz * s], [q[0] + ox * s, q[1], q[2] + oz * s], 0.16, FAIR.red, { seg: 4 });
+    // Die Schwellen verbinden Schienen und Stützen und tragen die Lampen. Ohne sie berührten sich die drei nicht (Code-Audit 11)
+    if (near) F.rod([p[0] - ox, p[1], p[2] - oz], [p[0] + ox, p[1], p[2] + oz], 0.1, FAIR.steelDark, { seg: 4 });
+    if (i % (near ? 3 : 4) === 0) F.rod([p[0], 0, p[2]], p, 0.18, FAIR.steelDark, { seg: 4 });
   }
-  // Wagenzug auf dem höchsten Punkt
-  const top = path.reduce((a, q) => (q[1] > a[1] ? q : a), path[0]);
-  for (let k = 0; k < 3; k++) F.rbox(top[0] - 1.2 + k * 1.3, top[1] + 0.2, top[2], 1.2, 0.9, 1.6, 0.3, GONDOLA[k], { bottom: true });
+  // Wagenzug am höchsten Punkt: Die drei Wagen stehen auf den Schienen, nicht quer daneben (Code-Audit 11)
+  const oben = path.reduce((a, q, i) => (q[1] > path[a][1] ? i : a), 0);
+  for (let k = 0; k < 3; k++) {
+    const [p, q] = [path[oben], path[(oben + (k > 1 ? N - 1 : 1)) % N]];
+    const t = k ? 1.3 / Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) : 0;
+    const [x, y, z] = p.map((v, i) => v + (q[i] - v) * t);
+    b.at(x, 0, z, Math.atan2(q[0] - p[0], q[2] - p[2]), () => F.rbox(0, y + 0.1, 0, 1.6, 0.9, 1.2, 0.3, GONDOLA[k], { bottom: true }));
+  }
   // Buden mit gestreiften Dächern, Lichterketten
   for (let i = 0; i < 5; i++) {
     const x = -46 + i * 12.5;
@@ -441,7 +453,7 @@ landmark('kirmes', {
       b.at(x - 4 + (k + 0.5) * (8 / n), 0, z, 0, () => b.gable(0, 2.6, 0, 8 / n, 4.6, 1.2, k % 2 ? 0xffffff : GONDOLA[i % GONDOLA.length], { glatt: true, axis: 'z', oe: 0, og: 0.3, ridge: false, t: 0.1 }));
     }
     G.rect(x, 0.9, z + 2.02, 7, 1.0, 0x5e4a3c, { licht: true });
-    for (let k = 0; k < 6; k++) birne(b, x - 3.5 + k * 1.4, 2.5, z + 2.3, 0.18);
+    for (let k = 0; k < 6; k++) birne(b, x - 3.5 + k * 1.4, 2.5, z + 2.14, 0.18);
   }
   return { w: 120, d: 72, h: 46 };
 });
@@ -535,7 +547,7 @@ landmark('zeche', {
   F.cyl(50, 0, -44, 3.2, 2.2, 58, C.chimney, { seg: near ? 12 : 8, g: [0.86, 1.05] });
   if (near) for (const y of [20, 40, 56]) F.cyl(50, y, -44, 3.2 - (y / 58) * 1.0 + 0.15, 3.2 - (y / 58) * 1.0 + 0.15, 0.6, C.redDark, { seg: 12 });
   F.lathe(-46, 0, -50, [[15, 0], [12.5, 12], [10.8, 26], [11.4, 34], [12.2, 38]], C.concrete, { seg: near ? 24 : 12, top: false, g: [0.84, 1.05] });
-  F.lathe(-46, 0.5, -50, [[11.6, 37.4], [10.6, 26.5], [11.9, 12.4], [14.4, 0.5]].map(([r, y]) => [r, y]), mix(C.concrete, 0x000000, 0.25), { seg: near ? 24 : 12, top: false });
+  F.lathe(-46, 0.5, -50, [[12.2, 37.5], [11.2, 33], [10.6, 26.5], [11.9, 12.4], [14.4, 0.5]], mix(C.concrete, 0x000000, 0.25), { seg: near ? 24 : 12, top: false });
   return { w: 150, d: 76, h: 58 };
 });
 
@@ -563,7 +575,7 @@ export function cargoPlane(b, x, z, ry) {
     F.box(-13, 3.6, 0, 2, 1.2, 0.5, AIR.white);
     b.at(13.2, 0, 0, Math.PI / 2, () => G.rect(0, 4.1, 0.02, 1.7, 0.5, AIR.glassDark));
     for (const s of [-1, 1]) b.at(11, 0, s * 2.12, s > 0 ? 0 : Math.PI, () => G.rect(0, 4.0, 0.02, 1.4, 0.55, AIR.glassDark));
-    if (near) for (let i = 0; i < 5; i++) for (const s of [-1, 1]) b.at(6 - i * 3, 0, s * 3.0, s > 0 ? 0 : Math.PI, () => G.disc(0, 3.6, 0.02, 0.32, AIR.glassDark, { seg: 8 }));
+    if (near) for (let i = 0; i < 5; i++) for (const s of [-1, 1]) b.at(4.6 - i * 3, 0, s * 3.0, s > 0 ? 0 : Math.PI, () => G.disc(0, 3.6, 0.02, 0.32, AIR.glassDark, { seg: 8 }));
     F.box(9, 0, 0, 0.4, 1.4, 0.4, AIR.prop);
     F.cyl(9, 0.5, 0, 0.5, 0.5, 0.4, 0x3a3f47, { seg: 8 });
   });

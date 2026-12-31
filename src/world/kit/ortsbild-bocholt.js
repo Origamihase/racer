@@ -273,7 +273,7 @@ function seitengiebel(b, s) {
   }
   // Der gemauerte Aufsatz auf dem First: Ecken aus Sandstein, kleiner Giebel, Figur und Wetterfahne
   F.box(0, 19.35, -0.4, 1.5, 1.75, 1.1, SEITE, { skip: 'b' });
-  for (const q of [-1, 1]) for (const z of [-0.88, 0.08]) F.box(q * 0.68, 19.35, z, 0.24, 1.75, 0.24, hell, { skip: 'b' });
+  for (const q of [-1, 1]) for (const z of [-0.88, 0.08]) F.box(q * 0.68, 19.34, z, 0.24, 1.76, 0.24, hell, { skip: 'b' });
   F.box(0, 21.1, -0.4, 1.9, 0.2, 1.5, sims, { bottom: true });
   b.gable(0, 21.3, -0.4, 1.7, 1.3, 0.55, hell, { axis: 'z', ridge: false, og: 0.06, oe: 0.04 });
   F.extrude([[-0.85, 21.3], [0.85, 21.3], [0, 21.84]], -1, 0.2, hell);

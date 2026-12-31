@@ -57,6 +57,7 @@ function hochchor(b) {
       for (let j = 0; j < n; j++) {
         const a = j * joch;
         fenster(b, a + joch / 2, 20.5, 4.9, 23.6);
+        if (v === -47 && !j) continue; // (hier beginnt der Turm: Ein Pfeiler steckte in ihm und verstellte sein Schallfenster)
         F.box(a, 16.3, 0.61, 1.42, 30.9, 2.4, stein, wand);
         if (!b.lod) {
           F.box(a, 16.3, 1.1, 1.85, 7.2, 2.25, sand, wand);
@@ -78,11 +79,12 @@ function tuerme(b, helm, mitte, z, severi) {
     F.box(x, 16, z, w, h - 16, w, severi ? sand : stein, wand);
     F.box(x, h - 0.9, z, w + 0.75, 0.94, w + 0.75, sims);
     F.box(x, h - 10.2, z, w + 0.64, 0.75, w + 0.64, sims);
-    around(b, x, z, w, w, () => {
+    around(b, x, z, w, w, (_, seite) => {
       if (b.lod) fenster(b, 0, h - 8.6, 3.2, 6.4);
       else {
         for (const a of [-1.6, 1.6]) fenster(b, a, h - 8.6, 2, 6.4);
-        fenster(b, 0, h - 18.8, 2.4, 6.6);
+        // (vorn am Dom steht der Chor davor und ließ von diesen Fenstern nur einen Streifen übrig, hinten steckten sie im Kirchendach)
+        if (severi ? seite !== 'k' : seite !== 'f' && (seite !== 'k' || !s)) fenster(b, 0, h - 18.8, 2.4, 6.6);
       }
     });
     helm(b, x, z, w, h, spitze - h, severi || !s ? kupfer : schiefer, { pinnacles: !severi });

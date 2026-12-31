@@ -296,7 +296,7 @@ function helleshaus(b) {
   for (const [y, w, h] of [[12.6, 2.33, 0.14], [10.5, 3.44, 0.14], [7.88, 3.82, 0.18], [4.44, 3.8, 0.16], [3.82, 3.82, 0.2]]) leiste(b, 0, y, 2 * w, h, 0.09, taupe);
   F.rect(0, 4.02, 0.012, 7.6, 0.08, taupe);
   F.box(2.5, 4.03, 0.02, 0.36, 0.38, 0.06, holz, { skip: 'k', bottom: true });
-  for (const s of [-1, 1]) strebe(b, 2.5 - s * 0.13, 4.1, 2.5 + s * 0.13, 4.36, schiefer, 0.05);
+  b.at(0, 0, 0.05, 0, () => { for (const s of [-1, 1]) strebe(b, 2.5 - s * 0.13, 4.1, 2.5 + s * 0.13, 4.36, schiefer, 0.05); });
   for (const [y, xs] of [[12.92, [-0.86, 0.9]], [11.5, [0]], [10.9, [-1.92, 1.94]], [9.2, [-3.12, -1.06, 1.1, 3.12]], [6.8, [-3.42, -1.12, 1.11, 3.42]]]) for (const x of xs) zieranker(b, x, y, 1.02);
   // der Zierrat im runden Kopf
   zieranker(b, 0, 14.26, 0.74);

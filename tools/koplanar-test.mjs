@@ -18,6 +18,7 @@
 //     schwebten ein Beet und eine Bank 14 cm über dem blanken Boden, zwischen den Häusern Bäume und Hecken.
 //  7. Keine Wand endet genau in der schrägen Dachfläche über ihr. Dort entscheidet die Rundung, was vorn liegt, und die Kante
 //     scheint durch das Dach: An den Giebeln und Traufen der Hinterhäuser standen helle Punktreihen (23.12.2026).
+//  8. Der Teppich vor dem Kino endet vor der Baumscheibe eines Straßenbaums.
 //   node tools/koplanar-test.mjs
 const ctx = new Proxy({}, {
   get(t, k) {
@@ -161,7 +162,16 @@ const STOFF = { strip: { name: 'strip', isMaterial: true }, walk: { name: 'walk'
 const MATS = new Proxy({ pave: () => STOFF }, { get: (t, k) => (t[k] ??= { name: String(k), isMaterial: true }) });
 const KACHEL = 4; // halbe Kantenlänge einer Bodenkachel (kit/street.js plaza, lawn), Ursprung in ihrer Mitte
 const istKachel = (it) => /^(plaza|lawn)/.test(it.name ?? '');
-const boden = { orte: 0, kacheln: 0, gassen: 0, proben: 0, naht: [], paare: [], stehen: 0, schwebt: [] };
+const boden = { orte: 0, kacheln: 0, gassen: 0, proben: 0, naht: [], paare: [], stehen: 0, schwebt: [], kinos: 0, teppich: [] };
+// Der rote Teppich vor dem Kino und die Baumscheibe eines Straßenbaums (1,6 m breit) liegen beide 1 cm über dem Gehweg. In Rovaniemi und Arona
+// reichte der Teppich 25 cm weit auf die Scheibe und flimmerte dort (gefunden am 31.12.2026)
+const SCHEIBE = 0.8;
+const TEPPICH = (() => {
+  const P = city.kitOf('cinema').geo('cinema', false).fixed.attributes.position.array;
+  let z = 0;
+  for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i + 1] - STREET.top - 0.01) < 1e-4) z = Math.max(z, P[i + 2]);
+  return z;
+})();
 /** Höhe der obersten Fläche der Dreiecke liste (Ecken [x, Höhe, s]) bei (x, s), NaN: dort ist keine. */
 function hoehe(liste, x, s) {
   let h = NaN;
@@ -278,6 +288,16 @@ for (const p of places) {
   const belag = belagVon(plan);
   pruefePaare(belag, p.name);
   pruefeStand(plan, belag, p.name);
+  for (const kino of plan.items.filter((it) => it.name === 'cinema')) {
+    boden.kinos++;
+    const [c, si] = [Math.cos(kino.ry ?? 0), Math.sin(kino.ry ?? 0)];
+    for (const it of plan.items) {
+      if (!/^tree/.test(it.name ?? '') || /Wiese/.test(it.name)) continue;
+      const [dx, dz] = [it.x - kino.x, it.z - kino.z];
+      const [quer, vor] = [Math.abs(dx * c - dz * si), dx * si + dz * c];
+      if (quer < 2.5 + SCHEIBE && vor > -SCHEIBE && vor < TEPPICH + SCHEIBE) boden.teppich.push(`${p.name}, ${it.name} ${(TEPPICH + SCHEIBE - vor).toFixed(2)} m weit`);
+    }
+  }
   // (dazu Hochbahn, Tafeln und Schilder der SkylineTV-LIVE-Stadt)
   for (const it of [...plan.items, ...(plan.modell?.bauten ?? [])]) {
     if (!it.name) continue;
@@ -299,6 +319,8 @@ ok(boden.orte === places.length && boden.kacheln > 2 * places.length, `Naht am G
 ok(!boden.naht.length, `Naht zwischen Gehweg und Platz stimmt an ${boden.naht.length} Stellen nicht: ${boden.naht.slice(0, 3).join('; ')}`);
 ok(boden.gassen > 1000, `nur ${boden.gassen} Gassenstücke geprüft`);
 ok(!boden.paare.length, `Bodenkacheln liegen in ${boden.paare.length} Fällen übereinander: ${boden.paare.slice(0, 3).join('; ')}`);
+ok(boden.kinos > 200 && TEPPICH > 1.5, `nur ${boden.kinos} Kinos geprüft, Teppich ${TEPPICH.toFixed(2)} m`);
+ok(!boden.teppich.length, `Der Teppich vor dem Kino liegt ${boden.teppich.length}× auf einer Baumscheibe: ${boden.teppich.slice(0, 3).join('; ')}`);
 ok(boden.stehen > 20 * places.length, `nur ${boden.stehen} Stücke hinter der Häuserflucht geprüft`);
 ok(!boden.schwebt.length, `${boden.schwebt.length} Stücke schweben über dem blanken Boden: ${boden.schwebt.slice(0, 3).join('; ')}`);
 
