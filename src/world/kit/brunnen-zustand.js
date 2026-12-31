@@ -167,7 +167,7 @@ function steinBei(T, x, z, lo, hi) {
 
 /**
  * Der Platz für den Schuh bei p (topNearAxis). Ist p nur der Rand von etwas, das weiter hinten oder daneben steht (die
- * Säule in Gersfeld, eine Wand), dann die Mitte davon: Sonst hinge er halb in der Luft.
+ * Säule in Sankt Tönis, eine Wand), dann die Mitte davon: Sonst hinge er halb in der Luft.
  */
 function mittenDrauf(T, p) {
   if (!p || Math.hypot(p[0], p[2]) < 0.5) return p;
@@ -516,7 +516,7 @@ export function rinnsal(geo0, wy, stone = null) {
       dz = 1;
       d = 1;
     }
-    // Ein Strahl, der nach unten fällt (auf der Achse der Wallace-Brunnen, unter der Nase in Gersfeld), tropft gerade hinunter
+    // Ein Strahl, der nach unten fällt (auf der Achse der Wallace-Brunnen, unter dem Rohr in Gersfeld), tropft gerade hinunter
     if (dy < (d < 1e-3 ? -0.5 : -0.9)) {
       const r = { p: [q[0], q[1], q[2]], v: [0, 0, 0], yEnd: landung(pool, q, [0, 0, 0], wy) };
       if (!stone || frei(stone, r)) return r;

@@ -153,8 +153,8 @@ export const GESCHICHTEN = {
   },
   'Borrassà': {
     mega: ['Grüße an die Studenten!', 'Hallo, Font dels Estudiants!'],
-    chat: ['Steinstufen zwischen den Büschen'],
-    omi: ['Die Stufen verschwinden unter den Blättern. Unten liegt die Quelle im Schatten.'],
+    chat: ['Der Fels trägt einen Pelz aus Farn 🌿'],
+    omi: ['Zwei Bänke vor einem Fels voller Farn. Das Rohr sitzt so tief, da verbeugt sich jeder.'],
     fakt: 'Die Font dels Estudiants liegt in Borrassà nahe der Riera d’Àlguema.',
   },
   'Bottrop': {
@@ -404,10 +404,10 @@ export const GESCHICHTEN = {
     fakt: 'Der Froschbrunnen steht im Gelnhäuser Ortsteil Höchst.',
   },
   'Gersfeld': {
-    mega: ['Immer der Nase nach!', 'Hallo, Nasenbrunnen in Gersfeld!'],
-    chat: ['Das Rohr wie eine krumme Nase'],
-    omi: ['Die Nase zeigt nach unten. Ein Taschentuch wird hier wenig helfen.'],
-    fakt: 'In Gersfeld ist ein Trinkbrunnen vom Typ Nasone verzeichnet. Der Name bedeutet große Nase.',
+    mega: ['Grüße nach Gersfeld!', 'Hallo, Brunnen an der Fliegerstraße!'],
+    chat: ['Moos am Trog, Zapfen auf der Säule'],
+    omi: ['Ein langer Trog auf zwei Steinblöcken. An einem Ende hält sich das Moos fest.'],
+    fakt: 'An der Fliegerstraße in Gersfeld liegt ein langer Steintrog auf zwei Blöcken. Dahinter steht eine graublaue Säule mit einem Zapfen obendrauf.',
   },
   'Gifhorn': {
     mega: ['Hallo vom Gifhorner Markt!', 'Hallo, Gifhorner Marktbrunnen!'],

@@ -710,7 +710,7 @@ export const ORT_DURCHSAGEN = {
   Gersfeld: [
     { voice: 'kassandra', text: 'Der Wetterbericht: Bei Gersfeld bitte Konfetti, Bartstoppeln und Flugzeuge festhalten.' },
     { voice: 'william', text: 'Gersfeld! Auf der Wasserkuppe fliegt einfach alles! Nur das Modellflugzeug nicht!' },
-    { voice: 'karla', text: 'In Gersfeld steht ein Nasenbrunnen. Und ja, seine Nase läuft den ganzen Tag.', when: 'laeuft' },
+    { voice: 'karla', text: 'In Gersfeld ist der Trog so voll, dass er überläuft. Das Moos hat ausdrücklich nichts dagegen.', when: 'laeuft' },
   ],
   Gifhorn: [
     { voice: 'weronika', text: 'Hier spricht das Finanzamt. Zum Glück hast du in Gifhorn für das Eis keinen Beleg bekommen.', adam: 'beleg' },

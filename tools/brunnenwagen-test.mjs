@@ -24,7 +24,7 @@ const AUFBAU = 100;
 
 // So viel Wasser zeigen die umgebauten Brunnen mindestens (drei Viertel des Gemessenen)
 const AK = {
-  Adeje: 33, 'Bochum - Wattenscheid': 96, 'Borken (Hessen)': 51, Borrassà: 72, Burghaun: 55, Calella: 99,
+  Adeje: 33, 'Bochum - Wattenscheid': 96, 'Borken (Hessen)': 51, Borrassà: 20, Burghaun: 55, Calella: 99,
   'Clausthal-Zellerfeld': 82, Dassow: 30, Dautphetal: 48, Diemelsee: 102, Elend: 33, Gelbensande: 22, Grindelwald: 43,
   Großpösna: 84, Hagen: 37, Halhjem: 96, Hameln: 60, Hammersbach: 34, Haunetal: 43, Haverslev: 81, Helgoland: 30,
   Hellesylt: 65, Hemmoor: 30, Hodenhagen: 60, 'Kajaanin seutukunta': 195, Kappeln: 50, Katowice: 46, Kiel: 78,

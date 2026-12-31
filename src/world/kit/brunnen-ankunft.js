@@ -24,7 +24,7 @@ export const ANKUNFT = {
   'Bischofsheim in der Rhön': { strahl: 1.5 },
   'Bispingen': { dreh: -26 },
   'Borken (Hessen)': { dreh: -9 },
-  'Borrassà': { dreh: -26, strahl: 1.6 },
+  'Borrassà': { dreh: -32, strahl: 1.6 },
   'Branham': { dreh: -26 },
   'Burghaun': { dreh: -26, strahl: 1.6 },
   'Büsingen am Hochrhein': { dreh: -29 },

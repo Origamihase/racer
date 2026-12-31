@@ -1222,7 +1222,7 @@ export const ORT_CHAT = {
     'Gersfeld 2022: Wind wirft die Kamera um, Speicherkarte fliegt raus 😵',
     'Brettspiel im Sturm bei Gersfeld: Die Passanten wollen nicht, die Figuren fliegen schon 🎲',
     'Kann man bei Sturm Stühle stapeln? Adam hat es bei Gersfeld getestet. Nein 🪑',
-    'Gersfeld hat einen Nasenbrunnen. Herr Schönnbrun hat da den richtigen Riecher 👃⛲',
+    'Der Brunnen in Gersfeld trägt oben einen Zapfen. Herr Schönnbrun zieht davor den Hut 🎩⛲',
   ],
   Gifhorn: [
     'Gifhorner Weisheit: „Niemals mit Bauchtasche, selbst wenn sie geschlossen ist, in den Gifhorner Breakdancer“ 🎡',
