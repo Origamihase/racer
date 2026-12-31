@@ -144,6 +144,10 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     ['Das neue Ziel lautet Slubice.', 'Das neue Ziel lautet Swubitze.'],
     ...[['Sławno', 'Swaffno'], ['Sławoborze', 'Swawobosche'], ['Słupca', 'Swupza'], ['Włocławek', 'Fwozwaweck'], ['Kłomnice', 'Kwomnitze'], ['Mont-roig del Camp', 'Munrotsch del Kamm'], ['Évora Monte', 'Äwurra Monte'], ['Echallens', 'Eschall-Ang']].map(([ort, laut]) => [`Rasthof ${ort}`, `Rasthof ${laut}`]),
   ]) gleich(aussprache(satz), soll, 'Ortsname');
+  // Was die Stimmen von Windows richtig lasen, zog „Google Deutsch“ in die Länge: „Uhps“ 1.341 statt 861 ms, „Quarkbä-Llchen“ 1.541 statt
+  // 1.301. So stimmt es bei beiden (841 und 1.301 ms, gemessen am 31.12.2026)
+  gleich(aussprache('Ups, das war eng'), 'Uuhps, das war eng', 'beide Stimmen');
+  gleich(aussprache('Danke an Quarkbällchen!'), 'Danke an Quarckbellchen!', 'beide Stimmen');
   // vor einem Bindestrich liest eine Stimme „TV“ nicht mehr als „Te-Vau“
   gleich(lautschrift('Willkommen bei BrunnenTV, der BrunnenTV-Folge aus der SkylineTV-LIVE-Stadt!'), 'Willkommen bei BrunnenTV, der Brunnen TV-Folge aus der Skyline TV-LIVE-Stadt!', 'TV mit Bindestrich');
 }
