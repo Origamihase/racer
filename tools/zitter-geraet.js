@@ -205,7 +205,10 @@
       Object.assign(p, { battery: 100, empty: false, maxHits: 1e6 });
       M.step(1 / 60, 1 / 60);
       steht = p.speed < 0.5 ? steht + 1 : 0;
-      if (n % 6 === 0) await warte(0);
+      if (n % 6 === 0) {
+        await warte(0);
+        if (Z.halt || geraet() !== anfang) break; // (nur hier kann sich das Fenster ändern)
+      }
       if (n % (o.jede ?? 8)) continue;
       e.proben++;
       const { felder: alle } = probe(o.near);
