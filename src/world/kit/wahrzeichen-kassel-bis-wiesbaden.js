@@ -623,7 +623,8 @@ function ruinTower(b, x, y, z, r, h, t, col, a0 = 0, a1 = TAU) {
     for (const a of [a0, a1]) {
       const s = Math.sin(a);
       const c = Math.cos(a);
-      F.quad([x + s * (r - t), y, z + c * (r - t)], [x + s * r, y, z + c * r], [x + s * r, y + h, z + c * r], [x + s * (r - t), y + h, z + c * (r - t)], HDB.redDark);
+      const schnitt = [[x + s * (r - t), y, z + c * (r - t)], [x + s * r, y, z + c * r], [x + s * r, y + h, z + c * r], [x + s * (r - t), y + h, z + c * (r - t)]];
+      F.quad(...(a === a0 ? schnitt : schnitt.reverse()), HDB.redDark); // beide Schnittflächen schauen aus der Mauer heraus
     }
   }
 }

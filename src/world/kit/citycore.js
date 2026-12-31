@@ -1091,6 +1091,31 @@ function laenge(x, y, z) {
 }
 
 /**
+ * Dreiecke eines ebenen Vielecks (Nummern seiner Ecken): der Fächer um die erste Ecke. An einspringenden Ecken kann er über den
+ * Umriss hinausgreifen, dann wird das Vieleck zerlegt (die Dachplatte eines Hochhauses mit kreuzförmigem Grundriss lag sonst auch
+ * über seinen vier offenen Ecken).
+ */
+function vieleck(pts) {
+  const normale = ([a, b, c]) => {
+    const [p, q, r] = [pts[a], pts[b], pts[c]];
+    const [ux, uy, uz, vx, vy, vz] = [q[0] - p[0], q[1] - p[1], q[2] - p[2], r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+    return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+  };
+  const faecher = [];
+  for (let i = 1; i < pts.length - 1; i++) faecher.push([0, i, i + 1]);
+  const N = faecher.map(normale);
+  const summe = [0, 1, 2].map((k) => N.reduce((s, n) => s + n[k], 0));
+  const l = laenge(...summe) || 1;
+  const vorn = (n) => (n[0] * summe[0] + n[1] * summe[1] + n[2] * summe[2]) / l;
+  if (N.every((n) => vorn(n) > -0.002)) return faecher;
+  // in die Ebene gelegt, auf die es am größten fällt
+  const weg = [0, 1, 2].reduce((a, k) => (Math.abs(summe[k]) > Math.abs(summe[a]) ? k : a), 0);
+  const [i, j] = [0, 1, 2].filter((k) => k !== weg);
+  const flach = pts.map((p) => new THREE.Vector2(p[i], p[j]));
+  return THREE.ShapeUtils.triangulateShape(flach, []).map((d) => (vorn(normale(d)) < 0 ? [d[0], d[2], d[1]] : d));
+}
+
+/**
  * Kasten und Hüllkugel der Geometrie g, dieselben wie computeBoundingBox und computeBoundingSphere von three.js, in einem
  * Zug über die Ecken.
  */
@@ -1415,8 +1440,16 @@ class Part {
     return this;
   }
 
+  /** Eine ebene Fläche ablegen. Gehört sie zu einem Dach (Bau.dach), merkt es sich, wo sie liegt: Es gibt ihr eine Unterseite. */
+  _flach(P, idx, col, o) {
+    const von = this.ecken;
+    this._tris(P, null, idx, col, o);
+    if (this.bau.haut && !o?.beide && this.ecken > von) this.bau.haut.push([this, von, this.ecken]);
+    return this;
+  }
+
   tri(a, b, c, col, o) {
-    return this._tris([...a, ...b, ...c], null, o && o.beide ? [0, 1, 2, 0, 2, 1] : [0, 1, 2], col, o);
+    return this._flach([...a, ...b, ...c], o && o.beide ? [0, 1, 2, 0, 2, 1] : [0, 1, 2], col, o);
   }
 
   /**
@@ -1429,19 +1462,19 @@ class Part {
 
   /** Viereck a → b → c → d (gegen den Uhrzeigersinn von vorne gesehen). o.beide: auch von hinten sichtbar. */
   quad(a, b, c, d, col, o) {
-    return this._tris([...a, ...b, ...c, ...d], null, o && o.beide ? BEIDE : VORN, col, o);
+    return this._flach([...a, ...b, ...c, ...d], o && o.beide ? BEIDE : VORN, col, o);
   }
 
-  /** Ebenes, konvexes Vieleck als Fächer. o.beide: auch von hinten sichtbar. */
+  /** Ebenes Vieleck, auch mit einspringenden Ecken (vieleck). o.beide: auch von hinten sichtbar. */
   poly(pts, col, o) {
     const P = [];
     const idx = [];
     for (const p of pts) P.push(p[0], p[1], p[2]);
-    for (let i = 1; i < pts.length - 1; i++) {
-      idx.push(0, i, i + 1);
-      if (o?.beide) idx.push(0, i + 1, i);
+    for (const [a, b, c] of vieleck(pts)) {
+      idx.push(a, b, c);
+      if (o?.beide) idx.push(a, c, b);
     }
-    return this._tris(P, null, idx, col, o);
+    return this._flach(P, idx, col, o);
   }
 
   /**
@@ -1474,7 +1507,7 @@ class Part {
 
   /**
    * Pyramidenstumpf: unten w0 × d0, oben w1 × d1, Mitte (x, z), Fuß bei y. o.skip: Seiten weglassen
-   * (f vorne +z, k hinten −z, l links −x, r rechts +x, t oben, b unten).
+   * (f vorne +z, k hinten −z, l links −x, r rechts +x, t oben, b unten; unten nur, wo man nicht hinaufschaut: hochOben).
    */
   frust(x, y, z, w0, d0, w1, d1, h, col, o) {
     const a = w0 / 2;
@@ -1486,7 +1519,8 @@ class Part {
       x - a, y, z - b, x + a, y, z - b, x + a, y, z + b, x - a, y, z + b,
       x - c, Y, z - e, x + c, Y, z - e, x + c, Y, z + e, x - c, Y, z + e,
     ];
-    const skip = (o && o.skip) || '';
+    let skip = (o && o.skip) || '';
+    if (skip.includes('b') && this.hochOben(x, y, z)) skip = skip.replace('b', '');
     const breit = this.eckquader(col);
     if (breit && Math.max(Math.min(w0, w1), Math.min(d0, d1)) > 2 * breit) return this._mauerkasten(P, breit, skip, col, o);
     const idx = [];
@@ -1500,6 +1534,15 @@ class Part {
     face('t', 7, 6, 5, 4);
     face('b', 0, 1, 2, 3);
     return this._tris(P, null, idx, col, o);
+  }
+
+  /**
+   * Beginnt ein Körper mit dem Fuß bei (x, y, z) über Augenhöhe? An Wahrzeichen (Bau.hoch) bekommt er dann aus der Nähe immer eine
+   * Unterseite: Was auf einer schmaleren Mauer steht oder auskragt, war von der Straße aus sonst unten offen, und der Himmel schien durch.
+   */
+  hochOben(x, y, z) {
+    const { hoch, m: { elements: e } } = this.bau;
+    return hoch < Infinity && e[5] > 0.9 * laenge(e[4], e[5], e[6]) && e[1] * x + e[5] * y + e[9] * z + e[13] > hoch;
   }
 
   /** Woraus eine Mauer in dieser Farbe besteht (Bau.steine: BACKSTEIN, BRUCHSTEIN …, curve.js), 0: Sie ist glatt. */
@@ -1575,7 +1618,9 @@ class Part {
    * Rotationskörper um die Senkrechte durch (x, z): prof = [[Radius, Höhe], …] von unten nach oben.
    * o.seg Teilung, o.sx / o.sz elliptisch, o.a0 / o.a1 Teilbogen (0 = vorne, wächst nach rechts; nur a0: voller
    * Umlauf ab a0), o.ks Helligkeit
-   * je Profilpunkt, o.top / o.bottom Deckel (oben standardmäßig zu, unten offen). col darf je Band eine Farbe sein.
+   * je Profilpunkt, o.top / o.bottom Deckel (oben standardmäßig zu, unten offen; an Wahrzeichen aus der Nähe auch unten zu sind
+   * Dächer, denn sie stehen über ihre Mauer hinaus, siehe Bau.dach, und was hoch oben beginnt, hochOben). col darf je Band eine
+   * Farbe sein.
    * o.facet: ebene Flächen statt runder Schattierung (Achtecke). Türme aus Naturstein haben immer eine Ecke genau links und
    * rechts, denn dort kehren die Reihen ihrer Steine um (curve.js WEICH_BEGIN).
    */
@@ -1641,7 +1686,9 @@ class Part {
       this._tris(P, null, idx, c, { ...oo, k: (o.k ?? 1) * (o.ks ? o.ks[j] : 1) });
     };
     if (o.top !== false) cap(prof.length - 1, true);
-    if (o.bottom) cap(0, false);
+    // (was von oben nach unten läuft, ist eine Innenwand und bekommt keinen Deckel)
+    const auf = prof.at(-1)[1] > prof[0][1];
+    if (o.bottom ?? (auf && (this.bau.haut || (prof[0][0] > 0.2 && this.hochOben(x, y + prof[0][1], z))))) cap(0, false);
     return this;
   }
 
@@ -1846,7 +1893,8 @@ class Part {
       this._tris(P, null, idx, c, { ...oo, k: (o.k ?? 1) * (o.ks ? o.ks[j] : 1) });
     };
     if (o.top !== false) cap(prof.length - 1, true);
-    if (o.bottom ?? (this.bau.zu && o.top !== false)) cap(0, false);
+    const auf = prof.at(-1)[1] > prof[0][1]; // (von oben nach unten laufen nur Innenwände: Ihr Deckel verschlösse den Hof)
+    if (o.bottom ?? ((this.bau.zu && o.top !== false) || (auf && this.hochOben(x, y + prof[0][1], z)))) cap(0, false);
     return this;
   }
 
@@ -2261,15 +2309,17 @@ const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
  * Wahrzeichen, die Häuser der Orte bekommen ihre Farbe erst beim Verschmelzen (geoRaten).
  * zu: Stäbe, Zylinder, Kugelkappen und runde Kästen haben ohne weitere Angabe auch unten und an den Enden eine Fläche
  * (Brunnen aus der Nähe: Mini Adam und die Kameras der Folge schauen von unten zu ihnen hinauf).
+ * hoch: Was über dieser Höhe beginnt, bekommt aus der Nähe eine Unterseite, und alle Dächer (Wahrzeichen, siehe hochOben und dach).
  */
 export class Bau {
-  constructor({ lod = 0, fade = 2.4, low = 0.8, fuss, zu = false } = {}) {
+  constructor({ lod = 0, fade = 2.4, low = 0.8, fuss, zu = false, hoch = Infinity } = {}) {
     this.lod = lod;
     this.fade = fade;
     this.low = low;
     this.band = fuss ?? (low < 1 ? fade * 0.1 : 0);
     this.weich = false;
     this.ziegeldach = false; // auch glatt angelegte Dächer tragen Ziegel oder Schiefer, wenn ihre Farbe danach ist (bauwerk, ortsbild-bau.js)
+    this.haut = null; // Flächen des Dachs, das gerade entsteht (dach): [Eimer, von, bis vor welche Ecke]
     this.licht = null;
     this.steine = null;
     this.m = new THREE.Matrix4();
@@ -2278,6 +2328,7 @@ export class Bau {
     this.stack = [];
     this.recol = null;
     this.zu = zu;
+    this.hoch = lod ? Infinity : hoch;
     // Knie (knie.js): die Enden aller Stäbe und die Kugeln, gemerkt, solange zu gilt
     this.enden = [];
     this.kugeln = [];
@@ -2316,13 +2367,71 @@ export class Bau {
     return this;
   }
 
-  /** fn baut ein Dach. Ohne Belag bleibt es glatt, mit 0 entscheidet später die Ortsfarbe. */
+  /**
+   * fn baut ein Dach. Ohne Belag bleibt es glatt, mit 0 entscheidet später die Ortsfarbe. An Wahrzeichen (hoch) bekommt seine Haut
+   * eine Unterseite: Man schaut von der Straße zu ihr hinauf und sähe sonst zwischen Traufe und Mauer durch das Dach in den Himmel.
+   * Die Häuser der Orte haben dort alle ihr Gesims.
+   */
   dach(fn, art = STOFFDACH) {
+    const schon = this.haut;
+    const haut = this.hoch < Infinity ? [] : null;
+    this.haut = haut;
     // Auch ein glattes Satteldach kann von außen schon gedeckt sein.
     // So bleiben die Ziegel der Turmgiebel und das Gras auf dem Stabbur erhalten.
-    if (art && !(art === STOFFDACH && this.weich)) return this.organisch(fn, art);
-    fn();
+    if (art && !(art === STOFFDACH && this.weich)) this.organisch(fn, art);
+    else fn();
+    this.haut = schon;
+    if (haut?.length) this.untersicht(haut);
     return this;
+  }
+
+  /**
+   * Die Flächen einer Dachhaut (haut) noch einmal, andersherum und glatt. Sie liegen genau aufeinander und flimmern nicht:
+   * Zu sehen ist immer nur die Seite, die zum Betrachter zeigt. Was senkrecht steht oder nach unten schaut, bekommt keine, und
+   * auch nicht, worunter fn schon selbst eine gezeichnet hat.
+   */
+  untersicht(haut) {
+    const da = new Set();
+    const oben = [];
+    // Ein Mantel (loft, lathe) kommt in einem Stück: Jede ebene Fläche zählt für sich, Dreiecke ohne Inhalt (an einer Spitze) nicht
+    const flaeche = (p, steil) => {
+      if (Math.abs(steil) < 0.02) return;
+      const ecken = new Set();
+      for (let i = 0; i < p.length; i += 3) ecken.add([p[i], p[i + 1], p[i + 2]].map((v) => Math.round(v * 200)).join());
+      const wo = [...ecken].sort().join(' ');
+      if (steil < 0) da.add(wo);
+      else oben.push([p, wo]);
+    };
+    for (const [eimer, von, bis] of haut) {
+      let p = [];
+      let n = null;
+      for (let i = von * 3; i < bis * 3; i += 9) {
+        const d = eimer.p.slice(i, i + 9);
+        const [ux, uy, uz, vx, vy, vz] = [d[3] - d[0], d[4] - d[1], d[5] - d[2], d[6] - d[0], d[7] - d[1], d[8] - d[2]];
+        const [x, y, z] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+        const l = laenge(x, y, z);
+        if (l < 1e-7) continue;
+        if (n && (n[0] * x + n[1] * y + n[2] * z) / l < 0.9999) {
+          flaeche(p, n[1]);
+          p = [];
+          n = null;
+        }
+        n ??= [x / l, y / l, z / l];
+        p.push(...d);
+      }
+      if (n) flaeche(p, n[1]);
+    }
+    const vorher = this.weich;
+    this.push(_m.copy(this.m).invert());
+    this.weich = false;
+    for (const [p, wo] of oben) {
+      if (da.has(wo)) continue;
+      const idx = [];
+      for (let i = 0; i < p.length / 3; i += 3) idx.push(i, i + 2, i + 1);
+      this.F._tris(p, null, idx, SOFFIT_DACH);
+    }
+    this.weich = vorher;
+    this.pop();
   }
 
   /**
@@ -3330,7 +3439,7 @@ export function makeKit(F, defs) {
   /** Einen Baustein bauen; ist make ein Generator (kit/berge.js), in Teilen. */
   function* bauen(def, lod, winter = false) {
     // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
-    const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: (def.zu ?? def.kind === 'fountain') && !lod });
+    const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: (def.zu ?? def.kind === 'fountain') && !lod, hoch: def.hoch });
     b.winter = winter;
     const info = def.make(b, lod) || {};
     return { b, info: typeof info.next === 'function' ? yield* info : info };

@@ -139,7 +139,7 @@ export const gradierwerkOrb = davorFrei(klinker(bruchstein(teil(43, 15, 20, b =>
   // Das geknickte Dach, unten steil und oben flach; im Giebel zwei Reihen Fenster zwischen den Balken
   const holz = mix(HOLZ.dunkel, HOLZ.laerche, 0.4);
   b.at(mx, 0, mz, PI / 2, () => {
-    F.extrude([[-5.2, 11.71], [5.2, 11.71], [4.05, 14.7], [0, 16.9], [-4.05, 14.7]], -w / 2 - 0.15, w / 2 + 0.15, orbziegel, { caps: 'fb', sides: false });
+    F.extrude([[-5.2, 11.71], [5.2, 11.71], [5.2, 12.39], [4.16, 14.68], [0, 16.94], [-4.16, 14.68], [-5.2, 12.39]], -w / 2 - 0.15, w / 2 + 0.15, orbziegel, { caps: 'fb', sides: false });
     b.dach(() => F.extrude([[5.95, 11.4], [4.4, 14.86], [0, 17.24], [-4.4, 14.86], [-5.95, 11.4], [-5.65, 11.4], [-4.16, 14.68], [0, 16.94], [4.16, 14.68], [5.65, 11.4]], -w / 2 - 0.6, w / 2 + 0.6, DECKE.schiefer));
     b.at(0, 0, w / 2 + 0.15, 0, () => {
       for (const [y, breit] of [[13.75, 8.5], [15.6, 4.2]]) F.box(0, y, 0.04, breit, 0.2, 0.12, holz, { bottom: true, skip: 'k' });
@@ -224,7 +224,8 @@ function krueppelwalm(b, [x, y, z], [w, d], rh, k, dach, wand) {
   const a = w / 2;
   const st = rh / a;
   const [o, s] = [a * (1 - k), 0.12];
-  F.extrude([[x - a, y], [x + a, y], [x + o, y + k * rh], [x - o, y + k * rh]], z - d, z, wand, { caps: 'fb', sides: false });
+  const u = s - 0.01; // die Wand reicht bis unter das Dach
+  F.extrude([[x - a, y], [x + a, y], [x + a, y + u], [x + o, y + k * rh + u], [x - o, y + k * rh + u], [x - a, y + u]], z - d, z, wand, { caps: 'fb', sides: false });
   b.dach(() => {
     const [ty, hy, fy] = [y - e * st + s, y + k * rh + s, y + rh + s];
     const zurueck = (rh - k * rh) / st;

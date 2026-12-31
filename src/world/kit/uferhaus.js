@@ -278,7 +278,7 @@ function gesimsband(b, w, y, luecken) {
 function kontorhaus(b, p) {
   const { T, F } = b;
   const { H, x } = koerper(b, p);
-  F.box(0, H, 0.1 - p.d / 2, p.w, 0.34, p.d + 0.2, KUPFER, { skip: 'b', g: [0.8, 1.05] });
+  F.box(0, H, 0.1 - p.d / 2, p.w, 0.34, p.d + 0.2, KUPFER, { skip: b.lod ? 'b' : '', g: [0.8, 1.05] });
   let [y, z] = [H + 0.34, 0];
   for (const k of [1, 2]) {
     const w = p.w - 2.4 * k;

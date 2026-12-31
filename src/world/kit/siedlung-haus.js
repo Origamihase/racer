@@ -266,9 +266,10 @@ function sunsetreihe(b, { farben, zinnen }) {
       const art = zinnen[i];
       if (art === 'ziegel') b.xf([0, H - 0.1, 0.35], [0.62, 0, 0], 1, () => F.box(0, 0, 0, s - 0.1, 0.18, 1.3, FASSADE.ziegel, { g: [0.85, 1.05] }));
       else if (art === 'stufe') {
-        F.box(0, H, -0.18, s - 0.05, 0.35, 0.4, col, { skip: 'b' });
+        const skip = near ? '' : 'b'; // (die Stufen stehen zwei Zentimeter vor der Wand)
+        F.box(0, H, -0.18, s - 0.05, 0.35, 0.4, col, { skip });
         F.box(0, H + 0.35, -0.18, s * 0.5, 0.45, 0.4, col, { skip: 'b' });
-        F.box(0, H + 0.8, -0.18, s * 0.5 + 0.14, 0.12, 0.5, WEISS, { skip: 'b' });
+        F.box(0, H + 0.8, -0.18, s * 0.5 + 0.14, 0.12, 0.5, WEISS, { skip });
       } else {
         const pts = [[-s / 2 + 0.03, H], [s / 2 - 0.03, H], [s / 2 - 0.03, H + 0.35], [s * 0.3, H + 0.45], [s * 0.18, H + 1.05], [0, H + 1.25], [-s * 0.18, H + 1.05], [-s * 0.3, H + 0.45], [-s / 2 + 0.03, H + 0.35]];
         F.extrude(pts, -0.36, 0.02, col, { crease: 0.7 });
@@ -355,8 +356,8 @@ function verandahaus(b, { w = 9.6, d = 12, turm = false }) {
     satteldach(b, 0, H, -d / 2, w, d, 4, 'z', { oe: 0.5, og: 0.4 });
     veranda(b, 0, 0, w, t, 3.45, { pfosten: 5, boden: 0.7, dick: 0.22, frei: turm ? 1.2 : 0.01 });
     // Verandadach als flache Schräge
-    F.box(0, 3.45, t / 2, w + 0.3, 0.22, t + 0.3, WEISS, { skip: 'k', g: [0.66, 1.02] });
-    b.R.quad([-w / 2 - 0.2, 3.68, t + 0.2], [w / 2 + 0.2, 3.68, t + 0.2], [w / 2 + 0.2, 4.25, 0], [-w / 2 - 0.2, 4.25, 0], WHITE, { g: [0.88, 1.04] });
+    F.box(0, 3.45, t / 2, w + 0.4, 0.22, t + 0.4, WEISS, { skip: 'k', g: [0.66, 1.02] });
+    b.R.quad([-w / 2 - 0.2, 3.67, t + 0.2], [w / 2 + 0.2, 3.67, t + 0.2], [w / 2 + 0.2, 4.25, 0], [-w / 2 - 0.2, 4.25, 0], WHITE, { g: [0.88, 1.04] });
     for (const s of [-1, 1]) b.T.tri([s * (w / 2 + 0.19), 3.66, s > 0 ? t + 0.2 : 0], [s * (w / 2 + 0.19), 3.66, s > 0 ? 0 : t + 0.2], [s * (w / 2 + 0.19), 4.24, 0], WHITE);
     tuer(b, turm ? 1.2 : 0, 0.7, 0, DOORS[turm ? 2 : 1], { w: 1.2, h: 2.25 });
     for (const x of turm ? [-2.6, 3.6] : [-2.9, 2.9]) fenster(b, x, 1.35, 1.2, 1.75, { sprossen: 0 });
@@ -373,7 +374,7 @@ function verandahaus(b, { w = 9.6, d = 12, turm = false }) {
       const [x, z] = [-w / 2 + 0.9, 0.35];
       b.T.lathe(x, 0.5, z, [[1.75, 0], [1.75, H + 0.9]], WHITE, { seg: 8, a0: Math.PI / 8, facet: true, top: false, g: [0.94, 1.03] });
       F.lathe(x, H + 1.3, z, [[1.9, 0], [2, 0.18]], WEISS, { seg: 8, a0: Math.PI / 8, facet: true, bottom: true });
-      b.R.lathe(x, H + 1.45, z, [[2.05, 0], [0, 3.6]], WHITE, { seg: 8, a0: Math.PI / 8, facet: true, g: [0.84, 1.05] });
+      b.R.lathe(x, H + 1.47, z, [[2, 0], [0, 3.58]], WHITE, { seg: 8, a0: Math.PI / 8, facet: true, g: [0.84, 1.05] });
       for (const y of [1.35, 4.45]) for (const k of [-1, 0, 1]) b.at(x, 0, z, (k * Math.PI) / 4, () => fenster(b, 0, y, 0.85, 1.6, { z: 1.62 }));
     }
     rundum(b, w, d, [-3.4, 0.2, 3.6], [1.4, 4.5], 1.1, 1.5);

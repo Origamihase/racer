@@ -170,8 +170,12 @@ function huette(b, { quer, schnee }, waren, zeichen) {
         // Ortgang vorn und hinten: mit demselben Knick wie die Fläche und so tief, dass man nicht unter den Schnee sieht
         for (const g of [-1, 1]) {
           const gewellt = near && !quer && g > 0;
-          saum(b, [0, yr + d, g * l], [s * x1, y1, g * l], [0, 0.2, g], gewellt ? 4 : 0, [d + 0.05, d + 0.15]);
-          saum(b, [s * x1, y1, g * l], [s * (e + 0.03), y2, g * l], [0, 0.2, g], gewellt ? 1 : 0, [d + 0.05, d + 0.15]);
+          const u = quer ? d + 0.1 : d + 0.05;
+          for (const [[px, py], [qx, qy], wogen] of [[[0, yr + d], [s * x1, y1], 4], [[s * x1, y1], [s * (e + 0.03), y2], 1]]) {
+            saum(b, [px, py, g * l], [qx, qy, g * l], [0, 0.2, g], gewellt ? wogen : 0, [u, d + 0.15]);
+            // (zeigt die Traufe zur Straße, schaut man an der Seite unter ihn hinauf: Er ist unten zu bis an das Brett)
+            if (near && quer) F.poly([[px, l - 0.05], [px, l], [qx, l], [qx, l - 0.05]].map(([kx, kz], i) => [kx, (i < 2 ? py : qy) - u, g * kz])[s * g > 0 ? 'reverse' : 'slice'](), SCHNEE, { k: 0.8 });
+          }
         }
       }
     });
@@ -219,7 +223,7 @@ function riesenbecher(b, y) {
   const near = b.lod === 0;
   const seg = near ? 14 : 7;
   b.at(0, y - 0.1, -HUETTE.t / 2, 0.35, () => {
-    F.lathe(0, 0, 0, [[0.4, 0], [0.46, 0.08], [0.47, 0.34], [0.47, 0.6], [0.48, 0.92]], [PAL.red, PAL.red, SCHNEE, PAL.red], { seg, top: false, crease: -1 });
+    F.lathe(0, 0, 0, [[0.4, 0], [0.46, 0.08], [0.47, 0.34], [0.47, 0.6], [0.48, 0.92]], [PAL.red, PAL.red, SCHNEE, PAL.red], { seg, top: false, bottom: true, crease: -1 });
     F.lathe(0, 0.92, 0, [[0.48, 0], [0.42, 0.02], [0.41, -0.09]], PAL.red, { seg, top: false, ks: [1, 0.95, 0.7] });
     F.disc(0, 0.84, 0, 0.42, GLUEHWEIN, { up: true, seg });
     b.xf([0.52, 0.48, 0], [Math.PI / 2, 0, 0], [1, 1, 1.25], () => F.torus(0, 0, 0, 0.2, 0.065, PAL.red, { seg: near ? 12 : 6, tube: near ? 6 : 3 }));

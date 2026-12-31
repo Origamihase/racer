@@ -344,6 +344,8 @@ function fachwerkhaus(b, o) {
   const H = first - GIEBEL;
   const R = r * 1.08;
   F.extrude([[-r, GIEBEL], [r, GIEBEL], [r, GIEBEL + H * (1 - r / R) - 0.02], [0, first - 0.02], [-r, GIEBEL + H * (1 - r / R) - 0.02]], -TIEFE, VOR, balken, { caps: 'fb', sides: false });
+  // an der freien Seite reicht auch die Seitenwand bis unter das Dach
+  for (const s of [links ? -1 : 0, rechts ? 1 : 0]) if (s) b.at(s * r, 0, (VOR - TIEFE) / 2, (s * Math.PI) / 2, () => F.rect(0, GIEBEL - 0.02, 0, TIEFE + VOR, H * (1 - r / R), balken));
   F.box(0, GIEBEL - 0.34, VOR + 0.03, 2 * r - 0.01, 0.2, 0.1, balken, { skip: 'k', bottom: true });
   b.at(0, 0, VOR, 0, () => {
     for (const s of [-1, 1]) felder(b, GIEBELFELD[o.giebel], ([p, q]) => [(s * p * r) / 100, GIEBEL + (q * H) / 100], farbe);

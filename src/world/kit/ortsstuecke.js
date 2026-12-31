@@ -286,6 +286,7 @@ function flugpizza({ F, lod }) {
       F.rod([s * 0.18, 1.179, 0], ende, 0.144, creme, { r1: 0.09, seg: 7 });
       F.ball(...ende, 0.09, creme, klein);
     }
+    F.ball(s * 0.18, 1.179, 0, 0.144, creme, klein); // hier beginnen die Federn
   }
   F.tri([0, 0.648, 0.14], [0.484, 1.821, 0.14], [-0.484, 1.821, 0.14], kaese, { beide: true });
   for (const s of [-1, 1]) {

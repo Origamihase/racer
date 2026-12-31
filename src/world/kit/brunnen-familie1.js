@@ -318,7 +318,7 @@ defs.fountainWall = {
     for (let i = 0; i <= n; i++) inner.push([Math.cos((i / n) * Math.PI) * 0.6, 1.5 + Math.sin((i / n) * Math.PI) * 0.6]);
     F.extrude(inner, 0.24, 0.25, mix(SAND, CITY.sandDark, 0.6), { caps: 'f', sides: false });
     // Sockel und halbrunde Schale (mit Boden)
-    F.lathe(0, 0, 0.24, [[0.42, 0], [0.42, 0.1], [0.3, 0.2], [0.26, 0.5], [0.4, 0.6]], SAND, { seg: near ? 12 : 6, a0: -Math.PI / 2, a1: Math.PI / 2, top: false, ks: [0.8, 0.9, 0.9, 1, 0.9] });
+    F.lathe(0, 0, 0.24, [[0.42, 0], [0.42, 0.1], [0.3, 0.2], [0.26, 0.5], [0.4, 0.64]], SAND, { seg: near ? 12 : 6, a0: -Math.PI / 2, a1: Math.PI / 2, top: false, ks: [0.8, 0.9, 0.9, 1, 0.9] });
     const pale = mix(SAND, 0xffffff, 0.2);
     F.lathe(0, 0.6, 0.24, [[0.3, 0], [0.62, 0.1], [0.82, 0.24], [0.84, 0.3], [0.76, 0.3], [0.7, 0.14]], [pale, pale, pale, pale, pale, FLOOR], { seg: near ? 16 : 8, a0: -Math.PI / 2, a1: Math.PI / 2, ks: [0.72, 0.86, 1, 1.04, 1, 0.85] });
     const wy = 0.84;

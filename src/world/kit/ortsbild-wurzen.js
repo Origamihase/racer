@@ -310,6 +310,7 @@ function laengsdach(b, x0, x1, trauf, first, tiefe, dach, putz, u = 0.36) {
   const giebel = [[-tiefe / 2, 0], [tiefe / 2, 0], [tiefe / 2, rand], [0, first - 0.08], [-tiefe / 2, rand]];
   for (const [x, s] of [[x0, -1], [x1, 1]]) b.at(x, 0, m, (s * Math.PI) / 2, () => F.extrude(giebel, -0.02, 0, putz, FLACH));
   b.at(xm, 0, -tiefe, Math.PI, () => F.rect(0, 0, 0, w, trauf, putz));
+  if (!b.lod) F.rect(xm, trauf - 0.25, -0.01, w, rand - trauf + 0.29, putz); // hinter der Rinne reicht die Vorderwand bis unter das Dach
 }
 /** Markt 2: weiß, zwei Reihen Fenster mit Stuck, unten der Laden (ohne Aufschrift). */
 function markt2(b) {

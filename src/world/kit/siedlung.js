@@ -94,9 +94,9 @@ function eingang(b, x, y1, { fh = 2.8, breit = 1.5, tuer = DOORS[2], dach = BETO
 }
 
 /** Eingangshalle vor einer Front voller Balkone, von z an tief Meter weit zurück bis zur Wand: Flachdach, vorn Glas und die Tür. */
-function halle(b, x, z, tief, tuer) {
-  const { T, F, G } = b;
-  T.box(x, 0, z - tief / 2, 4.4, 3.06, tief, WHITE, { skip: 'kbt', g: [0.92, 1.02] });
+function halle(b, x, z, tief, tuer, { P = b.T, wand = WHITE } = {}) {
+  const { F, G } = b;
+  P.box(x, 0, z - tief / 2, 4.4, 3.06, tief, wand, { skip: 'kbt', g: [0.92, 1.02] });
   F.box(x, 3.06, z - tief / 2 + 0.25, 5, 0.2, tief + 0.5, BETON, { skip: 'k', g: [0.74, 1.05] });
   b.at(x, 0, z, 0, () => {
     merkeTuer(b, 0);
@@ -211,7 +211,7 @@ function bandscheibe(b, { w = 50, floors = 9, fh = 2.8, d = 12, t = 1.5, offen =
   const zurueck = front.map(([x, z]) => [x, z - d]).reverse();
   const um = [...front, ...zurueck];
   prisma(T, um, 0, H, WHITE, { rund: true, g: [0.93, 1.03] });
-  prisma(F, um.map(([x, z]) => [x * 1.002, z]), H, H + 0.42, BETON, { rund: true, oben: true, unten: false, g: [0.85, 1.05] });
+  prisma(F, um, H, H + 0.42, BETON, { rund: true, oben: true, g: [0.85, 1.05] });
   // je Abschnitt der Front: Bänder, Fenster, Trennwände
   for (let i = 0; i + 1 < front.length; i++) {
     const [[x0, z0], [x1, z1]] = [front[i], front[i + 1]];
@@ -434,9 +434,11 @@ function rundturm(b, { r = 7.2, floors = 13, fh = 2.8 }) {
       const am = (a0 + a1) / 2;
       const p = (a, q = re) => [m[0] + Math.sin(a) * q, m[1] + Math.cos(a) * q];
       const [q0, q1] = [p(a0), p(a1)];
-      // (weg bleibt nur, was ganz im Nachbarn steckt: Sonst klafft an der Fuge ein Spalt, durch den die Sonne scheint)
-      if (innen(...q0, m) && innen(...q1, m)) continue;
-      for (let z = 0; z < zonen; z++) {
+      // (weg bleibt nur, was ganz im Nachbarn steckt: Sonst klafft an der Fuge ein Spalt, durch den die Sonne scheint.
+      // Ist der Nachbar niedriger, steht das oberste Stück über seinem Dach)
+      const drin = innen(...q0, m) && innen(...q1, m);
+      if (drin && (b.lod || k > 1)) continue;
+      for (let z = drin ? zonen - 2 : 0; z < zonen; z++) {
         // Wolken: weiche Wellen über Winkel und Höhe wählen den Farbton, nah und fern an derselben Stelle denselben
         const v = (z + 0.5) / zonen;
         const wolke = Math.sin(am * 2 + k * 1.9 + v * 5.2) + Math.sin(am * 3.1 - v * 7.4 + k) * 0.7;
@@ -444,13 +446,13 @@ function rundturm(b, { r = 7.2, floors = 13, fh = 2.8 }) {
         F.quad([q0[0], (h * z) / zonen, q0[1]], [q1[0], (h * z) / zonen, q1[1]], [q1[0], (h * (z + 1)) / zonen, q1[1]], [q0[0], (h * (z + 1)) / zonen, q0[1]], col);
       }
       const spalte = b.lod ? i : i / 2;
-      if (spalte % 1 || innen(...p(am, r), m)) continue;
+      if (drin || spalte % 1 || innen(...p(am, r), m)) continue;
       // Fenster: abgerundete Vierecke, die Reihen gegeneinander versetzt
       const [mx, mz] = p(am, ap);
       b.at(mx, 0, mz, am, () => {
         for (let f = 0; f < Math.floor(h / fh); f++) {
           const y = 1 + f * fh + (spalte % 2 ? 0.25 : 0);
-          if (y > h - 1.9) continue;
+          if (y > h - 1.9 || (y < 3 && Math.abs(mx) < 3.1 && mz > -r)) continue; // (dort steht die Eingangshalle)
           const wahl = b.fensterWahl(0, y);
           const an = { licht: b.brennt(0, y), glas: wahl };
           if (b.lod) {
@@ -465,7 +467,9 @@ function rundturm(b, { r = 7.2, floors = 13, fh = 2.8 }) {
     F.poly(Array.from({ length: n }, (_, i) => [m[0] + Math.sin(ecke(i)) * re, h, m[1] + Math.cos(ecke(i)) * re]), BETON);
     aufbau(b, m[0], m[1], h, 3.4, 2, 3.4);
   });
-  b.at(0, 0, -r * 0.35, 0, () => eingang(b, 0, 0, { treppe: false }));
+  // Der Eingang liegt in der Kehle zwischen den vorderen Zylindern, die bei 0,36 r zusammenlaufen. Eine Tür ganz hinten in der Kehle steckte bis auf
+  // einen Streifen von zehn Zentimetern in der Wand, darum steht dort eine kleine Halle
+  halle(b, 0, -r * 0.1, r * 0.26, DOORS[2], { P: F, wand: BETON });
   return { w: r * 3.44, d: r * 3.06, h: H + 2.4, eaves: H, over: 0.8, glatt: true };
 }
 

@@ -6,7 +6,7 @@ import { mix } from './citycore.js';
 import { bauwerk, klinker, quader } from './ortsbild-bau.js';
 import { arch, archWin } from './haus-bau.js';
 import { loft, ngon, spire } from './wahrzeichen-formen.js';
-import { achteck, FLACH, rundum } from './ortsbild-kirchen.js';
+import { achteck, FLACH, rundum, strebepfeiler } from './ortsbild-kirchen.js';
 
 const TAU = Math.PI * 2;
 export const DUNKEL = 0x2b2a2c; // tiefe Öffnungen und Bleiglas
@@ -21,8 +21,7 @@ export function bogenlauf(x, w, h, wi, hi, n) {
   return [...a.slice(1), a[0], i[0], ...i.slice(1).reverse()];
 }
 
-/** Strebepfeiler vor der Wandebene: Umriss [Abstand von der Wand, Höhe], breit in Wandrichtung. */
-export const strebepfeiler = (b, umriss, breit, farbe) => b.at(0, 0, 0, -Math.PI / 2, () => b.F.extrude([[0, 0], ...umriss], -breit / 2, breit / 2, farbe));
+export { strebepfeiler };
 
 /** Fiale: ein schlanker Pfeiler mit Spitze, Fuß bei y, oben bei y + h. */
 export function fiale(b, x, y, z, w, h, farbe) {
@@ -545,7 +544,7 @@ export const gewandhausLeipzig = bauwerk(47.8, 12.4, 19.4, b => {
     const xm = ex + (3.9 / 5.6);
     flaeche([[ex, unten, 0], [xm, kante, -3.9], [xk, kante, zk], [xk, oben - 0.4, zk], [ex + 0.07, oben, -0.4]], platte[1]);
     flaeche([[xk, kante, zk], [16.6, kante, zh], [16.6, oben - 1, zh], [xk, oben - 0.4, zk]], platte[3]);
-    flaeche([[hx, sims, zg], [hx, kante, -3.9], [xm, kante, -3.9], [ex, unten, 0]], creme);
+    flaeche([[hx - 0.6, sims, zg - 0.05], [hx - 0.6, kante, -3.9], [xm, kante, -3.9], [ex, unten, 0], [hx, sims, zg]], creme); // (innen bis hinter den Rand der Glaswand)
     flaeche([[0, kante, -3.9], [0, kante, zh], [16.6, kante, zh], [xk, kante, zk], [xm, kante, -3.9]], creme);
     flaeche([[0, oben, -0.4], [ex + 0.07, oben, -0.4], [xk, oben - 0.4, zk], [16.6, oben - 1, zh], [0, oben - 1, zh]], dach);
     // Platten auf den Seiten: Wandebene mit +x nach hinten (rechts) oder nach vorn (links)

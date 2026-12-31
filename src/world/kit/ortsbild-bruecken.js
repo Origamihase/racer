@@ -101,7 +101,7 @@ export const hochbruecke = teil(40, 9, 23, b => {
     const oben = i => [2 * i, 22.75 - 0.59 * Math.abs(Math.abs(i) - 7), z];
     for (let i = -10; i <= 10; i++) {
       const unten = [i * 2, 17.52, z];
-      F.rod(unten, oben(i), 0.14, eisen);
+      F.rod(unten, oben(i), 0.14, eisen, { caps: Math.abs(i) === 10 }); // die letzten stehen neben dem Träger
       if (i > -10) {
         F.rod(oben(i - 1), oben(i), 0.25, P.darkMetal, { caps: true });
         F.rod(oben(i <= 0 ? i : i - 1), [i <= 0 ? i * 2 - 2 : i * 2, 17.5, z], 0.1, eisen);

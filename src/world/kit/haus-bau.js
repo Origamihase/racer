@@ -438,7 +438,9 @@ function showGable(b, kind, w, H, rh, jet, gz, o) {
     }
     const pw = Math.abs(L[L.length - 1][0]) * 2;
     F.box(0, top, zc, pw + 0.14, 0.12, gz + 0.14, o.cream);
-    F.cyl(0, top + 0.12, zc, Math.min(0.45, pw * 0.4), 0.04, 0.6, o.cream, { seg: 4 });
+    // (so tief wie die Abdeckung: Darüber hinaus hinge es vorn in der Luft, und man sähe von unten hinein)
+    const r = Math.min(0.45, pw * 0.4);
+    F.cyl(0, top + 0.12, zc, r, 0.04, 0.6, o.cream, { seg: 4, sz: Math.min(1, (gz / 2 + 0.07) / r) });
   } else if (near) {
     // Gesims am Fuß der Haube
     const yn = L[L.length - (kind === 'neck' ? 3 : 1)][1];

@@ -1,6 +1,6 @@
 // Prüfstand eingemauerte Fenster: An keinem Wahrzeichen steckt ein Fenster, eine Tür oder ein Zifferblatt in der eigenen Wand, und kein Bauwerk hat eine Lücke,
 // durch die man den Himmel sieht. Beides fällt im Bild nicht auf, weil eine kahle Wand auch gewollt sein könnte. Gerechnet wird ohne Bild
-// (tools/lib/eingemauert.mjs), für alle Wahrzeichen in Nah- und Fernform. Gefunden am 31.12.2026 (Code-Audit 11): 14 Bauwerke, von den Mühlen ohne
+// (tools/lib/eingemauert.mjs), für alle Wahrzeichen in Nah- und Fernform und für die Häuser aus der Nähe. Gefunden am 31.12.2026 (Code-Audit 11): 14 Bauwerke, von den Mühlen ohne
 // Mühlenfenster über das vierte Tor am Frankfurter Römer bis zum Berliner Fernsehturm, dessen Kugel einen knappen Meter über dem Schaft schwebte.
 //   node tools/eingemauert-test.mjs [Name]
 import { installDom } from './lib/fakedom.mjs';
@@ -97,7 +97,6 @@ for (const [luft, soll] of [[-0.2, 0], [0.5, 1]]) {
 const kit = createCityKit(W);
 const nur = process.argv[2];
 const namen = kit.landmarks.list().filter((name) => !nur || name === nur);
-ok(namen.length, `Ein Wahrzeichen „${nur}“ gibt es nicht`);
 for (const name of namen) {
   for (const fern of [false, true]) {
     const geos = kit.landmarks.geo(name, fern);
@@ -121,5 +120,23 @@ for (const name of namen) {
     if (name === 'platz-Genf') for (const z of [-15.65, -15.35]) ok(blick(geos, [20, 7.51, z], [-1, 0, 0])?.art === 'gloss', `${name} (${fern ? 'fern' : 'nah'}): Vor der unteren Rose am rechten Turm liegt etwas`);
   }
 }
+// Häuser, Straßenstücke, Rasthöfe, Brunnen, Flughafen und Modellstadt aus der Nähe, je Bauweise einmal: Am großen Kino steckten die Leuchtbänder in der Wand,
+// an zwei Speichern die Fenster der Türmchen, und an den runden Türmen am Rand von Paris stach die Mauer durch die Haustür
+const HAUS_ERLAUBT = { msBahnhof: 1 }; // das Zifferblatt sitzt hinter der Kante der runden Halle
+const HAUS_LUFT = { hochKisten: 0.11, stromleitung: 0.22 }; // Fuge zwischen den gestapelten Kästen, Isolatoren zwischen Mast und Seil
+let haeuser = 0;
+if (!nur || !kit.landmarks.list().includes(nur)) for (const art of ['town', 'street', 'rest', 'fountains', 'terminal', 'modellstadt']) {
+  for (const name of kit[art].list().filter((n) => (nur ? n === nur : !n.includes('@') || /@[a-z0-9]+(-gross)?$/.test(n)))) {
+    const geos = kit[art].geo(name, false);
+    if (!geos) continue;
+    haeuser++;
+    const l = verdeckteScheiben(geos).filter(steckt);
+    ok(l.length === (HAUS_ERLAUBT[name] ?? 0), `${name}: ${l.length} statt ${HAUS_ERLAUBT[name] ?? 0} Scheiben stecken in der Wand, zum Beispiel ${l.slice(0, 3).map((s) => `${s.breite.toFixed(1)} × ${s.hoehe.toFixed(1)} m bei ${s.m.map((v) => v.toFixed(1)).join('/')}`).join('; ')}`);
+    if (name.startsWith('msSfLicht')) continue; // die Lichter der nächtlichen Hügel hängen frei
+    const offen = hoehenluecken(geos, HAUS_LUFT[name] ?? LUECKE);
+    ok(!offen.length, `${name}: Zwischen ${offen.map((o) => `${o.von.toFixed(1)} und ${(o.von + o.hoehe).toFixed(1)} m`).join(', ')} ist nichts, das Teil darüber schwebt`);
+  }
+}
+ok(namen.length || haeuser, `Einen Baustein „${nur}“ gibt es nicht`);
 if (fehler) { console.error(`${fehler} von ${geprueft} Prüfungen fehlgeschlagen`); process.exit(1); }
-console.log(`Eingemauerte Fenster: ${geprueft} Prüfungen grün, ${namen.length} Wahrzeichen nah und fern`);
+console.log(`Eingemauerte Fenster: ${geprueft} Prüfungen grün, ${namen.length} Wahrzeichen nah und fern, ${haeuser} Häuser und Bausteine nah`);

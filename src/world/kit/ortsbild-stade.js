@@ -327,7 +327,7 @@ function kran(b, x) {
   // Ausleger, Seile und Haken
   const [fuss, spitze] = [[x + 0.25, 0.7, z], [x + 4.1, 7.2, z]];
   F.rod(fuss, spitze, 0.17, holz, { seg: lod ? 4 : 7 });
-  F.rod([x + 3.75, 6.6, z], [x + 4.3, 7.53, z], 0.23, grau, { seg: lod ? 4 : 7 });
+  F.rod([x + 3.75, 6.6, z], [x + 4.3, 7.53, z], 0.23, grau, { seg: lod ? 4 : 7, caps: !lod });
   F.rod([x - 0.75, 2.6, z + 0.1], [x + 4.12, 7.45, z + 0.1], 0.03, eisen, { seg: 3 });
   F.rod([x + 4.36, 7.4, z], [x + 4.36, 4.2, z], 0.03, eisen, { seg: 3 });
   F.box(x + 4.36, 3.8, z, 0.2, 0.42, 0.16, eisen, { bottom: true });

@@ -227,13 +227,13 @@ function balkone(b, pts, y0, y1, fh, t, bruestung, o = {}) {
 
 /** Technik auf dem Dach: Kästen [x, z, w, h, d] auf der Höhe y, dazu eine Attika um pts. */
 function dach(b, pts, y, kaesten, col = BETON) {
-  prism(b.F, grow(pts, 0.12), y - 0.1, y + 0.9, col, { smooth: 0.7 });
+  prism(b.F, grow(pts, 0.12), y - 0.1, y + 0.9, col, { smooth: 0.7, bottom: !b.lod });
   for (const [x, z, w, h, d] of kaesten) b.F.box(x, y + 0.9, z, w, h, d, mix(col, STAHL, 0.18), { skip: 'b', g: [0.86, 1.04] });
 }
 
 /** Rotes Licht für die Flieger, wie an jedem Hochhaus ab hundert Metern. */
 function flugfeuer(b, liste) {
-  for (const [x, y, z] of liste) b.G.box(x, y, z, 0.7, 0.7, 0.7, 0xff4a36, { licht: true, skip: 'b' });
+  for (const [x, y, z] of liste) b.G.box(x, y, z, 0.7, 0.7, 0.7, 0xff4a36, { licht: true, skip: b.lod ? 'b' : '' });
 }
 
 /** Leuchtende Krone: ein Ring aus Licht rund um pts von y0 bis y1. */
@@ -576,7 +576,7 @@ export const HOCHHAEUSER = {
       spire(F, chamfer(19.5, 17.5, 0, 0, cz), 109.2, 132, KUPFER, { az: cz, g: [0.86, 1.1] });
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
         F.box(sx * 9.4, 108.4, cz + sz * 8.4, 2, 4, 2, STEIN, { skip: 'b' });
-        spire(F, chamfer(2.4, 2.4, 0, sx * 9.4, cz + sz * 8.4), 112.4, 117, KUPFER, { ax: sx * 9.4, az: cz + sz * 8.4 });
+        spire(F, chamfer(2.4, 2.4, 0, sx * 9.4, cz + sz * 8.4), 112.4, 117, KUPFER, { ax: sx * 9.4, az: cz + sz * 8.4, bottom: !b.lod });
       }
       mast(b, 0, 131, cz, 10, 0.4, 0.12);
       flugfeuer(b, [[0, 141, cz]]);

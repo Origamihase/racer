@@ -24,7 +24,7 @@ const LANG = 3 * STUECK;
 const KERBE = mix(PAL.stone, 0xffffff, 0.3);
 const DUERR = 0x8d6d4b;
 
-/** Rücken aus Laub längs x: von Zeile zu Zeile, an jeder Ecke anders hoch. */
+/** Rücken aus Laub längs x: von Zeile zu Zeile, an jeder Ecke anders hoch. An den Enden ist er zu, dort schaut man vom Auto aus hinein. */
 function ruecken(P, z, { halb = 4, breit, y = 0, hoch, col, n, los }) {
   const [pos, k, idx] = [[], [], []];
   const quer = [[-1, 0, 0.62], [-0.86, 0.66, 0.92], [0, 1, 1.12], [0.86, 0.66, 0.92], [1, 0, 0.62]];
@@ -40,6 +40,7 @@ function ruecken(P, z, { halb = 4, breit, y = 0, hoch, col, n, los }) {
       idx.push(a, a + 1, a + 6, a, a + 6, a + 5);
     }
   }
+  for (let j = 1; j < 4; j++) idx.push(0, j + 1, j, 5 * n, 5 * n + j, 5 * n + j + 1);
   P.mesh(pos, null, idx, col, {}, null, k);
 }
 

@@ -295,7 +295,7 @@ function gelbesHaus(b) {
       F.box(s * (r + 0.12), H - 0.32, -LANG / 2 - 0.1, 0.24, 0.3, LANG - 0.4, streifen, { bottom: true });
       F.box(s * (r + 0.26), H - 0.12, -LANG / 2 - 0.1, 0.14, 0.14, LANG - 0.6, eisen, { bottom: true });
     }
-    b.at(-r, 0, -LANG / 2, -Math.PI / 2, () => F.rect(0, 0, 0, LANG - 0.6, H - 0.1, gelb));
+    b.at(-r, 0, -LANG / 2, -Math.PI / 2, () => F.rect(0.15, 0, 0, LANG - 0.3, H - 0.1, gelb)); // (vorn bis an die Vorderwand)
     // rechts um die Ecke: das Eckband, unten ein großes Bogenfenster, oben je ein Fenster, im Dach eine Gaube
     b.at(r, 0, 0, Math.PI / 2, () => {
       F.rect(LANG / 2 - 0.15, 0, 0, LANG - 0.3, H - 0.1, gelb);

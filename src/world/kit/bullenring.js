@@ -101,6 +101,7 @@ function huelle(b) {
   leuchtschrift(b, 'BULL RIDING', 0, h + 0.15, Z - 0.072, 0.38, C.licht, { dick: 0.1 });
   // darüber die Hörner: So breit sind sie bei den Rindern dort (0:34)
   const oben = h + sh;
+  F.ball(0, oben + 0.05, Z - 0.12, 0.066, C.horn, { ws: near ? 10 : 4, hs: near ? 6 : 3 }); // in der Mitte wachsen sie zusammen
   for (const s of [-1, 1]) {
     schlauch(F, [[s * 0.03, oben + 0.05, Z - 0.12, 0.06, 0.06], [s * 0.3, oben + 0.1, Z - 0.12, 0.052, 0.052], [s * 0.62, oben + 0.12, Z - 0.12, 0.04, 0.04], [s * 0.86, oben + 0.24, Z - 0.12, 0.026, 0.026], [s * 0.95, oben + 0.42, Z - 0.12, 0.004, 0.004]], (t) => (t > 0.82 ? C.dunkel : C.horn), { ringe: near ? 16 : 5, seg: near ? 10 : 4 });
   }

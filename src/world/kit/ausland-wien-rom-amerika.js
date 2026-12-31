@@ -718,6 +718,7 @@ export function registerWienRomAmerika(T) {
         for (const s of [-1, 1]) {
           F.rod([x, h * 0.45, z], [x + s * 0.9, h * 0.45, z], 0.26, C.cactus, { seg: 6 });
           F.cyl(x + s * 0.9, h * 0.45, z, 0.26, 0.24, h * 0.3, C.cactus, { seg: 6 });
+          F.ball(x + s * 0.9, h * 0.45, z, 0.26, C.cactus, { ws: 6, hs: 4 });
           F.ball(x + s * 0.9, h * 0.75, z, 0.24, C.cactus, { ws: 6, hs: 3 });
         }
       }

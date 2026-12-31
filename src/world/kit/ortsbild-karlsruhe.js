@@ -168,7 +168,7 @@ function schiff(b) {
   const { F, G, lod } = b;
   const { weiss, wand, nische, glas, schiefer, relief } = FARBE;
   F.box(0, 0, (WAND - 4.4 + HINTEN) / 2, 2 * HALB, GEBAELK, WAND - 4.4 - HINTEN, wand, { skip: 'tbf' });
-  F.box(0, GEBAELK, (WAND + HINTEN) / 2, 2 * HALB, FRIES - GEBAELK, WAND - HINTEN, weiss, { skip: 'tbf' });
+  F.box(0, GEBAELK, (WAND + HINTEN) / 2, 2 * HALB, FRIES - GEBAELK, WAND - HINTEN, weiss, { skip: lod ? 'tbf' : 'tb' });
   for (const s of [-1, 1]) {
     // das Stück Außenwand neben der offenen Halle und der Eckpfeiler
     F.box(s * (HALB - 0.5), 0, WAND - 2.7, 1, GEBAELK, 3.4, wand, { skip: 'tbfk' });

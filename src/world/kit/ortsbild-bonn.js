@@ -206,18 +206,22 @@ export const muensterBonn = quader(bauwerk(46.8, 17, 41.7, b => {
       for (const y of [3.3, 5.9, 8.1]) F.box(0, y, 0.03, w + 0.06, 0.2, 0.18, y > 5 ? dunkel : hell, { skip: 'k', bottom: true });
       for (const s of [-1, 1]) kante(s * 1.88, 1.4, 10.6, 0.46, 0.14, 0.92);
     }
-    F.box(0, 10.6, 0.05, w + 0.16, 0.24, 0.24, dunkel, { skip: 'k', bottom: true });
-    for (const [y, h] of [[11.0, 1.15], [13.75, 1.1]]) {
-      if (y < ab) continue;
-      F.box(0, y - 0.16, 0.04, 1.9, 0.14, 0.1, dunkel, { skip: 'k', bottom: true });
-      for (const i of [-1, 0, 1]) {
-        loecher(i * 0.52, y, 0.38, h + (i ? 0 : 0.15));
-        if (!lod) F.extrude(arch(i * 0.52, 0.52, y + h - 0.45, 0.52 + (i ? 0 : 0.15), 5), 0, 0.012, hell, flach);
+    // darüber liegt die Wand wieder hinter den Blendbögen
+    const zurueck = ab < 1 ? 0.12 : 0;
+    F.box(0, 10.6, 0.05 - zurueck / 2, w + 0.16, 0.24, 0.24 + zurueck, dunkel, { skip: 'k', bottom: true });
+    b.at(0, 0, -zurueck, 0, () => {
+      for (const [y, h] of [[11.0, 1.15], [13.75, 1.1]]) {
+        if (y < ab) continue;
+        F.box(0, y - 0.16, 0.04, 1.9, 0.14, 0.1, dunkel, { skip: 'k', bottom: true });
+        for (const i of [-1, 0, 1]) {
+          loecher(i * 0.52, y, 0.38, h + (i ? 0 : 0.15));
+          if (!lod) F.extrude(arch(i * 0.52, 0.52, y + h - 0.45, 0.52 + (i ? 0 : 0.15), 5), 0, 0.012, hell, flach);
+        }
+        if (!lod) for (const s of [-1, 1]) F.cyl(s * 0.26, y, 0.05, 0.05, 0.045, h - 0.2, hell, { seg: 5 });
       }
-      if (!lod) for (const s of [-1, 1]) F.cyl(s * 0.26, y, 0.05, 0.05, 0.045, h - 0.2, hell, { seg: 5 });
-    }
-    feld(w, 10.84, 13.4, 1, 0.42, 0.06);
-    feld(w, 13.5, 15.6, 9, 0.42, 0.06);
+      feld(w, 10.84, 13.4, 1, 0.42, 0.06);
+      feld(w, 13.5, 15.6, 9, 0.42, 0.06);
+    });
   };
   for (const s of [1, -1]) b.at(-20.5, 0, zm + s * 4.9, 0, () => {
     F.box(0, 0, 0, 4.2, 15.8, 4.2, tuff, { g: [0.92, 1.05], skip: 'tb' });
@@ -240,8 +244,9 @@ export const muensterBonn = quader(bauwerk(46.8, 17, 41.7, b => {
     loft(F, [[gross(0.12), 4.5], [gross(0.12), 4.72]], dunkel, { bottom: true });
     loft(F, [[gross(0.24), 8.36], [gross(0.24), 8.54]], hell, { bottom: true });
     b.dach(() => loft(F, [[gross(0.3), 9.98], [gross(0.3), 10.14]], kupfer, { bottom: true }));
-    const first = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, -3], [0, -3]];
-    b.dach(() => loft(F, [[gross(0.34), 10.14], [first, 13.7]], schiefer, { bottom: true, top: false }));
+    // (der First nach der Lage der Ecken, nicht nach ihrer Reihenfolge: grow dreht sie um, und das Dach war in sich verdreht)
+    const traufe = gross(0.34);
+    b.dach(() => loft(F, [[traufe, 10.14], [traufe.map(([, z]) => [0, z < -1 ? -3 : 0]), 13.7]], schiefer, { bottom: true, top: false }));
     for (const k of [-1.5, -0.5, 0.5, 1.5]) b.at(0, 0, 0, k * 36 * GRAD, () => b.at(0, 0, R * Math.cos(18 * GRAD), 0, () => {
       const w = 2 * R * Math.sin(18 * GRAD) - 0.02;
       feld(w, 0.85, 4.5, 4, 0.3);

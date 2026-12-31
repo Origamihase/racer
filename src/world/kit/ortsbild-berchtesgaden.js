@@ -231,7 +231,7 @@ function turm(b) {
     // unten breite Kreuzfenster mit einem Gesims, darüber zwei Reihen in rotem Stein, oben kleine Fenster
     rahmen(3.25, 1.5, 1.95, 0.17);
     F.box(0, 5.36, -0.06, 2.1, 0.16, 0.46, rotstein, { skip: 'k', bottom: true });
-    b.at(0, 0, 0.1, 0, () => {
+    b.at(0, 0, 0, 0, () => {
       for (const s of [-1, 1]) for (const [y, h] of [[3.25, 1.15], [4.5, 0.7]]) fenster(b, s * 0.4, y, 0.7, h, { holz: maldunkel, quer: 0 });
       F.rect(0, 3.2, 0.07, 0.12, 2, rotstein);
       F.rect(0, 4.38, 0.075, 1.5, 0.12, rotstein);

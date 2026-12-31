@@ -776,6 +776,7 @@ function windversuche(b) {
   F.rod([-0.62, 1.3, -0.3], [-0.58, 1.27, -0.3], 0.01, chrom, stab);
   const sack = Array.from({ length: 6 }, (_, i) => [-0.58 + i * 0.145, 1.38 + 0.02 * Math.sin(i * 1.4) + i * 0.004, -0.3 + 0.02 * Math.sin(i * 1.9)]);
   for (let i = 0; i < 5; i++) F.rod(sack[i], sack[i + 1], 0.112 - i * 0.013, i % 2 ? weiss : PAL.orange, { r1: 0.112 - (i + 1) * 0.013, seg: lod ? 7 : 16, caps: i > 0 });
+  if (!lod) for (let i = 1; i < 5; i++) F.ball(...sack[i], 0.112 - i * 0.013, i % 2 ? weiss : PAL.orange, { ws: 16, hs: 6 }); // schließt die Knicke zwischen den Ringen
   F.rod([-0.575, 1.38, -0.3], [-0.565, 1.38, -0.3], 0.105, PAL.rust, { seg: lod ? 7 : 16, caps: true });
   return { w: 1.72, d: 1.22, h: 1.56, fleck: [1.4, 0.95] };
 }

@@ -259,7 +259,7 @@ function eckhaus(b) {
   b.at(XR, 0, -TIEF / 2, Math.PI / 2, () => {
     F.box(0, TRAUFE - 0.36, VOR / 2 - 0.02, TIEF + 0.86, 0.34, VOR - 0.04, brett, { skip: 'kt', bottom: true });
     F.box(0, TRAUFE - 0.08, VOR + 0.05, TIEF + 0.98, 0.13, 0.14, rahmen, { bottom: true });
-    F.box(-TIEF / 2 + 0.24, 0, 0.12, 0.11, TRAUFE - 0.36, 0.11, eisen, { skip: 'kbt' });
+    F.box(-TIEF / 2 + 0.24, 0, 0.12, 0.11, TRAUFE - 0.36, 0.11, eisen, { skip: 'bt' });
   });
   // das Giebeldach läuft bis nach hinten durch; vorn das dunkle Ortbrett, darunter die rotbraune Leiste, links oben eine Kante aus Kupfer
   const band = (o, u) => outward([...GIEBEL.map(([x, y]) => [x, y + o]), ...GIEBEL.map(([x, y]) => [x, y - u]).reverse()]);

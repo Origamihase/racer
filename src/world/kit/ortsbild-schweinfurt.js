@@ -272,7 +272,8 @@ function turm(b) {
     F.cyl(0, 28.1, 0, 0.09, 0.04, 1, patina, { seg: 5 });
     F.ball(0, 29.2, 0, 0.17, gold, { ws: 8, hs: 6 });
     F.cyl(0, 29.3, 0, 0.035, 0.01, 0.75, gold, { seg: 4 });
-    if (!lod) beide(s => F.cyl(s * r * SQRT1_2 * 1.1, 22.3, r * SQRT1_2 * 1.1, 0.14, 0.01, 1.1, patina, { seg: 5 }));
+    // (die beiden Spitzen stehen auf dem Rand der unteren Haube)
+    if (!lod) beide(s => F.cyl(s * r * SQRT1_2, 21.6, r * SQRT1_2, 0.14, 0.01, 1.8, patina, { seg: 5 }));
   });
 }
 

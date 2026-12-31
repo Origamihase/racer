@@ -226,6 +226,8 @@ function muenz(b) {
     b.dach(() => F.box(1.05, dachy(1.05) - 0.7, -9.1, 0.95, 1.75, 0.8, ziegel, { skip: 'b' }));
     F.box(1.05, dachy(1.05) + 1.05, -9.1, 1.05, 0.1, 0.9, kante, { bottom: true });
     if (lod) return;
+    // über dem Gesims reicht die Wand bis unter das Dach
+    for (const s of [-1, 1]) b.at(s * (R - 0.1), 0, (-L - VOR) / 2, (s * Math.PI) / 2, () => F.rect(0, 12.8, 0, L + VOR, 0.72, weiss));
     const luke = (x, z, w, h) => { const q = x - h / Math.hypot(1, 1.51); G.quad([x, dachy(x) + 0.09, z + w / 2], [x, dachy(x) + 0.09, z - w / 2], [q, dachy(q) + 0.09, z - w / 2], [q, dachy(q) + 0.09, z + w / 2], glas); };
     luke(2.35, -5, 0.6, 0.8);
     luke(3.6, -8.4, 0.75, 0.9);
@@ -499,6 +501,7 @@ function krameck(b) {
   const [R, T, Y, first] = [3.8, 4, 9.5, 13.6];
   const gruen = mix(rahmengruen, LACK.taube, 0.35);
   F.rect(0, 0, 0, 2 * R, Y, putzrot);
+  F.quad([R, 0, 0], [R + 0.05, 0, -0.16], [R + 0.05, Y + 0.2, -0.16], [R, Y, 0], putzrot); // um die Ecke bis in das Schieferhaus, sonst bleibt dort ein Spalt
   F.box(0, 0, 0.03, 2 * R - 0.02, 3.7, 0.08, laden, { skip: 'kb' });
   F.box(-0.2, 0.3, 0.09, 5.4, 2.9, 0.08, holz, { skip: 'k', bottom: true });
   for (const [x, w] of [[-2.2, 1.1], [-0.2, 2.6], [1.85, 1.1]]) G.rect(x, 0.45, 0.14, w, 2.6, glas, { licht: true });

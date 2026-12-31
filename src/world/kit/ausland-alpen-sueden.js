@@ -358,7 +358,7 @@ export function registerAlpenSueden(T) {
         F.ball(tx, y0 + 62.3, tz, 0.4, C.gold, { ws: 6, hs: 4 });
         if (near) for (let k = 0; k < 4; k++) {
           const a = (k / 4) * TAU + Math.PI / 4;
-          pinnacle(b, tx + Math.sin(a) * 5.3, tz + Math.cos(a) * 5.3, y0 + 40, y0 + 43, 0.8, 2.6, C.wallDark);
+          pinnacle(b, tx + Math.sin(a) * 5.3, tz + Math.cos(a) * 5.3, y0 + 34.2, y0 + 43, 0.8, 2.6, C.wallDark); // stehen auf den Ecken des Vierecks
         }
       } else {
         F.kuppel(tx, y0 + 42, tz, [[5.0, 0], [5.1, 0.6], [4.7, 2.6], [3.5, 4.6], [1.7, 6.0], [0.3, 6.7]], C.cap, { seg: near ? 16 : 8, g: [0.86, 1.08], bottom: true });

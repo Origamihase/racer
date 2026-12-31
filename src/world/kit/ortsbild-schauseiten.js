@@ -29,7 +29,7 @@ function standbild(b, x, y, z, h, farbe, arm = 1) {
   F.frust(x, y, z, h * 0.32, h * 0.26, h * 0.2, h * 0.17, h * 0.55, farbe, { skip: 'b' });
   F.frust(x, y + h * 0.54, z, h * 0.23, h * 0.18, h * 0.3, h * 0.17, h * 0.29, farbe, { skip: 'b' });
   F.ball(x, y + h * 0.91, z, h * 0.085, farbe, { ws: 6, hs: 4 });
-  if (!lod) F.rod([x + arm * h * 0.14, y + h * 0.78, z], [x + arm * h * 0.19, y + h * 0.5, z + h * 0.12], h * 0.07, farbe, { seg: 5 });
+  if (!lod) F.rod([x + arm * h * 0.14, y + h * 0.78, z], [x + arm * h * 0.19, y + h * 0.5, z + h * 0.12], h * 0.07, farbe, { seg: 5, caps: 'end' });
 }
 
 // Lissabon, das Nationaltheater D. Maria II am Rossio, von Süden über den Brunnen gesehen: der Tempel mit sechs ionischen Säulen und

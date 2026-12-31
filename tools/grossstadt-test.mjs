@@ -104,7 +104,7 @@ for (const [name, [w, d]] of Object.entries(HOCHHAUS_MASSE)) {
 const BUDGET = {
   Stadthaus: [2050, 3100, 660, 1300, 20],
   Eckhaus: [2600, 3600, 880, 1600, 20],
-  Hochhaus: [2000, 4200, 780, 1100, 60],
+  Hochhaus: [2010, 4200, 780, 1100, 60], // (Attika und Warnlichter sind aus der Nähe auch unten zu)
 };
 const artVon = (name) => (HOCHHAUS_MASSE[name] ? 'Hochhaus' : /-gross-eck[rl]$/.test(name) ? 'Eckhaus' : /-gross(-stufe)?$/.test(name) ? 'Stadthaus' : null);
 const SCHIRM = 2.5; // so hoch reicht die Spitze eines offenen Schirms

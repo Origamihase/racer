@@ -120,6 +120,7 @@ export function aussicht(art, h, farbe) {
       const punkt = (t, radius) => [Math.cos(a) * radius, t * y, z + Math.sin(a) * radius];
       F.rod(punkt(0, 7), punkt(0.52, 2.5), 0.76, P.chalk);
       F.rod(punkt(0.52, 2.5), punkt(1, 4.7), 0.78, P.chalk);
+      if (!lod) F.ball(...punkt(0.52, 2.5), 0.77, P.chalk, { ws: 8, hs: 6 }); // im Knick klaffen die beiden Rohre außen auseinander
     }
     G.lathe(0, y - 1, z, [[r * 0.42, 0], [r, 2.1], [r * 0.83, 2.5]], [farbe, P.chalk], { ...opt, top: false });
     G.lathe(0, y - 1, z, [[r * 0.83, 2.5], [r * 0.9, 5]], P.petrol, { ...opt, top: false, bottom: false, licht: true });

@@ -238,7 +238,7 @@ function ostseite(b) {
   // vor jedem Turm ein hoher Strebepfeiler mit steilem Schieferdach, neben dem Fenster je ein kleiner
   for (const [x, w, vor, h, oben] of [[-HX, 2.5, 3.2, 14, 18], [HX, 2.5, 3.2, 14, 18], [-3.1, 1.2, 1.7, 8.6, 10.6], [3.1, 1.2, 1.7, 8.6, 10.6]]) {
     const z0 = Math.abs(x) > 5 ? -0.1 : -0.5;
-    const [u, o] = [h - 0.12, oben - 0.12]; // die Mauer endet unter dem Dach
+    const [u, o] = [oben - ((oben - h + 0.1) * (vor - z0)) / (vor + 0.12 - z0) - 0.03, oben - 0.03]; // die Mauer endet dicht unter dem Dach
     F.box(x, 0, (z0 + vor) / 2, w, u, vor - z0, pfeiler, { skip: 'tkb' });
     for (const s of [-1, 1]) F.poly((s > 0 ? [[vor, u], [z0, u], [z0, o]] : [[z0, u], [vor, u], [z0, o]]).map(([z, y]) => [x + (s * w) / 2, y, z]), pfeiler);
     b.dach(() => F.quad([x - w / 2 - 0.12, h - 0.1, vor + 0.12], [x + w / 2 + 0.12, h - 0.1, vor + 0.12], [x + w / 2 + 0.12, oben, z0], [x - w / 2 - 0.12, oben, z0], schiefer));

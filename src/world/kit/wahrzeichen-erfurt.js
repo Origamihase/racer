@@ -83,7 +83,8 @@ function tuerme(b, helm, mitte, z, severi) {
       if (b.lod) fenster(b, 0, h - 8.6, 3.2, 6.4);
       else {
         for (const a of [-1.6, 1.6]) fenster(b, a, h - 8.6, 2, 6.4);
-        if (severi || seite !== 'f') fenster(b, 0, h - 18.8, 2.4, 6.6); // (vorn am Dom steht der Chor davor und ließ von diesen Fenstern nur einen Streifen übrig)
+        // (vorn am Dom steht der Chor davor und ließ von diesen Fenstern nur einen Streifen übrig, hinten steckten sie im Kirchendach)
+        if (severi ? seite !== 'k' : seite !== 'f' && (seite !== 'k' || !s)) fenster(b, 0, h - 18.8, 2.4, 6.6);
       }
     });
     helm(b, x, z, w, h, spitze - h, severi || !s ? kupfer : schiefer, { pinnacles: !severi });

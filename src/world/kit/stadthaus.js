@@ -260,7 +260,7 @@ function mansarde(b, m, { rh = 3, ein = 1.35, xs = [], ...gaube } = {}) {
   const vor = 0.14;
   const profil = [[-d / 2 - vor, H - 0.02], [d / 2 + vor, H - 0.02], [d / 2 - ein, H + rh], [-d / 2 + ein, H + rh]];
   mansardprofil(b, profil, -d / 2, w / 2 - 0.01, [0.82, 1.05]);
-  b.R.box(0, H + rh, -d / 2, w - 0.02, 0.14, d - 2 * ein + 0.3, WHITE, { skip: 'b', k: 0.8 });
+  b.R.box(0, H + rh, -d / 2, w - 0.02, 0.14, d - 2 * ein + 0.3, WHITE, { skip: b.lod ? 'b' : '', k: 0.8 });
   const lauf = (ein + vor) / rh;
   gauben(b, m, xs, H + 0.32, vor - 0.32 * lauf + 0.1, lauf, gaube);
   m.h = Math.max(m.h, H + rh + 0.15);
@@ -271,7 +271,7 @@ function mansarde(b, m, { rh = 3, ein = 1.35, xs = [], ...gaube } = {}) {
 function attika(b, m, { hoch = 0.9, col = m.gesims, t = 0.18 } = {}) {
   const { w, d, H } = m;
   b.T.box(0, H, -d / 2, w, hoch, d, WHITE, { skip: 'bt', g: [0.98, 1.04] });
-  b.F.box(0, H + hoch, -d / 2 + t / 2, w, 0.2, d + t, col, { skip: 'b', g: [0.85, 1.04] });
+  b.F.box(0, H + hoch, -d / 2 + t / 2, w, 0.2, d + t, col, { skip: b.lod ? 'b' : '', g: [0.85, 1.04] }); // (sie steht über die Wand vor)
   m.h = Math.max(m.h, H + hoch + 0.2);
   m.dach = H + hoch + 0.2;
 }
@@ -480,14 +480,14 @@ function bogengang(b, m, tief) {
       F.box(-w / 2 + achse * i + s, yk, -0.35, (i % n ? 0.76 : 0.36), 0.16, 0.82, m.gesims, { g: [0.75, 1.05] });
     }
   }
-  // Decke des Gangs, mit einer Reihe Laternen
-  F.quad([-w / 2, y1 - 0.02, -tief], [w / 2, y1 - 0.02, -tief], [w / 2, y1 - 0.02, -0.7], [-w / 2, y1 - 0.02, -0.7], FASSADE.muschel, { k: 0.8 });
+  // Decke des Gangs, genau an der Unterkante der Wand darüber (sonst bleibt an der Seite ein Spalt), mit einer Reihe Laternen
+  F.quad([-w / 2, y1, -tief - 2 * R], [w / 2, y1, -tief - 2 * R], [w / 2, y1, -0.7], [-w / 2, y1, -0.7], FASSADE.muschel, { k: 0.8 });
   for (let i = 1; i < n; i += 2) {
     const z = -tief / 2 - 0.3;
     b.G.box(m.x(i), y1 - 1.3, z, 0.34, 0.5, 0.34, FASSADE.licht, { licht: true, skip: 't' });
     // Deckel und Stab bis zur Decke: Ohne sie schwebten die Laternen
     F.box(m.x(i), y1 - 0.8, z, 0.42, 0.07, 0.42, EISEN);
-    F.box(m.x(i), y1 - 0.73, z, 0.06, 0.71, 0.06, EISEN, { skip: 'tb' });
+    F.box(m.x(i), y1 - 0.73, z, 0.06, 0.73, 0.06, EISEN, { skip: 'tb' });
   }
 }
 
@@ -683,7 +683,8 @@ function lisenen(b, m, ks, y0, y1, breit, t, col) {
     const rand = k === 0 || k === m.n;
     const x = -m.w / 2 + m.achse * k + (rand ? (k ? -1 : 1) * (eng / 2 + 0.01) : 0);
     // (über der Traufe deckt kein Gesims sie ab; am Rand ist die Hausecke dahinter gerundet)
-    const skip = (rand && !b.lod ? 'b' : 'kb') + (y1 > m.H ? '' : 't');
+    // (tiefe Scheiben neben den Balkonen beginnen frei über dem Laden, zu ihnen schaut man hinauf)
+    const skip = (rand && !b.lod ? '' : 'k') + (t > 0.6 && !b.lod ? '' : 'b') + (y1 > m.H ? '' : 't');
     if (col === undefined) b.T.box(x, y0, t / 2 - 0.02, rand ? eng : breit, y1 - y0, t + 0.04, WHITE, { skip, k: 1.04 });
     else b.F.box(x, y0, t / 2 - 0.02, rand ? eng : breit, y1 - y0, t + 0.04, col, { skip, g: [0.9, 1.04] });
   }
@@ -1663,11 +1664,12 @@ export const KLEID = {
         for (let f = 1; f <= 3; f++) for (let i = 1; i < 5; i++) m.frei.add(f + ':' + i);
         const y = m.boden(1) + 1.9;
         ['p:live', 'p:floh', 'p:fest'].forEach((key, i) => {
-          const x = (i - 1) * 4.3;
-          G.box(x, y - 0.12, 0.07, 3.94, 6, 0.14, CITY.ink, { skip: 'k' });
-          G.sign(x, y, 0.15, 3.7, key);
+          // (6 cm Luft bis zur Lisene bei 6,4 m: Sie schnitt den Rahmen der äußeren Plakate ab, und die Lichtbänder dort steckten ganz in ihr)
+          const x = (i - 1) * 4.22;
+          G.box(x, y - 0.12, 0.07, 3.74, 5.7, 0.14, CITY.ink, { skip: 'k' });
+          G.sign(x, y, 0.15, 3.5, key);
         });
-        for (const x of [-6.5, -2.15, 2.15, 6.5]) G.rect(x, m.boden(1) + 1.2, 0.03, 0.3, 3 * m.fh - 1.8, 0xffd98a, { licht: true });
+        for (const [x, z] of [[-6.4, 0.25], [-2.11, 0.03], [2.11, 0.03], [6.4, 0.25]]) G.rect(x, m.boden(1) + 1.2, z, 0.3, 3 * m.fh - 1.8, 0xffd98a, { licht: true });
         lisenen(b, m, [0, 1, 5, 6], m.y1, m.H, 0.5, 0.22);
         leiste(b, 0, m.w, m.boden(4) - 0.3, 0.3, 0.4, hell);
         leiste(b, 0, m.w, m.H - 0.35, 0.35, 0.5, hell);

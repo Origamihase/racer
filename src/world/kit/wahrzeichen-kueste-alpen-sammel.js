@@ -24,7 +24,7 @@ export function robedFigure(b, h) {
     F.lathe(0, 0, 0, [[2.0, 0], [1.9, 1.2], [1.5, 3.4], [1.05, 5.4], [0.85, 6.3], [1.0, 6.9], [0.8, 7.3], [0.3, 7.5]], [KN.robe2, KN.robe, KN.robe, KN.robe, KN.robe, KN.robe, KN.robe], { seg, g: [0.9, 1.06] });
     F.ball(0, 8.0, 0.05, 0.55, KN.robe, { ws: seg, hs: 5 });
     F.lathe(0, 8.35, 0, [[0.5, 0], [0.62, 0.45], [0.5, 0.5]], CITY.gold, { seg: 8, top: false });
-    for (const s of [-1, 1]) F.rod([s * 0.85, 6.9, 0], [s * 2.0, 6.0, 0.4], 0.2, KN.robe, { seg: 5 });
+    for (const s of [-1, 1]) F.rod([s * 0.85, 6.9, 0], [s * 2.0, 6.0, 0.4], 0.2, KN.robe, { seg: 5, caps: 'end' });
   });
 }
 

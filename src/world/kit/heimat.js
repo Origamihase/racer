@@ -104,7 +104,7 @@ export function registerHeimat(T) {
         const ped = [[-WC / 2 - 0.4, eaveC], [WC / 2 + 0.4, eaveC], [0, eaveC + 7.6]];
         F.extrude(ped, zf - 0.8, zf + 0.06, C.wall, { crease: 2 });
         F.extrude(ped, zf - 14.4, zf - 13.6, C.wall, { crease: 2 });
-        for (const sx of [-1, 1]) F.rod([sx * (WC / 2 + 0.6), eaveC - 0.05, zf + 0.25], [0, eaveC + 7.9, zf + 0.25], 0.36, C.band, { seg: 4 });
+        for (const sx of [-1, 1]) F.rod([sx * (WC / 2 + 0.6), eaveC - 0.05, zf + 0.25], [0, eaveC + 7.9, zf + 0.25], 0.36, C.band, { seg: 4, caps: true });
         F.box(0, eaveC + 7.6, zf - 0.6, 1.4, 0.7, 1.4, C.band);
         // Zirbelnuss: Zapfen auf Kapitell
         F.lathe(0, eaveC + 8.3, zf - 0.6, [[0.45, 0], [0.75, 0.6], [0.8, 1.3], [0.55, 2.1], [0.15, 2.6], [0, 2.7]], C.copper, { seg: near ? 10 : 6 });
@@ -765,8 +765,8 @@ export function registerHeimat(T) {
     b.at(0.75, y, 0.1, -0.2, () => {
       F.lathe(0, 0, 0, [[0.5, 0], [0.48, 0.7], [0.4, 1.7], [0.42, 2.25], [0.3, 2.55], [0, 2.6]], c.bronzeLight, { seg });
       F.ball(0, 2.85, 0, 0.25, c.bronzeLight, { ws: seg, hs: 5 });
-      F.rod([-0.35, 2.3, 0], [-0.75, 1.65, 0.35], 0.11, c.bronzeLight, { seg: 4 });
-      F.rod([0.35, 2.3, 0], [0.42, 1.4, 0.05], 0.11, c.bronzeLight, { seg: 4 });
+      F.rod([-0.35, 2.3, 0], [-0.75, 1.65, 0.35], 0.11, c.bronzeLight, { seg: 4, caps: 'end' });
+      F.rod([0.35, 2.3, 0], [0.42, 1.4, 0.05], 0.11, c.bronzeLight, { seg: 4, caps: 'end' });
     });
   }
 
@@ -1312,6 +1312,8 @@ export function registerHeimat(T) {
         const x = tx + fx;
         F.box(x, 40, tz, 2.0, h, TD, C.brick, { g: [0.9, 1.04] });
         b.xf([x, 40 + h, tz + TD / 2 + 0.05], [-Math.PI / 2, 0, 0], 1, () => F.cyl(0, 0, 0, 1.08, 1.08, TD + 0.1, C.copper, { seg: near ? 10 : 6, a0: -Math.PI / 2, a1: Math.PI / 2, top: true, bottom: true }));
+        // (die Kappe steht rundum einige Zentimeter über, von unten sieht man ihre flache Seite)
+        if (near) F.quad([x - 1.08, 40 + h, tz - TD / 2 - 0.05], [x + 1.08, 40 + h, tz - TD / 2 - 0.05], [x + 1.08, 40 + h, tz + TD / 2 + 0.05], [x - 1.08, 40 + h, tz + TD / 2 + 0.05], C.copper);
       }
       b.at(tx, 0, tz + TD / 2 + 0.01, 0, () => {
         // Fensterband über die Ecke (schmale senkrechte Fenster), große Uhr, Sonnenuhr-artiges Feld
@@ -1334,7 +1336,7 @@ export function registerHeimat(T) {
       F.kuppel(cx, 15, cz, onion(2.3, 5.6), C.gold, { seg: near ? 14 : 8 });
       F.box(cx, 20.6, cz, 0.16, 1.6, 0.16, C.gold);
       for (const [dx, dz] of [[-3.6, -3.6], [3.6, -3.6], [-3.6, 3.6], [3.6, 3.6]]) {
-        F.cyl(cx + dx, 9.5, cz + dz, 0.9, 0.9, 2.2, C.chapel, { seg: 8 });
+        F.cyl(cx + dx, 9.1, cz + dz, 0.9, 0.9, 2.6, C.chapel, { seg: 8 }); // bis in das Dach, das nach außen fällt
         F.kuppel(cx + dx, 11.7, cz + dz, onion(0.95, 2.6), C.gold, { seg: near ? 10 : 6 });
       }
       if (near) b.at(cx, 0, cz + 5.02, 0, () => G.extrude(arch(0, 1.8, 0, 3.6, 8), 0, 0.02, C.ink, { caps: 'f', sides: false }));

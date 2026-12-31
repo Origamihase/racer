@@ -30,8 +30,8 @@ export function registerNordenOsten(T) {
       const mx = x + (masts === 1 ? 0.1 : (m - 0.5) * len * 0.38);
       const mh = 8.5 - m * 1.5;
       F.cyl(mx, y + 0.75, z, 0.13, 0.07, mh, C.mast, { seg: 5 });
-      F.rod([mx, y + 2.4, z], [mx + len * 0.3, y + 2.0, z], 0.07, C.mast, { seg: 4 });
-      F.rod([mx, y + 2.6, z], [mx + len * 0.28, y + 2.25, z], 0.18, C.sail, { seg: 5 });
+      F.rod([mx, y + 2.4, z], [mx + len * 0.3, y + 2.0, z], 0.07, C.mast, { seg: 4, caps: near });
+      F.rod([mx, y + 2.6, z], [mx + len * 0.28, y + 2.25, z], 0.18, C.sail, { seg: 5, caps: near });
       if (near) F.rod([mx, y + 0.75 + mh, z], [x + len * 0.48, y + 1.0, z], 0.035, C.mast, { seg: 3 });
     }
   }
@@ -595,7 +595,7 @@ export function registerNordenOsten(T) {
       const d = Math.hypot(p[0], p[2] - cz) || 1;
       const ox = (p[0] / d) * 26;
       const oz = ((p[2] - cz) / d) * 26;
-      for (const s of [-1, 1]) F.rod([ox + (s * oz) / 8, 0.1, cz + oz - (s * ox) / 8], [p[0], p[1] - r * 0.7, p[2]], 0.9, C.steelDark, { seg: near ? 6 : 4 });
+      for (const s of [-1, 1]) F.rod([ox + (s * oz) / 8, -0.5, cz + oz - (s * ox) / 8], [p[0], p[1] - r * 0.7, p[2]], 0.9, C.steelDark, { seg: near ? 6 : 4 }); // (schräg: Das Ende steckt ganz im Boden)
     }
     F.box(26, 0.1, -10, 14, 4, 8, C.pavilion, { skip: 'b' });
     return { w: 90, d: 80, h: Math.round(topP[1] + r + 1) };
