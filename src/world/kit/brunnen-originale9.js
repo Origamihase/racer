@@ -11,7 +11,7 @@ import { blossom } from './parts.js';
 const { PI, sin, cos } = Math;
 
 /** Moos: ein flaches Polster an einer Wand, die nach +z schaut, hoch-mal so hoch wie breit. */
-const polster = (b, x, y, z, r, col, hoch = 1, tief = 0.45) => b.F.ball(x, y, z, r, col, { laub: true, sy: hoch, sz: tief, ws: b.lod ? 5 : 8, hs: b.lod ? 3 : 5 });
+const polster = (b, x, y, z, r, col, hoch = 1, tief = 0.45) => b.F.ball(x, y, z, r, col, { laub: PAL.crown.includes(col), sy: hoch, sz: tief, ws: b.lod ? 5 : 8, hs: b.lod ? 3 : 5 });
 /** Farn oder Moos, das von (x, y, z) an der Wand herabhängt: oben rund, unten in Zacken, r breit und h lang. i: Streuung. */
 function behang(b, x, y, z, r, h, col, i, tief = 0.5) {
   const ws = b.lod ? 6 : 10;
@@ -76,7 +76,7 @@ function gersfeld(b) {
     for (const x of [-0.055, 0.05]) b.xf([x, 0.112 + (tief - 0.112) / 2, 0.06], [PI / 2, 0, 0], 1, () => b.W.poolRect(0, 0, 0, 0.05, tief - 0.1, JET, { c: [0, -0.4], rings: 0.9, offen: true }));
     b.W.pool(0, 0.112, 0.13, 0.3, SURF, { seg: b.lod ? 10 : 20, sx: 1.25, sz: 0.8, hit: 0.1 });
     b.beiwerk(() => roh(b, () => {
-      const [hell, dunkel] = [mix(PAL.crown[3], PAL.field[2], 0.15), mix(PAL.crown[2], PAL.earth, 0.12)];
+      const [hell, dunkel] = [PAL.crown[3], mix(PAL.crown[2], PAL.earth, 0.12)];
       for (const k of [-1, 1]) polster(b, k * 0.17, y1, -0.04, 0.12, hell, 0.4, 0.9);
       for (const [i, [x, y, r, h, c]] of [[-0.2, 1.01, 0.1, 0.42, dunkel], [0.2, 1.0, 0.1, 0.46, hell], [-0.13, 0.98, 0.09, 0.3, hell], [0.15, 0.8, 0.1, 0.36, dunkel], [-0.17, 0.78, 0.1, 0.38, hell], [0.11, 0.68, 0.07, 0.26, hell], [-0.11, 0.6, 0.07, 0.2, dunkel]].entries()) behang(b, x, y, 0.01, r, h, c, i, 0.6);
     }));
@@ -96,8 +96,8 @@ function borrassa(b) {
     // der Waldboden, in der Mitte dunkel vom Wasser
     F.lathe(0, 0, 0, [[2.62, 0.09], [2.5, 0.125], [0.02, 0.13]], erde, { seg: b.lod ? 14 : 30, ks: [0.8, 0.95, 0.9] });
     // der Fels: oben hängt er über, unten springt er zurück
-    const breit = b.lod ? [[-2.3, 1.9], [-1.5, 2.85], [-0.5, 3.05], [0.6, 3.25], [1.6, 2.75], [2.3, 1.8]]
-      : [[-2.36, 1.75], [-2.0, 2.5], [-1.5, 2.95], [-0.95, 2.85], [-0.4, 3.1], [0.15, 3.3], [0.7, 3.2], [1.2, 2.75], [1.7, 2.8], [2.1, 2.2], [2.38, 1.5]];
+    const breit = b.lod ? [[-2.3, 1.9], [-1.5, 2.85], [-0.5, 3.05], [0.6, 3.25], [1.6, 2.75], [2.1, 1.8]]
+      : [[-2.36, 1.75], [-2.0, 2.5], [-1.5, 2.95], [-0.95, 2.85], [-0.4, 3.1], [0.15, 3.3], [0.7, 3.2], [1.2, 2.75], [1.7, 2.8], [2.0, 2.2], [2.12, 1.5]];
     const reihen = [[0, -1.06], [0.16, -1.1], [0.34, -1.06], [0.52, -0.98], [0.7, -0.9], [0.86, -0.92], [0.97, -1.12], [1, -1.4], [0.7, -1.95], [0, -2.1]];
     felswand(b, {
       spalten: breit, reihen: b.lod ? reihen.filter((_, i) => i % 2 === 0 || i === 9) : reihen, zacken: 0.16, ruhig: () => false,
@@ -114,12 +114,12 @@ function borrassa(b) {
     const n = ufer.length;
     const grund = mix(erde, HOLZ.schwarz, 0.45); // dunkler Schlamm rundum, zwischen Boden und Wasser
     F.poly([...ufer].reverse().map(([x, z]) => [x * 1.16, 0.138, 0.55 + (z - 0.55) * 1.08]), grund);
-    b.W.poolNetz(0, wy, 0, [...ufer.map(([x, z]) => [x, z, 0]), [-0.05, 0.1, 0.62], [0.05, 1.3, 0.42]],
+    b.W.poolNetz(0, wy, 0, [...ufer.map(([x, z]) => [x, z, 0]), [-0.05, 0.1, 0.77], [0.04, 0.9, 0.51], [0.04, 1.8, 0.32]],
       ufer.flatMap((_, i) => {
         const q = (i + 1) % n;
-        const mitte = (k) => (ufer[k][1] > 0.9 ? n + 1 : n);
+        const mitte = (k) => n + (ufer[k][1] > 0.9) + (ufer[k][1] > 1.3);
         return mitte(i) === mitte(q) ? [q, i, mitte(i)] : [q, i, mitte(i), q, mitte(i), mitte(q)];
-      }), 0.62, SURF, { c: [hit[0], hit[2]], rings: 0.8 });
+      }), 0.77, SURF, { c: [hit[0], hit[2]], rings: 0.8 });
     // zwei gemauerte Bänke, oben Platten in Rotbraun, der Putz ist grün gefleckt
     for (const k of [-1, 1]) b.at(k * 1.2, 0, -0.98, k * 0.36, () => {
       const [h, lang] = k < 0 ? [0.52, 2.3] : [0.42, 1.9];
