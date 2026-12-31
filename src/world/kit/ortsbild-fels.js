@@ -15,7 +15,7 @@ export const fels = {
   moos: mix(LACK.oliv, DECKE.gras, 0.55), weiss: mix(SURF, P.chalk, 0.8), tief: mix(SURF, LACK.see, 0.6),
 };
 export const zufall = (i, j) => { const x = sin(i * 12.9898 + j * 78.233) * 43758.5453; return x - floor(x); };
-const bergwald = [mix(P.crown[1], LACK.oliv, 0.45), mix(P.crown[1], FASSADE.blech, 0.4), mix(LACK.oliv, FASSADE.blech, 0.35)]; // Bergwald aus der Ferne
+const bergwald = [mix(P.crown[1], LACK.oliv, 0.45), mix(P.crown[1], FASSADE.blech, 0.3), mix(P.crown[2], LACK.oliv, 0.4)]; // Bergwald aus der Ferne
 const bewachsen = new Set([P.grass[1], P.grass[2], fels.moos, ...bergwald]);
 const gruen = c => bewachsen.has(c); // hier bleibt im Winter der Schnee liegen
 
@@ -228,7 +228,7 @@ export const cerroSilla = davorFrei(teil(30, 12, 19, b => {
     us: lod ? [-1, -0.84, -0.64, -0.42, -0.26, -0.1, 0.02, 0.1, 0.17, 0.25, 0.5, 0.76, 1] : [-1, -0.93, -0.84, -0.74, -0.64, -0.52, -0.42, -0.3, -0.18, -0.08, 0.02, 0.1, 0.17, 0.25, 0.36, 0.48, 0.6, 0.73, 0.86, 1],
     vs: lod ? [0, 0.14, 0.36, 0.56, 0.74, 1] : [0, 0.09, 0.2, 0.32, 0.44, 0.56, 0.66, 0.74, 0.86, 1],
     rippe: u => 1 - 0.13 * (0.5 + 0.5 * cos(u * 9 * PI)),
-    farbe: (steil, y, i, j) => (y > 12.5 && steil > 0.5 && zufall(i, j) > 0.3 ? sillafels[(i + j) % 2] : bergwald[floor(zufall(floor(i / 2), j) * 2.99)]),
+    farbe: (steil, y, i, j) => (y > 12.5 && steil > 0.5 && zufall(i, j) > 0.3 ? sillafels[(i + j) % 2] : steil < 0.29 ? fels.moos : bergwald[floor(zufall(floor(i / 2), j) * 2.99)]),
   });
   for (let i = 0; i < (lod ? 6 : 14); i++) busch(b, -13.4 + 26.8 * i / (lod ? 5 : 13), 0.6, -1 - 0.5 * zufall(i, 2), 0.85 + 0.5 * zufall(i, 8));
 }));

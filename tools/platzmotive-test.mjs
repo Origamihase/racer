@@ -18,7 +18,9 @@
 //     Vorher stand die große Ostseefähre auch am Bodensee, und der Lastkahn der Brücke hatte keinen Hafen.
 //  9. Das goldene Dortmunder U steht auf einem Turm aus dunklem Backstein und zeigt in alle vier Richtungen. Vorher war das Haus hell. Die
 //     alten Steine der Dresdner Frauenkirche sind einzelne Quader, vorher waren es ganze dunkle Wandfelder.
-// 10. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
+// 10. Das Reisig in Bad Sassendorf ist nass und dunkel, die Villa in Binz besteht vorn aus verglasten Veranden.
+// 11. Durchsicht vom 31.12.2026: 14 Orte, an denen auf den Fotos etwas anderes zu sehen ist als vorher im Modell, von Prora bis The Colony.
+// 12. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
 //   node tools/platzmotive-test.mjs
 import * as THREE from 'three';
 import assert from 'node:assert/strict';
@@ -440,8 +442,8 @@ const NACH_FOTO = {
   stiftskirche: h => mitte(h) < 0.2 && breite(h, 0.7) <= 7 && min(h, 0.3, 0.8) > 0.44 && max(h, 0.3, 0.8) < 0.52 && h[39] < 0.32 && h[36] > h[39],
   // rechts der einzelne Turm, links daneben die Giebelwand der Kirche, nicht halb so hoch
   stadtkircheLoerrach: h => mitte(h) > 0.75 && mitte(h) < 0.86 && breite(h, 0.7) >= 14 && breite(h, 0.7) <= 18 && max(h, 0, 0.58) < 0.5 && h[13] > h[6] && h[6] > h[0] && h[13] > h[22] && breite(h, 0.9) <= 7,
-  // ein kleiner Bau mit steilen Dächern auf einer flachen Insel, sonst nur Wasser
-  vineta: h => mitte(h) > 0.52 && mitte(h) < 0.62 && breite(h, 0.95) <= 4 && breite(h, 0.6) >= 6 && breite(h, 0.6) <= 10 && max(h, 0, 0.33) < 0.12 && max(h, 0.8, 1) < 0.08,
+  // der Turm mit seiner Kuppel, links und rechts daran die niedrigen Flügel, der linke länger; daneben nur Wasser
+  vineta: h => mitte(h) > 0.55 && mitte(h) < 0.65 && breite(h, 0.95) <= 4 && breite(h, 0.6) >= 6 && breite(h, 0.6) <= 10 && min(h, 0.34, 0.8) > 0.26 && max(h, 0.32, 0.44) < 0.36 && max(h, 0.8, 0.84) < 0.36 && max(h, 0, 0.26) < 0.12 && max(h, 0.92, 1) < 0.08,
   // zwei Kirchen mit einer Lücke dazwischen: links der kleinere Turm, rechts der höhere
   kirchenBurghaun: h => mitte(h) > 0.66 && mitte(h) < 0.74 && max(h, 0.2, 0.34) > 0.66 && max(h, 0.2, 0.34) < 0.82 && min(h, 0.58, 0.66) < 0.05 && max(h, 0.36, 0.56) < 0.4 && min(h, 0.72, 1) > 0.36,
   // zwei gleiche Glockentürme, dazwischen die Kuppel fast so hoch
@@ -583,7 +585,87 @@ for (const lod of [0, 1]) {
   pruefe(fenster.length >= 28, `Binz: Die Veranden bestehen nicht aus Fenstern (${fenster.length})`);
 }
 
-// ---- 11. Quelltext -------------------------------------------------------------------------------------------------------------
+// ---- 11. Was auf den Fotos anders ist als vorher in den Modellen (Durchsicht vom 31.12.2026) ---------------------------------------
+{
+  const kit = createCityKit(W).landmarks;
+  const linear = c => new THREE.Color(c).toArray();
+  const box = f => [0, 1, 2].map(k => [Math.min(...f.punkte.map(p => p[k])), Math.max(...f.punkte.map(p => p[k]))]);
+  const lang = ([a, e]) => e - a;
+  /** Die erste Fläche, die ein Strahl trifft: { col, t }. */
+  const treffer = (flaechen, von, nach) => {
+    const strahl = new THREE.Ray(new THREE.Vector3(...von), new THREE.Vector3(...nach).normalize());
+    const [ziel, ecken] = [new THREE.Vector3(), [0, 1, 2].map(() => new THREE.Vector3())];
+    let erste = null;
+    for (const f of flaechen) for (let i = 0; i < f.idx.length; i += 3) {
+      ecken.forEach((e, k) => e.set(...f.punkte[f.idx[i + k]]));
+      if (!strahl.intersectTriangle(...ecken, false, ziel)) continue;
+      const t = ziel.distanceTo(strahl.origin);
+      if (!erste || t < erste.t) erste = { col: f.col, t };
+    }
+    return erste;
+  };
+  const koerper = (name, fern) => ['fixed', 'gloss', 'tint'].map(e => kit.geo(name, fern)[e]).filter(Boolean).map(g => {
+    const { position: P, color: C } = g.attributes;
+    const punkte = Array.from({ length: P.count }, (_, i) => [P.getX(i), P.getY(i), P.getZ(i)]);
+    return { punkte, idx: g.index ? [...g.index.array] : punkte.map((_, i) => i), farbe: i => [C.getX(i), C.getY(i), C.getZ(i)] };
+  });
+  for (const lod of [0, 1]) {
+    const lage = lod ? 'fern' : 'nah';
+    // Prora: Die beiden Wangen der Treppe laufen von der Tür nach vorn. Vorher standen sie quer davor wie zwei Dreiecke
+    const wangen = bauen(nachFoto.blockProra, lod).flaechen.map(box).filter(([x, y, z]) => lang(x) < 0.05 && lang(z) > 2 && lang(y) > 1 && y[0] < 0.1 && Math.abs(x[0]) < 3);
+    pruefe(wangen.length >= 2, `Prora, ${lage}: Neben der Treppe stehen keine Wangen`);
+    // Frankfurt (Oder): Der grüne Helm sitzt breit auf dem Turm, um seinen Fuß stehen vier Türmchen. Vorher war er nur 3,6 m breit
+    const oder = bauen(nachFoto.marienkircheOder, lod).flaechen;
+    const kupfer = oder.filter(f => { const [r, g] = linear(f.col); return box(f)[1][0] > 25 && g > 1.15 * r; }).map(box);
+    const [unten, oben] = [Math.min(...kupfer.map(q => q[1][0])), Math.max(...kupfer.map(q => q[1][1]))];
+    const quer = Math.max(...kupfer.map(q => q[0][1])) - Math.min(...kupfer.map(q => q[0][0]));
+    pruefe(quer > 5 && oben - unten > quer, `Frankfurt (Oder), ${lage}: Der Helm ist ${(oben - unten).toFixed(1)} m hoch und ${quer.toFixed(1)} m breit`);
+    // Chemnitz: Der Turm ist aus dunklem, rotbraunem Porphyr. Mittweida: Der Behälter ist cremegelb und nicht grünlich
+    const wand = f => lang(box(f)[1]) > 3;
+    const [cr, cg, cb] = linear(treffer(bauen(nachFoto.roterTurm, lod).flaechen.filter(wand), [-7, 9, 20], [0, 0, -1])?.col ?? 0xffffff);
+    pruefe(cr < 0.42 && cr > 1.8 * cg && cr > 2 * cb, `Chemnitz, ${lage}: Der Turm ist nicht dunkelrot (${[cr, cg, cb].map(x => x.toFixed(2))})`);
+    const [mr, mg, mb] = linear(treffer(bauen(nachFoto.wasserturmMittweida, lod).flaechen, [1.6, 21.4, 20], [0, 0, -1])?.col ?? 0);
+    pruefe(mr > 0.6 && mr > 1.35 * mg && mr > 3 * mb, `Mittweida, ${lage}: Der Behälter ist nicht cremegelb (${[mr, mg, mb].map(x => x.toFixed(2))})`);
+    // Krakau: Die Helme der Marienkirche sind dunkel geworden, kein helles Grün
+    const helme = koerper('marienkirche', !!lod).flatMap(k => k.punkte.map((p, i) => [p, k.farbe(i)])).filter(([p, [r, g]]) => p[1] > 30 && g > 1.1 * r);
+    pruefe(helme.length > 20 && helme.every(([, f]) => Math.max(...f) < 0.45), `Krakau, ${lage}: Die Helme sind hellgrün (${Math.max(...helme.map(([, f]) => Math.max(...f))).toFixed(2)})`);
+
+    // Dresden: Die Treppentürme beginnen über dem Hauptgesims. Vorher standen an den Ecken dicke runde Säulen vom Boden an. Und durch die
+    // Laterne sieht man den Himmel
+    const dom = koerper('frauenkircheDresden', !!lod);
+    const weit = Math.max(...dom.flatMap(k => k.punkte).filter(p => p[1] < 17).map(([x, , z]) => (Math.abs(x) + Math.abs(z + 19.2)) / Math.SQRT2));
+    pruefe(weit < 19.6, `Dresden, ${lage}: An den Ecken steht etwas ${weit.toFixed(1)} m vor der Mitte, die Wand liegt bei 18,7 m`);
+    pruefe(!treffer(dom.map(k => ({ ...k, col: 0 })), [0, 56, 0], [0, 0, -1]), `Dresden, ${lage}: Die Laterne auf der Kuppel ist zu`);
+    // Marburg: Im Portal sieht man das Tor aus Holz. Gefüllte Bögen aus Stein hatten es verdeckt
+    const [r, g] = linear(treffer(bauen(nachFoto.elisabethkirche, lod).flaechen, [7, 2.6, 20], [0, 0, -1]).col);
+    pruefe(r > 2.5 * g, `Marburg, ${lage}: Zwischen den Türmen fehlt das Tor`);
+    // Baden-Baden: Hinter den Säulen ist die Wand weiß und fast geschlossen, nur kleine Fenster sitzen unter der Decke
+    const saal = bauen(nachFoto.kurhausBaden, lod).fenster.filter(([a]) => Math.abs(a[0]) < 13 && a[2] > -5);
+    pruefe(saal.length === 7 && saal.every(([a, e]) => a[1] > 6.5 && e[1] - a[1] < 1.6), `Baden-Baden, ${lage}: Hinter den Säulen sind hohe Fenster statt der weißen Wand`);
+    // Kiel: Der spitze Helm ist gut acht Meter hoch und steht auf einer hohen Laube
+    const helm = bauen(nachFoto.rathausKiel, lod).flaechen.map(box).filter(([x, y]) => y[1] > 43.4 && lang(x) > 1).map(q => q[1][0]);
+    pruefe(helm.length && Math.min(...helm) < 37 && lang([Math.min(...helm), 43.6]) > 6.9, `Kiel, ${lage}: Der Helm ist zu flach`);
+    // Bingen: Rund um den Treppenturm laufen oben schlanke Bögen aus gelbem Stein
+    const boegen = bauen(nachFoto.maeuseturm, lod).flaechen.filter(f => { const [x, y] = box(f); const [a, , c] = linear(f.col); return y[0] > 18.3 && y[1] < 21.4 && lang(y) > 2 && x[1] < -1 && a > 2 * c; });
+    pruefe(boegen.length >= 8, `Bingen, ${lage}: Am Treppenturm sind ${boegen.length} gelbe Bögen, nicht acht`);
+    // Thun: Das Dach des Wohnturms ragt über die Spitzen seiner Ecktürme
+    const rot = bauen(nachFoto.schlossThun, lod).flaechen.filter(f => { const [a, , c] = linear(f.col); return a > 2.5 * c && box(f)[1][1] > 30; });
+    const hoechster = (x0, x1) => Math.max(...rot.flatMap(f => f.punkte).filter(p => p[0] > x0 && p[0] < x1).map(p => p[1]));
+    pruefe(hoechster(-4, 1) > hoechster(-9.6, -5.6) + 1, `Thun, ${lage}: Die Ecktürme überragen das große Dach`);
+    // Großpösna: links und rechts je ein Flügel, dessen Dach bis zum Boden reicht. Vorher lehnten vier kleine Zelte über Eck am Turm
+    const dach = bauen(nachFoto.vineta, lod).flaechen.filter(f => Math.max(...linear(f.col)) < 0.12).map(box).filter(([x, y, z]) => lang(x) > 3.5 && lang(y) > 1 && y[0] < 1.1 && lang(z) > 0.1);
+    pruefe(dach.some(([x]) => x[1] < 0) && dach.some(([x]) => x[0] > 7), `Großpösna, ${lage}: Links und rechts vom Turm fehlen die langen Dächer`);
+    // The Colony: Auf dem Foto steht eine dreiseitige Säule aus Bildschirmen und kein Haus aus Backstein
+    const { info } = kit.geo('platz-The Colony', !!lod);
+    const alles = koerper('platz-The Colony', !!lod).flatMap(k => k.punkte);
+    const bild = alles.filter(p => p[0] > 9 && p[1] > 15 && p[1] < 17);
+    const [links, rechts] = [Math.min(...bild.map(p => p[0])), Math.max(...bild.map(p => p[0]))];
+    const becken = alles.filter(p => p[1] > 0.7 && p[1] < 1 && Math.abs(p[0] - (links + rechts) / 2) < 5);
+    pruefe(info.w < 40 && bild.length > 6 && rechts - links < 6 && becken.length > 20, `The Colony, ${lage}: Neben dem Riesenrad fehlt die Säule mit den Bildschirmen`);
+  }
+}
+
+// ---- 12. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');
 const orte = lies('ortsbilder.js');
 pruefe(/import \{[^}]*segel[^}]*wasserfall[^}]*\} from '\.\/ortsbild-wasser\.js'/.test(orte), 'ortsbilder.js holt Schiffe und Wasserfälle aus ortsbild-wasser.js');

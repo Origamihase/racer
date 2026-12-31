@@ -509,7 +509,7 @@ export const LANDMARK_DIMS = {
   "platz-São Vicente": {"w":42,"d":11,"h":14},
   "platz-Teplice": {"w":46.6,"d":18.4,"h":26.1},
   "hinten-Teplice": {"w":31,"d":11.4,"h":24},
-  "platz-The Colony": {"w":38,"d":11,"h":26.6},
+  "platz-The Colony": {"w":35.4,"d":10.4,"h":26.6},
   "platz-Thun": {"w":44,"d":17.6,"h":37.6},
   "platz-Timmendorfer Strand": {"w":34,"d":11.4,"h":16.9},
   "platz-Titisee-Neustadt": {"w":30,"d":12,"h":19},

@@ -599,15 +599,15 @@ for (const fern of [false, true]) {
   const punkt = new Vector3(7, 37, -0.9).multiplyScalar(0.85);
   if (abstand([mesh(augsburg.gloss)], punkt, n) <= abstand([mesh(augsburg.fixed)], punkt, n) + 0.001) fehler.push('Adler in Giebelwand');
 }
-// Fenster am Tambour unter der Kuppel der Frauenkirche.
+// Die acht Fenster in der steinernen Glocke der Frauenkirche und darüber die acht Luken.
 const dresden = landmarks.geo('frauenkircheDresden');
 const glas = mesh(dresden.gloss);
 const trommel = mesh(dresden.fixed);
-for (let i = 0; i < 12; i++) {
-  const a = (4 * i + 1) * Math.PI / 24;
+for (let i = 0; i < 8; i++) for (const [y, r] of [[47.8, 12.2], [57, 9.3]]) {
+  const a = i * Math.PI / 4;
   const n = new Vector3(Math.sin(a), 0, Math.cos(a));
-  const punkt = new Vector3(0, 33, -24).addScaledVector(n, 13.5).multiplyScalar(0.8);
-  if (abstand([glas], punkt, n) <= abstand([trommel], punkt, n)) fehler.push('Verdecktes Fenster am Tambour ' + i);
+  const punkt = new Vector3(0, y, -24).addScaledVector(n, r).multiplyScalar(0.8);
+  if (abstand([glas], punkt, n) <= abstand([trommel], punkt, n)) fehler.push(`Verdecktes Fenster in der Kuppel, Seite ${i}, Höhe ${y}`);
 }
 
 // Der Dachreiter steht im First. Alle drei Bogenfenster müssen auf seinen Wänden sitzen.

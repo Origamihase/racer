@@ -104,7 +104,7 @@ landmark('herkules', { places: ['Kassel'], slot: 'skyline', far: true, title: 'H
 // =============================================================================================================
 // Dresden: Frauenkirche (Bähr, 1726–1743, wiederaufgebaut 1994–2005) – die „Steinerne Glocke“
 // =============================================================================================================
-const FKD = { sand: 0xe0cfaf, light: 0xeee3cc, dark: 0x6f6556, mid: 0xa79a83, pane: 0x56606e, door: 0x5a4636, gold: 0xe4bb52 };
+const FKD = { sand: 0xe0cda4, light: 0xeee3cc, dark: 0x6f6556, mid: 0xa79a83, pane: 0x56606e, door: 0x5a4636, gold: 0xe4bb52 };
 
 landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'Frauenkirche', strahler: 0 }, (b) => {
   const { F, G } = b;
@@ -124,72 +124,87 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
       G.rect(x + u + lang / 2, y, 0.03, lang - 0.06, hoch - 0.06, wurf < 0.1 ? D.dark : D.mid);
     }
   };
-  const H0 = 27; // Hauptgesims
+  const H0 = 23; // Hauptgesims
+  const blei = mix(D.pane, D.dark, 0.5);
   b.xf([0, 0, 0], [0, 0, 0], 0.8, () => {
     const zc = -24;
-    // Unterbau: Quadrat mit abgeschrägten Ecken (dort die Treppentürme), Felder zwischen Lisenen
-    const body = chamfer(42, 42, 9, 0, zc);
-    prism(F, body, 0, H0, D.sand, { g: [0.86, 1.02] });
-    prism(F, grow(chamfer(42, 42, 9, 0, zc), 0.6), H0 - 0.6, H0 + 0.6, D.light, { bottom: true });
+    // Unterbau: Quadrat mit abgeschrägten Ecken, ringsum Sockelgeschoss, zwei Reihen hoher Fenster und das Hauptgesims
+    const grund = chamfer(42, 42, 9, 0, zc);
+    prism(F, grund, 0, H0, D.sand, { g: [0.86, 1.02] });
+    prism(F, grow(grund, 0.35), 6.2, 6.8, D.light, { bottom: true });
+    prism(F, grow(grund, 0.6), H0 - 0.6, H0 + 0.6, D.light, { bottom: true });
     for (let s = 0; s < 4; s++) {
       b.at(0, 0, zc, (s * Math.PI) / 2, () => b.at(0, 0, 21, 0, () => {
         for (let k = -1; k <= 1; k++) {
           const x = k * 8;
-          for (const [y0, y1, y, h] of [[0.8, 13, 3.6, 7], [13, H0 - 0.8, 15.2, 8.4]]) {
-            if (near) alteSteine(x, y0, y1, y, y + h);
-            flatArch(b, x, y, 3, h, D.light, D.pane);
+          if (near) {
+            alteSteine(x, 0.8, 6.1, 1.6, k || s ? 4.6 : 5.6);
+            alteSteine(x, 6.9, H0 - 0.8, 7.6, 20);
           }
+          if (k || s) flatArch(b, x, 1.8, 1.9, 2.8, D.light, D.pane);
+          flatArch(b, x, 7.8, 2.8, 4.4, D.light, D.pane);
+          flatArch(b, x, 13, 2.8, 7, D.light, D.pane);
         }
-        for (const x of [-12, -4, 4, 12]) F.box(x, 0, 0.15, 0.9, H0 - 0.8, 0.3, D.light, { skip: 'b' });
-        if (s === 0) G.extrude(arch(0, 3.6, 0.2, 7.0, near ? 8 : 5), 0.05, 0.09, D.door, { caps: 'f', sides: false });
+        for (const x of [-11.5, -4, 4, 11.5]) F.box(x, 0, 0.15, 0.9, H0 - 0.6, 0.3, D.light, { skip: 'b' });
+        if (s === 0) G.extrude(arch(0, 2.8, 0.2, 5, near ? 8 : 5), 0.05, 0.09, D.door, { caps: 'f', sides: false });
+        // Über der Mitte jeder Seite ein Dreiecksgiebel mit rundem Fenster, dahinter die große Gaube im steinernen Dach
+        F.extrude([[-6.4, H0 + 0.55], [6.4, H0 + 0.55], [0, H0 + 5]], -1.6, 0.4, D.light, { caps: 'fb' });
+        G.disc(0, H0 + 2.2, 0.44, 1.15, D.pane, { seg: near ? 14 : 8 });
+        F.box(0, H0 + 0.6, -5.2, 5, 9.4, 4.4, D.sand, { skip: 'b' });
+        b.at(0, 0, -3, 0, () => flatArch(b, 0, H0 + 5.2, 2.5, 4, D.light, D.pane));
+        b.dach(() => F.extrude([[-2.8, H0 + 9.9], [2.8, H0 + 9.9], [1.6, H0 + 11], [0, H0 + 11.4], [-1.6, H0 + 11]], -9, -2.7, blei));
       }));
     }
-    // Treppentürme an den vier Schrägen: schlank, über dem Gesims frei, mit kleinen Hauben und Laternen
-    for (let s = 0; s < 4; s++) {
-      const a = Math.PI / 4 + (s * Math.PI) / 2;
-      const tx = Math.sin(a) * 25.2;
-      const tz = zc + Math.cos(a) * 25.2;
-      F.cyl(tx, 0, tz, 4.0, 3.8, H0 + 9, s % 2 ? D.sand : mix(D.sand, D.mid, 0.35), { seg: near ? 12 : 8, top: false, g: [0.86, 1.02] });
-      F.cyl(tx, H0 + 9, tz, 4.3, 4.3, 0.8, D.light, { seg: near ? 12 : 8, bottom: true });
-      F.cyl(tx, H0 + 9.8, tz, 2.8, 2.6, 8.5, D.sand, { seg: near ? 10 : 6, top: false });
-      F.kuppel(tx, H0 + 18.3, tz, [[3.2, 0], [3.0, 1.2], [2.0, 3.0], [0.8, 4.8], [0.35, 5.6]], D.sand, { seg: near ? 10 : 6, bottom: true });
-      F.cyl(tx, H0 + 23.9, tz, 0.45, 0.35, 2.4, D.light, { seg: 5 });
-      F.ball(tx, H0 + 26.6, tz, 0.4, D.gold, { ws: 6, hs: 3 });
-      if (near) for (let k = 0; k < 3; k++) {
-        b.at(tx, 0, tz, a + (k - 1) * 0.6, () => b.at(0, 0, 3.95, 0, () => flatArch(b, 0, 6 + k * 8, 1.2, 2.8, null, D.pane)));
+    // An den vier abgeschrägten Ecken: Portal, hohes Fenster, runder Giebel, und erst über dem Gesims der schlanke Treppenturm.
+    // Bis zum 31.12.2026 standen dort runde Säulen vom Boden an
+    for (let s = 0; s < 4; s++) b.at(0, 0, zc, Math.PI / 4 + (s * Math.PI) / 2, () => b.at(0, 0, 33 * Math.SQRT1_2, 0, () => {
+      if (near) alteSteine(0, 6.9, H0 - 0.8, 7.6, 20);
+      G.extrude(arch(0, 2.4, 0.2, 4.6, near ? 8 : 5), 0.05, 0.09, D.door, { caps: 'f', sides: false });
+      flatArch(b, 0, 7.8, 3, 4.4, D.light, D.pane);
+      flatArch(b, 0, 13, 3, 7.2, D.light, D.pane);
+      for (const x of [-5.4, -3, 3, 5.4]) F.box(x, 0, 0.15, 0.9, H0 - 0.6, 0.3, D.light, { skip: 'b' });
+      const n = near ? 10 : 6;
+      const bogen = Array.from({ length: n + 1 }, (_, i) => { const w = Math.PI * i / n; return [Math.cos(w) * 6.2, H0 + 0.55 + Math.sin(w) * 4.6]; });
+      F.extrude(bogen, -1.4, 0.4, D.light, { caps: 'fb' });
+      G.disc(0, H0 + 2.4, 0.44, 1.6, D.pane, { seg: near ? 16 : 8 });
+      // Der Turm: offenes Glockengeschoss, darüber die Uhr unter einem runden Giebel, oben ein kleiner Aufsatz mit Spitze
+      const tz = -5.4;
+      F.box(0, H0 + 0.6, tz, 5.2, 10, 5.2, D.sand, { skip: 'b' });
+      F.box(0, H0 + 10.4, tz, 5.9, 0.6, 5.9, D.light, { bottom: true });
+      F.box(0, H0 + 11, tz, 4.4, 4, 4.4, D.sand, { skip: 'b' });
+      for (let i = 0; i < 4; i++) b.at(0, 0, tz, i * Math.PI / 2, () => {
+        b.at(0, 0, 2.6, 0, () => { G.extrude(arch(0, 1.8, H0 + 5.2, 4.2, near ? 8 : 4), 0.02, 0.04, D.dark, { caps: 'f', sides: false }); });
+        F.extrude([[-2.5, H0 + 15], [2.5, H0 + 15], [1.4, H0 + 16.6], [0, H0 + 17.1], [-1.4, H0 + 16.6]], 1.5, 2.45, D.light, { caps: 'fb' });
+        G.disc(0, H0 + 13.3, 2.24, 1.15, i ? D.pane : D.light, { seg: near ? 14 : 8 });
+        // seitlich schwingt der Stein zum Gesims aus
+        if (i % 2 === 0) F.extrude([[2.6, H0 + 0.6], [5, H0 + 0.6], [3.7, H0 + 2.4], [2.9, H0 + 5.4], [2.6, H0 + 7]], -0.5, 0.5, D.sand, { caps: 'fb' });
+      });
+      F.lathe(0, H0 + 15, tz, [[1.7, 0], [1.6, 3.6], [2, 3.8], [2, 4.2], [1.1, 4.9], [0.6, 5.6], [0.95, 6.2], [0.35, 7.2], [0.6, 7.9], [0.05, 10]], D.sand, { seg: near ? 8 : 5 });
+    }));
+    // Aus dem Unterbau schwingt das steinerne Dach hohl nach innen und trägt die Glocke: unten fast senkrecht, oben gewölbt
+    const ds = near ? 32 : 16;
+    F.kuppel(0, H0 + 0.6, zc, [[20.6, 0], [17.6, 2], [15.2, 4.6], [13.7, 7.8], [12.9, 11.4], [12.8, 14.6]], D.sand, { seg: ds, top: false });
+    F.lathe(0, 38, zc, [[12.8, 0], [13.3, 0.3], [13.3, 0.9], [12.3, 1.3]], D.light, { seg: ds, bottom: true });
+    F.kuppel(0, 39.2, zc, [[12.2, 0], [12.35, 2.4], [12.25, 6], [11.8, 9.6], [10.8, 13.2], [9.2, 16.6], [7.2, 19.4], [5.1, 21.6], [4.7, 22.4]], D.sand, { seg: ds, g: [0.94, 1.05], top: false });
+    for (const [y, r] of [[41.3, 12.32], [44, 12.28]]) F.lathe(0, y, zc, [[r, 0], [r + 0.22, 0.12], [r + 0.22, 0.42], [r, 0.55]], D.light, { seg: ds, top: false, bottom: true });
+    for (let k = 0; k < 8; k++) b.at(0, 0, zc, k * Math.PI / 4, () => {
+      // Fenster in der Glocke, weiter oben kleine Luken
+      for (const [y, r, w, h] of [[45.6, 12.2, 2.2, 4.4], [56, 9.3, 1.4, 1.8]]) {
+        F.box(0, y, r - 0.7, w, h, 1.5, D.light, { bottom: true, skip: 'k' });
+        F.extrude([[-w / 2 - 0.25, y + h], [w / 2 + 0.25, y + h], [0, y + h + w * 0.5]], r - 1.6, r + 0.2, D.light, { caps: 'fb' });
+        b.at(0, 0, r + 0.05, 0, () => G.rect(0, y + 0.5, 0.02, w * 0.6, h - 0.9, D.pane));
       }
-    }
-    // Tambour und Glocke (unten stark gekehlt, oben gewölbt), alles aus Sandstein; dunkle Flecken am Fuß
-    const ds = near ? 24 : 12;
-    const y1 = H0 + 0.6;
-    F.cyl(0, y1, zc, 17.0, 17.0, 3.4, D.light, { seg: ds });
-    const radius = 13.6;
-    F.cyl(0, y1 + 3.4, zc, radius, radius, 7, D.sand, { seg: ds, top: false, g: [0.9, 1.02] });
-    if (near) {
-      // Die Fenster sitzen auf jeder zweiten Facette. Abstand zur Fläche statt zum Eckpunkt.
-      const wand = radius * Math.cos(Math.PI / ds);
-      for (let i = 0; i < ds; i += 2) {
-        const a = ((i + 0.5) / ds) * TAU;
-        b.at(Math.sin(a) * wand, 0, zc + Math.cos(a) * wand, a, () => flatArch(b, 0, y1 + 4.2, 1.8, 4.2, D.light, D.pane, 0.2));
-      }
-    }
-    const yb = y1 + 10.4;
-    const bell = [[16.4, 0], [14.6, 1.0], [13.4, 2.6], [12.9, 5], [13.1, 8.5], [12.9, 12], [11.9, 16.5], [9.8, 20.6], [6.9, 24.2], [4.6, 26.4]];
-    F.kuppel(0, yb, zc, bell, [D.mid, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand], { seg: ds, g: [0.86, 1.08], bottom: true });
-    // Laterne: Säulenkranz, kleine Haube, Spitze, goldene Kugel und Kreuz
-    const ly = yb + 26.4;
-    // (Ringe und Hauben, die über ihren Unterbau ragen, mit Untersicht: Man schaut zu ihnen hinauf – Code-Audit 6)
-    F.cyl(0, ly, zc, 4.9, 4.9, 0.6, D.light, { seg: near ? 12 : 8, bottom: true });
-    F.cyl(0, ly + 0.6, zc, 3.4, 3.4, 7.4, near ? D.pane : D.mid, { seg: near ? 12 : 8, top: false });
-    if (near) for (let i = 0; i < 8; i++) {
-      const a = ((i + 0.5) / 8) * TAU;
-      F.cyl(Math.sin(a) * 3.9, ly + 0.6, zc + Math.cos(a) * 3.9, 0.4, 0.36, 7.4, D.light, { seg: 6, top: false });
-    }
-    F.cyl(0, ly + 8, zc, 4.7, 4.7, 0.8, D.light, { seg: near ? 12 : 8, bottom: true });
-    F.kuppel(0, ly + 8.8, zc, [[4.0, 0], [3.6, 1.6], [2.4, 3.4], [1.0, 4.8], [0.6, 5.4], [0.5, 9.4], [0.25, 11.6]], D.sand, { seg: near ? 12 : 8 });
-    F.ball(0, ly + 12.6, zc, 0.85, D.gold, { ws: 8, hs: 5 });
-    F.box(0, ly + 13.2, zc, 0.24, 3.4, 0.24, D.gold);
-    F.box(0, ly + 15.3, zc, 1.5, 0.24, 0.24, D.gold);
+    });
+    // Die Laterne ist offen: acht Pfeiler mit Bögen, darüber die dunkle Haube, die goldene Kugel und das Kreuz
+    F.lathe(0, 61.7, zc, [[5, 0], [5, 0.5], [4.5, 0.7], [4.5, 3.2], [5, 3.5], [5, 4.3], [4.6, 4.3]], D.light, { seg: near ? 16 : 8, bottom: true });
+    const [r, y0] = [3.9, 66];
+    const halb = r * Math.tan(Math.PI / 8);
+    for (let k = 0; k < 8; k++) b.at(0, 0, zc, k * Math.PI / 4, () => F.extrude([[-halb, y0], [halb, y0], [halb, y0 + 8.4], [-halb, y0 + 8.4]], r - 0.7, r, D.sand, { caps: 'fb', holes: [arch(0, halb * 1.1, y0 + 0.9, 6.3, near ? 8 : 4)] }));
+    F.lathe(0, y0 + 8.3, zc, [[4.3, 0], [4.8, 0.4], [4.8, 1], [4.2, 1.1]], D.light, { seg: 8, a0: Math.PI / 8, bottom: true });
+    F.kuppel(0, y0 + 9.3, zc, [[4.1, 0], [4.3, 0.8], [3.8, 2.1], [2.5, 3.2], [1.4, 4], [1.1, 4.9], [0.6, 5.9], [0.3, 7.2]], blei, { seg: near ? 16 : 8, bottom: true });
+    F.ball(0, y0 + 16.9, zc, 0.7, D.gold, { ws: 8, hs: 5 });
+    F.box(0, y0 + 17.4, zc, 0.24, 1.4, 0.24, D.gold);
+    F.box(0, y0 + 18, zc, 0.9, 0.22, 0.24, D.gold);
   });
   return { w: 36, d: 37, h: 68 };
 });
