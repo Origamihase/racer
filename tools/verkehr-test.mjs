@@ -397,6 +397,164 @@ const real = {};
   }
 }
 
+// #541: Der Sportwagen hinter der Lücke kann das Mehrtempo abbauen,
+// aber nicht mehr anhalten, wenn Adam und die Streife gleichzeitig bremsen.
+{
+  // Befindet er sich schon vor der Lücke, braucht er Platz zum Ausweichen.
+  const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
+  const { FAHRER } = await import('../src/world/fahrer.js');
+  const { Player } = await import('../src/game/player.js');
+  const { sirenAt } = await import('../src/game/game.js');
+  for (const [v, u, d] of [[110, 204, 150], [90, 198, 122]]) for (const ruf of ['ohne', 'normal', 'bezahlt']) {
+    const P = new Player();
+    P.reset({ vmax: 3, bremse: 2 });
+    Object.assign(P, { s: 8500, x: LANE(0), speed: v * KMH, cruiseSet: v * KMH });
+    const h = 1 / 30;
+    const B = buehne({ spieler: P, keim: 3, env: { difficulty: 1, leftOpen: false, rain: 0 } });
+    B.tr.update(h, 0, P, B.env);
+    const sport = B.auto(P.s - d, 0, u, { kind: 'sport' });
+    if (d === 122) B.wechsle(sport, 1, { blinken: 0.9, dauer: 2.4, fest: true });
+    const ehrenrunde = ruf === 'bezahlt';
+    const versuch = () => B.tr.police(P.s, 'X', P.speed, { ehrenrunde });
+    let pol = ruf === 'ohne' ? null : versuch();
+    if (d === 122 && ruf !== 'ohne') ok(!pol, 'Die Polizei stört das Ausweichen des Sportwagens');
+    let ton = false, vorbei = false, bremse = 0;
+    for (let i = 0; i < 240; i++) {
+      // Wie bei sobald() nach einer Sekunde erneut nach einer Lücke suchen.
+      if (ehrenrunde && !pol && i && i % 30 === 0) pol = versuch();
+      const vorher = sport.speed;
+      P.update(h, { steer: 0, brake: P.speed > 0.1 ? 1 : 0 }, { wet: 0 });
+      B.tr.update(h, (i + 1) * h, P, B.env);
+      if (sport.lane === 1 && sport.s > P.s) vorbei = true;
+      bremse = Math.max(bremse, (vorher - sport.speed) / h);
+      if (pol && sirenAt(pol.s - P.s) > 0) ton = true;
+    }
+    if (d === 122) ok(vorbei, 'Der Sportwagen ist nicht ausgewichen');
+    ok(bremse <= FAHRER.bNot + 0.01 && B.tr.cars.includes(sport), ruf + ' bremst den Sportwagen aus ' + d + ' m um ' + bremse.toFixed(2) + ' m/s²');
+    if (ehrenrunde) ok(ton, 'Die Ehrenrunde kommt nach dem Warten auf den Sportwagen nicht in Hörweite');
+  }
+}
+
+// #541, Lauf 71. Ein Unachtsamer zieht vor Adam. Ab dem ersten Blinken
+// hält er die Bremstaste. Ohne Kraftaufbau der Taste schienen selbst 75 m
+// trocken und 90 m nass genug. Auf 7 % Gefälle krachte es nach 3,95 und 4,40 s.
+{
+  const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
+  const { Player } = await import('../src/game/player.js');
+  const { curveTable } = await import('../src/curve.js');
+  const { KINDS } = await import('../src/game/course.js');
+  const dt = 1 / 60;
+  // Auf der freien Strecke der Abstand bei der Entscheidung, sonst beim Start
+  // des Anlaufs. Vor der Baustelle bremst er nach dem Wechsel weiter, hinter
+  // dem Lkw noch während des Blinkens, vor der Kurve erst nach dem Entschluss.
+  for (const [lage, rain, gap, soll] of [
+    ['frei', 1, 54, false], ['frei', 1, 75, false],
+    ['frei', 0, 75, false], ['frei', 0, 76, true],
+    ['frei', 1, 90, false], ['frei', 1, 93, true],
+    ['Regentempo', 1, 93, false], ['Regentempo', 1, 120, true],
+    ['Baustelle', 1, 165, false], ['Baustelle', 1, 235, true],
+    ['Lkw', 1, 146, false], ['Lkw', 1, 170, true],
+    ['Stau', 0, 178, false], ['Stau', 0, 255, true],
+    ['Kurve', 1, 95, false], ['Kurve', 1, 165, true],
+  ]) {
+    const stau = lage === 'Stau';
+    const lkw = lage === 'Lkw' || stau;
+    const kurve = lage === 'Kurve';
+    const anlauf = stau ? 60 : lkw ? 36 : kurve || lage === 'Baustelle' ? 60 : 0;
+    const kmh = stau ? 140 : kurve ? 160 : anlauf ? 120 : 132;
+    const spur = lkw ? 2 : 3;
+    const P = new Player();
+    P.reset({ vmax: 3, bremse: 0 });
+    Object.assign(P, { s: 8500, x: LANE(spur), speed: 261 * KMH, cruiseSet: 261 * KMH });
+    const B = buehne({ keim: 3, spieler: P, env: { difficulty: 1, leftOpen: false, rain } });
+    B.tr.update(dt, 0, P, B.env);
+    const wunsch = lage === 'Regentempo' ? kmh : kmh / B.tr.beiNaesse(1, false);
+    const c = B.auto(P.s + gap, lkw ? 3 : 2, kmh, { kind: anlauf ? 'kompakt' : 'sport', wunsch, fahrer: { careless: true, hoef: 0, geduld: 1.5 } });
+    c.s += (P.len + c.len) / 2;
+    c.decideIn = (anlauf + 0.5) * dt;
+    if (lkw) {
+      const o = B.auto(c.s + (stau ? 41 : 55), 3, 90, { kind: 'lkw', bleibt: true, wunsch: 90 / B.tr.beiNaesse(1, true) });
+      o.s += (c.len + o.len) / 2;
+      if (stau) {
+        // Vor dem Lkw fährt ein noch langsamerer Wagen. Beim Blinken
+        // bremst der Lkw schon, bis zum Ausscheren wird die Lücke enger.
+        const z = B.auto(o.s + 15, 3, 35, { bleibt: true });
+        z.s += (o.len + z.len) / 2;
+      }
+    }
+    if (lage === 'Baustelle') B.tr.work = { s0: c.s + 273 };
+    const bogen = c.s + 324;
+    const schritt = (i) => {
+      if (kurve) for (let j = 0; j < curveTable.n; j++) {
+        const d = curveTable.d0 + j * curveTable.ds;
+        const k = KINDS.ab.kmax * Math.max(0, Math.min(1, 1 - (bogen - P.s - d) / KINDS.ab.t));
+        curveTable.set(j, 0, -d, 0, 0, k, 0, 0);
+      }
+      return B.tr.update(dt, i * dt, P, B.env).some((e) => e.type === 'crash');
+    };
+    const env = { wet: rain, grade: stau || kurve || lage === 'Baustelle' ? 0 : -0.07 };
+    for (let i = 1; i <= anlauf + 1; i++) {
+      if (anlauf) P.update(dt, { steer: 0 }, env);
+      schritt(i);
+    }
+    const zieht = c.change?.to === spur;
+    const was = 'Unachtsamer vor Mini Adam, ' + lage + ', ' + gap + ' m, Regen ' + rain;
+    ok(zieht === soll, was + ' nimmt die Lücke: ' + zieht);
+    if (zieht) {
+      // Beim Überholen darf der Unachtsame bis zu einer halben Sekunde
+      // blinken. Gerade dann bremst er noch länger hinter dem Lkw.
+      if (lage === 'Lkw') c.change.delay = 0.5;
+      let unfall = false;
+      for (let i = 2; i < 10 * 60 && P.speed > c.speed - 1; i++) {
+        P.update(dt, { steer: 0, brake: 1, brakeKey: true }, env);
+        if (schritt(i + anlauf)) { unfall = true; break; }
+      }
+      ok(!unfall && P.speed <= c.speed && c.s - P.s > (P.len + c.len) / 2, was + ' lässt trotz Vollbremsung zu wenig Platz');
+    }
+    if (kurve) curveTable.flat();
+  }
+}
+
+// Auch wenn es erst nach dem Entschluss zu regnen anfängt oder stärker
+// regnet. Mit derselben Lücke wie im Trockenen kam es im ersten Schauer
+// nach 3,55 s zum Unfall. Der Fahrer sieht die Front, fährt aber bis dahin
+// sein normales Tempo. Eine alte Vorhersage darf nicht weiter zählen.
+{
+  const { makeStream } = await import('./stream-sim.mjs');
+  const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
+  const { FAHRER } = await import('../src/world/fahrer.js');
+  const zufall = Math.random;
+  const cam = new PerspectiveCamera();
+  for (const [front, level, target, gap, soll] of [
+    [0, 0, 0, 76, true], [0.01, 0, 0, 76, false], [0.01, 0, 0, 132, true],
+    [0, 0.3, 0.95, 81, false], [0, 0.3, 0.95, 132, true], [0, 0.3, 0, 81, true],
+  ]) {
+    const { game: g, p } = makeStream({ seed: 3, upgrades: { vmax: 3, bremse: 0 } });
+    const B = buehne({ keim: 3, spieler: p });
+    g.traffic = B.tr;
+    Object.assign(g.weather, { active: target > 0, level, front, next: 0.95, target, dur: 50, announced: true });
+    Object.assign(p, { s: 8500, x: LANE(3), speed: 261 * KMH, cruiseSet: 261 * KMH });
+    const ctl = { steer: 0, grade: -0.07 };
+    const wunsch = 132 / (1 - FAHRER.nass.tempo * level);
+    // Im ersten Schritt fährt Adam noch mit Tempomat bis zur Entscheidung.
+    const c = B.auto(p.s + gap + p.speed * dt, 2, 132, { kind: 'sport', wunsch, fahrer: { careless: true, hoef: 0, geduld: 1.5 } });
+    const len = (c.len + p.len) / 2;
+    c.s += len;
+    c.decideIn = dt / 2;
+    g.update(dt, ctl, cam);
+    const zieht = c.change?.to === 3;
+    const was = (front ? 'Schauer zieht auf' : 'Regen ' + level + ' → ' + target) + ', ' + gap + ' m';
+    ok(zieht === soll, was + ' nimmt die Lücke: ' + zieht);
+    ok(Math.abs(c.speed / KMH - 132) < 0.01, was + ' ändert das Tempo schon vor dem Regen');
+    if (!zieht) continue;
+    for (let i = 0; i < 10 * 60 && p.speed > c.speed - 1 && !g.stats.crashes; i++) {
+      g.update(dt, { ...ctl, brake: 1, brakeKey: true }, cam);
+    }
+    ok(!g.stats.crashes && p.speed <= c.speed && c.s - p.s > len, was + ' trotz Vollbremsung zu wenig Platz');
+  }
+  Math.random = zufall;
+}
+
 // Steht Mini Adam auf derselben Spur auf der Bremse, reicht der Abstand
 // zum anderen Wagen allein nicht. Der Auffahrschutz darf nicht eingreifen.
 {
@@ -435,7 +593,7 @@ const real = {};
   const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
   const { FAHRER } = await import('../src/world/fahrer.js');
   const { Player } = await import('../src/game/player.js');
-  for (const [v, va, vb] of [[165, 180, 178], [190, 205, 202]]) for (const fps of [20, 30, 60]) {
+  for (const [v, va, vb] of [[60, 155, 165], [165, 180, 178], [190, 205, 202]]) for (const fps of [20, 30, 60]) {
     const P = new Player();
     P.reset({ vmax: 3, bremse: 2 });
     Object.assign(P, { s: 16500, x: LANE(0), speed: v * KMH, cruiseSet: v * KMH });

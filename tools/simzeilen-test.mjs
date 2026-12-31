@@ -71,6 +71,83 @@ console.error = (...a) => (fehler.push(a.map(String).join(' ').slice(0, 200)), f
   sp.stopAll();
 }
 
+// #541. Bei Empfang eingereiht, vor dem Gong im Funkloch. OMI spricht ihren Satz zu Ende.
+for (const fall of ['zitat', 'jobs', 'radio']) {
+  for (const netz of [true, false]) {
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 36, endless: true, live: true });
+    const g = S.game;
+    S.step(20);
+    const sp = new Speech();
+    g.speech = sp;
+    const st = g.studio;
+    Object.defineProperty(sp, 'hoerbar', { value: true });
+    st.last = st.until = g.voiceUntil = g.dsHold = 0;
+    st.extra = st.cheer = st.liste = null;
+    st.due = st.greetIn = 60;
+    const titel = 'Der Chat feiert die Fahrt. Einer jubelt sogar: Bimmel hurra!';
+    const starts = [];
+    let fertig = 0;
+    let gong = 0;
+    const ui = g.ui.studio;
+    g.ui.studio = (t, d) => (starts.push([t, g.funkloch]), ui(t, d));
+    g.audio.tone = (f) => { if (f === 659.25) gong++; };
+    const zeit = new Map();
+    const timer = globalThis.setTimeout;
+    const aus = globalThis.clearTimeout;
+    let ms = 0;
+    let id = 0;
+    globalThis.setTimeout = (fn, dauer = 0) => (zeit.set(++id, { fn, bis: ms + dauer }), id);
+    globalThis.clearTimeout = (i) => zeit.delete(i);
+    const schritt = () => {
+      S.step(S.DT);
+      ms += S.DT * 1000;
+      for (const [k, t] of [...zeit]) {
+        if (t.bis > ms || !zeit.delete(k)) continue;
+        t.fn();
+      }
+    };
+    try {
+      sp.say('Die Straße ist frei.', 'board', { dauer: 3 });
+      if (fall === 'radio') {
+        g.onRadio('bananensaft', () => fertig++);
+        for (let i = 0; i < 21; i++) schritt();
+      } else {
+        if (fall === 'jobs') g.fiveVorlesen();
+        else st.remember(titel, 30, 9);
+        st.update();
+      }
+      sp.current.fertig();
+      if (fall !== 'radio') st.update();
+      ok(sp.queue.some((q) => /^sprachstudio/.test(q.voiceKey)), fall + ' wartet nicht');
+      ok(starts.length === 0, 'Start vor Ende der Satzpause');
+      if (!netz) g.bildWeg(3, { stumm: true, danach: () => {} });
+      for (let i = 0; i < 10; i++) schritt();
+      const jetzt = gong;
+      for (let i = 0; i < 12; i++) schritt();
+      const zeilen = S.log.chat.filter((m) => m.t > 20 && m.text === 'Bimmel hurra! 🔔');
+      const soll = netz ? 1 : 0;
+      if (!netz) ok(!g.radioDuck || sp.busy, fall + ' Radio trotz Stille immer noch leise');
+      ok(starts.length === soll && jetzt === soll, fall + ' beginnt im Funkloch oder fehlt bei Empfang');
+      ok(zeilen.length === (fall === 'zitat' ? soll : 0), fall + ' falsche Chatzeilen');
+      if (fall === 'radio') ok(fertig === 1 - soll, 'Radio zu früh oder zu spät freigegeben');
+      if (fall === 'jobs' && !netz) {
+        // In der Zwischenzeit kann etwa OMI noch ein neues Ziel ansagen.
+        // Spielzeit und die Wecker der echten Warteschlange gemeinsam laufen lassen.
+        for (let i = 0; i < 1800 && !starts.length; i++) schritt();
+        ok(starts.length === 1 && starts[0][1] <= 0 && st.liste?.i === 1, 'Jobliste wartet nicht oder überspringt den Anfang');
+      }
+      if (fall === 'radio') {
+        sp.current?.fertig?.();
+        ok(fertig === 1, 'Radio nicht genau einmal freigegeben');
+      }
+      sp.stopAll();
+    } finally {
+      globalThis.setTimeout = timer;
+      globalThis.clearTimeout = aus;
+    }
+  }
+}
+
 console.error = fehler0;
 console.log(`simzeilen-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

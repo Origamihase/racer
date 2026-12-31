@@ -452,6 +452,10 @@ function teil2() {
   const alle = Object.entries(erg);
   const summe = (z, f) => z.reduce((s, q) => s + f(q), 0);
 
+  // #541, Lauf 71: In „regen“, Keim 1, wollte ein Unachtsamer bei 371,45 s vor Mini Adam
+  // von Spur 2 auf 1. Frei waren 30,29 m, mit Serienbremse braucht er 42,15 m. Ohne
+  // diesen Wechsel 7 starke und 0 Notbremsungen statt 13 und 5. Über die 20 Fahrten
+  // 111 und 7 statt 117 und 12. Die Grenzen je 100 Auto-Kilometer bleiben unverändert.
   // niemand muss notbremsen (alt: rot)
   for (const [name, r] of alle) ok(r.bremsNot <= grenze('notbremsung'), `${name}: ${f1(r.bremsNot, 2)} Notbremsungen je 100 Auto-Kilometer (Grenze ${GRENZEN.notbremsung})`);
   // und niemand muss versetzt werden, weil er sonst in einem anderen steckte: Den Abstand hält der Fahrer, nicht das

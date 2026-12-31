@@ -593,10 +593,13 @@ export class Player {
       if (throttle <= 0.02 && brake <= 0.02) {
         // ohne Pedal: Rekuperation (REGEN), mit leerem Akku rollt er wie bisher schwer aus
         const rg = this.empty ? 0 : regenDecel(v, this.opts.regen);
-        acc -= drag + rg + (this.empty ? 1.4 : 0);
+        acc -= drag + rg;
         this.regenSum += rg * hSchritt;
         this.regenE = (this.regenE || 0) + rg * v * hSchritt;
       }
+      // Leer darf ein leichter Druck auf die Bremse das Ausrollen nicht
+      // verlängern oder ihn bergab sogar wieder beschleunigen.
+      if (this.empty) acc = Math.min(acc, -drag - 1.4);
       acc -= slope;
       // über der Obergrenze sanft herunter (Software-Drossel: Höchsttempo, beim braven Fahrer das Tempolimit und der Halt)
       if (v > top) acc = Math.min(acc, -fall - clamp((v - top) * 0.8, 0.3, v > vmax ? 1.5 : 2.5));
@@ -635,6 +638,7 @@ export class Player {
     if (stop > 0.02) acc = -R.brake * stop * (1 - wet * 0.18);
     else if (drive > 0.02) acc = drive * R.acc;
     else acc = -R.coast;
+    if (this.empty) acc = Math.min(acc, -R.coast);
     // Steigung voraus heißt Gefälle hinter dem Wagen: rückwärts rollt er dort etwas leichter (wie vorwärts gedämpft)
     acc += G * grade * 0.55;
     if (v > top) acc = Math.min(acc, -R.soft - (v - top) * 4);
