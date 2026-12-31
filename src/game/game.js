@@ -872,8 +872,9 @@ export class Game {
       // Fiel sein Zitat eben erst, mit anderen Worten drumherum, kommt ohne neuen Wurf ein anderer Satz: einer, der heute noch
       // nicht dran war, sonst einer, der lange zurückliegt. Hat der Vorrat nichts anderes, bleibt es bei ihm (mit ruhe: keiner)
       const wurf = rnd();
+      const lange = saetze.filter((l) => wann.has(l) && !this.eben(l));
       line = this.andererSatz(dran, wurf) || this.andererSatz(heuteNeu, wurf)
-        || this.andererSatz(aelteste(saetze.filter((l) => wann.has(l) && !this.eben(l)), (l) => wann.get(l)), wurf)
+        || this.andererSatz(aelteste([...lange], (l) => wann.get(l)), wurf) || this.andererSatz(lange, wurf)
         || (ruhe ? '' : dran[Math.floor(wurf * dran.length)]);
       if (!line) return '';
       wann.set(line, ++this.chatNr);
