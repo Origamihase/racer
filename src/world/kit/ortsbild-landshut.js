@@ -5,7 +5,7 @@
 import { DECKE, FASSADE, HOLZ, LACK, PAL as P, PUTZ, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { DACH } from '../../curve.js';
-import { bauwerk, klinker, platzpflaster } from './ortsbild-bau.js';
+import { bauwerk, klinker, platzpflaster, sockelMitTor } from './ortsbild-bau.js';
 import { arch } from './haus-bau.js';
 import { chamfer, circle, loft, outward } from './wahrzeichen-formen.js';
 import { DUNKEL, strebepfeiler } from './ortsbild-grossstadt.js';
@@ -445,7 +445,7 @@ function turm(b) {
   const { ziegel, weiss, helm, gruen, rund, gold, blind, ziffer, sockel, tief, tuer, stein } = FARBE;
   const { r } = TURM;
   F.box(0, 0, 0, 2 * r, H(54), 2 * r, ziegel, { skip: 'bt' });
-  F.box(0, 0, 0, 2 * r + 0.5, 1.6, 2 * r + 0.5, sockel, { skip: 'b' });
+  sockelMitTor(F, 2 * r, 2 * r, 1.6, 0.25, sockel, [[3, 0, 3]]); // (offen vor dem Westportal)
   gurt(b, 31, r + 0.14, 0.3);
   gurt(b, 42.3, r + 0.1, 0.18);
   gurt(b, 48.4, r + 0.12, 0.2);

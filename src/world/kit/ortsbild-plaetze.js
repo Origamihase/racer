@@ -106,7 +106,7 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
   b.at(xq, 0, zq, 0, () => {
     masswerk(b, -0.2, 4.3, 1.5, 4.5, 3, hell, 0.2);
     for (const s of [-1, 1]) b.at(s * (bq / 2 - 0.35), 0, 0, 0, () => strebepfeiler(b, [[0.9, 0], [0.9, 4], [0.55, 4.7], [0.55, 6.2], [0, 7.2]], 0.72, stein));
-    F.extrude([[-3.3, 0], [2.2, 0], [2.2, 0.4], [-3.3, 0.4]], 0, 0.12, gesims, { caps: 'f' });
+    F.extrude([[-3.3, 0], [0.33, 0], [0.33, 0.4], [-3.3, 0.4]], 0, 0.12, gesims, { caps: 'f' }); // (bis an die Pforte)
     b.at(0, 0, 0, -Math.PI / 2, () => F.extrude([[0, 4.15], [1, 3.45], [1, 3.55], [0, 4.28]], -2.6, 3.35, DECKE.blech));
     F.extrude(arch(1.15, 1.7, 0, 2.95, n, true), 0, 0.1, hell, { caps: 'f' });
     b.at(0, 0, 0.09, 0, () => loch(b, 1.15, 0, 1.25, 2.6, true, holz));

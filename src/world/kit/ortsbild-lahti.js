@@ -98,16 +98,16 @@ export const sprungschanzen = davorFrei(teil(45, 17.6, 36, b => {
   for (const s of SCHANZEN) { hang(b, s); anlauf(b, s); }
   // Das Freibad im Auslauf: rote Wanne, blaues Wasser, gelbe Leinen
   const [px, pz, pw, pd] = [-8.6, -3.5, 10.6, 4.4];
-  F.box(px, 0.3, pz, pw + 0.9, 0.62, pd + 0.9, STEIN.hellsand, { skip: 'b' });
+  F.box(px, 0, pz, pw + 0.9, 0.92, pd + 0.9, STEIN.hellsand, { skip: 'b' });
   for (const [x, z, w, d] of [[px, pz + pd / 2 + 0.16, pw + 0.6, 0.32], [px, pz - pd / 2 - 0.16, pw + 0.6, 0.32], [px - pw / 2 - 0.16, pz, 0.32, pd], [px + pw / 2 + 0.16, pz, 0.32, pd]]) F.box(x, 0.9, z, w, 0.22, d, LACK.geranie, { skip: 'b' });
   W.poolRect(px, 1.02, pz, pw, pd, mix(SURF, LACK.himmel, 0.15), { rings: 0.06 });
   if (!lod) for (let i = 0; i < 5; i++) F.box(px + (i - 2) * 1.8, 1.04, pz, 0.09, 0.05, pd, LACK.sonne, { skip: 'b' });
   // Rechts die Tribüne unter ihrem langen Dach, links die Umkleiden
-  for (let i = 0; i < 4; i++) F.box(18.2, 0.4, -6.4 - i * 1.1, 6.6, 1 + i * 0.75, 1.1, i % 2 ? HOLZ.honig : HOLZ.hell, { skip: 'b' });
-  F.box(18.2, 0.4, -11, 6.8, 6.2, 0.9, FASSADE.weiss, { skip: 'b' });
+  for (let i = 0; i < 4; i++) F.box(18.2, 0, -6.4 - i * 1.1, 6.6, 1.4 + i * 0.75, 1.1, i % 2 ? HOLZ.honig : HOLZ.hell, { skip: 'b' });
+  F.box(18.2, 0, -11, 6.8, 6.6, 0.9, FASSADE.weiss, { skip: 'b' });
   b.G.box(18.2, 4.7, -10.52, 6.2, 1.1, 0.06, P.glassDark, { skip: 'k', licht: b.brennt(3, 2) });
   b.dach(() => F.quad([14.6, 6.7, -8.6], [21.8, 6.7, -8.6], [21.8, 7.4, -11.7], [14.6, 7.4, -11.7], FASSADE.blech, { beide: true }));
-  F.box(-18.6, 0.3, -4.6, 5.4, 2.7, 3, FASSADE.weiss, { skip: 'b' });
+  F.box(-18.6, 0, -4.6, 5.4, 3, 3, FASSADE.weiss, { skip: 'b' });
   b.dach(() => F.box(-18.6, 3, -4.6, 5.9, 0.28, 3.5, FASSADE.blech, { bottom: true }));
   b.at(-18.6, 0, -3.1, 0, () => { for (const x of [-1.7, 0, 1.7]) b.win(x, 1.3, 1.2, 0.9, { frame: FASSADE.kiesel, cross: 0 }); });
   flutlicht(b, -15, 0.4, -7.6, 17);

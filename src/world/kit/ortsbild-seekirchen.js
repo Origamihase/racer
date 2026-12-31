@@ -4,7 +4,7 @@
 import { BACKSTEINE, DECKE, FASSADE, HOLZ, LACK, PAL as P, PUTZ, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { arch, archWin, clock } from './haus-bau.js';
-import { bruchstein, davorFrei, klinker, teil } from './ortsbild-bau.js';
+import { bruchstein, davorFrei, klinker, sockelMitTor, teil } from './ortsbild-bau.js';
 import { fachwerk } from './ortsbild-fachwerk.js';
 import { ufer } from './ortsbild-hafenstadt.js';
 import { loft, ngon } from './wahrzeichen-formen.js';
@@ -228,8 +228,9 @@ export const pfarrkircheMellieha = davorFrei(teil(33, 17, 37, b => {
     F.box(0, y, vorn - 1.3, 11.2, 0.7, 3.2, kalkhell, { bottom: true });
     beide(s => F.box(s * 8.4, y + 0.02, vorn - 2.7, 7.2, 0.7, 7.2, kalkhell, { bottom: true }));
   }
-  F.box(0, 0, vorn - 1.3, 10.9, 1.2, 3.1, kalkhell, { skip: 'b' });
-  beide(s => F.box(s * 8.4, 0, vorn - 2.7, 6.9, 1.22, 6.9, kalkhell, { skip: 'b' }));
+  // die Sockel, offen vor den drei Portalen
+  b.at(0, 0, vorn - 1.3, 0, () => sockelMitTor(F, 10.4, 2.6, 1.2, 0.25, kalkhell, [[0, 0, 1.6]]));
+  beide(s => b.at(s * 8.4, 0, vorn - 2.7, 0, () => sockelMitTor(F, 6.4, 6.4, 1.22, 0.25, kalkhell, [[0, 0, 1.35]])));
 }));
 
 // ==== Gutshaus Bröllin ====================================================================================================================

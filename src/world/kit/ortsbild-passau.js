@@ -453,7 +453,7 @@ function residenz(b) {
   const reihe = Array.from({ length: 14 }, (_, i) => i);
   const amPortal = i => i === 2 || i === 11;
   bogenwand(b, HALB + 0.17, reihe.filter(i => !amPortal(i)).map(achse));
-  F.box(0, 0, 0.12, 2 * HALB + 0.5, SOCKEL, 0.26, sockel, { skip: 'kb' });
+  for (const [l, r] of [[-HALB - 0.25, -PORTAL - 1.45], [1.45 - PORTAL, PORTAL - 1.45], [PORTAL + 1.45, HALB + 0.25]]) F.box((l + r) / 2, 0, 0.12, r - l, SOCKEL, 0.26, sockel, { skip: 'kb' }); // (offen vor den Portalen)
   for (const s of [-1, 1]) F.box(s * (HALB + 0.12), 0, -D / 2 - 0.01, 0.26, SOCKEL, D, sockel, { skip: s > 0 ? 'lbf' : 'rbf' });
   for (const i of reihe) {
     const x = achse(i);

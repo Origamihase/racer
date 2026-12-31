@@ -4,7 +4,7 @@
 // Gerechnet wird in echten Metern, S macht daraus die Größe im Spiel. +z zeigt zum Platz, z = 0 ist die Front des Rathauses.
 import { DECKE, FASSADE, HOLZ, LACK, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
-import { bauwerk, bruchstein, platzpflaster, quader } from './ortsbild-bau.js';
+import { bauwerk, bruchstein, platzpflaster, quader, sockelMitTor } from './ortsbild-bau.js';
 import { arch } from './haus-bau.js';
 import { circle, outward } from './wahrzeichen-formen.js';
 import { DUNKEL } from './ortsbild-grossstadt.js';
@@ -109,7 +109,7 @@ function rathaus(b) {
   const { stein, sims, band, schiefer, rinne, kamin, eisen, kupfer, tief, tuer } = FARBE;
   const mz = T / 2;
   F.box(0, 0, mz, 2 * B, TRAUFE - 0.06, -T, stein, { skip: 'bt' });
-  F.box(0, 0, mz, 2 * B + 0.3, 0.62, -T + 0.3, sims, { skip: 'b' });
+  b.at(0, 0, mz, 0, () => sockelMitTor(F, 2 * B, -T, 0.62, 0.15, sims, [[0, 8.4, 0.75]]));
   for (const y of [4.4, 10.05]) F.box(0, y, mz, 2 * B + 0.26, 0.17, -T + 0.26, y < 9 ? band : mix(band, sims, 0.25), { bottom: true });
   F.box(0, 14.15, mz, 2 * B + 0.24, 0.3, -T + 0.24, sims, { bottom: true });
   F.box(0, 14.42, mz, 2 * B + 0.6, 0.3, -T + 0.6, sims, { bottom: true });
