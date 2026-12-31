@@ -135,6 +135,15 @@ const gleich = (ist, soll, was) => ok(ist === soll, `${was}: „${ist}“ statt 
     // (ein ganzes Wort muss es sein: „Rest.“, „am 1.1.“ und „Stadt“ bleiben)
     ...['Das war der Rest. Danke!', 'Stadt und Stein.', 'Der Seehafen und die Tortenplatte.'].map((t) => [t, t]),
   ]) gleich(aussprache(satz), soll, 'gemessen am 31.12.2026');
+  // Ortsnamen, wie man sie dort spricht, nach der Lautschrift der Wikipedia: Titisee und Lodz mit kurzem Vokal, das polnische ł wie in
+  // „Kwomnitze“, Helsingborg mit j am Ende. „Bad Krozingen“ bekam ein langes o, das es nicht hat (gemessen am 31.12.2026)
+  for (const [satz, soll] of [
+    ['Das neue Ziel lautet Titisee-Neustadt.', 'Das neue Ziel lautet Tittihsee-Neustadt.'],
+    ['Weiter nach Bad Krozingen.', 'Weiter nach Bad Krozingen.'],
+    ['Weiter nach Helsingborg, Kolding und Lodz.', 'Weiter nach Hels-Ingborj, Kolleng und Lottsch.'],
+    ['Das neue Ziel lautet Slubice.', 'Das neue Ziel lautet Swubitze.'],
+    ...[['Sławno', 'Swaffno'], ['Sławoborze', 'Swawobosche'], ['Słupca', 'Swupza'], ['Włocławek', 'Fwozwaweck'], ['Kłomnice', 'Kwomnitze'], ['Mont-roig del Camp', 'Munrotsch del Kamm'], ['Évora Monte', 'Äwurra Monte'], ['Echallens', 'Eschall-Ang']].map(([ort, laut]) => [`Rasthof ${ort}`, `Rasthof ${laut}`]),
+  ]) gleich(aussprache(satz), soll, 'Ortsname');
   // vor einem Bindestrich liest eine Stimme „TV“ nicht mehr als „Te-Vau“
   gleich(lautschrift('Willkommen bei BrunnenTV, der BrunnenTV-Folge aus der SkylineTV-LIVE-Stadt!'), 'Willkommen bei BrunnenTV, der Brunnen TV-Folge aus der Skyline TV-LIVE-Stadt!', 'TV mit Bindestrich');
 }
