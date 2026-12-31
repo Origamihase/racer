@@ -990,7 +990,9 @@ export const CHAT = {
   // nach dem Megafon (Taste H, Game.useMegafon): Auf jede Durchsage antwortet einer
   megafon: ['[nichtgifhorn] Wie in Gifhorn 📢', 'MEGAFON 😂', 'Platz da!'],
   trunk: ['Kofferraum auf! 😂', 'Was ist da drin?', 'Bitspende-Eskalation', 'Konfetti im Kofferraum?'],
-  brunnen: ['BRUNNENTV!!!', 'Herr Schönnbrun!', 'Brunnen gesichtet! ⛲', 'Neue Folge BrunnenTV!'],
+  // ein Brunnen am Rand der Autobahn (ereignisse.js landmark): Mini Adam grüßt ihn mit der Hupe, eine Folge gibt es dort
+  // nicht. (Code-Audit 11 R82-A48, 31.12.2026, beim Mitlesen: „Neue Folge BrunnenTV!“ schrieb der Chat auch dort)
+  brunnen: ['BRUNNENTV!!!', 'Herr Schönnbrun!', 'Brunnen gesichtet! ⛲'],
   elsa: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Spirit-Animal gesichtet!', '👑🐟', 'Pssst, heute kein Fischbrötchen vor Elsa 🐟🙈'],
   record: ['REKORD!!! 🎉', 'Neuer Zuschauerrekord!', 'Und 2017 war der Rekord noch 72 Zuschauer 😄', 'Hype!'],
   koriander: ['Bäh, Koriander 🤢', 'Nicht der Koriander!', 'Wer hat da Koriander bestellt?'],

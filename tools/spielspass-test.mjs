@@ -896,6 +896,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
           const rand = S.log.toast.slice(n0).filter((x) => x.key === key);
           ok(rand.length === 2 && g.stats.brunnenTV === 0 && !rand.some((x) => /\bFolge\b|BrunnenTV/.test(x.text)), `${was}, gehupt: Am Rand steht „${rand.map((x) => x.text).join('“, „')}“, Folgen in diesem Stream: ${g.stats.brunnenTV}`);
         }
+        // (… und auch der Chat kündigt dort keine an: R82-A48, 31.12.2026, beim Mitlesen)
+        ok(!CHAT.brunnen.some((l) => /\b(Folge|Sendung) BrunnenTV\b/i.test(l)), 'Am Brunnen neben der Autobahn schreibt der Chat von einer Folge BrunnenTV');
         const n1 = S.log.chat.length;
         for (let i = 0; i < 40 && (g.memes.wagen || g.landmark); i++) S.step(0.5);
         ok(!S.log.chat.slice(n1).some((c) => UEWAGEN.vorbei.includes(c.text)), `${was}, gehupt ${wann} des Hinweises: „nicht gehupt“ im Chat`);
