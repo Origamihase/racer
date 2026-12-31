@@ -107,7 +107,7 @@ export const langerMarktDanzig = klinker(bauwerk(46, 16.6, 42.7, b => {
 
   // Die Schauseite zum Markt: vier Achsen, darüber die hohe Blendwand zwischen zwei Türmchen
   b.at(xo, 0, -lang / 2, Math.PI / 2, () => {
-    const achsen = [-2.94, -0.98, 0.98, 2.94];
+    const achsen = [-2.55, -0.85, 0.85, 2.55]; // zwischen den Ecktürmchen (weiter außen schnitten sie die äußeren Fenster an)
     const [y0, y1] = [10.85, 16.2];
     F.box(0, traufe, -0.42, lang, y1 - traufe, 0.5, rot, { skip: 'b' });
     F.box(0, y0 - 0.2, 0.05, lang, 0.2, 0.1, stein, { skip: 'k', bottom: true });
@@ -126,7 +126,7 @@ export const langerMarktDanzig = klinker(bauwerk(46, 16.6, 42.7, b => {
       });
     }
     b.at(0, 0, 0.02, 0, () => nischenwand(b, 7.3, y0, y1, achsen, 1.24, 4.75, 0.17, rot, true));
-    if (!lod) for (const x of [-1.96, 0, 1.96]) {
+    if (!lod) for (const x of [-1.7, 0, 1.7]) {
       for (const [y, h] of [[11.1, 1.35], [12.75, 1.1], [14, 0.8]]) b.at(0, 0, 0.022, 0, () => blende(x, y, 0.28, h, tief));
       F.disc(x, 15.32, 0.036, 0.3, feld, { seg: 12 });
     }

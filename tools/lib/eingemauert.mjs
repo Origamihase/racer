@@ -110,6 +110,29 @@ export function verdeckteScheiben(geos, { tiefe = 0.4, ab = 0.15, schmal = 0.3 }
   return out.sort((p, q) => q.a - p.a);
 }
 
+/**
+ * Was man vom Punkt o aus in Richtung d zuerst sieht: { art (Netz: fixed, gloss …), s (Entfernung in m) }, oder null, wenn der Blick bis zum
+ * Himmel durchgeht. Rückseiten zeigt das Spiel nicht, sie halten den Blick also nicht auf.
+ */
+export function blick(geos, o, d) {
+  const l = Math.hypot(...d);
+  const r = d.map((v) => v / l);
+  let naechste = null;
+  for (const t of dreiecke(geos)) {
+    const c = -dot(t.n, r);
+    if (c < 1e-6) continue;
+    const q = [0, 1, 2].map((k) => o[k] - t.p[0][k]);
+    const s = dot(q, t.n) / c;
+    if (s < 0 || s >= (naechste?.s ?? Infinity)) continue;
+    const h = [0, 1, 2].map((k) => q[k] + r[k] * s);
+    const [uu, uw, ww, hu, hw] = [dot(t.u, t.u), dot(t.u, t.w), dot(t.w, t.w), dot(h, t.u), dot(h, t.w)];
+    const D = uu * ww - uw * uw;
+    const [x, y] = [(ww * hu - uw * hw) / D, (uu * hw - uw * hu) / D];
+    if (x >= -1e-6 && y >= -1e-6 && x + y <= 1 + 1e-6) naechste = { art: t.art, s };
+  }
+  return naechste;
+}
+
 /** Höhen, in denen ein Bauwerk gar nichts hat: { von (m), hoehe (m) } ab `ab` Metern. Was darüber kommt, schwebt. */
 export function hoehenluecken(geos, ab = 0.05) {
   const stufen = dreiecke(geos).map((t) => [Math.min(t.p[0][1], t.p[1][1], t.p[2][1]), Math.max(t.p[0][1], t.p[1][1], t.p[2][1])]).sort((p, q) => p[0] - q[0]);

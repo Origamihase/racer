@@ -790,23 +790,21 @@ export function registerHeimat(T) {
       // Mittelrisalit mit Giebel und Uhr
       F.box(0, 0, rz - 0.2, 12, eave + 3, 0.8, C.sand, { g: [0.88, 1.02] });
       F.extrude([[-6.6, eave + 3], [6.6, eave + 3], [0, eave + 7]], rz - 0.4, rz + 0.25, C.sandLight, { crease: 2 });
-      b.at(0, 0, rz + 0.22, 0, () => {
-        goldDial(b, 0, eave + 4.4, 1.1, C.gold, C.deep);
-        // Fenster: unten Arkaden, oben zwei Reihen mit Rahmen; Lisenen aus rotem Sandstein
-        for (let i = -7; i <= 7; i++) {
-          const x = i * 2.85;
-          if (Math.abs(x) < 6.2) {
-            flatArch(b, x, 0.4, 2.0, 3.8, C.sandLight, C.door, 0.25);
-          } else {
-            flatArch(b, x, 1.2, 1.4, 2.6, C.sandLight, C.pane, 0.2);
-          }
-          stoneWin(b, x, 6.4, 1.4, 2.8, C.sandLight, C.pane, { cross: true, fw: 0.22 });
-          stoneWin(b, x, 10.6, 1.4, 2.6, C.sandLight, C.pane, { cross: true, fw: 0.22 });
-        }
-        for (const x of [-RW / 2 + 0.4, -6, 6, RW / 2 - 0.4]) F.box(x, 5.5, 0.1, 0.8, eave - 6.2, 0.3, C.sand);
+      b.at(0, 0, rz + 0.25, 0, () => goldDial(b, 0, eave + 4.4, 1.1, C.gold, C.deep));
+      // Fenster: unten Arkaden und Bogenfenster, oben zwei Reihen mit Rahmen, dazwischen Lisenen aus rotem Sandstein. Drei Achsen stehen im
+      // Mittelrisalit, je fünf auf den Flügeln, jede auf ihrer eigenen Wand (in einer Reihe mit gleichen Abständen schnitt die Lisene zwei Achsen durch)
+      const oben = (x) => { for (const [y, h] of [[6.4, 2.8], [10.6, 2.6]]) stoneWin(b, x, y, 1.4, h, C.sandLight, C.pane, { cross: true, fw: 0.22 }); };
+      const fluegel = [7.9, 10.85, 13.8, 16.75, 19.7].flatMap((x) => [-x, x]);
+      b.at(0, 0, rz + 0.22, 0, () => { for (const x of [-3.7, 0, 3.7]) { flatArch(b, x, 0.4, 2.0, 3.8, C.sandLight, C.door, 0.25); oben(x); } });
+      b.at(0, 0, rz + 0.1, 0, () => { for (const x of fluegel) flatArch(b, x, 1.2, 1.4, 2.6, C.sandLight, C.pane, 0.2); });
+      b.at(0, 0, rz, 0, () => {
+        for (const x of fluegel) oben(x);
+        for (const x of [-RW / 2 + 0.4, RW / 2 - 0.4]) F.box(x, 5.5, 0.125, 0.8, eave - 6.2, 0.25, C.sand, { skip: 'k' });
+        for (const x of [-6, 6]) F.box(x, 5.5, 0.2, 0.8, eave - 6.2, 0.5, C.sand);
       });
-      if (near) for (let i = -2; i <= 2; i++) b.at(i * 7.5, 0, rz - 1.4, 0, () => {
-        F.box(0, eave + 1.2, 0.1, 1.6, 1.8, 1.4, C.roof);
+      // (die Gauben stehen so weit vorn, dass ihre Fenster ganz aus dem steilen Dach schauen; in der Mitte steht der Giebel davor)
+      if (near) for (const i of [-2, -1, 1, 2]) b.at(i * 7.5, 0, rz - 1, 0, () => {
+        F.box(0, eave + 1.2, 0, 1.6, 1.8, 1.6, C.roof);
         G.rect(0, eave + 1.5, 0.82, 0.9, 1.1, C.pane);
       });
       // Dachreiter über der Mitte
@@ -1307,6 +1305,7 @@ export function registerHeimat(T) {
       const TD = 7;
       F.box(tx, 0, tz, TW, 40, TD, C.brick, { g: [0.84, 1.03] });
       F.box(tx, 0, tz, TW + 0.4, 2.4, TD + 0.4, C.stone);
+      F.box(tx, 0, tz + TD / 2 + 0.17, 3.2, 3.9, 0.36, C.stone, { skip: 'kb' }); // Portal: Der Sockel davor hatte die Tür bis auf ihren Bogen verdeckt
       // fünf Finger: Halbzylinder mit Kupferkappe, mittlerer am höchsten
       const fingers = [[-4, 4.4], [-2, 6.4], [0, 8.4], [2, 6.4], [4, 4.4]];
       for (const [fx, h] of fingers) {
@@ -1324,7 +1323,7 @@ export function registerHeimat(T) {
           G.quad([0, 31.8, 0.06], [1.2, 31.2, 0.06], [1.2, 31.35, 0.06], [0, 31.95, 0.06], C.ink);
           for (const sx of [-1, 1]) F.cyl(sx * 2.9, 29.6, 0.3, 0.12, 0.2, 3.6, C.gold, { seg: 5 });
         }
-        G.extrude(arch(0, 2.2, 0, 3.2, near ? 8 : 5), 0, 0.02, C.ink, { caps: 'f', sides: false });
+        G.extrude(arch(0, 2.2, 0, 3.2, near ? 8 : 5), 0.36, 0.38, C.ink, { caps: 'f', sides: false });
       });
       // Russische Kapelle rechts vorn: weißer Bau, goldene Zwiebeln
       const cx = 24;

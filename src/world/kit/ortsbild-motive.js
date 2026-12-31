@@ -349,9 +349,13 @@ export const porta = teil(35, 16, 25, b => {
     F.cyl(s * 11.6, 0, -6.5, 5.85, 5.85, h - 0.03, P.granite, { seg: 12, facet: true, a0: Math.PI / 12 });
     for (let j = 0; j < n; j++) {
       const y = 7 + j * 6;
+      const bogen = u => b.win(u, 0.67, 1.84, 4.1, { arch: true, frame: P.stone, pane: P.walnut });
       F.cyl(s * 11.6, y + 5.5, -6.5, 6.26, 6.26, 0.5, P.stone, { seg: 12, bottom: true });
-      for (let k = -3; k <= 3; k++) b.at(s * 11.6, y, -6.5, k * Math.PI / 6, () => {
-        b.at(0, 0, 5.66, 0, () => b.win(0, 0.67, 1.84, 4.1, { arch: true, frame: P.stone, pane: P.walnut }));
+      // Fünf Bögen auf der Rundung, außen drei auf der geraden Wand (die Bögen auf der Naht dazwischen steckten halb in dieser Wand)
+      for (let k = -2; k <= 2; k++) b.at(s * 11.6, y, -6.5, k * Math.PI / 6, () => b.at(0, 0, 5.66, 0, () => bogen(0)));
+      b.at(s * 17.4, y, -11, s * Math.PI / 2, () => {
+        for (const u of [-2.8, 0, 2.8]) bogen(u);
+        F.box(0, 5.5, 0.22, 9, 0.47, 0.44, P.stone, { skip: 'k', bottom: true });
       });
     }
   }

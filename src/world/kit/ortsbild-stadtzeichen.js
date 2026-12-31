@@ -398,8 +398,8 @@ export const goethehaus = davorFrei(teil(46, 13, 15.4, b => {
   const [k0, k1, k2] = [h + 0.36, 11.6, 14.2];
   b.dach(() => loft(F, [[eck(w + 0.7, d + 0.7, x, z), k0], [eck(w - 1.7, d - 1.9, x, z), k1], [eck(w - 8, 0.2, x, z), k2]], schiefer, { bottom: true, crease: 1 }));
   for (let i = 0; i < 13; i++) {
-    const [u, v] = [x + (i - 6) * s, z + d / 2 - 0.35];
-    F.box(u, k0 + 0.35, v - 0.55, 1.2, 1.75, 1.1, weiss, { skip: 'tb' });
+    const [u, v] = [x + (i - 6) * s, z + d / 2 + 0.2]; // vor der Dachfläche: Weiter hinten steckte das Fenster zu drei Vierteln im Dach
+    F.box(u, k0 + 0.25, v - 0.75, 1.2, 1.85, 1.5, weiss, { skip: 'tb' });
     b.at(u, 0, v, 0, () => b.win(0, k0 + 0.55, 0.86, 1.35, { frame: weiss, cross: 1, sill: false }));
     b.dach(() => b.at(u, 0, v, 0, () => F.extrude([[-0.8, k0 + 2.05], [0.8, k0 + 2.05], [0, k0 + 2.6]], -1.9, 0.14, schiefer, { caps: 'f' })));
   }

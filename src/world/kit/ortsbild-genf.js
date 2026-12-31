@@ -339,7 +339,9 @@ function suedturm(b) {
     }
     for (const [d, w] of [[hz, hx], [hx, hz]]) for (const s of [0, 1]) b.at(0, 0, 0, (d === hz ? 0 : Math.PI / 2) + s * Math.PI, () => b.at(0, 0, d, 0, () => {
       const innen = 2 * w - 5.1;
-      for (const y of lod ? [26.6] : [4, 10.2, 14.9, 21.4, 26.6]) leiste(b, 0, y, innen, 0.24, 0.2, kante);
+      // (rechts endet das mittlere Gesims beiderseits der unteren Rose, sonst liefe es quer über ihre Scheibe)
+      const anRose = y => y === 14.9 && d === hx && !s;
+      for (const y of lod ? [26.6] : [4, 10.2, 14.9, 21.4, 26.6]) for (const [x, l] of anRose(y) ? [[-innen / 2 + 0.6, 1.2], [innen / 2 - 0.6, 1.2]] : [[0, innen]]) leiste(b, x, y, l, 0.24, 0.2, kante);
       // unter der Brüstung ein Fries aus kleinen Bögen
       F.box(0, 35.4, 0.12, innen, 1.7, 0.36, hell, VORN);
       if (lod) return;
