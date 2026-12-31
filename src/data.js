@@ -1587,6 +1587,64 @@ export const STUDIO = {
   ],
 };
 
+/**
+ * Was das Sprachstudio aus dem Chat zitiert oder zählt, steht dort auch: [Stück des Satzes in STUDIO, die Zeilen dazu …]. Mit dem
+ * Satz schreiben sie verschiedene Zuschauer (Studio.zitiere). Die Fundstellen stehen beim Satz oder hier, die übrigen
+ * Zeilen sagen, was er sagt, oder stehen so schon im Vorrat des Chats.
+ * (Code-Audit 11 R82-A47, 31.12.2026, beim Mitlesen: „Einer jubelt sogar: Bimmel hurra!“, sagte es, und niemand hatte das
+ * geschrieben. In 16 Streams nachgezählt: siebenmal von sieben, bei „Mehrere wollen schon einen Clip.“ neunmal von zehn)
+ */
+export const STUDIO_ZITATE = [
+  // die Stimmung (levels, short, turn)
+  ['wann es wieder schön wird', 'Wann wird es wieder schön?'],
+  ['welche Farbe die Parkbank hatte', 'Welche Farbe hatte eigentlich die Parkbank?'],
+  // XuR-yL3Ily0 (Malta 07.06.2018) 0:59:08: Ein Zuschauer findet es „mega langweilig“
+  ['Wie langweilig!', 'Wie langweilig!', 'Wie langweilig! 😴'],
+  ['Zwei wollen nach Siegen', 'Siegen!', 'Pommes! 🍟', 'Siegen! 😂', 'Action!!!'],
+  ['ab wann ein Brunnen ein Wasserfall ist', 'Ab wann ist ein Brunnen eigentlich ein Wasserfall? ⛲'],
+  ['Gerade geht es um Ringtennis', 'Einmal hat einer beim Ringtennis-Verein tatsächlich Ja gesagt 😂'],
+  ['Jemand verteilt Pfefferminz', 'Pfefferminz jemand?'],
+  ['warten noch auf Meister Pünktlich', 'Wann kommt Meister Pünktlich?'],
+  // lO2fVi53ztY (1:34:50): „Wie spät ist es überhaupt?“ – „Ich kann gucken, aber ich warte, bis es mir durchgesagt wird.“
+  ['nach der Uhrzeit gefragt', 'Wie spät ist es überhaupt?'],
+  ['Es regnet Herzen', '❤❤❤', '💚', '❤', '💛💙'],
+  ['wollen schon einen Clip', 'Clip it! 🎬', 'CLIP!'],
+  ['Bimmel hurra', 'Bimmel hurra! 🔔'],
+  ['die stillen Mitleser melden sich', 'Sonst lese ich hier nur still mit. Grüße! 👋'],
+  ['Im Chat wird geklatscht', '👏👏👏', '👏👏👏👏👏'],
+  ['Dachs grüßt Efeu', 'Dachs grüßt Efeu 🦡'],
+  // (wer sich vorstellt, bekommt Antwort: Studio.update)
+  ['Ein paar Neue sind im Chat', 'Hallo! Bin zum ersten Mal hier 👋', 'Neu hier und schon Fan von OMI 😍',
+    'Neue Partypeople im Chat! „Menschlicher Kontakt, das ist immer gut.“ 🤝'],
+  ['nur noch in Großbuchstaben', 'ALTER!!!', 'LIVE-ESKALATION 🔥', 'CLIP IT, CLIP IT, CLIP IT 🎬'],
+  ['lauter Herzen, lauter Ausrufezeichen', '❤❤❤!!!', '❤!!!!!'],
+  ['Der Herz-Counter rastet aus', '❤❤❤❤❤', '💚💚💚', '❤❤❤'],
+  ['tauchen wieder Herzen auf', '❤', '❤❤❤'],
+  ['Hallo, ich bin wieder da', 'Hallo, ich bin wieder da 👋'],
+  // gelungene Manöver (praise)
+  ['Im Chat klatschen sie', '👏👏👏'],
+  ['sehr viele Ausrufezeichen', 'Knapp!!!', 'Durch!!! 👌'],
+  ['in Zeitlupe sehen', 'Zeitlupe bitte! Ach nee, „sofern wir überhaupt jemals Zeitlupen hätten“ 😂'],
+  ['ob du heimlich Rennfahrer bist', 'Mini Adam, bist du heimlich Rennfahrer? 🏁'],
+  ['an der Tischkante fest', 'Ich halte mich schon an der Tischkante fest 😳'],
+  // woran es liegt (why)
+  ['So flott darf es gern bleiben', 'So flott darf es gern bleiben 👍'],
+  ['Für je zwei Euro fährst du', 'Vorschlag: Für je 2 € fährst du ein km/h schneller 💸'],
+  ['wie früher der ICE', 'Der klingt ja wie früher der ICE 🚄'],
+  ['sogar einem Tornado', 'So entkommen wir sogar einem Tornado 🌪️', 'Der muss ja erst die ganzen Kühe aufsaugen 🐄'],
+  ['will keiner den Autopiloten', 'Autopilot? Will heute keiner 😂'],
+  ['Das Blitzerfoto bekommt', '📸❤', '❤❤', '📸❤❤❤'],
+  ['die Handbremse noch angezogen', 'Ist die Handbremse noch angezogen?'],
+  ['Jetzt eskalier mal', 'Jetzt eskalier mal!'],
+  ['die Feuerwehr auch mit Tempo zwanzig', 'Tempo wie beim Feuerwehrauto? Adam fragte mal, ob das „mit 20 km/h dann zum Einsatz“ fährt 🚒'],
+  ['Ein Stein würde gegen uns', 'Bei dem Tempo gewinnt sogar „der Stein“ das Schneckenrennen 🐌'],
+  ['Die Dampflok im Harz', 'Die Dampflok im Harz wäre auch nicht langsamer 🚂'],
+  // … und gleich danach: XuR-yL3Ily0 4:02:12 „Vorhin hat aber auch jemand geschrieben: bester Stream ever.“ – „Okay, dann hat er
+  // wieder ausgeglichen.“
+  ['langweiligster Stream ever', 'langweiligster Stream ever', 'bester Stream ever. So, wieder ausgeglichen 😂'],
+  ['empfehlen schon die Zusammenfassung', 'Guck dir einfach die Zusammenfassung an 😂'],
+];
+
 // Jede Durchsage hat einen Bezug zu SkylineTV LIVE (Eigentümer, 28.11.2026: „Random erfundene Durchsagen passen aber
 // nicht zum Projekt“): ein Insider, Meme, Running Gag, Bot oder Ort aus INSIDER.md und data-memes.js – nichts frei Erfundenes.
 export const DURCHSAGEN = [
