@@ -12,6 +12,7 @@
 // 01.12.2026). Steht ein Brunnen dem ankommenden Wagen zugewandt (kit/brunnen-ankunft.js), wird er zum Messen
 // zurückgedreht: Er ist deshalb nicht breiter und nicht weniger spiegelgleich.
 import { writeFileSync, readFileSync } from 'node:fs';
+import { abweichung } from './lib/brunnenmasse-vergleich.mjs';
 
 const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => canvas, style: {} }) };
@@ -146,8 +147,9 @@ ${rows.map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n
 
 if (process.argv.includes('--pruefen')) {
   const alt = readFileSync(ZIEL, 'utf8');
-  if (alt !== text) {
-    console.error('src/game/brunnenmasse.js stimmt nicht mit den Brunnen überein: node tools/brunnen-messen.mjs');
+  const zeile = abweichung(alt, text);
+  if (zeile) {
+    console.error('src/game/brunnenmasse.js weicht ab. Neu messen mit node tools/brunnen-messen.mjs\n' + zeile);
     process.exit(1);
   }
   console.log(`Maße stimmen: ${rows.length} Brunnen, ${kinds.size} Arten`);
