@@ -374,7 +374,7 @@ const ok = (cond, msg) => {
 // 16 s). Gebaut: ein Duell mit fünf oder sechs Geboten, in dem der Herausforderer auf Siegen (Trier) bietet – einmal
 // gewinnt er, einmal der andere. Und setzt ihn gleich darauf noch ein einzelnes Gebot, steht derselbe Satz nicht wieder da.
 {
-  const STAUNT = { siegen: /^SIEGEN SETZT SICH DURCH/, trier: /^(TRIER\?!|Trier … der dritte|Ich glaub es erst, wenn)/ };
+  const STAUNT = { siegen: /^SIEGEN SETZT SICH DURCH/, trier: /^(TRIER\?!|Jetzt der dritte Versuch nach Trier|Ich glaub es erst, wenn)/ };
   const bilanz = [];
   for (const [special, satz] of Object.entries(STAUNT)) {
     for (const gewinnt of [true, false]) {
