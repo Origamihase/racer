@@ -89,7 +89,7 @@ const main = ohneKommentare(src('main.js'));
   }
   // ein Bild zwischendurch (merkeKamera, beim Laden aus dem Cockpit): Danach steht die Kamera wie vorher, und ein neues
   // Format passt wieder den Bildwinkel von davor ein. Beim Laden hat noch niemand einen verlangt (frisch)
-  const stand = () => JSON.stringify([camera.position, camera.quaternion.toArray(), camera.matrixWorld.elements, camera.fov, camera.aspect, camera.projectionMatrix.elements]);
+  const stand = () => JSON.stringify([camera.position, camera.quaternion.toArray(), camera.matrix.elements, camera.matrixWorld.elements, camera.matrixWorldInverse.elements, camera.fov, camera.aspect, camera.projectionMatrix.elements]);
   for (const [v, quer] of [[50], [44], [30, 24]]) {
     fenster(1280, 720);
     kameras.setFov(v, quer);
