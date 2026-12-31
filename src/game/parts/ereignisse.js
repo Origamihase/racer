@@ -179,6 +179,10 @@ export const FACTS = {
   // (regen: Es fallen Tropfen · schneit: Es ist Schnee, bei Frost. schnee heißt, dass er liegt)
   regen: (g) => g.weather.level > 0.3 && !g.schneit,
   schneit: (g) => g.weather.level > 0.3 && !!g.schneit,
+  // wiederregen: In diesem Stream hat schon ein Regen aufgehört (Schnee zählt nicht). (Code-Audit 11 R82-A46, 31.12.2026,
+  // beim Mitlesen: „Regen an, Regen aus. Der ist echt verbuggt“ schrieb der Chat im ersten Regen, 14 Sekunden nachdem er
+  // angefangen hatte)
+  wiederregen: (g) => g.weather.endT !== undefined,
   langsam: (g) => g.player.kmh >= 3 && g.player.kmh < 90,
   offen: (g) => g.auction.phase === 'offen' && !!g.navi.target,
   // geboten: In der letzten Minute hat jemand geboten · ungeboten: in der letzten Minute nicht. offen heißt nur, dass

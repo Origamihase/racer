@@ -1219,7 +1219,7 @@ export const CHAT_MEHR = {
     '„Ich streame in Full HD. Das Einzige, worüber ich genervt bin, ist das Wetter.“',
     'Draußen nass, drinnen gemütlich: „Feiert, dass ihr gerade zu Hause seid“ 🛋️',
     'Jeder Tropfen „auf den heißen Stein – ich bin der heiße Stein“ 💧',
-    'Regen an, Regen aus. Der ist echt verbuggt, bitte einmal neu starten 🔁',
+    '[wiederregen] Regen an, Regen aus. Der ist echt verbuggt, bitte einmal neu starten 🔁',
     'Schirm kaputt? Adams Reparaturtipp: „Man muss einfach nur so ein bisschen treten.“',
     'Kapuze auf im Regen? „Das vermittelt Authentizität. Und Seriosität.“ 🧥',
     'Mini Adam, das mit dem Wetter kriegst du echt nicht hin 😤🌧️',
@@ -4018,7 +4018,7 @@ export const CHAT_MEHR = {
   ],
   alter50: [
     '„Für 50 € nach München, da hätte ich selbst auch geboten, glaube ich“ 😂',
-    '„Das hab ich hier für 50 Euro bekommen. Was ist hier los in Deutschland?“ 🏨',
+    '[deutschland] „Das hab ich hier für 50 Euro bekommen. Was ist hier los in Deutschland?“ 🏨',
     '„50 Euro, da arbeitet man schon eine ganze Weile für“ ❤',
     '„Eigentlich 50 Euro gewonnen, wenn ich 50 Euro hätte. Zu dumm“ 😂',
     '„Würdest du für 50 € diesen Platz verlassen?“ – „Nee“ 😂',

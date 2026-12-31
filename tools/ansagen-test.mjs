@@ -1442,6 +1442,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/^Mond (am Himmel\?|in Full HD\b)/, ['spaet', 'dunkel', 'trocken']],
       // (das Radio läuft auch in der Stadt und beim Laden: Code-Audit 11 R80-A9, 30.12.2026)
       [/\bfür die Autobahn\b/, ['ab']],
+      // („… hier für 50 Euro bekommen. Was ist hier los in Deutschland?“ schrieb der Chat in Vaduz, „Regen an, Regen aus“ im
+      // ersten Regen. Code-Audit 11 R82-A44 und R82-A46, 31.12.2026, beim Mitlesen)
+      [/\bhier\b.*\bin Deutschland\b/, ['deutschland']],
+      [/^Regen an, Regen aus\b/, ['wiederregen']],
     ];
     const zeilen = [];
     const sammle = (v) => {
@@ -1462,6 +1466,20 @@ function folgenMitschreiben(game, log, seed, episodes) {
       }
     }
     ok(behauptet >= 4, `Nur ${behauptet} Zeilen behaupten etwas über seine Fahrt – sucht der Prüfstand noch?`);
+    // … und das Stichwort selbst, am echten Wetter: Es gilt, sobald der erste Regen vorbei ist (nach Schnee nicht)
+    {
+      const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 1 });
+      const W = g.weather;
+      const schauer = (schnee) => {
+        Object.defineProperty(g, 'schneit', { value: schnee, configurable: true });
+        Object.assign(W, { active: true, target: 1, level: 1, dur: 5 });
+        const imRegen = !!FACTS.wiederregen?.(g);
+        for (let i = 0; i < 60 && W.active; i++) g.updateWeather(0.1, 0);
+        return imRegen;
+      };
+      const lage = [schauer(true), schauer(false), schauer(false)];
+      ok(lage.join() === 'false,false,true', `wiederregen im Schnee, im ersten und im zweiten Regen: ${lage.join(', ')}`);
+    }
     // … und wer in einem Zitat ohne Ort und Jahr vom Schnee redet, meint den vor der Tür: Er muss liegen. „Einmal im Schnee
     // eskalieren müssen wir doch“ schrieb der Chat im Winter auch bei zehn Grad. Fällt er gerade, hat CHAT.snow dieselben Sätze.
     // (Code-Audit 11 R80-A11, 30.12.2026)
