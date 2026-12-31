@@ -370,7 +370,7 @@ function unterbau(b, ab, mit) {
   }
   if (ab < 40) {
     for (let i = 0; i < 5; i++) { const x = -3.32 + i * 1.66; feld(x, 1.1, 32.2, 40.6); if (!lod && i < 4) F.box(x + 0.83, H(36), 0.12, 0.3, 0.5, 0.24, weiss, VORN); }
-    for (const s of [-1, 1]) luke(b, s * 3.32, H(32.3), 0.5, 1.2, 0.14); 
+    for (const s of [-1, 1]) luke(b, s * 3.32, H(32.3), 0.5, 1.2, 0.14);
     if (!lod) for (const s of [-1, 1]) luke(b, s * 1.66, H(38), 0.42, 1.2, 0.02, blind);
     for (let i = 0; i < 5; i++) { const x = -3.32 + i * 1.66; F.box(x, H(41), 0.05, 1.3, 0.85, 0.12, ton, VORN); if (!lod) flach(b, [[-0.4, 0], [0, 0.26], [0.4, 0], [0, -0.26]], x, H(41) + 0.42, 0.125, blind); }
   }

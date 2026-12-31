@@ -79,7 +79,7 @@ export class Verkehrsmuster {
     if (this.schwer && (!g.traffic.cars?.includes(this.schwer.car) || (g.offAutobahn && !this.schwer.car.weg))) this.schwer = null;
     if (this.schwer && this.zuSehen(this.schwer.car)) this.bekannt(this.schwer);
     this.ruf();
-    if (this.kolonne && !g.traffic.cars?.includes(this.kolonne)) this.kolonne = null;
+    if (this.kolonne && (!g.traffic.cars?.includes(this.kolonne) || (g.offAutobahn && !this.kolonne.weg))) this.kolonne = null;
     if (this.kolonne && this.zuSehen(this.kolonne)) {
       this.kolonne = null;
       g.later(0.6, () => g.burst(MUSTER_LINES.kolonne, 2, 3));

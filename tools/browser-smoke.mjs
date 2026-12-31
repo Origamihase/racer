@@ -1130,6 +1130,10 @@ try {
       const saetze = STAPEL.map((d) => fillTemplate(d.text, werte));
       for (const [width, height] of [[568, 320], [562, 561]]) {
         await pH.setViewportSize({ width, height });
+        if (width === 568 && height === 320) {
+          const quer = await pH.evaluate(() => window.__kleinesQuerformat());
+          pruefe(!quer.length, quer.join(' · '));
+        }
         const r = await pH.evaluate((durchsagen) => {
           __MA.view = 'cockpit';
           __MA.step(1 / 30);
