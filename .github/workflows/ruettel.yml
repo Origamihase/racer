@@ -87,7 +87,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps firefox
+      # Ohne die Paketquelle von Microsoft: Grund in .github/actions/browser/action.yml
+      - run: |
+          sudo find /etc/apt/sources.list.d -type f -exec grep -q packages.microsoft.com {} \; -delete
+          npx playwright install --with-deps firefox
       - run: npm run build
       - name: Karte, Fahrt, BrunnenTV, Ladestopp und Spielstand
         env:

@@ -85,7 +85,14 @@ const EIGENE = STAPEL.slice(ALL.length);
   const LAEUFT = /\bWasserstrahl in\b|\b[Ee]s sprudelt\b|\bnass ist er\b|\bNase läuft\b|\bläuft wieder\b|\bFontänen singen\b|\bspritzt\b/;
   // (24.12.2026, beim Mitlesen ganzer Streams: „Willkommen in Süüüd! Ach nein, Danzig!“ kam schon, wenn Danzig nur im Navi
   // stand. An der Lage selbst gemessen: ansagelage-test)
-  const SCHON_DA = /\bWillkommen in \p{Lu}|\bDa sind wir\b|\bbegegnen uns gleich\b/u;
+  // („Bilbao! Der Brunnen-Fanclub ist da!“ hieß es 460 km vor Bilbao: Code-Audit 11 R83-A56, 31.12.2026)
+  const SCHON_DA = /\bWillkommen in \p{Lu}|\bDa sind wir\b|\bbegegnen uns gleich\b|\bFanclub ist da\b/u;
+  // (R83-A56, beim Mitlesen eines Juliabends in Spanien: Nach einem Rempler sagte Kassandra bei 27 °C „In Davos kommt ein Fahrrad
+  // auf Skiern.“ Was nur bei Kälte oder nur bei Wärme stimmt, trägt ein Stichwort dafür. Ein Fest, das es ein Wochenende im
+  // Jahr gibt, ist nie „gerade“: „In Dießen ist Keramik-Fest“ hieß es auch im Januar)
+  const FROST = /\bGlatteis\b|\bSchneeballschlacht\b|\b(?:kommt|fährt|ist|steht)\b.*\bauf Skiern\b|\bIch habe Skier\b|\bSkischule\b.*\babgeholt\b|\bkalte Füße\b|\bdicken Pulli\b|\bAber kalt\b|\bkann man rutschen\b/;
+  const HITZE = /\brein in den Rhein\b|\bSonnencreme (?:nicht vergessen|bereithalten)\b/;
+  const FEST = /\bist (?:heute |gerade |wieder )?(?:\S*(?:fest|Fest|markt|Markt|rennen|parade)|Kirmes|Karneval|Fasching)\b|\bRock am Ring\. |\bFest in \S+! Wo sind\b|\bKirschkerne fliegen\b/;
   const behauptet = (d) => {
     const t = d.text;
     const w = tagsOf(d);
@@ -101,6 +108,9 @@ const EIGENE = STAPEL.slice(ALL.length);
     if (RUNDE.test(t) && !/\bdamals\b/i.test(t)) return 'die Runde';
     if (VORFREUDE.test(t) && !w.includes('vorfolge')) return 'dass die Folge dort erst noch kommt';
     if (SCHON_DA.test(t) && !w.includes('drin')) return 'dass er schon dort ist';
+    if (FROST.test(t) && !['winter', 'schnee', 'schneit', 'kalt'].some((k) => w.includes(k))) return 'dass es dort kalt ist';
+    if (HITZE.test(t) && !['sommer', 'warm'].some((k) => w.includes(k))) return 'dass es dort warm ist';
+    if (FEST.test(t)) return 'dass dort gerade gefeiert wird';
     return '';
   };
   for (const d of EIGENE) ok(!behauptet(d), `${d.ort}: die Durchsage behauptet ${behauptet(d)}, das kann in diesem Stream falsch sein: „${d.text}“`);
@@ -117,7 +127,12 @@ const EIGENE = STAPEL.slice(ALL.length);
     ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'],
     ['Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen. Das Loch ist auch ausgelaufen.', 'den Zustand des Brunnens'], ['Schöner Brunnen! Aber aus! Aus! Aus! Grüße nach Wilhelmshaven!', 'den Zustand des Brunnens'],
     ['Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!', 'den Zustand des Brunnens'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', 'dass der Brunnen läuft'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', '', 'laeuft'], ['Hundertvierzig Meter Wasserstrahl in Genf!', 'dass der Brunnen läuft'], ['Der Brunnen in Pfungstadt ist lang und schmal.', ''], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''],
-    ['Servus Salzburg! Adam hatte schon Festung und Festungsbahn. Jetzt fehlt nur der Brunnen.', 'dass die Folge dort erst noch kommt'], ['Servus Salzburg! Jetzt fehlt nur der Brunnen.', '', 'vorfolge'], ['Willkommen in Süüüd! Ach nein, Danzig! Das ist oben!', 'dass er schon dort ist'], ['Ey Party People! Da sind wir Wieda!', '', 'drin'], ['Für Aschaffenburg liegen vier Euro Ortsspende bereit.', 'dass die Folge dort erst noch kommt'], ['Von Altdorf ging es mal nach Hause. Diesmal erst nach dem Brunnen.', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
+    ['Servus Salzburg! Adam hatte schon Festung und Festungsbahn. Jetzt fehlt nur der Brunnen.', 'dass die Folge dort erst noch kommt'], ['Servus Salzburg! Jetzt fehlt nur der Brunnen.', '', 'vorfolge'], ['Willkommen in Süüüd! Ach nein, Danzig! Das ist oben!', 'dass er schon dort ist'], ['Ey Party People! Da sind wir Wieda!', '', 'drin'], ['Für Aschaffenburg liegen vier Euro Ortsspende bereit.', 'dass die Folge dort erst noch kommt'], ['Von Altdorf ging es mal nach Hause. Diesmal erst nach dem Brunnen.', ''], ['Ab Bruchsal ging es damals nach Hause.', ''],
+    ['Achtung, Achtung. In Davos kommt ein Fahrrad auf Skiern. Es kann nicht bremsen.', 'dass es dort kalt ist'], ['Achtung, Achtung. In Davos fuhr Adam ein Fahrrad auf Skiern. Es konnte nicht bremsen.', ''],
+    ['Clausthal-Zellerfeld! Bei Glatteis gegenseitig festhalten! Auch die Kamera!', 'dass es dort kalt ist'], ['Clausthal-Zellerfeld! Bei Glatteis gegenseitig festhalten! Auch die Kamera!', '', 'kalt'],
+    ['Grüezi Basel! Tasche in den Schwimmsack, rein in den Rhein, und ab nach Hause!', 'dass es dort warm ist'], ['Grüezi Basel! Tasche in den Schwimmsack, rein in den Rhein, und ab nach Hause!', '', 'warm'],
+    ['Sicherheitshinweis: In Dießen ist Keramik-Fest. Der kleine Adam bleibt bitte an der Hand.', 'dass dort gerade gefeiert wird'], ['Sicherheitshinweis: Beim Keramik-Fest in Dießen bleibt der kleine Adam bitte an der Hand.', ''],
+    ['Bilbao! Der Brunnen-Fanclub ist da! Erste Liga!', 'dass er schon dort ist'], ['Achtung, Achtung. Lügde. Das ist kein Dorffest. Bitte auf rollende Räder achten.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
   // Im Linksverkehr tauscht main.js links und rechts in jedem Text (linksverkehr.js seiten): „In Mellieha fährt man
   // links!“ hieße dort „rechts“
   for (const p of places.filter((q) => LINKS.has(q.cc))) {
@@ -396,16 +411,25 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   const D = g.ds;
   D.rnd = () => 0; // der Ort kommt immer zum Zug (DS.ort)
   let section = { kind: 'ab' };
-  g.world.trip = () => Object.defineProperty(Object.create(trip), 'section', { get: () => section });
-  // alles: jedes Stichwort gilt · nichts: keins davon
-  const lagen = { alles: { tag: '2026-12-24T12:00:00', clock: 22 * 60, regen: 1 }, nichts: { tag: '2026-12-22T12:00:00', clock: 12 * 60, regen: 0 } };
+  g.world.trip = () => Object.defineProperties(Object.create(trip), { section: { get: () => section }, position: { value: () => ({ lat: 50, lon: 10, heading: 0 }) } });
+  // alles: jedes Stichwort gilt, das im Winter gelten kann · sommer: ein heißer Tag · nichts: keins davon, ein milder Tag im
+  // Oktober (bis 31.12.2026 stand hier der 22. Dezember, und da gilt advent)
+  const lagen = {
+    alles: { tag: '2026-12-24T12:00:00', clock: 22 * 60, regen: 1, grad: -3, schnee: true },
+    sommer: { tag: '2027-07-20T12:00:00', clock: 12 * 60, regen: 0, grad: 30, schnee: false },
+    nichts: { tag: '2026-10-20T12:00:00', clock: 12 * 60, regen: 0, grad: 12, schnee: false },
+  };
+  const LAGEN = Object.keys(lagen);
   const bietet = (key, da, lage) => {
     const place = places.findIndex((p) => p.key === key);
     section = da ? { kind: 'stadt', place } : { kind: 'ab' };
     g.navi.target = { place, name: places[place].name };
-    g.streamT = new Date(lagen[lage].tag).getTime();
+    g.weltT = g.streamT = new Date(lagen[lage].tag).getTime();
     g.clock = lagen[lage].clock;
     g.weather.level = lagen[lage].regen;
+    // (der Abschnitt ist nur ein Platzhalter: Wie kalt es dort ist und ob Schnee liegt, sagt die Lage)
+    g.aussenHier = () => lagen[lage].grad;
+    g.schneeHier = () => lagen[lage].schnee;
     D.ort = '';
     return D.eigene((d) => g.dsFits(d), g.dsHier(), key, []);
   };
@@ -415,7 +439,7 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   for (const { key, name } of places) {
     // noch nichts gesagt: Auf dem Weg oder im Ort ist jede einmal unter denen, die drankommen können
     D.used = new Set();
-    const kann = new Set([false, true].flatMap((da) => ['alles', 'nichts'].flatMap((lage) => bietet(key, da, lage))));
+    const kann = new Set([false, true].flatMap((da) => LAGEN.flatMap((lage) => bietet(key, da, lage))));
     STAPEL.forEach((d, i) => d.ort === key && !kann.has(i) && nie.push(`${name}: „${d.text}“`));
     // was auf dem Weg auch kommt und in welcher Reihenfolge: Im Ort ist noch eine da, an jedem Tag und bei jedem Wetter
     const schon = new Set();
@@ -425,8 +449,8 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
       schon.add(k);
       wege++;
       D.used = new Set(gesagt);
-      if (!bietet(key, true, 'nichts').length) leer.push(`${name} nach ${gesagt.map((i) => `„${STAPEL[i].text}“`).join(' und ') || 'keiner einzigen'}`);
-      const weg = new Set([...bietet(key, false, 'alles'), ...bietet(key, false, 'nichts')]);
+      if (LAGEN.some((lage) => !bietet(key, true, lage).length)) leer.push(`${name} nach ${gesagt.map((i) => `„${STAPEL[i].text}“`).join(' und ') || 'keiner einzigen'}`);
+      const weg = new Set(LAGEN.flatMap((lage) => bietet(key, false, lage)));
       for (const i of weg) weiter([...gesagt, i]);
     };
     weiter([]);

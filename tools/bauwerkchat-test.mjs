@@ -70,13 +70,20 @@ for (const ort of orte) {
     ok(eigene.includes(erste), `${ort}, ${weg} m davor: Der Chat schreibt zuerst „${erste}“`);
     ok(g.ortChat() === '', `${ort}: zwei Zeilen ohne Pause`);
   }
+  // (nachts, dann gilt auch „Zu dunkel?“ …)
   lage(ort, 60);
+  g.clock = 23 * 60;
   g.ortReset();
   const alle = schreibt(80);
   // (oder sie wartet auf einen anderen Stream: Was sie erzählt, stand gerade schon da, erzaehlt.js – die 57 Figuren in Trondheim)
   const wartet = (l) => alle.some((a) => nichtsNeues(kern(l, ort), kern(a, ort)));
   ok(eigene.every((l) => alle.filter((x) => x === l).length === 1 || (!alle.includes(l) && wartet(l))), `${ort}: Nicht jede Zeile zum Bauwerk kommt genau einmal`);
   ok(eigene.every((l) => alle.indexOf(l) < eigene.length), `${ort}: Eine Zeile zum Bauwerk kommt erst nach den anderen über den Ort`);
+  // (… und mittags nicht: Code-Audit 11 R83-A60, 31.12.2026)
+  g.clock = 12 * 60;
+  g.ortReset();
+  const mittags = schreibt(80);
+  ok(!mittags.some((l) => /^Zu dunkel\?/.test(l)), `${ort}: Mittags fragt der Chat „${mittags.find((l) => /^Zu dunkel\?/.test(l))}“`);
   for (const [wo, weg] of [['davor', BAUWERK_NAH.vor + 5], ['dahinter', -BAUWERK_NAH.nach - 5]]) {
     lage(ort, weg);
     g.ortReset();

@@ -1810,9 +1810,10 @@ export function folgeTexte(at) {
     const f = fig.fassung?.[pass.mat];
     if (f) for (const k of ['mega', 'chat', 'omi']) out[k].push(...(f[k] ?? []));
   }
-  // was die Art selbst zeigt (Frösche, Delfine, Löwenköpfe …; der Tritonenbrunnen das Seine)
+  // was die Art selbst zeigt (Frösche, Delfine, Löwenköpfe …; der Tritonenbrunnen das Seine), nur ohne den Vergleich mit
+  // genau diesem Ort: „Wie in Paris 😍“ schreibt in Paris niemand (Code-Audit 11 R83-A64, 31.12.2026)
   const art = pass && (pass.extra ? ART_EXTRA[pass.extra] : ART[pass.kind]);
-  if (art) for (const k of ['mega', 'chat', 'omi']) out[k].push(...art[k]);
+  if (art) for (const k of ['mega', 'chat', 'omi']) out[k].push(...art[k].filter((l) => !l.includes(place.name)));
   const blickStart = out.chat.length;
   // Die gleiche Form steuert Düsen und Kommentar. Die Mitteldüse zählt getrennt von den Randbögen.
   const form = pass?.form;

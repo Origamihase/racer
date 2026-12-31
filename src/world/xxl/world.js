@@ -58,6 +58,8 @@ const SYNC_STEP = 25; // spätestens nach so vielen Metern wird die Liste der St
 // Bezugspunkt des Bewuchses eines Rahmens rückt erst nach, wenn der Spieler so weit von ihm weg ist (Instanzen bis
 // rund 4 km davon: float32 genau auf 0,5 mm)
 const PROP_REANCHOR = 2048;
+// Ein Straßenstück ohne Bewuchs trägt keine Instanzen zum Rahmen bei.
+const bewuchsSig = (teile) => teile.filter((p) => p.props.length).map((p) => p.key).sort().join(',');
 // So viele Meter vor dem Sichtbereich beginnt die Arbeit an den Tieren und Häusern der nächsten Gegend (bei Tempo 200 elf Sekunden)
 const VORAUS = 600;
 // So weit hinter einer Gabelung bzw. vor einem Einfädelpunkt reicht das Gebiet des abzweigenden Wegs (rechts der
@@ -553,7 +555,7 @@ export class XxlWorld {
     for (const id of keep) {
       const fv = this.frames.get(id);
       const liste = lists.get(id) || [];
-      const sig = liste.map((p) => p.key).sort().join(',');
+      const sig = bewuchsSig(liste);
       if (fv.propSig === sig) continue;
       fv.propSig = sig;
       if (!fv.props) fv.props = new PropSet(fv.track);
@@ -584,7 +586,7 @@ export class XxlWorld {
     const vor = this.frames.get(p.frame);
     if (!vor?.props || vor.propRef === null || Math.abs(this.s - vor.propRef) > PROP_REANCHOR) return null;
     const teile = alte.filter((q) => q.frame === p.frame);
-    if (vor.propSig !== teile.map((q) => q.key).sort().join(',')) return null;
+    if (vor.propSig !== bewuchsSig(teile)) return null;
     return { vor, teile };
   }
 

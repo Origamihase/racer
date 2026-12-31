@@ -57,6 +57,9 @@ let withFakt = 0;
 const kinds = new Map();
 for (const p of jedesKleid(places)) {
   const T = folgeTexte(p);
+  // (kein Vergleich mit genau diesem Ort: „Wie in Paris 😍“ schrieb der Chat vor dem Wallace-Brunnen in Paris. Code-Audit 11
+  // R83-A64, 31.12.2026)
+  for (const l of [...T.mega, ...T.chat, ...T.omi, ...(T.blick ?? [])]) ok(!/\bwie (in|am|auf|aus) /i.test(l) || !l.includes(p.name), `${p.name}: „${l}“ vergleicht den Ort mit sich selbst`);
   const mega = T.mega.map((l) => fuelle(l, T, 7)).filter((l) => estimateSpeech(l, VOICES.adam.rate) <= room);
   if (mega.length < minOwn) (minOwn = mega.length), (minAt = p.name);
   ok(mega.length >= 3, `${p.name}: nur ${mega.length} eigene Grüße passen vor den Ruf`);

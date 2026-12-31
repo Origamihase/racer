@@ -1,5 +1,52 @@
 # Übergabe für Claude Code
 
+## Freie Tasten während der Fahrt · Lauf 69
+
+- [Kleine Touch-Geräte](https://github.com/Origamihase/racer/issues/541#issuecomment-8241605632) im Querformat. Wenn Uhr, Rekord, Tempomat und Guthaben umbrechen, verdeckte das Info-Feld Tasten. Das passierte auch noch bei 1.024 × 320. Zwischen 320 und 359 px Höhe rücken die Zeilen ab 540 px Breite zusammen. Tempo und Rekord bleiben während der Fahrt sichtbar. Bis 567 px nutzen OMI und der Hinweis zum Rahmen die Breite zwischen den Tasten besser aus.
+- `sicht-test` prüft den höchsten Umbruch bis über den Wechsel der Tastenhöhe bei 666 px hinaus. `sicht-check.js` misst im Cockpit mit 88.888 Zuschauern, 1.265 km, Rekord 909 km, Tempomat 215 und 208.871,29 € auch außerhalb einer Folge. Die Zahlen gelten nur für diese Messung.
+
+## Platzmachen, Warnung und Abschied · Lauf 69
+
+- [Spurwechsel](https://github.com/Origamihase/racer/issues/541#issuecomment-8239783140) und [Wiedereinscheren](https://github.com/Origamihase/racer/issues/541#issuecomment-8242217145) unterscheiden. Erst wenn der Sportwagen dicht hinter Mini Adam war und auf derselben Spur freie Fahrt bekommt, zählt der Job. Ein erzwungener Wechsel des Dränglers gibt keinen Punkt. Wer schon früh ausweicht und wieder vor ihm einschert, bekommt weder Lob noch Alarm.
+- [R83-A62](https://github.com/Origamihase/racer/issues/541#issuecomment-8242463686) aus Audit 11 nachgemessen. Der Sportwagen war 3,60 bis 8,40 Sekunden nach dem Spurwechsel ganz vorbei. Bei frühem Ausweichen bleibt das Lob sofort. Bei spätem Ausweichen wartet der Abschied, bis das Heck am Tesla vorbei ist, auch über das Ende der Rolle hinaus. Fährt der Tesla allein ab, entfällt der Abschied.
+- `spielspass` fährt mit der echten Lenkung und prüft auf beiden Seiten der Überholgrenze. `veraltet` hält OMI in der Warteschlange auf, bis der Drängler 65 m zurückliegt. In [192 Vergleichsfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8242641525) gab es mit der Korrektur keinen verfrühten Abschied.
+
+## Einsetzen der Verkehrsmuster · Lauf 69
+
+- [Drängler](https://github.com/Origamihase/racer/issues/541) brauchen auf ihrer Spur den Anlauf bis zum Spieler. Ist er belegt oder blinkt jemand hinein, versucht es das Muster 300 m später erneut.
+- [Polizeiruf](https://github.com/Origamihase/racer/issues/541#issuecomment-8241315792) mit dem Kombi 49 m vor dem Streifenwagen. Er behält Startpunkt und Zieltempo, kann aber das Mehrtempo bis zum Kombi abbauen. Die bezahlte Ehrenrunde behält ihre eigene Platzsuche.
+- [Wohnmobile](https://github.com/Origamihase/racer/issues/541#issuecomment-8242009512) lassen einen Lkw mit sichtbarem Heck bis 430 m stehen. Sie starten dann 30 m weiter voraus, wenn der zweite Platz frei ist. Ist er belegt, wird kein Fahrzeug entfernt.
+- In `verkehr` schlugen vorher 19 der 51 neuen Prüfungen an. Jetzt bestehen alle. Die Gegenproben umfassen das Anblinken, die freie Nachbarspur, trocken und nass bei 20 und 60 Hz und einen Tieflader am Ausweichplatz.
+
+## Innenseite der Bastion und Vorhalle der Stiftskirche · Lauf 69
+
+[Messungen in Bielefeld und St. Goar](https://github.com/Origamihase/racer/issues/672#issuecomment-8241557755) · [Bildpaare](https://github.com/Origamihase/racer/tree/4ee158e0b50a748f3b712f1b8ff879d0f845eed5/platzbruecken)
+
+- Auf der Sparrenburg reichte die Innenseite der Mauer nur bis 10,6 m hinunter. Dort, wo der Hang tiefer liegt, konnte man von schräg oben durch die Mauer sehen. Sie reicht nun innen wie außen bis in den Hang. In St. Goar stehen die roten Pfeiler der Vorhalle seitlich 2 cm vor dem Putz. Damit flimmern die Seitenflächen beim Vorbeifahren nicht mehr.
+- In der Vorhalle folgten die Seitenwände einer flacheren Schräge als das Dach. Die Wände reichen jetzt bis zur Unterseite des Dachs. Die Deckung hat eine eigene Oberseite, damit sich die helle Wand von oben nicht als Punktlinie auf dem Schiefer abzeichnet.
+- Die 24 ergänzten Prüfungen in `platzbruecken` schlugen vor der Korrektur an. Am Ausgangsstand `42521f89` meldete die gesamte Probe 200 Fehler. Mit den Brücken und den beiden Korrekturen sind alle 300 Prüfungen grün, auch mit den drei verschobenen Zufallsfolgen.
+
+## Brücken und Bögen am Brunnenplatz · Lauf 69
+
+[Auftrag und Fotobelege](https://github.com/Origamihase/racer/issues/672) · [Gegenprobe Regensburg](https://github.com/Origamihase/racer/issues/672#issuecomment-8240297874) · [Bildpaare](https://github.com/Origamihase/racer/tree/4ee158e0b50a748f3b712f1b8ff879d0f845eed5/platzbruecken)
+
+- Acht Fahrbahnen endeten frei in der Luft. Der neue Baustein `ortsbild-bruecken.js` enthält die Auflager, Ufer, Durchfahrten und Zugmodelle. Bei der Müngstener Brücke tragen die äußeren Füße des Stahlfachwerks eigene Fundamente. Die Fichten stehen am Fuß und auf Absätzen der Böschung.
+- Céret bekommt den hohen Bogen mit den fünf kleineren Öffnungen, Bamberg Wasser unter beiden Teilen der Regnitzbrücke und Netzschkau ein Tal mit Wasserlauf. In Regensburg teilen sich Brüstungen und Mauerwerk die Oberkante. Die um 5 cm überlappenden Stirnseiten flimmerten zuvor in drei Straßenansichten.
+- An der Sparrenburg in Bielefeld und der Stiftskirche in St. Goar stehen seit Lauf 67 die neuen Modelle. Die Prüfungen erfassen auch ihre Maueranschlüsse. Göteborg und die Arkaden anderer Plätze bleiben unverändert.
+- `platzbruecken` misst beide Modellstufen an allen 14 Orten. Die zusätzliche Gegenprobe mit versetztem Wasser in Regensburg fällt an allen zwölf Messpunkten durch.
+
+## Startort auf Adreno · Messzweig zu #549
+
+[Messung am Laptop](https://github.com/Origamihase/racer/issues/549#issuecomment-8246538254) und [Zählung der Übertragungen](https://github.com/Origamihase/racer/issues/549#issuecomment-8244661527)
+
+- Ab `deacf755` zuerst nur die Pflanzen prüfen (`b83d133f`), dann den Kopf von `codex/pruefung-startort-549` mit der verteilten Freigabe. Der Zweig ist unabhängig von Lauf 69.
+- Für den Vergleich des Bewuchses zählen nur Straßenstücke mit Pflanzen. Der Austausch ganzer Rahmen berücksichtigt weiter alle Stücke. Die letzte Grasreihe wechselt im selben Takt wie die erste.
+- Fertige Orte verschwinden sofort. Nur ihre eigens verschmolzenen Geometrien gehen in `Fernnetze`, zwei pro gezeichnetem Bild, unabhängig von Rechenschritten, Spiegeln und Schatten. Das ist keine feste Zahl an WebGL-Befehlen. Schilder, Verweise, Instanzen und abgebrochene Bauten gehen sofort. Ein Sprung über 25 m zwischen Bildern, fester Takt oder Neustart räumt den Rest ab.
+- `fernwechsel` prüft die Pflanzen in Celle, Hanau und Hamburg sowie zwei Abgänge vor dem nächsten Bild, Rückkehr und Neustart. `ortsraten` prüft den Abbruch mit aktiver Freigabe in Raten.
+- Im Browser mit Keim 17 ab `8d7a1e5d` zum Vergleich nur die Freigabe umgeschaltet. Bei der Zählung ohne Zeichnen der Dreiecke sank die Zahl der `deleteBuffer` im kritischen Bild in Celle und Hanau von 379 auf 50, in Hamburg von 470 auf 50. Nach 39, 39 und 55 Bildern war die Schlange leer. In der einzelnen Hanau-Fahrt schwankten Übertragungen für Fahrzeuge. Die übrigen Übertragungen stimmten dort in allen 62 Bildern überein.
+- Mit gezeichneter Hauptkamera in Celle bei 803,23 m vor und nach der Freigabe der restlichen 76 Geometrien alle 921.600 Pixel identisch. Build, ESLint, 17 Prüfstände und beide geänderten Prüfstände mit K = 1, 2 und 3 grün.
+- Bitte auf der Adreno mit Keim 17 bei 130 km/h in Celle und Hanau um 803,4 m und in Hamburg um 1.200,9 m vergleichen, jeweils auch die folgenden 60 Bilder. Ob die 25 ms erreichbar sind und was die Nachlaufzeit kostet, bleibt bis zur Messung offen.
+
 ## Hintermann beim Bremsen · Lauf 68
 
 [Vergleich mit zwanzig Fahrten und Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8237398118)

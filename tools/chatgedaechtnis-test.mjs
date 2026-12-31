@@ -10,13 +10,19 @@
 //      Spielstand viele.
 //   5. Dasselbe Zitat mit anderen Worten drumherum (erzaehlt.js; Code-Audit 11 R81-A29, 31.12.2026): Es wartet rund eine
 //      halbe Stunde, solange der Vorrat etwas anderes hat, auch vom Vorrat zum Ort und zurück. Keine der Zeilen fällt weg.
+//      Auch was Gags und Memes in den Chat schreiben, zählt mit, und die Memes warten ebenso (R83-A51, 31.12.2026).
+//   6. Im Geplauder steht jede Geschichte nur einmal (Code-Audit 11 R82-A34, 31.12.2026), und über alle Vorräte hält das
+//      Gedächtnis zwei Fassungen auseinander (R83-A51).
+//   7. Derselbe Zuschauer schreibt sich immer gleich (Code-Audit 11 R82-A43, 31.12.2026).
 //   node tools/chatgedaechtnis-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { CHAT } from '../src/data.js';
+import { CHAT, viewerNameAt } from '../src/data.js';
 import { ORT_CHAT } from '../src/data-orte-chat.js';
+import { MEME_CHAT } from '../src/data-memes.js';
 import { places } from '../src/map/graph.js';
 import { untag } from '../src/game/parts/stream.js';
 import { ERZAEHLT_RUHE, WORTE, wortfolgen } from '../src/game/erzaehlt.js';
+import { kern } from '../src/game/durchsagen.js';
 import { DEFAULT_SAVE, GELESEN_MAX, SPUR, parseSave } from '../src/save.js';
 
 let fails = 0;
@@ -216,6 +222,46 @@ const saetze = (n, was = 'im Vorrat') => Array.from({ length: n }, (_, i) => `Sa
   }
   ok(paare >= 15, `nur ${paare} Zeilen über einen Ort mit einem Zitat aus dem Vorrat, prüft der Abschnitt noch?`);
 
+  // vom Vorrat zu den Memes und zurück (Code-Audit 11 R83-A51, 31.12.2026, beim Mitlesen eines Abends in Finnland: „Das
+  // Sprachstudio hört man! Neujahr 2022 fiel Adam in San Francisco der Kopfhörer in einen Gully“ und sechs Minuten später
+  // „Kopfhörer festhalten! In San Francisco ist Adam einer in den Gulli gefallen“. Die zweite Zeile ist ein Meme: Die
+  // Memes schrieben am Gedächtnis vorbei und fragten es nicht)
+  g.fits = () => true;
+  let memes = 0;
+  for (const z of MEME_CHAT.map(untag)) {
+    const topf = wortfolgen(z).map((f) => bei.get(f)).find(Boolean);
+    if (!topf) continue;
+    memes++;
+    g.ortReset();
+    ok(g.memes.fresh([z], new Set()) === z, `„${z}“ kommt gar nicht, auch wenn vorher nichts dergleichen im Chat stand`);
+    g.chat(topf);
+    ok(!g.memes.fresh([z], new Set()), `„${z}“ kommt gleich nach „${topf}“`);
+    g.ortReset();
+    g.memes.say(z);
+    g.chatWann = new Map();
+    ok(g.chatLine([topf, 'Etwas ganz anderes']) !== topf, `„${topf}“ kommt gleich nach „${z}“ (Meme)`);
+  }
+  ok(memes >= 4, `nur ${memes} Memes mit einem Satz aus dem Vorrat, prüft der Abschnitt noch?`);
+
+  // … und jeder Gag, der selbst in den Chat schreibt, sagt dem Gedächtnis Bescheid
+  g.later = (t, fn) => fn();
+  const { modell } = g.gags;
+  Object.assign(modell, { fahrt: {}, abschnitt: () => modell.fahrt.sec, bis: () => 50 });
+  const wege = {
+    Memes: (l) => g.memes.say(l), Gags: (l) => g.gags.say(l), Großfamilie: (l) => g.gags.famila.sage(l, 'Probe'),
+    Schilderjagd: (l) => g.gags.jagd.sage(l, 'Probe'), Modellstadt: (l) => modell.spaeter({ weg: [100, 10] }, l, 'Probe'),
+  };
+  for (const [wer, schreibt] of Object.entries(wege)) {
+    const satz = `Hier schreibt einer für ${wer} etwas ganz Neues`;
+    const chat = [];
+    const { ui } = g;
+    g.ui = { ...ui, chat: (m) => chat.push(m.text) };
+    schreibt(satz);
+    g.ui = ui;
+    ok(chat.join() === satz && g.erzaehlt.schon(satz, g.chatNr), `${wer}: „${satz}“ ${chat.length ? 'steht im Chat, aber nicht im Gedächtnis' : 'steht nicht im Chat, prüft der Abschnitt noch?'}`);
+  }
+  console.log(`Memes: ${memes} teilen einen Satz mit dem Vorrat, keins kommt gleich nach ihm`);
+
   // im Stream: Wie oft fällt ein Zitat binnen ERZAEHLT_RUHE Zeilen in einer anderen Fassung noch einmal? Gegenprobe: ohne
   // das Gedächtnis dafür (gemessen am 31.12.2026, auch gerüttelt: 0- bis 2-mal, ohne 14- bis 19-mal)
   const doppelt = (mit) => {
@@ -243,6 +289,90 @@ const saetze = (n, was = 'im Vorrat') => Array.from({ length: n }, (_, i) => `Sa
   console.log(`Dasselbe Zitat mit anderen Worten drumherum: in zwei Streams zu 40 Minuten ${mit}-mal binnen einer halben Stunde, ohne Gedächtnis dafür ${ohne}-mal · ${paare} Zeilen über einen Ort teilen ein Zitat mit dem übrigen Vorrat`);
   ok(mit <= 4, `In zwei Streams fiel ${mit}-mal dasselbe Zitat noch einmal, mit anderen Worten drumherum`);
   ok(ohne > 8, `Gegenprobe: Ohne das Gedächtnis dafür fiel nur ${ohne}-mal ein Zitat noch einmal, prüft der Abschnitt noch?`);
+}
+
+// --- 6. im Geplauder jede Geschichte nur einmal -----------------------------------------------------------------------
+// (Code-Audit 11 R82-A34, 31.12.2026, beim Mitlesen eines Streams am Gardasee: „Keks-Logik: zweite Packung auf, dann wirkt
+// die erste nur ‚angebrochen‘“ und 41 Sekunden später „Adam-Logik: zweite Packung aufmachen, dann sieht keiner, dass eine
+// leer ist“. Beides ist derselbe Satz von Adam vom 02.02.2025. Fünf Wörter hintereinander haben die Zeilen nicht gemeinsam,
+// das Gedächtnis aus Abschnitt 5 hielt also keine zurück.)
+{
+  // zwei Zeilen teilen SELTEN Wörter, die höchstens RAR Zeilen haben, und das ist ein Gutteil der kürzeren
+  const SELTEN = 3;
+  const RAR = 14;
+  const TEIL = 0.4;
+  // gelesen: Sie klingen ähnlich, erzählen aber zweierlei (von beiden Zeilen ein Stück)
+  const ZWEIERLEI = [
+    ['Adams Postfach 2017', 'Adam redet mit sich selbst?'],
+    ['Ungewöhnlichster Ort gewinnt', 'Umfrage: '],
+    ['diesen konstruktiven Beitrag', 'diesen konstruktiven Vorschlag'],
+    ['diesen konstruktiven Beitrag', 'diesen wertvollen Chat-Kommentar'],
+    ['diesen konstruktiven Vorschlag', 'diesen wertvollen Chat-Kommentar'],
+    ['Durchsage auf Polnisch', 'Akzent mit ein bisschen Polnisch'],
+    ['dass die Luft steht', 'Schnee gelb färben'],
+    // … und außerhalb des Geplauders: ein eigener Gruß, zwei Zitate, zwei Witze über dasselbe, zwei Städte
+    ['Wie damals auf dem Times Square', 'Adam 2024 am Times Square'],
+    ['SIM-Karten-Nadeln hat Adam', 'gehört ein SIM-Karten-Öffner'],
+    ['Beim Salat will Scarbex nur', 'Croutons für Scarbex'],
+    ['Adam-Regel beim Schere-Stein-Papier', 'Schere, Stein, Papier, Brunnen und Trompete'],
+    ['Rollstuhl-Holger abgeholt', 'Rollstuhl-Holger wartet bestimmt'],
+    ['nach dem Fischbrötchen-Preis fragen', 'nicht zum Innsbruck-Preis'],
+  ];
+  const aehnlich = (zeilen) => {
+    const Z = zeilen.map((l) => [untag(l), kern(untag(l), '')]);
+    const wieoft = new Map();
+    for (const [, k] of Z) for (const w of k) wieoft.set(w, (wieoft.get(w) || 0) + 1);
+    const aus = [];
+    Z.forEach(([a, ka], i) => {
+      for (const [b, kb] of Z.slice(i + 1)) {
+        const gemein = [...ka].filter((w) => kb.has(w) && wieoft.get(w) <= RAR);
+        if (gemein.length < SELTEN || gemein.length < TEIL * Math.min(ka.size, kb.size)) continue;
+        if (!ZWEIERLEI.some(([x, y]) => (a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x)))) aus.push([a, b]);
+      }
+    });
+    return aus;
+  };
+  const geplauder = [...CHAT.ambient, ...CHAT.meme, ...CHAT.cheerful, ...CHAT.restless];
+  for (const [a, b] of aehnlich(geplauder)) ok(false, `Zwei Zeilen im Geplauder erzählen dieselbe Geschichte (oder doch zweierlei? Dann in ZWEIERLEI): „${a}“ · „${b}“`);
+  const probe = aehnlich([...geplauder, 'Keks-Logik: zweite Packung auf, dann wirkt die erste nur „angebrochen“ 🍪']);
+  ok(probe.length === 1, `Gegenprobe: Mit der zweiten Zeile über die Kekspackung findet der Abschnitt ${probe.length} Paare statt einem`);
+  console.log(`Geplauder: ${geplauder.length} Zeilen, keine zwei erzählen dieselbe Geschichte in anderen Worten`);
+
+  // … und über alle Vorräte samt den Memes: Dieselbe Geschichte darf zu zwei Anlässen passen, dann hat sie aber ein Stück
+  // Satz gemeinsam, an dem das Gedächtnis sie erkennt (Abschnitt 5). (R83-A51, 31.12.2026: Fünf Paare hatten keins, drei
+  // davon findet dieser Abschnitt)
+  const alle = [...new Set([...Object.values(CHAT).filter(Array.isArray).flat().filter((l) => typeof l === 'string'), ...MEME_CHAT].map(untag))];
+  const haelt = ([a, b]) => {
+    const A = new Set(wortfolgen(a));
+    return wortfolgen(b).some((f) => A.has(f));
+  };
+  for (const [a, b] of aehnlich(alle).filter((p) => !haelt(p))) ok(false, `Zwei Zeilen erzählen dieselbe Geschichte, und das Gedächtnis erkennt sie nicht (${WORTE} gleiche Wörter hintereinander fehlen): „${a}“ · „${b}“`);
+  const zweite = aehnlich([...alle, 'Von Adams Kopfhörern liegt einer in San Francisco im Gully 🎧']).filter((p) => !haelt(p));
+  ok(zweite.length >= 1, 'Gegenprobe: Eine dritte Zeile über den Kopfhörer im Gully fällt nicht auf');
+  console.log(`Alle Vorräte: ${alle.length} Zeilen, jede zweite Fassung einer Geschichte erkennt das Gedächtnis`);
+}
+
+// --- 7. derselbe Zuschauer schreibt sich immer gleich ------------------------------------------------------------------
+// (Code-Audit 11 R82-A43, 31.12.2026, beim Mitlesen eines Abends in den Alpen: „Mettbrötchen“ schrieb nach 762 Sekunden,
+// „mettbrötchen“ nach 774, „nudel_nele“ nach 173 und „NudelNele“ nach 189. Groß und klein ist auf Twitch derselbe Mensch.
+// Rund zwanzig Namen je Stream standen in zwei Schreibweisen da. Und „immerdabei_seit_2017“ bekam manchmal noch eine Zahl.)
+{
+  const wie = new Map();
+  let klein = 0;
+  for (let n = 0; n < 60_000; n++) {
+    const name = viewerNameAt(n);
+    // (mit Zahl oder Punkt sind es zwei: „Leon98“ und „leon_98“, „OlafQ“ und „olaf.q“)
+    const wer = /[\d.]/.test(name) ? name.toLowerCase() : name.toLowerCase().replace(/_/g, '');
+    if (!wie.has(wer)) wie.set(wer, new Set());
+    wie.get(wer).add(name);
+    if (name === name.toLowerCase()) klein++;
+  }
+  const zwei = [...wie.values()].filter((s) => s.size > 1).map((s) => [...s].join(' und '));
+  ok(!zwei.length, `${zwei.length} Zuschauer schreiben sich mal so, mal so: ${zwei.slice(0, 4).join(', ')}`);
+  const doppelt = [...wie.keys()].filter((n) => /(_2017|_a7)\d/.test(n));
+  ok(!doppelt.length, `Zahl an Zahl: ${doppelt.slice(0, 4).join(', ')}`);
+  ok(klein > 10_000 && klein < 40_000 && wie.size > 10_000, `${klein} von 60000 Namen sind klein geschrieben, ${wie.size} verschiedene – prüft der Abschnitt noch?`);
+  console.log(`Namen: ${wie.size} Zuschauer, jeder schreibt sich immer gleich`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

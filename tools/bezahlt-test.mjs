@@ -87,6 +87,19 @@ const hinweis = (S, re, ab) => S.log.toast.filter((x) => x.t >= ab && re.test(x.
       ok(kam[0]?.was === (bezahlt ? 'polizei' : 'streife'), `Keim ${seed}: ${bezahlt ? 'Die Ehrenrunde ist bezahlt' : 'Keine Ehrenrunde steht aus'}, und auf der nächsten Autobahn kommt ${kam[0]?.was ?? 'niemand'}`);
     }
   }
+  // … auch nicht in der knappen Sekunde zwischen dem letzten Beitrag („Ziel erreicht! 🎯“) und Claudias „geschafft“.
+  // (Code-Audit 11 R82-A40, 31.12.2026, Fund von Codex)
+  for (const id of ['polizei', 'hupen']) {
+    for (const seed of [1, 2, 3]) {
+      const { g, kam, step } = stream(seed);
+      for (let i = 0; i < 2400 && (g.offAutobahn || g.bau.active || g.player.s < 3500); i++) step(0.5);
+      g.sammel = sammlung(id);
+      g.onStream({ type: 'sammel', amount: 3.5, sum: 33.5, goal: 30, half: false, done: true });
+      g.T.police = 0.25;
+      step(3);
+      ok(kam[0]?.was === (id === 'polizei' ? 'polizei' : 'streife'), `Keim ${seed}: Der Topf für ${id} ist eben voll, eine Streife fällig, und es kommt ${kam[0]?.was ?? 'niemand'}`);
+    }
+  }
   // … und wo keine Autobahn ist, sammelt niemand für sie. (Beim Mitlesen eines Streams in Jordanien: Zwischen Amman und
   // Petra gibt es keine, die bezahlte Ehrenrunde wartete vergeblich)
   const { g, step } = stream(4);
@@ -203,6 +216,30 @@ const hinweis = (S, re, ab) => S.log.toast.filter((x) => x.t >= ab && re.test(x.
     }
   }
   console.log(`Sammelaktionen: alle ${SAMMELAKTIONEN.length} erst nach der Szene, keine fällt aus`);
+  // … auch, wenn das Bild erst ausfällt, während sie schon auf ihren Einsatz wartet: die Party auf das Cockpit, die Polizei
+  // auf eine freie Spur. Beide begannen dann mitten im Funkloch. (Code-Audit 11 R83-A63, 31.12.2026, Fund von Codex)
+  for (const id of ['kofferraum', 'polizei']) {
+    for (const seed of [1, 4, 5]) {
+      const { S, g, kam, step } = stream(seed);
+      step(2);
+      for (let i = 0; i < 1200 && (g.offAutobahn || g.bau.active); i++) step(0.5);
+      const vorfahren = g.traffic.police;
+      g.traffic.police = () => null;
+      g.drohne = true;
+      const t0 = g.t;
+      g.sammel = sammlung(id);
+      g.onStream({ type: 'sammel', amount: 3.5, sum: 33.5, goal: 30, half: false, done: true });
+      step(1.2);
+      ok(geschafft(S, t0) && !kam.length, `Keim ${seed}: »${sammlung(id).name}« wartet nicht auf ihren Einsatz, prüft der Abschnitt noch?`);
+      g.bildWeg(6);
+      step(0.5);
+      g.traffic.police = vorfahren;
+      g.drohne = false;
+      for (let i = 0; i < 480 && !kam.length; i++) step(0.25);
+      step(5);
+      ok(kam.length === 1 && kam[0].was === id && !kam[0].szene, `Keim ${seed}: »${sammlung(id).name}« kam ${kam.length ? `${kam.length}-mal, ${kam[0].szene ? 'mitten im Funkloch' : `als ${kam[0].was}`}` : 'nach dem Funkloch nicht'}`);
+    }
+  }
 }
 
 // --- 3. Die Kofferraum-Kamera: nur, wo man sie sieht -----------------------------------------------------------------------

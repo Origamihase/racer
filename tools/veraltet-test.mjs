@@ -438,6 +438,10 @@ function ok(cond, msg) {
       auto.free = true;
       g.muster.watchDraengler();
     }],
+    ['Drängler fällt zurück', new RegExp(`^${MUSTER_LINES.omiDraengler.slice(0, 20)}`), () => mitZufall([0.4], () => (auto = drg())), () => {
+      Object.assign(auto, { s: p.s - 65, close: false, draengt: false });
+      g.muster.watchDraengler();
+    }],
     ['Elefantenrennen', new RegExp(`^${BOARD.elefant}$`), () => {
       g.traffic.cars = [truck(p.s + 200, 2), truck(p.s + 203, 3)];
       g.elefantT = 0;
@@ -511,17 +515,19 @@ function ok(cond, msg) {
     const rand = [];
     const toast = g.ui.toast;
     g.ui.toast = (text, ...r) => (/Baustelle in/.test(text) && rand.push(text), toast?.call(g.ui, text, ...r));
-    // (die nächste Baustelle dieses Streams, sobald eine Platz hat; OMIs Satz wartet)
+    // (die nächste Baustelle dieses Streams, sobald eine Platz hat; OMIs Satz wartet. Führt die Route lange über Land und
+    // kurze Stücke Autobahn, dauert das: mit Verschiebung 99 gut zwanzig Minuten. Rüttel-Probe, 31.12.2026)
     const sp = angehalten();
     g.omiGesagt.clear();
     let satz = null;
-    for (let t = 0; t < 1200 && !satz; t += 0.25) {
+    for (let t = 0; t < 4000 && !satz; t += 0.25) {
       if (!g.bau.zone) g.bau.next = p.s;
       sim.step(0.25);
       satz = sp.queue.find((q) => re.test(q.text));
       if (!satz) sp.queue.length = 0;
     }
     // (und der Chat redet erst darüber, wenn sie es sagt oder es am Rand steht: Code-Audit 11 R80-A15, 30.12.2026)
+    ok(satz, 'Baustelle: In 4000 Sekunden fand keine Platz');
     const imChat = () => sim.log.chat.filter((m) => BAUSTELLE_LINES.chatSign.includes(m.text)).length;
     const vorher = imChat();
     sim.step(9);

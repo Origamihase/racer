@@ -235,6 +235,24 @@ const real = {};
   }
 }
 
+// Der Drängler braucht den ganzen Anlauf bis zu Mini Adam. Der Kombi 49 m vor dem Start
+// verursachte früher nach knapp 1,4 s einen Sprung von 211 auf 120 km/h im Spiegel.
+{
+  const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
+  for (const lage of ['vorn', 'blinkt', 'daneben', 'dahinter']) {
+    const P = { s: 8500, x: LANE(1), speed: 215 * KMH, v: 215 * KMH, len: 4.7, w: 1.9 };
+    const B = buehne({ spieler: P, keim: 3, env: { difficulty: 1, leftOpen: false, rain: 0 } });
+    const c = B.auto(lage === 'dahinter' ? 8290 : 8389, lage === 'daneben' || lage === 'blinkt' ? 2 : 1, 120, { kind: 'kombi' });
+    if (lage === 'blinkt') B.wechsle(c, 1);
+    const frei = lage === 'daneben' || lage === 'dahinter';
+    ok(!!B.tr.draengler(P) === frei && B.tr.cars.includes(c) && c.v.inUse, 'Anlauf des Dränglers mit Kombi ' + lage);
+    if (!frei) {
+      P.s += 300;
+      ok(!!B.tr.draengler(P), 'Kein Drängler beim nächsten Versuch auf freier Spur');
+    }
+  }
+}
+
 // --- Platz für die Polizei (#541) -----------------------------------------------------------------------------------
 // In der Rückschau sprang ein Wagen unmittelbar bei ihrem Erscheinen mehrere Meter zurück.
 // Beide Einsatzspuren, auch wenn ein Nachbar bisher nur blinkt, und die Grenzen der Platzsuche.
@@ -288,6 +306,34 @@ const real = {};
     const mitte = B.auto(P.s - 105, lane, 130);
     const pol = ruf();
     ok(pol && pol.s - mitte.s >= 40 + mitte.len && pol.s <= P.s - 60, `Letzte Lücke auf Spur ${lane} nicht genutzt`);
+  }
+}
+
+// Die erste Lücke ist frei, aber 49 m davor fährt ein Kombi mit 80 km/h. Nach
+// 1,23 s sprang die Polizei von 188 auf 80 km/h in einem Bild.
+{
+  const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
+  for (const rain of [0, 1]) for (const fps of [20, 60]) for (const lage of ['vorn', 'blinkt', 'daneben']) {
+    const P = { s: 8500, x: LANE(2), speed: 170 * KMH, v: 170 * KMH, len: 4.7, w: 1.9 };
+    const B = buehne({ spieler: P, keim: 3, env: { difficulty: 1, leftOpen: true, rain } });
+    const h = 1 / fps;
+    B.tr.update(h, 0, P, B.env);
+    const c = B.auto(8379, lage === 'vorn' ? 1 : 2, 80, { kind: 'kombi' });
+    if (lage === 'blinkt') B.wechsle(c, 1);
+    const pol = B.tr.police(P.s, 'Polizei', P.speed);
+    const ort = `Polizei mit Kombi ${lage}, Regen ${rain}, ${fps} Hz`;
+    ok(pol?.s === 8330 && pol.v0 > P.speed, ort + ' verfehlt Start oder Wunschtempo');
+    if (!pol) continue;
+    if (lage === 'daneben') ok(pol.speed === pol.v0, ort + ' bremst ohne Hindernis');
+    else ok(pol.speed > c.speed && pol.speed < pol.v0, ort + ' passt das Anfangstempo nicht an');
+    let sprung = 0;
+    for (let i = 1; i <= 2 * fps; i++) {
+      const s = pol.s, v = pol.speed;
+      P.s += h * P.speed;
+      B.tr.update(h, i * h, P, B.env);
+      sprung = Math.max(sprung, Math.abs(pol.s - s - (v + pol.speed) * h / 2));
+    }
+    ok(sprung < 0.05 && B.tr.cars.includes(pol), ort + ' springt im Spiegel um ' + sprung.toFixed(3) + ' m');
   }
 }
 
@@ -476,6 +522,25 @@ const bauWege = {};
     if (!besetzt.length) ok(ab === 450, 'Auf freier Strecke beginnt das Elefantenrennen nicht an der ersten freien Stelle');
     ok(paar.every((c) => c.s - c.len / 2 - s > 430) && !elephantPair(paar, s), ort + ' – schon beim Start im Blick');
     ok(paar[1].s === paar[0].s - 3 && paar[1].speed > paar[0].speed, ort + ' – der Überholer soll von hinten aufschließen');
+  }
+}
+
+// Bei +412,01 m entfernte die Kolonne den ersten Lkw noch im Bild. Entscheidend ist sein Heck.
+// Den Ausweichplatz ebenfalls vorab prüfen, sonst verschwinden Wagen, obwohl kein Wohnmobil kommt.
+{
+  const { buehne, LANE } = await import('./lib/verkehrslabor.mjs');
+  for (const [ab, sperre, start] of [[412, false, 480], [412.01, false, 510], [438.25, false, 510], [438.26, false, 480], [420, true, null]]) {
+    const P = { s: 6500, x: LANE(2), v: 25, speed: 25, len: 4.7, w: 1.9 };
+    const B = buehne({ spieler: P });
+    B.spiele(dt);
+    const lkw = B.auto(P.s + ab, 3, 83, { kind: 'lkw' });
+    if (sperre) B.auto(P.s + 682, 3, 60, { kind: 'schwer', behavior: 'schwer' });
+    const vorher = B.tr.cars.slice();
+    const gruppe = B.tr.kolonne(P.s);
+    const ort = `Kolonne mit Lkw bei +${ab} m${sperre ? ' und Tieflader' : ''}`;
+    if (lkw.s - lkw.len / 2 <= P.s + 430) ok(vorher.every(c => B.tr.cars.includes(c) && c.v.inUse), ort + ' entfernt einen sichtbaren Wagen');
+    if (sperre) ok(!gruppe && B.tr.cars.length === vorher.length, ort + ' beginnt trotz belegter Ausweichstelle');
+    else ok(gruppe?.length === 4 && gruppe[0].s === P.s + start, ort + ' beginnt nicht bei +' + start + ' m');
   }
 }
 

@@ -179,6 +179,10 @@ export const FACTS = {
   // (regen: Es fallen Tropfen · schneit: Es ist Schnee, bei Frost. schnee heißt, dass er liegt)
   regen: (g) => g.weather.level > 0.3 && !g.schneit,
   schneit: (g) => g.weather.level > 0.3 && !!g.schneit,
+  // wiederregen: In diesem Stream hat schon ein Regen aufgehört (Schnee zählt nicht). (Code-Audit 11 R82-A46, 31.12.2026,
+  // beim Mitlesen: „Regen an, Regen aus. Der ist echt verbuggt“ schrieb der Chat im ersten Regen, 14 Sekunden nachdem er
+  // angefangen hatte)
+  wiederregen: (g) => g.weather.endT !== undefined,
   langsam: (g) => g.player.kmh >= 3 && g.player.kmh < 90,
   offen: (g) => g.auction.phase === 'offen' && !!g.navi.target,
   // geboten: In der letzten Minute hat jemand geboten · ungeboten: in der letzten Minute nicht. offen heißt nur, dass
@@ -295,11 +299,20 @@ export const FACTS = {
   // (umgestellt: Das erste Gebot einer Runde überbietet niemanden. Code-Audit 11 R67-A9, 23.12.2026: „Überboten! 🤑“ und
   // „Ziel getauscht?“ schrieb der Chat auch, wenn das Navi vorher gar kein Ziel hatte)
   umgestellt: (g) => g.navi.umgestellt,
+  // (zehner: Der Letzte hat genau zehn Euro draufgelegt · dreistellig: So hoch steht das Gebot. Code-Audit 11 R82-A38,
+  // 31.12.2026, beim Mitlesen: „+10 € gegen Bontana lol“ schrieb der Chat, da waren es fünfzig)
+  zehner: (g) => g.navi.mehr === 10,
+  dreistellig: (g) => g.navi.bid >= 100 && g.navi.bid < 1000,
   // (mehrabos, abos5: Eben hat jemand mehrere Abos verschenkt, oder genau fünf. Oft ist es nur eins. Code-Audit 11
   // R81-A19, 30.12.2026, beim Mitlesen: „einfach_erwin verschenkt ein Abo an den Chat!“, und der Chat rief „Ach du grüne
   // Neune. Sub-Bombe!“. In 20 Streams kamen auf 68 einzelne Abos 40 solche Zeilen, vom „Abo-Regen“ bis zu „fünf Subs“)
   mehrabos: (g) => g.geschenkt > 1,
   abos5: (g) => g.geschenkt === 5,
+  // (grosszuegig: Der Letzte gab mindestens zwanzig Euro · nachgezogen: genauso viel wie ein anderer eben vor ihm. Code-Audit 11
+  // R83-A54, 31.12.2026, beim Mitlesen: „So großzügig?“ hieß es auch zu 1,50 €, und „Er hat gesehen, wie viel du gegeben hast,
+  // und gab einfach genauso viel“ nach einer Spende wie jeder anderen)
+  grosszuegig: (g) => g.spende.betrag >= 20,
+  nachgezogen: (g) => g.spende.nachgezogen,
   // (polizeiwieder, polizei3: Die Polizei Gifhorn kommt in diesem Stream nicht zum ersten Mal, oder genau zum dritten.
   // R81-A20, 30.12.2026: „Das ist schon die dritte Polizei“ schrieb der Chat auch zum ersten Streifenwagen)
   polizeiwieder: (g) => g.polizeiN > 1,
@@ -1370,7 +1383,9 @@ export class EreignissePart {
     const air = this.airtime;
     if (hour !== this.lastHugo && this.t > 5 && air >= 3600) {
       this.lastHugo = hour;
-      if (hour === 21) this.bot('hugo', '21 Uhr: Ortsspenden-Schluss! … Verlängerung um 5 Minuten 😉');
+      // (nur, solange geboten werden darf: Nach dem Zuschlag gibt es nichts zu verlängern. Code-Audit 11 R83-A52, 31.12.2026,
+      // beim Mitlesen: „Jetzt gilt es, keine Gebote mehr“, und zehn Minuten später rief Hugo die Verlängerung aus)
+      if (hour === 21 && (this.auction.phase === 'offen' || this.auction.phase === 'fenster')) this.bot('hugo', '21 Uhr: Ortsspenden-Schluss! … Verlängerung um 5 Minuten 😉');
       else if (hour === 22) this.bot('hugo', 'Eigentlich wäre jetzt Sendeschluss. Wir fahren einfach weiter!');
       else if (hour === 0) this.bot('hugo', 'Mitternacht! Der Stream läuft einfach weiter. 🌙');
       else if (hour < 6) this.bot('hugo', `Es ist ${hour} Uhr nachts. Sendezeit läuft immer noch.`);

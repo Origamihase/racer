@@ -111,6 +111,11 @@ const REGELN = [
     muster: /\bBaden-Baden 2020\b|\b2024 war es der „schöne Doppelbrunnen“|\bKatzencafé München 2020\b|\b(?:New York|NYC) 2020\b|\bSeattle 2022\b|\bDortmund 2019: Mitten im Abo-Aufruf\b|\bAb 400 € hieß es 2017\b/u,
   },
   {
+    name: 'Kein Stand von damals in der Gegenwart',
+    warum: 'Code-Audit 11 R83-A50, 31.12.: „In Deutschland gibt es nur drei“ Mobilfunknetze, sagte eine Durchsage. Das stimmte im April 2018, als Adam es sagte (youtu.be/aNI0JC6-m9M?t=5205), seit dem 8.12.2023 sind es vier',
+    muster: /\bIn Deutschland gibt es nur drei\b/,
+  },
+  {
     name: 'Keine Politik',
     warum: 'Eigentümer 28.11. zu den Durchsagen: kein Maaßen, keine Politik',
     muster: /Maaßen|\bAfD\b|\bCDU\b|\bCSU\b|\bSPD\b|\bFDP\b|Bundeskanzler|Merkel|Scholz\b|Trump|Putin/,
@@ -345,7 +350,7 @@ const FALSCHES_JAHR = [
   'Abo! Dortmund 2019: Mitten im Abo-Aufruf klingelt schon wieder das Telefon ☎️',
   'Großes Gebot! Ab 400 € hieß es 2017: „Ihr könnt mich auch … einfach willkürlich ins Ausland schicken“ 😂',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, ['„Schade, dass niemand gespendet hat – aber ihr müsst ja nicht spenden.“', 'Danke! „Oh, meine Mutter hat gespendet!“ 😳😂'], DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet'], ['Die Fletball-WM', 'Fahrt nach Bern zum Herofest', '„Der größte Button war 25%.“', 'mit dem 1000 Euro Mikrofon', '„1000 Euro-Mikrofon, das geht immer gut“', '„Keiner weiß, wer dahinter steckt“'], 'Passt im Kofferraum ein Riesen-Backgammon? Adam wollte’s als Sperrgepäck aufgeben 😂', ['Willkommen bei Ed Debevic’s!', 'DEBEVIC’S', 'The Legend of|Ed Debevic', 'Parklücke bei Ed Debevics!', 'ed debevic’s'], ['Da fährt La Famila!', 'Durchsage bei La Familia: Herr Lade Säule', 'LA FAMILIA'], ['Auch für Erwachsene', 'Dahinter steht ein Kinderauto, auch für Erwachsene.']];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, ['„Schade, dass niemand gespendet hat – aber ihr müsst ja nicht spenden.“', 'Danke! „Oh, meine Mutter hat gespendet!“ 😳😂'], DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Fünf Netze? In Deutschland gibt es nur drei, aber egal.', 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet'], ['Die Fletball-WM', 'Fahrt nach Bern zum Herofest', '„Der größte Button war 25%.“', 'mit dem 1000 Euro Mikrofon', '„1000 Euro-Mikrofon, das geht immer gut“', '„Keiner weiß, wer dahinter steckt“'], 'Passt im Kofferraum ein Riesen-Backgammon? Adam wollte’s als Sperrgepäck aufgeben 😂', ['Willkommen bei Ed Debevic’s!', 'DEBEVIC’S', 'The Legend of|Ed Debevic', 'Parklücke bei Ed Debevics!', 'ed debevic’s'], ['Da fährt La Famila!', 'Durchsage bei La Familia: Herr Lade Säule', 'LA FAMILIA'], ['Auch für Erwachsene', 'Dahinter steht ein Kinderauto, auch für Erwachsene.']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });

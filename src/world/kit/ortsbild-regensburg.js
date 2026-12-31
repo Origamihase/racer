@@ -375,9 +375,13 @@ export const donauufer = teil(44, 16, 34, b => {
   // Die Brücke: ein Bogen am Ufer, zwei über dem Wasser, dazwischen Pfeiler mit spitzen Eisbrechern, rechts die Rampe ans andere Ufer
   const [x0, x1, bahn, dick] = [tx + tb / 2, 21.8, 6.9, 4.4];
   const boegen = [[6.3, 3.8, 5.2], [12.2, 5.2, 5.6], [18.6, 4.6, 5.4]].map(([x, w, hoch]) => arch(x, w, 0, hoch, lod ? 6 : 12));
-  F.extrude([[x0, 0], [x1, 0], [x1, bahn - 0.4], [12, bahn + 0.35], [x0, bahn]], -7.6, -7.6 + dick, DONAU.bruecke, { holes: boegen });
-  F.extrude([[x0, bahn - 0.05], [12, bahn + 0.3], [x1, bahn - 0.45], [x1, bahn + 0.55], [12, bahn + 1.3], [x0, bahn + 0.95]], -7.6 + dick - 0.35, -7.6 + dick + 0.12, DONAU.kante);
-  F.extrude([[x0, bahn - 0.05], [12, bahn + 0.3], [x1, bahn - 0.45], [x1, bahn + 0.55], [12, bahn + 1.3], [x0, bahn + 0.95]], -7.72, -7.25, DONAU.kante);
+  // Beide Brüstungen beginnen auf der Oberkante des Mauerwerks.
+  // Sonst liegen an den Stirnseiten zwei verschieden helle Steine in derselben Ebene.
+  const kante = [[x0, bahn], [12, bahn + 0.35], [x1, bahn - 0.4]];
+  const bruestung = [...kante, ...kante.map(([x, y]) => [x, y + 0.95]).reverse()];
+  F.extrude([[x0, 0], [x1, 0], ...kante.slice().reverse()], -7.6, -7.6 + dick, DONAU.bruecke, { holes: boegen });
+  F.extrude(bruestung, -7.6 + dick - 0.35, -7.6 + dick + 0.12, DONAU.kante);
+  F.extrude(bruestung, -7.72, -7.25, DONAU.kante);
   for (const x of [9, 15.6]) F.extrude([[x - 0.72, 0], [x + 0.72, 0], [x + 0.72, 2.6], [x - 0.72, 2.6]], -3.2, -1.9, DONAU.bruecke);
   // Das Ufer gegenüber mit Büschen
   F.box(21.4, 0, -5.4, 1.1, bahn - 0.6, 5.4, DONAU.kai);

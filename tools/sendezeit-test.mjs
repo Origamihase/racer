@@ -105,6 +105,20 @@ const REKORD_SATZ = /\b14 Stunden 36\b|\bvierzehn Stunden (und )?sechsunddreißi
     ok(game.airtime === REKORD && !FACTS.rekord(game), 'Rekord verpasst bei Start um ' + h);
   }
 }
+// Um 21 Uhr ruft Hugo die Verlängerung nur aus, solange geboten werden darf. (Code-Audit 11 R83-A52, 31.12.2026, beim Mitlesen:
+// „Jetzt gilt es, keine Gebote mehr“ hieß es zum Zuschlag, und zehn Minuten später: „21 Uhr: Ortsspenden-Schluss! …
+// Verlängerung um 5 Minuten“)
+for (const [phase, darf] of Object.entries({ offen: true, fenster: true, fest: false, folge: false, aus: false })) {
+  const { game } = makeStream({ seed: 7 });
+  const meldungen = [];
+  game.start({ settings: { startzeit: 19 * 60 }, wallet: 0, upgrades: {}, best: {} });
+  game.bot = (wer, text) => { if (wer === 'hugo') meldungen.push(text); };
+  game.t = 10;
+  game.clock = 21 * 60;
+  game.auction.phase = phase;
+  game.updateEvents(0);
+  ok(meldungen.length === 1 && (darf ? /Verlängerung/ : /^Es ist 21 Uhr\. Sendezeit läuft\.$/).test(meldungen[0]), `Hugo um 21 Uhr, Gebote »${phase}«: „${meldungen.join('“ „')}“`);
+}
 const S = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: true });
 const g = S.game;
 // („Der Boden ist Lava“ wartet, solange eine Wette angeboten wird, und hält den Stream an; hier geht es um die Zeit)

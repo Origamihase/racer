@@ -374,7 +374,7 @@ const ok = (cond, msg) => {
 // 16 s). Gebaut: ein Duell mit fünf oder sechs Geboten, in dem der Herausforderer auf Siegen (Trier) bietet – einmal
 // gewinnt er, einmal der andere. Und setzt ihn gleich darauf noch ein einzelnes Gebot, steht derselbe Satz nicht wieder da.
 {
-  const STAUNT = { siegen: /^SIEGEN SETZT SICH DURCH/, trier: /^(TRIER\?!|Trier … der dritte|Ich glaub es erst, wenn)/ };
+  const STAUNT = { siegen: /^SIEGEN SETZT SICH DURCH/, trier: /^(TRIER\?!|Jetzt der dritte Versuch nach Trier|Ich glaub es erst, wenn)/ };
   const bilanz = [];
   for (const [special, satz] of Object.entries(STAUNT)) {
     for (const gewinnt of [true, false]) {
@@ -444,13 +444,8 @@ const ok = (cond, msg) => {
       const wann = new Map(g.chatWann);
       const nr = g.chatNr;
       // (frisch: Er stand lange nicht im Chat, und sein Zitat fiel auch nicht eben erst mit anderen Worten drumherum,
-      // erzaehlt.js: Sonst kommt lieber einer aus einem anderen Vorrat, R81-A29. Von denen, die heute schon dran waren, sieht
-      // chatLine nur die ältesten durch, game.js CHAT_ALT)
-      const frisch = (p) => {
-        const da = p.filter((l) => g.fits(l)).map(untag).filter((l) => l.length > 3 && !(nr - wann.get(l) < PLAUDER_RUHE));
-        const alt = da.filter((l) => wann.has(l)).sort((a, b) => wann.get(a) - wann.get(b));
-        return [...da.filter((l) => !wann.has(l)), ...alt.slice(0, Math.ceil(alt.length * 0.4))].some((l) => !g.erzaehlt.schon(l, nr, wann.get(l)));
-      };
+      // erzaehlt.js: Sonst kommt lieber einer aus einem anderen Vorrat, R81-A29)
+      const frisch = (p) => p.filter((l) => g.fits(l)).map(untag).some((l) => l.length > 3 && !(nr - wann.get(l) < PLAUDER_RUHE) && !g.erzaehlt.schon(l, nr, wann.get(l)));
       const passt = pool.filter((l) => g.fits(l)).map(untag);
       const eigener = frisch(pool);
       const irgendeiner = eigener || frisch(CHAT.meme) || frisch(CHAT.ambient);

@@ -89,7 +89,7 @@ export const sparrenburg = davorFrei(bruchstein(teil(44, 16.6, 37, b => {
     F.quad(ecke(p, 11), ecke(q, 11), ecke(q, 12), ecke(p, 12), kalkstein);
     const innen = ([x, z], y) => { const [a, , c] = ecke([x, z], 12); return [a + (mx - a) * 0.08, y, c + (mz - c) * 0.08]; };
     F.quad(ecke(p, 12), ecke(q, 12), innen(q, 12), innen(p, 12), kalkhell);
-    F.quad(innen(q, 10.6), innen(p, 10.6), innen(p, 12), innen(q, 12), kalkstein);
+    F.quad(innen(q, 0), innen(p, 0), innen(p, 12), innen(q, 12), kalkstein);
   }
   // Der Bergfried: unten ein breiter Fuß im Efeu, darüber der helle Schaft, oben Zinnen
   const [x, z, r] = [-7.4, -10.4, 2.9];

@@ -2823,8 +2823,20 @@ export class Traffic {
 
   /** Urlaubszeit: n Wohnmobile hintereinander auf der rechten Spur, gemütlich und ohne zu überholen (null: clearAt). */
   kolonne(sPlayer, n = 4) {
-    const s = sPlayer + 480;
-    if (!this.clearAt(s + n * 14, [3], n * 16 + 60)) return null;
+    // Bis 430 m ist das Heck voraus noch im Bild. Dann erst 30 m weiter suchen.
+    // Auch dort darf die Kolonne keine andere Rolle oder einen Spurwechsel verdrängen.
+    let s = sPlayer + 480;
+    const span = n * 16 + 60;
+    const pruefen = () => this.musterPlatz(s + n * 14 - span, s + n * 14 + span, [3]);
+    const imBild = (c) => c.s - c.len / 2 <= sPlayer + 430;
+    const dort = pruefen();
+    if (!dort) return null;
+    if (dort.some(imBild)) {
+      s += 30;
+      const weiter = pruefen();
+      if (!weiter || weiter.some(imBild)) return null;
+    }
+    if (!this.clearAt(s + n * 14, [3], span)) return null;
     const out = [];
     for (let i = 0; i < n; i++) {
       const c = this.spawn(s + i * 28, 3, { kind: 'wohnmobil', speed: (92 + i * 0.4) * KMH, behavior: 'kolonne' });
@@ -2843,7 +2855,10 @@ export class Traffic {
     const lane = Math.round((player.x - this.shiftAt(player.s) - ROAD.laneCenter(0)) / ROAD.laneWidth);
     if (lane < 0 || lane > 1 || this.work) return null;
     const s = this.begin !== null ? Math.max(player.s - 160, this.begin + 40) : player.s - 160;
-    if (s > player.s - 80 || !this.laneFree(lane, s, 40)) return null;
+    // Das Anfangstempo setzt freie Fahrt bis zum Spieler voraus, auch wenn
+    // ein Nachbar bisher nur in diese Spur blinkt.
+    const von = s - 40;
+    if (s > player.s - 80 || !this.laneFree(lane, (von + player.s) / 2, (player.s - von) / 2)) return null;
     const c = this.spawn(s, lane, { kind: 'sport', speed: Math.max(player.speed + 12, 210 * KMH), behavior: 'draengler', careless: true });
     // Gleich hinter einer Auffahrt bleiben bisweilen nur 80 statt 160 m Anlauf. Bei 210 km/h
     // reicht dort selbst eine sofortige Vollbremsung nicht mehr. Nur so schnell einsetzen, wie Platz ist.
@@ -2925,6 +2940,13 @@ export class Traffic {
     // Testfahrt 11.12.2026: „Ich höre oft eine Polizeisirene, aber sehe keine Polizei“)
     const v = Math.max(185 * KMH, vPlayer + POLICE_GAIN);
     const car = this.spawn(s, lane, { kind: 'polizei', speed: v, behavior: 'polizei' });
+    // Beim gewöhnlichen Ruf kann die erste Lücke hinter einem langsamen Wagen liegen.
+    // Das Mehrtempo muss sich bis zu seinem Heck abbauen lassen. Das Zieltempo bleibt.
+    if (!ehrenrunde) for (const o of this.cars) {
+      if (o.s <= s || (!laneOverlap(o, lane) && o.change?.to !== lane)) continue;
+      const frei = o.s - s - (o.len + car.len) / 2 - FAHRER.luecke.min;
+      car.speed = Math.min(car.speed, Math.max(0, o.speed) + Math.sqrt(2 * FAHRER.sicher * Math.max(0, frei)));
+    }
     car.v0 = v;
     // im Einsatz: Sie bleibt auf ihrer Spur, statt sich rechts einzuordnen, und nimmt auf niemanden Rücksicht – die
     // anderen machen ihr Platz (decide, Blaulicht)

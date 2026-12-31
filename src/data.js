@@ -179,15 +179,15 @@ export const MUSTER_LINES = {
   draengler: ['Drängler! 😤', 'Der klebt ja an der Stoßstange 😬', 'Der hat wohl die linke Spur freigeschaltet 😤', 'Ruhig bleiben, Mini Adam 🧘',
     'Hat der es eilig 😅', 'Abstand! 📏'],
   omiDraengler: 'Hinter uns drängelt jemand. Ruhig bleiben, wenn rechts frei ist, lassen wir ihn vorbei.',
-  platz: ['Souverän, lass ihn ziehen 👍', 'Platz gemacht. So geht das 🫡', 'Mini Adam bleibt entspannt 😎', 'Der ist weg, wir haben Zeit'],
-  endlich: ['Na endlich ist der vorbei 😅', 'Tschüss, Drängler 👋', 'Und weg ist er'],
+  platz: ['Souverän, lass ihn ziehen 👍', 'Platz gemacht. So geht das 🫡', 'Mini Adam bleibt entspannt 😎'],
+  endlich: ['Na endlich ist der vorbei 😅', 'Tschüss, Drängler 👋', 'Und weg ist er', 'Der ist weg, wir haben Zeit'],
   omiSchwer: 'Achtung, Schwertransport voraus auf der rechten Spur. Da ist ein Brunnen drauf.',
   schwer: ['Ein Brunnen auf Reisen! ⛲🚛', 'Zieht Herr Schönnbrun um? 😂', 'BrunnenTV unterwegs-Edition',
     'Wie viele Brunnen passen auf einen Lkw? Einer.', 'Das ist der schönste Lkw der Welt 😍',
     '„Sorry, ich habe Karton. Schwertransporter hier!“ 🚛😂'],
   // … und sobald ihn die Hupe erreicht (muster.js ruf)
   schwerNah: ['Hupen! Der Brunnen will gegrüßt werden 📯', 'Jetzt hupen, Mini Adam! Der Brunnen wartet 📯⛲', 'Einmal hupen für den Brunnen! 📯'],
-  gruss: ['Der Brunnen grüßt zurück ⛲👋', 'Gruß angekommen! 📯', 'Schönster Gruß des Tages', 'Der Fahrer winkt! 😄'],
+  gruss: ['Der Brunnen grüßt zurück ⛲👋', 'Gruß angekommen! 📯', 'Schönster Gruß des Tages', 'Grüße auch an den Fahrer! 😄'],
   tschuess: ['Tschüss, reisender Brunnen 👋⛲', 'Gute Reise, Brunnen!', 'Der Brunnen kommt hoffentlich gut an 🙏'],
 };
 
@@ -519,6 +519,9 @@ export const GAGS = {
   tracker: {
     seite: 'Glotzometer',
     geo: ['[gleich] Laut Geo-Tracker bist du gleich in {ort} 📍', '[gleich] Geo-Tracker sagt: gleich {ort}! 📍', '[gleich] Mein Geo-Tracker meldet: {ort} kommt gleich 👀'],
+    // (Sylt und Helgoland: Kurz vor dem Ort ist er seit der Überfahrt schon dort. Code-Audit 11 R82-A36, 31.12.2026, beim
+    // Mitlesen: „Laut Geo-Tracker bist du gleich auf Helgoland“ schrieb der Chat eine Minute nach der Fähre)
+    insel: ['[gleich] Laut Geo-Tracker bist du schon in {ort} 📍', '[gleich] Geo-Tracker sagt: {ort} erreicht! 📍', '[gleich] Mein Geo-Tracker meldet: Du bist jetzt in {ort} 👀'],
     glotz: ['[glotz] Laut Glotzometer schauen gerade {n} zu 📈', '[glotz] Glotzometer sagt: {n} Partypeople im Stream 👀', '[glotz] Glotzometer-Check: {n} Zuschauer, läuft 📈'],
   },
   // „Das Leid mit der Paketsuche“: Paketfuchs verfolgt ein Paket für Mini Adam beim ausgedachten Zusteller
@@ -665,11 +668,12 @@ export const CHAT = {
     'Mini Adam fährt wie ein Meister 🧸', '[lange rekord] Heute knacken wir den Rekord von 2021: 14 Stunden 36 ⏱️',
     'Eskalation, Eskalation, das muss auch sein 🔥', 'Hab Popcorn geholt 🍿',
     'Besser als Fernsehen. Eine Reisecomedy, wie Adam sagt 📺', 'Wer jetzt abschaltet: Tschüss, du Betrüger! 😂',
-    'Hypetrain Level 11, jetzt muss getanzt werden! 🚂🕺', 'Ehrenmann, weil ehrenamtlich 🙏', 'LIVE-ESKALATION 🔥',
-    'Live ist live ❤', 'Kuss geht raus, Mini Adam! 😘', 'Ich bleib bis zum Abspann',
+    'Ehrenmann, weil ehrenamtlich 🙏', 'LIVE-ESKALATION 🔥', 'Live ist live ❤', 'Kuss geht raus, Mini Adam! 😘',
+    'Ich bleib bis zum Abspann',
     '[netz] Full HD! „Ich bin sehr zufrieden, dass man es sieht.“ 😌',
     'Mini Adam fährt, der Chat lenkt. Alles machen, was die anderen sagen ❤',
-    'Das kommt zum Clip des Jahres. Diesmal wirklich 🎬', 'Wenn die Leute lachen, ist das das größte Trinkgeld 😂',
+    'Das kommt zum Clip des Jahres. Diesmal wirklich 🎬',
+    '„Lachen ist die größte Form des Trinkgeldes?“ Dann ist der Chat heute spendabel 😂',
     'Ich wusste, dass das eskaliert 😂'],
   // … und unruhig, wenn zu wenig passiert
   restless: ['Wir haben nichts erwartet und wurden trotzdem enttäuscht 😴',
@@ -758,7 +762,7 @@ export const CHAT = {
   bidCalm: ['Endlich ein Ziel mit Sitzfleisch 🙏', 'Ziel stabil. Vorerst.', 'Bleibt es jetzt dabei?', 'Ruhe im Navi. Verdächtig.',
     'Na also, wir haben ein Ziel'],
   // geboten wird in Zehnern, bis in die Hunderte: Chaos am Anfang der Runde, großes Gebot
-  zehnerChaos: ['Zehner drauf! 🤑', '+10 €!', 'Zehner-Krieg 😂', 'Das Navi dreht durch', 'Wohin denn jetzt?!',
+  zehnerChaos: ['[zehner] Zehner drauf! 🤑', '[zehner] +10 €!', 'Zehner-Krieg 😂', 'Das Navi dreht durch', 'Wohin denn jetzt?!',
     '[umgestellt] Überboten in 2 Sekunden lol', 'Bieter-Chaos! 🍿', '[umgestellt] Route wird neu berechnet. Schon wieder.',
     'Das ist doch der Sound! 🔔', 'Früher hat 1 Cent zum Überbieten gereicht 😂',
     'Erst Richtung Dänemark, dann Sizilien. Kennen wir von Ostern 😂', 'Mafia-Auktion! 🔨',
@@ -771,7 +775,7 @@ export const CHAT = {
     'Bontana-Modus aktiviert 💸', 'Wo bleibt Bontana? … ach, da ist er 😂', 'Was passiert hier gerade',
     'Hunderter fliegen durch den Chat', 'Der meint das ernst 😳', 'Mini Adam, schau dir das an!'],
   bontanaSelbst: ['Ich lege nach 😎', 'Gute Fahrt, Mini Adam! 💸', 'Das Ziel gefällt mir', 'Da fahren wir hin 😎'],
-  bontanaKonter: ['Der traut sich was!', 'Einfach dagegenhalten 😂', 'Mutig!', '+10 € gegen Bontana lol',
+  bontanaKonter: ['Der traut sich was!', 'Einfach dagegenhalten 😂', 'Mutig!', '[zehner] +10 € gegen Bontana lol',
     'David gegen Goliath', 'Nicht aufgeben!', 'Ehrenmann, hält dagegen'],
   // sein Schlusswort beim letzten Gebot
   bontanaSchluss: ['Mein letztes Gebot. Gute Fahrt, Mini Adam! 😎', 'So, und jetzt ab dahin 💸'],
@@ -798,7 +802,9 @@ export const CHAT = {
   flott: ['[zuegig] Das geht ja zack zack 🏎️', 'Pünktlicher als die Bahn 🚆', 'Mini Adam liefert!',
     '[ziele] Ziel um Ziel, sehr stark', '[zuegig] Läuft wie auf anderthalbfacher Geschwindigkeit ⏩', '[zuegig] Das Navi kommt kaum hinterher 😂',
     '[flink zuegig] Kein Trödel-Adam heute 😎', 'Läuft heute 👌', '[ziele erreicht] Schon wieder ein Ziel geschafft?!',
-    'Die Bieter kommen gar nicht hinterher',
+    // (nur, solange geboten werden darf: Der Zuschlag war dreieinhalb Minuten her und der Wagen im Hafen, Code-Audit 11
+    // R82-A37, 31.12.2026, beim Mitlesen)
+    '[offen zuegig] Die Bieter kommen gar nicht hinterher',
     '„Dort, wo ihr mich hinschickt“, und zwar flott 😎'],
   schneller: ['[faehrt] Schneller! 😩', '[ziel] Wann sind wir da?', '[faehrt] Gib Gas, Mini Adam!', 'Das dauert ja ewig',
     'Ich schlaf gleich ein 😴', '[troedelt] Trödel-Adam! 🐌', '[ziel] Sind wir bald da?', '[ziel] Meister Pünktlich wäre schon da 😂',
@@ -985,7 +991,9 @@ export const CHAT = {
   // nach dem Megafon (Taste H, Game.useMegafon): Auf jede Durchsage antwortet einer
   megafon: ['[nichtgifhorn] Wie in Gifhorn 📢', 'MEGAFON 😂', 'Platz da!'],
   trunk: ['Kofferraum auf! 😂', 'Was ist da drin?', 'Bitspende-Eskalation', 'Konfetti im Kofferraum?'],
-  brunnen: ['BRUNNENTV!!!', 'Herr Schönnbrun!', 'Brunnen gesichtet! ⛲', 'Neue Folge BrunnenTV!'],
+  // ein Brunnen am Rand der Autobahn (ereignisse.js landmark): Mini Adam grüßt ihn mit der Hupe, eine Folge gibt es dort
+  // nicht. (Code-Audit 11 R82-A48, 31.12.2026, beim Mitlesen: „Neue Folge BrunnenTV!“ schrieb der Chat auch dort)
+  brunnen: ['BRUNNENTV!!!', 'Herr Schönnbrun!', 'Brunnen gesichtet! ⛲'],
   elsa: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Spirit-Animal gesichtet!', '👑🐟', 'Pssst, heute kein Fischbrötchen vor Elsa 🐟🙈'],
   record: ['REKORD!!! 🎉', 'Neuer Zuschauerrekord!', 'Und 2017 war der Rekord noch 72 Zuschauer 😄', 'Hype!'],
   koriander: ['Bäh, Koriander 🤢', 'Nicht der Koriander!', 'Wer hat da Koriander bestellt?'],
@@ -1580,6 +1588,64 @@ export const STUDIO = {
   ],
 };
 
+/**
+ * Was das Sprachstudio aus dem Chat zitiert oder zählt, steht dort auch: [Stück des Satzes in STUDIO, die Zeilen dazu …]. Mit dem
+ * Satz schreiben sie verschiedene Zuschauer (Studio.zitiere). Die Fundstellen stehen beim Satz oder hier, die übrigen
+ * Zeilen sagen, was er sagt, oder stehen so schon im Vorrat des Chats.
+ * (Code-Audit 11 R82-A47, 31.12.2026, beim Mitlesen: „Einer jubelt sogar: Bimmel hurra!“, sagte es, und niemand hatte das
+ * geschrieben. In 16 Streams nachgezählt: siebenmal von sieben, bei „Mehrere wollen schon einen Clip.“ neunmal von zehn)
+ */
+export const STUDIO_ZITATE = [
+  // die Stimmung (levels, short, turn)
+  ['wann es wieder schön wird', 'Wann wird es wieder schön?'],
+  ['welche Farbe die Parkbank hatte', 'Welche Farbe hatte eigentlich die Parkbank?'],
+  // XuR-yL3Ily0 (Malta 07.06.2018) 0:59:08: Ein Zuschauer findet es „mega langweilig“
+  ['Wie langweilig!', 'Wie langweilig!', 'Wie langweilig! 😴'],
+  ['Zwei wollen nach Siegen', 'Siegen!', 'Pommes! 🍟', 'Siegen! 😂', 'Action!!!'],
+  ['ab wann ein Brunnen ein Wasserfall ist', 'Ab wann ist ein Brunnen eigentlich ein Wasserfall? ⛲'],
+  ['Gerade geht es um Ringtennis', 'Einmal hat einer beim Ringtennis-Verein tatsächlich Ja gesagt 😂'],
+  ['Jemand verteilt Pfefferminz', 'Pfefferminz jemand?'],
+  ['warten noch auf Meister Pünktlich', 'Wann kommt Meister Pünktlich?'],
+  // lO2fVi53ztY (1:34:50): „Wie spät ist es überhaupt?“ – „Ich kann gucken, aber ich warte, bis es mir durchgesagt wird.“
+  ['nach der Uhrzeit gefragt', 'Wie spät ist es überhaupt?'],
+  ['Es regnet Herzen', '❤❤❤', '💚', '❤', '💛💙'],
+  ['wollen schon einen Clip', 'Clip it! 🎬', 'CLIP!'],
+  ['Bimmel hurra', 'Bimmel hurra! 🔔'],
+  ['die stillen Mitleser melden sich', 'Sonst lese ich hier nur still mit. Grüße! 👋'],
+  ['Im Chat wird geklatscht', '👏👏👏', '👏👏👏👏👏'],
+  ['Dachs grüßt Efeu', 'Dachs grüßt Efeu 🦡'],
+  // (wer sich vorstellt, bekommt Antwort: Studio.update)
+  ['Ein paar Neue sind im Chat', 'Hallo! Bin zum ersten Mal hier 👋', 'Neu hier und schon Fan von OMI 😍',
+    'Neue Partypeople im Chat! „Menschlicher Kontakt, das ist immer gut.“ 🤝'],
+  ['nur noch in Großbuchstaben', 'ALTER!!!', 'LIVE-ESKALATION 🔥', 'CLIP IT, CLIP IT, CLIP IT 🎬'],
+  ['lauter Herzen, lauter Ausrufezeichen', '❤❤❤!!!', '❤!!!!!'],
+  ['Der Herz-Counter rastet aus', '❤❤❤❤❤', '💚💚💚', '❤❤❤'],
+  ['tauchen wieder Herzen auf', '❤', '❤❤❤'],
+  ['Hallo, ich bin wieder da', 'Hallo, ich bin wieder da 👋'],
+  // gelungene Manöver (praise)
+  ['Im Chat klatschen sie', '👏👏👏'],
+  ['sehr viele Ausrufezeichen', 'Knapp!!!', 'Durch!!! 👌'],
+  ['in Zeitlupe sehen', 'Zeitlupe bitte! Ach nee, „sofern wir überhaupt jemals Zeitlupen hätten“ 😂'],
+  ['ob du heimlich Rennfahrer bist', 'Mini Adam, bist du heimlich Rennfahrer? 🏁'],
+  ['an der Tischkante fest', 'Ich halte mich schon an der Tischkante fest 😳'],
+  // woran es liegt (why)
+  ['So flott darf es gern bleiben', 'So flott darf es gern bleiben 👍'],
+  ['Für je zwei Euro fährst du', 'Vorschlag: Für je 2 € fährst du ein km/h schneller 💸'],
+  ['wie früher der ICE', 'Der klingt ja wie früher der ICE 🚄'],
+  ['sogar einem Tornado', 'So entkommen wir sogar einem Tornado 🌪️', 'Der muss ja erst die ganzen Kühe aufsaugen 🐄'],
+  ['will keiner den Autopiloten', 'Autopilot? Will heute keiner 😂'],
+  ['Das Blitzerfoto bekommt', '📸❤', '❤❤', '📸❤❤❤'],
+  ['die Handbremse noch angezogen', 'Ist die Handbremse noch angezogen?'],
+  ['Jetzt eskalier mal', 'Jetzt eskalier mal!'],
+  ['die Feuerwehr auch mit Tempo zwanzig', 'Tempo wie beim Feuerwehrauto? Adam fragte mal, ob das „mit 20 km/h dann zum Einsatz“ fährt 🚒'],
+  ['Ein Stein würde gegen uns', 'Bei dem Tempo gewinnt sogar „der Stein“ das Schneckenrennen 🐌'],
+  ['Die Dampflok im Harz', 'Die Dampflok im Harz wäre auch nicht langsamer 🚂'],
+  // … und gleich danach: XuR-yL3Ily0 4:02:12 „Vorhin hat aber auch jemand geschrieben: bester Stream ever.“ – „Okay, dann hat er
+  // wieder ausgeglichen.“
+  ['langweiligster Stream ever', 'langweiligster Stream ever', 'bester Stream ever. So, wieder ausgeglichen 😂'],
+  ['empfehlen schon die Zusammenfassung', 'Guck dir einfach die Zusammenfassung an 😂'],
+];
+
 // Jede Durchsage hat einen Bezug zu SkylineTV LIVE (Eigentümer, 28.11.2026: „Random erfundene Durchsagen passen aber
 // nicht zum Projekt“): ein Insider, Meme, Running Gag, Bot oder Ort aus INSIDER.md und data-memes.js – nichts frei Erfundenes.
 export const DURCHSAGEN = [
@@ -1594,7 +1660,9 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Der Chat fragt {city}: Welche Farbe hat eure Parkbank? Es ist wichtig.' },
   { voice: 'william', text: 'Mini Adam, erzähl die Raab-Story! Wie du ihn getroffen hast, als du dringend mal musstest!' },
   // (when: nur, wenn es gerade stimmt – game.js FACTS)
-  { voice: 'karla', text: 'Autobahn und Full HD! Wäre Mini Adam Kanzler, gäbe es hier überall Vier K.', when: 'ab netz' },
+  // (nur in Deutschland: In Italien hätte auch ein Kanzler Adam nichts zu sagen. Code-Audit 11 R83-A49, 31.12.2026, beim
+  // Mitlesen eines Streams rund um Rom)
+  { voice: 'karla', text: 'Autobahn und Full HD! Wäre Mini Adam Kanzler, gäbe es hier überall Vier K.', when: 'ab netz deutschland' },
   { voice: 'kassandra', text: 'Bitte rechts fahren. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'ab linkszu nichtrechts' },
   { voice: 'weronika', text: 'Mini Adam, wer am meisten bietet, steuert dein Navi. So ist das Gesetz.' },
   { voice: 'karla', text: 'Frag den Chat lieber nie nach einer Zahl, Mini Adam. Es kommt immer eine Drei.' },
@@ -1894,8 +1962,8 @@ export const DURCHSAGEN = [
   // belegt: tsrvTDiWvLI (Oktoberfest 21.09.2017) 1:15:35 „streamen in Full HD, streamen in Full HD, streamen in Full HD“
   { voice: 'william', text: 'Wir streamen in Full HD! In Full HD! Ich wiederhole: in Full HD!', when: 'netz' },
   // belegt: aNI0JC6-m9M (Greifswald 26.04.2018) 1:26:45 „Ich habe fünf Provider aneinander gebunden. Es gibt in Deutschland
-  // nur drei, aber egal.“
-  { voice: 'kassandra', text: 'Adam hat mal fünf Mobilfunknetze gebündelt. In Deutschland gibt es nur drei, aber egal.', when: 'netz' },
+  // nur drei, aber egal.“ (Damals: Seit dem 8.12.2023 gibt es ein viertes Netz. Code-Audit 11 R83-A50, 31.12.2026)
+  { voice: 'kassandra', text: 'Adam hat mal fünf Mobilfunknetze gebündelt. In Deutschland gab es da nur drei, aber egal.', when: 'netz' },
   // belegt: tsrvTDiWvLI (Oktoberfest 21.09.2017) 39:15 „ich glaube, wir können es fahren, aber ich glaube, wir dürfen es nicht“
   { voice: 'karla', text: 'Die linke Spur? Ich glaube, wir können sie fahren. Aber wir dürfen sie nicht fahren.', when: 'ab linkszu' },
   // belegt: Vayg1c8GCdo (Schriesheim 05.03.2023) 10:50 „Ich gebe Ihnen 5 Cent, wenn Sie Autopilot anmachen.“

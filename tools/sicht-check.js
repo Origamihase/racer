@@ -213,6 +213,24 @@
     g.viewers = 88888;
     zahlen();
     measure('Felder', [['Info-Feld', 'Ecke oben links, nie breiter als seine Spalte', ui.infoEl], ['Chat', 'Ecke oben rechts', ui.chatEl, { optional: true }], ['Bildrate (F8)', S.HOMES.bildrate, rate()]]);
+    if (touch && !drone && W >= 540 && H >= 320 && H <= 359) {
+      // Der hohe Spielstand darf während der Fahrt keine Taste verdecken. Eine
+      // eigene Ansicht der Zahlen lässt den Spielstand und die Steuerung in Ruhe.
+      const fahrer = Object.assign(Object.create(g.player), { speed: 215 / 3.6, cruiseSet: 215 / 3.6 });
+      const fahrt = Object.create(g, { odometer: { value: 1265000 } });
+      Object.assign(fahrt, {
+        player: fahrer, viewers: 88888, money: 0,
+        save: { ...g.save, wallet: 208871.29, best: { ...g.save.best, reise: 909000 } },
+      });
+      ui.update(0.11, fahrt);
+      measure('Felder', [['Info-Feld', 'Fahrt mit Rekord, Tempomat und langem Guthaben', ui.infoEl]]);
+      for (const e of [ui.recordEl, ui.speedEl, ui.cruiseBadge.el, ui.moneyRow]) {
+        if (!shown(e) || !e.textContent) {
+          fehler++;
+          rows.push({ szene: 'Felder', was: 'Fahrt', platz: 'Info-Feld', kasten: '', andere: ['ausgeblendet: ' + e.className], instrumente: [], ok: false });
+        }
+      }
+    }
     g.viewers = zuschauer;
     zahlen();
     clear();

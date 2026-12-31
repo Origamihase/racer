@@ -40,6 +40,9 @@ runs:
       run: |
         mkdir -p ~/apt-archiv/partial
         echo "Dir::Cache::Archives \"$HOME/apt-archiv\";" | sudo tee /etc/apt/apt.conf.d/90racer-archiv > /dev/null
+        # Alle Pakete kommen von Ubuntu. Die Paketquelle von Microsoft bringt das Runner-Abbild nur mit. War sie nicht
+        # erreichbar, brach apt ab, und die Safari-Probe war nach 20 Sekunden rot (31.12.2026).
+        sudo find /etc/apt/sources.list.d -type f -exec grep -q packages.microsoft.com {} \; -delete
         if [ "$BROWSER" = chromium ]; then
           npx playwright install --with-deps --only-shell chromium
         else

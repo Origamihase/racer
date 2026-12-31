@@ -279,8 +279,8 @@ console.log('Bildrate (F8)');
 console.log('style.css und sicht.js: dieselben Grenzen');
 {
   const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  /** Gilt die Media-Query q in einem Fenster W × H mit Maus und Tastatur? (nur die Formen, die style.css nutzt) */
-  const gilt = (q, W, H) =>
+  /** Gilt die Media-Query q in einem Fenster W × H? (nur die Formen, die style.css nutzt) */
+  const gilt = (q, W, H, pointer = 'fine') =>
     q.split(',').some((teil) =>
       [...teil.matchAll(/\(([a-z-]+):\s*([^)]+)\)/g)].every(([, k, v]) => {
         const n = parseFloat(v);
@@ -289,7 +289,7 @@ console.log('style.css und sicht.js: dieselben Grenzen');
         if (k === 'max-height') return H <= n;
         if (k === 'min-height') return H >= n;
         if (k === 'orientation') return (H >= W) === (v.trim() === 'portrait');
-        if (k === 'pointer') return v.trim() === 'fine';
+        if (k === 'pointer') return v.trim() === pointer;
         if (k === 'max-aspect-ratio') return W / H <= eval(v);
         if (k === 'min-aspect-ratio') return W / H >= eval(v);
         throw new Error('sicht-test: unbekannte Media-Query ' + k);
@@ -303,6 +303,25 @@ console.log('style.css und sicht.js: dieselben Grenzen');
     for (; j < css.length && tiefe; j++) tiefe += css[j] === '{' ? 1 : css[j] === '}' ? -1 : 0;
     bloecke.push({ q: css.slice(i + 6, auf).trim(), body: css.slice(auf + 1, j - 1) });
   }
+  // #541, während der Fahrt. Im ungünstigsten Umbruch stehen Uhr, Rekord,
+  // Tempomat und Guthaben jeweils in einer zweiten Zeile (sicht-check.js).
+  // Die Änderung der Tastenhöhe bei 666 px betrifft auch breitere Handys.
+  const kollision = [];
+  for (const H of [320, 321, 359]) for (const W of [540, 567, 568, 632, 633, 665, 666, 740, 1024]) {
+    const regeln = bloecke.filter(b => /\.(hud-info|stat-rows)\b/.test(b.body) && gilt(b.q, W, H, 'coarse')).map(b => b.body).join('\n');
+    const feld = [...regeln.matchAll(/(?:^|})\s*\.hud-info\s*\{([^}]+)}/g)].map(m => m[1]).join(' ');
+    const padding = Number(feld.match(/padding-block:\s*([\d.]+)px/)?.[1] ?? 10);
+    const zeile = Number(feld.match(/line-height:\s*([\d.]+)/)?.[1] ?? 1.2);
+    const gap = Number(regeln.match(/(?:^|})\s*\.stat-rows\s*\{\s*gap:\s*([\d.]+)px/)?.[1] ?? 3);
+    // LIVE samt Innenabstand und Uhr, darunter fünf Zeilen mit drei Umbrüchen.
+    // Rekord und Kontobeschriftung sind 12 px groß, das Tempomatschild ist 16 px hoch.
+    const live = (13 + 14) * zeile + 4 + 2 + 6;
+    const werte = 5 * 16 * zeile + 4 * gap + 3 * 2 + 2 * 12 * zeile + 16;
+    const unten = 14 + (2 + 2 * padding + live + werte) * 0.85;
+    if (unten > H - touchTop(W, H) + 8) kollision.push(W + ' × ' + H);
+  }
+  check(!kollision.length, 'Platz über den Touch-Tasten bei Fahrt mit Rekord, Tempomat und langem Guthaben' + (kollision.length ? ' fehlt bei ' + kollision.join(', ') : ''));
+
   const PLATZ = /\.photo\b|\.rahmen-caption|\.bottom-strip|\.strip-bottom/;
   const schmal = bloecke.filter((b) => PLATZ.test(b.body) && /\(max-width: 480px\)/.test(b.q) && !/height|pointer/.test(b.q));
   check(schmal.length >= 4, `style.css: ${schmal.length} Blöcke legen Untertitel, Foto, Rahmen-Hinweis und Kürbis in schmalen Fenstern um`);

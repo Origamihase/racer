@@ -1284,6 +1284,13 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   ok(/nur noch 9 Prozent/.test(L9.satz) && nennt(L9, abseits) && L9.plan === 'post 21 Abstecher', `Mit 9 %: „${L9.satz}“, L: ${L9.plan}`);
   const frueh = lage({ akku: 57, weg: [amWeg], dazu: [abseits] });
   ok(/liegt noch in Reichweite/.test(frueh.satz) && nennt(frueh, amWeg) && frueh.plan === 'park 7', `Früh (57 %): „${frueh.satz}“, fünf Sekunden später plant L ${frueh.plan}`);
+  ok(frueh.gefragt.length > 0 && frueh.gefragt.every(([aus, weit]) => aus === satzWeg + rueber && weit === satzWeg), `Früh und 50 km/h sucht OMI bis (Ausfahrt, Weg) ${frueh.gefragt.join(' und ')} statt ${satzWeg + rueber},${satzWeg} m`);
+  // drückt der Fahrer erst, wenn seine Ausfahrt vorbei ist, liegt der genannte Platz nicht mehr voraus: der nächste
+  for (const [was, km, soll] of [['noch voraus', 43, 'park 7'], ['3 km weiter über ein Kreuz', 48, 'park 7'], ['an seiner Ausfahrt vorbei, zurück 87 km', 87, 'post 21 Abstecher']]) {
+    const weg = [amWeg];
+    const L = lage({ akku: 57, weg, dazu: [abseits], warte: 12, dann: () => weg.splice(0, 1, { ...amWeg, km }) });
+    ok(L.plan === soll, `Zwölf Sekunden nach der Frage, ${was}: L plant ${L.plan} statt ${soll}`);
+  }
   // Bis der Fahrer drückt, ist der Akku etwas leerer: L plant den genannten Platz, solange der ganze Akku reicht, erst dann
   // den nächsten (Code-Audit 11 R81-A33, 31.12.2026: „Ladepark Worms in 28 Kilometern liegt noch in Reichweite. Ladestopp
   // einplanen?“ mit 25,9 %, L sieben Sekunden später mit 25,5 %: Ladepark Lampertheim). Er braucht hier 48,4 %, mit der
@@ -1362,9 +1369,68 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     for (const q of reise.restsAhead(4, undefined, POST.near, true, AUS)) if (offen(q) < AUS) zuNah.push(`${q.name}, Ausfahrt in ${Math.round(f.s - reise.s)} m`);
   }
   ok(knapp > 20 && !zuNah.length, `Erlensee – Palermo: ${zuNah.length} Mal ein Platz, dessen Ausfahrt keine ${AUS} m mehr weg ist (${zuNah.slice(0, 3).join('; ')}), an ${knapp} Stellen gäbe es einen`);
-  // … und im simulierten Stream, der Akku echt: Zu jeder Frage drückt der Fahrer nach 0,5 bis 9 Sekunden L, geplant ist
-  // der genannte Platz (danach streicht er ihn, bis zur nächsten Frage). Kam in der Zeit ein neues Ziel oder ist die
-  // Fahrt an der Abzweigung zu ihm vorbei, zählt es nicht.
+  // (Name und Kilometer aus einer Frage oder Warnung von OMI)
+  const GENANNT = /^Akku .*Prozent[.!] (?:Nächster Ladestopp: )?(Lade(?:park|säule) .*?),? (?:in (?:([\d.,]+|einem) Kilometern?|[\d.]+ Metern)|(?:an|hinter) der nächsten Ausfahrt)\b.*(?:inplanen\?|dort laden\.)$/;
+  // … und früh: Was OMI als letzten in Reichweite nennt, plant L bei der Frage und nach ihrem Satz, und nicht weiter weg, als
+  // sie sagte. Gefragt 30 bis 390 m vor den Ausfahrten echter Fahrten, mit 112 km/h. (Code-Audit 11 R82-A39, 31.12.2026,
+  // Fund von Codex: 300 m vor ihr „Ladepark Basel an der nächsten Ausfahrt liegt noch in Reichweite. Ladestopp einplanen?“,
+  // nach dem Satz plante L Basel über einen Umweg von 87 Kilometern)
+  {
+    const { game: g } = makeStream({ seed: 4 });
+    const { player: p, akku } = g;
+    const V = 31;
+    let frage;
+    g.say = (text, mood, o) => {
+      if (/ liegt noch in Reichweite/.test(text)) frage = o;
+    };
+    g.world.stopping = () => false;
+    [g.halt, g.tv] = [false, null];
+    let [nr, gefragt, dicht] = [0, 0, 0];
+    const daneben = [];
+    for (const ziel of ['Palermo', 'Hamburg', 'Kapstadt', 'Barcelona', 'Warschau', 'Lissabon']) for (const keim of [1, 2, 4]) {
+      const t = new Trip({ rng: mulberry32(keim) });
+      t.setTarget(findPlace(ziel));
+      g.world.trip = () => t;
+      const fahr = (m) => {
+        for (const bis = t.s + m; t.s < bis; ) t.update(Math.min(t.s + 10, bis), autoTarget(t), V);
+        p.s = t.s;
+      };
+      let vorige = null;
+      for (let i = 0; i < 12000 && t.target >= 0; i++) {
+        fahr(10);
+        const f = t.section.kind === 'ab' ? t.section.fork : null;
+        if (!f || f.taken || f.forced || f.s <= t.s || f === vorige || f.s - t.s > 30 + ((nr * 37) % 13) * 30) continue;
+        vorige = f;
+        nr++;
+        [p.speed, p.battery] = [V, [26, 40, 60][nr % 4 % 3]];
+        Object.assign(akku, { warned: 0, angebot: null, earlyTarget: undefined });
+        akku.named.clear();
+        akku.meter.next = 0;
+        frage = null;
+        akku.journeyBattery();
+        if (!frage) continue;
+        gefragt++;
+        if (parkAt(f.node) >= 0) dicht++;
+        const satz = frage.wortlaut();
+        const [, name, km] = GENANNT.exec(satz);
+        const bis = t.km + (km ? parseFloat(km.replace(',', '.')) || 1 : 5); // („an der nächsten Ausfahrt“: keine 5 km)
+        frage.onStart(7);
+        const nach = nr % 3 ? A.satz - 0.5 : 0.5;
+        fahr(V * nach);
+        g.t += nach;
+        akku.planStop();
+        const q = t.restsAhead(8).find((r) => r.planned);
+        if (q?.name !== name || t.km + q.km > bis + A.past) daneben.push(`${ziel}, ${Math.round(f.s - t.s + V * nach)} m vor der Ausfahrt: „${satz}“, L nach ${nach} s: ${q ? `${q.name}, ${q.km.toFixed(1)} km` : 'keinen'}`);
+        t.setStop(-1);
+        t.setPost(-1);
+      }
+    }
+    ok(gefragt > 100 && dicht > 20 && !daneben.length, `Frühe Fragen kurz vor Ausfahrten: bei ${daneben.length} von ${gefragt} (${dicht} vor einem Ladepark) plant L etwas anderes (${daneben.slice(0, 3).join('; ')})`);
+  }
+  // … und im simulierten Stream, der Akku echt: Zu jeder Frage drückt der Fahrer nach 0,5 bis 8 Sekunden L, geplant ist
+  // der genannte Platz (danach streicht er ihn, bis zur nächsten Frage). Kam in der Zeit ein neues Ziel, zählt es nicht,
+  // und unter 25 % auch nicht, wenn die Fahrt an der Abzweigung zu ihm vorbei ist (genannt: lieber eine Ausfahrt gleich
+  // voraus als ein Park außer Reichweite).
   let fragen = 0;
   let geprueft = 0;
   const anders = [];
@@ -1377,15 +1443,15 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     let frage = null;
     const say = g.say.bind(g);
     g.say = (text, mood, o) => {
-      const m = /^Akku .*Prozent[.!] (?:Nächster Ladestopp: )?(Lade(?:park|säule) .*?),? (?:in [\d.,]+ (?:Kilometern?|Metern)|(?:an|hinter) der nächsten Ausfahrt)\b.*(?:inplanen\?|dort laden\.)$/.exec(text);
-      if (m) frage = { text, name: m[1], t: g.t, warte: 0.5 + ((fragen++ * 1.7) % 8.5), ziel: fahrt.target };
+      const m = GENANNT.exec(text);
+      if (m) frage = { text, name: m[1], t: g.t, warte: 0.5 + ((fragen++ * 1.7) % (A.satz - 0.5)), ziel: fahrt.target };
       return say(text, mood, o);
     };
     for (let s = 0; s < 40 * 60 * 2; s++) {
       sim.step(0.5);
       if (frage && g.t - frage.t >= frage.warte) {
         // (3 und 11 Sekunden vor einer Ausfahrt: die knappste, die L nimmt, und die knappste, die OMI nennt)
-        const da = [3, 11].some((sek) => fahrt.restsAhead(8, undefined, POST.near, true, sim.p.speed * sek).some((q) => q.name === frage.name));
+        const da = / liegt noch in Reichweite/.test(frage.text) || [3, 11].some((sek) => fahrt.restsAhead(8, undefined, POST.near, true, sim.p.speed * sek).some((q) => q.name === frage.name));
         if (fahrt.stop < 0 && fahrt.post < 0 && !g.charging && !g.tv && !g.halt && fahrt.target === frage.ziel && da) {
           geprueft++;
           planStop();
@@ -1644,7 +1710,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     g.tv = null;
     g.player.speed = 25;
     g.player.battery = 48;
-    g.akku.angebot = { park: 7, post: -1, t: g.t };
+    g.akku.angebot = { park: 7, post: -1, bis: 89, t: g.t };
     const saetze = [];
     g.say = (text) => saetze.push(text);
     g.akku.planStop();

@@ -309,12 +309,15 @@ export class Akku {
     // Eigentümers 19.12.2026 (Code-Audit 11 R29-Antwort-13): „Es ist wichtig, dass die Ansagen zur aktuellen Situation
     // passen.“ Bis dahin kam nach einer Folge „Akku 20 Prozent. … in 3,1 Kilometern.“ mit den Zahlen von vorher.
     const schwelle = lvl === 3 ? A.warn[1] : lvl ? A.warn[0] : A.early;
+    let bis = r ? trip.km + r.km : 0; // der Kilometerstand an der Säule, nach der sie fragt (planStop)
     const wortlaut = () => {
       if (lvl ? p.battery >= schwelle : p.battery > schwelle) return null;
       if (!r) return this.genannt() ? null : satz(null);
       // („Nächster Ladestopp“ nur, solange er der nächste ist; der letzte in Reichweite, solange er voraus liegt)
-      const q = lvl ? this.genannt() : trip.restsAhead(A.look, fits).find((x) => gleich(x, r));
-      return q && gleich(q, r) && q.planned === r.planned ? satz(q) : null;
+      const q = lvl ? this.genannt() : this.amWeg().find((x) => gleich(x, r));
+      if (!q || !gleich(q, r) || q.planned !== r.planned) return null;
+      bis = trip.km + q.km;
+      return satz(q);
     };
     // das Angebot am Rand und der Chat kommen mit OMIs Satz, nicht schon, wenn er sich anstellt: Beginnt eine Folge
     // mitten in ihm, geht das Angebot mit ihm (onDrop) und kommt mit ihm nach der Folge wieder (speech.js cutForEpisode)
@@ -324,7 +327,7 @@ export class Akku {
     this.g.say(text, 'worried', {
       wortlaut,
       onStart: () => {
-        if (offer) this.angebot = { park: r.park, post: r.post, t: this.g.t };
+        if (offer) this.angebot = { park: r.park, post: r.post, bis, t: this.g.t };
         if (offer && !this.hint && !this.g.wayHint && !this.g.kaugummi?.hint && !this.g.markt?.nebenLuecke) this.g.ui.toast('🔌 Ladestopp einplanen: ' + (this.g.touchUI ? 'Knopf unten' : hinweisTaste('ladestopp', this.g.device)), 'info', 'ladestopp', null, FRIST.jetzt);
         if (!chatted) this.g.chat(chat);
         chatted = true;
@@ -368,7 +371,7 @@ export class Akku {
     if (lvl) return { r: this.genannt() };
     const trip = this.g.world.trip();
     const fits = (q) => this.reachable(q);
-    const rests = trip.restsAhead(A.look, fits);
+    const rests = this.amWeg();
     const r = rests.find(fits) ?? rests[0];
     // früh nur, wenn r der letzte Halt in Reichweite ist: Hinter ihm liegt keiner in Reichweite, der die Fahrt verlängert
     // (A.past km und mehr dahinter – die Ladesäulen der nächsten Orte zählen nicht), und auch das Ziel samt einem Park
@@ -508,10 +511,25 @@ export class Akku {
    * am nächsten Knoten steht der Weg dorthin noch nicht anders fest.
    */
   plaetze(sek = 0) {
-    const fits = (q) => this.reachable(q);
     const v = Math.max(0, this.g.player.speed);
     const halt = 40 + (v * v) / (2 * BRAKE_PLAN);
-    return this.g.world.trip().restsAhead(4, fits, Math.min(POST.near, halt) + v * sek, true, v * (sek + RUEBER), v * sek);
+    return this.voraus(4, Math.min(POST.near, halt) + v * sek, true, sek);
+  }
+
+  /**
+   * Die Ladeplätze am Weg, unter denen OMI früh den letzten in Reichweite sucht: die nach ihrem Satz noch zu nehmenden,
+   * wie bei genannt. (Code-Audit 11 R82-A39, 31.12.2026, Fund von Codex: „Ladepark Basel an der nächsten Ausfahrt liegt
+   * noch in Reichweite. Ladestopp einplanen?“ kam 300 m vor ihr, und L plante Basel über einen Umweg von 87 Kilometern)
+   */
+  amWeg() {
+    const { satz, look } = REISE_AKKU;
+    return this.voraus(look, POST.near, false, satz);
+  }
+
+  /** Die nächsten n Ladeplätze (trip.restsAhead near, alle), wenn der Wagen vorher sek Sekunden weiterfährt wie jetzt. */
+  voraus(n, near, alle, sek) {
+    const v = Math.max(0, this.g.player.speed);
+    return this.g.world.trip().restsAhead(n, (q) => this.reachable(q), near, alle, v * (sek + RUEBER), v * sek);
   }
 
   /** Der nächste Ladeplatz, den der Akku schafft; schafft er keinen, der nächste überhaupt (null: keiner). */
@@ -550,7 +568,9 @@ export class Akku {
     const rs = this.plaetze();
     // (plaetze(A.satz): Sie nannte ihn, weil eine Ausfahrt zu einem näheren für ihren Satz schon zu nah war)
     const frage = this.angebot && this.g.t - this.angebot.t < A.angebot ? this.angebot : null;
-    const an = frage && [...rs, ...this.plaetze(A.satz)].find((q) => gleich(q, frage));
+    // (… und voraus liegt er, solange er nicht viel weiter weg ist als gesagt: Drückt der Fahrer erst hinter seiner Ausfahrt
+    // oder führt ein neues Ziel anderswohin, bekommt er den nächsten statt eines Umwegs von 95 Kilometern zurück. R82-A39)
+    const an = frage && [...rs, ...this.plaetze(A.satz)].find((q) => gleich(q, frage) && trip.km + q.km <= frage.bis + A.past);
     // (Hier zählt der ganze Akku, wie danach beim eingeplanten Stopp: Bis der Fahrer drückt, ist er etwas leerer.
     // Code-Audit 11 R81-A33, 31.12.2026: „Ladepark Worms in 28 Kilometern liegt noch in Reichweite. Ladestopp
     // einplanen?“ mit 25,9 %, sieben Sekunden später waren es 25,5 %, und L plante den Ladepark Lampertheim)

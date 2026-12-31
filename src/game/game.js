@@ -467,6 +467,7 @@ export class Game {
     this.naviSaidT = -99;
     this.gebotT = -99;
     this.geschenkt = 0; // so viele Abos verschenkte der Letzte (FACTS mehrabos)
+    this.spende = { name: '', betrag: 0, t: -99, nachgezogen: false }; // die letzte Spende (FACTS grosszuegig, nachgezogen)
     // die nächste Ausfahrt (exitCall): die Gabelung, die OMI zuletzt genannt hat, wann und mit welchem Plan (exitFix)
     this.exitSaid = null;
     this.exitSaidT = -99;
@@ -872,8 +873,9 @@ export class Game {
       // Fiel sein Zitat eben erst, mit anderen Worten drumherum, kommt ohne neuen Wurf ein anderer Satz: einer, der heute noch
       // nicht dran war, sonst einer, der lange zurückliegt. Hat der Vorrat nichts anderes, bleibt es bei ihm (mit ruhe: keiner)
       const wurf = rnd();
+      const lange = saetze.filter((l) => wann.has(l) && !this.eben(l));
       line = this.andererSatz(dran, wurf) || this.andererSatz(heuteNeu, wurf)
-        || this.andererSatz(aelteste(saetze.filter((l) => wann.has(l) && !this.eben(l)), (l) => wann.get(l)), wurf)
+        || this.andererSatz(aelteste([...lange], (l) => wann.get(l)), wurf) || this.andererSatz(lange, wurf)
         || (ruhe ? '' : dran[Math.floor(wurf * dran.length)]);
       if (!line) return '';
       wann.set(line, ++this.chatNr);
@@ -1193,6 +1195,8 @@ export class Game {
     this.bot('james', line || `${name} hat ${fmtCent(amount)} ${what ? 'für »' + what + '« ' : ''}gespendet!`);
     this.audio.pling();
     this.stats.donations++;
+    const vor = this.spende;
+    this.spende = { name, betrag: amount, t: this.t, nachgezogen: amount === vor.betrag && name !== vor.name && this.t - vor.t < 60 };
     this.thank('donors', name, amount);
     // die Alter-Skala: Ab 100 € ruft der ganze Chat, darunter kommentiert er nur ab und zu (sonst wird es ein Sprechchor –
     // bei bester Laune kommen Mittelalter im Minutentakt)

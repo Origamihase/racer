@@ -741,19 +741,67 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     ok(S.log.chat.filter((c) => MUSTER_LINES.schwer.includes(c.text)).length === 3, 'OMI kommt nicht zu Wort, und der Chat sieht den Brunnen auf dem Tieflader nicht');
   }
 
+  // Mini Adam wechselt die Spur, der Drängler wechselt sie selbst oder Mini Adam
+  // schert zu früh wieder ein. Immer mit der Lenkung und dem Verkehr aus dem Spiel.
+  {
+    const { Player } = await import('../src/game/player.js');
+    const { Verkehrsmuster } = await import('../src/game/muster.js');
+    const { buehne, LANE, KMH, autobahnEnde } = await import('./lib/verkehrslabor.mjs');
+    for (const lage of ['Ende', 'Baustelle', 'Wiedereinscheren', 'Platz']) {
+      const p = new Player();
+      p.reset({ vmax: 3 });
+      Object.assign(p, { s: 8500, x: LANE(1), speed: 123 * KMH, cruiseSet: 123 * KMH });
+      const B = buehne({ spieler: p, keim: 3, env: { difficulty: 1, rain: 0, leftOpen: false } });
+      if (lage === 'Ende') B.tr.end = autobahnEnde(p.s + 1050);
+      const chat = [], alarm = [];
+      const g = {
+        t: 0, player: p, traffic: B.tr, bau: { active: false },
+        world: { trip: () => ({ section: { kind: 'ab' }, s: p.s }) },
+        say: q => alarm.push(q), burst: q => alarm.push(q), chatLine: q => q[0], chat: q => chat.push(q), eco: { cheer() {} },
+      };
+      const m = new Verkehrsmuster(g);
+      for (const k in m.next) m.next[k] = Infinity;
+      ok(m.free('draengler') && m.start('draengler'), lage + ' – Drängler fehlt');
+      const d = m.drg.car;
+      let nah = 0, frei = 0;
+      for (let i = 1; i <= 30 * 60; i++) {
+        g.t = i / 60;
+        let lane = 0;
+        if (lage === 'Wiedereinscheren' && (i === 60 || i === 210)) lane = i === 60 ? 1 : -1;
+        if (lage === 'Platz' && nah && i === nah + 60) lane = 1;
+        p.update(1 / 60, { steer: 0, brake: 0, lane }, { wet: 0 });
+        if (lage === 'Baustelle' && i === 2) {
+          B.tr.work = { s0: p.s + 1200 };
+          g.bau.active = true;
+        }
+        if (!nah && d.close) nah = i;
+        if (!frei && d.free) frei = i;
+        m.update();
+        if (nah && frei) break;
+        B.tr.update(1 / 60, g.t, p, B.env);
+      }
+      ok(nah && frei, lage + ' – Drängler war nicht nah oder kam nicht frei');
+      if (lage === 'Wiedereinscheren') ok(frei < nah && alarm.length === 0, 'Nach dem Wiedereinscheren noch Alarm von OMI oder im Chat');
+      if (lage === 'Ende' || lage === 'Baustelle') ok(p.x === LANE(1) && d.lane === 2, lage + ' – der Drängler sollte selbst ausweichen');
+      const punkte = lage === 'Platz' ? 1 : 0;
+      ok(m.stats.platz === punkte && chat.length === punkte, `${lage} beim Platzmachen – Punkte ${m.stats.platz}, Chatzeilen ${chat.length}`);
+    }
+  }
+
   // Wer dem Drängler Platz macht, hat den Job geschafft, auch wenn er sich damit Zeit lässt: „Dem Drängler Platz machen“
   // nennt keine Frist. Nur der Ton im Chat ist dann ein anderer. (Code-Audit 11 R78-A22, 24.12.2026: Nach mehr als zehn
   // Sekunden hieß es „Na endlich ist der vorbei“, und der Job blieb offen)
   {
     const { AKTIV_JOBS } = await import('../src/game/fivejobs.js');
     const job = AKTIV_JOBS.find((j) => /Drängler/.test(j.text));
+    ok(!MUSTER_LINES.platz.some(x => x.includes('Der ist weg')) && MUSTER_LINES.endlich.some(x => x.includes('Der ist weg')), 'Chat verabschiedet den Drängler vor dem Überholen');
     for (const [sek, zeilen] of [[3, MUSTER_LINES.platz], [MUSTER.draengler.platz + 4, MUSTER_LINES.endlich]]) {
       const tr = new Traffic({ add() {} }, { emit() {} });
       const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true, traffic: tr });
       const g = S.game;
       for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
       S.step(5);
-      const c = { behavior: 'draengler', close: false, free: false };
+      const c = { s: g.player.s - 12, len: 4.6, lane: 1, behavior: 'draengler', close: false, free: false };
       const echt = tr.cars;
       const steht = (f) => ((tr.cars = [c]), f(), (tr.cars = echt));
       g.muster.drg = { car: c, t0: g.t, close: false, free: false };
@@ -762,6 +810,16 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       const n0 = S.log.chat.length;
       g.t += sek;
       steht(() => ((c.free = true), g.muster.watchDraengler(), g.muster.watchDraengler()));
+      if (sek > MUSTER.draengler.platz) {
+        ok(job.wert(g) === 1 && S.log.chat.length === n0, 'Beim späten Platzmachen zählt der Job sofort, der Abschied muss warten');
+        c.behavior = 'normal'; // Die Rolle endet, während er noch neben uns ist.
+        const vorbei = g.player.s + (c.len + g.player.len) / 2;
+        c.s = vorbei - 0.01;
+        steht(() => g.muster.watchDraengler());
+        ok(S.log.chat.length === n0, 'Der Drängler ist noch nicht ganz vorbei');
+        c.s = vorbei + 0.01;
+        steht(() => (g.muster.watchDraengler(), g.muster.watchDraengler()));
+      }
       const text = S.log.chat.slice(n0).map((x) => x.text);
       ok(vorher === 0 && job.wert(g) === 1, `Dem Drängler nach ${sek} s Platz gemacht: Der Job „${job.text}“ zählt ${job.wert(g) - vorher}`);
       ok(text.length === 1 && zeilen.includes(text[0]), `Dem Drängler nach ${sek} s Platz gemacht: im Chat „${text.join('“, „')}“`);
@@ -861,6 +919,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
           const rand = S.log.toast.slice(n0).filter((x) => x.key === key);
           ok(rand.length === 2 && g.stats.brunnenTV === 0 && !rand.some((x) => /\bFolge\b|BrunnenTV/.test(x.text)), `${was}, gehupt: Am Rand steht „${rand.map((x) => x.text).join('“, „')}“, Folgen in diesem Stream: ${g.stats.brunnenTV}`);
         }
+        // (… und auch der Chat kündigt dort keine an: R82-A48, 31.12.2026, beim Mitlesen)
+        ok(!CHAT.brunnen.some((l) => /\b(Folge|Sendung) BrunnenTV\b/i.test(l)), 'Am Brunnen neben der Autobahn schreibt der Chat von einer Folge BrunnenTV');
         const n1 = S.log.chat.length;
         for (let i = 0; i < 40 && (g.memes.wagen || g.landmark); i++) S.step(0.5);
         ok(!S.log.chat.slice(n1).some((c) => UEWAGEN.vorbei.includes(c.text)), `${was}, gehupt ${wann} des Hinweises: „nicht gehupt“ im Chat`);
