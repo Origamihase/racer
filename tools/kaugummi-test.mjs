@@ -866,7 +866,7 @@ for (const lage of ['Pause', 'kurz', 'Megafon', 'Funkloch', 'vorbei', 'kein Geld
       H.g.ui.toast = (...a) => hud.toast(...a);
       H.g.ui.dropKey = (key) => hud.dropKey(key);
       hud.toast('🔨 kröte_mampft bietet 10 € → Fulda', 'info', 'auktion');
-      hud.toast('🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'info');
+      hud.toast('🤑 Bieter-Chaos im Chat: Ein Gebot jagt das nächste!', 'info');
       ok(!an(), `${wo}: Tafel ohne Runde`);
       H.kg.press();
       const falsch = { angebot: 0, ziehen: 0, fertig: 0, sonst: 0 };

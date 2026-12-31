@@ -25,7 +25,7 @@
 // - Handy hochkant: Wo der Mittelbildschirm rechts aus dem Bild ragt, steht seine Akku-Karte als kleine Kopie oben in
 //   der zweiten Reihe (statt des Spur-Balkens), sonst nirgends.
 import { mainSource, gameSource } from './lib/main-source.mjs';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
 import { ALL as ALLGEMEIN, zurLage } from '../src/game/durchsagen.js';
@@ -1096,6 +1096,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // nur „Keiner bietet mehr“. (Code-Audit 11 R71-A2, 23.12.2026: „Keiner bietet. „Ich zieh mich kurz zur Beratung zurück.““
   // stand vier Sekunden nach dem neunten Gebot in 25 Sekunden im Chat)
   for (const line of CHAT.bidCalm) ok(!/^(Keiner|Niemand) bietet\b(?! mehr)/.test(untag(line)), `bidCalm: „${line}“ kommt gleich nach einem Gebot`);
+  // (und gewonnen ist da noch nichts, bis kurz vor dem Ziel darf jeder überbieten: Code-Audit 11 R83-A57, 31.12.2026: „Ein Ort hat
+  // gewonnen!“ schrieb der Chat drei Sekunden nach dem letzten Gebot des Chaos)
+  for (const line of CHAT.bidCalm) ok(!/\b(gewonnen|gewinnt|Zuschlag|verkauft|ersteigert)\b/.test(untag(line).replace(/„[^“]*“/g, '')), `bidCalm: „${line}“ behauptet einen Zuschlag, geboten werden darf aber noch`);
   // Was nicht in Anführungszeichen steht, sagt etwas über diesen Moment. (Code-Audit 11 R73-A4, 24.12.2026, beim Mitlesen
   // gefunden: Am Zielbrunnen stand „Angekommen! Und an einen Brunnen müssen wir auch noch denken“, in Sosberg „Heute
   // zweisprachig?“, bei über 40.000 Zuschauern „Regie, wie viele Zuschauer? 166.000? … ach, 166“ und zum grünen Flackern
@@ -1227,6 +1230,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const LOB = [
       [/\b(zu|so) (flott|schnell)\b|^Flott!|\bläuft flott\b|\bfliegen\b|\bheben\b.*\bab\b|\bzum Halten\b|\bVollgas\b|\bkm\/h\b|\bGeschwindigkeit\b|tempo\b|\bkommt kaum hinterher\b|\bweiter!|^Freie Bahn!|\bzack zack\b|Trödel/i, 'zuegig'],
       [/\bZiel um Ziel\b|\bwieder ein Ziel\b/, 'ziele'],
+      // (wer bieten soll, darf es noch: Audit 11 R82-A37)
+      [/\bBieter\b/, 'offen'],
+      [/\bBieter\b/, 'zuegig'],
     ];
     for (const line of CHAT.flott) for (const [re, key] of LOB) if (re.test(untag(line))) ok(tags(line).includes(key), `flott: „${line}“ behauptet etwas (${key}) ohne Stichwort`);
     // … und im Stream: keine davon am Brunnen oder an der Säule, kein Lob in den ersten 150 s, und keins aufs Tempo, solange
@@ -1439,26 +1445,70 @@ function folgenMitschreiben(game, log, seed, episodes) {
       [/^Mond (am Himmel\?|in Full HD\b)/, ['spaet', 'dunkel', 'trocken']],
       // (das Radio läuft auch in der Stadt und beim Laden: Code-Audit 11 R80-A9, 30.12.2026)
       [/\bfür die Autobahn\b/, ['ab']],
+      // („… hier für 50 Euro bekommen. Was ist hier los in Deutschland?“ schrieb der Chat in Vaduz, „Regen an, Regen aus“ im
+      // ersten Regen. Code-Audit 11 R82-A44 und R82-A46, 31.12.2026, beim Mitlesen)
+      [/\bhier\b.*\bin Deutschland\b/, ['deutschland']],
+      // („Wäre Mini Adam Kanzler, gäbe es hier überall Vier K“, sagte Karla auf der Autobahn hinter Rom. Code-Audit 11 R83-A49,
+      // 31.12.2026)
+      [/\bKanzler\b.*\bhier\b/, ['deutschland']],
+      // („Was ist denn los auf dem German Highway hier?“ schrieb der Chat zum Megafon in Barcelona, „Auf deutschen Autobahnen
+      // liegen leider kaum Pilze“ auf der A-68 in Spanien. Code-Audit 11 R83-A55, 31.12.2026)
+      [/\bGerman Highway\b|\b[Aa]uf deutschen Autobahnen\b/, ['ab', 'deutschland']],
+      [/^Regen an, Regen aus\b/, ['wiederregen']],
+      // („Boden ist Lava? Ja, dann gehe ich auf den Schnee.“ schrieb der Chat auch im Juli, und am Salzburger Dom fragte er
+      // mittags „Zu dunkel?“. Code-Audit 11 R83-A59 und R83-A60, 31.12.2026)
+      [/\bauf den Schnee\b/, ['schnee']],
+      [/^Zu dunkel\?/, ['dunkel']],
     ];
-    const zeilen = [];
-    const sammle = (v) => {
-      if (typeof v === 'string') zeilen.push({ text: untag(v), when: v.startsWith('[') ? v.slice(1, v.indexOf(']')).split(' ') : [] });
-      else if (Array.isArray(v)) v.forEach(sammle);
-      else if (v && typeof v === 'object') {
-        if (typeof v.text === 'string' && 'voice' in v) zeilen.push({ text: v.text, when: v.when ? v.when.split(' ') : [] });
-        else Object.values(v).forEach(sammle);
+    const sammle = (v, ziel, tief = 0) => {
+      if (typeof v === 'string') ziel.push({ text: untag(v), when: v.startsWith('[') ? v.slice(1, v.indexOf(']')).split(' ') : [] });
+      else if (Array.isArray(v)) v.forEach((x) => sammle(x, ziel, tief + 1));
+      else if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype && tief < 9) {
+        if (typeof v.text === 'string' && 'voice' in v) ziel.push({ text: v.text, when: (v.when ?? v.anderswo ?? '').split(' ') });
+        else Object.values(v).forEach((x) => sammle(x, ziel, tief + 1));
       }
+      return ziel;
     };
-    Object.values(DATA).forEach(sammle);
+    const zeilen = sammle(Object.values(DATA), []);
+    // (und alle anderen Vorräte: Memes, Orte, Länder, Bauwerke, Läden, Baustelle, Lava … Bis zum 31.12.2026 sah der Prüfstand
+    // nur data.js, und vier Zeilen draußen stimmten nicht: Code-Audit 11 R83-A58 bis R83-A61. Drei behaupten nichts über
+    // jetzt: das Stück eines Namens, James über den Kratzer selbst und eine Erinnerung mit Jahr)
+    const src = new URL('../src/', import.meta.url);
+    const js = (ordner) => readdirSync(new URL(ordner, src)).filter((f) => f.endsWith('.js')).map((f) => ordner + f);
+    const draussen = [];
+    for (const f of [...js('').filter((f) => /^data-/.test(f)), ...js('game/')]) sammle(Object.values(await import(new URL(f, src))), draussen);
+    ok(draussen.length > 10000, `Außerhalb von data.js nur ${draussen.length} Zeilen – sucht der Prüfstand noch?`);
+    const alle = [...zeilen, ...draussen];
+    const NICHT_JETZT = /^Leitplanke$|^Leitplanke \{wo\} gestreift|^Halsskov 2023: /;
     let behauptet = 0;
-    for (const z of zeilen) {
+    for (const z of alle) {
       for (const [re, keys] of BEHAUPTET) {
-        if (!re.test(z.text)) continue;
+        if (!re.test(z.text) || NICHT_JETZT.test(z.text)) continue;
         behauptet++;
         ok(keys.every((k) => z.when.includes(k)), `„${z.text}“ behauptet etwas über seine Fahrt ohne ${keys.filter((k) => !z.when.includes(k)).join(', ')}`);
       }
     }
     ok(behauptet >= 4, `Nur ${behauptet} Zeilen behaupten etwas über seine Fahrt – sucht der Prüfstand noch?`);
+    for (const { text } of alle) {
+      // Eine Messe ist nur ein paar Tage im Jahr: Keine Zeile ruft sie aus, als wäre sie heute (R83-A58: „Grüne Woche!“ in Berlin)
+      ok(!/^(Grüne Woche|gamescom|Buchmesse|Oktoberfest|Wiesn|Kieler Woche|Dokomi|Volksfest|Kirmes)!/i.test(text), `„${text}“ ruft das ganze Jahr eine Messe aus`);
+      // … und im Verkehr sitzt niemand sichtbar am Steuer (R83-A61: „Der Fahrer winkt! 😄“ nach dem Gruß an den Tieflader)
+      ok(!/\bFahrer(in)? (winkt|grinst|lacht|nickt)\b/.test(text), `„${text}“, und am Steuer ist niemand zu sehen`);
+    }
+    // … und das Stichwort selbst, am echten Wetter: Es gilt, sobald der erste Regen vorbei ist (nach Schnee nicht)
+    {
+      const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 1 });
+      const W = g.weather;
+      const schauer = (schnee) => {
+        Object.defineProperty(g, 'schneit', { value: schnee, configurable: true });
+        Object.assign(W, { active: true, target: 1, level: 1, dur: 5 });
+        const imRegen = !!FACTS.wiederregen?.(g);
+        for (let i = 0; i < 60 && W.active; i++) g.updateWeather(0.1, 0);
+        return imRegen;
+      };
+      const lage = [schauer(true), schauer(false), schauer(false)];
+      ok(lage.join() === 'false,false,true', `wiederregen im Schnee, im ersten und im zweiten Regen: ${lage.join(', ')}`);
+    }
     // … und wer in einem Zitat ohne Ort und Jahr vom Schnee redet, meint den vor der Tür: Er muss liegen. „Einmal im Schnee
     // eskalieren müssen wir doch“ schrieb der Chat im Winter auch bei zehn Grad. Fällt er gerade, hat CHAT.snow dieselben Sätze.
     // (Code-Audit 11 R80-A11, 30.12.2026)

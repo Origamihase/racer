@@ -2,7 +2,7 @@
 // Weg, auf dem die heimliche Chat-Stimmung nach außen kommt), dankt für große Spenden, macht Kassensturz und begrüßt,
 // wer neu im Chat Hallo sagt. Eine eigene Klasse mit eigenem Zustand; vom Spiel (Game, game.js) liest sie nur, was
 // STUDIO_HOST nennt (die Prüfstände halten die Liste ehrlich: ansagen-test).
-import { CHAT, STUDIO, viewerNameAt, fillTemplate } from '../data.js';
+import { CHAT, STUDIO, STUDIO_ZITATE, viewerNameAt, fillTemplate } from '../data.js';
 import { rand, chance, pick, fmtCent, fmtEuro } from '../util.js';
 import { untag } from './parts/stream.js';
 
@@ -70,6 +70,9 @@ export const zweiklang = (audio) => ({
 
 /** Wer neu im Chat Hallo sagt, bekommt nach so vielen Sekunden Antwort von einem anderen Zuschauer (von … bis). */
 const GRUSS_ZURUECK = { von: 3.5, bis: 7 };
+
+/** Was der Satz aus dem Chat zitiert, steht dort ab Sekunden nach seinem Beginn, die nächste Zeile je alle Sekunden später (zitiere). */
+const ZITAT = { ab: 0.2, alle: 0.6 };
 
 /** So lange (Sekunden) darf ein Tipp aus dem Chat hinter anderen Stimmen warten, dann ist er veraltet (tipp). */
 const TIPP_STALE = 6;
@@ -313,7 +316,10 @@ export class Studio {
     let antwort = !mood && !cheer && !greet && x?.amount >= 100;
     const dur = g.speech.say(text, this.voice(), {
       wortlaut, gong: zweiklang(g.audio),
-      onStart: (d) => (line = g.ui.studio(text, d + 0.8)),
+      onStart: (d) => {
+        line = g.ui.studio(text, d + 0.8);
+        this.zitiere(text);
+      },
       onDrop: () => {
         antwort = false;
         if (line) line.t = 0;
@@ -322,6 +328,19 @@ export class Studio {
     });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
+  }
+
+  /**
+   * Was der Satz aus dem Chat zitiert oder zählt, schreibt dort gerade jemand (STUDIO_ZITATE): jede Zeile einer, von dem in
+   * diesem Stream noch nichts kam (so passt auch „Bin zum ersten Mal hier“ und „Sonst lese ich hier nur still mit“). Die Namen
+   * kommen aus dem Zufall des Chats: Der übrige Stream bleibt, wie er war.
+   */
+  zitiere(text) {
+    const g = this.g;
+    const zeilen = STUDIO_ZITATE.filter(([stueck]) => text.includes(stueck)).flatMap(([, ...z]) => z);
+    if (!zeilen.length) return;
+    const n = Math.floor(g.chatRnd() * 9973);
+    zeilen.forEach((z, i) => g.later(ZITAT.ab + ZITAT.alle * i, () => g.chat(g.chatLine([z]), g.neuerName(viewerNameAt(n + i)))));
   }
 
   /** Schweigt das Studio jetzt: in einer Szene, im Funkloch, beim Halt am Brunnen, oder weil noch jemand spricht? */

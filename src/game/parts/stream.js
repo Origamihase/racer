@@ -335,7 +335,11 @@ export class StreamPart {
         const now = e.done ? 'Ziel erreicht! 🎯' : `jetzt ${fmtCent(e.sum)} von ${fmtEuro(e.goal)}`;
         this.donate(name, e.amount, '', { label: 'Sammelaktionen', line: `Sammelaktion: ${name} legt ${fmtCent(e.amount)} dazu – ${now}` });
         if (e.half) this.later(0.6, () => this.bot('claudia', `Sammelaktion »${S.name}«: ${fmtCent(e.sum)} von ${fmtEuro(e.goal)} – ${e.sum * 2 > e.goal ? 'schon über die Hälfte' : 'Halbzeit'}!`));
-        if (e.done) this.later(0.9, () => this.finishSammel(S, e.sum));
+        if (e.done) {
+          // (schon ab dem letzten Beitrag kommt keine andere Streife mehr: R82-A40)
+          if (S.id === 'polizei') this.ehrenrunde = true;
+          this.later(0.9, () => this.finishSammel(S, e.sum));
+        }
         break;
       }
       case 'clean':
@@ -377,9 +381,7 @@ export class StreamPart {
    * 12 von 24 Mal in 8 simulierten Streams.)
    */
   finishSammel(S, sum) {
-    if (S.id !== 'abbruch' && (this.tv || this.charging || this.automat || this.halt || this.navi.stopping || this.funkloch > 0)) {
-      return void this.later(0.5, () => this.finishSammel(S, sum));
-    }
+    if (S.id !== 'abbruch' && this.sammelWartet()) return void this.later(0.5, () => this.finishSammel(S, sum));
     this.sammel = null;
     this.bot('claudia', `Sammelaktion »${S.name}« geschafft: ${fmtCent(sum)} gesammelt! 🎉`);
     this.ui.toast(`🎉 Sammelaktion geschafft: ${S.name}`, 'good');
@@ -432,14 +434,20 @@ export class StreamPart {
     }
   }
 
+  /** Läuft gerade eine Szene, hält der Wagen, oder ist das Bild weg? Dann sähe niemand, wofür gesammelt wurde. */
+  sammelWartet() {
+    return !!(this.tv || this.charging || this.automat || this.halt || this.navi.stopping || this.funkloch > 0);
+  }
+
   /**
    * Bezahlt ist bezahlt: versuch() tut es und wird dann wahr. Geht es gerade nicht, steht hinweis am Rand, und jede
-   * Sekunde versucht er es wieder.
+   * Sekunde versucht er es wieder, nur nicht in einer Szene oder einem Funkloch. (Code-Audit 11 R83-A63, 31.12.2026, Fund
+   * von Codex: Fiel das Bild aus, während sie auf ihren Einsatz wartete, stieg die Kofferraum-Party im Funkloch)
    */
   sobald(hinweis, versuch) {
     if (versuch()) return;
     this.ui.toast(hinweis, 'info', 'sammel', null, FRIST.neu);
-    const wieder = () => versuch() || this.later(1, wieder);
+    const wieder = () => (!this.sammelWartet() && versuch()) || this.later(1, wieder);
     this.later(1, wieder);
   }
 

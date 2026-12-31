@@ -7,6 +7,7 @@
 import { gameSource } from './lib/main-source.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fmtNum, fmtCent } from '../src/util.js';
+import { vorOrt } from '../src/ortsform.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { SCHOENNBRUN, ABSPANN_REISE, GAGS, SHOP, shopPrice, fillTemplate, viewerName } from '../src/data.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
@@ -512,6 +513,25 @@ function fakeGame(secs, { gate = true } = {}) {
     else if (ort >= 0) bilder.durch++;
   }
   ok(bilder.ziel + bilder.brunnen >= 10 && bilder.durch >= 30 && bilder.danach >= 30, `Fahrt nach Valletta: zu wenig gesehen (${JSON.stringify(bilder)})`);
+  // Sylt und Helgoland: Wer kurz vor dem Ort auf der Straße ist, ist seit der Überfahrt schon auf der Insel. (Code-Audit 11
+  // R82-A36, 31.12.2026: „Laut Geo-Tracker bist du gleich auf Helgoland“ stand eine Minute nach der Fähre im Chat)
+  {
+    const { game } = makeStream({ driver: DRIVERS.mittel, seed: 4, endless: true });
+    const { gags } = game;
+    const gesagt = [];
+    Object.assign(gags, { chance: () => true, later: (dt, fn) => fn(), say: (text) => gesagt.push(text) });
+    for (const p of places.filter((x) => ['Sylt', 'Helgoland', 'Köln', 'Valletta', 'Wyk auf Föhr'].includes(x.name))) {
+      const insel = vorOrt('in', p.name).startsWith('auf ');
+      gags.nextTown = () => ({ sec: { place: p.i, s0: gesagt.length }, name: p.name, d: 500 });
+      const vorher = gesagt.length;
+      for (let i = 0; i < 30; i++) {
+        gags.geoT = -1;
+        gags.updateTracker();
+      }
+      const neu = gesagt.slice(vorher).filter((x) => /Geo-Tracker/.test(x));
+      ok(neu.length === 30 && new Set(neu).size === 3 && neu.every((x) => x.includes(p.name) && /gleich/.test(x) !== insel), `Geo-Tracker kurz vor ${p.name}: ${[...new Set(neu)].join(' | ')}`);
+    }
+  }
   ok(/' · Quelle: ' \+ GAGS\.tracker\.seite/.test(read('src/ui/menus.js')), 'menus.js: die Einschaltquote nennt das Glotzometer nicht');
   console.log(`  Tracker: ${geo} Meldungen des Geo-Trackers auf ${wuerfe} Würfe (immer der nächste Ort voraus; ${gelegenheiten} bei jeder Gelegenheit), ${glotz} des ${T.seite} (immer die Zuschauerzahl) in 2 × 40 min`);
 }
@@ -979,7 +999,7 @@ function fakeGame(secs, { gate = true } = {}) {
     f = strip();
     box = give(f);
     run(f, 0.5);
-    const tip = f.toast('🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'good');
+    const tip = f.toast('🤑 Bieter-Chaos im Chat: Ein Gebot jagt das nächste!', 'good');
     run(f, MYSTERY.shake + MYSTERY.read - 0.6);
     ok(f.notice === box, 'Mysterybox: ein Gruß löst sie ab, bevor das Ausgepackte zu lesen war');
     run(f, 0.2);

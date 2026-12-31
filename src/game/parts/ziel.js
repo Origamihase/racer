@@ -538,7 +538,9 @@ export class ZielPart {
     if (chaos) {
       this.audio.tone(1174.7, 0.07, 'triangle', 0.035);
       if (plan.first) {
-        this.ui.toast('🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'info');
+        // (nicht „Jeder legt einen Zehner drauf!“: Jedes siebte Gebot springt um 20 oder 30 €, CHAOS_JUMPS. Code-Audit 11
+        // R82-A45, 31.12.2026, beim Mitlesen)
+        this.ui.toast('🤑 Bieter-Chaos im Chat: Ein Gebot jagt das nächste!', 'info');
         this.burst(CHAT.zehnerChaos, 2, 2.5);
       } else if (chance(0.3)) this.chat(this.chatLine(CHAT.zehnerChaos));
     } else {
@@ -564,7 +566,7 @@ export class ZielPart {
       // der Ort mit jedem zweiten Gebot wieder: „SIEGEN SETZT SICH DURCH?!“ stand dreimal in 16 Sekunden im Chat, und
       // zweimal war Siegen gleich wieder überboten. Rüttel-Probe, 22.12.2026)
       // Trier: 2021 zweimal angesteuert, nie erreicht (data-memes.js) – der Chat glaubt nicht daran
-      const staunen = { siegen: ['SIEGEN SETZT SICH DURCH?! 😱'], trier: ['TRIER?! Das schaffen wir nie 😂', 'Trier … der dritte Versuch 🍷', 'Ich glaub es erst, wenn wir da sind'] }[t.special];
+      const staunen = { siegen: ['SIEGEN SETZT SICH DURCH?! 😱'], trier: ['TRIER?! Das schaffen wir nie 😂', 'Jetzt der dritte Versuch nach Trier 🍷', 'Ich glaub es erst, wenn wir da sind'] }[t.special];
       if (staunen && !staunen.every((l) => this.eben(l))) this.later(1.4, () => this.chat(this.chatLine(staunen)));
       this.announceTarget(t, true, '', plan.increment >= 100);
       // das Ziel steht eine Weile (nicht beim Auftritt eines Großbieters): Einmal je Stream bietet derselbe Bieter gleich noch
@@ -572,7 +574,9 @@ export class ZielPart {
       if (plan.kind !== 'bontana') this.memes.bid(bidder, t, next.delay);
       this.onMood('curious', 1);
       this.zielHinweise(t, nv.wende);
-      if (nv.wende) this.later(1.5, () => this.chat(this.chatLine(CHAT.ortWende)));
+      // (erst nach dem Navi: „Wenn möglich, bitte wenden. OMI hat gesprochen 😂“ stand im Chat, zwei Sekunden bevor es das
+      // am Rand sagte. Code-Audit 11 R82-A35, 31.12.2026, beim Mitlesen)
+      if (nv.wende) this.later(5, () => nv.target === t && this.chat(this.chatLine(CHAT.ortWende)));
     }
   }
 
@@ -930,7 +934,9 @@ export class ZielPart {
     // bis hier steht die letzte Ortsspende spätestens im Chat (ein „5 Cent“-Angebot zum Ziel kommt erst danach)
     this.cent5.arrivedT = this.t + 2.4 + (gifts.length - 1) * 1.1;
     this.ortsspenden(t, gifts);
-    this.later(1.2, () => this.chat(this.chatLine(CHAT.ortsspende)));
+    // (erst, wenn die erste dasteht: Sie kommt nach 1,8 bis 2,4 Sekunden. Audit 11 R82-A32, 31.12.2026: Der Chat rief an
+    // jedem Ziel „Ortsspende! Und wer legt 2 € fürs Bananenmuseum Sierksdorf drauf?“, und dann kam James mit der ersten)
+    this.later(3, () => this.chat(this.chatLine(CHAT.ortsspende)));
     // danach beginnt eine neue Bieterrunde beim ersten Zehner
     this.duel = null;
     this.auction.phase = 'folge';

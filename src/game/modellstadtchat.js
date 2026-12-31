@@ -172,7 +172,9 @@ export class ModellstadtChat {
     g.later(a + (b - a) * this.rnd(), () => {
       if (this.fahrt !== F || this.abschnitt() !== F.sec || g.tv || g.charging) return;
       const jetzt = this.bis(st);
-      if (jetzt >= st.weg[1] && jetzt <= d) g.ui.chat({ name, text, gag: true, ...g.crewBadge(name) });
+      if (jetzt < st.weg[1] || jetzt > d) return;
+      g.gefallen?.(text);
+      g.ui.chat({ name, text, gag: true, ...g.crewBadge(name) });
     });
   }
 }

@@ -6,9 +6,10 @@
 // - Was kommen dürfte: Alle paar Sekunden Fahrt gilt jede Behauptung, deren Satz das Spiel jetzt sagen dürfte. Das sind die
 //   Sätze, die jederzeit drankommen können: Stimmung, Gründe und Lob des Sprachstudios, die Durchsagen, der Chat.
 // - Was kam: jeder gesprochene Satz und jede Chatzeile in dem Augenblick, in dem sie kam.
+// - Was das Sprachstudio aus dem Chat zitiert oder zählt, steht dort auch (STUDIO_ZITATE).
 // Aufruf: node tools/ansagelage-test.mjs [--zeig] (--zeig nennt zu jeder Behauptung die Sätze, die sie aufstellen)
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { CHAT, STUDIO } from '../src/data.js';
+import { CHAT, STUDIO, STUDIO_ZITATE } from '../src/data.js';
 import { STAPEL } from '../src/game/durchsagen.js';
 import { CAUSE_MIN } from '../src/game/economy.js';
 import { places } from '../src/map/graph.js';
@@ -73,6 +74,9 @@ if (process.argv.includes('--zeig')) BEHAUPTET.forEach(([was], i) => console.log
 
 const zahl = BEHAUPTET.map(() => ({ wahr: 0, falsch: 0, duerfte: 0, kam: 0 }));
 let kassen = 0;
+let zitiert = 0;
+/** Zu jedem Stück aus dem Chat, das der Satz des Studios zitiert, die Zeilen, die dort stehen müssen. */
+const zitatIn = (text) => STUDIO_ZITATE.filter(([stueck]) => text.includes(stueck)).map(([, ...zeilen]) => zeilen);
 
 /**
  * Ein Stream von min Minuten; was geschieht: [Minute, 'rempler' | 'leitplanke' | 'siegen'], je sobald der Wagen fährt.
@@ -128,8 +132,11 @@ function fahre(driver, seed, min, geschieht, leer, ort) {
   };
   const { say } = g.speech;
   g.speech.say = (text, stimme, o) => (kam(stimme, text), say(text, stimme, o));
-  const { chat } = g.ui;
-  g.ui.chat = (m) => (kam('Chat', m.text), chat(m));
+  const { chat, studio } = g.ui;
+  const geschrieben = [];
+  g.ui.chat = (m) => (kam('Chat', m.text), geschrieben.push({ t: g.t, text: m.text }), chat(m));
+  const zitate = [];
+  g.ui.studio = (text, d) => (zitate.push(...zitatIn(text).map((z) => ({ t: g.t, text, z }))), studio?.(text, d));
   const offen = geschieht.map(([m, art]) => ({ t: m * 60, art }));
   for (let s = 0; s < min * 60 && S.step(1); s++) {
     if (p.kmh >= 3) L.sauber++;
@@ -159,6 +166,13 @@ function fahre(driver, seed, min, geschieht, leer, ort) {
       zahl[i][allgemein ? 'wahr' : 'falsch']++;
     });
   }
+  // (ein Satz ganz am Ende: Seine Zeilen kämen erst nach dem Stream)
+  for (const { t, text, z } of zitate) {
+    if (t > g.t - 5) continue;
+    zitiert++;
+    const da = geschrieben.filter((c) => c.t >= t && c.t <= t + 5).map((c) => c.text);
+    ok(z.every((l) => da.includes(l)), `${driver} ${seed}, ${uhr(t)}: Sprachstudio „${text}“, aber im Chat steht nicht „${z.find((l) => !da.includes(l))}“`);
+  }
   return L;
 }
 
@@ -180,6 +194,48 @@ BEHAUPTET.forEach(([was], i) => {
   console.log(`  ${was}: ${SAETZE[i].length} Sätze, in ${z.wahr + z.falsch} Augenblicken ${z.duerfte} Mal erlaubt, ${z.kam} Mal gekommen`);
 });
 ok(kassen >= 3, `nur ${kassen} Mal ein Kassensturz – prüft der Abschnitt noch?`);
+
+// --- was das Sprachstudio aus dem Chat zitiert oder zählt, steht dort auch --------------------------------------------------
+// (Code-Audit 11 R82-A47, 31.12.2026, beim Mitlesen: „Einer jubelt sogar: Bimmel hurra!“, und niemand hatte das geschrieben. In
+// 16 Streams zu 24 Minuten nachgezählt: siebenmal von sieben, „Mehrere wollen schon einen Clip.“ neunmal von zehn)
+{
+  const saetze = [];
+  const sammle = (x) => (typeof x === 'string' ? saetze.push(x) : x && typeof x === 'object' && Object.values(x).forEach(sammle));
+  sammle(STUDIO);
+  // Wer so redet, gibt wieder, was gerade im Chat steht. (Trödeladam ruft der Chat selbst, davon kommt der Anlass, und „Würde
+  // ich den Chat nach einer Zahl fragen“ fragt niemanden)
+  const WIEDERGABE = /\b([Ee]iner(?! Zahl)|[Jj]emand|Mehrere|Zwei|Die Ersten)\b.*\b(schreibt|fragt|fragen|gefragt|jubelt|schlägt|verteilt|wollen|empfehlen)\b|\bschreibt einer\b|\b(schreiben|sagen) sie\b|\bsteht gerade öfter\b|\bHerzen\b|\bHerz-Counter rastet aus\b|\bGroßbuchstaben\b|\bklatschen sie\b|\bgeklatscht\b|\bAusrufezeichen\b|\bin Zeitlupe\b|\bNeue sind im Chat\b|\bausrichten:/;
+  const wieder = saetze.filter((l) => WIEDERGABE.test(l) && !/Trödel/.test(l));
+  for (const l of wieder) ok(zitatIn(l).length, `Das Sprachstudio gibt den Chat wieder („${untag(l)}“), aber STUDIO_ZITATE hat dazu keine Zeile`);
+  ok(wieder.length >= 30, `nur ${wieder.length} Sätze geben den Chat wieder – sucht der Abschnitt noch?`);
+  // … und gesprochen: Je Satz stehen gleich danach seine Zeilen da, jede von einem, der in diesem Stream noch nichts schrieb
+  const { game: g, log, step } = makeStream({ driver: DRIVERS.mittel, seed: 36, endless: true, live: true });
+  step(20);
+  for (const [stueck, ...zeilen] of STUDIO_ZITATE) {
+    const roh = saetze.find((l) => l.includes(stueck));
+    ok(roh, `STUDIO_ZITATE: Kein Satz des Studios sagt „${stueck}“`);
+    for (const l of zeilen) ok([...l].length <= 95 && !l.startsWith('['), `STUDIO_ZITATE: „${l}“ ist zu lang oder hat ein Stichwort`);
+    if (!roh) continue;
+    const satz = untag(roh).replace('{kmh}', '212').replace('{n}', 'Vier');
+    let n0 = -1;
+    const studio = g.ui.studio;
+    g.ui.studio = (text, d) => (text === satz && (n0 = log.chat.length), studio?.(text, d));
+    for (let i = 0; i < 400 && n0 < 0; i++) {
+      if (!g.studio.cheer) g.studio.remember(satz, 30, 9);
+      step(0.5);
+    }
+    const vorher = new Set(log.chat.slice(0, Math.max(0, n0)).map((c) => c.name));
+    step(4);
+    g.ui.studio = studio;
+    g.studio.cheer = null;
+    const da = n0 < 0 ? [] : log.chat.slice(n0);
+    const von = zeilen.map((l) => da.find((c) => c.text === l)?.name);
+    ok(n0 >= 0 && von.every(Boolean), `Das Studio sagt „${satz}“, im Chat fehlt: ${zeilen.filter((_, i) => !von[i]).join(' · ')}`);
+    ok(new Set(von).size === von.length && !von.some((n) => vorher.has(n)), `„${satz}“: Die Zeilen schrieb nicht je ein anderer, von dem noch nichts kam (${von.join(', ')})`);
+  }
+  ok(zitiert >= 10, `nur ${zitiert} solche Sätze in den Streams oben – prüft der Abschnitt noch?`);
+  console.log(`  Der Chat, wie ihn das Sprachstudio wiedergibt: ${wieder.length} Sätze, ${zitiert} Mal in den Streams gekommen`);
+}
 
 if (fails) {
   console.error(`ansagelage-test: ${fails} von ${checks} Prüfungen falsch`);

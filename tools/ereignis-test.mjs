@@ -7,8 +7,10 @@
 //   2. Bildrahmen im Stream: Zu jedem kommt zwei Sekunden später genau eine Zeile, aus seinem Vorrat oder dem für alle,
 //      zu Elsa und dem Kürbis nur eine eigene (sie sind keine Rahmen ums Bild).
 //   3. Andere Ereignisse: Was sie nicht hergeben, steht in ihrem Vorrat nicht (ZU_VIEL), oder nur mit Stichwort. Dazu
-//      gestellt: das erste und ein späteres Gebot, ein verschenktes Abo und viele, der erste bis vierte Streifenwagen.
+//      gestellt: das erste und ein späteres Gebot, ein verschenktes Abo und viele, der erste bis vierte Streifenwagen,
+//      kleine und große Spenden.
 //   node tools/ereignis-test.mjs
+import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CHAT, CREW_LINES, RAHMEN } from '../src/data.js';
 
@@ -91,6 +93,9 @@ const HEIL = /wie neu|unfallfrei|\bheute\b|hält wort|wort gehalten|\b(kein(e|en
 const ABGELOEST = /überboten|schon wieder|getauscht|umgeplant|woandershin|grätscht rein|ziel weg|gewöhnt man sich/i;
 // was nur stimmt, wenn jemand mehrere Abos auf einmal verschenkt
 const VIELE = /abo-regen|abos (verschenkt|verteilen)|(sub|geschenk)-(abos|geschenke)|geschenke!|sub-?bombe|hypetrain|alles einzeln|subs auf einmal/i;
+// was nur zu einer großen Spende passt, und was nur, wenn eben ein anderer genauso viel gab
+const GROSS = /großzügig|zu viel geld|zu viel ist|ihr reich|ihr übertreibt|sprachlos|\b1[05]00 €/i;
+const NACHGEZOGEN = /gab einfach genauso viel/i;
 // Je Topf: was das Ereignis nicht hergibt – oder nur unter einer Bedingung (nur: das Stichwort, das dann davor stehen muss)
 const ZU_VIEL = [
   // haarscharf überholt: niemand hat gebremst, Radler gibt es im Verkehr nicht, und eine Kreuzung ist da auch keine
@@ -111,11 +116,19 @@ const ZU_VIEL = [
   { topf: 'police', re: /dritte polizei/i, nur: 'polizei3' },
   { topf: 'police', re: /quote der streifenwagen|schon wieder/i, nur: 'polizeiwieder' },
   { topf: 'police', re: /^polizei auf den straßenbahnschienen/i },
+  // … und sie kommt von hinten: Der Chat schreibt in den ersten drei Sekunden, vorbei ist sie frühestens nach sechs (R83-A65)
+  { topf: 'police', re: /\bfährt\b.*\bvorbei\b/i },
   // vielleicht das erste Popcorn des Streams, und ein großes Gebot kann genau 100 € sein (R81-A20)
   { topf: 'popcorn', re: /^schon wieder/i },
   { topf: 'zehnerGross', re: /^über 100 €/i },
   // jede Spende: Name und Betrag kennt die Zeile nicht
   { topf: 'thanks', re: /^spender namens/i },
+  // … und eine kleine ist weder großzügig noch eine Eskalation, und meist gab keiner eben „genauso viel“ (R83-A54)
+  { topf: 'thanks', re: GROSS, nur: 'grosszuegig' },
+  { topf: 'thanks', re: /eskalation/i, nur: 'party' },
+  { topf: 'thanks', re: NACHGEZOGEN, nur: 'nachgezogen' },
+  // im Geplauder: Einen Hypetrain gibt es nur, wenn jemand Abos verschenkt (R83-A53)
+  ...['ambient', 'meme', 'cheerful', 'restless'].map((topf) => ({ topf, re: /hypetrain/i })),
   // Frontalzusammenstoß: In England und auf Malta ist die richtige Seite die linke
   { topf: 'frontal', re: /^(rechts|links) fahren/i },
   // er klebt am Vordermann: Eine linke Spur gibt es nur auf der Autobahn, und vielleicht ist sie schon frei – oder er
@@ -131,6 +144,11 @@ const ZU_VIEL = [
   { topf: 'zehnerChaos', re: /^keine inseln/i },
   // … und das Chaos beginnt mit dem ersten Gebot der Runde (R81-A21)
   { topf: 'zehnerChaos', re: /überboten|schon wieder/i, nur: 'umgestellt' },
+  // … und wie viel jemand drauflegt, wechselt: im Chaos meist zehn, gegen einen Großbieter auch zwanzig oder fünfzig Euro
+  // (R82-A38)
+  { topf: 'zehnerChaos', re: /^zehner drauf|\+ ?\d+ €/i, nur: 'zehner' },
+  { topf: 'bontanaKonter', re: /\+ ?\d+ €/, nur: 'zehner' },
+  { topf: 'zehnerGross', re: /dreistellig/i, nur: 'dreistellig' },
   // eine volle Minute ohne Kratzer: Davor kann es gekracht haben (R67-A7)
   { topf: 'clean', re: HEIL, nur: 'unfallfrei' },
   // ein Gebot: Das erste einer Runde löst kein Ziel ab (R67-A9)
@@ -290,6 +308,53 @@ for (const { topf, re, nur } of ZU_VIEL) {
       const da = Array.from({ length: 200 }, () => G.chatLine(CHAT[topf])).some((x) => re.test(x));
       ok(da === gilt.includes(n), `${topf}, ${feld} ${n}: ${re} ${da ? 'kommt' : 'fehlt'}`);
     }
+  }
+  // … auch die Zahlen zum Gebot: wie viel der Letzte drauflegte und wie hoch es steht (R82-A38)
+  const nv = G.navi;
+  for (const [topf, re, vor, mehr, gilt] of [
+    ['bontanaKonter', /\+10 €/, 330, 10, true], ['bontanaKonter', /\+10 €/, 330, 50, false],
+    ['zehnerChaos', /\+10 €/, 20, 10, true], ['zehnerChaos', /\+10 €/, 20, 30, false],
+    ['zehnerGross', /dreistellig/i, 60, 150, true], ['zehnerGross', /dreistellig/i, 1500, 150, false],
+  ]) {
+    nv.bid = vor;
+    nv.overbid(G.player.s, 'Prüfstand', mehr, nv.targets[0]);
+    const da = Array.from({ length: 200 }, () => G.chatLine(CHAT[topf])).some((x) => re.test(x));
+    ok(da === gilt, `${topf}, von ${vor} auf ${nv.bid} €: ${re} ${da ? 'kommt' : 'fehlt'}`);
+  }
+  // … und der Hinweis zum Bieter-Chaos: Jedes siebte Gebot darin springt um 20 oder 30 €. „Jeder legt einen Zehner drauf!“ stand
+  // da, und acht Sekunden später bot jemand 30 € mehr (R82-A45, 31.12.2026, beim Mitlesen)
+  const chaos = readFileSync(new URL('../src/game/parts/ziel.js', import.meta.url), 'utf8').match(/toast\('([^']*Bieter-Chaos[^']*)'/)?.[1] ?? '';
+  ok(chaos && !/zehner|10 €|zehn euro/i.test(chaos), `Der Hinweis zum Bieter-Chaos verspricht lauter Zehner: „${chaos}“`);
+}
+
+{
+  // … und Spenden gestellt. (R83-A54, 31.12.2026, beim Mitlesen: Zu 1,50 € schrieb einer „Spendeneskalation! Extra ein Raum
+  // dafür vorbereitet“, während das Sprachstudio meldete „Der Chat brummelt“. Von 1.526 Spenden in vier Streams waren 729
+  // unter 20 €, und nach jeder vierten dankt der Chat, egal wie viel es war)
+  const { game: G } = makeStream({ seed: 23, endless: true, driver: DRIVERS.mittel, live: true });
+  const dankt = (re) => Array.from({ length: 400 }, () => G.chatLine(CHAT.thanks)).filter((l) => re.test(l)).length;
+  for (const { was, gaben, pause = 5, gross, nach } of [
+    { was: '1,50 €', gaben: [['Ada', 1.5]], gross: false, nach: false },
+    { was: '19,99 €', gaben: [['Ada', 19.99]], gross: false, nach: false },
+    { was: '20 €', gaben: [['Ada', 20]], gross: true, nach: false },
+    { was: '5 € und von einem anderen auch', gaben: [['Ada', 5], ['Ben', 5]], gross: false, nach: true },
+    { was: '5 € und von einem anderen 7', gaben: [['Ada', 5], ['Ben', 7]], gross: false, nach: false },
+    { was: 'zweimal 5 € vom selben', gaben: [['Ada', 5], ['Ada', 5]], gross: false, nach: false },
+    { was: '5 € und drei Minuten später noch einmal', gaben: [['Ada', 5], ['Ben', 5]], pause: 180, gross: false, nach: false },
+    { was: '50 € und dann 2', gaben: [['Ada', 50], ['Ben', 2]], gross: false, nach: false },
+  ]) {
+    for (const [wer, betrag] of gaben) {
+      G.t += pause;
+      G.donate(wer, betrag, '');
+    }
+    const [g, n] = [dankt(GROSS), dankt(NACHGEZOGEN)];
+    ok(gross ? g > 5 : !g, `Spende ${was}: ${g} von 400 Zeilen danken für eine große`);
+    ok(nach ? n > 0 : !n, `Spende ${was}: ${n} von 400 Zeilen sagen „gab einfach genauso viel“`);
+  }
+  for (const stufe of [0, 1, 2, 3, 4]) {
+    G.eco.level = stufe;
+    const n = dankt(/eskalation/i);
+    ok(stufe === 4 ? n > 0 : !n, `Laune ${stufe}: ${n} von 400 Zeilen danken mit „Spendeneskalation!“`);
   }
 }
 

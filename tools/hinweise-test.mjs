@@ -68,7 +68,7 @@ function rand() {
   return R;
 }
 const GEBOT = ['🔨 kröte_mampft bietet 10 € → Fulda', 'info', 'auktion'];
-const CHAOS = ['🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'info'];
+const CHAOS = ['🤑 Bieter-Chaos im Chat: Ein Gebot jagt das nächste!', 'info'];
 
 // --- 1. Die Schlange --------------------------------------------------------------------------------------------------------
 {
