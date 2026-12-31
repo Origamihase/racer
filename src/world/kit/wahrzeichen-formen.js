@@ -240,7 +240,7 @@ export function fensterband(b, ring, y0, y1, zeile, col, o = {}) {
     }
     s += lang[i];
   });
-  loft(b.G, [[pts, y0], [auch, y1]], col, { smooth: o.smooth ?? 0.7, top: false, g: o.g, hell });
+  loft(b.G, [[pts, y0], [auch, y1]], col, { smooth: o.smooth ?? 0.7, top: false, bottom: false, g: o.g, hell });
 }
 
 /**

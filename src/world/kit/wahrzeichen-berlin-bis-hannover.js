@@ -657,13 +657,12 @@ export function galleryMill(b, x, z) {
   const oct = { seg: 8, a0: Math.PI / 8 };
   // 1) Backsteinsockel mit acht ebenen Seiten, Steinsockel und hellem Band, Tür und zwei kleine Fenster
   F.lathe(x, 0, z, [[4.6, 0], [4.2, 4.4]], M.brick, { ...oct, facet: true, top: false, g: [0.82, 1.02] });
-  F.lathe(x, 0, z, [[4.75, 0], [4.72, 0.4]], M.plinth, { ...oct, facet: true, top: false });
-  F.lathe(x, 2.2, z, [[4.47, 0], [4.45, 0.2]], M.cream, { ...oct, facet: true, top: false });
+  F.lathe(x, 0, z, [[4.75, 0], [4.72, 0.4], [4.5, 0.42]], M.plinth, { ...oct, facet: true, top: false });
+  F.lathe(x, 2.74, z, [[4.42, 0], [4.4, 0.18]], M.cream, { ...oct, facet: true, top: false }); // zwischen der Tür und den Fenstern
   onOctFace(b, x, z, 0, 4.6, 4.2, 0, 4.4, () => {
     G.extrude(arch(0, 1.3, 0.4, 2.3, near ? 8 : 5), 0.02, 0.04, M.door, { caps: 'f', sides: false });
-    if (near) for (const a of [-1, 1]) G.rect(a * 0.8, 3.0 - 0.0, 0.03, 0.01, 0.01, M.frame);
   });
-  for (let i = 0; i < 3; i++) F.box(x, 0, z + 4.45 + 0.35 + i * 0.3, 1.6, 0.3 * (3 - i), 0.3, M.plinth, { skip: 'b' });
+  for (let i = 0; i < 2; i++) F.box(x, 0, z + 4.52 + i * 0.34, 1.7, 0.42 - i * 0.21, 0.36, M.plinth, { skip: 'b' }); // zwei Stufen bis zur Schwelle
   for (const a of [Math.PI / 4, -Math.PI / 4, (3 * Math.PI) / 4]) {
     onOctFace(b, x, z, a, 4.6, 4.2, 0, 4.4, () => {
       G.rect(0, 2.95, 0.03, 0.9, 1.2, M.frame);

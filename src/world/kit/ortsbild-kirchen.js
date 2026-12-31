@@ -3,7 +3,7 @@
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { PAL as P } from './palette.js';
 import { mix } from './citycore.js';
-import { bauwerk, klinker, quader } from './ortsbild-bau.js';
+import { bauwerk, klinker, quader, sockelMitTor } from './ortsbild-bau.js';
 import { arch, archWin } from './haus-bau.js';
 import { loft, ngon, spire } from './wahrzeichen-formen.js';
 
@@ -121,10 +121,10 @@ export const domGreifswald = klinker(bauwerk(28, 14, 43.4, b => {
     const w = 8.6;
     const h0 = 17.6;
     F.box(0, 0, 0, w, h0, w, stein, { skip: 'b', g: [0.84, 1.05] });
-    F.box(0, 0, 0, w + 0.4, 0.9, w + 0.4, P.granite, { skip: 'b' });
+    sockelMitTor(F, w, w, 0.9, 0.2, P.granite, [[1, 0, 1.59]]);
     for (const y of [6.6, 12.2, h0]) F.box(0, y - 0.2, 0, w + 0.3, 0.32, w + 0.3, dunkel);
     rundum(b, 4, w / 2, i => {
-      if (i === 1) archWin(b, 0, 0.9, 2.5, 4.6, { pointed: true, frame: dunkel, pane: P.walnut, fw: 0.35, cross: 0 }); // Westportal
+      if (i === 1) archWin(b, 0, 0, 2.5, 5.5, { tor: true, pointed: true, frame: dunkel, pane: P.walnut, fw: 0.35, cross: 0 }); // Westportal
       else if (!i) for (const x of [-2, 2]) blende(b, x, 1.6, 1.3, 4.2, nische, dunkel);
       for (const x of [-2.7, 2.7]) blende(b, x, 7.3, 1.3, 4.1, nische, dunkel);
       archWin(b, 0, 7.3, 1.3, 4.1, { pointed: true, frame: dunkel, pane: P.petrol });
@@ -189,10 +189,10 @@ export const petriBuxtehude = klinker(bauwerk(24, 13, 43.6, b => {
     const w = 7.2;
     const h0 = 14.6;
     F.box(0, 0, 0, w, h0, w, stein, { skip: 'b', g: [0.84, 1.05] });
-    F.box(0, 0, 0, w + 0.36, 0.8, w + 0.36, P.granite, { skip: 'b' });
+    sockelMitTor(F, w, w, 0.8, 0.18, P.granite, [[1, 0, 1.49]]);
     for (const y of [7, h0]) F.box(0, y - 0.2, 0, w + 0.3, 0.32, w + 0.3, dunkel);
     rundum(b, 4, w / 2, i => {
-      if (i === 1) archWin(b, 0, 0.8, 2.3, 4.6, { pointed: true, frame: dunkel, pane: P.walnut, fw: 0.35, cross: 0 }); // Westportal
+      if (i === 1) archWin(b, 0, 0, 2.3, 5.4, { tor: true, pointed: true, frame: dunkel, pane: P.walnut, fw: 0.35, cross: 0 }); // Westportal
       else for (const x of [-1.7, 1.7]) blende(b, x, 1.6, 1.3, 4.6, nische, dunkel);
       for (const x of [-2.2, 2.2]) blende(b, x, 7.8, 1.2, 5.4, nische, dunkel);
       archWin(b, 0, 7.8, 1.2, 5.4, { pointed: true, frame: dunkel, pane: P.petrol });
@@ -371,11 +371,11 @@ export const lutherBirx = bauwerk(17, 11, 16.6, b => {
   // Turm am Ende
   b.at(5.5, 0, z, 0, () => {
     F.box(0, 0, 0, 5, 8.8, 5, stein, { skip: 'b', g: [0.86, 1.05] });
-    F.box(0, 0, 0, 5.3, 0.7, 5.3, P.granite, { skip: 'b' });
+    sockelMitTor(F, 5, 5, 0.7, 0.15, P.granite, [[0, 0, 0.98]]);
     for (const s of [-1, 1]) for (const v of [-1, 1]) F.box(s * 2.35, 0.7, v * 2.35, 0.7, 8.1, 0.7, hell, { skip: 'b' });
     F.box(0, 8.6, 0, 5.4, 0.35, 5.4, hell);
     rundum(b, 4, 2.5, i => {
-      if (!i) archWin(b, 0, 0.7, 1.5, 3.1, { frame: hell, pane: P.walnut, fw: 0.24, cross: 0 });
+      if (!i) archWin(b, 0, 0, 1.5, 3.5, { tor: true, frame: hell, pane: P.walnut, fw: 0.24, cross: 0 });
       if (i !== 3) fensterpaar(b, 0, 5.6, 2, hell);
     });
     // Aufsatz aus Schiefer, darüber die sechseckige Spitze
@@ -498,7 +498,8 @@ export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
     boegen(0, 13, 3, 1.5, 1);
   });
   b.at(xw + 3.5, 0, z, Math.PI / 2, () => {
-    F.box(0, 0, 0.08, 15.3, 0.7, 0.16, gelb, { skip: 'bk' });
+    // der Sockel, offen vor den drei Portalen
+    for (const s of [-1, 1]) for (const [von, bis] of [[1.6, 4.36], [6.24, 7.65]]) F.box((s * (von + bis)) / 2, 0, 0.08, bis - von, 0.7, 0.16, gelb, { skip: 'bk' });
     F.box(0, 6.4, 0.07, 15.2, 0.26, 0.14, sims);
     for (const x of [-7.35, -3.3, 3.3, 7.35]) F.box(x, 0, 0.1, 0.5, 10.75, 0.2, gelb, { skip: 'bk' });
     galerie(15.2, 10.95);
@@ -514,7 +515,7 @@ export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
     F.extrude(tor(2.3, 4.1), 0.02, 0.03, loch, { caps: 'f', sides: false });
     boegen(0, 4.95, 5, 3, 1.15);
     for (const s of [-1, 1]) {
-      archWin(b, s * 5.3, 0.1, 1.3, 2.6, { frame: sims, pane: loch, cross: 0, fw: 0.3 });
+      archWin(b, s * 5.3, 0, 1.3, 2.7, { tor: true, frame: sims, pane: loch, cross: 0, fw: 0.3 });
       fenster(s * 5.3, 7.4, 0.85, 2, 0.26);
     }
     const ecken = lod ? 10 : 18;

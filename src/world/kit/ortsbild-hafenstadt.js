@@ -65,7 +65,7 @@ function schale(b, ringe, { spitz = 1, farben = titan, neigung = 0, reihen = 12 
   const oben = kette.at(-1);
   const deckel = (px) => oben[1] + (px - oben[2]) * neigung;
   const lagen = kette.map(([pts, y], j) => [pts, j === m && neigung ? deckel : y]);
-  loft(G, lagen, Array.from({ length: m }, (_, j) => farben[j % farben.length]), { smooth: 0.62, top: false, g: [0.8, 1.14], licht: false });
+  loft(G, lagen, Array.from({ length: m }, (_, j) => farben[j % farben.length]), { smooth: 0.62, top: false, bottom: !lod && ringe[0][0] > 1.2, g: [0.8, 1.14], licht: false });
   b.dach(() => {
     const mitte = [oben[0].reduce((s, p) => s + p[0], 0) / n, oben[0].reduce((s, p) => s + p[1], 0) / n];
     oben[0].forEach((p, i) => {

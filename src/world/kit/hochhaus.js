@@ -237,7 +237,7 @@ function dach(b, pts, y, kaesten, col = BETON) {
 
 /** Rotes Licht für die Flieger, wie an jedem Hochhaus ab hundert Metern. */
 function flugfeuer(b, liste) {
-  for (const [x, y, z] of liste) b.G.box(x, y, z, 0.7, 0.7, 0.7, 0xff4a36, { licht: true, skip: b.lod ? 'b' : '' });
+  for (const [x, y, z] of liste) b.G.box(x, y, z, 0.7, 0.7, 0.7, 0xff4a36, { licht: true });
 }
 
 /** Leuchtende Krone: ein Ring aus Licht rund um pts von y0 bis y1. */
@@ -540,8 +540,9 @@ export const HOCHHAEUSER = {
     bau(b, p) {
       const { T, F } = b;
       const cz = -17;
-      // (sims: Vor der Ecke steht ein Pfeiler. Das Ende des Gesimses sah daneben aus wie ein Klotz am Nachbarhaus)
-      const schilder = sockel(b, 38, 34, 9, { laeden: p.laeden, col: FASSADE.rosenstein, hecke: false, sims: 0.02 });
+      // (sims: Vor der Ecke steht ein Pfeiler. Das Ende des Gesimses sah daneben aus wie ein Klotz am Nachbarhaus. Aus der Ferne
+      // endet es in der Wand: Einen Zentimeter davor flimmerten beide)
+      const schilder = sockel(b, 38, 34, 9, { laeden: p.laeden, col: FASSADE.rosenstein, hecke: false, sims: b.lod ? -0.1 : 0.02 });
       const teile = [[38, 34, 9, 38], [29, 26, 38, 118], [22, 19, 118, 146], [14, 12, 146, 160]];
       for (const [w, d, y0, y1] of teile) {
         // (die Pfeiler des Fußes stehen über den Sockel hinaus, die oberen fußen im Absatz darunter)
