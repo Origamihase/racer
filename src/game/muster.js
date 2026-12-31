@@ -41,7 +41,7 @@ export class Verkehrsmuster {
     this.next = {};
     for (const k of ['kolonne', 'draengler', 'schwer']) this.next[k] = this.between(MUSTER[k].first);
     this.quietUntil = 0; // (Meter) bis hierhin kommt kein neues Muster
-    this.drg = null; // { car, t0, close, free }
+    this.drg = null; // { car, t0, close, free, spur: dort klebt er }
     this.schwer = null; // { car, greeted, ruf, bekannt }
     this.kolonne = null; // das hinterste Wohnmobil, bis der Chat sie sieht
     this.stats = { kolonne: 0, draengler: 0, schwer: 0, platz: 0, gruss: 0 };
@@ -154,8 +154,13 @@ export class Verkehrsmuster {
       g.burst(MUSTER_LINES.draengler, 2, 2);
       g.say(MUSTER_LINES.omiDraengler, 'worried', { priority: false, wortlaut: () => (this.drg === d && !d.free ? MUSTER_LINES.omiDraengler : null) });
     }
-    if (d.close && c.free && !d.free) {
+    if (c.close && !c.change) d.spur = c.lane;
+    if (c.free && !d.free) {
       d.free = true;
+      // (Platz macht Mini Adam nur, wenn er selbst zur Seite fährt. Ordnet sich der Drängler ein, weil die Autobahn endet oder
+      // eine Baustelle kommt, war es nicht sein Verdienst: Code-Audit 11 R82-A42, 31.12.2026, Fund von Codex – „Souverän,
+      // lass ihn ziehen 👍“ und der Job kamen auch, wenn er stur geradeaus fuhr)
+      if (!d.close || c.lane !== d.spur) return;
       // (Platz gemacht ist Platz gemacht, auch spät: Der Job „Dem Drängler Platz machen“ nennt keine Frist. Code-Audit 11
       // R78-A22, 24.12.2026: Nach mehr als zehn Sekunden schrieb der Chat „Na endlich ist der vorbei“, und der Job blieb offen)
       this.stats.platz++;
