@@ -1,7 +1,8 @@
 // Nachbarn in der Häuserzeile (src/world/kit/nachbarn.js, Durchsicht aller Orte 30.12.2026): Kein Kino, kein Hotel und kein
 // Laden derselben Branche kurz hintereinander, nie zweimal dasselbe Haus in derselben Farbe. Der Schritt tauscht nur: Plätze,
 // Brunnen, Querstraßen und die Länge jeder Zeile bleiben. Geprüft an den Orten, in denen es auffiel, und an jedem 20. Ort.
-// Dazu, was außerhalb Mitteleuropas nicht stehen darf (Fachwerkgasthaus und Scheune in Florida, Kirche in Amman).
+// Dazu, was außerhalb Mitteleuropas nicht stehen darf (Fachwerkgasthaus und Scheune in Florida, Kirche in Amman), und kein
+// Fachwerk auf Sylt und Föhr.
 // node tools/nachbarn-test.mjs
 import { installDom } from './lib/fakedom.mjs';
 
@@ -106,6 +107,14 @@ for (const p of places) {
   if (!dorf) ok(!namen.includes('townChurch'), `${p.name}: Kirche mit Schieferhelm und Wetterhahn am Hauptplatz`);
 }
 ok(fern > 15, `nur ${fern} Orte in der Ferne geprüft`);
+// Auf Sylt und Föhr stehen Friesenhäuser, kein Fachwerk: Der Tausch der Nachbarn holte auf Sylt drei Fachwerkhäuser zurück, die
+// der Ortsplan eben erst ersetzt hatte (31.12.2026, Aufgabe E in #680)
+for (const name of ['Sylt', 'Wyk auf Föhr']) {
+  const haeuser = planVon(places.find((p) => p.name === name), true).items.map((it) => it.name);
+  const fach = haeuser.filter((n) => /^(inn|farm|(timberHouse\d|cottage2)@brick)(-|$)/.test(n));
+  ok(!fach.length, `${name}: ${fach.length} Häuser aus Fachwerk (${fach.join(', ')})`);
+  ok(haeuser.filter((n) => /^cottage[13]@/.test(n)).length >= 8, `${name}: weniger als acht Friesenhäuser`);
+}
 
 if (fehler.length) {
   console.error(`nachbarn-test: ${fehler.length} Fehler\n  ` + fehler.slice(0, 40).join('\n  '));

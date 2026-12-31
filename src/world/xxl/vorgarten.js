@@ -61,7 +61,7 @@ const V = (zaun, pflaster, o = {}) => ({
 const GRUPPEN = [
   // --- Deutschland: Hecken im Norden, Staketen und Jägerzäune in der Mitte, Mauern am Wein, Naturholz im Süden
   ['altesland knicks heide moor muensterland', V({ hecke: 3, staketen: 1 }, 'klinker', { weg: 'pflaster', farbe: { staketen: F.weiss }, bluete: F.hortensien })],
-  ['marsch', V({ hecke: 2, feldsteinmauer: 1 }, 'klinker', { weg: 'pflaster', farbe: { feldsteinmauer: F.granit }, bluete: F.hortensien })],
+  ['marsch nordseeinsel foehr', V({ hecke: 2, feldsteinmauer: 1 }, 'klinker', { weg: 'pflaster', farbe: { feldsteinmauer: F.granit }, bluete: F.hortensien })],
   ['niederrhein ruhrgebiet', V({ hecke: 2, ziegelmauer: 1 }, 'platten', { bluete: F.rosen })],
   ['bergisch sauerland siegerland westerwald mitte', V({ hecke: 2, jaegerzaun: 1 }, 'platten')],
   ['ostsee seen altmark', V({ staketen: 2, hecke: 1 }, 'kopf', { einfahrt: 'kies', hof: 'staketen', bluete: F.rosen })],

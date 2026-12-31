@@ -376,7 +376,12 @@ console.log('7. Im Lauf des Jahres');
   // Was man auch ohne Satelliten weiß
   const rg = ({ farbe: [r, g] }) => r / g;
   const [januar, april, juli] = [tag(1, 20), tag(4, 25), tag(7, 15)].map(bodenAm);
-  const deutsch = ALLE.filter((k) => KLIMA[k] === 'mitte' || KLIMA[k] === 'berge');
+  // (auf Sylt und Föhr sind Dünen und Heide mitgemessen, die erst im Mai grün werden: dort zählt der Februar gegen den Juni)
+  const INSELN = ['nordseeinsel', 'foehr'];
+  const [februar, juni] = [tag(2, 14), tag(6, 21)].map(bodenAm);
+  const spaet = INSELN.filter((k) => !(rg(februar[k]) > rg(april[k]) && rg(april[k]) > rg(juni[k])));
+  ok(!spaet.length, `auf Sylt und Föhr wird die Wiese von Februar über April bis Juni immer grüner (falsch: ${kurz(spaet)})`);
+  const deutsch = ALLE.filter((k) => !INSELN.includes(k) && (KLIMA[k] === 'mitte' || KLIMA[k] === 'berge'));
   const nass = ['mittelmeer', 'sueditalien', 'meseta', 'portugal', 'kalifornien', 'malta', 'toskana'].filter((k) => !(rg(januar[k]) < rg(juli[k]) && januar[k].gruen >= juli[k].gruen));
   const satt = deutsch.filter((k) => !(rg(januar[k]) > rg(juli[k])));
   const zaeh = deutsch.filter((k) => !(rg(april[k]) < rg(januar[k])));

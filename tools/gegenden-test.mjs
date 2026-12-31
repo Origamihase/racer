@@ -9,6 +9,7 @@
 //      ist deshalb zu licht.
 //   6. Vorhang: Der Wald, hinter dem die Autobahn erscheint und verschwindet, ist überall blickdicht.
 //   7. Autobahn: Der Vorrat an Plätzen je Abschnitt (scenery.js PLAETZE) reicht in jeder Gegend.
+//   8. Inseln: Was auf dem letzten Kilometer vor Helgoland, Sylt und Wyk auf Föhr neben der Straße steht, gezählt.
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -92,7 +93,7 @@ console.log('2. Karte');
 {
   const ORTE = {
     harz: ['Torfhaus', 'Clausthal-Zellerfeld', 'Elend'], schwarzwald: ['Titisee-Neustadt', 'Baden-Baden'], brandenburg: ['Berlin', 'Potsdam', 'Frankfurt (Oder)'],
-    heide: ['Lüneburg', 'Soltau', 'Schneverdingen'], reichswald: ['Nürnberg', 'Feucht', 'Erlangen'], muensterland: ['Münster'], marsch: ['Cuxhaven', 'Büsum', 'Sylt'],
+    heide: ['Lüneburg', 'Soltau', 'Schneverdingen'], reichswald: ['Nürnberg', 'Feucht', 'Erlangen'], muensterland: ['Münster'], marsch: ['Cuxhaven', 'Büsum'], nordseeinsel: ['Helgoland', 'Sylt'], foehr: ['Wyk auf Föhr'],
     altesland: ['Stade', 'Buxtehude'], knicks: ['Kiel', 'Malente'], ostsee: ['Binz', 'Rostock', 'Stralsund'], seen: ['Neustadt-Glewe'], oberlausitz: ['Görlitz'],
     altmark: ['Wolfsburg'], moor: ['Bremen'], niederrhein: ['Kleve', 'Weeze'], ruhrgebiet: ['Essen', 'Bochum'], boerde: ['Magdeburg', 'Soest', 'Köln'], leipzig: ['Leipzig'],
     weserbergland: ['Hameln'], sauerland: ['Meschede', 'Warstein'], siegerland: ['Siegen'], bergisch: ['Solingen'], wetterau: ['Hammersbach'], westerwald: ['Neuwied', 'Idstein'],
@@ -118,6 +119,8 @@ console.log('2. Karte');
     else if (hier(p) !== key) falsch.push(`${name}: ${hier(p)} statt ${key}`);
   }
   ok(!falsch.length, `${n} bekannte Orte liegen in ihrer Gegend (falsch: ${kurz(falsch)})`);
+  const gegenueber = ['Dagebüll', 'Niebüll'].map((n) => nodes.find((q) => q.name === n)).filter((n) => !n || gegendVon(n.cc, n.lat, n.lon) !== 'marsch');
+  ok(!gegenueber.length, 'gegenüber von Sylt und Föhr, in Dagebüll und Niebüll, bleibt es bei der Marsch');
   const fremd = places.filter((p) => !GEGENDEN[hier(p)]).map((p) => p.name);
   ok(!fremd.length, `alle ${places.length} Orte haben eine Gegend (ohne: ${kurz(fremd)})`);
 }
@@ -173,7 +176,7 @@ const km = {}; // Kilometer der Fahrt je Gegend, dazu je Bestand
   ok(!anders, `jede Fahrt sieht denselben Wald, ohne eine Zahl aus der Zufallsfolge des Spiels (${anders} Abweichungen)`);
   ok(gleich / folge < 0.16, `nur ${pct(gleich / folge)} der Bestände folgen auf einen gleichen (höchstens 16 %; in Brandenburg liegt wirklich oft Kiefer neben Kiefer)`);
   ok(beide / stuecke > 0.5 && beide / stuecke < 0.8, `auf ${pct(beide / stuecke)} der Stücke steht links und rechts derselbe Wald, sonst zwei verschiedene`);
-  const leer = alle.filter(([k]) => !km[k] && !['irland', 'karibik', 'armenien', 'kap', 'malta'].includes(k)).map(([, g]) => g.name);
+  const leer = alle.filter(([k]) => !km[k] && !['nordseeinsel', 'foehr', 'irland', 'karibik', 'armenien', 'kap', 'malta'].includes(k)).map(([, g]) => g.name);
   ok(!leer.length, `an jeder Gegend führt eine Straße vorbei (ohne: ${kurz(leer)}; auf Inseln und in Ländern ohne Straße im Spiel liegt nur der Ort selbst)`);
 }
 
@@ -269,7 +272,7 @@ console.log('4. Vorbild (Quellen in plan/GEGENDEN.md)');
 console.log('5. Kosten');
 {
   // Bestände, in denen die Bäume auch in echt einzeln stehen
-  const OFFEN = new Set(['dehesa', 'trockenbusch', 'wueste', 'wacholderheide', 'kahlschlag', 'christbaeume']);
+  const OFFEN = new Set(['dehesa', 'trockenbusch', 'wueste', 'wacholderheide', 'kahlschlag', 'christbaeume', 'inselgebuesch']);
   for (const wo of ['land', 'autobahn']) {
     const teuer = [];
     const licht = [];
@@ -391,6 +394,59 @@ console.log('7. Autobahn');
   // (was auch auf den Äckern und Weiden steht, braucht dort mehr: flur-test.mjs und weide-test.mjs, je Teil 7; Dörfer: dorf-test.mjs, Teil 8)
   const luftig = Object.entries(voll).filter(([n, v]) => v < 0.2 && !FLUR.has(n) && !DORF.includes(n) && !CROPS.some((C) => C.art === n)).map(([n, v]) => `${n} ${pct(v)}`);
   ok(!luftig.length, `kein Vorrat ist mehr als fünfmal so groß wie nötig (zu groß: ${kurz(luftig)})`);
+}
+
+// --- 8. Inseln -------------------------------------------------------------------------------------------------------------------
+console.log('8. Inseln (der letzte Kilometer vor dem Ort)');
+{
+  const { XxlWorld } = await import('../src/world/xxl/world.js');
+  const { STRIDE } = await import('../src/world/xxl/forest.js');
+  const { zubLen } = await import('../src/map/graph.js');
+  const STRAUCH = new Set(['bush', 'fern', 'heide', 'roeschen', 'schilf']);
+  /** Der Zubringer eines Orts, bepflanzt wie im Spiel (world.js planProps): { zahl: { Form: Anzahl }, baeume: [[Form, Abstand, s, Höhe]] }. */
+  const zaehle = (name) => {
+    const place = places.findIndex((p) => p.name === name);
+    const len = zubLen(place);
+    const sec = { kind: 'zub', profile: 'land', place, node: places[place].node ?? -1, de: edges.length * 2 + place * 2, len, s0: 0, s1: len };
+    const ctx = { edge: (s, side) => side * 11, asphalt: (s, side) => side * 6, limit: (s, side) => side * Infinity, blocked: () => false, vorstadt: () => 0, st: null, fields: [], doerfer: [], kalender: null };
+    const welt = Object.create(XxlWorld.prototype, { towns: { value: { kalender: null } }, trip: { value: { cur: { sections: [sec] } } }, raten: { value: { neu() {} } } });
+    const out = [];
+    for (let s = 0; s < len; s += 150) XxlWorld.prototype.planProps.call(welt, out, mulberry32(s + 7), ctx, sec, null, null, { a: s, b: Math.min(s + 150, len) }, []);
+    const zahl = {};
+    const baeume = [];
+    for (let i = 0; i < out.length; i += STRIDE) {
+      const [t, x, , s, , hoch] = out.slice(i, i + 6);
+      if (s < len - 1000) continue;
+      const form = TYPES[t];
+      zahl[form] = (zahl[form] || 0) + 1;
+      if (STRAUCH.has(form) || !WALD.includes(form)) continue;
+      const P = pflanzGeo(form).attributes.position;
+      let h = 0;
+      for (let k = 0; k < P.count; k++) h = Math.max(h, P.getY(k));
+      baeume.push([form, Math.abs(x) - 11, s, h * hoch]);
+    }
+    return { zahl, baeume, hier: gegendVon(places[place].cc, places[place].lat, places[place].lon) };
+  };
+  const text = (z) => Object.entries(z).sort((a, b) => b[1] - a[1]).map(([f, n]) => `${n} ${f}`).join(', ');
+  // Auf Helgoland und Sylt lässt der Wind kaum einen Baum hoch werden: Wiese, Büsche, höchstens ein paar niedrige Bäume
+  for (const name of ['Helgoland', 'Sylt']) {
+    const { zahl, baeume, hier } = zaehle(name);
+    const hoch = Math.max(0, ...baeume.map((b) => b[3]));
+    const nah = baeume.filter((b) => b[1] < 4).length;
+    ok(baeume.length <= 25 && hoch < 6.5 && zahl.bush >= 60, `${name}: ${text(zahl)}; davon ${baeume.length} Bäume (höchstens 25), der höchste ${f2(hoch)} m (unter 6,50 m), dazu Büsche (mindestens 60)`);
+    ok(!nah && Object.keys(GEGENDEN[hier].wald).every((b) => (BESTAENDE[b].zeilen.filter((z) => z.baum).reduce((q, z) => q + 100 / z.a, 0)) < 8), `… keine Allee (${nah} Bäume an der Straße) und kein Wald in der Gegend „${GEGENDEN[hier].name}“`);
+  }
+  // Wyk: Föhr liegt im Windschatten von Sylt und Amrum, dort stehen Bäume. Aber keine Kopfweiden und keine Pappeln
+  {
+    const { zahl, baeume, hier } = zaehle('Wyk auf Föhr');
+    const reihe = baeume.filter((b) => b[1] < 4);
+    const dahinter = baeume.length - reihe.length;
+    const g = GEGENDEN[hier];
+    const verboten = ['kopfweide', 'weide', 'pappel'];
+    const wild = [...Object.keys(g.frei), g.allee[0], ...Object.keys(g.wald).flatMap((b) => BESTAENDE[b].zeilen.flatMap((z) => Object.keys(z.arten)))].filter((a) => verboten.includes(a));
+    ok(!wild.length && !zahl.kopfweide && !zahl.saeule && !zahl.weide, `Wyk auf Föhr: ${text(zahl)}; keine Weiden und keine Säulenpappeln, auch nicht im Wald (falsch: ${kurz([...new Set(wild)])})`);
+    ok(g.allee[0] === 'linde' && reihe.length > 180 && reihe.every((b) => b[0] === 'decid') && dahinter > 80, `… beide Seiten der Straße sind eine Allee aus Linden (${reihe.length} Bäume, mindestens 180), dahinter stehen ${dahinter} weitere (mindestens 80)`);
+  }
 }
 
 console.log(fails ? `${fails} FEHLER` : 'alles in Ordnung');

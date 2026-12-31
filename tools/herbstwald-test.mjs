@@ -29,7 +29,7 @@ const winter = ort(tag(12, 24));
 assert.deepEqual(reihen(winter), reihen(ort(tag(10, 20, 'winter'))));
 assert.deepEqual(gruen(reihen(winter)), sommer);
 assert.ok(reihen(winter).a.some(([art]) => art === 'bucheWinter'), 'Im Dezember fehlt die kahle Buche');
-const laubholz = 'laub eiche jungeiche esche ahorn linde buche jungbuche platane erle birke moorbirke zwergbirke espe plantagenpappel weide kopfweide obst eberesche pappel laerche'.split(' ');
+const laubholz = 'laub eiche jungeiche esche ahorn zwergahorn linde buche jungbuche platane erle birke moorbirke zwergbirke espe plantagenpappel weide kopfweide obst eberesche pappel laerche'.split(' ');
 for (const name of Object.keys(ART)) {
   const [art, , form] = auswahl({ [name]: 1 }, () => 0.5, winter);
   assert.equal(form, art.t + (laubholz.includes(name) || name === 'weidenroeschen' ? 'Winter' : ''), name);
