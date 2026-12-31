@@ -1,5 +1,30 @@
 # Übergabe für Claude Code
 
+## Hintermann beim Bremsen · Lauf 68
+
+[Vergleich mit zwanzig Fahrten und Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8237398118)
+
+- Beim Ausscheren bremst ein Fahrer in seinem Wunschabstand mit Adam auf der alten Spur, bis er seitlich vorbei ist. Die zweite Grenze in `vorbei` sichert den Weg zum Abbau des Geschwindigkeitsunterschieds. Ohne sie blieb der Lkw beim Anfahren schräg stehen.
+- Der Drängler berücksichtigt beim Einsetzen und Heranfahren die Differenz der Bremswege. Nur der drängelnde Sportwagen unmittelbar hinter Adam darf im Notfall mit 12,5 m/s² bremsen. Kurz vor dem Rollenende lässt er wieder mehr Platz. Der Vorlauf entspricht der Differenz der Anhaltezeiten bei 9,5 und 12,5 m/s². Der Auffahrschutz bleibt bestehen.
+- Bei kräftiger Bremsung von Adam und knappem Anhalteweg sichert auch ein gewöhnlicher Hintermann seinen Bremsweg. Er bleibt bei höchstens 9,5 m/s². Der Puffer von einer Sechstelsekunde entspricht der Glättung in `spieler`.
+- `verkehrski` prüft alle drei Fälle mit echten Bremsen. Im Vergleichslauf blieb der normale Verkehr in allen 20 Fahrten bei denselben Fahrzeugkilometern, Fahrzeiten und Bremszahlen. Im `dauerlauf` mit Platzhaltern im Verkehr blieben Tempo und Bremszahlen ebenfalls gleich.
+- Für den Zusatzvergleich bremst Adam aus 120, 167, 200, 215 oder 240 km/h voll, in zwei Dritteln der Fälle mit einer Pause von 0,45 oder 1,35 s. Bei 20 und 60 Bildern pro Sekunde, trocken und nass, in der Ebene und an vier Prozent Steigung oder Gefälle blieben alle 1.920 Fahrten ohne Eingriff des Auffahrschutzes. Vorher kam es in 236 Fahrten zum Zusammenstoß.
+
+## Studio, BrunnenTV und Ausfahrten im kleinen Querformat · Lauf 68
+
+[Bildpaare zum Nachsehen](https://github.com/Origamihase/racer/tree/8894318510117c35a501b64687e046e3009fd26e/einblendungen) · [#541](https://github.com/Origamihase/racer/issues/541#issuecomment-8238117312)
+
+- Bei 568 × 320 erreichte der längste Studiosatz die Fahrtasten. Die engere Stufe nutzt den Platz zwischen den Tasten und lässt die Kopfhörer stehen. In der Folge bleibt die Wertung an ihrem Platz. Hinweis, Bauchbinde und OMI teilen sich die Fläche links davon.
+- Bei Rüdersdorf und am Autobahnende wuchs die Ansage in WebKit mit dem Balken der linken Spur über den Bildschirmrand hinaus. Mit einer festen Breite der zweiten Reihe von 100 Prozent kennt WebKit die verfügbare Breite schon vor dem Umbruch.
+- Browser- und Safari-Probe prüfen im Cockpit bei 568 × 320 mit Touch die Einblendungen und die beiden Navi-Ansagen samt Spur-Balken. Die Änderung gilt bei 540 bis 632 Pixeln Breite und 320 bis 359 Pixeln Höhe. Bei 633 Pixeln wechselt die Anordnung der Felder.
+- Die drei Bildpaare zeigen die neuen Regeln bei unverändertem Spielstand. In 667 × 375, 712 × 325, 360 × 740 und 1280 × 720 blieb jedes der drei Bilder pixelgleich.
+- Offen bleiben schon vorher messbare Konflikte an den Rändern des Bereichs, etwa mit Glücksrad und breiter Schrift bei 540 × 320 sowie im nächstgrößeren Layout ab 633 × 320.
+
+## Abweichende Brunnenmaße · Lauf 68
+
+- Bei geänderten Brunnenmaßen zeigte `brunnen-messen.mjs --pruefen` bisher nur den Hinweis zum Neumessen. In `wertung-test` verdeckte ein leerer Ausgabepuffer sogar diesen Hinweis. Jetzt nennen beide die erste abweichende Zeile mit gespeichertem und gemessenem Inhalt.
+- Die Gegenprobe ersetzt beim Lesen der Tabelle nur den Drehanteil in Bacharach durch 0,15. Beide Aufrufe melden Zeile 25 und den gemessenen Wert 0,14. Die Datei bleibt dabei unverändert.
+
 ## Durchsagen auf kleinen Handys und Fensterbänder · Lauf 67
 
 [Vorher und nachher mit allen Durchsagen](https://github.com/Origamihase/racer/tree/f918de3cb80ca400dd2c3b4bd05f8130386e9f63/durchsagen) · [#541](https://github.com/Origamihase/racer/issues/541) · [#675](https://github.com/Origamihase/racer/issues/675)
