@@ -461,7 +461,10 @@ export function ortsbilder() {
   platz('Mülheim an der Ruhr', 'Schloss Broich', bruchstein(turm('wehr', 8, 19, stein)), bruchstein(land(16, 12, stein, schiefer)), bruchstein(boegen(1, 8, 7, grau)));
   platz('Münster', 'Rathaus und Stadtweinhaus am Prinzipalmarkt', prinzipalmarktMuenster);
   platz('Narbonne', 'Palast der Erzbischöfe', palastNarbonne);
-  platz('Netzschkau', 'Göltzschtalbrücke aus Ziegeln', goeltzschtal(klinker(boegen(4, 36, 11, rot, boegen(6, 36, 8, ziegel, boegen(9, 36, 6, rot))), ziegel)));
+  // Verwitterter Backstein. Mittlere Farbtöne der besonnten Pfeiler im Foto von 2012 (ORTE.md).
+  const vogtland = { unten: 0xa08870, mitte: 0x99806b, oben: 0xa68d78 };
+  const viadukt = boegen(4, 36, 11, vogtland.unten, boegen(6, 36, 8, vogtland.mitte, boegen(9, 36, 6, vogtland.oben)));
+  platz('Netzschkau', 'Göltzschtalbrücke aus Ziegeln', goeltzschtal(klinker(viadukt, vogtland.mitte, vogtland.oben)));
   platz('Neuhausen am Rheinfall', 'Rheinfall und Felsinsel', wasserfall('rheinfall', 36, 13));
   platz('Neuhof', 'Weiße Kalihalde', schlot(23, grau), monteKali);
   platz('Neustadt-Glewe', 'Backsteinburg an der Elde', klinker(rund(9, 21, rot, ton)), klinker(turm('wehr', 12, 13, ziegel)), klinker(rund(5, 12, ziegel, ton)));
