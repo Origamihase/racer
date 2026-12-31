@@ -34,6 +34,7 @@
 //   tools/geaendert-test.mjs.
 // - (Befund D3) Ein Schritt in einem Job, an dem Pages hängt, vergleicht in jedem Pull Request den Branch-Schutz von main
 //   mit `needs` von Pages (tools/pflicht-checks.mjs); seine Rechnung wird hier offline geprüft.
+// - (31.12.2026) Vor dem Laden der Browser samt Systempaketen ist die Paketquelle von Microsoft weggenommen.
 // Jede Regel hat am Ende eine Gegenprobe: dieselbe Änderung am echten ci.yml im Speicher muss anschlagen.
 // node tools/ci-test.mjs
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -724,6 +725,34 @@ ok(/const NAV = \{ waitUntil: 'commit'/.test(smoke), 'browser-smoke: NAV wartet 
 // Gegenprobe: das reload von vorher
 ok(ladenOhneFrist(smoke.replace('await page.reload(NAV);', 'await page.reload();')).length === 1, 'Gegenprobe: page.reload() ohne Angaben fällt nicht auf');
 ok(ladenOhneFrist("await p.goto(pathToFileURL(join(x, 'i.html')).href);").length === 1, 'Gegenprobe: goto mit Klammern im Argument fällt nicht auf');
+
+// --- Fremde Paketquelle (31.12.2026): Das Runner-Abbild bringt die Paketquelle von Microsoft mit. War sie kurz nicht
+// erreichbar, brach apt mit Code 100 ab, und die Safari-Probe war rot, bevor das Spiel überhaupt anlief. Wer Browser samt
+// Systempaketen lädt, nimmt sie vorher weg.
+const FREMD = 'sudo find /etc/apt/sources.list.d -type f -exec grep -q packages.microsoft.com {} \\; -delete';
+function mitFremderQuelle(text) {
+  return text.split(/\n\s*- /).filter((s) => {
+    const zeilen = s.split('\n').map((z) => z.trim()).filter((z) => !z.startsWith('#'));
+    const laden = zeilen.findIndex((z) => z.includes('playwright install --with-deps'));
+    const weg = zeilen.indexOf(FREMD);
+    return laden >= 0 && (weg < 0 || weg > laden);
+  });
+}
+const GITHUB = join(TOOLS, '..', '.github');
+const browserDateien = [join(GITHUB, 'actions', 'browser', 'action.yml'),
+  ...readdirSync(join(GITHUB, 'workflows')).map((f) => join(GITHUB, 'workflows', f))];
+let mitBrowser = 0;
+for (const f of browserDateien) {
+  const text = readFileSync(f, 'utf8');
+  if (text.includes('playwright install --with-deps')) mitBrowser++;
+  ok(!mitFremderQuelle(text).length, `${f.slice(GITHUB.length + 1)}: Browser laden, ohne vorher die Paketquelle von Microsoft wegzunehmen – ist sie nicht erreichbar, ist die Probe ohne Grund rot`);
+}
+ok(mitBrowser >= 2, `Paketquellen: nur ${mitBrowser} Dateien laden Browser – sucht der Wächter an der richtigen Stelle?`);
+// Gegenprobe: beide Dateien ohne die Zeile
+for (const f of browserDateien) {
+  const text = readFileSync(f, 'utf8');
+  if (text.includes(FREMD)) ok(mitFremderQuelle(text.replace(FREMD, 'true')).length === 1, `Gegenprobe: ${f.slice(GITHUB.length + 1)} ohne das Wegnehmen fällt nicht auf`);
+}
 
 console.log(`ci-test: ${checks - fails}/${checks} Prüfungen bestanden (${alle.length} Schritte, ${GEGEN.length + GEGEN_ANDERE.length} Gegenproben)`);
 if (fails) process.exit(1);
