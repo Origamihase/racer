@@ -112,7 +112,10 @@
     }
   };
 
-  window.__sichtCheck = () => {
+  // guthaben: So viel Geld hat er während der Folge mit Wertung (sonst seins). Ein langer Betrag bricht im Info-Feld um. Auf
+  // einem frischen Spielstand fehlten der Bauchbinde in 568 × 320 nur ein, zwei Pixel, und die Safari-Probe schlug nur
+  // manchmal an (#541).
+  window.__sichtCheck = ({ guthaben = g.save.wallet } = {}) => {
     const W = innerWidth;
     const H = innerHeight;
     const drone = document.body.classList.contains('drone');
@@ -465,6 +468,8 @@
       // 22.12.2026: Auf Handys lagen Hupe, Scheibenwischer, Megafon, Bremse und „Strom“ auf der Karte, hochkant auch
       // Bauchbinde und Untertitel – „Ein edler Brunnen“ stand unter der Bremse.)
       zeilen[2].wert = 'rundum symmetrisch';
+      const { wallet } = g.save;
+      g.save.wallet = guthaben;
       for (const satz of [null, LONG.nomi]) {
         clear();
         folge(true);
@@ -477,6 +482,8 @@
         if (satz) da.push(['Untertitel nomi', S.HOMES.untertitel, ui.subEl, inFolge]);
         measure('Folge mit Wertung' + (satz ? ' und OMI' : ''), da);
       }
+      g.save.wallet = wallet;
+      ui.update(0.11, g);
       folge(false);
       clear();
     }
@@ -544,7 +551,7 @@
     M.view = 'cockpit';
     ui.setChat(true);
     M.step(1 / 30, 1 / 30, false);
-    const { rows, format, view, narrow } = window.__sichtCheck();
+    const { rows, format, view, narrow } = window.__sichtCheck({ guthaben: -12345.67 });
     const fehler = rows.filter(r => !r.ok).map(r => `${r.szene} – ${r.was} (${r.kasten}): ${r.andere.join(', ')}`);
     if (format !== '568×320 Touch' || view !== 'Cockpit' || !narrow) fehler.push(`Falsche Ansicht: ${format}, ${view}, schmal: ${narrow}`);
     const spur = rows.filter(r => r.szene === 'Nächste Ausfahrt und Spur-Balken');
