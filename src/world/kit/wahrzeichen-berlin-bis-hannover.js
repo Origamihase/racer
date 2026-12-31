@@ -163,7 +163,8 @@ landmark('fernsehturmBerlin', { places: ['Berlin'], slot: 'skyline', far: true, 
       idx.push(q, q + 2, q + 1, q, q + 3, q + 2, q + 2, q + 3, q + 4, q + 1, q + 2, q + 4);
     }
     F.mesh(P, null, idx, 0xf2efe8);
-    F.lathe(0, 0, 0, [[16, 0], [12, 30], [8.5, 120], [6.2, 196]], CONCRETE, { seg, top: false, g: [0.9, 1.04] });
+    // (der Schaft endet erst in der Kugel: Bei 196 m stand sie einen Spalt breit in der Luft – Code-Audit 11)
+    F.lathe(0, 0, 0, [[16, 0], [12, 30], [8.5, 120], [6.1, 200]], CONCRETE, { seg, top: false, g: [0.9, 1.04] });
     // Kugel: glänzend (Sonnenkreuz), Fensterband unter dem Äquator
     G.ball(0, 213, 0, 16, 0xc8ccd2, { ws: near ? 24 : 14, hs: near ? 12 : 8 });
     G.lathe(0, 206, 0, [[15.45, 0], [16.05, 3.4], [16.05, 5.2]], 0x55606e, { seg: near ? 24 : 14, top: false, licht: true });
@@ -185,9 +186,16 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
   const tile = 0xb8603f;
   const dome = 0x82b9a0;
   b.xf([0, 0, 0], [0, 0, 0], 0.9, () => {
-    // Halle, Chor, Pultdach-Schürze und steiles Satteldach
-    F.box(0, 0, -53, 40, 30, 96, brick, { g: [0.85, 1.02] });
-    F.box(0, 0, -53, 40.4, 1.2, 96.4, tuff);
+    // Halle, Chor, Pultdach-Schürze und steiles Satteldach. Die Halle beginnt in voller Breite erst hinter den Türmen, nur
+    // zwischen ihnen reicht sie nach vorn. (Ihre Seitenwand lief vor den Türmen entlang: Sie verdeckte deren Fenster, und das
+    // Gesims der Türme schnitt quer durch das erste Fenster der Halle – Code-Audit 11)
+    const [anfang, ende] = [-14, -101];
+    const mitte = (anfang + ende) / 2;
+    const lang = anfang - ende;
+    F.box(0, 0, mitte, 40, 30, lang, brick, { g: [0.85, 1.02] });
+    F.box(0, 0, mitte, 40.4, 1.2, lang + 0.4, tuff);
+    F.box(0, 0, (anfang - 5) / 2, 12.6, 30, -5 - anfang, brick, { g: [0.85, 1.02], skip: 'lrk' });
+    F.box(0, 0, -5.3, 11.6, 1.2, 1, tuff, { skip: 'lrk' });
     const choir = [];
     for (let i = 0; i <= 4; i++) {
       const a = Math.PI + (i / 4) * Math.PI;
@@ -214,7 +222,7 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
       });
     }
     for (const s of [-1, 1]) {
-      b.dach(() => F.extrude([[s * 16, 30], [s * 20.3, 30], [s * 16, 36]], -101, -5, tile));
+      b.dach(() => F.extrude([[s * 16, 30], [s * 20.3, 30], [s * 16, 36]], ende, anfang, tile));
     }
     // Zwischen den beiden Pultdächern bis zum durchlaufenden Gesims.
     F.box(0, 30, -53, 32, 6, 96, brick, { skip: 'lrtb' });
@@ -263,12 +271,12 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
       for (const y of [12, 31]) F.box(0, y, 0.15, 11.6, 0.62, 0.3, tuff, { skip: 'k' });
       if (near) for (const x of [-1.25, 0, 1.25]) G.rect(x, 14, 0.09, 0.2, x ? 13 : 15, tuff);
     });
-    // Fenster der Halle und Strebepfeiler auf beiden Seiten im gleichen Abstand.
+    // Fenster der Halle und Strebepfeiler auf beiden Seiten im gleichen Abstand, das vorderste Joch gehört dem Turm.
     for (const s of [-1, 1]) {
       b.at(s * 20, 0, -53, (s * Math.PI) / 2, () => {
-        for (let z = -40; z <= 40; z += 10) fenster(z);
-        for (let z = -45; z <= 45; z += 10) F.box(z, 0, 0.4, 1.4, 28, 0.8, brick, { skip: 'kb' });
-        F.box(0, 28.1, 0.16, 96, 0.65, 0.32, tuff, { skip: 'k' });
+        for (let z = -30; z <= 40; z += 10) fenster(s * z);
+        for (let z = -35; z <= 45; z += 10) F.box(s * z, 0, 0.4, 1.4, 28, 0.8, brick, { skip: 'kb' });
+        F.box(s * (-53 - mitte), 28.1, 0.16, lang, 0.65, 0.32, tuff, { skip: 'k' });
       });
     }
     // Türme: Stumpf mit Gesimsbändern, Lanzetten oben, Rundbogenreihe, niedrige grüne Hauben mit Kugel
@@ -285,8 +293,9 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
       const half = (y) => 7.25 - y / 70 + 0.05;
       for (const ry of [0, Math.PI / 2, -Math.PI / 2]) {
         b.at(x, 0, -7.25, ry, () => {
-          for (const [y, w, h] of [[57, 2.2, 9.5], [16, 0.7, 4], [31, 0.7, 4]]) b.at(0, 0, half(y + h / 2), 0, () => lancet(b, 0, y, w, h, 0x5e6c86));
-          if (ry === 0 || Math.sign(ry) === s) {
+          const frei = ry === 0 || Math.sign(ry) === s; // (auf der Innenseite steht unten die Halle davor)
+          for (const [y, w, h] of frei ? [[57, 2.2, 9.5], [16, 0.7, 4], [31, 0.7, 4]] : [[57, 2.2, 9.5]]) b.at(0, 0, half(y + h / 2), 0, () => lancet(b, 0, y, w, h, 0x5e6c86));
+          if (frei) {
             b.at(0, 0, half(45.5), 0, () => {
               G.disc(0, 48, 0.01, 2.78, tuff, { seg: near ? 16 : 10 });
               goldDial(b, 0, 48, 2.45, 0x37302d, tuff);
@@ -671,13 +680,18 @@ export function galleryMill(b, x, z) {
     }
   } else F.lathe(x, 4.7, z, [[5.8, 0], [5.8, 0.9]], mix(M.cream, M.zinc, 0.35), { seg: 8, top: false });
   // 3) Achtkant mit leichtem Bauch, Blechnähte als dunklere Kanten, kleine Fenster abwechselnd
-  F.lathe(x, 4.7, z, [[3.9, 0], [3.78, 3], [3.42, 6.5], [2.7, 9.5]], M.zinc, { ...oct, top: false, g: [0.88, 1.06] });
+  const bauch = [[3.9, 0], [3.78, 3], [3.42, 6.5], [2.7, 9.5]];
+  F.lathe(x, 4.7, z, bauch, M.zinc, { ...oct, top: false, g: [0.88, 1.06] });
   const wins = [[7.0, 0], [9.5, Math.PI / 2], [12.0, Math.PI / 4], [9.5, -Math.PI / 2], [7.0, Math.PI]];
   for (const [y, a] of wins) {
     if (!near && y > 8) continue;
-    onOctFace(b, x, z, a, 3.9, 2.7, 4.7, 14.2, () => {
-      G.rect(0, y - 4.7 - 0.08, 0.03, 0.66, 0.86, M.frame);
-      G.rect(0, y - 4.7, 0.05, 0.5, 0.7, M.pane, { licht: b.brennt(a, y) });
+    // Jedes Fenster sitzt auf dem Stück der Wand, in dem es liegt: Auf der geraden Linie vom Fuß zur Kappe steckte es im
+    // Bauch der Mühle, und man sah keines (Code-Audit 11)
+    const i = bauch.findIndex(([, h], n) => n && y + 0.35 - 4.7 < h);
+    const [[r0, h0], [r1, h1]] = [bauch[i - 1], bauch[i]];
+    onOctFace(b, x, z, a, r0, r1, 4.7 + h0, 4.7 + h1, () => {
+      G.rect(0, y - 4.7 - h0 - 0.08, 0.03, 0.66, 0.86, M.frame);
+      G.rect(0, y - 4.7 - h0, 0.05, 0.5, 0.7, M.pane, { licht: b.brennt(a, y) });
     });
   }
   // 4) Krühring und Kappe (halbes Ellipsoid), Windrose hinten

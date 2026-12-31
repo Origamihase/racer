@@ -245,7 +245,7 @@ export const gutBroellin = davorFrei(klinker(bruchstein(teil(43, 17, 29, b => {
       const u = -8.2 + i * 2.35;
       b.win(u, 2.1, 1.05, 2.5, { frame: i % 3 ? weiss : rosadunkel, cross: 2, fw: 0.12 });
       if (i % 2 === 0) b.win(u, 6.1, 1, 1.25, { frame: weiss, cross: 2 });
-      if (i % 2) b.win(u, 0.35, 0.8, 0.75, { frame: weiss, cross: 1, sill: false });
+      if (i % 2) b.at(0, 0, 0.15, 0, () => b.win(u, 0.35, 0.8, 0.75, { frame: weiss, cross: 1, sill: false })); // (der Keller steht 15 cm vor)
     }
   });
   for (const u of [-7, 0.4, 5.6]) { F.box(x + u, h + 1.6, vorn - d / 2 - 0.6, 0.95, 2.6, 0.95, lagen, { skip: 'b' }); F.box(x + u, h + 4.2, vorn - d / 2 - 0.6, 1.15, 0.2, 1.15, rosadunkel, { bottom: true }); }

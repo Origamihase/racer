@@ -119,7 +119,10 @@ export const gradierwerkOrb = davorFrei(klinker(bruchstein(teil(43, 15, 20, b =>
       F.box(u, y - 0.26, 0.05, 2.3, 0.18, 0.2, orbziegel, { bottom: true, skip: 'k' });
     }
   };
-  b.at(r, 0, mz, PI / 2, () => { seite(2, 7.4); beide(s => b.win(s * 1.9, 0.75, 1.3, 0.95, { frame: weiss, cross: 1, sill: false })); });
+  b.at(r, 0, mz, PI / 2, () => {
+    seite(2, 7.4);
+    b.at(0, 0, 0.15, 0, () => beide(s => b.win(s * 1.9, 0.75, 1.3, 0.95, { frame: weiss, cross: 1, sill: false }))); // (der Keller steht 15 cm vor)
+  });
   b.at(mx, 0, vorn, 0, () => {
     seite(2, 7, true);
     F.box(-2.4, 2.1, 0.08, 1.35, 2.5, 0.16, HOLZ.dunkel, { skip: 'bk' });

@@ -153,7 +153,7 @@ function zwillinge(b) {
   return { w: 66, d: 42, h: H + 1.4 };
 }
 
-/** Skyper: Viertelkreis-Turm, die runde Seite schaut nach Südosten; davor die alte Villa mit Schieferdach. */
+/** Skyper: Viertelkreis-Turm, die runde Seite schaut nach Südosten; daneben die alte Villa mit Schieferdach. */
 function skyper(b) {
   const { F, G } = b;
   const near = !b.lod;
@@ -169,13 +169,13 @@ function skyper(b) {
   const top = (x, z) => H - 7 * Math.min(1, Math.hypot(x + R / 2, z + R / 2 + 4) / R);
   loft(F, [[ring, 0], [ring, top]], 0x8fb0cc, { smooth: 0.8, g: [0.84, 1.06] });
   for (let y = 6; y < H - 10; y += near ? 5.4 : 10.8) fensterband(b, grow(ring, 0.08), y, y + (near ? 0.7 : 1.3), Math.floor((y - 6) / 10.8), 0xe3e8ea, { smooth: 0.8 });
-  if (near) {
-    // Villa mit Walmdach vor dem Turm
-    F.box(-16, 0, 6, 18, 11, 12, 0xeadfc8);
-    b.hip(-16, 11, 6, 18, 12, 4.5, 0x7c8696, { oe: 0.6 });
-    for (let i = 0; i < 4; i++) for (const y of [2, 6.5]) G.rect(-22.5 + i * 4.3, y, 12.02, 1.4, 2.2, GLASS);
-  }
-  return { w: 36, d: 42, h: H };
+  // Villa mit Walmdach links neben dem Turm. (Sie stand zur Hälfte im Turm: Hausecke und Dach ragten aus dem Glas – Code-Audit 11)
+  b.at(-R / 2 - 10, 0, 6, 0, () => {
+    F.box(0, 0, 0, 18, 11, 12, 0xeadfc8);
+    b.hip(0, 11, 0, 18, 12, 4.5, 0x7c8696, { oe: 0.6 });
+    if (near) for (let i = 0; i < 4; i++) for (const y of [2, 6.5]) G.rect((i - 1.5) * 4.3, y, 6.02, 1.4, 2.2, GLASS);
+  });
+  return { w: 54, d: 42, h: H };
 }
 
 /** Silberturm: breiter, ruhiger Körper mit silbernen Bändern und dunklen Fensterbändern. */
@@ -465,7 +465,7 @@ landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Röm
     F.box(0, 0, 0.02, w + 0.06, 4.2, 0.3, R.sand, { skip: 'b' });
     b.gable(0, 12, -d / 2, w, d, 6.5, R.slate, { axis: 'x', oe: 0.5, og: 0.3, giebel: wand });
     for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) b.win(-3 + i * 3, 5.2 + f * 3.1, 1, 1.9, { frame: R.coping, pane: R.pane, cross: near ? 2 : 0 });
-    archWin(b, -2.4, 0.02, 2.2, 3.2, { frame: R.coping, pane: R.door, cross: 0, fw: 0.18 });
+    b.at(0, 0, 0.17, 0, () => archWin(b, -2.4, 0.02, 2.2, 3.2, { frame: R.coping, pane: R.door, cross: 0, fw: 0.18 })); // (vor dem Sandstein, nicht dahinter)
     F.lathe(-w / 2 + 0.4, 6, -0.2, [[0.2, 0], [1.2, 1.4], [1.2, 6]], wand, { seg: near ? 10 : 6, top: false });
     F.kuppel(-w / 2 + 0.4, 12, -0.2, [[1.35, 0], [1.5, 0.6], [1.0, 1.6], [0.45, 2.4], [0.7, 2.9], [0.3, 3.6], [0, 4.3]], R.copper, { seg: near ? 10 : 6, bottom: true });
     F.ball(-w / 2 + 0.4, 16.4, -0.2, 0.16, R.gold, { ws: 6, hs: 4 });

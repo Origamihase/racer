@@ -464,13 +464,15 @@ export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
   // Chor und Apsis
   F.box(-15.65, 0, z, 5.9, 12.4, 6.6, rot, { ...zug, skip: 'tb' });
   b.gable(-15.65, 12.4, z, 5.9, 6.6, 3.4, kupfer, { axis: 'x', rueckgiebel: rot, og: 0.1, oe: 0.2 });
-  const rund = r => Array.from({ length: 11 }, (_, i) => [-18.6 - Math.sin((i * Math.PI) / 10) * r, z - Math.cos((i * Math.PI) / 10) * r]);
+  // Neun ebene Seiten: in der Mitte jeder Seite zwei Bögen der Galerie, auf jeder dritten ein Fenster. (Bei zehn Seiten saßen
+  // sie genau auf den Ecken, und die Mauer stach mitten durch die Scheiben – Code-Audit 11)
+  const rund = r => Array.from({ length: 10 }, (_, i) => [-18.6 - Math.sin((i * Math.PI) / 9) * r, z - Math.cos((i * Math.PI) / 9) * r]);
   loft(F, [[rund(2.95), 0], [rund(2.95), 9.4]], rot, { top: false, g: [0.88, 1.05] });
   loft(F, [[rund(3.05), 0], [rund(3.05), 0.7]], band);
   b.dach(() => loft(F, [[rund(3.15), 9.3], [rund(3.15), 9.5], [rund(0.02), 12.7]], kupfer, { bottom: true, top: false }));
-  for (let i = 0; i < 5; i++) b.at(-18.6, 0, z, -((i + 0.5) * Math.PI) / 5, () => b.at(0, 0, 2.95 * Math.cos(Math.PI / 20), 0, () => {
-    boegen(0, 7.95, 3, 1.55, 1.15);
-    if (i % 2 === 0) fenster(0, 3.3, 0.6, 2.4, 0.16);
+  for (let i = 0; i < 9; i++) b.at(-18.6, 0, z, -((i + 0.5) * Math.PI) / 9, () => b.at(0, 0, 2.95 * Math.cos(Math.PI / 18), 0, () => {
+    boegen(0, 7.95, 2, 0.94, 1.15);
+    if (i % 3 === 1) fenster(0, 3.3, 0.6, 2.4, 0.16);
   }));
 
   // Westbau aus gelbem Sandstein mit roten Lagen

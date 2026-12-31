@@ -152,7 +152,8 @@ function autofaehre(b) {
     b.at(s * 23, 0, 0, s * Math.PI / 2, () => G.rect(0, 2.5, 0.03, 7.6, 2.7, C.scheibe));
     b.at(0, 0, s * 5.7, s > 0 ? 0 : Math.PI, () => { for (let i = 0; i < 7; i++) G.rect((i - 3) * 6.3, 3.3, 0.03, 4.9, 1.4, C.scheibe, { licht: b.brennt(i, 3) }); });
     b.at(0, 0, s * 5.16, s > 0 ? 0 : Math.PI, () => {
-      for (let i = 0; i < 10; i++) if (i !== 4 && i !== 5) b.xf([(i - 4.5) * 3.5, 6.3, 0.03], [-0.11, 0, 0], 1, () => G.rect(0, 0, 0, 2.7, 1.2, C.scheibe, { licht: b.brennt(i, 6) }));
+      // (die Wand des Salons steht unten 7 cm vor dieser Ebene und neigt sich nach innen)
+      for (let i = 0; i < 10; i++) if (i !== 4 && i !== 5) b.xf([(i - 4.5) * 3.5, 6.3, 0.1], [-0.11, 0, 0], 1, () => G.rect(0, 0, 0, 2.7, 1.2, C.scheibe, { licht: b.brennt(i, 6) }));
       // In der Mitte das rote Wappen mit dem weißen Kreuz
       F.box(0, 6.2, 0.05, 1.5, 1.6, 0.1, 0xd23b34, { skip: 'k', bottom: true });
       F.box(0, 6.88, 0.12, 1, 0.26, 0.08, C.weiss, { skip: 'k', bottom: true });
@@ -225,7 +226,8 @@ export function strandkorb(b, x, z, ry, wick, lining) {
       b.at(s * 0.54, 0, 0, Math.PI / 2, () => F.extrude([[0.55, 0.42], [-0.5, 0.42], [-0.5, 1.0], [-0.1, 1.3], [0.25, 1.45], [0.5, 1.45]].map(([zz, y]) => [-zz, y]), -0.06, 0.06, wick));
     }
     if (near) {
-      G.rect(0, 0.5, -0.36, 1.0, 0.9, lining);
+      // das Polster folgt der Rückwand, die sich oben nach vorn neigt (als ebene Fläche verschwand es ab der halben Höhe in ihr)
+      for (const [y0, z0, y1, z1] of [[0.54, -0.38, 0.86, -0.325], [0.86, -0.325, 1.22, -0.215]]) G.quad([-0.48, y0, z0], [0.48, y0, z0], [0.48, y1, z1], [-0.48, y1, z1], lining);
       F.box(0, 0.42, 0.05, 1.0, 0.12, 0.7, SY.white);
     }
   });
@@ -272,7 +274,9 @@ landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchttu
   G.lathe(lx, ly + 26.5, lz, [[1.8, 0], [1.8, 2.8]], C.lantern, { seg: near ? 12 : 8, top: false, k: 1.15, licht: true });
   F.kuppel(lx, ly + 29.3, lz, [[2.2, 0], [1.8, 1.0], [0.6, 2.4], [0.3, 3.2]], C.black, { seg: near ? 12 : 8, bottom: true });
   F.ball(lx, ly + 32.7, lz, 0.4, C.black, { ws: 6, hs: 3 });
-  b.at(lx, 0, lz + 3.2, 0, () => { G.rect(0, ly + 0.3, 0.03, 1.2, 2.2, 0x5a3a2a); G.rect(0, ly + 9, 0.03, 0.7, 1.0, 0x5e7a8c); });
+  // Tür und Fenster stehen je 5 cm vor der Rundung. (In einer gemeinsamen Ebene steckte die Tür in der Wand, und das Fenster
+  // schwebte 20 cm davor – Code-Audit 11)
+  for (const [h, w, hoch, farbe] of [[0.3, 1.2, 2.2, 0x5a3a2a], [9, 0.7, 1.0, 0x5e7a8c]]) G.box(lx, ly + h, lz + 3.4 - (1.1 * h) / 26 - 0.1, w, hoch, 0.3, farbe, { skip: 'k' });
   // Wärterhäuschen
   const hx = -6;
   const hz = -18;

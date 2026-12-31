@@ -1,0 +1,75 @@
+// Prüfstand eingemauerte Fenster: An keinem Wahrzeichen steckt ein Fenster, eine Tür oder ein Zifferblatt in der eigenen Wand, und kein Bauwerk hat eine Lücke,
+// durch die man den Himmel sieht. Beides fällt im Bild nicht auf, weil eine kahle Wand auch gewollt sein könnte. Gerechnet wird ohne Bild
+// (tools/lib/eingemauert.mjs), für alle Wahrzeichen in Nah- und Fernform. Gefunden am 31.12.2026 (Code-Audit 11): 14 Bauwerke, von den Mühlen ohne
+// Mühlenfenster über das vierte Tor am Frankfurter Römer bis zum Berliner Fernsehturm, dessen Kugel einen knappen Meter über dem Schaft schwebte.
+//   node tools/eingemauert-test.mjs [Name]
+import { installDom } from './lib/fakedom.mjs';
+import { hoehenluecken, verdeckteScheiben } from './lib/eingemauert.mjs';
+
+installDom();
+const { W } = await import('../src/curve.js');
+const { createCityKit } = await import('../src/world/kit/city.js');
+const { Bau } = await import('../src/world/kit/citycore.js');
+
+const VOLL = 0.97; // ab hier fehlt die Scheibe im Bild
+const SCHIEF = 0.4; // so viel davon darf eine schräg stehende Wand durchstoßen
+const LUECKE = 0.06; // m; Kugeln und Wetterfahnen sitzen auf ein paar Zentimeter genau auf ihrer Spitze
+// was bleibt, mit der Zahl der Scheiben: Läden und Türen, die zu sind
+const ERLAUBT = {
+  'platz-Coburg': 1, // die Ladentür steht vor dem mittleren Feld des Schaufensters
+  'platz-Rastatt': 6, // geschlossene Rollläden
+  'platz-Saarbrücken': 2, // geschlossene Rollläden
+};
+const LUFT = { containerStack: 0.11 }; // gestapelte Container stehen auf ihren Eckbeschlägen
+let fehler = 0;
+let geprueft = 0;
+const ok = (gut, text) => { geprueft++; if (!gut) { fehler++; if (fehler <= 40) console.error('FEHLER: ' + text); } };
+const schlecht = (geos) => verdeckteScheiben(geos).filter((s) => s.zu > VOLL || s.schief > SCHIEF);
+/** Ein kleines Bauwerk für die Gegenproben. */
+const bau = (fn) => { const b = new Bau({ lod: 0 }); fn(b); return { fixed: b.F.geometry(), gloss: b.G.geometry() }; };
+
+// Gegenprobe: Ein Fenster 2 cm vor der Wand ist da, 5 cm dahinter fehlt es. Sprossen und eine Säule davor stören nicht, ein Laden schon
+for (const [was, z, dazu, soll] of [
+  ['2 cm vor der Wand', 2.02, null, 0],
+  ['5 cm in der Wand', 1.95, null, 1],
+  ['30 cm in der Wand', 1.7, null, 1],
+  ['mit Sprossen', 2.02, (b) => { b.F.box(0, 1, 2.05, 0.06, 1.4, 0.06, 0xffffff); b.F.box(0, 1.6, 2.05, 1.2, 0.06, 0.06, 0xffffff); }, 0],
+  ['hinter einer runden Säule', 2.02, (b) => b.F.cyl(0, 0, 2.25, 0.2, 0.2, 3, 0xc0a080, { seg: 10 }), 0],
+  ['hinter einem Laden', 2.02, (b) => b.F.box(0, 0.9, 2.06, 1.3, 1.6, 0.05, 0x506040), 1],
+]) {
+  const l = schlecht(bau((b) => { b.F.box(0, 0, 0, 6, 4, 4, 0xc0a080); b.G.rect(0, 1, z, 1.2, 1.4, 0x203040); dazu?.(b); }));
+  ok(l.length === soll, `Gegenprobe Fenster ${was}: ${l.length} statt ${soll} Fund(e)`);
+}
+// Gegenprobe Achteck: Mitten auf der Seite sitzt das Fenster gut, um eine halbe Seite verdreht sticht die Ecke durch die Scheibe
+for (const [dreh, soll] of [[0, 0], [Math.PI / 8, 1]]) {
+  const r = 3;
+  const l = schlecht(bau((b) => {
+    const ecken = Array.from({ length: 8 }, (_, i) => { const a = ((i + 0.5) / 8) * Math.PI * 2; return [Math.sin(a) * r, Math.cos(a) * r]; });
+    ecken.forEach(([x, z], i) => { const [x1, z1] = ecken[(i + 1) % 8]; b.F.quad([x, 0, z], [x1, 0, z1], [x1, 5, z1], [x, 5, z], 0xc0a080); });
+    b.at(0, 0, 0, dreh, () => b.G.rect(0, 1.5, r * Math.cos(Math.PI / 8) + 0.03, 0.9, 1.8, 0x203040));
+  }));
+  ok(l.length === soll, `Gegenprobe Achteck, Fenster um ${Math.round((dreh * 180) / Math.PI)}° verdreht: ${l.length} statt ${soll} Fund(e)`);
+}
+// Gegenprobe Lücke: eine Kugel über dem Turm
+for (const [luft, soll] of [[-0.2, 0], [0.5, 1]]) {
+  const l = hoehenluecken(bau((b) => { b.F.box(0, 0, 0, 2, 10, 2, 0xc0a080); b.F.box(0, 10 + luft, 0, 3, 3, 3, 0xb0b0b0); }), LUECKE);
+  ok(l.length === soll && (!soll || Math.abs(l[0].hoehe - luft) < 1e-3), `Gegenprobe Kugel ${luft} m über dem Turm: ${l.length} statt ${soll} Lücke(n)`);
+}
+
+const kit = createCityKit(W);
+const nur = process.argv[2];
+const namen = kit.landmarks.list().filter((name) => !nur || name === nur);
+ok(namen.length, `Ein Wahrzeichen „${nur}“ gibt es nicht`);
+for (const name of namen) {
+  for (const fern of [false, true]) {
+    const geos = kit.landmarks.geo(name, fern);
+    const l = schlecht(geos);
+    const wo = l.slice(0, 3).map((s) => `${s.breite.toFixed(1)} × ${s.hoehe.toFixed(1)} m bei ${s.m.map((v) => v.toFixed(1)).join('/')} (${Math.round(s.zu * 100)} % verdeckt, ${Math.round(s.tief * 100)} cm tief)`).join(', ');
+    ok(l.length === (ERLAUBT[name] ?? 0), `${name} (${fern ? 'fern' : 'nah'}): ${l.length} statt ${ERLAUBT[name] ?? 0} Scheiben stecken in der Wand, zum Beispiel ${wo}`);
+    const offen = hoehenluecken(geos, LUFT[name] ?? LUECKE);
+    ok(!offen.length, `${name} (${fern ? 'fern' : 'nah'}): Zwischen ${offen.map((o) => `${o.von.toFixed(1)} und ${(o.von + o.hoehe).toFixed(1)} m`).join(', ')} ist nichts, das Teil darüber schwebt`);
+    if (nur) console.log(name, fern ? 'fern' : 'nah', l.length, 'verdeckt', wo, offen.length, 'Lücken');
+  }
+}
+if (fehler) { console.error(`${fehler} von ${geprueft} Prüfungen fehlgeschlagen`); process.exit(1); }
+console.log(`Eingemauerte Fenster: ${geprueft} Prüfungen grün, ${namen.length} Wahrzeichen nah und fern`);

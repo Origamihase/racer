@@ -66,7 +66,7 @@ export function registerHeimat(T) {
     prism(F, ngon(8, R + 0.25, Math.PI / 8, 0, 0, x, z), y, y + 0.5, c.band);
     if (near) {
       for (let k = 0; k < 8; k++) {
-        const a = ((k + 0.5) / 8) * TAU;
+        const a = (k / 8) * TAU; // (Mitte der Seite: Eine halbe Seite weiter liegt die Ecke, da steckten die Fenster in der Wand)
         const r = R * Math.cos(Math.PI / 8) + 0.02;
         b.at(x + Math.sin(a) * r, 0, z + Math.cos(a) * r, a, () => flatArch(b, 0, y + 1.2, 1.5, 3.8, c.frame, c.pane, 0.2));
       }
@@ -166,10 +166,8 @@ export function registerHeimat(T) {
       // Kirchlein am Fuß: Satteldach quer, kleine Rundbogenfenster
       F.box(px - 1.6, 0, pz - 2, 11.5, 9, 12, C.shade, { g: [0.86, 1.02] });
       b.gable(px - 1.6, 9, pz - 2, 11.5, 12, 6, C.roof, { axis: 'x', oe: 0.4, og: 0.3, ridge: near, giebel: C.shade });
-      b.at(px - 1.6, 0, pz + 4, 0, () => {
-        for (const x of [-3.2, 3.2]) flatArch(b, x, 3.4, 1.6, 3.6, C.frame, C.pane, 0.22);
-        G.extrude(arch(0, 1.8, 0, 3.2, near ? 8 : 5), 0.02, 0.03, C.door, { caps: 'f', sides: false });
-      });
+      // (vorn schaut nur das linke Stück der Wand neben dem Turm hervor: Dort sitzt das Fenster, das vorher halb im Turm steckte)
+      b.at(px - 5.8, 0, pz + 4, 0, () => flatArch(b, 0, 3.4, 1.6, 3.6, C.frame, C.pane, 0.22));
       // Schaft: unten breiter, Gesimsbänder, oben das Achteck mit Rundbögen und der Kuppelhaube
       const T0 = 8.4;
       loft(F, [[chamfer(T0, T0, 0.2, px, pz), 0], [chamfer(T0 - 0.5, T0 - 0.5, 0.2, px, pz), 50]], C.tower, { g: [0.86, 1.03] });
@@ -187,7 +185,7 @@ export function registerHeimat(T) {
       prism(F, ngon(8, R + 0.35, Math.PI / 8, 0, 0, px, pz), 58.5, 59.2, C.band, { bottom: true });
       if (near) {
         for (let k = 0; k < 8; k++) {
-          const a = ((k + 0.5) / 8) * TAU;
+          const a = (k / 8) * TAU;
           const r = R * Math.cos(Math.PI / 8) + 0.02;
           b.at(px + Math.sin(a) * r, 0, pz + Math.cos(a) * r, a, () => flatArch(b, 0, 51.5, 1.4, 5, C.frame, C.pane, 0.2));
         }
@@ -901,7 +899,7 @@ export function registerHeimat(T) {
         const top = 10.5;
         const k = 0.85;
         // sehr steiles Satteldach, Giebel zur Seite; zwei Gauben (5 cm höher als die Wand: Sonst scheint ihr oberster Balken durch)
-        b.gable(0, top + 0.05, z0 - RD / 2 + k / 2, RW + 2 * k, RD + k, 11, C.slate, { axis: 'x', oe: 0.4, og: 0.4, ridge: near });
+        b.gable(0, top + 0.05, z0 - RD / 2 + k / 2, RW + 2 * k, RD + k, 11, C.slate, { axis: 'x', oe: 0.4, og: 0.3, ridge: near }); // (mit og 0,4 stach die Dachecke durch die Erkertürmchen)
         for (const sx of [-1, 1]) b.at(sx * (RW / 2 + k), 0, z0 - RD / 2 + k / 2, (sx * Math.PI) / 2, () => {
           F.extrude([[-(RD + k) / 2, top], [(RD + k) / 2, top], [0, top + 11]], -0.2, 0, C.plaster, { crease: 2 });
           if (near) {
@@ -928,13 +926,14 @@ export function registerHeimat(T) {
           prism(F, ngon(8, R, Math.PI / 8, 0, 0, ex, ez), 4.6, top + 0.6, C.plaster, { g: [0.95, 1.02] });
           prism(F, ngon(8, R + 0.12, Math.PI / 8, 0, 0, ex, ez), 4.2, 4.6, C.beam, { bottom: true }); // (das Erkertürmchen kragt aus: Untersicht)
           prism(F, ngon(8, R + 0.12, Math.PI / 8, 0, 0, ex, ez), 7.3, 7.6, C.beam);
+          // Fenster in der Mitte jeder Seite, die Pfosten an den Ecken. (Beide saßen an den Ecken: Die Pfosten steckten ganz in der
+          // Wand, von den Fenstern blieben zwei schmale Schlitze – Code-Audit 11)
           for (let q = 0; q < 8; q++) {
-            const a = ((q + 0.5) / 8) * TAU;
+            const a = (q / 8) * TAU;
             const r = R * Math.cos(Math.PI / 8) + 0.02;
-            b.at(ex + Math.sin(a) * r, 0, ez + Math.cos(a) * r, a, () => {
-              if (Math.cos(a) > -0.3) G.rect(0, 5.4, 0.02, 0.6, 1.3, C.pane);
-              if (near) G.rect(0, 4.6, 0.03, 0.18, top - 4, C.beam);
-            });
+            if (Math.cos(a) > -0.3) b.at(ex + Math.sin(a) * r, 0, ez + Math.cos(a) * r, a, () => G.rect(0, 5.4, 0.02, 0.6, 1.3, C.pane));
+            const e = a + Math.PI / 8;
+            if (near) b.at(ex + Math.sin(e) * R, 0, ez + Math.cos(e) * R, e, () => F.box(0, 4.6, -0.04, 0.18, top - 4, 0.12, C.beam, { skip: 'kb' }));
           }
           spire(F, ngon(8, R + 0.25, Math.PI / 8, 0, 0, ex, ez), top + 0.6, top + 9.5, C.slate, { ax: ex, az: ez, g: [0.9, 1.08], bottom: true });
           F.ball(ex, top + 9.7, ez, 0.2, C.gold, { ws: 6, hs: 3 });
