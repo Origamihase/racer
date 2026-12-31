@@ -653,7 +653,9 @@ export class XxlWorld {
       // Bei einem neuen Stück kommt er mit dessen Gruppe, bei einem späteren Bau einzeln.
       if (p.group.parent) this.raten.netze.vormerken(p.fountain, p.a);
     }
-    this.raten.takt(zeit);
+    // Wo gerade Straße entstand, beginnt in der Ferne kein Teil mehr: Vor Celle kam nach 3,6 ms Straße noch ein ganzer
+    // Brunnen von 6 ms dazu. Was eilt, ist davon nicht betroffen (NAH), und wer nicht in Raten baut (ms unendlich), auch nicht.
+    this.raten.takt(zeit > 0 && this.raten.ms !== Infinity ? Math.max(zeit, this.raten.ms) : zeit);
   }
 
   baueBrunnen(p) {
