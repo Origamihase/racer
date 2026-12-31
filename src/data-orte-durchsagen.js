@@ -177,7 +177,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Basel: [
     { voice: 'kassandra', text: 'Spartipp: In Basel kostet ein Schluck aus dem Brunnen nichts. Bitte vormerken.' },
-    { voice: 'karla', text: 'Grüezi Basel! Tasche in den Schwimmsack, rein in den Rhein, und ab nach Hause!' },
+    { voice: 'karla', text: 'Grüezi Basel! Tasche in den Schwimmsack, rein in den Rhein, und ab nach Hause!', when: 'warm' },
   ],
   Baunatal: [
     { voice: 'weronika', text: 'Hier spricht der Kaktus aus Baunatal. Mach mich billiger! Ich wiederhole: billiger!' },
@@ -198,7 +198,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Berchtesgaden: [
     { voice: 'kassandra', text: 'Programmhinweis: Mini Adam lernt heute Einwohner und Hunde kennen. Viel Spaß in Berchtesgaden.' },
-    { voice: 'karla', text: 'Für Berchtesgaden ziehen Sie bitte einen dicken Pulli an. Oder wenigstens einen dünnen.' },
+    { voice: 'karla', text: 'Für Berchtesgaden ziehen Sie bitte einen dicken Pulli an. Oder wenigstens einen dünnen.', when: 'kalt' },
     { voice: 'william', text: 'Berchtesgaden! Südlicher geht es nicht! Danach kommt nur noch Berg!' },
   ],
   Bergen: [
@@ -210,12 +210,12 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'In Berlin fing alles an, bei minus zwei Grad. Kalte Hände, warmer Chat.' },
     { voice: 'kevin', text: 'BrunnenTV sagt, in Berlin muss ein Brunnen protzig sein! Den will ich sehen!', when: 'vorfolge' },
     { voice: 'william', text: 'Berlin! Technoparty! Ach nein, BrunnenTV! Auch gut!' },
-    { voice: 'weronika', text: 'Hat Berlin etwa die Fußbodenheizung ausgestellt? Mini Adam hat kalte Füße.', when: 'drin' },
+    { voice: 'weronika', text: 'Hat Berlin etwa die Fußbodenheizung ausgestellt? Mini Adam hat kalte Füße.', when: 'drin kalt' },
   ],
   Bern: [
     { voice: 'kassandra', text: 'Amtliche Mitteilung: Bern hat über hundert Brunnen. BrunnenTV beantragt Überstunden.' },
     { voice: 'karla', text: 'Grüezi Bern! Unser Tipp für das Kakerlakenrennen: Lauf, mein Engel, lauf!' },
-    { voice: 'kevin', text: 'Hero Fest in Bern! Wo sind die Superhelden? Ach, die stehen alle am Brunnen!' },
+    { voice: 'kevin', text: 'Hero Fest in Bern! Wo waren die Superhelden? Ach, die standen alle am Brunnen!' },
   ],
   Beverungen: [
     { voice: 'kassandra', text: 'Zur Erinnerung: Beverungen war damals die Endstation von Navi-Runde fünf. Der Chat steuert weiter.' },
@@ -236,7 +236,7 @@ export const ORT_DURCHSAGEN = {
   Bilbao: [
     { voice: 'kassandra', text: 'Der Wetterbericht: In Bilbao bitte den Schirm nicht vergessen. Fragen Sie nicht, warum.', anderswo: 'regen' },
     { voice: 'karla', text: 'Hola Bilbao! Mein Spanisch ist so gut wie eure Infotafel. Bitte nicht korrigieren.' },
-    { voice: 'william', text: 'Bilbao! Der Brunnen-Fanclub ist da! Erste Liga! Schöner Brunnen!' },
+    { voice: 'william', text: 'Bilbao! Der Brunnen-Fanclub ist da! Erste Liga! Schöner Brunnen!', when: 'drin' },
   ],
   'Bingen am Rhein': [
     { voice: 'kassandra', text: 'Kurze Durchsage: Das Taxi ab Bingen ist abfahrbereit. Fahrtziel: wohin der Chat will.' },
@@ -407,7 +407,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Kurze Durchsage: Die Stadtführung in Torfhaus ist beendet. Es waren fünf Häuser.' },
     { voice: 'weronika', text: 'Gruselgeschichte aus Torfhaus im Harz: Du rufst durchs leere Haus. Und jemand antwortet.' },
     { voice: 'karla', text: 'In Clausthal-Zellerfeld war Adam im Pyjama live. Der Harz ist das gewohnt.', anderswo: 'spaet' },
-    { voice: 'william', text: 'Clausthal-Zellerfeld! Bei Glatteis gegenseitig festhalten! Auch die Kamera!' },
+    { voice: 'william', text: 'Clausthal-Zellerfeld! Bei Glatteis gegenseitig festhalten! Auch die Kamera!', when: 'kalt' },
   ],
   Coburg: [
     { voice: 'kassandra', text: 'Der Wetterbericht: In Coburg lief mal ein Mann in kurzer Hose. Bei minus zwölf Grad.', anderswo: 'schnee' },
@@ -454,9 +454,9 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Drei Stunden im Eiscafé von Dautphetal. Das war bestimmt alles Recherche.' },
   ],
   Davos: [
-    { voice: 'kassandra', text: 'Achtung, Achtung. In Davos kommt ein Fahrrad auf Skiern. Es kann nicht bremsen.', anderswo: 'rempler' },
+    { voice: 'kassandra', text: 'Achtung, Achtung. In Davos fuhr Adam ein Fahrrad auf Skiern. Es konnte nicht bremsen.', anderswo: 'rempler' },
     { voice: 'karla', text: 'Grüezi Davos! Hundert Franken für die Bergbahn. Runter geht es umsonst, aber schneller.' },
-    { voice: 'william', text: 'Davos! Aus dem Weg! Ich habe Skier, aber keine Bremse!' },
+    { voice: 'william', text: 'Davos! Aus dem Weg! Ich habe Skier, aber keine Bremse!', when: 'winter' },
   ],
   Detroit: [
     { voice: 'karla', text: 'Hello Detroit! Ein ganzes Straßenfest voller Kunst. Der Brunnen zählt bitte auch dazu.' },
@@ -475,7 +475,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Programmhinweis: Am Diemelsee dauert ein kurzer Plausch heute etwas länger.' },
   ],
   'Dießen am Ammersee': [
-    { voice: 'kassandra', text: 'Sicherheitshinweis: In Dießen ist Keramik-Fest. Der kleine Adam bleibt bitte an der Hand.' },
+    { voice: 'kassandra', text: 'Sicherheitshinweis: Beim Keramik-Fest in Dießen bleibt der kleine Adam bitte an der Hand.' },
     { voice: 'william', text: 'Dießen am Ammersee! Nichts anfassen! Das ist handgemacht!' },
   ],
   Dinxperlo: [
@@ -534,7 +534,7 @@ export const ORT_DURCHSAGEN = {
   Elend: [
     { voice: 'kassandra', text: 'Reisehinweis: Nach Sorge kommt Elend. Das ist keine Drohung, das ist der Harz.' },
     { voice: 'weronika', text: 'Drück in Elend auf die Box am Bahnhof. Dann hörst du mich.' },
-    { voice: 'karla', text: 'Grüße nach Elend! So schön war Elend noch nie. Aber kalt.' },
+    { voice: 'karla', text: 'Grüße nach Elend! So schön war Elend noch nie. Aber kalt.', when: 'kalt' },
     { voice: 'william', text: 'Rezeption in Elend! Alles voller Farbpulver! Ach nein, es ist nur meine Hose!' },
   ],
   Ellwangen: [
@@ -632,7 +632,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Achtung, Schweinemesse in Frankfurt! Das Hotel ist ausgebucht! Oink!' },
   ],
   'Fränkisch-Crumbach': [
-    { voice: 'kassandra', text: 'Veranstaltungstipp: In Fränkisch-Crumbach ist Muschelfest. Die Schlange beginnt am Ortsschild.' },
+    { voice: 'kassandra', text: 'Veranstaltungstipp: Beim Muschelfest in Fränkisch-Crumbach beginnt die Schlange am Ortsschild.' },
     { voice: 'karla', text: 'In Fränkisch-Crumbach saß ein Teddy ganz allein. Adam hat ihn gerettet.' },
   ],
   'Fredericksburg (Texas)': [
@@ -921,7 +921,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'An der Rodelbahn in Jakobsbad ist Rauchen verboten. Beim Rodeln ist dafür eh keine Zeit.' },
   ],
   'Jämsän seutukunta': [
-    { voice: 'kassandra', text: 'Kurze Durchsage: Mini Adam möchte in der Skischule von Jämsä abgeholt werden.' },
+    { voice: 'kassandra', text: 'Kurze Durchsage: Mini Adam möchte in der Skischule von Jämsä abgeholt werden.', when: 'winter' },
     { voice: 'karla', text: 'In Jämsä hat Adam Skifahren gelernt. Am besten lief das Abholen.', anderswo: 'schnee' },
     { voice: 'kevin', text: 'Kann man in Jämsä mit dem Skilift auch wieder runterfahren? Ich frage für Adam!' },
   ],
@@ -1034,7 +1034,7 @@ export const ORT_DURCHSAGEN = {
   ],
   'Stor-Elvdal': [
     { voice: 'kassandra', text: 'Achtung, Achtung. Stor-Elvdal. Bitte nicht unter dem Elch stehen. Er könnte austreten.' },
-    { voice: 'william', text: 'Schneeballschlacht! Schneeballschlacht! Oh nein, die Technik! Entschuldigung, Technik!' },
+    { voice: 'william', text: 'Schneeballschlacht! Schneeballschlacht! Oh nein, die Technik! Entschuldigung, Technik!', when: 'schnee' },
     { voice: 'karla', text: 'Hei Stor-Elvdal! Euer Elch ist riesig. Man merkt erst da, wie klein man ist.' },
   ],
   Krakau: [
@@ -1151,7 +1151,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Information zum Zug nach Lübeck. Zutritt heute nur für Fahrgäste mit Unterhose.' },
     { voice: 'william', text: 'Achtung, das ist ein Überfall! Alles Marzipan in Lübeck auf den Tisch!' },
     { voice: 'karla', text: 'Bitte in Lübeck keine Tauben küssen. Die stehen unter Naturschutz.' },
-    { voice: 'kevin', text: 'In Lübeck liegen Beeren auf dem Boden! Das sind Bodenbeeren! Wie Bodenpommes!' },
+    { voice: 'kevin', text: 'In Lübeck lagen Beeren auf dem Boden! Das waren Bodenbeeren! Wie Bodenpommes!' },
   ],
   Ludwigsburg: [
     { voice: 'kassandra', text: 'Bekanntmachung: In Ludwigsburg heißt jemand im Chat ab sofort Kaninchen. Steht im Kleingedruckten.' },
@@ -1366,7 +1366,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Nürburg: [
     { voice: 'william', text: 'Auf geht\'s, normale Menschen! Auf geht\'s zum Nürburgring!' },
-    { voice: 'kassandra', text: 'Achtung, Achtung. Rock am Ring. Bitte alle die Hand in den Sky putten.' },
+    { voice: 'kassandra', text: 'Festivalregel für Rock am Ring: Bitte alle die Hand in den Sky putten.' },
     { voice: 'karla', text: 'Hallo Nürburg! Euer Festival hatte im Juni schon einen Weihnachtsbaum. Sehr gut geplant.' },
   ],
   Nürnberg: [
@@ -1823,7 +1823,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Volkszählung: Torfhaus hat neun Einwohner. Vielleicht auch acht. Bitte einmal durchzählen.' },
     { voice: 'weronika', text: 'Hausordnung für Torfhaus: Im Schnee wird gerollt. Wer unten ankommt, darf noch mal hoch.', anderswo: 'schnee' },
     { voice: 'karla', text: 'Fünfzig Cent für die Toilette in Torfhaus? Bei Adam waren es nur vierzig.' },
-    { voice: 'kevin', text: 'In Torfhaus kann man rutschen! Einfach so auf dem Boden! Umsonst!' },
+    { voice: 'kevin', text: 'In Torfhaus kann man rutschen! Einfach so auf dem Boden! Umsonst!', when: 'kalt' },
     { voice: 'william', text: 'Rezeption! Rezeption! Ich war das nicht! Ich komme von extern! Grüße nach Torfhaus!' },
   ],
   'Traben-Trarbach': [
@@ -2006,7 +2006,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'weronika', text: 'Schätzfrage in Wilhelmshaven. Wie viele Menschen begegnen uns gleich? Mein Tipp: minus einer.', when: 'drin' },
   ],
   Witzenhausen: [
-    { voice: 'kassandra', text: 'Wetterbericht für Witzenhausen: Kirschkerne fliegen tief. Bitte Fenster schließen.' },
+    { voice: 'kassandra', text: 'Wetterbericht für Witzenhausen: Im Juli fliegen die Kirschkerne tief. Bitte Fenster schließen.' },
     { voice: 'william', text: 'Und er spuckt! Weit! Weiter! Kirschkern! Grüße nach Witzenhausen!' },
   ],
   Wolfsburg: [

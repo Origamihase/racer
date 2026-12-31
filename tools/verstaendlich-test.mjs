@@ -80,7 +80,7 @@ const ERKLAERT = {
   'Raab-Story': /Klo|musstest/, 'Fleetball-Set f': /Scheiben|spielt|fährt/, 'Fleetball-WM, mit': /Frisbee/, 'kappandramäßig': /reingekommen|erst rein/i, 'Dachs grüßt Efeu[^“]*$': /Geheim|heißt|Durchsage|grüßt (?:zurück|alle)|Tintenfisch/,
   'Atomkraftwerk': /drei Kinder/, 'Mach mich billiger': /Kaktus/, 'Elsa-Inception': /Fernseher/, Reutlingen: /fragt/, 'Sparfuchs': /billiger/, '\\bKiBa\\b': /ausgeben|Banane/, 'pro Tim\\b': /zwei Tims|zählen/,
   holgermäßig: /Was das heißt/, 'Eskalateur|die Bestie': /Adam|Walte/, 'Eva Wolke': /Adam/, Pendelipap: /Spiel/, 'Tomate (?:eins|zwei)': /Laden/, 'Money Machine': /Geldautomat/, Käsefan: /Zweitkanal/, Nussstulle: /Zuschauer/,
-  Fuchsohren: /gesagt/, 'fünf Schalen': /Kontrolle|kontrolle/, 'nur eine Kanone': /Ring/, Nixen: /nichts sagen/, Physalis: /genannt|nennt/, 'Vier K': /Kanzler|Full HD/,
+  Fuchsohren: /gesagt/, 'fünf Schalen': /Kontrolle|kontrolle/, 'nur eine Kanone': /Ring/, Nixen: /nichts sagen/, Physalis: /genannt|nennt/, 'Vier K': /Kanzler|Full HD/, 'mehr Züge als in Deutschland': /automat/,
 };
 const alle = [...durchsagen, ...studio, ...texte(CHAT), ...texte(HEY_OMI), ...texte(memes)];
 for (const [wort, sinn] of Object.entries(ERKLAERT)) {

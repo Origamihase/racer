@@ -1096,6 +1096,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // nur „Keiner bietet mehr“. (Code-Audit 11 R71-A2, 23.12.2026: „Keiner bietet. „Ich zieh mich kurz zur Beratung zurück.““
   // stand vier Sekunden nach dem neunten Gebot in 25 Sekunden im Chat)
   for (const line of CHAT.bidCalm) ok(!/^(Keiner|Niemand) bietet\b(?! mehr)/.test(untag(line)), `bidCalm: „${line}“ kommt gleich nach einem Gebot`);
+  // (und gewonnen ist da noch nichts, bis kurz vor dem Ziel darf jeder überbieten: Code-Audit 11 R83-A57, 31.12.2026: „Ein Ort hat
+  // gewonnen!“ schrieb der Chat drei Sekunden nach dem letzten Gebot des Chaos)
+  for (const line of CHAT.bidCalm) ok(!/\b(gewonnen|gewinnt|Zuschlag|verkauft|ersteigert)\b/.test(untag(line).replace(/„[^“]*“/g, '')), `bidCalm: „${line}“ behauptet einen Zuschlag, geboten werden darf aber noch`);
   // Was nicht in Anführungszeichen steht, sagt etwas über diesen Moment. (Code-Audit 11 R73-A4, 24.12.2026, beim Mitlesen
   // gefunden: Am Zielbrunnen stand „Angekommen! Und an einen Brunnen müssen wir auch noch denken“, in Sosberg „Heute
   // zweisprachig?“, bei über 40.000 Zuschauern „Regie, wie viele Zuschauer? 166.000? … ach, 166“ und zum grünen Flackern
@@ -1448,6 +1451,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // („Wäre Mini Adam Kanzler, gäbe es hier überall Vier K“, sagte Karla auf der Autobahn hinter Rom. Code-Audit 11 R83-A49,
       // 31.12.2026)
       [/\bKanzler\b.*\bhier\b/, ['deutschland']],
+      // („Was ist denn los auf dem German Highway hier?“ schrieb der Chat zum Megafon in Barcelona, „Auf deutschen Autobahnen
+      // liegen leider kaum Pilze“ auf der A-68 in Spanien. Code-Audit 11 R83-A55, 31.12.2026)
+      [/\bGerman Highway\b|\b[Aa]uf deutschen Autobahnen\b/, ['ab', 'deutschland']],
       [/^Regen an, Regen aus\b/, ['wiederregen']],
     ];
     const zeilen = [];
