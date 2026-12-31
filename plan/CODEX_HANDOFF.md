@@ -1,5 +1,11 @@
 # Übergabe für Claude Code
 
+## Platzmachen, Warnung und Abschied · Lauf 69
+
+- [Spurwechsel](https://github.com/Origamihase/racer/issues/541#issuecomment-8239783140) und [Wiedereinscheren](https://github.com/Origamihase/racer/issues/541#issuecomment-8242217145) unterscheiden. Erst wenn der Sportwagen dicht hinter Mini Adam war und auf derselben Spur freie Fahrt bekommt, zählt der Job. Ein erzwungener Wechsel des Dränglers gibt keinen Punkt. Wer schon früh ausweicht und wieder vor ihm einschert, bekommt weder Lob noch Alarm.
+- [R83-A62](https://github.com/Origamihase/racer/issues/541#issuecomment-8242463686) aus Audit 11 nachgemessen. Der Sportwagen war 3,60 bis 8,40 Sekunden nach dem Spurwechsel ganz vorbei. Bei frühem Ausweichen bleibt das Lob sofort. Bei spätem Ausweichen wartet der Abschied, bis das Heck am Tesla vorbei ist, auch über das Ende der Rolle hinaus. Fährt der Tesla allein ab, entfällt der Abschied.
+- `spielspass` fährt mit der echten Lenkung und prüft auf beiden Seiten der Überholgrenze. `veraltet` hält OMI in der Warteschlange auf, bis der Drängler 65 m zurückliegt. In [192 Vergleichsfahrten](https://github.com/Origamihase/racer/issues/541#issuecomment-8242641525) gab es mit der Korrektur keinen verfrühten Abschied.
+
 ## Einsetzen der Verkehrsmuster · Lauf 69
 
 - [Drängler](https://github.com/Origamihase/racer/issues/541) brauchen auf ihrer Spur den Anlauf bis zum Spieler. Ist er belegt oder blinkt jemand hinein, versucht es das Muster 300 m später erneut.

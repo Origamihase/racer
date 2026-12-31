@@ -438,6 +438,10 @@ function ok(cond, msg) {
       auto.free = true;
       g.muster.watchDraengler();
     }],
+    ['Drängler fällt zurück', new RegExp(`^${MUSTER_LINES.omiDraengler.slice(0, 20)}`), () => mitZufall([0.4], () => (auto = drg())), () => {
+      Object.assign(auto, { s: p.s - 65, close: false, draengt: false });
+      g.muster.watchDraengler();
+    }],
     ['Elefantenrennen', new RegExp(`^${BOARD.elefant}$`), () => {
       g.traffic.cars = [truck(p.s + 200, 2), truck(p.s + 203, 3)];
       g.elefantT = 0;

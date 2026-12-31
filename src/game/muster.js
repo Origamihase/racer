@@ -144,25 +144,38 @@ export class Verkehrsmuster {
     if (!d) return;
     const g = this.g;
     const c = d.car;
-    if (!g.traffic.cars?.includes(c) || c.behavior !== 'draengler') {
+    if (!g.traffic.cars?.includes(c) || (g.offAutobahn && !c.weg) || (c.behavior !== 'draengler' && !d.abschied)) {
       this.drg = null;
       return;
     }
-    if (c.close && !d.close) {
+    // Beim Wiedereinscheren kann er zum ersten Mal dicht dahinter sein, obwohl er
+    // schon freie Fahrt hatte. Dann weder Alarm noch nachträglich einen Punkt geben.
+    if (c.close && !d.close && !c.free) {
       d.close = true;
       d.closeT = g.t;
+      d.spur = c.lane;
       g.burst(MUSTER_LINES.draengler, 2, 2);
-      g.say(MUSTER_LINES.omiDraengler, 'worried', { priority: false, wortlaut: () => (this.drg === d && !d.free ? MUSTER_LINES.omiDraengler : null) });
+      g.say(MUSTER_LINES.omiDraengler, 'worried', {
+        priority: false,
+        wortlaut: () => (this.drg === d && !d.free && (c.draengt || c.close) ? MUSTER_LINES.omiDraengler : null),
+      });
     }
-    if (d.close && c.free && !d.free) {
+    if (c.free && !d.free) {
       d.free = true;
+      // Am Autobahnende oder vor einer Baustelle kann auch der Drängler selbst ausweichen.
+      if (!d.close || d.spur !== c.lane) return;
       // (Platz gemacht ist Platz gemacht, auch spät: Der Job „Dem Drängler Platz machen“ nennt keine Frist. Code-Audit 11
       // R78-A22, 24.12.2026: Nach mehr als zehn Sekunden schrieb der Chat „Na endlich ist der vorbei“, und der Job blieb offen)
       this.stats.platz++;
       if (g.t - d.closeT < MUSTER.draengler.platz) {
         g.chat(g.chatLine(MUSTER_LINES.platz));
         g.eco.cheer('funny');
-      } else g.chat(g.chatLine(MUSTER_LINES.endlich));
+      } else d.abschied = true;
+    }
+    // Erst wenn sein Heck an unserer Nase vorbei ist, auch wenn die Rolle inzwischen endete.
+    if (d.abschied && c.s - g.player.s > (c.len + g.player.len) / 2) {
+      d.abschied = false;
+      g.chat(g.chatLine(MUSTER_LINES.endlich));
     }
   }
 
