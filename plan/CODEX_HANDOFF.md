@@ -1,5 +1,12 @@
 # Übergabe für Claude Code
 
+## Einsetzen der Verkehrsmuster · Lauf 69
+
+- [Drängler](https://github.com/Origamihase/racer/issues/541) brauchen auf ihrer Spur den Anlauf bis zum Spieler. Ist er belegt oder blinkt jemand hinein, versucht es das Muster 300 m später erneut.
+- [Polizeiruf](https://github.com/Origamihase/racer/issues/541#issuecomment-8241315792) mit dem Kombi 49 m vor dem Streifenwagen. Er behält Startpunkt und Zieltempo, kann aber das Mehrtempo bis zum Kombi abbauen. Die bezahlte Ehrenrunde behält ihre eigene Platzsuche.
+- [Wohnmobile](https://github.com/Origamihase/racer/issues/541#issuecomment-8242009512) lassen einen Lkw mit sichtbarem Heck bis 430 m stehen. Sie starten dann 30 m weiter voraus, wenn der zweite Platz frei ist. Ist er belegt, wird kein Fahrzeug entfernt.
+- In `verkehr` schlugen vorher 19 der 51 neuen Prüfungen an. Jetzt bestehen alle. Die Gegenproben umfassen das Anblinken, die freie Nachbarspur, trocken und nass bei 20 und 60 Hz und einen Tieflader am Ausweichplatz.
+
 ## Innenseite der Bastion und Vorhalle der Stiftskirche · Lauf 69
 
 [Messungen in Bielefeld und St. Goar](https://github.com/Origamihase/racer/issues/672#issuecomment-8241557755) · [Bildpaare](https://github.com/Origamihase/racer/tree/4ee158e0b50a748f3b712f1b8ff879d0f845eed5/platzbruecken)
