@@ -313,29 +313,93 @@ const real = {};
 // 1,23 s sprang die Polizei von 188 auf 80 km/h in einem Bild.
 {
   const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
-  for (const rain of [0, 1]) for (const fps of [20, 60]) for (const lage of ['vorn', 'blinkt', 'daneben']) {
-    const P = { s: 8500, x: LANE(2), speed: 170 * KMH, v: 170 * KMH, len: 4.7, w: 1.9 };
+  const { sirenAt } = await import('../src/game/game.js');
+  for (const ehrenrunde of [false, true]) for (const rain of [0, 1]) for (const fps of [20, 60]) for (const lage of ['vorn', 'blinkt', 'daneben']) {
+    const vSpieler = (ehrenrunde ? 60 : 170) * KMH;
+    const P = { s: 8500, x: LANE(2), speed: vSpieler, v: vSpieler, len: 4.7, w: 1.9 };
     const B = buehne({ spieler: P, keim: 3, env: { difficulty: 1, leftOpen: true, rain } });
     const h = 1 / fps;
     B.tr.update(h, 0, P, B.env);
     const c = B.auto(8379, lage === 'vorn' ? 1 : 2, 80, { kind: 'kombi' });
     if (lage === 'blinkt') B.wechsle(c, 1);
-    const pol = B.tr.police(P.s, 'Polizei', P.speed);
-    const ort = `Polizei mit Kombi ${lage}, Regen ${rain}, ${fps} Hz`;
+    const pol = B.tr.police(P.s, 'Polizei', P.speed, { ehrenrunde });
+    const ort = `${ehrenrunde ? 'Ehrenrunde' : 'Polizei'} mit Kombi ${lage}, Regen ${rain}, ${fps} Hz`;
     ok(pol?.s === 8330 && pol.v0 > P.speed, ort + ' verfehlt Start oder Wunschtempo');
     if (!pol) continue;
     if (lage === 'daneben') ok(pol.speed === pol.v0, ort + ' bremst ohne Hindernis');
     else ok(pol.speed > c.speed && pol.speed < pol.v0, ort + ' passt das Anfangstempo nicht an');
-    let sprung = 0;
-    for (let i = 1; i <= 2 * fps; i++) {
+    let sprung = 0, ton = false;
+    for (let i = 1; i <= (ehrenrunde ? 30 : 2) * fps; i++) {
       const s = pol.s, v = pol.speed;
       P.s += h * P.speed;
       B.tr.update(h, i * h, P, B.env);
       sprung = Math.max(sprung, Math.abs(pol.s - s - (v + pol.speed) * h / 2));
+      if (sirenAt(pol.s - P.s) > 0) ton = true;
+      if (pol.s > P.s) break;
     }
+    if (ehrenrunde) ok(ton && pol.s > P.s, ort + ' kommt nicht hörbar vorbei');
     ok(sprung < 0.05 && B.tr.cars.includes(pol), ort + ' springt im Spiegel um ' + sprung.toFixed(3) + ' m');
   }
 }
+
+// Ein schnelles Auto nähert sich von hinten. Die erste freie Stelle lässt
+// ihm keinen Bremsweg, vor dem Kombi reicht er. Ohne Ruf gibt es keinen Sprung.
+{
+  const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
+  const { FAHRER } = await import('../src/world/fahrer.js');
+  for (const ruf of ['ohne', 'normal', 'bezahlt']) {
+    const P = { s: 8500, x: LANE(3), v: 60 * KMH, speed: 60 * KMH, len: 4.7, w: 1.9 };
+    const B = buehne({ keim: 3, spieler: P, env: { difficulty: 1, rain: 0, leftOpen: false } });
+    const dt = 1 / 30;
+    B.tr.update(dt, 0, P, B.env);
+    const kombi = B.auto(8376, 0, 65, { kind: 'kombi' });
+    const h = B.auto(8284, 0, 210, { kind: 'sport' });
+    if (ruf !== 'ohne') {
+      const pol = B.tr.police(P.s, 'X', P.speed, { ehrenrunde: ruf === 'bezahlt' });
+      ok(pol && pol.s > kombi.s && pol.s <= P.s - 60, ruf + ' setzt die Polizei in den Bremsweg');
+    }
+    let bremse = 0;
+    for (let i = 1; i <= 150; i++) {
+      const v = h.speed;
+      P.s += P.speed * dt;
+      B.tr.update(dt, i * dt, P, B.env);
+      bremse = Math.max(bremse, (v - h.speed) / dt);
+    }
+    ok(bremse <= FAHRER.bNot + 0.01, ruf + ' verzögert den Hintermann um ' + bremse.toFixed(2) + ' m/s²');
+  }
+}
+
+// Steht Mini Adam auf derselben Spur auf der Bremse, reicht der Abstand
+// zum anderen Wagen allein nicht. Der Auffahrschutz darf nicht eingreifen.
+{
+  const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
+  const { FAHRER } = await import('../src/world/fahrer.js');
+  const { Player } = await import('../src/game/player.js');
+  for (const rain of [0, 1]) for (const fps of [20, 60]) for (const v of [60, 200]) for (const u of [v - 5, v, v + 1, v + 5]) {
+    const P = new Player();
+    P.reset({ vmax: 3, bremse: 2 });
+    Object.assign(P, { s: 8500, x: LANE(1), speed: v * KMH, cruiseSet: v * KMH });
+    const h = 1 / fps;
+    const B = buehne({ spieler: P, keim: 3, env: { difficulty: 1, leftOpen: true, rain } });
+    B.tr.update(h, 0, P, B.env);
+    const c = B.auto(8376, 1, u, { kind: 'kombi' });
+    const pol = B.tr.police(P.s, 'DANKE, CHAT!', P.speed, { ehrenrunde: true });
+    const ort = 'Ehrenrunde hinter Spieler ' + v + ', Kombi ' + u + ', Regen ' + rain + ', Hz ' + fps;
+    ok(pol && pol.s <= P.s - 60 && pol.v0 > P.speed && (u < v ? pol.s - c.s >= 40 + c.len : pol.s === 8330), ort + ' verfehlt Start oder Wunschtempo');
+    if (!pol) continue;
+    let sprung = 0, bremse = 0, abstand = Infinity;
+    for (let i = 1; i <= 8 * fps; i++) {
+      const s = pol.s, w = pol.speed, u0 = c.speed;
+      P.update(h, { steer: 0, brake: P.speed > 0.1 ? 1 : 0 }, { wet: rain });
+      B.tr.update(h, i * h, P, B.env);
+      sprung = Math.max(sprung, Math.abs(pol.s - s - (w + pol.speed) * h / 2));
+      bremse = Math.max(bremse, (w - pol.speed) / h, (u0 - c.speed) / h);
+      if (Math.abs(P.x - pol.x) < (P.w + pol.w) / 2) abstand = Math.min(abstand, Math.abs(P.s - pol.s) - (P.len + pol.len) / 2);
+    }
+    ok(sprung < 0.05 && bremse <= FAHRER.bNot + 0.01 && abstand > 0.5 && B.tr.cars.includes(pol), ort + ' springt, Verzögerung ' + bremse.toFixed(2) + ', Abstand ' + abstand.toFixed(2));
+  }
+}
+
 
 // --- Polizei und Megafon nur auf der Autobahn, auf der Mini Adam fährt (Audit 11, R9-V2, 19.12.2026) ---------------
 // Fährt er woanders (passive: Landstraße, Ort, Ladepark, Ausfahrt), ist der Verkehr der Autobahn nicht seiner: Die

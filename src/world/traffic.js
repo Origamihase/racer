@@ -21,7 +21,7 @@
 //
 // Gemessen wird das alles ohne Grafik in tools/verkehr-mess.mjs, die Grenzen stehen in tools/verkehrski-test.mjs.
 import * as THREE from 'three';
-import { planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
+import { CAR_TYPES, planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
 import { ROAD } from '../textures.js';
 import { brakeDecel } from '../game/player.js';
 import { ONCOMING } from './road.js';
@@ -2923,31 +2923,56 @@ export class Traffic {
       }
     }
     if (s > grenze || this.workClosed(lane, s, 600)) return null;
-    if (!this.laneFree(lane, s, abstand)) {
-      // Jede mögliche Lücke beginnt am Ende des Abstands zu einem Wagen. Auch schmale
-      // Lücken zwischen zwei Wagen treffen, unabhängig von ihrer Reihenfolge im Feld.
+    // Das Wunschtempo bleibt höher als das des Spielers, damit die Sirene auch vorbeikommt.
+    // Das Anfangstempo hängt dagegen von der Lücke ab, auch bei der bezahlten Runde.
+    const v = Math.max(185 * KMH, vPlayer + POLICE_GAIN);
+    const laenge = CAR_TYPES.kombi.L;
+    const hier = (o) => laneOverlap(o, lane) || o.change?.to === lane;
+    const freiBei = (o, d) => Math.max(0, d - (o.len + laenge) / 2 - FAHRER.luecke.min);
+    const mehr = (o, d) => Math.sqrt(2 * FAHRER.sicher * freiBei(o, d));
+    const p = this.hin.P;
+    const gleicheSpur = laneOverlap(p, lane);
+    const anlauf = (ort) => {
+      if (!this.laneFree(lane, ort, abstand)) return null;
+      let tempo = v;
+      // Mini Adam steht separat von den NPCs. Er kann sofort mit den stärksten Bremsen anhalten.
+      if (gleicheSpur) {
+        const weg = freiBei(p, sPlayer - ort) + bremswegAdam(Math.max(0, p.speed));
+        tempo = Math.min(tempo, Math.sqrt(2 * FAHRER.bNot * weg));
+      }
+      for (const o of this.cars) if (o.s > ort && hier(o)) {
+        const d = o.s - ort;
+        tempo = Math.min(tempo, Math.max(0, o.speed) + mehr(o, d));
+        // Der Wagen dazwischen bremst dann ebenfalls. Beide Anhaltewege vergleichen,
+        // mit einer Sechstelsekunde Reserve wie in laengs.
+        if (gleicheSpur && o.s < sPlayer) {
+          const rest = Math.max(0, freiBei(o, d) - v / 6);
+          tempo = Math.min(tempo, Math.sqrt(o.speed ** 2 + 2 * FAHRER.bNot * rest));
+        }
+      }
+      // Wer schon hinter der Lücke ist, muss sein Mehrtempo noch abbauen können.
+      for (const o of this.cars) if (o.s < ort && hier(o) && o.speed > tempo + mehr(o, ort - o.s)) return null;
+      return tempo;
+    };
+    let los = anlauf(s);
+    if (los === null) {
+      // Jede mögliche Lücke beginnt am Ende des Abstands zu einem Wagen.
+      // Auch schmale Lücken treffen, unabhängig von der Reihenfolge im Feld.
       let frei = Infinity;
       for (const c of this.cars) {
         if (c.s >= grenze) continue;
         const ab = Math.min(grenze, c.s + c.len + abstand + 1e-6); // Rundung am Rand
-        if (ab > s && ab < frei && this.laneFree(lane, ab, abstand)) frei = ab;
+        if (ab <= s || ab >= frei) continue;
+        const tempo = anlauf(ab);
+        if (tempo === null) continue;
+        frei = ab;
+        los = tempo;
       }
       if (frei > grenze || this.workClosed(lane, frei, 600)) return null;
       s = frei;
     }
     this.policeText = text;
-    // (schneller als der Wagen, auch wenn Mini Adam rast: Sonst fuhr sie mit Martinshorn ewig unsichtbar hinter ihm her –
-    // Testfahrt 11.12.2026: „Ich höre oft eine Polizeisirene, aber sehe keine Polizei“)
-    const v = Math.max(185 * KMH, vPlayer + POLICE_GAIN);
-    const car = this.spawn(s, lane, { kind: 'polizei', speed: v, behavior: 'polizei' });
-    // Beim gewöhnlichen Ruf kann die erste Lücke hinter einem langsamen Wagen liegen.
-    // Das Mehrtempo muss sich bis zu seinem Heck abbauen lassen. Das Zieltempo bleibt.
-    if (!ehrenrunde) for (const o of this.cars) {
-      if (o.s <= s || (!laneOverlap(o, lane) && o.change?.to !== lane)) continue;
-      const frei = o.s - s - (o.len + car.len) / 2 - FAHRER.luecke.min;
-      car.speed = Math.min(car.speed, Math.max(0, o.speed) + Math.sqrt(2 * FAHRER.sicher * Math.max(0, frei)));
-    }
-    car.v0 = v;
+    const car = this.spawn(s, lane, { kind: 'polizei', speed: los, v0: v, behavior: 'polizei' });
     // im Einsatz: Sie bleibt auf ihrer Spur, statt sich rechts einzuordnen, und nimmt auf niemanden Rücksicht – die
     // anderen machen ihr Platz (decide, Blaulicht)
     car.f.rechts = 0;
