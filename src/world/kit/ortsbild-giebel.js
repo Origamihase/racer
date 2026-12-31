@@ -36,7 +36,9 @@ export function versetzt(pts, weit) {
 export function giebelwand(b, rand, { dick = 0.6, breit = 0.3, vor = 0.07, wand, stein }) {
   const pts = ganz(rand);
   b.F.extrude(versetzt(pts, breit / 2), -dick, 0, wand);
-  b.F.extrude([...pts, ...versetzt(pts, breit).reverse()], -dick - 0.05, vor, stein);
+  // (sie beginnt 1 cm tiefer als die Wand: Beide Unterseiten lägen sonst in einer Ebene und flimmerten)
+  const fuss = pts.map(([x, y], i) => [x, i && i < pts.length - 1 ? y : y - 0.01]);
+  b.F.extrude([...fuss, ...versetzt(fuss, breit).reverse()], -dick - 0.05, vor, stein);
 }
 
 /** Spitze aus Stein: Würfel, darauf eine schlanke Pyramide. */

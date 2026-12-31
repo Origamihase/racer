@@ -82,7 +82,7 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
       masswerk(b, 0, 14.5, 1.15, 2.75, 2, hell, 0.14);
       b.at(0, 0, 0.09, 0, () => ringUhr(b, 0, traufe + 0.85, 1.5, turm));
       if (!lod) for (const [s, zahl] of [[-1, '17'], [1, '32']]) ziffern(b, zahl, s * 1.45, 17.15, 0.42, P.gold);
-      if (!lod) for (const y of [5.4, 11.2]) loch(b, 0, y, 0.24, 1);
+      if (!lod) b.at(0, 0, 0.08, 0, () => { for (const y of [5.4, 11.2]) loch(b, 0, y, 0.24, 1); }); // (unten ist der Turm auf jeder Seite 8 cm dicker)
     });
     for (const x of [-1.9, 1.9]) for (const z of [-1.9, 1.9]) {
       b.dach(() => F.frust(x, traufe - 0.1, z, 1.1, 1.1, 0.5, 0.5, 4.75, kupfer, { skip: 'b' }));

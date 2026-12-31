@@ -273,7 +273,7 @@ export const domLampertheim = bauwerk(18, 16, 32.4, b => {
     // Strebepfeiler an den Ecken, oben je eine kleine Spitze
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       F.box(sx * 2.85, 0, sz * 2.85, 1.05, 11.4, 1.05, stein, { skip: 'b' });
-      F.box(sx * 2.7, 11.4, sz * 2.7, 0.9, 8.2, 0.9, stein, { skip: 'b' });
+      F.box(sx * 2.7, 11.39, sz * 2.7, 0.9, 8.21, 0.9, stein, { skip: 'b' });
       spire(F, ngon(4, 0.8, TAU / 8, 0, 0, sx * 2.7, sz * 2.7), 19.6, 22.6, helm, { ax: sx * 2.7, az: sz * 2.7, bottom: true });
     }
     b.at(0, 0, w / 2, 0, () => {

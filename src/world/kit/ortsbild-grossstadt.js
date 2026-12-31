@@ -160,7 +160,7 @@ export const rathausMuenchen = klinker(quader(bauwerk(47.4, 13.4, 39.4, b => {
   // Der Eckturm links hat über dem Dach zwei Geschosse mit einem Umgang
   tuermchen(-22.1, 1.12, 3.4, 15.2, 17.8, stein);
   b.at(-22.1, 0, z + 0.05, 0, () => loft(F, [[achteck(1.2), 12.6], [achteck(1.46), 12.8], [achteck(1.46), 13.4]], stein, { bottom: true }));
-  b.at(-22.1, 0, z + 0.05, 0, () => spire(F, achteck(0.3), 17, 19.8, stein));
+  b.at(-22.1, 0, z + 0.05, 0, () => spitzhelm(b, 17, 19.8, 0.3, stein)); // (mit der goldenen Kugel, die der untere Helm verschluckt)
 
   // Schaugiebel: unten drei große Bögen, darüber die offene Laube, der Saal mit seinen Maßwerkfenstern und der Giebel mit den Fialen
   const xg = 11.55;

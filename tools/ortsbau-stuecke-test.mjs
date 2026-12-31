@@ -105,15 +105,13 @@ if (!nur || 'carVanSurf'.includes(nur)) {
 // Nichts hängt in der Luft, auch an Häusern (jeder Baustil), Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht oder hängt an
 // einem anderen Baustein (Schilder und Lichterketten des Weihnachtsmarkts an ihren Masten: weihnachtsmarkt-test; Drähte von
 // Strommast zu Strommast: vorstadt-test).
-// FREI: Container zwischen den Riegeln des Hochregals (die verdecken die Lücke), Leuchten an Seilen, die nicht gezeichnet
-// sind, und Wagenkästen ohne Boden, 5 cm über ihren Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort
-// nichts, was sie trägt).
+// FREI: Container zwischen den Riegeln des Hochregals (die verdecken die Lücke) und Wagenkästen ohne Boden, 5 cm über ihren
+// Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort nichts, was sie trägt).
 const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post', 'xmasBogen', 'xmasSchild', 'xmasSchildNuernberg', 'xmasSchildGifhorn', 'xmasSchildPortugal', 'xmasSchildPolen', 'stromleitung']);
 // Auch diese Teile mitmessen, damit eine neue Lücke nicht unbegrenzt groß werden kann.
 // Größte freie Ausdehnung in Metern im 12,5-cm-Raster von schwebt.
 const FREI = new Map([
-  ['frachthalle', 3.125], ['verladehalle_ab', 3.125], ['verladehalle_an', 3.125],
-  ['shuttle_wagen', 26], ['lok', 18.5], ['shuttle_lok', 19.625],
+  ['frachthalle', 3.125], ['shuttle_wagen', 26], ['lok', 18.5], ['shuttle_lok', 19.625],
 ]);
 const unbenutzt = new Set([...FREI.keys()].filter((n) => !nur || n.includes(nur)));
 const SCHIENE = new Set(['prellbock', 'autozug_wagen']);

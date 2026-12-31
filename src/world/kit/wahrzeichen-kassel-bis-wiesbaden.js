@@ -185,7 +185,7 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
     const ds = near ? 32 : 16;
     F.kuppel(0, H0 + 0.6, zc, [[20.6, 0], [17.6, 2], [15.2, 4.6], [13.7, 7.8], [12.9, 11.4], [12.8, 14.6]], D.sand, { seg: ds, top: false });
     F.lathe(0, 38, zc, [[12.8, 0], [13.3, 0.3], [13.3, 0.9], [12.3, 1.3]], D.light, { seg: ds, bottom: true });
-    F.kuppel(0, 39.2, zc, [[12.2, 0], [12.35, 2.4], [12.25, 6], [11.8, 9.6], [10.8, 13.2], [9.2, 16.6], [7.2, 19.4], [5.1, 21.6], [4.7, 22.4]], D.sand, { seg: ds, g: [0.94, 1.05], top: false });
+    F.kuppel(0, 39.2, zc, [[12.2, 0], [12.35, 2.4], [12.25, 6], [11.8, 9.6], [10.8, 13.2], [9.2, 16.6], [7.2, 19.4], [5.1, 21.6], [4.7, 22.6]], D.sand, { seg: ds, g: [0.94, 1.05], top: false });
     for (const [y, r] of [[41.3, 12.32], [44, 12.28]]) F.lathe(0, y, zc, [[r, 0], [r + 0.22, 0.12], [r + 0.22, 0.42], [r, 0.55]], D.light, { seg: ds, top: false, bottom: true });
     for (let k = 0; k < 8; k++) b.at(0, 0, zc, k * Math.PI / 4, () => {
       // Fenster in der Glocke, weiter oben kleine Luken
@@ -554,7 +554,7 @@ landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, titl
   b.dach(() => F.frust(tx, 46.6, tz, 19.6, 19.6, 14.7, 14.7, 2.2, C.blech, { skip: 'tb' }));
   stufe(14.6, 48.7, 6.9, 4, 2, [0.55, 0.65], 2.3);
   // Sockel mit zwei schmalen Fenstern, darauf der dunkle Schaft und das U nach allen vier Seiten
-  F.box(tx, 55.9, tz, 7.5, 2.2, 7.5, C.beton, { skip: 'tb' });
+  F.box(tx, 55.9, tz, 7.5, 2.5, 7.5, C.beton, { skip: 'tb' });
   for (const [y, w] of [[57.6, 8], [58.3, 7.8]]) F.box(tx, y, tz, w, 0.5, w, C.beton, { bottom: true });
   if (near) b.at(tx, 0, tz + 3.75, 0, () => b.sides(7.5, 7.5, () => { for (const u of [-1.65, 1.65]) fenster(u, 56.15, 2.2, 0.75); }));
   F.cyl(tx, 58.7, tz, 1.3, 1.3, 4.6, C.dunkel, { seg: near ? 10 : 6 });

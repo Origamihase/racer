@@ -41,7 +41,7 @@ const [GX1, GZ] = [5.9, -4.2]; // rechte und vordere Wand des Glasbaus
 /** Pilaster um x: Sockel, Schaft und Kapitell. */
 function pilaster(b, x, w, [y0, y1], farbe, kapitell = FARBE.sims) {
   const { F, lod } = b;
-  F.box(x, y0, 0.13, w, y1 - y0, 0.3, farbe, { skip: 'kb' });
+  F.box(x, y0, 0.13, w, y1 - y0, 0.3, farbe, { skip: 'kb', unten: !lod });
   F.box(x, y1 - 0.65, 0.2, w + 0.36, 0.65, 0.5, kapitell, { skip: 'kt', bottom: true });
   if (lod) return;
   F.box(x, y0, 0.2, w + 0.24, 0.4, 0.44, kapitell, { skip: 'kb' });

@@ -540,7 +540,8 @@ export function baer(F, lod, farbe) {
 function baerchenpflanze(b) {
   const { F, lod } = b;
   const seg = lod ? 8 : 14;
-  F.lathe(0, 0, 0, [[0.3, 0], [0.4, 0.4], [0.45, 0.4], [0.46, 0.52], [0.4, 0.52]], [PAL.roof[2], PAL.roof[2], PAL.roof[0], PAL.roof[0]], { seg });
+  // (oben offen, der Rand geht innen bis zur Erde hinunter)
+  F.lathe(0, 0, 0, [[0.3, 0], [0.4, 0.4], [0.45, 0.4], [0.46, 0.52], [0.4, 0.52], [0.4, 0.48]], [PAL.roof[2], PAL.roof[2], PAL.roof[0], PAL.roof[0], PAL.roof[0]], { seg, top: false });
   F.disc(0, 0.485, 0, 0.42, PAL.timber, { up: true, seg });
   const laub = PAL.crown[1];
   // Zweige: an jeder Spitze sitzt ein Bärchen auf einem Blatt

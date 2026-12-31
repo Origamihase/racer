@@ -166,7 +166,7 @@ export const martinBamberg = quader(bauwerk(30, 17, 27.2, b => {
     for (const s of [-1, 1]) b.at(s * 9.15, 0, -1.1, 0, () => {
       const xn = -s * 0.3;
       nischenwand(b, 4.7, 10.3, 15.2, [xn], 2.4, 4.5, 1.2, stein);
-      F.box(xn, 10.3, -1.25, 2.5, 4.7, 0.1, tief, { skip: 'kb' });
+      F.box(xn, 10.3, -1.25, 2.5, 4.7, 0.1, tief, { skip: 'kb', unten: true });
       F.box(0, 10.3, -1.415, 4.7, 4.9, 0.37, stein, { skip: 'b' });
       b.at(xn, 0, -1.2, 0, () => { for (const [y, h] of [[11.1, 0.95], [13.1, 0.85]]) { F.box(0, y - 0.12, 0.05, 1.2, h + 0.26, 0.1, zier, { skip: 'k', bottom: true }); G.rect(0, y, 0.11, 0.9, h, glas); } });
       bogen(xn, 13.4, 2.4, 1.4, 0.26);

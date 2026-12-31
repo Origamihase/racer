@@ -200,7 +200,8 @@ export const castelloMailand = klinker(quader(bauwerk(46, 13.4, 33.1, b => {
     });
     wand(2.76, (_, seite) => {
       if (seite === 'r' || seite === 'l') {
-        for (const x of [-1.3, 1.3]) bogenfenster(x, 17.6, 0.4, 0.9);
+        // (die Wand läuft hier noch schräg zu und steht unten 6 cm weiter vorn)
+        b.at(0, 0, 0.06, 0, () => { for (const x of [-1.3, 1.3]) bogenfenster(x, 17.6, 0.4, 0.9); });
         return;
       }
       // die große Uhr: Zifferblatt mit Sonne, darum ein Kranz mit zwölf runden Scheiben, oben ein kleines Dach

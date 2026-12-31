@@ -1017,6 +1017,7 @@ export function house(b, p) {
   });
   const bay = p.bay === undefined || shop ? -1 : p.bay === true ? (dcol + 1) % cols : p.bay;
   const bayF = p.bayFloors ?? 1;
+  const erkerB = Math.min(w / cols + 0.7, 2.7);
   // Unter der Traufe bleibt die ganze Fasche frei (winA: 11 cm hoch und tief).
   // gable hebt die Ziegel um 7 cm an, die Dachplatte ist bis zu 1,1 × t dick.
   // Gleiche Scheibenhöhe in der Nah- und Fernform, auch an seitlichen Traufen.
@@ -1067,12 +1068,17 @@ export function house(b, p) {
     if (p.stoop && base > 0.4) stoop(b, colX(dc), p.doorW ?? 1.05, base); // (sein Überstand zählte nie: gleich danach 0,45)
     over = 0.45;
     if (near && p.lamp !== false) {
-      // Laterne neben der Tür
-      const lx = colX(dc) + (p.doorW ?? 1.05) / 2 + 0.3;
-      F.box(lx, base + 1.95, 0.06, 0.07, 0.07, 0.12, PAL.darkMetal);
-      G.lathe(lx, base + 1.78, 0.13, [[0.05, 0], [0.09, 0.04]], PAL.darkMetal, { seg: 6, bottom: true, top: false });
-      G.lathe(lx, base + 1.78, 0.13, [[0.09, 0.04], [0.09, 0.2]], 0xffe9a8, { seg: 6, top: false, licht: true });
-      G.lathe(lx, base + 1.78, 0.13, [[0.09, 0.2], [0.02, 0.27]], PAL.darkMetal, { seg: 6 });
+      // Laterne neben der Tür. Steht dort der Erker, hängt sie auf der anderen Seite (sie steckte in seiner Wand), und unter einer
+      // tiefen Traufe hängt sie so weit unten, dass man sie von der Straße sieht
+      const neben = (p.doorW ?? 1.05) / 2 + 0.3;
+      const imErker = bay >= 0 && Math.abs(colX(dc) + neben - colX(bay)) < erkerB / 2 + 0.12;
+      const lx = colX(dc) + (imErker ? -neben : neben);
+      const traufe = roof === 'side' ? H + 0.07 - ((p.oe ?? 0.58) * rh) / (span / 2) - (p.roofT ?? 0.24) : roof === 'hip' ? H - 0.17 : H;
+      const ly = Math.min(base + 1.78, traufe - 0.3);
+      F.box(lx, ly + 0.17, 0.06, 0.07, 0.07, 0.12, PAL.darkMetal);
+      G.lathe(lx, ly, 0.13, [[0.05, 0], [0.09, 0.04]], PAL.darkMetal, { seg: 6, bottom: true, top: false });
+      G.lathe(lx, ly, 0.13, [[0.09, 0.04], [0.09, 0.2]], 0xffe9a8, { seg: 6, top: false, licht: true });
+      G.lathe(lx, ly, 0.13, [[0.09, 0.2], [0.02, 0.27]], PAL.darkMetal, { seg: 6 });
     }
   }
   // Laubengang vor dem Erdgeschoss (Bern, Thun, Innsbruck, Turin): Pfeiler zwischen den Achsen, Bögen darüber,
@@ -1157,7 +1163,7 @@ export function house(b, p) {
   // Erker neben der Tür (über bayFloors Geschosse), mit kleinem Walmdach
   if (bay >= 0) {
     const bx = colX(bay);
-    const bw = Math.min(w / cols + 0.7, 2.7);
+    const bw = erkerB;
     const bh = gh + (bayF - 1) * fh - 0.15;
     T.box(bx, base, jet + 0.35, bw, bh, 0.7, wand, { skip: 'b', g: [0.92, 1] });
     for (let f = 0; f < bayF; f++) {
@@ -1183,7 +1189,7 @@ export function house(b, p) {
     // Neben einem Erker über zwei Geschosse endet der Balkon an dessen Seite: Über die ganze Front liefe er durch das Erkerfenster
     let [x0, x1] = [-w / 2, w / 2];
     if (bay >= 0 && bayF > 1) {
-      const [bx, halb] = [colX(bay), Math.min(w / cols + 0.7, 2.7) / 2 - 0.25]; // (balcony lässt an jedem Ende 25 cm frei)
+      const [bx, halb] = [colX(bay), erkerB / 2 - 0.25]; // (balcony lässt an jedem Ende 25 cm frei)
       if (bx >= 0) x1 = bx - halb;
       else x0 = bx + halb;
     }

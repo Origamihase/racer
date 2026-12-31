@@ -128,7 +128,7 @@ function saeulenhalle(b) {
   // die Wände links und rechts der Halle, dahinter der Vorbau bis zum Kirchenschiff
   for (const s of [-1, 1]) F.box(s * (HB - 0.85), BODEN - 0.03, (RUECK - 1.1) / 2, 1.7, TRAUFE - 0.3 - BODEN, -RUECK - 1.1, halle, { skip: 'kb' });
   F.box(0, 0, (RUECK + ENDE) / 2, 2 * HB, TRAUFE - 0.3, RUECK - ENDE, halle, { skip: 'b' });
-  F.box(0, KOPF - 0.02, (GV + RUECK) / 2, 2 * GB, TRAUFE - KOPF - 0.3, GV - RUECK, farbe, { skip: 'kb' });
+  F.box(0, KOPF - 0.02, (GV + RUECK) / 2, 2 * GB, TRAUFE - KOPF - 0.3, GV - RUECK, farbe, { skip: 'kb', unten: true });
   F.quad([-HB + 1.6, KOPF - 0.02, RUECK], [HB - 1.6, KOPF - 0.02, RUECK], [HB - 1.6, KOPF - 0.02, GV], [-HB + 1.6, KOPF - 0.02, GV], decke);
   b.at(0, 0, RUECK, 0, () => {
     F.rect(0, BODEN, 0.03, 2 * HB - 3.4, KOPF - BODEN, innen);

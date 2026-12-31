@@ -204,7 +204,7 @@ export const muensterBonn = quader(bauwerk(46.8, 17, 41.7, b => {
       feld(w, 9.9, 10.6, 8, 0.5, 0.06);
       b.at(0, 0, -0.12, 0, () => { for (const x of [-0.42, 0.42]) loecher(x, 8.4, 0.5, 1.3); });
       for (const y of [3.3, 5.9, 8.1]) F.box(0, y, 0.03, w + 0.06, 0.2, 0.18, y > 5 ? dunkel : hell, { skip: 'k', bottom: true });
-      for (const s of [-1, 1]) kante(s * 1.88, 1.4, 10.6, 0.46, 0.14, 0.92);
+      for (const s of [-1, 1]) kante(s * 1.88, 1.39, 10.6, 0.46, 0.14, 0.92);
     }
     // darüber liegt die Wand wieder hinter den Blendbögen
     const zurueck = ab < 1 ? 0.12 : 0;
@@ -255,8 +255,7 @@ export const muensterBonn = quader(bauwerk(46.8, 17, 41.7, b => {
       fenster(0, 5.15, 0.82, 2.4, 0.18);
       // die kleine Galerie unter dem Dach
       F.rect(0, 8.54, 0.012, w - 0.1, 1.0, loch);
-      nischenwand(b, w, 8.54, 9.98, [-0.69, -0.23, 0.23, 0.69].map(x => x * 1.1), 0.4, 0.85, 0.02, tuff);
-      if (!lod) b.at(0, 0, 0.04, 0, () => { nischenwand(b, w, 8.54, 9.98, [-0.69, -0.23, 0.23, 0.69].map(x => x * 1.1), 0.4, 0.85, 0.12, tuff); });
+      b.at(0, 0, 0.04, 0, () => nischenwand(b, w, 8.54, 9.98, [-0.69, -0.23, 0.23, 0.69].map(x => x * 1.1), 0.4, 0.85, 0.12, tuff));
     }));
     for (let k = -2; k <= 2; k++) b.at(0, 0, 0, k * 36 * GRAD, () => b.at(0, 0, R + 0.02, 0, () => { kante(0, 0.85, 8.36, 0.6, 0.3); F.box(0, 8.54, 0, 0.5, 1.44, 0.3, hell, { skip: 'tkb' }); }));
   });

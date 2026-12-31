@@ -1507,7 +1507,8 @@ class Part {
 
   /**
    * Pyramidenstumpf: unten w0 × d0, oben w1 × d1, Mitte (x, z), Fuß bei y. o.skip: Seiten weglassen
-   * (f vorne +z, k hinten −z, l links −x, r rechts +x, t oben, b unten; unten nur, wo man nicht hinaufschaut: hochOben).
+   * (f vorne +z, k hinten −z, l links −x, r rechts +x, t oben, b unten). Hoch oben an Wahrzeichen bleibt die Unterseite trotz 'b'
+   * (hochOben), außer mit o.unten: Dann zeichnet sie der Aufrufer selbst, oder der Kasten steckt mit dem Fuß im nächsten Teil.
    */
   frust(x, y, z, w0, d0, w1, d1, h, col, o) {
     const a = w0 / 2;
@@ -1520,7 +1521,7 @@ class Part {
       x - c, Y, z - e, x + c, Y, z - e, x + c, Y, z + e, x - c, Y, z + e,
     ];
     let skip = (o && o.skip) || '';
-    if (skip.includes('b') && this.hochOben(x, y, z)) skip = skip.replace('b', '');
+    if (skip.includes('b') && !o.unten && this.hochOben(x, y, z)) skip = skip.replace('b', '');
     const breit = this.eckquader(col);
     if (breit && Math.max(Math.min(w0, w1), Math.min(d0, d1)) > 2 * breit) return this._mauerkasten(P, breit, skip, col, o);
     const idx = [];
@@ -2669,7 +2670,7 @@ export class Bau {
     if (o.sill !== false) {
       // tiefere Bank mit dunkler Unterseite
       const sc = o.sillCol ?? PAL.stone;
-      G.box(x, y - fw - 0.065, 0.11, w + 2 * fw + 0.16, 0.065, 0.22, sc, { skip: 'klrb' });
+      G.box(x, y - fw - 0.065, 0.11, w + 2 * fw + 0.16, 0.065, 0.22, sc, { skip: 'klrb', unten: true });
       G.quad([x - w / 2 - fw - 0.08, y - fw - 0.065, 0.22], [x - w / 2 - fw - 0.08, y - fw - 0.065, 0], [x + w / 2 + fw + 0.08, y - fw - 0.065, 0], [x + w / 2 + fw + 0.08, y - fw - 0.065, 0.22], mix(sc, LAIBUNG, 0.6));
     }
     if (o.shutter) {

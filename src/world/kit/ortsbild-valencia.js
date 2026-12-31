@@ -263,7 +263,7 @@ export const plazaValencia = quader(klinker(bauwerk(46, 17, 26.4, b => {
     loft(F, [[achteck(r), 12], [achteck(r), 24]], kalk, { top: false });
     loft(F, [[achteck(r + 0.1), 23.8], [achteck(r + 0.25), 24], [achteck(r + 0.25), 24.3], [achteck(r - 0.3), 24.35]], sockel, { bottom: true });
     loft(F, [[achteck(r + 0.02), 18.6], [achteck(r + 0.2), 18.8], [achteck(r + 0.2), 19], [achteck(r + 0.02), 19.15]], sockel, { bottom: true });
-    rundum(b, 8, r, () => F.box(0, 12, 0.02, 0.5, 12, 0.4, gotik, { skip: 'tb' }), Math.PI / 8);
+    rundum(b, 8, r, () => F.box(0, 11.98, 0.02, 0.5, 12.02, 0.4, gotik, { skip: 'tb' }), Math.PI / 8);
     rundum(b, 8, r * FLACH, i => {
       if (i > 2 && i < 6) return;
       for (const [y, hh] of [[14.4, 3.9], [19.3, 4.2]]) {

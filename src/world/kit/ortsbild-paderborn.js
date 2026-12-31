@@ -209,7 +209,7 @@ function giebelschmuck(b, i) {
   if (i === 3) {
     nische(-1, 0.72, 17.9, 2.7); nische(1, 0.72, 17.9, 2.7); nische(0, 1, 17.9, 5.7);
     F.rect(0.1, 18.3, 0.07, 0.38, 2, tief);
-    if (!lod) { rose(b, 0, 22.9, 0.42, 4, 0.16); for (const x of [-0.6, 0.6]) F.cyl(x, 17.9, 0.16, 0.11, 0.11, 3, rand, { seg: 5 }); F.box(0, 20.9, 0.12, 1.1, 0.16, 0.2, rand, { skip: 'k', bottom: true }); }
+    if (!lod) { b.at(0, 0, 0.05, 0, () => rose(b, 0, 22.9, 0.42, 4, 0.16)); for (const x of [-0.6, 0.6]) F.cyl(x, 17.9, 0.16, 0.11, 0.11, 3, rand, { seg: 5 }); F.box(0, 20.9, 0.12, 1.1, 0.16, 0.2, rand, { skip: 'k', bottom: true }); }
   }
   if (i === 4) {
     F.extrude(bluete(0, 23, 1.3, 4, lod ? 3 : 5), 0, 0.05, blende, FLACH); flach(b, circle(0.24, 6), 0, 23, 0.08, tief);

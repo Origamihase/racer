@@ -75,8 +75,8 @@ function giebel(b, x, stufen, { figuren, fenster: loecher = [], dick = 0.5 }) {
   for (const [i, [halb, y, h]] of stufen.entries()) {
     F.box(x, y, -dick / 2, halb * 2, h, dick, putz, { bottom: true });
     F.box(x, y + h - 0.2, -dick / 2 + 0.06, halb * 2 + 0.3, 0.24, dick + 0.2, stein, { bottom: true });
-    beide(s => F.box(x + s * (halb - 0.16), y, -dick / 2 + 0.04, 0.36, h - 0.2, dick + 0.12, stein, { skip: 'tb' }));
-    if (!lod) for (let k = 1; k < halb; k++) if (halb > 2 && k % 2) beide(s => F.box(x + s * (halb - 0.16) * (k / (halb - 0.3)), y, 0.01, 0.24, h - 0.2, 0.09, stein, { skip: 'ktb' }));
+    beide(s => F.box(x + s * (halb - 0.16), y - 0.01, -dick / 2 + 0.04, 0.36, h - 0.19, dick + 0.12, stein, { skip: 'tb' }));
+    if (!lod) for (let k = 1; k < halb; k++) if (halb > 2 && k % 2) beide(s => F.box(x + s * (halb - 0.16) * (k / (halb - 0.3)), y - 0.01, 0.01, 0.24, h - 0.19, 0.09, stein, { skip: 'ktb' }));
     const auf = stufen[i + 1];
     if (!auf) continue;
     const [breit, hoch] = [halb - auf[0], auf[2] * 0.92];

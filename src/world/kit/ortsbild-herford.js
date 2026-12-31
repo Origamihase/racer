@@ -402,7 +402,7 @@ function markt5(b) {
   F.box(0, 2.66, 0.05, 2 * r - 0.04, 0.12, 0.12, schnitzrot, { skip: 'k', bottom: true });
   // erster Stock
   const eins = [-2.4, -0.98, 0.83, 2.33];
-  konsolen(b, [-3.36, -1.76, -0.12, 1.58, 3.36], Y2, Z[1] - Z[0]);
+  b.at(0, 0, Z[0], 0, () => konsolen(b, [-3.36, -1.76, -0.12, 1.58, 3.36], Y2, Z[1] - Z[0]));
   kasten(b, r, Y1, Y2, Z[0], t, balken, { skip: 'tk' });
   b.at(0, 0, Z[0], 0, () => {
     for (const x of eins) flugelfenster(b, x, 3.76, 1.02, 1.62, gruen, weiss);
@@ -433,7 +433,7 @@ function markt5(b) {
       if (!lod) { F.extrude(arch(x, 0.7, 10.36, 0.56, 6), 0.028, 0.04, glas, NUR); F.rect(x, 9.6, 0.04, 0.03, 0.74, tief); }
     }
   });
-  konsolen(b, [-1.72, -0.55, 0.65, 1.8], Y4, Z[3]);
+  b.at(0, 0, Z[2], 0, () => konsolen(b, [-1.72, -0.55, 0.65, 1.8], Y4, Z[3] - Z[2]));
   b.at(0, 0, Z[3], 0, () => {
     const dach = [first - 0.42, k];
     F.rect(0, Y4 + 0.03, 0.012, 3.7, 0.18, schnitzrot);

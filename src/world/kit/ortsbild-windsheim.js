@@ -249,8 +249,7 @@ function mitte(b) {
       for (let i = 0; i < 12; i++) b.xf([0, 0, 0], [0, 0, (-i * Math.PI) / 6], 1, () => F.rect(0, 0.64, 0.102, i % 3 ? 0.07 : 0.14, 0.22, weiss));
       // der schwarze Adler
       F.extrude(outward([[0, 0.34], [0.09, 0.2], [0.4, 0.3], [0.32, -0.08], [0.12, -0.06], [0.16, -0.36], [-0.16, -0.36], [-0.12, -0.06], [-0.32, -0.08], [-0.4, 0.3], [-0.09, 0.2]]), 0.1, 0.112, ziffer, EBEN);
-      strebe(b, 0, 0, 0.42, 0.5, gold, 0.06);
-      strebe(b, 0, 0, -0.36, -0.2, gold, 0.07);
+      b.at(0, 0, 0.115, 0, () => { strebe(b, 0, 0, 0.42, 0.5, gold, 0.06); strebe(b, 0, 0, -0.36, -0.2, gold, 0.07); });
     });
   });
 }
@@ -275,8 +274,8 @@ function sternenuhr(b) {
     for (const u of [-0.13, 0.11]) F.rect(u, 1.6, 0.14, 0.06, 0.12, hell);
   });
   else for (let i = 0; i < 4; i++) b.xf([0, 0, 0], [0, 0, (i * Math.PI) / 2], 1, () => F.rect(0, 1.02, 0.15, 0.3, 0.4, gold));
-  strebe(b, -0.5, -0.28, 1.2, 0.72, stufe, 0.08);
-  F.extrude(circle(0.19, lod ? 5 : 8, 1.3, 0.8), 0.155, 0.18, gold, { caps: 'f' });
+  b.at(0, 0, 0.145, 0, () => strebe(b, -0.5, -0.28, 1.2, 0.72, stufe, 0.08)); // der Zeiger vor allen Scheiben
+  F.extrude(circle(0.19, lod ? 5 : 8, 1.3, 0.8), 0.155, 0.195, gold, { caps: 'f' });
   F.extrude(circle(0.24, lod ? 5 : 8, -1.72, -0.72), 0.16, 0.185, gold, { caps: 'f' });
   F.extrude(circle(0.16, 6, -0.62, -0.1), 0.166, 0.19, gold, { caps: 'f' });
 }

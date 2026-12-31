@@ -112,7 +112,7 @@ function rueckwand(b) {
       F.box(x, hoch - 0.5, -0.45, 0.78, 0.5, 0.8, weiss, { skip: 't', bottom: true });
       if (!lod) for (const s of [-1, 1]) F.extrude(circle(0.27, 8).map(([px, py]) => [x + s * 0.44 + px, hoch - 0.36 + py]), -0.86, -0.02, weiss, { caps: 'f' });
     }
-    F.box(0, hoch, 0.03, 2 * w + 0.5, 1.36, 0.14, weiss, { skip: 'k', bottom: true });
+    F.box(0, hoch - 0.01, 0.03, 2 * w + 0.5, 1.37, 0.14, weiss, { skip: 'k', bottom: true });
     F.box(0, hoch + 1.36, 0.1, 2 * w + 0.7, 0.24, 0.32, weiss, { skip: 'k', bottom: true });
     // das Bogenfenster
     const y = 11.3;

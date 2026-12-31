@@ -767,7 +767,7 @@ function postMill(b, x, z) {
     if (near) for (let i = 1; i < 8; i++) F.box(0, 4.0 - (i * 3.8) / 8, -(i * 5.0) / 8, 1.4, 0.08, 0.3, M.plank);
     F.rod([0, 3.8, 0], [0, 0.5, -7.2], 0.17, M.plankDark, { seg: 4 });
     F.cyl(0, 0, -7.4, 0.25, 0.25, 0.6, M.plankDark, { seg: 5 });
-    G.rect(0, 4.1, 0.03, 1.0, 1.9, M.door);
+    b.at(0, 0, 0, Math.PI, () => G.rect(0, 4.1, 0.03, 1.0, 1.9, M.door)); // (zur Treppe hin, nicht in die Mühle)
   });
 }
 

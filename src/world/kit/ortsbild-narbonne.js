@@ -232,7 +232,7 @@ function durchgang(b) {
   F.rect(x, 0, v - 6.6, w, 7.4, dunkel);
   flach(b, arch(x - 0.1, 2.2, 0, 4.6, n), 0, 0, v - 6.5, putz);
   F.box(x + w / 2 - 0.2, 0, v - 6, 0.4, 7.4, 6, gasse, { skip: 'bt' });
-  for (const y of [7.4, 12.9, 17.6]) F.box(x, y, v + 0.04, w + 0.06, 0.26, 0.3, rippe, { skip: 'k', bottom: true });
+  for (const y of [7.38, 12.9, 17.6]) F.box(x, y, v + 0.04, w + 0.06, 0.26, 0.3, rippe, { skip: 'k', bottom: true });
   for (const u of [-1.75, -0.95, 0.75, 1.55]) { fenster(b, x + u, 9.2, 0.5, 2.3, v, { spitz: true }); fenster(b, x + u, 13.6, 0.5, 2.7, v); }
   for (const u of [-1.3, 1.2]) fenster(b, x + u, 18.4, 1.25, 3, v, { kreuz: true });
   F.box(x, 22.9, v - 4.4, w + 0.3, 0.3, 9.4, rippe, { bottom: true });

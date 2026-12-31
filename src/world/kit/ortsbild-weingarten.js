@@ -67,7 +67,7 @@ function gelaender(b, x, y, z, w, h, farbe = FARBE.sims) {
 function pilaster(b, x, w, y0, y1, farbe, kopf = 1.5) {
   const { F, lod } = b;
   const { kapitell, sims } = FARBE;
-  F.box(x, y0, 0.08, w, y1 - y0 - kopf, 0.2, farbe, { skip: 'kbt' });
+  F.box(x, y0, 0.08, w, y1 - y0 - kopf, 0.2, farbe, { skip: 'kbt', unten: true });
   F.box(x, y0, 0.12, w + 0.26, 0.42, 0.34, sims, { skip: 'k', bottom: true });
   if (lod) return void F.frust(x, y1 - kopf, 0.14, w, 0.32, w + 0.45, 0.6, kopf, kapitell, { skip: 'kt', bottom: true });
   // zwei Blattreihen, darüber eingerollte Ecken und die Platte

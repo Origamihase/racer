@@ -108,10 +108,12 @@ function sockel(b, w, d, h, o = {}) {
     }
     F.box(0, 2.66, 0.05, ein - 0.6, 0.14, 0.08, STAHL, { skip: 'k' });
     // (die Stangen halten an der Wand, auch wo der Sockel niedriger ist: Dort ragte ihr Ende in die Luft)
+    // (und am Pfeiler neben dem Eingang, wo einer steht: Die Platten steckten in ihm)
     const halt = Math.min(lad ? 5.4 : 5.9, h - 0.1);
+    const an = lad ? 0 : 0.34;
     for (const s of [-1, 1]) {
-      F.rod([s * (ein / 2 + 0.2), halt, 0.02], [s * (ein / 2 + 0.2), 4.3, 2.35], 0.05, STAHL, { seg: 5 });
-      F.box(s * (ein / 2 + 0.2), halt - 0.14, 0.03, 0.26, 0.26, 0.06, STAHL, { skip: 'k' });
+      F.rod([s * (ein / 2 + 0.2), halt, an + 0.02], [s * (ein / 2 + 0.2), 4.3, 2.35], 0.05, STAHL, { seg: 5 });
+      F.box(s * (ein / 2 + 0.2), halt - 0.14, an + 0.03, 0.26, 0.26, 0.06, STAHL, { skip: 'k' });
     }
     const n = Math.max(2, Math.round((w - ein) / 2 / 3.4));
     if (!lad) for (const s of [-1, 1]) for (let i = 0; i <= n; i++) P.box(s * (ein / 2 + 0.05 + ((w - ein) / 2 - 0.6) * (i / n)) + s * 0.25, 0.15, 0.17, 0.6, h - 0.15, 0.34, col, { skip: 'kbt', g: [0.82, 1.02] });

@@ -186,7 +186,7 @@ export const segelhochhaus = davorFrei(teil(46, 16, 47, b => {
     F.box(x, h + 1.4, z, 2.4, 1.1, 2, FASSADE.kiesel, { skip: 'b' });
   }
   const [kx, kz] = [19, -8.4];
-  G.lathe(kx, 1.45, kz, [[3.1, 0], [3, 1.6], [2.5, 3.2], [1.6, 4.6], [0.5, 5.7]], mix(P.petrol, P.glass, 0.4), { seg: lod ? 8 : 16, licht: true });
+  G.lathe(kx, 1.45, kz, [[3.1, 0], [3, 1.6], [2.5, 3.2], [1.6, 4.6], [0.5, 5.7]], mix(P.petrol, P.glass, 0.4), { seg: lod ? 8 : 16, licht: true, bottom: false });
   for (let i = 0; i < (lod ? 4 : 8); i++) { const a = i * TAU / (lod ? 4 : 8); [[3.14, 0], [3.04, 1.6], [2.54, 3.2], [1.64, 4.6], [0.5, 5.75]].reduce((p, q) => { F.rod([kx + cos(a) * p[0], 1.45 + p[1], kz + sin(a) * p[0]], [kx + cos(a) * q[0], 1.45 + q[1], kz + sin(a) * q[0]], 0.07, band, { seg: 4 }); return q; }); }
   F.lathe(kx, 7.1, kz, [[0.55, 0], [0.2, 0.7], [0.05, 3]], DECKE.kupfer, { seg: 6 });
   loft(F, [[circle(3.3, lod ? 8 : 16, kx, kz), 1.45], [circle(3.3, lod ? 8 : 16, kx, kz), 1.9]], FASSADE.kiesel, { smooth: 0.5 });

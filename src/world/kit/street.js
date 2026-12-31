@@ -1005,7 +1005,7 @@ prop('flowerTub', 'green', (b) => {
 prop('flowerTubSquare', 'green', (b) => {
   const { F } = b;
   F.rbox(0, 0, 0, 1.0, 0.55, 1.0, 0.1, CITY.wood, { seg: 2, prof: [[0, 0], [0, 0.5], [-0.03, 0.55]], ks: [0.8, 1, 1.05] });
-  b.organisch(() => F.box(0, 0.5, 0, 0.9, 0.04, 0.9, CITY.leafDark), true);
+  b.organisch(() => F.box(0, 0.52, 0, 0.88, 0.045, 0.88, CITY.leafDark), true); // (über dem Deckel des Kastens bei 0,55 m)
   strauss(b, 0, 0.53, 0, 0.45, 0.26, [PAL.red, PAL.signYellow, 0xf4a6c0], b.lod > 0 ? 5 : 12, 0.14, { eckig: true });
   return { w: 1.0, d: 1.0, h: 0.85, fleck: [1.4, 1.4] };
 });
