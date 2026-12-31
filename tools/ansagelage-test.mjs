@@ -8,6 +8,7 @@
 // - Was kam: jeder gesprochene Satz und jede Chatzeile in dem Augenblick, in dem sie kam.
 // - Was das Sprachstudio aus dem Chat zitiert oder zählt, steht dort auch (STUDIO_ZITATE).
 // Aufruf: node tools/ansagelage-test.mjs [--zeig] (--zeig nennt zu jeder Behauptung die Sätze, die sie aufstellen)
+import { Speech } from '../src/speech.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CHAT, STUDIO, STUDIO_ZITATE } from '../src/data.js';
 import { STAPEL } from '../src/game/durchsagen.js';
@@ -123,12 +124,14 @@ function fahre(driver, seed, min, geschieht, leer, ort) {
       zahl[i].kam++;
       ok(gilt(L, { text, d: DURCHSAGE.get(text) }), `${wo()}: ${wer} „${text}“, aber es stimmt nicht: ${was}`);
     });
-    // der Kassensturz: So viel zeigt auch die Anzeige
+  };
+  const kasse = (text) => {
+    // Beim Start des Studios zählt der Betrag auf der Anzeige, auch nach einer Satzpause.
     const summe = /Kassensturz|Zwischenstand|meldet: .* Stream-Kasse|liegen in der Stream-Kasse/.test(text) && /([\d.]+)\s€/.exec(text);
     if (!summe) return;
     kassen++;
     const n = +summe[1].replace(/\./g, '');
-    ok(Math.abs(n - g.money) <= 1, `${wo()}: ${wer} „${text}“, in der Kasse sind ${g.money.toFixed(2)} €`);
+    ok(n === Math.floor(g.money), `${wo()}: Studio „${text}“, in der Kasse sind ${g.money.toFixed(2)} €`);
   };
   const { say } = g.speech;
   g.speech.say = (text, stimme, o) => (kam(stimme, text), say(text, stimme, o));
@@ -136,7 +139,7 @@ function fahre(driver, seed, min, geschieht, leer, ort) {
   const geschrieben = [];
   g.ui.chat = (m) => (kam('Chat', m.text), geschrieben.push({ t: g.t, text: m.text }), chat(m));
   const zitate = [];
-  g.ui.studio = (text, d) => (zitate.push(...zitatIn(text).map((z) => ({ t: g.t, text, z }))), studio?.(text, d));
+  g.ui.studio = (text, d) => (kasse(text), zitate.push(...zitatIn(text).map((z) => ({ t: g.t, text, z }))), studio?.(text, d));
   const offen = geschieht.map(([m, art]) => ({ t: m * 60, art }));
   for (let s = 0; s < min * 60 && S.step(1); s++) {
     if (p.kmh >= 3) L.sauber++;
@@ -193,6 +196,33 @@ BEHAUPTET.forEach(([was], i) => {
   ok(SAETZE[i].length >= 1 && z.wahr >= 5 && z.falsch >= 5 && z.duerfte >= 5, `„${was}“: ${SAETZE[i].length} Sätze, ${z.wahr} Mal wahr, ${z.falsch} Mal falsch, ${z.duerfte} Mal erlaubt – prüft der Abschnitt noch?`);
   console.log(`  ${was}: ${SAETZE[i].length} Sätze, in ${z.wahr + z.falsch} Augenblicken ${z.duerfte} Mal erlaubt, ${z.kam} Mal gekommen`);
 });
+// In der Satzpause ist das Studio frei, aber der Gong wartet noch. Ändert sich
+// der Betrag, müssen Stimme und Untertitel gemeinsam nachziehen oder ganz schweigen.
+for (const [betrag, warte] of [[2112.91, 0], [2000, 0], [1999, 0], [2012.91, 31]]) {
+  const { game: g } = makeStream({ seed: 20 });
+  Object.assign(g, { t: 100, money: 2012.91, voiceUntil: 0, dsHold: 0 });
+  g.studio.reset(50, 60);
+  g.studio.mark = 2000;
+  let gong = 0;
+  const titel = [];
+  g.audio.tone = () => gong++;
+  g.ui.studio = (s) => (titel.push(s), {});
+  const sp = g.speech = new Speech();
+  sp.say('Probe.', 'adam');
+  sp.current.fertig();
+  g.studio.update();
+  ok(sp.queue.length === 1 && !gong, 'Kassensturz wartet nicht auf die Satzpause');
+  g.t += warte;
+  g.money = betrag;
+  clearTimeout(sp.satzPause);
+  sp.satzPause = null;
+  sp.pump();
+  const text = sp.current?.text;
+  const zahl = Number(/([\d.]+)\s€/.exec(text)?.[1]?.replaceAll('.', ''));
+  const passt = betrag >= 2000 && !warte ? titel.length === 1 && text === titel[0] && zahl === Math.floor(betrag) && gong === 2 : !text && !titel.length && !gong;
+  ok(passt && !sp.queue.length, `Kasse nach ${warte} s bei ${betrag} €: „${text}“, Titel ${titel}, ${gong} Töne`);
+  sp.stopAll();
+}
 ok(kassen >= 3, `nur ${kassen} Mal ein Kassensturz – prüft der Abschnitt noch?`);
 
 // --- was das Sprachstudio aus dem Chat zitiert oder zählt, steht dort auch --------------------------------------------------

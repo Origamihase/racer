@@ -947,7 +947,7 @@ export const CHAT = {
     'Der Wischer hat heute seinen großen Tag', 'Klare Sicht für drei Sekunden 🥹'],
   wiperPhantom: ['Es regnet doch gar nicht? 😂', 'Der Wischer hat was gehört', 'Phantomregen erkannt', 'Der Wischer träumt',
     'Fehlalarm, weiterfahren'],
-  police: ['POLIZEI GIFHORN 🚓', 'Polizei Gifhorn kommt!', 'Ich hab nichts gemacht! 😇',
+  police: ['POLIZEI GIFHORN 🚓', '[polizeikommt] Polizei Gifhorn kommt!', 'Ich hab nichts gemacht! 😇',
     'Wahrscheinlich ein Gruß aus der Küche, von der Polizei 👮', '👮👮👮', 'Wer hat die Polizei Gifhorn gerufen? 😂'],
   // Mini Adam überholt einen Streifenwagen
   polizeiVorbei: ['Polizei überholt?! Mutig! 😅', 'Tschüss Polizei Gifhorn 👋', 'Das gibt einen Eintrag ins Fahrtenbuch'],

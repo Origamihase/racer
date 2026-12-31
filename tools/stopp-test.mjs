@@ -1427,6 +1427,35 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     }
     ok(gefragt > 100 && dicht > 20 && !daneben.length, `Frühe Fragen kurz vor Ausfahrten: bei ${daneben.length} von ${gefragt} (${dicht} vor einem Ladepark) plant L etwas anderes (${daneben.slice(0, 3).join('; ')})`);
   }
+  // Ein Meter vor der Grenze am Rasthof ohne Ausfahrt reicht es nach dem Satz
+  // gerade noch zum Anhalten. Einen Meter weiter darf OMI den Halt nicht mehr versprechen.
+  for (const [s, ort] of [[15168, 'Åndalsnes'], [15169, 'Hellesylt']]) {
+    const { game: g } = makeStream({ seed: 4 });
+    const place = findPlace('Trondheim');
+    const t = new Trip({ rng: mulberry32(3), start: places[place].node, place });
+    t.setTarget(findPlace('Bergen'));
+    g.world.trip = () => t;
+    g.world.stopping = () => false;
+    const v = 80 / 3.6;
+    const bis = (m) => {
+      while (t.s < m) t.update(Math.min(m, t.s + 10), autoTarget(t), v);
+      g.player.s = t.s;
+    };
+    bis(s);
+    Object.assign(g.player, { speed: v, battery: 26 });
+    let frage;
+    g.say = (text, mood, o) => { if (o?.wortlaut) frage = o; };
+    g.akku.meter.next = 0;
+    g.akku.journeyBattery();
+    const text = frage?.wortlaut();
+    ok(text?.includes(ort), `Trondheim bei ${s} m: erwartet ${ort}, gehört „${text}“`);
+    if (!text?.includes('noch in Reichweite')) continue;
+    frage.onStart(7);
+    bis(s + v * A.satz);
+    g.t += A.satz;
+    g.akku.planStop();
+    ok(t.nextRest()?.planned && text.includes(t.nextRest().name), `L nach OMIs Frage bei ${s} m plant ${t.nextRest()?.name} statt „${text}“`);
+  }
   // … und im simulierten Stream, der Akku echt: Zu jeder Frage drückt der Fahrer nach 0,5 bis 8 Sekunden L, geplant ist
   // der genannte Platz (danach streicht er ihn, bis zur nächsten Frage). Kam in der Zeit ein neues Ziel, zählt es nicht,
   // und unter 25 % auch nicht, wenn die Fahrt an der Abzweigung zu ihm vorbei ist (genannt: lieber eine Ausfahrt gleich

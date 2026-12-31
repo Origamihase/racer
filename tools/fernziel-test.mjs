@@ -250,6 +250,44 @@ console.log('5. Hinweis zum Ort und „Bitte wenden“:');
     }
   }
   console.log('  ' + zeilen.join('\n  '));
+
+  // Der Aufruf von toast reicht nicht: Bis die Warnung im Bild ist, können
+  // andere Meldungen davorstehen oder die Ausfahrt schon genommen sein.
+  const { installHud } = await import('./lib/fakedom.mjs');
+  installHud();
+  const { UI } = await import('../src/ui/ui.js');
+  for (const fall of ['nah', 'wartet', 'vorbei']) {
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true });
+    const g = S.game;
+    S.step(20);
+    const nv = g.navi;
+    nv.opening = false;
+    nv.fernFrei = () => false;
+    const t = nv.targets.find((x) => !x.note && x !== nv.target && x.place !== nv.trip.home);
+    const hud = new UI(document.createElement('div'));
+    for (const k of ['toast', 'dropKey', 'noticeBusy']) g.ui[k] = hud[k].bind(hud);
+    if (fall !== 'nah') for (let i = 0; i < 3; i++) hud.toast('Wartet ' + i, 'bad');
+    let wende = true;
+    const guidance = nv.trip.guidance.bind(nv.trip);
+    nv.trip.guidance = () => ({ ...guidance(), dist: 3 * g.player.speed, type: 'exit', then: { wende } });
+    const vor = S.log.chat.length;
+    WEGE.Gebot(g, t);
+    g.T.bid = 99;
+    let sichtbar = null;
+    let alt = false;
+    for (let i = 0; i < 15 * 30; i++) {
+      if (i === 3 * 30 && fall !== 'wartet') wende = false;
+      S.step(S.DT);
+      hud.tickNotices(S.DT);
+      if (hud.notice?.text.includes('„Bitte wenden“')) {
+        sichtbar ??= g.t;
+        if (!wende) alt = true;
+      }
+    }
+    const dazu = S.log.chat.slice(vor).filter((m) => WENDE.has(m.text));
+    ok(!alt && (fall === 'vorbei' ? sichtbar === null && !dazu.length : sichtbar !== null && dazu.length === 1 && dazu[0].t >= sichtbar + 1.4),
+      `Bitte wenden (${fall}): sichtbar ab ${sichtbar}, noch auf der Rampe ${alt}, Chat bei ${dazu.map((m) => m.t)}`);
+  }
 }
 
 console.log(fails ? `fernziel-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `fernziel-test: alle ${checks} Prüfungen bestanden`);
