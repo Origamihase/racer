@@ -71,7 +71,7 @@ export const ANKUNFT = {
   'Horn-Bad Meinberg': { strahl: 1.5 },
   'Idstein': { strahl: 1.6 },
   'Illertissen': { strahl: 1.4 },
-    'Ingolstadt': { strahl: 1.5 },
+  'Ingolstadt': { strahl: 1.5 },
   'Jakobsbad': { dreh: -29, strahl: 1.2 },
   'Jämsän seutukunta': { strahl: 1.6 },
   'Jettingen': { dreh: -23, strahl: 1.4 },
