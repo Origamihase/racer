@@ -213,7 +213,7 @@
     g.viewers = 88888;
     zahlen();
     measure('Felder', [['Info-Feld', 'Ecke oben links, nie breiter als seine Spalte', ui.infoEl], ['Chat', 'Ecke oben rechts', ui.chatEl, { optional: true }], ['Bildrate (F8)', S.HOMES.bildrate, rate()]]);
-    if (touch && !drone && W >= 540 && H >= 320 && H <= 359) {
+    if (touch && !drone && W >= 540 && H >= 320 && H <= 430) {
       // Der hohe Spielstand darf während der Fahrt keine Taste verdecken. Eine
       // eigene Ansicht der Zahlen lässt den Spielstand und die Steuerung in Ruhe.
       const fahrer = Object.assign(Object.create(g.player), { speed: 215 / 3.6, cruiseSet: 215 / 3.6 });

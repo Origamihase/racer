@@ -307,9 +307,9 @@ console.log('style.css und sicht.js: dieselben Grenzen');
   // Tempomat und Guthaben jeweils in einer zweiten Zeile (sicht-check.js).
   // Die Änderung der Tastenhöhe bei 666 px betrifft auch breitere Handys.
   const kollision = [];
-  for (const H of [320, 321, 359]) for (const W of [540, 567, 568, 632, 633, 665, 666, 740, 1024]) {
+  for (const H of [320, 321, 359, 360, 375, 384, 385, 393, 414, 430]) for (const W of [540, 567, 568, 632, 633, 640, 665, 666, 740, 760, 761, 800, 852, 932, 1024]) {
     const regeln = bloecke.filter(b => /\.(hud-info|stat-rows)\b/.test(b.body) && gilt(b.q, W, H, 'coarse')).map(b => b.body).join('\n');
-    const feld = [...regeln.matchAll(/(?:^|})\s*\.hud-info\s*\{([^}]+)}/g)].map(m => m[1]).join(' ');
+    const feld = [...regeln.matchAll(/(?:^|})\s*\.hud-info\s*\{([^}]+)/g)].map(m => m[1]).join(' ');
     const padding = Number(feld.match(/padding-block:\s*([\d.]+)px/)?.[1] ?? 10);
     const zeile = Number(feld.match(/line-height:\s*([\d.]+)/)?.[1] ?? 1.2);
     const gap = Number(regeln.match(/(?:^|})\s*\.stat-rows\s*\{\s*gap:\s*([\d.]+)px/)?.[1] ?? 3);
@@ -317,7 +317,8 @@ console.log('style.css und sicht.js: dieselben Grenzen');
     // Rekord und Kontobeschriftung sind 12 px groß, das Tempomatschild ist 16 px hoch.
     const live = (13 + 14) * zeile + 4 + 2 + 6;
     const werte = 5 * 16 * zeile + 4 * gap + 3 * 2 + 2 * 12 * zeile + 16;
-    const unten = 14 + (2 + 2 * padding + live + werte) * 0.85;
+    const zoom = Number(feld.match(/transform:\s*scale\(([\d.]+)\)/)?.[1] ?? 1);
+    const unten = 14 + (2 + 2 * padding + live + werte) * zoom;
     if (unten > H - touchTop(W, H) + 8) kollision.push(W + ' × ' + H);
   }
   check(!kollision.length, 'Platz über den Touch-Tasten bei Fahrt mit Rekord, Tempomat und langem Guthaben' + (kollision.length ? ' fehlt bei ' + kollision.join(', ') : ''));
