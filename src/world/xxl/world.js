@@ -809,7 +809,7 @@ export class XxlWorld {
     }
     // Landschaft der Karte neben der Straße (landcover.js): Wald, Dorf, Acker, Wiese je Seite, wie das Navi sie zeigt
     const cover = !town && sec.kind !== 'ramp' && sec.kind !== 'auf' ? sectionCover(base) : null;
-    const allee = sec.kind === 'land' ? alleeVon(base) : null;
+    const allee = alleeVon(base);
     const waelder = bestaende(base);
     const lang = base.len ?? base.s1 - base.s0;
     // der Wald zwischen a und b, je Bestand ein Stück; dicht: der Vorhang vor der Autobahn

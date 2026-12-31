@@ -1907,6 +1907,7 @@ export function* planOrt(place, opts = {}) {
   // --- 4b. Dieselben Häuser und Läden stehen nicht nebeneinander (nachbarn.js): Was gleich ist, tauscht den Platz. Vor allem
   // anderen, damit Kleinkram, Bäume und Höfe sich nach den Häusern richten, die dann dort stehen
   // (Orte mit Fachwerk im Steckbrief behalten es, auch im Elsass und in Frankenmuth)
+  const verbannt = new Set(); // was heimisch ersetzt hat: Der Tausch der Nachbarn holt es nicht zurück
   if (opts.heimat !== false && !modell && !prof.looks.some(([l]) => l === 'fachwerk')) {
     if (size === 'dorf' && (!MITTE.has(place.cc) || prof.looks.some(([l]) => OHNE_FACHWERK.has(l)))) yield* heimisch(STATT);
     if (FRIESISCH.has(place.key ?? place.name)) yield* heimisch(STATT_FRIESISCH);
@@ -1922,6 +1923,7 @@ export function* planOrt(place, opts = {}) {
     const h = rng(hashKey('Heimisch ' + (place.key ?? place.name)));
     const kleider = prof.looks.map(([l]) => l);
     let cafe = MITTE.has(place.cc);
+    for (const n in statt) verbannt.add(n);
     for (const it of plan.items.filter((o) => statt[o.name] && !o.tiefe)) {
       // (ein Café genügt. In Mitteleuropa keins: In Helgoland steckten die Buden des Weihnachtsmarkts in seiner Markise)
       const basen = it.name === 'inn' && cafe ? ['cottage3'] : statt[it.name];
@@ -2036,7 +2038,7 @@ export function* planOrt(place, opts = {}) {
         if (!/^(shop|townHouse|oldTown|cottage|timberHouse)/.test(b)) continue;
         const name = opts.has?.(b + kleid) ? b + kleid : b;
         // (Stadthäuser der Großstadt nur, wo sie schon stehen: Eins zu bauen dauert)
-        if (steht.has(name) !== da) continue;
+        if (steht.has(name) !== da || verbannt.has(name)) continue;
         if (!da) {
           if (stadt) continue;
           yield;

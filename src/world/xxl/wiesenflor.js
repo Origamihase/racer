@@ -66,7 +66,7 @@ const SUEDEN = 'fenchel strohblume mohn moehre';
 
 /** Gegend (gegend.js): ihre Arten, so gereiht, dass Nachbarn sich unterscheiden; '' ist eine Gegend ohne Blumen am Weg. */
 export const FLOR = {
-  marsch: KUESTE, altesland: KUESTE, knicks: KUESTE, ostsee: 'mohn kornblume margerite greiskraut moehre', moor: KUESTE,
+  marsch: KUESTE, altesland: KUESTE, nordseeinsel: KUESTE, foehr: KUESTE, knicks: KUESTE, ostsee: 'mohn kornblume margerite greiskraut moehre', moor: KUESTE,
   seen: SAND, spreewald: SAND, oberlausitz: SAND, brandenburg: SAND, altmark: SAND, heide: 'natternkopf schafgarbe koenigskerze rainfarn margerite', leipzig: SAND, sachsen: SAND,
   niederrhein: EBENE, muensterland: EBENE, ruhrgebiet: 'greiskraut goldrute natternkopf margerite rainfarn', boerde: OSTEN,
   harz: FINGERHUT, sauerland: FINGERHUT, siegerland: FINGERHUT, bergisch: FINGERHUT, westerwald: FINGERHUT, eifel: FINGERHUT, hunsrueck: FINGERHUT, pfaelzerwald: FINGERHUT, schwarzwald: 'fingerhut enzian margerite weidenroeschen flockenblume',

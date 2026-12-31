@@ -213,7 +213,7 @@ console.log('2. Vorbild');
 {
   /** Bauten, an denen man eine Gegend erkennt, und die Dörfer, in denen sie stehen dürfen (Quellen: plan/GEGENDEN.md). */
   const NUR = {
-    haubarg: 'marsch', friesenhaus: 'marsch', gulfhof: 'marsch moor', altlaender: 'altesland', spreewaldhaus: 'spreewald', umgebinde: 'oberlausitz', thueringerhof: 'thueringen',
+    haubarg: 'marsch', friesenhaus: 'marsch nordseeinsel foehr', gulfhof: 'marsch moor', altlaender: 'altesland', spreewaldhaus: 'spreewald', umgebinde: 'oberlausitz', thueringerhof: 'thueringen',
     schieferhaus: 'thueringerwald', schwarzwaldhof: 'schwarzwald', jurahaus: 'fraenkischealb', moselhaus: 'mosel weinrhein', waldlerhaus: 'oberpfalz bayerwald', vierkanter: 'oberland oberoesterreich',
     allgaeuer: 'bodensee oberschwaben alpen', engadinerhaus: 'graubuenden', bernerhaus: 'mittelland berneroberland', stolp: 'polder', langgevel: 'flandern', chaumiere: 'normandie', mas: 'provence',
     masia: 'mittelmeer', cascina: 'poebene', trulli: 'apulien', cortijo: 'meseta andalusien', galerihaus: 'atlantik', maltahaus: 'malta', streckhof: 'wien steiermark', stabbur: 'norwegen',

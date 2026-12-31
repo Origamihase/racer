@@ -62,7 +62,7 @@ export function luft(k, lat, lon, h) {
 export const schneedecke = (grad) => smoothstep(-0.5, -2, grad);
 
 const GRUPPEN = {
-  mitte: 'marsch altesland knicks ostsee seen spreewald oberlausitz brandenburg heide altmark moor niederrhein muensterland ruhrgebiet boerde leipzig bergisch wetterau mosel weinrhein weinstrasse kaiserstuhl rheinebene wuerttemberg bodensee oberschwaben mainfranken nordhessen thueringen sachsen reichswald mittelfranken hallertau niederbayern oberland mitte wien steiermark mittelland elsass',
+  mitte: 'marsch nordseeinsel foehr altesland knicks ostsee seen spreewald oberlausitz brandenburg heide altmark moor niederrhein muensterland ruhrgebiet boerde leipzig bergisch wetterau mosel weinrhein weinstrasse kaiserstuhl rheinebene wuerttemberg bodensee oberschwaben mainfranken nordhessen thueringen sachsen reichswald mittelfranken hallertau niederbayern oberland mitte wien steiermark mittelland elsass',
   gebirge: 'harz weserbergland sauerland siegerland westerwald pfaelzerwald eifel hunsrueck spessart schwarzwald alb rhoen vogelsberg thueringerwald erzgebirge fraenkischealb oberpfalz bayerwald alpen ardennen kroatien',
   westen: 'polder veluwe flandern nordfrankreich landes atlantik england schottland irland',
   osten: 'masowien schlesien litauen boehmen slawonien',

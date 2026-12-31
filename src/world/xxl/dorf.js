@@ -67,6 +67,8 @@ const D = (haus, neben, kirche, form, putz) => ({ haus, neben, kirche: typeof ki
 export const DOERFER = {
   // --- Deutschland, von Norden nach Süden --------------------------------------------------------------------------
   marsch: D({ klinkerhaus: 4, gulfhof: 2, friesenhaus: 2, haubarg: 0.6 }, {}, 'friesenkirche', 'hufen', 'hell'),
+  nordseeinsel: D({ friesenhaus: 4, klinkerhaus: 1 }, {}, 'friesenkirche', 'haufen', 'hell'),
+  foehr: D({ friesenhaus: 3, klinkerhaus: 2 }, {}, 'friesenkirche', 'strasse', 'hell'),
   altesland: D({ altlaender: 4, klinkerhaus: 2 }, { backsteinscheune: 1 }, 'backsteinkirche', 'hufen', 'hell'),
   knicks: D({ klinkerhaus: 4, siedlungshaus: 1, backsteinhof: 0.7, hallenhaus: 0.7 }, { backsteinscheune: 1 }, 'backsteinkirche', 'haufen', 'hell'),
   ostsee: D({ kossaetenhaus: 3, klinkerhaus: 2, siedlungshaus: 1 }, { feldsteinscheune: 1 }, 'backsteinkirche', { haufen: 2, strasse: 1 }, 'land'),
