@@ -1545,10 +1545,11 @@ class Part {
   /**
    * Beginnt ein Körper mit dem Fuß bei (x, y, z) über Augenhöhe? An Wahrzeichen (Bau.hoch) bekommt er dann aus der Nähe immer eine
    * Unterseite: Was auf einer schmaleren Mauer steht oder auskragt, war von der Straße aus sonst unten offen, und der Himmel schien durch.
+   * Glas nicht: Fensterbänder und Scheiben sitzen vor einer Wand, und nachts leuchtete ihre Unterseite im Haus.
    */
   hochOben(x, y, z) {
-    const { hoch, m: { elements: e } } = this.bau;
-    return hoch < Infinity && e[5] > 0.9 * laenge(e[4], e[5], e[6]) && e[1] * x + e[5] * y + e[9] * z + e[13] > hoch;
+    const { hoch, G, m: { elements: e } } = this.bau;
+    return hoch < Infinity && this !== G && e[5] > 0.9 * laenge(e[4], e[5], e[6]) && e[1] * x + e[5] * y + e[9] * z + e[13] > hoch;
   }
 
   /** Woraus eine Mauer in dieser Farbe besteht (Bau.steine: BACKSTEIN, BRUCHSTEIN …, curve.js), 0: Sie ist glatt. */

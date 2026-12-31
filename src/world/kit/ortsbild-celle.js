@@ -324,7 +324,7 @@ function haus25(b) {
   // unten Platten aus gelbem Sandstein mit Fugen
   F.box(0, 0, -TIEF / 2, 2 * r, Y1, TIEF, quader, { skip: 'tb' });
   if (!lod) for (let i = 1; i < 8; i++) F.rect(0, i * 0.52, 0.01, 2 * r - 0.02, 0.028, fuge);
-  F.box(0, 0, 0.03, 2 * r - 0.02, 0.4, 0.1, quader, { skip: 'kb' });
+  for (const [x0, x1] of [[0.01 - r, -7.72], [-6.48, -1.2], [1.2, r - 0.01]]) F.box((x0 + x1) / 2, 0, 0.03, x1 - x0, 0.4, 0.1, quader, { skip: 'kb' }); // (offen vor den beiden Türen)
   for (const x of [-4.75, -2.4, 2.5, 4.8, 7]) {
     F.rect(x, 0.72, 0.024, 1.3, 2.42, holz);
     for (const [y, h] of [[0.8, 1.66], [2.56, 0.5]]) G.rect(x, y, 0.036, 1.14, h, glas, { licht: true });

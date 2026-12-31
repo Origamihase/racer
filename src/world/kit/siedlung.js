@@ -78,13 +78,14 @@ export const mitTueren = (make) => (b) => {
   return { ...info, tueren: b.tueren ?? [], tore: b.tore ?? [] };
 };
 
+const VORDACH = 2.86; // Oberkante des Vordachs über der Haustür
 /** Hauseingang: Vordach, Tür mit Glas daneben, darüber das Treppenhaus bis y1 als Streifen aus Glas. */
 function eingang(b, x, y1, { fh = 2.8, breit = 1.5, tuer = DOORS[2], dach = BETON, P = b.F, treppe = true, y0 = 3.1 } = {}) {
   const { F, G } = b;
   merkeTuer(b, x);
   G.rect(x, 0.12, 0.035, 2.3, 2.35, FENSTER.raum, { g: [0.9, 1.3], licht: true });
   G.rect(x - 0.45, 0.12, 0.068, 1.05, 2.2, tuer, { g: [0.9, 1.05] });
-  P.box(x, 2.62, 0.8, 3, 0.24, 1.6, dach, { skip: 'k', g: [0.7, 1.05] });
+  P.box(x, VORDACH - 0.24, 0.8, 3, 0.24, 1.6, dach, { skip: 'k', g: [0.7, 1.05] });
   if (!b.lod) for (const s of [-1, 1]) F.box(x + s * 1.35, 0, 1.45, 0.12, 2.62, 0.12, PAL.darkMetal, { skip: 'bt' });
   if (!treppe) return;
   G.rect(x, y0, 0.04, breit, y1 - y0, FENSTER.glas, { g: [1.1, 0.74], licht: true, glas: 1 });
@@ -365,19 +366,26 @@ function turm(b, { w = 21, d = 20, floors = 14, fh = 2.8, art = 'loggia' }) {
   const y0 = 1.2;
   const H = y0 + floors * fh + 0.3;
   const t = art === 'band' ? 1.3 : 0;
+  // Die Haustür steht anstelle eines Fensters im Erdgeschoss: Zwischen zwei Achsen verdeckten sie und ihr Vordach beide zur Hälfte
+  const xTuer = w <= 20.5 || art === 'streif' ? 0 : art === 'loggia' ? 1.4 : art === 'klinker' ? w / 12 : 0;
   b.at(0, 0, -t, 0, () => {
     koerper(b, 0, 0, w, d, H, { rand: art === 'band' ? RAHMEN : BETON });
     b.sides(w, d, (l, name) => {
-      const hinterseite = name === 'k';
+      const amEingang = (x, f) => name === 'f' && f === 0 && Math.abs(x - xTuer) < 0.1;
       if (art === 'loggia') {
         for (const s of [-1, 1]) loggien(b, s * (l / 2 - 2.35), 3.5, y0, floors, fh, { zu: 6, t: 1.2 });
         const xs = l > 20.5 ? [-4.1, -1.4, 1.4, 4.1] : [-3.6, 0, 3.6];
-        for (let f = 0; f < floors; f++) for (const x of xs) fenster(b, x, y0 + f * fh + 0.85, 1.4, 1.4);
+        for (let f = 0; f < floors; f++) for (const x of xs) if (!amEingang(x, f)) fenster(b, x, y0 + f * fh + 0.85, 1.4, 1.4);
       } else if (art === 'band') {
         for (let f = 0; f < floors; f++) {
           const y = y0 + f * fh;
-          b.glasband(0, y + 0.1, 0.04, l - 1.2, fh - 0.5, FENSTER.glas, 6, { g: [1.12, 0.74], zeile: y });
-          if (!b.lod) for (let k = 1; k < 6; k++) G.rect(-l / 2 + 0.6 + ((l - 1.2) * k) / 6, y + 0.1, 0.06, 0.5, fh - 0.5, mix(FASSADE.schiefer, FENSTER.glas, 0.2));
+          const feld = (l - 1.2) / 6;
+          const band = (x, n) => {
+            b.glasband(x, y + 0.1, 0.04, n * feld, fh - 0.5, FENSTER.glas, n, { g: [1.12, 0.74], zeile: y });
+            if (!b.lod) for (let k = 1; k < n; k++) G.rect(x + (k - n / 2) * feld, y + 0.1, 0.06, 0.5, fh - 0.5, mix(FASSADE.schiefer, FENSTER.glas, 0.2));
+          };
+          // (um den Eingang ist Wand: Das Glas lief quer über die Tür)
+          if (amEingang(0, f)) for (const s of [-1, 1]) band(s * 2 * feld, 2); else band(0, 6);
         }
       } else if (art === 'streif') {
         const n = l > 20.5 ? 5 : 4;
@@ -386,14 +394,14 @@ function turm(b, { w = 21, d = 20, floors = 14, fh = 2.8, art = 'loggia' }) {
           const rand = k === 0 || k === n;
           R.box(-l / 2 + k * s + (k === 0 ? 0.55 : k === n ? -0.55 : 0), y0, 0.12, rand ? 1.1 : 1.5, H - y0, 0.24, WHITE, { skip: 'kb', g: [0.92, 1.04] });
         }
-        for (let k = 0; k < n; k++) for (let f = 0; f < floors; f++) fenster(b, -l / 2 + (k + 0.5) * s, y0 + f * fh + 0.8, s - 2.05, 1.5, { sprossen: 1 });
+        for (let k = 0; k < n; k++) for (let f = 0; f < floors; f++) if (!amEingang(-l / 2 + (k + 0.5) * s, f)) fenster(b, -l / 2 + (k + 0.5) * s, y0 + f * fh + 0.8, s - 2.05, 1.5, { sprossen: 1 });
       } else {
         const n = l > 20.5 ? 6 : 5;
         const s = l / n;
-        for (let k = 0; k < n; k++) for (let f = 0; f < floors; f++) fenster(b, -l / 2 + (k + 0.5) * s, y0 + f * fh + 0.75, k === 0 || k === n - 1 ? 2.3 : 1.5, 1.55, { sprossen: k === 0 || k === n - 1 ? 1 : 0, rahmen: FASSADE.anthrazit });
+        for (let k = 0; k < n; k++) for (let f = 0; f < floors; f++) if (!amEingang(-l / 2 + (k + 0.5) * s, f)) fenster(b, -l / 2 + (k + 0.5) * s, y0 + f * fh + 0.75, k === 0 || k === n - 1 ? 2.3 : 1.5, 1.55, { sprossen: k === 0 || k === n - 1 ? 1 : 0, rahmen: FASSADE.anthrazit });
         if (!b.lod) for (let f = 1; f < floors; f += 1) G.rect(0, y0 + f * fh - 0.05, 0.012, l, 0.1, FASSADE.schiefer);
       }
-      if (!hinterseite && name === 'f') eingang(b, 0, 0, { treppe: false, tuer: DOORS[floors % DOORS.length] });
+      if (name === 'f') eingang(b, xTuer, 0, { treppe: false, tuer: DOORS[floors % DOORS.length] });
     });
     aufbau(b, 0, -d / 2, H + 0.42, w * 0.42, 3.2, d * 0.4);
     if (!b.lod) for (const s of [-1, 1]) F.rod([s * 2, H + 3.8, -d / 2], [s * 2, H + 7.4, -d / 2], 0.05, PAL.steel, { seg: 4 });
@@ -490,7 +498,8 @@ function kreuzturm(b, { floors = 22, fh = 2.75, a = 13, l = 9 }) {
     b.at(0, 0, cz, (k * Math.PI) / 2, () => {
       b.at(0, 0, o, 0, () => {
         for (let f = 0; f < floors; f++) for (const x of [-4.3, -2.5, 2.5, 4.3]) fenster(b, x, y0 + f * fh + 0.85, 1.15, 1.35, { sprossen: 0 });
-        R.box(0, y0, 0.05, 1.5, H - y0, 0.14, WHITE, { skip: 'kb', g: [0.94, 1.04] });
+        const fuss = k === 0 ? VORDACH : y0; // (vorn beginnt der helle Streifen über dem Vordach, er hing vor der Haustür)
+        R.box(0, fuss, 0.05, 1.5, H - fuss, 0.14, WHITE, { skip: 'kb', g: [0.94, 1.04] });
         if (k === 0) eingang(b, 0, 0, { treppe: false, tuer: PAL.darkMetal });
       });
       // (die Flanken des hinteren Flügels sieht man nur nah und schräg: Fern fehlen ihre Fenster, deshalb bleiben sie dunkel)
@@ -536,8 +545,9 @@ function zeile(b, { auf = 3, sek = 13, floors = 3, fh = 2.85, d = 10.5, dach = '
     } else {
       // Haustür mit kleinem Vordach, darüber die Fenster des Treppenhauses auf halber Höhe
       merkeTuer(b, m);
-      G.rect(m, 0.1, 0.05, 1.25, 2.3, DOORS[(i + floors) % DOORS.length], { g: [0.9, 1.04] });
-      if (!b.lod) G.rect(m, 0.02, 0.03, 1.55, 2.55, rahmen);
+      // (Tür und Rahmen reichen vor den Sockel bis zum Boden: Dahinter begann die Tür einen halben Meter hoch, ohne Stufe)
+      G.rect(m, 0.04, 0.09, 1.25, 2.36, DOORS[(i + floors) % DOORS.length], { g: [0.9, 1.04] });
+      if (!b.lod) G.box(m, 0, 0.04, 1.55, 2.55, 0.08, rahmen, { skip: 'kb' });
       (flach ? R : F).box(m, 2.55, 0.5, 2.1, 0.16, 1, flach ? WHITE : BETON, { skip: 'k', g: [0.72, 1.05] });
     }
     for (let f = tor ? 2 : 1; f < floors; f++) fenster(b, m, y0 + (f - 0.5) * fh + 0.9, 1.2, 1.2, { rahmen });
@@ -559,7 +569,7 @@ function zeile(b, { auf = 3, sek = 13, floors = 3, fh = 2.85, d = 10.5, dach = '
         if (b.lod) F.box(x, y + 0.1, 1.17, 2.7, 0.85, 0.05, col, { skip: 'kb' });
         else {
           // (Handlauf auch an den Seiten, und deren Stäbe von innen wie außen: Schräg gesehen standen sie einzeln in der Luft)
-          F.box(x, y + 0.95, 1.16, 2.7, 0.07, 0.07, col, { skip: 'lr' });
+          F.box(x, y + 0.95, 1.16, 2.7, 0.07, 0.07, col, { skip: 'lrk' });
           for (const q of [-1, 1]) F.box(x + q * 1.315, y + 0.95, 0.56, 0.07, 0.07, 1.12, col, { skip: 'kftb' });
           for (let k = 0; k <= 6; k++) G.rect(x - 1.32 + k * 0.44, y, 1.17, 0.05, 0.96, col);
           for (const q of [-1, 1]) b.at(x + q * 1.33, 0, 0.6, (q * Math.PI) / 2, () => { for (const k of [-0.36, 0.08]) G.rect(k, y, 0, 0.05, 0.96, col, { beide: true }); });

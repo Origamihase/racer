@@ -314,11 +314,15 @@ export function registerHeimat(T) {
   // schon beim Bau ein); hier nur angedeutet. Dahinter der Treppengiebel der Stadtseite.
   const HT = { brick: 0xa8503c, brickDark: 0x8a3f31, band: 0xdcc6a0, glaze: 0x3f3532, slate: 0x4c5158, slateLight: 0x5d636b, pane: 0x3c3f46, gate: 0x2e2826, gold: 0xe2b84e, lawn: 0x8fbf6a, path: 0xd6c8ae };
 
-  /** Reihe von n kleinen Rechteckfenstern mit heller Bank um einen Rundturm (Umkreis r, seg Seiten) in Höhe y: auf jeder zweiten Seite eins, in deren Mitte. */
-  function towerWindows(b, r, seg, y, h, n, c) {
+  /**
+   * Reihe von n kleinen Rechteckfenstern mit heller Bank um einen Rundturm (Umkreis r, seg Seiten) in Höhe y: auf jeder zweiten Seite
+   * eins, in deren Mitte. Vorn und hinten muss an einem Backsteinturm eine Kante liegen (steine-test), daher sitzt die Reihe eine halbe
+   * Seite neben der Mitte, an beiden Türmen spiegelbildlich (sx).
+   */
+  function towerWindows(b, r, seg, y, h, n, sx, c) {
     const wand = r * Math.cos(Math.PI / seg);
     for (let i = 0; i < n; i++) {
-      const a = ((i - (n - 1) / 2) * 2 * TAU) / seg;
+      const a = (-sx * (2 * i - n + 1.5) * TAU) / seg;
       b.at(Math.sin(a) * wand, 0, Math.cos(a) * wand, a, () => {
         b.G.rect(0, y, 0.02, 0.9, h, c.pane);
         if (!b.lod) b.G.rect(0, y - 0.2, 0.04, 1.3, 0.2, c.band);
@@ -342,16 +346,15 @@ export function registerHeimat(T) {
         const x = sx * 10.8;
         // leicht nach außen geneigt (angedeutet): der Turm als Kegelstumpf, oben etwas versetzt
         b.xf([x, 0, tz], [0, 0, sx * -0.012], 1, () => {
-          const rund = { seg, a0: Math.PI / seg }; // vorn liegt die Mitte einer Seite, dort sitzen die Fenster
-          F.lathe(0, 0, 0, [[R + 0.6, 0], [R + 0.4, 3.2], [R, 3.6], [R, H]], [C.brickDark, C.brickDark, C.brick], { ...rund, crease: 2, g: [0.84, 1.02] });
+          F.lathe(0, 0, 0, [[R + 0.6, 0], [R + 0.4, 3.2], [R, 3.6], [R, H]], [C.brickDark, C.brickDark, C.brick], { seg, crease: 2, g: [0.84, 1.02] });
           // Bänder: hell (Terrakotta), dunkel glasiert
           for (const [y, col, hh] of [[3.6, C.band, 0.5], [7.6, C.glaze, 0.7], [8.3, C.band, 0.6], [12.6, C.glaze, 0.7], [13.3, C.band, 0.6], [17.6, C.glaze, 0.7], [18.3, C.band, 0.6], [H - 0.6, C.band, 0.6]]) {
-            F.lathe(0, y, 0, [[R + 0.06, 0], [R + 0.06, hh]], col, { ...rund, top: false });
+            F.lathe(0, y, 0, [[R + 0.06, 0], [R + 0.06, hh]], col, { seg, top: false });
           }
           // Fensterreihen auf der Schauseite
-          for (const [y, h] of [[5, 1.6], [9.6, 2.0], [14.6, 2.0], [19.1, 1.0]]) towerWindows(b, R, seg, y, h, near ? 7 : 4, C);
+          for (const [y, h] of [[5, 1.6], [9.6, 2.0], [14.6, 2.0], [19.1, 1.0]]) towerWindows(b, R, seg, y, h, near ? 7 : 4, sx, C);
           // Kegeldach mit Traufe, zwei kleinen Gauben und Knauf
-          b.dach(() => F.lathe(0, H, 0, [[R + 0.7, 0], [R + 0.5, 0.5], [0.25, 16.5]], C.slate, { ...rund, g: [0.88, 1.1], bottom: true }));
+          b.dach(() => F.lathe(0, H, 0, [[R + 0.7, 0], [R + 0.5, 0.5], [0.25, 16.5]], C.slate, { seg, g: [0.88, 1.1], bottom: true }));
           if (near) {
             for (const a of [-0.6, 0.6]) {
               const gx = Math.sin(a) * (R - 1.2);

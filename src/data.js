@@ -981,7 +981,7 @@ export const CHAT = {
     'Rückwärts ist auch eine Richtung 😄'],
   // nach dem Wololo (Aktion): die Mönchsplage von der Gamescom LAN (siehe AKTIONEN)
   // nach „Hey OMI“ (Aktion, HEY_OMI): „Wer trollt, der fliegt!“ ist der Titel des Clips vom 02.08.2024
-  heyOmi: ['Wer trollt, der fliegt! 😂', 'Hey OMI 😂', 'OMI hört aufs Wort 🔥', 'Jetzt geht es los 🔥', 'Sitzheizung Stufe 3 🥵', 'OMI macht alles, was man ihr sagt'],
+  heyOmi: ['Wer trollt, der fliegt! 😂', 'Hey OMI 😂', 'OMI hört aufs Wort 🔥', 'Jetzt geht es los 🔥', '[sitzheizung] Sitzheizung Stufe 3 🥵', 'OMI macht alles, was man ihr sagt'],
   wololo: ['Wololo! 🧙', 'WOLOLO 🧙🧙🧙', 'Kleine Mönchsplage 😂', 'Wir konvertieren das halbe Dorf!', 'Mini Adam ist jetzt bekehrt 🙏',
     'Wo sind meine Priester?'],
   // nach der Hupe (Game.honk). hupeSelbst: nur, wenn Mini Adam selbst hupt; die gekaufte Hupe (AKTIONEN hupe) schreibt ihr

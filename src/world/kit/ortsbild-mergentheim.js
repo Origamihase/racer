@@ -422,7 +422,7 @@ function gelbeshaus(b) {
     }
   });
   // der Ausleger aus Schmiedeeisen zwischen dem dritten und vierten Fenster
-  if (!lod) { F.box(-1.82, 7.2, 0.85, 0.05, 0.05, 1.6, eisen, { bottom: true }); F.extrude(circle(0.3, 9).map(([p, q]) => [p - 1.82, 6.92 + q]), 1.36, 1.4, gold); for (const y of [6.3, 7]) F.rod([-1.82, y, 0.1], [-1.82, 7.2, 0.9], 0.03, eisen, { seg: 4 }); }
+  if (!lod) { F.box(-1.82, 7.2, 0.85, 0.05, 0.05, 1.6, eisen, { bottom: true }); F.box(-1.82, 7.02, 1.38, 0.03, 0.2, 0.03, eisen, { skip: 'b' }); F.extrude(circle(0.3, 9).map(([p, q]) => [p - 1.82, 6.75 + q]), 1.36, 1.4, gold); for (const y of [6.3, 7]) F.rod([-1.82, y, 0.1], [-1.82, 7.2, 0.9], 0.03, eisen, { seg: 4 }); }
 }
 
 // ---- Das rot-weiße Haus -------------------------------------------------------------------------------------------------------------------------

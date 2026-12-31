@@ -238,7 +238,7 @@ function dach(b, pts, y, kaesten, col = BETON) {
 
 /** Rotes Licht für die Flieger, wie an jedem Hochhaus ab hundert Metern. */
 function flugfeuer(b, liste) {
-  for (const [x, y, z] of liste) b.G.box(x, y, z, 0.7, 0.7, 0.7, 0xff4a36, { licht: true, skip: b.lod ? 'b' : '' });
+  for (const [x, y, z] of liste) b.G.box(x, y, z, 0.7, 0.7, 0.7, 0xff4a36, { licht: true });
 }
 
 /** Leuchtende Krone: ein Ring aus Licht rund um pts von y0 bis y1. */
@@ -542,8 +542,9 @@ export const HOCHHAEUSER = {
     bau(b, p) {
       const { T, F } = b;
       const cz = -17;
-      // (sims: Vor der Ecke steht ein Pfeiler. Das Ende des Gesimses sah daneben aus wie ein Klotz am Nachbarhaus)
-      const schilder = sockel(b, 38, 34, 9, { laeden: p.laeden, col: FASSADE.rosenstein, hecke: false, sims: b.lod ? 0.08 : 0.02 }); // (fern flackerte ein Zentimeter)
+      // (sims: Vor der Ecke steht ein Pfeiler. Das Ende des Gesimses sah daneben aus wie ein Klotz am Nachbarhaus. Aus der Ferne
+      // endet es in der Wand: Einen Zentimeter davor flimmerten beide)
+      const schilder = sockel(b, 38, 34, 9, { laeden: p.laeden, col: FASSADE.rosenstein, hecke: false, sims: b.lod ? -0.1 : 0.02 });
       const teile = [[38, 34, 9, 38], [29, 26, 38, 118], [22, 19, 118, 146], [14, 12, 146, 160]];
       for (const [w, d, y0, y1] of teile) {
         // (die Pfeiler des Fußes stehen über den Sockel hinaus, die oberen fußen im Absatz darunter)
@@ -555,7 +556,7 @@ export const HOCHHAEUSER = {
       }
       // Krone: Lichtband, darüber die Spitze in drei Stufen
       lichtring(b, chamfer(14.7, 12.7, 0, 0, cz), 160.3, 161.5);
-      for (const [r, y0, y1] of [[5, 160.3, 168], [3.4, 168, 174], [2, 174, 180]]) F.cyl(0, y0, cz, r, r * 0.82, y1 - y0, ALU, { seg: b.lod ? 4 : 8 });
+      for (const [r, y0, y1] of [[5, 160.3, 168], [3.4, 168, 174], [2, 174, 180]]) F.cyl(0, y0, cz, r, r * 0.82, y1 - y0, ALU, { seg: b.lod ? 4 : 8, top: !b.lod });
       mast(b, 0, 180, cz, 24, 0.7, 0.15);
       flugfeuer(b, [[0, 204, cz]]);
       return { w: 38, d: 34, h: 206, schilder };

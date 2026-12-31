@@ -69,7 +69,7 @@ export function gaube(b, x, y, z, w, h, t, { giebel = false, wandfarbe } = {}) {
 }
 
 /** Holzpfosten und Geländer einer Veranda: Mitte x, Breite w, Tiefe t vor z, Dachkante bei y. */
-function veranda(b, x, z, w, t, y, { pfosten = 4, boden = 0.55, dick = 0.2, sockelh = 0, col = WEISS, frei = 0 } = {}) {
+function veranda(b, x, z, w, t, y, { pfosten = 4, boden = 0.55, dick = 0.2, sockelh = 0, col = WEISS, frei = 0, treppe = 1.7 } = {}) {
   const { F, G } = b;
   F.box(x, 0, z + t / 2, w, boden, t, STEIN, { skip: 'kb', g: [0.8, 1.02] });
   for (let i = 0; i < pfosten; i++) {
@@ -84,7 +84,7 @@ function veranda(b, x, z, w, t, y, { pfosten = 4, boden = 0.55, dick = 0.2, sock
     F.box((x0 + x1) / 2, boden + 0.82, z + t - 0.35, x1 - x0 - 0.2, 0.08, 0.09, col, { skip: 'lr' });
     if (!b.lod) for (let k = 1; k * 0.3 < x1 - x0 - 0.15; k++) G.rect(x0 + k * 0.3, boden + 0.1, z + t - 0.34, 0.06, 0.74, col);
   }
-  F.box(frei, 0, z + t + 0.3, 1.7, boden * 0.55, 0.6, STEIN, { skip: 'kb' });
+  F.box(frei, 0, z + t + 0.3, treppe, boden * 0.55, 0.6, STEIN, { skip: 'kb' });
 }
 
 // --- Deutschland ----------------------------------------------------------------------------------------------------
@@ -124,7 +124,7 @@ function steilhaus(b, { giebel = false, w = 10.4, d = 9.2 }) {
 
 /** Zechenhaus für zwei Familien: großes Dach mit abgeschlepptem Walm, dunkel verschalter Giebel, Holzläden. */
 function zechenhaus(b, { w = 14.5, d = 9 }) {
-  const { F, G } = b;
+  const { G } = b;
   const near = !b.lod;
   const H = 3.2;
   const rh = 5.2;
@@ -140,8 +140,7 @@ function zechenhaus(b, { w = 14.5, d = 9 }) {
     if (near) for (const x of reihe(9, -2.4, 0.6)) G.rect(x, H + 1.85, 0.05, 0.05, Math.max(0.2, 2.7 - Math.abs(x) * 0.95), FASSADE.schiefer);
   });
   for (const s of [-1, 1]) {
-    tuer(b, s * 2.1, 0.6, 0, s > 0 ? GRUEN : DOORS[0]);
-    F.box(s * 2.1, 2.95, 0.5, 1.8, 0.14, 1, BETON, { skip: 'k' });
+    tuer(b, s * 2.1, 0.6, 0, s > 0 ? GRUEN : DOORS[0]); // (trocken unter dem Dach: Eigene Vordächer ragten oben aus ihm heraus)
     for (const x of [4.2, 6.1]) {
       fenster(b, s * x, 1.4, 1.1, 1.25, { sprossen: 1 });
       if (near) for (const q of [-1, 1]) G.rect(s * x + q * 0.83, 1.35, 0.03, 0.4, 1.35, GRUEN);
@@ -355,7 +354,8 @@ function verandahaus(b, { w = 9.6, d = 12, turm = false }) {
     sockel(b, w, d, 0.66, ZIEGEL); // (niedriger als der Boden der Veranda, sonst lägen beide in einer Ebene)
     wand(b, 0, 0, w, d, 0.5, H);
     satteldach(b, 0, H, -d / 2, w, d, 4, 'z', { oe: 0.5, og: 0.4 });
-    veranda(b, 0, 0, w, t, 3.45, { pfosten: 5, boden: 0.7, dick: 0.22, frei: turm ? 1.2 : 0.01 });
+    // (ohne Eckturm liegt die Tür in der Mitte: vier Pfosten statt fünf, der mittlere stand genau davor)
+    veranda(b, 0, 0, w, t, 3.45, { pfosten: turm ? 5 : 4, boden: 0.7, dick: 0.22, frei: turm ? 1.2 : 0, treppe: turm ? 1.7 : 2.4 });
     // Verandadach als flache Schräge
     F.box(0, 3.45, t / 2, w + 0.4, 0.22, t + 0.4, WEISS, { skip: 'k', g: [0.66, 1.02] });
     b.R.quad([-w / 2 - 0.2, 3.67, t + 0.2], [w / 2 + 0.2, 3.67, t + 0.2], [w / 2 + 0.2, 4.25, 0], [-w / 2 - 0.2, 4.25, 0], WHITE, { g: [0.88, 1.04] });
@@ -457,7 +457,7 @@ function spanisch(b, { w = 13, d = 10, seite = 1 }) {
   satteldach(b, 0, H, -d / 2, w, d, 2, 'x', { oe: 0.5, og: 0.3 });
   // Flügel mit dem Giebel zur Straße, darin ein großes Bogenfenster
   const fw = 5;
-  const fx = seite * (w / 2 - fw / 2);
+  const fx = seite * (w / 2 - fw / 2 - 0.7); // (bündig mit der Seite kreuzte seine Traufe dort den Ortgang des Haupthauses)
   T.box(fx, 0.3, 0.7, fw, H + 0.2, 1.4, WHITE, { skip: 'kbt', g: [0.94, 1.03] });
   b.at(fx, 0, 1.4, 0, () => {
     satteldach(b, 0, H + 0.5, -2, fw, 4, 1.7, 'z', { oe: 0.4, og: 0.25 });
@@ -495,17 +495,19 @@ function flachhaus(b, { w = 14.5, d = 10, seite = 1 }) {
   T.box(hx, 0.2, -d / 2, hw, H - 0.2, d, WHITE, { skip: 'bt', g: [0.93, 1.03] });
   F.box(0, H, -d / 2 + 0.4, w + 0.9, 0.38, d + 1.7, WEISS, { g: [0.66, 1.05] });
   R.box(0, H + 0.38, -d / 2 + 0.4, w + 0.6, 0.1, d + 1.4, WHITE, { skip: 'b' });
-  R.box(hx, 0.95, 0.03, hw + 0.02, 0.22, 0.1, WHITE, { skip: 'kb' });
+  // Haustür, dazu der bunte Streifen bis an ihren Rahmen und dahinter weiter (er lief quer über die Tür)
+  const xt = hw / 2 - 1.4;
+  tuer(b, hx + seite * xt, 0.25, 0, DOORS[seite > 0 ? 1 : 0], { w: 1.05 });
+  for (const [von, bis] of [[-hw / 2 - 0.01, xt - 0.67], [xt + 0.67, hw / 2 + 0.01]]) R.box(hx + (seite * (von + bis)) / 2, 0.95, 0.03, bis - von, 0.22, 0.1, WHITE, { skip: 'kb' });
   // Stellplatz: zwei Pfosten, Rückwand mit Lochsteinen
   const cx = seite * (w / 2 - cw / 2);
   merkeTor(b, cx, -2.4);
   for (const z of [0.6, -4]) F.box(cx + seite * (cw / 2 - 0.2), 0.2, z, 0.18, H - 0.2, 0.18, WEISS, { skip: 'bt' });
   T.box(cx, 0.2, -d + 0.15, cw, H - 0.2, 0.3, WHITE, { skip: 'bt', k: 0.92 });
-  tuer(b, hx + seite * (hw / 2 - 1.4), 0.25, 0, DOORS[seite > 0 ? 1 : 0], { w: 1.05 });
-  fenster(b, hx + seite * 0.6, 1.25, 2.6, 1.3, { sprossen: 2 });
+  fenster(b, hx + seite * 0.2, 1.25, 2.6, 1.3, { sprossen: 2 });
   fenster(b, hx - seite * 3.2, 1.25, 1.9, 1.3, { sprossen: 1 });
-  if (near) G.disc(hx + seite * (hw / 2 - 3), 1.95, 0.03, 0.52, WEISS, { seg: 12 });
-  G.disc(hx + seite * (hw / 2 - 3), 1.95, 0.05, 0.4, FENSTER.glas, { seg: near ? 12 : 6, licht: true });
+  if (near) G.disc(hx + seite * (hw / 2 - 2.8), 1.95, 0.03, 0.52, WEISS, { seg: 12 });
+  G.disc(hx + seite * (hw / 2 - 2.8), 1.95, 0.05, 0.4, FENSTER.glas, { seg: near ? 12 : 6, licht: true });
   b.sides(w, d, (l, name) => {
     if (name === (seite > 0 ? 'l' : 'r')) for (const x of [-2.6, 2.4]) fenster(b, x, 1.25, 1.5, 1.2, { sprossen: 1 });
   }, 'rl');
