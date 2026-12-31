@@ -401,6 +401,40 @@ const real = {};
 }
 
 
+// #541. Adam bremst voll. Der Wagen zwischen ihm und dem zweiten Kompakten
+// wechselt die Spur. Auch der zweite muss rechtzeitig und ohne Versatz halten.
+{
+  const { buehne, LANE, KMH } = await import('./lib/verkehrslabor.mjs');
+  const { FAHRER } = await import('../src/world/fahrer.js');
+  const { Player } = await import('../src/game/player.js');
+  for (const [v, va, vb] of [[165, 180, 178], [190, 205, 202]]) for (const fps of [20, 30, 60]) {
+    const P = new Player();
+    P.reset({ vmax: 3, bremse: 2 });
+    Object.assign(P, { s: 16500, x: LANE(0), speed: v * KMH, cruiseSet: v * KMH });
+    const h = 1 / fps;
+    const B = buehne({ spieler: P, keim: 17, env: { difficulty: 1, leftOpen: true, rain: 0 } });
+    B.tr.update(h, 0, P, B.env);
+    const a = B.auto(P.s - 90, 0, va);
+    const c = B.auto(P.s - 135, 0, vb, { bleibt: true });
+    B.wechsle(a, 1, { blinken: 1, dauer: 3.5, fest: true });
+    let sprung = 0, bremse = 0, crash = false, vorbei = false, abstand = Infinity;
+    for (let i = 1; i <= 20 * fps; i++) {
+      const s = c.s, w = c.speed, u = a.speed, vz = c.vz;
+      P.update(h, { steer: 0, brake: P.speed > 0.1 ? 1 : 0 }, { wet: 0 });
+      const ev = B.tr.update(h, i * h, P, B.env);
+      if (ev.some((e) => e.type === 'crash')) crash = true;
+      if (a.lane === 1) vorbei = true;
+      if (!vz && !c.vz) sprung = Math.max(sprung, Math.abs(c.s - s - (w + c.speed) * h / 2));
+      bremse = Math.max(bremse, (w - c.speed) / h, (u - a.speed) / h);
+      abstand = Math.min(abstand, P.s - c.s - (P.len + c.len) / 2);
+    }
+    const ort = 'Zweiter Hintermann bei ' + v + ' km/h und ' + fps + ' Hz';
+    ok(vorbei && !crash && c.lane === 0 && B.tr.cars.includes(c) && abstand > 0 && c.speed < 0.1, ort + ' kommt nicht wie erwartet hinter Adam zum Stehen');
+    ok(sprung < 0.05 && bremse <= FAHRER.bNot + 0.01, ort + ' springt ' + sprung.toFixed(3) + ' m, Verzögerung ' + bremse.toFixed(2));
+  }
+}
+
+
 // --- Polizei und Megafon nur auf der Autobahn, auf der Mini Adam fährt (Audit 11, R9-V2, 19.12.2026) ---------------
 // Fährt er woanders (passive: Landstraße, Ort, Ladepark, Ausfahrt), ist der Verkehr der Autobahn nicht seiner: Die
 // Sammelaktion „Ehrenrunde der Polizei Gifhorn“ (endet überall) schickte die Polizei auf diesen Verkehr – 14 s

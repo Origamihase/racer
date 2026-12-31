@@ -1345,7 +1345,10 @@ export class Traffic {
       acc = beschleunigung(f, v, v0, gap, lead.speed, lead.acc || 0, c.T * Tn);
       // (und steht vor dem Stehenden Mini Adam, hält er auch zu ihm den Platz, den er selbst hinter ihm braucht:
       // hinterDemHindernis)
-      if (raum > 0 && ours) acc = Math.min(acc, this.hinterDemHindernis(R, c, V, v0));
+      // Auch ein noch fahrender Vordermann kann dem stark bremsenden Spieler ausweichen.
+      const verdeckt = !c.weg && !c.change && R.P.s > lead.s && R.P.acc < -FAHRER.sicher &&
+        Math.abs(R.P.x - c.x) < (R.P.w + c.w) / 2;
+      if (ours && (raum > 0 || verdeckt)) acc = Math.min(acc, this.hinterDemHindernis(R, c, V, v0));
       // (und will der Stehende vor ihm zurücksetzen, oder tut er es gerade, lässt er ihm den Weg dafür: Er hält um so
       // viel früher – rueckWunsch, ZURUECK. Dafür bremst er nie mehr als bequem; reicht das nicht, macht er im Stand
       // Platz, platzMachen)
@@ -1540,7 +1543,7 @@ export class Traffic {
   }
 
   /**
-   * Was sich c an Beschleunigung erlaubt, wenn vor seinem stehenden Vordermann Mini Adam steht (V: voraus, v0: sein
+   * Was sich c an Beschleunigung erlaubt, wenn der Vordermann den bremsenden oder stehenden Mini Adam verdeckt (V: voraus, v0: sein
    * Wunschtempo): Er hält auch zu Mini Adam den Platz, den er selbst hinter ihm zum Ausscheren braucht (ausscherRaum)
    * – der Vordermann fährt gleich um ihn herum, und dann ist Mini Adam sein Hindernis. Das trifft den Sattelzug hinter
    * einem Pkw: Hinter dem hält er mit 8,9 m, hinter dem quer stehenden Mini Adam braucht er 31,6 m, und der Pkw
@@ -1553,7 +1556,7 @@ export class Traffic {
     const P = R.P;
     const d = R.dir * (P.s - c.s);
     if (P === V.lead || d <= V.dLead || d >= sichtweite(c.speed) || !laneOverlap(P, c.lane)) return Infinity;
-    return beschleunigung(c.f, c.speed, v0, d - (P.len + c.len) / 2 - this.ausscherRaum(c, P), P.speed, 0, c.T * this.Tn);
+    return beschleunigung(c.f, c.speed, v0, d - (P.len + c.len) / 2 - this.ausscherRaum(c, P), P.speed, P.acc < -FAHRER.sicher ? P.acc : 0, c.T * this.Tn);
   }
 
   /**
