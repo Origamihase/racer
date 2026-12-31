@@ -1,5 +1,15 @@
 # Übergabe für Claude Code
 
+## Startort auf Adreno · Messzweig zu #549
+
+[Messung am Laptop](https://github.com/Origamihase/racer/issues/549#issuecomment-8246538254) und [Zählung der Übertragungen](https://github.com/Origamihase/racer/issues/549#issuecomment-8244661527)
+
+- Ab `deacf755` zuerst nur die Pflanzen prüfen (`2ae23861`), dann den Kopf von `codex/pruefung-startort-549` mit der verteilten Freigabe. Der Zweig ist unabhängig von Lauf 69.
+- Für den Vergleich des Bewuchses zählen nur Straßenstücke mit Pflanzen. Der Austausch ganzer Rahmen berücksichtigt weiter alle Stücke. Die letzte Grasreihe wechselt im selben Takt wie die erste.
+- Fertige Orte verschwinden sofort. Nur ihre eigens verschmolzenen Geometrien gehen in `Fernnetze`, zwei pro gezeichnetem Bild, unabhängig von Rechenschritten, Spiegeln und Schatten. Das ist keine feste Zahl an WebGL-Befehlen. Schilder, Verweise, Instanzen und abgebrochene Bauten gehen sofort. Ein Sprung über 25 m zwischen Bildern, fester Takt oder Neustart räumt den Rest ab.
+- `fernwechsel` prüft die Pflanzen in Celle, Hanau und Hamburg sowie zwei Abgänge vor dem nächsten Bild, Rückkehr und Neustart. `ortsraten` prüft den Abbruch mit aktiver Freigabe in Raten.
+- Bitte auf der Adreno mit Keim 17 bei 130 km/h in Celle und Hanau um 803,4 m und in Hamburg um 1.200,9 m vergleichen, jeweils auch die folgenden 60 Bilder. Ob die 25 ms erreichbar sind und was die Nachlaufzeit kostet, bleibt bis zur Messung offen.
+
 ## Hintermann beim Bremsen · Lauf 68
 
 [Vergleich mit zwanzig Fahrten und Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8237398118)

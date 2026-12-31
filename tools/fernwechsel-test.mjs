@@ -94,6 +94,58 @@ for (const [von, nach] of [['Celle', 'Uelzen'], ['Hanau', 'Köln'], ['Hamburg', 
   assert.notDeepEqual(gras(), stand, 'Das nächste Grasbeet fehlt');
 }
 
+// Beim Zurücksetzen kann derselbe Ort wiederkommen, ehe alle Puffer des ersten
+// Aufbaus frei sind. Nur gezeichnete Bilder zählen, auch bei mehreren Abgängen (#549).
+{
+  W.start(ort('Celle'));
+  X.trip.setTarget(ort('Uelzen').i, true);
+  while (W.p.s < 775) W.step(25, v);
+  W.step(23, v);
+  bild();
+  const alt = new Set();
+  const frei = new Set();
+  function abfahrt() {
+    const t = [...X.towns.items.values()].find((it) => it.sec.start);
+    assert(t.group && !t.group.pending);
+    t.group.traverse((o) => {
+      const g = o.geometry;
+      if (!g?.userData.merged) return;
+      assert(!alt.has(g), 'Der neue Ort übernimmt eine noch ausstehende Geometrie');
+      alt.add(g);
+      g.addEventListener('dispose', () => {
+        assert(!frei.has(g), 'Geometrie des Orts doppelt freigegeben');
+        frei.add(g);
+      });
+    });
+    W.step(3, v);
+    assert(!t.group.parent && !X.towns.items.has(t.key));
+  }
+  function zurueck() {
+    W.p.s -= 3;
+    X.nextSync = W.p.s;
+    W.step(0, v);
+    X.nextSync = W.p.s + 3;
+  }
+  abfahrt();
+  assert(alt.size > 10);
+  assert.equal(frei.size, 0, 'Ortsgeometrien wurden vor dem nächsten Bild freigegeben');
+  // Zurück über die Sichtgrenze, dort neu abgleichen und wieder hinaus.
+  zurueck();
+  abfahrt();
+  assert.equal(frei.size, 0);
+  while (frei.size < alt.size) {
+    const vorher = frei.size;
+    bild();
+    assert(frei.size > vorher && frei.size <= vorher + 2, 'Freigabe der Ortsgeometrien je Bild');
+  }
+  zurueck();
+  abfahrt();
+  bild();
+  assert(frei.size < alt.size);
+  W.start(ort('Hanau'));
+  assert.equal(frei.size, alt.size, 'Beim Neustart bleiben Puffer des alten Ortes übrig');
+}
+
 function wechsel(start, von, ziel, s) {
   W.start(ort(start));
   X.trip.setTarget(ort(von).i, true);

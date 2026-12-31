@@ -28,6 +28,7 @@ const { places, townLen, edges, deKind, deTo } = await import('../src/map/graph.
 const { PARK } = await import('../src/map/parks.js');
 const { J } = await import('../src/game/trip.js');
 const { Towns } = await import('../src/world/xxl/towns.js');
+const { Fernnetze } = await import('../src/world/xxl/fernnetze.js');
 const { brunnenRadius, squareOf } = await import('../src/world/xxl/plan.js');
 
 let checks = 0;
@@ -303,6 +304,9 @@ ok(laengster < 0.1, `an jedem Ort braucht ein einziger Teil mindestens ${Math.ro
     });
     let frei = 0;
     for (const o of [...inst, ...netze]) o.addEventListener('dispose', () => frei++);
+    // Selbst im laufenden Spiel geht ein abgebrochener Bau sofort ganz (#549).
+    towns.raten.netze = new Fernnetze();
+    towns.raten.netze.bild({}, 0, false);
     towns.begin();
     towns.sweep();
     const wo = `nach ${teile.length} Teilen abgeräumt`;

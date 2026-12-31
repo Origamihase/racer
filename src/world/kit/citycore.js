@@ -3246,11 +3246,15 @@ export function* composeRaten(core, items, { shadows = true, flecken = false, fl
 /**
  * Gibt frei, was compose() für ein Objekt eigens verschmolzen hat. Geteilte Geometrien (Bausteine, Texttafeln),
  * Materialien und Texturen bleiben: sie gehören dem Baukasten – nur ein Textmaterial (textMaterial), das kein
- * anderes Objekt mehr nutzt, geht mit.
+ * anderes Objekt mehr nutzt, geht mit. Für eine spätere Freigabe sammelt spaeter nur die eigenen Geometrien,
+ * keine Objekte mit Verweisen auf den ganzen Ort.
  */
-export function release(obj) {
+export function release(obj, spaeter) {
   obj.traverse((o) => {
-    if (o.geometry && o.geometry.userData.merged) o.geometry.dispose();
+    if (o.geometry && o.geometry.userData.merged) {
+      if (spaeter) spaeter.add(o.geometry);
+      else o.geometry.dispose();
+    }
     // Fangruppe, Riesenrad: die Puffer der Instanzen (Lage, Farbe) gibt three.js nur beim dispose frei; die
     // Geometrie selbst teilen sie mit allen anderen
     if (o.isInstancedMesh) o.dispose();
