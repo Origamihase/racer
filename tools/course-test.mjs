@@ -514,6 +514,8 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
   let lastK = 0;
   let lastG = 0;
   let maxDk = 0;
+  let naht = 0;
+  let nahtAt = '';
   const end = trip.s + metres;
   const note = (sec, path) => {
     if (seen.has(sec)) return;
@@ -562,6 +564,17 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
     const d0 = course.d0;
     const raster = Math.abs(s + d0 - CURVE_DS * Math.round((s + d0) / CURVE_DS));
     if (!(d0 > CURVE_D0 - CURVE_DS && d0 <= CURVE_D0 && raster < 1e-3 && curveTable.d0 === d0)) ok(false, `${label}: die erste Stützstelle liegt bei s=${fix(s, 0)} ${fix(d0, 3)} m vor dem Spieler (in der Tabelle ${fix(curveTable.d0, 3)}), ${fix(raster * 1000, 1)} mm neben dem Raster des Wegs`);
+    // Naht: Jede Stützstelle setzt die vorige fort (Höhe mit der Steigung, Kurs mit der Krümmung), auch die erste gut
+    // 400 m hinter dem Wagen. An ihr hängt der Boden bis 460 m zurück (world/xxl/ground.js). Sie stand nach jedem
+    // abgeräumten Abschnitt ein paar Meter Fahrt lang in Höhe und Richtung einer Autobahn, die viele Kilometer zurücklag:
+    // eine helle Wand im Innenspiegel, ein Hang neben der Straße voraus (Code-Audit 11 R84-A152, 31.12.2026)
+    for (let j = 0; j + 1 < CURVE_N; j++) {
+      const dy = course.tY[j + 1] - course.tY[j] - (CURVE_DS / 2) * (course.tG[j] + course.tG[j + 1]);
+      const dth = course.tTh[j + 1] - course.tTh[j] - (CURVE_DS / 2) * (course.tK[j] + course.tK[j + 1]);
+      if (Math.abs(dy) < 0.02 && Math.abs(dth) < 0.002) continue;
+      if (!naht++) nahtAt = `bei s=${fix(s, 0)}, ${fix(Math.abs(d0 + j * CURVE_DS), 0)} m ${d0 + j * CURVE_DS < 0 ? 'hinter' : 'vor'} dem Wagen: ${fix(dy)} m Höhe, ${fix(deg(dth), 0)} Grad`;
+      break;
+    }
     if (fills > 20) {
       maxFill = Math.max(maxFill, ms);
       sumFill += ms;
@@ -646,6 +659,7 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
     rec.calm.push(cp && (u < cp.calm[0] || u > cs.len - cp.calm[1] || (cp.zones || []).some(([a, b]) => u >= a && u <= b)) ? 1 : 0);
     if (!lite) for (const { path } of trip.paths()) for (const c2 of path.sections) if (c2.s0 < s + 200 && c2.s1 > s - 200 && course.cache.has(c2)) note(c2, path);
   }
+  ok(!naht, `${label}: In ${naht} Bildern passt eine Stützstelle der Tabelle nicht an die vorige, zuerst ${nahtAt}`);
   // leichte Fahrt: nur für die Karten-Treue
   if (lite) return { rec };
   // Ruhezonen: rund um jeden Knotenpunkt gerade
