@@ -94,7 +94,7 @@ function oben(b, y, r, n, wand, dach, { oben: art = 'zinnen', g = 0, erker, gaub
   const near = !b.lod;
   const eckig = n < 8;
   // Radius bis zur Ecke, mit der Fläche nach vorn
-  const wie = { seg: n, a0: Math.PI / n, facet: eckig };
+  const wie = { seg: n, a0: eckig ? Math.PI / n : 0, facet: eckig };
   const R = eckig ? r / Math.cos(Math.PI / n) : r;
   if (art === 'zinnen' || art === 'platt') {
     // Wehrplattform auf einem Kranz, der unten im Schatten liegt, ohne Zinnen nur ein schmaler Rand
@@ -207,14 +207,13 @@ const TEIL = {
     const y = KUPPE + h;
     const near = !b.lod;
     const n = o.ecken ?? (near ? 16 : 8); // (Naturstein rundet auf ein Vielfaches von vier)
-    // (eine Turmseite zeigt nach vorn)
-    b.F.lathe(0, u, 0, [[r * 1.02, 0], [r, y - u]], wand, { seg: n, a0: Math.PI / n, g: G0 });
-    // leere Fenster in einer Turmruine, sonst Scharten, jedes auf der Mitte einer Turmseite
+    b.F.cyl(0, u, 0, r * 1.02, r, y - u, wand, { seg: n, g: G0 });
+    // leere Fenster in einer Turmruine, sonst Scharten, links und rechts auf der Mitte einer Turmseite (vorn liegt eine Kante)
     const reihen = o.loecher ?? (r > 2.6 && near ? 1 : 0);
-    for (let k = 0; k < reihen; k++) for (const s of [-1, 0, 1]) {
+    for (let k = 0; k < reihen; k++) for (const s of [-1, 1]) {
       const yf = KUPPE + h * (0.42 + 0.3 * k);
       const vor = r * (1 + (0.02 * (y - yf)) / (y - u)) * Math.cos(Math.PI / n) + 0.04;
-      b.at(0, 0, 0, (s * Math.round(n / 8) * 2 * Math.PI) / n, () => b.G.rect(0, yf, vor, o.loecher ? 1.3 : 0.4, o.loecher ? 2.2 : 1.6, NBG.pane));
+      b.at(0, 0, 0, (s * (n > 8 ? 3 : 1) * Math.PI) / n, () => b.G.rect(0, yf, vor, o.loecher ? 1.3 : 0.4, o.loecher ? 2.2 : 1.6, NBG.pane));
     }
     return oben(b, y, r, n, wand, dach, o.ecken ? { ...o } : o, r + h);
   },
