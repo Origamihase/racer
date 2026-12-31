@@ -253,7 +253,7 @@ check(browser.match(/const AM_STAND = '([^']+)';/)?.[1].length >= amStand.length
 {
   const src = readFileSync(new URL('./sicht-check.js', import.meta.url), 'utf8');
   // (ohne Kommentare: Gelesen wird im Code)
-  const lauf = src.slice(src.indexOf('window.__sichtCheck = () => {')).replace(/^\s*\/\/.*$/gm, '');
+  const lauf = src.slice(src.indexOf('window.__sichtCheck = (')).replace(/^\s*\/\/.*$/gm, '');
   const layout = lauf.indexOf('ui.layout()');
   const leser = [...lauf.matchAll(/hud-narrow|ui\.hud\.class(Name|List)/g)].map((m) => m.index);
   check(lauf.length < src.length && layout > 0 && leser.length > 0 && leser.every((i) => i > layout), 'sicht-check.js: __sichtCheck liest die Lage des HUD (hud-narrow …), bevor es ui.layout() ruft');

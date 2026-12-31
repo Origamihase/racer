@@ -1781,6 +1781,10 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .sub-studio.eng .sub-words { font-size: 1em; line-height: 1.2; overflow-wrap: break-word; }
   .sub-studio.enger { padding: 2px 4px; }
   .sub-studio.enger .sub-words { font-size: 11px; line-height: 1.04; }
+  /* (Tempo und Rekord braucht im Stand niemand. Ein langes Guthaben bricht um und lag sonst auf der Bauchbinde.) */
+  body.folge .hud.wertung-ecke .hud-info { padding-block: 6px; line-height: 1.15; }
+  body.folge .hud.wertung-ecke .stat-rows { gap: 1px; }
+  body.folge .hud.wertung-ecke :is(.stat:has(> .cruise-badge), .stat-sub) { display: none; }
   body.folge .hud.wertung-ecke .notice { align-self: flex-start; max-width: calc(100vw - 456px); }
   body.folge .hud.wertung-ecke .notice .toast { padding: 2px 3px; font-size: 11px; line-height: 13px; }
   body.folge .hud.wertung-ecke .bottom-strip.tv { left: 14px; width: auto; }
