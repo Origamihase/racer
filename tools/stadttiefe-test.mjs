@@ -36,6 +36,7 @@ const ctx = new Proxy({}, {
 });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
 
+const { flaechen } = await import('./lib/ebenen.mjs');
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const L = await import('../src/world/kit/layout.js');
@@ -86,8 +87,25 @@ const planOf = (p, an) => {
   const sec = { kind: 'stadt', place: p.i, s0: 5000, s1: 5000 + townLen(p.pop), spotS: 5000 + Math.round(townLen(p.pop) * 0.6), frame: 7 };
   return townPlan({ ...city, planTown: (pl, o) => city.planTown(pl, an ? o : { ...o, tiefe: false }) }, sec);
 };
+// So weit ist es vom Punkt o in Richtung r bis zur ersten Vorderseite
+const trifft = (tris, o, r) => {
+  let nah = Infinity;
+  for (const { p: [a, b, c], n } of tris) {
+    const fall = n[0] * r[0] + n[1] * r[1] + n[2] * r[2];
+    if (fall > -1e-6) continue;
+    const t = [0, 1, 2].reduce((s, k) => s + (a[k] - o[k]) * n[k], 0) / fall;
+    const q = o.map((v, k) => v + r[k] * t);
+    const drin = [[a, b], [b, c], [c, a]].every(([u, v]) => {
+      const [e, f] = [v.map((w, k) => w - u[k]), q.map((w, k) => w - u[k])];
+      return (e[1] * f[2] - e[2] * f[1]) * n[0] + (e[2] * f[0] - e[0] * f[2]) * n[1] + (e[0] * f[1] - e[1] * f[0]) * n[2] > -1e-6;
+    });
+    if (drin && t > 0) nah = Math.min(nah, t);
+  }
+  return nah;
+};
 // die Hinterhäuser selbst
 {
+  let traufen = 0;
   const namen = city.town.list().filter((n) => n.startsWith('hinter'));
   ok(namen.length >= 10, `nur ${namen.length} Hinterhäuser`);
   for (const name of namen) {
@@ -121,7 +139,25 @@ const planOf = (p, an) => {
       }
     }
     ok(g.info.kind !== 'city' || g.info.h >= 15, `${name}: Großstadt-Hinterhaus nur ${g.info.h.toFixed(1)} m hoch`);
+    // Über der Untersicht ist jede Traufe zu, seitlich und am Giebel: Ein waagerechter Strahl dicht darüber trifft gleich an ihrem Rand ein Brett und nicht
+    // erst die Hauswand dahinter (Code-Audit 11, R84-A130: An den Häusern mit dem Giebel zur Straße klaffte dort die ganze Länge entlang ein Spalt)
+    const alle = flaechen({ tint: g.tint, fixed: g.fixed, roof: g.roof });
+    for (const { p, n } of alle) {
+      if (n[1] > -0.99) continue;
+      const [lo, hi] = [Math.min, Math.max].map((f) => [0, 1, 2].map((k) => f(p[0][k], p[1][k], p[2][k])));
+      for (const [seite, k, r, weit] of [['vorn', 2, 1, 0], ['links', 0, -1, g.info.w / 2], ['rechts', 0, 1, g.info.w / 2]]) {
+        const rand = r > 0 ? hi[k] : -lo[k];
+        if (rand < weit + 0.2) continue;
+        const o = lo.map((v, i) => (v + hi[i]) / 2);
+        o[1] = lo[1] + 0.05;
+        o[k] = r * (rand + 2);
+        const da = trifft(alle, o, [0, 1, 2].map((i) => (i === k ? -r : 0))) - 2;
+        ok(da < 0.1, `${name}: ${seite} klafft über der Untersicht des Dachs ein Spalt, erst ${da.toFixed(2)} m dahinter kommt etwas`);
+        traufen++;
+      }
+    }
   }
+  ok(traufen >= 100, `nur ${traufen} Traufen an den Hinterhäusern gemessen`);
 }
 // Blick durch die Lücke in Hannover zum Neuen Rathaus, wie bei der Fahrt nach Celle.
 {

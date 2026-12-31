@@ -569,7 +569,7 @@ function zeile(b, { auf = 3, sek = 13, floors = 3, fh = 2.85, d = 10.5, dach = '
         if (b.lod) F.box(x, y + 0.1, 1.17, 2.7, 0.85, 0.05, col, { skip: 'kb' });
         else {
           // (Handlauf auch an den Seiten, und deren Stäbe von innen wie außen: Schräg gesehen standen sie einzeln in der Luft)
-          F.box(x, y + 0.95, 1.16, 2.7, 0.07, 0.07, col, { skip: 'lr' });
+          F.box(x, y + 0.95, 1.16, 2.7, 0.07, 0.07, col, { skip: 'lrk' });
           for (const q of [-1, 1]) F.box(x + q * 1.315, y + 0.95, 0.56, 0.07, 0.07, 1.12, col, { skip: 'kftb' });
           for (let k = 0; k <= 6; k++) G.rect(x - 1.32 + k * 0.44, y, 1.17, 0.05, 0.96, col);
           for (const q of [-1, 1]) b.at(x + q * 1.33, 0, 0.6, (q * Math.PI) / 2, () => { for (const k of [-0.36, 0.08]) G.rect(k, y, 0, 0.05, 0.96, col, { beide: true }); });

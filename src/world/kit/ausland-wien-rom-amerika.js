@@ -413,7 +413,7 @@ export function registerWienRomAmerika(T) {
     const glas = [[ring(20, 0), 1.2], [ring(20, 0), 40], [ring(15, Math.PI / 4), 140], [ring(10, 0), 210]];
     loft(F, glas, C.glass, { smooth: 0.9, g: [0.85, 1.1] });
     bands(b, ring(20, 0), 6, 38, near ? 4 : 8, near ? 1.5 : 2.4, C.glassDark);
-    bands(b, (y) => querschnitt(glas, y), 46, 208, near ? 4 : 8, near ? 1.5 : 2.4, C.glassDark, { e: 0.12 });
+    bands(b, (y) => querschnitt(glas, y), 46, 208, near ? 4 : 8, near ? 1.5 : 2.4, C.glassDark, { e: near ? 0.1 : 0.12 });
     F.cyl(cx3, 210, cz3, 1.4, 0.3, 50, C.steel, { seg: 6 });
     // Füller in zwei Reihen
     const fill = [[-110, -118, 18, 16, 70], [-70, -112, 16, 18, 95], [-15, -110, 18, 14, 60], [25, -100, 14, 14, 85], [85, -112, 20, 16, 110], [118, -120, 16, 16, 75],

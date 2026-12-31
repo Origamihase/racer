@@ -554,7 +554,7 @@ export const HOCHHAEUSER = {
       }
       // Krone: Lichtband, darüber die Spitze in drei Stufen
       lichtring(b, chamfer(14.7, 12.7, 0, 0, cz), 160.3, 161.5);
-      for (const [r, y0, y1] of [[5, 160.3, 168], [3.4, 168, 174], [2, 174, 180]]) F.cyl(0, y0, cz, r, r * 0.82, y1 - y0, ALU, { seg: b.lod ? 4 : 8 });
+      for (const [r, y0, y1] of [[5, 160.3, 168], [3.4, 168, 174], [2, 174, 180]]) F.cyl(0, y0, cz, r, r * 0.82, y1 - y0, ALU, { seg: b.lod ? 4 : 8, top: !b.lod });
       mast(b, 0, 180, cz, 24, 0.7, 0.15);
       flugfeuer(b, [[0, 204, cz]]);
       return { w: 38, d: 34, h: 206, schilder };

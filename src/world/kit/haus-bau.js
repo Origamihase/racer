@@ -1477,6 +1477,9 @@ export function hinterhaus(b, p) {
       F.quad([s * X, ye - t, vorn], [s * X, ye - t, hinten], [s * X, ye, hinten], [s * X, ye, vorn], brett);
       // (und ihr vorderes Ende: Von der Straße aus sah man in den Kasten hinein)
       F.tri([x0, ye - t, og], [x1, ye - t, og], [(s * w) / 2, H - t, og], brett);
+      // (und vor der Wand seine Innenseite: Vom Drohnenflug aus sah man unter dem Giebelüberstand quer durch bis an das Traufbrett)
+      const [innen, aussen] = s < 0 ? [og, 0] : [0, og];
+      F.quad([(s * w) / 2, ye - t, innen], [(s * w) / 2, ye - t, aussen], [(s * w) / 2, H - luft, aussen], [(s * w) / 2, H - luft, innen], brett);
     }
     hTop = yr;
   } else if (roof === 'hip') {

@@ -173,6 +173,8 @@ landmark('fernsehturmBerlin', { places: ['Berlin'], slot: 'skyline', far: true, 
     // Kugel: glänzend (Sonnenkreuz), Fensterband unter dem Äquator
     G.ball(0, 213, 0, 16, 0xc8ccd2, { ws: near ? 24 : 14, hs: near ? 12 : 8 });
     G.lathe(0, 206, 0, [[15.45, 0], [16.05, 3.4], [16.05, 5.2]], 0x55606e, { seg: near ? 24 : 14, top: false, licht: true });
+    // (sein Boden bis an die Kugel: Es steht unten einen Meter von ihr ab. Er leuchtet nicht, sonst wäre der Turm nachts nah heller als fern)
+    if (near) G.lathe(0, 206, 0, [[14.2, 0], [15.45, 0]], 0xc8ccd2, { seg: 24, top: false });
     F.lathe(0, 228, 0, [[5.6, 0], [5.2, 24]], CONCRETE, { seg: 12 });
     antenna(b, 252, 368, 2.4, 0.7, 8);
   });
