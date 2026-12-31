@@ -335,7 +335,11 @@ export class StreamPart {
         const now = e.done ? 'Ziel erreicht! 🎯' : `jetzt ${fmtCent(e.sum)} von ${fmtEuro(e.goal)}`;
         this.donate(name, e.amount, '', { label: 'Sammelaktionen', line: `Sammelaktion: ${name} legt ${fmtCent(e.amount)} dazu – ${now}` });
         if (e.half) this.later(0.6, () => this.bot('claudia', `Sammelaktion »${S.name}«: ${fmtCent(e.sum)} von ${fmtEuro(e.goal)} – ${e.sum * 2 > e.goal ? 'schon über die Hälfte' : 'Halbzeit'}!`));
-        if (e.done) this.later(0.9, () => this.finishSammel(S, e.sum));
+        if (e.done) {
+          // (schon ab dem letzten Beitrag kommt keine andere Streife mehr: R82-A40)
+          if (S.id === 'polizei') this.ehrenrunde = true;
+          this.later(0.9, () => this.finishSammel(S, e.sum));
+        }
         break;
       }
       case 'clean':
