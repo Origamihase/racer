@@ -52,6 +52,48 @@ function pflanzen() {
   return stand;
 }
 
+// Verschwindet der Startort, fällt nur ein Stück ohne Pflanzen weg. Der Abgleich
+// darf auch das hinterste Grasbeet erst beim nächsten Wechsel vorn freigeben (#549).
+for (const [von, nach] of [['Celle', 'Uelzen'], ['Hanau', 'Köln'], ['Hamburg', 'Berlin']]) {
+  W.start(ort(von));
+  X.trip.setTarget(ort(nach).i, true);
+  const ende = X.trip.section.s1 + 300;
+  while (W.p.s < ende - 25) {
+    W.step(25, v);
+    bild();
+  }
+  const alt = [...X.pieces.values()].filter((p) => p.sec.start && p.sec.kind === 'stadt');
+  assert(alt.length && alt.every((p) => !p.props.length));
+  const vorher = pflanzen();
+  assert(vorher.size);
+  W.step(26, v);
+  bild();
+  assert(alt.every((p) => !X.pieces.has(p.key)));
+  const jetzt = pflanzen();
+  assert.equal(jetzt.size, vorher.size);
+  for (const [m, daten] of jetzt) {
+    assert(daten.every((wert, i) => wert === vorher.get(m)?.[i]), von + ' überträgt unveränderte Pflanzen erneut');
+  }
+}
+
+{
+  W.start(ort('Celle'));
+  X.trip.setTarget(ort('Uelzen').i, true);
+  while (W.p.s < 740) W.step(20, v);
+  W.step(38, v);
+  while (W.p.s < 802.5) W.step(0.5, v);
+  const gras = () => [...X.frames.byId.values()].flatMap((f) => (f.saum?.netze ?? [])
+    .filter((m) => m?.visible).map((m) => [m.count, puffer(m.instanceMatrix).version, puffer(m.instanceColor).version]));
+  const stand = gras();
+  assert(stand.length);
+  const nr = X.abgleiche;
+  W.step(0.5, v);
+  assert(X.abgleiche > nr);
+  assert.deepEqual(gras(), stand, 'Celle überträgt das Gras mitten im Beet erneut');
+  W.step(1, v);
+  assert.notDeepEqual(gras(), stand, 'Das nächste Grasbeet fehlt');
+}
+
 function wechsel(start, von, ziel, s) {
   W.start(ort(start));
   X.trip.setTarget(ort(von).i, true);
