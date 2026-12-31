@@ -999,7 +999,7 @@ function fakeGame(secs, { gate = true } = {}) {
     f = strip();
     box = give(f);
     run(f, 0.5);
-    const tip = f.toast('🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'good');
+    const tip = f.toast('🤑 Bieter-Chaos im Chat: Ein Gebot jagt das nächste!', 'good');
     run(f, MYSTERY.shake + MYSTERY.read - 0.6);
     ok(f.notice === box, 'Mysterybox: ein Gruß löst sie ab, bevor das Ausgepackte zu lesen war');
     run(f, 0.2);

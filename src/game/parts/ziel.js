@@ -538,7 +538,9 @@ export class ZielPart {
     if (chaos) {
       this.audio.tone(1174.7, 0.07, 'triangle', 0.035);
       if (plan.first) {
-        this.ui.toast('🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'info');
+        // (nicht „Jeder legt einen Zehner drauf!“: Jedes siebte Gebot springt um 20 oder 30 €, CHAOS_JUMPS. Code-Audit 11
+        // R82-A45, 31.12.2026, beim Mitlesen)
+        this.ui.toast('🤑 Bieter-Chaos im Chat: Ein Gebot jagt das nächste!', 'info');
         this.burst(CHAT.zehnerChaos, 2, 2.5);
       } else if (chance(0.3)) this.chat(this.chatLine(CHAT.zehnerChaos));
     } else {

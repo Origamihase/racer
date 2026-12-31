@@ -9,6 +9,7 @@
 //   3. Andere Ereignisse: Was sie nicht hergeben, steht in ihrem Vorrat nicht (ZU_VIEL), oder nur mit Stichwort. Dazu
 //      gestellt: das erste und ein späteres Gebot, ein verschenktes Abo und viele, der erste bis vierte Streifenwagen.
 //   node tools/ereignis-test.mjs
+import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CHAT, CREW_LINES, RAHMEN } from '../src/data.js';
 
@@ -308,6 +309,10 @@ for (const { topf, re, nur } of ZU_VIEL) {
     const da = Array.from({ length: 200 }, () => G.chatLine(CHAT[topf])).some((x) => re.test(x));
     ok(da === gilt, `${topf}, von ${vor} auf ${nv.bid} €: ${re} ${da ? 'kommt' : 'fehlt'}`);
   }
+  // … und der Hinweis zum Bieter-Chaos: Jedes siebte Gebot darin springt um 20 oder 30 €. „Jeder legt einen Zehner drauf!“ stand
+  // da, und acht Sekunden später bot jemand 30 € mehr (R82-A45, 31.12.2026, beim Mitlesen)
+  const chaos = readFileSync(new URL('../src/game/parts/ziel.js', import.meta.url), 'utf8').match(/toast\('([^']*Bieter-Chaos[^']*)'/)?.[1] ?? '';
+  ok(chaos && !/zehner|10 €|zehn euro/i.test(chaos), `Der Hinweis zum Bieter-Chaos verspricht lauter Zehner: „${chaos}“`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
