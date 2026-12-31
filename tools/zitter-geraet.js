@@ -15,9 +15,11 @@
 //                                                              Vergleichen lassen sich nur Fahrten mit derselben Bildgröße (bild)
 //   __zitter.zeig('Portland')                                  der größte Fund dort: Bild, dasselbe Bild noch einmal, Punkte
 // Auch bei los(orte, …): von (Startort, sonst der nächste im selben Land), davor (Meter), jede (alle so viele Bilder eine
-// Probe, sonst 8 ≈ 2 m), uhr (Minuten ab Mitternacht), regen 0 … 1, near (statt des Werts im Spiel, zum Vergleichen).
-// Schneidet ein weiter vorn beginnendes Bild am Wagen etwas ab? __zitter.schnitt(0.25, 0.5) zeichnet das Bild von jetzt mit
-// beiden Werten und nennt die größten Felder, die sich ändern (1.024 Punkte: alles ist anders).
+// Probe, sonst 8 ≈ 2 m), uhr (Minuten ab Mitternacht), regen 0 … 1, near (statt des Werts im Spiel; zum Vergleichen beide
+// Fahrten mit near, denn dann wird jedes Bild eigens gezeichnet, auch die Spiegel). liste() nennt je Fahrt den Wert, mit dem
+// das letzte Bild wirklich entstand, und die Bildgröße.
+// Schneidet ein weiter hinten beginnendes Bild am Wagen etwas ab? __zitter.schnitt(0.25, 0.5) zeichnet das Bild von jetzt mit
+// beiden Werten und nennt die größten Felder, die sich ändern (1.024 Punkte: alles ist anders; zweimal derselbe Wert: 0).
 //
 // Gemeldet werden Bildpunkte, die um mehr als STUFEN springen und deren vier Nachbarn es auch tun, gesammelt in Feldern von
 // 32 × 32 Punkten. Zu jedem Feld gehören die Flächen dort (Name, Entfernung) und ihr Abstand in Millimetern. Bäume, Verkehr und
@@ -34,10 +36,10 @@
   // Zwei Bilder und die Punkte, die zwischen ihnen springen. Erst nach laden() gibt es das Spiel, darum je Aufruf
   let S = null;
   const geraet = () => {
-    if (S?.M === B.M) return S;
     const M = B.M;
     const gl = M.renderer.getContext();
     const [w, h] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
+    if (S?.M === M && S.w === w && S.h === h) return S;
     const strahl = new M.THREE.Raycaster();
     strahl.far = 1500;
     S = { M, gl, w, h, strahl, paar: [0, 1].map(() => new Uint8Array(w * h * 4)), maske: new Uint8Array(w * h) };
@@ -45,10 +47,26 @@
   };
   const lies = (n) => {
     const { M, gl, w, h, paar } = geraet();
-    M.step(1e-4, 1e-4);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, paar[n]);
     M.renderer.resetState();
+    const e = M.camera.projectionMatrix.elements;
+    S.near = +(e[14] / (e[10] - 1)).toFixed(3);
+  };
+  // Dasselbe Bild mit einem anderen near. Beim Fahren setzt das Spiel den Wert in jedem Schritt neu (kameras.js setFov), darum
+  // gilt er nur für dieses eine Bild, und danach steht wieder der alte da
+  const liesMit = (near, n) => {
+    const { M } = geraet();
+    const c = M.camera;
+    const alt = c.near;
+    const setze = (wert) => { c.near = wert; c.updateProjectionMatrix(); };
+    setze(near);
+    try {
+      M.redraw();
+      lies(n);
+    } finally {
+      setze(alt);
+    }
   };
   const vergleich = () => {
     const { w, h, paar: [a, b], maske } = geraet();
@@ -73,9 +91,12 @@
     }
     return { punkte, felder: [...felder.values()].map((f) => ({ n: f.n, x: Math.round(f.x / f.n), y: Math.round(f.y / f.n) })).sort((u, v) => v.n - u.n).slice(0, 8) };
   };
-  const probe = () => {
-    lies(0);
-    lies(1);
+  const probe = (near) => {
+    for (const n of [0, 1]) {
+      geraet().M.step(1e-4, 1e-4);
+      if (near) liesMit(near, n);
+      else lies(n);
+    }
     return vergleich();
   };
 
@@ -171,17 +192,14 @@
     return M.orte.filter((o) => o !== z && o.cc === z?.cc).sort((a, b) => weit(a) - weit(b))[0]?.name;
   };
   const fahrt = async (ort, o) => {
-    const { M } = geraet();
+    const anfang = geraet();
+    const { M } = anfang;
     const p = M.game.player;
     const sec = hin(o.von ?? nachbar(ort), ort, o);
-    if (o.near) {
-      M.camera.near = o.near;
-      M.camera.updateProjectionMatrix();
-    }
-    const e = { ort, near: M.camera.near, proben: 0, funde: [] };
+    const e = { ort, near: null, bild: [anfang.w, anfang.h], proben: 0, funde: [] };
     Z.fahrten.push(e);
     let steht = 0;
-    for (let n = 1; !Z.halt && M.state === 'drive' && p.s < sec.spotS + 120 && steht < 300; n++) {
+    for (let n = 1; !Z.halt && geraet() === anfang && M.state === 'drive' && p.s < sec.spotS + 120 && steht < 300; n++) {
       if (M.paused) M.resume();
       M.rain(o.regen ?? 0);
       Object.assign(p, { battery: 100, empty: false, maxHits: 1e6 });
@@ -190,7 +208,9 @@
       if (n % 6 === 0) await warte(0);
       if (n % (o.jede ?? 8)) continue;
       e.proben++;
-      const felder = probe().felder.filter((f) => f.n >= MIN).map((f) => ({ ...f, ...wer(f.x, f.y) })).filter((f) => f.flaechen.length && !f.flaechen.slice(0, 2).some((t) => BEWEGT.test(t.name)));
+      const { felder: alle } = probe(o.near);
+      e.near = S.near;
+      const felder = alle.filter((f) => f.n >= MIN).map((f) => ({ ...f, ...wer(f.x, f.y) })).filter((f) => f.flaechen.length && !f.flaechen.slice(0, 2).some((t) => BEWEGT.test(t.name)));
       const punkte = felder.reduce((s, f) => s + f.n, 0);
       if (punkte) {
         if (punkte > Math.max(0, ...e.funde.map((f) => f.punkte))) Z.bilder.set(ort, ausschnitt(felder[0].x, felder[0].y));
@@ -198,7 +218,7 @@
       }
       Z.stand = `${ort}: noch ${Math.round(sec.spotS - p.s)} m, ${e.funde.length} von ${e.proben} Proben mit Fund`;
     }
-    e.ende = `${M.state}, ${Math.round(sec.spotS - p.s)} m vor dem Platz`;
+    e.ende = `${geraet() === anfang ? M.state : 'Fenster geändert'}, ${Math.round(sec.spotS - p.s)} m vor dem Platz`;
   };
 
   Z.los = async (orte, o = {}) => {
@@ -208,7 +228,7 @@
       try {
         await fahrt(ort, o);
       } catch (f) {
-        Z.fahrten.push({ ort, near: 0, proben: 0, funde: [], ende: `${f.message}` });
+        Z.fahrten.push({ ort, near: null, bild: null, proben: 0, funde: [], ende: `${f.message}` });
       }
     }
     Z.stand = 'fertig';
@@ -216,10 +236,9 @@
   };
   Z.liste = () => ({
     stand: Z.stand,
-    bild: S && [S.w, S.h],
     orte: Z.fahrten.map((e) => {
       const groesster = [...e.funde].sort((a, b) => b.punkte - a.punkte)[0];
-      return { ort: e.ort, near: e.near, proben: e.proben, mitFund: e.funde.length, punkte: e.funde.reduce((s, f) => s + f.punkte, 0), ende: e.ende, groesster: groesster && { vor: groesster.vor, punkte: groesster.punkte, ...groesster.felder[0] } };
+      return { ort: e.ort, near: e.near, bild: e.bild, proben: e.proben, mitFund: e.funde.length, punkte: e.funde.reduce((s, f) => s + f.punkte, 0), ende: e.ende, groesster: groesster && { vor: groesster.vor, punkte: groesster.punkte, ...groesster.felder[0] } };
     }).sort((a, b) => b.punkte - a.punkte),
   });
   Z.zeig = (ort) => {
@@ -231,16 +250,11 @@
     return `${ort}: Klick aufs Bild schließt es`;
   };
   Z.schnitt = (a, b) => {
-    const c = geraet().M.camera;
-    const alt = c.near;
-    [a, b].forEach((near, n) => {
-      c.near = near;
-      c.updateProjectionMatrix();
-      lies(n);
+    const near = [a, b].map((wert, n) => {
+      liesMit(wert, n);
+      return S.near;
     });
-    c.near = alt;
-    c.updateProjectionMatrix();
-    return vergleich();
+    return { near, ...vergleich() };
   };
   /**
    * Misst die Probe überhaupt etwas? Zwei Tafeln voraus, ein Fünftel dessen auseinander, was die Tiefe dort noch trennt, müssen
