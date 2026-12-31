@@ -1229,7 +1229,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   const vorn = rest('Ladesäule in Vorneweg', 0.1, { post: 22, m: 117, realM: 117 });
   const drueben = rest('Ladesäule in Kapstadt', 10809, { m: 4000, hop: 10790, post: 23 });
   // eine Lage: Akku, was am Weg liegt und was L dazu sieht (alle); was OMI sagt, wann der Satz beginnt, was L danach plant
-  const lage = ({ akku, weg, dazu = [], tempo = 14, beginnt = true, warte = 5, dann = null, unterwegs = null }) => {
+  const lage = ({ akku, weg, dazu = [], tempo = 14, beginnt = true, warte = 5, dann = null, unterwegs = null, danach = akku }) => {
     const sim = makeStream({ seed: 4 });
     const g = sim.game;
     let [am, ab] = [weg, dazu];
@@ -1269,6 +1269,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     if (satz && beginnt) opts.onStart(7);
     if (dann) dann(opts);
     g.t += warte;
+    g.player.battery = danach;
     const vorL = gefragt.length;
     g.akku.planStop();
     return { satz, plan: plan.filter(Boolean).join(), gefragt: gefragt.slice(0, vorL), taste: gefragt[vorL] };
@@ -1283,6 +1284,16 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   ok(/nur noch 9 Prozent/.test(L9.satz) && nennt(L9, abseits) && L9.plan === 'post 21 Abstecher', `Mit 9 %: „${L9.satz}“, L: ${L9.plan}`);
   const frueh = lage({ akku: 57, weg: [amWeg], dazu: [abseits] });
   ok(/liegt noch in Reichweite/.test(frueh.satz) && nennt(frueh, amWeg) && frueh.plan === 'park 7', `Früh (57 %): „${frueh.satz}“, fünf Sekunden später plant L ${frueh.plan}`);
+  // Bis der Fahrer drückt, ist der Akku etwas leerer: L plant den genannten Platz, solange der ganze Akku reicht, erst dann
+  // den nächsten (Code-Audit 11 R81-A33, 31.12.2026: „Ladepark Worms in 28 Kilometern liegt noch in Reichweite. Ladestopp
+  // einplanen?“ mit 25,9 %, L sieben Sekunden später mit 25,5 %: Ladepark Lampertheim). Er braucht hier 48,4 %, mit der
+  // Reserve von 15 % sind das 57 %.
+  const jeM = (k) => (A.perM[k] * 75) / makeStream({ seed: 4 }).game.player.capacity;
+  const knappWeg = { ...amWeg, m: 300 + (48.4 - 300 * jeM('real')) / jeM('open') };
+  for (const [danach, soll] of [[57, 'park 7'], [56, 'park 7'], [49, 'park 7'], [48, 'post 21 Abstecher']]) {
+    const L = lage({ akku: 57, weg: [knappWeg], dazu: [abseits], danach });
+    ok(nennt(L, amWeg) && L.plan === soll, `Früh (57 %), gerade noch in Reichweite: „${L.satz}“, mit ${danach} % plant L ${L.plan} statt ${soll}`);
+  }
   const nah = lage({ akku: 57, weg: [vorn, amWeg] });
   ok(nennt(nah, amWeg) && nah.plan === 'park 7', `Früh, eine Säule 117 m voraus: „${nah.satz}“, L plant ${nah.plan}`);
   // die Säule 117 m voraus: In Fahrt ist sie vorbei, ehe OMIs Satz endet, im Stand nennt sie sie – bis dahin kam nach der
