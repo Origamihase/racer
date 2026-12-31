@@ -1996,6 +1996,22 @@ class Part {
     return h;
   }
 
+  /**
+   * Dieselbe Tafel bündig in ihrem Rand: das Bild und ringsum ein Streifen (rand: Breite in Metern, oder [links, rechts,
+   * unten, oben]) in einer Ebene, ohne Überdeckung und ohne Spalt. Bild vor Platte flackerte von weitem, denn 15 mm trennt
+   * die Tiefe der Grafikkarte nur auf rund 250 m (Portland, 31.12.2026). In der Fernform liegt stattdessen das Bild mit
+   * größerem Abstand vor der Platte, das spart acht Dreiecke.
+   */
+  tafel(x, y, z, w, key, rand, farbe, o) {
+    const h = this.sign(x, y, z, w, key, o);
+    const [x0, x1, y0, y1] = [x - w / 2, x + w / 2, y, y + h];
+    const [l, r, u, ob] = Array.isArray(rand) ? rand : [rand, rand, rand, rand];
+    const innen = [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+    const aussen = [[x0 - l, y0 - u, z], [x1 + r, y0 - u, z], [x1 + r, y1 + ob, z], [x0 - l, y1 + ob, z]];
+    [u, r, ob, l].forEach((breit, i) => breit && this.quad(aussen[i], aussen[(i + 1) % 4], innen[(i + 1) % 4], innen[i], farbe));
+    return h;
+  }
+
   // --- Wasser (nur im Eimer W) --------------------------------------------------------------------------------
 
   /**
@@ -2477,7 +2493,8 @@ export class Bau {
    * Fenster Variante A (B8): breitere, 11 cm vorstehende Fasche; in der Scheibe ein dunkler Schattenstreifen oben und
    * an der Seite (Laibung); dunkleres Glas mit Verlauf; je Fenster eine Füllung (Gardine, halbes Rollo, dunkler Raum
    * oder nichts) nach seinem Ort; tiefere Bank mit dunkler Unterseite. o.shop: Schaufenster (Sprossen, dunkler
-   * Innenraum, Auslage als Schattenriss). Alles in den vorhandenen Eimern: keine Textur, kein Aufruf mehr.
+   * Innenraum, Auslage als Schattenriss). Alles in den vorhandenen Eimern: keine Textur, kein Aufruf mehr. Von der Scheibe
+   * nach vorn je 1,2 cm: Mit 4 mm sprangen Gardinen und Rollos ab 100 m vor und zurück (31.12.2026, tools/tiefe-test.mjs).
    */
   winA(x, y, w, h, o = {}) {
     const G = this.G;
@@ -2496,7 +2513,7 @@ export class Bau {
     G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.52, 1.65] : [1.5, 0.52], licht: o.shop || hell, glas: wahl });
     if (o.shop) {
       // Auslage: Regalbrett und drei Schattenrisse (Gläser, Tüten, Kisten) vor dem dunklen Raum
-      G.rect(x, y + 0.42, 0.016, w - 0.1, 0.05, mix(fc, RAUM, 0.5), { glas: wahl });
+      G.rect(x, y + 0.42, 0.024, w - 0.1, 0.05, mix(fc, RAUM, 0.5), { glas: wahl });
       const n = Math.max(2, Math.round(w / 0.9));
       const ware = o.auslage;
       for (let i = 0; i < n; i++) {
@@ -2504,30 +2521,30 @@ export class Bau {
         const k = (wahl + i * 3) % 4;
         const sh = ware ? ware[1] * (0.85 + k * 0.1) : 0.18 + k * 0.07;
         const farbe = ware ? mix(ware[2], CITY.woodDark, 0.12 + k * 0.1) : mix(PAL.awning[(i + wahl) % 4], CITY.woodDark, 0.38);
-        G.rect(sx, y + 0.47, 0.017, ware ? ware[0] : 0.32, sh, farbe, { g: [0.58, 1.3], glas: wahl });
+        G.rect(sx, y + 0.47, 0.024, ware ? ware[0] : 0.32, sh, farbe, { g: [0.58, 1.3], glas: wahl });
       }
       const k = Math.max(1, Math.round(w / 1.2));
-      for (let i = 1; i < k; i++) G.rect(x - w / 2 + (i / k) * w, y, 0.04, 0.06, h, fc);
+      for (let i = 1; i < k; i++) G.rect(x - w / 2 + (i / k) * w, y, 0.05, 0.06, h, fc);
     } else if (fuellt && (wahl === 0 || wahl === 4)) {
       // Gardinen links und rechts, bis an den Rahmen: Daneben stand nachts ein Spalt Licht von einem Zentimeter, aus der
       // Ferne eine Reihe heller Punkte. Brennt im Zimmer Licht, scheint es gedämpft durch den Stoff (wie durch das Rollo)
-      for (const sg of [-1, 1]) G.rect(x + sg * (w * 0.365), y + 0.04, 0.016, w * 0.27, h - 0.12, gardine, { g: [0.9, 1.04], glas: wahl, schein: hell });
+      for (const sg of [-1, 1]) G.rect(x + sg * (w * 0.365), y + 0.04, 0.024, w * 0.27, h - 0.12, gardine, { g: [0.9, 1.04], glas: wahl, schein: hell });
     } else if (fuellt && (wahl === 1 || wahl === 5)) {
       // halb herabgelassenes Rollo
-      G.rect(x, y + h * 0.55, 0.016, w, h * 0.45, rollo, { g: [0.94, 1.02], glas: wahl, schein: hell });
-      G.rect(x, y + h * 0.55 - 0.03, 0.017, w, 0.04, mix(rollo, LAIBUNG, ruhig ? 0.2 : 0.4), { glas: wahl });
+      G.rect(x, y + h * 0.55 + 0.01, 0.024, w, h * 0.45 - 0.01, rollo, { g: [0.94, 1.02], glas: wahl, schein: hell });
+      G.rect(x, y + h * 0.55 - 0.03, 0.024, w, 0.04, mix(rollo, LAIBUNG, ruhig ? 0.2 : 0.4), { glas: wahl });
     }
     // Schattenstreifen der Laibung: oben und an der Seite, zu der das Licht nicht fällt
-    G.rect(x, y + h - 0.09, 0.018, w, 0.09, LAIBUNG, { k: 0.9, glas: wahl });
-    if (!o.flat) G.rect(x - w / 2 + 0.035, y, 0.018, 0.07, h - 0.09, LAIBUNG, { k: 0.95, glas: wahl });
+    G.rect(x, y + h - 0.09, 0.036, w, 0.09, LAIBUNG, { k: 0.9, glas: wahl });
+    if (!o.flat) G.rect(x - w / 2 + 0.035, y, 0.036, 0.07, h - 0.09, LAIBUNG, { k: 0.95, glas: wahl });
     if (o.flat) {
       // große Häuser: flacher Rahmen wie bisher (Dreiecksbudget), aber Glas, Füllung und Laibungsschatten wie oben. Er
       // steht vor allem, was in der Scheibe liegt: Dahinter schien nachts neben Rollo und Laibung Licht in Punkten durch
       const fwf = o.fw ?? 0.09;
-      G.rect(x, y + h, 0.02, w + 2 * fwf, fwf, fc);
-      G.rect(x, y - fwf, 0.02, w + 2 * fwf, fwf, fc);
-      G.rect(x - w / 2 - fwf / 2, y, 0.02, fwf, h, fc);
-      G.rect(x + w / 2 + fwf / 2, y, 0.02, fwf, h, fc);
+      G.rect(x, y + h, 0.048, w + 2 * fwf, fwf, fc);
+      G.rect(x, y - fwf, 0.048, w + 2 * fwf, fwf, fc);
+      G.rect(x - w / 2 - fwf / 2, y, 0.048, fwf, h, fc);
+      G.rect(x + w / 2 + fwf / 2, y, 0.048, fwf, h, fc);
       const swf = o.shutterW ?? w / 2;
       if (o.shutter) for (const s of [-1, 1]) G.rect(x + s * (w / 2 + fwf + swf / 2 + 0.03), y - fwf, 0.015, swf, h + 2 * fwf, o.shutter);
       return this;
@@ -2538,8 +2555,8 @@ export class Bau {
     G.box(x - w / 2 - fw / 2, y - fw, out / 2, fw, h + 2 * fw, out, fc, { skip: 'ktb' });
     G.box(x + w / 2 + fw / 2, y - fw, out / 2, fw, h + 2 * fw, out, fc, { skip: 'ktb' });
     const cross = o.shop ? 0 : o.cross ?? 2;
-    if (cross >= 1) G.rect(x, y, 0.045, 0.055, h, fc);
-    if (cross >= 2) G.rect(x, y + h * 0.58, 0.045, w, 0.055, fc);
+    if (cross >= 1) G.rect(x, y, 0.05, 0.055, h, fc);
+    if (cross >= 2) G.rect(x, y + h * 0.58, 0.05, w, 0.055, fc);
     if (o.sill !== false) {
       // tiefere Bank mit dunkler Unterseite
       const sc = o.sillCol ?? PAL.stone;
@@ -2685,10 +2702,12 @@ export class Bau {
     const out = o.out ?? 0.09;
     const rim = o.rim ?? PAL.darkMetal;
     if (this.lod === 0) {
-      this.G.box(x, y - 0.03, out / 2, w + 0.06, h + 0.06, out, rim, { skip: 'kf' });
+      this.G.box(x, y - 0.03, out / 2, w + 0.06, h + 0.06, out, rim, { skip: 'kf' + (o.skip ?? '') });
     }
-    this.G.rect(x, y - 0.03, out, w + 0.06, h + 0.06, rim);
-    this.G.sign(x, y, out + 0.005, w, key);
+    if (this.lod) {
+      this.G.rect(x, y - 0.03, out, w + 0.06, h + 0.06, rim);
+      this.G.sign(x, y, out + 0.03, w, key);
+    } else this.G.tafel(x, y, out, w, key, 0.03, rim);
     return h;
   }
 

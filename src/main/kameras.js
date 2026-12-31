@@ -97,17 +97,27 @@ const QUER = 86;
 let fovWant = null;
 let querWant = QUER;
 /**
+ * Ab hier zeichnet die Hauptkamera (m). Je weiter vorn sie beginnt, desto gröber trennt die Tiefe in der Ferne: Mit 0,25 m
+ * tauschten auf 250 m zwei Flächen im Abstand von 15 mm die Plätze, Plakate und Fenster flackerten (Portland und Warschau,
+ * auf der Adreno gemessen, 31.12.2026). Beim Fahren kommt nichts näher als einen halben Meter. In den Szenen schon: ein
+ * Kunde an Kasse 2, die Theke bei Ed Debbie’s.
+ */
+export const NAH = { szene: 0.25, fahrt: 0.5 };
+let nahWant = NAH.szene;
+/**
  * Bildwinkel der Hauptkamera: vfovCockpit Grad hoch, aber mindestens quer Grad breit (im Hochformat also höher), höchstens
  * 78 Grad hoch. Beim Fahren nie schmaler als QUER und 50 Grad hoch; eine Szene, die nah herangeht, nennt ihr quer selbst
- * (scenes/marktkauf.js).
+ * (scenes/marktkauf.js). nah: NAH.
  */
-export function setFov(vfovCockpit, quer = QUER) {
+export function setFov(vfovCockpit, quer = QUER, nah = NAH.szene) {
   fovWant = vfovCockpit;
   querWant = quer;
+  nahWant = nah;
   const aspect = window.innerWidth / window.innerHeight;
   const minH = THREE.MathUtils.degToRad(quer);
   const v = Math.max(THREE.MathUtils.degToRad(vfovCockpit), 2 * Math.atan(Math.tan(minH / 2) / aspect));
   m.camera.fov = clamp(THREE.MathUtils.radToDeg(v), quer < QUER ? 20 : 50, 78);
+  m.camera.near = nah;
   m.camera.aspect = aspect;
   m.camera.updateProjectionMatrix();
 }
@@ -118,7 +128,7 @@ export function setFov(vfovCockpit, quer = QUER) {
  * am Automaten, zeigte das Handy nach dem Drehen hochkant nur einen schmalen Ausschnitt, ohne Mittelbildschirm.)
  */
 export function fitFov() {
-  if (fovWant !== null) return setFov(fovWant, querWant);
+  if (fovWant !== null) return setFov(fovWant, querWant, nahWant);
   m.camera.aspect = window.innerWidth / window.innerHeight;
   m.camera.updateProjectionMatrix();
 }
@@ -132,15 +142,17 @@ export function fitFov() {
 export function merkeKamera() {
   const { camera } = m;
   const lage = ['position', 'quaternion', 'matrixWorld'].map((k) => [k, camera[k].clone()]);
-  const { fov, aspect } = camera;
-  const [want, quer] = [fovWant, querWant];
+  const { fov, aspect, near } = camera;
+  const [want, quer, nah] = [fovWant, querWant, nahWant];
   return () => {
     for (const [k, v] of lage) camera[k].copy(v);
     camera.fov = fov;
     camera.aspect = aspect;
+    camera.near = near;
     camera.updateProjectionMatrix();
     fovWant = want;
     querWant = quer;
+    nahWant = nah;
   };
 }
 
@@ -274,7 +286,7 @@ export function placeDrone(dt, mode) {
   camera.position.copy(drone.pos);
   if (m.cockpit.shake > 0) camera.position.y += Math.sin(m.stateT * 60) * m.cockpit.shake * 0.08;
   camera.lookAt(drone.look);
-  setFov(50);
+  setFov(50, QUER, NAH.fahrt);
 }
 
 /** Kamera zwischen Schlüsseln ({t, pos, look} im Rahmen des Wagens) zur Zeit t. */

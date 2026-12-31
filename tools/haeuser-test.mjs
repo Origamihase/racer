@@ -403,7 +403,7 @@ function gleichHell(nah, fern) {
         const w = Math.max(...z) - Math.min(...z), h = Math.max(...y) - Math.min(...y);
         if (netz === g.gloss && Math.min(...y) < 2 && w > 0.85 && h > 1) scheiben.add(Math.min(...z));
         if (Math.min(...y) > 0.3 && w > g.info.d * 0.8 && h > 0.08) baender.add(Math.min(...y));
-        if (Math.abs(tiefe - 0.017) < 1e-4 && w > 0.1 && Math.min(...y) < 2) ware.add(w.toFixed(2));
+        if (Math.abs(tiefe - 0.024) < 1e-4 && w > 0.1 && Math.min(...y) < 2) ware.add(w.toFixed(2));
         if (h > 4 && w < 0.3 && C.getY(i) > 0.3) hell = true;
       }
     }

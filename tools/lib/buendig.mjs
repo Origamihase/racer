@@ -52,9 +52,9 @@ function verdeckt(tris, q, r) {
 }
 /**
  * Alle Stellen, an denen es flimmern kann: { a (Fläche in m²), m (Punkt), farben, unterschied }. tol: so nah beieinander gelten zwei Ebenen als
- * dieselbe. blicke: Richtungen zum Auge; eine Stelle zählt, wenn man sie aus einer davon sieht. ab: kleinster Farbunterschied (sRGB, größter Kanal).
+ * dieselbe. von: Was näher liegt, zählt nicht (tiefe-test sucht Flächen dicht voreinander, buendig-test die in derselben Ebene). blicke: Richtungen zum Auge; eine Stelle zählt, wenn man sie aus einer davon sieht. ab: kleinster Farbunterschied (sRGB, größter Kanal).
  */
-export function buendig(tris, { tol = 0.0004, ab = 0.06, blicke = [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0.6, 0.25, 0.76], [-0.6, 0.25, 0.76]] } = {}) {
+export function buendig(tris, { von = -1, tol = 0.0004, ab = 0.06, blicke = [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0.6, 0.25, 0.76], [-0.6, 0.25, 0.76]] } = {}) {
   const gruppen = new Map();
   for (const t of tris) {
     if (!blicke.some((r) => dot(t.n, r) > 0.1)) continue;
@@ -77,11 +77,12 @@ export function buendig(tris, { tol = 0.0004, ab = 0.06, blicke = [[0, 0, 1], [1
     }
     for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length && g[j].d - g[i].d < tol; j++) {
       const [s, t] = [g[i], g[j]];
+      if (t.d - s.d < von) continue;
       if (s.lo[0] >= t.hi[0] || t.lo[0] >= s.hi[0] || s.lo[1] >= t.hi[1] || t.lo[1] >= s.hi[1]) continue;
       const x = schnitt(s.q, t.q);
       if (!x || x.a < 1e-4) continue;
       const l = dot(u, u);
-      const m = [0, 1, 2].map((k) => (u[k] * x.m[0] + v[k] * x.m[1]) / l + n[k] * s.d);
+      const m = [0, 1, 2].map((k) => (u[k] * x.m[0] + v[k] * x.m[1]) / l + n[k] * t.d); // (auf der vorderen, sonst verdeckte sie die hintere)
       const [f, h] = [farbe(s, m), farbe(t, m)];
       const unterschied = Math.max(...f.map((e, k) => Math.abs(e - h[k])));
       if (unterschied < ab) continue;

@@ -76,7 +76,7 @@ export const verruecktesHaus = bauwerk(20, 14, 14.1, b => {
       F.box(x, knie + 0.2, gz / 2 + 0.6, gw, 1.7, gz - 1.2, laerche);
       b.gable(x, knie + 1.9, gz / 2 + 0.6, gw, gz - 1.2, gw * 0.62, SCHIEFER, { axis: 'z', og: 0.24, oe: 0.3, giebel: laerche });
       ortbrett(F, x, knie + 1.9, gw / 2, gw * 0.62, 0.3, 0.3, gz + 0.1, gz + 0.3, brett);
-      b.at(0, 0, gz, 0, () => b.win(x, knie + 0.5, gw * 0.46, 1.1, { cross: 0 }));
+      b.at(0, 0, gz, 0, () => b.win(x, knie + 0.88, gw * 0.46, 0.88, { cross: 0 })); // (die Bank über den Schindeln)
     }
     b.at(0, 0, d / 2, 0, () => {
       for (const x of [1.4, 4.4]) b.win(x, 1.2, 1.25, 1.9, { cross: 1 });

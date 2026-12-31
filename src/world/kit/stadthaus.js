@@ -113,7 +113,7 @@ function fenster(b, x, y, w, h, o) {
     b.win(x, y, w, h, o);
     if (!o.flat) return;
     // senkrechte Sprossen eines breiten Glasfelds (Kaufhaus)
-    for (let i = 1; i <= (o.sprossen ?? 0); i++) G.rect(x + (i / (o.sprossen + 1) - 0.5) * w, y, 0.03, 0.08, h, o.frame);
+    for (let i = 1; i <= (o.sprossen ?? 0); i++) G.rect(x + (i / (o.sprossen + 1) - 0.5) * w, y, 0.052, 0.08, h, o.frame);
     if (o.gitter === undefined) return;
     // niedriges Eisengitter vor einem bodentiefen Fenster (Paris)
     b.F.box(x, y + 0.87, 0.1, w + 0.22, 0.06, 0.08, o.gitter, { skip: 'kb' });
@@ -380,10 +380,10 @@ function schildsaeule(b, x, y0, zeichen) {
 function dachreklame(b, m, x, z = -1.2, w = 3.1) {
   const { F, G } = b;
   const y = m.dach + 1.5;
-  const h = w * 1.5;
+  const h = (w - 0.12) / atlasAspect('p:fest');
   for (const q of [-1.2, 0, 1.2]) F.box(x + q * w, m.dach, z - 0.3, 0.16, 1.5 + h * 0.8, 0.16, EISEN, { skip: 'bt' });
-  F.box(x, y - 0.14, z - 0.13, 3 * w + 0.5, h + 0.28, 0.2, CITY.ink);
-  ['p:fest', 'p:live', 'p:floh'].forEach((key, i) => G.sign(x + (i - 1) * w, y, z - 0.015, w - 0.12, key));
+  F.box(x, y - 0.14, z - 0.13, 3 * w + 0.5, h + 0.28, 0.2, CITY.ink, { skip: b.lod ? '' : 'f' });
+  ['p:fest', 'p:live', 'p:floh'].forEach((key, i) => b.lod ? G.sign(x + (i - 1) * w, y, z, w - 0.12, key) : G.tafel(x + (i - 1) * w, y, z - 0.03, w - 0.12, key, [[0.31, 0.12], [0, 0], [0.12, 0.31]][i].concat(0.14, 0.14), CITY.ink));
   m.h = Math.max(m.h, y + h + 0.2);
 }
 
@@ -397,7 +397,7 @@ function hotelvordach(b, m, col) {
   F.rbox(0, y, 1.05, 5.4, 0.28, 2.1, 0.14, col, { seg: 1, bottom: true });
   for (const s of [-1, 1]) F.cyl(s * 2.4, 0, 1.9, 0.06, 0.06, y, CITY.gold, { seg: 6, top: false });
   b.at(0, 0, 1.95, 0, () => {
-    const h = b.board(0, y + 0.36, 5, 'hotel');
+    const h = b.board(0, y + 0.36, 5, 'hotel', { skip: 'b' }); // (die Unterseite liegt 5 cm über dem Dach)
     b.at(0, 0, 0, Math.PI, () => G.rect(0, y + 0.33, 0, 5.06, h + 0.06, PAL.darkMetal));
   });
   m.vor = Math.max(m.vor, 2.1);
@@ -406,8 +406,9 @@ function hotelvordach(b, m, col) {
 /** Riesenplakat [key, Breite] an der Seitenwand eines Eckhauses, zur Querstraße (in ihren Koordinaten, stadthaus). */
 function wandplakat(b, m, [key, w]) {
   const y = m.y1 + 1.2;
-  b.G.box(0, y - 0.15, 0.06, w + 0.3, w * 1.5 + 0.3, 0.12, CITY.ink, { skip: 'k' });
-  b.G.sign(0, y, 0.135, w, key);
+  // (die Platte so hoch wie das Bild samt Rand: Mit w * 1.5 ragte es oben bis zu 3 cm über sie hinaus)
+  b.G.box(0, y - 0.15, 0.06, w + 0.3, w / atlasAspect(key) + 0.3, 0.12, CITY.ink, { skip: 'kf' });
+  b.G.tafel(0, y, 0.12, w, key, 0.15, CITY.ink);
 }
 
 /**
@@ -644,8 +645,8 @@ export function stadthaus(b, p) {
       const h = Math.min(2.28, fh - 1);
       F.rect(0, y, 0.045, d, 0.18, FASSADE.kiesel);
       if (einzeln) {
-        F.rect(0, y + 0.5, 0.012, 1.87, h + 0.24, m.rahmen);
-        b.G.rect(0, y + 0.62, 0.022, 1.65, h, FENSTER.glas, { licht: b.brennt(0, y + 0.62) });
+        F.rect(0, y + 0.5, 0.03, 1.87, h + 0.24, m.rahmen);
+        b.G.rect(0, y + 0.62, 0.045, 1.65, h, FENSTER.glas, { licht: b.brennt(0, y + 0.62) });
       } else {
         fenster(b, 0, y + 0.62, 1.65, h, { frame: m.rahmen, flat: true });
         if (near) for (const x of [-d / 4, d / 4]) F.rect(x, y + 0.18, 0.034, 0.1, fh - 0.18, FASSADE.kiesel);
@@ -955,9 +956,9 @@ export const KLEID = {
             balkon(b, m.x(i), m.boden(f), 2.45, 1.05, paar[(i + f) % 2]);
             if (!b.lod) for (const s of [-1, 1]) F.box(m.x(i) + s * 1.27, m.boden(f) - 0.18, 0.5, 0.1, 2.82, 1.0, FASSADE.kiesel, { skip: 'kbt' });
           }
-          if (f > 1) T.rect(0, m.boden(f) - 0.05, 0.01, m.w - 0.2, 0.07, WHITE, { k: 0.76 });
+          if (f > 1) T.rect(0, m.boden(f) - 0.05, 0.03, m.w - 0.2, 0.07, WHITE, { k: 0.76 });
         }
-        if (!b.lod) for (let i = 1; i < n; i++) T.rect(-m.w / 2 + m.achse * i, m.y1, 0.01, 0.06, m.H - m.y1, WHITE, { k: 0.8 });
+        if (!b.lod) for (let i = 1; i < n; i++) T.rect(-m.w / 2 + m.achse * i, m.y1, 0.03, 0.06, m.H - m.y1, WHITE, { k: 0.8 });
       },
       dach(b, m) {
         attika(b, m, { hoch: 0.7, col: 0xb9b4aa, t: 0.1 });

@@ -134,8 +134,8 @@ function koerper(b, p) {
     }
     if (i === tuer) {
       G.rect(x(i), 0.12, v + 0.03, 1.75, Math.min(3.05, eg - 0.5), FASSADE.kalk);
-      G.rect(x(i), 0.12, v + 0.05, 1.25, 2.2, p.haustuer ?? DOORS[floors % DOORS.length], { g: [0.86, 1.05] });
-      G.rect(x(i), 2.42, v + 0.05, 1.25, Math.min(0.65, eg - 3.1), FENSTER.glas, { licht: true });
+      G.rect(x(i), 0.12, v + 0.06, 1.25, 2.2, p.haustuer ?? DOORS[floors % DOORS.length], { g: [0.86, 1.05] });
+      G.rect(x(i), 2.42, v + 0.06, 1.25, Math.min(0.65, eg - 3.1), FENSTER.glas, { licht: true });
     } else if (laden) G.rect(x(i), 0.55, v + 0.045, sp - 0.75, eg - 1.5, FENSTER.glas, { g: [1.18, 0.74], licht: true, glas: b.fensterWahl(x(i), 0.55) });
     else fenster(b, x(i), 1.3, ww, eg - 2.1, { rahmen, z: v });
   }
@@ -251,7 +251,7 @@ function speicher(b, p) {
     for (let f = 0; f < floors; f++) {
       const y = eg + f * fh + 0.25;
       G.rect(x(i), y, 0.03, 2.1, 2.6, FASSADE.sandstein);
-      G.rect(x(i), y, 0.05, 1.7, 2.35, FASSADE.tanne, { g: [0.86, 1.08] });
+      G.rect(x(i), y, 0.06, 1.7, 2.35, FASSADE.tanne, { g: [0.86, 1.08] });
     }
     // Windengiebel vor der Traufe, darunter der Balken mit dem Haken. Wände und Dach laufen nach hinten ins Dach des Hauses
     const k = 3.4;

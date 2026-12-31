@@ -131,7 +131,7 @@ function dachkante(g, name, fern) {
 // jedes Stück Geometrie mit der Nummer der Öffnung, zu der es gehört (0: zu keiner).
 function mitschrift() {
   const teil = Object.getPrototypeOf(new Bau().G);
-  const alt = { tris: teil._tris, box: teil.box, rbox: teil.rbox, quad: teil.quad, rect: teil.rect, sign: teil.sign };
+  const alt = { tris: teil._tris, box: teil.box, rbox: teil.rbox, quad: teil.quad, rect: teil.rect, sign: teil.sign, tafel: teil.tafel };
   const alteOeffnung = {};
   const heft = { oeffnungen: [], stuecke: [], kaesten: [], schilder: [], tafeln: [], untersichten: [], vordaecher: [], zeichen: [] };
   let nummer = 0;
@@ -159,6 +159,13 @@ function mitschrift() {
   teil.sign = function (x, y, z, w, key, ...a) {
     heft.tafeln.push({ m: [...this.bau.m.elements], x, y, z, w, h: w / atlasAspect(key), key });
     return alt.sign.call(this, x, y, z, w, key, ...a);
+  };
+  // (tafel legt den Rand in die Ebene des Bilds, ihr Feld reicht bis an seine Außenkante. Fehlt eine Seite, ist sie dort offen)
+  teil.tafel = function (x, y, z, w, key, rand, farbe, o) {
+    const h = alt.tafel.call(this, x, y, z, w, key, rand, farbe, o);
+    const [l, r, u, ob] = Array.isArray(rand) ? rand : [rand, rand, rand, rand];
+    heft.schilder.push({ wand: this.bau.m.elements.join(), x: x + (r - l) / 2, y: y - u, z, w: w + l + r, h: h + u + ob, bild: true });
+    return h;
   };
   teil.quad = function (a, b, c, d, farbe, opt) {
     const von = this.p.length;
@@ -211,7 +218,7 @@ function mitschrift() {
   oeffnung('board', (x, y, w, key, o = {}) => ({ x, y, w, h: w / atlasAspect(key), z: (o.out ?? 0.09) + 0.006 }));
   heft.leeren = () => ['oeffnungen', 'stuecke', 'kaesten', 'schilder', 'tafeln', 'untersichten', 'vordaecher', 'zeichen'].forEach(k => { heft[k].length = 0; });
   heft.zu = () => {
-    Object.assign(teil, { _tris: alt.tris, box: alt.box, rbox: alt.rbox, rect: alt.rect, quad: alt.quad, sign: alt.sign });
+    Object.assign(teil, { _tris: alt.tris, box: alt.box, rbox: alt.rbox, rect: alt.rect, quad: alt.quad, sign: alt.sign, tafel: alt.tafel });
     Object.assign(Bau.prototype, alteOeffnung);
   };
   return heft;
@@ -331,8 +338,11 @@ function hausteile(heft, name, fern, g) {
   }
   // Kästen ohne Vorderseite hinter einem Schild: Ein Feld (Schild oder Rahmen) muss sie ganz schließen, sonst scheint daneben der Himmel durch.
   for (const k of heft.kaesten) {
-    const vorn = heft.schilder.filter(s => k.wand === s.wand && Math.abs(k.z - s.z) < 0.03 && Math.abs(k.x - s.x) < 0.3 && Math.abs(k.y - s.y) < 0.3);
-    const zu = vorn.some(s => k.w < s.w + 0.001 && k.y > s.y - 0.001 && k.y + k.h < s.y + s.h + 0.001);
+    const vorn = heft.schilder.filter(s => k.wand === s.wand && Math.abs(k.z - s.z) < 0.03 && Math.abs(k.x - s.x) < (k.w + s.w) / 2 - 0.05 && Math.abs(k.y - s.y) < 0.3);
+    // (auf dem Dach stehen drei Tafeln nebeneinander: Zusammen müssen sie ihn von links bis rechts schließen)
+    let bis = k.x - k.w / 2;
+    for (const s of vorn.filter(s => k.y > s.y - 0.001 && k.y + k.h < s.y + s.h + 0.001).sort((a, b) => a.x - a.w / 2 - b.x + b.w / 2)) if (s.x - s.w / 2 < bis + 0.001) bis = Math.max(bis, s.x + s.w / 2);
+    const zu = bis > k.x + k.w / 2 - 0.001;
     if (vorn.some(s => s.bild) && !zu) fehler.push(`${wer} – hinter dem Schild bei ${k.x.toFixed(2)} / ${k.y.toFixed(2)} steht ein Kasten ohne Vorderseite über: Lücke zum Himmel`);
   }
   // Ein Vordach (Büro, Hotel) hängt über einer Tür.
