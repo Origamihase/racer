@@ -65,13 +65,13 @@ export function roundTower(b, x, y, z, r, h, wall, roof) {
 }
 
 /**
- * Mauer einer Ruine in der xy-Ebene, t dick nach hinten: von (−w / 2, y) an w breit, ihre Krone folgt oben [[x, Höhe], …] von
+ * Mauer einer Ruine in der xy-Ebene, t dick nach hinten: von (−w / 2, y) an w breit, ihre Krone folgt rand = [[x, Höhe], …] von
  * rechts nach links und ist verwittert. fenster: Bogenöffnungen [x, y, w, h], man sieht hindurch.
  */
-function ruinenwand(b, w, y, t, oben, col, fenster = []) {
+function ruinenwand(b, w, y, t, rand, col, fenster = []) {
   const krone = [];
-  for (let i = 0; i + 1 < oben.length; i++) {
-    const [[ax, ay], [cx, cy]] = [oben[i], oben[i + 1]];
+  for (let i = 0; i + 1 < rand.length; i++) {
+    const [[ax, ay], [cx, cy]] = [rand[i], rand[i + 1]];
     const n = Math.max(1, Math.round(Math.abs(cx - ax) / 2.4));
     for (let k = i ? 1 : 0; k <= n; k++) {
       const [x, h] = [ax + ((cx - ax) * k) / n, ay + ((cy - ay) * k) / n];
@@ -85,6 +85,12 @@ function ruinenwand(b, w, y, t, oben, col, fenster = []) {
 const KUPPE = 45.5;
 const CZ = -80;
 const G0 = [0.86, 1.04];
+/** Zinnen von x0 bis x1, fern halb so viele und doppelt so breit: Von weitem sieht man dieselbe gezackte Kante. */
+const zinnen = (b, x0, x1, y, z, t, col) => {
+  if (!b.lod) return merlons(b, x0, x1, y, z, t, col);
+  for (let x = x0 + 1.35; x < x1 - 0.6; x += 4.4) b.F.box(x, y, z, 2.2, 1.1, t, col);
+  return undefined;
+};
 /** Art → Farbe, wenn keine dabeisteht. */
 const FARBE = { haus: 'palas', turm: 'turm', rund: 'rund', mauer: 'ring', ruine: 'palas' };
 
@@ -156,8 +162,8 @@ const TEIL = {
     else if (art === 'flach') b.dach(() => F.box(0, y - 0.05, 0, w + 0.7, g, d + 0.7, dach, { bottom: true }));
     else if (art === 'zinnen') {
       for (const s of [-1, 1]) {
-        if (near || s > 0) merlons(b, -w / 2, w / 2, y - 0.02, s * (d / 2 - 0.42), 0.8, wand);
-        b.at(s * (w / 2 - 0.42), 0, 0, Math.PI / 2, () => merlons(b, -d / 2 + 0.9, d / 2 - 0.9, y - 0.02, 0, 0.8, wand));
+        if (near || s > 0) zinnen(b, -w / 2, w / 2, y - 0.02, s * (d / 2 - 0.42), 0.8, wand);
+        b.at(s * (w / 2 - 0.42), 0, 0, Math.PI / 2, () => zinnen(b, -d / 2 + 0.9, d / 2 - 0.9, y - 0.02, 0, 0.8, wand));
       }
     } else {
       b.gable(0, y, 0, w, d, g, dach, { axis: 'x', oe: 0.4, og: o.stufen ? -0.45 : 0.3, ridge: near });
@@ -247,7 +253,7 @@ const TEIL = {
 
 /** Die Burg bauen, C: Farbe je Name, D: Farbe je Dach (alle: die übliche), form aus burgformen.js. */
 function* burg(b, C, D, { teile, breit = 0, fels }) {
-  const netz = yield* (fels ? schlossfelsen(b, { top: KUPPE, x0: -34, x1: 34, z0: CZ + 16, z1: CZ - 15, halb: 80, tief: 138, wand: [0.5, 0.8], fels, weite: 9.4, nadel: 0.12 }) : burghuegel(b, { top: 46, cz: CZ, breit }));
+  const netz = yield* (fels ? schlossfelsen(b, { top: KUPPE, x0: -34, x1: 34, z0: CZ + 16, z1: CZ - 15, halb: 80, tief: 138, wand: [0.5, 0.8], fels, weite: 10.6, nadel: 0.12, grob: 1.2 }) : burghuegel(b, { top: 46, cz: CZ, breit }));
   yield;
   // So tief liegt der Hang unter einem Teil, der bis r um (x, z) reicht
   const tief = (x, z, r) => {
@@ -273,7 +279,7 @@ function* burg(b, C, D, { teile, breit = 0, fels }) {
         b.at(mx, 0, CZ + mz, Math.atan2(-(z1 - z0), x1 - x0), () => {
           const y = KUPPE + h + 0.05 * (i % 3);
           if (u < y - 0.5) b.F.box(0, u, 0, l + 1.1, y - u, 1.4 + 0.06 * (i % 2), wand, { g: G0 });
-          if (o.zinnen) merlons(b, -l / 2, l / 2, y - 0.02, 0, 1.3, wand);
+          if (o.zinnen) zinnen(b, -l / 2, l / 2, y - 0.02, 0, 1.3, wand);
         });
       });
       continue;

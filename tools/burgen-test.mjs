@@ -191,13 +191,16 @@ ok(gemauert > 40 && ruinen >= 10, `Nur ${gemauert / 2} gemauerte Burgen und ${ru
     }
     return H;
   };
-  // wo auf dem Foto der höchste Punkt liegt: links, Mitte oder rechts, gemessen an der Breite der Burg
-  const SPITZE = { Bacharach: 'lm', 'Bingen am Rhein': 'r', Cochem: 'lm', Eisenach: 'l', Hilpoltstein: 'lm', 'Königstein im Taunus': 'm', Lahnstein: 'm', 'Lörrach': 'r', Marburg: 'mr', 'Nürburg': 'm', 'Rüdesheim': 'r', Schriesheim: 'r', Siegen: 'l', 'Singen (Hohentwiel)': 'mr', 'St. Goarshausen': 'm', 'Staufen im Breisgau': 'l', 'Traben-Trarbach': 'm', Vaduz: 'mr', Passau: 'm', Landshut: 'm' };
+  // wo auf dem Foto der höchste Punkt liegt: links, Mitte oder rechts, gemessen an der Breite der Burg (St. Goarshausen: der
+  // Rundturm bei 57 %; Traben-Trarbach: die linke Ecke der hohen Mauer, rechts davon nur Reste)
+  const SPITZE = { Bacharach: 'lm', 'Bingen am Rhein': 'r', Cochem: 'lm', Eisenach: 'l', Hilpoltstein: 'lm', 'Königstein im Taunus': 'm', Lahnstein: 'm', 'Lörrach': 'r', Marburg: 'mr', 'Nürburg': 'm', 'Rüdesheim': 'r', Schriesheim: 'r', Siegen: 'l', 'Singen (Hohentwiel)': 'mr', 'St. Goarshausen': 'mr', 'Staufen im Breisgau': 'l', 'Traben-Trarbach': 'lm', Vaduz: 'mr', Passau: 'm', Landshut: 'm' };
   const U = new Map(Object.keys(BURGEN).map((ort) => [ort, umriss(`burg-${ort}`, false)]));
   for (const [ort, seiten] of Object.entries(SPITZE)) {
     const H = U.get(ort);
-    const da = H.map((h, i) => (h > 5 ? i : -1)).filter((i) => i >= 0);
-    const lage = (H.indexOf(Math.max(...H)) - da[0]) / (da.at(-1) - da[0]);
+    // (die Breite geben ihre eigenen Teile vor, auch die niedrigen Mauern: Ein Baum daneben macht sie nicht breiter)
+    const X = teileVon(ort).flatMap(({ art, m, o }) => (art === 'mauer' ? m[0].map((q) => q[0]) : [-1, 1].map((k) => m[0] + (k * (art === 'rund' ? 2 * m[2] : o.vorn ? m[3] : m[2])) / 2)));
+    const [links, rechts] = [Math.min(...X), Math.max(...X)];
+    const lage = (-N + 1 + 2 * H.indexOf(Math.max(...H)) - links) / (rechts - links);
     const wo = lage < 0.4 ? 'l' : lage > 0.6 ? 'r' : 'm';
     const naechste = lage < 0.5 ? 'l' : 'r';
     ok(seiten.includes(wo) || (seiten.length > 1 && seiten.includes(naechste)), `${ort}: Der höchste Punkt liegt bei ${(lage * 100).toFixed(0)} % der Breite, auf dem Foto ${seiten}`);
@@ -218,7 +221,7 @@ ok(gemauert > 40 && ruinen >= 10, `Nur ${gemauert / 2} gemauerte Burgen und ${ru
   const zahl = (name, fern) => Object.values(kit.geo(name, fern)).reduce((s, g) => s + (g?.attributes?.position ? (g.index ? g.index.count : g.attributes.position.count) / 3 : 0), 0);
   const teuer = [...U.keys()].map((ort) => [ort, zahl(`burg-${ort}`, false), zahl(`burg-${ort}`, true)]);
   const [nah, weit] = [1, 2].map((k) => teuer.reduce((m, t) => (t[k] > m[k] ? t : m)));
-  ok(nah[1] <= 8800 && weit[2] <= 8500, `Zu viele Dreiecke: ${nah[0]} nah ${nah[1]}, ${weit[0]} fern ${weit[2]}`);
+  ok(nah[1] <= 7700 && weit[2] <= 6800, `Zu viele Dreiecke: ${nah[0]} nah ${nah[1]}, ${weit[0]} fern ${weit[2]}`);
   console.log(`6. ${U.size} verschiedene Umrisse, am ähnlichsten ${wer} (${naechste.toFixed(1)} m); höchstens ${nah[1]} Dreiecke nah und ${weit[2]} fern`);
 }
 
