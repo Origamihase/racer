@@ -176,7 +176,7 @@ export const werlBasilika = davorFrei(quader(teil(36, 14, 43, b => {
 }), gruensand, werksand));
 
 // ==== Roter Turm in Chemnitz ==============================================================================================================
-const porphyr = mix(STEIN.tuff, STEIN.bruch, 0.42);
+const porphyr = mix(mix(STEIN.tuff, STEIN.bruch, 0.42), BACKSTEINE.klinker[2], 0.5); // rotbraun wie auf dem Foto
 const turmziegel = mix(BACKSTEINE.backstein[2], BACKSTEINE.klinker[3], 0.5);
 const schieferblau = mix(DECKE.schiefer, DECKE.schieferhell, 0.4);
 

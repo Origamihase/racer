@@ -38,8 +38,9 @@ function spitzfenster(b, x, y, w, h, gewaende) {
 const strebe = (b, u, breit, profil, farbe) => b.at(u, 0, 0, PI / 2, () => b.F.extrude([[0, 0], ...profil.flatMap(([v, y]) => [[-v, y]]), [0, profil.at(-1)[1] + 0.9]].reverse(), -breit / 2, breit / 2, farbe, { caps: 'fb' }));
 
 // ==== Elisabethkirche in Marburg =========================================================================================================
-const lahnstein = mix(STEIN.rotsand, STEIN.bruch, 0.66);
-const lahnhell = mix(lahnstein, STEIN.sandstein, 0.4);
+// Der Sandstein ist in Jahrhunderten dunkel geworden, graubraun mit einem Stich ins Rote
+const lahnstein = mix(mix(STEIN.rotsand, STEIN.bruch, 0.66), mix(STEIN.schiefer, P.ink, 0.45), 0.6);
+const lahnhell = mix(lahnstein, STEIN.sandstein, 0.16);
 const balken = mix(HOLZ.schwarz, P.ink, 0.35);
 
 function marburgTurm(b, x, z) {
@@ -64,8 +65,8 @@ function marburgTurm(b, x, z) {
     F.box(u, 29.8, v, 0.85, 2.6, 0.85, lahnhell, { skip: 'tb' });
     loft(F, [[eck(1, 1, u, v), 32.4], [eck(0.08, 0.08, u, v), 35.4]], lahnhell, { bottom: true });
   }
-  loft(F, [[acht(2.45, x, z), 29.8], [acht(2.2, x, z), 32.6], [acht(0.1, x, z), 43.2]], lahnstein, {});
-  if (!lod) for (const y of [35.2, 37.8, 40.2]) for (let i = 0; i < 8; i += 2) { const r = 2.2 * (43.2 - y) / 10.6 + 0.05; F.ball(x + sin(i * PI / 4 + PI / 8) * r, y, z + cos(i * PI / 4 + PI / 8) * r, 0.17, lahnhell, { ws: 4, hs: 3 }); }
+  loft(F, [[acht(2.1, x, z), 29.8], [acht(1.75, x, z), 33], [acht(0.1, x, z), 43.4]], lahnstein, {});
+  if (!lod) for (const y of [35.2, 37.8, 40.2]) for (let i = 0; i < 8; i += 2) { const r = 1.75 * (43.4 - y) / 10.4 + 0.05; F.ball(x + sin(i * PI / 4 + PI / 8) * r, y, z + cos(i * PI / 4 + PI / 8) * r, 0.17, lahnhell, { ws: 4, hs: 3 }); }
   F.cyl(x, 43.1, z, 0.05, 0.05, 1.2, P.gold, { seg: 4 });
   F.ball(x, 43.5, z, 0.2, P.gold, { ws: 6, hs: 4 });
 }
@@ -78,9 +79,11 @@ export const elisabethkirche = davorFrei(quader(teil(42, 17.6, 44.4, b => {
   F.box(cx, 0, -4.2, 5, 19.4, 3, lahnstein, { skip: 'tb' });
   F.box(cx, 19.4, -4.1, 5, 0.4, 3.2, lahnhell, { bottom: true });
   b.at(cx, 0, -2.7, 0, () => {
-    for (const [w, h, t] of [[4.1, 7.2, 0.24], [3.5, 6.7, 0.36], [2.9, 6.2, 0.48]]) F.extrude(arch(0, w, 0, h, lod ? 4 : 8, true), 0, 0.72 - t, w === 3.5 ? lahnstein : lahnhell, { caps: 'f' });
-    F.extrude(arch(0, 2.3, 0, 5.6, lod ? 4 : 8, true), 0.245, 0.26, mix(HOLZ.ochsenblut, HOLZ.dunkel, 0.45), EBEN);
-    if (!lod) F.box(0, 0, 0.28, 0.12, 4.8, 0.06, HOLZ.schwarz, { skip: 'kb' });
+    // Drei Bögen hintereinander, jeder etwas enger und tiefer. Bis zum 31.12.2026 waren sie gefüllt und verdeckten das Tor
+    const bogen = (w, h) => arch(0, w, 0, h, lod ? 4 : 8, true);
+    for (const [w, h, t] of [[4.1, 7.2, 0.72], [3.6, 6.8, 0.56], [3.1, 6.4, 0.4]]) F.extrude(bogen(w, h), 0, t, w === 3.6 ? lahnstein : lahnhell, { caps: 'f', holes: [bogen(w - 0.52, h - 0.42)] });
+    F.extrude(bogen(2.6, 6), 0.045, 0.06, mix(HOLZ.ochsenblut, HOLZ.dunkel, 0.6), EBEN);
+    if (!lod) F.box(0, 0, 0.09, 0.12, 5.2, 0.06, HOLZ.schwarz, { skip: 'kb' });
     spitzfenster(b, 0, 8.6, 3.3, 9.4, lahnhell);
     if (!lod) for (let i = 0; i < 6; i++) F.box(-2.1 + i * 0.84, 19.8, -0.1, 0.4, 0.9, 0.2, lahnhell, { skip: 'b' });
     F.box(0, lod ? 19.8 : 20.7, -0.1, 4.8, lod ? 1.1 : 0.2, 0.24, lahnhell, { bottom: true });
@@ -126,15 +129,19 @@ export const kurhausBaden = davorFrei(teil(46, 13.6, 15, b => {
   // Sockel und Stufen
   F.box(0, 0, -7.6, 45.4, 0.92, 10.4, STEIN.hellsand, { skip: 'b' });
   for (const [z, y] of [[-0.55, 0.3], [-1, 0.6], [-1.5, 0.92]]) F.box(0, 0, (z - 2.5) / 2, 27.4, y, z + 2.5, STEIN.hellsand, { skip: 'bk' });
-  // Die Mitte: weiße Wand mit hohen Türen, davor acht korinthische Säulen
+  // Die Mitte: weiße, fast geschlossene Wand. Oben sitzt in jedem Feld ein kleines Fenster, unten unter jedem zweiten eine Bogentür,
+  // dazwischen stehen Pilaster. Davor acht korinthische Säulen. Bis zum 31.12.2026 waren hier sieben hohe Fenster
   const [w, y0, y1] = [26, 0.92, 9];
   F.box(0, y0, -8.2, w, y1 - y0, 8.2, weiss, { skip: 'tb' });
   b.at(0, 0, -4.1, 0, () => {
+    for (let i = 0; i < 8; i++) F.box((i - 3.5) * 3.55, y0, 0.06, 0.95, y1 - y0, 0.16, weiss, { skip: 'ktb' });
     for (let i = 0; i < 7; i++) {
       const x = (i - 3) * 3.55;
-      F.box(x, y0, 0.05, 2.1, 5.2, 0.14, FASSADE.creme, { skip: 'kb' });
-      b.at(x, 0, 0.13, 0, () => b.win(0, y0 + 0.1, 1.6, 4.7, { frame: kurholz, cross: 2, sill: false }));
-      if (!lod) F.box(x, 7, 0.04, 1.7, 0.95, 0.08, FASSADE.creme, { skip: 'k', bottom: true });
+      b.win(x, 7.1, 0.95, 1.25, { frame: kurholz, cross: 1, sill: false });
+      if (i % 2 === 0) continue;
+      F.extrude(arch(x, 1.95, y0, 3.55, lod ? 5 : 10), 0, 0.08, FASSADE.creme, { caps: 'f' });
+      F.extrude(arch(x, 1.5, y0, 3.3, lod ? 5 : 10), 0.095, 0.11, kurholz, EBEN);
+      b.G.extrude(arch(x, 1.1, y0 + 1.7, 1.4, lod ? 5 : 10), 0.125, 0.135, nacht, { ...EBEN, licht: b.brennt(x, 2) });
     }
   });
   for (let i = 0; i < 8; i++) {
@@ -225,28 +232,29 @@ export const rathausKiel = davorFrei(klinker(teil(46, 17.6, 44.6, b => {
   });
   // Der Turm dahinter: glatter Schaft aus Backstein mit Lisenen, die Uhr, die offene Laube und der steile Helm
   const [tx, tz, r] = [8.4, -13.6, 3.3];
-  F.box(tx, 0, tz, 2 * r, 28.6, 2 * r, foerdeziegel, { skip: 'tb' });
-  F.box(tx, 28.5, tz, 2 * r + 0.9, 0.7, 2 * r + 0.9, foerdesand, { bottom: true });
+  F.box(tx, 0, tz, 2 * r, 26.6, 2 * r, foerdeziegel, { skip: 'tb' });
+  F.box(tx, 26.5, tz, 2 * r + 0.9, 0.7, 2 * r + 0.9, foerdesand, { bottom: true });
   ringsum(b, [tx, tz], [2 * r, 2 * r], w => {
-    for (const u of [-1, -0.36, 0.36, 1]) F.box(u * (w / 2 - 0.4), 11, 0.1, 0.8, u * u === 1 ? 17.5 : 11, 0.24, foerdeziegel, { skip: 'kb' });
-    if (!lod) for (const u of [-0.68, 0, 0.68]) for (let y = 12; y < 21; y += 3) F.box(u * (w / 2 - 0.4), y, 0.03, 0.42, 1.3, 0.06, nacht, { skip: 'k', bottom: true });
-    F.box(0, 23, 0.06, 4.1, 4.1, 0.16, foerdesand, { skip: 'k', bottom: true });
-    b.at(0, 0, 0.14, 0, () => clock(b, 0, 25.05, 1.75));
+    for (const u of [-1, -0.36, 0.36, 1]) F.box(u * (w / 2 - 0.4), 11, 0.1, 0.8, u * u === 1 ? 15.5 : 9.4, 0.24, foerdeziegel, { skip: 'kb' });
+    if (!lod) for (const u of [-0.68, 0, 0.68]) for (let y = 11.6; y < 19; y += 2.8) F.box(u * (w / 2 - 0.4), y, 0.03, 0.42, 1.3, 0.06, nacht, { skip: 'k', bottom: true });
+    F.box(0, 21.3, 0.06, 4.1, 4.1, 0.16, foerdesand, { skip: 'k', bottom: true });
+    b.at(0, 0, 0.14, 0, () => clock(b, 0, 23.35, 1.75));
   });
-  const [r1, y1, y2] = [2.85, 29.2, 34];
+  // Die Laube ist hoch und schmaler als der Schaft: starke Ecken, dazwischen je Seite drei schlanke Öffnungen
+  const [r1, y1, y2] = [2.75, 27.2, 33.6];
   F.box(tx, y1, tz, 2 * r1 - 1.1, y2 - y1, 2 * r1 - 1.1, nacht, { skip: 'tb' });
   for (const [s, t] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) F.box(tx + s * (r1 - 0.45), y1, tz + t * (r1 - 0.45), 0.9, y2 - y1, 0.9, foerdeziegel, { skip: 'tb' });
-  ringsum(b, [tx, tz], [2 * r1, 2 * r1], () => { for (const u of [-0.9, 0.9]) F.cyl(u, y1, -0.35, 0.24, 0.21, y2 - y1, foerdesand, { seg: lod ? 5 : 8, top: false }); });
-  F.box(tx, y2, tz, 2 * r1 + 0.6, 0.6, 2 * r1 + 0.6, foerdesand, { bottom: true });
-  F.box(tx, y2 + 0.6, tz, 4.5, 2.2, 4.5, foerdeziegel, { skip: 'tb' });
-  if (!lod) ringsum(b, [tx, tz], [4.5, 4.5], () => { for (const u of [-1.2, 0, 1.2]) F.box(u, y2 + 1, 0.03, 0.6, 1.3, 0.06, nacht, { skip: 'k', bottom: true }); });
-  b.dach(() => loft(F, [[eck(5.1, 5.1, tx, tz), y2 + 2.8], [eck(4.2, 4.2, tx, tz), y2 + 3.7], [eck(0.12, 0.12, tx, tz), 43.6]], foerdedach, { bottom: true, crease: 1 }));
+  ringsum(b, [tx, tz], [2 * r1, 2 * r1], () => { for (const u of [-0.62, 0.62]) F.box(u, y1, -0.32, 0.42, y2 - y1, 0.44, foerdeziegel, { skip: 'tbk' }); });
+  F.box(tx, y2, tz, 2 * r1 + 0.7, 0.5, 2 * r1 + 0.7, foerdesand, { bottom: true });
+  F.box(tx, y2 + 0.5, tz, 4.3, 1.5, 4.3, foerdeziegel, { skip: 'tb' });
+  if (!lod) ringsum(b, [tx, tz], [4.3, 4.3], () => { for (const u of [-1.2, 0, 1.2]) F.box(u, y2 + 0.8, 0.03, 0.55, 0.9, 0.06, nacht, { skip: 'k', bottom: true }); });
+  b.dach(() => loft(F, [[eck(4.7, 4.7, tx, tz), y2 + 2], [eck(3.9, 3.9, tx, tz), y2 + 2.9], [eck(0.12, 0.12, tx, tz), 43.6]], foerdedach, { bottom: true, crease: 1 }));
   F.cyl(tx, 43.4, tz, 0.05, 0.04, 1.2, P.gold, { seg: 4 });
 }), foerdeziegel));
 
 // ==== Mäuseturm bei Bingen ===============================================================================================================
-const turmputz = mix(FASSADE.creme, PUTZ.hell[1], 0.5);
-const turmstein = mix(STEIN.gelbsand, STEIN.sandstein, 0.5);
+const turmputz = mix(FASSADE.creme, FASSADE.weiss, 0.4);
+const turmstein = mix(STEIN.gelbsand, LACK.ocker, 0.35);
 
 export const maeuseturm = davorFrei(teil(36, 17.4, 24.6, b => {
   const { F, lod } = b;
@@ -278,12 +286,18 @@ export const maeuseturm = davorFrei(teil(36, 17.4, 24.6, b => {
     beide(s => F.box(0.75 + s * 0.6, 8.7, 0.35, 0.28, 0.8, 0.6, turmstein, { bottom: true, skip: 'k' }));
   });
   // Links daran der schlanke Treppenturm, er ist höher und hat eigene Zinnen
-  const [tx, tz, tr, th] = [x - r - 0.55, z - 0.6, 1.3, 20.6];
+  const [tx, tz, tr, th] = [x - r - 0.55, z - 0.6, 1.3, 21.6];
   loft(F, [[acht(tr, tx, tz), 0.7], [acht(tr, tx, tz), th]], turmputz, {});
   loft(F, [[acht(tr, tx, tz), th], [acht(tr + 0.34, tx, tz), th + 0.7], [acht(tr + 0.34, tx, tz), th + 1.7]], turmputz, { bottom: true });
   loft(F, [[acht(tr + 0.38, tx, tz), th + 0.72], [acht(tr + 0.38, tx, tz), th + 0.9]], turmstein, { bottom: true });
   for (let i = 0; i < 8; i++) b.at(tx, 0, tz, i * PI / 4, () => F.box(0, th + 1.65, tr + 0.14, 0.72, 0.95, 0.36, turmputz, { skip: 'b' }));
-  for (const y of [5, 9.4, 13.8, 18]) b.at(tx, 0, tz, 0, () => b.at(0, 0, tr, 0, () => schlitz(0, y, 0.26, 0.95)));
+  // Über der Wehrplatte ist er ringsum mit schlanken Bögen in gelbem Stein geschmückt
+  for (const y of [15.1, 18.1]) loft(F, [[acht(tr + 0.12, tx, tz), y], [acht(tr + 0.12, tx, tz), y + 0.24]], turmstein, { bottom: true });
+  for (let i = 0; i < 8; i++) b.at(tx, 0, tz, i * PI / 4, () => b.at(0, 0, tr, 0, () => {
+    F.extrude(arch(0, 0.78, 18.5, 2.75, lod ? 3 : 7, true), 0, 0.07, turmstein, { caps: 'f' });
+    F.extrude(arch(0, 0.42, 18.7, 2.35, lod ? 3 : 7, true), 0.08, 0.09, i % 2 ? turmputz : nacht, EBEN);
+  }));
+  for (const y of [5, 9, 12.8]) b.at(tx, 0, tz, 0, () => b.at(0, 0, tr, 0, () => schlitz(0, y, 0.26, 0.95)));
   // Am Fuß bricht ein grauer Keil im Winter das Eis
   F.extrude([[tx - 2.6, 0.7], [tx + 1.2, 0.7], [tx + 1.2, 4.2], [tx - 1.1, 4.2]], tz - 1.5, tz + 1.62, STEIN.schiefer, { caps: 'fb' });
   F.cyl(x + 1.4, h + 1.4, z, 0.07, 0.05, 6.2, P.steel, { seg: 5 });
@@ -314,13 +328,13 @@ export const schlossThun = davorFrei(teil(44, 17.6, 37.6, b => {
   // Der große Wohnturm: weiß, unter der Traufe kleine Fenster, an jeder Ecke ein runder Turm mit spitzem Dach
   const [x, z, w, d, y0, y1] = [-1.6, -12, 11.6, 7.4, h - 1.4, 25.4];
   F.box(x, y0, z, w, y1 - y0, d, thunweiss, { skip: 'tb' });
-  walm(b, [x, z], [w + 0.7, d + 0.7], [y1, 34.4], 5, thunrot);
-  beide(s => F.cyl(x + s * 2.5, 34.2, z, 0.05, 0.03, 2.2, P.gold, { seg: 4 }));
+  walm(b, [x, z], [w + 0.7, d + 0.7], [y1, 36.2], 4.4, thunrot);
+  beide(s => F.cyl(x + s * 2.2, 36, z, 0.05, 0.03, 1.4, P.gold, { seg: 4 }));
   for (const [s, t] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) {
     const [u, v] = [x + s * w / 2, z + t * d / 2];
     F.cyl(u, y0, v, 1.65, 1.6, 27.6 - y0, thunweiss, { seg: lod ? 10 : 16, top: false });
-    b.dach(() => F.cyl(u, 27.6, v, 2, 0.05, 6.8, thunrot, { seg: lod ? 10 : 16, bottom: true }));
-    F.cyl(u, 34.3, v, 0.05, 0.03, 1.4, P.gold, { seg: 4 });
+    b.dach(() => F.cyl(u, 27.6, v, 2, 0.05, 6.4, thunrot, { seg: lod ? 10 : 16, bottom: true }));
+    F.cyl(u, 33.9, v, 0.05, 0.03, 1.4, P.gold, { seg: 4 });
     for (const y of [24.8, 19.6]) b.at(u, 0, v, t < 0 ? s * PI / 2 : s * 0.5, () => F.box(0, y, 1.6, 0.4, 0.9, 0.12, nacht, { bottom: true }));
   }
   ringsum(b, [x, z], [w, d], breit => {

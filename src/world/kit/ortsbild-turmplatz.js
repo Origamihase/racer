@@ -1,7 +1,7 @@
 // Vier Bauten, die bis zum 30.12.2026 aus dem Baukasten kamen (#672): die Wendalinusbasilika mit ihren drei Spitzen, der Wasserturm in
 // Mittweida, die Marienkirche in Frankfurt (Oder) und der lange Block in Prora. Vorbilder und was vereinfacht ist: plan/ORTE.md.
 // Maße und Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, vorn ist +z.
-import { BACKSTEINE, DECKE, FASSADE, HOLZ, PAL as P, PUTZ, STEIN } from './palette.js';
+import { BACKSTEINE, DECKE, FASSADE, HOLZ, LACK, PAL as P, PUTZ, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { arch, clock } from './haus-bau.js';
 import { RINDE } from '../../curve.js';
@@ -103,7 +103,7 @@ export const wendalinus = davorFrei(quader(teil(36, 16, 41, b => {
 
 // ==== Wasserturm in Mittweida =============================================================================================================
 const ziegel = mix(BACKSTEINE.backstein[1], FASSADE.lehm, 0.25);
-const gelb = mix(BACKSTEINE.gelbklinker[2], BACKSTEINE.gelbklinker[0], 0.4);
+const gelb = mix(BACKSTEINE.gelbklinker[1], PUTZ.ocker[0], 0.6);
 const rotband = mix(BACKSTEINE.backstein[0], DECKE.orange, 0.3);
 const braun = BACKSTEINE.klinker[2];
 
@@ -197,9 +197,15 @@ export const marienkircheOder = davorFrei(klinker(teil(44, 17, 41, b => {
     for (let k = 0; k < 6; k++) F.box((k - 2.5) * 1.5, 30.7, -0.05, 0.85, 1.4, 0.5, formstein, { skip: 'b' });
   }));
   F.box(tx, 30.4, tz, 2 * r, 0.3, 2 * r, backstein);
-  loft(F, [[acht(1.5, tx, tz), 30.6], [acht(1.5, tx, tz), 33.4]], formstein, { smooth: 2 });
-  b.dach(() => loft(F, [[acht(1.8, tx, tz), 33.4], [acht(1.1, tx, tz), 35], [acht(0.06, tx, tz), 39.2]], DECKE.kupfer, { smooth: 2, top: false, bottom: true }));
-  F.rod([tx, 39, tz], [tx, 40.6, tz], 0.06, P.gold, { seg: 5, caps: true });
+  // der Helm fast so hoch wie der Turm breit ist, um seinen Fuß vier spitze Türmchen
+  loft(F, [[acht(2, tx, tz), 30.6], [acht(2, tx, tz), 32.8]], formstein, { smooth: 2 });
+  b.dach(() => loft(F, [[acht(2.4, tx, tz), 32.8], [acht(1.5, tx, tz), 34.8], [acht(0.06, tx, tz), 39.6]], DECKE.kupfer, { smooth: 2, top: false, bottom: true }));
+  for (let i = 0; i < 4; i++) {
+    const [x, zz] = [tx + (i % 2 ? 1 : -1) * 2.5, tz + (i > 1 ? 1 : -1) * 2.5];
+    F.box(x, 30.6, zz, 0.7, 2.6, 0.7, formstein, { skip: 'tb' });
+    b.dach(() => F.frust(x, 33.2, zz, 1, 1, 0.06, 0.06, 2.8, DECKE.kupfer, { bottom: true }));
+  }
+  F.rod([tx, 39.4, tz], [tx, 41, tz], 0.06, P.gold, { seg: 5, caps: true });
 }), backstein, formstein));
 
 // ==== Prora ===============================================================================================================================
@@ -231,7 +237,13 @@ export const blockProra = davorFrei(teil(41, 14, 22, b => {
     F.box(0, 6.3, 0.7, 5.4, 0.3, 1.5, FASSADE.kiesel, { skip: 'k', bottom: true });
     const stufen = lod ? 5 : 10;
     for (let i = 0; i < stufen; i++) F.box(0, 0, 0.25 + (stufen - i - 0.5) * 2.6 / stufen, 4.4, 3.1 * (i + 1) / stufen, 2.6 / stufen + 0.02, naturstein, { skip: 'bk' });
-    beide(s => F.extrude([[0, 0], [2.95, 0], [2.95, 0.7], [0, 4]], s * 2.35 - 0.14, s * 2.35 + 0.14, FASSADE.beton, { caps: 'fb' }));
+    // An beiden Seiten eine Wange, die mit den Stufen nach vorn abfällt, in der Mitte und auf den Wangen Geländer aus Stahl
+    beide(s => b.at(s * 2.35, 0, 0, -PI / 2, () => F.extrude([[0, 0], [2.95, 0], [2.95, 0.7], [0, 3.8]], -0.14, 0.14, naturstein)));
+    for (const x of lod ? [] : [-2.35, 0, 2.35]) {
+      const fuss = x ? 0.7 : 0.31;
+      F.rod([x, 4.7, 0.3], [x, fuss + 1, 2.85], 0.05, LACK.graphit, { seg: 4 });
+      for (const t of [0.02, 0.35, 0.68, 0.98]) F.rod([x, (x ? 3.6 : 3) + (fuss - (x ? 3.6 : 3)) * t - 0.1, 0.3 + 2.55 * t], [x, 4.7 + (fuss - 3.7) * t, 0.3 + 2.55 * t], 0.04, LACK.graphit, { seg: 4 });
+    }
   });
   b.at(w / 2, 0, -1.6 - d / 2, PI / 2, () => reihe(4, d));
 }));

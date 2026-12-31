@@ -112,6 +112,7 @@ const weingarten = await import('../src/world/kit/ortsbild-weingarten.js');
 const trondheim = await import('../src/world/kit/ortsbild-trondheim.js');
 const osnabrueck = await import('../src/world/kit/ortsbild-osnabrueck.js');
 const bruchsal = await import('../src/world/kit/ortsbild-bruchsal.js');
+const binz = await import('../src/world/kit/ortsbild-binz.js');
 const gelnhausen = await import('../src/world/kit/ortsbild-gelnhausen.js');
 const passau = await import('../src/world/kit/ortsbild-passau.js');
 const caorle = await import('../src/world/kit/ortsbild-caorle.js');
@@ -186,6 +187,8 @@ for (const fern of [false, true]) {
 // rechten Rand des Platzes, denn von dort kommt der Wagen. hoch: echte Höhe oder gewähltes Spielmaß.
 const FARO = [12.6, 11.2, 9.8, 8.4, 7, 5.6, 4.2]; // halbe Breite der sieben Ebenen, von unten nach oben
 const UMRISSE = {
+  // Villa Marianne: zwei gleiche Ecktürme mit roten Zeltdächern, dazwischen das niedrigere Haus, im ersten Stock die offene Loggia
+  Binz: { teil: binz.villaMarianne, hoch: 10.6, da: [[-5.2, 9], [5.2, 9], [0, 7.6], [-6.9, 7.2], [6.9, 7.2]], frei: [[0, 9], [-2.4, 9.2], [2.4, 9.2]], farben: [[-5.6, 8.6, 'rot'], [5.6, 8.6, 'rot'], [0.1, 7.4, 'rot'], [-6.2, 4.4, 'hell'], [6.2, 4.4, 'hell'], [0.8, 4.2, 'hell']] },
   // vier Beine mit Streben, ein Sitz, in der Lehne unten ein Riegel, darüber ein großes X und oben ein breites Brett
   Eschborn: { teil: bauwerke.riesenstuhl, hoch: 25, da: [[-6, 3], [6, 3], [0, 7.6], [0, 11.5], [0, 14.2], [0.1, 18.2], [-2.4, 19.8], [2.4, 19.8], [0, 23.5]], frei: [[0, 3], [0, 9.3], [0, 13], [0, 16.2], [0, 20.6], [-4.2, 18.3], [4.2, 18.3]] },
   // Das Haus steht auf dem Dach: oben die breite Bodenplatte, nach unten laufen die Dachflächen zusammen

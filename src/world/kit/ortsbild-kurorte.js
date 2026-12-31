@@ -34,7 +34,7 @@ function reisigwand(b, [x0, x1], z, [u, o], [y0, y1], farben) {
     }
   }), RINDE);
 }
-/** Laufgang auf der Wand: Bohlen, davor und dahinter das Geländer mit gekreuzten Latten. */
+/** Laufgang auf der Wand: Bohlen auf Querbalken, deren Köpfe vorstehen, davor und dahinter das Geländer mit waagerechten Latten. */
 function laufgang(b, [x0, x1], z, y, tief, holz) {
   const { F, lod } = b;
   const [m, w] = [(x0 + x1) / 2, x1 - x0];
@@ -44,36 +44,43 @@ function laufgang(b, [x0, x1], z, y, tief, holz) {
     F.box(m, y + 1.1, v, w, 0.12, 0.12, holz, { bottom: true });
     const n = round(w / (lod ? 4.8 : 2.4));
     for (let i = 0; i <= n; i++) F.box(x0 + 0.08 + (w - 0.16) * i / n, y + 0.2, v, 0.13, 0.92, 0.13, holz, { skip: 'tb' });
-    if (!lod && s > 0) for (let i = 0; i < n; i++) { const [a, e] = [x0 + w * i / n + 0.1, x0 + w * (i + 1) / n - 0.1]; F.rod([a, y + 0.3, v], [e, y + 1.06, v], 0.045, holz, { seg: 4 }); F.rod([a, y + 1.06, v + 0.05], [e, y + 0.3, v + 0.05], 0.045, holz, { seg: 4 }); }
+    for (const h of lod ? [0.66] : [0.46, 0.78]) F.box(m, y + h, v, w - 0.1, 0.09, 0.07, holz, { bottom: true });
   }
 }
-const dorn = [mix(HOLZ.schwarz, HOLZ.teer, 0.45), mix(HOLZ.schwarz, HOLZ.dunkel, 0.45), mix(HOLZ.schwarz, HOLZ.teer, 0.7), mix(HOLZ.dunkel, HOLZ.teer, 0.6)];
+// Nass von der Sole ist der Schwarzdorn fast schwarz, wo er trocknet, rotbraun
+const dorn = [mix(HOLZ.schwarz, P.ink, 0.35), mix(HOLZ.schwarz, P.ink, 0.15), mix(HOLZ.schwarz, HOLZ.dunkel, 0.3), mix(HOLZ.schwarz, P.ink, 0.5), mix(HOLZ.schwarz, HOLZ.laerche, 0.2)];
+// das Holz des Gerüsts und die Bretter am Kopf, vom Wetter grau
+const [wetter, verschlag] = [mix(HOLZ.teer, STEIN.schiefer, 0.55), mix(HOLZ.grau, STEIN.schiefer, 0.75)];
 const altholz = mix(HOLZ.teer, HOLZ.grau, 0.45);
 
 export const gradierwerkSassendorf = davorFrei(teil(44, 13, 12.5, b => {
   const { F, lod } = b;
   const [x0, x1, z] = [-21.4, 15.2, -7.4];
   // Unter der Wand das flache Becken aus Holz, aus dem schräge Stützen gegen die Wand laufen
-  F.box((x0 + x1) / 2, 0, z, x1 - x0, 0.6, 9.6, altholz, { skip: 'b' });
-  beide(s => F.box((x0 + x1) / 2, 0.6, z + s * 4.7, x1 - x0, 0.22, 0.2, HOLZ.grau, { skip: 'b' }));
+  F.box((x0 + x1) / 2, 0, z, x1 - x0, 0.6, 9.6, wetter, { skip: 'b' });
+  beide(s => F.box((x0 + x1) / 2, 0.6, z + s * 4.7, x1 - x0, 0.22, 0.2, verschlag, { skip: 'b' }));
   reisigwand(b, [x0, x1], z, [1.75, 1.3], [0.6, 9.8], dorn);
   const n = lod ? 8 : 15;
-  for (let i = 0; i <= n; i++) F.rod([x0 + 0.8 + i * (x1 - x0 - 1.6) / n, 0.55, z + 4.3], [x0 + 0.8 + i * (x1 - x0 - 1.6) / n, 4.8, z + 1.66], 0.15, altholz, { seg: 4 });
-  F.box((x0 + x1) / 2, 4.72, z + 1.72, x1 - x0, 0.24, 0.24, altholz, { bottom: true });
-  laufgang(b, [x0, x1], z, 9.8, 3.7, altholz);
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + 0.8 + i * (x1 - x0 - 1.6) / n;
+    F.rod([x, 0.55, z + 4.3], [x, 3.75, z + 1.5], 0.15, wetter, { seg: 4 });
+    // die Köpfe der Querbalken unter dem Laufgang
+    if (!lod) F.box(x, 9.46, z, 0.26, 0.34, 4.4, wetter, { bottom: true });
+  }
+  laufgang(b, [x0, x1], z, 9.8, 3.7, wetter);
   // Am Ende der Kopf: unten mit Brettern verschlagen, darüber offene Balken, oben die Plattform
   const [kx, kw, kd] = [18.1, 5.6, 6.6];
-  F.box(kx, 0, z, kw, 7.4, kd, HOLZ.grau, { skip: 'b' });
+  F.box(kx, 0, z, kw, 7.4, kd, verschlag, { skip: 'b' });
   if (!lod) {
-    for (let i = 1; i < 12; i++) F.box(kx - kw / 2 + i * kw / 12, 0.1, z + kd / 2, 0.07, 7.2, 0.05, altholz, { skip: 'kb' });
-    for (let i = 1; i < 14; i++) F.box(kx + kw / 2, 0.1, z - kd / 2 + i * kd / 14, 0.05, 7.2, 0.07, altholz, { skip: 'lb' });
+    for (let i = 1; i < 12; i++) F.box(kx - kw / 2 + i * kw / 12, 0.1, z + kd / 2, 0.07, 7.2, 0.05, wetter, { skip: 'kb' });
+    for (let i = 1; i < 14; i++) F.box(kx + kw / 2, 0.1, z - kd / 2 + i * kd / 14, 0.05, 7.2, 0.07, wetter, { skip: 'lb' });
   }
-  beide(s => { for (const v of [-1, 0, 1]) F.box(kx + s * (kw / 2 - 0.15), 7.4, z + v * (kd / 2 - 0.15), 0.26, 3.6, 0.26, altholz, { skip: 'tb' }); });
-  for (const [p, q] of [[-1, 1], [1, -1]]) F.rod([kx + p * 2.5, 7.5, z + kd / 2 - 0.15], [kx + q * 2.5, 10.9, z + kd / 2 - 0.15], 0.1, altholz, { seg: 4 });
-  F.rod([kx + kw / 2 - 0.15, 7.5, z + 3], [kx + kw / 2 - 0.15, 10.9, z - 3], 0.1, altholz, { seg: 4 });
-  laufgang(b, [kx - kw / 2 - 0.3, kx + kw / 2 + 0.3], z, 11, kd + 0.6, altholz);
-  F.box(kx + kw / 2 + 0.24, 12.1, z, 0.12, 0.12, kd + 0.4, altholz, { bottom: true });
-  if (!lod) for (let i = 0; i < 4; i++) F.box(kx + kw / 2 + 0.24, 11.2, z - 2.4 + i * 1.6, 0.12, 0.92, 0.12, altholz, { skip: 'tb' });
+  beide(s => { for (const v of [-1, 0, 1]) F.box(kx + s * (kw / 2 - 0.15), 7.4, z + v * (kd / 2 - 0.15), 0.26, 3.6, 0.26, wetter, { skip: 'tb' }); });
+  for (const [p, q] of [[-1, 1], [1, -1]]) F.rod([kx + p * 2.5, 7.5, z + kd / 2 - 0.15], [kx + q * 2.5, 10.9, z + kd / 2 - 0.15], 0.1, wetter, { seg: 4 });
+  F.rod([kx + kw / 2 - 0.15, 7.5, z + 3], [kx + kw / 2 - 0.15, 10.9, z - 3], 0.1, wetter, { seg: 4 });
+  laufgang(b, [kx - kw / 2 - 0.3, kx + kw / 2 + 0.3], z, 11, kd + 0.6, wetter);
+  F.box(kx + kw / 2 + 0.24, 12.1, z, 0.12, 0.12, kd + 0.4, wetter, { bottom: true });
+  if (!lod) for (let i = 0; i < 4; i++) F.box(kx + kw / 2 + 0.24, 11.2, z - 2.4 + i * 1.6, 0.12, 0.92, 0.12, wetter, { skip: 'tb' });
   for (const [x, r] of [[-18, 0.9], [-9.4, 1.05], [-7.6, 0.8], [3.4, 0.95], [12, 1.1], [13.8, 0.8]]) busch(b, x, 0.45, -1.35, r);
 }));
 
