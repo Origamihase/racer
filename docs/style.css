@@ -34,6 +34,9 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 /* --- Ladebildschirm ------------------------------------------------------- */
 #loading { position: fixed; inset: 0; z-index: 60; display: flex; overflow: auto; background: #090f20; transition: opacity 0.8s; }
 #loading.done { opacity: 0; pointer-events: none; }
+/* Das Menü ist schon da, sein 3D-Bild noch nicht: Die Zeichnung bleibt dahinter stehen, ohne ihre Schrift */
+#loading.menue { z-index: 5; pointer-events: none; }
+#loading.menue :is(.load-title, .load-info, .load-bar) { visibility: hidden; }
 .load-card { margin: auto; text-align: center; padding: 24px; max-width: 40em; }
 .load-card h1 { font-size: min(54px, 14vw); margin: 0 0 12px; letter-spacing: -0.02em; }
 noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f20; display: grid; place-items: center; max-width: none; }
@@ -63,6 +66,9 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
   .load-live { margin: auto; font-size: max(.24em, 12px); }
   .load-art { flex: none; width: min(171vw, 104vh); margin: -.24em 0 -.18em; transform: translateX(-20%); }
   .load-info { margin: 0 6%; max-width: 23em; font-size: clamp(13px, 3.9vw, 20px); }
+  /* (unter dem Menü ist unten Platz für den Wagen, wie im Titel) */
+  #loading.menue .load-scene { margin-bottom: 0; }
+  #loading.menue .load-info { display: none; }
 }
 @media (max-height: 415px) and (orientation: landscape) {
   .load-info { margin-top: 1.2em; }

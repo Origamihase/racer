@@ -171,7 +171,7 @@ ok(safe && !safe.still, 'src/main.js safeScreen: Ein Fehler des Mittelbildschirm
   const body = new Klick('body');
   const status = new Klick('p');
   status.textContent = 'OMI wird geweckt …';
-  globalThis.document = { body, createElement: (t) => new Klick(t), querySelector: (sel) => (sel === '#loading .load-status' ? status : body.querySelector(sel)) };
+  globalThis.document = { body, createElement: (t) => new Klick(t), querySelector: (sel) => (sel === '#loading:not(.menue) .load-status' ? status : body.querySelector(sel)) };
   const { reportError } = await import('../src/ui/errorbox.js');
   // (gezählt wird, was der Kasten in die Konsole schreibt – „[Bild]“ und der Fehler –, alles andere geht durch)
   const konsole = console.error;

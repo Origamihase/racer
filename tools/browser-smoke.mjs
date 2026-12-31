@@ -77,9 +77,30 @@ try {
       const st = document.querySelector('.load-status');
       if (st) new MutationObserver(() => st.dataset.fehler && (window.__ladeFehler = st.textContent)).observe(st, { attributes: true, childList: true });
     });
+    // Wie viele Programme der Treiber für das erste Bild des Titels baut (jedes hält die Seite auf dem Laptop des Eigentümers
+    // rund 50 ms an): three.js fragt nach jedem genau einmal
+    let programme = 0;
+    const info = WebGL2RenderingContext.prototype.getProgramInfoLog;
+    WebGL2RenderingContext.prototype.getProgramInfoLog = function (...a) {
+      programme++;
+      return info.apply(this, a);
+    };
+    const bild = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (fn) => bild((t) => {
+      programme = 0;
+      fn(t);
+    });
     // die Shader-Programme genau am Ende des Aufwärmens (Marke ma:compiled, main/aufwaermen.js), vor dem ersten Bild der Fahrt
     const mark = performance.mark.bind(performance);
     performance.mark = (n, ...a) => {
+      if (n === 'ma:menue') {
+        // (im nächsten Bild: Was liegt dann in der Mitte von „Losfahren“ obenauf?)
+        bild(() => {
+          const r = document.querySelector('.screen-title [data-action="start"]').getBoundingClientRect();
+          window.__menueDa = { oben: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('[data-action]')?.dataset.action ?? null, ladebild: !!document.querySelector('#loading:not(.done)'), bild: performance.getEntriesByName('ma:frame').length };
+        });
+      }
+      if (n === 'ma:frame') window.__ersteProgramme = programme;
       if (n === 'ma:compiled' && window.__MA) {
         window.__programmeGeladen = __MA.renderer.info.programs.map((p) => p.cacheKey);
         // … und welche Szenen dabei das Umgebungsbild des Himmels hatten (Code-Audit 11 R43-L1)
@@ -97,7 +118,13 @@ try {
   pruefe(await page.isVisible('.screen-title'), 'Titelbild ist nicht sichtbar');
   const ladeFehler = await page.evaluate(() => window.__ladeFehler);
   pruefe(!ladeFehler, `Das Ladebild meldete beim Laden einen Fehler: ${ladeFehler}`);
-  console.log(`✓ Titelbild nach ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  // Das Menü liegt schon über dem Ladebild und lässt sich bedienen, während die Programme des Titels entstehen, eins nach dem
+  // anderen. Sein erstes Bild baut dann fast keins mehr (#539, 31.12.2026: Es baute 54 am Stück, vom Menü sah man so lange nichts)
+  await page.waitForFunction(() => performance.getEntriesByName('ma:frame').length > 0, null, { timeout: LOS, polling: 250 });
+  const start = await page.evaluate(() => ({ ...window.__menueDa, programme: window.__ersteProgramme }));
+  pruefe(start.oben === 'start' && start.ladebild && !start.bild, `Vor dem ersten 3D-Bild ist das Menü nicht zu bedienen: ${JSON.stringify(start)}`);
+  pruefe(start.programme <= 8, `Das erste Bild des Titels baut ${start.programme} Programme am Stück, so lange steht das Menü still`);
+  console.log(`✓ Titelbild nach ${((Date.now() - t0) / 1000).toFixed(1)} s, das Menü schon davor, im ersten Bild noch ${start.programme} Programme`);
 
   schritt = 'Fahrt starten';
   await page.evaluate(() => {
@@ -658,7 +685,7 @@ try {
   });
   // nach vorn, wie ein Tab, den man gerade öffnet: Hinten bremst Chromium Zeitgeber und Bilder
   await page2.bringToFront();
-  // Er fährt los, sobald sein Titel steht. Dann fehlen noch Programme der Grafikkarte (main/aufwaermen.js, 29.12.2026): Es
+  // Er fährt los, sobald sein Menü da ist. Dann fehlen noch alle Programme der Grafikkarte (main/aufwaermen.js, 29.12.2026): Es
   // steht am Knopf, und die Fahrt beginnt erst, wenn alle da sind
   await page2.addInitScript(() => {
     const mark = performance.mark.bind(performance);
@@ -670,7 +697,7 @@ try {
       window.__losGleich = { wallet, note, pending, knopf: knopf.textContent, state: __MA.state };
     };
     performance.mark = (n, ...a) => {
-      if (n === 'ma:frame') setTimeout(los);
+      if (n === 'ma:menue') setTimeout(los);
       return mark(n, ...a);
     };
   });
@@ -678,7 +705,7 @@ try {
   // (beide Tabs auf Software-Grafik: der zweite lädt in der CI deutlich langsamer als der erste)
   await page2.waitForFunction(() => window.__losGleich, null, { timeout: 240_000, polling: 500 });
   const zweit = await page2.evaluate(() => window.__losGleich);
-  pruefe(zweit.state === 'title' && /Gleich geht’s los/.test(zweit.knopf), `„Losfahren“ gleich beim ersten Titelbild: Zustand ${zweit.state}, am Knopf steht „${zweit.knopf}“`);
+  pruefe(zweit.state === 'title' && /Gleich geht’s los/.test(zweit.knopf), `„Losfahren“, sobald das Menü da ist: Zustand ${zweit.state}, am Knopf steht „${zweit.knopf}“`);
   pruefe(zweit.wallet === vorher.wallet && !zweit.note && zweit.pending && zweit.pending.tab === vorher.pending.tab, `2. Tab bucht den laufenden Stream: ${JSON.stringify(zweit)}`);
   await page2.waitForFunction(() => ['charge', 'drive'].includes(__MA.state), null, { timeout: 180_000, polling: 250 });
   const [bereit, los] = await page2.evaluate(() => ['ma:compiled', 'ma:start'].map((n) => performance.getEntriesByName(n)[0]?.startTime));

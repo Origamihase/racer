@@ -8,6 +8,10 @@
 // ihnen. Vor ihm gehen darum nur die Programme der Welt an den Treiber (warmBeginnen), was er zeigt, baut sein erstes Bild.
 // Alles andere kommt dazu, während das Menü schon da ist, in kleinen Stücken vor jedem Bild (warmSchritt). Wer vorher
 // losfährt, wartet auf den Rest (warmZuEnde): Vor der Fahrt ist alles fertig, wie bisher (Marke ma:compiled).
+//
+// Seit dem 31.12.2026 in drei Teilen: Das erste Bild des Titels stand auf demselben Laptop 3,3 s lang still, 2,9 davon für
+// seine 54 Programme, und so lange sah man vom Menü nichts. Jetzt liegt das Menü schon über dem Ladebild, die Programme des
+// Titels kommen ebenso in Stücken (warmTitel sagt, wann sie da sind), und erst dann zeichnet er sein erstes Bild.
 import * as THREE from 'three';
 import { W } from '../curve.js';
 import { ohneWurf } from '../util.js';
@@ -30,16 +34,26 @@ import { m } from '../scenes/context.js';
 
 let arbeit = null; // was noch fehlt (warmPrograms), null: alles fertig oder noch nicht begonnen
 let fertig = false;
+let titel = false;
+// Solange das Menü allein da ist, hält kein Stück es auf: Ist noch kein Programm übersetzt, wartet warmSchritt aufs nächste Bild
+const WARTE = 'warte';
+const GEDULD = 4000; // ms: länger nicht (eine verlorene Grafikkarte meldet nie, dass sie fertig ist)
+let geduldig = false;
+/** Ist jedes Programm bereit, das der Titel zeigt? */
+export const warmTitel = () => titel || fertig;
 /** Ist jedes Programm bereit, das die Fahrt braucht? */
 export const warmFertig = () => fertig;
 
+/** Ein Stück weiter. false: Der Treiber übersetzt noch. */
 function weiter() {
-  if (!arbeit.next().done) return;
+  const { done, value } = arbeit.next();
+  if (!done) return value !== WARTE;
   arbeit = null;
   fertig = true;
   performance.mark('ma:compiled');
+  return true;
 }
-/** Beim Laden, vor dem ersten Bild des Titels. */
+/** Beim Laden, vor dem Menü. */
 export function warmBeginnen() {
   arbeit = warmPrograms();
   weiter();
@@ -50,7 +64,9 @@ export function warmBeginnen() {
  */
 export function warmSchritt(ms) {
   const t0 = performance.now();
-  while (arbeit && performance.now() - t0 < ms) weiter();
+  geduldig = true;
+  while (arbeit && performance.now() - t0 < ms && weiter());
+  geduldig = false;
 }
 /** Alles, was noch fehlt, in einem Zug: vor der Fahrt und in den Proben. */
 export function warmZuEnde() {
@@ -196,13 +212,26 @@ function* warmPrograms() {
     // jedes Programm so, wie das erste Bild es braucht: Welt und Facecam zeichnen in ein Render-Ziel (ohne Tone-Mapping,
     // linear – ohne das gebundene Ziel übersetzte das erste Bild die ganze Welt noch einmal), Cockpit und Quads direkt.
     // compile gibt sie nur in Auftrag: Übersetzt wird nebeneinander, gewartet erst, wenn eins gebraucht wird
+    yield; // ab hier steht das Menü
+    // Zuerst die Karte der fernen Schatten: Jedes Programm der Welt liest aus ihr, und ohne sie lehnt die Grafikkarte das
+    // Zeichnen ab. Dann die der Sonne: compile übersetzt nur die Programme der Materialien, die Tiefen-Programme der
+    // Schattenwerfer entstehen erst beim Zeichnen der Karte (Audit 4, Befund 5 – Mini Adams Arme, sein Schnurrbart, die
+    // Kurvenschilder kamen sonst erst unterwegs dazu). Beide vor compile: Hinter den Programmen der Welt warteten sie auf alle
+    yield* welt.fern(m.sky.far, tesla.root);
+    if (m.quality.shadows) yield* welt.schatten(m.worldRT);
     renderer.setRenderTarget(m.worldRT);
     welt.dazu();
     renderer.compile(scene, camera);
     welt.weg();
     renderer.setRenderTarget(null);
     renderer.compile(compScene, compCam);
-    yield; // ab hier steht der Titel
+    yield;
+    // was der Titel zeigt
+    yield* welt.zeichnen(m.worldRT, imBild(scene, camera));
+    renderer.setRenderTarget(null);
+    renderer.render(compScene, compCam);
+    titel = true;
+    yield; // ab hier steht sein Bild
     // (Spiegel, Seitenfenster und Rückfahrkamera blenden den Wagen aus; seine Innenraumleuchte zählt trotzdem mit,
     // models/tesla.js – sie brauchen also dieselben Programme wie die Welt)
     renderer.setRenderTarget(facecam.rt);
@@ -216,16 +245,8 @@ function* warmPrograms() {
     renderer.compile(facecam.quadScene, facecam.quadCam);
     renderer.compile(postScene, compCam);
     yield;
-    // Stoff für Stoff zeichnen, die Welt mit der Schattenkarte der Sonne: compile übersetzt nur die Programme der
-    // Materialien, die Tiefen-Programme der Schattenwerfer entstehen erst beim Zeichnen der Karte (Audit 4, Befund 5 – Mini
-    // Adams Arme, sein Schnurrbart, die Kurvenschilder kamen sonst erst unterwegs dazu)
-    // Zuerst die Karte der fernen Schatten: Jedes Programm der Welt liest aus ihr, und ohne sie lehnt die Grafikkarte das
-    // Zeichnen ab. Im Spiel gibt es sie seit dem ersten Bild des Titels, in den Proben läuft das hier davor
-    welt.dazu();
-    m.sky.far.warm(renderer, scene, tesla.root);
-    welt.weg();
-    yield;
-    yield* welt.zeichnen(m.worldRT, m.quality.shadows);
+    // den Rest, Stoff für Stoff
+    yield* welt.zeichnen(m.worldRT);
     yield* innen.zeichnen(null);
     yield* studio.zeichnen(facecam.rt);
     // das Schilderblatt für Orte, in denen kein Deutsch gesprochen wird (kit/schilder-sprachen.js)
@@ -277,12 +298,28 @@ function vorabBild() {
 }
 
 /**
+ * Die Stoffe, die diese Kamera gerade sieht. Was seine Hülle selbst mitführt (Instanzen, Knochen), zählt immer: Vor dem ersten
+ * Bild steht noch nicht fest, wie viele es sind, und eine jetzt gerechnete Hülle bliebe.
+ */
+function imBild(scene, kamera) {
+  scene.updateMatrixWorld();
+  kamera.updateMatrixWorld();
+  const blick = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
+  const stoffe = new Set();
+  scene.traverseVisible((o) => {
+    if (o.material && (!o.frustumCulled || o.isSprite || o.boundingSphere !== undefined || blick.intersectsObject(o))) for (const mat of [o.material].flat()) stoffe.add(mat);
+  });
+  return stoffe;
+}
+
+/**
  * Zu jeder Sorte Netz einer Szene ein Dreieck ohne Fläche: dasselbe Material, dieselbe Art (Instanzen, Knochen, Punkte),
  * dieselben Angaben je Ecke und derselbe Schatten, also dieselben Programme. So zeichnet schon das Aufwärmen mit jedem
  * einmal, auch wenn seine Teile noch unsichtbar, leer oder außerhalb des Bilds sind: Regen, Kurvenschilder, Gras, der
  * Ladestopp. Bis dahin ruckelte jedes bei seinem ersten Auftritt.
- * In der Szene sind sie nur zwischen dazu() und weg(); zeichnen(ziel, schatten) zeichnet sie Stoff für Stoff in das Ziel, ohne
- * den Rest der Szene.
+ * In der Szene sind sie nur zwischen dazu() und weg(). zeichnen(ziel, nur) zeichnet sie Stoff für Stoff in das Ziel, ohne den
+ * Rest der Szene, jeden einmal; nur: erst einmal bloß diese Stoffe. schatten(ziel) zeichnet bloß ihre Schatten, fern(karte,
+ * auto) von jeder Art Netz eins in die ferne Karte, dort haben alle dasselbe Material.
  */
 function sortenMuster(scene) {
   const gruppe = new THREE.Group();
@@ -338,6 +375,33 @@ function sortenMuster(scene) {
     }
   });
   const alle = [...jeStoff.values()];
+  const offen = new Map(jeStoff);
+  const lichter = () => scene.traverse((o) => o.isLight && o.layers.enable(WARM_LAYER));
+  const bild = (muster, ziel, schatten) => {
+    const { renderer } = m;
+    const kamera = new THREE.PerspectiveCamera();
+    kamera.layers.set(WARM_LAYER);
+    lichter();
+    gruppe.add(...muster);
+    scene.add(gruppe);
+    const { matrixWorldAutoUpdate: auto, onBeforeRender: davor } = scene;
+    scene.matrixWorldAutoUpdate = false;
+    // (das Cockpit baute für diese Kamera von außen die Figur am Steuer)
+    scene.onBeforeRender = () => {};
+    renderer.shadowMap.needsUpdate = schatten;
+    renderer.setRenderTarget(ziel);
+    try {
+      renderer.render(scene, kamera);
+      // (erst eine Frage wartet auf den Treiber: So zählt seine Arbeit zu diesem Stück, warmSchritt)
+      renderer.getContext().getError();
+    } finally {
+      renderer.setRenderTarget(null);
+      scene.matrixWorldAutoUpdate = auto;
+      scene.onBeforeRender = davor;
+      scene.remove(gruppe);
+      gruppe.clear();
+    }
+  };
   return {
     dazu() {
       gruppe.add(...alle.flat());
@@ -347,31 +411,52 @@ function sortenMuster(scene) {
       scene.remove(gruppe);
       gruppe.clear();
     },
-    *zeichnen(ziel, schatten = false) {
-      const { renderer } = m;
-      const gl = renderer.getContext();
-      const kamera = new THREE.PerspectiveCamera();
-      kamera.layers.set(WARM_LAYER);
-      scene.traverse((o) => o.isLight && o.layers.enable(WARM_LAYER));
-      for (const muster of alle) {
-        gruppe.add(...muster);
+    *fern(karte, auto) {
+      const arten = new Map();
+      for (const p of alle.flat()) if (p.isMesh) arten.set([p.type, !!p.isInstancedMesh, !!p.instanceColor, p.geometry.morphAttributes.position?.length, !!p.geometry.morphAttributes.normal].join(), p);
+      lichter();
+      for (const p of arten.values()) {
+        gruppe.add(p);
         scene.add(gruppe);
-        const { matrixWorldAutoUpdate: auto, onBeforeRender: davor } = scene;
-        scene.matrixWorldAutoUpdate = false;
-        // (das Cockpit baute für diese Kamera von außen die Figur am Steuer)
-        scene.onBeforeRender = () => {};
-        renderer.shadowMap.needsUpdate = schatten;
-        renderer.setRenderTarget(ziel);
         try {
-          renderer.render(scene, kamera);
-          // (erst eine Frage wartet auf den Treiber: So zählt seine Arbeit zu diesem Stück, warmSchritt)
-          gl.getError();
+          karte.warm(m.renderer, scene, auto, WARM_LAYER);
+          m.renderer.getContext().getError();
         } finally {
-          renderer.setRenderTarget(null);
-          scene.matrixWorldAutoUpdate = auto;
-          scene.onBeforeRender = davor;
           this.weg();
         }
+        yield;
+      }
+    },
+    *schatten(ziel) {
+      for (const muster of alle) {
+        const werfer = muster.filter((p) => p.castShadow);
+        if (!werfer.length) continue;
+        // (danach sieht die Kamera sie nicht mehr)
+        for (const p of werfer) p.onAfterShadow = () => p.layers.disable(WARM_LAYER);
+        bild(werfer, ziel, true);
+        for (const p of werfer) {
+          delete p.onAfterShadow;
+          p.layers.enableAll();
+        }
+        yield;
+      }
+    },
+    *zeichnen(ziel, nur = null) {
+      const { renderer } = m;
+      const liste = [...offen.keys()].filter((stoff) => !nur || nur.has(stoff));
+      const bereit = (stoff) => [...(renderer.properties.get(stoff).programs?.values() ?? [])].every((p) => p.isReady());
+      let bis = performance.now() + GEDULD;
+      while (liste.length) {
+        // zuerst, was schon übersetzt ist
+        const i = geduldig && performance.now() < bis ? liste.findIndex(bereit) : 0;
+        if (i < 0) {
+          yield WARTE;
+          continue;
+        }
+        bis = performance.now() + GEDULD;
+        const [stoff] = liste.splice(i, 1);
+        bild(offen.get(stoff), ziel, false);
+        offen.delete(stoff);
         yield;
       }
     },
