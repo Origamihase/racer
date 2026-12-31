@@ -373,7 +373,7 @@ addHouse('townHouse4', 'town', tints(6, 4, 2, 0), { ...TH, w: 7.5, floors: 2, ro
 function amPlatz(b, p) {
   const { w, d, floors, fh, band } = p;
   const { F } = b;
-  const info = hinterhaus(b, { ...p, seiten: 3 });
+  const info = hinterhaus(b, { ...p, seiten: 3, glasVor: 0.075 }); // (vor den Rahmen)
   const n = band ? 3 : p.cols;
   const schritt = (band ? w - 1.4 : w) / n;
   const breite = band ? schritt - 0.08 : (p.winW ?? 1.1), hoch = p.winH ?? Math.min(1.4, fh * 0.48);
@@ -382,14 +382,14 @@ function amPlatz(b, p) {
   const modern = band || p.roof === 'flat';
   const rahmen = modern ? CITY.ivory : PAL.frame;
   const sockel = modern ? PAL.stone : CITY.wood;
-  F.rect(x(achse), 0.75, 0.007, schritt - 0.06, floors * fh - 0.35, sockel);
+  F.rect(x(achse), 0.75, 0.03, schritt - 0.06, floors * fh - 0.35, sockel);
   for (let f = 0; f < floors; f++) {
     const y = 0.4 + fh * f;
     if (f && f % 2 === 0) F.box(0, y, 0.095, w, 0.21, 0.19, rahmen, { skip: 'k' });
-    if (band) F.rect(0, y + 0.3 * fh - 0.12, 0.012, w - 1.1, hoch + 0.24, rahmen);
+    if (band) F.rect(0, y + 0.3 * fh - 0.12, 0.06, w - 1.1, hoch + 0.24, rahmen);
     else for (let i = 0; i < n; i++) {
       if (!f && i === achse) continue;
-      F.rect(x(i), y + 0.3 * fh - 0.14, 0.012, breite + 0.28, hoch + 0.28, rahmen);
+      F.rect(x(i), y + 0.3 * fh - 0.14, 0.06, breite + 0.28, hoch + 0.28, rahmen);
       if (f && f % 2 && i === (modern ? 0 : n - 1)) {
         F.box(x(i), y + 0.24, 0.26, 2.45, 0.16, 0.52, rahmen, { skip: 'k' });
         F.box(x(i), y + 0.41, 0.46, 2.45, 0.76, 0.12, sockel, { skip: 'kb' });
@@ -429,7 +429,7 @@ function hofgiebel(name, kind, p, schmuck) {
   defs[name] = {
     kind, tints: tints(5, 0), make(b) {
       const info = hinterhaus(b, { roof: 'front', roofCol: ROOF[1], cols: 3, seiten: 2, ...p });
-      schmuck(b.F, info.eaves);
+      b.at(0, 0, 0.015, 0, () => schmuck(b.F, info.eaves)); // (vor dem Sockel)
       return info;
     },
   };
@@ -727,8 +727,8 @@ defs.cinema = {
         b.win(x, 2.1, 1.8, 4.2, { frame: CITY.ink, flat: true });
         if (near) {
           for (const dx of [-1.22, 1.22]) G.rect(x + dx, 1.8, 0.03, 0.1, 4.8, CITY.gold);
-          G.rect(x, 2.1, 0.03, 0.065, 4.2, CITY.gold);
-          for (const y of [2.9, 5.5]) G.rect(x, y, 0.035, 1.8, 0.065, CITY.gold);
+          G.rect(x, 2.1, 0.055, 0.065, 4.2, CITY.gold);
+          for (const y of [2.9, 5.5]) G.rect(x, y, 0.06, 1.8, 0.065, CITY.gold);
         }
       }
       for (const y of [1.45, 6.85]) G.rect(0, y, 0.02, d - 0.5, 0.2, CITY.ink);

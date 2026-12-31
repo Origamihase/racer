@@ -1,7 +1,7 @@
 // Fels und Berge am Brunnenplatz: Externsteine, Hohentwiel, Monte Kali, Cerro de la Silla, Èze und die Felswand von Petra.
 // Bis zum 30.12.2026 standen dort fünf glatte Säulen nebeneinander (#672). Die Vorbilder stehen in plan/ORTE.md.
 // Maße und Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, vorn ist +z.
-import { DECKE, FASSADE, HOLZ, LACK, PAL as P, STEIN } from './palette.js';
+import { BLUMEN, DECKE, FASSADE, HOLZ, LACK, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { SURF } from './brunnen-formen.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
@@ -15,7 +15,7 @@ export const fels = {
   moos: mix(LACK.oliv, DECKE.gras, 0.55), weiss: mix(SURF, P.chalk, 0.8), tief: mix(SURF, LACK.see, 0.6),
 };
 export const zufall = (i, j) => { const x = sin(i * 12.9898 + j * 78.233) * 43758.5453; return x - floor(x); };
-const bergwald = [mix(P.crown[1], LACK.oliv, 0.45), mix(P.crown[1], FASSADE.blech, 0.4), mix(LACK.oliv, FASSADE.blech, 0.35)]; // Bergwald aus der Ferne
+const bergwald = [mix(P.crown[1], LACK.oliv, 0.45), mix(P.crown[1], FASSADE.blech, 0.3), mix(P.crown[2], LACK.oliv, 0.4)]; // Bergwald aus der Ferne
 const bewachsen = new Set([P.grass[1], P.grass[2], fels.moos, ...bergwald]);
 const gruen = c => bewachsen.has(c); // hier bleibt im Winter der Schnee liegen
 
@@ -219,48 +219,68 @@ export const monteKali = davorFrei(teil(32, 12, 15, b => {
 // ==== Cerro de la Silla ===================================================================================================================
 const sillafels = [mix(FASSADE.blech, STEIN.granit, 0.5), mix(FASSADE.schiefer, FASSADE.blech, 0.5)];
 /** Der Sattelberg über Monterrey: links die breite Kuppe, in der Mitte die Senke, rechts die beiden spitzen Gipfel. */
-export const cerroSilla = davorFrei(teil(30, 12, 26, b => {
+export const cerroSilla = davorFrei(teil(30, 12, 19, b => {
   const { lod } = b;
   berg(b, {
-    w: 30, tief: 11.6, vorn: -0.3, h: 26, rauh: lod ? 0.5 : 0.9,
-    kamm: [[-1, 0], [-0.9, 0.42], [-0.72, 0.78], [-0.48, 0.94], [-0.3, 0.88], [-0.16, 0.76], [-0.04, 0.72], [0.05, 0.85], [0.14, 0.95], [0.22, 0.92], [0.32, 1], [0.42, 0.93], [0.53, 0.78], [0.74, 0.49], [0.9, 0.24], [1, 0]],
+    w: 30, tief: 11.6, vorn: -0.3, h: 18.4, rauh: lod ? 0.3 : 0.5,
+    kamm: [[-1, 0], [-0.86, 0.34], [-0.66, 0.68], [-0.52, 0.87], [-0.42, 0.93], [-0.3, 0.88], [-0.18, 0.73], [-0.08, 0.7], [0.02, 0.83], [0.1, 0.97], [0.17, 0.9], [0.25, 0.98], [0.36, 0.88], [0.54, 0.7], [0.76, 0.42], [1, 0]],
     hang: [[0, 0], [0.12, 0.16], [0.4, 0.5], [0.72, 1], [0.8, 0.94], [1, 0]],
-    us: lod ? [-1, -0.84, -0.66, -0.48, -0.3, -0.1, 0.04, 0.14, 0.23, 0.34, 0.55, 0.78, 1] : [-1, -0.92, -0.82, -0.7, -0.59, -0.48, -0.38, -0.28, -0.17, -0.06, 0.05, 0.14, 0.22, 0.32, 0.42, 0.53, 0.65, 0.77, 0.89, 1],
+    us: lod ? [-1, -0.84, -0.64, -0.42, -0.26, -0.1, 0.02, 0.1, 0.17, 0.25, 0.5, 0.76, 1] : [-1, -0.93, -0.84, -0.74, -0.64, -0.52, -0.42, -0.3, -0.18, -0.08, 0.02, 0.1, 0.17, 0.25, 0.36, 0.48, 0.6, 0.73, 0.86, 1],
     vs: lod ? [0, 0.14, 0.36, 0.56, 0.74, 1] : [0, 0.09, 0.2, 0.32, 0.44, 0.56, 0.66, 0.74, 0.86, 1],
-    rippe: u => 1 - 0.17 * (0.5 + 0.5 * cos(u * 9 * PI)),
-    farbe: (steil, y, i, j) => (y > 14 && steil > 0.62 && zufall(i, j) > 0.3 ? sillafels[(i + j) % 2] : bergwald[floor(zufall(floor(i / 2), j) * 2.99)]),
+    rippe: u => 1 - 0.13 * (0.5 + 0.5 * cos(u * 9 * PI)),
+    farbe: (steil, y, i, j) => (y > 12.5 && steil > 0.5 && zufall(i, j) > 0.3 ? sillafels[(i + j) % 2] : steil < 0.29 ? fels.moos : bergwald[floor(zufall(floor(i / 2), j) * 2.99)]),
   });
   for (let i = 0; i < (lod ? 6 : 14); i++) busch(b, -13.4 + 26.8 * i / (lod ? 5 : 13), 0.6, -1 - 0.5 * zufall(i, 2), 0.85 + 0.5 * zufall(i, 8));
 }));
 
 // ==== Èze =================================================================================================================================
 const haeuser = [STEIN.kalk, STEIN.hellsand, FASSADE.travertin, STEIN.gelbsand];
-/** Das Felsendorf: Häuser aus hellem Stein kleben in Stufen um die Kuppe, ganz oben stehen die Mauern der Burg. */
-export const eze = davorFrei(teil(26, 12, 24, b => {
+const kirchgelb = mix(FASSADE.lehm, BLUMEN.gelb, 0.18);
+/**
+ * Das Felsendorf vom Weg gesehen: Links ziehen sich die Häuser aus hellem Stein am Hang hinauf, in der Mitte steht die gelbe Kirche mit ihrem
+ * Turm, dahinter auf der Spitze die Reste der Burg, rechts bricht der kahle Fels ab.
+ */
+export const eze = davorFrei(teil(40, 12, 25, b => {
   const { F, lod } = b;
   const hoehe = berg(b, {
-    w: 26, tief: 11.4, vorn: -0.4, h: 17, rauh: lod ? 0.4 : 0.7,
-    kamm: [[-1, 0], [-0.86, 0.26], [-0.6, 0.55], [-0.34, 0.78], [-0.1, 0.94], [0.16, 1], [0.34, 0.86], [0.56, 0.72], [0.72, 0.5], [0.86, 0.2], [1, 0]],
-    hang: [[0, 0], [0.14, 0.2], [0.28, 0.3], [0.38, 0.52], [0.5, 0.62], [0.62, 0.94], [0.72, 1], [0.84, 0.8], [1, 0]],
-    us: lod ? [-1, -0.8, -0.56, -0.32, -0.08, 0.16, 0.36, 0.6, 0.8, 1] : teilung(17, -1), vs: lod ? [0, 0.14, 0.38, 0.62, 0.84, 1] : [0, 0.08, 0.16, 0.27, 0.38, 0.5, 0.6, 0.72, 0.84, 1],
-    farbe: (steil, y, i, j) => (steil > 0.45 && y > 1.6 ? [fels.kalk, fels.kalkhell, fels.kalkdunkel][floor(zufall(i, j) * 2.99)] : P.grass[1 + (i + j) % 2]),
+    w: 40, tief: 11.4, vorn: -0.4, h: 17, rauh: lod ? 0.3 : 0.55,
+    kamm: [[-1, 0], [-0.9, 0.2], [-0.7, 0.42], [-0.45, 0.62], [-0.2, 0.8], [0, 0.93], [0.16, 1], [0.32, 0.94], [0.44, 0.78], [0.54, 0.78], [0.68, 0.72], [0.76, 0.48], [0.88, 0.16], [1, 0]],
+    hang: [[0, 0], [0.14, 0.2], [0.28, 0.32], [0.38, 0.52], [0.5, 0.64], [0.62, 0.94], [0.72, 1], [0.84, 0.8], [1, 0]],
+    us: lod ? [-1, -0.8, -0.56, -0.32, -0.08, 0.16, 0.36, 0.54, 0.68, 0.8, 1] : teilung(25, -1), vs: lod ? [0, 0.14, 0.38, 0.62, 0.84, 1] : [0, 0.08, 0.16, 0.27, 0.38, 0.5, 0.6, 0.72, 0.84, 1],
+    farbe: (steil, y, i, j) => ((steil > 0.4 && i > (lod ? 6 : 17) && y > 3) || (steil > 0.55 && y > 6 && zufall(i, j) > 0.5) ? [fels.kalk, fels.kalkhell, fels.kalkdunkel][floor(zufall(i, j) * 2.99)] : P.grass[1 + (i + j) % 2]),
   });
   const haus = (x, z, w, hoch, drehen, i) => {
     const y = hoehe(x, z);
-    const wand = haeuser[i % 4];
     b.at(x, y - 1.8, z, drehen, () => {
-      F.box(0, 0, 0, w, hoch + 1.8, 2.6, wand);
-      b.dach(() => F.extrude([[-w / 2 - 0.12, hoch + 1.8], [w / 2 + 0.12, hoch + 1.8], [0, hoch + 1.8 + w * 0.24]], -1.45, 1.45, i % 3 ? DECKE.moench : DECKE.terra));
+      F.box(0, 0, 0, w, hoch + 1.8, 2.6, haeuser[i % 4]);
+      b.dach(() => F.extrude([[-w / 2 - 0.12, hoch + 1.8], [w / 2 + 0.12, hoch + 1.8], [0, hoch + 1.8 + w * 0.2]], -1.45, 1.45, i % 3 ? DECKE.moench : DECKE.terra));
       if (lod) return;
       b.at(0, 0, 1.3, 0, () => { for (const q of w > 2.6 ? [-0.7, 0.7] : [0]) for (const r of hoch > 3 ? [2.3, 3.7] : [2.5]) b.win(q, r, 0.55, 0.85, { flat: true, shutter: i % 2 ? LACK.taube : undefined, shutterW: 0.26 }); });
     });
   };
-  [[-9.6, -3.4, 2.8, 2.6, 0.2], [-6.9, -3.9, 3, 3.2, 0.1], [-4, -3.3, 2.6, 2.6, -0.05], [-1.1, -3.7, 3.2, 3.4, 0], [2, -3.4, 2.8, 2.8, 0.1], [4.9, -3.8, 3, 3.2, -0.1], [7.7, -3.5, 2.6, 2.6, -0.25],
-    [-7, -6.6, 2.6, 2.6, 0.15], [-4.3, -6.4, 2.9, 3.2, 0], [-1.4, -6.5, 2.6, 2.6, 0.1], [4.6, -6.5, 2.8, 3.2, -0.1], [7.4, -6.6, 2.4, 2.4, -0.2]].forEach((q, i) => { if (!lod || i % 3 !== 2) haus(...q, i); });
-  // Die Reste der Burg
-  const y = hoehe(2, -8) - 1.5;
-  for (const [x, z, w, zinken] of [[1.2, -7.8, 4, [0.7, 1, 0.8, 0.55, 0.9]], [3.6, -8.2, 2.6, [0.9, 0.6, 0.75]]]) b.at(x, y, z, 0, () => F.extrude([[-w / 2, 0], [w / 2, 0], ...zinken.map((k, i) => [w / 2 - w * i / (zinken.length - 1), 6.4 * k])], -1.4, 0, mauer));
-  for (const [x, z, r] of [[-11, -2.4, 1], [-8.3, -1.7, 0.9], [-5.4, -1.4, 0.8], [-2.6, -1.6, 1], [0.6, -1.4, 0.8], [3.4, -1.7, 1], [6.4, -1.5, 0.9], [9.6, -2.2, 1.1], [10.8, -4.6, 1]]) busch(b, x, hoehe(x, z) + r * 0.3, z, r);
+  [[-15.6, -4.6, 2.8, 2.4, 0.2], [-13, -4, 3, 3.1, 0.1], [-10.2, -4.4, 2.6, 2.6, -0.05], [-7.6, -4, 3.2, 3.3, 0], [-4.6, -4.2, 2.8, 2.8, 0.1], [-1.8, -3.8, 3, 3.1, -0.1],
+    [-12, -7, 2.8, 2.6, 0.15], [-9.2, -6.8, 2.9, 3.2, 0], [-6.4, -7, 2.6, 2.6, 0.1], [-3.6, -6.8, 2.9, 3.2, -0.1], [6.6, -4.4, 2.6, 2.5, -0.2]].forEach((q, i) => { if (!lod || i % 3 !== 2) haus(...q, i); });
+  // Die Kirche: gelb verputzt, daneben der viereckige Turm mit seiner offenen Glockenstube
+  b.at(2.4, hoehe(2.4, -5) - 1.6, -5.4, 0, () => {
+    F.box(0, 0, 0, 5, 5, 3.4, kirchgelb);
+    b.dach(() => F.extrude([[-2.7, 5], [2.7, 5], [2.7, 5.2], [0, 6.2], [-2.7, 5.2]], -1.9, 1.9, DECKE.terra));
+    F.box(-3.4, 0, -0.2, 1.8, 9.6, 1.8, kirchgelb);
+    for (const y of [6.2, 9.4]) F.box(-3.4, y, -0.2, 2.1, 0.22, 2.1, STEIN.hellsand, { bottom: true });
+    F.box(-3.4, 9.62, -0.2, 1.4, 0.5, 1.4, STEIN.hellsand, { skip: 'b' });
+    b.at(-3.4, 0, 0.7, 0, () => b.sides(1.8, 1.8, () => F.rect(0, 6.9, 0.03, 0.75, 1.9, P.ink), 'frl'));
+    if (!lod) for (const x of [-1.3, 1.3]) b.at(x, 0, 1.7, 0, () => b.win(0, 2.6, 0.6, 1.2, { flat: true }));
+  });
+  // Die Reste der Burg: verwitterte Mauern auf dem höchsten Fels, eine Ecke steht noch hoch
+  const y = hoehe(3.4, -8.2) - 1.6;
+  for (const [x, z, w, oben] of [[2.4, -8, 3, [3.4, 3.9, 3.2, 4.6, 4.4]], [5, -8.4, 3.4, [3.1, 5.6, 5.4, 3.6, 2.4]], [6.6, -7.8, 1.8, [2, 2.7, 1.4]]]) {
+    b.at(x, y, z, 0, () => F.extrude([[-w / 2, 0], [w / 2, 0], ...oben.map((h, i) => [w / 2 - w * i / (oben.length - 1), h])], -1.2, 0, mauer));
+  }
+  // Am Fuß Bäume und Gärten, am Fels bleibt es kahl
+  for (let i = 0; i < (lod ? 12 : 34); i++) {
+    const [x, z] = [-18 + 31 * ((i * 0.618) % 1), -0.9 - 2.3 * ((i * 0.387) % 1)];
+    const r = 0.8 + 0.5 * zufall(i, 4);
+    busch(b, x, hoehe(x, z) + r * 0.3, z, r);
+  }
 }));
 
 // ==== Petra ===============================================================================================================================
@@ -324,21 +344,23 @@ export const petra = davorFrei(teil(37, 12, 31, b => {
 const dolomit = [mix(FASSADE.travertin, FASSADE.kiesel, 0.6), mix(STEIN.kalk, FASSADE.kiesel, 0.5), mix(STEIN.grauwacke, FASSADE.travertin, 0.5)];
 const stiege = { stein: mix(STEIN.kalk, STEIN.grauwacke, 0.45), gelaender: mix(DECKE.blechgruen, STEIN.granit, 0.4), bastei: mix(STEIN.tufflicht, FASSADE.travertin, 0.5) };
 /** Der bewaldete Schlossberg: oben der Uhrturm (uhr) neben der langen Mauer der Bastei, vorn am hellen Fels die Stiege im Zickzack. */
-export const schlossberg = uhr => teil(42, 14, 40, b => {
+export const schlossberg = uhr => teil(42, 14, 43.5, b => {
   const { F, lod } = b;
   const hoehe = berg(b, {
     w: 42, tief: 13.4, vorn: -0.4, h: 25, rauh: lod ? 0.4 : 0.8,
     kamm: [[-1, 0], [-0.88, 0.42], [-0.7, 0.72], [-0.5, 0.9], [-0.2, 1], [0.3, 1], [0.62, 0.95], [0.78, 0.7], [0.9, 0.38], [1, 0]],
     hang: [[0, 0], [0.12, 0.2], [0.3, 0.6], [0.42, 0.9], [0.5, 1], [0.82, 1], [1, 0]],
     us: lod ? teilung(10, -1) : teilung(20, -1), vs: lod ? [0, 0.12, 0.32, 0.5, 0.82, 1] : [0, 0.07, 0.15, 0.24, 0.33, 0.42, 0.5, 0.66, 0.82, 1],
-    farbe: (steil, y, i, j) => (steil > 0.42 && zufall(floor(i / 2), j) > 0.45 ? dolomit[floor(zufall(i, j) * 2.99)] : P.grass[1 + (i + j) % 2]),
+    // Fels schaut nur um die Stiege hervor, sonst ist der ganze Hang bewaldet
+    farbe: (steil, y, i, j) => (steil > 0.3 && i > (lod ? 3 : 7) && i < (lod ? 7 : 14) && zufall(i, j) > 0.3 ? dolomit[floor(zufall(i, j) * 2.99)] : P.grass[1 + (i + j) % 2]),
   });
   // Die Bastei: eine lange, leicht geneigte Mauer unter dem Turm
   const oben = 25;
   F.extrude([[-1.4, oben - 3.4], [15.2, oben - 3.4], [15, oben + 0.5], [-1.2, oben + 1.1]], -7.2, -6.2, stiege.bastei);
   if (!lod) F.extrude([[-1.4, oben + 1.1], [15.2, oben + 0.5], [15.2, oben + 0.72], [-1.4, oben + 1.32]], -7.3, -6.05, stiege.stein);
-  for (const [x, g] of [[5.4, 4.4], [8.2, 5], [11.4, 4.6]]) spruce(b, x, oben - 0.2, -8.4, 0.7, g);
-  b.xf([-4.4, oben - 0.4, -5.6], [0, 0, 0], 0.62, () => uhr.bau(b));
+  for (const [x, g] of [[5.4, 4.4], [8.2, 5], [11.4, 4.6]]) spruce(b, x, min(oben, hoehe(x, -8.4)) - 0.3, -8.4, 0.7, g);
+  b.xf([-4.4, oben - 0.4, -4.4], [0, 0, 0], 0.55, () => uhr.bau(b));
+  F.box(-4.4, oben - 1.4, -9.35, 6.9, 1.8, 6.9, stiege.bastei, { skip: 'b' });
   // Die Stiege: vier Läufe, jeder auf seiner Stützmauer
   const wege = [[-3, 0.2, 7.5, 5.2, -1.5], [7.5, 5.2, -1.5, 10.4, -2.6], [-1.5, 10.4, 6.5, 15.4, -3.8], [6.5, 15.4, 0.5, 20.4, -5]];
   for (const [x0, y0, x1, y1, z] of wege) {
@@ -350,12 +372,12 @@ export const schlossberg = uhr => teil(42, 14, 40, b => {
     for (let i = 0; i <= n; i++) F.box(l[0] + (r[0] - l[0]) * i / n, l[1] + (r[1] - l[1]) * i / n, z - 0.12, i % 3 ? 0.12 : 0.34, i % 3 ? 1 : 1.25, i % 3 ? 0.12 : 0.34, stiege.gelaender);
   }
   // Wald: am Hang dicht, um die Stiege bleibt der Fels frei
-  const n = lod ? 22 : 74;
+  const n = lod ? 40 : 150;
   for (let i = 0; i < n; i++) {
     const x = -19 + 38 * ((i * 0.618) % 1);
     const z = -1.6 - 5.6 * ((i * 0.387) % 1);
-    if (x > -4.5 && x < 9 && z > -6) continue;
-    const r = 1 + 0.75 * zufall(i, 6);
+    if (x > -5 && x < 9.6 && z > -6) continue;
+    const r = 1.1 + 0.8 * zufall(i, 6);
     busch(b, x, hoehe(x, z) + r * 0.3, z, r);
   }
   for (const [x, r] of [[-14, 1.6], [-11.4, 1.9], [-8.6, 1.5], [16.6, 1.6]]) busch(b, x, hoehe(x, -8.6) + r * 0.5, -8.6, r);

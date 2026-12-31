@@ -81,7 +81,7 @@ import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop }
 import { tvRun, tvTick, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
 import { kgRun, kgBegin, kgTick, kgPlace } from './scenes/kaugummi.js';
 import { mkRun, mkBegin, mkTick, mkPlace, mkLicht } from './scenes/marktkauf.js';
-import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, resetKameras, setFov, fitFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
+import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, resetKameras, setFov, NAH, fitFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
 import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
 import { restartTips, tipsTick } from './main/tipps.js';
 import { initBild, ALBUM_PIC, requestPhoto, setFacecamBox, renderFrame, takeAlbumShot } from './main/bild.js';
@@ -223,7 +223,7 @@ setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
 
 // --- Welt ----------------------------------------------------------------------
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.25, 3200);
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, NAH.szene, 3200);
 const cockpitCam = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.012, 20);
 // Seitenverhältnis wie das Innenspiegelglas (0,245 × 0,072 m), damit nichts verzerrt wird
 const rearCam = new THREE.PerspectiveCamera(21, 0.245 / 0.072, 0.6, 700);
@@ -1522,7 +1522,7 @@ function step(dt, { render = true, t } = {}) {
       jolt.update(dt);
       if (view === 'cockpit') {
         cockpitBlick(p, p.speed, dt);
-        setFov(58 + speedFov(p.kmh, dt));
+        setFov(58 + speedFov(p.kmh, dt), undefined, NAH.fahrt);
         cockpitOn = true;
       } else {
         // das Tempo-Gefühl folgt dem Tempo auch in der Drohne: Zurück im Cockpit stimmt der Bildwinkel gleich (R11-K3)

@@ -8,7 +8,7 @@
 //   node tools/verhaftung-test.mjs
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { Group } from 'three';
+import { Group, PerspectiveCamera } from 'three';
 import { abspannFahrt, ABSPANN_STOP, gegenRempler } from '../src/game/game.js';
 import { Player } from '../src/game/player.js';
 import { Gegenverkehr, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
@@ -140,6 +140,37 @@ const crash = (g, behavior) => {
   ok(hinten >= 3, `Rechtsfahrgebot: nur ${hinten} Lagen, in denen die Polizei von hinten auffährt – die Prüfung prüft nichts`);
   ok(sonst >= 1, 'Rechtsfahrgebot: keine Lage, in der Mini Adam die Polizei rammt – die Gegenprobe fehlt');
   ok(falsch.length === 0, `Rechtsfahrgebot, wer wen gerammt hat, falsch entschieden: ${falsch.join(' | ')}`);
+}
+
+// Nach einer Vollbremsung auf der eigenen Spur streifte der ausweichende
+// Streifenwagen Mini Adam von hinten. Das kostete 1.000 € und den Stream.
+{
+  const cam = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
+  for (const [keim, anlauf] of [[335, 89], [61, 79], [267, 80]]) {
+    const S = makeStream({ seed: 4, upgrades: { vmax: 3, bremse: 2 } });
+    const { game: g, p, trip } = S;
+    const dt = 1 / 60;
+    S.step(85);
+    // Auf einer anderen Route kann er nach 85 s noch auf der Auffahrt sein.
+    const frei = () => !g.offAutobahn && !g.bau.active && !g.sammelWartet() && !g.policeCar && p.kmh >= 140;
+    for (let i = 0; i < 600 && !frei() && !g.over; i++) S.step(0.5);
+    ok(frei(), 'Keine freie Fahrt für die Vollbremsung');
+    Object.assign(p, { x: LANE(1), vx: 0, vs: 0, vi: 0, vc: 0, steer: 0, lawful: false, cruiseSet: null });
+    Object.assign(g.left, { open: true, timer: 25, next: 200 });
+    Object.assign(g.weather, { level: 0, target: 0, active: false, dur: 360 });
+    const B = buehne({ keim, spieler: p });
+    g.traffic = B.tr;
+    B.tr.update(dt, g.t, p, { difficulty: p.s / 16000, leftOpen: true, rain: 0 });
+    B.auto(p.s - anlauf - 40 - CAR_TYPES.kombi.L, 1, p.kmh - 15, { kind: 'kombi' });
+    g.finishSammel({ id: 'polizei', name: 'Ehrenrunde der Polizei Gifhorn' }, 33.5);
+    const pol = B.tr.cars.find((c) => c.behavior === 'polizei');
+    ok(pol && Math.abs(p.s - pol.s - anlauf) < 0.01, 'Ehrenrunde fehlt bei ' + anlauf + ' m Anlauf');
+    for (let i = 0; i < 360 && !g.over; i++) {
+      g.update(dt, { steer: 0, throttle: 0, brake: p.speed > 0.1 ? 1 : 0, kappa: 0, grade: 0 }, cam);
+      if (!g.over) for (const e of trip.update(p.s, p.x, p.speed)) g.onTrip(e);
+    }
+    ok(!g.over && !g.stats.crashes && p.speed < 0.1, 'Ehrenrunde nach Vollbremsung, Keim ' + keim + ': ' + (g.over?.reason || g.stats.crashes + ' Rempler'));
+  }
 }
 
 // --- Abspann nach der Verhaftung (Audit 10, V3): Der Tesla rollt nicht in den angehaltenen Streifenwagen ------------

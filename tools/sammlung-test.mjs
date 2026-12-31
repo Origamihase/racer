@@ -103,6 +103,9 @@ const shop = (upgradesHave, wallet) => {
   ok(kaktus && kaktus.textContent.includes(SAMMLUNG_TEXT.owned) && !all(kaktus).some((x) => x.tag === 'button'), 'gekaufter Kaktus: kein „In der Sammlung“ oder noch ein Knopf');
   const krawatte = vit && vit.kids.find((c) => c.textContent.includes('Krawatte'));
   ok(krawatte && all(krawatte).some((x) => x.tag === 'button' && /^Kaufen · 4\.200/.test(x.textContent)), `Krawatte: ${krawatte && krawatte.textContent}`);
+  // Betrag und Euro-Zeichen bleiben in einer Zeile (Pandamütze: „15“ am Rand, „€“ darunter. Laptop, 31.12.2026, #680)
+  const texte = n.filter((x) => x.classList.contains('shop-desc')).map((x) => x.textContent);
+  ok(texte.some((t) => t.includes('15\u00a0€')) && !texte.some((t) => /\d €/.test(t)), `Betrag vom Euro-Zeichen getrennt: ${texte.find((t) => /\d €/.test(t))}`);
   // die Upgrades stehen weiter oben im gewohnten Raster, ohne Sammelstücke
   const grid = n.find((x) => x.classList.contains('shop-grid') && !x.classList.contains('vitrine'));
   ok(grid && grid.kids.length === SHOP.length - SAMMLUNG.length && !grid.kids.some((c) => c.classList.contains('sammel')), 'Upgrades und Sammlung vermischt');

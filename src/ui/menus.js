@@ -1348,7 +1348,7 @@ export class Menus {
         const pips = el('div', 'pips', c);
         for (let i = 0; i < max; i++) el('span', 'pip' + (i < lvl ? ' on' : ''), pips);
       }
-      el('p', 'shop-desc', c, it.desc);
+      el('p', 'shop-desc', c, it.desc.replace(/(\d) €/g, '$1\u00a0€')); // („15“ und „€“ standen in zwei Zeilen, #680)
       const eff = el('div', 'shop-eff', c);
       // (ein Sammelstück: nur seine Herkunft)
       if (it.sammel) el('div', lvl > 0 ? 'now' : 'next', eff, it.effect(1));

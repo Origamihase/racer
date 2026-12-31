@@ -511,9 +511,7 @@ export class Akku {
    * am nächsten Knoten steht der Weg dorthin noch nicht anders fest.
    */
   plaetze(sek = 0) {
-    const v = Math.max(0, this.g.player.speed);
-    const halt = 40 + (v * v) / (2 * BRAKE_PLAN);
-    return this.voraus(4, Math.min(POST.near, halt) + v * sek, true, sek);
+    return this.voraus(4, true, sek);
   }
 
   /**
@@ -523,12 +521,15 @@ export class Akku {
    */
   amWeg() {
     const { satz, look } = REISE_AKKU;
-    return this.voraus(look, POST.near, false, satz);
+    return this.voraus(look, false, satz);
   }
 
   /** Die nächsten n Ladeplätze (trip.restsAhead near, alle), wenn der Wagen vorher sek Sekunden weiterfährt wie jetzt. */
-  voraus(n, near, alle, sek) {
+  voraus(n, alle, sek) {
     const v = Math.max(0, this.g.player.speed);
+    // Auch vor einem Rasthof ohne Ausfahrt muss nach OMIs Frage noch der Bremsweg bleiben.
+    const halt = 40 + (v * v) / (2 * BRAKE_PLAN);
+    const near = Math.max(alle ? 0 : POST.near, Math.min(POST.near, halt) + v * sek);
     return this.g.world.trip().restsAhead(n, (q) => this.reachable(q), near, alle, v * (sek + RUEBER), v * sek);
   }
 

@@ -2,7 +2,7 @@
 // Auf der alten Strecke endeten acht Fahrbahnen frei in der Luft. Ein Blick nur auf den
 // Begrenzungskasten reicht nicht aus, denn in der Mitte gab es schon vorher Pfeiler.
 import assert from 'node:assert/strict';
-import { Ray, Vector3 } from 'three';
+import { Color, Ray, Vector3 } from 'three';
 import { installDom } from './lib/fakedom.mjs';
 import { blick, flaechen } from './lib/ebenen.mjs';
 
@@ -34,7 +34,7 @@ function modell(name, fern) {
       const d = strahl.origin.distanceTo(punkt);
       if (d >= abstand) continue;
       abstand = d;
-      vorn = { y: punkt.y, z: punkt.z, wasser: t.g === 2, glanz: t.g === 1 };
+      vorn = { y: punkt.y, z: punkt.z, wasser: t.g === 2, glanz: t.g === 1, farbe: t.c };
     }
     return vorn;
   }
@@ -167,6 +167,13 @@ for (const fern of [false, true]) {
   }
   const tal = modell('platz-Netzschkau', fern);
   tal.wasser(4.5, -2);
+  // Besonnte Pfeiler im Foto von 2012 (ORTE.md). Das Rot der oberen und
+  // unteren Reihe war mehr als doppelt so gesättigt wie der alte Ziegel.
+  for (const [x, y] of [[0, 5], [0, 15], [2, 22]]) {
+    const c = tal.vonVorn(x, y)?.farbe;
+    const { r, g, b } = c ? new Color().fromArray(c).convertLinearToSRGB() : {};
+    tal.pruefe(r > g && g > b && r - b > 0.12 && r - b < 0.25, 'Ziegelfarbe in Höhe ' + y);
+  }
   for (const x of [-13.5, -4.5, 4.5, 13.5]) {
     tal.pruefe(!tal.vonVorn(x, 5) && tal.vonOben(x, -2, 4)?.y > 0.2, 'kein Tal unter dem Bogen bei ' + x);
   }

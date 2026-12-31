@@ -317,6 +317,7 @@ export const FACTS = {
   // R81-A20, 30.12.2026: „Das ist schon die dritte Polizei“ schrieb der Chat auch zum ersten Streifenwagen)
   polizeiwieder: (g) => g.polizeiN > 1,
   polizei3: (g) => g.polizeiN === 3,
+  polizeikommt: (g) => !!g.policeCar && g.policeCar.s <= g.player.s + (g.policeCar.len + g.player.len) / 2,
   // … und für die Running Gags (gags.js): gleich ein Ort liegt kurz voraus auf dem Weg (der Geo-Tracker nennt ihn) ·
   // glotz die Zuschauerzahl steht (kein Funkloch; das Glotzometer nennt sie) · faehrt der Wagen ist in Fahrt (die
   // Paketsuche; am Brunnen und an der Säule rollt er nur noch aus)
@@ -761,7 +762,7 @@ export class EreignissePart {
     const T = this.T;
     // Szenen: ihr Ende ist ein Moment für die Zuschauer (Folge vorbei, frisch geladen); ebenso das Ortsschild
     const ort = placeKey(townHere(this));
-    if (this.charging && !D.wasCharging && this.speech.current?.opts.ds) this.speech.cancelCurrent(true);
+    if (this.charging && !D.wasCharging && !this.speech.current?.opts.bezahlt && this.speech.current?.opts.ds) this.speech.cancelCurrent(true);
     if (!this.charging && D.wasCharging) this.dsMoment('laden');
     if (!this.tv && D.wasTv) this.dsMoment('folge');
     if (ort && D.wasOrt !== null && ort !== D.wasOrt) this.dsMoment('schild');
@@ -888,6 +889,8 @@ export class EreignissePart {
       let started = false;
       const dur = this.speech.say(text, voice, {
         ds: true,
+        bezahlt,
+        stale: bezahlt ? Infinity : undefined,
         dauer,
         onStart: (d) => {
           item.line = this.ui.durchsage(VOICES[voice].label, text, d + 1, name);
@@ -904,6 +907,12 @@ export class EreignissePart {
         onDrop: () => {
           item.dropped = true;
           if (item.line) item.line.t = 0;
+          // Dieselbe Bitte nach der Szene wieder aufnehmen. Nur der neue Versuch darf OMI antworten lassen.
+          if (bezahlt && this.running && (this.tv || this.charging || this.automat)) {
+            offen = true;
+            D.extra++;
+            this.later(0.5, go);
+          }
         },
       });
       sofort = false;
@@ -1089,13 +1098,13 @@ export class EreignissePart {
         if (this.tv || this.charging || this.automat) return void warte();
         // Mini Adam ruft den Wunsch durchs Megafon – mit seiner Stimme
         let line = null;
-        // (gekauft: Er wartet länger als das Übliche, STALE.sonst, bevor er verfällt. Das Megafon klingt mit dem Satz,
+        // (gekauft: Er wartet auch eine volle Schlange oder eine längere Szene ab. Das Megafon klingt mit dem Satz,
         // wenn er dran ist – opts.gong, wie OMIs Gong und der Zweiklang des Studios. Code-Audit 11 R43-D3, 20.12.2026:
         // Es klang beim Einreihen, mitten in einen Satz von OMI oder dem Studio, und kurz vor einer Folge gekauft gut
         // 25 s vor dem Wunsch, der hinter der Folge wartete – oder ganz ohne ihn, wenn er dort verfiel.)
         const gong = { sec: 0, ton: () => this.audio.megafon() };
-        const dur = this.speech.say(text, 'adam', { stale: 30, gong, onStart: (dd) => (line = this.ui.megafon(text, dd + 1, name)), onDrop: () => line && (line.t = 0) });
-        if (!dur) return;
+        const dur = this.speech.say(text, 'adam', { stale: Infinity, gong, onStart: (dd) => (line = this.ui.megafon(text, dd + 1, name)), onDrop: () => line && (line.t = 0) });
+        if (!dur) return void warte();
         this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
       });
       warte();
@@ -1218,7 +1227,7 @@ export class EreignissePart {
     // (Aktionen warten, bis die Szene vorbei ist: Der Megafon-Wunsch soll nicht in die Folge platzen – auch nicht, während
     // der Wagen am Brunnen zum Halt bremst: Gleich beginnt die Folge, und Wololo spielte in sie hinein, gefunden mit Saat
     // 4242 des Wololo-Prüfstands, 19.12.2026)
-    if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat && !this.halt && !this.navi.stopping) {
+    if (T.trunk <= 0 && p.s > 2000 && !this.sammelWartet()) {
       T.trunk = rand(140, 220);
       // („Hey OMI“ nur, wenn die Bitte noch sprechen kann: heyOmiKaufbar. Der Megafon-Wunsch ebenso nicht kurz vor einer
       // Folge – wie die Hymne mindestens HYMNE_VOR_FOLGE Sekunden davor: Er spricht nie in sie, wartet hinter ihr und

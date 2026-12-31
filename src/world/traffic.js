@@ -21,7 +21,7 @@
 //
 // Gemessen wird das alles ohne Grafik in tools/verkehr-mess.mjs, die Grenzen stehen in tools/verkehrski-test.mjs.
 import * as THREE from 'three';
-import { planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
+import { CAR_TYPES, planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
 import { ROAD } from '../textures.js';
 import { brakeDecel } from '../game/player.js';
 import { ONCOMING } from './road.js';
@@ -45,6 +45,12 @@ const KONTAKT = { quer: 0.08, laengs: 0.05 }; // Toleranz der Karosserien in Met
 
 // Für beide Einparkhilfen: Wo ist die Fahrzeugfront nach einem Bild (15 Hz) und dem Bremsweg?
 const bugBeiHalt = (c) => c.s + c.len / 2 + c.speed / 15 + c.speed ** 2 / (2 * FAHRER.sicher);
+
+// Auch nach dem Megafon zählt beim Vorrollen die hinterste Ecke des schräg stehenden Wagens.
+function heckBeiHalt(c) {
+  const a = c.gier;
+  return c.s - (a ? (c.len * Math.abs(Math.cos(a)) + c.w * Math.abs(Math.sin(a))) / 2 : c.len / 2);
+}
 
 // Wunschtempo je Spur (km/h, links → rechts): Damit wird gewürfelt, wer wo beginnt. Danach sucht sich jeder Fahrer
 // seine Spur selbst – wer schneller will, überholt links, wer frei fahren kann, fährt rechts.
@@ -515,7 +521,7 @@ export class Traffic {
   parkwegVersperrt(p, b) {
     return this.cars.some((c) => {
       if (!c.weg) return false;
-      if (c.s >= p.s) return c.s - c.len / 2 < parkHalt(b, p.s, p.x) + p.len / 2 + 0.5;
+      if (c.s >= p.s) return heckBeiHalt(c) < parkHalt(b, p.s, p.x) + p.len / 2 + 0.5;
       return bugBeiHalt(c) > parkGrenze(b, p, c.x + c.w / 2 - KONTAKT.quer) + KONTAKT.laengs;
     });
   }
@@ -547,12 +553,7 @@ export class Traffic {
     // der Wagen vorrollen, obwohl die Verkehrsprüfung keinen Vorrollweg sieht.
     if (p.s - sec.s0 >= halt - CREEP.min) return true;
     const bis = sec.s0 + halt + p.len / 2 + 0.5;
-    return !this.cars.some((c) => {
-      if (!c.weg || c.s <= p.s) return false;
-      const a = c.gier;
-      const hinten = a ? (c.len * Math.abs(Math.cos(a)) + c.w * Math.abs(Math.sin(a))) / 2 : c.len / 2;
-      return c.s - hinten < bis;
-    });
+    return !this.cars.some((c) => c.weg && c.s > p.s && heckBeiHalt(c) < bis);
   }
 
   /** Wer steht beim Einlegen von R im Rückweg zur Säule? Bei schräg rollenden Wagen die ganze Breite freihalten. */
@@ -1080,7 +1081,10 @@ export class Traffic {
    * hinter Mini Adam oder vor der Bezahlschranke hält, hält wie jeder im Verkehr.
    */
   warntHier(c) {
-    return !c.weg || this.dabei();
+    // Am Rampenende können Spieler und Lkw bereits auf verschiedenen Abschnitten sein.
+    if (!c.weg) return true;
+    const sec = this.strasse?.abschnitt?.(c.s);
+    return sec ? sec.kind === 'ramp' : this.dabei();
   }
 
   /** Ist c gerade der Letzte eines Staus (stauende)? */
@@ -1317,7 +1321,11 @@ export class Traffic {
     // (und wer im Kriechen scharf eingelenkt hinauszieht, wird dabei nicht schneller, als er so lenken kann – erst
     // drüben gibt er Gas. So zählt bis dahin der Weg: Nach kriechWeg Metern ist er drüben, auch wenn vor ihm einer steht)
     const eng = c.change && c.change.eng ? kriechWeg(c, c.change.dur) / c.change.dur : Infinity;
-    const v0 = Math.min(this.beiNaesse(c.v0, c.truck), vc, eng, c.weg ? this.zurueckfallen(c) : Infinity);
+    // Gibt er nach dem Ruf Gas, muss die bezahlte Runde noch aufholen können. Bei Regen
+    // wird auch ihr Mehrtempo kleiner. Kurven, Sperren und die Abstände gelten weiter.
+    let wunsch = this.beiNaesse(c.v0, c.truck);
+    if (c.ehrenrunde && c.sirens) wunsch = Math.max(wunsch, R.P.speed + this.beiNaesse(POLICE_GAIN, false));
+    const v0 = Math.min(wunsch, vc, eng, c.weg ? this.zurueckfallen(c) : Infinity);
     c.vZiel = v0;
     const Tn = this.Tn;
     const V = this.voraus(R, c);
@@ -1345,7 +1353,10 @@ export class Traffic {
       acc = beschleunigung(f, v, v0, gap, lead.speed, lead.acc || 0, c.T * Tn);
       // (und steht vor dem Stehenden Mini Adam, hält er auch zu ihm den Platz, den er selbst hinter ihm braucht:
       // hinterDemHindernis)
-      if (raum > 0 && ours) acc = Math.min(acc, this.hinterDemHindernis(R, c, V, v0));
+      // Auch ein noch fahrender Vordermann kann dem stark bremsenden Spieler ausweichen.
+      const verdeckt = !c.weg && !c.change && R.P.s > lead.s && R.P.acc < -FAHRER.sicher &&
+        Math.abs(R.P.x - c.x) < (R.P.w + c.w) / 2;
+      if (ours && (raum > 0 || verdeckt)) acc = Math.min(acc, this.hinterDemHindernis(R, c, V, v0));
       // (und will der Stehende vor ihm zurücksetzen, oder tut er es gerade, lässt er ihm den Weg dafür: Er hält um so
       // viel früher – rueckWunsch, ZURUECK. Dafür bremst er nie mehr als bequem; reicht das nicht, macht er im Stand
       // Platz, platzMachen)
@@ -1416,7 +1427,11 @@ export class Traffic {
     // Unachtsame merken von alldem nichts, bis er vor ihnen ist.
     const w = V.weich;
     let wartet = false;
-    if (w && V.dWeich < V.dLead && !c.careless) {
+    // In einer kriechenden Kolonne passt der lange Auflieger erst zwischen zwei Autos,
+    // wenn der hintere schon Platz lässt, solange der vordere noch daneben rollt.
+    const anDerAuffahrt = w && w.auf !== null && w.pflicht === 3 && !w.change && w.truck && w.steht > REGEL.warten &&
+      c.lane === 3 && !c.change && v < AUS.kriech && lead && !lead.change && V.dWeich - V.dLead < (w.len + lead.len) / 2 + REGEL.neben;
+    if (w && (V.dWeich < V.dLead || anDerAuffahrt) && !c.careless) {
       const gap = V.dWeich - (w.len + c.len) / 2;
       const grenze = f.b * (1 - smoothstep(REGEL.fremd[0], REGEL.fremd[1], v - w.speed));
       const muss = (w.pflicht !== null || w.will !== null) && !w.change;
@@ -1540,7 +1555,7 @@ export class Traffic {
   }
 
   /**
-   * Was sich c an Beschleunigung erlaubt, wenn vor seinem stehenden Vordermann Mini Adam steht (V: voraus, v0: sein
+   * Was sich c an Beschleunigung erlaubt, wenn der Vordermann den bremsenden oder stehenden Mini Adam verdeckt (V: voraus, v0: sein
    * Wunschtempo): Er hält auch zu Mini Adam den Platz, den er selbst hinter ihm zum Ausscheren braucht (ausscherRaum)
    * – der Vordermann fährt gleich um ihn herum, und dann ist Mini Adam sein Hindernis. Das trifft den Sattelzug hinter
    * einem Pkw: Hinter dem hält er mit 8,9 m, hinter dem quer stehenden Mini Adam braucht er 31,6 m, und der Pkw
@@ -1553,7 +1568,7 @@ export class Traffic {
     const P = R.P;
     const d = R.dir * (P.s - c.s);
     if (P === V.lead || d <= V.dLead || d >= sichtweite(c.speed) || !laneOverlap(P, c.lane)) return Infinity;
-    return beschleunigung(c.f, c.speed, v0, d - (P.len + c.len) / 2 - this.ausscherRaum(c, P), P.speed, 0, c.T * this.Tn);
+    return beschleunigung(c.f, c.speed, v0, d - (P.len + c.len) / 2 - this.ausscherRaum(c, P), P.speed, P.acc < -FAHRER.sicher ? P.acc : 0, c.T * this.Tn);
   }
 
   /**
@@ -2923,33 +2938,59 @@ export class Traffic {
       }
     }
     if (s > grenze || this.workClosed(lane, s, 600)) return null;
-    if (!this.laneFree(lane, s, abstand)) {
-      // Jede mögliche Lücke beginnt am Ende des Abstands zu einem Wagen. Auch schmale
-      // Lücken zwischen zwei Wagen treffen, unabhängig von ihrer Reihenfolge im Feld.
+    // Das Wunschtempo bleibt höher als das des Spielers, damit die Sirene auch vorbeikommt.
+    // Das Anfangstempo hängt dagegen von der Lücke ab, auch bei der bezahlten Runde.
+    const v = Math.max(185 * KMH, vPlayer + POLICE_GAIN);
+    const laenge = CAR_TYPES.kombi.L;
+    const hier = (o) => laneOverlap(o, lane) || o.change?.to === lane;
+    const freiBei = (o, d) => Math.max(0, d - (o.len + laenge) / 2 - FAHRER.luecke.min);
+    const mehr = (o, d) => Math.sqrt(2 * FAHRER.sicher * freiBei(o, d));
+    const p = this.hin.P;
+    const gleicheSpur = laneOverlap(p, lane);
+    const anlauf = (ort) => {
+      if (!this.laneFree(lane, ort, abstand)) return null;
+      let tempo = v;
+      // Mini Adam steht separat von den NPCs. Er kann sofort mit den stärksten Bremsen anhalten.
+      if (gleicheSpur) {
+        const weg = freiBei(p, sPlayer - ort) + bremswegAdam(Math.max(0, p.speed));
+        tempo = Math.min(tempo, Math.sqrt(2 * FAHRER.bNot * weg));
+      }
+      for (const o of this.cars) if (o.s > ort && hier(o)) {
+        const d = o.s - ort;
+        tempo = Math.min(tempo, Math.max(0, o.speed) + mehr(o, d));
+        // Der Wagen dazwischen bremst dann ebenfalls. Beide Anhaltewege vergleichen,
+        // mit einer Sechstelsekunde Reserve wie in laengs.
+        if (gleicheSpur && o.s < sPlayer) {
+          const rest = Math.max(0, freiBei(o, d) - v / 6);
+          tempo = Math.min(tempo, Math.sqrt(o.speed ** 2 + 2 * FAHRER.bNot * rest));
+        }
+      }
+      // Wer schon hinter der Lücke ist, muss sein Mehrtempo noch abbauen können.
+      for (const o of this.cars) if (o.s < ort && hier(o) && o.speed > tempo + mehr(o, ort - o.s)) return null;
+      return tempo;
+    };
+    let los = anlauf(s);
+    if (los === null) {
+      // Jede mögliche Lücke beginnt am Ende des Abstands zu einem Wagen.
+      // Auch schmale Lücken treffen, unabhängig von der Reihenfolge im Feld.
       let frei = Infinity;
       for (const c of this.cars) {
         if (c.s >= grenze) continue;
         const ab = Math.min(grenze, c.s + c.len + abstand + 1e-6); // Rundung am Rand
-        if (ab > s && ab < frei && this.laneFree(lane, ab, abstand)) frei = ab;
+        if (ab <= s || ab >= frei) continue;
+        const tempo = anlauf(ab);
+        if (tempo === null) continue;
+        frei = ab;
+        los = tempo;
       }
       if (frei > grenze || this.workClosed(lane, frei, 600)) return null;
       s = frei;
     }
     this.policeText = text;
-    // (schneller als der Wagen, auch wenn Mini Adam rast: Sonst fuhr sie mit Martinshorn ewig unsichtbar hinter ihm her –
-    // Testfahrt 11.12.2026: „Ich höre oft eine Polizeisirene, aber sehe keine Polizei“)
-    const v = Math.max(185 * KMH, vPlayer + POLICE_GAIN);
-    const car = this.spawn(s, lane, { kind: 'polizei', speed: v, behavior: 'polizei' });
-    // Beim gewöhnlichen Ruf kann die erste Lücke hinter einem langsamen Wagen liegen.
-    // Das Mehrtempo muss sich bis zu seinem Heck abbauen lassen. Das Zieltempo bleibt.
-    if (!ehrenrunde) for (const o of this.cars) {
-      if (o.s <= s || (!laneOverlap(o, lane) && o.change?.to !== lane)) continue;
-      const frei = o.s - s - (o.len + car.len) / 2 - FAHRER.luecke.min;
-      car.speed = Math.min(car.speed, Math.max(0, o.speed) + Math.sqrt(2 * FAHRER.sicher * Math.max(0, frei)));
-    }
-    car.v0 = v;
+    const car = this.spawn(s, lane, { kind: 'polizei', speed: los, v0: v, behavior: 'polizei' });
     // im Einsatz: Sie bleibt auf ihrer Spur, statt sich rechts einzuordnen, und nimmt auf niemanden Rücksicht – die
     // anderen machen ihr Platz (decide, Blaulicht)
+    car.ehrenrunde = ehrenrunde;
     car.f.rechts = 0;
     car.f.hoef = 0;
     car.passed = true; // kommt von hinten – erst wenn sie vorbei ist, kann man sie überholen

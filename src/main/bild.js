@@ -15,7 +15,7 @@ import { laternenSpiegeln, Spiegelungen } from '../fx/spiegelung.js';
 import { nassUniforms } from '../world/road.js';
 import { platzDunst } from '../world/sky.js';
 import { ohneWurf } from '../util.js';
-import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
+import { NAH, carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
 import { m } from '../scenes/context.js';
 import { SPIEGEL } from '../world/spiegel.js';
 import { fernZoom } from '../models/vehicles.js';
@@ -557,7 +557,7 @@ export function takeAlbumShot(r, { sofort = false } = {}) {
   const t0 = performance.now();
   const P = ALBUM_PIC;
   if (!albumCam) {
-    albumCam = new THREE.PerspectiveCamera(46, P.w / P.h, camera.near, camera.far);
+    albumCam = new THREE.PerspectiveCamera(46, P.w / P.h, NAH.szene, camera.far);
     albumCam.layers.enable(FANG_LAYER);
     albumCanvas = document.createElement('canvas');
     albumCanvas.width = P.w;

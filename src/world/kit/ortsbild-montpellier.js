@@ -128,7 +128,7 @@ function bogenfenster(b, x) {
   const { hell, relief, glas, licht } = FARBE;
   const [w, y0, h, n] = [2.7, 7.3, 5.75, lod ? 6 : 12];
   const yc = y0 + h - w / 2; // Mitte des Bogens
-  F.extrude(arch(x, w, y0, h, n), 0.014, 0.02, glas, FLACH);
+  F.extrude(arch(x, w, y0, h, n), 0.014, 0.034, glas, FLACH);
   const rund = r => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * Math.PI; return [x + r * Math.cos(a), yc + r * Math.sin(a)]; });
   F.extrude([...rund(w / 2 + 0.62), ...rund(w / 2).reverse()], 0, 0.24, hell, { caps: 'f' });
   for (const s of [-1, 1]) {
@@ -304,9 +304,9 @@ function seite(b, s) {
   for (let i = 0; i < 5; i++) {
     const x = an(q0 + (i + 0.5) * feld);
     F.box(x, 1.35, 0.05, 1.5, 3.95, 0.12, hell, { skip: 'k', bottom: true });
-    F.rect(x, 1.6, 0.115, 1.12, 3.45, tief);
+    F.rect(x, 1.6, 0.13, 1.12, 3.45, tief);
     F.extrude(arch(x, 1.72, H1 + 0.55, 5.5, n), 0, 0.12, hell, { caps: 'f' });
-    F.extrude(arch(x, 1.3, H1 + 0.7, 5.14, n), 0.125, 0.13, glas, FLACH);
+    F.extrude(arch(x, 1.3, H1 + 0.7, 5.14, n), 0.125, 0.142, glas, FLACH);
     if (!lod) for (const y of [H1 + 2.1, H1 + 3.5]) F.box(x, y, 0.14, 1.28, 0.09, 0.05, FARBE.licht, { skip: 'k', bottom: true });
   }
   for (let i = 0; i <= 5; i++) {

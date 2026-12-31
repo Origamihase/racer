@@ -92,7 +92,8 @@ export const GEGEN = {
 /** Hat dieser Abschnitt eine Gegenspur, auf der Gegenverkehr fährt? 'stadt', 'land' oder null. */
 export function twoWay(sec) {
   if (!sec) return null;
-  if (sec.kind === 'stadt') return 'stadt';
+  // Hinter dem Terminal läuft die Gegenspur bis unter das Verladedach oder auf die Fähre weiter.
+  if (sec.kind === 'stadt' || (sec.kind === 'term' && sec.arrival)) return 'stadt';
   if (sec.kind === 'land' || sec.kind === 'zub') return 'land';
   return null;
 }
@@ -336,7 +337,7 @@ export class Gegenverkehr {
     this.pPrev = sP;
     // Nachschub: der nächste weit voraus, wenn der vorige weit genug herangekommen ist
     const here = twoWay(trip.section);
-    if (here && !this.folge && this.cars.length < GEGEN.max) {
+    if (here && trip.section.kind !== 'term' && !this.folge && this.cars.length < GEGEN.max) {
       const far = this.cars.reduce((m, c) => Math.max(m, c.s), -Infinity);
       const [lo, hi] = GEGEN.spawn;
       const want = sP + lo + (hi - lo) * this.rnd();

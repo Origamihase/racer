@@ -116,7 +116,8 @@ const ZU_VIEL = [
   { topf: 'police', re: /dritte polizei/i, nur: 'polizei3' },
   { topf: 'police', re: /quote der streifenwagen|schon wieder/i, nur: 'polizeiwieder' },
   { topf: 'police', re: /^polizei auf den straßenbahnschienen/i },
-  // … und sie kommt von hinten: Der Chat schreibt in den ersten drei Sekunden, vorbei ist sie frühestens nach sechs (R83-A65)
+  // Bei wenig Tempo kann sie schon vor der dritten Chatzeile vorbei sein.
+  { topf: 'police', re: /Gifhorn kommt!|da kommt sie ja schon/i, nur: 'polizeikommt' },
   { topf: 'police', re: /\bfährt\b.*\bvorbei\b/i },
   // vielleicht das erste Popcorn des Streams, und ein großes Gebot kann genau 100 € sein (R81-A20)
   { topf: 'popcorn', re: /^schon wieder/i },
@@ -308,6 +309,12 @@ for (const { topf, re, nur } of ZU_VIEL) {
       const da = Array.from({ length: 200 }, () => G.chatLine(CHAT[topf])).some((x) => re.test(x));
       ok(da === gilt.includes(n), `${topf}, ${feld} ${n}: ${re} ${da ? 'kommt' : 'fehlt'}`);
     }
+  }
+  const ankuendigungen = CHAT.police.filter((x) => /Gifhorn kommt!|da kommt sie ja schon/i.test(x));
+  ok(ankuendigungen.length === 2, 'Prüft der Abschnitt noch beide Ankündigungen der Polizei?');
+  for (const ab of [-20, 0, 0.1, null]) {
+    G.policeCar = ab === null ? null : { len: 5, s: G.player.s + (G.player.len + 5) / 2 + ab };
+    for (const zeile of ankuendigungen) ok(G.fits(zeile) === (ab !== null && ab <= 0), `Polizei bei Abstand ${ab}: ${zeile}`);
   }
   // … auch die Zahlen zum Gebot: wie viel der Letzte drauflegte und wie hoch es steht (R82-A38)
   const nv = G.navi;

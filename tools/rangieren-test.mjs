@@ -155,6 +155,27 @@ for (const kind of ['kombi', 'lkw']) {
 }
 console.log('Chicago: Rückweg, Taste und wartende Ansagen mit Kombi und Lkw in Ordnung');
 
+// Der Lkw steht nach dem Ausweichen für das Megafon leicht schräg vor
+// der Lücke. Die hintere Ecke braucht beim Vorziehen ebenfalls 50 cm Luft.
+for (const gier of [-0.02082, 0, 0.02082]) for (const luft of [0.51, 0.54]) {
+  const s = luecke.s0, x = 8.45;
+  const { g, step } = neben(start, plan, s, x);
+  const { tr, P, auto } = buehne({ keim: 42 });
+  g.traffic = tr;
+  const p = Object.assign(g.player, { len: P.len, w: P.w });
+  const f = parkfahrt(luecke, s, x);
+  const c = auto(s + 30, 4, 0, { kind: 'lkw', wunsch: 85 });
+  c.s = f.rein(f.vor).u + (p.len + c.len) / 2 + luft;
+  c.x = 9.05433;
+  tr.hinaus(c);
+  c.gier = gier;
+  step(0.2);
+  const frei = !gier || luft === 0.54;
+  assert.equal(aktion(g) === 'einparken', frei, 'Parkangebot bei Winkel ' + gier + ' und Abstand ' + luft);
+  ausfuehren(g, { aktion: 'einparken' });
+  assert.equal(!!g.markt.run?.besuch, frei, 'Restaurantbesuch bei Winkel ' + gier + ' und Abstand ' + luft);
+}
+
 // In Chicago reichten zwei Meter zum Anhalten hinter dem Lkw, aber nicht zum
 // automatischen Vorziehen. Auch ein eben anfahrender Vordermann kann sofort
 // wieder stehen. Die Grenze an der wirklichen Pose beim Einlegen von R prüfen.

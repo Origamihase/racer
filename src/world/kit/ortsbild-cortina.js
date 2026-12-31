@@ -57,8 +57,8 @@ function turmseite(b) {
   }
   const bogen = [[-2.62, 1.6], [0, 2.94], [2.62, 1.6]];
   F.extrude([[-T + 0.84, 24.4], [T - 0.84, 24.4], [T - 0.84, 25.9], [-T + 0.84, 25.9]], 0, 0.11, stein, { caps: 'f', bottom: true, holes: lod ? [] : bogen.map(([x, w]) => arch(x, w, 24.41, 0.94, 8)) });
-  for (const [x, w] of bogen) F.rect(x, BLOCK + 0.32, 0.007, w, 17.08, feld);
-  for (const [y, h] of [[8.9, 1.6], [14.4, 1.6], [21.2, 1.8]]) paar(b, y, h);
+  for (const [x, w] of bogen) F.rect(x, BLOCK + 0.32, 0.025, w, 17.08, feld);
+  b.at(0, 0, 0.025, 0, () => { for (const [y, h] of [[8.9, 1.6], [14.4, 1.6], [21.2, 1.8]]) paar(b, y, h); });
   leiste(b, 0, BAND, 2 * T + 0.36, 0.5, 0.2, sims);
   leiste(b, 0, BAND + 0.5, 2 * T + 0.7, 0.36, 0.36, sims);
   // das Glockengeschoss: Eckpfeiler mit kleinen Aufsätzen, die große Öffnung mit Säule und Maßwerk, darüber die Uhr

@@ -189,7 +189,7 @@ function bossen(b, u0, u1, n) {
   const { F, lod } = b;
   const { bosse, fuge } = FARBE;
   const [w, H] = [u1 - u0, 4.5];
-  F.rect((u0 + u1) / 2, 0, 0.012, w, H, lod ? mix(bosse, fuge, 0.35) : fuge);
+  F.rect((u0 + u1) / 2, 0, lod ? 0.03 : 0.012, w, H, lod ? mix(bosse, fuge, 0.35) : fuge);
   if (lod) return;
   const h = H / 12;
   const l = w / (n + 0.5);
@@ -423,8 +423,8 @@ function giebelwand(b, x, s) {
   const u = p => (s > 0 ? p : -p); // von der Vorderwand nach hinten
   b.at(x, 0, 0, (s * Math.PI) / 2, () => {
     b.dach(() => F.extrude(outward(mansarde(0.24).map(([p, y]) => [u(p), y])), -0.5, 0, saum));
-    F.poly((s > 0 ? p => p : p => [...p].reverse())(mansarde(-0.14).map(([p, y]) => [u(p), y, 0.018])).reverse(), putz);
-    b.at(0, 0, 0.018, 0, () => {
+    F.poly((s > 0 ? p => p : p => [...p].reverse())(mansarde(-0.14).map(([p, y]) => [u(p), y, 0.03])).reverse(), putz);
+    b.at(0, 0, 0.03, 0, () => {
       for (const [p, y, w, h] of [[2.7, 11.5, 1.1, 2.1], [4.8, 11.5, 1.1, 2.1], [2.7, 6.4, 1.1, 2.1], [4.8, 6.4, 1.1, 2.1], [4.2, 16.9, 1.05, 2.1], [7.1, 16.7, 1.05, 2.1], [9.9, 16.9, 1.05, 2.1], [6.9, 20.6, 1, 1.9], [1.5, 15.2, 0.5, 0.7], [3.9, 14.9, 0.5, 0.8]]) fenster(b, u(p), y, w, h, { rahmen: grau, rand: 0.14, holz, quer: h > 1 ? 1 : 0 });
     });
   });

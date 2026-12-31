@@ -200,14 +200,15 @@ const innen = (e, m) => {
         const scheibe = D.filter((d) => d.p[0][2] < 0.0155 && glas(...d.uv[0]));
         if (scheibe.reduce((s, d) => s + d.a, 0) < 1.9) lose.push('die Scheibe selbst');
         const hell = scheibe.some((d) => Math.abs(d.uv[0][0] - FENSTER_U) < 1e-4);
-        // (Gardine und Rollo hängen 4 mm vor der Scheibe, die Auslage im Laden ist ein Schattenriss)
-        const tuch = D.filter((d) => Math.abs(d.p[0][2] - 0.016) < 1e-6);
+        // (Gardine und Rollo hängen 12 mm vor der Scheibe, tiefe-test, die Auslage im Laden ist ein Schattenriss)
+        const hoch = (d) => Math.max(...d.p.map((p) => p[1])) - Math.min(...d.p.map((p) => p[1]));
+        const tuch = D.filter((d) => Math.abs(d.p[0][2] - 0.024) < 1e-6 && hoch(d) > 0.05); // (ohne die Leiste unten am Rollo)
         if (tuch.length) stoff[hell && !o.shop ? 'hell' : 'dunkel']++;
         if (D.some((d) => (Math.abs(d.uv[0][0] - SCHEIN_U) < 1e-4) !== (hell && !o.shop && tuch.includes(d)))) stoff.falsch.push(`${JSON.stringify(o)} Füllung ${b.fensterWahl(i * 0.37, 1)}`);
         for (const d of D) {
           const m = [0, 1].map((k) => (d.p[0][k] + d.p[1][k] + d.p[2][k]) / 3);
           const davor = d.p[0][2] - scheibe[0].p[0][2];
-          if (davor > 0.0005 && davor < 0.01 && scheibe.some((s) => innen(s.p, m)) && d.uv[0][1] !== scheibe[0].uv[0][1]) lose.push(`${JSON.stringify(o)} Füllung ${b.fensterWahl(i * 0.37, 1)}`);
+          if (davor > 0.0005 && davor < 0.03 && scheibe.some((s) => innen(s.p, m)) && d.uv[0][1] !== scheibe[0].uv[0][1]) lose.push(`${JSON.stringify(o)} Füllung ${b.fensterWahl(i * 0.37, 1)}`);
         }
       }
     }

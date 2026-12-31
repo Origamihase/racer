@@ -1002,7 +1002,7 @@ export class Game {
    * was zum Satz gehört (das Angebot „Ladestopp einplanen“ am Rand), mit ihm und geht mit ihm. gleich: Er antwortet auf den
    * Satz, der gerade endet, und kommt vor allem, was schon wartet (speech.js).
    */
-  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, gleich = false, stale, wortlaut, ersetzt, gesagt, onStart, onDrop, nachSatz } = {}) {
+  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, gleich = false, stale, restzeit, wortlaut, ersetzt, gesagt, onStart, onDrop, nachSatz } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
     // (… solange der Stream läuft: Nach dem Ende – end, ihr Abschied – endet keine Szene mehr, der Ladestopp läuft in den
@@ -1039,6 +1039,7 @@ export class Game {
       ...(scene ? { scene: true } : {}),
       ...(navi ? { stale: Infinity } : stale !== undefined ? { stale } : {}),
       ...(gleich ? { gleich } : {}),
+      ...(restzeit ? { restzeit } : {}),
       ...(wortlaut ? { wortlaut } : {}),
       ...(ersetzt ? { ersetzt } : {}),
       gong: {

@@ -188,14 +188,14 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
             };
           }
         }
-        o.onStart = (d) => {
+        o.onStart = (d, satz) => {
           rec.starts.push(game.t);
           if (rec.started === null) {
             rec.started = game.t;
             rec.wait = game.t - rec.t0;
             rec.frist = game.t - (rec.ab ?? rec.t0);
           }
-          opts.onStart?.(d);
+          opts.onStart?.(d, satz);
         };
         o.onDrop = () => {
           (rec.drops ||= []).push(game.t);
