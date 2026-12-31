@@ -1600,7 +1600,7 @@ export const ORT_CHAT = {
   ],
   Inglewood: [
     '[drin] Hier vorm Stadion schaffte es Adam 2022 mit einem Post ins deutsche Fernsehen 📺',
-    'Der Brunnen in Inglewood heißt Säule der Gerechtigkeit. Zuständig für Trolle ⚖️',
+    'Blaue Stufen am Rathaus von Inglewood: Herr Schönnbrun zählt sie lieber zweimal ⛲🔢',
     'Adam fliegt bis nach Los Angeles und geht dann zum deutschen Discounter. Klassiker 🛒',
   ],
   Ingolstadt: [
@@ -2656,7 +2656,7 @@ export const ORT_CHAT = {
   Pohlheim: [
     'Navi ferngesteuert, Europa-Edition 2022: Der erste Tag endet in Pohlheim 🧭',
     'Europa-Edition 2022: Der Chat hat ganz Europa zur Wahl und schickt Adam nach Pohlheim 🧭',
-    'Pohlheim hat eine Pumpe mit Handbetrieb. Adams Navi läuft mit Chatbetrieb 💪🧭',
+    'Auf dem Brunnen in Pohlheim wächst Gras. Herr Schönnbrun bringt die Schere mit ✂️⛲',
   ],
   'Pont-de-l\'Isère': [
     'Neujahr 2023: Navi ferngesteuert endet in Pont-de-l\'Isère, Frankreich 🇫🇷',

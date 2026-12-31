@@ -1,7 +1,7 @@
 // Brunnen nach Fotos, die erst am 31.12.2026 gefunden wurden (Issue 675 und 680). Bis dahin war das Vorbild nur zum Teil
 // belegt (das † in plan/BRUNNEN.md), und das Modell zeigte Erfundenes: in Gersfeld eine „Nase“ über einem runden Becken, in
-// Borrassà einen großen Trog mit Baum und Stufen. Hier steht je Ort, was auf dem Foto zu sehen ist. Ohne Grafik, an der
-// Geometrie des Spiels, dazu die Texte: Sie sagen nichts mehr, was am neuen Modell nicht zu sehen ist.
+// Borrassà einen großen Trog mit Baum und Stufen, in Inglewood eine Justitia. Hier steht je Ort, was auf dem Foto zu sehen
+// ist. Ohne Grafik, an der Geometrie des Spiels, dazu die Texte: Sie sagen nichts mehr, was am neuen Modell nicht zu sehen ist.
 import * as THREE from 'three';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -82,6 +82,55 @@ const ortstexte = (key) => ['chat', 'durchsagen'].map((art) => {
   }
   ok(!/Stufe|Trog/.test(zeilen('Borrassà')), 'Borrassà: Ein Text spricht noch von Stufen oder einem Trog');
 }
+
+// --- Inglewood: Achteck mit Stufen nach innen hinab, in der Mitte eine hohe Säule aus zwei Hälften, keine Figur ---
+{
+  const { info, bau, wasser } = brunnen('Inglewood');
+  ok(hoch(bau) > 7, `Inglewood: Die Säule ist nur ${hoch(bau).toFixed(1)} m hoch`);
+  ok(treffer(bau, [0, 4, 3], [0, 0, -1]) === null, 'Inglewood: Zwischen den beiden Hälften der Säule sieht man nicht hindurch');
+  ok(treffer(bau, [0.3, 4, 3], [0, 0, -1]) < 3, 'Inglewood: Die rechte Hälfte der Säule fehlt');
+  const stufen = [3.7, 3.2, 2.7, 2.2, 1.8].map((z) => 3 - treffer(bau, [0, 3, z], [0, -1, 0]));
+  ok(stufen.every((y, i) => !i || y < stufen[i - 1] - 0.02), `Inglewood: Die Stufen führen nicht nach innen hinab (${stufen.map((y) => y.toFixed(2)).join(', ')})`);
+  ok(info.water < 0.3 && hoch(wasser) > 0.5, 'Inglewood: Das Wasser läuft nicht von der obersten Stufe bis unten');
+  ok(!/Justi|Justice|Gerechtigkeit|Waage|Pillar/.test(zeilen('Inglewood') + ortstexte('Inglewood') + passOf(places.find((p) => p.key === 'Inglewood')).name), 'Inglewood: Ein Text spricht noch von Justitia und ihrer Waage');
+}
+
+// --- Langgöns: graue Pumpe mit einer Schale um den Schaft vor einer halbrunden Mauer ---
+{
+  const { info, bau } = brunnen('Langgöns');
+  ok(info.water > 0.7 && info.water < 0.9, `Langgöns: Das Wasser steht auf ${info.water} m, die Schale sitzt in halber Höhe am Schaft`);
+  ok(treffer(bau, [-0.12, 0.35, 3], [0, 0, -1]) > 2.3 && treffer(bau, [-0.12, 0.8, 3], [0, 0, -1]) < 2.3, 'Langgöns: Die Schale ragt nicht rund um den Schaft hervor');
+  for (const w of [2.1, Math.PI, -2.1]) {
+    const d = treffer(bau, [Math.sin(w) * 0.8, 1.15, Math.cos(w) * 0.8], [Math.sin(w), 0, Math.cos(w)]);
+    ok(d !== null && d < 1.1, `Langgöns: Bei ${Math.round((w * 180) / Math.PI)} Grad fehlt die halbrunde Mauer`);
+  }
+  ok(treffer(bau, [0.2, 1.15, 1], [0, 0, 1]) === null, 'Langgöns: Die Mauer ist nach vorn nicht offen');
+  ok(!/[Bb]lau/.test(zeilen('Langgöns')), 'Langgöns: Ein Text nennt die Pumpe noch blau');
+}
+
+// --- Nürburg: Brunnenhaus mit geschlossener Holztür und Kurbel, kein Eimer im offenen Torbogen ---
+{
+  const { bau } = brunnen('Nürburg');
+  const tuer = treffer(bau, [-0.2, 1, 4], [0, 0, -1]);
+  const wand = treffer(bau, [-1, 1.2, 4], [0, 0, -1]);
+  ok(tuer !== null && wand !== null && Math.abs(tuer - wand) < 0.35, 'Nürburg: Im Bogen sitzt keine geschlossene Tür');
+  ok(hoch(bau) < 2.6, `Nürburg: Das Brunnenhaus ist ${hoch(bau).toFixed(1)} m hoch, auf dem Foto reicht es kaum über einen Menschen`);
+  ok(!/Eimer|Tor/.test(zeilen('Nürburg')), 'Nürburg: Ein Text spricht noch vom Eimer im Torbogen');
+}
+
+// --- Pohlheim: die Brunnenkammer in Grüningen, ein Bogen in der Mauer mit Wasser dahinter, keine Pumpe ---
+{
+  const { info, bau, wasser } = brunnen('Pohlheim');
+  ok(info.water < 0.35, `Pohlheim: Das Wasser steht auf ${info.water} m`);
+  const [mauer, kammer] = [1.6, 0].map((x) => treffer(bau, [x, 0.95, 4], [0, 0, -1]));
+  ok(kammer > mauer + 0.8, 'Pohlheim: Hinter dem Bogen fehlt die Kammer');
+  ok(Math.min(...wasser.map((q) => q.z)) < -0.7, 'Pohlheim: Das Wasser reicht nicht in die Kammer');
+  ok(treffer(bau, [0, 1.9, 4], [0, 0, -1]) !== null && hoch(bau) < 2.7, 'Pohlheim: Über dem Bogen fehlt die niedrige Mauer');
+  ok(!/[Pp]umpe|Griff/.test(zeilen('Pohlheim') + ortstexte('Pohlheim')), 'Pohlheim: Ein Text spricht noch von der Pumpe');
+}
+
+// --- Jüchen: Der Brunnenplatz liegt in Gubberath ---
+ok(!/Bedburdyck/.test(zeilen('Jüchen') + ortstexte('Jüchen') + passOf(places.find((p) => p.key === 'Jüchen')).name), 'Jüchen: Ein Text nennt noch Bedburdyck statt Gubberath');
 
 console.log(`\nBrunnen nach Fotos: ${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);

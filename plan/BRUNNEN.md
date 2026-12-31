@@ -33,6 +33,11 @@ Am 31.12.2026 sind alle Orte mit einem † noch einmal nachgesehen (Issue 675 un
 
 - **Gersfeld.** Bis dahin stand hier ein Trinkbrunnen mit gebogener „Nase“, von dem nur der [Typ in OpenStreetMap](https://www.openstreetmap.org/node/7129168002) bekannt ist (an der Hochstraße). Jetzt ist es der Brunnen an der Fliegerstraße: ein langer Steintrog auf zwei Blöcken, dahinter eine graublaue Säule mit Zapfen. Das Rohr zeigt am Trog entlang. Das Wasser läuft am linken Ende über, dort hängt Moos. Einen Namen nennt das Foto nicht. Bank und Büsche daneben fehlen im Spiel.
 - **Borrassà.** Der große Trog, die Stufen und der Baum waren erfunden. Jetzt steht dort eine Felswand in Ocker, unten voller Farn, oben mit Efeu. Das Rohr sitzt knapp über dem Boden, das Wasser steht davor flach zwischen zwei gemauerten Bänken. Auf dem rostbraunen Schild ist auf den Fotos nur „Estudiants“ zu lesen, im Spiel sind es drei Striche. Vom Wagen aus sieht man deshalb weniger Wasser als früher.
+- **Inglewood.** Die Justitia auf dem Sockel war erfunden. Am Rathaus steht „Skedans“ von Tony DeLap (1975), eine gut 15 m hohe Säule aus gestrichenem Stahl in einem gekachelten Achteck, in dem früher Wasser über die Stufen lief. OpenStreetMap führt an der Stelle einen „Pillar of Justice Fountain“. Keine Quelle nennt beide Namen zusammen, deshalb heißt er im Spiel nur „Brunnen am Rathaus“. Die Säule ist im Spiel gut 7 m hoch, damit die Kamera sie am Becken ganz zeigt, und das Wasser läuft noch. Das Achteck liegt in echt ein Stockwerk unter der Straße.
+- **Langgöns.** Eine dunkelgraue Pumpe mit Zierringen und einer runden Schale um den Schaft, dahinter eine halbrunde Bruchsteinmauer mit Bank und Lehne, daneben ein Blumenkasten aus Rundhölzern. Der Strahl ist ergänzt, auf dem Foto läuft nichts. Mauer und Pumpe stehen im Spiel enger zusammen.
+- **Nürburg.** Dass das Häuschen am Burgplatz der Brunnen ist, ist erschlossen: Die Koordinate der Denkmalliste liegt 2 m neben dem Steinkreuz auf dem Foto, und an der runden Holztür sitzt eine Kurbel. Ein Schild gibt es nicht. Das Wasser bleibt hinter der Tür. Der Baum auf der Rundmauer fehlt im Spiel.
+- **Pohlheim.** Statt der Handpumpe, die nur in OpenStreetMap steht, jetzt die Brunnenkammer in Grüningen, eine gefasste Quelle aus der Zeit von 750 bis 800. In echt liegt sie halb in der Erde, und die Stufen führen hinab. Im Spiel steht ihr Boden auf dem Pflaster.
+- **Jüchen.** Der Brunnenplatz aus OpenStreetMap liegt im Dorf Gubberath, nicht in Bedburdyck. Nur der Name ist berichtigt.
 
 ## Neunte Recherche
 
@@ -49,7 +54,7 @@ Am 31.12.2026 sind alle Orte mit einem † noch einmal nachgesehen (Issue 675 un
 Ohne brauchbares Foto, also nicht noch einmal suchen:
 
 - Der Aufbau ist beschrieben, ein Foto fehlt: Eltville, Flörsheim (`Brunnen-Floersheim.JPG` zeigt den Ort in Rheinland-Pfalz), Arona, Santa Monica, Aschaffenburg und Rüdesheim.
-- Weiter mit †: Bröllin, Callenberg, Dassow, Dettenheim, Diemelsee, Grindelwald, Halhjem, Halsskov, Hammersbach, Haunetal, Haverslev, Hirtshals, Hodenhagen, Jämsän seutukunta, Jüchen, Kirchheim, Laboe, Lahnau, Langgöns, Lutterberg, Neuhausen am Rheinfall, Neustadt-Glewe, Nürburg (eine Rundmauer mit Holztür, Wasser ist nicht zu sehen), Pfungstadt, Pohlheim, Pont-de-l'Isère, Riedstadt, Roßhaupt, Santo Domingo Este, Sinsheim-Reihen, St. Goar, St. Goarshausen, Stor-Elvdal, Waldbreitbach, Warder, Wieda, Wurster Nordseeküste und Zinnwald-Georgenfeld. In Hellesylt und Röttle zeigen die Fotos nur Wasserfälle, in Inglewood nur Brunnen auf Friedhöfen, in Köckern nur den Marktbrunnen von Sandersdorf-Brehna.
+- Weiter mit †: Bröllin, Callenberg, Dassow, Dettenheim, Diemelsee, Grindelwald, Halhjem, Halsskov, Hammersbach, Haunetal, Haverslev, Hirtshals, Hodenhagen, Jämsän seutukunta, Jüchen, Kirchheim, Laboe, Lahnau, Lutterberg, Neuhausen am Rheinfall, Neustadt-Glewe, Pfungstadt, Pont-de-l'Isère, Riedstadt, Roßhaupt, Santo Domingo Este, Sinsheim-Reihen, St. Goar, St. Goarshausen, Stor-Elvdal, Waldbreitbach, Warder, Wieda, Wurster Nordseeküste und Zinnwald-Georgenfeld. In Hellesylt und Röttle zeigen die Fotos nur Wasserfälle, in Köckern nur den Marktbrunnen von Sandersdorf-Brehna.
 - Nicht angefasst: Seesen, Rex und Sisä-Savon. Uelzen hat Codex gebaut.
 
 Beim Ankommen als Brunnen zu erkennen (Durchsicht aller Orte, 30.12.2026, L bis Z). Der Wagen kommt von links, 60 bis 50 Grad neben der Vorderseite. [brunnen-ankunft.js](../src/world/kit/brunnen-ankunft.js) dreht manche ein Stück zu ihm und lässt das Wasser kräftiger laufen:
@@ -220,11 +225,11 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Hirtshals | Jepsens Plads † | [skipperposten.dk](https://skipperposten.dk/Side/Artikel/1897) · [OpenStreetMap](https://www.openstreetmap.org/node/11061472207) |
 | Hodenhagen | Am Volksloh † | [OpenStreetMap](https://www.openstreetmap.org/node/12513034444) |
 | Illertissen | Martinsbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Illertissen_Brunnen.JPG) |
-| Inglewood | Pillar of Justice Fountain † | [OpenStreetMap](https://www.openstreetmap.org/way/472440479) |
+| Inglewood | Brunnen am Rathaus | [Fotos und Beschreibung bei culturenow.org](https://culturenow.org/site/skedans) · [OpenStreetMap](https://www.openstreetmap.org/way/472440479) |
 | Ismaning | Schlossparkbrunnen | [ismaning.de](https://ismaning.de/kultur-freizeit/schlossanlage/schlosspark-ismaning/) |
 | Jettingen | Musikantenbrunnen | [OpenStreetMap](https://www.openstreetmap.org/way/1304106784) · [Foto](https://www.hermannbigelmayr.de/1993_Scheppach_Brunnen/Brunnen.html) |
 | Jämsän seutukunta | Handpumpe von Jämsä † | [OpenStreetMap](https://www.openstreetmap.org/node/14060895412) |
-| Jüchen | Brunnenplatz Bedburdyck † | [OpenStreetMap](https://www.openstreetmap.org/node/376387972) |
+| Jüchen | Brunnenplatz Gubberath † | [OpenStreetMap](https://www.openstreetmap.org/node/376387972) |
 | Kajaanin seutukunta | Kajaanis Wasserrechteck | [OpenStreetMap](https://www.openstreetmap.org/way/706819936) · [Foto](https://www.reijoheikkinen.fi/kajaanin-torikaupan-vaiheita/) · [Foto 2](https://foursquare.com/v/raatihuoneentori/4ca46e5da73cb60cd0d22078) |
 | Kappeln | Kappelner Stadtbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Stadtbrunnen_Kappeln_1.jpg) |
 | Kehrig | Kehriger Schieferdach | [eifel.info](https://www.eifel.info/pois/ortsgemeinde-kehrig) |
@@ -242,7 +247,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Lahnau | Brunnen von Waldgirmes † | [de.wikipedia.org](https://de.wikipedia.org/wiki/R%C3%B6misches_Forum_Lahnau-Waldgirmes) |
 | Lake Buena Vista | Wasserkrone | [Foto](https://commons.wikimedia.org/wiki/File:Disney_Springs_%2823251296616%29.jpg) |
 | Lampertheim | Friedensschalen | [Foto](https://commons.wikimedia.org/wiki/File:Friedensbrunnen_Lampertheim.jpg) |
-| Langgöns | Kolbenpumpe † | [OpenStreetMap](https://www.openstreetmap.org/node/10116012719) |
+| Langgöns | Kolbenpumpe | [Foto, unten links](https://commons.wikimedia.org/wiki/File:Jakobuskirche_(Lang-G%C3%B6ns)_Au%C3%9Fen_14.JPG) · [OpenStreetMap](https://www.openstreetmap.org/node/10116012719) |
 | Lappland | Ziehbrunnen von Lokka | [Finnish Heritage Agency auf Europeana](https://www.europeana.eu/de/item/2021009/_269049D61081CD390F87EA232423E9AA) |
 | Lauterbrunnen | Geranienbrunnen | [OpenStreetMap](https://www.openstreetmap.org/node/473719563) · [Foto](https://www.dreamstime.com/stock-photo-colorful-summer-view-lauterbrunnen-village-beautiful-outdoor-scene-swiss-alps-bernese-oberland-canton-bern-image95202560) |
 | Leuna | Keramikbrunnen | [saalekreis.im-bild.org](https://saalekreis.im-bild.org/fotos/brunnen-wasserspiele/keramikbrunnen-leunawerke) |
@@ -269,7 +274,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Neuwied | Neuwieder Marktbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Neuwied_088.jpg) |
 | Norderstedt | Reptilienbrunnen | [norderstedt.de](https://www.norderstedt.de/Politik-und-Rathaus/Rathaus-und-Verwaltung/Ansprechpartnerinnen-und-Ansprechpartner-von-A-Z/Hans-Joachim-Frielinghaus-geb-1937-Reptilienbrunnen-1997-.php?object=tx,3224.117.1&ModID=9&FID=3224.263.1&NavID=1087.93&alpha=R&kat=1%2C&sfort=1&sfplz=1) |
 | Nossen | Nossener Marktbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Nossen_Rathaus_%2801-3%29.jpg) |
-| Nürburg | Burgplatz † | [de.wikipedia.org](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_N%C3%BCrburg) |
+| Nürburg | Burgplatz (erschlossen) | [Foto](https://commons.wikimedia.org/wiki/File:Mapillary_(275552435163789,_YqNy7xTeIMbnXEcmtu4FiD)_(teddy73)_2023-06-24_12H43M15S000.jpg) · [de.wikipedia.org](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_N%C3%BCrburg) |
 | Offenbach am Main | Sprudelstein | [offenbach.de](https://www.offenbach.de/gaeste/sehenswert/veranstaltungen-34/brunnen-am-marktplatz.php?loc=de) |
 | Offenburg | Hexenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Offenburg_Hexenbrunnen.jpg) |
 | Osaka | Utsubo-Kaskade | [Foto](https://commons.wikimedia.org/wiki/File:Fountain_Utsubo-Park1.jpg) |
@@ -279,7 +284,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Petersberg | Petrus im Kreis | [OpenStreetMap](https://www.openstreetmap.org/node/13955923887) · [Luftbild HVBG](https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.71159816%2C50.55794248%2C9.71209404%2C50.55825752&WIDTH=530&HEIGHT=530&FORMAT=image%2Fjpeg&STYLES=&LAYERS=he_dop20_rgb) |
 | Petra | Nymphäum von Petra | [madainproject.com](https://madainproject.com/nymphaeum_%28petra%29) · [Foto](https://commons.wikimedia.org/wiki/File:Nymphaeum_Petra_Jordan1275.jpg) · [Foto](https://commons.wikimedia.org/wiki/File:Petra_Nymphaeum_2399.jpg) |
 | Pfungstadt | Wasserzeile † | [OpenStreetMap](https://www.openstreetmap.org/way/1479813876) |
-| Pohlheim | Grüninger Dorfpumpe † | [OpenStreetMap](https://www.openstreetmap.org/node/1568390986) |
+| Pohlheim | Brunnenkammer in Grüningen | [Foto](https://commons.wikimedia.org/wiki/File:Brunnenkammer_(Gr%C3%BCningen)_01.JPG) · [de.wikipedia.org](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Pohlheim) |
 | Pont-de-l'Isère | Am 45. Breitengrad † | [whereitsfree.com](https://whereitsfree.com/france/pont-de-l-isere-26/eau-potable) · [OpenStreetMap](https://www.openstreetmap.org/node/4858513671) |
 | Prora | Schacht am Kieköwerberg | [bodendenkmal.wordpress.com](https://bodendenkmal.wordpress.com/2020/01/28/das-wasserwerk-auf-dem-kiekowerberg-in-prora/) |
 | Rex | An der Blumenmauer † | [Luftbild HVBG, An der Blumenmauer in Petersberg](https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.71293913%2C50.56020698%2C9.71342087%2C50.56051302&WIDTH=530&HEIGHT=530&FORMAT=image%2Fjpeg&STYLES=&LAYERS=he_dop20_rgb) |
