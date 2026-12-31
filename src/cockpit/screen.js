@@ -55,6 +55,7 @@ export class CenterScreen {
     this.hudOut = false;
     this.onDraw = null;
     this.kmh = null; // die Zahl des Tachos im letzten Bild (null: noch keins)
+    this.spurSek = null; // Restzeit im letzten Bild, sonst null (z. B. bei einem Schaden im Statusstreifen)
     this.acc = 0;
     this.spin = 0;
     this.edges = []; // Linien der Spuransicht in der XXL-Welt (roadEdges), wiederverwendet
@@ -595,13 +596,15 @@ export class CenterScreen {
     ctx.fillRect(0, CH - 112, SPLIT, 112);
     ctx.textAlign = 'center';
     ctx.font = '600 24px "Helvetica Neue", Arial, sans-serif';
+    this.spurSek = null;
     const dmg = damageBand(st.damage, this.spin);
     if (dmg) {
       ctx.fillStyle = dmg.color;
       fitText(ctx, dmg.text, SPLIT / 2, CH - 86, SPLIT - 28);
     } else if (onAb && st.leftLane > 0) {
       ctx.fillStyle = '#2f6fe4';
-      ctx.fillText(seiten('Linke Spur frei · ') + Math.ceil(st.leftLane) + ' s', SPLIT / 2, CH - 86);
+      this.spurSek = Math.ceil(st.leftLane);
+      ctx.fillText(seiten('Linke Spur frei · ') + this.spurSek + ' s', SPLIT / 2, CH - 86);
     } else if (onAb) {
       ctx.fillStyle = T.sub;
       ctx.fillText(seiten('Rechtsfahrgebot aktiv'), SPLIT / 2, CH - 86);

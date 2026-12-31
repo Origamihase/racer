@@ -128,7 +128,8 @@ export function hudTacho(state, screen, kmh) {
 }
 
 export class UI {
-  constructor(root) {
+  constructor(root, screen = null) {
+    this.screen = screen;
     this.root = root;
     this.hud = el('div', 'hud hidden', root);
     this.hud.id = 'hud';
@@ -1402,6 +1403,31 @@ export class UI {
   }
 
   // --- pro Bild ------------------------------------------------------------------------
+  /** Die ganze Sekunde wechselt im selben Bild wie im Auto. Die Freigabe selbst bestimmt immer das Spiel. */
+  zeigeSpur(g, rest) {
+    this.spurAngezeigt = rest;
+    // linke Spur: Der Balken erscheint mit der Freischaltung und zählt herunter; in den letzten zehn Sekunden warnt er
+    const L = g.left;
+    this.leftLaneEl.classList.toggle('hidden', !L.open);
+    if (L.open) {
+      const inLane = g.player.inLeftLane;
+      const warn = L.timer < 10;
+      const secs = rest + ' s';
+      const lt = this.leftLaneText;
+      const sign = warn ? '⏳ ' : '⬅️ ';
+      const brief = sign + (inLane ? 'Links · ' : 'Spur frei · ') + secs;
+      // der Balken bleibt einzeilig: Teilt er die Reihe mit der Navi-Ansage oder passt der Satz nicht hinein (schmaler
+      // Balken auf dem Handy), steht nur das Wichtigste da
+      const shared = this.turnEl.offsetWidth > 0;
+      this.leftLaneEl.classList.toggle('chip', shared);
+      const text = seiten(shared ? brief : sign + (inLane ? 'Du fährst links · noch ' : 'Linke Spur frei · noch ') + secs);
+      if (lt.textContent !== text) lt.textContent = text;
+      if (!shared && lt.scrollWidth > lt.clientWidth + 1) lt.textContent = seiten(brief);
+      this.leftLaneEl.classList.toggle('active', inLane);
+      this.leftLaneEl.classList.toggle('warn', warn);
+    }
+  }
+
   /** Tempo im HUD (ganze km/h, siehe tachoKmh); nur bei einer neuen Zahl in den DOM. */
   showKmh(kmh) {
     if (kmh === this.kmhShown) return;
@@ -1463,6 +1489,12 @@ export class UI {
     if (tacho !== null) this.showKmh(tacho);
     // Zahlen nur 10× pro Sekunde
     this.lastHud -= dt;
+    if (g?.left) {
+      const s = this.screen;
+      const sek = s && (s.live || s.hudOut) ? s.spurSek : null;
+      const rest = g.left.open ? sek ?? Math.ceil(g.left.timer) : 0;
+      if (this.lastHud <= 0 || rest !== this.spurAngezeigt) this.zeigeSpur(g, rest);
+    }
     if (this.lastHud > 0 || !g) {
       this.fitStrips();
       return;
@@ -1492,26 +1524,7 @@ export class UI {
     if (g.akku) this.showAkkuCard(g.akku.card());
     this.dmgBadge.update(p.damage);
     this.cruiseBadge.update(p);
-    // linke Spur: Der Balken erscheint mit der Freischaltung und zählt herunter; in den letzten zehn Sekunden warnt er
-    const L = g.left;
-    this.leftLaneEl.classList.toggle('hidden', !L.open);
-    if (L.open) {
-      const inLane = p.inLeftLane;
-      const warn = L.timer < 10;
-      const secs = Math.ceil(L.timer) + ' s';
-      const lt = this.leftLaneText;
-      const sign = warn ? '⏳ ' : '⬅️ ';
-      const brief = sign + (inLane ? 'Links · ' : 'Spur frei · ') + secs;
-      // der Balken bleibt einzeilig: Teilt er die Reihe mit der Navi-Ansage oder passt der Satz nicht hinein (schmaler
-      // Balken auf dem Handy), steht nur das Wichtigste da
-      const shared = this.turnEl.offsetWidth > 0;
-      this.leftLaneEl.classList.toggle('chip', shared);
-      lt.textContent = seiten(shared ? brief : sign + (inLane ? 'Du fährst links · noch ' : 'Linke Spur frei · noch ') + secs);
-      if (!shared && lt.scrollWidth > lt.clientWidth + 1) lt.textContent = seiten(brief);
-      this.leftLaneEl.classList.toggle('active', inLane);
-      this.leftLaneEl.classList.toggle('warn', warn);
-      this.leftLaneFill.style.width = clamp(L.timer / (L.dur || 60), 0, 1) * 100 + '%';
-    }
+    if (g.left.open) this.leftLaneFill.style.width = clamp(g.left.timer / (g.left.dur || 60), 0, 1) * 100 + '%';
     // Navi-Zeile: Ziel, Entfernung, Gebot und Bieter. Das Ziel ist ein echter Ort, die Entfernung steht da wie auf dem
     // Kärtchen im Auto (nv.distance), und zwischen Ankunft und erstem Gebot sagt die Zeile das.
     // Ein neues Ziel und die Ankunft sagt sie selbst an (naviNews) – so hängt die Nachricht nie hinter dem Navi her.

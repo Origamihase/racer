@@ -152,7 +152,8 @@ Probe. Wo das Raster die Steigungsgrenze um Bruchteile verschärfen würde, rüc
 
 Größe (Budget 300 kB roh, 120 kB gzip): 162 kB roh, 109 kB mit `gzip -9` (106 kB mit zlib, Stufe 6 und 9), rund
 34.200 Punkte; alle Verläufe dekodieren in gut 20 ms Rechenzeit (node; die Wanduhr hängt von der Last ab).
-`tools/shape-test.mjs` prüft das Budget und höchstens 60 ms Rechenzeit (Prozess-CPU-Zeit, nicht die Wanduhr).
+`tools/shape-test.mjs` prüft das Budget und eine Prozess-CPU-Zeit unter 60 ms. Ab 60 ms misst der Prüfstand
+den ersten Abruf zweimal in jeweils einem neuen Node-Prozess nach. Er zeigt alle Zeiten an und wertet den Median aus.
 
 `qa_bilder.py` zeichnet die Prüfbilder (Regionen, berühmte Strecken mit Schummerung, Höhenprofile):
 

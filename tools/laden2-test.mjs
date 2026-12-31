@@ -46,7 +46,7 @@ console.log('1. Laden mit E und L an jeder Säule und Bucht:');
  * schon ab u = at − 40 auf so viele m/s abbremsen und weiterkriechen); key: so viele Sekunden nach dem Halt (kriechend:
  * nach Erreichen von at) drückt er L. Ergebnis: Halt, Hinweise am Rand, Touch-Knopf, Beginn und Fahrplan des Ladestopps, Akku danach.
  */
-function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 900, battery = 30, stopAfterKey = false, taste = false }) {
+function aufbau(target, park, battery) {
   Math.random = mulberry32(11);
   const trip = new Trip({ rng: Math.random });
   const arrival = new Arrival();
@@ -80,6 +80,11 @@ function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 9
   p.battery = battery;
   const lim = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, slack: 0, closing: 0 };
   const ctl = { steer: 0, throttle: 0, brake: 0, kappa: 0, grade: 0, horn: false, wiper: false, megafon: false, ladestopp: false };
+  return { trip, arrival, camera, game, town, p, lim, ctl, toasts, dropped };
+}
+
+function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 900, battery = 30, stopAfterKey = false, taste = false }) {
+  const { trip, arrival, camera, game, town, p, lim, ctl, toasts, dropped } = aufbau(target, park, battery);
   const out = { stood: null, reached: null, pressed: null, planned: null, charge: null, plan: null, battery: null, charges: 0, offer: [], label: [], rest: null };
   const isSpot = (sec) => (park >= 0 ? sec.kind === 'park' && sec.park === park : sec.kind === 'stadt' && sec.place === town);
   let done = false;
@@ -164,6 +169,53 @@ function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 9
   out.dropped = dropped;
   out.trip = trip;
   return out;
+}
+
+// Beim Zurücksetzen zählt der Weg bis zum Stillstand. Ein Tastendruck unmittelbar vor der Zone darf
+// keinen Halt vorwärts bestellen. Rollt er mit leerem Akku in der Zone aus, kann er dort noch laden.
+function rueckwaerts(hz, start, tempo, taste, leer) {
+  const { trip, arrival, camera, game, town, p, lim, ctl } = aufbau('Hanau', -1, 30);
+  for (let i = 0; i < 20000 && (trip.section.kind !== 'stadt' || trip.section.start || trip.section.place !== town); i++) trip.update(trip.s + 5, 9);
+  const sec = trip.section;
+  if (sec.place !== town || !sec.postAt) throw new Error('Säule in Hanau nicht erreicht');
+  const anfang = sec.s0 + sec.postAt.u - POST_ZONE.back;
+  trip.update(anfang + start, 9);
+  Object.assign(p, { s: trip.s, sFar: trip.s, x: 9, speed: 0, gear: 'D', lawful: false });
+  const schritt = (brake, druck = false) => {
+    game.offAutobahn = true;
+    limitsFor(trip, lim, arrival.stop(trip));
+    p.setLimits(lim);
+    game.update(1 / hz, { ...ctl, brake, reverse: true, ladestopp: druck && !taste, aktion: druck && taste ? aktion(game) : '' }, camera);
+    const evs = trip.update(p.s, p.x, p.speed);
+    for (const ev of evs) game.onTrip(ev);
+    const rest = arrival.update(trip, evs, p.speed, game.t);
+    if (rest) game.onTrip(rest);
+  };
+  for (let i = 0; i < 6 * hz && !game.over && -p.v < tempo; i++) schritt(1);
+  const lage = `Hanau, R mit ${tempo} m/s ab ${start} m, ${hz} Hz, ${taste ? 'E' : 'L'}`;
+  ok(!game.over && -p.v >= tempo && (p.s >= anfang) === (start === 12), lage + ': Ausgangslage verfehlt');
+  if (!leer) {
+    schritt(1, true);
+    ok(!arrival.pending && !arrival.wartet && !game.charging, lage + ': vor der Zone einen Halt in Vorwärtsrichtung bestellt');
+    return;
+  }
+  p.battery = 0;
+  p.empty = true;
+  for (let i = 0; i < 6 * hz && !game.over && !game.charging && p.speed > 0; i++) schritt(0);
+  if (start < 0) {
+    ok(game.over?.reason === 'akku' && !game.charging, lage + ': leer außerhalb der Zone läuft die Fahrt weiter');
+  } else {
+    ok(!game.over && !game.charging && !p.speed, lage + ': in der Zone endet die Fahrt, bevor er laden kann');
+    if (!game.over && !game.charging) {
+      schritt(0);
+      schritt(0, true);
+    }
+    ok(!!game.charging && !game.over, lage + ': im Stand kann er nicht mehr laden');
+  }
+}
+rueckwaerts(30, 2, 3, false, false);
+for (const hz of [15, 30, 60]) for (const start of [-1, 12]) {
+  for (const tempo of [0.25, 1, 1.35]) for (const taste of [false, true]) rueckwaerts(hz, start, tempo, taste, true);
 }
 
 const L_AFTER = 5;

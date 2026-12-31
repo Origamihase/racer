@@ -177,7 +177,14 @@ export async function speicherVollTouch(browser, seite, { NAV = { waitUntil: 'co
     });
     gemessen.push(`Ende ${JSON.stringify(ende)}`);
     if (ende.menu !== 'over') throw new Error(`nach „Stream beenden“ und ${ende.n} Schritten kein Abspann: ${JSON.stringify(ende)}`);
-    await messen('over');
+    // Der Orbit im Abspann kostet mit Softwaregrafik mehr als die Frist für einen
+    // Tipp. Nur während der beiden Messungen anhalten, auch bei Fehlern wieder lösen.
+    await page.evaluate(() => (__MA.frozen = true));
+    try {
+      await messen('over');
+    } finally {
+      await page.evaluate(() => (__MA.frozen = false));
+    }
     // (auch gleich nach dem Wechsel, ehe die Seite ein Bild zeichnet: so stand es auf dem Server, hochkant, R16-D2 – hier
     // wie dort)
     await page.setViewportSize({ width: formate[0][0], height: formate[0][1] });

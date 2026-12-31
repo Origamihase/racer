@@ -462,6 +462,7 @@ export class Akku {
   stopOffer() {
     if (!this.g.running || this.charging || this.g.tv || this.g.automat) return false;
     if (this.hint) return true;
+    if (this.rueckAmPlatz()) return false;
     const trip = this.g.world.trip();
     // im Park selbst nicht: dort hält der Wagen ohnehin an der Säule – außer im Ladepark eines Rasthofs an der
     // Landstraße (trip.js addLand, inline): Dort hält er nur mit geplantem Stopp (Audit 11, R16-A2: der Knopf verschwand
@@ -481,9 +482,15 @@ export class Akku {
    * Ladeplatz neben dem Wagen ({ sec, park, post, name }, plan.js Arrival.chargeSpot) oder null: nicht in einer Szene
    * (Folge, Ladestopp, Halt am Brunnen). Ein Funkloch stört nicht: Sonst plante L dort einen Stopp oder striche ihn.
    */
-  chargeOffer(press = false) {
+  chargeOffer(press = false, v) {
     if (!this.g.running || this.g.over || this.g.tv || this.charging || this.g.automat || this.g.halt || !this.g.world.chargeSpot) return null;
-    return this.g.world.chargeSpot(this.g.player.speed, press);
+    return this.g.world.chargeSpot(v ?? this.g.player.v ?? this.g.player.speed, press);
+  }
+
+  // Beim Zurücksetzen kein Halt in Vorwärtsrichtung. Innerhalb der Ladezone soll L
+  // bis zum Stillstand auch keinen entfernten Stopp planen oder streichen.
+  rueckAmPlatz() {
+    return this.g.player.v < 0 && !!this.chargeOffer(false, 0);
   }
 
   /**
@@ -494,10 +501,10 @@ export class Akku {
    */
   chargeHere() {
     const o = this.chargeOffer(true);
-    if (!o) return false;
+    if (!o) return this.rueckAmPlatz();
     if (!!o.wartet !== this.wartet) return true;
     this.g.ui.dropKey('ladenHier');
-    const e = this.g.world.charge(this.g.player.speed);
+    const e = this.g.world.charge(this.g.player.v ?? this.g.player.speed);
     this.amRand = !e;
     if (e) this.start(e);
     else if (!o.wartet && !this.chargeOffer()?.wartet) this.g.ui.toast('🔌 Hier laden: neben der Säule anhalten', 'info', 'ladenHier', null, FRIST.antwort);
