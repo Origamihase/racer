@@ -14,6 +14,7 @@ import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mulberry32 } from '../src/util.js';
+import { abweichung, messfehler } from './lib/brunnenmasse-vergleich.mjs';
 import { jedesKleid } from './lib/festkleider.mjs';
 
 let fails = 0;
@@ -28,12 +29,24 @@ const ok = (c, msg) => {
 const SLACK = 1.35;
 const rate = VOICES.adam.rate;
 
+// Eine alte Maßzeile muss beim Aufruf aus diesem Prüfstand genauso lesbar sein wie direkt.
+{
+  const a = '"Bacharach": [0.15]';
+  const b = '"Bacharach": [0.14]';
+  const text = abweichung('Titel\n' + a + '\nx', 'Titel\n' + b + '\ny');
+  ok(text === `Zeile 2\nGespeichert  ${JSON.stringify(a)}\nGemessen     ${JSON.stringify(b)}`, 'Erste Abweichung fehlt im Messbericht');
+  ok(messfehler({ stdout: Buffer.alloc(0), stderr: Buffer.from(text + '\n') }) === text, 'Leere Standardausgabe verschluckt den Messbericht');
+  ok(messfehler({ stderr: Buffer.from(' '), stdout: Buffer.from(text) }) === text, 'Messbericht auf der Standardausgabe fehlt');
+  ok(messfehler(new Error('Abbruch')) === 'Abbruch', 'Fehlermeldung ohne Ausgabe fehlt');
+  ok(!abweichung(a, a) && abweichung(a, a + '\n').includes('(Dateiende)') && abweichung(a + '\n', a).includes('(Dateiende)'), 'Abweichung am Dateiende falsch erkannt');
+}
+
 // 1. die Maße stimmen mit den gebauten Brunnen überein
 try {
   execFileSync(process.execPath, ['tools/brunnen-messen.mjs', '--pruefen'], { stdio: 'pipe' });
   ok(true, '');
 } catch (e) {
-  ok(false, 'brunnenmasse.js passt nicht mehr zu den Brunnen (node tools/brunnen-messen.mjs neu laufen lassen): ' + String(e.stdout || e.stderr).slice(0, 400));
+  ok(false, 'Prüfung der Brunnenmaße fehlgeschlagen.\n' + messfehler(e).slice(0, 400));
 }
 
 // Wo Namen oder Kommentare eine Zahl nennen, müssen auch genau so viele Strahlen im Modell ankommen.
