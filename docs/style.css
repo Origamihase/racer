@@ -1769,6 +1769,18 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .sub-durchsage.enger { padding: 2px 4px; }
   .sub-durchsage.enger .sub-words { font-size: 11px; line-height: 1.04; }
 }
+/* Auch während der Fahrt muss das Info-Feld über den Tasten enden, selbst wenn
+   Rekord, Tempomat und Guthaben umbrechen. Die Tasten bleiben auch ab 633 px. */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (min-height: 320px) and (max-height: 359px) {
+  .hud-info { padding-block: 6px; line-height: 1.15; }
+  .stat-rows { gap: 1px; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (max-width: 567px) and (min-height: 320px) and (max-height: 359px) {
+  .bottom-strip:not(.tv):has(> .sub-nomi:not(.hidden)), .rahmen-caption { left: 178px; right: 172px; max-width: calc(100vw - 350px); }
+  .bottom-strip:not(.tv) > .sub-nomi { padding: 3px 4px; gap: 4px; }
+  .bottom-strip:not(.tv) > .sub-nomi .sub-words { font-size: 11px; line-height: 1.15; }
+  .rahmen-caption { padding: 3px 5px; font-size: 12px; line-height: 1.15; }
+}
 /* Kleines Touch-Querformat vor dem Wechsel des HUD bei 633 px. Die zweite Reihe braucht
    für den Umbruch in WebKit die volle Breite. Beim Studio bleiben die Kopfhörer. In der
    Folge stehen Hinweis und Bauchbinde links neben der Wertung, der Untertitel neben den Tasten. */
@@ -1782,8 +1794,6 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .sub-studio.enger { padding: 2px 4px; }
   .sub-studio.enger .sub-words { font-size: 11px; line-height: 1.04; }
   /* (Tempo und Rekord braucht im Stand niemand. Ein langes Guthaben bricht um und lag sonst auf der Bauchbinde.) */
-  body.folge .hud.wertung-ecke .hud-info { padding-block: 6px; line-height: 1.15; }
-  body.folge .hud.wertung-ecke .stat-rows { gap: 1px; }
   body.folge .hud.wertung-ecke :is(.stat:has(> .cruise-badge), .stat-sub) { display: none; }
   body.folge .hud.wertung-ecke .notice { align-self: flex-start; max-width: calc(100vw - 456px); }
   body.folge .hud.wertung-ecke .notice .toast { padding: 2px 3px; font-size: 11px; line-height: 13px; }

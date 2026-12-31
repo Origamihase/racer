@@ -1,5 +1,10 @@
 # Übergabe für Claude Code
 
+## Freie Tasten während der Fahrt · Lauf 69
+
+- [Kleine Touch-Geräte](https://github.com/Origamihase/racer/issues/541#issuecomment-8241605632) im Querformat. Wenn Uhr, Rekord, Tempomat und Guthaben umbrechen, verdeckte das Info-Feld Tasten. Das passierte auch noch bei 1.024 × 320. Zwischen 320 und 359 px Höhe rücken die Zeilen ab 540 px Breite zusammen. Tempo und Rekord bleiben während der Fahrt sichtbar. Bis 567 px nutzen OMI und der Hinweis zum Rahmen die Breite zwischen den Tasten besser aus.
+- `sicht-test` prüft den höchsten Umbruch bis über den Wechsel der Tastenhöhe bei 666 px hinaus. `sicht-check.js` misst im Cockpit mit 88.888 Zuschauern, 1.265 km, Rekord 909 km, Tempomat 215 und 208.871,29 € auch außerhalb einer Folge. Die Zahlen gelten nur für diese Messung.
+
 ## Platzmachen, Warnung und Abschied · Lauf 69
 
 - [Spurwechsel](https://github.com/Origamihase/racer/issues/541#issuecomment-8239783140) und [Wiedereinscheren](https://github.com/Origamihase/racer/issues/541#issuecomment-8242217145) unterscheiden. Erst wenn der Sportwagen dicht hinter Mini Adam war und auf derselben Spur freie Fahrt bekommt, zählt der Job. Ein erzwungener Wechsel des Dränglers gibt keinen Punkt. Wer schon früh ausweicht und wieder vor ihm einschert, bekommt weder Lob noch Alarm.
