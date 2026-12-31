@@ -243,6 +243,12 @@ export class ZielPart {
       vorn: true,
       stale,
       wortlaut: ask.wortlaut,
+      // Beim Gasgeben sind die 250 m früher erreicht als beim Einreihen gedacht. Wenn OMI auf „Hey OMI“
+      // antwortet, braucht sie für den Vorrang der Berichtigung die Zeit beim jetzigen Tempo (#541).
+      restzeit: fix ? () => {
+        const jetzt = this.world.trip().nextExit();
+        return jetzt?.fork === ask.fork ? (jetzt.dist - EXIT_CALL.fix) / Math.max(1, this.player.speed) : Infinity;
+      } : undefined,
       ersetzt: alt ? (cur) => cur.opts.wortlaut === alt.wortlaut && this.exitZuSpaet(alt) : undefined,
       gesagt: (text, line, d) => this.exitSaying(ask, line, d),
     });
