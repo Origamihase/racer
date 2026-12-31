@@ -4,6 +4,9 @@
 import { NAH } from './raten.js';
 
 const JE_BILD = 3;
+// Zwei Ortsgeometrien haben meist zusammen zwölf Puffer. Beim Verlassen des
+// Startorts stockte das Bild, weil auf einmal mehrere Hundert gingen (#549).
+const FREIGABEN = 2;
 
 // Die Straßen aus roadkit.js haben je Belag eine eigene Geometrie aus Float32-Attributen
 // und einer Indexliste. Auch bei gleicher Länge kann z. B. eine Markierung anders verlaufen.
@@ -61,6 +64,7 @@ export class Fernnetze {
     this.einzeln = new Map();
     this.offen = [];
     this.texturen = new WeakSet();
+    this.abgelegt = new Set();
     this.s = Infinity;
   }
 
@@ -202,7 +206,21 @@ export class Fernnetze {
     }
   }
 
+  // Ohne gezeichnete Bilder und bei festem Takt bleibt die Freigabe sofort.
+  get abgabe() {
+    return Number.isFinite(this.s) ? this.abgelegt : null;
+  }
+
+  freigeben(zahl) {
+    for (const g of this.abgelegt) {
+      this.abgelegt.delete(g);
+      g.dispose();
+      if (--zahl === 0) break;
+    }
+  }
+
   reset() {
+    this.freigeben(Infinity);
     for (const [fv, w] of this.wechsel) this.abschliessen(fv, w);
     for (const n of this.offen) n.mesh.layers.mask = n.maske;
     this.einzeln.clear();
@@ -212,6 +230,7 @@ export class Fernnetze {
 
   bild(renderer, s, fest) {
     if (fest || Math.abs(s - this.s) > 25) this.reset();
+    else if (this.abgelegt.size) this.freigeben(FREIGABEN);
     this.s = fest ? Infinity : s;
     let frei = this.wechsel.size ? this.vorladen(s) : JE_BILD;
     if (!this.offen.length && !this.neu.length) return;

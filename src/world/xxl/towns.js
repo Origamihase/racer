@@ -546,18 +546,20 @@ export class Towns {
   }
 
   drop(t) {
+    const fertig = !t.bau?.offen && !t.stueck?.offen && !t.group?.pending;
     for (const bau of [t.bau, t.stueck]) if (bau) this.raten.lass(bau);
     if (t.brunnen) this.kit.fountains.unref(t.brunnen);
     if (!t.group) return;
     this.root.remove(t.group);
     // geteilte Geometrien des Baukastens bleiben; frei wird, was eigens für diesen Ort verschmolzen wurde
-    this.kit.release(t.group);
+    this.kit.release(t.group, fertig ? this.raten.netze?.abgabe : null);
     t.charge?.dispose();
     t.erlebnis?.dispose();
   }
 
   reset() {
     for (const t of this.items.values()) this.drop(t);
+    this.raten.netze?.freigeben(Infinity);
     this.items.clear();
     this.ersteDurchfahrt.clear();
   }

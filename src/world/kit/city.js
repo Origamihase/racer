@@ -187,9 +187,9 @@ export function createCityKit(F, { bend = null } = {}) {
     for (const k of new Set(owner.values())) for (const name of k.raeumen?.(vor) ?? []) sized.delete(name);
     return nr;
   };
-  const abraeumen = (obj) => {
+  const abraeumen = (obj, spaeter) => {
     nummern.delete(obj);
-    release(obj);
+    release(obj, spaeter);
   };
   /**
    * Zu einem Baustein, dessen nahe Fassung ein Plan eben gebaut hat, gleich das Übrige, in Teilen: die Fernfassung (stumm,

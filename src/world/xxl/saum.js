@@ -247,7 +247,9 @@ export class Saum {
     // Die Lagen zählen ab einem Punkt in der Nähe (höchstens 1,4 km weit: als float32 auf 0,1 mm genau). Er springt um
     // ganze Takte des Winds, damit dabei kein Halm zuckt (wind.js)
     this.ref = Math.round(s / WIND_TAKT_Z) * WIND_TAKT_Z;
-    const r0 = Math.floor((s - HINTER) / BEET);
+    // Beide Grenzen mit der vorderen Reihe wechseln. Sonst lädt ein Straßenabgleich
+    // kurz vor dem nächsten Beet für die letzte Reihe noch einmal den ganzen Saum (#549).
+    const r0 = reihe - Math.ceil((VOR + HINTER) / BEET);
     const r1 = reihe;
     // je Rahmen seine Beete, dazu ihre Schlüssel (sind sie dieselben, liegt schon alles)
     const soll = new Map();
