@@ -265,7 +265,7 @@ function giebel(b) {
     // das Geländer schwingt vom Giebel zurück, an seinem Ende steht ein Bischof
     feld(b, 4, s, l => gelaender(b, 0, u, -0.1, l + 0.5, 1.3));
     feld(b, 8, s, l => gelaender(b, 0, u, 0.1, l - 0.3, 1.2));
-    b.at(s * 9.1, 0, -4.7, s * 0.75, () => { F.box(0, u, 0, 1.15, 1.6, 1.15, sims, { skip: 'b' }); figur(b, 0, u + 1.6, 0, 3.1, stein); if (!lod) { F.frust(0, u + 4.55, 0, 0.5, 0.4, 0.12, 0.3, 0.75, stein); F.cyl(s * 0.72, u + 1.6, 0.2, 0.06, 0.06, 3.7, gold, { seg: 4 }); F.torus(s * 0.72, u + 5.4, 0.2, 0.22, 0.06, gold, { seg: 6, tube: 4 }); } });
+    b.at(s * 9.1, 0, -4.7, s * 0.75, () => { F.box(0, u, 0, 1.15, 1.6, 1.15, sims, { skip: 'b' }); figur(b, 0, u + 1.6, 0, 3.1, stein); if (!lod) { F.frust(0, u + 4.55, 0, 0.5, 0.4, 0.12, 0.3, 0.75, stein); F.cyl(s * 0.72, u + 1.6, 0.2, 0.06, 0.06, 3.7, gold, { seg: 4 }); b.xf([s * 0.72, u + 5.5, 0.2], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.22, 0.06, gold, { seg: 8, tube: 4 })); } });
   }
   // ganz oben Wolken, zwei kleine Engel und das goldene Heilig-Blut-Reliquiar
   b.at(0, 0, zm - 0.5, 0, () => {

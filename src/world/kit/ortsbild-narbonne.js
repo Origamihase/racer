@@ -192,7 +192,7 @@ function glockengiebel(b, x) {
   F.rod([x, 25.55, z + 0.67], [x - 0.12, 26.2, z + 0.67], 0.03, dunkel, { seg: 3 });
   for (const [u, y, r] of [[0, 28.5, 0.36], [-0.42, 27.5, 0.27], [0.42, 27.5, 0.27]]) {
     F.lathe(x + u, y, z, [[r, 0], [r * 0.8, r * 0.3], [r * 0.6, r], [r * 0.3, r * 1.3], [0.02, r * 1.4]], glocke, { seg: 8, bottom: true });
-    F.rod([x - 0.9 + (y > 28 ? 0.3 : 0), y + r * 1.45, z], [x + 0.9 - (y > 28 ? 0.3 : 0), y + r * 1.45, z], 0.05, eisen, { seg: 4 });
+    F.rod([x - 1, y + r * 1.45, z], [x + 1, y + r * 1.45, z], 0.05, eisen, { seg: 4 }); // von Pfeiler zu Pfeiler
   }
 }
 

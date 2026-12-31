@@ -31,18 +31,20 @@ landmark('rheinturm', { places: ['Düsseldorf'], slot: 'skyline', far: true, tit
   const seg = near ? 18 : 10;
   b.xf([0, 0, -20], [0, 0, 0], 0.85, () => {
     F.box(0, 0, 0, 30, 6, 26, 0xe7e3da, { g: [0.9, 1] });
-    F.lathe(0, 0, 0, [[9.5, 0], [8.2, 20], [6, 90], [4.6, 160]], CONCRETE, { seg, top: false, g: [0.9, 1.04] });
+    const schaft = [[9.5, 0], [8.2, 20], [6, 90], [4.6, 160]];
+    F.lathe(0, 0, 0, schaft, CONCRETE, { seg, top: false, g: [0.9, 1.04] });
     // Korb: Kelch, Fensterband, flaches Dach
     F.lathe(0, 158, 0, [[4.6, 0], [12.5, 12], [13, 13]], 0xe7e3da, { seg: near ? 24 : 12, top: false });
     G.lathe(0, 171, 0, [[13.05, 0], [13.05, 6]], 0x5f7891, { seg: near ? 24 : 12, top: false, licht: true });
     F.lathe(0, 177, 0, [[13, 0], [12.6, 1.2], [6, 5]], 0xe7e3da, { seg: near ? 24 : 12, bottom: true });
     F.lathe(0, 182, 0, [[4.2, 0], [3.8, 14]], CONCRETE, { seg: 12 });
     antenna(b, 196, 240, 1.8, 0.6, 4, [0xf0eee8, 0xf0eee8, 0xf0eee8, 0xd9573e]);
-    // Lichtzeitpegel: senkrechte Reihe kleiner Lichter an der Schauseite des Schafts, auch von weitem zu sehen
+    // Lichtzeitpegel: senkrechte Reihe kleiner Lichter an der Schauseite des Schafts, auch von weitem zu sehen. Der Schaft ist
+    // geknickt: Auf der geraden Linie vom Fuß zum Kopf hingen die Lampen bis 60 cm davor (Code-Audit 11)
     for (let i = 0; i < 39; i++) {
-      const y = 42 + i * 3 + Math.floor(i / 13) * 4;
-      const r = 9.5 - (9.5 - 4.6) * (y / 160) - 0.05;
-      L.disc(0, y, r + 0.06, 0.45, i % 13 < 5 ? 0xffd98a : 0xfff4d6, { seg: near ? 6 : 4 });
+      const y = 42 + i * 2.8 + Math.floor(i / 13) * 4;
+      const [[r0, y0], [r1, y1]] = y < 90 ? schaft.slice(1) : schaft.slice(2);
+      L.disc(0, y, r0 + ((r1 - r0) * (y - y0)) / (y1 - y0) + 0.05, 0.45, i % 13 < 5 ? 0xffd98a : 0xfff4d6, { seg: near ? 6 : 4 });
     }
   });
   return { w: 30, d: 34, h: 205 };
@@ -78,7 +80,10 @@ landmark('olympiaturm', { places: ['München'], slot: 'skyline', far: true, titl
       // oberer Korb mit Fensterband und Aussichtsdeck
       F.lathe(0, 172, 0, [[4.3, 0], [14.15, 6], [14.15, 15]], 0xe7e3da, { seg: near ? 24 : 14 });
       G.lathe(0, 181, 0, [[14.2, 0], [14.2, 5]], 0x647f98, { seg: near ? 24 : 14, top: false, licht: true });
-      if (near) F.torus(0, 189, 0, 14.15, 0.12, 0x7a7873, { seg: 24, tube: 3 });
+      if (near) {
+        F.torus(0, 189, 0, 14.05, 0.12, 0x7a7873, { seg: 24, tube: 3 });
+        for (let i = 0; i < 12; i++) F.box(Math.sin((i * TAU) / 12) * 14.02, 187, Math.cos((i * TAU) / 12) * 14.02, 0.14, 2, 0.14, 0x7a7873, { skip: 'tb' });
+      }
       F.lathe(0, 187, 0, [[6, 0], [5, 5]], 0xe7e3da, { seg: 12 });
       antenna(b, 192, 291.3, 2.2, 0.6, 7, [0xf0eee8, 0xf0eee8, 0xf0eee8, 0xf0eee8, 0xf0eee8, 0xd9573e, 0xf0eee8]);
     });
@@ -380,7 +385,7 @@ export function baroqueHelm(b, x, y, z, s, c) {
   // kleine Laterne mit hellem Band, Nadel, Knauf und Kreuz
   F.cyl(x, y + 11.8 * s, z, 0.95 * s, 0.9 * s, 2.5 * s, c.roof, { seg: near ? 8 : 6, top: false });
   if (near) F.cyl(x, y + 12.4 * s, z, 0.99 * s, 0.97 * s, 1.0 * s, c.light, { seg: 8, top: false });
-  F.kuppel(x, y + 14.3 * s, z, P([[0.8, 0], [0.6, 0.5], [0.36, 3.0], [0.2, 3.5]]), c.roof, { seg: near ? 8 : 5 });
+  F.kuppel(x, y + 14.3 * s, z, P([[0.92, 0], [0.6, 0.5], [0.36, 3.0], [0.2, 3.5]]), c.roof, { seg: near ? 8 : 5 });
   F.ball(x, y + 18.3 * s, z, 0.8 * s, c.gold, { ws: near ? 8 : 6, hs: near ? 5 : 3 });
   F.box(x, y + 19.0 * s, z, 0.24 * s, 3.3 * s, 0.24 * s, c.gold);
   F.box(x, y + 21.0 * s, z, 1.5 * s, 0.24 * s, 0.18 * s, c.gold);
@@ -498,8 +503,8 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
       G.rect(0, 6.16, 0.1, 4.12, 0.37, D.light);
       if (near) {
         G.rect(0, 0.9, 0.06, 0.1, 5.26, D.deep);
-        G.disc(0, 7.83, 0.13, 1.2, D.light, { seg: 10 });
-        G.disc(0, 7.83, 0.15, 0.87, D.stone, { seg: 8 });
+        G.disc(0, 7.83, 0.03, 1.2, D.light, { seg: 10 });
+        G.disc(0, 7.83, 0.05, 0.87, D.stone, { seg: 8 });
       }
       for (const x of [-4.5, -2.8, 2.8, 4.5]) F.cyl(x, 0.9, 0.2, 0.5, 0.46, 8.3, D.light, { seg: near ? 8 : 5, top: false });
       F.box(0, 9.2, 0.0, 11.6, 1.0, 1.2, D.light);
@@ -666,7 +671,7 @@ export function galleryMill(b, x, z) {
     });
   }
   // 2) Galerie: Boden als Ring, Pfosten, Handlauf, Streben
-  F.lathe(x, 4.4, z, [[4.1, 0], [5.9, 0], [5.9, 0.3], [4.1, 0.3]], M.cream, { seg: near ? 16 : 8, crease: 0.3, top: false });
+  F.lathe(x, 4.4, z, [[3.5, 0], [5.9, 0], [5.9, 0.3], [3.5, 0.3]], M.cream, { seg: near ? 16 : 8, crease: 0.3, top: false });
   if (near) {
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * TAU;

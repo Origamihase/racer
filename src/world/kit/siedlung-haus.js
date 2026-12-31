@@ -264,7 +264,8 @@ function sunsetreihe(b, { farben, zinnen }) {
       F.box(0, y1 - 0.24, 0.13, s - 0.05, 0.22, 0.26, WEISS, { skip: 'k', g: [0.75, 1.04] });
       // Dachkante: Ziegelband, Stufen oder geschwungener Giebel
       const art = zinnen[i];
-      if (art === 'ziegel') b.xf([0, H - 0.1, 0.35], [0.62, 0, 0], 1, () => F.box(0, 0, 0, s - 0.1, 0.18, 1.3, FASSADE.ziegel, { g: [0.85, 1.05] }));
+      // (das Ziegelband liegt auf der Mauerkrone, es schwebte eine Handbreit darüber)
+      if (art === 'ziegel') b.xf([0, H - 0.28, 0.35], [0.62, 0, 0], 1, () => F.box(0, 0, 0, s - 0.1, 0.18, 1.3, FASSADE.ziegel, { g: [0.85, 1.05] }));
       else if (art === 'stufe') {
         const skip = near ? '' : 'b'; // (die Stufen stehen zwei Zentimeter vor der Wand)
         F.box(0, H, -0.18, s - 0.05, 0.35, 0.4, col, { skip });

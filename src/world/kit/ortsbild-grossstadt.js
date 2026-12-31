@@ -257,7 +257,7 @@ export const rathausMuenchen = klinker(quader(bauwerk(47.4, 13.4, 39.4, b => {
         F.rect(0, y, 0.12, 2, h, DUNKEL);
         for (const s of [-1, 1]) F.box(s * 1.06, y, 0.4, 0.2, h, 0.24, kupfer, { skip: 'b' });
         if (!lod) F.box(0, y, 0.66, 2.1, 0.26, 0.06, kupfer);
-        F.box(0, y + h, 0.34, 2.4, 0.2, 0.7, kupfer);
+        F.box(0, y + h, 0.34, 2.4, y < 14 ? 0.36 : 0.2, 0.7, kupfer); // (auf der unteren Decke stehen die oberen Figuren)
         if (!lod) for (const [i, c] of [0xc9423a, P.gold, 0x4a78b8, 0xe8dcc0, 0xc9423a].entries()) {
           F.box((i - 2) * 0.36, y, 0.36, 0.2, 0.55, 0.2, c, { skip: 'b' });
           F.ball((i - 2) * 0.36, y + 0.66, 0.36, 0.1, 0xe2b48c, { ws: 5, hs: 3 });
@@ -492,7 +492,7 @@ export const frauenkircheNuernberg = quader(bauwerk(27.4, 14.6, 40, b => {
       for (const s of [-1, 1]) {
         figur(s * 1.75, 18.75, 1.5, s > 0 ? 0xb5433a : 0x5f86ad);
         F.box(s * 1.75, 18.6, 0.35, 0.7, 0.15, 0.6, hell);
-        if (!lod) figur(s * 1.35, 21, 0.85, s > 0 ? 0x5f86ad : 0xb5433a, 0.3);
+        if (!lod) { figur(s * 1.35, 21, 0.85, s > 0 ? 0x5f86ad : 0xb5433a, 0.3); F.box(s * 1.35, 20.86, 0.22, 0.42, 0.15, 0.48, hell, { skip: 'k', bottom: true }); }
       }
     });
     // Glockenstuhl mit den beiden kupfernen Hämmerern
@@ -504,8 +504,8 @@ export const frauenkircheNuernberg = quader(bauwerk(27.4, 14.6, 40, b => {
       F.frust(0, 27.94, 0, 0.6, 0.5, 0.05, 0.05, 1, P.gold);
       G.ball(0, 29, 0, 0.13, P.gold, { ws: 6, hs: 4 });
       if (!lod) for (const s of [-1, 1]) {
-        F.box(s * 0.68, 26.1, 0.25, 0.24, 0.72, 0.24, 0xb87a4a);
-        F.ball(s * 0.68, 26.95, 0.25, 0.12, 0xb87a4a, { ws: 6, hs: 4 });
+        F.box(s * 0.59, 26.1, 0.25, 0.24, 0.72, 0.24, 0xb87a4a);
+        F.ball(s * 0.59, 26.95, 0.25, 0.12, 0xb87a4a, { ws: 6, hs: 4 });
       }
     });
   });

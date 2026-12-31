@@ -59,7 +59,10 @@ function korb(b, x, w) {
     F.quad([u - 0.02, y0, 0.34], [u + 0.02, y0, 0.34], [u + 0.02, y1, 0.38], [u - 0.02, y1, 0.38], eisen);
     F.quad([u - 0.02, y1, 0.38], [u + 0.02, y1, 0.38], [u + 0.02, y2, 0.2], [u - 0.02, y2, 0.2], eisen);
   }
-  for (const [y, z] of [[y0, 0.35], [y1, 0.39], [y2, 0.21]]) F.rect(x, y - 0.02, z, w + 0.04, 0.045, eisen);
+  for (const [y, z] of [[y0, 0.35], [y1, 0.39], [y2, 0.21]]) {
+    F.rect(x, y - 0.02, z, w + 0.04, 0.045, eisen);
+    for (const s of [-1, 1]) F.rod([x + s * w / 2, y, 0], [x + s * w / 2, y, z - 0.01], 0.02, eisen, { seg: 3 }); // hält ihn an der Wand
+  }
 }
 /** Blumenkasten mit Geranien vor einem Fenster im ersten Stock. */
 const blumen = (b, x, w, saat) => { if (!b.lod) b.flowerBox(x, GURT + 0.42, w, LACK.geranie, saat); };
@@ -169,10 +172,10 @@ function uhrturm(b) {
     }
     // die Uhr: weißes Blatt, schwarze Striche und Zeiger
     const cy = 12.5;
-    F.disc(0, cy, 0.02, 0.92, eisen, { seg: lod ? 10 : 24 });
-    F.disc(0, cy, 0.035, 0.85, blatt, { seg: lod ? 10 : 24 });
-    for (let i = 0; i < (lod ? 0 : 12); i++) b.xf([0, cy, 0.05], [0, 0, (-i * Math.PI) / 6], 1, () => F.rect(0, 0.6, 0, i % 3 ? 0.06 : 0.09, 0.16, eisen));
-    for (const [w, l, d] of [[1.02, 0.5, 0.1], [-1.05, 0.66, 0.08]]) b.xf([0, cy, 0.055], [0, 0, w], 1, () => F.rect(0, -0.1, 0, d, l + 0.1, eisen));
+    F.disc(0, cy, -0.08, 0.92, eisen, { seg: lod ? 10 : 24 });
+    F.disc(0, cy, -0.065, 0.85, blatt, { seg: lod ? 10 : 24 });
+    for (let i = 0; i < (lod ? 0 : 12); i++) b.xf([0, cy, -0.05], [0, 0, (-i * Math.PI) / 6], 1, () => F.rect(0, 0.6, 0, i % 3 ? 0.06 : 0.09, 0.16, eisen));
+    for (const [w, l, d] of [[1.02, 0.5, 0.1], [-1.05, 0.66, 0.08]]) b.xf([0, cy, -0.045], [0, 0, w], 1, () => F.rect(0, -0.1, 0, d, l + 0.1, eisen));
     // das ausladende Gesims und das geschwungene Dach mit vier kleinen Spitzen
     b.at(0, 0, -2, 0, () => {
       F.box(0, 13.72, 0, 3.9, 0.2, 4.3, braun, { bottom: true });

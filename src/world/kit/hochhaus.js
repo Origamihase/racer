@@ -86,14 +86,16 @@ function sockel(b, w, d, h, o = {}) {
   F.rbox(0, 4.1, 1.2, ein + 1.5, 0.28, 2.9, 0.14, rand, { seg: 1, bottom: true });
   // Drehtür: zwei gläserne Wangen, dazwischen offen, vier Flügel über Kreuz, ein Deckel. Ein geschlossener Zylinder sah aus wie
   // eine leere Litfaßsäule. Der Deckel liegt über 2,5 m: Darunter klappt, wer vorbeigeht, den Schirm zu (grossstadt-test)
+  // Ihre Achse liegt im Glas, die hintere Hälfte denkt man sich drinnen: Sie stand einen Viertelmeter vor der Fassade
+  const vorn = 0.05;
   for (const s of [-1, 1]) {
     const [a, e] = s < 0 ? [-Math.PI / 2, -0.62] : [0.62, Math.PI / 2];
-    G.lathe(0, 0.15, 0.33, [[1.06, 0], [1.06, 2.39]], HELLGLAS, { seg: near ? 4 : 2, a0: a, a1: e, top: false, licht: true });
-    if (near) F.box(s * Math.sin(0.62) * 1.06, 0.15, 0.33 + Math.cos(0.62) * 1.06, 0.1, 2.39, 0.1, STAHL, { skip: 'tb' });
+    G.lathe(0, 0.15, vorn, [[1.06, 0], [1.06, 2.39]], HELLGLAS, { seg: near ? 4 : 2, a0: a, a1: e, top: false, licht: true });
+    if (near) F.box(s * Math.sin(0.62) * 1.06, 0.15, vorn + Math.cos(0.62) * 1.06, 0.1, 2.39, 0.1, STAHL, { skip: 'tb' });
   }
-  if (near) F.lathe(0, 2.53, 0.33, [[0, 0], [1.12, 0], [1.12, 0.3], [0, 0.3]], STAHL, { seg: 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
+  if (near) F.lathe(0, 2.53, vorn, [[0, 0], [1.12, 0], [1.12, 0.3], [0, 0.3]], STAHL, { seg: 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
   if (near) {
-    for (const s of [-1, 1]) b.at(0, 0, 0.33, (s * Math.PI) / 4, () => {
+    for (const s of [-1, 1]) b.at(0, 0, vorn, (s * Math.PI) / 4, () => {
       // (ein Flügel ist die vordere Hälfte seiner Ebene, die andere steckt im Haus)
       G.rect((-s * 0.98) / 2, 0.2, 0, 0.98, 2.3, GLAS, { g: [1.1, 0.9], beide: true });
       for (const x of [0.04, 0.95]) F.box(-s * x, 0.15, 0, 0.07, 2.39, 0.07, STAHL, { skip: 'tb' });
@@ -381,10 +383,10 @@ export const HOCHHAEUSER = {
         pfeiler(b, g, y0, y1, 5.4, 0.35, 0.22, b.T, WHITE);
         if (i) prism(F, chamfer(w - 2, w - 3, 0, (x + teile[i - 1][0]) / 2, cz), y0 - 1.5, y0, STAHL, { top: false });
         const v = teile[i + 1];
-        if (v) busch(b, x + Math.sign(x - v[0]) * (w / 2 - 0.9), y1 + 1.3, cz + 7, 1.5, i % 2 ? CITY.leafDark : CITY.leaf);
+        if (v) busch(b, x + Math.sign(x - v[0]) * (w / 2 - 0.9), y1 + 1, cz + 7, 1.5, i % 2 ? CITY.leafDark : CITY.leaf);
       });
       dach(b, chamfer(19, 17, 0, 1.4, cz), 112, [[3, cz - 2, 8, 3.4, 8]]);
-      flugfeuer(b, [[3, 116.4, cz - 2]]);
+      flugfeuer(b, [[3, 116.28, cz - 2]]);
       return { w: 32, d: 28, h: 117 };
     },
   },
@@ -465,7 +467,7 @@ export const HOCHHAEUSER = {
         prism(F, grow(g, 0.5), y1 - 0.9, y1 + 0.5, STEIN, { bottom: true });
         for (const s of [-1, 1]) F.box(s * (w / 2 - 0.4), y1 + 0.5, cz + d / 2 - 0.4, 1, 2.2, 1, STEIN, { skip: 'b' });
       });
-      lichtring(b, chamfer(12.9, 11.9, 0, 0, cz), 80.7, 81.3, 0xffd48a);
+      lichtring(b, chamfer(12.7, 11.7, 0, 0, cz), 80.7, 81.3, 0xffd48a);
       F.box(0, 92.5, cz, 6, 4, 5, KUPFER, { skip: 'b' });
       mast(b, 0, 96.5, cz, 11, 0.35, 0.12);
       return { w: 28, d: 26, h: 108 };

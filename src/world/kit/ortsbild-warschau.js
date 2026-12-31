@@ -483,7 +483,7 @@ function loewenhaus(b) {
     F.extrude([[-1.9, 12.8], [-0.3, 12.8], [-1.1, 13.24]], 0.12, 0.13, sims, FLACH);
     F.rod([1.16, 11.6, -0.17], [1.16, 11.9, -0.17], 0.09, rinne, { seg: 6, caps: true });
     F.box(1.16, 11.86, -0.17, 0.26, 0.26, 0.26, rinne, { bottom: true });
-    for (const x of [-1.86, -0.56]) fenster(b, x, 9.86, 0.74, 1, { holz: dunkel, quer: 1 });
+    b.at(0, 0, -0.07, 0, () => { for (const x of [-1.86, -0.56]) fenster(b, x, 9.86, 0.74, 1, { holz: dunkel, quer: 1 }); }); // (der Giebel steht etwas zurück)
     // das Dach fällt vom Nachbarn zur Gasse hin, drei Gauben schauen hinaus
     const dach = x => OBEN - k * (x + r);
     F.poly([[-r + 0.02, 9, -TIEF], [-r + 0.02, dach(-r) - 0.05, -TIEF], [r, dach(r) - 0.05, -TIEF], [r, 9, -TIEF]], brand);

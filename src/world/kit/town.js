@@ -1086,9 +1086,9 @@ defs.messe = {
     b.at(0, 0, -3, 0, () => {
       b.glasband(0, 0.1, 0.02, ew, eh - 0.3, mix(PAL.glass, PAL.glassDark, 0.3), 6, { g: [1.12, 0.82] });
       if (near) for (let i = 0; i <= 6; i++) F.box(-ew / 2 + (i * ew) / 6, 0, 0.08, 0.16, eh, 0.16, R_FRAME_CITY);
-      // Drehtür in der Mitte
-      F.lathe(0, 0, 0.9, [[1.2, 0], [1.2, 2.6]], mix(PAL.glass, 0xffffff, 0.2), { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
-      F.lathe(0, 2.6, 0.9, [[1.35, 0], [1.35, 0.3], [0, 0.3]], R_FRAME_CITY, { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2 });
+      // Drehtür in der Mitte, halb im Glas (sie stand frei davor, ihr Deckel hatte keine Unterseite)
+      F.lathe(0, 0, 0.1, [[1.2, 0], [1.2, 2.6]], mix(PAL.glass, 0xffffff, 0.2), { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
+      F.lathe(0, 2.6, 0.1, [...(near ? [[1.2, 0]] : []), [1.35, 0], [1.35, 0.3], [0, 0.3]], R_FRAME_CITY, { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2 });
     });
     for (const s of [-1, 1]) b.at(s * ew / 2, 0, -5.5, s * Math.PI / 2, () => G.rect(0, 0.1, 0.02, 5, eh - 0.3, mix(PAL.glass, PAL.glassDark, 0.3), { g: [1.12, 0.82] }));
     F.rbox(0, eh, -4.2, 22, 0.55, 8.4, 0.5, PAL.concrete, { seg: near ? 3 : 1, bottom: true, prof: [[0, 0], [0, 0.45], [0.08, 0.55]], ks: [0.9, 1, 1.05] });

@@ -105,7 +105,7 @@ function traeger(b, x0, x1) {
     F.box(xm, BAHN.y - 0.16, s * 0.75, L, 0.16, 0.09, PAL.steel, { skip: 'lrb' });
     const z = s * (T.z + 0.02);
     const p = Math.round(L / 3);
-    for (let i = 0; i < p; i++) F.box(x0 + ((i + 0.5) / p) * L, T.o + 0.09, z, 0.07, 0.86, 0.07, STAHL, { skip: 'b' });
+    for (let i = 0; i < p; i++) F.box(x0 + ((i + 0.5) / p) * L, T.o + 0.09, z, 0.07, 0.93, 0.07, STAHL, { skip: 'b' });
     for (const y of [0.5, 0.92]) F.box(xm, T.o + 0.09 + y, z, L, 0.055, 0.055, STAHL_HELL, { skip: 'lr' });
   }
 }
@@ -154,7 +154,7 @@ def('msBogen', 'bahn', {}, (b) => {
       am(((i + 0.5) / m) * L, () => {
         for (const s of [-1, 1]) {
           F.box(0, T.u, s * (T.z + 0.12), 0.09, T.o - T.u, 0.12, STAHL_HELL, { skip: 'tb' });
-          if (i % 2) F.box(0, T.o + 0.09, s * T.z, 0.07, 0.86, 0.07, STAHL, { skip: 'b' });
+          if (i % 2) F.box(0, T.o + 0.09, s * T.z, 0.07, 0.93, 0.07, STAHL, { skip: 'b' });
         }
         if (i % 2 === 0) F.box(0, T.u + 0.02, 0, 0.14, 0.28, 2 * T.z - 0.14, STAHL_HELL, { skip: 'tfk' });
       });

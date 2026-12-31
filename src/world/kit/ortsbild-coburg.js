@@ -325,7 +325,7 @@ function fahnen(b) {
       const [u0, u1] = [0.09 + w * (k + j / 2), 0.09 + w * (k + (j + 1) / 2)];
       F.quad([x + u0, 3.5, z + falte(u0) * 1.6], [x + u1, 3.5, z + falte(u1) * 1.6], [x + u1, 10.7, z + falte(u1) * 0.3], [x + u0, 10.7, z + falte(u0) * 0.3], farbe, { beide: true });
     }
-    if (!i && !lod) for (let k = 0; k < 12; k++) { const a = k * PI / 6; F.rect(x + 0.9 + sin(a) * 0.5, 7.6 + cos(a) * 0.5, z + 0.17, 0.12, 0.12, LACK.sonne); }
+    if (!i && !lod) for (let k = 0; k < 12; k++) { const a = k * PI / 6; const [u, y] = [0.9 + sin(a) * 0.5, 7.6 + cos(a) * 0.5]; F.rect(x + u, y, z + falte(u) * (1.6 - 1.3 * (y - 3.5) / 7.2) + 0.03, 0.12, 0.12, LACK.sonne); } // (sie folgen den Falten des Tuchs)
   }
 }
 

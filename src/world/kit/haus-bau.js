@@ -102,7 +102,6 @@ export function icon3d(b, kind, stab) {
       break;
     case 'pig':
       F.ball(0, -0.34, 0, 0.24, 0xf4a6c0, { ws: 9, hs: 6, sz: 0.8 });
-      F.cyl(0, -0.4, 0, 0.09, 0.09, 0.01, 0xf4a6c0, { seg: 6 });
       b.xf([0.22, -0.36, 0], [0, 0, -Math.PI / 2], 1, () => F.cyl(0, 0, 0, 0.09, 0.08, 0.08, mix(0xf4a6c0, 0xe5483a, 0.3), { seg: 7 }));
       for (const s of [-1, 1]) {
         F.cyl(-0.1, -0.62, s * 0.1, 0.04, 0.05, 0.12, 0xf4a6c0, { seg: 5, bottom: true });

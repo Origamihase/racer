@@ -156,7 +156,8 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
       F.cyl(tx, H0 + 23.9, tz, 0.45, 0.35, 2.4, D.light, { seg: 5 });
       F.ball(tx, H0 + 26.6, tz, 0.4, D.gold, { ws: 6, hs: 3 });
       if (near) for (let k = 0; k < 3; k++) {
-        b.at(tx, 0, tz, a + (k - 1) * 0.6, () => b.at(0, 0, 3.95, 0, () => flatArch(b, 0, 6 + k * 8, 1.2, 2.8, null, D.pane)));
+        const y = 6 + k * 8; // jedes Fenster auf der Mitte einer der zwölf Seiten
+        b.at(tx, 0, tz, a + ((k - 1) * Math.PI) / 6, () => b.at(0, 0, (4 - y / 180) * Math.cos(Math.PI / 12), 0, () => flatArch(b, 0, y, 1.2, 2.8, null, D.pane)));
       }
     }
     // Tambour und Glocke (unten stark gekehlt, oben gewölbt), alles aus Sandstein; dunkle Flecken am Fuß
@@ -250,9 +251,9 @@ landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, titl
     F.cyl(-36, 45, -34, 7.4, 7.4, 1.0, C.sand, { seg: near ? 14 : 8, bottom: true });
     b.dach(() => F.lathe(-36, 46, -34, [[7.0, 0], [5.2, 6], [2.2, 13], [0.3, 18]], C.roof, { seg: near ? 14 : 8, g: [0.86, 1.06] }));
     F.ball(-36, 64.4, -34, 0.6, CITY.gold, { ws: 6, hs: 3 });
-    if (near) for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * TAU + 0.4;
-      b.at(-36 + Math.sin(a) * 6.95, 0, -34 + Math.cos(a) * 6.95, a, () => G.rect(0, 38, 0.03, 1.0, 2.2, C.pane));
+    if (near) for (const k of [1, 5, 9, 13]) {
+      const a = ((k + 0.5) / 16) * TAU; // Mitte einer Turmseite (aus Naturstein hat er 16), dort liegt die Scheibe auf der Wand
+      b.at(-36 + Math.sin(a) * 6.64, 0, -34 + Math.cos(a) * 6.64, a, () => G.rect(0, 38, 0.03, 1.0, 2.2, C.pane));
     }
     // Mitte: Burgamtmannshaus und kleinere Häuser
     castleHouse(b, -12, 19, -28, 20, 12, 10, 9, { dormers: 3, rows: 2 });
@@ -918,7 +919,7 @@ landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', s
       G.rect(0, 18.53, zf + 7.54, 19, 1.95, fries, { uv: atlasUV('s:kurhaus') });
       for (const s of [-1, 1]) G.rect(s * 13, 18.53, zf + 7.54, 7, 1.95, fries);
       // Kartusche mit geschwungenem Rand. Kleine Voluten statt der einzelnen Gravuren.
-      b.xf([0, 23.29, zf + 7.63], [0, 0, 0], [0.82, 1, 1], () => {
+      b.xf([0, 23.29, zf + 7.52], [0, 0, 0], [0.82, 1, 1], () => {
         F.disc(0, 0, 0, 2.34, C.shade, { seg: 16 });
         for (const s of [-1, 1]) for (const y of [-1.25, 0, 1.25]) {
           F.disc(s * (y ? 2 : 2.36), y, 0.03, 0.66, C.shade, { seg: 6 });

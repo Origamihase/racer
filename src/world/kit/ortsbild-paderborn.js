@@ -435,7 +435,7 @@ function ostwand(b) {
   F.box(0, FIRST + 0.8, -0.25, 0.3, 2.7, 0.3, hell); F.box(0, FIRST + 2.3, -0.25, 1.3, 0.3, 0.3, hell, { bottom: true });
   if (lod) return;
   F.extrude(arch(0, 12.4, 6, 12, 14, true), 0, 0.16, hell, { caps: 'f', holes: [arch(0, 11.7, 6, 11.6, 14, true)] });
-  for (const s of [-1, 1]) for (let i = 1; i < 15; i++) F.box((s * i * w) / 15, FIRST + 1.1 - (i * 9.5) / 15, -0.2, 0.34, 0.5, 0.3, hell, { skip: 'b' });
+  for (const s of [-1, 1]) for (let i = 1; i < 15; i++) F.box((s * i * w) / 15, FIRST + 1 - (i * (FIRST - 18)) / 15, -0.2, 0.34, 0.5, 0.3, hell, { skip: 'b' });
 }
 /** Eine der vier Kapellen: Giebel mit Vierpass und Fenster. */
 function kapelle(b, i) {

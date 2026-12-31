@@ -321,9 +321,10 @@ function kran(b, x) {
   // die beiden Räder der Winde
   for (const [u, y, r, v] of [[-0.95, 2.12, 0.62, 0.42], [0.72, 1.3, 0.34, 0.4]]) b.at(x + u, y, z + v, 0, () => {
     F.extrude(circle(r, lod ? 8 : 16), -0.06, 0.06, grau, { holes: lod ? [] : [circle(r * 0.78, 16)], bottom: true });
-    if (!lod) { for (let i = 0; i < 3; i++) b.xf([0, 0, 0], [0, 0, (i * Math.PI) / 3], 1, () => F.box(0, -r * 0.8, 0, 0.07, r * 1.6, 0.06, grau, { bottom: true })); F.cyl(0, -0.09, 0, 0.1, 0.1, 0.18, grau, { seg: 6 }); }
+    if (!lod) { for (let i = 0; i < 3; i++) b.xf([0, 0, 0], [0, 0, (i * Math.PI) / 3], 1, () => F.box(0, -r * 0.8, 0, 0.07, r * 1.6, 0.06, grau, { bottom: true })); F.rod([0, 0, 0.09], [0, 0, 0.06 - v], 0.09, grau, { seg: 6, caps: true }); }
   });
   F.rod([x - 1.05, 2.12, z + 0.1], [x + 0.2, 2.12, z + 0.1], 0.13, grau, { seg: lod ? 4 : 7 });
+  if (!lod) for (const u of [-0.6, 0.1]) F.box(x + u, 1.87, z + 0.1, 0.12, 0.3, 0.22, grau, { skip: 'b' }); // Lager der Trommel
   // Ausleger, Seile und Haken
   const [fuss, spitze] = [[x + 0.25, 0.7, z], [x + 4.1, 7.2, z]];
   F.rod(fuss, spitze, 0.17, holz, { seg: lod ? 4 : 7 });

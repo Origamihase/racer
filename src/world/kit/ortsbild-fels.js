@@ -337,7 +337,7 @@ export const schlossberg = uhr => teil(42, 14, 40, b => {
   const oben = 25;
   F.extrude([[-1.4, oben - 3.4], [15.2, oben - 3.4], [15, oben + 0.5], [-1.2, oben + 1.1]], -7.2, -6.2, stiege.bastei);
   if (!lod) F.extrude([[-1.4, oben + 1.1], [15.2, oben + 0.5], [15.2, oben + 0.72], [-1.4, oben + 1.32]], -7.3, -6.05, stiege.stein);
-  for (const [x, g] of [[5.4, 4.4], [8.2, 5], [11.4, 4.6]]) spruce(b, x, oben - 0.2, -8.4, 0.7, g);
+  for (const [x, g] of [[5.4, 4.4], [8.2, 5], [11.4, 4.6]]) spruce(b, x, hoehe(x, -8.4) - 0.3, -8.4, 0.7, g);
   b.xf([-4.4, oben - 0.4, -5.6], [0, 0, 0], 0.62, () => uhr.bau(b));
   // Die Stiege: vier Läufe, jeder auf seiner Stützmauer
   const wege = [[-3, 0.2, 7.5, 5.2, -1.5], [7.5, 5.2, -1.5, 10.4, -2.6], [-1.5, 10.4, 6.5, 15.4, -3.8], [6.5, 15.4, 0.5, 20.4, -5]];

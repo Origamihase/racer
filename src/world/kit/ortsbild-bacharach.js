@@ -126,7 +126,7 @@ function schornstein(b) {
   b.at(5.4, 0, -T / 2, 0, () => {
     b.mauerwerk([ofen], () => F.box(0, FIRST - 0.7, 0, 1.02, 1.42, 0.72, ofen, { skip: 'tb' }));
     b.dach(() => F.box(0, FIRST + 0.7, 0, 1.08, 0.08, 0.78, sockel, { bottom: true }));
-    for (const s of [-1, 1]) for (const z of [-0.26, 0.26]) if (!lod || z > 0) F.box(s * 0.4, FIRST + 0.76, z, 0.05, 0.28, 0.05, eisen, { skip: 'tb' });
+    for (const s of [-1, 1]) for (const z of [-0.26, 0.26]) if (!lod || z > 0) F.box(s * 0.4, FIRST + 0.76, z, 0.05, 0.42, 0.05, eisen, { skip: 'tb' });
     const n = lod ? 3 : 7;
     const rund = (q, y) => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * Math.PI; return [Math.cos(a) * q, FIRST + y + Math.sin(a) * q * 0.44]; });
     b.dach(() => F.extrude(outward([...rund(0.62, 1), ...rund(0.57, 0.98).reverse()]), -0.46, 0.46, haube, { caps: 'fb', bottom: true }));

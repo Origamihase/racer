@@ -256,7 +256,7 @@ export function registerNordenOsten(T) {
       if (near) {
         b.xf([0, 2.0, 0.12], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.32, 0.09, C.pine, { seg: 10, tube: 4 }));
         F.ball(0, 1.72, 0.2, 0.08, C.log, { ws: 5, hs: 3 });
-        for (const x of [-1.0, 1.0]) (L ?? F).ball(x, 2.4, 0.25, 0.14, C.lamp, { ws: 6, hs: 4 });
+        for (const x of [-1.0, 1.0]) (L ?? F).ball(x, 2.4, 0.13, 0.14, C.lamp, { ws: 6, hs: 4 });
       }
     });
     for (const [x, z, h] of [[-17, -19, 7], [-14, -21.2, 8.5], [15, -21, 7.5], [17.5, -17, 6], [-18, -11, 5.5], [1.5, -21.8, 6.5]]) snowSpruce(b, x, z, h);

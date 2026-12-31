@@ -239,6 +239,6 @@ export const martinBamberg = quader(bauwerk(30, 17, 27.2, b => {
     F.box(0, 3.45, -0.5, 1.7, 0.2, 0.5, zier, { skip: 'b' });
     F.rod([-0.5, 3.9, -0.5], [0.35, 3.95, -0.5], 0.24, hell, { seg: lod ? 5 : 8, caps: true });
     F.ball(-0.62, 4.2, -0.48, 0.28, hell, { ws: 7, hs: 5 });
-    if (!lod) { F.rod([-0.55, 3.74, -0.4], [-0.95, 3.72, -0.36], 0.08, hell, { seg: 5, caps: true }); F.rod([0.5, 3.85, -0.5], [0.75, 4.1, -0.48], 0.05, hell, { seg: 4, caps: true }); }
+    if (!lod) { F.rod([-0.55, 3.74, -0.4], [-0.95, 3.72, -0.36], 0.08, hell, { seg: 5, caps: true }); F.rod([0.33, 3.9, -0.5], [0.75, 4.1, -0.48], 0.05, hell, { seg: 4, caps: true }); }
   });
 }), STEINTON, BAMBERG.zier, BAMBERG.tief);

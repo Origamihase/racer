@@ -139,8 +139,8 @@ export const theaterLissabon = bauwerk(41, 16, 15.1, b => {
   const [yg, hg] = [oben + 1.76, 2.5];
   b.at(0, 0, z + tief2 + 0.02, 0, () => {
     if (!lod) {
-      for (let i = -2; i <= 2; i++) { G.disc(i * 2.2, oben + 1, 0.0, 0.32, hell, { seg: 12 }); G.disc(i * 2.2, oben + 1, 0.02, 0.18, tief, { seg: 10 }); }
-      for (let i = 0; i < 4; i++) F.box((i - 1.5) * 2.2, oben + 0.9, 0, 1.2, 0.2, 0.1, hell, { skip: 'k' });
+      for (let i = -2; i <= 2; i++) { G.disc(i * 2.2, oben + 1, -0.1, 0.32, hell, { seg: 12 }); G.disc(i * 2.2, oben + 1, -0.08, 0.18, tief, { seg: 10 }); }
+      for (let i = 0; i < 4; i++) F.box((i - 1.5) * 2.2, oben + 0.9, -0.07, 1.2, 0.2, 0.1, hell, { skip: 'k' });
     }
     F.extrude([[-6.2, yg], [6.2, yg], [0, yg + hg]], -tief2, -0.12, stein, { caps: 'f' });
     // schräge Gesimse

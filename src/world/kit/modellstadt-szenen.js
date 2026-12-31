@@ -140,7 +140,7 @@ function bahnhof(b) {
       F.box(x, 3.1, vorn - 0.3, 3.1, 0.16, 0.12, STAHL, { skip: 'k' });
       for (const dx of tuer ? [-1.05, 0, 1.05] : [-0.75, 0.75]) F.box(x + dx, 0.14, vorn - 0.3, 0.12, tuer ? 3 : 4.3, 0.12, STAHL, { skip: 'kb' });
       F.box(x, 0.14, vorn - 0.3, 3.1, tuer ? 0.14 : 0.75, 0.12, STAHL, { skip: 'k' });
-      if (nah && tuer) for (const dx of [-0.14, 0.14]) F.box(x + dx, 1.05, vorn - 0.2, 0.05, 0.5, 0.05, CITY.gold);
+      if (nah && tuer) for (const dx of [-0.14, 0.14]) F.box(x + dx, 1.05, vorn - 0.29, 0.05, 0.5, 0.1, CITY.gold, { skip: 'k' });
     }
   }
   // Bahnsteig: Platte mit heller Kante (der weiße Streifen an der Bahnsteigkante)
@@ -356,7 +356,7 @@ function bauplatz(b) {
     F.rbox(0, 3.0, -1.6, 5.2, 0.24, 3.9, 0.6, PAL.red, { seg: 3, bottom: true });
     F.rbox(0, 3.24, -1.6, 4.3, 0.2, 3.0, 0.5, PAL.chalk, { seg: 3 });
     if (nah) {
-      F.box(0, 0.92, 0.22, 4.1, 0.08, 0.5, HOLZ);
+      F.box(0, 0.92, 0.17, 4.1, 0.08, 0.6, HOLZ);
       for (let i = 0; i < 7; i++) F.box(-1.75 + i * 0.58, 1.0, 0.22, 0.42, 0.12 + (i % 3) * 0.05, 0.36, [PAL.signBlue, PAL.chalk, PAL.signBlue, PAL.red][i % 4]);
     }
   });
@@ -508,6 +508,7 @@ function studio(b) {
     leuchte(b, -4.8, S, -1.3, 0.75);
     leuchte(b, 1.9, S, -1.1, -0.7);
     b.at(4.05, S, -3.5, -0.35, () => {
+      if (nah) for (const sx of [-1, 1]) for (const sz of [-1, 1]) F.box(sx, 0.01, sz * 0.36, 0.1, 0.16, 0.1, PAL.darkMetal, { skip: 'tb' });
       F.rbox(0, 0.12, 0, 2.4, 0.42, 1.0, 0.16, PAL.awning[2], { seg: 2 });
       F.rbox(0, 0.5, -0.42, 2.4, 0.62, 0.3, 0.12, PAL.awning[2], { seg: 2 });
       for (const s of [-1, 1]) F.rbox(s * 1.12, 0.12, 0.02, 0.28, 0.72, 1.0, 0.1, PAL.awning[2], { seg: 2 });
@@ -760,7 +761,10 @@ function stapler(b, hoch) {
   L.ball(0.4, 2.47, -1.1, 0.1, PAL.orange, { ws: 8, hs: 5 });
   // Lenkrad
   F.rod([0, 0.88, 0.39], [0, 1.3, 0.1], 0.03, PAL.darkMetal, { seg: 5 });
-  b.xf([0, 1.32, 0.08], [-0.6, 0, 0], 1, () => F.torus(0, 0, 0, 0.2, 0.028, CITY.ink, { seg: nah ? 14 : 8, tube: 4 }));
+  b.xf([0, 1.32, 0.08], [-0.6, 0, 0], 1, () => {
+    F.torus(0, 0, 0, 0.2, 0.028, CITY.ink, { seg: nah ? 14 : 8, tube: 4 });
+    if (nah) for (const a of [0, 2.1, 4.2]) F.rod([0, -0.02, 0], [Math.sin(a) * 0.19, 0, Math.cos(a) * 0.19], 0.018, CITY.ink, { seg: 4 });
+  });
   // Räder
   for (const [z, r] of [[0.42, 0.36], [-1.2, 0.3]]) for (const s of [-1, 1]) {
     b.xf([s * 0.62, r, z], [0, 0, Math.PI / 2], 1, () => {
@@ -773,7 +777,7 @@ function stapler(b, hoch) {
   for (const s of [-1, 1]) F.box(s * 0.42, 0.12, 0.92, 0.12, M, 0.16, PAL.darkMetal, { skip: 'b' });
   for (const y of [0.3, M * 0.5, M]) F.box(0, y, 0.92, 0.84, 0.1, 0.12, PAL.darkMetal, { skip: 'lr' });
   F.box(0, hoch - 0.05, 1.03, 1.0, 0.62, 0.08, PAL.darkMetal);
-  for (const s of [-1, 1]) F.box(s * 0.32, hoch, 1.68, 0.13, 0.07, 1.3, PAL.steel);
+  for (const s of [-1, 1]) F.box(s * 0.32, hoch + 0.1, 1.68, 0.13, 0.07, 1.3, PAL.steel);
   // Palette auf der Gabel
   F.box(0, hoch + 0.17, 1.72, 1.5, 0.06, 1.2, HOLZ);
   for (const s of [-1, 0, 1]) F.box(s * 0.65, hoch + 0.07, 1.72, 0.14, 0.1, 1.2, HOLZ, { skip: 't' });
@@ -911,7 +915,7 @@ function buersten(b) {
     const [x, z] = [-3.55 + Math.cos(a) * 0.24, 0.75 + Math.sin(a) * 0.24];
     const [x1, z1] = [-3.55 + Math.cos(a) * 0.5, 0.75 + Math.sin(a) * 0.5];
     F.rod([x, 0.4, z], [x1, 1.75, z1], 0.03, CITY.wood, { seg: 5 });
-    F.frust(x1, 1.72, z1, 0.2, 0.2, 0.42, 0.3, 0.42, [PAL.gold, PAL.red, PAL.signBlue][i % 3], { skip: 'b' });
+    F.frust(x1, 1.72, z1, 0.2, 0.2, 0.42, 0.3, 0.42, [PAL.gold, PAL.red, PAL.signBlue][i % 3], { skip: nah ? '' : 'b' });
   }
   b.xf([0, 7.95, 0.3], [0, 0, -0.18], 1, () => {
     F.rbox(-0.7, 0.1, 0, 2.6, 0.34, 0.5, 0.2, PAL.red, { seg: 3, bottom: true });
@@ -1114,7 +1118,7 @@ function feuerwehr(b) {
       }
       G.rect(s * 2.95, 1.75, 1.186, 1.0, 0.8, PAL.glassDark, { licht: true });
       G.rect(s * 1.7, 1.75, 1.186, 1.1, 0.8, PAL.glassDark, { licht: true });
-      if (nah) for (const x of [2.36, 1.05]) F.rect(s * x, 0.95, 1.19, 0.03, 1.75, PAL.darkMetal);
+      if (nah) for (const [x, z] of [[2.36, 1.19], [1.12, 1.16]]) F.rect(s * x, 0.95, z, 0.03, 1.75, PAL.darkMetal);
       if (nah) F.box(s * 3.55, 1.9, 1.32, 0.12, 0.5, 0.2, CITY.ink);
       for (const x of [-2.5, 2.45]) F.rect(s * x, 0.5, 1.208, 1.5, 0.62, CITY.ink);
     });
@@ -1153,7 +1157,7 @@ function alienszene(b) {
   rahmen(b, FAEHRE.x, 0.12, FAEHRE.z, FAEHRE.ry, () => {
     raumfaehre(b);
     // offene Ladeluke oben: die beiden Klappen stehen auf, dazwischen schaut das Alien heraus, zum Fahrer gedreht
-    for (const s of [-1, 1]) b.xf([0.4, 3.78, s * 1.02], [s * 0.95, 0, 0], 1, () => F.box(0, 0, 0, 4.2, 1.2, 0.1, mix(PAL.chalk, PAL.stone, 0.25)));
+    for (const s of [-1, 1]) b.xf([0.4, 3.67, s * 1.02], [s * 0.95, 0, 0], 1, () => F.box(0, 0, 0, 4.2, 1.2, 0.1, mix(PAL.chalk, PAL.stone, 0.25)));
     F.box(0.4, 3.9, 0, 4.1, 0.14, 1.5, CITY.ink, { skip: 'b' });
     b.at(1.0, 5.55, 0, -FAEHRE.ry - 0.5, () => alien(b, 1.5));
     return {};
@@ -1363,7 +1367,7 @@ function toiletten(b) {
       });
       // Rahmen, halb zugezogene Vorhänge, Blumenkasten
       for (const [dx, y, w, h] of [[0, 0.55, 2.5, 0.1], [0, 2.85, 2.5, 0.1], [-1.2, 0.62, 0.1, 2.25], [1.2, 0.62, 0.1, 2.25]]) F.box(x + dx, y, 0.03, w, h, 0.12, PAL.frame, { skip: 'k' });
-      for (const s of [-1, 1]) for (let k = 0; k < (nah ? 3 : 1); k++) F.box(x + s * (1.02 - k * 0.12), 0.68, -0.32 - (k % 2) * 0.05, nah ? 0.12 : 0.34, 2.12, 0.05, k % 2 ? PAL.signYellow : mix(PAL.signYellow, PAL.orange, 0.3));
+      for (const s of [-1, 1]) for (let k = 0; k < (nah ? 3 : 1); k++) F.box(x + s * (1.02 - k * 0.12), 0.68, -0.28 - (k % 2) * 0.05, nah ? 0.12 : 0.34, 2.3, 0.05, k % 2 ? PAL.signYellow : mix(PAL.signYellow, PAL.orange, 0.3));
       if (nah) b.flowerBox(x, 0.56, 2.2, [PAL.red, PAL.blossom[1], PAL.orange][i + 1]);
     }
   });
@@ -1472,6 +1476,8 @@ function heft(b) {
   // (das Heft steht senkrecht davor: Schriftfelder haben keine Neigung)
   const y = h / 2 + 0.5;
   F.box(0, 0.3, 1.15 - 0.35, w + 0.25, h + 0.4, 0.5, PAL.chalk, { skip: 'b' });
+  // die Leiste, auf der es steht (es schwebte 30 cm über dem Boden und einen halben Meter vor der Pappe)
+  F.box(0, 0, 0.55, w + 1.2, 0.31, 1.3, pappe, { skip: 'b' });
   return { w: w + 1.2, d: 18.8, h: h + 2, schrift: [{ key: 'heft', x: 0, y, z: 1.15 - 0.35 + 0.29, ry: 0, w }] };
 }
 

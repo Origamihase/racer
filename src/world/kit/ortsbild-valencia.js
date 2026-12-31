@@ -222,7 +222,7 @@ export const plazaValencia = quader(klinker(bauwerk(46, 17, 26.4, b => {
         F.extrude(s > 0 ? q : q.reverse(), 0, 0.36, stein, { caps: 'f' });
         if (!lod) for (let i = 1; i < 6; i++) F.ball(s * 2.8 * (1 - i / 6), 12 + (3.85 * i) / 6, 0.26, 0.11, stein, { ws: 5, hs: 4 });
       }
-      F.disc(0, 8.05, 0.12, 0.5, dunkel, { seg: lod ? 6 : 12 });
+      F.disc(0, 8.05, 0.015, 0.5, dunkel, { seg: lod ? 6 : 12 });
       F.cyl(0, 9.6, 0.25, 0.14, 0.02, 0.6, stein, { seg: 4 });
       F.cyl(0, 15.6, 0.2, 0.12, 0.02, 0.5, stein, { seg: 4 });
       // die Galerie: Figuren unter Spitzbögen

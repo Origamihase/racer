@@ -452,6 +452,8 @@ export const ARTEN = {
       });
       [-1.12, 1.12].forEach((x, i) => {
         F.lathe(x, TRESEN, 0.12, [[0.07, 0], [0.1, 0.1], [0.06, 0.2], [0.075, 0.24]], [0x7cc7ee, 0xf6e3b8][i], { seg: 10, top: false, crease: -1 });
+        // (Stiele: Ohne sie schwebte der Strauß über der Vase, und von unten sah man hinein)
+        F.lathe(x, TRESEN + 0.19, 0.12, [[0.055, 0], [0.19, 0.05]], CITY.leafDark, { seg: 10, top: false, k: 0.8 });
         strauss(b, x, TRESEN + 0.23, 0.12, 0.2, 0.17, farben[i + 2], 8, 0.08);
       });
       reihe(6, 2.5, (x, i) => topf(b, x, REGAL[0], REGAL_Z, 0.09, 0.13, farben[i % 5][0], [0xc0694d, WEISS][i % 2]));

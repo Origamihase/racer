@@ -111,7 +111,7 @@ export const kirchenBurghaun = davorFrei(teil(43, 17.6, 36, b => {
     }
     for (let i = 0; i < 5; i++) F.box(0, 0.01, 0.5 + (4 - i) * 0.36, 9, (i + 1) * 0.2, 0.38, STEIN.rotsand, { skip: 'bk' });
     // Obelisken an den Ecken, Kugeln auf den Schultern des Giebels und auf der Spitze
-    beide(s => { F.frust(s * 6.45, h + 1.6, -0.2, 0.55, 0.55, 0.12, 0.12, 3.1, sandrot); F.ball(s * 3.75, h + 6.1, -0.2, 0.36, sandrot, { ws: 7, hs: 5 }); });
+    beide(s => { F.frust(s * 6.45, h + 1.6, -0.2, 0.55, 0.55, 0.12, 0.12, 3.1, sandrot); F.ball(s * 3.75, h + 5.54, -0.2, 0.36, sandrot, { ws: 7, hs: 5 }); });
     F.ball(0, h + 8.4, -0.2, 0.42, sandrot, { ws: 8, hs: 6 });
   });
   b.at(x + w / 2, 0, vorn - d / 2, PI / 2, () => {

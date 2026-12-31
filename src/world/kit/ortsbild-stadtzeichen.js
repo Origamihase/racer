@@ -116,7 +116,7 @@ const fries = mix(mix(LACK.ocker, STEIN.gelbsand, 0.55), weiss, 0.12);
 function kandelaber(b, x, z) {
   const { F, lod } = b;
   F.cyl(x, 0, z, 0.3, 0.22, 0.7, P.ink, { seg: lod ? 5 : 8 });
-  F.cyl(x, 0.7, z, 0.09, 0.07, 3.3, P.ink, { seg: 5 });
+  F.cyl(x, 0.7, z, 0.09, 0.07, 3.45, P.ink, { seg: 5 });
   F.rod([x - 0.62, 3.7, z], [x + 0.62, 3.7, z], 0.05, P.ink, { seg: 4 });
   for (const [u, y] of [[-0.6, 4], [0, 4.35], [0.6, 4]]) F.ball(x + u, y, z, 0.24, FASSADE.licht, { ws: lod ? 5 : 8, hs: lod ? 3 : 6 });
 }

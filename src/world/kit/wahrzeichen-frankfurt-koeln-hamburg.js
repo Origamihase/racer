@@ -472,7 +472,10 @@ landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Röm
   });
   if (near) {
     // Fahnenstangen am Mittelhaus, schlicht
-    for (const x of [-9.8, 0.8]) F.cyl(x, 4.6, 0.6, 0.05, 0.04, 4.2, PAL.darkMetal, { seg: 5 });
+    for (const x of [-9.8, 0.8]) {
+      F.cyl(x, 4.6, 0.6, 0.05, 0.04, 4.2, PAL.darkMetal, { seg: 5 });
+      for (const y of [4.8, 5.7]) F.box(x, y, 0.35, 0.06, 0.06, 0.5, PAL.darkMetal, { skip: 'k' });
+    }
     G.rect(-4.5, 0.02, 0.4, 0.1, 0.1, R.door);
   }
   return { w: 43.6, d: 15, h: 25 };
@@ -654,7 +657,10 @@ export function dial(b, x, y, r, base = MICHEL.slate) {
     G.rect(x, y - 0.15, 0.32, r * 0.9, 0.3, CITY.gold);
     return;
   }
-  b.xf([x, y, 0.3], [Math.PI / 2, 0, 0], 1, () => G.torus(0, 0, 0, r * 0.95, r * 0.06, CITY.gold, { seg: 20, tube: 4 }));
+  b.xf([x, y, 0.3], [Math.PI / 2, 0, 0], 1, () => {
+    G.torus(0, 0, 0, r * 0.95, r * 0.06, CITY.gold, { seg: 20, tube: 4 });
+    G.cyl(0, -0.35, 0, r * 0.98, r * 0.98, 0.35, base, { seg: 20, top: false }); // Gehäuse bis an die Wand
+  });
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
     G.disc(x + Math.sin(a) * r * 0.8, y + Math.cos(a) * r * 0.8, 0.34, r * 0.06, CITY.gold, { seg: 6 });

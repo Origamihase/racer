@@ -171,10 +171,10 @@ function kirchturm(b) {
       kl(34.2);
       if (i % 2) { kl(37.3); return; }
       if (i === 4) return;
-      flach(b, circle(1.4, lod ? 10 : 18), 0, 38.5, 0.16, blatt);
+      flach(b, circle(1.4, lod ? 10 : 18), 0, 38.5, 0.03, blatt);
       if (lod) return;
-      for (let k = 0; k < 12; k++) b.xf([0, 38.5, 0.18], [0, 0, (k * Math.PI) / 6], 1, () => F.rect(0, 0.98, 0, 0.11, 0.32, gold));
-      for (const [a, l] of [[1.05, 0.95], [-1.05, 0.72]]) b.xf([0, 38.5, 0.21], [0, 0, a], 1, () => F.rect(0, -0.22, 0, 0.13, l + 0.22, gold));
+      for (let k = 0; k < 12; k++) b.xf([0, 38.5, 0.05], [0, 0, (k * Math.PI) / 6], 1, () => F.rect(0, 0.98, 0, 0.11, 0.32, gold));
+      for (const [a, l] of [[1.05, 0.95], [-1.05, 0.72]]) b.xf([0, 38.5, 0.07], [0, 0, a], 1, () => F.rect(0, -0.22, 0, 0.13, l + 0.22, gold));
     });
     loft(F, [[ring(3.55), 39.9], [ring(3.8), 40.4], [ring(4.15), 40.9], [ring(4.15), 41.05]], sims, { bottom: true });
     b.dach(() => loft(F, [[ring(4.12), 41.05], [ring(3.3), 41.6], [ring(2.92), 42.2], [ring(2.76), 42.9], [ring(2.45), 43.5], [ring(1.9), 43.95]], haube));
@@ -232,7 +232,7 @@ function kirche(b) {
     F.quad([e, y, TERRASSE], [e, y, KT], [0, FIRST, KT], [0, FIRST, g], schiefer);
     F.quad([-e, y, KT], [-e, y, TERRASSE], [0, FIRST, g], [0, FIRST, KT], schiefer);
   });
-  F.ball(0, FIRST + 0.5, g, 0.35, FARBE.patina, { ws: 6, hs: 4 });
+  F.ball(0, FIRST + 0.3, g, 0.35, FARBE.patina, { ws: 6, hs: 4 });
   for (const s of [-1, 1]) for (const [z, t] of [[-17, 0.24], [-21, 0.24], [-19.6, 0.5], [-23.4, 0.5]]) if (!lod || t > 0.4) gaube(b, s, z, t);
   kirchturm(b);
 }

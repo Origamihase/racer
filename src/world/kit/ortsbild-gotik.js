@@ -264,7 +264,7 @@ export const elisabethenkircheBasel = quader(bauwerk(43, 17, 43.1, b => {
       }
     }
     // Fensterreihe zwischen weißen Pfeilern
-    for (let i = 0; i < 17; i++) kreuzfenster(b, k0 + 1.5 + i * 1.6, 3.35, 1.02, 1.8, 2, [0.62, 1.2], FASSADE.stahl, { rand: 0.05, licht: b.brennt(i, 3) });
+    b.at(0, 0, -0.1, 0, () => { for (let i = 0; i < 17; i++) kreuzfenster(b, k0 + 1.5 + i * 1.6, 3.35, 1.02, 1.8, 2, [0.62, 1.2], FASSADE.stahl, { rand: 0.05, licht: b.brennt(i, 3) }); }); // (der Putz liegt 10 cm hinter dem Sockel)
     // Geländer der Dachterrasse
     if (!lod) {
       F.box(km, 6.16, -0.12, kb - 0.3, 0.05, 0.05, FASSADE.stahl);

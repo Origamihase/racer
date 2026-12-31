@@ -196,7 +196,8 @@ const FORM = {
       if (nah) b.bepflanzt = true;
       for (const z of [-1.7, 0, 1.7]) {
         b.organisch(() => {
-          ruecken(b.F, z, { breit: 0.5, hoch: 0.36, col: mix(CITY.leaf, 0x9aa59a, 0.6), n: nah ? 10 : 3, los: 11 });
+          // (das Laub endet 4 cm vor den Blüten, in einer Ebene flackerten ihre Enden)
+          ruecken(b.F, z, { halb: 3.96, breit: 0.5, hoch: 0.36, col: mix(CITY.leaf, 0x9aa59a, 0.6), n: nah ? 10 : 3, los: 11 });
           ruecken(b.winter ? b.F : b.T, z, { breit: 0.42, y: 0.16, hoch: 0.46, col: b.winter ? 0x9aa08c : HELL, n: nah ? 12 : 3, los: 21 });
         }, true);
       }

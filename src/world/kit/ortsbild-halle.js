@@ -131,7 +131,7 @@ function helm(b) {
     b.dach(() => F.frust(0, 48, z + 0.6, 2.1, 1.8, 0.1, 1.4, 1.9, helmhell, { bottom: true }));
     b.dach(() => F.extrude([[-w / 2, 49.9], [w / 2, 49.9], [0, 56.4]], z - 2.6, z - 0.05, dunkel, { caps: 'f' }));
     if (!lod) for (const s of [-1, 1]) F.rod([(s * w) / 2, 50, z + 0.02], [0, 56.4, z + 0.02], 0.1, saum, { seg: 3 });
-    if (!lod) F.ball(0, 57, z - 0.1, 0.24, saum, { ws: 6, hs: 4 });
+    if (!lod) F.ball(0, 56.6, z - 0.1, 0.24, saum, { ws: 6, hs: 4 });
   });
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.at(sx * 5, 0, sz * 3.7, Math.atan2(sx, sz), () => {
     loft(F, [[eck(1.45), 41.9], [eck(1.45), 46.2]], erker, { top: false, bottom: true });

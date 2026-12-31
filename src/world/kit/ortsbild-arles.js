@@ -194,7 +194,7 @@ function schild(b) {
 function fahne(b, x, y, laenge, streifen) {
   const { F, lod } = b;
   b.at(x, y, 0.3, 0, () => {
-    F.rod([0, 0, 0], [0, laenge, laenge * 0.5], 0.035, FARBE.eisen, { caps: true, seg: lod ? 3 : 5 });
+    F.rod([0, -0.4, -0.2], [0, laenge, laenge * 0.5], 0.035, FARBE.eisen, { caps: true, seg: lod ? 3 : 5 });
     const n = streifen.length;
     for (let i = 0; i < n; i++) {
       const [t0, t1] = [i / n, (i + 1) / n].map(t => t * laenge * 0.44);

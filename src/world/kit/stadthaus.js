@@ -339,7 +339,7 @@ function feuertreppe(b, m, x, breit = 3.6) {
     if (f === m.floors - 1) continue;
     const s = f % 2 ? 1 : -1;
     const lang = Math.hypot(m.fh, 2.3);
-    b.xf([x, y + m.fh / 2, t * 0.6], [0, 0, s * Math.atan2(m.fh, 2.3)], 1, () => F.box(0, -0.05, 0, lang - 0.5, 0.1, 0.55, EISEN));
+    b.xf([x, y + m.fh / 2, t * 0.6], [0, 0, s * Math.atan2(m.fh, 2.3)], 1, () => F.box(0, -0.05, 0, lang - 0.1, 0.1, 0.55, EISEN));
   }
   m.vor = Math.max(m.vor, 0.4);
 }

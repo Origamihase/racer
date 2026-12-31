@@ -229,9 +229,11 @@ function galerie(b, r, n) {
     if (!lod) for (const s of [-0.36, -0.12, 0.12, 0.36]) F.box(s, 29, e - 0.08, 0.09, 0.64, 0.09, holz, { skip: 'bt' });
     // Der geschweifte Giebel darüber
     const h = 1.05;
-    const kiel = Array.from({ length: n + 1 }, (_, i) => { const t = i / n * 2 - 1; const a = Math.abs(t); return [-t * (seite / 2 + 0.06), 31.45 + h * (1 - a) * (1 - 0.55 * Math.sin(a * PI))]; });
+    // (gerade Zahl von Stücken: Nur dann liegt ein Punkt auf der Spitze, auf der die Kugel sitzt)
+    const m = n + n % 2;
+    const kiel = Array.from({ length: m + 1 }, (_, i) => { const t = i / m * 2 - 1; const a = Math.abs(t); return [-t * (seite / 2 + 0.06), 31.45 + h * (1 - a) * (1 - 0.55 * Math.sin(a * PI))]; });
     F.extrude([[-seite / 2 - 0.06, 31.24], [seite / 2 + 0.06, 31.24], ...kiel], e - 0.06, e + 0.12, holz, { caps: 'fb', bottom: true });
-    F.ball(0, 31.45 + h + 0.12, e + 0.03, 0.12, gold, { ws: lod ? 4 : 7, hs: lod ? 3 : 5 });
+    F.ball(0, 31.45 + h + 0.1, e + 0.03, 0.12, gold, { ws: lod ? 4 : 7, hs: lod ? 3 : 5 });
   });
   // An den Ecken kleine Spitzen
   if (!lod) rundum(b, 8, r + 0.06, () => { F.rod([0, 31.2, 0], [0, 32.5, 0], 0.07, holz, { seg: 4 }); F.ball(0, 32.55, 0, 0.1, gold, { ws: 6, hs: 4 }); }, PI / 8);

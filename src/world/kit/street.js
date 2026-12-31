@@ -441,7 +441,7 @@ prop('lampGas', 'lamp', (b) => {
   if (near) for (const y of [1.2, 3.0]) F.torus(0, y, 0, 0.07, 0.025, iron, { seg: 10, tube: 4 });
   // Querstange (Leiterhaken) und Laterne
   F.box(0, 3.15, 0, 0.62, 0.04, 0.04, iron);
-  F.frust(0, 3.4, 0, 0.12, 0.12, 0.2, 0.2, 0.08, iron);
+  F.frust(0, 3.38, 0, 0.12, 0.12, 0.36, 0.36, 0.09, iron);
   // Boden der Laterne: Von unten sah man sonst in den Kasten aus vier Scheiben hinein (Code-Audit 6)
   F.box(0, 3.46, 0, 0.42, 0.03, 0.42, iron);
   // jede Scheibe nach außen gedreht (G.rect schaut nach +z, von hinten unsichtbar)
@@ -449,7 +449,8 @@ prop('lampGas', 'lamp', (b) => {
     b.at(x, 0, z, ry, () => G.rect(0, 3.48, 0, 0.36, 0.62, LATERNE, { k: 1.15, licht: true }));
   }
   for (const [x, z] of [[0.2, 0.2], [-0.2, 0.2], [0.2, -0.2], [-0.2, -0.2]]) F.box(x, 3.48, z, 0.035, 0.62, 0.035, iron);
-  F.frust(0, 4.1, 0, 0.27, 0.27, 0.04, 0.04, 0.34, iron);
+  // (das Dach steht über die Scheiben hinaus: Es war halb so breit, man sah oben in die Laterne hinein)
+  F.frust(0, 4.1, 0, 0.5, 0.5, 0.08, 0.08, 0.34, iron);
   F.ball(0, 4.47, 0, 0.05, iron, { ws: 5, hs: 3 });
   return { w: 0.5, d: 0.5, h: 4.55 };
 });
@@ -697,7 +698,11 @@ function wartehaus(b, tram) {
     G.rect(0, 0.18, 0.01, w - 0.12, 2.18, glass, { g: [1.08, 0.92], beide: true });
     if (near) for (const y of [0.18, 1.1, 2.33]) G.rect(0, y, 0.015, w - 0.1, 0.06, POLE, { beide: true });
   });
-  for (const s of [-1, 1]) b.at(s * (w / 2), 0, (z0 + 0.4) / 2, s * Math.PI / 2, () => G.rect(0, 0.18, 0.01, 0.75, 2.18, glass, { g: [1.08, 0.92], beide: true }));
+  // (von Pfosten zu Pfosten: Die schmaleren Scheiben hingen frei dazwischen)
+  for (const s of [-1, 1]) b.at(s * (w / 2), 0, (z0 + 0.4) / 2, s * Math.PI / 2, () => {
+    G.rect(0, 0.18, 0.01, 1.13, 2.18, glass, { g: [1.08, 0.92], beide: true });
+    if (near) for (const y of [0.18, 1.1, 2.33]) G.rect(0, y, 0.015, 1.13, 0.06, POLE, { beide: true });
+  });
   // Werbefeld rechts in der Rückwand (Plakat aus dem Atlas), Bank in der Mitte
   b.at(w / 2 - 0.75, 0, z0 - 0.14, 0, () => G.rect(0, 0.4, 0.03, 1.1, 1.65, 0xffffff, { uv: atlasUV('p:live') }));
   bench(b, -0.5, 0, z0 + 0.32, 0, { w: 1.8 });
@@ -850,7 +855,8 @@ prop('bin', 'small', (b) => {
   const near = b.lod === 0;
   post(b, 0, -0.18, 1.05, 0.04, POLE);
   F.lathe(0, 0.45, 0.06, [[0.2, 0], [0.24, 0.05], [0.25, 0.5], [0.27, 0.53], [0.27, 0.58], [0.2, 0.6], [0.08, 0.62]], 0x3f7d55, { seg: near ? 14 : 8, bottom: true, ks: [0.75, 0.85, 1, 1, 1.05, 1, 0.9] });
-  if (near) F.lathe(0, 0.97, 0.06, [[0.1, 0], [0.1, 0.03]], CITY.ink, { seg: 10, top: true });
+  // die Öffnung oben im Deckel (sie steckte darunter, der Eimer war zu)
+  if (near) F.disc(0, 1.075, 0.06, 0.1, CITY.ink, { up: true, seg: 10 });
   return { w: 0.6, d: 0.6, h: 1.1 };
 });
 // Papphaufen (SkylineTV-LIVE-Stadt, modellstadt.js): ein flacher Haufen leerer Kartons, wie Adam sie anspringt – ein
@@ -1269,7 +1275,7 @@ function stall(b, goods) {
   const near = b.lod === 0;
   const w = 3.0;
   const d = 2.0;
-  for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) F.cyl((x * w) / 2 - x * 0.08, 0, (z * d) / 2 - z * 0.08, 0.04, 0.04, 2.44, CITY.woodDark, { seg: 6 });
+  for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) F.cyl((x * w) / 2 - x * 0.08, 0, (z * d) / 2 - z * 0.08, 0.04, 0.04, 2.42, CITY.woodDark, { seg: 6 });
   F.rbox(0, 0.78, 0.2, w - 0.1, 0.08, d * 0.62, 0.04, CITY.wood, { seg: 2 });
   F.rbox(0, 0, 0.2, w - 0.2, 0.78, d * 0.6, 0.04, mix(CITY.wood, 0xffffff, 0.15), { seg: 2, prof: [[0, 0], [0, 0.78]], top: false, ks: [0.8, 1] });
   // Satteldach aus Stoff, Streifen quer, Volant vorn (von beiden Seiten: von hinten sieht man seine Innenseite)
@@ -1329,7 +1335,8 @@ prop('stallBakery', 'market', (b) => {
       bb.F.ball(x, 0.92, 0.25, 0.15, CITY.sandDark, { ws: 8, hs: 4, sy: 0.6 });
       bb.F.ball(x + 0.1, 0.92, 0.55, 0.1, mix(CITY.sandDark, 0x8a5a3c, 0.4), { ws: 7, hs: 4, sy: 0.7 });
     }
-    // Brezel als Zeichen über dem Tisch
+    // Brezel als Zeichen über dem Tisch, an zwei Fäden unter dem Dach
+    for (const s of [-1, 1]) bb.F.rod([s * 0.12, 2.18, 1.05], [s * 0.12, 2.395, 1.05], 0.008, CITY.ink, { seg: 3 });
     bb.xf([0, 2.0, 1.05], [Math.PI / 2, 0, 0], 1, () => bb.F.torus(0, 0, 0, 0.2, 0.05, 0xb8703c, { seg: 14, tube: 5 }));
   });
   return { w: 3.4, d: 2.5, h: 2.8 };
@@ -1387,7 +1394,8 @@ prop('snackBooth', 'fair', (b) => {
   F.rbox(0, 2.65, -0.2, 2.8, 0.9, 0.18, 0.2, PAL.signYellow, { seg: 3, prof: [[0, 0], [0, 0.9]] });
   G.sign(0, 2.72, -0.1, 2.5, 'cafe');
   if (near) {
-    for (let i = 0; i < 10; i++) L.ball(-1.9 + i * 0.42, 2.38, d / 2 - 1.2 + 0.18 + 0.08, 0.05, [LIT.warm, LIT.red][i % 2], { ws: 5, hs: 3, flat: true });
+    // die Lämpchen an der Außenseite der Klappe, dicht unter ihrem Rand (sie hingen frei davor)
+    for (let i = 0; i < 10; i++) L.ball(-1.7 + i * 0.378, 2.6, 0.39, 0.05, [LIT.warm, LIT.red][i % 2], { ws: 5, hs: 3, flat: true });
     for (let i = 0; i < 3; i++) {
       F.cyl(-1.0 + i * 0.6, 1.03, 0.2, 0.012, 0.012, 0.3, PAL.frame, { seg: 4 });
       F.ball(-1.0 + i * 0.6, 1.4, 0.2, 0.13, 0xf4a6c0, { ws: 8, hs: 5 });
@@ -1418,7 +1426,9 @@ function carouselParts(b, ring) {
     F.cyl(0, 6.15, 0, 0.04, 0.03, 0.9, PAL.steel, { seg: 5 });
     F.quad([0.03, 6.75, 0], [0.75, 6.65, 0], [0.75, 6.95, 0], [0.03, 7.0, 0], PAL.red);
     F.quad([0.75, 6.65, 0], [0.03, 6.75, 0], [0.03, 7.0, 0], [0.75, 6.95, 0], PAL.red, { k: 0.85 });
-    if (near) for (let i = 0; i < 24; i++) L.ball(Math.sin((i / 24) * TAU) * (R + 0.42), 3.6, Math.cos((i / 24) * TAU) * (R + 0.42), 0.06, [LIT.warm, LIT.red, LIT.warm, LIT.green][i % 4], { ws: 5, hs: 3, flat: true });
+    // Lämpchen am Volant. Er hat zwölf Ecken: Auf einem Kreis hing jedes zweite 13 cm davor
+    const rand = (a) => ((R + 0.4) * Math.cos(Math.PI / n)) / Math.cos((a % (TAU / n)) - Math.PI / n) + 0.02;
+    if (near) for (let i = 0; i < 24; i++) L.ball(Math.sin((i / 24) * TAU) * rand((i / 24) * TAU), 3.6, Math.cos((i / 24) * TAU) * rand((i / 24) * TAU), 0.06, [LIT.warm, LIT.red, LIT.warm, LIT.green][i % 4], { ws: 5, hs: 3, flat: true });
     return;
   }
   // Drehender Teil: Stangen und Pferdchen

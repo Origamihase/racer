@@ -53,10 +53,10 @@ function achse(b, x, schritt, hof, durchfahrt = false) {
   fenster(b, x, 4.35, w, 1.94);
   fenster(b, x, 7.61, w, 0.59, hof);
   // Verdachung mit dem Schlussstein unter dem Bogen.
-  flach(b, beidseits([[0.7 * w, 0], [0.52 * w, 0.24], [0.21 * w, 0.37], [0.025, 0.4]]), x, 6.53, 0.11, falz);
+  flach(b, beidseits([[0.7 * w, 0], [0.52 * w, 0.24], [0.21 * w, 0.37], [0.025, 0.4]]), x, 6.53, 0.03, falz);
   if (!lod) {
-    flach(b, [[-0.64 * w, 0], [0, 0.32], [0.64 * w, 0]], x, 6.51, 0.13, hell);
-    flach(b, oval(0.13, 0.18, 8), x, 6.67, 0.14, stein);
+    flach(b, [[-0.64 * w, 0], [0, 0.32], [0.64 * w, 0]], x, 6.51, 0.05, hell);
+    flach(b, oval(0.13, 0.18, 8), x, 6.67, 0.07, stein);
   }
 }
 

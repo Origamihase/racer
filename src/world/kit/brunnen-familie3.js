@@ -734,6 +734,8 @@ defs.fountainDolphin = {
       F.rod([Math.sin(a) * 0.25, ys + 0.02, Math.cos(a) * 0.25], [Math.sin(a) * RS * 0.95, ys + RS * 0.3, Math.cos(a) * RS * 0.95], 0.022, mix(TRAV, CITY.sandDark, 0.25), { seg: 4 });
     }
     W.pool(0, w2, 0, r2, SURF, { r0: 0.12, hit: 0.2, rings: 1, seg: near ? 24 : 12 });
+    // die Düse in der Mitte (dort hat das Wasser ein Loch, der Strahl kam aus dem Nichts)
+    F.lathe(0, w2 - 0.08, 0, [[0.14, 0], [0.13, 0.06], [0.06, 0.12]], bronze, { seg: near ? 12 : 6 });
     fountainJet(b, 0, w2 + 0.04, 0, 1.25, w2, rnd, { r: 0.05, drops: 14, spread: 0.32 });
     curtain(b, 0, 0, RS + 0.02, ys + RS * 0.33, wy, 14, 0.4, { r: 0.024, a0: 0.2 });
     if (near) {
