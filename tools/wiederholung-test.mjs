@@ -443,7 +443,14 @@ const ok = (cond, msg) => {
     g.plauderei = plauderei ? (pool) => plauderei(g, pool) : (pool) => {
       const wann = new Map(g.chatWann);
       const nr = g.chatNr;
-      const frisch = (p) => p.some((l) => g.fits(l) && untag(l).length > 3 && !(nr - wann.get(untag(l)) < PLAUDER_RUHE));
+      // (frisch: Er stand lange nicht im Chat, und sein Zitat fiel auch nicht eben erst mit anderen Worten drumherum,
+      // erzaehlt.js: Sonst kommt lieber einer aus einem anderen Vorrat, R81-A29. Von denen, die heute schon dran waren, sieht
+      // chatLine nur die ältesten durch, game.js CHAT_ALT)
+      const frisch = (p) => {
+        const da = p.filter((l) => g.fits(l)).map(untag).filter((l) => l.length > 3 && !(nr - wann.get(l) < PLAUDER_RUHE));
+        const alt = da.filter((l) => wann.has(l)).sort((a, b) => wann.get(a) - wann.get(b));
+        return [...da.filter((l) => !wann.has(l)), ...alt.slice(0, Math.ceil(alt.length * 0.4))].some((l) => !g.erzaehlt.schon(l, nr, wann.get(l)));
+      };
       const passt = pool.filter((l) => g.fits(l)).map(untag);
       const eigener = frisch(pool);
       const irgendeiner = eigener || frisch(CHAT.meme) || frisch(CHAT.ambient);
