@@ -555,8 +555,11 @@ console.log('Ferne: Lage der Flächen in der Tiefe');
 {
   // Schritt der Tiefe im Abstand z: 24 Bit ab der nahen Ebene der Hauptkamera (src/main.js). Mit ihm rechnet die
   // Prüfung der Ferne unten, und auf ihn beziehen sich die Zentimeter in den Kommentaren von fernform.js und vehicles.js
-  const quelle = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  const nahEbene = Number(/const camera = new THREE\.PerspectiveCamera\(58, [^,]+, ([\d.]+), 3200\);/.exec(quelle)?.[1]);
+  // (die nahe Ebene steht in src/main/kameras.js NAH: 0,25 m in den Szenen, 0,5 m während der Fahrt. Gerechnet wird mit der
+  // näheren, da ist ein Schritt doppelt so groß)
+  const quelle = (datei) => readFileSync(new URL(`../src/${datei}`, import.meta.url), 'utf8');
+  const [, szene, fahrt] = /^export const NAH = \{ szene: ([\d.]+), fahrt: ([\d.]+) \};$/m.exec(quelle('main/kameras.js')) ?? [];
+  const nahEbene = /const camera = new THREE\.PerspectiveCamera\(58, [^,]+, NAH\.szene, 3200\);/.test(quelle('main.js')) ? Math.min(szene, fahrt) : NaN;
   const schritt = (z) => (z * z) / (nahEbene * 2 ** 24);
   check(nahEbene === 0.25, `Tiefe des Bilds: 24 Bit ab der nahen Ebene ${nahEbene} m, ein Schritt auf ${FERN.ab} m ${f2(schritt(FERN.ab) * 100)} cm`);
 

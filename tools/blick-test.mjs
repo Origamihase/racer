@@ -151,6 +151,7 @@ const main = ohneKommentare(src('main.js'));
     orbit: 'wie orbitCam',
     fovWant: 'gehört zum Fenster (fitFov), nicht zum Stream; setFov setzt ihn in jedem Bild neu',
     querWant: 'wie fovWant',
+    nahWant: 'wie fovWant (die nahe Ebene, NAH)',
   };
   const ks = ohneKommentare(src('main/kameras.js'));
   const reset = (ks.match(/\nexport function resetKameras\(\) \{([\s\S]*?)\n\}/) || ['', ''])[1];

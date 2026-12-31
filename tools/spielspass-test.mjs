@@ -92,7 +92,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const audio = src('audio.js');
   const clip = audio.slice(audio.indexOf('  clip(n = 1) {'), audio.indexOf('  chime() {'));
   ok(/triangle/.test(clip) && !/noise|createBuffer|whoosh|zisch/i.test(clip), 'audio.js clip: kein reiner Ton (Rauschen?)');
-  ok(/setFov\(58 \+ speedFov\(p\.kmh, dt\)\)/.test(mainSource()) && /tempoFeel/.test(src('ui/drive-settings.js')), 'Tempo-Gefühl: Blickwinkel oder Schalter fehlt');
+  ok(/setFov\(58 \+ speedFov\(p\.kmh, dt\), undefined, NAH\.fahrt\)/.test(mainSource()) && /tempoFeel/.test(src('ui/drive-settings.js')), 'Tempo-Gefühl: Blickwinkel oder Schalter fehlt');
 }
 
 // --- 2. Stammgäste ----------------------------------------------------------------------------------------------------

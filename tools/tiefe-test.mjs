@@ -24,7 +24,8 @@ const { Bau } = await import('../src/world/kit/citycore.js');
 const { NAH, fitFov, merkeKamera, setFov } = await import('../src/main/kameras.js');
 const { setSceneContext } = await import('../src/scenes/context.js');
 
-let [fehler, geprueft] = [0, 0];
+let fehler = 0; // (einzeln: Die Suche nach Glück findet den Zähler am Namen, lib/abschnitte.mjs)
+let geprueft = 0;
 const ok = (gut, text) => { geprueft++; if (!gut) { fehler++; if (fehler <= 40) console.error('FEHLER: ' + text); } };
 const nur = process.argv[2];
 

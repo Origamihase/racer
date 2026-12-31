@@ -352,13 +352,15 @@ console.log('Hey OMI: nach der Szene');
 
 // Echte Sprachschlange. Die Bitte wartet in der Satzpause oder spricht bereits,
 // wenn die Ladeszene beginnt. Der Wunsch findet die Schlange voll oder wartet länger als 30 s.
+// (gekauft wird, sobald einmal niemand spricht, je nach Verschiebung erst nach 108 s: Der Stream läuft fünf Minuten, und ob
+// die Heizung an ist, zählt gleich nach OMIs Antwort. Später dreht vielleicht schon die nächste Bitte daran)
 for (const lage of ['Satzpause', 'spricht', 'voll', 'lang']) {
   const omi = lage === 'Satzpause' || lage === 'spricht';
   const aktion = AKTIONEN.find((a) => a.id === (omi ? 'heyomi' : 'megafon'));
-  let kauf, bitte, spiel;
+  let kauf, bitte, spiel, antwort, erledigt;
   const toene = [];
   const titel = [];
-  const { saetze } = messen({ min: 2, laeufe: [['mittel', 5]], vorbereiten(g) {
+  const { saetze } = messen({ min: 5, laeufe: [['mittel', 5]], vorbereiten(g) {
     spiel = g;
     g.T.trunk = g.T.durchsage = Infinity;
     g.world.hold = () => {};
@@ -380,15 +382,19 @@ for (const lage of ['Satzpause', 'spricht', 'voll', 'lang']) {
           g.akku.start({ park: 0, name: 'Prüfplatz', sec: { kind: 'park', park: 0, s0, s1: g.player.s + 200 } });
         });
       }
+      if (bitte && sp.current?.text === bitte.omi) antwort ??= g.t;
+      if (antwort && g.t > antwort + 1) erledigt ??= g.heizung[bitte.heiz] && !g.ds.extra;
       return r;
     };
   } });
-  const ganz = saetze.filter((s) => s.started >= kauf && s.ended && !s.cutBy);
+  // (100 s nach dem Kauf ist auch das Megafon längst durch, und der nächste Zuschauer hat es noch nicht gekauft)
+  const ganz = saetze.filter((s) => s.started >= kauf && s.started < kauf + 100 && s.ended && !s.cutBy);
+  const rufe = titel.filter((t) => t < kauf + 100);
   if (omi) {
     for (const text of [bitte?.bitte, bitte?.omi]) ok(ganz.filter((s) => s.text === text).length === 1, `Laden (${lage}): „${text}“ fehlt oder kommt mehrmals`);
-    ok(bitte && spiel.heizung[bitte.heiz] && !spiel.ds.extra, `Laden (${lage}): Heizung aus oder Bitte noch offen`);
+    ok(erledigt, `Laden (${lage}): Heizung aus oder Bitte noch offen`);
   } else {
-    ok(titel.length === 1 && toene.filter((t) => t === titel[0]).length === 1 && ganz.filter((s) => MEGAFON_WUENSCHE.includes(s.text)).length === 1, `Megafon (${lage}): Ton bei ${toene} und Untertitel bei ${titel}`);
+    ok(rufe.length === 1 && toene.filter((t) => t === rufe[0]).length === 1 && ganz.filter((s) => MEGAFON_WUENSCHE.includes(s.text)).length === 1, `Megafon (${lage}): Ton bei ${toene} und Untertitel bei ${rufe}`);
   }
 }
 
