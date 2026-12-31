@@ -357,11 +357,10 @@ console.log('Hey OMI: nach der Szene');
 for (const lage of ['Satzpause', 'spricht', 'voll', 'lang']) {
   const omi = lage === 'Satzpause' || lage === 'spricht';
   const aktion = AKTIONEN.find((a) => a.id === (omi ? 'heyomi' : 'megafon'));
-  let kauf, bitte, spiel, antwort, erledigt;
+  let kauf, bitte, antwort, erledigt;
   const toene = [];
   const titel = [];
   const { saetze } = messen({ min: 5, laeufe: [['mittel', 5]], vorbereiten(g) {
-    spiel = g;
     g.T.trunk = g.T.durchsage = Infinity;
     g.world.hold = () => {};
     g.audio.megafon = () => toene.push(g.t);

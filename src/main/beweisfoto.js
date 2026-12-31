@@ -16,7 +16,7 @@ import { zeichenLage } from '../world/kit/schilder.js';
  * Mitte des Fotos auf, und so dunkel bleibt der Rand.
  */
 export const BEWEIS = {
-  vor: 3, frei: 0.85, breit: 0.9, kringel: [0.95, 0.8, 0.28], luecke: [1, 0.85, 0.05], strich: 0.011, blitz: [0.5, 3.4], winkel: 0.8, glanz: [0.6, 0.4],
+  vor: 3, frei: 0.75, breit: 0.9, kringel: [0.95, 0.8, 0.28], luecke: [1, 0.85, 0.05], strich: 0.011, blitz: [0.5, 3.4], winkel: 0.8, glanz: [0.6, 0.4],
 };
 
 const v = new THREE.Vector3();

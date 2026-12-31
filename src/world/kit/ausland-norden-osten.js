@@ -428,7 +428,7 @@ export function registerNordenOsten(T) {
       } else {
         // niedriger Turm: Renaissancehaube mit Laterne
         F.box(tx, h, -12, 8.6, 0.6, 8.6, C.brickLight);
-        b.dach(() => F.kuppel(tx, h + 0.6, -12, [[4.6, 0], [4.2, 2.2], [2.4, 4.0], [1.2, 4.6], [1.2, 6.4], [1.8, 7.0], [0.9, 8.4], [0.15, 10]], helm, { seg: near ? 12 : 8, g: [0.88, 1.06], bottom: true }));
+        F.kuppel(tx, h + 0.6, -12, [[4.6, 0], [4.2, 2.2], [2.4, 4.0], [1.2, 4.6], [1.2, 6.4], [1.8, 7.0], [0.9, 8.4], [0.15, 10]], helm, { seg: near ? 12 : 8, g: [0.88, 1.06], bottom: true });
         F.ball(tx, h + 10.3, -12, 0.3, C.gold, { ws: 6, hs: 3 });
       }
     }
