@@ -10,16 +10,19 @@ import { fileURLToPath } from 'node:url';
 
 const WURZEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const gitIn = (wurzel) => (...was) => execFileSync('git', was, { cwd: wurzel, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
+const gitIn = (wurzel) => (...was) => execFileSync('git', was, { cwd: wurzel, encoding: 'utf8', maxBuffer: 1 << 26 }).split(was.includes('-z') ? '\0' : '\n').filter(Boolean);
 
 /**
  * Dateien, die der Stand im Arbeitsordner gegenüber `basis` ändert, auch solche, die git noch nicht kennt.
  * Verglichen wird mit dem Abzweig von `basis`: Was dort inzwischen dazukam, ist keine Änderung dieses Zweigs.
+ * Auch den alten Namen einer verschobenen Datei melden, wenn noch jemand daraus liest oder importiert.
+ * -z liefert die Pfade wörtlich, auch bei Umlauten.
  */
-export function geaenderteDateien(basis, wurzel = WURZEL) {
+export function geaenderteDateien(basis, wurzel = WURZEL, { alteNamen = false } = {}) {
   const git = gitIn(wurzel);
   const [abzweig] = git('merge-base', basis, 'HEAD');
-  return [...git('diff', '--name-only', abzweig), ...git('ls-files', '--others', '--exclude-standard')];
+  const namen = alteNamen ? ['--no-renames'] : [];
+  return [...git('diff', '--name-only', '-z', ...namen, abzweig), ...git('ls-files', '-z', '--others', '--exclude-standard')];
 }
 
 /** Welche Zeilen der Datei er ändert, als Bereiche [von, bis]. Wo nur etwas wegfällt, ist es die Zeile davor. */

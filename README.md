@@ -30,7 +30,7 @@ Fähre unter der Eisenbahnbrücke und in Seattle steht die Space Needle zwischen
 Die Landschaft hat runde Laubkronen, körnigen Asphalt und eine strukturierte Wiese. Am Straßenrand
 wachsen Grasbüschel und Wiesenblumen, die sich im Wind bewegen. In den Orten
 kommen Pastellfassaden, Fensterläden mit Lamellen, Sonnenkacheln und farbige Schaufenster hinzu.
-Jede der 107 Gegenden hat [ihre eigenen Wälder](plan/GEGENDEN.md): Kiefern und Birken in Brandenburg, tote Fichten
+Jede der 109 Gegenden hat [ihre eigenen Wälder](plan/GEGENDEN.md): Kiefern und Birken in Brandenburg, tote Fichten
 und Weidenröschen im Harz, Wacholder in der Heide, Zypressen in der Toskana.
 Auch [auf den Feldern](plan/GEGENDEN.md#was-auf-den-äckern-wächst) wächst, was dort zu Hause ist: Kohl in Dithmarschen,
 Hopfen am hohen Draht in der Hallertau, Lavendel in der Provence. Der Mais steht über Kopf, das Korn hüfthoch.

@@ -24,7 +24,8 @@ import { NICK_NAHT } from './data-nicks.js';
  * müsste es klingen, klingt oft nicht. „ai“ liest sie englisch („ei“ schreiben), ein „hd“ am Ende als „hd“ („ht“),
  * „Seh“ und Wörter ohne Vokal buchstabiert sie, ein x am Ende ist eine römische Zehn („Birx“ wird „Birzehn“), „-chen“
  * wird oft „tschen“. „Spenden“ klingt wie „Spende“, klein geschrieben stimmt es, und „selbst.“ am Satzende wie
- * „selbstständig“.
+ * „selbstständig“. „Google Deutsch“ meldet keine Laute, nur die Dauer: Ist die Lautschrift viel länger als das Wort, buchstabiert
+ * sie wohl etwas („Uhps“ 1.341 statt 861 ms, „Uuhps“ 841).
  */
 export const LAUTSCHRIFT = {
   // Englisch
@@ -203,7 +204,7 @@ export const LAUTSCHRIFT = {
   'pommes': 'Pomm-es',
   'progressives': 'progressiewes',
   'psst': 'Psitt',
-  'quarkbällchen': 'Quarkbä-Llchen',
+  'quarkbällchen': 'Quarckbellchen',
   'quellnymphe': 'Quell-Nymphe',
   'rhabarber': 'Rabarber',
   'rossbändiger': 'Ross-Bänndiger',
@@ -245,7 +246,7 @@ export const LAUTSCHRIFT = {
   'touris': 'Touries',
   'touristendulli': 'Touristen-Dulli',
   'türmchen': 'Türmchenn',
-  'ups': 'Uhps',
+  'ups': 'Uuhps',
   'valider': 'vahlider',
   'verwendet': 'ver-wendet',
   'visualisieren': 'visua-Lisieren',

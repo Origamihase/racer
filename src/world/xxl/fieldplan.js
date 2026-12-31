@@ -100,7 +100,7 @@ function wiesen(base, side, r0, r1, clear, list) {
   const strasse = `${base.kind}${base.de ?? ''}${base.place ?? ''}`;
   const rnd = mulberry32(hashString(`W${strasse}${Math.round(r0)}${side}`));
   const wahl = ([von, bis]) => von + rnd() * (bis - von);
-  const near = WIESE.near[base.kind === 'land' && alleeVon(base) ? 1 : 0];
+  const near = WIESE.near[alleeVon(base) ? 1 : 0];
   let s = base.s0 + r0 + wahl(WIESE.start);
   const end = base.s0 + r1 - 3;
   while (s < end - 24) {

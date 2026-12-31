@@ -82,14 +82,14 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
       masswerk(b, 0, 14.5, 1.15, 2.75, 2, hell, 0.14);
       b.at(0, 0, 0.09, 0, () => ringUhr(b, 0, traufe + 0.85, 1.5, turm));
       if (!lod) for (const [s, zahl] of [[-1, '17'], [1, '32']]) ziffern(b, zahl, s * 1.45, 17.15, 0.42, P.gold);
-      if (!lod) for (const y of [5.4, 11.2]) loch(b, 0, y, 0.24, 1);
+      if (!lod) b.at(0, 0, 0.08, 0, () => { for (const y of [5.4, 11.2]) loch(b, 0, y, 0.24, 1); }); // (unten ist der Turm auf jeder Seite 8 cm dicker)
     });
     for (const x of [-1.9, 1.9]) for (const z of [-1.9, 1.9]) {
       b.dach(() => F.frust(x, traufe - 0.1, z, 1.1, 1.1, 0.5, 0.5, 4.75, kupfer, { skip: 'b' }));
       G.box(x, traufe + 4.6, z, 0.07, 1, 0.07, P.gold);
       G.ball(x, traufe + 5.6, z, 0.15, P.gold, { ws: 6, hs: 4 });
       // die kleinen Drachen aus Kupfer an den Ecken, durch die früher das Regenwasser lief
-      if (!lod) F.rod([x * 1.1, traufe, z * 1.1], [x * 1.55, traufe - 0.15, z * 1.55], 0.16, kupfer, { seg: 4 });
+      if (!lod) F.rod([x * 1.1, traufe, z * 1.1], [x * 1.55, traufe - 0.15, z * 1.55], 0.16, kupfer, { seg: 4, caps: 'end' });
     }
     b.dach(() => loft(F, [[2.05, 20], [1.7, 21.6], [1.48, 23.2], [1.18, 26.6], [0.88, 29.6], [0.6, 32.6], [0.34, 35.4], [0.13, 37.8], [0.05, 38.8]].map(([r, y]) => [achteck(r), y]), kupfer));
     G.ball(0, 38.35, 0, 0.17, P.gold, { ws: 6, hs: 4 });
@@ -185,23 +185,24 @@ export const schlossturmDuesseldorf = klinker(bruchstein(quader(bauwerk(31, 16.7
     // Vorbau am Eingang: vier Säulen mit Gebälk und Balustrade, darüber das große gerahmte Fenster
     b.at(0, 0, 0, 0.6, () => {
       const v = R + 1.25;
-      F.box(0, 0, R + 0.7, 4.5, 0.18, 1.9, sockel, { skip: 'b' });
-      F.box(0, 0.1, R + 0.05, 4, 3.7, 0.4, rot, { skip: 'k' });
+      // (alles reicht bis in den runden Turm: Neben der Mitte liegt seine Wand bis zu 70 cm weiter hinten)
+      F.box(0, 0, R + 0.5, 4.5, 0.18, 2.3, sockel, { skip: 'b' });
+      F.box(0, 0.1, R - 0.2, 4, 3.7, 0.9, rot, { skip: 'k' });
       F.rect(0, 0.18, R + 0.26, 1.25, 2.75, DUNKEL);
       for (const x of [-1.87, -1.2, 1.2, 1.87]) {
         F.cyl(x, 0.42, v, 0.24, 0.2, 3.05, rot, { seg: lod ? 6 : 10, top: false });
         F.box(x, 0.18, v, 0.58, 0.26, 0.58, rot, { skip: 'b' });
         F.box(x, 3.45, v, 0.52, 0.2, 0.52, rot);
       }
-      F.box(0, 3.62, R + 0.6, 4.35, 0.62, 1.8, rot);
-      F.box(0, 4.22, R + 0.62, 4.7, 0.16, 2.05, rot);
+      F.box(0, 3.62, R + 0.4, 4.35, 0.62, 2.2, rot);
+      F.box(0, 4.22, R + 0.445, 4.7, 0.16, 2.4, rot);
       F.box(0, 4.38, v + 0.12, 4.4, lod ? 0.7 : 0.14, 0.2, rot, { skip: 'b' });
       if (!lod) {
         F.box(0, 4.94, v + 0.12, 4.4, 0.14, 0.24, rot);
         for (let i = 0; i < 9; i++) F.box((i - 4) * 0.5, 4.52, v + 0.12, i % 4 ? 0.14 : 0.42, 0.42, 0.14, rot, { skip: 'tb' });
       }
-      for (const s of [-1, 1]) F.box(s * 2.1, 4.38, R + 0.55, 0.18, 0.7, 1.5, rot, { skip: 'b' });
-      F.box(0, 4.3, R + 0.02, 2.3, 3, 0.3, rot, { skip: 'k' });
+      for (const s of [-1, 1]) F.box(s * 2.1, 4.38, R + 0.35, 0.18, 0.7, 1.9, rot, { skip: 'b' });
+      F.box(0, 4.3, R - 0.03, 2.3, 3, 0.4, rot, { skip: 'k' });
       F.box(0, 7.3, R + 0.1, 2.7, 0.2, 0.6, rot);
       b.at(0, 0, R + 0.18, 0, () => b.win(0, 5.1, 1.05, 1.9, { frame: DUNKEL, cross: 1, sill: false, licht: b.brennt(0, 5) }));
     });

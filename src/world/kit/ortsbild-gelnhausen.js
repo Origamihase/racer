@@ -285,7 +285,8 @@ function vorhalle(b) {
     F.box(0, 3.85, z + 0.05, 2.5, 0.22, 0.2, sims, { skip: 'k', bottom: true });
     figur(b, 0, 4.15, z + 0.1, 1.15, putz);
     for (const s of [-1, 1]) for (const p of [0.55, 0.95]) figur(b, s * p, 4.1, z + 0.08, p > 0.9 ? 0.6 : 0.85, putz);
-    for (const s of [-1, 1]) for (const [w, i] of [[4.7, 1], [4.1, 2], [3.5, 3]]) F.cyl(s * (w / 2 + 0.12), 0.4, V - 0.2 - i * 0.16, 0.11, 0.1, 4.4, pfeiler, { seg: 5 });
+    // in jedem Winkel der drei äußeren Stufen eine Säule mit Fuß und Kapitell (sie steckten auf der falschen Seite der Kante im Stein)
+    for (const s of [-1, 1]) for (const [w, i] of [[4.7, 1], [4.1, 2], [3.5, 3]]) F.lathe(s * (w / 2 - 0.12), 0, V - 0.05 - i * 0.16, [[0.15, 0], [0.15, 0.36], [0.1, 0.42], [0.1, 4.5], [0.15, 4.72], [0.15, 4.8]], pfeiler, { seg: 8 });
   }
   // die Bögen im Giebel
   const m = 7;

@@ -126,6 +126,8 @@ const STEIN = { mauer: 5, draht: 2 };
 export const WEIDEN = {
   // --- Deutschland, von Norden nach Süden --------------------------------------------------------------------------------
   marsch: G({ koog: 6, mahd: 2, offen: 1 }, { schwarzbunt: 5, deichschaf: 4, gans: 1 }, { latten: 1 }, { holz: 'braun' }),
+  nordseeinsel: G({ weide: 5, mahd: 1, offen: 3 }, { deichschaf: 5, schwarzbunt: 2, brauner: 1 }, { draht: 1, latten: 1 }, { holz: 'braun' }),
+  foehr: G({ koog: 4, weide: 2, mahd: 2, offen: 1 }, { schwarzbunt: 5, deichschaf: 3, brauner: 1 }, { latten: 1 }, { holz: 'braun' }),
   altesland: G({ koog: 3, obstwiese: 3, mahd: 2, offen: 1 }, { schwarzbunt: 3, deichschaf: 2, brauner: 1 }, { latten: 1 }, { holz: 'weiss' }),
   knicks: G({ weide: 6, mahd: 2, offen: 1.5 }, { angler: 3, rotbunt: 3, schwarzbunt: 3, brauner: 2 }),
   ostsee: G({ weide: 4, mahd: 3, blumenwiese: 1, offen: 2 }, { schwarzbunt: 4, pommernschaf: 3, brauner: 1 }, undefined, { storch: 0.15 }),

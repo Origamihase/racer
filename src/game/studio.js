@@ -109,12 +109,23 @@ export class Studio {
     // wann jeder feste Satz zuletzt dran war (fresh, ANSAGE)
     this.gesagt = new Map();
     this.voices = 0;
-    this.until = 0;
+    this.satzBis = 0;
+    this.radioBis = 0;
     // ein gelungenes Manöver, das es gleich lobt (praise), und wann es zuletzt eins gelobt hat
     this.cheer = null;
     this.cheerT = -99;
     // was es gerade Satz für Satz vorliest (lies)
     this.liste = null;
+  }
+
+  // Ein Lied kann schon hinter der Jobliste warten. Wird ein Satz früher
+  // fertig, darf ein Senderwechsel seine alte Schätzung nicht zurückholen.
+  get until() {
+    return Math.max(this.satzBis, this.radioBis);
+  }
+
+  set until(bis) {
+    this.satzBis = bis;
   }
 
   /** Die Uhren des Studios laufen mit den Ereignis-Uhren des Spiels (Game.update, gleich vor updateEvents). */
@@ -317,13 +328,15 @@ export class Studio {
     // (ebenso die Stichworte. Code-Audit 11 R73-A3, 24.12.2026: „Die wollen die linke Spur sehen.“ kam sechs Sekunden,
     // nachdem sie wieder zu war. Wer dem Satz folgte, fuhr ohne Freischaltung links und zahlte Strafe)
     const wortlaut = () => {
-      if ((grundWhy && !g.causeTrue(grundWhy)) || !roh.every((l) => g.fits(l))) return null;
+      if (g.funkloch > 0 || (grundWhy && !g.causeTrue(grundWhy)) || !roh.every((l) => g.fits(l))) return null;
       if (!kasse) return text;
       if (g.t > x.until || g.money < x.ab) return null;
       text = kasse();
       return text;
     };
     // Nur wenn genau diese große Spende vorgelesen wurde, erst nach dem letzten Wort. onEnd folgt auch auf onDrop.
+    // Ein Funkloch kann erst in der Satzpause beginnen. Entfällt der Satz, darf das Radio wieder laut sein.
+    let bis;
     let antwort = !mood && !cheer && !greet && x?.amount >= 100;
     const dur = g.speech.say(text, this.voice(), {
       wortlaut, gong: zweiklang(g.audio),
@@ -333,12 +346,14 @@ export class Studio {
       },
       onDrop: () => {
         antwort = false;
+        if (this.satzBis === bis) this.satzBis = g.t;
         if (line) line.t = 0;
       },
       onEnd: (ganz = true) => { if (antwort && ganz) g.oha?.merke('spende'); },
     });
     this.last = g.t;
-    this.until = g.t + dur + 0.8;
+    bis = g.t + dur + 0.8;
+    this.until = bis;
   }
 
   /**
@@ -392,6 +407,8 @@ export class Studio {
     // (gleich beginnt eine Folge: Der Satz käme nicht mehr zu Ende, er wartet bis nach ihr)
     if (g.folgeIn?.() < STUDIO_VOR_FOLGE) return;
     const i = L.i;
+    const ende = L.ende;
+    let bis;
     const wieder = i > 0 && g.t - L.ende > LISTE.neu;
     const satz = wieder ? L.weiter : L.saetze[i];
     const text = satz();
@@ -401,7 +418,7 @@ export class Studio {
     }
     let line = null;
     const dur = g.speech.say(text, this.voice(), {
-      wortlaut: () => (this.liste === L && L.gilt() ? satz() : null),
+      wortlaut: () => (g.funkloch > 0 || this.liste !== L || !L.gilt() ? null : satz()),
       // (der Gong nur, wo das Studio neu ansetzt, nicht vor jedem Satz)
       ...(i === 0 || wieder ? { gong: zweiklang(g.audio) } : {}),
       onStart: (d, t = text) => {
@@ -409,15 +426,18 @@ export class Studio {
         line = g.ui.studio(t, d + 0.8);
       },
       // (schneller gesprochen als geschätzt: Der nächste wartet nicht länger als die Pause)
-      onEnd: () => this.liste === L && (this.until = Math.min(this.until, g.t + LISTE.pause)),
+      onEnd: () => this.liste === L && this.satzBis === bis && (this.satzBis = Math.min(bis, g.t + LISTE.pause)),
       onDrop: () => {
         if (line) line.t = 0;
         L.i = i;
+        L.ende = ende;
+        if (this.satzBis === bis) this.satzBis = g.t;
       },
     });
     this.last = g.t;
-    this.until = g.t + dur + LISTE.pause;
-    L.ende = this.until;
+    bis = g.t + dur + LISTE.pause;
+    this.until = bis;
+    L.ende = bis;
   }
 
   /**
@@ -505,17 +525,32 @@ export class Studio {
     const g = this.g;
     if (g.funkloch > 0 || g.tv || g.charging || g.automat) return 0;
     let line = null;
+    // Beim Umschalten nur die eigene Absenkung zurücknehmen. Eine andere Stimme
+    // kann vorher schon gesprochen oder inzwischen länger reserviert haben.
+    const vorher = g.voiceUntil;
+    let bis;
     let fertig = false;
     const end = () => {
       if (fertig) return;
       fertig = true;
       done?.();
     };
-    const dur = g.speech.say(text, this.voice(), { priority: true, stale: 8, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => (line && (line.t = 0), end()), onEnd: end });
+    const dur = g.speech.say(text, this.voice(), {
+      priority: true, stale: 8, wortlaut: () => (g.funkloch > 0 ? null : text), gong: zweiklang(g.audio),
+      onStart: (d) => (line = g.ui.studio(text, d + 0.8)),
+      onDrop: () => {
+        if (line) line.t = 0;
+        if (this.radioBis === bis) this.radioBis = 0;
+        if (g.voiceUntil === bis) g.voiceUntil = vorher;
+        end();
+      },
+      onEnd: end,
+    });
     if (!dur) return 0;
     this.last = g.t;
-    this.until = g.t + dur + 0.8;
-    g.voiceUntil = Math.max(g.voiceUntil, this.until);
+    bis = g.t + dur + 0.8;
+    this.radioBis = bis;
+    g.voiceUntil = Math.max(g.voiceUntil, bis);
     return dur;
   }
 

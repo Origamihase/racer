@@ -105,7 +105,7 @@ export const wirtshausLahn = davorFrei(teil(44, 17.4, 20, b => {
   const vorn = mz + d / 2 + 0.15;
   b.at(x, 0, vorn, 0, () => {
     for (const y of [hb, hb + 3.1]) wirt.wand(b, w + 0.3, y, 3.1, [1, 0, 1, 3, 1, 4, 1]);
-    for (const u of [-5.6, -2.2, 1.2]) b.win(u, 1.2, 1.2, 1.9, { frame: lahnrot, cross: 2 });
+    b.at(0, 0, -0.15, 0, () => { for (const u of [-5.6, -2.2, 1.2]) b.win(u, 1.2, 1.2, 1.9, { frame: lahnrot, cross: 2 }); }); // (das Fachwerk darüber kragt aus)
   });
   b.at(x + w / 2 + 0.15, 0, mz, PI / 2, () => {
     for (const y of [hb, hb + 3.1]) wirt.wand(b, d + 0.3, y, 3.1, [1, 0, 1, 1]);

@@ -302,7 +302,7 @@ export const petra = davorFrei(teil(37, 12, 31, b => {
   F.box(0, 0, -2.6, w, 0.7, 3.4, stein);
   if (!lod) F.box(0, 0, -0.62, 6, 0.36, 0.7, hell);
   const saeule = (x, y, hoch, r, zz = z) => {
-    F.cyl(x, y, zz, r, r * 0.84, hoch, stein, { seg: lod ? 7 : 12 });
+    F.cyl(x, y, zz, r, r * 0.84, hoch, stein, { seg: lod ? 7 : 12, bottom: false });
     F.box(x, y + hoch, zz, r * 2.7, r * 0.9, r * 2.7, hell, { bottom: true });
     if (!lod) F.box(x, y, zz, r * 2.5, r * 0.5, r * 2.5, hell);
   };

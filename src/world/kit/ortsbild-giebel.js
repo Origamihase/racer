@@ -36,7 +36,9 @@ export function versetzt(pts, weit) {
 export function giebelwand(b, rand, { dick = 0.6, breit = 0.3, vor = 0.07, wand, stein }) {
   const pts = ganz(rand);
   b.F.extrude(versetzt(pts, breit / 2), -dick, 0, wand);
-  b.F.extrude([...pts, ...versetzt(pts, breit).reverse()], -dick - 0.05, vor, stein);
+  // (sie beginnt 1 cm tiefer als die Wand: Beide Unterseiten lägen sonst in einer Ebene und flimmerten)
+  const fuss = pts.map(([x, y], i) => [x, i && i < pts.length - 1 ? y : y - 0.01]);
+  b.F.extrude([...fuss, ...versetzt(fuss, breit).reverse()], -dick - 0.05, vor, stein);
 }
 
 /** Spitze aus Stein: Würfel, darauf eine schlanke Pyramide. */
@@ -179,7 +181,7 @@ export const rathausDarmstadt = bauwerk(31, 14.6, 20.2, b => {
     for (const s of [-1, 1]) {
       F.box(s * 3.72 * fx, 9.55 + dy, 0.03, 0.36, 2.7, 0.14, rot, { skip: 'k' });
       pyramide(b, s * 3.7 * fx, 12.9 + dy, -0.28, 0.34, 1.7, rot);
-      if (!lod) { b.at(s * 4.62 * fx, 10.02 + dy, 0, 0, () => F.disc(0, 0, 0.09, 0.32, rot, { seg: 12 })); b.at(s * 3.78 * fx, 13.2 + dy, 0, 0, () => F.disc(0, 0, 0.1, 0.2, rot, { seg: 10 })); }
+      if (!lod) { b.at(s * 4.62 * fx, 10.02 + dy, 0, 0, () => F.disc(0, 0, 0.09, 0.32, rot, { seg: 12 })); b.at(s * 4.12 * fx, 12.66 + dy, 0, 0, () => F.disc(0, 0, 0.1, 0.2, rot, { seg: 10 })); }
     }
     pyramide(b, 0, 17 + dy, -0.28, 0.32, 1.5, rot);
     F.disc(0, 15.3 + dy, 0.03, 0.42, rot, { seg: lod ? 8 : 16 });

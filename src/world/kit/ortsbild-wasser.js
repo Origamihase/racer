@@ -81,10 +81,10 @@ function segler(b, h, farbe) {
   // Kajüte mit Bullaugen, dahinter die Plicht mit der Pinne
   loft(F, [[rumpf(0.98, -0.9, 3.3, lod ? 4 : 8), 1.1], [rumpf(0.86, -0.8, 3.1, lod ? 4 : 8), 1.78]], P.chalk, { smooth: 0.5 });
   if (!lod) {
-    beide(s => { for (const x of [-0.3, 0.5, 1.3]) b.at(x, 1.5, 0, s > 0 ? 0 : PI, () => G.rect(0, -0.14, 0.945 - 0.03 * x * x, 0.42, 0.22, P.glassDark)); });
+    beide(s => { for (const x of [-0.3, 0.5, 1.3]) b.at(x, 1.5, 0, s > 0 ? 0 : PI, () => G.rect(0, -0.14, 0.875 - 0.03 * x * x, 0.42, 0.22, P.glassDark)); });
     beide(s => F.box(-2.75, 1.2, s * 0.98, 2.5, 0.24, 0.12, HOLZ.stamm));
     beide(s => F.box(-2.75 + s * 1.31, 1.2, 0, 0.12, 0.24, 2.08, HOLZ.stamm));
-    F.rod([-4.7, 1.62, 0], [-3.3, 1.86, 0.18], 0.045, HOLZ.eiche, { caps: true });
+    F.rod([-5.1, 1.49, 0], [-3.3, 1.86, 0.18], 0.045, HOLZ.eiche, { caps: true }); // (von der Ruderpinne bis in die Plicht)
   }
   F.box(-5.12, -0.1, 0, 0.2, 1.62, 0.12, HOLZ.stamm);
   // Mast, Baum und die beiden Segel
@@ -98,7 +98,7 @@ function segler(b, h, farbe) {
   F.quad([0.86, h - 0.06, 0], [0.86, h - 0.5, 0], [-0.55, h - 0.36, 0.12], [-0.55, h - 0.32, 0.12], wimpel, { beide: true });
   if (lod) return;
   for (const [von, bis] of [[[5.3, 1.6, 0], kopf * 0.88], [[-4.95, 1.55, 0], kopf], [[0.6, 1.24, 1.55], kopf * 0.8], [[0.6, 1.24, -1.55], kopf * 0.8]]) F.rod(von, [0.9, bis, 0], 0.022, P.darkMetal, { seg: 4 });
-  for (const x of [-2.6, 0.2, 2.6]) F.ball(x, 0.82, 1.74 - 0.05 * x * x, 0.16, x === 0.2 ? P.orange : P.chalk, { sy: 1.8, ws: 8, hs: 6 });
+  for (const x of [-2.6, 0.2, 2.6]) F.ball(x, 0.82, 1.67 - 0.05 * x * x, 0.16, x === 0.2 ? P.orange : P.chalk, { sy: 1.8, ws: 8, hs: 6 });
 }
 
 /** Segelschiff an der Kaimauer. Steht es rechts am Platz, bleibt es davor frei. */
@@ -266,7 +266,7 @@ function stufen(b, w, h) {
   for (const [i, [x, t, z]] of [[-3.5, 0.62, -4.6], [0.4, 0.68, -5], [3.6, 0.62, -4.6], [-2.6, 0.86, -6.1], [2.6, 0.84, -6]].entries()) findling(b, [x, oben * t, z], 0.75, i % 2 ? fels.moos : fels.nass, i + 3);
   tosbecken(b, 0, -0.2, [r * 0.66, 1.3], [fels.moos, fels.gneis, fels.nass]);
   gischt(b, [[-2, 0.4, -0.9, 0.9], [1.9, 0.4, -0.9, 0.8], [-1.4, oben * 0.47 + 0.2, -3.4, 0.7], [2, oben * 0.47 + 0.2, -3.4, 0.6]]);
-  for (const [x, y, z, k] of [[-0.8, 0.5, -3, 0.9], [-0.72, 0.85, -7.6, 1.1], [0.76, 0.6, -4.2, 1], [0.66, 0.92, -8, 1.2], [-0.3, 0.95, -8.6, 0.9]]) busch(b, x * r, y * H, z, k);
+  for (const [x, y, z, k] of [[-0.8, 0.46, -3, 0.9], [-0.72, 0.85, -7.6, 1.1], [0.76, 0.6, -4.2, 1], [0.66, 0.92, -8, 1.2], [-0.3, 0.95, -8.6, 0.9]]) busch(b, x * r, y * H, z, k);
   if (!lod) for (const s of [-1, 1]) F.rod([s * r * 0.62, H * 0.9, -8.6], [s * r * 0.66, H * 0.9 + 0.8, -8.7], 0.06, HOLZ.grau, { caps: true });
 }
 

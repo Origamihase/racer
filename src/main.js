@@ -420,7 +420,7 @@ speech.wort = seiten;
 speech.enabled = settings.speech;
 speech.volume = settings.speechVolume * settings.volume;
 const input = new Input();
-const ui = new UI(app);
+const ui = new UI(app, cockpit.screen);
 // jedes neue Bild des Mittelbildschirms auch ins Kärtchen der Drohnenansicht (solange es zu sehen ist)
 cockpit.screen.onDraw = (c, navi) => ui.droneHud.copy(c, navi);
 // Untertitel und OMIs Gesicht, bis die Stimme wirklich fertig ist (ui.js zuSatz)

@@ -478,7 +478,8 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     if ([0, 1, 2].every((k) => mal(kreuz(minus(q[(k + 1) % 3], q[k]), minus(p, q[k])), n) >= 0)) return Math.abs(mal(minus(p, q[0]), n)) / Math.hypot(...n);
     return Math.min(...[0, 1, 2].map((k) => zurKante(p, q[k], q[(k + 1) % 3])));
   };
-  const fehlt = (p, q) => p.filter((t) => !q.some((u) => abstand([0, 1, 2].map((k) => (t.q[0][k] + t.q[1][k] + t.q[2][k]) / 3), u) < 0.05)).length;
+  // (0,2: Der Lichtring am Klinkerturm steht fern 12 cm weiter vorn als nah, siehe GLAS_FERN in citycore.js)
+  const fehlt = (p, q) => p.filter((t) => !q.some((u) => abstand([0, 1, 2].map((k) => (t.q[0][k] + t.q[1][k] + t.q[2][k]) / 3), u) < 0.2)).length;
   let haeuser = 0;
   for (const name of town.list()) {
     if (!town.info(name).far) continue;

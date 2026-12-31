@@ -9,7 +9,7 @@
 // Aus der Ferne trägt ein Turm Umriss und Fassade, nicht das einzelne Fenster: fern fasst jede Fassade zwei Geschosse
 // zusammen. Nachts brennt in drei von sieben Feldern Licht, dazu in der Lobby, in der Krone und rot an der Spitze. Nah und
 // fern leuchten dieselben Stellen (stockwerke, schlitze): Der Grundriss der Glashaut ist darum in beiden Formen derselbe.
-import { PAL, CITY, mix } from './citycore.js';
+import { PAL, CITY, GLAS_FERN, mix } from './citycore.js';
 import { WHITE, schildBreite, shopFront } from './haus-bau.js';
 import { FASSADE } from './palette.js';
 import { LADEN, MARKISE, busch } from './stadthaus.js';
@@ -42,7 +42,9 @@ function sockel(b, w, d, h, o = {}) {
   const rand = o.rand ?? mix(o.col ?? STEIN, FASSADE.schiefer, 0.25);
   F.box(0, 0, -d / 2, w + 0.04, 0.15, d + 0.04, PAL.stone, { skip: 'b' });
   P.box(0, 0.15, -d / 2, w, h - 0.15, d, col, { skip: 'bt', g: [0.82, 1.02] });
-  F.box(0, h, -d / 2, w + 0.5, 0.5, d + 0.5, rand, { g: [0.8, 1.05] });
+  // (Gesims: vorn steht es je nach Breite des Turms 25 bis 29 cm vor. Gleich weit flackerten zwei gleich hohe Sockel an der Ecke,
+  // und bei 22 oder 30 cm liegen Gesimse der Nachbarhäuser)
+  F.box(0, h, -d / 2, w + (o.sims ?? 0.5), 0.5, d + 0.5 + (w % 9) * 0.012, rand, { g: [0.8, 1.05] });
   const hoch = Math.min(h - 1.5, 7.2);
   const ein = 5.4; // Breite des Eingangs
   const lad = o.laeden ? (w - ein) / 2 : 0;
@@ -70,11 +72,13 @@ function sockel(b, w, d, h, o = {}) {
       }
     }
   } else for (const s of [-1, 1]) halle(b, (s * (w + ein)) / 4, (w - ein) / 2 - 0.9, 0.5, hoch - 0.35, 0);
-  // Seitenwände (an einer Querstraße oder einem Platz zu sehen): Pfeiler teilen das Glas
+  // Seitenwände (an einer Querstraße oder einem Platz zu sehen): Pfeiler teilen das Glas. Links beginnen sie 5 cm weiter hinten
+  // als rechts: Zwischen zwei Türmen bleibt ein Spalt von 10 cm, darin lagen die Stirnen beider Pfeiler in einer Ebene
   const felder = Math.max(3, Math.round((d - 1.6) / 5));
   for (const s of [-1, 1]) b.at((s * w) / 2, 0, -d / 2, (s * Math.PI) / 2, () => {
     halle(b, 0, d - 2, 0.9, hoch - 0.75, felder);
-    for (let i = 0; i <= felder; i++) P.box(-d / 2 + 1 + ((d - 2) * i) / felder, 0.15, 0.12, 0.7, h - 0.15, 0.24, col, { skip: 'kbt', g: [0.82, 1.02] });
+    const l = d - (s > 0 ? 2 : 2.1);
+    for (let i = 0; i <= felder; i++) P.box(-l / 2 + (l * i) / felder, 0.15, 0.12, 0.7, h - 0.15, 0.24, col, { skip: o.sims === undefined || !near ? 'kbt' : 'kb', g: [0.82, 1.02] });
   });
   // Eingang: Drehtür zwischen zwei Glastüren, das Vordach hängt an zwei Stangen (Stützen verdeckten die Ladenschilder). Das Glas
   // endet unter dem Vordach: Es lief dahinter weiter, und oben blieb ein schmaler Streifen stehen
@@ -82,14 +86,16 @@ function sockel(b, w, d, h, o = {}) {
   F.rbox(0, 4.1, 1.2, ein + 1.5, 0.28, 2.9, 0.14, rand, { seg: 1, bottom: true });
   // Drehtür: zwei gläserne Wangen, dazwischen offen, vier Flügel über Kreuz, ein Deckel. Ein geschlossener Zylinder sah aus wie
   // eine leere Litfaßsäule. Der Deckel liegt über 2,5 m: Darunter klappt, wer vorbeigeht, den Schirm zu (grossstadt-test)
+  // Ihre Achse liegt im Glas, die hintere Hälfte denkt man sich drinnen: Sie stand einen Viertelmeter vor der Fassade
+  const vorn = 0.05;
   for (const s of [-1, 1]) {
     const [a, e] = s < 0 ? [-Math.PI / 2, -0.62] : [0.62, Math.PI / 2];
-    G.lathe(0, 0.15, 0.33, [[1.06, 0], [1.06, 2.39]], HELLGLAS, { seg: near ? 4 : 2, a0: a, a1: e, top: false, licht: true });
-    if (near) F.box(s * Math.sin(0.62) * 1.06, 0.15, 0.33 + Math.cos(0.62) * 1.06, 0.1, 2.39, 0.1, STAHL, { skip: 'tb' });
+    G.lathe(0, 0.15, vorn, [[1.06, 0], [1.06, 2.39]], HELLGLAS, { seg: near ? 4 : 2, a0: a, a1: e, top: false, licht: true });
+    if (near) F.box(s * Math.sin(0.62) * 1.06, 0.15, vorn + Math.cos(0.62) * 1.06, 0.1, 2.39, 0.1, STAHL, { skip: 'tb' });
   }
-  if (near) F.lathe(0, 2.53, 0.33, [[0, 0], [1.12, 0], [1.12, 0.3], [0, 0.3]], STAHL, { seg: 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
+  if (near) F.lathe(0, 2.53, vorn, [[0, 0], [1.12, 0], [1.12, 0.3], [0, 0.3]], STAHL, { seg: 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
   if (near) {
-    for (const s of [-1, 1]) b.at(0, 0, 0.33, (s * Math.PI) / 4, () => {
+    for (const s of [-1, 1]) b.at(0, 0, vorn, (s * Math.PI) / 4, () => {
       // (ein Flügel ist die vordere Hälfte seiner Ebene, die andere steckt im Haus)
       G.rect((-s * 0.98) / 2, 0.2, 0, 0.98, 2.3, GLAS, { g: [1.1, 0.9], beide: true });
       for (const x of [0.04, 0.95]) F.box(-s * x, 0.15, 0, 0.07, 2.39, 0.07, STAHL, { skip: 'tb' });
@@ -102,10 +108,12 @@ function sockel(b, w, d, h, o = {}) {
     }
     F.box(0, 2.66, 0.05, ein - 0.6, 0.14, 0.08, STAHL, { skip: 'k' });
     // (die Stangen halten an der Wand, auch wo der Sockel niedriger ist: Dort ragte ihr Ende in die Luft)
+    // (und am Pfeiler neben dem Eingang, wo einer steht: Die Platten steckten in ihm)
     const halt = Math.min(lad ? 5.4 : 5.9, h - 0.1);
+    const an = lad ? 0 : 0.34;
     for (const s of [-1, 1]) {
-      F.rod([s * (ein / 2 + 0.2), halt, 0.02], [s * (ein / 2 + 0.2), 4.3, 2.35], 0.05, STAHL, { seg: 5 });
-      F.box(s * (ein / 2 + 0.2), halt - 0.14, 0.03, 0.26, 0.26, 0.06, STAHL, { skip: 'k' });
+      F.rod([s * (ein / 2 + 0.2), halt, an + 0.02], [s * (ein / 2 + 0.2), 4.3, 2.35], 0.05, STAHL, { seg: 5 });
+      F.box(s * (ein / 2 + 0.2), halt - 0.14, an + 0.03, 0.26, 0.26, 0.06, STAHL, { skip: 'k' });
     }
     const n = Math.max(2, Math.round((w - ein) / 2 / 3.4));
     if (!lad) for (const s of [-1, 1]) for (let i = 0; i <= n; i++) P.box(s * (ein / 2 + 0.05 + ((w - ein) / 2 - 0.6) * (i / n)) + s * 0.25, 0.15, 0.17, 0.6, h - 0.15, 0.34, col, { skip: 'kbt', g: [0.82, 1.02] });
@@ -132,26 +140,30 @@ function halle(b, x, w, y, h, n) {
   for (let i = 1; i < m; i++) if (!n || (i * n) % m) G.rect(x - w / 2 + (w * i) / m, y, 0.05, 0.12, h, STAHL);
 }
 
-/** Je Seite des Grundrisses pts, die länger als 4 m ist: fn(Länge) im Bild der Wand (z = 0, schaut nach außen). */
+/** Je Seite des Grundrisses pts, die länger als 4 m ist: fn(Länge, Seitenwand?) im Bild der Wand (z = 0, schaut nach außen). */
 function seiten(b, pts, fn) {
   const p = outward(pts);
   p.forEach((a, i) => {
     const q = p[(i + 1) % p.length];
     const [dx, dz] = [q[0] - a[0], q[1] - a[1]];
     const L = Math.hypot(dx, dz);
-    if (L >= 4) b.at((a[0] + q[0]) / 2, 0, (a[1] + q[1]) / 2, Math.atan2(dz, -dx), () => fn(L));
+    if (L >= 4) b.at((a[0] + q[0]) / 2, 0, (a[1] + q[1]) / 2, Math.atan2(dz, -dx), () => fn(L, Math.abs(dx) < 0.01));
   });
 }
 
 /**
  * Pfeiler vor der Fassade, vom Sockel bis zum Dach: Breite pb, Tiefe t, je achse Meter einer, auch an den Ecken. skip: Wo sie
- * über den Sockel hinausstehen, brauchen sie Unterseite und Kopf ('k').
+ * über den Sockel hinausstehen, brauchen sie Unterseite und Kopf ('k'). ecke: So weit bleiben sie an den Seitenwänden von den
+ * Ecken weg. Wo der Turm so breit ist wie sein Platz, stecken sie im Nachbarhaus. Bis an die Ecke lag ihre Stirn dort in der
+ * Ebene seiner Fassade, und ein halber Meter Wand flackerte in beiden Farben
  */
-function pfeiler(b, pts, y0, y1, achse, pb, t, P, col, skip = 'kbt') {
+function pfeiler(b, pts, y0, y1, achse, pb, t, P, col, skip = 'kbt', ecke = 0) {
   const f = b.lod ? 2 : 1;
-  seiten(b, pts, (L) => {
+  if (b.lod) t = Math.max(t, 0.08 + GLAS_FERN); // (0,08: So weit steht das Glas vor der Wand)
+  seiten(b, pts, (L, seitlich) => {
     const n = Math.max(1, Math.round(L / (achse * f)));
-    for (let i = 0; i <= n; i++) P.box(-L / 2 + (L * i) / n + (i ? (i === n ? -0.5 : 0) : 0.5) * pb * (b.lod ? 1.5 : 1), y0, t / 2, pb * (b.lod ? 1.5 : 1), y1 - y0, t, col, { skip, g: [0.92, 1.05] });
+    const l = L - (seitlich ? 2 * ecke : 0);
+    for (let i = 0; i <= n; i++) P.box(-l / 2 + (l * i) / n + (i ? (i === n ? -0.5 : 0) : 0.5) * pb * (b.lod ? 1.5 : 1), y0, t / 2, pb * (b.lod ? 1.5 : 1), y1 - y0, t, col, { skip, g: [0.92, 1.05] });
   });
 }
 
@@ -220,13 +232,13 @@ function balkone(b, pts, y0, y1, fh, t, bruestung, o = {}) {
 
 /** Technik auf dem Dach: Kästen [x, z, w, h, d] auf der Höhe y, dazu eine Attika um pts. */
 function dach(b, pts, y, kaesten, col = BETON) {
-  prism(b.F, grow(pts, 0.12), y - 0.1, y + 0.9, col, { smooth: 0.7 });
+  prism(b.F, grow(pts, 0.12), y - 0.1, y + 0.9, col, { smooth: 0.7, bottom: !b.lod });
   for (const [x, z, w, h, d] of kaesten) b.F.box(x, y + 0.9, z, w, h, d, mix(col, STAHL, 0.18), { skip: 'b', g: [0.86, 1.04] });
 }
 
 /** Rotes Licht für die Flieger, wie an jedem Hochhaus ab hundert Metern. */
 function flugfeuer(b, liste) {
-  for (const [x, y, z] of liste) b.G.box(x, y, z, 0.7, 0.7, 0.7, 0xff4a36, { licht: true, skip: 'b' });
+  for (const [x, y, z] of liste) b.G.box(x, y, z, 0.7, 0.7, 0.7, 0xff4a36, { licht: true });
 }
 
 /** Leuchtende Krone: ein Ring aus Licht rund um pts von y0 bis y1. */
@@ -374,10 +386,10 @@ export const HOCHHAEUSER = {
         pfeiler(b, g, y0, y1, 5.4, 0.35, 0.22, b.T, WHITE);
         if (i) prism(F, chamfer(w - 2, w - 3, 0, (x + teile[i - 1][0]) / 2, cz), y0 - 1.5, y0, STAHL, { top: false });
         const v = teile[i + 1];
-        if (v) busch(b, x + Math.sign(x - v[0]) * (w / 2 - 0.9), y1 + 1.3, cz + 7, 1.5, i % 2 ? CITY.leafDark : CITY.leaf);
+        if (v) busch(b, x + Math.sign(x - v[0]) * (w / 2 - 0.9), y1 + 1, cz + 7, 1.5, i % 2 ? CITY.leafDark : CITY.leaf);
       });
       dach(b, chamfer(19, 17, 0, 1.4, cz), 112, [[3, cz - 2, 8, 3.4, 8]]);
-      flugfeuer(b, [[3, 116.4, cz - 2]]);
+      flugfeuer(b, [[3, 116.28, cz - 2]]);
       return { w: 32, d: 28, h: 117 };
     },
   },
@@ -458,7 +470,8 @@ export const HOCHHAEUSER = {
         prism(F, grow(g, 0.5), y1 - 0.9, y1 + 0.5, STEIN, { bottom: true });
         for (const s of [-1, 1]) F.box(s * (w / 2 - 0.4), y1 + 0.5, cz + d / 2 - 0.4, 1, 2.2, 1, STEIN, { skip: 'b' });
       });
-      lichtring(b, chamfer(12.9, 11.9, 0, 0, cz), 80.7, 81.3, 0xffd48a);
+      const vor = b.lod ? 0.24 : 0; // (das Licht liegt um die Pfeiler, und die stehen fern 12 cm weiter vor)
+      lichtring(b, chamfer(12.7 + vor, 11.7 + vor, 0, 0, cz), 80.7, 81.3, 0xffd48a);
       F.box(0, 92.5, cz, 6, 4, 5, KUPFER, { skip: 'b' });
       mast(b, 0, 96.5, cz, 11, 0.35, 0.12);
       return { w: 28, d: 26, h: 108 };
@@ -529,19 +542,21 @@ export const HOCHHAEUSER = {
     bau(b, p) {
       const { T, F } = b;
       const cz = -17;
-      const schilder = sockel(b, 38, 34, 9, { laeden: p.laeden, col: FASSADE.rosenstein, hecke: false });
+      // (sims: Vor der Ecke steht ein Pfeiler. Das Ende des Gesimses sah daneben aus wie ein Klotz am Nachbarhaus. Aus der Ferne
+      // endet es in der Wand: Einen Zentimeter davor flimmerten beide)
+      const schilder = sockel(b, 38, 34, 9, { laeden: p.laeden, col: FASSADE.rosenstein, hecke: false, sims: b.lod ? -0.1 : 0.02 });
       const teile = [[38, 34, 9, 38], [29, 26, 38, 118], [22, 19, 118, 146], [14, 12, 146, 160]];
       for (const [w, d, y0, y1] of teile) {
         // (die Pfeiler des Fußes stehen über den Sockel hinaus, die oberen fußen im Absatz darunter)
         const g = chamfer(w, d, 0, 0, cz);
         prism(T, g, y0, y1, WHITE, { g: [0.92, 1.04] });
         schlitze(b, g, y0 + 1.2, y1 - 2.4, 2.8, 1.9, DUNKEL);
-        pfeiler(b, g, y0 - 0.6, y1 + 1, w > 30 ? 9.5 : w / 3, 1.5, 0.5, T, WHITE, w > 30 ? 'k' : 'kb');
-        prism(F, grow(g, 0.3), y1 - 1, y1 + 0.3, STEIN, { bottom: true });
+        pfeiler(b, g, y0 - 0.6, y1 + 1, w > 30 ? 9.5 : w / 3, 1.5, 0.5, T, WHITE, w > 30 ? 'k' : 'kb', w > 30 ? 0.4 : 0);
+        prism(F, grow(g, 0.34), y1 - 1, y1 + 0.3, STEIN, { bottom: true }); // (nicht 0,3: So weit steht das Dach des Nachbarn vor)
       }
       // Krone: Lichtband, darüber die Spitze in drei Stufen
       lichtring(b, chamfer(14.7, 12.7, 0, 0, cz), 160.3, 161.5);
-      for (const [r, y0, y1] of [[5, 160.3, 168], [3.4, 168, 174], [2, 174, 180]]) F.cyl(0, y0, cz, r, r * 0.82, y1 - y0, ALU, { seg: b.lod ? 4 : 8 });
+      for (const [r, y0, y1] of [[5, 160.3, 168], [3.4, 168, 174], [2, 174, 180]]) F.cyl(0, y0, cz, r, r * 0.82, y1 - y0, ALU, { seg: b.lod ? 4 : 8, top: !b.lod });
       mast(b, 0, 180, cz, 24, 0.7, 0.15);
       flugfeuer(b, [[0, 204, cz]]);
       return { w: 38, d: 34, h: 206, schilder };
@@ -568,7 +583,7 @@ export const HOCHHAEUSER = {
       spire(F, chamfer(19.5, 17.5, 0, 0, cz), 109.2, 132, KUPFER, { az: cz, g: [0.86, 1.1] });
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
         F.box(sx * 9.4, 108.4, cz + sz * 8.4, 2, 4, 2, STEIN, { skip: 'b' });
-        spire(F, chamfer(2.4, 2.4, 0, sx * 9.4, cz + sz * 8.4), 112.4, 117, KUPFER, { ax: sx * 9.4, az: cz + sz * 8.4 });
+        spire(F, chamfer(2.4, 2.4, 0, sx * 9.4, cz + sz * 8.4), 112.4, 117, KUPFER, { ax: sx * 9.4, az: cz + sz * 8.4, bottom: !b.lod });
       }
       mast(b, 0, 131, cz, 10, 0.4, 0.12);
       flugfeuer(b, [[0, 141, cz]]);

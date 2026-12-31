@@ -23,7 +23,8 @@
 import * as THREE from 'three';
 import { CAR_TYPES, planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
 import { ROAD } from '../textures.js';
-import { brakeDecel } from '../game/player.js';
+import { brakeDecel, PEDAL } from '../game/player.js';
+import { KINDS } from '../game/course.js';
 import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
 import { parkGrenze, parkHalt } from './xxl/parkfahrt.js';
@@ -422,6 +423,7 @@ export class Traffic {
     this.work = null;
     // Nässe (0 … 1, aus env.rain): Die Fahrer fahren langsamer und halten mehr Abstand (FAHRER.nass); Tn: Faktor
     this.nass = 0;
+    this.bremsNass = 0;
     this.Tn = 1;
     // der Spieler, wie ihn die Fahrer sehen (spieler: Lage, Tempo und – geglättet – seine Beschleunigung)
     // (und wie einer von ihnen im Stau: seine Spur, und blink 2, solange sein Tesla warnt – stauende, main.js)
@@ -486,6 +488,7 @@ export class Traffic {
     if (!gleicheFahrt) {
       this.difficulty = 0;
       this.nass = 0;
+      this.bremsNass = 0;
       this.Tn = 1;
       this.P.acc = 0;
       this.pV = 0;
@@ -687,10 +690,10 @@ export class Traffic {
     for (const c of reihe) c.speed = this.einsetzTempo(R, c.f, c.len, c.lane, c.s, this.beiNaesse(c.v0, c.truck), c);
   }
 
-  /** Das Wunschtempo v0 bei der Nässe von gerade (FAHRER.nass: Pkw nehmen mehr weg als Lkw). */
-  beiNaesse(v0, truck) {
+  /** Wunschtempo bei Nässe, ohne weitere Angabe bei der aktuellen (Pkw nehmen mehr weg als Lkw). */
+  beiNaesse(v0, truck, nass = this.nass) {
     const N = FAHRER.nass;
-    return v0 * (1 - (truck ? N.lkw : N.tempo) * this.nass);
+    return v0 * (1 - (truck ? N.lkw : N.tempo) * nass);
   }
 
   /**
@@ -839,6 +842,7 @@ export class Traffic {
     this.difficulty = env.difficulty;
     this.leftOpen = env.leftOpen;
     this.nass = clamp(env.rain || 0, 0, 1);
+    this.bremsNass = clamp(env.rainTarget || 0, this.nass, 1);
     this.Tn = 1 + FAHRER.nass.abstand * this.nass;
     const rainy = env.rain > 0.3;
     setVehicleLights(Math.max(env.rain, env.dim || 0));
@@ -1354,7 +1358,8 @@ export class Traffic {
       // (und steht vor dem Stehenden Mini Adam, hält er auch zu ihm den Platz, den er selbst hinter ihm braucht:
       // hinterDemHindernis)
       // Auch ein noch fahrender Vordermann kann dem stark bremsenden Spieler ausweichen.
-      const verdeckt = !c.weg && !c.change && R.P.s > lead.s && R.P.acc < -FAHRER.sicher &&
+      const verdeckt = !c.weg && !c.change && R.P.s > lead.s && (R.P.acc < -FAHRER.sicher ||
+        (R.P.speed < STAND_V && lead.change && R.P.s - c.s < (R.P.len + c.len) / 2 + f.s0 + v / 6 + v * v / (2 * FAHRER.bNot))) &&
         Math.abs(R.P.x - c.x) < (R.P.w + c.w) / 2;
       if (ours && (raum > 0 || verdeckt)) acc = Math.min(acc, this.hinterDemHindernis(R, c, V, v0));
       // (und will der Stehende vor ihm zurücksetzen, oder tut er es gerade, lässt er ihm den Weg dafür: Er hält um so
@@ -1904,6 +1909,54 @@ export class Traffic {
     return U;
   }
 
+  /** Reicht die Lücke vor Adam auch mit der Bremstaste und ohne Sportbremsen?
+   * Die symmetrische Pedalrampe kostet so viel Geschwindigkeit wie ein halbes
+   * Hochlaufen mit der anfänglichen Differenz. Die rechnen wir von Anfang an
+   * dazu, das stärkste Autobahngefälle wie in Player.longStep ab.
+   */
+  bremsraum(R, c, to, U) {
+    const v = c.speed;
+    // Ein schon aufziehender Schauer kostet Bremskraft und Wunschtempo.
+    // Nur für die Lücke mit der stärksten angekündigten Nässe rechnen.
+    const voll = brakeDecel(0, this.bremsNass);
+    const b = voll - 9.81 * KINDS.ab.gmax * 0.55;
+    const adam = U.hinter.speed + voll * (1 - PEDAL.brake0) * PEDAL.brakeT / 2;
+    // Relativer Bremsweg (adam - sicher)² / (2b) <= Lücke. Wie schnell muss
+    // der Einscherende mindestens bleiben, solange Adam ihn erreichen kann?
+    const sicher = adam - Math.sqrt(2 * U.gHinter * b);
+    if (sicher <= 0) return true;
+    if (Math.min(v, c.vZiel, this.beiNaesse(c.v0, c.truck, this.bremsNass)) < sicher) return false;
+    const zeit = adam / b;
+    const weg = adam * zeit / 2 - U.gHinter;
+    if (this.work && workSpeed(c, this.work, weg) < sicher) return false;
+    if (this.end && endSpeed(c, this.end, weg) < sicher) return false;
+    if (curveSpeed(c, c.s - this.sPlayer, R.dir, weg) < sicher) return false;
+    const hier = this.umfeld(R, c, c.lane, _uH);
+    const alt = hier.vor;
+    if (alt && (alt.speed < v || alt.acc < 0)) {
+      // Bis zum Ausscheren folgt er noch dem bisherigen Vordermann. Beim
+      // Blinken kann er bremsen, danach muss er seitlich an ihm vorbei.
+      const blink = BLINKEN.unachtsam[1];
+      const quer = this.freiBei(c, alt, c.lane, to) * DAUER[c.truck ? 1 : 0][1];
+      // Der Lkw vor ihm bremst womöglich selbst schon. Bis zur Freigabe
+      // der Spur zählt nur noch sein Weg mit dieser Bremsung, längstens
+      // bis zum Stillstand. Das bisherige Tempo wäre hier zu optimistisch.
+      const bremsen = Math.max(0, -alt.acc);
+      const zeitFrei = blink + quer;
+      const rollt = bremsen ? Math.min(zeitFrei, alt.speed / bremsen) : zeitFrei;
+      const wegVorn = (alt.speed - bremsen * rollt / 2) * rollt;
+      const luecke = hier.gVor - AUS.rest;
+      if (luecke + wegVorn < v * blink + sicher * quer) return false;
+      const rest = luecke - (v - alt.speed) * blink;
+      const a = this.folge(c, Math.max(0.1, rest), alt.speed, alt.acc);
+      if (v + Math.max(-FAHRER.bNot, a) * blink < sicher) return false;
+    }
+    const vor = U.vor;
+    if (!vor) return true;
+    const tempo = Math.max(0, vor.speed + Math.min(0, vor.acc) * zeit);
+    return tempo >= sicher || U.gVor >= c.f.s0 + v * c.f.T * this.Tn + (v - tempo) * zeit;
+  }
+
   /**
    * Passt c jetzt auf Spur to (U: das Umfeld dort)? weise:
    * - 'normal': vorn und hinten bleibt ein Teil des Wunschabstands (FAHRER.luecke), und weder er noch der Hintermann
@@ -1912,7 +1965,8 @@ export class Traffic {
    * - 'blick': der Schulterblick vor dem Hinüberziehen – dieselbe Rechnung mit etwas Nachsicht, damit nicht jeder
    *   Wechsel wegen eines Meters abgebrochen wird;
    * - 'schlampig': wie die Unachtsamen schauen und wie bis zum 17.12.2026 alle vor einer Engstelle – vorn 8 m oder
-   *   0,3 s (und nichts, wovor er scharf bremsen müsste), hinten vor Mini Adam 6 m und 0,6 s je m/s Annäherung.
+   *   0,3 s (und nichts, wovor er scharf bremsen müsste), hinten vor Mini Adam 6 m und 0,6 s je m/s Annäherung,
+   *   mindestens aber Platz für eine sofortige Vollbremsung auf der aktuellen Fahrbahn.
    * (Hinter einem Hindernis quer über beiden Spuren – Mini Adam ist dann auch drüben der Vordermann – verlangt das
    * nach vorn nichts Zusätzliches: Zum Ausscheren braucht er dort ohnehin mehr Platz als diese Lücke, ausscherBedarf.
    * Die Ausnahme der Zweiten Durchsicht dafür, selberVor, ist seit dem 17.12.2026 gestrichen: Sie änderte in 160
@@ -1933,7 +1987,11 @@ export class Traffic {
       // Sperrung auf acht Meter Lücke, die ihm der Wartende neben ihm nicht mehr aufmachen kann)
       if (vor && (U.gVor < Math.max(Math.min(8, L.stand + v * 0.5), v * 0.3) || beschleunigung(f, v, c.vZiel, U.gVor, vor.speed, vor.acc || 0, FAHRER.knapp * f.T * this.Tn) < -FAHRER.sicher)) return false;
       if (!h) return true;
-      if (h.isPlayer) return vorSpielerFrei(U.gHinter, h.speed - v, h.speed, 'schlampig');
+      if (h.isPlayer) {
+        // Auch wer kaum schaut, lässt wenigstens Platz für eine sofortige Vollbremsung.
+        const zu = Math.max(0, h.speed - v);
+        return vorSpielerFrei(U.gHinter, zu, h.speed, 'schlampig') && this.bremsraum(R, c, to, U);
+      }
       return U.gHinter >= Math.min(8, L.stand + h.speed * 0.5) + this.schlampigHinter(c, h);
     }
     const k = weise === 'blick' ? REGEL.blick : 1;
@@ -2961,12 +3019,23 @@ export class Traffic {
         // Der Wagen dazwischen bremst dann ebenfalls. Beide Anhaltewege vergleichen,
         // mit einer Sechstelsekunde Reserve wie in laengs.
         if (gleicheSpur && o.s < sPlayer) {
+          // Reicht die Bremse nur mit Ausweichen, darf das Blaulicht den Wechsel nicht stören.
+          const platz = sPlayer - o.s - (p.len + o.len) / 2 - 0.5 + bremswegAdam(Math.max(0, p.speed));
+          if (o.speed > STAND_V && o.speed ** 2 > 2 * FAHRER.bNot * platz) return null;
           const rest = Math.max(0, freiBei(o, d) - v / 6);
           tempo = Math.min(tempo, Math.sqrt(o.speed ** 2 + 2 * FAHRER.bNot * rest));
         }
       }
       // Wer schon hinter der Lücke ist, muss sein Mehrtempo noch abbauen können.
-      for (const o of this.cars) if (o.s < ort && hier(o) && o.speed > tempo + mehr(o, ort - o.s)) return null;
+      for (const o of this.cars) if (o.s < ort && hier(o)) {
+        const d = ort - o.s;
+        if (o.speed > tempo + mehr(o, d)) return null;
+        // Bremst die Streife hinter Mini Adam, muss auch der Hintermann anhalten können.
+        if (gleicheSpur && o.speed > tempo) {
+          const rest = Math.max(0, freiBei(o, d) - o.speed / 6);
+          if (o.speed ** 2 > tempo ** 2 + 2 * FAHRER.bNot * rest) return null;
+        }
+      }
       return tempo;
     };
     let los = anlauf(s);
@@ -3037,10 +3106,10 @@ function inBaugasse(W, c) {
 }
 
 /** Höchsttempo vor und in der Baustelle: sanft herunter auf WORK.v, dahinter wieder frei. */
-function workSpeed(c, W) {
+function workSpeed(c, W, weg = 0) {
   const u = c.s - W.s0;
   if (u > BAU_LEN) return Infinity;
-  return Math.sqrt(WORK.v * WORK.v + 2 * WORK.dec * Math.max(0, -u));
+  return Math.sqrt(WORK.v * WORK.v + 2 * WORK.dec * Math.max(0, -u - weg));
 }
 
 // so viel schneller als Mini Adam fährt die Polizei mindestens heran (m/s, 60 km/h): Sie ist in gut zehn Sekunden vorbei
@@ -3065,23 +3134,24 @@ const LANE_CLEAR = 1.4;
  * XXL: Höchsttempo vor dem Ende einer Autobahn (E = traffic.end) – wie vor einer Kurve so früh gedeckelt, dass
  * sanftes Bremsen bis END_SLOW vor der letzten Ausfahrt genügt; von dort an gilt END_V (dahinter: wegTempo).
  */
-function endSpeed(c, E) {
+function endSpeed(c, E, weg = 0) {
   const dec = (c.truck ? CURVE.truck : CURVE.car).dec;
-  return Math.sqrt(END_V * END_V + 2 * dec * Math.max(0, E.fs - END_SLOW - c.s));
+  return Math.sqrt(END_V * END_V + 2 * dec * Math.max(0, E.fs - END_SLOW - c.s - weg));
 }
 
 /**
  * Höchsttempo, mit dem das Fahrzeug d Meter vor dem Spieler jetzt fahren darf, damit es jede Kurve der nächsten
  * CURVE.look Meter mit sanftem Bremsen bequem nimmt (Infinity: keine Grenze). Lkw zusätzlich langsamer am Berg.
  * dir: Fahrtrichtung entlang d (+1 mit dem Spieler, −1 Gegenverkehr).
+ * weg: auch die nächsten so vielen Meter berücksichtigen, wie bei workSpeed und endSpeed (bremsraum).
  */
-function curveSpeed(c, d, dir = 1) {
+function curveSpeed(c, d, dir = 1, weg = 0) {
   const C = c.truck ? CURVE.truck : CURVE.car;
   let v = Infinity;
-  for (let u = 0; u <= CURVE.look; u += 25) {
+  for (let u = 0; u <= CURVE.look + weg; u += 25) {
     const k = Math.abs(curveAt(d + dir * u, _cf).k);
     if (k < 1e-5) continue;
-    v = Math.min(v, Math.sqrt(C.lat / k + 2 * C.dec * u));
+    v = Math.min(v, Math.sqrt(C.lat / k + 2 * C.dec * Math.max(0, u - weg)));
   }
   if (c.truck) {
     const g = dir * curveAt(d, _cf).g;

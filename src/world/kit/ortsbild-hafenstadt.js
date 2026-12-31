@@ -65,7 +65,7 @@ function schale(b, ringe, { spitz = 1, farben = titan, neigung = 0, reihen = 12 
   const oben = kette.at(-1);
   const deckel = (px) => oben[1] + (px - oben[2]) * neigung;
   const lagen = kette.map(([pts, y], j) => [pts, j === m && neigung ? deckel : y]);
-  loft(G, lagen, Array.from({ length: m }, (_, j) => farben[j % farben.length]), { smooth: 0.62, top: false, g: [0.8, 1.14], licht: false });
+  loft(G, lagen, Array.from({ length: m }, (_, j) => farben[j % farben.length]), { smooth: 0.62, top: false, bottom: !lod && ringe[0][0] > 1.2, g: [0.8, 1.14], licht: false });
   b.dach(() => {
     const mitte = [oben[0].reduce((s, p) => s + p[0], 0) / n, oben[0].reduce((s, p) => s + p[1], 0) / n];
     oben[0].forEach((p, i) => {
@@ -186,7 +186,7 @@ export const segelhochhaus = davorFrei(teil(46, 16, 47, b => {
     F.box(x, h + 1.4, z, 2.4, 1.1, 2, FASSADE.kiesel, { skip: 'b' });
   }
   const [kx, kz] = [19, -8.4];
-  G.lathe(kx, 1.45, kz, [[3.1, 0], [3, 1.6], [2.5, 3.2], [1.6, 4.6], [0.5, 5.7]], mix(P.petrol, P.glass, 0.4), { seg: lod ? 8 : 16, licht: true });
+  G.lathe(kx, 1.45, kz, [[3.1, 0], [3, 1.6], [2.5, 3.2], [1.6, 4.6], [0.5, 5.7]], mix(P.petrol, P.glass, 0.4), { seg: lod ? 8 : 16, licht: true, bottom: false });
   for (let i = 0; i < (lod ? 4 : 8); i++) { const a = i * TAU / (lod ? 4 : 8); [[3.14, 0], [3.04, 1.6], [2.54, 3.2], [1.64, 4.6], [0.5, 5.75]].reduce((p, q) => { F.rod([kx + cos(a) * p[0], 1.45 + p[1], kz + sin(a) * p[0]], [kx + cos(a) * q[0], 1.45 + q[1], kz + sin(a) * q[0]], 0.07, band, { seg: 4 }); return q; }); }
   F.lathe(kx, 7.1, kz, [[0.55, 0], [0.2, 0.7], [0.05, 3]], DECKE.kupfer, { seg: 6 });
   loft(F, [[circle(3.3, lod ? 8 : 16, kx, kz), 1.45], [circle(3.3, lod ? 8 : 16, kx, kz), 1.9]], FASSADE.kiesel, { smooth: 0.5 });

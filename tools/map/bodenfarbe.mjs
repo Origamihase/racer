@@ -74,6 +74,7 @@ const STELLEN = {
   pazifik: [[46.58, -122.9], [42.14, -122.64], [45.12, -122.91]], mexiko: [[27.14, -99.69], [28.51, -99.22], [26.47, -100.16]], karibik: [[18.55, -68.6]],
   jordanien: [[30.35, 35.49], [31.53, 35.8], [31.06, 35.7]], armenien: [[40.2, 44.3], [40.5, 44.7]], kap: [[-33.9, 18.8], [-34.2, 18.45]],
   japan: [[35.3, 139.2], [34.9, 137.3], [34.75, 135.9]],
+  nordseeinsel: [[54.9, 8.36]], foehr: [[54.72, 8.5]],
 };
 /**
  * Sieben Zeiten im Jahr: die Monate, und wo eine mitten im Monat anfängt oder aufhört, auch der erste und der letzte Tag. Im

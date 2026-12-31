@@ -497,6 +497,8 @@ function scheune(b) {
     if (nah) b.at(0, 0, 0.95, 0, () => b.sides(1.9, 1.9, () => { for (let i = 0; i < 5; i++) F.box(0, 0.62 + i * 0.19, 0.012, 1.3, 0.1, 0.05, DACH, { skip: 'k' }); }));
     F.frust(0, 1.75, 0, 2.5, 2.5, 0.14, 0.14, 1.15, ROT, { skip: '' });
     F.rod([0, 2.85, 0], [0, 4.5, 0], 0.045, PAL.ink, { seg: 5 });
+    // (ein dünner Draht hält die drei Wellen, sonst schweben sie)
+    F.rod([0, 4.45, 0], [0, 5.24, 0], 0.016, CITY.gold, { seg: 4 });
     b.at(0, 4.2, 0, -0.55, () => {
       F.ball(0, 0, 0, 0.13, CITY.gold, { ws: 8, hs: 6 });
       for (const r of [0.38, 0.66, 0.94]) {
@@ -740,7 +742,9 @@ function sendemast(b) {
       }
     }
     F.rod([0, h - 0.2, 0], [0, h + 1.6, 0], 0.05, PAL.steel, { seg: 5, caps: true });
-    for (const [y, ry, r] of [[9.2, -1.2, 1.15], [12.6, 0.35, 0.9]]) {
+    // (eine Platte trägt die Spitze, die Arme der Schüsseln liegen auf zwei Eckrohren: Beides hing frei im Gitter)
+    F.cyl(0, h - 0.05, 0, 0.32, 0.32, 0.06, PAL.steel, { seg: 6, bottom: true });
+    for (const [y, ry, r] of [[9.2, 0.5 - (2 * Math.PI) / 3, 1.15], [12.6, 0.5, 0.9]]) {
       b.at(0, y, 0, ry, () => {
         F.rod([0, 0, 0], [0, 0, R(y) + 0.35], 0.06, PAL.steel, { seg: 5 });
         b.xf([0, 0, R(y) + 0.5], [Math.PI / 2 - 0.12, 0, 0], 1, () => {

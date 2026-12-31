@@ -6,7 +6,7 @@
 // Stadt). R trägt bei schrägen Dächern die Dachfarbe, bei den flachen Häusern die bunte Farbe der Balkone und Streifen
 // (info.glatt: ohne Ziegelmuster). Man sieht diese Häuser aus 20 bis 300 m und im Vorbeifahren, deshalb trägt der Umriss:
 // Loggien, Balkonbänder, Treppenhäuser, Aufbauten. Fenster sind Scheibe und Rahmen in zwei Flächen.
-import { PAL, FENSTER, mix } from './citycore.js';
+import { PAL, FENSTER, GLAS_FERN, mix } from './citycore.js';
 import { DOORS, WHITE } from './haus-bau.js';
 import { FASSADE } from './palette.js';
 import { prisma } from './stadthaus.js';
@@ -78,13 +78,14 @@ export const mitTueren = (make) => (b) => {
   return { ...info, tueren: b.tueren ?? [], tore: b.tore ?? [] };
 };
 
+const VORDACH = 2.86; // Oberkante des Vordachs über der Haustür
 /** Hauseingang: Vordach, Tür mit Glas daneben, darüber das Treppenhaus bis y1 als Streifen aus Glas. */
 function eingang(b, x, y1, { fh = 2.8, breit = 1.5, tuer = DOORS[2], dach = BETON, P = b.F, treppe = true, y0 = 3.1 } = {}) {
   const { F, G } = b;
   merkeTuer(b, x);
   G.rect(x, 0.12, 0.035, 2.3, 2.35, FENSTER.raum, { g: [0.9, 1.3], licht: true });
   G.rect(x - 0.45, 0.12, 0.068, 1.05, 2.2, tuer, { g: [0.9, 1.05] });
-  P.box(x, 2.62, 0.8, 3, 0.24, 1.6, dach, { skip: 'k', g: [0.7, 1.05] });
+  P.box(x, VORDACH - 0.24, 0.8, 3, 0.24, 1.6, dach, { skip: 'k', g: [0.7, 1.05] });
   if (!b.lod) for (const s of [-1, 1]) F.box(x + s * 1.35, 0, 1.45, 0.12, 2.62, 0.12, PAL.darkMetal, { skip: 'bt' });
   if (!treppe) return;
   G.rect(x, y0, 0.04, breit, y1 - y0, FENSTER.glas, { g: [1.1, 0.74], licht: true, glas: 1 });
@@ -94,9 +95,9 @@ function eingang(b, x, y1, { fh = 2.8, breit = 1.5, tuer = DOORS[2], dach = BETO
 }
 
 /** Eingangshalle vor einer Front voller Balkone, von z an tief Meter weit zurück bis zur Wand: Flachdach, vorn Glas und die Tür. */
-function halle(b, x, z, tief, tuer) {
-  const { T, F, G } = b;
-  T.box(x, 0, z - tief / 2, 4.4, 3.06, tief, WHITE, { skip: 'kbt', g: [0.92, 1.02] });
+function halle(b, x, z, tief, tuer, { P = b.T, wand = WHITE } = {}) {
+  const { F, G } = b;
+  P.box(x, 0, z - tief / 2, 4.4, 3.06, tief, wand, { skip: 'kbt', g: [0.92, 1.02] });
   F.box(x, 3.06, z - tief / 2 + 0.25, 5, 0.2, tief + 0.5, BETON, { skip: 'k', g: [0.74, 1.05] });
   b.at(x, 0, z, 0, () => {
     merkeTuer(b, 0);
@@ -133,9 +134,9 @@ function hinten(b, w, d, y0, n, fh, h = 1.3) {
     const rand = Math.min(w / 2 - 0.06, w / 2 - 0.8 + a * 0.28);
     for (let i = b.lod ? 1 : 0; i <= achsen - (b.lod ? 1 : 0); i++) {
       const [x0, x1] = [-1, 1].map((q) => Math.min(rand, Math.max(-rand, -w / 2 + 0.8 + i * a + q * a * 0.28)));
-      b.T.rect((x0 + x1) / 2, unten, 0.06, x1 - x0, oben - unten, WHITE, { k: 0.98 });
+      b.T.rect((x0 + x1) / 2, unten, b.lod ? 0.04 + GLAS_FERN : 0.075, x1 - x0, oben - unten, WHITE, { k: 0.98 });
     }
-    if (!b.lod) for (const q of [-1, 1]) b.at(q * rand, 0, 0.03, (q * Math.PI) / 2, () => b.T.rect(0, unten, 0, 0.06, oben - unten, WHITE, { k: 0.9 }));
+    if (!b.lod) for (const q of [-1, 1]) b.at(q * rand, 0, 0.0375, (q * Math.PI) / 2, () => b.T.rect(0, unten, 0, 0.075, oben - unten, WHITE, { k: 0.9 }));
   });
 }
 
@@ -211,7 +212,7 @@ function bandscheibe(b, { w = 50, floors = 9, fh = 2.8, d = 12, t = 1.5, offen =
   const zurueck = front.map(([x, z]) => [x, z - d]).reverse();
   const um = [...front, ...zurueck];
   prisma(T, um, 0, H, WHITE, { rund: true, g: [0.93, 1.03] });
-  prisma(F, um.map(([x, z]) => [x * 1.002, z]), H, H + 0.42, BETON, { rund: true, oben: true, unten: false, g: [0.85, 1.05] });
+  prisma(F, um, H, H + 0.42, BETON, { rund: true, oben: true, g: [0.85, 1.05] });
   // je Abschnitt der Front: Bänder, Fenster, Trennwände
   for (let i = 0; i + 1 < front.length; i++) {
     const [[x0, z0], [x1, z1]] = [front[i], front[i + 1]];
@@ -365,19 +366,26 @@ function turm(b, { w = 21, d = 20, floors = 14, fh = 2.8, art = 'loggia' }) {
   const y0 = 1.2;
   const H = y0 + floors * fh + 0.3;
   const t = art === 'band' ? 1.3 : 0;
+  // Die Haustür steht anstelle eines Fensters im Erdgeschoss: Zwischen zwei Achsen verdeckten sie und ihr Vordach beide zur Hälfte
+  const xTuer = w <= 20.5 || art === 'streif' ? 0 : art === 'loggia' ? 1.4 : art === 'klinker' ? w / 12 : 0;
   b.at(0, 0, -t, 0, () => {
     koerper(b, 0, 0, w, d, H, { rand: art === 'band' ? RAHMEN : BETON });
     b.sides(w, d, (l, name) => {
-      const hinterseite = name === 'k';
+      const amEingang = (x, f) => name === 'f' && f === 0 && Math.abs(x - xTuer) < 0.1;
       if (art === 'loggia') {
         for (const s of [-1, 1]) loggien(b, s * (l / 2 - 2.35), 3.5, y0, floors, fh, { zu: 6, t: 1.2 });
         const xs = l > 20.5 ? [-4.1, -1.4, 1.4, 4.1] : [-3.6, 0, 3.6];
-        for (let f = 0; f < floors; f++) for (const x of xs) fenster(b, x, y0 + f * fh + 0.85, 1.4, 1.4);
+        for (let f = 0; f < floors; f++) for (const x of xs) if (!amEingang(x, f)) fenster(b, x, y0 + f * fh + 0.85, 1.4, 1.4);
       } else if (art === 'band') {
         for (let f = 0; f < floors; f++) {
           const y = y0 + f * fh;
-          b.glasband(0, y + 0.1, 0.04, l - 1.2, fh - 0.5, FENSTER.glas, 6, { g: [1.12, 0.74], zeile: y });
-          if (!b.lod) for (let k = 1; k < 6; k++) G.rect(-l / 2 + 0.6 + ((l - 1.2) * k) / 6, y + 0.1, 0.06, 0.5, fh - 0.5, mix(FASSADE.schiefer, FENSTER.glas, 0.2));
+          const feld = (l - 1.2) / 6;
+          const band = (x, n) => {
+            b.glasband(x, y + 0.1, 0.04, n * feld, fh - 0.5, FENSTER.glas, n, { g: [1.12, 0.74], zeile: y });
+            if (!b.lod) for (let k = 1; k < n; k++) G.rect(x + (k - n / 2) * feld, y + 0.1, 0.06, 0.5, fh - 0.5, mix(FASSADE.schiefer, FENSTER.glas, 0.2));
+          };
+          // (um den Eingang ist Wand: Das Glas lief quer über die Tür)
+          if (amEingang(0, f)) for (const s of [-1, 1]) band(s * 2 * feld, 2); else band(0, 6);
         }
       } else if (art === 'streif') {
         const n = l > 20.5 ? 5 : 4;
@@ -386,14 +394,14 @@ function turm(b, { w = 21, d = 20, floors = 14, fh = 2.8, art = 'loggia' }) {
           const rand = k === 0 || k === n;
           R.box(-l / 2 + k * s + (k === 0 ? 0.55 : k === n ? -0.55 : 0), y0, 0.12, rand ? 1.1 : 1.5, H - y0, 0.24, WHITE, { skip: 'kb', g: [0.92, 1.04] });
         }
-        for (let k = 0; k < n; k++) for (let f = 0; f < floors; f++) fenster(b, -l / 2 + (k + 0.5) * s, y0 + f * fh + 0.8, s - 2.05, 1.5, { sprossen: 1 });
+        for (let k = 0; k < n; k++) for (let f = 0; f < floors; f++) if (!amEingang(-l / 2 + (k + 0.5) * s, f)) fenster(b, -l / 2 + (k + 0.5) * s, y0 + f * fh + 0.8, s - 2.05, 1.5, { sprossen: 1 });
       } else {
         const n = l > 20.5 ? 6 : 5;
         const s = l / n;
-        for (let k = 0; k < n; k++) for (let f = 0; f < floors; f++) fenster(b, -l / 2 + (k + 0.5) * s, y0 + f * fh + 0.75, k === 0 || k === n - 1 ? 2.3 : 1.5, 1.55, { sprossen: k === 0 || k === n - 1 ? 1 : 0, rahmen: FASSADE.anthrazit });
+        for (let k = 0; k < n; k++) for (let f = 0; f < floors; f++) if (!amEingang(-l / 2 + (k + 0.5) * s, f)) fenster(b, -l / 2 + (k + 0.5) * s, y0 + f * fh + 0.75, k === 0 || k === n - 1 ? 2.3 : 1.5, 1.55, { sprossen: k === 0 || k === n - 1 ? 1 : 0, rahmen: FASSADE.anthrazit });
         if (!b.lod) for (let f = 1; f < floors; f += 1) G.rect(0, y0 + f * fh - 0.05, 0.012, l, 0.1, FASSADE.schiefer);
       }
-      if (!hinterseite && name === 'f') eingang(b, 0, 0, { treppe: false, tuer: DOORS[floors % DOORS.length] });
+      if (name === 'f') eingang(b, xTuer, 0, { treppe: false, tuer: DOORS[floors % DOORS.length] });
     });
     aufbau(b, 0, -d / 2, H + 0.42, w * 0.42, 3.2, d * 0.4);
     if (!b.lod) for (const s of [-1, 1]) F.rod([s * 2, H + 3.8, -d / 2], [s * 2, H + 7.4, -d / 2], 0.05, PAL.steel, { seg: 4 });
@@ -434,9 +442,11 @@ function rundturm(b, { r = 7.2, floors = 13, fh = 2.8 }) {
       const am = (a0 + a1) / 2;
       const p = (a, q = re) => [m[0] + Math.sin(a) * q, m[1] + Math.cos(a) * q];
       const [q0, q1] = [p(a0), p(a1)];
-      // (weg bleibt nur, was ganz im Nachbarn steckt: Sonst klafft an der Fuge ein Spalt, durch den die Sonne scheint)
-      if (innen(...q0, m) && innen(...q1, m)) continue;
-      for (let z = 0; z < zonen; z++) {
+      // (weg bleibt nur, was ganz im Nachbarn steckt: Sonst klafft an der Fuge ein Spalt, durch den die Sonne scheint.
+      // Ist der Nachbar niedriger, steht das oberste Stück über seinem Dach)
+      const drin = innen(...q0, m) && innen(...q1, m);
+      if (drin && (b.lod || k > 1)) continue;
+      for (let z = drin ? zonen - 2 : 0; z < zonen; z++) {
         // Wolken: weiche Wellen über Winkel und Höhe wählen den Farbton, nah und fern an derselben Stelle denselben
         const v = (z + 0.5) / zonen;
         const wolke = Math.sin(am * 2 + k * 1.9 + v * 5.2) + Math.sin(am * 3.1 - v * 7.4 + k) * 0.7;
@@ -444,13 +454,13 @@ function rundturm(b, { r = 7.2, floors = 13, fh = 2.8 }) {
         F.quad([q0[0], (h * z) / zonen, q0[1]], [q1[0], (h * z) / zonen, q1[1]], [q1[0], (h * (z + 1)) / zonen, q1[1]], [q0[0], (h * (z + 1)) / zonen, q0[1]], col);
       }
       const spalte = b.lod ? i : i / 2;
-      if (spalte % 1 || innen(...p(am, r), m)) continue;
+      if (drin || spalte % 1 || innen(...p(am, r), m)) continue;
       // Fenster: abgerundete Vierecke, die Reihen gegeneinander versetzt
       const [mx, mz] = p(am, ap);
       b.at(mx, 0, mz, am, () => {
         for (let f = 0; f < Math.floor(h / fh); f++) {
           const y = 1 + f * fh + (spalte % 2 ? 0.25 : 0);
-          if (y > h - 1.9) continue;
+          if (y > h - 1.9 || (y < 3 && Math.abs(mx) < 3.1 && mz > -r)) continue; // (dort steht die Eingangshalle)
           const wahl = b.fensterWahl(0, y);
           const an = { licht: b.brennt(0, y), glas: wahl };
           if (b.lod) {
@@ -465,7 +475,9 @@ function rundturm(b, { r = 7.2, floors = 13, fh = 2.8 }) {
     F.poly(Array.from({ length: n }, (_, i) => [m[0] + Math.sin(ecke(i)) * re, h, m[1] + Math.cos(ecke(i)) * re]), BETON);
     aufbau(b, m[0], m[1], h, 3.4, 2, 3.4);
   });
-  b.at(0, 0, -r * 0.35, 0, () => eingang(b, 0, 0, { treppe: false }));
+  // Der Eingang liegt in der Kehle zwischen den vorderen Zylindern, die bei 0,36 r zusammenlaufen. Eine Tür ganz hinten in der Kehle steckte bis auf
+  // einen Streifen von zehn Zentimetern in der Wand, darum steht dort eine kleine Halle
+  halle(b, 0, -r * 0.1, r * 0.26, DOORS[2], { P: F, wand: BETON });
   return { w: r * 3.44, d: r * 3.06, h: H + 2.4, eaves: H, over: 0.8, glatt: true };
 }
 
@@ -486,7 +498,8 @@ function kreuzturm(b, { floors = 22, fh = 2.75, a = 13, l = 9 }) {
     b.at(0, 0, cz, (k * Math.PI) / 2, () => {
       b.at(0, 0, o, 0, () => {
         for (let f = 0; f < floors; f++) for (const x of [-4.3, -2.5, 2.5, 4.3]) fenster(b, x, y0 + f * fh + 0.85, 1.15, 1.35, { sprossen: 0 });
-        R.box(0, y0, 0.05, 1.5, H - y0, 0.14, WHITE, { skip: 'kb', g: [0.94, 1.04] });
+        const fuss = k === 0 ? VORDACH : y0; // (vorn beginnt der helle Streifen über dem Vordach, er hing vor der Haustür)
+        R.box(0, fuss, 0.05, 1.5, H - fuss, 0.14, WHITE, { skip: 'kb', g: [0.94, 1.04] });
         if (k === 0) eingang(b, 0, 0, { treppe: false, tuer: PAL.darkMetal });
       });
       // (die Flanken des hinteren Flügels sieht man nur nah und schräg: Fern fehlen ihre Fenster, deshalb bleiben sie dunkel)
@@ -532,8 +545,9 @@ function zeile(b, { auf = 3, sek = 13, floors = 3, fh = 2.85, d = 10.5, dach = '
     } else {
       // Haustür mit kleinem Vordach, darüber die Fenster des Treppenhauses auf halber Höhe
       merkeTuer(b, m);
-      G.rect(m, 0.1, 0.05, 1.25, 2.3, DOORS[(i + floors) % DOORS.length], { g: [0.9, 1.04] });
-      if (!b.lod) G.rect(m, 0.02, 0.03, 1.55, 2.55, rahmen);
+      // (Tür und Rahmen reichen vor den Sockel bis zum Boden: Dahinter begann die Tür einen halben Meter hoch, ohne Stufe)
+      G.rect(m, 0.04, 0.09, 1.25, 2.36, DOORS[(i + floors) % DOORS.length], { g: [0.9, 1.04] });
+      if (!b.lod) G.box(m, 0, 0.04, 1.55, 2.55, 0.08, rahmen, { skip: 'kb' });
       (flach ? R : F).box(m, 2.55, 0.5, 2.1, 0.16, 1, flach ? WHITE : BETON, { skip: 'k', g: [0.72, 1.05] });
     }
     for (let f = tor ? 2 : 1; f < floors; f++) fenster(b, m, y0 + (f - 0.5) * fh + 0.9, 1.2, 1.2, { rahmen });
@@ -555,7 +569,7 @@ function zeile(b, { auf = 3, sek = 13, floors = 3, fh = 2.85, d = 10.5, dach = '
         if (b.lod) F.box(x, y + 0.1, 1.17, 2.7, 0.85, 0.05, col, { skip: 'kb' });
         else {
           // (Handlauf auch an den Seiten, und deren Stäbe von innen wie außen: Schräg gesehen standen sie einzeln in der Luft)
-          F.box(x, y + 0.95, 1.16, 2.7, 0.07, 0.07, col, { skip: 'lr' });
+          F.box(x, y + 0.95, 1.16, 2.7, 0.07, 0.07, col, { skip: 'lrk' });
           for (const q of [-1, 1]) F.box(x + q * 1.315, y + 0.95, 0.56, 0.07, 0.07, 1.12, col, { skip: 'kftb' });
           for (let k = 0; k <= 6; k++) G.rect(x - 1.32 + k * 0.44, y, 1.17, 0.05, 0.96, col);
           for (const q of [-1, 1]) b.at(x + q * 1.33, 0, 0.6, (q * Math.PI) / 2, () => { for (const k of [-0.36, 0.08]) G.rect(k, y, 0, 0.05, 0.96, col, { beide: true }); });

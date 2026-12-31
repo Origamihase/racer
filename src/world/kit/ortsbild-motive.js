@@ -121,6 +121,7 @@ export function aussicht(art, h, farbe) {
       const punkt = (t, radius) => [Math.cos(a) * radius, t * y, z + Math.sin(a) * radius];
       F.rod(punkt(0, 7), punkt(0.52, 2.5), 0.76, P.chalk);
       F.rod(punkt(0.52, 2.5), punkt(1, 4.7), 0.78, P.chalk);
+      if (!lod) F.ball(...punkt(0.52, 2.5), 0.77, P.chalk, { ws: 8, hs: 6 }); // im Knick klaffen die beiden Rohre außen auseinander
     }
     G.lathe(0, y - 1, z, [[r * 0.42, 0], [r, 2.1], [r * 0.83, 2.5]], [farbe, P.chalk], { ...opt, top: false });
     G.lathe(0, y - 1, z, [[r * 0.83, 2.5], [r * 0.9, 5]], P.petrol, { ...opt, top: false, bottom: false, licht: true });
@@ -236,7 +237,7 @@ export const burgOsaka = teil(30, 21, 33, b => {
 export const torso = teil(17, 18, 54, b => {
   for (let j = 0; j < 9; j++) b.at(0, j * 6, -9, j * Math.PI / 16, () => {
     b.F.box(0, 0, 0, 9.6, 6, 9.6, P.chalk);
-    for (let i = 0; i < 3; i++) b.G.box(0, 0.34 + 1.68 * i, 0, 9.76, 0.95, 9.76, P.glassDark, { licht: b.brennt(i, j) });
+    for (let i = 0; i < 3; i++) b.G.box(0, 0.34 + 1.68 * i, 0, 9.04, 0.95, 9.76, P.glassDark, { licht: b.brennt(i, j), skip: 'lr' }); // (zwischen den Seitenwänden, darin steckte es vorher)
     for (const s of [-1, 1]) b.F.box(4.76 * s, 0, 0, 0.47, 6, 9.96, P.chalk);
   });
 });
@@ -380,9 +381,13 @@ export const porta = teil(35, 16, 25, b => {
     F.cyl(s * 11.6, 0, -6.5, 5.85, 5.85, h - 0.03, P.granite, { seg: 12, facet: true, a0: Math.PI / 12 });
     for (let j = 0; j < n; j++) {
       const y = 7 + j * 6;
+      const bogen = u => b.win(u, 0.67, 1.84, 4.1, { arch: true, frame: P.stone, pane: P.walnut });
       F.cyl(s * 11.6, y + 5.5, -6.5, 6.26, 6.26, 0.5, P.stone, { seg: 12, bottom: true });
-      for (let k = -3; k <= 3; k++) b.at(s * 11.6, y, -6.5, k * Math.PI / 6, () => {
-        b.at(0, 0, 5.66, 0, () => b.win(0, 0.67, 1.84, 4.1, { arch: true, frame: P.stone, pane: P.walnut }));
+      // Fünf Bögen auf der Rundung, außen drei auf der geraden Wand (die Bögen auf der Naht dazwischen steckten halb in dieser Wand)
+      for (let k = -2; k <= 2; k++) b.at(s * 11.6, y, -6.5, k * Math.PI / 6, () => b.at(0, 0, 5.66, 0, () => bogen(0)));
+      b.at(s * 17.4, y, -11, s * Math.PI / 2, () => {
+        for (const u of [-2.8, 0, 2.8]) bogen(u);
+        F.box(0, 5.5, 0.22, 9, 0.47, 0.44, P.stone, { skip: 'k', bottom: true });
       });
     }
   }

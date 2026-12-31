@@ -47,6 +47,7 @@ export const ART = {
   esche: A('decid', 0.92, 1.2, GRUEN),
   ahorn: A('decid', 1.02, 1.12, [0xffffff, 0xfff8d6, 0xf4ffe2, 0xf0f0c4]),
   linde: A('decid', 1, 1.06, HELL),
+  zwergahorn: A('decid', 0.86, 0.6, [0xffffff, 0xfff8d6, 0xf4ffe2, 0xf0f0c4], 1), // vom Seewind niedrig gehalten
   steineiche: A('decid', 1.06, 0.84, OLIV),
   buche: A('buche', 1, 1, [0xffffff, 0xeef8dc, 0xdcefca, 0xf8ffe4]),
   jungbuche: A('buche', 0.42, 0.3, HELL),
@@ -72,6 +73,8 @@ export const ART = {
   wacholder: A('saeule', 0.46, 0.33, [0xb0c8ba, 0xa0bcae, 0xc0d2c2]),
   // Sträucher und Kleines
   strauch: A('bush'),
+  holunder: A('bush', 1.05, 1.15, GRUEN, 1.3),
+  kartoffelrose: A('bush', 0.9, 0.66, HELL, 1.3),
   dunkelstrauch: A('bush', 1, 1, [0xa8c4a4, 0x98b69a, 0xb4ccac]),
   macchie: A('bush', 1, 0.94, OLIV),
   trockenstrauch: A('bush', 0.94, 0.72, TROCKEN),
@@ -146,6 +149,8 @@ export const BESTAENDE = {
   kalkfels: B('Felsen im Kalk', reihen({ buche: 5, kiefer: 2 }, [1.15, 1.6], { a: 6.4 }), L('felsturm', 36, [6, 14], [1, 1.7]), L('fels', 8, [1.7, 12], [0.7, 1.7]), L({ farn: 2, strauch: 2 }, 3.2, [1.4, 13], [0.7, 1.2]), dunkel()),
   basaltberg: B('Basaltblöcke', reihen({ buche: 7, ahorn: 1 }, [1.25, 1.7], { a: 6 }), L('fels', 3.2, [1.7, 15], [0.6, 1.7]), L('farn', 2.6, [1.4, 14], [0.9, 1.4]), dunkel()),
   birkenberg: B('Birken am Fjell', reihen({ zwergbirke: 5, moorbirke: 2 }, [0.95, 1.55], { a: 5.4 }), L('fels', 6, [1.7, 16], [0.6, 1.7]), L({ heidekraut: 3, farn: 1 }, 2.8, [1.3, 17], [0.6, 1])),
+  // --- Insel im Seewind
+  inselgebuesch: B('Inselgebüsch', L({ kartoffelrose: 4, holunder: 3 }, 2.2, [1.4, 8], [0.8, 1.3]), L({ holunder: 3, kartoffelrose: 2 }, 2.4, [8, 20], [0.9, 1.3]), L('zwergahorn', 28, [6, 18], [0.8, 1], { baum: true })),
   // --- Süden
   mittelmeer: B('Macchie mit Pinien', reihen({ pinie: 3, zypresse: 2, steineiche: 3, olive: 1 }, [1.1, 1.5], { a: 7 }), L('macchie', 1.9, [1.4, 17], [0.7, 1.4]), L('fels', 11, [1.6, 14], [0.6, 1.4])),
   pinienwald: B('Pinienwald', reihen('pinie', [1.3, 1.65], { a: 7.6 }), L({ macchie: 3, trockenstrauch: 1 }, 2.8, [1.4, 16], [0.6, 1.2]), dunkel([20.6, 22], [1.8, 2.5], 4)),

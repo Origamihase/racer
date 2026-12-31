@@ -72,13 +72,13 @@ function helm(b, cx, zc) {
     const a = Math.PI / 8 + (k * TAU) / 8;
     for (let i = 1; i <= n; i++) {
       const t = i / (n + 1);
-      const r = 8.4 * (1 - t) + 0.5;
+      const r = 8.4 * (1 - t) + 0.1;
       const y = 110 + (tip - 110) * t;
       const x = cx + Math.cos(a) * r;
       const z = zc + Math.sin(a) * r;
       const ox = Math.cos(a) * 1.4;
       const oz = Math.sin(a) * 1.4;
-      F.tri([x - oz * 0.4, y - 0.8, z + ox * 0.4], [x + oz * 0.4, y - 0.8, z - ox * 0.4], [x + ox, y + 0.6, z + oz], DOM.spire, { k: 1.08 });
+      F.tri([x - oz * 0.4, y - 0.8, z + ox * 0.4], [x + oz * 0.4, y - 0.8, z - ox * 0.4], [x + ox * 1.25, y + 0.6, z + oz * 1.25], DOM.spire, { k: 1.08 });
       F.tri([x + oz * 0.4, y - 0.8, z - ox * 0.4], [x - oz * 0.4, y - 0.8, z + ox * 0.4], [x - ox * 0.2, y + 1.2, z - oz * 0.2], DOM.spire, { k: 0.9 });
     }
   }
@@ -112,8 +112,9 @@ function westturm(b, cx) {
           if (!b.lod) {
             const a = y + h - 3;
             for (const s of [-1, 1]) {
-              F.quad([x, a + 5.2, 0.46], [x + 4.2 * s, a, 0.46], [x + 4.2 * s, a + 1.1, 0.46],
-                [x, a + 6.3, 0.46], DOM.light, { beide: true });
+              // (mit Laibung bis an die Wand, vorher schwebte die Fläche einen halben Meter davor)
+              const giebel = [[x, a + 5.2], [x + 4.2 * s, a], [x + 4.2 * s, a + 1.1], [x, a + 6.3]];
+              F.extrude(s > 0 ? giebel : giebel.reverse(), 0.02, 0.46, DOM.light, { caps: 'f' });
             }
           }
         }

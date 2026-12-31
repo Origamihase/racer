@@ -227,7 +227,7 @@ function rathaus(b) {
   F.box(0, boden(12) + 0.31, 0.108, 0.36, 0.4, 0.03, FARBE.tief, { skip: 'k' });
   fahne(b, boden(12) + 1.5, -0.22, rot, 1.05, 0.3);
   satteldach(b, [-r - 0.35, traufe - 0.4], [r + 0.35, traufe - 0.4], first, { z0: -0.5, farbe: ziegel });
-  mauern(b, r, traufe - 0.06, first - 0.06, [putz, putz], putz);
+  mauern(b, r, traufe - 0.01, first - 0.06, [putz, putz], putz);
   for (const s of [-1, 1]) {
     quadern(b, s * r, -s, 0.35, 12.02, rot, [0.52, 0.76], 0.05);
     b.at(s * r, 0, -0.25, (s * Math.PI) / 2, () => F.box(-s * 0.02, 0.35, 0.015, 0.54, 11.66, 0.05, rot, { skip: 'k' }));
@@ -269,7 +269,7 @@ function weisseshaus(b) {
   const { weiss, grau, graudunkel, rahmen, ziegelbraun, glas, sockel, tuer, tief, eisen } = FARBE;
   const { r, traufe, first } = WEISS;
   F.rect(0, 0, 0, 2 * r, 9.95, weiss);
-  mauern(b, r, traufe, first - 0.6, [weiss, weiss], weiss);
+  mauern(b, r, traufe + 0.05, first - 0.6, [weiss, weiss], weiss);
   satteldach(b, [-r - 0.3, traufe - 0.25], [r + 0.3, traufe - 0.25], first - 0.55, { z0: -0.4, farbe: ziegelbraun });
   // der Giebel: die Mauer und an ihren Kanten das graue Band aus Stein
   const kontur = schwung(lod ? 3 : 7);
@@ -341,7 +341,7 @@ function gelbeshaus(b) {
   // unten glatter Putz und drei Bögen aus Stein
   F.rect(0, 0, 0, 2 * r, Y[0], creme);
   F.rect(0, Y[0], 0, 2 * r, T - Y[0], gelb);
-  mauern(b, r, T, first - 0.4, [gelb, gelb], gelb);
+  mauern(b, r, T + 0.25, first - 0.4, [gelb, gelb], gelb); // bis unter das Dach
   F.box(0, 0, 0.03, 2 * r - 0.02, 0.4, 0.08, sockel, { skip: 'kb' });
   for (const x of [-3.75, -1.2, 1.35, 3.9]) {
     gewaende(b, x, 2.02, 0.06, 3.3, 0.28, 0.1, stein, tief);
@@ -422,7 +422,7 @@ function gelbeshaus(b) {
     }
   });
   // der Ausleger aus Schmiedeeisen zwischen dem dritten und vierten Fenster
-  if (!lod) { F.box(-1.82, 7.2, 0.85, 0.05, 0.05, 1.6, eisen, { bottom: true }); F.extrude(circle(0.3, 9).map(([p, q]) => [p - 1.82, 6.75 + q]), 1.36, 1.4, gold); for (const y of [6.3, 7]) F.rod([-1.82, y, 0.1], [-1.82, 7.2, 0.9], 0.03, eisen, { seg: 4 }); }
+  if (!lod) { F.box(-1.82, 7.2, 0.85, 0.05, 0.05, 1.6, eisen, { bottom: true }); F.box(-1.82, 7.02, 1.38, 0.03, 0.2, 0.03, eisen, { skip: 'b' }); F.extrude(circle(0.3, 9).map(([p, q]) => [p - 1.82, 6.75 + q]), 1.36, 1.4, gold); for (const y of [6.3, 7]) F.rod([-1.82, y, 0.1], [-1.82, 7.2, 0.9], 0.03, eisen, { seg: 4 }); }
 }
 
 // ---- Das rot-weiße Haus -------------------------------------------------------------------------------------------------------------------------
@@ -451,7 +451,7 @@ function roteshaus(b) {
   const halb = y => (first - y) / k;
   F.rect(0, 0, 0, 2 * r, Y[0], stein);
   F.rect(0, Y[0], 0, 2 * r, T - Y[0], kalk);
-  mauern(b, r, T, first - 0.3, [putz, kalk], kalk);
+  mauern(b, r, T + 0.1, first - 0.3, [putz, kalk], kalk);
   // unten drei Öffnungen im Stein: Fenster, Tür und Laden unter flachen Bögen
   for (const [x, w, art] of [[-2.55, 2.1, 0], [0.1, 1.9, 1], [2.65, 2, 0]]) {
     gewaende(b, x, w, 0.04, 3.45, 0.22, 0.09, mix(stein, FARBE.graudunkel, 0.3), art ? tuer : tief);

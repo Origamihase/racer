@@ -2,7 +2,7 @@
 // Enden genau auf den Knoten, keine NaN, keine Kehren, plausible Länge, Höhen und Steigungen, glatte Übergänge an
 // den Knoten einer Straße, Dekodierzeit, Größe und ein wiederholbarer Export.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,8 +82,33 @@ const shapes = [];
 for (let i = 0; i < shapeCount; i++) shapes.push(edgeShape(i));
 const wandMs = performance.now() - t0;
 const cpu = process.cpuUsage(cpu0);
-const ms = (cpu.user + cpu.system) / 1000;
-ok(ms < DEKODIEREN_MS, `Dekodieren aller Verläufe braucht ${ms.toFixed(1)} ms Rechenzeit (erlaubt ${DEKODIEREN_MS})`);
+const erste = { ms: (cpu.user + cpu.system) / 1000, wandMs };
+if (process.argv[2] === '--dekodierzeit') {
+  writeSync(1, JSON.stringify(erste));
+  process.exit(0);
+}
+
+// Der Prozess zählt auch seine Hintergrundarbeit. Einen Ausreißer zweimal
+// nachmessen, je mit leerem Cache. Im selben Prozess käme nur der zweite Abruf.
+function dekodierzeit(start, nachmessen) {
+  const reihe = start.ms < DEKODIEREN_MS ? [start] : [start, nachmessen(), nachmessen()];
+  const ms = reihe.map((m) => m.ms).sort((a, b) => a - b)[Math.floor(reihe.length / 2)];
+  return { ms, reihe };
+}
+const { ms, reihe } = dekodierzeit(erste, () => {
+  const text = execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--dekodierzeit'], { encoding: 'utf8' });
+  return JSON.parse(text);
+});
+const zeiten = reihe.map((m) => `${m.ms.toFixed(1)} ms Rechenzeit (Wanduhr ${m.wandMs.toFixed(1)} ms)`).join(', ');
+const messung = reihe.length === 1 ? zeiten : `${zeiten}, Median ${ms.toFixed(1)} ms`;
+ok(ms < DEKODIEREN_MS, `Dekodieren aller Verläufe braucht ${messung} (erlaubt unter ${DEKODIEREN_MS} ms)`);
+
+// Nur der einzelne Ausreißer darf durchgehen. Die nächste Messung kostet jeweils einen Prozess.
+for (const [folge, soll] of [[[40], 40], [[85, 30, 40], 40], [[60, 85, 30], 60], [[80, 31, 81], 80]]) {
+  let i = 1;
+  const r = dekodierzeit({ ms: folge[0] }, () => ({ ms: folge[i++] }));
+  ok(i === folge.length && r.ms === soll, `Dekodierzeit für ${folge}: ${i} Messungen, ${r.ms} statt ${soll} ms`);
+}
 ok(shapeCount === EDGES.length, `${shapeCount} Verläufe für ${EDGES.length} Kanten`);
 ok(edgeShape(0) === shapes[0], 'zweiter Abruf kommt aus dem Zwischenspeicher');
 for (const falsch of [-1, shapeCount, 1.5, NaN]) {
@@ -281,7 +306,7 @@ try {
 
 console.log(
   `Verläufe: ${shapeCount} (abgeglichen ${status[2]}, teilweise ${status[1]}, Ersatz ${status[0]}), ${punkte} Punkte, ` +
-    `dekodiert in ${ms.toFixed(1)} ms Rechenzeit (Wanduhr ${wandMs.toFixed(1)} ms); größter Knick ${maxKnick.toFixed(0)}°, Umweg bis ${maxVerh.toFixed(2)}, Übergang bis ${maxUeb.toFixed(1)}°; ` +
+    `dekodiert in ${messung}; größter Knick ${maxKnick.toFixed(0)}°, Umweg bis ${maxVerh.toFixed(2)}, Übergang bis ${maxUeb.toFixed(1)}°; ` +
     `größte Ecke Autobahn ${maxEcke.ab.toFixed(0)}°, Landstraße ${maxEcke.land.toFixed(0)}° (${ECKE_AUSNAHMEN.size} Ausnahmen); grob am Knoten bis ${maxGrob.toFixed(1)}°; Autobahn-Schleifen ${maxSchleife ? `bis ${maxSchleife.toFixed(1)} km` : 'keine'}; höchster Punkt ${tunnelText.join(', ')}; ${orteAmKnoten} Knoten mit Ort, ${zubringer} Zubringer geprüft; ` +
     `shapes.js ${datei.length} Bytes, gzip ${gz} Bytes`,
 );

@@ -116,6 +116,8 @@ const A = (anteile) => ({ anteile });
 /** Felder je Gegend (gegend.js GEGENDEN); Quellen in plan/GEGENDEN.md. */
 export const FLUR = {
   marsch: D('SH', { kohl: 0.3 }),
+  nordseeinsel: D('SH'),
+  foehr: D('SH'),
   altesland: D('NI', { obst: 0.75 }),
   knicks: D('SH'),
   ostsee: D('MV'),

@@ -1381,7 +1381,10 @@ export class Game {
     this.akku.offerHint();
 
     // --- Verkehr ---------------------------------------------------------------
-    const tev = this.traffic.update(dt, this.t, p, { difficulty: clamp(p.s / 16000, 0, 1), leftOpen: this.left.open, rain: W.level, dim: W.sky || 0 });
+    const tev = this.traffic.update(dt, this.t, p, {
+      difficulty: clamp(p.s / 16000, 0, 1), leftOpen: this.left.open, rain: W.level, dim: W.sky || 0,
+      rainTarget: W.front > 0 ? W.next : W.target,
+    });
     for (const e of tev) {
       if (e.type === 'crash') this.onCrash(e);
       else if (e.type === 'nearMiss') this.onNearMiss(e);
@@ -1457,7 +1460,9 @@ export class Game {
     // dem letzten Prozent an die Säule rollte, war mitten in ihrer Zone raus. Besitzer: Ein Stream endet am Navi-Ziel
     // ohne neues Gebot oder mit leerem Akku; wer leer noch an eine Ladung kommt, wird nicht beendet, wer nicht, schon.)
     this.akku.watch();
-    if (p.empty && p.speed < 1.5 && !this.akku.chargeOffer()) this.end('akku');
+    // Erst am Stillstand entscheiden. Nach dem letzten Wegstück kommt trip.update
+    // erst hinter diesem Aufruf und der Wagen kann gerade in die Zone rollen.
+    if (p.empty && p.speed === 0 && ds === 0 && !this.akku.chargeOffer()) this.end('akku');
     this.oha.ruf();
     this.freund.update();
   }

@@ -5,6 +5,7 @@ import { PAVES } from './steckbrief.js';
 import { FASSADE, PAL as P } from './palette.js';
 import { mix } from './citycore.js';
 import { arch, archWin, clock, dome, onion, timber, timberGable } from './haus-bau.js';
+import { prism } from './wahrzeichen-formen.js';
 import { spruce, kahlerBaum, herbstton } from './parts.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { BUNTLAUB, NADEL, RINDE, BACKSTEIN, BRUCHSTEIN, QUADER } from '../../curve.js';
@@ -63,6 +64,21 @@ export function platz(key, title, ...teile) {
   });
 }
 
+/**
+ * Sockel rund um einen Bau von w mal d Metern (seine Mitte ist hier der Nullpunkt), h hoch und vor Meter breiter als die Wand. Vor den Toren
+ * bleibt er offen, sonst liefe er quer durch die Durchfahrt. tore: [Seite, Mitte, halbe Breite], Seite 0 vorn, 1 rechts, 2 hinten, 3 links;
+ * die Mitte zählt nach rechts, wenn man davor steht.
+ */
+export function sockelMitTor(F, w, d, h, vor, farbe, tore) {
+  const ecken = [0, 1, 2, 3].flatMap(i => {
+    const [halb, tief] = i % 2 ? [d / 2, w / 2] : [w / 2, d / 2];
+    const kerben = tore.filter(([seite]) => seite === i).flatMap(([, m, g]) => [[m - g, vor], [m - g, -0.05], [m + g, -0.05], [m + g, vor]]);
+    const [c, s] = [[1, 0], [0, 1], [-1, 0], [0, -1]][i];
+    return [[-halb - vor, vor], ...kerben].map(([x, z]) => [x * c + (tief + z) * s, (tief + z) * c - x * s]);
+  });
+  prism(F, ecken, 0, h, farbe, { bottom: false });
+}
+
 // Hausbreite und Traufhöhe in Metern. Dieselben Fensterraster in beiden Stufen,
 // die kleinen Sprossen, Simse, Balken und Geländer erst im Vorbeifahren.
 // Giebelhäuser, Speicher und Fabriken in Backsteinrot sind gemauert wie die Häuser des Orts daneben. Bei Kirchen,
@@ -89,7 +105,9 @@ function gebaeude(art, w, h, wand, dach) {
     // Wand und Giebel sind ein Stück: Zwischen zwei Körpern blitzte auf Traufhöhe eine punktierte Naht
     if (giebel) F.extrude([[-r, 0], [r, 0], [r, h], [0, h + rh], [-r, h]], -d, 0, wand, { g: [0.8, 1.05] });
     else F.box(0, 0, -d / 2, w, h, d, wand, { g: [0.8, 1.05] });
-    F.box(0, 0, -d / 2, w + 0.14, 0.55, d + 0.14, P.stone);
+    // unter den Lauben geht man hindurch: Der Sockel steht nur an ihren Pfeilern
+    if (art === 'lauben') b.at(0, 0, -d / 2, 0, () => sockelMitTor(F, w, d, 0.55, 0.07, P.stone, Array.from({ length: n }, (_, i) => [0, (i - (n - 1) / 2) * w / n, w / n * 0.39 + 0.11])));
+    else F.box(0, 0, -d / 2, w + 0.14, 0.55, d + 0.14, P.stone);
     if (flach) {
       F.box(0, h, -d / 2, w + 0.5, 0.6, d + 0.6, dach);
       if (art === 'werk') {
@@ -128,7 +146,7 @@ function gebaeude(art, w, h, wand, dach) {
       const lang = breite - (vorn ? 0.06 : 0.2);
       for (let j = 0; j < etagen; j++) {
         const y = j * dy;
-        const tuer = i => vorn && !j && i === Math.floor(spalten / 2);
+        const tuer = i => vorn && !j && !b.ohneTuer && i === Math.floor(spalten / 2);
         if (art === 'glas' || art === 'werk') {
           G.box(0, y + 0.9, 0, breite + 0.05, dy - 1.2, 0.16, P.glassDark, { g: [1.32, 0.76], skip: 'f' });
           b.glasband(0, y + 0.9, 0.08, breite + 0.05, dy - 1.2, P.glassDark, spalten, { g: [1.32, 0.76] });
@@ -139,7 +157,7 @@ function gebaeude(art, w, h, wand, dach) {
           const x = (i - (spalten - 1) / 2) * dx;
           if (vorn && !j && art === 'lauben') {
             // (2 cm vor der Wand: Der Rahmen läge sonst in der Ebene des Sockels und flimmerte)
-            b.at(0, 0, 0.02, 0, () => archWin(b, x, 0.18, dx * 0.78, dy - 0.38, { cross: 0, pane: P.walnut, frame: P.chalk }));
+            b.at(0, 0, 0.02, 0, () => archWin(b, x, 0, dx * 0.78, dy - 0.2, { tor: true, cross: 0, pane: P.walnut, frame: P.chalk }));
           } else if (tuer(i)) {
             F.box(x, 0, 0.1, dx * 0.67, Math.min(4, dy * 0.8), 0.26, P.door[0]);
             F.box(x, Math.min(4, dy * 0.8), 0.2, dx * 0.88, 0.22, 0.78, dach);
@@ -165,7 +183,8 @@ function gebaeude(art, w, h, wand, dach) {
         }
       }
       if (art === 'palais') {
-        for (let i = 0; i <= spalten; i++) F.cyl(i * dx - breite / 2, 0, 0.16, 0.35, 0.28, h, P.chalk, { seg: 8 });
+        // (an den Seiten halb in der Wand: Dort steht das Dach nur 33 cm über, weiter vorn kam die Säule oben am Dachrand wieder heraus)
+        for (let i = 0; i <= spalten; i++) F.cyl(i * dx - breite / 2, 0, vorn ? 0.16 : 0.02, 0.35, 0.28, h, P.chalk, { seg: 8 });
       }
     }, 'frl');
   }), wand);
@@ -189,7 +208,8 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
     // Leuchtturm: die Farbringe sind der Schaft selbst (eine Auflage 3,5 cm davor flimmerte ab 380 m)
     if (art === 'feuer') [0, 0.18, 0.38, 0.58, 0.78].forEach((a, i, l) => kranz(y * a, y * ((l[i + 1] ?? 1) - a), i % 2 ? dach : wand, 0));
     else kranz(0, y, wand, 0);
-    kranz(0, 0.88, P.stone, 0.22);
+    if (art === 'tor') sockelMitTor(F, w, w, 0.88, 0.22, P.stone, [0, 2].map(seite => [seite, 0, w * 0.305 + 0.37])); // (die Durchfahrt bleibt frei)
+    else kranz(0, 0.88, P.stone, 0.22);
     kranz(y - 0.52, 0.5, dach, 0.32); // oben 2 cm unter der Plattform des Turms
     if (art === 'feuer') {
       kranz(y, 0.46, P.darkMetal, 0.98);
@@ -214,7 +234,7 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
           if (y > 15) clock(b, 0, y - fenster - 1.8 - w * 0.17, w * 0.16);
         } else if (uhr) clock(b, 0, uhrY, uhrR);
         else if (y > 5) archWin(b, 0, y - 4.3, Math.min(1.7, w * 0.24), 3, { frame: P.stone, pane: P.walnut });
-        if (art === 'tor' && i % 2 === 0) archWin(b, 0, 0.38, w * 0.61, torH, { pane: P.ink, fw: 0.38, cross: 0 });
+        if (art === 'tor' && i % 2 === 0) archWin(b, 0, 0, w * 0.61, torH + 0.38, { tor: true, pane: P.ink, fw: 0.38, cross: 0 });
         else if (!b.lod) for (let a = 2; a < y - (art === 'spitz' ? 13 : w * 0.85 + 1.6); a += 4) G.rect(0, a, 0.04, 0.44, 1.65, P.petrol);
       });
     });
@@ -253,7 +273,13 @@ export function boegen(n, w, h, farbe, oben) {
     pts.push([w / 2, 0], [w / 2, h - 0.3]);
     b.F.extrude(pts, -d, -0.3, farbe);
     b.F.box(0, h - 0.6, -d / 2, w + 0.42, 0.6, d + 0.32, P.stone);
-    if (oben) b.at(0, h, 0, 0, () => oben.bau(b));
+    // Eine Haustür führte hier oben ins Leere, an ihrer Stelle sitzt ein Fenster. Nur auf der Seebrücke geht man außen um das Haus herum
+    if (oben) b.at(0, h, 0, 0, () => {
+      const vorher = b.ohneTuer;
+      b.ohneTuer = w - oben.w < 5;
+      oben.bau(b);
+      b.ohneTuer = vorher;
+    });
   }, farbe);
 }
 

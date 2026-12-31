@@ -361,7 +361,8 @@ function laneSignal(b, x, y, z, frei) {
   b.at(x, y + 0.45, z + 0.005, 0, () => {
     if (frei) {
       L.rect(0, -0.05, 0, 0.12, 0.42, C.exit);
-      L.poly([[-0.26, 0, 0], [0.26, 0, 0], [0, -0.3, 0]].map(([px, py]) => [px, py - 0.04, 0]), C.exit, { flat: true });
+      // (gegen den Uhrzeigersinn: Andersherum schaute die Spitze in den Kasten, und zu sehen war nur der Strich)
+      L.poly([[0.26, 0, 0], [-0.26, 0, 0], [0, -0.3, 0]].map(([px, py]) => [px, py - 0.04, 0]), C.exit, { flat: true });
     } else {
       for (const a of [Math.PI / 4, -Math.PI / 4]) b.xf([0, 0, 0], [0, 0, a], 1, () => L.rect(0, -0.32, 0, 0.12, 0.64, 0xe5483a));
     }
@@ -603,8 +604,9 @@ defs.frachthalle = {
         const z = -2 - i * 2.8;
         for (const x of [x0, x1]) F.box(x, 0, z, 0.12, 9.6, 0.12, AIR.rackBlue, { skip: 'b' });
       }
-      for (const y of [0.2, 2.6, 5.0, 7.4]) {
-        if (y > 0.5) for (const x of [x0, x1]) F.box(x, y - 0.18, -len / 2, 0.1, 0.18, len - 4, AIR.rackOrange);
+      // (die untersten stehen auf dem Boden, darüber liegen sie auf Riegeln)
+      for (const y of [0, 2.6, 5.0, 7.4]) {
+        if (y) for (const x of [x0, x1]) F.box(x, y - 0.18, -len / 2, 0.1, 0.18, len - 4, AIR.rackOrange);
         for (let i = 0; i < bays; i++) {
           const z = -2 - (i + 0.5) * 2.8;
           const k = (i * 7 + Math.round(y) * 3 + (s > 0 ? 1 : 0)) % 5;
@@ -802,7 +804,7 @@ defs.tower = {
     // Kanzel: achteckig verglast, Dach mit Antennen
     F.lathe(0, 29.5, 0, [[3.6, 0], [4.6, 0.6]], AIR.cab, { seg: 8, facet: true, top: false });
     G.lathe(0, 30.1, 0, [[4.6, 0], [5.0, 2.6]], C.glass, { seg: 8, facet: true, top: false });
-    F.lathe(0, 32.7, 0, [[5.2, 0], [5.2, 0.5], [3.0, 1.1]], AIR.cab, { seg: 8, facet: true });
+    F.lathe(0, 32.7, 0, [[5.2, 0], [5.2, 0.5], [3.0, 1.1]], AIR.cab, { seg: 8, facet: true, bottom: true });
     F.cyl(1.2, 33.8, 0, 0.06, 0.04, 4, C.rail, { seg: 4 });
     F.cyl(-1.4, 33.8, 0.8, 0.08, 0.05, 2.6, C.rail, { seg: 4 });
     if (near) L.ball(1.2, 37.85, 0, 0.12, 0xff5a4a, { ws: 6, hs: 4, flat: true });
@@ -905,7 +907,8 @@ defs.shuttle_wagen = {
     F.box(0, y0 + 4.9, 0, 3.2, 0.25, l - 1.2, ZUG.roofGrey);
     for (const s of [-1, 1]) {
       F.box(s * 2.0, y0 + 0.75, 0, 0.04, 0.35, l - 1.4, ZUG.shuttleBand);
-      if (near) for (const y of [1.55, 4.0]) windowsX(b, s, 2.0, l / 2 - 1.2, -l / 2 + 1.2, y0 + y - 0.75, 0.5, near, 0.9, false);
+      // (die untere Reihe über dem Band, nicht dahinter)
+      if (near) for (const y of [2.0, 4.0]) windowsX(b, s, 2.0, l / 2 - 1.2, -l / 2 + 1.2, y0 + y - 0.75, 0.5, near, 0.9, false);
     }
     // Übergänge zum nächsten Wagen
     for (const sz of [-1, 1]) F.box(0, y0 + 0.4, sz * (l / 2 - 0.15), 2.6, 4.2, 0.3, C.soot, { skip: 'b' });
@@ -973,7 +976,12 @@ function shedBody(b, end) {
   F.box(xm, y, -len / 2, w + 1.0, 0.6, len, C.canopy, { skip: end });
   L.box(xm, y - 0.004, -len / 2, w + 0.9, 0.004, len - 0.1, C.soffit, { skip: 'tlrfk' });
   // (drüben zwei Meter eher: So liegen sie auch über den Übergang hinweg alle 11 m, terminalplan.js LEUCHTEN)
-  if (near) for (const z of end === 'k' ? [-7, -18, -29, -40] : [-5, -16, -27, -38]) for (const x of [TERM.track, -4, 4]) flat(L, x - 1.6, x + 1.6, z - 0.2, z + 0.2, y - 0.92, C.warm, true);
+  if (near) for (const z of end === 'k' ? [-7, -18, -29, -40] : [-5, -16, -27, -38]) for (const x of [TERM.track, -4, 4]) {
+    flat(L, x - 1.6, x + 1.6, z - 0.2, z + 0.2, y - 0.92, C.warm, true);
+    // Gehäuse und zwei Stangen bis unters Dach
+    F.box(x, y - 0.9, z, 3.3, 0.1, 0.5, C.steelDark, { bottom: true });
+    for (const q of [-1.2, 1.2]) F.box(x + q, y - 0.8, z, 0.06, 0.8, 0.06, C.steelDark, { skip: 'tb' });
+  }
 }
 defs.verladehalle_ab = { kind: 'terminal', far: true, make: (b) => shed(b, 'k') };
 defs.verladehalle_an = { kind: 'terminal', far: true, make: (b) => shed(b, 'f') };

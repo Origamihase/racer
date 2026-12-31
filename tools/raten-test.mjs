@@ -6,7 +6,8 @@
 // 1. Raten selbst, mit gestellter Uhr: je Bild so viele Teile, wie nach dem Straßenbau in die Zeit passen, und keiner mehr,
 //    wenn sie verbraucht ist; nahe Bauten sofort ganz; steht die Uhr (Proben im Browser), alles im selben Bild; ein
 //    aufgegebener Bau baut nicht weiter, räumt auf und hält die übrigen nicht auf. Was ein Besitzer selbst einteilt (die
-//    Orte, tools/ortsraten-test.mjs), bekommt nur, was die anderen vom Bild übrig lassen.
+//    Orte, tools/ortsraten-test.mjs), bekommt nur, was die anderen vom Bild übrig lassen. In einem Bild mit neuer Straße
+//    beginnt kein Teil in der Ferne (#549: Straße und ein ganzer Brunnen kamen vor Celle zusammen).
 // 2. Fahrten durch dieselbe Welt, einmal alles sofort, einmal ein Teil je Bild:
 //    - ein Bauwerk besteht aus vielen Teilen, keiner davon ist der halbe Bau, und kein Bild baut mehr als einen, auch
 //      nicht einen am Bauwerk und einen am Ort (nahe ausgenommen),
@@ -464,6 +465,18 @@ function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
       }
       throw new Error('Das Straßenstück am Brunnen in Uelzen fehlt');
     };
+    // Straßenbau und Ferne teilen sich kein Bild, auch wenn von der Rate noch etwas übrig ist
+    for (const [ms, strasse, soll] of [[RATE_MS, 1, 0], [RATE_MS, 0, RATE_MS], [Infinity, 1, 20]]) {
+      let teile = 0;
+      const gen = (function* () {
+        for (; teile < 20; yield uhr++) teile++;
+      })();
+      R.ms = ms;
+      R.offen = [{ gen, offen: true }];
+      X.bautakt(false, strasse);
+      ok(teile === soll, `Nach ${strasse} ms Straße entstehen bei Rate ${ms} noch ${teile} Teile in der Ferne statt ${soll}`);
+      for (const bau of R.offen.splice(0)) R.lass(bau);
+    }
     X.zustandCfg = { force: 'gefroren' };
     const p = bisZumPlatz(RATE_MS);
     ok(!p.fountain && !gebaut, 'Uelzen baut den Brunnen im Bild der Straße');

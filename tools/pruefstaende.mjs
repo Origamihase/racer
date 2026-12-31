@@ -3,6 +3,8 @@
 //   npm test -- steer xxl       – nur Prüfstände, deren Name einen der Begriffe enthält
 //   npm test -- =karte          – genau dieser Prüfstand (nicht auch flusskarte und reisekarte)
 //   npm test -- --liste         – nur zeigen, welche es gibt (mit Begriffen: welche davon liefen)
+//   npm test -- --betroffen origin/main  – Leser der geänderten Dateien zuerst, dann direkte und indirekte Importe
+//   npm test -- --betroffen HEAD --liste – nur zeigen, was vom Arbeitsstand abhängt (auch neue Dateien)
 //   PRUEF_JOBS=1 npm test       – nacheinander (Standard: so viele gleichzeitig wie CPU-Kerne)
 //   PRUEF_ZEIT=600 npm test     – ein Prüfstand, der länger läuft (Sekunden, Standard 900), gilt als hängen geblieben
 // Die Ausgabe eines Prüfstands erscheint nur, wenn er durchfällt; sonst eine Zeile mit der Laufzeit.
@@ -24,9 +26,10 @@ import { fileURLToPath } from 'node:url';
 // hinten steht, länger als LANGSAM, sagt der Lauf am Ende, dass er nach vorn gehört.
 // Lauf 51004238726 (22.12.2026, 181 Prüfstände in 1788 s): neu geordnet, elf standen zu weit hinten (vorbau 162 s, journey 298 s).
 // Lauf 51133897131 (22.12.2026): ortsbau (169 s) und geld (70 s) nach vorn.
+// 31.12.2026: Die vier neuen aus Runde 84 des Code-Audits 11 (versteckt, eingemauert, spalten und halt, 55 bis 125 s) stehen gleich hier.
 const ZUERST = [
   'zielwahl', 'startorte', 'gehende', 'gehende2', 'gehende3', 'journey', 'verkehrski', 'ortsbau-stuecke', 'ortsbau', 'citykit-orte3', 'citykit-orte4', 'citykit-orte1', 'citykit-orte2', 'platzladen-orte', 'marktkauf', 'memeslive', 'baustellenschilder', 'fassaden',
-  'grossstadt', 'haeuser', 'platzrand', 'ladeviertel', 'wahrzeichenblick', 'nachtlicht',
+  'versteckt', 'grossstadt', 'haeuser', 'eingemauert', 'spalten', 'halt', 'platzrand', 'ladeviertel', 'wahrzeichenblick', 'nachtlicht',
   'zwischenstopp', 'map', 'vorbau', 'ansagen', 'erlebnisse', 'erlebnisfluss', 'gluecksrad', 'auftakt', 'dauerlauf', 'kronen', 'geld', 'stopp', 'mitverkehr', 'xxl', 'citykit',
   'weihnachtsmarkt', 'koplanar', 'wiederholung', 'andenken', 'schilderjagd', 'platzsicht', 'nahansicht', 'brunnen', 'streamgags', 'brunnenhalt', 'raten', 'sprache', 'prost', 'brunnensicht', 'brunnenblick', 'fernziel', 'stadttiefe', 'laden2', 'reihen',
   'leine', 'heyomi', 'spielspass', 'flusskarte', 'lava', 'testlauf5', 'rubriken', 'taktgeber', 'wiper', 'bausteine', 'tafelplatz',
@@ -56,7 +59,27 @@ if (fehlt.length) {
   process.exit(1);
 }
 const filter = process.argv.slice(2).filter((a) => a !== '--liste');
+const index = filter.indexOf('--betroffen');
+let auswahl;
+if (index !== -1) {
+  const [, basis] = filter.splice(index, 2);
+  if (!basis || basis.startsWith('-') || filter.includes('--betroffen')) {
+    console.error('Bitte eine Basis angeben, z. B. npm test -- --betroffen origin/main');
+    process.exit(1);
+  }
+  const { geaenderteDateien } = await import('./lib/geaendert.mjs');
+  const dateien = geaenderteDateien(basis, dirname(hier), { alteNamen: true });
+  const { abhaengigkeiten } = await import('./lib/betroffen.mjs');
+  auswahl = dateien.length ? abhaengigkeiten(ALLE)(dateien) : { betroffen: new Set(), leser: new Set() };
+}
 let liste = filter.length ? ALLE.filter((n) => filter.some((f) => (f.startsWith('=') ? n === f.slice(1) : n.includes(f)))) : ALLE;
+if (auswahl && liste.length) {
+  liste = liste.filter((n) => auswahl.betroffen.has(n));
+  if (!liste.length) {
+    if (!process.argv.includes('--liste')) console.log('Keine Prüfstände betroffen.');
+    process.exit(0);
+  }
+}
 if (process.env.PRUEF_TEIL) {
   const { aufteilen } = await import('./lib/aufteilung.mjs');
   liste = aufteilen(liste, process.env.PRUEF_TEIL);
@@ -67,6 +90,7 @@ if (!liste.length) {
   console.error(`Kein Prüfstand passt zu: ${filter.join(' ')}`);
   process.exit(1);
 }
+if (auswahl) liste.sort((a, b) => Number(auswahl.leser.has(b)) - Number(auswahl.leser.has(a)));
 if (process.argv.includes('--liste')) {
   console.log(liste.join('\n'));
   process.exit(0);
@@ -97,6 +121,11 @@ function lauf(name) {
 }
 
 const t0 = Date.now();
+if (auswahl) {
+  const gruppe = (wert) => liste.filter((n) => auswahl.leser.has(n) === wert).join(', ') || '–';
+  console.log('Lesen geänderte Dateien als Text: ' + gruppe(true));
+  console.log('Geändert oder über Importe betroffen: ' + gruppe(false));
+}
 const offen = [...liste];
 const ergebnisse = [];
 console.log(`${liste.length} Prüfstände, ${jobs} gleichzeitig`);

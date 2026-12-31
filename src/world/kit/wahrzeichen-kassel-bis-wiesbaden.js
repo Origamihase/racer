@@ -185,7 +185,7 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
     const ds = near ? 32 : 16;
     F.kuppel(0, H0 + 0.6, zc, [[20.6, 0], [17.6, 2], [15.2, 4.6], [13.7, 7.8], [12.9, 11.4], [12.8, 14.6]], D.sand, { seg: ds, top: false });
     F.lathe(0, 38, zc, [[12.8, 0], [13.3, 0.3], [13.3, 0.9], [12.3, 1.3]], D.light, { seg: ds, bottom: true });
-    F.kuppel(0, 39.2, zc, [[12.2, 0], [12.35, 2.4], [12.25, 6], [11.8, 9.6], [10.8, 13.2], [9.2, 16.6], [7.2, 19.4], [5.1, 21.6], [4.7, 22.4]], D.sand, { seg: ds, g: [0.94, 1.05], top: false });
+    F.kuppel(0, 39.2, zc, [[12.2, 0], [12.35, 2.4], [12.25, 6], [11.8, 9.6], [10.8, 13.2], [9.2, 16.6], [7.2, 19.4], [5.1, 21.6], [4.7, 22.6]], D.sand, { seg: ds, g: [0.94, 1.05], top: false });
     for (const [y, r] of [[41.3, 12.32], [44, 12.28]]) F.lathe(0, y, zc, [[r, 0], [r + 0.22, 0.12], [r + 0.22, 0.42], [r, 0.55]], D.light, { seg: ds, top: false, bottom: true });
     for (let k = 0; k < 8; k++) b.at(0, 0, zc, k * Math.PI / 4, () => {
       // Fenster in der Glocke, weiter oben kleine Luken
@@ -265,9 +265,9 @@ landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, titl
     F.cyl(-36, 45, -34, 7.4, 7.4, 1.0, C.sand, { seg: near ? 14 : 8, bottom: true });
     b.dach(() => F.lathe(-36, 46, -34, [[7.0, 0], [5.2, 6], [2.2, 13], [0.3, 18]], C.roof, { seg: near ? 14 : 8, g: [0.86, 1.06] }));
     F.ball(-36, 64.4, -34, 0.6, CITY.gold, { ws: 6, hs: 3 });
-    if (near) for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * TAU + 0.4;
-      b.at(-36 + Math.sin(a) * 6.95, 0, -34 + Math.cos(a) * 6.95, a, () => G.rect(0, 38, 0.03, 1.0, 2.2, C.pane));
+    if (near) for (const k of [1, 5, 9, 13]) {
+      const a = ((k + 0.5) / 16) * TAU; // Mitte einer Turmseite (aus Naturstein hat er 16), dort liegt die Scheibe auf der Wand
+      b.at(-36 + Math.sin(a) * 6.64, 0, -34 + Math.cos(a) * 6.64, a, () => G.rect(0, 38, 0.03, 1.0, 2.2, C.pane));
     }
     // Mitte: Burgamtmannshaus und kleinere Häuser
     castleHouse(b, -12, 19, -28, 20, 12, 10, 9, { dormers: 3, rows: 2 });
@@ -554,7 +554,7 @@ landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, titl
   b.dach(() => F.frust(tx, 46.6, tz, 19.6, 19.6, 14.7, 14.7, 2.2, C.blech, { skip: 'tb' }));
   stufe(14.6, 48.7, 6.9, 4, 2, [0.55, 0.65], 2.3);
   // Sockel mit zwei schmalen Fenstern, darauf der dunkle Schaft und das U nach allen vier Seiten
-  F.box(tx, 55.9, tz, 7.5, 2.2, 7.5, C.beton, { skip: 'tb' });
+  F.box(tx, 55.9, tz, 7.5, 2.5, 7.5, C.beton, { skip: 'tb' });
   for (const [y, w] of [[57.6, 8], [58.3, 7.8]]) F.box(tx, y, tz, w, 0.5, w, C.beton, { bottom: true });
   if (near) b.at(tx, 0, tz + 3.75, 0, () => b.sides(7.5, 7.5, () => { for (const u of [-1.65, 1.65]) fenster(u, 56.15, 2.2, 0.75); }));
   F.cyl(tx, 58.7, tz, 1.3, 1.3, 4.6, C.dunkel, { seg: near ? 10 : 6 });
@@ -691,7 +691,8 @@ function ruinTower(b, x, y, z, r, h, t, col, a0 = 0, a1 = TAU) {
     for (const a of [a0, a1]) {
       const s = Math.sin(a);
       const c = Math.cos(a);
-      F.quad([x + s * (r - t), y, z + c * (r - t)], [x + s * r, y, z + c * r], [x + s * r, y + h, z + c * r], [x + s * (r - t), y + h, z + c * (r - t)], HDB.redDark);
+      const schnitt = [[x + s * (r - t), y, z + c * (r - t)], [x + s * r, y, z + c * r], [x + s * r, y + h, z + c * r], [x + s * (r - t), y + h, z + c * (r - t)]];
+      F.quad(...(a === a0 ? schnitt : schnitt.reverse()), HDB.redDark); // beide Schnittflächen schauen aus der Mauer heraus
     }
   }
 }
@@ -985,7 +986,7 @@ landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', s
       G.rect(0, 18.53, zf + 7.54, 19, 1.95, fries, { uv: atlasUV('s:kurhaus') });
       for (const s of [-1, 1]) G.rect(s * 13, 18.53, zf + 7.54, 7, 1.95, fries);
       // Kartusche mit geschwungenem Rand. Kleine Voluten statt der einzelnen Gravuren.
-      b.xf([0, 23.29, zf + 7.63], [0, 0, 0], [0.82, 1, 1], () => {
+      b.xf([0, 23.29, zf + 7.52], [0, 0, 0], [0.82, 1, 1], () => {
         F.disc(0, 0, 0, 2.34, C.shade, { seg: 16 });
         for (const s of [-1, 1]) for (const y of [-1.25, 0, 1.25]) {
           F.disc(s * (y ? 2 : 2.36), y, 0.03, 0.66, C.shade, { seg: 6 });

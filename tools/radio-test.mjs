@@ -5,6 +5,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { Radio, RADIO } from '../src/radio.js';
 import { Speech } from '../src/speech.js';
+import { LISTE } from '../src/game/studio.js';
 import { ACTIONS } from '../src/input.js';
 import { RADIO_LINES, RADIO_ANSAGE } from '../src/data.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
@@ -692,6 +693,64 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
     return { S, g, sp, r, el: () => el, umschalten, ruhig, bisAnsage, ansagen, said };
   };
   const banane = RADIO.stations.findIndex((s) => s.id === 'bananensaft');
+
+  // #541. Die Stimme ist vor der Schätzung fertig. Beim Weiterschalten in der
+  // Satzpause darf die wartende Liedansage die alte Schätzung nicht zurückholen.
+  {
+    const A = stand();
+    const { sp, g, r } = A;
+    ok(A.ruhig() && !g.radioDuck, 'Jobliste und Radio ohne ruhigen Anfang');
+    g.fiveVorlesen();
+    g.studio.update();
+    const kopf = sp.current;
+    const bis = g.studio.until;
+    r.tune(banane - 1);
+    A.umschalten();
+    A.S.step(1.8);
+    ok(kopf && sp.current === kopf && bis > g.t + LISTE.pause && sp.queue.some((q) => q.text === A.said[0]),
+      'Die Liedansage wartet nicht hinter der Jobliste');
+    kopf?.fertig();
+    A.umschalten();
+    A.umschalten();
+    A.umschalten();
+    ok(r.station?.id === 'jamfm' && !sp.busy && !sp.queue.length && Math.abs(g.studio.until - g.t - LISTE.pause) < 1e-6,
+      'Nach dem Weiterschalten dauert die Satzpause der Jobliste noch ' + (g.studio.until - g.t).toFixed(2) + ' s');
+    sp.stopAll();
+  }
+
+  // #541. Wieder auf einem Sender, die Ansage ist entfallen. Kein leises Radio ohne Stimme.
+  for (const fall of ['wartet', 'spricht', 'neuere Stimme', 'ältere Stimme', 'neuerer Studiosatz', 'älterer Studiosatz']) {
+    const A = stand();
+    const { sp, g, r } = A;
+    ok(A.ruhig() && !g.radioDuck, fall + ' kein ruhiger Anfang');
+    if (fall === 'wartet') sp.say('Ein Moment, bitte.', 'board');
+    const alt = g.t + 4;
+    if (fall === 'ältere Stimme') g.voiceUntil = alt;
+    if (fall === 'älterer Studiosatz') g.studio.until = alt;
+    r.tune(banane - 1);
+    A.umschalten();
+    A.S.step(0.7);
+    ok(A.said.length === 1 && sp.pending(A.said[0]), fall + ' keine Liedansage');
+    const neu = g.t + 22;
+    if (fall === 'neuere Stimme') g.voiceUntil = neu;
+    if (fall === 'neuerer Studiosatz') g.studio.until = neu;
+    A.umschalten();
+    A.umschalten();
+    A.umschalten();
+    if (fall === 'wartet') sp.current.fertig();
+    ok(r.station?.id === 'jamfm' && !sp.busy && !sp.queue.length, fall + ' nicht still oder falscher Sender');
+    A.el().emit('playing');
+    r.update(RADIO.fade, { duck: g.radioDuck });
+    const v = A.el().volume / RADIO.vol;
+    const frei = fall === 'wartet' || fall === 'spricht';
+    if (!frei) {
+      const bis = fall.endsWith('Stimme') ? g.voiceUntil : g.studio.until;
+      ok(bis === (fall.startsWith('älter') ? alt : neu), fall + ' fremde Frist verändert');
+    }
+    ok(Math.abs(v - (frei ? 1 : RADIO.duck)) < 1e-6,
+      fall + ' nach dem Weiterschalten bei ' + Math.round(100 * v) + ' Prozent, Rest ' + (g.studio.until - g.t).toFixed(2) + ' s');
+    sp.stopAll();
+  }
 
   // S1: Bananensaft Boost endet im Stream, die Abschlussansage spricht – Mini Adam schaltet weiter (Push Don’t Blush → aus)
   {

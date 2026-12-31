@@ -26,7 +26,7 @@ import { Arrival } from '../src/world/xxl/plan.js';
 
 const ort = findPlace('Hanau');
 const leer = () => {};
-function saeule(art, device) {
+function saeule(art, device, tempo = 0) {
   const sec = { kind: 'stadt', place: ort, s0: 1400, postS: 1700 };
   const u = chargeOf(sec).u;
   const halt = sec.s0 + dockHalt(u);
@@ -62,6 +62,29 @@ function saeule(art, device) {
     if (e) g.akku.start(e);
   };
   const druck = () => bild({ aktion: aktion(g) });
+  if (art === 'Rückwärts') {
+    // Der Tacho zeigt den Betrag. R darf weder einen Halt in Vorwärtsrichtung
+    // bestellen noch den bereits geplanten Halt in Wolfsburg streichen.
+    const ziel = findPlace('Wolfsburg');
+    trip.post = ziel;
+    p.speed = tempo;
+    p.v = -tempo;
+    bild();
+    assert.equal(aktion(g), '', 'Ladeangebot beim Zurücksetzen');
+    assert(!g.akku.chargeOffer(true));
+    assert(g.akku.chargeOffer(false, 0), 'Leer in der Zone kann er im Stand noch laden');
+    bild({ ladestopp: true });
+    assert.equal(arrival.pending, null);
+    assert.equal(arrival.wartet, null);
+    assert.equal(trip.post, ziel);
+    p.v = p.speed = 0;
+    bild();
+    assert.equal(aktion(g), 'laden');
+    lkw.s += 10;
+    druck();
+    assert.equal(starts, 1, 'Im Stand ist das Laden wieder möglich');
+    return;
+  }
   if (art === 'Rollen') p.speed = 1;
   bild();
   if (art === 'Plan') bild();
@@ -83,6 +106,8 @@ function saeule(art, device) {
   assert.deepEqual(p, { s: halt - 12, x: 9, len: 4.8, speed: 0, battery: 44 });
   return { arrival, g, sec, p, trip, lkw, bis, rand, bild, druck, starts: () => starts };
 }
+
+for (const tempo of [0.15, 1, 3, 4.2]) for (const device of ['keyboard', 'gamepad', 'touch']) saeule('Rückwärts', device, tempo);
 
 for (const art of ['Taste', 'Rollen', 'Plan']) for (const device of ['keyboard', 'gamepad', 'touch']) {
   for (const wie of ['Abbruch', 'Ladetaste', 'Gas', 'Zurück', 'Neustart', 'Letztes Bild', 'Anderes Ziel', 'Frei']) {

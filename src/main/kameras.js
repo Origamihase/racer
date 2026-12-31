@@ -136,12 +136,12 @@ export function fitFov() {
 /**
  * Ein Bild zwischendurch (aufwaermen.js vorabBild): Lage und Bildwinkel der Hauptkamera merken. Die Funktion, die
  * zurückkommt, stellt sie wieder her, auch den zuletzt verlangten Bildwinkel (sonst passte fitFov dem nächsten
- * Fensterformat den des Zwischenbilds ein) und matrixWorld: Nach ihr sehen die Menschen im Ort, wer wie nah am Auge ist,
- * noch ehe das nächste Bild sie neu rechnet (towns.js augeIn).
+ * Fensterformat den des Zwischenbilds ein) und die Matrizen: Nach matrixWorld sehen die Menschen im Ort, wer wie nah am
+ * Auge ist, und matrixWorldInverse projiziert, noch ehe das nächste Bild sie neu rechnet (towns.js augeIn).
  */
 export function merkeKamera() {
   const { camera } = m;
-  const lage = ['position', 'quaternion', 'matrixWorld'].map((k) => [k, camera[k].clone()]);
+  const lage = ['position', 'quaternion', 'matrix', 'matrixWorld', 'matrixWorldInverse'].map((k) => [k, camera[k].clone()]);
   const { fov, aspect, near } = camera;
   const [want, quer, nah] = [fovWant, querWant, nahWant];
   return () => {

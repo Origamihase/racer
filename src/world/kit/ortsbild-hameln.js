@@ -94,7 +94,8 @@ function glocke(b, x, y, r) {
   const z = 0.1 + r * 1.15;
   if (lod) { F.frust(x, y, z, r * 1.9, r * 1.9, r, r, r * 1.7, FARBE.glocke, { skip: 'k' }); return; }
   const seg = r > 0.2 ? 9 : 6;
-  F.lathe(x, y, z, r > 0.2 ? [[r, 0], [r * 0.94, r * 0.16], [r * 0.68, r * 0.62], [r * 0.58, r * 1.2], [r * 0.36, r * 1.6], [0, r * 1.7]] : [[r, 0], [r * 0.62, r * 0.7], [r * 0.5, r * 1.4], [0, r * 1.7]], FARBE.glocke, { seg });
+  F.lathe(x, y, z, r > 0.2 ? [[r, 0], [r * 0.94, r * 0.16], [r * 0.68, r * 0.62], [r * 0.58, r * 1.2], [r * 0.36, r * 1.6], [0, r * 1.7]] : [[r, 0], [r * 0.62, r * 0.7], [r * 0.5, r * 1.4], [0, r * 1.7]], FARBE.glocke, { seg, bottom: true });
+  F.box(x, y + r * 1.64, z / 2, 0.04, 0.04, z + 0.04, FARBE.tief, { skip: 'k', bottom: true }); // der Arm, an dem sie hängt
 }
 
 // ---- Die lange Seite --------------------------------------------------------------------------------------------------------------------

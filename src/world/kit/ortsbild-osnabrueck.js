@@ -253,7 +253,7 @@ function stadtwaage(b) {
   for (const [i, [h, y]] of STUFEN.entries()) giebel.push([h, i ? STUFEN[i - 1][1] : 0.01], [h, y]);
   for (const [i, [h, y]] of STUFEN.toReversed().entries()) { giebel.push([-h, y]); if (i < 3) giebel.push([-h, STUFEN[2 - i][1]]); }
   F.extrude(giebel.filter((p, i) => i !== 2), -0.7, 0, waage, { caps: 'fb' });
-  F.box(0, 0, (tief - 0.6) / 2, 2 * w - 0.06, 6.55, -tief - 0.6, waage, { skip: 'btf' });
+  F.box(0, 0, (tief - 0.6) / 2, 2 * w - 0.06, 6.98, -tief - 0.6, waage, { skip: 'btf' }); // bis unter das Dach
   F.extrude([[-w + 0.03, 6.5], [w - 0.03, 6.5], [0, 18.95]], tief - 0.02, tief + 0.2, waage, { caps: 'b', sides: false });
   for (const s of [-1, 1]) F.box(s * (w + 0.1), 6.3, (tief - 0.6) / 2, 0.36, 0.2, -tief - 0.6, kante, { skip: s > 0 ? 'l' : 'r', bottom: true });
   b.dach(() => { for (const s of [-1, 1]) { const p = [[s * (w + 0.27), 6.45, -0.6], [s * (w + 0.27), 6.45, tief - 0.15], [0, 19.1, tief - 0.15], [0, 19.1, -0.6]]; F.quad(...(s > 0 ? p : p.toReversed()), ziegel); } });

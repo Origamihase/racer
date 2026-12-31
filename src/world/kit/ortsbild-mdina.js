@@ -99,9 +99,9 @@ function prunktor(b) {
   F.rect(-0.6, 1.5, TOR - 5.66, 0.5, 0.8, FARBE.dunkel);
   // Aufsatz: rosige Wandfelder zwischen vier Pfeilern, in der Mitte die kleine Tür
   F.box(0, 10.14, TOR - 2.3, 11.4, 2.9, 3.6, rosa, { skip: 'b' });
-  beide(s => { for (const x of [5.4, 3.18]) { pfeiler(b, s * x, 0.56, 10.14, 13.04, TOR - 0.42, 5); F.box(s * x, 13.02, TOR - 0.4, 0.98, 0.34, 0.76, alt, { skip: 'k', bottom: true }); } });
+  beide(s => { for (const x of [5.4, 3.18]) { pfeiler(b, s * x, 0.56, 10.13, 13.04, TOR - 0.42, 5); F.box(s * x, 13.02, TOR - 0.4, 0.98, 0.34, 0.76, alt, { skip: 'k', bottom: true }); } });
   F.box(0, 13.04, TOR - 2.3, 11.9, 0.28, 4, alt, { bottom: true });
-  F.box(0, 10.14, TOR - 0.5, 1.16, 1.86, 0.14, band, { skip: 'kb' });
+  F.box(0, 10.13, TOR - 0.5, 1.16, 1.87, 0.14, band, { skip: 'kb' });
   F.rect(0, 10.16, TOR - 0.42, 0.84, 1.62, FARBE.tor);
   if (!lod) F.rect(0, 10.16, TOR - 0.405, 0.04, 1.62, FARBE.dunkel);
   // Die geschweifte Bekrönung mit zwei Kartuschen, ganz oben Fahne und Mast

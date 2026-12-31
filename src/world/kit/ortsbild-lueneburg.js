@@ -278,7 +278,7 @@ function backsteinfluegel(b) {
   const { weiss, glas, ziegelrot } = FARBE;
   const [x1, br, l, h] = [HB + FB - 0.45, 6.4, 4.7, 9];
   const [z1, xm] = [FV - FT, x1 - br / 2];
-  F.box(xm, 0, z1 - l / 2, br, h, l, BACKSTEIN, { skip: 'tb' });
+  F.box(xm, 0, z1 - l / 2, br, h + 0.2, l, BACKSTEIN, { skip: 'tb' }); // bis unter das Dach
   F.extrude([[x1, h], [x1 - br, h], [xm, h + 4]].map(([x, y]) => [x, y]).reverse(), z1 - l, z1 - l + 0.1, BACKSTEIN, { caps: 'b', sides: false });
   b.dach(() => F.extrude(outward([[x1 + 0.35, h - 0.2], [x1 + 0.35, h + 0.02], [xm, h + 4.2], [x1 - br - 0.35, h + 0.02], [x1 - br - 0.35, h - 0.2], [xm, h + 3.95]]), z1 - l - 0.2, z1 + 0.05, ziegelrot));
   b.at(x1, 0, z1 - l / 2, Math.PI / 2, () => {

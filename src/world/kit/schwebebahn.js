@@ -194,7 +194,7 @@ export function schwebeFuss(b) {
   const { F } = b;
   const [w, d] = fuss;
   const seg = b.lod ? 8 : 18;
-  F.lathe(0, 0, 0, [[w - 0.03, 0], [w, 0.4], [w - 0.02, 0.45], [w - 0.13, 0.45], [w - 0.14, 0.36]], C.stein, { seg, sz: d / w, top: false, ks: [0.78, 1, 1.05, 1.05, 0.8] });
+  F.lathe(0, 0, 0, [[w - 0.03, 0], [w, 0.4], [w - 0.02, 0.45], [w - 0.13, 0.45], [w - 0.14, 0.29]], C.stein, { seg, sz: d / w, top: false, ks: [0.78, 1, 1.05, 1.05, 0.8] });
   b.organisch(() => F.lathe(0, 0.3, 0, [[w - 0.12, 0], [0, 0.09]], C.erde, { seg, sz: d / w }), true);
   // (niedriges Grün links und rechts des Beins)
   b.organisch(() => {

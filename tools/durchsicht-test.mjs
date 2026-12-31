@@ -244,7 +244,7 @@ for (const [ab, an, len, dreh, dx] of [['faehre_heck', 'faehre_bug', 74, false, 
   // Alle Rastanlagen, Straßenstücke und Häuser. Nicht dabei: was an einem anderen Stück hängt (Schilder und Lichterbögen am Tor,
   // Wimpel, Banner am Mast, die Pferde am Karussell, die Leitung zwischen ihren Masten), was auf einem Wagen sitzt (info.wagen, er
   // kommt aus einem eigenen Topf) und die flachen Leisten der Stufenhäuser. -platz und -kai sind dieselben Häuser an anderer Stelle.
-  const HAENGT = /^(xmasSchild|xmasBogen|lampBanner|bunting|carouselRide|popcorn_|stromleitung|hochKisten)/;
+  const HAENGT = /^(xmasSchild|xmasBogen|lampBanner|bunting|carouselRide|popcorn_|stromleitung)/;
   let teile = 0;
   for (const kit of ['rest', 'street', 'town']) {
     for (const name of city[kit].list()) {

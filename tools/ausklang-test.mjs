@@ -153,6 +153,73 @@ if (fin && args.length === 2) {
   }
 }
 
+// --- 4. Restzeit der linken Spur im HUD und im Auto (#680) ----------------------------------------------------------
+// Das HUD aktualisiert andere Zahlen alle 0,1 s. Der Mittelbildschirm zeichnet höchstens 15-mal je Sekunde.
+// Über die ganze Freigabe müssen beide im selben Bild zur nächsten Sekunde wechseln, ohne zusätzliche Zeichnungen.
+{
+  ok(src.includes('new UI(app, cockpit.screen)'), 'Das HUD bekommt den Mittelbildschirm nicht');
+  const { CenterScreen } = await import('../src/cockpit/screen.js');
+  const sim = makeStream({ driver: DRIVERS.zuegig, seed: 2 });
+  const g = sim.game;
+  sim.step(100);
+  const leer = () => {};
+  const farben = new Proxy({}, { get: () => '#fff' });
+  const sek = (text) => Number(text.match(/(\d+) s$/)?.[1]);
+  for (const hz of [15, 30, 60, 90, 120, 144]) {
+    const screen = new CenterScreen();
+    const hud = new UI(document.createElement('div'), screen);
+    const dt = 1 / hz;
+    let zeile = '';
+    let bilder = 0;
+    let paare = 0;
+    let ungleich = 0;
+    const ctx = new Proxy({
+      createLinearGradient: () => ({ addColorStop: leer }),
+      measureText: () => ({ width: 8 }),
+      getLineDash: () => [],
+      fillText: (text) => { if (text.includes('Spur frei')) zeile = text; },
+    }, { get: (t, k) => t[k] ?? leer });
+    screen.draw = (st) => {
+      bilder++;
+      zeile = '';
+      screen.drawCarPanel(ctx, st, farben);
+    };
+    const bild = (cockpit, schaden = null) => {
+      const st = screen.due(dt, cockpit) ? { ...g.screenState(), nav: { visible: cockpit }, road: null, damage: schaden, limit: null, cars: [] } : null;
+      screen.update(dt, st);
+      hud.update(dt, g, hudTacho('drive', screen, g.player.kmh));
+    };
+    Object.assign(g.left, { open: true, dur: 60 });
+    for (let i = 0; i < 60 * hz; i++) {
+      g.left.timer = 60 - i * dt;
+      bild(true);
+      if (!zeile || hud.leftLaneEl.classList.contains('hidden')) continue;
+      paare++;
+      if (sek(zeile) !== sek(hud.leftLaneText.textContent)) ungleich++;
+    }
+    ok(paare >= 59 * hz && !ungleich, `${hz} Hz: ${ungleich} von ${paare} Bildern nennen verschiedene Restzeiten`);
+    ok(bilder === (hz === 144 ? 864 : 900), `${hz} Hz: ${bilder} Bilder auf dem Mittelbildschirm`);
+    console.log(`  ${hz} Hz: ${paare} Anzeigenpaare, ${ungleich} Unterschiede, ${bilder} Zeichnungen`);
+    g.left.timer = 35.1;
+    bild(false);
+    ok(sek(hud.leftLaneText.textContent) === 36, 'Ohne Bildschirm bleibt eine alte Sekunde oben stehen');
+    screen.hudOut = true;
+    const schaden = { worstZone: () => null, patches: [{ zone: 'front' }], version: 1, zones: {} };
+    for (let i = 0; i < hz; i++) bild(false, schaden);
+    ok(!zeile && sek(hud.leftLaneText.textContent) === 36, 'Bei einem Schaden fehlt der eigene Countdown des HUD');
+    let drohne = 0;
+    for (let i = 0; i < hz; i++) {
+      g.left.timer = 35.1 - i * dt;
+      bild(false);
+      if (zeile && sek(zeile) !== sek(hud.leftLaneText.textContent)) drohne++;
+    }
+    ok(!!zeile && !drohne, `${hz} Hz: Im Kärtchen der Drohne weicht die Restzeit ab`);
+    g.left.open = false;
+    bild(false);
+    ok(hud.leftLaneEl.classList.contains('hidden'), 'Nach Ende der Freigabe steht die alte Sekunde noch oben');
+  }
+}
+
 if (fails) {
   console.error(`ausklang-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN`);
   process.exit(1);

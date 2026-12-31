@@ -208,7 +208,7 @@ function mittelteil(b) {
   // Mauer und Bleidach laufen nach hinten in das Walmdach
   b.dach(() => F.extrude(bogen(4.12, 2.98, fuss - 0.015), -3.6, 0.62, blei, { caps: '' }));
   F.extrude(bogen(4.12, 2.98, fuss - 0.015), 0.5, 0.62, blei, { ...NUR, holes: [bogen(4, 2.88, fuss - 0.014)] });
-  F.extrude(bogen(4, 2.88), 0.3, 0.57, weiss, { caps: 'f', holes: [bogen(3.68, 2.58, fuss - 0.039)] });
+  F.extrude(bogen(4.1, 2.97), 0.3, 0.57, weiss, { caps: 'f', holes: [bogen(3.68, 2.58, fuss - 0.039)] }); // (bis hinter die Bleikante, dort bliebe sonst ein Spalt)
   F.extrude(bogen(3.7, 2.6), 0.12, 0.34, weiss, { caps: 'f', holes: [bogen(3.46, 2.4, fuss - 0.039)] });
   F.extrude(bogen(3.5, 2.44), 0.06, 0.14, creme, NUR);
   wappen(b);

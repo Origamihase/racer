@@ -471,7 +471,7 @@ export function registerTuermeLondonAmsterdam(T) {
       for (const tx of [-19, 2, 19]) ballTree(b, tx, QY, -1.9, 1.7, 6.2, PAL.crown[1]);
       [0x3a5f8f, 0x8f3a3a, 0x3a3a3a, 0xe0c060].forEach((c2, i) => {
         b.at(-6 + i * 1.1, QY, -2.6, 0.25, () => {
-          for (const sx of [-0.5, 0.5]) b.xf([sx, 0.34, 0], [0, Math.PI / 2, 0], 1, () => F.torus(0, 0, 0, 0.32, 0.035, 0x2f3236, { seg: 10, tube: 3 }));
+          for (const sx of [-0.5, 0.5]) b.xf([sx, 0.34, 0], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.32, 0.035, 0x2f3236, { seg: 10, tube: 3 }));
           F.rod([-0.5, 0.34, 0], [0.05, 0.75, 0], 0.03, c2, { seg: 4 });
           F.rod([0.5, 0.34, 0], [0.05, 0.75, 0], 0.03, c2, { seg: 4 });
           F.rod([0.05, 0.75, 0], [0.45, 0.95, 0], 0.03, c2, { seg: 4 });

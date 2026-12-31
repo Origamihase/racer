@@ -109,9 +109,9 @@ function kamerabett(b) {
     }
     F.rbox(0, 0.3, -0.4, 0.84, 0.6, 0.045, 0.03, hellholz);
     F.rbox(0, 0.84, -0.4, 0.62, 0.12, 0.045, 0.06, hellholz);
-    // ausgesägter Mond im Kopfende
-    F.rod([0, 0.84, -0.378], [0, 0.84, -0.37], 0.07, PAL.signYellow, { seg: lod ? 9 : 20, caps: true });
-    F.rod([0.03, 0.855, -0.3775], [0.03, 0.855, -0.367], 0.058, hellholz, { seg: lod ? 9 : 20, caps: true });
+    // ausgesägter Mond im Kopfende, neben der Schlafmütze
+    F.rod([-0.3, 0.78, -0.378], [-0.3, 0.78, -0.37], 0.07, PAL.signYellow, { seg: lod ? 9 : 20, caps: true });
+    F.rod([-0.27, 0.795, -0.3775], [-0.27, 0.795, -0.36], 0.058, hellholz, { seg: lod ? 9 : 20, caps: true });
     F.rbox(0, 0.16, 0.44, 0.84, 0.32, 0.045, 0.03, hellholz);
     for (const s of [-1, 1]) F.rbox(s * 0.43, 0.17, 0.02, 0.045, 0.14, 0.8, 0.012, hellholz);
     F.rbox(0, 0.2, 0.02, 0.82, 0.18, 0.8, 0.06, weiss);

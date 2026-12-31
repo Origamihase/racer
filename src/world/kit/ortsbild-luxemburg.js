@@ -389,7 +389,7 @@ function dreiundzwanzig(b) {
       const w = [[0, 0], [0, -T], [14.6, -T], [14.6, 0]].map(([y, z]) => [s * (B / 2), y, z]);
       F.poly(s > 0 ? w : w.reverse(), sandtief);
       const p = profil.map(([y, z]) => [s * (B / 2), y - 0.03, z]);
-      F.poly(s > 0 ? p : p.reverse(), schiefer);
+      F.poly(s > 0 ? p.reverse() : p, schiefer);
     }
     b.dach(() => { for (let i = 1; i < 5; i++) { const [[y0, z0], [y1, z1]] = [profil[i - 1], profil[i]]; F.quad([-B / 2, y0, z0], [B / 2, y0, z0], [B / 2, y1, z1], [-B / 2, y1, z1], i === 2 || i === 3 ? hellschiefer : schiefer); } });
     b.dach(() => F.box(0, 17.12, -0.7, B - 0.02, 0.12, 0.16, zink, { bottom: true }));

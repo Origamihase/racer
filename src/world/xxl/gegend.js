@@ -10,7 +10,8 @@
 //   name    wie sie heißt (für Prüfstand und Plan)
 //   wald    Waldbestände (bestand.js BESTAENDE) mit Gewicht; oben: dasselbe ab der Höhe hoch in Metern
 //   frei    Bäume auf der Flur, an Feldrainen und in kleinen Gehölzen, mit Gewicht
-//   allee   [Baum, Abstand in m, Anteil der Landstraßen mit Allee, Größe]
+//   allee   [Baum, Abstand in m, Anteil der Landstraßen mit Allee, Größe]; alleeZub: auch die Zubringer sind eine
+//   kahl    kein Wald, auch nicht als Vorhang, wo keine Straße der Karte hinführt (plan.js forestRanges)
 //   stein   Gestein der Findlinge und Felsen (kit/waldsachen.js STEINFARBEN)
 //   wind    Windräder an der Autobahn: Wahrscheinlichkeit je Seite und 100 m offenes Land (WIND)
 //   hecken  Feldhecken quer zur Landstraße, 1 ist das übliche Maß (HECKEN)
@@ -26,6 +27,11 @@ export const GEGENDEN = {
   // --- Deutschland, von Norden nach Süden --------------------------------------------------------------------------
   marsch: G('Nordseemarsch', { auwald: 3, eichenmisch: 3, birkenwald: 1 }, { kopfweide: 3, laub: 3, pappel: 1 }, ['pappel', 12, 0.25, 0.85]),
   altesland: G('Altes Land', { auwald: 2, eichenmisch: 3 }, { obst: 6, kopfweide: 1, laub: 1 }, ['obst', 9, 0.8, 1.1]),
+  // Auf Sylt und Helgoland lässt der Wind kaum einen Baum hoch werden: Wiese, Holunder und Kartoffelrosen, hier und da ein
+  // niedriger Ahorn. Föhr liegt im Windschatten der beiden Nachbarinseln und heißt „die grüne Insel“: Dort bleibt der Wald, in
+  // Wyk stehen Linden an der Straße. Auf keiner der drei gibt es eine Landstraße, nur den Zubringer zum Ort
+  nordseeinsel: G('Sylt und Helgoland', { inselgebuesch: 1 }, { holunder: 5, kartoffelrose: 4, zwergahorn: 0.4 }, ['zwergahorn', 12, 0, 0.9], { kahl: true }),
+  foehr: G('Föhr', { eichenmisch: 3, birkenwald: 1 }, { laub: 3, linde: 2 }, ['linde', 9.5, 1, 1.2], { alleeZub: true }),
   knicks: G('Holsteinische Knicks', { buchenhalle: 5, eichenmisch: 3, fichtenforst: 1 }, { eiche: 3, laub: 3, birke: 1 }, ['eiche', 14, 0.5, 1.15]),
   ostsee: G('Ostseeküste und Rügen', { buchenhalle: 5, kiefernforst: 2, birkenmoor: 1 }, { laub: 4, kopfweide: 1, birke: 1 }, ['linde', 9.5, 0.85, 1.35], { stein: 'kalk' }),
   seen: G('Mecklenburgische Seenplatte', { buchenhalle: 3, kiefernforst: 4, birkenmoor: 2, auwald: 1 }, { laub: 4, birke: 2, weide: 1 }, ['linde', 9.5, 0.85, 1.35]),
@@ -159,7 +165,7 @@ const WINDLAND = 1464;
 /** Feldhecken: Holstein, England und Irland alle paar Dutzend Meter, in Börde, Marsch und Hochebene fast keine. */
 export const HECKEN = {
   knicks: 3, england: 3, irland: 3, muensterland: 2, moor: 1.3, daenemark: 1.2, wetterau: 1.2, vogelsberg: 1.4, rhoen: 1.4, atlantik: 1.6,
-  marsch: 0.12, polder: 0.1, boerde: 0.2, leipzig: 0.25, thueringen: 0.3, niederbayern: 0.3, weinrhein: 0.2, weinstrasse: 0.2, mainfranken: 0.4, rheinebene: 0.4,
+  marsch: 0.12, nordseeinsel: 0.12, foehr: 0.12, polder: 0.1, boerde: 0.2, leipzig: 0.25, thueringen: 0.3, niederbayern: 0.3, weinrhein: 0.2, weinstrasse: 0.2, mainfranken: 0.4, rheinebene: 0.4,
   brandenburg: 0.6, seen: 0.7, altmark: 0.8, sachsen: 0.5, hallertau: 0.4, oberland: 0.5, wien: 0.3, poebene: 0.3, nordfrankreich: 0.4, masowien: 0.5,
   meseta: 0.1, sueditalien: 0.3, praerie: 0.15, texas: 0.2, suedwesten: 0.05, mexiko: 0.05, grossesbecken: 0.05, jordanien: 0.05, lappland: 0.05, norwegen: 0.3, kanaren: 0.1,
 };
@@ -177,6 +183,9 @@ export const FLAECHEN = [
   ['bodensee', [[8.45, 47.86], [9.3, 47.87], [9.75, 47.75], [9.8, 47.5], [9.5, 47.45], [8.45, 47.55]]],
   ['kaiserstuhl', [[7.5, 48.2], [7.83, 48.2], [7.85, 47.95], [7.76, 47.55], [7.5, 47.5]]],
   ['harz', [[10.15, 51.95], [10.6, 51.95], [11.3, 51.75], [11.2, 51.6], [10.7, 51.55], [10.2, 51.65]]],
+  ['nordseeinsel', [[7.8, 54.14], [7.98, 54.14], [7.98, 54.23], [7.8, 54.23]]],
+  ['nordseeinsel', [[8.24, 54.73], [8.35, 54.73], [8.5, 54.84], [8.5, 55.07], [8.24, 55.07]]],
+  ['foehr', [[8.37, 54.67], [8.63, 54.67], [8.63, 54.77], [8.4, 54.77]]],
   ['marsch', [[6.9, 53.35], [7.2, 53.75], [7.7, 54.35], [8.1, 54.3], [8.1, 53.95], [8.5, 53.95], [8.6, 54.35], [8.2, 55.05], [8.9, 54.95], [9.0, 54.5], [9.2, 54.3], [9.15, 53.95], [9.42, 53.78], [8.9, 53.72], [8.7, 53.5], [8.6, 53.2], [8.2, 53.15], [7.6, 53.4], [7.2, 53.15]]],
   ['knicks', [[8.9, 54.95], [10.1, 54.85], [11.3, 54.6], [11.2, 53.95], [10.95, 53.7], [10.6, 53.42], [9.9, 53.44], [9.72, 53.6], [9.42, 53.78], [9.15, 53.95], [9.2, 54.3], [9.0, 54.5]]],
   ['ostsee', [[10.9, 54.0], [12.0, 54.4], [13.0, 54.8], [13.8, 54.75], [14.3, 53.9], [13.9, 53.7], [12.9, 54.0], [11.5, 53.88]]],
@@ -386,9 +395,11 @@ export function bestandBei(sec, s, side) {
   for (const r of L) if (s < r[1]) return r;
   return L[L.length - 1];
 }
-/** Ist die Landstraße sec eine Allee? [Baum, Abstand, Größe] oder null; dieselbe Antwort für jedes ihrer Stücke. */
+/** Ist die Straße sec eine Allee? [Baum, Abstand, Größe] oder null; dieselbe Antwort für jedes ihrer Stücke. */
 export function alleeVon(sec) {
+  if (sec.kind !== 'land' && sec.kind !== 'zub') return null;
   const { key } = gegendBei(sec, (sec.len ?? sec.s1 - sec.s0) / 2);
+  if (sec.kind === 'zub' && !GEGENDEN[key].alleeZub) return null;
   const [art, abstand, anteil, k] = GEGENDEN[key].allee;
   return mulberry32(hashString('A' + saat(sec)))() < anteil ? [art, abstand, k] : null;
 }

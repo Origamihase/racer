@@ -51,7 +51,9 @@ for (const v of HEY_OMI) {
   ok(![v.bitte, v.omi, v.adam || ''].some((l) => FLUCH.test(l)), `Fluch im Satz: ${v.bitte}`);
 }
 ok(HEY_OMI.some((v) => !v.adam) && HEY_OMI.some((v) => v.adam), 'Mini Adam soll nicht immer etwas sagen');
-ok(Array.isArray(CHAT.heyOmi) && CHAT.heyOmi.length >= 4 && CHAT.heyOmi.every((l) => l.length <= 40), 'CHAT.heyOmi fehlt oder Zeilen zu lang');
+// (so steht eine Zeile im Chat: ohne ihr Stichwort)
+const JUBEL = (CHAT.heyOmi || []).map((l) => l.replace(/^\[[^\]]+\] /, ''));
+ok(JUBEL.length >= 4 && JUBEL.every((l) => l.length <= 40), 'CHAT.heyOmi fehlt oder Zeilen zu lang');
 ok(CHAT.heyOmi.includes('Wer trollt, der fliegt! 😂'), 'der Titel des Clips fehlt im Chat');
 
 // --- Im Spiel --------------------------------------------------------------------------------------------------------
@@ -193,7 +195,7 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
       ok(omi.t < b.t + 6, `Saat ${seed}: OMI antwortet erst ${(omi.t - b.t).toFixed(1)} s nach der Bitte`);
       ok(heat.some((h) => h.k === v.heiz && h.t >= b.t && h.t <= omi.t + 0.1) || heat.every((h) => h.k !== v.heiz || h.t < b.t), `Saat ${seed}: ${v.heiz} nicht geheizt`);
       ok(game.heizung[v.heiz], `Saat ${seed}: Heizung ${v.heiz} am Ende aus`);
-      if (chat.some((m) => m.t > omi.t - 0.5 && m.t < omi.t + 4 && CHAT.heyOmi.includes(m.text))) cheered++;
+      if (chat.some((m) => m.t > omi.t - 0.5 && m.t < omi.t + 4 && JUBEL.includes(m.text))) cheered++;
       if (v.adam && said.some((s) => s.voice === 'adam' && s.text === v.adam && s.t > omi.t && s.t < omi.t + 5)) adam++;
     });
     ok(game.screenState().heizung === game.heizung, `Saat ${seed}: Mittelbildschirm kennt die Heizung nicht`);
@@ -284,7 +286,7 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
         const jubel = [];
         const { chat } = g;
         g.chat = function (text, ...rest) {
-          if (CHAT.heyOmi.includes(text)) jubel.push(g.t);
+          if (JUBEL.includes(text)) jubel.push(g.t);
           return chat.call(this, text, ...rest);
         };
         // (sonst kauft hier niemand etwas, die Ausfahrten sind weit, und es bleibt trocken: „Regen erkannt“ ist wichtig und
@@ -322,6 +324,9 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
         ok(warm >= omi.von && warm < omi.von + 0.1, `${wo}: Warm wird es ${(warm - omi.von).toFixed(1)} s nach OMIs Antwort`);
         bis(() => false, 3);
         ok(jubel.length === 3 && jubel.every((t) => t >= omi.von), `${wo}: Der Chat jubelt ${jubel.map((t) => (t - omi.von).toFixed(1)).join(', ')} s nach dem Beginn der Antwort`);
+        // (und er jubelt über das, was jetzt heizt: Nach der ersten Bitte schrieb er „Sitzheizung Stufe 3 🥵“. R84-A128)
+        const zeilen = Array.from({ length: 300 }, () => g.chatLine(CHAT.heyOmi)).filter((l) => /sitz/i.test(l));
+        ok(v.heiz === 'temp' ? !zeilen.length : zeilen.length > 0, `${wo}: Es heizt ${v.heiz}, und ${zeilen.length} von 300 Zeilen nennen den Sitz („${zeilen[0]}“)`);
       }, stimme);
     }
   });

@@ -611,14 +611,14 @@ function resetLuecken(quellen) {
       if ((k.type !== 'ClassDeclaration' && k.type !== 'ClassExpression') || !k.id) return;
       const methoden = new Map();
       for (const m of k.body.body) {
-        if (m.type !== 'MethodDefinition' || m.static || m.kind === 'get' || m.kind === 'set' || m.key.type !== 'Identifier') continue;
+        if (m.type !== 'MethodDefinition' || m.static || m.kind === 'get' || m.key.type !== 'Identifier') continue;
         const r = { schreibt: new Set(), ruft: new Set() };
         besuche(m.value.body, (x) => {
           const ziel = x.type === 'AssignmentExpression' ? x.left : x.type === 'UpdateExpression' ? x.argument : null;
           if (ziel && ziel.type === 'MemberExpression' && ziel.object.type === 'ThisExpression' && !ziel.computed) r.schreibt.add(ziel.property.name);
           if (x.type === 'CallExpression' && x.callee.type === 'MemberExpression' && x.callee.object.type === 'ThisExpression' && !x.callee.computed) r.ruft.add(x.callee.property.name);
         });
-        methoden.set(m.key.name, r);
+        methoden.set(m.kind === 'set' ? 'set ' + m.key.name : m.key.name, r);
       }
       klassen.set(k.id.name, { datei, methoden });
     });
@@ -637,6 +637,13 @@ function resetLuecken(quellen) {
   for (const [name, { methoden }] of klassen) {
     const wurzeln = (name === 'Game' ? ['start'] : ['reset', 'start']).filter((w) => methoden.has(w));
     if (!wurzeln.length) continue;
+    // this.until = t ruft z. B. Studio.set until auf. Die gespeicherten
+    // Felder stehen im Setter, der selbst auch vom Reset erreichbar sein kann.
+    for (const r of methoden.values()) for (const f of r.schreibt) {
+      if (!methoden.has('set ' + f)) continue;
+      r.schreibt.delete(f);
+      r.ruft.add('set ' + f);
+    }
     const erreicht = new Set();
     const offen = [...wurzeln];
     while (offen.length) {
@@ -667,12 +674,23 @@ function resetLuecken(quellen) {
   const alt = RESET_FREI.filter(([p]) => !luecken.some(([id]) => id === p || id.split('.')[0] === p)).map(([p]) => p);
   ok(!alt.length, `RESET_FREI: ${alt.join(', ')} ohne Treffer – Ausnahme streichen`);
   // Gegenprobe: ein Feld, das der Reset setzt und eine andere Methode auch, aus dem Reset gestrichen, fällt auf – in Game
-  // (Zuweisung in Game.start) und in Linksfahrt (in reset)
-  for (const [datei, feld] of [['game.js', 'herzMuenchen'], ['linksfahrt.js', 'done']]) {
+  // (Zuweisung in Game.start), in Linksfahrt und bei den beiden Fristen hinter Studio.until
+  for (const [datei, feld] of [['game.js', 'herzMuenchen'], ['linksfahrt.js', 'done'], ['studio.js', 'satzBis'], ['studio.js', 'radioBis']]) {
     const text = quellen.get(datei);
     const kaputt = new Map(quellen).set(datei, text.replace(new RegExp(`\\n {4}this\\.${feld} = [^;\\n]*;[^\\n]*`), ''));
     ok(kaputt.get(datei) !== text && resetLuecken(kaputt).some(([id]) => id.endsWith('.' + feld)), `Gegenprobe: ${datei} ohne this.${feld} im Reset fällt nicht auf`);
   }
+  // Ein Setter ist ein Aufruf. Sowohl im Reset als auch beim späteren Schreiben zählt sein Speicherfeld.
+  const probe = (reset) => {
+    const code = `class FristProbe {
+      set bis(t) { this.ende = t; }
+      reset() { ${reset} }
+      spaeter() { this.bis = 5; }
+    }`;
+    return resetLuecken(new Map(quellen).set('probe.js', code)).map(([id]) => id).filter((id) => id.startsWith('FristProbe.'));
+  };
+  ok(!probe('this.bis = 0;').length && !probe('this.ende = 0;').length, 'Rücksetzen über den Setter oder direkt zählt nicht');
+  ok(probe('').join() === 'FristProbe.ende', 'Ohne Reset muss das im Setter gespeicherte Feld auffallen');
   if (fails === vorher) console.log(`  statisch: ${quellen.size} Dateien in src/game, jedes Feld, das eine Methode schreibt, setzt auch der Reset (ausgenommen: ${RESET_FREI.map(([p]) => p).join(', ')})`);
 }
 

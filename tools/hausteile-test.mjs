@@ -184,7 +184,7 @@ for (const name of ['zeileSattel3', 'zeileSattel4']) for (const fern of [false, 
     // das Vordach (3,1 bis 2,65 m vor der Wand) gehört zum Eingang mit Drehtür
     if (!t.some((d) => d.e === 'fixed' && spanne(d, 1)[0] > 4 && spanne(d, 1)[1] < 4.5 && Math.abs(spanne(d, 2)[1] - 2.65) < 0.02)) continue;
     tueren++;
-    const mitte = t.filter((d) => { const z = schnitt(d, 2, 0.3, 1.3); return z !== null && z > 1.2 && z < 2; });
+    const mitte = t.filter((d) => { const z = schnitt(d, 2, 0.3, 1.3); return z !== null && z > 0.9 && z < 2; });
     ok(!mitte.length, `${wo}: die Drehtür ist vorn zu`);
     const glas = t.filter((d) => d.e === 'light' || d.e === 'gloss').filter((d) => d.n[2] > 0.99 && Math.abs(spanne(d, 2)[1] - 0.03) < 0.002 && Math.abs(spanne(d, 0)[0] + spanne(d, 0)[1]) < 0.01 && spanne(d, 1)[0] < 0.2);
     ok(glas.length > 0 && glas.every((d) => spanne(d, 1)[1] < 4.2), `${wo}: das Glas des Eingangs läuft über das Vordach hinaus`);

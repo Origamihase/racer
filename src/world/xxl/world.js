@@ -653,7 +653,9 @@ export class XxlWorld {
       // Bei einem neuen Stück kommt er mit dessen Gruppe, bei einem späteren Bau einzeln.
       if (p.group.parent) this.raten.netze.vormerken(p.fountain, p.a);
     }
-    this.raten.takt(zeit);
+    // Wo gerade Straße entstand, beginnt in der Ferne kein Teil mehr: Vor Celle kam nach 3,6 ms Straße noch ein ganzer
+    // Brunnen von 6 ms dazu. Was eilt, ist davon nicht betroffen (NAH), und wer nicht in Raten baut (ms unendlich), auch nicht.
+    this.raten.takt(zeit > 0 && this.raten.ms !== Infinity ? Math.max(zeit, this.raten.ms) : zeit);
   }
 
   baueBrunnen(p) {
@@ -809,7 +811,7 @@ export class XxlWorld {
     }
     // Landschaft der Karte neben der Straße (landcover.js): Wald, Dorf, Acker, Wiese je Seite, wie das Navi sie zeigt
     const cover = !town && sec.kind !== 'ramp' && sec.kind !== 'auf' ? sectionCover(base) : null;
-    const allee = sec.kind === 'land' ? alleeVon(base) : null;
+    const allee = alleeVon(base);
     const waelder = bestaende(base);
     const lang = base.len ?? base.s1 - base.s0;
     // der Wald zwischen a und b, je Bestand ein Stück; dicht: der Vorhang vor der Autobahn

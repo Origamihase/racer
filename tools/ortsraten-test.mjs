@@ -16,6 +16,7 @@
 // 3. Mitten im Bau abgeräumt: kein Schild bleibt im Speicher, nichts hängt in der Welt, gebaut wird daran nichts mehr, und
 //    was nur diesem Ort gehört (sein Brunnen, seine Wahrzeichen), verlässt den Baukasten.
 //    Mitten im Bau vor den Ort gesprungen: Er steht sofort da, und nichts davon doppelt.
+// 4. Brunnen und Garten im Winter: Ihre grüne und ihre winterliche Form entstehen in getrennten Teilen.
 import { createHash } from 'node:crypto';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -348,6 +349,29 @@ ok(laengster < 0.1, `an jedem Ort braucht ein einziger Teil mindestens ${Math.ro
     towns.sweep();
     ok(vorher.length && !da().length, `Dinxperlo nach ${nach} Teilen abgeräumt: Im Baukasten bleiben ${da().join(', ')} (vorher: ${vorher.join(', ')})`);
   }
+}
+
+// --- 4. Brunnen und Garten im Winter: je Form ein eigener Teil --------------------------------------------------------
+// Mit Blumen gibt es sie grün und winterlich. In einem Teil entstanden beide Formen, in Bonn 27 ms am Stück (#549).
+{
+  let [winterlich, viel] = [0, ''];
+  for (const key of ['Bonn', 'Bad Vilbel', 'Uelzen', 'Lüneburg']) {
+    const sec = durchfahrt(key);
+    const towns = Object.assign(new Towns(new THREE.Group()), { kit: createCityKit(W) });
+    const F = towns.kit.fountains;
+    const r = brunnenRadius(squareOf(sec));
+    const { kind, pass, key: ort } = towns.fountainPass(r, sec.place);
+    const def = (pass && F.ortsbrunnen(pass, ort)) ?? kind;
+    if (def !== kind) F.hold(def);
+    const anfang = gebaut.length;
+    for (let von = anfang, gen = F.vorab(kind, r, def, true); !gen.next().done; von = gebaut.length) if (gebaut.length > von + 1) viel += ` ${key} ${gebaut.length - von}`;
+    const fertig = gebaut.length;
+    winterlich += fertig - anfang - new Set(gebaut.slice(anfang).map((info) => info.name)).size; // (beide Formen heißen gleich)
+    const f = F.onIsland(kind, r, def, true);
+    ok(gebaut.length === fertig, `${key}: Beim Hinstellen im Winter entstehen noch ${gebaut.length - fertig} Formen`);
+    f.userData.dispose?.();
+  }
+  ok(winterlich >= 2 && !viel, `${winterlich} Winterformen, mehr als eine Form in einem Teil:${viel}`);
 }
 
 console.log(`Orte in Raten: ${Object.keys(WOHIN).length} Orte, ${teileAlle} Teile, der längste ${(laengster * 100).toFixed(0)} % der Zeit eines Orts, ${stuecke} Stücke; ${checks} Prüfungen`);

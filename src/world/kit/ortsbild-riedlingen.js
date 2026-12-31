@@ -85,6 +85,13 @@ function vorkragung(b, r, y, h, z0, z1, farbe) {
   for (let i = 0; i <= n; i++) F.box(-r + 0.14 + (i * (2 * r - 0.28)) / n, y + h * 0.2, z0 + 0.1, 0.2, h * 0.3 + 0.01, 0.26, farbe, { skip: 'kt', bottom: true });
 }
 
+/** Die Seite eines vorstehenden Stockwerks bei x, zwischen den Köpfen der Balken (kragen bis stock) sieht man sie auch von innen. */
+function wange(b, x, kragen, stock, traufe, vor) {
+  const s = Math.sign(x);
+  b.at(x, 0, vor / 2, (s * Math.PI) / 2, () => b.F.rect(0, kragen, 0, vor, traufe - kragen + 0.04, FARBE.weiss));
+  if (!b.lod) b.at(x - s * 0.01, 0, vor / 2, (-s * Math.PI) / 2, () => b.F.rect(0, kragen, 0, vor, stock - kragen, FARBE.weiss));
+}
+
 // ---- Lange Straße 2: grauer Putz, darüber rotes Fachwerk, grüne Läden und die beiden Ladetore im Giebel --------------------------------------------
 const L2 = { mitte: -16.2, r: 6.35, unten: 2.75, kragen: 5.95, stock: 6.5, traufe: 9.6, first: 20.1, vor: 0.3 };
 /** Grünes Tor im Giebel, durch das früher die Ware hinaufgezogen wurde: graues Gewände mit Gesims, Rundbogen. */
@@ -115,6 +122,7 @@ function langeStrasse2(b) {
   F.rect(0, unten, 0, 2 * r, kragen - unten + 0.32, hellgrau);
   b.at(-r, 0, -TIEF / 2, -Math.PI / 2, () => F.rect(0, unten, 0, TIEF, kragen - unten + 0.1, hellgrau));
   b.at(r, 0, -TIEF / 2, Math.PI / 2, () => { F.rect(0, unten, 0, TIEF, traufe - unten + 0.04, hellgrau); F.rect(-zu / 2, 0, 0, TIEF + zu, unten, hellgrau); });
+  wange(b, r, kragen, stock, traufe, vor);
   b.at(0, 0, zu, 0, () => {
     // zwei breite Fenster mit flachem Bogen, ein schmales, dazwischen die Tür
     for (const [x, w, h] of [[-3.3, 1.7, 1.7], [3.4, 1.4, 1.55], [5.45, 0.55, 1.5]]) {
@@ -198,7 +206,10 @@ function marktplatz18(b) {
   const { weiss, rot, laden, tief, glas, ziegel, tuer, markise, blech } = FARBE;
   const { r, kragen, stock, traufe, first, vor } = M18;
   F.rect(0, 0, 0, 2 * r, kragen + 0.58, weiss);
-  for (const s of [-1, 1]) b.at(s * r, 0, (vor - TIEF) / 2, (s * Math.PI) / 2, () => { F.rect(s * vor / 2, 0, 0, TIEF, kragen + 0.1, weiss); F.rect(0, kragen, 0, TIEF + vor, traufe - kragen + 0.04, weiss); });
+  for (const s of [-1, 1]) {
+    b.at(s * r, 0, (vor - TIEF) / 2, (s * Math.PI) / 2, () => F.rect(s * vor / 2, 0, 0, TIEF, traufe + 0.04, weiss));
+    wange(b, s * r, kragen, stock, traufe, vor);
+  }
   // unten der Laden mit zwei breiten Scheiben und der Tür dazwischen, rechts das Haustor mit dem runden Bogen
   F.extrude(flachbogen(-4.45, 2.42, 0.32, 2, 0.24, lod ? 3 : 8), 0, 0.05, tief, { caps: 'f' });
   G.extrude(flachbogen(-4.45, 2.2, 0.42, 1.8, 0.22, lod ? 3 : 8), 0.05, 0.065, glas, { ...FLACH, licht: true });

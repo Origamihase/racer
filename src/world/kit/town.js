@@ -137,10 +137,11 @@ function church(b, p) {
   T.rbox(0, 0.6, -tw / 2, tw, th - 0.6, tw, R, WHITE, { top: false, prof: [[0, 0], [0, 1], [0, th - 1.2], [0, th - 0.6]], ks: [0.9, 1, 1, 0.9] });
   F.rbox(0, th, -tw / 2, tw + 0.36, 0.3, tw + 0.36, R, PAL.stone, { bottom: near });
   // Portal, Schallöffnungen, Uhr
-  G.extrude(arch(0, 1.7, 0.2, 2.9, near ? 10 : 6, p.pointed), 0.01, 0.06, DOORS[3], { caps: 'f', sides: false, g: [0.9, 1.05] });
-  G.extrude(arch(0, 2.1, 0.2, 3.1, near ? 10 : 6, p.pointed), 0, near ? 0.1 : 0.02, PAL.stone, { caps: 'f', holes: [arch(0, 1.7, 0.2, 2.9, near ? 10 : 6, p.pointed)], sides: near });
+  // (vor dem Sockel, der 10 cm vor der Wand steht: Dahinter fehlte der Tür der untere halbe Meter)
+  G.extrude(arch(0, 1.7, 0.2, 2.9, near ? 10 : 6, p.pointed), 0.01, 0.115, DOORS[3], { caps: 'f', sides: false, g: [0.9, 1.05] });
+  G.extrude(arch(0, 2.1, 0.2, 3.1, near ? 10 : 6, p.pointed), 0, near ? 0.16 : 0.115, PAL.stone, { caps: 'f', holes: [arch(0, 1.7, 0.2, 2.9, near ? 10 : 6, p.pointed)], sides: near });
   if (near) {
-    G.rect(0, 0.2, 0.065, 0.06, 2.3, mix(DOORS[3], 0x000000, 0.25));
+    G.rect(0, 0.2, 0.12, 0.06, 2.3, mix(DOORS[3], 0x000000, 0.25));
     F.box(0, 0, 0.3, 2.6, 0.2, 0.6, PAL.stone, { skip: 'kb' });
   }
   b.sides(tw, tw, (len, side) => {
@@ -151,7 +152,8 @@ function church(b, p) {
     if (near) for (let i = 0; i < 4; i++) G.rect(0, th - 3.45 + i * 0.36, 0.03, 1.0, 0.1, PAL.stone, { k: 0.8 });
     if (side === 'f' || near) clock(b, 0, th - 5.3, 0.85);
   });
-  archWin(b, 0, 5.4, 0.7, 1.7, { pointed: p.pointed, cross: 0 });
+  // (am kurzen Turm der Dorfkirche tiefer, sonst liegt das Zifferblatt auf dem Fenster)
+  archWin(b, 0, Math.min(5.4, th - 8.3), 0.7, 1.7, { pointed: p.pointed, cross: 0 });
   // Helm
   let top = th + 0.3;
   if (p.spire === 'onion') {
@@ -324,8 +326,9 @@ shopHouse('shopBooks', tints(5, 0, 6), { shop: 'books', w: 7, floors: 3, roof: '
 shopHouse('shopBank', tints(5, 2, 0), { shop: 'bank', w: 10, floors: 3, roof: 'mansard', dormers: 3, roofCol: ROOF[3], door: DOORS[2], flowers: null, corners: PAL.stone }, (b) => {
   // Geldautomat neben dem Schaufenster
   if (b.lod === 0) {
-    b.G.box(-4.3, 1.0, 0.05, 0.7, 1.1, 0.1, PAL.steel, { skip: 'k' });
-    b.G.sign(-4.3, 1.45, 0.105, 0.5, 'y:euro');
+    // (weiter vor als der Rahmen des Schaufensters: Dessen Bank lief quer über den Automaten)
+    b.G.box(-4.3, 1.0, 0.08, 0.7, 1.1, 0.16, PAL.steel, { skip: 'k' });
+    b.G.sign(-4.3, 1.45, 0.165, 0.5, 'y:euro');
   }
 });
 shopHouse('shopFlowers', tints(3, 4, 0), { shop: 'flowers', w: 6.5, floors: 2, roof: 'front', roofCol: ROOF[0], door: DOORS[0], doorLeft: true, flowersAll: true }, (b) => {
@@ -435,8 +438,14 @@ function hofgiebel(name, kind, p, schmuck) {
   };
 }
 
+/** Band an der Fassade eines Hinterhauses der Breite w, links und rechts der Haustür in der Mitte (sie ist 1,1 m breit). */
+const nebenDerTuer = (F, y, w, h, col) => {
+  for (const s of [-1, 1]) F.rect(s * (w / 4 + 0.275), y, 0.03, w / 2 - 0.55, h, col);
+};
+
 hofgiebel('hinterGruender', 'town', { w: 8, d: 9, floors: 3, roof: 'hip', rh: 2.6 }, (F, h) => {
-  for (const y of [0.6, 3.14, 6.04, h - 0.21]) F.rect(0, y, 0.03, 8, 0.18, CITY.ivory);
+  nebenDerTuer(F, 0.6, 8, 0.18, CITY.ivory);
+  for (const y of [3.14, 6.04, h - 0.21]) F.rect(0, y, 0.03, 8, 0.18, CITY.ivory);
   for (const x of [-3.8, 3.8]) F.rect(x, 0.6, 0.04, 0.3, h - 0.6, CITY.ivory);
   for (const x of [-8 / 3, 0, 8 / 3]) for (const y of [4.1, 7]) {
     F.rect(x, y, 0.03, 1.45, 0.15, CITY.ivory);
@@ -447,7 +456,8 @@ hofgiebel('hinterGruender', 'town', { w: 8, d: 9, floors: 3, roof: 'hip', rh: 2.
 
 hofgiebel('hinterBalken', 'town', { w: 7, d: 9, floors: 2 }, (F, h) => {
   const holz = PAL.timber;
-  for (const y of [0.52, 3.06, h - 0.18]) F.rect(0, y, 0.03, 7, 0.18, holz);
+  nebenDerTuer(F, 0.52, 7, 0.18, holz);
+  for (const y of [3.06, h - 0.18]) F.rect(0, y, 0.03, 7, 0.18, holz);
   for (const x of [-3.34, -1.15, 1.15, 3.34]) F.rect(x, 0.6, 0.033, 0.19, h - 0.6, holz);
   F.rect(0, h, 0.03, 0.2, 3.05, holz);
   for (const s of [-1, 1]) {
@@ -455,8 +465,8 @@ hofgiebel('hinterBalken', 'town', { w: 7, d: 9, floors: 2 }, (F, h) => {
     F.rect(x, h, 0.03, 0.17, 1.94, holz);
     for (const y of [0.66, 3.24, h]) {
       const x0 = 3.24 * s;
-      const x1 = x0 - 0.88 * s;
-      F.quad([x0 - 0.12, y, 0.036], [x0 + 0.12, y, 0.036], [x1 + 0.12, y + 0.78, 0.036], [x1 - 0.12, y + 0.78, 0.036], holz);
+      const x1 = x0 - 0.65 * s; // (bis unter das Fenster, nicht davor)
+      F.quad([x0 - 0.12, y, 0.036], [x0 + 0.12, y, 0.036], [x1 + 0.12, y + 0.58, 0.036], [x1 - 0.12, y + 0.58, 0.036], holz);
     }
   }
 });
@@ -636,7 +646,7 @@ defs.station = {
     F.rbox(0, 0, -d / 2, cw + 0.1, 0.4, d + 0.1, R, PAL.stone);
     T.rbox(0, 0.4, -d / 2, cw, ch - 0.4, d, R, 0xffffff, { top: false, prof: [[0, 0], [0, 0.6], [0, ch - 0.9], [0, ch - 0.4]], ks: [0.9, 1, 1, 0.88] });
     b.hip(0, ch, -d / 2, cw, d, 3.4, ROOF[1], { oe: 0.5 });
-    T.extrude([[-2.8, ch - 0.1], [2.8, ch - 0.1], [2.8, ch + 1], [0, ch + 3.4], [-2.8, ch + 1]], -2.5, 0.02, 0xffffff, { sides: false });
+    T.extrude([[-2.8, ch - 0.1], [2.8, ch - 0.1], [2.8, ch + 1], [0, ch + 3.4], [-2.8, ch + 1]], -2.5, 0.02, 0xffffff, { sides: near });
     b.gable(0, ch + 1, -1.2, 5.6, 2.6, 2.4, ROOF[1], { axis: 'z', oe: 0.3, og: 0.25 });
     clock(b, 0, ch + 0.9, 1.0);
     for (const k of [-1, 0, 1]) {
@@ -671,7 +681,8 @@ defs.school = {
     const H = 0.5 + 3 * 3.3;
     F.rbox(0, 0, -d / 2, w + 0.1, 0.5, d + 0.1, R, PAL.stone);
     T.rbox(0, 0.5, -d / 2, w, H - 0.5, d, R, 0xffffff, { top: false, prof: [[0, 0], [0, 0.6], [0, H - 1], [0, H - 0.5]], ks: [0.9, 1, 1, 0.88] });
-    b.hip(0, H, -d / 2, w, d, 3.6, ROOF[0], { oe: 0.5 });
+    // (Überstand 35 cm: Der Mittelrisalit steht 40 cm vor, mit 50 lief die Traufe quer über seine Wand und unter der Uhr durch)
+    b.hip(0, H, -d / 2, w, d, 3.6, ROOF[0], { oe: 0.35 });
     // Mittelrisalit mit Eingang, Schild und Uhr
     T.extrude([[-3, 0.5], [3, 0.5], [3, H + 0.3], [0, H + 2.6], [-3, H + 0.3]], -1.4, 0.4, 0xffffff, { g: [0.92, 1] });
     b.gable(0, H + 0.3, -0.5, 6, 1.9, 2.3, ROOF[0], { axis: 'z', oe: 0.3, og: 0.25 });
@@ -734,8 +745,9 @@ defs.cinema = {
       for (const y of [1.45, 6.85]) G.rect(0, y, 0.02, d - 0.5, 0.2, CITY.ink);
     }, platzseiten);
     // roter Teppich: Oberkante 1 cm über dem Gehweg (STREET.top 0,12). Genau auf Gehweghöhe zeichneten Teppich und
-    // Gehweg um die Wette, er flimmerte (Michaels Testfahrt 16.12.2026)
-    if (near) F.box(0, 0, 1.2, 5, 0.13, 2.4, PAL.red, { skip: 'b', k: 0.9 });
+    // Gehweg um die Wette, er flimmerte (Michaels Testfahrt 16.12.2026). Nach 2,1 m ist er zu Ende: Ab 2,15 m kann die Baumscheibe
+    // eines Straßenbaums liegen, genauso hoch wie er (street.js grate)
+    if (near) F.box(0, 0, 1.05, 5, 0.13, 2.1, PAL.red, { skip: 'b', k: 0.9 });
     return { w, d, h: h + 2.8, over: 2.4 };
   },
 };
@@ -1085,9 +1097,9 @@ defs.messe = {
     b.at(0, 0, -3, 0, () => {
       b.glasband(0, 0.1, 0.02, ew, eh - 0.3, mix(PAL.glass, PAL.glassDark, 0.3), 6, { g: [1.12, 0.82] });
       if (near) for (let i = 0; i <= 6; i++) F.box(-ew / 2 + (i * ew) / 6, 0, 0.08, 0.16, eh, 0.16, R_FRAME_CITY);
-      // Drehtür in der Mitte
-      F.lathe(0, 0, 0.9, [[1.2, 0], [1.2, 2.6]], mix(PAL.glass, 0xffffff, 0.2), { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
-      F.lathe(0, 2.6, 0.9, [[1.35, 0], [1.35, 0.3], [0, 0.3]], R_FRAME_CITY, { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2 });
+      // Drehtür in der Mitte, halb im Glas (sie stand frei davor, ihr Deckel hatte keine Unterseite)
+      F.lathe(0, 0, 0.1, [[1.2, 0], [1.2, 2.6]], mix(PAL.glass, 0xffffff, 0.2), { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });
+      F.lathe(0, 2.6, 0.1, [...(near ? [[1.2, 0]] : []), [1.35, 0], [1.35, 0.3], [0, 0.3]], R_FRAME_CITY, { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2 });
     });
     for (const s of [-1, 1]) b.at(s * ew / 2, 0, -5.5, s * Math.PI / 2, () => G.rect(0, 0.1, 0.02, 5, eh - 0.3, mix(PAL.glass, PAL.glassDark, 0.3), { g: [1.12, 0.82] }));
     F.rbox(0, eh, -4.2, 22, 0.55, 8.4, 0.5, PAL.concrete, { seg: near ? 3 : 1, bottom: true, prof: [[0, 0], [0, 0.45], [0.08, 0.55]], ks: [0.9, 1, 1.05] });
@@ -1112,6 +1124,7 @@ const POLE_CITY = mix(PAL.steel, 0xffffff, 0.2);
 const COPPER = 0x6fa58f; // grün angelaufenes Kupfer
 const GRANITE = 0x9c968c;
 const LOAD = 0x3f6b55; // dunkelgrüne Ladeluken
+const TOR = 1.25; // halbe Breite des Tors im Erdgeschoss (mit 1,45 m verdeckte es die Rahmen der Fenster daneben)
 /**
  * Ladeluken in der Achse x übereinander (je Geschoss eine zweiflügelige Holztür mit hellem Rahmen und Brüstung), im
  * Erdgeschoss ein Tor; H = Traufe, fh/gh/base wie im Haus.
@@ -1120,8 +1133,8 @@ function loadingAxis(b, x, base, gh, fh, floors, near) {
   const { F, G } = b;
   b.at(x, 0, 0, 0, () => {
     // (vor dem Granitband, sockelband)
-    G.rect(0, base, 0.05, 2.9, 3.4, R_FRAME_CITY);
-    G.rect(0, base + 0.03, 0.065, 2.56, 3.2, LOAD, { g: [0.9, 1.05] });
+    G.rect(0, base, 0.05, 2 * TOR, 3.4, R_FRAME_CITY);
+    G.rect(0, base + 0.03, 0.065, 2 * TOR - 0.34, 3.2, LOAD, { g: [0.9, 1.05] });
     if (near) G.rect(0, base + 0.03, 0.08, 0.06, 3.2, mix(LOAD, CITY.ink, 0.35));
     for (let f = 1; f < floors; f++) {
       const y = base + gh + (f - 1) * fh + 0.25;
@@ -1142,14 +1155,17 @@ function sockelband(b, w, tore) {
     x0 = x + halb;
   }
 }
-/** Kupfertürmchen: runder Schaft aus Backstein (Instanzfarbe) mit Fensterchen, grüner Kegelhelm mit Knauf. */
-function copperTurret(b, x, y, z, r, h, near) {
+/**
+ * Kupfertürmchen: runder Schaft aus Backstein (Instanzfarbe) mit Fensterchen in den Richtungen blick, grüner Kegelhelm mit Knauf. Die Fensterchen sitzen
+ * dicht unter dem Helm: Weiter unten steckt der Schaft im Dach.
+ */
+function copperTurret(b, x, y, z, r, h, near, blick) {
   const { T, F, G } = b;
   const seg = near ? 12 : 6;
   T.lathe(x, y, z, [[r, 0], [r, h]], 0xffffff, { seg, top: false, ks: [0.9, 1] });
   b.dach(() => F.lathe(x, y + h, z, [[r + 0.15, 0], [r + 0.15, 0.2], [0.05, 0.2 + r * 2.6]], COPPER, { seg, bottom: true, g: [0.86, 1.08] }));
   F.ball(x, y + h + 0.25 + r * 2.6, z, 0.12, PAL.signYellow, { ws: 6, hs: 4 });
-  if (near) for (const a of [0.5, -0.5]) b.at(x + Math.sin(a) * r, 0, z + Math.cos(a) * r, a, () => G.rect(0, y + h * 0.35, 0.01, 0.35, 0.8, mix(PAL.glass, PAL.glassDark, 0.3)));
+  if (near) for (const a of blick) b.at(x + Math.sin(a) * r, 0, z + Math.cos(a) * r, a, () => G.rect(0, y + h - 0.75, 0.01, 0.3, 0.55, mix(PAL.glass, PAL.glassDark, 0.3)));
 }
 /**
  * Speicher 1 (16 × 14 m): sechs Geschosse Backstein auf einem Granitsockel, Treppengiebel zur Straße mit Lastbalken,
@@ -1164,9 +1180,9 @@ defs.speicher1 = {
     // (Tür und Tor auf Höhe des Gehwegs: Über einem glatten Sockel von 1,3 m hingen sie ohne Treppe und Rampe in der Wand)
     const p = { w, d: 14, floors: 6, gh: 4.7, fh: 3.1, base: 0.2, baseCol: GRANITE, style: 'brick', band: R_CREAM, roof: 'front', gable: 'step', rh: w * 0.55, roofCol: COPPER, cols: 4, winW: 0.95, winH: 1.7, frame: R_FRAME_CITY, door: LOAD, doorCol: 0, cross: 1, flowers: null, chimney: false, hoist: true, flatWin: true, lamp: false, sideWin: false };
     const info = house(b, p);
-    sockelband(b, w, [[-w / 2 + w / 8, 0.62], [0, 1.45]]);
+    sockelband(b, w, [[-w / 2 + w / 8, 0.62], [0, TOR]]);
     loadingAxis(b, 0, p.base, p.gh, p.fh, p.floors, near);
-    copperTurret(b, w / 2 - 0.8, info.eaves - 2.2, -0.8, 0.8, 4.0, near);
+    copperTurret(b, w / 2 - 0.8, info.eaves - 2.2, -0.8, 0.8, 4.0, near, [Math.PI / 2, Math.PI * 0.8]); // (vorn verdeckt ihn der Giebel)
     return { ...info, h: Math.max(info.h, info.eaves + 1.8 + 0.45 + 0.8 * 2.6 + 0.15) };
   },
 };
@@ -1182,14 +1198,14 @@ defs.speicher2 = {
     const w = 24;
     const p = { w, d: 14, floors: 5, gh: 4.7, fh: 3.1, base: 0.2, baseCol: GRANITE, style: 'brick', band: R_CREAM, roof: 'side', rh: 5.2, roofCol: COPPER, cols: 6, winW: 0.95, winH: 1.7, frame: R_FRAME_CITY, door: LOAD, doorCol: 0, cross: 1, flowers: null, chimney: false, dormers: 3, flatWin: true, lamp: false };
     const info = house(b, p);
-    sockelband(b, w, [[-w / 2 + w / 12, 0.62], [-4, 1.45], [4, 1.45]]);
+    sockelband(b, w, [[-w / 2 + w / 12, 0.62], [-4, TOR], [4, TOR]]);
     for (const x of [-4, 4]) {
       loadingAxis(b, x, p.base, p.gh, p.fh, p.floors, near);
       // Windenerker: kleines Dach mit Lastbalken über der obersten Luke
       F.box(x, info.eaves - 0.1, 0.55, 1.9, 0.9, 1.1, COPPER, { g: [0.9, 1.05] });
       F.box(x, info.eaves - 0.45, 1.05, 0.16, 0.16, 0.9, CITY.woodDark);
     }
-    copperTurret(b, -w / 2 + 0.8, info.eaves - 2.2, -0.8, 0.8, 3.6, near);
+    copperTurret(b, -w / 2 + 0.8, info.eaves - 2.2, -0.8, 0.8, 3.6, near, [0.5, -0.5]);
     return { ...info, h: Math.max(info.h, info.eaves + 1.4 + 0.45 + 0.8 * 2.6 + 0.15) };
   },
 };

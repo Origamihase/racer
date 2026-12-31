@@ -107,7 +107,7 @@ export const langerMarktDanzig = klinker(bauwerk(46, 16.6, 42.7, b => {
 
   // Die Schauseite zum Markt: vier Achsen, darüber die hohe Blendwand zwischen zwei Türmchen
   b.at(xo, 0, -lang / 2, Math.PI / 2, () => {
-    const achsen = [-2.94, -0.98, 0.98, 2.94];
+    const achsen = [-2.55, -0.85, 0.85, 2.55]; // zwischen den Ecktürmchen (weiter außen schnitten sie die äußeren Fenster an)
     const [y0, y1] = [10.85, 16.2];
     F.box(0, traufe, -0.42, lang, y1 - traufe, 0.5, rot, { skip: 'b' });
     F.box(0, y0 - 0.2, 0.05, lang, 0.2, 0.1, stein, { skip: 'k', bottom: true });
@@ -126,7 +126,7 @@ export const langerMarktDanzig = klinker(bauwerk(46, 16.6, 42.7, b => {
       });
     }
     b.at(0, 0, 0.02, 0, () => nischenwand(b, 7.3, y0, y1, achsen, 1.24, 4.75, 0.17, rot, true));
-    if (!lod) for (const x of [-1.96, 0, 1.96]) {
+    if (!lod) for (const x of [-1.7, 0, 1.7]) {
       for (const [y, h] of [[11.1, 1.35], [12.75, 1.1], [14, 0.8]]) b.at(0, 0, 0.022, 0, () => blende(x, y, 0.28, h, tief));
       F.disc(x, 15.32, 0.036, 0.3, feld, { seg: 12 });
     }
@@ -149,7 +149,7 @@ export const langerMarktDanzig = klinker(bauwerk(46, 16.6, 42.7, b => {
       if (!lod) F.box(0.2, 21.5, 0, 0.36, 0.22, 0.03, kupfer, { bottom: true });
     });
     // die Sonnenuhr an der Ecke
-    if (!lod) b.at(-lang / 2, 0, 0, -Math.PI / 2, () => { F.box(-0.5, 9, 0.52, 1.1, 1.3, 0.1, stein, { bottom: true }); F.rect(-0.5, 9.1, 0.58, 0.92, 1.02, dunkel); for (let i = -2; i <= 2; i++) b.xf([-0.5, 9.95, 0.59], [0, 0, i * 0.42], 1, () => F.rect(0, -0.66, 0, 0.03, 0.62, gold)); });
+    if (!lod) b.at(-lang / 2, 0, 0, -Math.PI / 2, () => { F.box(-0.5, 9, 0.38, 1.1, 1.3, 0.1, stein, { bottom: true }); F.rect(-0.5, 9.1, 0.44, 0.92, 1.02, dunkel); for (let i = -2; i <= 2; i++) b.xf([-0.5, 9.95, 0.45], [0, 0, i * 0.42], 1, () => F.rect(0, -0.66, 0, 0.03, 0.62, gold)); });
   });
 
   // Der Turm: unten viele zugemauerte Fenster, darüber die Blenden, die Uhr und der Helm aus Kupfer
@@ -256,7 +256,7 @@ export const langerMarktDanzig = klinker(bauwerk(46, 16.6, 42.7, b => {
       F.cyl(0, yg, 0, 0.12, 0.12, 2.5, dunkel, { seg: 4 });
       if (!lod) {
         for (const y of [1.1, 1.75]) F.cyl(0, yg + y, 0, 1.02, 1.02, 0.07, kupfer, { seg: 8, bottom: true });
-        rundum(b, 8, 0.78, i => F.lathe(0, yg + (i % 2 ? 0.5 : 1.2), 0, [[0.24, 0], [0.16, 0.14], [0.13, 0.36], [0.05, 0.46]], braun, { seg: 6, bottom: true }));
+        rundum(b, 8, 0.78, i => F.lathe(0, yg + (i % 2 ? 0.65 : 1.31), 0, [[0.24, 0], [0.16, 0.14], [0.13, 0.36], [0.05, 0.46]], braun, { seg: 6, bottom: true }));
       }
       b.dach(() => loft(F, [[achteck(1.3), yg + 2.4], [achteck(1.6), yg + 2.8], [achteck(1.6), yg + 3]], kupfer, { bottom: true }));
       loft(F, [[achteck(1.74), yg + 2.98], [achteck(1.7), yg + 3.22]], gold, { bottom: true });

@@ -105,15 +105,13 @@ if (!nur || 'carVanSurf'.includes(nur)) {
 // Nichts hängt in der Luft, auch an Häusern (jeder Baustil), Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht oder hängt an
 // einem anderen Baustein (Schilder und Lichterketten des Weihnachtsmarkts an ihren Masten: weihnachtsmarkt-test; Drähte von
 // Strommast zu Strommast: vorstadt-test).
-// FREI: Container zwischen den Riegeln des Hochregals (die verdecken die Lücke), Leuchten an Seilen, die nicht gezeichnet
-// sind, und Wagenkästen ohne Boden, 5 cm über ihren Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort
-// nichts, was sie trägt).
+// FREI: Container zwischen den Riegeln des Hochregals (die verdecken die Lücke) und Wagenkästen ohne Boden, 5 cm über ihren
+// Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort nichts, was sie trägt).
 const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post', 'xmasBogen', 'xmasSchild', 'xmasSchildNuernberg', 'xmasSchildGifhorn', 'xmasSchildPortugal', 'xmasSchildPolen', 'stromleitung']);
 // Auch diese Teile mitmessen, damit eine neue Lücke nicht unbegrenzt groß werden kann.
 // Größte freie Ausdehnung in Metern im 12,5-cm-Raster von schwebt.
 const FREI = new Map([
-  ['frachthalle', 3.125], ['verladehalle_ab', 3.125], ['verladehalle_an', 3.125],
-  ['shuttle_wagen', 26], ['lok', 18.5], ['shuttle_lok', 19.625],
+  ['frachthalle', 3.125], ['shuttle_wagen', 26], ['lok', 18.5], ['shuttle_lok', 19.625],
 ]);
 const unbenutzt = new Set([...FREI.keys()].filter((n) => !nur || n.includes(nur)));
 const SCHIENE = new Set(['prellbock', 'autozug_wagen']);
@@ -129,12 +127,10 @@ for (const k of ['town', 'street', 'rest', 'terminal']) for (const n of city[k].
   ok(s.gross <= (FREI.get(n) ?? 0.65), `${n}: ein Teil von ${s.gross.toFixed(1)} m hängt in der Luft bei ${s.wo}`);
 }
 for (const n of unbenutzt) ok(false, `FREI: ${n} fehlt oder braucht keine Ausnahme mehr`);
-// Dasselbe für Kleinteile, enger gesucht (ein Sonnenschirm hing 19 cm über seiner Stange). HAENGT: die Brezeln am Rand der
-// Markise (ihr Faden ist nicht gezeichnet).
-const HAENGT = new Set(['stallBakery']);
+// Dasselbe für Kleinteile, enger gesucht (ein Sonnenschirm hing 19 cm über seiner Stange).
 let klein = 0;
 for (const k of ['street', 'fountains']) for (const n of city[k].list()) {
-  if ((nur && !n.includes(nur)) || TEIL.has(n) || HAENGT.has(n) || city[k].info(n).h < 0.5) continue;
+  if ((nur && !n.includes(nur)) || TEIL.has(n) || city[k].info(n).h < 0.5) continue;
   if (!city[k].geo(n, false)) continue;
   const tris = mitWagen(city[k], n);
   const s = schwebt(tris, 0.04);

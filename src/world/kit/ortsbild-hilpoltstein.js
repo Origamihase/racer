@@ -254,7 +254,7 @@ function dachreiter(b) {
   const sechs = r => ngon(6, r, 0);
   b.at(M, 0, -9.2, 0, () => b.dach(() => {
     loft(F, [[sechs(0.88), 19.6], [sechs(0.88), 22.2], [sechs(1.02), 22.28], [sechs(1.02), 22.42]], kupfer);
-    if (!lod) rundum(b, 6, 0.88 * Math.cos(Math.PI / 6), () => F.rect(0, 21.2, 0.013, 0.05, 1, patina), Math.PI / 6);
+    if (!lod) rundum(b, 6, 0.88 * Math.cos(Math.PI / 6), () => F.rect(0, 21.2, 0.013, 0.05, 1, patina));
     for (const [y0, y1, r] of [[22.4, 23.55, 0.82], [23.8, 24.6, 0.7]]) {
       for (let i = 0; i < 6; i++) {
         const w = (i * Math.PI) / 3;

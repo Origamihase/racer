@@ -94,7 +94,7 @@ function gaube(b, x) {
 function laterne(b, x) {
   const { F, G, lod } = b;
   if (lod) return;
-  F.box(x, 4.55, 0.3, 0.05, 0.05, 0.5, FARBE.eisen, { bottom: true });
+  F.box(x, 4.44, 0.3, 0.05, 0.05, 0.5, FARBE.eisen, { bottom: true });
   F.box(x, 4.38, 0.5, 0.3, 0.07, 0.3, FARBE.eisen, { bottom: true });
   G.box(x, 4.08, 0.5, 0.2, 0.3, 0.2, FASSADE.licht, { skip: 't', bottom: true, licht: true });
 }
@@ -308,7 +308,7 @@ function turm(b) {
       const [x, z] = [Math.sin(a) * 2.06, Math.cos(a) * 2.06];
       F.cyl(x, 21.4, z, 0.2, 0.17, 1.86, stein, { seg: lod ? 5 : 8 });
       F.box(x, 23.2, z, 0.5, 0.26, 0.5, stein, { bottom: true });
-      if (!lod) b.at(x * 1.06, 0, z * 1.06, a, () => { for (const s of [-1, 1]) flach(b, oval(0.12, 0.12, 7), s * 0.13, 24.02, 0.12, relief); });
+      if (!lod) b.at(x * 1.06, 0, z * 1.06, a, () => { for (const s of [-1, 1]) flach(b, oval(0.12, 0.12, 7), s * 0.13, 24.02, 0.05, relief); });
     }
     loft(F, [[acht(2.06), 23.42], [acht(2.06), 24.2], [acht(2.4), 24.5], [acht(2.4), 24.76]], stein, { bottom: true });
     for (let i = 0; i < 8; i++) {

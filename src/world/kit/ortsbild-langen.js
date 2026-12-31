@@ -360,7 +360,7 @@ function eckhaus(b) {
   const [A, B, C, D, E] = ring(0.44, 0)[0].map(([x, z]) => [x, CTR + 0.06, z]);
   const [L, R] = [[0, CFI, zf], [x1, CFI, zf]];
   b.dach(() => { F.quad(A, B, R, L, rotdach); F.tri(B, C, R, rotdach); F.tri(C, D, R, rotdach); F.quad(D, E, L, R, rotdach); }, DACH);
-  F.poly([[0, 0, 0], [0, CTR, 0], [0, CFI - 0.1, zf], [0, CTR, -CT], [0, 0, -CT]].reverse(), putz);
+  F.poly([[0, 0, 0], [0, CTR, 0], [0, CFI - 0.1, zf], [0, CTR, -CT], [0, 0, -CT]], putz);
   b.dach(() => { for (const [p, q] of [[B, R], [C, R]]) F.rod([p[0], p[1] + 0.04, p[2]], [q[0], q[1] + 0.02, q[2]], 0.1, mix(rotdach, FASSADE.lehm, 0.3), { seg: 4 }); F.rod([0, CFI, zf], [x1, CFI, zf], 0.12, mix(rotdach, FASSADE.lehm, 0.3), { seg: 4 }); });
   // zwei Gauben mit Schiefer an den Wangen
   const steil = (CFI - CTR) / (0.44 - zf);

@@ -9,6 +9,7 @@
 //      ist deshalb zu licht.
 //   6. Vorhang: Der Wald, hinter dem die Autobahn erscheint und verschwindet, ist überall blickdicht.
 //   7. Autobahn: Der Vorrat an Plätzen je Abschnitt (scenery.js PLAETZE) reicht in jeder Gegend.
+//   8. Inseln: Was auf Helgoland, Sylt und Föhr an allen Straßen zwischen Terminal und Ort steht, an echten Fahrten gezählt.
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -92,7 +93,7 @@ console.log('2. Karte');
 {
   const ORTE = {
     harz: ['Torfhaus', 'Clausthal-Zellerfeld', 'Elend'], schwarzwald: ['Titisee-Neustadt', 'Baden-Baden'], brandenburg: ['Berlin', 'Potsdam', 'Frankfurt (Oder)'],
-    heide: ['Lüneburg', 'Soltau', 'Schneverdingen'], reichswald: ['Nürnberg', 'Feucht', 'Erlangen'], muensterland: ['Münster'], marsch: ['Cuxhaven', 'Büsum', 'Sylt'],
+    heide: ['Lüneburg', 'Soltau', 'Schneverdingen'], reichswald: ['Nürnberg', 'Feucht', 'Erlangen'], muensterland: ['Münster'], marsch: ['Cuxhaven', 'Büsum'], nordseeinsel: ['Helgoland', 'Sylt'], foehr: ['Wyk auf Föhr'],
     altesland: ['Stade', 'Buxtehude'], knicks: ['Kiel', 'Malente'], ostsee: ['Binz', 'Rostock', 'Stralsund'], seen: ['Neustadt-Glewe'], oberlausitz: ['Görlitz'],
     altmark: ['Wolfsburg'], moor: ['Bremen'], niederrhein: ['Kleve', 'Weeze'], ruhrgebiet: ['Essen', 'Bochum'], boerde: ['Magdeburg', 'Soest', 'Köln'], leipzig: ['Leipzig'],
     weserbergland: ['Hameln'], sauerland: ['Meschede', 'Warstein'], siegerland: ['Siegen'], bergisch: ['Solingen'], wetterau: ['Hammersbach'], westerwald: ['Neuwied', 'Idstein'],
@@ -118,6 +119,8 @@ console.log('2. Karte');
     else if (hier(p) !== key) falsch.push(`${name}: ${hier(p)} statt ${key}`);
   }
   ok(!falsch.length, `${n} bekannte Orte liegen in ihrer Gegend (falsch: ${kurz(falsch)})`);
+  const gegenueber = ['Dagebüll', 'Niebüll'].map((n) => nodes.find((q) => q.name === n)).filter((n) => !n || gegendVon(n.cc, n.lat, n.lon) !== 'marsch');
+  ok(!gegenueber.length, 'gegenüber von Sylt und Föhr, in Dagebüll und Niebüll, bleibt es bei der Marsch');
   const fremd = places.filter((p) => !GEGENDEN[hier(p)]).map((p) => p.name);
   ok(!fremd.length, `alle ${places.length} Orte haben eine Gegend (ohne: ${kurz(fremd)})`);
 }
@@ -173,7 +176,7 @@ const km = {}; // Kilometer der Fahrt je Gegend, dazu je Bestand
   ok(!anders, `jede Fahrt sieht denselben Wald, ohne eine Zahl aus der Zufallsfolge des Spiels (${anders} Abweichungen)`);
   ok(gleich / folge < 0.16, `nur ${pct(gleich / folge)} der Bestände folgen auf einen gleichen (höchstens 16 %; in Brandenburg liegt wirklich oft Kiefer neben Kiefer)`);
   ok(beide / stuecke > 0.5 && beide / stuecke < 0.8, `auf ${pct(beide / stuecke)} der Stücke steht links und rechts derselbe Wald, sonst zwei verschiedene`);
-  const leer = alle.filter(([k]) => !km[k] && !['irland', 'karibik', 'armenien', 'kap', 'malta'].includes(k)).map(([, g]) => g.name);
+  const leer = alle.filter(([k]) => !km[k] && !['nordseeinsel', 'foehr', 'irland', 'karibik', 'armenien', 'kap', 'malta'].includes(k)).map(([, g]) => g.name);
   ok(!leer.length, `an jeder Gegend führt eine Straße vorbei (ohne: ${kurz(leer)}; auf Inseln und in Ländern ohne Straße im Spiel liegt nur der Ort selbst)`);
 }
 
@@ -269,7 +272,7 @@ console.log('4. Vorbild (Quellen in plan/GEGENDEN.md)');
 console.log('5. Kosten');
 {
   // Bestände, in denen die Bäume auch in echt einzeln stehen
-  const OFFEN = new Set(['dehesa', 'trockenbusch', 'wueste', 'wacholderheide', 'kahlschlag', 'christbaeume']);
+  const OFFEN = new Set(['dehesa', 'trockenbusch', 'wueste', 'wacholderheide', 'kahlschlag', 'christbaeume', 'inselgebuesch']);
   for (const wo of ['land', 'autobahn']) {
     const teuer = [];
     const licht = [];
@@ -391,6 +394,87 @@ console.log('7. Autobahn');
   // (was auch auf den Äckern und Weiden steht, braucht dort mehr: flur-test.mjs und weide-test.mjs, je Teil 7; Dörfer: dorf-test.mjs, Teil 8)
   const luftig = Object.entries(voll).filter(([n, v]) => v < 0.2 && !FLUR.has(n) && !DORF.includes(n) && !CROPS.some((C) => C.art === n)).map(([n, v]) => `${n} ${pct(v)}`);
   ok(!luftig.length, `kein Vorrat ist mehr als fünfmal so groß wie nötig (zu groß: ${kurz(luftig)})`);
+}
+
+// --- 8. Inseln -------------------------------------------------------------------------------------------------------------------
+console.log('8. Inseln (alle Zubringer einer echten Fahrt ab Erlensee, vom Terminal bis zur Rückfahrt)');
+{
+  const { XxlWorld } = await import('../src/world/xxl/world.js');
+  const { STRIDE } = await import('../src/world/xxl/forest.js');
+  const { chunksOf, forestRanges } = await import('../src/world/xxl/plan.js');
+  const { Trip, J } = await import('../src/game/trip.js');
+  const STRAUCH = new Set(['bush', 'fern', 'heide', 'roeschen', 'schilf']);
+  const hoehe = {};
+  for (const form of WALD) {
+    const P = pflanzGeo(form).attributes.position;
+    hoehe[form] = 0;
+    for (let k = 0; k < P.count; k++) hoehe[form] = Math.max(hoehe[form], P.getY(k));
+  }
+  /** Fährt dem Navi nach zum Ort und dahinter weiter: [[Zubringer der Insel, seine Vorhänge]]. */
+  const strassen = (name) => {
+    const [start, ziel] = ['Erlensee', name].map((q) => places.findIndex((p) => p.name === q));
+    const { node } = places[ziel];
+    const trip = new Trip({ start: places[start].node, place: start, rng: mulberry32(4) });
+    trip.setTarget(ziel);
+    const L = new Map();
+    let x = J.L0;
+    for (let ende = trip.s + 200000; trip.s < ende; ) {
+      const s = trip.s + 5;
+      const { section: sec } = trip;
+      if (sec.kind !== 'ab') x = J.L0;
+      else if (sec.fork && !sec.fork.taken && sec.fork.s - s < J.decel - 20) x = sec.fork.forced || trip.planFor(sec.fork) === 'exit' ? J.L0 : 5.625;
+      else if (s - sec.s0 > J.accel) x = 5.625;
+      const p = trip.profile(s);
+      trip.update(s, Math.min(Math.max(x, p.xmin), p.xmax));
+      if (trip.section.node === node) {
+        ende = Math.min(ende, trip.s + 8000);
+        for (const c of trip.cur.sections) if (c.kind === 'zub' && c.node === node) L.set(c, forestRanges(trip.cur, []));
+      } else if (L.size) break;
+    }
+    return [...L];
+  };
+  /** Ein Zubringer, bepflanzt wie im Spiel (world.js planProps): { zahl: { Form: Anzahl }, baeume: [[Form, Abstand, Höhe]] }. */
+  const zaehle = (name) => {
+    const ctx = { edge: (s, side) => side * 11, asphalt: (s, side) => side * 6, limit: (s, side) => side * Infinity, blocked: () => false, vorstadt: () => 0, st: null, fields: [], doerfer: [], kalender: null };
+    const zahl = {};
+    const baeume = [];
+    const L = strassen(name);
+    for (const [sec, vorhaenge] of L) {
+      const welt = Object.create(XxlWorld.prototype, { towns: { value: { kalender: null } }, trip: { value: { cur: { sections: [sec] } } }, raten: { value: { neu() {} } } });
+      const out = [];
+      for (const ch of chunksOf(sec)) XxlWorld.prototype.planProps.call(welt, out, mulberry32(ch.i + 7), ctx, sec, null, null, ch, vorhaenge);
+      for (let i = 0; i < out.length; i += STRIDE) {
+        const [t, x, , , , hoch] = out.slice(i, i + 6);
+        const form = TYPES[t];
+        zahl[form] = (zahl[form] || 0) + 1;
+        if (!STRAUCH.has(form) && WALD.includes(form)) baeume.push([form, Math.abs(x) - 11, hoehe[form] * hoch]);
+      }
+    }
+    const p = places.find((q) => q.name === name);
+    return { zahl, baeume, km: L.reduce((q, [c]) => q + c.len, 0) / 1000, lang: L.filter(([c]) => c.len > 1000).length, hier: gegendVon(p.cc, p.lat, p.lon) };
+  };
+  const text = ({ km, zahl }) => `${f2(km)} km Straße, ${Object.entries(zahl).sort((a, b) => b[1] - a[1]).map(([f, n]) => `${n} ${f}`).join(', ')}`;
+  // Auf Helgoland und Sylt lässt der Wind kaum einen Baum hoch werden: Wiese, Büsche, höchstens ein paar niedrige Bäume
+  for (const name of ['Helgoland', 'Sylt']) {
+    const q = zaehle(name);
+    const hoch = Math.max(0, ...q.baeume.map((b) => b[2]));
+    const nah = q.baeume.filter((b) => b[1] < 4).length;
+    ok(q.lang === 2 && q.km > 4, `${name}: Die Fahrt sieht beide langen Straßen, vom Terminal und hinter dem Ort (${q.lang} von 2)`);
+    ok(q.baeume.length <= 25 * q.km && hoch < 6.5 && q.zahl.bush >= 60 * q.km, `… ${text(q)}; davon ${q.baeume.length} Bäume (höchstens 25 je km), der höchste ${f2(hoch)} m (unter 6,50 m), dazu Büsche (mindestens 60 je km)`);
+    ok(!nah && Object.keys(GEGENDEN[q.hier].wald).every((b) => (BESTAENDE[b].zeilen.filter((z) => z.baum).reduce((v, z) => v + 100 / z.a, 0)) < 8), `… keine Allee (${nah} Bäume an der Straße) und kein Wald in der Gegend „${GEGENDEN[q.hier].name}“`);
+  }
+  // Wyk: Föhr liegt im Windschatten von Sylt und Amrum, dort stehen Bäume. Aber keine Kopfweiden und keine Pappeln
+  {
+    const q = zaehle('Wyk auf Föhr');
+    const { zahl, baeume, km } = q;
+    const reihe = baeume.filter((b) => b[1] < 4 && b[0] === 'decid');
+    const dahinter = baeume.length - reihe.length;
+    const g = GEGENDEN[q.hier];
+    const verboten = ['kopfweide', 'weide', 'pappel'];
+    const wild = [...Object.keys(g.frei), g.allee[0], ...Object.keys(g.wald).flatMap((b) => BESTAENDE[b].zeilen.flatMap((z) => Object.keys(z.arten)))].filter((a) => verboten.includes(a));
+    ok(!wild.length && !zahl.kopfweide && !zahl.saeule && !zahl.weide, `Wyk auf Föhr: ${text(q)}; keine Weiden und keine Säulenpappeln, auch nicht im Wald (falsch: ${kurz([...new Set(wild)])})`);
+    ok(g.allee[0] === 'linde' && reihe.length > 120 * km && dahinter > 80 * km, `… beide Seiten der Straße sind eine Allee aus Linden (${reihe.length} Bäume, mindestens 120 je km), dahinter stehen ${dahinter} weitere (mindestens 80 je km)`);
+  }
 }
 
 console.log(fails ? `${fails} FEHLER` : 'alles in Ordnung');

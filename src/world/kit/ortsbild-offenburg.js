@@ -259,7 +259,7 @@ function eckhaus(b) {
   b.at(XR, 0, -TIEF / 2, Math.PI / 2, () => {
     F.box(0, TRAUFE - 0.36, VOR / 2 - 0.02, TIEF + 0.86, 0.34, VOR - 0.04, brett, { skip: 'kt', bottom: true });
     F.box(0, TRAUFE - 0.08, VOR + 0.05, TIEF + 0.98, 0.13, 0.14, rahmen, { bottom: true });
-    F.box(-TIEF / 2 + 0.24, 0, 0.12, 0.11, TRAUFE - 0.36, 0.11, eisen, { skip: 'kbt' });
+    F.box(-TIEF / 2 + 0.24, 0, 0.12, 0.11, TRAUFE - 0.36, 0.11, eisen, { skip: 'bt' });
   });
   // das Giebeldach läuft bis nach hinten durch; vorn das dunkle Ortbrett, darunter die rotbraune Leiste, links oben eine Kante aus Kupfer
   const band = (o, u) => outward([...GIEBEL.map(([x, y]) => [x, y + o]), ...GIEBEL.map(([x, y]) => [x, y - u]).reverse()]);
@@ -375,17 +375,20 @@ function kaufhaus(b) {
   const T = -hinten;
   b.at(KAUF.x, 0, KAUF.z, 0, () => {
     // unten das Glas zwischen Pfeilern, darüber das weiße Band
-    const unten = (l, ry, x, z, n) => b.at(x, 0, z, ry, () => {
+    // Das Band steht 6 cm vor. An den Ecken laufen die vorderen Bänder um dieses Stück weiter (links, rechts), sonst sähe man dort durch das Haus
+    const VB = 0.06;
+    const band = (l, links, rechts) => F.box((rechts - links) / 2, BAND, VB / 2, l + links + rechts, WAND - BAND, VB, beton, { skip: 'kb', bottom: true });
+    const unten = (l, ry, x, z, n, links, rechts) => b.at(x, 0, z, ry, () => {
       F.rect(0, 0, 0, l, BAND, rahmen);
       for (let i = 0; i < n; i++) G.rect(((i + 0.5) / n - 0.5) * l, 0.22, 0.02, l / n - 0.14, BAND - 0.3, dunkel, { licht: true });
-      F.box(0, BAND, 0.02, l, WAND - BAND, 0.08, beton, { skip: 'kblr', bottom: true });
+      band(l, links, rechts);
     });
-    unten(a, 0, a / 2, 0, 5);
-    unten(w - a, 0, (a + w) / 2, vor, 5);
-    unten(T, -Math.PI / 2, 0, hinten / 2, 6);
+    unten(a, 0, a / 2, 0, 5, VB, 0);
+    unten(w - a, 0, (a + w) / 2, vor, 5, VB, VB);
+    unten(T, -Math.PI / 2, 0, hinten / 2, 6, 0, 0);
     b.at(w, 0, (vor + hinten) / 2, Math.PI / 2, () => {
       platten(b, T + vor, 0, BAND, braun, braunplatte, 83);
-      F.box(0, BAND, 0.02, T + vor, WAND - BAND, 0.08, beton, { skip: 'kblr', bottom: true });
+      band(T + vor, 0, 0);
       platten(b, T + vor, WAND, OBEN, braun, braunplatte, 47);
       for (const x of [3, 9.3]) hochfenster(b, x - (T + vor) / 2);
     });

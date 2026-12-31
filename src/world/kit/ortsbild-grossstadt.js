@@ -6,7 +6,7 @@ import { mix } from './citycore.js';
 import { bauwerk, klinker, quader } from './ortsbild-bau.js';
 import { arch, archWin } from './haus-bau.js';
 import { loft, ngon, spire } from './wahrzeichen-formen.js';
-import { achteck, FLACH, rundum } from './ortsbild-kirchen.js';
+import { achteck, FLACH, rundum, strebepfeiler } from './ortsbild-kirchen.js';
 
 const TAU = Math.PI * 2;
 export const DUNKEL = 0x2b2a2c; // tiefe Öffnungen und Bleiglas
@@ -21,8 +21,7 @@ export function bogenlauf(x, w, h, wi, hi, n) {
   return [...a.slice(1), a[0], i[0], ...i.slice(1).reverse()];
 }
 
-/** Strebepfeiler vor der Wandebene: Umriss [Abstand von der Wand, Höhe], breit in Wandrichtung. */
-export const strebepfeiler = (b, umriss, breit, farbe) => b.at(0, 0, 0, -Math.PI / 2, () => b.F.extrude([[0, 0], ...umriss], -breit / 2, breit / 2, farbe));
+export { strebepfeiler };
 
 /** Fiale: ein schlanker Pfeiler mit Spitze, Fuß bei y, oben bei y + h. */
 export function fiale(b, x, y, z, w, h, farbe) {
@@ -161,7 +160,7 @@ export const rathausMuenchen = klinker(quader(bauwerk(47.4, 13.4, 39.4, b => {
   // Der Eckturm links hat über dem Dach zwei Geschosse mit einem Umgang
   tuermchen(-22.1, 1.12, 3.4, 15.2, 17.8, stein);
   b.at(-22.1, 0, z + 0.05, 0, () => loft(F, [[achteck(1.2), 12.6], [achteck(1.46), 12.8], [achteck(1.46), 13.4]], stein, { bottom: true }));
-  b.at(-22.1, 0, z + 0.05, 0, () => spire(F, achteck(0.3), 17, 19.8, stein));
+  b.at(-22.1, 0, z + 0.05, 0, () => spitzhelm(b, 17, 19.8, 0.3, stein)); // (mit der goldenen Kugel, die der untere Helm verschluckt)
 
   // Schaugiebel: unten drei große Bögen, darüber die offene Laube, der Saal mit seinen Maßwerkfenstern und der Giebel mit den Fialen
   const xg = 11.55;
@@ -258,7 +257,7 @@ export const rathausMuenchen = klinker(quader(bauwerk(47.4, 13.4, 39.4, b => {
         F.rect(0, y, 0.12, 2, h, DUNKEL);
         for (const s of [-1, 1]) F.box(s * 1.06, y, 0.4, 0.2, h, 0.24, kupfer, { skip: 'b' });
         if (!lod) F.box(0, y, 0.66, 2.1, 0.26, 0.06, kupfer);
-        F.box(0, y + h, 0.34, 2.4, 0.2, 0.7, kupfer);
+        F.box(0, y + h, 0.34, 2.4, y < 14 ? 0.36 : 0.2, 0.7, kupfer); // (auf der unteren Decke stehen die oberen Figuren)
         if (!lod) for (const [i, c] of [0xc9423a, P.gold, 0x4a78b8, 0xe8dcc0, 0xc9423a].entries()) {
           F.box((i - 2) * 0.36, y, 0.36, 0.2, 0.55, 0.2, c, { skip: 'b' });
           F.ball((i - 2) * 0.36, y + 0.66, 0.36, 0.1, 0xe2b48c, { ws: 5, hs: 3 });
@@ -493,7 +492,7 @@ export const frauenkircheNuernberg = quader(bauwerk(27.4, 14.6, 40, b => {
       for (const s of [-1, 1]) {
         figur(s * 1.75, 18.75, 1.5, s > 0 ? 0xb5433a : 0x5f86ad);
         F.box(s * 1.75, 18.6, 0.35, 0.7, 0.15, 0.6, hell);
-        if (!lod) figur(s * 1.35, 21, 0.85, s > 0 ? 0x5f86ad : 0xb5433a, 0.3);
+        if (!lod) { figur(s * 1.35, 21, 0.85, s > 0 ? 0x5f86ad : 0xb5433a, 0.3); F.box(s * 1.35, 20.86, 0.22, 0.42, 0.15, 0.48, hell, { skip: 'k', bottom: true }); }
       }
     });
     // Glockenstuhl mit den beiden kupfernen Hämmerern
@@ -505,8 +504,8 @@ export const frauenkircheNuernberg = quader(bauwerk(27.4, 14.6, 40, b => {
       F.frust(0, 27.94, 0, 0.6, 0.5, 0.05, 0.05, 1, P.gold);
       G.ball(0, 29, 0, 0.13, P.gold, { ws: 6, hs: 4 });
       if (!lod) for (const s of [-1, 1]) {
-        F.box(s * 0.68, 26.1, 0.25, 0.24, 0.72, 0.24, 0xb87a4a);
-        F.ball(s * 0.68, 26.95, 0.25, 0.12, 0xb87a4a, { ws: 6, hs: 4 });
+        F.box(s * 0.59, 26.1, 0.25, 0.24, 0.72, 0.24, 0xb87a4a);
+        F.ball(s * 0.59, 26.95, 0.25, 0.12, 0xb87a4a, { ws: 6, hs: 4 });
       }
     });
   });
@@ -545,7 +544,7 @@ export const gewandhausLeipzig = bauwerk(47.8, 12.4, 19.4, b => {
     const xm = ex + (3.9 / 5.6);
     flaeche([[ex, unten, 0], [xm, kante, -3.9], [xk, kante, zk], [xk, oben - 0.4, zk], [ex + 0.07, oben, -0.4]], platte[1]);
     flaeche([[xk, kante, zk], [16.6, kante, zh], [16.6, oben - 1, zh], [xk, oben - 0.4, zk]], platte[3]);
-    flaeche([[hx, sims, zg], [hx, kante, -3.9], [xm, kante, -3.9], [ex, unten, 0]], creme);
+    flaeche([[hx - 0.6, sims, zg - 0.05], [hx - 0.6, kante, -3.9], [xm, kante, -3.9], [ex, unten, 0], [hx, sims, zg]], creme); // (innen bis hinter den Rand der Glaswand)
     flaeche([[0, kante, -3.9], [0, kante, zh], [16.6, kante, zh], [xk, kante, zk], [xm, kante, -3.9]], creme);
     flaeche([[0, oben, -0.4], [ex + 0.07, oben, -0.4], [xk, oben - 0.4, zk], [16.6, oben - 1, zh], [0, oben - 1, zh]], dach);
     // Platten auf den Seiten: Wandebene mit +x nach hinten (rechts) oder nach vorn (links)

@@ -3,7 +3,7 @@
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { PAL as P } from './palette.js';
 import { mix } from './citycore.js';
-import { bauwerk, klinker, quader } from './ortsbild-bau.js';
+import { bauwerk, klinker, quader, sockelMitTor } from './ortsbild-bau.js';
 import { arch, archWin } from './haus-bau.js';
 import { loft, ngon, spire } from './wahrzeichen-formen.js';
 
@@ -15,6 +15,11 @@ export const FLACH = Math.cos(TAU / 16); // Abstand dieser Seiten von der Mitte,
 export const rundum = (b, n, r, fn, a0 = 0) => {
   for (let i = 0; i < n; i++) b.at(0, 0, 0, a0 + (i * TAU) / n, () => b.at(0, 0, r, 0, () => fn(i)));
 };
+
+/** Strebepfeiler vor der Wandebene: Umriss [Abstand von der Wand, Höhe], breit in Wandrichtung. */
+export const strebepfeiler = (b, umriss, breit, farbe) => b.at(0, 0, 0, -Math.PI / 2, () => b.F.extrude([[0, 0], ...umriss], -breit / 2, breit / 2, farbe));
+/** Der schlichte: unten 75, oben 45 cm tief, bei x an der Wand, h hoch. */
+const strebe = (b, x, h, breit, farbe) => b.at(x, 0, 0, 0, () => strebepfeiler(b, [[0.75, 0], [0.45, h], [0, h]], breit, farbe));
 
 /** Spitzbogige Blende in der Wandebene: ein mattes Feld mit einem Rand aus dunklen Steinen. */
 function blende(b, x, y, w, h, feld, rand) {
@@ -53,7 +58,7 @@ function basilika(b, { x0, x1, z, mb, mh, mf, sb, sh, sf, joche, oben = joche, w
   for (let i = 0; i < oben; i++) b.at(x0 + ((i + 0.5) * l) / oben, 0, z + mb / 2, 0, () => {
     archWin(b, 0, sf + 0.35, Math.min(1, (l / oben) * 0.5), mh - sf - 0.75, { pointed: true, frame: P.stone, pane: P.petrol, cross: 0 });
   });
-  if (!lod) for (let i = 0; i <= joche; i++) F.frust(x0 + 0.25 + (i * (l - 0.5)) / joche, 0, vorn + 0.3, 0.5, 0.9, 0.5, 0.3, sh - 0.5, wand, { skip: 'bk' });
+  if (!lod) for (let i = 0; i <= joche; i++) b.at(x0 + 0.25 + (i * (l - 0.5)) / joche, 0, vorn, 0, () => strebe(b, 0, sh - 0.5, 0.5, wand));
 }
 
 /** Turmuhr mit schwarzem Zifferblatt, goldenem Rand und goldenen Zeigern in der Wandebene. */
@@ -107,7 +112,7 @@ export const domGreifswald = klinker(bauwerk(28, 14, 43.4, b => {
       spire(F, ngon(4, 0.5, TAU / 8), h - 0.6, h + 0.7, haube);
     });
     b.at(0, 16, 0.1, 0, () => {
-      loft(F, [[achteck(0.5), 0], [achteck(0.5), 1.4]], P.patina);
+      loft(F, [[achteck(0.5), -0.8], [achteck(0.5), 1.4]], P.patina); // greift um die Spitze des Giebels, statt auf ihr zu balancieren
       spire(F, achteck(0.62), 1.4, 3.6, P.patina, { bottom: true });
     });
   });
@@ -116,10 +121,10 @@ export const domGreifswald = klinker(bauwerk(28, 14, 43.4, b => {
     const w = 8.6;
     const h0 = 17.6;
     F.box(0, 0, 0, w, h0, w, stein, { skip: 'b', g: [0.84, 1.05] });
-    F.box(0, 0, 0, w + 0.4, 0.9, w + 0.4, P.granite, { skip: 'b' });
+    sockelMitTor(F, w, w, 0.9, 0.2, P.granite, [[1, 0, 1.59]]);
     for (const y of [6.6, 12.2, h0]) F.box(0, y - 0.2, 0, w + 0.3, 0.32, w + 0.3, dunkel);
     rundum(b, 4, w / 2, i => {
-      if (i === 1) archWin(b, 0, 0.9, 2.5, 4.6, { pointed: true, frame: dunkel, pane: P.walnut, fw: 0.35, cross: 0 }); // Westportal
+      if (i === 1) archWin(b, 0, 0, 2.5, 5.5, { tor: true, pointed: true, frame: dunkel, pane: P.walnut, fw: 0.35, cross: 0 }); // Westportal
       else if (!i) for (const x of [-2, 2]) blende(b, x, 1.6, 1.3, 4.2, nische, dunkel);
       for (const x of [-2.7, 2.7]) blende(b, x, 7.3, 1.3, 4.1, nische, dunkel);
       archWin(b, 0, 7.3, 1.3, 4.1, { pointed: true, frame: dunkel, pane: P.petrol });
@@ -184,10 +189,10 @@ export const petriBuxtehude = klinker(bauwerk(24, 13, 43.6, b => {
     const w = 7.2;
     const h0 = 14.6;
     F.box(0, 0, 0, w, h0, w, stein, { skip: 'b', g: [0.84, 1.05] });
-    F.box(0, 0, 0, w + 0.36, 0.8, w + 0.36, P.granite, { skip: 'b' });
+    sockelMitTor(F, w, w, 0.8, 0.18, P.granite, [[1, 0, 1.49]]);
     for (const y of [7, h0]) F.box(0, y - 0.2, 0, w + 0.3, 0.32, w + 0.3, dunkel);
     rundum(b, 4, w / 2, i => {
-      if (i === 1) archWin(b, 0, 0.8, 2.3, 4.6, { pointed: true, frame: dunkel, pane: P.walnut, fw: 0.35, cross: 0 }); // Westportal
+      if (i === 1) archWin(b, 0, 0, 2.3, 5.4, { tor: true, pointed: true, frame: dunkel, pane: P.walnut, fw: 0.35, cross: 0 }); // Westportal
       else for (const x of [-1.7, 1.7]) blende(b, x, 1.6, 1.3, 4.6, nische, dunkel);
       for (const x of [-2.2, 2.2]) blende(b, x, 7.8, 1.2, 5.4, nische, dunkel);
       archWin(b, 0, 7.8, 1.2, 5.4, { pointed: true, frame: dunkel, pane: P.petrol });
@@ -243,7 +248,7 @@ export const domLampertheim = bauwerk(18, 16, 32.4, b => {
   for (const s of [-1, 1]) {
     b.at((s * breit) / 2, 0, zm, (s * Math.PI) / 2, () => {
       for (const x of [-3, 0, 3]) archWin(b, x, 2, 1.35, 6.6, { pointed: true, frame: hell, pane: P.petrol });
-      if (!lod) for (const x of [-4.55, -1.5, 1.5, 4.55]) F.frust(x, 0, 0.35, 0.6, 0.9, 0.6, 0.3, 8.6, stein, { skip: 'bk' });
+      if (!lod) for (const x of [-4.55, -1.5, 1.5, 4.55]) strebe(b, x, 8.6, 0.6, stein);
     });
     b.at(s * 4.25, 0, z1, 0, () => {
       archWin(b, 0, 2.4, 1.15, 5.4, { pointed: true, frame: hell, pane: P.petrol });
@@ -268,7 +273,7 @@ export const domLampertheim = bauwerk(18, 16, 32.4, b => {
     // Strebepfeiler an den Ecken, oben je eine kleine Spitze
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       F.box(sx * 2.85, 0, sz * 2.85, 1.05, 11.4, 1.05, stein, { skip: 'b' });
-      F.box(sx * 2.7, 11.4, sz * 2.7, 0.9, 8.2, 0.9, stein, { skip: 'b' });
+      F.box(sx * 2.7, 11.39, sz * 2.7, 0.9, 8.21, 0.9, stein, { skip: 'b' });
       spire(F, ngon(4, 0.8, TAU / 8, 0, 0, sx * 2.7, sz * 2.7), 19.6, 22.6, helm, { ax: sx * 2.7, az: sz * 2.7, bottom: true });
     }
     b.at(0, 0, w / 2, 0, () => {
@@ -332,7 +337,7 @@ export const nikolaiDassow = klinker(bauwerk(16, 16, 22, b => {
     b.at(s * 3.8, 0, -3.2, (s * Math.PI) / 2, () => { for (const z of [-1, 1.1]) archWin(b, z, 1.8, 0.75, 3, { pointed: true, frame: dunkel, pane: P.petrol, cross: 0 }); });
     b.at(s * 5.3, 0, -8.5, (s * Math.PI) / 2, () => {
       for (const z of [-1.5, 1.5]) archWin(b, z, 2, 1.1, 3.9, { pointed: true, frame: dunkel, pane: P.petrol });
-      if (!lod) for (const z of [-2.65, 0, 2.65]) F.frust(z, 0, 0.3, 0.6, 0.9, 0.6, 0.3, 5.6, feld, { skip: 'bk' });
+      if (!lod) for (const z of [-2.65, 0, 2.65]) strebe(b, z, 5.6, 0.6, feld);
     });
     b.at(s * 3.7, 0, -13.4, (s * Math.PI) / 2, () => { for (const y of [4, 8.4]) archWin(b, 0, y, 0.9, 2.4, { pointed: true, frame: dunkel, pane: P.ink, cross: 0 }); });
   }
@@ -366,11 +371,11 @@ export const lutherBirx = bauwerk(17, 11, 16.6, b => {
   // Turm am Ende
   b.at(5.5, 0, z, 0, () => {
     F.box(0, 0, 0, 5, 8.8, 5, stein, { skip: 'b', g: [0.86, 1.05] });
-    F.box(0, 0, 0, 5.3, 0.7, 5.3, P.granite, { skip: 'b' });
+    sockelMitTor(F, 5, 5, 0.7, 0.15, P.granite, [[0, 0, 0.98]]);
     for (const s of [-1, 1]) for (const v of [-1, 1]) F.box(s * 2.35, 0.7, v * 2.35, 0.7, 8.1, 0.7, hell, { skip: 'b' });
     F.box(0, 8.6, 0, 5.4, 0.35, 5.4, hell);
     rundum(b, 4, 2.5, i => {
-      if (!i) archWin(b, 0, 0.7, 1.5, 3.1, { frame: hell, pane: P.walnut, fw: 0.24, cross: 0 });
+      if (!i) archWin(b, 0, 0, 1.5, 3.5, { tor: true, frame: hell, pane: P.walnut, fw: 0.24, cross: 0 });
       if (i !== 3) fensterpaar(b, 0, 5.6, 2, hell);
     });
     // Aufsatz aus Schiefer, darüber die sechseckige Spitze
@@ -464,13 +469,15 @@ export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
   // Chor und Apsis
   F.box(-15.65, 0, z, 5.9, 12.4, 6.6, rot, { ...zug, skip: 'tb' });
   b.gable(-15.65, 12.4, z, 5.9, 6.6, 3.4, kupfer, { axis: 'x', rueckgiebel: rot, og: 0.1, oe: 0.2 });
-  const rund = r => Array.from({ length: 11 }, (_, i) => [-18.6 - Math.sin((i * Math.PI) / 10) * r, z - Math.cos((i * Math.PI) / 10) * r]);
+  // Neun ebene Seiten: in der Mitte jeder Seite zwei Bögen der Galerie, auf jeder dritten ein Fenster. (Bei zehn Seiten saßen
+  // sie genau auf den Ecken, und die Mauer stach mitten durch die Scheiben – Code-Audit 11)
+  const rund = r => Array.from({ length: 10 }, (_, i) => [-18.6 - Math.sin((i * Math.PI) / 9) * r, z - Math.cos((i * Math.PI) / 9) * r]);
   loft(F, [[rund(2.95), 0], [rund(2.95), 9.4]], rot, { top: false, g: [0.88, 1.05] });
   loft(F, [[rund(3.05), 0], [rund(3.05), 0.7]], band);
   b.dach(() => loft(F, [[rund(3.15), 9.3], [rund(3.15), 9.5], [rund(0.02), 12.7]], kupfer, { bottom: true, top: false }));
-  for (let i = 0; i < 5; i++) b.at(-18.6, 0, z, -((i + 0.5) * Math.PI) / 5, () => b.at(0, 0, 2.95 * Math.cos(Math.PI / 20), 0, () => {
-    boegen(0, 7.95, 3, 1.55, 1.15);
-    if (i % 2 === 0) fenster(0, 3.3, 0.6, 2.4, 0.16);
+  for (let i = 0; i < 9; i++) b.at(-18.6, 0, z, -((i + 0.5) * Math.PI) / 9, () => b.at(0, 0, 2.95 * Math.cos(Math.PI / 18), 0, () => {
+    boegen(0, 7.95, 2, 0.94, 1.15);
+    if (i % 3 === 1) fenster(0, 3.3, 0.6, 2.4, 0.16);
   }));
 
   // Westbau aus gelbem Sandstein mit roten Lagen
@@ -491,7 +498,8 @@ export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
     boegen(0, 13, 3, 1.5, 1);
   });
   b.at(xw + 3.5, 0, z, Math.PI / 2, () => {
-    F.box(0, 0, 0.08, 15.3, 0.7, 0.16, gelb, { skip: 'bk' });
+    // der Sockel, offen vor den drei Portalen
+    for (const s of [-1, 1]) for (const [von, bis] of [[1.6, 4.36], [6.24, 7.65]]) F.box((s * (von + bis)) / 2, 0, 0.08, bis - von, 0.7, 0.16, gelb, { skip: 'bk' });
     F.box(0, 6.4, 0.07, 15.2, 0.26, 0.14, sims);
     for (const x of [-7.35, -3.3, 3.3, 7.35]) F.box(x, 0, 0.1, 0.5, 10.75, 0.2, gelb, { skip: 'bk' });
     galerie(15.2, 10.95);
@@ -507,7 +515,7 @@ export const domSpeyer = quader(bauwerk(44, 17, 32.4, b => {
     F.extrude(tor(2.3, 4.1), 0.02, 0.03, loch, { caps: 'f', sides: false });
     boegen(0, 4.95, 5, 3, 1.15);
     for (const s of [-1, 1]) {
-      archWin(b, s * 5.3, 0.1, 1.3, 2.6, { frame: sims, pane: loch, cross: 0, fw: 0.3 });
+      archWin(b, s * 5.3, 0, 1.3, 2.7, { tor: true, frame: sims, pane: loch, cross: 0, fw: 0.3 });
       fenster(s * 5.3, 7.4, 0.85, 2, 0.26);
     }
     const ecken = lod ? 10 : 18;

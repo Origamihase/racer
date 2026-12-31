@@ -154,7 +154,7 @@ function daecher(b) {
     for (const s of [-1, 1]) flaeche(F, [[s * SH, 8.3, -LANG + 0.1], [s * (HB - 0.4), 8.3, -LANG + 0.1], [s * SH, 10.9, -LANG + 0.1]], gruen, [0, 0, -1]);
     for (const s of [-1, 1]) b.at(0, 0, m, (s * Math.PI) / 2, () => {
       for (const x of [-2.8, 2.8]) {
-        b.at(0, 0, SH, 0, () => { if (!lod) F.extrude(arch(x, 1.9, 12, 3.7, 8), 0.01, 0.03, hell, FLACH); loch(b, x, 12.1, 1.4, 3.3, false, glas); });
+        b.at(0, 0, SH, 0, () => { if (!lod) F.extrude(arch(x, 1.9, 12, 3.7, 8), 0.01, 0.03, hell, FLACH); b.at(0, 0, lod ? 0 : 0.025, 0, () => loch(b, x, 12.1, 1.4, 3.3, false, glas)); });
         b.at(0, 0, HB - 0.4, 0, () => loch(b, x, 3, 1.1, 2.8, false, glas));
       }
     });
