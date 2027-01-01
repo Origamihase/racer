@@ -80,9 +80,11 @@ try {
     // Wie viele Programme der Treiber für das erste Bild des Titels baut (jedes hält die Seite auf dem Laptop des Eigentümers
     // rund 50 ms an): three.js fragt nach jedem genau einmal
     let programme = 0;
+    let alle = 0;
     const info = WebGL2RenderingContext.prototype.getProgramInfoLog;
     WebGL2RenderingContext.prototype.getProgramInfoLog = function (...a) {
       programme++;
+      alle++;
       return info.apply(this, a);
     };
     const bild = window.requestAnimationFrame.bind(window);
@@ -100,7 +102,7 @@ try {
           window.__menueDa = { oben: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('[data-action]')?.dataset.action ?? null, ladebild: !!document.querySelector('#loading:not(.done)'), bild: performance.getEntriesByName('ma:frame').length };
         });
       }
-      if (n === 'ma:frame') window.__ersteProgramme = programme;
+      if (n === 'ma:frame') Object.assign(window, { __ersteProgramme: programme, __bisTitel: alle });
       if (n === 'ma:compiled' && window.__MA) {
         window.__programmeGeladen = __MA.renderer.info.programs.map((p) => p.cacheKey);
         // … und welche Szenen dabei das Umgebungsbild des Himmels hatten (Code-Audit 11 R43-L1)
@@ -121,10 +123,12 @@ try {
   // Das Menü liegt schon über dem Ladebild und lässt sich bedienen, während die Programme des Titels entstehen, eins nach dem
   // anderen. Sein erstes Bild baut dann fast keins mehr (#539, 31.12.2026: Es baute 54 am Stück, vom Menü sah man so lange nichts)
   await page.waitForFunction(() => performance.getEntriesByName('ma:frame').length > 0, null, { timeout: LOS, polling: 250 });
-  const start = await page.evaluate(() => ({ ...window.__menueDa, programme: window.__ersteProgramme }));
+  const start = await page.evaluate(() => ({ ...window.__menueDa, programme: window.__ersteProgramme, alle: window.__bisTitel }));
   pruefe(start.oben === 'start' && start.ladebild && !start.bild, `Vor dem ersten 3D-Bild ist das Menü nicht zu bedienen: ${JSON.stringify(start)}`);
   pruefe(start.programme <= 8, `Das erste Bild des Titels baut ${start.programme} Programme am Stück, so lange steht das Menü still`);
-  console.log(`✓ Titelbild nach ${((Date.now() - t0) / 1000).toFixed(1)} s, das Menü schon davor, im ersten Bild noch ${start.programme} Programme`);
+  // … und davor entsteht nur, was es zeigt: Jedes weitere hielt das 3D-Bild auf dem Laptop rund 60 ms auf (1.1.2027: 64 statt 51)
+  pruefe(start.alle <= 56, `Bis zum ersten Bild des Titels entstehen ${start.alle} Programme, es braucht rund 50`);
+  console.log(`✓ Titelbild nach ${((Date.now() - t0) / 1000).toFixed(1)} s, das Menü schon davor, bis dahin ${start.alle} Programme, im ersten Bild noch ${start.programme}`);
 
   schritt = 'Fahrt starten';
   await page.evaluate(() => {

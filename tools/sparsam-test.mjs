@@ -2,7 +2,7 @@
 // an verschiedenen Arten von Netzen sucht nicht bei jedem Wechsel sein Programm neu. Geprüft am echten WebGLRenderer von
 // three.js mit einer Grafikkarte zum Schein (lib/scheingl.mjs): Was three.js je Bild tut, hängt nicht vom Rechner ab.
 import * as THREE from 'three';
-import { installSparsam, art } from '../src/world/sparsam.js';
+import { installSparsam, art, leereWarten } from '../src/world/sparsam.js';
 import { scheinRenderer } from './lib/scheingl.mjs';
 
 let checks = 0;
@@ -229,6 +229,19 @@ const stoff = () => new THREE.MeshLambertMaterial({ color: 0x88aa66 });
   for (const m of F.netze) if (m.isInstancedMesh) m.count = 2;
   F.bild();
   ok(F.renderer.info.programs.length === geladen, `Füllt sich ein leeres Netz unterwegs, übersetzt die Grafikkarte ${F.renderer.info.programs.length - geladen} Programme mitten in der Fahrt`);
+
+  // … außer solange das Aufwärmen seine Muster zeichnet (main/aufwaermen.js): Dann baute das erste Bild des Titels Programme
+  // für Netze, von denen nichts zu sehen ist (1.1.2027, #539)
+  const G = aufbau(true, [stoff()]);
+  for (const m of G.netze) if (m.isInstancedMesh) m.count = 0;
+  leereWarten(true);
+  G.an.leer = 0;
+  G.bild();
+  const wenig = G.renderer.info.programs.length;
+  ok(G.an.leer === 0 && wenig < geladen, `Beim Aufwärmen kommen ${G.an.leer} leere Netze an, ${wenig} von ${geladen} Programmen`);
+  leereWarten(false);
+  G.bild();
+  ok(G.renderer.info.programs.length === geladen, `Nach dem Aufwärmen übersetzt ein leeres Netz sein Programm nicht mehr: ${G.renderer.info.programs.length} statt ${geladen}`);
 }
 
 // --- Schattenwerfer mit Textur -----------------------------------------------------------------------------------------------

@@ -1203,6 +1203,7 @@ const messeBild = bildrate(app, worldRT);
 let drawn = false; // das Bild davor hat die Welt gezeichnet (nicht nur die große Karte)
 let titelDa = false; // der Titel hat sein erstes Bild gezeichnet
 let titelFrei = false; // das Ladebild ist ausgeblendet
+let gerechnet = false; // der erste Schritt ist getan
 const pollAt = []; // Zeitpunkte der Teilschritte eines Bilds für die Eingabe (stepTimes)
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1224,20 +1225,25 @@ function frame(now) {
   // Bild; davor gezeichnet (so war es früher), blieb der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
   // (ein Fehler in einem Bild steht im Fehlerkasten am Rand; das nächste Bild versucht es wieder)
   try {
+    const bereit = warmTitel();
     if (!warmFertig()) {
       if (losWartet && menus.current !== 'title') losWartet = false;
-      // Zuerst, was der Titel zeigt: Das Menü liegt derweil über dem Ladebild und braucht kaum Zeit. Dann nicht, solange
-      // das Ladebild ausblendet, das soll ruhig gehen (unter der großen Karte sieht es niemand). Danach gehört die halbe Zeit dem Titel, auch auf einem langsamen
-      // Rechner; wartet die Fahrt, nur noch ein kleiner Teil
+      // Der erste Schritt baut die Landschaft und hat sein Bild für sich. Dann kommt zuerst, was der Titel zeigt: Das Menü
+      // liegt derweil über dem Ladebild und braucht kaum Zeit. (Drosselt der Browser das Fenster auf ein Bild je Sekunde, sind
+      // 30 ms davon zu wenig: Auf dem Laptop stand das Ladebild so eine halbe Minute da.) Dann nicht, solange das Ladebild
+      // ausblendet, das soll ruhig gehen (unter der großen Karte sieht es niemand). Danach gehört die halbe Zeit dem Titel,
+      // auch auf einem langsamen Rechner; wartet die Fahrt, nur noch ein kleiner Teil
       if (losWartet) warmSchritt(clamp(dauer, 400, 2000));
-      else if (!warmTitel()) warmSchritt(30);
-      else if (titelFrei || mapOpen) warmSchritt(clamp(dauer / 2, 8, 1000));
+      else if (!bereit) {
+        if (gerechnet) warmSchritt(dauer > 600 ? dauer / 2 : 30);
+      } else if (titelFrei || mapOpen) warmSchritt(clamp(dauer / 2, 8, 1000));
     }
     if (losWartet && warmFertig()) {
       losWartet = false;
       startRun();
     }
-    const leer = mapOpen || !warmTitel(); // (oder noch das Ladebild)
+    // (oder noch das Ladebild. Das letzte Stück davor und das erste Bild des Titels: jedes hat sein eigenes)
+    const leer = mapOpen || !bereit;
     // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s; während der Taktprobe auch die ungezeichneter Bilder)
     let still = (drawn || auto.still) && !leer && adaptResolution(Math.min(real, 1 / 20));
     // jeder Schritt fragt die Eingabe zu seiner eigenen Zeit ab: Eine Lenkkante wirkt in dem Schritt, in dem sie geschah
@@ -1252,6 +1258,7 @@ function frame(now) {
       }
       step(dt, { render: !leer && !still && i === steps - 1, t: pollAt[i] });
     }
+    gerechnet = true;
     drawn = !leer && !still;
     messeBild(now, drawn);
     if (drawn && !titelDa) titelSteht();

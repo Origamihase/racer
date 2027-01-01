@@ -582,7 +582,7 @@ const OUTSIDE = { inside: false };
   );
   ok(
     body('frame') ===
-      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const dauer = dt * 1000; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { if (!warmFertig()) { if (losWartet && menus.current !== 'title') losWartet = false; if (losWartet) warmSchritt(clamp(dauer, 400, 2000)); else if (!warmTitel()) warmSchritt(30); else if (titelFrei || mapOpen) warmSchritt(clamp(dauer / 2, 8, 1000)); } if (losWartet && warmFertig()) { losWartet = false; startRun(); } const leer = mapOpen || !warmTitel(); let still = (drawn || auto.still) && !leer && adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) { if (still && stopRun.hindernisse && game.akku.sceneT() < stopRun.c.plan.c + STOP.shift) { auto.stop(); still = false; } step(dt, { render: !leer && !still && i === steps - 1, t: pollAt[i] }); } drawn = !leer && !still; messeBild(now, drawn); if (drawn && !titelDa) titelSteht(); } catch (e) { reportError(e, 'Bild'); }",
+      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const dauer = dt * 1000; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { const bereit = warmTitel(); if (!warmFertig()) { if (losWartet && menus.current !== 'title') losWartet = false; if (losWartet) warmSchritt(clamp(dauer, 400, 2000)); else if (!bereit) { if (gerechnet) warmSchritt(dauer > 600 ? dauer / 2 : 30); } else if (titelFrei || mapOpen) warmSchritt(clamp(dauer / 2, 8, 1000)); } if (losWartet && warmFertig()) { losWartet = false; startRun(); } const leer = mapOpen || !bereit; let still = (drawn || auto.still) && !leer && adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) { if (still && stopRun.hindernisse && game.akku.sceneT() < stopRun.c.plan.c + STOP.shift) { auto.stop(); still = false; } step(dt, { render: !leer && !still && i === steps - 1, t: pollAt[i] }); } gerechnet = true; drawn = !leer && !still; messeBild(now, drawn); if (drawn && !titelDa) titelSteht(); } catch (e) { reportError(e, 'Bild'); }",
     'main.js: frame rechnet in Schritten von höchstens 1/20 s (keine Zeitlupe), zeichnet nur den letzten und ruft die Regel vor dem Zeichnen',
   );
   // An der Säule kann ein einziges Bild den Schnitt abdecken. Die Taktprobe will ausgerechnet
@@ -592,7 +592,7 @@ const OUTSIDE = { inside: false };
     const paused = false, shownInside = true, state = 'drive', ui = {};
     const messeBild = () => {}, requestAnimationFrame = () => {}, reportError = e => { throw e; };
     const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-    let last = 0, drawn = !zeige, titelFrei = !zeige, pixelRatio = 1, losWartet = false, titelDa = !zeige;
+    let last = 0, drawn = !zeige, titelFrei = !zeige, pixelRatio = 1, losWartet = false, titelDa = !zeige, gerechnet = !zeige;
     const titelSteht = () => (titelDa = true, zeige());
     function adaptResolution(dt) { ${body('adaptResolution')} }
     return function frame(now) { ${body('frame')} };
@@ -636,7 +636,9 @@ const OUTSIDE = { inside: false };
     ok(gemalt === 8 && gemessen === 4 && ticks.length === 5 && ticks.every((ms) => ms === 100), `Während am Titel Programme entstehen: ${gemalt} von 8 Bildern gezeichnet, ${gemessen}-mal gemessen, Stücke ${ticks}`);
   }
   // Das Menü liegt schon über dem Ladebild, während die Programme des Titels entstehen: So lange zeichnet niemand die Welt,
-  // jedes Stück ist kurz, und das erste Bild danach meldet sich genau einmal (#539, 31.12.2026)
+  // jedes Stück ist kurz, und das erste Bild danach meldet sich genau einmal (#539, 31.12.2026). Der erste Schritt hat sein
+  // Bild für sich, ebenso das erste gezeichnete: Zusammen mit einem Stück standen sie auf dem Laptop je 250 ms (1.1.2027).
+  // Gedrosselt auf ein Bild je Sekunde bekommt das Aufwärmen die halbe Zeit, sonst dauerte es eine halbe Minute
   {
     const auto = new AutoViews();
     let gemalt = 0;
@@ -647,9 +649,13 @@ const OUTSIDE = { inside: false };
       rest--;
       ticks.push(ms);
     }, () => rest <= 3, () => gezeigt++);
-    for (let i = 1; i <= 3; i++) frame(i * 60);
-    ok(gemalt === 1 && gezeigt === 1 && ticks.length === 3 && ticks.every((ms) => ms === 30), `Menü über dem Ladebild: ${gemalt} Bilder gezeichnet und ${gezeigt} gemeldet statt je eins beim dritten Mal, Stücke ${ticks}`);
-    for (let i = 4; i <= 8; i++) frame(i * 60);
+    frame(60);
+    ok(!ticks.length, `Menü über dem Ladebild: schon ${ticks.length} Stücke im ersten Bild, zusammen mit dem ersten Schritt`);
+    for (const t of [120, 1120, 1180]) frame(t);
+    ok(!gemalt && `${ticks}` === '30,500,30', `Menü über dem Ladebild: ${gemalt} Bilder zu früh gezeichnet, Stücke ${ticks} statt 30,500,30`);
+    frame(1240);
+    ok(gemalt === 1 && gezeigt === 1, `Menü über dem Ladebild: ${gemalt} Bilder gezeichnet und ${gezeigt} gemeldet statt je eins im fünften Bild`);
+    for (let i = 1; i <= 5; i++) frame(1240 + i * 60);
     ok(gemalt === 6 && gezeigt === 1, `nach dem ersten Bild des Titels: ${gemalt} von 6 Bildern gezeichnet, ${gezeigt}-mal gemeldet`);
   }
   // … und wer in diesen Sekunden die große Karte öffnet, hält nichts auf: Unter ihr entstehen auch die übrigen Programme, und
