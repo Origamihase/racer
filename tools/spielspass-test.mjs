@@ -211,11 +211,12 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     // Nur im Vergleich ohne Annahme haben beide Streams dieselben neuen Zuschauer (wie in ortschat-test). Sonst
     // ändern schon die Namen der Wettanbieter im Chat den Ersatznamen für einen Neuling (R70-A4). Ein längerer
     // Gruß belegt dann das Studio länger und verschiebt die nächste Stimmungsansage (Keim 5, nach 1125 s).
-    // Aus demselben Grund gilt der Chat in beiden Läufen als belebt (R70-A12, wie in streamgags-test).
+    // Aus demselben Grund gilt der Chat in beiden Läufen als belebt (R70-A12, alles wie in streamgags-test).
     if (!honk) {
       g.neuerName = (name = viewerName()) => name;
       g.bekannte = () => []; // (auch eine Durchsage, die für eine andere einspringt, fragt danach, gefunden von Codex)
       g.chatStill = () => false;
+      g.gefallen = () => {}; // (und er merkt sich keine Geschichte, R83-A51)
     }
     const spenden = [];
     const rows = [];
