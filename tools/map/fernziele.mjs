@@ -102,7 +102,7 @@ export const FERNZIELE = {
   A480: [['Gießen', 'Wetzlar'], ['Gießen', 'Kassel']],
   A661: [['Frankfurt am Main bis Dreieck Erlenbruch', 'Offenbach am Main bis AS Offenbach-Kaiserlei', 'Darmstadt'], ['Bad Homburg vor der Höhe']],
   // von Hand: über die Grenze
-  D8: [null, ['Dresden']],
+  D8: [null, ['Dresden bis AS Dresden-Südvorstadt', 'Chemnitz']],
   A320: [['Metz'], ['Saarbrücken']],
   E40: [null, ['Gent', 'Brüssel', 'Lüttich', 'Aachen bis AS Aachen-Brand', 'Düsseldorf']],
   E47: [['Kopenhagen'], null],
@@ -116,6 +116,10 @@ export const FERNZIELE = {
   B31: [['Friedrichshafen', 'Überlingen', 'Singen (Hohentwiel)'], null],
   B31H: [['Titisee-Neustadt', 'Stuttgart'], null],
   B73: [['Stade', 'Buxtehude', 'Hamburg'], null],
+  B76: [null, ['Kiel', 'Lübeck']],
   B170: [null, ['Teplice', 'Zinnwald-Georgenfeld', 'Dresden']],
   B217: [null, ['Hannover']],
+  B256: [null, ['Neuwied', 'Köln']],
+  B470: [['Bad Windsheim', 'Neustadt an der Aisch'], ['Bad Windsheim', 'Würzburg']],
+  B480: [null, ['Paderborn']],
 };

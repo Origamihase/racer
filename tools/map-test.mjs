@@ -273,11 +273,12 @@ for (const scale of SCALES) {
 
 // --- Verbindungsfahrbahnen: im Bogen auf die nächste Autobahn, nicht erst geradeaus weg und dann zurück ---------
 // (die Auffahrt danach legt die Fahrt erst an, wenn das Auto schon auf der Verbindung ist; das Navi nimmt bis dahin
-// die Auffahrt, die die Fahrt wählen wird)
+// die Auffahrt, die die Fahrt wählen wird). Zwölf Fahrten, nicht sechs: Welche Kreuze sie treffen, hängt am Straßennetz, und
+// sechs trafen mit den Bundesstraßen vom 1.1.2027 nur noch vier Verbindungen (zwölf treffen acht, ohne sie dreizehn).
 {
   let conns = 0;
   let wide = 0;
-  for (let r = 0; r < 6; r++) {
+  for (let r = 0; r < 12; r++) {
     const R = rng(100 + r);
     const demo = new MapDemo({ start: Math.floor(R() * nodes.length), rng: R });
     demo.pickTarget();
