@@ -761,6 +761,15 @@ function windVon(sk, gegend) {
   return gegend && GEGENDEN[gegend] ? clamp(GEGENDEN[gegend].wind / VOLL_WIND, 0, 1) : 1;
 }
 const VOLL_WIND = 0.1;
+/**
+ * So schnell ändern sich die Ketten auf der Fahrt (Grad je Sekunde, vom Auge aus). Im Blick nach vorn sinkt ein Berg kaum
+ * merklich und wächst gemächlich, dort heißt näher kommen größer werden. Was neben und hinter dem Wagen liegt, sieht keiner:
+ * Ab vorn[0] Grad neben der Fahrtrichtung geht es schneller, ab vorn[1] mit frei. dauer: so lang (s) ist ein Stück des Wegs
+ * dorthin, das die Grafikkarte blendet (Sky.stepHorizon).
+ * Bis zum 01.01.2027 war jede neue Gegend (alle 2,5 km auf der Karte, auf der Autobahn gut alle 20 s) nach 4 s ganz da. Ein
+ * Berg, der näher als 2,5 km kam, gehörte nicht mehr dazu und versank voraus in dieser Zeit um über 5 Grad (tools/bergfahrt-test.mjs).
+ */
+export const KETTEN_TEMPO = { sinkt: 0.035, waechst: 0.25, frei: 1.5, vorn: [65, 105], dauer: 6 };
 /** Gruppen der Windräder am Horizont: in einer windarmen Gegend steht nur die erste. */
 const WINDPARKS = [[-0.25, -0.215, -0.185], [0.47, 0.5], [2.2, 2.24, 2.275], [-2.1, -2.06]];
 /** Nummer der Gruppe bei a, −1: dort steht kein Windrad. */
@@ -1079,13 +1088,14 @@ export class Sky {
     const mid = humps(47, 19, 0.35, 0.8, 55, 150, 30);
     const near = humps(59, 30, 0.2, 0.5, 12, 62, 8);
     this.gen = [far, mid, near];
-    this.horizon = null; // { cur: { near, mid, far, wood, topN, topM, topF } } je 360 Richtungen
+    this.horizon = null; // { cur: { near, mid, far, wood, topN, topM, topF, reliefN, reliefM, reliefF } } je Richtung
+    this.ziel = null; // dorthin sind die Ketten unterwegs (setSkyline), null: angekommen
     this.nearHeight = (a) => this.layerH(2, a);
     // (flach: so viel der erfundenen Höhe bleibt, wo ringsum nichts über den Horizont ragt. Nah bleibt der Waldrand)
     this.hillLayers = [
-      { R: 2350, n: 720, top: [0.12, 0.28, 0.55], blau: 0.8, haze: 0.26, key: 'far', flach: 0.3, kamm: 'topF', ex: 4, base: 76, max: 420 },
-      { R: 2080, n: 900, top: [0.11, 0.38, 0.32], blau: 0.4, haze: 0.12, key: 'mid', flach: 0.35, kamm: 'topM', ex: 3.5, base: 40, max: 380 },
-      { R: HANG_R, n: 720, top: [0.15, 0.46, 0.1], blau: 0, haze: KETTE_DUNST.luft, woods: true, key: 'near', flach: 0.8, kamm: 'topN', ex: 3.5, base: 6, max: 330 },
+      { R: 2350, n: 720, top: [0.12, 0.28, 0.55], blau: 0.8, haze: 0.26, key: 'far', flach: 0.3, flachheit: 'reliefF', kamm: 'topF', ex: 4, base: 76, max: 420 },
+      { R: 2080, n: 900, top: [0.11, 0.38, 0.32], blau: 0.4, haze: 0.12, key: 'mid', flach: 0.35, flachheit: 'reliefM', kamm: 'topM', ex: 3.5, base: 40, max: 380 },
+      { R: HANG_R, n: 720, top: [0.15, 0.46, 0.1], blau: 0, haze: KETTE_DUNST.luft, woods: true, key: 'near', flach: 0.8, flachheit: 'reliefN', kamm: 'topN', ex: 3.5, base: 6, max: 330 },
     ];
     const TAU = Math.PI * 2;
     // Aufbau je Kette (fest): Stützstellen rund um den Horizont, unter den Waldkronen der nahen Kette viermal so dicht
@@ -1221,7 +1231,7 @@ export class Sky {
     const e = ringAt(H.cur[L.key], a);
     const real = e > 0 ? L.R * Math.tan(Math.min(1.2, e * L.ex)) : 0;
     // Die erfundene Höhe schrumpft, wo das Land flach ist (reliefAt)
-    const h = (L.base + (g - L.base) * 0.34) * lerp(L.flach, 1, ringAt(H.relief, a)) + real;
+    const h = (L.base + (g - L.base) * 0.34) * lerp(L.flach, 1, ringAt(H.cur[L.flachheit], a)) + real;
     // Hohe Berge werden zum Höchstmaß hin gestaucht, nicht abgeschnitten: gekappt stand vor den Alpen und im Kinzigtal
     // eine Mauer mit waagerechter Oberkante, jetzt bleibt jeder Gipfel ein Gipfel
     const k = 0.45 * L.max;
@@ -1362,12 +1372,14 @@ export class Sky {
   }
 
   /**
-   * Horizont der Gegend setzen (map/skyline.js skyline): die Ketten wachsen in einigen Sekunden in die neue Form.
-   * null: zurück zu den erfundenen Kuppen; snap: sofort (neue Fahrt). boden: Farbe des Bodens dort, { farbe, gruen, wiese }
+   * Horizont der Gegend setzen (map/skyline.js skyline): die Ketten wachsen in die neue Form, im Blick nach vorn ganz langsam
+   * (KETTEN_TEMPO). null: zurück zu den erfundenen Kuppen; snap: sofort (neue Fahrt); rasch: in gut 4 s überall (auf der
+   * Überfahrt, da fliegt die Karte vorbei). boden: Farbe des Bodens dort, { farbe, gruen, wiese }
    * (xxl/bodenfarbe.js); ohne sie bleiben die Hügel grün.
    */
-  setSkyline(sk, snap = false, boden = null) {
+  setSkyline(sk, snap = false, boden = null, rasch = false) {
     if (!sk) {
+      this.ziel = null;
       if (this.horizon) {
         this.horizon = null;
         this.refreshHills();
@@ -1379,9 +1391,71 @@ export class Sky {
     for (const k of ['near', 'mid', 'far', 'wood']) cur[k] = Float32Array.from(sk[k]);
     // Fels setzt nicht mit einer Kante ein: über gut 10° laufen Wald und Wiesen zum Massiv hin aus
     for (const k of ['topN', 'topM', 'topF']) cur[k] = geglaettet(sk[k], Math.round(sk[k].length / 60));
+    // (je Kette ein eigener Ring: Auf dem Weg zum Ziel geht jede ihr eigenes Tempo)
+    const relief = reliefVon(sk);
+    for (const L of this.hillLayers) cur[L.flachheit] = relief;
     const first = !this.horizon || snap || this.horizon.cur.near.length !== sk.near.length;
-    this.horizon = { cur, boden, relief: reliefVon(sk), ...bergklima(sk, boden && boden.tag), wind: windVon(sk, boden && boden.gegend), europa: !boden || !FERNE_LAENDER.has(boden.gegend), reben: !!boden && WEINBAU.has(boden.gegend) };
-    this.refreshHills(!first);
+    const neu = { cur, rasch, boden, ...bergklima(sk, boden && boden.tag), wind: windVon(sk, boden && boden.gegend), europa: !boden || !FERNE_LAENDER.has(boden.gegend), reben: !!boden && WEINBAU.has(boden.gegend) };
+    if (first) {
+      this.ziel = null;
+      this.horizon = neu;
+      this.refreshHills();
+      return;
+    }
+    this.ziel = neu;
+    // (ist gerade ein Stück unterwegs, geht es danach von dort zum neuen Ziel, siehe stepHorizon)
+    const B = this.hillBlend;
+    if (B.job < 0 && !B.moving) B.job = 0;
+  }
+
+  /**
+   * Das nächste Stück des Wegs zum Ziel für die Kette li: In jeder Richtung so weit, wie KETTEN_TEMPO dort in einem Stück
+   * erlaubt. Alles, was ihre Form in dieser Richtung bestimmt, geht denselben Anteil des Wegs. Gibt zurück, ob sie ankommt.
+   */
+  naeher(li, neu) {
+    const Z = this.ziel;
+    const alt = this.horizon;
+    const L = this.hillLayers[li];
+    const namen = [L.key, L.kamm, L.flachheit];
+    if (L.woods) namen.push('wood');
+    const n = Z.cur[L.key].length;
+    for (const k of namen) neu.cur[k] = Float32Array.from(Z.cur[k]); // (bis zum Ziel genau dessen Werte)
+    if (Z.rasch) return true;
+    const T = KETTEN_TEMPO;
+    const meter = (T.dauer * L.R * Math.PI) / 180; // je Grad und Sekunde
+    const voraus = this.mirror ? this.psi : -(this.psi || 0);
+    let da = true;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const h0 = this.layerH(li, a);
+      const neben = (Math.acos(clamp(Math.cos(a - voraus), -1, 1)) * 180) / Math.PI;
+      const frei = smoothstep(T.vorn[0], T.vorn[1], neben);
+      const darf = (h) => meter * lerp(h < h0 ? T.sinkt : T.waechst, T.frei, frei);
+      // wie weit es beim Anteil t des Wegs geht, gemessen an dem, was erlaubt ist (1: genau so viel)
+      const schritt = (t) => {
+        for (const k of namen) neu.cur[k][i] = lerp(alt.cur[k][i], Z.cur[k][i], t);
+        this.horizon = neu;
+        const h = this.layerH(li, a);
+        this.horizon = alt;
+        return Math.abs(h - h0) / darf(h);
+      };
+      let dz = schritt(1);
+      if (dz <= 1) continue;
+      da = false;
+      // Die Höhe folgt den Daten nicht geradlinig (layerH staucht hohe Berge): den Anteil dazwischen eingrenzen
+      let t = 0;
+      let dt = 0;
+      let zu = 1;
+      for (let k = 0; k < 12 && dt < 0.9; k++) {
+        // (abwechselnd geschätzt und halbiert: Die Schätzung allein kann vor dem Ziel stehen bleiben)
+        const m = t + (zu - t) * (k % 2 ? 0.5 : clamp((0.97 - dt) / (dz - dt), 0.02, 0.98));
+        const d = schritt(m);
+        if (d > 1) [zu, dz] = [m, d];
+        else [t, dt] = [m, d];
+      }
+      schritt(t);
+    }
+    return da;
   }
 
   /**
@@ -1398,7 +1472,6 @@ export class Sky {
       B.t = 0;
       B.s = 0;
       B.moving = false;
-      B.job = 0;
       this.mixHills();
       return;
     }
@@ -1486,32 +1559,47 @@ export class Sky {
   }
 
   /**
-   * Den Horizont weich zum Ziel führen (je Bild): Die Ketten blenden von der alten in die neue Form, mit demselben
-   * Zeitverlauf wie früher das Nachführen der Höhen (Abstand fällt mit e^(−1,6 t), nach gut 4 s fertig). Die CPU
-   * rechnet dabei nichts mehr neu, nur der Stand s geht an die Grafikkarte.
+   * Den Horizont zum Ziel führen (je Bild), Stück für Stück: Die CPU rechnet die Form am Ende des nächsten Stücks in Raten
+   * (job: je Bild ein Schritt von naeher, dann eine Kette, dann Ferndetails und Windräder), danach blendet die Grafikkarte
+   * dorthin, gleichmäßig über KETTEN_TEMPO.dauer. Auf der Überfahrt (rasch) fällt der Abstand mit e^(−1,6 t), nach gut 4 s
+   * ist die neue Form da. Am Ziel rechnet keiner mehr.
    */
   stepHorizon(dt) {
     const B = this.hillBlend;
+    const n = this.hillLayers.length;
     if (B.job >= 0) {
-      // die neue Form in Raten: erst die Ketten, dann Ferndetails und Windräder, dann geht das Überblenden los
-      if (B.job < this.hillLayers.length) {
-        this.fillRidges(B.job, B.job + 1);
-        B.job++;
-        return;
+      if (B.job === 0) {
+        B.ziel = this.ziel;
+        B.neu = { ...this.ziel, cur: {} };
+        B.da = true;
       }
-      this.placeDetails();
-      this.fernRing();
-      B.job = -1;
-      B.moving = true;
+      if (B.job < n && B.ziel !== this.ziel) B.job = 0; // ein neues Ziel, bevor das Stück feststand
+      else if (B.job < n) {
+        B.da = this.naeher(B.job, B.neu) && B.da;
+        if (++B.job === n) {
+          this.horizon = B.neu;
+          this.refreshHills(true);
+          if (B.da) this.ziel = null;
+        }
+      } else if (B.job < 2 * n) {
+        this.fillRidges(B.job - n, B.job - n + 1);
+        B.job++;
+      } else {
+        this.placeDetails();
+        this.fernRing();
+        B.job = -1;
+        B.moving = true;
+      }
       return;
     }
     if (!B.moving) return;
     B.t += dt;
-    B.s = 1 - Math.exp(-B.t * 1.6);
+    B.s = this.horizon.rasch ? 1 - Math.exp(-B.t * 1.6) : B.t / KETTEN_TEMPO.dauer;
     // Rest unter einem Tausendstel des Wegs: bei 330 m Höhenunterschied auf 1,8 km Entfernung weniger als ein Pixel
     if (B.s > 0.999) {
       B.s = 1;
       B.moving = false;
+      if (this.ziel) B.job = 0;
     }
     this.mixHills();
   }
@@ -1913,10 +2001,10 @@ export class Sky {
     this.drift += dt * 0.0035;
     this.clouds.rotation.y = this.drift;
     this.hills.position.y = view && view.hillY ? view.hillY : 0;
-    if (this.hills.visible) {
-      this.stepHorizon(dt);
-      this.spinRotors(t);
-    }
+    // Im Regen sieht die Ketten keiner: Dort sind sie gleich am Ziel, statt danach noch minutenlang dorthin zu sinken
+    if (this.ziel && !this.hills.visible) this.ziel.rasch = true;
+    this.stepHorizon(dt);
+    if (this.hills.visible) this.spinRotors(t);
     this.stelleFern(this.hills.position.y, fog.far);
 
     this.placeShadow(camera, s, view && view.y != null ? view.y : undefined, view ? view.kappa || 0 : 0, view ? view.xref || 0 : 0);
