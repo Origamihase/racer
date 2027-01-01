@@ -303,7 +303,7 @@ const schieferblau = mix(DECKE.schiefer, DECKE.pech, 0.2);
 const rotstein = mix(STEIN.rotsand, STEIN.bruch, 0.25);
 
 /** Satteldach aus zwei Flächen über einem Schiff längs der Straße: x0 bis x1, Mitte zm, halbe Tiefe, Traufe, First. */
-function langdach(b, x0, x1, zm, halb, traufe, first, farbe, ueber = 0.45) {
+export function langdach(b, x0, x1, zm, halb, traufe, first, farbe, ueber = 0.45) {
   const k = (first - traufe) / halb;
   // 8 cm höher, sonst endeten die Mauern genau in der Dachfläche
   b.at(0, 0.08, zm, PI / 2, () => b.dach(() => b.F.extrude([[-halb - ueber, traufe - ueber * k], [0, first], [halb + ueber, traufe - ueber * k], [halb + ueber, traufe - ueber * k - 0.26], [0, first - 0.3], [-halb - ueber, traufe - ueber * k - 0.26]], x0, x1, farbe)));
@@ -317,7 +317,7 @@ function giebelwand(b, x, zm, halb, traufe, first, farbe, hoch = 0.35, oben = fa
   });
 }
 /** Hohes Fenster mit rundem Bogen: graues Gewände, dunkles Glas, weiße Sprossen. */
-function rundfenster(b, x, y, w, h, gewaende, n = 4) {
+export function rundfenster(b, x, y, w, h, gewaende, n = 4) {
   const k = b.lod ? 5 : 9;
   b.F.extrude(arch(x, w + 0.36, y - 0.16, h + 0.34, k), 0, 0.07, gewaende, { caps: 'f' });
   b.G.extrude(arch(x, w, y, h, k), 0.075, 0.08, dunkel, { ...EBEN, licht: b.brennt(x, y) });

@@ -288,14 +288,6 @@ export const grazerUhr = teil(18, 18, 34.5, b => {
   }, 'frl'));
 });
 
-export function ring(r, farbe) {
-  return teil(r * 2.9, 10, 5 + r * 2.7, b => {
-    b.F.box(0, 0, -5, r * 2.6, 5, 9, P.chalk);
-    b.F.box(0, 4.5, -5, r * 2.86, 0.65, 10, P.rust);
-    b.xf([0, 5 + r * 1.34, -5], [Math.PI / 2, 0, 0], 1, () => b.F.torus(0, 0, 0, r, r * 0.36, farbe, { tube: b.lod ? 6 : 12 }));
-  });
-}
-
 export function bahnhofsturm(h) {
   return teil(6, 8, h, ({ F, G, lod }) => {
     F.box(0, 0, -4, 6, h - 4, 7, P.brick);
