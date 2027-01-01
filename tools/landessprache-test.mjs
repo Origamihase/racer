@@ -282,7 +282,8 @@ function liesBild(bild, lang, wo) {
   ok(spracheBei({ node: nodes.find((n) => n.name === 'Brixen').i }) === 'de' && spracheBei({ node: nodes.find((n) => n.name === 'Verona').i }) === 'it', 'Brixen in Südtirol gilt nicht als deutschsprachig');
 
   // Landesgrenze auf der Autobahn (Durchsicht von #600): Bis zur Grenze stehen die Tafeln und Brückenbanner in der Sprache des
-  // Lands davor, auch wenn sie zu einer Ausfahrt dahinter führen. Vor Saarbrücken stand schon in Frankreich „Ladepark“.
+  // Lands davor, auch wenn sie zu einer Ausfahrt dahinter führen. Vor Saarbrücken stand schon in Frankreich „Ladepark“. (Seit
+  // dem Kreuz Freyming-Merlebach, 1.1.2027, liegt der Ladepark Saarbrücken anders; das gleiche Schild steht vor Aachen.)
   const texte = new Map();
   let grenzen = 0;
   for (const e of edges) for (const d of [0, 1]) {
@@ -306,7 +307,7 @@ function liesBild(bild, lang, wo) {
     }
   }
   ok(grenzen > 80, `nur ${grenzen} Abschnitte mit Landesgrenze`);
-  ok(texte.get('Metz,Saarbrücken,ladepark')?.startsWith('Recharge'), `Vor Saarbrücken steht noch in Frankreich „${texte.get('Metz,Saarbrücken,ladepark')}“`);
+  ok(texte.get('Lüttich,Aachen-Brand,ladepark')?.startsWith('Recharge'), `Vor Aachen steht noch in Belgien „${texte.get('Lüttich,Aachen-Brand,ladepark')}“`);
 
   // Ladeparks und die Häfen, Bahnhöfe und Flughäfen der Überfahrten
   for (const k of PARKS) {
@@ -456,7 +457,7 @@ function liesBild(bild, lang, wo) {
   // Eine Fahrt über die Grenze mit 250 km/h, je Bild ein Teil des Blatts: Es steht da, ehe der erste Wagen drüben dazukommt.
   // Auf der Straße ändert sich keine Schrift, und dahinter wird das Blatt wieder frei
   welt.raten.ms = 1e-9;
-  for (const [von, nach] of [['Saarbrücken', 'Metz'], ['Metz', 'Saarbrücken'], ['Le Boulou', 'La Jonquera']]) {
+  for (const [von, nach] of [['Saarbrücken', 'Freyming-Merlebach'], ['Freyming-Merlebach', 'Saarbrücken'], ['Le Boulou', 'La Jonquera']]) {
     const de = edges.flatMap((e) => [e.i * 2, e.i * 2 + 1]).find((x) => nodes[deTo(x ^ 1)].name === von && nodes[deTo(x)].name === nach);
     ok(de !== undefined, `${von} → ${nach} gibt es nicht`);
     if (de === undefined) continue;
