@@ -604,7 +604,8 @@ const IM_ADVENT = () => {
  * (Code-Audit 11, R84-A187, 1.1.2027: In 568 × 320 ragte „Schäden −1.200 € (16 Kratzer)“ 49 Bildpunkte aus dem Kasten,
  * in 640 × 360 noch 32, und im kleinen Fenster am Rechner brach „Pappkartonh|aufen“ im Wort)
  * Und die Zeile mit dem neuen Ziel. (Code-Audit 11, R84-A193, 1.1.2027: In 640 × 360 stand dort dreieinhalb Sekunden
- * lang nur „📍 Neues Ziel: … · 7.035 km“, ohne den Namen)
+ * lang nur „📍 Neues Ziel: … · 7.035 km“, ohne den Namen. R84-A199: Golden wie der Rahmen leuchtete der Name nie, seit
+ * dem 19.11.2026 traf die Regel dafür kein Teil der Zeile mehr)
  */
 async function naviAmHandy() {
   const wort = (t) => Math.max(...t.split(/[\s-]+/).map((w) => w.length));
@@ -684,6 +685,7 @@ async function naviAmHandy() {
         if (!text.includes(name)) aus.push(`„${name}“ fehlt in „${text}“`);
         else if (scrollWidth > clientWidth + 1 && text.includes('Neues Ziel')) aus.push(`„${text}“ abgeschnitten`);
       }
+      if (getComputedStyle(ui.naviTarget).color !== 'rgb(255, 233, 173)') aus.push('der Name des neuen Ziels leuchtet nicht golden');
       ui.newsT = 0;
       return aus;
     }, [namen, RAHMEN, orte]);
