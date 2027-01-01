@@ -2989,7 +2989,7 @@ export class Bau {
         // leuchtete es rostorange wie eine Kante aus Ziegeln)
         for (const sg of [-1, 1]) {
           const xs = sg * (span + oe + 0.015);
-          this.F.box(xs, ye - t - 0.04, 0, 0.05, t + 0.06, 2 * (len + og) + 0.04, TRAUFBRETT, { skip: 'tb', g: [0.9, 1.02] });
+          this.F.box(xs, ye - t - 0.04, 0, 0.05, t + 0.06, 2 * (len + og) + 0.04, TRAUFBRETT, { skip: 't', g: [0.9, 1.02] });
         }
         // glatt: drei leichte Helligkeitsbänder je Dachseite, knapp über der Fläche
         if (art === STOFFDACH) this.dach(() => {

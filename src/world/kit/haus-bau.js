@@ -752,7 +752,7 @@ function platzwand(b, p, base, gh, fh, floors, H, seite) {
     }
     if (!nah) return;
     if (!fachwerk) {
-      for (const s of [-1, 1]) G.rect(s * (d / 2 - 0.3), base, 0.019, 0.23, H - base - 0.15, leiste);
+      for (const s of [-1, 1]) G.rect(s * (d / 2 - 0.3), base, 0.019, 0.23, H - base - 0.15, leiste, { beide: true }); // (sie steht über die runde Hausecke hinaus)
       // (nur die Fuge der Platten: Ein halber Meter in Grau oder Hellblau stand hinter dem Brunnen wie ein zweiter Obelisk)
       if (platte) T.rect(0, base, 0.018, 0.07, H - base - 0.26, p.wall ?? WHITE, { k: 0.78 });
     }

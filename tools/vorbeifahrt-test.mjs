@@ -97,6 +97,34 @@ for (const [name, seiten] of stellen) {
     if (nur) console.log(name, seit, f ?? 'zu');
   }
 }
+// Freie Hauswände: am Ladepark (-hof), in der Lücke (-kai), am Platz (-platz) und an der Querstraße (-eckl), dazu die Häuser eines Dorfs, die einzeln stehen.
+// Gefunden am 1.1.2027 von Codex an der Fahrschule in Siegen (A196): Die Eckleiste steht über die runde Hausecke hinaus und hatte keine Rückseite, an 688
+// Stellen bis 307 Bildpunkte. Ebenso das Gesims neben dem Bogengang (577) und das Traufbrett von unten (443 am Bauernhof).
+// Je Bauweise und Lage ein bis zwei Häuser, die übrigen haben dieselben Teile (alle 2.465 dauerten fünf Minuten). -eckr ist -eckl gespiegelt.
+const SEITE_HAUS = [7.4, 9.7]; // rechts und links der Straße
+const VOR_HAUS = [9, 2.5, -2.5, -9];
+const GRENZE_HAUS = 120;
+const JE_ART = { kai: 2, platz: 1, hof: Infinity };
+const jeArt = new Map();
+const haeuser = stadt.town.list().filter((name) => {
+  if (/^(cottage|timberHouse|farm|inn|townHall|marketHall|school|station)\d*$/.test(name)) return true;
+  const [, art, lage] = /^(?:shop|townHouse|oldTown)[A-Z\d][a-zA-Z]*(.*)-(platz|kai|hof|eckl)$/.exec(name) ?? [];
+  if (!lage || /-(kai|eck[lr])/.test(art)) return false;
+  if (lage === 'eckl') return /^shop(Bank|Cafe)/.test(name);
+  const n = (jeArt.get(art + lage) ?? 0) + 1;
+  jeArt.set(art + lage, n);
+  return n <= JE_ART[lage];
+});
+for (const name of haeuser) {
+  if (nur && name !== nur) continue;
+  const E = flach(flaechen(stadt.kitOf(name).geo(name, false)));
+  for (const seit of SEITE_HAUS) {
+    const f = groesste(E, seit, { vor: VOR_HAUS, ab: nur ? 20 : GRENZE_HAUS });
+    blicke += VOR_HAUS.length;
+    ok(!f || f.px < GRENZE_HAUS, `${name}, ${seit} m neben der Straße: ${Math.round(f?.px)} Bildpunkte Himmel, bei ${f?.wo.join('/')} m, gesehen ${f?.d} m davor`);
+    if (nur) console.log(name, seit, f ?? 'zu');
+  }
+}
 ok(blicke, `Einen Baustein „${nur}“ gibt es nicht`);
 
 // Stimmen die Stellen noch? Ein paar Orte ganz geplant
@@ -109,4 +137,4 @@ if (!nur) for (const [ort, name, seit] of [['Bad Orb', 'platz-Bad Orb', SEITE.do
   ok(da.includes(seit), `${ort}, ${name}: steht ${da.join(', ') || 'nirgends'} statt ${seit} m rechts vom Auge. Hat sich layout.js geändert, gehört SEITE nachgezogen`);
 }
 if (fehler) { console.error(`${fehler} von ${geprueft} Prüfungen fehlgeschlagen`); process.exit(1); }
-console.log(`Vorbeifahrt: ${geprueft} Prüfungen grün, ${blicke} Blicke auf ${stellen.size} Bausteine vom Platz des Fahrers`);
+console.log(`Vorbeifahrt: ${geprueft} Prüfungen grün, ${blicke} Blicke auf ${stellen.size} Bausteine und ${haeuser.length} freie Hauswände vom Platz des Fahrers`);

@@ -50,9 +50,9 @@ export function prisma(P, pts, y0, y1, col, o = {}) {
  * greift sie an den runden Hausecken in die Wand, fern endet sie an ihr: Dort lägen ihre Enden in den Seitenwänden.
  * o.g: Verlauf von unten nach oben, o.P: der Eimer.
  */
-export function leiste(b, x, w, y, h, t, col, { g = [0.68, 1.06], P = b.F } = {}) {
+export function leiste(b, x, w, y, h, t, col, { g = [0.68, 1.06], P = b.F, frei = false } = {}) {
   const tief = b.lod ? 0 : 0.06;
-  P.box(x, y, (t - tief) / 2, w, h, t + tief, col, { skip: 'k', g });
+  P.box(x, y, (t - tief) / 2, w, h, t + tief, col, { skip: frei ? undefined : 'k', g });
 }
 
 /** Vordach über den Läden: eine Platte über die ganze Front, Unterkante y. */
@@ -603,7 +603,7 @@ export function stadthaus(b, p) {
         // (Schaufenster wie vorn: Rahmen, Sprossen und Auslage; eine Scheibe ohne Rahmen sah aus wie ein blaues Rechteck)
         b.win(x, SCHWELLE + 0.65, (d / k) * 0.72, 2.1, { frame: p.ladenrahmen ?? p.rahmen, shop: true, flat: true });
       }
-      leiste(b, 0, gang ? d - 0.02 : d, y1 - 0.34, 0.32, 0.24, p.gesims);
+      leiste(b, 0, gang ? d - 0.02 : d, y1 - 0.34, 0.32, 0.24, p.gesims, { frei: near && gang > 0 }); // (über dem Bogengang sieht man sie auch von innen)
       if (p.plakat) wandplakat(b, m, p.plakat);
     }, p.eck > 0 ? 'r' : 'l');
   }
@@ -633,7 +633,7 @@ export function stadthaus(b, p) {
       }
     }
     // Nur das Gurtgesims der Vorderseite läuft um die Ecke.
-    if (near && p.gurt !== false) b.F.rect(0, y1 - 0.34, 0.016, d - 0.04, 0.3, p.gesims, { g: [0.68, 1.06] });
+    if (near && p.gurt !== false) b.F.rect(0, y1 - 0.34, 0.016, d - 0.04, 0.3, p.gesims, { g: [0.68, 1.06], beide: gang > 0 });
   }, p.seitenwand);
   // Am Ladepark und vor dem Platz bleibt der Sockel geschlossen. Die Brüstungen und die
   // besonderen Fensterreihen laufen in den Obergeschossen um die Ecke (#532).
