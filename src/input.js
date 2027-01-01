@@ -95,6 +95,25 @@ export function stepTimes(t0, t1, steps, out = []) {
   return out;
 }
 
+/**
+ * Dauer des Bilds davor (s), aus dem Abstand seiner Zeitmarken (main.js frame). Firefox mit Schutz vor Fingerabdrücken rundet
+ * sie auf 1/60 s: Etwa jedes zehnte Bild hat dort dieselbe Marke wie das davor, und das nächste liegt doppelt so weit weg. Es
+ * zählt trotzdem 1/60 s, und das nächste gibt sie zurück. So läuft das Bild gleichmäßig und die Uhr richtig. (Audit 11, A204,
+ * 1.1.2027: Dort ging alles um ein Zehntel zu schnell.)
+ */
+export function bildDauer() {
+  let vor = 0; // so viel ist schon gezählt, was die Marken noch nicht zeigen
+  return (dt) => {
+    if (!(dt > 0)) {
+      if (dt === 0) vor = Math.min(vor + 1 / 60, 1 / 20);
+      return 1 / 60;
+    }
+    const k = Math.min(vor, dt / 2);
+    vor -= k;
+    return dt - k;
+  };
+}
+
 /** Stick: Totzone, dann eine sanfte Kurve (fein um die Mitte, voll am Anschlag). */
 export function stickCurve(a, dead = 0.12, gamma = 1.6) {
   const m = Math.abs(a);
