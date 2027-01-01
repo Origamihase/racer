@@ -376,6 +376,27 @@ function neuerWagen(v, kind, truck, lane, s, speed, v0, f, behavior, careless, b
   };
 }
 
+// Seitlicher Platz fürs ausschwenkende Heck. Mini Adam ist im aktuellen Bild schon vorgerollt,
+// c bewegt sich erst nach dem Lenken. Hinter einer halben Diagonale kann keine Ecke Adam treffen.
+// Beim Vorbeiziehen zählt Adams Heck, bis es an der Mitte von c vorbei ist.
+function platzAmHeck(c, p, seite, weg) {
+  const ab = (c.x - p.x) * seite;
+  const d = c.s - p.s + weg;
+  const breite = (c.w + p.w) / 2;
+  const laenge = (c.len + p.len) / 2;
+  // Direkt hinter dem Auflieger kann auch die andere Ecke Adam treffen.
+  if (ab <= 0 && (d < laenge || ab < -breite)) return Infinity;
+  // Beim ersten Lenken gut eine Sekunde aufs Aufschließen schauen.
+  const hinten = d >= laenge && Math.abs(ab) <= breite;
+  const naht = hinten && c.change.k <= 0 ? Math.max(0, p.speed - c.speed) * 1.2 : 0;
+  if (d <= -p.len / 2 || d - naht > (Math.hypot(c.len, c.w) + p.len) / 2 + 0.05) return Infinity;
+  // Schon unterwegs kann er auch mit wenig Platz hinter sich noch flach einlenken.
+  // Die Ecke reicht höchstens um halbe Breite mal Tangens weiter nach hinten.
+  if (hinten && c.change.k > 0) return (d - laenge) * 0.9 * (c.len + 2 * weg) / c.w;
+  const luft = ab - breite;
+  return Math.max(0, luft - Math.min(0.05, luft / 2));
+}
+
 // Wo der Wagen spätestens halten kann, mit 4 m/s², seiner halben Länge und dem
 // Vorlauf aus einordnen. Das gilt auch für Autos, die schon vor der neuen Baustelle fahren.
 function haltepunkt(c) {
@@ -1026,6 +1047,7 @@ export class Traffic {
       if (c.zurueck > 0 || c.vz > 0) this.zuruecksetzen(R, c, dt);
       if (c.change) this.wechseln(R, c, dt);
       c.closed = false;
+      if (c.change) c.change.fruehBremsen = false;
       c.pflicht = null;
       if (c.weg) this.unterwegsZu(c);
       else {
@@ -1335,6 +1357,15 @@ export class Traffic {
     // Gibt er nach dem Ruf Gas, muss die bezahlte Runde noch aufholen können. Bei Regen
     // wird auch ihr Mehrtempo kleiner. Kurven, Sperren und die Abstände gelten weiter.
     let wunsch = this.beiNaesse(c.v0, c.truck);
+    // Fährt Adam bei einem begonnenen Wechsel ganz dicht hinterher, fehlen bei
+    // gleichem Tempo dauerhaft Zentimeter zum Lenken. Wenn vorn Platz ist,
+    // sanft eine Lücke öffnen. Kurven, Sperren und die Abstände gelten weiter.
+    if (ours && c.change?.k > 0 && v > AUS.kriech && Math.abs(v - R.P.speed) < KMH) {
+      const luft = c.s + (v - c.vz) * dt - R.P.s - (c.len + R.P.len) / 2;
+      if (luft >= 0 && luft < 0.15 && Math.abs(c.x - R.P.x) < (c.w + R.P.w) / 2) {
+        wunsch = Math.min(wunsch + 0.5 * KMH, vmaxVon(c.kind));
+      }
+    }
     if (c.ehrenrunde && c.sirens) wunsch = Math.max(wunsch, R.P.speed + this.beiNaesse(POLICE_GAIN, false));
     const v0 = Math.min(wunsch, vc, eng, c.weg ? this.zurueckfallen(c) : Infinity);
     c.vZiel = v0;
@@ -1517,6 +1548,7 @@ export class Traffic {
         c.kurve = true;
       }
     }
+    if (c.change?.fruehBremsen) acc = Math.min(acc, -1.2);
     if (c.closed) acc = Math.min(acc, -4);
     // vor der geschlossenen Bezahlschranke warten wie hinter einem Stehenden (wer schon darunter ist, fährt durch)
     if (c.weg && this.strasse) {
@@ -2419,11 +2451,12 @@ export class Traffic {
       ch.rueck = true;
       ch.wartet = false;
     }
-    // Wer noch gar nicht hinübergekommen ist, weil er nicht rollen kann (drüben steht einer dicht vor ihm), lässt es
-    // nach derselben Weile und entscheidet neu: Sonst blinkte er, bis der andere fährt, und wer hinter dem steht,
-    // wartete so lange auf ihn (laengs, kommt).
-    ch.stockT = ch.k <= 0 && c.speed < STAND_V ? ch.stockT + dt : 0;
-    if (ch.stockT > AUS.warten && !ch.fest) {
+    // Ohne Platz am Heck bleibt der Wechsel auch beim Rollen am Anfang hängen.
+    // Nach derselben Frist entscheidet er neu, auch nach einem Megafonruf.
+    // Wenn die Spur endet, muss er sich dagegen einordnen und wartet weiter.
+    ch.heckEng = R.ours && ch.k <= 0 && !ch.rueck && platzAmHeck(c, R.P, Math.sign(ch.to - ch.from), (c.speed - c.vz) * dt) === 0;
+    ch.stockT = ch.k <= 0 && (c.speed < STAND_V || ch.heckEng) ? ch.stockT + dt : 0;
+    if (ch.stockT > AUS.warten && (!ch.fest || (ch.heckEng && this.t < c.megafonBis))) {
       c.change = null;
       c.vx = c.steig = 0;
       c.decideIn = rand(0.4, 0.9);
@@ -2499,9 +2532,15 @@ export class Traffic {
       reicht = Math.min(reicht, frei * weg / (c.len / 2 + weg));
     }
     // Beim Abbruch schwenkt das Heck in die Spur, die er wieder freigibt.
-    // Wer dort schon neben dem Heck steht, begrenzt den Lenkeinschlag wie
-    // die Planke. Mit jedem Meter voran kann er wieder etwas weiter einlenken.
-    if (ch.rueck && roll > 0) {
+    // Neben Adam braucht es auch zu Beginn des Wechsels Platz.
+    if (roll > 0) {
+      // Beim Zurückziehen reicht die Nase schon auf die alte Spur, bevor
+      // die Wagenmitte an der Grenze aus zurueckBis ankommt.
+      if (ch.rueck && ch.bis > 0 && seite * (x0 - x1) > 0) {
+        const bis = lerp(x0, x1, smoothstep(0, 1, ch.bis));
+        const frei = Math.max(0, (bis - c.x) * seite + AUS.luft - 0.05);
+        reicht = Math.min(reicht, frei * weg / (c.len / 2 + weg));
+      }
       const achten = (o) => {
         const d = (c.s - o.s) * R.dir;
         const ab = (c.x - o.x) * seite;
@@ -2509,8 +2548,11 @@ export class Traffic {
         const frei = Math.max(0, ab - (c.w + o.w) / 2 - 0.05);
         reicht = Math.min(reicht, frei * weg / (c.len / 2 + weg));
       };
-      for (const o of R.cars) achten(o);
-      achten(R.P);
+      if (ch.rueck) for (const o of R.cars) achten(o);
+      if (R.ours) {
+        const platz = platzAmHeck(c, R.P, seite, weg);
+        reicht = Math.min(reicht, platz * weg / (c.len / 2 + weg));
+      }
     }
     if (Math.abs(quer) <= reicht) return k;
     return reicht > 0 ? stufeInv(clamp((c.x + Math.sign(quer) * reicht - x0) / (x1 - x0), 0, 1)) : ch.k;
@@ -2628,7 +2670,11 @@ export class Traffic {
     if (c.change) {
       // (wer beim Hinüberziehen auf einen neben sich wartet, kommt solange nicht zur Seite, wechseln – und rollt dann
       // auch nicht weiter auf die Sperrung zu)
-      c.closed = c.closed || (c.change.wartet && zu);
+      // Beim Einordnen mit dichtem Hintermann einen Kriechweg früher leicht
+      // bremsen. Sobald Adam steht, kann der Vordermann gerade vorrollen.
+      const eng = c.change.heckEng && R.P.speed > 0;
+      c.change.fruehBremsen ||= eng && left(haltepunkt(c) + kriechWeg(c, c.change.dur));
+      c.closed = c.closed || ((c.change.wartet || eng) && zu);
       return;
     }
     const knapp = left(c.s + stop + 30 + v * REGEL.spaet);

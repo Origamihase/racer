@@ -45,7 +45,7 @@ import { readFileSync } from 'node:fs';
 import { Group } from 'three';
 import { lauf, zusammen, buehne, pkwFahrer, lkwFahrer, masse, LaborVerkehr, Fahrer, Beobachter, autobahnEnde, KMH, LANE } from './lib/verkehrslabor.mjs';
 import { laneOverlap } from '../src/world/traffic.js';
-import { BAU_LEN } from '../src/world/baustelle-plan.js';
+import { BAU_LEN, bauLeftLogical } from '../src/world/baustelle-plan.js';
 import { Gegenverkehr, GEGEN, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
 import { curveTable, curveAt } from '../src/curve.js';
 import { Trip, PROFILES, R as rampR } from '../src/game/trip.js';
@@ -1480,6 +1480,101 @@ function teil4() {
     ok(!schief.beruehrt && schief.vorbei < -11, fall + ' am schrägen Heck des Lkw warten');
     ok(!gerade.beruehrt && gerade.vorbei > 20, fall + ' ohne Umweg am geraden Lkw vorbei');
     ok(schief.probe === 1 && gerade.probe === 0, fall + ' Gegenprobe an der Ecke des Hecks');
+  }
+  {
+    // Auf jeder Achse beider Wagen die Strecke zwischen ihren gedrehten Kästen.
+    // Die größte Lücke genügt, damit auch die Ecken aneinander vorbeikommen.
+    function abstand(p, c) {
+      let frei = -Infinity;
+      for (const winkel of [p.yaw, c.gier]) {
+        for (const a of [winkel, winkel + Math.PI / 2]) {
+          const r = (o, g) => (Math.abs(Math.cos(a - g)) * o.w + Math.abs(Math.sin(a - g)) * o.len) / 2;
+          const d = (c.x - p.x) * Math.cos(a) - (c.s - p.s) * Math.sin(a);
+          frei = Math.max(frei, Math.abs(d) - r(p, p.yaw) - r(c, c.gier));
+        }
+      }
+      return frei;
+    }
+
+    // #541. Bei einem Spurwechsel reichen die Ecken schon vor die Flanke
+    // von Mini Adam, obwohl zwischen den ungedrehten Wagen noch Platz ist.
+    for (const hz of [20, 30, 60]) {
+      const dt = 1 / hz;
+      for (const [lage, spur] of [
+        ['Bug', 2], ['Zurück', 1], ['Überholen', 3], ['Parallel', 3], ['Vorbeiziehen', 3],
+        ['Hinterher', 3], ['Zu dicht', 2], ['Schon unterwegs', 3], ['Mittig', 2], ['Rechts versetzt', 2], ['Aufschließen', 2],
+        ['Megafon', 2], ['Baustelle', 2], ['Ausfahrt', 3],
+      ]) {
+        const bug = lage === 'Bug';
+        const abbruch = bug || lage === 'Zurück';
+        const eng = lage === 'Parallel' || lage === 'Vorbeiziehen';
+        const bau = lage === 'Baustelle';
+        const pflicht = bau || lage === 'Ausfahrt';
+        const tempo = bug ? 0 : 30;
+        const von = bau ? 1 : 2;
+        const p = new Player();
+        p.reset({});
+        p.configure({ laneAssist: 'aus', curveAssist: 'aus', cruise: true });
+        p.s = p.sFar = abbruch ? 0 : 1000;
+        p.speed = p.cruiseSet = tempo * KMH;
+        p.x = LANE(abbruch ? 2.5 : von);
+        const b = buehne({ spieler: p, keim: abbruch ? 1 : 4 });
+        const v = lage === 'Vorbeiziehen' ? tempo - 2 : tempo;
+        const c = b.auto(p.s + 10, von, v, { kind: bau ? 'kompakt' : 'lkw', wunsch: abbruch ? 85 : v });
+        const laenge = (p.len + c.len) / 2;
+        if (abbruch) {
+          // Neben Adam zieht der Lkw zurück und wartet, bis die Reihe durch ist.
+          c.s = (bug ? -1 : 1) * (laenge - 0.3);
+          if (!bug) b.auto(c.s + c.len + 3.5 + tempo * KMH * 1.7, 2, tempo, { kind: 'lkw', bleibt: true });
+          b.wechsle(c, 1, { blinken: 0, k: 0.3 });
+          for (let i = 0; i < (bug ? 13 : 11); i++) {
+            b.auto(bug ? 10 - i * 20 : 20 - i * 25, 1, bug ? 30 : 50, { bleibt: true, fahrer: { careless: true } });
+          }
+        } else if (eng || lage === 'Überholen') {
+          // Wenn Adam mit 30 am Lkw mit 28 vorbeizieht, liegt seine hintere
+          // Tür noch neben dem Auflieger, als sich der Lkw zu drehen beginnt.
+          c.s = p.s + (lage === 'Vorbeiziehen' ? 1.3 : laenge - (eng ? 3 : 4));
+          p.x -= (p.w + c.w) / 2 + (eng ? 0.01 : 0.3);
+          if (eng) b.beginne(c, 3);
+          else b.auto(c.s + c.len + 4 + tempo * KMH * 1.7, 2, tempo, { kind: 'lkw', bleibt: true });
+        } else {
+          // 40 cm reichen selbst mit schrägem Heck. Bei 1 cm muss er den
+          // Versuch abbrechen oder vor einer Sperrung rechtzeitig bremsen.
+          p.x += lage === 'Mittig' ? 0 : lage === 'Rechts versetzt' ? 1.2 : -0.2;
+          c.s = p.s + laenge + (lage === 'Hinterher' ? 0.4 : 0.01);
+          // 31,8 km/h bei eingestellten 30. Adam rollt auf wenige
+          // Zentimeter heran, während der Lkw noch blinkt.
+          if (lage === 'Aufschließen') {
+            p.speed += 0.5;
+            c.s = p.s + laenge + 0.6;
+          }
+          // Gleiche Geschwindigkeit und 1 cm Luft, aber schon eingeschlagen.
+          // Nur flacher lenken kostet den Lkw hier fast eine Minute.
+          if (lage === 'Schon unterwegs') b.wechsle(c, 3, { k: 0.1, blinken: 0 });
+          if (lage === 'Megafon') ok(b.tr.megafon(p) === 1, 'Megafon erreicht den Lkw');
+          if (bau) b.tr.work = { s0: c.s + 70 };
+          if (lage === 'Ausfahrt') b.tr.end = autobahnEnde(c.s + 300);
+        }
+        let frei = Infinity, rand = Infinity, rueck = false, begonnen = !!c.change, bremst = false;
+        for (let i = 0; i < (abbruch ? 70 : lage === 'Schon unterwegs' ? 15 : 40) * hz; i++) {
+          if (abbruch) p.s += p.speed * dt;
+          else p.update(dt, { steer: 0, throttle: 0, brake: bremst ? 1 : 0 });
+          b.tr.update(dt, (i + 1) * dt, p, b.env);
+          frei = Math.min(frei, abstand(p, c));
+          if (pflicht) {
+            bremst ||= c.brake;
+            const links = bau ? bauLeftLogical(c.s - b.tr.work.s0) : b.tr.end.openLeft(c.s);
+            rand = Math.min(rand, c.x - c.w / 2 - links);
+          }
+          if (c.change) {
+            begonnen = true;
+            rueck ||= c.change.rueck;
+          } else if (begonnen && (!pflicht || c.lane === spur)) break;
+        }
+        ok(begonnen && !c.change && c.lane === spur && rueck === abbruch && frei > 0 && rand > 0 && (!pflicht || bremst),
+          `Spurwechsel neben Adam, ${lage} bei ${hz} Bildern/s: Spur ${c.lane}, noch im Wechsel ${!!c.change}, Rückzug ${rueck}, ${frei} m zu Adam, ${rand} m zur Sperre, gebremst ${bremst}`);
+      }
+    }
   }
   // #541. Der Lkw schert im Kriechen aus. Auch wenn der Hintermann noch
   // nicht auf gleicher Höhe ist, braucht der Lkw Zeit zum Anhalten. Seine
