@@ -261,6 +261,8 @@ export const GARTEN = {
         b.F.rect(0, 1.64, 0.306, 0.44, 0.62, 0x4a6076);
         b.F.rect(0, 1.7, 0.312, 0.2, 0.44, 0xe3b653);
       }
+      // (die Giebel unter dem Dächlein)
+      b.T.extrude([[-0.37, 2.45], [0.37, 2.45], [0, 2.95]], -0.3, 0.3, WEISS, { sides: false });
       b.gable(0, 2.45, 0, 0.74, 0.6, 0.5, DECKE.rot, { axis: 'z', part: b.F, oe: 0.14, og: 0.12, t: 0.08, ridge: false });
     },
   },
@@ -271,22 +273,29 @@ export const GARTEN = {
     baue(b) {
       const blech = FASSADE.alu;
       const seg = b.weit ? 8 : b.lod ? 12 : 20;
-      const [fuss, oben, H] = [4.1, 2.9, 20];
-      for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) b.F.rod([sx * fuss, 0, sz * fuss], [sx * oben, H + 1.2, sz * oben], b.weit ? 0.24 : 0.17, blech, { seg: b.lod ? 4 : 6 });
+      // (die Beine enden an der Wand des Kessels: Sie gingen einen halben Meter an ihm vorbei, und der Ring schwebte um ihn, R84-A158)
+      const [fuss, oben, H] = [4.1, 2.42, 20];
+      for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) b.F.rod([sx * fuss, 0, sz * fuss], [sx * oben, H + 1.6, sz * oben], b.weit ? 0.24 : 0.17, blech, { seg: b.lod ? 4 : 6 });
       b.F.lathe(0, 0, 0, [[0.42, 0], [0.42, H - 0.6]], blech, { seg: b.lod ? 5 : 8 });
       if (!b.weit) {
         // Streben: zwei waagerechte Kränze, aus der Nähe dazu Kreuze
         for (const y of [6.8, 13.4]) {
-          const q = fuss + ((oben - fuss) * y) / (H + 1.2);
+          const q = fuss + ((oben - fuss) * y) / (H + 1.6);
           for (const s of [-1, 1]) {
             b.F.box(0, y, s * q, q * 2, 0.16, 0.16, blech);
             b.F.box(s * q, y, 0, 0.16, 0.16, q * 2, blech);
           }
         }
-        b.F.torus(0, H + 1.2, 0, 3.75, 0.07, blech, { rs: seg, ts: 4 });
+        // der Laufsteg rings um den Kessel, aus der Nähe mit Geländer
+        b.F.lathe(0, H, 0, [[3.3, 1.5], [3.95, 1.5], [3.95, 1.62], [3.3, 1.62]], blech, { seg });
+        if (!b.lod) {
+          b.F.torus(0, H + 2.5, 0, 3.88, 0.05, blech, { seg, tube: 4 });
+          for (let i = 0; i < 10; i++) { const w = (i * Math.PI) / 5; b.F.box(3.88 * Math.sin(w), H + 1.6, 3.88 * Math.cos(w), 0.07, 0.92, 0.07, blech, { skip: 'tb' }); }
+        }
       }
       b.F.lathe(0, H, 0, [[0.4, -0.6], [2.1, 0], [3.2, 1.1], [3.4, 1.6], [3.4, 5.6], [3.7, 5.65], [0.15, 8.1], [0, 8.4]], blech, { seg });
-      b.F.lathe(0, H, 0, [[3.42, 3.1], [3.42, 4.1]], DECKE.dunkelrot, { seg });
+      const r = b.weit ? 3.55 : 3.42; // (aus der Ferne trennt die Grafikkarte zwei Zentimeter nicht mehr)
+      b.F.lathe(0, H, 0, [[r, 3.1], [r, 4.1]], DECKE.dunkelrot, { seg });
     },
   },
   wasserkugel: {
@@ -298,7 +307,7 @@ export const GARTEN = {
       b.F.lathe(0, 0, 0, [[3.1, 0], [1.9, 2.2], [1.35, 5], [1.25, 17], [1.7, 19.4]], blech, { seg });
       const kugel = [];
       for (let i = 0, n = b.lod ? 6 : 10; i <= n; i++) {
-        const w = -1.25 + ((1.25 + Math.PI / 2) * i) / n;
+        const w = -1.29 + ((1.29 + Math.PI / 2) * i) / n; // (unten schneidet die Kugel den Schaft)
         kugel.push([Math.max(0, 5.4 * Math.cos(w)), 22.6 + 3.9 * Math.sin(w)]);
       }
       b.F.lathe(0, 0, 0, kugel, blech, { seg });

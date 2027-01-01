@@ -80,7 +80,8 @@ function fensterVon(m, stufe) {
   const seite = (e, g, n) => u.subVectors(g, e).cross(w.subVectors(q, e)).dot(n) >= -1e-6;
   let [zu, eng] = [0, Infinity];
   for (const [von, bis] of b.scheiben) {
-    const glas = glanz.filter((T) => T.ecke >= von && T.ecke < bis);
+    // (ohne die Fensterbank: Ihre Unterseite darf dicht über einem Dach liegen)
+    const glas = glanz.filter((T) => T.ecke >= von && T.ecke < bis && Math.abs(T.n.y) < 0.5);
     const box = new THREE.Box3();
     for (const T of glas) box.union(T.box);
     const nah = wand.filter((D) => D.box.intersectsBox(box));

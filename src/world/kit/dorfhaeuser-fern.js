@@ -2,7 +2,7 @@
 // Scheune in Wisconsin und zum Kayabuki-Haus in Japan. Wie dorfhaeuser.js aus den Bauteilen in dorfbau.js; welche Gegend
 // welche Häuser hat, steht in xxl/dorf.js.
 import {
-  hof, teil, gauben, zwerchhaus, schmuckgiebel, laube, veranda, tor, gemauert, ringhof, mauer, bretter, fachwerk,
+  hof, teil, gauben, zwerchhaus, schmuckgiebel, pultdach, laube, veranda, stufen, tor, gemauert, ringhof, mauer, bretter, fachwerk,
   bogengang, oeffnungen as offnen,
   BACKSTEINE, DECKE, FASSADE, HOLZ, LACK, STEIN, PAL, REET, CITY, HELL, mix,
 } from './dorfbau.js';
@@ -25,10 +25,11 @@ export const HAEUSER_FERN = {
     dach: REET, mass: [14, 8],
     baue(b) {
       const m = hof(b, {
-        w: 13, d: 7, h: [2.5], sockel: 0.3, wand: [{}], dach: { first: 'x', form: 'krueppel', kw: 0.3, rh: 4.7, oe: 0.5, og: 0.3, t: 0.5 }, v: ['F.TF.F'], s: ['f'], k: ['F..F'], fen: { w: 1.1, h: 1, rahmen: HOLZ.weiss, kreuz: 2 },
+        w: 13, d: 7, h: [2.8], sockel: 0.3, wand: [{}], dach: { first: 'x', form: 'krueppel', kw: 0.3, rh: 4.7, oe: 0.42, og: 0.3, t: 0.5 }, // (die Traufe hing 1,70 m hoch vor der Tür)
+        v: ['F.TF.F'], s: ['f'], k: ['F..F'], fen: { w: 1.1, h: 1, rahmen: HOLZ.weiss, kreuz: 2 },
         tuer: { col: HOLZ.gruen, rahmen: HOLZ.weiss }, schorn: [[-0.86, 0, ROT], [0.86, 0, ROT]],
       });
-      gauben(b, m, [-3.4, 0.4, 4], 0.2, { form: 'auge', w: 1.2, h: 0.85, wand: WEISS, rahmen: HOLZ.weiss, col: REET });
+      gauben(b, m, [-4.1, 0, 4.1], 0.2, { form: 'auge', w: 1.2, h: 0.85, wand: WEISS, rahmen: HOLZ.weiss, col: REET });
     },
   },
   // Doppelhaus der Dreißiger: Walmdach, runde Erker über zwei Geschosse, unten Backstein, oben Rauputz
@@ -59,6 +60,12 @@ export const HAEUSER_FERN = {
             const [u, o] = [umriss(5.3).map(([x, y, z]) => [x * 1.12, y, z * 1.2]), [0, 7, -0.6]];
             for (let i = 0; i < 3; i++) b.R.tri(u[i], u[i + 1], o, HELL, { k: 0.98 });
           }, 0.01);
+          // Stirnbrett und Untersicht: Das Dächlein war ein Blatt ohne Dicke (R84-A166)
+          const [innen, unten, oben] = [umriss(5.18), ...[5.18, 5.3].map((y) => umriss(y).map(([x, , z]) => [x * 1.12, y, z * 1.2]))];
+          if (!b.weit) for (let i = 0; i < 3; i++) {
+            b.F.quad(unten[i], unten[i + 1], oben[i + 1], oben[i], HOLZ.weiss);
+            b.F.quad(innen[i], innen[i + 1], unten[i + 1], unten[i], HOLZ.weiss, { k: 0.8 });
+          }
         });
       }
     },
@@ -75,7 +82,14 @@ export const HAEUSER_FERN = {
         b.at(-6.35 + i * 5.1, 0, 4.2, 0, () => {
           b.F.box(0, 0, 0.42, 2.3, 2.95, 0.84, HOLZ.weiss, { skip: 'k', g: [0.86, 1.02] });
           b.at(0, 0, 0.84, 0, () => b.win(0, 0.95, 1.7, 1.5, { frame: HOLZ.weiss, cross: 2, sill: false, flat: true }));
-          b.dach(() => b.R.quad([-1.3, 2.95, 1], [1.3, 2.95, 1], [1.05, 3.45, 0], [-1.05, 3.45, 0], HELL), 0.01);
+          // Walmdächlein auf einem Gesims: Ein schräges Blatt ohne Dicke schwebte über dem Kasten, seitlich sah man durch (R84-A166)
+          if (!b.weit) b.F.box(0, 2.93, 0.48, 2.6, 0.1, 1.04, HOLZ.weiss, { skip: 'k' });
+          const [v, h] = [(x) => [x, 3.03, 1], (x) => [x, 3.48, 0]];
+          b.dach(() => {
+            b.R.quad(v(-1.3), v(1.3), h(0.85), h(-0.85), HELL);
+            b.R.tri(v(1.3), [1.3, 3.03, 0], h(0.85), HELL, { k: 0.92 });
+            b.R.tri([-1.3, 3.03, 0], v(-1.3), h(-0.85), HELL, { k: 0.92 });
+          }, 0.01);
         });
       }
     },
@@ -120,7 +134,7 @@ export const HAEUSER_FERN = {
     dach: REET, mass: [13.5, 7],
     baue(b) {
       hof(b, {
-        w: 13, d: 5.8, h: [2.6], sockel: 0.35, sockelCol: DECKE.anthrazit, wand: [{}], dach: { first: 'x', rh: 3.4, oe: 0.35, og: 0, t: 0.44 }, v: ['F.TF'], s: [''], k: ['f.f'], fen: { w: 0.9, h: 1.05, rahmen: HOLZ.weiss, kreuz: 2 }, tuer: { col: LACK.tanne, rahmen: HOLZ.weiss },
+        w: 13, d: 5.8, h: [2.6], sockel: 0.35, sockelCol: DECKE.anthrazit, wand: [{}], dach: { first: 'x', rh: 3.4, oe: 0.35, og: 0.03, t: 0.44 }, v: ['F.TF'], s: [''], k: ['f.f'], fen: { w: 0.9, h: 1.05, rahmen: HOLZ.weiss, kreuz: 2 }, tuer: { col: LACK.tanne, rahmen: HOLZ.weiss },
         schorn: [[-0.94, 0, WEISS], [0.25, 0, WEISS], [0.94, 0, WEISS]],
       });
     },
@@ -162,10 +176,10 @@ export const HAEUSER_FERN = {
     baue(b) {
       const m = hof(b, {
         w: 12, d: 8, h: [2.8, 1.6], sockel: 0.7, sockelCol: FASSADE.beton, wand: [{ art: 'holz', brett: 'quer' }], dach: { first: 'x', rh: 4, oe: 0.45, og: 0.45 }, v: ['F.T.F'], s: ['F.F'], k: ['F.F.F'], gs: ['FF'], ecken: HOLZ.weiss, fen: { w: 1.1, h: 1.35, rahmen: HOLZ.weiss, kreuz: 2 },
-        tuer: { col: BACKSTEINE.klinker[2], rahmen: HOLZ.weiss, licht: true }, schorn: [[-0.2, 0, ROT]],
+        tuer: { col: BACKSTEINE.klinker[2], rahmen: HOLZ.weiss, licht: true, stufen: false }, schorn: [[-0.2, 0, ROT]],
       });
       zwerchhaus(b, m, 0, 3.6, 1, 2, { wand: { art: 'holz' }, muster: 'FF', fen: { w: 0.9, h: 1.3, rahmen: HOLZ.weiss } });
-      b.at(0, 0, 4, 0, () => veranda(b, -2, 2, 0.7, { tief: 1.5, h: 2.3, dach: DECKE.anthrazit }));
+      b.at(0, 0, 4, 0, () => veranda(b, -2, 2, 0.7, { tief: 1.5, h: 2.3, dach: DECKE.anthrazit, felder: 1 }));
     },
   },
   // Stabbur: Speicher aus Balken auf Füßen, Gras auf dem Dach
@@ -176,7 +190,10 @@ export const HAEUSER_FERN = {
       for (const x of [-2, 2]) for (const z of [-2, 2]) b.F.box(x, 0, z, 0.55, 0.9, 0.55, STEIN.grauwacke, { skip: 'tb' });
       b.F.box(0, 0.85, 0, 5, 2.4, 5, HOLZTEER, { g: [0.84, 1] });
       b.F.box(0, 3.2, 0, 6.4, 2.5, 6.2, HOLZTEER, { g: [0.8, 1.04] });
-      b.at(0, 0, 2.5, 0, () => tor(b, 0, 1, 1.2, 1.9, HOLZ.dunkel, { rahmen: HOLZ.braun, r: 0.14 }));
+      b.at(0, 0, 2.5, 0, () => {
+        tor(b, 0, 1, 1.2, 1.9, HOLZ.dunkel, { rahmen: HOLZ.braun, r: 0.14 });
+        if (!b.lod) for (const [i, h] of [0.99, 0.66, 0.33].entries()) b.F.box(0, 0, 0.12 + 0.22 * i, 1.5, h, 0.23, STEIN.grauwacke, { skip: 'b' });
+      });
       b.at(0, 0, 3.1, 0, () => {
         bretter(b, 6.4, 3.2, 5.7, HOLZTEER, { senkrecht: true });
         offnen(b, 4, 3.6, 1.8, 'f.f', { fen: { rahmen: HOLZ.weiss } });
@@ -195,7 +212,7 @@ export const HAEUSER_FERN = {
         w: 9, d: 8, h: [2.8, 0.5], sockel: 0.8, sockelCol: STEIN.granit, wand: [{ art: 'holz', brett: 'auf' }], dach: { first: 'x', rh: 4.4, oe: 0.4, og: 0.35 }, v: ['F.FF'], s: ['F.F'], k: ['F.F'], gs: ['F.F'], ecken: HOLZ.weiss, fen: { w: 1.2, h: 1.3, rahmen: HOLZ.weiss, kreuz: 1 }, schorn: [[0, 0, ROT]],
       });
       b.at(-1.1, 0, 4, 0, () => {
-        veranda(b, -1.2, 1.2, 0.8, { tief: 1.4, h: 2.2, dach: DECKE.schieferhell });
+        veranda(b, -1.2, 1.2, 0.8, { tief: 1.4, h: 2.2, dach: DECKE.schieferhell, felder: 1 });
         b.door(0, 1, 2, HOLZ.braun, { y: 0.8, frame: HOLZ.weiss });
       });
     },
@@ -205,7 +222,7 @@ export const HAEUSER_FERN = {
     dach: REET, mass: [28.5, 22.5],
     baue(b) {
       const [w, d, tief, H] = [28, 22, 7, 2.9];
-      ringhof(b, w, d, tief, H, 5, { t: 0.5, oe: 0.5 });
+      ringhof(b, w, d, tief, H, 5, { t: 0.5, oe: 0.5, kantig: true });
       const fen = { w: 0.95, h: 1.15, rahmen: HOLZ.weiss };
       for (const [ry, len, aus, muster] of [[0, w, d / 2, 'FF.F.B.F.FF'], [Math.PI / 2, d, w / 2, 'f.F..f..f'], [Math.PI, w, d / 2, 'f..G..f..f'], [-Math.PI / 2, d, w / 2, 'F.F.F.F.F']]) {
         b.at(0, 0, 0, ry, () => b.at(0, 0, aus, 0, () => {
@@ -285,9 +302,9 @@ export const HAEUSER_FERN = {
     baue(b) {
       const wand = [{ art: 'holz', col: WEISS, brett: 'quer' }];
       const fen = { w: 0.95, h: 1.6, rahmen: HOLZ.weiss, laden: FASSADE.anthrazit, kreuz: 1 };
-      teil(b, -3.4, 0, 0, () => hof(b, { w: 7, d: 10, h: [2.9, 2.7], sockel: 0.6, sockelCol: STEIN.grauwacke, wand, dach: { first: 'z', rh: 4, oe: 0.4, og: 0.4 }, v: ['F.F', 'F.F'], s: ['', 'F.F'], l: ['F.F', 'F.F'], k: ['F.F', 'F.F'], gv: ['f'], fen, schorn: [[0, -0.3, ROT]] }));
-      teil(b, 3.6, -1, 0, () => hof(b, { w: 7, d: 8, h: [2.9, 2.2], sockel: 0.6, sockelCol: STEIN.grauwacke, wand, dach: { first: 'x', rh: 3.2, oe: 0.4, og: 0.4 }, v: ['T.F', 'F.F'], s: ['F', 'F'], l: ['', ''], k: ['F.F', 'F'], gs: ['f'], fen, tuer: { col: HOLZ.gruen, rahmen: HOLZ.weiss, licht: true } }));
-      b.at(3.5, 0, 3, 0, () => veranda(b, -3.35, 3.5, 0.6, { tief: 2.4, dach: SCHINDELN }));
+      teil(b, -3.4, 0, 0, () => hof(b, { w: 7, d: 10, h: [2.9, 2.7], sockel: 0.6, sockelCol: STEIN.grauwacke, wand, dach: { first: 'z', rh: 4, oe: 0.4, og: 0.4 }, v: ['F.F', 'F.F'], s: ['', 'F....'], l: ['F.F', 'F.F'], k: ['F.F', 'F.F'], gv: ['f'], fen, schorn: [[0, -0.3, ROT]] }));
+      teil(b, 3.6, -1, 0, () => hof(b, { w: 7, d: 8, h: [2.9, 2.2], sockel: 0.6, sockelCol: STEIN.grauwacke, wand, dach: { first: 'x', rh: 3.2, oe: 0.4, og: 0.4 }, v: ['T.F', 'F.F'], s: ['F', 'F'], l: ['', ''], k: ['F.F', 'F'], gs: ['f'], fen, tuer: { col: HOLZ.gruen, rahmen: HOLZ.weiss, licht: true, stufen: false } }));
+      b.at(3.5, 0, 3, 0, () => veranda(b, -3.35, 3.5, 0.6, { tief: 2.4, dach: SCHINDELN, auf: -2.23 }));
     },
   },
   // Rote Scheune in Wisconsin: Mansarddach, weiße Kreuze auf dem Tor, daneben das Silo
@@ -299,7 +316,7 @@ export const HAEUSER_FERN = {
         w: 12, d: 18, h: [3.8], sockel: 0.9, sockelCol: STEIN.feldstein, wand: [{ art: 'holz', col: SCHEUNENROT, brett: 'auf' }], dach: { first: 'z', form: 'knick', rh: 6.4, oe: 0.45, og: 0.6 }, v: ['f.G.f'], s: ['f.f.f.f.f'], k: ['f.G.f'], gv: ['.L.', 'f'], ecken: HOLZ.weiss, fen: { rahmen: HOLZ.weiss },
         tore: { w: 3.8, h: 3.5, col: SCHEUNENROT, rahmen: HOLZ.weiss },
       }));
-      if (!b.weit) b.at(-2.8, 0, 9.1, 0, () => {
+      if (!b.weit) b.at(-2.8, 0, 9, 0, () => {
         for (const s of [-1, 1]) for (const [y0, y1] of [[0.2, 4.2], [4.2, 0.2]]) balkenkreuz(b, s * 0.95, 0.85, y0, y1);
       });
       silo(b, 6.6, -1.5, 2.6, 13.5, FASSADE.kalk, DECKE.blech);
@@ -326,9 +343,9 @@ export const HAEUSER_FERN = {
     dach: SCHINDELN, mass: [23.5, 11.5],
     baue(b) {
       const wand = [{ art: 'backstein' }];
-      teil(b, 1.5, -1, 0, () => hof(b, { w: 20, d: 8.6, h: [2.8], sockel: 0.2, wand, dach: { first: 'x', form: 'krueppel', kw: 0.5, rh: 2.3, oe: 0.7, og: 0.4, t: 0.2 }, v: ['..FTF.F'], s: ['F'], k: ['F.F.F.F'], fen: { w: 1.7, h: 1.3, rahmen: HOLZ.weiss, kreuz: 1 }, tuer: { col: DECKE.dunkelrot, rahmen: HOLZ.weiss, licht: true }, schorn: [[0.35, -0.2, ROT]] }));
-      teil(b, -7.6, 0.8, 0, () => hof(b, { w: 7, d: 9.4, h: [2.8], sockel: 0.05, wand, dach: { first: 'z', rh: 2, oe: 0.55, og: 0.45, t: 0.2 }, v: ['G'], l: ['F.F'], s: ['', ''], k: ['F'], fen: { w: 1.1, h: 1.2, rahmen: HOLZ.weiss }, tore: { w: 4.8, h: 2.35, col: PAL.birch, rahmen: HOLZ.weiss, y: 0.02 } }));
-      b.at(3, 0, 3.3, 0, () => { if (!b.weit) for (const x of [-5.6, -2.2, 1.2, 4.6]) b.F.box(x, 0.1, 0.55, 0.2, 2.75, 0.2, HOLZ.weiss, { skip: 'tb' }); });
+      teil(b, 1.5, -1, 0, () => hof(b, { w: 20, d: 8.6, h: [2.8], sockel: 0.2, wand, dach: { first: 'x', form: 'krueppel', kw: 0.5, rh: 2.3, oe: 0.7, og: 0.4, t: 0.2 }, v: ['..FTF.F'], s: ['F'], l: [''], k: ['F.F.F.F'], fen: { w: 1.7, h: 1.3, rahmen: HOLZ.weiss, kreuz: 1 }, tuer: { col: DECKE.dunkelrot, rahmen: HOLZ.weiss, licht: true }, schorn: [[0.35, -0.2, ROT]] }));
+      teil(b, -7.6, 0.8, 0, () => hof(b, { w: 7, d: 9.4, h: [2.8], sockel: 0.05, wand, dach: { first: 'z', rh: 2, oe: 0.55, og: 0.45, t: 0.2 }, v: ['G'], l: ['F.F'], s: ['', ''], fen: { w: 1.1, h: 1.2, rahmen: HOLZ.weiss }, tore: { w: 4.8, h: 2.35, col: PAL.birch, rahmen: HOLZ.weiss, y: 0.02 } }));
+      b.at(3, 0, 3.3, 0, () => { if (!b.weit) for (const x of [-5.6, -2.83, -0.07, 2.7]) b.F.box(x, 0, 0.55, 0.2, 2.64, 0.2, HOLZ.weiss, { skip: 'tb' }); });
     },
   },
   // Bungalow in Florida: Pastell, weißes Walmdach, Garage
@@ -337,14 +354,14 @@ export const HAEUSER_FERN = {
     baue(b) {
       teil(b, 0, -1, 0, () => hof(b, { w: 18, d: 9.4, h: [2.8], sockel: 0.2, wand: [{}], dach: { first: 'x', form: 'walm', rh: 2.4, oe: 0.7, t: 0.24 }, v: ['...TFF.F'], s: ['F.F'], k: ['F.F.F.F'], fen: { w: 1.7, h: 1.4, rahmen: HOLZ.weiss, kreuz: 1 }, tuer: { w: 1.2, col: 0x3f8f96, rahmen: HOLZ.weiss, licht: true } }));
       teil(b, -5.4, 2, 0, () => hof(b, { w: 6.4, d: 8, h: [2.8], sockel: 0.05, wand: [{}], dach: { first: 'z', form: 'walm', rh: 1.8, oe: 0.6, t: 0.24 }, v: ['G'], s: [''], l: ['...F'], fen: { w: 1.2, h: 1.2, rahmen: HOLZ.weiss }, tore: { w: 4.6, h: 2.3, col: HOLZ.weiss, rahmen: HOLZ.weiss, y: 0.02 } }));
-      if (!b.weit) b.at(1.2, 0, 3.7, 0, () => { for (const x of [-2.6, 0.4]) b.F.box(x, 0.1, 0.5, 0.32, 2.7, 0.32, HOLZ.weiss, { skip: 'tb' }); });
+      if (!b.weit) b.at(1.2, 0, 3.7, 0, () => { for (const x of [-3.2, -1.25]) b.F.box(x, 0, 0.5, 0.32, 2.8, 0.32, HOLZ.weiss, { skip: 'tb' }); });
     },
   },
   // Haus in den Vororten Kaliforniens: Stuck, orange Ziegel, doppelte Garage, Bogen am Eingang
   stuccohaus: {
     dach: DECKE.orange, mass: [15.5, 14.5],
     baue(b) {
-      teil(b, 1.2, -1.6, 0, () => hof(b, { w: 12.6, d: 10, h: [2.9, 2.7], sockel: 0.2, wand: [{}], dach: { first: 'x', form: 'walm', rh: 2.2, oe: 0.5, t: 0.22 }, v: ['..BF', '.FFF'], s: ['F.F', 'F.F'], k: ['F.F.F', 'F.F.F'], fen: { w: 1.5, h: 1.4, rahmen: FASSADE.creme, kreuz: 1 }, tore: { w: 2, h: 2.6, col: HOLZ.braun, rahmen: FASSADE.creme } }));
+      teil(b, 1.2, -1.6, 0, () => hof(b, { w: 12.6, d: 10, h: [2.9, 2.7], sockel: 0.2, wand: [{}], dach: { first: 'x', form: 'walm', rh: 2.2, oe: 0.5, t: 0.22 }, v: ['..BF', '.FFF'], s: ['F.F', 'F.F'], l: ['F..', 'F.f'], k: ['F.F.F', 'F.F.F'], fen: { w: 1.5, h: 1.4, rahmen: FASSADE.creme, kreuz: 1 }, tore: { w: 2, h: 2.6, col: HOLZ.braun, rahmen: FASSADE.creme } }));
       teil(b, -4.1, 2, 0, () => hof(b, { w: 6.6, d: 10, h: [2.9], sockel: 0.05, wand: [{}], dach: { first: 'z', rh: 1.7, oe: 0.45, og: 0.35, t: 0.22 }, v: ['G'], l: ['F.F'], s: [''], fen: { w: 1.1, h: 1.2, rahmen: FASSADE.creme }, tore: { w: 4.9, h: 2.35, col: FASSADE.sand, rahmen: FASSADE.creme, y: 0.02 } }));
     },
   },
@@ -354,7 +371,7 @@ export const HAEUSER_FERN = {
     baue(b) {
       const wand = [{ art: 'holz', brett: 'quer' }];
       const fen = { w: 0.95, h: 1.5, rahmen: HOLZ.weiss, laden: LACK.graphit, kreuz: 2 };
-      teil(b, -3, 0, 0, () => hof(b, { w: 13, d: 9, h: [2.8, 2.7], wand, dach: { first: 'x', rh: 3.7, oe: 0.3, og: 0.25 }, v: ['FFTFF', 'FFFFF'], s: ['F', 'F'], l: ['F.F', 'F.F'], k: ['F.F.F', 'F.F.F'], gs: ['F'], ecken: HOLZ.weiss, fen, tuer: { w: 1.2, col: LACK.weinrot, rahmen: HOLZ.weiss, licht: true }, schorn: [[0, 0, ROT]] }));
+      teil(b, -3, 0, 0, () => hof(b, { w: 13, d: 9, h: [2.8, 2.7], wand, dach: { first: 'x', rh: 3.7, oe: 0.3, og: 0.25 }, v: ['FFTFF', 'FFFFF'], s: ['', 'F...'], l: ['F.F', 'F.F'], k: ['F.F.F', 'F.F.F'], gs: ['F'], ecken: HOLZ.weiss, fen, tuer: { w: 1.2, col: LACK.weinrot, rahmen: HOLZ.weiss, licht: true }, schorn: [[0, 0, ROT]] }));
       teil(b, 6.4, -0.8, 0, () => hof(b, { w: 6, d: 7, h: [2.8], sockel: 0.1, wand, dach: { first: 'x', rh: 3.4, oe: 0.3, og: 0.25 }, v: ['G'], s: ['F'], l: [''], k: ['F'], gs: ['f'], ecken: HOLZ.weiss, fen, tore: { w: 2.9, h: 2.4, col: LACK.weinrot, rahmen: HOLZ.weiss, y: 0.02 } }));
       b.at(-3, 0, 4.5, 0, () => {
         b.F.extrude([[-1.2, 2.75], [1.2, 2.75], [0, 3.35]], 0, 0.35, HOLZ.weiss, { caps: 'f' });
@@ -367,7 +384,7 @@ export const HAEUSER_FERN = {
     dach: SCHINDELN, mass: [11, 16],
     baue(b) {
       const m = hof(b, {
-        w: 10.5, d: 10, h: [2.8, 0.6], sockel: 0.6, sockelCol: STEIN.grauwacke, wand: [{ art: 'holz', brett: 'quer' }], dach: { first: 'x', rh: 3.6, oe: 0.6, og: 0.6 }, v: ['FTF'], s: ['F.F.F'], k: ['F.F.F'], gs: ['FF'], fen: { w: 1.5, h: 1.4, rahmen: HOLZ.weiss, kreuz: 1 }, tuer: { w: 1.1, col: HOLZ.braun, rahmen: HOLZ.weiss, licht: true },
+        w: 10.5, d: 10, h: [2.8, 0.6], sockel: 0.6, sockelCol: STEIN.grauwacke, wand: [{ art: 'holz', brett: 'quer' }], dach: { first: 'x', rh: 3.6, oe: 0.6, og: 0.6 }, v: ['FTF'], s: ['F.F.F'], k: ['F.F.F'], gs: ['FF'], fen: { w: 1.5, h: 1.4, rahmen: HOLZ.weiss, kreuz: 1 }, tuer: { w: 1.1, col: HOLZ.braun, rahmen: HOLZ.weiss, licht: true, stufen: false },
         schorn: [[-0.8, 0.15, STEIN.grauwacke]],
       });
       b.at(0, 0, 5, 0, () => {
@@ -385,12 +402,12 @@ export const HAEUSER_FERN = {
       const fen = { w: 1, h: 1.1, rahmen: LACK.see, kreuz: 1 };
       const tuer = { w: 1.2, col: LACK.see, rahmen: PAL.timber };
       const flach = { form: 'flach', brust: 0.55, belag: mix(LEHM, 0xffe6c0, 0.2) };
-      teil(b, 2.4, -1.4, 0, () => hof(b, { w: 13, d: 10, h: [3.6], sockel: 0, wand, dach: flach, v: ['F.TF.F'], s: ['F.F'], k: ['F.F.F'], fen, tuer }));
+      teil(b, 2.4, -1.4, 0, () => hof(b, { w: 13, d: 10, h: [3.6], sockel: 0, wand, dach: flach, v: ['.FTF.F'], s: ['F.F'], k: ['F.F.F'], fen, tuer }));
       teil(b, -6.4, 0.4, 0, () => hof(b, { w: 7, d: 12, h: [3], sockel: 0, wand: [{ col: mix(LEHM, 0xffe6c0, 0.12) }], dach: flach, v: ['F.F'], l: ['f.F'], s: [''], k: ['F'], fen, tuer }));
       if (!b.weit) for (let i = 0; i < 8; i++) b.F.box(-3 + i * 1.55, 3.05, 3.85, 0.22, 0.22, 0.6, PAL.timber, { skip: 'k' });
       b.at(3, 0, 3.6, 0, () => {
         b.F.box(0, 2.55, 1.1, 8, 0.24, 2.2, PAL.timber, { g: [0.8, 1] });
-        if (!b.weit) for (const x of [-3.8, -1.3, 1.3, 3.8]) b.F.box(x, 0, 2, 0.26, 2.55, 0.26, PAL.timber, { skip: 'tb' });
+        if (!b.weit) for (const x of [-3.8, -0.6, 1.6, 3.8]) b.F.box(x, 0, 2, 0.26, 2.55, 0.26, PAL.timber, { skip: 'tb' });
       });
     },
   },
@@ -400,13 +417,17 @@ export const HAEUSER_FERN = {
     baue(b) {
       teil(b, 0, -1.3, 0, () => hof(b, {
         w: 15, d: 9.6, h: [3.2, 3], sockel: 0.7, sockelCol: ROT, wand: [{ art: 'holz', col: WEISS, brett: 'quer' }], dach: { first: 'x', form: 'walm', rh: 3.2, oe: 0.4 }, v: ['FFTFF', 'FFTFF'], s: ['F.F', 'F.F'], k: ['F.F.F', 'F.F.F'], fen: { w: 1.05, h: 1.9, rahmen: HOLZ.weiss, laden: HOLZ.gruen, kreuz: 2 },
-        tuer: { w: 1.3, col: HOLZ.gruen, rahmen: HOLZ.weiss, licht: true }, schorn: [[-0.9, 0, ROT], [0.9, 0, ROT]],
+        tuer: { w: 1.3, col: HOLZ.gruen, rahmen: HOLZ.weiss, licht: true, stufen: false }, schorn: [[-0.9, 0, ROT], [0.9, 0, ROT]],
       }));
       b.at(0, 0, 3.5, 0, () => {
         b.F.box(0, 0, 1.4, 14.6, 0.7, 2.8, ROT, { skip: 'bk', g: [0.8, 1] });
         b.F.box(0, 3.7, 1.35, 14.6, 0.2, 2.7, WEISS, { skip: 'k' });
-        b.dach(() => b.R.quad([-7.6, 6.75, 3.1], [7.6, 6.75, 3.1], [7.6, 7.5, -0.2], [-7.6, 7.5, -0.2], HELL), 0.01);
-        b.F.box(0, 6.4, 2.85, 14.9, 0.42, 0.3, WEISS);
+        // Das Dach der Veranda läuft ins Hauptdach, darunter eine Decke, an den Seiten Wangen: Als Blatt ohne Dicke endete es über dem
+        // Hauptdach in der Luft, und von der Seite sah man darunter durch (R84-A166)
+        pultdach(b, -7.6, 7.6, [3.1, 6.92], [-0.9, 7.65], { t: 0.16 });
+        b.at(0, 0, 0, Math.PI / 2, () => b.F.extrude([[-2.9, 6.7], [0.9, 6.7], [0.9, 7.55], [-2.9, 6.83]], -7.35, 7.35, WEISS, { sides: false }));
+        if (!b.weit) b.F.quad([-7.35, 6.7, 0], [7.35, 6.7, 0], [7.35, 6.7, 2.75], [-7.35, 6.7, 2.75], WEISS, { k: 0.86 });
+        b.F.box(0, 6.34, 2.85, 14.9, 0.45, 0.3, WEISS);
         const n = b.weit ? 4 : 6;
         for (let i = 0; i < n; i++) {
           const x = -7 + (14 * i) / (n - 1);
@@ -414,7 +435,8 @@ export const HAEUSER_FERN = {
           else b.F.cyl(x, 0.7, 2.6, 0.25, 0.2, 5.8, WEISS, { seg: 10, top: false });
         }
         if (!b.weit) b.F.box(0, 4.6, 2.62, 14, 0.08, 0.08, WEISS);
-        if (!b.lod) b.F.box(0, 1.6, 2.62, 14, 0.08, 0.08, WEISS);
+        if (!b.lod) for (const s of [-1, 1]) b.F.box(s * 4.2, 1.6, 2.62, 5.6, 0.08, 0.08, WEISS);
+        stufen(b, 0, 0.7, 2.8, 2.4, ROT);
       });
     },
   },
@@ -425,9 +447,9 @@ export const HAEUSER_FERN = {
       for (const [x, col, laden] of [[-3.7, undefined, LACK.graphit], [3.7, WEISS, 0x4d8f8c]]) {
         teil(b, x, -1.2, 0, () => hof(b, {
           w: 5.6, d: 13, h: [3.2], sockel: 0.7, sockelCol: STEIN.bruch, wand: [{ art: 'holz', col, brett: 'quer' }], dach: { first: 'z', rh: 2.4, oe: 0.35, og: 0.3 }, v: ['FT'], s: ['F.F.F'], k: ['F'], gv: ['f'], ecken: HOLZ.weiss, fen: { w: 0.9, h: 1.9, rahmen: HOLZ.weiss, laden, kreuz: 2 },
-          tuer: { w: 1.05, col: laden, rahmen: HOLZ.weiss, licht: true },
+          tuer: { w: 1.05, col: laden, rahmen: HOLZ.weiss, licht: true, stufen: false },
         }));
-        b.at(x, 0, 5.3, 0, () => veranda(b, -2.8, 2.8, 0.7, { tief: 2, h: 2.6, dach: SCHINDELN, felder: 3 }));
+        b.at(x, 0, 5.3, 0, () => veranda(b, -2.8, 2.8, 0.7, { tief: 2, h: 2.6, dach: SCHINDELN, felder: 2, auf: 1.4 }));
       }
     },
   },
@@ -438,10 +460,10 @@ export const HAEUSER_FERN = {
       const STAMM = 0xa56a3e;
       hof(b, {
         w: 12, d: 9, h: [2.8], sockel: 0.5, sockelCol: FASSADE.beton, wand: [{ art: 'holz', col: STAMM, brett: 'quer' }], giebel: { art: 'holz', col: STAMM, brett: 'auf' }, dach: { first: 'z', rh: 4.2, oe: 0.7, og: 0.9 }, v: ['F.T.F'], s: ['F.F'], k: ['F.F'], gv: ['F.F'], fen: { w: 1.2, h: 1.3, rahmen: LACK.salbei, kreuz: 1 },
-        tuer: { col: LACK.salbei, rahmen: 0x7a4a2c },
+        tuer: { col: LACK.salbei, rahmen: 0x7a4a2c, stufen: false },
       });
       gemauert(b, 'bruch', STEIN.grauwacke, () => b.F.box(6.35, 0, -0.6, 1.1, 8.4, 2, STEIN.grauwacke, { skip: 'b', g: [0.88, 1.02] }));
-      b.at(0, 0, 4.5, 0, () => veranda(b, -5.6, 5.6, 0.5, { tief: 2, h: 2.2, col: STAMM, dach: BLECHGRUEN }));
+      b.at(0, 0, 4.5, 0, () => veranda(b, -5.6, 5.6, 0.5, { tief: 2, h: 2.2, col: STAMM, dach: BLECHGRUEN, felder: 5 }));
     },
   },
   // --- Mexiko und die Karibik ----------------------------------------------------------------------------------------------------
@@ -459,8 +481,8 @@ export const HAEUSER_FERN = {
   karibik: {
     dach: DECKE.blech, mass: [10.5, 10.5],
     baue(b) {
-      teil(b, 0, -1, 0, () => hof(b, { w: 10, d: 8, h: [2.9], sockel: 0.4, wand: [{ art: 'holz', brett: 'quer' }], dach: { first: 'x', form: 'walm', rh: 2.6, oe: 0.5 }, v: ['FTF'], s: ['F.F'], k: ['F.F'], ecken: HOLZ.weiss, fen: { w: 1.1, h: 1.4, rahmen: HOLZ.weiss, laden: HOLZ.weiss, kreuz: 1 }, tuer: { col: LACK.ocker, rahmen: HOLZ.weiss } }));
-      b.at(0, 0, 3, 0, () => veranda(b, -5, 5, 0.4, { tief: 2, h: 2.5, dach: DECKE.blech, felder: 4 }));
+      teil(b, 0, -1, 0, () => hof(b, { w: 10, d: 8, h: [2.9], sockel: 0.4, wand: [{ art: 'holz', brett: 'quer' }], dach: { first: 'x', form: 'walm', rh: 2.6, oe: 0.5 }, v: ['FTF'], s: ['F.F'], k: ['F.F'], ecken: HOLZ.weiss, fen: { w: 1.1, h: 1.4, rahmen: HOLZ.weiss, laden: HOLZ.weiss, kreuz: 1 }, tuer: { col: LACK.ocker, rahmen: HOLZ.weiss, stufen: false } }));
+      b.at(0, 0, 3, 0, () => veranda(b, -5, 5, 0.4, { tief: 2, h: 2.5, dach: DECKE.blech, felder: 3 }));
     },
   },
   // --- Jordanien, Armenien, Südafrika, Japan ----------------------------------------------------------------------------------------
@@ -484,7 +506,7 @@ export const HAEUSER_FERN = {
         w: 13, d: 10, h: [3, 3], sockel: 0.2, wand: [{ art: 'quader', col: TUFF }], dach: { first: 'x', form: 'walm', rh: 2.4, oe: 0.6 }, v: ['FBF', 'F...F'], s: ['f.F', 'F.F'], k: ['f.f', 'F.F'], fen: { w: 1, h: 1.6, rahmen: FASSADE.creme, kreuz: 2 }, tore: { w: 2.2, h: 2.5, col: PAL.glassDark, rahmen: STEIN.tufflicht }, schorn: [[0.6, 0, TUFF]],
       });
       b.at(0, 0, 5, 0, () => {
-        b.F.rect(0, 3.35, 0.02, 7, 2.6, mix(DECKE.braun, CITY.ink, 0.4));
+        b.F.rect(0, 3.35, b.weit ? 0.14 : 0.02, 7, 2.6, mix(DECKE.braun, CITY.ink, 0.4));
         laube(b, -3.6, 3.6, 3.35, { tief: 1.3, col: 0x5d86a0, stuetz: 2.5 });
       });
     },
@@ -503,7 +525,7 @@ export const HAEUSER_FERN = {
         offnen(b, 4, 0.4, 2.9, 'T', { fen: { rahmen: HOLZ.weiss }, tuer: { w: 1.5, col: HOLZ.gruen, rahmen: FASSADE.sand, licht: true } });
         b.win(0, 4.3, 0.9, 1.2, { frame: FASSADE.sand, cross: 2, flat: true });
       });
-      for (const s of [-1, 1]) b.at(s * 11, 0, 0, s * Math.PI / 2, () => schmuckgiebel(b, 4, m.H, m.rh, 'kap', { col: WEISS, t: 0.5, rand: FASSADE.sand }));
+      for (const s of [-1, 1]) b.at(s * 11.06, 0, 0, s * Math.PI / 2, () => schmuckgiebel(b, 4, m.H, m.rh, 'kap', { col: WEISS, t: 0.5, rand: FASSADE.sand }));
     },
   },
   // Gasshō-Zukuri und Kayabuki: hohes Reetdach über niedrigen Wänden aus dunklem Holz und weißem Lehm
@@ -512,7 +534,8 @@ export const HAEUSER_FERN = {
     baue(b) {
       const DUNKEL = FASSADE.nussbaum;
       hof(b, {
-        w: 15, d: 9.6, h: [2.8], sockel: 0.4, sockelCol: FASSADE.beton, wand: [{ col: FASSADE.creme, fach: 'gitter', holz: DUNKEL }], giebel: { art: 'holz', col: HOLZ.teer, brett: 'auf' }, dach: { first: 'x', rh: 8.6, oe: 0.9, og: 0.7, t: 0.6 }, v: ['FF.T.FF'], s: ['F.F'], k: ['F.F.F.F'], gs: ['FF', 'F'],
+        // (die Traufe zwei Meter über dem Boden: Mit weiterem Überstand hing das Reet bis auf einen Meter herunter, vor Tür und Fenstern)
+        w: 15, d: 9.6, h: [3.1], sockel: 0.4, sockelCol: FASSADE.beton, wand: [{ col: FASSADE.creme, fach: 'gitter', holz: DUNKEL }], giebel: { art: 'holz', col: HOLZ.teer, brett: 'auf' }, dach: { first: 'x', rh: 8.6, oe: 0.5, og: 0.7, t: 0.6 }, v: ['FF.T.FF'], s: ['F.F'], k: ['F.F.F.F'], gs: ['FF', 'F'],
         fen: { w: 1.5, h: 1.5, rahmen: DUNKEL, kreuz: 2 }, tuer: { w: 1.6, col: DUNKEL, rahmen: DUNKEL },
       });
       b.at(0, 0, 4.8, 0, () => b.F.box(0, 0.3, 0.6, 12, 0.14, 1.1, HOLZ.eiche));
@@ -552,7 +575,7 @@ export const HAEUSER_FERN = {
       // Vordach am Stellplatz
       b.F.box(4.6, 2.5, 1.2, 3, 0.16, 5.4, PAL.sidewalk);
       if (!b.weit) for (const z of [-1.2, 3.6]) b.F.box(5.9, 0, z, 0.12, 2.5, 0.12, STEIN.granit, { skip: 'tb' });
-      b.at(-1.5, 0, 6.2, 0, () => mauer(b, -4.6, -0.8, 1.1, { t: 0.2, col: FASSADE.kalk, deckel: PAL.cobble }));
+      b.at(-1.5, 0, 6.2, 0, () => mauer(b, -1.9, 4.3, 1.1, { t: 0.2, col: FASSADE.kalk, deckel: PAL.cobble })); // (rechts neben dem Weg zur Haustür)
     },
   },
 };
@@ -562,7 +585,7 @@ function balkenkreuz(b, x, halb, y0, y1) {
   const [l, dy] = [2 * halb, y1 - y0];
   const s = Math.sign(dy);
   const [nx, ny] = [(-dy / Math.hypot(l, dy)) * 0.11, (l / Math.hypot(l, dy)) * 0.11];
-  const ecken = [[x - halb - nx, y0 - ny], [x + halb - nx, y1 - ny], [x + halb + nx, y1 + ny], [x - halb + nx, y0 + ny]].map(([q, y]) => [q, y, 0.13 + (s > 0 ? 0.004 : 0)]);
+  const ecken = [[x - halb - nx, y0 - ny], [x + halb - nx, y1 - ny], [x + halb + nx, y1 + ny], [x - halb + nx, y0 + ny]].map(([q, y]) => [q, y, 0.085 + (s > 0 ? 0.004 : 0)]); // (dicht vor dem Torblatt, dorfbau.js tor)
   b.G.quad(...ecken, HOLZ.weiss);
 }
 

@@ -92,3 +92,28 @@ export function buendig(tris, { von = -1, tol = 0.0004, ab = 0.06, blicke = [[0,
   }
   return out.sort((p, q) => q.a - p.a);
 }
+
+/** Kante eines Bildpunkts je Meter Entfernung (58° auf 1080 Zeilen, wie im Spiel). */
+export const BILDPUNKT = (2 * Math.tan((29 * Math.PI) / 180)) / 1080;
+/**
+ * Flächen dicht voreinander, die auf ihrer Entfernung (ab … bis Meter) die Plätze tauschen können, weil die Tiefe der Grafikkarte sie dort nicht mehr
+ * trennt: { px (Bildpunkte zusammen), groesste, wo }. beginn: Dort fängt das Bild an (NAH.fahrt), blicke: Richtungen zum Auge.
+ */
+export function tauscht(tris, { ab, bis, beginn, blicke }) {
+  let [px, wo, groesste] = [0, '', 0];
+  for (const e of buendig(tris, { von: 0.0004, tol: (bis * bis) / (beginn * 2 ** 24), blicke })) {
+    const d = Math.abs([0, 1, 2].reduce((s, k) => s + (e.p[1][0][k] - e.p[0][0][k]) * e.n[k], 0));
+    let [n, weit] = [0, 0];
+    for (const r of blicke) {
+      const c = r.reduce((s, v, k) => s + v * e.n[k], 0); // schräg gesehen ist die Fläche schmaler und der Abstand in der Tiefe größer
+      if (c < 0.1) continue;
+      const w = Math.max(ab, Math.sqrt((d / c) * beginn * 2 ** 24)); // ab hier können sie die Plätze tauschen
+      const m = (e.a * c) / (w * BILDPUNKT) ** 2;
+      if (w < bis && m > n) [n, weit] = [m, w];
+    }
+    if (n < 1.5) continue; // (kleiner als zwei Bildpunkte sieht es niemand)
+    px += n;
+    if (n > groesste) [groesste, wo] = [n, `${e.m.map((v) => v.toFixed(2)).join('/')}, ${(d * 1000).toFixed(0)} mm voreinander, ab ${weit.toFixed(0)} m`];
+  }
+  return { px, wo, groesste };
+}

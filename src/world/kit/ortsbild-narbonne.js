@@ -109,7 +109,7 @@ function wandbrunnen(b, x) {
     for (let i = 0; i < 7; i++) { const a = PI * (i + 0.5) / 7; F.rod([x, 3.05, z + 0.6], [x + Math.cos(a) * 0.76, 3.05 + Math.sin(a) * 0.76, z + 0.64], 0.09, rippe, { seg: 4 }); }
     for (const [u, y, r] of [[-0.3, 1.75, 0.24], [0.3, 1.75, 0.24], [0, 2.2, 0.26]]) F.ball(x + u, y, z + 0.62, r, rippe, { ws: 6, hs: 5 });
   }
-  F.box(x, 0, z + 1.5, 5.2, 0.86, 2, grau, { skip: 'kb', top: false });
+  F.box(x, 0, z + 1.5, 5.2, 0.86, 2, grau, { skip: 'kbt' });
   F.box(x, 0.86, z + 2.36, 5.4, 0.16, 0.36, hell, { bottom: true });
   beide(s => F.box(x + s * 2.52, 0.86, z + 1.36, 0.36, 0.16, 1.64, hell, { bottom: true }));
   W.poolRect(x, 0.92, z + 1.36, 4.66, 1.64, mix(SURF, LACK.see, 0.2), { rings: 0.05 });
