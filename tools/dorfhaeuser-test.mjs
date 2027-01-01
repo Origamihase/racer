@@ -11,6 +11,7 @@
 //  4. Erdgeschoss: Keine Tür steckt im Sockel, keine Wand endet über dem Boden, kein Teil hängt in der Luft.
 //  5. Himmel: Man sieht nirgends durch das Haus, auch nicht dicht an der Wand entlang (rote Scheune, das Dach 36 cm über der Mauer).
 //  6. Flimmern: In keiner der drei Formen liegen zwei Farben in einer Ebene oder so dicht, dass sie in der Ferne die Plätze tauschen.
+//  7. Licht: In keinem Haus mit acht oder mehr Fenstern gehen nachts alle zusammen an oder aus (Ranch House, in drei von zehn Lagen).
 import { installDom } from './lib/fakedom.mjs';
 import { tauscht } from './lib/buendig.mjs';
 import { flaechen, flimmern } from './lib/ebenen.mjs';
@@ -24,7 +25,9 @@ installDom();
 await import('../src/curve.js');
 const { DorfBau, DECKE, FASSADE, HOLZ, PAL, geschoss, hof, krueppelwalm } = await import('../src/world/kit/dorfbau.js');
 const { BAUTEN } = await import('../src/world/kit/dorfbauten.js');
+const { LICHT } = await import('../src/world/kit/dorfstoff.js');
 const { GARTEN } = await import('../src/world/kit/dorfgarten.js');
+const { KIRCHEN } = await import('../src/world/kit/dorfkirchen.js');
 merken(DorfBau);
 
 // Angesehen und in Ordnung: je Suche die Bauten mit der Zahl ihrer Funde (streif: Bildpunkte)
@@ -43,6 +46,7 @@ const BEKANNT = {
   streif: { schwarzwaldhof: 1226, bernerhaus: 642, gorskihaus: 553 }, // (zwischen den Stäben der Lauben hindurch)
   flimmern: {},
   tausch: {},
+  licht: {},
 };
 // Bildpunkte eines Full-HD-Bilds, darunter fällt es nicht auf (himmel: neben dem Ende eines Balkens oder Sockels sieht man überall ein paar vorbei)
 const GRENZE = { himmel: 125, streif: 250, flimmern: 20, tausch: 100 };
@@ -59,8 +63,15 @@ const ABSTAND = [[20, 120], [120, 300], [300, 700]];
 const puffer = (w) => ({ vorn: new Float32Array(w * w), rueck: new Float32Array(w * w), loch: new Uint8Array(w * w) });
 const [gross, klein] = [puffer(350), puffer(360)];
 
+/** In welchem Anteil aller Lagen brennt in einem Haus überall oder nirgends Licht? nr: die Nummern seiner Fenster (dorfstoff.js, drei von sieben hell). */
+function einerlei(nr) {
+  const p = nr.map((n) => (n * 0.618034) % 1).sort((x, y) => x - y);
+  const luecken = p.map((v, i) => (p[i + 1] ?? p[0] + 1) - v);
+  return luecken.reduce((s, l) => s + Math.max(0, l - LICHT), 0) + Math.max(0, LICHT - 1 + Math.max(...luecken));
+}
+
 /** Alles, was an einem Bau auffällt: [[Suche, Zahl (Bildpunkte oder 1), Text] …]. */
-function suche(baue, [breit, tief], { garten = false } = {}) {
+function suche(baue, [breit, tief], { garten = false, kirche = false } = {}) {
   const out = [];
   const halb = Math.hypot(breit, tief) / 2;
   for (const stufe of [0, 1, 2]) {
@@ -76,6 +87,9 @@ function suche(baue, [breit, tief], { garten = false } = {}) {
     const t = tauscht(tris, { ab: ABSTAND[stufe][0], bis: ABSTAND[stufe][1], beginn: 0.5, blicke: RUNDUM });
     if (t.px > 0) out.push(['tausch', t.px, `${FORM[stufe]}: ${t.px.toFixed(0)} Bildpunkte tauschen die Plätze, am meisten bei ${t.wo}`]);
     if (stufe) continue;
+    const nr = bereiche.map((q) => q[2]).filter((v) => v > 0);
+    const gleich = nr.length < 8 || kirche ? 0 : einerlei(nr); // (in einer Kirche brennt überall Licht oder nirgends)
+    if (gleich > 0.01) out.push(['licht', 1, `seine ${nr.length} Fenster sind in ${(gleich * 100).toFixed(0)} % aller Lagen alle dunkel oder alle hell`]);
     const n = netz(g);
     for (const e of eingaenge ?? []) {
       const weit = wegfrei(n, e);
@@ -111,6 +125,7 @@ for (const [art, was, baue] of nur ? [] : [
   ['himmel', 'eine Lücke in der Vorderwand', (b) => { b.F.box(0, 0, 0, 9, 3, 8, FASSADE.sand, { skip: 'f' }); for (const s of [-1, 1]) b.F.rect(s * 2.35, 0, 4, 4.3, 3, FASSADE.sand); }],
   ['streif', 'ein Dach 40 cm über der Mauer, von unten gesehen', (b) => { geschoss(b, 9, 8, 0, 2.9, { col: FASSADE.sand }); b.at(0, 0, 0, Math.PI / 2, () => krueppelwalm(b, 8, 9, 0, 3.3, 4, { col: DECKE.rot })); }],
   ['flimmern', 'zwei Bretter in einer Ebene', dazu((b) => { b.F.box(0, 0, 6, 3, 1.4, 0.1, PAL.timber); b.F.rect(0, 0.2, 6.05, 1.5, 1, PAL.concrete); })],
+  ['licht', 'zehn Fenster mit derselben Nummer', (b) => { haus({ v: ['FFTFF'], k: ['FFFFF'] })(b); for (const q of b.scheiben) q[2] = 5; }],
   ['tausch', 'eine Tafel 4 mm vor ihrer Platte', dazu((b) => { b.F.box(0, 0, 6, 3, 2, 0.1, PAL.timber); b.F.rect(0, 0.2, 6.054, 2.6, 1.6, PAL.concrete); })],
 ]) {
   const funde = suche(baue, [9.6, 9]);
@@ -124,7 +139,7 @@ let bauten = 0;
 for (const [name, m] of Object.entries(BAUTEN)) {
   if (nur && nur !== name) continue;
   bauten++;
-  const funde = suche(m.baue, m.mass, { garten: name in GARTEN });
+  const funde = suche(m.baue, m.mass, { garten: name in GARTEN, kirche: name in KIRCHEN });
   for (const art of arten) {
     const hier = funde.filter((f) => f[0] === art).sort((a, b) => b[1] - a[1]);
     const bekannt = BEKANNT[art][name] ?? 0;

@@ -23,6 +23,7 @@ import { BACKSTEIN, BRUCHSTEIN, QUADER, DACH, formWert, weichheit } from '../../
 export { arch, archWin, clock, onion, weathercock } from './haus-bau.js';
 export { PAL, CITY, BACKSTEINE, DECKE, FASSADE, HOLZ, LACK, REET, STEIN, mix };
 
+const SALZ = 322; // (Nummern der Fenster, DorfBau.merke)
 /** Kennzahlen des Attributs fenster (dorfstoff.js). */
 export const WAND = 0.25;
 export const DACHTON = 0.5;
@@ -106,11 +107,14 @@ export class DorfBau extends Bau {
     return this.merke(von, x, y, o.shop);
   }
 
-  /** Was seit der Ecke von in b.G liegt, ist die Scheibe bei (x, y) mit allem, was in ihr hängt. */
+  /**
+   * Was seit der Ecke von in b.G liegt, ist die Scheibe bei (x, y) mit allem, was in ihr hängt. Ihre Nummer folgt aus der Stelle, nah und fern dieselbe;
+   * nach ihr brennt dort Licht (dorfstoff.js). SALZ streut die Nummern so, dass in keinem Haus mit acht oder mehr Fenstern alle zusammen an- oder ausgehen.
+   */
   merke(von, x, y, immer = false) {
     const e = this.m.elements;
     const [X, Y, Z] = [0, 1, 2].map((k) => e[k] * x + e[4 + k] * y + e[12 + k]);
-    const nr = 1 + (((Math.round(X * 2.3) * 73856093) ^ (Math.round(Y * 1.7) * 19349663) ^ (Math.round(Z * 2.9) * 83492791)) >>> 0) % 97;
+    const nr = 1 + (((Math.round(X * 2.3) * 73856093) ^ (Math.round(Y * 1.7) * 19349663) ^ (Math.round(Z * 2.9) * 83492791) ^ SALZ) >>> 0) % 97;
     this.scheiben.push([von, this.G.ecken, immer ? -1 : nr]);
     return this;
   }
