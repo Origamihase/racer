@@ -712,7 +712,7 @@ function kopenhagen(b, pass, rnd) {
 }
 
 // Neptunbrunnen: großes Vierpassbecken aus rotem Granit auf Stufen, vier Frauen am Rand. In der Mitte tragen Tritonen die Muschel mit Neptun, darunter Wassertiere.
-function berlin(b) {
+function* berlin(b) {
   const { F } = b;
   roh(b, () => F.lathe(0, 0, 0, [[7.15, 0.09], [7.15, 0.21], [7.1, 0.25], [6.65, 0.25], [6.65, 0.37], [6.6, 0.41], [2, 0.41]], PAL.concrete, { seg: b.lod ? 24 : 64, top: false, ks: [0.75, 0.92, 1, 1, 0.92, 1, 1] }));
   const wy = 1.02;
@@ -726,6 +726,7 @@ function berlin(b) {
   }));
   // vier Tritonen stemmen die Muschel, dazwischen Rosshufe wie Flossen
   for (let i = 0; i < 4; i++) {
+    if (i % 2 === 0) yield;
     const a = i * PI / 2 + PI / 4;
     mensch(b, 'dunkel', sin(a) * 1.12, 1.55, cos(a) * 1.12, a, 1.55, { hair: LOCKEN, shirt: grau(190), pose: { ar: [0.42, 0.88, -0.1], al: [-0.42, 0.88, -0.1], fr: [0.18, 0.064, 0.1], fl: [-0.18, 0.064, 0.1] } }, (bb, P) => {
       bb.F.ball(P.head[0], P.head[1] - P.hr * 0.5, P.head[2] + P.hr * 0.5, P.hr * 0.6, grau(120), { ws: 8, hs: 5, sy: 1.2, sz: 0.75 });
@@ -736,6 +737,7 @@ function berlin(b) {
       }
     });
   }
+  yield;
   // die Muschel: gewellter Rand
   const y = 3.02;
   erz(b, 'dunkel', () => {
@@ -768,6 +770,7 @@ function berlin(b) {
   });
   // hohe Bögen aus der Muschel
   kreis(8, 1.66, (x, z, a) => bogen(b, [x, y + 0.72, z], [sin(a) * 1.55, 3.35, cos(a) * 1.55], wy, 0.055), PI / 8);
+  yield;
   // vier Wassertiere: Schlange, Robbe, Schildkröte und Krokodil
   const tier = [
     () => {
@@ -805,6 +808,7 @@ function berlin(b) {
   });
   // vier Frauen sitzen auf dem Rand zwischen den Bögen: Rhein, Elbe, Oder und Weichsel
   for (let i = 0; i < 4; i++) {
+    if (i % 2 === 0) yield;
     const a = i * PI / 2 + PI / 4;
     const r = 4.62;
     F.lathe(sin(a) * r, 0.4, cos(a) * r, [[0.52, 0], [0.5, 0.5], [0.58, 0.62], [0.58, 0.7]], STONE, { seg: 12, ks: [0.85, 1, 1.05, 1.05] });
@@ -1421,7 +1425,7 @@ function basel(b) {
 }
 
 // Kohlbrunnen: ein geschwungenes Vieleck auf drei Stufen, darin zwei Schalen übereinander. Unten stehen vier Männer, oben halten Löwen die Kugel mit dem Adler.
-function prag(b) {
+function* prag(b) {
   const { F } = b;
   // Umriss aus vier Bögen, davor vier gerade Ecken
   const umriss = (r) => {
@@ -1457,6 +1461,7 @@ function prag(b) {
   for (let i = 0; i < n; i++) idx.push(0, 1 + i, 1 + (i + 1) % n);
   F.mesh(ecke.flatMap(([x, z]) => [x, y + 0.2, z]), null, idx, STONE, { k: 0.62 });
   b.W.poolNetz(0, wy, 0, ecke, idx, 1.6, SURF, { hit: 1.4, rings: 0.8 });
+  yield;
   // Kugeln auf Pfeilern an den Ecken, Fruchtgehänge an den Bögen
   for (let i = 0; i < 4; i++) {
     const e = i * PI / 2 + PI / 4;
@@ -1479,12 +1484,14 @@ function prag(b) {
   const y1 = wy + 0.32;
   F.lathe(0, 0, 0, [[0.34, y1], [0.3, y1 + 1.2], [0.46, y1 + 1.36]], STONE, { seg: 12, top: false, ks: [0.8, 0.9, 1] });
   for (let i = 0; i < 4; i++) {
+    if (i % 2 === 0) yield;
     const a = i * PI / 2 + PI / 4;
     mensch(b, 'stein', sin(a) * 0.52, y1, cos(a) * 0.52, a, 1.4, { hair: LOCKEN, shirt: grau(200), pose: { ar: [0.45, 0.8, -0.2], al: [-0.42, -0.4 - 0.3 * (i % 2), 0.4], fr: [0.12, 0.064, 0.05], fl: [-0.12, 0.064, 0] } }, (bb) => bb.F.lathe(0, 0.42, 0, [[0.26, 0], [0.225, 0.2]], grau(170), { seg: 10, top: false, bottom: true }));
   }
   const y2 = y1 + 1.3;
   const w2 = teller(b, y2, 1.38, 0.44);
   kreis(b.lod ? 8 : 16, 1.35, (x, z, a) => F.ball(x, y2 + 0.33, z, 0.09, STONE, { ws: 7, hs: 4, sy: 1.2, k: 1.03 }));
+  yield;
   // zwei Tritonen tragen die obere Schale
   F.lathe(0, 0, 0, [[0.42, y2 + 0.3], [0.4, w2 + 0.1], [0.26, w2 + 0.2], [0.2, w2 + 1.0]], STONE, { seg: 12, ks: [0.8, 1, 1, 0.95] });
   for (const k of [-1, 1]) {
@@ -1493,6 +1500,7 @@ function prag(b) {
   }
   const y3 = w2 + 0.92;
   const w3 = teller(b, y3, 0.78, 0.28);
+  yield;
   // die Löwen mit der Kugel
   F.cyl(0, y3 + 0.18, 0, 0.3, 0.26, 0.2, STONE, { seg: 12 });
   erz(b, 'stein', () => b.organisch(() => {

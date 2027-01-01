@@ -21,6 +21,17 @@ Build, ESLint und alle elf von `--geaendert` ermittelten Prüfstände grün. Gep
 
 Beim breiteren lokalen Lauf erreichten die vier Teile von `citykit-orte` und `platzladen-orte` unter paralleler Last die Grenze von 900 Sekunden. `startorte` war nach der Wiederholung in 797 Sekunden grün. [Abgesprochen](https://github.com/Origamihase/racer/issues/541#issuecomment-8263288076) ist der vollständige Lauf im gemeinsamen PR. Vor dem Merge auch Browser, Safari, Szenen, Dauerfahrt und Rüttel-Probe abwarten. Die Verfolgerkamera beim Einscheren ist für Lauf 72 vorgesehen. Der noch offene Fall an der Einmündung nach der Ausfahrt ist in [#541](https://github.com/Origamihase/racer/issues/541#issuecomment-8257741367) beschrieben.
 
+## Kurze Hänger auf der Anfahrt · #549
+
+[Auftrag](https://github.com/Origamihase/racer/issues/549#issuecomment-8265737160) und [Messung auf dem Laptop](https://github.com/Origamihase/racer/issues/680#issuecomment-8264887779). Zweig `codex/haenger-3` auf `c32f547c` für Lauf 76.
+
+- Der Gehweg berechnet erst die straßenseitige, nach einer Pause die hausseitige Bahn. Die zweite braucht die Lage der ersten. In der unteren Navi-Zeile stand vor dem Lunabrunnen bei Platz für 15 px achtmal derselbe Text zur Messung an. Nun reicht die Messung der kleinsten Schrift. Schon gemessene Zielnamen verwenden diese Breite weiter.
+- Der Blitzer nimmt das Foto weiterhin im Blitzbild auf. Erst im folgenden Bild übernimmt `toBlob` die Pixel, bevor ein neues Foto die gemeinsame Leinwand benutzen darf. In Chromium mit zwei aufeinanderfolgenden Blitzen bei 131 und 132 km/h waren die Aufrufe vorher in Bild 1 und 2, danach in 2 und 3 mit den richtigen Datenzeilen.
+- Lüneburg, Mikrofonbrunnen, Prag, Romanshorn, Friedrichshafen und Berlin entstehen in Teilen. Drehung, Figur und Steinfarbe gelten je Schritt, auch wenn zwei Orte einander abwechseln. Die Winterfassung des Mikrofonbrunnens und die Beete des Gartens ließen sich erst nach der zusätzlichen Trennung in `kit.vorbauen` auf mehrere Bilder verteilen.
+- `bildpausen` prüft die Gehwegspuren, sechs Textbreiten, verschachtelten Brunnenbau und Wintermodelle. Zusätzlich 24 Vergleiche mit der Vorbasis, je Brunnen mit und ohne Vorbau im Sommer und Winter. Die Zahlen in den Netzen und die Anzahl der Zufallswerte blieben gleich. Beim Vorbauen der 425 eigenen Ortsbrunnen kein Zugriff auf den Zufall der Fahrt.
+- Zusammen mit der Verfolgerkamera `27ef0168` in Chromium geprüft. Die sechs Fahrzeugtypen benötigten keine zusätzlichen Shader, beide Blitzerfotos stimmten. Separat im Browser für alle 427 Orte und die Anzeige ohne Ziel je drei Entfernungen gezeichnet. Auf 652 px Breite lagen zwischen Ziel und Kilometern mindestens 13 px. Für Zeiten auf der Adreno fehlen noch die Wiederholungsfahrten des Laptops.
+- Build, Lint, `raten`, `ortsraten`, alle drei Teile `gehende` und `bildpausen` grün. Die Rüttel-Probe für `bildpausen` lief mit 1, 2 und 3 und danach 863-mal weiter. Beim Wiederholen einzelner Abschnitte braucht der Test jeweils zwei neue Gehwege. Er prüft nun auch die gespiegelt gesetzte Sperre.
+
 ## Verkehr, Touch und Ansagen · Lauf 70
 
 [Auftrag und Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8248929083), auf dem gemeinsamen Stand `cc28bf29` aus Lauf 69.
