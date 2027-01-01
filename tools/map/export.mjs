@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { NUMMERN as WECHSEL } from './nummern.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const netz = JSON.parse(readFileSync(join(here, 'netz.json'), 'utf8'));
@@ -309,7 +310,7 @@ for (const k of placeKeys) if (!seen.has(k)) throw new Error('Ort hängt an kein
 
 // --- Straßen ------------------------------------------------------------------------------------------------
 const SPECIAL = {
-  FLTP: "Florida's Turnpike", TOMEI: 'Tōmei', BERNINA: 'Berninapass', JO15: 'Route 15', MT1: 'Route 1', MX85: 'MEX 85',
+  FLTP: "Florida's Turnpike", TOMEI: 'Tōmei', BERNINA: 'Berninapass', JO15: 'Route 35', MT1: 'Route 1', MX85: 'MEX 85',
   TF1: 'TF-1', AP7: 'AP-7', AP68: 'AP-68', RV3: 'Rv3', RV40: 'Rv40', VT9: 'Vt9', VT5: 'Vt5', Z_TUNNEL: 'Eurotunnel', Z_SYLT: 'Autozug',
 };
 function roadLabel(r) {
@@ -449,6 +450,27 @@ const EDGES = netz.edges.map((e, i) => {
   return e.spielKm !== undefined ? [a, b, r, e.km, coarse[i], tA, tB, e.spielKm] : [a, b, r, e.km, coarse[i], tA, tB];
 });
 
+// --- Nummern, die unterwegs wechseln (nummern.mjs): je Etappe die Nummer an ihren beiden Enden -------------------------
+const NUMMERN = [];
+{
+  const belegt = new Set();
+  for (const [road, a, b, na, nb = na] of WECHSEL) {
+    const r = netz.roads[roadIdx.get(road)];
+    const von = r ? r.nodes.indexOf(a) : -1;
+    const bis = r ? r.nodes.indexOf(b) : -1;
+    if (von < 0 || bis <= von) throw new Error(`nummern.mjs: ${road} führt nicht von ${a} nach ${b}`);
+    if (na !== nb && bis !== von + 1) throw new Error(`nummern.mjs: ${road} wechselt zwischen ${a} und ${b} auf mehr als einer Etappe`);
+    for (let k = von; k < bis; k++) {
+      const [x, y] = [r.nodes[k], r.nodes[k + 1]];
+      const i = netz.edges.findIndex((e) => e.road === road && ((e.a === x && e.b === y) || (e.a === y && e.b === x)));
+      if (i < 0 || belegt.has(i)) throw new Error(`nummern.mjs: ${road}, ${x} → ${y}: ${i < 0 ? 'keine Etappe' : 'zweimal'}`);
+      belegt.add(i);
+      NUMMERN.push(netz.edges[i].a === x ? [i, na, nb] : [i, nb, na]);
+    }
+  }
+  NUMMERN.sort((p, q) => p[0] - q[0]);
+}
+
 // --- Zusätzliche Ladeparks (tools/map/ladeparks.mjs): Knoten, an denen ohnehin ein Ladepark liegt ---------------------
 const LADEPARKS = (netz.ladeparks ?? []).map((k) => {
   if (!nodeIdx.has(k)) throw new Error('Ladepark an unbekanntem Knoten: ' + k);
@@ -469,6 +491,8 @@ const data =
   lines('NODES', NODES) +
   lines('ROADS', ROADS) +
   lines('EDGES', EDGES) +
+  '// Nummern, die unterwegs wechseln (tools/map/nummern.mjs): [Kante, Nummer bei Knoten a, Nummer bei Knoten b]\n' +
+  lines('NUMMERN', NUMMERN) +
   '// Knoten mit zusätzlichem Ladepark (tools/map/ladeparks.mjs, src/map/parks.js placeParks)\n' +
   `export const LADEPARKS = ${JSON.stringify(LADEPARKS)};\n`;
 

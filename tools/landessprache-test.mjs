@@ -48,7 +48,7 @@ const { folien, fremdeFolien } = await import('../src/models/aufschriften.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { SAUF } = await import('../src/world/kit/sauf.js');
 const { parkPlan, townPlan } = await import('../src/world/xxl/towns.js');
-const { COST, deRoad, deTo, deTowards, edges, nodes, places, townLen } = await import('../src/map/graph.js');
+const { COST, deLabel, deRoad, deTo, deTowards, edges, nodes, places, townLen } = await import('../src/map/graph.js');
 const { PARKS } = await import('../src/map/parks.js');
 const { tafelBild } = await import('../src/world/xxl/signs.js');
 const { boardOf, sectionSigns } = await import('../src/world/xxl/signplan.js');
@@ -106,7 +106,7 @@ const erlaubt = new Map();
 const UEBERALL = ['PIZZA 24/7', '0190 …', '0190', 'SKYLINETV', 'LIVE', 'ON AIR', '66° 33′ N', 'WC', 'P', 'H', 'EDDEBBIE’SED DEBBIE’S', 'WATER MASSAGE', 'Check-in'];
 function darf(lang) {
   if (!erlaubt.has(lang)) {
-    const namen = [...places, ...nodes, ...PARKS].map((p) => p.name).concat(edges.flatMap((e) => [deRoad(e.i * 2).label, deRoad(e.i * 2 + 1).label]))
+    const namen = [...places, ...nodes, ...PARKS].map((p) => p.name).concat(edges.flatMap((e) => [deLabel(e.i * 2), deLabel(e.i * 2 + 1)]))
       .concat(edges.filter((e) => COST.transit[e.kind]).flatMap((e) => [e.a, e.b].map((n) => `${deRoad(e.i * 2).label} nach ${nodes[n].name}`)));
     const alle = [...Object.keys(WOERTER), ...namen].map((t) => uebersetzt(t, lang));
     for (const [, n] of Object.entries(KAMMER)) alle.push(inSprache(lang, () => centWort(Math.round(n.preis * 100))));
@@ -258,7 +258,7 @@ function liesBild(bild, lang, wo) {
   }
   for (const n of nodes) {
     const park = PARKS.find((p) => p.node === n.i)?.name;
-    const exits = n.edges.map((de) => ({ road: deRoad(de).label, kind: deRoad(de).kind, towards: deTowards(de).name }));
+    const exits = n.edges.map((de) => ({ road: deLabel(de), kind: deRoad(de).kind, towards: deTowards(de).name }));
     const orte = n.places.map((p) => places[p.place].name);
     const vorweg = ['Ausfahrt ' + n.name, 'Autobahnende'].map((title) => ({ kind: 'vorweg', node: n.i, board: boardOf({ title, no: 12, name: n.name, exits, places: orte, park }, 1000) }));
     if (spracheBei({ node: n.i }) === 'de') {

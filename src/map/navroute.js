@@ -7,7 +7,7 @@
 // NavModel hält dazu, was Navi, große Karte und HUD-Zeile brauchen: Lage und Kurs des Autos (über eine Sehne
 // geglättet, damit der Kurs an Knicken nicht zuckt), die geplante Route bis zum Ziel, den gefahrenen Weg, die Orte
 // entlang der Route, Überfahrten (Fähre, Autozug, Flug) als Hüpfer und die Ansage für das Navi. Läuft auch unter Node.
-import { nodes, places, deKind, deTo, deRoad, deTowards, stateOfNode, nodeTitle } from './graph.js';
+import { nodes, places, deKind, deTo, deRoad, deLabel, deTowards, stateOfNode, nodeTitle } from './graph.js';
 import { project, edgeLine, kmPerUnit, polyLength, PLACE_BY_INDEX, townKm } from './mapview.js';
 import { PARKS, parkBoard, postName } from './parks.js';
 import { goalName } from '../world/kit/layout.js';
@@ -1649,7 +1649,7 @@ export class NavModel {
     let towards = '';
     let kind = '';
     if (next) {
-      road = deRoad(next.de).label;
+      road = trip.roadAt(next);
       towards = deTowards(next.de).name;
       kind = next.kind;
     } else if (then && (then.type === 'ab' || then.type === 'land')) {
@@ -1692,12 +1692,12 @@ export class NavModel {
    * fährt, ist auf keiner „Ausfahrt“.
    */
   roadName(sec) {
-    if (sec.de >= 0 && (sec.kind === 'ab' || sec.kind === 'land')) return deRoad(sec.de).label + ' Richtung ' + deTowards(sec.de).name;
+    if (sec.de >= 0 && (sec.kind === 'ab' || sec.kind === 'land')) return this.trip.roadAt(sec) + ' Richtung ' + deTowards(sec.de).name;
     if (sec.kind === 'zub' || sec.kind === 'conn' || sec.kind === 'auf') {
       const next = this.trip.cur.sections.find((c) => c.s0 >= sec.s1 && (c.kind === 'ab' || c.kind === 'land' || c.kind === 'stadt' || c.kind === 'park'));
       if (next && next.kind === 'park') return 'Richtung ' + PARKS[next.park].name;
       if (next && next.kind === 'stadt' && next.place >= 0) return 'Richtung ' + places[next.place].name;
-      if (next && next.kind !== 'stadt' && next.de >= 0) return (next.kind === 'ab' ? 'Auffahrt ' : 'Weiter auf der ') + deRoad(next.de).label;
+      if (next && next.kind !== 'stadt' && next.de >= 0) return (next.kind === 'ab' ? 'Auffahrt ' : 'Weiter auf der ') + deLabel(next.de);
       // aus dem Ort hinaus, solange die Fahrt die Straße hinter dem Zubringer noch nicht geplant hat
       if (sec.kind === 'zub' && sec.back) return 'Der Straße folgen';
     }

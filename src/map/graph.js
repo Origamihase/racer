@@ -1,7 +1,7 @@
 // Die Karte von „Navi ferngesteuert XXL“ als Graph: Orte aus dem SkylineTV-LIVE-Wiki, verbunden durch echte
 // Autobahnen und Landstraßen, dazu Fähren, Autozüge und Luftfracht. Knoten sind Ausfahrten, Kreuze und Endpunkte.
 // Diese Datei kennt nur die Karte (keine Grafik, kein Spielzustand) und läuft auch unter Node.
-import { PLACES, NODES, ROADS, EDGES } from './data.js';
+import { PLACES, NODES, ROADS, EDGES, NUMMERN } from './data.js';
 
 export const KINDS = ['ab', 'land', 'faehre', 'zug', 'flug'];
 export const NODE_KINDS = ['ort', 'as', 'kreuz', 'via', 'rast'];
@@ -33,7 +33,9 @@ export const edges = EDGES.map(([a, b, road, km, pts, tA, tB, spielKm], i) => ({
   spielKm, // Stück einer sehr langen, gestauchten Etappe (Rasthof dazwischen): sein Anteil an deren Spiellänge, sonst undefined
   pts, // Zwischenpunkte [Breite, Länge] von a nach b
   towards: [tB, tA], // Fernziel (Knoten) je Fahrtrichtung: [a→b, b→a]
+  nummern: null, // [Nummer bei a, Nummer bei b], wo sie anders heißt als ihre Straße (deLabel)
 }));
+for (const [i, a, b] of NUMMERN) edges[i].nummern = [a, b];
 for (const n of nodes) for (const p of n.places) Object.assign(places[p.place], { node: n.i, zubKm: p.zubKm });
 
 // --- Gerichtete Kanten: de = 2·Kante + Richtung (0: a→b, 1: b→a) ---------------------------
@@ -43,6 +45,17 @@ export const deTo = (de) => (de & 1 ? edges[de >> 1].a : edges[de >> 1].b);
 export const deRev = (de) => de ^ 1;
 export const deKind = (de) => edges[de >> 1].kind;
 export const deRoad = (de) => roads[edges[de >> 1].road];
+/**
+ * Nummer der Straße am Anfang der gerichteten Kante de, wie sie dort auf den Schildern steht; am Ende der Kante gilt
+ * deLabel(deRev(de)). Eine Straße der Karte (roads) ist ein durchgehender Linienzug mit einem Namen, in Wirklichkeit
+ * heißt sie hinter der Grenze anders (A6 → D5) oder läuft ein Stück auf einer anderen (tools/map/nummern.mjs). Für
+ * Schilder, Navi und Karte immer diese Nummer, nie deRoad(de).label; die Ausfahrten zählen weiter je Linienzug
+ * (exitNumber). Der Eintrag auf einer Etappe wechselt in ihrer Mitte, wo das Spiel auch die Grenze zieht (trip.js roadAt).
+ */
+export const deLabel = (de) => {
+  const e = edges[de >> 1];
+  return e.nummern ? e.nummern[de & 1] : roads[e.road].label;
+};
 /** Fernziel in Fahrtrichtung (für blaue Schilder). */
 export const deTowards = (de) => nodes[edges[de >> 1].towards[de & 1]];
 for (const e of edges) {

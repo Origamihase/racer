@@ -275,6 +275,33 @@ Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
     node tools/map/ladeparks.mjs
     npm run map
 
+### Straßennummern (`nummern.mjs`)
+
+Eine Straße in `netz.json` ist ein durchgehender Linienzug mit einem Namen (`roadLabel` in `export.mjs`). In
+Wirklichkeit wechselt ihre Nummer an der Grenze (A6 → D5) oder wo sie ein Stück auf einer anderen läuft (A30 → A1).
+`nummern.mjs` nennt die Etappen, auf denen sie anders heißt als der Linienzug; `export.mjs` löst die Namen auf
+(`NUMMERN` in `data.js`) und bricht bei unbekannten oder doppelten Etappen ab. Schilder, Navi, OMI und Karte fragen
+nur `deLabel` (`graph.js`) und `roadAt` (`trip.js`): Auf einer Etappe über die Grenze wechselt die Nummer in der Mitte,
+wo das Spiel auch das Land wechselt. Die Nummern der Ausfahrten zählen weiter je Linienzug (`exitNumber`).
+
+Die Unterlage liest dieses Skript aus OpenStreetMap (über Overture Maps, rund sechs Minuten):
+
+    python3 -I tools/map/quelle/strassennummern.py --arbeit <Arbeitsordner>
+
+Es sucht zu zehn Punkten jeder Etappe die nächsten Straßen mit Nummer und nennt jede, an der das Spiel etwas anderes
+zeigt. Im Lauf vom 01.01.2027 stimmt die Nummer auf 659 der 1.061 Etappen an mindestens neun von zehn Punkten; die
+übrigen sind von Hand entschieden. Bei den meisten führt Overture keine Nummer (123 deutsche Autobahnetappen, ganz
+Norwegen und Jordanien), bei anderen läuft der Linienzug neben der Straße. Nicht aus OpenStreetMap stammen:
+
+- die B34 zwischen Lörrach und Schaffhausen: Regierungspräsidium Freiburg
+  ([Wyhlen](https://rp.baden-wuerttemberg.de/rpf/abt2/ref24/planfeststellung/b34-neubau-ortsumfahrung-grenzach-wyhlen/api/pdf),
+  [Oberlauchringen](https://rp.baden-wuerttemberg.de/rpf/service/presse/pressemitteilungen/artikel/lueckenschluss-des-radwegs-in-der-ortsdurchfahrt-oberlauchringen-b-34-kreis-waldshut/api/pdf))
+- die Route 35 in Jordanien, der King's Highway: [Highway 35](https://www.wikiwand.com/en/articles/Highway_35_(Jordan))
+
+Wo in Wirklichkeit nur eine Landesstraße fährt, die auf deutschen Schildern keine Nummer trägt (Niebüll – Dagebüll,
+Binz – Prora, Haunetal – Bad Hersfeld), bleibt die Bundesstraße, von der sie abgeht. `tools/nummern-test.mjs` prüft, dass
+an jedem Knoten eine Nummer steht, die es in seinem Land gibt, und dass jede neue Etappe über eine Grenze entschieden ist.
+
 ### Quellen und Lizenzen
 
 - Straßenverläufe: Natural Earth (gemeinfrei)
@@ -287,6 +314,8 @@ Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
 - Flüsse in Europa: OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), über Overture Maps; `src/map/water-data.js`
   ist eine daraus abgeleitete Datenbank und steht damit unter der Open Database License
   (https://opendatacommons.org/licenses/odbl/). Seen und die Flüsse außerhalb Europas: Natural Earth (gemeinfrei)
+- Straßennummern je Etappe (`nummern.mjs`, `NUMMERN` in `src/map/data.js`): ebenfalls OpenStreetMap über Overture Maps
+  (© OpenStreetMap-Mitwirkende, ODbL)
 - Farbe des Bodens: Sentinel-2 L2A (Copernicus, als Cloud-Optimized GeoTIFF von Element 84 auf AWS Open Data):
   Contains modified Copernicus Sentinel data 2019–2021, Copernicus Sentinel data licence
   (https://ads.atmosphere.copernicus.eu/licences/ec-sentinel); ausgewählt mit ESA WorldCover 2021

@@ -7,7 +7,7 @@
 // gedrehten Navi kommen Namen, Schilder, Route, Auto und Ziel jedes Bild neu und stehen immer aufrecht.
 //
 // Kartenkoordinaten: project() aus graph.js (Mercator, x = Länge, y nach Süden, Einheit = Grad Länge am Äquator).
-import { places, nodes, edges, roads, project, distKm } from './graph.js';
+import { places, nodes, edges, project, distKm, deLabel } from './graph.js';
 import { Q, LAND, PATCHES, REGIONS, COUNTRIES, SEAS } from './land.js';
 import { FONT, drawShield, drawTransitBadge } from './symbols.js';
 import { SEITE, Warp } from './warp.js';
@@ -306,7 +306,7 @@ export function netData() {
         pts[i * 2 + 1] = p.y;
       });
     }
-    return { i: e.i, kind: e.kind, road: roads[e.road], pts, box: boxOf(pts), len: polyLength(pts) };
+    return { i: e.i, kind: e.kind, pts, box: boxOf(pts), len: polyLength(pts) };
   });
   // Zubringer: vom Knoten (Anschlussstelle) zum Ort, wenn er sichtbar abseits liegt. Entscheidend ist die Lage, nicht
   // zubKm: die Fahrt baut zu jedem Ort einen Zubringer, und ein paar Orte liegen trotz kurzem zubKm Kilometer neben
@@ -318,11 +318,16 @@ export function netData() {
     const b = project(p.lat, p.lon);
     feeders.push({ pts: Float64Array.of(a.x, a.y, b.x, b.y), place: p.i });
   }
-  // Schilder und Bildzeichen: in der Mitte jeder Etappe (Straßen) bzw. jeder Überfahrt
+  // Schilder und Bildzeichen: in der Mitte jeder Etappe (Straßen) bzw. jeder Überfahrt; wechselt die Nummer unterwegs
+  // (graph.js deLabel), trägt jede Hälfte ihr eigenes Schild
   const marks = [];
   for (const l of lines) {
-    const m = polyAt(l.pts, 0.5);
-    marks.push({ edge: l.i, x: m[0], y: m[1], kind: l.kind, text: l.road.label, cc: l.road.cc, len: l.len });
+    const a = deLabel(l.i * 2);
+    const b = deLabel(l.i * 2 + 1);
+    for (const [t, text, key] of a === b ? [[0.5, a, 's' + l.i]] : [[0.25, a, 's' + l.i + 'a'], [0.75, b, 's' + l.i + 'b']]) {
+      const m = polyAt(l.pts, t);
+      marks.push({ edge: l.i, key, x: m[0], y: m[1], kind: l.kind, text, len: a === b ? l.len : l.len / 2 });
+    }
   }
   marks.sort((a, b) => b.len - a.len);
   NET = { lines, feeders, marks };

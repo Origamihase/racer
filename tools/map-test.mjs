@@ -5,7 +5,7 @@ import {
   project, unproject, REGIONS, landData, onLand, PLACES, PLACE_BY_INDEX, View, placeLabels, menuLayout, bucketOf,
   bucketMin, bucketScale, visiblePlaces, dotRadius, useEdgeShapes, countryName, kmPerUnit, MapPainter,
 } from '../src/map/mapview.js';
-import { places, nodes, edges, deRev, deRoad, deTowards, nodeTitle } from '../src/map/graph.js';
+import { places, nodes, edges, deRev, deLabel, deTowards, nodeTitle } from '../src/map/graph.js';
 import { Line, fmtRoad, fmtKm, fmtOdo, fmtDistance, NavModel, TRAIL } from '../src/map/navroute.js';
 import { MapDemo } from './mapdemo.mjs';
 import { goalName } from '../src/world/kit/layout.js';
@@ -454,7 +454,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
               th.type === 'ziel' ? sg.places.includes(places[th.place].name) && ins.sub === 'dann zum Ziel ' + places[th.place].name
                 : th.type === 'ab' || th.type === 'land'
                   ? th.wende
-                    ? ins.sub === 'dann wenden: ' + th.road + ' Richtung ' + th.towards && th.road === deRoad(f.de).label && th.towards === deTowards(deRev(f.de)).name
+                    ? ins.sub === 'dann wenden: ' + th.road + ' Richtung ' + th.towards && th.road === deLabel(deRev(f.de)) && th.towards === deTowards(deRev(f.de)).name
                     : ins.sub === 'dann ' + th.road + ' Richtung ' + th.towards && sg.exits.some((e) => e.road === th.road && e.towards === th.towards)
                   : sg.exits.some((e) => e.kind === th.type && e.towards === nodes[th.to].name) && ins.sub.endsWith(' nach ' + nodes[th.to].name);
             if (!hit) fail(`„${ins.sub}“ steht nicht auf dem Schild ${sg.title}: ${JSON.stringify(sg.exits)}`);
@@ -716,7 +716,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
           if (sec.kind === 'auf') {
             const ab = trip.cur.sections.find((c) => c.s0 >= sec.s1 && c.kind === 'ab');
             e.onramp++;
-            if (!ab || ins.head !== 'Auffahrt ' + deRoad(ab.de).label) fail(`Auffahrt ohne Ziel heißt „${ins.head}“`);
+            if (!ab || ins.head !== 'Auffahrt ' + deLabel(ab.de)) fail(`Auffahrt ohne Ziel heißt „${ins.head}“`);
           }
           continue;
         }

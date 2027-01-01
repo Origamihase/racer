@@ -2,10 +2,10 @@
 // Quellen und Wege stehen in tools/map/README.md („Quellen und Lizenzen“). Sechs der sieben Quellen bitten um einen
 // Nachweis dort, wo die Daten benutzt werden: GeoNames und ESA WorldCover (CC BY 4.0: Quelle und Lizenz nennen und
 // sagen, dass die Daten angepasst wurden), OpenStreetMap (ODbL: „© OpenStreetMap-Mitwirkende“ mit Link und Lizenz;
-// die Flüsse in water-data.js sind eine abgeleitete Datenbank), die Quellen der Höhenkacheln mit ihren Hinweisen
-// im Wortlaut, die Satellitenbilder von Sentinel-2 (ein vorgegebener Satz mit dem Jahr der Bilder; daraus sind die Farben in
-// src/world/xxl/bodenfarbe-daten.js) und d3-celestial (BSD: Copyright, Bedingungen und Haftungsausschluss im Wortlaut;
-// daraus sind die Sterne in src/world/sterne-daten.js).
+// die Flüsse in water-data.js und die Straßennummern aus tools/map/nummern.mjs sind abgeleitete Datenbanken), die
+// Quellen der Höhenkacheln mit ihren Hinweisen im Wortlaut, die Satellitenbilder von Sentinel-2 (ein vorgegebener Satz
+// mit dem Jahr der Bilder; daraus sind die Farben in src/world/xxl/bodenfarbe-daten.js) und d3-celestial (BSD:
+// Copyright, Bedingungen und Haftungsausschluss im Wortlaut; daraus sind die Sterne in src/world/sterne-daten.js).
 
 /**
  * Die Quellen der Karte: was (what), von wem (name, url), unter welcher Lizenz (license, optional mit licenseUrl oder
@@ -14,8 +14,8 @@
 export const MAP_SOURCES = [
   { what: 'Straßenverläufe, Küsten, Grenzen und Seen', name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', license: 'gemeinfrei' },
   {
-    what: 'Flüsse', name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', by: '© OpenStreetMap-Mitwirkende, über Overture Maps',
-    license: 'ODbL', licenseUrl: 'https://opendatacommons.org/licenses/odbl/', changed: 'zu Flussläufen zusammengesetzt, vereinfacht und ans Straßennetz angepasst',
+    what: 'Flüsse und Straßennummern', name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', by: '© OpenStreetMap-Mitwirkende, über Overture Maps',
+    license: 'ODbL', licenseUrl: 'https://opendatacommons.org/licenses/odbl/', changed: 'Flüsse zusammengesetzt, vereinfacht und ans Straßennetz angepasst, Nummern je Etappe ausgewählt',
   },
   {
     what: 'Orte (Lage und Einwohnerzahlen)', name: 'GeoNames', url: 'https://www.geonames.org/',
