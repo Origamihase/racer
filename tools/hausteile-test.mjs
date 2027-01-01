@@ -112,7 +112,7 @@ const farbe = (d, hex) => {
   };
   const LAEDEN = ['Bakery', 'Ice', 'Kiosk', 'Doner', 'Pharmacy', 'Books', 'Bank', 'Flowers', 'Veg', 'Cafe', 'Hair', 'Toys', 'Electro', 'Driving', 'Pizza', 'Travel'];
   const gruppen = {
-    großstadt: [Object.keys(STADTHAEUSER).filter((n) => !/-platz|-kai|-stufe/.test(n)), 663], // (für 20 Zeichen ist nirgends Platz, ohne vor einem Ladenschild zu hängen)
+    großstadt: [Object.keys(STADTHAEUSER).filter((n) => !/-platz|-kai|-hof|-stufe/.test(n)), 663], // (für 20 Zeichen ist nirgends Platz, ohne vor einem Ladenschild zu hängen)
     kleinstadt: [LAEDEN.flatMap((s) => ['shop' + s, ...REGIONS.map((r) => `shop${s}@${r}`)]), 384],
   };
   for (const [wo, [namen, soll]] of Object.entries(gruppen)) {
