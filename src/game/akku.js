@@ -625,8 +625,11 @@ export class Akku {
     // (liegt der Ort abseits des Wegs, ist er ein Abstecher: trip.restsAhead, wenn am Weg nichts in Reichweite ist)
     if (r.post >= 0) trip.setPost(r.post, !!r.abstecher);
     else trip.setStop(r.park);
+    // (Liegt er hinter dem Ziel, kennt nextRest ihn erst nach der Ankunft: Bis dahin gilt der Weg, mit dem er gewählt wurde.
+    // Codex beim Gegenprüfen von Code-Audit 11, R84-A195, 1.1.2027: Ohne ihn galt nach der Ankunft jeder Weg als neu, und OMI
+    // strich den Park elf Sekunden nach L als „auf dem neuen Weg zu weit“, mit 28 % Akku für 24 % Bedarf)
     const halt = trip.nextRest();
-    this.stoppS = halt && halt.planned ? trip.s + halt.m : -Infinity;
+    this.stoppS = trip.s + (halt?.planned ? halt : r).m;
     this.g.ui.dropKey('ladestopp');
     this.g.stats.stopsPlanned++;
     // (lautet, wie es ist, wenn OMI spricht: die Kilometer von dann; ist der Stopp inzwischen erreicht, gestrichen oder
