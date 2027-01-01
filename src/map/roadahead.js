@@ -341,7 +341,9 @@ export function curvePoint(L, d, X, out) {
   if (L.mirror) X = -X;
   if (n < 2 || d <= 0) {
     // hinter dem Auto: gerade zurück in der Richtung am Auto
-    const [tx, tz] = n >= 2 ? dir(L, 0) : [0, 1];
+    if (n >= 2) dir(L, 0);
+    const tx = n >= 2 ? DIR[0] : 0;
+    const tz = n >= 2 ? DIR[1] : 1;
     out[0] = tx * d + tz * X;
     out[1] = tz * d - tx * X;
     return out;
@@ -350,7 +352,9 @@ export function curvePoint(L, d, X, out) {
   let i = Math.floor(u);
   if (i >= n - 1) i = n - 2;
   const f = u - i;
-  const [tx, tz] = dir(L, Math.min(Math.max(f < 0.5 ? i - 0.5 + f : i + f - 0.5, 0), n - 1.0001));
+  dir(L, Math.min(Math.max(f < 0.5 ? i - 0.5 + f : i + f - 0.5, 0), n - 1.0001));
+  const tx = DIR[0];
+  const tz = DIR[1];
   const x = L.x[i] + (L.x[i + 1] - L.x[i]) * f;
   const z = L.z[i] + (L.z[i + 1] - L.z[i]) * f;
   // Normale nach rechts: (tz, −tx) bei x rechts, z voraus
@@ -358,24 +362,35 @@ export function curvePoint(L, d, X, out) {
   out[1] = z - tx * X;
   return out;
 }
-/** Richtung der Linie an der Stelle u (in Stützpunkten), weich zwischen den Sehnen. */
+/**
+ * Richtung der Linie an der Stelle u (in Stützpunkten), weich zwischen den Sehnen, in DIR: Das Navi biegt je Bild
+ * Tausende Punkte, neue Listen je Punkt waren ein großer Teil des Speichers, den Chrome aufräumen muss (#549).
+ */
+const DIR = [0, 1];
 function dir(L, u) {
   const i = Math.min(Math.max(Math.floor(u), 0), L.n - 2);
+  const j = Math.min(i + 1, L.n - 2);
   const f = Math.min(Math.max(u - i, 0), 1);
-  const a = chord(L, i);
-  const b = chord(L, Math.min(i + 1, L.n - 2));
-  const tx = a[0] + (b[0] - a[0]) * f;
-  const tz = a[1] + (b[1] - a[1]) * f;
-  const l = Math.hypot(tx, tz) || 1;
-  return [tx / l, tz / l];
-}
-function chord(L, i) {
-  const dx = L.x[i + 1] - L.x[i];
-  const dz = L.z[i + 1] - L.z[i];
-  const l = Math.hypot(dx, dz) || 1;
-  return [dx / l, dz / l];
+  // die Sehnen ab i und ab j
+  let ax = L.x[i + 1] - L.x[i];
+  let az = L.z[i + 1] - L.z[i];
+  let l = Math.sqrt(ax * ax + az * az) || 1;
+  ax /= l;
+  az /= l;
+  let bx = L.x[j + 1] - L.x[j];
+  let bz = L.z[j + 1] - L.z[j];
+  l = Math.sqrt(bx * bx + bz * bz) || 1;
+  bx /= l;
+  bz /= l;
+  const tx = ax + (bx - ax) * f;
+  const tz = az + (bz - az) * f;
+  l = Math.sqrt(tx * tx + tz * tz) || 1;
+  DIR[0] = tx / l;
+  DIR[1] = tz / l;
 }
 
+/** (Lage eines Punkts, für closeScene: lat) */
+const ORT = { frame: 0, x: 0, slope: 0 };
 /**
  * Alles in der Nahansicht: {roads: [{kind, role, fade, pts: [d, X, …], sec}], route: [d, X, …], trail: [d, X, …],
  * towns: [{place, sec, pts, streets: [{pts, w}], square: {d, X, r} | null, river: {name, near: [d, X, …], far: [d, X,
@@ -407,7 +422,7 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
   const sh = trip.shears();
   const scene = { roads: [], route: [], trail: [], towns: [], waters: [], works: [], marks: [], carX: 0 };
   const lat = (sec, so, x) => {
-    const l = trip.locate(sec, so, x);
+    const l = trip.locate(sec, so, x, ORT);
     const f = sh.get(l.frame);
     return f ? l.x + f.a + f.b * (so - s) : NaN;
   };
@@ -890,20 +905,24 @@ export function easeSteps(pts) {
     for (let i = 1; i <= 8; i++) {
       const d = st.d + (st.span * i) / 8;
       const X = xOn(d);
-      if (Number.isFinite(X)) extra.push(d, X);
+      if (Number.isFinite(X)) extra.push([d, X]);
     }
   }
-  const all = [];
-  for (let i = 0; i < base.length; i += 2) all.push([base[i], base[i + 1]]);
-  for (let i = 0; i < extra.length; i += 2) all.push([extra[i], extra[i + 1]]);
-  all.sort((a, b) => a[0] - b[0]);
+  extra.sort((a, b) => a[0] - b[0]);
   const out = [];
-  for (const [d, X] of all) {
+  const add = (d, X) => {
+    if (out.length && d - out[out.length - 2] <= 0.05) return;
     let c = 0;
     for (const st of steps) if (d >= st.d && d < st.d + st.span) c -= st.dx * (1 - smooth((d - st.d) / st.span));
-    if (out.length && d - out[out.length - 2] <= 0.05) continue;
     out.push(d, X + c);
+  };
+  // beide der Reihe nach, an derselben Stelle zuerst der Punkt der Linie
+  let e = 0;
+  for (let i = 0; i < base.length; i += 2) {
+    while (e < extra.length && extra[e][0] < base[i]) add(extra[e][0], extra[e++][1]);
+    add(base[i], base[i + 1]);
   }
+  for (; e < extra.length; e++) add(extra[e][0], extra[e][1]);
   return out;
 }
 

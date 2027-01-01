@@ -154,7 +154,7 @@ function markt(b) {
   F.box(0, D.y - 0.2 + D.blende, D.z0 + 0.06, M.w + 0.3, 0.1, 0.24, C.rand);
   b.at(0, 0, D.z0 + 0.13, 0, () => {
     const teile = near ? 4 : 1;
-    for (let i = 0; i < teile; i++) b.awning(-r + ((i + 0.5) * M.w) / teile, D.y - 0.12, M.w / teile, 1.0, 0.42, C.gruen, C.rand);
+    for (let i = 0; i < teile; i++) b.awning(-r + ((i + 0.5) * M.w) / teile, D.y - 0.12, M.w / teile, 1.0, 0.42, C.gruen, C.rand, { innen: [i ? 0 : -1, i < teile - 1 ? 0 : 1] });
   });
   for (const x of [-17.2, -8.4, 8.4, 17.2]) for (const z of [D.z0 - 0.5, D.z1 + 0.6]) {
     F.cyl(x, top, z, 0.24, 0.22, D.y - top, C.rand, { seg: near ? 12 : 6, top: false });

@@ -108,7 +108,7 @@ function mauern(b) {
 const UEBER = 0.28; // so weit steht das Dach vor der Wand
 const TRAUFE = HOCH + 0.12 - UEBER * NEIGUNG;
 /** Ein Grat aus halbrunden Ziegeln. */
-const grat = (b, p, q, r = 0.14) => b.F.rod(p, q, r, FARBE.grat, { seg: b.lod ? 3 : 5 });
+const grat = (b, p, q, r = 0.14) => b.F.rod(p, q, r, FARBE.grat, { seg: b.lod ? 3 : 5, caps: true });
 function daecher(b) {
   const { F, lod } = b;
   const { ziegel, dunkel, blei } = FARBE;

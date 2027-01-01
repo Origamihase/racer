@@ -340,8 +340,8 @@ export const kolonnadenVatikan = bauwerk(42, 17, 20.6, b => {
     F.frust(0, 0.9, 0, 0.46, 0.36, 0.5, 0.3, 0.55, hell, { skip: 'b' });
     F.ball(0, 1.66, 0.02, 0.17, hell, { ws: 6, hs: 4 });
     if (lod) return;
-    F.rod([s * 0.24, 1.36, 0], [s * 0.46, i % 3 ? 1.72 : 1.02, 0.2], 0.13, hell, { seg: 5 });
-    F.rod([-s * 0.24, 1.36, 0.02], [-s * 0.18, 0.92, 0.26], 0.13, hell, { seg: 5 });
+    F.rod([s * 0.24, 1.36, 0], [s * 0.46, i % 3 ? 1.72 : 1.02, 0.2], 0.13, hell, { seg: 5, caps: 'end' });
+    F.rod([-s * 0.24, 1.36, 0.02], [-s * 0.18, 0.92, 0.26], 0.13, hell, { seg: 5, caps: 'end' });
     F.rod([-0.2, 0.2, 0.2], [0.14, 1.1, 0.2], 0.12, travertin, { seg: 4 });
     if (i % 4 === 1) F.rod([s * 0.5, 0.5, 0.2], [s * 0.5, 2.15, 0.2], 0.05, hell, { seg: 4 });
   });
@@ -399,7 +399,7 @@ export const kolonnadenVatikan = bauwerk(42, 17, 20.6, b => {
       F.box(0, 0, 0, 1.7, 0.25, 0.7, travertin, { skip: 'b' });
       F.extrude(Array.from({ length: lod ? 8 : 16 }, (_, i) => { const a = (i * TAU) / (lod ? 8 : 16); return [Math.cos(a) * 0.72, 1.2 + Math.sin(a) * 0.98]; }), -0.16, 0.2, hell);
       for (const s of [-1, 1]) {
-        F.rod([s * 0.95, 0.35, 0.05], [-s * 0.62, 2.35, 0.05], 0.13, travertin, { seg: 5 });
+        F.rod([s * 0.95, 0.35, 0.05], [-s * 0.62, 2.35, 0.05], 0.13, travertin, { seg: 5, caps: true });
         if (!lod) F.ball(s * 0.85, 0.9, 0.05, 0.3, hell, { ws: 6, hs: 4 });
       }
       F.lathe(0, 2.05, 0.05, [[0.3, 0], [0.42, 0.25], [0.36, 0.6], [0.14, 0.9], [0.02, 1]], hell, { seg: lod ? 6 : 10 });

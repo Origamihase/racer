@@ -67,7 +67,7 @@ export const vineta = davorFrei(teil(38, 17, 25, b => {
   // Die Kuppel ist nur ein Gerippe, durch das man den Himmel sieht, oben die Laterne und als Wetterfahne ein Schiff
   const [n, m] = lod ? [8, 3] : [8, 9];
   const rippe = (i, k) => { const [a, t] = [i * 2 * PI / n, k / m * 0.42 * PI]; return [x + sin(a) * r * cos(t), hoch + 0.35 + 4.9 * sin(t), z + cos(a) * r * cos(t)]; };
-  for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) F.rod(rippe(i, k), rippe(i, k + 1), 0.17, haut, { seg: lod ? 4 : 6 });
+  for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) F.rod(rippe(i, k), rippe(i, k + 1), 0.17, haut, { seg: lod ? 4 : 6, caps: !lod });
   const ko = rippe(0, m)[1];
   F.cyl(x, ko - 0.1, z, 1.2, 1.2, 0.3, haut, { seg: lod ? 8 : 14, bottom: true });
   for (let i = 0; i < (lod ? 4 : 8); i++) { const a = i * PI / (lod ? 2 : 4) + 0.3; F.cyl(x + sin(a) * 0.95, ko + 0.2, z + cos(a) * 0.95, 0.09, 0.09, 1.5, haut, { seg: 5 }); }

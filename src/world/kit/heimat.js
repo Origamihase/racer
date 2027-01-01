@@ -1265,7 +1265,7 @@ export function registerHeimat(T) {
     for (const z of [-34, -38]) {
       F.box(0, 7, z, 150, 0.6, 2.2, C.pipe);
       if (near) for (let x = -72; x <= 72; x += 12) F.box(x, 0, z, 0.6, 7, 0.6, C.steelDark);
-      for (const dy of [0.7, 1.4]) F.rod([-75, 7 + dy, z], [75, 7 + dy, z], 0.35, dy > 1 ? C.yellow : C.pipe, { seg: 5 });
+      for (const dy of [0.7, 1.4]) F.rod([-75, 7 + dy, z], [75, 7 + dy, z], 0.35, dy > 1 ? C.yellow : C.pipe, { seg: 5, caps: true });
     }
     // hoher Schornstein, rot-weiß
     const sx = -70;

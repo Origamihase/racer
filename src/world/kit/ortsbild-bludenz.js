@@ -60,6 +60,8 @@ function laube(b, h, farbe, boegen, umriss) {
     for (const [x, w] of boegen) { F.rect(x, 0.1, 0.02, w * 0.86, 2.75, FARBE.fluegel); for (const s of lod ? [0] : [-1, 1]) G.rect(x + s * w * 0.205, 0.35, 0.035, lod ? w * 0.78 : w * 0.37, 2.4, FARBE.laden, { licht: b.brennt(x, s) }); }
   });
 }
+/** So hoch reicht die Wand eines Hauses mit dem First längs zur Gasse: wie ihre Seitenwände bis knapp unter das Dach, sonst sieht man über sie hinein. */
+const wandhoch = (h, ueber) => h.traufe + (ueber * (h.first - h.traufe)) / (h.t / 2 + ueber) - 0.12;
 /** Dach mit dem First längs zur Gasse. Die Seitenwände reichen bis knapp unter das Dach. */
 function laengsdach(b, h, farbe, dach, ueber = 0.75) {
   const { F, lod } = b;
@@ -92,7 +94,7 @@ function laubenhaus(b) {
   const { F, lod } = b;
   const { gelb, gaube, rinne, stein, nische, efeu, efeuhell, dachdunkel } = FARBE;
   const h = GELB;
-  laube(b, h, gelb, [[3.6, 4, 3.55], [8.6, 3.7, 3.5], [13.65, 3.4, 3.45]], [[0, 0], [h.b, 0], [h.b, h.traufe - 0.2], [0, h.traufe - 0.2]]);
+  laube(b, h, gelb, [[3.6, 4, 3.55], [8.6, 3.7, 3.5], [13.65, 3.4, 3.45]], [[0, 0], [h.b, 0], [h.b, wandhoch(h, 0.75)], [0, wandhoch(h, 0.75)]]);
   const y = laengsdach(b, h, gelb, FARBE.dach);
   for (const x of [2.3, 5.3, 8.4, 11.3, 14.3, 17.7]) { fenster(b, x, 5.75, 1.25, 1.85, { zier: true, korb: x < 17 }); fenster(b, x, 9, 1.25, 1.35, { zier: true, korb: x !== 11.3, quer: [0.33, 0.66] }); }
   // Drei verschindelte Gauben mit flachem Dach
@@ -142,7 +144,7 @@ function rathaus(b) {
   const { rot, pfeiler } = FARBE;
   const h = ROT;
   const boegen = [2.5, 6.4, 10.3, 14.2].map(x => [x, 2.75, 3.15]);
-  laube(b, h, rot, boegen, [[0, 0], [h.b, 0], [h.b, h.traufe - 0.2], [0, h.traufe - 0.2]]);
+  laube(b, h, rot, boegen, [[0, 0], [h.b, 0], [h.b, wandhoch(h, 0.9)], [0, wandhoch(h, 0.9)]]);
   // Die Pfeiler zwischen den Bögen sind unten hell
   for (const [l, r] of [[0, 1.13], [3.87, 5.03], [7.77, 8.93], [11.67, 12.83], [15.57, 16.8]]) F.box((l + r) / 2, 0, 0.03, r - l - 0.34, 1.9, 0.08, pfeiler, { skip: 'k' });
   laengsdach(b, h, rot, FARBE.dachdunkel, 0.9);

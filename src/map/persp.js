@@ -128,11 +128,9 @@ export class TiltView {
  */
 export function ribbon(cam, G, hw, gzMin, gzMax, path = new Path2D(), caps = true) {
   const n = G.length / 2;
-  let run = [];
-  const flush = () => {
-    if (run.length >= 4) band(cam, run, hw, path, caps);
-    run = [];
-  };
+  // das laufende Stück RUN[0 … k): höchstens ein Punkt mehr als G (Zwischenspeicher für alle Bänder, siehe platz)
+  platz(n + 1);
+  let k = 0;
   // jedes Stück auf die Scheibe gzMin ≤ gz ≤ gzMax zuschneiden; wo es sie verlässt, endet ein Band
   for (let i = 0; i + 1 < n; i++) {
     const ax = G[i * 2];
@@ -140,7 +138,7 @@ export function ribbon(cam, G, hw, gzMin, gzMax, path = new Path2D(), caps = tru
     const bx = G[i * 2 + 2];
     const bz = G[i * 2 + 3];
     if (Number.isNaN(ax) || Number.isNaN(bx)) {
-      flush();
+      k = band(cam, k, hw, path, caps);
       continue;
     }
     let t0 = 0;
@@ -148,56 +146,74 @@ export function ribbon(cam, G, hw, gzMin, gzMax, path = new Path2D(), caps = tru
     const dz = bz - az;
     if (Math.abs(dz) < 1e-9) {
       if (az < gzMin || az > gzMax) {
-        flush();
+        k = band(cam, k, hw, path, caps);
         continue;
       }
     } else {
-      let ta = (gzMin - az) / dz;
-      let tb = (gzMax - az) / dz;
-      if (ta > tb) [ta, tb] = [tb, ta];
-      t0 = Math.max(t0, ta);
-      t1 = Math.min(t1, tb);
+      const ta = (gzMin - az) / dz;
+      const tb = (gzMax - az) / dz;
+      t0 = Math.max(t0, Math.min(ta, tb));
+      t1 = Math.min(t1, Math.max(ta, tb));
       if (!(t0 < t1)) {
-        flush();
+        k = band(cam, k, hw, path, caps);
         continue;
       }
     }
-    if (t0 > 0 || !run.length) {
-      flush();
-      run.push(ax + (bx - ax) * t0, az + dz * t0);
+    if (t0 > 0 || !k) {
+      band(cam, k, hw, path, caps);
+      RUN[0] = ax + (bx - ax) * t0;
+      RUN[1] = az + dz * t0;
+      k = 2;
     }
     // doppelte Punkte (wo zwei Stücke einer Linie aneinanderstoßen) auslassen: an ihnen gäbe es keine Richtung, und die
     // Gehrung spränge auf das Doppelte der Breite (kleine Zacken am Rand der Route)
     const ex = ax + (bx - ax) * t1;
     const ez = az + dz * t1;
-    const k = run.length;
-    if (Math.abs(ex - run[k - 2]) + Math.abs(ez - run[k - 1]) > 1e-3) run.push(ex, ez);
-    if (t1 < 1) flush();
+    if (Math.abs(ex - RUN[k - 2]) + Math.abs(ez - RUN[k - 1]) > 1e-3) {
+      RUN[k++] = ex;
+      RUN[k++] = ez;
+    }
+    if (t1 < 1) k = band(cam, k, hw, path, caps);
   }
-  flush();
+  band(cam, k, hw, path, caps);
   return path;
 }
 
 const P = [0, 0, 0];
-/** Umriss eines Bands ohne Schnitte: linker Rand hin, rechter zurück. */
-function band(cam, G, hw, path, caps) {
-  const n = G.length / 2;
-  const L = new Float64Array(n * 2);
-  const R = new Float64Array(n * 2);
+/**
+ * Zwischenspeicher der Bänder: das laufende Stück und seine beiden Ränder. Das Navi zeichnet je Bild hunderte Bänder
+ * (jeder Strich der Leitlinien ist eins). Mit eigenen Listen je Band räumte Chrome den Speicher alle 0,8 s auf, und
+ * dabei blieb die Fahrt für ein Bild hängen (gemessen auf dem Laptop, 01.01.2027, #549).
+ */
+let RUN = new Float64Array(512);
+let L = new Float64Array(512);
+let R = new Float64Array(512);
+function platz(punkte) {
+  if (RUN.length >= punkte * 2) return;
+  const n = punkte * 4;
+  RUN = new Float64Array(n);
+  L = new Float64Array(n);
+  R = new Float64Array(n);
+}
+/** Umriss des Bands RUN[0 … k) ohne Schnitte: linker Rand hin, rechter zurück. Liefert 0: das nächste Stück beginnt leer. */
+function band(cam, k, hw, path, caps) {
+  if (k < 4) return 0;
+  const G = RUN;
+  const n = k / 2;
   for (let i = 0; i < n; i++) {
     const a = Math.max(i - 1, 0);
     const b = Math.min(i + 1, n - 1);
     // Normale aus den Nachbarn (gemittelte Richtung), Gehrung begrenzt
     let tx = G[b * 2] - G[a * 2];
     let tz = G[b * 2 + 1] - G[a * 2 + 1];
-    let l = Math.hypot(tx, tz) || 1;
+    let l = Math.sqrt(tx * tx + tz * tz) || 1;
     tx /= l;
     tz /= l;
     let m = 1;
     if (i > 0 && i < n - 1) {
       let ux = G[i * 2] - G[a * 2];
       let uz = G[i * 2 + 1] - G[a * 2 + 1];
-      l = Math.hypot(ux, uz) || 1;
+      l = Math.sqrt(ux * ux + uz * uz) || 1;
       ux /= l;
       uz /= l;
       const dot = ux * tx + uz * tz;
@@ -218,12 +234,13 @@ function band(cam, G, hw, path, caps) {
   for (let i = n - 1; i >= 0; i--) path.lineTo(R[i * 2], R[i * 2 + 1]);
   if (caps) cap(cam, G, 0, 1, hw, path);
   path.closePath();
+  return 0;
 }
 /** Runde Kappe am Ende i (Nachbar j) als Halbkreis auf dem Boden, von links nach rechts um das Ende herum. */
 function cap(cam, G, i, j, hw, path) {
   let tx = G[i * 2] - G[j * 2];
   let tz = G[i * 2 + 1] - G[j * 2 + 1];
-  const l = Math.hypot(tx, tz) || 1;
+  const l = Math.sqrt(tx * tx + tz * tz) || 1;
   tx /= l;
   tz /= l;
   // Normale rechts: (tz, −tx); Kappe von −N über T nach +N (bzw. umgekehrt am Anfang, wo i = 0 und T nach hinten zeigt)

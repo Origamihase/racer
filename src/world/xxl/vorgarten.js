@@ -31,7 +31,7 @@ const BEET = 2.2;
 const HOFLUECKE = 14;
 
 /** Farben, mit denen die Instanz streicht, was ihr Modell offen lässt (kit/dorfgarten.js). Ohne Eintrag: der Putz des Dorfs. */
-const F = Object.fromEntries(Object.entries(GARTENFARBEN).map(([k, v]) => [k, v.map(stil)]));
+const F = Object.fromEntries(Object.entries(GARTENFARBEN).map(([k, v]) => [k, v.map((hex) => stil(hex))]));
 
 /**
  * Beläge der Wege und Einfahrten (roadkit.js): Platten und Pflaster sind dieselben Steine wie auf dem Gehweg der Gegend

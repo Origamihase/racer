@@ -1,10 +1,33 @@
 # Übergabe für Claude Code
 
+## Kirchen an der Straße und am Platz · #532
+
+[Aufteilung](https://github.com/Origamihase/racer/issues/532#issuecomment-8284906436) und [Fotos der Bauteile](ORTE.md#vier-kirchen-an-der-straße-und-am-platz-532).
+
+- In Wien waren Riesentor, Westfenster und Heidentürme kaum zu erkennen. Der Mainzer Westchor zeigte eine kahle Rundung. Am Grossmünster in Zürich saßen zwei Uhren vor den Türmen. Helsinki fehlten die Tür, die seitlichen Fenster und die Uhr über dem Eingang. Die vier Kirchen haben die sichtbaren Details in beiden Entfernungsstufen bekommen.
+- `domfront` prüft durch Strahlen auf das fertige Modell, ob Bögen, Fenster, Gesimse und die Uhr tatsächlich zu sehen sind. Gegenprobe an den alten Modellen und Vergleich von Geometrie, Farben und Maßen des Basler Münsters, das den Zürcher Baukasten nutzt. Der gemeinsame Lauf mit den übrigen Ortsänderungen steht noch aus.
+
+## Beim Überholen neben dem Spurhalter · #541
+
+[16 Fahrten mit Tempomat und enge Fälle mit Sonderfahrzeugen](https://github.com/Origamihase/racer/issues/541#issuecomment-8286031584)
+
+- Beim Ausscheren zählte ein SUV mit knapp 39 cm Luft als Frontschaden. Umgekehrt blieb ein echter Streifer am Transporter aus. Neben einem geradeaus fahrenden Nachbarn zählt jetzt der gedrehte Umriss des Spielers. Die schnelle Abstandsschranke bleibt davor.
+- `ueberholkontakt` prüft die Trennung entlang der vier Fahrzeugachsen, einen Punkt an der Transporterflanke im Kotflügel und den Abstand nach dem Stoß. Beide Seiten mit und ohne Wertung. Wie viel Platz die KI selbst beim Spurwechsel lässt, gehört in den nächsten Verkehrsschritt.
+
+## Fenster an 15 Ladenwänden und beidseitige Ladetafeln · #532
+
+[Vorherbilder](https://github.com/Origamihase/racer/issues/532#issuecomment-8283069728) · [Freigabe](https://github.com/Origamihase/racer/issues/532#issuecomment-8283169366) · [Prüfung der Ladetafeln](https://github.com/Origamihase/racer/issues/532#issuecomment-8286170910)
+
+- Im Rückspiegel oder beim Laden waren die sonst verbauten Seiten einzelner Läden zu sehen. Der Ortsplan wählt die freie Wand anhand von Ort, Laden und Abstand zum Platz oder zur Einfahrt. Die anderen Filialen bleiben gleich. Die Fahrschule in Siegen nutzt die vorhandene Schieferwand mit Wein.
+- Über dem Ladedach beginnt ein Teil der Fenster erst ein Stockwerk höher. Die Glasflächen der Rundbögen in Jerewan haben nah und fern denselben Ursprung. Die Apotheke in Chicago behält ihr dunkles Erdgeschoss.
+- Hinter der Ladetafel war nur der graue Rücken zu sehen. Vorn und hinten liegt nun dieselbe Textur, der Pfosten endet darunter. Im Linksverkehr drehte die Schriftkorrektur auch den Pfeil um. Sie erfasst jetzt nur die beiden Schriftzeilen.
+- `ladenwand` prüft die Platzierung bei Start und Durchfahrt, die Sicht am Dach, das Glas und den Wein in Siegen. `ladestele` prüft beide Seiten in allen Orten, im Linksverkehr zusätzlich Schrift und Pfeil. `grossstadt` zählt die neuen Varianten beim Vergleich zur Breite der jeweiligen Bauweise. Sonst fehlen etwa in Chicago 30,3 m der Ladenzeile. Die vier Kirchen und der Vergleich der Laufzeiten je Ort bleiben eigene Schritte.
+
 ## Gegenverkehr hinter der Ausfahrt · #541
 
 [Abbiegen](https://github.com/Origamihase/racer/issues/541#issuecomment-8281421734) und [Bewuchs](https://github.com/Origamihase/racer/issues/541#issuecomment-8282121448) für Lauf 76.
 
-- [Ausweichen auf der Geraden](https://github.com/Origamihase/racer/issues/541#issuecomment-8284059608). Auch der Winkel des Spielers in D zählt bei der Kontaktprüfung. Ein Entgegenkommender kann keinen Auffahrschub geben. Fünf Begegnungen in Hanau, jeweils mit und ohne Wertung. In `verkehrski` bleibt das direkte Ausweichen erhalten, eine zweite Fahrt fährt vor dem Ausweichen kurz geradeaus. In Lage G hat der Transporter zu seinen Maßen den richtigen Umriss.
+- [Ausweichen auf der Geraden](https://github.com/Origamihase/racer/issues/541#issuecomment-8284059608). Auch der Winkel des Spielers zählt bei der Kontaktprüfung, vorwärts wie rückwärts. Ein Entgegenkommender kann keinen Auffahrschub geben. Sieben Begegnungen in Hanau, jeweils mit und ohne Wertung. In `verkehrski` bleibt das direkte Ausweichen erhalten, eine zweite Fahrt fährt vor dem Ausweichen kurz geradeaus. In Lage G hat der Transporter zu seinen Maßen den richtigen Umriss.
 - [Frontalstoß in Hanau](https://github.com/Origamihase/racer/issues/541#issuecomment-8283279182). Beim Ausholen überdeckten sich die Rechtecke vor den runden Stoßfängern. Der erste Stoß schob den Spieler durch die Leitplanke, weitere Kontakte folgten. Wenn beide Wagen aufeinander zufahren und der Gegenverkehr den Platz bis zur Leitplanke versperrt, halten beide beim ersten Stoß an. `gegenabbiegen` prüft den Stillstand mit und ohne Wertung auch bei spätem Lenken sowie einen echten Streifer. Die gemeinsame Prüfung für Lauf 76 steht noch aus.
 - Die Gegenfahrbahn endete an der Rampe. Der Wagen fuhr gerade über den Rand und verschwand. Er blinkt und bremst jetzt vor der Einmündung. Die Hinterachse führt den Bogen. Er wartet, wenn der Spieler die Spur oder die Mündung belegt. Nur an dieser Stelle beträgt der Innenradius 7 m. Die Sichtprüfung berücksichtigt, dass der Spieler bremsen kann.
 - Neun überhohe Büsche wirkten beim Blick in die Seitenstraße wie eine Wand. Versetzte Fichten und niedriges Unterholz verdecken jetzt das Heck. Die Straße bleibt gerade. Ein Bogen hätte zusätzliche Kanten im Bankett gebraucht. In Kassel blieb die Zahl der Zeichenaufrufe in allen fünf Vergleichsbildern gleich, bei jeweils 184 Dreiecken mehr.

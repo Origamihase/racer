@@ -332,22 +332,54 @@ function rgbaOf(hex, a) {
  * Autobahn ab); sign = Maßstab des Warnzeichens, fade = so viele Meter vor dem Auto blendet es aus (darüber 60 m weich).
  */
 export const WORKS = { w: 5, gap: 0.5, thin: 1, block: 18, white: '#ffffff', edge: 'rgba(90,20,20,0.45)', sign: 46, fade: 40 };
-/** Abstand der Strecken a0–a1 und b0–b1 (Bildpunkte). */
-function segDist(ax, ay, bx, by, cx, cy, dx, dy) {
-  const pt = (px, py, x0, y0, x1, y1) => {
-    const vx = x1 - x0;
-    const vy = y1 - y0;
-    const l2 = vx * vx + vy * vy;
-    const t = l2 > 1e-9 ? clamp(((px - x0) * vx + (py - y0) * vy) / l2, 0, 1) : 0;
-    return Math.hypot(px - x0 - vx * t, py - y0 - vy * t);
-  };
-  const side = (x0, y0, x1, y1, px, py) => (x1 - x0) * (py - y0) - (y1 - y0) * (px - x0);
-  const s1 = side(ax, ay, bx, by, cx, cy);
-  const s2 = side(ax, ay, bx, by, dx, dy);
-  const s3 = side(cx, cy, dx, dy, ax, ay);
-  const s4 = side(cx, cy, dx, dy, bx, by);
-  if (s1 * s2 < 0 && s3 * s4 < 0) return 0;
-  return Math.min(pt(ax, ay, cx, cy, dx, dy), pt(bx, by, cx, cy, dx, dy), pt(cx, cy, ax, ay, bx, by), pt(dx, dy, ax, ay, bx, by));
+/**
+ * Linienzug g am Boden mit halber Breite hw als Strecken im Bild: je [x0, y0, x1, y1, halbe Breite] ab Stelle n in segs.
+ * Liefert, wo es dort weitergeht. (Eigene Funktion: So rechnet der Browser die Schleife ohne Zwischenobjekte.)
+ */
+function streckenImBild(cam, g, hw, segs, n) {
+  const o = PUNKT;
+  let px = NaN;
+  let py = NaN;
+  let pr = 0;
+  for (let i = 0; i + 1 < g.length; i += 2) {
+    cam.project(g[i], g[i + 1], o);
+    const x = o[0];
+    const y = o[1];
+    const r = hw * o[2];
+    if (o[2] > 0 && Number.isFinite(px) && Number.isFinite(x)) {
+      segs[n++] = px;
+      segs[n++] = py;
+      segs[n++] = x;
+      segs[n++] = y;
+      segs[n++] = Math.max(pr, r);
+    }
+    px = o[2] > 0 ? x : NaN;
+    py = y;
+    pr = r;
+  }
+  return n;
+}
+const PUNKT = [0, 0, 0];
+/** Abstand des Punkts p von der Strecke 0–1, im Quadrat. */
+function ptSeg2(px, py, x0, y0, x1, y1) {
+  const vx = x1 - x0;
+  const vy = y1 - y0;
+  const l2 = vx * vx + vy * vy;
+  const t = l2 > 1e-9 ? Math.min(Math.max(((px - x0) * vx + (py - y0) * vy) / l2, 0), 1) : 0;
+  const dx = px - x0 - vx * t;
+  const dy = py - y0 - vy * t;
+  return dx * dx + dy * dy;
+}
+/** Auf welcher Seite der Geraden 0–1 der Punkt p liegt (Vorzeichen). */
+const seite = (x0, y0, x1, y1, px, py) => (x1 - x0) * (py - y0) - (y1 - y0) * (px - x0);
+/** Liegen die Strecken a–b und c–d näher beieinander als r (Bildpunkte)? */
+export function segNah(ax, ay, bx, by, cx, cy, dx, dy, r) {
+  // die meisten Strecken liegen weit weg: Ihre Rechtecke trennt schon mehr als r
+  if (Math.min(cx, dx) - Math.max(ax, bx) >= r || Math.min(ax, bx) - Math.max(cx, dx) >= r) return false;
+  if (Math.min(cy, dy) - Math.max(ay, by) >= r || Math.min(ay, by) - Math.max(cy, dy) >= r) return false;
+  if (seite(ax, ay, bx, by, cx, cy) * seite(ax, ay, bx, by, dx, dy) < 0 && seite(cx, cy, dx, dy, ax, ay) * seite(cx, cy, dx, dy, bx, by) < 0) return r > 0;
+  const r2 = r * r;
+  return ptSeg2(ax, ay, cx, cy, dx, dy) < r2 || ptSeg2(bx, by, cx, cy, dx, dy) < r2 || ptSeg2(cx, cy, ax, ay, bx, by) < r2 || ptSeg2(dx, dy, ax, ay, bx, by) < r2;
 }
 
 /**
@@ -417,6 +449,15 @@ function drawGroundCar(ctx, x, y, size, c, glow, ang = 0) {
   ctx.restore();
 }
 
+/** Zwischenspeicher für area (Ecken nach dem ersten und dem zweiten Schnitt) und waterFill (Umriss, Linien im Bild). */
+const ECKEN0 = [];
+const ECKEN1 = [];
+const UFER = [];
+const ACHSE0 = [];
+const ACHSE1 = [];
+/** Ein Strich der Leitlinien: [d, X, …] in der Szene und seine Punkte am Boden (drawCloseGround). */
+const STRICH = [0, 0, 0, 0, 0, 0];
+const STRICH_G = [];
 /** Linear auf einem Linienzug [d, X, …] (nach d sortiert): X bei d (außerhalb NaN). */
 function xAt(pts, d) {
   const n = pts.length / 2;
@@ -461,6 +502,11 @@ export class NaviScreen {
     this.haze = null; // der Schleier am Wegende in diesem Bild (drawHaze, für die Marken: hazeAlpha)
     this.farAhead = NaN; // bis hierhin (m voraus) blendet ein, was die Szene am fernen Rand aufnimmt (FAR_RATE)
     this.sceneAhead = NaN; // so weit reicht die Szene (closeScene ahead)
+    // Listen, die jedes Bild wieder benutzt, statt neue anzulegen: Jede neue landet beim Aufräumen des Speichers, und
+    // dabei bleibt die Fahrt für ein Bild hängen (#549)
+    this.listen = []; // Bodenpunkte der Nahansicht (drawCloseGround G), der Reihe nach vergeben …
+    this.listenNr = 0; // … so viele in diesem Bild
+    this.segs = []; // die Fahrbahnen im Bild (drawRiverNames)
   }
 
   /**
@@ -980,10 +1026,12 @@ export class NaviScreen {
     }
     return G;
   }
-  /** Band auf dem Boden füllen. */
+  /** Band auf dem Boden füllen (im Pfad der Leinwand selbst, ohne eigenen Path2D je Band). */
   band(ctx, G, hw, color) {
     ctx.fillStyle = color;
-    ctx.fill(ribbon(this.cam, G, hw, this.gz0, this.gz1));
+    ctx.beginPath();
+    ribbon(this.cam, G, hw, this.gz0, this.gz1, ctx);
+    ctx.fill();
   }
   /**
    * Fläche auf dem Boden füllen: Vieleck G = [gx, gz, …] (Bezugs-Bildpunkte), auf die sichtbare Scheibe gz0 … gz1
@@ -991,25 +1039,34 @@ export class NaviScreen {
    */
   area(ctx, G, color) {
     let poly = G;
-    for (const [lim, sg] of [[this.gz0, 1], [this.gz1, -1]]) {
-      const out = [];
-      const n = poly.length / 2;
+    let len = G.length;
+    for (let rand = 0; rand < 2; rand++) {
+      const lim = rand ? this.gz1 : this.gz0;
+      const sg = rand ? -1 : 1;
+      const out = rand ? ECKEN1 : ECKEN0;
+      const n = len / 2;
+      let k = 0;
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
         const a = (poly[i * 2 + 1] - lim) * sg;
         const b = (poly[j * 2 + 1] - lim) * sg;
-        if (a >= 0) out.push(poly[i * 2], poly[i * 2 + 1]);
+        if (a >= 0) {
+          out[k++] = poly[i * 2];
+          out[k++] = poly[i * 2 + 1];
+        }
         if (a >= 0 !== b >= 0) {
           const t = a / (a - b);
-          out.push(poly[i * 2] + (poly[j * 2] - poly[i * 2]) * t, lim);
+          out[k++] = poly[i * 2] + (poly[j * 2] - poly[i * 2]) * t;
+          out[k++] = lim;
         }
       }
       poly = out;
+      len = k;
     }
-    if (poly.length < 6) return;
+    if (len < 6) return;
     const o = [0, 0, 0];
     ctx.beginPath();
-    for (let i = 0; i < poly.length; i += 2) {
+    for (let i = 0; i < len; i += 2) {
       this.cam.project(poly[i], poly[i + 1], o);
       if (i) ctx.lineTo(o[0], o[1]);
       else ctx.moveTo(o[0], o[1]);
@@ -1029,8 +1086,14 @@ export class NaviScreen {
       for (const pc of D.pieces) this.waterFill(ctx, pc, color);
       return;
     }
-    const poly = D.near.slice();
-    for (let i = D.far.length - 2; i >= 0; i -= 2) poly.push(D.far[i], D.far[i + 1]);
+    const poly = UFER;
+    let ecken = 0;
+    for (const v of D.near) poly[ecken++] = v;
+    for (let i = D.far.length - 2; i >= 0; i -= 2) {
+      poly[ecken++] = D.far[i];
+      poly[ecken++] = D.far[i + 1];
+    }
+    if (poly.length !== ecken) poly.length = ecken;
     const al = D.al;
     if (!al || !al.some((a) => a < 1)) {
       this.area(ctx, poly, color);
@@ -1041,34 +1104,47 @@ export class NaviScreen {
     // je Punkt mit seiner Deckkraft
     const n = al.length;
     const o = [0, 0, 0];
-    let S = null;
-    for (const side of [0, -1, 1]) {
-      const pts = [];
-      let pg = null;
-      for (let i = 0; i < n; i++) {
-        const mx = (D.near[i * 2] + D.far[i * 2]) / 2;
-        const mz = (D.near[i * 2 + 1] + D.far[i * 2 + 1]) / 2;
-        const g = [mx + ((D.far[i * 2] - D.near[i * 2]) / 2) * side, mz + ((D.far[i * 2 + 1] - D.near[i * 2 + 1]) / 2) * side, al[i]];
-        if (pg) {
-          const cut = [];
-          for (const lim of [this.gz0, this.gz1]) if ((pg[1] - lim) * (g[1] - lim) < 0) cut.push((lim - pg[1]) / (g[1] - pg[1]));
-          cut.sort((p, q) => p - q);
-          for (const t of cut) pts.push([pg[0] + (g[0] - pg[0]) * t, pg[1] + (g[1] - pg[1]) * t, pg[2] + (g[2] - pg[2]) * t]);
-        }
-        if (g[1] >= this.gz0 && g[1] <= this.gz1) pts.push(g);
-        pg = g;
-      }
-      const P = [];
-      for (const [gx, gz, a] of pts) {
+    // die beste Linie bisher in P (m Punkte: x, y, Deckkraft), die neue daneben in Q
+    let P = ACHSE0;
+    let Q = ACHSE1;
+    let m = 0;
+    let best = -Infinity;
+    for (let side = 0; side < 3; side++) {
+      const sg = side === 0 ? 0 : side === 1 ? -1 : 1;
+      let k = 0;
+      const add = (gx, gz, a) => {
         this.cam.project(gx, gz, o);
-        if (o[2] > 0 && Number.isFinite(o[0]) && Number.isFinite(o[1])) P.push(o[0], o[1], a);
+        if (!(o[2] > 0 && Number.isFinite(o[0]) && Number.isFinite(o[1]))) return;
+        Q[k++] = o[0];
+        Q[k++] = o[1];
+        Q[k++] = a;
+      };
+      let px = 0;
+      let pz = 0;
+      for (let i = 0; i < n; i++) {
+        const gx = (D.near[i * 2] + D.far[i * 2]) / 2 + ((D.far[i * 2] - D.near[i * 2]) / 2) * sg;
+        const gz = (D.near[i * 2 + 1] + D.far[i * 2 + 1]) / 2 + ((D.far[i * 2 + 1] - D.near[i * 2 + 1]) / 2) * sg;
+        if (i) {
+          // wo die Strecke die Scheibe betritt und verlässt, der Reihe nach
+          const t0 = (pz - this.gz0) * (gz - this.gz0) < 0 ? (this.gz0 - pz) / (gz - pz) : NaN;
+          const t1 = (pz - this.gz1) * (gz - this.gz1) < 0 ? (this.gz1 - pz) / (gz - pz) : NaN;
+          const a = t1 < t0 ? t1 : t0;
+          const b = t1 < t0 ? t0 : t1;
+          if (a === a) add(px + (gx - px) * a, pz + (gz - pz) * a, al[i - 1] + (al[i] - al[i - 1]) * a);
+          if (b === b) add(px + (gx - px) * b, pz + (gz - pz) * b, al[i - 1] + (al[i] - al[i - 1]) * b);
+        }
+        if (gz >= this.gz0 && gz <= this.gz1) add(gx, gz, al[i]);
+        px = gx;
+        pz = gz;
       }
-      const m = P.length / 3;
-      const len = m >= 2 ? Math.hypot(P[(m - 1) * 3] - P[0], P[(m - 1) * 3 + 1] - P[1]) : -1;
-      if (!S || len > S.len) S = { P, m, len };
+      const len = k >= 6 ? Math.hypot(Q[k - 3] - Q[0], Q[k - 2] - Q[1]) : -1;
+      if (len > best) {
+        best = len;
+        m = k / 3;
+        [P, Q] = [Q, P];
+      }
     }
-    const { P, m } = S;
-    if (!(S.len >= 1)) {
+    if (!(best >= 1)) {
       // (so gut wie nichts davon im Bild: so deckend wie sein deckendster Punkt dort)
       let aMax = 0;
       for (let k = 0; k < m; k++) aMax = Math.max(aMax, P[k * 3 + 2]);
@@ -1153,23 +1229,30 @@ export class NaviScreen {
     this.settle(sc, trip);
     const P = [0, 0];
     const cx = sc.carX;
-    /** Linienzug [d, X, …] der Szene, seitlich um dx Meter versetzt → Boden. */
-    const G = (pts, dx = 0, upTo = Infinity) => {
+    /**
+     * Linienzug [d, X, …] der Szene, seitlich um dx Meter versetzt → Boden. Die Liste gilt bis zum nächsten Bild (sie
+     * kommt aus this.listen und wird dort wieder benutzt), mit out: bis out das nächste Mal dran ist.
+     */
+    this.listenNr = 0;
+    const G = (pts, dx = 0, upTo = Infinity, out = (this.listen[this.listenNr++] ??= [])) => {
       const n = pts.length / 2;
-      const out = [];
+      let k = 0;
       for (let i = 0; i < n; i++) {
         const d = pts[i * 2];
         if (d > upTo) {
           if (i > 0) {
             const t = (upTo - pts[i * 2 - 2]) / (d - pts[i * 2 - 2]);
             curvePoint(line, upTo, pts[i * 2 - 1] + (pts[i * 2 + 1] - pts[i * 2 - 1]) * t + dx - cx, P);
-            out.push(P[0] * q, P[1] * q);
+            out[k++] = P[0] * q;
+            out[k++] = P[1] * q;
           }
           break;
         }
         curvePoint(line, d, pts[i * 2 + 1] + dx - cx, P);
-        out.push(P[0] * q, P[1] * q);
+        out[k++] = P[0] * q;
+        out[k++] = P[1] * q;
       }
+      if (out.length !== k) out.length = k;
       return out;
     };
     const base = ctx.globalAlpha;
@@ -1263,11 +1346,11 @@ export class NaviScreen {
         const pts = it.r.pts;
         const d0 = Math.max(pts[0], -lo);
         const d1 = Math.min(pts[pts.length - 2], this.gz1 / q);
-        const path = new Path2D();
+        ctx.beginPath();
         for (const [x, lw, dash, per] of it.X.lines) {
           const hw = Math.max((lw / 2) * q, 0.55);
           if (!dash) {
-            ribbon(this.cam, G(pts, x), hw, this.gz0, this.gz1, path, false);
+            ribbon(this.cam, G(pts, x), hw, this.gz0, this.gz1, ctx, false);
             continue;
           }
           // Striche: Weltmeter s mit (s mod Periode) < Strich
@@ -1279,12 +1362,17 @@ export class NaviScreen {
             const xa = xAt(pts, da);
             const xb = xAt(pts, db);
             if (Number.isNaN(xa) || Number.isNaN(xb)) continue;
-            const seg = G([da, xa, (da + db) / 2, (xa + xb) / 2, db, xb], x);
-            ribbon(this.cam, seg, hw, this.gz0, this.gz1, path, false);
+            STRICH[0] = da;
+            STRICH[1] = xa;
+            STRICH[2] = (da + db) / 2;
+            STRICH[3] = (xa + xb) / 2;
+            STRICH[4] = db;
+            STRICH[5] = xb;
+            ribbon(this.cam, G(STRICH, x, Infinity, STRICH_G), hw, this.gz0, this.gz1, ctx, false);
           }
         }
         ctx.fillStyle = it.ab ? lineCol : lineDark;
-        ctx.fill(path);
+        ctx.fill();
       }
     }
     ctx.globalAlpha = base;
@@ -1814,30 +1902,21 @@ export class NaviScreen {
     const cy = h * this.carY;
     const car = [w / 2 - 30, cy - 28, w / 2 + 30, cy + 24];
     // die Fahrbahnen im Bild: Strecken mit halber Breite (samt Rand)
-    const segs = [];
-    for (const it of close.roads || []) {
-      const g = it.g;
-      let px = NaN;
-      let py = NaN;
-      let pr = 0;
-      for (let i = 0; i + 1 < g.length; i += 2) {
-        this.cam.project(g[i], g[i + 1], o);
-        const x = o[0];
-        const y = o[1];
-        const r = (it.hw + 1.8) * o[2];
-        if (o[2] > 0 && Number.isFinite(px) && Number.isFinite(x)) segs.push(px, py, x, y, Math.max(pr, r));
-        px = o[2] > 0 ? x : NaN;
-        py = y;
-        pr = r;
-      }
-    }
+    const segs = this.segs;
+    let ns = 0;
+    for (const it of close.roads || []) ns = streckenImBild(this.cam, it.g, it.hw + 1.8, segs, ns);
     const clearOfRoads = (ax, ay, bx, by, rad) => {
-      for (let i = 0; i < segs.length; i += 5) {
-        if (segDist(ax, ay, bx, by, segs[i], segs[i + 1], segs[i + 2], segs[i + 3]) < rad + segs[i + 4] + L.road) return false;
+      for (let i = 0; i < ns; i += 5) {
+        if (segNah(ax, ay, bx, by, segs[i], segs[i + 1], segs[i + 2], segs[i + 3], rad + segs[i + 4] + L.road)) return false;
       }
       return true;
     };
-    const hit = (r, rects) => rects.some((b) => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]);
+    // (Zahlen statt Listen: Für jeden Namen probiert die Schleife unten je Bild viele Plätze durch)
+    const trifft = (x0, y0, x1, y1, b) => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1];
+    const belegt = (x0, y0, x1, y1) => {
+      for (const b of taken) if (trifft(x0, y0, x1, y1, b)) return true;
+      return trifft(x0, y0, x1, y1, car);
+    };
     for (const { mk, k, fade } of list) {
       const dr = mk.water.drawn;
       if (!dr || !dr.X || !dr.hs) continue;
@@ -1904,22 +1983,31 @@ export class NaviScreen {
           at(S, t + half, C);
           let ux = Q[0] - P[0];
           let uy = Q[1] - P[1];
-          const ul = Math.hypot(ux, uy);
+          const ul = Math.sqrt(ux * ux + uy * uy);
           if (!(ul > 1)) continue;
           ux /= ul;
           uy /= ul;
           const wide = C[2] >= size * L.wide;
           const cx = (P[0] + Q[0]) / 2;
           const cy2 = (P[1] + Q[1]) / 2;
-          if (cy2 < yTop || cy2 > yBot) continue;
+          // Mitte außerhalb: Je Bildpunkt t rückt sie höchstens einen weiter, so viele Plätze sind sicher auch noch
+          // draußen (ein Fluss neben dem Auto ist im Bild Tausende Punkte lang)
+          const weg = Math.max(2 - cx, cx - w + 2, yTop - cy2, cy2 - yBot);
+          if (weg > 0) {
+            t += Math.max(Math.ceil(weg / L.step) - 1, 0) * L.step;
+            continue;
+          }
           // Umriss der gedrehten Schrift
           const ex = Math.abs(ux) * half + Math.abs(uy) * hh;
           const ey = Math.abs(uy) * half + Math.abs(ux) * hh;
-          const box = [cx - ex, cy2 - ey, cx + ex, cy2 + ey];
-          if (box[0] < 2 || box[2] > w - 2 || box[1] < this.top + 2 || box[3] > yBot) continue;
-          if (hit(box, taken) || hit(box, [car])) continue;
+          const x0 = cx - ex;
+          const y0 = cy2 - ey;
+          const x1 = cx + ex;
+          const y1 = cy2 + ey;
+          if (x0 < 2 || x1 > w - 2 || y0 < this.top + 2 || y1 > yBot) continue;
+          if (belegt(x0, y0, x1, y1)) continue;
           if (!clearOfRoads(cx - ux * half, cy2 - uy * half, cx + ux * half, cy2 + uy * half, hh)) continue;
-          best = { x: cx, y: cy2, a: Math.atan2(uy, ux), box, wide, th: C[2], side: S === sides[0] ? 'lang' : 'kurz' };
+          best = { x: cx, y: cy2, a: Math.atan2(uy, ux), box: [x0, y0, x1, y1], wide, th: C[2], side: S === sides[0] ? 'lang' : 'kurz' };
         }
         if (best) break;
       }

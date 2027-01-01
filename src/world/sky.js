@@ -1532,7 +1532,7 @@ export class Sky {
       const mass = groesse(d.mass, d.a, d.dorf);
       const kamm = this.detailFuss(d.a, d.dorf);
       // Fuß der alten Form, wo er nicht bleibt, wie er ist: was es noch nicht gibt, beginnt auf der Kette
-      d.vorher = langsam && d.mass === 0 ? (mass === 0 ? -60 : d.kamm) : NaN;
+      d.vorher = d.mass === 0 ? (mass === 0 ? -60 : d.kamm) : NaN;
       // Was gerade verschwindet, bleibt dabei auf der Kette stehen. Unter den Horizont kommt es erst mit dem nächsten Stück
       const geht = langsam && mass === 0 && d.mass > 0;
       if (geht) this.detDa = false;

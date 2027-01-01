@@ -23,6 +23,7 @@
 import * as THREE from 'three';
 import { CAR_TYPES, planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
 import { ROAD } from '../textures.js';
+import { bogenKontakt } from './xxl/gegenbogen.js';
 import { brakeDecel, PEDAL } from '../game/player.js';
 import { KINDS } from '../game/course.js';
 import { ONCOMING } from './road.js';
@@ -862,8 +863,14 @@ export class Traffic {
       const cx = c.x + (c.weg ? 0 : this.shiftAt(c.s));
       const dx = Math.abs(cx - player.x);
       const ds = c.s - player.s;
-      const latOverlap = (c.w + player.w) / 2 - dx;
-      const lonOverlap = (c.len + player.len) / 2 - Math.abs(ds);
+      const breite = (c.w + player.w) / 2, laenge = (c.len + player.len) / 2;
+      let latOverlap = breite - dx, lonOverlap = laenge - Math.abs(ds);
+      // Beim Ausscheren kann das Heck schon neben dem Nachbarn sein, der Bug noch in seiner Spur.
+      if (player.yaw && !c.gier && Math.abs(ds) < laenge + breite && dx < laenge + breite) {
+        const kontakt = bogenKontakt(player, c, cx - player.x, ds, true);
+        if (kontakt) ({ latOverlap, lonOverlap } = kontakt);
+        else latOverlap = 0;
+      }
       if (latOverlap > KONTAKT.quer && lonOverlap > KONTAKT.laengs && !this.beimParkenGetrennt(player, c)) {
         if (this.schont(c, player, ds, latOverlap)) {
           // KI würde auffahren: zurücksetzen statt Unfall (fair bleiben)

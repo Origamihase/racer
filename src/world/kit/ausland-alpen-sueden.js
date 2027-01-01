@@ -347,10 +347,27 @@ export function registerAlpenSueden(T) {
       const tz = -43;
       F.box(tx, y0 + 22, tz, 9, 12, 9, C.wall, { g: [0.9, 1.04] });
       F.box(tx, y0 + 33.8, tz, 9.6, 0.5, 9.6, C.wallDark);
-      b.at(tx, 0, tz + 4.5, 0, () => {
-        dial(b, 0, y0 + 30.5, 1.6);
-        if (near) darkArch(b, 0, y0 + 24, 1.4, 3.2, C.dark, o.helm === 'spire');
-      });
+      if (o.helm === 'dome') {
+        // Grossmünster von der Limmat und der Kirchgasse aus. Die untere
+        // Öffnung ist größer. Gesimse trennen die beiden Glockengeschosse.
+        for (const y of [22.2, 27.8]) F.box(tx, y0 + y, tz, 9.55, 0.42, 9.55, C.wallDark);
+        const fenster = () => {
+          for (const [y, w, h] of [[22.95, 2.85, 4.4], [28.6, 2.25, 4.05]]) {
+            darkArch(b, 0, y0 + y, w, h, C.dark, true);
+            if (near) {
+              F.rect(0, y0 + y, 0.07, 0.19, h - 0.65, C.wallDark);
+              F.rect(0, y0 + y - 0.22, 0.09, w + 0.5, 0.24, C.wallDark);
+            }
+          }
+        };
+        b.at(tx, 0, tz + 4.5, 0, fenster);
+        b.at(tx + s * 4.5, 0, tz, s * Math.PI / 2, fenster);
+      } else {
+        b.at(tx, 0, tz + 4.5, 0, () => {
+          dial(b, 0, y0 + 30.5, 1.6);
+          if (near) darkArch(b, 0, y0 + 24, 1.4, 3.2, C.dark, true);
+        });
+      }
       const oct = ngon(8, 4.7, Math.PI / 8, 0, 0, tx, tz);
       prism(F, oct, y0 + 34.3, y0 + 42, C.wall, { g: [0.92, 1.04] });
       for (let k = 0; k < 8; k++) {

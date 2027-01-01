@@ -112,9 +112,10 @@ function halle(b) {
   const { x0, x1, z0, z1, oben, zf, xl, xr } = HALLE;
   const grund = [[5.5, z0], [x1, z0], [x1, z1], [x0, z1], [x0, -14], [5.5, -14]];
   loft(F, [[grund, 0], [grund, TR - 0.05]], weiss, { top: false });
-  const wand = (x, z, ry, l, o) => b.at(x, 0, z, ry, () => { F.box(0, 0, 0.03, l, 0.7, 0.14, sockel, { skip: 'kb' }); F.box(0, TR - 0.5, 0.16, l + (o ?? 0), 0.5, 0.36, sims, { skip: 'kt', bottom: true }); F.box(0, TR - 0.06, 0.62, l + 0.7, 0.14, 0.16, rinne, { bottom: true }); F.quad([-l / 2 - 0.4, TR - 0.02, 0], [l / 2 + 0.4, TR - 0.02, 0], [l / 2 + 0.4, TR - 0.02, 0.6], [-l / 2 - 0.4, TR - 0.02, 0.6], sims); });
+  // (die Rinne läuft auf der Seite ecke bis an die Ecke des Dachs)
+  const wand = (x, z, ry, l, o, ecke = 1) => b.at(x, 0, z, ry, () => { F.box(0, 0, 0.03, l, 0.7, 0.14, sockel, { skip: 'kb' }); F.box(0, TR - 0.5, 0.16, l + (o ?? 0), 0.5, 0.36, sims, { skip: 'kt', bottom: true }); F.box(ecke * 0.175, TR - 0.06, 0.62, l + 1.05, 0.14, 0.16, rinne, { bottom: true }); F.quad([-l / 2 - 0.4, TR - 0.02, 0], [l / 2 + 0.4, TR - 0.02, 0], [l / 2 + 0.4, TR - 0.02, 0.6], [-l / 2 - 0.4, TR - 0.02, 0.6], sims); });
   wand((6.2 + x1) / 2, z0, 0, x1 - 6.2, 0.3);
-  wand(x1, (z0 + z1) / 2, Math.PI / 2, z0 - z1 - 0.04);
+  wand(x1, (z0 + z1) / 2, Math.PI / 2, z0 - z1 - 0.04, 0, -1);
   wand(x0, (-14 + z1) / 2, -Math.PI / 2, -14 - z1 - 0.04);
   // das Dach: nach vorn und nach beiden Seiten geneigt, oben fast flach, das sieht vom Platz niemand
   const [ex, ez, y] = [x1 + 0.6, z0 + 0.6, TR + 0.04];

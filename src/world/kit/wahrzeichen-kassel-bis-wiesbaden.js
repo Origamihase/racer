@@ -773,6 +773,13 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
   const C = MZ;
   b.xf([0, 0, 0], [0, 0, 0], 0.8, () => {
     const zc = -25.5;
+    // Die helle Laibung sitzt als einfache Steinfläche hinter der Scheibe.
+    // So bleibt auch mit der Galerie Platz für alle Fenster in beiden Modellen.
+    const fenster = (x, y, w, h, rand = 0, n = near ? 6 : 4) => {
+      const flach = { caps: 'f', sides: false };
+      if (rand) F.extrude(arch(x, w + 2 * rand, y - rand, h + 2 * rand, n), 0.005, 0.015, C.redLight, flach);
+      G.extrude(arch(x, w, y, h, n), 0.02, 0.04, C.pane, { ...flach, g: [1.1, 0.75] });
+    };
     // Langhaus längs x: Seitenschiffe, Obergaden mit Satteldach, Rundbogenfenster
     // Das westliche Querhaus beginnt bei x = −32. Bis dort müssen Wände und Dach durchlaufen.
     F.box(-0.5, 0, zc, 63, 16, 40, C.red, { g: [0.84, 1.02] });
@@ -789,13 +796,13 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     b.at(0, 0, zc + 20, 0, () => {
       for (let x = -24.5; x <= 24.5; x += 7) streifen(x, 0, 1, 15.35, 0.38);
       for (let x = -21; x <= 28; x += 7) {
-        flatArch(b, x, 3.8, 3.5, 9.5, C.redLight, C.pane, 0.35);
+        fenster(x, 3.8, 3.5, 9.5, 0.35);
         if (near) G.rect(x, 3.8, 0.07, 0.22, 9, C.redLight);
       }
       streifen(0, 2.6, 55, 0.6, 0.24);
     });
     b.at(0, 0, zc + 8, 0, () => {
-      for (let i = 0; i < 9; i++) flatArch(b, -28 + i * 7, 20, 2.0, 5.5, C.redLight, C.pane, 0.25);
+      for (let i = 0; i < 9; i++) fenster(-28 + i * 7, 20, 2.0, 5.5, 0.25);
       streifen(0, 27, 60, 0.55, 0.28);
       for (let x = -17.5; x <= 17.5; x += 7) streifen(x, 18.6, 0.7, 8.4, 0.21);
     });
@@ -806,18 +813,47 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     for (const s of [-1, 1]) b.at(wx, 0, zc + s * 25, s > 0 ? 0 : Math.PI, () => {
       F.extrude([[-8, 30], [8, 30], [0, 38]], -0.3, 0, C.red);
       if (s < 0) return; // Auch der rückwärtige Giebel schließt das Dach.
-      flatArch(b, 0, 12, 4, 11, C.redLight, C.pane, 0.35);
+      fenster(0, 12, 4, 11, 0.35);
       for (const x of [-6.6, 6.6]) streifen(x, 0, 1.12, 29.8, 0.38);
       for (const y of [9.5, 25.8]) streifen(0, y, 12, 0.7, 0.25);
       if (near) G.rect(0, 12, 0.08, 0.25, 10.6, C.redLight);
       // Zum Leichhof drei kleine Fenster im Giebel, das mittlere höher.
-      for (const x of [-2.4, 0, 2.4]) flatArch(b, x, 30.7, 1.3, x ? 2.4 : 4, null, C.pane);
+      for (const x of [-2.4, 0, 2.4]) fenster(x, 30.7, 1.3, x ? 2.4 : 4);
     });
-    prism(F, halfDisc(9, near ? 8 : 5, wx - 8, zc, 1).map(([x, z]) => [wx - 8 - (z - zc), x - (wx - 8) + zc]), 0, 26, C.red, { g: [0.84, 1.02] });
+    // Von der Straße aus sieht man sechs der acht Seiten des Westchors.
+    // Wand und Dach erhalten jeweils einen eigenen Umriss mit derselben Teilung.
+    const rundung = () => halfDisc(9, 8, 0, 0, 1).map(([x, z]) => [wx - 8 - z, zc + x]);
+    prism(F, rundung(), 0, 26, C.red, { g: [0.84, 1.02] });
+    const westchor = rundung();
+    for (let i = 1; i <= 6; i++) {
+      const [x, z] = westchor[i - 1];
+      const [x2, z2] = westchor[i];
+      b.at((x + x2) / 2, 0, (z + z2) / 2, Math.atan2(z2 - z, x - x2), () => {
+        for (const u of [-0.87, 0.87]) fenster(u, 21.8, 1.16, 2.85, near ? 0.14 : 0, near ? 4 : 3);
+        for (const y of [21.15, 25.25]) streifen(0, y, 3.55, 0.42, 0.17);
+      });
+    }
+    b.dach(() => spire(F, westchor, 25.96, 29.6, C.roof, { ax: wx - 8, az: zc, bottom: false }));
+    // Über dem Chordach sitzt das Radfenster. Der Giebel schließt hinten
+    // an den Vierungsturm an, die drei Fenster am Querhaus bleiben frei.
+    b.at(wx - 10, 0, zc, -Math.PI / 2, () => {
+      F.box(0, 25.7, -3.2, 13.5, 3.8, 6.4, C.red, { skip: 't' });
+      b.gable(0, 29.5, -3.2, 13.5, 6.4, 6.8, C.roof, { axis: 'z', oe: 0.32, og: 0.35, ridge: false, giebel: C.red });
+      const seg = near ? 24 : 12;
+      F.disc(0, 32.4, 0.04, 2.15, C.redLight, { seg });
+      G.disc(0, 32.4, 0.08, 1.88, C.pane, { seg });
+      if (near) {
+        for (let i = 0; i < 12; i++) {
+          const a = (i + 0.5) * TAU / 12;
+          b.xf([0, 32.4, 0.12], [0, 0, a], 1, () => F.rect(0, 0.38, 0, 0.16, 1.52, C.redLight));
+        }
+        F.disc(0, 32.4, 0.16, 0.45, C.redLight, { seg: 12 });
+      }
+    });
     b.at(wx - 8, 0, zc, -Math.PI / 2, () => {
       for (const side of [-1, 1]) {
         for (const x of [13, 21]) streifen(side * x, 0, 1.1, 29, 0.37);
-        flatArch(b, side * 17, 13, 3.5, 10, C.redLight, C.pane, 0.35);
+        fenster(side * 17, 13, 3.5, 10, 0.35);
         for (const y of [10, 25.8]) streifen(side * 17, y, 13.8, 0.7, 0.24);
       }
     });
@@ -836,7 +872,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
         b.at(wx + Math.sin(a) * d, 0, zc + Math.cos(a) * d, a, fn);
       };
       wand(9.5, () => {
-        for (const x of [-1.6, 1.6]) flatArch(b, x, 48, 2.35, 6.6, null, C.pane);
+        for (const x of [-1.6, 1.6]) fenster(x, 48, 2.35, 6.6);
         if (near) for (const x of [-2, 0, 2]) {
           bogen(x, 42, 1.25, 3);
           bogen(x, 37, 1.45, 2.7);
@@ -844,7 +880,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
         if (near && i === -1) goldDial(b, 0, 55.1, 0.94, C.gold, C.pane);
       });
       if (near) {
-        wand(6.2, () => flatArch(b, 0, 59, 2.3, 5.9, null, C.pane));
+        wand(6.2, () => fenster(0, 59, 2.3, 5.9));
         wand(3.1, () => bogen(0, 68, 1.15, 4.1));
       }
     }
@@ -856,7 +892,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     prism(F, ngon(8, 8.2, Math.PI / 8, 0, 0, ex, zc), 30, 46, C.red, { g: [0.88, 1.04], bottom: true });
     if (near) for (const i of [0, 1, 2, 3, 5, 6, 7]) {
       const a = (i / 8) * TAU;
-      b.at(ex + Math.sin(a) * 7.55, 0, zc + Math.cos(a) * 7.55, a, () => flatArch(b, 0, 38, 1.6, 4.4, C.redLight, C.pane, 0.2));
+      b.at(ex + Math.sin(a) * 7.55, 0, zc + Math.cos(a) * 7.55, a, () => fenster(0, 38, 1.6, 4.4, 0.2));
     }
     spire(F, ngon(8, 8.6, Math.PI / 8, 0, 0, ex, zc), 46, 62, C.roof, { ax: ex, az: zc, g: [0.88, 1.08], bottom: true });
     F.ball(ex, 62.4, zc, 0.5, C.gold, { ws: 6, hs: 3 });
@@ -868,7 +904,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
       const [x, z] = chor[i];
       const [x2, z2] = chor[i + 1];
       b.at((x + x2) / 2, 0, (z + z2) / 2, Math.atan2(z2 - z, x - x2), () => {
-        if (i > 0 && i < 7) flatArch(b, 0, 7, 1.38, 9.5, C.redLight, C.pane, 0.18);
+        if (i > 0 && i < 7) fenster(0, 7, 1.38, 9.5, 0.18);
         for (const y of [5, 18.5, 22.4]) streifen(0, y, 3.08, 0.52, 0.22);
         if (near) G.rect(0, 19.5, 0.04, 0.84, 2.48, C.pane);
       });

@@ -15,8 +15,8 @@ const { Bau } = await import('../src/world/kit/citycore.js');
 
 const GRENZE = 350; // Bildpunkte: ein Fleck von 19 × 19 auf einem Full-HD-Bild
 const GRENZE_HAUS = 200; // die Hausvarianten sind ganz zu, dort genügt weniger
-// was wirklich offen ist: das Balkenwerk unter dem Dach am Gradierwerk, die Lücke zwischen zwei Nachbardächern
-const OFFEN = { 'platz-Bad Orb': 1100, 'platz-Hilpoltstein': 900 };
+// was wirklich offen ist: die Lücke zwischen zwei Nachbardächern
+const OFFEN = { 'platz-Hilpoltstein': 900 };
 const w = 350;
 const puffer = { vorn: new Float32Array(w * w), rueck: new Float32Array(w * w), loch: new Uint8Array(w * w) };
 let fehler = 0;

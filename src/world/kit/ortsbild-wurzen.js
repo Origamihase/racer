@@ -101,6 +101,7 @@ function rathausdach(b) {
       F.quad([u[1][0], y0, u[1][1]], [u[2][0], y0, u[2][1]], [o[2][0], y1, o[2][1]], [o[1][0], y1, o[1][1]], ziegel);
       F.quad([u[2][0], y0, u[2][1]], [XH, y0, u[2][1]], [XH, y1, o[2][1]], [o[2][0], y1, o[2][1]], ziegel);
     }
+    if (!lod) F.tri([0, RINNE, 0], [0, RINNE, 0.32], [0, 9.65, 0], ziegel); // links steht die Traufe vor das Nachbarhaus, dort sähe man sonst unter das Dach
     // das obere Dach: First am Markt, First in der Gasse, dazwischen Grat und Kehle
     const [a, m] = [-1.2, -6.55];
     const [u, f] = [umriss(a), umriss(m)];
@@ -117,7 +118,7 @@ function rathausdach(b) {
     F.tri([u[2][0], y, u[2][1]], [innen(ge, -TIEFE - a), y, -TIEFE - a], fh, ziegelbraun);
     F.tri([0, y, gz], [0, y, a], l, ziegelbraun);
     if (lod) return;
-    F.rod(l, ecke, 0.12, first, { seg: 6 }); F.rod(ecke, fh, 0.12, first, { seg: 6 }); F.rod([u[1][0], y, a], ecke, 0.11, first, { seg: 6 }); F.rod([u[2][0], y, u[2][1]], fh, 0.11, first, { seg: 6 });
+    F.rod(l, ecke, 0.12, first, { seg: 6, caps: true }); F.rod(ecke, fh, 0.12, first, { seg: 6, caps: true }); F.rod([u[1][0], y, a], ecke, 0.11, first, { seg: 6, caps: true }); F.rod([u[2][0], y, u[2][1]], fh, 0.11, first, { seg: 6, caps: true });
     for (let i = 0; i + 1 < PROFIL.length; i++) { const [p, q] = [PROFIL[i], PROFIL[i + 1]].map(([e, k]) => { const [x, z] = umriss(e)[1]; return [x, k + 0.02, z]; }); F.rod(p, q, 0.1, first, { seg: 6 }); }
   });
   // die Kante zwischen den Dächern und die Schneefänge darüber
@@ -238,7 +239,7 @@ function gesims(b, x0, x1, z = 0) {
   F.box(m, 4.12, z + 0.02, l, 0.34, 0.09, weiss, { skip: 'k', bottom: true });
   F.box(m, 8.4, z + 0.03, l, 0.24, 0.16, weiss, { skip: 'k', bottom: true });
   F.box(m, 8.6, z + 0.12, l, 0.34, 0.34, weiss, { skip: 'k', bottom: true });
-  F.box(m, 8.98, z + 0.24, l, 0.15, 0.24, rinne, { skip: 'k', bottom: true });
+  F.box(m, 8.93, z + 0.24, l, 0.2, 0.24, rinne, { skip: 'k', bottom: true }); // (bis ins Gesims, sonst Himmel dazwischen)
 }
 function rathaus(b) {
   const { F, G, lod } = b;
@@ -249,7 +250,7 @@ function rathaus(b) {
   pilaster(b, 0.46, 0.8); pilaster(b, 15.3, 0.8);
   gesims(b, 0, 3.4); gesims(b, 3.4, TURM.x - TURM.w / 2, 0.06); gesims(b, TURM.x + TURM.w / 2, 12, 0.06); gesims(b, 12, BX - 0.6);
   // an der Ecke laufen Gurt, Gesims und Rinne in die Gasse weiter
-  for (const [e, y0, y1, farbe] of [[0.065, 4.12, 4.46, weiss], [0.11, 8.4, 8.64, weiss], [0.29, 8.6, 8.94, weiss], [0.36, 8.98, 9.13, rinne]]) prism(F, [[BX - 0.6, e], umriss(e)[1], [BX + NZ * 0.6 + NX * e, NZ * e - NX * 0.6], [BX - 0.3, -0.3]], y0, y1, farbe, { bottom: true });
+  for (const [e, y0, y1, farbe] of [[0.065, 4.12, 4.46, weiss], [0.11, 8.4, 8.64, weiss], [0.29, 8.6, 8.94, weiss], [0.36, 8.93, 9.13, rinne]]) prism(F, [[BX - 0.6, e], umriss(e)[1], [BX + NZ * 0.6 + NX * e, NZ * e - NX * 0.6], [BX - 0.3, -0.3]], y0, y1, farbe, { bottom: true });
   for (const [x, z] of [[2.31, 0], [5.0, 0.06], [10.75, 0.06], [13.47, 0]]) b.at(x, 0, z, 0, () => { fenster(b, 0, 0.9, 1.34, 2.32, { sprossen: 3 }); fenster(b, 0, 5.4, 1.34, 2.24, { sprossen: 3 }); });
   for (const x of [2.35, 4.8, 11.0, 13.1]) gaube(b, x);
   b.at(TURM.x, 0, TURM.vorn, 0, () => rathausturm(b));
@@ -394,7 +395,7 @@ function markt4(b) {
   const [B, T] = [8.7, 12];
   const m = B / 2;
   const [trauf, spitze] = [7.72, 13.75];
-  F.extrude([[0, 0], [B, 0], [B, trauf], [m, spitze - 0.12], [0, trauf]], -0.02, 0, gruen, FLACH);
+  F.extrude([[0, 0], [B, 0], [B, trauf], [m, spitze - 0.12], [0, trauf]], -0.04, 0, gruen, { caps: 'f' }); // (mit Rand: Das Nachbarhaus steht 3 cm weiter hinten)
   b.dach(() => {
     const [u, v] = [0.14, 0.14];
     const y = trauf - (u * (spitze - trauf)) / m;
