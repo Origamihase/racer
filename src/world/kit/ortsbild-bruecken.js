@@ -13,7 +13,7 @@ const eisen = mix(P.darkMetal, P.steel, 0.32);
 const blau = mix(P.petrol, P.glass, 0.42);
 
 // Das Wasser im Ausschnitt des Flusstals. Eine niedrige Einfassung schließt es zum Platz hin ab.
-function fluss({ F, W }, w, d) {
+export function fluss({ F, W }, w, d) {
   const z = -d / 2;
   F.box(0, 0, z, w, 0.13, d - 0.6, mix(P.ink, LACK.see, 0.45), { skip: 'bfklr' });
   W.poolRect(0, 0.39, z, w, d - 0.6, fels.tief, { rings: 0.08 });

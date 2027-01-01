@@ -242,16 +242,6 @@ export const torso = teil(17, 18, 54, b => {
   });
 });
 
-export const kugelbake = teil(16, 15, 28, b => {
-  const { F } = b;
-  for (const x of [-1, 1]) for (const z of [-1, 1]) {
-    F.rod([x * 7.3, 0, -7.5 + z * 7], [x * 1.15, 23, -7.5 + z * 1.1], 0.39, P.walnut, { caps: true });
-    F.rod([x * 7.3, 0, -7.5 + z * 7], [x * -4, 12, -7.5 + z * 4], 0.22, P.timber);
-  }
-  F.frust(0, 10.1, -7.5, 9.5, 9.5, 2.8, 2.8, 13, P.timber);
-  F.cyl(0, 23, -7.5, 0.21, 0.16, 4, P.walnut);
-  F.ball(0, 27, -7.5, 0.84, P.gold);
-});
 export const flugzeug = teil(26, 28, 12, b => b.xf([0, 0, -14], [0, 0, 0], 0.8, () => cargoPlane(b, 0, 0, 0)));
 
 /**
