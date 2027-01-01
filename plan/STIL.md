@@ -57,8 +57,8 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   sich zurücklehnen wie an einer Bastion. Ein runder Turm braucht links und rechts eine Ecke, dafür rundet `lathe` seine Seiten
   auf ein Vielfaches von vier. Eine Konsole, die sich nach unten zuspitzt, und eine dünne Säule bleiben glatt, ebenso alles, was
   in echt verputzt ist. Nur mit Beleg ([ORTE.md](ORTE.md)). `steine-test`, Punkte 1, 6 und 7, prüft das.
-- Die Burg am Hang (`kit/burgen.js`) hat überall dieselbe Form, aber die Steine, Farben und Dächer ihres Vorbilds. Eine neue
-  bekommt eine Zeile in `BURGEN` und eine in [ORTE.md](ORTE.md), an einer Ruine nennt `offen` die Teile ohne Dach. Steht ein
+- Jede Burg am Hang hat die Form, Steine, Farben und Dächer ihres Vorbilds. Eine neue bekommt nach dem Foto eine Liste ihrer
+  Teile in `FORMEN` (`kit/burgformen.js`), ihre Farben in `BURGEN` (`kit/burgen.js`) und eine Zeile in [ORTE.md](ORTE.md). Steht ein
   Schloss auf einem Felsen, baut ihn `schlossfelsen` (`kit/berge.js`): oben eben, am Rand eine Felswand, darunter Wald.
   `burgen-test` prüft das.
 - Rasen trägt Halme, dieselbe Struktur wie Reet (`RINDE`, 23.12.2026). Niemand meldet ihn an: Jede Fläche ab 4 m² je Dreieck,

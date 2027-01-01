@@ -524,19 +524,20 @@ const BURG = { wiese: 0x93bb62, wald: 0x47763f, fels: 0xaaa292, fels2: 0x968e7f,
  * Bewaldeter Burgberg: Kuppe der Höhe top um (0, cz), oben eben für die Burg (halbe Breite und Tiefe wx, wz), darunter
  * Felsen, dann Wald aus einzelnen Kronen und ein Weg in Kehren.
  */
-export function* burghuegel(b, { top = 46, cz = -80, wx = 24, wz = 18 } = {}) {
-  const hf = (x, z) => {
+export function* burghuegel(b, { top = 46, cz = -80, breit = 0, wx = 24 + breit, wz = 18 } = {}) {
+  const hf = (x0, z) => {
     const u = z - cz;
+    const x = Math.sign(x0) * Math.max(0, Math.abs(x0) - breit);
     const r = Math.hypot(x, u * 1.1);
     // die Kuppe ist nicht rund: Rücken und Mulden, nach außen immer mehr
     const a = Math.atan2(u, x);
     const lappen = 1 + 0.1 * Math.sin(3 * a + 0.8) + 0.06 * Math.sin(5 * a + 2.1);
     const t = 1 - weich((r * lappen - 26) / 62);
     // Burgfelsen: gleich unter der Mauer fällt der Hang steil, hier mehr, dort weniger
-    const kante = Math.max(Math.abs(x) - wx, Math.abs(u) - wz);
+    const kante = Math.max(Math.abs(x0) - wx, Math.abs(u) - wz);
     const fels = 9 * weich(0.5 + 1.6 * (rausch(a * 1.4 + 7, 2.5) - 0.42)) * weich(kante / 9);
-    const rau = (rausch(x / 14, z / 14 + 3) - 0.5) * 3 * weich(kante / 10);
-    return 0.05 + Math.max(0, top * t - fels * weich(t * 2.2) + rau * weich(t * 3)) * weich((100 - Math.abs(x)) / 14) * weich(-z / 12) * weich((170 + z) / 14);
+    const rau = (rausch(x0 / 14, z / 14 + 3) - 0.5) * 3 * weich(kante / 10);
+    return 0.05 + Math.max(0, top * t - fels * weich(t * 2.2) + rau * weich(t * 3)) * weich((100 - Math.abs(x0)) / 14) * weich(-z / 12) * weich((170 + z) / 14);
   };
   const cf = (x, z, y, s) => {
     const kante = Math.max(Math.abs(x) - wx, Math.abs(z - cz) - wz);
@@ -548,16 +549,20 @@ export function* burghuegel(b, { top = 46, cz = -80, wx = 24, wz = 18 } = {}) {
   const netz = yield* gelaende(b, linien([-100, -45, 9], [-45, 45, 5], [45, 100, 9]), linien([0, -35, 7], [-35, -125, 5], [-125, -170, 11]), hf, cf, kf, { kantig: new Set([BURG.fels, BURG.fels2]) });
   yield;
   const abstand = weg(b, netz, [[-46, -4], [-10, -13], [20, -22], [6, -34], [-18, -41], [-4, -52], [0, cz + wz - 2]], 3.4, BURG.weg, BURG.fels);
-  yield* bewalde(b, netz, [-99, 99, -160, -0.5], 6.4, BURG.wald, { platz: (x, z) => abstand(x, z) < 5 });
+  // (gleich vor der Mauer steht kein Baum, sonst sähe man vom Ort aus nur ihre Zinnen)
+  const davor = (x, z) => z > cz && Math.max(Math.abs(x) - wx, z - cz - wz) < 11 - 0.12 * Math.max(0, Math.abs(x) - wx);
+  // (und keiner so weit oben, dass er neben ihr über die Kuppe ragt)
+  yield* bewalde(b, netz, [-99, 99, -160, -0.5], 7.4, BURG.wald, { platz: (x, z) => abstand(x, z) < 5 || davor(x, z) || netz.hoehe(x, z) > top - 5 });
   return netz;
 }
 
 /**
  * Felsen unter einem Schloss: oben die Fläche von x0 bis x1 und z0 (vorn) bis z1 eben in der Höhe top, an ihrem Rand fällt eine
  * Felswand ab, darunter steht Wald bis hinunter in die Wiese. Das Ganze ist 2 · halb breit und tief tief. wand = so hoch ist die
- * Felswand (kleinster und größter Anteil von top), fels = ihre beiden Farben, weite und nadel wie bei bewalde.
+ * Felswand (kleinster und größter Anteil von top), fels = ihre beiden Farben, weite und nadel wie bei bewalde, grob = so viel weiter liegen die
+ * Linien des Netzes auseinander (die an der Wand vorn und an den Seiten nicht).
  */
-export function* schlossfelsen(b, { top, x0, x1, z0, z1, halb, tief, wand: [klein, gross] = [0.38, 0.74], fels = [ALP.fels, ALP.fels2], weite = 5.2, nadel = 0.3 }) {
+export function* schlossfelsen(b, { top, x0, x1, z0, z1, halb, tief, wand: [klein, gross] = [0.38, 0.74], fels = [ALP.fels, ALP.fels2], weite = 5.2, nadel = 0.3, grob = 1 }) {
   const [mx, mz] = [(x0 + x1) / 2, (z0 + z1) / 2];
   const daneben = (x, z) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z - z0, z1 - z, 0));
   // die Wand: hier höher, dort niedriger
@@ -578,8 +583,8 @@ export function* schlossfelsen(b, { top, x0, x1, z0, z1, halb, tief, wand: [klei
   };
   const kf = (x, z) => 0.95 + 0.14 * rausch(x / 14, z / 14 + 4);
   // (am Rand der Fläche liegen die Linien dicht, dort stehen die Wände)
-  const xs = linien([-halb, x0 - 7, 5], [x0 - 7, x0, 1.75], [x0, x1, 4], [x1, x1 + 7, 1.75], [x1 + 7, halb, 5]);
-  const zs = linien([0, z0 + 7, 5], [z0 + 7, z0, 1.75], [z0, z1, 5], [z1, z1 - 7, 1.75], [z1 - 7, -tief, 4]);
+  const xs = linien([-halb, x0 - 7, 5 * grob], [x0 - 7, x0, 1.75], [x0, x1, 4 * grob], [x1, x1 + 7, 1.75], [x1 + 7, halb, 5 * grob]);
+  const zs = linien([0, z0 + 7, 5 * grob], [z0 + 7, z0, 1.75], [z0, z1, 5 * grob], [z1, z1 - 7, 1.75 * grob], [z1 - 7, -tief, 4 * grob]);
   const netz = yield* gelaende(b, xs, zs, hf, cf, kf, { kantig: new Set(fels) });
   yield;
   yield* bewalde(b, netz, [-halb + 0.5, halb - 0.5, -tief + 0.5, -0.5], weite, ALP.wald, { nadel });

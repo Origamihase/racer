@@ -5,11 +5,14 @@
 //  1. Jeder Ort der Tabelle liegt auf der Karte und hat genau eine Burg am Hang: seine. In plan/ORTE.md steht, woher man
 //     weiß, wie sie aussieht.
 //  2. Gemauert ist, was in echt unverputzt ist, und zwar in der Art, die in der Tabelle steht. Verputzte Teile bleiben glatt.
-//  3. An einer Ruine liegen keine Ziegel, und durch die leeren Fenster des Palas sieht man hinaus. Jede andere hat Dächer.
+//  3. Jede hat ihre eigene Form (src/world/kit/burgformen.js): Ein Dach liegt genau auf den Teilen, die in echt eines haben,
+//     und durch die leeren Fenster einer Ruine sieht man hinaus.
 //  4. Alle Mauern stehen im Boden, nirgends liegt ihre Unterkante frei. Dasselbe gilt für Neuschwanstein und die Kaiserburg,
 //     deren Mauern auf Felswänden stehen (berge.js schlossfelsen).
 //  5. Diese beiden stehen wirklich auf Fels: Gleich vor der Mauer zur Straße hin geht es steil hinab, erst darunter beginnt der
 //     Wald.
+//  6. Der Umriss vor dem Himmel, so wie man ihn vom Ort aus sieht: Je zwei Burgen unterscheiden sich, der höchste Punkt liegt
+//     dort, wo er auf dem Foto liegt, und keine Burg ist teurer als die eine Form, die bis zum 31.12.2026 überall stand.
 import { readFileSync } from 'node:fs';
 import { Ray, Vector3 } from 'three';
 import { installDom } from './lib/fakedom.mjs';
@@ -19,6 +22,7 @@ installDom();
 const { W, weichheit, BACKSTEIN, BRUCHSTEIN, QUADER, GROSS, ECKE, DACH } = await import('../src/curve.js');
 const { createLandmarkKit, landmarkFor } = await import('../src/world/kit/landmarks.js');
 const { BURGEN } = await import('../src/world/kit/burgen.js');
+const { FORMEN } = await import('../src/world/kit/burgformen.js');
 const { ALP } = await import('../src/world/kit/berge.js');
 const { NBG } = await import('../src/world/kit/wahrzeichen-kassel-bis-wiesbaden.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
@@ -32,8 +36,6 @@ const ok = (c, text) => {
   if (++fails <= 30) console.error('  FEHLER: ' + text);
 };
 const kit = createLandmarkKit(W);
-const RUINE = ['rund', 'palas', 'turm'];
-const TEILE = ['ring', ...RUINE];
 
 // --- 1. Die Orte ------------------------------------------------------------------------------------------------------------
 {
@@ -79,62 +81,149 @@ const farbton = (hex) => {
   return [c[0] / c[1], c[2] / c[1]];
 };
 const Y0 = 45.5;
-let [gemauert, ruinen] = [0, 0];
+const CZ = -80;
+const NAME = { haus: 'palas', turm: 'turm', rund: 'rund', mauer: 'ring', ruine: 'palas' };
+/** Teile einer Burg mit Farbe und Besonderheiten: { art, m (Maße), o, f }. */
+const teileVon = (ort) => FORMEN[ort].teile.map(([art, ...m]) => {
+  const o = typeof m.at(-1) === 'object' && !Array.isArray(m.at(-1)) ? m.pop() : {};
+  return { art, m, o, f: o.f ?? NAME[art] };
+});
+/** Hat dieser Teil in echt ein Dach? */
+const mitDach = ({ art, o }) => (art === 'haus' && o.dach !== 'zinnen') || ['zelt', 'kegel', 'haube'].includes(o.oben);
+let [gemauert, ruinen, daecher] = [0, 0, 0];
 for (const [ort, wie] of Object.entries(BURGEN)) for (const fern of [false, true]) {
   const T = waende(`burg-${ort}`, fern);
   const wer = `${ort}${fern ? ' (fern)' : ''}`;
-  const { putz = [], aus = 'bruchstein', offen = [] } = wie;
+  const { putz = [], aus = 'bruchstein' } = wie;
   const glatt = (t) => putz.includes(wie[t] === undefined ? 'mauer' : t);
+  const teile = teileVon(ort);
   const art = ARTEN[aus];
   // (an den Ecken trägt Bruchstein bis zu ECKE mehr)
   const steine = T.filter((t) => t.art > DACH + 0.012 && t.art < 0.095);
-  const soll = TEILE.filter((t) => !glatt(t));
+  const farben = [...new Set(teile.map((t) => t.f))];
+  ok(farben.every((f) => f in NAME || Object.values(NAME).includes(f) || f in wie), `${wer}: Für ${farben.filter((f) => !Object.values(NAME).includes(f) && !(f in wie))} steht keine Farbe in der Tabelle`);
+  const soll = farben.filter((t) => !glatt(t));
   const m2 = steine.reduce((s, t) => s + flaeche(t), 0);
   ok(steine.every((t) => t.art > art - 0.002 && t.art < art + ECKE + 0.002), `${wer}: Seine Mauern sind nicht alle aus ${aus}`);
-  ok(soll.length ? m2 > 450 * soll.length : m2 === 0, `${wer}: ${soll.length} von 4 Teilen sind gemauert, Steine liegen aber auf ${m2.toFixed(0)} m²`);
+  ok(soll.length ? m2 > 150 * soll.length : m2 === 0, `${wer}: ${soll.length} von ${farben.length} Farben sind gemauert, Steine liegen aber auf ${m2.toFixed(0)} m²`);
   if (soll.length) gemauert++;
   // Verputzte Teile: Wände in ihrer Farbe tragen keine Steine
-  for (const t of TEILE.filter(glatt)) {
+  for (const t of farben.filter(glatt)) {
     const ton = farbton(wie[t] ?? wie.mauer);
-    const falsch = steine.filter((q) => q.ton.every((v, i) => Math.abs(v / ton[i] - 1) < 0.01));
+    const gleich = (q) => q.ton.every((v, i) => Math.abs(v / ton[i] - 1) < 0.003);
+    const falsch = steine.filter(gleich);
+    ok(T.some(gleich), `${wer}: ${t} ist nirgends in seiner Farbe verputzt`);
     ok(!falsch.length, `${wer}: ${t} ist verputzt, trägt aber Steine`);
   }
-  // Dächer, zu erkennen an ihrer Farbe: nur auf Teilen, die eines haben. Rundtürme stehen an den Ecken, der Bergfried rechts
-  const { dach: ziegel = 0x6a7480, helm = ziegel } = wie;
-  const toene = [ziegel, helm].map(farbton);
-  const dach = (x0, x1, z0, z1, y, y1 = 999) => T.filter((t) => t.n[1] > 0.1 && toene.some((ton) => t.ton.every((v, i) => Math.abs(v / ton[i] - 1) < 0.01)) && t.p.every((q) => q[1] > y && q[1] < y1 && q[0] > x0 && q[0] < x1 && q[2] > z0 && q[2] < z1)).reduce((s, t) => s + flaeche(t), 0);
-  const da = { rund: dach(-25, -15, -72, -60, Y0 + 8), palas: dach(-19, 11, -93, -75, Y0 + 10, Y0 + 25), turm: dach(4, 20, -86, -70, Y0 + 29) };
-  for (const t of RUINE) ok(offen.includes(t) ? da[t] === 0 : da[t] > 20, `${wer}: ${t} hat ${da[t].toFixed(0)} m² Dach${offen.includes(t) ? ', in echt ist er offen' : ''}`);
-  // Durch die Fenster des Palas: Strahlen vom Auto (vor dem Berg) durch seine Vorderwand
-  const frei = (() => {
-    const auge = [-4, 6, 330];
-    let n = 0;
-    for (let i = 0; i < 40; i++) for (let k = 0; k < 24; k++) {
-      const q = [-16.5 + (i * 25) / 39, Y0 + 2 + (k * 6.4) / 23, -77.95];
-      const r = q.map((v, j) => v - auge[j]);
-      n += !T.some(({ p: [a, b, c] }) => {
-        if (Math.max(a[1], b[1], c[1]) < Y0) return false;
-        const [e1, e2] = [b, c].map((w) => w.map((v, j) => v - a[j]));
-        const h = [r[1] * e2[2] - r[2] * e2[1], r[2] * e2[0] - r[0] * e2[2], r[0] * e2[1] - r[1] * e2[0]];
-        const d = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2];
-        if (Math.abs(d) < 1e-9) return false;
-        const s = auge.map((v, j) => v - a[j]);
-        const u = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / d;
-        if (u < 0 || u > 1) return false;
-        const m = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
-        const v = (r[0] * m[0] + r[1] * m[1] + r[2] * m[2]) / d;
-        // (hinter der Vorderwand, die Ringmauer davor verdeckt nur den Fuß)
-        return v >= 0 && u + v <= 1 && (e2[0] * m[0] + e2[1] * m[1] + e2[2] * m[2]) / d > 0;
-      });
+  // Dächer, zu erkennen an ihrer Farbe: über der Mitte jedes Teils, der eines hat, und sonst nirgends
+  const toene = [wie.dach ?? 0x6a7480, ...Object.values(wie.daecher ?? {})].map(farbton);
+  const ziegel = T.filter((t) => t.n[1] > 0.1 && t.p.every((q) => q[1] > Y0 + 3) && toene.some((ton) => t.ton.every((v, i) => Math.abs(v / ton[i] - 1) < 0.01)));
+  const ueber = (x, z, r) => ziegel.filter(({ p }) => {
+    const [mx, mz] = [0, 2].map((k) => (p[0][k] + p[1][k] + p[2][k]) / 3);
+    return Math.hypot(mx - x, mz - CZ - z) < r;
+  }).reduce((s, t) => s + flaeche(t), 0);
+  for (const t of teile.filter((q) => q.art !== 'mauer' && q.art !== 'ruine')) {
+    const [x, z, w, d] = t.m;
+    const r = t.art === 'haus' ? Math.hypot(w, d) / 2 : t.art === 'turm' ? w * 0.8 : w * 1.3;
+    if (mitDach(t)) {
+      const da = ueber(x, z, r);
+      if (!fern) daecher++;
+      ok(da > (t.art === 'haus' ? 0.5 * w * d : 2.2 * w), `${wer}: ${t.art} bei ${x} / ${z} hat nur ${da.toFixed(0)} m² Dach`);
     }
-    return n / 40 / 24;
-  })();
-  ok(offen.includes('palas') ? frei > 0.01 : frei === 0, `${wer}: Durch den Palas sieht man auf ${(frei * 100).toFixed(1)} % seiner Vorderwand hinaus`);
-  if (offen.includes('palas') && !fern) ruinen++;
+  }
+  if (!teile.some(mitDach)) ok(!ziegel.length, `${wer}: ist eine Ruine, hat aber ein Dach`);
+  // Durch die leeren Fenster: Strahlen vom Auto (vor dem Berg) auf die Vorderwand jeder Ruine
+  const ruine = teile.filter((t) => t.art === 'ruine' && t.o.fenster && !t.o.dreh);
+  if (ruine.length) {
+    const oben = T.filter(({ p }) => p.some((q) => q[1] > Y0));
+    const frei = Math.max(...ruine.map(({ m: [x, z, w] }) => {
+      const auge = [x, Y0 + 6, 330];
+      let n = 0;
+      for (let i = 0; i < 48; i++) for (let k = 0; k < 28; k++) {
+        const q = [x - w / 2 + 0.6 + (i * (w - 1.2)) / 47, Y0 + 1.7 + (k * 15) / 27, CZ + z + 0.05];
+        const v = q.map((c, j) => c - auge[j]);
+        const trifft = (t, von, bis) => {
+          const [a, b, c] = t.p;
+          const [e1, e2] = [b, c].map((u) => u.map((s, j) => s - a[j]));
+          const h = [v[1] * e2[2] - v[2] * e2[1], v[2] * e2[0] - v[0] * e2[2], v[0] * e2[1] - v[1] * e2[0]];
+          const det = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2];
+          if (Math.abs(det) < 1e-9) return false;
+          const s = auge.map((c0, j) => c0 - a[j]);
+          const u = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / det;
+          if (u < 0 || u > 1) return false;
+          const g = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
+          const vv = (v[0] * g[0] + v[1] * g[1] + v[2] * g[2]) / det;
+          const l = (e2[0] * g[0] + e2[1] * g[1] + e2[2] * g[2]) / det;
+          return vv >= 0 && u + vv <= 1 && l > von && l < bis;
+        };
+        // (die Wand selbst ist 1,1 m dick; darüber zählt nicht, dort ist Himmel)
+        const kante = 1.3 / Math.abs(v[2]);
+        if (oben.some((t) => trifft(t, 1 - kante, 1 + kante))) continue;
+        const hoehe = Math.max(...oben.filter(({ p }) => p.every((c) => Math.abs(c[2] - CZ - z) < 1.2) && Math.min(...p.map((c) => c[0])) <= q[0] && Math.max(...p.map((c) => c[0])) >= q[0]).map(({ p }) => Math.max(...p.map((c) => c[1]))), 0);
+        n += q[1] < hoehe - 1.5;
+      }
+      return n / 48 / 28;
+    }));
+    ok(frei > 0.01, `${wer}: Durch die leeren Fenster sieht man nur auf ${(frei * 100).toFixed(1)} % der Wand hinaus`);
+    if (!fern) ruinen++;
+  }
 }
 console.log(`2. ${gemauert / 2} Burgen sind gemauert, ${Object.keys(BURGEN).length - gemauert / 2} ganz verputzt`);
-console.log(`3. ${ruinen} haben einen Palas ohne Dach`);
-ok(gemauert > 40 && ruinen > 8, `Nur ${gemauert / 2} gemauerte Burgen und ${ruinen} Ruinen`);
+console.log(`3. ${daecher} Dächer liegen, wo sie hingehören, ${ruinen} Burgen haben Mauern mit leeren Fenstern`);
+ok(gemauert > 40 && ruinen >= 10, `Nur ${gemauert / 2} gemauerte Burgen und ${ruinen} mit leeren Fenstern`);
+
+// --- 6. Der Umriss --------------------------------------------------------------------------------------------------------------
+{
+  // Höhe über der Kuppe in Spalten von 2 m, von der Straße aus gesehen (alles, was über der Kuppe steht, ohne Bäume und Stangen)
+  const N = 48;
+  const umriss = (name, fern) => {
+    const H = new Array(N).fill(0);
+    for (const t of waende(name, fern)) {
+      if (t.p.some((q) => q[1] < Y0 - 14) || Math.max(...t.p.map((q) => q[1])) < Y0 + 0.5) continue;
+      for (let i = 0; i < N; i++) {
+        const x = -N + 1 + 2 * i;
+        for (let k = 0; k < 3; k++) {
+          const [a, b] = [t.p[k], t.p[(k + 1) % 3]];
+          if ((a[0] - x) * (b[0] - x) > 0 || a[0] === b[0]) continue;
+          H[i] = Math.max(H[i], a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]) - Y0);
+        }
+      }
+    }
+    return H;
+  };
+  // wo auf dem Foto der höchste Punkt liegt: links, Mitte oder rechts, gemessen an der Breite der Burg (St. Goarshausen: der
+  // Rundturm bei 57 %; Traben-Trarbach: die linke Ecke der hohen Mauer, rechts davon nur Reste)
+  const SPITZE = { Bacharach: 'lm', 'Bingen am Rhein': 'r', Cochem: 'lm', Eisenach: 'l', Hilpoltstein: 'lm', 'Königstein im Taunus': 'm', Lahnstein: 'm', 'Lörrach': 'r', Marburg: 'mr', 'Nürburg': 'm', 'Rüdesheim': 'r', Schriesheim: 'r', Siegen: 'l', 'Singen (Hohentwiel)': 'mr', 'St. Goarshausen': 'mr', 'Staufen im Breisgau': 'l', 'Traben-Trarbach': 'lm', Vaduz: 'mr', Passau: 'm', Landshut: 'm' };
+  const U = new Map(Object.keys(BURGEN).map((ort) => [ort, umriss(`burg-${ort}`, false)]));
+  for (const [ort, seiten] of Object.entries(SPITZE)) {
+    const H = U.get(ort);
+    // (die Breite geben ihre eigenen Teile vor, auch die niedrigen Mauern: Ein Baum daneben macht sie nicht breiter)
+    const X = teileVon(ort).flatMap(({ art, m, o }) => (art === 'mauer' ? m[0].map((q) => q[0]) : [-1, 1].map((k) => m[0] + (k * (art === 'rund' ? 2 * m[2] : o.vorn ? m[3] : m[2])) / 2)));
+    const [links, rechts] = [Math.min(...X), Math.max(...X)];
+    const lage = (-N + 1 + 2 * H.indexOf(Math.max(...H)) - links) / (rechts - links);
+    const wo = lage < 0.4 ? 'l' : lage > 0.6 ? 'r' : 'm';
+    const naechste = lage < 0.5 ? 'l' : 'r';
+    ok(seiten.includes(wo) || (seiten.length > 1 && seiten.includes(naechste)), `${ort}: Der höchste Punkt liegt bei ${(lage * 100).toFixed(0)} % der Breite, auf dem Foto ${seiten}`);
+  }
+  let [naechste, wer] = [Infinity, ''];
+  const L = [...U];
+  L.forEach(([a, A], i) => L.slice(i + 1).forEach(([b, B]) => {
+    const d = A.reduce((s, h, k) => s + Math.abs(h - B[k]), 0) / N;
+    if (d < naechste) [naechste, wer] = [d, `${a} und ${b}`];
+  }));
+  ok(naechste > 1.2, `${wer} haben fast denselben Umriss (im Mittel ${naechste.toFixed(2)} m Unterschied)`);
+  // Aus der Ferne derselbe Umriss wie aus der Nähe, sonst springt die Burg beim Wechsel
+  for (const [ort, H] of U) {
+    const F = umriss(`burg-${ort}`, true);
+    const d = H.reduce((s, h, k) => s + Math.abs(h - F[k]), 0) / N;
+    ok(d < 0.75, `${ort}: Nah und fern unterscheidet sich der Umriss im Mittel um ${d.toFixed(2)} m`);
+  }
+  const zahl = (name, fern) => Object.values(kit.geo(name, fern)).reduce((s, g) => s + (g?.attributes?.position ? (g.index ? g.index.count : g.attributes.position.count) / 3 : 0), 0);
+  const teuer = [...U.keys()].map((ort) => [ort, zahl(`burg-${ort}`, false), zahl(`burg-${ort}`, true)]);
+  const [nah, weit] = [1, 2].map((k) => teuer.reduce((m, t) => (t[k] > m[k] ? t : m)));
+  ok(nah[1] <= 7700 && weit[2] <= 6800, `Zu viele Dreiecke: ${nah[0]} nah ${nah[1]}, ${weit[0]} fern ${weit[2]}`);
+  console.log(`6. ${U.size} verschiedene Umrisse, am ähnlichsten ${wer} (${naechste.toFixed(1)} m); höchstens ${nah[1]} Dreiecke nah und ${weit[2]} fern`);
+}
 
 // Neuschwanstein steht links der Straße. Auf der Hinfahrt schaut man schräg
 // auf die Längswand, bei der Rückfahrt auf die andere Seite. Auch in der
@@ -179,7 +268,7 @@ for (const fern of [false, true]) {
 // (unten und oben: in dieser Höhe beginnen die untersten Mauern; fels: seine beiden Farben und die Kante, an der die Mauer zur
 // Straße hin steht: von x bis x, z und Höhe)
 for (const [name, unten, oben, fels, kante] of [
-  ['burg-Cochem', 40, 46], ['burg-St. Goar', 40, 46], ['burg-Koblenz', 40, 46],
+  ...Object.keys(BURGEN).filter((ort) => !FORMEN[ort].fels).map((ort) => [`burg-${ort}`, 38, 46]),
   ['neuschwanstein', 15, 26.5, [ALP.fels, ALP.fels2], [-51, 47, -29, 26]], ['kaiserburg', 5, 14, [NBG.rock, NBG.rockDark], [-70, 70, -9, 13.7]],
 ]) for (const fern of [false, true]) {
   const T = waende(name, fern);
@@ -228,8 +317,8 @@ for (const [name, unten, oben, fels, kante] of [
       const [x, z] = [0, 2].map((k) => e[0][k] + (e[1][k] - e[0][k]) * s + t.n[k] * 0.06);
       const H = hoehen(x, z);
       n++;
-      // (irgendetwas liegt höher als die Unterkante, aber nicht mehr als eine Mauer hoch: der Boden davor)
-      if (H.some((h) => h > tief - 0.02 && h < tief + 5)) continue;
+      // (irgendetwas liegt höher als die Unterkante, aber nicht mehr als ein Fundament tief: der Boden davor)
+      if (H.some((h) => h > tief - 0.02 && h < tief + 12)) continue;
       const luft = tief - Math.max(-99, ...H.filter((h) => h <= tief));
       if (luft > frei) [frei, wo] = [luft, `${x.toFixed(1)} / ${tief.toFixed(1)} / ${z.toFixed(1)}`];
     }
