@@ -916,9 +916,9 @@ defs.parkingGarage = {
       const y = i * fh + (i === 0 ? 0 : -0.25);
       T.rbox(0, y, -d / 2, w, i === 0 ? 0.5 : 1.25, d, 0.3, 0xffffff, { bottom: true, ks: [0.86, 1], prof: [[0, 0], [0, i === 0 ? 0.5 : 1.25]] });
     }
-    for (let i = -3; i <= 3; i++) F.box(i * 4.2, 0, -0.25, 0.5, n * fh, 0.5, PAL.concrete, { skip: 'tb' });
+    for (let i = -3; i <= 3; i++) F.box(i * 4.2, 0, -0.3, 0.5, n * fh, 0.5, PAL.concrete, { skip: 'tb' });
     // Treppenturm mit Glasband und Schild
-    const tx = -w / 2 + 2;
+    const tx = -w / 2 + 1.95; // (5 cm vor den Decks, nicht in ihrer Ebene)
     T.rbox(tx, 0, -2, 4, n * fh + 2.2, 4.4, 0.3, 0xffffff, { ks: [0.9, 1], prof: [[0, 0], [0, n * fh + 2.2]] });
     b.at(tx, 0, 0.2, 0, () => {
       G.rect(0, 0.4, 0.014, 1.3, n * fh + 1.2, mix(PAL.glass, PAL.glassDark, 0.3), { g: [1.1, 0.8] });

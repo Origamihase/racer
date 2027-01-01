@@ -393,7 +393,7 @@ function dachreklame(b, m, x, z = -1.2, w = 3.1) {
  */
 function hotelvordach(b, m, col) {
   const { F, G } = b;
-  const y = SCHWELLE + 3.45;
+  const y = SCHWELLE + 3.49; // (4 cm über dem Glas daneben: Auf gleicher Höhe flackerte die Unterseite von Dach und Fensterrahmen, tiefer verdeckte es das Glas)
   F.rbox(0, y, 1.05, 5.4, 0.28, 2.1, 0.14, col, { seg: 1, bottom: true });
   for (const s of [-1, 1]) F.cyl(s * 2.4, 0, 1.9, 0.06, 0.06, y, CITY.gold, { seg: 6, top: false });
   b.at(0, 0, 1.95, 0, () => {
