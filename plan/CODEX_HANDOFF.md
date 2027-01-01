@@ -1,5 +1,12 @@
 # Übergabe für Claude Code
 
+## Beim Überholen neben dem Spurhalter · #541
+
+[16 Fahrten mit Tempomat und enge Fälle mit Sonderfahrzeugen](https://github.com/Origamihase/racer/issues/541#issuecomment-8286031584)
+
+- Beim Ausscheren zählte ein SUV mit knapp 39 cm Luft als Frontschaden. Umgekehrt blieb ein echter Streifer am Transporter aus. Neben einem geradeaus fahrenden Nachbarn zählt jetzt der gedrehte Umriss des Spielers. Die schnelle Abstandsschranke bleibt davor.
+- `ueberholkontakt` prüft die Trennung entlang der vier Fahrzeugachsen, einen Punkt an der Transporterflanke im Kotflügel und den Abstand nach dem Stoß. Beide Seiten mit und ohne Wertung. Wie viel Platz die KI selbst beim Spurwechsel lässt, gehört in den nächsten Verkehrsschritt.
+
 ## Gegenverkehr hinter der Ausfahrt · #541
 
 [Abbiegen](https://github.com/Origamihase/racer/issues/541#issuecomment-8281421734) und [Bewuchs](https://github.com/Origamihase/racer/issues/541#issuecomment-8282121448) für Lauf 76.
