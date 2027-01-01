@@ -21,7 +21,7 @@ function umriss(art) {
   return punkte;
 }
 
-// In den Tesla drehen. Der andere Wagen schaut in die Gegenrichtung. Auf Stoßfängerhöhe
+// In den Tesla drehen. Auf Stoßfängerhöhe
 // muss ein Punkt mindestens einen Zentimeter ins Blech reichen, ein Spiegel allein zählt nicht.
 function innen(u, x) {
   return u >= 0 && u <= L && Math.abs(x) < 1 && form(u, x, 0.55) < -0.01;
@@ -38,8 +38,9 @@ function amBlech(art, x, u, cos, sin) {
   return false;
 }
 
-export function bogenKontakt(p, c, dx, ds) {
-  const a = p.yaw || 0, b = Math.atan(c.m);
+// Beim Überholen gilt diese Prüfung für einen geradeaus fahrenden Nachbarn (#541).
+export function bogenKontakt(p, c, dx, ds, gleicheRichtung = false) {
+  const a = p.yaw || 0, b = gleicheRichtung ? 0 : Math.atan(c.m);
   const cos = Math.cos(b - a), sin = Math.sin(b - a);
   let latOverlap = Infinity, lonOverlap = Infinity;
   // Die Achse (x, s) sieht die beiden halben Wagen zusammen mit der Ausdehnung r.
@@ -61,5 +62,10 @@ export function bogenKontakt(p, c, dx, ds) {
   if (!beide(a, p, c) || !beide(b, c, p)) return null;
   const x = Math.cos(a) * dx - Math.sin(a) * ds;
   const u = L / 2 - Math.sin(a) * dx - Math.cos(a) * ds;
-  return amBlech(c.kind, x, u, cos, sin) ? { latOverlap, lonOverlap } : null;
+  // amBlech geht vom Gegenverkehr aus. In derselben Fahrtrichtung liegen
+  // Bug und Heck um 180° gedreht. Lkw und Schwertransport bleiben eckig.
+  const art = c.kind === 'polizei' ? 'kombi' : c.kind === 'begleit' ? 'transporter' : c.kind;
+  const vor = gleicheRichtung ? -1 : 1;
+  if (CAR_TYPES[art] && !amBlech(art, x, u, vor * cos, vor * sin)) return null;
+  return { latOverlap, lonOverlap };
 }

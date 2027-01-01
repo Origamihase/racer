@@ -151,8 +151,8 @@ rempler(23, 14, 42, { boost: 2, lenken: 28 });
 rempler(1, 14, 13, { frontal: false });
 
 // Auf der Geraden 182 m hinter der Rampe. Der Spieler lenkt nach links,
-// bei den letzten beiden Fahrten wieder nach rechts. Abstand der Mitten in m.
-function knappVorbei(lenken, wertung, keim = 1, gas = 90, gegenlenken = -Infinity) {
+// beim Gegenlenken wieder nach rechts. Abstand der Mitten in m.
+function knappVorbei(lenken, wertung, keim = 1, ab = 90, gegenlenken = -Infinity, gang = 'D') {
   const { t, g } = ausfahrt('Hanau', 182, 0, keim);
   const p = new Player(), lim = {}, dt = 1 / 20;
   p.reset({ boost: 0 });
@@ -169,12 +169,14 @@ function knappVorbei(lenken, wertung, keim = 1, gas = 90, gegenlenken = -Infinit
     const d = c.s - p.s;
     if (d < -8) return 'frei';
     const steer = d <= gegenlenken ? 1 : d <= lenken ? -1 : 0;
-    p.update(dt, { steer, throttle: d <= gas ? 1 : 0, brake: 0 }, { wet: 0, reverse: true });
+    const pedal = d <= ab ? 1 : 0;
+    p.update(dt, { steer, throttle: gang === 'D' ? pedal : 0, brake: gang === 'R' ? pedal : 0 }, { wet: 0, reverse: true });
     t.update(p.s, p.x, p.speed);
     limitsFor(t, lim);
     p.setLimits(lim);
     const [e] = g.update(dt, t, p, t.shears(), i * dt);
     if (!e) continue;
+    assert.equal(p.gear, gang);
     const vorher = p.speed;
     assert.equal(p.collide(e, wertung), wertung);
     assert(p.speed <= vorher, 'Der Gegenverkehr gibt dem Spieler Schub');
@@ -188,6 +190,10 @@ for (const wertung of [true, false]) {
   assert.equal(knappVorbei(26, wertung), 'front');
   assert.equal(knappVorbei(28.8, wertung, 3, 60, 12.8), 'frei');
   assert.equal(knappVorbei(17.4, wertung, 28, 40, 2.8), 'left');
+  // Beim Zurücksetzen übersah die gerade Box den SUV und meldete beim
+  // Kompaktwagen einen Frontalstoß drei Schritte vor dem echten Streifer.
+  assert.equal(knappVorbei(23.4, wertung, 28, 60, -3.1, 'R'), 'left');
+  assert.equal(knappVorbei(21, wertung, 7, 90, -4.5, 'R'), 'left');
 }
 
 // --- Aus dem Stand, vorwärts und rückwärts ----------------------------------------------------------------------------

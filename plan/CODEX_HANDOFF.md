@@ -1,10 +1,17 @@
 # Übergabe für Claude Code
 
+## Beim Überholen neben dem Spurhalter · #541
+
+[16 Fahrten mit Tempomat und enge Fälle mit Sonderfahrzeugen](https://github.com/Origamihase/racer/issues/541#issuecomment-8286031584)
+
+- Beim Ausscheren zählte ein SUV mit knapp 39 cm Luft als Frontschaden. Umgekehrt blieb ein echter Streifer am Transporter aus. Neben einem geradeaus fahrenden Nachbarn zählt jetzt der gedrehte Umriss des Spielers. Die schnelle Abstandsschranke bleibt davor.
+- `ueberholkontakt` prüft die Trennung entlang der vier Fahrzeugachsen, einen Punkt an der Transporterflanke im Kotflügel und den Abstand nach dem Stoß. Beide Seiten mit und ohne Wertung. Wie viel Platz die KI selbst beim Spurwechsel lässt, gehört in den nächsten Verkehrsschritt.
+
 ## Gegenverkehr hinter der Ausfahrt · #541
 
 [Abbiegen](https://github.com/Origamihase/racer/issues/541#issuecomment-8281421734) und [Bewuchs](https://github.com/Origamihase/racer/issues/541#issuecomment-8282121448) für Lauf 76.
 
-- [Ausweichen auf der Geraden](https://github.com/Origamihase/racer/issues/541#issuecomment-8284059608). Auch der Winkel des Spielers in D zählt bei der Kontaktprüfung. Ein Entgegenkommender kann keinen Auffahrschub geben. Fünf Begegnungen in Hanau, jeweils mit und ohne Wertung. In `verkehrski` bleibt das direkte Ausweichen erhalten, eine zweite Fahrt fährt vor dem Ausweichen kurz geradeaus. In Lage G hat der Transporter zu seinen Maßen den richtigen Umriss.
+- [Ausweichen auf der Geraden](https://github.com/Origamihase/racer/issues/541#issuecomment-8284059608). Auch der Winkel des Spielers zählt bei der Kontaktprüfung, vorwärts wie rückwärts. Ein Entgegenkommender kann keinen Auffahrschub geben. Sieben Begegnungen in Hanau, jeweils mit und ohne Wertung. In `verkehrski` bleibt das direkte Ausweichen erhalten, eine zweite Fahrt fährt vor dem Ausweichen kurz geradeaus. In Lage G hat der Transporter zu seinen Maßen den richtigen Umriss.
 - [Frontalstoß in Hanau](https://github.com/Origamihase/racer/issues/541#issuecomment-8283279182). Beim Ausholen überdeckten sich die Rechtecke vor den runden Stoßfängern. Der erste Stoß schob den Spieler durch die Leitplanke, weitere Kontakte folgten. Wenn beide Wagen aufeinander zufahren und der Gegenverkehr den Platz bis zur Leitplanke versperrt, halten beide beim ersten Stoß an. `gegenabbiegen` prüft den Stillstand mit und ohne Wertung auch bei spätem Lenken sowie einen echten Streifer. Die gemeinsame Prüfung für Lauf 76 steht noch aus.
 - Die Gegenfahrbahn endete an der Rampe. Der Wagen fuhr gerade über den Rand und verschwand. Er blinkt und bremst jetzt vor der Einmündung. Die Hinterachse führt den Bogen. Er wartet, wenn der Spieler die Spur oder die Mündung belegt. Nur an dieser Stelle beträgt der Innenradius 7 m. Die Sichtprüfung berücksichtigt, dass der Spieler bremsen kann.
 - Neun überhohe Büsche wirkten beim Blick in die Seitenstraße wie eine Wand. Versetzte Fichten und niedriges Unterholz verdecken jetzt das Heck. Die Straße bleibt gerade. Ein Bogen hätte zusätzliche Kanten im Bankett gebraucht. In Kassel blieb die Zahl der Zeichenaufrufe in allen fünf Vergleichsbildern gleich, bei jeweils 184 Dreiecken mehr.
