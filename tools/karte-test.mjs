@@ -375,8 +375,52 @@ const weg = { orte: 0, ueber: 0, zahlen: 0, flug: 0 };
   ok(got.length === 1 && got[0] === D && eingehaengt === 0, `menus.refresh('karte'): ${got.length}× stand, ${eingehaengt}× neu eingehängt (Zoom zurück)`);
 }
 
+// Einwohner auf der Ortskarte (Code-Audit 11 R84-A176, 1.1.2027): Sieben Orte trugen die Zahl eines Namensvetters, „Alfeld
+// (Mittelfranken) · 19.138 Einwohner“ ist Alfeld an der Leine. 22 waren grob geschätzt (Torfhaus 100: Adam, 7.12.2017, „so
+// klein, dass Wikipedia keine Einwohnerzahl kennt“), 32 überholt. Jetzt steht dort die Zahl aus src/map/einwohner.js; pop
+// bleibt das Maß des gebauten Orts. Geprüft an allen Ortskarten, dazu jede Chatzeile, die für ihren Ort eine Zahl nennt.
+const einwohner = { mit: 0, chat: 0 };
+{
+  const { EINWOHNER } = await import('../src/map/einwohner.js');
+  const { ORT_CHAT } = await import('../src/data-orte-chat.js');
+  const { isModellstadt } = await import('../src/world/kit/ortsprofil.js');
+  const { fmtNum } = await import('../src/util.js');
+  for (const key in EINWOHNER) ok(places.some((p) => p.key === key), `Einwohner: „${key}“ ist kein Ort der Karte`);
+  const k = new MapScreen();
+  k.mount(lauscht(node('section')), { save: structuredClone(DEFAULT_SAVE) });
+  const karte = {};
+  places.forEach((p, i) => {
+    k.select(i);
+    karte[p.key] = all(k.card).find((n) => n.className === 'mc-sub').textContent;
+  });
+  k.stop();
+  // die sieben Verwechslungen, eine Schätzung, eine überholte Zahl
+  for (const [key, zahl] of Object.entries({
+    Alfeld: '1.125', 'Borken (Hessen)': '12.268', 'Fredericksburg (Texas)': '10.875', Friedrichstadt: '2.563', Kirchheim: '3.623',
+    'Rüdersdorf bei Berlin': '15.889', Walldorf: '18.767', Haverslev: '772', Luxemburg: '137.696',
+  })) ok(karte[key].endsWith(` · ${zahl} Einwohner`), `Einwohner: Auf der Ortskarte von ${key} steht „${karte[key]}“, richtig sind ${zahl}`);
+  ok(karte.Torfhaus === 'Deutschland', `Einwohner: Torfhaus hat keine eigene Zahl, auf der Karte steht „${karte.Torfhaus}“`);
+  for (const p of places) {
+    const text = karte[p.key];
+    if (isModellstadt(p)) continue;
+    const n = EINWOHNER[p.key] ?? p.pop;
+    const m = /^[^·]+(?: · (rund )?([\d.]+) Einwohner)?$/.exec(text);
+    ok(m && (m[2] || '') === (n > 0 ? fmtNum(n) : ''), `Einwohner: ${p.key} hat ${n}, auf der Karte steht „${text}“`);
+    if (m && m[2]) einwohner.mit++;
+    // drei Nullen am Ende sind geschätzt oder gerundet
+    if (m && m[2] && n % 1000 === 0) ok(m[1], `Einwohner: ${p.key} nennt die runde Zahl ohne „rund“ („${text}“)`);
+    for (const zeile of ORT_CHAT[p.key] || []) {
+      const z = /(?:hat|:) ([\d.]+) Einwohner/.exec(zeile);
+      if (!z) continue;
+      einwohner.chat++;
+      ok(m && z[1] === m[2], `Einwohner: Der Chat nennt für ${p.key} ${z[1]}, die Karte „${text}“`);
+    }
+  }
+  ok(einwohner.mit > 400 && einwohner.chat >= 4, `Einwohner: nur ${einwohner.mit} Karten und ${einwohner.chat} Chatzeilen mit Zahl`);
+}
+
 if (fails) {
   console.error(`karte-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);
 }
-console.log(`karte-test: ok (${checks} Prüfungen: einhängen ${JSON.stringify(eins)}, zweimal eingehängt gleich, ausgehängt nichts übrig, Antippen aus Titel und Pause; neuer Startort an Ort und Stelle; Weg wie im Navi an ${weg.orte} Ortskarten, ${weg.ueber} mit Überfahrt, ${weg.flug} davon mit Flug)`);
+console.log(`karte-test: ok (${checks} Prüfungen: einhängen ${JSON.stringify(eins)}, zweimal eingehängt gleich, ausgehängt nichts übrig, Antippen aus Titel und Pause; neuer Startort an Ort und Stelle; Weg wie im Navi an ${weg.orte} Ortskarten, ${weg.ueber} mit Überfahrt, ${weg.flug} davon mit Flug; Einwohner an ${einwohner.mit} Ortskarten und in ${einwohner.chat} Chatzeilen)`);

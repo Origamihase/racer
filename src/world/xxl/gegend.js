@@ -120,10 +120,11 @@ export const GEGENDEN = {
   england: G('England', { eichenmisch: 6, buchenhalle: 3 }, { eiche: 4, laub: 4, birke: 1 }, ['eiche', 14, 0.4, 1.25], { stein: 'kalk' }),
   schottland: G('Schottland', { kaledonien: 6, fichtenforst: 3, birkenberg: 1 }, { birke: 3, kiefer: 2, laub: 3 }, ['esche', 13, 0.4, 1.15]),
   irland: G('Irland', { eichenmisch: 4, fichtenforst: 2, auwald: 1 }, { eiche: 3, laub: 3, birke: 1 }, ['esche', 13, 0.4, 1.15]),
-  malta: G('Malta', { trockenbusch: 3, pinienwald: 1 }, { olive: 3, palme: 2, kaktus: 1 }, ['palme', 12, 0.2, 0.9], { stein: 'kalk' }),
+  malta: G('Malta', { trockenbusch: 3, pinienwald: 1 }, { olive: 3, palme: 2 }, ['palme', 12, 0.2, 0.9], { stein: 'kalk' }),
   florida: G('Florida', { sumpfkiefern: 6, palmenhain: 3 }, { palme: 7, pinie: 1, laub: 2 }, ['palme', 10, 0.7, 1], { stein: 'kalk' }),
   suedstaaten: G('Südstaaten', { sumpfkiefern: 4, eichenmisch: 4 }, { eiche: 5, kiefer: 3 }, ['eiche', 13, 0.4, 1.3], { stein: 'buntsandstein' }),
-  texas: G('Texas Hill Country', { wacholderheide: 3, steineichen: 4 }, { steineiche: 6, kaktus: 1 }, ['steineiche', 14, 0.3, 1.2], { stein: 'kalk' }),
+  // (kein Säulenkaktus: Der Saguaro wächst nur in der Sonora-Wüste, in ganz Texas steht wild kein einziger)
+  texas: G('Texas Hill Country', { wacholderheide: 3, steineichen: 4 }, { steineiche: 6, wacholder: 1 }, ['steineiche', 14, 0.3, 1.2], { stein: 'kalk' }),
   praerie: G('Prärie', { auwald: 3, eichenmisch: 2 }, { pappel: 1, eiche: 4 }, ['esche', 14, 0.2, 1]),
   neuengland: G('Appalachen und Neuengland', { ahornwald: 6, nordwald: 1, buchenhalle: 2 }, { ahorn: 6, birke: 1, fichte: 1 }, ['ahorn', 13, 0.4, 1.2]),
   grosseseen: G('Große Seen', { ahornwald: 5, birkenwald: 2, nordwald: 2 }, { ahorn: 6, birke: 2, fichte: 1 }, ['ahorn', 13, 0.4, 1.2]),

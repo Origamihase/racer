@@ -653,6 +653,11 @@ export function steleViews(st) {
  */
 const STELE_LOW = 2.4;
 /**
+ * So viele Meter vor einer Tafel des Schilderplans (opts.poles mit tafel) verdeckt sie ein Lieferwagen am Bordstein:
+ * Weiter vorn geht der Blick vom Fahrersitz links an ihm vorbei.
+ */
+const TAFEL_BLICK = 27;
+/**
  * Was die Stele stört (Indizes in plan.items): alles, was auf ihrem Platz steht (Laternen und Ampeln mit dem Mast,
  * Bäume mit der Krone), und was höher als STELE_LOW eine Sichtlinie zu ihrer Tafel kreuzt – Bäume mit der Krone (die
  * hängt in Höhe der Tafel), ein Häuschen der Straßenbahn. Der Mast einer Laterne verdeckt von der 1 m breiten Tafel
@@ -2103,6 +2108,8 @@ export function* planOrt(place, opts = {}) {
     let lampNo = 0;
     let lampK = 0;
     const geparkt = []; // die Lacke der Wagen am Bordstein dieser Seite
+    // Vor einer Tafel des Schilderplans parkt kein Lieferwagen: 2,5 m hoch, verdeckte er „Ortsende“ (Code-Audit 11, R84-A172)
+    const vorTafel = (von, bis) => (opts.poles || []).some((t) => t.tafel && bis > t.u - TAFEL_BLICK && von < t.u);
     while (u < len - 12) {
       yield;
       while (unterBahn(u)) u++;
@@ -2135,7 +2142,7 @@ export function* planOrt(place, opts = {}) {
           const reihe = parkreihe(plaetze.filter((p) => !beiPollern(p.u, p.u + PLATZ[p.wahl])), {
             infoOf, rnd: parkRnd, lacke: infoOf('carCompact').tints, davor: geparkt, surf: seebad,
             frei: (v) => !onSquare(v) && v < len - 2 && !beiPollern(v, v),
-            hoch: !views.some((v) => v.side === side && b > v.u0 - 3 && a < v.u1 + 3),
+            hoch: !views.some((v) => v.side === side && b > v.u0 - 3 && a < v.u1 + 3) && !(side > 0 && vorTafel(a, b)),
           });
           for (const w of reihe) add(w.name, sx(side, w.quer), top, -w.u, (side > 0 ? Math.PI : 0) + w.schief, { tint: w.lack });
           geparkt.push(...reihe.filter((w) => w.name !== 'carDelivery').map((w) => w.lack));
@@ -2316,9 +2323,8 @@ export function* planOrt(place, opts = {}) {
     if (drop.size) plan.items = plan.items.filter((_, i) => !drop.has(i));
   }
   yield;
-  // --- 8. Masten im Streifen (opts.poles = [{ u, x }]: Blitzer, xxl/blitzer.js, und die Tafel einer Ladesäule hinter
-  // dem Brunnenplatz, xxl/signplan.js): auf ihrem Platz steht nichts anderes (Regel, nicht Zufall: der Plan bleibt sonst
-  // derselbe)
+  // --- 8. Masten im Streifen (opts.poles = [{ u, x, tafel }]: Blitzer, xxl/blitzer.js, und die Tafeln im Ort,
+  // xxl/signplan.js): auf ihrem Platz steht nichts anderes (Regel, nicht Zufall: der Plan bleibt sonst derselbe)
   for (const cm of opts.poles || []) {
     const drop = new Set(poleBlockers(plan, cm, infoRest));
     if (drop.size) plan.items = plan.items.filter((_, i) => !drop.has(i));

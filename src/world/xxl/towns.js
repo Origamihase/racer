@@ -118,12 +118,12 @@ function ortsWunsch(sec, markt, andenken, kalender) {
   const charge = chargeOf(sec);
   const poles = camerasOf(sec).map((c) => ({ u: c.u, x: c.x }));
   // die Tafel der Ladesäule, wenn sie hinter dem Brunnenplatz im Ort steht (parks.js postAt, signplan.js)
-  if (sec.postAt && sec.postAt.after) poles.push({ u: sec.postAt.u - sec.postAt.sign, x: TOWN_SIGN_X });
+  if (sec.postAt && sec.postAt.after) poles.push({ u: sec.postAt.u - sec.postAt.sign, x: TOWN_SIGN_X, tafel: true });
   // Ortstafel und Ortsende (signplan.js, TOWN_SIGN_IN hinter dem Anfang bzw. vor dem Ende): Die Autos im Streifen
   // parkten bis 2 m vor dem Ortsende, die Tafel stand in jedem fünften Ort im Dach eines Autos oder unter einer Krone
   // (Code-Audit 11, Runde 12, R12-W1)
   if (!sec.start) poles.push({ u: TOWN_SIGN_IN, x: TOWN_SIGN_X });
-  poles.push({ u: sec.s1 - sec.s0 - TOWN_SIGN_IN, x: TOWN_SIGN_X });
+  poles.push({ u: sec.s1 - sec.s0 - TOWN_SIGN_IN, x: TOWN_SIGN_X, tafel: true });
   // der Kaugummiautomat (kaugummi.js): sein Pfosten, der Platz davor, auf dem Mini Adam steht, und der Gehweg, von dem
   // aus die Kameras der Ziehung schauen
   const kg = automatOf(sec);

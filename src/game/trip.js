@@ -25,7 +25,7 @@
 // darum fällt die Entfernung zum Ziel um genau das, was der Zähler steigt. Auch die Uhr des Spiels läuft in diesem
 // Maßstab (game.js), also gilt überall: Tacho × Uhr = Reisekilometer.
 import {
-  nodes, edges, places, deEdge, deTo, deFrom, deRev, deKind, deRoad, deTowards, straight, edgeLen, routeTo, routeFrom,
+  nodes, edges, places, deEdge, deTo, deFrom, deRev, deKind, deRoad, deLabel, deTowards, straight, edgeLen, routeTo, routeFrom,
   stateOfNode, transitions, townLen, zubLen, spotIn, visitList, nodeTitle, exitNumber, dePos, turnAngle, umsteigen,
 } from '../map/graph.js';
 import { PARK, PARK_STOP_AFTER, PARKS, POST, postAt, postName, parkAt, parkZub, parkExcursion, routeToPark, nearestParks, nearestTowns } from '../map/parks.js';
@@ -820,6 +820,13 @@ export class Trip {
     const n = c.node >= 0 ? nodes[c.node] : null;
     return (n && n.cc) || this.country;
   }
+  /**
+   * Nummer der Autobahn oder Landstraße sec an der Stelle s, wie sie dort auf den Schildern steht (graph.js deLabel).
+   * Wechselt sie unterwegs, gilt die neue hinter der Mitte des Abschnitts: Dort liegt auch die Landesgrenze (border).
+   */
+  roadAt(sec, s = this.s) {
+    return deLabel(s < sec.s0 + Math.round(sec.len / 2) ? sec.de : deRev(sec.de));
+  }
 
   /**
    * Einmal pro Bild: Spielerposition melden. Liefert die Ereignisse dieses Schritts.
@@ -1170,7 +1177,7 @@ export class Trip {
     const seen = new Set();
     for (const de of nd.edges) {
       if (de === fork.stay || deKind(de) === 'flug') continue;
-      const label = deRoad(de).label;
+      const label = deLabel(de);
       const kind = deKind(de);
       if (de === deRev(fork.de)) continue;
       const key = label + '|' + deTowards(de).name;
@@ -1185,7 +1192,7 @@ export class Trip {
       kind: nd.kind,
       places: nd.places.map((p) => places[p.place].name),
       exits,
-      stay: fork.stay >= 0 ? { road: deRoad(fork.stay).label, towards: deTowards(fork.stay).name } : null,
+      stay: fork.stay >= 0 ? { road: deLabel(fork.stay), towards: deTowards(fork.stay).name } : null,
       airport: nd.edges.some((de) => deKind(de) === 'flug'),
       park: parkAt(fork.node) >= 0 && !fork.forced ? PARKS[parkAt(fork.node)].name : null,
     };
@@ -1506,8 +1513,8 @@ export class Trip {
       if (!t) {
         const title = f.forced ? 'Autobahnende' : nodeTitle(f.node);
         const kind = f.forced ? 'ende' : title.startsWith('Ausfahrt ') ? 'ausfahrt' : 'kreuz';
-        t = { title, kind, no: f.forced ? 0 : exitNumber(deRoad(f.de), f.node), name: kind === 'ausfahrt' ? title.slice(9) : title, road: f.stay >= 0 ? deRoad(f.stay).label : '' };
-        t.wechsel = f.stay >= 0 && t.road !== deRoad(f.de).label;
+        t = { title, kind, no: f.forced ? 0 : exitNumber(deRoad(f.de), f.node), name: kind === 'ausfahrt' ? title.slice(9) : title, road: f.stay >= 0 ? deLabel(f.stay) : '' };
+        t.wechsel = f.stay >= 0 && t.road !== deLabel(deRev(f.de));
         EXIT_TITLE.set(f, t);
       }
       const plan = this.planFor(f);
@@ -1764,7 +1771,7 @@ export class Trip {
         if (sec.kind === 'stadt' && sec.place === this.target) return { type: 'ziel', place: sec.place };
         if (sec.kind === 'stadt' && this.post >= 0 && sec.place === this.post) return { type: 'post', place: sec.place };
         if (sec.kind === 'term' && !sec.arrival) return { type: sec.transit, to: sec.transitTo, de: sec.de };
-        if (sec.kind === 'ab' || sec.kind === 'land') return { type: sec.kind, road: deRoad(sec.de).label, towards: deTowards(sec.de).name, wende: sec.de === deRev(fork.de) };
+        if (sec.kind === 'ab' || sec.kind === 'land') return { type: sec.kind, road: deLabel(sec.de), towards: deTowards(sec.de).name, wende: sec.de === deRev(fork.de) };
       }
     }
     return this.afterExitAt(fork.node, fork.de);
@@ -1778,7 +1785,7 @@ export class Trip {
     const t = pol.next[st];
     if (!t) return null;
     const kind = deKind(t.de);
-    if (kind === 'ab' || kind === 'land') return { type: kind, road: deRoad(t.de).label, towards: deTowards(t.de).name, wende: via >= 0 && t.de === deRev(via) };
+    if (kind === 'ab' || kind === 'land') return { type: kind, road: deLabel(t.de), towards: deTowards(t.de).name, wende: via >= 0 && t.de === deRev(via) };
     // (de wie in afterExit: Das Navi nennt die Überfahrt mit dem Namen ihrer Verbindung, navroute.js transitName. Code-Audit
     // 11 R41-W1: Ohne de hieß der Eurotunnel vor der Ausfahrt Calais „dann Autozug nach Folkestone“, Tafeln und die
     // Ansage am Terminal sagten „Eurotunnel“)
