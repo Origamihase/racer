@@ -931,6 +931,11 @@ passt:
   schaltete die Gags ab, und eine Zeile, die der Chat kurz davor angefangen hatte, galt als Verstoß (9, 23.12.2026).
   `spielspass` verglich am Ende von zwanzig Minuten die Angebote mit den Annahmen, und in jedem achtzigsten Lauf stand gerade
   noch eins offen. Jetzt hört er nicht mitten in einem Angebot auf (23.12.2026).
+- **Eine Ausnahme gilt der Quelle, nicht einer ihrer Nutzungen.** `streamgags` vergleicht den Stream mit und ohne Gags
+  und nimmt aus, dass auch eine Gag-Zeile zählt, wenn der Chat fragt, wer schon schrieb. Ausgenommen war nur
+  `neuerName`. Dieselbe Frage stellt `updateDurchsagen`, wenn für eine gekaufte Durchsage eine andere einspringt. Mit der
+  Verschiebung 1 und dem neuen Straßennetz traf das zu (01.01.2027). Jetzt setzt die Prüfung bei `bekannte` an, das beide
+  fragen, und `neuerName` läuft wieder mit.
 - **Ein Stream kann von selbst enden.** Bietet nach einer Folge niemand mehr, ist er im Spiel vorbei, bei mittlerer Laune
   nach jeder neunten Folge. `streamgags` fuhr 2.300 s und verlangte dann ein Mitglied im Verein. Mit der Verschiebung 7
   war der Stream nach 504 s zu Ende (22.12.2026). Drei weitere Prüfstände hatten dieselbe Lücke, ohne je rot gewesen zu
