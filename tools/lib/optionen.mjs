@@ -32,9 +32,14 @@ export function leereOptionen(dateien, { nimm = () => true, lies = (f) => readFi
     const { ast, scopeManager, visitorKeys } = linter.getSourceCode();
     const m = { datei, text, ast, scopeManager, holt: new Map(), gibt: new Map(), alle: [] };
     module.set(datei, m);
+    // Wortliste, Kommentare und die Lage jedes Knotens braucht danach niemand. Mit ihnen belegte ganz src/ über 2 GB, und Node bricht
+    // ohne eigene Vorgabe genau dort ab (1.1.2027, aufgefallen an der Rüttel-Probe).
+    ast.tokens = ast.comments = null;
     const gang = (n, eltern) => {
       n.parent = eltern;
       n.m = m;
+      if (n.type === 'Property') n.zeile = n.loc.start.line;
+      n.loc = n.range = null;
       if ((n.type === 'MethodDefinition' || n.type === 'PropertyDefinition' || (n.type === 'Property' && eltern.type === 'ObjectExpression')) && !n.computed && n.value) merke(schluessel(n), n.value);
       if (n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression' && !n.left.computed) merke(n.left.property.name, n.right);
       if (n.type === 'CallExpression' && n.arguments.some((a) => a.type === 'ObjectExpression') && nimm(datei)) rufe.push(n);
@@ -125,7 +130,7 @@ export function leereOptionen(dateien, { nimm = () => true, lies = (f) => readFi
       const rest = fn.params.findIndex((p) => p.type === 'RestElement');
       if (rest >= 0 && i >= rest) k.offen = true;
       else if (fn.params[i]) ziel(k, fn.params[i]);
-      else if (fn.type !== 'ArrowFunctionExpression' && /\barguments\b/.test(fn.m.text.slice(...fn.range))) k.offen = true;
+      else if (fn.type !== 'ArrowFunctionExpression' && /\barguments\b/.test(fn.m.text.slice(fn.start, fn.end))) k.offen = true;
       else k.fehlt = true;
     }
     return liste[i];
@@ -246,7 +251,7 @@ export function leereOptionen(dateien, { nimm = () => true, lies = (f) => readFi
       geprueft++;
       for (const e of a.properties) {
         if (e.type !== 'Property' || e.computed || liest.has(schluessel(e))) continue;
-        leer.push({ datei: n.m.datei, zeile: e.loc.start.line, ruf: n.callee.property?.name ?? n.callee.name, option: schluessel(e) });
+        leer.push({ datei: n.m.datei, zeile: e.zeile, ruf: n.callee.property?.name ?? n.callee.name, option: schluessel(e) });
       }
     });
   }
