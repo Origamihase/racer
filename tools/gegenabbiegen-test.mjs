@@ -3,7 +3,11 @@
 // der Landstraße davor soll dieselbe bleiben.
 //   node tools/gegenabbiegen-test.mjs
 import assert from 'node:assert/strict';
-import { Group } from 'three';
+import { DoubleSide, Group, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { kalender } from '../src/world/jahreszeit.js';
+import { STRIDE, TYPES } from '../src/world/xxl/forest.js';
+import { pflanzGeo } from '../src/world/xxl/pflanzen.js';
+import { XxlWorld } from '../src/world/xxl/world.js';
 import { Trip } from '../src/game/trip.js';
 import { findPlace } from '../src/map/graph.js';
 import { secLinks } from '../src/map/linksverkehr.js';
@@ -200,6 +204,7 @@ function fahrweg(name, art, los) {
   const anfang = zuege;
   const mid = VIS.land.mid;
   let blinkt = false;
+  let heck, mitte;
   for (let i = 1; i <= 40 / dt; i++) {
     assert.equal(g.update(dt, t, p, sch, i * dt).length, 0);
     // Ein Los für den üblichen Blick nach dem nächsten Wagen je Bild.
@@ -207,8 +212,10 @@ function fahrweg(name, art, los) {
     if (!g.cars.includes(c)) {
       assert.ok(blinkt && c.x + c.len / 2 <= st.x1);
       assert.equal(c.v.blink, 0);
-      return;
+      return { t, land, st, heck, mitte };
     }
+    heck = c.x + c.len / 2;
+    mitte = c.s;
     if (c.v.blink === 1 && c.s > st.b) blinkt = true;
     if (c.x < 4) assert.ok(c.speed < 4, 'Zu schnell um die Ecke');
     const winkel = Math.atan(c.m);
@@ -230,6 +237,48 @@ let gewicht = 0;
 for (const [art, w] of GEGEN.kinds.land) {
   for (const name of ['Hanau', 'London']) fahrweg(name, art, (gewicht + w / 2) / summe);
   gewicht += w;
+}
+
+// Am Straßenende bleiben die Büsche niedrig. Auch bei kahlen Laubbäumen
+// müssen die Fichten und das Unterholz das letzte Bild des Wohnmobils decken.
+{
+  const { t, land, st, heck, mitte } = fahrweg('Kassel', 'wohnmobil', 0.9999);
+  const i = t.cur.sections.indexOf(land);
+  const welt = Object.create(XxlWorld.prototype);
+  welt.towns = { kalender: kalender(new Date(2027, 0, 14)) };
+  const args = [land, t.cur.sections[i - 1], t.cur.sections[i + 1], { a: land.s0, b: land.s0 + 55, curve: false }, []];
+  const ctx = welt.randVon(t.cur, ...args);
+  const pflanzen = [];
+  welt.planProps(pflanzen, mulberry32(7), ctx, ...args);
+  const stoff = new MeshBasicMaterial({ side: DoubleSide });
+  const wald = [];
+  for (let j = 0; j < pflanzen.length; j += STRIDE) {
+    const [typ, x, y, s, b, h, d, r] = pflanzen.slice(j, j + STRIDE);
+    if (Math.abs(x - st.x1) > 8 || Math.abs(s - st.s) > 8) continue;
+    const art = TYPES[typ];
+    if (art !== 'bush' && art !== 'conifer') continue;
+    if (art === 'bush') assert.ok(h <= Math.min(b, d) * 4 / 3, 'Langgezogener Busch');
+    const geo = pflanzGeo(art).clone();
+    const nah = geo.userData.formen[0];
+    geo.setDrawRange(nah.start, nah.count);
+    const m = new Mesh(geo, stoff);
+    m.position.set(x, y, st.s - s);
+    m.scale.set(b, h, d);
+    m.rotation.y = r;
+    m.updateMatrixWorld();
+    wald.push(m);
+  }
+  const blick = new Raycaster();
+  const { H, half } = CAR_TYPES.wohnmobil;
+  for (const ab of [1, 5, 10, 15, 20, 35, 60, 90]) for (const hoehe of [1.3, 3.3, 5.1]) {
+    const von = new Vector3(9, hoehe, st.s - land.s0 - ab);
+    for (const seite of [-half, 0, half]) for (const y of [0.4, H / 2, H]) {
+      const bis = new Vector3(heck, y, st.s - mitte + seite);
+      blick.far = von.distanceTo(bis);
+      blick.set(von, bis.sub(von).normalize());
+      assert.ok(blick.intersectObjects(wald, false).length, 'Wohnmobil sichtbar bei ' + [ab, hoehe, seite, y]);
+    }
+  }
 }
 
 // Bremst der Spieler noch vor dem Ende der Sichtweite, bleibt die Einmündung

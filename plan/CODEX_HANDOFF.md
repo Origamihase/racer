@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Gegenverkehr hinter der Ausfahrt · #541
+
+[Abbiegen](https://github.com/Origamihase/racer/issues/541#issuecomment-8281421734) und [Bewuchs](https://github.com/Origamihase/racer/issues/541#issuecomment-8282121448) für Lauf 76.
+
+- Die Gegenfahrbahn endete an der Rampe. Der Wagen fuhr gerade über den Rand und verschwand. Er blinkt und bremst jetzt vor der Einmündung. Die Hinterachse führt den Bogen. Er wartet, wenn der Spieler die Spur oder die Mündung belegt. Nur an dieser Stelle beträgt der Innenradius 7 m. Die Sichtprüfung berücksichtigt, dass der Spieler bremsen kann.
+- Neun überhohe Büsche wirkten beim Blick in die Seitenstraße wie eine Wand. Versetzte Fichten und niedriges Unterholz verdecken jetzt das Heck. Die Straße bleibt gerade. Ein Bogen hätte zusätzliche Kanten im Bankett gebraucht. In Kassel blieb die Zahl der Zeichenaufrufe in allen fünf Vergleichsbildern gleich, bei jeweils 184 Dreiecken mehr.
+- `gegenabbiegen` prüft unter anderem 144 unveränderte Begegnungen, 56 Fahrten an der Mündung und 216 Sichtlinien zum letzten Bild des Wohnmobils in Kassel im Januar. Die Gegenprobe mit den alten Büschen scheitert an der Streckung. Zusätzlich 405 Ansichten am unbewegten Modell ohne Lücke. Offen bleibt die Gesamtprüfung zusammen mit den anderen Änderungen für Lauf 76.
+
 ## Verfolgerkamera beim Einscheren · #541
 
 [Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8263288076) und [Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8276479708). Auf `ab5742ce` entwickelt und für Lauf 76 laut [#305](https://github.com/Origamihase/racer/issues/305) auf `c32f547c` aus #688 übernommen und um die Nahfläche ergänzt.
