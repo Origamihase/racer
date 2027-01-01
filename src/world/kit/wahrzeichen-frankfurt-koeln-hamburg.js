@@ -2,7 +2,7 @@
 // Elbphilharmonie, Containerbrücken und Hafen).
 // Aus landmarks.js gelöst; dieselben Regeln wie dort (Kopf von landmarks.js), angemeldet mit landmark()
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
-import { PAL, CITY, mix } from './citycore.js';
+import { PAL, CITY, GLAS_FERN, mix } from './citycore.js';
 import { arch, archWin, clock } from './town.js';
 import { TAU, chamfer, rrect, ngon, circle, halfDisc, grow, move, loft, prism, spire, bands, fensterband, slots, mast, GLASS, WATER, QUAY } from './wahrzeichen-formen.js';
 import { koelnerDom, domstein } from './wahrzeichen-koeln.js';
@@ -233,7 +233,8 @@ function dreiecksturm(b) {
   const body = ngon(3, R - 3, Math.PI / 2, 0, 0, 0, cz);
   prism(F, body, 26, H, 0x96b9d4, { g: [0.84, 1.06] });
   bands(b, body, 28, H - 2, near ? 6.3 : 12.6, near ? 1.6 : 3, 0x6489a8);
-  // Gärten: grüne Fenster über 4 Geschosse, wandern alle 25 m eine Seite weiter
+  // Gärten: grüne Fenster über 4 Geschosse, wandern alle 25 m eine Seite weiter. Dahinter laufen die Fensterbänder durch (8 cm vor
+  // der Wand): Aus 1.100 m sprangen sie mit 17 cm dazwischen vor das Grün (am Gerät gemessen, #680, 01.01.2027)
   for (let k = 0; 30 + k * 24 + 12 < H; k++) {
     const y = 30 + k * 24;
     const f = k % 3;
@@ -245,7 +246,7 @@ function dreiecksturm(b) {
     // Außennormale der Seite (dz, −dx); b.at dreht +z auf (sin ry, cos ry)
     const nx = (p1[1] - p0[1]) / len;
     const nz = -(p1[0] - p0[0]) / len;
-    b.at((p0[0] + p1[0]) / 2, 0, (p0[1] + p1[1]) / 2, Math.atan2(nx, nz), () => G.rect(0, y, 0.25, len * 0.72, 14, 0x5f9e55, { g: [0.9, 1.1] }));
+    b.at((p0[0] + p1[0]) / 2, 0, (p0[1] + p1[1]) / 2, Math.atan2(nx, nz), () => G.rect(0, y, near ? 0.25 : 0.08 + GLAS_FERN, len * 0.72, 14, 0x5f9e55, { g: [0.9, 1.1] }));
   }
   // Eckpfeiler: hell, rund, stehen etwas vor; einer läuft höher und trägt den Mast
   for (let k = 0; k < 3; k++) {

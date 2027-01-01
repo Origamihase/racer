@@ -32,6 +32,7 @@ Diese Regeln standen bis zum 27.12.2026 verstreut in erledigten Zeilen am Abspra
 
 - Nach `b.done(…)` ist ein `Bau` zu Ende und wird nicht weiter benutzt.
 - Lange Rechnungen beim Bauen gehören in einen Generator mit `yield` (`src/world/xxl/raten.js`).
+- **Wahrzeichen und Brunnen zeichnen erst nach ihrem `make`, in Teilen** (`Bau.zeichne`, `teilbau-test`). Eine Liste, die an `b.F`, `b.G` oder eine Form ging (`mesh`, `loft` …), wird danach nicht mehr geändert oder wiederverwendet, und ein `make` fragt nicht, wie viele Ecken schon liegen. Rechnet ein Stück selbst lange, bekommt es mit `b.teil(fn)` einen eigenen Teil, eine selbst gerechnete Form mit `b.danach(fn)`.
 - Wer etwas an den Straßenrand stellt, hält den Platz frei wie für Bäume (`keepOut`, `blocked`), dann wächst dort kein Gras.
 - Hinterhäuser, Bäume und Glastürme stehen nicht in der Sichtlücke zwischen Straße und Wahrzeichen (`imBlick` in `layout.js`, gemessen von `wahrzeichenblick-test`).
 - **Nur schmücken, was man sieht:** Rückseiten, die beim Fahren niemand sieht, bleiben schlicht und geschlossen. Sichtbare Seiten sind nicht kahl (Eigentümer, 27.12.2026).

@@ -565,7 +565,7 @@ export function* lebenPlanen(plan, angaben, { uhr = 840, platz = [], fans = [] }
     const amBrunnen = plan.fountains.some((f) => !f.island && f.x > x0 && f.x < x1 && f.u > u0 && f.u < u1);
     const mitte = markt?.baum ? { x: markt.baum.x, u: -markt.baum.z, r: 1.9 } : !amBrunnen ? { x: plan.gehweg?.mitte?.x ?? (x0 + x1) / 2, u: plan.gehweg?.mitte?.u ?? (u0 + u1) / 2, r: 0.95 } : null;
     if (mitte && !spaet) {
-      const eng = runde(mitte, mitte.r + 0.75, 0.32, (x, u) => innen(x, u, -0.1) && luft(x, u, 1));
+      const eng = yield* runde(mitte, mitte.r + 0.75, 0.32, (x, u) => innen(x, u, -0.1) && luft(x, u, 1));
       if (eng) {
         // Fangen: eins läuft weg, die anderen hinterher
         const b = bahn(eng, 1.9 + r() * 0.3);
@@ -573,7 +573,7 @@ export function* lebenPlanen(plan, angaben, { uhr = 840, platz = [], fans = [] }
         for (let k = 0; k < n; k++) dazu(kinder, 0, 0, 0, 'geht', { bahn: b, s0: b.L - k * 2.1, quer: (k % 2) * 0.12 - 0.06, laengs: 0, eile: true, fang: k });
         for (let k = 0; k < eng.length; k += 3) kreise.push([eng[k][0], eng[k][1], 0.42]);
       }
-      const weit = runde(mitte, mitte.r + 3.4, 0.62, (x, u) => innen(x, u, 0.1) && luft(x, u, 1.4));
+      const weit = yield* runde(mitte, mitte.r + 3.4, 0.62, (x, u) => innen(x, u, 0.1) && luft(x, u, 1.4));
       if (weit) {
         const b = bahn(weit, 0.72 + r() * 0.12);
         const n = Math.max(1, Math.round((b.L / 7) * (advent ? 1 : 0.6) * teil));
@@ -755,14 +755,16 @@ export function* lebenPlanen(plan, angaben, { uhr = 840, platz = [], fans = [] }
 
 /**
  * Eine Runde um die Mitte m im Abstand R (in jeder Richtung so nah daran, wie dort Platz ist, Luft mindestens halb): Punkte für
- * bahn() oder null, wenn der Weg irgendwo versperrt ist.
+ * bahn() oder null, wenn der Weg irgendwo versperrt ist. In Teilen, je acht Richtungen: Jede fragt an bis zu dreißig Stellen nach
+ * allem, was im Ort steht (Code-Audit 11, R84-A189, 1.1.2027: am Stück bis zu 20 ms, länger als ein Bild).
  */
-function runde(m, R, halb, luft) {
+function* runde(m, R, halb, luft) {
   const n = Math.max(24, Math.round((TAU * R) / 0.6));
   const G = [];
   for (let i = 0; i < n; i++) {
     const a = (i * TAU) / n;
     const [s, c] = [Math.sin(a), Math.cos(a)];
+    if (i % 8 === 7) yield;
     let best = null;
     // von R aus nach außen und innen: das nächste freie Stück
     for (let k = 0; k <= 14 && !best; k++) {

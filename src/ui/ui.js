@@ -1577,6 +1577,9 @@ export class UI {
         this.naviEl.classList.add('wrap');
         this.naviBid.textContent = bid;
         if (short && first() > max) this.naviTarget.textContent = short;
+        // (ein neues Ziel zeigt auch der goldene Rahmen an: Bleibt neben „Neues Ziel:“ kein Platz für den Namen, steht nur
+        // er da. Auf Handys quer hieß es sonst 3,6 s lang „📍 Neues Ziel: … · 7.035 km“, Code-Audit 11 R84-A193)
+        if (news && t && first() > max) this.naviTarget.textContent = '📍 ' + t.name;
       }
     }
     this.fitStrips();

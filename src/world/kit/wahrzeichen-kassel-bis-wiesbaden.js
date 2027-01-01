@@ -492,7 +492,8 @@ function letterU(b, w, h, t, d) {
   const bogen = (r) => Array.from({ length: n + 1 }, (_, i) => [cos(PI + (i / n) * PI) * r, w / 2 + sin(PI + (i / n) * PI) * r]);
   const form = (rand) => [[-w / 2 + rand, h - rand], [-w / 2 + t - rand, h - rand], ...bogen(w / 2 - t + rand), [w / 2 - t + rand, h - rand], [w / 2 - rand, h - rand], ...bogen(w / 2 - rand).reverse()];
   b.G.extrude(form(0), -d, 0, DOU.gold, { crease: 2 });
-  b.G.extrude(form(0.14), 0, 0.05, DOU.feld, { caps: 'f', sides: false, licht: true });
+  // (in der Ferne weiter vor dem Gold, sonst tauschen die beiden die Plätze)
+  b.G.extrude(form(0.14), 0, b.lod ? 0.26 : 0.05, DOU.feld, { caps: 'f', sides: false, licht: true });
 }
 
 landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, title: 'Dortmunder U', backstein: [DOU.wall] }, (b) => {
@@ -509,7 +510,7 @@ landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, titl
   };
   mauer(tx, tz, tw, tw, traufe);
   // im Putz sitzen die Fenster tief in dunklen Leibungen
-  const tief = (x, y) => { G.rect(x, y, 0.03, 2, 2, C.dunkel); G.rect(x + 0.12, y + 0.12, 0.05, 1.6, 1.65, C.pane, { licht: b.brennt(x, y) }); };
+  const tief = (x, y) => { G.rect(x, y, 0.03, 2, 2, C.dunkel); G.rect(x + 0.12, y + 0.12, near ? 0.05 : 0.29, 1.6, 1.65, C.pane, { licht: b.brennt(x, y) }); };
   const fenster = (x, y, w, h, z = 0.04) => G.rect(x, y, z, w, h, C.pane, { licht: b.brennt(x, y) });
   // Zur Stadt hin je drei Fenster in einer hellen Platte, drei Platten nebeneinander
   b.at(tx, 0, tz + tw / 2, 0, () => {

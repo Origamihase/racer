@@ -57,7 +57,7 @@ export function platz(key, title, ...teile) {
     let x = -w / 2;
     // Jedes zweite Teil 4 cm weiter hinten: Dachstirnen und Wände von Nachbarn lägen sonst in einer Ebene und flimmerten
     for (const [i, t] of teile.entries()) {
-      b.at(x + t.w / 2, 0, i % 2 ? -0.04 : 0, 0, () => t.bau(b));
+      b.at(x + t.w / 2, 0, i % 2 ? -0.04 : 0, 0, () => b.teil(t.bau));
       x += t.w;
     }
     return { w, d, h };

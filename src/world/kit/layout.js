@@ -2301,7 +2301,11 @@ export function* planOrt(place, opts = {}) {
   if (opts.tiefe !== false) yield* inHuelle(stumm, planTiefe());
   // (der Rest des Plans fragt die Angaben aller Stücke ab, auch der hinteren Reihen: Abrufe, die es ohne die Stadttiefe
   // nicht gäbe, holen keine Würfe nach)
-  const infoRest = opts.tiefe !== false && opts.stumm ? (n) => opts.stumm(() => infoOf(n), true) : infoOf;
+  const still = opts.tiefe !== false && opts.stumm ? (n) => opts.stumm(() => infoOf(n), true) : infoOf;
+  // (je Name nur einmal geholt: Die Parklücke am Platz fragte für jede Stelle, an der ein Auto stehen könnte, nach allen
+  // Stücken des Orts)
+  const geholt = new Map();
+  const infoRest = (n) => geholt.get(n) ?? geholt.set(n, still(n)).get(n);
 
   yield;
 

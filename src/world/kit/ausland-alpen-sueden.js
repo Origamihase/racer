@@ -133,6 +133,7 @@ export function registerAlpenSueden(T) {
     const baeume = [];
     for (const [x, z, w] of streu(-116, 116, -200, -50, 6.2)) if (netz.farbe(x, z) === ALP.wald) baeume.push([x, z, 8 + 6 * w]);
     fichten(b, netz, baeume);
+    yield;
     if (near) for (const x of [-96, -80, -62, -50, 50, 64, 82, 100]) ballTree(b, x, 1.4, -38 - (Math.abs(x) % 5), 2.4, 7, PAL.crown[(x > 0) | 0]);
     return { w: 260, d: 300, h: 136 };
   });
@@ -409,7 +410,7 @@ export function registerAlpenSueden(T) {
     // Ostseite (links) mit Fensterrose, Westseite (rechts) mit zwei Ecktürmchen
     b.at(-45, 0, -59, -Math.PI / 2, () => {
       G.disc(0, y0 + 25, 0.05, 4.2, C.stoneLight, { seg: near ? 20 : 10 });
-      G.disc(0, y0 + 25, 0.08, 3.4, 0x5c6a86, { seg: near ? 20 : 10 });
+      G.disc(0, y0 + 25, near ? 0.08 : 0.31, 3.4, 0x5c6a86, { seg: near ? 20 : 10 });
     });
     for (const z of [-48.5, -69.5]) pinnacle(b, 45.5, z, y0, y0 + 44, 3.0, 6, C.stoneLight);
     // Glockenturm hinten rechts

@@ -90,19 +90,22 @@ const detailOff = () => {
   for (let i = 0; i < yd.length; i += 7) {
     const k = sky.detStelle[i];
     const d = sky.detStellen[k];
-    const neu = sky.detailFuss(d.a, d.dorf) + sky.detBase[i] * sky.detailMass(d.a, d.dorf);
-    m = Math.max(m, Math.abs(yd[i] - zwischen(alt.stellen[k].fuss + sky.detBase[i] * alt.stellen[k].mass, neu)));
+    const da = alt.stellen[k];
+    // (ganz klein ist nichts zu sehen: Da liegen sie irgendwo zwischen Kamm und Horizont)
+    if (!da.mass && (!d.mass || s === 0 || sky.horizon.rasch)) continue;
+    const fuss = d.mass || !sky.horizon.rasch ? sky.detailFuss(d.a, d.dorf) : -60;
+    m = Math.max(m, Math.abs(yd[i] - zwischen(da.fuss + sky.detBase[i] * da.mass, fuss + sky.detBase[i] * d.mass)));
   }
   sky.rotorSpots.forEach((r, i) => {
-    const mass = sky.detailMass(r.a);
+    const mass = r.k1;
     m = Math.max(m, Math.abs(r.pos.y - zwischen(alt.rotoren[i].y, sky.detailFuss(r.a, false) + (r.hub - 2) * mass)), 50 * Math.abs(r.k - zwischen(alt.rotoren[i].k, mass)));
   });
   return m;
 };
-// Fuß und Größe an der Kette von jetzt (aus den Höhen gerechnet, nicht aus dem, was placeDetails ablegt)
+// Fuß an der Kette von jetzt (aus den Höhen gerechnet, nicht aus dem, was placeDetails ablegt) und die Größe von jetzt
 const festhalten = () => ({
-  stellen: sky.detStellen.map((d) => ({ fuss: sky.detailFuss(d.a, d.dorf), mass: sky.detailMass(d.a, d.dorf) })),
-  rotoren: sky.rotorSpots.map((r) => ({ y: sky.detailFuss(r.a, false) + (r.hub - 2) * sky.detailMass(r.a), k: sky.detailMass(r.a) })),
+  stellen: sky.detStellen.map((d) => ({ fuss: sky.detailFuss(d.a, d.dorf), mass: d.mass })),
+  rotoren: sky.rotorSpots.map((r) => ({ y: sky.detailFuss(r.a, false) + (r.hub - 2) * r.k, k: r.k })),
 });
 
 const ORTE = {
@@ -129,6 +132,7 @@ for (const [ort, [A, B]] of Object.entries(ORTE)) for (const rasch of [true, fal
   let det = 0;
   let f = 0;
   let stuecke = 0;
+  let nurDetails = false; // die Ketten sind da, nur Windräder, Turm und Dörfer noch nicht
   let voraus = 0;
   for (; f < 2000 && unterwegs(); f++) {
     const n0 = fills;
@@ -137,15 +141,20 @@ for (const [ort, [A, B]] of Object.entries(ORTE)) for (const rasch of [true, fal
     if (job === sky.hillLayers.length - 1) {
       sky.hillBlend.alt = festhalten();
       stuecke++;
+      nurDetails = false;
     }
     // (die ersten beiden Stücke Bild für Bild, der lange Rest in halben Sekunden)
     const schritt = f < 420 ? dt : 0.5;
     sky.stepHorizon(schritt);
+    if (job < 0 && sky.hillBlend.job === 2 * sky.hillLayers.length) {
+      sky.hillBlend.alt = festhalten();
+      nurDetails = true;
+    }
     ok(fills - n0 <= 1, `${name}: Bild ${f} rechnet ${fills - n0}-mal Ketten`);
     const y = shown(sky.ridgeGeo);
     const step = maxDiff(y, prev);
     maxStep = Math.max(maxStep, (step * dt) / schritt);
-    if (moving && step === 0) still++;
+    if (moving && !nurDetails && step === 0) still++;
     // (Norden ist vorn)
     for (const L of sky.hillLayers) voraus = Math.max(voraus, (Math.abs(y[L.v0 + L.rows - 1] - prev[L.v0 + L.rows - 1]) / schritt / L.R) * (180 / Math.PI));
     flip += flipped(y);
@@ -543,6 +552,27 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
   ok(alpen[0] > 0.2 && alpen[1] > alpen[0], `Innsbruck: Schnee auf den Gipfeln im Juli ${alpen[0].toFixed(2)}, im Januar ${alpen[1].toFixed(2)}`);
   const wind = [[47.63, 13.0, 'alpen'], [47.51, 10.37, 'alpen'], [48.6, 11.8, 'hallertau'], [52.1, 11.2, 'boerde']].map((o) => (setze(...o), raeder()));
   ok(wind.join() === '0,0,3,10', `Windräder in Berchtesgaden, Bad Hindelang, der Hallertau und der Börde: ${wind.join(', ')} statt 0, 0, 3, 10`);
+
+  // Kommen Windräder dazu, wachsen sie aus dem Kamm: Die alte Form liegt Punkt für Punkt dort, wo ihr Fuß steht, und was es schon
+  // gab, bleibt stehen (Codex beim Gegenprüfen von Lauf 76, 01.01.2027: 261 von 580 Punkten kamen von 60 m unter dem Horizont)
+  {
+    setze(53.55, 10, 'foehr');
+    const gab = sky.detStellen.map((d) => d.mass > 0);
+    const stand = shown(sky.detGeo);
+    sky.setSkyline(ring(53.55, 10), false, boden('marsch'));
+    for (let i = 0; i < 60 && !sky.hillBlend.moving; i++) sky.stepHorizon(1 / 60);
+    const Y0 = sky.detGeo.attributes.aY0.array;
+    let [neu, falsch, tief] = [0, 0, 0];
+    for (let i = 0; i < Y0.length; i++) {
+      const d = sky.detStellen[sky.detStelle[i]];
+      if (!gab[sky.detStelle[i]] && !d.mass) continue; // (die gibt es auch weiter nicht)
+      const soll = gab[sky.detStelle[i]] ? stand[i] : sky.detailFuss(d.a, d.dorf);
+      if (!gab[sky.detStelle[i]]) neu++;
+      if (Math.abs(Y0[i] - soll) > 0.01) falsch++;
+      tief = Math.max(tief, soll - Y0[i]);
+    }
+    ok(neu > 300 && !falsch, `Neue Windräder: ${falsch} Punkte beginnen nicht auf dem Kamm (${neu} neue), bis ${tief.toFixed(0)} m zu tief`);
+  }
 
   const wein = [[50.15, 7.17, 'mosel'], [50.5, 9.9, 'rhoen']].map((o) => (setze(...o), sky.hillBlendMat.uniforms.uReben.value));
   ok(wein.join() === '1,0', `Weinberge an der Mosel und in der Rhön: ${wein.join(', ')} statt 1, 0`);

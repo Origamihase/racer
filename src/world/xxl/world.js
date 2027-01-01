@@ -785,6 +785,16 @@ export class XxlWorld {
       for (const [dx, ds, k] of [[2.6, -1.9, 1.75], [1.4, 1.7, 1.9], [4.2, 0.2, 1.5], [0.2, -0.3, 1.8], [3.0, 3.4, 1.3]]) {
         addProp(out, PROP.bush, x1 + dx, sc + ds, k, k * 1.05, k, rnd() * 6.3, 0xffffff);
       }
+      if (st.two && st.at === 'start') {
+        // Der Abbieger muss auch bei kahlen Laubbäumen hinter den Kronen
+        // verschwinden. Ohne Zufallszüge bleiben die nächsten Baumreihen gleich.
+        for (const [dx, ds, k, winkel] of FICHTEN) {
+          addProp(out, PROP.conifer, x1 + dx, sc + ds, k, k, k, winkel, 0xffffff, -0.44);
+        }
+        for (const [dx, ds, k, winkel, hoch] of UNTERHOLZ) {
+          addProp(out, PROP.bush, x1 + dx, sc + ds, k, k * hoch, k, winkel, 0xffffff, -0.04);
+        }
+      }
       for (const [dx, ds] of [[-1.5, -3.6], [-2.5, 3.3], [-5, 0], [-3.5, -7.5], [-4, 7.5], [-8, -3], [-8.5, 4]]) {
         baum(out, rnd, g, x1 + dx, sc + ds, 1.3, 1.7, DICHT);
       }
@@ -1064,6 +1074,24 @@ export class XxlWorld {
 
 // Bäume, die das Ende eines Stummels verdecken: Ihre Krone beginnt tief, in jeder Gegend dieselben
 const DICHT = { laub: 1, fichte: 1 };
+// Am Straßenende verdecken die Büsche den Blick zwischen den Stämmen.
+// Die Fichten stehen versetzt, ihre unteren Äste reichen bis ins Gebüsch.
+// Abstand vom Ende (quer und längs), Maßstab und Drehung.
+const FICHTEN = [
+  [1, -0.28, 1.52, 4.31],
+  [2.5, -0.4, 1.31, 0.1],
+  [-2.2, 3.83, 1.45, 0.65],
+  [1.5, 2.52, 1.32, -0.4],
+  [-5.25, 4.1, 1.37, 0.6],
+  [-0.65, 2.75, 1.2, 0.2],
+];
+const UNTERHOLZ = [
+  [1.4, 1.7, 2.38, 0.38, 1.18],
+  [0.2, -0.3, 1.99, 5.1, 1.07],
+  [4.5, 4.7, 2.36, 0.1, 1.24],
+  [-0.8, 4.35, 2.5, 0.3, 1.07],
+  [-3.8, 4.4, 2.24, -0.6, 1.07],
+];
 
 /**
  * Hecken an den Rainen der Äcker und Weiden (fieldplan.js) im Stück [a, b]: quer an jedem zweiten Ende eines Felds, dazu

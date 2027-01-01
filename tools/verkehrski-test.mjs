@@ -762,10 +762,12 @@ if (!TEIL || TEIL === 3) {
   const alt = Math.random;
   Math.random = mulberry32(21);
   const trip = new Trip({ rng: Math.random });
-  trip.setTarget(findPlace('Fulda'));
+  trip.setTarget(findPlace('Kassel'));
   const G = new Gegenverkehr(null, { rnd: mulberry32(5), make });
   const P = { s: trip.s, x: trip.x, speed: 0, len: 4.7, w: 1.92 };
-  // bis zur ersten Landstraße mit 420 m Gegenspur voraus
+  // Freie Landstraße mit 420 m Gegenspur voraus und 200 m hinter dem Spieler.
+  // Vor Fulda stand er 46 cm hinter der Einmündung. Dort bremst und blinkt der
+  // Gegenverkehr inzwischen zum Abbiegen (eigene Probe in gegenabbiegen).
   let da = false;
   for (let i = 0; i < 30 * 60 * 30 && !da; i++) {
     const prof = trip.profile();
@@ -773,9 +775,10 @@ if (!TEIL || TEIL === 3) {
     P.s += P.speed / 30;
     P.x = autoTarget(trip);
     trip.update(P.s, P.x);
-    da = twoWay(trip.section) === 'land' && G.clearPath(trip.cur, P.s, P.s + 420);
+    da = twoWay(trip.section) === 'land' && P.s - trip.section.s0 >= 200
+      && trip.section.s1 - P.s >= 420 && G.clearPath(trip.cur, P.s, P.s + 420);
   }
-  ok(da, 'keine Landstraße mit 420 m Gegenspur gefunden');
+  ok(da, 'keine freie Landstraße mit 200 m hinter und 420 m vor dem Spieler gefunden');
   if (da) {
     P.speed = 0;
     // eine Kurve mit 120 m Radius zwischen 130 und 250 m voraus (Übergang je 30 m), sonst gerade – in der Tabelle der
@@ -892,7 +895,7 @@ if (!TEIL || TEIL === 3) {
     // stehen, 4 s die Bremse halten (der Wagen legt R ein und setzt zurück), anhalten, mit Strom nach rechts in die
     // eigene Spur. Der Entgegenkommende bleibt mit Warnblinker stehen, wo er stand; ist seine Spur frei, fährt er an
     // und kommt vorbei.
-    const lageA = (Klasse) => {
+    const lageA = (Klasse, vor = 0) => {
       const D = new Klasse(null, { rnd: mulberry32(9), make: mitBlinker });
       const p = new Player();
       p.reset({});
@@ -939,6 +942,7 @@ if (!TEIL || TEIL === 3) {
         r.zurueck = sVor - p.s;
         r.luecke = c.s - p.s - half;
       });
+      if (vor) phase(vor, { throttle: 0.25, brake: 0, steer: 0 });
       phase(6, () => ({ throttle: 0.25, brake: 0, steer: p.x < eigen.x - 0.15 ? 1 : 0 }));
       phase(4, { throttle: 0.2, brake: 0, steer: 0 }, () => {
         r.vorbei = c.s < p.s - half || !D.cars.includes(c);
@@ -951,7 +955,11 @@ if (!TEIL || TEIL === 3) {
     ok(A.rempler === 1 && A.nach < 0.05 && A.zurueck > 8 && A.luecke >= A.zurueck, `Nach dem Frontal-Rempler zurücksetzen: Der Entgegenkommende rollt ${f1(A.nach, 2)} m nach, nach ${f1(A.zurueck)} m zurück sind ${f1(A.luecke)} m Platz, ${A.rempler} Rempler (soll: steht, mindestens so viel Platz wie zurückgesetzt, 1 Rempler)`);
     ok(A.ohneBlinker === 0 && !A.blinktNoch, `Nach dem Rempler wartet er mit Warnblinker: ${A.ohneBlinker} Bilder ohne, beim Weiterfahren ${A.blinktNoch ? 'noch an' : 'aus'}`);
     ok(A.los >= WARTEN.frei - 0.05 && A.los < WARTEN.frei + 1.5 && A.luftBeimAnfahren >= WARTEN.quer && A.vorbei, `Ist seine Spur frei, fährt er an und kommt vorbei: nach ${f1(A.los, 2)} s (frühestens ${WARTEN.frei}), mit ${f1(A.luftBeimAnfahren, 2)} m Luft daneben, vorbei: ${A.vorbei}`);
-    const A0 = lageA(OhneWarten);
+    // Nach dem Zurücksetzen noch kurz geradeaus fahren. Lenkt man sofort ein, reicht der
+    // Platz mit dem gedrehten Wagen auch dann manchmal, wenn der andere hinterherrollt.
+    const A1 = lageA(Gegenverkehr, 0.8);
+    ok(A1.rempler === 1 && A1.nach < 0.05 && A1.vorbei, 'Mit Warten auch nach 0,8 s geradeaus ohne zweiten Rempler vorbei');
+    const A0 = lageA(OhneWarten, 0.8);
     ok(A0.nach > 5 && A0.luecke < 5 && A0.rempler >= 2, `Gegenprobe Lage A: Ohne das Warten rollt er nicht nach (${f1(A0.nach, 2)} m, danach ${f1(A0.luecke)} m Platz, ${A0.rempler} Rempler) – die Lage oben prüft nichts`);
 
     // Lage G, noch eine Testfahrt des Eigentümers (24.12.2026, Bild aus dem Wagen: Nase an Nase mit einem Transporter):
@@ -972,6 +980,7 @@ if (!TEIL || TEIL === 3) {
       p.speed = 20 * KMH;
       const c = D.spawn(trip.cur, s0 + 60, sec);
       const T = masse('transporter');
+      c.kind = 'transporter'; // Für den Umriss müssen Typ und Maße zusammenpassen.
       c.len = T.length;
       c.w = T.width;
       c.s = s0 + (c.len + p.len) / 2 + 40 * KMH * DT * 1.5;

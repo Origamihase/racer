@@ -12,6 +12,8 @@
 //   3. Eine Stufe wächst mit dem Quadrat der Entfernung, und irgendwann schiebt dieser Vorzug das Glas auch vor das, was davor steht: In New York und
 //      Chicago sprangen die Pfeiler der Hochhäuser zwischen 350 und 760 m, 418 von 5.210 Proben auf der Adreno (31.12.2026). In jeder Fernform bleibt
 //      eine matte Fläche vor dem Glas bis in den Dunst (1.300 m) davor.
+//   4. Was vom Anfang des Orts an zu sehen ist (META.far), hat auch Glas vor Glas bis in den Dunst genug Abstand: In Frankfurt sprangen am Dreiecksturm
+//      aus 1.100 m die Fensterbänder vor die grünen Gärten, 9 von 189 Proben auf der Adreno (#680, 01.01.2027).
 //   node tools/tiefe-test.mjs [Name]
 import { PerspectiveCamera } from 'three';
 import { installDom } from './lib/fakedom.mjs';
@@ -24,6 +26,7 @@ Object.assign(globalThis.window, { innerWidth: 1920, innerHeight: 1080 });
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau, FRONT, GLAS_FERN } = await import('../src/world/kit/citycore.js');
+const { META } = await import('../src/world/kit/wahrzeichen-liste.js');
 const { NAH, fitFov, merkeKamera, setFov } = await import('../src/main/kameras.js');
 const { setSceneContext } = await import('../src/scenes/context.js');
 
@@ -117,7 +120,7 @@ for (const [text, vor, stufen, soll] of [['22 cm, sechs Stufen', 0.22, 6, true],
 }
 
 const kit = createCityKit(W);
-let [haeuser, schlimm, glasig] = [0, [], []];
+let [haeuser, schlimm, glasig, weite] = [0, [], [], 0];
 for (const teil of [kit.town, kit.landmarks]) for (const name of teil.list()) {
   if (nur && name !== nur) continue;
   haeuser++;
@@ -125,6 +128,11 @@ for (const teil of [kit.town, kit.landmarks]) for (const name of teil.list()) {
   const { px: vorn, wo: stelle } = glasVorn(flaechen(teil.geo(name, true)), VORZUG);
   glasig.push([vorn, name]);
   ok(vorn <= (teil === kit.landmarks ? GRENZE_GLAS_BAUWERK : GRENZE_GLAS), `${name} (fern): Auf ${vorn.toFixed(0)} Bildpunkten rückt das Glas vor eine Fläche davor, am meisten bei ${stelle}`);
+  if (teil === kit.landmarks && META[name]?.far) {
+    weite++;
+    const { px, wo } = tauscht(flaechen(teil.geo(name, true)).filter((t) => t.g === 1), { ab: 350, bis: DUNST, beginn: NAH.fahrt, blicke: STRASSE });
+    ok(px <= GRENZE, `${name} (fern): Auf ${px.toFixed(0)} Bildpunkten kann Glas vor Glas springen, am meisten bei ${wo}`);
+  }
   for (const form of ['nah', 'fern']) {
     const { px, wo } = springt(flaechen(teil.geo(name, form === 'fern')), form === 'fern' && teil === kit.landmarks ? 'bauwerk' : form, NAH.fahrt, GEDREHT.test(name) ? RUNDUM : STRASSE);
     if (grenze === GRENZE) schlimm.push([px, `${name} ${form}`]);
@@ -133,6 +141,7 @@ for (const teil of [kit.town, kit.landmarks]) for (const name of teil.list()) {
   }
 }
 ok(haeuser, `Ein Haus oder Wahrzeichen „${nur}“ gibt es nicht`);
+ok(nur || weite > 60, `Nur ${weite} Wahrzeichen sind vom Anfang des Orts an zu sehen`);
 if (fehler) { console.error(`${fehler} von ${geprueft} Prüfungen fehlgeschlagen`); process.exit(1); }
 for (const L of [schlimm, glasig]) L.sort((a, b) => b[0] - a[0]);
 console.log(`Tiefe: ${geprueft} Prüfungen grün, ${haeuser} Häuser und Wahrzeichen nah und fern, am knappsten ${schlimm.slice(0, 3).map(([px, n]) => `${n} (${px.toFixed(0)} Bildpunkte)`).join(', ')}, hinter dem Glas ${glasig.slice(0, 3).map(([px, n]) => `${n} (${px.toFixed(0)})`).join(', ')}`);
