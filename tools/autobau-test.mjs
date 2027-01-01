@@ -699,6 +699,49 @@ console.log('5. Aufgesetzte Flächen');
   }
 }
 
+// Am Übergang bei 40 m wurde aus dem orangefarbenen Feld ein dünner Strich
+// oder Ring (#680). Mit Blick gerade auf die Leuchte zählt nur, was vor dem
+// Blech sichtbar bleibt. Die Seitenblinker und die Streifen am Spiegel zählen nicht.
+{
+  const { formbild } = await import('./lib/formbild.mjs');
+  // Untergrenze in cm² (vorn, hinten), von der bisherigen mittleren Form abgerundet.
+  const minimum = {
+    klein: [320, 410], kompakt: [220, 460], limo: [200, 550], kombi: [260, 510], suv: [150, 460], sport: [200, 370],
+    transporter: [490, 630], wohnmobil: [520, 810], polizei: [260, 490], begleit: [490, 630], lkw: [880, 880], schwer: [880, 880],
+  };
+  for (const { k, n } of netze) {
+    const ende = (n.K.mitte ?? TRUCK_L / 2) - 0.7;
+    for (const vorn of [true, false]) for (const seite of [0, 1]) {
+      const rechts = vorn === (seite === 0);
+      const oben = vorn ? 1.3 : 1.6;
+      const box = rechts ? [0.22, 0.4, 1.3, oben] : [-1.3, 0.4, -0.22, oben];
+      const bild = (g, markieren) => {
+        const color = new THREE.BufferAttribute(new Float32Array(3 * g.attributes.position.count), 3);
+        // Die Linsen vorn, Brems- und Rückfahrlicht hinten müssen frei bleiben.
+        if (markieren) for (let i = 0; i < color.count; i++) {
+          if (vorn ? teil(g, i) === 'linse' : ['bremse', 'klarglas'].includes(teil(g, i))) color.setX(i, 1);
+        }
+        const geo = { index: g.index, attributes: { ...g.attributes, color } };
+        return formbild(geo, { start: 0, count: g.index.count }, { blick: vorn ? 180 : 0, box, ppm: 300 });
+      };
+      const name = `${k} Blinker ${vorn ? 'vorn' : 'hinten'} ${seite ? 'rechts' : 'links'}`;
+      const [nah, mittel] = [n.geo, n.mitte].map((g, stufe) => {
+        const wagen = bild(g, true);
+        const licht = bild(n.blinker[stufe][seite], false);
+        let an = 0;
+        let verdeckt = 0;
+        for (let i = 0; i < licht.tief.length; i++) if (licht.tief[i] < -ende && licht.tief[i] < wagen.tief[i]) {
+          an++;
+          if (wagen.rgb[i * 3]) verdeckt++;
+        }
+        ok(!verdeckt, `${name} ${FORM[stufe]}: ${verdeckt} Punkte auf ${vorn ? 'den Linsen' : 'Brems- oder Rückfahrlicht'}`);
+        return an / 9; // 3 × 3 Bildpunkte je cm²
+      });
+      ok(nah >= mittel && mittel >= minimum[k][vorn ? 0 : 1], `${name}: nah ${Math.round(nah)}, mittel ${Math.round(mittel)} cm² sichtbar`);
+    }
+  }
+}
+
 console.log('6. Zwei Farben in einer Ebene');
 {
   // Alles, was eine Form zeichnet, als Dreiecke mit ihrer Farbe. Was in der Tiefe zum Auge rückt (Attribut lage,

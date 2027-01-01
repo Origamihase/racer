@@ -595,7 +595,7 @@ export class Vehicle {
     this.blinkerForm();
   }
 
-  /** Die Blinker der geltenden Form: Je weiter weg, desto größer sind sie (models/gesicht.js blinkerWeit). */
+  /** Die Blinker der geltenden Form. Nur die Fernform hat größere Leuchtflächen (models/gesicht.js blinkLeuchten). */
   blinkerForm() {
     [this.blinkL.geometry, this.blinkR.geometry] = this.blinkNetze[this.istFern ? 2 : this.stufe];
   }

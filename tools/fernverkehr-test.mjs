@@ -900,7 +900,7 @@ const formBei = (d, zoom = 1, fern = true) => (fern && d > FERN.ab * zoom ? 'fer
   v.setFern(true);
   check(v.ground.visible === false && v.blinkL.visible === false && v.blinkR.visible === false && v.fern.every((o) => o.castShadow === false) && v.koerper.castShadow === true,
     'in der Fernform: kein Bodenschatten, kein Schattenwurf; die Blinker bleiben eigene Netze (unsichtbar, solange sie nicht leuchten)');
-  // Blinker: in jeder Form, links, rechts und beide (Warnblinker); je weiter weg, desto größer, sonst sähe man sie nicht
+  // Blinker: in jeder Form, links, rechts und beide (Warnblinker); nah mindestens so groß wie mittel, auf 300 m noch größer
   const taktet = (dir) => {
     v.setBlink(dir);
     const an = [0, 0];
@@ -929,7 +929,7 @@ const formBei = (d, zoom = 1, fern = true) => (fern && d > FERN.ab * zoom ? 'fer
     }
     flaeche.push(a * 1e4);
   }
-  check(blink.every((b) => b === 'blinkt/– –/blinkt blinkt/blinkt') && v.blinkL.visible === false && flaeche[1] > flaeche[0] && flaeche[2] > 1.5 * flaeche[1],
+  check(blink.every((b) => b === 'blinkt/– –/blinkt blinkt/blinkt') && v.blinkL.visible === false && flaeche[0] >= flaeche[1] && flaeche[1] > 500 && flaeche[2] > 1.5 * flaeche[0],
     `Blinker links, rechts und beide zugleich in jeder Form (${[...new Set(blink)].join('; ')}), von hinten ${flaeche.map((a) => Math.round(a)).join(', ')} cm² groß (nah, mittel, fern)`);
   v.setBrake(true);
   const bremstFern = formVon(v) === 'fern' && v.fern[0].material === v.fernMats[1];

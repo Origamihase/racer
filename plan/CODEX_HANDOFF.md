@@ -1,5 +1,12 @@
 # Übergabe für Claude Code
 
+## Blinker im Gegenverkehr und am Heck · #541
+
+[Messung am Laptop](https://github.com/Origamihase/racer/issues/680#issuecomment-8288407067) und [Auftrag für alle Fahrzeuge](https://github.com/Origamihase/racer/issues/541#issuecomment-8291173651).
+
+- Beim Wechsel der Form um 40 m schrumpfte der vordere Blinker des Transporters von 496 auf 108 cm². Jetzt wächst die sichtbare Fläche von 580 auf 605 cm². Beide Formen verwenden denselben Rahmen oder Ring. Hinten bleiben Bremslicht und Rückfahrlicht frei, vorn die Linsen. In der Ferne bleibt das große Feld.
+- `autobau` misst am fertigen Wagen beide Seiten vorn und hinten. Auf dem alten Stand scheiterten 106 der 144 neuen Prüfungen. Jetzt bestehen alle, ebenso die 138 Prüfungen in `fernverkehr`. Zusätzlich 216 Vergleiche von −12° bis +12° im Abstand von 3° auf einer Fahrzeugseite. Offen bleibt der Vergleich auf der Grafikkarte des Laptops.
+
 ## Kirchen an der Straße und am Platz · #532
 
 [Aufteilung](https://github.com/Origamihase/racer/issues/532#issuecomment-8284906436) und [Fotos der Bauteile](ORTE.md#vier-kirchen-an-der-straße-und-am-platz-532).
