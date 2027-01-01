@@ -691,8 +691,9 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   const { fensterband } = await import('../src/world/kit/wahrzeichen-formen.js');
   const brennend = (licht) => {
     const n = [0, 0];
-    const G = { mesh: (P, N, idx, col, o) => { n[o.licht ? 1 : 0] += idx.length; } };
-    for (let zeile = 0; zeile < 9; zeile++) fensterband({ G, lod: 0, brennt: (x, y) => (x + y) % 3 === 0 }, [[-20, -20], [-20, 20], [20, 20], [20, -20]], 0, 3, zeile, 0x334455, { licht });
+    const bau = { lod: 0, brennt: (x, y) => (x + y) % 3 === 0, danach: (fn) => fn() };
+    bau.G = { bau, mesh: (P, N, idx, col, o) => { n[o.licht ? 1 : 0] += idx.length; } };
+    for (let zeile = 0; zeile < 9; zeile++) fensterband(bau, [[-20, -20], [-20, 20], [20, 20], [20, -20]], 0, 3, zeile, 0x334455, { licht });
     return n[1] / (n[0] + n[1]);
   };
   ok(brennend(false) === 0 && brennend(true) === 1 && brennend() > 0.2 && brennend() < 0.8, `Fensterbänder: licht false, true und ohne Angabe sind zu ${[false, true, undefined].map((v) => (100 * brennend(v)).toFixed(0)).join(', ')} % hell`);
