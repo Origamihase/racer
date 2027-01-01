@@ -158,6 +158,7 @@ const ortstexte = (key) => ['chat', 'durchsagen'].map((art) => {
   ok(schmal < mitte * 0.6 && hals < oben * 0.8, `Uelzen: Zwischen den Kränzen wird das Bündel nicht schmal (${schmal.toFixed(2)} und ${hals.toFixed(2)} m)`);
   ok(info.jets.n > 20, `Uelzen: Nur ${info.jets.n} Fäden fallen von den Kränzen`);
   ok(treffer(bau, [0, 0.9, -3.9], [0, 0, 1]) > 2.5, 'Uelzen: Hinter dem Becken steht noch etwas Hohes');
+  ok(!/Friedrich-Ebert|[Hh]of\b|Häuser|Halbkreis/.test(zeilen('Uelzen') + passOf(places.find((p) => p.key === 'Uelzen')).name), 'Uelzen: Ein Text spricht noch vom Friedrich-Ebert-Brunnen im Hof');
 }
 
 // --- Jüchen: Der Brunnenplatz liegt in Gubberath ---
