@@ -13,6 +13,7 @@ import {
 } from '../map/mapview.js';
 import { drawMapLabels, travelAreas, tripLabels } from './maplabels.js';
 import { places, deRoad } from '../map/graph.js';
+import { einwohnerText } from '../map/einwohner.js';
 import { Trip } from '../game/trip.js';
 import { drawCar, drawFlag, drawHeart, drawKaugummi } from '../map/symbols.js';
 import { hatAutomat, ECHT } from '../world/xxl/kaugummi.js';
@@ -615,7 +616,7 @@ export class MapScreen {
     el('div', 'mc-name', title, p.name);
     el('span', 'mc-fountain', title, fountainName(p));
     // die SkylineTV-LIVE-Stadt hat keine Einwohnerzahl (ihre steht nur für die Größe des Orts): Adams Zahl der Straßen
-    el('div', 'mc-sub', card, isModellstadt(p) ? 'Adams Modellbahnstadt · ungefähr 600 Straßen' : countryName(p.cc) + (p.pop > 0 ? ' · ' + fmtNum(p.pop) + ' Einwohner' : ''));
+    el('div', 'mc-sub', card, isModellstadt(p) ? 'Adams Modellbahnstadt · ungefähr 600 Straßen' : [countryName(p.cc), einwohnerText(p)].filter(Boolean).join(' · '));
     const row = (icon, text, cls = '') => {
       const r = el('div', 'mc-row ' + cls, card);
       el('span', 'mc-icon', r, icon);

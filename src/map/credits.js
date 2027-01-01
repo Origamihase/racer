@@ -14,12 +14,12 @@
 export const MAP_SOURCES = [
   { what: 'Straßenverläufe, Küsten, Grenzen und Seen', name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', license: 'gemeinfrei' },
   {
-    what: 'Flüsse und Straßennummern', name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', by: '© OpenStreetMap-Mitwirkende, über Overture Maps',
+    what: 'Flüsse, Straßennummern und einzelne Einwohnerzahlen', name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', by: '© OpenStreetMap-Mitwirkende, über Overture Maps',
     license: 'ODbL', licenseUrl: 'https://opendatacommons.org/licenses/odbl/', changed: 'Flüsse zusammengesetzt, vereinfacht und ans Straßennetz angepasst, Nummern je Etappe ausgewählt',
   },
   {
     what: 'Orte (Lage und Einwohnerzahlen)', name: 'GeoNames', url: 'https://www.geonames.org/',
-    license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/deed.de', changed: 'Auswahl und Namen fürs Spiel angepasst',
+    license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/deed.de', changed: 'Auswahl und Namen fürs Spiel angepasst, einzelne Einwohnerzahlen durch amtliche ersetzt',
   },
   { what: 'Höhen', name: 'Terrain Tiles', by: 'Mapzen, AWS Open Data' },
   {
