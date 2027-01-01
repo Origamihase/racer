@@ -97,6 +97,7 @@ export class Radio {
     this.held = false; // die Seite ist im Hintergrund (hold): Kein Weg startet das Gerät, hold(false) steigt ein
     this.steht = false; // dem Gerät fehlen gerade Daten (waiting; bis playing)
     this.still = 0; // … so viele Sekunden schon (für RADIO.still)
+    this.gespielt = 0; // so viele Sekunden kam auf dieser Adresse Ton (für RADIO.lief; since ist die Suchfrist und beginnt öfter neu)
   }
 
   /** Der Sender, der läuft (oder null). */
@@ -260,7 +261,7 @@ export class Radio {
    */
   zuEnde() {
     if (this.index < 0 || this.status === 'kein Empfang') return;
-    if (this.since < RADIO.lief) {
+    if (this.gespielt < RADIO.lief) {
       this.failed();
       return;
     }
@@ -315,6 +316,7 @@ export class Radio {
     this.since = 0;
     this.steht = false;
     this.still = 0;
+    this.gespielt = 0;
     this.el.muted = this.stumm;
     this.el.volume = this.level = 0;
     this.el.src = S.urls[this.url];
@@ -377,6 +379,7 @@ export class Radio {
       return;
     }
     this.since += dt;
+    if (this.status === 'an' && !this.steht && !this.held) this.gespielt += dt;
     // Es lief schon, und jetzt kommt nichts mehr nach (das Netz ist weg, der Sender schweigt): Davon meldet der Browser keinen
     // Fehler, manchmal minutenlang. Das Radio sucht wieder, wie beim Umschalten. (R84-A201, siehe zuEnde)
     if (this.status === 'an' && this.steht && (this.still += dt) > RADIO.still) {

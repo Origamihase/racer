@@ -412,10 +412,11 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
 // nachgestellt: Schließt der Sender die Verbindung, meldet der Browser das wie das Ende eines Lieds, ended, und kommt nichts
 // mehr nach, nur waiting – beides keinen Fehler. Das Radio blieb stumm, und das Display nannte weiter den Sender.)
 for (const [i, S] of RADIO.stations.entries()) {
-  const neu = () => {
+  const neu = (anlauf = 0) => {
     let el = null;
     const r = new Radio(() => (el = fakeAudio()));
     r.tune(i);
+    for (let k = 0; k < anlauf * 30; k++) r.update(1 / 30, { sound: true });
     el.emit('playing');
     const meldungen = [];
     r.onChange = (x) => meldungen.push(x.status);
@@ -442,6 +443,23 @@ for (const [i, S] of RADIO.stations.entries()) {
       if (!b.el.paused) b.el.emit('playing');
     }
     ok(b.r.status === 'kein Empfang' && b.el.played.length === S.urls.length, `${S.name} endet jedes Mal nach fünf Sekunden: ${b.r.status} nach ${b.el.played.length} Starts`);
+    // Es zählt, wie lange die Adresse zu hören war, nicht die Suche davor oder dazwischen. (Codex, 1.1.2027: Kurz vor dem Ende
+    // kamen fünf Sekunden keine Daten, und das Radio wechselte nach 65 Sekunden gutem Empfang die Adresse.)
+    for (const [was, anlauf, teile, bleibt] of [
+      ['65 s Empfang, 5 s ohne Daten, Ende', 0, [65, -5], true],
+      ['65 s Empfang, 5 s ohne Daten, 2 s Empfang, Ende', 0, [65, -5, 2], true],
+      ['11 s Anlauf, 50 s Empfang, Ende', 11, [50], false],
+      ['40 s Empfang, 5 s ohne Daten, 19 s Empfang, Ende', 0, [40, -5, 19], false],
+      ['40 s Empfang, 5 s ohne Daten, 21 s Empfang, Ende', 0, [40, -5, 21], true],
+    ]) {
+      const f = neu(anlauf);
+      teile.forEach((sek, k) => {
+        if (k) f.el.emit(sek < 0 ? 'waiting' : 'playing');
+        f.lauf(Math.abs(sek));
+      });
+      f.el.emit('ended');
+      ok(f.r.url === (bleibt ? 0 : 1) && f.el.played.length === 2 && f.r.status === 'sucht', `${S.name}, ${was}: Adresse ${f.r.url}, ${f.el.played.length} Starts, ${f.r.status}`);
+    }
   }
   // kurz ohne Daten: niemand merkt es, auch nicht, wenn es oft vorkommt
   const c = neu();
