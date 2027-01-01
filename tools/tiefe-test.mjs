@@ -14,6 +14,8 @@
 //      eine matte Fläche vor dem Glas bis in den Dunst (1.300 m) davor.
 //   4. Was vom Anfang des Orts an zu sehen ist (META.far), hat auch Glas vor Glas bis in den Dunst genug Abstand: In Frankfurt sprangen am Dreiecksturm
 //      aus 1.100 m die Fensterbänder vor die grünen Gärten, 9 von 189 Proben auf der Adreno (#680, 01.01.2027).
+//   5. Ebenso matte Flächen untereinander: In Leuna standen die roten Ringe des Schornsteins 5 cm vor dem weißen Mantel und sprangen zwischen 470
+//      und 1.100 m, 69 von 336 Proben (#680, 01.01.2027). Am Mantel selbst darf deshalb gar nichts knapp vor etwas anderem liegen.
 //   node tools/tiefe-test.mjs [Name]
 import { PerspectiveCamera } from 'three';
 import { installDom } from './lib/fakedom.mjs';
@@ -109,6 +111,8 @@ function glasVorn(tris, stufen) {
   }
   return { px, wo };
 }
+// Matt vor Matt in der Ferne: Innsbruck und Hannover haben rund 210 Bildpunkte, auf dem Gerät sieht man dort zwischen den Häusern so gut wie nichts
+const GRENZE_MATT = 220;
 const VORZUG = -FRONT.polygonOffsetUnits;
 // Gegenprobe: ein Pfeiler vor einer 40 m hohen Glaswand, 22 cm davor (so stand er) und so weit wie jetzt
 for (const [text, vor, stufen, soll] of [['22 cm, sechs Stufen', 0.22, 6, true], ['GLAS_FERN', GLAS_FERN, VORZUG, false]]) {
@@ -130,8 +134,10 @@ for (const teil of [kit.town, kit.landmarks]) for (const name of teil.list()) {
   ok(vorn <= (teil === kit.landmarks ? GRENZE_GLAS_BAUWERK : GRENZE_GLAS), `${name} (fern): Auf ${vorn.toFixed(0)} Bildpunkten rückt das Glas vor eine Fläche davor, am meisten bei ${stelle}`);
   if (teil === kit.landmarks && META[name]?.far) {
     weite++;
-    const { px, wo } = tauscht(flaechen(teil.geo(name, true)).filter((t) => t.g === 1), { ab: 350, bis: DUNST, beginn: NAH.fahrt, blicke: STRASSE });
-    ok(px <= GRENZE, `${name} (fern): Auf ${px.toFixed(0)} Bildpunkten kann Glas vor Glas springen, am meisten bei ${wo}`);
+    for (const [g, hoechstens, was] of [[1, GRENZE, 'Glas vor Glas'], [0, GRENZE_MATT, 'eine matte Fläche vor der anderen']]) {
+      const { px, wo } = tauscht(flaechen(teil.geo(name, true)).filter((t) => t.g === g), { ab: 350, bis: DUNST, beginn: NAH.fahrt, blicke: STRASSE });
+      ok(px <= hoechstens, `${name} (fern): Auf ${px.toFixed(0)} Bildpunkten kann ${was} springen, am meisten bei ${wo}`);
+    }
   }
   for (const form of ['nah', 'fern']) {
     const { px, wo } = springt(flaechen(teil.geo(name, form === 'fern')), form === 'fern' && teil === kit.landmarks ? 'bauwerk' : form, NAH.fahrt, GEDREHT.test(name) ? RUNDUM : STRASSE);
@@ -139,6 +145,15 @@ for (const teil of [kit.town, kit.landmarks]) for (const name of teil.list()) {
     ok(px <= grenze, `${name} (${form}): ${px.toFixed(0)} Bildpunkte können springen, am meisten bei ${wo}`);
     if (nur) console.log(name, form, px.toFixed(1), wo);
   }
+}
+// 5. Der Schornstein in Leuna (x −70, z −64, 110 m hoch): ein Mantel, oben drei rote Ringe, aus keiner Richtung etwas knapp davor
+if (!nur || nur === 'chemiepark') for (const fern of [false, true]) {
+  const geo = kit.landmarks.geo('chemiepark', fern);
+  const mantel = flaechen(geo).filter((t) => !t.g && Math.abs(t.n[1]) < 0.1 && t.p.every(([x, , z]) => Math.abs(x + 70) < 4.4 && Math.abs(z + 64) < 4.4));
+  const { px, wo } = tauscht(mantel, { ab: 350, bis: DUNST, beginn: NAH.szene, blicke: RUNDUM });
+  ok(mantel.length >= 36 && px === 0, `Schornstein in Leuna (${fern ? 'fern' : 'nah'}): ${mantel.length} Dreiecke, ${px.toFixed(0)} Bildpunkte können springen, am meisten bei ${wo}`);
+  const ringe = [...new Set(mantel.map((t) => [Math.min(...t.p.map((p) => p[1])), Math.max(...t.p.map((p) => p[1]))].map((y) => y.toFixed(0)).join('–')))];
+  ok(['86–90', '96–100', '106–110'].every((r) => ringe.includes(r)), `Schornstein in Leuna (${fern ? 'fern' : 'nah'}): Abschnitte ${ringe.join(', ')} m`);
 }
 ok(haeuser, `Ein Haus oder Wahrzeichen „${nur}“ gibt es nicht`);
 ok(nur || weite > 60, `Nur ${weite} Wahrzeichen sind vom Anfang des Orts an zu sehen`);
