@@ -89,6 +89,7 @@ import { xxlLimits, xxlNav, xxlScreenNav, xxlScreenRoad, xxlStart, xxlSignShear,
 import { warmBeginnen, warmFertig, warmSchritt, warmTitel, warmZuEnde } from './main/aufwaermen.js';
 import { installPruefstand } from './main/pruefstand.js';
 import { Tabs } from './main/tabs.js';
+import { Wach } from './main/wach.js';
 import { farbpufferPruefen, bildZiel } from './farbpuffer.js';
 
 // Ladezeit: Marken für die Messung (performance.mark ma:…, zu lesen mit performance.getEntriesByType('mark')): alle
@@ -409,6 +410,8 @@ initBild(U);
 const audio = new Audio();
 // das Autoradio (src/radio.js): beim Laden aus, Taste R oder der Knopf im Titel und in der Pause schaltet weiter
 const radio = new Radio();
+// der Bildschirm bleibt an, solange gestreamt wird (src/main/wach.js)
+const wach = new Wach();
 audio.enabled = settings.sound;
 audio.volume = settings.volume;
 audio.effects = settings.effectsVolume;
@@ -1800,6 +1803,8 @@ function step(dt, { render = true, t } = {}) {
   // (in BrunnenTV tun nur Pause und Hupe etwas, am Kaugummiautomaten ist das ganze Bild die Taste, sonst nur die Pause)
   touch.tipp.hidden = game.kaugummi.run?.phase !== 'ziehen';
   touch.szene(tvRun.on ? 'folge' : kgRun.on ? 'szene-automat' : stopRun.on || mkRun.on ? 'szene-halt' : '');
+  // (im Abspann und im Stand ohne Szene darf der Bildschirm nach ein paar Minuten ausgehen: WACH.ruhe)
+  wach.update(dt, !paused && state !== 'loading' && state !== 'title', !!touch.inSzene || p.speed > 0.3 || state === 'charge');
   // (ohne Pause – nach „Weiter“, Neustart, Ende aus der Pause – laufen die angehaltenen Bewegungen des HUD weiter: R52-P1)
   if (!paused) ui.anhalten(false);
   // Speichern scheitert, auf Touch: kurz oben als Hinweis, sobald gefahren wird – höchstens einmal je Stream (seine
