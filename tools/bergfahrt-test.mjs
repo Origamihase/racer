@@ -10,7 +10,9 @@
 // 1. Voraus versinkt kein Berg, und keiner schießt empor.
 // 2. Gegenprobe: Ist jede neue Gegend gleich ganz da (rasch, so war es bis zum 01.01.2027), schlägt dieselbe Messung an.
 // 3. Die Ketten folgen trotzdem der Gegend: Am Ziel stehen sie neben dem Wagen wie dort gesetzt, voraus höchstens zu hoch.
-// 4. Im Regen sieht sie keiner, da sind sie nach wenigen Sekunden am Ziel.
+// 4. Windräder auf dem Kamm voraus rutschen nicht vom Hang (Laptop, 01.01.2027, #686: Wo es in der nächsten Gegend keine
+//    gibt, glitten sie in 2 bis 3 s vor dem stehenden Hang hinunter). Sie werden auf ihm langsam kleiner oder größer.
+// 5. Im Regen sieht sie keiner, da sind sie nach wenigen Sekunden am Ziel.
 import * as THREE from 'three';
 import * as G from '../src/map/graph.js';
 import * as shapes from '../src/map/shapes.js';
@@ -106,20 +108,30 @@ function fahrt(von, nach, km, rasch = false) {
 /** Jede halbe Sekunde auf der Autobahn: der Kamm in festen Himmelsrichtungen, verglichen mit dem vor 4 und vor 30 s. */
 const FEST = 120; // alle 3 Grad
 function messen(sky, bilder, psi) {
-  const R = (messen.res ??= { sinkt4: 0, sinkt30: 0, waechst4: 0, messungen: 0, n: 0, alt: [] });
+  const R = (messen.res ??= { sinkt4: 0, sinkt30: 0, waechst4: 0, radSinkt: 0, radWaechst: 0, raeder: 0, messungen: 0, n: 0, alt: [] });
   if (!bilder.length) R.alt = [];
   if (R.n++ % 5 || !bilder.length) return;
+  // Windräder: die Spitze ihrer Blätter (Grad vom Auge aus)
+  const spitze = sky.rotorSpots.map((r) => (Math.cos(r.a + psi) > Math.cos(30 / GRAD) ? Math.atan((r.pos.y + 44 * r.k) / Math.hypot(r.pos.x, r.pos.z)) * GRAD : NaN));
+  for (const [i, r] of sky.rotorSpots.entries()) if (spitze[i] > 0 && r.k > 0.05) R.raeder++;
   const jetzt = new Float32Array(FEST).fill(NaN);
   for (let i = 0; i < FEST; i++) {
     const a = (i / FEST) * TAU;
     // voraus: 30 Grad zu beiden Seiten, im Bild (bei 16:9 reicht es auf jeder Seite 44 Grad weit)
     if (Math.cos(a + psi) > Math.cos(30 / GRAD)) jetzt[i] = kamm(sky, a);
   }
+  jetzt.spitze = spitze;
   R.alt.push(jetzt);
   if (R.alt.length > 61) R.alt.shift();
   for (const [zurueck, sinkt] of [[8, 'sinkt4'], [60, 'sinkt30']]) {
     const alt = R.alt[R.alt.length - 1 - zurueck];
     if (!alt) continue;
+    if (zurueck === 8) alt.spitze.forEach((h, i) => {
+      const d = h - spitze[i];
+      if (Number.isNaN(d)) return;
+      R.radSinkt = Math.max(R.radSinkt, d);
+      R.radWaechst = Math.max(R.radWaechst, -d);
+    });
     for (let i = 0; i < FEST; i++) {
       const d = alt[i] - jetzt[i];
       if (Number.isNaN(d)) continue;
@@ -140,6 +152,8 @@ for (const [von, nach, km] of [['München', 'Innsbruck', 60], ['Kassel', 'Würzb
   ok(neu.sinkt4 < 1 && neu.sinkt30 < 2, `${was}: Voraus versinkt ein Berg um ${zahl(neu.sinkt4)}° in 4 s, um ${zahl(neu.sinkt30)}° in 30 s`);
   ok(neu.waechst4 < 2, `${was}: Voraus schießt ein Berg um ${zahl(neu.waechst4)}° in 4 s empor`);
   ok(frueher.sinkt4 > 3, `${was}: Gegenprobe, die Messung findet das Versinken von früher nicht (${zahl(frueher.sinkt4)}° in 4 s)`);
+  console.log(`  ${was}: die Spitze eines Windrads sinkt voraus höchstens ${zahl(neu.radSinkt)}° in 4 s (früher ${zahl(frueher.radSinkt)}°) und steigt höchstens ${zahl(neu.radWaechst)}° (früher ${zahl(frueher.radWaechst)}°), ${neu.raeder} gesehen`);
+  ok(neu.raeder > 100 && neu.radSinkt < 1 && neu.radWaechst < 2, `${was}: Voraus rutscht ein Windrad um ${zahl(neu.radSinkt)}° in 4 s hinunter oder schießt um ${zahl(neu.radWaechst)}° empor (${neu.raeder} gesehen)`);
   // (das letzte Ziel zu Ende: stehen bleiben, 20 s reichen neben dem Wagen)
   const soll = neuerHimmel();
   soll.setSkyline(neu.ring, true);

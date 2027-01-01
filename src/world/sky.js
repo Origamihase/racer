@@ -768,8 +768,10 @@ const VOLL_WIND = 0.1;
  * dorthin, das die Grafikkarte blendet (Sky.stepHorizon).
  * Bis zum 01.01.2027 war jede neue Gegend (alle 2,5 km auf der Karte, auf der Autobahn gut alle 20 s) nach 4 s ganz da. Ein
  * Berg, der näher als 2,5 km kam, gehörte nicht mehr dazu und versank voraus in dieser Zeit um über 5 Grad (tools/bergfahrt-test.mjs).
+ * groesse: so lang (s) brauchen Windräder, Aussichtsturm und Dörfer voraus und neben dem Wagen, bis sie aus dem Nichts
+ * gewachsen oder verschwunden sind. In einem Stück von 6 s rutschten sie vor dem stehenden Hang hinunter (01.01.2027, #686).
  */
-export const KETTEN_TEMPO = { sinkt: 0.035, waechst: 0.25, frei: 1.5, vorn: [65, 105], dauer: 6 };
+export const KETTEN_TEMPO = { sinkt: 0.035, waechst: 0.25, frei: 1.5, vorn: [65, 105], dauer: 6, groesse: [36, 6] };
 /** Gruppen der Windräder am Horizont: in einer windarmen Gegend steht nur die erste. */
 const WINDPARKS = [[-0.25, -0.215, -0.185], [0.47, 0.5], [2.2, 2.24, 2.275], [-2.1, -2.06]];
 /** Nummer der Gruppe bei a, −1: dort steht kein Windrad. */
@@ -1202,7 +1204,7 @@ export class Sky {
       const k = Math.round(Math.atan2(P.getX(i), -P.getZ(i)) / 0.002);
       if (!nummer.has(k)) {
         nummer.set(k, this.detStellen.length);
-        this.detStellen.push({ a: k * 0.002, dorf: DOERFER.some((d) => Math.cos(k * 0.002 - d) > 0.99), fuss: 0, mass: 1 });
+        this.detStellen.push({ a: k * 0.002, dorf: DOERFER.some((d) => Math.cos(k * 0.002 - d) > 0.99), fuss: 0, kamm: 0, mass: 1 });
       }
       this.detStelle[i] = nummer.get(k);
       this.detBase[i] = P.getY(i) - this.nearHeight(k * 0.002);
@@ -1408,6 +1410,13 @@ export class Sky {
     if (B.job < 0 && !B.moving) B.job = 0;
   }
 
+  /** Wie weit die Himmelsrichtung a aus dem Blick nach vorn ist: 0 voraus … 1 neben und hinter dem Wagen (KETTEN_TEMPO). */
+  neben(a) {
+    const voraus = this.mirror ? this.psi : -(this.psi || 0);
+    const [von, bis] = KETTEN_TEMPO.vorn;
+    return smoothstep(von, bis, (Math.acos(clamp(Math.cos(a - voraus), -1, 1)) * 180) / Math.PI);
+  }
+
   /**
    * Das nächste Stück des Wegs zum Ziel für die Kette li: In jeder Richtung so weit, wie KETTEN_TEMPO dort in einem Stück
    * erlaubt. Alles, was ihre Form in dieser Richtung bestimmt, geht denselben Anteil des Wegs. Gibt zurück, ob sie ankommt.
@@ -1423,13 +1432,11 @@ export class Sky {
     if (Z.rasch) return true;
     const T = KETTEN_TEMPO;
     const meter = (T.dauer * L.R * Math.PI) / 180; // je Grad und Sekunde
-    const voraus = this.mirror ? this.psi : -(this.psi || 0);
     let da = true;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       const h0 = this.layerH(li, a);
-      const neben = (Math.acos(clamp(Math.cos(a - voraus), -1, 1)) * 180) / Math.PI;
-      const frei = smoothstep(T.vorn[0], T.vorn[1], neben);
+      const frei = this.neben(a);
       const darf = (h) => meter * lerp(h < h0 ? T.sinkt : T.waechst, T.frei, frei);
       // wie weit es beim Anteil t des Wegs geht, gemessen an dem, was erlaubt ist (1: genau so viel)
       const schritt = (t) => {
@@ -1487,10 +1494,9 @@ export class Sky {
 
   /**
    * Fuß der Ferndetails bei a: auf dem Kamm der nahen Kette; Dörfer vor hohen Hängen unten am Hang, sonst thronten sie
-   * auf den Bergen. Was es hier nicht gibt (detailMass 0), liegt flach unter dem Horizont.
+   * auf den Bergen.
    */
   detailFuss(a, dorf) {
-    if (this.detailMass(a, dorf) === 0) return -60;
     const h = this.nearHeight(a);
     return dorf && h > 70 ? 70 + (h - 70) * 0.2 : h;
   }
@@ -1506,20 +1512,45 @@ export class Sky {
     return clamp(1 - 4 * this.felsAt(this.hillLayers[2], a), 0, 1);
   }
 
-  /** Ferndetails und Windräder auf die (neue) nahe Kette setzen. */
-  placeDetails() {
+  /**
+   * Ferndetails und Windräder auf die (neue) nahe Kette setzen. langsam: Ihre Größe geht nur so weit zum Ziel, wie es
+   * KETTEN_TEMPO in einem Stück erlaubt (detDa: alle sind dort), der Fuß bleibt dabei immer auf der Kette. Ganz klein
+   * liegen sie unter dem Horizont. Dorthin und zurück kommen sie ohne Überblenden, solange nichts von ihnen zu sehen ist.
+   */
+  placeDetails(langsam = false) {
+    const [vorn, seite] = KETTEN_TEMPO.groesse;
+    this.detDa = true;
+    const groesse = (alt, a, dorf) => {
+      const ziel = this.detailMass(a, dorf);
+      if (!langsam) return ziel;
+      const darf = KETTEN_TEMPO.dauer / lerp(vorn, seite, this.neben(a));
+      if (Math.abs(ziel - alt) <= darf + 1e-6) return ziel;
+      this.detDa = false;
+      return alt + Math.sign(ziel - alt) * darf;
+    };
     for (const d of this.detStellen) {
-      d.mass = this.detailMass(d.a, d.dorf);
-      d.fuss = this.detailFuss(d.a, d.dorf);
+      const mass = groesse(d.mass, d.a, d.dorf);
+      const kamm = this.detailFuss(d.a, d.dorf);
+      // Fuß der alten Form, wo er nicht bleibt, wie er ist: was es noch nicht gibt, beginnt auf der Kette
+      d.vorher = langsam && d.mass === 0 ? (mass === 0 ? -60 : d.kamm) : NaN;
+      // Was gerade verschwindet, bleibt dabei auf der Kette stehen. Unter den Horizont kommt es erst mit dem nächsten Stück
+      const geht = langsam && mass === 0 && d.mass > 0;
+      if (geht) this.detDa = false;
+      d.mass = mass;
+      d.kamm = kamm;
+      d.fuss = mass === 0 && !geht ? -60 : kamm;
     }
     const P = this.detGeo.attributes.position;
+    const Y0 = this.detGeo.attributes.aY0;
     for (let i = 0; i < P.count; i++) {
       const d = this.detStellen[this.detStelle[i]];
       P.setY(i, d.fuss + this.detBase[i] * d.mass);
+      if (!Number.isNaN(d.vorher)) Y0.setY(i, d.vorher);
     }
     P.needsUpdate = true;
+    Y0.needsUpdate = true;
     for (const r of this.rotorSpots) {
-      r.k1 = this.detailMass(r.a);
+      r.k1 = groesse(r.k, r.a, false);
       r.y1 = this.detailFuss(r.a, false) + (r.hub - 2) * r.k1;
     }
   }
@@ -1561,12 +1592,14 @@ export class Sky {
   /**
    * Den Horizont zum Ziel führen (je Bild), Stück für Stück: Die CPU rechnet die Form am Ende des nächsten Stücks in Raten
    * (job: je Bild ein Schritt von naeher, dann eine Kette, dann Ferndetails und Windräder), danach blendet die Grafikkarte
-   * dorthin, gleichmäßig über KETTEN_TEMPO.dauer. Auf der Überfahrt (rasch) fällt der Abstand mit e^(−1,6 t), nach gut 4 s
-   * ist die neue Form da. Am Ziel rechnet keiner mehr.
+   * dorthin. Sind die Ketten da und nur die Ferndetails noch nicht, entfällt der Anfang der Raten. Geblendet wird
+   * gleichmäßig über KETTEN_TEMPO.dauer. Auf der Überfahrt (rasch) fällt der Abstand mit e^(−1,6 t), nach gut 4 s ist die
+   * neue Form da. Am Ziel rechnet keiner mehr.
    */
   stepHorizon(dt) {
     const B = this.hillBlend;
     const n = this.hillLayers.length;
+    const unsichtbar = this.hills?.visible === false; // (im Regen)
     if (B.job >= 0) {
       if (B.job === 0) {
         B.ziel = this.ziel;
@@ -1585,7 +1618,7 @@ export class Sky {
         this.fillRidges(B.job - n, B.job - n + 1);
         B.job++;
       } else {
-        this.placeDetails();
+        this.placeDetails(!this.horizon.rasch && !unsichtbar);
         this.fernRing();
         B.job = -1;
         B.moving = true;
@@ -1600,6 +1633,12 @@ export class Sky {
       B.s = 1;
       B.moving = false;
       if (this.ziel) B.job = 0;
+      else if (!this.detDa) {
+        this.mixHills();
+        this.refreshHills(true);
+        B.job = 2 * n;
+        return;
+      }
     }
     this.mixHills();
   }
