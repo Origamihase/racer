@@ -34,6 +34,10 @@ const GROB_KM = 1.5;
 // Uferstraßen (netz.json "ufer", quelle/ufer.py) laufen 0,4 km neben einem Fluss: grob auf 1,5 km schnitte ihre Linie
 // die Bögen des Flusses (Brücken, die es nicht gibt); sie bleiben so fein
 const GROB_UFER_KM = 0.08;
+// Vor einem Kreuz, an dem zwei Linien sonst aufeinander lägen (netz.json "fein": [km am Anfang, km am Ende],
+// quelle/uebergaenge.py), bleibt die grobe Linie so fein: Sonst ginge ihr Bogen in 1,5 km Genauigkeit unter, und das Navi
+// zeichnete die Verbindung als Haarnadel
+const GROB_KREUZ_KM = 0.1;
 const rund = (x, stellen) => Math.round(x * 10 ** stellen) / 10 ** stellen;
 // Höchste Steigung je Straßenart (eine Quelle mit der Höhenaufbereitung: quelle/regeln.json); die gerasterte Lage
 // darf sie nicht verschärfen.
@@ -457,7 +461,14 @@ for (const e of netz.edges) {
   }
   // Grobe Zwischenpunkte aus dem kodierten Verlauf, mit den Richtungspunkten
   const richtungen = [keep.indexOf(k1), keep.indexOf(k2)].filter((j) => j > 0 && j < n - 1);
-  const inner = vereinfachen(ebene, null, e.ufer ? GROB_UFER_KM : GROB_KM, 0, richtungen).slice(1, -1);
+  const fest = [...richtungen];
+  if (e.fein) {
+    const s = [0];
+    for (let k = 1; k < n; k++) s.push(s[k - 1] + distKm([lat[k - 1], lon[k - 1]], [lat[k], lon[k]]));
+    const [von, bis] = [s.findLastIndex((x) => x <= e.fein[0]), s.findIndex((x) => x >= s[n - 1] - e.fein[1])];
+    for (const [a1, b1] of [[0, von], [bis, n - 1]]) fest.push(...vereinfachen(ebene.slice(a1, b1 + 1), null, GROB_KREUZ_KM, 0).map((k) => k + a1));
+  }
+  const inner = vereinfachen(ebene, null, e.ufer ? GROB_UFER_KM : GROB_KM, 0, fest).slice(1, -1);
   coarse.push(inner.map((k) => (richtungen.includes(k) ? [rund(lat[k], 4), rund(lon[k], 4)] : [rund(lat[k], 3), rund(lon[k], 3)])));
 }
 

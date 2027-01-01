@@ -177,9 +177,9 @@ console.log('7. Ausfahrten der Großstädte');
   // verglichen mit den Schildern in OpenStreetMap (tools/map/quelle/fernziele.py), Köln-Mülheim, HH-Veddel und
   // Offenbach-Kaiserlei mit den Ausfahrtlisten. Wer eine Ausfahrt ergänzt, prüft ihren Namen und trägt ihn hier ein
   const ECHT = new Set(`Aachen-Brand Bielefeld-Ost Bielefeld-Zentrum Bochum-Zentrum Braunschweig-Nord Bremen-Arsten Bremen-Vahr Chemnitz-Glösa Dresden-Neustadt
-    Dresden-Südvorstadt Düsseldorf-Bilk Erfurt-Bindersleben Erfurt-Ost Essen-Zentrum Frankfurt-Flughafen Frankfurt-Süd Hagen-Süd Hagen-West Hamburg-Veddel
+    Dresden-Südvorstadt Düsseldorf-Bilk Erfurt-Bindersleben Erfurt-Ost Essen-Zentrum Frankfurt-Flughafen Frankfurt-Süd Hagen-Nord Hagen-Süd Hagen-West Hamburg-Heimfeld Hamburg-Veddel
     Hannover-Anderten Hannover-Herrenhausen Karlsruhe-Durlach Kassel-Nord Köln-Mülheim Magdeburg-Sudenburg Münster-Nord Nürnberg-Nord Offenbach-Kaiserlei
-    Osnabrück-Fledder Stuttgart-Degerloch Wuppertal-Elberfeld Wuppertal-Ronsdorf`.split(/\s+/));
+    Osnabrück-Fledder Stuttgart-Degerloch Ulm-West Wuppertal-Elberfeld Wuppertal-Ronsdorf`.split(/\s+/));
   const städte = [...new Set([...places, ...nodes].filter((p) => p.cc === 'DE' && p.pop >= 100000).map((p) => p.name.split(' ')[0]))];
   const da = nodes.filter((n) => n.kind === 'as' && n.cc === 'DE' && städte.some((s) => n.name.startsWith(s + '-'))).map((n) => n.name);
   const neu = da.filter((n) => !ECHT.has(n));

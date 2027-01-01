@@ -1,7 +1,7 @@
 # Die Karte von „Navi ferngesteuert XXL“
 
-`netz.json` ist die Quelle der Spielkarte: 426 Orte aus dem SkylineTV-LIVE-Wiki und die erträumte SkylineTV-LIVE-Stadt, 892 Knoten (Ausfahrten, Kreuze,
-Endpunkte, 236 Rasthöfe), 256 Straßen und 1096 Etappen mit zusammen rund 65.900 km Autobahnen und Landstraßen von Lappland bis
+`netz.json` ist die Quelle der Spielkarte: 426 Orte aus dem SkylineTV-LIVE-Wiki und die erträumte SkylineTV-LIVE-Stadt, 902 Knoten (Ausfahrten, Kreuze,
+Endpunkte, 236 Rasthöfe), 260 Straßen und 1113 Etappen mit zusammen rund 65.600 km Autobahnen und Landstraßen von Lappland bis
 Malta, in den USA und Japan, dazu Fähren, Autozüge und Luftfracht ab Frankfurt.
 
     npm run map     # netz.json → src/map/data.js und src/map/shapes.js (kompakte Daten für das Spiel)
@@ -310,6 +310,28 @@ Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
     node tools/map/ladeparks.mjs
     npm run map
 
+### Übergänge (`uebergaenge.py`)
+
+Zwei Straßen, die sich in `netz.json` nur kreuzen, haben keinen gemeinsamen Knoten: Dort kann niemand abbiegen, und das
+Navi fährt außen herum. `uebergaenge.py` setzt an den echten Kreuzen und Ausfahrten einen Knoten auf beide Linien (Freyming,
+Werl, Schweich, Hamburg-Heimfeld, Rijkevoort, Køge, Tortona, Toledo in Ohio), lässt Straßen enden, wo sie in Wirklichkeit
+enden, und baut vier kurze Straßen, die bisher fehlten (B10 in Ulm, B10 in Karlsruhe, A391 durch Braunschweig, B4 durch
+Hamburg; ihr Weg nach OpenStreetMap). Gefunden sind sie mit dem Vergleich aller Wege zwischen 324 Orten gegen das Straßennetz
+aus OpenStreetMap: Von 82.548 Wegen waren 1.662 über anderthalbmal so lang wie in Wirklichkeit und mehr als 40 km länger,
+jetzt sind es 1.013. Bei den übrigen fehlt der Karte meist eine Bundesstraße.
+
+Der Lauf (einmalig; was schon geteilt ist, bleibt), danach stimmen Ladeparks und Wasser nicht mehr und werden nachgezogen:
+
+    python3 tools/map/quelle/uebergaenge.py tools/map/netz.json <Arbeitsordner>
+    npm run map
+    node tools/map/ladeparks.mjs
+    npm run map
+    node tools/map/wasser-nachziehen.mjs
+
+Läuft eine Linie vor dem Knoten auf der anderen, schwenkt sie auf einen eigenen Kurs, und `"fein"` in `netz.json` hält diesen
+Bogen auch in der groben Linie des Navis. `tools/uebergang-test.mjs` prüft jede Kreuzung der Karte und führt die Ausnahmen
+mit ihrem Grund.
+
 ### Straßennummern (`nummern.mjs`)
 
 Eine Straße in `netz.json` ist ein durchgehender Linienzug mit einem Namen (`roadLabel` in `export.mjs`). In
@@ -415,6 +437,8 @@ Was die Karte als Flussquerung zeigt, ist in der Welt eine Brücke, und umgekehr
   github.com/nvkelso/natural-earth-vector).
 - Danach der Abgleich mit dem Straßennetz (`wasser-netz.mjs`: Wasser, das nur über vereinfachte Straßen pendelt,
   rückt beiseite; Knoten bleiben 1,1 km, Orte 0,4 km weit trocken) und das Packen.
+- Ändert sich später nur das Netz, genügt `node tools/map/wasser-nachziehen.mjs`: derselbe Abgleich auf dem fertigen Wasser,
+  ohne die Quelldaten. Er schreibt nur die Stücke neu, die zur Seite rücken.
 
 ## Landschaft (`landschaft.mjs` → `src/map/landscape-data.js`)
 
