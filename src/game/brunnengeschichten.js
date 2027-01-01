@@ -1105,8 +1105,8 @@ export const GESCHICHTEN = {
   },
   'St. Goar': {
     mega: ['Grüße aus der Borngasse!', 'Hallo, Hambrunnen!'],
-    chat: ['Eine offene Rinne vor dem Trog'],
-    omi: ['Vom Trog geht es noch ein ganzes Stück weiter. Die Rinne zeigt den Weg bergab.'],
+    chat: ['Eine offene Rinne vor der Schale'],
+    omi: ['Von der Schale geht es noch ein ganzes Stück weiter. Die Rinne zeigt den Weg bergab.'],
     fakt: 'Der Überlauf des Hambrunnens in St. Goar floss früher durch eine offene Rinne in der Borngasse.',
   },
   'St. Goarshausen': {

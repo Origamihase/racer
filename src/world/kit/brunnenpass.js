@@ -116,7 +116,7 @@ export const REAL = {
   'Speyer': { name: 'Brezelbrunnen', kinds: ['fountainMarket'], fig: 'brezelbub', stone: 'gelb', mat: 'bronze', extra: 'original' },
   'Timmendorfer Strand': { name: 'Seepferdchenbrunnen', kinds: ['fountainRing'], fig: 'seepferd', stone: 'blaustein', mat: 'dunkel', extra: 'original' },
   'Traben-Trarbach': { name: 'Ziehbrunnen von 1754', kinds: ['fountainWell'], fig: null, stone: 'blaustein', extra: 'original', stoff: 'Bruchstein und Holz' },
-  'Uelzen': { name: 'Friedrich-Ebert-Brunnen', kinds: ['fountainMarket'], fig: 'steinkugel', stone: 'backstein', mat: 'stein', extra: 'wohnhof' },
+  'Uelzen': { name: 'Brunnen am Schnellenmarkt', kinds: ['fountainMarket'], fig: null, stone: 'rosa', extra: 'original', stoff: 'Edelstahl' },
   'Ulrichstein': { name: 'Dorfbrunnen bei den Linden', kinds: ['fountainMarket'], fig: 'schwengel', stone: 'basalt', mat: 'dunkel', extra: 'linden' },
   'Vohenstrauß': { name: 'Granitbrunnen am Marktplatz', kinds: ['fountainRing'], fig: 'rohr', stone: 'grau', mat: 'stein', extra: 'original', stoff: 'Granit' },
   'Wurzen': { name: 'Ringelnatz am Markt', kinds: ['fountainTrough'], fig: 'matrose', stone: 'rosa', mat: 'bronze', extra: 'original' },
