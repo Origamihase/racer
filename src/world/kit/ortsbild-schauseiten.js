@@ -202,7 +202,7 @@ export const rathausElberfeld = quader(bauwerk(31, 14.4, 42, b => {
   F.box(-1.2, 0, (zm + hinten) / 2, 24, 11.9, zm - hinten, stein, { ...zug, skip: 'tb' });
   b.gable(-0.1, 11.95, (zm + hinten) / 2, 21.8, zm - hinten, 5.5, dach, { axis: 'x', og: 0, oe: 0.35, giebel: stein });
   b.at(0, 0, zm, 0, () => {
-    F.box(-2.2, 11.6, 0.1, 9.7, 0.34, 0.36, hell, { skip: 'k' });
+    F.box(-2.2, 11.15, 0.1, 9.7, 0.34, 0.36, hell, { skip: 'k', bottom: true }); // (unter der Traufe, höher läge es auf dem Dach)
     F.box(-2.2, 3.9, 0.12, 9.7, 0.38, 0.32, hell, { skip: 'k' });
     if (!lod) for (let i = 0; i < 24; i++) F.box(-2.2 + (i - 11.5) * 0.4, 3.97, 0.29, 0.22, 0.22, 0.06, stein, { skip: 'k' });
     for (const x of [-5.44, -2.2, 1.04]) {
@@ -225,7 +225,8 @@ export const rathausElberfeld = quader(bauwerk(31, 14.4, 42, b => {
 
   // Linker Flügel mit dem großen Giebel: große Bögen im Sockel, Erker, hohes Fenster, darüber die geschweiften Stufen
   const [xl, zl] = [-11.05, -1.15];
-  F.box(xl, 0, (zl + hinten) / 2, 7.9, 12.2, zl - hinten, stein, { ...zug, skip: 'tb' });
+  F.box(xl, 0, (zl + hinten) / 2, 7.9, 12, zl - hinten, stein, { ...zug, skip: 'tb' });
+  F.box(xl, 12, (zl + hinten) / 2, 7.7, 0.2, zl - hinten, stein, { skip: 'b' }); // (vorn und hinten bis zum Giebel, an den Seiten endet die Wand in der Dachplatte)
   b.gable(xl, 12.2, (zl + hinten) / 2 - 0.2, 7.7, zl - hinten - 0.5, 5.9, dach, { axis: 'z', og: 0, oe: 0.2, giebel: stein });
   b.at(xl, 0, zl, 0, () => {
     for (const s of [-1, 1]) {

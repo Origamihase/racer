@@ -120,8 +120,8 @@ export const fraumuensterZuerich = quader(bauwerk(35.6, 13.4, 40.3, b => {
   // Langhaus: Obergaden und Seitenschiff mit je sechs Fenstern, dazwischen Strebepfeiler
   const [x0, x1, zo, hinten, zs] = [-2.45, 17.05, -6.4, -12.8, -2.6];
   const [l, xm, zm, hn] = [x1 - x0, (x0 + x1) / 2, (zo + hinten) / 2, 9.5];
-  F.box(xm, 0, zm, l, hn, zo - hinten, stein, { ...zug, skip: 'tb' });
-  F.box(xm, hn - 0.2, zm, l + 0.1, 0.24, zo - hinten + 0.24, gesims);
+  F.box(xm, 0, zm, l, hn + 0.04, zo - hinten, stein, { ...zug, skip: 'tb' });
+  F.box(xm, hn - 0.32, zm, l + 0.1, 0.24, zo - hinten + 0.24, gesims); // (endet in der Dachplatte)
   b.gable(xm, hn + 0.04, zm, l, zo - hinten, 4.1, dach, { axis: 'x', og: 0.1, oe: 0.4, giebel: stein });
   pultdach(b, x0, x1, zs, 5, zo, 7, stein, dach);
   const dx = l / 6;
@@ -291,9 +291,9 @@ export const schlossturmDuesseldorf = klinker(bruchstein(quader(bauwerk(31, 16.7
   // das Haus mit dem weißen Erker und dem grünen Dach
   b.at(-0.5, 0, -6.3, 0, () => {
     const [w, h, t] = [6.1, 6.6, 5.6];
-    F.box(0, 0, -t / 2, w, h, t, rosa, { g: [0.88, 1.05], skip: 'tb' });
-    F.box(0, h - 0.1, -t / 2, w + 0.3, 0.2, t + 0.3, P.chalk);
-    b.gable(0, h + 0.1, -t / 2, w + 0.2, t + 0.1, 3.1, patina, { axis: 'x', og: 0.05, oe: 0.2, giebel: rosa });
+    F.box(0, 0, -t / 2, w, h + 0.1, t, rosa, { g: [0.88, 1.05], skip: 'tb' }); // (bis zum Fuß des Giebels, das Gesims endet darunter)
+    F.box(0, h - 0.2, -t / 2, w + 0.3, 0.2, t + 0.3, P.chalk);
+    b.gable(0, h + 0.1, -t / 2, w, t + 0.1, 3.1, patina, { axis: 'x', og: 0.15, oe: 0.2, giebel: rosa });
     for (let j = 0; j < 3; j++) for (const x of [-2.2, 2.2]) b.win(x, 0.45 + j * 2.1, 1.05, 1.4, { frame: P.chalk, cross: 1, sill: false, licht: b.brennt(x, j) });
     F.box(0, 0, 0.45, 2, 7.3, 1.1, P.chalk, { skip: 'bk' });
     F.extrude(arch(0, 2.3, 7.2, 1.35, lod ? 6 : 12), -1.4, 1.1, P.chalk);

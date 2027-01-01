@@ -6,7 +6,8 @@ const beide = fn => { fn(-1); fn(1); };
 /**
  * holz: Farbe der Balken, rahmen: Farbe der Fensterrahmen. Alles liegt auf der Wandebene z = 0 und schaut nach +z.
  * wand(b, w, y, h, felder): Geschoss um x = 0, w breit. felder von links: 1 Fenster, 2 Fenster ohne Streben darunter,
- *   0 gekreuzte Streben, 3 und 4 eine Strebe nach rechts oder links.
+ *   0 gekreuzte Streben, 3 und 4 eine Strebe nach rechts oder links. Unter einer Traufe endet h in der Dachplatte, 10 bis 20 cm unter der
+ *   Wandkrone: Der Balken steht 10 cm vor der Wand, dort ist das Dach schon tiefer, und er läge sonst als Strich auf den Ziegeln.
  * giebel(b, w, y, rh, fenster): Dreieck über w mit der Traufe y, rh hoch: Kehlbalken, Pfosten, Streben, in der Mitte die Fenster.
  */
 export function fachwerk(holz, rahmen) {
@@ -34,19 +35,21 @@ export function fachwerk(holz, rahmen) {
   };
   const giebel = (b, w, y, rh, fenster) => {
     const { F, lod } = b;
-    const halb = u => (w / 2 - 0.25) * (1 - u / rh);
+    const halb = u => (w / 2) * (1 - (u + 0.25) / rh); // (die Enden stecken im Dach)
     for (const u of [rh * 0.42, rh * 0.7]) F.box(0, y + u, 0.04, 2 * halb(u), 0.18, 0.12, holz, { bottom: true });
     const n = floor(w / 1.7);
     for (let i = 0; i <= n; i++) {
       const x = (i / n - 0.5) * (w - 1.4);
       const bis = min(rh * 0.42, rh * (1 - abs(x) / (w / 2)) - 0.35);
-      if (bis > 0.5) F.box(x, y + 0.1, 0.03, 0.17, bis - 0.1, 0.1, holz, { skip: 'kbt' });
+      if (bis > 0.5) F.box(x, y - 0.2, 0.03, 0.17, bis + 0.2, 0.1, holz, { skip: 'kbt' });
     }
-    beide(s => strebe(b, [s * (w / 2 - 0.12), y + 0.05], [0, y + rh - 0.06], 0.3)); // Ortgang
+    // Der Ortgang liegt mit seiner Oberkante in der Dachplatte und beginnt hinter dem Balken darunter
+    const tief = (0.17 * hypot(w / 2, rh)) / (w / 2);
+    beide(s => strebe(b, [s * (w / 2) * (1 + (0.25 - tief) / rh), y - 0.25], [0, y + rh - tief], 0.3));
     for (let i = 0; i < fenster; i++) b.win((i - (fenster - 1) / 2) * 1.15, y + 0.75, 0.9, rh * 0.42 - 1.1, { frame: rahmen, cross: 2, sill: false });
     if (lod) return;
     b.win(0, y + rh * 0.42 + 0.3, 1.1, rh * 0.28 - 0.4, { frame: rahmen, cross: 1, sill: false });
-    beide(s => { strebe(b, [s * 0.7, y + rh * 0.42 + 0.14], [s * halb(rh * 0.7), y + rh * 0.7]); strebe(b, [s * (w / 2 - 0.9), y + 0.2], [s * w * 0.27, y + rh * 0.42]); });
+    beide(s => { strebe(b, [s * 0.7, y + rh * 0.42 + 0.14], [s * halb(rh * 0.7), y + rh * 0.7]); strebe(b, [s * (w / 2 - 0.9), y - 0.1], [s * w * 0.27, y + rh * 0.42]); });
   };
   return { strebe, wand, giebel };
 }

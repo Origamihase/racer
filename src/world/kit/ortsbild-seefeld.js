@@ -244,7 +244,8 @@ function pfarrhof(b) {
   const { gelb, ecke, braundach, ort, rahmen, glas, tuer, sockel, stufe, rinne, dunkel } = FARBE;
   F.extrude([[-PB, 0], [PB, 0], [PB, PTR], [0, PFI - 0.3], [-PB, PTR]], -PT, 0, gelb);
   F.box(0, 0, -PT / 2 + 0.05, 2 * PB + 0.1, 0.9, PT + 0.06, sockel, { skip: 'b' });
-  for (const s of [-1, 1]) F.rect(s * (PB - 0.2), 0.9, 0.012, 0.4, PTR - 0.6, ecke);
+  // (oben schräg wie das Dach: Ein gerader Streifen kam an der Ecke durch die Ziegel)
+  for (const s of [-1, 1]) F.poly(outward([[s * (PB - 0.4), 0.9], [s * PB, 0.9], [s * PB, PTR + 0.08], [s * (PB - 0.4), PTR + 0.45]]).map(([x, y]) => [x, y, 0.012]), ecke);
   const fenster = (x, y, w, h, wo) => {
     F.box(x, y - 0.12, 0.02, w + 0.26, h + 0.24, 0.07, rahmen, VORN);
     G.rect(x, y, 0.062, w, h, glas, { licht: b.brennt(wo + x, y) });

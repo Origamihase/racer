@@ -108,7 +108,7 @@ export const jagdschloss = davorFrei(klinker(teil(33, 18, 21, b => {
   F.box(qx, hb, qv - 2, qw + 0.5, ht - hb, 4.5, putz, { bottom: true, skip: 'tk' });
   F.box(qx, boden - 0.35, qv - 1.9, qw + 0.24, 0.26, 4.04, zierstein, { bottom: true, skip: 'k' });
   b.gable(qx, ht - 0.03, qv - 3.45, qw + 0.5, 7.4, rh * 0.86, pfannen, { axis: 'z', oe: 0.33, og: 0.3, vordergiebel: putz });
-  b.at(qx, 0, qv + 0.25, 0, () => { fachwand(b, qw + 0.5, hb, ht - hb, [0, 1, 0, 1, 0]); fachgiebel(b, qw + 0.5, ht, rh * 0.86, 2); });
+  b.at(qx, 0, qv + 0.25, 0, () => { fachwand(b, qw + 0.5, hb, ht - hb - 0.15, [0, 1, 0, 1, 0]); fachgiebel(b, qw + 0.5, ht, rh * 0.86, 2); });
   // Der kleine Turm an der Ecke des Querhauses mit seinem spitzen Helm aus Zink
   const tx = qx + qw / 2 + 1.1;
   F.box(tx, hb + 0.05, vorn + 0.72, 1.9, ht - hb + 1.7, 1.4, putz, { bottom: true });
@@ -125,7 +125,7 @@ export const jagdschloss = davorFrei(klinker(teil(33, 18, 21, b => {
   // Die Front: Fachwerk, hohe Fenster in Backstein, kleine Bögen im Keller, rechts die offene Laube mit ihrer Treppe
   b.at(0, 0, vorn, 0, () => {
     const [l, r] = [tx + 0.95, x1 + 0.25];
-    b.at((l + r) / 2, 0, 0.25, 0, () => fachwand(b, r - l, hb, ht - hb, [1, 0, 1, 0, 1, 0, 1, 1, 0].slice(0, lod ? 9 : undefined)));
+    b.at((l + r) / 2, 0, 0.25, 0, () => fachwand(b, r - l, hb, ht - hb - 0.15, [1, 0, 1, 0, 1, 0, 1, 1, 0].slice(0, lod ? 9 : undefined)));
     for (const u of [-2.6, -0.6, 1.4, 3.4]) b.win(u, boden + 0.5, 1, 3.2, { frame: holzrahmen, cross: 2, arch: true, sill: false });
     for (const u of [-2.6, -0.6, 1.4, 3.4]) b.win(u, 0.7, 1, 1.4, { frame: holzrahmen, cross: 1, arch: true, sill: false });
     laube(b, 7.6, boden, 3.8, 4.1);
@@ -144,13 +144,13 @@ export const jagdschloss = davorFrei(klinker(teil(33, 18, 21, b => {
     laube(b, -2.6, boden, 3.8, 4.1);
     for (const u of [1.4, 3.6]) { b.win(u, boden + 0.7, 0.9, 2.8, { frame: holzrahmen, cross: 2, arch: true, sill: false }); b.win(u, 0.7, 0.9, 1.4, { frame: holzrahmen, cross: 1, arch: true, sill: false }); }
     for (const u of [-3.6, -1.6]) b.win(u, 0.7, 0.9, 1.4, { frame: holzrahmen, cross: 1, arch: true, sill: false });
-    b.at(0, 0, 0.25, 0, () => { fachwand(b, d + 0.5, hb, ht - hb, [0, 1, 1, 0, 1, 1, 0]); fachgiebel(b, d + 0.5, ht, rh, 3); });
+    b.at(0, 0, 0.25, 0, () => { fachwand(b, d + 0.5, hb, ht - hb - 0.15, [0, 1, 1, 0, 1, 1, 0]); fachgiebel(b, d + 0.5, ht, rh, 3); });
   });
   b.at(fx + fw / 2, 0, fz, PI / 2, () => {
     for (const u of [-1.4, 0.8]) { b.win(u, boden + 0.6, 0.9, 2.7, { frame: holzrahmen, cross: 2, arch: true, sill: false }); b.win(u, 0.7, 0.9, 1.4, { frame: holzrahmen, cross: 1, arch: true, sill: false }); }
-    b.at(0, 0, 0.2, 0, () => { fachwand(b, fd + 0.3, hb - 0.4, 3.2, [1, 1, 1, 1]); fachgiebel(b, fd + 0.3, hb + 2.8, 4.6, 2); });
+    b.at(0, 0, 0.2, 0, () => { fachwand(b, fd + 0.3, hb - 0.4, 3.05, [1, 1, 1, 1]); fachgiebel(b, fd + 0.3, hb + 2.8, 4.6, 2); });
   });
-  if (!lod) b.at(x0, 0, mz, -PI / 2, () => b.at(0, 0, 0.25, 0, () => { fachwand(b, d + 0.5, hb, ht - hb, [0, 1, 0, 1, 0, 1, 0]); fachgiebel(b, d + 0.5, ht, rh, 2); }));
+  if (!lod) b.at(x0, 0, mz, -PI / 2, () => b.at(0, 0, 0.25, 0, () => { fachwand(b, d + 0.5, hb, ht - hb - 0.15, [0, 1, 0, 1, 0, 1, 0]); fachgiebel(b, d + 0.5, ht, rh, 2); }));
 }), ziegel));
 
 // ==== Gericht in Brenham ==================================================================================================================

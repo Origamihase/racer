@@ -478,7 +478,7 @@ function schiff(b) {
   const { schiff: stein, ziegel, kante, blei } = FARBE;
   const [x0, x1, hinten] = [-7.45, 6.15, -36.8];
   const [m, l] = [(x0 + x1) / 2, x1 - x0];
-  F.box(m, 0, (ENDE + hinten) / 2, l, 21.6, ENDE - hinten + 0.4, stein, { skip: 'fb' });
+  F.box(m, 0, (ENDE + hinten) / 2, l, 21.53, ENDE - hinten + 0.4, stein, { skip: 'fb' });
   b.dach(() => F.extrude([[x0 - 0.5, 21.5], [x1 + 0.5, 21.5], [m, 29.2]], hinten - 0.1, -9.6, ziegel, { caps: 'fb', bottom: true }));
   F.box(-10.4, 0, (ENDE + TV) / 2, 6, 9.6, ENDE - TV + 0.4, stein, { skip: 'fkrb' });
   b.dach(() => F.quad([-13.7, 9.5, TV], [-13.7, 9.5, ENDE], [-7.4, 13.2, ENDE], [-7.4, 13.2, TV], ziegel));

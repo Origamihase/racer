@@ -221,7 +221,9 @@ function rathaus(b) {
   });
 
   // Der Saal
-  F.box(0, H1, -T / 2, 2 * B, H2 - H1, T, SEITE, { skip: 'tbf' });
+  // (hinter dem Giebel beginnt das Dach 42 cm unter dem Hauptgesims: Höher stand die Wand als Steinstreifen auf den Ziegeln)
+  F.box(0, H1, -T / 2, 2 * B, H2 - 0.42 - H1, T, SEITE, { skip: 'tbf' });
+  F.box(0, H2 - 0.42, -0.33, 2 * B, 0.42, 0.66, SEITE, { skip: 'tbf' });
   F.rect(0, H1, 0, 2 * B, H2 - H1, WAND);
   F.box(0, H1 - 0.14, -HALLE / 2 + 0.1, 2 * B + 0.5, 0.3, HALLE + 0.3, grau, { bottom: true });
   if (!lod) for (let i = 0; i < 30; i++) F.box(-B + 0.25 + (i * (2 * B - 0.5)) / 29, H1 - 0.06, 0.26, 0.3, 0.17, 0.1, hell, { skip: 'k', bottom: true });
@@ -250,7 +252,7 @@ function rathaus(b) {
       if (s < 0) for (const d of [-0.62, 0, 0.62]) loch(b, an(-5.6) + d, 1.4, 0.4, 2.5, true, tief);
     });
   });
-  F.box(0, H2 - 0.62, -T / 2 - 0.5, 2 * B + 0.36, 0.2, T - 1.2, sims, { bottom: true });
+  F.box(0, H2 - 0.8, -T / 2 - 0.5, 2 * B + 0.36, 0.2, T - 1.2, sims, { bottom: true });
 
   // Rotes Satteldach hinter dem Giebel, hinten eine Wand aus Backstein
   const first = 18.4;
@@ -361,7 +363,7 @@ function weinhaus(b) {
   }
 
   // Erster Stock und die vier Stufen des Giebels
-  F.box(0, y1, -tiefe / 2, 2 * R, y2 + 0.5 - y1, tiefe, SEITE, { skip: 'tbf' });
+  F.box(0, y1, -tiefe / 2, 2 * R, y2 + 0.4 - y1, tiefe, SEITE, { skip: 'tbf' });
   F.rect(0, y1, 0, 2 * R, y2 + 0.86 - y1, WAND);
   const gesims = (y, halb, h = 0.2) => F.box(0, y - h / 2, -0.24, 2 * halb, h, 0.86, sims, { bottom: true });
   const wand = (y0, y, halb) => F.box(0, y0, -0.27, 2 * halb, y - y0, 0.54, WAND, { skip: 'b' });

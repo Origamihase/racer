@@ -24,10 +24,10 @@ function gotisch(b, x, y, w, h, gewaende) {
   b.G.extrude(arch(x, w, y, h, n, true), 0.075, 0.085, dunkel, { ...EBEN, licht: b.brennt(x, y) });
   if (!lod && w > 0.9) F.box(x, y, 0.1, 0.11, h * 0.8, 0.05, gewaende, { skip: 'kb' });
 }
-/** Giebelwand mit Dach dahinter: First nach hinten, w breit, Traufe und First in Metern, die Wand steht bei z. */
+/** Giebelwand mit Dach dahinter: First nach hinten, w breit, Traufe und First in Metern, die Wand steht bei z. Die Seitenwände enden in der Dicke des Dachs. */
 function giebelwand(b, x, z, w, traufe, first, tief, wand, dach) {
   b.F.extrude([[x - w / 2, 0], [x + w / 2, 0], [x + w / 2, traufe], [x, first], [x - w / 2, traufe]], z - 0.5, z, wand);
-  beide(s => b.F.box(x + s * (w / 2 - 0.2), 0, z - tief / 2 - 0.25, 0.4, traufe, tief - 0.5, wand, { skip: 'tbf' }));
+  beide(s => b.F.box(x + s * (w / 2 - 0.2), 0, z - tief / 2 - 0.25, 0.4, traufe - 0.12, tief - 0.5, wand, { skip: 'tbf' }));
   b.gable(x, traufe - 0.14, z - 0.44 - tief / 2, w + 0.06, tief, first - traufe - 0.2, dach, { axis: 'z', oe: 0.22, og: 0, ridge: false });
 }
 /** Strebepfeiler mit grüner Abdeckung. */
@@ -61,7 +61,7 @@ export const meldorferDom = davorFrei(klinker(teil(44.6, 16, 42, b => {
   F.rod([tx, 38.2, tz], [tx, 40.4, tz], 0.08, P.gold, { seg: 5, caps: true });
   F.box(tx, 39.4, tz, 0.9, 0.12, 0.12, P.gold, { bottom: true });
   // Das Langhaus unter seinem langen grünen Dach, davor das Seitenschiff mit drei kleinen Giebeln
-  F.box(-7.6, 0, -9, 11, 12, 9, domstein, { skip: 'tb' });
+  F.box(-7.6, 0, -9, 11, 11.9, 9, domstein, { skip: 'tb' });
   b.gable(-7.6, 11.9, -9, 11.4, 9, 7.2, kupfer, { oe: 0.4, og: 0, ridge: false });
   F.box(-8.4, 0, -3.6, 10.6, 7.6, 2.6, domstein, { skip: 'tb' });
   for (const x of [-12, -8.4, -4.9]) {
@@ -87,11 +87,11 @@ export const meldorferDom = davorFrei(klinker(teil(44.6, 16, 42, b => {
   });
   for (const x of [qx - 6.6, qx + 6.6]) strebepfeiler(b, x, 0, 9.4, domstein);
   // Rechts der Chor, auf dem First sitzt der schlanke Dachreiter
-  F.box(16, 0, -7, 12.4, 12.8, 9, domstein, { skip: 'tb' });
+  F.box(16, 0, -7, 12.4, 12.7, 9, domstein, { skip: 'tb' });
   b.gable(16, 12.7, -7, 12.4, 9, 7, kupfer, { oe: 0.4, og: 0.02, giebel: domstein, ridge: false });
   b.at(0, 0, -2.5, 0, () => {
     for (const x of [13.2, 18.4]) { gotisch(b, x, 4.6, 1.9, 5.8, domband); F.box(x, 3.6, 0.05, 3, 0.3, 0.16, domband, { skip: 'k', bottom: true }); }
-    F.box(16, 12.2, 0.06, 12.4, 0.4, 0.16, domband, { skip: 'k', bottom: true });
+    F.box(16, 12.05, 0.06, 12.4, 0.4, 0.16, domband, { skip: 'k', bottom: true });
   });
   b.at(22.2, 0, -7, PI / 2, () => { gotisch(b, 0, 4.6, 2, 6.4, domband); beide(s => gotisch(b, s * 2.9, 4.6, 1.3, 5, domband)); });
   for (const x of [15.8, 21.6]) strebepfeiler(b, x, -2.1, 8.6, domstein);
@@ -166,10 +166,10 @@ export const werlBasilika = davorFrei(quader(teil(36, 14, 43, b => {
     F.box(x, 41.9, z, 0.8, 0.12, 0.12, P.gold, { bottom: true });
   });
   // Links die Kapelle mit grünem Dach, rechts das gelbe Haus neben dem Aufgang
-  F.box(-14.2, 0, -7, 7, 6.8, 7, gruensand, { skip: 'tb' });
+  F.box(-14.2, 0, -7, 7, 6.7, 7, gruensand, { skip: 'tb' });
   b.gable(-14.2, 6.7, -7, 7, 7, 3.4, kupfer, { oe: 0.35, og: 0.1, giebel: gruensand, ridge: false });
   b.at(-14.2, 0, -3.5, 0, () => { for (const x of [-2, 0.4, 2.6]) archWin(b, x, 2.2, 0.95, 2.6, { frame: werksand, cross: 0 }); });
-  F.box(14.4, 0, -7, 6.8, 7.8, 8, PUTZ.ocker[0], { skip: 'tb' });
+  F.box(14.4, 0, -7, 6.8, 7.7, 8, PUTZ.ocker[0], { skip: 'tb' });
   b.gable(14.4, 7.7, -7, 6.8, 8, 4.2, DECKE.dunkelrot, { oe: 0.4, og: 0.12, giebel: PUTZ.ocker[0] });
   b.at(14.4, 0, -3, 0, () => { for (const y of [1.4, 4.9]) for (const x of [-2.1, 0, 2.1]) b.win(x, y, 0.95, 1.6, { frame: FASSADE.weiss, cross: 1 }); });
   b.at(17.8, 0, -7, PI / 2, () => { for (const y of [1.4, 4.9]) for (const x of [-2.2, 0.4]) b.win(x, y, 0.95, 1.6, { frame: FASSADE.weiss, cross: 1 }); });

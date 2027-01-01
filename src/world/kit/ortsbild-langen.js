@@ -288,7 +288,7 @@ function schiff(b) {
     const m = (a + e) / 2;
     seite(x, m, () => {
       F.rect(0, 0, 0, a - e, t, stein);
-      F.box(0, t - 0.2, 0.14, a - e, 0.2, 0.3, sims, VORN);
+      F.box(0, t - 0.22, 0.14, a - e, 0.2, 0.3, sims, VORN);
       for (const q of [-1, 1]) lanzette(b, q * 0.62, 2.7, 0.72, 2.9, 0.16, 15 + q);
       leiste(b, 0, 2, a - e, 0.18, 0.1, hell);
     });

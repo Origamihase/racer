@@ -76,7 +76,7 @@ export const muensterBonn = quader(bauwerk(46.8, 17, 41.7, b => {
   const joch = (xe - xa) / 4;
   F.box((-3.2 + 20.95) / 2, 0, zm, 24.15, 10.6, 8, tuff, { g: [0.92, 1.05], skip: 'tb' });
   b.gable((-3.2 + 22.7) / 2, 10.6, zm, 25.9, 8, 3.7, schiefer, { axis: 'x', og: 0, oe: 0.35, giebel: tuff, ridge: false, soffit: tief });
-  F.box((xa + xe) / 2, 10.42, -5.72, xe - xa, 0.16, 0.2, kupfer, { skip: 'k', bottom: true });
+  F.box((xa + xe) / 2, 10.2, -5.57, xe - xa, 0.16, 0.2, kupfer, { skip: 'k', bottom: true }); // (die Rinne hängt am Rand des Dachs)
   for (const s of [-1, 1]) {
     F.box((xa + xe) / 2, 0, zm + s * 5.4, xe - xa, 5.4, 2.8, tuff, { g: [0.92, 1.05], skip: 'tb' });
     const pult = [[s * 4, 5.35], [s * 7.05, 5.28], [s * 7.05, 5.5], [s * 4, 7.15]];
@@ -86,7 +86,7 @@ export const muensterBonn = quader(bauwerk(46.8, 17, 41.7, b => {
   // oben: je Joch fünf Bögen auf kleinen Säulen, die Fenster darin werden zur Mitte höher
   b.at((xa + xe) / 2, 0, -5.76, 0, () => {
     const mitten = Array.from({ length: 20 }, (_, i) => (Math.floor(i / 5) - 1.5) * joch + ((i % 5) - 2) * 0.86);
-    nischenwand(b, xe - xa, 7.25, 10.6, mitten, 0.68, 2.4, 0.24, tuff);
+    nischenwand(b, xe - xa, 7.25, 10.4, mitten, 0.68, 2.4, 0.24, tuff);
     if (!lod) for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) {
       const x = (j - 1.5) * joch + (i - 2.5) * 0.86;
       F.cyl(x, 7.25, 0.05, 0.075, 0.07, 1.95, hell, { seg: 5, top: false });
@@ -152,7 +152,7 @@ export const muensterBonn = quader(bauwerk(46.8, 17, 41.7, b => {
   // ================================================================ Chor zwischen den Türmen, Apsis
   F.box(-15.3, 0, zm, 10.6, 9, 8.4, tuff, { g: [0.92, 1.05], skip: 'tb' });
   b.gable(-15.1, 9, zm, 11, 8.4, 3.3, schiefer, { axis: 'x', og: 0.06, oe: 0.32, giebel: tuff, ridge: false, soffit: tief });
-  F.box(-14.5, 8.84, -5.52, 8.1, 0.16, 0.2, kupfer, { skip: 'k', bottom: true });
+  F.box(-14.5, 8.68, -5.39, 8.1, 0.16, 0.2, kupfer, { skip: 'k', bottom: true });
   for (const x of [-16.6, -12.4]) gaube(x, 9.75, -6.45);
   b.at(-14.5, 0, -5.8, 0, () => {
     feld(7.9, 7.4, 8.8, 15, 0.1);

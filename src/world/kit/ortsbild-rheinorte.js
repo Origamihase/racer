@@ -55,9 +55,9 @@ export const rathausSchriesheim = davorFrei(teil(33, 17.4, 24, b => {
   b.at(x, 0, -0.4 - halle, 0, () => { b.win(-1.6, 1.3, 1.1, 1.7, { frame: buntsand, cross: 2 }); F.box(2, 0, 0.06, 1.4, 2.7, 0.12, HOLZ.eiche, { skip: 'bk' }); });
   F.box(x, hb, mz, w + 0.5, ht - hb, d + 0.5, weiss, { bottom: true, skip: 't' });
   b.gable(x, ht - 0.04, mz, w + 0.5, d + 0.5, rh, biber, { axis: 'z', oe: 0.55, og: 0.34, giebel: weiss });
-  b.at(x, 0, -0.15, 0, () => { rot.wand(b, w + 0.5, hb, ht - hb, [1, 1, 1, 1]); rot.giebel(b, w + 0.5, ht, rh, 2); });
+  b.at(x, 0, -0.15, 0, () => { rot.wand(b, w + 0.5, hb, ht - hb - 0.16, [1, 1, 1, 1]); rot.giebel(b, w + 0.5, ht, rh, 2); });
   // Die lange Seite: ein Fenster neben dem anderen, unten Gewände aus rotem Sandstein und die Tür
-  b.at(r + 0.25, 0, mz, PI / 2, () => rot.wand(b, d + 0.5, hb, ht - hb, [1, 1, 1, 1, 1, 0, 1, 1]));
+  b.at(r + 0.25, 0, mz, PI / 2, () => rot.wand(b, d + 0.5, hb, ht - hb - 0.16, [1, 1, 1, 1, 1, 0, 1, 1]));
   b.at(r, 0, mz, PI / 2, () => {
     for (const u of [-2.4, -0.2, 6.4]) b.win(u, 1.1, 1.2, 2.3, { frame: buntsand, cross: 2, fw: 0.16 });
     F.box(3.1, 0, 0.05, 2, 3.5, 0.14, buntsand, { skip: 'bk' });
@@ -104,11 +104,11 @@ export const wirtshausLahn = davorFrei(teil(44, 17.4, 20, b => {
   b.gable(x, ht - 0.04, mz, w + 0.3, d + 0.3, rh, schiefer, { oe: 0.5, og: 0.3, giebel: gelb });
   const vorn = mz + d / 2 + 0.15;
   b.at(x, 0, vorn, 0, () => {
-    for (const y of [hb, hb + 3.1]) wirt.wand(b, w + 0.3, y, 3.1, [1, 0, 1, 3, 1, 4, 1]);
+    for (const [y, h] of [[hb, 3.1], [hb + 3.1, 2.92]]) wirt.wand(b, w + 0.3, y, h, [1, 0, 1, 3, 1, 1, 0]); // (im letzten Feld steht der Turm)
     b.at(0, 0, -0.15, 0, () => { for (const u of [-5.6, -2.2, 1.2]) b.win(u, 1.2, 1.2, 1.9, { frame: lahnrot, cross: 2 }); }); // (das Fachwerk darüber kragt aus)
   });
   b.at(x + w / 2 + 0.15, 0, mz, PI / 2, () => {
-    for (const y of [hb, hb + 3.1]) wirt.wand(b, d + 0.3, y, 3.1, [1, 0, 1, 1]);
+    for (const [y, h] of [[hb, 3.1], [hb + 3.1, 2.92]]) wirt.wand(b, d + 0.3, y, h, [0, 0, 1, 1]);
     wirt.giebel(b, d + 0.3, ht, rh, 2);
   });
   for (const u of [-4.8, 0, 4.8]) {

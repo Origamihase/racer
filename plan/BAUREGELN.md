@@ -50,13 +50,15 @@ Vorbilder zum Abschauen in `src/world/kit/`: `ortsbild-heide.js` (Kirche), `orts
 - `quader`, `klinker` und `bruchstein` brauchen die Wandfarben als Argument, sonst fehlt das Mauerwerk. Ein Name, den die Palette nicht kennt, wird schwarz.
 - Überstände brauchen `bottom: true`, Durchgänge an beiden Enden eine Innenwand. Alte Fenster und Kirchenfenster sind dunkle Flächen in `b.F`, kein Glas in `b.G`.
 - Schrift an einem Bauwerk im Ausland geht durch `wort(…)` (`src/aufschriften/sprachen.js`).
-- **Prüfstände:** zuerst `bauwerkchat`, `insider`, `stil`, `zitatort`, `regeln`, `bergschnee`, `rueckrufe`, danach `ortsbilder`, `ortsbau`, `buendig`, `koplanar`, `citykit`, `bauwerklaub`, `landessprache`, `platzsicht`, `grossstadt`, `weihnachtsmarkt`, `marktkauf`, `platzladen-orte`, `gehende`, `nachtlicht`, `verborgen`, `wahrzeichenblick`, `dorf`, `kulisse`. Breite Bauten verschieben den Stadtplan, `grossstadt` und `platzsicht` gehören deshalb immer dazu.
+- **Prüfstände:** zuerst `bauwerkchat`, `insider`, `stil`, `zitatort`, `regeln`, `bergschnee`, `rueckrufe`, danach `ortsbilder`, `ortsbau`, `buendig`, `koplanar`, `dachstrich`, `eingemauert`, `spalten`, `versteckt`, `halt`, `erdgeschoss`, `optionen`, `citykit`, `bauwerklaub`, `landessprache`, `platzsicht`, `grossstadt`, `weihnachtsmarkt`, `marktkauf`, `platzladen-orte`, `gehende`, `nachtlicht`, `verborgen`, `wahrzeichenblick`, `dorf`, `kulisse`. Breite Bauten verschieben den Stadtplan, `grossstadt` und `platzsicht` gehören deshalb immer dazu.
 
 ## Dächer, Mauern und Licht
 
 - Backstein, Bruchstein und Quader sagt das Modell an (`backstein: […]`, `bruchstein: […]`, `quader: […]`), mit Quelle in [ORTE.md](ORTE.md). Eine neue Burg am Hang bekommt ihre Teile in `FORMEN` (`src/world/kit/burgformen.js`) und ihre Farben in `BURGEN` (`burgen.js`).
 - Was eine Fläche des Stadtbaukastens trägt, sagt beim Verschmelzen ihre Farbe (`dachart`, `BACKSTEINE`, `REET`). Ein graues oder rotes Dach aus Blei oder Stoff braucht `glatt: true`, sonst bekommt es Ziegel.
 - Eine Kante, die genau in einer schrägen Dachfläche endet, gibt helle Punkte. Ein paar Zentimeter Abstand reichen.
+- **Gesims, Wand und Dach gehören zusammen:** Ein Stück vor der Wand ist das Dach schon tiefer (Abstand mal Steigung). Ein Gesims auf Höhe der Wandkrone kommt dort durch die Ziegel. Gesims, Balken und Wand enden deshalb in der Dicke der Dachplatte (24 cm), die Wand reicht bis zum Fuß des Giebels (`y` von `gable`), und das Dach ist mindestens so breit wie sie. Hinter einer Balustrade beginnt es erst hinter ihr (`dachstrich`).
+- **Ein Sockel läuft vor der Wand**, also auch durch jede Tür, die in der Wand liegt: `sockelMitTor` lässt sie frei, Bögen bekommen `tor: true` (`erdgeschoss`).
 - Ein neues Wahrzeichen bekommt `strahler`, Fenster oder Lampen, sonst meldet sich `nachtlicht-test`.
 - Was vor einer hellen Scheibe hängt, bekommt `schein:` und reicht bis an den Rahmen, sonst meldet sich `scheiben-test`.
 

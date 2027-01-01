@@ -155,8 +155,11 @@ function pavillon(b, x) {
       flach(b, [[0.21, 0], [1.38, 0], [0.62, 0.34], [0.38, 0.28], [0.44, 0.48]].map(([p, q]) => [s * p, q]), 0, 9.08, 0.24, stein);
     }
   });
-  mansarde(b, x, -2.84, 4.17, 4.94, 10.8, 12.14);
-  spitze(b, x, 12.14, -2.84);
+  // (zum Hof hin steht die Balustrade auf der Traufe: Dort beginnt das Dach erst hinter ihr)
+  const innen = Math.abs(x) < MITTE;
+  const xd = innen ? x + Math.sign(x) * 0.19 : x;
+  mansarde(b, xd, -2.84, innen ? 3.8 : 4.17, 4.94, 10.8, 12.14);
+  spitze(b, xd, 12.14, -2.84);
   for (const s of [-1, 1]) gaube(b, x + s * 1.15, -0.49);
 }
 
@@ -185,7 +188,7 @@ function fluegel(b, s) {
     bruestung(b, -2.77, 2.77, TRAUFE, 0, 0.65, wand);
     for (const p of [-2.27, -0.75, 0.75, 2.27]) figur(b, p, 0.09);
   });
-  mansarde(b, x, -8.78, BREITE + 0.16, 15.78, 10.01, 11.14);
+  mansarde(b, x, -8.78, BREITE - 0.28, 15.2, 10.01, 11.14); // (beginnt hinter den Balustraden)
   for (const j of [-1, 1]) pavillon(b, x + j * 4.42);
 }
 
@@ -262,12 +265,12 @@ export const residenzWuerzburg = quader(bauwerk(48, 17, 14.08, b => {
     b.at(s * 6.82, 0, -10, 0, () => {
       reihe(b, 5.86, 3, true);
       bruestung(b, -2.95, 2.95, TRAUFE, 0, 0.73, wand);
-      for (const x of [-2, 0, 2]) gaube(b, x, -0.1);
+      for (const x of [-2, 0, 2]) gaube(b, x, -0.3);
       for (const x of [-2.7, -0.94, 0.94, 2.7]) figur(b, x, 0.09);
     });
   }
   b.at(0, 0, -9.34, 0, () => mittelbau(b));
-  mansarde(b, 0, -13.23, 20.25, 6.64, 10.34, 11.45);
+  mansarde(b, 0, -13.23, 20.25, 6.12, 10.34, 11.45);
   mansarde(b, 0, -12.98, 9.96, 7.49, 11.34, 12.49);
   for (const x of [-1.17, 0, 1.17]) spitze(b, x, 12.49, -12.98);
   // Die kleine Figur auf der mittleren Spitze.

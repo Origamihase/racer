@@ -473,9 +473,9 @@ function markt7(b) {
     G.rect(x, 4.18, 0.074, w - 0.24, 1.34, glas, { licht: b.brennt(x, 4) });
     if (!lod) F.box(x, 3.92, 0.08, w + 0.2, 0.08, 0.16, tief, { skip: 'k', bottom: true });
   }
-  // der Giebel ragt ein Stück vor, seine Balken stecken links und rechts heraus
+  // der Giebel ragt ein Stück vor, sein Balken reicht links und rechts bis unter das Dach (breiter kam er durch die Ziegel)
   const z = 0.26;
-  F.box(0, Y2, (z - 0.4) / 2, 2 * r + 0.5, 0.44, z + 0.4, balken, { bottom: true });
+  F.box(0, Y2, (z - 0.4) / 2, (2 * (first - 0.08 - Y2 - 0.44)) / k, 0.44, z + 0.4, balken, { bottom: true });
   F.extrude(outward(unterdach([-r, r], [Y2 + 0.42, first - 0.2], first - 0.14, k)), -0.3, z - 0.02, balken, { caps: 'f' });
   b.at(0, 0, z, 0, () => { schrift(b, -4.3, 4.2, Y2 + 0.05, 0.34, 2); });
   b.at(0, 0, z - 0.02, 0, () => {
@@ -591,7 +591,7 @@ function halle(b) {
     F.rect(-10, 0.05, 0.155, 1.5, 2.3, kante);
     F.rect(-10, 0.05, 0.169, 1.14, 2.08, braun);
     if (!lod) F.rect(-10, 0.05, 0.181, 0.05, 2.08, laden7);
-    for (const s of [-1, 1]) F.box(s * 8.1, KH - 0.34, 0.08, 7.7, 0.26, 0.2, kante, { skip: 'k', bottom: true });
+    for (const s of [-1, 1]) F.box(s * 8.1, KH - 0.64, 0.08, 7.7, 0.26, 0.2, kante, { skip: 'k', bottom: true });
   });
   fuerbeide(s => b.at(s * KB, 0, mz, (s * Math.PI) / 2, () => hallenseite(b)));
   // zwei Satteldächer quer, die Rinne liegt dazwischen

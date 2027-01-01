@@ -397,7 +397,7 @@ export function registerNordenOsten(T) {
     b.at(cx, 0, -40, 0, () => F.extrude([[-7, 24], [7, 24], [0, 34]], 0, 0.4, C.brick));
     // (Front und Giebel in einem Stück, sonst liefe zwischen beiden eine helle Naht quer über die Kirche)
     b.at(cx, 0, -8, 0, () => {
-      F.extrude([[-7, 0], [7, 0], [7, 24], [0, 34.2], [-7, 24]], -0.4, 0, C.brick, { g: [0.9, 1.05] });
+      F.extrude([[-7, 0], [7, 0], [7, 24], [0, 33.92], [-7, 24]], -0.4, 0, C.brick, { g: [0.9, 1.05] });
       for (const y of [8.4, 22.6]) F.box(0, y, 0.08, 14, 0.4, 0.24, C.brickDark, { skip: 'k', bottom: true });
       for (const [x, y, h] of [[-2.6, 23.6, 3.4], [0, 23.6, 6.4], [2.6, 23.6, 3.4]]) F.extrude(arch(x, 1.3, y, h, near ? 8 : 4, true), 0, 0.05, C.brickDark, { caps: 'f' });
       F.extrude(arch(0, 4.5, 9.6, 11, near ? 10 : 5, true), 0, 0.012, C.brickLight, { caps: 'f' });

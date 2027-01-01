@@ -74,9 +74,10 @@ export const elisabethenkircheBasel = quader(bauwerk(43, 17, 43.1, b => {
   // Stehfalze auf dem Blechdach und der Kamm auf dem First
   if (!lod) {
     const [tief, hoch] = [4.15, first - trauf];
+    const falz = (z) => trauf + 0.08 + hoch * (1 - z / 3.9); // (auf dem Blech, am Dachrand schwebten sie 17 cm darüber)
     for (const s of [-1, 1]) for (let i = 1; i < 26; i++) {
       const x = x0 + (i * (x2 - x0)) / 26;
-      b.dach(() => F.rod([x, trauf + 0.02, zm + s * tief], [x, trauf + hoch + 0.02, zm + s * 0.05], 0.035, dach, { seg: 3 }));
+      b.dach(() => F.rod([x, falz(tief), zm + s * tief], [x, falz(0.05), zm + s * 0.05], 0.035, dach, { seg: 3 }));
     }
     for (let i = 0; i < 40; i++) F.box(x0 + 0.4 + (i * (x2 - x0 - 1)) / 40, first - 0.02, zm, 0.05, 0.3, 0.05, dunkel, { skip: 'b' });
   }
