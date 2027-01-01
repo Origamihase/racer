@@ -16,6 +16,8 @@
 //  5. Die Suche bleibt kurz genug für ein Bild: Jeder Weg zu einem Ladeplatz durchsucht nur das Stück Karte bis dorthin
 //     (graph.js routeGoalBis) und ist trotzdem genau der aus der Suche über die ganze Karte. Mit bis zu 24 Abstechern auf
 //     einmal, jeder über die ganze Karte, rechnete ein Bild bei knappem Akku bis zu 20 ms.
+//  6. L im Zielort, und der nächste Ladepark liegt dahinter: Bis zur Ankunft kennt nextRest ihn nicht, danach steht er
+//     genau dort, wo er beim Einplanen stand (zwei Fälle von Codex, gefunden auf 1.000 zufälligen Fahrten).
 import assert from 'node:assert/strict';
 import { MapDemo } from './mapdemo.mjs';
 import { mulberry32 } from '../src/util.js';
@@ -202,6 +204,36 @@ const wo = (demo) => `${demo.trip.section.kind} ${places[demo.trip.section.place
   ok(wege > 200 && !anders.length, `Suche: ${anders.length} von ${wege} Wegen sind nicht die aus der ganzen Karte (${anders.slice(0, 4).join('; ')})`);
   ok(stueck / wege < ZUSTAENDE / 8, `Suche: ein Weg durchsucht im Mittel ${Math.round(stueck / wege)} von ${ZUSTAENDE} Zuständen`);
   console.log(`Nur das Stück Karte bis zum Ladeplatz: ${wege} Wege wie aus der ganzen Karte, im Mittel ${Math.round(stueck / wege)} von ${ZUSTAENDE} Zuständen durchsucht`);
+}
+
+// --- 6. Der Ladepark hinter dem Ziel ------------------------------------------------------------------------------------------
+// (Codex beim Gegenprüfen von #688, Keime 14543 und 15411: Das Navi-Ziel ist noch nicht erreicht, und die Suche auf dem Weg
+// endet an ihm. Dass der Stopp gilt, sagt dann allein trip.stop, darauf verlässt sich auch OMIs Satz, akku.js planStop)
+{
+  const text = [];
+  for (const [start, ort, davor] of [['Laboe', 'Hamburg', 330], ['Lappland', 'Rovaniemi', 360]]) {
+    const demo = new MapDemo({ start: places[findPlace(start)].node, rng: () => 0.5 });
+    const { trip } = demo;
+    demo.target(findPlace(ort));
+    for (let i = 0; i < 900 && trip.reach().m > davor; i++) demo.move(trip.s + Math.min(40, trip.reach().m - davor));
+    const v = TEMPO.stadt;
+    const L = Akku.prototype.geschafft.call({ reachable: () => true }, trip.restsAhead(6, () => true, nahAn(v), true, v * RUEBER));
+    ok(trip.section.kind === 'stadt' && trip.section.place === findPlace(ort) && L?.park >= 0, `${davor} m vor dem Halt in ${ort}: kein Ladepark dahinter (${L?.name})`);
+    if (!(L?.park >= 0)) continue;
+    const ab = trip.s;
+    trip.setStop(L.park);
+    const vorher = trip.nextRest();
+    let weg = 0;
+    for (let i = 0; i < 400 && trip.target >= 0; i++) {
+      demo.move(trip.s + 2);
+      if (trip.stop !== L.park) weg++;
+    }
+    const q = trip.nextRest();
+    ok(!vorher && trip.target < 0 && !weg, `${ort}: Der Stopp hinter dem Ziel ging unterwegs verloren (${weg}-mal) oder das Ziel ist nicht erreicht (${trip.target})`);
+    ok(q?.planned && q.park === L.park && Math.abs(q.m + trip.s - ab - L.m) < 1, `${ort}: Nach der Ankunft steht ${q?.name} in ${q?.m.toFixed(0)} m, geplant war ${L.name} in ${(L.m - trip.s + ab).toFixed(0)} m`);
+    text.push(`${ort}: ${L.name}, nach der Ankunft noch ${q?.km.toFixed(1)} km`);
+  }
+  console.log(`Der Ladepark hinter dem Ziel: ${text.join('; ')}`);
 }
 
 for (const f of fehler) console.log('FEHLER: ' + f);
