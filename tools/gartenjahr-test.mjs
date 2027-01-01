@@ -30,7 +30,7 @@ const ok = (gut, text) => {
   if (!gut) fehler++;
 };
 const kurz = (L, n = 6) => (L.length > n ? `${L.slice(0, n).join('; ')} … (${L.length})` : L.join('; ')) || 'keine';
-const farben = (...namen) => new Set(namen.flatMap((n) => GARTENFARBEN[n].map(stil)));
+const farben = (...namen) => new Set(namen.flatMap((n) => GARTENFARBEN[n].map((hex) => stil(hex))));
 
 // --- 1. Bauten ---------------------------------------------------------------------------------------------------------
 console.log('1. Bauten');

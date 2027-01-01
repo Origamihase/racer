@@ -225,11 +225,11 @@ const FORM = {
 /** Bausteine für kit/street.js: { 'rand:hecke': { kind, make }, … }. */
 export const RAND = Object.fromEntries(Object.entries(FORM).map(([k, v]) => ['rand:' + k, v]));
 
-const farben = (name) => GARTENFARBEN[name].map(stil);
+const farben = (name) => GARTENFARBEN[name].map((hex) => stil(hex));
 /** Zaun aus dem Garten der Dörfer: Was dort übermannshoch ist, ist am Platz die niedrige Mauer. */
 const ZAUN = { hofmauer: 'gartenmauer', japanmauer: 'gartenmauer', offen: null };
 const ZAUNFARBE = { hecke: farben('laub'), staketen: farben('natur'), jaegerzaun: farben('jaeger'), ziegelmauer: farben('ziegel'), gartenmauer: farben('kalk'), feldsteinmauer: farben('granit') };
-const HEIDE = [0xb06aa4, 0xa35f9e, 0xc07fb0].map(stil);
+const HEIDE = [0xb06aa4, 0xa35f9e, 0xc07fb0].map((hex) => stil(hex));
 const LAVENDEL = new Set(['provence']);
 /** Gegenden, in denen im Sommer kaum etwas von selbst wächst (bodenfarbe.js: Bewuchs unter der Hälfte). */
 const KARG = new Set(['mittelmeer', 'meseta', 'kanaren', 'malta', 'praerie', 'rockies', 'suedwesten', 'grossesbecken', 'kalifornien', 'mexiko', 'jordanien', 'armenien', 'andalusien', 'apulien']);

@@ -162,7 +162,7 @@ const ASPHALT = [0.47, 0.48, 0.52];
 const SCHOTTER = [0.78, 0.7, 0.56];
 const PFLASTER = [0.72, 0.69, 0.66];
 const BEETERDE = [0.55, 0.4, 0.29];
-const [BLUETEN, LAUB, HOLZ] = ['blumen', 'laub', 'jaeger'].map((n) => GARTENFARBEN[n].map(stil));
+const [BLUETEN, LAUB, HOLZ] = ['blumen', 'laub', 'jaeger'].map((n) => GARTENFARBEN[n].map((hex) => stil(hex)));
 /** So lang ist ein Stück Zaun (kit/dorfgarten.js). */
 const ZAUNSTUECK = { hecke: 2.9, jaegerzaun: 2.8 };
 /** Auf den Weiden des Sauerlands (weide.js): Schwarzbunte und Rotes Höhenvieh. */
