@@ -653,17 +653,21 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
   // Wiederbelebung, aber dann kommt der Song Bananensaft Boost“): Die alte Ansage endet, Bananensaft Boost bekommt
   // seine eigene, und erst danach beginnt es
   S.step(10);
-  // (hier mit der echten Warteschlange der Sprachausgabe, speech.js)
+  // (hier mit der echten Warteschlange der Sprachausgabe, speech.js. Bis es so weit ist, spricht die des Simulators: Die echte
+  // geht nach der echten Zeit, beim Vorspulen stünde ihr erster Satz still und alles andere dahinter. Mit RUETTEL=47 am 2.1.2027)
+  const simuliert = g.speech;
   const sp = new Speech();
   Object.defineProperty(sp, 'hoerbar', { value: true }); // (wie auf einem Gerät mit deutscher Stimme: Game.radioDuck, onRadio)
-  g.speech = sp;
   // (in einem Augenblick, in dem das Studio sprechen darf – nicht während BrunnenTV, im Funkloch, beim Laden, am
   // Kaugummiautomaten: studio.js radio – und niemand spricht; beginnt eins davon mittendrin, noch einmal etwas später.
-  // Die Rüttel-Probe fand es am 17.12.2026: Mit RUETTEL=1 lief hier gerade eine Folge BrunnenTV, und die Ansage entfiel)
-  const stumm = () => !!(g.tv || g.funkloch > 0 || g.charging || g.automat);
+  // Die Rüttel-Probe fand es am 17.12.2026: Mit RUETTEL=1 lief hier gerade eine Folge BrunnenTV, und die Ansage entfiel.
+  // Auch kurz vor einer Folge wartet sie: speech.js vorFolge, mit Gong und Vorlauf höchstens 35 s. Mit RUETTEL=9 am 2.1.2027)
+  const stumm = () => !!(g.tv || g.funkloch > 0 || g.charging || g.automat || g.folgeIn() < 40);
   let lauf = null;
   for (let versuch = 0; versuch < 20 && !lauf; versuch++) {
-    for (let i = 0; i < 600 && (stumm() || sp.busy || sp.queue.length || sp.satzPause); i++) S.step(0.5);
+    g.speech = simuliert;
+    for (let i = 0; i < 600 && stumm(); i++) S.step(0.5);
+    g.speech = sp;
     const n4 = said.length;
     const r = { gestoert: false, bananeFrei: 0 };
     // (gleich beginnt eine Folge: Die lange Ansage wartet sie zu Recht ab, speech.js vorFolge. Rüttel-Probe mit 9, 2.1.2027)
