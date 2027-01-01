@@ -124,11 +124,14 @@ console.log('5. Gefahren: Auffahrt, Wegweiser und Navi');
   let wegweiser = 0;
   let abschnitte = 0;
   for (const [start, ziel] of [
-    ['Flensburg', 'Kassel'], ['Lübeck', 'Köln'], ['Gütersloh', 'Berlin'], ['Hannover-Herrenhausen', 'Dortmund'], ['Köln-Mülheim', 'Würzburg'],
-    ['Karlsruhe', 'München'], ['München', 'Leipzig'], ['Dresden-Südvorstadt', 'Erfurt'], ['Saarbrücken', 'Nürnberg'],
+    ['Flensburg', 'Kassel'], ['Lübeck', 'Köln'], ['AS Bielefeld-Zentrum', 'Berlin'], ['AS Hannover-Herrenhausen', 'Dortmund'], ['AS Köln-Mülheim', 'Würzburg'],
+    ['Karlsruhe', 'München'], ['München', 'Leipzig'], ['AS Dresden-Südvorstadt', 'Erfurt'], ['Saarbrücken', 'Nürnberg'],
   ]) {
     const demo = new MapDemo({ start, rng: () => 0.5 });
+    // (Codex, 1.1.2027: Vier der neun Fahrten begannen unbemerkt in Erlensee, weil es den Startknoten nicht gab)
+    ok(nodes[demo.trip.section.node]?.id === start, `${start} → ${ziel}, beginnt am genannten Ort (${nodes[demo.trip.section.node]?.id})`);
     const ort = demo.target(ziel);
+    ok(ort >= 0, `${start} → ${ziel}, das Ziel steht auf der Karte`);
     const trip = demo.trip;
     const gelesen = new Set();
     for (let k = 0; k < 9000 && !demo.visits.includes(ort); k++) {
