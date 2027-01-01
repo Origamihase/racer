@@ -8,6 +8,7 @@
 //   4. Entfernungstafel: Sie nennt das Fernziel, wenn es geradeaus an dieser Autobahn liegt.
 //   5. Fahrten: Tafel an der Auffahrt, Wegweiser und Navi nennen dasselbe Ziel.
 //   6. Beispiele: bekannte Autobahnen von Anfang bis Ende, wie auf den echten Schildern.
+//   7. Ausfahrten der Großstädte heißen wie in Wirklichkeit (bis R84-A179 „Chemnitz-Nord“ und „Osnabrück-Schinkel“).
 import { MapDemo } from './mapdemo.mjs';
 import { places, nodes, edges, roads, deFrom, deTo, deKind, deLabel, deTowards, distKm } from '../src/map/graph.js';
 import { Trip } from '../src/game/trip.js';
@@ -168,6 +169,22 @@ for (const [id, hin, soll] of [
 ]) {
   const ist = kette(roads.find((r) => r.id === id), hin).map((de) => deTowards(de).name).filter((n, k, L) => n !== L[k - 1]).join(', ');
   ok(ist === soll, `${id} ab ${nodes[roads.find((r) => r.id === id).nodes.at(hin ? 0 : -1)].name}: ${ist}${ist === soll ? '' : ` (soll: ${soll})`}`);
+}
+
+// --- 7. Ausfahrten --------------------------------------------------------------------------------------------------------
+console.log('7. Ausfahrten der Großstädte');
+{
+  // verglichen mit den Schildern in OpenStreetMap (tools/map/quelle/fernziele.py), Köln-Mülheim, HH-Veddel und
+  // Offenbach-Kaiserlei mit den Ausfahrtlisten. Wer eine Ausfahrt ergänzt, prüft ihren Namen und trägt ihn hier ein
+  const ECHT = new Set(`Aachen-Brand Bielefeld-Ost Bielefeld-Zentrum Bochum-Zentrum Braunschweig-Nord Bremen-Arsten Bremen-Vahr Chemnitz-Glösa Dresden-Neustadt
+    Dresden-Südvorstadt Düsseldorf-Bilk Erfurt-Bindersleben Erfurt-Ost Essen-Zentrum Frankfurt-Flughafen Frankfurt-Süd Hagen-Süd Hagen-West Hamburg-Veddel
+    Hannover-Anderten Hannover-Herrenhausen Karlsruhe-Durlach Kassel-Nord Köln-Mülheim Magdeburg-Sudenburg Münster-Nord Nürnberg-Nord Offenbach-Kaiserlei
+    Osnabrück-Fledder Stuttgart-Degerloch Wuppertal-Elberfeld Wuppertal-Ronsdorf`.split(/\s+/));
+  const städte = [...new Set([...places, ...nodes].filter((p) => p.cc === 'DE' && p.pop >= 100000).map((p) => p.name.split(' ')[0]))];
+  const da = nodes.filter((n) => n.kind === 'as' && n.cc === 'DE' && städte.some((s) => n.name.startsWith(s + '-'))).map((n) => n.name);
+  const neu = da.filter((n) => !ECHT.has(n));
+  ok(da.length >= 30 && !neu.length, `${da.length} Ausfahrten stehen so auf echten Schildern (ungeprüft: ${kurz(neu)})`);
+  ok([...ECHT].every((n) => da.includes(n)), `jede davon gibt es noch (fehlt: ${kurz([...ECHT].filter((n) => !da.includes(n)))})`);
 }
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlles in Ordnung.');

@@ -27,7 +27,7 @@ export const FERNZIELE = {
   A4W: [['Köln bis Kreuz Köln-Süd', 'Siegen'], ['Köln bis Dreieck Heumar', 'Aachen']],
   A4: [
     ['Erfurt bis Eisenach', 'Dresden bis Dreieck Dresden-West', 'Görlitz', 'Katowice', 'Krakau'],
-    ['Katowice', 'Zgorzelec', 'Dresden bis Dreieck Dresden-Nord', 'Chemnitz bis AS Chemnitz-Nord', 'Erfurt bis AS Erfurt-Ost', 'Frankfurt am Main'],
+    ['Katowice', 'Zgorzelec', 'Dresden bis Dreieck Dresden-Nord', 'Chemnitz bis Chemnitz-Glösa', 'Erfurt bis AS Erfurt-Ost', 'Frankfurt am Main'],
   ],
   A5: [
     ['Frankfurt am Main bis Bad Homburger Kreuz', 'Darmstadt', 'Heidelberg', 'Karlsruhe bis AS Karlsruhe-Durlach', 'Basel'],
@@ -61,7 +61,7 @@ export const FERNZIELE = {
   A29: [['Oldenburg', 'Osnabrück'], ['Wilhelmshaven']],
   A30: [['Osnabrück bis Lotter Kreuz', 'Hannover'], ['Osnabrück bis Kreuz Osnabrück-Süd', 'Amsterdam']],
   A31: [['Oberhausen'], ['Emden']],
-  A33: [['Bielefeld bis AS Bielefeld-Zentrum', 'Paderborn', 'Kassel'], ['Paderborn', 'Bielefeld bis Kreuz Bielefeld', 'Osnabrück bis AS Osnabrück-Schinkel', 'Bremen']],
+  A33: [['Bielefeld bis AS Bielefeld-Zentrum', 'Paderborn', 'Kassel'], ['Paderborn', 'Bielefeld bis Kreuz Bielefeld', 'Osnabrück bis Osnabrück-Fledder', 'Bremen']],
   A36: [['Bad Harzburg', 'Halle an der Saale'], ['Braunschweig']],
   A38: [['Leipzig bis Markkleeberg', 'Dresden'], ['Nordhausen', 'Kassel']],
   A39: [['Lüneburg'], ['Hamburg']],

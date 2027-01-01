@@ -19,6 +19,11 @@ import json
 import math
 import sys
 
+# Wie die Ausfahrt auf dem Schild heißt, wo die Kennung des Knotens anders lautet: Auf der A4 gibt es kein Chemnitz-Nord,
+# auf der A33 kein Osnabrück-Schinkel (Code-Audit 11, R84-A179, 1.1.2027, verglichen mit den Schildern in OpenStreetMap).
+# Die Kennungen bleiben: Alte Spielstände nennen sie als Startort (src/game/starts.js startPlace).
+NAMEN = {'AS Chemnitz-Nord': 'Chemnitz-Glösa', 'AS Osnabrück-Schinkel': 'Osnabrück-Fledder'}
+
 STAEDTE = {
     'Köln': {
         # A1: westlicher Ring (Kreuz Köln-Nord mit der A57, Kreuz Köln-West mit der A4)
@@ -214,7 +219,7 @@ def punkt(netz, ref, cc):
             raise ValueError(f'{name}: zwei verschiedene Lagen')
         return name
     # Anschlussstellen tragen wie alle anderen die Kennung „AS …“, heißen aber nur nach dem Ort (Schild: „Ausfahrt …“)
-    N[name] = {'name': name[3:] if kind == 'as' else name, 'lat': lat, 'lon': lon, 'kind': kind, 'cc': cc, 'pop': 0, 'places': []}
+    N[name] = {'name': NAMEN.get(name, name[3:] if kind == 'as' else name), 'lat': lat, 'lon': lon, 'kind': kind, 'cc': cc, 'pop': 0, 'places': []}
     return name
 
 
