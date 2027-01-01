@@ -1213,9 +1213,11 @@ function fakeGame(secs, { gate = true } = {}) {
 }
 
 // --- Grundregel: mit und ohne Gags derselbe Stream -----------------------------------------------------------------
-// (Zweimal hört der Chat auf sich selbst, da zählen auch die Zeilen der Gags: Neu ist nur, wer noch nichts geschrieben hat
-// – R70-A4, stream.js bekannte –, und „Chat schweigt“ steht nur da, wenn er das tut – R70-A12, chatStill. Hier zählt
-// deshalb nicht, wer schon schrieb, und still ist es nie. Bis 01.01.2027 stand das nur bei neuerName. Nach dem Kauf einer
+// (Dreimal hört der Chat auf sich selbst, da zählen auch die Zeilen der Gags: Neu ist nur, wer noch nichts geschrieben hat
+// – R70-A4, stream.js bekannte –, „Chat schweigt“ steht nur da, wenn er das tut – R70-A12, chatStill –, und was eben fiel,
+// erzählt er nicht gleich noch einmal – R83-A51, game.js gefallen. Hier zählt deshalb nicht, wer schon schrieb, still ist es
+// nie, und er merkt sich keine Geschichte: Ohne das dritte waren von 40 weiteren Verschiebungen sieben rot, denn nach einem
+// Gag mit Elsa kam im Chat eine andere Zeile. Bis 01.01.2027 stand das erste nur bei neuerName. Nach dem Kauf einer
 // Sprachdurchsage fragt aber auch ereignisse.js updateDurchsagen danach: Springt für sie eine andere ein, darf „meine erste
 // Spende“ nur von jemandem kommen, der noch nichts schrieb. Mit der Verschiebung 1 schrieb der Käufer vorher einen Gag)
 {
@@ -1228,6 +1230,7 @@ function fakeGame(secs, { gate = true } = {}) {
       return bekannte.call(Object.create(this, { schrieb: { value: [] } }));
     };
     g.chatStill = () => false;
+    g.gefallen = () => {};
     sim.step(900);
     return { log: sim.log, money: g.money, mood: g.eco.peek().mood, s: g.player.s, tv: sim.log.tv.length };
   };
