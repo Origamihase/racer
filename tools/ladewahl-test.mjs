@@ -13,13 +13,16 @@
 //  2. Mit knappem Akku (6 bis 40 %) kennt L einen Platz, den er schafft, wenn es einen gibt – und zwar den nächsten davon.
 //  3. Gleich hinter dem Ort, in dem der Wagen eben am Brunnen war: dort lag bei 55 von 299 Orten ein anderer näher.
 //  4. Ein Platz am Weg geht vor, wenn er höchstens 5 km weiter weg ist als der nächste abseits davon.
+//  5. Die Suche bleibt kurz genug für ein Bild: Jeder Weg zu einem Ladeplatz durchsucht nur das Stück Karte bis dorthin
+//     (graph.js routeGoalBis) und ist trotzdem genau der aus der Suche über die ganze Karte. Mit bis zu 24 Abstechern auf
+//     einmal, jeder über die ganze Karte, rechnete ein Bild bei knappem Akku bis zu 20 ms.
 import assert from 'node:assert/strict';
 import { MapDemo } from './mapdemo.mjs';
 import { mulberry32 } from '../src/util.js';
-import { places, nodes, project, findPlace } from '../src/map/graph.js';
-import { PARKS, POST } from '../src/map/parks.js';
+import { places, nodes, project, findPlace, stateOfNode, routeTo, routeToBis } from '../src/map/graph.js';
+import { PARKS, POST, ladeplaetzeVon, routeToPark, routeToParkBis } from '../src/map/parks.js';
 import { kmPerUnit } from '../src/map/mapview.js';
-import { RUEBER } from '../src/game/trip.js';
+import { RUEBER, Trip } from '../src/game/trip.js';
 import { Akku } from '../src/game/akku.js';
 import { REISE_AKKU } from '../src/data.js';
 import { BRAKE_PLAN } from '../src/world/xxl/plan.js';
@@ -57,6 +60,16 @@ function wirklich(demo, v, fits, bis) {
   }
   return best;
 }
+// so viele Zustände der Karte haben die Wege der Abstecher seit gesucht.clear() durchsucht (Prüfung 5)
+const gesucht = new Map();
+const rechne = Trip.prototype.plan;
+Trip.prototype.plan = function () {
+  const P = rechne.call(this);
+  if (this.asIf && !gesucht.has(this)) gesucht.set(this, this.policy.cost.reduce((n, c) => n + (c < Infinity ? 1 : 0), 0));
+  return P;
+};
+const ZUSTAENDE = stateOfNode(nodes.length);
+const zuWeit = [];
 const wo = (demo) => `${demo.trip.section.kind} ${places[demo.trip.section.place]?.name ?? nodes[demo.trip.section.node]?.name ?? ''}, Ziel ${places[demo.trip.target]?.name ?? '–'}`;
 
 // --- 1. und 2. Zufällige Fahrten ---------------------------------------------------------------------------------------------
@@ -93,7 +106,11 @@ const wo = (demo) => `${demo.trip.section.kind} ${places[demo.trip.section.place
       // mit knappem Akku
       const pct = 6 + rng() * 34;
       const fits = schafft(pct);
+      gesucht.clear();
       const rs = frage(fits);
+      const stueck = [...gesucht.values()].reduce((a, b) => a + b, 0);
+      if (stueck > 2 * ZUSTAENDE) zuWeit.push(`${wo(demo)}: ${gesucht.size} Abstecher, ${stueck}`);
+      gesucht.clear();
       const da = rs.find(fits);
       if (da && da !== rs[0]) schwer++;
       m++;
@@ -152,6 +169,39 @@ const wo = (demo) => `${demo.trip.section.kind} ${places[demo.trip.section.place
   const falsch = faelle.filter(([, rs, soll]) => waehle(rs) !== soll).map(([was, rs]) => `${was}: ${waehle(rs)}`);
   ok(!falsch.length, `Am Weg oder abseits: ${falsch.join('; ')}`);
   console.log(`Am Weg oder abseits: ${faelle.length} Fälle`);
+}
+
+// --- 5. Nur das Stück Karte bis zum Ladeplatz ------------------------------------------------------------------------------------
+{
+  ok(!zuWeit.length, `Suche: an ${zuWeit.length} Stellen durchsuchen die Abstecher zusammen mehr als zweimal die Karte (${ZUSTAENDE} Zustände; ${zuWeit.slice(0, 3).join('; ')})`);
+  const rng = mulberry32(84);
+  const anders = [];
+  let [wege, stueck] = [0, 0];
+  const TEILE = ['cost', 'km', 'secs', 'next', 'goalOf'];
+  for (let k = 0; k < 60; k++) {
+    const st = stateOfNode(Math.floor(rng() * nodes.length));
+    const { parks, orte } = ladeplaetzeVon(st);
+    for (const q of [parks[0], parks[11], orte[1], orte[12]]) {
+      if (!q) continue;
+      const W = q.post >= 0 ? routeToBis(q.post) : routeToParkBis(q.park);
+      const ganz = q.post >= 0 ? routeTo(q.post, true) : routeToPark(q.park, true);
+      const name = `${nodes[st - stateOfNode(0)].name} nach ${q.post >= 0 ? places[q.post].name : PARKS[q.park].name}`;
+      const gleich = (x) => TEILE.every((t) => W[t][x] === ganz[t][x]);
+      W.bis(st);
+      wege++;
+      stueck += W.cost.reduce((n, c) => n + (c < Infinity ? 1 : 0), 0);
+      // der Weg Schritt für Schritt, erst nur so weit gesucht, dann über die ganze Karte
+      for (let x = st; ; x = ganz.next[x].to) {
+        if (!gleich(x)) anders.push(name);
+        if (!gleich(x) || !ganz.next[x]) break;
+      }
+      W.bis();
+      if (W.cost.some((_, x) => !gleich(x))) anders.push(name + ' (weitergesucht)');
+    }
+  }
+  ok(wege > 200 && !anders.length, `Suche: ${anders.length} von ${wege} Wegen sind nicht die aus der ganzen Karte (${anders.slice(0, 4).join('; ')})`);
+  ok(stueck / wege < ZUSTAENDE / 8, `Suche: ein Weg durchsucht im Mittel ${Math.round(stueck / wege)} von ${ZUSTAENDE} Zuständen`);
+  console.log(`Nur das Stück Karte bis zum Ladeplatz: ${wege} Wege wie aus der ganzen Karte, im Mittel ${Math.round(stueck / wege)} von ${ZUSTAENDE} Zuständen durchsucht`);
 }
 
 for (const f of fehler) console.log('FEHLER: ' + f);

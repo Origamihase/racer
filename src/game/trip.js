@@ -25,10 +25,10 @@
 // darum fällt die Entfernung zum Ziel um genau das, was der Zähler steigt. Auch die Uhr des Spiels läuft in diesem
 // Maßstab (game.js), also gilt überall: Tacho × Uhr = Reisekilometer.
 import {
-  nodes, edges, places, deEdge, deTo, deFrom, deRev, deKind, deRoad, deLabel, deTowards, straight, edgeLen, gameKm, K, routeTo, routeFrom,
+  nodes, edges, places, deEdge, deTo, deFrom, deRev, deKind, deRoad, deLabel, deTowards, straight, edgeLen, gameKm, K, routeTo, routeToBis, routeFrom,
   stateOfNode, transitions, townLen, zubLen, spotIn, visitList, nodeTitle, exitNumber, dePos, turnAngle, umsteigen,
 } from '../map/graph.js';
-import { PARK, PARK_STOP_AFTER, PARKS, POST, postAt, postName, parkAt, parkZub, parkExcursion, routeToPark, nearestParks, ladeplaetzeVon } from '../map/parks.js';
+import { PARK, PARK_STOP_AFTER, PARKS, POST, postAt, postName, parkAt, parkZub, parkExcursion, routeToPark, routeToParkBis, nearestParks, ladeplaetzeVon } from '../map/parks.js';
 import { zubWaterLen } from '../map/crossings.js';
 
 /** So weit (Reisekilometer) sucht nextRest geradeaus nach dem nächsten Ladepark. */
@@ -43,29 +43,34 @@ const ALL = () => true;
 export const RUEBER = 3;
 /** Schildtexte je Gabelung für nextExit (sie hängen nur an der Karte, darum gemerkt). */
 const EXIT_TITLE = new WeakMap();
-/** Routen zu Ladeparks für detour und pastTarget (sie hängen nur an der Karte, darum gemerkt). */
+/**
+ * Routen zu Ladeparks für detour und pastTarget (sie hängen nur an der Karte, darum gemerkt). Sie sind erst so weit
+ * gesucht, wie jemand gefragt hat (bis, graph.js routeGoalBis): Jede Entscheidung auf dem Weg fragt vorher pol.bis.
+ */
 const PARK_ROUTES = new Map();
 function parkRoute(pk) {
   let pol = PARK_ROUTES.get(pk);
   if (!pol) {
     if (PARK_ROUTES.size >= 48) PARK_ROUTES.clear();
-    PARK_ROUTES.set(pk, (pol = routeToPark(pk, true)));
+    PARK_ROUTES.set(pk, (pol = routeToParkBis(pk)));
   }
   return pol;
 }
-/**
- * Routen zur Ladesäule eines Orts abseits des Wegs (setPost mit Abstecher, detourPost): wie routeTo zum Ort, dazu post
- * = der Ort (daran erkennen plan, guidance und die Navi-Route den Abstecher). Gemerkt wie die Parks.
- */
+/** Routen zur Ladesäule eines Orts abseits des Wegs für detourPost (abstecherZu), gesucht und gemerkt wie die der Parks. */
 const POST_ROUTES = new Map();
 function postRoute(place) {
   let pol = POST_ROUTES.get(place);
   if (!pol) {
     if (POST_ROUTES.size >= 48) POST_ROUTES.clear();
-    POST_ROUTES.set(place, (pol = { ...routeTo(place, true), park: -1, post: place }));
+    POST_ROUTES.set(place, (pol = abstecherZu(place, routeToBis(place))));
   }
   return pol;
 }
+/**
+ * Der Weg T zu einem Ort (graph.js routeTo) als Abstecher zu seiner Ladesäule: dazu post = der Ort (daran erkennen plan,
+ * guidance und die Navi-Route den Abstecher).
+ */
+const abstecherZu = (place, T) => ({ ...T, park: -1, post: place });
 
 /** Maße der Knotenpunkte in Metern. */
 export const J = {
@@ -350,6 +355,7 @@ export class Trip {
     const pol = this.policy;
     if (!pol) return null;
     if (this.fest && this.fest.fork === fork) return this.fest.plan;
+    pol.bis?.(fork.de);
     const stayCost = edges[fork.stay >> 1].km + pol.cost[fork.stay];
     const exitCost = 1 + pol.cost[stateOfNode(fork.node)];
     return exitCost < stayCost ? 'exit' : 'stay';
@@ -423,6 +429,7 @@ export class Trip {
     const st = stateOfNode(n);
     if (pol && pol.goal === st) return { goal: true, key: 'goal' };
     let best = null;
+    pol?.bis?.(st);
     if (pol && isFinite(pol.cost[st])) {
       let bc = Infinity;
       for (const t of transitions(st)) {
@@ -705,7 +712,7 @@ export class Trip {
     const had = !!this.postRoute;
     const T = had && this.policy ? this.policy.then : this.policy;
     this.post = place;
-    this.postRoute = place >= 0 && abstecher ? postRoute(place) : null;
+    this.postRoute = place >= 0 && abstecher ? abstecherZu(place, wegZu(place, true)) : null;
     if (had || this.postRoute) {
       this.setPolicy(this.postRoute ? { ...this.postRoute, then: T } : T, nah);
       this.rePlan();
@@ -1308,7 +1315,10 @@ export class Trip {
       }
       // Ende des Angelegten: so weiter, wie die Fahrt es tun wird (extend) – auf einem eigenen Weg des Schattens
       const fr = path.frontier;
-      if (!pol || !fr || !isFinite(pol.cost[fr.t === 'fork' ? fr.fork.de : stateOfNode(fr.n)])) break;
+      if (!pol || !fr) break;
+      const st = fr.t === 'fork' ? fr.fork.de : stateOfNode(fr.n);
+      pol.bis?.(st);
+      if (!isFinite(pol.cost[st])) break;
       if (!own) {
         const last = path.sections[path.sections.length - 1];
         const next = new Path(path.s1, path.frame);

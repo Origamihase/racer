@@ -21,7 +21,7 @@
 // sonst kein Akku bis zum nächsten Park reichte). An der Autobahn ist er ein Park wie jeder andere hinter seiner
 // Ausfahrt und zählt bei der Regel oben mit; an einer Landstraße liegt er gleich an der Straße (trip.js addLand), und
 // der Wagen hält dort nur, wenn der Ladestopp geplant ist (sonst lädt L, wie an der Säule eines Orts).
-import { nodes, edges, roads, places, deKind, deRev, straight, distKm, bearing, nodeTitle, stateOfNode, zubLen, routeGoal, routeFrom, excursion, COST, PACE } from './graph.js';
+import { nodes, edges, roads, places, deKind, deRev, straight, distKm, bearing, nodeTitle, stateOfNode, zubLen, routeGoal, routeGoalBis, routeFrom, excursion, COST, PACE } from './graph.js';
 import { plainName, hashKey } from '../world/kit/layout.js';
 import { LADEPARKS } from './data.js';
 import { vorOrt } from '../ortsform.js';
@@ -269,6 +269,10 @@ export function ladeplaetzeVon(state) {
  */
 export function routeToPark(i, road = false) {
   return { ...routeGoal(stateOfNode(PARKS[i].node), parkExcursion(), road), place: -1, park: i };
+}
+/** routeToPark nur über Straßen, Stück für Stück gesucht (graph.js routeGoalBis). */
+export function routeToParkBis(i) {
+  return { ...routeGoalBis(stateOfNode(PARKS[i].node), parkExcursion(), true), place: -1, park: i };
 }
 
 /**
