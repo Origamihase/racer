@@ -24,6 +24,7 @@ const winter = new Map();
 const stall = new Map();
 const ohneBluete = new Map();
 const ohneMahd = new Map();
+const ohneStorch = new Map();
 
 // Dieselben Farbtöne am Graben, in der Heide und im Wald. Sie werden mit
 // den Farben der Halme und Polster multipliziert. Die Formen bleiben gleich.
@@ -58,6 +59,15 @@ function gruenland(C, d) {
   return stall.get(C);
 }
 
+// Weißstörche kommen Ende März, Anfang April an und ziehen Ende August fort. Nur
+// am Oberrhein bleiben viele über den Winter (Quellen: plan/GEGENDEN.md).
+const WINTERSTOERCHE = new Set(['elsass', 'rheinebene']);
+function zugzeit(C, key, tag) {
+  if ((tag >= 85 && tag < 244) || WINTERSTOERCHE.has(key)) return C;
+  if (!ohneStorch.has(C)) ohneStorch.set(C, { ...C, storchFort: true });
+  return ohneStorch.get(C);
+}
+
 // Zwischen denselben Reihen bleibt der Boden sichtbar. Das Gerüst trägt
 // selbst die ganze Höhe. Dahinter steht keine geschlossene grüne Wand.
 function geruest(C, art) {
@@ -88,7 +98,7 @@ function stand(C, tag, [auf, schoss, aehre, milch, gelb, ernte]) {
 export function imFeldjahr(C, key, kalender) {
   const d = feldtag(kalender, key);
   if (d === null) return C;
-  if (C.wiese) return gruenland(C, d);
+  if (C.wiese) return zugzeit(gruenland(C, d), key, kalender.nr);
   const zeiten = GETREIDE[C.name];
   if (zeiten) return stand(C, d, zeiten);
   switch (C.name) {

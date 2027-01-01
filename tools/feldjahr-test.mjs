@@ -6,6 +6,7 @@ import { kalender } from '../src/world/jahreszeit.js';
 import { CROPS, FLUR, bestandVon, bestelle, crop, felder } from '../src/world/xxl/flur.js';
 import { feldFlaechen } from '../src/world/xxl/feldbau.js';
 import { pflanzGeo } from '../src/world/xxl/pflanzen.js';
+import { WEIDEN } from '../src/world/xxl/weide.js';
 import { Scenery } from '../src/world/scenery.js';
 
 const tag = (monat, t = 15) => kalender(new Date(2026, monat - 1, t, 12).getTime());
@@ -137,6 +138,31 @@ for (const [key, rasse, tier] of [['mitte', 'schaf', 'schaf'], ['mitte', 'hochla
   const herde = (m) => weide(key, 'weide', rasse, m).filter(([art]) => art === tier);
   assert(herde().length > 0);
   for (let m = 1; m <= 12; m++) assert.deepEqual(herde(m), herde(), rasse + ' im Monat ' + m);
+}
+
+// Weißstörche sind Zugvögel. Auf jeder Wiese mit einem Nest sitzen sie nur von Ende März bis Ende August, am Oberrhein
+// das ganze Jahr. Sonst rückt auf der Wiese nichts.
+const MIT_STORCH = Object.keys(WEIDEN).filter((key) => WEIDEN[key].storch);
+assert(MIT_STORCH.length >= 12 && ['elsass', 'rheinebene', 'masowien'].every((key) => MIT_STORCH.includes(key)));
+for (const key of MIT_STORCH) {
+  const rasse = Object.keys(WEIDEN[key].tiere)[0];
+  const wiese = (nr, wann) => {
+    const feld = { s0: 0, s1: 110, d0: 8, d1: 66, nr, side: 1, holz: 0xdfbb95, zaun: 'latten', wiese: 'weide', key, rasse };
+    const bild = [];
+    bestelle(feld, bestandVon(feld, wann), 0, 110, (...teile) => bild.push(teile));
+    return bild;
+  };
+  const nistet = (bild) => bild.some(([art]) => art === 'storch');
+  let nr = 1;
+  while (nr < 400 && !nistet(wiese(nr, null))) nr++;
+  assert(nr < 400, key + ' ohne Storchennest');
+  for (const [m, t, da] of [[12, 24, false], [1, 15, false], [3, 20, false], [4, 5, true], [7, 15, true], [8, 30, true], [9, 3, false], [10, 31, false]]) {
+    const bild = wiese(nr, tag(m, t));
+    const immer = key === 'elsass' || key === 'rheinebene';
+    assert.equal(nistet(bild), da || immer, `Storch in ${key} am ${t}.${m}.`);
+    const rest = (b) => b.filter(([art]) => ['gatter', 'latten', 'busch', 'laubbaum'].includes(art));
+    assert.deepEqual(rest(bild).map((p) => p.slice(0, 5)), rest(wiese(nr, null)).map((p) => p.slice(0, 5)), key + ': Ohne Storch rückt etwas auf der Wiese');
+  }
 }
 
 const arten = (bild, art) => bild.filter(([name]) => name === art);
