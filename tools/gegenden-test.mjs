@@ -233,6 +233,11 @@ console.log('4. Vorbild (Quellen in plan/GEGENDEN.md)');
   anteil('finnland', ['fichte', 'schmalfichte'], 0.2, 0.36, 'Fichten, in echt 30 %');
   anteil('finnland', ['birke', 'moorbirke'], 0.12, 0.26, 'Birken, in echt 16,5 %');
   anteil('neuengland', ['ahorn', 'buche', 'birke', 'eiche'], 0.75, 0.95, 'Laubbäume, in Vermont wächst auf 77 % des Landes Laubwald');
+  // Säulenkakteen standen auch in Texas, als Schattenbaum auf der Weide, und auf Malta (Code-Audit 11 R84-A173, 1.1.2027, auf
+  // einem zufälligen Bild gesehen). Der Saguaro wächst nur in der Sonora-Wüste; auf den Kanaren steht er für die Wolfsmilch,
+  // die dort genauso aussieht, in Nordmexiko für die Kakteen im Dornbusch
+  const kakteen = alle.filter(([, g]) => 'kaktus' in g.frei || 'wueste' in g.wald).map(([k]) => k).sort();
+  ok(kakteen.join() === 'kanaren,mexiko,suedwesten', `Säulenkakteen nur im Südwesten der USA, in Nordmexiko und auf den Kanaren (${kakteen.join(', ')})`);
   const oben = baumarten('harz', GEGENDEN.harz.oben);
   ok(oben('totholz') > 0.35 && oben('buche') === 0, `Hochharz ab ${GEGENDEN.harz.hoch} m: ${pct(oben('totholz'))} tote Fichten, keine Buchen`);
   const nur = (wald, wo) => {
