@@ -1,8 +1,7 @@
 // Vom Düsenfeld bis zur Kaskade. Die Bauhöhe ist fürs Diorama verkleinert.
 import { PAL } from './citycore.js';
-import { IRON, SURF, figureAt, fountainJet, spout } from './brunnen-formen.js';
-import { becken, kreis, bogen, bogenduese, duese, sockel } from './brunnen-bauteile.js';
-import { hausAmBrunnen } from './brunnen-quellen.js';
+import { IRON, SURF, figureAt, fountainJet } from './brunnen-formen.js';
+import { becken, kreis, bogen, bogenduese, duese } from './brunnen-bauteile.js';
 
 function bedriegertjes(b, pass, rnd) {
   // Haarlemmerplein, Amsterdam. Die Höhen bilden eine Momentaufnahme der Welle.
@@ -40,18 +39,4 @@ function adderley(b, pass, rnd) {
   return [wy, 4.81];
 }
 
-// Uelzen
-function wohnhof(b) {
-  const wy = 0.39;
-  // Ein Halbkreis: Zwei Häuser mehr an den Enden, und der ankommende Wagen sah nur ihre Rückwände
-  kreis(14, 3.14, (x, z, a, i) => {
-    if (i >= 4 && i <= 10) hausAmBrunnen(b, x, z, a + Math.PI, 1.31);
-  });
-  becken(b, 1.79, wy, 8);
-  sockel(b, 0, 0, 1.18, 0.48);
-  figureAt(b, 0, 1.18, 0, 0, 0.79);
-  kreis(4, 0, (x, z, a) => spout(b, a, 0.31, 0.97, wy, { len: 0.19, v: 1.32 }));
-  return [wy, 2.29];
-}
-
-export const WASSERSPIELE = { bedriegertjes, kanalrohr, adderley, wohnhof };
+export const WASSERSPIELE = { bedriegertjes, kanalrohr, adderley };

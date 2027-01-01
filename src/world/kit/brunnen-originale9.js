@@ -9,6 +9,8 @@ import { roh, seiten } from './brunnen-original-teile.js';
 import { blossom } from './parts.js';
 
 const { PI, sin, cos } = Math;
+const PFLASTER = mix(STEIN.granit, STEIN.schiefer, 0.6);
+const WASCHBETON = mix(STEIN.granit, STEIN.bruch, 0.5);
 
 /** Moos: ein flaches Polster an einer Wand, die nach +z schaut, hoch-mal so hoch wie breit. */
 const polster = (b, x, y, z, r, col, hoch = 1, tief = 0.45) => b.F.ball(x, y, z, r, col, { laub: PAL.crown.includes(col), sy: hoch, sz: tief, ws: b.lod ? 5 : 8, hs: b.lod ? 3 : 5 });
@@ -400,4 +402,155 @@ function grueningen(b) {
   return [wy, h + 0.4, true];
 }
 
-export const ORIGINALE9 = { Gersfeld: gersfeld, 'Borrassà': borrassa, Inglewood: inglewood, 'Langgöns': langgoens, 'Nürburg': nuerburg, Pohlheim: grueningen };
+
+// Brunnen am Schnellenmarkt in Uelzen (Georg Münchbach, 1980): Aus einem runden Becken wächst ein Bündel aus Edelstahlrohren.
+// Es wird dreimal breit und wieder schmal, oben quillt das Wasser heraus und fällt von Kranz zu Kranz. Auf dem flachen
+// Pflasterrand stehen Kegel aus Stahl und runde Poller aus Waschbeton.
+// Je Kreis: Radius, Zahl der Rohre, Dicke, Unterkante, Oberkante (über dem Wasser), nah und fern zu sehen
+const ROHRE = [
+  // der große Kranz: außen kurze dicke Rohre, nach innen unten tiefer und oben höher
+  [1.46, 21, 0.135, 0.95, 1.33], [1.19, 18, 0.125, 0.83, 1.4], [0.93, 15, 0.11, 0.72, 1.47], [0.69, 12, 0.1, 0.63, 1.62],
+  [0.47, 10, 0.085, 0.55, 1.85], [0.3, 8, 0.066, 0.48, 2.15], [0.16, 6, 0.058, -0.25, 2.55],
+  // der Schaft
+  [0.2, 8, 0.042, 1.9, 2.42], [0.1, 5, 0.046, 2.4, 4.7],
+  // der mittlere Kranz
+  [0.77, 17, 0.078, 3.27, 3.52], [0.62, 15, 0.068, 3.15, 3.58], [0.47, 13, 0.058, 3.02, 3.66], [0.33, 10, 0.05, 2.86, 3.76], [0.2, 8, 0.044, 2.62, 3.92],
+  // der obere Kranz
+  [0.46, 14, 0.062, 4.66, 4.94], [0.34, 11, 0.056, 4.5, 5.03], [0.22, 8, 0.05, 4.26, 5.08],
+  // ganz oben drei Rohre
+  [0.06, 3, 0.052, 4.9, 5.3],
+];
+function uelzen(b) {
+  const { F } = b;
+  const [ra, ri, wy, rand] = [3.9, 2.82, 0.36, 0.5];
+  const seg = b.lod ? 24 : 48;
+  // die Mauer, obenauf eine rötliche Platte, innen fällt das Pflaster flach zum Wasser ab
+  roh(b, () => {
+    F.lathe(0, 0, 0, [[ra - 0.04, 0.09], [ra - 0.04, rand - 0.09]], mix(STEIN.schiefer, PAL.ink, 0.15), { seg, top: false, ks: [0.72, 0.86] });
+    const platte = mix(STEIN.granit, STEIN.rotsand, 0.5);
+    F.lathe(0, 0, 0, [[ra - 0.04, rand - 0.09], [ra, rand - 0.09], [ra, rand], [ra - 0.3, rand]], platte, { seg, top: false, ks: [0.8, 0.9, 1, 1] });
+    F.lathe(0, 0, 0, [[ra - 0.3, rand], [ra - 0.3, rand - 0.03], [ri, wy + 0.01], [ri, wy - 0.2], [0, wy - 0.2]], [platte, PFLASTER, mix(PFLASTER, PAL.ink, 0.2), mix(PFLASTER, PAL.ink, 0.35)], { seg, top: false, ks: [0.9, 1, 0.92, 0.8, 0.8] });
+  });
+  b.W.pool(0, wy, 0, ri - 0.01, SURF, { seg, hit: 1.5, rings: 0.85 });
+
+  roh(b, () => {
+    // (je Kranz ein Blech, an dem die Rohre hängen)
+    for (const [r, y] of [[1.4, 1.12], [0.74, 3.4], [0.43, 4.74], [0.2, 4.97]]) F.lathe(0, 0, 0, [[0, wy + y - 0.012], [r, wy + y - 0.012], [r, wy + y + 0.012], [0, wy + y + 0.012]], PAL.darkMetal, { seg: b.lod ? 8 : 20, top: false, k: 0.8 });
+    ROHRE.forEach(([r, n, dick, von, bis], k) => {
+      // (innen sieht man von fern nur die Enden)
+      for (let i = 0; i < n; i++) {
+        const a = ((i + (k % 2) / 2) / n) * 2 * PI;
+        const w = (j) => zufall(k * 31 + i, j) - 0.5;
+        const spiel = Math.min(0.16, (bis - von) * 0.28);
+        const [x, z] = [sin(a) * (r + w(1) * dick * 0.7), cos(a) * (r + w(1) * dick * 0.7)];
+        const d = dick * (1 + w(2) * 0.22);
+        const [u, o] = [wy + von + w(3) * spiel, wy + bis + w(4) * spiel];
+        const ton = 1 + w(5) * 0.22;
+        const blech = i % 3 ? FASSADE.zink : FASSADE.alu;
+        const s = b.lod ? 5 : dick > 0.09 ? 10 : 7;
+        // ein Rohr: außen Blech, oben eine dunkle Öffnung knapp unter der Kante
+        if (!b.lod && dick > 0.09) {
+          F.lathe(x, 0, z, [[d, u], [d, o], [d * 0.86, o], [d * 0.86, o - 0.05]], [blech, blech, PAL.darkMetal], { seg: s, ks: [0.66 * ton, ton, 1.05 * ton, 0.8], bottom: true });
+        } else F.lathe(x, 0, z, [[d, u], [d, o]], blech, { seg: s, ks: [0.66 * ton, ton], bottom: von > 0 });
+      }
+    });
+  });
+
+  // oben quillt es heraus, dann fällt es von Kranz zu Kranz und aus dem großen ins Becken
+  b.W.jet([0, wy + 5.28, 0], [0, 1.9, 0], wy, 0.085, JET, { apex: true, n: b.lod ? 3 : 6, seg: b.lod ? 4 : 7, r1: 0.05, pulse: 0.35 });
+  const faeden = (n, r, y, bis, v, dick, phase) => {
+    for (let i = 0; i < n; i++) {
+      const a = ((i + phase) / n) * 2 * PI;
+      const hit = b.W.jet([sin(a) * r, wy + y, cos(a) * r], [sin(a) * v, 0, cos(a) * v], wy + bis, dick, JET, { n: b.lod ? 4 : 9, seg: b.lod ? 3 : 5, ph: i * 0.37 + phase });
+      if (!bis) b.W.splash(hit[0], wy + 0.012, hit[2], 0.05, 0.3, SURF, { T: 1.2, ph: i * 0.31 });
+    }
+  };
+  faeden(8, 0.53, 4.86, 3.5, 0.18, 0.012, 0.2);
+  faeden(9, 0.86, 3.44, 1.35, 0.25, 0.014, 0.45);
+  faeden(11, 1.61, 1.24, 0, 0.22, 0.017, 0.3);
+
+  // auf dem Pflasterrand: drei Kegel aus Edelstahl, vier runde Poller aus Waschbeton
+  const auf = (grad, r, fn) => fn(sin((grad * PI) / 180) * r, cos((grad * PI) / 180) * r, wy + 0.01 + ((r - ri) / (ra - 0.3 - ri)) * (rand - 0.04 - wy));
+  roh(b, () => {
+    for (const grad of [-24, 148, 196]) auf(grad, 3.15, (x, z, y) => F.lathe(x, y - 0.06, z, [[0.24, 0], [0.155, 0.52], [0.14, 0.535]], FASSADE.zink, { seg: b.lod ? 8 : 18, ks: [0.74, 1, 1.06] }));
+    for (const grad of [-62, -50, -38, 44]) auf(grad, 3.2, (x, z, y) => F.lathe(x, y - 0.06, z, [[0.19, 0], [0.19, 0.17], [0.16, 0.28], [0.09, 0.35], [0, 0.37]], WASCHBETON, { seg: b.lod ? 7 : 12, ks: [0.72, 0.9, 1, 1.05, 1.08] }));
+  });
+  return [wy, wy + 5.45];
+}
+
+
+// Hambrunnen in St. Goar: In einer Mauer aus Bruchstein sitzt eine Nische mit hellem Putzrahmen. Oben schließen sie zwei
+// eiserne Läden mit flachem Bogen, darunter kommt ein kurzes Rohr aus dem grauen Putz. Davor steht eine runde Schale auf
+// schlankem Fuß. Die Rinne im Pflaster ist aus dem Text der Stadt, auf dem Foto sieht man sie nicht.
+function stGoar(b) {
+  const { F } = b;
+  const [zw, zr, zn] = [-0.5, -0.47, -0.62]; // Vorderseite von Mauer, Rahmen und Nische
+  const [nb, rb, ho, kaempfer, stich, bank] = [1.1, 1.66, 3.3, 2.46, 0.26, 1.72]; // halbe Breiten von Nische und Rahmen, Höhen
+  const m = b.lod ? 6 : 12;
+  // der flache Bogen von rechts nach links, d weiter innen
+  const bogenlinie = (d) => Array.from({ length: m + 1 }, (_, i) => { const t = 1 - (2 * i) / m; return [t * (nb - d), kaempfer - d + stich * (1 - t * t)]; });
+  const [putz, grau] = [mix(FASSADE.weiss, FASSADE.kalk, 0.35), mix(FASSADE.beton, FASSADE.kalk, 0.25)];
+  const eisen = mix(PAL.darkMetal, LACK.graphit, 0.5);
+  const fels = mix(STEIN.schiefer, STEIN.bruch, 0.55);
+  roh(b, () => {
+    // die Mauer, oben ungleich hoch. Ihre Kanten hinter dem Rahmen liegen dicht an dessen Rand: Weiter innen schimmern sie
+    // als gestrichelte Linie durch den Putz, sobald man genau an ihnen entlangschaut
+    b.mauerwerk([fels], () => {
+      for (const k of [-1, 1]) F.extrude(k < 0 ? [[-2.3, 0.09], [-rb + 0.006, 0.09], [-rb + 0.006, 3.5], [-2.0, 3.42], [-2.3, 3.5]] : [[rb - 0.006, 0.09], [2.3, 0.09], [2.3, 3.38], [1.96, 3.5], [rb - 0.006, 3.44]], zw - 0.5, zw, fels);
+      F.extrude([[-rb + 0.006, ho - 0.02], [rb - 0.006, ho - 0.02], [rb - 0.006, 3.44], [0.7, 3.56], [-0.5, 3.46], [-rb + 0.006, 3.5]], zw - 0.5, zw, fels);
+      F.box(0, 0.09, zw - 0.34, 2 * rb - 0.1, ho - 0.11, 0.32, fels);
+    }, BRUCHSTEIN);
+    // der helle Rahmen: zwei Seiten und der Sturz mit dem flachen Bogen
+    for (const k of [-1, 1]) F.box((k * (nb + rb)) / 2, 0.09, (zw - 0.18 + zr) / 2, rb - nb, kaempfer - 0.09, zr - zw + 0.18, putz, { k: 0.97 });
+    F.extrude([[rb, kaempfer], [rb, ho], [-rb, ho], [-rb, kaempfer], ...bogenlinie(0).reverse().slice(0, -1).map(([x, y]) => [x, y]), [nb, kaempfer]], zw - 0.18, zr, putz);
+    // die Nische: grauer Putz, hinter der Schale ein glattes Feld
+    F.rect(0, 0.09, zn, 2 * nb, bank + 0.1, grau);
+    F.extrude([[-0.28, 0.09], [0.6, 0.09], [0.6, 1.08], [0.38, 1.13], [0.0, 1.13], [-0.28, 1.06]], zn - 0.02, zn + 0.02, mix(grau, FASSADE.kiesel, 0.35));
+    // die Läden: zwei Flügel, unten ein Band, in der Mitte die Stange mit dem Schloss, außen die Angeln
+    for (const k of [-1, 1]) {
+      const halb = bogenlinie(0.02).filter(([x]) => k * x >= 0);
+      const rand = k > 0 ? [[0.008, bank], [nb - 0.02, bank], ...halb] : [[-nb + 0.02, bank], [-0.008, bank], ...halb];
+      rand[k > 0 ? rand.length - 1 : 2][0] = k * 0.008;
+      F.extrude(rand, zn - 0.02, zn + 0.05, eisen, { k: k > 0 ? 1 : 0.94 });
+      for (const y of [bank, kaempfer - 0.01]) F.rod([k * (nb - 0.09), y, zr + 0.02], [k * (nb + 0.1), y, zr + 0.02], 0.032, eisen, { seg: 6, caps: true });
+    }
+    const band = mix(eisen, CITY.ink, 0.4);
+    F.box(0, bank - 0.025, zn + 0.065, 2 * nb - 0.04, 0.05, 0.03, band, { bottom: true });
+    F.box(0, bank + 0.02, zn + 0.06, 0.05, kaempfer + stich - bank - 0.05, 0.02, band);
+    if (!b.lod) {
+      F.box(-0.08, 2.2, zn + 0.065, 0.3, 0.06, 0.03, band, { bottom: true });
+      F.rbox(-0.13, 2.1, zn + 0.085, 0.09, 0.11, 0.04, 0.015, CITY.gold, { k: 0.6, bottom: true });
+    }
+    // das Rohr und die Schale
+    F.rod([0.2, 1.27, zn - 0.02], [0.2, 1.255, zn + 0.17], 0.045, band, { seg: 8, caps: true });
+  });
+  const [sx, sz, wy] = [0.31, -0.19, 0.765];
+  const s = b.lod ? 10 : 20;
+  roh(b, () => {
+    F.lathe(sx, 0, sz, [[0.2, 0.09], [0.2, 0.14], [0.15, 0.17], [0.125, 0.25], [0.075, 0.31], [0.065, 0.47], [0.1, 0.52], [0.12, 0.55], [0.26, 0.64], [0.36, 0.75], [0.37, 0.785], [0.33, 0.785], [0.31, 0.72], [0, 0.66]], eisen, {
+      seg: s, top: false, ks: [0.7, 0.85, 0.95, 0.9, 0.82, 0.9, 0.95, 0.95, 0.85, 1, 1.1, 1.05, 0.8, 0.7],
+    });
+  });
+  b.W.pool(sx, wy, sz, 0.325, SURF, { seg: s, hit: 0.1 });
+  const zulauf = b.W.jet([0.2, 1.2, zn + 0.15], [0.06, 0, 0.42], wy, 0.026, JET, { n: b.lod ? 3 : 7, seg: b.lod ? 3 : 6 });
+  b.W.splash(zulauf[0], wy + 0.01, zulauf[2], 0.04, 0.2, SURF, { T: 1.2 });
+  // vorn läuft die Schale über, das Wasser geht in der Rinne bergab
+  const ab = b.W.jet([sx, 0.78, sz + 0.37], [0, 0, 0.2], 0.117, 0.02, JET, { n: b.lod ? 3 : 7, seg: b.lod ? 3 : 5, ph: 0.4 });
+  b.W.splash(ab[0], 0.129, ab[2], 0.03, 0.14, SURF, { T: 1.1, ph: 0.5 });
+  const [z0, z1] = [0.12, 2.35];
+  b.W.poolRect(sx, 0.117, (z0 + z1) / 2, 0.2, z1 - z0 - 0.02, SURF, { c: [0, ab[2] - (z0 + z1) / 2], rings: 0.5 });
+  const steine = b.lod ? 4 : 9;
+  for (const k of [-1, 1]) for (let i = 0; i < steine; i++) {
+    const l = (z1 - z0) / steine;
+    F.box(sx + k * 0.16, 0.09, z0 + (i + 0.5) * l, 0.12, 0.042 + 0.008 * zufall(i, k), l - 0.015, STONE, { k: 0.86 + 0.2 * zufall(i, k + 3) });
+  }
+  F.box(sx, 0.09, z0 - 0.06, 0.44, 0.045, 0.12, STONE, { k: 0.9 });
+  F.box(sx, 0.09, z1 + 0.06, 0.44, 0.045, 0.12, STONE, { k: 0.9 });
+  // Grün, das von der Mauerkrone hängt
+  b.beiwerk(() => roh(b, () => {
+    for (const [i, [x, br, h]] of [[-2.02, 0.26, 0.42], [-1.6, 0.2, 0.26], [-0.15, 0.17, 0.3], [1.95, 0.2, 0.3]].entries()) behang(b, x, 3.5, zw - 0.02, br, h, PAL.crown[(i % 2) + 1], i, 0.5);
+  }));
+  return [wy, 3.7, true];
+}
+
+export const ORIGINALE9 = { Gersfeld: gersfeld, 'Borrassà': borrassa, Inglewood: inglewood, 'Langgöns': langgoens, 'Nürburg': nuerburg, Pohlheim: grueningen, Uelzen: uelzen, 'St. Goar': stGoar };

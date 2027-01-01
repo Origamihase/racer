@@ -67,13 +67,4 @@ function kirchgasse(b) {
   return [0.19, 2.81];
 }
 
-export function hausAmBrunnen(b, x, z, a, s) {
-  b.xf([x, 0.09, z], [0, a, 0], s, () => {
-    b.F.box(0, 0, 0, 0.91, 1.14, 0.66, PAL.birch);
-    b.F.frust(0, 1.11, 0, 1.04, 0.84, 0.033, 0.81, 0.42, PAL.red, { bottom: true });
-    b.F.box(0, 0, 0.34, 0.19, 0.48, 0.02, CITY.woodDark);
-    for (const k of [-1, 1]) for (const y of [0.26, 0.72]) b.F.box(k * 0.26, y, 0.34, 0.164, 0.23, 0.03, CITY.slate);
-  });
-}
-
 export const QUELLEN = { rhein: pumpe, linden: pumpe, kirchgasse };
