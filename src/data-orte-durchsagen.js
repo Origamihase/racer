@@ -897,7 +897,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Auf dem Brunnen in Illertissen sitzt eine Kugel. Rausdrehen kann man sie leider nicht.' },
   ],
   Inglewood: [
-    { voice: 'kassandra', text: 'Bekanntmachung: In Inglewood steht am Rathaus eine Säule. Trolle bitte dort melden.' },
+    { voice: 'kassandra', text: 'Bekanntmachung: In Inglewood wurde Football gespielt. Adam, das ist der Sport ohne Korb.' },
     { voice: 'karla', text: 'In Inglewood ging Adam zum deutschen Discounter. Heimweh ist eben Heimweh.' },
   ],
   Ingolstadt: [
