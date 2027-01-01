@@ -85,7 +85,7 @@ function fries(b, x0, x1, hell) {
   F.box(m, 27.55, 0.03, w, 1.7, 0.08, ton, { skip: 'klrtb' });
   F.box(m, 27.4, 0.08, w, 0.18, 0.18, weiss, { skip: 'klr', bottom: true });
   F.box(m, 29.22, 0.16, w, 0.34, 0.34, weiss, { skip: 'klr', bottom: true });
-  b.dach(() => F.box(m, 29.45, 0.56, w, 0.22, 0.24, rinne, { bottom: true })); // (unter dem Dachrand, höher kam sie aus den Ziegeln)
+  b.dach(() => F.box(m, 29.38, 0.56, w, 0.22, 0.24, rinne, { bottom: true })); // (unter dem Dachrand, höher kam sie aus den Ziegeln)
   const n = Math.max(2, Math.round(w / (lod ? 2.9 : 1.05)));
   const s = w / n;
   for (let i = 0; i < n; i++) {

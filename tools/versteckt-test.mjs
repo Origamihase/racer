@@ -16,14 +16,13 @@ merken(Bau);
 // die Rückseite eines Giebels unter dem Dach, der Kern einer Figur oder eines Koffers und Halter, die ganz zwischen Schild und Wand liegen
 const VERDECKT = {
   herkules: 1, 'platz-Bad Vilbel': 1, 'platz-Basel': 2, 'platz-Berchtesgaden': 1, 'platz-Binz': 1, 'hinten-Graz': 1, 'platz-Hilpoltstein': 1, 'platz-Monheim': 1,
-  'platz-Narbonne': 2, 'platz-Teplice': 1, 'platz-Wetzlar': 1, 'platz-Würzburg': 1, flughafen: 1, 'platz-Bad Hersfeld': 4, 'platz-Feldkirch': 1, 'platz-Genf': 1,
+  'platz-Narbonne': 2, 'platz-Teplice': 1, 'platz-Wetzlar': 1, flughafen: 1, 'platz-Bad Hersfeld': 4, 'platz-Feldkirch': 1, 'platz-Genf': 1,
   'platz-Graz': 1, 'platz-Heidelberg': 1, 'platz-Hermeskeil': 1, 'platz-Ludwigshafen': 4, 'platz-München': 1, 'platz-Neuwied': 1, 'platz-Rendsburg': 1,
   'platz-Salzburg': 2, 'platz-Schweinfurt': 2, 'platz-Wüstenrot': 1,
   oldTownRow: 3, 'shopToys-platz': 1, 'shopToys-kai': 1, 'shopToys-kai-platz': 1, 'cinema@kino-gross': 1, 'shopBakery@gruenderzeit-gross': 1,
   'shopIce@barock-gross': 1, 'townHouse2@barock-gross': 1, 'shopBakery@schiefer-gross': 1, 'shopDoner@schiefer-gross': 1, 'shopCafe@schiefer-gross': 1,
   doppelinterview: 1, flugpizza: 1, boxrucksack: 1, pollerlift: 1, salamischachtel: 2, dinoschild: 1,
   'fountainPond~3': 1, 'fountainPond~6': 1, 'fountainPond~7': 1, fountainOrigin: 1, fountainPump: 1, faehre_bug: 1,
-  parkingGarage: 1, // (steht in keinem Ort)
 };
 
 let fehler = 0;
