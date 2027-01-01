@@ -152,6 +152,9 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   Rücken, Fels und Schnee; im Rückspiegel bleiben die Flächen. Hohe Berge werden zum Höchstmaß hin gestaucht, nicht
   abgeschnitten, und haben Spitzen und Scharten. Der Dunst liegt unten. Nachts brennt in Dörfern und Höfen Licht.
   `huegel-test` prüft das.
+- Beim Fahren wechseln die Ketten nicht auf einmal in die nächste Gegend. Voraus wachsen Berge gemächlich und sinken kaum
+  merklich, neben und hinter dem Wagen, wo sie keiner sieht, geht es schneller (`KETTEN_TEMPO` in `src/world/sky.js`).
+  `bergfahrt-test` misst das auf echten Autobahnen.
 - Die Berge und Burghügel hinter den Orten (`src/world/kit/berge.js`) sind Netze mit Graten und Rinnen. `gelaende` trennt
   Wiese, Wald, Fels und Schnee mit einer glatten Linie, Fels zeigt Kanten, alles andere ist weich. Der Wald besteht aus
   Bäumen (`bewalde`): Ihre Größe folgt dem Abstand, die Kronen berühren sich. Man sieht einen Berg fast immer in der

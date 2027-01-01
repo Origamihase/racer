@@ -226,6 +226,22 @@ try {
     // (die Aufschrift hat ein Programm: Der Streifenwagen war also im Bild)
     let schrift = 0;
     wagen[arten.indexOf('polizei')].group.traverse((o) => (schrift += o.material?.transparent && renderer.properties.get(o.material).currentProgram ? 1 : 0));
+    // Beim Einscheren in der Verfolgeransicht werden Lack und Ladung durchscheinend.
+    // Dieselben Netze noch einmal mit dieser Programmvariante zeichnen.
+    const lkw = wagen[arten.indexOf('schwer')];
+    const stoffe = [lkw.koerper.material, lkw.cargo.material];
+    try {
+      for (const mat of stoffe) {
+        mat.transparent = true;
+        mat.needsUpdate = true;
+      }
+      __MA.redraw();
+    } finally {
+      for (const mat of stoffe) {
+        mat.transparent = false;
+        mat.needsUpdate = true;
+      }
+    }
     for (const v of wagen) scene.remove(v.group);
     return { schrift, dazu: renderer.info.programs.length - vorher };
   }, [...Object.keys(CAR_TYPES), 'lkw', 'schwer', 'begleit', 'polizei']);
@@ -665,6 +681,39 @@ try {
   }, c.km + 3);
   await page.keyboard.up('ArrowUp');
   pruefe(gefahren.km > c.km + 3, `nach dem Neuladen fährt der Wagen nicht: ${JSON.stringify({ vorher: c, nachher: gefahren })}`);
+
+  schritt = 'Blitzerfoto';
+  // Zwei Blitze direkt hintereinander. Das nächste Bild darf die erste Aufnahme nicht überschreiben.
+  const blitzbilder = await page.evaluate(() => {
+    const bild = HTMLCanvasElement.prototype;
+    const pinsel = CanvasRenderingContext2D.prototype;
+    const blob = bild.toBlob;
+    const text = pinsel.fillText;
+    const zeilen = new Map();
+    const fotos = [];
+    let nr = 0;
+    try {
+      pinsel.fillText = function (t, ...arg) {
+        if (typeof t === 'string' && t.includes('ERLAUBT')) zeilen.set(this.canvas, t);
+        return text.call(this, t, ...arg);
+      };
+      bild.toBlob = function (...arg) {
+        if (!zeilen.has(this)) return blob.apply(this, arg);
+        // Nur den Aufruf zählen. Im Prüfspiel kein Polaroid einblenden.
+        fotos.push([nr, zeilen.get(this)]);
+      };
+      for (nr = 1; nr <= 3; nr++) {
+        if (nr < 3) __MA.game.ui.photo(130 + nr, '12:0' + nr, 100);
+        __MA.redraw();
+      }
+    } finally {
+      bild.toBlob = blob;
+      pinsel.fillText = text;
+    }
+    return fotos;
+  });
+  const erwartet = [[2, '131 km/h   12:01   ERLAUBT 100'], [3, '132 km/h   12:02   ERLAUBT 100']];
+  pruefe(JSON.stringify(blitzbilder) === JSON.stringify(erwartet), 'Blitzerfoto im falschen Bild oder vertauscht: ' + JSON.stringify(blitzbilder));
 
   // zwei Tabs (Audit 3, Befund 7): Ein zweiter Tab bucht den laufenden Stream des ersten nicht; startet er selbst einen,
   // endet der im ersten Tab und ist genau einmal gebucht

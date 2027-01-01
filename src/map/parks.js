@@ -21,7 +21,7 @@
 // sonst kein Akku bis zum nächsten Park reichte). An der Autobahn ist er ein Park wie jeder andere hinter seiner
 // Ausfahrt und zählt bei der Regel oben mit; an einer Landstraße liegt er gleich an der Straße (trip.js addLand), und
 // der Wagen hält dort nur, wenn der Ladestopp geplant ist (sonst lädt L, wie an der Säule eines Orts).
-import { nodes, edges, roads, places, deKind, deRev, straight, distKm, bearing, nodeTitle, stateOfNode, zubLen, routeGoal, COST, PACE } from './graph.js';
+import { nodes, edges, roads, places, deKind, deRev, straight, distKm, bearing, nodeTitle, stateOfNode, zubLen, routeGoal, routeGoalBis, routeFrom, excursion, COST, PACE } from './graph.js';
 import { plainName, hashKey } from '../world/kit/layout.js';
 import { LADEPARKS } from './data.js';
 import { vorOrt } from '../ortsform.js';
@@ -238,26 +238,29 @@ export function nearestParks() {
   return NEAR;
 }
 
-let NEAR_TOWNS = null;
+/** Die letzten Listen von ladeplaetzeVon: Zustand der Karte → Ladeplätze. */
+const VON = new Map();
 /**
- * Für jeden Zustand der Karte der nächste Ort über Straßen (eine Suche von allen Knoten mit Ort zugleich, einmal
- * gerechnet; je Knoten der Ort an der Ausfahrt, nodes[].places[0], durch den die Fahrt dort zuerst fährt): { place:
- * Int32Array (Index in places oder −1), km: Kartenkilometer bis zum Knoten }. Jeder Ort hat eine Ladesäule (postAt):
- * der Abstecher, wenn am Weg nichts in Reichweite ist (trip.js restsAhead).
+ * Alle Ladeparks und alle Ladesäulen (jeder Ort hat eine, postAt) mit den Kartenkilometern über Straßen von einem Zustand
+ * der Karte aus, die nächsten zuerst: { parks: [{ park (Index in PARKS), post: −1, km }], orte: [{ park: −1, post (Index
+ * in places), km }] }. km zählt bis zum Halt im Park und bis zum Brunnen des Orts, also samt Zubringer: Ein Knoten kann
+ * nah sein und sein Ort weit dahinter (Fränkisch-Crumbach liegt 14 km hinter seiner Ausfahrt). Gemerkt für die letzten
+ * paar Zustände (trip.js restsAhead).
  */
-export function nearestTowns() {
-  if (!NEAR_TOWNS) {
-    const goals = [];
-    const of = [];
-    nodes.forEach((nd, n) => {
-      if (!nd.places.length) return;
-      goals.push(stateOfNode(n));
-      of.push(nd.places[0].place);
-    });
-    const r = routeGoal(goals, { cost: 0, km: 0, secs: 0 }, true);
-    NEAR_TOWNS = { place: Int32Array.from(r.goalOf, (g) => (g >= 0 ? of[g] : -1)), km: r.km };
+export function ladeplaetzeVon(state) {
+  let r = VON.get(state);
+  if (!r) {
+    if (VON.size >= 8) VON.clear();
+    const bis = routeFrom(state, true).km;
+    const ex = parkExcursion().km;
+    const nah = (liste) => liste.filter((q) => isFinite(q.km)).sort((p, q) => p.km - q.km);
+    r = {
+      parks: nah(PARKS.map((p, park) => ({ park, post: -1, km: bis[stateOfNode(p.node)] + ex }))),
+      orte: nah(places.map((p) => ({ park: -1, post: p.i, km: bis[stateOfNode(p.node)] + excursion(p.i).km }))),
+    };
+    VON.set(state, r);
   }
-  return NEAR_TOWNS;
+  return r;
 }
 
 /**
@@ -266,6 +269,10 @@ export function nearestTowns() {
  */
 export function routeToPark(i, road = false) {
   return { ...routeGoal(stateOfNode(PARKS[i].node), parkExcursion(), road), place: -1, park: i };
+}
+/** routeToPark nur über Straßen, Stück für Stück gesucht (graph.js routeGoalBis). */
+export function routeToParkBis(i) {
+  return { ...routeGoalBis(stateOfNode(PARKS[i].node), parkExcursion(), true), place: -1, park: i };
 }
 
 /**

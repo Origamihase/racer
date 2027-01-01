@@ -16,6 +16,7 @@ import { nassUniforms } from '../world/road.js';
 import { platzDunst } from '../world/sky.js';
 import { ohneWurf } from '../util.js';
 import { NAH, carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
+import { vorVerfolgerbild, nachVerfolgerbild } from '../camera/verfolger.js';
 import { m } from '../scenes/context.js';
 import { SPIEGEL } from '../world/spiegel.js';
 import { fernZoom } from '../models/vehicles.js';
@@ -113,6 +114,7 @@ export let albumLast = null; // zuletzt aufgenommen (Prüfbilder, __MA.album): {
 // ui.beweisfoto) oder das Selfie vor der Großfamilie ({ selfie: Ortsdurchfahrt, fertig(url) }); aufgenommen wird es im nächsten
 // Bild vor der Welt (renderFrame)
 let photoRequest = null;
+let blitzerfoto = null;
 export function requestPhoto(o) {
   photoRequest = o;
 }
@@ -158,10 +160,13 @@ function renderWorld(cam, { cockpitOn, drops }) {
   renderer.setRenderTarget(m.worldRT);
   // Nur die Außenkamera des Platzes und das Album. Kein Umschalten im Spiegel oder bei der Weiterfahrt.
   const platz = !cockpitOn && (m.gegen.platz || cam === albumCam);
+  const folgt = !cockpitOn && cam === m.camera && m.verfolger;
   if (platz) platzDunst(true, m.game.weather?.level);
   try {
+    if (folgt) vorVerfolgerbild();
     renderer.render(m.scene, cam);
   } finally {
+    if (folgt) nachVerfolgerbild();
     if (platz) platzDunst(false);
   }
   renderer.setRenderTarget(null);
@@ -333,6 +338,14 @@ function durchgaenge(cockpitOn) {
     tesla.root.visible = false;
     cockpit.rear.render(renderer, scene, localToWorld, simT, m.settings.quality, redrawAll);
   }
+  // Schon der Aufruf von toBlob kann 15 ms dauern. Erst im Bild nach dem Blitz
+  // kodieren, bevor ein neues Foto dieselbe Leinwand beschreibt. toBlob nimmt
+  // die Pixel beim Aufruf auf, auch wenn das JPEG erst später ankommt.
+  if (blitzerfoto) {
+    const { kmh, clock } = blitzerfoto;
+    blitzerfoto = null;
+    encodePicture(photoCanvas, 'image/jpeg', 0.82).then((url) => m.ui.photo(url, kmh, clock));
+  }
   if (photoRequest) {
     // Fotos stellen Figuren und Blitzlicht um: Sie rechnen die Lagen selbst, und danach gilt wieder die Fahrt
     scene.matrixWorldAutoUpdate = true;
@@ -474,8 +487,7 @@ function takePhoto({ kmh, clock, limit = 120 }) {
   photoCtx.font = 'bold 17px "Courier New", monospace';
   photoCtx.textAlign = 'left';
   photoCtx.fillText(`${kmh} km/h   ${clock}   ERLAUBT ${limit}`, 10, 260);
-  // kodiert wird abseits des Bildes (Audit 3, Befund 13): toBlob nimmt den Inhalt jetzt, das JPEG kommt ein paar ms später
-  encodePicture(photoCanvas, 'image/jpeg', 0.82).then((url) => m.ui.photo(url, kmh, clock));
+  blitzerfoto = { kmh, clock };
 }
 
 /**

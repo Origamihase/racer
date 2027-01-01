@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fmtNum, fmtCent } from '../src/util.js';
 import { vorOrt } from '../src/ortsform.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { SCHOENNBRUN, ABSPANN_REISE, GAGS, SHOP, shopPrice, fillTemplate, viewerName } from '../src/data.js';
+import { SCHOENNBRUN, ABSPANN_REISE, GAGS, SHOP, shopPrice, fillTemplate } from '../src/data.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { SPORT } from '../src/game/rubriken.js';
 import { drawSchoennbrunLogo } from '../src/ui/schoennbrun.js';
@@ -1213,18 +1213,26 @@ function fakeGame(secs, { gate = true } = {}) {
 }
 
 // --- Grundregel: mit und ohne Gags derselbe Stream -----------------------------------------------------------------
-// (Zweimal hört der Chat auf sich selbst, da zählen auch die Zeilen der Gags: Als neu begrüßt wird nur, wer noch nichts
-// geschrieben hat – R70-A4, stream.js neuerName –, und „Chat schweigt“ steht nur da, wenn er das tut – R70-A12, chatStill.
-// Hier behält deshalb jeder den gewürfelten Namen, und still ist es nie)
+// (Dreimal hört der Chat auf sich selbst, da zählen auch die Zeilen der Gags: Neu ist nur, wer noch nichts geschrieben hat
+// – R70-A4, stream.js bekannte –, „Chat schweigt“ steht nur da, wenn er das tut – R70-A12, chatStill –, und was eben fiel,
+// erzählt er nicht gleich noch einmal – R83-A51, game.js gefallen. Hier zählt deshalb nicht, wer schon schrieb, still ist es
+// nie, und er merkt sich keine Geschichte: Ohne das dritte waren von 40 weiteren Verschiebungen sieben rot, denn nach einem
+// Gag mit Elsa kam im Chat eine andere Zeile. Bis 01.01.2027 stand das erste nur bei neuerName. Nach dem Kauf einer
+// Sprachdurchsage fragt aber auch ereignisse.js updateDurchsagen danach: Springt für sie eine andere ein, darf „meine erste
+// Spende“ nur von jemandem kommen, der noch nichts schrieb. Mit der Verschiebung 1 schrieb der Käufer vorher einen Gag)
 {
   const run = (on) => {
     const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
     sim.game.gags.on = on;
-    sim.game.neuerName = (name = viewerName()) => name;
-    sim.game.chatStill = () => false;
-    sim.step(900);
     const g = sim.game;
-    return { log: sim.log, money: g.money, mood: g.mood, s: g.player.s, tv: sim.log.tv.length };
+    const bekannte = g.bekannte;
+    g.bekannte = function () {
+      return bekannte.call(Object.create(this, { schrieb: { value: [] } }));
+    };
+    g.chatStill = () => false;
+    g.gefallen = () => {};
+    sim.step(900);
+    return { log: sim.log, money: g.money, mood: g.eco.peek().mood, s: g.player.s, tv: sim.log.tv.length };
   };
   const a = run(true);
   const b = run(false);
@@ -1233,6 +1241,7 @@ function fakeGame(secs, { gate = true } = {}) {
   const pb = plain(b.log);
   const diff = pa.findIndex((x, i) => x !== pb[i]);
   ok(pa.length === pb.length && diff < 0, `Gags verändern den Stream: ${pa.length} gegen ${pb.length} Zeilen, erste Abweichung ${pa[diff]} / ${pb[diff]}`);
+  ok(Number.isFinite(a.mood), `Stimmung nicht gemessen: ${a.mood}`); // (bis 01.01.2027 verglich die Prüfung zweimal undefined)
   ok(a.money === b.money && a.mood === b.mood && a.s === b.s && a.tv === b.tv, `Gags verändern Geld, Stimmung oder Fahrt: ${a.money}/${b.money} ${a.mood}/${b.mood} ${a.s}/${b.s}`);
   ok(b.log.chat.every((m) => !m.gag), 'Gags abgeschaltet und doch im Chat');
   const gags = a.log.chat.filter((m) => m.gag).length;

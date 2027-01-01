@@ -85,7 +85,7 @@ const kante = (plan, side) => (side > 0 ? () => STREET.curbR : (plan.gehweg?.kan
  * aufgeht (rc, rh: 0 unter einer Markise), ob man durchkommt (ok) und von wo bis wo (in d) nichts steht, wenn beide Spuren
  * nebeneinander frei liegen (von, bis: Dort kann man umkehren).
  */
-export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
+export function* gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
   const { takt, halb, vorbei, davor, rand, spur, steil } = WEG;
   const N = Math.floor(plan.len / takt) + 1;
   const kerb = kante(plan, side);
@@ -182,6 +182,8 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
     }
   };
   band(c, (i) => G[0][i], (i) => Math.min(G[1][i], G[3][i] - vorbei), spur[0]);
+  // Auf langen Gehwegen kosten schon die 24 Durchgänge je Spur mehrere Millisekunden.
+  yield;
   // (wo der Weg schräg läuft, liegen die Spuren quer zu ihm enger beieinander)
   const ort = (i) => kerb(i * takt) + side * c[i];
   const quer = c.map((_, i) => (ok[i - 1] && ok[i + 1] ? vorbei * Math.hypot(1, (ort(i + 1) - ort(i - 1)) / (2 * takt)) : vorbei));
@@ -691,7 +693,7 @@ export function* lebenPlanen(plan, angaben, { uhr = 840, platz = [], fans = [] }
   for (const q of plan.squares) if (q.kind !== 'extra') halt.push([q.u0 - 24, q.u1 + 24]);
   const uebrig = [];
   for (const side of [1, -1]) {
-    const G = gehweg(plan, infoOf, side, fest);
+    const G = yield* gehweg(plan, infoOf, side, fest);
     yield;
     const bahnen = gehwegBahnen(G, side, r, halt);
     yield;

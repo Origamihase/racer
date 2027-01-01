@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { curveAt, curveOffset } from '../curve.js';
 import { Chassis, CHASSIS } from '../game/chassis.js';
 import { ORBIT, createOrbitCam } from '../camera/orbit.js';
+import { hebeBlick, resetVerfolger } from '../camera/verfolger.js';
 import { crossSection } from '../world/xxl/roadkit.js';
 import { squareOf } from '../world/xxl/plan.js';
 import { clamp, easeInOut } from '../util.js';
@@ -84,6 +85,7 @@ export function speedFov(kmh, dt) {
  * gehört, bleibt: orbitCam/orbit (einmal gebaut, ihr Zustand beginnt mit drone.init neu), fovWant (das Fenster).
  */
 export function resetKameras() {
+  resetVerfolger();
   fovAdd = 0;
   lookAhead.yaw = 0;
   lookAhead.pitch = 0;
@@ -224,6 +226,7 @@ export function orbitBounds(trip, s, out, weg = 0) {
 export function placeDrone(dt, mode) {
   const p = m.game.player;
   const camera = m.camera;
+  const frisch = !drone.init;
   let pos;
   let look;
   if (mode === 'orbit') {
@@ -286,7 +289,14 @@ export function placeDrone(dt, mode) {
   camera.position.copy(drone.pos);
   if (m.cockpit.shake > 0) camera.position.y += Math.sin(m.stateT * 60) * m.cockpit.shake * 0.08;
   camera.lookAt(drone.look);
-  setFov(50, QUER, NAH.fahrt);
+  let fov = 50;
+  if (mode === 'follow' && m.verfolger) {
+    // Flugbahn und Schwenk bleiben unverändert. Nur das Auge steigt, nach dem lookAt.
+    const heck = tmpV.set(0, 0, p.len / 2).applyMatrix4(carMatrix);
+    const hub = hebeBlick(dt, frisch, camera.position, heck, m.traffic.cars, NAH.fahrt, window.innerWidth / window.innerHeight);
+    fov += 16 * hub;
+  } else resetVerfolger();
+  setFov(fov, QUER, NAH.fahrt);
 }
 
 /** Kamera zwischen Schlüsseln ({t, pos, look} im Rahmen des Wagens) zur Zeit t. */

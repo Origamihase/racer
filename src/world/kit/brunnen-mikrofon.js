@@ -232,7 +232,7 @@ function platz(b, pass) {
   });
 }
 
-export function mikrofonbrunnen(b, pass) {
+export function* mikrofonbrunnen(b, pass) {
   const { F } = b;
   paving(b, 4.3, { col: mix(PAL.cobble, CITY.sand, 0.47), kerb: PAL.chalk, seg: 64 });
   if (!b.lod) {
@@ -243,10 +243,15 @@ export function mikrofonbrunnen(b, pass) {
       kreis(38, 0, (x, z, a) => b.at(0, 0, 0, a, () => F.box(0, 0.084, r + 0.13, 0.014, 0.009, 0.25, fuge)), i % 2 ? PI / 38 : 0);
     }
   }
+  yield;
   beckenrand(b);
+  yield;
   kaskaden(b);
+  yield;
   stadt(b);
+  yield;
   mikrofon(b);
+  yield;
   platz(b, pass);
   return { w: 8.6, d: 8.6, h: 4.93, r: 4.3, water: wasser, size: 'klein', cam: { pos: [1.32, 1.82, 6.61], look: [0, 2.41, 0] } };
 }

@@ -27,6 +27,7 @@
 // Diese Datei kennt keine Grafik und läuft auch unter Node (tools/course-test.mjs). Die Karte bekommt sie von
 // außen (new Course({ planner: new MapPlanner({ graph, shapes }) })): so laden die Prüfstände ohne Karte nicht die
 // ganzen Kartendaten.
+import { kreuzDrehung } from '../map/kreuzbogen.js';
 
 /**
  * Maße der Knotenpunkte aus trip.js (J), hier abgeschrieben, weil trip.js die ganze Karte lädt.
@@ -1774,22 +1775,23 @@ export class MapPlanner {
    * Kurs (Kartenrahmen) der Straße, auf die es nach dem Abschnitt weitergeht, oder null. Was schon auf dem Weg liegt,
    * gilt (this.sure = true); sonst so, wie die Fahrt jetzt weiterplanen würde (this.sure = false: der Entwurf merkt
    * sich die Vorhersage und wird neu gemacht, wenn sie sich ändert, siehe Course.refresh). Nur für den Kurs:
-   * Ruhezonen hängen nie davon ab.
+   * Ruhezonen hängen nie davon ab. this.aus: ihre gerichtete Kante (−1: keine, etwa zu einem Ort).
    */
   nextHead(sec, trip, path) {
     const G = this.graph;
     this.sure = true;
+    this.aus = -1;
     if (!path || !G) return null;
     const L = path.sections;
     for (let k = L.indexOf(sec) + 1; k < L.length; k++) {
       const c = L[k];
-      if (c.de >= 0 && (c.kind === 'auf' || c.kind === 'ab' || c.kind === 'land')) return this.headStart(c.de);
+      if (c.de >= 0 && (c.kind === 'auf' || c.kind === 'ab' || c.kind === 'land')) return this.headStart((this.aus = c.de));
       if (c.kind === 'zub' && !c.back && c.place >= 0) return this.placeHead(c);
       if (c.kind === 'term') return null;
     }
     this.sure = false;
     const pick = trip ? trip.pickNext(path) : null;
-    if (pick && !pick.goal && pick.t && pick.t.type === 'enter' && G.edgeLen(G.deEdge(pick.t.de)) > 0) return this.headStart(pick.t.de);
+    if (pick && !pick.goal && pick.t && pick.t.type === 'enter' && G.edgeLen(G.deEdge(pick.t.de)) > 0) return this.headStart((this.aus = pick.t.de));
     return null;
   }
 
@@ -1899,23 +1901,18 @@ export class MapPlanner {
       }
     } else if (kind === 'conn') {
       // Verbindungsfahrbahn im Kreuz: nach rechts ein weiter Bogen, nach links die Schleife des Kleeblatts (270°
-      // rechtsherum), fast geradeaus ein Schwung über die Brücke, Kehrtwende als Halbkreis
+      // rechtsherum), fast geradeaus ein Schwung über die Brücke, Kehrtwende als Halbkreis. Wo es eine Schleife ist, sagt
+      // dieselbe Regel, nach der auch die Karte ihre Linie zeichnet (map/kreuzbogen.js)
       const h = this.nextHead(sec, trip, path);
       if (!this.sure) P.guess = { h };
       const phi = h === null ? 0 : wrap(h - P.th0);
+      const K = h !== null && sec.ein >= 0 && this.aus >= 0 ? kreuzDrehung(G, sec.ein, this.aus, G.linksIn(G.nodes[sec.node].cc)) : null;
+      net = K ? phi - TAU * Math.round((phi + K.rest + K.schleife) / TAU) : phi;
       const r = rng(hash(this.seed, sec.node | 0, 21));
       const avail = hi - lo;
-      const mid = (lo + hi) / 2;
-      const loopR = (A) => (avail - t) / Math.abs(A);
-      if (phi > PI * 0.4 && loopR(phi - TAU) >= 180) {
-        net = phi - TAU;
-        bend(net, mid, 1 / Math.min(300, loopR(net)));
-      } else if (Math.abs(phi) >= PI * 0.4) {
-        net = phi;
-        bend(phi, mid, 1 / clamp(loopR(phi), 180, 300));
-      } else {
+      if (Math.abs(net) >= PI * 0.4) bend(net, (lo + hi) / 2, 1 / clamp((avail - t) / Math.abs(net), 180, 300));
+      else {
         // flacher Winkel: erst sacht in die Gegenrichtung, dann der große Schwung
-        net = phi;
         const sg = Math.abs(phi) > 0.05 ? Math.sign(phi) : hash(sec.node | 0, 3) & 1 ? 1 : -1;
         const main = sg * clamp(Math.abs(phi) + 0.8, 1.05, PI / 2);
         bend(phi - main, lo + avail * 0.27, 1 / between(r, 380, 520));

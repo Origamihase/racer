@@ -28,20 +28,20 @@ const wechselnde = edges.filter((e) => e.nummern);
 // hier ein, wenn es sie in diesem Land gibt; heißt sie dort anders, gehört sie in tools/map/nummern.mjs.
 const NUMMERN = {
   DE: {
-    ab: 'A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A17 A19 A20 A21 A23 A24 A27 A28 A29 A30 A31 A33 A36 A38 A39 A40 A43 A44 A45 A46 A48 A49 A52 A57 A59 A60 A61 A62 A63 A64 A65 A66 A67 A70 A71 A72 A73 A81 A92 A93 A95 A96 A99 A111 A113 A115 A215 A320 A480 A562 A565 A661',
-    land: 'B1 B2 B3 B4 B5 B9 B17 B20 B27 B28 B30 B31 B33 B34 B42 B49 B53 B54 B73 B76 B80 B83 B96 B105 B170 B191 B194 B196 B203 B217 B242 B244 B254 B279 B308 B310 B317 B318',
+    ab: 'A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A17 A19 A20 A21 A23 A24 A27 A28 A29 A30 A31 A33 A36 A38 A39 A40 A43 A44 A45 A46 A48 A49 A52 A57 A59 A60 A61 A62 A63 A64 A65 A66 A67 A70 A71 A72 A73 A81 A92 A93 A95 A96 A99 A111 A113 A115 A215 A391 A445 A480 A562 A565 A661',
+    land: 'B1 B2 B3 B4 B5 B9 B10 B17 B20 B27 B28 B30 B31 B33 B34 B42 B49 B53 B54 B73 B76 B80 B83 B96 B105 B170 B191 B194 B196 B203 B217 B242 B244 B254 B279 B308 B310 B317 B318',
   },
   AT: { ab: 'A1 A2 A5 A8 A9 A10 A11 A12 A13 A14 S16', land: 'B171 B177 B179 B180 B189' },
   CH: { ab: 'A1 A2 A3 A4 A6 A7 A8 A13', land: 'A28 H1 H13 H27 H28 Berninapass' },
   LI: { ab: 'A13' }, // die Anschlussstelle Vaduz liegt an der A13 auf dem Schweizer Ufer des Rheins
   IT: { ab: 'A1 A2 A3 A4 A6 A7 A9 A10 A11 A12 A18 A19 A20 A21 A22 A29', land: 'SS13 SS36 SS38 SS49 SS51 Berninapass' },
-  FR: { ab: 'A1 A4 A6 A7 A8 A9 A10 A16 A22 A26 A31 A35 A36 A40 A42 A54 A61 A62 A63', land: 'M352' },
+  FR: { ab: 'A1 A4 A6 A7 A8 A9 A10 A16 A22 A26 A31 A35 A36 A40 A42 A54 A61 A62 A63 A320', land: 'M352' },
   MC: { ab: 'A8' }, // Monaco hat keine eigenen Nummern, die Schilder dort zeigen zur französischen A8
   ES: { ab: 'A-1 A-2 A-3 A-5 A-7 AP-1 AP-2 AP-7 AP-8 AP-68 TF-1' },
   PT: { ab: 'A2 A6' },
   LU: { ab: 'A1 A3 A6' },
   BE: { ab: 'E17 E19 E25 E34 E40 E411' }, // Belgien schildert seine Autobahnen mit den Nummern der Europastraßen aus
-  NL: { ab: 'A1 A2 A12 A16 A20 A35 A50 A67 A73 A74', land: 'N35 N325' },
+  NL: { ab: 'A1 A2 A12 A16 A20 A35 A50 A67 A73 A74 A77', land: 'N35 N325' },
   GB: { ab: 'A9 M1 M6 M20 M62 M74' },
   DK: { ab: 'E20 E39 E45 E47' },
   SE: { ab: 'E4 E6 E20 E22 Rv40' },

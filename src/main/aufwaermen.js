@@ -133,6 +133,19 @@ function* warmPrograms() {
   fern.frustumCulled = false;
   fern.position.set(0, -50, 0);
   warmGroup.add(fern);
+  // Schert Mini Adam vor dem Lkw ein, braucht die Drohne den Lack samt Palette und die Ladung
+  // des Tiefladers auch durchscheinend. Beide Programme entstanden sonst erst mitten im Spurwechsel.
+  ohneWurf(() => {
+    const lack = fernMuster();
+    lack.material.transparent = true;
+    const ladung = new THREE.Mesh(lack.geometry.clone(), W.std({ vertexColors: true, transparent: true }));
+    ladung.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
+    for (const o of [lack, ladung]) {
+      o.frustumCulled = false;
+      o.position.set(0, -50, 0);
+      warmGroup.add(o);
+    }
+  });
   // die stehenden Wagen der Orte
   const steht = ohneWurf(standMuster);
   steht.position.set(0, -50, 0);

@@ -1,7 +1,7 @@
 # Die Karte von „Navi ferngesteuert XXL“
 
-`netz.json` ist die Quelle der Spielkarte: 426 Orte aus dem SkylineTV-LIVE-Wiki und die erträumte SkylineTV-LIVE-Stadt, 892 Knoten (Ausfahrten, Kreuze,
-Endpunkte, 236 Rasthöfe), 256 Straßen und 1096 Etappen mit zusammen rund 65.900 km Autobahnen und Landstraßen von Lappland bis
+`netz.json` ist die Quelle der Spielkarte: 426 Orte aus dem SkylineTV-LIVE-Wiki und die erträumte SkylineTV-LIVE-Stadt, 902 Knoten (Ausfahrten, Kreuze,
+Endpunkte, 236 Rasthöfe), 260 Straßen und 1113 Etappen mit zusammen rund 65.600 km Autobahnen und Landstraßen von Lappland bis
 Malta, in den USA und Japan, dazu Fähren, Autozüge und Luftfracht ab Frankfurt.
 
     npm run map     # netz.json → src/map/data.js und src/map/shapes.js (kompakte Daten für das Spiel)
@@ -310,6 +310,28 @@ Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
     node tools/map/ladeparks.mjs
     npm run map
 
+### Übergänge (`uebergaenge.py`)
+
+Zwei Straßen, die sich in `netz.json` nur kreuzen, haben keinen gemeinsamen Knoten: Dort kann niemand abbiegen, und das
+Navi fährt außen herum. `uebergaenge.py` setzt an den echten Kreuzen und Ausfahrten einen Knoten auf beide Linien (Freyming,
+Werl, Schweich, Hamburg-Heimfeld, Rijkevoort, Køge, Tortona, Toledo in Ohio), lässt Straßen enden, wo sie in Wirklichkeit
+enden, und baut vier kurze Straßen, die bisher fehlten (B10 in Ulm, B10 in Karlsruhe, A391 durch Braunschweig, B4 durch
+Hamburg; ihr Weg nach OpenStreetMap). Gefunden sind sie mit dem Vergleich aller Wege zwischen 324 Orten gegen das Straßennetz
+aus OpenStreetMap: Von 82.548 Wegen waren 1.662 über anderthalbmal so lang wie in Wirklichkeit und mehr als 40 km länger,
+jetzt sind es 1.013. Bei den übrigen fehlt der Karte meist eine Bundesstraße.
+
+Der Lauf (einmalig; was schon geteilt ist, bleibt), danach stimmen Ladeparks und Wasser nicht mehr und werden nachgezogen:
+
+    python3 tools/map/quelle/uebergaenge.py tools/map/netz.json <Arbeitsordner>
+    npm run map
+    node tools/map/ladeparks.mjs
+    npm run map
+    node tools/map/wasser-nachziehen.mjs
+
+Läuft eine Linie vor dem Knoten auf der anderen, schwenkt sie auf einen eigenen Kurs, und `"fein"` in `netz.json` hält diesen
+Bogen auch in der groben Linie des Navis. `tools/uebergang-test.mjs` prüft jede Kreuzung der Karte und führt die Ausnahmen
+mit ihrem Grund.
+
 ### Straßennummern (`nummern.mjs`)
 
 Eine Straße in `netz.json` ist ein durchgehender Linienzug mit einem Namen (`roadLabel` in `export.mjs`). In
@@ -337,6 +359,27 @@ Wo in Wirklichkeit nur eine Landesstraße fährt, die auf deutschen Schildern ke
 Binz – Prora, Haunetal – Bad Hersfeld), bleibt die Bundesstraße, von der sie abgeht. `tools/nummern-test.mjs` prüft, dass
 an jedem Knoten eine Nummer steht, die es in seinem Land gibt, und dass jede neue Etappe über eine Grenze entschieden ist.
 
+### Fernziele (`fernziele.mjs`)
+
+Auf jedem blauen Schild und im Navi steht hinter der Nummer das Fernziel in Fahrtrichtung („A2 Hannover“). `export.mjs`
+nimmt den nächsten Ort ab 100.000 Einwohnern an dieser Straße (`towards`). Seit die Autobahnen im Ring um die Großstädte
+laufen (`ringe.py`), heißt an 22 davon kein Knoten mehr wie die Stadt, und viele Autobahnen enden an einem Kreuz. Für 78
+Straßen nennt deshalb `fernziele.mjs` die Ziele in Fahrtrichtung und den Knoten, bis zu dem jedes gilt; `export.mjs`
+bricht ab, wenn es einen davon nicht mehr gibt. In `EDGES` steht das Ziel als Knoten oder, wenn an dieser Straße keiner
+so heißt, als Ort (-1 - Platz in `PLACES`). Schilder, Navi, OMI und Entfernungstafeln fragen nur `deTowards`
+(`graph.js`).
+
+Die Unterlage liest dieses Skript aus OpenStreetMap (über Overture Maps, gut eine Minute):
+
+    python3 -I tools/map/quelle/fernziele.py --arbeit <Arbeitsordner>
+
+Es zählt, welche Stadt des Spiels wie oft auf den Wegweisern längs jeder deutschen Autobahnetappe steht. Im Lauf vom
+01.01.2027 (90.416 Angaben) steht das Fernziel des Spiels auf 909 der 946 Etappen und Richtungen mit Schildern; die
+übrigen 37 liegen meist unmittelbar vor der Stadt, wo die echten Schilder schon die nächste nennen. Die Grenzübergänge
+D8, E40 und AP-7 und die Bundesstraßen sind von Hand ergänzt: Sie enden an einem Kreuz oder an der Anschlussstelle einer
+Großstadt, dort gilt die Stadt dahinter. `tools/wegweiser-test.mjs` prüft, dass nirgends ein Kreuz als Ziel steht, dass
+man jedem Ziel näher kommt und dass jede Großstadt am Ring vorkommt.
+
 ### Quellen und Lizenzen
 
 - Straßenverläufe: Natural Earth (gemeinfrei)
@@ -349,8 +392,8 @@ an jedem Knoten eine Nummer steht, die es in seinem Land gibt, und dass jede neu
 - Flüsse in Europa: OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), über Overture Maps; `src/map/water-data.js`
   ist eine daraus abgeleitete Datenbank und steht damit unter der Open Database License
   (https://opendatacommons.org/licenses/odbl/). Seen und die Flüsse außerhalb Europas: Natural Earth (gemeinfrei)
-- Straßennummern je Etappe (`nummern.mjs`, `NUMMERN` in `src/map/data.js`): ebenfalls OpenStreetMap über Overture Maps
-  (© OpenStreetMap-Mitwirkende, ODbL)
+- Straßennummern je Etappe (`nummern.mjs`, `NUMMERN` in `src/map/data.js`) und Fernziele der deutschen Autobahnen
+  (`fernziele.mjs`): ebenfalls OpenStreetMap über Overture Maps (© OpenStreetMap-Mitwirkende, ODbL)
 - Farbe des Bodens: Sentinel-2 L2A (Copernicus, als Cloud-Optimized GeoTIFF von Element 84 auf AWS Open Data):
   Contains modified Copernicus Sentinel data 2019–2021, Copernicus Sentinel data licence
   (https://ads.atmosphere.copernicus.eu/licences/ec-sentinel); ausgewählt mit ESA WorldCover 2021
@@ -394,6 +437,8 @@ Was die Karte als Flussquerung zeigt, ist in der Welt eine Brücke, und umgekehr
   github.com/nvkelso/natural-earth-vector).
 - Danach der Abgleich mit dem Straßennetz (`wasser-netz.mjs`: Wasser, das nur über vereinfachte Straßen pendelt,
   rückt beiseite; Knoten bleiben 1,1 km, Orte 0,4 km weit trocken) und das Packen.
+- Ändert sich später nur das Netz, genügt `node tools/map/wasser-nachziehen.mjs`: derselbe Abgleich auf dem fertigen Wasser,
+  ohne die Quelldaten. Er schreibt nur die Stücke neu, die zur Seite rücken.
 
 ## Landschaft (`landschaft.mjs` → `src/map/landscape-data.js`)
 

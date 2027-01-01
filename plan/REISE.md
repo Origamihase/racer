@@ -16,6 +16,8 @@ kann sich Adam auch gleich Popcorn mit der Strom-Tankstelle machen.“ Stand heu
   (20.11.2026). Laden kostet Geld und steht auf der Rechnung (25.11.2026).
 - Wird der Akku knapp, nennt OMI den nächsten Ladeplatz in Reichweite mit Entfernung (`src/game/akku.js`); ein
   Ladestopp lässt sich einplanen, das Navi kündigt ihn an wie eine Ausfahrt.
+- Taste L nimmt den nächsten Ladeplatz der ganzen Karte, den der Akku schafft, auch abseits des Wegs; einer am Weg geht
+  vor, wenn er höchstens 5 km weiter weg ist (11.12.2026 und 1.1.2027, `tools/ladewahl-test.mjs`).
 - Der Stopp ist eine kurze, überspringbare Szene: andocken, Zeitraffer, Mini Adam holt einen Bananensaft (danach
   ein paar Sekunden Zuckerschub) und macht Popcorn an der Säule – der Klassiker „Haushaltsgeräte an der E-Säule
   testen“. Die Popcornmaschine gibt es nur in dieser Szene (Adam bringt sie mit, 25.11.2026).

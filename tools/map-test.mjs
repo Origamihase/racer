@@ -308,18 +308,16 @@ for (const scale of SCALES) {
 // --- Keine Haarnadeln im gefahrenen Weg: Ortsbesuche (meist liegt der Knoten genau in der Ortsmitte, die Rampe
 // verlässt die Autobahn also hinter ihr), Wenden an Kreuzen, Start im Ort. Eine Haarnadel: der Kurs dreht sich auf
 // höchstens 400 m Weg um mehr als 150 Grad. Gewollte Wenden im Kreisverkehr einer Ortsdurchfahrt zählen nicht.
-// Die Prüfung hängt an ihren 16 Fahrten: die Ziele kommen aus den Reisekilometern (15–150 km), mit anderen
-// Startwerten findet sie Haarnadeln, die in der Zeichnung der Karte liegen (beim Ausbau im Integrationsprotokoll als offen vermerkt, 19.11.2026).
-// Seit den Autobahnringen (26.11.2026) und dem weiten Bogen, wenn der Anschluss hinter dem Stift liegt
-// (navroute.js sectionPieces), finden je 16 Fahrten mit sechs Startwerten zusammen 10 statt 30 Haarnadeln; die alten
-// Startwerte ab 505 treffen davon sechs (Auffahrt Görlitz, Füssen, Schaffhausen), die ab 3505 keine.
+// Bis zum 1.1.2027 hing die Prüfung an ihren Startwerten: Die Fahrten ab 505, 1505, 2505 und 3505 trafen auf 11.800 km neun
+// Haarnadeln, die in der Zeichnung der Karte lagen. Seit die Linie keine Runden mehr dreht (Code-Audit 11, R84-A182:
+// navroute.js dubins, einfaedeln, kreuzweg; geprüft in kringel-test), ist es noch eine, am Ufer hinter Konstanz (ab 2505).
 {
   let pins = 0;
   let km = 0;
   const towns = new Set();
   const where = [];
-  for (let r = 0; r < 16; r++) {
-    const R = rng(3505 + r);
+  for (const r of [505, 1505, 3505].flatMap((s) => Array.from({ length: 16 }, (_, k) => s + k))) {
+    const R = rng(r);
     const demo = new MapDemo({ start: Math.floor(R() * nodes.length), rng: R });
     // nahe Ziele (15–150 km), damit viele Orte angefahren werden
     const near = () => {
@@ -367,7 +365,7 @@ for (const scale of SCALES) {
       last = [P.x, P.y];
     }
   }
-  ok(km > 1000 && towns.size >= 16, `Haarnadel-Prüfung fährt zu wenig: ${km.toFixed(0)} km, ${towns.size} Ortsdurchfahrten`);
+  ok(km > 5000 && towns.size >= 48, `Haarnadel-Prüfung fährt zu wenig: ${km.toFixed(0)} km, ${towns.size} Ortsdurchfahrten`);
   ok(pins === 0, `Haarnadeln im Navi-Weg: ${pins} auf ${km.toFixed(0)} km (${where.slice(0, 6).join(', ')})`);
 }
 
@@ -1891,10 +1889,11 @@ const buchWarp = () => {
       .filter((f) => /\bsignName\(/.test(src(f)));
     ok(!callers.length, 'Ein Name je Ort: Kurznamen des Stadtbaukastens in ' + callers.join(', '));
     // die Ansage im HUD steht auf dem Handy in einer Spalte von rund 240 Bildpunkten: dort passt kaum ein Name in eine
-    // Zeile. Weder ihre Regel noch die ihres Texts hält ihn deshalb in einer Zeile oder setzt Auslassungspunkte
+    // Zeile. Weder ihre Regel noch die ihres Texts hält ihn deshalb in einer Zeile oder setzt Auslassungspunkte (wo er
+    // umbricht, misst die Klick-Probe im Browser: naviAmHandy)
     const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8');
     const rule = (sel) => (css.match(new RegExp('^' + sel.replace(/\./g, '\\.') + ' \\{([^}]*)\\}', 'm')) || [])[1] || '';
-    ok(/overflow-wrap: anywhere/.test(rule('.navi-turn-text')) && !/nowrap|text-overflow|line-clamp/.test(rule('.navi-turn') + rule('.navi-turn-text')), 'Ein Name je Ort: die Ansage im HUD kürzt den Namen (.navi-turn in docs/style.css)');
+    ok(/overflow-wrap: break-word/.test(rule('.navi-turn-text')) && !/nowrap|text-overflow|line-clamp/.test(rule('.navi-turn') + rule('.navi-turn-text')), 'Ein Name je Ort: die Ansage im HUD kürzt den Namen (.navi-turn in docs/style.css)');
     console.log('  Ein Name je Ort: ' + JSON.stringify(e));
   }
   // Die Zeile unten gehört der Fahrt (Audit 8, Befund K4, 16.12.2026): Der NaviScreen lebt so lange wie das Cockpit,

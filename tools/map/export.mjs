@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { FERNZIELE } from './fernziele.mjs';
 import { NUMMERN as WECHSEL } from './nummern.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -33,6 +34,10 @@ const GROB_KM = 1.5;
 // Uferstraßen (netz.json "ufer", quelle/ufer.py) laufen 0,4 km neben einem Fluss: grob auf 1,5 km schnitte ihre Linie
 // die Bögen des Flusses (Brücken, die es nicht gibt); sie bleiben so fein
 const GROB_UFER_KM = 0.08;
+// Vor einem Kreuz, an dem zwei Linien sonst aufeinander lägen (netz.json "fein": [km am Anfang, km am Ende],
+// quelle/uebergaenge.py), bleibt die grobe Linie so fein: Sonst ginge ihr Bogen in 1,5 km Genauigkeit unter, und das Navi
+// zeichnete die Verbindung als Haarnadel
+const GROB_KREUZ_KM = 0.1;
 const rund = (x, stellen) => Math.round(x * 10 ** stellen) / 10 ** stellen;
 // Höchste Steigung je Straßenart (eine Quelle mit der Höhenaufbereitung: quelle/regeln.json); die gerasterte Lage
 // darf sie nicht verschärfen.
@@ -327,18 +332,51 @@ function roadLabel(r) {
 const roadIdx = new Map(netz.roads.map((r, i) => [r.id, i]));
 const ROADS = netz.roads.map((r) => [r.id, roadLabel(r), KINDS.indexOf(r.kind), r.cc, r.nodes.map((n) => nodeIdx.get(n))]);
 
-// --- Fernziele für die Schilder: der nächste große Ort in Fahrtrichtung -------------------------------------
+// --- Fernziele für die Schilder: was auf den echten steht (fernziele.mjs), sonst der nächste große Ort in Fahrtrichtung ---
 const popOf = (ni) => NODES[ni][6];
-function towards(roadNodes, from, step) {
+// Ein Ziel ist ein Knoten (sein Platz in NODES) oder ein Ort (-1 - sein Platz in PLACES), wenn an dieser Straße kein Knoten
+// so heißt: Hamburg, Köln und 20 weitere Großstädte hängen an einer Anschlussstelle ihres Autobahnrings.
+const ortNamens = new Map(PLACES.map((p, i) => [p[1], -1 - i]));
+/** Die Zielliste einer Straße in Fahrtrichtung: [[Ziel, Platz in kette, bis zu dem es gilt] …]; kette: ihre Knoten in Fahrtrichtung. */
+function zielliste(road, angaben, kette) {
+  const platz = (name, ab) => {
+    const i = kette.findIndex((n, k) => k >= ab && (NODES[n][0] === name || NODES[n][1] === name));
+    if (i < 0) throw new Error(`fernziele.mjs: ${road} führt hinter dem letzten Ziel nicht mehr über ${name}`);
+    return i;
+  };
+  let bisher = 0;
+  return angaben.map((angabe, j) => {
+    const [name, bis] = angabe.split(' bis ');
+    const unterwegs = kette.find((n) => NODES[n][1] === name);
+    const irgendwo = NODES.findIndex((n) => n[1] === name);
+    const ziel = unterwegs ?? ortNamens.get(name) ?? (irgendwo < 0 ? undefined : irgendwo);
+    if (ziel === undefined) throw new Error(`fernziele.mjs: ${road}, ${name} gibt es nicht`);
+    const ende = j === angaben.length - 1 ? kette.length - 1 : platz(bis ?? name, bisher + 1);
+    bisher = ende;
+    return [ziel, ende];
+  });
+}
+const ZIELE = ROADS.map(([id, , , , rn]) => {
+  const [hin, her] = FERNZIELE[id] ?? [];
+  return [hin && zielliste(id, hin, rn), her && zielliste(id, her, [...rn].reverse())];
+});
+for (const id of Object.keys(FERNZIELE)) if (!roadIdx.has(id)) throw new Error('fernziele.mjs: unbekannte Straße ' + id);
+function towards(r, from, step) {
   // from: Index des Knotens, auf den die Kante zuläuft
+  const rn = ROADS[r][4];
+  const liste = ZIELE[r][step > 0 ? 0 : 1];
+  if (liste) {
+    const k = step > 0 ? from : rn.length - 1 - from;
+    return liste.find(([, ende]) => k <= ende)[0];
+  }
   let best = -1;
-  for (let i = from; i >= 0 && i < roadNodes.length; i += step) {
-    const n = roadNodes[i];
+  for (let i = from; i >= 0 && i < rn.length; i += step) {
+    const n = rn[i];
     if (popOf(n) >= 100000) return n;
     if (best < 0 || popOf(n) > popOf(best)) best = n;
   }
   if (best >= 0 && popOf(best) > 0) return best;
-  return roadNodes[step > 0 ? roadNodes.length - 1 : 0];
+  return rn[step > 0 ? rn.length - 1 : 0];
 }
 
 // --- Verläufe -----------------------------------------------------------------------------------------------
@@ -423,7 +461,14 @@ for (const e of netz.edges) {
   }
   // Grobe Zwischenpunkte aus dem kodierten Verlauf, mit den Richtungspunkten
   const richtungen = [keep.indexOf(k1), keep.indexOf(k2)].filter((j) => j > 0 && j < n - 1);
-  const inner = vereinfachen(ebene, null, e.ufer ? GROB_UFER_KM : GROB_KM, 0, richtungen).slice(1, -1);
+  const fest = [...richtungen];
+  if (e.fein) {
+    const s = [0];
+    for (let k = 1; k < n; k++) s.push(s[k - 1] + distKm([lat[k - 1], lon[k - 1]], [lat[k], lon[k]]));
+    const [von, bis] = [s.findLastIndex((x) => x <= e.fein[0]), s.findIndex((x) => x >= s[n - 1] - e.fein[1])];
+    for (const [a1, b1] of [[0, von], [bis, n - 1]]) fest.push(...vereinfachen(ebene.slice(a1, b1 + 1), null, GROB_KREUZ_KM, 0).map((k) => k + a1));
+  }
+  const inner = vereinfachen(ebene, null, e.ufer ? GROB_UFER_KM : GROB_KM, 0, fest).slice(1, -1);
   coarse.push(inner.map((k) => (richtungen.includes(k) ? [rund(lat[k], 4), rund(lon[k], 4)] : [rund(lat[k], 3), rund(lon[k], 3)])));
 }
 
@@ -439,11 +484,11 @@ const EDGES = netz.edges.map((e, i) => {
   // Lage der Kante auf der Straße suchen (a und b sind dort Nachbarn)
   for (let k = 0; k + 1 < rn.length; k++) {
     if (rn[k] === a && rn[k + 1] === b) {
-      tB = towards(rn, k + 1, 1);
-      tA = towards(rn, k, -1);
+      tB = towards(r, k + 1, 1);
+      tA = towards(r, k, -1);
     } else if (rn[k] === b && rn[k + 1] === a) {
-      tA = towards(rn, k + 1, 1);
-      tB = towards(rn, k, -1);
+      tA = towards(r, k + 1, 1);
+      tB = towards(r, k, -1);
     }
   }
   // Stück einer geteilten, gestauchten Etappe (rasthoefe.mjs): sein Anteil an deren Spiellänge
@@ -485,6 +530,7 @@ const data =
   '// Knoten: [Kennung, Name, Breite, Länge, Art (0 Ort, 1 Anschlussstelle, 2 Kreuz, 3 Durchgangsort, 4 Rasthof), Land, Einwohner, [[Ort, Zubringer-km] …]]\n' +
   '// Straßen: [Kennung, Schildname, Art (0 Autobahn, 1 Landstraße, 2 Fähre, 3 Zug, 4 Flug), Land, [Knoten …]]\n' +
   `// Kanten: [Knoten a, Knoten b, Straße, km, [[Breite, Länge] … Zwischenpunkte], Fernziel Richtung a, Fernziel Richtung b(, Spiel-km eines Stücks)]\n` +
+  '// Fernziel: Knoten, oder -1 - Ort, wenn an dieser Straße kein Knoten so heißt (tools/map/fernziele.mjs)\n' +
   `// Die Zwischenpunkte sind der echte Verlauf aus shapes.js, auf ${GROB_KM} km vereinfacht; km ist seine Länge.\n` +
   '/* eslint-disable */\n' +
   lines('PLACES', PLACES) +

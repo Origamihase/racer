@@ -103,7 +103,7 @@ export function xxlSignShear(sec, path) {
   return xxl.shear.get(sec.frame) || null;
 }
 // Horizont der Gegend (map/skyline.js): neu gerechnet, sobald der Wagen ein Stück weiter ist (Kartenmaß), der Himmel
-// führt die Hügelketten dann in einigen Sekunden weich in die neue Form
+// führt die Hügelketten dann weich in die neue Form, voraus ganz langsam (sky.js KETTEN_TEMPO)
 export const HORIZON = { km: 2.5, n: 180 };
 const horizonAt = { x: NaN, y: NaN };
 export function xxlHorizon(snap = false) {
@@ -119,7 +119,7 @@ export function xxlHorizon(snap = false) {
   if (!sk) return;
   horizonAt.x = P.x;
   horizonAt.y = P.y;
-  m.sky.setSkyline(sk, snap, m.xxl.bodenfarbe.jetzt());
+  m.sky.setSkyline(sk, snap, m.xxl.bodenfarbe.jetzt(), !!sprung);
 }
 /**
  * Läuft gerade eine Szene, die Mini Adams Wagen von außen zeigt (Ladestopp, BrunnenTV, Kaugummiautomat, Marktstand)?

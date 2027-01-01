@@ -32,7 +32,7 @@ export const edges = EDGES.map(([a, b, road, km, pts, tA, tB, spielKm], i) => ({
   km,
   spielKm, // Stück einer sehr langen, gestauchten Etappe (Rasthof dazwischen): sein Anteil an deren Spiellänge, sonst undefined
   pts, // Zwischenpunkte [Breite, Länge] von a nach b
-  towards: [tB, tA], // Fernziel (Knoten) je Fahrtrichtung: [a→b, b→a]
+  towards: [tB, tA], // Fernziel je Fahrtrichtung, [a→b, b→a]: Knoten, oder -1 - Ort (deTowards)
   nummern: null, // [Nummer bei a, Nummer bei b], wo sie anders heißt als ihre Straße (deLabel)
 }));
 for (const [i, a, b] of NUMMERN) edges[i].nummern = [a, b];
@@ -56,8 +56,14 @@ export const deLabel = (de) => {
   const e = edges[de >> 1];
   return e.nummern ? e.nummern[de & 1] : roads[e.road].label;
 };
-/** Fernziel in Fahrtrichtung (für blaue Schilder). */
-export const deTowards = (de) => nodes[edges[de >> 1].towards[de & 1]];
+/**
+ * Fernziel in Fahrtrichtung (für blaue Schilder und das Navi): ein Knoten, oder ein Ort aus places, wenn an dieser Straße
+ * kein Knoten so heißt (Hamburg, Köln … hängen an einer Anschlussstelle ihres Autobahnrings). Nur ein Ort hat ein `node`.
+ */
+export const deTowards = (de) => {
+  const t = edges[de >> 1].towards[de & 1];
+  return t < 0 ? places[-1 - t] : nodes[t];
+};
 for (const e of edges) {
   nodes[e.a].edges.push(e.i * 2);
   nodes[e.b].edges.push(e.i * 2 + 1);
@@ -114,6 +120,15 @@ const headIn = (de) => {
   const n = p.length;
   return bearing(p[n - 2][0], p[n - 2][1], p[n - 1][0], p[n - 1][1]);
 };
+/**
+ * Länder mit Linksverkehr (Länderkennung der Karte). Südafrika (Kapstadt) fährt ebenfalls links; dorthin kommt der
+ * Wagen erst, seit Gebote per Luftfracht fliegen dürfen (17.12.2026).
+ */
+export const LINKS = new Set(['GB', 'IE', 'MT', 'JP', 'ZA']);
+
+/** Linksverkehr im Land cc? */
+export const linksIn = (cc) => LINKS.has(cc);
+
 /** Abbiegewinkel von einer ankommenden auf eine abgehende Kante: −180…180 Grad, positiv = nach rechts. */
 export function turnAngle(deIn, deOut) {
   return ((headOut(deOut) - headIn(deIn) + 540) % 360) - 180;
@@ -370,12 +385,29 @@ export const umsteigen = (st, t, t2) => st >= NE && INSEL[st - NE] === 1 && isTr
 export function routeTo(placeIdx, road = false) {
   return { place: placeIdx, ...routeGoal(NE + places[placeIdx].node, excursion(placeIdx), road) };
 }
+/** routeTo nur über Straßen, Stück für Stück gesucht (routeGoalBis). */
+export function routeToBis(placeIdx) {
+  return { place: placeIdx, ...routeGoalBis(NE + places[placeIdx].node, excursion(placeIdx), true) };
+}
 /**
  * Dieselbe Suche zu einem Ziel am Knotenzustand goal mit dem Abstecher ex ({cost, km, secs} ab dem Ende der Rampe):
  * für Orte (routeTo) und Ladeparks (parks.js routeToPark). goal darf auch eine Liste von Zuständen sein: dann gilt je
  * Zustand das nächste von ihnen, goalOf nennt seinen Index in der Liste (parks.js nearestParks).
  */
 export function routeGoal(goal, ex, road = false) {
+  const { bis, ...r } = routeGoalBis(goal, ex, road);
+  bis();
+  return r;
+}
+/**
+ * routeGoal Stück für Stück: Das Ergebnis trägt dazu bis(st). Das sucht weiter, bis der beste Weg ab dem Zustand st
+ * feststeht, und lässt den Rest der Karte liegen (ohne st: bis alles feststeht). Gesucht wird vom Ziel aus, das Nächste
+ * zuerst: Steht st fest, steht auch alles fest, was näher liegt, also jeder Zustand auf seinem Weg und an jeder
+ * Gabelung darauf die bessere Seite. Was weiter weg liegt, hat noch keine oder zu hohe Kosten, darum fragt trip.js vor
+ * jeder Entscheidung bis(st). Für die Ladeplätze in der Nähe (detour, detourPost): Mit knappem Akku rechnet die Fahrt
+ * bis zu 24 Abstecher in einem Bild, und jeder suchte bis zum 1.1.2027 die ganze Karte ab.
+ */
+export function routeGoalBis(goal, ex, road = false) {
   if (!TRANS) buildTransitions();
   const n = TRANS.length;
   const cost = new Float64Array(n).fill(Infinity);
@@ -391,24 +423,28 @@ export function routeGoal(goal, ex, road = false) {
     goalOf[g] = i;
     heap.push(ex.cost, g);
   });
-  while (heap.size) {
-    const [c, st] = heap.pop();
-    if (c > cost[st]) continue;
-    for (const t of BACK[st]) {
-      if (road && isTransit(t)) continue;
-      if (umsteigen(st, t, next[st])) continue;
-      const nc = c + t.cost;
-      if (nc < cost[t.from]) {
-        cost[t.from] = nc;
-        km[t.from] = km[st] + t.km;
-        secs[t.from] = secs[st] + t.secs;
-        next[t.from] = t;
-        goalOf[t.from] = goalOf[st];
-        heap.push(nc, t.from);
+  let fest = -1; // bis zu diesen Kosten steht alles fest
+  const bis = (ab = -1) => {
+    while (heap.size && !(ab >= 0 && cost[ab] <= fest)) {
+      const [c, st] = heap.pop();
+      fest = c;
+      if (c > cost[st]) continue;
+      for (const t of BACK[st]) {
+        if (road && isTransit(t)) continue;
+        if (umsteigen(st, t, next[st])) continue;
+        const nc = c + t.cost;
+        if (nc < cost[t.from]) {
+          cost[t.from] = nc;
+          km[t.from] = km[st] + t.km;
+          secs[t.from] = secs[st] + t.secs;
+          next[t.from] = t;
+          goalOf[t.from] = goalOf[st];
+          heap.push(nc, t.from);
+        }
       }
     }
-  }
-  return { goal, cost, km, secs, next, road, goalOf };
+  };
+  return { goal, cost, km, secs, next, road, goalOf, bis };
 }
 
 /**

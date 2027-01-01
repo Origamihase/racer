@@ -35,7 +35,8 @@ export const NUMMERN = [
   ['A12', 'Slubice', 'Warschau', 'A2'],
   ['A30', 'Hengelo', 'Kreuz Schüttorf', 'A1', 'A30'],
   ['A40', 'Venlo', 'Moers', 'A67', 'A40'],
-  ['A57', 'Nijmegen', 'Goch', 'A73', 'A57'],
+  ['A46O', 'Kreuz Werl', 'Meschede', 'A445', 'A46'],
+  ['A57', 'Rijkevoort', 'Goch', 'A77', 'A57'],
   ['A61', 'Venlo', 'Mönchengladbach', 'A74', 'A61'],
   ['A64', 'Trier', 'Luxemburg', 'A64', 'A1'],
   ['A81', 'Singen (Hohentwiel)', 'Schaffhausen', 'A81', 'A4'],
@@ -79,7 +80,7 @@ export const NUMMERN = [
 
   // --- Frankreich, Spanien, Portugal ---
   ['A31FR', 'Luxemburg', 'Metz', 'A3', 'A31'],
-  ['A320', 'Saarbrücken', 'Metz', 'A320', 'A4'],
+  ['A320', 'Saarbrücken', 'Freyming-Merlebach', 'A6', 'A320'],
   ['A35FR', 'Mülhausen', 'Basel', 'A35', 'A3'],
   ['A8FR', 'Monaco', 'Ventimiglia', 'A8', 'A10'],
   ['A9FR', 'Le Boulou', 'La Jonquera', 'A9', 'AP-7'],

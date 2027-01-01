@@ -7,12 +7,15 @@
 // NavModel hält dazu, was Navi, große Karte und HUD-Zeile brauchen: Lage und Kurs des Autos (über eine Sehne
 // geglättet, damit der Kurs an Knicken nicht zuckt), die geplante Route bis zum Ziel, den gefahrenen Weg, die Orte
 // entlang der Route, Überfahrten (Fähre, Autozug, Flug) als Hüpfer und die Ansage für das Navi. Läuft auch unter Node.
+import * as graph from './graph.js';
 import { nodes, places, deKind, deTo, deRoad, deLabel, deTowards, stateOfNode, nodeTitle } from './graph.js';
 import { project, edgeLine, kmPerUnit, polyLength, PLACE_BY_INDEX, townKm } from './mapview.js';
 import { PARKS, parkBoard, postName } from './parks.js';
 import { goalName } from '../world/kit/layout.js';
 import { riverOfSec, riverSpan } from './rivers.js';
 import { sectionWater, zubLine, townEdgeDir, townRiverOnMap, lineWater } from './crossings.js';
+import { anteilNah, kreuzDrehung, kursNah, wrap } from './kreuzbogen.js';
+import { secLinks } from './linksverkehr.js';
 export { waterAlong } from './crossings.js';
 import { WATER_RANK, waterData } from './water.js';
 /**
@@ -255,37 +258,42 @@ function roundabout(out, hx, hy, r) {
   }
   return [hx, hy];
 }
+/** So weit (Bogenmaß) darf sich ein Weg insgesamt drehen: Was darüber liegt, ist ein ganzer Kreis. */
+const KREIS = (315 * Math.PI) / 180;
+/** So viel Gegenbogen (Bogenmaß, hin und zurück) darf er höchstens haben, sonst führe er eine Acht: eine Wendeschleife braucht 240 Grad. */
+const GEGEN = (250 * Math.PI) / 180;
 /**
- * Kürzester Weg aus Bogen, Gerade, Bogen (Dubins) vom Stift (Richtung d0) zum Punkt (x1, y1) mit Richtung d1 bei
- * Wendekreis r: gleichmäßige Kurven wie auf einer echten Rampe, ohne Spitzen. Hängt die Punkte ohne den Anfang an.
+ * Die Wege aus Bogen, Gerade, Bogen oder aus drei Bögen (Dubins) vom Stift (Richtung d0) zum Punkt (x1, y1) mit Richtung d1
+ * bei Wendekreis r: gleichmäßige Kurven wie auf einer echten Rampe, ohne Spitzen. Je Weg Länge L, Drehung net (rechts
+ * positiv), Gegenbogen gegen und die Bögen [Mitte x, Mitte y, Winkel am Anfang, Drehung].
  */
-function dubins(out, x0, y0, d0x, d0y, x1, y1, d1x, d1y, r) {
+function bogenwege(x0, y0, d0x, d0y, x1, y1, d1x, d1y, r) {
   const TAU = Math.PI * 2;
   const mod = (a) => {
     const m = ((a % TAU) + TAU) % TAU;
-    return m > TAU - 1e-7 ? 0 : m;
+    return TAU - m < 1e-6 ? 0 : m;
   };
   const th0 = Math.atan2(d0y, d0x);
   const th1 = Math.atan2(d1y, d1x);
-  let best = null;
+  const out = [];
+  /** Winkel vom Mittelpunkt (ax, ay) zum Punkt (bx, by). */
+  const von = (ax, ay, bx, by) => Math.atan2(by - ay, bx - ax);
+  const weg = (gerade, ...B) => {
+    const net = B.reduce((a, b) => a + b[3], 0);
+    const dreh = B.reduce((a, b) => a + Math.abs(b[3]), 0);
+    out.push({ L: r * dreh + gerade, net, gegen: dreh - Math.abs(net), B });
+  };
   for (const s1 of [1, -1]) {
+    // Mittelpunkte der Wendekreise (s = +1: Winkel wächst, auf der Karte rechts herum)
+    const c1x = x0 - s1 * r * d0y;
+    const c1y = y0 + s1 * r * d0x;
     for (const s2 of [1, -1]) {
-      // Mittelpunkte der Wendekreise (s = +1: Winkel wächst, auf der Karte rechts herum)
-      const c1x = x0 - s1 * r * d0y;
-      const c1y = y0 + s1 * r * d0x;
       const c2x = x1 - s2 * r * d1y;
       const c2y = y1 + s2 * r * d1x;
-      const Dx = c2x - c1x;
-      const Dy = c2y - c1y;
-      const D = Math.hypot(Dx, Dy);
-      let tv;
-      if (s1 === s2) {
-        if (D < 1e-12) continue;
-        tv = Math.atan2(Dy, Dx);
-      } else {
-        if (D < 2 * r) continue;
-        tv = Math.atan2(Dy, Dx) - Math.asin(((s2 - s1) * r) / D);
-      }
+      const D = Math.hypot(c2x - c1x, c2y - c1y);
+      if (D < 1e-12 || (s1 !== s2 && D < 2 * r)) continue;
+      // Richtung der gemeinsamen Tangente
+      const tv = von(c1x, c1y, c2x, c2y) - Math.asin(((s2 - s1) * r) / D);
       const vx = Math.cos(tv);
       const vy = Math.sin(tv);
       const t1x = c1x + s1 * r * vy;
@@ -294,27 +302,45 @@ function dubins(out, x0, y0, d0x, d0y, x1, y1, d1x, d1y, r) {
       const t2y = c2y - s2 * r * vx;
       const a1 = s1 > 0 ? mod(tv - th0) : mod(th0 - tv);
       const a2 = s2 > 0 ? mod(th1 - tv) : mod(tv - th1);
-      const L = r * (a1 + a2) + Math.hypot(t2x - t1x, t2y - t1y);
-      if (!best || L < best.L) best = { L, s1, s2, a1, a2, c1x, c1y, c2x, c2y, t2x, t2y };
+      weg(Math.hypot(t2x - t1x, t2y - t1y), [c1x, c1y, von(c1x, c1y, x0, y0), s1 * a1], [c2x, c2y, von(c2x, c2y, t2x, t2y), s2 * a2]);
+    }
+    // drei Bögen, der mittlere andersherum: die Wendeschleife, wenn das Ziel dicht hinter dem Stift liegt
+    const c2x = x1 - s1 * r * d1y;
+    const c2y = y1 + s1 * r * d1x;
+    const D = Math.hypot(c2x - c1x, c2y - c1y);
+    if (D < 1e-9 || D > r * 4) continue;
+    for (const s of [1, -1]) {
+      const w = von(c1x, c1y, c2x, c2y) + s * Math.acos(D / (r * 4));
+      const mx = c1x + 2 * r * Math.cos(w);
+      const my = c1y + 2 * r * Math.sin(w);
+      const [p0, e0, e1] = [von(c1x, c1y, x0, y0), von(c2x, c2y, mx, my), von(c2x, c2y, x1, y1)];
+      const [m0, m1] = [von(mx, my, c1x, c1y), von(mx, my, c2x, c2y)];
+      weg(0, [c1x, c1y, p0, s1 * mod(s1 * (w - p0))], [mx, my, m0, -s1 * mod(s1 * (m0 - m1))], [c2x, c2y, e0, s1 * mod(s1 * (e1 - e0))]);
     }
   }
-  if (!best) {
-    bez(out, x0, y0, d0x, d0y, x1, y1, d1x, d1y, 0.4, 12);
-    return;
+  return out;
+}
+/** Der kürzeste Weg aus bogenwege ohne Kreis und ohne Acht (null: keiner), mit net genau diese Drehung. */
+const glatt = (wege, net = null, gegen = GEGEN) =>
+  wege.filter((w) => (net === null ? Math.abs(w.net) < KREIS : Math.abs(w.net - net) < 0.01) && w.gegen < gegen).reduce((a, b) => (!a || b.L < a.L ? b : a), null);
+/** Die Punkte des Wegs w (bogenwege) mit Wendekreis r an out hängen, ohne den Anfang. */
+function bogenweg(out, r, w) {
+  w.B.forEach(([cx, cy, p0, a], k) => {
+    const n = Math.max(Math.ceil(Math.abs(a) / 0.2), 1);
+    for (let i = k ? 0 : 1; i <= n; i++) out.push(cx + r * Math.cos(p0 + (a * i) / n), cy + r * Math.sin(p0 + (a * i) / n));
+  });
+}
+/**
+ * Der kürzeste glatte Weg vom Stift zum Punkt (x1, y1) mit Richtung d1 und Wendekreis r. Liegt er dafür zu nah, enger, zur
+ * Not in einer freien Kurve. Hängt die Punkte ohne den Anfang an. (Code-Audit 11, R84-A182: Vorher drehte die Linie
+ * dann einen ganzen Kreis, aus Buxtehude und Cochem hinaus zum Beispiel und an jedem Fährhafen.)
+ */
+function dubins(out, x0, y0, d0x, d0y, x1, y1, d1x, d1y, r) {
+  for (let k = 0; k < 8; k++, r *= 0.7) {
+    const w = glatt(bogenwege(x0, y0, d0x, d0y, x1, y1, d1x, d1y, r));
+    if (w) return bogenweg(out, r, w);
   }
-  const { s1, s2, a1, a2, c1x, c1y, c2x, c2y, t2x, t2y } = best;
-  const step = 0.2;
-  const p0 = Math.atan2(y0 - c1y, x0 - c1x);
-  for (let i = 1, n = Math.ceil(a1 / step); i <= n; i++) {
-    const p = p0 + (s1 * a1 * i) / n;
-    out.push(c1x + r * Math.cos(p), c1y + r * Math.sin(p));
-  }
-  out.push(t2x, t2y);
-  const q0 = Math.atan2(t2y - c2y, t2x - c2x);
-  for (let i = 1, n = Math.ceil(a2 / step); i <= n; i++) {
-    const p = q0 + (s2 * a2 * i) / n;
-    out.push(c2x + r * Math.cos(p), c2y + r * Math.sin(p));
-  }
+  bez(out, x0, y0, d0x, d0y, x1, y1, d1x, d1y, 0.4, 12);
 }
 function penOf(out) {
   const n = out.length / 2;
@@ -401,6 +427,103 @@ const reachTo = (A, C, R) => {
 };
 const dryEdge = (place, C, ox, oy, R) => (place >= 0 ? townEdgeDir(place, ox, oy, R) : { x: C.x + ox * R, y: C.y + oy * R });
 const placeXY = (p) => PLACE_BY_INDEX[p];
+/** Kurs der Richtung (dx, dy) auf der Karte in Bogenmaß: Norden 0, rechts positiv. */
+const kursVon = (dx, dy) => Math.atan2(dx, -dy);
+/**
+ * Wie weit dreht sich der Linienzug P (Bogenmaß, rechts positiv) von seinem Kurs im Großen gross (kursNah, an der Stelle
+ * aGross) bis zur Stelle a (Karteneinheiten ab seinem Anfang)?
+ */
+function drehtBis(P, gross, aGross, a) {
+  let [s, c, war, dort, hier] = [0, 0, null, null, null];
+  for (let i = 2; i < P.length; i += 2) {
+    const dx = P[i] - P[i - 2];
+    const dy = P[i + 1] - P[i - 1];
+    const d = Math.hypot(dx, dy);
+    if (!(d > 1e-9)) continue;
+    const k = kursVon(dx, dy);
+    c = war === null ? k : c + wrap(k - war);
+    war = k;
+    s += d;
+    if (dort === null && s >= aGross) dort = c;
+    if (hier === null && s >= a) hier = c;
+  }
+  dort ??= c;
+  hier ??= c;
+  return hier - dort + wrap(dort - gross);
+}
+/** Halbmesser der Kurve im Kreuz (km), der weiteste zuerst; eine Schleife nur mit denen bis SCHLEIFE_R. */
+const KREUZ_R = [0.3, 0.24, 0.2, 0.17, 0.14, 0.1, 0.07];
+const SCHLEIFE_R = 0.2;
+/** Ihr Gegenbogen (Bogenmaß) und der auf eine Straße neben dem Stift (einfaedeln). */
+const KREUZ_GEGEN = (220 * Math.PI) / 180;
+const NEBEN_GEGEN = (144 * Math.PI) / 180;
+/**
+ * Im Kreuz vom Stift (Ende der Rampe) auf die Straße next.de: dreht so weit wie die Straße der Welt (kreuzbogen.js), also
+ * nach rechts in einem Bogen, nach links in der Schleife des Kleeblatts, fast geradeaus im Schwung. Hängt die Punkte ohne
+ * den Anfang an; false, wenn kein solcher Weg trocken bleibt (dort baut die Welt keine Brücke).
+ */
+function kreuzweg(out, pen, sec, next, y0) {
+  const E = dePts(next.de);
+  const laenge = polyLength(E);
+  const hin = kursVon(pen.dx, pen.dy);
+  // so weit muss sich der Weg noch drehen, bis er so liegt wie die neue Straße im Großen (neu beschnitten, mitten auf der
+  // Verbindung: ohne Schleife dorthin)
+  let offen = null;
+  if (sec.ein >= 0 && !sec.orig) {
+    const A = dePts(sec.ein);
+    const L = polyLength(A);
+    const n = A.length;
+    const K = kreuzDrehung(graph, sec.ein, next.de, secLinks(sec));
+    const ab = drehtBis(A, kursNah(graph, sec.ein, true), L * (1 - anteilNah(graph, sec.ein)), L);
+    offen = K.halb + K.rest + K.schleife - ab - wrap(hin - kursVon(A[n - 2] - A[n - 4], A[n - 1] - A[n - 3]));
+  }
+  const gross = kursNah(graph, next.de, false);
+  // vor dem ersten Wasser der Straße; die Auffahrt braucht dahinter noch ein Stück zum Einfädeln, liegt das Wasser dicht
+  // am Knoten, nur ein kurzes
+  for (const f of next.kind === 'auf' ? [0.6, 0.92] : [1]) {
+    const cap = Math.min(dryCap(next.de) * f, laenge * 0.8);
+    for (const r of KREUZ_R) {
+      for (const km of [0.8, 0.6, 0.4]) {
+        const a = Math.min(ku(km, y0), cap);
+        const q = pointAlong(E, a);
+        let net = wrap(kursVon(q.dx, q.dy) - hin);
+        if (offen !== null) net += 2 * Math.PI * Math.round((offen + drehtBis(E, gross, laenge * anteilNah(graph, next.de), a) - net) / (2 * Math.PI));
+        if (Math.abs(net) > Math.PI && r > SCHLEIFE_R) continue;
+        const R = ku(r, y0);
+        const w = glatt(bogenwege(pen.x, pen.y, pen.dx, pen.dy, q.x, q.y, q.dx, q.dy, R), net, KREUZ_GEGEN);
+        if (!w) continue;
+        const P = [pen.x, pen.y];
+        bogenweg(P, R, w);
+        if (!dry(P)) continue;
+        for (let i = 2; i < P.length; i++) out.push(P[i]);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+/**
+ * Vom Stift ein Stück voraus in einem sanften Schwung auf die Straße E, die neben ihm in etwa seine Richtung nimmt (aus dem
+ * Ort hinaus): {P: die Punkte ohne den Anfang, q: wo er sie erreicht}, oder null. Querab zum nächsten Punkt drehte die
+ * Linie zwei Kringel. (Code-Audit 11, R84-A182) Bis dicht vor das erste Wasser der Straße (ende: so weit ist sie trocken).
+ */
+function einfaedeln(E, pen, ende) {
+  const y = pen.y;
+  const weit = Math.min(Math.max(polyLength(E) * 0.5, ku(6, y)), ende);
+  const a = arcAt(E, nearestOn(E, pen.x, pen.y, weit));
+  for (const r of [0.3, 0.2, 0.12, 0.06, 0.03]) {
+    for (const km of [0.06, 0.1, 0.2, 0.35, 0.6, 1, 1.5, 2.2]) {
+      if (a + ku(km, y) > weit) break;
+      const q = pointAlong(E, a + ku(km, y));
+      const w = glatt(bogenwege(pen.x, pen.y, pen.dx, pen.dy, q.x, q.y, q.dx, q.dy, ku(r, y)), wrap(kursVon(q.dx, q.dy) - kursVon(pen.dx, pen.dy)), NEBEN_GEGEN);
+      if (!w) continue;
+      const P = [pen.x, pen.y];
+      bogenweg(P, ku(r, y), w);
+      if (dry(P)) return { P: P.slice(2), q };
+    }
+  }
+  return null;
+}
 /** Alles, was sectionPieces vom Nachfolger braucht (gleicher Schlüssel → gleiche Stücke). */
 const nextKey = (n) => (n ? [n.kind, n.de, n.node, n.place, n.back ? 1 : 0, n.transitTo ?? -1].join('|') : '');
 /** Wendekreis von Rampen und Zubringern auf der Karte (Einheiten). */
@@ -411,6 +534,8 @@ const RAMP_R = (y) => ku(0.14, y);
  */
 const turnR = (pen, P, y) =>
   (P.x - pen.x) * pen.dx + (P.y - pen.y) * pen.dy < 0 || (P.dx !== undefined && P.dx * pen.dx + P.dy * pen.dy < -0.5) ? ku(0.3, y) : RAMP_R(y);
+/** Ebenso auf dem Zubringer, aber nicht ganz so weit: Dort liegt schon der Ort. */
+const wendeR = (pen, P, y) => Math.min(turnR(pen, P, y), ku(0.2, y));
 /** Halbmesser der Ortsfläche in Karteneinheiten. */
 const townR = (p) => ku(townKm(places[p].pop), placeXY(p).y);
 
@@ -428,9 +553,10 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
   const piece = (s0, s1, pts, kind = K) => ({ s0, s1, pts, kind, sec: sec.id });
   const y0 = pen ? pen.y : NODE_XY[sec.node] ? NODE_XY[sec.node].y : -60;
   /** Wohin der Weg aus dem Ort mit Mitte C und Halbmesser R führt, wenn der Knoten A darin liegt: zur Straße way. */
-  // (auf ihr nur bis vor ihr erstes Wasser, dryCap: dort läge ihre Brücke)
+  // (auf ihr nur bis vor ihr erstes Wasser, dryCap: dort läge ihre Brücke; und höchstens bis zur halben Etappe: In Bochum
+  // reichte der Ort weiter als bis zur nächsten Ausfahrt, und die Linie kehrte dort um)
   const exitTo = (A, C, R) =>
-    way >= 0 && Math.hypot(A.x - C.x, A.y - C.y) < R * 0.5 ? pointAlong(dePts(way), Math.max(Math.min(R * 1.3, dryCap(way) - ku(0.35, C.y)), ku(0.05, C.y))) : A;
+    way >= 0 && Math.hypot(A.x - C.x, A.y - C.y) < R * 0.5 ? pointAlong(dePts(way), Math.max(Math.min(R * 1.3, polyLength(dePts(way)) * 0.5, dryCap(way) - ku(0.35, C.y)), ku(0.05, C.y))) : A;
   if (K === 'ab' || K === 'land') {
     const P = dePts(sec.de);
     const out = [];
@@ -444,7 +570,12 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
       // liegt der Anschluss hinter dem Stift (der Ort oder die Verbindung endet jenseits der Straße), wäre der kurze
       // Bogen dorthin eine Haarnadel auf der Stelle
       const behind = j.d > ku(0.03, pen.y) && (j.x - pen.x) * pen.dx + (j.y - pen.y) * pen.dy < 0;
-      if (pen.dx * dx + pen.dy * dy < -0.7 || behind) {
+      const kehrt = pen.dx * dx + pen.dy * dy < -0.7;
+      const sanft = !kehrt && j.d > ku(0.03, pen.y) ? einfaedeln(P, pen, cap + ku(0.12, pen.y)) : null;
+      if (sanft) {
+        out.push(...sanft.P);
+        j = sanft.q;
+      } else if (kehrt || behind) {
         // die Fahrt kehrt am Knoten um (dieselbe Straße zurück): in einer weiten Schleife statt auf der Stelle – führte
         // sie über Wasser (dort baut die Welt keine Brücke), enger oder zur Not geradewegs
         const q = pointAlong(P, Math.min(arcAt(P, j) + ku(0.6, pen.y), cap));
@@ -518,7 +649,8 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
       [0.06, 0.15],
     ];
     for (let t = 0, done = false; t < T.length * 2 && !done; t++) {
-      const [l, a] = T[t % T.length];
+      const l = T[t % T.length][0];
+      const a = T[t % T.length][1] * (secLinks(sec) ? -1 : 1); // (Linksverkehr: die Ausfahrt liegt links)
       const P = [pen.x, pen.y];
       arc(P, pen.x, pen.y, pen.dx, pen.dy, ku(l, y0), a, 8);
       const n = P.length;
@@ -532,12 +664,23 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
     }
     return [piece(sec.s0, sec.s1, out)];
   }
+  // die Verbindungsfahrbahn im Kreuz dreht wie die der Welt
+  if (K === 'conn' && next && (next.kind === 'auf' || next.kind === 'land') && next.de >= 0 && kreuzweg(out, pen, sec, next, y0)) return [piece(sec.s0, sec.s1, out)];
   if (K === 'auf' || (K === 'conn' && next && next.kind === 'auf')) {
-    // Verbindungsfahrbahn und Auffahrt: im Bogen auf die neue Autobahn (bei Linksabbiegern als Schleife wie im
-    // Kleeblatt); die Auffahrt fädelt danach auf ihr ein
+    // die Auffahrt fädelt auf der neuen Autobahn ein (ebenso die Verbindung, wenn kreuzweg keinen trockenen Weg fand)
     const de = K === 'auf' ? sec.de : next.de;
     const E = dePts(de);
-    const q = K === 'auf' ? joinPoint(E, pen, ku(0.9, y0), y0, dryCap(de)) : pointAlong(E, Math.min(ku(0.6, y0), dryCap(de)));
+    const j = nearestOn(E, pen.x, pen.y, polyLength(E));
+    const e = pointAlong(E, arcAt(E, j));
+    if (K === 'auf' && j.d < ku(0.03, y0) && pen.dx * e.dx + pen.dy * e.dy > 0.7) {
+      // die Verbindung endet schon auf ihr: ihrem Verlauf nach. (Ein Bogen auf denselben Punkt wäre ein ganzer Kreis: Vor
+      // dem ersten Wasser dicht hinter dem Knoten endeten beide am selben Punkt, am Westhofener Kreuz zum Beispiel)
+      const z = pointAlong(E, Math.max(Math.min(Math.max(ku(0.9, y0), arcAt(E, j) + ku(0.3, y0)), dryCap(de)), arcAt(E, j) + ku(0.02, y0)));
+      for (let i = j.i + 1; i <= z.i; i++) out.push(E[i * 2], E[i * 2 + 1]);
+      out.push(z.x, z.y);
+      return [piece(sec.s0, sec.s1, out)];
+    }
+    const q = K === 'auf' ? joinPoint(E, pen, ku(0.9, y0), y0, dryCap(de)) : pointAlong(E, Math.min(ku(0.6, y0), dryCap(de) * 0.6));
     // enger, wenn der Bogen sonst über Wasser führte (dort baut die Welt keine Brücke)
     const r0 = turnR(pen, q, y0);
     for (const r of [r0, Math.min(r0, RAMP_R(y0)), RAMP_R(y0) * 0.6]) {
@@ -590,7 +733,8 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
         // möglichst weit voraus auf die Linie (ein weiter Bogen, keine Haarnadel), aber vor ihrem ersten Wasser
         const ja = clamp(Math.max(along, 0) + ku(1.0, y0), 0, Math.min(first - ku(0.12, y0), zw.len * 0.6));
         if (ja > along + ku(0.002, y0) || Math.hypot(pen.x - (Z[0] + lx * along), pen.y - (Z[1] + ly * along)) > ku(0.005, y0)) {
-          dubins(out, pen.x, pen.y, pen.dx, pen.dy, Z[0] + lx * Math.max(ja, along), Z[1] + ly * Math.max(ja, along), lx, ly, RAMP_R(y0));
+          const q = { x: Z[0] + lx * Math.max(ja, along), y: Z[1] + ly * Math.max(ja, along), dx: lx, dy: ly };
+          dubins(out, pen.x, pen.y, pen.dx, pen.dy, q.x, q.y, lx, ly, wendeR(pen, q, y0));
         }
         out.push(Z[2], Z[3]);
         return wet ? splitPieces(piece, sec.s0, sec.s1, out, waterCuts(sec)) : [piece(sec.s0, sec.s1, out)];
@@ -662,7 +806,7 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
         ey = pen.y + pen.dy * R * 0.3;
       }
       const [tx, ty] = unit(C.x - ex, C.y - ey);
-      dubins(out, pen.x, pen.y, pen.dx, pen.dy, ex, ey, tx, ty, RAMP_R(y0));
+      dubins(out, pen.x, pen.y, pen.dx, pen.dy, ex, ey, tx, ty, wendeR(pen, { x: ex, y: ey, dx: tx, dy: ty }, y0));
       return [piece(sec.s0, sec.s1, out)];
     }
     // zurück zum Knoten (oder zum Terminal): Richtung am Ende zur Auffahrt, wenn sie folgt
@@ -671,6 +815,11 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
     if (road && (N.x - pen.x) * pen.dx + (N.y - pen.y) * pen.dy < ku(0.1, y0)) {
       // der Knoten liegt schon hinter uns (mitten im Ort): gleich hinüber auf die neue Straße statt zurück und wenden
       const q = joinPoint(road, pen, ku(0.3, y0), y0, dryCap(next.de));
+      if (Math.hypot(q.x - pen.x, q.y - pen.y) < ku(0.15, y0) && (q.x - pen.x) * pen.dx + (q.y - pen.y) * pen.dy < 0 && q.dx * pen.dx + q.dy * pen.dy > 0.7) {
+        // schon ein paar Meter daran vorbei (gleich dahinter liegt Wasser): weiter, die Auffahrt beginnt hier
+        arc(out, pen.x, pen.y, pen.dx, pen.dy, ku(0.02, y0), 0, 1);
+        return fin(out);
+      }
       // hinter dem letzten Wasser der festen Linie baut die Welt keine Brücke mehr: führte der Bogen über einen Fluss
       // neben dem Knoten oder in einer Schleife zurück (das Wasser liegt dicht vor dem Knoten), enger, zuletzt geradewegs
       firstDry(out, pen, [
@@ -787,7 +936,10 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
     const N = NODE_XY[sec.node];
     const T = dePts(sec.de);
     const t0 = pointAlong(T, 0);
-    if (Math.hypot(N.x - pen.x, N.y - pen.y) < ku(0.05, y0)) arc(out, pen.x, pen.y, pen.dx, pen.dy, ku(0.15, y0), 0, 1);
+    // schon dort oder ein kleines Stück daran vorbei, in Fahrtrichtung der Überfahrt: weiter geradeaus
+    const d = Math.hypot(N.x - pen.x, N.y - pen.y);
+    const vorbei = (N.x - pen.x) * pen.dx + (N.y - pen.y) * pen.dy < 0 && pen.dx * t0.dx + pen.dy * t0.dy > 0.5;
+    if (d < ku(0.05, y0) || (vorbei && d < ku(0.3, y0))) arc(out, pen.x, pen.y, pen.dx, pen.dy, ku(0.15, y0), 0, 1);
     else dubins(out, pen.x, pen.y, pen.dx, pen.dy, N.x, N.y, t0.dx, t0.dy, turnR(pen, N, y0));
     return [piece(sec.s0, sec.s1, out)];
   }
@@ -795,7 +947,9 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
     // die Überfahrt selbst (ohne Länge auf dem Band: das Navi lässt das Auto hinüberhüpfen), dann vom Terminal weg
     const T = dePts(sec.de);
     const hop = [pen.x, pen.y];
-    for (let i = 0; i < T.length; i++) hop.push(T[i]);
+    // (nicht erst zurück zum Knoten, wenn er schon hinter dem Stift liegt)
+    const t0 = pointAlong(T, 0);
+    for (let i = (T[0] - pen.x) * t0.dx + (T[1] - pen.y) * t0.dy < 0 ? 2 : 0; i < T.length; i++) hop.push(T[i]);
     const e = penOf(T);
     const out2 = [e.x, e.y];
     arc(out2, e.x, e.y, e.dx, e.dy, ku(0.2, e.y), 0, 1);

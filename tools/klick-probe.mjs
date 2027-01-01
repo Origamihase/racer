@@ -20,8 +20,10 @@
 //   KLICK_BILD=k.png     legt bei einem Fehler ein Bildschirmfoto ab
 //   KLICK_AB=zustand     nur die Zustände (zum Entwickeln und für den Stand vor einer Korrektur)
 //   KLICK_AB=startzeit  die beiden Listen im Titel und auf dem Handy in der Pause
-//   KLICK_AB=szenen      nur Kaugummiautomat und Weihnachtsmarkt auf dem Handy (ebenso)
+//   KLICK_AB=szenen      nur Navi-Ansage, Kaugummiautomat und Weihnachtsmarkt auf dem Handy (ebenso)
 import { KAUF_TEXT } from '../src/game/marktkauf.js';
+import { nodes, nodeTitle } from '../src/map/graph.js';
+import { RAHMEN } from '../src/data.js';
 import { chromium } from 'playwright';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -594,6 +596,92 @@ const IM_ADVENT = () => {
 };
 
 /**
+ * Die Navi-Ansage in der Drohnenansicht auf kleinen Handys: Kein Name bricht mitten im Wort um, und keiner ragt aus seinem
+ * Kasten (style.css .navi-turn-text). Geprüft werden die 60 Knoten mit den längsten Wörtern. (Code-Audit 11, R84-A186,
+ * 1.1.2027: Quer, in 640 × 360, blieben dem Namen neben Pfeil, Metern und Nummer 69 Bildpunkte, und von „Ausfahrt
+ * Puttgarden“ stand das n allein in der dritten Reihe.)
+ * Ebenso die Abrechnung einer Runde, der Hinweis, wer den Rahmen gekauft hat, und ein Untertitel mit langem Namen.
+ * (Code-Audit 11, R84-A187, 1.1.2027: In 568 × 320 ragte „Schäden −1.200 € (16 Kratzer)“ 49 Bildpunkte aus dem Kasten,
+ * in 640 × 360 noch 32, und im kleinen Fenster am Rechner brach „Pappkartonh|aufen“ im Wort)
+ */
+async function naviAmHandy() {
+  const wort = (t) => Math.max(...t.split(/[\s-]+/).map((w) => w.length));
+  const namen = [...new Set(nodes.map(nodeTitle))].sort((a, b) => wort(b) - wort(a)).slice(0, 60);
+  const vorher = page.viewportSize();
+  const schlecht = [];
+  await page.evaluate(() => {
+    window.__kpFont = document.documentElement.style.getPropertyValue('--font');
+    document.documentElement.style.setProperty('--font', '"DejaVu Sans", sans-serif'); // die breite Schrift der CI
+    __MA.view = 'drone';
+    __MA.step(0.5, 1 / 30, false);
+    // Texte in box, die mitten im Wort umbrechen oder aus ihr herausragen
+    window.__kpText = (box) => {
+      const aus = [];
+      const b = box.getBoundingClientRect();
+      const r = document.createRange();
+      const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      for (let k = w.nextNode(); k; k = w.nextNode()) {
+        const satz = k.data;
+        let oben = null;
+        let weit = 0;
+        for (let i = 0; i < satz.length; i++) {
+          r.setStart(k, i);
+          r.setEnd(k, i + 1);
+          const q = [...r.getClientRects()].at(-1);
+          if (!q?.width) continue;
+          weit = Math.max(weit, q.right - b.right, b.left - q.left, q.bottom - b.bottom);
+          if (oben !== null && q.top > oben + 4 && /\p{L}\p{L}/u.test(satz.slice(i - 1, i + 1))) aus.push(`„${satz.slice(0, i)}|${satz.slice(i)}“`);
+          oben = q.top;
+        }
+        if (weit > 1) aus.push(`„${satz}“ ragt ${Math.round(weit)} px heraus`);
+      }
+      return aus;
+    };
+  });
+  for (const [width, height] of [[568, 320], [640, 360], [667, 325], [740, 360], [844, 390], [360, 560], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await ruhe();
+    const aus = await page.evaluate(([namen, rahmen]) => {
+      const { ui } = __MA;
+      const aus = [];
+      for (const head of namen) {
+        ui.setTurn({ turn: 'exit', head, dist: 900, say: '900 m', no: 112, next: null, fork: 1 });
+        ui.layout();
+        if (!ui.turnText.getBoundingClientRect().width) aus.push(`„${head}“ fehlt`);
+        aus.push(...window.__kpText(ui.turnEl));
+      }
+      ui.setTurn(null);
+      while (ui.notice) ui.notice.drop();
+      const teile = [['🧾 Runde 12', 'runde'], ['\u00a0· '], ['Einnahmen +12.345,67\u00a0€', 'plus'], [' '], ['Schäden −1.200\u00a0€ (16 Kratzer)', 'minus schaden'], [' '], ['Ladestrom −123,45\u00a0€ (61,3\u00a0kWh)', 'minus schaden']];
+      const zeile = ui.toast('Runde', 'info', 'rechnung', teile);
+      ui.layout();
+      aus.push(...window.__kpText(ui.noticeEl.firstChild));
+      zeile.drop();
+      const satz = ui.studio('marmeladen_mats, vielen lieben Dank für die 75,00\u00a0€!');
+      ui.showLine();
+      ui.layout();
+      aus.push(...window.__kpText(ui.subEl).filter((x) => x.includes('ragt')));
+      satz.t = 0;
+      ui.tickLines(0);
+      rahmen.forEach((r, i) => {
+        ui.rahmen(r, ['Kaffeekassenheld', 'Kommissar_Duftbaum', 'MarmeladenMarie', 'Lagerist_NRW'][i % 4]);
+        aus.push(...window.__kpText(ui.rahmenEl.querySelector('.rahmen-caption')));
+      });
+      for (const alt of ui.rahmenList.splice(0)) alt.el.remove();
+      return aus;
+    }, [namen, RAHMEN]);
+    if (aus.length) schlecht.push(`${width} × ${height}: ${aus.length}-mal, etwa ${aus.slice(0, 3).join(', ')}`);
+  }
+  await page.setViewportSize(vorher);
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--font', window.__kpFont);
+    __MA.view = 'cockpit';
+    __MA.step(0.5, 1 / 30, false);
+  });
+  pruefe(!schlecht.length, `Handy: Navi-Ansage in der Drohnenansicht, Abrechnung der Runde, gekaufter Rahmen: ${schlecht.join(' · ')}`);
+}
+
+/**
  * Kaugummiautomat und Weihnachtsmarkt auf einem kleinen Handy, hochkant (Code-Audit 11 R64-A15, 23.12.2026): In der Szene
  * stehen nur die Touch-Knöpfe da, die dort etwas tun. Vorher lagen „Bremse“ und Megafon auf dem Mitbringsel, das Mini Adam
  * in die Kamera hält. Am Automaten tippt man auf Ja oder Nein, und die Tafel passt mit jeder Wette auf jedes
@@ -609,6 +697,9 @@ async function szenenAmHandy() {
   await page.tap('.screen-title [data-action="start"]', { timeout: LOS });
   klicks++;
   await bisFahrt('die Fahrt beginnt nicht (Handy hochkant)');
+
+  schritt = 'Handy: Navi-Ansage';
+  await naviAmHandy();
 
   schritt = 'Handy hochkant: Kaugummiautomat';
   const automat = await page.evaluate(() => {
