@@ -207,8 +207,13 @@ function langseite(b) {
   const { F, lod } = b;
   const { stein, glatt, band, patina, rohr, rolle: hell } = FARBE;
   F.rect(0, 0, 0, 2 * L, TRAUFE, stein);
-  F.box(0, 0, 0.055, 2 * L + 0.22, 1.24, 0.12, glatt, { skip: 'kb' });
-  leiste(b, 0, 1.24, 2 * L + 0.3, 0.12, 0.16, FARBE.sims);
+  // der Sockel und seine Leiste, offen vor dem Tor und den beiden Nebentüren
+  const tore = [[ZWERCH[0], 1.6], [-1.65, 0.98], [14.5, 0.98]];
+  for (let i = 0; i <= 3; i++) {
+    const [l, r] = [i ? tore[i - 1][0] + tore[i - 1][1] : -L, i < 3 ? tore[i][0] - tore[i][1] : L];
+    F.box((l + r) / 2 + (i === 3 ? 0.055 : i ? 0 : -0.055), 0, 0.055, r - l + (i % 3 ? 0 : 0.11), 1.24, 0.12, glatt, { skip: 'kb' });
+    leiste(b, (l + r) / 2 + (i === 3 ? 0.075 : i ? 0 : -0.075), 1.24, r - l + (i % 3 ? 0 : 0.15), 0.12, 0.16, FARBE.sims);
+  }
   for (const g of GESIMSE) gesims(b, 0, 2 * L, g);
   for (const [y, h] of BAENDER) F.rect(0, y, 0.009, 2 * L - 0.1, h, band);
   F.rect(0, 4.78, 0.012, 2 * L - 0.1, 0.38, band);

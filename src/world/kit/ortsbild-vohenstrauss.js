@@ -130,7 +130,7 @@ export const friedrichsburg = bauwerk(45, 18.6, 22.9, b => {
     const { weiss, granit, dach, traufe, sockel, tief } = FARBE;
     // Vorderwand mit Sockel, Rückwand
     F.rect(0, 0, 0, HALB * 2 - 0.8, TRAUFE - 0.05, weiss);
-    for (const s of [-1, 1]) F.box(s * 10.2, 0, 0.05, 14.8, 0.8, 0.1, sockel, { skip: 'k' });
+    for (const s of [-1, 1]) for (const [von, bis] of [[2.8, 15.33], [17.07, 17.6]]) F.box((s * (von + bis)) / 2, 0, 0.05, bis - von, 0.8, 0.1, sockel, { skip: 'kb' }); // (offen vor den Türen)
     b.at(0, 0, -TIEF, PI, () => F.rect(0, 0, 0, HALB * 2 - 0.8, TRAUFE - 0.05, weiss));
     // Dach zwischen den Giebeln, Traufgesims
     const UEBER = 0.35;

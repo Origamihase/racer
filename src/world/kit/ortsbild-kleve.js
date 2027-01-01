@@ -5,7 +5,7 @@
 import { BACKSTEINE, DECKE, FASSADE, HOLZ, LACK, PAL as P, PUTZ, STEIN } from './palette.js';
 import { RINDE } from '../../curve.js';
 import { mix } from './citycore.js';
-import { bauwerk, davorFrei, klinker, quader } from './ortsbild-bau.js';
+import { bauwerk, davorFrei, klinker, quader, sockelMitTor } from './ortsbild-bau.js';
 import { arch } from './haus-bau.js';
 import { loft, ngon } from './wahrzeichen-formen.js';
 import { zufall } from './ortsbild-fels.js';
@@ -139,7 +139,7 @@ function torhaus(b) {
   const { F, lod } = b;
   const { gelb, stein, bank, schiefer, dunkel, eisen, weiss } = FARBE;
   F.box(B / 2, 0, -T / 2, B, TRAUFE, T, gelb, { skip: 'bt' });
-  F.box(B / 2, 0, -T / 2, B + 0.24, 0.55, T + 0.24, bank, { skip: 'b' });
+  b.at(B / 2, 0, -T / 2, 0, () => sockelMitTor(F, B, T, 0.55, 0.12, bank, [[0, 14 - B / 2, 1.45]]));
   F.box(B / 2, TRAUFE - 0.42, -T / 2, B + 0.5, 0.42, T + 0.5, stein, { bottom: true });
   for (const [i, x] of ACHSEN.entries()) {
     fenster(b, x, 7.15, 1.4, 2.75, 0);

@@ -82,9 +82,13 @@ function merke(scene, km) {
     }
   });
 }
-/** Wie viele Texturen mit Schrift angemeldet sind, ohne dass ein Netz der Szene sie zeigt. */
+/**
+ * Wie viele Texturen mit Schrift angemeldet sind, ohne dass ein Netz der Szene sie zeigt. Die drei Bilder der Baken
+ * (300 m, 200 m, 100 m) malt die Welt einmal beim Start und behält sie, sie zählen nicht: Sonst wären es drei mehr, solange
+ * gerade keine Ausfahrt in der Nähe ist.
+ */
 function schriftOhneNetz(scene) {
-  const tex = new Set();
+  const tex = new Set(W.xxl.junctions.beaconMats.map((m) => m.map));
   scene.traverse((o) => texturenVon(o).forEach((t) => tex.add(t)));
   const vor = new Map([...tex].map((t) => [t, t.image]));
   schriftSpiegeln(true);

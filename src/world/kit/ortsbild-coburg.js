@@ -4,7 +4,7 @@
 // Gerechnet wird in echten Metern, S verkleinert am Ende alles. x = 0 ist die linke Kante des Rathauses, z = 0 seine Vorderwand, +z der Markt.
 import { DECKE, FASSADE, HOLZ, LACK, PAL as P, PUTZ, STEIN } from './palette.js';
 import { mix } from './citycore.js';
-import { bauwerk, davorFrei } from './ortsbild-bau.js';
+import { bauwerk, davorFrei, sockelMitTor } from './ortsbild-bau.js';
 import { arch } from './haus-bau.js';
 import { circle, loft, ngon } from './wahrzeichen-formen.js';
 
@@ -90,7 +90,7 @@ function erdgeschoss(b) {
   const { fuge, weiss, tuer, rot, eisen, glas } = FARBE;
   const n = lod ? 5 : 10;
   F.box(B / 2, 0, -T / 2, B, 5.46, T, grau, { skip: 'b' });
-  F.box(B / 2, 0, -T / 2, B + 0.34, 0.75, T + 0.34, fuge, { skip: 'b' });
+  b.at(B / 2, 0, -T / 2, 0, () => sockelMitTor(F, B, T, 0.75, 0.17, fuge, [[0, 4.3 - B / 2, 0.66], [0, 17.2 - B / 2, 1.25]]));
   if (!lod) for (const y of [1.55, 2.35, 3.15, 3.95, 4.75]) F.rect(B / 2, y, 0.012, B - 0.1, 0.06, fuge); // Fugen der Quader
   F.box(B / 2, 5.14, 0.06, B + 0.2, 0.34, 0.36, grau, { skip: 'k', bottom: true });
   // Rundbogenfenster mit weißen Rahmen, drei davon breit
@@ -106,7 +106,7 @@ function erdgeschoss(b) {
     if (!lod) { F.ball(x, y + h + 0.42, 0.12, 0.26, FARBE.goldhell, { ws: 6, hs: 5 }); F.box(x, y + h + 0.06, 0.1, 0.4, 0.42, 0.2, grau, { skip: 'k', bottom: true }); }
   }
   // Die Tür zum Ratskeller in der linken Arkade
-  F.rect(4.3, 0.1, 0.13, 1.25, 2.9, tuer);
+  F.box(4.3, 0, 0.065, 1.25, 3, 0.13, tuer, { skip: 'kb' });
   // Das Portal unter dem Balkon
   F.extrude(arch(17.2, 2.5, 0, 4.35, n), 0, 0.1, fuge, { caps: 'f' });
   F.extrude(arch(17.2, 2, 0, 4.05, n), 0.1, 0.12, tuer, { caps: 'f' });

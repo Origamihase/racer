@@ -9,11 +9,11 @@
 //      oder auf Englisch da, und an den Häusern hängt das Blatt dieser Sprache. Was hier unbekannt ist, fällt auf: Ein neues Schild
 //      braucht seine Übersetzung. In Deutschland ändert sich nichts.
 //   4. Straße: Ortstafeln, Vorwegweiser, Entfernungen, Ausfahrten und Ladesäulen, Ladeparks und Überfahrten, Kaugummiautomaten,
-//      Banner und Schilder an Brücken ebenso.
+//      Banner und Schilder an Brücken ebenso. Auf keiner Tafel berühren sich zwei Aufschriften, auch nicht in Deutschland.
 //   5. Verkehr: Jeder Wagen, der dazukommt, ist in der Sprache des Lands beschriftet, in dem er steht: vor und hinter jeder Grenze,
 //      von hinten, voraus und auf der Gegenfahrbahn. Wer schon fährt, behält seine Aufschrift.
 //   6. Ruckeln: Ein Blatt entsteht beim Laden und wird in kleinen Teilen beschrieben. Unterwegs entsteht keine neue Leinwand.
-import { messleinwand, schriftpruefer } from './lib/messleinwand.mjs';
+import { messleinwand, schriftpruefer, ueber } from './lib/messleinwand.mjs';
 import { mulberry32 } from '../src/util.js';
 
 let fails = 0;
@@ -236,12 +236,18 @@ function liesBild(bild, lang, wo) {
 // --- 4. Straße -----------------------------------------------------------------------------------------------------
 {
   let tafeln = 0;
+  // Code-Audit 11, R84-A154, 31.12.2026: Auf dem Vorwegweiser stieß „1000 m“ an die Zeile darüber, sobald sie lang war („Virden Charging“)
+  const getrennt = (bild, wo) => {
+    const eng = bild.texte.flatMap((a, i) => bild.texte.slice(i + 1).filter((b) => ueber(a.kasten, b.kasten)).map((b) => `„${a.text}“ und „${b.text}“`));
+    ok(!eng.length, `${wo}: ${eng[0]} berühren sich`);
+  };
   const tafel = (e, wo) => {
     const lang = spracheBei(e);
     const bild = tafelBild({ texts: [], ...e }).image;
     tafeln++;
     liesBild(bild, lang, `${wo}, Tafel „${e.kind}“`);
     for (const t of bild.texte) ok(t.px >= 14 && t.kasten[0] >= -1 && t.kasten[2] <= bild.width + 1, `${wo}, Tafel „${e.kind}“: „${t.text}“ ist ${t.px.toFixed(0)} px hoch oder ragt hinaus`);
+    getrennt(bild, `${wo}, Tafel „${e.kind}“`);
     return bild.texte.map((t) => t.text);
   };
   for (const p of FREMD) {
@@ -251,11 +257,15 @@ function liesBild(bild, lang, wo) {
     tafel({ kind: 'ladestele', ...o, texts: ['Ladesäule', 'Einfahrt'] }, p.key);
   }
   for (const n of nodes) {
-    if (spracheBei({ node: n.i }) === 'de') continue;
     const park = PARKS.find((p) => p.node === n.i)?.name;
     const exits = n.edges.map((de) => ({ road: deRoad(de).label, kind: deRoad(de).kind, towards: deTowards(de).name }));
     const orte = n.places.map((p) => places[p.place].name);
-    for (const title of ['Ausfahrt ' + n.name, 'Autobahnende']) tafel({ kind: 'vorweg', node: n.i, board: boardOf({ title, no: 12, name: n.name, exits, places: orte, park }, 1000) }, n.name);
+    const vorweg = ['Ausfahrt ' + n.name, 'Autobahnende'].map((title) => ({ kind: 'vorweg', node: n.i, board: boardOf({ title, no: 12, name: n.name, exits, places: orte, park }, 1000) }));
+    if (spracheBei({ node: n.i }) === 'de') {
+      for (const e of vorweg) getrennt(tafelBild(e).image, `${n.name}, Tafel „vorweg“`);
+      continue;
+    }
+    for (const e of vorweg) tafel(e, n.name);
     tafel({ kind: 'ausfahrt', node: n.i }, n.name);
     tafel({ kind: 'tafel', node: n.i, rows: [n.name, ...orte].slice(0, 3).map((name) => ({ name, km: 120 })) }, n.name);
     const auf = exits.find((e) => e.kind === 'ab');

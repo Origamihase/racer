@@ -97,7 +97,8 @@ export const muensterBonn = quader(bauwerk(46.8, 17, 41.7, b => {
   });
   // unten: die Fächerfenster, das Portal und die Strebepfeiler
   b.at((xa + xe) / 2, 0, -3.2, 0, () => {
-    F.box(0, 0, 0.08, xe - xa, 0.8, 0.16, dunkel, { skip: 'kb' });
+    const tor = 0.5 * joch;
+    for (const [l, r] of [[(xa - xe) / 2, tor - 1.35], [tor + 1.35, (xe - xa) / 2]]) F.box((l + r) / 2, 0, 0.08, r - l, 0.8, 0.16, dunkel, { skip: 'kb' }); // (offen vor dem Portal)
     F.box(0, 5.1, 0.05, xe - xa, 0.18, 0.1, hell, { skip: 'k', bottom: true });
     for (const j of [0, 1, 3]) {
       const x = (j - 1.5) * joch;
@@ -113,7 +114,7 @@ export const muensterBonn = quader(bauwerk(46.8, 17, 41.7, b => {
       F.extrude(fach, 0.014, 0.02, glas, flach);
       if (!lod) for (let i = 1; i < 7; i++) F.rod([x, 3.1, 0.04], [x + Math.cos((i / 7) * Math.PI) * 1.1, 3.05 + Math.sin((i / 7) * Math.PI) * 1.2, 0.04], 0.03, dunkel, { seg: 3 });
     }
-    b.at(0.5 * joch, 0, 0, 0, () => {
+    b.at(tor, 0, 0, 0, () => {
       // gestaffelte Bögen aus gelbem Sandstein, dazwischen dunkle Säulen
       const stufen = lod ? [[4.3, 5.2, 0.5, portal], [2.9, 4.4, 0.2, portal]] : [[4.3, 5.2, 0.5, portal], [3.9, 4.98, 0.42, loch], [3.56, 4.8, 0.36, portal], [3.2, 4.6, 0.28, loch], [2.9, 4.42, 0.22, portal]];
       for (const [w, h, d, f] of stufen) {

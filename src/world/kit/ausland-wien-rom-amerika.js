@@ -220,7 +220,7 @@ export function registerWienRomAmerika(T) {
       F.quad([a[0], top(a[0], a[1]), a[1]], [ai[0], top(ai[0], ai[1]), ai[1]], [qi[0], top(qi[0], qi[1]), qi[1]], [q[0], top(q[0], q[1]), q[1]], C.travLight);
     }
     // drei Arkadengeschosse, darüber das Attikageschoss mit kleinen Fenstern (nur, wo die Mauer noch steht)
-    for (const [y, h] of [[0.6, 5.6], [8.0, 5.6], [15.2, 5.6]]) arcadeRing(b, out, y, 3.4, h, C.hole);
+    for (const [y, h] of [[0.1, 6.1], [8.0, 5.6], [15.2, 5.6]]) arcadeRing(b, out, y, 3.4, h, C.hole);
     arcadeRing(b, out, 25.5, 1.4, 2.2, C.hole, (x, z) => top(x, z) > 30);
     // Zuschauerränge innen (Stufen als Kegelringe), Arena aus Sand mit freigelegten Gängen
     const tiers = [[RX - 3, RZ - 3, 20], [RX - 12, RZ - 12, 13], [RX - 20, RZ - 20, 7], [RX - 26, RZ - 26, 3.4]];

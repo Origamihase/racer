@@ -189,7 +189,8 @@ function boardTexture(b, wM, hM, k = 1) {
   }
   ctx.font = `bold ${Math.round(rowH * 0.66)}px ${FONT}`;
   ctx.fillStyle = WHITE;
-  fitText(ctx, b.dist, w - pad, h - pad - rowH * 0.36, w * 0.4, 'right');
+  // (unten so weit vom Rand wie rechts: 12 px höher stieß „1000 m“ an eine lange Zeile darüber – Code-Audit 11, R84-A154)
+  fitText(ctx, b.dist, w - pad, h - pad - rowH * 0.18, w * 0.4, 'right');
   return toTexture(c);
 }
 

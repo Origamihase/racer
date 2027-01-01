@@ -93,7 +93,9 @@ export function registerHeimat(T) {
       b.at(xr, 0, 0, 0, () => {
         // --- Block, Sockel, Gesimse --------------------------------------------------------------------------------
         F.box(0, 0, zf - D / 2, WW, eave, D, C.wall, { g: [0.86, 1.02] });
-        F.box(0, 0, zf - D / 2 + 0.3, WW + 0.6, 2.6, D + 0.6, C.band, { skip: 'b' });
+        // (in der Mitte offen: Dort führt die Treppe zu den drei Portalen)
+        const [breit, vorn, offen] = [WW / 2 + 0.3, zf + 0.6, 5.65];
+        prism(F, [[-breit, vorn], [-offen, vorn], [-offen, zf - 0.05], [offen, zf - 0.05], [offen, vorn], [breit, vorn], [breit, zf - D], [-breit, zf - D]], 0, 2.6, C.band, { bottom: false });
         for (const y of [8.2, 14.2, 20.0]) F.box(0, y, zf - D / 2 + 0.25, WW + 0.5, 0.45, D + 0.5, C.band);
         F.box(0, eave - 0.9, zf - D / 2 + 0.3, WW + 0.8, 0.9, D + 0.8, C.band);
         // flaches Walmdach der Flügel (man sieht es nur von weitem)
