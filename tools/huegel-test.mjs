@@ -90,19 +90,22 @@ const detailOff = () => {
   for (let i = 0; i < yd.length; i += 7) {
     const k = sky.detStelle[i];
     const d = sky.detStellen[k];
-    const neu = sky.detailFuss(d.a, d.dorf) + sky.detBase[i] * sky.detailMass(d.a, d.dorf);
-    m = Math.max(m, Math.abs(yd[i] - zwischen(alt.stellen[k].fuss + sky.detBase[i] * alt.stellen[k].mass, neu)));
+    const da = alt.stellen[k];
+    // (ganz klein ist nichts zu sehen: Da liegen sie irgendwo zwischen Kamm und Horizont)
+    if (!da.mass && (!d.mass || s === 0 || sky.horizon.rasch)) continue;
+    const fuss = d.mass || !sky.horizon.rasch ? sky.detailFuss(d.a, d.dorf) : -60;
+    m = Math.max(m, Math.abs(yd[i] - zwischen(da.fuss + sky.detBase[i] * da.mass, fuss + sky.detBase[i] * d.mass)));
   }
   sky.rotorSpots.forEach((r, i) => {
-    const mass = sky.detailMass(r.a);
+    const mass = r.k1;
     m = Math.max(m, Math.abs(r.pos.y - zwischen(alt.rotoren[i].y, sky.detailFuss(r.a, false) + (r.hub - 2) * mass)), 50 * Math.abs(r.k - zwischen(alt.rotoren[i].k, mass)));
   });
   return m;
 };
-// Fuß und Größe an der Kette von jetzt (aus den Höhen gerechnet, nicht aus dem, was placeDetails ablegt)
+// Fuß an der Kette von jetzt (aus den Höhen gerechnet, nicht aus dem, was placeDetails ablegt) und die Größe von jetzt
 const festhalten = () => ({
-  stellen: sky.detStellen.map((d) => ({ fuss: sky.detailFuss(d.a, d.dorf), mass: sky.detailMass(d.a, d.dorf) })),
-  rotoren: sky.rotorSpots.map((r) => ({ y: sky.detailFuss(r.a, false) + (r.hub - 2) * sky.detailMass(r.a), k: sky.detailMass(r.a) })),
+  stellen: sky.detStellen.map((d) => ({ fuss: sky.detailFuss(d.a, d.dorf), mass: d.mass })),
+  rotoren: sky.rotorSpots.map((r) => ({ y: sky.detailFuss(r.a, false) + (r.hub - 2) * r.k, k: r.k })),
 });
 
 const ORTE = {
@@ -129,6 +132,7 @@ for (const [ort, [A, B]] of Object.entries(ORTE)) for (const rasch of [true, fal
   let det = 0;
   let f = 0;
   let stuecke = 0;
+  let nurDetails = false; // die Ketten sind da, nur Windräder, Turm und Dörfer noch nicht
   let voraus = 0;
   for (; f < 2000 && unterwegs(); f++) {
     const n0 = fills;
@@ -137,15 +141,20 @@ for (const [ort, [A, B]] of Object.entries(ORTE)) for (const rasch of [true, fal
     if (job === sky.hillLayers.length - 1) {
       sky.hillBlend.alt = festhalten();
       stuecke++;
+      nurDetails = false;
     }
     // (die ersten beiden Stücke Bild für Bild, der lange Rest in halben Sekunden)
     const schritt = f < 420 ? dt : 0.5;
     sky.stepHorizon(schritt);
+    if (job < 0 && sky.hillBlend.job === 2 * sky.hillLayers.length) {
+      sky.hillBlend.alt = festhalten();
+      nurDetails = true;
+    }
     ok(fills - n0 <= 1, `${name}: Bild ${f} rechnet ${fills - n0}-mal Ketten`);
     const y = shown(sky.ridgeGeo);
     const step = maxDiff(y, prev);
     maxStep = Math.max(maxStep, (step * dt) / schritt);
-    if (moving && step === 0) still++;
+    if (moving && !nurDetails && step === 0) still++;
     // (Norden ist vorn)
     for (const L of sky.hillLayers) voraus = Math.max(voraus, (Math.abs(y[L.v0 + L.rows - 1] - prev[L.v0 + L.rows - 1]) / schritt / L.R) * (180 / Math.PI));
     flip += flipped(y);

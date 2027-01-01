@@ -154,6 +154,7 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   `huegel-test` prüft das.
 - Beim Fahren wechseln die Ketten nicht auf einmal in die nächste Gegend. Voraus wachsen Berge gemächlich und sinken kaum
   merklich, neben und hinter dem Wagen, wo sie keiner sieht, geht es schneller (`KETTEN_TEMPO` in `src/world/sky.js`).
+  Windräder und Türme bleiben dabei auf dem Kamm und werden dort langsam größer oder kleiner.
   `bergfahrt-test` misst das auf echten Autobahnen.
 - Die Berge und Burghügel hinter den Orten (`src/world/kit/berge.js`) sind Netze mit Graten und Rinnen. `gelaende` trennt
   Wiese, Wald, Fels und Schnee mit einer glatten Linie, Fels zeigt Kanten, alles andere ist weich. Der Wald besteht aus
