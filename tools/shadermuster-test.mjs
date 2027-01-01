@@ -140,6 +140,19 @@ const { CurveSigns } = await import('../src/world/kit/curvesigns.js');
 new CurveSigns(new THREE.Group());
 const { buildTesla } = await import('../src/models/tesla.js');
 buildTesla().setWindow(0.5); // das Material des offenen Fahrerfensters entsteht erst beim Öffnen
+// Beim Einscheren übernimmt die durchscheinende Kopie die Fahrbahnkrümmung und die Palette.
+const { fernMuster } = await import('../src/models/fernform.js');
+const { hebeBlick, vorVerfolgerbild, nachVerfolgerbild, resetVerfolger } = await import('../src/camera/verfolger.js');
+const hintermann = fernMuster();
+hintermann.position.z = 12;
+const lack = hintermann.material;
+hebeBlick(1 / 60, true, new THREE.Vector3(0, 3.3, 9.2), new THREE.Vector3(0, 1, 2.4),
+  [{ v: { group: hintermann, height: 4 }, len: 16.5, w: 2.55 }], 0.5, 16 / 9);
+vorVerfolgerbild();
+ok(hintermann.material !== lack && hintermann.material.transparent, 'Durchscheinender Lkw fehlt');
+nachVerfolgerbild();
+resetVerfolger();
+ok(hintermann.material === lack, 'Lkw behält nach dem Hauptbild das durchscheinende Material');
 const { Cockpit } = await import('../src/cockpit/cockpit.js');
 new Cockpit();
 const { Facecam } = await import('../src/cockpit/facecam.js');

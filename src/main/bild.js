@@ -16,6 +16,7 @@ import { nassUniforms } from '../world/road.js';
 import { platzDunst } from '../world/sky.js';
 import { ohneWurf } from '../util.js';
 import { NAH, carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
+import { vorVerfolgerbild, nachVerfolgerbild } from '../camera/verfolger.js';
 import { m } from '../scenes/context.js';
 import { SPIEGEL } from '../world/spiegel.js';
 import { fernZoom } from '../models/vehicles.js';
@@ -158,10 +159,13 @@ function renderWorld(cam, { cockpitOn, drops }) {
   renderer.setRenderTarget(m.worldRT);
   // Nur die Außenkamera des Platzes und das Album. Kein Umschalten im Spiegel oder bei der Weiterfahrt.
   const platz = !cockpitOn && (m.gegen.platz || cam === albumCam);
+  const folgt = !cockpitOn && cam === m.camera && m.verfolger;
   if (platz) platzDunst(true, m.game.weather?.level);
   try {
+    if (folgt) vorVerfolgerbild();
     renderer.render(m.scene, cam);
   } finally {
+    if (folgt) nachVerfolgerbild();
     if (platz) platzDunst(false);
   }
   renderer.setRenderTarget(null);

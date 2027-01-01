@@ -226,6 +226,22 @@ try {
     // (die Aufschrift hat ein Programm: Der Streifenwagen war also im Bild)
     let schrift = 0;
     wagen[arten.indexOf('polizei')].group.traverse((o) => (schrift += o.material?.transparent && renderer.properties.get(o.material).currentProgram ? 1 : 0));
+    // Beim Einscheren in der Verfolgeransicht werden Lack und Ladung durchscheinend.
+    // Dieselben Netze noch einmal mit dieser Programmvariante zeichnen.
+    const lkw = wagen[arten.indexOf('schwer')];
+    const stoffe = [lkw.koerper.material, lkw.cargo.material];
+    try {
+      for (const mat of stoffe) {
+        mat.transparent = true;
+        mat.needsUpdate = true;
+      }
+      __MA.redraw();
+    } finally {
+      for (const mat of stoffe) {
+        mat.transparent = false;
+        mat.needsUpdate = true;
+      }
+    }
     for (const v of wagen) scene.remove(v.group);
     return { schrift, dazu: renderer.info.programs.length - vorher };
   }, [...Object.keys(CAR_TYPES), 'lkw', 'schwer', 'begleit', 'polizei']);

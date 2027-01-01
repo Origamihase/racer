@@ -1064,6 +1064,10 @@ setSceneContext({
   get shownInside() {
     return shownInside;
   },
+  // Auch BrunnenTV und der Ladestopp benutzen beim Übergang die Drohne.
+  get verfolger() {
+    return state === 'drive' && view === 'drone' && !stopRun.on && !tvRun.on && !kgRun.on && !mkRun.on && !game.automat;
+  },
   get state() {
     return state;
   },

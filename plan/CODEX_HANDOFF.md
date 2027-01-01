@@ -1,5 +1,15 @@
 # Übergabe für Claude Code
 
+## Verfolgerkamera beim Einscheren · #541
+
+[Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8263288076) und [Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8276479708). Auf `ab5742ce` entwickelt und für Lauf 76 laut [#305](https://github.com/Origamihase/racer/issues/305) auf `c32f547c` aus #688 übernommen und um die Nahfläche ergänzt.
+
+- Bei 80 km/h 12 m vor der Mitte eines Lkw nach 0,4 s die Spur wechseln. Mit dem alten `kameras.js` ist bei 15 Bildern/s im 15. Bild die Mitte des Teslas verdeckt. Auch bei schon voll eingeblendeten Fahrzeugen prüfen. Im Vergleich mit 1.976 Manövern mit positiver Lücke lag die Kamera vorher 1.544-mal im Fahrzeug und der Aufbau in 1.400 Fällen vor der Wagenmitte. Danach beides 0.
+- Die Flugbahn gibt den Schwenk vor. Erst danach hebt sich das Auge vor dem Dach. Wenn der Abstand für freie Sicht nicht reicht, wird der Hintermann im Hauptbild vorübergehend durchsichtig. Die Nahgrenze bleibt bei 0,5 m. Eine Variante mit beweglicher Nahgrenze schnitt das Fahrerhaus mitten durch. Andere Fahrzeuge mit demselben Material, Verhalten, Kollisionen und die gesonderten Kameras bleiben unberührt.
+- Im gebauten Spiel in Chromium brauchten der Lkw und die Ladung des Schwertransports beim ersten Einscheren noch zwei neue Grafikprogramme. Jetzt entstehen beide beim Aufwärmen. Sechs Typen in der Sichtlinie geprüft (Lkw, Schwertransport, Wohnmobil, Kombi, Transporter, Polizei). In allen sechs Fällen 139 Programme vorher und nachher, Lack im Hauptbild ausgeblendet und danach wieder undurchsichtig. Der Prüfstand `shadermuster` baut jetzt auch die durchscheinende Kopie.
+- Die Mitte allein reicht nicht. Bei 17,25 m Abstand, 15 Bildern/s und 16:9 schnitt die Nahfläche im 16. Bild noch in den Lkw. Beim Schwertransport in 32:9 lag die Deckkraft dabei noch bei 68 %. Die Drohne hält nun auch mit den Ecken der Nahfläche Abstand. Der Test schneidet beide Dreiecke gegen den Aufbau, solange er sichtbar ist.
+- `node tools/verfolger-test.mjs` prüft 78 Fahrten mit 13.202 Bildern. Zusätzlich 480 Manöver bei fünf Bildformaten mit 17.040 Bildern auf den Schnitt geprüft und Einzelbilder der Originalmodelle auf einer Teststraße in Chromium angesehen. Vollständige Browser-, Safari-, Szenen- und Dauerfahrten im gemeinsamen Lauf.
+
 ## Bremsweg, Sprachstudio, Laden und Countdown · Lauf 71
 
 [Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8257458869), [Ergänzung](https://github.com/Origamihase/racer/issues/541#issuecomment-8258431760), [Prüfstände](https://github.com/Origamihase/racer/issues/541#issuecomment-8259677881) und [Messungen und Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8257741367). Stand nach #681, `c35fc2b3`.
