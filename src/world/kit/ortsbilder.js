@@ -6,7 +6,7 @@ import { PAL } from './palette.js';
 import { platz, haus, turm, baum, boegen, klinker, bruchstein, quader } from './ortsbild-bau.js';
 import {
   schlot, speicher, rad, steg, aussicht, pyramide, halle, maisonCarree,
-  rathausStralsund, mole, canadaPlace, palastWarschau, museum, pappe, obereversand, porta, kran, tribuene, flugzeug, spodek, grazerUhr, ring, bahnhofsturm, zeppelin, rakete, wasserburg, hexenturm, burgOsaka, torso,
+  rathausStralsund, mole, canadaPlace, palastWarschau, museum, pappe, obereversand, porta, kran, tribuene, flugzeug, spodek, grazerUhr, bahnhofsturm, zeppelin, rakete, wasserburg, hexenturm, burgOsaka, torso,
 } from './ortsbild-motive.js';
 import { cerroSilla, externsteine, eze, hohentwiel, monteKali, petra, schlossberg } from './ortsbild-fels.js';
 import { belt, einschienenbahn, goeltzschtal, haengesteg, hochbruecke, kaiserWilhelm, muengsten, pontDuDiable, regnitz, stJohns } from './ortsbild-bruecken.js';
@@ -34,6 +34,7 @@ import { badehausSalzig, mairieBurnhaupt, rathausBuehl, schlossArolsen, vichyCat
 import { pontVieuxBeziers, renaissanceCenter, seenotkreuzerBuesum } from './ortsbild-uferbilder.js';
 import { eusebiuskerk, schoenenbergkirche } from './ortsbild-grosskirchen.js';
 import { alteKircheRomanshorn, liobakirchePetersberg, nikolaikircheSiegen, stGallusFloersheim } from './ortsbild-turmkirchen.js';
+import { donutInglewood, doppelbockZollverein, pierSantaMonica, seiletMolde } from './ortsbild-stahlglas.js';
 import { segel, wasserfall } from './ortsbild-wasser.js';
 import {
   burgMaienfels, domKultury, faroAColon, holzbergturm, mercateum, riesenstuhl, schwerterImFels, staatenDenkmal, suedlichsteBoje, verruecktesHaus,
@@ -319,7 +320,7 @@ export function ortsbilder() {
   platz('Erlangen', 'Markgräfliches Schloss Erlangen vom Schlossgarten', schlossErlangen);
   platz('Erlensee', 'Wasserburg Rückingen mit Hoftor', wasserburg, bruchstein(boegen(1, 6, 6, stein)), giebel(8, 7, stein, schiefer));
   platz('Eschborn', 'Der 25 m hohe Stuhl vor den Bürotürmen', fach(9, 10), buero(11, 41), riesenstuhl);
-  platz('Essen', 'Rote Stahlgerüste von Zollverein', rad('foerderturm', 5, rot), werk(16, 13, ziegel));
+  platz('Essen', 'Zeche Zollverein, Doppelbock über Schacht 12', doppelbockZollverein);
   platz('Feldkirch', 'Laubenhäuser am Marktplatz', marktFeldkirch);
   dahinter('Feldkirch', 'Johanneskirche und Turm des Doms', johanneskircheFeldkirch);
   platz('Feucht', 'Zeidlerschloss', turm('rund', 5, 18, sand, ton), fach(13, 12, weiss, rot), turm('rund', 5, 18, sand, ton));
@@ -391,7 +392,7 @@ export function ortsbilder() {
   platz('Houston', 'Raumfahrtzentrum', halle(17, 12, stahl), rakete);
   platz('Idstein', 'Hexenturm und Fachwerk am König-Adolf-Platz', bruchstein(hexenturm, stein, grau), fach(11, 12, hellblau, schiefer), fach(9, 11, lachs));
   platz('Illertissen', 'Vöhlinschloss', turm('haube', 6, 25, weiss), land(18, 14, weiss, rot), linde(12));
-  platz('Inglewood', 'Riesendonut auf dem Dach', palme(14), ring(6, PAL.wood));
+  platz('Inglewood', 'Der Riesendonut', donutInglewood);
   platz('Ingolstadt', 'Kreuztor mit seinem roten Helm', kreuztor);
   platz('Ismaning', 'Schloss im Englischen Garten', linde(16), palais(21, 12, lachs, ton), linde(13));
   platz('Jakobsbad', 'Appenzeller Giebel am Kronberg', giebel(12, 11, weiss, holz), alm(12, 10, weiss), tanne(16));
@@ -463,7 +464,7 @@ export function ortsbilder() {
   platz('Meschede', 'Schieferdächer am Hennesee', segel(12, gelb), giebel(10, 10, grau, schiefer), spitz(6, 25, grau));
   platz('Mittweida', 'Wasserturm mit gelbem Kopf', wasserturmMittweida);
   platz('Mogendorf', 'Brennöfen im Kannenbäckerland', land(12, 8, weiss, schiefer), kuppel(8, 10, ziegel, rot), schlot(17));
-  platz('Molde', 'Weiße Segel und Rosen am Fjord', kirsch(12), giebel(11, 10, weiss, grau), segel(18, weiss));
+  platz('Molde', 'Das gläserne Segel am Fjord', seiletMolde);
   platz('Monaco', 'Casino von Monte-Carlo', casinoMonteCarlo);
   platz('Monheim', 'Schelmenturm und Backsteingiebel', giebel(10, 8), klinker(tor(8, 20, rot, schiefer)), giebel(9, 9, sand));
   platz('Monterrey', 'Glasbauten unter dem Cerro de la Silla', buero(9, 14, glas), buero(7, 10, weiss), cerroSilla);
@@ -538,7 +539,7 @@ export function ortsbilder() {
   platz('Salzburg', 'Dom vom Residenzplatz', domSalzburg);
   platz('San Francisco', 'Ferry Building am Embarcadero', ferryBuilding);
   platz('Sankt Tönis', 'Altes Rathaus und Backsteinkirche', klinker(spitz(6, 27, rot)), palais(16, 11, sand, holz));
-  platz('Santa Monica', 'Riesenrad am Pazifikpier', rad('riesenrad', 10, ton), palme(16), segel(12, gelb));
+  platz('Santa Monica', 'Pier mit Riesenrad und Achterbahn', pierSantaMonica);
   platz('Santo Domingo Este', 'Faro a Colón, das liegende Kreuz aus Beton', haus('flach', 10, 8, mint, ton), faroAColon);
   platz('Scharbeutz', 'Seebrücke und Strandhotel', boegen(4, 19, 5, holz), hotel(15, 15, weiss, grau));
   platz('Schlitz', 'Hinterturm und Burgenring', fach(9, 11, weiss, rot), bruchstein(rund(8, 33, grau, schiefer)), fach(12, 12, gelb));

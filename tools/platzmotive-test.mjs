@@ -13,7 +13,7 @@
 //     Ehrenmal in Laboe schwingt unten weit aus und ist bis zum Fuß gemauert, das Goldene Dachl hat ein goldenes Dach.
 //     Seit dem 31.12.2026 auch: Das Dach des Grazer Uhrturms ist höher als breit, und der Erker in Innsbruck steht auf zwei Pfeilern.
 //  7. Bauten nach Fotos (ortsbild-burgtor, -hafenstadt, -lahti, -kirchplatz, -fasanerie, -turmplatz, -fortworth, -pegelturm, -rheinorte, -seekirchen, -kurorte, -stadtzeichen, -roettle,
-//     seit dem 1.1.2027 auch -geruest, -landkirchen, -wehrbauten, -schauhaeuser, -uferbilder, -marktzeilen, -turmkirchen, -grosskirchen): Jeder hat
+//     seit dem 1.1.2027 auch -geruest, -landkirchen, -wehrbauten, -schauhaeuser, -uferbilder, -marktzeilen, -turmkirchen, -grosskirchen, -stahlglas): Jeder hat
 //     den Umriss, an dem man ihn erkennt, und keiner geht als ein anderer durch. Vorher waren es Türme und Kästen aus dem Baukasten.
 //  8. Die Bodenseefähre schwimmt im Becken, links und rechts von ihr bleibt Wasser, und unter dem Kragarm der Containerbrücke liegt Wasser.
 //     Vorher stand die große Ostseefähre auch am Bodensee, und der Lastkahn der Brücke hatte keinen Hafen.
@@ -26,6 +26,8 @@
 // 13. Runde 7 vom 1.1.2027 (#680): Über dem Turm in Siegen schwebt das goldene Krönchen, und seine Felder sind weiß zwischen orangeroten
 //     Lisenen. In Flörsheim ist der Turm aus hellerem Stein als das Schiff. Die Kirche bei Ellwangen ist gelb und steht auf dem Berg, in
 //     Arnhem sieht man unter den Strebebögen hindurch.
+//     Zweiter Teil: Durch den Rahmen in Essen und das Loch im Donut sieht man den Himmel, vor dem gläsernen Segel in Molde liegt Wasser,
+//     und unter dem Pier von Santa Monica ist Luft.
 // 14. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
 //   node tools/platzmotive-test.mjs
 import * as THREE from 'three';
@@ -42,7 +44,7 @@ const berge = { ...await import('../src/world/kit/ortsbild-fels.js'), langeAnna:
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
-const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen', 'roettle', 'geruest', 'landkirchen', 'wehrbauten', 'schauhaeuser', 'uferbilder', 'marktzeilen', 'turmkirchen', 'grosskirchen'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
+const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen', 'roettle', 'geruest', 'landkirchen', 'wehrbauten', 'schauhaeuser', 'uferbilder', 'marktzeilen', 'turmkirchen', 'grosskirchen', 'stahlglas'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
 const binz = await import('../src/world/kit/ortsbild-binz.js');
 const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
@@ -534,6 +536,14 @@ const NACH_FOTO = {
   schoenenbergkirche: h => mitte(h) > 0.08 && mitte(h) < 0.14 && breite(h, 0.85) >= 4 && breite(h, 0.85) <= 6 && min(h, 0.18, 0.9) > 0.52 && max(h, 0.2, 0.88) < 0.57 && max(h, 0.88, 0.93) > 0.6 && max(h, 0.95, 1) < 0.2,
   // links der gewaltige Turm, oben flach mit einem kleinen Dach, dann das lange Schiff, in seiner Mitte das höhere Querhaus, rechts der Chor
   eusebiuskerk: h => mitte(h) > 0.08 && mitte(h) < 0.15 && breite(h, 0.89) >= 7 && breite(h, 0.89) <= 8 && min(h, 0.24, 0.82) > 0.38 && max(h, 0.48, 0.55) > 0.46 && max(h, 0.48, 0.55) < 0.53 && max(h, 0.24, 0.46) < 0.44 && max(h, 0.57, 0.9) < 0.44 && h[37] < 0.3,
+  // in der Mitte der breite, oben gerade Rahmen auf gespreizten Beinen, links und rechts davon flache Hallen
+  doppelbockZollverein: h => Math.abs(mitte(h) - 0.51) < 0.04 && breite(h, 0.95) >= 17 && breite(h, 0.95) <= 21 && breite(h, 0.5) <= 22 && breite(h, 0.3) >= 22 && breite(h, 0.3) <= 27 && max(h, 0, 0.06) < 0.2 && max(h, 0.84, 1) < 0.25,
+  // der große runde Ring auf dem niedrigen Kiosk, links und rechts je ein Nadelbaum
+  donutInglewood: h => Math.abs(mitte(h) - 0.53) < 0.03 && breite(h, 0.9) >= 8 && breite(h, 0.9) <= 11 && breite(h, 0.75) <= 18 && max(h, 0.05, 0.14) > 0.6 && max(h, 0.05, 0.14) < 0.8 && max(h, 0.84, 0.92) < 0.6 && min(h, 0.15, 0.3) < 0.25,
+  // die Kante steigt von links schräg bis zum Dach, rechts steht der Mast, danach nur noch das flache Stadion
+  seiletMolde: h => mitte(h) > 0.66 && mitte(h) < 0.71 && breite(h, 0.95) <= 2 && breite(h, 0.75) >= 9 && breite(h, 0.75) <= 12 && [12, 13, 14, 15, 16, 17].every(i => h[i] - h[i - 1] > 0.05 && h[i] - h[i - 1] < 0.1) && max(h, 0.73, 1) < 0.26 && max(h, 0, 0.2) < 0.22,
+  // links der große Kreis, in der Mitte die Spitze der Auffahrt, dann die zweite, breite Kuppe der Bahn
+  pierSantaMonica: h => mitte(h) > 0.24 && mitte(h) < 0.33 && breite(h, 0.95) >= 9 && breite(h, 0.95) <= 13 && max(h, 0.6, 0.66) > 0.78 && max(h, 0.6, 0.66) < 0.9 && min(h, 0.7, 0.77) < 0.64 && max(h, 0.8, 0.95) > 0.68 && max(h, 0.8, 0.95) < 0.76,
 };
 const teilUmriss = (teil, lod) => { const h = umriss(bauen(teil, lod).flaechen); return h.map(y => y / hoechste(h)); };
 for (const lod of [0, 1]) {
@@ -821,6 +831,27 @@ for (const lod of [0, 1]) {
     const eusebius = von('eusebiuskerk');
     const bogenhoehe = strahl(eusebius, [6.5, 40, -6.6], [0, -1, 0]).map(t => t.punkt[1]);
     pruefe(bogenhoehe.length >= 2 && bogenhoehe[0] - bogenhoehe.find((y, i) => i && y < bogenhoehe[0] - 0.3 && y < 10) > 0.8, `Arnhem, ${lage}: Unter dem Strebebogen ist keine Luft (${bogenhoehe.slice(0, 4).map(y => y.toFixed(1))})`);
+    // Essen: roter Stahl, über den Seilscheiben ist der Rahmen offen, und unter dem obersten Träger hängt nichts
+    const zeche = von('doppelbockZollverein');
+    const [sr, sg, sb] = linear(strahl(zeche, [5.2, 38, 40])[0].f.col);
+    pruefe(sr > 2.5 * sg && sr > 2.5 * sb, `Essen, ${lage}: Das Fördergerüst ist nicht rot (${[sr, sg, sb].map(x => x.toFixed(2))})`);
+    for (const [x, y] of [[0, 39], [1.8, 38], [-3.4, 36]]) pruefe(!strahl(zeche, [x, y, 40]).length, `Essen, ${lage}: Der Rahmen ist bei ${x}/${y} m nicht offen`);
+    // Inglewood: Durch das Loch sieht man den Himmel, rundherum ist heller Teig, und der Ring ist gut doppelt so hoch wie der Kiosk
+    const donut = von('donutInglewood');
+    pruefe(!strahl(donut, [1, 10.8, 40]).length, `Inglewood, ${lage}: Das Loch im Donut ist zu`);
+    for (const [x, y] of [[1, 14.7], [1, 7.2], [-2.6, 10.8], [4.6, 10.8]]) { const [r, g, b] = linear(strahl(donut, [x, y, 40])[0].f.col); pruefe(r > 0.35 && r > 1.4 * g && g > 1.3 * b, `Inglewood, ${lage}: Bei ${x}/${y} m ist kein heller Teig (${[r, g, b].map(q => q.toFixed(2))})`); }
+    // Molde: blaues Glas, davor Wasser, und der Mast ragt gut ein Drittel über das Dach
+    const segelhaus = von('seiletMolde');
+    const [segelrot, , segelblau] = linear(strahl(segelhaus, [0.3, 12.7, 40])[0].f.col);
+    pruefe(segelblau > 1.4 * segelrot, `Molde, ${lage}: Das Segel ist nicht aus blauem Glas`);
+    pruefe(segelhaus.some(f => f.eimer === 'W'), `Molde, ${lage}: Vor dem Hotel liegt kein Wasser`);
+    const [dach, mast] = [strahl(segelhaus, [0, 60, -10], [0, -1, 0])[0].punkt[1], Math.max(...segelhaus.flatMap(f => f.punkte).map(p => p[1]))];
+    pruefe(mast > 1.35 * dach && dach > 28, `Molde, ${lage}: Der Mast überragt das Dach nicht (${mast.toFixed(1)} zu ${dach.toFixed(1)} m)`);
+    // Santa Monica: Unter dem Deck stehen nur Pfähle, am Rad hängen rote und gelbe Gondeln
+    const pier = von('pierSantaMonica');
+    pruefe([-20.5, -14, -7.3, -1.1, 4.6].filter(x => strahl(pier, [x, 1.9, 40])[0].punkt[2] < -8).length >= 3, `Santa Monica, ${lage}: Unter dem Pier ist keine Luft`);
+    const gondeln = pier.filter(f => f.punkte.every(p => p[1] > 24 && p[0] < 0)).map(f => linear(f.col));
+    pruefe(gondeln.filter(([r, g]) => r > 3 * g).length >= 4 && gondeln.filter(([r, g, b]) => g > 0.35 && g > 3 * b && r > g).length >= 4, `Santa Monica, ${lage}: Am Rad fehlen rote oder gelbe Gondeln`);
   }
 }
 

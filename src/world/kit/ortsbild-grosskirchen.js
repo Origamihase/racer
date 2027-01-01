@@ -8,7 +8,7 @@ import { arch } from './haus-bau.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
 import { langdach } from './ortsbild-landkirchen.js';
-import { acht, bogen, golduhr, seiten, vier } from './ortsbild-turmkirchen.js';
+import { acht, bogen, golduhr, seiten } from './ortsbild-turmkirchen.js';
 import { chamfer, loft, ngon } from './wahrzeichen-formen.js';
 
 const { abs, cos, sin, sign, PI } = Math;
@@ -194,9 +194,10 @@ export const eusebiuskerk = davorFrei(teil(46, 18.6, 46.8, b => {
   b.mauerwerk([eusebrot], () => {
     F.box((x0 + x1) / 2, 0, zm, x1 - x0, traufe, 2 * halb, eusebrot, { skip: 'tb' });
     F.box((x0 + 15.4) / 2, 0, (sv - 18.3) / 2, 15.4 - x0, st, sv + 18.3, eusebrot, { skip: 'tb' });
-    // Rechts schließt der Chor mit fünf Seiten ab, unten läuft der Umgang mit
-    loft(F, [[[[15.3, sv], [19.6, sv - 1.4], [22.2, sv - 4.4], [22.2, sv - 8.8], [19.6, -16.9], [15.3, -18.3]], 0], [[[15.3, sv], [19.6, sv - 1.4], [22.2, sv - 4.4], [22.2, sv - 8.8], [19.6, -16.9], [15.3, -18.3]], st]], eusebrot, { smooth: 0.2, top: false });
-    loft(F, [[[[16.5, zm + halb], [18.9, zm + 1.6], [18.9, zm - 1.6], [16.5, zm - halb]], 0], [[[16.5, zm + halb], [18.9, zm + 1.6], [18.9, zm - 1.6], [16.5, zm - halb]], traufe]], eusebrot, { smooth: 0.2, top: false });
+    // Rechts schließt der Chor mit fünf Seiten ab, unten läuft der Umgang mit. Die Ecken knicken scharf: Geglättet wären es für die Steine
+    // runde Wände, und ihr Verband ginge nicht auf (steine-test)
+    loft(F, [[[[15.3, sv], [19.6, sv - 1.4], [22.2, sv - 4.4], [22.2, sv - 8.8], [19.6, -16.9], [15.3, -18.3]], 0], [[[15.3, sv], [19.6, sv - 1.4], [22.2, sv - 4.4], [22.2, sv - 8.8], [19.6, -16.9], [15.3, -18.3]], st]], eusebrot, { top: false });
+    loft(F, [[[[16.5, zm + halb], [18.9, zm + 1.6], [18.9, zm - 1.6], [16.5, zm - halb]], 0], [[[16.5, zm + halb], [18.9, zm + 1.6], [18.9, zm - 1.6], [16.5, zm - halb]], traufe]], eusebrot, { top: false });
   }, BACKSTEIN);
   // Dächer: hoch über Schiff und Chor, darunter die Pultdächer der Seitenschiffe
   langdach(b, x0, 15.2, zm, halb, traufe - 0.05, first, eusebdach, 0.2);
@@ -280,7 +281,7 @@ export const eusebiuskerk = davorFrei(teil(46, 18.6, 46.8, b => {
       for (const [a, c] of [[-3.2, 3.2]]) { F.box(0, ut + 0.3, -0.1, c - a, 0.9, 0.16, nische, { skip: 'b' }); F.box(0, ut + 1.1, -0.1, c - a, 0.16, 0.3, rippe, { bottom: true }); }
     });
     // Oberer Teil: schlanker Schaft mit gebrochenen Ecken, ganz aus senkrechten Rippen
-    loft(F, [[chamfer(2 * oh, 2 * oh, 1.5), ut + 0.2], [chamfer(2 * oh, 2 * oh, 1.5), ot - 0.1]], turmbraun, { smooth: 0.2, top: false });
+    loft(F, [[chamfer(2 * oh, 2 * oh, 1.5), ut + 0.2], [chamfer(2 * oh, 2 * oh, 1.5), ot - 0.1]], turmbraun, { top: false });
     seiten(b, oh, i => {
       for (const x of [-1.95, -0.98, 0.98, 1.95]) F.box(x, ut + 0.3, 0.08, 0.3, ot - ut + 0.5, 0.3, rippe, { skip: 'kb' });
       // schmaler Schlitz voller Maßwerk, darunter die goldene Uhr ohne Zifferblatt

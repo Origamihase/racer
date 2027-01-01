@@ -162,7 +162,6 @@ export const stGallusFloersheim = davorFrei(bruchstein(teil(36, 18, 43.6, b => {
   F.box((x0 + x1) / 2, 0, zm, x1 - x0, traufe, 2 * halb, schiffstein, { skip: 'tb' });
   F.box((x0 + x1) / 2, 0, zm, x1 - x0 + 0.24, 0.9, 2 * halb + 0.24, mainsandstein, { skip: 'b' });
   F.box((x0 + x1) / 2, traufe - 0.5, zm, x1 - x0 + 0.3, 0.4, 2 * halb + 0.3, mainsandstein, { bottom: true });
-  const k = (first - traufe) / halb;
   for (const [x, s] of [[x0, -1], [x1, 1]]) b.at(x, 0, zm, s * PI / 2, () => F.extrude([[-halb, traufe - 0.1], [halb, traufe - 0.1], [0, first - 0.3]], -0.3, 0, schiffstein, { caps: 'f' }));
   langdach(b, x0 - 0.3, x1 + 0.35, zm, halb, traufe, first, mainschiefer, 0.55);
   for (const sx of [x0, x1]) ecksteine(b, sx, zm + halb, 0.9, traufe - 0.5, mainsandstein, sx < 0 ? -1 : 1, 1);
@@ -251,7 +250,6 @@ export const alteKircheRomanshorn = davorFrei(teil(36, 18, 23, b => {
   // Links das niedrige Schiff, sein Ziegeldach knickt über der Traufe etwas ab
   const [sx0, sx1, szm, sh, st, sf] = [-17.4, -5, -8.6, 4.7, 4.9, 11];
   F.box((sx0 + sx1) / 2, 0, szm, sx1 - sx0, st, 2 * sh, kalkgrau, { skip: 'tb' });
-  const k = (sf - st - 0.8) / (sh - 1.3);
   const dachlinie = (e, t) => [[-sh - e, st - e * 0.45 - t], [-sh + 1.3, st + 0.8 - t], [0, sf - t * 1.35], [sh - 1.3, st + 0.8 - t], [sh + e, st - e * 0.45 - t]];
   b.at(0, 0.08, szm, PI / 2, () => b.dach(() => F.extrude([...dachlinie(0.5, 0), ...dachlinie(0.5, 0.26).reverse()], sx0 - 0.35, sx1, schiffziegel)));
   b.at(sx0, 0, szm, -PI / 2, () => { F.extrude([[-sh, st - 0.1], [sh, st - 0.1], [sh - 1.35, st + 0.62], [0, sf - 0.45], [-sh + 1.35, st + 0.62]], -0.3, 0, kalkgrau, { caps: 'f' }); bogen(b, 0, 2.2, 1.1, 3.4, eckgrau, { spitz: true, licht: true }); });
