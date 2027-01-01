@@ -29,6 +29,9 @@ import { ehrenmal, godesburg, sparrenburg, tetraederHalde } from './ortsbild-bur
 import { bergbaumuseum, kugelbake } from './ortsbild-geruest.js';
 import { bergkircheBuesingen, marienmuenster, marktkircheClausthal, ursulaAuerswalde } from './ortsbild-landkirchen.js';
 import { alterTurm, burgHayn, wasserburgVilbel, zentturm } from './ortsbild-wehrbauten.js';
+import { bachzeileDettelbach, marktBorken } from './ortsbild-marktzeilen.js';
+import { badehausSalzig, mairieBurnhaupt, rathausBuehl, schlossArolsen, vichyCatalan } from './ortsbild-schauhaeuser.js';
+import { pontVieuxBeziers, renaissanceCenter, seenotkreuzerBuesum } from './ortsbild-uferbilder.js';
 import { segel, wasserfall } from './ortsbild-wasser.js';
 import {
   burgMaienfels, domKultury, faroAColon, holzbergturm, mercateum, riesenstuhl, schwerterImFels, staatenDenkmal, suedlichsteBoje, verruecktesHaus,
@@ -213,14 +216,14 @@ export function ortsbilder() {
   platz('Auerswalde', 'Dorfkirche im Erzgebirgsvorland', ursulaAuerswalde);
   platz('Bacharach', 'Backes und Weinpresse in Neurath', backesNeurath);
   dahinter('Bacharach', 'Altes Haus und Fachwerkgasse', fach(9, 11, weiss, rot), fach(12, 14), fach(7, 9, gelb));
-  platz('Bad Arolsen', 'Ehrenhof der Residenz', land(8, 11, gelb, schiefer), palais(17, 13), land(8, 11, gelb, schiefer));
+  platz('Bad Arolsen', 'Ehrenhof der Residenz', schlossArolsen);
   platz('Bad Godesberg', 'Godesburg über der Stadt', godesburg);
   platz('Bad Hersfeld', 'Rathaus am Lullusbrunnen', rathausHersfeld);
   platz('Bad Hindelang', 'Allgäuer Balkone und Zwiebelturm', alm(15, 10), zwiebel(6, 25, weiss, schiefer), tanne(12));
   platz('Bad Homburg vor der Höhe', 'Weißer Turm am Schloss', rund(8, 34, weiss), palais(19, 13, weiss));
   platz('Bad Kreuznach', 'Brückenhäuser über der Nahe', boegen(2, 14, 7, stein, fach(13, 9, lachs)), boegen(2, 14, 7, stein, fach(10, 12, weiss, ton)));
   platz('Bad Orb', 'Gradierwerk im Kurpark', gradierwerkOrb);
-  platz('Bad Salzig', 'Kurhaus zur Kirschblüte', kirsch(10), palais(17, 11, weiss), kirsch(12));
+  platz('Bad Salzig', 'Kurhaus zur Kirschblüte', badehausSalzig, kirsch(10));
   platz('Bad Salzschlirf', 'Kurpark und Wandelhalle', linde(14), boegen(5, 23, 6, weiss, kuppel(8, 9, gelb)));
   platz('Bad Sassendorf', 'Gradierwerk im Kurpark', gradierwerkSassendorf);
   platz('Bad Soden-Salmünster', 'Therme und Fachwerk im Kinzigtal', fach(9, 10, gelb), halle(20, 11, glas));
@@ -255,7 +258,7 @@ export function ortsbilder() {
   platz('Bochum - Wattenscheid', 'Zechentor und Backsteinhäuser', giebel(8, 8), klinker(tor(9, 15, ziegel)), giebel(8, 8));
   platz('Bonn', 'Bonner Münster', muensterBonn);
   dahinter('Bonn', 'Altes Rathaus und Kirschblüte', palais(23, 13, rosa), kirsch(14));
-  platz('Borken (Hessen)', 'Fachwerk am Marktplatz', fach(10, 11, sand, ton), linde(11), fach(13, 9, weiss, rot));
+  platz('Borken (Hessen)', 'Fachwerk am Marktplatz', marktBorken, linde(11));
   platz('Borrassà', 'Steinhof im Empordà', land(15, 8, stein), uhr(6, 18, sand, ton));
   platz('Bottrop', 'Tetraeder auf der Halde', tetraederHalde);
   platz('Branham', 'Gerichtsgebäude von Brenham', gerichtBrenham);
@@ -264,13 +267,13 @@ export function ortsbilder() {
   platz('Bruchsal', 'Barockschloss mit Ehrenhof', schlossBruchsal);
   platz('Bröllin', 'Gutshaus Bröllin', gutBroellin);
   platz('Burghaun', 'Kirchen von Burghaun', kirchenBurghaun);
-  platz('Burnhaupt-le-Haut', 'Elsässer Giebel und Rathaus', fach(9, 9, mint, ton), palais(16, 11, lachs, ton));
+  platz('Burnhaupt-le-Haut', 'Elsässer Giebel und Rathaus', mairieBurnhaupt);
   platz('Buxtehude', 'St. Petri neben Fachwerk am Fleth', fach(11, 10), petriBuxtehude);
-  platz('Béziers', 'Pont Vieux und Kathedrale', quader(boegen(4, 25, 8, stein)), quader(turm('wehr', 9, 25, sand)));
-  platz('Bühl', 'Rathausturm und Zwetschgenblüte', palais(16, 10, sand, ton), uhr(7, 23, ziegel), kirsch(10));
+  platz('Béziers', 'Pont Vieux und Kathedrale', pontVieuxBeziers);
+  platz('Bühl', 'Rathausturm und Zwetschgenblüte', rathausBuehl, kirsch(10));
   platz('Büsingen am Hochrhein', 'Bergkirche St. Michael', bergkircheBuesingen);
-  platz('Büsum', 'Kutterhafen und Backsteinkai', segel(16, ziegel), klinker(haus('speicher', 12, 10, rot)), segel(11, hellblau));
-  platz('Caldes de Malavella', 'Türme und Arkaden des Thermalbads', klinker(turm('wehr', 6, 16, ziegel)), lauben(16, 11, gelb), klinker(turm('wehr', 6, 16, ziegel)));
+  platz('Büsum', 'Seenotkreuzer im Museumshafen', seenotkreuzerBuesum);
+  platz('Caldes de Malavella', 'Türme und Arkaden des Thermalbads', vichyCatalan);
   platz('Calella', 'Weißer Leuchtturm am Kap', palme(11), turm('feuer', 6, 18, weiss, grau), land(11, 7, weiss));
   platz('Callenberg', 'Vierseithof im Zwickauer Land', giebel(10, 8, gelb), boegen(1, 7, 6, weiss), fach(11, 10, weiss, ton));
   platz('Caorle', 'Dom und runder Campanile', domplatzCaorle);
@@ -290,8 +293,8 @@ export function ortsbilder() {
   platz('Dassow', 'St. Nikolai neben dem Speicher', haus('speicher', 13, 11, ziegel, schiefer), linde(12), nikolaiDassow);
   platz('Dautphetal', 'Hinterländer Schieferhof', fach(9, 10, grau), land(13, 8, weiss, schiefer), tanne(13));
   platz('Davos', 'Sanatorium mit langen Liegebalkonen', tanne(17), hotel(21, 21, weiss, grau), tanne(12));
-  platz('Detroit', 'Runde Glastürme am Detroit River', speicher('glas', 9, 33, stahl), speicher('glas', 13, 49, grau), speicher('glas', 9, 33, stahl));
-  platz('Dettelbach', 'Wehrtürme an der Stadtmauer', bruchstein(rund(6, 17, sand, ton)), bruchstein(boegen(2, 12, 7, stein)), bruchstein(turm('wehr', 6, 21, sand)));
+  platz('Detroit', 'Runde Glastürme am Detroit River', renaissanceCenter);
+  platz('Dettelbach', 'Rathaus und Giebelhäuser am Bach', bachzeileDettelbach);
   platz('Dettenheim', 'Tabakscheunen in der Rheinebene', tabakscheunen);
   platz('Diemelsee', 'Fachwerk am Stausee', tanne(15), fach(12, 9), segel(13, gelb));
   platz('Dießen am Ammersee', 'Marienmünster am See', marienmuenster);

@@ -13,7 +13,7 @@
 //     Ehrenmal in Laboe schwingt unten weit aus und ist bis zum Fuß gemauert, das Goldene Dachl hat ein goldenes Dach.
 //     Seit dem 31.12.2026 auch: Das Dach des Grazer Uhrturms ist höher als breit, und der Erker in Innsbruck steht auf zwei Pfeilern.
 //  7. Bauten nach Fotos (ortsbild-burgtor, -hafenstadt, -lahti, -kirchplatz, -fasanerie, -turmplatz, -fortworth, -pegelturm, -rheinorte, -seekirchen, -kurorte, -stadtzeichen, -roettle,
-//     seit dem 1.1.2027 auch -geruest, -landkirchen, -wehrbauten): Jeder hat
+//     seit dem 1.1.2027 auch -geruest, -landkirchen, -wehrbauten, -schauhaeuser, -uferbilder, -marktzeilen): Jeder hat
 //     den Umriss, an dem man ihn erkennt, und keiner geht als ein anderer durch. Vorher waren es Türme und Kästen aus dem Baukasten.
 //  8. Die Bodenseefähre schwimmt im Becken, links und rechts von ihr bleibt Wasser, und unter dem Kragarm der Containerbrücke liegt Wasser.
 //     Vorher stand die große Ostseefähre auch am Bodensee, und der Lastkahn der Brücke hatte keinen Hafen.
@@ -21,8 +21,8 @@
 //     alten Steine der Dresdner Frauenkirche sind einzelne Quader, vorher waren es ganze dunkle Wandfelder.
 // 10. Das Reisig in Bad Sassendorf ist nass und dunkel, die Villa in Binz besteht vorn aus verglasten Veranden.
 // 11. Durchsicht vom 31.12.2026: 14 Orte, an denen auf den Fotos etwas anderes zu sehen ist als vorher im Modell, von Prora bis The Colony.
-// 12. Zehn Orte vom 1.1.2027 (#680, Runde 6), jeder nach seinem Foto: Durch das Fördergerüst in Bochum und die Latten der Kugelbake sieht
-//     man den Himmel, Clausthal ist blau, der Turm in Dreieich ist oben offen.
+// 12. Zwanzig Orte vom 1.1.2027 (#680, Runde 6), jeder nach seinem Foto: Durch das Fördergerüst in Bochum und die Latten der Kugelbake sieht
+//     man den Himmel, Clausthal ist blau, das Schloss in Bad Arolsen hat einen Hof, in Béziers, Büsum und Dettelbach ist Wasser.
 // 13. In ortsbilder.js gibt es Schiffe und Wasserfälle nur noch aus ortsbild-wasser.js.
 //   node tools/platzmotive-test.mjs
 import * as THREE from 'three';
@@ -39,7 +39,7 @@ const berge = { ...await import('../src/world/kit/ortsbild-fels.js'), langeAnna:
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
-const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen', 'roettle', 'geruest', 'landkirchen', 'wehrbauten'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
+const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen', 'roettle', 'geruest', 'landkirchen', 'wehrbauten', 'schauhaeuser', 'uferbilder', 'marktzeilen'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
 const binz = await import('../src/world/kit/ortsbild-binz.js');
 const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
@@ -499,6 +499,26 @@ const NACH_FOTO = {
   zentturm: h => Math.abs(mitte(h) - 0.5) < 0.04 && breite(h, 0.85) >= 13 && breite(h, 0.85) <= 15 && max(h, 0, 0.3) < 0.53 && min(h, 0, 0.3) > 0.47 && min(h, 0.69, 0.74) < 0.53 && min(h, 0.77, 1) > 0.7 && max(h, 0.77, 1) < 0.76,
   // ein dicker runder Turm mit großem Kegel, links und rechts nur Wohnhäuser
   alterTurm: h => Math.abs(mitte(h) - 0.5) < 0.05 && h[12] < h[14] && h[14] < h[16] && h[16] < h[18] && h[21] > h[23] && h[23] > h[25] && breite(h, 0.68) >= 18 && breite(h, 0.68) <= 20 && max(h, 0.76, 1) < 0.6 && min(h, 0.76, 1) > 0.5,
+  // drei hohe Dächer, in der Mitte und links und rechts vom Hof, dazwischen viele Schornsteine
+  schlossArolsen: h => Math.abs(mitte(h) - 0.5) < 0.05 && h.every((y, i) => Math.abs(y - h[39 - i]) < 0.03) && min(h, 0.03, 0.97) > 0.58 && max(h, 0.15, 0.25) > 0.85 && h[11] < 0.66 && stufen(h.map(y => 17 * y)) >= 6,
+  // links das lange, niedrige Dach, rechts der breite Giebel, der unten steil und oben flacher ist
+  badehausSalzig: h => mitte(h) > 0.74 && mitte(h) < 0.84 && min(h, 0.13, 0.6) > 0.79 && max(h, 0.13, 0.6) < 0.88 && h[28] > h[27] && h[30] > h[28] && h[35] < h[33] && h[39] < 0.55 && h[0] < 0.5,
+  // das Haus mit seinem Walmdach, am rechten Ende der schlanke Turm, fast doppelt so hoch
+  rathausBuehl: h => min(h, 0.82, 0.98) > 0.9 && max(h, 0, 0.7) < 0.6 && h[10] > h[6] && h[6] > h[2] && breite(h, 0.8) >= 8 && breite(h, 0.8) <= 11,
+  // ein langes Dach, in der Mitte der Giebel, drei Schornsteine
+  mairieBurnhaupt: h => min(h, 0.05, 0.95) > 0.8 && h[0] < 0.7 && h[39] < 0.7 && Math.abs(h[19] - 0.95) < 0.02 && h[16] < 0.92 && h[23] < 0.92 && breite(h, 0.97) <= 3,
+  // vier Türme mit Zinnen in gleicher Höhe, dazwischen zwei lange Dächer und der niedrige Eingang
+  vichyCatalan: h => h.every((y, i) => Math.abs(y - h[39 - i]) < 0.04) && max(h, 0, 0.12) > 0.97 && max(h, 0.34, 0.47) > 0.94 && max(h, 0.15, 0.33) < 0.68 && min(h, 0.15, 0.33) > 0.6 && max(h, 0.48, 0.52) < 0.75,
+  // der runde Turm in der Mitte, auf jeder Seite ein Paar Achtecke, drei Viertel so hoch; dazwischen ist Luft
+  renaissanceCenter: h => Math.abs(mitte(h) - 0.5) < 0.05 && breite(h, 0.9) >= 8 && breite(h, 0.9) <= 10 && max(h, 0.1, 0.33) > 0.72 && max(h, 0.1, 0.33) < 0.78 && max(h, 0.67, 0.9) > 0.72 && max(h, 0.67, 0.9) < 0.78 && h[13] < 0.1 && h[26] < 0.1 && max(h, 0, 0.09) < 0.1,
+  // oben auf dem Hügel die Kathedrale mit ihren beiden ungleichen Türmen, links der Palast, rechts der lange Flügel
+  pontVieuxBeziers: h => mitte(h) > 0.66 && mitte(h) < 0.75 && max(h, 0.34, 0.42) > 0.94 && max(h, 0.34, 0.42) < 0.99 && min(h, 0.13, 0.7) > 0.6 && max(h, 0.43, 0.6) < 0.9 && max(h, 0.76, 1) < 0.63 && max(h, 0, 0.1) < 0.3,
+  // ein Schiff: links der Mitte der hohe Mast, am Rand nur die Kaimauer und Dalben
+  seenotkreuzerBuesum: h => mitte(h) > 0.33 && mitte(h) < 0.44 && h[0] < 0.18 && h[39] < 0.18 && h[4] < 0.18 && h[33] < 0.24 && max(h, 0.9, 0.96) > 0.33 && max(h, 0.9, 0.96) < 0.38 && h[20] > h[24] && breite(h, 0.97) <= 3,
+  // vier Giebel nebeneinander, der zweite von rechts trägt den spitzen Dachreiter
+  marktBorken: h => mitte(h) > 0.48 && mitte(h) < 0.54 && breite(h, 0.9) <= 4 && max(h, 0, 0.18) > 0.78 && max(h, 0, 0.18) < 0.85 && min(h, 0.25, 0.3) < 0.52 && max(h, 0.3, 0.38) < 0.68 && min(h, 0.56, 0.7) > 0.77 && h[39] < 0.35,
+  // links das breite Dach, in der Mitte das Rathaus zwischen seinen Staffelgiebeln, rechts zwei Giebel
+  bachzeileDettelbach: h => max(h, 0.5, 0.56) > 0.99 && min(h, 0.05, 0.22) > 0.88 && min(h, 0.44, 0.64) > 0.9 && h[16] < 0.72 && h[26] < 0.5 && max(h, 0.75, 0.83) > 0.84 && max(h, 0.75, 0.83) < 0.9 && h[34] < 0.68 && max(h, 0.9, 0.96) > 0.76,
 };
 const teilUmriss = (teil, lod) => { const h = umriss(bauen(teil, lod).flaechen); return h.map(y => y / hoechste(h)); };
 for (const lod of [0, 1]) {
@@ -688,9 +708,10 @@ for (const lod of [0, 1]) {
   }
 }
 
-// ---- 12. Zehn Orte vom 1.1.2027 ------------------------------------------------------------------------------------------------
+// ---- 12. Zwanzig Orte vom 1.1.2027 ------------------------------------------------------------------------------------------------
 {
   const linear = c => new THREE.Color(c).toArray();
+  const lang = ([a, e]) => e - a;
   /** Alles, was ein Strahl trifft, von vorn nach hinten: { f, punkt }. */
   const strahl = (flaechen, von, nach = [0, 0, -1]) => {
     const r = new THREE.Ray(new THREE.Vector3(...von), new THREE.Vector3(...nach).normalize());
@@ -721,9 +742,40 @@ for (const lod of [0, 1]) {
     const brett = strahl(von('marktkircheClausthal').filter(f => f.eimer === 'F'), [-3, 2.6, 40])[0];
     const [cr, cg, cb] = linear(brett.f.col);
     pruefe(cb > 4 * cr && cb > cg, `Clausthal, ${lage}: Die Kirche ist nicht blau (${[cr, cg, cb].map(x => x.toFixed(2))})`);
+    // Bad Arolsen: Der Ehrenhof ist über acht Meter tief, die Flügel stehen links und rechts davor
+    const schloss = von('schlossArolsen');
+    const [mitte, links, rechts] = [0, -13.7, 13.7].map(x => strahl(schloss, [x, 5.5, 40])[0].punkt[2]);
+    pruefe(mitte < Math.min(links, rechts) - 8, `Bad Arolsen, ${lage}: Zwischen den Flügeln liegt kein Hof (${[links, mitte, rechts].map(z => z.toFixed(1))})`);
     // Dreieich: Der runde Turm ist hohl, von oben sieht man auf seinen Boden
     const grund = strahl(von('burgHayn'), [-8, 40, -9], [0, -1, 0])[0].punkt[1];
     pruefe(grund < 13, `Dreieich, ${lage}: Der Turm ist oben zu (${grund.toFixed(1)} m)`);
+    // Detroit: drei Türme aus Glas nebeneinander, der mittlere ist rund und höher als die Achtecke
+    const glas = von('renaissanceCenter').filter(f => f.eimer === 'G');
+    for (const x of [-11, 0, 11]) {
+      const scheiben = Array.from({ length: 64 }, (_, i) => strahl(glas, [x - 1.9 + 0.5 * (i % 8), 20 + 0.9 * (i >> 3), 40]).length > 0).filter(Boolean).length;
+      pruefe(scheiben > 32, `Detroit, ${lage}: Bei ${x} m sind nur ${scheiben} von 64 Punkten aus Glas`);
+    }
+    // Béziers: Durch die Bögen der Brücke fließt Wasser, dahinter steigt ein grüner Hang auf
+    const fluss = von('pontVieuxBeziers');
+    const strom = fluss.find(f => f.eimer === 'W')?.punkte ?? [[0, 0, 0]];
+    const offen = [-16, -11, -6, 0, 6].filter(m => [-2, -1, 0, 1, 2].some(d => (strahl(fluss, [m + d, 1.6, 40])[0]?.punkt[2] ?? -99) < spanne(strom, 2)[0]));
+    pruefe(lang(spanne(strom, 0)) > 40 && offen.length >= 4, `Béziers, ${lage}: Unter der Brücke fließt kein Wasser (${offen.length} offene Bögen)`);
+    const [hr, hg] = linear(strahl(fluss.filter(f => f.eimer === 'F'), [9.5, 9.2, 40])[0].f.col);
+    pruefe(hg > 1.15 * hr, `Béziers, ${lage}: Der Hügel ist nicht grün`);
+    // Büsum: Der Rumpf taucht ein, ringsum bleibt Wasser; sein Aufbau ist orange
+    const hafen = von('seenotkreuzerBuesum');
+    const see = hafen.find(f => f.eimer === 'W').punkte;
+    const rumpf = hafen.filter(f => f.eimer === 'F' && f.punkte.some(p => p[1] < 0.3) && f.punkte.every(p => Math.abs(p[2] + 5.1) < 3 && Math.abs(p[0]) < 11.2)).flatMap(f => f.punkte);
+    const innen = k => spanne(rumpf, k)[0] > spanne(see, k)[0] + 0.5 && spanne(rumpf, k)[1] < spanne(see, k)[1] - 0.5;
+    pruefe(rumpf.length > 20 && innen(0) && innen(2) && spanne(rumpf, 1)[0] < see[0][1], `Büsum, ${lage}: Das Schiff liegt nicht im Wasser`);
+    const [or, og, ob] = linear(strahl(hafen, [-1.9, 6, 40])[0].f.col);
+    pruefe(or > 2.5 * og && og > 1.5 * ob, `Büsum, ${lage}: Der Turm ist nicht orange (${[or, og, ob].map(x => x.toFixed(2))})`);
+    // Dettelbach: Der Bach läuft auf den Platz zu, am Ende führt die Brücke darüber
+    const bach = von('bachzeileDettelbach');
+    const wasser = bach.find(f => f.eimer === 'W').punkte;
+    const [bx, bz] = [spanne(wasser, 0), spanne(wasser, 2)];
+    pruefe(bz[1] - bz[0] > 5 * (bx[1] - bx[0]), `Dettelbach, ${lage}: Der Bach ist kein schmaler Lauf`);
+    pruefe(strahl(bach, [-1.6, 20, -9.9], [0, -1, 0])[0].punkt[1] > 1.5, `Dettelbach, ${lage}: Über den Bach führt keine Brücke`);
   }
 }
 
