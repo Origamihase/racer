@@ -210,9 +210,9 @@ EDGES.forEach(([a, b, r, km, grob], i) => {
     maxVerh = Math.max(maxVerh, v);
     ok(v >= 0.999 && v <= 1.8, `${name}: ${L.toFixed(1)} km auf ${luft.toFixed(1)} km Luftlinie (${v.toFixed(2)})`);
   }
-  if (kind === 'ab' || kind === 'land' || kind === 'faehre') {
-    ok(Math.abs(km - L) <= Math.max(0.3, 0.01 * km), `${name}: km ${km} passt nicht zum Verlauf (${L.toFixed(1)} km)`);
-  }
+  // Auch die Überfahrten (vom 26.11.2026 bis zum Code-Audit 11, R84-A178, 1.1.2027, war jeder Flug 15 % zu lang: Frankfurt –
+  // New York 7.128 km). Im Eurotunnel zählt der Tunnel selbst, seine Knoten liegen weiter landeinwärts an der Autobahn
+  if (ROADS[r][0] !== 'Z_TUNNEL') ok(Math.abs(km - L) <= Math.max(0.3, 0.01 * km), `${name}: km ${km} passt nicht zum Verlauf (${L.toFixed(1)} km)`);
 });
 // Auch eine verschwundene oder umbenannte Etappe hinterlässt sonst eine unbemerkte Ausnahme.
 for (const k of offeneEcken) ok(false, `ECKE_AUSNAHMEN: keine geprüfte Etappe für ${k}`);

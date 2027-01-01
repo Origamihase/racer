@@ -296,7 +296,10 @@ def umbauen(netz, stadt, spec):
                         P = x['pts'] if x['a'] == other else list(reversed(x['pts']))
                         pts = P if other == a else list(reversed(P))
                 A, B = N[a], N[b]
-                km = round(hav(A['lat'], A['lon'], B['lat'], B['lon']) * 1.15, 1)
+                # Umweg einer Straße gegenüber der Luftlinie; ein Flug hat keinen (bis zum Code-Audit 11, R84-A178, 1.1.2027,
+                # waren alle 18 Flüge 15 % zu lang: Frankfurt – New York 7.128 km)
+                umweg = 1.15 if r['kind'] in ('ab', 'land') else 1
+                km = round(hav(A['lat'], A['lon'], B['lat'], B['lon']) * umweg, 1)
                 e = {'a': a, 'b': b, 'road': r['id'], 'km': km, 'pts': pts, 'form': '', 'status': 0}
             liste.append(e)
     out = []
