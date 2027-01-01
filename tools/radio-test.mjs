@@ -408,6 +408,74 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   }
 }
 
+// Reißt ein Sender ab, der schon lief, steigt das Radio wieder ein. (Code-Audit 11 R84-A201, 1.1.2027, in Chromium
+// nachgestellt: Schließt der Sender die Verbindung, meldet der Browser das wie das Ende eines Lieds, ended, und kommt nichts
+// mehr nach, nur waiting – beides keinen Fehler. Das Radio blieb stumm, und das Display nannte weiter den Sender.)
+for (const [i, S] of RADIO.stations.entries()) {
+  const neu = () => {
+    let el = null;
+    const r = new Radio(() => (el = fakeAudio()));
+    r.tune(i);
+    el.emit('playing');
+    const meldungen = [];
+    r.onChange = (x) => meldungen.push(x.status);
+    const lauf = (sek) => {
+      for (let k = 0; k < sek * 30; k++) r.update(1 / 30, { sound: true });
+    };
+    return { r, el, meldungen, lauf };
+  };
+  if (!S.song) {
+    // zu Ende nach gutem Empfang: dieselbe Adresse noch einmal, und er spielt wieder
+    const a = neu();
+    a.lauf(RADIO.lief + 5);
+    a.el.emit('ended');
+    ok(a.r.index === i && a.r.url === 0 && a.el.played.length === 2 && a.el.src === S.urls[0] && a.r.status === 'sucht', `${S.name} zu Ende: Das Radio steigt nicht wieder ein (${a.r.status}, ${a.el.played.length} Starts)`);
+    a.el.emit('playing');
+    a.lauf(2);
+    ok(a.r.status === 'an' && a.el.volume > 0.5 * RADIO.vol && a.meldungen.join() === 'sucht,an', `${S.name} zu Ende: danach ${a.r.status}, Lautstärke ${a.el.volume.toFixed(2)}, gemeldet ${a.meldungen}`);
+    // gleich wieder zu Ende: Die Adresse taugt nicht, die nächste ist dran, nach der letzten „kein Empfang“ (nie im Kreis)
+    const b = neu();
+    for (let u = 0; u < S.urls.length; u++) {
+      b.lauf(5);
+      ok(b.r.url === u && b.r.status === 'an', `${S.name}, Adresse ${u}: ${b.r.status}, ${b.r.url}`);
+      b.el.emit('ended');
+      if (!b.el.paused) b.el.emit('playing');
+    }
+    ok(b.r.status === 'kein Empfang' && b.el.played.length === S.urls.length, `${S.name} endet jedes Mal nach fünf Sekunden: ${b.r.status} nach ${b.el.played.length} Starts`);
+  }
+  // kurz ohne Daten: niemand merkt es, auch nicht, wenn es oft vorkommt
+  const c = neu();
+  for (let k = 0; k < 5; k++) {
+    c.lauf(10);
+    c.el.emit('waiting');
+    c.lauf(RADIO.still - 1);
+    c.el.emit('playing');
+  }
+  c.lauf(RADIO.wait + 5);
+  ok(c.r.status === 'an' && !c.meldungen.length && c.el.played.length === 1, `${S.name}, kurz ohne Daten: ${c.r.status}, gemeldet ${c.meldungen}`);
+  // länger ohne Daten: Das Display sagt es, und kommt der Strom von selbst zurück, ist er wieder an
+  const d = neu();
+  d.lauf(30);
+  d.el.emit('waiting');
+  d.lauf(RADIO.still + 2);
+  ok(d.r.status === 'sucht' && d.r.label.endsWith('sucht …') && d.el.played.length === 1, `${S.name}, ${RADIO.still + 2} s ohne Daten: ${d.r.label}`);
+  d.el.emit('playing');
+  d.lauf(RADIO.wait + 5);
+  ok(d.r.status === 'an' && d.el.played.length === 1 && d.meldungen.join() === 'sucht,an', `${S.name}, die Daten sind wieder da: ${d.r.status}, gemeldet ${d.meldungen}`);
+  // er bleibt weg: die nächste Adresse, ein Lied hat keine
+  d.el.emit('waiting');
+  d.lauf(RADIO.still + RADIO.wait + 1);
+  ok(S.song ? d.r.status === 'kein Empfang' : d.r.url === 1 && d.r.status === 'sucht' && d.el.src === S.urls[1], `${S.name}, ${RADIO.still + RADIO.wait + 1} s ohne Daten: ${d.r.status}, Adresse ${d.r.url}`);
+  // wer danach umschaltet, fängt neu an: Der neue Sender erbt das Warten des alten nicht
+  const e = neu();
+  e.lauf(30);
+  e.el.emit('waiting');
+  e.r.tune((i + 1) % 2);
+  e.r.laeuft();
+  e.lauf(RADIO.still + 2);
+  ok(e.r.status === 'an', `${S.name}: Nach dem Umschalten gilt das Warten des alten Senders weiter (${e.r.status})`);
+}
+
 // Rückkehr zum Tab, während ein Lied läuft: Startet der Browser es nicht wieder, meldet das Radio „kein Empfang“. (Codex,
 // 22.12.2026: Es stand weiter auf „an“, das Gerät blieb angehalten.) Eine Ablehnung, die das Radio selbst auslöst
 // (AbortError durch erneutes Pausieren) oder die zu einem überholten Versuch gehört, zählt nicht.
