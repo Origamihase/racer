@@ -483,7 +483,9 @@ export class Gegenverkehr {
       const breit = (c.w + player.w) / 2;
       let latOverlap = breit - Math.abs(dx);
       let lonOverlap = half - Math.abs(ds);
-      if (c.m) {
+      // Beim Ausweichen steht auch auf gerader Straße einer der Wagen schräg.
+      // Für Bug und Heck zählt dann derselbe Umriss wie am Brunnenplatz.
+      if (c.m || (player.gear === 'D' && player.yaw)) {
         const nah = Math.abs(ds) < half + breit && Math.abs(dx) < half + breit;
         const kontakt = nah && bogenKontakt(player, c, dx, ds);
         if (!kontakt) {

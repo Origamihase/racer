@@ -743,7 +743,7 @@ export class Player {
       this.s = s1;
       this.speed = 0;
       if (counts) c.speed = Math.max(0, c.speed - 2);
-    } else if (!sideHit && ev.ds < 0) {
+    } else if (!sideHit && ev.ds < 0 && !c.oncoming) {
       // jemand fährt uns hinten drauf (selten, die KI passt eigentlich auf). angefahren: Der andere war der Schnellere,
       // er hat Mini Adam gerammt, nicht umgekehrt (Game.onCrash verhaftet dann nicht; Audit 10, V1)
       ev.zone = 'rear';
@@ -755,6 +755,8 @@ export class Player {
       } else c.speed = Math.min(c.speed, this.speed);
       c.s = this.s - (c.len + this.len) / 2 - 0.4;
     } else {
+      // Auch ein Streifer am Heck durch den schon vorbeifahrenden Gegenverkehr
+      // wirkt seitlich. Einen Schub von hinten kann es dabei nicht geben.
       // seitlicher Rempler: der Stoß schiebt quer weg (vi), Spieler- und Kurvenanteil bleiben
       const dir = ev.dx > 0 ? -1 : 1;
       ev.zone = dir < 0 ? 'right' : 'left';

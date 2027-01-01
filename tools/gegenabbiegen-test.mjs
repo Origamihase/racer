@@ -150,6 +150,46 @@ rempler(1, 1, 88, { boost: 2, wertung: false });
 rempler(23, 14, 42, { boost: 2, lenken: 28 });
 rempler(1, 14, 13, { frontal: false });
 
+// Auf der Geraden 182 m hinter der Rampe. Der Spieler lenkt nach links,
+// bei den letzten beiden Fahrten wieder nach rechts. Abstand der Mitten in m.
+function knappVorbei(lenken, wertung, keim = 1, gas = 90, gegenlenken = -Infinity) {
+  const { t, g } = ausfahrt('Hanau', 182, 0, keim);
+  const p = new Player(), lim = {}, dt = 1 / 20;
+  p.reset({ boost: 0 });
+  p.configure({ laneAssist: 'aus', curveAssist: 'aus', cruise: false });
+  p.s = p.sFar = t.s;
+  p.x = 9;
+  p.speed = 0;
+  limitsFor(t, lim);
+  p.setLimits(lim);
+  g.update(dt, t, p, t.shears(), 0);
+  const c = g.cars[0];
+  g.next = Infinity;
+  for (let i = 1; i < 50 / dt; i++) {
+    const d = c.s - p.s;
+    if (d < -8) return 'frei';
+    const steer = d <= gegenlenken ? 1 : d <= lenken ? -1 : 0;
+    p.update(dt, { steer, throttle: d <= gas ? 1 : 0, brake: 0 }, { wet: 0, reverse: true });
+    t.update(p.s, p.x, p.speed);
+    limitsFor(t, lim);
+    p.setLimits(lim);
+    const [e] = g.update(dt, t, p, t.shears(), i * dt);
+    if (!e) continue;
+    const vorher = p.speed;
+    assert.equal(p.collide(e, wertung), wertung);
+    assert(p.speed <= vorher, 'Der Gegenverkehr gibt dem Spieler Schub');
+    return e.zone;
+  }
+  assert.fail('Keine Begegnung');
+}
+for (const wertung of [true, false]) {
+  assert.equal(knappVorbei(13.6, wertung), 'frei');
+  assert.equal(knappVorbei(16, wertung), 'left');
+  assert.equal(knappVorbei(26, wertung), 'front');
+  assert.equal(knappVorbei(28.8, wertung, 3, 60, 12.8), 'frei');
+  assert.equal(knappVorbei(17.4, wertung, 28, 40, 2.8), 'left');
+}
+
 // --- Aus dem Stand, vorwärts und rückwärts ----------------------------------------------------------------------------
 function abgang(name, ab, tempo, zurueck = false) {
   const { p, t, land, g, st } = ausfahrt(name, ab, tempo);
