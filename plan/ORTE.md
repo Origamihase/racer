@@ -128,6 +128,23 @@ Seit dem 1.1.2027 sind auch diese Bauten nach ihren Fotos neu gebaut. Vorher sta
 - **Borken (Hessen):** Der Marktplatz: links das hohe Haus aus rotem Fachwerk, daneben eins mit einer Wand aus Schiefer, in der Mitte das Rathaus über Eck mit rotem Dach und dem spitzen Dachreiter, dann ein kleines Haus aus gelbem Klinker und rechts ein Fachwerkhaus mit Ziegeln in den Feldern. Das gelbe Haus ganz links und die Autos fehlen ([Foto](https://commons.wikimedia.org/wiki/File:Borken_Marktplatz.jpg)).
 - **Dettelbach:** Häuser am Bach: links das breite Fachwerkhaus mit dem hohen Dach, in der Mitte hinter der kleinen Brücke das Rathaus mit roten Gewänden, zwei Staffelgiebeln und dem Erker über dem Portal, rechts die Giebel in Ocker und Orange. Das gelbe Haus ganz rechts und das Gartenhaus am Bach fehlen ([Foto](https://commons.wikimedia.org/wiki/File:Dettelbach_03.jpg)).
 
+### Vier Kirchen an der Straße und am Platz (#532)
+
+Die Fotos auf Wikimedia Commons dienten als Vorlage. Alle vier Modelle behalten ihre bisherigen Außenmaße.
+
+| Teil | Foto | Im Spiel vereinfacht |
+| --- | --- | --- |
+| Wien, Riesentor | [Westseite am Stephansplatz](https://commons.wikimedia.org/wiki/File:Wien_-_Stephansdom_%283%29.JPG) | Vorsprung mit hellem Spitzbogen, dahinter ein dunkler Rundbogen und ein Querbalken. Die Figuren entfallen. |
+| Wien, hohes Fenster über dem Tor | [Westfenster](https://commons.wikimedia.org/wiki/File:Wien_01_Stephansplatz_a.jpg) | Nah teilen drei schmale Pfosten die Fläche in vier Bahnen. Ein Ring deutet das Maßwerk oben an. Fern bleibt der spitze Umriss. |
+| Wien, Heidentürme | [Westseite](https://commons.wikimedia.org/wiki/File:Wien_-_Stephansdom_%283%29.JPG), [Türme](https://commons.wikimedia.org/wiki/File:Wien_01_Stephansplatz_a.jpg) | Je ein Rundfenster und ein kleiner Giebel am Unterbau. Vier Reihen Bögen auf den drei zum Platz gewandten Seiten jedes Achtecks. Die Gesimse um die Türme nur nah. |
+| Mainz, Galerie unter dem Dach des Westchors | [Westchor am Leichhof](https://commons.wikimedia.org/wiki/File:Cathedral_%28Mainz%29_2.jpg) | Je zwei Bögen auf den sechs von der Straße sichtbaren Wandflächen, oben und unten helle Bänder. Die zwei hinteren Flächen bleiben geschlossen. Die dünnen Säulen entfallen. |
+| Mainz, Rosette über dem Chordach | [Giebel hinter der Galerie](https://commons.wikimedia.org/wiki/File:Cathedral_%28Mainz%29_2.jpg) | Ein niedriger Dachansatz und ein Giebel mit hellem Ring. Zwölf Speichen in der Nahansicht. Die drei Fenster am Querhaus bleiben frei. |
+| Zürich, Bogenfenster im Grossmünster | [Türme von der Limmat](https://commons.wikimedia.org/wiki/File:Grossm%C3%BCnster_Z%C3%BCrich.jpg) | An beiden Türmen je zwei Spitzbögen übereinander anstelle der Uhren. Nah teilt ein Steinpfosten das Fenster. |
+| Zürich, Gesimse und seitliche Öffnungen | [Blick von der Kirchgasse](https://commons.wikimedia.org/wiki/File:Grossm%C3%BCnster_-_Kirchgasse_2010-08-30_16-13-12_ShiftN.jpg) | Zwei umlaufende Gesimse und die Bogenpaare an den Außenseiten. Auf den kleinen Eckschmuck verzichten wir. |
+| Helsinki, Eingang vom Senatsplatz | [Vorhalle](https://commons.wikimedia.org/wiki/File:Helsinki_July_2013-27a.jpg) | Hinter den sechs Säulen eine braune Doppeltür mit Oberlicht und hellem Rahmen. |
+| Helsinki, Fenster beiderseits der Vorhalle | [Seiten der Front](https://commons.wikimedia.org/wiki/File:Helsinki_July_2013-27a.jpg) | Auf jeder Seite zwei Fenster übereinander in der zurückgesetzten Wand. Waagerechte Gesimse und nah ein Eckpfeiler und Sprossen. |
+| Helsinki, Uhr und Fenster unter der Kuppel | [Uhr über dem Mittelfenster](https://commons.wikimedia.org/wiki/File:Helsinki_July_2013-27a.jpg) | Die Uhr sitzt zwischen zwei Säulen auf der Achse der Tür. Dunkler Rand, helles Zifferblatt und feste Zeiger ohne Zahlen. Daneben jeweils zwei Achsen mit kleinen Oberfenstern. |
+
 ### Hannover · Neues Rathaus
 
 Vom Platz im Spiel blickt man über den Maschteich auf die [Südseite](https://www.hannover.de/Kultur-Freizeit/Geschichte-Geschichten/Echt-hann%C3%B6versch/Das-Neue-Rathaus-im-Detail/Rundgang-um-und-in-das-Neue-Rathaus/Das-Rathaus-von-Au%C3%9Fen-S%C3%BCd) mit ihren drei Giebeln.
