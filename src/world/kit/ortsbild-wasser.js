@@ -66,7 +66,7 @@ function segeltuch(b, [a, k, s], { bauch, rund = 0, farbe, streifen }) {
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const ecken = [punkt(i / n, j / n), punkt((i + 1) / n, j / n), punkt((i + 1) / n, (j + 1) / n), punkt(i / n, (j + 1) / n)];
-      b.F.quad(...ecken, streifen && j === n - 3 ? streifen : farbe, { beide: true });
+      b.F.quad(...ecken, streifen && j === n >> 1 ? streifen : farbe, { beide: true });
     }
   }
 }
