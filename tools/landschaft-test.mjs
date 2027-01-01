@@ -359,6 +359,10 @@ for (const [a, b] of [
   ['Freiburg im Breisgau', 'Offenburg'],
   ['Koblenz', 'Trier'],
   ['Magdeburg', 'Halle an der Saale'],
+  // zwei Landstraßen voller Äcker und Weiden, ohne Autobahn daneben: Von Koblenz nach Trier führt der Weg seit der
+  // Anschlussstelle Schweich (Code-Audit 11, R84-A180) über die A48 und die A1 statt durch die Weinberge
+  ['Hameln', 'Beverungen'],
+  ['Hemmoor', 'Stade'],
 ]) drive(a, b);
 const tWorld = Date.now() - t1;
 ok(stat.secs > 8, `nur ${stat.secs} Abschnitte mit Landschaft`);
