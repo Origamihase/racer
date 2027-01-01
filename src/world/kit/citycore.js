@@ -3480,6 +3480,12 @@ export function makeKit(F, defs) {
     return { b, info: typeof info.next === 'function' ? yield* info : info };
   }
   const wuerfe = new Map(); // Fassung → die Zahlen, die ihr Bau gewürfelt hat
+  // Vorbereitete und sofort gebaute Teile durchlaufen denselben Abschluss, auch im Winter.
+  const abholen = (key, def, lod, winter = false) => {
+    const form = halb.get(key) ?? amStueck(bauen(def, lod, winter));
+    halb.delete(key);
+    return form;
+  };
   /**
    * bau ausführen und merken, was er würfelt. Beim zweiten Mal (raeumen) bekommt er dieselben Zahlen wieder: Der Baustein
    * steht genauso da wie beim ersten Mal, und die Zufallsfolge des Spiels merkt nichts davon.
@@ -3529,8 +3535,7 @@ export function makeKit(F, defs) {
       let g = cache.get(key);
       if (!g) {
         const bau = () => {
-          const { b, info } = halb.get(key) ?? amStueck(bauen(def, lod));
-          halb.delete(key);
+          const { b, info } = abholen(key, def, lod);
           const form = b.done({ name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...info });
           if (b.bepflanzt) form.bepflanzt = true;
           return form;
@@ -3546,7 +3551,8 @@ export function makeKit(F, defs) {
       // Nur bei betroffenen Bausteinen eine zweite Form. Normaler Bau und Würfe bleiben auch im
       // Winter gleich. So kann dieselbe Fahrt erst durch einen kalten, dann einen warmen Ort führen.
       if (winter && g.bepflanzt) {
-        g.winter ??= ohneWurf(() => wuerfle(key + '|winter', () => amStueck(bauen(def, lod, true)).b.done(g.info)));
+        const k = key + '|winter';
+        g.winter ??= ohneWurf(() => wuerfle(k, () => abholen(k, def, lod, true).b.done(g.info)));
         return g.winter;
       }
       return g;
@@ -3568,11 +3574,17 @@ export function makeKit(F, defs) {
      * geo vorbereiten, in Teilen: Ein großer Berg kostet beim ersten Mal 40 ms, ein Bild hat 16. Zwischen den Teilen darf
      * das Bild weiterlaufen (xxl/raten.js), geo holt den fertigen Baustein dann ab. Ein make in Teilen würfelt nicht.
      */
-    *vorbauen(name, far = false) {
+    *vorbauen(name, far = false, winter = false) {
       const def = defs[name];
       const lod = far && def.far ? 1 : 0;
       const key = name + '|' + lod;
-      if (def.make && !cache.has(key) && !halb.has(key)) halb.set(key, yield* bauen(def, lod));
+      const gruen = cache.get(key);
+      if (!def.make || (winter ? !gruen?.bepflanzt || gruen.winter : gruen)) return;
+      const k = winter ? key + '|winter' : key;
+      if (halb.has(k)) return;
+      const form = yield* bauen(def, lod, winter);
+      // Während einer Pause kann der zweite Ort dieselbe Form schon abgeholt haben.
+      if (cache.get(key) === gruen && !gruen?.winter && !halb.has(k)) halb.set(k, form);
     },
     /** Ist die Fassung schon gebaut (im Cache)? */
     built(name, far = false) {

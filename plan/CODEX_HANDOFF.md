@@ -1,5 +1,15 @@
 # Übergabe für Claude Code
 
+## Verfolgerkamera beim Einscheren · #541
+
+[Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8263288076) und [Reihenfolge](https://github.com/Origamihase/racer/issues/541#issuecomment-8276479708). Auf `ab5742ce` entwickelt und für Lauf 76 laut [#305](https://github.com/Origamihase/racer/issues/305) auf `c32f547c` aus #688 übernommen und um die Nahfläche ergänzt.
+
+- Bei 80 km/h 12 m vor der Mitte eines Lkw nach 0,4 s die Spur wechseln. Mit dem alten `kameras.js` ist bei 15 Bildern/s im 15. Bild die Mitte des Teslas verdeckt. Auch bei schon voll eingeblendeten Fahrzeugen prüfen. Im Vergleich mit 1.976 Manövern mit positiver Lücke lag die Kamera vorher 1.544-mal im Fahrzeug und der Aufbau in 1.400 Fällen vor der Wagenmitte. Danach beides 0.
+- Die Flugbahn gibt den Schwenk vor. Erst danach hebt sich das Auge vor dem Dach. Wenn der Abstand für freie Sicht nicht reicht, wird der Hintermann im Hauptbild vorübergehend durchsichtig. Die Nahgrenze bleibt bei 0,5 m. Eine Variante mit beweglicher Nahgrenze schnitt das Fahrerhaus mitten durch. Andere Fahrzeuge mit demselben Material, Verhalten, Kollisionen und die gesonderten Kameras bleiben unberührt.
+- Im gebauten Spiel in Chromium brauchten der Lkw und die Ladung des Schwertransports beim ersten Einscheren noch zwei neue Grafikprogramme. Jetzt entstehen beide beim Aufwärmen. Sechs Typen in der Sichtlinie geprüft (Lkw, Schwertransport, Wohnmobil, Kombi, Transporter, Polizei). In allen sechs Fällen 139 Programme vorher und nachher, Lack im Hauptbild ausgeblendet und danach wieder undurchsichtig. Der Prüfstand `shadermuster` baut jetzt auch die durchscheinende Kopie.
+- Die Mitte allein reicht nicht. Bei 17,25 m Abstand, 15 Bildern/s und 16:9 schnitt die Nahfläche im 16. Bild noch in den Lkw. Beim Schwertransport in 32:9 lag die Deckkraft dabei noch bei 68 %. Die Drohne hält nun auch mit den Ecken der Nahfläche Abstand. Der Test schneidet beide Dreiecke gegen den Aufbau, solange er sichtbar ist.
+- `node tools/verfolger-test.mjs` prüft 78 Fahrten mit 13.202 Bildern. Zusätzlich 480 Manöver bei fünf Bildformaten mit 17.040 Bildern auf den Schnitt geprüft und Einzelbilder der Originalmodelle auf einer Teststraße in Chromium angesehen. Vollständige Browser-, Safari-, Szenen- und Dauerfahrten im gemeinsamen Lauf.
+
 ## Bremsweg, Sprachstudio, Laden und Countdown · Lauf 71
 
 [Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8257458869), [Ergänzung](https://github.com/Origamihase/racer/issues/541#issuecomment-8258431760), [Prüfstände](https://github.com/Origamihase/racer/issues/541#issuecomment-8259677881) und [Messungen und Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8257741367). Stand nach #681, `c35fc2b3`.
@@ -20,6 +30,17 @@
 Build, ESLint und alle elf von `--geaendert` ermittelten Prüfstände grün. Geprüft sind ausklang, betroffen, geaendert, laden2, ladevorlauf, radio, shape, simzeilen, stream-leck, verkehr und verkehrski. `shape` brauchte im Abschlusslauf 38,5 ms. Die zusätzlichen Quelltextleser haben den Fehler im Test für den Neustart aufgedeckt.
 
 Beim breiteren lokalen Lauf erreichten die vier Teile von `citykit-orte` und `platzladen-orte` unter paralleler Last die Grenze von 900 Sekunden. `startorte` war nach der Wiederholung in 797 Sekunden grün. [Abgesprochen](https://github.com/Origamihase/racer/issues/541#issuecomment-8263288076) ist der vollständige Lauf im gemeinsamen PR. Vor dem Merge auch Browser, Safari, Szenen, Dauerfahrt und Rüttel-Probe abwarten. Die Verfolgerkamera beim Einscheren ist für Lauf 72 vorgesehen. Der noch offene Fall an der Einmündung nach der Ausfahrt ist in [#541](https://github.com/Origamihase/racer/issues/541#issuecomment-8257741367) beschrieben.
+
+## Kurze Hänger auf der Anfahrt · #549
+
+[Auftrag](https://github.com/Origamihase/racer/issues/549#issuecomment-8265737160) und [Messung auf dem Laptop](https://github.com/Origamihase/racer/issues/680#issuecomment-8264887779). Zweig `codex/haenger-3` auf `c32f547c` für Lauf 76.
+
+- Der Gehweg berechnet erst die straßenseitige, nach einer Pause die hausseitige Bahn. Die zweite braucht die Lage der ersten. In der unteren Navi-Zeile stand vor dem Lunabrunnen bei Platz für 15 px achtmal derselbe Text zur Messung an. Nun reicht die Messung der kleinsten Schrift. Schon gemessene Zielnamen verwenden diese Breite weiter.
+- Der Blitzer nimmt das Foto weiterhin im Blitzbild auf. Erst im folgenden Bild übernimmt `toBlob` die Pixel, bevor ein neues Foto die gemeinsame Leinwand benutzen darf. In Chromium mit zwei aufeinanderfolgenden Blitzen bei 131 und 132 km/h waren die Aufrufe vorher in Bild 1 und 2, danach in 2 und 3 mit den richtigen Datenzeilen.
+- Lüneburg, Mikrofonbrunnen, Prag, Romanshorn, Friedrichshafen und Berlin entstehen in Teilen. Drehung, Figur und Steinfarbe gelten je Schritt, auch wenn zwei Orte einander abwechseln. Die Winterfassung des Mikrofonbrunnens und die Beete des Gartens ließen sich erst nach der zusätzlichen Trennung in `kit.vorbauen` auf mehrere Bilder verteilen.
+- `bildpausen` prüft die Gehwegspuren, sechs Textbreiten, verschachtelten Brunnenbau und Wintermodelle. Zusätzlich 24 Vergleiche mit der Vorbasis, je Brunnen mit und ohne Vorbau im Sommer und Winter. Die Zahlen in den Netzen und die Anzahl der Zufallswerte blieben gleich. Beim Vorbauen der 425 eigenen Ortsbrunnen kein Zugriff auf den Zufall der Fahrt.
+- Zusammen mit der Verfolgerkamera `27ef0168` in Chromium geprüft. Die sechs Fahrzeugtypen benötigten keine zusätzlichen Shader, beide Blitzerfotos stimmten. Separat im Browser für alle 427 Orte und die Anzeige ohne Ziel je drei Entfernungen gezeichnet. Auf 652 px Breite lagen zwischen Ziel und Kilometern mindestens 13 px. Für Zeiten auf der Adreno fehlen noch die Wiederholungsfahrten des Laptops.
+- Build, Lint, `raten`, `ortsraten`, alle drei Teile `gehende` und `bildpausen` grün. Die Rüttel-Probe für `bildpausen` lief mit 1, 2 und 3 und danach 863-mal weiter. Beim Wiederholen einzelner Abschnitte braucht der Test jeweils zwei neue Gehwege. Er prüft nun auch die gespiegelt gesetzte Sperre.
 
 ## Verkehr, Touch und Ansagen · Lauf 70
 

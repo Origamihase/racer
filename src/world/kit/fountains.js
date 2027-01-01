@@ -9,6 +9,7 @@
 // Hier: der Ortsbrunnen (jeder Ort seinen eigenen) und der Baukasten mit Garten; die Arten stehen in brunnen-familie1.js
 // bis brunnen-familie3.js, ihre Werkzeuge in brunnen-formen.js.
 import { PAL, CITY, mix, rng, makeKit, compose, stumm, vorrechnen } from './citycore.js';
+import { inHuelle } from '../../util.js';
 import { pigeon, bench, flowerBed, BLOOM } from './parts.js';
 import { buchs, wiese } from './blumen.js';
 import { STILL_LOW } from './layout.js';
@@ -88,27 +89,38 @@ function crestAt(b, x, y, z, ry, h, [c0, c1]) {
 }
 
 /** Der Ortsbrunnen (Def 'Ort:…' im Baukasten): Art des Passes, umgefärbt, mit Figur, Wappen und Besonderheit. */
-function makeTownFountain(b, lod, pass) {
+function* makeTownFountain(b, lod, pass) {
   const kind = pass.kind;
   const stone = STONES[pass.stone]?.hex ?? null;
   const robe = mix(pass.crest[0], 0xffffff, 0.15);
-  b.recol = stone ? stoneRecol(stone) : null;
+  const farbe = stone ? stoneRecol(stone) : null;
   const DECO = { fig: pass.fig, figOpt: pass.figOpt, statue: statueRecol(pass.mat, stone, robe), placed: false, form: pass.form, mosaik: pass.mosaik, farben: pass.crest, statur: pass.statur };
-  setDeco(DECO);
   b.kraft = pass.ankunft?.strahl ?? 1;
   // Dem ankommenden Wagen zugewandt (rad, nur eigene Aufbauten), und der Garten vor ihm bleibt frei (islandGarden)
   const ankunft = pass.ankunft ? { ankunft: { dreh: ((pass.extra && pass.ankunft.dreh ? pass.ankunft.dreh : 0) * Math.PI) / 180 } } : {};
   let info;
+  if (pass.extra) {
+    // Außerhalb eines Teils darf ein anderer Ort seine Figur samt eigener Steinfarbe bauen.
+    // DECO.placed bleibt beim Brunnen, die Drehung gilt auch beim Fortsetzen und Abbrechen.
+    const schritt = (fn) => {
+      let ergebnis;
+      b.recol = farbe;
+      setDeco(DECO);
+      try {
+        b.at(0, 0, 0, ankunft.ankunft?.dreh ?? 0, () => { ergebnis = fn(); });
+        return ergebnis;
+      } finally {
+        b.recol = null;
+        setDeco(null);
+      }
+    };
+    if (pass.extra === 'tritonen') info = schritt(() => tritonFountain(b, lod));
+    else info = yield* inHuelle(schritt, pass.extra === 'mikrofon' ? mikrofonbrunnen(b, pass) : vorbild(b, pass));
+    return { ...info, title: pass.name, place: true, ...ankunft };
+  }
+  b.recol = farbe;
+  setDeco(DECO);
   try {
-    if (pass.extra) {
-      // Eigenständige Aufbauten bringen ihre Figuren, Wasserläufe und Verzierungen selbst mit.
-      // (die Kamera der Nahaufnahme dreht sich nicht mit)
-      b.at(0, 0, 0, ankunft.ankunft?.dreh ?? 0, () => {
-        if (pass.extra === 'mikrofon') info = mikrofonbrunnen(b, pass);
-        else info = pass.extra === 'tritonen' ? tritonFountain(b, lod) : vorbild(b, pass);
-      });
-      return { ...info, title: pass.name, place: true, ...ankunft };
-    }
     info = defs[kind].make(b, lod);
     const rim = RIM[kind];
     if (DECO.fig && !DECO.placed && rim) {
@@ -144,7 +156,7 @@ const ANFAHRT_GANZ = [-1.2, 0.3];
 
 /** Garten im Ring von ri (Pflaster des Brunnens) bis ro (Insel), cam: Nahaufnahme des Brunnens (bleibt frei), offen: In
  * diesem Bogen bleibt der Blick aus dem Wagen auf den Brunnen frei. */
-function islandGarden(b, ri, ro, cam, seed, offen = null) {
+function* islandGarden(b, ri, ro, cam, seed, offen = null) {
   const { F } = b;
   const rnd = rng(seed);
   const a = ri + 0.06;
@@ -172,6 +184,7 @@ function islandGarden(b, ri, ro, cam, seed, offen = null) {
   const seats = c - a >= GARDEN.bench;
   const besetzt = []; // Beete, Buchs, Bänke und Tauben: [x, z, Radius], dort wächst kein Gras
   for (let i = 0; i < n; i++) {
+    if (i % 4 === 0) yield;
     const t = ((i + 0.5) / n) * TAU;
     const x = Math.sin(t) * rm;
     const z = Math.cos(t) * rm;
@@ -229,8 +242,8 @@ export function createFountainKit(F) {
     defs[def] ??= {
       kind: 'garten',
       zu: true, // die Kameras der Folge stehen mitten darin
-      make(b) {
-        islandGarden(b, ri, r, cam, Math.round(r * 100) + ri * 10, offen);
+      *make(b) {
+        yield* islandGarden(b, ri, r, cam, Math.round(r * 100) + ri * 10, offen);
         return { name: 'garden', kind: 'fountain' };
       },
     };
@@ -285,9 +298,12 @@ export function createFountainKit(F) {
   kit.vorab = function* (kind, r, def = kind, winter = false) {
     // (die Winterform entsteht aus der grünen, in einem eigenen Teil: In Bonn dauerten beide zusammen 27 ms)
     const form = function* (name) {
+      const teilen = name.startsWith('Ort:') || defs[name].kind === 'garten';
+      if (teilen) yield* kit.vorbauen(name);
       if (winter) {
         stumm(() => kit.geo(name));
         yield;
+        if (teilen) yield* kit.vorbauen(name, false, true);
       }
       const g = stumm(() => kit.geo(name, false, winter));
       yield;

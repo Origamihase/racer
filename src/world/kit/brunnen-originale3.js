@@ -501,7 +501,7 @@ function zahnrad(b, [x, y, z], rot, r, t, n, col) {
 // Buchhornbrunnen von Barbara und Gernot Rumpf: rundes Becken aus Granit, vorn läuft das Wasser über zwei Stufen. In der Mitte
 // steht die Buche als Krone aus zwei Bögen mit gewellten Blechen, darum das Horn, aus dem Zahnräder fallen, ein Motor, ein
 // Fabelpferd und auf dem Block links der Zeppelin mit Gesicht und Hörnern.
-function friedrichshafen(b) {
+function* friedrichshafen(b) {
   const { F } = b;
   const wy = 0.64;
   const [auf, zu] = [-0.6, 0.42]; // hier läuft das Becken über
@@ -517,6 +517,7 @@ function friedrichshafen(b) {
     const w = (zu - auf) / bahnen;
     b.at(0, 0, 0, auf + w * (i + 0.5), () => b.xf([0, (y0 + y1) / 2, r], [PI / 2, 0, 0], 1, () => b.W.poolRect(0, 0, 0, 2 * r * Math.tan(w / 2), y0 - y1, SURF, { c: [0, y1 - y0], rings: 0.9 })));
   }
+  yield;
   // die Buche
   F.lathe(0, 0, 0, [[1.02, 0.14], [1.02, 0.7], [0.98, 0.74], [0.72, 0.75], [0.72, 0.88], [0.02, 0.9]], STONE, { seg: b.lod ? 12 : 28, ks: [0.75, 0.9, 1, 1.02, 0.95, 1.04] });
   kreis(b.lod ? 6 : 12, 0.9, (x, z, a) => bogen(b, [x, 0.8, z], [sin(a) * 1.15, 1.5, cos(a) * 1.15], wy, 0.026), 0.2);
@@ -540,6 +541,7 @@ function friedrichshafen(b) {
       F.extrude([...oben.map((q) => [q * (w - 0.03), welle(q)]), ...oben.reverse().map((q) => [q * (w - 0.03), welle(q) - 0.035])], -0.42 * w - 0.1, 0.42 * w + 0.1, grau(150 - 12 * (i % 2)));
     }
   });
+  yield;
   // vorn ein Keimling mit zwei Blättern auf einem Stein
   F.frust(0.02, 0.14, 1.78, 0.46, 0.46, 0.36, 0.36, 0.72, STONE, { k: 0.96 });
   erz(b, 'dunkel', () => {
