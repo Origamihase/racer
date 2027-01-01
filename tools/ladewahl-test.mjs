@@ -18,6 +18,7 @@
 //     einmal, jeder über die ganze Karte, rechnete ein Bild bei knappem Akku bis zu 20 ms.
 //  6. L im Zielort, und der nächste Ladepark liegt dahinter: Bis zur Ankunft kennt nextRest ihn nicht, danach steht er
 //     genau dort, wo er beim Einplanen stand (zwei Fälle von Codex, gefunden auf 1.000 zufälligen Fahrten).
+//  7. Steht der Wagen, nennt OMI nach dem Einplanen dieselben Kilometer wie davor (drei Fälle von Codex und 40 Fahrten).
 import assert from 'node:assert/strict';
 import { MapDemo } from './mapdemo.mjs';
 import { mulberry32 } from '../src/util.js';
@@ -234,6 +235,56 @@ const wo = (demo) => `${demo.trip.section.kind} ${places[demo.trip.section.place
     text.push(`${ort}: ${L.name}, nach der Ankunft noch ${q?.km.toFixed(1)} km`);
   }
   console.log(`Der Ladepark hinter dem Ziel: ${text.join('; ')}`);
+}
+
+// --- 7. Derselbe Stopp, dieselben Kilometer -------------------------------------------------------------------------------------
+// (Codex beim Gegenprüfen von #688: trip.js restsAhead zählt einen Park hinter einer Ausfahrt bis zum Halt in der Bucht, den
+// Abstecher dorthin bis zum Haltepunkt zwei Meter davor. An der Grenze zum nächsten Kilometer hieß derselbe Stopp deshalb
+// erst „in 44 Kilometern“ und gleich darauf „in 45“, R84-A190)
+{
+  /** L drücken, während der Wagen steht: der Platz davor und danach und OMIs Satz, wie er sich anstellt und wie er dann lautet. */
+  const plane = (trip, battery, capacity = 79) => {
+    let saetze = [];
+    const say = (satz, art, o) => (saetze = [satz, o.wortlaut()]);
+    const g = { running: true, t: 15, player: { speed: 0, capacity, battery }, world: { trip: () => trip }, ui: { dropKey() {} }, stats: { stopsPlanned: 0 }, say };
+    const akku = Object.assign(Object.create(Akku.prototype), { g, meter: { open: { m: 0 }, real: { m: 0 } } });
+    const davor = akku.naechste();
+    akku.planStop();
+    return { davor, danach: trip.nextRest(), saetze };
+  };
+  const genannt = (q) => q.ansageKm ?? q.km;
+  for (const [k, bilder, rest, capacity, battery] of [[17, 132, 31.608619385, 79, 13.6], [26, 95, 50.02, 79, 13.5], [39, 175, 36.45064658, 83, 13]]) {
+    const rng = mulberry32(721333 + k);
+    const demo = new MapDemo({ start: places[Math.floor(rng() * places.length)].node, rng });
+    demo.pickTarget();
+    for (let i = 0; i < bilder; i++) demo.advance(52, 0.8);
+    demo.advance(rest, 1);
+    const { saetze } = plane(demo.trip, battery, capacity);
+    ok(saetze[0] && saetze[0] === saetze[1], `OMI im Stand: erst „${saetze[0]}“, dann „${saetze[1]}“`);
+  }
+  const anders = [];
+  let [n, zwei] = [0, 0];
+  for (let k = 0; k < 40; k++) {
+    const rng = mulberry32(900 + k);
+    const demo = new MapDemo({ start: places[Math.floor(rng() * places.length)].node, rng });
+    const { trip } = demo;
+    demo.pickTarget();
+    for (let i = 0; i < 12; i++) {
+      for (let j = 0; j < 20; j++) demo.advance(60, 1 / 15);
+      if (trip.target < 0) demo.pickTarget();
+      if (demo.model.hop || trip.section.kind === 'term') continue;
+      const { davor, danach, saetze } = plane(trip, 5 + rng() * 30);
+      if (davor && danach?.planned) {
+        n++;
+        if (Math.abs(danach.km - davor.km) > 1e-3) zwei++;
+        if (Math.abs(genannt(danach) - genannt(davor)) > 1e-6 || saetze[0] !== saetze[1]) anders.push(`${wo(demo)}: ${saetze.join(' / ')} (${genannt(davor).toFixed(3)} und ${genannt(danach).toFixed(3)} km)`);
+      }
+      trip.setStop(-1);
+      trip.setPost(-1);
+    }
+  }
+  ok(n > 300 && zwei > 10 && !anders.length, `Kilometer im Stand: an ${anders.length} von ${n} Stellen nach dem Einplanen andere (${zwei}-mal zählt der Plan bis zum Halt; ${anders.slice(0, 3).join('; ')})`);
+  console.log(`Derselbe Stopp, dieselben Kilometer: an ${n} Stellen im Stand eingeplant, ${anders.length}-mal nennt OMI danach andere (${zwei}-mal zählt der Plan zwei Meter weiter)`);
 }
 
 for (const f of fehler) console.log('FEHLER: ' + f);

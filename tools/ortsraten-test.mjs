@@ -17,6 +17,8 @@
 //    was nur diesem Ort gehört (sein Brunnen, seine Wahrzeichen), verlässt den Baukasten.
 //    Mitten im Bau vor den Ort gesprungen: Er steht sofort da, und nichts davon doppelt.
 // 4. Brunnen und Garten im Winter: Ihre grüne und ihre winterliche Form entstehen in getrennten Teilen.
+// 5. Kein Teil geht für jede Stelle, die er prüft, durch den ganzen Ort: gezählt, nicht gestoppt, wie oft er nach den Angaben
+//    eines Bausteins fragt. An der Parklücke am Platz waren es in Lahti 218.256 Fragen in einem Teil, 60 ms am Stück.
 import { createHash } from 'node:crypto';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -54,6 +56,16 @@ const { done } = Bau.prototype;
 Bau.prototype.done = function (info) {
   gebaut.push(info);
   return done.call(this, info);
+};
+
+// So oft fragte bisher jemand einen Baukasten, der durch zaehle ging, nach den Angaben eines Bausteins
+let fragen = 0;
+const zaehle = (kit) => {
+  for (const k of [kit.town, kit.street, kit.fountains, kit.people, kit.landmarks, kit.rest, kit.terminal, kit.modellstadt]) {
+    const { info } = k;
+    k.info = (name) => (fragen++, info(name));
+  }
+  return kit;
 };
 
 /** Die Ortsdurchfahrt durch den Ort key, der bei s0 beginnt. */
@@ -112,8 +124,8 @@ function zielbrunnen(towns, sec) {
  * Ergebnis: orte, je Ort { plan, summe, rest (Meter bis zu ihm, als er fertig war), geruest (nach so vielen Teilen stand er,
  * noch ohne Stücke), stuecke: je Stück { ecken, teile }, halbe: nach diesen Teilen war ein Stück halb gebaut und hatte schon
  * Zusätze, brunnen: sein Zielbrunnen, hingestellt, sobald er steht }, teile: je Teil in Raten seine Dauer (echte ms), neu: je
- * Teil die Bausteine, die darin entstanden, wuerfe und n: was nicht sein darf. bis: nach so vielen Teilen aufhören; Ergebnis
- * dann: die Welt, wie sie ist ({ root, towns, teile }).
+ * Teil die Bausteine, die darin entstanden, gefragt: je Teil, wie oft er nach Angaben fragte (zaehle), wuerfe und n: was nicht
+ * sein darf. bis: nach so vielen Teilen aufhören; Ergebnis dann: die Welt, wie sie ist ({ root, towns, teile }).
  */
 function anfahrt(kit, secs, { ms, schritt = 0.6, markt = '', bis = Infinity }) {
   const root = new THREE.Group();
@@ -124,6 +136,7 @@ function anfahrt(kit, secs, { ms, schritt = 0.6, markt = '', bis = Infinity }) {
   R.ms = ms;
   const teile = [];
   const neu = [];
+  const gefragt = [];
   let jetzt = [];
   const { baue } = R;
   R.baue = (bau) => {
@@ -134,9 +147,11 @@ function anfahrt(kit, secs, { ms, schritt = 0.6, markt = '', bis = Infinity }) {
         next() {
           const t = echteUhr();
           const vorher = gebaut.length;
+          const bisher = fragen;
           const r = gen.next();
           teile.push(echteUhr() - t);
           neu.push(gebaut.slice(vorher));
+          gefragt.push(fragen - bisher);
           jetzt.push(bau);
           bau.teile++;
           uhr++;
@@ -191,7 +206,7 @@ function anfahrt(kit, secs, { ms, schritt = 0.6, markt = '', bis = Infinity }) {
     if (root.children.length !== stehen) n.halb++;
   }
   towns.reset();
-  return { teile, neu, n, orte, wuerfe };
+  return { teile, neu, gefragt, n, orte, wuerfe };
 }
 
 /**
@@ -229,9 +244,11 @@ let laengster = 1;
 let stuecke = 0;
 let mittenDrin = 0; // so oft kam der Wagen mitten im Bau an
 let gaerten = 0; // so viele Zielbrunnen stehen in einem Garten
+const meiste = []; // [so oft fragte ein Teil nach den Angaben eines Bausteins, Ort], für 5.
 for (const [wo, [sec, markt]] of Object.entries(WOHIN)) {
   // (die erste Fahrt füllt, was sich das Spiel für alle Baukästen merkt; danach ziehen alle gleich viel Zufall)
-  const raten = anfahrt(createCityKit(W), [sec], { ms: 1, markt });
+  const raten = anfahrt(zaehle(createCityKit(W)), [sec], { ms: 1, markt });
+  meiste.push([Math.max(...raten.gefragt), wo]);
   const sofort = anfahrt(createCityKit(W), [sec], { ms: Infinity, markt });
   const eilig = anfahrt(createCityKit(W), [sec], { ms: 1, schritt: 3, markt });
   const [a, b, c] = [sofort, raten, eilig].map((q) => q.orte[0]);
@@ -372,6 +389,22 @@ ok(laengster < 0.1, `an jedem Ort braucht ein einziger Teil mindestens ${Math.ro
     f.userData.dispose?.();
   }
   ok(winterlich >= 2 && !viel, `${winterlich} Winterformen, mehr als eine Form in einem Teil:${viel}`);
+}
+
+// --- 5. Kein Teil fragt zu oft ----------------------------------------------------------------------------------------
+// (Code-Audit 11, R84-A189, 1.1.2027: Wo an der Parklücke am Platz ein Auto stehen darf, suchte der Plan alle 10 cm neu, und für
+// jede Stelle ging er durch alle Stücke des Orts. Eine Großstadt hat rund tausend: Viermal durch alle darf ein Teil gehen)
+{
+  const FRAGEN_JE_TEIL = 4000;
+  for (const key of ['Lahti', 'Alsdorf']) {
+    const { gefragt, orte } = anfahrt(zaehle(createCityKit(W)), [durchfahrt(key)], { ms: 1 });
+    ok(orte[0].summe, `${key}: Der Ort stand nie ganz da, so sieht die Prüfung nicht jeden Teil`);
+    meiste.push([Math.max(...gefragt), key]);
+  }
+  meiste.sort((a, b) => b[0] - a[0]);
+  const [[n, wo]] = meiste;
+  ok(meiste.length === 2 + Object.keys(WOHIN).length && n > 300 && n < FRAGEN_JE_TEIL, `${wo}: Ein Teil fragt ${n}-mal nach den Angaben eines Bausteins (höchstens ${FRAGEN_JE_TEIL})`);
+  console.log(`Fragen nach Bausteinen: höchstens ${n} in einem Teil (${wo})`);
 }
 
 console.log(`Orte in Raten: ${Object.keys(WOHIN).length} Orte, ${teileAlle} Teile, der längste ${(laengster * 100).toFixed(0)} % der Zeit eines Orts, ${stuecke} Stücke; ${checks} Prüfungen`);

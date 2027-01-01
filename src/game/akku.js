@@ -31,7 +31,7 @@ function kmWords(km) {
 function wo(q) {
   if (q.ausfahrt <= Math.max(parkBoard(q.fork), NEAR_M)) return (q.post >= 0 ? 'hinter' : 'an') + ' der nächsten Ausfahrt';
   if (q.m <= BOARD_M && q.m - q.realM < 1) return 'in ' + fmtRoad(Math.max(q.m, 10)).replace('m', 'Metern');
-  return 'in ' + kmWords(q.km);
+  return 'in ' + kmWords(q.ansageKm ?? q.km);
 }
 /**
  * Akku-Karte des Mittelbildschirms (Akku.lowBattery, Game.screenState lowBattery): unter at[0] Prozent „Akku fast leer“,
