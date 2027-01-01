@@ -307,6 +307,15 @@ export function nameBreak(name) {
   return out;
 }
 
+/**
+ * Für schmale Kästen: Umbruchstellen in langen zusammengesetzten Wörtern der Anzeige, damit „Pappkartonhaufen“ und
+ * „Gerechtigkeitsbrunnen“ an ihrer Fuge umbrechen statt irgendwo mitten im Wort (weiches Trennzeichen: der Strich erscheint
+ * nur, wenn dort wirklich umbrochen wird), dazu hinter einem Schrägstrich („Feuchtwangen/Crailsheim“).
+ */
+export function wortBreak(text) {
+  return text.replaceAll('/', '/\u200b').replace(/(\p{L}{5})(?=(?:brunnen|haufen|rahmen))/gu, '$1\u00ad');
+}
+
 export function nameColor(name) {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;

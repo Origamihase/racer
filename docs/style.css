@@ -249,8 +249,11 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
 .toast-good { border-color: rgba(53, 200, 106, 0.7); }
 .toast-warn { border-color: rgba(255, 190, 70, 0.85); }
 .toast-bad { border-color: rgba(255, 90, 79, 0.8); }
-/* eine Zeile in Teilen (Runde abgerechnet): jeder Teil bleibt beisammen, umbrochen wird zwischen ihnen */
+/* eine Zeile in Teilen (Runde abgerechnet): jeder Teil bleibt beisammen, umbrochen wird zwischen ihnen – und im Teil nur,
+   wo einer allein breiter als der Kasten ist (kleines Handy quer, ui.js nextNotice; „Schäden −1.200 € (16 Kratzer)“ ragte
+   dort heraus) */
 .toast > span { white-space: nowrap; }
+.toast.teilbar > span { white-space: normal; }
 /* Mysterybox (game/gags.js): die Box wackelt, springt auf, dann erscheint, was drin war */
 .toast > .mystery-box { display: inline-block; animation: mystery-shake 0.2s ease-in-out 8 alternate, mystery-pop 0.4s ease-out 1.6s both; }
 .toast > .mystery-what { display: inline-block; white-space: normal; color: var(--gold); font-weight: 800; animation: mystery-in 0.45s ease-out 1.6s both; }
@@ -314,7 +317,9 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
   padding: 8px 18px; font-size: 21px; box-shadow: 0 0 28px rgba(255, 60, 80, 0.55); animation: subin 0.25s, navipop 1.4s ease-out; }
 .sub-navi .sub-label { color: #ffe29a; font-size: 12px; }
 @keyframes navipop { 0% { box-shadow: 0 0 0 rgba(255, 215, 120, 0); } 20% { box-shadow: 0 0 46px rgba(255, 215, 120, 0.95); } 100% { box-shadow: 0 0 28px rgba(255, 60, 80, 0.55); } }
-.sub-words { min-width: 0; }
+/* (ein Wort, das allein breiter als der Streifen ist – ein langer Ort oder Name auf einem kleinen Handy –, bricht um, statt
+   herauszuragen) */
+.sub-words { min-width: 0; overflow-wrap: break-word; }
 .sub-label { display: block; font-size: 11px; font-weight: 700; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.08em; }
 .sub-label:empty { display: none; }
 /* das Sprachstudio (die Stimme in Mini Adams Ohr): damit man es auch ohne Ton nie mit OMI verwechselt */
@@ -761,6 +766,11 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
    Stelle – er wartet, bis es wieder weg ist */
 .rahmen-caption { position: absolute; bottom: calc(7.5vh + 6px); right: calc(7.5vh + 10px); max-width: calc(min(310px, 22vw, 50vh) + 4px - 7.5vh); background: rgba(0,0,0,0.7); border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 700;
   overflow-wrap: anywhere; z-index: 2; }
+/* (kleines Fenster quer: schmaler Rand und kleinere Schrift, sonst passte „Kaffeekassen-“ nicht in die Zeile, und jeder
+   achte Name brach mitten im Wort um) */
+@media (max-width: 780px) and (orientation: landscape) {
+  .rahmen-caption { padding: 3px 6px; font-size: 12px; }
+}
 .hud:has(> .photo:not(.hidden)) .rahmen-caption { visibility: hidden; }
 /* schmale Fenster (W ≤ 480, sicht.js isCompact) auch mit Tastatur: Die Spalte des Chats ist dort kaum breiter als der
    Rahmen-Streifen, der Hinweis war 28 px breit, brach nach jedem Buchstaben um und reichte als Säule durchs ganze Bild;
@@ -1767,10 +1777,8 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
   .bottom-strip, .rahmen-caption { max-width: calc(100vw - 396px); }
 }
-/* Lange Ortsnamen nur dann im Wort teilen, wenn das Wort allein nicht in die Zeile passt.
-   Bei wenig Platz weichen zuerst Mikrofon und Überschrift. Den Spender nennt auch der Chat.
+/* Bei wenig Platz weichen zuerst Mikrofon und Überschrift. Den Spender nennt auch der Chat.
    In 540 × 410 reichen so sechs Zeilen zu 11 px zwischen den Tasten. */
-.sub-durchsage .sub-words { overflow-wrap: break-word; }
 .sub-durchsage.enger .sub-label { display: none; }
 .sub-durchsage.enger .sub-words { line-height: 1.2; }
 @media (max-width: 780px) {
@@ -1809,7 +1817,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .sub-studio.eng { padding: 3px 5px; gap: 4px; }
   .sub-studio.eng > .sub-sign { width: 18px; height: 18px; font-size: 13px; }
   .sub-studio.eng .sub-label { display: none; }
-  .sub-studio.eng .sub-words { font-size: 1em; line-height: 1.2; overflow-wrap: break-word; }
+  .sub-studio.eng .sub-words { font-size: 1em; line-height: 1.2; }
   .sub-studio.enger { padding: 2px 4px; }
   .sub-studio.enger .sub-words { font-size: 11px; line-height: 1.04; }
   /* (Tempo und Rekord braucht im Stand niemand. Ein langes Guthaben bricht um und lag sonst auf der Bauchbinde.) */

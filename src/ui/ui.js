@@ -3,7 +3,7 @@
 // und welches Rechteck dabei frei bleibt, steht in sicht.js: Über der Bildmitte liegt nichts, solange gefahren wird.
 import { fmtNum, fmtCent, fmtEuro, fmtClock, clamp, tachoKmh, fmtKonto, kontoMinus, kontoStand } from '../util.js';
 import { seiten, SPIEGEL } from '../map/linksverkehr.js';
-import { nameColor, nameBreak, BOTS, SCHOENNBRUN } from '../data.js';
+import { nameColor, nameBreak, wortBreak, BOTS, SCHOENNBRUN } from '../data.js';
 import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { emojisJetzt } from './emoji.js';
 import { drawTurnIcon } from '../map/symbols.js';
@@ -536,8 +536,8 @@ export class UI {
     // die Entfernung in den Worten des Mittelbildschirms (ins.say); weit vor einer Ausfahrt (ins.calm) steht sie ruhig
     // hinter dem Namen – die Zahl vorn gehört den Metern, die ab dem ersten Vorwegweiser herunterzählen
     const dist = ins.dist > 0 && ins.turn !== 'straight' && ins.turn !== 'merge' && !ins.calm ? ins.say : '';
-    // (hinter dem Schrägstrich darf „Feuchtwangen/Crailsheim“ umbrechen, von selbst tut der Browser das nicht)
-    const text = (ins.calm && ins.say ? ins.head + ' · in ' + ins.say : ins.head).replaceAll('/', '/\u200b');
+    // (die Zahl bleibt bei ihrer Einheit: „in 91“ stand auf kleinen Handys am Ende der Reihe, „km“ allein in der nächsten)
+    const text = wortBreak(ins.calm && ins.say ? `${ins.head} · in\u00a0${ins.say.replaceAll(' ', '\u00a0')}` : ins.head);
     const no = ins.turn === 'exit' && ins.no ? String(ins.no) : '';
     if (this.turnDist.textContent !== dist) this.turnDist.textContent = dist;
     if (this.turnNo.textContent !== no) this.turnNo.textContent = no;
@@ -920,6 +920,8 @@ export class UI {
       if (cls) el('span', cls, box, text);
       else box.append(text);
     }
+    // ist schon ein Teil allein breiter als der Kasten (kleines Handy), darf jeder umbrechen, statt herauszuragen
+    if (box.scrollWidth > box.clientWidth) box.classList.add('teilbar');
   }
 
   tickNotices(dt) {
@@ -1290,7 +1292,7 @@ export class UI {
     for (const old of this.rahmenList) old.el.remove();
     this.rahmenList.length = 0;
     const layer = el('div', 'rahmen rahmen-' + r.id, this.rahmenEl);
-    const caption = el('div', 'rahmen-caption', layer, `${r.name} · ${fmtCent(r.price)} von ${buyer}`);
+    const caption = el('div', 'rahmen-caption', layer, `${wortBreak(r.name)} · ${fmtCent(r.price)} von ${nameBreak(buyer)}`);
     caption.title = r.name;
     const emoji = RAHMEN_EMOJI[r.id];
     if (emoji) {
