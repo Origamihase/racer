@@ -369,7 +369,7 @@ export class Trip {
     this.add(path, 'ramp', J.ramp, { node: fork.node, link });
     if (plan.park >= 0) this.addPark(path, fork.node, plan.park, true);
     else if (plan.visits.length) this.addVisits(path, fork.node, plan.visits, 0);
-    else this.add(path, 'conn', J.conn, { node: fork.node });
+    else this.add(path, 'conn', J.conn, { node: fork.node, ein: fork.de }); // ein: die Autobahn, von der sie kommt
     path.frontier = { t: 'node', n: fork.node, via: fork.de };
     fork.branch = path;
     this.version++;

@@ -120,6 +120,15 @@ const headIn = (de) => {
   const n = p.length;
   return bearing(p[n - 2][0], p[n - 2][1], p[n - 1][0], p[n - 1][1]);
 };
+/**
+ * Länder mit Linksverkehr (Länderkennung der Karte). Südafrika (Kapstadt) fährt ebenfalls links; dorthin kommt der
+ * Wagen erst, seit Gebote per Luftfracht fliegen dürfen (17.12.2026).
+ */
+export const LINKS = new Set(['GB', 'IE', 'MT', 'JP', 'ZA']);
+
+/** Linksverkehr im Land cc? */
+export const linksIn = (cc) => LINKS.has(cc);
+
 /** Abbiegewinkel von einer ankommenden auf eine abgehende Kante: −180…180 Grad, positiv = nach rechts. */
 export function turnAngle(deIn, deOut) {
   return ((headOut(deOut) - headIn(deIn) + 540) % 360) - 180;

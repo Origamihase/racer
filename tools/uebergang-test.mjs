@@ -159,7 +159,7 @@ console.log(`1. Kreuzungen: ${linien.length} Etappen, ${gefunden.size} Straßenp
     const arme = n.edges.filter((de) => auf(edges[de >> 1])).map((de) => {
       const P = edgePts(edges[de >> 1]);
       if (de & 1) P.reverse();
-      // der Punkt 0,6 km hinter dem Knoten: dorthin führt die Verbindung im Navi (navroute.js sectionPieces)
+      // der Punkt 0,6 km hinter dem Knoten: etwa dort kommt die Verbindung im Navi auf die Straße (navroute.js kreuzweg)
       let [k, s] = [1, 0];
       while (k + 1 < P.length && s + distKm(...P[k - 1], ...P[k]) < 0.6) s += distKm(...P[k - 1], ...P[k++]);
       const t = Math.min(1, (0.6 - s) / distKm(...P[k - 1], ...P[k]));
