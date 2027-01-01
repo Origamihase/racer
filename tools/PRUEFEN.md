@@ -1048,6 +1048,12 @@ passt:
   verlangte das Lob des Studios in 3 von 10. Später kam „Five Jobs!“ ins Spiel, und das ruft Mini Adam genau dann. Das Lob
   entfiel seitdem in mehr als der Hälfte der Streams, mit der Verschiebung 12 in 8 von 10 (22.12.2026). Jetzt beginnt die
   Serie nach 90 s, wenn meist niemand spricht.
+- **Zwei Streams sollen gleich sein, bis auf das, was mit Absicht anders ist.** `streamgags` fährt 15 Minuten mit und 15
+  Minuten ohne Running Gags und verlangt sonst Zeile für Zeile dasselbe. Der Chat hört aber auf sich selbst, auch auf die
+  Gags: Wer in einem schrieb, kommt danach nicht mehr „gerade erst rein“, und was dort erzählt wurde, erzählt er nicht gleich
+  noch einmal. Zwei solche Regeln nahm der Vergleich aus, zwei spätere standen nicht dabei. Von 24 Streams (14 Keime,
+  Verschiebung 0 bis 3) wichen deshalb zwei ab, einer davon machte Lauf 75 rot. Jetzt sind es alle vier, und 24 von 24 sind
+  gleich. Wer dem Chat eine neue Regel gibt, was er sich merkt, trägt sie dort nach (1.1.2027, R84-A188).
 - **Die Grenze für einen Anteil liegt drei bis vier Standardfehler neben dem gemessenen Wert.** Ein Anteil p aus n Fällen
   streut um √(p · (1 − p) / n): 87 % aus 60 Streams um 4½ Punkte. `journey` verlangte davon 85 % und fiel damit
   ungefähr jedes dritte Mal durch, ohne dass sich im Spiel etwas geändert hatte (22.12.2026). Eine Grenze mit genug
