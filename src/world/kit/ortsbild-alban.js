@@ -88,7 +88,7 @@ export const albanKopenhagen = bruchstein(quader(bauwerk(34, 17, 36.4, b => {
   b.at(xl, 0, zl + 4.2, 0, () => {
     F.box(0, 0, 0.09, 13.8, 0.8, 0.18, hell, { skip: 'kb' });
     F.box(0, 2.5, 0.05, 13.8, 0.16, 0.12, hell, { skip: 'k', bottom: true });
-    F.box(0, 7.02, 0.08, 13.7, 0.32, 0.16, hell, { skip: 'k', bottom: true });
+    F.box(0, 6.84, 0.08, 13.7, 0.32, 0.16, hell, { skip: 'k', bottom: true });
     for (const x of [-4.55, -1.08, 2.14, 5.28]) zweier(x, 2.9, 1.3, 3.75);
     for (const x of [-2.82, 0.53, 3.72]) strebe(x, 0.66, [[2.6, 0.95], [5.6, 0.7]]);
   });
@@ -103,7 +103,7 @@ export const albanKopenhagen = bruchstein(quader(bauwerk(34, 17, 36.4, b => {
   const [xc, wc, dc] = [9.65, 7.5, 6.8];
   F.box(xc, 0, zl, wc, 6.6, dc, feuer, { skip: 'tb' });
   satteldach(xc, zl, wc, dc, 6.6, 4.8, 'x');
-  F.box(xc, 6.24, zl + dc / 2 + 0.07, wc - 0.1, 0.3, 0.14, hell, { skip: 'k', bottom: true });
+  F.box(xc, 6.08, zl + dc / 2 + 0.07, wc - 0.1, 0.3, 0.14, hell, { skip: 'k', bottom: true });
   b.at(xc + wc / 2, 0, zl, Math.PI / 2, () => {
     giebel(dc, 6.6, 11.4);
     F.box(0, 0, 0.08, dc - 0.2, 0.8, 0.16, hell, { skip: 'kb' });

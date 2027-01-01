@@ -93,7 +93,8 @@ export const kirchenBurghaun = davorFrei(teil(43, 17.6, 36, b => {
   F.box(x, 0, vorn - d / 2, w, h + 1, d, creme, { skip: 'tb' });
   F.box(x, 0, vorn - d / 2, w + 0.5, 1.5, d + 0.5, sandrot, { skip: 'b' });
   F.box(x, h, vorn - d / 2, w + 0.9, 1.1, d + 0.9, sandrot, { bottom: true });
-  b.gable(x, h + 1.06, vorn - d / 2 - 0.3, w + 0.2, d - 0.6, 6.2, kirchdach, { axis: 'z', oe: 0.42, og: -0.1, giebel: creme });
+  // (das Dach steigt hinter dem Gesims auf: Mit mehr Überstand lag das Gesims als roter Balken auf den Ziegeln)
+  b.gable(x, h + 1.06, vorn - d / 2 - 0.3, w + 0.2, d - 0.6, 6.2, kirchdach, { axis: 'z', oe: 0.2, og: -0.1, giebel: creme });
   b.at(x, 0, vorn, 0, () => {
     for (const u of [-6.15, -2.5, 2.5, 6.15]) F.box(u, 1.5, 0.12, 1.15, h - 1.5, 0.34, sandrot, { skip: 'kbt' });
     const halb = [[7, 0], [7, 0.5], [5.7, 1], [4.7, 2.2], [4.15, 4], [3.5, 4.2], [3.5, 4.6], [0, 7]];
@@ -140,8 +141,8 @@ export const kirchenBurghaun = davorFrei(teil(43, 17.6, 36, b => {
   F.box(sx, 0, sz - 4.6, sw, 3.4, 9.2, sandrot, { skip: 'tb' });
   F.box(sx, 3.4, sz - 4.6, sw + 0.3, 3, 9.5, FASSADE.weiss, { bottom: true, skip: 't' });
   b.gable(sx, 6.36, sz - 4.6, sw + 0.3, 9.5, 4.9, kirchdach, { axis: 'z', oe: 0.4, og: 0.3, giebel: FASSADE.weiss });
-  b.at(sx, 0, sz + 0.15, 0, () => { scheune.wand(b, sw + 0.3, 3.4, 3, [0, 1, 1, 0]); scheune.giebel(b, sw + 0.3, 6.4, 4.9, 0); });
-  b.at(sx + sw / 2 + 0.15, 0, sz - 4.6, PI / 2, () => scheune.wand(b, 9.5, 3.4, 3, [4, 1, 0, 1, 3]));
+  b.at(sx, 0, sz + 0.15, 0, () => { scheune.wand(b, sw + 0.3, 3.4, 2.86, [0, 1, 1, 0]); scheune.giebel(b, sw + 0.3, 6.4, 4.9, 0); });
+  b.at(sx + sw / 2 + 0.15, 0, sz - 4.6, PI / 2, () => scheune.wand(b, 9.5, 3.4, 2.86, [4, 1, 0, 1, 3]));
   b.at(sx, 0, sz, 0, () => { F.extrude(arch(1.2, 2.2, 0.01, 2.7, lod ? 5 : 10), 0, 0.03, nacht, EBEN); });
   // Links die evangelische Schlosskirche mit dem ovalen Fenster, dahinter ihr Turm mit der hohen Laterne
   const [kx, kw, kz] = [-14.6, 11, -4.4];

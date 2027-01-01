@@ -952,7 +952,7 @@ export function registerHeimat(T) {
       F.box(wx, 0, z0 - 6, 11, 10, 12, C.wein, { g: [0.86, 1.02] });
       const steps = [[-5.5, 10], [5.5, 10], [5.5, 11.6], [4.2, 11.6], [4.2, 13.2], [2.8, 13.2], [2.8, 14.8], [1.4, 14.8], [1.4, 16.4], [-1.4, 16.4], [-1.4, 14.8], [-2.8, 14.8], [-2.8, 13.2], [-4.2, 13.2], [-4.2, 11.6], [-5.5, 11.6]];
       F.extrude(steps.map(([x, y]) => [wx + x, y]), z0 - 0.5, z0, C.wein, { crease: 2 });
-      b.gable(wx, 10, z0 - 6.5, 10.6, 11, 6.4, C.slate, { axis: 'z', oe: 0.3, og: 0.1, ridge: near, rueckgiebel: C.wein });
+      b.gable(wx, 10, z0 - 6.5, 11, 11, 6.4, C.slate, { axis: 'z', oe: 0.1, og: 0.1, ridge: near, rueckgiebel: C.wein }); // (so breit wie das Haus, sonst steht die Wand über dem Dach)
       b.at(wx, 0, z0 + 0.01, 0, () => {
         G.extrude(arch(0, 2.2, 0, 3.4, near ? 8 : 5, true), 0.0, 0.02, C.deep, { caps: 'f', sides: false });
         for (const [x, y] of [[-3, 4.6], [0, 4.6], [3, 4.6], [-3, 7.6], [0, 7.6], [3, 7.6], [0, 11.8]]) stoneWin(b, x, y, 1.1, 1.8, C.stoneDark, C.pane, { fw: 0.18, cross: true });

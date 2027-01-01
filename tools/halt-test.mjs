@@ -1,7 +1,8 @@
-// Prüfstand Halt: Kein Teil eines Wahrzeichens, Hauses oder Bausteins hängt frei in der Luft, auch nicht um eine Handbreit.
+// Prüfstand Halt: Kein Teil eines Wahrzeichens, Hauses, Bausteins oder Feldstücks hängt frei in der Luft, auch nicht um eine Handbreit.
 // Gefunden am 31.12.2026 (Code-Audit 11, Runde 84): Am Turm in Heide schwebten die goldenen Kugeln 25 cm über ihren Spitzen, am Rheinturm die Lichter
 // der Uhr bis zu 63 cm vor dem Schaft, an allen Hochhäusern stand die Drehtür 24 cm vor der Fassade, und das Dach der Gaslaterne war halb so breit wie die
 // Laterne. ortsbau-stuecke-test (Raster) und durchsicht-test (Hüllen) suchen nach ganzen Teilen, die weit weg von allem hängen, und sahen davon nichts.
+// Am 1.1.2027 kam dazu, was auf Feld und Weide steht: Blüten der Sonnenblumen schwebten 7 cm neben ihrem Stängel, Weidetore hingen an nichts.
 //   node tools/halt-test.mjs [Name]
 import { installDom } from './lib/fakedom.mjs';
 import { flaechen } from './lib/ebenen.mjs';
@@ -11,6 +12,8 @@ installDom();
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
+const { WALD, DORF, pflanzGeo } = await import('../src/world/xxl/pflanzen.js');
+const { DINGE } = await import('../src/world/xxl/umland-hof.js');
 
 const LUFT = 0.11; // m: So weit darf ein Teil von seinem Nachbarn weg sein
 // Hier ist etwas mehr Luft richtig: der Heiligenschein des Erzengels, die Gärten hinter der Glashaut, ebene Scheiben vor einer runden Wand
@@ -65,6 +68,33 @@ for (const art of ['landmarks', 'town', 'street', 'rest', 'fountains', 'people',
   const darf = GEHALTEN[name] ?? 0;
   ok(lose.length <= darf, `${name}: ${lose.length} Teile hängen in der Luft, das größte ${lose[0]?.gross.toFixed(2)} m bei ${lose[0]?.lo.map((v, k) => ((v + lose[0].hi[k]) / 2).toFixed(1)).join('/')} m`);
   if (nur) console.log(name, lose.map(({ gross, lo, hi }) => `${gross.toFixed(2)} m bei ${lo.map((v, k) => ((v + hi[k]) / 2).toFixed(2)).join('/')}`).join(', ') || 'alles hält');
+}
+// Was auf dem Feld, auf der Weide und im Wald steht, in der feinsten Form. Hier ist alles dünner, darum gilt die halbe Luft
+const FELD = 0.05;
+// Die hinteren Ähren und Blüten stehen ohne Stiel im Feldblock, der dort schon so hoch ist. Am Holzstapel zeigt jeder Stamm der Straße nur seine Schnittfläche
+const OHNE_STIEL = new Set(['halme', 'tulpe', 'bluete', 'polter']);
+const dorf = new Set(DORF);
+for (const name of WALD) {
+  if (dorf.has(name) || (nur && name !== nur)) continue;
+  n++;
+  const geo = pflanzGeo(name);
+  const { start, count } = geo.userData.fein ?? geo.userData.formen?.[0] ?? { start: 0, count: geo.index?.count ?? geo.attributes.position.count };
+  const ecken = Array.from({ length: count }, (_, k) => (geo.index ? geo.index.array[start + k] : start + k));
+  const teil = (a) => ({ array: Float32Array.from(ecken.flatMap((e) => [a.getX(e), a.getY(e), a.getZ(e)])) });
+  const lose = haltlos(flaechen({ fixed: { attributes: { position: teil(geo.attributes.position), normal: teil(geo.attributes.normal) } } }), { luft: FELD });
+  ok(OHNE_STIEL.has(name) === lose.length > 0, lose.length ? `${name}: ${lose.length} Teile hängen in der Luft, das größte ${lose[0].gross.toFixed(2)} m bei ${lose[0].lo.map((v, k) => ((v + lose[0].hi[k]) / 2).toFixed(2)).join('/')} m` : `${name} braucht keine Ausnahme mehr`);
+}
+// Was in den Gärten von Warstein steht. Das Sprungtuch halten Federn, die niemand sieht, und unter den Zweigen des Lichterbaums hört der Stamm auf
+const GARTEN = { trampolin: 0.25, lichterbaum: 0.46 };
+for (const [name, ding] of Object.entries(DINGE)) {
+  if (nur && name !== nur) continue;
+  n++;
+  for (const monat of ding.zeit ? [ding.zeit[0]] : [0, 6]) for (let wurf = 0; wurf < 3; wurf++) {
+    const b = new Bau({ lod: 0 });
+    ding.baue(b, { monat, wurf });
+    const lose = haltlos(flaechen({ fixed: b.F.geometry(), gloss: b.G.geometry(), light: b.L.geometry() }), { luft: GARTEN[name] ?? FELD });
+    ok(!lose.length, `${name} im Garten (Monat ${monat}, Wurf ${wurf}): ${lose.length} Teile hängen in der Luft, das größte ${lose[0]?.gross.toFixed(2)} m bei ${lose[0]?.lo.map((v, k) => ((v + lose[0].hi[k]) / 2).toFixed(2)).join('/')} m`);
+  }
 }
 ok(n, `Einen Baustein „${nur}“ gibt es nicht`);
 if (!nur) for (const name of unbenutzt) ok(false, `${name} braucht keine Ausnahme mehr`);

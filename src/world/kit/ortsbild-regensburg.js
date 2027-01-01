@@ -286,7 +286,8 @@ function gelbesHaus(b) {
       for (const s of [-1, 1]) {
         const flaeche = (x1, y1, x2, y2, farbe) => { const p = [[s * x1, y1, -0.4], [s * x1, y1, -LANG], [s * x2, y2, -LANG], [s * x2, y2, -0.4]]; F.quad(...(s > 0 ? p : p.reverse()), farbe); };
         flaeche(xa, H - 0.02, xk, yk, ziegel);
-        flaeche(xk + 0.16, yk - 0.1, 0, FIRST, biber);
+        // (die Kante taucht in das steile Dach: Darüber schien der Himmel durch)
+        flaeche(xk + 0.12, yk - (0.12 * (yk - H)) / (xa - xk) - 0.02, 0, FIRST, biber);
       }
     });
     const hinten = [[-r, 0], [r, 0], [r, H - 0.1], [xk, yk - 0.1], [0, FIRST - 0.1], [-xk, yk - 0.1], [-r, H - 0.1]];

@@ -202,7 +202,9 @@ function gatterAus(seg, rohre, r, wanne) {
   const [y0, y1] = [0.24, 1.22];
   for (let i = 0; i < rohre; i++) {
     const y = y0 + ((y1 - y0) * i) / (rohre - 1);
-    teile.push(bar([0, y, z0], [0, y, z1], i === rohre - 1 ? r * 1.25 : r, stahl));
+    // (oben und unten hängt es am linken Pfosten, oben rastet es am rechten ein)
+    const [unten, oben] = [i === 0, i === rohre - 1];
+    teile.push(bar([0, y, unten || oben ? -L / 2 : z0], [0, y, oben ? L / 2 : z1], oben ? r * 1.25 : r, stahl));
   }
   for (const z of [z0, (z0 + z1) / 2, z1]) teile.push(bar([0, y0, z], [0, y1, z], r * 1.15, stahl));
   if (seg > 3) teile.push(bar([0, y0, z0], [0, y1, (z0 + z1) / 2], r * 0.8, stahl));

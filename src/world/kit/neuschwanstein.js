@@ -78,7 +78,7 @@ function palas(b, y) {
     }
   });
   for (const h of [2.4, 14.3, 26.95]) F.box(-10, y + h, -4, 14.72, 0.44, 26.72, C.gesims);
-  F.box(-10, y + 27.39, -4, 14.65, 0.34, 26.65, C.kalk, { skip: 'b' });
+  F.box(-10, y + 27.39, -4, 14.65, 0.16, 26.65, C.kalk, { skip: 'b' }); // (höher kam es an den Traufen aus dem Dach)
 }
 
 function viereckturm(b, y, T) {

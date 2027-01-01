@@ -61,7 +61,7 @@ export const DINGE = {
         platte(b, 0, 0.7, 0, 1.5, 0.95, 0.07, HOLZ);
         for (const s of [-1, 1]) for (const t of [-1, 1]) stuhl(b, s * 0.4, t * 0.85, t > 0 ? Math.PI : 0, col);
         if (!WARM.includes(monat)) return;
-        b.F.rod([0, 0.7, 0], [0, 2.5, 0], 0.03, PAL.frame, { seg: 5 });
+        b.F.rod([0, 0.7, 0], [0, 2.6, 0], 0.03, PAL.frame, { seg: 5 });
         for (let i = 0; i < 8; i++) {
           const [p, q] = [i, i + 1].map((k) => [Math.sin((k * Math.PI) / 4) * 1.55, 2.1, Math.cos((k * Math.PI) / 4) * 1.55]);
           const [r, s] = [p, q].map(([x, y, z]) => [x, y - 0.17, z]);
@@ -110,7 +110,8 @@ export const DINGE = {
             b.F.rod([x, 0.2, z], [x, 1.2, z], 0.018, HOLZ, { seg: 4 });
             kopf(b, x, 0.62, z, 0.21, CITY.leaf);
             kopf(b, x, 0.94, z, 0.15, CITY.leaf);
-            if (monat > 5) for (const s of [-1, 1]) b.F.ball(x + s * 0.12, 0.62 + 0.14 * s, z + 0.17, 0.06, PAL.red, { ws: 5, hs: 4 });
+            // (beide im Laub: die untere hing einmal eine Handbreit darunter in der Luft)
+            if (monat > 5) for (const s of [-1, 1]) b.F.ball(x + s * 0.12, 0.64 + 0.08 * s, z + 0.15, 0.06, PAL.red, { ws: 5, hs: 4 });
           } else for (const t of [-0.22, 0.22]) kopf(b, x, 0.24, z + t, 0.14, i % 3 ? CITY.leaf : PAL.kohl[0]);
         }
       }
@@ -268,7 +269,7 @@ export const DINGE = {
     baue(b) {
       b.F.box(0, 0, 0, 0.08, 1.5, 0.08, HOLZ, { skip: 'b' });
       b.F.box(0, 1.5, 0, 0.62, 0.05, 0.5, HOLZ);
-      for (const s of [-1, 1]) for (const t of [-1, 1]) b.F.box(s * 0.24, 1.55, t * 0.18, 0.05, 0.3, 0.05, HOLZ, { skip: 'tb' });
+      for (const s of [-1, 1]) for (const t of [-1, 1]) b.F.box(s * 0.24, 1.55, t * 0.18, 0.05, 0.36, 0.05, HOLZ, { skip: 'tb' });
       b.gable(0, 1.85, 0, 0.6, 0.5, 0.26, PAL.roof[1], { axis: 'x', oe: 0.08, og: 0.08, t: 0.05, ridge: false, giebel: HOLZ });
     },
   },
@@ -290,6 +291,8 @@ export const DINGE = {
       for (const s of [-1, 1]) b.F.box(s * 0.68, 0, 0, 0.09, 0.42, 0.42, PAL.darkMetal, { skip: 'tb' });
       platte(b, 0, 0.42, 0.02, 1.6, 0.44, 0.06, c);
       for (const y of [0.58, 0.8]) b.F.box(0, y, -0.2, 1.6, 0.16, 0.05, c);
+      // (die Streben, an denen die Lehne hält)
+      for (const s of [-1, 1]) b.F.box(s * 0.68, 0.3, -0.24, 0.07, 0.62, 0.04, PAL.darkMetal);
     },
   },
   // nur wenn Schnee liegt
@@ -312,17 +315,25 @@ export const DINGE = {
     },
   },
 };
+/** Die drei Zweigkränze des Lichterbaums: Höhe über dem Boden und Umriss [Radius, Höhe im Kranz]. */
+const KRAENZE = [[0.3, 0.92, 1.1], [0.95, 0.7, 1], [1.55, 0.46, 0.95]].map(([y, r, h]) => [y, [[r * 0.6, 0], [r, 0.06], [r * 0.45, h * 0.6], [0, h]]]);
+/** So weit stehen die Zweige in der Höhe y vom Stamm ab. */
+const zweigweite = (y) => Math.max(...KRAENZE.flatMap(([unten, P]) => P.slice(1).map(([r, h], i) => {
+  const [r0, h0] = P[i];
+  const t = (y - unten - h0) / (h - h0);
+  return t < 0 || t > 1 ? 0 : r0 + (r - r0) * t;
+})));
 /** Ein kleiner Baum mit Lichtern, vom ersten Advent bis zum 6. Januar. */
 DINGE.lichterbaum = {
   mass: [1.9, 1.9],
   baue(b) {
     b.F.cyl(0, 0, 0, 0.12, 0.1, 0.4, PAL.trunk, { seg: 6 });
     b.organisch(() => {
-      for (const [y, r, h] of [[0.3, 0.92, 1.1], [0.95, 0.7, 1], [1.55, 0.46, 0.95]]) b.F.lathe(0, y, 0, [[r * 0.6, 0], [r, 0.06], [r * 0.45, h * 0.6], [0, h]], PAL.fir, { seg: 9 });
+      for (const [y, umriss] of KRAENZE) b.F.lathe(0, y, 0, umriss, PAL.fir, { seg: 9 });
     }, true);
     for (let i = 0; i < 22; i++) {
       const y = 0.45 + i * 0.09;
-      const r = 0.95 * (1 - (y - 0.3) / 2.5);
+      const r = 0.98 * zweigweite(y); // (auf den Zweigen: in einem glatten Kegel schwebten viele daneben)
       b.L.ball(Math.sin(i * 2.4) * r, y, Math.cos(i * 2.4) * r, 0.045, FASSADE.licht, { ws: 5, hs: 4 });
     }
     b.L.ball(0, 2.56, 0, 0.1, PAL.signYellow, { ws: 6, hs: 4 });

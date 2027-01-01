@@ -83,7 +83,7 @@ export const kornhausFreiburg = bauwerk(42, 15.5, 23.2, b => {
         if (!lod) for (const d of [-0.68, 0, 0.68]) G.rect(x + d, 0, 0.05, 0.1, 2.5, FASSADE.nebel);
       });
     }
-    b.dach(() => b.gable(0, 9.72, -tief / 2 - 0.3, 2 * r - 0.5, tief - 0.7, 9.9, dach, { axis: 'z', og: 0, oe: 0.35, giebel: wand }));
+    b.dach(() => b.gable(0, 9.72, -tief / 2 - 0.3, 2 * r, tief - 0.7, 9.9, dach, { axis: 'z', og: 0, oe: 0.3, giebel: wand })); // (so breit wie das Haus, schmaler kam die Wand aus den Ziegeln)
     giebelwand(b, stufen, { dick: 0.7, breit: 0.3, vor: 0.09, wand, stein: rot });
     F.box(0, 20.9, -0.3, 0.95, 0.5, 0.95, rot, { skip: 'b' });
     F.frust(0, 21.4, -0.3, 0.8, 0.8, 0.56, 0.56, 1.05, rot, { skip: 'b' });
@@ -117,14 +117,15 @@ export const kornhausFreiburg = bauwerk(42, 15.5, 23.2, b => {
     const [w, h, tief] = [11.5, 10.6, 10.5];
     const boegen = [-3.75, 0, 3.75];
     const laube = x => [[x - 1.5, 0], [x + 1.5, 0], [x + 1.5, 2.2], [x + 1.15, 2.75], [x + 0.6, 3.02], [x, 3.12], [x - 0.6, 3.02], [x - 1.15, 2.75], [x - 1.5, 2.2]];
-    F.extrude([[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]], -0.6, 0, putz, { holes: boegen.map(laube), caps: 'f', ...zug });
-    F.box(0, 3.5, -tief / 2 - 0.3, w, h - 3.5, tief - 0.6, putz, { ...zug, skip: 't' });
+    const oben = h + 0.18; // (bis zum Fuß des Giebels, das Gesims endet darunter)
+    F.extrude([[-w / 2, 0], [w / 2, 0], [w / 2, oben], [-w / 2, oben]], -0.6, 0, putz, { holes: boegen.map(laube), caps: 'f', ...zug });
+    F.box(0, 3.5, -tief / 2 - 0.3, w, oben - 3.5, tief - 0.6, putz, { ...zug, skip: 't' });
     F.box(0, 0, -tief / 2 - 1.5, w - 0.02, 3.5, tief - 3, mix(putz, FASSADE.nussbaum, 0.3), { skip: 'tb' });
     for (const s of [-1, 1]) F.box(s * (w / 2 - 0.3), 0, -1.8, 0.6, 3.5, 2.4, putz, { skip: 'tb' });
     if (!lod) for (const x of boegen) b.at(0, 0, -2.98, 0, () => { F.box(x, 0, 0, 1.5, 2.4, 0.1, rahmen, { skip: 'kb' }); G.rect(x, 0.5, 0.06, 1.1, 1.7, P.glassDark, { licht: b.brennt(x, 0) }); });
     for (const x of boegen) for (const d of [-0.86, 0.86]) for (const [y, j] of [[4.35, 1], [7.85, 2]]) kreuzfenster(b, x + d, y, 0.95, 1.75, 2, [1.1], rahmen, { rand: 0.13, licht: b.brennt(x + d, j) });
-    F.box(0, h - 0.12, -tief / 2 + 0.05, w + 0.35, 0.3, tief + 0.35, rahmen);
-    b.dach(() => b.gable(0, h + 0.18, -tief / 2, w + 0.1, tief, 4.3, dach, { axis: 'x', og: 0.15, oe: 0.35, giebel: putz }));
+    F.box(0, h - 0.28, -tief / 2 + 0.05, w + 0.35, 0.3, tief + 0.35, rahmen);
+    b.dach(() => b.gable(0, oben, -tief / 2, w, tief, 4.3, dach, { axis: 'x', og: 0.2, oe: 0.35, giebel: putz }));
     for (const x of boegen) b.at(x, h + 1.05, -1.15, 0, () => {
       F.box(0, 0, -0.55, 1.2, 0.75, 1.5, dach, { skip: 'b' });
       G.rect(0, 0.18, 0.21, 0.8, 0.42, P.glassDark);
@@ -136,8 +137,8 @@ export const kornhausFreiburg = bauwerk(42, 15.5, 23.2, b => {
   // Rechts daneben: weiß mit grünen Läden, dann ockergelb
   for (const [x0, w, h, first, farbe, art] of [[12.42, 8.2, 10, 5.6, FASSADE.creme, 'gruen'], [18.82, 4.36, 9.8, 5.9, ocker, 'ocker']]) b.at(x0, 0, art === 'gruen' ? -0.75 : -0.9, 0, () => {
     const tief = 11;
-    F.box(0, 0, -tief / 2, w, h, tief, farbe, { ...zug, skip: 'tb' });
-    F.box(0, h - 0.05, -tief / 2, w - 0.3, 0.24, tief + 0.5, dach);
+    F.box(0, 0, -tief / 2, w, h + 0.2, tief, farbe, { ...zug, skip: 'tb' });
+    F.box(0, h - 0.28, -tief / 2, w - 0.3, 0.24, tief + 0.5, dach);
     b.dach(() => b.gable(0, h + 0.2, -tief / 2, w, tief, first, dach, { axis: 'x', og: 0.05, oe: 0.4, giebel: farbe }));
     const achsen = art === 'gruen' ? [-2.7, 0, 2.7] : [-1.05, 1.05];
     for (const x of achsen) {

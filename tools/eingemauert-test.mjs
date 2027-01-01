@@ -5,6 +5,7 @@
 //   node tools/eingemauert-test.mjs [Name]
 import { installDom } from './lib/fakedom.mjs';
 import { blick, hoehenluecken, verdeckteScheiben } from './lib/eingemauert.mjs';
+import { halbZugebaut, netz } from './lib/hausblick.mjs';
 
 installDom();
 const { W } = await import('../src/curve.js');
@@ -27,6 +28,14 @@ const LUFT = { containerStack: 0.11 }; // gestapelte Container stehen auf ihren 
 // Halb verdeckte Fenster gibt es oft zu Recht: hinter Säulen, Läden, Balkonen und dem Dach des Nachbarn. An diesen Bauwerken schnitt sie die eigene
 // Lisene, die gerade Wand, das Dach, der Sockel, ein Türmchen oder ein Pfeiler an. So viel darf dort höchstens verdeckt sein (in Erfurt durch das Maßwerk)
 const FREI = { grimmDenkmal: 0.25, 'hinten-Trier': 0.25, 'platz-Weimar': 0.25, hochzeitsturm: 0.25, 'platz-Danzig': 0.25, erfurterDomberg: 0.35 };
+// Anders herum: Das Fenster sitzt richtig auf seiner Wand, aber ein Turm, eine Volute, ein Stufengiebel, ein Schornstein oder das Nachbarhaus schneidet es an. Viele
+// solcher Stellen sind gewollt (Arkaden, Säulen, Häuser hintereinander), deshalb nur die Bauwerke, an denen es ein Fehler war (1.1.2027, R84-A169): so viele
+// angeschnittene Scheiben dürfen dort bleiben
+const ANGESCHNITTEN = {
+  roemer: 0, frauenkircheDresden: 0, neuesRathaus: 0, 'platz-Aachen': 2, 'platz-Eichenzell': 0, 'platz-Greifswald': 0, 'platz-Lahnstein': 2, 'platz-Werne': 15,
+  'hinten-Flensburg': 15, 'hinten-Lüneburg': 18, 'hinten-Potsdam': 9, 'hinten-Rostock': 4, hausBungalow1: 0, hausBungalow3: 0, parkingGarage: 0,
+};
+const angeschnitten = (geos) => halbZugebaut(netz(geos), { ab: 0.5, von: 0.12, bis: 0.9 });
 let fehler = 0;
 let geprueft = 0;
 const ok = (gut, text) => { geprueft++; if (!gut) { fehler++; if (fehler <= 40) console.error('FEHLER: ' + text); } };
@@ -56,6 +65,11 @@ for (const [dreh, soll] of [[0, 0], [Math.PI / 8, 1]]) {
     b.at(0, 0, 0, dreh, () => b.G.rect(0, 1.5, r * Math.cos(Math.PI / 8) + 0.03, 0.9, 1.8, 0x203040));
   }));
   ok(l.length === soll, `Gegenprobe Achteck, Fenster um ${Math.round((dreh * 180) / Math.PI)}° verdreht: ${l.length} statt ${soll} Fund(e)`);
+}
+// Gegenprobe angeschnitten: Der Anbau rechts endet neben dem Fenster oder mitten davor
+for (const [x0, soll] of [[0.7, 0], [0, 1]]) {
+  const l = angeschnitten(bau((b) => { b.F.box(0, 0, 0, 6, 4, 4, 0xc0a080); b.G.rect(0, 1, 2.02, 1.2, 1.4, 0x203040); b.F.box((x0 + 3) / 2, 0, 3, 3 - x0, 4, 2, 0xb0b0b0); }));
+  ok(l.length === soll, `Gegenprobe Anbau ab ${x0} m: ${l.length} statt ${soll} Fund(e)`);
 }
 // Gegenprobe Lücke: eine Kugel über dem Turm
 for (const [luft, soll] of [[-0.2, 0], [0.5, 1]]) {
@@ -136,6 +150,11 @@ if (!nur || !kit.landmarks.list().includes(nur)) for (const art of ['town', 'str
     const offen = hoehenluecken(geos, HAUS_LUFT[name] ?? LUECKE);
     ok(!offen.length, `${name}: Zwischen ${offen.map((o) => `${o.von.toFixed(1)} und ${(o.von + o.hoehe).toFixed(1)} m`).join(', ')} ist nichts, das Teil darüber schwebt`);
   }
+}
+for (const [name, darf] of Object.entries(ANGESCHNITTEN)) {
+  if (nur && name !== nur) continue;
+  const l = angeschnitten(Object.fromEntries(Object.entries(kit[kit.landmarks.list().includes(name) ? 'landmarks' : 'town'].geo(name, false)).filter(([, g]) => g?.attributes)));
+  ok(l.length <= darf, `${name}: ${l.length} statt ${darf} Fenster stecken zum Teil in einem anderen Bauteil, zum Beispiel ${l.slice(0, 3).map((s) => `${s.m2.toFixed(1)} m² bei ${s.m.map((v) => v.toFixed(1)).join('/')} (${Math.round(s.teil * 100)} %)`).join(', ')}`);
 }
 ok(namen.length || haeuser, `Einen Baustein „${nur}“ gibt es nicht`);
 if (fehler) { console.error(`${fehler} von ${geprueft} Prüfungen fehlgeschlagen`); process.exit(1); }

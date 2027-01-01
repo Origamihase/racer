@@ -65,11 +65,13 @@ export const fasanerie = davorFrei(teil(46, 17, 31, b => {
   b.at(0, 0, fz, 0, () => {
     F.box(0, traufe - 0.4, 0.08, 33, 0.38, 0.24, lisene, { skip: 'k', bottom: true });
     F.box(0, boden + 3.15, 0.05, 33, 0.24, 0.14, lisene, { skip: 'k', bottom: true });
+    // (rechts endet die Reihe vor dem weißen Turm, links steht vor dem letzten Fenster das Torhaus)
     for (let i = 0; i < 8; i++) beide(s => {
-      const x = s * (5.5 + i * 1.52);
+      if (s < 0 && i === 7) return;
+      const x = s * (5.5 + i * 1.43);
       kreuzfenster(b, x, boden + 0.8, 0.8, 1.7);
       kreuzfenster(b, x, boden + 4, 0.8, 1.9);
-      if (!lod && i % 2) F.box(x + s * 0.76, boden, 0.03, 0.26, traufe - boden - 0.4, 0.1, lisene, { skip: 'ktb' });
+      if (!lod && i % 2) F.box(x + s * 0.715, boden, 0.03, 0.26, traufe - boden - 0.4, 0.1, lisene, { skip: 'ktb' });
     });
   });
   const pz = fz + 1.3;

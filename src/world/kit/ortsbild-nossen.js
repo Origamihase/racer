@@ -316,7 +316,7 @@ function nachbar(b) {
       F.quad([w / 2, h - 0.4 * k + 0.1, -t - 0.4], [-w / 2 - 0.2, h - 0.4 * k + 0.1, -t - 0.4], [-w / 2 - 0.2, f + 0.1, -t / 2], [w / 2, f + 0.1, -t / 2], ziegel);
     });
     b.at(-w / 2 - 0.2, 0, 0, -Math.PI / 2, () => F.extrude(outward([[-t - 0.4, h - 0.4 * k - 0.12], [-t / 2, f - 0.12], [0.4, h - 0.4 * k - 0.12], [0.4, h - 0.4 * k + 0.09], [-t / 2, f + 0.09], [-t - 0.4, h - 0.4 * k + 0.09]]), -0.2, 0, rinne, { bottom: true }));
-    F.box(0, h - 0.42, 0.18, w, 0.24, 0.4, rinne, { skip: 'kt', bottom: true });
+    F.box(0, h - 0.5, 0.18, w, 0.24, 0.4, rinne, { skip: 'kt', bottom: true });
     const loch = (x, y, ww, hh) => {
       F.rect(x, y, 0.012, ww + 0.16, hh + 0.16, rahmen);
       G.rect(x, y + 0.08, 0.024, ww, hh, glas, { licht: b.brennt(x, y) });

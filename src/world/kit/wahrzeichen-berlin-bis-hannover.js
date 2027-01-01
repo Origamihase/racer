@@ -474,7 +474,7 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
   b.xf([0, 0, 0], [0, 0, 0], 0.9, () => {
     // --- Langhaus, Querhaus und Chor nach hinten, dunkle Dächer, helle Traufgesimse --------------------------------
     F.box(0, 0, -40.6, 32, 22, 68.8, D.stone, { skip: 'f', g: [0.84, 1.02] });
-    F.box(0, 21.3, -40.625, 32.8, 0.7, 69.25, D.light, { skip: 'fb' });
+    F.box(0, 21.05, -40.625, 32.8, 0.7, 69.25, D.light, { skip: 'f' }); // (endet in der Dachplatte, höher lag es als Streifen auf dem Dach)
     // Beide Giebel sitzen bündig auf der Wand, der Ortgang ragt über sie hinaus.
     b.gable(0, 22, -40.5, 32, 69, 11, D.roof, { axis: 'z', oe: 0.5, og: 0.1, ridge: near, giebel: D.stone });
     F.box(0, 0, -50, 52, 22, 24, D.stone, { g: [0.84, 1.02] });
@@ -1021,8 +1021,9 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
     F.cyl(0, 36.4, zc, 11.6, 11.6, 17.6, H.stone, { seg: ds, top: false, g: [0.9, 1.04] });
     F.cyl(0, 53.6, zc, 12.4, 12.4, 1.0, H.cornice, { seg: ds, bottom: true });
     if (near) {
-      for (let i = 0; i < 10; i++) {
-        const a = ((2 * i + 0.5) / 20) * TAU;
+      // (vorn steht der Giebel mit der Uhr vor dem Tambour: Die acht Fenster liegen links und rechts davon)
+      for (const i of [2.5, 4.5, 6.5, 8.5, 11.5, 13.5, 15.5, 17.5]) {
+        const a = (i / 20) * TAU;
         b.at(Math.sin(a) * 11.45, 0, zc + Math.cos(a) * 11.45, a, () => flatArch(b, 0, 40, 2.4, 9.5, H.cornice, H.pane, 0.3));
       }
     }

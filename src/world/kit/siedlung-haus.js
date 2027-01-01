@@ -165,7 +165,7 @@ function britenreihe(b, { n = 6, s = 5.3, floors = 2, d = 8.6 }) {
   const rh = 2.9;
   sockel(b, w, d);
   wand(b, 0, 0, w, d, 0.3, H);
-  satteldach(b, 0, H, -d / 2, w, d, rh, 'x', { oe: 0.25, og: 0.1 });
+  satteldach(b, 0, H, -d / 2, w, d, rh, 'x', { oe: 0.04, og: 0.1 }); // (das Dach endet in der weißen Rinne, sie lag sonst obenauf)
   F.box(0, H - 0.22, 0.11, w, 0.24, 0.22, WEISS, { skip: 'k', g: [0.75, 1.04] });
   for (let i = 0; i < n; i++) {
     const m = -w / 2 + (i + 0.5) * s;
@@ -206,7 +206,7 @@ function klinkerreihe(b, { n = 5, s = 6.4, d = 9, holland = false }) {
   const rh = holland ? 4.4 : 4.8;
   sockel(b, w, d, 0.4);
   wand(b, 0, 0, w, d, 0.3, H);
-  satteldach(b, 0, H, -d / 2, w, d, rh, 'x', { oe: 0.4, og: 0.12 });
+  satteldach(b, 0, H, -d / 2, w, d, rh, 'x', { oe: 0.06, og: 0.12 }); // (das Dach endet in der weißen Kastenrinne)
   F.box(0, H - 0.25, 0.17, w, 0.26, 0.34, WEISS, { skip: 'k', g: [0.74, 1.04] });
   const tueren = [0x2f5f4a, 0x2f5fae, 0xb9483c, 0xe0b040, 0x51565f];
   for (let i = 0; i < n; i++) {
@@ -340,7 +340,7 @@ function bungalow(b, { w = 11, d = 13, seite = 1, walm = false }) {
     // (in der Farbe der Wand: Graue Striche liefen auch über die Bungalows aus Backstein, quer zu ihren Fugen, und flimmerten)
     if (near) for (let y = 1; y < H - 0.2; y += 0.42) b.T.rect(0, y, 0.012, w - 0.04, 0.035, WHITE, { k: 0.84 });
     rundum(b, w, d, [-3.6, 0.4, 3.8], [1.25], 1.4, 1.25, { sprossen: 1 });
-    schornstein(b, -seite * (w / 2 + 0.2), 0, -d * 0.4, H + rh * 0.75, ZIEGEL, 1);
+    schornstein(b, -seite * (w / 2 + 0.2), 0, -d / 2 + 2.1, H + rh * 0.75, ZIEGEL, 1); // (zwischen den Fenstern der Seite)
   });
   return { w: w + 1.6, d: d + t + 0.6, h: H + rh + 0.8, eaves: H, rh, over: 0.7 };
 }
@@ -668,7 +668,7 @@ function waesche(b) {
 function spielplatz(b) {
   const { F } = b;
   F.box(-1, 0.01, -4.5, 7.4, 0.1, 7.4, 0xe3cf9e, { skip: 'b' });
-  for (const [x, z] of [[-3, -3], [-1.4, -3], [-3, -4.6], [-1.4, -4.6]]) F.box(x, 0, z, 0.16, 2.9, 0.16, PAL.wood, { skip: 'b' });
+  for (const [x, z] of [[-3, -3], [-1.4, -3], [-3, -4.6], [-1.4, -4.6]]) F.box(x, 0, z, 0.16, 2.74, 0.16, PAL.wood, { skip: 'b' });
   F.box(-2.2, 1.3, -3.8, 1.9, 0.12, 1.9, PAL.wood);
   b.gable(-2.2, 2.75, -3.8, 1.7, 1.7, 0.9, 0xc8483c, { axis: 'z', oe: 0.2, og: 0.2, t: 0.1, ridge: false, glatt: true });
   b.xf([-0.2, 0.72, -3.8], [0, 0, -0.52], 1, () => F.box(0, 0, 0, 2.7, 0.08, 0.6, 0xe7bd4c));

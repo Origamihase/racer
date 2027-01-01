@@ -165,7 +165,7 @@ export const dankwarderode = davorFrei(bruchstein(teil(44, 14, 27, b => {
   esse(b, 11.75, traufe + 7.4, saal - tief / 2, 1.9);
   b.gable(17.4, traufe - 0.02, saal - tief / 2, 10.6, tief, 4.4, DECKE.hellrot, { giebel: mauer, oe: 0.5, og: 0.04 });
   b.at(0, 0, saal, 0, () => {
-    F.box(0, traufe - 0.42, 0.12, 45.4, 0.36, 0.3, gewaende, { skip: 'k', bottom: true });
+    F.box(0, traufe - 0.78, 0.12, 45.4, 0.36, 0.3, gewaende, { skip: 'k', bottom: true });
     for (const x of [-20.4, -17, 3.6, 8.3, 12.2]) arkade(b, x, 6, 3);
     arkade(b, -0.6, 6.4, 2);
     for (const x of [7.6, 11.2]) arkade(b, x, 2.1, 2);

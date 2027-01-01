@@ -119,10 +119,15 @@ function gebaeude(art, w, h, wand, dach) {
     } else if (giebel) {
       b.gable(0, h, -d / 2, w, d, rh, dach, { axis: 'z', og: stufen ? -0.1 : 0.35 });
       if (stufen) {
+        // (die Abdeckung der Stufen läuft vor dem Giebelfenster nicht durch, sie endet links und rechts an seinem Rahmen)
+        const fenster = w * 0.085 + 0.2;
         for (let i = 0; i < 5; i++) {
           const y = h + i * rh / 5;
+          const breit = w * (1 - i / 5) + 0.18;
           F.box(0, y, 0.18, w * (1 - i / 5), rh / 5, 0.5, wand);
-          F.box(0, y + rh / 5 - 0.18, 0.18, w * (1 - i / 5) + 0.18, 0.21, 0.7, P.chalk);
+          const oben = y + rh / 5 - 0.18;
+          if (oben > h + 0.36 + rh * 0.47 + 0.15) F.box(0, oben, 0.18, breit, 0.21, 0.7, P.chalk);
+          else for (const s of [-1, 1]) F.box(s * (breit / 2 + fenster) / 2, oben, 0.18, breit / 2 - fenster, 0.21, 0.7, P.chalk);
         }
       }
       if (fach) {
@@ -172,7 +177,8 @@ function gebaeude(art, w, h, wand, dach) {
         if (art === 'holz') {
           F.box(0, y + 0.23, 0.08, lang, 0.26, 0.26, P.timber);
           // (an den Seiten 1 cm schmaler: Der Eckbalken ragt vor das Nachbarhaus, in die Ebene seiner Fensterläden)
-          for (let i = 0; i <= spalten; i++) F.box(i * dx - breite / 2, y + 0.34, 0.04, vorn ? 0.18 : 0.17, dy - 0.34, 0.21, P.timber);
+          // (ganz oben enden sie in der Dachplatte)
+          for (let i = 0; i <= spalten; i++) F.box(i * dx - breite / 2, y + 0.34, 0.04, vorn ? 0.18 : 0.17, dy - (j === etagen - 1 ? 0.47 : 0.34), 0.21, P.timber);
         }
         if ((art === 'alm' || art === 'hotel') && j) {
           F.box(0, y - 0.2, 0.46, lang, 0.25, 1.25, balken);
