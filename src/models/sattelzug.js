@@ -8,7 +8,7 @@
 import { lerp } from '../util.js';
 import { band, Flaeche, Grund, kurve, Netz, oval, profilkasten, quader, rundeck, rundkasten, stab } from './blech.js';
 import { baueHaut, grundriss } from './karosserie.js';
-import { blinkerVorn, blinkerWeit, lenkrad, leuchteHinten, pluesch, scheinwerfer, tafeln, vorn, zeichen } from './gesicht.js';
+import { blinkLeuchten, lenkrad, leuchteHinten, pluesch, scheinwerfer, tafeln, vorn, zeichen } from './gesicht.js';
 import { rad } from './raeder.js';
 
 const { cos, max, min, sin } = Math;
@@ -30,7 +30,10 @@ const HAUS = {
 const ZEILEN = [[0, 2, 3, 4, 5, 6, 7, 8], [0, 2, 3, 5, 6, 7, 8], [0, 2, 3, 5, 7, 8]];
 
 const GESICHT = {
-  scheinwerfer: { ecken: [['v', 0.66, 0.66], ['s', 0.36, 0.68], ['s', 0.36, 0.95], ['v', 0.72, 0.95]], rund: 0.04, tag: [[0.06, 0.1], [0.5, 0.1], [0.92, 0.12], [0.93, 0.5], [0.9, 0.88]], tagBreit: 0.024, linsen: [[0.1, 0.42, 0.3, 0.86], [0.5, 0.8, 0.3, 0.86]] },
+  scheinwerfer: {
+    blinkrahmen: [[0.01, 0.99, -0.025, 0.35], [0.01, 0.09, 0.35, 0.82], [0.8, 0.99, 0.35, 0.82], [0.01, 0.99, 0.82, 1.025]],
+    ecken: [['v', 0.66, 0.66], ['s', 0.36, 0.68], ['s', 0.36, 0.95], ['v', 0.72, 0.95]], rund: 0.04, tag: [[0.06, 0.1], [0.5, 0.1], [0.92, 0.12], [0.93, 0.5], [0.9, 0.88]], tagBreit: 0.024, linsen: [[0.1, 0.42, 0.3, 0.86], [0.5, 0.8, 0.3, 0.86]],
+  },
   grill: [{ unten: [0.76, 1.12], oben: [0.86, 1.86], streben: 5, rund: 0.06, strebe: 'chrom', dick: 0.022, rahmen: 'lippe' }, { unten: [0.62, 0.44], oben: [0.56, 0.62], streben: 0 }],
   nebel: [['v', 0.93, 0.52]], tafel: [0.8, 1.06],
 };
@@ -391,8 +394,9 @@ function auflieger(n, K, stufe, plane) {
 
 /** Leuchten des Aufliegers: außen das Rücklicht, daneben Blinker, Bremslicht und Rückfahrlicht. */
 const LEUCHTE = {
+  blinkrahmen: [[-0.025, 1.025, -0.235, 0.14], [-0.025, 1.025, 0.86, 1.235], [0.53, 0.76, 0.14, 0.86]],
   auf: 'rueck', ecken: [[0.62, 0.97], [1.2, 0.97], [1.2, 1.15], [0.62, 1.15]], rund: 0.03,
-  band: [[[[0.78, 0.5], [0.96, 0.5]], 0.11]], bremse: [[0.28, 0.5, 0.18, 0.82]], blinker: [[0.53, 0.75, 0.18, 0.82]], rueckfahr: [[0.05, 0.25, 0.18, 0.82]],
+  band: [[[[0.78, 0.5], [0.96, 0.5]], 0.11]], bremse: [[0.28, 0.5, 0.18, 0.82]], rueckfahr: [[0.05, 0.25, 0.18, 0.82]],
 };
 
 /**
@@ -418,14 +422,8 @@ export function sattelzugBau(stufe, { schwer = false } = {}) {
 
 function blinker(K, s, stufe) {
   const n = new Netz();
-  const [r, e] = [K.auf.rueck, LEUCHTE.ecken];
-  if (stufe > 0) {
-    blinkerWeit(n, K, GESICHT.scheinwerfer, [r, e, z(16.56)], stufe);
-    return n.einzeln(s);
-  }
-  blinkerVorn(n, K, GESICHT.scheinwerfer);
-  const [a, b] = [lerp(e[0][0], e[1][0], 0.53), lerp(e[0][0], e[1][0], 0.75)];
-  r.auflegen(n, rundeck([[a, 1.0], [b, 1.0], [b, 1.12], [a, 1.12]], 0.02, 2), 'blinker', { ueber: 0.014, lage: 0 });
+  blinkLeuchten(n, K, GESICHT.scheinwerfer, LEUCHTE, z(16.56), stufe);
+  if (stufe > 0) return n.einzeln(s);
   const t = (u) => K.G.seite(u);
   K.auf.haut.auflegen(n, rundeck([[t(0.49), 1.35], [t(0.63), 1.35], [t(0.63), 1.42], [t(0.49), 1.42]], 0.015, 2), 'blinker', { ueber: 0.018, lage: 0 });
   return n.einzeln(s);
