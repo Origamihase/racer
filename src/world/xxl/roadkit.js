@@ -62,7 +62,7 @@ const RAIL_OUT = 0.45; // Planke so weit neben dem Asphaltrand
 
 // --- Stummel: einmündende kleine Straße links --------------------------------------------------------------------
 /** Breite (zwei- bzw. einspurig), Eckausrundung und Länge bis zwischen die Bäume. */
-export const STUB = { w2: 6.5, w1: 4.2, R: 6, len: 24 };
+export const STUB = { w2: 6.5, w1: 4.2, R: 6, abbieger: 7, len: 24 };
 const stubCache = new WeakMap();
 /**
  * Stummel von sec oder null (ENGINE.md 2.6): wo die zweispurige Straße an eine einspurige Rampe stößt (Rampe →
@@ -85,7 +85,9 @@ export function stubOf(sec, prev, next) {
   const c = stubCache.get(sec);
   if (c && c.at === at && c.two === two) return c;
   const w = two ? STUB.w2 : STUB.w1;
-  const R = STUB.R;
+  // Nur hier schwenkt der Gegenverkehr in die Seitenstraße. Mit dem größeren
+  // Innenradius bleibt auch das Hinterrad des Wohnmobils auf dem Asphalt.
+  const R = at === 'start' && two ? STUB.abbieger : STUB.R;
   const own = VIS[sec.profile].aL;
   const ramp = VIS.rampe.aL;
   const near = at === 'start' ? ramp : own;

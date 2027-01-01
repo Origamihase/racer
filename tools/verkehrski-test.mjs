@@ -762,10 +762,12 @@ if (!TEIL || TEIL === 3) {
   const alt = Math.random;
   Math.random = mulberry32(21);
   const trip = new Trip({ rng: Math.random });
-  trip.setTarget(findPlace('Fulda'));
+  trip.setTarget(findPlace('Kassel'));
   const G = new Gegenverkehr(null, { rnd: mulberry32(5), make });
   const P = { s: trip.s, x: trip.x, speed: 0, len: 4.7, w: 1.92 };
-  // bis zur ersten Landstraße mit 420 m Gegenspur voraus
+  // Freie Landstraße mit 420 m Gegenspur voraus und 200 m hinter dem Spieler.
+  // Vor Fulda stand er 46 cm hinter der Einmündung. Dort bremst und blinkt der
+  // Gegenverkehr inzwischen zum Abbiegen (eigene Probe in gegenabbiegen).
   let da = false;
   for (let i = 0; i < 30 * 60 * 30 && !da; i++) {
     const prof = trip.profile();
@@ -773,9 +775,10 @@ if (!TEIL || TEIL === 3) {
     P.s += P.speed / 30;
     P.x = autoTarget(trip);
     trip.update(P.s, P.x);
-    da = twoWay(trip.section) === 'land' && G.clearPath(trip.cur, P.s, P.s + 420);
+    da = twoWay(trip.section) === 'land' && P.s - trip.section.s0 >= 200
+      && trip.section.s1 - P.s >= 420 && G.clearPath(trip.cur, P.s, P.s + 420);
   }
-  ok(da, 'keine Landstraße mit 420 m Gegenspur gefunden');
+  ok(da, 'keine freie Landstraße mit 200 m hinter und 420 m vor dem Spieler gefunden');
   if (da) {
     P.speed = 0;
     // eine Kurve mit 120 m Radius zwischen 130 und 250 m voraus (Übergang je 30 m), sonst gerade – in der Tabelle der

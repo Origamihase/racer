@@ -39,6 +39,7 @@ import { planenZeichnen, Vehicle } from '../../models/vehicles.js';
 import { PROFILES } from '../../game/trip.js';
 import { XXL_BEHIND, SQUARE, squareOf } from './plan.js';
 import { bogenKontakt } from './gegenbogen.js';
+import { abbiegen, abbiegerVorschau, kurvenRand, setzeAbbieger } from './abbiegen.js';
 import { appearScale, augenAbstand, brakeLight } from '../traffic.js';
 import { VIEW_BEHIND } from '../road.js';
 import { fahrerFuer, beschleunigung, freieFahrt } from '../fahrer.js';
@@ -55,6 +56,9 @@ const GEGEN_ZUFALL = zufall('gegenverkehr');
 const BAU = zufall('fahrzeugbau');
 
 const KMH = 1 / 3.6;
+// In der Seitenstraße bleibt s fast gleich. Für den Abstand in der Schlange
+// zählt weiter die zurückgelegte Strecke entlang der Spur.
+const laengs = (c) => c.bogen ? c.bogen.anfang - c.bogen.weg : c.s;
 export const GEGEN = {
   // [Typ, Gewicht] (CAR_TYPES in models/vehicles.js; einen Bus gibt es dort nicht)
   kinds: {
@@ -355,12 +359,25 @@ export class Gegenverkehr {
     const W = GEGEN.warten;
     const secP = this.allowed(path, sP); // (seine Gegenspur neben dem Spieler, null: Dort ist keine)
     const insel = secP?.kind === 'stadt' ? squareOf(secP) : null;
-    this.cars.sort((a, b) => a.s - b.s);
+    this.cars.sort((a, b) => laengs(a) - laengs(b));
     for (let i = 0; i < this.cars.length; i++) {
       const c = this.cars[i];
       c.age += dt;
       const sec = this.allowed(path, c.s - 1) || c.sec;
       let vmax = streckenTempo(path, sec, c.s, c.pace);
+      if (!c.bogen && sec.kind === 'zub' && c.s - sec.s0 < 160) {
+        c.bogen = abbiegen(path, sec, c, oncomingX(sec), hinten, player, GEGEN.kurve.lat);
+      }
+      const bogen = c.bogen;
+      if (bogen) {
+        // Bis zum Anfang des Bogens sanft auf Kurventempo. In der Simulation
+        // rechts blinken, die Linksverkehrsländer spiegeln die gesamte Welt.
+        const rest = Math.max(0, -bogen.weg - c.speed * dt);
+        const limit = Math.sqrt(bogen.tempo ** 2 + 2 * GEGEN.ease * rest);
+        if (rest < 35 || c.speed >= limit) bogen.blinkt = true;
+        if (!c.unfall) c.v.setBlink?.(bogen.weg < 12 && bogen.blinkt ? 1 : 0);
+        vmax = Math.min(vmax, limit);
+      }
       // vor Kurven und Brunneninseln gemütlich: so schnell, wie der Bogen es hergibt
       const vk = this.bogenTempo(sec, c.s, sP);
       const ziel = Math.min(vmax, vk);
@@ -368,19 +385,26 @@ export class Gegenverkehr {
       // mit seinem Abstand
       const lead = this.cars[i - 1];
       const folgt = lead && lead.s > hinten;
-      let acc = folgt ? beschleunigung(c.f, c.speed, ziel, c.s - lead.s - (c.len + lead.len) / 2, lead.speed, lead.acc) : freieFahrt(c.f, c.speed, ziel);
+      let acc = folgt ? beschleunigung(c.f, c.speed, ziel, laengs(c) - laengs(lead) - (c.len + lead.len) / 2, lead.speed, lead.acc) : freieFahrt(c.f, c.speed, ziel);
       // (das Tempo der Kurve hält er ein, statt sich ihm nur zu nähern: So früh, wie kurvenTempo vorausschaut, genügt
       // dafür sanftes Bremsen)
       if (c.speed > vk && dt > 0) acc = Math.min(acc, Math.max(-GEGEN.kurve.hart, (vk - c.speed) / dt));
       let v = c.speed + Math.max(-GEGEN.brake, Math.min(c.f.a, acc)) * dt;
       // der Spieler in der Gegenspur voraus: anhalten, bis er weg ist
-      const ds = c.s - sP;
+      // Wer direkt in der Mündung steht, sperrt auch den Bogen vor sich.
+      // Den Einlenkpunkt freihalten, bis er Platz gemacht hat.
+      const sperrt = bogen && sP + player.len / 2 >= bogen.grenze;
+      const ds = c.s - (sperrt && bogen.weg <= 0 ? Math.max(sP, bogen.anfang) : sP);
       // (luft: so viel Platz ist quer zwischen seinem rechten Rand und dem linken des Spielers, solange beide nebeneinander
       // sind; negativ: Der Spieler ragt in seine Spur. Wer um eine Insel kommt, ist noch weit links von ihm: Es zählt,
       // wie weit rechts seine Bahn dort läuft)
       const halb = (c.len + player.len) / 2;
       let spur = c.x;
-      if (secP) {
+      if (bogen) {
+        if (!sperrt) spur = -Infinity;
+        else if (bogen.weg <= 0) spur = kurvenRand(bogen, c, player);
+        else spur = Math.min(bogen.mitte + bogen.ausschlag, c.x + (Math.hypot(c.len, c.w) - c.w) / 2);
+      } else if (secP) {
         // Steht der Spieler am Ortsschild, kann eine der beiden Stellen
         // bereits auf der anderen Seite der Grenze liegen.
         const a = sP - halb, b = sP + halb;
@@ -421,16 +445,19 @@ export class Gegenverkehr {
       // Frontal-Rempler federt er ein Stück zurück)
       const weg = (c.speed - c.back) * dt;
       c.rad -= weg;
-      c.s -= weg / Math.hypot(1, c.m);
+      if (bogen) setzeAbbieger(bogen, bogen.weg + weg, c);
+      else c.s -= weg / Math.hypot(1, c.m);
       if (c.back > 0) c.back = Math.max(0, c.back - GEGEN.crash.decel * dt);
       // das Netz unter dem Seil (wie Traffic.netz): nie in den Vordermann hinein
       if (lead) this.netz(c, lead);
       // Für das Tempo schaut er einen Meter voraus. Die Spurmitte und die
       // Darstellung richten sich nach seiner Stelle nach dem Schritt.
       c.sec = this.abschnittBei(path, sec, c.s);
-      this.bahn(path, c.sec, c.s, _bahn);
-      c.x = _bahn.x;
-      c.m = _bahn.m;
+      if (!bogen) {
+        this.bahn(path, c.sec, c.s, _bahn);
+        c.x = _bahn.x;
+        c.m = _bahn.m;
+      }
       c.v.setBrake?.(brakeLight(c, c.acc, dt));
       c.v.updateLights?.(t);
     }
@@ -438,7 +465,11 @@ export class Gegenverkehr {
     // einer Folge BrunnenTV nicht sieht (folge): Niemand fährt über den Brunnenplatz, während sie dort filmt
     for (let i = this.cars.length - 1; i >= 0; i--) {
       const c = this.cars[i];
-      if (c.s < hinten || (Math.abs(c.s - sP) > 6 && !this.allowed(path, c.s)) || this.folge?.(c)) {
+      // Das ganze Heck muss schon im zuletzt gezeichneten Bild hinter
+      // dem Bewuchs sein, nicht erst in dem Schritt, der es entfernt.
+      const ab = c.bogen?.verdeckt;
+      if (c.bogen) c.bogen.verdeckt = c.x + c.len / 2 <= c.bogen.ende;
+      if (ab || c.s < hinten || (Math.abs(c.s - sP) > 6 && !this.allowed(path, c.s)) || this.folge?.(c)) {
         this.release(c);
         this.cars.splice(i, 1);
       }
@@ -498,11 +529,16 @@ export class Gegenverkehr {
    */
   netz(c, lead) {
     const minD = (c.len + lead.len) / 2 + 0.5;
-    if (c.s - lead.s < minD) {
+    if (laengs(c) - laengs(lead) < minD) {
       // Die Räder rollen nur den verbleibenden Weg. In der Kurve zählt die Neigung aus demselben Schritt.
-      const s = lead.s + minD;
-      c.rad += (s - c.s) * Math.hypot(1, c.m);
-      c.s = s;
+      const s = laengs(lead) + minD;
+      if (c.bogen) {
+        c.rad += s - laengs(c);
+        setzeAbbieger(c.bogen, c.bogen.anfang - s, c);
+      } else {
+        c.rad += (s - c.s) * Math.hypot(1, c.m);
+        c.s = s;
+      }
       c.speed = Math.min(c.speed, lead.speed);
     }
   }
@@ -512,7 +548,7 @@ export class Gegenverkehr {
    * also rückwärts, und querIn(tau) sagt, wo einer in tau Sekunden quer steht, am Brunnenplatz also links um die Insel.
    */
   fuerKamera(path) {
-    return this.cars.map((c) => ({
+    return this.cars.map((c) => c.bogen ? abbiegerVorschau(c) : ({
       v: c.v, s: c.s, x: c.x, len: c.len, w: c.w, speed: -c.speed,
       querIn: (tau) => {
         const s = c.s - c.speed * tau;

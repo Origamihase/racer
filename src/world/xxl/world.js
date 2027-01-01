@@ -785,6 +785,15 @@ export class XxlWorld {
       for (const [dx, ds, k] of [[2.6, -1.9, 1.75], [1.4, 1.7, 1.9], [4.2, 0.2, 1.5], [0.2, -0.3, 1.8], [3.0, 3.4, 1.3]]) {
         addProp(out, PROP.bush, x1 + dx, sc + ds, k, k * 1.05, k, rnd() * 6.3, 0xffffff);
       }
+      if (st.two && st.at === 'start') {
+        // Von der Seite sieht man zwischen den Stämmen noch das Dach
+        // des Wohnmobils. Den Bewuchs um die Ecke ziehen, auch im Winter.
+        // Feste Formen, damit die anschließende Baumreihe dieselben Lose zieht.
+        for (const [dx, ds, sx, sy, sz, winkel, y] of ABBIEGER_GEBUESCH) {
+          addProp(out, PROP.bush, x1 + dx, sc + ds, sx, sy, sz, winkel, 0xffffff, y);
+        }
+        addProp(out, PROP.conifer, x1 + 2.3, sc + 4.8, 1.55, 0.85, 1.33, 0.3, 0xffffff, -0.09);
+      }
       for (const [dx, ds] of [[-1.5, -3.6], [-2.5, 3.3], [-5, 0], [-3.5, -7.5], [-4, 7.5], [-8, -3], [-8.5, 4]]) {
         baum(out, rnd, g, x1 + dx, sc + ds, 1.3, 1.7, DICHT);
       }
@@ -1064,6 +1073,18 @@ export class XxlWorld {
 
 // Bäume, die das Ende eines Stummels verdecken: Ihre Krone beginnt tief, in jeder Gegend dieselben
 const DICHT = { laub: 1, fichte: 1 };
+// Abstände vom Ende der Seitenstraße, Maße, Drehung und Höhe über dem Boden.
+const ABBIEGER_GEBUESCH = [
+  [1.4, 1.7, 2.32, 4.85, 2.32, 0.38, 0],
+  [0.2, -0.3, 2.2, 4.25, 2.2, 5.1, 0],
+  [3, 3.4, 1.59, 4.75, 1.59, 3.28, 0],
+  [2.7, 0, 2.05, 5.05, 1.85, -0.34, -0.04],
+  [4.5, 4.7, 2.4, 4.75, 1.75, 0.1, -0.04],
+  [-1.85, 4.85, 2.4, 4.75, 1.75, -0.37, -0.04],
+  [-5, 4.9, 2.4, 4.75, 1.75, 0.13, -0.04],
+  [-0.8, 4.35, 2.85, 4.85, 1.55, 0.3, -0.09],
+  [-3.8, 4.4, 2.85, 4.9, 1.55, -0.6, -0.09],
+];
 
 /**
  * Hecken an den Rainen der Äcker und Weiden (fieldplan.js) im Stück [a, b]: quer an jedem zweiten Ende eines Felds, dazu
