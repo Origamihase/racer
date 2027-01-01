@@ -6,7 +6,7 @@ import { PAL } from './palette.js';
 import { platz, haus, turm, baum, boegen, klinker, bruchstein, quader } from './ortsbild-bau.js';
 import {
   schlot, speicher, rad, steg, aussicht, pyramide, halle, maisonCarree,
-  rathausStralsund, mole, canadaPlace, palastWarschau, museum, pappe, obereversand, porta, kran, tribuene, flugzeug, spodek, grazerUhr, bahnhofsturm, zeppelin, rakete, wasserburg, hexenturm, burgOsaka, torso,
+  rathausStralsund, mole, canadaPlace, palastWarschau, museum, pappe, obereversand, porta, kran, tribuene, flugzeug, spodek, grazerUhr, bahnhofsturm, rakete, hexenturm, burgOsaka, torso,
 } from './ortsbild-motive.js';
 import { cerroSilla, externsteine, eze, hohentwiel, monteKali, petra, schlossberg } from './ortsbild-fels.js';
 import { belt, einschienenbahn, goeltzschtal, haengesteg, hochbruecke, kaiserWilhelm, muengsten, pontDuDiable, regnitz, stJohns } from './ortsbild-bruecken.js';
@@ -34,7 +34,9 @@ import { badehausSalzig, mairieBurnhaupt, rathausBuehl, schlossArolsen, vichyCat
 import { pontVieuxBeziers, renaissanceCenter, seenotkreuzerBuesum } from './ortsbild-uferbilder.js';
 import { eusebiuskerk, schoenenbergkirche } from './ortsbild-grosskirchen.js';
 import { alteKircheRomanshorn, liobakirchePetersberg, nikolaikircheSiegen, stGallusFloersheim } from './ortsbild-turmkirchen.js';
+import { gerichtFredericksburg, hafenbahnhofFriedrichshafen, kircheHaunetal, rathausGmund, rathausturmHagen } from './ortsbild-stadthaeuser.js';
 import { donutInglewood, doppelbockZollverein, pierSantaMonica, seiletMolde } from './ortsbild-stahlglas.js';
+import { burgEltville, kircheFraenkischCrumbach, kircheHaverslev, stBurkardGeiselwind, wasserburgRueckingen } from './ortsbild-weissbauten.js';
 import { segel, wasserfall } from './ortsbild-wasser.js';
 import {
   burgMaienfels, domKultury, faroAColon, holzbergturm, mercateum, riesenstuhl, schwerterImFels, staatenDenkmal, suedlichsteBoje, verruecktesHaus,
@@ -313,12 +315,12 @@ export function ortsbilder() {
   platz('Elend', 'Kleine Holzkirche im Harz', tanne(14), kirche(10, 6, holz), spitz(4, 14, holz), tanne(11));
   platz('Ellwangen', 'Wallfahrtskirche auf dem Schönenberg', schoenenbergkirche);
   platz('Elmshorn', 'Wasserturm an der Krückau', werk(14, 8), speicher('wasser', 10, 27, ziegel));
-  platz('Eltville am Rhein', 'Burgturm und Rosengarten', kirsch(9), uhr(10, 29, stein), fach(11, 10, rosa));
+  platz('Eltville am Rhein', 'Kurfürstliche Burg mit Ringmauer', burgEltville);
   platz('Enschede', 'Textilfabrik in Twente', schlot(28), klinker(werk(18, 13, rot)), giebel(8, 11));
   platz('Erfurt', 'Domstufen und Severikirche', domstufen);
   platz('Erkelenz', 'Altes Rathaus und Lambertusturm am Markt', marktErkelenz);
   platz('Erlangen', 'Markgräfliches Schloss Erlangen vom Schlossgarten', schlossErlangen);
-  platz('Erlensee', 'Wasserburg Rückingen mit Hoftor', wasserburg, bruchstein(boegen(1, 6, 6, stein)), giebel(8, 7, stein, schiefer));
+  platz('Erlensee', 'Wasserburg Rückingen mit Hoftor', wasserburgRueckingen);
   platz('Eschborn', 'Der 25 m hohe Stuhl vor den Bürotürmen', fach(9, 10), buero(11, 41), riesenstuhl);
   platz('Essen', 'Zeche Zollverein, Doppelbock über Schacht 12', doppelbockZollverein);
   platz('Feldkirch', 'Laubenhäuser am Marktplatz', marktFeldkirch);
@@ -330,11 +332,11 @@ export function ortsbilder() {
   platz('Fort Worth', 'Stockyards an der Exchange Avenue', stockyards);
   platz('Frankenmuth Township', 'Glockenspiel in Little Bavaria', fach(12, 11, weiss, ton), zwiebel(7, 23, weiss, kupfer), alm(12, 10));
   platz('Frankfurt (Oder)', 'Marienkirche mit ihrem hohen Turm', marienkircheOder);
-  platz('Fredericksburg (Texas)', 'Kalksteinhäuser an der Main Street', giebel(10, 8, stein, grau), lauben(14, 9, sand, holz), giebel(9, 8, stein, grau));
+  platz('Fredericksburg (Texas)', 'Altes Gericht aus Kalkstein, heute Bibliothek', gerichtFredericksburg);
   platz('Freiburg im Breisgau', 'Kornhaus am Münsterplatz', kornhausFreiburg);
   platz('Freising', 'Dom St. Maria und St. Korbinian', domFreising);
   platz('Friedrichsdorf', 'Philipp-Reis-Haus', philippReisHaus);
-  platz('Friedrichshafen', 'Zeppelin am Hafenbahnhof', zeppelin);
+  platz('Friedrichshafen', 'Zeppelin am Hafenbahnhof', hafenbahnhofFriedrichshafen);
   platz('Eisenach', 'Stadtschloss am Markt', stadtschlossEisenach);
   platz('Arles', 'Rathaus, Uhrturm und Saint-Trophime an der Place de la République', platzArles);
   platz('Palermo', 'San Giuseppe dei Teatini und der Palast mit den Balkonen an der Piazza Pretoria', platzPalermo);
@@ -342,17 +344,17 @@ export function ortsbilder() {
   platz('Friedrichstadt', 'Treppengiebel am Markt', marktFriedrichstadt);
   platz('Fritzlar', 'Fachwerk am Marktplatz', marktplatzFritzlar);
   dahinter('Fritzlar', 'Dom St. Peter', spitz(7, 26, stein), boegen(3, 13, 6, sand, kirche(13, 9, stein)), spitz(7, 26, stein));
-  platz('Fränkisch-Crumbach', 'Schloss und Kirche im Odenwald', land(11, 10, weiss, holz), spitz(5, 23, weiss), kirche(12, 8, weiss, rot));
+  platz('Fränkisch-Crumbach', 'Evangelische Kirche und Heimatmuseum', kircheFraenkischCrumbach);
   platz('Fuldabrück', 'Kirche von Dennhausen', fach(10, 10, weiss, rot), kircheDennhausen);
   platz('Brüssel', 'Rathaus und Zunfthäuser an der Grand-Place', grandPlace);
   platz('Funchal', 'Jesuitenkirche und Rathaus an der Praça do Município', pracaFunchal);
-  platz('Geiselwind', 'Kirche vor dem Freizeitpark', kirche(16, 10, weiss, ton), zwiebel(5, 19, sand, schiefer));
+  platz('Geiselwind', 'St. Burkard mit dem Storchennest', stBurkardGeiselwind);
   platz('Gelbensande', 'Jagdschloss mit Fachwerk über Backstein', jagdschloss, tanne(16));
   platz('Gelnhausen', 'Marienkirche mit vier spitzen Türmen', marienkircheGelnhausen);
   platz('Genf', 'Kathedrale Saint-Pierre', kathedraleGenf);
   platz('Gera', 'Rathaus am Markt', marktGera);
   platz('Gersfeld', 'Barockschloss im Park', tanne(14), palais(18, 11, gelb, ton), linde(13));
-  platz('Gmund am Tegernsee', 'Lüftlmalerei und Segel am Tegernsee', alm(15, 11), segel(16, hellblau), tanne(13));
+  platz('Gmund am Tegernsee', 'Rathaus mit Blumenkästen', rathausGmund);
   platz('Graz', 'Rathaus am Hauptplatz', rathausGraz);
   dahinter('Graz', 'Uhrturm auf dem Schlossberg', schlossberg(grazerUhr));
   platz('Greifswald', 'Dom St. Nikolai neben einem Backsteingiebel', klinker(stufen(8, 12, rot)), domGreifswald);
@@ -364,7 +366,7 @@ export function ortsbilder() {
   dahinter('Görlitz', 'Rathausturm und Lauben am Untermarkt', lauben(14, 14, gelb), turm('haube', 7, 32, weiss, kupfer), lauben(10, 12, lachs));
   platz('Göteborg', 'Kunstmuseum am Götaplatsen', konstmuseumGoeteborg);
   dahinter('Göteborg', 'Blaue Bahn am Freizeitpark', steg('bahn', 23, 9, PAL.door[2]));
-  platz('Hagen', 'Bahnhof mit quadratischem Uhrturm', uhr(7, 27, sand, grau), halle(24, 13, stahl));
+  platz('Hagen', 'Rathausturm zwischen den Galerien', rathausturmHagen);
   platz('Haidt', 'Rast am Rand der Weinberge', haus('flach', 18, 7, sand, rot), linde(15), baum('obst', 10));
   platz('Halhjem', 'Fähranleger am Bjørnafjord', halle(14, 9, stahl), segel(16, weiss), tanne(12));
   platz('Halle an der Saale', 'Roter Turm und Marktkirche', marktHalle);
@@ -373,8 +375,8 @@ export function ortsbilder() {
   platz('Hameln', 'Das Hochzeitshaus mit dem Glockenspiel und seinen Volutengiebeln', hochzeitshausHameln);
   dahinter('Hameln', 'Die Marktkirche St. Nicolai mit ihrem grünen Turmhelm', marktkircheHameln);
   platz('Hammersbach', 'Hof in Marköbel', boegen(1, 7, 6, ziegel), fach(11, 10, weiss, schiefer), land(11, 7, sand, rot));
-  platz('Haunetal', 'Fachwerk am Schloss Neukirchen', fach(12, 9, weiss, holz), turm('haube', 6, 19, stein, schiefer), tanne(11));
-  platz('Haverslev', 'Weißer Kirchturm mit rotem Dach', giebel(8, 13, weiss, rot), kirche(12, 7, weiss, rot), linde(10));
+  platz('Haunetal', 'Kirche Neukirchen und die alte Werkstatt', kircheHaunetal);
+  platz('Haverslev', 'Weiße Dorfkirche mit roter Treppe', kircheHaverslev);
   platz('Heide', 'St.-Jürgen-Kirche am Markt', juergenHeide);
   dahinter('Heide', 'Wasserturm im Stadtpark', linde(14), speicher('wasser', 11, 28, stein), linde(10));
   platz('Heidelberg', 'Heiliggeistkirche am Herkulesbrunnen', hausAmMarkt, heiliggeist);

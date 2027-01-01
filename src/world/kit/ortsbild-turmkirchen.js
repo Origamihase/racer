@@ -43,7 +43,7 @@ export function golduhr(b, x, y, r, z = 0) {
   });
 }
 /** Ecksteine: an der Kante (x, z) wechseln lange und kurze Quader. */
-function ecksteine(b, x, z, y0, y1, farbe, sx, sz) {
+export function ecksteine(b, x, z, y0, y1, farbe, sx, sz) {
   if (b.lod) { b.F.box(x - sx * 0.28, y0, z - sz * 0.28, 0.66, y1 - y0, 0.66, farbe, { skip: 'tb' }); return; }
   const n = Math.round((y1 - y0) / 0.62);
   const h = (y1 - y0) / n;
@@ -57,8 +57,8 @@ const siegenschiefer = mix(DECKE.schiefer, DECKE.pech, 0.35);
 const braunschiefer = mix(DECKE.pech, P.ink, 0.35);
 const kupfergruen = mix(DECKE.kupfer, DECKE.blechgruen, 0.35);
 
-/** Rundbogenfries: unter dem Gesims hängen n Bögen, oben schließt die Farbe der Lisenen an. */
-function bogenfries(b, x0, x1, oben, n, farbe) {
+/** Rundbogenfries: unter dem Gesims hängen n Bögen, oben schließt die Farbe der Lisenen an. tief: wie weit er vorsteht. */
+export function bogenfries(b, x0, x1, oben, n, farbe, tief = 0.09) {
   const w = (x1 - x0) / n;
   const r = w * 0.4;
   const pts = [[x0, oben], [x0, oben - 0.72]];
@@ -66,7 +66,7 @@ function bogenfries(b, x0, x1, oben, n, farbe) {
     const m = x0 + (i + 0.5) * w;
     for (let k = 0, t = b.lod ? 2 : 6; k <= t; k++) pts.push([m - r * cos(k * PI / t), oben - 0.72 + r * 1.05 * sin(k * PI / t)]);
   }
-  b.F.extrude([...pts, [x1, oben - 0.72], [x1, oben]], 0, 0.09, farbe, { caps: 'f' });
+  b.F.extrude([...pts, [x1, oben - 0.72], [x1, oben]], 0, tief, farbe, { caps: 'f' });
 }
 
 export const nikolaikircheSiegen = davorFrei(teil(32, 18.6, 46.8, b => {

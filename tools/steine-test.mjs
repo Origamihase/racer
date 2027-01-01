@@ -421,7 +421,7 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     pruefe('kurhaus', 'Kuppel', p => p.every(([, y]) => y > 17.5 && y < 22.8), 225, KUPPEL);
     // An der Wasserburg, den Seitenschiffen und an den Turmhauben kommen die
     // Flächen direkt aus dem Modell. Der gemeinsame Dachbau erreicht sie nicht.
-    pruefe('platz-Erlensee', 'Wasserburg', p => p.every(([, y]) => y > 10 && y < 16.1), 240);
+    pruefe('platz-Erlensee', 'Wasserburg', p => p.every(([x, y]) => x > 2 && y > 7.2 && y < 12.1), 110);
     pruefe('freiburgerMuenster', 'Seitenschiffe', p => p.every(([x, y]) => Math.abs(x) > 6 && y > 11 && y < 17), 650);
     pruefe('magdeburgerDom', 'Seitenschiffe', p => p.every(([x, y]) => Math.abs(x) > 5.85 && y > 16 && y < 21), 840);
     // Über den Südflügeln stehen zwei steile Kupferdächer mit einer Laterne.
