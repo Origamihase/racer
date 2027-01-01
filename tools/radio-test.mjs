@@ -666,9 +666,10 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
     for (let i = 0; i < 600 && (stumm() || sp.busy || sp.queue.length || sp.satzPause); i++) S.step(0.5);
     const n4 = said.length;
     const r = { gestoert: false, bananeFrei: 0 };
+    // (gleich beginnt eine Folge: Die lange Ansage wartet sie zu Recht ab, speech.js vorFolge. Rüttel-Probe mit 9, 2.1.2027)
     const schritt = (dt) => {
       S.step(dt);
-      if (stumm()) r.gestoert = true;
+      if (stumm() || sp.queue.some((q) => sp.vorFolge(q))) r.gestoert = true;
     };
     g.onRadio('pushdontblush', () => {});
     schritt(1);
