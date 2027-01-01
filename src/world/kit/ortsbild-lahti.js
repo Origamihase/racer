@@ -57,12 +57,13 @@ function anlauf(b, { x, breit, profil, turm }) {
   const w = breit[1] * 0.42;
   const punkte = [[z0 - 0.5, y0 + 1], [z0 - 1.6, y0 + 2.3], [z0 - 2.8, y0 + (turm - y0) * 0.5], [z0 - 3.7, turm - 1.6]];
   F.box(x, y0 - 2.6, z0 - 0.4, breit[1] * 1.5, 3.4, 0.9, beton, { skip: 'b' }); // der Schanzentisch
+  F.quad([x - w, y0 + 0.7, z0 - 0.5], [x + w, y0 + 0.7, z0 - 0.5], [x + w, y0 + 1, z0 - 0.5], [x - w, y0 + 1, z0 - 0.5], beton); // die Stirn der Spur, sonst sieht man unter ihr den Himmel
   for (let i = 0; i + 1 < punkte.length; i++) {
     const [[za, ya], [zb, yb]] = [punkte[i], punkte[i + 1]];
     F.quad([x - w, ya, za], [x + w, ya, za], [x + w, yb, zb], [x - w, yb, zb], spur);
     F.quad([x + w, ya - 0.7, za - 0.2], [x - w, ya - 0.7, za - 0.2], [x - w, yb - 0.7, zb - 0.2], [x + w, yb - 0.7, zb - 0.2], betondunkel);
     for (const s of [-1, 1]) {
-      const [p, q, r, t] = [[x + s * w, ya - 0.8, za], [x + s * w, yb - 0.8, zb], [x + s * w, yb + 0.7, zb], [x + s * w, ya + 0.7, za]];
+      const [p, q, r, t] = [[x + s * w, ya - 0.7, za - 0.2], [x + s * w, yb - 0.7, zb - 0.2], [x + s * w, yb + 0.7, zb], [x + s * w, ya + 0.7, za]]; // (bis an die Unterseite)
       if (s > 0) F.quad(p, q, r, t, beton, { beide: true });
       else F.quad(q, p, t, r, beton, { beide: true });
     }

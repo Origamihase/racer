@@ -90,7 +90,8 @@ function boegen(b) {
   const xm = (XV + XR) / 2;
   const breit = XR - XV;
   b.at(0, 0, ZH, 0, () => {
-    b.at(xm, 0, 0, 0, () => nischenwand(b, breit - 0.04, 0, 4.6, BOGEN.map(x => x - xm), w, h, dick, weiss));
+    // (links bis 2 cm hinter die Ecke des Vorbaus, rechts bis an die Seitenwand, sonst bleibt dort ein Spalt)
+    b.at(xm - 0.0125, 0, 0, 0, () => nischenwand(b, breit + 0.015, 0, 4.6, BOGEN.map(x => x - xm + 0.0125), w, h, dick, weiss));
     // der Gang hinter den Bögen: helle Rückwand, Decke, unten ein dunkler Streifen
     F.rect(xm, 0, -raum, breit, 4.2, nische);
     F.box(xm, 0, -raum + 0.03, breit, 0.5, 0.06, dunkel, { skip: 'kb' });

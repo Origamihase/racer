@@ -2918,8 +2918,10 @@ export class Bau {
       const c = [xx, y - drop - val, depth];
       const d = [xx, y - drop - val, 0.02];
       // (nach außen: Bis zum Code-Audit 11, R62-L2, zeigten beide Wangen nach innen – von der Seite fehlten sie)
-      if (s > 0) F.tri(a, b, c, colA, { k: 0.8 });
-      else F.tri(a, c, b, colA, { k: 0.8 });
+      // und von innen: Neben dem Laden sieht man unter der nahen Wange hindurch auf die ferne (R84-A196)
+      const [e, f] = s > 0 ? [b, c] : [c, b];
+      F.tri(a, e, f, colA, { k: 0.8 });
+      F.tri(a, f, e, colA, { k: 0.6 });
       if (this.lod === 0) F.rod(d, c, 0.02, PAL.darkMetal);
     }
     return this;

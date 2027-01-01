@@ -351,9 +351,9 @@ function blauhaus(b) {
     F.quad([r + 0.34, y2 - 0.12, zr - 0.02], [1.2, y2 - 0.12, zr - 0.02], [-0.2, yf, zf], [r + 0.34, yf, zf], ziegel);
   });
   // die Untersicht der Traufen
-  F.box((fr + r) / 2 + 0.24, y2 - 0.3, zg + 0.2, r - fr + 0.16, 0.16, 0.42, laden, { bottom: true });
-  F.box(-r - 0.13, traufe - 0.42, -TIEF / 2, 0.3, 0.2, TIEF + 0.2, laden, { bottom: true });
-  F.box(r + 0.13, traufe - 0.42, (-TIEF - 5.6) / 2, 0.3, 0.2, TIEF - 5.6, laden, { bottom: true });
+  F.box((fr + r) / 2 + 0.24, y2 - 0.3, zg + 0.205, r - fr + 0.16, 0.18, 0.43, laden, { bottom: true }); // (bis an die Kante des roten Dachs, sonst Himmel dazwischen)
+  F.box(-r - 0.13, traufe - 0.42, -TIEF / 2, 0.3, 0.26, TIEF + 0.2, laden, { bottom: true });
+  F.box(r + 0.13, traufe - 0.42, (-TIEF - 5.6) / 2, 0.3, 0.26, TIEF - 5.6, laden, { bottom: true });
   // die Wetterfahne
   F.rod([xf, first - 0.1, zs], [xf, first + 1.1, zs], 0.035, dunkel, { seg: 4, caps: true });
   F.box(xf - 0.34, first + 0.52, zs, 0.62, 0.34, 0.03, dunkel, { bottom: true });
@@ -441,7 +441,7 @@ function eckhaus(b) {
     }
   });
   b.at(0, 0, -tief, Math.PI, () => F.poly([[-r, 0, 0], [r, 0, 0], [r, traufe, 0], [0, first - 0.05, 0], [-r, traufe, 0]], putz));
-  for (const s of [-1, 1]) F.box(s * (r + 0.13), traufe - 0.24, -tief / 2, 0.3, 0.18, tief, schwarz, { bottom: true });
+  for (const s of [-1, 1]) F.box(s * (r + 0.13), traufe - 0.24, -tief / 2, 0.3, 0.26, tief, schwarz, { bottom: true }); // (bis unter die Ziegel)
 }
 
 export const marktplatzFritzlar = bauwerk(37, 15.4, 31.2, b => b.xf([0, 0, 0], [0, 0, 0], S, () => {

@@ -429,7 +429,7 @@ function turmseite(b, h, art) {
   const { putz, sims, uhr, gold, zier, tief } = FARBE;
   const { g, t } = TURM;
   F.extrude([[-h, 0], [h, 0], [h, g], [0, t], [-h, g]], -0.4, 0, putz, FLACH);
-  for (const s of [-1, 1]) F.extrude(outward([[s * (h + 0.2), g - 0.15], [s * (h + 0.2), g + 0.3], [0, t + 0.45], [0, t - 0.15]]), -0.4, 0.2, sims, { caps: 'f', bottom: true });
+  for (const s of [-1, 1]) F.extrude(outward([[s * (h + 0.2), g - 0.38], [s * (h + 0.2), g + 0.3], [0, t + 0.45], [0, t - 0.15]]), -0.4, 0.2, sims, { caps: 'f', bottom: true });
   F.box(0, g - 0.24, 0.1, 2 * h + 0.3, 0.3, 0.3, sims, { skip: 'k', bottom: true });
   for (const y of [19.7, 14.3]) F.box(0, y, 0.1, 2 * h + 0.3, 0.3, 0.3, sims, { skip: 'k', bottom: true });
   for (const s of [-1, 1]) ecksteine(b, s * h, s, art === 'west' ? 0.1 : 14.6, 19.7, 0.8);

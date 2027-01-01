@@ -612,6 +612,7 @@ export function reben(b, netz, x0, x1, z0, z1, weite, farbe) {
       N.push(0, 0.35, 0.94, 0, 1, 0, 0, 0.35, -0.94);
       K.push(0.72, 1.06 + 0.1 * wurfAn(i, z, 42), 0.72);
       if (i) I.push(s - 3, s, s + 1, s - 3, s + 1, s - 2, s - 2, s + 1, s + 2, s - 2, s + 2, s - 1);
+      if (!i || i === n) I.push(s, s + (i ? 2 : 1), s + (i ? 1 : 2)); // die Enden der Zeile
     }
   }
   b.organisch(() => b.F._tris(P, N, I, farbe, { umlauf: true, laub: true }, K), true);

@@ -216,7 +216,7 @@ function seenotkreuzer(b) {
     // (Auf dem Foto sitzt am Turm das Zeichen der Seenotretter. Echte Zeichen kommen nicht ins Spiel, der Turm bleibt dort glatt.)
     F.box(-1.75 * q, 6.25, 1.24, 1, 0.5, 0.16, LACK.graphit, { bottom: true });
   }));
-  b.at(1.86, 0, 0, PI / 2, () => { for (const u of [-0.42, 0.42]) { F.box(u, 3.95, 0, 0.76, 0.84, 0.14, LACK.weinrot, { skip: 'k', bottom: true }); G.rect(u, 4.03, 0.08, 0.6, 0.68, dunkel, { licht: b.brennt(u, 2) }); } });
+  b.at(1.86, 0, 0, PI / 2, () => { for (const u of [-0.42, 0.42]) { F.box(u, 3.95, -0.1, 0.76, 0.84, 0.34, LACK.weinrot, { skip: 'k', bottom: true }); G.rect(u, 4.03, 0.08, 0.6, 0.68, dunkel, { licht: b.brennt(u, 2) }); } });
   // Masten: vorn und hinten ein kleiner mit Querstange, in der Mitte der hohe schwarze mit dem Radar
   const spitze = 15.3;
   F.cyl(-2.9, 5.1, 0, 0.17, 0.08, spitze - 5.1, P.ink, { seg: lod ? 5 : 8 });

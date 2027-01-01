@@ -15,14 +15,14 @@ const RAND = 0.3; // so viel vom Rand eines Flecks darf Himmel sein
 const RAD = Math.PI / 180;
 
 /** Ecken aller Flächen t.p (ebenen.mjs flaechen) hintereinander. */
-const flach = (tris) => {
+export const flach = (tris) => {
   const E = new Float64Array(tris.length * 9);
   for (let i = 0; i < tris.length; i++) for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) E[i * 9 + k * 3 + j] = tris[i].p[k][j];
   return E;
 };
 
-/** Ein Blick vom Auge o auf das Ziel, w × w Bildpunkte: die Flecken [{ px, wo }]. puffer: { vorn, rueck, loch } je w · w. */
-function schau(E, o, ziel, fov, w, { vorn, rueck, loch }) {
+/** Ein Blick vom Auge o auf das Ziel, w × w Bildpunkte: die Flecken [{ px, wo }]. puffer: { vorn, rueck, loch } je w · w, rand: so viel vom Rand darf Himmel sein. */
+function schau(E, o, ziel, fov, w, { vorn, rueck, loch }, rand = RAND) {
   const f = [0, 1, 2].map((k) => ziel[k] - o[k]);
   const fl = Math.hypot(...f);
   const fw = f.map((v) => v / fl);
@@ -104,7 +104,7 @@ function schau(E, o, ziel, fov, w, { vorn, rueck, loch }) {
       sx += x;
       sy += y;
     }
-    if (frei > RAND * (fest + frei)) continue;
+    if (frei > rand * (fest + frei)) continue;
     sx /= teil.length;
     sy /= teil.length;
     const weit = (q) => ((q % w) - sx) ** 2 + (Math.floor(q / w) - sy) ** 2;
@@ -170,4 +170,18 @@ export function streifspalten(tris, [breit, tief], { stellen = [[1, 1.5], [3, 3]
     }
   }
   return out.sort((a, b) => b.px - a.px);
+}
+
+/**
+ * Wie spalten, aber von einer bestimmten Stelle aus: E Ecken aus flach, auge und ziel im Maß des Bauwerks. Ein Blick über 70 Grad sucht, ein zweiter durch ein
+ * Fernglas misst jeden Fleck genau nach. ab: so viele Bildpunkte zählen, zaehlt(wo): zählt ein Fleck an dieser Stelle (Standard: überall)?
+ */
+export function fahrspalten(E, auge, ziel, { ab, zaehlt = () => true, w, puffer }) {
+  const out = [];
+  for (const grob of schau(E, auge, ziel, 70, w, puffer)) {
+    if (grob.px < 0.6 * ab || !zaehlt(grob.wo)) continue;
+    const genau = schau(E, auge, grob.wo, 4, w, puffer, RAND + 0.1).reduce((a, b) => (b.px > (a?.px ?? 0) ? b : a), null);
+    if (genau?.px >= ab) out.push(genau);
+  }
+  return out;
 }

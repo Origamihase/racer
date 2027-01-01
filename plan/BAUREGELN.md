@@ -49,9 +49,10 @@ Vorbilder zum Abschauen in `src/world/kit/`: `ortsbild-heide.js` (Kirche), `orts
 - **Kein Flimmern:** nie zwei Flächen in einer Ebene, dünne Lagen 1 bis 2 cm auseinander, Mauerkronen mindestens 5 cm unter dem Dach. Keine waagrechte Fläche in 0,025 oder 0,145 m Höhe, neben Häusern auch nicht in 0,68 m.
 - **Schnee:** Bleche, Kaminhauben und grüne Helme nach oben gehören in `b.dach(() => …)`, grüne Hänge in `b.organisch(…, RINDE)`.
 - `quader`, `klinker` und `bruchstein` brauchen die Wandfarben als Argument, sonst fehlt das Mauerwerk. Ein Name, den die Palette nicht kennt, wird schwarz.
+- **Aus dem Wagen schaut man schräg unter und hinter jedes Teil** (`vorbeifahrt`): Ein Giebel, der über das Dach ragt, und die Wange einer Markise brauchen auch innen eine Fläche, ein Stab mit freiem Ende `caps: true`, und eine Wand ohne Überstand reicht bis 2 cm unter das Dach.
 - Überstände brauchen `bottom: true`, Durchgänge an beiden Enden eine Innenwand. Alte Fenster und Kirchenfenster sind dunkle Flächen in `b.F`, kein Glas in `b.G`.
 - Schrift an einem Bauwerk im Ausland geht durch `wort(…)` (`src/aufschriften/sprachen.js`).
-- **Prüfstände:** zuerst `bauwerkchat`, `insider`, `stil`, `zitatort`, `regeln`, `bergschnee`, `rueckrufe`, danach `ortsbilder`, `ortsbau`, `buendig`, `koplanar`, `dachstrich`, `eingemauert`, `spalten`, `versteckt`, `halt`, `erdgeschoss`, `optionen`, `citykit`, `bauwerklaub`, `landessprache`, `platzsicht`, `grossstadt`, `weihnachtsmarkt`, `marktkauf`, `platzladen-orte`, `gehende`, `nachtlicht`, `verborgen`, `wahrzeichenblick`, `dorf`, `kulisse`. Breite Bauten verschieben den Stadtplan, `grossstadt` und `platzsicht` gehören deshalb immer dazu.
+- **Prüfstände:** zuerst `bauwerkchat`, `insider`, `stil`, `zitatort`, `regeln`, `bergschnee`, `rueckrufe`, danach `ortsbilder`, `ortsbau`, `buendig`, `koplanar`, `dachstrich`, `eingemauert`, `spalten`, `vorbeifahrt`, `versteckt`, `halt`, `erdgeschoss`, `optionen`, `citykit`, `bauwerklaub`, `landessprache`, `platzsicht`, `grossstadt`, `weihnachtsmarkt`, `marktkauf`, `platzladen-orte`, `gehende`, `nachtlicht`, `verborgen`, `wahrzeichenblick`, `dorf`, `kulisse`. Breite Bauten verschieben den Stadtplan, `grossstadt` und `platzsicht` gehören deshalb immer dazu.
 
 ## Dächer, Mauern und Licht
 

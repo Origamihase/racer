@@ -248,7 +248,7 @@ function dach(b) {
       F.quad(p(-X, zw, WALM), p(X, zw, WALM), p(WALMX, ZM, FIRST), p(-WALMX, ZM, FIRST), ziegel);
       F.tri([s * X, WALM, s > 0 ? zw : 2 * ZM - zw], [s * X, WALM, s > 0 ? 2 * ZM - zw : zw], [s * WALMX, FIRST, ZM], ziegel);
       // Firstziegel auf den Graten
-      for (const z of [zw, 2 * ZM - zw]) F.rod([s * X, WALM + 0.02, z], [s * WALMX, FIRST + 0.02, ZM], 0.13, first, { seg: lod ? 3 : 5 });
+      for (const z of [zw, 2 * ZM - zw]) F.rod([s * X, WALM + 0.02, z], [s * WALMX, FIRST + 0.02, ZM], 0.13, first, { seg: lod ? 3 : 5, caps: true });
     }
     F.box(0, FIRST - 0.06, ZM, 2 * WALMX, 0.17, 0.3, first, { bottom: true });
   });

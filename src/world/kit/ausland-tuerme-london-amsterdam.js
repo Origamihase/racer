@@ -40,10 +40,10 @@ export function registerTuermeLondonAmsterdam(T) {
         const s0 = sw(y0);
         const s1 = sw(y1);
         const r = Math.max(0.16, Math.min(0.45, (s0 + s1) * 0.035));
-        F.rod([sx * (h0 + e), y0, sz * (h0 - s0)], [sx * (h1 + e), y1, sz * h1], r, o.braces, { seg: 4 });
-        F.rod([sx * (h0 + e), y0, sz * h0], [sx * (h1 + e), y1, sz * (h1 - s1)], r, o.braces, { seg: 4 });
-        F.rod([sx * (h0 - s0), y0, sz * (h0 + e)], [sx * h1, y1, sz * (h1 + e)], r, o.braces, { seg: 4 });
-        F.rod([sx * h0, y0, sz * (h0 + e)], [sx * (h1 - s1), y1, sz * (h1 + e)], r, o.braces, { seg: 4 });
+        F.rod([sx * (h0 + e), y0, sz * (h0 - s0)], [sx * (h1 + e), y1, sz * h1], r, o.braces, { seg: 4, caps: true });
+        F.rod([sx * (h0 + e), y0, sz * h0], [sx * (h1 + e), y1, sz * (h1 - s1)], r, o.braces, { seg: 4, caps: true });
+        F.rod([sx * (h0 - s0), y0, sz * (h0 + e)], [sx * h1, y1, sz * (h1 + e)], r, o.braces, { seg: 4, caps: true });
+        F.rod([sx * h0, y0, sz * (h0 + e)], [sx * (h1 - s1), y1, sz * (h1 + e)], r, o.braces, { seg: 4, caps: true });
       }
     }
   }

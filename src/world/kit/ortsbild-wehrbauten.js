@@ -282,7 +282,7 @@ export const zentturm = davorFrei(bruchstein(teil(29, 17, 34, b => {
   F.box(11, 0, -10.4, 6.6, 20.6, 8.4, gefach, { skip: 'tb' });
   langdach(b, 7.5, 14.4, -10.4, 4.2, 20.6, 24, helmblau, 0.35);
   beide(s => b.at(11 + s * 3.3, 0, -10.4, s * PI / 2, () => F.extrude([[-4.2, 20.5], [4.2, 20.5], [0, 23.8]], -0.2, 0, gefach, { caps: 'f' })));
-  F.box(11.3, 0, -4.6, 6, 11.8, 3.4, gefach, { skip: 'tbk' });
+  F.box(11.3, 0, -4.6, 6, 11.94, 3.4, gefach, { skip: 'tbk' }); // (bis knapp unter das Pultdach)
   b.dach(() => F.quad([8.1, 11.7, -2.6], [14.5, 11.7, -2.6], [14.5, 15, -6.25], [8.1, 15, -6.25], helmblau));
   beide(s => F.tri(...(s > 0 ? [[14.3, 11.7, -2.9], [14.3, 11.7, -6.25], [14.3, 14.7, -6.25]] : [[8.3, 11.7, -6.25], [8.3, 11.7, -2.9], [8.3, 14.7, -6.25]]), gefach));
   b.at(11.3, 0, -2.9, 0, () => { F.extrude(arch(0.9, 3, 0, 4.3, k), 0, 0.14, FASSADE.zink, { caps: 'f' }); F.extrude(arch(0.9, 2.2, 0.01, 3.7, k), 0.145, 0.15, mix(LACK.tanne, LACK.graphit, 0.6), EBEN); for (let i = 0; i < (lod ? 0 : 9); i++) F.box(-2.7, 0.4 + i * 1.25, 0.02, i % 2 ? 0.95 : 0.6, 0.8, 0.1, FASSADE.zink, { skip: 'k', bottom: true }); });

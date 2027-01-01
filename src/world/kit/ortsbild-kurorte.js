@@ -111,6 +111,8 @@ export const gradierwerkOrb = davorFrei(klinker(bruchstein(teil(43, 15, 20, b =>
   for (const y of [5.75, 9.95]) F.box(m, y, mz + 3.1, l, 0.28, 0.42, HOLZ.grau, { bottom: true });
   F.box(m, 1.3, mz + 3.5, l, 0.7, 0.1, HOLZ.grau, { bottom: true });
   b.gable(m, 10.2, mz, l, 7.2, 1.7, mix(DECKE.holzschindel, DECKE.pech, 0.5), { oe: 0.7, og: 0.08, giebel: HOLZ.grau });
+  // (unter dem offenen Dach sieht man den linken Giebel auch von innen, sonst schien dort der Himmel herein)
+  F.tri([x0, 10.2, mz + 3.32], [x0, 10.2, mz - 3.32], [x0, 11.77, mz], HOLZ.grau, { k: 0.6 });
   // Das Haus am Kopf: Keller und zwei Geschosse aus Bruchstein mit Ecken aus Ziegeln, darüber Fachwerk mit Ziegeln
   F.box(mx, 0, mz, w + 0.3, 2.1, d + 0.3, mix(orbstein, STEIN.bruch, 0.5), { skip: 'b' });
   F.box(mx, 2.1, mz, w, 6.8, d, orbstein, { skip: 'tb' });

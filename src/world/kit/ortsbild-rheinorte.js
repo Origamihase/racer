@@ -177,7 +177,7 @@ export const stiftskirche = davorFrei(teil(32, 16.6, 43, b => {
   b.dach(() => loft(F, [[grund(0.6), traufe - 0.12], [[[x0, mz + 0.05], [x1, mz + 0.05], [x1 + 0.1, mz + 0.02], [x1 + 0.1, mz - 0.02], [x1, mz - 0.05], [x0, mz - 0.05]], first]], schiefer, { bottom: true, top: false }));
   b.at(0, 0, vorn, 0, () => { for (const x of [-2.6, 3.4, 7.8]) gotisch(b, x, x > 3 ? 5.4 : 3.6, 1.8, x > 3 ? 4.6 : 6.4); });
   const strebe = (x, z, ry) => b.at(x, 0, z, ry, () => {
-    F.box(0, 0, 0.5, 0.95, 9.2, 1.1, stiftrot, { skip: 'kb' });
+    F.box(0, 0, 0.5, 0.95, 9.2, 1.1, stiftrot, { skip: ry ? 'b' : 'kb' }); // (an den schrägen Ecken sieht man auch hinter sie)
     b.dach(() => F.quad([-0.6, 9.15, 1.15], [0.6, 9.15, 1.15], [0.6, 10.5, -0.04], [-0.6, 10.5, -0.04], schiefer, { beide: true }));
   });
   for (const x of [0.5, x1]) strebe(x, vorn, 0);
