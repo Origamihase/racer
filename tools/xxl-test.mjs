@@ -473,7 +473,7 @@ const sig = { trips: 0, km: 0, forks: 0, said: 0, boards: 0, parks: 0, tables: 0
             sig.towns++;
             ok(placeNames.has(e.texts[0]) && e.texts[0] === G.places[e.place].name, `Ortstafel ${e.texts[0]}`);
           } else if (e.kind === 'auffahrt') {
-            ok(roadLabels.has(e.road) && nodeNames.has(e.towards), `Wegweiser zur Autobahn: ${e.road} ${e.towards}`);
+            ok(roadLabels.has(e.road) && (placeNames.has(e.towards) || nodeNames.has(e.towards)), `Wegweiser zur Autobahn: ${e.road} ${e.towards}`);
           }
         }
         // Schilderbrücken (Szenerie): Tafel an beliebiger Stelle auf der Autobahn

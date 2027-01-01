@@ -192,8 +192,8 @@ export function tableAt(secs, s, max = 3) {
   };
   const near = all.filter((p) => p.km - all[0].km < 15);
   add(best(near));
-  const tw = deTowards(c0.de).i;
-  add(all.find((p) => p.node === tw));
+  const fern = deTowards(c0.de); // Knoten, oder ein Ort ohne eigenen: nur der hat ein node
+  add(all.find((p) => ('node' in fern ? p.place : p.node) === fern.i));
   const inReach = all.filter((p) => p.km <= FAR_KM);
   add(best(inReach.filter((p) => p.pop >= 50000)));
   while (pick.length < max) {

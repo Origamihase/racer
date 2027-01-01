@@ -32,7 +32,7 @@ export const edges = EDGES.map(([a, b, road, km, pts, tA, tB, spielKm], i) => ({
   km,
   spielKm, // Stück einer sehr langen, gestauchten Etappe (Rasthof dazwischen): sein Anteil an deren Spiellänge, sonst undefined
   pts, // Zwischenpunkte [Breite, Länge] von a nach b
-  towards: [tB, tA], // Fernziel (Knoten) je Fahrtrichtung: [a→b, b→a]
+  towards: [tB, tA], // Fernziel je Fahrtrichtung, [a→b, b→a]: Knoten, oder -1 - Ort (deTowards)
   nummern: null, // [Nummer bei a, Nummer bei b], wo sie anders heißt als ihre Straße (deLabel)
 }));
 for (const [i, a, b] of NUMMERN) edges[i].nummern = [a, b];
@@ -56,8 +56,14 @@ export const deLabel = (de) => {
   const e = edges[de >> 1];
   return e.nummern ? e.nummern[de & 1] : roads[e.road].label;
 };
-/** Fernziel in Fahrtrichtung (für blaue Schilder). */
-export const deTowards = (de) => nodes[edges[de >> 1].towards[de & 1]];
+/**
+ * Fernziel in Fahrtrichtung (für blaue Schilder und das Navi): ein Knoten, oder ein Ort aus places, wenn an dieser Straße
+ * kein Knoten so heißt (Hamburg, Köln … hängen an einer Anschlussstelle ihres Autobahnrings). Nur ein Ort hat ein `node`.
+ */
+export const deTowards = (de) => {
+  const t = edges[de >> 1].towards[de & 1];
+  return t < 0 ? places[-1 - t] : nodes[t];
+};
 for (const e of edges) {
   nodes[e.a].edges.push(e.i * 2);
   nodes[e.b].edges.push(e.i * 2 + 1);
