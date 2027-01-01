@@ -19,7 +19,7 @@
 //  6. L im Zielort, und der nächste Ladepark liegt dahinter: Bis zur Ankunft kennt nextRest ihn nicht, danach steht er
 //     genau dort, wo er beim Einplanen stand (zwei Fälle von Codex, gefunden auf 1.000 zufälligen Fahrten).
 //  7. Steht der Wagen, nennt OMI nach dem Einplanen dieselben Kilometer wie davor (drei Fälle von Codex und 40 Fahrten).
-//  8. Wer mehrmals L drückt, während OMI spricht, hört danach einmal, was zuletzt galt (Codex, Hamburg und Rovaniemi).
+//  8. Wer mehrmals L drückt, hört einmal, was zuletzt gilt, und nie zweimal hintereinander dasselbe (Codex, Hamburg und Rovaniemi).
 import assert from 'node:assert/strict';
 import { MapDemo } from './mapdemo.mjs';
 import { mulberry32 } from '../src/util.js';
@@ -291,7 +291,7 @@ const wo = (demo) => `${demo.trip.section.kind} ${places[demo.trip.section.place
   console.log(`Derselbe Stopp, dieselben Kilometer: an ${n} Stellen im Stand eingeplant, ${anders.length}-mal nennt OMI danach andere (${zwei}-mal zählt der Plan zwei Meter weiter)`);
 }
 
-// --- 8. Mehrmals L, während OMI spricht ------------------------------------------------------------------------------------------
+// --- 8. Mehrmals L ---------------------------------------------------------------------------------------------------------------
 // (Codex beim Gegenprüfen, R84-A192: Nach dreimal L kam „Ladestopp eingeplant …“ zweimal hintereinander, mit zwei Gongs, nach
 // viermal zweimal „Ladestopp gestrichen.“ – jeder wartende Satz fragte nur, ob der Plan stimmt, und der stimmte wieder)
 {
@@ -301,7 +301,8 @@ const wo = (demo) => `${demo.trip.section.kind} ${places[demo.trip.section.place
     const { trip } = demo;
     demo.target(findPlace(ort));
     for (let i = 0; i < 900 && trip.reach().m > davor + 0.01; i++) demo.move(trip.s + Math.min(40, trip.reach().m - davor));
-    for (let mal = 1; mal <= 6; mal++) {
+    // Gedrückt wird, während ein anderer spricht, in OMIs Gong oder mitten in ihrem ersten Satz
+    for (const wann of ['ein anderer spricht', 'Gong', 'OMI spricht']) for (let mal = 1; mal <= 6; mal++) {
       const gesagt = [];
       const spaeter = [];
       let gongs = 0;
@@ -312,22 +313,27 @@ const wo = (demo) => `${demo.trip.section.kind} ${places[demo.trip.section.place
         speech, say: Game.prototype.say, later: (s, fn) => spaeter.push(fn),
       };
       g.akku = Object.assign(Object.create(Akku.prototype), { g, meter: { open: { m: 0 }, real: { m: 0 } } });
-      speech.say('Bis nach Wuppertal hat Mini Adam noch eine Stunde, dann gibt es Popcorn.', 'studio');
-      for (let i = 0; i < mal; i++) ausfuehren(g, { ladestopp: true });
+      if (wann === 'ein anderer spricht') speech.say('Bis nach Wuppertal hat Mini Adam noch eine Stunde, dann gibt es Popcorn.', 'studio');
+      for (let i = 0; i < mal; i++) {
+        ausfuehren(g, { ladestopp: true });
+        if (i === 0 && wann === 'OMI spricht') spaeter.shift()();
+      }
       for (let i = 0; i < 20 && (speech.current || spaeter.length); i++) {
         if (spaeter.length) spaeter.shift()();
         else speech.cancelCurrent();
       }
       const plant = mal % 2 === 1;
+      // (vor „gestrichen“ hat sie im dritten Fall schon gesagt, was geplant war; im zweiten verklingt nur der Gong davor)
+      const saetze = wann === 'OMI spricht' && !plant ? 2 : 1;
       ok(plant === trip.stop >= 0, `${ort}, ${mal}-mal L: geplant ist ${trip.stop}`);
-      ok(gesagt.length === 1 && gongs === 1 && gesagt[0].startsWith(plant ? 'Ladestopp eingeplant' : REISE_AKKU.cancel), `${ort}, ${mal}-mal L, während OMI spricht: danach ${gongs} Gongs und „${gesagt.join('“, „')}“`);
-      if (mal === 3) text.push(`${ort} „${gesagt.join('“, „')}“`);
+      ok(gesagt.length === saetze && gongs === saetze + (wann === 'Gong' && !plant) && gesagt.at(-1).startsWith(plant ? 'Ladestopp eingeplant' : REISE_AKKU.cancel), `${ort}, ${mal}-mal L (${wann}): ${gongs} Gongs und „${gesagt.join('“, „')}“`);
+      if (mal === 3 && wann === 'OMI spricht') text.push(`${ort} „${gesagt.join('“, „')}“`);
       speech.stopAll();
       trip.setStop(-1);
       trip.setPost(-1);
     }
   }
-  console.log(`Dreimal L, während OMI spricht: ${text.join('; ')}`);
+  console.log(`Dreimal L: ${text.join('; ')}`);
 }
 
 for (const f of fehler) console.log('FEHLER: ' + f);
