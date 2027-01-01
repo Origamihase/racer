@@ -23,6 +23,14 @@
 - Hinter der Ladetafel war nur der graue Rücken zu sehen. Vorn und hinten liegt nun dieselbe Textur, der Pfosten endet darunter. Im Linksverkehr drehte die Schriftkorrektur auch den Pfeil um. Sie erfasst jetzt nur die beiden Schriftzeilen.
 - `ladenwand` prüft die Platzierung bei Start und Durchfahrt, die Sicht am Dach, das Glas und den Wein in Siegen. `ladestele` prüft beide Seiten in allen Orten, im Linksverkehr zusätzlich Schrift und Pfeil. `grossstadt` zählt die neuen Varianten beim Vergleich zur Breite der jeweiligen Bauweise. Sonst fehlen etwa in Chicago 30,3 m der Ladenzeile. Die vier Kirchen und der Vergleich der Laufzeiten je Ort bleiben eigene Schritte.
 
+## Ortsname im kleinen Querformat · #688
+
+[Freigabe für die letzte Kürzungsstufe](https://github.com/Origamihase/racer/issues/541#issuecomment-8285871341)
+
+- Bei 500 × 320 blieben mit Ausfahrt, Wette und 7.035 km Entfernung noch 35 Pixel für den Ort. Vom neuen Ziel sah man häufig nur „📍 …“. Jetzt entfällt bei Überlauf zuerst die Stecknadel. Sobald wieder Platz ist, kehrt sie zurück.
+- Die Klick-Probe stellt diese Kombination für Meldorf (Dithmarschen) und Würzburg her, prüft die Entfernung und räumt den Hinweis wieder ab. Auf dem alten Stand blieb die Stecknadel vor beiden abgeschnittenen Namen. Im Zusammenspiel mit der Farbregel aus A199 bleibt der Ortsname im neuen Stand golden.
+- Beim Tippen am Kaugummiautomaten wartete Playwright auf langsamer Softwaregrafik länger als 30 Sekunden auf eine stabile Taste. Die drei Eingaben per Touch und Maus bekommen [wie abgesprochen](https://github.com/Origamihase/racer/issues/541#issuecomment-8292538178) das Zeitlimit des Startknopfs. Alle 19 Eingaben und die Prüfungen ihrer Wirkung bleiben erhalten. Offen bleibt die gemeinsame Prüfung mit A199 in Lauf 78.
+
 ## Gegenverkehr hinter der Ausfahrt · #541
 
 [Abbiegen](https://github.com/Origamihase/racer/issues/541#issuecomment-8281421734) und [Bewuchs](https://github.com/Origamihase/racer/issues/541#issuecomment-8282121448) für Lauf 76.
