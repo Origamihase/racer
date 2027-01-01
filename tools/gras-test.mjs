@@ -16,7 +16,7 @@ import { flaechen } from './lib/boden.mjs';
 
 const { NAH, FERN, FORMEN, grasGeo, grasMaterial } = await import('../src/world/gras.js');
 const { BLUMENFORMEN, blumenGeo } = await import('../src/world/kit/wiesenblumen.js');
-const { Saum, BEET, VOR, HINTER } = await import('../src/world/xxl/saum.js');
+const { Saum, BEET, VOR, HINTER, SEITE } = await import('../src/world/xxl/saum.js');
 const { uferTeile } = await import('../src/world/xxl/ufer.js');
 const { WIND_TAKT_Z } = await import('../src/world/wind.js');
 const { PROP, STRIDE } = await import('../src/world/xxl/forest.js');
@@ -220,10 +220,10 @@ function weiter(m) {
 function zumSprung() {
   weiter((Math.ceil((p.s + 1400) / WIND_TAKT_Z - 0.5) + 0.5) * WIND_TAKT_Z - 26 - p.s);
 }
-/** Bis kurz vor die Stelle, an der die nächste Autobahn erscheint (und die vorige verschwindet). */
+/** Bis kurz vor die Stelle, an der die nächste Autobahn erscheint (und die vorige verschwindet), höchstens 60 km weit. */
 function zumWechsel() {
   weiter(1000);
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 150; i++) {
     const c = T.cur.sections.find((q) => q.kind === 'ab' && q.merge && q.s0 - J.show > p.s + 12);
     if (c) return weiter(c.s0 - J.show - 12 - p.s);
     weiter(400);
@@ -238,6 +238,7 @@ const plaene = new Map();
 let amAcker = 0;
 const nackt = { baeume: 0, ohne: 0 };
 const spaet = []; // Büschel, die an einer neuen Stelle nicht gleich da sind
+const weit = []; // … oder weiter neben ihrer Straße, als der Saum rechnet: Sie kämen zu spät
 const auf = []; // Büschel, die in Sichtweite auftauchen …
 const ab = []; // … oder verschwinden
 const viel = []; // mehr als ein Beet in einem Bild
@@ -370,6 +371,11 @@ for (let halt = 0; halt < 30; halt++) {
   const R = 70;
   const unter = flaechen(W.scene, p.x, 0, R + 6);
   const alle = bueschel();
+  for (const q of X.pieces.values()) for (const b of alle) {
+    if (b[6] !== q.frame || b[4] < q.a || b[4] > q.b) continue;
+    const d = Math.max(q.rand.asphalt(b[4], -1) - b[5], b[5] - q.rand.asphalt(b[4], 1));
+    if (d > SEITE - FERN) weit.push(`${wo} ${b[3]}: ${d.toFixed(1)} m neben dem Asphalt`);
+  }
   for (const [x, y, z, key] of alle) {
     if (Math.abs(x - p.x) > R || Math.abs(z) > R) continue;
     gesehen++;
@@ -480,6 +486,7 @@ ok(gezeichnet[0] > 2000 && gezeichnet[1] > 200, `Hauptbild und Rückspiegel zeic
 const summe = (k) => seitlich.reduce((n, e) => n + e[k], 0);
 ok(summe(0) < summe(1) * 0.5, `Zur Seite geblickt zeichnet das Hauptbild ${summe(0)} von ${summe(1)} Büscheln, also auch viele, die es nicht zeigt`);
 ok(!spaet.length, `Büschel in Sichtweite, die an einer neuen Stelle erst nach und nach kommen – ${liste(spaet)}`);
+ok(!weit.length, `Büschel weiter neben ihrer Straße, als saum.js rechnet (SEITE) – ${liste(weit)}`);
 ok(!auf.length, `Büschel tauchen in Sichtweite auf – ${liste(auf)}`);
 ok(!ab.length, `Büschel verschwinden in Sichtweite – ${liste(ab)}`);
 ok(!viel.length, `Mehr als ein Beet in einem Bild – ${liste(viel)}`);
