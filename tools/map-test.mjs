@@ -1889,10 +1889,11 @@ const buchWarp = () => {
       .filter((f) => /\bsignName\(/.test(src(f)));
     ok(!callers.length, 'Ein Name je Ort: Kurznamen des Stadtbaukastens in ' + callers.join(', '));
     // die Ansage im HUD steht auf dem Handy in einer Spalte von rund 240 Bildpunkten: dort passt kaum ein Name in eine
-    // Zeile. Weder ihre Regel noch die ihres Texts hält ihn deshalb in einer Zeile oder setzt Auslassungspunkte
+    // Zeile. Weder ihre Regel noch die ihres Texts hält ihn deshalb in einer Zeile oder setzt Auslassungspunkte (wo er
+    // umbricht, misst die Klick-Probe im Browser: naviAmHandy)
     const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8');
     const rule = (sel) => (css.match(new RegExp('^' + sel.replace(/\./g, '\\.') + ' \\{([^}]*)\\}', 'm')) || [])[1] || '';
-    ok(/overflow-wrap: anywhere/.test(rule('.navi-turn-text')) && !/nowrap|text-overflow|line-clamp/.test(rule('.navi-turn') + rule('.navi-turn-text')), 'Ein Name je Ort: die Ansage im HUD kürzt den Namen (.navi-turn in docs/style.css)');
+    ok(/overflow-wrap: break-word/.test(rule('.navi-turn-text')) && !/nowrap|text-overflow|line-clamp/.test(rule('.navi-turn') + rule('.navi-turn-text')), 'Ein Name je Ort: die Ansage im HUD kürzt den Namen (.navi-turn in docs/style.css)');
     console.log('  Ein Name je Ort: ' + JSON.stringify(e));
   }
   // Die Zeile unten gehört der Fahrt (Audit 8, Befund K4, 16.12.2026): Der NaviScreen lebt so lange wie das Cockpit,

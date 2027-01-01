@@ -20,8 +20,9 @@
 //   KLICK_BILD=k.png     legt bei einem Fehler ein Bildschirmfoto ab
 //   KLICK_AB=zustand     nur die Zustände (zum Entwickeln und für den Stand vor einer Korrektur)
 //   KLICK_AB=startzeit  die beiden Listen im Titel und auf dem Handy in der Pause
-//   KLICK_AB=szenen      nur Kaugummiautomat und Weihnachtsmarkt auf dem Handy (ebenso)
+//   KLICK_AB=szenen      nur Navi-Ansage, Kaugummiautomat und Weihnachtsmarkt auf dem Handy (ebenso)
 import { KAUF_TEXT } from '../src/game/marktkauf.js';
+import { nodes, nodeTitle } from '../src/map/graph.js';
 import { chromium } from 'playwright';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -594,6 +595,61 @@ const IM_ADVENT = () => {
 };
 
 /**
+ * Die Navi-Ansage in der Drohnenansicht auf kleinen Handys: Kein Name bricht mitten im Wort um, und keiner ragt aus seinem
+ * Kasten (style.css .navi-turn-text). Geprüft werden die 60 Knoten mit den längsten Wörtern. (Code-Audit 11, R84-A186,
+ * 1.1.2027: Quer, in 640 × 360, blieben dem Namen neben Pfeil, Metern und Nummer 69 Bildpunkte, und von „Ausfahrt
+ * Puttgarden“ stand das n allein in der dritten Reihe)
+ */
+async function naviAmHandy() {
+  const wort = (t) => Math.max(...t.split(/[\s-]+/).map((w) => w.length));
+  const namen = [...new Set(nodes.map(nodeTitle))].sort((a, b) => wort(b) - wort(a)).slice(0, 60);
+  const vorher = page.viewportSize();
+  const schlecht = [];
+  await page.evaluate(() => {
+    window.__kpFont = document.documentElement.style.getPropertyValue('--font');
+    document.documentElement.style.setProperty('--font', '"DejaVu Sans", sans-serif'); // die breite Schrift der CI
+    __MA.view = 'drone';
+    __MA.step(0.5, 1 / 30, false);
+  });
+  for (const [width, height] of [[568, 320], [640, 360], [667, 325], [740, 360], [844, 390], [360, 560], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await ruhe();
+    const aus = await page.evaluate((namen) => {
+      const { ui } = __MA;
+      const aus = [];
+      for (const head of namen) {
+        ui.setTurn({ turn: 'exit', head, dist: 900, say: '900 m', no: 112, next: null, fork: 1 });
+        ui.layout();
+        const text = ui.turnText.getBoundingClientRect();
+        const box = ui.turnEl.getBoundingClientRect();
+        if (!text.width || text.right > box.right || text.bottom > box.bottom) aus.push(`„${head}“ ${text.width ? 'ragt aus dem Kasten' : 'fehlt'}`);
+        const r = document.createRange();
+        const satz = ui.turnText.textContent;
+        let oben = null;
+        for (let i = 0; i < satz.length; i++) {
+          r.setStart(ui.turnText.firstChild, i);
+          r.setEnd(ui.turnText.firstChild, i + 1);
+          const q = r.getBoundingClientRect();
+          if (!q.width) continue;
+          if (oben !== null && q.top > oben + 4 && /\p{L}\p{L}/u.test(satz.slice(i - 1, i + 1))) aus.push(`„${satz.slice(0, i)}|${satz.slice(i)}“`);
+          oben = q.top;
+        }
+      }
+      ui.setTurn(null);
+      return aus;
+    }, namen);
+    if (aus.length) schlecht.push(`${width} × ${height}: ${aus.length}-mal, etwa ${aus.slice(0, 3).join(', ')}`);
+  }
+  await page.setViewportSize(vorher);
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--font', window.__kpFont);
+    __MA.view = 'cockpit';
+    __MA.step(0.5, 1 / 30, false);
+  });
+  pruefe(!schlecht.length, `Handy: Navi-Ansage in der Drohnenansicht: ${schlecht.join(' · ')}`);
+}
+
+/**
  * Kaugummiautomat und Weihnachtsmarkt auf einem kleinen Handy, hochkant (Code-Audit 11 R64-A15, 23.12.2026): In der Szene
  * stehen nur die Touch-Knöpfe da, die dort etwas tun. Vorher lagen „Bremse“ und Megafon auf dem Mitbringsel, das Mini Adam
  * in die Kamera hält. Am Automaten tippt man auf Ja oder Nein, und die Tafel passt mit jeder Wette auf jedes
@@ -609,6 +665,9 @@ async function szenenAmHandy() {
   await page.tap('.screen-title [data-action="start"]', { timeout: LOS });
   klicks++;
   await bisFahrt('die Fahrt beginnt nicht (Handy hochkant)');
+
+  schritt = 'Handy: Navi-Ansage';
+  await naviAmHandy();
 
   schritt = 'Handy hochkant: Kaugummiautomat';
   const automat = await page.evaluate(() => {

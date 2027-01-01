@@ -536,7 +536,8 @@ export class UI {
     // die Entfernung in den Worten des Mittelbildschirms (ins.say); weit vor einer Ausfahrt (ins.calm) steht sie ruhig
     // hinter dem Namen – die Zahl vorn gehört den Metern, die ab dem ersten Vorwegweiser herunterzählen
     const dist = ins.dist > 0 && ins.turn !== 'straight' && ins.turn !== 'merge' && !ins.calm ? ins.say : '';
-    const text = ins.calm && ins.say ? ins.head + ' · in ' + ins.say : ins.head;
+    // (hinter dem Schrägstrich darf „Feuchtwangen/Crailsheim“ umbrechen, von selbst tut der Browser das nicht)
+    const text = (ins.calm && ins.say ? ins.head + ' · in ' + ins.say : ins.head).replaceAll('/', '/\u200b');
     const no = ins.turn === 'exit' && ins.no ? String(ins.no) : '';
     if (this.turnDist.textContent !== dist) this.turnDist.textContent = dist;
     if (this.turnNo.textContent !== no) this.turnNo.textContent = no;

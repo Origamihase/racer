@@ -230,7 +230,7 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
    erst die Schrift wie auf dem Handy, dann noch kleiner, und der Balken der linken Spur weicht einem Hinweis (seine
    Warnung vor dem Ende kommt selbst als dringender Hinweis) */
 .top-strip.eng > .navi-line, .top-strip.eng .top-row > *, .top-strip.eng .notice > * { margin-bottom: 3px; }
-.top-strip.eng .navi-turn { padding: 1px 11px 1px 3px; font-size: 14px; line-height: 18px; }
+.top-strip.eng .navi-turn { padding: 1px 11px 1px 9px; font-size: 14px; line-height: 18px; }
 .top-strip.eng .navi-turn-icon { width: 22px; height: 22px; }
 .top-strip.eng .navi-turn-dist { font-size: 15px; }
 .top-strip.eng .leftlane { padding: 1px 10px 5px; font-size: 13px; line-height: 17px; }
@@ -1491,8 +1491,8 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
    Ein Ortsname bleibt ganz: ist der Streifen schmal (Handy), bricht der Text um, statt hinten gekürzt zu werden – aus
    „Ausfahrt Frankfurt (Oder)“ würde sonst „Ausfahrt Frank…“. Der Radius ist die halbe Höhe der einzeiligen Ansage. */
 .navi-turn { display: none; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; max-width: 100%; background: var(--panel-strong); border: 1px solid var(--line);
-  border-radius: 17px; padding: 3px 14px 3px 3px; font-size: 15.5px; line-height: 21px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
-.navi-turn-line { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; }
+  border-radius: 17px; padding: 3px 14px 3px 9px; font-size: 15.5px; line-height: 21px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+.navi-turn-line { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 0 8px; min-width: 0; }
 body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 /* in breiten Fenstern passt sie groß in eine Zeile neben den Spur-Balken */
 @media (min-width: 1240px) and (min-height: 561px) {
@@ -1500,9 +1500,13 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .navi-turn-icon { width: 30px; height: 30px; }
   .navi-turn-dist { font-size: 19px; }
 }
-.navi-turn-icon { width: 27px; height: 27px; flex: none; }
+.navi-turn-icon { width: 27px; height: 27px; flex: none; margin-left: -6px; } /* (bis an die Rundung des Kastens) */
 .navi-turn-dist { flex: none; font-size: 17px; white-space: nowrap; }
-.navi-turn-text { min-width: 0; overflow-wrap: anywhere; color: #e3e6ec; }
+/* Neben dem Pfeil, den Metern und der Nummer der Ausfahrt bricht der Name nur zwischen Wörtern um. Ist die Spalte dafür zu
+   schmal (Handy quer in der Drohnenansicht), rückt er in eine eigene Reihe darunter: Dort blieben ihm 69 Bildpunkte, und
+   aus Puttgarden wurde „Puttgarde“ und darunter „n“ (Code-Audit 11, R84-A186). Nur was länger ist als die ganze Reihe,
+   bricht im Wort */
+.navi-turn-text { flex: 1 1 0; flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word; color: #e3e6ec; }
 /* die nächste Ausfahrt (ui.js setTurn): ein blaues Schild mit weißem Rand wie die Wegweiser am Straßenrand */
 .navi-next { display: none; flex: 0 1 auto; min-width: 0; max-width: 100%; align-items: baseline; gap: 6px; padding: 1px 9px; border-radius: 8px;
   background: #2a5bb8; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.9); color: #ffffff; }
@@ -1511,6 +1515,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
    Schrift kleiner, und die Überschrift weicht (ui.js turnReihen) */
 .top-strip .navi-turn.zwei { flex-direction: column; flex-wrap: nowrap; padding-inline: 9px; padding-bottom: 3px; border-radius: 13px; }
 .navi-turn.zwei > * { max-width: 100%; }
+.navi-turn.zwei .navi-turn-icon { margin-left: 0; }
 /* Am Übergang zur eigenen Spalte (701 px) blieben von Hamburg-Stillhorn sonst nur vier Buchstaben. */
 .top-strip .navi-turn.zwei.knapp { padding-inline: 4px; }
 .navi-turn.knapp > .navi-next { font-size: 0.88em; padding-inline: 5px; gap: 4px; }
@@ -1726,7 +1731,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   /* die Akku-Kopie (nur hochkant, 8 s lang) nimmt hier den Platz der Navi-Ansage: Der Hinweis dazu bleibt stehen */
   .top-row:has(.akku-mini.on) .navi-turn { display: none; }
   .leftlane { width: 230px; max-width: 100%; padding: 1px 10px 5px; font-size: 13px; line-height: 17px; }
-  .navi-turn { padding: 1px 11px 1px 3px; font-size: 14px; line-height: 18px; }
+  .navi-turn { padding: 1px 11px 1px 9px; font-size: 14px; line-height: 18px; }
   .navi-turn-icon { width: 22px; height: 22px; }
   .navi-turn-dist { font-size: 15px; }
   .navi-next { padding: 0 7px; }
