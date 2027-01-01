@@ -242,6 +242,10 @@ const pierholz = mix(HOLZ.schwarz, HOLZ.braun, 0.35);
 const pierweiss = mix(FASSADE.weiss, P.tuenche[0], 0.5);
 
 export const pierSantaMonica = davorFrei(teil(46, 18.4, 31, b => {
+  // (etwas kleiner und nach rechts gerückt: Die linken Schirme der Gondeln standen 1,2 m über die Breite hinaus)
+  b.xf([0.61, 0, 0], [0, 0, 0], 0.97, () => pier(b));
+}));
+function pier(b) {
   const { F, G, L, lod } = b;
   // Der Strand, darüber der Pier auf dunklen Pfählen
   b.organisch(() => { F.box(0, 0, -2.1, 45.8, 0.3, 4.2, UFER.sand, { skip: 'b' }); F.box(0, 0, -10.6, 45.8, 0.2, 13, mix(UFER.sand, STEIN.bruch, 0.55), { skip: 'bf' }); }, RINDE);
@@ -320,10 +324,10 @@ export const pierSantaMonica = davorFrei(teil(46, 18.4, 31, b => {
   b.dach(() => F.frust(18.6, deck + 2.7, -6.6, 7.2, 3.6, 6.4, 0.3, 1.5, mix(HAFEN.tuerkis, DECKE.kupfer, 0.5)));
   b.at(18.6, 0, -5.1, 0, () => { for (const u of [-2, 0, 2]) G.rect(u, deck + 0.9, 0.05, 1.5, 1.3, dunkel, { licht: u !== 0 }); });
   F.box(-2, deck, -5.6, 3.4, 2.2, 2, BLUMEN.rot, { skip: 'b' }); F.box(-2, deck + 2.2, -5.6, 3.8, 0.2, 2.5, pierweiss, { bottom: true }); G.rect(-2, deck + 0.9, -4.55, 2.4, 1, dunkel, { licht: true });
-  // Der blaue Fallturm neben dem Rad
-  F.box(-20.9, deck, -11.4, 1.1, 15.2, 1.1, pierblau, { skip: 'b' });
-  F.box(-20.9, deck + 15.2, -11.4, 1.7, 1.5, 1.7, BLUMEN.gelb, { bottom: true });
-  F.box(-20.9, deck + 9.6, -11.4, 2.9, 0.9, 2.9, mix(pierblau, P.ink, 0.3), { bottom: true });
+  // Der blaue Fallturm vor dem Rad (auf dessen Ebene lief die Felge mitten hindurch)
+  F.box(-20.9, deck, -8.7, 1.1, 15.2, 1.1, pierblau, { skip: 'b' });
+  F.box(-20.9, deck + 15.2, -8.7, 1.7, 1.5, 1.7, BLUMEN.gelb, { bottom: true });
+  F.box(-20.9, deck + 9.6, -8.7, 2.9, 0.9, 2.9, mix(pierblau, P.ink, 0.3), { bottom: true });
   // Laternen am Geländer
   for (const x of [-21.6, -6, 7.6, 21.8]) { F.cyl(x, deck, -4.3, 0.09, 0.07, 4.3, LACK.graphit, { seg: 5 }); L.ball(x, deck + 4.4, -4.3, 0.24, FASSADE.licht, { ws: 6, hs: 4 }); }
-}));
+}

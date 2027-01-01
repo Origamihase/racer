@@ -851,6 +851,26 @@ for (const lod of [0, 1]) {
     const pier = von('pierSantaMonica');
     pruefe([-20.5, -14, -7.3, -1.1, 4.6].filter(x => strahl(pier, [x, 1.9, 40])[0].punkt[2] < -8).length >= 3, `Santa Monica, ${lage}: Unter dem Pier ist keine Luft`);
     const gondeln = pier.filter(f => f.punkte.every(p => p[1] > 24 && p[0] < 0)).map(f => linear(f.col));
+    // (Codex, 2.1.2027: Die Felge lief mitten durch den blauen Fallturm, und die linken Schirme standen 1,2 m über die Breite hinaus)
+    const weite = pier.flatMap(f => f.punkte).map(p => p[0]);
+    pruefe(Math.min(...weite) >= -23 && Math.max(...weite) <= 23, `Santa Monica, ${lage}: Der Pier reicht von ${Math.min(...weite).toFixed(2)} bis ${Math.max(...weite).toFixed(2)} m statt ±23 m`);
+    const blau = pier.filter(f => { const [r, , b] = linear(f.col); return b > 1.5 * r && f.punkte.every(p => p[0] < -17 && p[1] > 3.5); });
+    const hoch = f => Math.max(...f.punkte.map(p => p[1])) - Math.min(...f.punkte.map(p => p[1]));
+    const turm = [blau.filter(f => hoch(f) > 10), blau.filter(f => hoch(f) < 2 && f.punkte.every(p => p[1] > 12))].map(teile => new THREE.Box3().setFromPoints(teile.flatMap(f => f.punkte.map(p => new THREE.Vector3(...p)))));
+    const e = [0, 1, 2].map(() => new THREE.Vector3());
+    let [rad, trifft] = [0, 0];
+    for (const f of pier) {
+      const [r, , b] = linear(f.col);
+      if (b > 1.5 * r) continue;
+      for (let i = 0; i < f.idx.length; i += 3) {
+        e.forEach((p, k) => p.set(...f.punkte[f.idx[i + k]]));
+        if (!e.every(p => p.y > 8 && p.x < 1)) continue;
+        rad++;
+        if (turm.some(t => t.intersectsTriangle(new THREE.Triangle(...e)))) trifft++;
+      }
+    }
+    // (der gelbe Kopf sitzt oben auf dem Schaft auf: seine Unterseite, zwei Dreiecke)
+    pruefe(turm.every(t => !t.isEmpty()) && rad > 300 && trifft <= 2, `Santa Monica, ${lage}: ${trifft} von ${rad} Dreiecken des Riesenrads laufen durch den Fallturm`);
     pruefe(gondeln.filter(([r, g]) => r > 3 * g).length >= 4 && gondeln.filter(([r, g, b]) => g > 0.35 && g > 3 * b && r > g).length >= 4, `Santa Monica, ${lage}: Am Rad fehlen rote oder gelbe Gondeln`);
   }
 }
