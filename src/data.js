@@ -702,7 +702,7 @@ export const CHAT = {
   // Running Gags aus dem Stream (Recherche memes-A, die stärksten zuerst), jede Zeile nur, wenn sie zum Moment passt
   // (Stichworte: game.js FACTS) – sonst plaudert der Chat wie immer (Game.updateChat, MEME_SHARE)
   meme: [
-    '[offen] Von den Spenden gehen noch 19 % ans Finanzamt, wie immer 🤓', '[offen] Jetzt wird es eng da oben 👀',
+    '[offen] Von den Spenden gehen noch 19 % ans Finanzamt, wie immer 🤓', '[offen geboten] Jetzt wird es eng da oben 👀',
     '[offen] Nächstes Ziel bitte: bei MIR zuhause! 🏠', '[offen] Nächstes Ziel: irgendwas mit Walte, egal was! 🙌', '[offen] 10,01 schlägt 10,00, Mathe ist brutal',
     '[offen warm hell trocken] Wer bietet auf „irgendwo mit Schatten“? 😎', '[offen] Früher zu Fuß, heute per Navi 😂',
     '[donnerstag] ENDLICH DONNERSTAG 🎉', '[start] Schon live? Rekordpünktlich ⏰',
