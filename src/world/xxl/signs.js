@@ -234,6 +234,9 @@ function postTexture(texts, wM, hM) {
   return toTexture(c);
 }
 
+// So hoch (m) ist auf der Stele ganz unten das Feld mit dem Pfeil. Nur die Schrift darüber liest sich im Linksverkehr und
+// auf der Rückseite wie vorn. Der Pfeil zeigt immer zur Einfahrt (Code-Audit 11, R84-A198: Hinten zeigte er zur Straße).
+const STELE_PFEIL = 0.35 + 20 / PX;
 /**
  * Stele vor dem Park der Ladesäule eines Orts (charge.js CHARGE.stele): hoch und blau wie die Stelen echter Ladeparks,
  * oben der Stecker im weißen Feld so breit wie die Tafel, darunter „Ladesäule“ von unten nach oben zu lesen (so groß,
@@ -282,7 +285,7 @@ function steleTexture(texts, wM, hM) {
   ctx.restore();
   // Im Linksverkehr beide Schriftzüge zurückspiegeln, den Pfeil darunter mit der Straße nach links drehen.
   // Der Name steht senkrecht. Deshalb das Feld über dem Pfeil in den Koordinaten der Leinwand angeben.
-  return schriftTextur(toTexture(c), [[0, 0, w, ay - 0.15 * PX]]);
+  return schriftTextur(toTexture(c), [[0, 0, w, h - STELE_PFEIL * PX]]);
 }
 
 /** Entfernungstafel: Ort links, Kilometer rechtsbündig. */
@@ -435,10 +438,11 @@ export function splitName(name) {
 const boardGeos = new Map();
 /**
  * Tafel samt Pfosten als eine Geometrie mit zwei Gruppen: 0 = Stahl (Rand, Rückseite, Pfosten), 1 = Bildseite (+z,
- * bei der Stele auch −z, von jeder Seite UV 0…1). So kostet eine Tafel zwei Zeichenaufrufe statt acht. Je Größe einmal gebaut und geteilt.
+ * UV 0…1). Mit L.beidseitig (die Stele) trägt auch die Rückseite das Bild, und ihr unterster Streifen dieser Höhe (m)
+ * steht seitenverkehrt. So kostet eine Tafel zwei Zeichenaufrufe statt acht. Je Größe einmal gebaut und geteilt.
  */
 function boardGeo(L) {
-  const key = [L.w, L.h, L.y, L.beidseitig ? 1 : 0, ...L.posts].map((v) => v.toFixed(3)).join(':');
+  const key = [L.w, L.h, L.y, L.beidseitig || 0, ...L.posts].map((v) => v.toFixed(3)).join(':');
   let g = boardGeos.get(key);
   if (g) return g;
   const pos = [];
@@ -459,7 +463,12 @@ function boardGeo(L) {
     const bild = front ? [[0, 0], [1, 0], [1, 1], [0, 1]] : null;
     const hinten = front && L.beidseitig;
     quad(front ? face : steel, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], bild);
-    quad(hinten ? face : steel, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], hinten ? bild : null);
+    if (hinten) {
+      // unten das Feld mit dem Pfeil seitenverkehrt: Er zeigt auf dieselbe Seite der Straße wie vorn
+      const yp = y0 + L.beidseitig, v = L.beidseitig / L.h;
+      quad(face, [x1, y0, z0], [x0, y0, z0], [x0, yp, z0], [x1, yp, z0], [0, 0, -1], [[1, 0], [0, 0], [0, v], [1, v]]);
+      quad(face, [x1, yp, z0], [x0, yp, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], [[0, v], [1, v], [1, 1], [0, 1]]);
+    } else quad(steel, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1]);
     quad(steel, [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0]);
     quad(steel, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0]);
     quad(steel, [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0]);
@@ -521,7 +530,7 @@ function layout0(e) {
     case 'ladesaeule':
       return { w: 1.1, h: 1.15, y: UEBER_AUTOS, posts: [0] };
     case 'ladestele':
-      return { w: CHARGE.stele.w, h: CHARGE.stele.h, y: CHARGE.stele.y, posts: [0], beidseitig: true };
+      return { w: CHARGE.stele.w, h: CHARGE.stele.h, y: CHARGE.stele.y, posts: [0], beidseitig: STELE_PFEIL };
     default: {
       const two = splitName(inSprache(spracheBei(e), () => wort(e.texts[0]))).length > 1;
       return { w: 1.55, h: two ? 1.15 : 0.92, y: UEBER_AUTOS, posts: [-0.5, 0.5] };
