@@ -682,6 +682,39 @@ try {
   await page.keyboard.up('ArrowUp');
   pruefe(gefahren.km > c.km + 3, `nach dem Neuladen fährt der Wagen nicht: ${JSON.stringify({ vorher: c, nachher: gefahren })}`);
 
+  schritt = 'Blitzerfoto';
+  // Zwei Blitze direkt hintereinander. Das nächste Bild darf die erste Aufnahme nicht überschreiben.
+  const blitzbilder = await page.evaluate(() => {
+    const bild = HTMLCanvasElement.prototype;
+    const pinsel = CanvasRenderingContext2D.prototype;
+    const blob = bild.toBlob;
+    const text = pinsel.fillText;
+    const zeilen = new Map();
+    const fotos = [];
+    let nr = 0;
+    try {
+      pinsel.fillText = function (t, ...arg) {
+        if (typeof t === 'string' && t.includes('ERLAUBT')) zeilen.set(this.canvas, t);
+        return text.call(this, t, ...arg);
+      };
+      bild.toBlob = function (...arg) {
+        if (!zeilen.has(this)) return blob.apply(this, arg);
+        // Nur den Aufruf zählen. Im Prüfspiel kein Polaroid einblenden.
+        fotos.push([nr, zeilen.get(this)]);
+      };
+      for (nr = 1; nr <= 3; nr++) {
+        if (nr < 3) __MA.game.ui.photo(130 + nr, '12:0' + nr, 100);
+        __MA.redraw();
+      }
+    } finally {
+      bild.toBlob = blob;
+      pinsel.fillText = text;
+    }
+    return fotos;
+  });
+  const erwartet = [[2, '131 km/h   12:01   ERLAUBT 100'], [3, '132 km/h   12:02   ERLAUBT 100']];
+  pruefe(JSON.stringify(blitzbilder) === JSON.stringify(erwartet), 'Blitzerfoto im falschen Bild oder vertauscht: ' + JSON.stringify(blitzbilder));
+
   // zwei Tabs (Audit 3, Befund 7): Ein zweiter Tab bucht den laufenden Stream des ersten nicht; startet er selbst einen,
   // endet der im ersten Tab und ist genau einmal gebucht
   schritt = 'Zwei Tabs';

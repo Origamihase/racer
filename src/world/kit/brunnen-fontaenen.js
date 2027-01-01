@@ -60,7 +60,7 @@ function vilnius(b) {
   }, Math.PI / 4);
   return [0.49, 1.88];
 }
-function pusteblume(b, { offen }) {
+function* pusteblume(b, { offen }) {
   const y = 0.38;
   const h = offen ? 1.48 : 2.26;
   becken(b, 3.24, y, 0, offen ? 0.81 : 1);
@@ -69,6 +69,7 @@ function pusteblume(b, { offen }) {
   // Kreisringe in Kugelkoordinaten. Kurze Düsen mit breitem Strahl schließen in Romanshorn die Lücken.
   const stufen = offen ? 4 : 9;
   for (let i = 0; i < stufen; i++) {
+    if (i % 2 === 0) yield;
     const t = (i + 0.36) * (offen ? 1.75 : Math.PI) / stufen;
     const r = Math.sin(t);
     const v = Math.cos(t);

@@ -156,10 +156,11 @@ const BAU = {
   pretoria, hochstrahl, kuppel, musik, sanssouci, petersplatz, trevi, stufen,
 };
 
-export function vorbild(b, pass) {
+export function* vorbild(b, pass) {
   const r = FOUNTAIN_R[pass.kind];
   paving(b, r - 0.05);
-  const [water, h, frontal] = BAU[pass.extra](b, pass, rng(137));
+  const bau = BAU[pass.extra](b, pass, rng(137));
+  const [water, h, frontal] = typeof bau.next === 'function' ? yield* bau : bau;
   return {
     w: 2 * r, d: 2 * r, h, r, water, size: r > 5 ? 'gross' : r < 3 ? 'klein' : 'stadt',
     oneSided: frontal ?? ['bedriegertjes', 'kunz', 'rawa', 'trevi', 'stufen'].includes(pass.extra),

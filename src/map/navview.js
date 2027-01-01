@@ -2526,7 +2526,8 @@ export class NaviScreen {
       ctx.fillText(odo, x + bw - 16, mid);
       ctx.textAlign = 'left';
       ctx.fillStyle = '#a2f9ef';
-      ctx.fillText(shrink(ctx, nav.wait || '⏳ Warte auf das nächste Gebot …', bw - ow - 50, 600, 20, 16), x + 16, mid);
+      const room = bw - ow - 50;
+      ctx.fillText(shrink(ctx, nav.wait || '⏳ Warte auf das nächste Gebot …', room, 600, 20, 16), x + 16, mid, room);
       return;
     }
     const pl = places[trip.target];
@@ -2553,7 +2554,8 @@ export class NaviScreen {
     ctx.fillText(right, x + bw - 16, mid - 1);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#a2f9ef';
-    ctx.fillText(shrink(ctx, need <= room ? goal : '⛲ ' + pl.name, room, 700, 21, 15), x + 16, mid - 1);
+    const text = need <= room ? shrink(ctx, goal, room, 700, 21, 15, need) : shrink(ctx, '⛲ ' + pl.name, room, 700, 21, 15);
+    ctx.fillText(text, x + 16, mid - 1, room);
     this.drawProgress(ctx, trip.target, x + 16, cy + bh - 5, bw - 32, km);
   }
 
@@ -2669,13 +2671,14 @@ function naviLineSim(ins, hop) {
 const ZEICHEN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜabcdefghijklmnopqrstuvwxyzäöüß0123456789 .,-·';
 const SCHRIFTEN = [[600, 20, 29, ZEICHEN], [700, 24, 34, ZEICHEN], [700, 15, 21, '⛲' + ZEICHEN]];
 
-/** Text in die Breite: erst die Schrift von px bis minPx verkleinern, dann kürzen (setzt ctx.font). */
-function shrink(ctx, text, maxW, weight, px, minPx) {
-  for (let size = px; size >= minPx; size--) {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    if (ctx.measureText(text).width <= maxW) return text;
-  }
-  return fit(ctx, text, maxW);
+/** Einmal in der kleinsten Schrift messen. Rundungsreste fängt die Breite bei fillText ab. */
+function shrink(ctx, text, maxW, weight, px, minPx, gemessen) {
+  ctx.font = `${weight} ${minPx}px ${FONT}`;
+  const breite = gemessen ?? ctx.measureText(text).width;
+  if (breite > maxW) return fit(ctx, text, maxW);
+  const size = breite > 0 ? clamp(Math.floor(minPx * maxW / breite), minPx, px) : px;
+  if (size !== minPx) ctx.font = `${weight} ${size}px ${FONT}`;
+  return text;
 }
 
 function clock(min) {

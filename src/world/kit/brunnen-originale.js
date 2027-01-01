@@ -494,11 +494,12 @@ function koblenz(b) {
 }
 
 // Lunabrunnen: Achteck auf breiten Stufen, darin der grüne Bronzebrunnen mit zwei Schalen und einem Kelch voller Köpfe.
-function lueneburg(b) {
+function* lueneburg(b) {
   const { F } = b;
   stufen(b, 8, [4.08, 3.62, 3.16], 0.15);
   const wy = 1.3;
   wanne(b, 2.36, 0.54, wy, { n: 8, t: 0.22 });
+  yield;
   roh(b, () => {
     F.lathe(0, 0, 0, [[0.52, 0.7], [0.48, 1.36], [0.24, 1.52], [0.22, 1.9], [0.4, 2.08]], PATINA, { seg: 14, ks: [0.8, 1, 0.92, 1, 0.95] });
     const eins = teller(b, 2.02, 1.12, 0.32, PATINA);
@@ -514,6 +515,7 @@ function lueneburg(b) {
       bogen(b, [0, 3.64, 0.1], [0, 0.05, 0.16], zwei, 0.014);
     }));
   });
+  yield;
   figureAt(b, 0, 4.0, 0, 0, 1.3);
   return [wy, 5.6];
 }
