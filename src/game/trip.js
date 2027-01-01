@@ -1598,9 +1598,17 @@ export class Trip {
     const found = [];
     const s = this.s;
     const ex = parkExcursion();
-    const add = (pk, m, realM, km, hop, fork = null) => {
-      if (!found.some((r) => r.park === pk)) found.push({ park: pk, post: -1, name: PARKS[pk].name, node: PARKS[pk].node, m, realM, km, hop, planned: pk === this.stop, fork });
+    const add = (pk, m, realM, km, hop, fork = null, ansageKm = km) => {
+      if (!found.some((r) => r.park === pk)) found.push({ park: pk, post: -1, name: PARKS[pk].name, node: PARKS[pk].node, m, realM, km, ansageKm, hop, planned: pk === this.stop, fork });
       return found.length >= n;
+    };
+    // m Meter voraus abfahren und hinein (r: der Weg bis dorthin): Rampe und Abstecher sind echte Straße. Gezählt ist hier bis
+    // zum Halt in der Bucht, beim angelegten Park und beim Abstecher (detour) bis zum Haltepunkt davor. OMI nennt immer den
+    // Weg bis dorthin (ansageKm, akku.js wo). (Code-Audit 11 R84-A190, 1.1.2027, Fund von Codex: An der Grenze zum nächsten
+    // Kilometer hieß derselbe Stopp „in 44 Kilometern“ und nach dem Einplanen „in 45“, ohne dass der Wagen fuhr)
+    const hinein = (pk, m, r, km, fork) => {
+      const w = km + J.ramp / 1000 + ex.km;
+      return add(pk, m + J.ramp + ex.m, r.realM + J.ramp + ex.m, w, r.hop, fork, w - PARK_STOP_AFTER / 1000);
     };
     // die Ladesäule eines Orts auf dem Weg (place); mit geplantem Stopp nur dieser
     const addPost = (c) => {
@@ -1637,9 +1645,8 @@ export class Trip {
         // der Park liegt nicht mehr am Weg
         if (f.branch && f.s - s < J.lock + weit && !f.branch.sections.some((q) => q.kind === 'park' && q.park === pk)) continue;
         if (knapp(f)?.plan === 'stay') continue;
-        // abfahren und hinein: Rampe und Abstecher sind echte Straße
         const r = this.reach(f.s);
-        if (add(pk, f.s - s + J.ramp + ex.m, r.realM + J.ramp + ex.m, r.km + J.ramp / 1000 + ex.km, r.hop, f)) return;
+        if (hinein(pk, f.s - s, r, r.km, f)) return;
       }
       // hinter dem Geplanten geradeaus weiter (ohne Ziel kennt die Fahrt nur ihren Horizont)
       const last = P.legs.length ? P.legs[P.legs.length - 1].sec : this.section;
@@ -1651,7 +1658,7 @@ export class Trip {
       let de = last.fork.de;
       for (let guard = 0; guard < 80 && km < WALK_KM; guard++) {
         const pk = parkAt(deTo(de));
-        if (pk >= 0 && (guard > 0 || !last.fork.taken) && add(pk, m + J.ramp + ex.m, r.realM + J.ramp + ex.m, km + J.ramp / 1000 + ex.km, r.hop, guard ? null : last.fork)) return;
+        if (pk >= 0 && (guard > 0 || !last.fork.taken) && hinein(pk, m, r, km, guard ? null : last.fork)) return;
         const st = straight(de);
         if (st < 0) break;
         const e = deEdge(st);

@@ -31,7 +31,7 @@ function kmWords(km) {
 function wo(q) {
   if (q.ausfahrt <= Math.max(parkBoard(q.fork), NEAR_M)) return (q.post >= 0 ? 'hinter' : 'an') + ' der nächsten Ausfahrt';
   if (q.m <= BOARD_M && q.m - q.realM < 1) return 'in ' + fmtRoad(Math.max(q.m, 10)).replace('m', 'Metern');
-  return 'in ' + kmWords(q.km);
+  return 'in ' + kmWords(q.ansageKm ?? q.km);
 }
 /**
  * Akku-Karte des Mittelbildschirms (Akku.lowBattery, Game.screenState lowBattery): unter at[0] Prozent „Akku fast leer“,
@@ -72,7 +72,7 @@ const gleich = (a, b) => a.park === b.park && a.post === b.post;
  */
 export const AKKU_HOST = [
   'player', 'oha', 'world', 't', 'running', 'over', 'tv', 'halt', 'offAutobahn', 'up', 'touchUI', 'device', 'ui', 'audio', 'eco', 'stats',
-  'say', 'sayHeld', 'szeneTon', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat', 'kaugummi', 'markt', 'wayHint', 'navi', 'auction',
+  'say', 'sayHeld', 'speech', 'szeneTon', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat', 'kaugummi', 'markt', 'wayHint', 'navi', 'auction',
 ];
 
 export class Akku {
@@ -118,6 +118,7 @@ export class Akku {
     // gedauert hatte – der Wagen fuhr auf dem Umweg zu einem nicht mehr erreichbaren Park leer)
     this.recheck = 0;
     this.keep = null;
+    this.planSatz = null; // OMIs Satz zum Plan, der gilt: der jüngste (melde)
   }
 
   // Die Freigabe in xxlStep kann noch im selben Bild nach offerHint kommen.
@@ -405,7 +406,26 @@ export class Akku {
   ohnePlan(text, stale = 8, suche = '') {
     const trip = this.g.world.trip();
     const satz = () => (suche && this.anlass() ? `${text} ${suche}` : text);
-    this.g.say(satz(), 'think', { priority: false, vorn: true, stale, wortlaut: () => (trip.stop < 0 && trip.post < 0 ? satz() : null) });
+    this.melde(text, satz(), 'think', () => (trip.stop < 0 && trip.post < 0 ? satz() : null), { priority: false, vorn: true, stale });
+  }
+
+  /**
+   * OMI sagt, was mit dem Ladestopp ist: einmal, und was zuletzt gilt. Von mehreren Sätzen, die noch warten, zählt nur der
+   * jüngste. Sagt sie genau das gerade (was: derselbe Platz, dieselbe Absage), auch schon im Gong davor, bleibt es dabei.
+   * (Codex beim Gegenprüfen von Code-Audit 11, R84-A192, 1.1.2027: Jeder Satz fragte nur, ob der Plan noch stimmt. Wer dreimal
+   * L drückte – einplanen, streichen, wieder einplanen –, hörte „Ladestopp eingeplant …“ zweimal hintereinander, jedes Mal mit
+   * Gong, nach viermal L zweimal „Ladestopp gestrichen.“)
+   */
+  melde(was, text, miene, wortlaut, opts) {
+    const laut = this.g.speech?.current?.opts.wortlaut;
+    if (laut?.plan === was) {
+      this.planSatz = laut;
+      return;
+    }
+    const satz = () => (this.planSatz === satz ? wortlaut() : null);
+    satz.plan = was;
+    this.planSatz = satz;
+    this.g.say(text, miene, { ...opts, wortlaut: satz });
   }
 
   /**
@@ -605,8 +625,11 @@ export class Akku {
     // (liegt der Ort abseits des Wegs, ist er ein Abstecher: trip.restsAhead, wenn am Weg nichts in Reichweite ist)
     if (r.post >= 0) trip.setPost(r.post, !!r.abstecher);
     else trip.setStop(r.park);
+    // (Liegt er hinter dem Ziel, kennt nextRest ihn erst nach der Ankunft: Bis dahin gilt der Weg, mit dem er gewählt wurde.
+    // Codex beim Gegenprüfen von Code-Audit 11, R84-A195, 1.1.2027: Ohne ihn galt nach der Ankunft jeder Weg als neu, und OMI
+    // strich den Park elf Sekunden nach L als „auf dem neuen Weg zu weit“, mit 28 % Akku für 24 % Bedarf)
     const halt = trip.nextRest();
-    this.stoppS = halt && halt.planned ? trip.s + halt.m : -Infinity;
+    this.stoppS = trip.s + (halt?.planned ? halt : r).m;
     this.g.ui.dropKey('ladestopp');
     this.g.stats.stopsPlanned++;
     // (lautet, wie es ist, wenn OMI spricht: die Kilometer von dann; ist der Stopp inzwischen erreicht, gestrichen oder
@@ -621,7 +644,7 @@ export class Akku {
       const q = trip.nextRest();
       return q && q.planned && q.park === r.park && q.post === r.post ? fillTemplate(A.set, { park: q.name, wo: wo(q) }) : satz;
     };
-    this.g.say(satz, 'happy', { wortlaut });
+    this.melde(`${r.park} ${r.post}`, satz, 'happy', wortlaut);
   }
 
   /**

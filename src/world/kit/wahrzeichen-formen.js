@@ -105,8 +105,13 @@ export const scaleP = (pts, sx, sz = sx) => pts.map(([x, z]) => [x * sx, z * sz]
  * o.top / o.bottom: Deckel (oben standardmäßig zu, aus der Nähe unten auch an Dächern und hoch oben: Bau.dach, hochOben),
  * o.capCol: seine Farbe. o.g: Verlauf [unten, oben] über alle Ringe. col: eine Farbe oder eine je Band. o.hell: je Seite,
  * ob dort nachts Licht brennt (nur G, siehe fensterband; der Grundriss muss dafür schon nach außen zeigen: outward).
+ * (Die Formen hier rechnen viel, ehe sie etwas ablegen: Beim Bauen in Teilen kommen sie erst beim Zeichnen dran, Bau.danach.)
  */
 export function loft(part, rings, col, o = {}) {
+  part.bau.danach(() => mantel(part, rings, col, o));
+  return part;
+}
+function mantel(part, rings, col, o) {
   const n = rings[0][0].length;
   const solid = rings.find(([p]) => Math.abs(area2(p)) > 1e-9);
   const rev = solid ? area2(solid[0]) < 0 : false;
@@ -186,7 +191,6 @@ export function loft(part, rings, col, o = {}) {
   if (o.top !== false) cap(R[R.length - 1], true, o.capCol ?? last);
   const auf = R.at(-1)[0][1] > R[0][0][1]; // (von oben nach unten laufen nur Innenwände: Ihr Deckel verschlösse den Hof)
   if (o.bottom ?? (auf && (part.bau.haut || part.hochOben(...R[0][0])))) cap(R[0], false, Array.isArray(col) ? col[0] : col);
-  return part;
 }
 
 /** Senkrechtes Prisma über dem Grundriss pts von y0 bis y1 (Optionen wie loft). */
@@ -218,6 +222,9 @@ export function querschnitt(rings, y) {
  * o.licht: false bleibt dunkel (Fugen, Zierstreifen), true ist überall hell, o.smooth und o.g wie bei loft.
  */
 export function fensterband(b, ring, y0, y1, zeile, col, o = {}) {
+  b.danach(() => felder(b, ring, y0, y1, zeile, col, o));
+}
+function felder(b, ring, y0, y1, zeile, col, o) {
   const [unten, oben] = typeof ring === 'function' ? [ring(y0), ring(y1)] : [ring, ring];
   const n = unten.length;
   const lang = unten.map((p, i) => Math.hypot(unten[(i + 1) % n][0] - p[0], unten[(i + 1) % n][1] - p[1]));
@@ -260,6 +267,9 @@ export function bands(b, pts, y0, y1, step, h, col, o = {}) {
  * Licht, ein Schlitz geht über viele Geschosse (nah stehen zwei, wo fern einer steht: dieselbe Spalte).
  */
 export function slots(b, pts, y0, y1, step, sw, col, o = {}) {
+  b.danach(() => schlitze(b, pts, y0, y1, step, sw, col, o));
+}
+function schlitze(b, pts, y0, y1, step, sw, col, o) {
   const p = outward(pts);
   const e = o.e ?? 0.08;
   const margin = o.margin ?? step / 2;
@@ -325,6 +335,9 @@ export function terrain(b, xs, zs, hf, cf, kf = null, { closed = [] } = {}) {
     front: top(xs.map((x) => [x, zs[0]])), back: top(xs.map((x) => [x, zs[zs.length - 1]])),
     left: top(zs.map((z) => [xs[0], z])), right: top(zs.map((z) => [xs[xs.length - 1], z])),
   });
+  b.danach(() => gitter(b, xs, zs, hf, cf, kf));
+}
+function gitter(b, xs, zs, hf, cf, kf) {
   const nx = xs.length - 1;
   const P = [];
   const N = [];

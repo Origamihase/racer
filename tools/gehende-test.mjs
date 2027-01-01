@@ -17,7 +17,8 @@
 //    - frei bleibt es vor jedem Brunnen (BrunnenTV), am Kaugummiautomaten und Ladepark, in der Parklücke und vor der ersten
 //      Hütte des Weihnachtsmarkts (dort steigt Mini Adam aus) und wo die Fans stehen;
 //    - wer sitzt, sitzt auf etwas; nachts sind viel weniger unterwegs und keine Kinder;
-//    - es sind viel mehr Leute als vorher, und derselbe Ort hat immer dieselben (kein Wurf aus der Zufallsfolge des Spiels).
+//    - es sind viel mehr Leute als vorher, und derselbe Ort hat immer dieselben (kein Wurf aus der Zufallsfolge des Spiels),
+//    - geplant wird in kleinen Teilen: Keiner prüft mehr als 400 Stellen, an denen jemand stehen oder gehen könnte.
 // Dass niemand in Stufen, Kübeln und Auslagen der Häuser steht oder geht, prüft tools/vorbau-test.mjs, wie sie sich bewegen,
 // tools/leben-test.mjs.
 import { readFileSync } from 'node:fs';
@@ -32,7 +33,6 @@ const { lebenPlanen, WEG } = await import('../src/world/kit/stadtleben.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { BUCHT_RAND } = await import('../src/world/xxl/marktbucht.js');
-const { amStueck } = await import('../src/util.js');
 
 // [Nummer, Zahl der Teile]: Dieser Lauf prüft jeden wievielten Ort?
 const [TEIL, TEILE] = (process.env.GEHENDE_TEIL ?? '1/3').split('/').map(Number);
@@ -120,16 +120,27 @@ const summe = { orte: 0, vorher: 0, tag: 0, nacht: 0 };
 const eng = { steht: 9, geht: 9, paar: 9, spur: 9 };
 const los = { dorf: [], klein: [], stadt: [], gross: [] };
 let gezogen = 0;
-/** Plant das Leben eines Orts wie city.js aufbau, zählt die Würfe aus Math.random. */
+// So oft sieht ein Teil von lebenPlanen nach, was an einer Stelle steht: gezählt an einer Hülle weit weg von allem, die jedes Mal
+// mit drankommt. meiste: [am öftesten, Ort]
+let stellen = 0;
+let meiste = [0, ''];
+const WEIT_WEG = Object.defineProperty([1e6, 1e6, 1e6, 1e6], 0, { get: () => (stellen++, 1e6) });
+/** Plant das Leben eines Orts wie city.js aufbau, zählt die Würfe aus Math.random und die Stellen je Teil. */
 function plane(plan, uhr) {
   const spot = plan.fountains[0] && plan.squares[0] ? fanSpot(plan, city.fanExt()) : null;
   const fans = city.fanExt();
   const platz = spot ? [[spot.x + fans[0] - 0.3, spot.x + fans[1] + 0.3, spot.z + fans[2] - 0.3, spot.z + fans[3] + 0.3]] : [];
   const wurf = Math.random;
   Math.random = () => (gezogen++, wurf());
-  const leben = amStueck(lebenPlanen(plan, city.info, { uhr, platz }));
+  const gen = lebenPlanen(plan, city.info, { uhr, platz: [...platz, WEIT_WEG] });
+  let teil;
+  do {
+    stellen = 0;
+    teil = gen.next();
+    if (stellen > meiste[0]) meiste = [stellen, plan.place.name];
+  } while (!teil.done);
   Math.random = wurf;
-  return { ...leben, platz };
+  return { ...teil.value, platz };
 }
 function pruefe(wo, plan, { leute, platz }, nachts) {
   const fest = steht(plan);
@@ -240,6 +251,9 @@ for (const [i, place] of places.entries()) {
   }
 }
 ok(gezogen === 0, `das Stadtleben zieht ${gezogen} Zahlen aus Math.random`);
+// (Der Ort entsteht Bild für Bild, xxl/raten.js: Mit der Runde um den Baum am Platz prüfte ein Teil 1254 Stellen, bis zu 20 ms am
+// Stück. Code-Audit 11, R84-A189, 1.1.2027)
+ok(meiste[0] > 50 && meiste[0] < 400, `${meiste[1]}: Ein Teil der Planung prüft ${meiste[0]} Stellen (höchstens 400)`);
 const schnitt = (l) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
 ok(summe.tag > 2.2 * summe.vorher, `nur ${summe.tag} Leute zu den ${summe.vorher} des Plans dazu`);
 for (const [size, soll] of [['dorf', 8], ['klein', 14], ['stadt', 20], ['gross', 22]]) ok(schnitt(los[size]) > soll, `${size}: nur ${schnitt(los[size]).toFixed(1)} Leute mehr je 100 m`);

@@ -66,8 +66,8 @@ function lederball(F, r, nah) {
     const mitte = norm(ecken.reduce((s, e) => s.map((w, i) => w + e[i]), [0, 0, 0]));
     const rand = nah ? ecken.flatMap((e, i) => [e, norm(e.map((w, j) => w + ecken[(i + 1) % ecken.length][j]))]) : ecken;
     const n = rand.length;
-    const P = [0, r, 0].map((w, i) => w + mitte[i] * r);
-    const N = [...mitte];
+    let P = [0, r, 0].map((w, i) => w + mitte[i] * r);
+    let N = [...mitte];
     // t: Anteil des Wegs von der Mitte des Felds zum Rand, k: Abstand vom Mittelpunkt des Balls, kipp: Wölbung im Licht
     const ring = (t, k, kipp) => {
       for (const e of rand) {
@@ -91,7 +91,8 @@ function lederball(F, r, nah) {
     ring(0.6, 1, 0);
     ring(innen, 0.993, 0.5);
     F.mesh(P, N, [...faecher, ...band(1, 1 + n)], farbe);
-    P.length = N.length = 0;
+    // (neue Listen, denn die alten liest der Eimer vielleicht erst später: Bau.zeichne)
+    [P, N] = [[], []];
     ring(innen, 0.993, 0);
     ring(1, 0.972, 0);
     F.mesh(P, N, band(0, n), NAHT);

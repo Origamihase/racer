@@ -22,7 +22,7 @@
 //   KLICK_AB=startzeit  die beiden Listen im Titel und auf dem Handy in der Pause
 //   KLICK_AB=szenen      nur Navi-Ansage, Kaugummiautomat und Weihnachtsmarkt auf dem Handy (ebenso)
 import { KAUF_TEXT } from '../src/game/marktkauf.js';
-import { nodes, nodeTitle } from '../src/map/graph.js';
+import { nodes, nodeTitle, places } from '../src/map/graph.js';
 import { RAHMEN } from '../src/data.js';
 import { chromium } from 'playwright';
 import { dirname, join, resolve } from 'node:path';
@@ -603,10 +603,13 @@ const IM_ADVENT = () => {
  * Ebenso die Abrechnung einer Runde, der Hinweis, wer den Rahmen gekauft hat, und ein Untertitel mit langem Namen.
  * (Code-Audit 11, R84-A187, 1.1.2027: In 568 × 320 ragte „Schäden −1.200 € (16 Kratzer)“ 49 Bildpunkte aus dem Kasten,
  * in 640 × 360 noch 32, und im kleinen Fenster am Rechner brach „Pappkartonh|aufen“ im Wort)
+ * Und die Zeile mit dem neuen Ziel. (Code-Audit 11, R84-A193, 1.1.2027: In 640 × 360 stand dort dreieinhalb Sekunden
+ * lang nur „📍 Neues Ziel: … · 7.035 km“, ohne den Namen)
  */
 async function naviAmHandy() {
   const wort = (t) => Math.max(...t.split(/[\s-]+/).map((w) => w.length));
   const namen = [...new Set(nodes.map(nodeTitle))].sort((a, b) => wort(b) - wort(a)).slice(0, 60);
+  const orte = places.map((p) => p.name).sort((a, b) => b.length - a.length).filter((n, i) => i % 9 === 0);
   const vorher = page.viewportSize();
   const schlecht = [];
   await page.evaluate(() => {
@@ -641,7 +644,7 @@ async function naviAmHandy() {
   for (const [width, height] of [[568, 320], [640, 360], [667, 325], [740, 360], [844, 390], [360, 560], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await ruhe();
-    const aus = await page.evaluate(([namen, rahmen]) => {
+    const aus = await page.evaluate(([namen, rahmen, orte]) => {
       const { ui } = __MA;
       const aus = [];
       for (const head of namen) {
@@ -668,8 +671,22 @@ async function naviAmHandy() {
         aus.push(...window.__kpText(ui.rahmenEl.querySelector('.rahmen-caption')));
       });
       for (const alt of ui.rahmenList.splice(0)) alt.el.remove();
+      // ein neues Ziel in der Zeile oben: „Neues Ziel:“ steht nur da, wo daneben der ganze Name Platz hat
+      const ziel = {};
+      const navi = Object.create(__MA.game.navi, { shown: { value: ziel }, target: { value: ziel }, distance: { value: '7.035\u00a0km' }, gebotText: { value: '90\u00a0€' }, bidder: { value: 'Kaffeekassenheld' } });
+      const spiel = Object.create(__MA.game, { navi: { value: navi } });
+      for (const name of orte) {
+        Object.assign(ziel, { name, goal: 'Brunnen, ' + name });
+        ui.newsT = 3;
+        ui.lastHud = 0;
+        ui.update(0.001, spiel);
+        const { textContent: text, scrollWidth, clientWidth } = ui.naviTarget;
+        if (!text.includes(name)) aus.push(`„${name}“ fehlt in „${text}“`);
+        else if (scrollWidth > clientWidth + 1 && text.includes('Neues Ziel')) aus.push(`„${text}“ abgeschnitten`);
+      }
+      ui.newsT = 0;
       return aus;
-    }, [namen, RAHMEN]);
+    }, [namen, RAHMEN, orte]);
     if (aus.length) schlecht.push(`${width} × ${height}: ${aus.length}-mal, etwa ${aus.slice(0, 3).join(', ')}`);
   }
   await page.setViewportSize(vorher);
@@ -678,7 +695,7 @@ async function naviAmHandy() {
     __MA.view = 'cockpit';
     __MA.step(0.5, 1 / 30, false);
   });
-  pruefe(!schlecht.length, `Handy: Navi-Ansage in der Drohnenansicht, Abrechnung der Runde, gekaufter Rahmen: ${schlecht.join(' · ')}`);
+  pruefe(!schlecht.length, `Handy: Navi-Ansage in der Drohnenansicht, Abrechnung der Runde, gekaufter Rahmen, neues Ziel: ${schlecht.join(' · ')}`);
 }
 
 /**

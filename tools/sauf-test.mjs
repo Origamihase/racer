@@ -27,7 +27,7 @@ Math.random = () => (gezogen++, saat());
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { STREET, aabb, segHitsBox, sightBlockers, steleBlockers } = await import('../src/world/kit/layout.js');
-const { SAUF, saufHoehe, saufStellen } = await import('../src/world/kit/sauf.js');
+const { SAUF, saufHoehe, saufRaten, saufStellen } = await import('../src/world/kit/sauf.js');
 const { lebenPlanen } = await import('../src/world/kit/stadtleben.js');
 const { places, townLen, spotIn } = await import('../src/map/graph.js');
 const { postAt } = await import('../src/map/parks.js');
@@ -77,6 +77,10 @@ for (const p of FR) {
       schilder += L.length;
       ok(L.some((q) => q.art === 'bus'), `${wo}: kein „SAUF BUS“`);
       ok(plan.len < 400 || L.some((q) => q.art === 'riverains'), `${wo}: kein „SAUF RIVERAINS“`);
+      // (gesucht in Raten: In Nîmes rechnete die Suche 15 ms am Stück, Code-Audit 11, R84-A189)
+      let teile = 1;
+      for (const gen = saufRaten(plan, stadt.info); !gen.next().done;) teile++;
+      ok(plan.len < 400 || teile >= plan.len / 64, `${wo}: Die Suche nach den Plätzen gibt auf ${Math.round(plan.len)} m nur ${teile - 1}-mal ab`);
       const halte = plan.items.filter((it) => /^(bus|cityBus|tram)Stop$/.test(it.name) && it.x > STREET.curbR).map((it) => -it.z);
       if (halte.length) {
         vorHalt++;

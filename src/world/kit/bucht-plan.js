@@ -110,6 +110,9 @@ export function buchtPlan(plan, bucht, { platz, h, schild, kleid, unten, gehalte
   // (in der Allee der Großstadt parken sie unter den Kronen, zwischen den Stämmen)
   const stehtAmRand = gehalten ? (it) => aabb(it.fp.thin ?? it.fp) : platz.huelle;
   const amRand = [...plan.items.filter(platz.fest).map(stehtAmRand), ...(gehalten ?? [])].filter((b) => touches(b, [sx(1, 0), bucht.rand, -strasse.len, 0]));
+  // Die Autos auf dieser Seite, in der Reihenfolge des Plans: einmal gesucht, denn gefragt wird für jede Stelle, alle 10 cm eine
+  // (Code-Audit 11, R84-A189, 1.1.2027: Dafür ging jedes Mal der ganze Ort durch, bis zu 37 ms in einem Bild)
+  const wagen = plan.items.filter((q) => infoOf(q.name).kind === 'car' && q.x > sx(1, 0));
   /** Auto name mit dem Heck bei u, seine rechte Seite aussen Meter hinter dem Bordstein; null: Dort ist kein Platz. */
   const parke = (name, u, aussen = AUTOS.aussen) => {
     const { w, d } = infoOf(name);
@@ -117,7 +120,7 @@ export function buchtPlan(plan, bucht, { platz, h, schild, kleid, unten, gehalte
     if (strasse.leer.some((q) => q.side > 0 && u < q.u1 + AUTOS.tor && u1 > q.u0 - AUTOS.tor)) return null;
     const lack = kleid(name);
     const [z, weit] = [-(u + u1) / 2, (q) => Math.abs(q.z + (u + u1) / 2)];
-    const reihe = plan.items.filter((q) => infoOf(q.name).kind === 'car' && q.x > sx(1, 0) && weit(q) < AUTOS.bunt).sort((p, q) => weit(p) - weit(q));
+    const reihe = wagen.filter((q) => weit(q) < AUTOS.bunt).sort((p, q) => weit(p) - weit(q));
     if (reihe.some((q) => weit(q) < (infoOf(q.name).d + d) / 2 + AUTOS.luft)) return null;
     const bunt = reihe.filter((q) => q.name !== 'carDelivery');
     const nahe = [...bunt.filter((q) => q.z > z).slice(0, 2), ...bunt.filter((q) => q.z <= z).slice(0, 2)];
@@ -131,6 +134,7 @@ export function buchtPlan(plan, bucht, { platz, h, schild, kleid, unten, gehalte
       platz.weg(it);
       return null;
     }
+    wagen.push(it);
     amRand.push(b);
     unten.push(b);
     autos.push({ name, u0: u, u1 });

@@ -15,6 +15,7 @@ import { hashKey } from './ortsprofil.js';
 import { PAL } from './palette.js';
 import { css } from '../../models/piktogramme.js';
 import { sunUniforms } from '../../curve.js';
+import { amStueck } from '../../util.js';
 
 /**
  * Maße in m: Durchmesser des runden Schilds, Unterkante der Tafel, Abstand der beiden, Höhe der Tafel je Art. Die Tafel hängt
@@ -49,7 +50,10 @@ const BLICKE = [9, 14, 20, 28];
  * Plätze der Schilder im fertigen Plan eines Orts (layout.js planOrt): [{ art, x, y, z, u }], außerhalb Frankreichs [].
  * info: Angaben der Bausteine; masten: [{ u, x }], was der Straßenbau sonst noch an den Rand stellt (xxl/towns.js poles).
  */
-export function saufStellen(plan, info, masten = []) {
+export const saufStellen = (...a) => amStueck(saufRaten(...a));
+
+/** Wie saufStellen, in Raten (city.js planOrt): In einem langen Ort misst die Suche einige tausend Stellen, am Stück 15 ms. */
+export function* saufRaten(plan, info, masten = []) {
   const { place, len } = plan;
   if (place?.cc !== 'FR' || !plan.squares || !len) return [];
   const rechts = plan.items.filter((it) => it.fp.cx > STREET.curbR);
@@ -95,9 +99,10 @@ export function saufStellen(plan, info, masten = []) {
   };
   const out = [];
   // (nur, wo es von mindestens zwei der vier Stellen aus zu sehen ist)
-  const setze = (art, lo, hi, malus) => {
+  const setze = function* (art, lo, hi, malus) {
     let best = null;
     for (let u = Math.ceil(lo); u <= hi; u++) {
+      if (u % 64 === 0) yield;
       if (u < SAUF.rand || u > len - SAUF.rand || out.some((s) => Math.abs(s.u - u) < SAUF.reihe)) continue;
       const g = guete(u, art);
       if (g === null || g > 2) continue;
@@ -109,17 +114,21 @@ export function saufStellen(plan, info, masten = []) {
   };
   // (ohne Haltestelle und Autos steht es irgendwo im Ort, in jedem woanders)
   const irgendwo = (u) => ((wurf + u * 7919) % 101) / 50;
-  welche(len).forEach((art, k) => {
-    const mitte = (len * (k + 0.5)) / welche(len).length;
+  const arten = welche(len);
+  for (const [k, art] of arten.entries()) {
+    const mitte = (len * (k + 0.5)) / arten.length;
+    let steht = false;
     if (art === 'bus') {
       const [von, bis] = SAUF.halt;
-      const nah = halte.slice().sort((a, b) => Math.abs(a - mitte) - Math.abs(b - mitte));
-      if (nah.some((h) => setze(art, h - bis, h - von, (u) => (h - u) / 20))) return;
+      for (const h of halte.slice().sort((a, b) => Math.abs(a - mitte) - Math.abs(b - mitte))) {
+        steht = yield* setze(art, h - bis, h - von, (u) => (h - u) / 20);
+        if (steht) break;
+      }
     }
     // ein Parkverbot, hinter dem die Anwohner stehen
     const parkt = (u) => (art === 'riverains' && !wagen.some((w) => w > u && w < u + 14) ? 2 : 0);
-    setze(art, 0, len, (u) => irgendwo(u) + parkt(u) + Math.abs(u - mitte) / len);
-  });
+    if (!steht) yield* setze(art, 0, len, (u) => irgendwo(u) + parkt(u) + Math.abs(u - mitte) / len);
+  }
   return out.sort((a, b) => a.u - b.u);
 }
 
