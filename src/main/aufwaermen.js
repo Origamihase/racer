@@ -242,6 +242,9 @@ function* warmPrograms() {
     renderer.render(compScene, compCam);
     titel = true;
     yield WARTE; // ab hier steht sein Bild, und der Rest kommt ebenso (ginge er schon in Auftrag, wartete das Bild auf ihn)
+    // Auch hier zuerst die Schatten: Hinter dem Auftrag wartete beim ersten Besuch ein einziges Programm 0,9 s auf alle anderen
+    yield* welt.fern(m.sky.far, tesla.root);
+    if (m.quality.shadows) yield* welt.schatten(m.worldRT);
     welt.auftrag(m.worldRT, camera);
     yield;
     // (Spiegel, Seitenfenster und Rückfahrkamera blenden den Wagen aus; seine Innenraumleuchte zählt trotzdem mit,
@@ -251,8 +254,6 @@ function* warmPrograms() {
     renderer.compile(facecam.quadScene, facecam.quadCam);
     renderer.compile(postScene, compCam);
     yield;
-    yield* welt.fern(m.sky.far, tesla.root);
-    if (m.quality.shadows) yield* welt.schatten(m.worldRT);
     yield* welt.zeichnen(m.worldRT);
     yield* innen.zeichnen(null);
     yield* studio.zeichnen(facecam.rt);
