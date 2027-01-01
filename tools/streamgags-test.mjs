@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fmtNum, fmtCent } from '../src/util.js';
 import { vorOrt } from '../src/ortsform.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { SCHOENNBRUN, ABSPANN_REISE, GAGS, SHOP, shopPrice, fillTemplate, viewerName } from '../src/data.js';
+import { SCHOENNBRUN, ABSPANN_REISE, GAGS, SHOP, shopPrice, fillTemplate } from '../src/data.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { SPORT } from '../src/game/rubriken.js';
 import { drawSchoennbrunLogo } from '../src/ui/schoennbrun.js';
@@ -1213,17 +1213,20 @@ function fakeGame(secs, { gate = true } = {}) {
 }
 
 // --- Grundregel: mit und ohne Gags derselbe Stream -----------------------------------------------------------------
-// (Zweimal hört der Chat auf sich selbst, da zählen auch die Zeilen der Gags: Als neu begrüßt wird nur, wer noch nichts
-// geschrieben hat – R70-A4, stream.js neuerName –, und „Chat schweigt“ steht nur da, wenn er das tut – R70-A12, chatStill.
-// Hier behält deshalb jeder den gewürfelten Namen, und still ist es nie)
+// (Auf sich selbst hört der Chat mit Absicht, auch auf die Zeilen der Gags: Von wem schon etwas kam, der stellt sich nicht
+// mehr als neu vor und spendet nicht zum ersten Mal – R70-A4, R78-A6, stream.js bekannte –, „Chat schweigt“ steht nur da,
+// wenn er das tut – R70-A12, chatStill –, und was eben in einem Gag fiel, erzählt er nicht gleich noch einmal – R83-A51,
+// gefallen. Hier kennt er deshalb niemanden, still ist es nie, und er merkt sich nichts. Eine neue Regel dieser Art gehört
+// dazu: Bis zum 1.1.2027 fehlten R78-A6 und R83-A51, und zwei von 24 Streams wichen ab. R84-A188)
 {
   const run = (on) => {
     const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
-    sim.game.gags.on = on;
-    sim.game.neuerName = (name = viewerName()) => name;
-    sim.game.chatStill = () => false;
-    sim.step(900);
     const g = sim.game;
+    g.gags.on = on;
+    g.bekannte = () => [];
+    g.chatStill = () => false;
+    g.gefallen = () => {};
+    sim.step(900);
     return { log: sim.log, money: g.money, mood: g.mood, s: g.player.s, tv: sim.log.tv.length };
   };
   const a = run(true);
