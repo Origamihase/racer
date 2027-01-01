@@ -2333,12 +2333,15 @@ class Merkzettel {
     return this;
   }
 
-  /** Eine große Fläche (kit/berge.js) in mehreren Zügen. Nur an rundem Mauerwerk nicht: Dort zählt ein Halbmesser für alle Dreiecke. */
-  _tris(P, N, idx, ...rest) {
+  /**
+   * Eine große Fläche (kit/berge.js) in mehreren Zügen. Nur an rundem Mauerwerk nicht: Dort zählt ein Halbmesser für alle Dreiecke.
+   * (Alle Werte mit Namen: Hinter ...rest sähe tools/optionen-test.mjs nicht mehr, welche Optionen gelesen werden.)
+   */
+  _tris(P, N, idx, col, o, K, UV, FL) {
     const { bau, eimer } = this;
     const je = bau.steine ? idx.length : ECKEN_TEIL;
-    if (idx.length <= je) bau.danach(() => eimer._tris(P, N, idx, ...rest));
-    else for (let i = 0; i < idx.length; i += je) bau.danach(() => eimer._tris(P, N, idx.slice(i, i + je), ...rest));
+    if (idx.length <= je) bau.danach(() => eimer._tris(P, N, idx, col, o, K, UV, FL));
+    else for (let i = 0; i < idx.length; i += je) bau.danach(() => eimer._tris(P, N, idx.slice(i, i + je), col, o, K, UV, FL));
     return this;
   }
 }
