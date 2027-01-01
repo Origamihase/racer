@@ -2,7 +2,9 @@
 // Neuer Horizont der Gegend (alle 2,5 km): Die Ketten blenden auf der Grafikkarte von der alten in die neue Form. Hier
 // ohne Grafik nachgerechnet, was zu sehen ist (aY0 → position.y beim Stand uMix), für echte Horizonte (Alpen,
 // Rhön, Hamburg):
-// 1. Die CPU rechnet die Ketten je neuem Horizont genau einmal (in Raten, eine Kette je Bild), nicht in jedem Bild.
+// 1. Die CPU rechnet die Ketten je Stück des Wegs genau einmal (in Raten, eine Kette je Bild), nicht in jedem Bild, und am
+//    Ziel gar nicht mehr. Auf der Überfahrt (rasch) ist es ein einziges Stück, auf der Straße geht es voraus langsam
+//    (KETTEN_TEMPO; was man davon beim Fahren sieht, misst bergfahrt-test).
 // 2. Die Bewegung ist weich: kein Sprung beim Start, beim Wechsel mitten im Überblenden oder am Ende; jedes Bild
 //    bewegt sich (kein Stehen und Springen wie früher jedes zweite Bild), kein Schritt größer als 25 m auf ~2 km.
 // 3. Nichts klappt um: In jeder Spalte liegen die Reihen der Kette übereinander (Fuß unter Kamm unter Baumkrone).
@@ -22,7 +24,7 @@ import * as THREE from 'three';
 import { bildpunkt, bildVon } from './lib/glsl.mjs';
 const { loadLandscape } = await import('../src/map/landscape.js');
 const { skyline, ringAt } = await import('../src/map/skyline.js');
-const { Sky } = await import('../src/world/sky.js');
+const { Sky, KETTEN_TEMPO } = await import('../src/world/sky.js');
 const { kalender } = await import('../src/world/jahreszeit.js');
 
 let fails = 0;
@@ -111,33 +113,52 @@ const ORTE = {
   'rhön→zernez': [ring(50.5, 9.95), ring(46.7, 10.09)], // (bis in den Fels: Dort schrumpfen Windräder und Turm weg)
 };
 const dt = 1 / 30;
-for (const [name, [A, B]] of Object.entries(ORTE)) {
+for (const [ort, [A, B]] of Object.entries(ORTE)) for (const rasch of [true, false]) {
+  const name = ort + (rasch ? ', Überfahrt' : '');
+  const unterwegs = () => sky.hillBlend.moving || sky.hillBlend.job >= 0;
   sky.setSkyline(A, true);
   sky.hillBlend.alt = festhalten();
   let prev = shown(sky.ridgeGeo);
   const start = prev;
   fills = 0;
-  sky.setSkyline(B, false);
+  sky.setSkyline(B, false, null, rasch);
   ok(maxDiff(shown(sky.ridgeGeo), prev) === 0, `${name}: Sprung beim neuen Horizont`);
   let maxStep = 0;
   let still = 0;
   let flip = 0;
   let det = 0;
   let f = 0;
-  for (; f < 400 && (f < 5 || sky.hillBlend.moving || sky.hillBlend.job >= 0); f++) {
+  let stuecke = 0;
+  let voraus = 0;
+  for (; f < 2000 && unterwegs(); f++) {
     const n0 = fills;
-    sky.stepHorizon(dt);
+    const { job, moving } = sky.hillBlend;
+    // (am Ende der ersten Raten steht das nächste Stück fest: Die alte Form ist die von eben)
+    if (job === sky.hillLayers.length - 1) {
+      sky.hillBlend.alt = festhalten();
+      stuecke++;
+    }
+    // (die ersten beiden Stücke Bild für Bild, der lange Rest in halben Sekunden)
+    const schritt = f < 420 ? dt : 0.5;
+    sky.stepHorizon(schritt);
     ok(fills - n0 <= 1, `${name}: Bild ${f} rechnet ${fills - n0}-mal Ketten`);
     const y = shown(sky.ridgeGeo);
     const step = maxDiff(y, prev);
-    maxStep = Math.max(maxStep, step);
-    if (f >= 4 && sky.hillBlend.moving && step === 0) still++;
+    maxStep = Math.max(maxStep, (step * dt) / schritt);
+    if (moving && step === 0) still++;
+    // (Norden ist vorn)
+    for (const L of sky.hillLayers) voraus = Math.max(voraus, (Math.abs(y[L.v0 + L.rows - 1] - prev[L.v0 + L.rows - 1]) / schritt / L.R) * (180 / Math.PI));
     flip += flipped(y);
     det = Math.max(det, detailOff());
     prev = y;
   }
-  ok(fills === sky.hillLayers.length, `${name}: ${fills}-mal Ketten gerechnet statt ${sky.hillLayers.length} Raten`);
-  ok(f > 100 && f < 200, `${name}: Überblenden dauert ${f} Bilder (gewollt gut 4 s)`);
+  ok(!unterwegs() && !sky.ziel, `${name}: nach ${f} Bildern nicht am Ziel`);
+  ok(fills === stuecke * sky.hillLayers.length, `${name}: ${fills}-mal Ketten gerechnet statt ${sky.hillLayers.length} Raten in ${stuecke} Stücken`);
+  if (rasch) ok(stuecke === 1 && f > 100 && f < 200, `${name}: Überblenden dauert ${f} Bilder in ${stuecke} Stücken (gewollt gut 4 s in einem)`);
+  // (Bäume auf dem Kamm wachsen mit dem Wald, darum etwas Luft)
+  else ok(voraus < 1.5 * KETTEN_TEMPO.waechst, `${name}: Voraus ändert sich der Kamm um ${voraus.toFixed(2)}° je Sekunde`);
+  for (let i = 0; i < 20; i++) sky.stepHorizon(dt);
+  ok(fills === stuecke * sky.hillLayers.length, `${name}: am Ziel rechnet die CPU weiter`);
   ok(maxStep < 25, `${name}: Schritt von ${maxStep.toFixed(1)} m in einem Bild`);
   ok(still === 0, `${name}: ${still} Bilder ohne Bewegung mitten im Überblenden`);
   ok(flip === 0, `${name}: ${flip} umgeklappte Punkte`);
@@ -167,15 +188,22 @@ for (const [A, B, C] of [[...ORTE.alpen, ORTE.rhoen[0]], [...ORTE['rhön→zerne
   ok(sky.rotorSpots.every((r, i) => Math.abs(r.pos.y - r0[i][0]) < 1e-3 && Math.abs(r.k - r0[i][1]) < 1e-5), 'Windräder springen beim Wechsel');
   ok(maxDiff(shownLand(), w0) < 1e-5, 'Wald, Fels und Schnee springen beim Wechsel');
   sky.stepHorizon(dt);
-  sky.setSkyline(A, false); // noch in den Raten
-  ok(maxDiff(shown(sky.ridgeGeo), y0) < 1e-3, 'Sprung beim Wechsel während der Raten');
-  let prev = y0;
+  const y1 = shown(sky.ridgeGeo);
+  sky.setSkyline(A, false); // gleich noch ein Ziel
+  ok(maxDiff(shown(sky.ridgeGeo), y1) < 1e-3, 'Sprung beim nächsten Wechsel');
+  // … und noch eins, während das nächste Stück gerechnet wird
+  for (let f = 0; f < 400 && sky.hillBlend.job !== 2; f++) sky.stepHorizon(dt);
+  const y2 = shown(sky.ridgeGeo);
+  sky.setSkyline(C, false);
+  sky.stepHorizon(dt);
+  ok(sky.hillBlend.job === 0 && maxDiff(shown(sky.ridgeGeo), y2) < 1e-3, 'Sprung beim Wechsel während der Raten');
+  let prev = y2;
   let maxStep = 0;
   let flip = 0;
-  for (let f = 0; f < 300; f++) {
-    sky.stepHorizon(dt);
+  for (let f = 0; f < 1500 && (sky.hillBlend.moving || sky.hillBlend.job >= 0); f++) {
+    sky.stepHorizon(f < 420 ? dt : 0.5);
     const y = shown(sky.ridgeGeo);
-    maxStep = Math.max(maxStep, maxDiff(y, prev));
+    if (f < 420) maxStep = Math.max(maxStep, maxDiff(y, prev));
     flip += flipped(y);
     prev = y;
   }
