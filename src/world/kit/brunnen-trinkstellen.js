@@ -217,18 +217,6 @@ function winkel(b) {
   b.at(0.46, 0, 0.14, 0, () => spout(b, 0, 0, 0.97, 0.56, { len: 0.29, v: 0.73 }));
   return [0.56, 1.77, true];
 }
-function rinne(b) {
-  trog(b, -1.31, 0, 1.67, 1.41, 0.83);
-  trog(b, 0.77, 0, 2.56, 0.53, 0.42);
-  b.F.box(-1.31, 0.09, -0.89, 1.94, 1.59, 0.47, STONE);
-  b.at(-1.31, 0, -0.71, 0, () => spout(b, 0, 0, 1.42, 0.83));
-  b.at(-0.49, 0, 0, PI / 2, () => spout(b, 0, 0, 0.89, 0.42, { len: 0.27 }));
-  // am Ende der Rinne läuft es weiter, über einen Schnabel in den Rost im Pflaster
-  b.F.box(2.12, 0.4, 0, 0.26, 0.05, 0.24, STONE, { bottom: true });
-  b.F.box(2.36, 0.09, 0, 0.3, 0.05, 0.5, PAL.darkMetal);
-  bogen(b, [2.24, 0.48, 0], [0.32, 0, 0], 0.145, 0.045);
-  return [0.42, 1.74, true];
-}
 function dorfwand(b) {
   const { F } = b;
   F.rbox(0, 0.11, -0.74, 2.11, 2.48, 0.47, 0.08, STONE);
@@ -243,7 +231,7 @@ function dorfwand(b) {
   return [1.46, 3.94, true];
 }
 export const TRINKSTELLEN = {
-  rechteck, trink, edelstahl, labyrinth, ziegen, see, rose, zwei, nadeln, krug, regenbaum, winkel, rinne, dorfwand,
+  rechteck, trink, edelstahl, labyrinth, ziegen, see, rose, zwei, nadeln, krug, regenbaum, winkel, dorfwand,
 };
 
 // Der Alligator liegt halb im Wasser vor dem Baum in Kissimmee.

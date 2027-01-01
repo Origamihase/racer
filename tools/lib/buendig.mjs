@@ -52,9 +52,11 @@ function verdeckt(tris, q, r) {
 }
 /**
  * Alle Stellen, an denen es flimmern kann: { a (Fläche in m²), m (Punkt), farben, unterschied }. tol: so nah beieinander gelten zwei Ebenen als
- * dieselbe. von: Was näher liegt, zählt nicht (tiefe-test sucht Flächen dicht voreinander, buendig-test die in derselben Ebene). blicke: Richtungen zum Auge; eine Stelle zählt, wenn man sie aus einer davon sieht. ab: kleinster Farbunterschied (sRGB, größter Kanal).
+ * dieselbe. von: Was näher liegt, zählt nicht (tiefe-test sucht Flächen dicht voreinander, buendig-test die in derselben Ebene). blicke: Richtungen zum Auge; eine Stelle zählt, wenn man sie aus einer davon sieht. ab: kleinster Farbunterschied (sRGB,
+ * größter Kanal). stoff: Auch gleich helle Flächen zählen, wenn eine glänzt oder Wasser ist und die andere nicht (g aus flaechen): Im Licht sehen
+ * sie verschieden aus.
  */
-export function buendig(tris, { von = -1, tol = 0.0004, ab = 0.06, blicke = [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0.6, 0.25, 0.76], [-0.6, 0.25, 0.76]] } = {}) {
+export function buendig(tris, { von = -1, tol = 0.0004, ab = 0.06, stoff = false, blicke = [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0.6, 0.25, 0.76], [-0.6, 0.25, 0.76]] } = {}) {
   const gruppen = new Map();
   for (const t of tris) {
     if (!blicke.some((r) => dot(t.n, r) > 0.1)) continue;
@@ -85,10 +87,35 @@ export function buendig(tris, { von = -1, tol = 0.0004, ab = 0.06, blicke = [[0,
       const m = [0, 1, 2].map((k) => (u[k] * x.m[0] + v[k] * x.m[1]) / l + n[k] * t.d); // (auf der vorderen, sonst verdeckte sie die hintere)
       const [f, h] = [farbe(s, m), farbe(t, m)];
       const unterschied = Math.max(...f.map((e, k) => Math.abs(e - h[k])));
-      if (unterschied < ab) continue;
+      if (unterschied < ab && !(stoff && s.g !== t.g)) continue;
       if (!blicke.some((r) => dot(n, r) > 0.1 && !verdeckt(tris, m, r))) continue;
       out.push({ a: x.a / l, m, n, p: [s.p, t.p], farben: [f, h], unterschied });
     }
   }
   return out.sort((p, q) => q.a - p.a);
+}
+
+/** Kante eines Bildpunkts je Meter Entfernung (58° auf 1080 Zeilen, wie im Spiel). */
+export const BILDPUNKT = (2 * Math.tan((29 * Math.PI) / 180)) / 1080;
+/**
+ * Flächen dicht voreinander, die auf ihrer Entfernung (ab … bis Meter) die Plätze tauschen können, weil die Tiefe der Grafikkarte sie dort nicht mehr
+ * trennt: { px (Bildpunkte zusammen), groesste, wo }. beginn: Dort fängt das Bild an (NAH.fahrt), blicke: Richtungen zum Auge.
+ */
+export function tauscht(tris, { ab, bis, beginn, blicke }) {
+  let [px, wo, groesste] = [0, '', 0];
+  for (const e of buendig(tris, { von: 0.0004, tol: (bis * bis) / (beginn * 2 ** 24), blicke })) {
+    const d = Math.abs([0, 1, 2].reduce((s, k) => s + (e.p[1][0][k] - e.p[0][0][k]) * e.n[k], 0));
+    let [n, weit] = [0, 0];
+    for (const r of blicke) {
+      const c = r.reduce((s, v, k) => s + v * e.n[k], 0); // schräg gesehen ist die Fläche schmaler und der Abstand in der Tiefe größer
+      if (c < 0.1) continue;
+      const w = Math.max(ab, Math.sqrt((d / c) * beginn * 2 ** 24)); // ab hier können sie die Plätze tauschen
+      const m = (e.a * c) / (w * BILDPUNKT) ** 2;
+      if (w < bis && m > n) [n, weit] = [m, w];
+    }
+    if (n < 1.5) continue; // (kleiner als zwei Bildpunkte sieht es niemand)
+    px += n;
+    if (n > groesste) [groesste, wo] = [n, `${e.m.map((v) => v.toFixed(2)).join('/')}, ${(d * 1000).toFixed(0)} mm voreinander, ab ${weit.toFixed(0)} m`];
+  }
+  return { px, wo, groesste };
 }

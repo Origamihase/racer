@@ -1,7 +1,10 @@
-// Prüfstand bündige Flächen: An keinem Wahrzeichen liegen zwei verschieden gefärbte Flächen sichtbar in derselben Ebene. Welche vorn liegt,
+// Prüfstand bündige Flächen: An keinem Wahrzeichen und keinem Haus liegen zwei verschiedene Flächen sichtbar in derselben Ebene. Welche vorn liegt,
 // entscheidet dort die Rundung, und die ändert sich mit jedem Meter der Fahrt: Die Stelle flimmert. ortsbau-test zählt Bildpunkte aus einem Blick
 // und übersah schmale Streifen und alles, was man nur aus der Drohne sieht. Hier wird ohne Bild gerechnet (tools/lib/buendig.mjs), für alle
 // Wahrzeichen in Nah- und Fernform. Gefunden am 30.12.2026: die Deckplatten aller Bögen und die Plattformen aller offenen Türme, zusammen an 60 Orten.
+// Seit dem 1.1.2027 auch alle Häuser (#680), dort zusätzlich von unten gesehen und mit Flächen aus verschiedenem Stoff: In Malmö sprangen am Gerät
+// 87 Bildpunkte unter einem Hotelvordach. Seine Unterseite und die des Fensterrahmens daneben waren gleich hoch und fast gleich hell, nur glänzt
+// der Rahmen. So eine Stelle sah bis dahin kein Prüfstand.
 //   node tools/buendig-test.mjs [Name]
 import { installDom } from './lib/fakedom.mjs';
 import { flaechen } from './lib/ebenen.mjs';
@@ -13,8 +16,13 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 
 const GRENZE = 0.35; // m² je Wahrzeichen und Form; darunter sind es Ecken von wenigen Zentimetern
-// was bleibt: das Wasser im Auffangbecken der Kaskade steht auf der Höhe des Randes
-const ERLAUBT = { wasserturmMannheim: 1.3 };
+const GRENZE_HAUS = 0.05; // (am Hotel waren es 0,17 m²)
+// Blicke auf ein Haus: von vorn und den Seiten, dazu von der Straße unter Vordächer und Balkone. Häuser am Ufer und im Hintergrund sieht man auch
+// von hinten
+const UNTEN = [[0, -0.3, 0.95], [0.67, -0.3, 0.67], [-0.67, -0.3, 0.67], [0.95, -0.3, 0], [-0.95, -0.3, 0]];
+const VORN = [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0.6, 0.25, 0.76], [-0.6, 0.25, 0.76], ...UNTEN];
+const RUNDUM = [...VORN, [0, 0, -1], [0.7, 0.02, -0.7], [-0.7, 0.02, -0.7]];
+const RUNDUM_ZU_SEHEN = /^(hinter[A-Z]|ufer|hoch[A-Z]|scheibe|turm[A-Z]|zeile|punkt|platte)/;
 let fehler = 0;
 let geprueft = 0;
 const ok = (gut, text) => { geprueft++; if (!gut) { fehler++; if (fehler <= 30) console.error('FEHLER: ' + text); } };
@@ -43,18 +51,36 @@ for (const y of [0, 10]) for (const s of [-1, 1]) {
   ok(Math.abs(summe(l) - 0.4) < 0.001 && Math.hypot(...l[0].m.map((v, k) => v - m[k])) < 0.001, `Gegenprobe schräges Dach: ${summe(l).toFixed(3)} m² bei ${l[0]?.m.map((v) => v.toFixed(2))}`);
 }
 
+// Gegenprobe: ein Vordach, gleich hell wie der glänzende Rahmen daneben. Nur mit stoff und von unten fällt es auf, 4 cm tiefer nicht
+for (const [tiefer, stoff, blicke, soll] of [[0, true, VORN, true], [0, false, VORN, false], [0, true, VORN.slice(0, 5), false], [0.04, true, VORN, false]]) {
+  const b = new Bau({ lod: 0 });
+  b.F.box(0, 3.6 - tiefer, 0.5, 5, 0.3, 1, 0xd0d0d0);
+  b.G.box(1, 3.6, 0.1, 1.7, 0.11, 0.2, 0xd0d0d0);
+  const l = buendig(flaechen({ fixed: b.F.geometry(), gloss: b.G.geometry() }), { stoff, blicke });
+  ok((summe(l) > GRENZE_HAUS) === soll, `Gegenprobe Vordach ${tiefer} m tiefer, stoff ${stoff}, ${blicke.length} Blicke: ${summe(l).toFixed(3)} m²`);
+}
+
 const kit = createCityKit(W);
 const nur = process.argv[2];
 const namen = kit.landmarks.list().filter((name) => !nur || name === nur);
-ok(namen.length, `Ein Wahrzeichen „${nur}“ gibt es nicht`);
+const haeuser = kit.town.list().filter((name) => !nur || name === nur);
+ok(namen.length + haeuser.length, `Ein Wahrzeichen oder Haus „${nur}“ gibt es nicht`);
 for (const name of namen) {
   for (const fern of [false, true]) {
     const l = buendig(flaechen(kit.landmarks.geo(name, fern)));
     const a = summe(l);
     const wo = l.slice(0, 3).map((e) => `${e.m.map((v) => v.toFixed(2)).join('/')} (${e.a.toFixed(2)} m²)`).join(', ');
-    ok(a <= (ERLAUBT[name] ?? GRENZE), `${name} (${fern ? 'fern' : 'nah'}): ${a.toFixed(2)} m² verschieden gefärbt in derselben Ebene, zum Beispiel bei ${wo}`);
+    ok(a <= GRENZE, `${name} (${fern ? 'fern' : 'nah'}): ${a.toFixed(2)} m² verschieden gefärbt in derselben Ebene, zum Beispiel bei ${wo}`);
     if (nur) console.log(name, fern ? 'fern' : 'nah', a.toFixed(3), 'm²', wo);
   }
 }
+// Häuser in der Nahform: Fern fehlen Rahmen und Vordächer
+for (const name of haeuser) {
+  const l = buendig(flaechen(kit.town.geo(name, false)), { stoff: true, blicke: RUNDUM_ZU_SEHEN.test(name) ? RUNDUM : VORN }).filter((e) => e.m[1] > 0.1 || e.n[1] > 0); // (was unten auf der Erde steht, sieht niemand)
+  const a = summe(l);
+  const wo = l.slice(0, 3).map((e) => `${e.m.map((v) => v.toFixed(2)).join('/')} (${e.a.toFixed(2)} m²)`).join(', ');
+  ok(a <= GRENZE_HAUS, `${name}: ${a.toFixed(2)} m² in derselben Ebene, zum Beispiel bei ${wo}`);
+  if (nur) console.log(name, a.toFixed(3), 'm²', wo);
+}
 if (fehler) { console.error(`${fehler} von ${geprueft} Prüfungen fehlgeschlagen`); process.exit(1); }
-console.log(`Bündige Flächen: ${geprueft} Prüfungen grün, ${namen.length} Wahrzeichen nah und fern`);
+console.log(`Bündige Flächen: ${geprueft} Prüfungen grün, ${namen.length} Wahrzeichen nah und fern, ${haeuser.length} Häuser nah`);

@@ -554,10 +554,10 @@ export const ECHT = {
     fakt: 'Am Ziehbrunnen in der Kordelstraße in Traben-Trarbach steht die Jahreszahl 1754.',
   },
   'Uelzen': {
-    mega: ['Grüße in den Innenhof!', 'Hallo, Friedrich-Ebert-Brunnen!'],
-    chat: ['Der ganze Hof guckt zu'],
-    omi: ['Die Häuser bilden einen Halbkreis um den Brunnen. Jedes Fenster hat einen Logenplatz.'],
-    fakt: 'Ein Wohnensemble von 1928 gruppiert sich in Uelzen um den Friedrich-Ebert-Brunnen.',
+    mega: ['Grüße vom Schnellenmarkt!', 'Hallo, Flüsterbrunnen!'],
+    chat: ['Lauter Rohre, und oben kommt Wasser raus'],
+    omi: ['Wer sich hinsetzt, dem erzählt er was. Und dafür stellt er sogar das Wasser ab.'],
+    fakt: 'Der Brunnen am Schnellenmarkt in Uelzen ist von 1980. Seit 2026 erzählt er hundert Geschichten.',
   },
   'Ulrichstein': {
     mega: ['Ein Schattenplatz!', 'Hallo, Dorfbrunnen bei den Linden!'],

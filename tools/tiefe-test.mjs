@@ -16,7 +16,7 @@
 import { PerspectiveCamera } from 'three';
 import { installDom } from './lib/fakedom.mjs';
 import { flaechen } from './lib/ebenen.mjs';
-import { buendig, schnitt } from './lib/buendig.mjs';
+import { BILDPUNKT, schnitt, tauscht } from './lib/buendig.mjs';
 
 installDom();
 globalThis.window ??= {};
@@ -51,7 +51,6 @@ const nur = process.argv[2];
 }
 
 // 2. Häuser und Wahrzeichen
-const BILDPUNKT = (2 * Math.tan((29 * Math.PI) / 180)) / 1080; // Kante eines Bildpunkts je Meter Entfernung
 const FORMEN = { nah: [40, 260], fern: [260, 500], bauwerk: [260, 350] };
 const GRENZE = 30; // Bildpunkte je Haus und Form
 // Wahrzeichen stehen am Platz, die Zeile davor verdeckt ihre Seitenwände bis kurz vor dem Ziel: Am Gerät sprangen in Palermo, Bocholt und Bamberg
@@ -64,25 +63,8 @@ const GEDREHT = /^(hinter[A-Z]|ufer|hoch[A-Z]|scheibe|turm[A-Z]|zeile|punkt|plat
 /** Bildpunkte, die in den Dreiecken tris springen können: { px, wo }, wenn das Bild bei beginn (m) anfängt. */
 function springt(tris, form, beginn, blicke) {
   const [ab, bis] = FORMEN[form];
-  let [px, wo, groesste] = [0, '', 0];
-  const tol = (bis * bis) / (beginn * 2 ** 24);
-  for (const g of [0, 1]) {
-    for (const e of buendig(tris.filter((t) => t.g === g), { von: 0.0004, tol, blicke })) {
-      const d = Math.abs([0, 1, 2].reduce((s, k) => s + (e.p[1][0][k] - e.p[0][0][k]) * e.n[k], 0));
-      let [n, weit] = [0, 0];
-      for (const r of blicke) {
-        const c = r.reduce((s, v, k) => s + v * e.n[k], 0); // schräg gesehen ist die Fläche schmaler und der Abstand in der Tiefe größer
-        if (c < 0.1) continue;
-        const w = Math.max(ab, Math.sqrt((d / c) * beginn * 2 ** 24)); // ab hier können sie die Plätze tauschen
-        const m = (e.a * c) / (w * BILDPUNKT) ** 2;
-        if (w < bis && m > n) [n, weit] = [m, w];
-      }
-      if (n < 1.5) continue; // (kleiner als zwei Bildpunkte sieht es niemand)
-      px += n;
-      if (n > groesste) [groesste, wo] = [n, `${e.m.map((v) => v.toFixed(2)).join('/')}, ${(d * 1000).toFixed(0)} mm voreinander, ab ${weit.toFixed(0)} m`];
-    }
-  }
-  return { px, wo };
+  const je = [0, 1].map((g) => tauscht(tris.filter((t) => t.g === g), { ab, bis, beginn, blicke }));
+  return { px: je[0].px + je[1].px, wo: je[je[1].groesste > je[0].groesste ? 1 : 0].wo };
 }
 
 // Gegenprobe: das Plakat von Portland, wie es war (15 mm vor der Platte), und eine Gardine 4 mm vor der Scheibe

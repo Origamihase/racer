@@ -187,7 +187,7 @@ export const ORTSBRUNNEN = {
   'Solingen': { name: 'Krötenbrunnen', kinds: ['fountainFrog'], fig: 'kroete', stone: 'grau', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'wand', motiv: 'kroete' } },
   'Sosberg': { name: 'Sosberger Dorfbrunnen', kinds: ['fountainTrough'], fig: null, stone: 'grau', mat: 'stein', extra: 'ortsmodell', bau: { typ: 'sosberg' },
     fest: { zeit: 'advent', name: 'Sosberger Adventsbrunnen', fig: 'lichter', mat: 'bunt', bau: { typ: 'sosberg', lichter: true } } },
-  'St. Goar': { name: 'Hambrunnen', kinds: ['fountainTrough'], fig: 'rohr', stone: 'blaustein', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'rinne' } },
+  'St. Goar': { name: 'Hambrunnen', kinds: ['fountainTrough'], fig: 'rohr', stone: 'blaustein', mat: 'dunkel', extra: 'original', stoff: 'Gusseisen' },
   'St. Goarshausen': { name: 'Burgzisterne', kinds: ['fountainWell'], fig: 'kette', stone: 'basalt', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'schacht', e: 8, r: 1.13, burg: true } },
   'St. Wendel': { name: 'Steinkugel', kinds: ['fountainSphere'], fig: 'steinkugel', stone: 'basalt', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'kugel' } },
   'Staufen im Breisgau': { name: 'Fahnenträger', kinds: ['fountainTrough'], fig: 'fahnentrager', stone: 'rot', mat: 'bunt', extra: 'ortsmodell', bau: { typ: 'original' } },

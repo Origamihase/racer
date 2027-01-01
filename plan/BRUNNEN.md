@@ -2,7 +2,7 @@
 
 Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und Wasserbild orientieren sich an den Vorbildern. Steinfarben, Höhen, Strahlzahlen und Figurengruppen sind für die Spielwelt vereinfacht. Die Wertung misst das Modell. Historische Angaben im Chat beziehen sich auf das Original.
 
-Für 378 der 427 Orte ist der Aufbau der Anlage anhand von Fotos, Plänen oder Beschreibungen nachvollziehbar. 48 weitere Einträge tragen ein †. Hier ist nur ein Teil belegt, etwa der Standort, der Name oder die Nutzung einer Wasserstelle. Form und Schmuck sind dann weitgehend frei gestaltet. Die Liste umfasst auch historische Brunnen, technische Anlagen und Quellen. In Rex stammt das Vorbild aus Petersberg.
+Für 380 der 427 Orte ist der Aufbau der Anlage anhand von Fotos, Plänen oder Beschreibungen nachvollziehbar. 46 weitere Einträge tragen ein †. Hier ist nur ein Teil belegt, etwa der Standort, der Name oder die Nutzung einer Wasserstelle. Form und Schmuck sind dann weitgehend frei gestaltet. Die Liste umfasst auch historische Brunnen, technische Anlagen und Quellen. In Rex stammt das Vorbild aus Petersberg.
 
 Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und Titel zusammen. Für künftige Ziele ohne Vorlage gibt es weiterhin freie Entwürfe mit den beiden Farben aus dem Spielwappen.
 
@@ -38,6 +38,9 @@ Am 31.12.2026 sind alle Orte mit einem † noch einmal nachgesehen (Issue 675 un
 - **Nürburg.** Dass das Häuschen am Burgplatz der Brunnen ist, ist erschlossen: Die Koordinate der Denkmalliste liegt 2 m neben dem Steinkreuz auf dem Foto, und an der runden Holztür sitzt eine Kurbel. Ein Schild gibt es nicht. Das Wasser bleibt hinter der Tür. Der Baum auf der Rundmauer fehlt im Spiel.
 - **Pohlheim.** Statt der Handpumpe, die nur in OpenStreetMap steht, jetzt die Brunnenkammer in Grüningen, eine gefasste Quelle aus der Zeit von 750 bis 800. In echt liegt sie halb in der Erde, und die Stufen führen hinab. Im Spiel steht ihr Boden auf dem Pflaster.
 - **Jüchen.** Der Brunnenplatz aus OpenStreetMap liegt im Dorf Gubberath, nicht in Bedburdyck. Nur der Name ist berichtigt.
+- **St. Goar.** Der lange Trog und der Sockel waren erfunden. Das Foto der Stadt zeigt eine Nische mit hellem Putzrahmen in einer Mauer aus Bruchstein, oben zwei Läden unter einem flachen Bogen, darunter ein kurzes Rohr und davor eine runde Schale auf schlankem Fuß. Es ist schwarzweiß, die Farben sind geschätzt, die zwei Stäbe über der Schale und die Zeichen auf den Läden fehlen. Die Rinne im Pflaster steht im Text der Stadt, auf dem Foto ist sie nicht zu sehen. Auch das laufende Wasser ist ergänzt.
+- **Uelzen.** Vom Friedrich-Ebert-Brunnen ist nur der Name belegt. Jetzt steht dort der Brunnen am Schnellenmarkt von 1980, ein Bündel aus Edelstahlrohren von Georg Münchbach, das dreimal breit und wieder schmal wird. Das Wasser quillt oben heraus und fällt von Kranz zu Kranz. Auf dem Pflasterrand stehen Kegel aus Stahl und Poller aus Waschbeton, ihre Zahl ist auf den Fotos nicht ganz zu sehen. Maße geschätzt. Dass er seit April 2026 [Geschichten erzählt](https://kts-uelzen.de/schnellenmarkt/fluesterbrunnen/), sobald man sich setzt, kommt nur in den Texten vor, von der Bank gibt es kein freies Foto. Achtung: Das Bild auf der [Seite der Stadt](https://www.hansestadt-uelzen.de/aktuell/aktuelles-aus-uelzen/fl-sterbrunnen-in-uelzen-erz-hlt-ein-wasserspiel-geschichten) ist laut Unterschrift von einer KI erzeugt.
+- **Callenberg** bleibt beim †. Achtung: Die Bilder „Callenberg130910“ bei Wikimedia Commons zeigen Schloss Callenberg bei Coburg, nicht den Ort in Sachsen.
 
 ## Neunte Recherche
 
@@ -54,13 +57,13 @@ Am 31.12.2026 sind alle Orte mit einem † noch einmal nachgesehen (Issue 675 un
 Ohne brauchbares Foto, also nicht noch einmal suchen:
 
 - Der Aufbau ist beschrieben, ein Foto fehlt: Eltville, Flörsheim (`Brunnen-Floersheim.JPG` zeigt den Ort in Rheinland-Pfalz), Arona, Santa Monica, Aschaffenburg und Rüdesheim.
-- Weiter mit †: Bröllin, Callenberg, Dassow, Dettenheim, Diemelsee, Grindelwald, Halhjem, Halsskov, Hammersbach, Haunetal, Haverslev, Hirtshals, Hodenhagen, Jämsän seutukunta, Jüchen, Kirchheim, Laboe, Lahnau, Lutterberg, Neuhausen am Rheinfall, Neustadt-Glewe, Pfungstadt, Pont-de-l'Isère, Riedstadt, Roßhaupt, Santo Domingo Este, Sinsheim-Reihen, St. Goar, St. Goarshausen, Stor-Elvdal, Waldbreitbach, Warder, Wieda, Wurster Nordseeküste und Zinnwald-Georgenfeld. In Hellesylt und Röttle zeigen die Fotos nur Wasserfälle, in Köckern nur den Marktbrunnen von Sandersdorf-Brehna.
-- Nicht angefasst: Seesen, Rex und Sisä-Savon. Uelzen hat Codex gebaut.
+- Weiter mit †: Bröllin, Callenberg, Dassow, Dettenheim, Diemelsee, Grindelwald, Halhjem, Halsskov, Hammersbach, Haunetal, Haverslev, Hirtshals, Hodenhagen, Jämsän seutukunta, Jüchen, Kirchheim, Laboe, Lahnau, Lutterberg, Neuhausen am Rheinfall, Neustadt-Glewe, Pfungstadt, Pont-de-l'Isère, Riedstadt, Roßhaupt, Santo Domingo Este, Sinsheim-Reihen, St. Goarshausen, Stor-Elvdal, Waldbreitbach, Warder, Wieda, Wurster Nordseeküste und Zinnwald-Georgenfeld. In Hellesylt und Röttle zeigen die Fotos nur Wasserfälle, in Köckern nur den Marktbrunnen von Sandersdorf-Brehna.
+- Nicht angefasst: Seesen, Rex und Sisä-Savon.
 
 Beim Ankommen als Brunnen zu erkennen (Durchsicht aller Orte, 30.12.2026, L bis Z). Der Wagen kommt von links, 60 bis 50 Grad neben der Vorderseite. [brunnen-ankunft.js](../src/world/kit/brunnen-ankunft.js) dreht manche ein Stück zu ihm und lässt das Wasser kräftiger laufen:
 
-- Bei freien Entwürfen ist ein Auslauf ergänzt: in Lutterberg und Neustadt-Glewe ein Rohr mit Trog, in Lahnau eine Holzrinne aus dem Schacht in einen Trog, in St. Goar der Überlauf am Ende der Rinne.
-- In St. Goarshausen, Traben-Trarbach und Sisä-Savon hängt ein Eimer über dem Schacht. In Volkmarsen sind zwei statt einer Seite des Häuschens offen, die Hähne sitzen etwas höher. In Uelzen stehen die Häuser nur noch hinter dem Becken.
+- Bei freien Entwürfen ist ein Auslauf ergänzt: in Lutterberg und Neustadt-Glewe ein Rohr mit Trog und in Lahnau eine Holzrinne aus dem Schacht in einen Trog.
+- In St. Goarshausen, Traben-Trarbach und Sisä-Savon hängt ein Eimer über dem Schacht. In Volkmarsen sind zwei statt einer Seite des Häuschens offen, die Hähne sitzen etwas höher.
 - Trocken bleiben Nürburg, Prora, Sirmione, Stuer und Wacken: Dort zeigt auch das Vorbild kein laufendes Wasser.
 
 Gefrorenes Wasser hängt an steilen Flächen seitdem als Eisvorhang mit Zapfen, und ist der Brunnen aus oder leer, läuft dort auch kein Wasserfall mehr ([brunnen-zustand.js](../src/world/kit/brunnen-zustand.js)). Modelle, die kein Ort mehr nutzt, sind entfernt.
@@ -312,7 +315,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Slubice | Plac Przyjaźni | [pl.wikipedia.org](https://pl.wikipedia.org/wiki/Plac%20Przyja%C5%BAni%20w%20S%C5%82ubicach?uselang=en) |
 | Solingen | Krötenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Solingen_Burg_-_Schloss_Burg_-_Innenhof_15_ies.jpg) |
 | Sosberg | Sosberger Dorfbrunnen, im Advent Sosberger Adventsbrunnen | [sosberg.de](https://sosberg.de/advent-advent) |
-| St. Goar | Hambrunnen † | [stadt-st-goar.de](https://www.stadt-st-goar.de/stadtrundgang-tafel-12/) |
+| St. Goar | Hambrunnen | [Foto und Text der Stadt](https://www.stadt-st-goar.de/stadtrundgang-tafel-12/) |
 | St. Goarshausen | Burgzisterne † | [OpenStreetMap](https://www.openstreetmap.org/node/13081384801) |
 | St. Wendel | Steinkugel | [Foto](https://commons.wikimedia.org/wiki/File:Kugelbrunnen_St._Wendel.JPG) |
 | Staufen im Breisgau | Fahnenträger | [Foto](https://commons.wikimedia.org/wiki/File:Staufen06.jpg) |
@@ -418,7 +421,7 @@ Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeich
 | Speyer | Brezelbrunnen | [Liste der Kulturdenkmäler in Speyer](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Speyer) |
 | Timmendorfer Strand | Seepferdchenbrunnen | [Timmendorfer Strand](https://de.wikipedia.org/wiki/Timmendorfer_Strand) · [Foto](https://commons.wikimedia.org/wiki/File:Seepferdchen-Brunnen_Timmendorfer_Strand.jpg) |
 | Traben-Trarbach | Ziehbrunnen von 1754 | [Liste der Kulturdenkmäler in Traben-Trarbach](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Traben-Trarbach) · [Foto](https://commons.wikimedia.org/wiki/File:Kordelstra%C3%9Fe,_Ziehbrunnen.jpg) |
-| Uelzen | Friedrich-Ebert-Brunnen † | [Uelzen](https://de.wikipedia.org/wiki/Uelzen) |
+| Uelzen | Brunnen am Schnellenmarkt | [Georg Münchbach](https://de.wikipedia.org/wiki/Georg_M%C3%BCnchbach) · [Foto](https://commons.wikimedia.org/wiki/File:Uelzen_-_Brunnen_am_Schnellenmarkt_NIK_6211.jpg) · [Foto 2](https://commons.wikimedia.org/wiki/File:Brunnen_am_Schnellenmarkt,_Uelzen.jpg) · [Foto 3](https://commons.wikimedia.org/wiki/File:Schnellenmarkt_Uelzen.jpg) |
 | Ulrichstein | Dorfbrunnen bei den Linden | [Ulrichstein](https://de.wikipedia.org/wiki/Ulrichstein) · [Foto](https://commons.wikimedia.org/wiki/File:Ulrichstein_Marktstrasse_Pumpe.png) |
 | Vohenstrauß | Granitbrunnen am Marktplatz | [Liste der Baudenkmäler in Vohenstrauß](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Vohenstrau%C3%9F) · [Foto](https://www.sehenswerter-bayerischer-wald.de/ausflugsziele-vohenstrauss-sehenswuerdigkeitenl.html) |
 | Wurzen | Ringelnatz am Markt | [Foto](https://commons.wikimedia.org/wiki/File:Wurzen_Ringelnatzbrunnen-01.jpg) · [Wurzen](https://de.wikipedia.org/wiki/Wurzen) |

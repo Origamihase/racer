@@ -133,7 +133,9 @@ export function spalten(tris, { winkel = [-30, 10, 45], hoch = 1.4, w = 500, puf
   const weit = Math.max(20, (hi[0] - lo[0]) * 0.7, (hi[1] - lo[1]) * 0.85);
   const out = [];
   for (const grad of winkel) {
-    const o = [mx + Math.sin(grad * RAD) * weit, hoch, Math.max(mz, hi[2] - 6) + Math.cos(grad * RAD) * weit];
+    // (von hinten zählt die Rückseite: Sonst stünde das Auge bei einem tiefen Hof mitten im Haus)
+    const seite = Math.cos(grad * RAD) < 0 ? Math.min(mz, lo[2] + 6) : Math.max(mz, hi[2] - 6);
+    const o = [mx + Math.sin(grad * RAD) * weit, hoch, seite + Math.cos(grad * RAD) * weit];
     const ziel = [mx, Math.max(2, my * 0.9), mz];
     // so weit auf, dass das ganze Stück ins Bild passt
     const f = [0, 1, 2].map((k) => ziel[k] - o[k]);
@@ -144,6 +146,28 @@ export function spalten(tris, { winkel = [-30, 10, 45], hoch = 1.4, w = 500, puf
     }
     const fov = Math.min(105, (2.04 * Math.acos(Math.max(0.3, eng))) / RAD);
     for (const s of schau(E, o, ziel, fov, w, puffer)) out.push({ ...s, grad, auge: o.map((v) => +v.toFixed(2)) });
+  }
+  return out.sort((a, b) => b.px - a.px);
+}
+
+/**
+ * Spalten, die man nur im Vorbeifahren sieht, dicht an der Wand entlang: Dort liegt die Traufe über einem, und zwischen ihr und der Mauer bleibt der
+ * Himmel. breit, tief: das Grundstück (m). Das Auge steht an jeder der vier Wände vorn und hinten, je [Meter vor der Ecke, Meter neben der Wand].
+ * So schwebte das Mansarddach der roten Scheune 36 cm über ihrer Wand (1.1.2027, Code-Audit 11, R84-A164). Ausgabe wie spalten.
+ */
+export function streifspalten(tris, [breit, tief], { stellen = [[1, 1.5], [3, 3]], hoch = 1.4, w = 360, puffer = { vorn: new Float32Array(w * w), rueck: new Float32Array(w * w), loch: new Uint8Array(w * w) } } = {}) {
+  if (!tris.length) return [];
+  const E = flach(tris);
+  let oben = 0;
+  for (let i = 1; i < E.length; i += 3) oben = Math.max(oben, E[i]);
+  const out = [];
+  for (const [nx, nz, lang, aus] of [[0, 1, breit, tief / 2], [1, 0, tief, breit / 2], [0, -1, breit, tief / 2], [-1, 0, tief, breit / 2]]) {
+    for (const s of [-1, 1]) for (const [vor, neben] of stellen) {
+      const punkt = (weg, laengs, y) => [nx * weg - nz * s * laengs, y, nz * weg + nx * s * laengs];
+      const o = punkt(aus + neben, lang / 2 + vor, hoch);
+      const ziel = punkt(aus * 0.9, lang * 0.05, Math.min(4, oben * 0.5));
+      for (const f of schau(E, o, ziel, 75, w, puffer)) out.push({ ...f, auge: o.map((v) => +v.toFixed(2)) });
+    }
   }
   return out.sort((a, b) => b.px - a.px);
 }

@@ -162,7 +162,7 @@ export function vorbild(b, pass) {
   const [water, h, frontal] = BAU[pass.extra](b, pass, rng(137));
   return {
     w: 2 * r, d: 2 * r, h, r, water, size: r > 5 ? 'gross' : r < 3 ? 'klein' : 'stadt',
-    oneSided: frontal ?? ['bedriegertjes', 'wohnhof', 'kunz', 'rawa', 'trevi', 'stufen'].includes(pass.extra),
+    oneSided: frontal ?? ['bedriegertjes', 'kunz', 'rawa', 'trevi', 'stufen'].includes(pass.extra),
     cam: { pos: [0.24 * r, 1.25, 1.3 * r], look: [0, Math.min(2.6, h * 0.45), 0] },
   };
 }

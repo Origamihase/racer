@@ -1,7 +1,9 @@
 // Brunnen nach Fotos, die erst am 31.12.2026 gefunden wurden (Issue 675 und 680). Bis dahin war das Vorbild nur zum Teil
 // belegt (das † in plan/BRUNNEN.md), und das Modell zeigte Erfundenes: in Gersfeld eine „Nase“ über einem runden Becken, in
-// Borrassà einen großen Trog mit Baum und Stufen, in Inglewood eine Justitia. Hier steht je Ort, was auf dem Foto zu sehen
-// ist. Ohne Grafik, an der Geometrie des Spiels, dazu die Texte: Sie sagen nichts mehr, was am neuen Modell nicht zu sehen ist.
+// Borrassà einen großen Trog mit Baum und Stufen, in Inglewood eine Justitia. In Uelzen steht seit dem 1.1.2027 ein anderer
+// Brunnen: Vom Friedrich-Ebert-Brunnen gab es nur den Namen, vom Brunnen am Schnellenmarkt gibt es Fotos. Hier steht je Ort,
+// was auf dem Foto zu sehen ist. Ohne Grafik, an der Geometrie des Spiels, dazu die Texte: Sie sagen nichts mehr, was am neuen
+// Modell nicht zu sehen ist.
 import * as THREE from 'three';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -11,6 +13,7 @@ const { places } = await import('../src/map/graph.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { passOf } = await import('../src/world/kit/brunnenpass.js');
 const { GESCHICHTEN } = await import('../src/game/brunnengeschichten.js');
+const { ECHT } = await import('../src/game/brunnentexte.js');
 const { readFileSync } = await import('node:fs');
 
 let fails = 0;
@@ -48,7 +51,7 @@ function treffer(E, p, d) {
   for (let i = 0; i < E.length; i += 3) if (strahl.intersectTriangle(E[i], E[i + 1], E[i + 2], false, q)) best = Math.min(best ?? Infinity, q.distanceTo(strahl.origin));
   return best;
 }
-const zeilen = (key) => [GESCHICHTEN[key]].flatMap((t) => [...t.mega, ...t.chat, ...t.omi, t.fakt]).join(' ');
+const zeilen = (key) => [GESCHICHTEN[key] ?? ECHT[key]].flatMap((t) => [...t.mega, ...t.chat, ...t.omi, t.fakt]).join(' ');
 /** Was im Chat und in den Durchsagen über einen Ort steht. */
 const ortstexte = (key) => ['chat', 'durchsagen'].map((art) => {
   const s = readFileSync(new URL(`../src/data-orte-${art}.js`, import.meta.url), 'utf8');
@@ -127,6 +130,35 @@ const ortstexte = (key) => ['chat', 'durchsagen'].map((art) => {
   ok(Math.min(...wasser.map((q) => q.z)) < -0.7, 'Pohlheim: Das Wasser reicht nicht in die Kammer');
   ok(treffer(bau, [0, 1.9, 4], [0, 0, -1]) !== null && hoch(bau) < 2.7, 'Pohlheim: Über dem Bogen fehlt die niedrige Mauer');
   ok(!/[Pp]umpe|Griff/.test(zeilen('Pohlheim') + ortstexte('Pohlheim')), 'Pohlheim: Ein Text spricht noch von der Pumpe');
+}
+
+// --- St. Goar: eine Nische mit hellem Rahmen in der Bruchsteinmauer, oben zwei Läden, davor eine runde Schale auf einem Fuß ---
+{
+  const { info, bau, wasser } = brunnen('St. Goar');
+  ok(hoch(bau) > 3.2, `St. Goar: Die Mauer ist nur ${hoch(bau).toFixed(1)} m hoch`);
+  ok(info.water > 0.68 && info.water < 0.85, `St. Goar: Das Wasser steht auf ${info.water} m, die Schale reicht bis zur Hüfte`);
+  const [nische, rahmen] = [-0.7, -1.4].map((x) => treffer(bau, [x, 1, 4], [0, 0, -1]));
+  ok(nische > rahmen + 0.1, 'St. Goar: Die Nische liegt nicht tiefer als ihr Rahmen');
+  const [fuss, rand] = [0.3, 0.72].map((y) => bau.filter((q) => Math.abs(q.y - y) < 0.08 && Math.hypot(q.x - 0.31, q.z + 0.19) < 0.5).reduce((m, q) => Math.max(m, Math.hypot(q.x - 0.31, q.z + 0.19)), 0));
+  ok(rand > 0.3 && rand < 0.45 && fuss < 0.2, `St. Goar: Keine runde Schale auf einem schlanken Fuß (oben ${rand.toFixed(2)}, am Fuß ${fuss.toFixed(2)} m)`);
+  ok(hoch(wasser) > 1.1, 'St. Goar: Das Rohr sitzt nicht über der Schale');
+  const rinne = wasser.filter((q) => q.y < 0.2);
+  ok(rinne.length && Math.max(...rinne.map((q) => q.z)) > 2, 'St. Goar: Die Rinne im Pflaster fehlt');
+  ok(!/Trog/.test(zeilen('St. Goar')), 'St. Goar: Ein Text spricht noch vom Trog');
+}
+
+// --- Uelzen: Brunnen am Schnellenmarkt, ein Bündel aus Stahlrohren mit drei Kränzen, keine Häuser im Halbkreis ---
+{
+  const { info, bau, wasser } = brunnen('Uelzen');
+  ok(hoch(bau) > 5 && hoch(wasser) > hoch(bau) - 0.3, `Uelzen: Das Wasser quillt nicht oben aus den Rohren (${hoch(wasser).toFixed(1)} m, Aufbau ${hoch(bau).toFixed(1)} m)`);
+  // (Halbmesser des Bündels in einer Höhe)
+  const weit = (y) => Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i * Math.PI) / 4; const d = treffer(bau, [Math.sin(a) * 2.2, y, Math.cos(a) * 2.2], [-Math.sin(a), 0, -Math.cos(a)]); return d === null ? 0 : 2.2 - d; }));
+  const [unten, schmal, mitte, hals, oben] = [1.5, 2.75, 3.76, 4.45, 5.15].map(weit);
+  ok(unten > 1.3 && unten > mitte && mitte > oben, `Uelzen: Die drei Kränze werden nach oben nicht kleiner (${[unten, mitte, oben].map((v) => v.toFixed(2)).join(', ')} m)`);
+  ok(schmal < mitte * 0.6 && hals < oben * 0.8, `Uelzen: Zwischen den Kränzen wird das Bündel nicht schmal (${schmal.toFixed(2)} und ${hals.toFixed(2)} m)`);
+  ok(info.jets.n > 20, `Uelzen: Nur ${info.jets.n} Fäden fallen von den Kränzen`);
+  ok(treffer(bau, [0, 0.9, -3.9], [0, 0, 1]) > 2.5, 'Uelzen: Hinter dem Becken steht noch etwas Hohes');
+  ok(!/Friedrich-Ebert|[Hh]of\b|Häuser|Halbkreis/.test(zeilen('Uelzen') + passOf(places.find((p) => p.key === 'Uelzen')).name), 'Uelzen: Ein Text spricht noch vom Friedrich-Ebert-Brunnen im Hof');
 }
 
 // --- Jüchen: Der Brunnenplatz liegt in Gubberath ---

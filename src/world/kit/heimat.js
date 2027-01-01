@@ -299,7 +299,7 @@ export function registerHeimat(T) {
         G.extrude(arch(0, 6.4, y0 + 0.2, 9.5, near ? 10 : 6), 0.0, 0.02, mix(C.stoneDark, 0x000000, 0.35), { caps: 'f', sides: false });
         F.extrude(arch(0, 7.8, y0 - 0.2, 10.4, near ? 10 : 6), 0.0, 0.45, C.light, { holes: [arch(0, 6.4, y0 + 0.2, 9.5, near ? 10 : 6)] });
         if (near) {
-          W.poolRect(0, y0 + 0.2, 0.3, 5.6, 0.6, C.water, { rings: 0.1 });
+          W.poolRect(0, y0 + 0.22, 0.22, 5.6, 0.44, C.water, { rings: 0.1 }); // (auf dem Rand des Bogens: in seiner Ebene flackerten beide)
           for (const x of [-1.6, 0, 1.6]) W.jet([x, y0 + 3.6, 0.2], [0, 0, 1.2], y0 + 0.2, 0.1, C.jet, { n: 6, seg: 5, r1: 0.16, ph: x });
         }
       });

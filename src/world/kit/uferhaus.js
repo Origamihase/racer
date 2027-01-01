@@ -294,7 +294,7 @@ function kontorhaus(b, p) {
 function hafenbuero(b, { w, d, floors, fh = 3.6 }) {
   const { F, G } = b;
   const H = floors * fh + 0.6;
-  F.box(0, 0, -d / 2 - 0.35, w - 0.7, H, d - 0.7, FASSADE.stahl, { skip: 'bt', g: [0.8, 1.05] });
+  F.box(0, 0, -d / 2 - 0.175, w - 0.7, H, d - 1.05, FASSADE.stahl, { skip: 'bt', g: [0.8, 1.05] });
   for (let f = 0; f <= floors; f++) F.box(0, f ? f * fh : 0, -d / 2, w, f === floors ? 0.6 : f ? 0.55 : 0.4, d, FASSADE.nebel, { skip: f ? '' : 'b', g: [0.78, 1.04] });
   for (let f = 0; f < floors; f++) {
     const [y, h] = [f * fh + (f ? 0.55 : 0.4), fh - (f ? 0.55 : 0.4)];
@@ -348,7 +348,7 @@ function domturm(b) {
   // Langhaus und Querhaus: Dächer aus Schiefer (First und Traufe geschätzt nach den Fotos)
   F.box(0, 0, -a - 24, 21, 21, 48, ROT, { skip: 'btf', g: [0.88, 1.03] });
   F.box(0, 0, -a - 28, 64, 21, 13, ROT, { skip: 'bt', g: [0.88, 1.03] });
-  b.gable(0, 21, -a - 24, 21, 48, 13, SCHIEFER, { axis: 'z', oe: 0.4, og: 0, rueckgiebel: ROT, ridge: false });
+  b.gable(0, 21, -a - 24, 21, 48, 13, SCHIEFER, { axis: 'z', oe: 0.4, og: 0.05, rueckgiebel: ROT, ridge: false });
   b.gable(0, 21, -a - 28, 64, 13, 12, SCHIEFER, { axis: 'x', oe: 0.4, og: 0.2, giebel: ROT, ridge: false });
   return { w: 64.6, d: a + 48.5, h: 94.8, eaves: 21.2, over: 0.6, material: true };
 }
@@ -391,7 +391,7 @@ function martinsturm(b) {
   F.lathe(0, 74.4, mz, [[0.45, 0], [0.5, 0.6], [0, 3]], 0xe0b04a, { seg: 5, bottom: true });
   // Langhaus
   F.box(0, 0, mz - a / 2 - 14.5, 12.6, 21.1, 29, TUFF, { skip: 'btf', g: [0.88, 1.03] });
-  b.gable(0, 21.1, mz - a / 2 - 14.5, 12.6, 29, 8.2, SCHIEFER, { axis: 'z', oe: 0.4, og: 0, rueckgiebel: TUFF, ridge: false });
+  b.gable(0, 21.1, mz - a / 2 - 14.5, 12.6, 29, 8.2, SCHIEFER, { axis: 'z', oe: 0.4, og: 0.05, rueckgiebel: TUFF, ridge: false });
   return { w: 2 * (a / 2 + 9), d: 52.4, h: 77.4, eaves: 21.1, over: 0.6, material: true };
 }
 
