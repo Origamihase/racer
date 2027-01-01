@@ -318,7 +318,7 @@ const sig = { trips: 0, km: 0, forks: 0, said: 0, boards: 0, parks: 0, tables: 0
 {
   const placeNames = new Set(G.places.map((p) => p.name));
   const nodeNames = new Set(G.nodes.map((n) => n.name));
-  const roadLabels = new Set(G.roads.map((r) => r.label));
+  const roadLabels = new Set(G.edges.flatMap((e) => [G.deLabel(e.i * 2), G.deLabel(e.i * 2 + 1)]));
   const routeCache = new Map();
   const routeOf = (pi) => {
     if (!routeCache.has(pi)) routeCache.set(pi, G.routeTo(pi));

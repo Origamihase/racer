@@ -927,9 +927,10 @@ defs.parkingGarage = {
     b.at(4, 0, 0.02, 0, () => {
       b.board(0, n * fh - 0.05, 5.6, 's:parkhaus');
     });
-    G.box(w / 2 - 3, n * fh + 0.2, -1.5, 2.4, 2.4, 0.2, PAL.signBlue);
-    for (const s of [0, Math.PI]) b.at(w / 2 - 3, 0, -1.5, s, () => G.sign(0, n * fh + 0.3, 0.105, 2.2, 'y:park'));
-    F.cyl(w / 2 - 3, n * fh, -1.5, 0.08, 0.08, 0.3, PAL.steel, { seg: 5 });
+    // (die Brüstung des obersten Decks reicht bis 1 m über seinen Boden, darauf steht das Schild)
+    G.box(w / 2 - 3, n * fh + 1.25, -1.5, 2.4, 2.4, 0.2, PAL.signBlue);
+    for (const s of [0, Math.PI]) b.at(w / 2 - 3, 0, -1.5, s, () => G.sign(0, n * fh + 1.35, 0.105, 2.2, 'y:park'));
+    F.cyl(w / 2 - 3, n * fh + 0.95, -1.5, 0.08, 0.08, 0.35, PAL.steel, { seg: 5 });
     // Einfahrt mit Schranke
     b.at(8, 0, 0.26, 0, () => {
       G.rect(0, 0, 0, 5.2, 2.5, mix(CITY.ink, PAL.glassDark, 0.5));
@@ -939,7 +940,7 @@ defs.parkingGarage = {
         b.xf([-2.3, 0.95, 0.5], [0, 0, -Math.PI / 2 + 0.06], 1, () => F.lathe(0, 0, 0, cols.map((c, i) => [0.05, i * 0.7]).concat([[0.05, 4.2]]), cols, { seg: 5 }));
       }
     });
-    return { w, d, h: n * fh + 2.6 };
+    return { w, d, h: n * fh + 3.65 };
   },
 };
 

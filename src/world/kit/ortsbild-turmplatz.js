@@ -94,7 +94,7 @@ export const wendalinus = davorFrei(quader(teil(36, 16, 41, b => {
   for (let i = 0; i < 8; i++) { const a = i * PI / 4 + PI / 8; F.box(sin(a) * 1.32, 31.9, z + cos(a) * 1.32, 0.3, 2.1, 0.3, helm, { skip: 'b' }); }
   F.ball(0, 40.3, z, 0.26, P.gold, { ws: 8, hs: 6 });
   // Dahinter das hohe Kirchenschiff
-  F.box(0, 0, -13, 13, 14.6, 7.8, buntsand, { skip: 'tb' });
+  F.box(0, 0, -13, 13, 14.5, 7.8, buntsand, { skip: 'tb' });
   b.gable(0, 14.5, -13, 13, 7.8, 9.4, helm, { axis: 'z', oe: 0.4, og: 0.1, giebel: buntsand, ridge: false });
   b.at(6.5, 0, -13, PI / 2, () => { for (const u of [-1.9, 1.9]) fenster(b, u, 4.6, 1.5, 7.6, buntdunkel); });
   nachbar(b, -12.8, 9.8, 7.6, PUTZ.hell[2], DECKE.rot, -1);

@@ -2279,7 +2279,7 @@ export class NaviScreen {
       if (mk.len * v.scale < 140) continue;
       tv.toScreen(mk.x, mk.y, o);
       if (!(o[2] > 0) || o[1] < yTop) continue;
-      shields.push({ x: mk.x, y: mk.y, w: 0, h: Math.round(26 * upright(o[2])), r: 0, key: 's' + mk.edge, text: mk.text, kind: mk.kind, imp: 6.5 });
+      shields.push({ x: mk.x, y: mk.y, w: 0, h: Math.round(26 * upright(o[2])), r: 0, key: mk.key, text: mk.text, kind: mk.kind, imp: 6.5 });
       if (shields.length >= 6) break;
     }
     for (const s of shields) {

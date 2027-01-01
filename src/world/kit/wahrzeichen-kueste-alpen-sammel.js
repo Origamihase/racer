@@ -187,7 +187,7 @@ landmark('bodenseeFaehre', { places: ['Romanshorn', 'Friedrichshafen'], slot: 's
   F.box(-30, 1.2, -5.2, 36, 3.8, 6.8, C.putz, { skip: 'b' });
   b.gable(-30, 4.95, -5.2, 36, 6.8, 2.6, C.dach, { oe: 1.1, og: 0.8, giebel: C.putz });
   b.at(-30, 0, -1.8, 0, () => {
-    for (let i = 0; i <= 12; i++) F.box((i - 6) * 2.96, 1.2, 0.06, 0.26, 3.8, 0.14, C.holz, { skip: 'kbt' });
+    for (let i = 0; i <= 12; i++) F.box((i - 6) * 2.96, 1.2, 0.06, 0.26, 3.66, 0.14, C.holz, { skip: 'kbt' });
     for (const y of [1.3, 3.2, 4.7]) F.box(0, y, 0.05, 35.8, 0.2, 0.12, C.holz, { bottom: true });
     for (let i = 0; i < 12; i++) if (i % 3 !== 1) b.win((i - 5.5) * 2.96, 3.5, 1.9, 1, { frame: C.holz, cross: 2, sill: false });
     for (const i of [1, 4, 7, 10]) F.rect((i - 5.5) * 2.96, 1.25, 0.05, 2.5, 3.3, C.holz);

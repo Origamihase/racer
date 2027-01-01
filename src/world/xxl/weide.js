@@ -320,6 +320,7 @@ export function beweide(f, C, a, b, put, { weit = 1, rand = () => 0, wuchs = 1, 
     // Erst hier auslassen. Die Plätze der Gruppe sind bereits ausgelost,
     // damit Tor, Bäume und Sträucher an ihren alten Stellen bleiben.
     if (C.stall && STALL.has(art)) return;
+    if (C.storchFort && art === 'storch') return;
     if (C.ungeschnitten && (art === 'ballen' || art === 'schober' || art === 'heuwand' || art === 'heumandl')) return;
     if (C.farbeAmTag && (art === 'heide' || art === 'schilf')) farbe = C.farbeAmTag;
     put(art, d, s, rot, typeof mass === 'number' ? [mass, mass, mass] : mass, [(farbe >> 16) / 255, ((farbe >> 8) & 255) / 255, (farbe & 255) / 255], y);

@@ -176,8 +176,8 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
         b.at(0, 0, 2.6, 0, () => { G.extrude(arch(0, 1.8, H0 + 5.2, 4.2, near ? 8 : 4), 0.02, 0.04, D.dark, { caps: 'f', sides: false }); });
         F.extrude([[-2.5, H0 + 15], [2.5, H0 + 15], [1.4, H0 + 16.6], [0, H0 + 17.1], [-1.4, H0 + 16.6]], 1.5, 2.45, D.light, { caps: 'fb' });
         G.disc(0, H0 + 13.3, 2.24, 1.15, i ? D.pane : D.light, { seg: near ? 14 : 8 });
-        // seitlich schwingt der Stein zum Gesims aus
-        if (i % 2 === 0) F.extrude([[2.6, H0 + 0.6], [5, H0 + 0.6], [3.7, H0 + 2.4], [2.9, H0 + 5.4], [2.6, H0 + 7]], -0.5, 0.5, D.sand, { caps: 'fb' });
+        // seitlich schwingt der Stein zum Gesims aus, unter der Öffnung des Glockengeschosses
+        if (i % 2 === 0) F.extrude([[2.6, H0 + 0.6], [5, H0 + 0.6], [3.7, H0 + 2], [2.9, H0 + 4.1], [2.6, H0 + 5]], -0.5, 0.5, D.sand, { caps: 'fb' });
       });
       F.lathe(0, H0 + 15, tz, [[1.7, 0], [1.6, 3.6], [2, 3.8], [2, 4.2], [1.1, 4.9], [0.6, 5.6], [0.95, 6.2], [0.35, 7.2], [0.6, 7.9], [0.05, 10]], D.sand, { seg: near ? 8 : 5 });
     }));

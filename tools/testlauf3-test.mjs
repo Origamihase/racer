@@ -278,8 +278,8 @@ const kinds = (o) => [...o.over].map(([k, v]) => `${k} ${v.limit}: +${f0(v.max)}
     if (stay < 0) continue;
     const fork = { de, node: G.deTo(de), stay, forced: false, s: 1000 };
     const satz = exitLine(Trip.prototype.nextExit.call({ section: { kind: 'ab' }, s: 0, cur: { sections: [{ s1: fork.s, fork }] }, planFor: () => 'stay' }));
-    const hier = G.deRoad(de).label;
-    const dort = G.deRoad(stay).label;
+    const hier = G.deLabel(G.deRev(de));
+    const dort = G.deLabel(stay);
     geradeaus[hier === dort ? 'bleibt' : 'wechselt']++;
     ok(satz.endsWith(hier === dort ? ` Wir bleiben auf der ${dort}.` : ` Geradeaus weiter auf die ${dort}.`), `OMI auf der ${hier} vor ${G.nodeTitle(fork.node)}, geradeaus geht es auf der ${dort} weiter: „${satz}“`);
   }

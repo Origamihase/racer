@@ -9,7 +9,7 @@
 // Was hell und ohne eigene Farbe gebaut ist (halme, kraut, tulpen, ballen, damm), färbt die Instanz.
 import * as THREE from 'three';
 import { PAL } from './palette.js';
-import { rod, tube, face, disc, fuse, formen, tone, blend, paint } from './shapes.js';
+import { rod, bar, tube, face, disc, fuse, formen, tone, blend, paint } from './shapes.js';
 import { BLATT, laub } from './baeume.js';
 import { kuppel } from './waldsachen.js';
 import { mulberry32, ohneWurf } from '../../util.js';
@@ -192,11 +192,14 @@ function sonneAus(n, blaetter, kranz, k) {
       const h = 1.42 + rnd() * 0.22 - (i % 2 ? 0 : 0.12);
       const o = { y1: 1.7, ao: 0.42 };
       const gruen = [tone(PAL.sonne[0], 0.82), tone(PAL.sonne[0], 1.2)];
-      const teile = [rod(0.026 * k, 0.017 * k, h, { at: [x, 0, z], seg: 3, col: gruen, weich: true, y0: 0, ...o })];
+      // (er neigt sich zur Straße, bis unter den Korb: Gerade gebaut schwebte der 7 cm davor)
+      const neigung = 0.06 / h;
+      const teile = [rod(0.026 * k, 0.017 * k, h + 0.02, { at: [x, 0, z], rot: [0, 0, -neigung], seg: 3, col: gruen, weich: true, y0: 0, ...o })];
       const dreh = rnd() * TAU;
       for (let j = 0; j < blaetter; j++) {
         const t = (j + 0.5) / blaetter;
-        teile.push(blatt([x, h * (0.25 + 0.6 * t), z], dreh + j * 2.4, 0.42 - 0.1 * t, 0.2, 0.34, 0.15 * k, gruen, 2, o));
+        const y = h * (0.25 + 0.6 * t);
+        teile.push(blatt([x + y * neigung, y, z], dreh + j * 2.4, 0.42 - 0.1 * t, 0.2, 0.34, 0.15 * k, gruen, 2, o));
       }
       return [...teile, korb([x + 0.07, h + 0.03, z], Math.PI / 2 + (rnd() - 0.5) * 0.5, 0.06 + rnd() * 0.14, 0.235 * (k > 1 ? 1.05 : 1), kranz)];
     }),
@@ -329,6 +332,8 @@ function hopfenAus(stufe, m, n, kahl = false) {
   if (kahl || stufe < 2) {
     teile.push(rod(0.1, 0.075, 7.6, { at: [0, -0.2, -2.95], seg: stufe < 0 ? 6 : 3, col: [tone(PAL.wood, 0.8), PAL.wood], ao: 0.1, weich: RINDE }));
     for (const x of stufe < 0 ? [-0.32, 0.32] : [0]) teile.push(draht(6.92, 3, x));
+    // (die beiden Drähte hängen an einem Querdraht über dem Pfahl)
+    if (stufe < 0) teile.push(bar([-0.34, 6.95, -2.95], [0.34, 6.95, -2.95], 0.018, { seg: 3, col: PAL.steel, ao: 0 }));
   }
   return fuse(teile);
 }

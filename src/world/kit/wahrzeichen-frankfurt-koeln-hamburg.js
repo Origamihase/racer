@@ -410,7 +410,8 @@ function roemerHouse(b, w, top, o = {}) {
   F.box(0, top - 0.04, -0.35, 2 * c + 0.3, 0.28, 0.95, R.coping);
   // Hausleib und Dach (Schiefer, First quer zur Front)
   F.box(0, 0, -0.7 - (d - 0.7) / 2, w - 0.2, eave, d - 0.7, plaster, { skip: 'f' });
-  b.gable(0, eave, -d / 2 - 0.35, w - 0.6, d - 0.6, top - eave - 1.2, R.slate, { axis: 'z', oe: 0.3, og: 0.1, ridge: near, rueckgiebel: plaster });
+  // (so breit wie der Leib: Auf einem schmaleren Dach stand die Seitenwand als heller Streifen über dem Schiefer)
+  b.gable(0, eave, -d / 2 - 0.35, w - 0.2, d - 0.6, top - eave - 1.2, R.slate, { axis: 'z', oe: 0.1, og: 0.1, ridge: near, rueckgiebel: plaster });
   // Portale und Fenster
   const portals = o.portals ?? 2;
   const pw = Math.min(2.6, (w - 2) / portals - 0.8);
@@ -465,11 +466,13 @@ landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Röm
     F.box(0, 0, -d / 2, w, 12, d, wand, { g: [0.9, 1.02] });
     F.box(0, 0, 0.02, w + 0.06, 4.2, 0.3, R.sand, { skip: 'b' });
     b.gable(0, 12, -d / 2, w, d, 6.5, R.slate, { axis: 'x', oe: 0.5, og: 0.3, giebel: wand });
-    for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) b.win(-3 + i * 3, 5.2 + f * 3.1, 1, 1.9, { frame: R.coping, pane: R.pane, cross: near ? 2 : 0 });
+    // (der Erker steht frei zwischen den Fenstern der beiden Häuser)
+    const ex = -w / 2 + 0.75;
+    for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) b.win(-1.9 + i * 2.65, 5.2 + f * 3.1, 1, 1.9, { frame: R.coping, pane: R.pane, cross: near ? 2 : 0 });
     b.at(0, 0, 0.17, 0, () => archWin(b, -2.4, 0.02, 2.2, 3.2, { frame: R.coping, pane: R.door, cross: 0, fw: 0.18 })); // (vor dem Sandstein, nicht dahinter)
-    F.lathe(-w / 2 + 0.4, 6, -0.2, [[0.2, 0], [1.2, 1.4], [1.2, 6]], wand, { seg: near ? 10 : 6, top: false });
-    F.kuppel(-w / 2 + 0.4, 12, -0.2, [[1.35, 0], [1.5, 0.6], [1.0, 1.6], [0.45, 2.4], [0.7, 2.9], [0.3, 3.6], [0, 4.3]], R.copper, { seg: near ? 10 : 6, bottom: true });
-    F.ball(-w / 2 + 0.4, 16.4, -0.2, 0.16, R.gold, { ws: 6, hs: 4 });
+    F.lathe(ex, 6, -0.2, [[0.2, 0], [1.2, 1.4], [1.2, 6]], wand, { seg: near ? 10 : 6, top: false });
+    F.kuppel(ex, 12, -0.2, [[1.35, 0], [1.5, 0.6], [1.0, 1.6], [0.45, 2.4], [0.7, 2.9], [0.3, 3.6], [0, 4.3]], R.copper, { seg: near ? 10 : 6, bottom: true });
+    F.ball(ex, 16.4, -0.2, 0.16, R.gold, { ws: 6, hs: 4 });
   });
   if (near) {
     // Fahnenstangen am Mittelhaus, schlicht

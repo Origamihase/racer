@@ -595,8 +595,8 @@ function schiff(b, [x0, x1], [z0, z1], traufe, first) {
   const oben = traufe - 0.06; // die Mauern enden unter der Dachhaut
   F.box(m, 0, zm, l, oben, z0 - z1, ocker, { skip: 'tb' });
   for (const [x, s] of [[x0, -1], [x1, 1]]) b.at(x, 0, zm, (s * Math.PI) / 2, () => F.extrude([[-(z0 - z1) / 2, oben], [(z0 - z1) / 2, oben], [0, first - 0.08]], -0.3, 0, ocker, FLACH));
-  F.box(m, traufe - 0.36, zm, l + 0.1, 0.3, z0 - z1 + 0.4, hausstein, { bottom: true });
   const k = (first - traufe) / ((z0 - z1) / 2);
+  F.box(m, traufe - 0.33 - 0.2 * k, zm, l + 0.1, 0.3, z0 - z1 + 0.4, hausstein, { bottom: true }); // (20 cm vor der Wand, dort ist das Dach schon tiefer)
   const [a, y] = [0.45, traufe - 0.45 * k];
   b.dach(() => {
     F.quad([x0 - 0.2, y, z0 + a], [x1 + 0.2, y, z0 + a], [x1 + 0.2, first, zm], [x0 - 0.2, first, zm], dachrot);

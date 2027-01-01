@@ -515,6 +515,7 @@ export const rathausAachen = bruchstein(quader(bauwerk(41, 14, 35.8, b => {
     F.box(0, 7.7, 0.06, 3.2, 0.14, 0.14, stein, { skip: 'k', bottom: true });
     F.box(0, 11.5, -1.5, 3.36, 0.16, 3.4, stein, { skip: 'k', bottom: true });
     b.dach(() => b.at(0, 0, 0, -Math.PI / 2, () => F.extrude([[-3, 11.66], [0.22, 11.66], [-2, 13.7], [-3, 13.7]], -1.66, 1.66, dach)));
+    // (die Uhr sitzt nur vorn: Rechts steckt die halbe Seite im runden Turm)
     b.at(0, 0, 0, 0, () => b.sides(3.1, 3.2, () => {
       F.rect(0, 9.55, 0.014, 1.66, 1.66, russ);
       G.rect(0, 9.67, 0.03, 1.42, 1.42, uhr);
@@ -523,7 +524,7 @@ export const rathausAachen = bruchstein(quader(bauwerk(41, 14, 35.8, b => {
         for (let i = 0; i < 12; i++) b.xf([0, 10.38, 0.045], [0, 0, (i * TAU) / 12], 1, () => G.rect(0, 0.44, 0, 0.07, 0.17, gold));
         for (const [a, l] of [[-0.12, 0.34], [-1.6, 0.44]]) b.xf([0, 10.38, 0.05], [0, 0, a], 1, () => G.rect(0, 0, 0, 0.07, l, gold));
       }
-    }, 'fr'));
+    }, 'f'));
     for (const [y, h] of [[8.4, 0.6], [6.4, 0.7], [4.7, 0.6]]) F.rect(0.1, y, 0.014, 0.34, h, feld);
     F.extrude(arch(0, 1.7, 2.9, 1.5, lod ? 4 : 8, true), 0, 0.06, stein, { caps: 'f', sides: !lod });
     F.rect(0, 3.02, 0.07, 1.3, 0.72, russ);

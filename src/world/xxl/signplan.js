@@ -22,7 +22,7 @@
 //   ladestele   hohe blaue Stele mit Stecker vorn im Streifen kurz vor dem Park der Ladesäule (charge.js CHARGE.stele)
 //   ziel      Navi-Ziel: der Brunnenplatz des Zielorts am Zielpunkt spotS (der Wagen hält 2 m dahinter)
 import { J, R as rampR } from '../../game/trip.js';
-import { nodes, places, deTo, deEdge, deRoad, deTowards, straight, edgeLen, routeFrom, stateOfNode, excursion, COST } from '../../map/graph.js';
+import { nodes, places, deTo, deEdge, deLabel, deTowards, straight, edgeLen, routeFrom, stateOfNode, excursion, COST } from '../../map/graph.js';
 import { parkBoard, POST } from '../../map/parks.js';
 import { steleOf } from './charge.js';
 import { camerasOf } from './blitzer.js';
@@ -272,7 +272,7 @@ function sectionSigns0(trip, secs, sec, out, opts) {
     return out;
   }
   if (sec.kind === 'auf' && sec.de >= 0) {
-    const road = deRoad(sec.de).label;
+    const road = deLabel(sec.de);
     const towards = deTowards(sec.de).name;
     push('auffahrt', sec.s0 + AUF_SIGN_IN, AUF_SIGN_X, 1, [road, towards], { keyPart: 'u' + sec.de + '@' + sec.node, node: sec.node, road, towards });
   }

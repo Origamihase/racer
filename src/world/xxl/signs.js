@@ -483,6 +483,13 @@ function boardGeo(L) {
  */
 const BOARD_K = 1.6;
 
+/**
+ * Unterkante (m) der Tafeln im Ort: wie in echt (VwV-StVO zu §§ 39 bis 43: in der Regel 2 m über der Straße) über den
+ * Dächern der parkenden Autos, der SUV ist 1,7 m hoch. Sie hingen auf 1,3 und 1,0 m, und in jedem dritten Ort stand vom
+ * Fahrersitz aus ein Auto vor „Ortsende“, in jedem zweiten vor „Ladesäule“ (Code-Audit 11, R84-A172).
+ */
+const UEBER_AUTOS = 2.0;
+
 /** Größe (Meter), Unterkante und Pfosten einer Tafel je Art; tw, th, k: Maße der Aufteilung und Maßstab, dx: Versatz. */
 function layout(e) {
   const L = layout0(e);
@@ -507,12 +514,12 @@ function layout0(e) {
     case 'auffahrt':
       return { w: 2.0, h: 1.0, y: 1.4, posts: [-0.65, 0.65] };
     case 'ladesaeule':
-      return { w: 1.1, h: 1.15, y: 1.0, posts: [0] };
+      return { w: 1.1, h: 1.15, y: UEBER_AUTOS, posts: [0] };
     case 'ladestele':
       return { w: CHARGE.stele.w, h: CHARGE.stele.h, y: CHARGE.stele.y, posts: [0] };
     default: {
       const two = splitName(inSprache(spracheBei(e), () => wort(e.texts[0]))).length > 1;
-      return { w: 1.55, h: two ? 1.15 : 0.92, y: 1.3, posts: [-0.5, 0.5] };
+      return { w: 1.55, h: two ? 1.15 : 0.92, y: UEBER_AUTOS, posts: [-0.5, 0.5] };
     }
   }
 }
@@ -555,6 +562,8 @@ function zeichne(e, L) {
 
 /** Die Textur der Tafel zum Eintrag e, wie sie dort steht (tools/landessprache-test.mjs). */
 export const tafelBild = (e) => textureOf(e, layout(e));
+/** Breite, Höhe und Unterkante (w, h, y, m) der Tafel zum Eintrag e (tools/tafelplatz-test.mjs). */
+export const tafelMass = (e) => layout(e);
 
 /** Arten, die diese Klasse selbst baut (die übrigen stehen nur im Log). */
 const BUILDS = new Set(['vorweg', 'tafel', 'ladepark', 'ausfahrt', 'auffahrt', 'ort', 'ortsende', 'ladesaeule', 'ladestele', 'blitzer', 'kaugummi']);

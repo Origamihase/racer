@@ -42,6 +42,41 @@ nur die Größe des Orts an (Großstadt, 1,2 km Ortsdurchfahrt) und wird nirgend
 Koordinaten und Einwohnerzahlen stammen aus dem Ortsverzeichnis von [GeoNames](https://www.geonames.org/)
 (Lizenz CC BY 4.0).
 
+#### Einwohner auf der Ortskarte
+
+Die Einwohnerzahl in `netz.json` ist zugleich das Maß des gebauten Orts: Länge der Ortsdurchfahrt, Häuser, Brunnen und
+Schilder richten sich danach. Auf der Ortskarte der großen Karte liest man sie als Zahl. Am 1.1.2027 stand dort für sieben
+Orte die eines Namensvetters („Alfeld (Mittelfranken) · 19.138 Einwohner“ ist Alfeld an der Leine), für 22 weitere eine
+grobe Schätzung und für 32 eine, die um mehr als ein Zehntel überholt war (in Berlin knapp darunter). Was die Karte dort
+nennt, steht in `src/map/einwohner.js`. Runde Zahlen bekommen ein „rund“, Ortsteile ohne eigene Zahl keine.
+
+`quelle/einwohner.py` vergleicht alle Orte mit dem neuesten Ortsverzeichnis von GeoNames und mit den Ortspunkten von
+Overture Maps (OpenStreetMap). Dort liegt jeder Ort der Karte auch, wo er in Wirklichkeit liegt. Die Zahlen:
+
+- Hessen (Borken, Kirchheim, Dautphetal, Diemelsee, Fuldabrück, Gründau, Haunetal, Lahnau, Pohlheim, Erlensee, Frankfurt,
+  Fränkisch-Crumbach, Gersfeld, Hanau, Offenbach, Ulrichstein):
+  [Hessisches Statistisches Landesamt](https://statistik.hessen.de/sites/statistik.hessen.de/files/2025-06/ai2_aii_aiii_av_24-2hj.pdf), 31.12.2024
+- Alfeld, Erlangen: [Bayerisches Landesamt für Statistik](https://statistik.bayern.de/mam/produkte/veroffentlichungen/statistische_berichte/a1200c_202444.pdf), 31.12.2024
+- Friedrichstadt, Flensburg, Wacken: [Statistikamt Nord](https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SHHeft_derivate_00015061/A_I_2_vj4_2024_Zensus2022_SH.pdf), 31.12.2024
+- Rüdersdorf: [Amt für Statistik Berlin-Brandenburg](https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/BBHeft_derivate_00034819/SB_A01-04-00_2024j01_BB.pdf), 31.12.2024; Berlin: [dasselbe](https://www.statistik-berlin-brandenburg.de/095-2025), Ende 2025
+- Walldorf: [Sozialatlas Mörfelden-Walldorf](https://www.moerfelden-walldorf.de/pdfs/sozialatlast/1fin-praesentation-sozialatlas-31.12.2022-hb.pdf?cid=wl4), 31.12.2022
+- Leipzig: [Statistisches Landesamt Sachsen](https://www.statistik.sachsen.de/download/presse-2025/mi_statistik-sachsen-085-2025_bevoelkerungsentwicklung-2024.pdf), 31.12.2024;
+  Warstein: [IT.NRW](https://warstein.de/fileadmin/user_upload/Dokumente/Rathaus-Politik/2024-06-04_Kommunalprofil_Stadt_Warstein_-_IT.NRW_Stand_23.05.2024.pdf), 31.12.2022;
+  Bad Kreuznach: [City Population](https://www.citypopulation.de/en/germany/rheinlandpfalz/bad_kreuznach/07133006__bad_kreuznach)
+- Wien: [Statistik Austria](https://www.statistik.at/fileadmin/announcement/2026/02/20260209Bevoelkerung1.1.2026.pdf), 1.1.2026;
+  Luxemburg: [Ville de Luxembourg](https://www.vdl.lu/en/node/83365), 31.12.2025;
+  Amsterdam, Rotterdam: [CBS, nach promovendum.nl](https://www.promovendum.nl/blog/grootste-steden-nederland-top-10), 1.1.2026;
+  Montpellier: [Insee](https://insee.fr/fr/statistiques/fichier/8680740/PopRef2023_dep34_HERAULT.pdf), 2023;
+  Rom: [Istat, nach ilmeteo.net](https://www.ilmeteo.net/notizie/attualita/le-10-citta-piu-popolose-d-italia-la-classifica-aggiornata.html), 1.1.2025;
+  Haverslev: [dänische Wikipedia](https://wikiwand.com/da/Haverslev_(Rebild_Kommune)), 2024;
+  Santo Domingo Este: [Volkszählung 2022, nach City Population](https://www.citypopulation.de/en/domrep/mun/admin/3201__santo_domingo_este)
+- Fredericksburg: [U.S. Census Bureau](https://www.census.gov/quickfacts/fact/table/fredericksburgcitytexas/PST045223), 2020;
+  Bay Lake, Lake Buena Vista, Kissimmee: [Volkszählung 2020, State of Florida](https://www.edr.state.fl.us/Content/state-data-center/censusproducts/Data/CensusSummary2020.pdf)
+- Adeje, Amman, Arona, Caorle, Celrà, Neuhausen, Prag, Romanshorn, Sirmione, Zernez: OpenStreetMap über Overture Maps
+- Cortina d'Ampezzo: GeoNames
+- Torfhaus: „Diese Siedlung ist so klein, dass Wikipedia keine Einwohnerzahl kennt“, Adam im
+  [Stream vom 7.12.2017](https://youtu.be/noKPMVtPuT0?t=5)
+
 ### Straßenverläufe und Höhen
 
 `verlauf.py` legt jede Etappe auf ihren echten Verlauf und schreibt Form, Höhen, Abgleich und Kilometer in
@@ -275,6 +310,33 @@ Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
     node tools/map/ladeparks.mjs
     npm run map
 
+### Straßennummern (`nummern.mjs`)
+
+Eine Straße in `netz.json` ist ein durchgehender Linienzug mit einem Namen (`roadLabel` in `export.mjs`). In
+Wirklichkeit wechselt ihre Nummer an der Grenze (A6 → D5) oder wo sie ein Stück auf einer anderen läuft (A30 → A1).
+`nummern.mjs` nennt die Etappen, auf denen sie anders heißt als der Linienzug; `export.mjs` löst die Namen auf
+(`NUMMERN` in `data.js`) und bricht bei unbekannten oder doppelten Etappen ab. Schilder, Navi, OMI und Karte fragen
+nur `deLabel` (`graph.js`) und `roadAt` (`trip.js`): Auf einer Etappe über die Grenze wechselt die Nummer in der Mitte,
+wo das Spiel auch das Land wechselt. Die Nummern der Ausfahrten zählen weiter je Linienzug (`exitNumber`).
+
+Die Unterlage liest dieses Skript aus OpenStreetMap (über Overture Maps, rund sechs Minuten):
+
+    python3 -I tools/map/quelle/strassennummern.py --arbeit <Arbeitsordner>
+
+Es sucht zu zehn Punkten jeder Etappe die nächsten Straßen mit Nummer und nennt jede, an der das Spiel etwas anderes
+zeigt. Im Lauf vom 01.01.2027 stimmt die Nummer auf 659 der 1.061 Etappen an mindestens neun von zehn Punkten; die
+übrigen sind von Hand entschieden. Bei den meisten führt Overture keine Nummer (123 deutsche Autobahnetappen, ganz
+Norwegen und Jordanien), bei anderen läuft der Linienzug neben der Straße. Nicht aus OpenStreetMap stammen:
+
+- die B34 zwischen Lörrach und Schaffhausen: Regierungspräsidium Freiburg
+  ([Wyhlen](https://rp.baden-wuerttemberg.de/rpf/abt2/ref24/planfeststellung/b34-neubau-ortsumfahrung-grenzach-wyhlen/api/pdf),
+  [Oberlauchringen](https://rp.baden-wuerttemberg.de/rpf/service/presse/pressemitteilungen/artikel/lueckenschluss-des-radwegs-in-der-ortsdurchfahrt-oberlauchringen-b-34-kreis-waldshut/api/pdf))
+- die Route 35 in Jordanien, der King's Highway: [Highway 35](https://www.wikiwand.com/en/articles/Highway_35_(Jordan))
+
+Wo in Wirklichkeit nur eine Landesstraße fährt, die auf deutschen Schildern keine Nummer trägt (Niebüll – Dagebüll,
+Binz – Prora, Haunetal – Bad Hersfeld), bleibt die Bundesstraße, von der sie abgeht. `tools/nummern-test.mjs` prüft, dass
+an jedem Knoten eine Nummer steht, die es in seinem Land gibt, und dass jede neue Etappe über eine Grenze entschieden ist.
+
 ### Quellen und Lizenzen
 
 - Straßenverläufe: Natural Earth (gemeinfrei)
@@ -287,6 +349,8 @@ Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
 - Flüsse in Europa: OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), über Overture Maps; `src/map/water-data.js`
   ist eine daraus abgeleitete Datenbank und steht damit unter der Open Database License
   (https://opendatacommons.org/licenses/odbl/). Seen und die Flüsse außerhalb Europas: Natural Earth (gemeinfrei)
+- Straßennummern je Etappe (`nummern.mjs`, `NUMMERN` in `src/map/data.js`): ebenfalls OpenStreetMap über Overture Maps
+  (© OpenStreetMap-Mitwirkende, ODbL)
 - Farbe des Bodens: Sentinel-2 L2A (Copernicus, als Cloud-Optimized GeoTIFF von Element 84 auf AWS Open Data):
   Contains modified Copernicus Sentinel data 2019–2021, Copernicus Sentinel data licence
   (https://ads.atmosphere.copernicus.eu/licences/ec-sentinel); ausgewählt mit ESA WorldCover 2021

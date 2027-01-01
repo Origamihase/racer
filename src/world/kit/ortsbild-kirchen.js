@@ -361,7 +361,7 @@ export const lutherBirx = bauwerk(17, 11, 16.6, b => {
   const xm = (x0 + x1) / 2;
   F.box(xm, 0, z, l, 5.6, 7.4, stein, { skip: 'tb', g: [0.88, 1.05] });
   F.box(xm, 0, z, l + 0.3, 0.7, 7.7, P.granite, { skip: 'b' });
-  F.box(xm, 5.3, z, l + 0.2, 0.32, 7.6, hell);
+  F.box(xm, 5.14, z, l + 0.2, 0.32, 7.6, hell);
   b.gable(xm, 5.6, z, l, 7.4, 4.4, 0xa8513a, { axis: 'x', giebel: stein, og: 0.2, oe: 0.4 });
   b.at(xm, 0, z + 3.7, 0, () => {
     for (const x of [-3.5, 0, 3.5]) fensterpaar(b, x, 1.7, 2.9, hell);

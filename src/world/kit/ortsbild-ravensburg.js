@@ -283,7 +283,7 @@ function obertor(b) {
       const [w, h] = s > 0 ? [0.42, 1.2] : [0.95, 0.6];
       for (const y of [18, 24, 29.8]) { F.rect(0, y - 0.12, 0.02, w + 0.24, h + 0.24, quader); F.rect(0, y, 0.035, w, h, tief); }
     });
-    F.box(s * (r + 0.13), TOR.first - H - 0.62, -D / 2, 0.26, 0.3, D - 2 * W - 0.02, sims, { skip: s > 0 ? 'l' : 'r', bottom: true });
+    F.box(s * (r + 0.13), TOR.first - H - 0.66, -D / 2, 0.26, 0.3, D - 2 * W - 0.02, sims, { skip: s > 0 ? 'l' : 'r', bottom: true });
     const [x0, x1] = [s * (r + 0.32), 0];
     const [y0, y1] = [TOR.first - (r + 0.32) * TOR.neigung, TOR.first];
     const [vorn, hinten] = [-W, -D + W];
