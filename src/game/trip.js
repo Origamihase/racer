@@ -25,14 +25,18 @@
 // darum fällt die Entfernung zum Ziel um genau das, was der Zähler steigt. Auch die Uhr des Spiels läuft in diesem
 // Maßstab (game.js), also gilt überall: Tacho × Uhr = Reisekilometer.
 import {
-  nodes, edges, places, deEdge, deTo, deFrom, deRev, deKind, deRoad, deLabel, deTowards, straight, edgeLen, routeTo, routeFrom,
+  nodes, edges, places, deEdge, deTo, deFrom, deRev, deKind, deRoad, deLabel, deTowards, straight, edgeLen, gameKm, K, routeTo, routeFrom,
   stateOfNode, transitions, townLen, zubLen, spotIn, visitList, nodeTitle, exitNumber, dePos, turnAngle, umsteigen,
 } from '../map/graph.js';
-import { PARK, PARK_STOP_AFTER, PARKS, POST, postAt, postName, parkAt, parkZub, parkExcursion, routeToPark, nearestParks, nearestTowns } from '../map/parks.js';
+import { PARK, PARK_STOP_AFTER, PARKS, POST, postAt, postName, parkAt, parkZub, parkExcursion, routeToPark, nearestParks, ladeplaetzeVon } from '../map/parks.js';
 import { zubWaterLen } from '../map/crossings.js';
 
 /** So weit (Reisekilometer) sucht nextRest geradeaus nach dem nächsten Ladepark. */
 const WALK_KM = 1500;
+/** So viele Kilometer darf die Karte (ladeplaetzeVon) neben der gerechneten Strecke eines Abstechers liegen (abseits). */
+const SUCHE_KM = 2;
+/** … und so viele Abstecher je Art rechnet sie höchstens, um einen zu finden, den der Akku schafft. */
+const SUCHE_MAX = 12;
 /** nextRest ohne Frage nach dem Akku: jeder Park gilt als erreichbar. */
 const ALL = () => true;
 /** So viele Sekunden braucht der Wagen auf der Autobahn noch hinüber in eine Ausfahrt, die er eben erst nehmen will. */
@@ -1567,18 +1571,18 @@ export class Trip {
   /**
    * Die nächsten n Ladeplätze wie nextRest, nach Reisekilometern geordnet: die Ladesäulen der Orte auf dem Weg und die
    * Ladeparks an Ausfahrten des geplanten Wegs (und geradeaus dahinter); liegt dort keiner oder erreicht der Wagen den
-   * ersten nicht (fits), oder mit alle immer, dazu der nächste Park und die nächste Ladesäule über Straßen von der
-   * nächsten Gabelung aus, auch abseits des Wegs (ein Abstecher: km, m und realM wie nach setStop dorthin, siehe
-   * detour). Mit geplantem Stopp nur dieser. near: eine Säule am Weg, die näher als so viele Meter voraus steht, wird
-   * nicht mehr angeboten (davor halten geht nicht mehr); aus: An einer Gabelung, die näher als so viele Meter voraus
-   * liegt, bleibt es beim Plan von jetzt – kein Platz hinter einer Ausfahrt, die der Weg nicht nimmt (dort noch abfahren
-   * geht nicht mehr), und fährt er dort ab, führt jeder Abstecher erst hinaus. weit: So viele Meter fährt der Wagen noch,
-   * ehe er den Stopp plant (OMIs Satz, akku.js genannt); wie es an einem Knoten weitergeht, steht dann womöglich schon
-   * fest (J.lockNode), und jeder Abstecher beginnt dahinter. (Code-Audit 11 R78-A33, 24.12.2026, aus der Rüttel-Probe
-   * des Prüfstands stopp: Auf der Verbindungsfahrbahn am Kreuz bot OMI den Ladepark Ismaning in 13 Kilometern an, nach
-   * ihrem Satz stand die Weiterfahrt fest, Ismaning war 41 km weit und außer Reichweite, und L plante die Ladesäule in
-   * Freising. Auf 180 zufälligen Fahrten ließen sich 1.838 von 161.160 Plätzen acht Sekunden später nicht mehr so
-   * einplanen, wie genannt – einer in Los Angeles, 2,3 km weit, nur noch über 21.402 km)
+   * ersten nicht (fits), oder mit alle immer, dazu die nächsten über Straßen, auch abseits des Wegs (abseits; ein
+   * Abstecher: km, m und realM wie nach setStop dorthin, siehe detour). Mit geplantem Stopp nur dieser. near: eine
+   * Säule am Weg, die näher als so viele Meter voraus steht, wird nicht mehr angeboten (davor halten geht nicht mehr);
+   * aus: An einer Gabelung, die näher als so viele Meter voraus liegt, bleibt es beim Plan von jetzt – kein Platz
+   * hinter einer Ausfahrt, die der Weg nicht nimmt (dort noch abfahren geht nicht mehr), und fährt er dort ab, führt
+   * jeder Abstecher erst hinaus. weit: So viele Meter fährt der Wagen noch, ehe er den Stopp plant (OMIs Satz, akku.js
+   * genannt); wie es an einem Knoten weitergeht, steht dann womöglich schon fest (J.lockNode), und jeder Abstecher
+   * beginnt dahinter. (Code-Audit 11 R78-A33, 24.12.2026, aus der Rüttel-Probe des Prüfstands stopp: Auf der
+   * Verbindungsfahrbahn am Kreuz bot OMI den Ladepark Ismaning in 13 Kilometern an, nach ihrem Satz stand die
+   * Weiterfahrt fest, Ismaning war 41 km weit und außer Reichweite, und L plante die Ladesäule in Freising. Auf 180
+   * zufälligen Fahrten ließen sich 1.838 von 161.160 Plätzen acht Sekunden später nicht mehr so einplanen, wie genannt
+   * – einer in Los Angeles, 2,3 km weit, nur noch über 21.402 km)
    */
   restsAhead(n = 2, fits = ALL, near = POST.near, alle = false, aus = 0, weit = 0) {
     const found = [];
@@ -1652,33 +1656,11 @@ export class Trip {
     // geplanten Weg (Besitzer, Testfahrt 11.12.2026: „L führt nicht wirklich zur nächsten Ladesäule, sondern zu
     // irgendeiner“); sortiert wird unten nach Reisekilometern
     if (this.stop < 0 && this.post < 0 && (alle || !found.length || !fits(found[0]))) {
-      // der nächste über Straßen von der nächsten Gabelung (bzw. dem Ende des Angelegten) aus
-      const N = nearestParks();
-      // (kommt der Wagen an ihr nicht mehr hinaus, von der übernächsten: Audit 11, R70-A1 – 100 m vor der Ausfahrt Bad Orb
-      // bot OMI die Säule dort an, der Satz war länger als der Weg; fährt er dort gleich ab, vom Ende ihres Zweigs)
+      // (kommt der Wagen an der nächsten Gabelung nicht mehr hinaus, zählt der Weg dahinter: Audit 11, R70-A1 – 100 m vor
+      // der Ausfahrt Bad Orb bot OMI die Säule dort an, der Satz war länger als der Weg; fährt er dort gleich ab, der hinter
+      // ihrem Zweig)
       const f = this.cur.sections.find((c) => c.fork && !c.fork.taken && c.fork.s > s)?.fork;
-      const nah = f ? knapp(f) : null;
-      const st = nah && nah.plan === 'stay' ? f.stay : this.anschluss((nah && f.branch) || this.cur, weit);
-      const pk = st >= 0 && isFinite(N.km[st]) ? N.park[st] : -1;
-      if (pk >= 0 && !found.some((r) => r.park === pk)) {
-        const r = this.detour(pk, nah, weit);
-        // (ein Rasthof an der Landstraße, der eben zu nah war, wird es als Abstecher nicht)
-        if (isFinite(r.km) && r.m >= near) found.push({ park: pk, post: -1, name: PARKS[pk].name, node: PARKS[pk].node, m: r.m, realM: r.realM, km: r.km, hop: r.hop, planned: false, fork: null });
-      }
-      // ebenso die Ladesäule des nächsten Orts über Straßen (jeder Ort hat eine): Ein Gebot änderte bei knappem Akku das
-      // Ziel, die Säule im Ort lag nicht mehr am Weg, und bis 08.12.2026 kannte der Abstecher nur Ladeparks – der nächste
-      // lag außer Reichweite, und der Wagen fuhr leer (Rüttel-Probe, zielwahl Keim 522 und 527)
-      const T = st >= 0 ? nearestTowns() : null;
-      const pi = T && isFinite(T.km[st]) ? T.place[st] : -1;
-      // (nicht der Ort, in dem der Wagen gerade fährt: Seine Säule liegt am Weg oder schon hinter ihm, und der Weg „zu
-      // ihm“ führte aus dem Ort hinaus und irgendwo im Kreis wieder herein – länger, als der Abstecher rechnet; der
-      // Prüfstand zielwahl, Keim 515, fuhr so nach der Folge in Schweinfurt leer. Auf dem Zubringer aus ihm heraus gilt
-      // er wieder: Den Weg zurück rechnet detourPost so, wie setPost ihn plant – Arona, Rüttel-1 und R16-D1)
-      const here = this.section && this.section.kind === 'stadt' ? this.section.place : -1;
-      if (pi >= 0 && pi !== here && !found.some((r) => r.post === pi)) {
-        const r = this.detourPost(pi, nah, weit);
-        if (isFinite(r.km) && r.m >= near) found.push({ park: -1, post: pi, name: postName(pi), node: places[pi].node, m: r.m, realM: r.realM, km: r.km, hop: r.hop, planned: false, fork: r.fork, abstecher: true });
-      }
+      found.push(...this.abseits(found, fits, near, f ? knapp(f) : null, weit));
     }
     found.sort((a, b) => a.km - b.km);
     const nx = this.nextExit();
@@ -1686,17 +1668,83 @@ export class Trip {
     return found.slice(0, n);
   }
   /**
-   * Der Zustand der Karte, von dem aus ein neuer Plan auf path gälte: vor der nächsten Gabelung, sonst am Ende des
-   * Angelegten – steht die Weiterfahrt dort in weit Metern schon fest (J.lockNode), hinter ihr.
+   * Die nächsten Ladeplätze über Straßen, auch abseits des Wegs, soweit sie nicht schon in found stehen (restsAhead, dort
+   * auch fits, near, nah und weit): je Art – Ladepark und Ladesäule eines Orts – der nächste und, schafft der Akku ihn
+   * nicht, der nächste, den er schafft (ein Ort ist nah, aber seine echte Straße kostet je Reisekilometer rund
+   * zwanzigmal so viel: Hanau, 4 km voraus, war mit 12 % nicht zu schaffen, Bad Vilbel in 16 km schon). Gesucht wird auf
+   * der Karte von der ersten Stelle aus, an der sich der Weg noch ändern lässt (anschluss), und gerechnet wie nach dem
+   * Einplanen (detour, detourPost), bis keiner mehr näher liegen kann.
+   * (Besitzer, 1.1.2027: „Bei einer früheren Testfahrt ist mir aufgefallen, dass das Navi auch bei Ladestopps nicht die
+   * nächste Tankstelle kurz vor mir nahm, sondern eine weit entfernte eingeplant hat“. Bis dahin suchte die Fahrt erst ab
+   * der nächsten Gabelung, auf dem Zubringer aus einem Ort also erst hinter dem nächsten Kreuz, und je Art nur einen Platz,
+   * den nächsten bis zur Ausfahrt, ohne den Weg von dort in den Ort. An 158 von 5.370 zufälligen Stellen lag ein anderer
+   * über einen Kilometer näher: hinter Katowice der Ladepark in 2,2 km, geplant wurde Krakau in 76.)
    */
-  anschluss(path, weit) {
-    const c = path.sections.find((q) => q.fork && !q.fork.taken && q.fork.s > this.s);
-    if (c) return c.fork.de;
+  abseits(found, fits, near, nah, weit) {
+    const ab = this.anschluss(nah, weit);
+    if (!ab) return [];
+    // (nicht der Ort, in dem der Wagen gerade fährt: Seine Säule liegt am Weg oder schon hinter ihm, und der Weg „zu
+    // ihm“ führte aus dem Ort hinaus und irgendwo im Kreis wieder herein – länger, als der Abstecher rechnet; der
+    // Prüfstand zielwahl, Keim 515, fuhr so nach der Folge in Schweinfurt leer. Auf dem Zubringer aus ihm heraus gilt
+    // er wieder: Den Weg zurück rechnet detourPost so, wie setPost ihn plant – Arona, Rüttel-1 und R16-D1)
+    const here = this.section && this.section.kind === 'stadt' ? this.section.place : -1;
+    const neu = new Set();
+    const { parks, orte } = ladeplaetzeVon(ab.st);
+    for (const liste of [parks, orte]) {
+      let erster = null;
+      let passt = null;
+      let gerechnet = 0;
+      for (const q of liste) {
+        // (was auf der Karte weiter weg ist als der beste gerechnete, ist nicht näher; und reicht der Akku auf bester
+        // Straße nicht so weit, schafft er auch keinen dahinter)
+        const km = ab.km + q.km;
+        const best = passt ?? erster;
+        if (best && km > best.km + SUCHE_KM && (passt || gerechnet >= SUCHE_MAX || !fits({ ...q, km, m: (gameKm(km) * 1000) / K, realM: 0 }))) break;
+        if (q.post >= 0 && q.post === here) continue;
+        let r = found.find((x) => x.park === q.park && x.post === q.post);
+        if (!r) {
+          gerechnet++;
+          const w = q.post >= 0 ? this.detourPost(q.post, nah, weit) : this.detour(q.park, nah, weit);
+          // (ein Rasthof an der Landstraße, der eben zu nah war, wird es als Abstecher nicht)
+          if (!isFinite(w.km) || w.m < near) continue;
+          r = { park: q.park, post: q.post, m: w.m, realM: w.realM, km: w.km, hop: w.hop, planned: false, abseits: true };
+          if (q.post >= 0) Object.assign(r, { name: postName(q.post), node: places[q.post].node, fork: w.fork, abstecher: true });
+          else Object.assign(r, { name: PARKS[q.park].name, node: PARKS[q.park].node, fork: null });
+        }
+        if (!erster || r.km < erster.km) erster = r;
+        if (fits(r) && (!passt || r.km < passt.km)) passt = r;
+      }
+      for (const r of [erster, passt]) if (r && !found.includes(r)) neu.add(r);
+    }
+    return neu;
+  }
+  /**
+   * Die erste Stelle voraus, an der ein neuer Plan den Weg noch ändert: { st (Zustand der Karte), km (Reisekilometer bis
+   * dorthin) } – ein Knoten abseits der Autobahn, an dem die Fahrt noch anders weiterführen kann (replan), die nächste
+   * Gabelung oder das Ende des Angelegten. nah: an dieser Gabelung bleibt es beim Plan von jetzt, weit: So viele Meter
+   * fährt der Wagen noch, ehe er plant (beides wie in restsAhead). Sonst null.
+   */
+  anschluss(nah, weit) {
+    let path = this.cur;
+    let fest = false; // auf dem Zweig einer Ausfahrt, an der er gleich abfährt, bleibt auch die Weiterfahrt (rePlan)
+    const von = (st, s) => ({ st, km: Math.max(0, this.reach(s).km) || 0 });
+    for (let i = 0; i < path.sections.length; i++) {
+      const c = path.sections[i];
+      if (i > 0 && c.leave && !fest && c.s0 - this.s >= J.lockNode + weit) return von(stateOfNode(c.leave.n), c.s0);
+      const f = c.fork;
+      if (!f || f.taken || f.s <= this.s) continue;
+      if (!nah || nah.fork !== f) return von(f.de, f.s);
+      if (nah.plan === 'exit' && f.branch) {
+        path = f.branch;
+        fest = true;
+        i = -1;
+      }
+    }
     const fr = path.frontier;
-    if (!fr) return -1;
-    if (fr.t === 'fork') return fr.fork.de;
+    if (!fr) return null;
+    if (fr.t === 'fork') return von(nah && nah.fork === fr.fork ? fr.fork.stay : fr.fork.de, path.s1);
     const pick = weit && path.s1 - this.s < J.lockNode + weit ? this.pickNext(path) : null;
-    return pick && pick.t ? pick.t.to : stateOfNode(fr.n);
+    return von(pick && pick.t ? pick.t.to : stateOfNode(fr.n), path.s1);
   }
   /**
    * Der Weg zum Ladepark pk, als wäre er jetzt der geplante Stopp (setStop, gerechnet auf einem Schatten wie whatIf: an
