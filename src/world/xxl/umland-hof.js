@@ -200,7 +200,7 @@ export const DINGE = {
         const [s, c] = [Math.sin((i * Math.PI) / 3), Math.cos((i * Math.PI) / 3)];
         b.F.rod([s * 1.58, 0, c * 1.58], [s * 1.58, 2.1, c * 1.58], 0.035, i % 2 ? PAL.awning[2] : PAL.awning[1], { seg: 5, caps: 'end' });
       }
-      b.F.torus(0, 2.06, 0, 1.58, 0.025, PAL.awning[1], { rs: 16, ts: 4 });
+      b.F.torus(0, 2.06, 0, 1.58, 0.025, PAL.awning[1], { seg: 16, tube: 4 });
     },
   },
   planschbecken: {
@@ -239,7 +239,7 @@ export const DINGE = {
     baue(b) {
       for (let i = 0; i < 3; i++) b.F.rod([Math.sin(i * 2.1) * 0.3, 0, Math.cos(i * 2.1) * 0.3], [Math.sin(i * 2.1) * 0.12, 0.62, Math.cos(i * 2.1) * 0.12], 0.024, PAL.darkMetal, { seg: 4 });
       b.F.ball(0, 0.82, 0, 0.34, PAL.red, { ws: 10, hs: 7, sy: 0.85 });
-      b.F.torus(0, 0.82, 0, 0.345, 0.02, PAL.darkMetal, { rs: 10, ts: 4 });
+      b.F.torus(0, 0.82, 0, 0.345, 0.02, PAL.darkMetal, { seg: 10, tube: 4 });
       b.F.box(0, 1.1, 0, 0.16, 0.05, 0.04, DUNKEL);
     },
   },
@@ -306,7 +306,7 @@ export const DINGE = {
         b.F.rod([s * 0.3, 1.15, 0], [s * 0.86, 1.46, 0.1], 0.026, DUNKEL, { seg: 5 });
       }
       for (const y of [0.92, 1.1, 1.26]) b.F.ball(0, y, 0.375 - Math.abs(y - 1.06) * 0.35, 0.035, CITY.ink, { ws: 6, hs: 4 });
-      b.F.torus(0, 1.34, 0, 0.25, 0.07, PAL.red, { rs: 12, ts: 6 });
+      b.F.torus(0, 1.34, 0, 0.25, 0.07, PAL.red, { seg: 12, tube: 6 });
       b.F.cyl(0, 1.78, 0, 0.36, 0.36, 0.04, CITY.ink, { seg: 12, bottom: true });
       b.F.cyl(0, 1.82, 0, 0.22, 0.2, 0.32, CITY.ink, { seg: 12 });
     },

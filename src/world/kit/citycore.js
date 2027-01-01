@@ -2003,25 +2003,34 @@ class Part {
     return this;
   }
 
-  /** Ring (Torus) um die Senkrechte durch (x, y, z): großer Radius R, Rohrradius r. o.a0 / o.a1 Teilbogen. */
+  /**
+   * Ring (Torus) um die Senkrechte durch (x, y, z): großer Radius R, Rohrradius r. o.a0 / o.a1 Teilbogen, o.sx / o.sz wie bei
+   * lathe ein Oval (das Rohr wird mit gedehnt): ein Halstuch um einen flachen Leib, ein Reif um einen ovalen Sockel.
+   */
   torus(x, y, z, R, r, col, o = {}) {
     const seg = o.seg ?? 20;
     const tube = o.tube ?? 6;
     const a0 = o.a0 ?? 0;
     const a1 = o.a1 ?? a0 + TAU; // (wie lathe: ohne a1 ein voller Umlauf ab a0)
+    const sx = o.sx ?? 1;
+    const sz = o.sz ?? 1;
     const P = [];
     const N = [];
     const idx = [];
     for (let i = 0; i <= seg; i++) {
       const u = a0 + ((a1 - a0) * i) / seg;
-      const su = Math.sin(u);
-      const cu = Math.cos(u);
+      const su = Math.sin(u) * sx;
+      const cu = Math.cos(u) * sz;
+      // (nach außen zeigt im Oval die Senkrechte auf seinen Rand; im Kreis ist sie su, cu selbst)
+      const l = sx === sz ? sx : Math.hypot(Math.sin(u) / sx, Math.cos(u) / sz);
+      const nx = sx === sz ? su / l : Math.sin(u) / sx / l;
+      const nz = sx === sz ? cu / l : Math.cos(u) / sz / l;
       for (let j = 0; j <= tube; j++) {
         const v = (j / tube) * TAU;
         const cv = Math.cos(v);
         const sv = Math.sin(v);
         P.push(x + (R + r * cv) * su, y + r * sv, z + (R + r * cv) * cu);
-        N.push(cv * su, sv, cv * cu);
+        N.push(cv * nx, sv, cv * nz);
         if (i < seg && j < tube) {
           const p = i * (tube + 1) + j;
           const q = p + tube + 1;
@@ -2035,7 +2044,7 @@ class Part {
         const m = P.length / 3;
         for (let j = 0; j < tube; j++) {
           const v = (j / tube) * TAU;
-          P.push(x + (R + r * Math.cos(v)) * Math.sin(u), y + r * Math.sin(v), z + (R + r * Math.cos(v)) * Math.cos(u));
+          P.push(x + (R + r * Math.cos(v)) * Math.sin(u) * sx, y + r * Math.sin(v), z + (R + r * Math.cos(v)) * Math.cos(u) * sz);
           N.push(d * Math.cos(u), 0, -d * Math.sin(u));
           if (j > 1) idx.push(m, ...(d > 0 ? [m + j - 1, m + j] : [m + j, m + j - 1]));
         }

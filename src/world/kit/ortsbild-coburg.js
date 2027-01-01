@@ -161,7 +161,7 @@ function obergeschosse(b) {
     if (!lod) { F.rect(x, 16.62, z + 0.03, 1.2, 0.22, gold); if (mitte) beide(s => F.ball(x + s * 0.4, 10.62, z + 0.08, 0.16, FARBE.relief, { ws: 5, hs: 4 })); }
   }
   // Kranzgesims
-  F.box(B / 2, 16.98, -T / 2, B + 0.5, 0.42, T + 0.5, gold, { bottom: true, top: false });
+  F.box(B / 2, 16.98, -T / 2, B + 0.5, 0.42, T + 0.5, gold, { skip: 't' });
   F.box(B / 2, 17.2, -T / 2, B + 0.86, 0.24, T + 0.86, grau, { bottom: true });
   // Die Seite zur Gasse links und die Rückwand
   b.at(0, 0, -T / 2, -PI / 2, () => { for (const y of [6.62, 11.34, 15.05]) for (const u of [-4.6, -1.4, 1.8, 4.6]) fenster(b, u, y, 1.25, y > 15 ? 1.36 : 2.1, 0.01, gold); });
