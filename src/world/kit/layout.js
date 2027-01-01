@@ -21,7 +21,7 @@ import { riverSpan, riverHits, riverAt, riverAlong, riverCross } from '../../map
 import { passOf } from './brunnenpass.js';
 import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
 import { KETTE, kettenImWeg, kettenStellen, planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
-import { BREITE, ECKNAMEN, NAMEN, glatt, grossstadt } from './grossstadt-plan.js';
+import { BREITE, ECKNAMEN, LADENHOEFE, NAMEN, glatt, grossstadt } from './grossstadt-plan.js';
 import { HOCHHAUS_MASSE } from './hochhaus-liste.js';
 import { dahinter, kulissenfarbe } from './kulisse.js';
 import { hausBasis, ordneNachbarn } from './nachbarn.js';
@@ -2504,7 +2504,7 @@ export function* planOrt(place, opts = {}) {
   faerbeKulisse?.();
   // An jeder Brunneninsel sieht man auch den linken Giebel hinter dem Brunnen.
   if (opts.has) {
-    const stirnwand = (seite, kante, richtung, ende, frei = Infinity) => {
+    const stirnwand = (seite, kante, richtung, ende, frei = Infinity, erwartet = null) => {
       let erstes;
       let nah = Infinity;
       for (const it of plan.items) {
@@ -2514,7 +2514,7 @@ export function* planOrt(place, opts = {}) {
         erstes = it;
         nah = abstand;
       }
-      if (!erstes || !opts.has(erstes.name + ende)) return;
+      if (!erstes || (erwartet && erstes.name !== erwartet) || !opts.has(erstes.name + ende)) return;
       // An der Brunneninsel endet die freie Sicht erst am ersten Haus, auch wenn zwischen Insel und
       // Haus eine Querstraße oder ein breiter Platz liegt (z. B. in Erfurt).
       if (nah - infoRest(erstes.name).w / 2 >= frei) return;
@@ -2522,6 +2522,19 @@ export function* planOrt(place, opts = {}) {
       stumm(() => infoOf(erstes.name));
       return true;
     };
+    // Beim Zurückblicken ist die andere Seite des Platzes zu sehen. Vor dem Ladepark
+    // bleiben drei Meter bis zur Einfahrt. Nur das jeweils letzte Haus der Zeile öffnet sich.
+    const hof = LADENHOEFE[place.key];
+    if (hof && plan.charge) {
+      if (hof.platz && isl && stirnwand(1, greenU0, -1, '-hof', 0.1, hof.platz)) yield;
+      const laden = opts.charge.stop ? hof.park : hof.start;
+      if (laden && stirnwand(1, -plan.charge.park[3], -1, '-hof', 3.1, laden)) yield;
+    }
+    // Siegen: An der schiefergedeckten Fahrschule hinter dem kleinen Platz steht
+    // das Spalier im Sommer und Winter zwischen denselben Fenstern.
+    if (place.key === 'Siegen' && isl) for (const q of plan.squares) {
+      if (q.kind === 'extra' && q.side === -1 && stirnwand(-1, q.u1, 1, '-kai', 0.1, 'shopDriving@schiefer')) yield;
+    }
     if (stirnwand(1, sq.u1, 1, '-platz', 14)) yield;
     if (isl && stirnwand(-1, isl.u1, 1, '-kai')) yield;
     // Auch vor dem Wahrzeichen selbst kann eine Querstraße liegen (Hannover, Neues Rathaus).

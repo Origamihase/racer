@@ -280,7 +280,9 @@ function steleTexture(texts, wM, hM) {
   ctx.font = `bold ${Math.round(0.5 * PX)}px ${FONT}`;
   fitText(ctx, wort(texts[0]), 0, 4, bottom - top, 'center');
   ctx.restore();
-  return toTexture(c);
+  // Im Linksverkehr beide Schriftzüge zurückspiegeln, den Pfeil darunter mit der Straße nach links drehen.
+  // Der Name steht senkrecht. Deshalb das Feld über dem Pfeil in den Koordinaten der Leinwand angeben.
+  return schriftTextur(toTexture(c), [[0, 0, w, ay - 0.15 * PX]]);
 }
 
 /** Entfernungstafel: Ort links, Kilometer rechtsbündig. */
@@ -433,10 +435,10 @@ export function splitName(name) {
 const boardGeos = new Map();
 /**
  * Tafel samt Pfosten als eine Geometrie mit zwei Gruppen: 0 = Stahl (Rand, Rückseite, Pfosten), 1 = Bildseite (+z,
- * UV 0…1). So kostet eine Tafel zwei Zeichenaufrufe statt acht. Je Größe einmal gebaut und geteilt.
+ * bei der Stele auch −z, von jeder Seite UV 0…1). So kostet eine Tafel zwei Zeichenaufrufe statt acht. Je Größe einmal gebaut und geteilt.
  */
 function boardGeo(L) {
-  const key = [L.w, L.h, L.y, ...L.posts].map((v) => v.toFixed(3)).join(':');
+  const key = [L.w, L.h, L.y, L.beidseitig ? 1 : 0, ...L.posts].map((v) => v.toFixed(3)).join(':');
   let g = boardGeos.get(key);
   if (g) return g;
   const pos = [];
@@ -454,16 +456,19 @@ function boardGeo(L) {
   // Kasten: Mitte (cx, cy, cz), halbe Maße; front: Bildseite statt Stahl
   const box = (cx, cy, cz, hx, hy, hz, front, bottom = true) => {
     const x0 = cx - hx, x1 = cx + hx, y0 = cy - hy, y1 = cy + hy, z0 = cz - hz, z1 = cz + hz;
-    quad(front ? face : steel, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], front ? [[0, 0], [1, 0], [1, 1], [0, 1]] : null);
-    quad(steel, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1]);
+    const bild = front ? [[0, 0], [1, 0], [1, 1], [0, 1]] : null;
+    const hinten = front && L.beidseitig;
+    quad(front ? face : steel, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], bild);
+    quad(hinten ? face : steel, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], hinten ? bild : null);
     quad(steel, [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0]);
     quad(steel, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0]);
     quad(steel, [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0]);
     if (bottom) quad(steel, [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0]);
   };
   box(0, L.y + L.h / 2, 0.06, L.w / 2, L.h / 2, 0.03, true);
-  const top = L.y + L.h - 0.12;
-  for (const px of L.posts) box(px, top / 2, -0.02, 0.05, top / 2, 0.05, false, false);
+  // Der Fuß der Stele steht mittig unter der Tafel. Kein Pfosten vor der Schrift auf der Rückseite.
+  const top = L.beidseitig ? L.y : L.y + L.h - 0.12;
+  for (const px of L.posts) box(px, top / 2, L.beidseitig ? 0.06 : -0.02, 0.05, top / 2, 0.05, false, false);
   g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
@@ -516,7 +521,7 @@ function layout0(e) {
     case 'ladesaeule':
       return { w: 1.1, h: 1.15, y: UEBER_AUTOS, posts: [0] };
     case 'ladestele':
-      return { w: CHARGE.stele.w, h: CHARGE.stele.h, y: CHARGE.stele.y, posts: [0] };
+      return { w: CHARGE.stele.w, h: CHARGE.stele.h, y: CHARGE.stele.y, posts: [0], beidseitig: true };
     default: {
       const two = splitName(inSprache(spracheBei(e), () => wort(e.texts[0]))).length > 1;
       return { w: 1.55, h: two ? 1.15 : 0.92, y: UEBER_AUTOS, posts: [-0.5, 0.5] };
@@ -525,14 +530,15 @@ function layout0(e) {
 }
 
 /**
- * Textur der Tafel e mit Schrift für den Linksverkehr angemeldet: Vorwegweiser und Ausfahrt drehen nur ihre
- * Schriftfelder zurück (die Pfeile zeigen im Bild zur linken Ausfahrt), alle anderen Tafeln ganz.
+ * Textur der Tafel e mit Schrift für den Linksverkehr angemeldet: Vorwegweiser, Stele und Ausfahrt drehen nur
+ * ihre Schriftfelder zurück (die Pfeile zeigen im Bild zur linken Ausfahrt), alle anderen Tafeln ganz.
  */
 function textureOf(e, L) {
   return inSprache(spracheBei(e), () => tafelTextur(e, L));
 }
 
 function tafelTextur(e, L) {
+  if (e.kind === 'ladestele') return steleTexture(e.texts, L.w, L.h);
   if (e.kind !== 'vorweg' && e.kind !== 'ausfahrt') return schriftTextur(zeichne(e, L));
   let t = null;
   const zellen = sammleFelder(() => (t = zeichne(e, L)));
@@ -553,8 +559,6 @@ function zeichne(e, L) {
       return aufTexture(e.road, e.towards, L.w, L.h);
     case 'ladesaeule':
       return postTexture(e.texts, L.w, L.h);
-    case 'ladestele':
-      return steleTexture(e.texts, L.w, L.h);
     default:
       return townTexture(e.texts[0], e.kind === 'ortsende', L.w, L.h, landOf(e)?.cc);
   }

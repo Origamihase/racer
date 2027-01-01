@@ -12,6 +12,24 @@ import { HOCHHAUS_MASSE, hochhaeuserIn } from './hochhaus-liste.js';
 import { stadtbild } from './grossstadt-bild.js';
 import { anstrich } from './ortsfarben.js';
 
+// Freie Ladenwände aus den Vergleichsbildern (#532). Nur das Haus unmittelbar vor der
+// Platzkante oder der Zufahrt bekommt die Fenster. In Leipzig sieht man es nur am Start.
+export const LADENHOEFE = {
+  Chicago: { platz: 'shopPharmacy@american-gross', park: 'shopIce@american-gross' },
+  Bilbao: { platz: 'shopTravel@nachkrieg-gross' },
+  'Frankfurt am Main': { platz: 'shopDoner@gruenderzeit-gross' },
+  'Fort Worth': { platz: 'shopToys@american-gross' },
+  Rotterdam: { park: 'shopBank@nachkrieg-gross' },
+  Jerewan: { park: 'shopPizza@levante-gross' },
+  Vilnius: { park: 'shopTravel@barock-gross' },
+  Seattle: { park: 'shopDoner@american-gross' },
+  Leipzig: { start: 'shopToys@gruenderzeit-gross' },
+  'San Francisco': { park: 'shopIce@american-gross' },
+  Liverpool: { park: 'shopTravel@british-gross' },
+  Hamburg: { park: 'shopIce@gruenderzeit-gross' },
+  Bochum: { park: 'shopDoner@nachkrieg-gross' },
+};
+
 /** Die elf Häuser je Bauweise: Name@bauweise-gross. Der Name vor dem @ sagt dem Spiel, welcher Laden darin ist. */
 export const NAMEN = ['shopBakery', 'shopIce', 'shopDoner', 'shopPharmacy', 'shopBank', 'shopCafe', 'shopToys', 'shopPizza', 'shopTravel', 'shopElectro', 'townHouse2'];
 /** Welche davon es auch als Eckhaus gibt: -eckr (seine rechte Seitenwand liegt frei) und -eckl (die linke). */
