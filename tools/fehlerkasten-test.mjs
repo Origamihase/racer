@@ -35,7 +35,7 @@ const STILL = [
   ['src/audio.js', 'this.ctx?.close?.()', 'Browser: ein halb aufgebauter Audio-Kontext ist schon zu; der Fehler davor ist gemeldet (Audit 11, B3)'],
   ['src/input.js', '{ return navigator.getGamepads?.() ?? []; }', 'Browser: Eine Einbettung darf das Gamepad sperren. Wie bei fehlender API bleiben Tastatur und Touch spielbar. menues-test prüft Ausfall und Rückkehr.'],
   ['src/input.js', 'vibrationActuator', 'Browser: Rütteln ist Beiwerk'],
-  ['src/main/aufwaermen.js', 'renderer.compile(cockpit.scene, camera)', 'Aufwärmen ist Beiwerk: Was hier nicht übersetzt, übersetzt das erste Bild, und ein Fehler dort geht an reportError (frame)'],
+  ['src/main/aufwaermen.js', 'renderer.compile(compScene, compCam)', 'Aufwärmen ist Beiwerk: Was hier nicht übersetzt, übersetzt das erste Bild, und ein Fehler dort geht an reportError (frame)'],
   ['src/main/bild.js', 'canvas.toBlob(', 'Browser: kein Bild aus der Zeichenfläche, das Album zeichnet seine Karte'],
   ['src/main/bild.js', 'const url = canvas.toDataURL(type, q);', 'Browser: kein Bild aus der Zeichenfläche (sofort, beim Verlassen der Seite), das Album zeichnet seine Karte'],
   ['src/map/warp.js', "getContext('webgl2', opt)", '* Browser: ohne WebGL zeichnet die Karte ohne Warp (der try-Block umschließt auch new Warp)'],
@@ -171,7 +171,7 @@ ok(safe && !safe.still, 'src/main.js safeScreen: Ein Fehler des Mittelbildschirm
   const body = new Klick('body');
   const status = new Klick('p');
   status.textContent = 'OMI wird geweckt …';
-  globalThis.document = { body, createElement: (t) => new Klick(t), querySelector: (sel) => (sel === '#loading .load-status' ? status : body.querySelector(sel)) };
+  globalThis.document = { body, createElement: (t) => new Klick(t), querySelector: (sel) => (sel === '#loading:not(.menue) .load-status' ? status : body.querySelector(sel)) };
   const { reportError } = await import('../src/ui/errorbox.js');
   // (gezählt wird, was der Kasten in die Konsole schreibt – „[Bild]“ und der Fehler –, alles andere geht durch)
   const konsole = console.error;

@@ -20,10 +20,11 @@ function woher() {
   return rahmen.filter(([datei]) => datei && !WERKZEUG.has(datei)).slice(0, 3).map((r) => r.join(':')).join(' < ');
 }
 
-/** Von jetzt an merkt sich jeder Baustein, welcher Aufruf seine Dreiecke gezeichnet hat (geo.userData.aufrufe: je Dreieck eine Nummer, geo.userData.zeilen). */
+/** Von jetzt an merkt sich jeder Baustein, wer seine Dreiecke gezeichnet hat: geo.userData.aufrufe (je Dreieck die Zeile) und geo.userData.rufe (je Aufruf eine Nummer). */
 export function merken(Bau) {
   const teil = Object.getPrototypeOf(new Bau({ lod: 0 }).F);
   let tiefe = 0;
+  let nr = 0;
   for (const form of FORMEN) {
     const zeichne = teil[form];
     teil[form] = function (...o) {
@@ -32,22 +33,22 @@ export function merken(Bau) {
       try {
         return zeichne.apply(this, o);
       } finally {
-        if (!--tiefe && this.ecken > von) (this.aufrufe ??= []).push({ von: von / 3, bis: this.ecken / 3, wer: woher() });
+        if (!--tiefe && this.ecken > von) (this.aufrufe ??= []).push({ von: von / 3, bis: this.ecken / 3, wer: woher(), nr: ++nr });
       }
     };
   }
   const { done } = Bau.prototype;
   Bau.prototype.done = function (...o) {
     const geos = done.apply(this, o);
-    for (const f of FAECHER) if (geos[NAMEN[f]]?.attributes) geos[NAMEN[f]].userData.aufrufe = reihenfolge(this[f]);
+    for (const f of FAECHER) if (geos[NAMEN[f]]?.attributes) Object.assign(geos[NAMEN[f]].userData, { aufrufe: reihenfolge(this[f], 'wer', ''), rufe: reihenfolge(this[f], 'nr', 0) });
     return geos;
   };
 }
 
-/** Je Dreieck die Zeile seines Aufrufs. Kleinteile ohne Schatten stehen am Ende des Netzes (kleinZuletzt in citycore.js). */
-function reihenfolge({ ecken, klein = [], aufrufe = [] }) {
-  const wer = new Array(ecken / 3).fill('');
-  for (const { von, bis, wer: w } of aufrufe) wer.fill(w, von, bis);
+/** Je Dreieck die Zeile oder die Nummer seines Aufrufs (was), sonst leer. Kleinteile ohne Schatten stehen am Ende des Netzes (kleinZuletzt in citycore.js). */
+function reihenfolge({ ecken, klein = [], aufrufe = [] }, was, leer) {
+  const wer = new Array(ecken / 3).fill(leer);
+  for (const a of aufrufe) wer.fill(a[was], a.von, a.bis);
   const stuecke = klein.map(([a, b]) => wer.slice(a / 3, b / 3));
   const rest = wer.filter((_, i) => !klein.some(([a, b]) => i >= a / 3 && i < b / 3));
   return [rest, ...stuecke].flat();

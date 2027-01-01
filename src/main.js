@@ -86,7 +86,7 @@ import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
 import { restartTips, tipsTick } from './main/tipps.js';
 import { initBild, ALBUM_PIC, requestPhoto, setFacecamBox, renderFrame, takeAlbumShot } from './main/bild.js';
 import { xxlLimits, xxlNav, xxlScreenNav, xxlScreenRoad, xxlStart, xxlSignShear, xxlStep, xxlAuto } from './main/fahrt.js';
-import { warmBeginnen, warmFertig, warmSchritt, warmZuEnde } from './main/aufwaermen.js';
+import { warmBeginnen, warmFertig, warmSchritt, warmTitel, warmZuEnde } from './main/aufwaermen.js';
 import { installPruefstand } from './main/pruefstand.js';
 import { Tabs } from './main/tabs.js';
 import { farbpufferPruefen, bildZiel } from './farbpuffer.js';
@@ -1201,7 +1201,9 @@ function pollMenuPad(active, dt) {
 
 const messeBild = bildrate(app, worldRT);
 let drawn = false; // das Bild davor hat die Welt gezeichnet (nicht nur die große Karte)
+let titelDa = false; // der Titel hat sein erstes Bild gezeichnet
 let titelFrei = false; // das Ladebild ist ausgeblendet
+let gerechnet = false; // der erste Schritt ist getan
 const pollAt = []; // Zeitpunkte der Teilschritte eines Bilds für die Eingabe (stepTimes)
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1223,19 +1225,27 @@ function frame(now) {
   // Bild; davor gezeichnet (so war es früher), blieb der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
   // (ein Fehler in einem Bild steht im Fehlerkasten am Rand; das nächste Bild versucht es wieder)
   try {
+    const bereit = warmTitel();
     if (!warmFertig()) {
       if (losWartet && menus.current !== 'title') losWartet = false;
-      // Nicht unter dem Ladebild, es soll ruhig ausblenden. Die halbe Zeit gehört dem Titel, auch auf einem langsamen
-      // Rechner; wartet die Fahrt, nur noch ein kleiner Teil
+      // Der erste Schritt baut die Landschaft und hat sein Bild für sich. Dann kommt zuerst, was der Titel zeigt: Das Menü
+      // liegt derweil über dem Ladebild und braucht kaum Zeit. (Drosselt der Browser das Fenster auf ein Bild je Sekunde, sind
+      // 30 ms davon zu wenig: Auf dem Laptop stand das Ladebild so eine halbe Minute da.) Dann nicht, solange das Ladebild
+      // ausblendet, das soll ruhig gehen (unter der großen Karte sieht es niemand). Danach gehört die halbe Zeit dem Titel,
+      // auch auf einem langsamen Rechner; wartet die Fahrt, nur noch ein kleiner Teil
       if (losWartet) warmSchritt(clamp(dauer, 400, 2000));
-      else if (titelFrei) warmSchritt(clamp(dauer / 2, 8, 1000));
+      else if (!bereit) {
+        if (gerechnet) warmSchritt(dauer > 600 ? dauer / 2 : 30);
+      } else if (titelFrei || mapOpen) warmSchritt(clamp(dauer / 2, 8, 1000));
     }
     if (losWartet && warmFertig()) {
       losWartet = false;
       startRun();
     }
+    // (oder noch das Ladebild. Das letzte Stück davor und das erste Bild des Titels: jedes hat sein eigenes)
+    const leer = mapOpen || !bereit;
     // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s; während der Taktprobe auch die ungezeichneter Bilder)
-    let still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20));
+    let still = (drawn || auto.still) && !leer && adaptResolution(Math.min(real, 1 / 20));
     // jeder Schritt fragt die Eingabe zu seiner eigenen Zeit ab: Eine Lenkkante wirkt in dem Schritt, in dem sie geschah
     // (Audit 9, Befund ZT2, 16.12.2026: Alle fragten mit derselben Zeit ab, der erste nahm alle Kanten des Bilds)
     stepTimes(input.lastPoll, performance.now(), steps, pollAt);
@@ -1246,10 +1256,12 @@ function frame(now) {
         auto.stop();
         still = false;
       }
-      step(dt, { render: !mapOpen && !still && i === steps - 1, t: pollAt[i] });
+      step(dt, { render: !leer && !still && i === steps - 1, t: pollAt[i] });
     }
-    drawn = !mapOpen && !still;
+    gerechnet = true;
+    drawn = !leer && !still;
     messeBild(now, drawn);
+    if (drawn && !titelDa) titelSteht();
   } catch (e) {
     reportError(e, 'Bild');
   }
@@ -1952,6 +1964,20 @@ function titelStart() {
   }
 }
 
+/** Das erste Bild des Titels steht: Das Ladebild blendet aus. */
+function titelSteht() {
+  titelDa = true;
+  performance.mark('ma:frame');
+  loadingEl.classList.add('done');
+  setTimeout(() => {
+    loadingEl.remove();
+    titelFrei = true;
+  }, 800);
+  // die Netze aller Fahrzeuge vorab (gegen Ruckler beim ersten Auftauchen) erst nach dem ersten Bild des Titels: bis
+  // dahin baut jedes Fahrzeug, was es braucht, selbst
+  setTimeout(prewarmVehicles, 300);
+}
+
 /** Start: Welt der Titelfahrt, Shader, Titel (die Marken ma:… messen die Ladezeit). */
 function boot() {
   performance.mark('ma:init');
@@ -1965,26 +1991,21 @@ function boot() {
   performance.mark('ma:world');
   updateCarMatrix();
   placeDrone(0.016, 'orbit');
-  // Programme vorab übersetzen (main/aufwaermen.js): die des Titels jetzt, die übrigen, während er schon da ist. In den
-  // Proben steht die Schleife (frame), dort kommt gleich alles
+  // Programme vorab übersetzen (main/aufwaermen.js): jetzt gehen sie in Auftrag, fertig werden sie, während das Menü schon
+  // da ist, zuerst die des Titels. In den Proben steht die Schleife (frame), dort kommt gleich alles
   warmBeginnen();
   if (DEBUG && window.__MA?.frozen) warmZuEnde();
   state = 'title';
   menus.show('title', save);
   verenaPruefen();
-  loadingEl.classList.add('done');
+  // Das Menü liegt schon über dem Ladebild, das bleibt als Hintergrund, bis der Titel sein erstes Bild zeichnet (frame)
+  loadingEl.classList.add('menue');
+  performance.mark('ma:menue');
   requestAnimationFrame((t) => {
     last = t;
-    frame(t);
-    performance.mark('ma:frame');
-    // (erst ab hier blendet das Ladebild aus: Im ersten Bild entstehen die Programme des Titels, das dauert)
-    setTimeout(() => {
-      loadingEl.remove();
-      titelFrei = true;
-    }, 800);
-    // die Netze aller Fahrzeuge vorab (gegen Ruckler beim ersten Auftauchen) erst nach dem ersten Bild des Titels: bis
-    // dahin baut jedes Fahrzeug, was es braucht, selbst
-    setTimeout(prewarmVehicles, 300);
+    // (dieses Bild gehört dem Menü allein, das erste Programm hält das nächste auf)
+    requestAnimationFrame(frame);
+    if (DEBUG && window.__MA?.frozen) titelSteht();
   });
 }
 

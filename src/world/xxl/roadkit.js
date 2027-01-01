@@ -790,6 +790,9 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
     }
   }
   for (const [, g0, g1] of gehwege) extra.push(g0, g1);
+  // Endet die Autobahn hier (erzwungene Ausfahrt), liegt ab J.endCap hinter der Gabelung keine Fahrbahn mehr neben der Rampe
+  const ohneAb = inCurve && link.type === 'exit' && prev?.fork?.forced ? link.s + J.endCap : Infinity;
+  if (ohneAb < sb) extra.push(ohneAb, ohneAb + 0.01);
   if (extra.length) {
     for (const e of extra) if (e > sa + 0.005 && e < sb - 0.005 && !ss.some((q) => Math.abs(q - e) < 0.005)) ss.push(e);
     ss.sort((a, b) => a - b);
@@ -839,18 +842,22 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
     if (inCurve) {
       // über der Autobahn (x < AB_EDGE) liegt deren Asphalt; dort nur ein schmaler Streifen darunter gegen Ritzen
       // bis zur Inselspitze ist der Keil gepflastert (Sperrfläche), dahinter rundet sich die Insel zur Rampe
+      // (hinter dem Ende einer Autobahn liegt daneben Wiese: Die Rampe hat dort ihren eigenen Rand, ohne Keil und ohne Streifen
+      // darunter. Bis dahin stand links von ihr ein Dreieck Asphalt mit abgeschnittenen Kanten im Gras)
+      const frei = (i) => ss[i] > ohneAb + 0.005;
       const E = ss.map(abEdge);
       const N = ss.map((s, i) => {
         const u = uOf(s);
         const sh = linShift(u);
+        if (frei(i)) return rows[i][0];
         return u <= NOSE_U ? E[i] : noseEdge(u, rows[i][0] + sh) - sh;
       });
       band(asph, (i) => Math.max(rows[i][0], N[i]), (i) => Math.max(rows[i][1], N[i] + 0.001), ASPHALT_TILE, aBase);
       // der Keil liegt auf Höhe der Fahrbahn, tiefer nur, was unter der Autobahn liegt (UNTER_Y): Unter dem Keil laufen die
       // Bankette durch. Läge auch er tiefer, wüchse neben dem Wagen Gras über die Sperrfläche
-      const keil = (i) => (uOf(ss[i]) <= NOSE_U ? Math.max(rows[i][0], E[i]) : E[i]);
+      const keil = (i) => (uOf(ss[i]) <= NOSE_U && !frei(i) ? Math.max(rows[i][0], E[i]) : E[i]);
       band(asph, (i) => E[i], keil, ASPHALT_TILE, aBase, (i) => keil(i - 1) > E[i - 1] || keil(i) > E[i]);
-      band(under, (i) => Math.min(rows[i][0], E[i] - 0.08), (i) => (uOf(ss[i]) <= NOSE_U ? Math.min(E[i] + 0.005, rows[i][1]) : Math.min(rows[i][0], E[i] - 0.08)), ASPHALT_TILE, aBase);
+      band(under, (i) => Math.min(rows[i][0], E[i] - 0.08), (i) => (uOf(ss[i]) <= NOSE_U ? Math.min(E[i] + 0.005, rows[i][1]) : Math.min(rows[i][0], E[i] - 0.08)), ASPHALT_TILE, aBase, (i) => !frei(i));
     } else if (sq) {
       // der Brunnenplatz ist über die ganze Breite gepflastert, davor und dahinter Asphalt
       const inPlaza = (i) => plaza((ss[i - 1] + ss[i]) / 2);
@@ -1090,10 +1097,14 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
       const o = off(s);
       const z = -(s - sRef);
       for (const side of [-1, 1]) {
-        if (side < 0 && inCurve && x.aL + o - 1.0 < wedge(s) + 0.3) continue;
+        // (im Keil stehen sie links wie die Planke erst hinter der Inselspitze: Davor ist alles Sperrfläche, und einer stand
+        // hinter etwa jeder vierten Ausfahrt mitten auf ihren Streifen)
+        if (side < 0 && inCurve && uOf(s) < RAIL_U) continue;
         if (side < 0 && inMouth) continue;
         if (vororte.some((v) => v.tiefeBei(s, side) > 0)) continue;
         if (gehwege.some(([sg, g0, g1]) => sg === side && s > g0 && s < g1)) continue; // (im Ort stehen keine)
+        // (und in einem Dorf ohne Gehweg keiner mitten in einer Einfahrt oder auf dem Weg zu einer Haustür)
+        if (doerfer.some((q) => q.side === side && q.plan.wege.some((w) => w.d0 < 0 && s > s00 + w.s0 - 0.3 && s < s00 + w.s1 + 0.3))) continue;
         const xp = side < 0 ? x.aL - (x.rails ? 1.0 : 0.75) : x.aR + (x.rails ? 1.0 : 0.75);
         delineator(solid, xp + o, z, side);
       }

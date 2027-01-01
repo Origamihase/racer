@@ -6,6 +6,7 @@
 //   3. Keine Plattenbauten zwischen Fachwerk und Barock, kein Fachwerk in den Alpen und an der Ostsee, Haus an Haus in kleinen
 //      Städten, Reet nur dort, wo der Steckbrief es nennt, und nie auf hohen Häusern. Keine Türme über dem Marienplatz.
 //   4. Ortstafeln in den Farben des Lands (signs.js): gelb nur in Deutschland.
+//   5. Baken vor einer Ausfahrt (xxl/junction.js): blau mit weißen Streifen, hinten grau.
 // node tools/ortsfarben-test.mjs
 import { installDom } from './lib/fakedom.mjs';
 
@@ -20,6 +21,9 @@ const { abstand } = await import('../src/world/kit/kulisse.js');
 const { stil } = await import('../src/world/kit/stil.js');
 const { VERSCHIEDEN, anstrich, groessterAnteil, hausfarben } = await import('../src/world/kit/ortsfarben.js');
 const { ortstafel } = await import('../src/world/xxl/signs.js');
+const { bakenBild, bakenForm, bakeMitZahl } = await import('../src/world/xxl/junction.js');
+const { BEACON_D } = await import('../src/world/xxl/signplan.js');
+const { messleinwand } = await import('./lib/messleinwand.mjs');
 
 let fails = 0;
 let checks = 0;
@@ -126,6 +130,45 @@ for (const cc of new Set(places.map((p) => p.cc))) {
   const ist = [t.grund, t.schrift, t.rand, ende.rand].map(farbton).join(' ');
   ok(ist === (TAFELN[cc] ?? 'weiß schwarz schwarz schwarz'), `${cc}: Ortstafel ${ist}`);
   ok(ende.grund === t.grund && ende.schrift === t.schrift, `${cc}: Am Ortsende hat die Tafel andere Farben`);
+}
+
+// 5. Baken 300, 200 und 100 m vor der Ausfahrt wie auf der Straße (Zeichen 450). Code-Audit 11 R84-A153, 31.12.2026: Sie waren
+// weiß mit roten Streifen, so kündigen Baken einen Bahnübergang an, und die Streifen standen auch auf der Rückseite
+{
+  const { uv, normal } = bakenForm().attributes;
+  const neueLeinwand = document.createElement;
+  ok(BEACON_D.join() === '300,200,100', `Baken bei ${BEACON_D.join(', ')} m`);
+  for (const mitZahl of [true, false]) for (const n of [1, 2, 3]) {
+    let c = null;
+    document.createElement = () => {
+      c = messleinwand();
+      const stift = c.getContext('2d');
+      stift.arcTo = (x, y) => stift.lineTo(x, y); // (die Messleinwand kennt keine runden Ecken)
+      return c;
+    };
+    try {
+      bakenBild(n, mitZahl);
+    } finally {
+      document.createElement = neueLeinwand;
+    }
+    const farbe = (u, v) => farbton(hex((c.farbeBei(u * c.width, (1 - v) * c.height) ?? [0, 0, 0]).reduce((a, b) => a * 256 + b, 0)));
+    // Die Vorderseite von oben nach unten: zwischen den weißen Rändern n Streifen auf Blau. Alles andere nimmt eine graue Stelle
+    let [oben, unten] = [0, 1];
+    for (let k = 0; k < uv.count; k++) {
+      const [u, v] = [uv.getX(k), uv.getY(k)];
+      if (normal.getZ(k) > 0.5 && u !== 0.5) [oben, unten] = [Math.max(oben, v), Math.min(unten, v)];
+      else ok(c.farbeBei(u * c.width, (1 - v) * c.height)?.every((w) => w > 140 && w < 180), `Bake ${n}: Rückseite, Kante oder Pfosten nicht grau (${u}, ${v})`);
+    }
+    const folge = [];
+    for (let k = 0; k < 500; k++) {
+      const f = farbe(0.5, oben + ((unten - oben) * (k + 0.5)) / 500);
+      if (f !== folge.at(-1)) folge.push(f);
+    }
+    ok(folge.join(' ') === `weiß blau ${'weiß blau '.repeat(n)}weiß`, `Bake bei ${n}00 m: ${folge.join(' ')}`);
+    ok(c.texte.map((t) => t.text).join(' ') === (mitZahl ? `${n}00 m` : ''), `Bake bei ${n}00 m: Aufschrift „${c.texte.map((t) => t.text).join(' ')}“`);
+    for (const t of c.texte) ok(farbton(t.farbe) === 'weiß' && t.kasten[0] > 6 && t.kasten[2] < c.width - 6, `Bake bei ${n}00 m: „${t.text}“ ragt aus der Tafel`);
+  }
+  for (const cc of new Set(places.map((p) => p.cc))) ok(bakeMitZahl(cc) === !['GB', 'IE', 'MT', 'JP', 'ZA', 'US'].includes(cc), `${cc}: Entfernung auf den Baken`);
 }
 
 console.log(`ortsfarben-test: ${plaene.size} Orte, häufigste Farbe im Mittel ${Math.round(100 * mittel)} %, ${viele} Orte ab 70 %, ${checks} Prüfungen, ${fails} Fehler`);

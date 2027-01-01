@@ -828,7 +828,8 @@ export function house(b, p) {
   // Fallrohr an jedem zweiten Haus (nach seinem Ort), damit Zeilen nicht in gleichen Strichen stehen
   const ort = b.m.elements;
   const rohr = !p.arcade && roof !== 'flat' && (((Math.round(ort[12] * 3.1) * 73856093) ^ (Math.round(ort[14] * 3.1) * 19349663)) >>> 0) % 2 === 0;
-  F.rbox(0, 0, -d / 2, w + 0.1, base, d + 0.1, R, p.baseCol === undefined || p.arcade ? p.baseCol ?? PAL.stone : sockel);
+  const sockelfarbe = p.baseCol === undefined || p.arcade ? p.baseCol ?? PAL.stone : sockel;
+  F.rbox(0, 0, -d / 2, w + 0.1, base, d + 0.1, R, sockelfarbe);
   const wallKs = [0.68, 0.97, 1.06, 0.65];
   const body = (y0, y1, depth, z) => T.rbox(0, y0, z, w, y1 - y0, depth, R, wand, {
     prof: [[0, 0], [0, 0.5], [0, y1 - y0 - 0.5], [0, y1 - y0]], ks: wallKs, top: false,
@@ -1166,6 +1167,7 @@ export function house(b, p) {
     const bw = erkerB;
     const bh = gh + (bayF - 1) * fh - 0.15;
     T.box(bx, base, jet + 0.35, bw, bh, 0.7, wand, { skip: 'b', g: [0.92, 1] });
+    if (near) F.box(bx, 0, (jet + 0.76) / 2, bw + 0.1, base, jet + 0.76, sockelfarbe, { skip: 'kb' }); // (auch unter ihm steht der Sockel, sonst schwebte er)
     for (let f = 0; f < bayF; f++) {
       const y = f === 0 ? base + 0.75 : unterFenster(f);
       // Das kleine Walmdach des Erkers hat eine eigene, waagerechte Untersicht.

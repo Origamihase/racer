@@ -947,8 +947,19 @@ export class Course {
     const L = path.sections;
     const i = L.indexOf(sec);
     if (i > 0) return { sec: L[i - 1], path };
-    if (i === 0 && path.fork && path.fork.sec) return { sec: path.fork.sec, path: this.pathOf(path.fork.sec, trip) };
-    return null;
+    const vor = i === 0 ? this.vorZweig(path, sec) : null;
+    return vor ? { sec: vor, path: this.pathOf(vor, trip) } : null;
+  }
+
+  /**
+   * Die Autobahn, von der ein Zweig abgeht, wenn der Weg noch mit seiner Rampe beginnt (sec: sein erster Abschnitt).
+   * Gefahrene Abschnitte räumt die Fahrt hinter dem Wagen ab (trip.js, J.behind): Beginnt der Weg erst weiter vorn, liegt
+   * davor nicht mehr die Gabelung. Ihre Autobahn, viele Kilometer zurück und in anderer Höhe, stand sonst nach jedem
+   * abgeräumten Abschnitt für ein paar Meter Fahrt als Wand im Rückspiegel (Code-Audit 11 R84-A152, 31.12.2026).
+   */
+  vorZweig(path, sec) {
+    const f = path.fork;
+    return f && f.sec && sec.s0 <= f.s ? f.sec : null;
   }
 
   pathOf(sec, trip) {
@@ -1121,14 +1132,14 @@ export class Course {
     let first = L[i];
     let nb = 0;
     while (first && first.s0 > s + T_D0 - T_DS && nb < back.length) {
-      let bs = null;
+      let bs;
       if (bi > 0) bs = bp.sections[--bi];
-      else if (bp.fork && bp.fork.sec) {
-        bs = bp.fork.sec;
+      else {
+        bs = this.vorZweig(bp, first);
+        if (!bs) break; // davor ist abgeräumt: gerade und eben weiter (walk)
         bp = this.pathOf(bs, trip);
         bi = bp ? bp.sections.indexOf(bs) : 0;
       }
-      if (!bs) break;
       back[nb].sec = bs;
       back[nb++].path = bp;
       first = bs;

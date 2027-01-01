@@ -332,15 +332,16 @@ for (const art of ['an', 'aus', 'warm']) {
         gezeichnet++;
         ok(!szene.fog, fall + ' übersetzt die Tiefenprogramme für die weite Karte mit Nebel ein zweites Mal');
         ok(!wagen.visible && !this.autoClear && !szene.background && szene.overrideMaterial === far.material, fall + ' zeichnet mit falschen Einstellungen');
+        ok(far.camera.layers.mask === 1 << (art === 'warm' ? 29 : FAR_LAYER), fall + ' sieht die falsche Ebene');
         if (sturz && abbruch === 'render') throw fehler;
       },
     };
-    const lauf = () => art === 'warm' ? far.warm(renderer, szene, wagen) : far.render(renderer, szene, wagen);
+    const lauf = () => art === 'warm' ? far.warm(renderer, szene, wagen, 29) : far.render(renderer, szene, wagen);
     const pruefe = () => {
       ok(ziel === vorher && seite === 2 && stufe === 1, fall + ' lässt das falsche Renderziel aktiv');
       ok(szene.fog === nebel, fall + ' verliert den Nebel für das nächste Bild');
       ok(renderer.autoClear && szene.background === hintergrund && szene.overrideMaterial === material, fall + ' verstellt die Szene');
-      ok(wagen.visible === (art !== 'warm') && !wagen.layers.isEnabled(FAR_LAYER) && far.on === (art === 'an'), fall + ' verstellt Wagen oder Schatten');
+      ok(wagen.visible === (art !== 'warm') && !wagen.layers.isEnabled(FAR_LAYER) && far.on === (art === 'an') && far.camera.layers.mask === 1 << FAR_LAYER, fall + ' verstellt Wagen, Schatten oder Ebene');
     };
     let aufgefangen;
     try {

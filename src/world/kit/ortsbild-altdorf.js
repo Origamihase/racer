@@ -4,7 +4,7 @@
 // Gerechnet wird in echten Metern, am Schluss kommt alles auf den Maßstab S. +z zeigt zum Brunnen.
 import { DECKE, FASSADE, HOLZ, LACK, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
-import { bauwerk, quader } from './ortsbild-bau.js';
+import { bauwerk, quader, sockelMitTor } from './ortsbild-bau.js';
 import { arch, weathercock } from './haus-bau.js';
 import { circle, loft, ngon, prism, rrect } from './wahrzeichen-formen.js';
 import { DUNKEL } from './ortsbild-grossstadt.js';
@@ -378,7 +378,7 @@ function westgiebel(b) {
   const { stein, hell, kante, dunkel, blei } = K;
   const h = BREIT / 2;
   F.rect(0, 0, 0, BREIT, 12.5, stein);
-  leiste(b, 0, 0, BREIT + 0.2, 1.05, 0.2, kante);
+  for (const s of [-1, 1]) leiste(b, s * (BREIT / 4 + 0.675), 0, BREIT / 2 - 1.15, 1.05, 0.2, kante); // der Sockel, offen vor dem Portal
   for (const s of [-1, 1]) {
     for (const [x, w] of [[6.55, 0.75], [h - 0.45, 0.86]]) { leiste(b, s * x, 1.05, w, 9.7, 0.14, hell); leiste(b, s * x, 10.75, w + 0.2, 0.4, 0.24, kante); }
     kirchenfenster(b, s * 9.6, 2, 1.35, 8.1);
@@ -521,7 +521,7 @@ function kirchturm(b) {
   const { F, lod } = b;
   const { stein, hell, kante, dunkel, eisen, schiefer, kupfer } = K;
   F.box(0, 0, 0, 2 * TB, 27, 2 * TB, stein, { skip: 'tb' });
-  F.box(0, 0, 0, 2 * TB + 0.4, 1.1, 2 * TB + 0.4, kante, { skip: 'b' });
+  sockelMitTor(F, 2 * TB, 2 * TB, 1.1, 0.2, kante, [[0, 0, 0.95]]);
   for (const [i, sued] of [[-1, false], [0, true], [1, false]]) b.at(0, 0, 0, (i * Math.PI) / 2, () => b.at(0, 0, TB, 0, () => turmseite(b, sued)));
   const quadrat = r => rrect(2 * r, 2 * r, 0, 0);
   loft(F, [[quadrat(TB + 0.1), 26.35], [quadrat(TB + 0.3), 26.75], [quadrat(TB + 0.35), 27.3], [quadrat(TB + 0.75), 27.7], [quadrat(TB + 0.8), 28.2]], kante, { bottom: true });

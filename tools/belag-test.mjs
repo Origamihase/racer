@@ -13,10 +13,16 @@
 // 4. Keine Ecke einer Fahrbahn oder eines Banketts liegt mitten auf der Kante des Nachbarn. Die Straße biegt sich erst in der
 //    Grafikkarte, zwischen verschiedenen Ecken bliebe eine Ritze, in der für ein Bild der Boden aufblitzt (bei London waren es
 //    in 23 Bildern hintereinander zusammen 1.858 Bildpunkte).
+// 5. Im Bogen einer Ausfahrt und einer Auffahrt steht kein Leitpfosten auf dem Asphalt, wo auch immer die Gabelung liegt (sie
+//    stehen alle 50 m der Strecke): Hinter etwa jeder vierten Ausfahrt stand einer mitten auf der Sperrfläche (31.12.2026).
+// 6. Endet die Autobahn an der Ausfahrt, bleibt hinter ihrem Ende neben der Rampe kein Asphalt liegen: Der Keil zwischen beiden
+//    stand dort als Dreieck mit abgeschnittenen Kanten in der Wiese, 25 m lang und bis 6 m breit (31.12.2026).
 import { makeWorld, THREE } from './lib/xxlwelt.mjs';
 import { installDebug } from '../src/world/xxl/debug.js';
-import { buildPiece, stubOf } from '../src/world/xxl/roadkit.js';
+import { neighbours } from '../src/world/xxl/plan.js';
+import { buildPiece, crossSection, curveShift, stubOf } from '../src/world/xxl/roadkit.js';
 import { R_SAG } from '../src/game/course.js';
+import { J } from '../src/game/trip.js';
 
 let checks = 0;
 let fails = 0;
@@ -190,6 +196,53 @@ function naht(sec, prev, next) {
   }
 }
 
+// 5. Dieselbe Ausfahrt und dieselbe Auffahrt, Meter für Meter verschoben: Wo stehen die Leitpfosten (roadkit.js delineator, am
+//    weißen Kopf in 1,07 m Höhe zu erkennen), und liegt dort Asphalt?
+const pfosten = new Map(); // Ausfahrt, Auffahrt → so viele Leitpfosten angesehen
+function leitpfosten(sec, prev, next) {
+  const art = { 'ramp exit': 'Ausfahrt', 'auf merge': 'Auffahrt' }[`${sec.kind} ${sec.link?.type}`];
+  if (!art || pfosten.has(art)) return;
+  pfosten.set(art, 0);
+  for (let d = 0; d < 50; d++) {
+    const link = { ...sec.link, s: sec.link.s + d };
+    const q = { ...sec, s0: sec.s0 + d, s1: sec.s1 + d, link };
+    const [a, b] = art === 'Ausfahrt' ? [link.s, link.s + J.cap] : [link.s - J.cap, link.s];
+    const [asphalt, koepfe] = [[], new Map()];
+    const stueck = buildPiece(mats, q, prev, next, a, b, true);
+    stueck.traverse((o) => {
+      if (o.material === mats.asphalt || o.material === mats.asphaltUnder) asphalt.push(...dreiecke(o));
+      const P = o.material === mats.solid && o.geometry.attributes.position;
+      for (let i = 0; P && i < P.count; i++) if (Math.abs(P.getY(i) - 1.07) < 0.004) {
+        const u = Math.abs(Math.round((a - P.getZ(i)) / 50) * 50 - link.s);
+        const wer = `${P.getX(i) > J.L0 + curveShift(u) ? 'rechts' : 'links'} steht ${u.toFixed(0)} m von der Gabelung`;
+        koepfe.set(wer, [...(koepfe.get(wer) ?? []), [P.getX(i), P.getZ(i) - a]]);
+      }
+    });
+    const boden = karte(asphalt);
+    for (const [wer, ecken] of koepfe) {
+      pfosten.set(art, pfosten.get(art) + 1);
+      ok(!ecken.some(([x, z]) => boden(x, z).length), `${art}: Ein Leitpfosten ${wer} auf dem Asphalt`);
+    }
+  }
+}
+
+// 6. Asphalt links vom Rand der Rampe, ab J.endCap hinter der Gabelung (dort hört die Fahrbahn einer Autobahn auf, die endet)
+let keil = null; // m² [wo die Autobahn weitergeht, wo sie endet]
+function autobahnende(sec, prev, next) {
+  if (keil || sec.kind !== 'ramp' || sec.link?.type !== 'exit' || !prev?.fork) return;
+  const s0 = sec.link.s;
+  keil = [false, true].map((forced) => {
+    let m2 = 0;
+    buildPiece(mats, sec, { ...prev, fork: { ...prev.fork, forced } }, next, s0, s0 + J.cap, true).traverse((o) => {
+      if (o.material === mats.asphalt || o.material === mats.asphaltUnder) for (const d of dreiecke(o)) {
+        const [x, s] = [0, 2].map((k) => (d[0][k] + d[1][k] + d[2][k]) / 3).map((q, k) => (k ? -q : q));
+        if (s > s0 + J.endCap && x < crossSection(sec, prev, next, s, {}).aL + curveShift(s - s0) - 0.05) m2 += d.flaeche;
+      }
+    });
+    return m2;
+  });
+}
+
 for (const [ziel, halte] of [
   ['Darmstadt', ['exit', 'merge']], ['Schwangau', ['exit', 'land']], ['Wien', ['exit', 'conn']], ['Leuna', ['exit', 'land']],
   ['Hanau', ['merge', 'exit', 'land']], ['Köln', ['exit']], ['London', ['exit', 'end', 'begin', 'merge']], ['Innsbruck', ['exit', 'land', 'conn']],
@@ -199,6 +252,11 @@ for (const [ziel, halte] of [
     if (!M.xxl.warpTo(halt, 60, 4e5)) continue;
     pruefe(`${ziel}, ${halt}`);
     W.xxl.trip.cur.sections.forEach((c, i, l) => naht(c, l[i - 1], l[i + 1]));
+    for (const { path } of W.xxl.trip.paths()) for (const c of path.sections) {
+      const { prev, next } = neighbours(path, c);
+      leitpfosten(c, prev, next);
+      autobahnende(c, prev, next);
+    }
   }
 }
 // (die dritte Art, hinter der letzten Ausfahrt vor dem Ziel, ist erst geplant, wenn sie nahe ist)
@@ -209,6 +267,8 @@ for (let k = 0; k < 400 && fertig.size < 3; k++) {
 }
 ok(fertig.size === 3, `Nur ${fertig.size} Arten von Einmündungen gefunden`);
 ok(orte >= 16, `Nur ${orte} der Stellen gefunden`);
+ok(keil?.[0] > 40 && keil[1] < 0.05, `Neben der Rampe liegen ab ${J.endCap} m hinter der Gabelung ${keil?.[0].toFixed(1)} m² Asphalt (soll: mehr als 40, die Sperrfläche), hinter dem Ende einer Autobahn ${keil?.[1].toFixed(1)} m² (soll: keiner)`);
+for (const art of ['Ausfahrt', 'Auffahrt']) ok(pfosten.get(art) > 80, `${art}: nur ${pfosten.get(art)} Leitpfosten angesehen`);
 ok(ueber > 1000 && frei > 1000, `Zu wenig gefunden: ${ueber.toFixed(0)} m² Fahrbahn über Fahrbahn, ${frei.toFixed(0)} m² tieferer Asphalt frei`);
 ok(kantenzahl > 2e5, `Nur ${kantenzahl} Kanten angesehen`);
 for (const [was, stelle] of offeneNaehte) ok(false, `${was}: Naht verschieden geteilt (zuerst ${stelle})`);

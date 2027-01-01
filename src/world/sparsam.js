@@ -45,9 +45,12 @@ export function art(object, geometry) {
 const ART = Symbol('art'); // am Material: die Art, für die es selbst steht (die erste, die es zeichnet)
 const VERTRETER = Symbol('vertreter'); // am Material: Art → Stellvertreter
 let nummer = -1; // three.js zählt seine Materialien von 0 aufwärts
+let warten = false;
+/** Solange das Aufwärmen seine Muster zeichnet, baut kein leeres Netz ein Programm: Es kommt ohnehin dran (main/aufwaermen.js). */
+export const leereWarten = (an) => void (warten = an);
 
 /** Womit das Material diese Art zeichnet: es selbst oder ein Stellvertreter; undefined, solange es sie nie gezeichnet hat. */
-const fuer = (material, a) => (material[ART] === a ? material : material[VERTRETER]?.get(a));
+export const fuer = (material, a) => (material[ART] === a ? material : material[VERTRETER]?.get(a));
 
 /** Eine neue Art: Die erste zeichnet das Material selbst, jede weitere bekommt einen Stellvertreter. */
 function neu(material, a) {
@@ -74,13 +77,16 @@ function vertreter(material, a) {
   return v;
 }
 
+/** Hat dieses Netz gerade nichts zu zeichnen? */
+export const istLeer = (object, geometry) => (object.isInstancedMesh ? object.count : geometry.drawRange.count) === 0;
+
 /** Den Renderer sparsam machen: gilt für jeden Durchgang, auch Schattenkarten, Spiegel, Cockpit und Facecam. */
 export function installSparsam(renderer) {
   const direkt = renderer.renderBufferDirect.bind(renderer);
   renderer.renderBufferDirect = (camera, scene, geometry, material, object, group) => {
     const a = art(object, geometry);
     const mat = fuer(material, a);
-    if (mat && (object.isInstancedMesh ? object.count : geometry.drawRange.count) === 0) return;
+    if ((mat || warten) && istLeer(object, geometry)) return;
     // Die Schattenkarte reicht ihrem Tiefen-Material die Textur jedes Werfers weiter. Gebraucht wird sie nur, wo der
     // Alphatest etwas ausstanzt; sonst entschiede der erste Werfer jeder Art, ob alle eine Textur lesen.
     if (material.isMeshDepthMaterial && material.map && !(material.alphaTest > 0)) material.map = null;

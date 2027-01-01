@@ -278,7 +278,7 @@ export const domLampertheim = bauwerk(18, 16, 32.4, b => {
     }
     b.at(0, 0, w / 2, 0, () => {
       F.extrude([[-1.75, 0], [1.75, 0], [1.75, 4], [0, 6.3], [-1.75, 4]], 0, 0.6, stein);
-      b.at(0, 0, 0.6, 0, () => archWin(b, 0, 0.5, 1.9, 4, { pointed: true, frame: hell, pane: P.walnut, fw: 0.28, cross: 0 }));
+      b.at(0, 0, 0.6, 0, () => archWin(b, 0, 0, 1.9, 4.5, { tor: true, pointed: true, frame: hell, pane: P.walnut, fw: 0.28, cross: 0 }));
     });
     rundum(b, 4, w / 2, i => {
       if (i !== 2) for (const x of [-0.75, 0.75]) archWin(b, x, 7.3, 0.85, 2.3, { pointed: true, frame: hell, pane: P.petrol, cross: 0 });

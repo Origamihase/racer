@@ -331,7 +331,7 @@ for (const wet of [0, 1]) {
     const auto = { stop() {} }, adaptResolution = () => still, performance = { now: () => 1272 };
     const game = { akku: { sceneT: () => 0.02 } }, STOP = { shift: 0.4 };
     const requestAnimationFrame = () => {}, messeBild = () => {}, reportError = e => { throw e; };
-    const warmFertig = () => true, losWartet = false; // (alle Programme sind da, main/aufwaermen.js)
+    const warmFertig = () => true, warmTitel = () => true, losWartet = false, titelDa = true; // (alle Programme sind da, main/aufwaermen.js)
     let simT = 0, stateT = 0, last = 1000, drawn = true;
     ${frame}
     ${step}

@@ -298,6 +298,7 @@ function doppelhaus(b, { w = 13.6, d = 8.8, tueren }) {
     const x = s * 4.2;
     const zug = (q, t) => [[x - 1.6 * q, 0], [x - 1.05 * q, t], [x + 1.05 * q, t], [x + 1.6 * q, 0]];
     prisma(F, zug(1, 0.8), 0.3, y1, ZIEGEL, { g: [0.93, 1.03] });
+    if (near) prisma(F, zug(1.04, 0.85), 0, 0.35, STEIN, { oben: true });
     prisma(b.T, zug(1, 0.8), y1, H - 0.1, WHITE, { g: [0.95, 1.03] });
     prisma(b.R, zug(1.12, 0.95), H - 0.1, H + 0.75, WHITE, { pts1: zug(0.6, 0.05), unten: true, g: [0.85, 1.05] });
     b.at(x, 0, 0.8, 0, () => { for (const y of [0.95, 3.55]) fenster(b, 0, y, 1.85, 1.45, { sprossen: 1 }); });
@@ -374,6 +375,7 @@ function verandahaus(b, { w = 9.6, d = 12, turm = false }) {
       // Eckturm mit Spitzhelm
       const [x, z] = [-w / 2 + 0.9, 0.35];
       b.T.lathe(x, 0.5, z, [[1.75, 0], [1.75, H + 0.9]], WHITE, { seg: 8, a0: Math.PI / 8, facet: true, top: false, g: [0.94, 1.03] });
+      if (near) F.lathe(x, 0, z, [[1.83, 0], [1.83, 0.66], [1.74, 0.66]], ZIEGEL, { seg: 8, a0: Math.PI / 8, facet: true, top: false });
       F.lathe(x, H + 1.3, z, [[1.9, 0], [2, 0.18]], WEISS, { seg: 8, a0: Math.PI / 8, facet: true, bottom: true });
       b.R.lathe(x, H + 1.47, z, [[2, 0], [0, 3.58]], WHITE, { seg: 8, a0: Math.PI / 8, facet: true, g: [0.84, 1.05] });
       for (const y of [1.35, 4.45]) for (const k of [-1, 0, 1]) b.at(x, 0, z, (k * Math.PI) / 4, () => fenster(b, 0, y, 0.85, 1.6, { z: 1.62 }));
@@ -459,6 +461,7 @@ function spanisch(b, { w = 13, d = 10, seite = 1 }) {
   const fw = 5;
   const fx = seite * (w / 2 - fw / 2 - 0.7); // (bündig mit der Seite kreuzte seine Traufe dort den Ortgang des Haupthauses)
   T.box(fx, 0.3, 0.7, fw, H + 0.2, 1.4, WHITE, { skip: 'kbt', g: [0.94, 1.03] });
+  if (near) F.box(fx, 0, 0.7, fw + 0.1, 0.4, 1.5, STEIN, { skip: 'kb' });
   b.at(fx, 0, 1.4, 0, () => {
     satteldach(b, 0, H + 0.5, -2, fw, 4, 1.7, 'z', { oe: 0.4, og: 0.25 });
     const bogen = (q, y0, h, z, col, P, o) => P.extrude([[-q, y0], [q, y0], ...reihe(7, 0, 1).map((k) => [Math.cos((k / 6) * Math.PI) * q, y0 + h + Math.sin((k / 6) * Math.PI) * q])], z - 0.01, z, col, { caps: 'f', sides: false, crease: 0.5, ...o });
@@ -468,12 +471,13 @@ function spanisch(b, { w = 13, d = 10, seite = 1 }) {
   });
   // Rundturm mit Kegeldach, daneben die Haustür
   const x = fx - seite * (fw / 2 + 0.4);
-  T.lathe(x, 0.2, 0.5, [[1.35, 0], [1.35, H + 1.5]], WHITE, { seg: near ? 12 : 7, top: false, g: [0.94, 1.03] });
+  T.lathe(x, 0, 0.5, [[1.35, 0], [1.35, H + 1.7]], WHITE, { seg: near ? 12 : 7, top: false, g: [0.94, 1.03] });
   R.lathe(x, H + 1.6, 0.5, [[1.7, 0], [0, 1.6]], WHITE, { seg: near ? 12 : 7, bottom: true, g: [0.85, 1.05] });
   merkeTuer(b, x);
   b.at(x, 0, 0.5, -seite * 0.35, () => {
-    G.rect(0, 0.4, 1.38, 1.15, 2.25, FASSADE.nussbaum, { g: [0.9, 1.05] });
-    G.rect(0, 1.75, 1.4, 0.5, 0.5, FENSTER.glas, { licht: true });
+    if (near) F.box(0, 0, 1.5, 1.6, 0.16, 1, BETON, { skip: 'b' }); // Stufe
+    G.rect(0, 0.16, 1.38, 1.15, 2.25, FASSADE.nussbaum, { g: [0.9, 1.05] });
+    G.rect(0, 1.51, 1.4, 0.5, 0.5, FENSTER.glas, { licht: true });
     fenster(b, 0, 3.35, 0.6, 1, { z: 1.34 });
   });
   for (const q of [0.55, 0.85]) fenster(b, -seite * (w / 2) * q, 1.2, 1.35, 1.45, { sprossen: 1 });

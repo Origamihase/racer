@@ -126,25 +126,18 @@ export class FarShadow {
   }
 
   /**
-   * Beim Start: das Tiefen-Programm für jede Art von Netz der Szene übersetzen (mit und ohne Instanzen …), nicht nur
-   * für die, die gerade einen weiten Schatten werfen. Sonst stockte das Bild, sobald unterwegs die erste neue Art
-   * dazukommt.
+   * Beim Start: das Tiefen-Programm für die Netze auf dieser Ebene übersetzen, auch wenn sie gerade keinen weiten Schatten
+   * werfen. Sonst stockte das Bild, sobald unterwegs die erste neue Art dazukommt (main/aufwaermen.js ruft jede einmal).
    */
-  warm(renderer, scene, car) {
-    const { on } = this;
-    const lent = [];
-    scene.traverse((o) => {
-      if (o.isMesh && !o.layers.isEnabled(FAR_LAYER)) {
-        o.layers.enable(FAR_LAYER);
-        lent.push(o);
-      }
-    });
+  warm(renderer, scene, car, ebene) {
+    const { on, camera } = this;
     this.on = true;
+    camera.layers.set(ebene);
     try {
       this.karte(renderer, scene, car);
     } finally {
       this.on = on;
-      for (const o of lent) o.layers.disable(FAR_LAYER);
+      camera.layers.set(FAR_LAYER);
       this.clear = true;
     }
   }

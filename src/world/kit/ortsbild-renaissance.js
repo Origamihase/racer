@@ -266,7 +266,7 @@ export const rathausHamburg = quader(bauwerk(42, 15, 38, b => {
         F.box(s * 1.12, 0, 0.05, 0.28, 1.72, 0.1, hell, { skip: 'k' });
       }
     }
-    F.box(0, 1.02, 0.03, 6.12, 0.12, 0.08, hell, { skip: 'k' });
+    for (const s of [-1, 1]) F.box(s * 2.16, 1.02, 0.03, 1.8, 0.12, 0.08, hell, { skip: 'k' }); // (nicht quer durch das Portal)
     balkon(0, 5.5, 4);
     // großes Fenster unter dem Mosaik der Hammonia, daneben je ein Kaiser zwischen zwei Säulen
     archWin(b, 0, 3.4, 1.36, 2.2, { frame: hell, pane: P.glassDark, cross: 1, fw: 0.16, licht: b.brennt(0, 4) });

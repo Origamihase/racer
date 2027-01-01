@@ -54,7 +54,7 @@ Vorbilder zum Abschauen in `src/world/kit/`: `ortsbild-heide.js` (Kirche), `orts
 
 ## Dächer, Mauern und Licht
 
-- Backstein, Bruchstein und Quader sagt das Modell an (`backstein: […]`, `bruchstein: […]`, `quader: […]`), mit Quelle in [ORTE.md](ORTE.md). Eine neue Burg am Hang bekommt eine Zeile in `BURGEN` (`src/world/kit/burgen.js`).
+- Backstein, Bruchstein und Quader sagt das Modell an (`backstein: […]`, `bruchstein: […]`, `quader: […]`), mit Quelle in [ORTE.md](ORTE.md). Eine neue Burg am Hang bekommt ihre Teile in `FORMEN` (`src/world/kit/burgformen.js`) und ihre Farben in `BURGEN` (`burgen.js`).
 - Was eine Fläche des Stadtbaukastens trägt, sagt beim Verschmelzen ihre Farbe (`dachart`, `BACKSTEINE`, `REET`). Ein graues oder rotes Dach aus Blei oder Stoff braucht `glatt: true`, sonst bekommt es Ziegel.
 - Eine Kante, die genau in einer schrägen Dachfläche endet, gibt helle Punkte. Ein paar Zentimeter Abstand reichen.
 - Ein neues Wahrzeichen bekommt `strahler`, Fenster oder Lampen, sonst meldet sich `nachtlicht-test`.

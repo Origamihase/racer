@@ -89,8 +89,8 @@ export function reportError(err, context = '') {
   known.count = count;
   rows++;
   if (!box.parentNode) document.body.appendChild(box);
-  // steht noch der Ladebildschirm, sagt auch er, dass es nicht weitergeht
-  const status = document.querySelector('#loading .load-status');
+  // steht noch der Ladebildschirm, sagt auch er, dass es nicht weitergeht (liegt schon das Menü darüber, geht es weiter)
+  const status = document.querySelector('#loading:not(.menue) .load-status');
   if (status && !status.dataset.fehler) {
     status.dataset.fehler = '1';
     status.textContent = 'Das Spiel konnte nicht starten. Die Meldung steht unten links.';
