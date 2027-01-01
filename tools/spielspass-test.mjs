@@ -214,6 +214,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     // Aus demselben Grund gilt der Chat in beiden Läufen als belebt (R70-A12, wie in streamgags-test).
     if (!honk) {
       g.neuerName = (name = viewerName()) => name;
+      g.bekannte = () => []; // (auch eine Durchsage, die für eine andere einspringt, fragt danach, gefunden von Codex)
       g.chatStill = () => false;
     }
     const spenden = [];

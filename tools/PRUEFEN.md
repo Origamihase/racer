@@ -937,7 +937,7 @@ passt:
   und nimmt aus, dass auch eine Gag-Zeile zählt, wenn der Chat fragt, wer schon schrieb. Ausgenommen war nur
   `neuerName`. Dieselbe Frage stellt `updateDurchsagen`, wenn für eine gekaufte Durchsage eine andere einspringt. Mit der
   Verschiebung 1 und dem neuen Straßennetz traf das zu (01.01.2027). Jetzt setzt die Prüfung bei `bekannte` an, das beide
-  fragen, und `neuerName` läuft wieder mit.
+  fragen, und `neuerName` läuft wieder mit. Codex fand dieselbe Lücke bei den Wetten in `spielspass`.
 - **Ein Stream kann von selbst enden.** Bietet nach einer Folge niemand mehr, ist er im Spiel vorbei, bei mittlerer Laune
   nach jeder neunten Folge. `streamgags` fuhr 2.300 s und verlangte dann ein Mitglied im Verein. Mit der Verschiebung 7
   war der Stream nach 504 s zu Ende (22.12.2026). Drei weitere Prüfstände hatten dieselbe Lücke, ohne je rot gewesen zu

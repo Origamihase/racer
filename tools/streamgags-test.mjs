@@ -1229,7 +1229,7 @@ function fakeGame(secs, { gate = true } = {}) {
     };
     g.chatStill = () => false;
     sim.step(900);
-    return { log: sim.log, money: g.money, mood: g.mood, s: g.player.s, tv: sim.log.tv.length };
+    return { log: sim.log, money: g.money, mood: g.eco.peek().mood, s: g.player.s, tv: sim.log.tv.length };
   };
   const a = run(true);
   const b = run(false);
@@ -1238,6 +1238,7 @@ function fakeGame(secs, { gate = true } = {}) {
   const pb = plain(b.log);
   const diff = pa.findIndex((x, i) => x !== pb[i]);
   ok(pa.length === pb.length && diff < 0, `Gags verändern den Stream: ${pa.length} gegen ${pb.length} Zeilen, erste Abweichung ${pa[diff]} / ${pb[diff]}`);
+  ok(Number.isFinite(a.mood), `Stimmung nicht gemessen: ${a.mood}`); // (bis 01.01.2027 verglich die Prüfung zweimal undefined)
   ok(a.money === b.money && a.mood === b.mood && a.s === b.s && a.tv === b.tv, `Gags verändern Geld, Stimmung oder Fahrt: ${a.money}/${b.money} ${a.mood}/${b.mood} ${a.s}/${b.s}`);
   ok(b.log.chat.every((m) => !m.gag), 'Gags abgeschaltet und doch im Chat');
   const gags = a.log.chat.filter((m) => m.gag).length;
