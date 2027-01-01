@@ -1545,7 +1545,7 @@ export class Sky {
     for (let i = 0; i < P.count; i++) {
       const d = this.detStellen[this.detStelle[i]];
       P.setY(i, d.fuss + this.detBase[i] * d.mass);
-      if (!Number.isNaN(d.vorher)) Y0.setY(i, d.vorher);
+      if (!Number.isNaN(d.vorher)) Y0.setX(i, d.vorher); // (aY0 hat einen Wert je Punkt: setY träfe den Nachbarn)
     }
     P.needsUpdate = true;
     Y0.needsUpdate = true;

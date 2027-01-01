@@ -553,6 +553,27 @@ ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sk
   const wind = [[47.63, 13.0, 'alpen'], [47.51, 10.37, 'alpen'], [48.6, 11.8, 'hallertau'], [52.1, 11.2, 'boerde']].map((o) => (setze(...o), raeder()));
   ok(wind.join() === '0,0,3,10', `Windräder in Berchtesgaden, Bad Hindelang, der Hallertau und der Börde: ${wind.join(', ')} statt 0, 0, 3, 10`);
 
+  // Kommen Windräder dazu, wachsen sie aus dem Kamm: Die alte Form liegt Punkt für Punkt dort, wo ihr Fuß steht, und was es schon
+  // gab, bleibt stehen (Codex beim Gegenprüfen von Lauf 76, 01.01.2027: 261 von 580 Punkten kamen von 60 m unter dem Horizont)
+  {
+    setze(53.55, 10, 'foehr');
+    const gab = sky.detStellen.map((d) => d.mass > 0);
+    const stand = shown(sky.detGeo);
+    sky.setSkyline(ring(53.55, 10), false, boden('marsch'));
+    for (let i = 0; i < 60 && !sky.hillBlend.moving; i++) sky.stepHorizon(1 / 60);
+    const Y0 = sky.detGeo.attributes.aY0.array;
+    let [neu, falsch, tief] = [0, 0, 0];
+    for (let i = 0; i < Y0.length; i++) {
+      const d = sky.detStellen[sky.detStelle[i]];
+      if (!gab[sky.detStelle[i]] && !d.mass) continue; // (die gibt es auch weiter nicht)
+      const soll = gab[sky.detStelle[i]] ? stand[i] : sky.detailFuss(d.a, d.dorf);
+      if (!gab[sky.detStelle[i]]) neu++;
+      if (Math.abs(Y0[i] - soll) > 0.01) falsch++;
+      tief = Math.max(tief, soll - Y0[i]);
+    }
+    ok(neu > 300 && !falsch, `Neue Windräder: ${falsch} Punkte beginnen nicht auf dem Kamm (${neu} neue), bis ${tief.toFixed(0)} m zu tief`);
+  }
+
   const wein = [[50.15, 7.17, 'mosel'], [50.5, 9.9, 'rhoen']].map((o) => (setze(...o), sky.hillBlendMat.uniforms.uReben.value));
   ok(wein.join() === '1,0', `Weinberge an der Mosel und in der Rhön: ${wein.join(', ')} statt 1, 0`);
 
