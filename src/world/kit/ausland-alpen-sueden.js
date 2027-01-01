@@ -133,6 +133,7 @@ export function registerAlpenSueden(T) {
     const baeume = [];
     for (const [x, z, w] of streu(-116, 116, -200, -50, 6.2)) if (netz.farbe(x, z) === ALP.wald) baeume.push([x, z, 8 + 6 * w]);
     fichten(b, netz, baeume);
+    yield;
     if (near) for (const x of [-96, -80, -62, -50, 50, 64, 82, 100]) ballTree(b, x, 1.4, -38 - (Math.abs(x) % 5), 2.4, 7, PAL.crown[(x > 0) | 0]);
     return { w: 260, d: 300, h: 136 };
   });

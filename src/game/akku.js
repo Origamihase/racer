@@ -118,6 +118,7 @@ export class Akku {
     // gedauert hatte – der Wagen fuhr auf dem Umweg zu einem nicht mehr erreichbaren Park leer)
     this.recheck = 0;
     this.keep = null;
+    this.planMeldung = null; // OMIs jüngster Satz zum Plan (melde)
   }
 
   // Die Freigabe in xxlStep kann noch im selben Bild nach offerHint kommen.
@@ -405,7 +406,18 @@ export class Akku {
   ohnePlan(text, stale = 8, suche = '') {
     const trip = this.g.world.trip();
     const satz = () => (suche && this.anlass() ? `${text} ${suche}` : text);
-    this.g.say(satz(), 'think', { priority: false, vorn: true, stale, wortlaut: () => (trip.stop < 0 && trip.post < 0 ? satz() : null) });
+    this.melde(satz(), 'think', () => (trip.stop < 0 && trip.post < 0 ? satz() : null), { priority: false, vorn: true, stale });
+  }
+
+  /**
+   * OMI sagt, was mit dem Ladestopp ist. Warten mehrere dieser Sätze hinter einem anderen, gilt nur der jüngste. (Codex beim
+   * Gegenprüfen von Code-Audit 11, R84-A192, 1.1.2027: Jeder fragte nur, ob der Plan noch stimmt. Wer dreimal L drückte,
+   * während sie sprach – einplanen, streichen, wieder einplanen –, hörte danach zweimal „Ladestopp eingeplant …“, mit zwei
+   * Gongs, nach viermal L zweimal „Ladestopp gestrichen.“)
+   */
+  melde(text, miene, wortlaut, opts) {
+    const meldung = (this.planMeldung = {});
+    this.g.say(text, miene, { ...opts, wortlaut: () => (this.planMeldung === meldung ? wortlaut() : null) });
   }
 
   /**
@@ -621,7 +633,7 @@ export class Akku {
       const q = trip.nextRest();
       return q && q.planned && q.park === r.park && q.post === r.post ? fillTemplate(A.set, { park: q.name, wo: wo(q) }) : satz;
     };
-    this.g.say(satz, 'happy', { wortlaut });
+    this.melde(satz, 'happy', wortlaut);
   }
 
   /**

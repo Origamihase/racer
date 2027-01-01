@@ -1548,8 +1548,9 @@ class Part {
    * Glas nicht: Fensterbänder und Scheiben sitzen vor einer Wand, und nachts leuchtete ihre Unterseite im Haus.
    */
   hochOben(x, y, z) {
-    const { hoch, G, m: { elements: e } } = this.bau;
-    return hoch < Infinity && this !== G && e[5] > 0.9 * laenge(e[4], e[5], e[6]) && e[1] * x + e[5] * y + e[9] * z + e[13] > hoch;
+    const { hoch, m: { elements: e } } = this.bau;
+    const glas = this.roh.uv && !this.roh.fl;
+    return hoch < Infinity && !glas && e[5] > 0.9 * laenge(e[4], e[5], e[6]) && e[1] * x + e[5] * y + e[9] * z + e[13] > hoch;
   }
 
   /** Woraus eine Mauer in dieser Farbe besteht (Bau.steine: BACKSTEIN, BRUCHSTEIN …, curve.js), 0: Sie ist glatt. */
@@ -2310,6 +2311,51 @@ class Part {
   }
 }
 
+/**
+ * Steht an der Stelle eines Eimers, solange ein Bau erst merkt, was er zeichnen soll (Bau.zeichne): Was Flächen ablegt (ZEICHNET),
+ * kommt samt der Lage des Bauteils auf den Zettel. Was dem make etwas sagt (GLEICH: die Höhe einer Tafel, wo ein Strahl auftrifft,
+ * woraus eine Mauer ist), rechnet er sofort. Wird schon gezeichnet, reicht er alles durch: Dann sprechen ihn die Formen an, die
+ * selbst auf dem Zettel standen (Bau.danach).
+ */
+class Merkzettel {
+  constructor(bau, eimer) {
+    this.bau = bau;
+    this.eimer = eimer;
+    this.roh = eimer.roh;
+  }
+
+  ohneSchatten(fn) {
+    const { bau, eimer } = this;
+    let von = 0;
+    bau.danach(() => (von = eimer.ecken));
+    fn();
+    bau.danach(() => eimer.ecken > von && eimer.klein.push([von, eimer.ecken]));
+    return this;
+  }
+
+  /** Eine große Fläche (kit/berge.js) in mehreren Zügen. Nur an rundem Mauerwerk nicht: Dort zählt ein Halbmesser für alle Dreiecke. */
+  _tris(P, N, idx, ...rest) {
+    const { bau, eimer } = this;
+    const je = bau.steine ? idx.length : ECKEN_TEIL;
+    if (idx.length <= je) bau.danach(() => eimer._tris(P, N, idx, ...rest));
+    else for (let i = 0; i < idx.length; i += je) bau.danach(() => eimer._tris(P, N, idx.slice(i, i + je), ...rest));
+    return this;
+  }
+}
+// So viele Ecken zeichnet ein Bau in einem Teil (Bau.zeichne), ein bis zwei Millisekunden
+const ECKEN_TEIL = 3000;
+const ZEICHNET = ['_flach', 'geometrie', 'tri', 'mesh', 'quad', 'poly', 'rect', 'disc', 'frust', 'box', 'lathe', 'kuppel', 'cyl', 'netz', 'bluete', 'ball', 'rod', 'rbox', 'extrude', 'torus', 'pool', 'poolNetz', 'poolRect', 'kugel', 'splash'];
+const GLEICH = ['sign', 'tafel', 'jet', 'drops', 'hochOben', 'mauerart', 'eckquader'];
+for (const was of ZEICHNET) {
+  Merkzettel.prototype[was] = function (...a) {
+    const { bau, eimer } = this;
+    bau.danach(() => eimer[was](...a));
+    return this;
+  };
+}
+for (const was of GLEICH) Merkzettel.prototype[was] = Part.prototype[was];
+const EIMER = ['T', 'F', 'G', 'W', 'L', 'R'];
+
 const PANE = mix(PAL.glass, PAL.glassDark, 0.3);
 // Häuser (Ausbaustufe „Stylized 3D“, Pakete B8/B9): nah Fenster mit Tiefe nach Variante A (winA), Dächer mit
 // 58 cm Traufe, 40 cm Ortgang, Traufbrett und dunkler Untersicht (Michael 13.12.: dunkel trennt Dachüberstand und
@@ -2342,9 +2388,10 @@ const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
  * zu: Stäbe, Zylinder, Kugelkappen und runde Kästen haben ohne weitere Angabe auch unten und an den Enden eine Fläche
  * (Brunnen aus der Nähe: Mini Adam und die Kameras der Folge schauen von unten zu ihnen hinauf).
  * hoch: Was über dieser Höhe beginnt, bekommt aus der Nähe eine Unterseite, und alle Dächer (Wahrzeichen, siehe hochOben und dach).
+ * merken: Er zeichnet erst in zeichne(), in Teilen; bis dahin merkt er sich nur, was wohin soll (Merkzettel).
  */
 export class Bau {
-  constructor({ lod = 0, fade = 2.4, low = 0.8, fuss, zu = false, hoch = Infinity } = {}) {
+  constructor({ lod = 0, fade = 2.4, low = 0.8, fuss, zu = false, hoch = Infinity, merken = false } = {}) {
     this.lod = lod;
     this.fade = fade;
     this.low = low;
@@ -2376,6 +2423,60 @@ export class Bau {
     // Dachflächen in Weiß (nur Schattierung): ihre Farbe kommt beim Verschmelzen dazu, je Haus die Dachfarbe seines
     // Orts (Steckbrief) oder sonst info.roofCol – so braucht nicht jede Dachfarbe eine eigene Geometrie
     this.R = new Part(this, false, false, false, true);
+    // was noch zu zeichnen ist (danach): [Lage, fn, baut fn selbst etwas?]; null: Jeder Aufruf zeichnet sofort
+    this.zettel = merken ? [] : null;
+    if (merken) for (const e of EIMER) this[e] = new Merkzettel(this, this[e]);
+  }
+
+  /** Wo und wie gerade gebaut wird: alles, wonach sich ein Aufruf richtet, der Flächen ablegt. */
+  lage() {
+    const { m, nm, flip, lod, zu, hoch, licht, steine, ziegeldach, haut, recol, nebenher } = this;
+    return { m, nm, flip, lod, zu, hoch, weich: this.weich, licht, steine, ziegeldach, haut, recol, nebenher };
+  }
+
+  /**
+   * fn kommt an die Reihe, sobald alles gezeichnet ist, was davor dran war, in der Lage, die jetzt gilt: in einem gewöhnlichen
+   * Bau sofort, beim Merken erst in zeichne(). Für Formen, die viel rechnen, ehe sie etwas ablegen (loft, fensterband), und für
+   * alles, was wissen muss, wie viele Ecken schon liegen.
+   */
+  danach(fn) {
+    if (this.zettel) this.zettel.push([this.lage(), fn, false]);
+    else fn();
+  }
+
+  /**
+   * fn(b) baut ein Stück des Bausteins, das beim Merken einen eigenen Teil bekommt: für Wahrzeichen, deren make selbst lange
+   * rechnet. Was fn ausrechnet, darf niemand brauchen, der danach kommt.
+   */
+  teil(fn) {
+    if (this.zettel) this.zettel.push([this.lage(), () => fn(this), true]);
+    else fn(this);
+  }
+
+  /**
+   * Zeichnet, was auf dem Zettel steht, in Teilen (xxl/raten.js): dieselben Aufrufe in derselben Reihenfolge und Lage, also Ecke
+   * für Ecke dasselbe wie in einem Zug. (Code-Audit 11, R84-A191, 1.1.2027: Ein großes Wahrzeichen hat 60.000 Ecken. Beim ersten
+   * Mal, mit Code, der noch nie lief, entstand es in bis zu 33 ms am Stück, zwei Bilder lang)
+   */
+  *zeichne() {
+    const eimer = EIMER.map((e) => this[e].eimer);
+    const ecken = () => eimer.reduce((n, e) => n + e.ecken, 0);
+    const amEnde = this.lage();
+    const liste = this.zettel.reverse(); // (der Nächste steht hinten)
+    let ab = ecken();
+    while (liste.length) {
+      const [lage, fn, baut] = liste.pop();
+      Object.assign(this, lage);
+      this.zettel = baut ? [] : null;
+      fn();
+      if (baut) for (const z of this.zettel.reverse()) liste.push(z);
+      if (!baut && ecken() - ab < ECKEN_TEIL) continue;
+      yield;
+      ab = ecken();
+    }
+    this.zettel = null;
+    Object.assign(this, amEnde);
+    EIMER.forEach((e, i) => (this[e] = eimer[i]));
   }
 
   /**
@@ -2413,7 +2514,7 @@ export class Bau {
     if (art && !(art === STOFFDACH && this.weich)) this.organisch(fn, art);
     else fn();
     this.haut = schon;
-    if (haut?.length) this.untersicht(haut);
+    if (haut) this.danach(() => haut.length && this.untersicht(haut));
     return this;
   }
 
@@ -2471,13 +2572,14 @@ export class Bau {
    * misst die Symmetrie ohne diese Ecken (info.beiwerk: [Teil, von, bis], tools/brunnen-messen.mjs).
    */
   beiwerk(fn) {
-    const teile = [['tint', this.T], ['fixed', this.F], ['gloss', this.G]];
-    const von = teile.map(([, e]) => e.ecken);
+    const teile = [['tint', this.T], ['fixed', this.F], ['gloss', this.G]].map(([name, e]) => [name, e.eimer ?? e]);
+    let von;
+    this.danach(() => (von = teile.map(([, e]) => e.ecken)));
     const schon = this.nebenher;
     this.nebenher = true;
     fn();
     this.nebenher = schon;
-    teile.forEach(([name, e], i) => e.ecken > von[i] && this.neben.push([name, von[i], e.ecken]));
+    this.danach(() => teile.forEach(([name, e], i) => e.ecken > von[i] && this.neben.push([name, von[i], e.ecken])));
     return this;
   }
 
@@ -2487,16 +2589,15 @@ export class Bau {
   }
 
   push(mat) {
-    this.stack.push(this.m.clone());
-    this.m.multiply(mat);
-    this.nm.getNormalMatrix(this.m);
+    this.stack.push([this.m, this.nm, this.flip]);
+    // (neue Matrizen statt derselben: Was auf dem Zettel steht, behält die alten)
+    this.m = this.m.clone().multiply(mat);
+    this.nm = new THREE.Matrix3().getNormalMatrix(this.m);
     this.flip = this.m.determinant() < 0;
   }
 
   pop() {
-    this.m.copy(this.stack.pop());
-    this.nm.getNormalMatrix(this.m);
-    this.flip = this.m.determinant() < 0;
+    [this.m, this.nm, this.flip] = this.stack.pop();
   }
 
   /** fn mit verschobenem und um die Senkrechte gedrehtem Ursprung ausführen. */
@@ -3471,13 +3572,18 @@ export function makeKit(F, defs) {
   const angaben = new Map(); // weggeräumter Baustein → seine Angaben (info): Nach Maßen fragen baut ihn nicht wieder
   const schuld = new Map(); // stumm gebaute Fassung → Zahl der Würfe, die ihr Bau aus der Zufallsfolge gezogen hätte
   const halb = new Map(); // Fassung → { b, info }, in Teilen gebaut und noch nicht abgeholt (vorbauen)
-  /** Einen Baustein bauen; ist make ein Generator (kit/berge.js), in Teilen. */
-  function* bauen(def, lod, winter = false) {
+  /** Einen Baustein bauen; ist make ein Generator (kit/berge.js), in Teilen. merken: Auch das Zeichnen geschieht in Teilen (Bau.zeichne). */
+  function* bauen(def, lod, winter = false, merken = false) {
     // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
-    const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: (def.zu ?? def.kind === 'fountain') && !lod, hoch: def.hoch });
+    const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: (def.zu ?? def.kind === 'fountain') && !lod, hoch: def.hoch, merken });
     b.winter = winter;
-    const info = def.make(b, lod) || {};
-    return { b, info: typeof info.next === 'function' ? yield* info : info };
+    const erst = def.make(b, lod) || {};
+    const info = typeof erst.next === 'function' ? yield* erst : erst;
+    if (merken) {
+      yield;
+      yield* b.zeichne();
+    }
+    return { b, info };
   }
   const wuerfe = new Map(); // Fassung → die Zahlen, die ihr Bau gewürfelt hat
   // Vorbereitete und sofort gebaute Teile durchlaufen denselben Abschluss, auch im Winter.
@@ -3582,7 +3688,7 @@ export function makeKit(F, defs) {
       if (!def.make || (winter ? !gruen?.bepflanzt || gruen.winter : gruen)) return;
       const k = winter ? key + '|winter' : key;
       if (halb.has(k)) return;
-      const form = yield* bauen(def, lod, winter);
+      const form = yield* bauen(def, lod, winter, true);
       // Während einer Pause kann der zweite Ort dieselbe Form schon abgeholt haben.
       if (cache.get(key) === gruen && !gruen?.winter && !halb.has(k)) halb.set(k, form);
     },

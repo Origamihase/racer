@@ -337,10 +337,12 @@ export function spruce(b, x, y, z, r = 2.2, h = 8) {
   const lo = b.lod > 0;
   b.organisch(() => F.lathe(x, y, z, [[0.24, 0], [0.18, 0.25], [0.15, h * 0.3]], PAL.trunk, { seg: 6, top: false, ks: [0.8, 0.9, 1] }), RINDE);
   // Krone: die Quirle der Landschaftsfichte (Paket B5, kit/baeume.js fichteKrone), in ihren eigenen Farben
-  const key = JSON.stringify(['fichte', r, h, lo]);
-  let g = KRONEN.get(key);
-  if (!g) KRONEN.set(key, (g = fichteKrone(r, h, { grob: lo })));
-  b.at(x, y, z, 0, () => F.geometrie(g));
+  b.danach(() => {
+    const key = JSON.stringify(['fichte', r, h, lo]);
+    let g = KRONEN.get(key);
+    if (!g) KRONEN.set(key, (g = fichteKrone(r, h, { grob: lo })));
+    b.at(x, y, z, 0, () => F.geometrie(g));
+  });
 }
 
 /** Laternenkopf mit warmem Glas: hängt bei (x, y, z), Boden der Laterne. */

@@ -19,6 +19,7 @@
 //  6. L im Zielort, und der nächste Ladepark liegt dahinter: Bis zur Ankunft kennt nextRest ihn nicht, danach steht er
 //     genau dort, wo er beim Einplanen stand (zwei Fälle von Codex, gefunden auf 1.000 zufälligen Fahrten).
 //  7. Steht der Wagen, nennt OMI nach dem Einplanen dieselben Kilometer wie davor (drei Fälle von Codex und 40 Fahrten).
+//  8. Wer mehrmals L drückt, während OMI spricht, hört danach einmal, was zuletzt galt (Codex, Hamburg und Rovaniemi).
 import assert from 'node:assert/strict';
 import { MapDemo } from './mapdemo.mjs';
 import { mulberry32 } from '../src/util.js';
@@ -27,6 +28,9 @@ import { PARKS, POST, ladeplaetzeVon, routeToPark, routeToParkBis } from '../src
 import { kmPerUnit } from '../src/map/mapview.js';
 import { RUEBER, Trip } from '../src/game/trip.js';
 import { Akku } from '../src/game/akku.js';
+import { ausfuehren } from '../src/game/aktion.js';
+import { Game } from '../src/game/game.js';
+import { Speech } from '../src/speech.js';
 import { REISE_AKKU } from '../src/data.js';
 import { BRAKE_PLAN } from '../src/world/xxl/plan.js';
 
@@ -285,6 +289,45 @@ const wo = (demo) => `${demo.trip.section.kind} ${places[demo.trip.section.place
   }
   ok(n > 300 && zwei > 10 && !anders.length, `Kilometer im Stand: an ${anders.length} von ${n} Stellen nach dem Einplanen andere (${zwei}-mal zählt der Plan bis zum Halt; ${anders.slice(0, 3).join('; ')})`);
   console.log(`Derselbe Stopp, dieselben Kilometer: an ${n} Stellen im Stand eingeplant, ${anders.length}-mal nennt OMI danach andere (${zwei}-mal zählt der Plan zwei Meter weiter)`);
+}
+
+// --- 8. Mehrmals L, während OMI spricht ------------------------------------------------------------------------------------------
+// (Codex beim Gegenprüfen, R84-A192: Nach dreimal L kam „Ladestopp eingeplant …“ zweimal hintereinander, mit zwei Gongs, nach
+// viermal zweimal „Ladestopp gestrichen.“ – jeder wartende Satz fragte nur, ob der Plan stimmt, und der stimmte wieder)
+{
+  const text = [];
+  for (const [start, ort, davor] of [['Laboe', 'Hamburg', 330], ['Lappland', 'Rovaniemi', 360]]) {
+    const demo = new MapDemo({ start: places[findPlace(start)].node, rng: () => 0.5 });
+    const { trip } = demo;
+    demo.target(findPlace(ort));
+    for (let i = 0; i < 900 && trip.reach().m > davor + 0.01; i++) demo.move(trip.s + Math.min(40, trip.reach().m - davor));
+    for (let mal = 1; mal <= 6; mal++) {
+      const gesagt = [];
+      const spaeter = [];
+      let gongs = 0;
+      const speech = new Speech();
+      const g = {
+        running: true, t: 15, voiceUntil: 0, player: { speed: 0, capacity: 79, battery: 80 }, world: { trip: () => trip }, stats: { stopsPlanned: 0 }, markt: {}, kaugummi: {},
+        cockpit: { nomi: { setMood() {}, speak() {} } }, audio: { nomiChime: () => gongs++ }, studio: { hush() {} }, ui: { dropKey() {}, nomi: (satz) => gesagt.push(satz) },
+        speech, say: Game.prototype.say, later: (s, fn) => spaeter.push(fn),
+      };
+      g.akku = Object.assign(Object.create(Akku.prototype), { g, meter: { open: { m: 0 }, real: { m: 0 } } });
+      speech.say('Bis nach Wuppertal hat Mini Adam noch eine Stunde, dann gibt es Popcorn.', 'studio');
+      for (let i = 0; i < mal; i++) ausfuehren(g, { ladestopp: true });
+      for (let i = 0; i < 20 && (speech.current || spaeter.length); i++) {
+        if (spaeter.length) spaeter.shift()();
+        else speech.cancelCurrent();
+      }
+      const plant = mal % 2 === 1;
+      ok(plant === trip.stop >= 0, `${ort}, ${mal}-mal L: geplant ist ${trip.stop}`);
+      ok(gesagt.length === 1 && gongs === 1 && gesagt[0].startsWith(plant ? 'Ladestopp eingeplant' : REISE_AKKU.cancel), `${ort}, ${mal}-mal L, während OMI spricht: danach ${gongs} Gongs und „${gesagt.join('“, „')}“`);
+      if (mal === 3) text.push(`${ort} „${gesagt.join('“, „')}“`);
+      speech.stopAll();
+      trip.setStop(-1);
+      trip.setPost(-1);
+    }
+  }
+  console.log(`Dreimal L, während OMI spricht: ${text.join('; ')}`);
 }
 
 for (const f of fehler) console.log('FEHLER: ' + f);

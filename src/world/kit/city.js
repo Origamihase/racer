@@ -26,7 +26,7 @@ import { schildwahl } from './schilder.js';
 import { inSprache, spracheVon } from '../../aufschriften/sprachen.js';
 import { planVorstadt } from './vorstadt-plan.js';
 import { amStueck, inHuelle, ohneWurf } from '../../util.js';
-import { saufSchilder, saufStellen } from './sauf.js';
+import { saufRaten, saufSchilder } from './sauf.js';
 import { planOrt, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
 
 // (nachMassen: Ein Plan fragt nach einem Baustein, den es noch nicht gibt)
@@ -373,7 +373,7 @@ export function createCityKit(F, { bend = null } = {}) {
         while (neu.length) yield* vorrat(neu.shift(), place.lat);
         if (r.done) {
           // Halteverbote mit „SAUF BUS“, nur in Frankreich (sauf.js): in den fertigen Plan, der sich dadurch nicht ändert
-          const sauf = saufStellen(r.value, info, opts.poles);
+          const sauf = yield* saufRaten(r.value, info, opts.poles);
           if (sauf.length) r.value.sauf = sauf;
           geplant.set(r.value, nr);
           return r.value;
