@@ -155,6 +155,15 @@ export class ZielPart {
     return nx.dist >= J.decel && nx.plan !== this.exitSaidPlan;
   }
 
+  /**
+   * Fährt der Wagen in m Metern dort, wo OMIs Ansage der nächsten Ausfahrt noch nicht verbindlich ist, zwischen dem ersten
+   * Vorwegweiser und der Gebotssperre? Ein Countdown für Lava dürfte da nicht beginnen (ausfahrtOffen).
+   */
+  vorAusfahrt(m) {
+    const nx = this.world.trip().nextExit();
+    return !!nx && nx.kind !== 'ende' && nx.dist - m <= EXIT_CALL.at + this.player.speed && nx.dist - m >= J.lock;
+  }
+
   /** In den letzten acht Fahrsekunden vor der Gebotssperre kann ein neuer Stimmungsbericht
    * OMIs Berichtigung verdrängen. Beim Anhalten muss das Studio nicht auf die Weiterfahrt warten. */
   stimmungWartet() {

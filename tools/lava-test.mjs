@@ -69,14 +69,28 @@ for (const u of ['https://youtu.be/u8sHNWmPoNY?t=11786', 'https://youtu.be/iFPh4
   nx.dist = 775;
   nx.fork = {};
   ok(bereit(), 'Eine vergangene Gabelung blockiert den Countdown');
+  // (Code-Audit 11, R84-A203, 1.1.2027) Fiele der Countdown in die Ansage der Ausfahrt, kauft ihn niemand: Er begänne nie,
+  // und das Sprachstudio schwiege so lange. Die Brücke kommt in 20 s, bei 40 m/s beginnt er in 400 m.
+  bruecke = 20;
+  g.player.speed = 40;
+  const lagen = [[1460, 'ausfahrt', true], [1400, 'ausfahrt', false], [1000, 'kreuz', false], [890, 'ausfahrt', true], [1000, 'ende', true], [0, '', true]];
+  for (const [dist, kind, kauft] of lagen) {
+    bereit = null;
+    L.waiting = false;
+    L.next = 0;
+    tr.nextExit = () => (kind ? { fork: {}, kind, plan: 'stay', dist } : null);
+    L.update();
+    ok(!!bereit === kauft, `Lava ${kauft ? 'nicht gekauft' : 'umsonst gekauft'}: ${kind || 'keine Gabelung'} in ${dist} m, der Countdown begänne ${dist - 400} m davor`);
+  }
 }
 
 // --- Im simulierten Stream ------------------------------------------------------------------------------------------
 // Acht Streams: Ob eine gewollte Durchsage ihre Brücke erwischt, hängt an der Strecke (OMI und die Navi-Ansagen sprechen
-// in ihre Lücke, ein Funkloch beendet sie); im Mittel gelingen gut sieben von zehn, auf ungünstigen Strecken vier. Die
-// Probe verlangt drei von zehn: So fällt auf, wenn Lava kaum noch zu hören ist, aber kein Zufall kippt sie. Bis zur
-// CI-Prüfung vom 08.12.2026 (Befund 1) verlangten vier Streams sechs von zehn und kippten bei jeder dritten bis
-// vierten unbeteiligten Änderung am Zufall.
+// in ihre Lücke, ein Funkloch beendet sie); im Mittel gelingen neun von zehn, auf ungünstigen Strecken sieben. Die Probe
+// verlangt fünf von zehn: So fällt auf, wenn Lava kaum noch zu hören ist, aber kein Zufall kippt sie. Bis zur CI-Prüfung
+// vom 08.12.2026 (Befund 1) verlangten vier Streams sechs von zehn und kippten bei jeder dritten bis vierten unbeteiligten
+// Änderung am Zufall. Bis 1.1.2027 verlangte sie drei, und mit neuen Straßen gelangen einmal nur sechs von 23: Die
+// Brücken lagen gerade dort, wo OMI die Ausfahrt ansagt (R84-A203, oben).
 const STREAMS = [1, 2, 3, 4, 5, 6, 7, 8];
 const sum = { bought: 0, started: 0, won: 0, lost: 0 };
 for (const seed of STREAMS) {
@@ -122,7 +136,7 @@ for (const seed of STREAMS) {
   ok(laut(LAVA_TEXTE.gerettet, 'adam') === L.stats.won, `Saat ${seed}: ${laut(LAVA_TEXTE.gerettet, 'adam')} gesprochene Rettungen, ${L.stats.won} geschafft`);
   ok(laut(LAVA_TEXTE.verloren, LAVA.voice) === L.stats.lost, `Saat ${seed}: ${laut(LAVA_TEXTE.verloren, LAVA.voice)} Mal „Ihr habt verloren!“, ${L.stats.lost} verloren`);
 }
-ok(sum.started >= 5 && sum.started >= sum.bought * 0.3, `nur ${sum.started} Lava-Countdowns (${sum.bought} gewollt) in ${STREAMS.length} Streams zu 50 min`);
+ok(sum.started >= 5 && sum.started >= sum.bought * 0.5, `nur ${sum.started} Lava-Countdowns (${sum.bought} gewollt) in ${STREAMS.length} Streams zu 50 min`);
 ok(sum.won >= 3, `nur ${sum.won} geschafft`);
 console.log(`  ${sum.bought} gewollt, ${sum.started} gekauft und gesprochen, ${sum.won} geschafft, ${sum.lost} Lava in ${STREAMS.length} Streams zu 50 min`);
 
