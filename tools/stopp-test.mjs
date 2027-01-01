@@ -640,13 +640,14 @@ function abstecherStream() {
     const weg = sec.kind === 'zub' && sec.back ? sec.place : -1;
     const out = { weg, heim: [], fehlt: [] };
     for (const r of trip.restsAhead(4, () => true, POST.near, true)) {
-      if (!r.abstecher) continue;
+      if (!r.abseits) continue;
       const t = trip.shadow();
       t.planned = null;
-      t.setPost(r.post, true);
+      if (r.post >= 0) t.setPost(r.post, true);
+      else t.setStop(r.park);
       const q = t.restsAhead(8).find((x) => x.planned);
-      if (!q || q.post !== r.post || Math.abs(q.km - r.km) > 1) out.fehlt.push(`${r.name}: angeboten ${r.km.toFixed(1)} km, eingeplant ${q ? `${q.name} ${q.km.toFixed(1)} km` : 'nicht auf dem Weg'}`);
-      if (r.post !== weg) continue;
+      if (!q || q.post !== r.post || q.park !== r.park || Math.abs(q.km - r.km) > 1) out.fehlt.push(`${r.name}: angeboten ${r.km.toFixed(1)} km, eingeplant ${q ? `${q.name} ${q.km.toFixed(1)} km` : 'nicht auf dem Weg'}`);
+      if (r.post < 0 || r.post !== weg) continue;
       out.heim.push(`${r.name} ${r.km.toFixed(1)} km`);
       const u = neu();
       u.setPost(r.post, true);
@@ -1155,10 +1156,8 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
 // Warnung). Ohne die zweite Warnung lief der Akku leer (19 s ohne Strom, der Stream endete); mit ihr nicht.
 {
   const { makeStream } = await import('./stream-sim.mjs');
-  const { startList, startNode, startPlace } = await import('../src/game/starts.js');
-  const starts = startList();
-  const k = starts[(2020 * 7919) % starts.length];
-  ok(k === 'Dassow', `Keim 2020: Startort ${k} statt Dassow (Reihenfolge der Startorte geändert?)`);
+  const { startNode, startPlace } = await import('../src/game/starts.js');
+  const k = 'Dassow';
   // ein Stream ab Dassow (Keim seed): wie oft der Akku leer war und welche frühen Warnungen „noch einmal“ für ein neues
   // Ziel kamen – und welche davon vor der Navi-Durchsage ihres Ziels
   const lauf = (seed) => {

@@ -98,15 +98,21 @@ export const FERNZIELE = {
   A96: [['Lindau', 'Bregenz'], ['München']],
   // Münchner Ring, hin über Westen und Norden in den Osten
   A99: [['Nürnberg bis Kreuz München-Nord', 'Salzburg'], ['Nürnberg bis Kreuz München-Nord', 'Stuttgart bis Dreieck München-Eschenried', 'Lindau']],
+  A391: [['Kassel'], ['Lüneburg']],
   A480: [['Gießen', 'Wetzlar'], ['Gießen', 'Kassel']],
   A661: [['Frankfurt am Main bis Dreieck Erlenbruch', 'Offenbach am Main bis AS Offenbach-Kaiserlei', 'Darmstadt'], ['Bad Homburg vor der Höhe']],
   // von Hand: über die Grenze
   D8: [null, ['Dresden']],
+  A320: [['Metz'], ['Saarbrücken']],
   E40: [null, ['Gent', 'Brüssel', 'Lüttich', 'Aachen bis AS Aachen-Brand', 'Düsseldorf']],
+  E47: [['Kopenhagen'], null],
   AP7: [null, ['Valencia', 'Barcelona', 'La Jonquera']],
   // von Hand: Bundesstraßen
   B3N: [null, ['Celle', 'Hannover']],
   B4: [['Gifhorn', 'Braunschweig'], null],
+  B4S: [['Flensburg'], ['Hamburg']],
+  B10: [['Stuttgart'], ['Ulm']],
+  B10W: [['Stuttgart'], ['Karlsruhe']],
   B31: [['Friedrichshafen', 'Überlingen', 'Singen (Hohentwiel)'], null],
   B31H: [['Titisee-Neustadt', 'Stuttgart'], null],
   B73: [['Stade', 'Buxtehude', 'Hamburg'], null],

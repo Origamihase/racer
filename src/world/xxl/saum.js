@@ -29,6 +29,10 @@ import { wiesenflor } from './wiesenflor.js';
 
 export const BEET = 12.5;
 export const VOR = FERN + 14;
+/** So weit (m) neben dem Wagen darf der Asphalt einer anderen Straße liegen, und doch ist Gras an ihr zu sehen: Horste stehen
+ *  bis 21 m neben ihm (gras.js grasRand, ab dem Rand des Banketts). (Code-Audit 11, R84-A184: gerechnet war mit 14, an einer
+ *  neuen Stelle kam dort ein Büschel ein paar Bilder später) */
+export const SEITE = FERN + 22;
 export const HINTER = 40;
 // Bäume, Büsche und Findlinge bis so weit neben dem Rand bekommen Gras um ihren Fuß; so dick ist er in der Größe der
 // Geometrie (kit/baeume.js, kit/baumarten.js: Wurzelanlauf der Stämme; Laub der Büsche und Rand der Steine am Boden).
@@ -260,7 +264,7 @@ export class Saum {
       if (!sh || r * BEET > s + FERN) return false;
       const m = (r + 0.5) * BEET;
       const wagen = x - sh.a - sh.b * (m - s);
-      return Math.max(kante(m, -1) - wagen, wagen - kante(m, 1)) < VOR;
+      return Math.max(kante(m, -1) - wagen, wagen - kante(m, 1)) < SEITE;
     };
     /** Beet r aus dem Vorrat, sonst neu geplant: ein zweites im selben Bild nur, wenn es sonst sichtbar fehlte. */
     const nimm = (frame, key, vorrat, r, kante, plane) => {

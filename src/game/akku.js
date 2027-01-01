@@ -55,6 +55,11 @@ export const meterAkku = () => ({ next: 0, s: NaN, b: 0, open: { m: 0, pct: 0 },
 const NOWHERE = { m: Infinity, realM: 0 };
 /** Um höchstens so viele Meter darf der Weg zum geplanten Ladestopp schwanken und gilt noch als derselbe (stoppS). */
 const WEG_GLEICH = 100;
+/**
+ * So viele Kilometer darf ein Ladeplatz am Weg weiter weg sein als der nächste abseits davon und wird doch genommen: Ein
+ * Abstecher kostet auch den Weg zurück (auf der Fahrt nach Alsdorf: Ladepark Aachen abseits in 46,7 km, Alsdorf in 46,8).
+ */
+const UMWEG = 5;
 /** Derselbe Ladeplatz (Park oder Ladesäule eines Orts)? */
 const gleich = (a, b) => a.park === b.park && a.post === b.post;
 
@@ -240,7 +245,7 @@ export class Akku {
       if (r && r.planned && !this.reachable(r, neu ? A.reserve : 1) && r.park !== this.dropped) {
         const pk = trip.stop;
         trip.setStop(-1);
-        const alt = trip.nextRest(fits);
+        const alt = this.naechste(trip.restsAhead(6, fits));
         // (derselbe Park ohne Plan, als Abstecher gerechnet, zählt nicht als etwas Besseres)
         if (alt && (alt.park !== pk || alt.post >= 0) && (fits(alt) || alt.km < r.km)) {
           this.dropped = r.park;
@@ -518,7 +523,7 @@ export class Akku {
    * am nächsten Knoten steht der Weg dorthin noch nicht anders fest.
    */
   plaetze(sek = 0) {
-    return this.voraus(4, true, sek);
+    return this.voraus(6, true, sek);
   }
 
   /**
@@ -540,9 +545,18 @@ export class Akku {
     return this.g.world.trip().restsAhead(n, (q) => this.reachable(q), near, alle, v * (sek + RUEBER), v * sek);
   }
 
-  /** Der nächste Ladeplatz, den der Akku schafft; schafft er keinen, der nächste überhaupt (null: keiner). */
+  /**
+   * Der nächste Ladeplatz, den der Akku schafft – oder der am Weg, wenn er kaum weiter weg ist (UMWEG). null:
+   * Er schafft keinen von rs.
+   */
+  geschafft(rs) {
+    const da = rs.filter((q) => this.reachable(q));
+    return da.find((q) => !q.abseits && q.km <= da[0].km + UMWEG) ?? da[0] ?? null;
+  }
+
+  /** Der Ladeplatz, den Taste L nimmt (geschafft); schafft der Akku keinen, der nächste überhaupt (null: keiner). */
   naechste(rs = this.plaetze()) {
-    return rs.find((q) => this.reachable(q)) ?? rs[0] ?? null;
+    return this.geschafft(rs) ?? rs[0] ?? null;
   }
 
   /**
@@ -550,7 +564,7 @@ export class Akku {
    * keinen davon, der nächste, den Taste L jetzt plant: Lieber eine Ausfahrt gleich voraus als ein Park außer Reichweite.
    */
   genannt() {
-    return this.plaetze(REISE_AKKU.satz).find((q) => this.reachable(q)) ?? this.naechste();
+    return this.geschafft(this.plaetze(REISE_AKKU.satz)) ?? this.naechste();
   }
 
   /**
