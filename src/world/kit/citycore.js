@@ -3136,8 +3136,8 @@ function koerper(geo, s) {
 // cwFussA: x um CURVE_FUSS versetzt (curve.js), 0 heißt „kein Körper“
 const FUSS_AB = CURVE_FUSS / 2;
 const TEIL_ATTR = ['position', 'normal', 'color', 'cwForm', 'uv', 'aFlow', 'aKind'];
-// So viele Ecken nimmt sich ein Teil beim Teilen (teilungRaten, rund zwei Millisekunden) und beim Verschmelzen (geoRaten)
-const ECKEN_RATE = 12000;
+// So viele Ecken nimmt sich ein Teil beim Teilen (teilungRaten) und beim Verschmelzen (geoRaten). Mit 12.000 rechnete der Laptop vier bis fünf Millisekunden am Stück
+const ECKEN_RATE = 5000;
 
 /**
  * Geteilte Ecken eines Bausteins (Ausbaustufe „Stylized 3D“, Paket B9; Michaels Regel vom 12.12.: der Adreno rechnet

@@ -187,6 +187,10 @@ const halbmesser = (art) => {
   const teuer = [];
   const krumm = [];
   let max = [0, ''];
+  // genäht wird in Teilen: Kopf, Rumpf und Beine jedes Tiers für sich (R84-A197), sonst rechnet der Laptop an einer Kuh zu lange am Stück
+  const jeTier = TIERE.map((n) => [n, [...herdeRaten(n)].length / (4 * HERDEN[n].tiere.length)]);
+  const amStueck = jeTier.filter(([n, k]) => !HERDEN[n].art.bau && k < 4).map(([n, k]) => `${n} ${f2(k)}`);
+  ok(jeTier.some(([, k]) => k >= 4) && !amStueck.length, `jedes Tier auf vier Beinen entsteht in vier Teilen (zu wenige: ${kurz(amStueck)})`);
   for (const n of TIERE) {
     const g = herde(n);
     if (herde(n) !== g) falsch.push(`${n} wird zweimal genäht`);

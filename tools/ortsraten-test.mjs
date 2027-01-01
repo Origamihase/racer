@@ -237,7 +237,7 @@ const WOHIN = {
 };
 // So viele Ecken darf ein Teil höchstens verschmelzen (citycore.js ECKEN_RATE und der Baustein, mit dem er endet). Fünf Teile
 // hat auch das kleinste verschmolzene Stück, sie zählen nicht
-const ECKEN_JE_TEIL = 20000;
+const ECKEN_JE_TEIL = 13000; // (bis R84-A197, mit 12.000 je Teil, waren es bis zu 16.700)
 const allein = new Map();
 let teileAlle = 0;
 let laengster = 1;

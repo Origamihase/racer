@@ -205,6 +205,35 @@ for (const a of plans) {
   }
 }
 ok(Object.keys(gebaut).length >= 14, `nur ${Object.keys(gebaut).length} Bauarten gebaut`);
+// In Teilen gebaut: Bis das erste fertige Netz hängt, entstehen je Schritt höchstens so viele Ecken, sonst stockt das Bild
+// (bis R84-A197 kam die ganze Brücke am Stück, bis zu 12.000)
+const ECKEN_JE_TEIL = 5000;
+{
+  const setze = THREE.BufferGeometry.prototype.setAttribute;
+  let ecken = 0;
+  THREE.BufferGeometry.prototype.setAttribute = function zaehle(name, werte) {
+    if (name === 'position') ecken += werte.count;
+    return setze.call(this, name, werte);
+  };
+  const teilweise = new Anschluesse({ raten: { neu: (gen) => gen }, mats: bau.world.mats });
+  const meiste = {};
+  for (const a of plans) {
+    const art = `${a.bridge.type}, ${a.form}`;
+    if (meiste[art]) continue;
+    const { group, bau: gen } = teilweise.build(a, 1, false);
+    meiste[art] = [0, 0];
+    for (let i = 1; ; i++) {
+      ecken = 0;
+      const { done } = gen.next();
+      if (done || group.children.length) break;
+      if (ecken > meiste[art][0]) meiste[art] = [ecken, i];
+    }
+  }
+  THREE.BufferGeometry.prototype.setAttribute = setze;
+  const zuviel = Object.entries(meiste).filter(([, [n]]) => n > ECKEN_JE_TEIL).map(([art, [n, i]]) => `${art}: ${n} im ${i}. Schritt`);
+  ok(!zuviel.length, `mehr als ${ECKEN_JE_TEIL} Ecken in einem Schritt: ${zuviel.slice(0, 5).join(' | ')}`);
+  ok(Object.values(meiste).every(([n]) => n > 1000), 'das Zählen der Ecken greift nicht mehr');
+}
 console.log(`${Object.keys(gebaut).length} Bauarten von Brücke und Anlage aus dem Wagen angesehen`);
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);
