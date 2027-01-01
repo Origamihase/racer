@@ -13,6 +13,7 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { boegen, haus } = await import('../src/world/kit/ortsbild-bau.js');
 const { PAL } = await import('../src/world/kit/palette.js');
+const { BURGEN } = await import('../src/world/kit/burgen.js');
 const { Color } = await import('three');
 
 const VOLL = 0.97; // ab hier fehlt die Scheibe im Bild
@@ -34,6 +35,8 @@ const FREI = { grimmDenkmal: 0.25, 'hinten-Trier': 0.25, 'platz-Weimar': 0.25, h
 const ANGESCHNITTEN = {
   roemer: 0, frauenkircheDresden: 0, neuesRathaus: 0, 'platz-Aachen': 2, 'platz-Eichenzell': 0, 'platz-Greifswald': 0, 'platz-Lahnstein': 2, 'platz-Werne': 15,
   'hinten-Flensburg': 15, 'hinten-Lüneburg': 18, 'hinten-Potsdam': 9, 'hinten-Rostock': 4, hausBungalow1: 0, hausBungalow3: 0, parkingGarage: 0,
+  // An den Burgen am Hang verteilen sich die Fenster nur dort, wo kein Turm und keine Mauer davorsteht (burgen.js fensterplaetze)
+  burgBerg: 0, ...Object.fromEntries(Object.keys(BURGEN).map((ort) => [`burg-${ort}`, 0])),
 };
 const angeschnitten = (geos) => halbZugebaut(netz(geos), { ab: 0.5, von: 0.12, bis: 0.9 });
 let fehler = 0;
