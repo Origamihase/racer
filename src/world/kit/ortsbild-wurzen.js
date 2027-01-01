@@ -395,7 +395,7 @@ function markt4(b) {
   const [B, T] = [8.7, 12];
   const m = B / 2;
   const [trauf, spitze] = [7.72, 13.75];
-  F.extrude([[0, 0], [B, 0], [B, trauf], [m, spitze - 0.12], [0, trauf]], -0.05, 0, gruen, { caps: 'f' }); // (mit Rand: Das Nachbarhaus steht 3 cm weiter hinten)
+  F.extrude([[0, 0], [B, 0], [B, trauf], [m, spitze - 0.12], [0, trauf]], -0.04, 0, gruen, { caps: 'f' }); // (mit Rand: Das Nachbarhaus steht 3 cm weiter hinten)
   b.dach(() => {
     const [u, v] = [0.14, 0.14];
     const y = trauf - (u * (spitze - trauf)) / m;

@@ -2895,8 +2895,11 @@ export class Bau {
     return this;
   }
 
-  /** Gestreifte Markise: Oberkante an der Wand bei y, ragt depth vor und fällt um drop; Unterseite ist geschlossen. */
-  awning(x, y, w, depth, drop, colA, colB = PAL.frame) {
+  /**
+   * Gestreifte Markise: Oberkante an der Wand bei y, ragt depth vor und fällt um drop; Unterseite ist geschlossen. innen: an
+   * welchen Seiten man die Wange auch von innen sieht (-1 links, 1 rechts), nicht dort, wo die nächste Markise anschließt.
+   */
+  awning(x, y, w, depth, drop, colA, colB = PAL.frame, { innen = [-1, 1] } = {}) {
     const F = this.F;
     const n = this.lod > 0 ? 1 : Math.max(3, Math.round(w / 0.42) | 1);
     const sw = w / n;
@@ -2918,11 +2921,12 @@ export class Bau {
       const c = [xx, y - drop - val, depth];
       const d = [xx, y - drop - val, 0.02];
       // (nach außen: Bis zum Code-Audit 11, R62-L2, zeigten beide Wangen nach innen – von der Seite fehlten sie)
-      // und von innen: Neben dem Laden sieht man unter der nahen Wange hindurch auf die ferne (R84-A196)
       const [e, f] = s > 0 ? [b, c] : [c, b];
       F.tri(a, e, f, colA, { k: 0.8 });
-      F.tri(a, f, e, colA, { k: 0.6 });
-      if (this.lod === 0) F.rod(d, c, 0.02, PAL.darkMetal);
+      if (this.lod > 0) continue;
+      // und von innen: Neben dem Laden sieht man unter der nahen Wange hindurch auf die ferne (R84-A196)
+      if (innen.includes(s)) F.tri(a, f, e, colA, { k: 0.6 });
+      F.rod(d, c, 0.02, PAL.darkMetal);
     }
     return this;
   }
