@@ -8,6 +8,7 @@ import { kalender } from '../src/world/jahreszeit.js';
 import { STRIDE, TYPES } from '../src/world/xxl/forest.js';
 import { pflanzGeo } from '../src/world/xxl/pflanzen.js';
 import { XxlWorld } from '../src/world/xxl/world.js';
+import { Player } from '../src/game/player.js';
 import { Trip } from '../src/game/trip.js';
 import { findPlace } from '../src/map/graph.js';
 import { secLinks } from '../src/map/linksverkehr.js';
@@ -15,7 +16,7 @@ import { CAR_TYPES } from '../src/models/vehicles.js';
 import { hashString, mulberry32 } from '../src/util.js';
 import { backFog } from '../src/world/sky.js';
 import { Gegenverkehr, GEGEN } from '../src/world/xxl/gegenverkehr.js';
-import { autoTarget } from '../src/world/xxl/plan.js';
+import { autoTarget, limitsFor } from '../src/world/xxl/plan.js';
 import { stubOf, VIS } from '../src/world/xxl/roadkit.js';
 import { zufallKeim } from '../src/zufall.js';
 
@@ -99,6 +100,55 @@ for (const name of orte) {
   }
 }
 console.log('144 Begegnungen auf das Bild genau.');
+
+// Vor der Einmündung kann der Bug des entgegenkommenden Wagens noch frei sein,
+// obwohl sich die Rechtecke schon im vorigen Bild überdeckten. Die Zeit pro
+// Schritt entspricht dem längsten Teilschritt in main.js, auch bei einem Ruckler.
+function rempler(keim, start, abstand, { boost = 0, lenken = abstand, wertung = true, frontal = true } = {}) {
+  const { t, g } = ausfahrt('Hanau', start, 0, keim);
+  const p = new Player(), lim = {}, dt = 1 / 20;
+  p.reset({ boost });
+  p.configure({ laneAssist: 'aus', curveAssist: 'aus', cruise: false });
+  p.s = p.sFar = t.s;
+  p.x = 9;
+  p.speed = 0;
+  limitsFor(t, lim);
+  p.setLimits(lim);
+  g.update(dt, t, p, t.shears(), 0);
+  const c = g.cars[0];
+  let stoss = 0;
+  for (let i = 1; i < 45 / dt; i++) {
+    const d = c.s - p.s;
+    const steer = !stoss && d <= lenken ? -1 : 0;
+    const throttle = !stoss && d <= abstand ? 1 : 0;
+    p.update(dt, { steer, throttle, brake: 0 }, { wet: 0, reverse: true });
+    t.update(p.s, p.x, p.speed);
+    limitsFor(t, lim);
+    p.setLimits(lim);
+    for (const e of g.update(dt, t, p, t.shears(), i * dt)) {
+      assert(!stoss, 'Derselbe Stoß zählt mehrfach');
+      assert(c.bogen?.weg < 0 && c.m);
+      assert.equal(e.headOn, frontal, 'Stoß beim Ausholen falsch zugeordnet');
+      assert.equal(p.collide(e, wertung), wertung);
+      if (!frontal) {
+        assert.equal(e.zone, 'left', 'Spätes Einscheren bleibt ein Streifer');
+        assert(p.speed > 0);
+        return;
+      }
+      assert.equal(p.speed, 0);
+      stoss = i;
+    }
+    if (!stoss) continue;
+    assert(p.x >= lim.left, 'Der Stoß schiebt den Spieler über den linken Rand');
+    assert(c.s - p.s >= (c.len + p.len) / 2, 'Die Wagen schieben sich ineinander');
+    if ((i - stoss) * dt >= 1.4) return;
+  }
+  assert.fail('Rempler ausgeblieben');
+}
+rempler(23, 1, 90);
+rempler(1, 1, 88, { boost: 2, wertung: false });
+rempler(23, 14, 42, { boost: 2, lenken: 28 });
+rempler(1, 14, 13, { frontal: false });
 
 // --- Aus dem Stand, vorwärts und rückwärts ----------------------------------------------------------------------------
 function abgang(name, ab, tempo, zurueck = false) {

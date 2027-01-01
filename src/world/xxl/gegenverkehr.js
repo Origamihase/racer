@@ -495,7 +495,11 @@ export class Gegenverkehr {
       if (latOverlap > 0.08 && lonOverlap > 0.05) {
         // von vorn: Ein Bild zuvor war er noch voraus und lag der Länge nach nicht über dem Wagen
         const before = c.sPrev - sPrev;
-        const headOn = before > 0 && half - before <= 0.05;
+        // Beim Ausholen können sich die Rechtecke vor den runden Stoßfängern
+        // überdecken. Kommen die Wagen noch aufeinander zu und ist zwischen
+        // Gegenverkehr und Leitplanke kein Platz, müssen sie längs anhalten.
+        const amRand = c.bogen?.weg < 0 && dx > 0 && player.x - latOverlap < player.limits?.left;
+        const headOn = before > 0 && (half - before <= 0.05 || (amRand && ds > 0 && before > ds && !c.hit));
         // (wer zurücksetzt, kommt ihm nicht entgegen: zählt das Tempo längs mit Richtung, Player.v – speed ist im Spiel
         // der Betrag. Audit 11, R36-V2, 20.12.2026: Bis dahin zählte der Rückwärtsgang als Annäherung, die Werkstatt
         // rechnete den Frontal-Rempler um bis zu 15 km/h zu teuer, und ab 75 km/h des anderen kostete er zwei Punkte)
