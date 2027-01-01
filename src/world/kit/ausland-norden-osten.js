@@ -161,10 +161,32 @@ export function registerNordenOsten(T) {
     // Kreuzbau: Querarm, vorn und hinten kurze Arme mit Säulenvorhallen
     F.box(0, y0, -50, 34, 18, 22, C.white, { g: [0.88, 1.04], skip: 'b' });
     for (const s of [-1, 1]) F.box(0, y0, -50 + s * 14, 22, 18, 6, C.white, { g: [0.88, 1.04], skip: 'b' });
+    // Front am Senatsplatz (#532). Die beiden Fensterreihen liegen im Querarm,
+    // sechs Meter hinter der Wand mit der Tür, nicht zwischen den Säulen.
+    const sprossen = (x, y, w, h) => {
+      b.G.rect(x, y, 0.025, w, h, C.pane);
+      if (!near) return;
+      F.rect(x, y, 0.045, 0.12, h, C.white);
+      for (const k of [1, 2]) F.rect(x, y + h * k / 3, 0.065, w, 0.1, C.white);
+    };
     b.at(0, 0, -33, 0, () => {
       portico(b, y0 + 0.6, 16, 11, 6, 4.2, C.white);
-      darkArch(b, 0, y0, 3, 6, C.dark);
-      for (const x of [-9.8, 9.8]) darkArch(b, x, y0 + 5, 1.6, 4, C.pane);
+      F.rect(0, y0 + 0.6, 0.035, 3, 3.5, 0x916945);
+      F.rect(0, y0 + 0.6, 0.065, 0.12, 3.5, 0x654730);
+      sprossen(0, y0 + 4.35, 3, 2.1);
+      F.box(0, y0 + 6.55, 0, 4.2, 0.36, 0.75, C.whiteDark);
+      for (const x of [-1.76, 1.76]) F.box(x, y0 + 0.6, 0, 0.4, 5.95, 0.52, C.whiteDark);
+      F.box(0, y0 + 16.9, -3, 22.7, 0.5, 6.9, C.whiteDark);
+    });
+    b.at(0, 0, -39, 0, () => {
+      for (const s of [-1, 1]) {
+        const x = s * 13.25;
+        sprossen(x, y0 + 0.6, 2.15, 2.85);
+        sprossen(x, y0 + 6, 2.15, 2.2);
+        F.box(x, y0 + 4.3, 0, 4.5, 0.34, 0.85, C.whiteDark);
+        F.box(s * 14, y0 + 10.9, 0, 6.5, 0.6, 1.25, C.whiteDark);
+        if (near) F.box(s * 15.6, y0, 0, 0.68, 10.9, 0.58, C.whiteDark);
+      }
     });
     for (const s of [-1, 1]) b.at(s * 17, 0, -50, (s * Math.PI) / 2, () => {
       portico(b, y0 + 0.6, 12, 11, 4, 3.4, C.white);
@@ -172,14 +194,31 @@ export function registerNordenOsten(T) {
     });
     // Tambour mit Säulen und Fenstern, grüne Hauptkuppel, Laterne
     const dz = -50;
-    F.cyl(0, y0 + 18, dz, 8.6, 8.6, 12, C.white, { seg: near ? 16 : 10, top: false, g: [0.92, 1.04] });
-    if (near) for (let i = 0; i < 16; i++) {
-      // Säulen auf den Ecken des 16-Ecks, Fenster auf den Flächenmitten dazwischen
-      const a = (i / 16) * TAU;
-      F.cyl(Math.sin(a) * 9.0, y0 + 18, dz + Math.cos(a) * 9.0, 0.4, 0.36, 11.6, C.white, { seg: 6 });
-      const am = a + TAU / 32;
-      const rm = 8.6 * Math.cos(Math.PI / 16) + 0.03;
-      if (i % 2 === 0) b.at(Math.sin(am) * rm, 0, dz + Math.cos(am) * rm, am, () => darkArch(b, 0, y0 + 22, 1.4, 4.2, C.pane));
+    // Eine flache Seite des Tambours steht genau über der Tür. So verdeckt
+    // keine der Säulen auf den Ecken die Uhr, auch nicht aus der Ferne.
+    F.cyl(0, y0 + 18, dz, 8.6, 8.6, 12, C.white, { seg: 16, a0: -TAU / 32, top: false, g: [0.92, 1.04] });
+    const rm = 8.6 * Math.cos(Math.PI / 16);
+    for (let i = -8; i < 8; i++) {
+      const am = (i / 16) * TAU;
+      const a = am - TAU / 32;
+      if (near) F.cyl(Math.sin(a) * 9, y0 + 18, dz + Math.cos(a) * 9, 0.4, 0.36, 11.6, C.white, { seg: 6 });
+      b.at(Math.sin(am) * rm, 0, dz + Math.cos(am) * rm, am, () => {
+        if (Math.abs(i) > 2) {
+          if (near && i % 2 === 0) darkArch(b, 0, y0 + 22, 1.4, 4.2, C.pane);
+          return;
+        }
+        sprossen(0, y0 + 20, 1.85, 5);
+        if (i) {
+          sprossen(0, y0 + 26.3, 1.6, 1.6);
+          return;
+        }
+        const y = y0 + 27.1;
+        const rand = 0x343e45;
+        F.disc(0, y, 0.025, 1.24, rand, { seg: near ? 20 : 10 });
+        F.disc(0, y, 0.045, 1.09, 0xa2c2bf, { seg: near ? 20 : 10 });
+        F.rect(0, y - 0.08, 0.065, 0.16, 0.85, rand);
+        F.rect(-0.45, y - 0.08, 0.085, 0.9, 0.16, rand);
+      });
     }
     F.cyl(0, y0 + 29.6, dz, 9.4, 9.4, 0.4, C.whiteDark, { seg: near ? 16 : 10 });
     F.kuppel(0, y0 + 30, dz, [[9.4, 0], [9.2, 2.4], [8.0, 6], [6.0, 9], [3.2, 11.2], [1.5, 11.8]], C.green, { seg: near ? 20 : 12, g: [0.9, 1.06], bottom: true });

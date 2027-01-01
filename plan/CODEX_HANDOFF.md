@@ -1,5 +1,12 @@
 # Übergabe für Claude Code
 
+## Kirchen an der Straße und am Platz · #532
+
+[Aufteilung](https://github.com/Origamihase/racer/issues/532#issuecomment-8284906436) und [Fotos der Bauteile](ORTE.md#vier-kirchen-an-der-straße-und-am-platz-532).
+
+- In Wien waren Riesentor, Westfenster und Heidentürme kaum zu erkennen. Der Mainzer Westchor zeigte eine kahle Rundung. Am Grossmünster in Zürich saßen zwei Uhren vor den Türmen. Helsinki fehlten die Tür, die seitlichen Fenster und die Uhr über dem Eingang. Die vier Kirchen haben die sichtbaren Details in beiden Entfernungsstufen bekommen.
+- `domfront` prüft durch Strahlen auf das fertige Modell, ob Bögen, Fenster, Gesimse und die Uhr tatsächlich zu sehen sind. Gegenprobe an den alten Modellen und Vergleich von Geometrie, Farben und Maßen des Basler Münsters, das den Zürcher Baukasten nutzt. Der gemeinsame Lauf mit den übrigen Ortsänderungen steht noch aus.
+
 ## Beim Überholen neben dem Spurhalter · #541
 
 [16 Fahrten mit Tempomat und enge Fälle mit Sonderfahrzeugen](https://github.com/Origamihase/racer/issues/541#issuecomment-8286031584)

@@ -154,9 +154,48 @@ export function registerWienRomAmerika(T) {
       // Westfront mit Riesentor und zwei Heidentürmchen
       b.at(L0, 0, zc, -Math.PI / 2, () => {
         F.box(0, 0, 1.5, 20, 30, 3, C.stone, { g: [0.85, 1.02] });
-        G.extrude(arch(0, 6, 0, 10, near ? 8 : 5, true), 3.0, 3.05, C.pane, { caps: 'f', sides: false });
+        // Westseite vom Stephansplatz (#532). Das zurückgesetzte Rundtor liegt
+        // im spitzen Gewände, darüber das hohe, vierteilige Maßwerkfenster.
+        const hell = mix(C.stone, C.cream, 0.6);
+        const bogen = (x, y, z, w, h, farbe, spitz = false) => G.extrude(arch(x, w, y, h, near ? 8 : 4, spitz),
+          z - 0.02, z, farbe, { caps: 'f', sides: false });
+        F.box(0, 0, 3.5, 9.4, 9.3, 1.4, C.stoneDark, { skip: 'bk' });
+        F.box(0, 9.2, 3.6, 10, 0.42, 1.8, C.pane);
+        bogen(0, 0.08, 4.23, 5.5, 8.6, hell, true);
+        bogen(0, 0.08, 4.26, 4.9, 8.1, 0x514840, true);
+        bogen(0, 0.08, 4.29, 4.4, 7.1, 0x29272b);
+        F.rect(0, 3.9, 4.32, 4.5, 0.24, C.stoneDark);
+        bogen(0, 10, 3.04, 5.5, 16.8, C.stoneDark, true);
+        bogen(0, 10.4, 3.07, 4.7, 15.7, C.pane, true);
+        if (near) {
+          for (const x of [-1.17, 0, 1.17]) F.rect(x, 10.4, 3.1, 0.18, 12, hell);
+          G.disc(0, 23.7, 3.12, 1.2, hell, { seg: 12 });
+          G.disc(0, 23.7, 3.15, 0.95, C.pane, { seg: 12 });
+          for (const x of [-3.9, 3.9]) for (const y of [16, 23]) G.rect(x, y, 3.04, 0.35, 1.2, C.pane);
+        }
+        F.box(0, 28.7, 3.05, 11, 0.5, 0.6, hell);
         for (const s of [-1, 1]) {
-          prism(F, ngon(8, 2.6, Math.PI / 8, 0, 0, s * 7.5, 1.5), 30, 44, C.stone);
+          const x = s * 7.5;
+          // Rundfenster und Giebel vor den beiden Türmen.
+          G.disc(x, 11.6, 3.04, 1.55, hell, { seg: near ? 16 : 8 });
+          G.disc(x, 11.6, 3.07, 1.16, C.pane, { seg: near ? 16 : 8 });
+          for (const y of [7.4, 14.8]) F.box(x, y, 3.05, 4.82, 0.35, 0.55, hell);
+          bogen(x, 15.5, 3.04, 1.4, 3.3, C.pane);
+          F.extrude([[x - 2.5, 19.1], [x + 2.5, 19.1], [x, 22.1]], 2.95, 3.32, C.stoneDark);
+          if (near) F.extrude([[x - 2.1, 19], [x + 2.1, 19], [x, 21.5]], 3.3, 3.35, C.stone);
+          for (const y of [23, 26.5]) bogen(x, y, 3.04, 1.1, 2.3, C.pane);
+          prism(F, ngon(8, 2.6, Math.PI / 8, 0, 0, x, 1.5), 30, 44, C.stone);
+          // Je eine Öffnung in den zum Platz gewandten Flächen des Achtecks.
+          const apothem = 2.6 * Math.cos(Math.PI / 8);
+          for (let i = 0; i < 4; i++) {
+            const y = 30 + 3.5 * i;
+            if (near) prism(F, ngon(8, 2.76, Math.PI / 8, 0, 0, x, 1.5), y - 0.12, y + 0.2, hell);
+            for (const a of [-Math.PI / 4, 0, Math.PI / 4]) {
+              b.at(x + Math.sin(a) * apothem, 0, 1.5 + Math.cos(a) * apothem, a, () => {
+                bogen(0, y + 0.65, 0.035, 1.05, 2.3, C.pane);
+              });
+            }
+          }
           spire(F, ngon(8, 2.6, Math.PI / 8, 0, 0, s * 7.5, 1.5), 44, 52, C.stoneDark, { ax: s * 7.5, az: 1.5 });
         }
       });
