@@ -1,5 +1,14 @@
 # Übergabe für Claude Code
 
+## Fenster an 15 Ladenwänden und beidseitige Ladetafeln · #532
+
+[Vorherbilder](https://github.com/Origamihase/racer/issues/532#issuecomment-8283069728) · [Freigabe](https://github.com/Origamihase/racer/issues/532#issuecomment-8283169366) · [Prüfung der Ladetafeln](https://github.com/Origamihase/racer/issues/532#issuecomment-8286170910)
+
+- Im Rückspiegel oder beim Laden waren die sonst verbauten Seiten einzelner Läden zu sehen. Der Ortsplan wählt die freie Wand anhand von Ort, Laden und Abstand zum Platz oder zur Einfahrt. Die anderen Filialen bleiben gleich. Die Fahrschule in Siegen nutzt die vorhandene Schieferwand mit Wein.
+- Über dem Ladedach beginnt ein Teil der Fenster erst ein Stockwerk höher. Die Glasflächen der Rundbögen in Jerewan haben nah und fern denselben Ursprung. Die Apotheke in Chicago behält ihr dunkles Erdgeschoss.
+- Hinter der Ladetafel war nur der graue Rücken zu sehen. Vorn und hinten liegt nun dieselbe Textur, der Pfosten endet darunter. Im Linksverkehr drehte die Schriftkorrektur auch den Pfeil um. Sie erfasst jetzt nur die beiden Schriftzeilen.
+- `ladenwand` prüft die Platzierung bei Start und Durchfahrt, die Sicht am Dach, das Glas und den Wein in Siegen. `ladestele` prüft beide Seiten in allen Orten, im Linksverkehr zusätzlich Schrift und Pfeil. `grossstadt` zählt die neuen Varianten beim Vergleich zur Breite der jeweiligen Bauweise. Sonst fehlen etwa in Chicago 30,3 m der Ladenzeile. Die vier Kirchen und der Vergleich der Laufzeiten je Ort bleiben eigene Schritte.
+
 ## Gegenverkehr hinter der Ausfahrt · #541
 
 [Abbiegen](https://github.com/Origamihase/racer/issues/541#issuecomment-8281421734) und [Bewuchs](https://github.com/Origamihase/racer/issues/541#issuecomment-8282121448) für Lauf 76.

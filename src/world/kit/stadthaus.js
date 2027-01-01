@@ -10,9 +10,9 @@
 // Dieselben Regeln wie in town.js: Mitte der Vorderkante im Ursprung, schaut nach +z, reicht nach −z. Wände in T (Farbe
 // des Orts), Dachflächen in R (Dachfarbe des Orts), Fenster, Türen und Schilder in G, der Rest in F.
 import { PAL, CITY, FENSTER, atlasAspect, dachbelag, mix } from './citycore.js';
-import { DOORS, R, WHITE, ladenzeichen, mansardprofil, onion, schildBreite, shopFront } from './haus-bau.js';
+import { DOORS, R, WHITE, arch, ladenzeichen, mansardprofil, onion, schildBreite, shopFront } from './haus-bau.js';
 import { BACKSTEINE, FASSADE } from './palette.js';
-import { ECKNAMEN, NAMEN } from './grossstadt-plan.js';
+import { ECKNAMEN, LADENHOEFE, NAMEN } from './grossstadt-plan.js';
 
 const TURM = 1.75; // Halbmesser der Ecktürme
 const SCHWELLE = 0.15; // die Läden der Großstadt liegen fast auf der Höhe des Gehwegs
@@ -635,6 +635,30 @@ export function stadthaus(b, p) {
     // Nur das Gurtgesims der Vorderseite läuft um die Ecke.
     if (near && p.gurt !== false) b.F.rect(0, y1 - 0.34, 0.016, d - 0.04, 0.3, p.gesims, { g: [0.68, 1.06] });
   }, p.seitenwand);
+  // Am Ladepark und vor dem Platz bleibt der Sockel geschlossen. Die Brüstungen und die
+  // besonderen Fensterreihen laufen in den Obergeschossen um die Ecke (#532).
+  if (p.hof) b.sides(w, d, () => {
+    // In der Ferne höchstens 30 Scheiben. Breite Fenster stehen paarweise.
+    const achsen = ww >= 1.65 || floors > 11 ? 2 : 3;
+    // Der Blick über das Ladedach lässt unten nur Platz für die straßenseitige
+    // Fenstergruppe. Die hintere Achse beginnt ein Geschoss darüber.
+    const park = p.hof !== 'platz';
+    const tiefen = achsen === 2 ? [2.4, 8.5] : [1.3, 3.3, 8.5];
+    for (let f = 1; f < floors; f++) {
+      const o = m.sonderreihe?.f === f ? m.sonderreihe : p.fenster;
+      const y = m.boden(f) + o.brust;
+      const anzahl = park && f === 1 ? achsen - 1 : achsen;
+      for (let i = 0; i < anzahl; i++) {
+        const x = park ? d / 2 - tiefen[i] : d * ((i + 0.5) / achsen - 0.5);
+        if (near) b.win(x, y, o.w, o.h, { flat: true, frame: o.frame ?? p.rahmen, arch: o.arch, cross: o.cross });
+        else if (o.arch) {
+          // Derselbe lokale Ursprung wie bei b.win bestimmt das Glas des Bogens.
+          b.at(x, 0, 0, 0, () => b.G.extrude(arch(0, o.w, y, o.h, 6), 0.014, 0.015, FENSTER.glas, { caps: 'f', sides: false, g: [1.12, 0.7] }));
+        } else b.G.rect(x, y, 0.015, o.w, o.h, FENSTER.glas, { g: [1.12, 0.7], licht: b.brennt(x, y), glas: b.fensterWahl(x, y) });
+      }
+    }
+    if (near && p.gurt !== false) F.rect(0, y1 - 0.34, 0.016, d - 0.04, 0.3, p.gesims, { g: [0.68, 1.06] });
+  }, 'l');
   // Nach der niedrigen Altstadt ragt oft die obere Hälfte der Seitenwand frei über die Nachbardächer.
   // Unten bleibt die Brandwand geschlossen. Oben sieht man das Treppenhaus und die Fugen der Geschosse.
   if (p.stufe) b.sides(w, d, () => {
@@ -1282,10 +1306,12 @@ export const KLEID = {
         const { w, H, y1 } = m;
         // zwei Geschosse Steinsockel
         if (art < 2) {
+          const sockel = { f: 1, brust: 0.75, w: 1.3, h: 2, frame: FASSADE.creme };
+          m.sonderreihe = sockel;
           leiste(b, 0, w, y1 - 0.02, m.fh - 0.1, 0.09, stein, { g: [0.92, 1.04] });
           for (let i = 0; i < n; i++) {
             m.frei.add('1:' + i);
-            b.at(0, 0, 0.09, 0, () => fenster(b, m.x(i), m.boden(1) + 0.75, 1.3, 2, { frame: FASSADE.creme, flat: true }));
+            b.at(0, 0, 0.09, 0, () => fenster(b, m.x(i), m.boden(1) + sockel.brust, sockel.w, sockel.h, { frame: sockel.frame, flat: true }));
           }
           leiste(b, 0, w, m.boden(2) - 0.12, 0.3, 0.34, stein);
         }
@@ -1469,10 +1495,12 @@ export const KLEID = {
           erker(b, m, { x: 0, breit: n % 2 ? 2.8 : 4.8, von: 1, bis: floors - 2, oben: 'balkon', schraeg: 0.12, t: 0.9 });
         }
         // oberstes Geschoss: Bögen
+        const bogen = { f: floors - 1, brust: 0.6, w: 1.25, h: 2.1, arch: true, frame: stein };
+        m.sonderreihe = bogen;
         for (let i = 0; i < n; i++) {
           if (!m.offen(floors - 1, i)) continue;
           m.frei.add(floors - 1 + ':' + i);
-          b.win(m.x(i), m.boden(floors - 1) + 0.6, 1.25, 2.1, { arch: true, frame: stein });
+          b.win(m.x(i), m.boden(bogen.f) + bogen.brust, bogen.w, bogen.h, bogen);
         }
         for (let f = 2; f < floors; f++) leiste(b, 0, w, m.boden(f) - 0.14, 0.14, 0.09, stein);
         leiste(b, 0, w, H - 0.3, 0.3, 0.4, stein);
@@ -1693,6 +1721,10 @@ const NEU = { modern: NEUBAU, neubau: NEUBAU, kino: [['cinema', null]] };
  * Alle Stadthäuser als Bausteine: Laden@bauweise-gross, als Eckhaus -eckr (seine rechte Seitenwand liegt frei) und -eckl
  * (die linke). Der Name vor dem @ ist der eines Bausteins, den es auch in der Kleinstadt gibt.
  */
+const mitHof = new Map();
+for (const ort of Object.values(LADENHOEFE)) {
+  for (const [lage, name] of Object.entries(ort)) mitHof.set(name, lage);
+}
 export const STADTHAEUSER = {};
 for (const [look, kleid] of Object.entries(KLEID)) {
   const neu = NEU[look];
@@ -1712,6 +1744,9 @@ for (const [look, kleid] of Object.entries(KLEID)) {
       for (const [ende, seitenwand] of [['-platz', 'r'], ['-kai', 'l']]) {
         if (eck && (ende === '-kai' || eck > 0)) continue;
         STADTHAEUSER[key + ende] = { ...STADTHAEUSER[key], statt: key, make: b => stadthaus(b, { ...haus, seitenwand, variante: nr }) };
+      }
+      if (mitHof.has(key)) {
+        STADTHAEUSER[key + '-hof'] = { ...STADTHAEUSER[key], statt: key, make: (b) => stadthaus(b, { ...haus, hof: mitHof.get(key) }) };
       }
       if (!eck && SCHWELLE + p.gh + (p.floors - 2) * p.fh >= 18) {
         STADTHAEUSER[key + '-stufe'] = { ...STADTHAEUSER[key], statt: key, make: (b) => stadthaus(b, { ...haus, stufe: true }) };

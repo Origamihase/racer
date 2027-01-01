@@ -110,7 +110,7 @@ const city = createCityKit(W);
 // grossstadt-test), die ihrer Vorstädte (siedlung.js und siedlung-haus.js; Budget in vorstadt-test) und die am Flussufer
 // (uferhaus.js, nah und fern dieselbe Form; Budget in stadtufer-test). Für jede freie Platzwand gilt unten
 // ein eigenes Budget gegenüber genau demselben Haus in der geschlossenen Zeile.
-const nachB8 = (name) => /-(platz|kai)$/.test(name) || /^(hinter|hoch)/.test(name) || /-gross(-eck[rl]|-stufe)?$/.test(name) || name in SIEDLUNG || name in SIEDLUNGSHAEUSER || name in UFERHAEUSER;
+const nachB8 = (name) => /-(platz|kai|hof)$/.test(name) || /^(hinter|hoch)/.test(name) || /-gross(-eck[rl]|-stufe)?$/.test(name) || name in SIEDLUNG || name in SIEDLUNGSHAEUSER || name in UFERHAEUSER;
 const je = {};
 let varianten = 0;
 let maxNah = 0;
@@ -124,9 +124,9 @@ for (const name of city.town.list()) {
   const kante = Math.max(ueberDieKante(nah, city.info(name).w), ueberDieKante(fern, city.info(name).w));
   // (am Wartehäuschen gehört der Mast mit dem Haltestellenschild daneben, am Eckhaus einer Großstadt der Eckturm)
   ok(kante < (/-eck[rl](-platz)?$/.test(name) ? 0.9 : 0.02) || name === 'busShelter', `${name}: ein Fassadenteil (Fensterladen?) steht ${(kante * 100).toFixed(0)} cm über die Hauskante`);
-  if (/-(platz|kai)$/.test(name)) {
-    const basis = name.replace(/-(platz|kai)$/, '');
-    const seite = name.endsWith('-kai') ? -1 : 1;
+  if (/-(platz|kai|hof)$/.test(name)) {
+    const basis = name.replace(/-(platz|kai|hof)$/, '');
+    const seite = name.endsWith('-platz') ? 1 : -1;
     const alt = city.town.geo(basis);
     const mehr = tris(nah) - tris(alt);
     const altFern = city.town.geo(basis, true);
@@ -321,6 +321,11 @@ function gleichHell(nah, fern) {
     }
     const linksOffen = new Set([danach]);
     const rechtsOffen = new Set([haus, davor]);
+    // Auch hinter einem kleinen Nebenplatz liegt die linke Wand des nächsten Ladens frei.
+    if (p.key === 'Siegen') for (const q of plan.squares) if (q.kind === 'extra' && q.side === -1) {
+      const laden = links.find((it) => -it.z > q.u1);
+      if (laden?.name === 'shopDriving@schiefer-kai' && Math.abs(-laden.z - laden.fp.hw - q.u1) < 0.1) linksOffen.add(laden);
+    }
     for (const v of plan.tiefe.sicht) {
       if (v.side !== -1 || v.tief === null) continue;
       const vor = links.findLast(it => -it.z < v.u0);

@@ -25,7 +25,7 @@ const EPS = 0.02;
 /** Welches Haus es ist, ohne Bauweise und Endung: 'shopHair@barock-platz' → 'shopHair' (bei Läden die Branche). */
 export const hausBasis = (name) => name.split(/[@-]/)[0];
 /** Der Baustein ohne die Endung für freie Giebel und Ecken: Zwei davon sehen gleich aus. */
-export const hausArt = (name) => name.replace(/-(kai-platz|platz|kai|stufe|ufer|eckr|eckl)$/, '');
+export const hausArt = (name) => name.replace(/-(kai-platz|platz|kai|hof|stufe|ufer|eckr|eckl)$/, '');
 const istLaden = (basis) => basis.startsWith('shop');
 
 /** Wie sehr stört es, dass b das k-te Haus nach a ist? weit: Meter von Mitte zu Mitte. */

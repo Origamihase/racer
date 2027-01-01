@@ -272,10 +272,13 @@ function fingerabdruck(plan) {
   const out = {};
   let summe = 0;
   for (const it of plan.items) {
-    const name = it.name.replace(/-(platz|kai)$/, '');
-    if (it.tiefe || !(artVon(name) || (city.info(it.name).kind === 'tree'))) continue;
+    if (it.tiefe) continue;
+    const name = it.name.replace(/-(platz|kai|hof)$/, '');
+    const art = artVon(name);
+    if (it.name.endsWith('-hof')) ok(art === 'Stadthaus', `${it.name} fehlt im Stadtvergleich`);
+    if (!art && city.info(it.name).kind !== 'tree') continue;
     const k = `${name.replace(/-(eck[rl]|stufe)$/, '')}|${it.tint ?? ''}`;
-    const w = artVon(name) ? city.info(it.name).w : 6;
+    const w = art ? city.info(it.name).w : 6;
     out[k] = (out[k] ?? 0) + w;
     summe += w;
   }
