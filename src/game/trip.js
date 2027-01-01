@@ -1049,15 +1049,21 @@ export class Trip {
 
   /**
    * Wo liegt der Punkt (s, x) eines Abschnitts in der Welt? Im Bogen eines Knotenpunkts liegt er im Rahmen der
-   * Autobahn (mit Versatz und Schräglage), sonst im Rahmen des Abschnitts.
+   * Autobahn (mit Versatz und Schräglage), sonst im Rahmen des Abschnitts. Steht in out (ohne out: ein neues Objekt).
    */
-  locate(sec, s, x) {
+  locate(sec, s, x, out = { frame: 0, x: 0, slope: 0 }) {
     const l = sec.link;
     if (l && Trip.inCurve(l, s)) {
       const o = Trip.offset(l, s);
-      return { frame: l.a.id, x: x + o.off, slope: o.slope };
+      out.frame = l.a.id;
+      out.x = x + o.off;
+      out.slope = o.slope;
+    } else {
+      out.frame = sec.frame;
+      out.x = x;
+      out.slope = 0;
     }
-    return { frame: sec.frame, x, slope: 0 };
+    return out;
   }
 
   /**
