@@ -82,6 +82,19 @@ for (const u of ['https://youtu.be/u8sHNWmPoNY?t=11786', 'https://youtu.be/iFPh4
     L.update();
     ok(!!bereit === kauft, `Lava ${kauft ? 'nicht gekauft' : 'umsonst gekauft'}: ${kind || 'keine Gabelung'} in ${dist} m, der Countdown begänne ${dist - 400} m davor`);
   }
+  // Eine langsame Stimme zählt 17 s, die Brücke kommt schon in 14: Der Countdown begänne sofort. (Codex, 1.1.2027: Gerechnet
+  // wurde mit „87 m früher“, und 983 m vor der Ausfahrt war die Durchsage umsonst gekauft.)
+  L.T = 17;
+  bruecke = 14.1;
+  g.player.speed = 30;
+  for (const [dist, kauft] of [[1100, true], [983, false], [520, false], [490, true]]) {
+    bereit = null;
+    L.waiting = false;
+    L.next = 0;
+    tr.nextExit = () => ({ fork: {}, kind: 'ausfahrt', plan: 'exit', dist });
+    L.update();
+    ok(!!bereit === kauft, `Lava ${kauft ? 'nicht gekauft' : 'umsonst gekauft'}: lange Stimme, der Countdown begänne sofort, ${dist} m vor der Ausfahrt`);
+  }
 }
 
 // --- Im simulierten Stream ------------------------------------------------------------------------------------------

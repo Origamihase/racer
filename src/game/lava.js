@@ -162,8 +162,9 @@ export class Lava {
     // bezahlt und ungehört verfällt – die Hymne am Ortsschild)
     // (und nicht, wo der Countdown in OMIs Ansage der nächsten Ausfahrt fiele: Er darf erst beginnen, wenn die feststeht,
     // dann ist die Brücke vorbei. Auf kurzen Etappen liegt sie oft gerade dort, 560 m vor der Ausfahrt. Der Zuschauer
-    // wartete umsonst, und Studio und Stapel schwiegen so lange: Code-Audit 11, R84-A203)
-    if (!this.quiet() || g.ds.extra || tb < LAVA.ahead[0] || tb > LAVA.ahead[1] || g.t + reach < g.said.t + DS.min || goal < 60 || g.vorAusfahrt((tb - this.T * LAVA.start) * g.player.speed)) {
+    // wartete umsonst, und Studio und Stapel schwiegen so lange: Code-Audit 11, R84-A203. Zählt die Stimme länger, als die
+    // Brücke weg ist, begänne er sofort, nicht vorher)
+    if (!this.quiet() || g.ds.extra || tb < LAVA.ahead[0] || tb > LAVA.ahead[1] || g.t + reach < g.said.t + DS.min || goal < 60 || g.vorAusfahrt(Math.max(0, tb - this.T * LAVA.start) * g.player.speed)) {
       this.next = g.t + LAVA.retry;
       return;
     }
