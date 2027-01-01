@@ -768,8 +768,11 @@ for (const lod of [0, 1]) {
     const rumpf = hafen.filter(f => f.eimer === 'F' && f.punkte.some(p => p[1] < 0.3) && f.punkte.every(p => Math.abs(p[2] + 5.1) < 3 && Math.abs(p[0]) < 11.2)).flatMap(f => f.punkte);
     const innen = k => spanne(rumpf, k)[0] > spanne(see, k)[0] + 0.5 && spanne(rumpf, k)[1] < spanne(see, k)[1] - 0.5;
     pruefe(rumpf.length > 20 && innen(0) && innen(2) && spanne(rumpf, 1)[0] < see[0][1], `Büsum, ${lage}: Das Schiff liegt nicht im Wasser`);
-    const [or, og, ob] = linear(strahl(hafen, [-1.9, 6, 40])[0].f.col);
-    pruefe(or > 2.5 * og && og > 1.5 * ob, `Büsum, ${lage}: Der Turm ist nicht orange (${[or, og, ob].map(x => x.toFixed(2))})`);
+    // Auch in der Mitte: Dort saß am 1.1.2027 das rote Kreuz der Seenotretter, echte Zeichen kommen nicht ins Spiel
+    for (const x of [-1.9, -0.8, -0.5, -0.2, 0.2, 0.5]) {
+      const [or, og, ob] = linear(strahl(hafen, [x, 6, 40])[0].f.col);
+      pruefe(or > 2.5 * og && og > 1.5 * ob, `Büsum, ${lage}: Der Turm ist bei ${x} m nicht orange (${[or, og, ob].map(c => c.toFixed(2))})`);
+    }
     // Dettelbach: Der Bach läuft auf den Platz zu, am Ende führt die Brücke darüber
     const bach = von('bachzeileDettelbach');
     const wasser = bach.find(f => f.eimer === 'W').punkte;

@@ -213,8 +213,7 @@ function seenotkreuzer(b) {
     const q = s > 0 ? 1 : -1;
     for (const u of lod ? [0.3, -1] : [0.35, -0.85, -2.05]) { F.box(u * q, 3.95, 1.53, 1.06, 0.84, 0.1, LACK.weinrot, { skip: 'k', bottom: true }); G.rect(u * q, 4.03, 1.59, 0.88, 0.68, dunkel, { licht: b.brennt(u, 1) }); }
     for (const u of lod ? [] : [4, 2.6, 1.2, -0.2, -1.6]) { F.disc(u * q, 2.72, 1.69, 0.22, FASSADE.zink, { seg: 10 }); F.disc(u * q, 2.72, 1.71, 0.15, dunkel, { seg: 10 }); }
-    F.disc(-0.5 * q, 6.1, 1.235, 0.62, FASSADE.weiss, { seg: lod ? 8 : 16 });
-    if (!lod) { F.disc(-0.5 * q, 6.1, 1.242, 0.56, P.ink, { seg: 16 }); F.disc(-0.5 * q, 6.1, 1.248, 0.52, FASSADE.weiss, { seg: 16 }); for (let i = 0; i < 4; i++) { const a = i * PI / 2; const p = (r, t) => [-0.5 * q + cos(a + t) * r, 6.1 + sin(a + t) * r, 1.256]; F.quad(p(0.07, -0.8), p(0.46, -0.36), p(0.46, 0.36), p(0.07, 0.8), P.red, { beide: true }); } }
+    // (Auf dem Foto sitzt am Turm das Zeichen der Seenotretter. Echte Zeichen kommen nicht ins Spiel, der Turm bleibt dort glatt.)
     F.box(-1.75 * q, 6.25, 1.24, 1, 0.5, 0.16, LACK.graphit, { bottom: true });
   }));
   b.at(1.86, 0, 0, PI / 2, () => { for (const u of [-0.42, 0.42]) { F.box(u, 3.95, 0, 0.76, 0.84, 0.14, LACK.weinrot, { skip: 'k', bottom: true }); G.rect(u, 4.03, 0.08, 0.6, 0.68, dunkel, { licht: b.brennt(u, 2) }); } });
