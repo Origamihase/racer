@@ -292,6 +292,8 @@ function gelbesHaus(b) {
     });
     const hinten = [[-r, 0], [r, 0], [r, H - 0.1], [xk, yk - 0.1], [0, FIRST - 0.1], [-xk, yk - 0.1], [-r, H - 0.1]];
     b.at(0, 0, -LANG + 0.3, Math.PI, () => F.poly(hinten.map(([x, y]) => [x, y, 0]), gelb));
+    // vorn schließt sie das Dach hinter dem Giebel: Neben seinen Schnecken sah man sonst darunter hindurch
+    F.poly([[xa - 0.03, H], [xk, yk - 0.03], [0, FIRST - 0.05], [-xk, yk - 0.03], [0.03 - xa, H]].map(([x, y]) => [x, y, -0.5]), gelb, { k: 0.8 });
     for (const s of [-1, 1]) {
       F.box(s * (r + 0.12), H - 0.32, -LANG / 2 - 0.1, 0.24, 0.3, LANG - 0.4, streifen, { bottom: true });
       F.box(s * (r + 0.26), H - 0.12, -LANG / 2 - 0.1, 0.14, 0.14, LANG - 0.6, eisen, { bottom: true });

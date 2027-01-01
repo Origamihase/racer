@@ -388,7 +388,7 @@ function haus25(b) {
   }, DACH);
   ueberstand(b, r, 0.16, zv, zf, t, first);
   for (const s of [-1, 1]) {
-    const [m, w] = [(s * (r + halb + 0.2)) / 2, r - halb - 0.04];
+    const [m, w] = [(s * (r + halb - 0.07)) / 2, r - halb + 0.23]; // (beginnt 15 cm vor der Ecke des Quergiebels, sonst sieht man dort unter das Dach)
     F.box(m, t - 0.13, zv, w, 0.15, 0.17, blei, { bottom: true });
     F.quad([m - w / 2, t - 0.08, zv], [m - w / 2, t - 0.08, -0.06], [m + w / 2, t - 0.08, -0.06], [m + w / 2, t - 0.08, zv], beige);
     b.at(s * (r + 0.12), 0, 0, -Math.PI / 2, () => brett(b, [[zv, t + 0.02], [zf, first + 0.02], [-TIEF - 0.42, t + 0.02]], 0.2, s > 0 ? -0.06 : -0.02, s > 0 ? 0.02 : 0.06, braun));

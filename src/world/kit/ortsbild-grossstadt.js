@@ -624,7 +624,7 @@ export const gewandhausLeipzig = bauwerk(47.8, 12.4, 19.4, b => {
   for (const s of [-1, 1]) {
     const stuetze = [[15.15, 0], [17.1, 0], [17.1, kante + 0.1], [16.3, kante + 0.1]].map(([x, y]) => [s * x, y]);
     for (const z of lod ? [-3.05] : [-3.05, -6.8]) F.extrude(stuetze, z - 1.3, z, weiss, { caps: 'fb' });
-    F.box(s * 16, 0, -7.6, 1.6, kante, 6.4, mix(rahmen, DUNKEL, 0.4), { skip: 'bt' });
+    F.box(s * 16, 0, (zh - 4.4) / 2, 1.6, kante, -4.4 - zh, mix(rahmen, DUNKEL, 0.4), { skip: 'bt' }); // (bis an die Rückwand, sonst sieht man dahinter durch)
     F.rect(s * 16.1, 0.45, -3.02, 1.5, 1.5, 0xb3262b);
     if (!lod) { F.rect(s * 16.1, 1.35, -3, 1.2, 0.16, weiss); F.rect(s * 15.9, 1.05, -3, 0.8, 0.14, weiss); F.rect(s * 16.1, 0.45, -3, 1.5, 0.4, 0x2f4f86); }
   }

@@ -700,7 +700,7 @@ export function registerWienRomAmerika(T) {
     F.cyl(wx, 0, wz, 0.6, 0.6, 22, C.steelDark, { seg: 6, top: false });
     F.lathe(wx, 21.5, wz, [[0.6, 0], [4.6, 0.6], [6.8, 2.8], [7.2, 5.2], [6.8, 7.4], [4.2, 9.6], [0.4, 10.6]], C.steel, { seg: near ? 20 : 12, g: [0.86, 1.06] });
     F.torus(wx, 26.7, wz, 7.35, 0.18, C.steelDark, { seg: near ? 20 : 12, tube: 3 });
-    G.lathe(wx, 25.1, wz, [[7.18, 0], [7.25, 1.4]], C.blue, { seg: near ? 20 : 12, top: false });
+    G.lathe(wx, 25.05, wz, [[6.9, 0], [6.99, 0.05], [7.23, 1.45]], C.blue, { seg: near ? 20 : 12, top: false }); // (folgt dem Tank, sonst steht das Band unten ab)
     b.L.ball(wx, 32.3, wz, 0.5, USA.feuer, { ws: 6, hs: 3 }); // Warnlicht
     // Windpumpe: Gittermast mit Plattform und Windfahne, das Rad dreht sich
     const px = 14;

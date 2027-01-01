@@ -5,17 +5,24 @@
 // Gelesen wird der Quelltext, nicht das Spiel: Zu jedem Aufruf mit { … } gehört eine Funktion (oder mehrere, wenn eine Methode an
 // mehreren Stellen so heißt), und deren Parameter wird verfolgt: in Muster ({ a, b = 1 }), Zugriffe (o.a), Kopien ({ ...o }) und
 // weitere Aufrufe. Entkommt er (gespeichert, zurückgegeben, mit for … in gelesen), sagt die Prüfung zu diesem Aufruf nichts.
+//
+// Dazu das Gegenstück, eine Option, die niemand meint: liste.map(stil) reicht auch den Platz in der Liste weiter, und stil(hex,
+// wand = false) nahm ihn für wand. So war von jeder Liste die erste Farbe keine Wand und alle anderen waren eine. Gemeldet wird eine
+// Funktion, die so aufgerufen wird und deren zweiter Wert eine Vorgabe hat: Wer den Platz wirklich meint, gibt keine.
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { Linter } from 'eslint';
 
 const istFn = (n) => n?.type === 'FunctionDeclaration' || n?.type === 'FunctionExpression' || n?.type === 'ArrowFunctionExpression';
 const schluessel = (p) => p.key.name ?? String(p.key.value);
+/** Methoden, die einer Funktion neben dem Eintrag auch seinen Platz in der Liste geben (Array.from: an zweiter Stelle). */
+const JE_EINTRAG = new Set(['map', 'forEach', 'filter', 'flatMap', 'some', 'every', 'find', 'findIndex', 'findLast', 'findLastIndex', 'from']);
 /** Namen, die auch eingebaute Objekte haben (liste.push): Da sagt der Name nicht, wessen Methode es ist. */
 const EINGEBAUT = new Set([Array, Map, Set, String, Object, Promise, Function, Number, Float32Array].flatMap((k) => [...Object.getOwnPropertyNames(k.prototype), ...Object.getOwnPropertyNames(k)]));
 
 /**
- * dateien: Pfade der Module. Ergebnis: { dateien, aufrufe, geprueft, leer } mit leer = [{ datei, zeile, ruf, option }].
+ * dateien: Pfade der Module. Ergebnis: { dateien, aufrufe, geprueft, leer, platz } mit leer = [{ datei, zeile, ruf, option }] und
+ * platz = [{ datei, zeile, ruf, option }]: Der Platz in der Liste landet in dieser Option.
  * nimm(datei): welche Aufrufe gezählt werden (die Funktionen kommen aus allen).
  */
 export function leereOptionen(dateien, { nimm = () => true, lies = (f) => readFileSync(f, 'utf8') } = {}) {
@@ -24,6 +31,7 @@ export function leereOptionen(dateien, { nimm = () => true, lies = (f) => readFi
   const methoden = new Map(); // Name → [Ausdruck …]
   const gelesen = new Map(); // Name → [Funktion …] oder null
   const rufe = [];
+  const jeEintrag = [];
   const merke = (name, n) => (methoden.has(name) ? methoden.get(name).push(n) : methoden.set(name, [n]));
   for (const datei of dateien) {
     const text = lies(datei);
@@ -38,11 +46,12 @@ export function leereOptionen(dateien, { nimm = () => true, lies = (f) => readFi
     const gang = (n, eltern) => {
       n.parent = eltern;
       n.m = m;
-      if (n.type === 'Property') n.zeile = n.loc.start.line;
+      if (n.type === 'Property' || n.type === 'CallExpression') n.zeile = n.loc.start.line;
       n.loc = n.range = null;
       if ((n.type === 'MethodDefinition' || n.type === 'PropertyDefinition' || (n.type === 'Property' && eltern.type === 'ObjectExpression')) && !n.computed && n.value) merke(schluessel(n), n.value);
       if (n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression' && !n.left.computed) merke(n.left.property.name, n.right);
       if (n.type === 'CallExpression' && n.arguments.some((a) => a.type === 'ObjectExpression') && nimm(datei)) rufe.push(n);
+      if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && JE_EINTRAG.has(n.callee.property.name) && nimm(datei)) jeEintrag.push(n);
       for (const k of visitorKeys[n.type] ?? []) {
         const kind = n[k];
         if (Array.isArray(kind)) for (const x of kind) x && gang(x, n);
@@ -255,5 +264,12 @@ export function leereOptionen(dateien, { nimm = () => true, lies = (f) => readFi
       }
     });
   }
-  return { dateien: module.size, aufrufe, geprueft, leer };
+  const platz = [];
+  for (const n of jeEintrag) {
+    const ruf = n.callee.property.name;
+    const fn = n.arguments[ruf === 'from' ? 1 : 0];
+    if (fn?.type !== 'Identifier') continue;
+    for (const f of ausdruck(fn, 0) ?? []) if (f.params[1]?.type === 'AssignmentPattern') platz.push({ datei: n.m.datei, zeile: n.zeile, ruf: `${ruf}(${fn.name})`, option: f.params[1].left.name ?? '…' });
+  }
+  return { dateien: module.size, aufrufe, geprueft, leer, platz };
 }

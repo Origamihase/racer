@@ -110,11 +110,11 @@ function waffel(b, x, y, z, r, h, seg) {
 /** Eiskugel mit Rand, Mitte bei y. */
 const kugel = (b, x, y, z, r, col, seg) => b.F.lathe(x, y, z, [[r * 0.7, -r * 0.62], [r * 1.06, -r * 0.52], [r * 1.02, -r * 0.2], [r * 0.92, r * 0.4], [r * 0.55, r * 0.84], [0, r]], col, { seg, crease: -1, ks: [0.8, 0.86, 0.95, 1.02, 1.08, 1.1] });
 
-/** Papiertüte mit gezacktem Rand: Fuß bei (x, y, z), w × d breit, h hoch, ein Fragezeichen vorn und hinten. */
-function tuete(b, x, y, z, w, h, d, ry, col, strich, zacken = 4) {
+/** Papiertüte mit gezacktem Rand: Fuß bei (x, y, z), w × d breit, h hoch, ein Fragezeichen vorn und hinten. boden: auch von unten zu, für die Tüte auf dem Dach. */
+function tuete(b, x, y, z, w, h, d, ry, col, strich, zacken = 4, boden = false) {
   const { F } = b;
   b.at(x, y, z, ry, () => {
-    F.frust(0, 0, 0, w * 0.94, d * 0.94, w, d, h, col, { skip: 'tb', g: [0.88, 1.05] });
+    F.frust(0, 0, 0, w * 0.94, d * 0.94, w, d, h, col, { skip: boden ? 't' : 'tb', g: [0.88, 1.05] });
     // Zacken an allen vier Kanten, innen dunkel
     for (const [m, ry1, br] of [[d / 2, 0, w], [w / 2, Math.PI / 2, d], [d / 2, Math.PI, w], [w / 2, -Math.PI / 2, d]]) {
       b.at(0, h, 0, ry1, () => {
@@ -200,7 +200,7 @@ const bund = (b, x, y, z, l, n, ry = 0) => b.at(x, y, z, ry, () => {
   for (let i = 0; i < n; i++) b.xf([0, l * 0.16, (i - (n - 1) / 2) * l * 0.13], [0.35 * (i - (n - 1) / 2), 0, 0], 1, () => banane(b, l, { je: 2, ecken: 5 }));
 });
 const megafon = (b, x, y, z, ry) => b.xf([x, y, z], [0, ry, Math.PI / 2 - 0.12], 1, () => {
-  b.F.lathe(0, 0, 0, [[0.05, -0.12], [0.06, 0.02], [0.08, 0.06], [0.15, 0.24], [0.17, 0.25], [0.12, 0.2], [0.03, 0.1]], [WEISS, PAL.red, WEISS, WEISS, PAL.red, 0x8a4a2a], { seg: 12, bottom: true, top: false });
+  b.F.lathe(0, 0, 0, [[0.05, -0.12], [0.06, 0.02], [0.08, 0.06], [0.15, 0.24], [0.17, 0.25], [0.12, 0.2], [0.03, 0.1], [0, 0.1]], [WEISS, PAL.red, WEISS, WEISS, PAL.red, 0x8a4a2a, 0x8a4a2a], { seg: 12, bottom: true, top: false });
 });
 
 /** farben: Markise (und Kacheln, Tür), innen: Wände im Laden, schild: Feld im Atlas und seine Breite, oder lettern: Farben von Tafel und Schrift (Text: ladenlettern.js). */
@@ -799,11 +799,11 @@ export const ARTEN = {
     zeichen(b) {
       const [w, h, d] = [0.92, 1.12, 0.56];
       if (b.lod) {
-        b.F.frust(0, 0, 0, w * 0.94, d * 0.94, w, d, h, 0xc89a66, { skip: 'b' });
+        b.F.frust(0, 0, 0, w * 0.94, d * 0.94, w, d, h, 0xc89a66);
         leuchtschrift(b, '?', 0, h * 0.2, d / 2 + 0.02, h * 0.56, PAL.red, { teil: b.F });
         return;
       }
-      tuete(b, 0, 0, 0, w, h, d, 0.12, 0xc89a66, PAL.red, 7);
+      tuete(b, 0, 0, 0, w, h, d, 0.12, 0xc89a66, PAL.red, 7, true); // (sie ragt über ihr Brett und den Sockel hinaus)
     },
   },
 };

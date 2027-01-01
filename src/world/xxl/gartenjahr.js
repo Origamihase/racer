@@ -13,7 +13,7 @@ import { winterbeet } from '../kit/winterblumen.js';
 import { KLIMA, gartenzeit, luft } from '../jahreszeit.js';
 import { gegendBei } from './gegend.js';
 
-const farben = (name) => GARTENFARBEN[name].map(stil);
+const farben = (name) => GARTENFARBEN[name].map((hex) => stil(hex));
 const BLUETE = { fruehling: farben('tulpen'), herbst: farben('astern'), winter: farben('zyklamen') };
 const MEXIKO = farben('weihnachtsstern');
 const AZALEEN = new Set(farben('azaleen'));

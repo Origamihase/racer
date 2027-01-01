@@ -71,7 +71,7 @@ function bogenseite(b, w, boegen, schau) {
   const { F, G, lod } = b;
   const { weiss, sandrot, kaempfer, basalt, gelb, gruen, holz, glas, tief, rot } = FARBE;
   const n = lod ? 6 : 12;
-  F.box(0, 0, 0.18, w, SOCKEL, 0.36, basalt, { skip: 'kblr' });
+  F.box(0, 0, 0.18, w, SOCKEL, 0.36, basalt, { skip: 'kbl' }); // (rechts zu: Neben dem roten Haus sieht man schräg auf dieses Ende)
   // die weiße Wand über den Bögen
   F.extrude(outward([[-w / 2, KAEMPFER], ...boegen.flatMap(([x, br]) => halbkreis(x, KAEMPFER, br / 2 + 0.2, n).reverse()), [w / 2, KAEMPFER], [w / 2, OBEN], [-w / 2, OBEN]]), 0, 0.24, weiss, FLACH);
   F.box(w / 2 - 0.05, KAEMPFER, 0.115, 0.1, OBEN - KAEMPFER, 0.23, weiss, { skip: 'kltb' });
@@ -531,7 +531,7 @@ function weisseshaus(b) {
   const k = (first - t) / (vor - zf);
   b.at(w / 2, 0, 0, 0, () => {
     F.box(0, 0, -T / 2, w, t, T, hausgrau, { skip: 'tb' });
-    for (const s of [-1, 1]) { const p = [[s * w / 2, t, 0], [s * w / 2, t, -T], [s * w / 2, first - 0.08, -T], [s * w / 2, t + vor * k - 0.08, 0]]; F.poly(s > 0 ? p : p.reverse(), wandschiefer); }
+    for (const s of [-1, 1]) { const p = [[s * w / 2, t, 0], [s * w / 2, t, -T], [s * w / 2, first - 0.02, -T], [s * w / 2, t + vor * k - 0.02, 0]]; F.poly(s > 0 ? p : p.reverse(), wandschiefer); } // (das Dach steht seitlich nicht über: bis knapp darunter)
     b.at(0, 0, -T, Math.PI, () => F.rect(0, t, 0, w, first - t - 0.08, wandschiefer));
     b.dach(() => F.quad([-w / 2, t, vor], [w / 2, t, vor], [w / 2, first, zf], [-w / 2, first, zf], schiefer));
     F.box(0, t - 0.2, vor / 2, w - 0.02, 0.2, vor + 0.06, gewaende, { skip: 'k', bottom: true });

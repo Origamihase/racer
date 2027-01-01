@@ -56,7 +56,7 @@ function bogenfries(b, w, y, n, farbe, tief = 0.36) {
   const { F, lod } = b;
   const s = w / n;
   if (lod) return void F.box(0, y + 0.55, tief / 2, w, 0.5, tief, farbe, { skip: 'k', bottom: true });
-  for (let i = 0; i <= n; i++) F.box(-w / 2 + i * s, y, tief / 2 - 0.02, s * 0.36, 0.75, tief - 0.04, farbe, { skip: 'kt', bottom: true });
+  for (let i = 0; i <= n; i++) F.box(-w / 2 + i * s, y, tief / 2 - 0.02, s * 0.36, 0.75, tief - 0.04, farbe, { skip: i % n ? 'kt' : 't', bottom: true }); // (die an den Ecken stehen halb über)
   for (let i = 0; i < n; i++) F.rect(-w / 2 + (i + 0.5) * s, y + 0.1, 0.014, s * 0.62, 0.66, FARBE.dunkel);
 }
 /** Brüstung mit Zinnen auf einer Seite, zwischen je zwei Zinnen ein roter Laden. */

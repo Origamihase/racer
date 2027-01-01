@@ -18,7 +18,7 @@ import { VORN, gartenArten, vorgaerten } from './vorgarten.js';
 
 // --- Farben der Wände ------------------------------------------------------------------------------------------------------
 /** Womit in der Gegend verputzt, gekalkt oder gestrichen wird. Backstein, Bruchstein, Holz und Fachwerk färben sich selbst. */
-export const PUTZ = Object.fromEntries(Object.entries(PUTZFARBEN).map(([k, v]) => [k, v.map(stil)]));
+export const PUTZ = Object.fromEntries(Object.entries(PUTZFARBEN).map(([k, v]) => [k, v.map((hex) => stil(hex, true))]));
 
 // --- Dorfformen ------------------------------------------------------------------------------------------------------------
 /**

@@ -30,7 +30,7 @@ const ok = (gut, text) => {
   if (!gut) fehler++;
 };
 const kurz = (L, n = 6) => (L.length > n ? `${L.slice(0, n).join('; ')} … (${L.length})` : L.join('; ')) || 'keine';
-const farben = (...namen) => new Set(namen.flatMap((n) => GARTENFARBEN[n].map(stil)));
+const farben = (...namen) => new Set(namen.flatMap((n) => GARTENFARBEN[n].map((hex) => stil(hex))));
 
 // --- 1. Bauten ---------------------------------------------------------------------------------------------------------
 console.log('1. Bauten');
@@ -100,8 +100,9 @@ const ORTE = {
     ok(salze.every((x) => ((j) => !j.kalt && j.farben.every((c) => SOMMER.has(c)) && j.farben[0] === VORN[ORTE[ort].key].bluete[0])(beete(ort, tag(7, 10), x))), `${ort}: im Juli die Sommerblumen der Gegend`);
     ok(salze.every((x) => ((j) => (j.kalt ? nur(j.farben, ['christrose']) : nur(j.farben, ['astern'])))(beete(ort, tag(10, 15), x))), `${ort}: Mitte Oktober Astern`);
   }
-  const nizza = salze.map((x) => beete('nizza', tag(1, 10), x));
-  ok(nizza.every((j) => nur(j.farben, [j.kalt ? 'christrose' : 'zyklamen'])) && nizza.filter((j) => !j.kalt).length > 6, `Nizza: im milden Januar Alpenveilchen, keine Rosen (${nizza.filter((j) => j.kalt).length} von ${nizza.length} Wetterlagen kalt)`);
+  // (viele Wetterlagen: In jeder fünften ist es auch dort kalt, und unter nur zwölf sind manchmal sechs davon)
+  const nizza = Array.from({ length: 120 }, (_, i) => beete('nizza', tag(1, 10), i + K * 200));
+  ok(nizza.every((j) => nur(j.farben, [j.kalt ? 'christrose' : 'zyklamen'])) && nizza.filter((j) => !j.kalt).length > 72, `Nizza: im milden Januar Alpenveilchen, keine Rosen (${nizza.filter((j) => j.kalt).length} von ${nizza.length} Wetterlagen kalt)`);
   ok(((j) => !j.kalt && nur(j.farben, ['hortensien']))(beete('kapstadt', tag(1, 10))) && nur(beete('kapstadt', tag(10, 10)).farben, ['tulpen']), 'Kapstadt: im Januar ist Sommer, im Oktober Frühling');
   ok([1, 4, 7, 10].every((m) => ((j) => !j.kalt && nur(j.farben, ['oleander']))(beete('teneriffa', tag(m, 10)))), 'Teneriffa: Es blüht das ganze Jahr');
   ok(nur(beete('mexiko', tag(12, 27)).farben, ['weihnachtsstern']) && nur(beete('mexiko', tag(6, 20)).farben, ['oleander']), 'Mexiko: im Winter der Weihnachtsstern');

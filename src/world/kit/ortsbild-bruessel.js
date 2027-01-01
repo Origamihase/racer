@@ -169,11 +169,11 @@ function rathausdach(b) {
   }
   if (!lod) for (const x of [15.2, 21.4]) { F.box(x, FIRST - 0.6, zm, 1.2, 1.5, 0.9, kante, { skip: 'b' }); F.box(x, FIRST + 0.9, zm, 1.5, 0.2, 1.2, gaube, { bottom: true }); }
 }
-/** Ein Kranz mit durchbrochener Brüstung um ein Achteck: Fuß bei y, außen r. */
-function kranz(b, form, r, y, h, vor, felder = true) {
+/** Ein Kranz mit durchbrochener Brüstung um ein Achteck: Fuß bei y, außen r. zu: mit Decke, man sieht durch offene Bögen von unten hinein. */
+function kranz(b, form, r, y, h, vor, { felder = true, zu = false } = {}) {
   const { F, lod } = b;
   const { kante, nische } = FARBE;
-  loft(F, lod ? [[form(r + vor), y], [form(r + vor), y + h]] : [[form(r), y - vor * 1.4], [form(r + vor), y], [form(r + vor), y + h]], kante, { bottom: lod });
+  loft(F, lod ? [[form(r + vor), y], [form(r + vor), y + h]] : [[form(r), y - vor * 1.4], [form(r + vor), y], [form(r + vor), y + h]], kante, { bottom: lod || zu });
   if (lod || !felder) return;
   const rand = form(r + vor);
   for (let i = 0; i < 8; i++) {
@@ -241,14 +241,11 @@ function offenesAchteck(b, r, y0, y1, w, fuss, h) {
   for (let i = 0; i < 8; i++) {
     b.at(0, 0, 0, (i * 2 + 1) * ACHTEL, () => {
       if (lod) return void F.extrude(arch(0, w, fuss, h, 2, true), ap + 0.03, ap + 0.04, tief, FLACH);
-      const [innen, w2, kaempfer] = [ap - 0.5, w / 2, fuss + h - w * 0.86];
-      F.extrude([[-breit / 2, y0], [breit / 2, y0], [breit / 2, y1], [-breit / 2, y1]], innen, ap, stein, { caps: 'fb', sides: false, holes: [arch(0, w, fuss, h, 4, true)] });
+      const [innen, loch] = [ap - 0.5, arch(0, w, fuss, h, 4, true)];
+      F.extrude([[-breit / 2, y0], [breit / 2, y0], [breit / 2, y1], [-breit / 2, y1]], innen, ap, stein, { caps: 'fb', sides: false, holes: [loch] });
       if (i !== 3 && i !== 4) F.extrude(bogenlauf(0, w + 0.5, h + 0.45, w, h, 4).map(([p, q]) => [p, q + fuss]), ap + 0.02, ap + 0.03, kante, FLACH);
-      F.quad([-w2, fuss, ap], [-w2, fuss, innen], [-w2, kaempfer, innen], [-w2, kaempfer, ap], schaft);
-      F.quad([w2, fuss, innen], [w2, fuss, ap], [w2, kaempfer, ap], [w2, kaempfer, innen], schaft);
-      F.quad([-w2, fuss, ap], [w2, fuss, ap], [w2, fuss, innen], [-w2, fuss, innen], schaft);
-      F.quad([-w2, kaempfer, ap], [-w2, kaempfer, innen], [0, fuss + h, innen], [0, fuss + h, ap], schaft);
-      F.quad([w2, kaempfer, innen], [w2, kaempfer, ap], [0, fuss + h, ap], [0, fuss + h, innen], schaft);
+      // die Laibung folgt dem Bogen Ecke für Ecke, sonst bliebe zwischen ihr und der Wand ein Spalt
+      loch.forEach(([p, q], j) => { const [u, v] = loch[(j + 1) % loch.length]; F.quad([p, q, innen], [p, q, ap], [u, v, ap], [u, v, innen], schaft); });
       F.rect(0, fuss, ap - 0.25, 0.14, h - 0.5, sprosse, { beide: true });
       F.rect(0, fuss + h * 0.46, ap - 0.24, w, 0.18, sprosse, { beide: true });
     });
@@ -262,7 +259,7 @@ function tuermchen(b, x, z, r, y0, ringe, oben, form = eck) {
   b.at(x, 0, z, 0, () => {
     const ende = ringe.at(-1);
     loft(F, [[form(r), y0], [form(r), ende]], schaft, { top: false });
-    for (const y of ringe) kranz(b, form, r, y, 1.15, 0.3, false);
+    for (const y of ringe) kranz(b, form, r, y, 1.15, 0.3, { felder: false });
     b.dach(() => spire(F, form(r * 0.9), ende + 1.15, oben, spitze));
     if (lod) return;
     G.box(0, oben - 0.25, 0, 0.14, 2.9, 0.14, gold, { skip: 'b' });
@@ -332,9 +329,9 @@ function turm(b) {
     if (!lod) for (let i = 0; i < 4; i++) b.at(0, 0, 0, (i * Math.PI) / 2, () => { for (const y of [52.6, 63.6]) F.box(0, y, 3.6, 0.34, 0.6, 1.4, kante, { skip: 'kf', bottom: true }); });
     // die drei Achtecke
     offenesAchteck(b, 3.55, oben, 59.2, 1.7, 46.4, 10.6);
-    kranz(b, r => ngon(8, r), 3.55, 59.2, 1.5, 0.45);
+    kranz(b, r => ngon(8, r), 3.55, 59.2, 1.5, 0.45, { zu: true });
     offenesAchteck(b, 3.3, 60.6, 72.4, 1.6, 62, 8.4);
-    kranz(b, r => ngon(8, r), 3.3, 72.4, 1.3, 0.4);
+    kranz(b, r => ngon(8, r), 3.3, 72.4, 1.3, 0.4, { zu: true });
     offenesAchteck(b, 2.75, 73.6, 79.2, 1.3, 74.6, 3.7);
     // Fialen und kleine Giebel um den Fuß des Helms
     for (let i = 0; i < 8; i++) {
@@ -343,7 +340,7 @@ function turm(b) {
     }
     // der Helm: acht Rippen, dazwischen dunkle Schlitze
     const [h0, h1, r0, r1] = [79.1, 90.8, 2.35, 0.5];
-    loft(F, [[ngon(8, r0 * 0.9), h0], [ngon(8, r1 * 0.8), h1]], stein, { top: false });
+    loft(F, [[ngon(8, r0 * 0.9), h0], [ngon(8, r1 * 0.8), h1]], stein, { top: false, bottom: !lod });
     const rippe = t => [h0 + (h1 - h0) * t, r0 + (r1 - r0) * t];
     for (let i = 0; i < 8; i++) {
       b.at(0, 0, 0, i * 2 * ACHTEL, () => {
