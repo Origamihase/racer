@@ -207,7 +207,7 @@ export function rechner(text, name) {
   if (name === 'main') for (const v of ['gl_FragColor', 'gl_FragDepth']) eigen.add(v);
   // schreiben darf er die Varyings (hinter vorab heißen sie out) und was der Shader außerhalb der Funktionen anlegt
   // (gleichnamige eigene Werte gehen vor)
-  const varyings = new Set([...text.matchAll(/^\s*(?:(?:flat\s+)?(?:varying|out)\s+\w+|float|vec[234])\s+(\w+)\s*(?:\[[^\]]*\])?\s*;/gm)].map((m) => m[1]));
+  const varyings = new Set([...text.matchAll(/^\s*(?:(?:(?:flat|centroid)\s+)?(?:varying|out)\s+\w+|float|vec[234])\s+(\w+)\s*(?:\[[^\]]*\])?\s*;/gm)].map((m) => m[1]));
   const geschrieben = new Set();
   const nimm = (was) => {
     if (Z[i] !== was) throw new Error(`${name}: „${was}“ erwartet statt „${Z[i]}“ (hinter „${Z.slice(Math.max(0, i - 6), i).join(' ')}“)`);

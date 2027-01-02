@@ -384,6 +384,38 @@ const voll = zustand(tag(12, 24, 'sommer'), 'Eisenach');
 assert.deepEqual(frei, { buche: 0, birke: 0, obst: 0, bluete: 0, bunt: 0, obstBunt: 0 });
 assert.deepEqual(voll, { buche: 1, birke: 1, obst: 1, bluete: 0, bunt: 0, obstBunt: 0 });
 assert.deepEqual(zustand(tag(12, 24), 'Kapstadt'), voll);
+// Ladeparks und die Terminals der Überfahrten haben keinen Ort. Bis zum 2.1.2027 bekam ihr Baukasten deshalb gar keinen
+// Kalender, und an jedem Ladepark standen die Bäume im Januar in grünem Laub, ringsum waren sie kahl.
+const { deRoad, edges, nodes } = await import('../src/map/graph.js');
+const { PARK, PARKS } = await import('../src/map/parks.js');
+const laubDesStuecks = (k, sec) => {
+  const fertig = new Error('bestellt');
+  let laub;
+  const plan = function* () { yield; return {}; };
+  const kit = { parkRaten: plan, terminalRaten: plan, ortsBau(_plan, wahl) { laub = wahl.laub; throw fertig; } };
+  const hier = Object.assign(Object.create(Towns.prototype), { kit, kalender: k, *brunnenVorab() { /* kein Brunnen */ } });
+  assert.throws(() => [...hier.anlegen({ sec })], fertig);
+  return laub;
+};
+const stuecke = PARKS.map((p) => ({ kind: 'park', park: p.i, node: p.node, s0: 0, s1: PARK.len }));
+for (let e = 0; e < edges.length; e++) {
+  for (const de of [2 * e, 2 * e + 1]) {
+    const transit = deRoad(de).kind;
+    const [von, nach] = de % 2 ? [edges[e].b, edges[e].a] : [edges[e].a, edges[e].b];
+    if (transit !== 'ab' && transit !== 'land') stuecke.push({ kind: 'term', node: von, de, transit, transitTo: nach, s0: 0, s1: 300 }, { kind: 'term', node: nach, de, transit, arrival: true, s0: 0, s1: 300 });
+  }
+}
+const kahle = { park: 0, term: 0 };
+for (const sec of stuecke) {
+  const wo = sec.kind + ' ' + nodes[sec.node].name;
+  const winter = laubDesStuecks(tag(1, 2), sec);
+  assert.deepEqual(winter, Towns.prototype.laubAmOrt.call({ kalender: tag(1, 2) }, nodes[sec.node]), wo);
+  assert.ok(winter && laubDesStuecks(tag(7, 15), sec), wo + ': kein Kalender für die Bäume');
+  if (winter.buche > 0) continue;
+  kahle[sec.kind]++;
+  assert.equal(laubDesStuecks(tag(7, 15), sec).buche, 1, wo + ': im Juli voll belaubt');
+}
+assert.ok(kahle.park > 0.9 * PARKS.length && kahle.term > 20, 'kahle Ladeparks und Terminals im Januar: ' + JSON.stringify(kahle));
 let arten = 0;
 for (const name of strasse.list('tree')) {
   const bilder = [0, 0];

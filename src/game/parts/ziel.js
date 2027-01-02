@@ -1192,8 +1192,10 @@ export class ZielPart {
     this.money -= euro;
     this.breakdown.Ladestrom = (this.breakdown.Ladestrom || 0) - euro;
     const L = this.ladeBill;
-    // (der Abspann nennt den Preis, solange alle Stopps des Streams denselben hatten, sonst den Schnitt)
-    L.preis = L.n === 0 || L.preis === price.label ? price.label : '';
+    // (der Abspann nennt den Preis, solange alle Stopps des Streams denselben hatten, sonst den Schnitt. „8,00 kr/kWh“
+    // steht an Säulen in Norwegen und in Schweden: gleiche Zahl, anderes Geld)
+    L.preis = L.n === 0 || (L.preis === price.label && L.cur === price.cur) ? price.label : '';
+    L.cur = price.cur;
     L.n++;
     L.kwh += kwh;
     L.amount = Math.round((L.amount + euro) * 100) / 100;

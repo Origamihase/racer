@@ -126,12 +126,18 @@ for (const [width, height, kopf] of fenster) {
 
 // Läuft die Route durch den Namen einer großen Stadt, steht er noch einmal darüber, auch in der Übersicht, mit der die Karte
 // aufgeht. Gesucht werden die Namen hier Punkt für Punkt entlang der Route, ohne die Felder, mit denen die Karte sie findet.
+// Dasselbe gilt für die Schilder der Autobahnen, die mitten auf ihrer Straße sitzen, und wo nur der Rand der Route (samt Saum
+// mindestens 6 Bildpunkte neben ihrer Mitte) einen Namen streift. (Code-Audit 11, R84-A235, 2.1.2027: Auf jedem zweiten Bild
+// lag die Nummer der Autobahn, auf der man fährt, unter der Route.)
+const SAUM = 6;
+const schilder = new Set();
+const gestreift = new Set();
 globalThis.Path2D ||= class {
   moveTo() {}
   lineTo() {}
 };
 const durchquert = new Set();
-for (const [von, nach] of [['Bingen am Rhein', 'Nürnberg'], ['Buxtehude', 'Gelbensande'], ['Netzschkau', 'Fulda'], ['Erlensee', 'Köln'], ['Wien', 'Graz']]) {
+for (const [von, nach] of [['Bingen am Rhein', 'Nürnberg'], ['Buxtehude', 'Gelbensande'], ['Netzschkau', 'Fulda'], ['Erlensee', 'Köln'], ['Wien', 'Graz'], ['Schlitz', 'Köln'], ['Göteborg', 'Oslo']]) {
   const fahrt = new MapDemo({ start: places[findPlace(von)].node });
   fahrt.target(nach);
   fahrt.tick(0.1);
@@ -156,12 +162,13 @@ for (const [von, nach] of [['Bingen am Rhein', 'Nürnberg'], ['Buxtehude', 'Gelb
     const P = line.slice(Math.max(0, m.nav.routeA()), line.len);
     const f = v.scale / bucketScale(b);
     for (const l of menuLayoutOf(b).labels) {
-      if (l.kind !== 'place' || !m.painter.showPlaceName(l.i, b)) continue;
+      if ((l.kind !== 'place' && l.kind !== 'shield') || !m.painter.showLabel(l, b)) continue;
       const [lx, ly] = v.toScreen(l.x, l.y, [0, 0]);
       const x = lx + l.dx * f;
       const y = ly + l.dy * f;
       if (x < 0 || y < 0 || x + l.w * f > width || y + l.h * f > height) continue;
       let trifft = false;
+      let streift = false;
       for (let i = 0; i + 3 < P.length && !trifft; i += 2) {
         const [ax, ay] = v.toScreen(P[i], P[i + 1], [0, 0]);
         const [bx, by] = v.toScreen(P[i + 2], P[i + 3], [0, 0]);
@@ -170,15 +177,18 @@ for (const [von, nach] of [['Bingen am Rhein', 'Nürnberg'], ['Buxtehude', 'Gelb
           const qx = ax + ((bx - ax) * j) / (n || 1);
           const qy = ay + ((by - ay) * j) / (n || 1);
           trifft = qx > x + 1 && qx < x + l.w * f - 1 && qy > y + 1 && qy < y + l.h * f - 1;
+          streift ||= qx > x - SAUM && qx < x + l.w * f + SAUM && qy > y - SAUM && qy < y + l.h * f + SAUM;
         }
       }
-      if (!trifft) continue;
-      durchquert.add(l.text);
-      assert.ok(darueber.has(l.text), `${von} – ${nach} bei ${width} × ${height}: Die Route verdeckt „${l.text}“`);
+      if (!trifft && !streift) continue;
+      (l.kind === 'shield' ? schilder : trifft ? durchquert : gestreift).add(l.text);
+      assert.ok(darueber.has(l.text), `${von} – ${nach} bei ${width} × ${height}: Die Route verdeckt „${l.text}“${trifft ? '' : ' am Rand'}`);
     }
   }
 }
-assert.ok(durchquert.size >= 3, 'Nur ' + durchquert.size + ' Namen auf den Routen, die Strecken prüfen nichts mehr');
+for (const [art, menge] of Object.entries({ 'Namen auf': durchquert, 'Schilder auf': schilder, 'Namen am Rand': gestreift })) {
+  assert.ok(menge.size >= 3, `Nur ${menge.size} ${art} den Routen, die Strecken prüfen nichts mehr`);
+}
 
 // Zieht jemand das Fenster mit der offenen Karte auf einen schärferen Bildschirm, ändert sich nur die Punktdichte, keine
 // Größe. Die Karte zeichnet trotzdem gleich schärfer (Audit 11, R84-A216, 2.1.2027: Sie blieb unscharf, bis man sie schloss).

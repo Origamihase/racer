@@ -183,16 +183,6 @@ function plushLights() {
   );
 }
 
-/**
- * Die Eckfarben am Umriss nur aus dem Inneren der Form (Code-Audit 11, R84-A226, 02.01.2027): Mit Kantenglättung zeichnet die
- * Grafikkarte einen Bildpunkt auch dort, wo ein Dreieck nur seinen Rand streift, liest die Eckwerte aber in seiner Mitte, also
- * neben dem Dreieck. An der Wimpernlinie (von Haut zu Dunkelbraun auf einem einzigen Dreieck) kam dabei eine Farbe unter null
- * heraus, und in der Facecam blitzte an Mini Adams Augenwinkel ein schwarzer Punkt auf. „centroid“ nimmt eine Stelle, die das
- * Dreieck wirklich deckt.
- */
-const ECKFARBE = 'varying vec4 vColor;';
-const eckfarbeInnen = (stueck) => THREE.ShaderChunk[stueck].replace(ECKFARBE, 'centroid ' + ECKFARBE);
-
 function patchPlush(shader, paint) {
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <lights_physical_pars_fragment>', '#define PLUSH_WRAP 0.38\n#define PLUSH_GRAIN ' + GRAIN.toFixed(2) + '\n' + FRAG_COMMON + (paint ? FRAG_PAINT_PARS : '') + plushLights())
@@ -207,10 +197,7 @@ function patchPlush(shader, paint) {
       '#include <lights_physical_fragment>',
       '#include <lights_physical_fragment>\n\tmaterial.sheenColor = ( diffuseColor.rgb * 0.65 + 0.35 * dot( diffuseColor.rgb, vec3( 0.33 ) ) + 0.02 ) * min( plushFuzzK, 1.4 ) * sheenColor.r;',
     );
-    shader.fragmentShader = shader.fragmentShader.replace('#include <color_pars_fragment>', eckfarbeInnen('color_pars_fragment'));
-    shader.vertexShader = VERT_PAINT_PARS + shader.vertexShader
-      .replace('#include <color_pars_vertex>', eckfarbeInnen('color_pars_vertex'))
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT_PAINT_MAIN);
+    shader.vertexShader = VERT_PAINT_PARS + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT_PAINT_MAIN);
     shader.uniforms.tPlush = { value: fabric() };
     shader.uniforms.tPlushLogo = { value: paint.logo };
     shader.uniforms.plushLogoAlpha = paint.logoAlpha || { value: 1 };

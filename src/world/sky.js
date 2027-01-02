@@ -586,6 +586,7 @@ attribute vec3 aCol0;
 attribute float aHaze0;
 uniform float uMix;
 uniform float uDecke;
+uniform vec2 uWald; // (x = so viel Laubwald ist kahl, hang.js)
 // Muster der Hänge (hang.js), nur an den Ketten: aHang = (Bogen, Gipfelmaß ab 1, Gewicht von Flur und Wald, Maß der
 // Höhe), aLand = (Wald, Fels, Schnee der Gegend, Höhe 0 … 1)
 attribute vec4 aHang;
@@ -615,7 +616,9 @@ void main() {
       p.y = mix(aY0, position.y, uMix);
     }
     // Ferne Dörfer haben kein Hangmuster. Ihre Dächer und Bäume tragen
-    // im ersten Feld die Schneemenge und im dritten die Helligkeit.
+    // im ersten Feld die Schneemenge und im dritten die Helligkeit, ein Baum
+    // im vierten eine Eins: Er wird mit dem Laubwald am Hang kahl.
+    if (aHang.y == 0.0 && aHang.w > 0.5) vColor = mix(vColor, vec3(.105,.082,.058) * (.5 + 3.5 * vColor.g), uWald.x);
     if (aHang.y == 0.0 && aHang.x > 0.0) {
       vColor = mix(vColor, vec3(.79,.87,.98) * aHang.z, aHang.x * uDecke);
     }
@@ -1664,7 +1667,7 @@ export class Sky {
       const a = new THREE.BufferAttribute(new Float32Array(4 * n.count), 4);
       for (let i = 0; i < n.count; i++) {
         const y = Math.max(0, n.getY(i));
-        a.setXYZW(i, baum ? .48 + .45 * y : Math.min(1, y * 1.65), 0, baum ? .34 + .53 * y : .94, 0);
+        a.setXYZW(i, baum ? .48 + .45 * y : Math.min(1, y * 1.65), 0, baum ? .34 + .53 * y : .94, baum ? 1 : 0);
       }
       return g.setAttribute('aHang', a);
     };

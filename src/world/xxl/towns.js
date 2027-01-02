@@ -471,7 +471,7 @@ export class Towns {
     if (andenken) it.andenkenOffen = true;
     const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit, andenken, this.kalender));
     yield;
-    const group = yield* K.ortsBau(plan, { lazy: true, land: landOf(sec), grad: this.gradAn(places[sec.place]), uhr: this.uhr, laub: this.laubAmOrt(places[sec.place]) });
+    const group = yield* K.ortsBau(plan, { lazy: true, land: landOf(sec), grad: this.gradAn(places[sec.place]), uhr: this.uhr, laub: this.laubAmOrt(landOf(sec)) });
     this.stelle(it, plan, group);
     // an jeder Ladesäule (Startort, Orte auf dem Weg, Ladeparks): Stecker und Kabel an der Heldensäule (die Startszene
     // zieht sie aus dem Wagen, der Ladestopp steckt sie hinein und wieder zurück)

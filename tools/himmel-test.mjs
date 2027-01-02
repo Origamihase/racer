@@ -13,7 +13,7 @@
 //    auf den Himmel.
 // 5. Beide Schattenkarten beginnen mit einem Aufruf, der Tiefe ohne Vergleich schreibt (farshadow.js, 28.12.2026).
 import { makeWorld, THREE, G } from './lib/xxlwelt.mjs';
-import { bildVon, rechner } from './lib/glsl.mjs';
+import { bildVon, rechner, vorab } from './lib/glsl.mjs';
 import { scheinRenderer } from './lib/scheingl.mjs';
 import { skyline } from '../src/map/skyline.js';
 import { installDebug } from '../src/world/xxl/debug.js';
@@ -101,6 +101,34 @@ const sky = new Sky({ getRenderTarget: () => null, setRenderTarget() {}, compile
     ok(sky.hillBlendMat.uniforms.uDecke.value === wert, 'Schneemenge am Horizont');
     ok(color.array.every((x, i) => x === vorher[i]), 'Schnee verändert die Grundfarbe');
   }
+
+  // Bis zum 2.1.2027 standen vor den Dörfern am Horizont auch im Januar runde grüne Bäume, der Wald daneben war kahl. Den echten
+  // Vertex-Shader rechnen: Nur die Bäume werden braun, und im Sommer und unter Schnee bleibt alles wie vorher.
+  const { position } = sky.detGeo.attributes;
+  const main = rechner('vec4 gl_Position;\n' + vorab('#define HILL_BLEND\n' + sky.hillBlendMat.vertexShader), 'main');
+  const ecke = (i, kahl, schnee) => {
+    const U = {
+      uWald: [kahl, 0], uDecke: schnee, uMix: 1, uSonne: [1, 0], cameraPosition: [0, 0, 0], modelMatrix: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],
+      position: [position.getX(i), position.getY(i), position.getZ(i)], color: [color.getX(i), color.getY(i), color.getZ(i)],
+      aHaze: 0.1, aHang: [aHang.getX(i), aHang.getY(i), aHang.getZ(i), aHang.getW(i)], aLand: [0, 0, 0, 0], skyBack: () => 0, skyProject: (w) => w,
+      aY0: 0, aCol0: [0, 0, 0], aHaze0: 0, aLand0: [0, 0, 0, 0],
+    };
+    main(U);
+    return U.vColor;
+  };
+  let kahle = 0;
+  for (let i = 0; i < color.count; i++) {
+    const istBaum = aHang.getX(i) > 0 && aHang.getZ(i) <= 0.9;
+    const [sommer, winter, weiss, beides] = [ecke(i, 0, 0), ecke(i, 1, 0), ecke(i, 0, 1), ecke(i, 1, 1)];
+    ok(sommer.every((v, k) => Math.abs(v - color.array[3 * i + k]) < 1e-6), 'Ferne Dörfer im Sommer wie gebaut');
+    if (!istBaum) ok(winter.every((v, k) => v === sommer[k]) && beides.every((v, k) => v === weiss[k]), 'Haus, Fenster oder Windrad ändert sich mit dem Laub');
+    else {
+      kahle++;
+      ok(sommer[1] > 1.3 * sommer[0] && winter[0] > 1.1 * winter[1] && winter[1] > winter[2], `Baum am fernen Dorf: im Sommer ${sommer.map((v) => v.toFixed(2))}, kahl ${winter.map((v) => v.toFixed(2))}`);
+      ok(beides.every((v, k) => v >= 0.48 * weiss[k]), 'Schnee auf dem kahlen Baum am fernen Dorf');
+    }
+  }
+  ok(kahle === baum && kahle > 500, `${kahle} Ecken ferner Bäume`);
 }
 
 /** Alles, was die Szene deckend oder durchsichtig zeichnet, mit seinem Platz in der Folge von three.js: [Gruppe, renderOrder]. */

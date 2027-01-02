@@ -106,17 +106,15 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   f.setRearView(new THREE.Texture()); // (Heckscheibe und Seitenfenster zeigen Bilder der Welt, die dunkelt selbst)
   const stand = (nacht) => {
     f.update({ t: 1, overcast: 0, sun: 1 - 0.9 * nacht, nacht });
-    const U = f.winMat.uniforms;
     return {
       ...Object.fromEntries(['key', 'rim', 'fill', 'hemi'].map((k) => ['Licht ' + k, f[k].intensity])),
       Umgebungsbild: f.scene.environmentIntensity, Glasdach: hell(f.roofMat.color), Dachhimmel: f.linerMat.emissiveIntensity,
-      'gemalte Landschaft': U.uLight.value,
     };
   };
   const tag = stand(0);
   const nacht = stand(1);
   for (const [k, v] of Object.entries(tag)) ok(nacht[k] <= 0.5 * v, `Facecam, ${k}: nachts ${nacht[k].toFixed(3)}, am Tag ${v.toFixed(3)} – es bleibt taghell`);
-  ok(Math.abs(tag['Licht hemi'] - 0.95) < 1e-9 && tag.Umgebungsbild === 1 && Math.abs(tag.Glasdach - 1) < 1e-9 && tag['gemalte Landschaft'] === 1.3, 'Facecam am Tag: Licht wie vor dem Tag-Nacht-Wechsel');
+  ok(Math.abs(tag['Licht hemi'] - 0.95) < 1e-9 && tag.Umgebungsbild === 1 && Math.abs(tag.Glasdach - 1) < 1e-9, 'Facecam am Tag: Licht wie vor dem Tag-Nacht-Wechsel');
   // nichts anderes ohne Beleuchtung: Neues muss hier dazu
   const ohne = [...materialien(f.scene).keys()].filter((m) => !m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && ![f.roofMat, f.winMat, f.rearMat].includes(m));
   const adam = new Set(materialien(f.adam.root).keys());
@@ -791,7 +789,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   /** Hellster Wert (ein Kanal) des Shaders vor einer schwarzen Welt; tag: Wert von uTag und uHimmel. */
   const glanz = (text, tag) => {
     // (Blitz, Frosch, Störung und Überblendung sind Effekte des Spiels, hier aus)
-    const fest = { uTag: tag, uHimmel: tag, uLight: tag, uFlash: 0, uGreen: 0, uFade: 0, uPost: 0 };
+    const fest = { uTag: tag, uHimmel: tag, uFlash: 0, uGreen: 0, uFade: 0, uPost: 0 };
     const rumpf = text.slice(text.indexOf('void main()')).replace(/\/\/.*$/gm, '');
     const zeilen = [...rumpf.matchAll(/^\s*(?:vec[34] |float )?(col|c|n|l|acc|head|trail|sky|sharp|soft|wide|gl|weiss)(?:\.rgb)? (=|\+=|\*=)\s([^;]+);/gm)]
       .map(([, ziel, op, rechnung]) => ({ ziel, op, f: new Function('S', `with (S) { return (${rechnung.replace(/\.(xyzw|xyz|rgb|xy|zw|[xyzwrgba])\b/g, '')}); }`) }));

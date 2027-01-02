@@ -356,9 +356,9 @@ cockpit.setLiveTexture(worldRT.texture);
 const mirrorRT = bildZiel(768, 226, { samples: 4, stencilBuffer: true });
 cockpit.setMirrorTexture(mirrorRT.texture);
 // durch die Heckscheibe der Facecam sieht man, was hinter dem Auto ist
-facecam.setRearView(mirrorRT.texture);
+facecam.setRearView(mirrorRT.texture, rearCam);
 // … und durchs Seitenfenster, was links neben ihm ist: eine Kamera am Kopf des Fahrers schaut zum Fahrerfenster hinaus
-// (gefilmt nur mit der Facecam, auf „niedrig“ gar nicht: dann zieht dort die gemalte Landschaft vorbei)
+// (gefilmt nur mit der Facecam, auf „niedrig“ gar nicht: dann steht dort ein Stück aus dem Bild des Rückspiegels)
 // Takt des ABS-Pulsierens am Gamepad (s bis zum nächsten)
 let absPulse = 0;
 // Fahrbahn unter den Rädern (game/fahrbahn.js): Fugen, Kanaldeckel, Brückenübergänge, rauer Standstreifen; die
@@ -1168,7 +1168,7 @@ function cockpitBlick(p, speed, dt) {
 /**
  * Qualität „Auto“ (autoquality.js): Wird das Bild zu langsam (unter 45 Bildern je Sekunde), spart das Spiel zuerst, wo
  * man es kaum sieht – die Welt im Rückspiegel nur jedes zweite, dann jedes dritte Bild (AUTO_MIRROR) und das
- * Seitenfenster der Facecam gemalt statt gefilmt (sideOn) –, und erst danach an der Schärfe des ganzen Bilds
+ * Seitenfenster der Facecam ohne eigene Kamera (sideOn) –, und erst danach an der Schärfe des ganzen Bilds
  * (pixelRatio). Läuft es wieder flüssig, kommt alles Schritt für Schritt in umgekehrter Reihenfolge zurück. Bilder mit
  * und ohne Cockpit haben je ihren eigenen Stand: Beim Wechsel der Ansicht kann die Schärfe springen.
  *
