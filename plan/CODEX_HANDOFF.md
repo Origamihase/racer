@@ -52,7 +52,15 @@ Die Fahrt legte in Mannheim die A6 vor dem ersten Gebot fest. Von Worms kommend 
 
 [Wie vereinbart](https://github.com/Origamihase/racer/issues/541#issuecomment-8303853921) bleibt der kurze Start überall erhalten, wo keine kürzere Fahrt über eine andere Straße nachgewiesen ist. Von 402 Startorten bekommen 32 dafür 1,50 km mehr Zubringer. An 31 davon war mindestens ein bisheriges Gebot betroffen. Von Heidelberg aus steht Mannheim erst jetzt zur Wahl. In Flensburg bleibt der Start kurz, weil das erste Gebot den Autozug nach Sylt ausschließt. Nach dem Brunnen kann hier und an den 32 Orten der Weg zur nächsten Landstraße 1,85 km zusätzlich kosten.
 
-`weiterfahrt` vergleicht jeden der längeren Starts mit dem kurzen Weg und prüft sechs Richtungen aus je 24 Orten. `trip` prüft die Grenze und die sichtbare Auffahrt. Offen sind die Zielauswahl bei schon festgelegter Richtung ([Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8303394672)) und der gemeinsame Lauf.
+`weiterfahrt` vergleicht jeden der längeren Starts mit dem kurzen Weg und prüft sechs Richtungen aus je 24 Orten. `trip` prüft die Grenze und die sichtbare Auffahrt. Die Zielauswahl bei schon festgelegter Richtung steht im nächsten Abschnitt ([Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8303394672)).
+
+## Kein großer Umweg beim ersten Gebot · #541
+
+Steht die Richtung schon vor dem ersten Gebot fest, konnte es von Binz nach Prora über Stralsund gehen. In Elend und Reutte ist es der zweite Knoten. `freierStart` rechnet jetzt auf einer Kopie, wie lang der Weg ohne diese Bindung wäre. Ziele mit mindestens 50 % und mehr als 8 km Umweg fallen aus der ersten Wahl, wenn zwei andere in der verbleibenden Zeit erreichbar sind. Die Straße, das Überbieten und Ladestopps bleiben unverändert.
+
+An 402 Startorten entfallen so 73 große Umwege, zwölf Ziele kommen als Ersatz dazu. An acht Orten bleibt es beim alten Ziel, weil zwei Alternativen fehlen. [Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8305987626).
+
+`zielwahl` prüft sieben Starts samt den Grenzen von Zeit und Weg, auf dem Stand davor mit sechs Fehlern. `weiterfahrt` nennt Orte beim Namen, denen ein längerer Zubringer fehlt oder die ihn nicht mehr brauchen. Das hilft bei neuen Straßen.
 
 ## Bezahlte Ziehung im Kaugummi-Heft · #543
 
