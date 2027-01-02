@@ -533,6 +533,17 @@ for (const lib of [THREE.ShaderLib.depth, THREE.ShaderLib.distance]) {
   THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(ibl, ibl.replace(' || defined( LAMBERT ) || defined( PHONG )', ''));
 }
 
+// Eckfarben nur aus dem Inneren der Form (Code-Audit 11, R84-A226 und A234, 02.01.2027). Mit Kantenglättung zeichnet die
+// Grafikkarte einen Bildpunkt auch dort, wo ein Dreieck ihn nur streift, liest die Eckwerte aber in seiner Mitte, also neben
+// dem Dreieck. Wechseln sie steil, steht dort eine Farbe, die es auf der Form gar nicht gibt: An Mini Adams Wimpernlinie
+// blitzte ein schwarzer Punkt auf, am Arm einer Laterne und an einer Heckenblüte saßen knallblaue (auf Bildschirmfotos vom
+// Laptop). „centroid“ nimmt eine Stelle, die das Dreieck wirklich deckt. Im Inneren und ohne Kantenglättung bleibt alles gleich.
+for (const stueck of ['color_pars_vertex', 'color_pars_fragment']) {
+  const eckfarbe = 'varying vec4 vColor;';
+  if (!THREE.ShaderChunk[stueck].includes(eckfarbe)) throw new Error(`curve.js: three.js hat ${stueck} geändert`);
+  THREE.ShaderChunk[stueck] = THREE.ShaderChunk[stueck].replace(eckfarbe, 'centroid ' + eckfarbe);
+}
+
 // Schattenabfrage beider Karten (getShadow in world/sky.js, SUN_FAR unten).
 //
 // cwShadow: dx und dy sagen, wie weit die Abfrage bis zum Bildpunkt rechts und darüber rückt, zusammen also, welche
