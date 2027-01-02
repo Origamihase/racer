@@ -25,6 +25,7 @@ import { makeWorld, ziele, THREE, G } from './lib/xxlwelt.mjs';
 import { neighbours, squareOf } from '../src/world/xxl/plan.js';
 import { Raten, NAH, RATE_MS } from '../src/world/xxl/raten.js';
 import { ROW } from '../src/world/rowcull.js';
+import { FOG } from '../src/world/sky.js';
 
 let checks = 0;
 let fails = 0;
@@ -518,6 +519,93 @@ function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
     R.ms = RATE_MS;
     X.update(X.trip.s, X.trip.x, 0);
     ok(gebaut === 2 && abgebaut === 2, 'nach dem Neustart kommt ein aufgegebener Brunnen nach');
+  } finally {
+    performance.now = now;
+  }
+}
+
+// Bei Erlensee wird die Auffahrt erst bekannt, wenn das letzte Stück der
+// Verbindungsfahrbahn schon steht. Die beiden Bauten auf zwei Bilder verteilen.
+// An der Naht trägt nur ein Stück die Pfosten, zur Autobahn hin bleibt der rechte.
+{
+  const { now } = performance;
+  let uhr = 0;
+  performance.now = () => uhr;
+  try {
+    const W = makeWorld({ traffic: false, gegen: false });
+    const X = W.xxl;
+    const { buildPiece } = X;
+    const neu = [];
+    X.buildPiece = (...args) => {
+      const p = buildPiece.apply(X, args);
+      neu.push(p);
+      // Bei Rate null liefert auch die Uhr zweimal denselben Wert.
+      if (X.raten.ms !== 0) uhr++;
+      return p;
+    };
+    const pfosten = (p) => p.group.children.find((m) => m.material === X.mats.solid && !m.castShadow)?.geometry.attributes.position;
+    const anNaht = (p, s) => {
+      const pos = pfosten(p);
+      const x = [];
+      for (let i = 0; i < pos?.count; i += 20) {
+        if (Math.abs(p.a - pos.getZ(i) - s) < 0.04) x.push(Math.round(100 * (pos.getX(i) + pos.getX(i + 4)) / 2));
+      }
+      return x;
+    };
+    const start = () => {
+      W.start(G.places.find((p) => p.key === 'Erlensee'));
+      X.trip.setTarget(G.places.find((p) => p.key === 'Petersberg').i, true);
+    };
+    let vergleich;
+    for (const ms of [Infinity, RATE_MS, 0]) {
+      X.raten.ms = ms;
+      start();
+      const ende = [...X.pieces.values()].find((p) => p.sec.kind === 'auf' && p.b === 800);
+      ok(ende && anNaht(ende, 800).length === 1, 'Erlensee: rechter Pfosten am Übergang zur Autobahn fehlt');
+      X.advance(W.p, 2499);
+      neu.length = 0;
+      W.step(2, 36);
+      ok(neu.length === (ms === Infinity ? 2 : 1) && neu[0].b === 4100, 'Erlensee: falscher Bauschritt an der Auffahrt bei Rate ' + ms);
+      W.step(0, 36);
+      const [a, b] = neu;
+      ok(neu.length === 2 && b?.a === 4100 && a.group.parent && b.group.parent, 'Erlensee: Auffahrt fehlt im zweiten Bild');
+      if (!a || !b) continue;
+      ok([...anNaht(a, 4100), ...anNaht(b, 4100)].join() === '588,1187', 'Erlensee: fehlende oder doppelte Pfosten an der Auffahrt');
+      ok(pfosten(a)?.count === 330 * 20 && pfosten(b)?.count === 164 * 20, 'Erlensee: Anzahl oder Form der Pfosten verändert');
+      const bild = abdruck(a.group) + abdruck(b.group);
+      vergleich ??= bild;
+      ok(bild === vergleich, 'Erlensee: die Aufteilung ändert die fertige Straße');
+    }
+    // Bei 130 km/h mit und ohne eine halbe Sekunde Stillstand des Bilds
+    // beim Bau beider Teile. Bis zum Ende des Dunsts muss jedes Bild Asphalt zeigen.
+    const v = 130 / 3.6;
+    const renderer = { initTexture() {} };
+    const bis = () => {
+      const s = W.p.s;
+      X.raten.netze.bild(renderer, s, false);
+      let ende = s;
+      for (const p of [...X.pieces.values()].sort((a, b) => a.a - b.a)) {
+        if (p.path !== X.trip.cur || p.b <= ende || !p.group.parent || !p.group.visible) continue;
+        const asphalt = p.group.children.find((m) => m.material === X.mats.asphalt);
+        if (!asphalt?.visible || !asphalt.layers.mask) continue;
+        const g = asphalt.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        if (p.a - g.boundingBox.max.z <= ende + 0.001) ende = Math.max(ende, p.a - g.boundingBox.min.z);
+      }
+      return ende - s;
+    };
+    X.raten.ms = RATE_MS;
+    for (const ruckler of [0, 1, 2]) {
+      start();
+      X.advance(W.p, 2499.95);
+      let frei = bis();
+      for (let bild = 1; bild <= 185; bild++) {
+        W.step(v * (bild === ruckler ? 0.5 : 1 / 60), v);
+        frei = Math.min(frei, bis());
+      }
+      ok(frei >= FOG.far, `Erlensee: nur ${frei} m durchgehende Fahrbahn bei 130 km/h, Ruckler in Bild ${ruckler}`);
+    }
+    X.reset();
   } finally {
     performance.now = now;
   }
