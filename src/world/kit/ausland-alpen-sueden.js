@@ -306,7 +306,7 @@ export function registerAlpenSueden(T) {
     return { w: 44, d: 16, h: 43 };
   });
 
-  const ZH = { wall: 0xeee3cc, wallDark: 0xd8cbb0, cap: 0x5d646e, roof: 0x9a5a44, dark: 0x5a5048, water: 0x6fb0c4, bed: 0x4f8fa8, quay: 0xcdc2ae, gold: 0xe6c25a };
+  const ZH = { wall: 0xeee3cc, wallDark: 0xd8cbb0, cap: 0xc3c6c8, roof: 0x9a5a44, dark: 0x5a5048, water: 0x6fb0c4, bed: 0x4f8fa8, quay: 0xcdc2ae, gold: 0xe6c25a };
   const BS = { wall: 0xc06a54, wallDark: 0xa2533f, cap: 0x8c4636, roof: 0x9a5a44, dark: 0x4f3a34, water: 0x6fb0c4, bed: 0x4f8fa8, quay: 0xcdbfa8, gold: 0xe6c25a, tiles: [0x5f9a6a, 0xe8c04a, 0xb5503c, 0x4c5058] };
   /** Münster mit zwei Westtürmen über dem Fluss: o.helm 'dome' (Zürich) oder 'spire' (Basel), o.tiles buntes Dach. */
   function muenster(b, C, o) {
@@ -318,7 +318,7 @@ export function registerAlpenSueden(T) {
     // Häuser am Ufer links und rechts der Kirche
     houseRow(b, -49, -28, [[7, 12, 0xf1e3c4, 'x'], [6, 14.5, 0xe9c9a0, 'z'], [8, 13, 0xf6efe0, 'x'], [7, 15, 0xd9b8a0, 'z'], [7, 12.5, 0xe8dcc0, 'x']], { y: y0, d: 11 });
     houseRow(b, 14, -28, [[7, 13.5, 0xf6efe0, 'x'], [7, 15.5, 0xe9c9a0, 'z'], [8, 12, 0xf1e3c4, 'x'], [6, 14, 0xd9b8a0, 'z'], [7, 13, 0xe8dcc0, 'x']], { y: y0, d: 11 });
-    // Westbau mit Portal, Langhaus, Dach
+    // Westbau, Langhaus, Dach
     F.box(0, y0, -43, 22, 22, 10, C.wall, { g: [0.86, 1.04], skip: 'b' });
     F.box(0, y0, -66, 20, 18, 36, C.wall, { g: [0.86, 1.04], skip: 'tb' });
     const ye = y0 + 18;
@@ -333,7 +333,29 @@ export function registerAlpenSueden(T) {
       b.gable(0, ye, -66, 20, 36, 9, C.roof, { axis: 'z', oe: 0.5, og: 0.4, ridge: near });
     }
     b.at(0, 0, -38, 0, () => {
-      darkArch(b, 0, y0, 4.2, 7, C.dark);
+      if (o.helm === 'dome') {
+        // Zur Limmat hat die Kirche keinen Eingang. Zwei kleine Fenster unten,
+        // darüber der große Rundbogen mit den schräg gekreuzten Stegen.
+        const fenster = (x, y, w, h) => {
+          F.extrude(arch(x, w, y0 + y, h, near ? 8 : 4), 0, 0.06, C.dark, { caps: 'f', sides: false });
+          if (near) F.rect(x, y0 + y - 0.2, 0.08, w + 0.44, 0.23, C.wallDark);
+        };
+        for (const x of [-1.9, 1.9]) fenster(x, 3.5, 1.18, 3.7);
+        fenster(0, 12.1, 3.8, 8.2);
+        if (near) {
+          F.box(0, y0 + 7.55, 0, 21.95, 0.26, 0.48, C.wallDark);
+          for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
+            const y = y0 + 12.1 + i * 1.84;
+            const z = s === 1 ? 0.11 : 0.15;
+            const punkt = (x, dy) => [x, y + s * x + dy, z];
+            const links = i === (s === 1 ? 0 : 4) ? 0 : -1.84;
+            const rechts = i === (s === 1 ? 4 : 0) ? 0 : 1.84;
+            F.quad(punkt(links, -0.11), punkt(rechts, -0.11), punkt(rechts, 0.11), punkt(links, 0.11), C.wallDark);
+          }
+        }
+      } else {
+        darkArch(b, 0, y0, 4.2, 7, C.dark);
+      }
       if (near) for (const x of [-6.5, 6.5]) darkArch(b, x, y0 + 9, 1.6, 3.6, C.dark, o.helm === 'spire');
     });
     for (const s of [-1, 1]) {
@@ -368,13 +390,13 @@ export function registerAlpenSueden(T) {
           if (near) darkArch(b, 0, y0 + 24, 1.4, 3.2, C.dark, true);
         });
       }
-      const oct = ngon(8, 4.7, Math.PI / 8, 0, 0, tx, tz);
-      prism(F, oct, y0 + 34.3, y0 + 42, C.wall, { g: [0.92, 1.04] });
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * TAU;
-        b.at(tx + Math.sin(a) * 4.32, 0, tz + Math.cos(a) * 4.32, a, () => G.extrude(arch(0, 1.3, y0 + 35.6, 4.0, near ? 6 : 3, o.helm === 'spire'), 0.02, 0.05, C.dark, { caps: 'f', sides: false }));
-      }
       if (o.helm === 'spire') {
+        const oct = ngon(8, 4.7, Math.PI / 8, 0, 0, tx, tz);
+        prism(F, oct, y0 + 34.3, y0 + 42, C.wall, { g: [0.92, 1.04] });
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * TAU;
+          b.at(tx + Math.sin(a) * 4.32, 0, tz + Math.cos(a) * 4.32, a, () => G.extrude(arch(0, 1.3, y0 + 35.6, 4.0, near ? 6 : 3, true), 0.02, 0.05, C.dark, { caps: 'f', sides: false }));
+        }
         spire(F, ngon(8, 5.0, Math.PI / 8, 0, 0, tx, tz), y0 + 42, y0 + 62, C.cap, { ax: tx, az: tz, g: [0.86, 1.08], bottom: true });
         F.ball(tx, y0 + 62.3, tz, 0.4, C.gold, { ws: 6, hs: 4 });
         if (near) for (let k = 0; k < 4; k++) {
@@ -382,7 +404,18 @@ export function registerAlpenSueden(T) {
           pinnacle(b, tx + Math.sin(a) * 5.3, tz + Math.cos(a) * 5.3, y0 + 34.2, y0 + 43, 0.8, 2.6, C.wallDark); // stehen auf den Ecken des Vierecks
         }
       } else {
-        F.kuppel(tx, y0 + 42, tz, [[5.0, 0], [5.1, 0.6], [4.7, 2.6], [3.5, 4.6], [1.7, 6.0], [0.3, 6.7]], C.cap, { seg: near ? 16 : 8, g: [0.86, 1.08], bottom: true });
+        // Schlankes Achteck mit hellen Blendbögen und achtseitiger Haube.
+        const r = 3.35;
+        prism(F, ngon(8, r, Math.PI / 8, 0, 0, tx, tz), y0 + 34.3, y0 + 42, C.cap, { g: [0.88, 1.06] });
+        if (near) for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * TAU;
+          const d = r * Math.cos(Math.PI / 8);
+          b.at(tx + Math.sin(a) * d, y0 + 34.3, tz + Math.cos(a) * d, a, () => {
+            F.extrude(arch(0, 2.22, 0.25, 6.6, 6, true), 0, 0.04, 0x90949a, { caps: 'f', sides: false });
+            F.extrude(arch(0, 1.85, 0.25, 6.2, 6, true), 0, 0.08, C.cap, { caps: 'f', sides: false });
+          });
+        }
+        F.kuppel(tx, y0 + 42, tz, [[3.35, 0], [3.35, 0.45], [3.05, 0.5], [2.91, 2.5], [2.35, 4.5], [1.3, 6], [0.3, 6.7]], C.cap, { seg: 8, facet: true, a0: Math.PI / 8, g: [0.86, 1.08], bottom: true });
         F.ball(tx, y0 + 48.9, tz, 0.5, C.gold, { ws: 6, hs: 4 });
       }
     }

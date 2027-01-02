@@ -9,6 +9,17 @@
 
 ## Kirchen an der Straße und am Platz · #532
 
+### Nach dem Fotovergleich in Lauf 78
+
+[Auftrag](https://github.com/Origamihase/racer/issues/532#issuecomment-8291173489) und [Fotos](ORTE.md#vier-kirchen-an-der-straße-und-am-platz-532).
+
+- Am Grossmünster zeigte das Spiel ein Tor zur Limmat. Dort sitzen zwei Fenster und darüber ein großer Rundbogen. Die hellen Helme sind jetzt höher als breit. Der gemeinsame Baukasten liefert für Basel in beiden Entfernungen dieselben Geometrie- und Farbdaten wie zuvor.
+- Helsinki hat ein Gesims an allen drei Vorhallen. Nur dieser Dom benutzt die geänderte Funktion. In Wien sieht man über der Brüstung das geneigte Rautendach und außen zwei Fensterpaare. Das Riesentor hat einen dunkleren Rand.
+- In Mainz standen die beiden westlichen Treppentürme am Langhaus. Sie stehen jetzt als schlanke Achtecke neben der Chorgalerie. Die Westwand des Querhauses hat Rundfenster. Die Osttürme bleiben rund.
+- `domfront` prüft die sichtbaren Flächen in beiden Entfernungen. Die neuen Proben schlugen am alten Stand in allen vier Orten an. Die Anfahrt und eine nähere Ansicht aller vier Orte wurden vor und nach dem Umbau im gebauten Spiel verglichen. Offen bleiben die Durchsicht und der gemeinsame Lauf.
+
+### Stand in Lauf 77
+
 [Aufteilung](https://github.com/Origamihase/racer/issues/532#issuecomment-8284906436) und [Fotos der Bauteile](ORTE.md#vier-kirchen-an-der-straße-und-am-platz-532).
 
 - In Wien waren Riesentor, Westfenster und Heidentürme kaum zu erkennen. Der Mainzer Westchor zeigte eine kahle Rundung. Am Grossmünster in Zürich saßen zwei Uhren vor den Türmen. Helsinki fehlten die Tür, die seitlichen Fenster und die Uhr über dem Eingang. Die vier Kirchen haben die sichtbaren Details in beiden Entfernungsstufen bekommen.

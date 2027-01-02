@@ -853,7 +853,9 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     b.at(wx - 8, 0, zc, -Math.PI / 2, () => {
       for (const side of [-1, 1]) {
         for (const x of [13, 21]) streifen(side * x, 0, 1.1, 29, 0.37);
-        fenster(side * 17, 13, 3.5, 10, 0.35);
+        const seg = near ? 18 : 10;
+        F.disc(side * 17, 19, 0.015, 2.98, C.redLight, { seg });
+        F.disc(side * 17, 19, 0.04, 2.45, C.pane, { seg });
         for (const y of [10, 25.8]) streifen(side * 17, y, 13.8, 0.7, 0.24);
       }
     });
@@ -885,6 +887,29 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
       }
     }
     F.ball(wx, 80.4, zc, 0.6, C.gold, { ws: 5, hs: 3 });
+    // Die beiden schlanken Achtecke flankieren die Galerie am Westchor.
+    // Über den zwei Fensterreihen sitzt ein schmaler Aufsatz mit Kupferhaube.
+    const r = 2.3;
+    const profil = [[r, 0], [r, 42], [1.4, 43.1], [1.4, 47.6], [0.42, 48.5], [0.19, 49.5]];
+    const farben = [C.red, C.redDark, C.red, C.copper, C.redDark];
+    for (const s of [-1, 1]) {
+      const x = wx - 9.95, z = zc + s * 10.72;
+      F.lathe(x, 0, z, profil, farben, { ...eck, bottom: false });
+      for (const i of near ? [-2, -1, 0] : [-2, 0]) {
+        const a = i * Math.PI / 4;
+        b.at(x, 0, z, a, () => {
+          const d = r * Math.cos(Math.PI / 8);
+          const oben = 1.4 * Math.cos(Math.PI / 8);
+          const flach = { caps: 'f', sides: false };
+          F.extrude(arch(0, 0.62, 44.1, 2.45, 3), oben, oben + 0.03, C.pane, flach);
+          if (near) for (const y of [32, 37]) F.rect(0, y, d + 0.025, 1.76, 0.4, C.redLight);
+          for (const y of [33.45, 38.45]) {
+            F.extrude(arch(0, 1.16, y, 2.4, near ? 4 : 3), d, d + 0.03, C.pane, flach);
+            if (near) F.rect(0, y, d + 0.052, 0.15, 2.25, C.redLight);
+          }
+        });
+      }
+    }
     // Osten (rechts): Apsis, achteckiger Vierungsturm mit Spitzhelm
     const ex = 36;
     F.box(ex, 0, zc, 12, 30, 34, C.red, { g: [0.84, 1.03] });
@@ -909,9 +934,8 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
         if (near) G.rect(0, 19.5, 0.04, 0.84, 2.48, C.pane);
       });
     }
-    // Vier Treppentürme an den Enden
+    // Die beiden runden Treppentürme bleiben am Ostchor.
     for (const s of [-1, 1]) {
-      stairTower(b, wx + 9, zc + s * 18, 3.2, 40, 9, C.redLight, C.roof);
       stairTower(b, ex + 6.5, zc + s * 14, 3.0, 36, 8, C.redLight, C.roof);
     }
   });

@@ -145,7 +145,16 @@ export function registerNordenOsten(T) {
     const near = !b.lod;
     for (let i = 0; i < n; i++) F.cyl(-w / 2 + 0.8 + (i * (w - 1.6)) / (n - 1), y, d - 0.9, 0.6, 0.52, h, col, { seg: near ? 10 : 6, top: false });
     F.box(0, y + h, d / 2, w + 0.6, 1.6, d + 0.2, col);
-    F.extrude([[-w / 2 - 0.3, y + h + 1.6], [w / 2 + 0.3, y + h + 1.6], [0, y + h + 1.6 + w * 0.18]], 0, d + 0.1, col, { g: [0.95, 1.05] });
+    // An allen drei Vorhallen in Helsinki steht das Gesims vor dem
+    // Giebelfeld. Ein geschlossener Rahmen lässt die Ecken ohne Fugen.
+    const fuss = y + h + 1.6;
+    const hoehe = w * 0.18;
+    const dreieck = (einzug) => {
+      const x = (w / 2 + 0.3) * (1 - 2 * einzug / hoehe);
+      return [[-x, fuss + einzug], [x, fuss + einzug], [0, fuss + hoehe - einzug]];
+    };
+    F.extrude(dreieck(0), 0, d + 0.1, HEL.whiteDark, { g: [0.95, 1.05] });
+    F.extrude(dreieck(-0.09), d, d + 0.48, col, { holes: [dreieck(0.26)] });
     F.box(0, y - 0.6, d / 2, w + 1.2, 0.6, d + 1.4, HEL.step);
   }
   landmark('helsinkiDom', { places: ['Helsinki'], slot: 'skyline', far: true, title: 'Weiße Kathedrale', strahler: 0 }, (b) => {
