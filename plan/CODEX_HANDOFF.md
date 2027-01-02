@@ -1,5 +1,11 @@
 # Übergabe für Claude Code
 
+## Liedwechsel und Empfang im Radio · #541
+
+Wenn der Stream während der Abschlussansage endete oder neu begann, konnte der Rückruf die Ansage des nächsten Liedes noch für den alten Stream planen. Das Radio wartete dann bis zu 45 Sekunden. Beim Streamwechsel gibt der Rückruf das Lied jetzt direkt frei. Nach genau einer Minute Empfang bleibt die Adresse eines Live-Senders trotz Rundungsfehler erhalten.
+
+`radio-test` prüft 24 Wechsel einschließlich ausgeschaltetem Radio und Hintergrund sowie genau 60 Sekunden Empfang mit und ohne Pause. [Auftrag für Lauf 79](https://github.com/Origamihase/racer/issues/541#issuecomment-8296539646). Offen bleibt der gemeinsame Prüflauf.
+
 ## Blinker im Gegenverkehr und am Heck · #541
 
 [Messung am Laptop](https://github.com/Origamihase/racer/issues/680#issuecomment-8288407067) und [Auftrag für alle Fahrzeuge](https://github.com/Origamihase/racer/issues/541#issuecomment-8291173651).
