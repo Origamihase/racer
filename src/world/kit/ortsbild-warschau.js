@@ -460,11 +460,11 @@ function loewenhaus(b) {
       // unten ein Schaufenster, zwei kleine Fenster und zwei Türen
       for (const [a, w, y, h] of [[1.7, 0.8, 0.8, 1.2], [3.1, 0.42, 1.2, 0.8], [4.2, 0.46, 1.2, 0.8], [9.2, 1.4, 0.7, 1.4]]) {
         F.box(m(a), y - 0.12, 0.02, w + 0.28, h + 0.24, 0.06, stein, { skip: 'k', bottom: true });
-        F.rect(m(a), y, 0.055, w, h, dunkel);
-        G.rect(m(a), y + 0.08, 0.07, w - 0.16, h - 0.16, glas, { licht: w > 0.7 });
+        F.rect(m(a), y, 0.08, w, h, dunkel);
+        G.rect(m(a), y + 0.08, 0.11, w - 0.16, h - 0.16, glas, { licht: w > 0.7 });
       }
       F.box(m(5.7), 0, 0.02, 0.96, 1.96, 0.06, stein, { skip: 'kb' });
-      F.rect(m(5.7), 0.02, 0.055, 0.7, 1.8, tief);
+      F.rect(m(5.7), 0.02, 0.08, 0.7, 1.8, tief);
       bogen(b, m(7.5), 0.74, 0, 1.98, { rand: 0.2 });
       if (!lod) F.box(m(6.75), 0.26, 0.09, 0.12, H - 0.3, 0.12, rinne, { skip: 'k', bottom: true });
     });
