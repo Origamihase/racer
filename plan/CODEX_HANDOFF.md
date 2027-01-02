@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Erste Abfahrt nach dem Start oder dem Brunnen · #541 und #680
+
+Die Fahrt legte in Mannheim die A6 vor dem ersten Gebot fest. Von Worms kommend ging es nach dem Brunnen über das Viernheimer Dreieck nach Heidelberg, 50,26 statt 22,56 km. Der längere Zubringer hält den Knoten bis zum Gebot außer Sicht. Fahrt, Vorschau und Ladestopps planen mit den bisherigen Sperren. Eine Durchfahrt oder ein bekannter Zwischenstopp braucht den zusätzlichen Weg nicht.
+
+[Wie vereinbart](https://github.com/Origamihase/racer/issues/541#issuecomment-8303853921) bleibt der kurze Start überall erhalten, wo keine kürzere Fahrt über eine andere Straße nachgewiesen ist. Von 402 Startorten bekommen 32 dafür 1,50 km mehr Zubringer. An 31 davon war mindestens ein bisheriges Gebot betroffen. Von Heidelberg aus steht Mannheim erst jetzt zur Wahl. In Flensburg bleibt der Start kurz, weil das erste Gebot den Autozug nach Sylt ausschließt. Nach dem Brunnen kann hier und an den 32 Orten der Weg zur nächsten Landstraße 1,85 km zusätzlich kosten.
+
+`weiterfahrt` vergleicht jeden der längeren Starts mit dem kurzen Weg und prüft sechs Richtungen aus je 24 Orten. `trip` prüft die Grenze und die sichtbare Auffahrt. Offen sind die Zielauswahl bei schon festgelegter Richtung ([Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8303394672)) und der gemeinsame Lauf.
+
 ## Liedwechsel und Empfang im Radio · #541
 
 Wenn der Stream während der Abschlussansage endete oder neu begann, konnte der Rückruf die Ansage des nächsten Liedes noch für den alten Stream planen. Das Radio wartete dann bis zu 45 Sekunden. Beim Streamwechsel gibt der Rückruf das Lied jetzt direkt frei. Nach genau einer Minute Empfang bleibt die Adresse eines Live-Senders trotz Rundungsfehler erhalten.
