@@ -99,6 +99,35 @@ function hitsSegs(map, x0, y0, x1, y1) {
   return trifft(map.get('lang'));
 }
 
+/** So groß ist der kleine Kaugummiautomat neben dem Punkt eines Orts (halbe Höhe, Bildpunkte), und so viel Luft bleibt daneben. */
+const AUTOMAT = { r: 6, luft: 1.5 };
+const automatSeiten = new Map(); // Stufe der Karte → (Ort → Seite)
+/**
+ * Auf welcher Seite des Punkts der Automat steht: oben links, denn rechts steht meist der Name. Steht er links oder kommt ein
+ * anderer Name dorthin, weicht der Automat aus. Gerechnet je Stufe einmal. Ergebnis: [x, y] in
+ * Abständen vom Punkt, an vollen Stellen etwas weiter weg.
+ * (2.1.2027, auf dem Laptop gesehen: In Gifhorn, Potsdam, Aachen und Monheim stand er auf dem letzten Buchstaben)
+ */
+export function automatSeite(b, i) {
+  if (!automatSeiten.has(b)) automatSeiten.set(b, new Map());
+  const S = automatSeiten.get(b);
+  if (!S.has(i)) {
+    const p = PLACE_BY_INDEX[i];
+    const bs = bucketScale(b);
+    const d = Math.max(4, dotRadius(p, bs)) + 4;
+    const g = AUTOMAT.r + AUTOMAT.luft;
+    const frei = ([sx, sy]) => !menuLayoutOf(b).labels.some((l) => {
+      if (l.kind !== 'place' && l.kind !== 'shield') return false;
+      const x = (l.x - p.x) * bs + l.dx - sx * d;
+      const y = (l.y - p.y) * bs + l.dy - sy * d;
+      return x < g && x + l.w > -g && y < g && y + l.h > -g;
+    });
+    const orte = [1, 1.4, 1.8, 2.2].flatMap((k) => [[-k, -k], [k, -k], [-k, k], [k, k], [0, -1.4 * k], [0, 1.4 * k], ...[0, 0.35, -0.35].flatMap((y) => [[-1.4 * k, y], [1.4 * k, y]])]);
+    S.set(i, orte.find(frei) ?? orte[0]);
+  }
+  return S.get(i);
+}
+
 /** Einen Besuch zählen (Spielstand: Wiki-Name → Zahl der Besuche). Liefert die neue Zahl. */
 export function recordVisit(save, placeIdx) {
   const key = places[placeIdx].key;
@@ -1006,14 +1035,15 @@ export class MapScreen {
       if (!inside()) continue;
       drawHeart(ctx, o[0], o[1], Math.max(4.5, dotRadius(p, bs) * f * 1.25), T.heart, '#ffffff');
     }
-    // Orte mit Kaugummiautomat: oben links neben dem Punkt ein kleiner Automat (rechts steht meist der Name)
+    // Orte mit Kaugummiautomat: neben dem Punkt ein kleiner Automat, wo kein Name steht
     for (const i of details ? shown : []) {
       if (!hatAutomat(places[i])) continue;
       const p = PLACE_BY_INDEX[i];
       v.toScreen(p.x, p.y, o);
       if (!inside()) continue;
       const d = Math.max(4, dotRadius(p, bs) * f) + 4;
-      drawKaugummi(ctx, o[0] - d, o[1] - d, 6);
+      const [sx, sy] = automatSeite(b, i);
+      drawKaugummi(ctx, o[0] + sx * d, o[1] + sy * d, AUTOMAT.r);
     }
     if (this.sel >= 0) {
       const p = PLACE_BY_INDEX[this.sel];

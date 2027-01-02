@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { calls, ctx2d, node, all, installDom } from './lib/fakedom.mjs';
 import { places, findPlace, edges } from '../src/map/graph.js';
-import { project, PLACE_BY_INDEX, THEMES, bucketOf, bucketScale, menuLayoutOf, worldBucket } from '../src/map/mapview.js';
+import { project, PLACE_BY_INDEX, THEMES, bucketOf, bucketScale, dotRadius, menuLayoutOf, worldBucket } from '../src/map/mapview.js';
 import { travelAreas, drawMapLabels, tripLabels } from '../src/ui/maplabels.js';
-import { MapScreen } from '../src/ui/mapscreen.js';
+import { MapScreen, automatSeite } from '../src/ui/mapscreen.js';
+import { hatAutomat } from '../src/world/xxl/kaugummi.js';
 import { Menus } from '../src/ui/menus.js';
 import { NaviScreen } from '../src/map/navview.js';
 import { drawCompactNavi } from '../src/ui/drone-hud.js';
@@ -188,6 +189,32 @@ for (const [von, nach] of [['Bingen am Rhein', 'Nürnberg'], ['Buxtehude', 'Gelb
 }
 for (const [art, menge] of Object.entries({ 'Namen auf': durchquert, 'Schilder auf': schilder, 'Namen am Rand': gestreift })) {
   assert.ok(menge.size >= 3, `Nur ${menge.size} ${art} den Routen, die Strecken prüfen nichts mehr`);
+}
+
+// Der kleine Kaugummiautomat neben einem Ort steht auf keinem Namen und auf keinem Autobahnschild (auf dem Laptop gesehen,
+// 2.1.2027: In Gifhorn, Potsdam, Aachen und Monheim stand er auf dem letzten Buchstaben)
+{
+  let automaten = 0;
+  let linksOben = 0;
+  for (let b = 8; b < 20; b++) {
+    const { labels, shown } = menuLayoutOf(b);
+    const bs = bucketScale(b);
+    for (const i of shown) {
+      if (!hatAutomat(places[i])) continue;
+      const p = PLACE_BY_INDEX[i];
+      const d = Math.max(4, dotRadius(p, bs)) + 4;
+      const auf = ([sx, sy]) => labels.filter((l) => {
+        if (l.kind !== 'place' && l.kind !== 'shield') return false;
+        const [x, y] = [(l.x - p.x) * bs + l.dx - sx * d, (l.y - p.y) * bs + l.dy - sy * d];
+        return x < 5.5 && x + l.w > -5.5 && y < 7 && y + l.h > -7;
+      });
+      automaten++;
+      if (auf([-1, -1]).length) linksOben++;
+      const jetzt = auf(automatSeite(b, i));
+      assert.ok(!jetzt.length, `${p.name}, Stufe ${b}: Der Kaugummiautomat steht auf „${jetzt[0]?.text}“`);
+    }
+  }
+  assert.ok(automaten > 300 && linksOben > 50, `Nur ${automaten} Automaten auf der Karte, ${linksOben} davon wären links oben im Weg`);
 }
 
 // Ganz nah herangezoomt ist ein einziges Stück der Route länger als der Bildschirm. Solche Stücke ließ die Suche weg, und die
