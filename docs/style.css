@@ -583,7 +583,8 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
   border-radius: 12px; padding: 9px 14px 11px; font-weight: 600; animation: toastin 0.3s; z-index: 4; }
 .hint-title { font-size: 16px; font-weight: 800; text-align: center; margin-bottom: 2px; }
 .hint-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px; margin-top: 7px; font-size: 14.5px; }
-.hint-more { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; }
+.hint-more { display: inline-flex; align-items: center; gap: 6px; }
+.hint-more:not(:last-child) { margin-right: 10px; }
 .hint-sub { font-size: 12.5px; font-weight: 500; color: #c9d2e3; margin: 3px 0 0 2px; }
 .hint-or { font-size: 12.5px; font-weight: 600; color: var(--sub); }
 .hint-key { display: inline-flex; align-items: center; justify-content: center; min-width: 25px; height: 25px; padding: 0 6px; border-radius: 7px;
@@ -609,10 +610,9 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
    so lange unter die Karte (ui.js placeStrip) */
 .hud.hud-narrow > .hint-card { left: auto; bottom: auto; top: 14px; right: 14px; width: min(310px, 30vw); max-width: none; z-index: 6; background: rgb(18, 19, 23); }
 .hud.hud-narrow:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
-/* (in der schmalen Karte rückt eine Tastengruppe, die in eine neue Zeile bricht, nicht um ihren Abstand ein: In 360 × 740
-   stand „Hupe“ sonst 3 px rechts über dem Rand der Karte – Code-Audit 11 R38-R2; der Abstand zwischen zwei Gruppen in
-   einer Zeile ist dann der der Zeile) */
-.hud.hud-narrow > .hint-card .hint-more { margin-left: 0; }
+/* (in der schmalen Karte ist der Abstand zwischen zwei Tastengruppen nur der der Zeile: In 360 × 740 stand „Hupe“ sonst
+   3 px rechts über dem Rand der Karte – Code-Audit 11 R38-R2) */
+.hud.hud-narrow > .hint-card .hint-more { margin-right: 0; }
 @media (max-width: 480px), (max-height: 500px) {
   .hint-card { padding: 6px 11px 8px; }
   .hint-title { font-size: 14px; }
@@ -629,7 +629,8 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
   .hint-sub { font-size: 10.5px; margin-top: 2px; }
   .hint-key { min-width: 19px; height: 19px; font-size: 11px; padding: 0 4px; }
   .hint-key.wide { padding: 0 6px; font-size: 11px; }
-  .hint-more { margin-left: 6px; gap: 5px; }
+  .hint-more { gap: 5px; }
+  .hint-more:not(:last-child) { margin-right: 6px; }
 }
 @media (max-height: 500px) and (max-width: 760px) and (pointer: fine) {
   .hint-card { max-width: 187px; }

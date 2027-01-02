@@ -1022,6 +1022,25 @@ try {
       return !__MA.ui.hintEl.classList.contains('hidden');
     });
     pruefe(da, `${touch ? 'Touch' : 'Tastatur'}: Die Karte „So steuerst du“ steht beim ersten Start nicht da`);
+    // Bricht darauf eine Tastengruppe in eine neue Zeile, beginnt sie links wie die erste. (Code-Audit 11 R84-A220, 2.1.2027: Am
+    // Laptop stand „Leertaste Hupe“ um 10 px eingerückt unter „V Kamera“)
+    if (!touch) {
+      let brueche = 0;
+      for (const [width, height] of [[1366, 640], [1280, 600], [1067, 500], [760, 450]]) {
+        await pH.setViewportSize({ width, height });
+        const neueZeile = await pH.evaluate(() => {
+          __MA.step(1 / 30);
+          const mass = (e) => e.getBoundingClientRect();
+          return [...__MA.ui.hintEl.querySelectorAll('.hint-more')]
+            .filter((g) => g.previousElementSibling && mass(g).top > mass(g.previousElementSibling).top + 9)
+            .map((g) => ({ text: g.textContent, rueckt: mass(g).left - mass(g.parentElement).left }));
+        });
+        brueche += neueZeile.length;
+        const schief = neueZeile.filter((z) => Math.abs(z.rueckt) > 0.5);
+        pruefe(!schief.length, `${width} × ${height}, „So steuerst du“: ${schief.map((z) => `„${z.text}“ ist um ${z.rueckt.toFixed(1)} px eingerückt`).join(', ')}`);
+      }
+      pruefe(brueche > 0, '„So steuerst du“: In keinem Fenster bricht eine Zeile um, die Einrückung ist nicht geprüft');
+    }
     await pH.addScriptTag({ content: sichtCheck });
     for (const [w, h] of formate) {
       await pH.setViewportSize({ width: w, height: h });
