@@ -40,6 +40,14 @@ Bei 78 % Rest im 75-kWh-Akku kostete das Vollladen in Auerswalde 8,08 € statt 
 
 `bezahlt` prüft mit zwei Zufallsfolgen das Verschwinden, die Abfahrt, zwei verlorene Versuche, eine schon gehörte Runde, einen normalen Einsatz und den Neustart. Im Funkloch bleibt der Ersatz aus. Im Prüffall mit voller Spur fährt die Streife nach der Freigabe jetzt bis in Hörweite. Offen bleibt der gemeinsame Prüflauf.
 
+## Streifer oder Frontalstoß beim Lenken · #541
+
+Bei 85 km/h in Kassel, Pfeil links von 10.050 bis 10.500 ms, wurde aus dem Streifer bei 20 Bildern je Sekunde ein Frontalstoß. Der erste Kontakt liegt beim Lenken zwischen zwei Bildern, gewertet wurde die Lage danach. Auf gerader Gegenspur grenzt `streiferBeimLenken` in `gegenverkehr.js` die erste Berührung jetzt durch zwölf Halbierungen ein. Zum Trennen der Wagen zählt weiter die volle Überdeckung am Ende des Schritts. Die Lenkung ist unverändert.
+
+Von 48 Reihen mit je zehn Bildfolgen werten noch drei unterschiedlich, vorher 28. Der Rest kommt aus der Glättung des Winkels, die je Bild rechnet. Sie bleibt, wie sie ist ([Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8307447377), [Übergabe](https://github.com/Origamihase/racer/issues/541#issuecomment-8308588678)).
+
+`gegenabbiegen` prüft den Streifer und den echten Frontalstoß bei 20, 30, 60 und 120 Hz mit und ohne Wertung auf Schaden, Rechnung und Weiterfahrt. Auf dem Stand davor schlägt der Streifer bei 20 Hz an. Für jede Wiederholung der Abbiegeprobe beginnen die Fahrzeuggewichte wieder bei null.
+
 ## Schaden bei gerader Fahrt · #541
 
 [Auftrag für Lauf 80](https://github.com/Origamihase/racer/issues/541#issuecomment-8299711192). Die rechteckigen Kästen meldeten schon vor dem Kontakt der Stoßfänger Schaden. Lenkte nur der Nachbar, fehlte sein Winkel. Außerdem konnte ein langer Zeitschritt die Grenze zwischen Auffahren und Streifen überspringen. Jetzt prüfen Verkehr und Gegenverkehr dieselben Umrisse. Bei gerader Annäherung entscheidet der Kontakt an dieser Grenze über die Trefferseite. Zum Trennen zählt weiterhin die tatsächliche Überdeckung.
