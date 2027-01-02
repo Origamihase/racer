@@ -196,6 +196,36 @@ function zaehle(z, c) {
   for (const f of c.farben) z.farben[f] = (z.farben[f] || 0) + 1;
 }
 
+// Beim Einwurf ist die Ziehung bezahlt. F5 und Neustart nehmen diesen Stand, ohne dass
+// die Kugeln noch in der Schale landen. Nur das Heft und offenGeld rechnen so weit voraus.
+function antwortNachFall(R) {
+  const z = { ...R.z, farben: { ...R.z.farben } };
+  zaehle(z, R.faellt);
+  return antwort(R.w, z);
+}
+
+function insHeft(h, R) {
+  const c = R.faellt;
+  h.z++;
+  const key = places[R.a.place].key;
+  h.o[key] = (h.o[key] || 0) + 1;
+  if (c.scam) h.s++;
+  if (c.doppelt) h.d++;
+  for (const f of c.farben) {
+    const fk = c.kammer + ':' + f;
+    h.f[fk] = (h.f[fk] || 0) + 1;
+  }
+  const r = antwortNachFall(R);
+  if (!r) return;
+  const nr = R.w.nr;
+  h.r++;
+  h.v[nr] = (h.v[nr] || 0) + 1;
+  if (r === R.tipp) {
+    h.w++;
+    h.g[nr] = (h.g[nr] || 0) + 1;
+  }
+}
+
 export class Kaugummi {
   /** g: das Spiel (Game). */
   constructor(g) {
@@ -486,6 +516,7 @@ export class Kaugummi {
       gut: w.kaputt ? false : w.farbe ? farben.includes(w.farbe) : !farben.length,
     };
     R.naechste = g.t + Math.min(KG.takt, KG.maximal / w.n);
+    insHeft(heftOf(g.save || {}), R);
     this.rede.gedrueckt(R.letzte);
   }
 
@@ -501,25 +532,13 @@ export class Kaugummi {
     R.faellt = null;
     R.schale.push(c);
     zaehle(z, c);
-    const h = heftOf(g.save || {});
-    h.z++;
-    const key = places[R.a.place].key;
-    h.o[key] = (h.o[key] || 0) + 1;
     if (c.scam) {
-      h.s++;
       this.stats.scam++;
       g.eco.cheer('scambetrug');
       this.say(this.pick(c.kaputt ? KG_TEXT.scamDefekt : KG_TEXT.scam));
     }
-    for (const f of c.farben) {
-      R.items.push({ kammer: c.kammer, f });
-      const fk = c.kammer + ':' + f;
-      h.f[fk] = (h.f[fk] || 0) + 1;
-    }
-    if (c.doppelt) {
-      h.d++;
-      this.say(this.pick(KG_TEXT.doppelt));
-    }
+    for (const f of c.farben) R.items.push({ kammer: c.kammer, f });
+    if (c.doppelt) this.say(this.pick(KG_TEXT.doppelt));
     this.rede.gezogen(c);
     const r = antwort(w, z);
     if (r) this.result(r);
@@ -533,9 +552,7 @@ export class Kaugummi {
   offenGeld() {
     const R = this.run;
     if (!R?.faellt || !R.tipp) return 0;
-    const z = { ...R.z, farben: { ...R.z.farben } };
-    zaehle(z, R.faellt);
-    return antwort(R.w, z) === R.tipp ? R.stake : 0;
+    return antwortNachFall(R) === R.tipp ? R.stake : 0;
   }
 
   result(r) {
@@ -549,10 +566,6 @@ export class Kaugummi {
     R.phaseT = g.t;
     R.bilanz = bilanz(w, R.z);
     this.rede.ausgang(R.bilanz);
-    const h = heftOf(g.save || {});
-    h.r++;
-    const nr = w.nr;
-    h.v[nr] = (h.v[nr] || 0) + 1;
     if (R.kosten > 0) g.ui.money(-R.kosten, 'Kaugummiautomat');
     g.audio?.coin?.();
     // der Höhepunkt der Runde: Der Chat ist so begeistert wie beim Ruf „Schöner Brunnen!“ (Game.brunnenCall)
@@ -560,8 +573,6 @@ export class Kaugummi {
     g.eco.cheer('kaugummi');
     g.hoehepunkt?.();
     if (R.geschafft) {
-      h.w++;
-      h.g[nr] = (h.g[nr] || 0) + 1;
       this.stats.gewonnen++;
       this.say(this.pick(WETTEN_LINES.verloren), R.name);
       g.eco.cheer('wetteGewonnen');
