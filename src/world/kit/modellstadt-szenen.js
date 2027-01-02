@@ -150,7 +150,7 @@ function bahnhof(b) {
   const m = { y0: 0.14, y1: 3.86, z0: -5.2, z1: -11.4, z2: -13.2, z3: vorn + 0.1 };
   treppe(b, 0, 4.4, m.y0, m.z0, m.y1, m.z1, 21, PAL.stone);
   F.quad([-2.2, m.y1, m.z1], [2.2, m.y1, m.z1], [2.2, m.y1, m.z2], [-2.2, m.y1, m.z2], PAL.stone);
-  treppe(b, 0, 4.4, m.y1, m.z2, y, m.z3, 21, PAL.stone);
+  treppe(b, 0, 4.4, m.y1, m.z2, y - 0.02, m.z3, 21, PAL.stone); // (die letzte Stufe liegt unter der Bahnsteigplatte)
   for (const s of [-1, 1]) {
     // Wange: Umriss in der Ebene x = const (b.at dreht die xy-Ebene des Umrisses auf die zy-Ebene)
     b.at(s * 2.45, 0, 0, -Math.PI / 2, () => {
@@ -573,7 +573,7 @@ function angler(b) {
     for (const s of [-1, 1]) F.box(s * (w / 2 + 0.45), y, 0.4, 0.9, hoch + 0.25, d + 0.8, erde, { skip: 'btk' });
     // Beckenboden und blaue Rückwand
     F.quad([-w / 2, y, d / 2 + 0.7], [w / 2, y, d / 2 + 0.7], [w / 2, y, -d / 2], [-w / 2, y, -d / 2], mix(CITY.sand, PAL.water, 0.25));
-    F.rect(0, y, -d / 2 + 0.01, w, hoch + 0.2, mix(PAL.water, CITY.sand, 0.4));
+    F.rect(0, y, -d / 2 + 0.05, w, hoch + 0.2, mix(PAL.water, CITY.sand, 0.4));
     // Gras auf dem Ufer, mit weicher Kante
     const gras = PAL.grass[1];
     F.box(0, o, -d / 2 - 0.4, w + 1.9, 0.14, 0.9, gras, { skip: 'b' });
@@ -1113,14 +1113,14 @@ function feuerwehr(b) {
       // drei Rollläden, darunter der helle Streifen mit dem Namen, die Fenster der Kabine, Türfugen
       for (let i = 0; i < 3; i++) {
         const x = s * (-3.0 + i * 1.55);
-        F.rect(x, 1.72, 1.206, 1.36, 1.16, PAL.steel, { g: [0.8, 0.98] });
-        if (nah) for (let k = 1; k < 6; k++) F.rect(x, 1.72 + k * 0.19, 1.212, 1.36, 0.02, PAL.darkMetal);
+        F.rect(x, 1.72, 1.23, 1.36, 1.16, PAL.steel, { g: [0.8, 0.98] });
+        if (nah) for (let k = 1; k < 6; k++) F.rect(x, 1.72 + k * 0.19, 1.236, 1.36, 0.02, PAL.darkMetal);
       }
       G.rect(s * 2.95, 1.75, 1.186, 1.0, 0.8, PAL.glassDark, { licht: true });
       G.rect(s * 1.7, 1.75, 1.186, 1.1, 0.8, PAL.glassDark, { licht: true });
       if (nah) for (const [x, z] of [[2.36, 1.19], [1.12, 1.16]]) F.rect(s * x, 0.95, z, 0.03, 1.75, PAL.darkMetal);
       if (nah) F.box(s * 3.55, 1.9, 1.32, 0.12, 0.5, 0.2, CITY.ink);
-      for (const x of [-2.5, 2.45]) F.rect(s * x, 0.5, 1.208, 1.5, 0.62, CITY.ink);
+      for (const x of [-2.5, 2.45]) F.rect(s * x, 0.5, 1.23, 1.5, 0.62, CITY.ink);
     });
     schrift.push({ key: 'feuerwehr', x: -1.45, y: 1.38, z: s * 1.225, ry: s > 0 ? 0 : Math.PI, w: 4.4 });
   }
@@ -1291,7 +1291,8 @@ function poller(b) {
     }
   }
   F.lathe(2.6, 0.12, -5.2, [[0.95, 0], [0.95, 0.5], [0.7, 0.75], [0.58, 6.9], [0.78, 7.05], [0.78, 7.3], [0.3, 7.9]], [PAL.darkMetal, PAL.darkMetal, PAL.red, PAL.darkMetal, PAL.darkMetal, PAL.gold], { seg: nah ? 18 : 9 });
-  for (const y of [2.2, 4.4]) F.lathe(2.6, 0.12, -5.2, [[0.71 - y * 0.016, y], [0.705 - (y + 0.8) * 0.016, y + 0.8]], PAL.chalk, { seg: nah ? 18 : 9, top: false });
+  const r = (y) => 0.73 - ((y - 0.75) * 0.12) / 6.15; // (überall 3 cm vor dem roten Schaft, sonst springen die Ringe aus der Ferne)
+  for (const y of [2.2, 4.4]) F.lathe(2.6, 0.12, -5.2, [[r(y), y], [r(y + 0.8), y + 0.8]], PAL.chalk, { seg: nah ? 18 : 9, top: false });
   return { w: 13, d: 9, h: 8.1, schrift: [standtafel(b, 'poller', -2.6, 2.35, -0.75, 4.2, { rand: PAL.signBlue, pfosten: PAL.steel })] };
 }
 
@@ -1396,7 +1397,7 @@ function anbau(b) {
     F.cyl(x, 0.1, -1.3, 0.05, 0.045, 2.5, PAL.steel, { seg: nah ? 7 : 5 });
     b.at(x, 0, -1.3, 0.35, () => {
       F.box(0, 2.0, 0.07, 1.8, 0.42, 0.05, PAL.chalk);
-      F.box(0, 2.04, 0.1, 1.7, 0.34, 0.012, PAL.signBlue, { skip: 'k' });
+      F.box(0, 2.04, 0.115, 1.7, 0.34, 0.012, PAL.signBlue, { skip: 'k' });
     });
   }
   // Turmkran hinter den Platten, am Haken das nächste Dach
@@ -1495,10 +1496,10 @@ function flasche(b) {
   F.lathe(0, 0, 0, [[R * 0.46, 18.4], [R * 0.46, 20.2], [R * 0.4, 20.5]], PAL.signGreen, { seg, bottom: true });
   // Etikett: ein heller Ring mit zwei grünen Rändern (ihre Kanten reichen bis ans Glas), davor das Schriftfeld
   const ring = (r, y0, y1, col) => F.lathe(0, 0, 0, [[R, y0], [r, y0], [r, y1], [R, y1]], col, { seg, top: false });
-  ring(R + 0.03, 3.6, 9.6, PAL.chalk);
-  for (const y of [3.5, 9.5]) ring(R + 0.05, y, y + 0.28, PAL.signGreen);
+  ring(R + 0.05, 3.6, 9.6, PAL.chalk);
+  for (const y of [3.5, 9.5]) ring(R + 0.09, y, y + 0.28, PAL.signGreen);
   // (r: das Feld legt sich um die Flasche, leben.js schriftNetz)
-  return { w: 2 * R, d: 2 * R, h: 20.6, schrift: [{ key: 'etikett', x: 0, y: 6.65, z: 0, ry: 0, w: 9.6, r: R + 0.07 }] };
+  return { w: 2 * R, d: 2 * R, h: 20.6, schrift: [{ key: 'etikett', x: 0, y: 6.65, z: 0, ry: 0, w: 9.6, r: R + 0.09 }] };
 }
 export const SZENEN_BAU = {
   msBahnhof: ['region', {}, bahnhof],

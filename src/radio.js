@@ -72,6 +72,9 @@ export const RADIO = {
  */
 const unterbrochen = (e) => !!e && e.name === 'AbortError';
 
+// Sekunden. 1.800 Bilder zu 1/30 s ergeben aufsummiert knapp weniger als 60 s.
+const EMPFANG_TOLERANZ = 1e-8;
+
 export class Radio {
   /** make: baut das Abspielgerät (im Browser ein <audio>-Element; die Prüfstände geben eine Attrappe). */
   constructor(make = () => new window.Audio()) {
@@ -286,7 +289,7 @@ export class Radio {
    */
   zuEnde() {
     if (this.index < 0 || this.status === 'kein Empfang') return;
-    if (this.gespielt < RADIO.lief) {
+    if (this.gespielt + EMPFANG_TOLERANZ < RADIO.lief) {
       this.failed();
       return;
     }

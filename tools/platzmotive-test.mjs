@@ -44,7 +44,7 @@ const berge = { ...await import('../src/world/kit/ortsbild-fels.js'), langeAnna:
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
-const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen', 'roettle', 'geruest', 'landkirchen', 'wehrbauten', 'schauhaeuser', 'uferbilder', 'marktzeilen', 'turmkirchen', 'grosskirchen', 'stahlglas', 'weissbauten', 'stadthaeuser'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
+const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen', 'roettle', 'geruest', 'landkirchen', 'wehrbauten', 'schauhaeuser', 'uferbilder', 'marktzeilen', 'turmkirchen', 'grosskirchen', 'stahlglas', 'weissbauten', 'stadthaeuser', 'tuerme', 'schlosshoefe', 'concorde'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
 const binz = await import('../src/world/kit/ortsbild-binz.js');
 const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
@@ -425,7 +425,7 @@ const NACH_FOTO = {
   // der Block, aus seiner Mitte steigt der Uhrturm in Stufen auf, an den Ecken Kuppeln
   royalLiver: h => mitte(h) > 0.56 && mitte(h) < 0.7 && breite(h, 0.43) >= 24 && breite(h, 0.43) <= 30 && breite(h, 0.6) >= 7 && breite(h, 0.6) <= 12 && max(h, 0, 0.25) < 0.4,
   // drei Spitzen nebeneinander, die mittlere überragt die beiden anderen
-  wendalinus: h => Math.abs(mitte(h) - 0.5) < 0.05 && max(h, 0.3, 0.42) > 0.76 && max(h, 0.3, 0.42) < 0.9 && max(h, 0.58, 0.7) > 0.76 && max(h, 0.58, 0.7) < 0.9 && min(h, 0.32, 0.68) > 0.45 && max(h, 0, 0.2) > 0.2 && max(h, 0, 0.2) < 0.35,
+  wendalinus: h => Math.abs(mitte(h) - 0.5) < 0.05 && max(h, 0.3, 0.42) > 0.76 && max(h, 0.3, 0.42) < 0.9 && max(h, 0.58, 0.7) > 0.76 && max(h, 0.58, 0.7) < 0.9 && min(h, 0.32, 0.68) > 0.45 && min(h, 0.36, 0.42) < 0.72 && max(h, 0, 0.2) > 0.2 && max(h, 0, 0.2) < 0.35,
   // ein einzelner runder Bau mit flacher Haube und kleiner Laterne, ringsum nur Wiese (der dicke Kopf auf dem Schaft: siehe unten)
   wasserturmMittweida: h => Math.abs(mitte(h) - 0.5) < 0.05 && breite(h, 0.75) >= 20 && breite(h, 0.75) <= 26 && breite(h, 0.9) <= 6 && max(h, 0, 0.15) < 0.12,
   // links die riesige Halle, rechts der Turm
@@ -564,6 +564,26 @@ const NACH_FOTO = {
   kircheHaunetal: h => mitte(h) > 0.81 && mitte(h) < 0.89 && breite(h, 0.8) <= 3 && breite(h, 0.65) >= 4 && breite(h, 0.65) <= 7 && max(h, 0, 0.33) < 0.4 && min(h, 0.34, 0.41) < 0.1 && min(h, 0.43, 0.75) > 0.4 && max(h, 0.43, 0.75) < 0.5,
   // drei Stufen: Chor, Schiff und der breite Turm mit seinem Satteldach
   kircheHaverslev: h => mitte(h) > 0.7 && mitte(h) < 0.82 && breite(h, 0.95) >= 10 && breite(h, 0.95) <= 12 && max(h, 0, 0.21) > 0.38 && max(h, 0, 0.21) < 0.48 && max(h, 0.25, 0.6) > 0.5 && max(h, 0.25, 0.6) < 0.58 && max(h, 0.93, 1) < 0.3,
+  // links die Vorhalle, in der Mitte das gewalmte Dach, rechts der Turm mit seinem spitzen Helm
+  kircheHemmoor: h => mitte(h) > 0.82 && mitte(h) < 0.9 && breite(h, 0.58) >= 7 && breite(h, 0.58) <= 9 && max(h, 0, 0.7) > 0.39 && max(h, 0, 0.7) < 0.46 && min(h, 0.35, 0.6) > 0.34 && max(h, 0.03, 0.15) < 0.24 && max(h, 0.95, 1) < 0.1,
+  // in der Mitte der schlanke weiße Turm, links und rechts davon je ein niedriges Haus mit seinem Giebel
+  leuchtturmHirtshals: h => Math.abs(mitte(h) - 0.49) < 0.03 && breite(h, 0.9) >= 5 && breite(h, 0.9) <= 7 && max(h, 0, 0.4) < 0.3 && max(h, 0.6, 1) < 0.3 && min(h, 0.15, 0.3) > 0.2 && min(h, 0.7, 0.85) > 0.2 && h[0] < 0.1 && h[39] < 0.1 && max(h, 0.3, 0.38) < 0.14,
+  // links die Burg mit ihrem Treppenturm, rechts der Hexenturm: über dem dicken Schaft ein schmaler Aufsatz mit Kegeldach
+  hexenturmIdstein: h => mitte(h) > 0.62 && mitte(h) < 0.68 && breite(h, 0.7) >= 9 && breite(h, 0.7) <= 11 && breite(h, 0.5) >= 13 && breite(h, 0.5) <= 15 && max(h, 0, 0.38) > 0.28 && max(h, 0, 0.38) < 0.34 && max(h, 0.85, 1) < 0.08,
+  // der hohe Turm mit dem achteckigen Glockengeschoss in der Mitte, zu beiden Seiten fällt das Kirchendach ab
+  kirchturmKehrig: h => Math.abs(mitte(h) - 0.48) < 0.04 && breite(h, 0.68) >= 15 && breite(h, 0.68) <= 18 && breite(h, 0.9) <= 4 && max(h, 0, 0.2) < 0.28 && min(h, 0, 0.2) > 0.16 && max(h, 0.75, 1) < 0.3 && min(h, 0.75, 0.95) > 0.16,
+  // links das lange Dach der kleinen Häuser, dann der runde Turm mit seiner Haube, rechts die gerade Stadtmauer
+  muehlenturmKranenburg: h => mitte(h) > 0.5 && mitte(h) < 0.58 && breite(h, 0.7) >= 8 && breite(h, 0.7) <= 10 && max(h, 0, 0.34) < 0.33 && min(h, 0, 0.34) > 0.27 && max(h, 0.7, 1) < 0.23 && min(h, 0.7, 1) > 0.17,
+  // links das hohe Leitwerk, dann der lange gerade Rumpf, rechts dahinter die Halle
+  concordeHermeskeil: h => mitte(h) < 0.12 && min(h, 0.25, 0.75) > 0.5 && max(h, 0.25, 0.75) < 0.62 && min(h, 0.78, 1) > 0.72 && max(h, 0.78, 1) < 0.84 && h[0] > 0.45 && h[0] < 0.57,
+  // links der hohe geschweifte Giebel, in der Mitte das kleinere Haus, rechts der Turm mit der großen Zwiebel
+  schlossIllertissen: h => mitte(h) > 0.74 && mitte(h) < 0.84 && max(h, 0.15, 0.32) > 0.78 && max(h, 0.15, 0.32) < 0.87 && breite(h, 0.9) >= 5 && breite(h, 0.9) <= 7 && min(h, 0.4, 0.56) > 0.5 && max(h, 0.4, 0.56) < 0.7 && max(h, 0.62, 0.68) < 0.45 && h[0] < 0.15 && h[39] < 0.15,
+  // ein langes Dach zwischen zwei gleichen Walmen
+  schlossIsmaning: h => breite(h, 0.8) >= 34 && Math.abs(h[0] - h[39]) < 0.02 && h[0] > 0.6 && h[0] < 0.7 && h[4] > 0.9 && h[35] > 0.9 && min(h, 0.15, 0.85) > 0.82 && max(h, 0.15, 0.3) < 0.96,
+  // zwei Kegeldächer links und rechts über dem langen Dach, dann eine Lücke und der Giebel daneben
+  schlossJettingen: h => max(h, 0, 0.12) > 0.95 && max(h, 0.62, 0.72) > 0.95 && min(h, 0.18, 0.56) > 0.8 && max(h, 0.18, 0.56) < 0.93 && h[31] < 0.1 && max(h, 0.8, 1) > 0.52 && max(h, 0.8, 1) < 0.64,
+  // drei geschweifte Turmhauben, zwischen den beiden rechten das hohe Walmdach, daneben die niedrige Vorburg
+  schlossDyck: h => mitte(h) > 0.42 && mitte(h) < 0.55 && max(h, 0.03, 0.12) > 0.85 && max(h, 0.03, 0.12) < 0.95 && min(h, 0.15, 0.3) > 0.72 && max(h, 0.21, 0.3) < 0.84 && min(h, 0.5, 0.67) > 0.85 && max(h, 0.75, 0.8) > 0.84 && max(h, 0.84, 1) < 0.5 && min(h, 0.84, 1) > 0.34 && h[0] < 0.2,
 };
 const teilUmriss = (teil, lod) => { const h = umriss(bauen(teil, lod).flaechen); return h.map(y => y / hoechste(h)); };
 for (const lod of [0, 1]) {
@@ -943,10 +963,83 @@ for (const lod of [0, 1]) {
         pruefe(-x0 < halb + 1e-3 && x1 < halb + 1e-3, `${n}, ${lage}: reicht von ${x0.toFixed(2)} bis ${x1.toFixed(2)} m, angemeldet sind ±${halb}`);
       }
     }
+    // ---- 15. Runde 9 vom 2.1.2027
+    {
+      const farbe = (bau, o) => linear(strahl(bau, o)[0]?.f.col ?? 0);
+      const hell = ([r, g, b]) => Math.min(r, g, b);
+      const tiefe = (bau, x, y) => strahl(bau, [x, y, 40])[0]?.punkt[2] ?? -99;
+      const zahl = q => q.map(x => x.toFixed(2)).join(' ');
+      // Hemmoor: rot verputzter Turm, darüber das dunkle Glockengeschoss aus Brettern
+      const ansgar = von('kircheHemmoor');
+      const [putz, bretter] = [[11.2, 8], [11.6, 16.9]].map(([x, y]) => farbe(ansgar, [x, y, 40]));
+      pruefe(putz[0] > 2 * putz[2] && bretter[0] < 0.5 * putz[0], `Hemmoor, ${lage}: Der Turm ist nicht rot oder sein Glockengeschoss nicht dunkel (${zahl(putz)}, ${zahl(bretter)})`);
+      // Hirtshals: weißer Schaft, oben leuchtet Glas
+      const fyr = von('leuchtturmHirtshals');
+      pruefe(hell(farbe(fyr, [1, 15, 40])) > 0.5 && strahl(fyr, [0.5, 31.2, 40])[0]?.f.eimer === 'G', `Hirtshals, ${lage}: Der Schaft ist nicht weiß oder die Laterne hat kein Glas`);
+      // Idstein: Der Kranz ragt über den Schaft hinaus, der Aufsatz darüber ist viel schmaler
+      const hexen = von('hexenturmIdstein');
+      const [schaft, kranz, aufsatz] = [14.5, 24.9, 27.5].map(y => tiefe(hexen, 7, y));
+      pruefe(kranz - schaft > 0.3 && kranz - aufsatz > 2.2, `Idstein, ${lage}: Der Turm ist nicht abgestuft (${zahl([schaft, kranz, aufsatz])})`);
+      // Kehrig: Das Glockengeschoss ist achteckig, das Geschoss mit der Uhr darunter viereckig
+      const kastor = von('kirchturmKehrig');
+      const [eckig, acht] = [20.2, 31.4].map(y => tiefe(kastor, 0.2, y) - tiefe(kastor, 3, y));
+      pruefe(Math.abs(eckig) < 0.9 && acht > 1, `Kehrig, ${lage}: Das Glockengeschoss ist nicht achteckig (${zahl([eckig, acht])})`);
+      // Kranenburg: runder Turm aus Backstein unter grauer Haube
+      const kranich = von('muehlenturmKranenburg');
+      const [ziegelrot, haube] = [[3.4, 11], [1.6, 22.6]].map(([x, y]) => farbe(kranich, [x, y, 40]));
+      pruefe(tiefe(kranich, 1.6, 11) - tiefe(kranich, 5.6, 11) > 1.5 && ziegelrot[0] > 2 * ziegelrot[2] && haube[0] < 1.4 * haube[2], `Kranenburg, ${lage}: Der Turm ist nicht rund und rot oder die Haube nicht grau (${zahl(ziegelrot)}, ${zahl(haube)})`);
+      // Hermeskeil: Unter dem Rumpf ist Luft, an der Seite läuft das rote Band entlang
+      const concorde = von('concordeHermeskeil');
+      const band = Array.from({ length: 30 }, (_, i) => farbe(concorde, [-2.2, 3.5 + i * 0.1, 40])).some(([r, g]) => r > 3 * g);
+      pruefe(band && tiefe(concorde, -3, 2.4) < -11, `Hermeskeil, ${lage}: Dem Flugzeug fehlt das rote Band oder es steht auf dem Boden (${tiefe(concorde, -3, 2.4).toFixed(1)})`);
+      // Illertissen: weißes Schloss auf grünem Berg, die Zwiebel ist dunkel
+      const voehlin = von('schlossIllertissen');
+      const [berg, weiss, zwiebel] = [[-4, 3], [-11.6, 21], [12.8, 31]].map(([x, y]) => farbe(voehlin, [x, y, 40]));
+      pruefe(berg[1] > 1.15 * berg[0] && hell(weiss) > 0.5 && hell(zwiebel) < 0.1, `Illertissen, ${lage}: Berg, Giebel oder Zwiebel haben die falsche Farbe (${[berg, weiss, zwiebel].map(zahl)})`);
+      // Ismaning: Die Flügel stehen weit vor dem Mittelbau, alles ist gelb
+      const isar = von('schlossIsmaning');
+      const [gr, , gb] = farbe(isar, [16.9, 3.5, 40]);
+      pruefe([-16.9, 16.9].every(x => tiefe(isar, x, 3.5) - tiefe(isar, 4, 3.5) > 8) && gr > 1.5 * gb, `Ismaning, ${lage}: Zwischen den gelben Flügeln ist kein Hof`);
+      // Jettingen: runde Ecktürme mit grauen Kegeln neben dem braunen Dach
+      const mindel = von('schlossJettingen');
+      const [kegel, walm] = [[8.4, 17], [-5.3, 17.6]].map(([x, y]) => farbe(mindel, [x, y, 40]));
+      pruefe([-19, 8.4].every(x => tiefe(mindel, x, 7.5) - tiefe(mindel, x + 2.5, 7.5) > 1) && kegel[0] < 1.15 * kegel[2] && walm[0] > 1.2 * walm[2], `Jettingen, ${lage}: Die Ecktürme sind nicht rund oder die Dächer haben die falsche Farbe (${zahl(kegel)}, ${zahl(walm)})`);
+      // Jüchen: gelbe Wände, davor der Wassergraben
+      const dyck = von('schlossDyck');
+      const gelb = Array.from({ length: 40 }, (_, i) => farbe(dyck, [-17 + i * 0.8, 7.5, 40])).filter(([r, , b]) => r > 1.7 * b).length;
+      pruefe(gelb > 30 && dyck.some(f => f.eimer === 'W'), `Jüchen, ${lage}: Die Wände sind nicht gelb (${gelb} von 40) oder der Wassergraben fehlt`);
+      // Breite und Tiefe wie in Runde 8. In Ismaning standen die Fenster der Flügel beim Bauen neun Meter vor dem Platz
+      for (const n of ['kircheHemmoor', 'leuchtturmHirtshals', 'hexenturmIdstein', 'kirchturmKehrig', 'muehlenturmKranenburg', 'concordeHermeskeil', 'schlossIllertissen', 'schlossIsmaning', 'schlossJettingen', 'schlossDyck']) {
+        const punkte = von(n).flatMap(f => f.punkte);
+        const [[x0, x1], [z0, z1]] = [0, 2].map(i => spanne(punkte, i));
+        const halb = nachFoto[n].w / 2;
+        pruefe(-x0 < halb + 1e-3 && x1 < halb + 1e-3, `${n}, ${lage}: reicht von ${x0.toFixed(2)} bis ${x1.toFixed(2)} m, angemeldet sind ±${halb}`);
+        pruefe(z0 > -18.65 && z1 < 1e-3, `${n}, ${lage}: reicht in der Tiefe von ${z0.toFixed(2)} bis ${z1.toFixed(2)} m`);
+      }
+    }
   }
 }
 
-// ---- 15. Quelltext -------------------------------------------------------------------------------------------------------------
+// ---- 16. Keine zwei Farben in derselben Ebene oder zu dicht hintereinander, von der Straße gesehen ------------------------------------
+// In Gmund lagen die Stützen der Kaminhaube 4 cm hoch in der Wand des Kamins. buendig-test lässt je Wahrzeichen 0,35 m² durch und sieht nicht
+// von unten hin, deshalb fiel das keiner Prüfung auf. Beim Bau von Runde 9 fand diese hier acht weitere Stellen an sieben Orten, die größte unter den Dächern
+// von Schloss Dyck (308 Bildpunkte). Vorerst nur für die dreißig Orte der Runden 7 bis 9; an 73 älteren liegt noch etwas.
+// In Ismaning standen die Scheiben 5 mm vor dem Rahmen. Das sind zwei Ebenen, auf der Grafikkarte flackerten sie trotzdem ab etwa 130 m.
+// Deshalb zählen auch Lagen, die keine 8,5 mm auseinander sind (BAUREGELN: 1 bis 2 cm). Zehn Bildpunkte bleiben für Beulen im Teig des Donuts
+{
+  const { flaechen, gesetzt, flimmern } = await import('./lib/ebenen.mjs');
+  const { STREET } = await import('../src/world/kit/layout.js');
+  const augen = Array.from({ length: 41 }, (_, i) => [STREET.eye, STREET.eyeY, i * 4 - 80]);
+  for (const ort of ['Arnhem', 'Ellwangen', 'Eltville am Rhein', 'Erlensee', 'Essen', 'Flörsheim am Main', 'Fränkisch-Crumbach', 'Fredericksburg (Texas)', 'Friedrichshafen', 'Geiselwind', 'Gmund am Tegernsee', 'Hagen', 'Haunetal', 'Haverslev',
+    'Hemmoor', 'Hermeskeil', 'Hirtshals', 'Idstein', 'Illertissen', 'Inglewood', 'Ismaning', 'Jettingen', 'Jüchen', 'Kehrig', 'Kranenburg', 'Molde', 'Petersberg', 'Romanshorn', 'Santa Monica', 'Siegen']) for (const fern of [false, true]) {
+    const tris = gesetzt(flaechen(kit.landmarks.geo('platz-' + ort, fern)), { x: 32, ry: -Math.PI / 2 });
+    for (const [spalt, grenze, was] of [[0.0003, 1, 'liegen in derselben Ebene'], [0.0085, 10, 'liegen keine 8,5 mm auseinander']]) {
+      const { px, wo } = flimmern(tris, augen, STREET.top, spalt);
+      pruefe(px < grenze, `${ort}, ${fern ? 'fern' : 'nah'}: Zwei Farben ${was}, ${px.toFixed(1)} Bildpunkte, die größte Stelle bei ${wo}`);
+    }
+  }
+}
+// ---- 17. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');
 const orte = lies('ortsbilder.js');
 pruefe(/import \{[^}]*segel[^}]*wasserfall[^}]*\} from '\.\/ortsbild-wasser\.js'/.test(orte), 'ortsbilder.js holt Schiffe und Wasserfälle aus ortsbild-wasser.js');

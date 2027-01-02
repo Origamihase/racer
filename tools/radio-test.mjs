@@ -453,6 +453,8 @@ for (const [i, S] of RADIO.stations.entries()) {
       ['65 s Empfang, 5 s ohne Daten, 2 s Empfang, Ende', 0, [65, -5, 2], true],
       ['11 s Anlauf, 50 s Empfang, Ende', 11, [50], false],
       ['40 s Empfang, 5 s ohne Daten, 19 s Empfang, Ende', 0, [40, -5, 19], false],
+      ['genau 60 s Empfang, Ende', 0, [RADIO.lief], true],
+      ['zweimal 30 s Empfang mit 4 s Pause, Ende', 0, [30, -4, 30], true],
       ['40 s Empfang, 5 s ohne Daten, 21 s Empfang, Ende', 0, [40, -5, 21], true],
     ]) {
       const f = neu(anlauf);
@@ -986,6 +988,49 @@ for (const S of RADIO.stations.filter((x) => x.song)) {
     ok(A.g.radioId === 'pushdontblush', `S4: radioId ${A.g.radioId}`);
     A.sp.stopAll();
   }
+  // #541. Der Stream wechselt vor, während oder nach der Abschlussansage.
+  // Das nächste Lied wartet dann auch nicht mehr auf seine eigene Ansage.
+  for (const art of [0, 0.3, 0.55, 0.65, 1, 'wartet', 'danach', 'aus']) for (const ende of ['neu', 'quit', 'tab']) {
+    const A = stand();
+    const { S, g, r, sp } = A;
+    const name = 'Liedwechsel ' + art + ' / ' + ende;
+    ok(A.ruhig(), name + ' kein ruhiger Augenblick');
+    r.cueNext = true;
+    r.tune(banane);
+    A.el().emit('playing');
+    if (art === 'wartet') sp.say('Ein Moment, bitte.', 'board', { priority: true });
+    A.el().emit('ended');
+    await Promise.resolve();
+    ok(r.status === 'ansage' && r.station?.id === 'pushdontblush', name + ' nächstes Lied wartet nicht');
+    const t = typeof art === 'number' ? art : 1;
+    if (t) S.step(t);
+    for (let j = 0; j < t * 60; j++) r.update(1 / 60);
+    if (art === 'wartet') ok(sp.queue.some(q => q.text === A.said[0]), name + ' Abschlussansage wartet nicht');
+    else if (t > 0.6) ok(A.bisAnsage(RADIO_ANSAGE.bananensaftEnde), name + ' Abschlussansage fehlt');
+    if (art === 'danach') sp.cancelCurrent();
+    if (art === 'aus') A.umschalten();
+    const n = A.el().played.length;
+    sp.pause(true);
+    if (ende === 'tab') r.hold(true);
+    for (let j = 0; j < 60; j++) r.update(1 / 60, { paused: true });
+    if (ende === 'neu') g.start({ upgrades: {}, best: {}, wallet: 0 });
+    else g.end(ende);
+    if (ende === 'tab') {
+      ok(A.el().paused && A.el().played.length === n, name + ' im Hintergrund losgespielt');
+      r.hold(false);
+    }
+    await Promise.resolve();
+    if (art === 'aus') ok(A.el().paused && r.status === 'aus' && A.el().played.length === n, name + ' wieder eingeschaltet');
+    else {
+      ok(!g.radioDone && !A.el().paused && r.station?.id === 'pushdontblush' && A.el().played.length === n + 1,
+        name + ' wartet nach dem Wechsel oder startet mehrfach, ' + r.status + ', Starts ' + (A.el().played.length - n));
+      A.el().emit('playing');
+      for (let j = 0; j < 60; j++) r.update(1 / 60);
+      ok(A.el().volume > 0.5 * RADIO.vol, name + ' bleibt stumm');
+    }
+    sp.stopAll();
+  }
+
   // P5: auf Bananensaft Boost geschaltet, die Ansage wartet noch – der Stream beginnt neu (Game.start) oder endet
   // (Game.end): Das Lied wartet nicht mehr auf eine Ansage, die nie kommt
   // (die Klasse dahinter: speech.stopAll wirft die Warteschlange weg – jeder wartende Satz bekommt onDrop, wie say es

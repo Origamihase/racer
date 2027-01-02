@@ -1081,8 +1081,10 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve, doerfer = [],
   if (X[0].rails) {
     const railRange = railSpans(sec, prev, next, sa, sb);
     for (const side of [-1, 1]) {
+      // Die rechte Planke der Auffahrt endet an der separat gebauten Autobahn.
+      const bisAutobahn = side > 0 && sec.kind === 'auf' && next?.kind === 'ab' && sb === sec.s1;
       for (const [r0, r1, endA, endB] of railRange[side < 0 ? 0 : 1]) {
-        railStrip(rails, posts, ss, X, O, Z, side, r0, r1, endA, endB, sRef);
+        railStrip(rails, posts, ss, X, O, side, r0, r1, endA, endB, sRef, bisAutobahn);
       }
     }
   }
@@ -1514,15 +1516,29 @@ function railSpans(sec, prev, next, sa, sb) {
   return [clip(l0, l1, eL0, eL1), clip(r0, r1, eR0, eR1)];
 }
 
+// Die fünf Flächen sind für alle Pfosten gleich. Nur Lage und Index ändern sich.
+const pfosten = new GeoBuf({ color: true, uv: false });
+boxInto(pfosten, 0, 0.4, 0, 0.05, 0.4, 0.035, COL.post);
+function plankenpfosten(posts, x, z) {
+  const { pos, nrm, col, idx } = pfosten;
+  const start = posts.count;
+  for (let i = 0; i < pos.length; i += 3) {
+    posts.vert(x + pos[i], pos[i + 1], z + pos[i + 2], nrm[i], nrm[i + 1], nrm[i + 2]);
+    posts.color(col[i], col[i + 1], col[i + 2]);
+  }
+  for (let i = 0; i < idx.length; i += 3) posts.tri(start + idx[i], start + idx[i + 1], start + idx[i + 2]);
+}
+
 /** Schutzplanke (W-Profil wie an der Autobahn) mit Pfosten alle 2 m; Endstücke senken sich auf 4 m in den Boden. */
-function railStrip(rails, posts, ss, X, O, Z, side, s0, s1, endA, endB, sRef) {
+function railStrip(rails, posts, ss, X, O, side, s0, s1, endA, endB, sRef, bisAutobahn) {
   const y0 = 0.52;
   const y1 = 0.84;
   // eigene Stützstellen im Bereich [s0, s1] (die Endstücke brauchen feine Schritte)
   const pts = [];
+  // Beide Durchgänge laufen vorwärts. Den Querschnitt nur am Anfang neu suchen.
+  let i = 0;
   const at = (s) => {
     // lineare Interpolation der vorberechneten Querschnitte
-    let i = 0;
     while (i < ss.length - 2 && ss[i + 1] < s) i++;
     const t = Math.min(1, Math.max(0, (s - ss[i]) / Math.max(1e-6, ss[i + 1] - ss[i])));
     const xa = side < 0 ? X[i].aL - RAIL_OUT : X[i].aR + X[i].railOutR;
@@ -1565,11 +1581,14 @@ function railStrip(rails, posts, ss, X, O, Z, side, s0, s1, endA, endB, sRef) {
     }
     prev = { a, b, c, d };
   }
-  // Pfosten auf geraden Metern (wie an der Autobahn), nicht auf den Endstücken
+  // Der Pfosten auf der Stückgrenze gehört dem Folgestück. Nur an der
+  // Autobahn baut kein Folgestück diesen letzten Pfosten der Auffahrt.
+  i = 0;
   for (let s = Math.ceil(s0 / 2) * 2; s <= s1; s += 2) {
+    if (s === s1 && !bisAutobahn) break;
     if ((endA && s - s0 < 3) || (endB && s1 - s < 3)) continue;
     // Pfosten 0,17 m hinter der Planke (wie an der Autobahn)
-    boxInto(posts, at(s) + side * 0.17, 0.4, -(s - sRef), 0.05, 0.4, 0.035, COL.post);
+    plankenpfosten(posts, at(s) + side * 0.17, -(s - sRef));
   }
 }
 

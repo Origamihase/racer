@@ -453,10 +453,10 @@ function berg(b, offen) {
     }, NADEL);
   }
   // Seite zur Straße: Stützmauer mit dem Tunnelportal; b.at dreht die xy-Ebene des Umrisses auf die Ebene x = 0
-  // (sie endet 2 cm hinter der Schnittfläche: Mit ihr in einer Ebene flimmerten Stein und Holz ineinander)
+  // (sie endet 5 cm hinter der Schnittfläche: Mit ihr in einer Ebene flimmerten Stein und Holz ineinander)
   b.at(0, 0, 0, -Math.PI / 2, () => {
     const n = nah ? 20 : 10;
-    const ende = vorn - 0.02;
+    const ende = vorn - 0.05;
     const rand = [];
     for (let i = 0; i <= n; i++) {
       const z = hinten + ((ende - hinten) * i) / n;
@@ -504,10 +504,10 @@ function berg(b, offen) {
   }
   // Schnittkante: Grasnarbe, Gips, Fliegengitter, Holz
   const zf = vorn;
-  schnitt(b, zf + 0.02, 0, 0.3, PAL.grass[2]);
-  schnitt(b, zf + 0.02, 0.3, 0.85, PAL.chalk);
+  schnitt(b, zf + 0.05, 0, 0.3, PAL.grass[2]);
+  schnitt(b, zf + 0.05, 0.3, 0.85, PAL.chalk);
   // (das Gitter reicht ein Stück vor die Platte: Bündig sähe man schräg von der Seite durch den Spalt)
-  schnitt(b, zf + 0.02, 0.85, 1.4, PAL.steel);
+  schnitt(b, zf + 0.05, 0.85, 1.4, PAL.steel);
   // Platte des Anlagenrands mit den beiden Regalen
   const n = nah ? 24 : 10;
   const pts = [[0, 0]];

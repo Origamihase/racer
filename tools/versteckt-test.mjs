@@ -17,7 +17,7 @@ merken(Bau);
 const VERDECKT = {
   herkules: 1, 'platz-Basel': 2, 'platz-Berchtesgaden': 1, 'platz-Binz': 1, 'hinten-Graz': 1, 'platz-Hilpoltstein': 1, 'platz-Monheim': 1,
   'platz-Narbonne': 2, 'platz-Teplice': 1, 'platz-Wetzlar': 1, flughafen: 1, 'platz-Bad Hersfeld': 4, 'platz-Feldkirch': 1, 'platz-Genf': 1,
-  'platz-Graz': 1, 'platz-Heidelberg': 1, 'platz-Hermeskeil': 1, 'platz-Ludwigshafen': 4, 'platz-München': 1, 'platz-Neuwied': 1, 'platz-Rendsburg': 1,
+  'platz-Graz': 1, 'platz-Heidelberg': 1, 'platz-Ludwigshafen': 4, 'platz-München': 1, 'platz-Neuwied': 1, 'platz-Rendsburg': 1,
   'platz-Salzburg': 2, 'platz-Schweinfurt': 2, 'platz-Wüstenrot': 1,
   oldTownRow: 3, 'shopToys-platz': 1, 'shopToys-kai': 1, 'shopToys-kai-platz': 1, 'cinema@kino-gross': 1, 'shopBakery@gruenderzeit-gross': 1,
   'shopIce@barock-gross': 1, 'townHouse2@barock-gross': 1, 'shopBakery@schiefer-gross': 1, 'shopDoner@schiefer-gross': 1, 'shopCafe@schiefer-gross': 1,

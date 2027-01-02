@@ -403,8 +403,8 @@ function fuelPump(b, x, y0, z, near) {
   b.at(x, y0, z, 0, () => {
     for (const s of [-1, 1]) {
       b.at(0, 0, s * d / 2, s > 0 ? 0 : Math.PI, () => {
-        G.rect(-0.08, 0.78, 0.003, 0.44, 0.42, mix(C.screen, 0xffffff, 0.6), { k: lift });
-        G.rect(-0.08, 0.815, 0.005, 0.37, 0.35, C.screen, { g: [1.18, 0.82] });
+        G.rect(-0.08, 0.78, 0.01, 0.44, 0.42, mix(C.screen, 0xffffff, 0.6), { k: lift });
+        G.rect(-0.08, 0.815, 0.02, 0.37, 0.35, C.screen, { g: [1.18, 0.82] });
       });
       hose(b, s, s * w / 2, 1.02, s * 0.14, s, 0.18, 0.55);
     }
@@ -709,7 +709,7 @@ export function postScreen(kind) {
   const sw = ww * 0.74;
   const sy = POST_DIM.y0 + hh - 0.42 - sh;
   const z = POST_DIM.dd / 2;
-  return { frame: { y: sy, z: z + 0.002, w: sw, h: sh }, y: sy + 0.035, z: z + 0.004, w: sw - 0.07, h: sh - 0.07 };
+  return { frame: { y: sy, z: z + 0.01, w: sw, h: sh }, y: sy + 0.035, z: z + 0.02, w: sw - 0.07, h: sh - 0.07 };
 }
 
 /**
@@ -1163,7 +1163,7 @@ defs.ladepark = {
       const body = (y, w, hh, d, seg) => F.rbox(0, y, 0, w, hh, d, 0.07, C.body, { seg });
       b.at(x, ROW.y, ROW.z, 0, () => chargePost(b, kind, near, body, bare, parkedPorts(x), x < 0 ? 1 : -1));
       F.cyl(x, 0.05, -4.6, 0.14, 0.14, 0.85, C.mustard, { seg: near ? 10 : 5 });
-      if (near) F.cyl(x, 0.75, -4.6, 0.142, 0.142, 0.06, C.white, { seg: 10, top: false });
+      if (near) F.cyl(x, 0.75, -4.6, 0.15, 0.15, 0.06, C.white, { seg: 10, top: false });
     }
     // Verteilerkasten hinten rechts, Rasen mit Bäumchen, Bank und Eimer an der ersten Bucht
     F.rbox(6.5, 0, -9.75, 3.0, 2.5, 2.5, 0.12, C.cabinet, { seg: 1 });

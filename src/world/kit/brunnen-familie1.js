@@ -649,7 +649,7 @@ defs.fountainBoss = {
           const w = fw * 0.5;
           const ah = h * 0.62;
           const pts = [[-w / 2, 0.3], [w / 2, 0.3], [w / 2, 0.3 + ah * 0.6], [0, 0.3 + ah], [-w / 2, 0.3 + ah * 0.6]];
-          F.extrude(pts, 0.012, 0.014, mix(accent[k], CITY.ink, 0.25), { caps: 'f', sides: false, g: [0.9, 1.1] });
+          F.extrude(pts, 0.012, near ? 0.014 : 0.03, mix(accent[k], CITY.ink, 0.25), { caps: 'f', sides: false, g: [0.9, 1.1] });
           if (near && k < 3) F.ball(0, 0.3 + ah * 0.22, 0.02, w * 0.2, CITY.gold, { ws: 8, hs: 4, sz: 0.4 });
         });
         // Fialen auf den Ecken
