@@ -195,6 +195,26 @@ const pickW = (list, rnd) => {
   return list[list.length - 1][0];
 };
 
+// Beim Lenken kann der erste Kontakt zwischen zwei Bildern liegen. Für die
+// Wertung zählt die Lage bei der Berührung. Zum Trennen der Wagen braucht
+// Player.collide weiterhin die volle Überdeckung am Ende des Schritts.
+function streiferBeimLenken(p, vorher, c, dx, ds, davor, kontakt) {
+  const wagen = { w: p.w, len: p.len, yaw: vorher.yaw };
+  const quer = c.xPrev - vorher.x;
+  let frei = 0, trifft = 1, erster = kontakt;
+  // Zwölf Halbierungen grenzen selbst vier Meter auf einen Millimeter ein.
+  for (let i = 0; i < 12; i++) {
+    const k = (frei + trifft) / 2;
+    wagen.yaw = vorher.yaw + k * ((p.yaw || 0) - vorher.yaw);
+    const an = fahrzeugKontakt(wagen, c, quer + k * (dx - quer), davor + k * (ds - davor), davor);
+    if (an) {
+      trifft = k;
+      erster = an;
+    } else frei = k;
+  }
+  return erster.lonOverlap > erster.latOverlap * KONTAKT.seitenFaktor;
+}
+
 export class Gegenverkehr {
   /**
    * @param {THREE.Object3D|null} parent Szene (null: ohne Bild, Node-Tests)
@@ -337,8 +357,7 @@ export class Gegenverkehr {
     // Hinter dem Laden sieht die Kamera fast 300 m weit. Die Schlange und das
     // Entfernen der Wagen müssen dieselbe Grenze benutzen, auch beim Ausparken.
     const hinten = sP - (this.platz ? XXL_BEHIND : GEGEN.behind);
-    const sPrev = this.pPrev ?? sP;
-    this.pPrev = sP;
+    const vorher = this.pPrev ??= { s: sP, x: player.x, yaw: player.yaw || 0 };
     // Nachschub: der nächste weit voraus, wenn der vorige weit genug herangekommen ist
     const here = twoWay(trip.section);
     if (here && trip.section.kind !== 'term' && !this.folge && this.cars.length < GEGEN.max) {
@@ -441,6 +460,8 @@ export class Gegenverkehr {
       c.acc = dt > 0 ? (v - c.speed) / dt : 0;
       c.speed = v;
       c.sPrev = c.s;
+      c.xPrev = c.x;
+      c.mPrev = c.m;
       // (weg: gefahrene Meter; schräg über den Brunnenplatz kommt er längs der Straße um weniger voran. Nach einem
       // Frontal-Rempler federt er ein Stück zurück)
       const weg = (c.speed - c.back) * dt;
@@ -479,12 +500,16 @@ export class Gegenverkehr {
     for (const c of this.cars) {
       const dx = c.x - player.x;
       const ds = c.s - sP;
-      const before = c.sPrev - sPrev;
+      const before = c.sPrev - vorher.s;
       const kontakt = fahrzeugKontakt(player, c, dx, ds, before);
       if (kontakt) {
         // Im Bogen mit belegtem Straßenrand bleibt nur Platz zum Anhalten.
         const amRand = c.bogen?.weg < 0 && dx > 0 && player.x - kontakt.latOverlap < player.limits?.left;
         const naehert = ds > 0 && before > ds && !c.hit;
+        // Auf gerader Gegenspur. Bei geradem Spieler entscheidet schon fahrzeugKontakt.
+        if (naehert && kontakt.sideHit === undefined && !c.bogen && !c.m && !c.mPrev) {
+          kontakt.sideHit = streiferBeimLenken(player, vorher, c, dx, ds, before, kontakt);
+        }
         const headOn = naehert && kontakt.sideHit !== undefined
           ? !kontakt.sideHit
           : before > 0 && ((c.len + player.len) / 2 - before <= KONTAKT.laengs || (amRand && naehert));
@@ -509,6 +534,9 @@ export class Gegenverkehr {
         this.events.push({ type: 'crash', car: proxy, ds, dx, ...kontakt, headOn, closing });
       } else c.hit = false;
     }
+    vorher.s = sP;
+    vorher.x = player.x;
+    vorher.yaw = player.yaw || 0;
     this.place(trip, sP, shears);
     return this.events;
   }
