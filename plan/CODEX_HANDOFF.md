@@ -126,6 +126,12 @@ Build, ESLint und alle elf von `--geaendert` ermittelten Prüfstände grün. Gep
 
 Beim breiteren lokalen Lauf erreichten die vier Teile von `citykit-orte` und `platzladen-orte` unter paralleler Last die Grenze von 900 Sekunden. `startorte` war nach der Wiederholung in 797 Sekunden grün. [Abgesprochen](https://github.com/Origamihase/racer/issues/541#issuecomment-8263288076) ist der vollständige Lauf im gemeinsamen PR. Vor dem Merge auch Browser, Safari, Szenen, Dauerfahrt und Rüttel-Probe abwarten. Die Verfolgerkamera beim Einscheren ist für Lauf 72 vorgesehen. Der noch offene Fall an der Einmündung nach der Ausfahrt ist in [#541](https://github.com/Origamihase/racer/issues/541#issuecomment-8257741367) beschrieben.
 
+## Uelzen bei grober Uhr · #549
+
+Bei strengem Schutz im Firefox kann die Uhr während des Straßenbaus denselben Wert zeigen. Dann begann im selben Bild der Brunnen. Jetzt meldet der Straßenbau, ob er ein Stück gebaut hat. Auch ein Brunnen belegt mit 0 ms seine Rate. Die gemessene Dauer bleibt für das Zeitbudget erhalten.
+
+`raten-test` fährt die Strecke zweimal, auch mit unverändertem Zeitstempel. Beide Bilder sind für weitere Arbeiten in der Ferne gesperrt. Die Gegenproben umfassen die Nahgrenze, unbegrenzte Bauzeit, den Nachbarwechsel und den Neustart. [Auftrag für Lauf 79](https://github.com/Origamihase/racer/issues/541#issuecomment-8296539646). Die gemeinsame Prüfung vor dem Merge bleibt offen.
+
 ## Leitplanken und Auffahrt bei Erlensee · #549
 
 [Messung](https://github.com/Origamihase/racer/issues/549#issuecomment-8294927947) und [Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8294635942).

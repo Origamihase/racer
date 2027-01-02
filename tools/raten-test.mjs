@@ -421,7 +421,8 @@ function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
 
 // Die Landstraße hinter Uelzen lässt die Straße im Ort stehen. Der Zubringer hinter Lüneburg ändert sie (#549).
 // Den Brunnen nur einmal, in einem eigenen Bild, und spätestens an der Nahgrenze aufstellen.
-{
+// Bei grober Uhr fällt weder die Straße noch der Brunnen auf einen neuen Zeitstempel.
+for (const grob of [false, true]) {
   const { now } = performance;
   let uhr = 0;
   performance.now = () => uhr;
@@ -435,14 +436,14 @@ function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
     let gebaut = 0;
     let abgebaut = 0;
     X.buildPiece = (...args) => {
-      uhr++;
+      if (!grob) uhr++;
       return buildPiece.apply(X, args);
     };
     X.makeFountain = (opts) => {
       const f = makeFountain(opts);
       if (opts.place === ziel.i) {
         gebaut++;
-        uhr += RATE_MS;
+        if (!grob) uhr += RATE_MS;
         const weg = f.userData.dispose;
         f.userData.dispose = () => {
           abgebaut++;
@@ -474,17 +475,19 @@ function fahre(keim, km, ms, jeBild, { schritt = 8, wechsel = Infinity } = {}) {
       })();
       R.ms = ms;
       R.offen = [{ gen, offen: true }];
-      X.bautakt(false, strasse);
+      X.bautakt(false, grob ? 0 : strasse, strasse > 0);
       ok(teile === soll, `Nach ${strasse} ms Straße entstehen bei Rate ${ms} noch ${teile} Teile in der Ferne statt ${soll}`);
       for (const bau of R.offen.splice(0)) R.lass(bau);
     }
     X.zustandCfg = { force: 'gefroren' };
     const p = bisZumPlatz(RATE_MS);
-    ok(!p.fountain && !gebaut, 'Uelzen baut den Brunnen im Bild der Straße');
+    const fall = grob ? 'Uelzen bei gleicher Uhrzeit' : 'Uelzen';
+    ok(!p.fountain && !gebaut, fall + ' baut den Brunnen im Bild der Straße');
+    ok(R.zeit >= RATE_MS, fall + ' lässt im Bild der Straße weitere Arbeiten zu');
     const zustand = X.zustandOf(p.sec);
     W.step(5, 36);
     const f = p.fountain;
-    ok(f && R.zeit === RATE_MS && gebaut === 1, 'Uelzen baut den Brunnen nicht in der nächsten Rate');
+    ok(f && R.zeit === RATE_MS && gebaut === 1, fall + ' baut den Brunnen nicht in der nächsten Rate');
     ok(f && zustand === 'gefroren' && f.userData.zustand === zustand, 'der Zustand des Brunnens ändert sich beim Bau');
     // Beide Orte bestehen aus zwei Stücken, der Brunnen steht im zweiten. In beiden Fällen hat der
     // Nachbar das Profil „land“. Nur in Lüneburg muss das zweite Stück den Brunnen an ein neues abgeben.
