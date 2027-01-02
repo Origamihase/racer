@@ -6,11 +6,14 @@
 // geladen und kann es dann nicht lesen; dort riet das Ladebild, den Browser auf den neuesten Stand zu bringen (im echten
 // Firefox 162 und in Chromium nachgestellt, mit einem Server, der mitten in der Datei auflegt).
 //
+// Riss style.css ab, lief das Spiel sogar an, aber ohne jede Gestaltung: Alles stand als Text untereinander.
+//
 // Hier läuft das echte Skript der Seite in einer nachgebauten: Uhr, Zeitgeber, Ereignisse und ein Netz, das nach Plan
 // - abreißt (error), wie Chrome und Safari es melden,
 // - ein unlesbares Skript liefert (load ohne ma:run): abgerissen in Firefox, oder ein zu alter Browser,
 // - ein Skript liefert, das gleich wirft (ma:run ohne ma:main),
 // - oder das Spiel (ma:run und ma:main).
+// Ein abgerissenes style.css melden beide Browser mit error, und keine seiner Regeln gilt (so gemessen).
 import { readFileSync } from 'node:fs';
 
 let fehler = 0;
@@ -27,27 +30,53 @@ const skripte = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m
 ok(skripte.length === 1, `index.html: ${skripte.length} Skripte holen game.js, erwartet eins`);
 const ANFANG = (html.match(/class="load-status"[^>]*>([^<]+)</) || [])[1];
 ok(!!ANFANG, 'index.html: das Ladebild hat keinen Text');
+const STIL = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8').split('}')[0]; // der erste Block: :root
 // wie die CI: die Nummer des Stands hinter dem Namen (Prüfstand ci-test)
 const LADER = skripte[0].replace("s.src = 'game.js';", "s.src = 'game.js?v=probe';");
 
-/** Eine Seite: netz(nr) sagt, was die nr-te Anfrage liefert und nach wie vielen ms ({ was, ms }). */
-function seite({ netz, protokoll = 'https:', sichtbar = true }) {
+/**
+ * Eine Seite: netz(nr) sagt, was die nr-te Anfrage nach game.js liefert und nach wie vielen ms ({ was, ms }), stil(nr), ob
+ * die nr-te Anfrage nach style.css ankommt (die erste stellt die Seite selbst, bevor der Lader läuft).
+ */
+function seite({ netz, stil = () => true, protokoll = 'https:', sichtbar = true }) {
   let t = 0;
   let nr = 0;
   const wartend = [];
   const marken = [];
   const hoerer = { seite: {}, dokument: {} };
   const feld = { textContent: ANFANG, attr: {}, setAttribute: (k, v) => (feld.attr[k] = v), getAttribute: (k) => feld.attr[k] ?? null, removeAttribute: (k) => delete feld.attr[k] };
-  const S = { feld, marken, anfragen: [], offen: 0, hoechstens: 0, zugleich: 0 };
+  const S = { feld, marken, anfragen: [], offen: 0, hoechstens: 0, stile: 1, gestaltet: stil(1), nackt: false };
   const spaeter = (fn, ms) => wartend.push({ fn, t: t + ms, nr: nr++ });
+  // das Blatt der Seite: wird es durch eine Kopie ersetzt, holt der Browser style.css neu
+  let blatt = null;
+  const neuesBlatt = () => ({
+    cloneNode: neuesBlatt,
+    parentNode: {
+      replaceChild: (neu, alt) => {
+        ok(alt === blatt, 'ersetzt wird ein Blatt, das nicht mehr in der Seite steht');
+        blatt = neu;
+        S.offen++;
+        S.hoechstens = Math.max(S.hoechstens, S.offen);
+        const da = stil(++S.stile);
+        spaeter(() => {
+          S.offen--;
+          if (da) S.gestaltet = true;
+          (da ? neu.onload : neu.onerror)();
+        }, 150);
+      },
+    },
+  });
+  blatt = neuesBlatt();
   const document = {
     visibilityState: sichtbar ? 'visible' : 'hidden',
-    querySelector: (s) => (s === '.load-status' ? feld : null),
+    documentElement: {},
+    querySelector: (s) => (s === '.load-status' ? feld : s === 'link[rel="stylesheet"]' ? blatt : null),
     createElement: () => ({}),
     addEventListener: (e, fn) => (hoerer.dokument[e] = [...(hoerer.dokument[e] || []), fn]),
     body: {
       appendChild: (s) => {
         S.anfragen.push({ t, src: s.src });
+        if (!S.gestaltet) S.nackt = true;
         S.offen++;
         S.hoechstens = Math.max(S.hoechstens, S.offen);
         const { was, ms = 200 } = netz(S.anfragen.length);
@@ -66,10 +95,11 @@ function seite({ netz, protokoll = 'https:', sichtbar = true }) {
   };
   const performance = { mark: (m) => marken.push(m), getEntriesByName: (m) => marken.filter((x) => x === m) };
   const self = { performance };
-  new Function('document', 'self', 'performance', 'requestAnimationFrame', 'setTimeout', 'addEventListener', 'location', LADER)(
+  new Function('document', 'self', 'performance', 'getComputedStyle', 'requestAnimationFrame', 'setTimeout', 'addEventListener', 'location', LADER)(
     document,
     self,
     performance,
+    () => ({ getPropertyValue: (name) => (S.gestaltet && STIL.includes(`\n  ${name}:`) ? 'da' : '') }),
     (fn) => sichtbar && spaeter(fn, 16),
     spaeter,
     (e, fn) => (hoerer.seite[e] = [...(hoerer.seite[e] || []), fn]),
@@ -116,6 +146,27 @@ for (const [was, oft] of [['reißt ab', 1], ['reißt ab', 2], ['reißt ab', 3], 
   ok(s.laeuft() && s.anfragen.length === oft + 1 && !s.fehler() && s.feld.textContent === ANFANG, `${oft}-mal ${was}, dann gut: läuft ${s.laeuft()}, ${s.anfragen.length} Anfragen, „${s.feld.textContent}“`);
   ok(s.anfragen.every((a) => a.src === 'game.js?v=probe'), 'ein neuer Versuch holt eine andere Datei');
   ok(s.anfragen.every((a, i) => !i || a.t - s.anfragen[i - 1].t >= 2000), 'ein neuer Versuch kommt ohne Pause');
+}
+// --- style.css reißt ab: Das Spiel kommt erst, wenn die Seite wieder gestaltet ist, auch wenn danach noch game.js abreißt
+for (const [blatt, oft] of [[1, 0], [2, 0], [3, 0], [1, 1], [2, 2]]) {
+  const s = seite({ netz: nach(...Array(oft).fill('reißt ab'), 'läuft'), stil: (nr) => nr > blatt });
+  s.bis(60000);
+  ok(s.laeuft() && !s.nackt && s.gestaltet && !s.fehler() && s.feld.textContent === ANFANG, `style.css ${blatt}-mal ab, game.js ${oft}-mal: läuft ${s.laeuft()}, ${s.nackt ? 'ohne Gestaltung, ' : ''}„${s.feld.textContent}“`);
+  ok(s.stile === blatt + 1 && s.anfragen.length === oft + 1, `style.css ${blatt}-mal ab, game.js ${oft}-mal: ${s.stile} und ${s.anfragen.length} Anfragen`);
+}
+{
+  let da = false;
+  const s = seite({ netz: nach('läuft'), stil: () => da });
+  s.bis(20000);
+  ok(s.fehler() && /Internetverbindung/.test(s.feld.textContent) && !s.anfragen.length, `style.css kommt nie: ${s.anfragen.length} Anfragen nach game.js, „${s.feld.textContent}“`);
+  da = true;
+  s.netzDa();
+  s.bis(30000);
+  ok(s.laeuft() && !s.nackt && !s.fehler(), `style.css kommt wieder: läuft ${s.laeuft()}`);
+  // von der eigenen Platte fragt der Lader nicht nach der Gestaltung
+  const p = seite({ netz: nach('läuft'), stil: () => false, protokoll: 'file:' });
+  p.bis(1000);
+  ok(p.laeuft() && p.stile === 1, 'von der Platte geöffnet, holt der Lader style.css neu');
 }
 // --- das Netz bleibt weg: nach spätestens 20 s sagt das Ladebild, was hilft, und kommt das Netz wieder, lädt es von selbst
 {
@@ -177,7 +228,8 @@ let keim = 20270102;
 const zufall = () => (keim = (Math.imul(keim, 48271) + 11) & 0x7fffffff) / 0x80000000;
 for (let i = 0; i < 4000; i++) {
   const arten = ['reißt ab', 'reißt ab', 'unlesbar', 'läuft', 'läuft', 'wirft'];
-  const s = seite({ netz: () => ({ was: arten[Math.floor(zufall() * arten.length)], ms: 20 + zufall() * 9000 }), sichtbar: zufall() < 0.8 });
+  const heil = zufall() < 0.6;
+  const s = seite({ netz: () => ({ was: arten[Math.floor(zufall() * arten.length)], ms: 20 + zufall() * 9000 }), stil: () => heil || zufall() < 0.5, sichtbar: zufall() < 0.8 });
   let t = 0;
   let anfragenBeimStart = null;
   for (let k = 0; k < 12; k++) {
@@ -192,8 +244,9 @@ for (let i = 0; i < 4000; i++) {
   s.bis(t + 120000);
   if (s.laeuft() && anfragenBeimStart === null) anfragenBeimStart = s.anfragen.length;
   ok(s.hoechstens <= 1, `Lauf ${i}: ${s.hoechstens} Anfragen zugleich`);
+  ok(!s.nackt, `Lauf ${i}: Das Spiel kommt ohne Gestaltung`);
   ok(anfragenBeimStart === null || s.anfragen.length === anfragenBeimStart, `Lauf ${i}: Das Spiel läuft und wird noch einmal geholt`);
-  ok(s.laeuft() ? !s.fehler() : s.fehler() || !s.anfragen.length, `Lauf ${i}: weder Spiel noch Meldung, „${s.feld.textContent}“`);
+  ok(s.laeuft() ? !s.fehler() : s.fehler(), `Lauf ${i}: weder Spiel noch Meldung, „${s.feld.textContent}“`);
 }
 
 if (fehler) {

@@ -221,22 +221,33 @@
         setTimeout(laden, 1000 * Math.pow(2, versuche));
         return true;
       }
+      function riss() {
+        if (nochmal(3)) return;
+        melde('Das Spiel konnte nicht geladen werden. Bitte die Internetverbindung prüfen und die Seite neu laden.');
+        geladen = false;
+      }
       function laden() {
         if (geladen) return;
         geladen = true;
         if (!versuche) anfang = feld().textContent;
         feld().removeAttribute('data-fehler');
         feld().textContent = anfang;
+        // Auch style.css kann abgerissen sein. Dann liefe das Spiel ohne jede Gestaltung: erst sie noch einmal holen
+        if (location.protocol === 'file:' || getComputedStyle(document.documentElement).getPropertyValue('--font')) return hole();
+        var alt = document.querySelector('link[rel="stylesheet"]');
+        var neu = alt.cloneNode();
+        neu.onload = hole;
+        neu.onerror = riss;
+        alt.parentNode.replaceChild(neu, alt);
+      }
+      function hole() {
         var s = document.createElement('script');
         if (self.performance && performance.mark) performance.mark('ma:inject');
         s.src = 'game.js';
         s.onerror = function () {
           // (von der eigenen Platte geöffnet: Dort fehlt die Datei wirklich, sie entsteht erst mit npm run build)
           if (location.protocol === 'file:') melde('Das Spiel konnte nicht geladen werden (game.js fehlt).');
-          else if (!nochmal(3)) {
-            melde('Das Spiel konnte nicht geladen werden. Bitte die Internetverbindung prüfen und die Seite neu laden.');
-            geladen = false;
-          }
+          else riss();
         };
         // Geladen, aber nie gelaufen: Versteht der Browser eine einzige Stelle in game.js nicht, verwirft er das ganze
         // Skript, auch den Fehlerkasten darin – das Ladebild stand dann für immer (Audit 9, Befund LF5, 16.12.2026).
