@@ -64,6 +64,13 @@ for (const [von, nach] of [['Celle', 'Uelzen'], ['Hanau', 'Köln'], ['Hamburg', 
   }
   const alt = [...X.pieces.values()].filter((p) => p.sec.start && p.sec.kind === 'stadt');
   assert(alt.length && alt.every((p) => !p.props.length));
+  // In Hamburg wird die Auffahrt am letzten Zubringer erst im nächsten Bild fertig.
+  // Vor dem Vergleich den ausstehenden Abgleich noch am selben Ort zeichnen (#549).
+  if (X.nextSync <= W.p.s) {
+    W.step(0, v);
+    bild();
+    assert(X.nextSync > W.p.s, von + ' wartet nach dem zweiten Bild noch auf einen Abgleich');
+  }
   const vorher = pflanzen();
   assert(vorher.size);
   W.step(26, v);

@@ -608,6 +608,28 @@ for (const grob of [false, true]) {
       }
       ok(frei >= FOG.far, `Erlensee: nur ${frei} m durchgehende Fahrbahn bei 130 km/h, Ruckler in Bild ${ruckler}`);
     }
+    // Bei 2.500 m beginnt auch der nächste Abschnitt der Kulisse, der fernste. Er wartet, bis beide Straßenstücke stehen
+    // (#680, Aufgabe 12: Zubringer und Abschnitt 42 entstanden im selben Bild).
+    const S = W.scenery;
+    const { buildSlot } = S;
+    S.raten = X.raten;
+    const slots = [];
+    S.buildSlot = function (i, k) {
+      slots.push(k);
+      return buildSlot.call(this, i, k);
+    };
+    start();
+    X.advance(W.p, 2499);
+    for (let i = 0; i < 90 && !(S.ruhe <= 0 && S.slots.some((q) => q.k === 41)); i++) W.step(0, v);
+    ok(S.slots.some((q) => q.k === 41) && !S.slots.some((q) => q.k === 42), 'Erlensee: Die Kulisse steht vor 2.500 m nicht bereit');
+    const folge = [];
+    for (let bild = 1; bild <= 9; bild++) {
+      neu.length = slots.length = 0;
+      W.step(bild === 1 ? 2 : v / 60, v);
+      X.raten.netze.bild(renderer, W.p.s, false);
+      if (neu.length || slots.length) folge.push([...neu.map((p) => 'Straße ' + p.a), ...slots.map((k) => 'Kulisse ' + k)].join(' + '));
+    }
+    ok(folge.join(', ') === 'Straße 3770, Straße 4100, Kulisse 42', 'Erlensee: nicht ein Bau je Bild: ' + folge.join(', '));
     X.reset();
   } finally {
     performance.now = now;

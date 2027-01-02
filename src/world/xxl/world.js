@@ -463,6 +463,9 @@ export class XxlWorld {
     }
     for (const p of alte) this.offeneBrunnen.delete(p);
     // Erst jetzt steht fest, wie viel Zeit für die Ferne bleibt. Auch baueVoraus kann über neu sofort loslegen.
+    // Auch die Kulisse wartet dann mit ihrem fernsten Abschnitt ein Bild: Bei Erlensee fiel er mit der Straße zusammen,
+    // denn 2.500 m sind für beide eine Grenze (#680, Aufgabe 12, gemessen auf dem Laptop: 25,5 auf 23,7 ms).
+    if (neue.length && !sofort && this.raten.ms !== Infinity) this.scenery.ruhe = Math.max(this.scenery.ruhe, 1);
     this.bautakt(sofort, strassenzeit, neue.length > 0);
     this.baueVoraus(hi + VORAUS);
     this.towns.sweep();
