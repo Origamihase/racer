@@ -172,7 +172,7 @@ function fiale(b, x, y, z, w, h, farbe = eusebstein) {
 function bruestung(b, x0, x1, y, z, h = 0.8) {
   const { F, lod } = b;
   const [w, m] = [x1 - x0, (x0 + x1) / 2];
-  F.box(m, y, z, w, h, 0.16, nische, { skip: 'b' });
+  F.box(m, y, z, w - 0.06, h, 0.16, nische, { skip: 'b' });
   F.box(m, y + h - 0.16, z, w, 0.2, 0.3, eusebstein, { bottom: true });
   F.box(m, y - 0.04, z, w, 0.2, 0.34, eusebstein, { bottom: true });
   if (!lod) for (let i = 0, n = Math.round(w / 0.55); i < n; i++) F.box(x0 + (i + 0.5) * w / n, y + 0.14, z + 0.06, 0.16, h - 0.28, 0.16, eusebstein, { skip: 'tb' });
@@ -209,8 +209,8 @@ export const eusebiuskerk = davorFrei(teil(46, 18.6, 46.8, b => {
     const innen = [[15.3, zm + halb], [16.5, zm + halb], [18.9, zm + 1.6], [18.9, zm - 1.6], [16.5, zm - halb], [15.3, zm - halb]];
     for (let i = 0; i < 5; i++) F.quad([aussen[i][0], st + 0.1, aussen[i][1]], [aussen[i + 1][0], st + 0.1, aussen[i + 1][1]], [innen[i + 1][0], st + 2.5, innen[i + 1][1]], [innen[i][0], st + 2.5, innen[i][1]], eusebdach);
   });
-  bruestung(b, x0, 15.3, traufe - 0.1, zm + halb + 0.22);
-  bruestung(b, x0, 15.3, st, sv + 0.12);
+  bruestung(b, x0 - 0.03, 15.3, traufe - 0.1, zm + halb + 0.22);
+  bruestung(b, x0 - 0.03, 15.3, st, sv + 0.12);
   // Joche links und rechts vom Querhaus: Strebepfeiler mit Fialen, dazwischen Maßwerkfenster, darüber die Strebebögen
   const joche = [-11.4, -8.3, -5.2, 8.1, 11.3, 14.5];
   for (const x of joche) {
@@ -249,7 +249,7 @@ export const eusebiuskerk = davorFrei(teil(46, 18.6, 46.8, b => {
   });
   b.at(qx, 0, qz, 0, () => {
     masswerk(b, 0, 3.3, 3.5, 11, 6);
-    F.box(0, 2.85, 0.1, 6.4, 0.3, 0.3, eusebstein, { skip: 'k', bottom: true });
+    F.box(0, 2.85, 0.1, 6.34, 0.3, 0.3, eusebstein, { skip: 'k', bottom: true });
     F.box(0, 0, 0.06, 4.2, 2.6, 0.16, eusebstein, { skip: 'kb' });
     b.G.rect(0, 0.05, 0.16, 3.6, 2.3, dunkel, { licht: true });
     if (!lod) for (let i = 0; i < 5; i++) F.box(-1.8 + i * 0.9, 0, 0.17, 0.08, 2.35, 0.06, LACK.graphit, { skip: 'kb' });
@@ -278,7 +278,7 @@ export const eusebiuskerk = davorFrei(teil(46, 18.6, 46.8, b => {
       for (const y of [8.4, 16.8]) F.box(0, y, 0.1, 6, 0.3, 0.42, rippe, { skip: 'k', bottom: true });
       // drei hohe Öffnungen nebeneinander
       for (const x of [-1.73, 0, 1.73]) { bogen(b, x, 19.4, 1.05, 4.4, rippe, { spitz: true, rand: 0.14, laeden: 7 }); for (const y of [1.8, 10.2]) F.extrude(arch(x, 1, y, 5.2, lod ? 4 : 6, true), 0.02, 0.06, nische, EBEN); }
-      for (const [a, c] of [[-3.2, 3.2]]) { F.box(0, ut + 0.3, -0.1, c - a, 0.9, 0.16, nische, { skip: 'b' }); F.box(0, ut + 1.1, -0.1, c - a, 0.16, 0.3, rippe, { bottom: true }); }
+      for (const [a, c] of [[-3.2, 3.2]]) { F.box(0, ut + 0.3, -0.1, c - a - 0.06, 0.9, 0.16, nische, { skip: 'b' }); F.box(0, ut + 1.1, -0.1, c - a, 0.16, 0.3, rippe, { bottom: true }); }
     });
     // Oberer Teil: schlanker Schaft mit gebrochenen Ecken, ganz aus senkrechten Rippen
     loft(F, [[chamfer(2 * oh, 2 * oh, 1.5), ut + 0.2], [chamfer(2 * oh, 2 * oh, 1.5), ot - 0.1]], turmbraun, { top: false });
