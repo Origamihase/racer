@@ -385,14 +385,27 @@ assert.deepEqual(frei, { buche: 0, birke: 0, obst: 0, bluete: 0, bunt: 0, obstBu
 assert.deepEqual(voll, { buche: 1, birke: 1, obst: 1, bluete: 0, bunt: 0, obstBunt: 0 });
 assert.deepEqual(zustand(tag(12, 24), 'Kapstadt'), voll);
 // Ladeparks und die Terminals der Überfahrten haben keinen Ort. Bis zum 2.1.2027 bekam ihr Baukasten deshalb gar keinen
-// Kalender, und an jedem Ladepark standen die Bäume im Januar in grünem Laub, ringsum waren sie kahl.
+// Kalender, und an jedem Ladepark standen die Bäume im Januar in grünem Laub, ringsum waren sie kahl. Auch die Leute dort
+// waren überall so angezogen wie in Erlensee (gefunden von Codex): in Florida bei 23 °C mit Mantel und Schal.
 const { deRoad, edges, nodes } = await import('../src/map/graph.js');
 const { PARK, PARKS } = await import('../src/map/parks.js');
+const { gradAmOrt } = await import('../src/world/temperatur.js');
+const grade = { kalt: 0, warm: 0 };
 const laubDesStuecks = (k, sec) => {
   const fertig = new Error('bestellt');
   let laub;
   const plan = function* () { yield; return {}; };
-  const kit = { parkRaten: plan, terminalRaten: plan, ortsBau(_plan, wahl) { laub = wahl.laub; throw fertig; } };
+  const kit = {
+    parkRaten: plan,
+    terminalRaten: plan,
+    ortsBau(_plan, wahl) {
+      laub = wahl.laub;
+      assert.equal(wahl.grad, Math.round(gradAmOrt(k, nodes[sec.node])), `${sec.kind} ${nodes[sec.node].name}: die Leute sind für ein anderes Wetter angezogen`);
+      if (wahl.grad < 0) grade.kalt++;
+      if (wahl.grad > 21) grade.warm++;
+      throw fertig;
+    },
+  };
   const hier = Object.assign(Object.create(Towns.prototype), { kit, kalender: k, *brunnenVorab() { /* kein Brunnen */ } });
   assert.throws(() => [...hier.anlegen({ sec })], fertig);
   return laub;
@@ -416,6 +429,7 @@ for (const sec of stuecke) {
   assert.equal(laubDesStuecks(tag(7, 15), sec).buche, 1, wo + ': im Juli voll belaubt');
 }
 assert.ok(kahle.park > 0.9 * PARKS.length && kahle.term > 20, 'kahle Ladeparks und Terminals im Januar: ' + JSON.stringify(kahle));
+assert.ok(grade.kalt > 20 && grade.warm > 20, 'frostige und warme Ladeparks im Januar und im Juli: ' + JSON.stringify(grade));
 
 // Auch die drei Bäumchen auf dem Rasen hinter den Ladesäulen gehören dazu. Sie waren ein Teil der Säulen und blieben grün, als die
 // Bäume ringsum schon kahl waren. Gezählt wird das Laub über 1,7 m am ganzen Park, nah und fern.
