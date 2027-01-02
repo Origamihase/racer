@@ -91,7 +91,7 @@ const beet = (A) => ({
     b.organisch(() => {
       for (const [i, x] of (A > 3 ? [-2.5, -0.9, 0.8, 2.45] : [-1.2, 0.5]).entries()) b.F.ball(x, 0.5, -0.62 + 0.2 * wurfAn(x, 1, 3), 0.5 + 0.08 * (i % 2), gruen[i % 2], { ...o, sy: 0.86 });
     }, true);
-    if (nah) b.bepflanzt = true;
+    b.bepflanzt = true;
     const m = Math.round((nah ? 1.75 : 1) * A);
     for (let i = 0; i < m; i++) {
       const [x, z] = rand((n * (i + 0.7)) / (m + 0.4), 0.76);
@@ -134,7 +134,7 @@ const FORM = {
     kind: 'green',
     make(b) {
       const nah = !b.lod;
-      if (nah) b.bepflanzt = true;
+      b.bepflanzt = true;
       const orte = [[0, 0, 0.52], [-1, 0.5, 0.42], [0.95, 0.42, 0.46], [-0.6, -0.75, 0.4], [0.7, -0.62, 0.36], [1.7, -0.25, 0.34], [-1.75, -0.2, 0.36]];
       for (const [i, [x, z, r]] of (nah ? orte : orte.slice(0, 4)).entries()) {
         kissen(b, x, -0.03, z, r, r * 0.95, b.winter ? mix(PAL.fir, DUERR, 0.45) : i % 2 ? CITY.leaf : mix(CITY.leaf, CITY.leafDark, 0.4));
@@ -154,7 +154,7 @@ const FORM = {
     kind: 'green',
     make(b) {
       const nah = !b.lod;
-      if (nah) b.bepflanzt = true;
+      b.bepflanzt = true;
       const P = b.winter ? b.F : b.T;
       for (let i = 0; i < (nah ? 15 : 7); i++) {
         const [w, q] = [i * 2.4, 2.5 * Math.sqrt((i + 0.4) / (nah ? 15 : 7))];
@@ -193,7 +193,7 @@ const FORM = {
     kind: 'green',
     make(b) {
       const nah = !b.lod;
-      if (nah) b.bepflanzt = true;
+      b.bepflanzt = true;
       for (const z of [-1.7, 0, 1.7]) {
         b.organisch(() => {
           // (das Laub endet 4 cm vor den Blüten, in einer Ebene flackerten ihre Enden)
@@ -209,7 +209,7 @@ const FORM = {
     kind: 'green',
     make(b) {
       const nah = !b.lod;
-      if (nah) b.bepflanzt = true;
+      b.bepflanzt = true;
       for (const z of [-2.1, 0, 2.1]) {
         for (let i = 0; i <= (nah ? 4 : 2); i++) b.F.box(-3.9 + (7.8 * i) / (nah ? 4 : 2), 0, z, 0.08, 1.72, 0.08, HOLZ.braun, { skip: 'b' });
         if (b.winter) {

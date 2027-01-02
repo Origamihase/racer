@@ -253,10 +253,10 @@ function baumpaar(art) {
 export const KAHLHOLZ = mix(PAL.timber, PAL.rindeTot[0], 0.25);
 
 /** Straßenseite und Wahrzeichen benutzen dasselbe Winterholz. */
-export function kahlerBaum(b, art, radius, hoehe) {
+export function kahlerBaum(b, art, radius, hoehe, weit = b.lod > 0) {
   // Auf die im Plan reservierte Breite und Höhe beschränken, auch bei gedrehten Bäumen.
   const { nah, fern, r, h } = baumpaar(art);
-  const holz = ohneWurf(() => (b.lod ? fern : nah).clone());
+  const holz = ohneWurf(() => (weit ? fern : nah).clone());
   const { position: p, color } = holz.attributes;
   const sk = radius / r;
   holz.scale(sk, hoehe / h, sk);
@@ -271,6 +271,16 @@ export function kahlerBaum(b, art, radius, hoehe) {
 // Nur ein Herbstton je Art. Auch bei einer langen Reise bleibt der Vorrat von
 // polster() so auf zwei Farben je Krone begrenzt.
 export const herbstton = (obst) => mix(PAL.gold, PAL.rust, obst ? 0.64 : 0.28);
+
+/**
+ * Ein Laubbaum mit eigener Form im Laub des Orts (b.ortslaub). Im Winter steht dort nur das Holz, r breit und h hoch ab y.
+ * Sonst zeichnet belaubt ihn, im Herbst mit { ton, form } für die Krone, sonst mit {}. weit: Das Holz der Fernform genügt.
+ */
+export function jahresbaum(b, x, y, z, r, h, belaubt, weit) {
+  const { ortslaub } = b;
+  if (ortslaub?.buche < 0.5) b.at(x, y, z, x + z, () => kahlerBaum(b, 'decid', r, h, weit));
+  else belaubt(ortslaub?.bunt >= 0.5 ? { ton: herbstton(false), form: BUNTLAUB } : {});
+}
 
 /** Kugelbäumchen: kurzer Stamm, runde Krone aus sieben Büscheln. r = Kronenradius, h = Gesamthöhe. */
 export function ballTree(b, x, y, z, r = 1.5, h = 4.6, col = PAL.crown[1], o = {}) {

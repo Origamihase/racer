@@ -3,6 +3,7 @@
 
 import { heute } from '../../game/festzeit.js';
 import { jahreszeit } from '../jahreszeit.js';
+import { PAL } from './palette.js';
 
 // Auch im kalten Frühjahr und Herbst. Auf der Südhalbkugel ist im Januar Sommer.
 // Die Überführungen bringen ihren eigenen Kalender mit.
@@ -23,4 +24,15 @@ export function pflanze(teil, p, n, r, col, dreh, i, stufe) {
   if (b.lod) return;
   const [x, y, z] = p;
   teil.ball(x, stufe === 1 ? y - 0.06 : y, z, r * 0.43, BEERE, stufe === 1 ? { ws: 4, hs: 2 } : { ws: 5, hs: 3 });
+}
+
+/** Blüten, die ein Wahrzeichen selbst als Kugeln setzt. In einem Kasten stecken im Winter Tannenzweige, dazwischen Christrosen (i zählt durch). */
+export function kastenton(b, farbe, i) {
+  b.bepflanzt = true;
+  return !b.winter ? farbe : i % 3 === 1 ? CHRISTROSE : PAL.fir;
+}
+/** Ein Rosenstock oder ein Zierstrauch blüht im Winter gar nicht. */
+export function blueht(b) {
+  b.bepflanzt = true;
+  return !b.winter;
 }

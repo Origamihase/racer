@@ -6,7 +6,7 @@ import { mix } from './citycore.js';
 import { arch, clock } from './haus-bau.js';
 import { davorFrei, klinker, quader, teil } from './ortsbild-bau.js';
 import { fachwerk } from './ortsbild-fachwerk.js';
-import { berg, busch, fels, teilung, zufall } from './ortsbild-fels.js';
+import { berg, busch, fels, hanggrund, krone, teilung, zufall } from './ortsbild-fels.js';
 import { ufer } from './ortsbild-hafenstadt.js';
 import { loft, ngon } from './wahrzeichen-formen.js';
 
@@ -315,7 +315,7 @@ function ladenfenster(b, x, y, w, h, laden) {
   beide(s => b.F.box(x + s * (w / 2 + 0.3), y - 0.04, 0.05, 0.5, h + 0.08, 0.07, laden, { skip: 'k', bottom: true }));
 }
 
-export const schlossThun = davorFrei(teil(44, 17.6, 37.6, b => {
+export const schlossThun = Object.assign(davorFrei(teil(44, 17.6, 37.6, b => {
   const { F, lod } = b;
   const h = 12;
   const hoehe = berg(b, {
@@ -323,7 +323,7 @@ export const schlossThun = davorFrei(teil(44, 17.6, 37.6, b => {
     kamm: [[-1, 0], [-0.8, 0.34], [-0.52, 0.8], [-0.36, 1], [0.62, 1], [0.8, 0.7], [1, 0]],
     hang: [[0, 0], [0.12, 0.14], [0.36, 0.72], [0.46, 0.97], [0.52, 1], [0.9, 1], [1, 0]],
     us: teilung(lod ? 9 : 17, -1), vs: lod ? [0, 0.2, 0.46, 0.9, 1] : [0, 0.1, 0.22, 0.34, 0.46, 0.66, 0.9, 1],
-    farbe: (steil, y, i, j) => [P.grass[1], P.grass[2], fels.moos][floor(zufall(i, j) * 2.99)],
+    farbe: (steil, y, i, j) => hanggrund(b, [P.grass[1], P.grass[2], fels.moos][floor(zufall(i, j) * 2.99)]),
   });
   // Der große Wohnturm: weiß, unter der Traufe kleine Fenster, an jeder Ecke ein runder Turm mit spitzem Dach
   const [x, z, w, d, y0, y1] = [-1.6, -12, 11.6, 7.4, h - 1.4, 25.4];
@@ -354,7 +354,7 @@ export const schlossThun = davorFrei(teil(44, 17.6, 37.6, b => {
     const v = -3 - 6 * (i % 5 + 0.6 * zufall(i, 9)) / 4.6;
     if (v > -8 && (u < -5 || u > 8.4)) continue;
     const g = 1.1 + 0.9 * zufall(i, 6);
-    busch(b, u, hoehe(u, v) + g * 0.35, v, g);
+    krone(b, u, hoehe(u, v) + g * 0.35, v, g);
   }
   // Unten am Rathausplatz: links das Zunfthaus zu Metzgern unter seinem runden Berner Giebel, rechts ein Haus mit grauen Läden
   const [gx, gw, gh, gz] = [-12.6, 13, 9.4, -4.2];
@@ -374,7 +374,7 @@ export const schlossThun = davorFrei(teil(44, 17.6, 37.6, b => {
     for (let i = 0; i < 3; i++) { F.extrude(arch(-3.2 + i * 3.2, 2, 0, 2.8, lod ? 4 : 8), 0, 0.06, STEIN.granit, { caps: 'f' }); F.extrude(arch(-3.2 + i * 3.2, 1.5, 0, 2.5, lod ? 4 : 8), 0.065, 0.075, nacht, EBEN); }
   });
   b.at(rx + rw / 2, 0, gz - 0.2, PI / 2, () => { for (const u of [-1.6, 1.6]) for (const y of [0.9, 3.6, 6.4]) ladenfenster(b, u, y, 0.85, 1.6, taubenblau); });
-}));
+})), { laub: true });
 
 // ==== Goethes Wohnhaus in Weimar =========================================================================================================
 const goethegelb = mix(PUTZ.land[1], STEIN.hellsand, 0.45);

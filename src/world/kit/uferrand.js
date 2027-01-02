@@ -2,12 +2,16 @@
 // begrenzt. Dahinter weitet sich der Blick auf die Bucht, am Meer bis in den Dunst.
 import { HAFEN, UFER } from './palette.js';
 import { mix } from './citycore.js';
+import { jahresbaum } from './parts.js';
 
 const { nadel, gras, fels } = UFER;
 
-function busch(F, x, y, z, r, i) {
-  F.ball(x, y, z, r, i % 2 ? UFER.busch[0] : UFER.busch[1], { laub: true, ws: 6, hs: 3, sy: 0.88 + 0.12 * (i % 3) });
+function busch(F, x, y, z, r, i, o) {
+  F.ball(x, y, z, r, o?.ton ?? (i % 2 ? UFER.busch[0] : UFER.busch[1]), { laub: true, ws: 6, hs: 3, sy: 0.88 + 0.12 * (i % 3), form: o?.form });
 }
+
+/** Ein Laubbaum am Ufer (parts.js jahresbaum). Weiter als 25 m vom Kai genügt im Winter das Holz der Fernform. */
+export const uferbaum = (b, x, y, z, r, h, belaubt) => jahresbaum(b, x, y, z, r, h, belaubt, z < -25);
 
 export function* seitenweg(b, halb, ort) {
   const { F } = b;
@@ -34,11 +38,12 @@ export function* seitenweg(b, halb, ort) {
       const z = -6 - i * 8 + Math.sin(i * 42 + s);
       const y = 4.1 + 1.02 * Math.cos(i * 7.7 + s);
       const px = x - s * 0.53;
-      F.cyl(px, 0.15, z, 0.19, 0.12, y, UFER.stamm, { seg: 5 });
+      const stamm = () => F.cyl(px, 0.15, z, 0.19, 0.12, y, UFER.stamm, { seg: 5 });
       if (wald && (i + s) % 3) {
+        stamm();
         F.cyl(px, 1.26, z, 1.95, 0.15, y + 1, nadel, { seg: 7 });
         F.cyl(px, 3.41, z, 1.49, 0.04, y + 0.38, UFER.wipfel, { seg: 7 });
-      } else busch(F, px, y + 0.46, z, 2.26, i);
+      } else uferbaum(b, px, 0.15, z, 2.2, y + 2.3, (o) => { stamm(); busch(F, px, y + 0.46, z, 2.26, i, o); });
     }
     yield;
   }
@@ -116,7 +121,7 @@ export function* uferzeilen(b, nordisch) {
       F.box(x, 1.16, z - 4.2, 8.54, h, 8.4, ton);
       b.gable(x, 1.16 + h, z - 4.2, 8.54, 8.4, nordisch ? 4 : 2.5, i % 2 ? UFER.dachrot : UFER.blech, { axis: nordisch ? 'z' : 'x', giebel: ton, oe: 0.02, og: 0.02 });
       for (let j = 0; j < n; j++) for (let k = -1; k < 2; k++) G.rect(x + k * 2.6, 2 + 2.9 * j, z + 0.05, 1.46, 1.86, UFER.fenster, { licht: b.brennt(x + k, j) });
-      if (i % 2) busch(F, x, 3, -67, 2.2, i);
+      if (i % 2) uferbaum(b, x, 1.16, -67, 2.1, 4.1, (o) => busch(F, x, 3, -67, 2.2, i, o));
     }
     yield;
   }

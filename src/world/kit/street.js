@@ -1239,7 +1239,21 @@ const kahl = new WeakMap();
 // Spiel den ganzen Mai: Es zählt der Tag, nach dem sich der Ort richtet. Ohne gestellten Tag blüht nichts.
 const bluehend = new WeakMap();
 const kastanienbluete = () => heute() !== null && new Date(heute()).getMonth() === 4;
+// Bausteine mit eigener Form je Laub (info.laubform, rest.js): eine kahle und eine bunte, jede nur einmal.
+const laubformen = new WeakMap();
+function laubform(g, far, laub) {
+  const art = laub.buche < 0.5 ? 'kahl' : laub.bunt >= 0.5 ? 'bunt' : null;
+  if (!art) return g;
+  if (!laubformen.has(g)) laubformen.set(g, {});
+  return laubformen.get(g)[art] ??= ohneWurf(() => {
+    const b = new Bau({ lod: far ? 1 : 0, fade: 2.4, low: 0.8 });
+    b.ortslaub = laub;
+    g.info.laubform(b);
+    return b.done(g.info);
+  });
+}
 export function ortsbaum(g, it, far, laub) {
+  if (laub && g?.info?.laubform) return laubform(g, far, laub);
   if (!laub || g?.info?.kind !== 'tree') return g;
   const name = it.name.replace(/Wiese$/, '');
   const art = ORTSBAUM[name];

@@ -12,6 +12,7 @@ import { busch } from './ortsbild-fels.js';
 import { langdach } from './ortsbild-landkirchen.js';
 import { bogen, ecksteine, golduhr, seiten } from './ortsbild-turmkirchen.js';
 import { acht, loft, ngon, vier } from './wahrzeichen-formen.js';
+import { blueht, kastenton } from './winterblumen.js';
 
 const { abs, cos, sin, max, min, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
@@ -235,7 +236,7 @@ export const rathausGmund = davorFrei(teil(27, 18.4, 16, b => {
     if (lade) beide(s => F.box(x + s * (w / 2 + 0.42), y - 0.06, 0.03, 0.48, h + 0.06, 0.1, gmundladen, { skip: 'k', bottom: true }));
     if (!blumen) return;
     F.box(x, y - 0.42, 0.22, w + 0.3, 0.22, 0.34, HOLZ.braun, { skip: 'k', bottom: true });
-    b.organisch(() => { for (let i = 0; i < (lod ? 2 : 4); i++) F.ball(x + (i - (lod ? 0.5 : 1.5)) * (w + 0.2) / (lod ? 2 : 4), y - 0.16 - (i % 2) * 0.07, 0.34, lod ? 0.38 : 0.27, (i + blumen) % 3 ? LACK.geranie : BLUMEN.rosa, { sy: 0.8, ws: lod ? 5 : 7, hs: lod ? 3 : 5 }); }, false);
+    b.organisch(() => { for (let i = 0; i < (lod ? 2 : 4); i++) F.ball(x + (i - (lod ? 0.5 : 1.5)) * (w + 0.2) / (lod ? 2 : 4), y - 0.16 - (i % 2) * 0.07, 0.34, lod ? 0.38 : 0.27, kastenton(b, (i + blumen) % 3 ? LACK.geranie : BLUMEN.rosa, i), { sy: 0.8, ws: lod ? 5 : 7, hs: lod ? 3 : 5 }); }, false);
   };
   b.at(cx, 0, zf, 0, () => {
     for (const [i, u] of [-6.5, -3.9, 3.1, 6.2].entries()) { fenster(u, 2.2, i > 1 ? 1.3 : 1.05, 1.6, { blumen: 1 + i }); fenster(u, 5.3, i > 1 ? 1.25 : 1, 1.75, { lade: true, blumen: 2 + i }); }
@@ -251,7 +252,7 @@ export const rathausGmund = davorFrei(teil(27, 18.4, 16, b => {
     // Zwei Stufen Blumenbeete links und rechts der Treppe
     for (const [a, c] of [[-8.2, -2.2], [1.2, 8.2]]) for (const [z, h, t] of [[2.3, 0.3, 0.9], [1.2, 0.62, 1.2]]) {
       F.box((a + c) / 2, 0, z, c - a, h, t, mix(STEIN.granit, FASSADE.weiss, 0.35), { skip: 'bk' });
-      b.organisch(() => { const n = lod ? 4 : Math.round((c - a) / 0.42); F.box((a + c) / 2, h - 0.04, z, c - a - 0.3, 0.16, t - 0.3, P.crown[0], { skip: 'b' }); for (let i = 0; i < n; i++) F.ball(a + 0.35 + (i + 0.5) * (c - a - 0.7) / n, h + 0.18, z + ((i % 3) - 1) * 0.2, lod ? 0.34 : 0.2, [BLUMEN.rot, BLUMEN.rosa, BLUMEN.weiss, BLUMEN.rot][i % 4], { sy: 0.8, ws: 5, hs: 3 }); }, false);
+      b.organisch(() => { const n = lod ? 4 : Math.round((c - a) / 0.42); F.box((a + c) / 2, h - 0.04, z, c - a - 0.3, 0.16, t - 0.3, P.crown[0], { skip: 'b' }); for (let i = 0; i < n; i++) F.ball(a + 0.35 + (i + 0.5) * (c - a - 0.7) / n, h + 0.18, z + ((i % 3) - 1) * 0.2, lod ? 0.34 : 0.2, kastenton(b, [BLUMEN.rot, BLUMEN.rosa, BLUMEN.weiss, BLUMEN.rot][i % 4], i), { sy: 0.8, ws: 5, hs: 3 }); }, false);
     }
   });
   // Rechts die lange Seite mit Regenrohren, dem kleinen Vordach und dem Rosenbusch
@@ -266,7 +267,7 @@ export const rathausGmund = davorFrei(teil(27, 18.4, 16, b => {
     const tief = mix(P.crown[2], P.ink, 0.12);
     for (const [x, z, g] of [[9, -6.4, 1.15], [9.1, -8.2, 1.3], [9, -10, 1.1]]) {
       F.ball(x, g * 0.75, z, g, tief, { sy: 0.95, ws: lod ? 6 : 9, hs: lod ? 4 : 6 });
-      if (!lod) for (let i = 0; i < 9; i++) { const [a, h] = [i * 2.4, 0.3 + (i % 4) * 0.2]; F.ball(x + cos(a) * g * sin(h * 2) * 0.96, g * (0.75 + 0.9 * cos(h * 2)), z + sin(a) * g * sin(h * 2) * 0.96, 0.17, BLUMEN.rosa, { ws: 5, hs: 3 }); }
+      if (!lod && blueht(b)) for (let i = 0; i < 9; i++) { const [a, h] = [i * 2.4, 0.3 + (i % 4) * 0.2]; F.ball(x + cos(a) * g * sin(h * 2) * 0.96, g * (0.75 + 0.9 * cos(h * 2)), z + sin(a) * g * sin(h * 2) * 0.96, 0.17, BLUMEN.rosa, { ws: 5, hs: 3 }); }
     }
   }, true);
   F.box(cx + 4.4, 10.4, -13.2, 0.9, 2.6, 0.9, FASSADE.kiesel, { skip: 'b' });

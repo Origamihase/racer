@@ -9,6 +9,7 @@ import { davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
 import { langdach } from './ortsbild-landkirchen.js';
 import { bogen, golduhr, seiten } from './ortsbild-turmkirchen.js';
+import { jahresbaum } from './parts.js';
 import { acht, chamfer, loft, ngon } from './wahrzeichen-formen.js';
 
 const { abs, cos, sin, sign, PI } = Math;
@@ -74,7 +75,7 @@ function schoenenbergturm(b, x, z) {
   });
 }
 
-export const schoenenbergkirche = davorFrei(teil(41, 18.6, 41.2, b => {
+export const schoenenbergkirche = Object.assign(davorFrei(teil(41, 18.6, 41.2, b => {
   const { F, lod } = b;
   // Der Schönenberg: grüner Hang, oben steht die Kirche
   const y0 = 2.6;
@@ -148,10 +149,10 @@ export const schoenenbergkirche = davorFrei(teil(41, 18.6, 41.2, b => {
     for (const z of [-15.6, -4.75]) schoenenbergturm(b, tx, z);
   });
   // Bäume und Büsche am Hang
-  const baum = (x, z, h, r, farbe) => b.organisch(() => { F.cyl(x, 0, z, 0.2, 0.14, h * 0.55 + 1.3, P.trunk, { seg: 5 }); F.ball(x, h * 0.66 + 1.3, z, r, farbe, { sy: 1.15, ws: lod ? 6 : 9, hs: lod ? 4 : 7 }); }, true);
+  const baum = (x, z, h, r, farbe) => jahresbaum(b, x, 0, z, r, h * 0.66 + 1.3 + 1.15 * r, ({ ton = farbe, form = true }) => b.organisch(() => { F.cyl(x, 0, z, 0.2, 0.14, h * 0.55 + 1.3, P.trunk, { seg: 5 }); F.ball(x, h * 0.66 + 1.3, z, r, ton, { laub: true, sy: 1.15, ws: lod ? 6 : 9, hs: lod ? 4 : 7 }); }, form));
   for (const [x, z, h, r, f] of [[-18.9, -4.2, 6.6, 1.5, P.crown[2]], [-10.2, -1.5, 4.4, 1.05, P.crown[1]], [7.6, -1.5, 4.6, 1.1, P.crown[2]], [18.7, -3.4, 7.2, 1.55, P.crown[1]], [19.1, -7.4, 6.2, 1.3, P.crown[2]]]) baum(x, z, h, r, f);
   for (const [x, z, r] of [[-15.6, -1.3, 0.9], [-4.6, -1.2, 0.75], [12.4, -1.2, 0.9], [15.4, -1.4, 0.8]]) busch(b, x, 1 + r * 0.5, z, r);
-}));
+})), { laub: true });
 
 // ==== Eusebiuskerk, Arnhem ================================================================================================================
 const turmbraun = mix(mix(STEIN.bruch, STEIN.gelbsand, 0.2), DECKE.braun, 0.3);

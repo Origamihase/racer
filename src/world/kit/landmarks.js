@@ -139,9 +139,9 @@ export function createSchlossKit(F, ort) {
 // Mediterranes Buschwerk und Fichten bleiben immergrün.
 const MISCHWALD = new Set(['burgBerg', 'neuschwanstein', 'kaiserburg', 'herkules', 'festungMarienberg', 'heidelbergerSchloss', 'pragerBurg']);
 // Handgesetzte Bäume abseits des Platzes. Amman hat nur immergrüne Ölbäume.
-// Die Plätze selbst melden ihre Laubbäume beim Zusammenstellen der Häuserzeile.
+// Die Plätze und die Häuser dahinter melden ihre Laubbäume beim Zusammenstellen der Zeile (ortsbild-bau.js, ortsbilder.js).
 const LAUBBAUM = new Set([
-  'hinten-Bonn', 'hinten-Bayreuth', 'tokioTurm', 'hollaenderMuehle', 'innsbruck', 'riesenradWien', 'grachten',
+  'tokioTurm', 'hollaenderMuehle', 'innsbruck', 'riesenradWien', 'grachten',
   'sagrada', 'muehlenmuseum', 'stadshuset', 'eiffelturm', 'tramHuegel', 'ararat',
 ]);
 export function ortsWahrzeichen(F, gemeinsam, name, ort, laub) {
