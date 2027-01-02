@@ -1107,6 +1107,22 @@ for (const lod of [0, 1]) {
     }
   }
 }
+// Sprossen vor Glas: Die Karte zieht glänzende Flächen zwei Tiefenstufen vor (FRONT in citycore.js), in 200 m sind das 1 cm. In Kreuzlingen
+// standen die Sprossen 11 mm vor dem Glas und flimmerten zwischen 220 und 150 m. Gerade Flächen, die Glas verdecken, stehen am fertigen Modell 3 cm davor
+{
+  const { flaechen } = await import('./lib/ebenen.mjs');
+  const kasten = p => [0, 1, 2].map(k => spanne(p, k));
+  for (const ort of ['Jettingen', 'Kreuzlingen', 'Kuopio', 'Lahnau', 'Langgöns', 'Lügde', 'Markkleeberg', 'Meschede', 'Mogendorf', 'Monheim', 'Mülheim an der Ruhr', 'Neustadt-Glewe']) for (const fern of [false, true]) {
+    const gerade = flaechen(kit.landmarks.geo('platz-' + ort, fern)).filter(t => Math.max(...t.n.map(Math.abs)) > 0.9999).map(t => ({ ...t, achse: t.n.findIndex(v => Math.abs(v) > 0.9), kasten: kasten(t.p) }));
+    const glas = gerade.filter(t => t.g === 1);
+    const knapp = gerade.filter(t => !t.g && glas.some(g => {
+      const weit = (t.p[0][g.achse] - g.p[0][g.achse]) * g.n[g.achse];
+      return g.achse === t.achse && g.n[g.achse] * t.n[g.achse] > 0 && weit > 0 && weit < 0.0295 && [0, 1, 2].every(k => k === g.achse || Math.min(t.kasten[k][1], g.kasten[k][1]) - Math.max(t.kasten[k][0], g.kasten[k][0]) > 0.01);
+    }));
+    pruefe(!knapp.length, `${ort}, ${fern ? 'fern' : 'nah'}: ${knapp.length} Dreiecke stehen keine 3 cm vor dem Glas, eines bei ${knapp[0]?.p[0].map(v => v.toFixed(2)).join(' / ')}`);
+  }
+}
+
 // ---- 17. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');
 const orte = lies('ortsbilder.js');
