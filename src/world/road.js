@@ -155,6 +155,11 @@ export function pfuetzen(m) {
 // spiegelte sie die Umgebung und lief je nach Blickwinkel dunkel an. Nässe w macht sie glatter; trocken gilt wieder
 // die Rauheit der Klasse (setWet läuft jedes Bild und darf die Grenze der Klasse nicht überschreiben).
 export const RAIL = { metalness: 0.3, roughness: 0.45 };
+// Oberkante der Schutzplanke: Das Blech biegt sich nach hinten und hinab. Es beginnt genau auf der Kante der Vorderseite
+// und fällt so weit, dass der Fahrer nicht darauf sieht (Auge 1,2 m hoch, 2,4 m daneben). Bis zum 2.1.2027 lag es 1 cm
+// höher: Durch den Schlitz sah man das Gras, und darüber stand das sonnenhelle Blech, dünner als ein Bildpunkt, als
+// Kette weißer Pünktchen (zu sehen auf einem Bildschirmfoto vom Laptop des Eigentümers).
+export const RAIL_KANTE = { tief: 0.08, hinab: 0.025 };
 export function wetRail(m, w) {
   m.roughness = RAIL.roughness - w * 0.2;
 }
@@ -399,7 +404,8 @@ export class Road {
       const y0 = 0.52;
       const y1 = 0.84;
       rails.push({ a: [x, y0], b: [x, y1], uv: rUV, flip: facing > 0 });
-      rails.push({ a: [x - 0.08 * facing, y1], b: [x, y1 + 0.01], uv: rUV, flip: facing < 0 });
+      // (oben biegt sich das Blech nach hinten und hinab, RAIL_KANTE)
+      rails.push({ a: [x - RAIL_KANTE.tief * facing, y1 - RAIL_KANTE.hinab], b: [x, y1], uv: rUV, flip: facing < 0 });
     };
     addRail(MEDIAN_X + 0.16, 1);
     addRail(MEDIAN_X - 0.16, -1);

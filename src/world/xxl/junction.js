@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { W } from '../../curve.js';
 import { J, R as rampR } from '../../game/trip.js';
 import { ROAD, roundRect } from '../../textures.js';
-import { ONCOMING, MEDIAN_X } from '../road.js';
+import { ONCOMING, MEDIAN_X, RAIL_KANTE } from '../road.js';
 import { GeoBuf, boxInto, crossSection, markLine, upQuad, AB_RAIL, RAIL_U, ASPHALT_TILE, VERGE } from './roadkit.js';
 import { BEACON_D, BEACON_X, EDGE_SIGN_X, END_SIGN_D, BEGIN_SIGN_U } from './signplan.js';
 import { UNTER_Y } from './ground.js';
@@ -66,8 +66,8 @@ function railEnd(rails, posts, x, s0, s1, sRef) {
     const u = s / 4 - Math.floor(sRef / 4);
     const a = rails.vert(x, ya, z, -1, 0, 0, u, 0);
     const b = rails.vert(x, yb, z, -1, 0, 0, u, 1);
-    const c = rails.vert(x + 0.08, yb, z, 0, 1, 0, u, 0);
-    const d = rails.vert(x, yb + 0.01, z, 0, 1, 0, u, 1);
+    const c = rails.vert(x + RAIL_KANTE.tief, yb - RAIL_KANTE.hinab, z, 0, 1, 0, u, 0);
+    const d = rails.vert(x, yb, z, 0, 1, 0, u, 1);
     if (prev) {
       const fwd = s1 > s0;
       if (fwd) {
