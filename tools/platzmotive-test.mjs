@@ -1045,6 +1045,49 @@ for (const lod of [0, 1]) {
     const { px, wo } = flimmern(tris, augen, STREET.top, 0.0003);
     pruefe(px < 1, `${ort}, ${fern ? 'fern' : 'nah'}: Zwei Farben liegen in derselben Ebene, ${px.toFixed(1)} Bildpunkte, die größte Stelle bei ${wo}`);
   }
+
+  // Fünf Stellen, die auf der Grafikkarte trotzdem sprangen: In 200 m Entfernung trennt sie nur noch Lagen, die mehr als 5 mm auseinander sind.
+  // Ein Strahl trifft die vorderen Flächen der Reihe nach, in den ersten 12 cm müssen verschiedene Farben 2 cm auseinander liegen
+  const lagen = (tris, von, r) => tris.flatMap(({ p, n, c }) => {
+    const d = n[0] * r[0] + n[1] * r[1] + n[2] * r[2];
+    if (d > -0.02) return [];
+    const weit = [0, 1, 2].reduce((a, k) => a + (p[0][k] - von[k]) * n[k], 0) / d;
+    const q = von.map((v, k) => v + r[k] * weit);
+    const drin = p.every((a, i) => {
+      const [e, w] = [p[(i + 1) % 3], q].map(s => s.map((v, k) => v - a[k]));
+      return (e[1] * w[2] - e[2] * w[1]) * n[0] + (e[2] * w[0] - e[0] * w[2]) * n[1] + (e[0] * w[1] - e[1] * w[0]) * n[2] > -1e-9;
+    });
+    return weit > 0 && drin ? [{ weit, farbe: [...c.slice(0, 3)] }] : [];
+  }).sort((a, b) => a.weit - b.weit);
+  const gleich = (a, b) => a.farbe.every((v, k) => Math.abs(v - b.farbe[k]) < 0.02);
+  const [rechts, links, vorn, hinab] = [[-1, 0, 0], [1, 0, 0], [0, 0, -1], [0, -1, 0]];
+  const schall = [13.9, 14.33, 14.8, 15.3];
+  const bogen = [21.8, 22.7, 23.6];
+  const giebel = [[13.2, -7.03], [14.1, -7.03], [13, -3.97], [13, -9.97]];
+  for (const fern of [false, true]) {
+    for (const [ort, was, punkte, r] of [
+      ['Warschau', 'Tür und Fenster zur Gasse', [[40, 0.91, -5.62], [40, 1.21, -1.53], [40, 1.57, -3.03], [40, 1.57, -4.13], [40, 1.21, -9.03]], rechts],
+      ['Wurzen', 'Schallfenster rechts', schall.map(y => [40, y, -0.33]), rechts],
+      ['Wurzen', 'Schallfenster links', schall.map(y => [-40, y, -0.33]), links],
+      ['Wurzen', 'Schallfenster vorn', schall.map(y => [11.43, y, 40]), vorn],
+      ['Arles', 'Blinder Bogen rechts', bogen.map(y => [40, y, -8.03]), rechts],
+      ['Arles', 'Blinder Bogen links', bogen.map(y => [-40, y, -8.03]), links],
+      ['Bocholt', 'Giebelfenster rechts', giebel.map(([y, z]) => [40, y, z]), rechts],
+      ['Bocholt', 'Giebelfenster links', giebel.map(([y, z]) => [-40, y, z]), links]]) {
+      const tris = flaechen(kit.landmarks.geo('platz-' + ort, fern));
+      for (const von of punkte) {
+        const l = lagen(tris, von, r).filter((a, _, alle) => a.weit < alle[0].weit + 0.12);
+        const spalt = l.slice(1).flatMap((b, i) => (gleich(l[i], b) ? [] : [b.weit - l[i].weit]));
+        pruefe(spalt.length && Math.min(...spalt) > 0.02, `${ort}, ${fern ? 'fern' : 'nah'}, ${was} bei ${von.join(' / ')}: Lagen nur ${spalt.map(s => (s * 1000).toFixed(1)).join(', ') || 'eine Farbe, keine'} mm auseinander`);
+      }
+    }
+    // Langen: Am Knick liegt das Dach auf beiden Seiten mindestens 5 cm über der Wand
+    const langen = flaechen(kit.landmarks.geo('platz-Langen', fern));
+    for (const s of [-1, 1]) for (const z of [-7.9, -5.03]) {
+      const [dach, wand] = lagen(langen, [19.2 + s * 3.14, 9, z], hinab);
+      pruefe(dach.farbe[0] > 3 * dach.farbe[2] && wand.weit - dach.weit > 0.05, `Langen, ${fern ? 'fern' : 'nah'}: Die Wand ragt am Knick ${s < 0 ? 'links' : 'rechts'} durch das Dach`);
+    }
+  }
 }
 // ---- 17. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');

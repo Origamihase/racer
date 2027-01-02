@@ -426,8 +426,9 @@ function fachwerkhaus(b) {
   const { F, lod } = b;
   const { balken, gefach, fuss, biber, ort, rinne, knauf } = FARBE;
   const k = (WALM - TRAUFE) / (FH - 1.95); // so steil ist das Dach zwischen Traufe und Walm
-  // der Giebel: unten gerade Wände, oben schräg bis unter den kleinen Walm
-  const giebel = [[-FH, 0], [FH, 0], [FH, TRAUFE], [1.95, WALM], [-1.95, WALM], [-FH, TRAUFE]];
+  // der Giebel: unten gerade Wände, oben schräg bis unter den kleinen Walm. Er knickt wie das Dach, sonst ragt er dort 3 cm heraus
+  const knick = [FH - 0.62, TRAUFE + 1.0];
+  const giebel = [[-FH, 0], [FH, 0], [FH, TRAUFE], knick, [1.95, WALM], [-1.95, WALM], [-knick[0], knick[1]], [-FH, TRAUFE]];
   F.extrude(giebel, -FT, 0, gefach);
   F.box(0, 0, -FT / 2 + 0.03, 2 * FH + 0.1, EG, FT + 0.06, fuss, { skip: 'b' });
   const w = 0.2;
@@ -474,7 +475,6 @@ function fachwerkhaus(b) {
   // das Dach: unten flacher, dann steil bis zum First, vorn der kleine Walm
   const [aus, vor] = [0.42, 0.3];
   const unten = TRAUFE - 0.12;
-  const knick = [FH - 0.62, TRAUFE + 1.0];
   b.dach(() => {
     for (const s of [-1, 1]) {
       const q = (...p) => F.quad(...(s > 0 ? p : [...p].reverse()), biber);

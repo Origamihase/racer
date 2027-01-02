@@ -207,10 +207,10 @@ function rathausturm(b) {
   // Schallfenster nach vorn und zu beiden Seiten
   const schall = () => {
     F.box(0, 15.05, 0.01, 1.36, 2.72, 0.06, weiss, { skip: 'k', bottom: true });
-    F.rect(0, 15.22, 0.046, 1.02, 2.38, tief);
-    if (lod) { F.rect(0, 15.3, 0.056, 0.86, 2.1, lamelle); return; }
-    for (let i = 0; i < 15; i++) F.rect(0, 15.27 + i * 0.155, 0.056, 0.96, 0.085, lamelle);
-    F.rect(0, 15.22, 0.066, 0.09, 2.38, traufe);
+    F.rect(0, 15.22, 0.07, 1.02, 2.38, tief);
+    if (lod) { F.rect(0, 15.3, 0.1, 0.86, 2.1, lamelle); return; }
+    for (let i = 0; i < 15; i++) F.rect(0, 15.27 + i * 0.155, 0.1, 0.96, 0.085, lamelle);
+    F.rect(0, 15.22, 0.13, 0.09, 2.38, traufe);
   };
   schall();
   for (const s of [-1, 1]) b.at(s * (w / 2), 0, -w / 2, (s * Math.PI) / 2, schall);

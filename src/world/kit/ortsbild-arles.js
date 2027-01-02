@@ -299,7 +299,7 @@ function uhrturm(b) {
         F.box(0, 26, 0.05, 6.3, 0.9, 0.14, hell, { skip: 'k' });
         if (i) { // an den Seiten ein blinder Bogen
           F.extrude(arch(0, 2.5, 26.9, 3.9, lod ? 6 : 12), 0, 0.1, hell, { caps: 'f' });
-          F.extrude(arch(0, 1.9, 26.9, 3.58, lod ? 6 : 12), 0.1, 0.112, schatten, FLACH);
+          F.extrude(arch(0, 1.9, 26.9, 3.58, lod ? 6 : 12), 0.1, 0.13, schatten, FLACH);
         } else {
           F.extrude(circle(1.26, lod ? 10 : 20).map(([p, q]) => [p, q + 29.2]), 0, 0.09, hell, { caps: 'f' });
           b.at(0, 0, 0.09, 0, () => clock(b, 0, 29.2, 1.02));

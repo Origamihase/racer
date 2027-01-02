@@ -288,13 +288,13 @@ function seitengiebel(b, s) {
   if (!lod) for (const t of [0.25, 0.5, 0.75]) F.box(0, 22.9 + (FIRST - 22.75) * t - 0.12, -0.45 - 3.15 * t, 0.3, 0.26, 0.3, eisen, { bottom: true });
   // Fenster und Luken
   b.at(0, 0, 0.004, 0, () => {
-    const offen = (x, y, w, h) => { F.box(x, y - 0.14, 0.03, w + 0.32, h + 0.28, 0.06, hell, { skip: 'k', bottom: true }); F.rect(x, y, 0.07, w, h, glas); };
+    const offen = (x, y, w, h) => { F.box(x, y - 0.14, 0.03, w + 0.32, h + 0.28, 0.06, hell, { skip: 'k', bottom: true }); F.rect(x, y, 0.09, w, h, glas); };
     offen(0, 12.75, 0.72, 1.75);
-    if (!lod) for (const y of [12.6, 13.6]) F.box(0, y, 0.04, y > 13 ? 1.7 : 1.1, 0.14, 0.09, hell, { skip: 'k', bottom: true });
+    if (!lod) for (const y of [12.6, 13.6]) F.box(0, y, 0.05, y > 13 ? 1.7 : 1.1, 0.14, 0.13, hell, { skip: 'k', bottom: true });
     for (const q of [-1, 1]) {
       offen(q * 3, 12.62, 0.6, 0.78);
       if (!lod) F.extrude(ngon(8, 0.36).map(([px, pz]) => [q * 1.75 + px, 15.45 + pz]), 0, 0.04, hell, { caps: 'f' });
-      if (!lod) F.extrude(ngon(8, 0.18).map(([px, pz]) => [q * 1.75 + px, 15.45 + pz]), 0.044, 0.05, tief, FLACH);
+      if (!lod) F.extrude(ngon(8, 0.18).map(([px, pz]) => [q * 1.75 + px, 15.45 + pz]), 0.05, 0.065, tief, FLACH);
     }
   });
 }
