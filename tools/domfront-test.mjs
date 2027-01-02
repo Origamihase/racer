@@ -187,4 +187,13 @@ for (const fern of [false, true]) {
   // Gegenprobe an der geschlossenen Mauer neben dem Fenster.
   assert.ok(!platz(14.9, 15).glas && !west(9.5, 11.6).glas, 'Stein fälschlich als Fenster erkannt');
 }
+// Die Brüstung vor dem Wiener Rautendach endet unter ihrem hellen Gesims. Steckte sie 4 cm darin, lagen ihre beiden Enden
+// auf einem 2,5 cm hohen Streifen genau in der Ebene des Gesimses (gefunden von Codex, 2.1.2027, #680)
+for (const fern of [false, true]) {
+  const durch = schichten('stephansdom', fern);
+  for (const s of [-1, 1]) for (const y of [31.085, 31.102, 31.115]) for (const x of [-50.87, -50.7]) {
+    const [erste, zweite] = durch([0.62 * x, 0.62 * y, 0.62 * (-40 + s * 5.79)], [0, 0, -s]).filter(l => l.ab < 0.2);
+    assert.ok(erste && !(zweite && zweite.ab - erste.ab < 0.001), `Wien: Zwei Flächen liegen am Ende der Brüstung genau aufeinander (${s}, ${y})`);
+  }
+}
 console.log('Domfronten in Wien, Mainz, Zürich und Helsinki nah und fern geprüft');
