@@ -14,6 +14,14 @@
 - In Wien waren Riesentor, Westfenster und Heidentürme kaum zu erkennen. Der Mainzer Westchor zeigte eine kahle Rundung. Am Grossmünster in Zürich saßen zwei Uhren vor den Türmen. Helsinki fehlten die Tür, die seitlichen Fenster und die Uhr über dem Eingang. Die vier Kirchen haben die sichtbaren Details in beiden Entfernungsstufen bekommen.
 - `domfront` prüft durch Strahlen auf das fertige Modell, ob Bögen, Fenster, Gesimse und die Uhr tatsächlich zu sehen sind. Gegenprobe an den alten Modellen und Vergleich von Geometrie, Farben und Maßen des Basler Münsters, das den Zürcher Baukasten nutzt. Der gemeinsame Lauf mit den übrigen Ortsänderungen steht noch aus.
 
+## Abstand beim Spurwechsel · #541
+
+[Auftrag und Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8291173651)
+
+- Beim Einlenken konnte das Heck eines Lkw Mini Adam streifen. Beim Zurückziehen konnte die Nase schon auf der alten Spur sein, obwohl die Wagenmitte noch Platz hatte. Die Lenkung berücksichtigt jetzt beide Ecken und beim ersten Einschlagen das Aufschließen von hinten. Vor einer Sperrung setzt bei engem Heck die Bremse früher ein.
+- Bei schon begonnenem Wechsel und gleichem Tempo fehlten mit einem Zentimeter Abstand bis zu 72 Sekunden lang ein paar Zentimeter zum Lenken. Der Vordermann darf bei freier Strecke sein Wunschtempo kurz um 0,5 km/h erhöhen. Die Grenzen für Kurven, Sperren und Vorderleute bleiben bestehen.
+- `verkehrski` prüft 14 Situationen bei 20, 30 und 60 Bildern pro Sekunde, darunter Abbruch, Überholen, Megafon, Baustelle und Ausfahrt. In jedem Schritt zählen die gedrehten Umrisse. Mit der ersten Korrektur allein blieb der Lkw bei allen drei Bildraten nach 15 Sekunden im Wechsel. Auf dem neuen Stand sind alle 403 Prüfungen in Teil 4 grün.
+
 ## Beim Überholen neben dem Spurhalter · #541
 
 [16 Fahrten mit Tempomat und enge Fälle mit Sonderfahrzeugen](https://github.com/Origamihase/racer/issues/541#issuecomment-8286031584)
