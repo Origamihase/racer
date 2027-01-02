@@ -21,6 +21,7 @@
 //    (navi.js bidKm: Straße und ein Viertel jeder Fähre, ohne Flüge); die Grenzen 2. bis 4. gelten für die Gebote ohne
 //    Flug.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { J } from '../src/game/trip.js';
 import { places } from '../src/map/graph.js';
 import { ETAPPEN, TAKT, etappeKm, etappeSecs, bidKm, bidSecs, taktFenster } from '../src/game/navi.js';
 
@@ -204,6 +205,59 @@ function stream(driver, seed, frueher = null) {
     }
   }
   return out;
+}
+
+// Erstes Gebot nach dem Ausparken (#541). Eine schon gebaute Abfahrt führt von Binz erst
+// nach Stralsund und zurück. In Reutte und Elend ist erst der zweite Knoten das Problem.
+{
+  for (const [von, tabu] of [
+    ['Binz', ['Prora']], ['Bad Salzig', ['Koblenz']], ['Bielefeld', ['Herford']],
+    ['Reutte (Österreich)', ['Schwangau']], ['Elend', ['Torfhaus', 'Wieda']],
+    ['Celle', []], ['Jämsä', []],
+  ]) {
+    const p = places.find((q) => q.name === von);
+    const { trip, game } = makeStream({ start: p.node, place: p.i, seed: 2 });
+    trip.update(83.47, J.L0, 14);
+    const nv = game.navi;
+    nv.budget = TAKT.erste - 8;
+    const vorher = trip.cur.sections.slice();
+    const version = trip.version;
+    const ziele = () => nv.candidates().map((t) => t.name);
+    const angebot = ziele();
+    ok(angebot.length >= 2 && tabu.every((s) => !angebot.includes(s)), `${von}: erste Wahl ${angebot.join(', ')}`);
+    // Für das nächste Gebot an genau derselben Stelle gilt wieder die normale Wahl.
+    nv.changes = 1;
+    const normal = ziele();
+    ok(tabu.every((s) => normal.includes(s)), `${von}: Filter gilt noch beim Überbieten`);
+    if (!tabu.length) ok(angebot.join('|') === normal.join('|'), von + ': Wahl ohne zwei Alternativen verändert');
+    ok(trip.version === version && vorher.length === trip.cur.sections.length && vorher.every((c, i) => trip.cur.sections[i] === c),
+      von + ': erste Wahl verändert die Straße');
+  }
+}
+
+// Mindestens die Hälfte und mehr als acht Kilometer. Nur innerhalb der Restzeit auffüllen.
+{
+  const { trip, game } = makeStream({ seed: 2 });
+  const nv = game.navi;
+  nv.pool = () => [0, 1, 2].map((place) => ({ place }));
+  const gebote = (km, kurz, zeit) => {
+    nv.budget = zeit;
+    trip.whatIf = (i) => ({ secs: [240, 300, 440][i], km: i ? 20 : km });
+    trip.freierStart = (i) => ({ km: i ? 20 : kurz });
+    return [...nv.nearby(trip, null, []).keys()].join(',');
+  };
+  ok(gebote(30, 20, 440) === '1,2', 'genau 50 % Umweg oder genau passende Zeit übersehen');
+  ok(gebote(29.99, 20, 440) === '0,1', 'weniger als 50 % Umweg gestrichen');
+  ok(gebote(24, 16, 440) === '0,1', 'genau acht Kilometer Umweg gestrichen');
+  ok(gebote(30, 20, 439) === '0,1', 'Ersatz liegt außerhalb der Restzeit');
+  nv.target = { place: 1 };
+  ok(gebote(30, 20, 440) === '0,1', 'bereits gesetztes Ziel verändert');
+  nv.target = null;
+  trip.post = 0;
+  ok(gebote(30, 20, 440) === '0,1', 'Ladesäule als Umweg gewertet');
+  trip.post = -1;
+  trip.stop = 0;
+  ok(gebote(30, 20, 440) === '0,1', 'Ladepark als Umweg gewertet');
 }
 
 const fahrer = [DRIVERS.mittel, DRIVERS.zuegig, DRIVERS.gemuetlich, DRIVERS.troedler];
