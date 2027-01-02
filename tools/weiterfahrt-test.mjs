@@ -166,39 +166,45 @@ const land = G.places.filter((p) => G.nodes[p.node].edges.some((de) => G.deKind(
   console.log(`  Gebot am Start und nach ${ankuenfte} Ankünften in sechs Richtungen`);
 }
 
-// Gegenprobe für jeden verlängerten Start. Der alte Zubringer reichte für die Brücken, ließ aber
-// oft nur noch eine Straße zu. Für mindestens ein Gebot müssen Weg UND Zeit kürzer werden.
-// Heidelberg → Mannheim lag erst mit der Korrektur im Zeitfenster, daher gesondert prüfen.
+// Würde der kurze Start ein Gebot auf eine andere Straße zwingen? Beide Längen miteinander
+// vergleichen, damit ein neues Stück Straße fehlende wie überflüssige Orte beim Namen nennt.
 {
-  class KurzerStart extends Trip {
+  class Gegenprobe extends Trip {
     add(path, kind, len, extra) {
-      if (kind === 'zub' && extra?.start && zubWaterLen(extra.place, extra.node, true) <= J.feed) len = J.feed;
+      if (kind === 'zub' && extra?.start) len = len === J.feed ? J.back : J.feed;
       return super.add(path, kind, len, extra);
     }
   }
-  let laenger = 0;
+  const fehlt = [];
+  const zuViel = [];
   for (const p of G.places.filter((q) => startbar(q.i))) {
+    if (zubWaterLen(p.i, p.node, true) > J.feed) continue; // Brücke braucht die Länge ohnehin
     const start = (Fahrt) => new Fahrt({ start: p.node, place: p.i, rng: mulberry32(2) });
-    const neu = start(Trip);
-    const alt = start(KurzerStart);
-    const ende = (t) => t.cur.sections.find((c) => c.start && c.kind === 'zub').s1;
-    if (ende(alt) === ende(neu)) continue;
-    laenger++;
-    for (const t of [alt, neu]) t.update(83.47, J.L0, 14);
-    const gebote = (t) => {
-      const nv = new WorldNavi({ trip: () => t });
-      const voraus = t.cur.sections.filter((c) => c.kind === 'stadt' && !c.spotDone && c.s1 > t.s).map((c) => c.place);
-      return nv.nearby(t, t.distances(true), voraus);
-    };
-    const ziele = new Set([...gebote(alt).keys(), ...gebote(neu).keys()]);
+    const echt = start(Trip);
+    const lang = echt.cur.sections.find((c) => c.start && c.kind === 'zub').len > J.feed;
+    const strassen = G.nodes[p.node].edges.filter((de) => ['land', 'ab'].includes(G.deKind(de)));
+    if (!lang && new Set(strassen.map(G.deRoad)).size < 2) continue;
+    const probe = start(Gegenprobe);
+    const [kurz, frei] = lang ? [probe, echt] : [echt, probe];
+    for (const t of [kurz, frei]) t.update(83.47, J.L0, 14);
+    const nv = new WorldNavi({ trip: () => kurz });
+    // Die ungekürzte Auswahl prüfen, bevor das Navi Ziele mit großen Umwegen ausblendet.
+    nv.changes = 1;
+    const voraus = kurz.cur.sections.filter((c) => c.kind === 'stadt' && !c.spotDone && c.s1 > kurz.s).map((c) => c.place);
+    const ziele = [...nv.nearby(kurz, kurz.distances(true), voraus).keys()];
+    // Mannheim kommt von Heidelberg aus erst mit der kürzeren Strecke ins Zeitfenster.
+    if (p.key === 'Heidelberg') ziele.push(ort('Mannheim').i);
     const erste = (r) => r.legs.find((l) => l.sec.de >= 0)?.sec.de;
-    ok([...ziele].some((i) => {
-      const a = alt.whatIf(i, true);
-      const b = neu.whatIf(i, true);
+    const lohnt = ziele.some((i) => {
+      const a = kurz.whatIf(i, true);
+      const b = frei.whatIf(i, true);
       return b.km < a.km && b.secs < a.secs && erste(a) >= 0 && erste(b) >= 0 && G.deRoad(erste(a)) !== G.deRoad(erste(b));
-    }), p.key + ': längerer Zubringer ohne kürzere Fahrt');
+    });
+    if (lohnt && !lang) fehlt.push(p.key);
+    if (!lohnt && lang) zuViel.push(p.key);
   }
-  ok(laenger === 32, `${laenger} verlängerte Startorte statt 32`);
+  ok(!fehlt.length, 'Längerer Zubringer fehlt in ' + fehlt.join(', '));
+  ok(!zuViel.length, 'Längerer Zubringer überflüssig in ' + zuViel.join(', '));
 }
 
 // --- 2. Zwischenstopps -----------------------------------------------------------------------------------------------------

@@ -1311,7 +1311,7 @@ export class Trip {
       if (i < path.sections.length) {
         const c = path.sections[i];
         const lv = neu && !own && i > 0 ? c.leave : null;
-        if (lv && c.s0 - this.s >= J.lockNode + weit && dry.pickLeave(lv.n, lv.via).key !== lv.key) {
+        if (lv && c.s0 - this.s >= (this.freieAbfahrt ? 0 : J.lockNode + weit) && dry.pickLeave(lv.n, lv.via).key !== lv.key) {
           const next = new Path(c.s0, lv.frame);
           next.sections.push(path.sections[i - 1]); // leave() schaut auf den Abschnitt davor
           next.frontier = { t: 'node', n: lv.n, via: lv.via };
@@ -1424,6 +1424,15 @@ export class Trip {
       else realM += len;
     }
     return { km, m: Math.max(to - s, 0), real, realM, secs, clock, hop };
+  }
+  /**
+   * Vergleich für das erste Gebot. Welche Strecke wäre es, wenn die Abfahrten vor dem Wagen
+   * noch frei wären? Nur die Kopie plant ohne die Sperre, auch am zweiten Knoten.
+   */
+  freierStart(place) {
+    const t = this.shadow();
+    t.freieAbfahrt = true;
+    return t.whatIf(place, true);
   }
   /**
    * Was wäre, wenn das Navi-Ziel jetzt place hieße? Die Entfernung dorthin wie reach() nach setTarget(place, road),
