@@ -238,12 +238,15 @@ function parts() {
   return shared;
 }
 
-/** Material für ein gezogenes Ding (Kaugummi oder Kapsel) in der Farbe f. */
+/**
+ * Material für ein gezogenes Ding (Kaugummi oder Kapsel) in der Farbe f. THREE.Color rechnet BALL selbst ins Lineare um
+ * (bis 2.1.2027 geschah es hier noch ein zweites Mal: Die gelbe Kugel fiel orange aus der Klappe und die orange rot).
+ */
 function ballMat(f) {
   const P = parts();
   let m = P.balls.get(f);
   if (!m) {
-    m = W.std({ color: new THREE.Color(BALL[f]).convertSRGBToLinear(), roughness: 0.25 });
+    m = W.std({ color: new THREE.Color(BALL[f]), roughness: 0.25 });
     P.balls.set(f, m);
   }
   return m;
@@ -341,7 +344,7 @@ function capMat(f) {
   const key = 'cap:' + f;
   let m = P.balls.get(key);
   if (!m) {
-    m = W.std({ color: new THREE.Color(BALL[f]).convertSRGBToLinear().lerp(new THREE.Color(1, 1, 1), 0.35), roughness: 0.15, transparent: true, opacity: 0.88 });
+    m = W.std({ color: new THREE.Color(BALL[f]).lerp(new THREE.Color(1, 1, 1), 0.35), roughness: 0.15, transparent: true, opacity: 0.88 });
     P.balls.set(key, m);
   }
   return m;
