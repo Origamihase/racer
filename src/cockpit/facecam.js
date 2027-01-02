@@ -411,7 +411,8 @@ export class Facecam {
     this.hemi.intensity = (0.95 - o * 0.15) * kabine;
     this.scene.environmentIntensity = himmel;
     const sky = (1 - o * 0.45) * himmel;
-    this.roofMat.color.setScalar(sky);
+    // (unter Wolken und bei Regen ist auch der Himmel über dem Glasdach grau. Bis zum 2.1.2027 blieb er blau)
+    this.roofMat.color.setRGB(sky * (1 + 0.6 * o), sky, sky * (1 - 0.34 * o));
     this.linerMat.emissiveIntensity = (1 - o * 0.45) * kabine;
     const U = this.winMat.uniforms;
     U.uWorld.value = world && U.tWorld.value ? 1 : 0;

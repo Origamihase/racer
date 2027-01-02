@@ -114,6 +114,19 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   const tag = stand(0);
   const nacht = stand(1);
   for (const [k, v] of Object.entries(tag)) ok(nacht[k] <= 0.5 * v, `Facecam, ${k}: nachts ${nacht[k].toFixed(3)}, am Tag ${v.toFixed(3)} – es bleibt taghell`);
+  // Unter Wolken ist der Himmel über dem Glasdach grau wie vorn (auf dem Laptop gesehen, 2.1.2027: Bei Regen blieb er blau).
+  // Gemessen an der Mitte seines Verlaufs: So viel mehr Blau als Rot ist darin
+  {
+    const mitte = new THREE.Color('#5a7799');
+    const blau = (wolken) => {
+      f.update({ t: 0, overcast: wolken });
+      const c = f.roofMat.color.clone().multiply(mitte);
+      return c.b / c.r;
+    };
+    const [heiter, halb, trueb] = [0, 0.5, 1].map(blau);
+    ok(heiter > 2.5 && halb < heiter && trueb < halb && trueb < 1.5, `Glasdach der Facecam, Blau gegen Rot: heiter ${heiter.toFixed(2)}, halb bedeckt ${halb.toFixed(2)}, bei Regen ${trueb.toFixed(2)}`);
+    f.update({ t: 0 });
+  }
   ok(Math.abs(tag['Licht hemi'] - 0.95) < 1e-9 && tag.Umgebungsbild === 1 && Math.abs(tag.Glasdach - 1) < 1e-9, 'Facecam am Tag: Licht wie vor dem Tag-Nacht-Wechsel');
   // nichts anderes ohne Beleuchtung: Neues muss hier dazu
   const ohne = [...materialien(f.scene).keys()].filter((m) => !m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && ![f.roofMat, f.winMat, f.rearMat].includes(m));
