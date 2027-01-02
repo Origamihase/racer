@@ -15,11 +15,11 @@ merken(Bau);
 
 // Hier ist nichts versperrt (Zahl der Funde), alle am Bild angesehen. Die Suche kennt nur Farben und Maße und hält auch das für eine Tür: Rahmen, die hinter
 // dem Sockel weiterlaufen, während die Tür frei ist (Ludwigsburg, Staufen, die Rundtürme), Fenster und Läden auf ihrem Sockel (Nizza, Straßburg, Bad
-// Mergentheim), Mauern zwischen Strebepfeilern (Herford), Stufen, Böschungen und Container am Hang
+// Mergentheim), Mauern zwischen Strebepfeilern (Herford), Strebepfeiler hinter der Vorhalle (Titisee-Neustadt), Stufen, Böschungen und Container am Hang
 const TUER = {
   turmRund13: 1, turmRund17: 1, bodenseeFaehre: 4, 'platz-Bad Windsheim': 2, 'platz-Bensheim': 2, 'platz-Herford': 3, 'platz-Lahden seutukunta': 3,
   'platz-Ludwigsburg': 2, 'platz-Münster': 1, 'platz-Nizza': 3, 'platz-Nossen': 1, 'platz-Solingen': 4, 'platz-St. Wendel': 1,
-  'platz-Staufen im Breisgau': 1, 'platz-Straßburg': 1, 'platz-Verwaltungsgemeinschaft Bad Mergentheim': 5, 'platz-Wüstenrot': 1,
+  'platz-Staufen im Breisgau': 1, 'platz-Straßburg': 1, 'platz-Titisee-Neustadt': 2, 'platz-Verwaltungsgemeinschaft Bad Mergentheim': 5, 'platz-Wüstenrot': 1,
 };
 // Und hier darf eine Wand über dem Boden enden: Glas zwischen Pfosten, Torflügel und Schilder mit Luft darunter, Wagen eines Zugs, runde Hausecken,
 // Mauern, die im Hang stecken (die Suche sieht unter ihnen nur in kleinen Schritten nach)

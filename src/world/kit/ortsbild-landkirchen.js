@@ -7,15 +7,12 @@ import { mix } from './citycore.js';
 import { arch, clock } from './haus-bau.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
-import { loft, ngon } from './wahrzeichen-formen.js';
+import { acht, loft, vier } from './wahrzeichen-formen.js';
 
-const { abs, cos, sin, max, min, PI } = Math;
+const { abs, cos, sin, min, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const dunkel = mix(P.ink, P.glassDark, 0.35);
-const acht = (r, x, z) => ngon(8, r / cos(PI / 8), PI / 8, 0, 0, x, z);
-/** Viereck, dessen acht Punkte zu denen von acht passen. */
-const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => { const k = r / max(abs(u), abs(v)); return [x + u * k, z + v * k]; });
 
 // ==== Marktkirche zum Heiligen Geist, Clausthal ===========================================================================================
 const blau = mix(HAFEN.tuerkis, P.skyTop, 0.42);

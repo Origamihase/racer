@@ -9,8 +9,8 @@ import { arch } from './haus-bau.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
 import { langdach } from './ortsbild-landkirchen.js';
-import { acht, bogen, bogenfries, ecksteine, golduhr, seiten, vier } from './ortsbild-turmkirchen.js';
-import { loft, ngon } from './wahrzeichen-formen.js';
+import { bogen, bogenfries, ecksteine, golduhr, seiten } from './ortsbild-turmkirchen.js';
+import { acht, loft, ngon, vier } from './wahrzeichen-formen.js';
 
 const { atan2, cos, sin, hypot, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };

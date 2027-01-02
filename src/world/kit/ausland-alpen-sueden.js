@@ -306,7 +306,7 @@ export function registerAlpenSueden(T) {
     return { w: 44, d: 16, h: 43 };
   });
 
-  const ZH = { wall: 0xeee3cc, wallDark: 0xd8cbb0, cap: 0xc3c6c8, roof: 0x9a5a44, dark: 0x5a5048, water: 0x6fb0c4, bed: 0x4f8fa8, quay: 0xcdc2ae, gold: 0xe6c25a };
+  const ZH = { wall: 0xeee3cc, wallDark: 0xd8cbb0, cap: 0xc3c6c8, roof: 0x9a5a44, dark: 0x5a5048, water: 0x6fb0c4, bed: 0x4f8fa8, quay: 0xcdc2ae, gold: 0xe6c25a, rot: 0xa3303a, holz: 0x8f8a78 };
   const BS = { wall: 0xc06a54, wallDark: 0xa2533f, cap: 0x8c4636, roof: 0x9a5a44, dark: 0x4f3a34, water: 0x6fb0c4, bed: 0x4f8fa8, quay: 0xcdbfa8, gold: 0xe6c25a, tiles: [0x5f9a6a, 0xe8c04a, 0xb5503c, 0x4c5058] };
   /** Münster mit zwei Westtürmen über dem Fluss: o.helm 'dome' (Zürich) oder 'spire' (Basel), o.tiles buntes Dach. */
   function muenster(b, C, o) {
@@ -331,6 +331,17 @@ export function registerAlpenSueden(T) {
     } else {
       b.at(0, 0, -66, 0, () => F.extrude([[-10, ye], [10, ye], [0, yr]], -18, 18, C.wall));
       b.gable(0, ye, -66, 20, 36, 9, C.roof, { axis: 'z', oe: 0.5, og: 0.4, ridge: near });
+      // Über dem Chor der schlanke rote Dachreiter mit goldenen Knäufen (#680)
+      const [dy, dz] = [yr - 1, -77];
+      F.box(0, dy, dz, 2.1, 3.1, 2.1, C.holz, { skip: 'b' });
+      for (const ry of [0, Math.PI / 2]) b.at(0, 0, dz, ry, () => F.box(0, dy + 1.5, 0, 1.3, 1.25, 2.16, C.dark, { skip: 'tb' }));
+      F.box(0, dy + 3, dz, 2.6, 0.3, 2.6, C.gold, { bottom: true });
+      if (near) for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        F.cyl(x * 1.15, dy + 3.2, dz + z * 1.15, 0.12, 0.08, 1.3, C.rot, { seg: 5 });
+        F.ball(x * 1.15, dy + 4.6, dz + z * 1.15, 0.2, C.gold, { ws: 5, hs: 4 });
+      }
+      spire(F, ngon(8, 1.15, Math.PI / 8, 0, 0, 0, dz), dy + 3.3, dy + 16.5, C.rot, { ax: 0, az: dz });
+      F.ball(0, dy + 16.6, dz, 0.26, C.gold, { ws: 6, hs: 4 });
     }
     b.at(0, 0, -38, 0, () => {
       if (o.helm === 'dome') {

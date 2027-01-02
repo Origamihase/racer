@@ -138,7 +138,7 @@ export function registerNordenOsten(T) {
     return { w: 120, d: 86, h: 32 };
   });
 
-  const HEL = { white: 0xf6f4ee, whiteDark: 0xe2ded4, green: 0x6fae8f, gold: 0xe6c25a, step: 0xd9d2c4, plaza: 0xcfc6b6, pane: 0x5c6a78, dark: 0x6a7480 };
+  const HEL = { white: 0xffffff, whiteDark: 0xefede8, green: 0x6f9f8c, gold: 0xe6c25a, step: 0xc2ad9c, plaza: 0xcfc6b6, pane: 0x5c6a78, dark: 0x6a7480 };
   /** Säulenvorhalle mit Giebel vor einer Wand (Ebene z = 0): n Säulen über die Breite w, Höhe h ab y. */
   function portico(b, y, w, h, n, d, col) {
     const { F } = b;
@@ -168,8 +168,8 @@ export function registerNordenOsten(T) {
     F.box(0, 0, -50.4, 70, 8.4, 59.2, C.step, { skip: 'b' });
     const y0 = 8.4;
     // Kreuzbau: Querarm, vorn und hinten kurze Arme mit Säulenvorhallen
-    F.box(0, y0, -50, 34, 18, 22, C.white, { g: [0.88, 1.04], skip: 'b' });
-    for (const s of [-1, 1]) F.box(0, y0, -50 + s * 14, 22, 18, 6, C.white, { g: [0.88, 1.04], skip: 'b' });
+    F.box(0, y0, -50, 34, 18, 22, C.white, { g: [0.97, 1.05], skip: 'b' });
+    for (const s of [-1, 1]) F.box(0, y0, -50 + s * 14, 22, 18, 6, C.white, { g: [0.97, 1.05], skip: 'b' });
     // Front am Senatsplatz (#532). Die beiden Fensterreihen liegen im Querarm,
     // sechs Meter hinter der Wand mit der Tür, nicht zwischen den Säulen.
     const sprossen = (x, y, w, h) => {
@@ -205,7 +205,7 @@ export function registerNordenOsten(T) {
     const dz = -50;
     // Eine flache Seite des Tambours steht genau über der Tür. So verdeckt
     // keine der Säulen auf den Ecken die Uhr, auch nicht aus der Ferne.
-    F.cyl(0, y0 + 18, dz, 8.6, 8.6, 12, C.white, { seg: 16, a0: -TAU / 32, top: false, g: [0.92, 1.04] });
+    F.cyl(0, y0 + 18, dz, 8.6, 8.6, 12, C.white, { seg: 16, a0: -TAU / 32, top: false, g: [0.98, 1.05] });
     const rm = 8.6 * Math.cos(Math.PI / 16);
     for (let i = -8; i < 8; i++) {
       const am = (i / 16) * TAU;
@@ -230,15 +230,35 @@ export function registerNordenOsten(T) {
       });
     }
     F.cyl(0, y0 + 29.6, dz, 9.4, 9.4, 0.4, C.whiteDark, { seg: near ? 16 : 10 });
-    F.kuppel(0, y0 + 30, dz, [[9.4, 0], [9.2, 2.4], [8.0, 6], [6.0, 9], [3.2, 11.2], [1.5, 11.8]], C.green, { seg: near ? 20 : 12, g: [0.9, 1.06], bottom: true });
-    F.cyl(0, y0 + 41.6, dz, 1.5, 1.4, 3.2, C.white, { seg: 10 });
-    F.kuppel(0, y0 + 44.8, dz, [[1.9, 0], [1.4, 1.2], [0.3, 2.2]], C.green, { seg: 10, bottom: true });
-    F.ball(0, y0 + 47.3, dz, 0.45, C.gold, { ws: 6, hs: 4 });
-    // vier kleine Eckkuppeln
+    // Auf dem Gesims ein weißer Ring, darüber die Kuppel. Oben keine Laterne, sondern ein dunkler Hals mit goldener Kugel und Kreuz (#680)
+    F.cyl(0, y0 + 30, dz, 8.9, 8.9, 1.7, C.white, { seg: near ? 20 : 12 });
+    F.kuppel(0, y0 + 31.6, dz, [[8.7, 0], [8.5, 2.2], [7.5, 5.4], [5.6, 8.3], [3.1, 10.4], [1.2, 11.1]], C.green, { seg: near ? 20 : 12, g: [0.9, 1.06], bottom: true });
+    F.cyl(0, y0 + 42.5, dz, 1.35, 1, 1.5, 0x4f6a62, { seg: 10 });
+    F.ball(0, y0 + 44.7, dz, 0.85, C.gold, { ws: 8, hs: 6 });
+    F.box(0, y0 + 45.3, dz, 0.3, 2.4, 0.3, C.gold, { skip: 'b' });
+    F.box(0, y0 + 46.5, dz, 1.3, 0.3, 0.28, C.gold, { bottom: true });
+    // Vier eckige Türmchen mit kleinen Giebeln, auf jedem eine runde grüne Kuppel mit goldenen Sternen
     for (const [x, z] of [[-13.5, -42.5], [13.5, -42.5], [-13.5, -57.5], [13.5, -57.5]]) {
-      F.cyl(x, y0 + 18, z, 2.4, 2.4, 4.2, C.white, { seg: near ? 12 : 8, top: false });
-      F.kuppel(x, y0 + 22.2, z, [[2.7, 0], [2.4, 1.4], [1.4, 2.6], [0.4, 3.2]], C.green, { seg: near ? 12 : 8, bottom: true });
-      F.ball(x, y0 + 25.6, z, 0.3, C.gold, { ws: 6, hs: 3 });
+      F.box(x, y0 + 17.9, z, 5.2, 5.1, 5.2, C.white, { skip: 'tb' });
+      F.box(x, y0 + 22.9, z, 5.9, 0.36, 5.9, C.whiteDark, { bottom: true });
+      for (const ry of [0, Math.PI / 2]) b.at(x, 0, z, ry, () => F.extrude([[-2.95, y0 + 23.2], [2.95, y0 + 23.2], [0, y0 + 24.15]], -2.9, 2.9, C.white));
+      F.box(x, y0 + 23.2, z, 4.7, 2.5, 4.7, C.white, { skip: 'b' });
+      F.kuppel(x, y0 + 25.6, z, [[2.1, 0], [2, 0.7], [1.55, 1.5], [0.85, 2.05], [0.25, 2.25]], C.green, { seg: near ? 14 : 8, bottom: true });
+      F.ball(x, y0 + 28.05, z, 0.34, C.gold, { ws: 6, hs: 4 });
+      F.box(x, y0 + 28.2, z, 0.14, 1.3, 0.14, C.gold, { skip: 'b' });
+      F.box(x, y0 + 28.85, z, 0.62, 0.14, 0.13, C.gold, { bottom: true });
+      if (near) {
+        const aus = z > dz ? 1 : -1;
+        b.at(x, 0, z + aus * 2.6, aus > 0 ? 0 : Math.PI, () => {
+          F.extrude(arch(0, 1.9, y0 + 19, 3.1, 6), 0, 0.05, C.whiteDark, { caps: 'f', sides: false });
+          for (const u of [-2.1, 2.1]) F.box(u, y0 + 18, 0.08, 0.6, 4.9, 0.16, C.white, { skip: 'kb' });
+        });
+        for (let k = 0; k < 10; k++) {
+          const a = (k + 0.5) * TAU / 10;
+          const [q, h] = k % 2 ? [1.98, 0.72] : [1.57, 1.5];
+          F.ball(x + Math.sin(a) * q, y0 + 25.6 + h, z + Math.cos(a) * q, 0.13, C.gold, { ws: 4, hs: 3 });
+        }
+      }
     }
     return { w: 80, d: 90, h: 57 };
   });

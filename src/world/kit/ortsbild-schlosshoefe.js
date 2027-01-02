@@ -8,9 +8,9 @@ import { arch } from './haus-bau.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
 import { sprossenfenster, walmdach } from './ortsbild-tuerme.js';
-import { acht, bogen, golduhr } from './ortsbild-turmkirchen.js';
+import { bogen, golduhr } from './ortsbild-turmkirchen.js';
 import { ballTree } from './parts.js';
-import { loft, ngon } from './wahrzeichen-formen.js';
+import { acht, loft, ngon } from './wahrzeichen-formen.js';
 
 const { abs, cos, sin, sign, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
