@@ -1258,6 +1258,9 @@ const WEICH_FUSS = /* glsl */ `
   float maserung = cwS > 0.0 ? dot( texture2D( uCloudTex, cwU ) * cwA.x + texture2D( uCloudTex, cwV ) * cwA.y + texture2D( uCloudTex, cwW ) * cwA.z, cwWas ) / cwS - 0.5 : 0.0;
   // Die Jahreszeit (naturUniforms)
   vec3 cwNatur = diffuseColor.rgb;
+  // (ob etwas grün ist, entscheidet die Farbe des Modells: Im Winter färbt uWiese den Rasen so strohig, dass der Schnee ihn
+  // nicht mehr als Rasen erkannte. Um die Kirche in Elend blieb er im Januar grün, 2.1.2027)
+  bool cwGruen = diffuseColor.g > 1.07 * max( diffuseColor.r, diffuseColor.b );
   if ( blatt > 0.0 && abs( vCw.x - ${NADEL} ) >= .005 ) {
     // junges Laub (eine Birke ist schon im Sommer hell und gelblich grün, gelb wird sie davon nicht)
     cwNatur = cwNatur * mix( uLaub, vec3( 1.0 ), smoothstep( 0.2, 0.55, diffuseColor.g ) );
@@ -1265,7 +1268,7 @@ const WEICH_FUSS = /* glsl */ `
   } else if ( uWiese.w > 0.0 && ( cwRinde || abs( vCw.x - ${HANG} ) < .004 || abs( vCw.x - ${WIESE} ) < .004 ) ) {
     // Rasen der Orte, Halme und die Wiesen an den Bergen: alles Grüne, das nach oben schaut. Gemähter Rasen im Ort bleibt
     // grüner als die Weide draußen
-    if ( diffuseColor.g > 1.07 * max( diffuseColor.r, diffuseColor.b ) && ( ! cwRinde || cwFlaeche.y > .08 * length( cwFlaeche ) ) ) {
+    if ( cwGruen && ( ! cwRinde || cwFlaeche.y > .08 * length( cwFlaeche ) ) ) {
       cwNatur = cwNatur * mix( vec3( 1.0 ), uWiese.rgb, cwRinde ? 0.7 : 1.0 );
       cwNatur.r = min( cwNatur.r, cwNatur.g * max( uWiese.w, diffuseColor.r / diffuseColor.g ) );
     }
@@ -1303,7 +1306,7 @@ const WEICH_FUSS = /* glsl */ `
       bool wiese = abs(vCw.x - ${WIESE}) < .004;
       bool pflanze = cwLaubMuster > .79 && vCw.x <= 1.0;
       // Grüne Halme auch an der Böschung des Tunnelportals, nie auf der Unterseite.
-      bool rasen = cwRinde && ny > .08 && diffuseColor.g > 1.07 * max(diffuseColor.r, diffuseColor.b);
+      bool rasen = cwRinde && ny > .08 && cwGruen;
       if (nadeln || pflanze || wiese || rasen) {
         float decke = cwSchneeflecken();
         float oben = 1.;
