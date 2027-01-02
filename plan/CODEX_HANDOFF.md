@@ -1,5 +1,11 @@
 # Übergabe für Claude Code
 
+## Bezahlte Ehrenrunde der Polizei Gifhorn · #541
+
+[Beim Beschleunigen oder vor der Ausfahrt](https://github.com/Origamihase/racer/issues/541#issuecomment-8298903740) konnte die Streife verschwinden, bevor das Martinshorn zu hören war. In diesem Fall wartet die Ehrenrunde wieder auf eine freie Autobahn. Der nächste Versuch gehört zum selben Einsatz. Die Ankündigung und der Zähler im Abspann bleiben einmalig.
+
+`bezahlt` prüft mit zwei Zufallsfolgen das Verschwinden, die Abfahrt, zwei verlorene Versuche, eine schon gehörte Runde, einen normalen Einsatz und den Neustart. Im Funkloch bleibt der Ersatz aus. Im Prüffall mit voller Spur fährt die Streife nach der Freigabe jetzt bis in Hörweite. Offen bleibt der gemeinsame Prüflauf.
+
 ## Schaden bei gerader Fahrt · #541
 
 [Auftrag für Lauf 80](https://github.com/Origamihase/racer/issues/541#issuecomment-8299711192). Die rechteckigen Kästen meldeten schon vor dem Kontakt der Stoßfänger Schaden. Lenkte nur der Nachbar, fehlte sein Winkel. Außerdem konnte ein langer Zeitschritt die Grenze zwischen Auffahren und Streifen überspringen. Jetzt prüfen Verkehr und Gegenverkehr dieselben Umrisse. Bei gerader Annäherung entscheidet der Kontakt an dieser Grenze über die Trefferseite. Zum Trennen zählt weiterhin die tatsächliche Überdeckung.

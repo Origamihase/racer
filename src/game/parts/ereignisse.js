@@ -1478,6 +1478,7 @@ export class EreignissePart {
     // FAHREN“ (Audit 9, Befund RD4, 16.12.2026: Die Laufschrift nannte beim Rechtsfahrgebot die falsche Seite)
     this.policeCar = this.traffic.police(this.player.s, seiten(text), this.player.speed, options);
     if (!this.policeCar) return false; // (gleich hinter dem Beginn einer Autobahn hat sie keinen Platz)
+    if (options?.nachholen) return true; // dieselbe Ehrenrunde, schon gezählt und im Chat angekündigt
     this.polizeiN++;
     this.burst(CHAT.police, 3, 2.5);
     this.later(1, () => this.cockpit.nomi.setMood('worried', 2.5));

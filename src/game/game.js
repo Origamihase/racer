@@ -1397,9 +1397,20 @@ export class Game {
 
     // Polizei (Martinshorn-Lautstärke)
     this.sirenLevel = 0;
-    if (this.policeCar) {
-      if (!this.traffic.cars.includes(this.policeCar)) this.policeCar = null;
-      else this.sirenLevel = sirenAt(this.policeCar.s - p.s);
+    const pol = this.policeCar;
+    if (pol) {
+      if (!this.traffic.cars.includes(pol) || pol.weg) {
+        this.policeCar = null;
+        // Der Einsatz endet auch an der Ausfahrt (Traffic.hinaus). Hat die
+        // bezahlte Streife nie aufgeholt, steht die Runde noch aus (#541).
+        if (pol.ehrenrunde && !pol.gehoert) {
+          this.ehrenrunde = true;
+          this.sammelNachholen(() => this.rufeEhrenrunde(true));
+        }
+      } else {
+        this.sirenLevel = sirenAt(pol.s - p.s);
+        if (pol.ehrenrunde && this.sirenLevel > 0) pol.gehoert = true;
+      }
     }
 
     this.updateLeftLane(dt);

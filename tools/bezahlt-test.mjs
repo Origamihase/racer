@@ -3,7 +3,9 @@
 // 33,50 € für die „Ehrenrunde der Polizei Gifhorn“, und niemand kam. Die Polizei fährt nur auf der Autobahn vor, auf der
 // Mini Adam fährt, verkehr-test, und wurde der Topf woanders voll, fiel die Ehrenrunde aus: 12 von 24 Mal in acht
 // simulierten Streams. In den Szenen und aus der Drohne ging die Kofferraum-Kamera an, die nur der Mittelbildschirm zeigt.)
-import { AKTIONEN, HEY_OMI, MEGAFON_WUENSCHE, SAMMELAKTIONEN } from '../src/data.js';
+import assert from 'node:assert/strict';
+import { buehne, LANE } from './lib/verkehrslabor.mjs';
+import { AKTIONEN, CHAT, HEY_OMI, MEGAFON_WUENSCHE, SAMMELAKTIONEN } from '../src/data.js';
 import { chargeOf, dockHalt } from '../src/world/xxl/charge.js';
 import { messen } from './sprache-probe.mjs';
 import { places } from '../src/map/graph.js';
@@ -129,7 +131,6 @@ const hinweis = (S, re, ab) => S.log.toast.filter((x) => x.t >= ab && re.test(x.
 // Volle Überholspur, obwohl die Autobahn selbst frei ist. Hier entscheidet der echte Verkehr über
 // den Platz. Eineinhalb Minuten lang ist jede Lücke zu klein. Erst dann fahren die drei Wagen ab.
 {
-  const { buehne, LANE } = await import('./lib/verkehrslabor.mjs');
   const P = { s: 6500, x: LANE(3), v: 30, speed: 30, len: 4.7, w: 1.9 };
   const B = buehne({ spieler: P });
   B.spiele(1 / 60);
@@ -146,7 +147,12 @@ const hinweis = (S, re, ab) => S.log.toast.filter((x) => x.t >= ab && re.test(x.
     versuche++;
     bezahlt &&= options?.ehrenrunde === true;
     const wagen = B.tr.police(P.s, text, P.speed, options);
-    if (wagen) runden++;
+    if (wagen) {
+      // Der Wagen aus dem zweiten Verkehrslabor muss auch im Stream ankommen.
+      runden++;
+      wagen.s = s - 50;
+      g.traffic.cars = [wagen];
+    }
     return wagen;
   };
   g.finishSammel(sammlung('polizei'), 33.5);
@@ -157,16 +163,74 @@ const hinweis = (S, re, ab) => S.log.toast.filter((x) => x.t >= ab && re.test(x.
   B.tr.reset();
   B.spiele(1 / 60);
   for (let i = 0; i < 1200 && !runden; i++) step(0.5);
+  ok(g.sirenLevel > 0, 'Nach Freigabe nicht in Hörweite');
+  g.traffic.cars = [];
   step(30);
   ok(bezahlt, 'Die bezahlte Runde wird wie ein gewöhnlicher Ruf behandelt');
   ok(runden === 1 && versuche === bisher + 1, `Nach der Freigabe ${versuche - bisher} neue Versuche und ${runden} Einsätze, jeweils einmal erwartet`);
   ok(hinweis(S, /^🚓 Jetzt kommt sie/u, start + 90).length === 1, 'Nach 90 s Wartezeit fehlt die einmalige Ankündigung der Ehrenrunde');
 }
 
+// #541. Erst ein Martinshorn in Hörweite erfüllt die bezahlte Runde.
+// Der erste Wagen verschwindet aus dem Verkehr oder biegt auf die Landstraße ab.
+// Auch ein zweiter Versuch kann verloren gehen.
+for (const seed of [3, 11]) for (const fall of ['weg', 'abfahrt', 'zweimal', 'gehoert', 'streife', 'neustart']) {
+  const { tr } = buehne({ keim: seed });
+  tr.passive = false;
+  const { game: g, trip, p, step } = makeStream({ driver: { ...DRIVERS.mittel, cruise: 155 }, seed, traffic: tr });
+  g.T.sammel = g.T.trunk = g.T.frog = g.T.police = g.T.funkloch = Infinity;
+  const frei = () => !g.offAutobahn && !g.bau.active && !g.sammelWartet() && p.s >= 4700 && trip.bisAbfahrt() >= 1300;
+  for (let i = 0; i < 700 && !frei(); i++) step(0.5);
+  assert.ok(frei());
+  tr.reset();
+  tr.passive = false;
+  let rufe = 0, chat = 0, sammlungen = 0;
+  const rufen = tr.police.bind(tr);
+  tr.police = (...args) => {
+    const wagen = rufen(...args);
+    if (wagen) rufe++;
+    return wagen;
+  };
+  const schreiben = g.burst.bind(g);
+  g.burst = (zeilen, ...args) => {
+    if (zeilen === CHAT.police) chat++;
+    if (zeilen === CHAT.sammelDone) sammlungen++;
+    return schreiben(zeilen, ...args);
+  };
+  const ort = `Keim ${seed}, ${fall}`;
+  if (fall === 'streife') g.callPolice('TEST');
+  else g.finishSammel(sammlung('polizei'), 33.5);
+  const wagen = g.policeCar;
+  assert.ok(wagen && rufe === 1, ort);
+  const hoeren = () => {
+    for (let i = 0; i < 600 && g.policeCar && !g.sirenLevel; i++) step(1 / 30);
+    ok(g.sirenLevel > 0, ort + ' ohne hörbares Martinshorn');
+  };
+  if (fall === 'gehoert') hoeren();
+  if (fall === 'abfahrt') tr.hinaus(wagen);
+  else tr.cars = tr.cars.filter(c => c !== wagen);
+  step(1 / 30);
+  const neu = ['weg', 'abfahrt', 'zweimal'].includes(fall);
+  ok(g.ehrenrunde === (neu || fall === 'neustart'), ort + ' falsch vorgemerkt');
+  if (fall === 'abfahrt') tr.cars = [];
+  if (fall === 'neustart') g.start({ upgrades: {}, best: {} });
+  else g.bildWeg(2.5);
+  step(2);
+  ok(rufe === 1, ort + ' schon im Funkloch wieder da');
+  step(2.2);
+  if (fall === 'zweimal' && g.policeCar) {
+    tr.cars = [];
+    step(1.3);
+  }
+  if (neu) hoeren();
+  ok(rufe === (fall === 'zweimal' ? 3 : neu ? 2 : 1) && !g.ehrenrunde, ort + ' falsche Einsatzzahl');
+  ok(chat === 1 && sammlungen === (fall === 'streife' ? 0 : 1), ort + ' falsche Chatmeldungen');
+  ok(g.polizeiN === (fall === 'neustart' ? 0 : 1), ort + ' falsch im Abspann');
+}
+
 // Keim 1, Tempo 130, 125 m hinter Mini Adam fährt ein Kompaktwagen mit 70. Am üblichen Startplatz
 // ist gerade Platz, aber vor dem ersten hörbaren Ton wäre die bezahlte Runde schon verschwunden.
 {
-  const { buehne, LANE } = await import('./lib/verkehrslabor.mjs');
   const { sirenAt } = await import('../src/game/game.js');
   for (const ehrenrunde of [false, true]) {
     const P = { s: 6500, x: LANE(3), v: 130 / 3.6, speed: 130 / 3.6, len: 4.7, w: 1.9 };
