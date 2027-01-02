@@ -40,6 +40,13 @@
 - Beim Ausscheren zählte ein SUV mit knapp 39 cm Luft als Frontschaden. Umgekehrt blieb ein echter Streifer am Transporter aus. Neben einem geradeaus fahrenden Nachbarn zählt jetzt der gedrehte Umriss des Spielers. Die schnelle Abstandsschranke bleibt davor.
 - `ueberholkontakt` prüft die Trennung entlang der vier Fahrzeugachsen, einen Punkt an der Transporterflanke im Kotflügel und den Abstand nach dem Stoß. Beide Seiten mit und ohne Wertung. Wie viel Platz die KI selbst beim Spurwechsel lässt, gehört in den nächsten Verkehrsschritt.
 
+## Ladenzeichen im Hof und Wandfarben · #541
+
+[Auftrag für Lauf 78](https://github.com/Origamihase/racer/issues/541#issuecomment-8291173651) und [Gegenprobe zu A194](https://github.com/Origamihase/racer/issues/541#issuecomment-8288474616).
+
+- `hausteile` ließ die 13 Hofvarianten aus, damit sie ihre Grundformen beim Zählen nicht verdoppeln. Jetzt prüft eine eigene Gruppe alle 23 Zeichen auf Kollisionen und vergleicht jede Halterung mit der Grundform. Ein Zentimeter Versatz am Reisebüro genügt für einen Treffer.
+- Die Quelltextsuche in `optionen` erkennt, wenn der Listenplatz die Wandfarbe bestimmt. Auch ein ausdrücklich falsches Argument fällt jetzt auf. Der Test vergleicht den ersten hellen Dorfputz mit der Wandfarbe und die fünfte Blüte im Beet mit der Blumenfarbe. Die Änderungen betreffen nur die Prüfstände.
+
 ## Fenster an 15 Ladenwänden und beidseitige Ladetafeln · #532
 
 [Vorherbilder](https://github.com/Origamihase/racer/issues/532#issuecomment-8283069728) · [Freigabe](https://github.com/Origamihase/racer/issues/532#issuecomment-8283169366) · [Prüfung der Ladetafeln](https://github.com/Origamihase/racer/issues/532#issuecomment-8286170910)
