@@ -1,5 +1,13 @@
 # Übergabe für Claude Code
 
+## Bezahlte Ziehung im Kaugummi-Heft · #543
+
+Bei F5 oder Neustart während der 360 ms zwischen Einwurf und Landung fehlte im Heft genau die bezahlte Ziehung. In Alsfeld standen zwar 104,80 € im Guthaben, aber weder die leere Ausgabe noch die gewonnene Wette im Heft. Beim normalen Beenden holte `cutShort` beides nach. [Reproduktion](https://github.com/Origamihase/racer/issues/543#issuecomment-8302757166).
+
+`Kaugummi.zieh` zählt den Einwurf jetzt einmalig für das Heft. Für eine bereits entschiedene Runde prüft es dasselbe Ergebnis wie `offenGeld` an einer Kopie. Tafel, Schale, Reaktionen und Auszahlung warten wie bisher auf die Landung.
+
+`kaugummi-test` prüft eine Doppelziehung mit beiden Tipps und ohne Tipp, `zwischenstand-test` vergleicht das wieder eingelesene Heft vor und nach dem Beenden. Auf `6b4018a0` schlugen neun und 58 Prüfungen fehl. In 80 simulierten Abläufen stimmen nach der Änderung Guthaben und Heft bei Neustart, Neuladen, Fortsetzen und Beenden überein. Das Neuladen lief über die Speichermodule mit nachgebildetem Browserspeicher. Die Browserprüfung im gemeinsamen Lauf steht aus.
+
 ## Liedwechsel und Empfang im Radio · #541
 
 Wenn der Stream während der Abschlussansage endete oder neu begann, konnte der Rückruf die Ansage des nächsten Liedes noch für den alten Stream planen. Das Radio wartete dann bis zu 45 Sekunden. Beim Streamwechsel gibt der Rückruf das Lied jetzt direkt frei. Nach genau einer Minute Empfang bleibt die Adresse eines Live-Senders trotz Rundungsfehler erhalten.

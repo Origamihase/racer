@@ -297,6 +297,28 @@ for (const w of [...KG_WETTEN, KG_KAPUTT]) {
 }
 
 // --- 6. Heft und Zufall ----------------------------------------------------------------------------------------------------
+// #543. Die Münze fällt vor den Kugeln. Beim Neuladen muss schon die ganze bezahlte
+// Ziehung im Heft stehen, während Schale und Reaktionen bis zur Landung warten.
+for (const tipp of ['ja', 'nein', null]) {
+  const H = runde(1);
+  const R = H.kg.press();
+  R.folge = [['rot', 'blau']];
+  H.step(1.5);
+  H.kg.los(tipp);
+  const h = heftOf(H.g.save);
+  ok(!h.z && !h.r, 'Das Heft zählt vor der ersten Münze');
+  H.g.t = R.naechste;
+  H.kg.update();
+  H.kg.press(); // während des Falls keine zweite Münze
+  const stand = JSON.stringify(h);
+  const sieg = Number(tipp === 'ja');
+  ok(h.z === 1 && h.d === 1 && h.o['Borken (Hessen)'] === 1 && h.f['bunt:rot'] === 1 && h.f['bunt:blau'] === 1, 'Bezahlte Doppelziehung fehlt im Heft');
+  ok(h.r === 1 && h.v[1] === 1 && h.w === sieg && (h.g[1] || 0) === sieg, 'Heft zählt die entschiedene Runde beim Einwurf falsch');
+  ok(R.faellt && !R.schale.length && !R.z.n && !R.ergebnis && !H.log.donate.length && !H.log.cheer.includes('kaugummi'), 'Die Tafel oder der Chat verrät das Los vor der Landung');
+  H.g.t = R.faellt.t0 + R.faellt.dur;
+  H.kg.update();
+  ok(R.schale.length === 1 && R.z.n === 1 && R.ergebnis === 'ja' && JSON.stringify(heftOf(H.g.save)) === stand, 'Bei der Landung ändert sich das Heft ein zweites Mal');
+}
 {
   const H = runde(4);
   H.g.save = { wallet: 0 };
