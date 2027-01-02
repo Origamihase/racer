@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Bau, composeRaten } from './citycore.js';
 import { mitUfer, riverWater } from './river.js';
-import { hang, seitenweg, uferzeilen } from './uferrand.js';
+import { hang, seitenweg, uferbaum, uferzeilen } from './uferrand.js';
 import { HAFEN, PLATZUFER, UFER } from './palette.js';
 import { herrenhausen } from './herrenhausen.js';
 import { binnenhafen, bodensee, gracht, grachtenguertel, museumshafen } from './platzufer.js';
@@ -305,10 +305,10 @@ function* ufer(b, key, halb, winter) {
       steg(b, -14, 1.8, 15, 2.9);
       boot(b, 7, 32, -0.32, 1.18, HAFEN.petrol, 'segel');
       boot(b, -8, 24, 0.36, 0.94, ROT, 'segel');
-      for (const x of [-23, -10, 14, 21]) {
+      for (const x of [-23, -10, 14, 21]) uferbaum(b, x, KAI, -0.96, 1.8, 6.4, ({ ton = UFER.laub, form }) => {
         F.cyl(x, KAI, -0.96, 0.18, 0.13, 3.25, HAFEN.pfahl);
-        F.ball(x, 4.5, -0.96, 1.82, UFER.laub, { laub: true, sy: 1.17 });
-      }
+        F.ball(x, 4.5, -0.96, 1.82, ton, { laub: true, sy: 1.17, form });
+      });
       break;
     case 'Genf':
       yield* hang(b, [15, 16, 12, 10, 13, 17, 16]);
@@ -400,9 +400,10 @@ function* ufer(b, key, halb, winter) {
   }
 }
 
-/** Ein Stück am Platz mit dem Material der Stadt und dem der Flüsse. Der Ort räumt beides wieder ab. */
-export function* platzseite(core, { key, x, u, halb }, winter) {
+/** Ein Stück am Platz mit dem Material der Stadt und dem der Flüsse. Der Ort räumt beides wieder ab. laub: das Laub am Ort (xxl/towns.js laubAmOrt). */
+export function* platzseite(core, { key, x, u, halb }, winter, laub) {
   const b = new Bau({ fade: 2, low: 0.86 });
+  b.ortslaub = laub;
   const garten = key === 'Hannover';
   if (garten) yield* herrenhausen(b, halb, winter);
   else yield* ufer(b, key, halb, winter);

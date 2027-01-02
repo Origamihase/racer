@@ -3,7 +3,7 @@
 import { BACKSTEINE, DECKE, FASSADE, PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { bruchstein, davorFrei, klinker, teil } from './ortsbild-bau.js';
-import { berg, busch, fels, teilung, zufall } from './ortsbild-fels.js';
+import { berg, busch, fels, hanggrund, krone, teilung, zufall } from './ortsbild-fels.js';
 
 const { sin, cos, PI, max, floor, ceil } = Math;
 
@@ -20,7 +20,7 @@ function fahne(b, [x, y, z], h, farben) {
 /** Fensterschlitz in der Rundung eines Turms, a: Winkel um den Turm, 0 schaut nach vorn. */
 const schlitz = (b, [x, y, z], r, a, w, h) => b.at(x + sin(a) * r, y, z + cos(a) * r, a, () => b.F.box(0, 0, 0.02, w, h, 0.16, P.ink, { bottom: true }));
 /** Boden unter den Bäumen, in jedem Feld ein anderes Grün. */
-const waldboden = (i, j) => [P.grass[1], P.grass[2], fels.moos][floor(zufall(i, j) * 2.99)];
+const waldboden = (b, i, j) => hanggrund(b, [P.grass[1], P.grass[2], fels.moos][floor(zufall(i, j) * 2.99)]);
 /** Wald am Hang: n Kronen, aber keine, wo frei(x, z) gilt. */
 function wald(b, hoehe, n, w, [z0, z1], frei) {
   for (let i = 0; i < n; i++) {
@@ -30,14 +30,14 @@ function wald(b, hoehe, n, w, [z0, z1], frei) {
     const z = z0 + (z1 - z0) * (i % reihen + 0.6 * zufall(i, 9)) / (reihen - 0.4);
     if (frei(x, z)) continue;
     const r = 1.15 + 0.95 * zufall(i, 6);
-    busch(b, x, hoehe(x, z) + r * 0.35, z, r);
+    krone(b, x, hoehe(x, z) + r * 0.35, z, r);
   }
 }
 
 // ==== Godesburg ===========================================================================================================================
 const tuff = mix(STEIN.bruch, FASSADE.schiefer, 0.35);
 const tuffhell = mix(STEIN.bruch, STEIN.grauwacke, 0.6);
-export const godesburg = davorFrei(bruchstein(teil(38, 15.6, 36, b => {
+export const godesburg = Object.assign(davorFrei(bruchstein(teil(38, 15.6, 36, b => {
   const { F, G, lod } = b;
   const h = 15;
   const hoehe = berg(b, {
@@ -45,7 +45,7 @@ export const godesburg = davorFrei(bruchstein(teil(38, 15.6, 36, b => {
     kamm: [[-1, 0], [-0.86, 0.4], [-0.66, 0.78], [-0.42, 1], [0.5, 1], [0.7, 0.86], [0.86, 0.46], [1, 0]],
     hang: [[0, 0], [0.1, 0.24], [0.28, 0.68], [0.42, 0.98], [0.48, 1], [0.86, 1], [1, 0]],
     us: teilung(lod ? 9 : 16, -1), vs: lod ? [0, 0.14, 0.42, 0.86, 1] : [0, 0.08, 0.18, 0.28, 0.42, 0.6, 0.86, 1],
-    farbe: (steil, y, i, j) => waldboden(i, j),
+    farbe: (steil, y, i, j) => waldboden(b, i, j),
   });
   // Der Bergfried: unten dicker, dann ein Kranz und darüber etwas schlanker, oben noch ein Kranz
   const [x, z, r] = [-5.2, -9.9, 3.75];
@@ -63,14 +63,14 @@ export const godesburg = davorFrei(bruchstein(teil(38, 15.6, 36, b => {
   F.extrude([[7, h - 1], [15.6, h - 1], [15.5, h + 4.4], [13.9, h + 4.7], [13.8, h + 5.6], [11.6, h + 5.2], [11.3, h + 6.1], [10.3, h + 6.2], [10.2, h + 7.3], [9.2, h + 7.4], [9.1, h + 6.5], [8, h + 6.6], [7.9, h + 7.5], [7, h + 7.4]], -13.4, -12.6, tuffhell);
   F.extrude([[-13.6, h - 3], [-9.6, h - 3], [-9.7, h + 1.8], [-11, h + 2.2], [-11.7, h + 1.3], [-12.8, h + 0.9]], -10.4, -9.6, tuffhell);
   wald(b, hoehe, lod ? 26 : 74, 33, [-1.6, -8], (u, v) => v < -6.4 && u > -9.6 && u < 12);
-  for (const [u, g] of [[-14.2, 1.7], [-12, 1.5], [14.4, 1.8], [16, 1.4]]) busch(b, u, hoehe(u, -9.5) + g * 0.5, -9.5, g);
-}), tuff, tuffhell));
+  for (const [u, g] of [[-14.2, 1.7], [-12, 1.5], [14.4, 1.8], [16, 1.4]]) krone(b, u, hoehe(u, -9.5) + g * 0.5, -9.5, g);
+}), tuff, tuffhell)), { laub: true });
 
 // ==== Sparrenburg =========================================================================================================================
 const kalkstein = mix(STEIN.kalk, STEIN.grauwacke, 0.42);
 const kalkhell = mix(STEIN.kalk, FASSADE.travertin, 0.5);
 const bastei = mix(STEIN.kalk, STEIN.bruch, 0.55);
-export const sparrenburg = davorFrei(bruchstein(teil(44, 16.6, 37, b => {
+export const sparrenburg = Object.assign(davorFrei(bruchstein(teil(44, 16.6, 37, b => {
   const { F, lod } = b;
   const h = 11;
   const hoehe = berg(b, {
@@ -78,7 +78,7 @@ export const sparrenburg = davorFrei(bruchstein(teil(44, 16.6, 37, b => {
     kamm: [[-1, 0], [-0.88, 0.42], [-0.7, 0.82], [-0.5, 1], [0.66, 1], [0.84, 0.6], [1, 0]],
     hang: [[0, 0], [0.12, 0.2], [0.3, 0.62], [0.42, 0.96], [0.48, 1], [0.88, 1], [1, 0]],
     us: teilung(lod ? 9 : 16, -1), vs: lod ? [0, 0.14, 0.44, 0.88, 1] : [0, 0.08, 0.18, 0.3, 0.44, 0.62, 0.88, 1],
-    farbe: (steil, y, i, j) => waldboden(i, j),
+    farbe: (steil, y, i, j) => waldboden(b, i, j),
   });
   // Die Bastion springt mit ihrer Spitze nach vorn, ihre Mauern stehen schräg
   const kante = [[1.6, -8.4], [6.4, -3.1], [15.4, -5.4], [17.6, -11.6]];
@@ -120,12 +120,12 @@ export const sparrenburg = davorFrei(bruchstein(teil(44, 16.6, 37, b => {
   }
   for (let i = 0; i < 5; i++) b.F.box(7.2 + i * 1.75, h + 3.1, -9.36, 0.75, 1.1, 0.06, P.ink);
   wald(b, hoehe, lod ? 26 : 70, 38, [-1.8, -8.6], (u, v) => (u > -1 && u < 19.5 && v < -1) || (v < -7 && u > -13 && u < 4));
-  for (const [u, v, g] of [[-15.6, -10, 2], [-13.2, -11, 1.7], [18.4, -10.5, 1.8], [2.6, -1.9, 1.5], [16.6, -2.6, 1.6]]) busch(b, u, hoehe(u, v) + g * 0.6, v, g);
-}), kalkstein, kalkhell, bastei));
+  for (const [u, v, g] of [[-15.6, -10, 2], [-13.2, -11, 1.7], [18.4, -10.5, 1.8], [2.6, -1.9, 1.5], [16.6, -2.6, 1.6]]) krone(b, u, hoehe(u, v) + g * 0.6, v, g);
+}), kalkstein, kalkhell, bastei)), { laub: true });
 
 // ==== Tetraeder auf der Halde Beckstraße ==================================================================================================
 const schotter = mix(FASSADE.kiesel, STEIN.grauwacke, 0.55);
-export const tetraederHalde = davorFrei(teil(42, 20.6, 29, b => {
+export const tetraederHalde = Object.assign(davorFrei(teil(42, 20.6, 29, b => {
   const { F, lod } = b;
   const h = 8;
   const hoehe = berg(b, {
@@ -134,7 +134,7 @@ export const tetraederHalde = davorFrei(teil(42, 20.6, 29, b => {
     hang: [[0, 0], [0.1, 0.5], [0.15, 0.54], [0.25, 0.98], [0.29, 1], [0.88, 1], [1, 0]],
     us: lod ? [-1, -0.83, -0.63, -0.2, 0.2, 0.63, 0.83, 1] : [-1, -0.92, -0.86, -0.8, -0.72, -0.63, -0.4, -0.2, 0, 0.2, 0.4, 0.63, 0.72, 0.8, 0.86, 0.92, 1],
     vs: lod ? [0, 0.12, 0.27, 0.6, 0.88, 1] : [0, 0.05, 0.1, 0.15, 0.2, 0.27, 0.5, 0.7, 0.88, 1],
-    farbe: (steil, y, i, j) => (y > 0.9 * h && steil < 0.2 ? schotter : waldboden(i, j)),
+    farbe: (steil, y, i, j) => (y > 0.9 * h && steil < 0.2 ? schotter : waldboden(b, i, j)),
   });
   // Das große Tetraeder auf vier Pfeilern. Jede Kante ist einmal geteilt, das obere kleine Tetraeder noch einmal
   const a = 19;
@@ -180,7 +180,7 @@ export const tetraederHalde = davorFrei(teil(42, 20.6, 29, b => {
   treppe([-0.6, y0 + 0.2, mitte[2] + 0.4], [8.6, h, mitte[2] + 0.4]);
   treppe([-0.4, y0 + 0.5, mitte[2] + 0.4], [1.4, y0 + 5.7, mitte[2] + 0.4]);
   wald(b, hoehe, lod ? 16 : 46, 38, [-1.4, -5.6], (u, v) => v < -4 && u > -12 && u < 12);
-}));
+})), { laub: true });
 
 // ==== Marine-Ehrenmal Laboe ===============================================================================================================
 const ehrenziegel = mix(BACKSTEINE.klinker[3], FASSADE.nussbaum, 0.16);

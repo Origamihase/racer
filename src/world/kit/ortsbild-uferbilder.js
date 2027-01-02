@@ -8,10 +8,10 @@ import { mix } from './citycore.js';
 import { arch } from './haus-bau.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
 import { fluss } from './ortsbild-bruecken.js';
-import { busch, fels, felswand, zufall } from './ortsbild-fels.js';
+import { busch, fels, felswand, krone, zufall } from './ortsbild-fels.js';
 import { SURF } from './brunnen-formen.js';
 import { loft, ngon } from './wahrzeichen-formen.js';
-import { spruce } from './parts.js';
+import { jahresbaum, spruce } from './parts.js';
 
 const { cos, sin, max, min, round, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
@@ -37,7 +37,7 @@ function glasrund(b, x, z, r, y0, y1, n, m, farben) {
   for (let i = 0; i < n; i++) { const a = (i + 0.5) * 2 * PI / n; if (cos(a) > -0.75) b.at(x, 0, z, a, () => b.at(0, 0, r * cos(PI / n), 0, () => glaswand(b, w, y0, y1, 1, m, farben, i))); }
 }
 
-export const renaissanceCenter = davorFrei(teil(42, 18.6, 46.6, b => {
+export const renaissanceCenter = Object.assign(davorFrei(teil(42, 18.6, 46.6, b => {
   const { F, G, L, lod } = b;
   // In der Mitte der runde Turm, an ihm zwei Schächte, oben das blaue Leuchtband
   const [zm, r, h] = [-11.9, 4.5, 43];
@@ -83,10 +83,12 @@ export const renaissanceCenter = davorFrei(teil(42, 18.6, 46.6, b => {
     F.box(0, 1.6, 0.12, 9.3, 0.2, 0.5, FASSADE.alu, { skip: 'k', bottom: true });
   });
   // Junge Bäume am Ufer wie auf dem Foto
-  for (const x of [-18.6, -15.8, 8.2, 16.4, 19]) b.organisch(() => { F.cyl(x, 0, -0.2, 0.09, 0.07, 1.7, P.trunk, { seg: 5 }); }, RINDE);
-  for (const x of [-18.6, -15.8, 8.2, 16.4, 19]) busch(b, x, 2.1, -0.2, 0.85);
+  for (const x of [-18.6, -15.8, 8.2, 16.4, 19]) jahresbaum(b, x, 0, -0.2, 0.85, 2.8, ({ ton, form }) => {
+    b.organisch(() => { F.cyl(x, 0, -0.2, 0.09, 0.07, 1.7, P.trunk, { seg: 5 }); }, RINDE);
+    busch(b, x, 2.1, -0.2, 0.85, ton, form);
+  });
   L.cyl(0, 36.75, zm, r + 0.25, r + 0.25, 0.4, LACK.kornblume, { seg: lod ? 14 : 28, caps: false });
-}));
+})), { laub: true });
 
 // ==== Pont Vieux und Kathedrale Saint-Nazaire in Béziers ==================================================================================
 const kalk = mix(STEIN.hellsand, STEIN.kalk, 0.5);
@@ -108,7 +110,7 @@ function uferhaus(b, x, y, z, w, d, h, wand, laden, laengs = true) {
   b.at(x, y, z, 0, () => { for (let j = 0; j * 2.1 + 1.9 < h + 0.2; j++) for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * w / n; G.rect(u, j * 2.1 + 0.6, 0.02, 0.62, 1.15, dunkel, { licht: b.brennt(x + i, j) }); if (!lod) beide(s => F.box(u + s * 0.48, j * 2.1 + 0.58, 0.03, 0.32, 1.2, 0.05, laden, { skip: 'k', bottom: true })); } });
 }
 
-export const pontVieuxBeziers = davorFrei(teil(46, 17.4, 32, b => {
+export const pontVieuxBeziers = Object.assign(davorFrei(teil(46, 17.4, 32, b => {
   const { F, lod } = b;
   const n = lod ? 5 : 9;
   fluss(b, 44.8, 5.6);
@@ -119,11 +121,11 @@ export const pontVieuxBeziers = davorFrei(teil(46, 17.4, 32, b => {
     // Alte Brücke: sechs Bögen, jeder Pfeiler mit Vorsatz und einem runden Loch darüber
     const [x0, x1] = [-22.4, 11.6];
     const k = (x1 - x0) / 6;
-    const krone = x => 5.3 - 0.9 * max(0, (x - 1) / (x1 - 1));
+    const mauerkrone = x => 5.3 - 0.9 * max(0, (x - 1) / (x1 - 1));
     const boegen = Array.from({ length: 6 }, (_, i) => arch(x0 + k * (i + 0.5), k - 1.5, 0.05, (i === 3 ? 4.1 : 3.7) - (i > 3 ? (i - 3) * 0.35 : 0), n));
     const loecher = Array.from({ length: 4 }, (_, i) => { const x = x0 + k * (i + 1); return ngon(lod ? 6 : 10, 0.45, 0, 0, 0, x, 3.35); });
-    F.extrude([[x0, 0], ...[x0, -8, 1, 6, x1].map(x => [x, krone(x)]), [x1, 0]].reverse(), -4.1, -1.5, kalk, { holes: [...boegen, ...loecher] });
-    for (const z of [-4, -1.6]) { F.extrude([[x0, krone(x0)], [1, krone(1)], [x1, krone(x1)], [x1, krone(x1) + 0.62], [1, krone(1) + 0.62], [x0, krone(x0) + 0.62]], z - 0.14, z + 0.14, kalk); }
+    F.extrude([[x0, 0], ...[x0, -8, 1, 6, x1].map(x => [x, mauerkrone(x)]), [x1, 0]].reverse(), -4.1, -1.5, kalk, { holes: [...boegen, ...loecher] });
+    for (const z of [-4, -1.6]) { F.extrude([[x0, mauerkrone(x0)], [1, mauerkrone(1)], [x1, mauerkrone(x1)], [x1, mauerkrone(x1) + 0.62], [1, mauerkrone(1) + 0.62], [x0, mauerkrone(x0) + 0.62]], z - 0.14, z + 0.14, kalk); }
     for (let i = 1; i < 6; i++) { const x = x0 + k * i; loft(F, [[[[x - 0.75, -1.5], [x + 0.75, -1.5], [x, -0.75]], 0], [[[x - 0.75, -1.5], [x + 0.75, -1.5], [x, -0.75]], 1.6], [[[x - 0.5, -1.5], [x + 0.5, -1.5], [x, -1.46]], 2.3]], kalk, { smooth: 2 }); }
     // Die runde Stützmauer unter dem Bischofspalast, daran weiter die Terrasse
     const halbrund = (r, x, z, e) => [...Array.from({ length: lod ? 8 : 15 }, (_, i) => { const a = PI - PI * i / (lod ? 7 : 14); return [x + cos(a) * r, z + sin(a) * r * e]; }), [x + r, z - 4], [x - r, z - 4]];
@@ -165,7 +167,7 @@ export const pontVieuxBeziers = davorFrei(teil(46, 17.4, 32, b => {
   F.box(14.3, 6, -14, 7.4, y - 3.5, 3.4, kathedrale, { skip: 'tb' }); b.hip(14.3, y + 2.5, -14, 7.4, 3.4, 0.7, suedziegel, { oe: 0.25 });
   F.box(19.3, 5, -13.9, 3, y - 1.5, 3, kathedrale, { skip: 'tb' }); b.hip(19.3, y + 3.5, -13.9, 3, 3, 0.6, suedziegel, { oe: 0.3 });
   for (let i = 0; i < 3; i++) F.rect(18.5 + i * 0.8, y + 2.1, -12.38, 0.42, 0.8, dunkel);
-  for (let i = 0; i < (lod ? 5 : 9); i++) { const x = 3.9 + i * (lod ? 3.5 : 1.85); busch(b, x, y + (i % 2 ? 1.2 : 0.9) - max(0, x - 11) * 0.28, -9.9 - (i % 3) * 0.3, lod ? 2.1 : 1.55); }
+  for (let i = 0; i < (lod ? 5 : 9); i++) { const x = 3.9 + i * (lod ? 3.5 : 1.85); krone(b, x, y + (i % 2 ? 1.2 : 0.9) - max(0, x - 11) * 0.28, -9.9 - (i % 3) * 0.3, lod ? 2.1 : 1.55); }
   // Am Hang Büsche und zwei Zypressen, unten die Häuser am Ufer
   for (let i = 0; i < (lod ? 16 : 60); i++) { const x = lod ? -21 + i * 2.8 : i < 42 ? -21.4 + i * 1.04 : 2.5 + (i - 42) * 1.1; const t = i < 42 ? 0.3 + zufall(i, 3) * 0.6 : 0.55 + zufall(i, 3) * 0.4; if (t > 0.5 && x > -17 && x < 1.6) continue; const hh = spalten.reduce((a, [q, v], j) => (j && x <= q && x > spalten[j - 1][0] ? spalten[j - 1][1] + (v - spalten[j - 1][1]) * (x - spalten[j - 1][0]) / (q - spalten[j - 1][0]) : a), 6); busch(b, x, hh * t, -6.5 - t * 2.1, 0.85 + zufall(i, 5) * 0.7); }
   for (let i = 0; i < 5; i++) busch(b, 21.3 + (i % 2) * 0.4, 4.6 - (i % 2) * 1.2, -8.3 - i * 2, 1.15); // rechts geht der Hang mit Bäumen weiter
@@ -174,7 +176,7 @@ export const pontVieuxBeziers = davorFrei(teil(46, 17.4, 32, b => {
   // Das rechte Ufer mit Schilf
   b.organisch(() => F.extrude([[11.5, 0], [22.3, 0], [22.3, 1.1], [13, 1.3]], -4.9, -3.2, P.grass[0]), RINDE);
   for (let i = 0; i < 6; i++) busch(b, 12.8 + i * 1.8, 1.3, -3.7 - (i % 2) * 0.4, i === 3 ? 1.7 : 0.9);
-}));
+})), { laub: true });
 
 // ==== Der Seenotkreuzer im Museumshafen von Büsum =========================================================================================
 const kaistein = mix(STEIN.grauwacke, FASSADE.kiesel, 0.35);

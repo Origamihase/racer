@@ -416,6 +416,40 @@ for (const sec of stuecke) {
   assert.equal(laubDesStuecks(tag(7, 15), sec).buche, 1, wo + ': im Juli voll belaubt');
 }
 assert.ok(kahle.park > 0.9 * PARKS.length && kahle.term > 20, 'kahle Ladeparks und Terminals im Januar: ' + JSON.stringify(kahle));
+
+// Auch die drei Bäumchen auf dem Rasen hinter den Ladesäulen gehören dazu. Sie waren ein Teil der Säulen und blieben grün, als die
+// Bäume ringsum schon kahl waren. Gezählt wird das Laub über 1,7 m am ganzen Park, nah und fern.
+{
+  const { createCityKit } = await import('../src/world/kit/city.js');
+  const { weichheit, BUNTLAUB } = await import('../src/curve.js');
+  const city = createCityKit(W);
+  const plan = city.planPark({ title: 'Ladepark Prüfung', len: 250, u: 110 });
+  const saeulen = plan.items.find((it) => it.name.startsWith('ladepark'));
+  const ort = nodes[PARKS[0].node];
+  const laub = (monat, d) => Towns.prototype.laubAmOrt.call({ kalender: tag(monat, d) }, ort);
+  const blatt = new THREE.Vector3();
+  const kronen = (l) => {
+    const park = city.buildTown(plan, { laub: l });
+    park.updateMatrixWorld(true);
+    const n = { gruen: 0, bunt: 0, hinten: 0 };
+    park.traverse((o) => {
+      const { position: p, cwForm: f } = o.geometry?.attributes ?? {};
+      if (!o.isMesh || o.isInstancedMesh || !f) return;
+      for (let i = 0; i < p.count; i++) {
+        const w = weichheit(f.getX(i));
+        if (w !== 1 && w !== BUNTLAUB || blatt.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).y < 1.7) continue;
+        n[w === 1 ? 'gruen' : 'bunt']++;
+        if (Math.abs(blatt.x - saeulen.x) < 11.5 && Math.abs(blatt.z - saeulen.z) < 11.5) n.hinten++;
+      }
+    });
+    city.release(park);
+    return n;
+  };
+  const [januar, oktober, juli] = [laub(1, 2), laub(10, 22), laub(7, 15)].map(kronen);
+  assert.ok(juli.hinten > 150 && !juli.bunt, 'Im Juli stehen hinter den Säulen belaubte Bäumchen: ' + JSON.stringify(juli));
+  assert.ok(oktober.hinten === juli.hinten && oktober.bunt >= juli.hinten, 'Im Oktober sind sie bunt: ' + JSON.stringify(oktober));
+  assert.deepEqual(januar, { gruen: 0, bunt: 0, hinten: 0 }, 'Am Ladepark hängt im Januar noch Laub');
+}
 let arten = 0;
 for (const name of strasse.list('tree')) {
   const bilder = [0, 0];

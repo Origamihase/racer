@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textPanel, textMaterial, fitFont, FONT, Bau, compose } from './citycore.js';
 import { schildSprache, wort } from '../../aufschriften/sprachen.js';
 import { CAR_TYPES } from '../../models/autotypen.js';
+import { jahresbaum } from './parts.js';
 
 const TAU = Math.PI * 2;
 const C = {
@@ -1165,7 +1166,7 @@ defs.ladepark = {
       F.cyl(x, 0.05, -4.6, 0.14, 0.14, 0.85, C.mustard, { seg: near ? 10 : 5 });
       if (near) F.cyl(x, 0.75, -4.6, 0.15, 0.15, 0.06, C.white, { seg: 10, top: false });
     }
-    // Verteilerkasten hinten rechts, Rasen mit Bäumchen, Bank und Eimer an der ersten Bucht
+    // Verteilerkasten hinten rechts, Rasen (die Bäumchen darauf: ladepark_baeume), Bank und Eimer an der ersten Bucht
     F.rbox(6.5, 0, -9.75, 3.0, 2.5, 2.5, 0.12, C.cabinet, { seg: 1 });
     b.at(6.5, 0, -9.75, Math.PI / 2, () => F.extrude([[-1.35, 2.5], [1.35, 2.5], [0, 3.0]], -1.6, 1.6, C.cap));
     if (near) b.at(6.5, 0, -8.5, 0, () => {
@@ -1174,10 +1175,6 @@ defs.ladepark = {
     });
     // hinten 2 cm kürzer als der Verteilerkasten, der auf seiner Ecke steht: sonst lägen beide Rückseiten in einer Ebene
     F.box(-3, 0, -9.49, 18, 0.12, 2.98, C.lawn, { skip: 'b' });
-    for (const x of [-10, -3, 3.5]) {
-      F.cyl(x, 0.12, -9.5, 0.1, 0.08, 1.6, PAL.trunk, { seg: 6 });
-      F.ball(x, 2.3, -9.5, 1.1, PAL.crown[(x + 10) % 3 | 0], { ws: near ? 10 : 6, hs: near ? 6 : 4, sy: 1.1 });
-    }
     F.box(-9.1, 0.05, -7.0, 1.8, 0.42, 0.5, C.timber);
     F.box(-9.1, 0.47, -7.22, 1.8, 0.4, 0.08, C.timber);
     F.cyl(-11.2, 0.05, -6.2, 0.3, 0.3, 0.95, C.cap, { seg: near ? 10 : 6 });
@@ -1190,7 +1187,7 @@ defs.ladepark = {
     // Ecke, wo die Ladeklappe sitzt. Auf ihrem Poller hat der Popcorn-Eimer Platz (popcorn = Mitte seines Bodens).
     const posts = POSTS.map(([x, kind]) => [x, ROW.z, ROW.y + POST_DIM.y0 + POST_DIM[kind].hh + 0.07, kind]);
     // parked: wo kit/layout.js welche Autos hinstellt (ihre Kabel stecken), parkedCar: deren Maße
-    return { w: 24, d: 11, h: 4.5, bays: BAYS.map((x) => [x, -3.3]), hero: 3, heroPost: 1, posts, popcorn: [POSTS[1][0], 0.9, -4.6], ground: 0.05, groundD: 8, parked: PARKED, parkedCar: PARKED_CAR };
+    return { w: 24, d: 11, h: 4.5, bays: BAYS.map((x) => [x, -3.3]), hero: 3, heroPost: 1, posts, popcorn: [POSTS[1][0], 0.9, -4.6], ground: 0.05, groundD: 8, parked: PARKED, parkedCar: PARKED_CAR, baeume: 'ladepark_baeume' };
   },
   // o.price: der Preis des Parks (map/ladepreis.js) für die Bildschirme seiner Säulen
   extras(kit, o = {}) {
@@ -1204,6 +1201,26 @@ defs.ladepark = {
 defs.ladepark_start = { ...defs.ladepark, make: (b, lod) => defs.ladepark.make(b, lod, -1) };
 // im Linksverkehr parkt der Wagen in der Nachbarbucht 4 (xxl/charge.js linksBucht): Stecker und Kabel an deren Seite
 defs.ladepark_start_links = { ...defs.ladepark, make: (b, lod) => defs.ladepark.make(b, lod, 1) };
+
+// Die drei Bäumchen auf dem Rasen hinter den Säulen, im Rahmen des Parks. Ein eigener Baustein, den das Ortsstück mitnimmt
+// (info.baeume, city.js aufbau): Sein Laub richtet sich nach dem Ort (info.laubform, street.js ortsbaum), und der große Park
+// daneben muss dafür kein zweites Mal entstehen.
+function baeumchen(b) {
+  const { F } = b;
+  const near = !b.lod;
+  for (const x of [-10, -3, 3.5]) jahresbaum(b, x, 0.12, -9.5, 1.15, 3.4, ({ ton = PAL.crown[(x + 10) % 3 | 0], form }) => {
+    F.cyl(x, 0.12, -9.5, 0.1, 0.08, 1.6, PAL.trunk, { seg: 6 });
+    F.ball(x, 2.3, -9.5, 1.1, ton, { ws: near ? 10 : 6, hs: near ? 6 : 4, sy: 1.1, laub: true, form });
+  });
+}
+defs.ladepark_baeume = {
+  kind: 'rest', far: true,
+  make(b) {
+    baeumchen(b);
+    // (ohne w und d: Der Ortsplan kennt ihn nicht, sein Platz gehört dem Park)
+    return { h: 3.6, laubform: baeumchen };
+  },
+};
 
 /**
  * Der Preis auf den Bildschirmen der Säulen (Besitzer, 25.11.2026: „Der Preis könnte auf der leeren Tafel, die sich auf

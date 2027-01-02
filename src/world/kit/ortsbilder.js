@@ -169,7 +169,8 @@ import { museumJerewan, rathausElberfeld, theaterLissabon } from './ortsbild-sch
 /** Ein Motiv, das nicht am Brunnen steht: Es ragt links hinter den Häusern auf, mit einer Lücke davor, durch die man es von der Straße sieht. */
 function dahinter(key, title, ...teile) {
   const summe = teile.reduce((n, t) => n + t.w, 0);
-  landmark('hinten-' + key, { places: [key], slot: 'skyline', title, strahler: 0 }, b => {
+  const laub = teile.some(t => t.laub);
+  landmark('hinten-' + key, { laub, places: [key], slot: 'skyline', title, strahler: 0 }, b => {
     let x = -summe / 2;
     for (const [i, t] of teile.entries()) {
       b.at(x + t.w / 2, 0, i % 2 ? -0.04 : 0, 0, () => t.bau(b));

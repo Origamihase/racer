@@ -1,5 +1,6 @@
 // Blick über das Parterre des Großen Gartens. Die Mittelachse läuft auf den hellen Schlossflügel zu.
 import { HECKE } from '../../curve.js';
+import { uferbaum } from './uferrand.js';
 
 const STEIN = 0xfff3d9;
 
@@ -53,7 +54,8 @@ export function* herrenhausen(b, halb, winter) {
     }, HECKE);
     for (let i = 0; i < 9; i++) {
       F.ball(s * 22.8, 4.64, -4 - 6 * i, 1.31, laub, { sz: 2.27, sy: 0.6, laub: true, ws: 6, hs: 3 });
-      F.ball(s * (28 + 5.5 * i), 4.4, -78 - i % 3, 5.8, i % 2 ? 0x385b31 : 0x527639, { sy: 1.32 + 0.26 * Math.sin(i), laub: true, ws: 6, hs: 3 });
+      const [x, z, sy] = [s * (28 + 5.5 * i), -78 - i % 3, 1.32 + 0.26 * Math.sin(i)];
+      uferbaum(b, x, 0, z, 5, 4.4 + 5.8 * sy, ({ ton = i % 2 ? 0x385b31 : 0x527639, form }) => F.ball(x, 4.4, z, 5.8, ton, { sy, laub: true, ws: 6, hs: 3, form }));
     }
     for (const z of [-14.6, -41.7]) {
       yield;

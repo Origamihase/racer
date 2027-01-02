@@ -6,11 +6,12 @@ import { BLUMEN, DECKE, FASSADE, HOLZ, LACK, PAL as P, PUTZ, STEIN } from './pal
 import { mix } from './citycore.js';
 import { arch } from './haus-bau.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
-import { busch } from './ortsbild-fels.js';
+import { busch, krone } from './ortsbild-fels.js';
 import { sprossenfenster, walmdach } from './ortsbild-tuerme.js';
 import { acht, bogen, golduhr } from './ortsbild-turmkirchen.js';
 import { ballTree } from './parts.js';
 import { loft, ngon } from './wahrzeichen-formen.js';
+import { blueht } from './winterblumen.js';
 
 const { abs, cos, sin, sign, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
@@ -126,7 +127,7 @@ export const schlossIllertissen = Object.assign(davorFrei(teil(45.6, 18.4, 36, b
   const stufen = [[0, 22.4, 8.9, -9.2], [2.4, 22, 8.5, -9.5], [5.2, 21.2, 7.5, -10.5], [6, 20.6, 7.1, -10.9]];
   const hang = (x, y) => { const i = y < 2.4 ? 0 : y < 5.2 ? 1 : 2; const k = (y - stufen[i][0]) / (stufen[i + 1][0] - stufen[i][0]); const [rx, rz, m] = [1, 2, 3].map(n => stufen[i][n] + (stufen[i + 1][n] - stufen[i][n]) * k); return m + rz * (1 - Math.min(1, abs(x / rx)) ** 4) ** 0.25; };
   const strauch = [[-19, 3.2, 1.5], [-16.6, 1.9, 1.3], [-14, 4.2, 1.2], [-11.6, 1.5, 1.4], [-9.2, 3.6, 1.3], [-6.6, 2, 1.2], [-4, 4.2, 1.1], [-1.4, 1.7, 1.4], [1.2, 3.5, 1.2], [3.8, 2, 1.3], [6.4, 4.4, 1.2], [9, 1.9, 1.3], [11.6, 3.8, 1.4], [14.2, 2, 1.3], [16.8, 3.4, 1.4], [19, 3.2, 1.4]];
-  for (const [i, [x, y, r]] of strauch.entries()) if (!lod || i % 2 === 0) busch(b, x, y, Math.min(hang(x, y) - 0.3 * r, -0.45 - r), lod ? r * 1.15 : r);
+  for (const [i, [x, y, r]] of strauch.entries()) if (!lod || i % 2 === 0) krone(b, x, y, Math.min(hang(x, y) - 0.3 * r, -0.45 - r), lod ? r * 1.15 : r);
   for (const [x, z] of [[-15.8, -5.2], [-5.8, -4.3], [5.9, -4.6], [11.8, -4.4]]) ballTree(b, x, 5.9, z, 1.3, 4.6);
 })), { laub: true });
 
@@ -244,7 +245,7 @@ export const schlossJettingen = davorFrei(teil(45, 18.4, 23.2, b => {
     for (const z of [-2.9, -1.4]) { F.box(cx + s * 1.4, 0, z, 0.5, 1.1, 0.5, stufe, { skip: 'b' }); F.ball(cx + s * 1.4, 1.35, z, 0.27, stufe, { ws: 7, hs: 5 }); }
     b.organisch(() => F.box(cx + s * 4.5, 0, -2.2, 5.4, 0.55, 2, P.crown[2], { skip: 'b' }), true);
     const n = lod ? 4 : 11;
-    for (let i = 0; i < n; i++) { const [x, z] = [cx + s * (2.2 + i * 4.6 / (n - 1)), -2.2 + (i % 3 - 1) * 0.55]; b.organisch(() => F.ball(x, 0.72, z, lod ? 0.75 : 0.46, [BLUMEN.rosa, mix(BLUMEN.rosa, BLUMEN.weiss, 0.5), BLUMEN.rosa][i % 3], { ws: 6, hs: 4, sy: 0.75 }), true); }
+    if (blueht(b)) for (let i = 0; i < n; i++) { const [x, z] = [cx + s * (2.2 + i * 4.6 / (n - 1)), -2.2 + (i % 3 - 1) * 0.55]; b.organisch(() => F.ball(x, 0.72, z, lod ? 0.75 : 0.46, [BLUMEN.rosa, mix(BLUMEN.rosa, BLUMEN.weiss, 0.5), BLUMEN.rosa][i % 3], { ws: 6, hs: 4, sy: 0.75 }), true); }
   });
   for (const [x, z, r] of [[13.6, -3.4, 1.3], [15.4, -3.9, 0.9], [-20.6, -1.4, 0.8]]) busch(b, x, r * 0.55, z, r);
 }));

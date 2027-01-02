@@ -11,6 +11,9 @@ const { Bau } = await import('../src/world/kit/citycore.js');
 const platzufer = await import('../src/world/kit/platzufer.js');
 const { stelleTag } = await import('../src/game/festzeit.js');
 const { marktOf } = await import('../src/data-weihnachtsmarkt.js');
+const { weichheit, BUNTLAUB, RINDE } = await import('../src/curve.js');
+const { platzseite } = await import('../src/world/kit/platzseite.js');
+const { kalender } = await import('../src/world/jahreszeit.js');
 
 const orte = [
   'Hamburg', 'Rostock', 'Konstanz', 'Kreuzlingen', 'Genf', 'Bergen', 'Stavanger',
@@ -107,6 +110,37 @@ for (const [name, baue] of Object.entries(platzufer)) {
 const kit = cityKit();
 const formen = new Set();
 let max = 0;
+// Die Bäume am Wasser folgen dem Kalender des Orts. Bis zum 2.1.2027 standen an allen diesen Plätzen das ganze Jahr runde grüne
+// Kronen, im Januar direkt neben den kahlen Bäumen der Straße. Gezählt wird ab 2,2 m: Darunter sind es Sträucher und Hecken,
+// in Hannover dazu die hohen Hecken am Rand des Gartens, sie bleiben grün. Die Bäume stehen dort hinter dem Schloss.
+const laubAm = (p, monat, tag) => Towns.prototype.laubAmOrt.call({ kalender: kalender(+new Date(2026, monat - 1, tag, 12)) }, p);
+const kronen = (name, netze) => {
+  const n = { gruen: 0, bunt: 0, hoch: 0 };
+  for (const m of netze) {
+    const { position: p, cwForm: f } = m.geometry.attributes;
+    for (let i = 0; f && i < p.count; i++) {
+      const art = weichheit(f.getX(i));
+      if (p.getY(i) < 2.2 || name === 'Hannover' && p.getZ(i) + m.position.z > -70) continue;
+      if (art === 1) n.gruen++;
+      else if (art === BUNTLAUB) n.bunt++;
+      if (art === 1 || art === BUNTLAUB || art === RINDE) n.hoch = Math.max(n.hoch, p.getY(i));
+    }
+  }
+  return n;
+};
+for (const name of orte) {
+  const p = places.find((q) => q.key === name);
+  const [winter, herbst, sommer] = [[1, 20], [10, 22], [7, 15]].map((t) => {
+    const gen = platzseite(kit.core, { key: name, x: 0, u: 0, halb: 30 }, false, laubAm(p, ...t));
+    for (;;) {
+      const { done, value } = gen.next();
+      if (done) return kronen(name, value.children);
+    }
+  });
+  assert.ok(sommer.gruen > 30 && !sommer.bunt, name + ' im Juli ohne grüne Kronen: ' + JSON.stringify(sommer));
+  assert.ok(herbst.bunt === sommer.gruen && !herbst.gruen, name + ' im Oktober nicht bunt: ' + JSON.stringify(herbst));
+  assert.ok(!winter.gruen && !winter.bunt && Math.abs(winter.hoch - sommer.hoch) < 1, name + ' im Januar nicht kahl: ' + JSON.stringify([winter, sommer]));
+}
 for (const name of orte) {
   const p = places.find((q) => q.key === name);
   const len = townLen(p.pop);
@@ -159,10 +193,11 @@ for (const name of orte) {
     const f = plan.fountains.find((q) => q.goal);
     assert.ok(f?.island && f.u === insel.u && f.x === insel.x && !sightBlockers(plan, f).length, wo);
     assert.equal(!plan.markt.laden, !!marktOf(p, zeit), wo);
-    const ort = kit.buildTown(plan, { grad: winter ? -1 : 21 });
+    const ort = kit.buildTown(plan, { grad: winter ? -1 : 21, laub: laubAm(p, winter ? 12 : 7, 12) });
     const bild = ort.getObjectByName('Platzseite ' + name);
     assert.ok(bild && bild.position.x === x && bild.position.z === -v.u && bild.rotation.y === Math.PI / 2, wo);
     const see = bild.getObjectByName('Wasser am Platz');
+    assert.equal(kronen(name, bild.children).gruen > 0, !winter, wo + ': Laub der Bäume am Wasser');
     if (name === 'Hannover') assert.equal(see, undefined);
     else {
       assert.ok(see && see.receiveShadow && !see.castShadow && see.position.y > 0 && see.position.y < STREET.top, wo);
@@ -208,7 +243,8 @@ for (const name of orte) {
       dreiecke += (g.index?.count ?? pos.count) / 3;
       for (let i = 0; i < pos.count; i++) if (pos.getY(i) < 2.2) assert.ok(pos.getZ(i) + m.position.z <= 0.001, wo + ' ragt in den Gehweg');
     }
-    assert.ok(bild.children.length <= 3 && dreiecke <= 6000, wo + ' zu aufwendig');
+    // (ein kahler Baum am Kai hat 210 Dreiecke, seine runde Krone 46)
+    assert.ok(bild.children.length <= 3 && dreiecke <= (winter ? 7500 : 6000), wo + ' zu aufwendig');
     if (!winter) formen.add(bild.children.map((m) => Buffer.from(m.geometry.attributes.position.array.buffer).toString('base64')).join());
     max = Math.max(max, dreiecke);
     kit.release(ort);
