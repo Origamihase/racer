@@ -16,7 +16,11 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 
-const GRENZE = 0.35; // m² je Wahrzeichen und Form; darunter sind es Ecken von wenigen Zentimetern
+const GRENZE = 0.06; // m² je Wahrzeichen und Form; darunter sind es Ecken von wenigen Zentimetern
+// An diesen Orten sind es viele solcher Ecken, keine größer als eine Hand (durchgesehen am 2.1.2027). In Gmund lagen die Stützen der Kaminhaube auf
+// 0,064 m² in der Ebene des Kamins (#680), das soll überall sonst auffallen
+const GRENZE_ECKEN = 0.35;
+const ECKEN = new Set(['Graz', 'Bocholt', 'Palermo', 'Warschau', 'Koblenz', 'Bischofsheim in der Rhön', 'Gelnhausen', 'Vatikanstadt', 'Arnhem', 'Danzig', 'Berlin', 'Paderborn', 'Basel', 'Kleve'].map((o) => 'platz-' + o).concat('containerCrane'));
 const GRENZE_HAUS = 0.05; // (am Hotel waren es 0,17 m²)
 // Blicke auf ein Haus: von vorn und den Seiten, dazu von der Straße unter Vordächer und Balkone. Häuser am Ufer und im Hintergrund sieht man auch
 // von hinten
@@ -70,7 +74,7 @@ for (const name of namen) {
     const l = buendig(flaechen(kit.landmarks.geo(name, fern)));
     const a = summe(l);
     const wo = l.slice(0, 3).map((e) => `${e.m.map((v) => v.toFixed(2)).join('/')} (${e.a.toFixed(2)} m²)`).join(', ');
-    ok(a <= GRENZE, `${name} (${fern ? 'fern' : 'nah'}): ${a.toFixed(2)} m² verschieden gefärbt in derselben Ebene, zum Beispiel bei ${wo}`);
+    ok(a <= (ECKEN.has(name) ? GRENZE_ECKEN : GRENZE), `${name} (${fern ? 'fern' : 'nah'}): ${a.toFixed(2)} m² verschieden gefärbt in derselben Ebene, zum Beispiel bei ${wo}`);
     if (nur) console.log(name, fern ? 'fern' : 'nah', a.toFixed(3), 'm²', wo);
   }
 }
