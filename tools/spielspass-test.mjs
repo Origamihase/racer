@@ -705,7 +705,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     };
     const imChat = () => S.log.chat.filter((c) => saetze.map(untag).includes(c.text)).length;
     const da = g.muster.start(art);
-    const wagen = art === 'schwer' ? g.muster.schwer.car : g.muster.kolonne;
+    const wagen = art === 'schwer' ? g.muster.schwer.car : g.muster.kolonne[0];
     ok(da && !!wagen && wagen.s - g.player.s > MUSTER.sicht + 100, `${art}: setzt nicht weit genug voraus ein`);
     // so lange fährt der Wagen meter voraus
     const voraus = (meter, sek) => {
@@ -749,6 +749,36 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const { Player } = await import('../src/game/player.js');
     const { Verkehrsmuster } = await import('../src/game/muster.js');
     const { buehne, LANE, KMH, autobahnEnde } = await import('./lib/verkehrslabor.mjs');
+    // Vier Wohnmobile nur ankündigen, wenn auch beim Schreiben noch alle da sind.
+    const zeilen = MUSTER_LINES.kolonne.map(untag);
+    for (const [anzahl, nach] of [[4, 0], [1, 0], [3, 0], [1, 0.2], [1, 0.65], [1, 1.9], [1, 2.4], [4, 2.4]]) {
+      const { tr } = buehne({ keim: 3 });
+      tr.passive = false;
+      const S = makeStream({ driver: DRIVERS.mittel, seed: 3, traffic: tr });
+      const g = S.game, m = g.muster, p = g.player;
+      for (let i = 0; i < 400 && !m.free('kolonne'); i++) S.step(1);
+      tr.reset();
+      ok(m.free('kolonne') && m.start('kolonne'), 'Kolonne fehlt');
+      const gruppe = tr.cars.slice();
+      m.next.draengler = m.next.kolonne = m.next.schwer = Infinity;
+      const start = g.t;
+      const meldungen = () => S.log.chat.filter(c => c.t >= start && zeilen.includes(c.text)).length;
+      const ausDemBild = () => {
+        for (const [i, c] of gruppe.slice(anzahl).entries()) c.s = p.s + 1280 + i * 30;
+        S.step(1 / 30);
+        ok(gruppe.length === 4 && gruppe.filter(c => tr.cars.includes(c)).length === anzahl, 'Falsche Zahl der Wohnmobile');
+      };
+      if (!nach) ausDemBild();
+      for (const [i, c] of gruppe.slice(0, nach ? 4 : anzahl).entries()) c.s = p.s + 290 + i * 28;
+      if (nach) {
+        S.step(nach);
+        ausDemBild();
+      }
+      const vorher = meldungen();
+      S.step(5);
+      ok(meldungen() === (anzahl === 4 ? 2 : vorher), `Kolonne mit ${anzahl} Wagen nach ${nach} s, ${vorher} Meldungen vorher, ${meldungen()} danach`);
+    }
+
     // #541. Bleibt Adam lange hinter dem Tieflader, fällt die Hupe in
     // dasselbe Bild wie der Termin für den nächsten Schwertransport.
     for (const vorher of [false, true]) {

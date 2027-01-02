@@ -582,18 +582,19 @@ for (const kind of ['lkw', 'schwer']) for (const hz of [30, 120]) {
   ok(gruss(true) === 'offen' && gruss(false) === '', 'Schwertransport: Vor ihm auf der Landstraße lässt sich der Brunnen nicht grüßen, der Chat ruft nicht dazu auf (oder beides noch von der Autobahn nebenan)');
 
   // (Kolonne: Wer abgefahren ist, sieht die Wohnmobile auf der Autobahn nebenan nicht mehr. Fund von Codex, #541)
-  const urlaub = (weg) => {
+  const urlaub = (weg, rest = weg) => {
     let gemeldet = 0;
-    const wohnmobil = { s: p.s + MUSTER.sicht + 1, weg };
-    const g = { player: p, traffic: { cars: [wohnmobil] }, offAutobahn: true, world: { trip: () => T }, later: () => void gemeldet++ };
+    const gruppe = Array.from({ length: 4 }, (_, i) => ({ s: p.s + MUSTER.sicht + 1 + i * 28, weg: i ? rest : weg }));
+    const g = { player: p, traffic: { cars: gruppe }, offAutobahn: true, world: { trip: () => T }, later: () => void gemeldet++ };
     const M = new Verkehrsmuster(g);
-    M.kolonne = wohnmobil;
+    M.kolonne = gruppe;
     for (let i = 0; i < 3; i++) {
       M.update();
-      wohnmobil.s--;
+      gruppe[0].s--;
     }
     return gemeldet;
   };
+  ok(!urlaub(true, false) && !urlaub(false, true), 'Kolonne nach der Ausfahrt gemeldet, obwohl sich die Gruppe geteilt hat');
   ok(urlaub(true) === 1 && urlaub(false) === 0, `Kolonne nach der Ausfahrt: Der Chat meldet sie ${urlaub(true)}-mal, wenn sie mit hinausfährt, und ${urlaub(false)}-mal, wenn sie auf der Autobahn bleibt`);
 
   let blau = null;

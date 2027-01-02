@@ -1,5 +1,11 @@
 # Übergabe für Claude Code
 
+## Vier Wohnmobile im Chat · #541
+
+[Die Wohnmobile](https://github.com/Origamihase/racer/issues/541#issuecomment-8297977789) verschwinden einzeln, wenn ihr Vorsprung zu groß wird. Jetzt bleibt die ganze Gruppe gespeichert. Vor der Ankündigung und vor jeder Chatzeile prüft das Spiel, ob die Gruppe noch vollständig ist und nach der Ausfahrt mitfährt.
+
+`spielspass` lässt Wagen vor und während der Meldung verschwinden. `mitverkehr` prüft auch eine geteilte Gruppe an der Ausfahrt. Bei 60 Zusatzfahrten entfielen die 30 falschen Ankündigungen. Alle 24 vollständigen Gruppen wurden weiter gemeldet. Offen bleibt der gemeinsame Prüflauf.
+
 ## Drängler nach dem Wiedereinscheren · #541
 
 [Bei Tempo 200](https://github.com/Origamihase/racer/issues/541#issuecomment-8297311336) machte Adam kurz Platz, scherte wieder ein und bremste. Der Drängler hatte seine stärkere Bremse schon abgegeben, hielt aber noch den kurzen Abstand. Er berücksichtigt jetzt beim Wiedereinscheren auch den zusätzlichen Bremsweg. Die Bremsgrenzen bleiben erhalten.
