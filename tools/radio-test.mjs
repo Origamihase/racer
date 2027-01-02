@@ -547,6 +547,14 @@ for (const [i, S] of RADIO.stations.entries()) {
   await tick();
   c.lauf(RADIO.wait + 5);
   ok(c.r.status === 'angehalten' && c.el.paused && c.r.url === 0, `${S.name}, Pausetaste beim Suchen: ${c.r.status}, Adresse ${c.r.url}`);
+  // … und wenn die Adresse erst jetzt ihren Fehler meldet, auch. R versucht sie noch einmal, und dann gilt ihr Fehler
+  const starts = c.el.played.length;
+  c.el.emit('error');
+  c.lauf(1);
+  ok(c.r.status === 'angehalten' && c.el.paused && c.r.url === 0 && c.el.played.length === starts, `${S.name}, angehalten: Ein später Fehler der Adresse hebt die Pause auf (${c.r.status}, Adresse ${c.r.url})`);
+  ok(c.r.weiter() && !c.el.paused && c.r.status === 'sucht' && c.el.src === S.urls[0], `${S.name}, R nach dem späten Fehler: ${c.r.status}, ${c.el.src}`);
+  c.el.emit('error');
+  ok(S.urls[1] ? c.r.url === 1 && !c.el.paused && c.el.src === S.urls[1] : c.r.status === 'kein Empfang', `${S.name}, danach noch ein Fehler: ${c.r.status}, Adresse ${c.r.url}`);
   // was das Radio selbst anhält, gilt nicht: Hintergrund, Ausschalten, Umschalten, kein Empfang, das Warten auf die Ansage
   for (const [name, tun, soll] of [
     ['Hintergrund', (r) => r.hold(true), 'an'],
