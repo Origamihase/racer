@@ -54,7 +54,7 @@ function fenster(b, x, y, w, h, o = {}) {
   if (laeden) for (const s of [-1, 1]) {
     const m = x + s * (w / 2 + 0.44);
     F.box(m, y - 0.06, 0.05, 0.64, h + 0.12, 0.07, laden, { skip: 'k', bottom: true });
-    F.rect(m, y + 0.06, 0.088, 0.44, h - 0.12, lamelle);
+    F.rect(m, y + 0.06, 0.099, 0.44, h - 0.12, lamelle);
   }
   if (gitter && !lod) {
     for (let i = 0; i < 6; i++) F.rect(x + (i / 5 - 0.5) * (w + 0.3), y - 0.12, 0.2, 0.035, h + 0.24, eisen);
@@ -116,7 +116,7 @@ function giebelwand(b) {
     F.box(s * 4.98, 12.02, 0.1, 1.84, 0.5, 0.36, hell, { skip: 'k', bottom: true });
     F.box(s * (HALB - 0.32), 0.95, 0.02, 0.66, 11.08, 0.06, stein, { skip: 'kt' });
   }
-  F.box(0, 0, 0.02, 2 * HALB, 0.95, 0.1, sockel, { skip: 'kb' });
+  F.box(0, 0, 0.02, 2 * HALB + 0.03, 0.95, 0.1, sockel, { skip: 'kb' });
 }
 /** Hofwand von x0 bis x1: Putz, blaugrauer Sockel, Gesims und Rinne. */
 function hofwand(b, x0, x1) {
@@ -209,9 +209,9 @@ function portal(b) {
   F.extrude(tor, 0.07, 0.085, tuer, FLACH);
   for (const s of lod ? [] : [-1, 1]) for (const [y, h] of [[Y + 0.12, 0.62], [Y + 0.86, 0.72]]) F.rect(s * 0.44, y, 0.1, 0.62, h, fuellung);
   G.extrude(arch(0, 1.56, 2.62, 0.78, n), 0.09, 0.105, glas, { ...FLACH, licht: true });
-  F.rect(0, Y, 0.112, 0.1, 2.7, tuer);
-  F.rect(0, 2.46, 0.115, 1.8, 0.16, tuer);
-  if (!lod) for (const s of [-1, 1]) for (const r of [0.13, 0.24]) F.extrude(circle(r, 10).map(([p, q]) => [s * 0.38 + p, 2.86 + q]), 0.108, 0.118, eisen, { ...FLACH, holes: [circle(r - 0.03, 10).map(([p, q]) => [s * 0.38 + p, 2.86 + q])] });
+  F.rect(0, Y, 0.118, 0.1, 2.7, tuer);
+  F.rect(0, 2.46, 0.121, 1.8, 0.16, tuer);
+  if (!lod) for (const s of [-1, 1]) for (const r of [0.13, 0.24]) F.extrude(circle(r, 10).map(([p, q]) => [s * 0.38 + p, 2.86 + q]), 0.108, 0.134, eisen, { ...FLACH, holes: [circle(r - 0.03, 10).map(([p, q]) => [s * 0.38 + p, 2.86 + q])] });
   // der Bogen, seine Kämpfer und der Stein mit der Blume im Scheitel
   const [aussen, innen] = [arch(0, 2.32, 2.62, 1.16, n).slice(2), arch(0, 1.88, 2.62, 0.94, n).slice(2)];
   F.extrude([...aussen, ...innen.slice().reverse()], 0.24, 0.32, profil, { caps: 'f' });
