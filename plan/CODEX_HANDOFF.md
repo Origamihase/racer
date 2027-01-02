@@ -1,5 +1,11 @@
 # Übergabe für Claude Code
 
+## Gruß an den reisenden Brunnen · #541
+
+[Wenn Adam lange hinter dem Tieflader blieb](https://github.com/Origamihase/racer/issues/541#issuecomment-8297739595), konnte der nächste Termin den ersten Schwertransport kurz vor dem Hupen ersetzen. Jetzt wartet der nächste Transport, solange der erste noch aktiv ist. Nach 600 Metern prüft das Spiel die Lage erneut.
+
+`spielspass` hupt im selben Bild sowie zur Kontrolle schon vor dem Termin. Pro Transport gibt es einen Gruß. Wenn er weg ist, kann der nächste starten. Bei der Gegenprobe übernahm `veraltet` den Tieflader aus dem ersten Versuch. Jetzt startet jeder Versuch mit freier Strecke und prüft den Start, bevor OMI hinter dem Tieflader spricht oder nach dem Überholen schweigt. Offen bleibt der gemeinsame Prüflauf.
+
 ## Bezahlte Ehrenrunde der Polizei Gifhorn · #541
 
 [Beim Beschleunigen oder vor der Ausfahrt](https://github.com/Origamihase/racer/issues/541#issuecomment-8298903740) konnte die Streife verschwinden, bevor das Martinshorn zu hören war. In diesem Fall wartet die Ehrenrunde wieder auf eine freie Autobahn. Der nächste Versuch gehört zum selben Einsatz. Die Ankündigung und der Zähler im Abspann bleiben einmalig.

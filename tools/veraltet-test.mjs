@@ -428,10 +428,12 @@ function ok(cond, msg) {
     }],
     ['Rückwärtsgang', new RegExp(`^${BOARD.reverse}$`), () => mitZufall([0.4], () => ((p.gear = 'R'), (g.reverseSaid = -99), g.onGear('R'))), () => (p.gear = 'D')],
     ['Schwertransport', new RegExp(`^${MUSTER_LINES.omiSchwer.slice(0, 20)}`), () => {
+      // Zwei getrennte Versuche. Solange der erste Tieflader aktiv ist, lässt das Spiel keinen zweiten starten.
+      g.muster.schwer = null;
       auto = { s: p.s + 650, x: 0, speed: 17, len: 12 };
       const T = g.traffic.schwertransport;
       g.traffic.schwertransport = () => [auto, { s: p.s + 620 }];
-      mitZufall([0.4], () => g.muster.start('schwer'));
+      mitZufall([0.4], () => ok(g.muster.start('schwer'), 'Schwertransport für OMIs Ansage startet nicht'));
       g.traffic.schwertransport = T;
     }, () => (auto.s = p.s - 20)],
     ['Drängler', new RegExp(`^${MUSTER_LINES.omiDraengler.slice(0, 20)}`), () => mitZufall([0.4], () => (auto = drg())), () => {

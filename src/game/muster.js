@@ -116,6 +116,8 @@ export class Verkehrsmuster {
       return true;
     }
     if (kind === 'schwer') {
+      // Bei langer gemeinsamer Fahrt bleibt der Gruß beim ersten Tieflader.
+      if (this.schwer) return false;
       const pair = T.schwertransport?.(p.s);
       if (!Array.isArray(pair)) return false;
       const S = (this.schwer = { car: pair[0], greeted: false, ruf: false, bekannt: false });

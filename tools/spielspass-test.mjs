@@ -749,6 +749,33 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const { Player } = await import('../src/game/player.js');
     const { Verkehrsmuster } = await import('../src/game/muster.js');
     const { buehne, LANE, KMH, autobahnEnde } = await import('./lib/verkehrslabor.mjs');
+    // #541. Bleibt Adam lange hinter dem Tieflader, fällt die Hupe in
+    // dasselbe Bild wie der Termin für den nächsten Schwertransport.
+    for (const vorher of [false, true]) {
+      const { tr } = buehne({ keim: 3 });
+      tr.passive = false;
+      const S = makeStream({ driver: DRIVERS.mittel, seed: 3, traffic: tr });
+      const g = S.game, m = g.muster;
+      for (let i = 0; i < 400 && !m.free('schwer'); i++) S.step(1);
+      tr.reset();
+      ok(m.free('schwer') && m.start('schwer'), 'Erster Tieflader fehlt');
+      const erster = m.schwer.car;
+      for (const c of tr.cars) c.s -= 550;
+      m.next.draengler = m.next.kolonne = Infinity;
+      m.next.schwer = g.player.s;
+      hupeFrei(g, 'schwer');
+      if (vorher) g.honk();
+      m.update();
+      ok(m.schwer?.car === erster && tr.cars.includes(erster) && m.grussOffen(true) === !vorher, 'Der erste Gruß geht verloren');
+      ok(Math.abs(m.next.schwer - g.player.s - MUSTER.schwer.retry) < 1e-6, 'Neuer Versuch für den nächsten Tieflader fehlt');
+      g.honk();
+      g.honk();
+      ok(m.stats.gruss === 1 && S.log.toast.filter(x => x.key === 'schwer').length === 1, 'Genau ein Gruß je Tieflader');
+      tr.reset();
+      m.update();
+      ok(!m.schwer && m.start('schwer') && m.schwer.car !== erster, 'Nach dem ersten fehlt der nächste Tieflader');
+    }
+
     for (const lage of ['Ende', 'Baustelle', 'Wiedereinscheren', 'Platz']) {
       const p = new Player();
       p.reset({ vmax: 3 });
