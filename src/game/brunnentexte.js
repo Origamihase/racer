@@ -383,7 +383,7 @@ export const ECHT = {
     mega: ['Der Zeppelin hat ein Gesicht!', 'Hallo, Buchhornbrunnen!'],
     chat: ['Aus dem Horn fallen lauter Zahnräder', 'Der Seehase vorn spuckt in die Stufe'],
     omi: ['Eine Buche und ein Horn. So hieß die Stadt früher, Buchhorn.'],
-    fakt: 'Die Buche und das Horn stehen für Buchhorn, wie Friedrichshafen früher hieß. Gebaut hat ihn 2001 das Ehepaar Rumpf und sich selbst als zwei Mäuse auf den Rand gesetzt.',
+    fakt: 'Die Buche und das Horn stehen für Buchhorn, wie Friedrichshafen früher hieß. Den Brunnen baute 2001 das Ehepaar Rumpf und setzte sich selbst als zwei Mäuse auf den Rand.',
   },
   'Friedrichstadt': {
     mega: ['Moin, Friedrichstadt!', 'Hallo, Brunnenhäuschen am Markt!'],
