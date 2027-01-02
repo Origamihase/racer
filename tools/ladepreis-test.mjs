@@ -128,6 +128,33 @@ let bill;
   ok(Math.abs(g.breakdown.Ladestrom + L.amount) < 0.005 && cent(L.amount) === cent(a.euro) + cent(ladeKosten(40, cap, P.euro).euro) + cent(b.euro), `Summe ${L.amount} €`);
   bill = `${PARKS[ch].name} ${P.label}: ${fmtKwh(want.kwh)} → ${local} ≈ ${fmtCent(want.euro)}; mit ${D.label} dazu: ${ladeCount(L.n, L.kwh, ladePreisText(L))}`;
 }
+// „8,00 kr/kWh“ steht an Säulen in Norwegen und in Schweden: gleiche Zahl, aber zwei Währungen. Der Abspann nannte dann „à 8,00
+// kr/kWh“ für beide zusammen (gefunden von Codex, 2.1.2027). Jedes solche Paar der Karte, und zur Probe zweimal dieselbe Währung.
+{
+  const S = makeStream({ driver: DRIVERS.zuegig, seed: 11, endless: true });
+  const g = S.game;
+  S.step(1);
+  const gleich = new Map();
+  for (const P of [...PARKS.map((_, park) => ladePreis({ park })), ...places.map((_, post) => ladePreis({ post }))]) {
+    if (!gleich.has(P.label)) gleich.set(P.label, new Map());
+    gleich.get(P.label).set(P.cur, P);
+  }
+  const text = (...stopps) => {
+    g.ladeBill = { n: 0, kwh: 0, amount: 0, preis: '', cur: '' };
+    for (const price of stopps) g.payCharge(40, { price, quiet: true });
+    return ladePreisText(g.ladeBill);
+  };
+  let paare = 0;
+  for (const [label, arten] of gleich) {
+    const [A, B] = arten.values();
+    if (!B) continue;
+    paare++;
+    ok(text(A, B).startsWith('· Ø ') && text(A, B, A).startsWith('· Ø '), `${label} in ${A.cur} und ${B.cur}: „${text(A, B)}“ im Abspann statt des Schnitts in Euro`);
+    ok(text(A, A) === 'à ' + label && text(B, B) === 'à ' + label, `${label} zweimal in derselben Währung: ${text(A, A)}`);
+  }
+  ok(paare > 0, 'kein Preis, den es in zwei Währungen gibt (Norwegen und Schweden)');
+  bill += `; ${paare} Preise in zwei Währungen`;
+}
 
 // --- 2b. Jede Rechnung geht auf ---------------------------------------------------------------------------------------
 // (Audit 9, Befund ZA3, 16.12.2026: James schrieb „74,7 kWh × 0,52 €/kWh = 38,86 €“ – nachgerechnet 38,84 €: der Betrag
