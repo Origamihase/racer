@@ -122,27 +122,47 @@ export function stickCurve(a, dead = 0.12, gamma = 1.6) {
 }
 
 /**
+ * Ein Gerät, dessen Belegung der Browser nicht kennt (mapping ''): ein Lenkrad mit Pedalen, ein Joystick, unter Linux auch
+ * manche Maus oder Tastatur, die sich als Joystick meldet. Auf denselben Nummern liegt dort oft etwas anderes. Ein Pedal
+ * steht losgelassen am Anschlag, ein Ganghebel hält seinen Knopf gedrückt, und die Achsen einer solchen Maus hängen für
+ * immer am Rand. Darum zählt an so einem Gerät ein Stick oder ein Knopf zum Fahren erst, wenn er einmal in Ruhe war (ruhe,
+ * Input.merkeRuhe), und einen rechten Stick hat es nicht: Auf seiner Achse liegt am Lenkrad die Bremse. (Code-Audit 11
+ * R84-A211, 02.01.2027: Mit einem Lenkrad am Rechner rollte jede lange Karte von selbst ans Ende, mit so einer Maus
+ * lenkte der Wagen für immer nach links.)
+ */
+const fremd = (p) => p.mapping === '';
+const PAD_RUHE = 0.3; // so nah an der Mitte ist ein Stick in Ruhe
+const zaehlt = (p, was, ruhe) => !fremd(p) || !!ruhe?.has(p.index + ':' + was);
+
+/** Achse i des Pads p: 0 links–rechts, 1 hinauf–hinunter (linker Stick), 3 hinauf–hinunter (rechter Stick). */
+const padStick = (p, i, ruhe) => (zaehlt(p, 'stick' + i, ruhe) && p.axes[i]) || 0;
+
+/** Ist Knopf i zum Fahren (PAD_DRIVE) an Pad p gedrückt? */
+const padDrueckt = (p, i, ruhe) => zaehlt(p, 'knopf' + i, ruhe) && !!p.buttons[i]?.pressed;
+
+/**
  * Gamepad im Menü (main.js pollMenuPad): der Stand aller verbundenen Pads zusammen – Steuerkreuz oder linker Stick für
  * ↑ ↓ ← →, A, B, Start und der rechte Stick (ry, der stärkste Ausschlag) zum Scrollen. Wie in der Fahrt (Input.poll)
  * zählt jedes Pad. (Audit 11 R9-I1: Die Menüs lasen nur das erste Pad der Liste – mit einem zweiten Pad oder einem
  * Gerät, das sich als Gamepad meldet, auf Platz 0 startete A im Titel nichts, und aus der Pause, die Start in der Fahrt
- * geöffnet hatte, kam das Pad nicht mehr heraus)
+ * geöffnet hatte, kam das Pad nicht mehr heraus.) ruhe: Input.ruhe
  */
-export function menuPadState(pads) {
+export function menuPadState(pads, ruhe) {
   const st = { up: false, down: false, left: false, right: false, a: false, b: false, start: false, ry: 0 };
   for (const pd of pads || []) {
     if (!pd || !pd.connected) continue;
     const b = (i) => !!pd.buttons[i]?.pressed;
-    const ax = pd.axes[0] || 0;
-    const ay = pd.axes[1] || 0;
-    st.up ||= b(12) || ay < -0.6;
-    st.down ||= b(13) || ay > 0.6;
-    st.left ||= b(14) || ax < -0.6;
-    st.right ||= b(15) || ax > 0.6;
+    const kreuz = (i) => padDrueckt(pd, i, ruhe);
+    const ax = padStick(pd, 0, ruhe);
+    const ay = padStick(pd, 1, ruhe);
+    st.up ||= kreuz(12) || ay < -0.6;
+    st.down ||= kreuz(13) || ay > 0.6;
+    st.left ||= kreuz(14) || ax < -0.6;
+    st.right ||= kreuz(15) || ax > 0.6;
     st.a ||= b(0);
     st.b ||= b(1);
     st.start ||= b(9);
-    const ry = pd.axes[3] || 0;
+    const ry = padStick(pd, 3, ruhe);
     if (Math.abs(ry) > Math.abs(st.ry)) st.ry = ry;
   }
   return st;
@@ -200,6 +220,7 @@ export class Input {
     this.padPrev = {};
     this.padSteer = {};
     this.padSeen = new Set(); // Pads dieses poll (Index als Text)
+    this.ruhe = new Set(); // was an einem Gerät mit unbekannter Belegung schon einmal in Ruhe war (merkeRuhe)
     if (typeof window === 'undefined') return;
     window.addEventListener('keydown', (e) => this.onKey(e, true));
     window.addEventListener('keyup', (e) => this.onKey(e, false));
@@ -379,6 +400,12 @@ export class Input {
     }
   }
 
+  /** Was an Gerät p mit unbekannter Belegung gerade in Ruhe ist, zählt ab jetzt (fremd, oben). */
+  merkeRuhe(p) {
+    for (const i of [0, 1]) if (Math.abs(p.axes[i] || 0) < PAD_RUHE) this.ruhe.add(p.index + ':stick' + i);
+    for (const i of [...PAD_DRIVE.gas, ...PAD_DRIVE.brake, PAD_DRIVE.left, PAD_DRIVE.right]) if (!p.buttons[i]?.pressed) this.ruhe.add(p.index + ':knopf' + i);
+  }
+
   /**
    * Einmal je Schritt vor der Fahrphysik. t: Zeitpunkt des Schritts (ms, wie performance.now(); main.js stepTimes) –
    * Lenkkanten nach t bleiben für den nächsten Schritt liegen.
@@ -399,25 +426,28 @@ export class Input {
     for (const p of this.pads) {
       if (!p || !p.connected) continue;
       seen.add(String(p.index));
+      if (fremd(p)) this.merkeRuhe(p);
+      const gedrueckt = (i) => padDrueckt(p, i, this.ruhe);
       // Stick: Totzone und sanfte Kennlinie; der Stick hat Vorrang vor dem Touch-Zug
-      const ax = stickCurve(p.axes[PAD_DRIVE.stick] || 0);
+      const ax = stickCurve(padStick(p, PAD_DRIVE.stick, this.ruhe));
       if (ax !== 0) {
         analog = ax;
         this.lastDevice = 'gamepad';
       }
-      const rt = p.buttons[PAD_DRIVE.gas[0]]?.value || 0;
-      const lt = p.buttons[PAD_DRIVE.brake[0]]?.value || 0;
+      const zug = (i) => (zaehlt(p, 'knopf' + i, this.ruhe) && p.buttons[i]?.value) || 0;
+      const rt = zug(PAD_DRIVE.gas[0]);
+      const lt = zug(PAD_DRIVE.brake[0]);
       if (rt > 0.05) gasAn = Math.max(gasAn, Math.min(1, (rt - 0.05) / 0.9));
       if (lt > 0.05) brakeAn = Math.max(brakeAn, Math.min(1, (lt - 0.05) / 0.9));
-      if (p.buttons[PAD_DRIVE.gas[1]]?.pressed) padGas = true;
-      if (p.buttons[PAD_DRIVE.brake[1]]?.pressed) padBrake = true;
+      if (gedrueckt(PAD_DRIVE.gas[1])) padGas = true;
+      if (gedrueckt(PAD_DRIVE.brake[1])) padBrake = true;
       if (rt > 0.05 || lt > 0.05) this.lastDevice = 'gamepad';
       // Steuerkreuz: digital wie die Pfeiltasten (Zeitpunkt: letzte Meldung des Pads; nach t wartet die Kante wie eine
       // Taste auf ihren Teilschritt)
       const pt = p.timestamp > 0 && p.timestamp <= tNow ? Math.max(this.lastPoll, p.timestamp) : t;
       for (const [i, dir] of [[PAD_DRIVE.left, -1], [PAD_DRIVE.right, 1]]) {
         const id = 'pad' + p.index + ':' + i;
-        const down = !!p.buttons[i]?.pressed;
+        const down = gedrueckt(i);
         if (down !== !!this.padSteer[id]) {
           this.padSteer[id] = down;
           if (down) {
@@ -431,7 +461,7 @@ export class Input {
       // Steuerkreuz hinauf und hinunter: hält Strom und Bremse wie bisher, und jeder neue Druck zählt wie der auf W oder S (im
       // Menü beim Mitleidskauf geht es damit durch die Waren)
       for (const [i, was] of [[PAD_DRIVE.gas[1], 'gas'], [PAD_DRIVE.brake[1], 'brake']]) {
-        if (p.buttons[i]?.pressed && !this.padPrev[p.index + ':' + i]) this.pressed.add(was);
+        if (gedrueckt(i) && !this.padPrev[p.index + ':' + i]) this.pressed.add(was);
       }
       // Knöpfe: jeder neue Druck zählt als Taste (überspringt eine Szene wie an der Tastatur), die belegten lösen ihre
       // Aktion aus – pro Gamepad gemerkt, sonst löst ein zweites Pad den Knopf in jedem Bild neu aus
@@ -454,6 +484,7 @@ export class Input {
       delete this.padSteer[id];
     }
     for (const key in this.padPrev) if (!seen.has(key.slice(0, key.indexOf(':')))) delete this.padPrev[key];
+    for (const key of this.ruhe) if (!seen.has(key.slice(0, key.indexOf(':')))) this.ruhe.delete(key);
     this.sk.take(this.lastPoll, t, this.steerLog);
     this.takePedals(t, padGas, padBrake);
     this.lastPoll = t;

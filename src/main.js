@@ -1196,7 +1196,7 @@ const menuPad = { prev: {} };
  * (sonst schließt der Start-Knopf, der gerade pausiert hat, das Pausenmenü im nächsten Bild wieder). */
 function pollMenuPad(active, dt) {
   // (alle verbundenen Pads zusammen, wie in der Fahrt – input.js menuPadState, Audit 11 R9-I1)
-  const now = menuPadState(input.pads);
+  const now = menuPadState(input.pads, input.ruhe);
   // (← →: Steuerkreuz oder linker Stick, je Druck ein Schritt am gewählten Regler – Audit 8, Befund UT-5, 16.12.2026)
   const edge = (k) => now[k] && !menuPad.prev[k];
   let dir = 0;
