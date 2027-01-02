@@ -5,6 +5,12 @@ import { Trip, J } from '../src/game/trip.js';
 import { places, findPlace, findNode } from '../src/map/graph.js';
 import { NavModel } from '../src/map/navroute.js';
 
+/** Der Index zu einem Namen der Karte. Den, den es dort nicht gibt, meldet er: Sonst begänne die Fahrt unbemerkt in Erlensee. */
+function gibt(i, name) {
+  if (i < 0) throw new Error(`MapDemo: „${name}“ gibt es auf der Karte nicht`);
+  return i;
+}
+
 export class MapDemo {
   /** start: Name oder Index eines Knotens (Standard: Erlensee), rng: Zufall für die Zielwahl. */
   constructor({ start, rng = Math.random } = {}) {
@@ -13,7 +19,7 @@ export class MapDemo {
   }
 
   reset(start) {
-    const n = typeof start === 'string' ? findNode(start) : start ?? -1;
+    const n = typeof start === 'string' ? gibt(findNode(start), start) : start ?? -1;
     this.trip = new Trip({ start: n >= 0 ? n : undefined, rng: this.rng });
     this.model = new NavModel(this.trip);
     this.x = J.L0;
@@ -24,7 +30,7 @@ export class MapDemo {
 
   /** Neues Navi-Ziel nach Name oder Index (−1: keins). Liefert den Index. */
   target(name) {
-    const i = typeof name === 'string' ? findPlace(name) : name;
+    const i = typeof name === 'string' ? gibt(findPlace(name), name) : name;
     this.trip.setTarget(i);
     return i;
   }
