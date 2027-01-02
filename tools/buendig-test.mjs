@@ -20,8 +20,8 @@ const GRENZE = 0.06; // m² je Wahrzeichen und Form; darunter sind es Ecken von 
 // An diesen Orten sind es viele solcher Ecken, keine größer als eine Hand (durchgesehen am 2.1.2027). In Gmund lagen die Stützen der Kaminhaube auf
 // 0,064 m² in der Ebene des Kamins (#680), das soll überall sonst auffallen
 const GRENZE_ECKEN = 0.35;
-const ECKEN = new Set(['Graz', 'Bocholt', 'Palermo', 'Warschau', 'Koblenz', 'Gelnhausen', 'Vatikanstadt', 'Danzig', 'Basel', 'Kleve'].map((o) => 'platz-' + o).concat('containerCrane').flatMap((n) => [n + ' nah', n + ' fern'])
-  .concat('platz-Bischofsheim in der Rhön nah', 'platz-Paderborn nah', 'platz-Berlin fern'));
+const ECKEN = new Set(['Graz', 'Palermo', 'Gelnhausen', 'Danzig', 'Basel', 'Kleve'].map((o) => 'platz-' + o).concat('containerCrane').flatMap((n) => [n + ' nah', n + ' fern'])
+  .concat('platz-Berlin fern'));
 const GRENZE_HAUS = 0.05; // (am Hotel waren es 0,17 m²)
 // Blicke auf ein Haus: von vorn und den Seiten, dazu von der Straße unter Vordächer und Balkone. Häuser am Ufer und im Hintergrund sieht man auch
 // von hinten

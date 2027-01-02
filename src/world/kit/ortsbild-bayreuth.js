@@ -283,11 +283,12 @@ function fahnen(b) {
     F.cyl(x, 0, z, 0.1, 0.055, h, blech, { seg: lod ? 4 : 6 });
     F.ball(x, h + 0.06, z, 0.11, blech, { ws: 6, hs: 4 });
     // das Tuch hängt am Mast herab und ist unten leicht gerafft
+    const saum = j => h - 3.4 + 0.1 * Math.min(j, bahnen.length - j);
     const w = 1.05 / bahnen.length;
     for (const [k, farbe] of bahnen.entries()) {
       const [xa, xe] = [x + 0.09 + k * w, x + 0.09 + (k + 1) * w];
       const u = q => x + 0.09 + (q - x - 0.09) * 0.72;
-      F.extrude(outward([[xa, h - 0.3], [xe, h - 0.3], [u(xe), h - 3.4], [u(xa), h - 3.4 + 0.1 * k]]), z - 0.02, z + 0.02, farbe);
+      F.extrude(outward([[xa, h - 0.3], [xe, h - 0.3], [u(xe), saum(k + 1)], [u(xa), saum(k)]]), z - 0.02, z + 0.02, farbe);
     }
     if (!i && !lod) for (let k = 0; k < 12; k++) F.rect(x + 0.55 + 0.27 * Math.sin((k * Math.PI) / 6), h - 1.6 + 0.27 * Math.cos((k * Math.PI) / 6), z + 0.03, 0.08, 0.08, gold);
   }

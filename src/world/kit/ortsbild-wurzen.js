@@ -232,14 +232,14 @@ function rathausturm(b) {
 /** Pilaster an der Ecke mit Fuß. */
 const pilaster = (b, x, w) => { b.F.box(x, 0, 0.02, w, 8.42, 0.08, FARBE.weiss, { skip: 'kbt' }); b.F.box(x, 0, 0.03, w + 0.12, 1.15, 0.14, FARBE.weiss, { skip: 'kb' }); };
 /** Gurt, Gesims und Rinne an einer Wand von x0 bis x1. */
-function gesims(b, x0, x1, z = 0) {
+function gesims(b, x0, x1, z = 0, ueberstand = 0) {
   const { F } = b;
   const { weiss, rinne } = FARBE;
   const [m, l] = [(x0 + x1) / 2, x1 - x0];
   F.box(m, 4.12, z + 0.02, l, 0.34, 0.09, weiss, { skip: 'k', bottom: true });
   F.box(m, 8.4, z + 0.03, l, 0.24, 0.16, weiss, { skip: 'k', bottom: true });
   F.box(m, 8.6, z + 0.12, l, 0.34, 0.34, weiss, { skip: 'k', bottom: true });
-  F.box(m, 8.93, z + 0.24, l, 0.2, 0.24, rinne, { skip: 'k', bottom: true }); // (bis ins Gesims, sonst Himmel dazwischen)
+  F.box(m + ueberstand / 2, 8.93, z + 0.24, l + Math.abs(ueberstand), 0.2, 0.24, rinne, { skip: 'k', bottom: true }); // (bis ins Gesims, sonst Himmel dazwischen)
 }
 function rathaus(b) {
   const { F, G, lod } = b;
@@ -248,7 +248,7 @@ function rathaus(b) {
   F.rect(BX / 2, 0, 0, BX, 8.98, rosa);
   for (const [x0, x1] of [[3.4, TURM.x - TURM.w / 2], [TURM.x + TURM.w / 2, 12]]) F.box((x0 + x1) / 2, 0, 0.03, x1 - x0, 8.9, 0.06, rosa, { skip: 'kbt' });
   pilaster(b, 0.46, 0.8); pilaster(b, 15.3, 0.8);
-  gesims(b, 0, 3.4); gesims(b, 3.4, TURM.x - TURM.w / 2, 0.06); gesims(b, TURM.x + TURM.w / 2, 12, 0.06); gesims(b, 12, BX - 0.6);
+  gesims(b, 0, 3.4, 0, -0.02); gesims(b, 3.4, TURM.x - TURM.w / 2, 0.06); gesims(b, TURM.x + TURM.w / 2, 12, 0.06); gesims(b, 12, BX - 0.6);
   // an der Ecke laufen Gurt, Gesims und Rinne in die Gasse weiter
   for (const [e, y0, y1, farbe] of [[0.065, 4.12, 4.46, weiss], [0.11, 8.4, 8.64, weiss], [0.29, 8.6, 8.94, weiss], [0.36, 8.93, 9.13, rinne]]) prism(F, [[BX - 0.6, e], umriss(e)[1], [BX + NZ * 0.6 + NX * e, NZ * e - NX * 0.6], [BX - 0.3, -0.3]], y0, y1, farbe, { bottom: true });
   for (const [x, z] of [[2.31, 0], [5.0, 0.06], [10.75, 0.06], [13.47, 0]]) b.at(x, 0, z, 0, () => { fenster(b, 0, 0.9, 1.34, 2.32, { sprossen: 3 }); fenster(b, 0, 5.4, 1.34, 2.24, { sprossen: 3 }); });
@@ -261,7 +261,7 @@ function rathaus(b) {
     const [m0, m1, m] = [7.05, 16.3, 11.7];
     F.box((m0 + m1) / 2, 0, 0.03, m1 - m0, 8.9, 0.06, rosa, { skip: 'kbt' });
     pilaster(b, 0.46, 0.8); pilaster(b, LANG - 0.5, 0.9);
-    gesims(b, 0.6, m0); gesims(b, m0, m1, 0.06); gesims(b, m1, LANG + 0.3);
+    gesims(b, 0.6, m0); gesims(b, m0, m1, 0.06); gesims(b, m1, LANG + 0.3, 0, 0.02);
     for (const [x, z] of [[2.53, 0], [5.7, 0], [8.85, 0.06], [14.5, 0.06], [17.7, 0], [20.75, 0]]) b.at(x, 0, z, 0, () => { fenster(b, 0, 0.9, 1.34, 2.32, { sprossen: 3 }); fenster(b, 0, 5.4, 1.34, 2.24, { sprossen: 3 }); });
     // die mittlere Achse ist breiter, unten mit einem Dreiecksgiebel, oben mit einem Gesims
     b.at(m, 0, 0.06, 0, () => {
@@ -359,7 +359,7 @@ function markt3(b) {
   laengsdach(b, 0, B, 7.98, 15.4, 11.8, altbraun, grau, 0.4);
   F.box(B / 2, 7.3, 0.06, B - 0.02, 0.26, 0.2, gewaende, { skip: 'k', bottom: true });
   F.box(B / 2, 7.54, 0.14, B - 0.02, 0.24, 0.38, gewaende, { skip: 'k', bottom: true });
-  F.box(B / 2, 7.76, 0.38, B - 0.02, 0.15, 0.2, zink, { skip: 'k', bottom: true });
+  F.box(B / 2, 7.76, 0.38, B - 0.06, 0.15, 0.2, zink, { skip: 'k', bottom: true });
   for (const x of [1.9, 3.73, 5.85, 8.34]) fenster(b, x, 5.1, 1.3, 1.76, { rahmen: gewaende, holz: hell, rand: 0.2, quer: 0.64, sprossen: 1, bank: false });
   // die Ladenfront: zwei Kästen aus dunklem Holz, darüber leere helle Tafeln
   F.box(B / 2, 0, 0.012, B - 0.02, 0.3, 0.06, sockel, { skip: 'kb' });
@@ -439,8 +439,8 @@ function markt4(b) {
   if (!lod) F.rect(m, 11.7, 0.156, 0.05, 0.5, hell);
   // unten der Laden: Pfeiler, zwei Schaufenster und in der Mitte zwei Türen unter einem flachen Dreiecksgiebel
   F.box(m, 0, 0.02, B - 0.02, 0.36, 0.1, sockel, { skip: 'kb' });
-  F.box(0.38, 0.36, 0.04, 0.76, 3.36, 0.1, zier, { skip: 'kbt' });
-  if (!lod) for (let i = 1; i < 7; i++) F.rect(0.38, 0.36 + i * 0.48, 0.094, 0.74, 0.04, ziertief);
+  F.box(0.39, 0.36, 0.04, 0.74, 3.36, 0.1, zier, { skip: 'kbt' });
+  if (!lod) for (let i = 1; i < 7; i++) F.rect(0.39, 0.36 + i * 0.48, 0.094, 0.72, 0.04, ziertief);
   for (const x of [1.0, 3.42, 4.62, 5.82, 8.22]) { F.box(x, 0.36, 0.07, 0.34, 2.75, 0.18, zier, { skip: 'kbt' }); F.box(x, 3.04, 0.09, 0.46, 0.16, 0.26, zier, { skip: 'k', bottom: true }); F.box(x, 0, 0.09, 0.44, 0.44, 0.26, sockel, { skip: 'kb' }); }
   for (const x of [2.21, 7.02]) { F.rect(x, 0.42, 0.074, 2.04, 2.68, braun); G.rect(x, 0.5, 0.086, 1.88, 2.5, laden, { licht: true }); }
   for (const x of [4.02, 5.22]) { F.rect(x, 0.02, 0.074, 0.86, 3.04, braun); G.rect(x, 0.72, 0.086, 0.6, 1.5, laden, { licht: true }); }

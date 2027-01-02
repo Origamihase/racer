@@ -43,6 +43,12 @@ Wenn der Stream während der Abschlussansage endete oder neu begann, konnte der 
 - Beim Wechsel der Form um 40 m schrumpfte der vordere Blinker des Transporters von 496 auf 108 cm². Jetzt wächst die sichtbare Fläche von 580 auf 605 cm². Beide Formen verwenden denselben Rahmen oder Ring. Hinten bleiben Bremslicht und Rückfahrlicht frei, vorn die Linsen. In der Ferne bleibt das große Feld.
 - `autobau` misst am fertigen Wagen beide Seiten vorn und hinten. Auf dem alten Stand scheiterten 106 der 144 neuen Prüfungen. Jetzt bestehen alle, ebenso die 138 Prüfungen in `fernverkehr`. Zusätzlich 216 Vergleiche von −12° bis +12° im Abstand von 3° auf einer Fahrzeugseite. Offen bleibt der Vergleich auf der Grafikkarte des Laptops.
 
+## Flackernde Farben an zwölf älteren Ortsbildern · #680
+
+[In der Vorbeifahrt](https://github.com/Origamihase/racer/issues/680#issuecomment-8297226824) wechselten die Farben von Wänden, Dächern und Leisten, wo zwei Flächen denselben Platz belegten. Die Anschlüsse sind jetzt getrennt. In Langen entfällt ein doppeltes Wandstück unter dem Giebel. In Bayreuth teilen sich benachbarte Stoffbahnen am Saum denselben Endpunkt.
+
+`platzmotive` prüft die zwölf Orte am Ende von Abschnitt 16 in beiden Entfernungsstufen mit 41 Blicken und 0,3 mm Toleranz. Bei `buendig` entfallen zehn Ausnahmen. Offen bleiben der gemeinsame Prüflauf und die Nachfahrt auf der Adreno für Langen, Warschau, Schweinfurt, Wurzen, Arles und Vatikanstadt.
+
 ## Kirchen an der Straße und am Platz · #532
 
 ### Nach dem Fotovergleich in Lauf 78

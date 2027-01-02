@@ -54,7 +54,7 @@ function relief(b, x, y, z, w, h) {
 function giebel(b, x, y, w, h) {
   const { grau, feld } = FARBE;
   const r = w / 2;
-  leiste(b, x, y, w, 0.2, 0.24, grau);
+  leiste(b, x, y, w, 0.2, 0.26, grau);
   b.F.extrude(outward([[-r - 0.06, 0.2], [r + 0.06, 0.2], [0, h]].map(([p, q]) => [x + p, y + q])), 0, 0.22, grau, { caps: 'f' });
   const k = 1 - 0.44 / h;
   flach(b, [[-r * k, 0.24], [r * k, 0.24], [0, 0.24 + (h - 0.2) * k]], x, y, 0.236, feld);
