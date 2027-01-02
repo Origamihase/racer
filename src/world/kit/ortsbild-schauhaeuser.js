@@ -8,15 +8,13 @@ import { mix } from './citycore.js';
 import { arch } from './haus-bau.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
-import { loft, ngon } from './wahrzeichen-formen.js';
+import { acht, loft, vier } from './wahrzeichen-formen.js';
 
 const { abs, cos, sin, max, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const dunkel = mix(P.ink, P.glassDark, 0.4);
 const ring = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-const acht = (r, x, z) => ngon(8, r / cos(PI / 8), PI / 8, 0, 0, x, z);
-const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => { const k = r / max(abs(u), abs(v)); return [x + u * k, z + v * k]; });
 
 /** Fenster in einem Gewände aus Stein, mit Kreuz und Sprossen. o.bogen: oben rund, o.rahmen: Farbe der Flügel. */
 function steinfenster(b, x, y, w, h, stein, o = {}) {

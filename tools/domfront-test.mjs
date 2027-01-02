@@ -23,6 +23,30 @@ function front(name, fern, punkt, richtung) {
   };
 }
 
+/** Farbe (rot, grün, blau) und Entfernung des ersten Treffers, null, wo man daran vorbeisieht. */
+function blick(name, fern) {
+  const geo = landmarks.geo(name, fern);
+  const teile = [geo.fixed, geo.gloss].map(g => new Mesh(g, material));
+  const strahl = new Raycaster();
+  return (von, richtung) => {
+    strahl.set(new Vector3(...von), new Vector3(...richtung).normalize());
+    const treffer = strahl.intersectObjects(teile)[0];
+    const farbe = treffer?.object.geometry.attributes.color;
+    return treffer ? { ab: treffer.distance, rgb: [farbe.getX(treffer.face.a), farbe.getY(treffer.face.a), farbe.getZ(treffer.face.a)] } : null;
+  };
+}
+
+/** Alle Vorderseiten hintereinander, von vorn nach hinten. */
+function schichten(name, fern) {
+  const geo = landmarks.geo(name, fern);
+  const teile = [geo.fixed, geo.gloss].map(g => new Mesh(g, material));
+  const strahl = new Raycaster();
+  return (von, richtung) => {
+    strahl.set(new Vector3(...von), new Vector3(...richtung));
+    return strahl.intersectObjects(teile).map(t => ({ ab: t.distance, n: t.face.normal, rot: t.object.geometry.attributes.color.getX(t.face.a) }));
+  };
+}
+
 for (const fern of [false, true]) {
   const west = front('stephansdom', fern, (x, y) => new Vector3(-40, 0.62 * y, 0.62 * (x - 40)), new Vector3(1, 0, 0));
   const tor = west(0.7, 3);
@@ -44,6 +68,26 @@ for (const fern of [false, true]) {
       assert.ok(west(x, y).glas && !west(x, y + 2.25).glas, 'Heidenturm ohne gestaffelte Öffnungen');
     }
   }
+
+  // Vom Wagen aus steht der Dom 330 bis 560 m entfernt, eine Tiefenstufe ist dort bis zu 4 cm groß. Verschieden gefärbte
+  // Lagen mit 1 bis 2 cm Abstand flimmerten. Hinter jeder sichtbaren Fläche der Westfront muss 6 cm weit Luft sein (#680).
+  // Nur gleich gerichtete Flächen zählen, an Kanten und Traufen treffen sich zwei Flächen ohnehin.
+  const lagen = schichten('stephansdom', fern);
+  const eng = [];
+  for (let x = -15.9; x < 16; x += 0.31) for (let y = 0.353; y < 50; y += 0.47) {
+    const [vorn, danach] = lagen([-40, 0.62 * y, 0.62 * (x - 40)], [1, 0, 0]);
+    if (danach && danach.ab - vorn.ab < 0.06 && danach.n.dot(vorn.n) > 0.98 && Math.abs(danach.rot - vorn.rot) > 0.02) eng.push(`${x.toFixed(1)}/${y.toFixed(1)} ${((danach.ab - vorn.ab) * 100).toFixed(1)} cm`);
+  }
+  assert.ok(!eng.length, `Wien${fern ? ' fern' : ''} mit zu dicht liegenden Lagen an ${eng.length} Stellen: ${eng.slice(0, 6).join(', ')}`);
+
+  // Die Heidentürme überragen den First (58) und enden spitz bei 69, dazwischen ist Luft (#680)
+  const stephan = blick('stephansdom', fern);
+  const umriss = (x, y) => stephan([-40, 0.62 * y, 0.62 * (x - 40)], [1, 0, 0]);
+  for (const s of [-1, 1]) {
+    for (const y of [50, 55, 59, 62, 66]) assert.ok(umriss(s * 7.5, y)?.ab < umriss(s * 7.5, 45).ab + 3, `Wien ohne hohen Heidenturm bei ${y}`);
+    assert.ok(!umriss(s * 7.5, 70) && !umriss(s * 10.4, 62), 'Wien mit zu hohem oder zu breitem Heidenturm');
+  }
+  assert.ok(!umriss(0, 62), 'Wien ohne Lücke zwischen den Heidentürmen');
 
   // Mainz, von Westen auf die beiden Enden und die Mitte der Galerie.
   const chor = front('mainzerDom', fern, (z, y) => new Vector3(-60, 0.8 * y, 0.8 * (z - 25.5)), new Vector3(1, 0, 0));
@@ -94,6 +138,11 @@ for (const fern of [false, true]) {
     }
   }
 
+  // Über dem Chor steht der schlanke rote Dachreiter (#680)
+  const reiter = blick('grossmuenster', fern)([30, 36.8, -77], [-1, 0, 0]);
+  assert.ok(reiter && reiter.rgb[0] > 3 * reiter.rgb[1], `Zürich ohne roten Dachreiter (${reiter?.rgb.map(v => v.toFixed(2))})`);
+  assert.ok(!blick('grossmuenster', fern)([30, 36.8, -72], [-1, 0, 0]), 'Zürich mit zu breitem Dachreiter');
+
   for (const y of [2.4, 5, 7]) assert.ok(limmat(0, y).rot > 0.4 && !limmat(0, y).glas, 'Zürich mit Tor zur Limmat');
   assert.ok(limmat(0, 14.8).rot < 0.2 && limmat(0, 21.7).rot < 0.2 && limmat(1.7, 21.7).rot > 0.4, 'Zürich ohne großen Rundbogen');
   if (!fern) assert.ok(limmat(0.9, 14.8).rot > 0.4 && limmat(-0.9, 14.8).rot > 0.4, 'Zürich ohne Rauten im Rundbogen');
@@ -124,6 +173,17 @@ for (const fern of [false, true]) {
   const uhr = platz(0.45, 35.5);
   assert.ok(!uhr.glas && uhr.ab > 41.4 && uhr.ab < 41.6 && platz(0.45, 30).glas, 'Uhr oder Fenster von einer Säule verdeckt');
   for (const x of [-3.45, 3.45]) assert.ok(platz(x, 35.5).glas, 'Oberfenster neben der Uhr fehlt');
+  // Vier eckige Türmchen: ihre Wand ist eben. Auf der großen Kuppel sitzen Kugel und Kreuz aus Gold, keine weiße Laterne (#680)
+  const dom = blick('helsinkiDom', fern);
+  const davor = (x, y) => dom([x, y, 0], [0, 0, -1]);
+  for (const s of [-1, 1]) {
+    const wand = [-2.4, -0.3, 2.4].map(u => davor(13.5 * s + u, 28.8));
+    assert.ok(wand.every(w => w && Math.abs(w.ab - wand[0].ab) < 0.3), 'Helsinki mit runden Ecktürmen');
+  }
+  for (const y of [53.1, 54.4]) {
+    const gold = davor(0, y)?.rgb;
+    assert.ok(gold && gold[0] > 2.5 * gold[2], `Helsinki ohne goldene Kugel mit Kreuz (${gold?.map(v => v.toFixed(2))})`);
+  }
   // Gegenprobe an der geschlossenen Mauer neben dem Fenster.
   assert.ok(!platz(14.9, 15).glas && !west(9.5, 11.6).glas, 'Stein fälschlich als Fenster erkannt');
 }

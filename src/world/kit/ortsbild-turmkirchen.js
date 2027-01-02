@@ -9,16 +9,13 @@ import { arch } from './haus-bau.js';
 import { bruchstein, davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
 import { langdach } from './ortsbild-landkirchen.js';
-import { loft, ngon, spire } from './wahrzeichen-formen.js';
+import { acht, loft, ngon, spire, vier } from './wahrzeichen-formen.js';
 
-const { abs, cos, sin, max, PI } = Math;
+const { abs, cos, sin, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const dunkel = mix(P.ink, P.glassDark, 0.35);
 const laden = mix(HOLZ.dunkel, P.ink, 0.45);
-export const acht = (r, x, z) => ngon(8, r / cos(PI / 8), PI / 8, 0, 0, x, z);
-/** Viereck, dessen acht Punkte zu denen von acht passen. */
-export const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => { const k = r / max(abs(u), abs(v)); return [x + u * k, z + v * k]; });
 /** Dieselbe Ansicht auf drei Seiten eines Turms: vorn, rechts und links, jede halb Meter vor der Mitte. */
 export const seiten = (b, halb, fn) => { for (const [i, ry] of [0, PI / 2, -PI / 2].entries()) b.at(0, 0, 0, ry, () => b.at(0, 0, halb, 0, () => fn(i))); };
 /** Öffnung mit Bogen: Gewände, dahinter dunkles Glas oder (laeden) Schallläden. */
