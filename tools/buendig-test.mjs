@@ -9,6 +9,7 @@
 import { installDom } from './lib/fakedom.mjs';
 import { flaechen } from './lib/ebenen.mjs';
 import { buendig } from './lib/buendig.mjs';
+import { bauteile, strassenrand } from './lib/strassenrand.mjs';
 
 installDom();
 const { W } = await import('../src/curve.js');
@@ -81,38 +82,22 @@ for (const name of haeuser) {
   ok(a <= GRENZE_HAUS, `${name}: ${a.toFixed(2)} m² in derselben Ebene, zum Beispiel bei ${wo}`);
   if (nur) console.log(name, a.toFixed(3), 'm²', wo);
 }
-// Was am Rand der Landstraßen steht (#680): Hochsitz, Bank, Heustadel und die Häuser der Dörfer, jede ihrer Formen für sich. Pflanzen und Tiere
-// bleiben außen vor, sie haben keine ebenen Flächen. Am Hochsitz flimmerten am Gerät die Ecken der Kanzel, 0,79 m² in der Rechnung
+// Was am Rand der Landstraßen steht (#680): Hochsitz, Bank, Heustadel und die Häuser der Dörfer, jede ihrer Formen für sich. Am Hochsitz flimmerten am
+// Gerät die Ecken der Kanzel, 0,79 m² in der Rechnung. Dazu Straße, Rasthof, Brunnen, Terminal und SkylineTV-LIVE-Stadt
 const RAND = [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 0, -1], [0.6, 0.25, 0.76], [-0.6, 0.25, 0.76], [0.6, 0.25, -0.76], [-0.6, 0.25, -0.76]];
 const GRENZE_RAND = 0.2; // (am Heustadel treffen sich Wand und Eckpfosten auf 0,13 m², fast im selben Holzton)
-const THREE = await import('three');
-const { PropSet, TYPES, addProp } = await import('../src/world/xxl/forest.js');
-const { PFLANZEN, TIERE } = await import('../src/world/xxl/pflanzen.js');
-const WEICH = new Set([...PFLANZEN, ...TIERE, 'deer']);
-const satz = new PropSet(new THREE.Group());
-const liste = [];
-for (let t = 0; t < TYPES.length; t++) if (!WEICH.has(TYPES[t])) addProp(liste, t, 20 + t, 10, 1, 1, 1, 0, 0xffffff);
-satz.fill([liste], 0);
-let raender = 0;
-for (let t = 0; t < TYPES.length; t++) {
-  const name = TYPES[t];
-  if (WEICH.has(name) || (nur && name !== nur)) continue;
-  const roh = satz.meshes[t]?.geometry;
-  if (!roh) { ok(false, `${name}: kein Netz am Straßenrand`); continue; }
-  const geo = roh.index ? roh.toNonIndexed() : roh;
-  const formen = roh.userData.formen ?? [{ start: 0, count: geo.attributes.position.count }];
-  raender++;
-  for (const [k, f] of formen.entries()) {
-    if (!f || (k && f === formen[k - 1])) continue;
-    const teil = (n) => ({ array: geo.attributes[n].array.slice(f.start * 3, (f.start + f.count) * 3) });
-    const l = buendig(flaechen({ fixed: { attributes: { position: teil('position'), color: teil('color') } } }), { blicke: RAND });
-    const a = summe(l);
-    const wo = l.slice(0, 3).map((e) => `${e.m.map((v) => v.toFixed(2)).join('/')} (${e.a.toFixed(2)} m²)`).join(', ');
-    ok(a <= GRENZE_RAND, `${name} (Form ${k}): ${a.toFixed(2)} m² in derselben Ebene, zum Beispiel bei ${wo}`);
-    if (nur) console.log(name, 'Form', k, a.toFixed(3), 'm²', wo);
-  }
+const GRENZE_TEIL = 0.3; // (am Bogen der Hochbahn liegen Träger und Joch auf 0,27 m² gleich hoch, im selben Stahl)
+const zahl = { rand: 0, teile: 0 };
+for (const [was, liste, grenze] of [['rand', strassenrand(nur), GRENZE_RAND], ['teile', bauteile(kit, nur), GRENZE_TEIL]]) for await (const { name, form, fern, tris } of liste) {
+  zahl[was]++;
+  const l = buendig(tris, { blicke: RAND });
+  const a = summe(l);
+  const wie = form ?? (fern ? 'fern' : 'nah');
+  const wo = l.slice(0, 3).map((e) => `${e.m.map((v) => v.toFixed(2)).join('/')} (${e.a.toFixed(2)} m²)`).join(', ');
+  ok(a <= grenze, `${name} (Form ${wie}): ${a.toFixed(2)} m² in derselben Ebene, zum Beispiel bei ${wo}`);
+  if (nur) console.log(name, 'Form', wie, a.toFixed(3), 'm²', wo);
 }
-ok(namen.length + haeuser.length + raender, `Ein Wahrzeichen oder Haus „${nur}“ gibt es nicht`);
-ok(nur || raender > 60, `Am Straßenrand nur ${raender} Sachen geprüft`);
+ok(namen.length + haeuser.length + zahl.rand + zahl.teile, `„${nur}“ gibt es weder als Wahrzeichen noch als Haus oder Bauteil`);
+ok(nur || (zahl.rand > 400 && zahl.teile > 1300), `Nur ${zahl.rand} Formen am Straßenrand und ${zahl.teile} Bauteile geprüft`);
 if (fehler) { console.error(`${fehler} von ${geprueft} Prüfungen fehlgeschlagen`); process.exit(1); }
-console.log(`Bündige Flächen: ${geprueft} Prüfungen grün, ${namen.length} Wahrzeichen nah und fern, ${haeuser.length} Häuser nah, ${raender} Sachen und Häuser am Straßenrand`);
+console.log(`Bündige Flächen: ${geprueft} Prüfungen grün, ${namen.length} Wahrzeichen nah und fern, ${haeuser.length} Häuser nah, ${zahl.rand} Formen am Straßenrand und ${zahl.teile} Bauteile`);

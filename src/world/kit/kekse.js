@@ -153,8 +153,8 @@ function tonne(b) {
 function tafel({ F }) {
   const [x, y, z, w, h] = [WAND.x - 0.66, 1.28, WAND.z + 0.055, 0.98, 0.86];
   F.box(x, y, z, w, h, 0.03, C.holz, { bottom: true });
-  F.box(x, y + 0.04, z + 0.016, w - 0.08, h - 0.08, 0.003, C.tafel, { skip: 'k' });
-  const v = z + 0.019;
+  F.box(x, y + 0.04, z + 0.022, w - 0.08, h - 0.08, 0.003, C.tafel, { skip: 'k' });
+  const v = z + 0.025;
   const b = { F, L: F };
   const schreibt = (t, px, py, hoch) => leuchtschrift(b, t, px, py, v, hoch, C.kreide, { teil: F, dick: 0.08 });
   schreibt('GEWINNE', x, y + h - 0.16, 0.075);
@@ -180,7 +180,7 @@ function stand(b) {
   const n = near ? 9 : 1;
   for (let i = 0; i < n; i++) F.box(W.x + (i - (n - 1) / 2) * (W.w / n), 0.05, W.z, W.w / n - (near ? 0.012 : 0), W.h - 0.1, 0.05, i % 2 ? C.wand : C.wand2);
   // (dahinter eine dunkle Platte: Sonst schaut in den Fugen das Haus oder der Himmel durch)
-  if (near) F.box(W.x, 0.06, W.z - 0.01, W.w - 0.04, W.h - 0.12, 0.02, mix(C.wand2, C.holz, 0.6), { bottom: true });
+  if (near) F.box(W.x, 0.06, W.z, W.w - 0.04, W.h - 0.12, 0.02, mix(C.wand2, C.holz, 0.6), { bottom: true });
   for (const s of [-1, 1]) F.rbox(W.x + s * (W.w / 2 + 0.02), 0, W.z + 0.02, 0.12, W.h + 0.04, 0.12, 0.02, C.holz, { seg: near ? 2 : 1 });
   // Theke: Bretter, vorn ein Keks als Zeichen, oben die Platte
   const T = THEKE;

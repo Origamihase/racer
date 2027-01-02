@@ -443,7 +443,7 @@ function matheblatt(b) {
     }
     b.xf([0, 0.62, 0.075], [-0.11, 0, 0], 1, () => {
       F.rbox(0, 0, 0, 1.0, 0.82, 0.04, 0.02, holz);
-      F.rbox(0, 0.045, 0.012, 0.9, 0.73, 0.02, 0.008, PAL.patina);
+      F.rbox(0, 0.045, 0.02, 0.9, 0.73, 0.02, 0.008, PAL.patina);
       F.rbox(0, -0.03, 0.045, 0.9, 0.025, 0.07, 0.008, holz);
       const z = 0.034;
       const kreide = (p, f = weiss, r = 0.0065) => rohr(F, p.map(([x, y]) => [x, y, z]), r, f, 4, p.length > 3 ? 3 : 1);
