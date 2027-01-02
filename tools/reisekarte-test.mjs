@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import { calls, ctx2d, node, all, installDom } from './lib/fakedom.mjs';
 import { places, findPlace, edges } from '../src/map/graph.js';
-import { project, PLACE_BY_INDEX, bucketOf, worldBucket } from '../src/map/mapview.js';
+import { project, PLACE_BY_INDEX, THEMES, bucketOf, bucketScale, menuLayoutOf, worldBucket } from '../src/map/mapview.js';
 import { travelAreas, drawMapLabels, tripLabels } from '../src/ui/maplabels.js';
 import { MapScreen } from '../src/ui/mapscreen.js';
 import { Menus } from '../src/ui/menus.js';
 import { NaviScreen } from '../src/map/navview.js';
 import { drawCompactNavi } from '../src/ui/drone-hud.js';
 import { fountainName } from '../src/world/kit/layout.js';
+import { MapDemo } from './mapdemo.mjs';
 
 installDom();
 globalThis.window = { devicePixelRatio: 1 };
@@ -123,6 +124,62 @@ for (const [width, height, kopf] of fenster) {
   }
 }
 
+// Läuft die Route durch den Namen einer großen Stadt, steht er noch einmal darüber, auch in der Übersicht, mit der die Karte
+// aufgeht. Gesucht werden die Namen hier Punkt für Punkt entlang der Route, ohne die Felder, mit denen die Karte sie findet.
+globalThis.Path2D ||= class {
+  moveTo() {}
+  lineTo() {}
+};
+const durchquert = new Set();
+for (const [von, nach] of [['Bingen am Rhein', 'Nürnberg'], ['Buxtehude', 'Gelbensande'], ['Netzschkau', 'Fulda'], ['Erlensee', 'Köln'], ['Wien', 'Graz']]) {
+  const fahrt = new MapDemo({ start: places[findPlace(von)].node });
+  fahrt.target(nach);
+  fahrt.tick(0.1);
+  for (const [width, height, kopf] of [[1280, 720, 121], [844, 390, 97], [390, 844, 180]]) {
+    const m = new MapScreen();
+    m.canvas = node('canvas');
+    m.root = { getBoundingClientRect: () => ({ width, height }) };
+    m.top = { offsetHeight: kopf };
+    m.nav = fahrt.model;
+    m.updateTripLabels();
+    m.resize();
+    const v = m.viewNow();
+    const b = bucketOf(v.scale);
+    assert.ok(!worldBucket(b) && !m.painter.detailed(b), von + ' – ' + nach + ': keine Übersicht');
+    const stift = ctx2d();
+    const darueber = new Set();
+    let route = false;
+    stift.stroke = () => (route ||= stift.strokeStyle === THEMES.light.route);
+    stift.fillText = (t) => route && darueber.add(t);
+    m.drawTrip(stift, v, THEMES.light, false);
+    const { line } = m.nav.route;
+    const P = line.slice(Math.max(0, m.nav.routeA()), line.len);
+    const f = v.scale / bucketScale(b);
+    for (const l of menuLayoutOf(b).labels) {
+      if (l.kind !== 'place' || !m.painter.showPlaceName(l.i, b)) continue;
+      const [lx, ly] = v.toScreen(l.x, l.y, [0, 0]);
+      const x = lx + l.dx * f;
+      const y = ly + l.dy * f;
+      if (x < 0 || y < 0 || x + l.w * f > width || y + l.h * f > height) continue;
+      let trifft = false;
+      for (let i = 0; i + 3 < P.length && !trifft; i += 2) {
+        const [ax, ay] = v.toScreen(P[i], P[i + 1], [0, 0]);
+        const [bx, by] = v.toScreen(P[i + 2], P[i + 3], [0, 0]);
+        const n = Math.ceil(Math.hypot(bx - ax, by - ay));
+        for (let j = 0; j <= n && !trifft; j++) {
+          const qx = ax + ((bx - ax) * j) / (n || 1);
+          const qy = ay + ((by - ay) * j) / (n || 1);
+          trifft = qx > x + 1 && qx < x + l.w * f - 1 && qy > y + 1 && qy < y + l.h * f - 1;
+        }
+      }
+      if (!trifft) continue;
+      durchquert.add(l.text);
+      assert.ok(darueber.has(l.text), `${von} – ${nach} bei ${width} × ${height}: Die Route verdeckt „${l.text}“`);
+    }
+  }
+}
+assert.ok(durchquert.size >= 3, 'Nur ' + durchquert.size + ' Namen auf den Routen, die Strecken prüfen nichts mehr');
+
 const navi = new NaviScreen();
 const p = { x: 3, y: 1 };
 assert.equal(navi.routeDistance2({ pts: [0, 0, 5, 0] }, p), 1);
@@ -159,4 +216,4 @@ assert.equal(strip.find((e) => e.tag === 'img').src, 'standbild');
 assert.equal(strip.filter((e) => e.tag === 'canvas').length, 1);
 assert.ok(left.textContent.includes('unterwegs'));
 assert.equal(calls.bad, 0);
-console.log('Reisekarte: Regionen, Zoom, Ziel, vier Überfahrten, Handy und Bilderleiste geprüft.');
+console.log(`Reisekarte: Regionen, Zoom, Ziel, ${durchquert.size} Städtenamen auf der Route, vier Überfahrten, Handy und Bilderleiste geprüft.`);

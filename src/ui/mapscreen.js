@@ -869,7 +869,7 @@ export class MapScreen {
       }
     }
     const avoid = [];
-    if (!world && (m.rivers.length || this.painter.detailed(bucketOf(v.scale)))) this.relabel(ctx, v, T, avoid);
+    if (!world) this.relabel(ctx, v, T, avoid);
     for (const r of m.rivers) drawWaterLabel(ctx, v, T, r, RIVER_PX, avoid);
     if (m.trip && m.trip.target >= 0) {
       const q = PLACE_BY_INDEX[m.trip.target];
@@ -887,10 +887,13 @@ export class MapScreen {
     drawCar(ctx, o[0], o[1], Math.atan2(m.pose.dx, -m.pose.dy), size, null);
   }
 
-  /** Platz für sichtbare Ortsnamen freihalten. In der Detailansicht die Namen über der Route nachzeichnen. */
+  /**
+   * Platz für sichtbare Ortsnamen freihalten, und die Namen nachzeichnen, durch die der gefahrene Weg oder die Route läuft.
+   * (2.1.2027: In der Übersicht, mit der die Karte aus der Pause aufgeht, blieb das aus. Auf jeder zweiten Fahrt lief die
+   * Route dort mitten durch den Namen einer großen Stadt, aus Offenbach am Main wurde „Offe   ch am Main“.)
+   */
   relabel(ctx, v, T, avoid) {
     const b = bucketOf(v.scale);
-    const detailed = this.painter.detailed(b);
     const f = v.scale / bucketScale(b);
     const o = [0, 0];
     const ps = this.ps;
@@ -905,7 +908,7 @@ export class MapScreen {
       const y0 = o[1] + l.dy * f;
       if (x0 > this.w || y0 > this.h || x0 + l.w * f < 0 || y0 + l.h * f < 0) continue;
       avoid.push([x0, y0, x0 + l.w * f, y0 + l.h * f]);
-      if (!detailed || !hitsSegs(this.segs, x0, y0, x0 + l.w * f, y0 + l.h * f)) continue;
+      if (!hitsSegs(this.segs, x0, y0, x0 + l.w * f, y0 + l.h * f)) continue;
       ctx.setTransform(ps * f, 0, 0, ps * f, ps * x0, ps * y0);
       ctx.font = l.font;
       ctx.lineWidth = 3;
