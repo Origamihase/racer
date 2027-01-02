@@ -70,7 +70,7 @@ export function registerWienRomAmerika(T) {
     return { w: 80, d: 40, h: 64 };
   });
 
-  /** Dachfläche mit Zickzackband (Stephansdom): Rechteck a–b–c–d (a, b Traufe; d, c First) in nu × nv Feldern. */
+  /** Dachfläche mit Zickzackband (Stephansdom): Trapez a–b–c–d (a, b Traufe; d, c First) in nu × nv Feldern. */
   function chevronRoof(b, a, bq, c, d, nu, nv, cols, o = {}) {
     const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
     b.dach(() => {
@@ -121,13 +121,27 @@ export function registerWienRomAmerika(T) {
       const cols = [C.roofY, C.roofG, C.roofK, C.roofW, C.roofG];
       const nu = near ? 22 : 11;
       const nv = near ? 10 : 5;
-      // (zwischen den Giebeln: Auf deren 40 cm lagen Dach und Giebelschräge in derselben Ebene)
-      const [D0, D1] = [L0 + 0.4, L1 - 0.4];
-      chevronRoof(b, [D0, eh, zc + wd / 2 + 0.6], [D1, eh, zc + wd / 2 + 0.6], [D1, eh + rh, zc], [D0, eh + rh, zc], nu, nv, cols);
-      chevronRoof(b, [D1, eh, zc - wd / 2 - 0.6], [D0, eh, zc - wd / 2 - 0.6], [D0, eh + rh, zc], [D1, eh + rh, zc], nu, nv, cols);
-      for (const [x, sgn] of [[L0, -1], [L1, 1]]) {
-        b.at(x, 0, zc, (sgn * Math.PI) / 2, () => b.dach(() => F.extrude([[-wd / 2 - 0.6, eh], [wd / 2 + 0.6, eh], [0, eh + rh]], -0.4, 0, C.stone)));
-      }
+      // Im Osten reicht der Giebel 40 cm unter das Dach. Im Westen ist der
+      // First zurückgesetzt. Alle drei Dachflächen treffen sich an den Graten.
+      const halb = wd / 2 + 0.6;
+      const ost = L1 - 0.4;
+      const first = L0 + 4.4;
+      chevronRoof(b, [L0, eh, zc + halb], [ost, eh, zc + halb], [ost, eh + rh, zc], [first, eh + rh, zc], nu, nv, cols);
+      chevronRoof(b, [ost, eh, zc - halb], [L0, eh, zc - halb], [first, eh + rh, zc], [ost, eh + rh, zc], nu, nv, cols);
+      b.at(L1, 0, zc, Math.PI / 2, () => b.dach(() => F.extrude([[-halb, eh], [halb, eh], [0, eh + rh]], -0.4, 0, C.stone)));
+      b.dach(() => {
+        // Von der Traufe bis zur Spitze eine Raute weniger je Reihe. Immer
+        // zwei Dreiecke mit gemeinsamer waagrechter Kante bilden eine Raute.
+        const n = 2 * nv;
+        const punkt = (i, j) => [L0 + (first - L0) * j / n, eh + rh * j / n, zc + halb * i / n];
+        const farben = [mix(C.roofW, C.roofY, 0.2), C.roofK];
+        for (let j = 0; j < n; j++) for (let i = j - n; i < n - j; i += 2) {
+          const links = punkt(i, j);
+          const rechts = punkt(i + 2, j);
+          F.tri(links, rechts, punkt(i + 1, j + 1), farben[j % 2]);
+          if (j) F.tri(rechts, links, punkt(i + 1, j - 1), farben[j % 2]);
+        }
+      });
       // Südturm (136 m): quadratisch, verjüngt sich in Stufen, schlanke Spitze mit Fialen
       const tx = -8;
       const tz = zc + wd / 2 + 6.5;
@@ -161,7 +175,6 @@ export function registerWienRomAmerika(T) {
           z - 0.02, z, farbe, { caps: 'f', sides: false });
         F.box(0, 0, 3.5, 9.4, 9.3, 1.4, C.stoneDark, { skip: 'bk' });
         F.box(0, 9.2, 3.6, 10, 0.42, 1.8, C.pane);
-        bogen(0, 0.08, 4.23, 5.5, 8.6, hell, true);
         bogen(0, 0.08, 4.26, 4.9, 8.1, 0x514840, true);
         bogen(0, 0.08, 4.29, 4.4, 7.1, 0x29272b);
         F.rect(0, 3.9, 4.32, 4.5, 0.24, C.stoneDark);
@@ -174,6 +187,23 @@ export function registerWienRomAmerika(T) {
           for (const x of [-3.9, 3.9]) for (const y of [16, 23]) G.rect(x, y, 3.04, 0.35, 1.2, C.pane);
         }
         F.box(0, 28.7, 3.05, 11, 0.5, 0.6, hell);
+        // Die Brüstung vor dem Rautendach und die äußeren Fensterpaare.
+        F.box(0, 29.84, 2.73, 10.1, 1.28, 0.68, C.stoneDark);
+        F.box(0, 31.08, 2.73, 10.38, 0.24, 0.94, hell);
+        if (near) for (let i = -5; i <= 5; i++) F.rect(i * 0.87, 30, 3.11, 0.65, 0.94, C.stone);
+        for (const x of [-13.5, 13.5]) {
+          const seg = near ? 20 : 10;
+          F.disc(x, 9.5, 0.05, 2.05, C.stoneDark, { seg });
+          F.disc(x, 9.5, 0.1, 1.72, C.pane, { seg });
+          F.extrude(arch(x, 1.9, 15.6, 5.55, near ? 8 : 4, true), 0, 0.06, C.pane, { caps: 'f', sides: false });
+          if (near) {
+            for (let i = 0; i < 10; i++) {
+              b.xf([x, 9.5, 0.14], [0, 0, i * TAU / 10], 1, () => F.rect(0, 0.3, 0, 0.13, 1.4, C.stone));
+            }
+            F.disc(x, 9.5, 0.18, 0.36, hell, { seg: 10 });
+            F.rect(x, 15.6, 0.1, 0.15, 4.6, hell);
+          }
+        }
         for (const s of [-1, 1]) {
           const x = s * 7.5;
           // Rundfenster und Giebel vor den beiden Türmen.

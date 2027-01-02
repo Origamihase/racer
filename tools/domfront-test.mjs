@@ -18,7 +18,8 @@ function front(name, fern, punkt, richtung) {
     strahl.set(punkt(x, y), richtung);
     const treffer = strahl.intersectObjects(teile)[0];
     assert.ok(treffer, name + ' offen bei ' + [x, y]);
-    return { glas: treffer.object.geometry === geo.gloss, ab: treffer.distance };
+    const rot = treffer.object.geometry.attributes.color.getX(treffer.face.a);
+    return { glas: treffer.object.geometry === geo.gloss, ab: treffer.distance, rot };
   };
 }
 
@@ -27,6 +28,15 @@ for (const fern of [false, true]) {
   const tor = west(0.7, 3);
   assert.ok(tor.glas && west(3.8, 11).ab - tor.ab > 0.5, 'Wien ohne vortretendes Riesentor');
   assert.ok(west(0.6, 12).glas && west(0.6, 22).glas && !west(3, 22).glas, 'Wien ohne hohes Fenster über dem Tor');
+  assert.ok(Math.abs(west(2.6, 2).rot - west(3.2, 2).rot) < 0.06, 'Wien mit heller Kante am Riesentor');
+  const dach = Array.from({ length: 20 }, (_, i) => west(0.35, 33 + i));
+  assert.ok(west(0.35, 30.9).ab < dach[0].ab - 1.5 && dach.at(-1).ab > dach[0].ab + 1, 'Wien ohne Brüstung oder Dachschräge');
+  assert.ok(dach.filter(p => p.rot < 0.2).length >= 4 && dach.filter(p => p.rot > 0.5).length >= 4, 'Wien ohne Dachmuster nach Westen');
+  for (const x of [-13.5, 13.5]) {
+    const dunkel = (dx, y) => west(x + dx, y).rot < 0.18;
+    assert.ok(dunkel(1.05, 9.75) && dunkel(0.25, 10.65) && !dunkel(1.5, 10.65), 'Wien ohne äußere Rosette');
+    assert.ok(dunkel(0.45, 17) && dunkel(0.1, 20.7) && !dunkel(0.85, 20.7), 'Wien ohne äußeres Spitzbogenfenster');
+  }
   for (const x of [-7.5, 7.5]) {
     assert.ok(west(x, 11.6).glas && !west(x, 13.7).glas, 'Rundfenster am Heidenturm fehlt');
     for (let i = 0; i < 4; i++) {
@@ -42,6 +52,23 @@ for (const fern of [false, true]) {
   }
   assert.ok(!chor(-8.49, 22.8).glas, 'Mainz mit verdeckten Bögen auf der Rückseite');
   assert.ok(chor(0.7, 32.4).glas && !chor(2.6, 32.4).glas, 'Mainz ohne Rosette im Westgiebel');
+  for (const s of [-1, 1]) {
+    const fenster = (dz, y) => chor(s * (17 + dz), y).rot < 0.18;
+    assert.ok(fenster(2.1, 19) && fenster(0, 21.1) && !fenster(2.1, 21.1) && !fenster(0, 15), 'Mainz ohne Rundfenster am Querhaus');
+
+    // Die Westtürme stehen vor dem Querhaus. Ein Achteck ist in der
+    // Mitte eben, seine beiden äußeren Flächen weichen um 45 Grad zurück.
+    const turm = (dz, y) => chor(s * (10.72 + dz), y);
+    const mitte = turm(0, 30).ab;
+    assert.ok(mitte < 19 && turm(0, 44).ab < 20, 'Mainz ohne gestuften Turm am Westchor');
+    for (const r of [-1, 1]) {
+      assert.ok(Math.abs(turm(r * 0.7, 30).ab - mitte) < 0.01, 'Mainz mit rundem Westturm');
+      const ecke = turm(r * 1.7, 30).ab;
+      assert.ok(ecke > mitte + 0.4 && Math.abs(ecke - turm(r * 1.4, 30).ab - 0.24) < 0.01, 'Mainz ohne schräge Turmecke');
+    }
+    for (const y of [34.5, 39.5]) assert.ok(turm(0.3, y).rot < 0.18, 'Mainz ohne Turmfenster');
+    assert.ok(turm(0, 45).rot < 0.18 && turm(0.45, 45).rot > 0.18, 'Mainz ohne Fenster am Aufsatz');
+  }
 
   // Die Wandvorlagen zwischen den hohen Fenstern des Langhauses müssen sich
   // auch aus der Ferne um mindestens 6 cm vom Glas abheben (wandflaechen).
@@ -58,13 +85,35 @@ for (const fern of [false, true]) {
   for (const s of [-1, 1]) {
     const seite = front('grossmuenster', fern, (z, y) => new Vector3(s * 30, y, z - 43), new Vector3(-s, 0, 0));
     const turm = (x, y) => limmat(s * 6.5 + x, y);
+    const helm = turm(0, 45);
+    assert.ok(helm.rot > 0.32 && helm.ab > 39.65 && helm.ab < 40.55 && turm(0, 49.5).ab < 43, 'Zürich ohne schlanken hellen Helm');
+    assert.ok(limmat(1.9 * s, 7).rot < 0.2 && limmat(1.9 * s, 4).rot > 0.4, 'Zürich ohne unteres Fenster');
     for (const blick of [turm, seite]) {
       for (const y of [26, 30.75, 32.3]) assert.ok(blick(0.9, y).glas && !blick(2.3, y).glas, 'Zürich ohne Bogenfenster');
       assert.ok(blick(0.65, 29.8).ab < blick(0.65, 32.3).ab - 0.15, 'Zürich ohne Gesims');
     }
   }
 
+  for (const y of [2.4, 5, 7]) assert.ok(limmat(0, y).rot > 0.4 && !limmat(0, y).glas, 'Zürich mit Tor zur Limmat');
+  assert.ok(limmat(0, 14.8).rot < 0.2 && limmat(0, 21.7).rot < 0.2 && limmat(1.7, 21.7).rot > 0.4, 'Zürich ohne großen Rundbogen');
+  if (!fern) assert.ok(limmat(0.9, 14.8).rot > 0.4 && limmat(-0.9, 14.8).rot > 0.4, 'Zürich ohne Rauten im Rundbogen');
+
   const platz = front('helsinkiDom', fern, (x, y) => new Vector3(x, y, 0), new Vector3(0, 0, -1));
+  const giebel = (blick, breite) => {
+    const feld = blick(0, 22.35);
+    const rand = (x, y) => blick(x, y).ab < feld.ab - 0.25;
+    assert.ok(rand(0, 21.7), 'Helsinki ohne Gesims über den Säulen');
+    for (const s of [-1, 1]) {
+      const x = s * (breite / 2 + 0.3) / 2;
+      assert.ok(rand(x, 21.6 + breite * 0.09 - 0.1), 'Helsinki ohne schräges Gesims');
+      assert.ok(!rand(x, 22.15), 'Helsinki mit verdecktem Giebelfeld');
+    }
+  };
+  giebel(platz, 16);
+  for (const s of [-1, 1]) {
+    const seite = front('helsinkiDom', fern, (z, y) => new Vector3(s * 35, y, z - 50), new Vector3(-s, 0, 0));
+    giebel(seite, 12);
+  }
   assert.ok(!platz(0.45, 10).glas && platz(0.45, 13.1).glas, 'Helsinki ohne Tür und Oberlicht');
   for (const x of [-13.7, 13.7]) {
     assert.ok(platz(x, 9.5).glas && platz(x, 15).glas, 'Helsinki ohne beide Fensterreihen');
