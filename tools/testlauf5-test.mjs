@@ -263,7 +263,8 @@ console.log('3. Blitzer im Ort und auf der Landstraße:');
   const trip = new Trip({ rng: Math.random });
   // (mit Gersfeld, Bischofsheim, Bad Hersfeld, Alsfeld und Eltville: Orte an Landstraßen, damit genug davon gefahren
   // wird – ob dort ein Blitzer steht, entscheidet der Name der Straße)
-  const goals = ['Fulda', 'Gersfeld', 'Bischofsheim in der Rhön', 'Bad Hersfeld', 'Alsfeld', 'Kassel', 'Marburg', 'Gießen', 'Limburg an der Lahn', 'Koblenz', 'Eltville am Rhein', 'Wetzlar', 'Aschaffenburg', 'Würzburg', 'Schweinfurt', 'Bamberg'].map(findPlace).filter((i) => i >= 0);
+  const goals = ['Fulda', 'Gersfeld', 'Bischofsheim in der Rhön', 'Bad Hersfeld', 'Alsfeld', 'Kassel', 'Marburg', 'Koblenz', 'Eltville am Rhein', 'Wetzlar', 'Aschaffenburg', 'Würzburg', 'Schweinfurt', 'Bamberg'].map(findPlace);
+  ok(goals.every((i) => i >= 0), 'ein Ziel der langen Reise gibt es auf der Karte nicht');
   let gi = 0;
   trip.setTarget(goals[gi]);
   let s = trip.s;
