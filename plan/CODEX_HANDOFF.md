@@ -33,6 +33,12 @@
 - Bei schon begonnenem Wechsel und gleichem Tempo fehlten mit einem Zentimeter Abstand bis zu 72 Sekunden lang ein paar Zentimeter zum Lenken. Der Vordermann darf bei freier Strecke sein Wunschtempo kurz um 0,5 km/h erhöhen. Die Grenzen für Kurven, Sperren und Vorderleute bleiben bestehen.
 - `verkehrski` prüft 14 Situationen bei 20, 30 und 60 Bildern pro Sekunde, darunter Abbruch, Überholen, Megafon, Baustelle und Ausfahrt. In jedem Schritt zählen die gedrehten Umrisse. Mit der ersten Korrektur allein blieb der Lkw bei allen drei Bildraten nach 15 Sekunden im Wechsel. Auf dem neuen Stand sind alle 403 Prüfungen in Teil 4 grün.
 
+## Einscheren nach dem Megafonruf · #541
+
+Auf der Landstraße stand der Transporter nach dem Platzmachen noch schräg. Wenn beide Wagen lenkten, rechnete der Verkehr dort mit geraden Kästen. Jetzt gelten die Winkel auch abseits der Autobahn. Die Vorprüfung auf Nähe bleibt erhalten.
+
+`ueberholkontakt` lässt Adam bei Tempo 100 nach 1,8 s ohne Schaden vorbeifahren. 0,2 s früher streift er wirklich rechts. Bei 20, 30 und 60 Bildern/s mit und ohne Wertung geprüft. Am Ziel in Hanau und beim Ausparken zählt der Kontakt mit einem stehenden Wagen auch nach Ablauf der Schonfrist genau einmal. [Auftrag für Lauf 79](https://github.com/Origamihase/racer/issues/541#issuecomment-8296539646). Offen bleibt der gemeinsame Prüflauf.
+
 ## Gleichzeitiges Lenken und Baustellengasse · #541
 
 [Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8294635942) und [Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8294945336).
