@@ -198,7 +198,7 @@ export const schlossJettingen = davorFrei(teil(45, 18.4, 23.2, b => {
   F.box(cx, 0, (zv + zh) / 2, 2 * halb, traufe, zv - zh, mindelweiss, { skip: 'tb' });
   walmdach(b, [cx - halb, cx + halb, zh, zv], traufe, first, mindeldach, { ueber: 0.3, links: 4.2, rechts: 4.2 });
   F.box(cx, traufe - 0.42, zv + 0.02, 2 * halb, 0.3, 0.3, mix(mindelweiss, FASSADE.zink, 0.35), { skip: 'k', bottom: true });
-  const fenster = (x, y, w, h) => sprossenfenster(b, x, y, w, h, mindelrahmen, { quer: [0.55], rand: 0.08 });
+  const fenster = (x, y, w, h, tiefe) => sprossenfenster(b, x, y, w, h, mindelrahmen, { quer: [0.55], rand: 0.08, tiefe });
   b.at(cx, 0, zv, 0, () => {
     for (const x of [-9.2, -4.6, 0, 4.6, 9.2]) { if (x) fenster(x, 1.7, 0.85, 1.1); fenster(x, x ? 4.7 : 5.5, 1.15, 1.35); fenster(x, 8.5, 1.15, 1.4); }
     F.box(-6.6, 7.3, 0.03, 13.2, 0.16, 0.1, mix(mindelweiss, FASSADE.zink, 0.5), { skip: 'k', bottom: true });
@@ -213,7 +213,8 @@ export const schlossJettingen = davorFrei(teil(45, 18.4, 23.2, b => {
   b.at(cx - halb, 0, (zv + zh) / 2, -PI / 2, () => { for (const u of [-1.4, 2]) { for (const [y, h] of [[1.7, 1.1], [4.7, 1.35], [8.5, 1.4]]) fenster(u, y, 1.05, h); } });
   for (const x of [-4.8, 0, 4.8]) { const [y, z] = [13.1, zv - 0.3]; F.box(cx + x, y, z - 0.9, 1.3, 0.95, 1.8, mindeldach, { skip: 'kb' }); b.dach(() => b.at(cx + x, 0, z, PI / 2, () => F.extrude([[-0.15, y + 0.9], [1.9, y + 1.65], [1.9, y + 1.8], [-0.15, y + 1.06]], -0.8, 0.8, mindeldach))); F.rect(cx + x, y + 0.14, z + 0.012, 1, 0.66, dunkel); }
   for (const [x, z] of [[-5.5, -11.4], [-2.2, -8.6], [8.6, -11]]) F.box(cx + x, 15.4, z, 0.75, 3.6, 0.75, mix(FASSADE.ziegel, STEIN.bruch, 0.15), { skip: 'b' });
-  // Vier runde Türme stehen an den Ecken, die vorderen treten weit vor die Wand
+  // Vier runde Türme stehen an den Ecken, die vorderen treten weit vor die Wand. Die flachen Fensterrahmen reichen tief in die Rundung, sonst
+  // sieht man beim Vorbeifahren hinter ihnen hindurch
   for (const [s, z] of [[-1, -4.9], [1, -4.9], [-1, -14.9], [1, -14.9]]) {
     const vorn = z > -9;
     b.at(cx + s * (halb + 0.5), 0, z, 0, () => {
@@ -221,7 +222,7 @@ export const schlossJettingen = davorFrei(teil(45, 18.4, 23.2, b => {
       b.dach(() => F.lathe(0, 0, 0, [[3.5, 14.7], [3.46, 14.88], [2.5, 16.3], [0.12, 21.6]], mindelkegel, { seg, bottom: true }));
       F.rod([0, 21.3, 0], [0, 23, 0], 0.05, LACK.graphit, { seg: 4 });
       F.ball(0, 22.1, 0, 0.24, mindelkegel, { ws: 7, hs: 5 });
-      for (const a of vorn ? [s * 0.15, s * 1.05, s * 1.95] : [s * 1.5, s * 2.3]) b.at(0, 0, 0, a, () => b.at(0, 0, 2.99, 0, () => { for (const [y, h] of [[1.7, 1.05], [5.1, 1.35], [8.6, 1.4], [11.9, 1.35]]) fenster(0, y, 0.95, h); }));
+      for (const a of vorn ? [s * 0.15, s * 1.05, s * 1.95] : [s * 1.5, s * 2.3]) b.at(0, 0, 0, a, () => b.at(0, 0, 2.99, 0, () => { for (const [y, h] of [[1.7, 1.05], [5.1, 1.35], [8.6, 1.4], [11.9, 1.35]]) fenster(0, y, 0.95, h, lod ? 0.34 : 0.24); }));
     });
   }
   // Rechts das Wirtschaftsgebäude: glatter weißer Giebel mit einem runden und einem ovalen Fenster
