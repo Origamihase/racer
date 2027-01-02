@@ -190,6 +190,56 @@ for (const [art, menge] of Object.entries({ 'Namen auf': durchquert, 'Schilder a
   assert.ok(menge.size >= 3, `Nur ${menge.size} ${art} den Routen, die Strecken prüfen nichts mehr`);
 }
 
+// Ganz nah herangezoomt ist ein einziges Stück der Route länger als der Bildschirm. Solche Stücke ließ die Suche weg, und die
+// Nummer der Autobahn oder das Schiff einer Fähre lag unter der Linie. (Von Codex gefunden, 2.1.2027: 56 von 430 Zeichen)
+{
+  let lange = 0;
+  let nah = 0;
+  for (const [von, nach] of [['München', 'Nürnberg'], ['Erlensee', 'Köln'], ['Lübeck', 'Helsinki'], ['Brüssel', 'London']]) {
+    const fahrt = new MapDemo({ start: places[findPlace(von)].node, rng: () => 0.42 });
+    fahrt.target(nach);
+    fahrt.tick(0.1);
+    for (const scale of [512, 2048, 4500, 9000]) {
+      const m = new MapScreen();
+      m.canvas = node('canvas');
+      m.root = { getBoundingClientRect: () => ({ width: 1280, height: 720 }) };
+      m.top = { offsetHeight: 121 };
+      m.nav = fahrt.model;
+      m.updateTripLabels();
+      m.resize();
+      const { line } = m.nav.route;
+      const P = line.slice(Math.max(0, m.nav.routeA()), line.len);
+      const b = bucketOf(scale);
+      const auf = menuLayoutOf(b).labels.filter((l) => {
+        if (!['shield', 'faehre', 'zug', 'flug'].includes(l.kind) || !m.painter.showLabel(l, b)) return false;
+        for (let i = 0; i + 3 < P.length; i += 2) {
+          const [dx, dy] = [P[i + 2] - P[i], P[i + 3] - P[i + 1]];
+          const t = Math.min(1, Math.max(0, ((l.x - P[i]) * dx + (l.y - P[i + 1]) * dy) / (dx * dx + dy * dy || 1)));
+          if (Math.hypot(P[i] + t * dx - l.x, P[i + 1] + t * dy - l.y) * scale < 3) return true;
+        }
+        return false;
+      });
+      for (const l of auf.slice(0, 12)) {
+        Object.assign(m, { x: l.x, y: l.y, scale, fly: null });
+        const v = m.viewNow();
+        const [x, y] = v.toScreen(l.x, l.y, [0, 0]);
+        const f = v.scale / bucketScale(b);
+        const stift = ctx2d();
+        const gemalt = [];
+        let route = false;
+        stift.stroke = () => (route ||= stift.strokeStyle === THEMES.light.route);
+        stift.setTransform = (a, _b, _c, _d, e, g) => route && gemalt.push([e / m.ps, g / m.ps]);
+        m.drawTrip(stift, v, THEMES.light, false);
+        // (an dieser Stelle: Es gibt mehrere Schilder mit derselben Nummer)
+        assert.ok(gemalt.some(([gx, gy]) => Math.hypot(gx - x - l.dx * f, gy - y - l.dy * f) < 1), `${von} – ${nach} im Maßstab ${scale}: Die Route verdeckt „${l.text ?? l.kind}“`);
+        nah++;
+        if (m.segs.has('lang')) lange++;
+      }
+    }
+  }
+  assert.ok(nah > 60 && lange > 10, `Nur ${nah} Zeichen auf der Route geprüft, ${lange} davon auf einem langen Stück`);
+}
+
 // Zieht jemand das Fenster mit der offenen Karte auf einen schärferen Bildschirm, ändert sich nur die Punktdichte, keine
 // Größe. Die Karte zeichnet trotzdem gleich schärfer (Audit 11, R84-A216, 2.1.2027: Sie blieb unscharf, bis man sie schloss).
 {

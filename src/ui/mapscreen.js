@@ -47,12 +47,21 @@ function el(tag, cls, parent, text) {
  */
 const RIVER_PX = { size: 12, room: 14 };
 const CELL = 64;
+/**
+ * Merkt sich die Strecke in den Feldern (CELL Bildpunkte), die sie berührt. Ganz nah herangezoomt ist ein Stück der Route
+ * länger als der Bildschirm: Solche stehen einmal unter 'lang' statt in Tausenden Feldern. Bis zum 2.1.2027 fehlten sie
+ * ganz, und die Nummer der Autobahn verschwand unter der Linie.
+ */
 function addSeg(map, ax, ay, bx, by) {
   const i0 = Math.floor(Math.min(ax, bx) / CELL);
   const i1 = Math.floor(Math.max(ax, bx) / CELL);
   const j0 = Math.floor(Math.min(ay, by) / CELL);
   const j1 = Math.floor(Math.max(ay, by) / CELL);
-  if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) return; // weit außerhalb des Bilds
+  if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) {
+    if (!map.has('lang')) map.set('lang', []);
+    map.get('lang').push(ax, ay, bx, by);
+    return;
+  }
   for (let i = i0; i <= i1; i++) {
     for (let j = j0; j <= j1; j++) {
       const k = i * 4096 + j;
@@ -80,14 +89,14 @@ function segHitsBox(ax, ay, bx, by, x0, y0, x1, y1) {
   return true;
 }
 function hitsSegs(map, x0, y0, x1, y1) {
+  const trifft = (L) => {
+    if (L) for (let k = 0; k < L.length; k += 4) if (segHitsBox(L[k], L[k + 1], L[k + 2], L[k + 3], x0, y0, x1, y1)) return true;
+    return false;
+  };
   for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) {
-    for (let j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j++) {
-      const L = map.get(i * 4096 + j);
-      if (!L) continue;
-      for (let k = 0; k < L.length; k += 4) if (segHitsBox(L[k], L[k + 1], L[k + 2], L[k + 3], x0, y0, x1, y1)) return true;
-    }
+    for (let j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j++) if (trifft(map.get(i * 4096 + j))) return true;
   }
-  return false;
+  return trifft(map.get('lang'));
 }
 
 /** Einen Besuch zählen (Spielstand: Wiki-Name → Zahl der Besuche). Liefert die neue Zahl. */
