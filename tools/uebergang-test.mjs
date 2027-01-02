@@ -210,7 +210,7 @@ console.log(`5. Wasser: ${rueckt.length} Gewässer liegen falsch`);
 {
   const ECHT = {
     'Dreieck Kaiserslautern': 'A6 A63', 'Dreieck Hockenheim': 'A6 A61', 'Dreieck Leer': 'A28 A31', 'Dreieck Suhl': 'A71 A73',
-    'Dreieck Bayerisches Vogtland': 'A9 A72', 'Dreieck Südharz': 'A38 A71',
+    'Dreieck Bayerisches Vogtland': 'A9 A72 A93', 'Dreieck Südharz': 'A38 A71',
     'Kreuz Mönchengladbach': 'A52 A61', 'Kreuz Bernburg': 'A14 A36', 'Kreuz Wismar': 'A14 A20', 'Kreuz Deggendorf': 'A3 A92',
   };
   for (const [name, soll] of Object.entries(ECHT)) {

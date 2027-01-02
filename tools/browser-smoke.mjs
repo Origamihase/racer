@@ -44,6 +44,16 @@ let schritt = '';
 const pruefe = (ok, was) => {
   if (!ok) throw new Error(was);
 };
+// Ein Handy in neuer Größe. Die Seite stellt ihren Maßstab bei resize (ui/seitenmass.js). Das Ereignis kommt erst mit dem
+// nächsten gezeichneten Bild, auf der Software-Grafik der CI oft lange nach der Messung: Am 2.1.2027 maß die Probe 568 × 320
+// noch im Maßstab von 412 × 390. Darum hier gleich selbst melden. Zurück kommt die Größe, in der die Seite ausgelegt ist.
+const fensterAmHandy = async (seite, width, height) => {
+  await seite.setViewportSize({ width, height });
+  return seite.evaluate(() => {
+    window.dispatchEvent(new Event('resize'));
+    return [innerWidth, innerHeight];
+  });
+};
 
 let page;
 let kontextWeg = false;
@@ -1048,12 +1058,7 @@ try {
     }
     await pH.addScriptTag({ content: sichtCheck });
     for (const [w, h] of formate) {
-      await pH.setViewportSize({ width: w, height: h });
-      // (ihr resize hat die Seite hier oft noch nicht bekommen)
-      const ausgelegt = await pH.evaluate(() => {
-        window.dispatchEvent(new Event('resize'));
-        return [innerWidth, innerHeight];
-      });
+      const ausgelegt = await fensterAmHandy(pH, w, h);
       const [minB, minH] = w > h ? KLEINSTE.quer : KLEINSTE.hoch;
       const knapp = Math.min(ausgelegt[0] - minB, ausgelegt[1] - minH); // so viel größer als das kleinste Fenster
       const passt = touch && (w < minB || h < minH) ? knapp >= 0 && knapp <= 4 && Math.abs(ausgelegt[0] / ausgelegt[1] - w / h) < 0.02 : ausgelegt[0] === w && ausgelegt[1] === h;
@@ -1215,7 +1220,7 @@ try {
     if (touch) {
       for (const id of ['Starthilfe', 'ausfahrt', 'brunnen', 'laden']) {
         for (const [w, h] of [[712, 325], [667, 320], [568, 320], [600, 300]]) {
-          await pH.setViewportSize({ width: w, height: h });
+          await fensterAmHandy(pH, w, h);
           const px = await pH.evaluate((name) => {
             const { ui, tips } = __MA;
             const karte = ui.hintEl;
@@ -1242,7 +1247,7 @@ try {
       const werte = { city: 'Darmstadt', ort, gleich: ort, ziel: 'Bad Godesberg', brunnen: 'Draitschbrunnen an der Brunnenallee', spender: 'marienkäfer_auf_rädern' };
       const saetze = STAPEL.map((d) => fillTemplate(d.text, werte));
       for (const [width, height] of [[568, 320], [562, 561]]) {
-        await pH.setViewportSize({ width, height });
+        await fensterAmHandy(pH, width, height);
         if (width === 568 && height === 320) {
           const quer = await pH.evaluate(() => window.__kleinesQuerformat());
           pruefe(!quer.length, quer.join(' · '));
