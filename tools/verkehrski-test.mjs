@@ -2212,6 +2212,39 @@ function teil4() {
       zeige(wo);
       ok(r.blinker > 0 && r.blinker <= blink + 1 && r.nah >= r.blinker && r.nah <= nah + 1 && Math.abs(r.luecke - 10) < 1 && !r.rempler && r.ende, wo);
     }
+    // Beim Zurückkehren in die ursprüngliche Spur darf der Drängler auch
+    // mit der normalen Bremse nicht vom Auffahrschutz zurückgesetzt werden.
+    for (const fps of [20, 30, 60]) for (const neben of [true, false]) {
+      const p = new Player();
+      p.reset({ vmax: 3, bremse: 2 });
+      p.configure({ laneAssist: 'aus', curveAssist: 'aus', cruise: true });
+      Object.assign(p, { s: 8500, sFar: 8500, x: LANE(1), speed: 200 * KMH, cruiseSet: 200 * KMH });
+      const { tr, env, auto } = buehne({ spieler: p, keim: 644, env: { difficulty: 1, rain: 0, leftOpen: false } });
+      tr.begin = p.s - 200;
+      const d = tr.draengler(p);
+      if (neben) {
+        for (const spur of [0, 2]) auto(p.s - 24, spur, 200, { kind: 'sport', bleibt: true });
+      } else d.decideIn = Infinity;
+      let nah = false, frei = false, wieder = false, rempler = false;
+      let sprung = 0, bMax = 0;
+      for (let i = 1; i <= 30 * fps; i++) {
+        const t = i / fps, s = d.s;
+        const steer = t <= 12 ? 0 : t <= 13 ? 1 : t <= 14 ? -1 : 0;
+        p.update(1 / fps, { steer, throttle: 0, brake: t > 14.5 ? 1 : 0 }, { wet: 0 });
+        const ev = tr.update(1 / fps, t, p, env);
+        if (ev.some(e => e.type === 'crash')) rempler = true;
+        if (d.close && !d.free) nah = true;
+        if (nah && d.free && Math.abs(p.x - LANE(1)) > 3) frei = true;
+        if (frei && t <= 14.5 && Math.abs(p.x - LANE(1)) < 0.1 && d.s < p.s) wieder = true;
+        if (d.free) bMax = Math.max(bMax, -d.acc);
+        sprung = Math.max(sprung, Math.abs(d.s - s - d.speed / fps));
+        if (neben && d.s > p.s + 10) break;
+        if (p.speed === 0 && d.speed < 0.0001) break;
+      }
+      const luecke = p.s - d.s - (p.len + d.len) / 2;
+      const wo = 'Drängler nach Wiedereinscheren, ' + fps + ' Bilder/s, Nachbarn ' + neben + ', Versatz ' + sprung + ', Lücke ' + luecke + ', Verzögerung ' + bMax;
+      ok(wieder && sprung < 0.05 && bMax <= FAHRER.bNot && !rempler && (neben || (p.speed === 0 && d.speed < 0.001 && luecke > 0)), wo);
+    }
     // In derselben Notlage gilt die stärkere Bremse nur in der Rolle direkt hinter Mini Adam.
     const notbremse = (kind, behavior, frei, anderer) => {
       const B = buehne({ spieler: adam(8500, 1, 0) });

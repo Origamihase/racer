@@ -1,5 +1,11 @@
 # Übergabe für Claude Code
 
+## Drängler nach dem Wiedereinscheren · #541
+
+[Bei Tempo 200](https://github.com/Origamihase/racer/issues/541#issuecomment-8297311336) machte Adam kurz Platz, scherte wieder ein und bremste. Der Drängler hatte seine stärkere Bremse schon abgegeben, hielt aber noch den kurzen Abstand. Er berücksichtigt jetzt beim Wiedereinscheren auch den zusätzlichen Bremsweg. Die Bremsgrenzen bleiben erhalten.
+
+`verkehrski` prüft das Manöver bei 20, 30 und 60 Bildern pro Sekunde, jeweils mit Nachbarwagen und auf freier Bahn. Von 96 Zusatzfahrten bei 160 bis 215 km/h zeigten vorher 88 einen Sprung, jetzt keine. Offen bleibt der gemeinsame Prüflauf.
+
 ## Gruß an den reisenden Brunnen · #541
 
 [Wenn Adam lange hinter dem Tieflader blieb](https://github.com/Origamihase/racer/issues/541#issuecomment-8297739595), konnte der nächste Termin den ersten Schwertransport kurz vor dem Hupen ersetzen. Jetzt wartet der nächste Transport, solange der erste noch aktiv ist. Nach 600 Metern prüft das Spiel die Lage erneut.

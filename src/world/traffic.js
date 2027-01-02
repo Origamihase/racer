@@ -1387,7 +1387,9 @@ export class Traffic {
       // Die Sportbremse fällt nach 30 s weg. Um die Differenz der Anhaltezeiten vorher
       // lässt er sich auf einen üblichen Zeitabstand zurückfallen, ohne Adams Spur zu verlassen.
       const rolltAus = draengt && c.elefantUntil - this.t <= v * (1 / FAHRER.bNot - 1 / DRANG.bNot);
-      if (rolltAus && c.TSonst !== undefined) c.T = Math.max(c.TSonst, 1.2);
+      // Ist Adam nach dem Platzmachen wieder vor ihm, fährt er mit der normalen Bremse.
+      const zurueck = c.behavior === 'draengler' && c.free && lead.isPlayer;
+      if ((rolltAus || zurueck) && c.TSonst !== undefined) c.T = Math.max(c.TSonst, 1.2);
       acc = beschleunigung(f, v, v0, gap, lead.speed, lead.acc || 0, c.T * Tn);
       // (und steht vor dem Stehenden Mini Adam, hält er auch zu ihm den Platz, den er selbst hinter ihm braucht:
       // hinterDemHindernis)
@@ -1401,6 +1403,10 @@ export class Traffic {
       // Platz, platzMachen)
       const zur = this.rueckRaum(lead);
       if (zur > 0) acc = Math.min(acc, Math.max(beschleunigung(f, v, v0, gap - zur, 0, 0, c.T * Tn), -f.b));
+      if (zurueck && v > 0) {
+        const platz = gap - f.s0 + bremswegAdam(lead.speed) - (v * v) / (2 * FAHRER.bNot);
+        if (platz < 0) acc = Math.min(acc, DRANG.reserve * platz);
+      }
       // Muss Adam kräftig bremsen, auch bei normaler Fahrt den Bremsweg sichern (#541).
       // spieler() glättet die gemessene Verzögerung über eine Sechstelsekunde.
       if (!draengt && lead.isPlayer && lead.acc < -f.b && v > 0) {
@@ -3167,7 +3173,9 @@ const POLICE_GAIN = 60 * KMH;
 const KOLONNE_T = 0.8;
 const DRAENGLER_T = 0.35;
 // Nur der drängelnde Sportwagen hat diese Notbremse (m/s²). Adam kann die stärksten Sportbremsen haben.
-const DRANG = { abstand: 10, b: 7, bNot: 12.5 };
+// Nach dem Wiedereinscheren je fehlendem Meter Bremsweg 0,7 m/s² verzögern.
+// So baut er schon vor Adams Vollbremsung den nötigen Abstand auf (#541).
+const DRANG = { abstand: 10, b: 7, bNot: 12.5, reserve: 0.7 };
 const bremswegAdam = v => (v * v) / (2 * brakeDecel(2, 0));
 
 // so weit vor der letzten Ausfahrt einer endenden Autobahn kommen keine Fahrzeuge mehr hinzu und alle ordnen sich rechts ein
