@@ -37,6 +37,7 @@ import { findPlace, townLen, spotIn } from '../src/map/graph.js';
 import { postAt, PARK_STOP_AFTER } from '../src/map/parks.js';
 import { Player, RECOIL } from '../src/game/player.js';
 import { Gegenverkehr, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
+import { bogenKontakt } from '../src/world/xxl/gegenbogen.js';
 import { CAR_TYPES } from '../src/models/vehicles.js';
 import { autoTarget } from '../src/world/xxl/plan.js';
 import { REPARATUR, BUSSGELD, BOARD, CHAT, frontalCost, damageCount } from '../src/data.js';
@@ -130,10 +131,10 @@ console.log('1. Frontal in den Gegenverkehr:');
           if (p.collide(e)) r.counted++;
           if (sHit === null) sHit = p.s;
         }
-        // nach der Auflösung liegt nichts mehr übereinander, und der andere bleibt vor dem Wagen
-        const lon = half - Math.abs(c.s - p.s);
-        const lat = wsum - Math.abs(c.x - p.x);
-        if (lat > 0.08 && lon > 0.05) r.deep = Math.max(r.deep, lon);
+        // nach der Auflösung liegt nichts mehr übereinander, und der andere bleibt vor dem Wagen. Es zählt der Umriss mit
+        // seinen runden Ecken, wie im Spiel (#541): Bei knapper Überdeckung greifen die Kästen vor dem Stoß bis zu einem
+        // halben Meter übereinander, ohne dass sich die Bleche berühren.
+        r.deep = Math.max(r.deep, bogenKontakt(p, c, c.x - p.x, c.s - p.s)?.lonOverlap ?? 0);
         if (c.s <= p.s) r.through++;
         if (sHit !== null) {
           r.back = Math.max(r.back, sHit - p.s);
