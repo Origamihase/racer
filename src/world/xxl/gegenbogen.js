@@ -4,6 +4,10 @@ import { CAR_TYPES } from '../../models/autotypen.js';
 import { grundriss } from '../../models/karosserie.js';
 import { form, L } from '../../models/teslaForm.js';
 
+// Toleranzen in Metern. Bei mehr als der 1,6-fachen Querüberdeckung
+// in Längsrichtung zählt der Kontakt als Streifer an der Flanke.
+export const KONTAKT = { quer: 0.08, laengs: 0.05, seitenFaktor: 1.6 };
+
 // Umriss in Fahrzeugkoordinaten, vom Bug bis zum Heck auf beiden Seiten. Einmal je Typ
 // die Form aus dem Fahrzeugbau in höchstens 10 cm Abstand abtasten.
 const linien = new Map();
@@ -57,8 +61,8 @@ export function bogenKontakt(p, c, dx, ds, gleicheRichtung = false, nachbarWinke
   }
   function beide(winkel, eigen, anderer) {
     const x = Math.cos(winkel), s = Math.sin(winkel);
-    return achse(x, -s, (eigen.w + anderer.w * Math.abs(cos) + anderer.len * Math.abs(sin)) / 2, 0.08)
-      && achse(s, x, (eigen.len + anderer.len * Math.abs(cos) + anderer.w * Math.abs(sin)) / 2, 0.05);
+    return achse(x, -s, (eigen.w + anderer.w * Math.abs(cos) + anderer.len * Math.abs(sin)) / 2, KONTAKT.quer)
+      && achse(s, x, (eigen.len + anderer.len * Math.abs(cos) + anderer.w * Math.abs(sin)) / 2, KONTAKT.laengs);
   }
   if (!beide(a, p, c) || !beide(b, c, p)) return null;
   const x = Math.cos(a) * dx - Math.sin(a) * ds;
@@ -69,4 +73,28 @@ export function bogenKontakt(p, c, dx, ds, gleicheRichtung = false, nachbarWinke
   const vor = gleicheRichtung ? -1 : 1;
   if (CAR_TYPES[art] && !amBlech(art, x, u, vor * cos, vor * sin)) return null;
   return { latOverlap, lonOverlap };
+}
+
+// Verkehr und Gegenverkehr benutzen auch auf gerader Strecke dieselben
+// Umrisse. Die Kästen allein würden bei runden Stoßfängern zu früh anschlagen.
+export function fahrzeugKontakt(p, c, dx, ds, davor, gleicheRichtung = false, nachbarWinkel = 0) {
+  const halb = (p.len + c.len) / 2, breit = (p.w + c.w) / 2;
+  if (Math.abs(ds) >= halb + breit || Math.abs(dx) >= halb + breit) return null;
+  const winkel = gleicheRichtung ? nachbarWinkel : c.m;
+  if (!winkel && !p.yaw && (halb - Math.abs(ds) <= KONTAKT.laengs || breit - Math.abs(dx) <= KONTAKT.quer)) return null;
+  const k = bogenKontakt(p, c, dx, ds, gleicheRichtung, nachbarWinkel);
+  if (!k || k.latOverlap <= KONTAKT.quer || k.lonOverlap <= KONTAKT.laengs) return null;
+
+  // Gerade Annäherung (Restlenkung unter einem Zentimeter auf Wagenlänge).
+  // Ein langer Zeitschritt kann die Grenze zum Streifer überspringen.
+  // Nur wenn sich die Bleche an der Grenze schon berührten, war es ein
+  // Treffer längs. Der volle Abstand zum Trennen bleibt davon unabhängig.
+  const richtung = Math.sign(ds);
+  if (!winkel && Math.abs(p.yaw || 0) * p.len < 0.01 && richtung * davor > Math.abs(ds)) {
+    const tiefe = k.latOverlap * KONTAKT.seitenFaktor;
+    const grenze = halb - tiefe;
+    k.sideHit = k.lonOverlap > tiefe && (richtung * davor < grenze
+      || !bogenKontakt(p, c, dx, richtung * grenze, gleicheRichtung, nachbarWinkel));
+  }
+  return k;
 }

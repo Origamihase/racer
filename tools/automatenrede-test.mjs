@@ -6,7 +6,7 @@ import { automatIn } from './lib/kaugummirunde.mjs';
 import { installDom } from './lib/fakedom.mjs';
 import { townLen, spotIn } from '../src/map/graph.js';
 import { postAt, PARK_STOP_AFTER } from '../src/map/parks.js';
-import { automatOf, automatenOrte } from '../src/world/xxl/kaugummi.js';
+import { automatOf, automatenOrte, BALL, FARBE } from '../src/world/xxl/kaugummi.js';
 import { KG, KG_WETTEN, AUTOMATEN_TV, heftOf } from '../src/game/kaugummi.js';
 import { KG_KAPUTT } from '../src/game/kaugummiwetten.js';
 import { REDE, KG_REDE, bilanz } from '../src/game/automatenrede.js';
@@ -290,6 +290,16 @@ const { setSceneContext } = await import('../src/scenes/context.js');
 const { kgRun, kgBegin, kgPlace, kgStop } = await import('../src/scenes/kaugummi.js');
 const { setFov } = await import('../src/main/kameras.js');
 const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
+{
+  // Was aus der Klappe fällt, hat die Farbe, um die gewettet wird: dieselbe wie im Sichtfenster, auf der Tafel und im Heft (Code-Audit 11
+  // R84-A225, 2.1.2027: Gelb sah aus wie Orange, Orange wie Rot und Lila fast wie Blau)
+  const A = buildAutomat(ORTE.Gifhorn.a);
+  for (const [f, soll] of Object.entries(BALL)) {
+    const ist = '#' + A.ball(f).material.color.getHexString();
+    ok(ist === soll, `Die Kugel „${FARBE[f]}“ kommt mit der Farbe ${ist} aus der Klappe statt ${soll}`);
+  }
+  A.dispose();
+}
 {
   const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.25, 3000);
   const imAuto = new THREE.Group();

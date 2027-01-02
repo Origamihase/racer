@@ -1247,7 +1247,7 @@ function reutte(b) {
     bb.F.ball(P.head[0], P.head[1] - P.hr * 0.62, P.head[2] + P.hr * 0.52, P.hr * 0.5, CITY.hair[0], { ws: 8, hs: 5, sy: 1.1, sz: 0.7 });
     // goldgelber Umhang über Schultern und Rücken
     bb.F.lathe(0, 0.2, -0.03, [[0.38, 0], [0.33, 0.4], [0.27, 0.7], [0.14, 0.86]], gold, { seg: 12, a0: PI / 2 - 0.1, a1: PI * 1.5 + 0.1, top: false, k: 0.9 });
-    bb.F.lathe(0, 0.2, -0.03, [[0.375, 0], [0.325, 0.4], [0.265, 0.7], [0.135, 0.855]], gold, { seg: 12, a1: PI / 2 - 0.1, a0: PI * 1.5 + 0.1, facet: true, top: false, k: 0.7 });
+    bb.F.lathe(0, 0.2, -0.03, [[0.38, 0], [0.33, 0.4], [0.27, 0.7], [0.14, 0.86]], gold, { seg: 12, a1: PI / 2 - 0.1, a0: PI * 1.5 + 0.1, facet: true, top: false, k: 0.7 });
     bb.F.lathe(0, 0.82, 0, [[0.27, 0], [0.24, 0.14], [0.13, 0.24]], gold, { seg: 12, bottom: true });
     // die Fahne an der langen Stange
     const h = P.hands[0];
@@ -1557,7 +1557,7 @@ function badvilbel(b) {
   // die Frau auf ihrem runden Sockel, eine Hand über den Augen
   F.lathe(0, 0, 0, [[0.4, 0.68], [0.4, 1.2], [0.3, 1.28], [0.28, 1.6], [0.36, 1.68]], STONE, { seg: 16, ks: [0.8, 0.95, 1, 1, 1.05] });
   mensch(b, 'stein', 0, 1.68, 0, 0.15, 1.68, { dress: true, hair: { style: 'bun', col: CITY.hair[0] }, pose: { ar: [0.5, 0.45, 0.2], al: [-0.3, -0.93, 0.15], fr: [0.1, 0.064, 0], fl: [-0.1, 0.064, 0] } }, (bb, P) => {
-    bb.F.lathe(0, 0.02, 0, [[0.25, 0], [0.24, 0.36]], grau(225), { seg: 12, top: false });
+    bb.F.lathe(0, 0.02, 0, [[0.25, 0], [0.24, 0.36]], grau(225), { seg: 12, top: false, bottom: true });
     const h = P.hands[0];
     bb.F.rod(h, [P.head[0] + 0.12, P.head[1] + 0.12, P.head[2] + 0.24], 0.06, grau(210), { seg: 7, caps: true });
   });

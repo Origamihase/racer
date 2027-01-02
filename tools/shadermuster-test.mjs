@@ -19,6 +19,8 @@
 //      hätten Schilder das Korn des Asphalts bekommen).
 //   5. Kein Shader rechnet etwas, dessen Ergebnis die Norm offen lässt (GLSL ES 3.00): smoothstep mit vertauschten Kanten
 //      und pow mit einer Basis, die unter 0 rutschen kann.
+//   6. Springt in der Facecam die Eckfarbe auf einem einzigen Dreieck steil, liest der Shader sie mit centroid. Sonst rechnet
+//      die Kantenglättung sie am Umriss bis unter null weiter, und ein schwarzer Punkt blitzt auf.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as espree from 'espree';
@@ -156,7 +158,7 @@ ok(hintermann.material === lack, 'Lkw behält nach dem Hauptbild das durchschein
 const { Cockpit } = await import('../src/cockpit/cockpit.js');
 new Cockpit();
 const { Facecam } = await import('../src/cockpit/facecam.js');
-new Facecam();
+const facecam = new Facecam();
 const { RearCam } = await import('../src/cockpit/rearcam.js');
 const rueck = new RearCam();
 rueck.attach(new THREE.Group(), 0.2, 0.1, 0);
@@ -171,6 +173,7 @@ const SHADER_ID = {
   PointsMaterial: 'points', ShadowMaterial: 'shadow', SpriteMaterial: 'sprite',
 };
 const gelaufen = new Map(); // Stelle → Anzahl Materialien
+const fertig = new Map(); // Material → sein Shader nach dem Eingriff
 const programme = new Map(); // Typ, Schlüssel und Defines → [{ text, stelle }] je verschiedenem Shader
 const gleich = (texte) => new Set(texte.map((t) => t.text)).size <= 1;
 for (const [m, stelle] of materialien) {
@@ -190,6 +193,7 @@ for (const [m, stelle] of materialien) {
   }
   ok(shader.vertexShader + shader.fragmentShader !== vorher, `${stelle}: onBeforeCompile ändert den Shader von ${m.type} gar nicht`);
   for (const st of laeufe) gelaufen.set(st, (gelaufen.get(st) || 0) + 1);
+  fertig.set(m, shader);
   const key = `${m.type} ${m.customProgramCacheKey()} ${JSON.stringify(m.defines || {})}`;
   if (!programme.has(key)) programme.set(key, []);
   const texte = programme.get(key);
@@ -318,6 +322,36 @@ for (const [text, soll] of [
   ['1.0 - smoothstep( 0.9, 1.0, rr )', 0], ['smoothstep(-aa, aa, d)', 0], ['smoothstep( 0.0, mix( rand, fern, max( - blick, 0.0 ) ), uv.y )', 0], ['smoothstep(uRoofY[i] - 0.3, uRoofY[i], h)', 0],
   ['pow( max( dot( n, h ), 0.0 ), 8.0 )', 0], ['pow(c, 2.0 * p - 1.0)', 0],
 ]) ok(!!suche(text)[0].was === !!soll, `Gegenprobe „${text}“ ${soll ? 'fällt nicht auf' : 'gilt als offen'}`);
+
+// --- 6. Steile Eckfarben nur aus dem Inneren der Form -----------------------------------------------------------------
+// (Code-Audit 11, R84-A226, 02.01.2027: Ein Bildpunkt am Rand gehört dem Dreieck schon, wenn es nur einen seiner Teilpunkte
+// trifft. Gelesen wird die Eckfarbe trotzdem in der Mitte des Bildpunkts, neben dem Dreieck: An Mini Adams Wimpernlinie lag
+// sie dort bei −0,4, und am Augenwinkel blitzte ein schwarzer Punkt auf. Die Facecam hat nur zwei Teilpunkte je Bildpunkt,
+// da fällt einer davon voll ins Gewicht. Steil heißt hier: Ein Dreieck weiter läge die Farbe unter null.)
+const MITTIG = /^[ \t]*centroid varying vec4 vColor;/m;
+/** Wie viele Dreiecke eines Netzes steil gefärbt sind. */
+function steil({ attributes: { color, position }, index }) {
+  let n = 0;
+  for (let i = 0; i + 2 < (index ?? position).count; i += 3) {
+    const e = [0, 1, 2].map((k) => (index ? index.getX(i + k) : i + k));
+    n += ['getX', 'getY', 'getZ'].some((g) => {
+      const c = e.map((k) => color[g](k));
+      return 2 * Math.min(...c) - Math.max(...c) < -0.05;
+    });
+  }
+  return n;
+}
+const steile = new Map();
+facecam.scene.traverse((o) => {
+  if (!o.isMesh || !o.material.vertexColors || !o.geometry.attributes.color) return;
+  const n = steil(o.geometry);
+  if (!n) return;
+  const name = o.name || o.parent.name || '?';
+  steile.set(name, n);
+  const s = fertig.get(o.material);
+  ok(s && MITTIG.test(s.vertexShader) && MITTIG.test(s.fragmentShader), `Facecam, ${name}: Auf ${n} Dreiecken springt die Eckfarbe steil, aber der Shader liest sie ohne centroid (schwarze Punkte am Umriss)`);
+});
+ok(steile.get('lidUpper') > 20 && steile.get('headMesh') > 20, `Mini Adams Wimpernlinie und Gesicht sind nirgends steil gefärbt (${JSON.stringify([...steile])}): Prüft das hier noch etwas?`);
 
 if (failed) {
   console.error(`shadermuster-test: ${failed} Fehler`);

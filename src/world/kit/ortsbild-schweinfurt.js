@@ -50,7 +50,7 @@ function quaderecke(b, x, s, y0, y1, z = 0) {
 function brueste(b, x0, x1, y, n) {
   const { F, lod } = b;
   const w = (x1 - x0) / n;
-  F.box((x0 + x1) / 2, y + 0.03, 0.02, x1 - x0 - 0.16, 1.21, 0.3, FARBE.tief, { bottom: true });
+  F.box((x0 + x1) / 2, y + 0.03, 0.02, x1 - x0 - 0.16, 1.21, 0.26, FARBE.tief, { bottom: true });
   for (const u of [0, 1.08]) F.box((x0 + x1) / 2, y + u, 0.12, x1 - x0, 0.17, 0.26, FARBE.stein, { bottom: true, skip: 'k' });
   for (let i = 0; i <= n; i++) F.box(x0 + w * i + (i === 0 ? 0.17 : i === n ? -0.17 : 0), y + 0.015, 0.14, 0.4, 1.29, 0.28, FARBE.hell, { bottom: true, skip: 'k' });
   if (lod) return;
@@ -261,7 +261,7 @@ function turm(b) {
       }));
     }
     // Drei Hauben übereinander, dazwischen das Geschoss mit den Klangläden und die grüne Laterne
-    b.dach(() => loft(F, [[acht(r + 0.34), 21.15], [acht(r + 0.2), 21.75], [acht(r - 0.15), 22.4], [acht(1.12), 23]], haube, { smooth: 0.6, bottom: true }));
+    b.dach(() => loft(F, [[acht(r + 0.34), 21.13], [acht(r + 0.2), 21.75], [acht(r - 0.15), 22.4], [acht(1.12), 23]], haube, { smooth: 0.6, bottom: true }));
     loft(F, [[acht(1.1), 23], [acht(1.1), 24.35]], haube, { top: false });
     for (let i = 0; i < 8; i++) if (!lod || i % 2 === 0) b.at(0, 0, 0, (i * PI) / 4, () => flach(b, arch(0, 0.36, 0, 0.8, 5), 0, 23.3, 1.1 * cos(PI / 8) + 0.012, dunkel));
     b.dach(() => loft(F, [[acht(1.42), 24.3], [acht(1.4), 24.55], [acht(1.22), 25.3], [acht(0.86), 26], [acht(0.5), 26.25]], haube, { smooth: 0.6, bottom: true }));

@@ -9,8 +9,13 @@
 // - nach einem Zeitsprung über 0,5 s (neue Zeitachse) steht der Kopf am Ziel und schießt in den Bildern danach nicht
 //   darüber hinaus;
 // - mit 30, 60 und 144 Bildern je Sekunde dieselbe Bahn.
+// Dazu die Mienen (Code-Audit 11 R84-A224, 2.1.2027): Jede, die Spiel und Szenen bestellen, gibt es (setMood tut bei einem
+// unbekannten Namen nichts, und „sad“ fehlte), jede ist im Gesicht zu sehen, und danach schaut er wieder wie vorher. Traurig
+// heißt: Der Schnurrbart hängt, die Brauen stehen innen hoch. Was die Erlebnisse bestellen, sieht erlebnisse-test durch.
 // node tools/mimik-test.mjs
-import { Mimic } from '../src/models/adamMimic.js';
+import { readFileSync } from 'node:fs';
+import { MOODS, Mimic } from '../src/models/adamMimic.js';
+import { dateien } from './lib/quelltexte.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -110,6 +115,49 @@ ok(federn > 100, `nur ${federn} Federlagen geprüft`);
     b.forEach((k, i) => FEDERN.forEach((f) => (d = Math.max(d, Math.abs(k[f] - ref[i][f])))));
     ok(d < 0.002, `${fps} Bilder je Sekunde: der Kopf weicht bis ${d.toFixed(4)} rad von der feinen Bahn ab`);
   }
+}
+
+// ---------- die Mienen ----------
+const lies = (datei) => readFileSync(new URL('../' + datei, import.meta.url), 'utf8');
+{
+  // Auftritte wie „donation“ macht mimik.js selbst (adamMood), jeder andere Name geht an setMood
+  const auftritte = new Set([...lies('src/main/mimik.js').matchAll(/case '(\w+)':/g)].map((m) => m[1]));
+  let bestellt = 0;
+  for (const datei of dateien('src')) {
+    for (const [, omi, was, worte] of lies(datei).matchAll(/(nomi)?\.(onMood|setMood)\(([^;]*)/g)) {
+      if (omi) continue; // (OMI hat ihre eigenen)
+      // der Name steht vorn oder in einer Auswahl: onMood(front ? 'startled' : 'ouch', 1)
+      for (const [, name] of worte.matchAll(/(?:^|[?:[]\s*)'(\w+)'/g)) {
+        bestellt++;
+        ok(Object.hasOwn(MOODS, name) || (was === 'onMood' && auftritte.has(name)), `${datei}: Die Miene „${name}“ gibt es nicht`);
+      }
+    }
+  }
+  ok(bestellt > 40, `nur ${bestellt} bestellte Mienen gefunden`);
+}
+{
+  // ohne Blinzeln und Blick: zweimal dieselbe Zeit, einmal mit und einmal ohne Miene
+  const gesicht = (name, sek) => {
+    const m = new Mimic(7);
+    let out = null;
+    for (let i = 0; i <= (4 + sek) * 60; i++) {
+      if (i === 240 && name) m.setMood(name);
+      out = m.update(i / 60);
+    }
+    return { lidU: out.lidU[1], lidL: out.lidL[1], zwinkert: out.lidU[0], brow: out.brow[1] * 40, innen: out.browTilt[1], smile: out.smile, jaw: out.jaw, pupil: out.pupil, pitch: out.pitch, roll: out.roll, lift: out.lift * 10 };
+  };
+  const anders = (a, b) => Math.max(...Object.keys(a).map((k) => Math.abs(a[k] - b[k])));
+  for (const [name, { dur }] of Object.entries(MOODS)) {
+    const mitten = Math.max(...[0.3, 0.4, 0.5].map((sek) => anders(gesicht(name, sek), gesicht(null, sek))));
+    ok(mitten > 0.08, `„${name}“ ist im Gesicht nicht zu sehen (${mitten.toFixed(3)})`);
+    const danach = anders(gesicht(name, dur + 0.8), gesicht(null, dur + 0.8));
+    // (wer hingeschaut hat oder langsamer blinzelt, ist danach an einer anderen Stelle seiner Zeitachse: nur die Züge zählen)
+    const [x, y] = [gesicht(name, dur + 0.8), gesicht(null, dur + 0.8)];
+    ok(Math.abs(x.smile - y.smile) < 1e-6 && Math.abs(x.innen - y.innen) < 1e-6 && Math.abs(x.roll - y.roll) < 1e-6, `„${name}“ bleibt nach ${dur} s im Gesicht stehen (${danach.toFixed(3)})`);
+  }
+  const [traurig, ruhig] = [gesicht('sad', 0.5), gesicht(null, 0.5)];
+  ok(traurig.smile < 0 && ruhig.smile > 0.15, `Traurig hängt der Schnurrbart nicht (${traurig.smile.toFixed(2)}, sonst ${ruhig.smile.toFixed(2)})`);
+  ok(traurig.innen - ruhig.innen > 0.15, `Traurig stehen die Brauen innen nicht hoch (${(traurig.innen - ruhig.innen).toFixed(2)})`);
 }
 
 console.log(`mimik-test: ${checks - fails}/${checks} Prüfungen bestanden (${federn} Federlagen)`);

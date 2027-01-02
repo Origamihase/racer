@@ -55,8 +55,8 @@ function gesims(b, x, y, w, h) {
 function ecksteine(b, x, s, y0, y1) {
   const n = Math.round((y1 - y0) / 0.46);
   const h = (y1 - y0) / n;
-  if (b.lod) { b.F.box(x + s * 0.18, y0, 0.015, 0.36, y1 - y0, 0.05, FARBE.stein, { skip: 'kbt' }); return; }
-  for (let i = 0; i < n; i++) { const w = i % 2 ? 0.3 : 0.48; b.F.box(x + (s * w) / 2, y0 + i * h, 0.015, w, h - 0.02, 0.05, FARBE.stein, { skip: 'k', bottom: true }); }
+  if (b.lod) { b.F.box(x + s * 0.2, y0, 0.015, 0.36, y1 - y0, 0.05, FARBE.stein, { skip: 'kbt' }); return; }
+  for (let i = 0; i < n; i++) { const w = i % 2 ? 0.3 : 0.48; b.F.box(x + s * (w / 2 + 0.02), y0 + i * h, 0.015, w, h - 0.02, 0.05, FARBE.stein, { skip: 'k', bottom: true }); }
 }
 /** Dunkles rundes Bildnis an der Wand. */
 function medaillon(b, x, y) {
@@ -118,7 +118,7 @@ function boegen(b) {
       return [...kreis(ra), ...kreis(ri).reverse()];
     };
     for (const [i, x] of BOGEN.entries()) {
-      F.extrude(lauf(x, w / 2 + 0.4, w / 2), -dick + 0.02, 0.09, stein, { caps: 'f', bottom: true });
+      F.extrude(lauf(x, w / 2 + 0.4, w / 2 - 0.02), -dick + 0.02, 0.09, stein, { caps: 'f', bottom: true });
       if (!lod) F.extrude(lauf(x, w / 2 + 0.41, w / 2 + 0.26), 0.09, 0.14, hell, { caps: 'f' });
       F.extrude([[x - 0.18, h - 0.06], [x + 0.18, h - 0.06], [x + 0.29, h + 0.5], [x - 0.29, h + 0.5]], 0.05, 0.26, hell, { caps: 'f', bottom: true });
       F.box(x, h + 0.5, 0.15, 0.7, 0.1, 0.26, sims, { skip: 'k', bottom: true });
@@ -199,7 +199,7 @@ function fluegel(b) {
     gesims(b, 0, 4.6, lang, 0.26);
     F.box(0, 9.3, 0.18, lang, 0.46, 0.36, sims, { skip: 'k', bottom: true });
     for (const x of [-3.4, 0, 3.4]) { doppelfenster(b, x, 6); doppelfenster(b, x, 1.25); }
-    F.box(0, 0, 0.02, lang, 0.5, 0.1, stein, { skip: 'kb' });
+    F.box(0, 0, 0.02, lang - 0.04, 0.5, 0.1, stein, { skip: 'kb' });
   });
   b.at(0, 0, ZR, Math.PI, () => F.rect(0, 0, 0, 2 * XR, TRAUFE, weiss));
   // das Schieferdach, an den Enden abgewalmt

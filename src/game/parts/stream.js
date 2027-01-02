@@ -424,14 +424,19 @@ export class StreamPart {
         const seit = this.t;
         this.ehrenrunde = true;
         this.sobald('🚓 Ehrenrunde der Polizei Gifhorn: Sie kommt auf der nächsten freien Autobahn', () => {
-          if (this.offAutobahn || this.bau.active || !this.callPolice('DANKE, CHAT!', { ehrenrunde: true })) return false;
-          this.ehrenrunde = false;
+          if (!this.rufeEhrenrunde()) return false;
           if (this.t - seit > 10) this.ui.toast('🚓 Jetzt kommt sie: die Ehrenrunde der Polizei Gifhorn', 'good', 'sammel', null, FRIST.jetzt);
           return true;
         });
         break;
       }
     }
+  }
+
+  rufeEhrenrunde(nachholen = false) {
+    if (this.offAutobahn || this.bau.active || !this.callPolice('DANKE, CHAT!', { ehrenrunde: true, nachholen })) return false;
+    this.ehrenrunde = false;
+    return true;
   }
 
   /** Läuft gerade eine Szene, hält der Wagen, oder ist das Bild weg? Dann sähe niemand, wofür gesammelt wurde. */
@@ -447,6 +452,10 @@ export class StreamPart {
   sobald(hinweis, versuch) {
     if (versuch()) return;
     this.ui.toast(hinweis, 'info', 'sammel', null, FRIST.neu);
+    this.sammelNachholen(versuch);
+  }
+
+  sammelNachholen(versuch) {
     const wieder = () => (!this.sammelWartet() && versuch()) || this.later(1, wieder);
     this.later(1, wieder);
   }

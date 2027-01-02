@@ -746,13 +746,17 @@ function farBox(center, dir) {
   return c;
 }
 // die Kameras von main.js am Wagen bei Querlage x, mit der Art ihres Durchgangs (userData.rowLod) wie dort
-const SIDE_FOV = (2 * Math.atan(Math.tan((100 * Math.PI) / 360) / (384 / 72)) * 180) / Math.PI;
 const tagged = (cam, rowLod) => ((cam.userData.rowLod = rowLod), cam);
+/** Das Seitenfenster nimmt von 600 × 154 Bildpunkten nur 372 × 125, hinten und unten (main.js SIDE). */
+const seitlich = (cam) => {
+  cam.setViewOffset(600, 154, 0, 29, 372, 125);
+  return cam;
+};
 const CAMS = {
   Sicht: (x) => persp(58, 16 / 9, 0.25, 3200, [x - 0.38, 1.2, 0.3], [x - 0.38, 1.05, -40]),
   Drohne: (x) => persp(58, 16 / 9, 0.25, 3200, [x, 4.2, 9.5], [x, 1.2, -12]),
   Rückspiegel: (x) => tagged(persp(21, 0.245 / 0.072, 0.6, 700, [x, 1.32, 0.9], [x, 1.05, 40]), 'spiegel'),
-  Seitenfenster: (x) => tagged(persp(SIDE_FOV, 384 / 72, 0.4, 700, [x - 0.38, 1.2, 0.3], [x - 30.38, -0.4, 0.3]), 'seite'),
+  Seitenfenster: (x) => tagged(seitlich(persp(51.2, 600 / 154, 0.4, 700, [x - 0.38, 1.2, 0.3], [x - 30.38, 1.2, 0.3])), 'seite'),
   Schattenkarte: (x) => tagged(shadowBox([x, 0, -48], [0.45, 0.62, 0.64]), 'schatten'),
 };
 const _frustum = new THREE.Frustum();

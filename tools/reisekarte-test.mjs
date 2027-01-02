@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import { calls, ctx2d, node, all, installDom } from './lib/fakedom.mjs';
 import { places, findPlace, edges } from '../src/map/graph.js';
-import { project, PLACE_BY_INDEX, bucketOf, worldBucket } from '../src/map/mapview.js';
+import { project, PLACE_BY_INDEX, THEMES, bucketOf, bucketScale, menuLayoutOf, worldBucket } from '../src/map/mapview.js';
 import { travelAreas, drawMapLabels, tripLabels } from '../src/ui/maplabels.js';
 import { MapScreen } from '../src/ui/mapscreen.js';
 import { Menus } from '../src/ui/menus.js';
 import { NaviScreen } from '../src/map/navview.js';
 import { drawCompactNavi } from '../src/ui/drone-hud.js';
 import { fountainName } from '../src/world/kit/layout.js';
+import { MapDemo } from './mapdemo.mjs';
 
 installDom();
 globalThis.window = { devicePixelRatio: 1 };
@@ -123,6 +124,205 @@ for (const [width, height, kopf] of fenster) {
   }
 }
 
+// Läuft die Route durch den Namen einer großen Stadt, steht er noch einmal darüber, auch in der Übersicht, mit der die Karte
+// aufgeht. Gesucht werden die Namen hier Punkt für Punkt entlang der Route, ohne die Felder, mit denen die Karte sie findet.
+globalThis.Path2D ||= class {
+  moveTo() {}
+  lineTo() {}
+};
+const durchquert = new Set();
+for (const [von, nach] of [['Bingen am Rhein', 'Nürnberg'], ['Buxtehude', 'Gelbensande'], ['Netzschkau', 'Fulda'], ['Erlensee', 'Köln'], ['Wien', 'Graz']]) {
+  const fahrt = new MapDemo({ start: places[findPlace(von)].node });
+  fahrt.target(nach);
+  fahrt.tick(0.1);
+  for (const [width, height, kopf] of [[1280, 720, 121], [844, 390, 97], [390, 844, 180]]) {
+    const m = new MapScreen();
+    m.canvas = node('canvas');
+    m.root = { getBoundingClientRect: () => ({ width, height }) };
+    m.top = { offsetHeight: kopf };
+    m.nav = fahrt.model;
+    m.updateTripLabels();
+    m.resize();
+    const v = m.viewNow();
+    const b = bucketOf(v.scale);
+    assert.ok(!worldBucket(b) && !m.painter.detailed(b), von + ' – ' + nach + ': keine Übersicht');
+    const stift = ctx2d();
+    const darueber = new Set();
+    let route = false;
+    stift.stroke = () => (route ||= stift.strokeStyle === THEMES.light.route);
+    stift.fillText = (t) => route && darueber.add(t);
+    m.drawTrip(stift, v, THEMES.light, false);
+    const { line } = m.nav.route;
+    const P = line.slice(Math.max(0, m.nav.routeA()), line.len);
+    const f = v.scale / bucketScale(b);
+    for (const l of menuLayoutOf(b).labels) {
+      if (l.kind !== 'place' || !m.painter.showPlaceName(l.i, b)) continue;
+      const [lx, ly] = v.toScreen(l.x, l.y, [0, 0]);
+      const x = lx + l.dx * f;
+      const y = ly + l.dy * f;
+      if (x < 0 || y < 0 || x + l.w * f > width || y + l.h * f > height) continue;
+      let trifft = false;
+      for (let i = 0; i + 3 < P.length && !trifft; i += 2) {
+        const [ax, ay] = v.toScreen(P[i], P[i + 1], [0, 0]);
+        const [bx, by] = v.toScreen(P[i + 2], P[i + 3], [0, 0]);
+        const n = Math.ceil(Math.hypot(bx - ax, by - ay));
+        for (let j = 0; j <= n && !trifft; j++) {
+          const qx = ax + ((bx - ax) * j) / (n || 1);
+          const qy = ay + ((by - ay) * j) / (n || 1);
+          trifft = qx > x + 1 && qx < x + l.w * f - 1 && qy > y + 1 && qy < y + l.h * f - 1;
+        }
+      }
+      if (!trifft) continue;
+      durchquert.add(l.text);
+      assert.ok(darueber.has(l.text), `${von} – ${nach} bei ${width} × ${height}: Die Route verdeckt „${l.text}“`);
+    }
+  }
+}
+assert.ok(durchquert.size >= 3, 'Nur ' + durchquert.size + ' Namen auf den Routen, die Strecken prüfen nichts mehr');
+
+// Zieht jemand das Fenster mit der offenen Karte auf einen schärferen Bildschirm, ändert sich nur die Punktdichte, keine
+// Größe. Die Karte zeichnet trotzdem gleich schärfer (Audit 11, R84-A216, 2.1.2027: Sie blieb unscharf, bis man sie schloss).
+{
+  const m = new MapScreen();
+  m.canvas = node('canvas');
+  m.root = { getBoundingClientRect: () => ({ width: 1280, height: 720 }) };
+  m.updateTripLabels();
+  m.resize();
+  m.draw = () => (m.need = false);
+  const breit = [];
+  for (const dpr of [1, 1.5, 2, 3, 1]) {
+    window.devicePixelRatio = dpr;
+    m.frame(0);
+    breit.push(m.canvas.width);
+  }
+  assert.deepEqual(breit, [1280, 1920, 2560, 2560, 1280], 'Karte folgt der Punktdichte nicht');
+}
+
+// Dreht jemand das Handy, während die Karte noch zoomt oder fliegt, kommt sie trotzdem an, zeichnet danach nicht weiter und
+// lässt sich mit den Pfeiltasten schieben. Das Ziel des Zooms lag sonst unter der letzten Stufe der neuen Größe, und sie
+// zeichnete ohne Ende (gefunden von Codex, Audit 11, R84-A231, 2.1.2027). Ebenso, wenn sich nur die Punktdichte ändert.
+{
+  const karte = (width, height, weg) => {
+    const m = new MapScreen();
+    m.canvas = node('canvas');
+    m.groesse = [width, height];
+    m.root = { getBoundingClientRect: () => ({ width: m.groesse[0], height: m.groesse[1] }) };
+    m.top = { offsetHeight: 97 };
+    m.hint = node('div');
+    if (weg) m.nav = { ...nav, pose: PLACE_BY_INDEX[findPlace(weg[0])], trip: { target: findPlace(weg[1]) } };
+    window.devicePixelRatio = 1;
+    m.updateTripLabels();
+    m.resize();
+    m.bilder = 0;
+    m.draw = () => {
+      m.bilder++;
+      m.need = false;
+    };
+    return m;
+  };
+  let t = 0;
+  const bilder = (m, n, hz) => {
+    for (let i = 0; i < n; i++) m.frame((t += 1000 / hz));
+  };
+  let faelle = 0;
+  let spruenge = 0;
+  for (const [width, height] of [[360, 800], [390, 844], [320, 568], [800, 360], [480, 800], [768, 1024]]) {
+    for (const weg of [null, ['Vancouver', 'Tokio'], ['Erlensee', 'Köln']]) {
+      for (const [f, mal] of [[1.08, 1], [4, 1], [0.5, 1], [0.5, 3], [0.8, 10]]) {
+        for (const [ax, ay] of [[0.5, 0.5], [0.2, 0.7]]) {
+          for (const [nach, hz] of [[1, 60], [5, 60], [2, 20], [12, 144]]) {
+            for (const wie of ['gedreht', 'schärfer']) {
+              const m = karte(width, height, weg);
+              const fall = `${width} × ${height}, ${weg?.join(' – ') ?? 'ohne Fahrt'}, ${mal}-mal × ${f}, nach ${nach} Bildern ${wie}`;
+              if (!weg) m.scale = 12;
+              bilder(m, 1, hz);
+              for (let i = 0; i < mal; i++) m.zoomBy(f, ax * width, ay * height);
+              bilder(m, nach, hz);
+              const vorher = [m.x, m.y, m.scale];
+              if (wie === 'gedreht') m.groesse = [height, width];
+              else window.devicePixelRatio = 2;
+              if (wie === 'gedreht') m.resize();
+              m.frame(t);
+              if (wie === 'schärfer') assert.equal(m.canvas.width, 2 * width, fall + ': Die Karte bleibt unscharf');
+              // (am Rand der Welt hält die Karte an, je breiter das Bild, desto früher)
+              const halb = Math.min(Math.max(width, height) / 2 / m.scale, 150);
+              if (m.scale === vorher[2] && vorher[0] > -175 + halb && vorher[0] < 180 - halb) {
+                const ruck = Math.hypot(m.x - vorher[0], m.y - vorher[1]) * m.scale;
+                spruenge++;
+                assert.ok(ruck < 1, `${fall}: Die Karte springt um ${ruck.toFixed(0)} Bildpunkte`);
+              }
+              bilder(m, 2 * hz, hz);
+              assert.ok(!m.zoom && !m.fly, fall + ': Der Zoom kommt nicht an');
+              assert.ok(m.scale >= m.minScale, fall + ': unter der letzten Stufe');
+              const n = m.bilder;
+              bilder(m, 60, hz);
+              assert.equal(m.bilder, n, fall + ': Die Karte zeichnet in Ruhe weiter');
+              const { x } = m;
+              m.keys.add(x > 0 ? 'ArrowLeft' : 'ArrowRight'); // (weg vom Rand der Welt)
+              bilder(m, 16, hz);
+              assert.ok(Math.abs(m.x - x) * m.scale > 20, fall + ': Die Pfeiltaste wirkt nicht');
+              faelle++;
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.equal(faelle, 1440);
+  assert.ok(spruenge > 700, 'Nur an ' + spruenge + ' Fällen ist zu sehen, ob die Karte springt');
+  // Steht die Karte auf der Weltansicht, zeigt sie nach dem Drehen wieder alle fünf Reisegebiete. Hat man sie selbst
+  // verschoben oder im Flug angehalten, bleibt die Bildmitte, wo sie war.
+  for (const [width, height] of [[360, 800], [844, 390], [320, 568], [568, 320]]) {
+    for (const was of ['steht', 'fliegt', 'verschoben', 'angehalten']) {
+      const m = karte(width, height, null);
+      m.canvas.setPointerCapture = () => {};
+      m.zoomBy(0.001);
+      bilder(m, was === 'fliegt' || was === 'angehalten' ? 12 : 60, 60);
+      m.local = () => [100, 200];
+      if (was !== 'steht' && was !== 'fliegt') m.down({ pointerId: 1, preventDefault() {} });
+      m.local = () => [130, 200];
+      if (was === 'verschoben') m.move({ pointerId: 1, preventDefault() {} });
+      const [x, y] = [m.x, m.y];
+      m.groesse = [height, width];
+      m.resize();
+      bilder(m, 60, 60);
+      const fall = `Weltansicht bei ${width} × ${height}, ${was}, gedreht`;
+      if (was === 'verschoben' || was === 'angehalten') {
+        assert.ok(Math.hypot(m.x - x, m.y - y) < 1e-9, fall + ': Die Bildmitte springt');
+        continue;
+      }
+      const boxes = drawMapLabels(ctx2d(), m.viewNow(), areas, true, 97);
+      assert.equal(boxes.length, areas.length, fall + ': Es fehlen Reisegebiete');
+      for (const q of boxes) assert.ok(q.l >= 0 && q.t >= 97 && q.r <= height && q.b <= width, `${fall}: „${q.area.title}“ ist abgeschnitten`);
+    }
+  }
+  window.devicePixelRatio = 1;
+}
+
+// Zwei Finger auf dem Touchpad: Der doppelte Abstand vergrößert die Karte aufs Doppelte, egal in wie vielen Schritten. So meldet
+// es Chromium, als Rad mit Strg (Audit 11, R84-A217, 2.1.2027: Sie wuchs nur um ein Sechstel). Die Maus zoomt wie bisher.
+{
+  const rad = (folge, extra) => {
+    const m = new MapScreen();
+    m.canvas = node('canvas');
+    m.root = { getBoundingClientRect: () => ({ width: 1280, height: 720 }) };
+    m.updateTripLabels();
+    m.resize();
+    const vorher = m.scale;
+    m.local = () => [640, 420];
+    for (const deltaY of folge) m.wheel({ deltaY, deltaMode: 0, preventDefault() {}, ...extra });
+    return m.zoom.target / vorher;
+  };
+  for (const schritte of [4, 15, 60]) {
+    for (const k of [2, 0.7]) {
+      const ist = rad(Array.from({ length: schritte }, () => (-100 * Math.log(k)) / schritte), { ctrlKey: true });
+      assert.ok(Math.abs(ist / k - 1) < 1e-9, `Finger auf das ${k}-fache in ${schritte} Schritten: Karte × ${ist.toFixed(3)}`);
+    }
+  }
+  assert.ok(Math.abs(rad([-100], {}) - Math.exp(0.22)) < 1e-9);
+  assert.ok(rad([-120], { ctrlKey: true }) < 1.5, 'Maus mit Strg zoomt zu weit');
+}
+
 const navi = new NaviScreen();
 const p = { x: 3, y: 1 };
 assert.equal(navi.routeDistance2({ pts: [0, 0, 5, 0] }, p), 1);
@@ -159,4 +359,4 @@ assert.equal(strip.find((e) => e.tag === 'img').src, 'standbild');
 assert.equal(strip.filter((e) => e.tag === 'canvas').length, 1);
 assert.ok(left.textContent.includes('unterwegs'));
 assert.equal(calls.bad, 0);
-console.log('Reisekarte: Regionen, Zoom, Ziel, vier Überfahrten, Handy und Bilderleiste geprüft.');
+console.log(`Reisekarte: Regionen, Zoom, Ziel, ${durchquert.size} Städtenamen auf der Route, vier Überfahrten, Handy und Bilderleiste geprüft.`);

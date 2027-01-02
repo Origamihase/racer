@@ -1,5 +1,35 @@
 # Übergabe für Claude Code
 
+## Vier Wohnmobile im Chat · #541
+
+[Die Wohnmobile](https://github.com/Origamihase/racer/issues/541#issuecomment-8297977789) verschwinden einzeln, wenn ihr Vorsprung zu groß wird. Jetzt bleibt die ganze Gruppe gespeichert. Vor der Ankündigung und vor jeder Chatzeile prüft das Spiel, ob die Gruppe noch vollständig ist und nach der Ausfahrt mitfährt.
+
+`spielspass` lässt Wagen vor und während der Meldung verschwinden. `mitverkehr` prüft auch eine geteilte Gruppe an der Ausfahrt. Bei 60 Zusatzfahrten entfielen die 30 falschen Ankündigungen. Alle 24 vollständigen Gruppen wurden weiter gemeldet. Offen bleibt der gemeinsame Prüflauf.
+
+## Drängler nach dem Wiedereinscheren · #541
+
+[Bei Tempo 200](https://github.com/Origamihase/racer/issues/541#issuecomment-8297311336) machte Adam kurz Platz, scherte wieder ein und bremste. Der Drängler hatte seine stärkere Bremse schon abgegeben, hielt aber noch den kurzen Abstand. Er berücksichtigt jetzt beim Wiedereinscheren auch den zusätzlichen Bremsweg. Die Bremsgrenzen bleiben erhalten.
+
+`verkehrski` prüft das Manöver bei 20, 30 und 60 Bildern pro Sekunde, jeweils mit Nachbarwagen und auf freier Bahn. Von 96 Zusatzfahrten bei 160 bis 215 km/h zeigten vorher 88 einen Sprung, jetzt keine. Offen bleibt der gemeinsame Prüflauf.
+
+## Gruß an den reisenden Brunnen · #541
+
+[Wenn Adam lange hinter dem Tieflader blieb](https://github.com/Origamihase/racer/issues/541#issuecomment-8297739595), konnte der nächste Termin den ersten Schwertransport kurz vor dem Hupen ersetzen. Jetzt wartet der nächste Transport, solange der erste noch aktiv ist. Nach 600 Metern prüft das Spiel die Lage erneut.
+
+`spielspass` hupt im selben Bild sowie zur Kontrolle schon vor dem Termin. Pro Transport gibt es einen Gruß. Wenn er weg ist, kann der nächste starten. Bei der Gegenprobe übernahm `veraltet` den Tieflader aus dem ersten Versuch. Jetzt startet jeder Versuch mit freier Strecke und prüft den Start, bevor OMI hinter dem Tieflader spricht oder nach dem Überholen schweigt. Offen bleibt der gemeinsame Prüflauf.
+
+## Bezahlte Ehrenrunde der Polizei Gifhorn · #541
+
+[Beim Beschleunigen oder vor der Ausfahrt](https://github.com/Origamihase/racer/issues/541#issuecomment-8298903740) konnte die Streife verschwinden, bevor das Martinshorn zu hören war. In diesem Fall wartet die Ehrenrunde wieder auf eine freie Autobahn. Der nächste Versuch gehört zum selben Einsatz. Die Ankündigung und der Zähler im Abspann bleiben einmalig.
+
+`bezahlt` prüft mit zwei Zufallsfolgen das Verschwinden, die Abfahrt, zwei verlorene Versuche, eine schon gehörte Runde, einen normalen Einsatz und den Neustart. Im Funkloch bleibt der Ersatz aus. Im Prüffall mit voller Spur fährt die Streife nach der Freigabe jetzt bis in Hörweite. Offen bleibt der gemeinsame Prüflauf.
+
+## Schaden bei gerader Fahrt · #541
+
+[Auftrag für Lauf 80](https://github.com/Origamihase/racer/issues/541#issuecomment-8299711192). Die rechteckigen Kästen meldeten schon vor dem Kontakt der Stoßfänger Schaden. Lenkte nur der Nachbar, fehlte sein Winkel. Außerdem konnte ein langer Zeitschritt die Grenze zwischen Auffahren und Streifen überspringen. Jetzt prüfen Verkehr und Gegenverkehr dieselben Umrisse. Bei gerader Annäherung entscheidet der Kontakt an dieser Grenze über die Trefferseite. Zum Trennen zählt weiterhin die tatsächliche Überdeckung.
+
+`gegenabbiegen` prüft 72 Begegnungen in Hanau und Kassel mit Schadenspunkten und Rechnung. `ueberholkontakt` prüft Bremsen, Rückwärtsfahrt, beide Seiten und den schrägen Lkw. `verkehrski` misst den Abstand am gedrehten Lkw und prüft beim Sportwagen leichte und volle Bremsung. Zusätzlich 4.704 Auffahrversuche mit festen und wechselnden Bildzeiten gegen 1-ms-Schritte verglichen, alle Trefferseiten stimmen überein. Offen bleibt der gemeinsame Prüflauf.
+
 ## Liedwechsel und Empfang im Radio · #541
 
 Wenn der Stream während der Abschlussansage endete oder neu begann, konnte der Rückruf die Ansage des nächsten Liedes noch für den alten Stream planen. Das Radio wartete dann bis zu 45 Sekunden. Beim Streamwechsel gibt der Rückruf das Lied jetzt direkt frei. Nach genau einer Minute Empfang bleibt die Adresse eines Live-Senders trotz Rundungsfehler erhalten.
@@ -12,6 +42,12 @@ Wenn der Stream während der Abschlussansage endete oder neu begann, konnte der 
 
 - Beim Wechsel der Form um 40 m schrumpfte der vordere Blinker des Transporters von 496 auf 108 cm². Jetzt wächst die sichtbare Fläche von 580 auf 605 cm². Beide Formen verwenden denselben Rahmen oder Ring. Hinten bleiben Bremslicht und Rückfahrlicht frei, vorn die Linsen. In der Ferne bleibt das große Feld.
 - `autobau` misst am fertigen Wagen beide Seiten vorn und hinten. Auf dem alten Stand scheiterten 106 der 144 neuen Prüfungen. Jetzt bestehen alle, ebenso die 138 Prüfungen in `fernverkehr`. Zusätzlich 216 Vergleiche von −12° bis +12° im Abstand von 3° auf einer Fahrzeugseite. Offen bleibt der Vergleich auf der Grafikkarte des Laptops.
+
+## Flackernde Farben an zwölf älteren Ortsbildern · #680
+
+[In der Vorbeifahrt](https://github.com/Origamihase/racer/issues/680#issuecomment-8297226824) wechselten die Farben von Wänden, Dächern und Leisten, wo zwei Flächen denselben Platz belegten. Die Anschlüsse sind jetzt getrennt. In Langen entfällt ein doppeltes Wandstück unter dem Giebel. In Bayreuth teilen sich benachbarte Stoffbahnen am Saum denselben Endpunkt.
+
+`platzmotive` prüft die zwölf Orte am Ende von Abschnitt 16 in beiden Entfernungsstufen mit 41 Blicken und 0,3 mm Toleranz. Bei `buendig` entfallen zehn Ausnahmen. Offen bleiben der gemeinsame Prüflauf und die Nachfahrt auf der Adreno für Langen, Warschau, Schweinfurt, Wurzen, Arles und Vatikanstadt.
 
 ## Kirchen an der Straße und am Platz · #532
 

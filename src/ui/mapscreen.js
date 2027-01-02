@@ -29,6 +29,8 @@ const MIN_SCALE = 2.6; // auf dem Handy ggf. weiter hinaus (resize)
 const MAX_SCALE = 9000; // Straßen in den Orten
 const HOME = 'Erlensee'; // Start, falls keiner genannt ist: von hier misst die Ortskarte ohne laufende Fahrt
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+/** Höchstens zwei Bildpunkte je CSS-Bildpunkt: Auf Handys mit DPR 3 reicht das und hält 60 Bilder je Sekunde. */
+const punktdichte = () => clamp(window.devicePixelRatio || 1, 1, 2);
 
 function el(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -141,6 +143,7 @@ export class MapScreen {
     this.minScale = MIN_SCALE;
     this.topHeight = 0;
     this.zoom = null; // weiches Zoomen {target, ax, ay}
+    this.welt = false; // die Weltansicht, oder auf dem Weg dorthin (weltansicht)
     this.vel = [0, 0]; // Schwung nach dem Loslassen (Bildpunkte je Sekunde)
     this.keys = new Set();
     this.pointers = new Map();
@@ -313,6 +316,7 @@ export class MapScreen {
   }
 
   resize() {
+    const { w, h } = this;
     const r = this.root.getBoundingClientRect();
     this.w = Math.max(1, Math.round(r.width));
     this.h = Math.max(1, Math.round(r.height));
@@ -325,15 +329,35 @@ export class MapScreen {
     this.topHeight = this.top?.offsetHeight || 0;
     // Auch im Hochformat reicht die letzte Stufe von Nordamerika bis Japan.
     this.worldScale = clamp(Math.min(this.w / 310, (this.h - 150) / 124), 1, MIN_SCALE);
-    this.minScale = this.worldScale;
-    // höchstens zwei Bildpunkte je CSS-Bildpunkt: auf Handys mit DPR 3 reicht das und hält 60 Bilder je Sekunde
-    this.ps = clamp(window.devicePixelRatio || 1, 1, 2);
+    this.minScale = this.reise()?.min ?? this.worldScale;
+    this.ps = punktdichte();
     this.canvas.width = Math.round(this.w * this.ps);
     this.canvas.height = Math.round(this.h * this.ps);
     this.need = true;
     if ((!this.placed || this.routeOverview) && this.w > 1 && this.h > 1) {
       this.placed = true;
       this.home(false);
+    } else if (this.w !== w || this.h !== h) this.einpassen((this.w - w) / 2, (this.h - h) / 2);
+  }
+
+  /**
+   * Nach einer neuen Größe (das Handy gedreht, die Leiste des Browsers weg; dx, dy: um so viel rückt die Bildmitte) liegt
+   * nichts mehr unter der neuen letzten Stufe. Ein Zoom dorthin käme sonst nie an: Die Karte zeichnete ohne Ende und hielt
+   * sich dabei selbst fest, die Pfeiltasten wirkten nicht mehr (gefunden von Codex, Audit 11, R84-A231, 2.1.2027).
+   */
+  einpassen(dx, dy) {
+    if (this.welt) {
+      this.weltansicht();
+      const { x, y, s } = this.fly;
+      Object.assign(this, { x, y, scale: s, fly: null });
+      return;
+    }
+    this.scale = Math.max(this.scale, this.minScale);
+    if (this.fly) this.fly.s = Math.max(this.fly.s, this.minScale);
+    if (this.zoom) {
+      this.zoom.target = Math.max(this.zoom.target, this.minScale);
+      this.zoom.ax += dx;
+      this.zoom.ay += dy;
     }
   }
 
@@ -346,35 +370,46 @@ export class MapScreen {
     }
   }
 
+  /**
+   * Auto und Ziel: ihr Abstand auf der Karte, der Maßstab fit, mit dem beide ins Bild passen, und der kleinste erlaubte min.
+   * Ohne Fahrt null, dann ist die Weltansicht die letzte Stufe.
+   */
+  reise() {
+    if (!this.tripLabels?.length) return null;
+    const [car, goal] = this.tripLabels;
+    const dx = Math.max(0.01, Math.abs(car.x - goal.x));
+    const dy = Math.max(0.01, Math.abs(car.y - goal.y));
+    // Bei Fernreisen reicht die Ortsstufe (8) oft nicht. Auf der Weltstufe die
+    // Enden unter dem Kartenkopf und möglichst neben den Zoomknöpfen halten.
+    const buttons = 84; // Abstand zum rechten Rand und halbe Höhe der Zoomleiste
+    const flag = 32; // Platz für die Fahne über dem Zielpunkt
+    const width = this.w - 2 * buttons;
+    const fit = Math.min(width / dx, (this.h - this.topHeight - 2 * flag) / dy);
+    // Lange Fahrten dürfen kleiner als die fünf Reisegebiete erscheinen.
+    // Auch beim ersten Fingerabstand muss dieser Maßstab noch zulässig sein.
+    const min = Math.min(this.worldScale, Math.max(0.5, fit));
+    return { x: (car.x + goal.x) / 2, y: (car.y + goal.y) / 2, dx, dy, buttons, flag, width, fit, min };
+  }
+
   /** Auf das Auto (mit Fahrt) bzw. auf Europa um die Heimat. */
   home(animate) {
     const m = this.nav;
     let x;
     let y;
     let scale;
-    this.routeOverview = !animate && this.tripLabels.length > 0;
-    if (this.routeOverview) {
+    const r = animate ? null : this.reise();
+    this.routeOverview = !!r;
+    if (r) {
       // Beim Öffnen die beiden Enden der Route zusammen zeigen. Der Zentrierknopf
       // führt weiterhin direkt zum Auto, auch auf einem anderen Kontinent.
-      const [car, goal] = this.tripLabels;
-      const dx = Math.max(0.01, Math.abs(car.x - goal.x));
-      const dy = Math.max(0.01, Math.abs(car.y - goal.y));
-      // Bei Fernreisen reicht die Ortsstufe (8) oft nicht. Auf der Weltstufe die
-      // Enden unter dem Kartenkopf und möglichst neben den Zoomknöpfen halten.
       const top = this.topHeight;
-      const buttons = 84; // Abstand zum rechten Rand und halbe Höhe der Zoomleiste
-      const flag = 32; // Platz für die Fahne über dem Zielpunkt
-      const width = this.w - 2 * buttons;
-      const fit = Math.min(width / dx, (this.h - top - 2 * flag) / dy);
-      // Lange Fahrten dürfen kleiner als die fünf Reisegebiete erscheinen.
-      // Auch beim ersten Fingerabstand muss dieser Maßstab noch zulässig sein.
-      this.minScale = Math.min(this.worldScale, Math.max(0.5, fit));
-      scale = clamp(Math.min(this.w * 0.53 / dx, this.h * 0.42 / dy, fit), this.minScale, 460);
-      x = (car.x + goal.x) / 2;
+      this.minScale = r.min;
+      scale = clamp(Math.min((this.w * 0.53) / r.dx, (this.h * 0.42) / r.dy, r.fit), r.min, 460);
+      x = r.x;
       // Bei den längsten West-Ost-Strecken geht es am Handy nur unterhalb der Knöpfe.
       let offset = top / 2;
-      if (this.h > 500 && width / dx < this.minScale) offset = Math.max(offset, buttons + flag + dy * scale / 2);
-      y = (car.y + goal.y) / 2 - offset / scale;
+      if (this.h > 500 && r.width / r.dx < r.min) offset = Math.max(offset, r.buttons + r.flag + (r.dy * scale) / 2);
+      y = r.y - offset / scale;
     } else if (m && (m.pose.x || m.pose.y)) {
       x = m.pose.x;
       y = m.pose.y;
@@ -391,13 +426,20 @@ export class MapScreen {
       this.y = y;
       this.scale = scale;
       this.zoom = null;
+      this.welt = false;
       this.need = true;
     }
   }
 
+  /** Zur letzten Stufe: die fünf Reisegebiete unter dem Kartenkopf. */
+  weltansicht() {
+    this.flyTo(9, project(22, 9).y - this.topHeight / (2 * this.worldScale), this.worldScale);
+    this.welt = true;
+  }
+
   /** Weich an einen Punkt fliegen (Verschieben und Zoomen zugleich). */
   flyTo(x, y, scale) {
-    this.routeOverview = false;
+    this.routeOverview = this.welt = false;
     this.fly = { x0: this.x, y0: this.y, s0: this.scale, x, y, s: clamp(scale, this.minScale, MAX_SCALE), t: 0 };
     this.zoom = null;
     this.vel = [0, 0];
@@ -408,9 +450,10 @@ export class MapScreen {
     this.routeOverview = false;
     const base = this.zoom ? this.zoom.target : this.scale;
     if (base * f <= this.minScale) {
-      this.flyTo(9, project(22, 9).y - this.topHeight / (2 * this.worldScale), this.worldScale);
+      this.weltansicht();
       return;
     }
+    this.welt = false;
     const o = [0, 0];
     this.viewNow().toWorld(ax, ay, o);
     this.zoom = { target: clamp(base * f, this.minScale, MAX_SCALE), ax, ay, wx: o[0], wy: o[1] };
@@ -440,6 +483,7 @@ export class MapScreen {
     const [x, y] = this.local(e);
     this.pointers.set(e.pointerId, { x, y, x0: x, y0: y, t0: performance.now() });
     this.vel = [0, 0];
+    if (this.fly) this.welt = false; // mitten im Flug angehalten
     this.fly = null;
     this.zoom = null;
     this.samples = [];
@@ -462,7 +506,7 @@ export class MapScreen {
     const [x, y] = this.local(e);
     const dx = x - p.x;
     const dy = y - p.y;
-    if (dx || dy) this.routeOverview = false;
+    if (dx || dy) this.routeOverview = this.welt = false;
     p.x = x;
     p.y = y;
     if (Math.hypot(x - p.x0, y - p.y0) > 8) this.tapOk = false;
@@ -556,7 +600,9 @@ export class MapScreen {
     e.preventDefault();
     const [x, y] = this.local(e);
     const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
-    this.zoomBy(Math.exp(-clamp(d, -400, 400) * 0.0022), x, y);
+    // Zwei Finger auf dem Touchpad meldet jeder Browser als Rad mit Strg, und zwar hundertmal den Logarithmus ihrer Spreizung:
+    // Die Karte folgt ihnen genau. (Eine Maus mit gedrückter Strg-Taste meldet je Raste weit mehr, darum höchstens 40.)
+    this.zoomBy(Math.exp(e.ctrlKey ? -clamp(d, -40, 40) / 100 : -clamp(d, -400, 400) * 0.0022), x, y);
   }
   /** Tasten (von Menus.onKey weitergereicht). Liefert true, wenn die Karte die Taste genommen hat. */
   onKey(e) {
@@ -708,6 +754,7 @@ export class MapScreen {
       const sp = (Math.min(this.w, this.h) * 0.9 * dt) / this.scale;
       this.x += kx * sp;
       this.y += ky * sp;
+      this.welt = false;
       moving = true;
     }
     if (this.vel[0] || this.vel[1]) {
@@ -757,6 +804,8 @@ export class MapScreen {
     this.age = (this.age || 0) + dt;
     if ((moving || this.age > 8) && !this.hint.classList.contains('gone')) this.hint.classList.add('gone');
     if (!this.placed) return;
+    // steht das Fenster jetzt auf einem schärferen Bildschirm, ändert sich nur das und keine Größe: resize käme von selbst nicht
+    if (this.ps !== punktdichte()) this.resize();
     if (!moving && !this.need && this.done) {
       // in Ruhe: die Beschriftung der Nachbarstufen vorbereiten (Zoomen ruckelt dann nicht)
       const b = bucketOf(this.scale);
@@ -869,7 +918,7 @@ export class MapScreen {
       }
     }
     const avoid = [];
-    if (!world && (m.rivers.length || this.painter.detailed(bucketOf(v.scale)))) this.relabel(ctx, v, T, avoid);
+    if (!world) this.relabel(ctx, v, T, avoid);
     for (const r of m.rivers) drawWaterLabel(ctx, v, T, r, RIVER_PX, avoid);
     if (m.trip && m.trip.target >= 0) {
       const q = PLACE_BY_INDEX[m.trip.target];
@@ -887,10 +936,13 @@ export class MapScreen {
     drawCar(ctx, o[0], o[1], Math.atan2(m.pose.dx, -m.pose.dy), size, null);
   }
 
-  /** Platz für sichtbare Ortsnamen freihalten. In der Detailansicht die Namen über der Route nachzeichnen. */
+  /**
+   * Platz für sichtbare Ortsnamen freihalten, und die Namen nachzeichnen, durch die der gefahrene Weg oder die Route läuft.
+   * (2.1.2027: In der Übersicht, mit der die Karte aus der Pause aufgeht, blieb das aus. Auf jeder zweiten Fahrt lief die
+   * Route dort mitten durch den Namen einer großen Stadt, aus Offenbach am Main wurde „Offe   ch am Main“.)
+   */
   relabel(ctx, v, T, avoid) {
     const b = bucketOf(v.scale);
-    const detailed = this.painter.detailed(b);
     const f = v.scale / bucketScale(b);
     const o = [0, 0];
     const ps = this.ps;
@@ -905,7 +957,7 @@ export class MapScreen {
       const y0 = o[1] + l.dy * f;
       if (x0 > this.w || y0 > this.h || x0 + l.w * f < 0 || y0 + l.h * f < 0) continue;
       avoid.push([x0, y0, x0 + l.w * f, y0 + l.h * f]);
-      if (!detailed || !hitsSegs(this.segs, x0, y0, x0 + l.w * f, y0 + l.h * f)) continue;
+      if (!hitsSegs(this.segs, x0, y0, x0 + l.w * f, y0 + l.h * f)) continue;
       ctx.setTransform(ps * f, 0, 0, ps * f, ps * x0, ps * y0);
       ctx.font = l.font;
       ctx.lineWidth = 3;

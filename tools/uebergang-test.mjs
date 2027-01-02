@@ -204,6 +204,23 @@ const rueckt = nachziehen();
 for (const w of rueckt) ok(false, `${w.name} bei ${w.lat.toFixed(3)}, ${w.lon.toFixed(3)} liegt ${w.km.toFixed(2)} km falsch: node tools/map/wasser-nachziehen.mjs`);
 console.log(`5. Wasser: ${rueckt.length} Gewässer liegen falsch`);
 
+// --- 6. Kreuz oder Dreieck ----------------------------------------------------------------------------------------------
+// Ein Knoten mit drei Armen hieß immer „Kreuz“. Sechs davon sind in Wirklichkeit Dreiecke (#680, Aufgabe 10), andere
+// tragen auch mit drei Armen den Namen Kreuz.
+{
+  const ECHT = {
+    'Dreieck Kaiserslautern': 'A6 A63', 'Dreieck Hockenheim': 'A6 A61', 'Dreieck Leer': 'A28 A31', 'Dreieck Suhl': 'A71 A73',
+    'Dreieck Bayerisches Vogtland': 'A9 A72 A93', 'Dreieck Südharz': 'A38 A71',
+    'Kreuz Mönchengladbach': 'A52 A61', 'Kreuz Bernburg': 'A14 A36', 'Kreuz Wismar': 'A14 A20', 'Kreuz Deggendorf': 'A3 A92',
+  };
+  for (const [name, soll] of Object.entries(ECHT)) {
+    const da = nodes.filter((n) => nodeTitle(n) === name);
+    const hier = new Set(da.flatMap((n) => n.edges.map((de) => roads[edges[de >> 1].road].label)));
+    ok(da.length === 1 && soll.split(' ').every((a) => hier.has(a)), `${name}: ${da.length} Knoten, ${[...hier].join(' ')} statt ${soll}`);
+  }
+  console.log(`6. Namen: ${Object.keys(ECHT).length} Kreuze und Dreiecke`);
+}
+
 if (fehler.length) {
   console.error(`✗ ${fehler.length} Fehler:\n  ${fehler.slice(0, 40).join('\n  ')}`);
   process.exit(1);

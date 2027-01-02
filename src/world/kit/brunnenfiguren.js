@@ -146,7 +146,7 @@ FIG.winzer = {
       inHand(bb, P, 0, () => grapes(bb, 0, 0.02 * s, 0.02 * s, s * 1.2));
       // Kiepe (Rückentrage) mit Trauben
       bb.F.lathe(0, P.neckY - 0.55 * s, -0.3 * s, [[0.13 * s, 0], [0.2 * s, 0.42 * s], [0.18 * s, 0.44 * s]], WOOD, { seg: 8, top: false, bottom: true, ks: [0.85, 1, 0.9] });
-      bb.F.disc(0, P.neckY - 0.12 * s, -0.3 * s, 0.195 * s, mix(WOOD, INK, 0.4), { up: true, seg: 8 });
+      bb.F.disc(0, P.neckY - 0.12 * s, -0.3 * s, 0.18 * s, mix(WOOD, INK, 0.4), { up: true, seg: 8 });
       for (let i = 0; i < 4; i++) bb.F.ball(Math.sin(i * 1.7) * 0.08 * s, P.neckY - 0.08 * s, -0.3 * s + Math.cos(i * 1.7) * 0.08 * s, 0.07 * s, 0x7b4fa0, { ws: 6, hs: 4 });
       bahn(bb, P.neckY - 0.58 * s, 0, [[0.205 * s, -0.12 * s], [0.238 * s, 0.3 * s]], 0x4f7f4a, { seg: 8, a0: -0.95, a1: 0.95 });
     });
@@ -282,7 +282,7 @@ FIG.fischer = {
     person(b, { pose: 'wave', hair: null, pants: 0x4f6f9a, hat: (bb, c, r, s) => {
       bb.F.ball(c[0], c[1] + r * 0.12, c[2] - 0.02 * s, r * 1.12, 0xf2c230, { ws: 10, hs: 3, lat: [0.15, Math.PI / 2] });
       // die Krempe von unten und von oben, innen reicht sie bis in den Kopf
-      for (const krempe of [[[r * 0.85, 0.015 * s], [r * 1.55, -0.07 * s]], [[r * 1.55, -0.07 * s], [r * 0.9, 0.04 * s]]]) bb.F.lathe(c[0], c[1] + r * 0.18, c[2] - 0.04 * s, krempe, 0xf2c230, { seg: 12, top: false, bottom: false, sz: 1.15 });
+      for (const krempe of [[[r * 0.66, 0.038 * s], [r * 1.55, -0.07 * s]], [[r * 1.55, -0.07 * s], [r * 0.9, 0.04 * s]]]) bb.F.lathe(c[0], c[1] + r * 0.18, c[2] - 0.04 * s, krempe, 0xf2c230, { seg: 12, top: false, bottom: false, sz: 1.15 });
     }, hatH: 0.1 }, (bb, P) => {
       const s = P.s;
       beard(bb, P.head, P.hr, HAIR);
@@ -507,7 +507,7 @@ FIG.waescherin = {
       const y = P.head[1] + P.hr * 0.95;
       bb.F.lathe(0, y, P.head[2], [[0.17 * s, 0], [0.22 * s, 0.14 * s]], WOOD, { seg: 12, top: false, bottom: true });
       for (let i = 0; i < 4; i++) bb.F.ball(Math.sin(i * 1.6) * 0.09 * s, y + 0.15 * s, P.head[2] + Math.cos(i * 1.6) * 0.09 * s, 0.09 * s, [0xfaf7f0, 0x9ec9e0, 0xf4a6c0, 0xfaf7f0][i], { ws: 6, hs: 3, sy: 0.6 });
-      bb.F.lathe(0, P.neckY - 0.78 * s, 0, [[0.27 * s, 0], [0.235 * s, 0.4 * s]], 0xfaf7f0, { seg: 8, a0: -0.8, a1: 0.8, top: false });
+      bb.F.lathe(0, P.neckY - 0.78 * s, 0, [[0.27 * s, 0], [0.235 * s, 0.4 * s]], 0xfaf7f0, { seg: 8, a0: -0.8, a1: 0.8, top: false, bottom: true });
     });
   },
 };
@@ -848,7 +848,8 @@ FIG.zirbel = {
     const col = GOLD;
     // Kapitell und Pinienzapfen (wie auf alten Brunnen und im Augsburger Wappen)
     F.lathe(0, 0, 0, [[0.2, 0], [0.24, 0.06], [0.14, 0.12], [0.12, 0.22]], col, { seg: 12 });
-    F.lathe(0, 0.22, 0, [[0.12, 0], [0.22, 0.12], [0.24, 0.3], [0.16, 0.56], [0.02, 0.72]], col, { seg: 14, ks: [0.9, 1, 1.05, 1, 1.1] });
+    // (der Zapfen steckt 2 cm im Kapitell: 14 Ecken genau auf 12 ließen rundum Schlitze)
+    F.lathe(0, 0.22, 0, [[0.1, -0.02], [0.22, 0.12], [0.24, 0.3], [0.16, 0.56], [0.02, 0.72]], col, { seg: 14, ks: [0.9, 1, 1.05, 1, 1.1] });
     if (b.lod === 0) {
       for (let r = 0; r < 6; r++) {
         const y = 0.3 + r * 0.09;

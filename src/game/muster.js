@@ -43,7 +43,7 @@ export class Verkehrsmuster {
     this.quietUntil = 0; // (Meter) bis hierhin kommt kein neues Muster
     this.drg = null; // { car, t0, close, free }
     this.schwer = null; // { car, greeted, ruf, bekannt }
-    this.kolonne = null; // das hinterste Wohnmobil, bis der Chat sie sieht
+    this.kolonne = null; // die Wohnmobile, vom hintersten bis zum vordersten
     this.stats = { kolonne: 0, draengler: 0, schwer: 0, platz: 0, gruss: 0 };
   }
 
@@ -79,10 +79,11 @@ export class Verkehrsmuster {
     if (this.schwer && (!g.traffic.cars?.includes(this.schwer.car) || (g.offAutobahn && !this.schwer.car.weg))) this.schwer = null;
     if (this.schwer && this.zuSehen(this.schwer.car)) this.bekannt(this.schwer);
     this.ruf();
-    if (this.kolonne && (!g.traffic.cars?.includes(this.kolonne) || (g.offAutobahn && !this.kolonne.weg))) this.kolonne = null;
-    if (this.kolonne && this.zuSehen(this.kolonne)) {
+    const gruppe = this.kolonne;
+    if (gruppe && !this.zusammen(gruppe)) this.kolonne = null;
+    else if (gruppe && this.zuSehen(gruppe[0])) {
       this.kolonne = null;
-      g.later(0.6, () => g.burst(MUSTER_LINES.kolonne, 2, 3));
+      g.later(0.6, () => g.burst(MUSTER_LINES.kolonne, 2, 3, () => this.zusammen(gruppe)));
     }
     for (const k of ['draengler', 'kolonne', 'schwer']) {
       if (p.s < this.next[k]) continue;
@@ -104,8 +105,8 @@ export class Verkehrsmuster {
     const p = g.player;
     if (kind === 'kolonne') {
       const list = T.kolonne?.(p.s);
-      if (!Array.isArray(list)) return false;
-      this.kolonne = list[0];
+      if (!Array.isArray(list) || !list.length) return false;
+      this.kolonne = list;
       return true;
     }
     if (kind === 'draengler') {
@@ -116,6 +117,8 @@ export class Verkehrsmuster {
       return true;
     }
     if (kind === 'schwer') {
+      // Bei langer gemeinsamer Fahrt bleibt der Gruß beim ersten Tieflader.
+      if (this.schwer) return false;
       const pair = T.schwertransport?.(p.s);
       if (!Array.isArray(pair)) return false;
       const S = (this.schwer = { car: pair[0], greeted: false, ruf: false, bekannt: false });
@@ -123,6 +126,13 @@ export class Verkehrsmuster {
       return true;
     }
     return false;
+  }
+
+  // Wer zu weit voraus ist, verschwindet einzeln. Nach der Ausfahrt zählt
+  // nur noch, wer mit Mini Adam auf der Landstraße weiterfährt (#541).
+  zusammen(gruppe) {
+    const g = this.g;
+    return gruppe.every(c => g.traffic.cars?.includes(c) && (!g.offAutobahn || c.weg));
   }
 
   /** Fährt der Wagen c so dicht voraus, dass der Chat ihn erkennt? */

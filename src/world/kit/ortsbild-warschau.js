@@ -69,7 +69,7 @@ const olivesHaus = reihe(0, { traufe: 12, first: 15.6, wand: FARBE.olive, dach: 
   const { pfeiler, weiss, sims, stein, dunkel, brand } = FARBE;
   const lisenen = l => { for (const [x, w] of l) F.box(x, 0.3, 0.03, w, 11.3, 0.09, pfeiler, { skip: 'kb' }); };
   const gurte = w => { for (const y of [3.72, 7.05, 9.66]) leiste(b, 0, y, w, 0.2, 0.11, pfeiler); };
-  lisenen([[-r + 0.26, 0.52], [-0.97, 0.58], [1, 0.56], [r - 0.14, 0.28]]);
+  lisenen([[-r + 0.27, 0.5], [-0.97, 0.58], [1, 0.56], [r - 0.14, 0.28]]);
   gurte(2 * r - 0.02);
   gitter(b, [-2, 0.02], [[1.37, 1.57], [4.48, 1.56], [7.62, 1.46], [10.2, 1.12, { quer: 2 }]], 0.78, { holz: weiss, quer: 3 });
   fenster(b, 2.06, 4.48, 0.8, 1.56, { holz: weiss, quer: 3 });
@@ -460,11 +460,11 @@ function loewenhaus(b) {
       // unten ein Schaufenster, zwei kleine Fenster und zwei Türen
       for (const [a, w, y, h] of [[1.7, 0.8, 0.8, 1.2], [3.1, 0.42, 1.2, 0.8], [4.2, 0.46, 1.2, 0.8], [9.2, 1.4, 0.7, 1.4]]) {
         F.box(m(a), y - 0.12, 0.02, w + 0.28, h + 0.24, 0.06, stein, { skip: 'k', bottom: true });
-        F.rect(m(a), y, 0.055, w, h, dunkel);
-        G.rect(m(a), y + 0.08, 0.07, w - 0.16, h - 0.16, glas, { licht: w > 0.7 });
+        F.rect(m(a), y, 0.08, w, h, dunkel);
+        G.rect(m(a), y + 0.08, 0.11, w - 0.16, h - 0.16, glas, { licht: w > 0.7 });
       }
       F.box(m(5.7), 0, 0.02, 0.96, 1.96, 0.06, stein, { skip: 'kb' });
-      F.rect(m(5.7), 0.02, 0.055, 0.7, 1.8, tief);
+      F.rect(m(5.7), 0.02, 0.08, 0.7, 1.8, tief);
       bogen(b, m(7.5), 0.74, 0, 1.98, { rand: 0.2 });
       if (!lod) F.box(m(6.75), 0.26, 0.09, 0.12, H - 0.3, 0.12, rinne, { skip: 'k', bottom: true });
     });
@@ -488,7 +488,7 @@ function loewenhaus(b) {
     const dach = x => OBEN - k * (x + r);
     F.poly([[-r + 0.02, 9, -TIEF], [-r + 0.02, dach(-r) - 0.05, -TIEF], [r, dach(r) - 0.05, -TIEF], [r, 9, -TIEF]], brand);
     b.dach(() => F.extrude(outward([[-r + 0.02, dach(-r)], [r + 0.35, dach(r + 0.35)], [r + 0.35, dach(r + 0.35) + 0.14], [-r + 0.02, dach(-r) + 0.14]]), -TIEF - 0.2, -0.3, ziegel(0.2, 0.05), { bottom: true }));
-    F.box(r + 0.4, dach(r + 0.35) - 0.02, -TIEF / 2 - 0.25, 0.14, 0.13, TIEF - 0.1, rinne, { bottom: true });
+    F.box(r + 0.4, dach(r + 0.35) - 0.02, -TIEF / 2 - 0.23, 0.14, 0.13, TIEF - 0.1, rinne, { bottom: true });
     F.box(r + 0.15, 8.94, -TIEF / 2 - 0.12, 0.32, 0.34, TIEF - 0.36, pfirsich, { skip: 'l', bottom: true });
     b.at(r, 0, 0, Math.PI / 2, () => { for (const a of [3, 5.6, 8.4]) gaube(b, a, dach(r - 0.55) + 0.06, -0.55, 0.94, 1.02, { wand: schwarz, dach: schwarz, giebel: 0.4, holz: FARBE.weiss }); });
   });

@@ -44,7 +44,7 @@ const berge = { ...await import('../src/world/kit/ortsbild-fels.js'), langeAnna:
 const { donauufer } = await import('../src/world/kit/ortsbild-regensburg.js');
 const burgen = await import('../src/world/kit/ortsbild-burgberge.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
-const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen', 'roettle', 'geruest', 'landkirchen', 'wehrbauten', 'schauhaeuser', 'uferbilder', 'marktzeilen', 'turmkirchen', 'grosskirchen', 'stahlglas', 'weissbauten', 'stadthaeuser', 'tuerme', 'schlosshoefe', 'concorde'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
+const nachFoto = Object.assign({}, ...await Promise.all(['burgtor', 'hafenstadt', 'lahti', 'kirchplatz', 'fasanerie', 'turmplatz', 'fortworth', 'pegelturm', 'rheinorte', 'seekirchen', 'kurorte', 'stadtzeichen', 'roettle', 'geruest', 'landkirchen', 'wehrbauten', 'schauhaeuser', 'uferbilder', 'marktzeilen', 'turmkirchen', 'grosskirchen', 'stahlglas', 'weissbauten', 'stadthaeuser', 'tuerme', 'schlosshoefe', 'concorde', 'burghoefe', 'kirchhoefe', 'puijo-agra'].map(n => import(`../src/world/kit/ortsbild-${n}.js`))));
 const binz = await import('../src/world/kit/ortsbild-binz.js');
 const { W, weichheit, BACKSTEIN } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
@@ -431,7 +431,7 @@ const NACH_FOTO = {
   // links die riesige Halle, rechts der Turm
   marienkircheOder: h => mitte(h) > 0.8 && h[39] > 0.7 && breite(h, 0.6) >= 16 && min(h, 0.25, 0.65) > 0.62 && max(h, 0, 0.6) < 0.7 && breite(h, 0.74) <= 10 && min(h, 0.7, 0.78) < 0.45,
   // eine gerade Kante über die ganze Breite
-  blockProra: h => tiefste(h) > 0.95,
+  blockProra: h => tiefste(h) > 0.99,
   // ein dünner Turm steht allein im Wasser, daneben nur der niedrige Steg
   pegelturm: h => mitte(h) > 0.65 && mitte(h) < 0.73 && breite(h, 0.5) >= 4 && breite(h, 0.5) <= 7 && max(h, 0, 0.6) < 0.15 && max(h, 0.78, 1) < 0.1,
   // ein langer First, nur das Türmchen am Querhaus und ein Schornstein ragen darüber
@@ -584,6 +584,26 @@ const NACH_FOTO = {
   schlossJettingen: h => max(h, 0, 0.12) > 0.95 && max(h, 0.62, 0.72) > 0.95 && min(h, 0.18, 0.56) > 0.8 && max(h, 0.18, 0.56) < 0.93 && h[31] < 0.1 && max(h, 0.8, 1) > 0.52 && max(h, 0.8, 1) < 0.64,
   // drei geschweifte Turmhauben, zwischen den beiden rechten das hohe Walmdach, daneben die niedrige Vorburg
   schlossDyck: h => mitte(h) > 0.42 && mitte(h) < 0.55 && max(h, 0.03, 0.12) > 0.85 && max(h, 0.03, 0.12) < 0.95 && min(h, 0.15, 0.3) > 0.72 && max(h, 0.21, 0.3) < 0.84 && min(h, 0.5, 0.67) > 0.85 && max(h, 0.75, 0.8) > 0.84 && max(h, 0.84, 1) < 0.5 && min(h, 0.84, 1) > 0.34 && h[0] < 0.2,
+  // links die Sprungschanze bis zur halben Höhe, rechts der Turm mit dem breiten Korb
+  puijoKuopio: h => mitte(h) > 0.76 && mitte(h) < 0.86 && breite(h, 0.6) >= 9 && breite(h, 0.6) <= 11 && h[24] > 0.46 && h[24] < 0.54 && h[15] > 0.2 && h[15] < 0.3 && h[8] < 0.18 && h[26] < 0.15,
+  // das hohe Kirchendach, rechts darauf der Dachreiter, daneben der niedrigere Chor
+  wehrkircheLahnau: h => mitte(h) > 0.54 && mitte(h) < 0.62 && min(h, 0.25, 0.5) > 0.57 && max(h, 0.25, 0.5) < 0.63 && breite(h, 0.7) <= 5 && min(h, 0.7, 0.82) > 0.42 && max(h, 0.7, 0.82) < 0.48 && max(h, 0, 0.2) < 0.28,
+  // links das Dach des neuen Saals, rechts der Turm mit seiner gestuften Haube
+  kircheLanggoens: h => mitte(h) > 0.66 && mitte(h) < 0.74 && min(h, 0.28, 0.54) > 0.35 && max(h, 0.28, 0.54) < 0.41 && breite(h, 0.7) >= 6 && breite(h, 0.7) <= 8 && max(h, 0.83, 1) < 0.24 && h[23] > 0.54 && h[23] < 0.63,
+  // links der breite Turm mit dem Satteldach, das Langhaus halb so hoch, rechts der Giebel des Querhauses
+  stKilianLuegde: h => mitte(h) > 0.12 && mitte(h) < 0.22 && breite(h, 0.95) >= 7 && breite(h, 0.95) <= 9 && min(h, 0.28, 0.75) > 0.48 && max(h, 0.28, 0.75) < 0.54 && h[30] > h[28] && h[33] < 0.42 && max(h, 0.95, 1) < 0.14,
+  // ein breiter Würfel mit flachem Dach, links der niedrige Wintergarten (der Fahnenmast trifft nicht jeden Streifen)
+  weissesHausMarkkleeberg: h => min(h, 0.1, 0.9) > 0.92 * h[10] && h.filter((y, k) => k > 3 && k < 37 && y > 1.05 * h[10]).length <= 2 && h[1] > 0.34 * h[10] && h[1] < 0.43 * h[10] && h[2] < 0.43 * h[10] && h[37] < 0.14 * h[10],
+  // zwischen zwei Flanken der Keil, kaum niedriger, daneben je eine schmale Kerbe
+  abteikircheMeschede: h => min(h, 0, 0.2) > 0.99 && min(h, 0.8, 1) > 0.99 && h[9] < 0.965 && h[30] < 0.965 && h[9] > 0.93 && h[30] > 0.93 && min(h, 0.28, 0.72) > 0.97 && max(h, 0.28, 0.72) < 0.985,
+  // links der lange Saal unter dem flachen Walmdach, rechts der Turm unter seinem Zeltdach
+  kircheMogendorf: h => mitte(h) > 0.84 && mitte(h) < 0.93 && breite(h, 0.8) >= 9 && breite(h, 0.8) <= 11 && h[0] > 0.43 && h[0] < 0.49 && max(h, 0, 0.72) < 0.58 && min(h, 0.2, 0.55) > 0.53 && h[39] > 0.8,
+  // der breite Turm mit dem Pyramidendach, rechts nicht einmal halb so hoch der Torbau
+  schelmenturmMonheim: h => mitte(h) > 0.3 && mitte(h) < 0.4 && min(h, 0, 0.6) > 0.63 && breite(h, 0.95) <= 3 && h[1] > 0.7 && h[1] < 0.77 && max(h, 0.66, 1) < 0.46 && h[39] > 0.33 && h[39] < 0.4,
+  // ein langer First, links der Rundturm und der Walm, ganz rechts der Kamin auf dem Treppengiebel
+  schlossBroich: h => h[39] > 0.97 && h[0] > 0.44 && h[0] < 0.52 && min(h, 0.2, 0.97) > 0.82 && max(h, 0.2, 0.55) < 0.87 && max(h, 0.55, 0.65) > 0.88 && max(h, 0.65, 0.97) < 0.87 && h[2] > 0.63 && h[2] < 0.72,
+  // links das lange Haus mit Krüppelwalm und Schornsteinen, dann die Wehrmauer, rechts der dicke Rundturm mit Kegeldach
+  burgNeustadtGlewe: h => mitte(h) > 0.8 && mitte(h) < 0.88 && min(h, 0.1, 0.55) > 0.54 && max(h, 0.1, 0.55) < 0.62 && max(h, 0.6, 0.7) < 0.48 && min(h, 0.6, 0.7) > 0.42 && breite(h, 0.68) >= 9 && breite(h, 0.68) <= 11 && h[0] < 0.08 && h[39] < 0.08,
 };
 const teilUmriss = (teil, lod) => { const h = umriss(bauen(teil, lod).flaechen); return h.map(y => y / hoechste(h)); };
 for (const lod of [0, 1]) {
@@ -1016,6 +1036,54 @@ for (const lod of [0, 1]) {
         pruefe(-x0 < halb + 1e-3 && x1 < halb + 1e-3, `${n}, ${lage}: reicht von ${x0.toFixed(2)} bis ${x1.toFixed(2)} m, angemeldet sind ±${halb}`);
         pruefe(z0 > -18.65 && z1 < 1e-3, `${n}, ${lage}: reicht in der Tiefe von ${z0.toFixed(2)} bis ${z1.toFixed(2)} m`);
       }
+      // ---- Runde 10 vom selben Tag
+      // Kuopio: Der Korb ist rundum verglast und ragt weit über den Schaft hinaus
+      const puijo = von('puijoKuopio');
+      const korb = strahl(puijo, [9.9, 37, 40])[0];
+      pruefe(korb?.f.eimer === 'G' && !strahl(puijo, [9.9, 20, 40]).length && strahl(puijo, [13.6, 20, 40]).length > 0, `Kuopio, ${lage}: Der Korb hat kein Glas oder ragt nicht über den Schaft hinaus`);
+      // Lahnau: weiße Mauer zwischen Strebepfeilern, der Dachreiter aus Schiefer hat rote Kanten, ringsum die Kirchhofmauer
+      const dorlar = von('wehrkircheLahnau');
+      const [dorlarwand, dorlardach, kirchhof] = [[-1.9, 8.9], [-5, 12], [0, 1]].map(([x, y]) => farbe(dorlar, [x, y, 40]));
+      pruefe(hell(dorlarwand) > 0.5 && hell(dorlardach) < 0.2 && kirchhof[0] > 1.5 * kirchhof[2], `Lahnau, ${lage}: Wand, Dach oder Kirchhofmauer haben die falsche Farbe (${[dorlarwand, dorlardach, kirchhof].map(zahl)})`);
+      // Langgöns: unter der Haube der helle Turm, seine Stufen treten nach oben zurück
+      const jakobus = von('kircheLanggoens');
+      const stufen = [20.5, 25, 29].map(y => tiefe(jakobus, 5, y));
+      pruefe(hell(farbe(jakobus, [3.4, 15.2, 40])) > 0.45 && hell(farbe(jakobus, [5, 25, 40])) < 0.2 && stufen[0] > stufen[1] && stufen[1] > stufen[2], `Langgöns, ${lage}: Der Turm ist nicht hell oder seine Haube nicht gestuft (${zahl(stufen)})`);
+      // Lügde: Der Turm ist unten beige und oben rot
+      const kilian = von('stKilianLuegde');
+      const [beige, rot] = [8, 17].map(y => farbe(kilian, [-14, y, 40]));
+      pruefe(beige[0] > 1.3 * rot[0] && rot[0] > 2.5 * rot[2], `Lügde, ${lage}: Der Turm ist nicht unten beige und oben rot (${zahl(beige)}, ${zahl(rot)})`);
+      // Markkleeberg: vier Säulen stehen vor der Loggia, die Wand daneben ist weiß
+      const agra = von('weissesHausMarkkleeberg');
+      pruefe([-3.95, -1.3, 1.3, 3.95].every(x => tiefe(agra, x, 8) - tiefe(agra, x > 0 ? x - 1.3 : x + 1.3, 8) > 1.2) && hell(farbe(agra, [6, 7.5, 40])) > 0.6, `Markkleeberg, ${lage}: Vor der Loggia stehen keine vier Säulen oder das Haus ist nicht weiß`);
+      // Meschede: Die Kante des Keils steht vor seinen Seiten, davor der Aufgang zwischen zwei Mauerblöcken
+      const abtei = von('abteikircheMeschede');
+      const [kante, seite, glaswand, block, stein] = [tiefe(abtei, 0.3, 18), tiefe(abtei, 5, 18), hell(farbe(abtei, [6, 10, 40])), tiefe(abtei, 6, 4), farbe(abtei, [5, 18, 40])];
+      pruefe(kante - seite > 4 && block - kante > 5 && glaswand < 0.1 && stein[0] > 2 * stein[2], `Meschede, ${lage}: Keil, Glas, Aufgang oder Stein stimmen nicht (${zahl([kante, seite, glaswand, block])}, ${zahl(stein)})`);
+      // Mogendorf: gelber Putz, der Turm steht vor dem Saal
+      const mogen = von('kircheMogendorf');
+      const putz10 = farbe(mogen, [-10, 8.5, 40]);
+      pruefe(putz10[0] > 1.5 * putz10[2] && putz10[1] > 0.5 && tiefe(mogen, 10.5, 10) - tiefe(mogen, -10, 8.5) > 4, `Mogendorf, ${lage}: Der Putz ist nicht gelb oder der Turm steht nicht vor dem Saal (${zahl(putz10)})`);
+      // Monheim: dunkler Backstein, rot-weiße Läden, durch das Tor sieht man hindurch
+      const schelm = von('schelmenturmMonheim');
+      const ziegel = farbe(schelm, [-6.5, 8, 40]);
+      const laden = schelm.some(f => hell(linear(f.col)) > 0.6) && schelm.some(f => { const [r, g] = linear(f.col); return r > 0.3 && r > 4 * g; });
+      pruefe(ziegel[0] < 0.25 && ziegel[0] > 1.3 * ziegel[2] && laden && !strahl(schelm, [4.5, 3, 40]).length, `Monheim, ${lage}: Der Backstein ist nicht dunkel, die Läden fehlen oder das Tor ist zu (${zahl(ziegel)})`);
+      // Mülheim an der Ruhr: brauner Bruchstein, vor der Front stehen links der Rundturm und rechts der Giebelbau
+      const broich = von('schlossBroich');
+      const bruch = farbe(broich, [0, 5, 40]);
+      pruefe(bruch[0] > 1.7 * bruch[2] && tiefe(broich, -20, 4) - tiefe(broich, 0, 5) > 2.5 && tiefe(broich, 14, 5) - tiefe(broich, 0, 5) > 1, `Mülheim an der Ruhr, ${lage}: Der Stein ist nicht braun oder Rundturm und Giebelbau stehen nicht vor (${zahl(bruch)})`);
+      // Neustadt-Glewe: unten geweißt, oben rot, daneben der runde Turm
+      const glewe = von('burgNeustadtGlewe');
+      const [kalk, fach] = [2.5, 8].map(y => farbe(glewe, [-10, y, 40]));
+      pruefe(hell(kalk) > 0.6 && fach[0] > 3 * fach[2] && tiefe(glewe, 15, 10) - tiefe(glewe, 11, 10) > 1.2, `Neustadt-Glewe, ${lage}: Das Haus ist nicht unten weiß und oben rot oder der Turm nicht rund (${zahl(kalk)}, ${zahl(fach)})`);
+      for (const n of ['puijoKuopio', 'wehrkircheLahnau', 'kircheLanggoens', 'stKilianLuegde', 'weissesHausMarkkleeberg', 'abteikircheMeschede', 'kircheMogendorf', 'schelmenturmMonheim', 'schlossBroich', 'burgNeustadtGlewe']) {
+        const punkte = von(n).flatMap(f => f.punkte);
+        const [[x0, x1], [z0, z1]] = [0, 2].map(i => spanne(punkte, i));
+        const halb = nachFoto[n].w / 2;
+        pruefe(-x0 < halb + 1e-3 && x1 < halb + 1e-3, `${n}, ${lage}: reicht von ${x0.toFixed(2)} bis ${x1.toFixed(2)} m, angemeldet sind ±${halb}`);
+        pruefe(z0 > -18.65 && z1 < 1e-3, `${n}, ${lage}: reicht in der Tiefe von ${z0.toFixed(2)} bis ${z1.toFixed(2)} m`);
+      }
     }
   }
 }
@@ -1023,7 +1091,7 @@ for (const lod of [0, 1]) {
 // ---- 16. Keine zwei Farben in derselben Ebene oder zu dicht hintereinander, von der Straße gesehen ------------------------------------
 // In Gmund lagen die Stützen der Kaminhaube 4 cm hoch in der Wand des Kamins. buendig-test lässt je Wahrzeichen 0,35 m² durch und sieht nicht
 // von unten hin, deshalb fiel das keiner Prüfung auf. Beim Bau von Runde 9 fand diese hier acht weitere Stellen an sieben Orten, die größte unter den Dächern
-// von Schloss Dyck (308 Bildpunkte). Vorerst nur für die dreißig Orte der Runden 7 bis 9; an 73 älteren liegt noch etwas.
+// von Schloss Dyck (308 Bildpunkte). Vorerst nur für die vierzig Orte der Runden 7 bis 10 und für Kreuzlingen; an älteren liegt noch etwas.
 // In Ismaning standen die Scheiben 5 mm vor dem Rahmen. Das sind zwei Ebenen, auf der Grafikkarte flackerten sie trotzdem ab etwa 130 m.
 // Deshalb zählen auch Lagen, die keine 8,5 mm auseinander sind (BAUREGELN: 1 bis 2 cm). Zehn Bildpunkte bleiben für Beulen im Teig des Donuts
 {
@@ -1031,14 +1099,80 @@ for (const lod of [0, 1]) {
   const { STREET } = await import('../src/world/kit/layout.js');
   const augen = Array.from({ length: 41 }, (_, i) => [STREET.eye, STREET.eyeY, i * 4 - 80]);
   for (const ort of ['Arnhem', 'Ellwangen', 'Eltville am Rhein', 'Erlensee', 'Essen', 'Flörsheim am Main', 'Fränkisch-Crumbach', 'Fredericksburg (Texas)', 'Friedrichshafen', 'Geiselwind', 'Gmund am Tegernsee', 'Hagen', 'Haunetal', 'Haverslev',
-    'Hemmoor', 'Hermeskeil', 'Hirtshals', 'Idstein', 'Illertissen', 'Inglewood', 'Ismaning', 'Jettingen', 'Jüchen', 'Kehrig', 'Kranenburg', 'Molde', 'Petersberg', 'Romanshorn', 'Santa Monica', 'Siegen']) for (const fern of [false, true]) {
+    'Hemmoor', 'Hermeskeil', 'Hirtshals', 'Idstein', 'Illertissen', 'Inglewood', 'Ismaning', 'Jettingen', 'Jüchen', 'Kehrig', 'Kranenburg', 'Kreuzlingen', 'Kuopio', 'Lahnau', 'Langgöns', 'Lügde', 'Markkleeberg', 'Meschede', 'Mogendorf', 'Molde', 'Monheim', 'Mülheim an der Ruhr', 'Neustadt-Glewe', 'Petersberg', 'Romanshorn', 'Santa Monica', 'Siegen']) for (const fern of [false, true]) {
     const tris = gesetzt(flaechen(kit.landmarks.geo('platz-' + ort, fern)), { x: 32, ry: -Math.PI / 2 });
     for (const [spalt, grenze, was] of [[0.0003, 1, 'liegen in derselben Ebene'], [0.0085, 10, 'liegen keine 8,5 mm auseinander']]) {
       const { px, wo } = flimmern(tris, augen, STREET.top, spalt);
       pruefe(px < grenze, `${ort}, ${fern ? 'fern' : 'nah'}: Zwei Farben ${was}, ${px.toFixed(1)} Bildpunkte, die größte Stelle bei ${wo}`);
     }
   }
+
+  // Die älteren Ortsbilder aus #680 prüfen wir hier auf Farben in derselben Ebene. Dünne Farbschichten kommen dort noch vor.
+  for (const ort of ['Langen', 'Warschau', 'Schweinfurt', 'Wurzen', 'Arles', 'Vatikanstadt', 'Bischofsheim in der Rhön', 'Koblenz', 'Gera', 'Bocholt', 'Bayreuth', 'Paderborn']) for (const fern of [false, true]) {
+    const tris = gesetzt(flaechen(kit.landmarks.geo('platz-' + ort, fern)), { x: 32, ry: -Math.PI / 2 });
+    const { px, wo } = flimmern(tris, augen, STREET.top, 0.0003);
+    pruefe(px < 1, `${ort}, ${fern ? 'fern' : 'nah'}: Zwei Farben liegen in derselben Ebene, ${px.toFixed(1)} Bildpunkte, die größte Stelle bei ${wo}`);
+  }
+
+  // Fünf Stellen, die auf der Grafikkarte trotzdem sprangen: In 200 m Entfernung trennt sie nur noch Lagen, die mehr als 5 mm auseinander sind.
+  // Ein Strahl trifft die vorderen Flächen der Reihe nach, in den ersten 12 cm müssen verschiedene Farben 2 cm auseinander liegen
+  const lagen = (tris, von, r) => tris.flatMap(({ p, n, c }) => {
+    const d = n[0] * r[0] + n[1] * r[1] + n[2] * r[2];
+    if (d > -0.02) return [];
+    const weit = [0, 1, 2].reduce((a, k) => a + (p[0][k] - von[k]) * n[k], 0) / d;
+    const q = von.map((v, k) => v + r[k] * weit);
+    const drin = p.every((a, i) => {
+      const [e, w] = [p[(i + 1) % 3], q].map(s => s.map((v, k) => v - a[k]));
+      return (e[1] * w[2] - e[2] * w[1]) * n[0] + (e[2] * w[0] - e[0] * w[2]) * n[1] + (e[0] * w[1] - e[1] * w[0]) * n[2] > -1e-9;
+    });
+    return weit > 0 && drin ? [{ weit, farbe: [...c.slice(0, 3)] }] : [];
+  }).sort((a, b) => a.weit - b.weit);
+  const gleich = (a, b) => a.farbe.every((v, k) => Math.abs(v - b.farbe[k]) < 0.02);
+  const [rechts, links, vorn, hinab] = [[-1, 0, 0], [1, 0, 0], [0, 0, -1], [0, -1, 0]];
+  const schall = [13.9, 14.33, 14.8, 15.3];
+  const bogen = [21.8, 22.7, 23.6];
+  const giebel = [[13.2, -7.03], [14.1, -7.03], [13, -3.97], [13, -9.97]];
+  for (const fern of [false, true]) {
+    for (const [ort, was, punkte, r] of [
+      ['Warschau', 'Tür und Fenster zur Gasse', [[40, 0.91, -5.62], [40, 1.21, -1.53], [40, 1.57, -3.03], [40, 1.57, -4.13], [40, 1.21, -9.03]], rechts],
+      ['Wurzen', 'Schallfenster rechts', schall.map(y => [40, y, -0.33]), rechts],
+      ['Wurzen', 'Schallfenster links', schall.map(y => [-40, y, -0.33]), links],
+      ['Wurzen', 'Schallfenster vorn', schall.map(y => [11.43, y, 40]), vorn],
+      ['Arles', 'Blinder Bogen rechts', bogen.map(y => [40, y, -8.03]), rechts],
+      ['Arles', 'Blinder Bogen links', bogen.map(y => [-40, y, -8.03]), links],
+      ['Bocholt', 'Giebelfenster rechts', giebel.map(([y, z]) => [40, y, z]), rechts],
+      ['Bocholt', 'Giebelfenster links', giebel.map(([y, z]) => [-40, y, z]), links]]) {
+      const tris = flaechen(kit.landmarks.geo('platz-' + ort, fern));
+      for (const von of punkte) {
+        const l = lagen(tris, von, r).filter((a, _, alle) => a.weit < alle[0].weit + 0.12);
+        const spalt = l.slice(1).flatMap((b, i) => (gleich(l[i], b) ? [] : [b.weit - l[i].weit]));
+        pruefe(spalt.length && Math.min(...spalt) > 0.02, `${ort}, ${fern ? 'fern' : 'nah'}, ${was} bei ${von.join(' / ')}: Lagen nur ${spalt.map(s => (s * 1000).toFixed(1)).join(', ') || 'eine Farbe, keine'} mm auseinander`);
+      }
+    }
+    // Langen: Am Knick liegt das Dach auf beiden Seiten mindestens 5 cm über der Wand
+    const langen = flaechen(kit.landmarks.geo('platz-Langen', fern));
+    for (const s of [-1, 1]) for (const z of [-7.9, -5.03]) {
+      const [dach, wand] = lagen(langen, [19.2 + s * 3.14, 9, z], hinab);
+      pruefe(dach.farbe[0] > 3 * dach.farbe[2] && wand.weit - dach.weit > 0.05, `Langen, ${fern ? 'fern' : 'nah'}: Die Wand ragt am Knick ${s < 0 ? 'links' : 'rechts'} durch das Dach`);
+    }
+  }
 }
+// Sprossen vor Glas: Die Karte zieht glänzende Flächen zwei Tiefenstufen vor (FRONT in citycore.js), in 200 m sind das 1 cm. In Kreuzlingen
+// standen die Sprossen 11 mm vor dem Glas und flimmerten zwischen 220 und 150 m. Gerade Flächen, die Glas verdecken, stehen am fertigen Modell 3 cm davor
+{
+  const { flaechen } = await import('./lib/ebenen.mjs');
+  const kasten = p => [0, 1, 2].map(k => spanne(p, k));
+  for (const ort of ['Jettingen', 'Kreuzlingen', 'Kuopio', 'Lahnau', 'Langgöns', 'Lügde', 'Markkleeberg', 'Meschede', 'Mogendorf', 'Monheim', 'Mülheim an der Ruhr', 'Neustadt-Glewe']) for (const fern of [false, true]) {
+    const gerade = flaechen(kit.landmarks.geo('platz-' + ort, fern)).filter(t => Math.max(...t.n.map(Math.abs)) > 0.9999).map(t => ({ ...t, achse: t.n.findIndex(v => Math.abs(v) > 0.9), kasten: kasten(t.p) }));
+    const glas = gerade.filter(t => t.g === 1);
+    const knapp = gerade.filter(t => !t.g && glas.some(g => {
+      const weit = (t.p[0][g.achse] - g.p[0][g.achse]) * g.n[g.achse];
+      return g.achse === t.achse && g.n[g.achse] * t.n[g.achse] > 0 && weit > 0 && weit < 0.0295 && [0, 1, 2].every(k => k === g.achse || Math.min(t.kasten[k][1], g.kasten[k][1]) - Math.max(t.kasten[k][0], g.kasten[k][0]) > 0.01);
+    }));
+    pruefe(!knapp.length, `${ort}, ${fern ? 'fern' : 'nah'}: ${knapp.length} Dreiecke stehen keine 3 cm vor dem Glas, eines bei ${knapp[0]?.p[0].map(v => v.toFixed(2)).join(' / ')}`);
+  }
+}
+
 // ---- 17. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');
 const orte = lies('ortsbilder.js');

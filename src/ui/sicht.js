@@ -49,6 +49,35 @@ const INFO = { jobs: 276, plain: 220, small: 0.85 };
  */
 export const NIEDRIG_H = 359;
 const infoKlein = (W, H) => W <= 760 || H <= NIEDRIG_H;
+/**
+ * Quer mit Touch: Hier stehen Knöpfe und Pedale klein, damit dazwischen Platz bleibt (style.css, dieselben Grenzen). In der
+ * Breite nur fast quadratische Fenster, wie im geteilten Bildschirm.
+ */
+const engQuer = (W, H) => H <= 500 || (W <= 640 && H <= 560);
+/**
+ * Die kleinsten Fenster mit Touch, für die Anzeigen, Knöpfe und Menüs gezeichnet sind: quer so hoch wie das kleinste iPhone
+ * im Vollbild, hochkant so breit wie dieses und so hoch wie ein iPhone SE in Safari. Einem Handy bleibt manchmal weniger:
+ * Quer sind es im Browser mit seiner Leiste 308 px (Pixel 9 und 10), auf einem iPhone SE mit vergrößerter Anzeige 270, und
+ * mit 225 bis 275 px rechnet ein Browser, der jede Seite auf 150 Prozent stellt. Dort lagen Kamera, Pause und Megafon auf
+ * der untersten Zeile des Info-Felds, Herrn Schönnbruns Wertung auf dem Chat, und ein langer Untertitel deckte das Navi zu
+ * (Code-Audit 11 R84-A222). Hochkant sind es dort 260 px Breite, auf dem iPhone SE mit vergrößerter Anzeige 454 px Höhe, und
+ * in der halben Höhe eines geteilten Bildschirms ist das Fenster fast quadratisch: Dort lag die Wertung auch auf Navi-Zeile,
+ * Hinweis und Info-Feld, „nein“ stand in drei Zeilen darin, und ein Untertitel lief als Säule aus Buchstaben durchs ganze
+ * Bild (R84-A223).
+ */
+export const KLEINSTE = { quer: [558, 320], hoch: [320, 553] };
+/**
+ * So stark verkleinert der Browser eines Handys die ganze Seite, damit ein Fenster W × H wenigstens so groß ausgelegt wird
+ * wie KLEINSTE (initial-scale, seitenmass.js); 1: gar nicht.
+ */
+export function seitenMass(W, H) {
+  const [w, h] = portrait(W, H) ? KLEINSTE.hoch : KLEINSTE.quer;
+  // (je zwei Pixel Spiel: Ein Fenster, dem nur einer fehlt, bleibt, wie es ist, und damit die Regeln für die kleinsten
+  // Fenster gelten, darf die verkleinerte Seite nach dem Runden nicht knapp unter ihnen liegen)
+  const anteil = (ist, soll) => (ist > soll - 2 ? 1 : ist / (soll + 2));
+  const mass = Math.min(anteil(W, w), anteil(H, h));
+  return mass < 1 ? Math.max(0.5, Math.floor(mass * 1000) / 1000) : 1;
+}
 // Höhe des oberen Streifens mit allen Reihen (Navi-Zeile, Ansage und Spur-Balken, ein Hinweis) samt Abstand zum
 // Rand. wide: Zwischen den Feldern ist Platz für einzeilige Reihen (ab WIDE_MID); normal: Ansage und Hinweis brechen
 // dort in zwei Zeilen um; compact: Ansage und Spur-Balken stehen untereinander, und einem Hinweis weicht der Balken;
@@ -58,9 +87,10 @@ const STRIP = { wide: 116, normal: 150, compact: 128, small: 142, narrow: 114 };
 const WIDE_MID = 560;
 const SMALL_W = 700;
 // Höhe des unteren Streifens: ein Untertitel mit drei Zeilen samt Abstand zum Rand; auf kleinen Handys quer (small)
-// ist zwischen den Knopfgruppen so wenig Platz, dass die längsten Sprachdurchsagen vier Zeilen brauchen; hochkant
-// steht er über den Touch-Knöpfen (lift: so weit rückt er an sie heran)
-const BAR = { normal: 86, compact: 73, small: 83, portrait: 66, lift: 4 };
+// ist zwischen den Knopfgruppen so wenig Platz, dass die längsten Sprachdurchsagen vier Zeilen brauchen (fast
+// quadratische Fenster sind dort noch schmaler, aber höher: square); hochkant steht er über den Touch-Knöpfen (lift: so
+// weit rückt er an sie heran)
+const BAR = { normal: 86, compact: 73, small: 83, square: 98, portrait: 66, lift: 4 };
 
 /** Kompakte Maße: niedrige Fenster (Handy quer) und schmale (Handy hochkant) – wie die Media-Queries in style.css. */
 export const isCompact = (W, H) => H <= 560 || W <= 480;
@@ -117,7 +147,7 @@ export const FC_MIN_W = 168;
  * freie Sicht ohne sie und begann 36 px links von ihrem rechten Rand (Code-Audit 11, R7-O2).
  */
 export function facecamWidth(W, H, touch = false) {
-  if (portraitNarrow(W, H) || (touch && (portrait(W, H) || H <= 500))) return 0;
+  if (portraitNarrow(W, H) || (touch && (portrait(W, H) || engQuer(W, H)))) return 0;
   const w = Math.min(0.22 * W, 0.5 * H, 440);
   return w < FC_MIN_W ? 0 : w;
 }
@@ -198,7 +228,7 @@ export function tafelFrei(W, H, narrow = isNarrow(W, H)) {
 export function touchTop(W, H) {
   const breit = W / H > 2.08;
   if (W > H && H <= NIEDRIG_H) return breit ? 134 : 138;
-  if (W > H && H <= 500) return breit ? 170 : 152;
+  if (W > H && engQuer(W, H)) return breit ? 170 : 152;
   if (W <= 480) return Math.min(84, 0.19 * W) * 1.14 + 96;
   return 202;
 }
@@ -225,7 +255,7 @@ export function freeView(W, H, { touch = false, narrow = isNarrow(W, H) } = {}) 
   // nicht – in 900 × 1200 und 1920 × 1200 ist der Rahmen unten 90 px hoch, in 2560 × 1440 108 px, der Streifen der
   // Untertitel 86 px; Code-Audit 11, R6-L2 und R6-L4)
   const top = Math.max(narrow ? Math.max(chatBottom(H), infoBottom(W, H)) + 10 + STRIP.narrow : strip, edge);
-  const bar = !compact ? BAR.normal : touch && W <= SMALL_W ? BAR.small : BAR.compact;
+  const bar = !compact ? BAR.normal : touch && W <= SMALL_W ? (H > 430 ? BAR.square : BAR.small) : BAR.compact;
   const bottom = touch && portrait(W, H) ? H - touchTop(W, H) + BAR.lift - BAR.portrait : H - Math.max(bar, edge);
   // auf ganze Pixel nach innen gerundet: Was an einem Streifen endet, berührt das Rechteck nicht
   return { left: Math.ceil(left), top: Math.ceil(top), right: Math.floor(right), bottom: Math.floor(bottom) };

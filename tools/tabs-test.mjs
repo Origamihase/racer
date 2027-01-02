@@ -1922,7 +1922,7 @@ for (const locks of ['halten', null]) {
   const teil = /^const save = loadSave\(\);$[\s\S]*?^(?:let )?settings = save\.settings;$/m.exec(quelle);
   ok(!!teil && teil[0].includes('new Tabs(') && teil[0].includes('upcomingStart(save)'), 'Der Startabschnitt von main.js (loadSave bis settings) ist nicht zu finden');
   const start = new Function(
-    'loadSave', 'Tabs', 'refundMegafon', 'upcomingStart', 'speicherAnzeige', 'IS_TOUCH', 'emojisErsetzen', 'document', 'streamOpen', 'menus',
+    'loadSave', 'Tabs', 'refundMegafon', 'upcomingStart', 'speicherAnzeige', 'IS_TOUCH', 'bindSeitenMass', 'emojisErsetzen', 'document', 'streamOpen', 'menus',
     `${teil ? teil[0] : ''}\nreturn { save, settings, tabs, startId };`,
   );
   const zwischen = { money: 2737.77, distance: 5500, peakViewers: 40, naviReached: 1, crashes: 0, tab: 'vor', at: 1, since: 1, gone: true, lk: 1 };
@@ -1966,7 +1966,7 @@ for (const locks of ['halten', null]) {
             super(save, { ...o, locks, wait: tick });
           }
         };
-        const laden = () => start(loadSave, MitSperre, refundMegafon, upcomingStart, () => {}, false, () => {}, { getElementById: () => null }, () => false, { refresh: () => {} });
+        const laden = () => start(loadSave, MitSperre, refundMegafon, upcomingStart, () => {}, false, () => {}, () => {}, { getElementById: () => null }, () => false, { refresh: () => {} });
         const seite = laden();
         if (folge.at(-1) === WIRFT) {
           // Erst nach dem Start lesbar. Ein Besuch schreibt den neuen Stand, der nächste Start muss ihn wiederfinden.

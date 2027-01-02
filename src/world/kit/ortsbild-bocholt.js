@@ -131,7 +131,7 @@ function erker(b, x) {
     }
     for (const d of [-1.4, 0, 1.4]) {
       F.frust(d, 5.95, 0.06, 0.2, 0.12, 0.3, 0.2, 2.1, relief, { skip: 'kb' });
-      F.frust(d, y0 - 0.52, -0.16, 0.24, 0.24, 0.36, 0.46, 0.62, relief, { bottom: true });
+      F.frust(d, y0 - 0.5, -0.16, 0.24, 0.24, 0.36, 0.46, 0.6, relief, { bottom: true });
     }
     // Relief in der Brüstung: das Wappen in der Mitte, Ranken daneben
     F.extrude(ngon(10, 0.36).map(([px, pz]) => [px, y0 + 0.5 + pz]), 0, 0.09, hell, { caps: 'f' });
@@ -174,12 +174,12 @@ function zwerchgiebel(b) {
   F.box(0, y1 + 0.2, -0.24, 2 * mitte, y2 - y1 - 0.2, 0.48, relief, { skip: 'b' });
   for (const s of [-1, 1]) F.box(s * (mitte - 0.1), y1 + 0.2, 0.02, 0.3, y2 - y1 - 0.8, 0.2, hell, { skip: 'kb' });
   if (!lod) georg(b, y1 + 0.24);
-  F.box(0, y2 - 0.64, -0.2, 2 * mitte + 0.36, 0.16, 0.86, sims, { bottom: true });
+  F.box(0, y2 - 0.64, -0.2, 2 * mitte + 0.36, 0.18, 0.86, sims, { bottom: true });
   F.box(0, y2 - 0.08, -0.2, 2 * mitte + 0.4, 0.18, 0.9, sims, { bottom: true });
   if (!lod) for (const [x, w] of [[-1.05, 0.9], [0, 0.6], [1.05, 0.9]]) F.box(x, y2 - 0.42, 0.02, w, 0.26, 0.06, hell, { skip: 'k', bottom: true });
   // Oberes Feld mit Wappen, darüber der runde Aufsatz mit Muschel und die Figur
   F.box(0, y2 + 0.1, -0.24, 1.36, y3 - y2 - 0.1, 0.46, relief, { skip: 'b' });
-  for (const s of [-1, 1]) F.box(s * 0.58, y2 + 0.1, 0.02, 0.2, y3 - y2 - 0.1, 0.18, hell, { skip: 'kb' });
+  for (const s of [-1, 1]) F.box(s * 0.56, y2 + 0.1, 0.02, 0.2, y3 - y2 - 0.1, 0.18, hell, { skip: 'kb' });
   if (!lod) {
     F.extrude([[-0.3, 1.1], [-0.3, 0.55], [0, 0.22], [0.3, 0.55], [0.3, 1.1]].map(([px, py]) => [px, y2 + py]), 0, 0.09, hell, { caps: 'f' });
     F.box(0, y2 + 1.14, 0.05, 0.4, 0.26, 0.1, hell, { skip: 'k', bottom: true });
@@ -237,7 +237,7 @@ function schauseite(b) {
   for (const s of [-1, 1]) {
     const [m, l] = [(s * (i0 + i1)) / 2, i1 - i0];
     F.box(m, y1 - 0.14, 0.06, l, 0.14, 0.42, hell, { bottom: true });
-    F.box(m, y0, 0.06, l, 0.1, 0.4, hell);
+    F.box(m - s * 0.01, y0, 0.06, l - 0.02, 0.1, 0.4, hell);
     const n = 18;
     for (let i = 0; i < n; i++) F.frust(s * (i0 + ((i + 0.5) * l) / n), y0 + 0.1, 0.06, 0.15, 0.2, 0.25, 0.26, y1 - y0 - 0.24, hell, { skip: 'b' });
   }
@@ -288,13 +288,13 @@ function seitengiebel(b, s) {
   if (!lod) for (const t of [0.25, 0.5, 0.75]) F.box(0, 22.9 + (FIRST - 22.75) * t - 0.12, -0.45 - 3.15 * t, 0.3, 0.26, 0.3, eisen, { bottom: true });
   // Fenster und Luken
   b.at(0, 0, 0.004, 0, () => {
-    const offen = (x, y, w, h) => { F.box(x, y - 0.14, 0.03, w + 0.32, h + 0.28, 0.06, hell, { skip: 'k', bottom: true }); F.rect(x, y, 0.07, w, h, glas); };
+    const offen = (x, y, w, h) => { F.box(x, y - 0.14, 0.03, w + 0.32, h + 0.28, 0.06, hell, { skip: 'k', bottom: true }); F.rect(x, y, 0.09, w, h, glas); };
     offen(0, 12.75, 0.72, 1.75);
-    if (!lod) for (const y of [12.6, 13.6]) F.box(0, y, 0.04, y > 13 ? 1.7 : 1.1, 0.14, 0.09, hell, { skip: 'k', bottom: true });
+    if (!lod) for (const y of [12.6, 13.6]) F.box(0, y, 0.05, y > 13 ? 1.7 : 1.1, 0.14, 0.13, hell, { skip: 'k', bottom: true });
     for (const q of [-1, 1]) {
       offen(q * 3, 12.62, 0.6, 0.78);
       if (!lod) F.extrude(ngon(8, 0.36).map(([px, pz]) => [q * 1.75 + px, 15.45 + pz]), 0, 0.04, hell, { caps: 'f' });
-      if (!lod) F.extrude(ngon(8, 0.18).map(([px, pz]) => [q * 1.75 + px, 15.45 + pz]), 0.044, 0.05, tief, FLACH);
+      if (!lod) F.extrude(ngon(8, 0.18).map(([px, pz]) => [q * 1.75 + px, 15.45 + pz]), 0.05, 0.065, tief, FLACH);
     }
   });
 }

@@ -32,6 +32,23 @@ export function merkeKugel({ bau }, x, y, z, r, { sx = 1, sy = 1, sz = 1 }) {
 const v = new THREE.Vector3();
 const w = new THREE.Vector3();
 
+/**
+ * Die Ecken eines Stabendes reihum (Winkel um mitte in der Ebene mit der Normalen n), jede einmal: [{ ort, licht, a }, …].
+ * In jedem Eintrag von ring steht danach seine Ecke.
+ */
+function reihum(ring, mitte, n) {
+  const ecken = [];
+  const u = ring[0].ort.clone().sub(mitte).normalize();
+  const q = n.clone().cross(u);
+  for (const e of ring) {
+    e.ecke = ecken.find((c) => c.ort.distanceToSquared(e.ort) < 1e-10);
+    if (e.ecke) continue;
+    v.copy(e.ort).sub(mitte);
+    ecken.push((e.ecke = { ort: e.ort, licht: e.licht, a: Math.atan2(v.dot(q), v.dot(u)) }));
+  }
+  return ecken.sort((c, d) => c.a - d.a);
+}
+
 /** Zwei Stabenden auf der Ebene zwischen ihnen zusammenfügen, Ecke auf Ecke und dort gleich dick. */
 function gehrung(a, b, knick) {
   const n = a.hin.clone().sub(b.hin).normalize();
@@ -39,29 +56,43 @@ function gehrung(a, b, knick) {
   const dick = (a.dick + b.dick) / 2;
   const rund = Math.cos(knick) > SANFT;
   const passt = a.stab.seg === b.stab.seg;
-  const ring = []; // die Ecken von a auf dem Schnitt: [Ort, Normale]
-  for (const e of [a, b]) {
+  // die Ecken beider Enden auf dem Schnitt
+  const [ringA, ringB] = [a, b].map((e) => {
     const { stab, ort, hin } = e;
     const { p, n: N } = stab.teil.roh;
+    const ring = [];
     for (let i = 3 * stab.von; i < 3 * stab.bis; i += 3) {
       const tief = v.fromArray(p, i).sub(ort).dot(hin);
       if (tief < -1e-4 * stab.lang) continue; // sein anderes Ende
       v.addScaledVector(hin, -tief).multiplyScalar(dick / e.dick).add(ort);
       v.addScaledVector(hin, (mitte.dot(n) - v.dot(n)) / hin.dot(n));
       if (Math.abs(w.fromArray(N, i).dot(hin)) > 0.95) {
-        if (passt) v.copy(mitte); // der Deckel liegt jetzt innen: auf einen Punkt zusammen
-      } else {
-        if (rund) w.addScaledVector(n, -w.dot(n)).normalize();
-        if (e === a) ring.push([v.clone(), w.clone()]);
-        else if (passt) {
-          const [ecke, licht] = ring.reduce((x, y) => (y[0].distanceToSquared(v) < x[0].distanceToSquared(v) ? y : x));
-          v.copy(ecke);
-          if (rund) w.copy(licht);
-        }
-        w.toArray(N, i);
+        (passt ? mitte : v).toArray(p, i); // der Deckel liegt jetzt innen: auf einen Punkt zusammen
+        continue;
       }
-      v.toArray(p, i);
+      if (rund) w.addScaledVector(n, -w.dot(n)).normalize();
+      ring.push({ p, N, i, ort: v.clone(), licht: w.clone() });
     }
+    return ring;
+  });
+  if (passt) {
+    // Reihum verteilt, so dicht wie möglich beieinander. Bis zum 2.1.2027 nahm jede Ecke von b die nächste von a. Bei wenigen
+    // Ecken nahmen manchmal zwei dieselbe, eine ging leer aus, und dort klaffte ein Dreieck: an der Schwinge des großen Raben in
+    // Frankfurt (Oder), am Bogen in Neustadt-Glewe (Audit 11, R84-A230)
+    const A = reihum(ringA, mitte, n);
+    const B = reihum(ringB, mitte, n);
+    const m = A.length;
+    const weit = (s) => B.reduce((summe, c, j) => summe + c.ort.distanceToSquared(A[(j + s) % m].ort), 0);
+    const s = A.map((_, k) => weit(k)).reduce((best, x, k, alle) => (x < alle[best] ? k : best), 0);
+    B.forEach((c, j) => (c.ziel = A[(j + s) % m]));
+    for (const e of ringB) {
+      e.ort = e.ecke.ziel.ort;
+      if (rund) e.licht = e.ecke.ziel.licht;
+    }
+  }
+  for (const { p, N, i, ort, licht } of [...ringA, ...ringB]) {
+    ort.toArray(p, i);
+    licht.toArray(N, i);
   }
 }
 

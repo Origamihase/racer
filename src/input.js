@@ -131,7 +131,8 @@ export function stickCurve(a, dead = 0.12, gamma = 1.6) {
  * lenkte der Wagen für immer nach links.)
  */
 const fremd = (p) => p.mapping === '';
-const PAD_RUHE = 0.3; // so nah an der Mitte ist ein Stick in Ruhe
+const PAD_RUHE = 0.3; // so nah an der Mitte blättert ein Stick noch nicht (menuPadState)
+const PAD_ZUG = 0.05; // so weit geht ein Abzug ins Leere
 const zaehlt = (p, was, ruhe) => !fremd(p) || !!ruhe?.has(p.index + ':' + was);
 
 /** Achse i des Pads p: 0 links–rechts, 1 hinauf–hinunter (linker Stick), 3 hinauf–hinunter (rechter Stick). */
@@ -221,6 +222,7 @@ export class Input {
     this.padSteer = {};
     this.padSeen = new Set(); // Pads dieses poll (Index als Text)
     this.ruhe = new Set(); // was an einem Gerät mit unbekannter Belegung schon einmal in Ruhe war (merkeRuhe)
+    this.padWer = {}; // welches Gerät an diesem Platz (Index) hängt (vergissPad)
     if (typeof window === 'undefined') return;
     window.addEventListener('keydown', (e) => this.onKey(e, true));
     window.addEventListener('keyup', (e) => this.onKey(e, false));
@@ -402,10 +404,33 @@ export class Input {
     }
   }
 
-  /** Was an Gerät p mit unbekannter Belegung gerade in Ruhe ist, zählt ab jetzt (fremd, oben). */
+  /**
+   * Was an Gerät p mit unbekannter Belegung gerade in Ruhe ist, zählt ab jetzt (fremd, oben). In Ruhe ist nur, was auch den Wagen in
+   * Ruhe lässt. (Codex, 2.1.2027: Ein Rad oder ein Abzug auf einem Viertel seines Wegs galt als losgelassen und fuhr von allein.)
+   */
   merkeRuhe(p) {
-    for (const i of [0, 1]) if (Math.abs(p.axes[i] || 0) < PAD_RUHE) this.ruhe.add(p.index + ':stick' + i);
-    for (const i of [...PAD_DRIVE.gas, ...PAD_DRIVE.brake, PAD_DRIVE.left, PAD_DRIVE.right]) if (!p.buttons[i]?.pressed) this.ruhe.add(p.index + ':knopf' + i);
+    if (stickCurve(p.axes[0] || 0) === 0) this.ruhe.add(p.index + ':stick0');
+    if (Math.abs(p.axes[1] || 0) < PAD_RUHE) this.ruhe.add(p.index + ':stick1');
+    for (const i of [...PAD_DRIVE.gas, ...PAD_DRIVE.brake, PAD_DRIVE.left, PAD_DRIVE.right]) {
+      if (!p.buttons[i]?.pressed && !(p.buttons[i]?.value > PAD_ZUG)) this.ruhe.add(p.index + ':knopf' + i);
+    }
+  }
+
+  /**
+   * Das Gerät an Platz i ist weg (Kabel gezogen, Akku leer) oder gegen ein anderes getauscht. Es meldet kein Loslassen mehr:
+   * seine Tasten jetzt loslassen, sonst lenkt ein gehaltenes Steuerkreuz für immer weiter. Und für das nächste Gerät am
+   * selben Platz gilt nichts davon.
+   */
+  vergissPad(i, t) {
+    const vonIhm = (key) => key.startsWith(i + ':');
+    for (const id in this.padSteer) {
+      if (!vonIhm(id.slice(3))) continue;
+      if (this.padSteer[id]) this.cancelSteer(id, t);
+      delete this.padSteer[id];
+    }
+    for (const key in this.padPrev) if (vonIhm(key)) delete this.padPrev[key];
+    for (const key of this.ruhe) if (vonIhm(key)) this.ruhe.delete(key);
+    delete this.padWer[i];
   }
 
   /**
@@ -428,6 +453,9 @@ export class Input {
     for (const p of this.pads) {
       if (!p || !p.connected) continue;
       seen.add(String(p.index));
+      const wer = `${p.id} ${p.mapping}`;
+      if ((this.padWer[p.index] ?? wer) !== wer) this.vergissPad(p.index, t);
+      this.padWer[p.index] = wer;
       if (fremd(p)) this.merkeRuhe(p);
       const gedrueckt = (i) => padDrueckt(p, i, this.ruhe);
       // Stick: Totzone und sanfte Kennlinie; der Stick hat Vorrang vor dem Touch-Zug
@@ -439,11 +467,11 @@ export class Input {
       const zug = (i) => (zaehlt(p, 'knopf' + i, this.ruhe) && p.buttons[i]?.value) || 0;
       const rt = zug(PAD_DRIVE.gas[0]);
       const lt = zug(PAD_DRIVE.brake[0]);
-      if (rt > 0.05) gasAn = Math.max(gasAn, Math.min(1, (rt - 0.05) / 0.9));
-      if (lt > 0.05) brakeAn = Math.max(brakeAn, Math.min(1, (lt - 0.05) / 0.9));
+      if (rt > PAD_ZUG) gasAn = Math.max(gasAn, Math.min(1, (rt - PAD_ZUG) / 0.9));
+      if (lt > PAD_ZUG) brakeAn = Math.max(brakeAn, Math.min(1, (lt - PAD_ZUG) / 0.9));
       if (gedrueckt(PAD_DRIVE.gas[1])) padGas = true;
       if (gedrueckt(PAD_DRIVE.brake[1])) padBrake = true;
-      if (rt > 0.05 || lt > 0.05) this.lastDevice = 'gamepad';
+      if (rt > PAD_ZUG || lt > PAD_ZUG) this.lastDevice = 'gamepad';
       // Steuerkreuz: digital wie die Pfeiltasten (Zeitpunkt: letzte Meldung des Pads; nach t wartet die Kante wie eine
       // Taste auf ihren Teilschritt)
       const pt = p.timestamp > 0 && p.timestamp <= tNow ? Math.max(this.lastPoll, p.timestamp) : t;
@@ -478,15 +506,7 @@ export class Input {
         this.padPrev[key] = down;
       });
     }
-    // ein getrenntes Pad (Kabel gezogen, Akku leer) meldet kein Loslassen mehr: seine Tasten jetzt loslassen, sonst
-    // lenkt ein gehaltenes Steuerkreuz für immer weiter
-    for (const id in this.padSteer) {
-      if (seen.has(id.slice(3, id.indexOf(':')))) continue;
-      if (this.padSteer[id]) this.cancelSteer(id, t);
-      delete this.padSteer[id];
-    }
-    for (const key in this.padPrev) if (!seen.has(key.slice(0, key.indexOf(':')))) delete this.padPrev[key];
-    for (const key of this.ruhe) if (!seen.has(key.slice(0, key.indexOf(':')))) this.ruhe.delete(key);
+    for (const i in this.padWer) if (!seen.has(i)) this.vergissPad(i, t);
     this.sk.take(this.lastPoll, t, this.steerLog);
     this.takePedals(t, padGas, padBrake);
     this.lastPoll = t;

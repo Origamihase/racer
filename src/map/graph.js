@@ -516,13 +516,24 @@ export const findPlace = (name) => (byName.has(String(name).toLowerCase()) ? byN
 const nodeById = new Map(nodes.map((n) => [n.id.toLowerCase(), n.i]));
 export const findNode = (id) => (nodeById.has(String(id).toLowerCase()) ? nodeById.get(String(id).toLowerCase()) : -1);
 
-/** Schildtext eines Knotens: „Ausfahrt Hanau“, „Kamener Kreuz“, „Kreuz Oberhausen“. */
+// Drei Arme hat auch manches echte Kreuz (Mönchengladbach, Bernburg, Wismar). Diese sechs Knoten sind in Wirklichkeit
+// Dreiecke und heißen auf den Tafeln so (Fund vom Laptop, #680, 02.01.2027; Belege im Issue).
+const DREIECKE = new Map([
+  ['Kaiserslautern', 'Dreieck Kaiserslautern'], // A6, A63
+  ['Hockenheim', 'Dreieck Hockenheim'], // A6, A61
+  ['Leer', 'Dreieck Leer'], // A28, A31
+  ['Suhl', 'Dreieck Suhl'], // A71, A73
+  ['Hof', 'Dreieck Bayerisches Vogtland'], // A9, A72
+  ['Sangerhausen', 'Dreieck Südharz'], // A38, A71
+]);
+
+/** Schildtext eines Knotens: „Ausfahrt Hanau“, „Kamener Kreuz“, „Kreuz Oberhausen“, „Dreieck Leer“. */
 export function nodeTitle(n) {
   const nd = typeof n === 'number' ? nodes[n] : n;
   if (nd.kind === 'kreuz') return nd.name;
   const roadsHere = new Set(nd.edges.filter((de) => deKind(de) === 'ab').map((de) => edges[de >> 1].road));
   const abEdges = nd.edges.filter((de) => deKind(de) === 'ab').length;
-  if (nd.kind === 'via' && !nd.places.length && roadsHere.size > 1 && abEdges >= 3) return 'Kreuz ' + nd.name;
+  if (nd.kind === 'via' && !nd.places.length && roadsHere.size > 1 && abEdges >= 3) return (nd.cc === 'DE' && DREIECKE.get(nd.name)) || 'Kreuz ' + nd.name;
   return 'Ausfahrt ' + nd.name;
 }
 

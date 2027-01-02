@@ -15,7 +15,11 @@ import { secLinks } from '../src/map/linksverkehr.js';
 import { CAR_TYPES } from '../src/models/vehicles.js';
 import { hashString, mulberry32 } from '../src/util.js';
 import { backFog } from '../src/world/sky.js';
-import { Gegenverkehr, GEGEN } from '../src/world/xxl/gegenverkehr.js';
+import { makeStream } from './stream-sim.mjs';
+import { gegenRempler } from '../src/game/game.js';
+import { frontalCost, REPARATUR } from '../src/data.js';
+import { bogenKontakt } from '../src/world/xxl/gegenbogen.js';
+import { Gegenverkehr, GEGEN, oncomingX } from '../src/world/xxl/gegenverkehr.js';
 import { autoTarget, limitsFor } from '../src/world/xxl/plan.js';
 import { stubOf, VIS } from '../src/world/xxl/roadkit.js';
 import { zufallKeim } from '../src/zufall.js';
@@ -421,3 +425,66 @@ for (const [art, w] of GEGEN.kinds.land) {
   assert.ok(Math.abs(ziel - c.x) < 0.01 && Math.abs(bild.speed) < 0.01, 'Kamera schätzt den Fahrweg falsch');
   assert.ok(Math.abs(bild.w - c.len) < 0.01 && Math.abs(bild.len - c.w) < 0.01, 'Heck in der Kamera fehlt');
 }
+
+// #541. Echte Anfahrt mit abklingendem Lenkeinschlag in Hanau und gerade
+// mit Tempomat in Kassel. Ein tieferer Schritt darf aus einem Streifer
+// keinen Frontalunfall machen oder umgekehrt.
+function schadenswertung(hz, { ab, lenk, breite, rest = 0, frontal, zaehlt = true }) {
+  const tempo = breite === undefined ? 0 : 100;
+  const { t, g, land } = ausfahrt(tempo ? 'Kassel' : 'Hanau', 182, tempo, 23);
+  const { game } = makeStream({ seed: 4, endless: true });
+  const p = game.player, lim = {}, dt = 1 / hz;
+  p.reset({ boost: 0 });
+  p.configure({ laneAssist: 'aus', curveAssist: 'aus', cruise: true });
+  p.s = p.sFar = t.s;
+  p.x = 9;
+  p.speed = p.cruiseSet = tempo / 3.6;
+  limitsFor(t, lim);
+  p.setLimits(lim);
+  g.update(dt, t, p, t.shears(), 0);
+  const c = g.cars[0];
+  g.next = Infinity;
+  if (tempo) {
+    p.x = oncomingX(land) + (p.w + c.w) / 2 - breite;
+    p.yaw = p.yaw1 = rest;
+  }
+  const start = p.x;
+  let gas = 0;
+  for (let i = 1; i <= 45 * hz; i++) {
+    if (!tempo && c.s - p.s <= ab) gas++;
+    const steer = gas && gas <= Math.round(lenk * hz) ? -1 : 0;
+    p.update(dt, { steer, throttle: gas ? 1 : 0, brake: 0 }, { wet: 0, reverse: true });
+    t.update(p.s, p.x, p.speed);
+    limitsFor(t, lim);
+    p.setLimits(lim);
+    const [e] = g.update(dt, t, p, t.shears(), i * dt);
+    if (tempo) assert.equal(p.x, start);
+    if (!e) {
+      if (c.s - p.s < -9) break;
+      continue;
+    }
+    assert.ok(e.closing * 3.6 >= 90 && Math.abs(p.yaw) * p.len < 0.01);
+    assert.ok(bogenKontakt(p, c, e.dx, e.ds), 'Die Ecken sind noch frei');
+    assert.equal(e.headOn, frontal, `${t.section.kind} bei ${hz} Hz, ${lenk ?? breite}`);
+    const vorher = game.interim().money;
+    gegenRempler(game, p, [e], zaehlt);
+    const preis = frontal ? frontalCost(e.closing * 3.6) : REPARATUR.bump;
+    assert.equal(vorher - game.interim().money, zaehlt ? preis : 0);
+    assert.equal(e.zone, frontal ? 'front' : 'left');
+    assert.equal(p.hits, zaehlt ? (frontal ? 2 : 1) : 0);
+    assert.equal(p.speed === 0, frontal);
+    return;
+  }
+  assert.ok(breite === 0.07 && c.s < p.s - 9 && p.hits === 0, 'Kontakt fehlt');
+}
+for (const hz of [20, 40, 60, 120]) {
+  for (const zaehlt of [false, true]) {
+    for (const [ab, lenk, frontal] of [[185, 0.95, false], [175, 1, false], [175, 1.05, true], [175, 1.2, true]]) {
+      schadenswertung(hz, { ab, lenk, frontal, zaehlt });
+    }
+  }
+  for (const rest of [0, 1e-8]) for (const breite of [0.07, 0.085, 0.25, 0.8, 1.05]) {
+    schadenswertung(hz, { breite, rest, frontal: breite >= 0.8 });
+  }
+}
+console.log('72 Begegnungen mit Werkstattrechnung in Hanau und Kassel geprüft.');

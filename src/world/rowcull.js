@@ -76,7 +76,7 @@ const FAR = 100;
  *   entscheidet, ist nicht geklärt (fünf winzige Zeichenaufrufe weniger machten dieselbe Karte wieder schnell): Sie
  *   bleibt deshalb genau, wie sie vor B1 war.
  * - spiegel: Rückspiegel und Rückfahrkamera, kleine Bilder (der Spiegel zeigt 60 m so groß wie das Hauptbild 290 m).
- * - seite: das Seitenfenster der Facecam, 72 Zeilen hoch (30 m dort wie 180 m im Hauptbild).
+ * - seite: das Seitenfenster der Facecam, 125 Zeilen hoch (30 m dort wie 180 m im Hauptbild).
  * - weit: die weite Schattenkarte, 25 × 40 cm je Punkt und gröber: überall die Fernform.
  */
 export const FORMEN = {

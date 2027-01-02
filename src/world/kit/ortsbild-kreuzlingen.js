@@ -32,7 +32,10 @@ const [UNTEN, MITTE, OBEN] = [1.9, 6.2, 9.95]; // so hoch liegen die Fensterbän
 const ACHSEN = Array.from({ length: 10 }, (_, i) => -12.4 + i * 3.95);
 const TOR = ACHSEN[5];
 
-/** Fenster mit weißen Sprossen: zwei Flügel, darüber ein Oberlicht. o.laeden: grüne Läden daneben, sonst steht ringsum ein breites graues Gewände. */
+/**
+ * Fenster mit weißen Sprossen: zwei Flügel, darüber ein Oberlicht. o.laeden: grüne Läden daneben, sonst steht ringsum ein breites graues Gewände.
+ * Die Sprossen stehen 3 cm vor dem Glas: Die Karte zieht Glas zwei Tiefenstufen vor (FRONT in citycore.js), in 200 m sind das 1 cm.
+ */
 function fenster(b, x, y, w, h, o = {}) {
   const { F, G, lod } = b;
   const { stein, hell, holz, glas, laden, lamelle, eisen } = FARBE;
@@ -40,21 +43,21 @@ function fenster(b, x, y, w, h, o = {}) {
   const r = laeden ? 0.1 : 0.2;
   F.box(x, y - r, 0.03, w + 2 * r, h + 2 * r, 0.08, laeden ? hell : stein, { skip: 'k', bottom: true });
   F.box(x, y - r - 0.12, 0.08, w + 2 * r + 0.22, 0.13, 0.2, stein, { skip: 'k', bottom: true });
-  F.rect(x, y, 0.083, w, h, holz);
+  F.rect(x, y, 0.09, w, h, holz);
   const licht = b.brennt(x, y);
   const [gw, gh] = [w - 0.14, h - 0.14];
-  if (lod) for (const s of [-1, 1]) G.rect(x + s * gw * 0.26, y + 0.07, 0.1, gw * 0.45, gh, glas, { licht });
+  if (lod) for (const s of [-1, 1]) G.rect(x + s * gw * 0.26, y + 0.07, 0.11, gw * 0.45, gh, glas, { licht });
   else {
-    G.rect(x, y + 0.07, 0.094, gw, gh, glas, { licht });
-    F.rect(x, y + 0.05, 0.106, 0.13, gh + 0.03, holz);
-    for (const s of [-1, 1]) F.rect(x + s * gw * 0.27, y + 0.06, 0.106, 0.04, gh, holz);
-    F.rect(x, y + h * 0.7, 0.108, gw + 0.04, 0.1, holz);
-    for (const t of [0.26, 0.48]) F.rect(x, y + h * t, 0.108, gw, 0.04, holz);
+    G.rect(x, y + 0.07, 0.105, gw, gh, glas, { licht });
+    F.rect(x, y + 0.05, 0.14, 0.13, gh + 0.03, holz);
+    for (const s of [-1, 1]) F.rect(x + s * gw * 0.27, y + 0.06, 0.14, 0.04, gh, holz);
+    F.rect(x, y + h * 0.7, 0.142, gw + 0.04, 0.1, holz);
+    for (const t of [0.26, 0.48]) F.rect(x, y + h * t, 0.142, gw, 0.04, holz);
   }
   if (laeden) for (const s of [-1, 1]) {
     const m = x + s * (w / 2 + 0.44);
     F.box(m, y - 0.06, 0.05, 0.64, h + 0.12, 0.07, laden, { skip: 'k', bottom: true });
-    F.rect(m, y + 0.06, 0.088, 0.44, h - 0.12, lamelle);
+    F.rect(m, y + 0.06, 0.105, 0.44, h - 0.12, lamelle);
   }
   if (gitter && !lod) {
     for (let i = 0; i < 6; i++) F.rect(x + (i / 5 - 0.5) * (w + 0.3), y - 0.12, 0.2, 0.035, h + 0.24, eisen);
@@ -74,9 +77,9 @@ function gaube(b, x) {
     F.tri(...(s > 0 ? [p[0], p[2], p[1]] : p), wange);
   }
   F.rect(x, y0, vorn, 1.64, y1 - 0.07 - y0, wange);
-  F.rect(x, y0 + 0.2, vorn + 0.015, 1.28, 1.08, holz);
-  for (const s of [-1, 1]) G.rect(x + s * 0.31, y0 + 0.27, vorn + 0.03, 0.5, 0.94, glas, { licht: b.brennt(x, 14) });
-  if (!lod) F.rect(x, y0 + 0.74, vorn + 0.04, 1.2, 0.05, holz);
+  F.rect(x, y0 + 0.2, vorn + 0.02, 1.28, 1.08, holz);
+  for (const s of [-1, 1]) G.rect(x + s * 0.31, y0 + 0.27, vorn + 0.035, 0.5, 0.94, glas, { licht: b.brennt(x, 14) });
+  if (!lod) F.rect(x, y0 + 0.74, vorn + 0.07, 1.2, 0.05, holz);
   F.box(x, y1 - 0.09, vorn + 0.07, 1.9, 0.1, 0.18, wange, { skip: 'kt', bottom: true });
   const [a, e] = [vorn + 0.2, ende - 0.25];
   b.dach(() => F.quad([x - 0.98, oben(a), a], [x + 0.98, oben(a), a], [x + 0.98, oben(e), e], [x - 0.98, oben(e), e], ziegel));
@@ -116,7 +119,7 @@ function giebelwand(b) {
     F.box(s * 4.98, 12.02, 0.1, 1.84, 0.5, 0.36, hell, { skip: 'k', bottom: true });
     F.box(s * (HALB - 0.32), 0.95, 0.02, 0.66, 11.08, 0.06, stein, { skip: 'kt' });
   }
-  F.box(0, 0, 0.02, 2 * HALB, 0.95, 0.1, sockel, { skip: 'kb' });
+  F.box(0, 0, 0.02, 2 * HALB + 0.03, 0.95, 0.1, sockel, { skip: 'kb' });
 }
 /** Hofwand von x0 bis x1: Putz, blaugrauer Sockel, Gesims und Rinne. */
 function hofwand(b, x0, x1) {
@@ -207,11 +210,11 @@ function portal(b) {
   F.extrude([[-1.72, Y], [1.72, Y], [1.72, 4.3], [-1.72, 4.3]], 0.06, 0.24, farbe, { caps: 'f', holes: [tor.map(([x, y]) => [x, Math.max(y, Y + 0.004)])] });
   // die Tür: zwei Flügel mit Füllungen, darüber das vergitterte Oberlicht
   F.extrude(tor, 0.07, 0.085, tuer, FLACH);
-  for (const s of lod ? [] : [-1, 1]) for (const [y, h] of [[Y + 0.12, 0.62], [Y + 0.86, 0.72]]) F.rect(s * 0.44, y, 0.1, 0.62, h, fuellung);
+  for (const s of lod ? [] : [-1, 1]) for (const [y, h] of [[Y + 0.12, 0.62], [Y + 0.86, 0.72]]) F.rect(s * 0.44, y, 0.107, 0.62, h, fuellung);
   G.extrude(arch(0, 1.56, 2.62, 0.78, n), 0.09, 0.105, glas, { ...FLACH, licht: true });
-  F.rect(0, Y, 0.112, 0.1, 2.7, tuer);
-  F.rect(0, 2.46, 0.115, 1.8, 0.16, tuer);
-  if (!lod) for (const s of [-1, 1]) for (const r of [0.13, 0.24]) F.extrude(circle(r, 10).map(([p, q]) => [s * 0.38 + p, 2.86 + q]), 0.108, 0.118, eisen, { ...FLACH, holes: [circle(r - 0.03, 10).map(([p, q]) => [s * 0.38 + p, 2.86 + q])] });
+  F.rect(0, Y, 0.14, 0.1, 2.7, tuer);
+  F.rect(0, 2.46, 0.143, 1.8, 0.16, tuer);
+  if (!lod) for (const s of [-1, 1]) for (const r of [0.13, 0.24]) F.extrude(circle(r, 10).map(([p, q]) => [s * 0.38 + p, 2.86 + q]), 0.108, 0.14, eisen, { ...FLACH, holes: [circle(r - 0.03, 10).map(([p, q]) => [s * 0.38 + p, 2.86 + q])] });
   // der Bogen, seine Kämpfer und der Stein mit der Blume im Scheitel
   const [aussen, innen] = [arch(0, 2.32, 2.62, 1.16, n).slice(2), arch(0, 1.88, 2.62, 0.94, n).slice(2)];
   F.extrude([...aussen, ...innen.slice().reverse()], 0.24, 0.32, profil, { caps: 'f' });
@@ -311,11 +314,11 @@ function kirchenfenster(b, x, y, w, h) {
   const n = lod ? 5 : 10;
   const [iw, ih] = [w - 0.68, h - 0.66];
   F.extrude(arch(x, w, y, h, n), 0, 0.07, quader, { caps: 'f', bottom: true });
-  F.extrude(arch(x, iw, y + 0.32, ih, n), 0.07, 0.083, blei, FLACH);
+  F.extrude(arch(x, iw, y + 0.32, ih, n), 0.07, 0.09, blei, FLACH);
   if (lod) return;
   F.box(x, y - 0.1, 0.08, w + 0.24, 0.14, 0.24, quader, { skip: 'k', bottom: true });
-  for (const s of [-0.25, 0, 0.25]) F.rect(x + s * iw, y + 0.34, 0.095, 0.045, ih - (s ? iw * 0.16 : 0.03), steg);
-  for (let k = 1; k * 0.95 < ih - iw / 2; k++) F.rect(x, y + 0.32 + k * 0.95, 0.097, iw, 0.045, steg);
+  for (const s of [-0.25, 0, 0.25]) F.rect(x + s * iw, y + 0.34, 0.11, 0.045, ih - (s ? iw * 0.16 : 0.03), steg);
+  for (let k = 1; k * 0.95 < ih - iw / 2; k++) F.rect(x, y + 0.32 + k * 0.95, 0.112, iw, 0.045, steg);
 }
 /** Eckquader an der Kante x, abwechselnd lang und kurz. s zeigt in die Wand. */
 function eckquader(b, x, s, y0, y1, kurz = 0.5, lang = 0.95) {

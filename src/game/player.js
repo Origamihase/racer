@@ -7,6 +7,7 @@
 // Bahn unabhängig von der Bildrate.
 import { clamp } from '../util.js';
 import { ROAD } from '../textures.js';
+import { KONTAKT } from '../world/xxl/gegenbogen.js';
 import { TESLA } from '../models/tesla.js';
 import { STEER, CURVE_ASSIST, LANE_ASSIST, lateralStep, steerParams, softclip, SteerControl } from './steering.js';
 
@@ -708,7 +709,7 @@ export class Player {
     // mehr: zaehlt false, game.js abspannFahrt)
     const counts = zaehlt && this.cooldown <= 0;
     const c = ev.car;
-    const sideHit = ev.lonOverlap > ev.latOverlap * 1.6;
+    const sideHit = ev.sideHit ?? ev.lonOverlap > ev.latOverlap * KONTAKT.seitenFaktor;
     if (c.oncoming && ev.headOn) {
       // frontal in den Gegenverkehr: kein Durchfahren – zurück an die Stoßstelle, Stillstand, Zurückfedern; der
       // Tempomat ist danach aus (er führe sonst gleich wieder hinein), bis der Spieler wieder Strom gibt

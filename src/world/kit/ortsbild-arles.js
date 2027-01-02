@@ -129,7 +129,7 @@ function pfeiler(b, x) {
   const { F, lod } = b;
   const { hell } = FARBE;
   F.box(x, FUSS + 0.3, 0.05, 0.84, KOPF - FUSS - 1.1, 0.14, hell, { skip: 'ktb' });
-  if (!lod) F.box(x, FUSS, 0.06, 1, 0.32, 0.22, hell, { skip: 'kb' });
+  if (!lod) F.box(x, FUSS, 0.06, 0.96, 0.32, 0.22, hell, { skip: 'kb' });
   kapitell(b, x, KOPF - 0.82, 0, 0.84, 0.82);
   F.box(x, DREI, 0.04, 0.74, KRANZ - DREI - 0.5, 0.12, hell, { skip: 'ktb' });
   kapitell(b, x, KRANZ - 0.56, 0, 0.72, 0.56);
@@ -299,7 +299,7 @@ function uhrturm(b) {
         F.box(0, 26, 0.05, 6.3, 0.9, 0.14, hell, { skip: 'k' });
         if (i) { // an den Seiten ein blinder Bogen
           F.extrude(arch(0, 2.5, 26.9, 3.9, lod ? 6 : 12), 0, 0.1, hell, { caps: 'f' });
-          F.extrude(arch(0, 1.9, 26.9, 3.58, lod ? 6 : 12), 0.1, 0.112, schatten, FLACH);
+          F.extrude(arch(0, 1.9, 26.9, 3.58, lod ? 6 : 12), 0.1, 0.13, schatten, FLACH);
         } else {
           F.extrude(circle(1.26, lod ? 10 : 20).map(([p, q]) => [p, q + 29.2]), 0, 0.09, hell, { caps: 'f' });
           b.at(0, 0, 0.09, 0, () => clock(b, 0, 29.2, 1.02));
@@ -468,7 +468,7 @@ function portal(b) {
   }
   // der Türsturz mit den zwölf Aposteln, darunter die beiden Türflügel und die Mittelsäule
   F.box(0, 6.05, 0.2, 3.9, BOGEN - 6.05, 0.4, farbe, { skip: 'k', bottom: true });
-  for (let i = 0; i < 12; i++) { const x = (i - 5.5) * 0.29; F.box(x, 6.2, 0.43, 0.2, 0.62, 0.1, hell, { skip: 'kb' }); if (!lod) F.box(x, 6.8, 0.43, 0.13, 0.17, 0.1, relief, { skip: 'kb' }); }
+  for (let i = 0; i < 12; i++) { const x = (i - 5.5) * 0.29; F.box(x, 6.2, 0.43, 0.2, 0.62, 0.1, hell, { skip: 'kb' }); if (!lod) F.box(x, 6.8, 0.45, 0.13, 0.17, 0.1, relief, { skip: 'kb' }); }
   F.rect(0, BODEN, 0.03, 3.5, 4.5, tief);
   for (const s of [-1, 1]) {
     F.rect(s * 0.84, BODEN + 0.02, 0.05, 1.36, 4.42, tuer);

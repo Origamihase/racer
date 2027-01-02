@@ -23,7 +23,7 @@
 import * as THREE from 'three';
 import { CAR_TYPES, planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
 import { ROAD } from '../textures.js';
-import { bogenKontakt } from './xxl/gegenbogen.js';
+import { fahrzeugKontakt, KONTAKT } from './xxl/gegenbogen.js';
 import { brakeDecel, PEDAL } from '../game/player.js';
 import { KINDS } from '../game/course.js';
 import { ONCOMING } from './road.js';
@@ -43,7 +43,6 @@ import { KMH, FAHRER, fahrerFuer, vmaxVon, freieFahrt, beschleunigung, vorSpiele
 const VERKEHR = zufall('verkehr');
 const BAU_ZUFALL = zufall('fahrzeugbau');
 const WURF = () => VERKEHR.random();
-const KONTAKT = { quer: 0.08, laengs: 0.05 }; // Toleranz der Karosserien in Metern
 
 // Für beide Einparkhilfen: Wo ist die Fahrzeugfront nach einem Bild (15 Hz) und dem Bremsweg?
 const bugBeiHalt = (c) => c.s + c.len / 2 + c.speed / 15 + c.speed ** 2 / (2 * FAHRER.sicher);
@@ -859,6 +858,7 @@ export class Traffic {
   update(dt, t, player, env) {
     planenZeichnen();
     this.t = t;
+    const sPrev = this.sPlayer ?? player.s - (player.v ?? player.speed) * dt;
     this.sPlayer = player.s;
     this.events.length = 0;
     this.difficulty = env.difficulty;
@@ -884,26 +884,18 @@ export class Traffic {
       const cx = c.x + (c.weg ? 0 : this.shiftAt(c.s));
       const dx = Math.abs(cx - player.x);
       const ds = c.s - player.s;
-      const breite = (c.w + player.w) / 2, laenge = (c.len + player.len) / 2;
-      let latOverlap = breite - dx, lonOverlap = laenge - Math.abs(ds);
-      // Lenken beide, zählen auch die Ecken des Nachbarn. Auf der Landstraße
-      // steht er nach dem Megafonruf beim Einscheren noch leicht schräg.
       // In der Baustelle dreht die Gasse den ganzen Wagen, auch ohne Spurwechsel.
       const drift = this.work && !c.weg ? bauShiftRate(c.s - this.work.s0) : 0;
-      if ((player.yaw || drift) && Math.abs(ds) < laenge + breite && dx < laenge + breite) {
-        const kontakt = bogenKontakt(player, c, cx - player.x, ds, true, -carYaw(c, drift));
-        if (kontakt) ({ latOverlap, lonOverlap } = kontakt);
-        else latOverlap = 0;
-      }
-      if (latOverlap > KONTAKT.quer && lonOverlap > KONTAKT.laengs && !this.beimParkenGetrennt(player, c)) {
-        if (this.schont(c, player, ds, latOverlap)) {
+      const kontakt = fahrzeugKontakt(player, c, cx - player.x, ds, c.sPrev - sPrev, true, -carYaw(c, drift));
+      if (kontakt && !this.beimParkenGetrennt(player, c)) {
+        if (this.schont(c, player, ds, kontakt.latOverlap)) {
           // KI würde auffahren: zurücksetzen statt Unfall (fair bleiben)
           c.s = player.s - (c.len + player.len) / 2 - 0.4;
           c.speed = Math.min(c.speed, player.speed * 0.95);
           geschont = true;
         } else {
           c.contactT = t; // wer gerade gestreift wurde, zählt beim Vorbeifahren nicht als „haarscharf“
-          this.events.push({ type: 'crash', car: c, ds, dx: cx - player.x, latOverlap, lonOverlap });
+          this.events.push({ type: 'crash', car: c, ds, dx: cx - player.x, ...kontakt });
         }
       }
       // Knapp vorbei
@@ -1066,6 +1058,7 @@ export class Traffic {
       c.acc = c.speed > 0 || acc > 0 ? acc : 0;
       c.brake = brakeLight(c, acc, dt, c.kurve);
       c.v.setBrake(c.brake);
+      c.sPrev = c.s;
       c.s += dir * (c.speed - c.vz) * dt;
       if (c.weg) this.lenken(c, (c.speed - c.vz) * dt);
       c.steht = c.speed < STAND_V ? c.steht + dt : 0;
@@ -1394,7 +1387,9 @@ export class Traffic {
       // Die Sportbremse fällt nach 30 s weg. Um die Differenz der Anhaltezeiten vorher
       // lässt er sich auf einen üblichen Zeitabstand zurückfallen, ohne Adams Spur zu verlassen.
       const rolltAus = draengt && c.elefantUntil - this.t <= v * (1 / FAHRER.bNot - 1 / DRANG.bNot);
-      if (rolltAus && c.TSonst !== undefined) c.T = Math.max(c.TSonst, 1.2);
+      // Ist Adam nach dem Platzmachen wieder vor ihm, fährt er mit der normalen Bremse.
+      const zurueck = c.behavior === 'draengler' && c.free && lead.isPlayer;
+      if ((rolltAus || zurueck) && c.TSonst !== undefined) c.T = Math.max(c.TSonst, 1.2);
       acc = beschleunigung(f, v, v0, gap, lead.speed, lead.acc || 0, c.T * Tn);
       // (und steht vor dem Stehenden Mini Adam, hält er auch zu ihm den Platz, den er selbst hinter ihm braucht:
       // hinterDemHindernis)
@@ -1408,6 +1403,10 @@ export class Traffic {
       // Platz, platzMachen)
       const zur = this.rueckRaum(lead);
       if (zur > 0) acc = Math.min(acc, Math.max(beschleunigung(f, v, v0, gap - zur, 0, 0, c.T * Tn), -f.b));
+      if (zurueck && v > 0) {
+        const platz = gap - f.s0 + bremswegAdam(lead.speed) - (v * v) / (2 * FAHRER.bNot);
+        if (platz < 0) acc = Math.min(acc, DRANG.reserve * platz);
+      }
       // Muss Adam kräftig bremsen, auch bei normaler Fahrt den Bremsweg sichern (#541).
       // spieler() glättet die gemessene Verzögerung über eine Sechstelsekunde.
       if (!draengt && lead.isPlayer && lead.acc < -f.b && v > 0) {
@@ -3174,7 +3173,9 @@ const POLICE_GAIN = 60 * KMH;
 const KOLONNE_T = 0.8;
 const DRAENGLER_T = 0.35;
 // Nur der drängelnde Sportwagen hat diese Notbremse (m/s²). Adam kann die stärksten Sportbremsen haben.
-const DRANG = { abstand: 10, b: 7, bNot: 12.5 };
+// Nach dem Wiedereinscheren je fehlendem Meter Bremsweg 0,7 m/s² verzögern.
+// So baut er schon vor Adams Vollbremsung den nötigen Abstand auf (#541).
+const DRANG = { abstand: 10, b: 7, bNot: 12.5, reserve: 0.7 };
 const bremswegAdam = v => (v * v) / (2 * brakeDecel(2, 0));
 
 // so weit vor der letzten Ausfahrt einer endenden Autobahn kommen keine Fahrzeuge mehr hinzu und alle ordnen sich rechts ein

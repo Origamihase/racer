@@ -31,6 +31,8 @@ const AUGE = STREET.eyeY;
 // Hohes noch weiter hinten. Buden stehen quer auf dem Platz. Alle Orte zu planen dauerte eine Minute länger, darum prüfen ein paar am Ende, ob es noch stimmt
 const SEITE = { dorf: 23.4, stadt: 31.4, skyline: -39.7, hoch: -99.7, bude: 10.25 };
 const [VOR, VOR_BUDE] = [[60, 30, 12, 0, -6], [4, 0, -4]]; // so viele Meter vor dem Bauwerk
+// Zusätzliche Blicke. Jettingen: Hinter dem oberen Fenster eines Rundturms war es nur ein kurzes Stück weit offen (Fund von Codex, 2.1.2027, #680)
+const DAZU = { 'platz-Jettingen': [-6.5] };
 const w = 480;
 const puffer = { vorn: new Float32Array(w * w), rueck: new Float32Array(w * w), loch: new Uint8Array(w * w) };
 let fehler = 0;
@@ -91,8 +93,9 @@ for (const [name, seiten] of stellen) {
   // Am Fuß eines Burgbergs liegt im Spiel die Wiese
   const zaehlt = name.startsWith('burg') ? ([, y]) => y > 0.5 : undefined;
   for (const seit of seiten) {
-    const f = groesste(E, seit, { vor: bude ? VOR_BUDE : VOR, ab: nur ? 20 : ab, zaehlt, quer: bude });
-    blicke += (bude ? VOR_BUDE : VOR).length;
+    const vor = bude ? VOR_BUDE : [...VOR, ...(DAZU[name] ?? [])];
+    const f = groesste(E, seit, { vor, ab: nur ? 20 : ab, zaehlt, quer: bude });
+    blicke += vor.length;
     ok(!f || f.px < ab, `${name}, ${seit} m rechts der Straße: ${Math.round(f?.px)} Bildpunkte Himmel, bei ${f?.wo.join('/')} m, gesehen ${f?.d} m davor`);
     if (nur) console.log(name, seit, f ?? 'zu');
   }

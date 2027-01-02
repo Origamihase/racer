@@ -274,7 +274,7 @@ export const zentturm = davorFrei(bruchstein(teil(29, 17, 34, b => {
   // Links das helle Amtshaus mit dem langen Schieferdach, rechts die Mauer zur weißen Kirche
   const hof = mix(PUTZ.hell[1], FASSADE.weiss, 0.5);
   F.box(-9.9, 0, -11.6, 9, 11.8, 6, hof, { skip: 'tb' });
-  langdach(b, -14.4, -4.6, -11.6, 3, 11.8, 16.2, helmblau, 0.4);
+  langdach(b, -14.42, -4.6, -11.6, 3, 11.8, 16.2, helmblau, 0.4);
   b.at(-14.38, 0, -11.6, -PI / 2, () => F.extrude([[-3, 11.7], [3, 11.7], [0, 16]], -0.2, 0, hof, { caps: 'f' }));
   b.at(-9.9, 0, -8.6, 0, () => { for (const u of [-3.1, -0.3, 2.9]) for (const y of [3.4, 6.2, 9.2]) kleinfenster(b, u, y, 1, 1.5, STEIN.gelbsand, 2); F.extrude(arch(-1.7, 1.7, 0, 2.9, k), 0, 0.14, STEIN.gelbsand, { caps: 'f' }); F.extrude(arch(-1.7, 1.15, 0.01, 2.5, k), 0.145, 0.15, dunkel, EBEN); });
   F.box(6.2, 0, -10.6, 3.6, 15.2, 5, rotbraun, { skip: 'tb' });
@@ -285,7 +285,7 @@ export const zentturm = davorFrei(bruchstein(teil(29, 17, 34, b => {
   F.box(11.3, 0, -4.6, 6, 11.94, 3.4, gefach, { skip: 'tbk' }); // (bis knapp unter das Pultdach)
   b.dach(() => F.quad([8.1, 11.7, -2.6], [14.5, 11.7, -2.6], [14.5, 15, -6.25], [8.1, 15, -6.25], helmblau));
   beide(s => F.tri(...(s > 0 ? [[14.3, 11.7, -2.9], [14.3, 11.7, -6.25], [14.3, 14.7, -6.25]] : [[8.3, 11.7, -6.25], [8.3, 11.7, -2.9], [8.3, 14.7, -6.25]]), gefach));
-  b.at(11.3, 0, -2.9, 0, () => { F.extrude(arch(0.9, 3, 0, 4.3, k), 0, 0.14, FASSADE.zink, { caps: 'f' }); F.extrude(arch(0.9, 2.2, 0.01, 3.7, k), 0.145, 0.15, mix(LACK.tanne, LACK.graphit, 0.6), EBEN); for (let i = 0; i < (lod ? 0 : 9); i++) F.box(-2.7, 0.4 + i * 1.25, 0.02, i % 2 ? 0.95 : 0.6, 0.8, 0.1, FASSADE.zink, { skip: 'k', bottom: true }); });
+  b.at(11.3, 0, -2.9, 0, () => { F.extrude(arch(0.9, 3, 0, 4.3, k), 0, 0.14, FASSADE.zink, { caps: 'f' }); F.extrude(arch(0.9, 2.2, 0.01, 3.7, k), 0.145, 0.15, mix(LACK.tanne, LACK.graphit, 0.6), EBEN); for (let i = 0; i < (lod ? 0 : 9); i++) F.box(-2.68, 0.4 + i * 1.25, 0.02, i % 2 ? 0.95 : 0.6, 0.8, 0.1, FASSADE.zink, { skip: 'k', bottom: true }); });
 }), turmgrau, rotbraun));
 
 // ==== Alter Turm in Aldenhoven ============================================================================================================

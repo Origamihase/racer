@@ -146,7 +146,7 @@ export const GESCHICHTEN = {
     fakt: 'Peter Szaif entwarf das Wasserspiel für den August-Bebel-Platz in Wattenscheid.',
   },
   'Borken (Hessen)': {
-    mega: ['Hallo, Hintergasse!', 'Hier ist Hintergasse!'],
+    mega: ['Hallo, Hintergasse!', 'Grüße aus der Hintergasse!'],
     chat: ['Ein niedriger Ring aus Mauersteinen'],
     omi: ['Der alte Brunnen in der Gasse hat nur noch ein kurzes Rohr. Da bleibt der Blick frei.'],
     fakt: 'In Borkens Hintergasse steht ein niedriger, rund gemauerter Brunnen mit einem kurzen Metallrohr.',
@@ -1170,7 +1170,7 @@ export const GESCHICHTEN = {
     fakt: 'Grandscape in The Colony bewarb seinen Brunnen mit tanzendem Wasser und nächtlichen Projektionen.',
   },
   'Thun': {
-    mega: ['Hallo, Wasserträgerin!', 'Hier ist Wasserträgerin!'],
+    mega: ['Hallo, Wasserträgerin!', 'Grüße an die Wasserträgerin!'],
     chat: ['Der kleine Trog vor dem großen'],
     omi: ['Zwei Tröge hat die Wasserträgerin. Zum Glück muss sie nur das Gefäß oben tragen.'],
     fakt: 'Auf dem Thuner Brunnen zur Wasserträgerin steht die Figur hoch über dem Trog.',
