@@ -1049,6 +1049,9 @@ const GESTE_SPION = () => {
       this.text = text;
     }
   };
+  // (ein iPhone: Nur dort gibt das Spiel die Stimme in der Geste frei, speech.js nurNachGeste)
+  const kann = CSS.supports;
+  CSS.supports = (was, ...wert) => was === '-webkit-touch-callout' || kann.call(CSS, was, ...wert);
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () {
     if (!ids.has(this)) ids.set(this, `<audio> ${++n}`);

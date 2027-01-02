@@ -53,6 +53,12 @@ const jetzt = () => performance.now();
 /** So viele Millisekunden wartet unlock, bis eine neue Geste es wieder versuchen darf (der leere Satz meldete sich nicht). */
 const FREIGABE_WARTEN = 1000;
 /**
+ * Verlangt dieses Gerät speak() in einer Nutzer-Geste (unlock)? Das tun nur iPhone und iPad, dort aber in jedem Browser
+ * (WebKit, SpeechSynthesis.cpp: PLATFORM(IOS_FAMILY)). Ihr Kennzeichen ist -webkit-touch-callout: Das kennt kein anderer,
+ * auch Safari am Mac nicht, als der sich ein iPad ausgibt.
+ */
+const nurNachGeste = () => !!globalThis.CSS?.supports?.('-webkit-touch-callout', 'none') || /iP(hone|ad|od)/.test(globalThis.navigator?.userAgent ?? '');
+/**
  * Eine Folge BrunnenTV gehört der Sprachausgabe allein (Besitzer, 21.11.2026: Sie beginnt sofort, ihre Sätze kommen der
  * Reihe nach und ohne Unterbrechung, alles andere wartet dahinter). polite: so viele Sekunden darf ein Satz, der beim
  * Beginn einer Folge spricht, noch zu Ende sprechen – dann endet er; stale: wer so lange (Sekunden seit say) hinter
@@ -852,9 +858,16 @@ export class Speech {
    * onStart, der laufende Satz bleibt, und wartet einer, wartet der leere hinter ihm. (Audit 9, Befund BR2, 16.12.2026:
    * Das Spiel rief speak() nur aus der Spielschleife und aus Zeitgebern – auf dem iPhone blieben OMI, das Sprachstudio
    * und BrunnenTV stumm, und jeder Satz hielt die Warteschlange bis zum Sicherheitsnetz auf.)
+   * Nur dort (nurNachGeste), nie anderswo: Chrome unter Linux lehnt einen leeren Satz ab („synthesis-failed“), und danach
+   * bleibt jede Stimme stumm und meldet sich nicht mehr. (Code-Audit 11 R84-A215, 02.01.2027: Der leere Satz kam in jedem
+   * Browser. Mit einem echten Sprachdienst am echten Chrome 158 war vom ganzen Spiel kein Wort zu hören.)
    */
   unlock() {
     if (!this.supported || this.frei === true) return;
+    if (!nurNachGeste()) {
+      this.frei = true;
+      return;
+    }
     // (einer zur Zeit; meldet er sich nicht – auf dem iPhone, wenn diese Geste nicht als Geste zählte –, darf es eine
     // spätere Geste nach FREIGABE_WARTEN wieder versuchen)
     if (this.frei !== null && jetzt() - this.frei < FREIGABE_WARTEN) return;

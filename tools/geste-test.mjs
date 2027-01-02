@@ -7,6 +7,7 @@
 //    main.js ruft sie in der Geste – für Tippen, Klick und Taste.
 // 2. Die Freigaben selbst (Speech.unlock, Radio.unlock, Audio.unlockClip): still, an der Warteschlange vorbei, nur was
 //    gerade nichts spielt, und noch einmal, wenn eine Geste nicht als Geste zählte.
+//    Die Stimme nur auf iPhone und iPad: Der leere Satz machte Chrome unter Linux stumm (R84-A215, neun Geräte).
 // (Ob speak/play im Browser wirklich in einer echten Geste kommen, prüft die Klick-Probe, Zustand BR2.)
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -64,9 +65,15 @@ const BRAUCHT = /speechSynthesis\.speak\(|new window\.Audio\(|createElement\(\s*
 
 // --- 2a. Die Sprachausgabe ---------------------------------------------------------------------------------------------
 {
-  const saved = { window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance, perf: performance.now };
+  const saved = { window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance, perf: performance.now, css: globalThis.CSS, nav: Object.getOwnPropertyDescriptor(globalThis, 'navigator') };
+  /** Das Gerät: ob es -webkit-touch-callout kennt (nur iPhone und iPad), und wie es sich nennt. */
+  const alsGeraet = (ios, ua = '') => {
+    globalThis.CSS = { supports: (was) => ios && was === '-webkit-touch-callout' };
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: ua } });
+  };
   let uhr = 1000;
   performance.now = () => uhr;
+  alsGeraet(true);
   // eine Sprachausgabe wie auf dem iPhone: Ohne Freigabe verwirft sie speak() still (kein Ereignis); melden: ob sie
   // sich zu einem gesprochenen Satz meldet
   const engine = { spoken: [], melden: false, getVoices: () => [{ name: 'Anna', lang: 'de-DE' }], speak(u) {
@@ -106,10 +113,61 @@ const BRAUCHT = /speechSynthesis\.speak\(|new window\.Audio\(|createElement\(\s*
     const ohne = new Speech();
     ohne.unlock();
     ok(ohne.frei === null, 'Freigabe ohne Sprachausgabe');
+    // Den leeren Satz bekommen nur iPhone und iPad (speech.js nurNachGeste). Chrome unter Linux lehnt ihn ab, und danach
+    // ist die Sprachausgabe tot, ohne Ton und ohne Ereignis. (Code-Audit 11 R84-A215, 02.01.2027: so am echten Chrome
+    // 158 mit einem echten Sprachdienst gemessen. Auf jedem Gerät muss man den ersten Satz nach der Geste hören.)
+    const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+    const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+    const chrome = 'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0';
+    const GERAETE = [
+      ['Chrome unter Linux', false, false, `Mozilla/5.0 (X11; Linux x86_64) ${chrome} Safari/537.36`],
+      ['Edge unter Windows', false, false, `Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${chrome} Safari/537.36 Edg/158.0.0.0`],
+      ['Chrome auf Android', false, false, `Mozilla/5.0 (Linux; Android 10; K) ${chrome} Mobile Safari/537.36`],
+      ['Firefox', false, false, 'Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0'],
+      ['Safari am Mac', false, false, `${mac} Version/26.2 Safari/605.1.15`],
+      ['Safari auf dem iPhone', true, true, `${iphone} Version/26.2 Mobile/15E148 Safari/604.1`],
+      ['Chrome auf dem iPhone', true, true, `${iphone} CriOS/158.0.0.0 Mobile/15E148 Safari/604.1`],
+      ['ein iPad, das sich als Mac ausgibt', true, true, `${mac} Version/26.2 Safari/605.1.15`],
+      ['ein iPhone, das -webkit-touch-callout nicht mehr kennt', true, false, `${iphone} Version/40.0 Mobile/15E148 Safari/604.1`],
+    ];
+    for (const [wer, ios, callout, ua] of GERAETE) {
+      let inGeste = false;
+      let frei = false;
+      let tot = false;
+      const gehoert = [];
+      const rein = [];
+      globalThis.window = { speechSynthesis: { getVoices: () => [{ name: 'Anna', lang: 'de-DE' }], speak(s) {
+        rein.push(s.text);
+        frei ||= inGeste;
+        if (ios && !frei) return;
+        if (!ios && !s.text) {
+          tot = true;
+          s.onerror?.({ error: 'synthesis-failed' });
+        }
+        if (tot) return;
+        gehoert.push(s.text);
+        s.onstart?.({});
+        s.onend?.({});
+      }, cancel() {} } };
+      alsGeraet(callout, ua);
+      const neu = new Speech();
+      inGeste = true;
+      neu.unlock();
+      neu.unlock();
+      inGeste = false;
+      neu.say('Wir sind live.', 'board');
+      ok(gehoert.includes('Wir sind live.'), `${wer}: Nach der ersten Geste ist der erste Satz nicht zu hören (an die Stimme ging ${JSON.stringify(rein)})`);
+      ok(rein.filter((s) => !s).length === (ios ? 1 : 0), `${wer}: ${rein.filter((s) => !s).length} leere Sätze in der Geste`);
+      neu.stopAll();
+    }
+    console.log(`  Freigabe der Stimme auf ${GERAETE.length} Geräten: der leere Satz nur auf iPhone und iPad, der erste Satz auf jedem zu hören`);
   } finally {
     globalThis.window = saved.window;
     globalThis.SpeechSynthesisUtterance = saved.utt;
     performance.now = saved.perf;
+    globalThis.CSS = saved.css;
+    if (saved.nav) Object.defineProperty(globalThis, 'navigator', saved.nav);
+    else delete globalThis.navigator;
   }
 }
 
