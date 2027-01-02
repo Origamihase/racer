@@ -270,9 +270,11 @@ export class Input {
     this.lastDevice = 'keyboard';
     if (!a) return;
     // Fahrtasten nicht scrollen lassen (auch nicht mit ihren Wiederholungen), aber Leertaste und Pfeile auf sichtbaren
-    // Menü-Knöpfen dem Browser lassen
+    // Menü-Knöpfen dem Browser lassen. Die Buchstaben des Spiels gehören immer ihm: Wer in Firefox „Beim Tippen auf der
+    // Seite suchen“ eingeschaltet hat, bekam sonst mit jedem X, H oder V die Suchleiste, und sie nahm dem Wagen die
+    // Tastatur (Audit 11, R84-A212, 2.1.2027, im echten Firefox gemessen)
     const onButton = e.target && e.target.tagName === 'BUTTON' && e.target.offsetParent !== null;
-    if (DRIVE_KEYS.has(a) && !onButton) e.preventDefault();
+    if (/^Key/.test(e.code) || (DRIVE_KEYS.has(a) && !onButton)) e.preventDefault();
     if (repeat) return;
     this.codes.add(e.code);
     if (!this.keys.has(a)) this.pressed.add(a);

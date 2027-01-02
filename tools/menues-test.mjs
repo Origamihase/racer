@@ -747,6 +747,13 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
     // die Fahrtasten bleiben auch beim Halten dem Browser genommen (kein Scrollen)
     const a = ACTIONS[code];
     if (['left', 'right', 'gas', 'brake', 'horn'].includes(a)) ok(r2.defaultPrevented, `Fahrt: Wiederholung von ${code} scrollt`);
+    // und ebenso jeder Buchstabe, auf den das Spiel hört, auch an einem gewählten Knopf: Firefox öffnet mit „Beim Tippen
+    // auf der Seite suchen“ sonst bei jedem X, H oder V die Suchleiste, und sie nimmt dem Wagen die Tastatur (Audit 11,
+    // R84-A212, 2.1.2027). Esc, Enter und alles, worauf das Spiel nicht hört, behält der Browser
+    const knopf = key(code, { target: { tagName: 'BUTTON', offsetParent: body } });
+    new Input().onKey(knopf, true);
+    if (a && code.startsWith('Key')) ok(r.defaultPrevented && r2.defaultPrevented && knopf.defaultPrevented, `Fahrt: ${code} bleibt dem Browser, Firefox öffnet damit die Suchleiste`);
+    if (!a || a === 'confirm' || code === 'Escape') ok(!r.defaultPrevented && !r2.defaultPrevented && !knopf.defaultPrevented, `Fahrt: ${code} nimmt das Spiel dem Browser weg`);
   }
   // an einem gewählten Regler (die einzigen Eingabefelder des Spiels): Ton, Chat und Radio wirken wie überall, alles
   // andere behält der Regler (keine Spielaktion, nichts gehalten, kein preventDefault) – in einem Textfeld wirkt nichts
@@ -763,7 +770,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
         input.onKey(e, true);
         const soll = type === 'range' && GLOBAL_KEYS.has(ACTIONS[code]);
         const ist = input.pressed.has(ACTIONS[code]);
-        ok(ist === soll && (input.keys.size > 0) === soll && !e.defaultPrevented && !input.sk.edges.length, `Regler (${type}): ${code} ${ist ? 'löst ' + ACTIONS[code] + ' aus' : 'wirkt nicht'}${e.defaultPrevented ? ', preventDefault' : ''}${input.sk.edges.length ? ', lenkt' : ''}`);
+        ok(ist === soll && (input.keys.size > 0) === soll && e.defaultPrevented === soll && !input.sk.edges.length, `Regler (${type}): ${code} ${ist ? 'löst ' + ACTIONS[code] + ' aus' : 'wirkt nicht'}${e.defaultPrevented ? ', preventDefault' : ''}${input.sk.edges.length ? ', lenkt' : ''}`);
       }
     }
   }
