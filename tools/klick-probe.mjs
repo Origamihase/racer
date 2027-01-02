@@ -642,10 +642,11 @@ async function naviAmHandy() {
       return aus;
     };
   });
-  for (const [width, height] of [[568, 320], [640, 360], [667, 325], [740, 360], [844, 390], [360, 560], [390, 844]]) {
+  for (const [width, height] of [[500, 320], [568, 320], [640, 360], [667, 325], [740, 360], [844, 390], [360, 560], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await ruhe();
-    const aus = await page.evaluate(([namen, rahmen, orte]) => {
+    const eng = width === 500;
+    const aus = eng ? [] : await page.evaluate(([namen, rahmen]) => {
       const { ui } = __MA;
       const aus = [];
       for (const head of namen) {
@@ -672,7 +673,20 @@ async function naviAmHandy() {
         aus.push(...window.__kpText(ui.rahmenEl.querySelector('.rahmen-caption')));
       });
       for (const alt of ui.rahmenList.splice(0)) alt.el.remove();
-      // ein neues Ziel in der Zeile oben: „Neues Ziel:“ steht nur da, wo daneben der ganze Name Platz hat
+      return aus;
+    }, [namen, RAHMEN]);
+    aus.push(...await page.evaluate(([orte, eng]) => {
+      const { ui } = __MA;
+      const aus = [];
+      // Im kleinsten Querformat bleiben neben der Entfernung nur 35 px für
+      // den Ort, wenn gleichzeitig Ausfahrt und Wette zu sehen sind.
+      let hinweis;
+      if (eng) {
+        while (ui.notice) ui.notice.drop();
+        hinweis = ui.toast('🎲 Fahrrad_bw wettet 15 €: 3 Minuten ohne Kratzer und Rempler. Annehmen: Hupen (Leertaste)', 'info', 'wette');
+        ui.setTurn({ turn: 'exit', head: 'Frankfurt am Main', dist: 900, say: '900 m', no: 112, next: null, fork: 1 });
+      }
+      // Ein neues Ziel in der Zeile oben: „Neues Ziel:“ steht nur da, wo daneben der ganze Name Platz hat
       const ziel = {};
       const navi = Object.create(__MA.game.navi, { shown: { value: ziel }, target: { value: ziel }, distance: { value: '7.035\u00a0km' }, gebotText: { value: '90\u00a0€' }, bidder: { value: 'Kaffeekassenheld' } });
       const spiel = Object.create(__MA.game, { navi: { value: navi } });
@@ -682,13 +696,20 @@ async function naviAmHandy() {
         ui.lastHud = 0;
         ui.update(0.001, spiel);
         const { textContent: text, scrollWidth, clientWidth } = ui.naviTarget;
-        if (!text.includes(name)) aus.push(`„${name}“ fehlt in „${text}“`);
-        else if (scrollWidth > clientWidth + 1 && text.includes('Neues Ziel')) aus.push(`„${text}“ abgeschnitten`);
+        if (!clientWidth || !text.includes(name)) aus.push(`„${name}“ fehlt in „${text}“`);
+        else if (scrollWidth > clientWidth + 1 && (eng ? text !== name : text.includes('Neues Ziel'))) aus.push(`„${text}“ bei ${clientWidth} px abgeschnitten`);
+        if (eng && (!ui.naviKm.textContent.includes(navi.distance) || !ui.naviKm.clientWidth)) aus.push('Entfernung fehlt');
+      }
+      if (eng) {
+        hinweis.drop();
+        ui.setTurn(null);
+        ui.fitStrips();
+        if (!ui.naviTarget.textContent.startsWith('📍 ')) aus.push('Pin fehlt nach dem Hinweis');
       }
       if (getComputedStyle(ui.naviTarget).color !== 'rgb(255, 233, 173)') aus.push('der Name des neuen Ziels leuchtet nicht golden');
       ui.newsT = 0;
       return aus;
-    }, [namen, RAHMEN, orte]);
+    }, [eng ? ['Meldorf (Dithmarschen)', 'Würzburg'] : orte, eng]));
     if (aus.length) schlecht.push(`${width} × ${height}: ${aus.length}-mal, etwa ${aus.slice(0, 3).join(', ')}`);
   }
   await page.setViewportSize(vorher);
@@ -799,7 +820,8 @@ async function szenenAmHandy() {
   await page.touchscreen.tap(190, 210);
   await fahre(2);
   pruefe((await stand()).phase === 'angebot', 'Handy: Ein Tipp neben die Tafel beantwortet die Frage');
-  await page.tap('.kg-ja');
+  // Mit Softwaregrafik wartet Playwright auch am Automaten teils länger als 30 s auf eine stabile Schaltfläche.
+  await page.tap('.kg-ja', { timeout: LOS });
   klicks++;
   await fahre(2);
   pruefe((await stand()).tipp === 'ja', 'Handy: Ja kam nicht an');
@@ -839,8 +861,8 @@ async function szenenAmHandy() {
       pruefe((await stand()).phase === 'angebot', 'Gehaltene Lenktaste zählt als Tipp');
       await page.keyboard.up(eingabe);
       await page.keyboard.press(eingabe);
-    } else if (eingabe === 'Maus') await page.click('.kg-' + soll);
-    else await page.tap('.kg-' + soll);
+    } else if (eingabe === 'Maus') await page.click('.kg-' + soll, { timeout: LOS });
+    else await page.tap('.kg-' + soll, { timeout: LOS });
     klicks++;
     await page.evaluate(() => __MA.step(0.1, 1 / 30, false));
     pruefe((await stand()).tipp === soll, eingabe + ' Tipp fehlt: ' + soll);

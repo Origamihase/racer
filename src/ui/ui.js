@@ -420,7 +420,8 @@ export class UI {
     const bottom = this.subEl.parentNode;
     const rahmen = this.rahmenEl.firstElementChild;
     const view = W + 'x' + H + '|' + document.body.className + '|' + this.hud.className;
-    const keyTop = view + '|' + top.textContent + '|' + this.leftLaneEl.className + '|' + this.turnEl.className.replace(/ zwei| knapp/g, '');
+    const topKey = () => view + '|' + top.textContent + '|' + this.leftLaneEl.className + '|' + this.turnEl.className.replace(/ zwei| knapp/g, '');
+    const keyTop = topKey();
     const keySub = view + '|' + this.subEl.className.replace(/ enger?/g, '') + '|' + this.subEl.textContent + '|' + bottom.className + '|' + (rahmen ? rahmen.className : '');
     const hint = this.hintEl;
     const keyHint = hint.classList.contains('hidden') ? '' : view + '|' + hint.className.replace(/ enger?/g, '') + '|' + hint.textContent + '|' + this.infoEl.textContent;
@@ -466,7 +467,8 @@ export class UI {
       subMoved = bottom.style.maxWidth !== alt;
     }
     if (force || hintMoved || keyTop !== this.fitTopKey) {
-      this.fitTopKey = keyTop;
+      const ort = this.naviTarget;
+      if (this.naviOrt && ort.textContent === this.naviOrt) ort.textContent = '📍 ' + this.naviOrt;
       stufen(top, () => {
         this.turnReihen();
         const y = top.getBoundingClientRect().top;
@@ -474,6 +476,10 @@ export class UI {
         for (const e of top.querySelectorAll('.navi-line, .top-row > *, .notice > *')) if (e.offsetHeight) unten = Math.max(unten, y + e.offsetTop + e.offsetHeight);
         return unten > frei().top;
       }, ['eng', 'enger', 'ohne-gebot', 'ohne-next']);
+      // Bei 500 × 320 darf der Ort zunächst umbrechen. Erzwingt ein Hinweis die
+      // einzeilige Form, soll neben den Kilometern mehr stehen als „📍 …“.
+      if (this.naviOrt && ort.clientWidth && ort.scrollWidth > ort.clientWidth + 1) ort.textContent = this.naviOrt;
+      this.fitTopKey = this.naviOrt ? topKey() : keyTop;
       this.turnReihen();
     }
     if (force || subMoved || keySub !== this.fitSubKey) {
@@ -1581,6 +1587,7 @@ export class UI {
         // er da. Auf Handys quer hieß es sonst 3,6 s lang „📍 Neues Ziel: … · 7.035 km“, Code-Audit 11 R84-A193)
         if (news && t && first() > max) this.naviTarget.textContent = '📍 ' + t.name;
       }
+      this.naviOrt = t && this.naviTarget.textContent === '📍 ' + t.name ? t.name : '';
     }
     this.fitStrips();
   }
