@@ -180,6 +180,24 @@ for (const [von, nach] of [['Bingen am Rhein', 'Nürnberg'], ['Buxtehude', 'Gelb
 }
 assert.ok(durchquert.size >= 3, 'Nur ' + durchquert.size + ' Namen auf den Routen, die Strecken prüfen nichts mehr');
 
+// Zieht jemand das Fenster mit der offenen Karte auf einen schärferen Bildschirm, ändert sich nur die Punktdichte, keine
+// Größe. Die Karte zeichnet trotzdem gleich schärfer (Audit 11, R84-A216, 2.1.2027: Sie blieb unscharf, bis man sie schloss).
+{
+  const m = new MapScreen();
+  m.canvas = node('canvas');
+  m.root = { getBoundingClientRect: () => ({ width: 1280, height: 720 }) };
+  m.updateTripLabels();
+  m.resize();
+  m.draw = () => (m.need = false);
+  const breit = [];
+  for (const dpr of [1, 1.5, 2, 3, 1]) {
+    window.devicePixelRatio = dpr;
+    m.frame(0);
+    breit.push(m.canvas.width);
+  }
+  assert.deepEqual(breit, [1280, 1920, 2560, 2560, 1280], 'Karte folgt der Punktdichte nicht');
+}
+
 const navi = new NaviScreen();
 const p = { x: 3, y: 1 };
 assert.equal(navi.routeDistance2({ pts: [0, 0, 5, 0] }, p), 1);

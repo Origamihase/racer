@@ -29,6 +29,8 @@ const MIN_SCALE = 2.6; // auf dem Handy ggf. weiter hinaus (resize)
 const MAX_SCALE = 9000; // Straßen in den Orten
 const HOME = 'Erlensee'; // Start, falls keiner genannt ist: von hier misst die Ortskarte ohne laufende Fahrt
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+/** Höchstens zwei Bildpunkte je CSS-Bildpunkt: Auf Handys mit DPR 3 reicht das und hält 60 Bilder je Sekunde. */
+const punktdichte = () => clamp(window.devicePixelRatio || 1, 1, 2);
 
 function el(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -326,8 +328,7 @@ export class MapScreen {
     // Auch im Hochformat reicht die letzte Stufe von Nordamerika bis Japan.
     this.worldScale = clamp(Math.min(this.w / 310, (this.h - 150) / 124), 1, MIN_SCALE);
     this.minScale = this.worldScale;
-    // höchstens zwei Bildpunkte je CSS-Bildpunkt: auf Handys mit DPR 3 reicht das und hält 60 Bilder je Sekunde
-    this.ps = clamp(window.devicePixelRatio || 1, 1, 2);
+    this.ps = punktdichte();
     this.canvas.width = Math.round(this.w * this.ps);
     this.canvas.height = Math.round(this.h * this.ps);
     this.need = true;
@@ -757,6 +758,8 @@ export class MapScreen {
     this.age = (this.age || 0) + dt;
     if ((moving || this.age > 8) && !this.hint.classList.contains('gone')) this.hint.classList.add('gone');
     if (!this.placed) return;
+    // steht das Fenster jetzt auf einem schärferen Bildschirm, ändert sich nur das und keine Größe: resize käme von selbst nicht
+    if (this.ps !== punktdichte()) this.resize();
     if (!moving && !this.need && this.done) {
       // in Ruhe: die Beschriftung der Nachbarstufen vorbereiten (Zoomen ruckelt dann nicht)
       const b = bucketOf(this.scale);
