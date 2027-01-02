@@ -34,7 +34,7 @@ import { fileURLToPath } from 'node:url';
 import { mulberry32 } from '../src/util.js';
 import { Tabs, TAB_LOCK } from '../src/main/tabs.js';
 import { speicherFehlt } from '../src/ui/speicherhinweis.js';
-import { loadSave, resetSave, refundMegafon, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN, countEpisode } from '../src/save.js';
+import { loadSave, resetSave, refundMegafon, SAVE_KEY, PENDING_LIVE_MS, SETTLED_MAX, DEFAULT_SAVE, VV_SPAN, countEpisode } from '../src/save.js';
 import { upcomingStart } from '../src/game/starts.js';
 import { STAMM } from '../src/data.js';
 import { stempelStream } from '../src/game/gedaechtnis.js';
@@ -635,6 +635,93 @@ for (const mode of MODES) {
     await w.act(a, () => a.interim());
     await w.act(a, () => a.end());
     await finish(w, `${L}, F5 und nächster Stream`);
+  }
+  // #543: B lädt bei laufendem Stream wiederholt neu. A kann seine bereits gebuchte Fahrt erst danach
+  // abrechnen. Sie darf weder beim eigenen Ende noch beim Wechsel zu einem neuen Stream in B doppelt zählen.
+  const grenzen = [SETTLED_MAX - 1, SETTLED_MAX, SETTLED_MAX + 1].flatMap((anzahl) => [55.63, -44.18].map((betrag) => ({ anzahl, betrag })));
+  for (const { anzahl, betrag } of grenzen) {
+    const wechsel = anzahl > SETTLED_MAX;
+    const w = new Welt(mode);
+    const fall = `${L}, ${betrag} €, A angehalten, B lädt ${anzahl} Mal neu, Ende durch ${wechsel ? 'Tabwechsel' : 'A'}`;
+    const a = await w.open('a');
+    await w.act(a, () => {
+      a.start();
+      a.drive(betrag, 10000, () => 0);
+    });
+    await w.freeze(a);
+    let b = await w.open('b0');
+    for (let i = 1; i <= anzahl; i++) {
+      await w.act(b, () => {
+        b.start();
+        b.drive(1.11, 1000, () => 1);
+        b.interim();
+      });
+      b = await w.reload(b, 'b' + i);
+      await w.idle();
+    }
+    const s = stored();
+    ok(!s.pending && near(s.wallet, betrag + anzahl * 1.11) && s.stats.runs === anzahl + 1, `${fall}: Stand vor dem Fortsetzen falsch`);
+    if (wechsel) await w.act(b, () => {
+      b.start();
+      b.drive(4.44, 500);
+      b.interim();
+    });
+    await w.thaw(a);
+    await w.fresh(a);
+    ok(a.game.open === !wechsel, `${fall}: falscher Tab beendet`);
+    await w.act(a, () => {
+      a.drive(1.15, 200);
+      a.end();
+    });
+    await w.idle();
+    await finish(w, fall);
+  }
+  // #543: Der erste Tab kehrt aus dem Zurück-Cache zurück. Die Seiten des zweiten Tabs
+  // wurden für die Rückkehr vorgemerkt und haben deshalb kein gone geschrieben.
+  for (const { anzahl, betrag } of grenzen) {
+    const w = new Welt(mode);
+    const fall = `${L}, ${betrag} €, A kehrt nach ${anzahl} Seitenwechseln in B zurück`;
+    const a = await w.open('a');
+    await w.act(a, () => {
+      a.start();
+      a.drive(betrag, 10000, () => 0);
+    });
+    await w.cacheIn(a);
+    const seiten = [];
+    for (let i = 0; i < anzahl; i++) {
+      const b = await w.open('b' + i);
+      await w.act(b, () => {
+        b.start();
+        b.drive(1.11, 1000, () => 1);
+        b.interim();
+      });
+      await w.cacheIn(b);
+      seiten.push(b);
+    }
+    const c = await w.open('c');
+    await w.act(c, () => {
+      c.start();
+      c.interim();
+      c.end();
+    });
+    await w.idle();
+    const s = stored();
+    ok(!s.pending && near(s.wallet, betrag + anzahl * 1.11) && s.stats.runs === anzahl + 2, `${fall}: Stand vor der Rückkehr falsch`);
+    await w.cacheOut(a);
+    await w.act(a, () => {
+      a.drive(1.15, 200, () => 1);
+      a.end();
+    });
+    await w.idle();
+    // Auch beim Wiederöffnen weiterer Seiten darf A keinen noch benötigten Beleg verdrängt haben.
+    if (anzahl > SETTLED_MAX) {
+      for (const b of seiten) {
+        await w.cacheOut(b);
+        await w.act(b, () => b.end());
+        await w.idle();
+      }
+    }
+    await finish(w, fall);
   }
   // ZS1: Tab zu und binnen 45 s wieder geöffnet (neue Kennung)
   {

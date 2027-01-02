@@ -22,10 +22,11 @@ export const PENDING_LIVE_MS = 45000;
  * Buchung desselben Streams – der Tab selbst am Ende, oder ein weiterer Tab mit dessen späterem Zwischenstand – bucht
  * nur noch den Rest, und der Stream zählt einmal. So zählt kein Euro und kein Meter doppelt, wer auch immer zuerst
  * bucht und in welcher Reihenfolge die Tabs davon erfahren. Seit der Folge zu Audit 9 (17.12.2026) steht auch jeder
- * fertig gebuchte Stream hier (fin). Höchstens SETTLED_MAX Teilbuchungen und SETTLED_MAX fertig gebuchte, je die
- * jüngsten (trimSettled): Die Tabs der älteren laufen längst nicht mehr.
+ * fertig gebuchte Stream hier (fin). Für abgeschlossene, abgemeldete und alte
+ * Buchungen behält trimSettled je die jüngsten SETTLED_MAX. Für noch offene Seiten gilt OFFEN_MAX.
  */
 export const SETTLED_MAX = 8;
+const OFFEN_MAX = 500;
 
 /** So viele zuletzt gehörte Durchsagen merkt sich der Spielstand (gehoert, rund 3 KB): etwa fünf Streams. */
 export const GEHOERT_MAX = 400;
@@ -64,7 +65,7 @@ export const DEFAULT_SAVE = {
   // (settlePending); null: kein Stream offen
   pending: null,
   // gebuchte Streams (SETTLED_MAX): von anderen Tabs teilweise gebuchte (ihr Zwischenstand, at: seine Zeit) und fertig
-  // abgerechnete (fin) – [{ tab, since, money, distance, naviReached, crashes, at?, fin? }]
+  // abgerechnete (fin) – [{ tab, since, money, distance, naviReached, crashes, at?, lk?, gone?, fin? }]
   settled: [],
   // so viel änderte der zuletzt abgebrochene Stream am Guthaben (settlePending), bis zur nächsten Fahrt sagt es der Titel;
   // null: nichts
@@ -262,7 +263,7 @@ export function parseSave(raw) {
       megafonNote: zahl(data.megafonNote) ?? DEFAULT_SAVE.megafonNote,
       album: cleanAlbum(data.album),
       pending: cleanStream(data.pending),
-      settled: cleanSettled(data.settled),
+      settled: leseBelege(data),
       streamNote: cleanNote(data.streamNote),
       start: typeof data.start === 'string' ? data.start : null,
       startNext: typeof data.startNext === 'string' ? data.startNext : null,
@@ -291,6 +292,7 @@ export function parseSave(raw) {
       vv: cleanVv(data.vv),
       n: Number.isInteger(data.n) && data.n >= 0 ? data.n : 0,
     };
+    delete save.settledV2;
     for (const k of RETIRED.top) delete save[k];
     for (const k of RETIRED.best) delete save.best[k];
     for (const k of RETIRED.stats) delete save.stats[k];
@@ -360,23 +362,31 @@ const settledEntry = (s, fin = false) => ({
   naviReached: s.naviReached,
   crashes: s.crashes,
   ...(Number.isFinite(s.at) ? { at: s.at } : {}),
-  ...(fin ? { fin: true } : {}),
+  // lk kennzeichnet einen Zwischenstand aus dem Spiel mit Teilbuchungen. Auch ohne Web Locks kann
+  // die Seite aus dem Zurück-Cache wiederkommen. fin und gone lösen den offenen Beleg ab.
+  ...(fin ? { fin: true } : s.gone ? { gone: true } : s.lk === 1 ? { lk: 1 } : {}),
 });
 
-/**
- * settled kürzen: die jüngsten SETTLED_MAX Teilbuchungen und die jüngsten SETTLED_MAX fertig gebuchten (fin), jede Art
- * für sich. Jeder fertige Stream steht jetzt hier – zählten sie mit, verdrängten sie nach wenigen Neustarts die
- * Teilbuchung eines Tabs, der eingefroren noch Stunden später endet; gingen sie zuerst, fiele nach acht abgebrochenen
- * Streams (F5, Absturz: ihre Teilbuchung wird nie fertig) jeder neue gleich wieder heraus, und bucht ein anderer Tab im
- * selben Augenblick seinen Zwischenstand, zählte der Stream doppelt (Durchsicht der Folge zu Audit 9, 17.12.2026).
+/** Nach acht Neuladungen oder Seitenwechseln in B fehlte beim Fortsetzen in A der Beleg für die schon
+ * bezahlte Fahrt (#543). Eigene Plätze für offene Seiten, auch für den Zurück-Cache. Beim harten Schließen
+ * ohne Abmeldung bleiben solche Belege liegen, daher auch dort nur die jüngsten OFFEN_MAX behalten.
  */
-function trimSettled(list) {
-  const fin = list.filter((e) => e.fin).slice(-SETTLED_MAX);
-  const teil = list.filter((e) => !e.fin).slice(-SETTLED_MAX);
-  return list.filter((e) => fin.includes(e) || teil.includes(e));
+function belegGruppen(list) {
+  return [
+    [list.filter((e) => e.fin), SETTLED_MAX],
+    [list.filter((e) => e.gone), SETTLED_MAX],
+    [list.filter((e) => !e.fin && !e.gone && !e.lk), SETTLED_MAX],
+    [list.filter((e) => e.lk), OFFEN_MAX],
+  ];
 }
 
-/** Die gemerkten Buchungen (settled): nur brauchbare Einträge, höchstens SETTLED_MAX je Art (trimSettled). */
+function trimSettled(list) {
+  if (list.length <= SETTLED_MAX) return list;
+  const keep = new Set(belegGruppen(list).flatMap(([gruppe, max]) => gruppe.slice(-max)));
+  return list.filter((e) => keep.has(e));
+}
+
+/** Die gemerkten Buchungen (settled): nur brauchbare Einträge, nach denselben Regeln wie beim Buchen. */
 export function cleanSettled(raw) {
   if (!Array.isArray(raw)) return [];
   const out = [];
@@ -385,6 +395,37 @@ export function cleanSettled(raw) {
     if (s && s.tab && Number.isFinite(s.since)) out.push(settledEntry(s, e.fin === true));
   }
   return trimSettled(out);
+}
+
+const belegId = (e) => e.tab + '|' + e.since;
+
+// Ältere Tabs schreiben höchstens acht Teilbuchungen zurück, ohne lk und gone. Sie reichen ihnen
+// unbekannte Felder durch. Darum liegt die vollständige Liste nur im Speicherformat zusätzlich zum
+// kurzen Ausschnitt für diese Tabs. Im Spiel gibt es weiterhin genau eine Liste und je Fahrt einen Beleg.
+function mitBelegen(save) {
+  if (!Array.isArray(save.settled) || !save.settled.some((e) => e?.lk || e?.gone)) return save;
+  const list = cleanSettled(save.settled);
+  const teil = list.filter((e) => !e.fin).slice(-SETTLED_MAX);
+  return { ...save, settled: list.filter((e) => e.fin || teil.includes(e)), settledV2: list };
+}
+
+function leseBelege(data) {
+  const alt = cleanSettled(data.settled);
+  if (!Array.isArray(data.settledV2)) return alt;
+  const alle = new Map(cleanSettled(data.settledV2).map((e) => [belegId(e), e]));
+  // Ein alter Tab kann inzwischen selbst eine Fahrt gebucht oder beendet haben.
+  for (const e of alt) {
+    const k = belegId(e);
+    const b = alle.get(k);
+    if (b && !e.fin) {
+      if (b.fin || spaeter(b, e)) continue;
+      if (b.lk && !e.gone) e.lk = 1;
+    }
+    if (gleich(b, e)) continue;
+    alle.delete(k);
+    alle.set(k, e);
+  }
+  return trimSettled([...alle.values()]);
 }
 
 /** Was von Stream s (tab, since) schon gebucht ist (settled), sonst null. */
@@ -405,7 +446,12 @@ function markSettled(save, s, fin = false) {
  * gleich weit der mit der späteren Zeit. (Nicht zuerst nach der Zeit: Nach einer zurückgestellten Uhr hieß sonst der
  * frühere der spätere, ZT8; Folge zu Audit 9, 17.12.2026.)
  */
-const spaeter = (x, y) => (x.distance !== y.distance ? x.distance > y.distance : Number.isFinite(x.at) && Number.isFinite(y.at) && x.at > y.at);
+function spaeter(x, y) {
+  if (x.distance !== y.distance) return x.distance > y.distance;
+  // Zwei Zwischenstände in derselben Millisekunde. Die Abmeldung der Seite gilt endgültig.
+  if (x.at === y.at) return x.gone === true && !y.gone;
+  return Number.isFinite(x.at) && Number.isFinite(y.at) && x.at > y.at;
+}
 
 /**
  * Stream s buchen – nur, was davon noch nicht gebucht ist (settledPart): Geld, Strecke, Ziele und Rempler als Rest,
@@ -751,23 +797,17 @@ function zaehler(b, o, t) {
  * denselben Stream im selben Augenblick gebucht, stand er sonst zweimal im Guthaben; trug ein Tab seine Abrechnung, die
  * nur den Rest nach der Teilbuchung eines dritten Tabs buchte, auf einen Stand ohne diese Teilbuchung nach, fehlte sie).
  * Fehlt der Eintrag in theirs, kannte theirs den Stream nicht – außer er ist dort aus der Liste gefallen (trimSettled:
- * die Liste einer Art ist voll, und jeder darin ist jünger): Dann gilt er als unverändert. Einer der beiden Arten, nicht
- * nur seiner: Eine Teilbuchung in base kann in theirs inzwischen fertig gebucht und aus der Liste der fertigen gefallen
- * sein. (Kannte theirs ihn wirklich nicht, fehlte die Teilbuchung im Guthaben – dazu müsste der Tab, der theirs schrieb,
- * acht jüngere Streams fertig gebucht haben, ohne die Teilbuchung je gelesen zu haben; zweite Durchsicht, 17.12.2026,
- * nicht nachgestellt.)
+ * die Liste einer Art ist voll, und jeder darin ist jünger). Eine Teilbuchung aus base kann in theirs mittlerweile
+ * als verlassen oder fertig gebucht gelten und aus der entsprechenden Liste gefallen sein. Dann gilt sie als
+ * unverändert. Das setzt voraus, dass der andere Tab vor acht jüngeren Buchungen die Teilbuchung gelesen hat.
  */
 function settledMerge(B, ours, theirs, out) {
-  const id = (e) => e.tab + '|' + e.since;
-  const vorher = new Map(cleanSettled(B.settled).map((e) => [id(e), e]));
-  const hier = new Map(cleanSettled(ours.settled).map((e) => [id(e), e]));
+  const vorher = new Map(cleanSettled(B.settled).map((e) => [belegId(e), e]));
+  const hier = new Map(cleanSettled(ours.settled).map((e) => [belegId(e), e]));
   const list = cleanSettled(out.settled);
-  const drueben = new Map(list.map((e) => [id(e), e]));
+  const drueben = new Map(list.map((e) => [belegId(e), e]));
   const null0 = { money: 0, distance: 0, naviReached: 0, crashes: 0 };
-  const gefallen = (b) => [true, false].some((fin) => {
-    const art = list.filter((x) => !!x.fin === fin);
-    return art.length >= SETTLED_MAX && art.every((x) => x.since > b.since);
-  });
+  const gefallen = (b) => belegGruppen(list).some(([art, max]) => art.length >= max && art.every((x) => x.since > b.since));
   for (const [k, o] of hier) {
     const b = vorher.get(k);
     if (gleich(o, b)) continue;
@@ -783,9 +823,13 @@ function settledMerge(B, ours, theirs, out) {
     st.crashes = num(st.crashes) + mehr('crashes');
     // (gezählt ist er, wo es einen Eintrag gibt: ours zählte ihn, wenn base ihn nicht kannte, theirs, wenn es ihn kennt)
     st.runs = num(st.runs) + (b ? 1 : 0) - (t ? 1 : 0);
-    const i = list.findIndex((x) => id(x) === k);
-    if (i >= 0) list[i] = e;
-    else list.push(e);
+    const i = list.findIndex((x) => belegId(x) === k);
+    // Wie markSettled den erneuerten Beleg hinten einordnen. Bliebe er an der alten Stelle,
+    // fiele gerade die neue Abrechnung aus einer vollen Gruppe heraus. Ein alter oder bereits
+    // enthaltener Zwischenstand behält dagegen seinen Platz.
+    if (i >= 0 && gleich(list[i], e)) continue;
+    if (i >= 0) list.splice(i, 1);
+    list.push(e);
   }
   out.settled = trimSettled(list);
 }
@@ -946,7 +990,7 @@ export function storeSave(save, buch = null) {
     save.vv = buch.vv;
     save.n = buch.n;
   }
-  const json = JSON.stringify(save);
+  const json = JSON.stringify(mitBelegen(save));
   // Ist der Speicher voll, weichen erst Bilder des Albums: Guthaben und Rekorde gehen vor
   for (let tries = 0; ; tries++) {
     try {
