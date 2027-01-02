@@ -1,5 +1,11 @@
 # Übergabe für Claude Code
 
+## Schaden bei gerader Fahrt · #541
+
+[Auftrag für Lauf 80](https://github.com/Origamihase/racer/issues/541#issuecomment-8299711192). Die rechteckigen Kästen meldeten schon vor dem Kontakt der Stoßfänger Schaden. Lenkte nur der Nachbar, fehlte sein Winkel. Außerdem konnte ein langer Zeitschritt die Grenze zwischen Auffahren und Streifen überspringen. Jetzt prüfen Verkehr und Gegenverkehr dieselben Umrisse. Bei gerader Annäherung entscheidet der Kontakt an dieser Grenze über die Trefferseite. Zum Trennen zählt weiterhin die tatsächliche Überdeckung.
+
+`gegenabbiegen` prüft 72 Begegnungen in Hanau und Kassel mit Schadenspunkten und Rechnung. `ueberholkontakt` prüft Bremsen, Rückwärtsfahrt, beide Seiten und den schrägen Lkw. `verkehrski` misst den Abstand am gedrehten Lkw und prüft beim Sportwagen leichte und volle Bremsung. Zusätzlich 4.704 Auffahrversuche mit festen und wechselnden Bildzeiten gegen 1-ms-Schritte verglichen, alle Trefferseiten stimmen überein. Offen bleibt der gemeinsame Prüflauf.
+
 ## Liedwechsel und Empfang im Radio · #541
 
 Wenn der Stream während der Abschlussansage endete oder neu begann, konnte der Rückruf die Ansage des nächsten Liedes noch für den alten Stream planen. Das Radio wartete dann bis zu 45 Sekunden. Beim Streamwechsel gibt der Rückruf das Lied jetzt direkt frei. Nach genau einer Minute Empfang bleibt die Adresse eines Live-Senders trotz Rundungsfehler erhalten.

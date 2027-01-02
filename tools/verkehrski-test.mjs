@@ -1196,6 +1196,20 @@ if (!TEIL || TEIL === 3) {
  * Zahlen in den Grenzen tragen ihre Herkunft; „gemessen“ heißt: mit `--teil=4 --zahlen` am 17.12.2026.
  */
 function teil4() {
+  // Auf jeder Achse beider Wagen die Strecke zwischen ihren gedrehten Kästen.
+  // Die größte Lücke genügt, damit auch die Ecken aneinander vorbeikommen.
+  function abstand(p, c) {
+    let frei = -Infinity;
+    for (const winkel of [p.yaw, c.gier]) {
+      for (const a of [winkel, winkel + Math.PI / 2]) {
+        const r = (o, g) => (Math.abs(Math.cos(a - g)) * o.w + Math.abs(Math.sin(a - g)) * o.len) / 2;
+        const d = (c.x - p.x) * Math.cos(a) - (c.s - p.s) * Math.sin(a);
+        frei = Math.max(frei, Math.abs(d) - r(p, p.yaw) - r(c, c.gier));
+      }
+    }
+    return frei;
+  }
+
   console.log('4. Gebaute Lagen:');
   const { FAHRER, fahrerFuer } = F;
   const DT = 1 / 60;
@@ -1482,20 +1496,6 @@ function teil4() {
     ok(schief.probe === 1 && gerade.probe === 0, fall + ' Gegenprobe an der Ecke des Hecks');
   }
   {
-    // Auf jeder Achse beider Wagen die Strecke zwischen ihren gedrehten Kästen.
-    // Die größte Lücke genügt, damit auch die Ecken aneinander vorbeikommen.
-    function abstand(p, c) {
-      let frei = -Infinity;
-      for (const winkel of [p.yaw, c.gier]) {
-        for (const a of [winkel, winkel + Math.PI / 2]) {
-          const r = (o, g) => (Math.abs(Math.cos(a - g)) * o.w + Math.abs(Math.sin(a - g)) * o.len) / 2;
-          const d = (c.x - p.x) * Math.cos(a) - (c.s - p.s) * Math.sin(a);
-          frei = Math.max(frei, Math.abs(d) - r(p, p.yaw) - r(c, c.gier));
-        }
-      }
-      return frei;
-    }
-
     // #541. Bei einem Spurwechsel reichen die Ecken schon vor die Flanke
     // von Mini Adam, obwohl zwischen den ungedrehten Wagen noch Platz ist.
     for (const hz of [20, 30, 60]) {
@@ -2428,7 +2428,7 @@ function teil4() {
   // dem er sich neu entscheidet, zählen nicht: Den kennt keine Vorschau.)
   {
     const zieht = (Verkehr) => {
-      const P = adam(0, 2.5, 0);
+      const P = { ...adam(0, 2.5, 0), yaw: 0 };
       const B = buehne({ Verkehr, spieler: P });
       const lkw = B.auto(-40, 2, 0, { kind: 'lkw', wunsch: 85 });
       // (sein Bug 0,3 m vor Mini Adams Heck, zur Seite schon 30 % des Wechsels: seitlich an ihm vorbei)
@@ -2443,13 +2443,14 @@ function teil4() {
         ch.bis = bis;
         return x;
       };
-      let luft = Infinity;
+      let luft = Infinity, frei = Infinity;
       let rempler = 0;
       let zurueck = 0;
       let vorbei = Infinity;
       const sagen = [];
       B.spiele(150, (t, ev) => {
         const ch = lkw.change;
+        frei = Math.min(frei, abstand(P, lkw));
         const rueck = !!(ch && ch.rueck);
         if (rueck) zurueck += DT;
         if (Math.abs(lkw.s - P.s) < (lkw.len + P.len) / 2) luft = Math.min(luft, Math.abs(lkw.x - P.x) - (lkw.w + P.w) / 2);
@@ -2467,7 +2468,7 @@ function teil4() {
       });
       const fertig = sagen.filter((o) => typeof o.ist === 'number');
       const daneben = (was) => Math.max(0, ...fertig.map((o) => Math.abs(o[was] - o.ist)));
-      return { luft, rempler, zurueck, vorbei, n: fertig.length, neu: daneben('neu'), ohne: daneben('ohne') };
+      return { luft, frei, rempler, zurueck, vorbei, n: fertig.length, neu: daneben('neu'), ohne: daneben('ohne') };
     };
     class ZiehtBlindZurueck extends LaborVerkehr {
       zurueckBis() {
@@ -2476,11 +2477,12 @@ function teil4() {
     }
     const r = zieht(LaborVerkehr);
     const g = zieht(ZiehtBlindZurueck);
-    zeige(`Lkw neben Mini Adams Heck zieht zurück: ${f1(r.zurueck)} s lang, engste Luft zur Seite ${f1(r.luft, 2)} m, ${r.rempler} Rempler, nach ${f1(r.vorbei)} s vorbei (blind zurück: ${f1(g.luft, 2)} m, ${g.rempler} Bilder mit Rempler); Vorschau dabei ${f1(r.neu, 2)} m daneben (ohne das Maß ${f1(r.ohne, 2)} m, ${r.n} Vorhersagen)`);
+    zeige(`Lkw neben Mini Adams Heck zieht zurück: ${f1(r.zurueck)} s lang, engste Luft zur Seite ${f1(r.luft, 2)} m, ${r.rempler} Rempler, nach ${f1(r.vorbei)} s vorbei (blind zurück: ${f1(g.frei, 2)} m, ${g.rempler} Bilder mit Rempler); Vorschau dabei ${f1(r.neu, 2)} m daneben (ohne das Maß ${f1(r.ohne, 2)} m, ${r.n} Vorhersagen)`);
     // (0,2 m: AUS.luft in traffic.js sind 0,25 m – so viel hält er auch beim Vorbeiziehen; die Kette braucht eine
     // halbe Minute, eine ganze danach ist er lange vorbei)
     ok(r.zurueck > 1 && r.luft >= 0.2 && r.rempler === 0 && r.vorbei < 120, `Zurückziehen neben Mini Adam: ${f1(r.zurueck)} s zurückgezogen, engste Luft ${f1(r.luft, 2)} m, ${r.rempler} Rempler, vorbei nach ${f1(r.vorbei)} s`);
-    ok(g.luft < 0 && g.rempler > 0, `Zurückziehen neben Mini Adam, Gegenprobe (zieht blind zurück): engste Luft ${f1(g.luft, 2)} m, ${g.rempler} Rempler – die Lage führt ihn nicht an Mini Adams Heck`);
+    ok(r.frei > 0, 'Lkw muss auch gedreht frei sein');
+    ok(g.frei < 0 && g.rempler > 0, `Zurückziehen neben Mini Adam, Gegenprobe (zieht blind zurück): engste Luft ${f1(g.frei, 2)} m, ${g.rempler} Rempler – die Lage führt ihn nicht an Mini Adams Heck`);
     // (eine Handbreit: 0,15 m, wie bei der Vorschau im Kriechen und Warten)
     ok(r.n >= 8 && r.neu < 0.15, `Vorschau für die Kamera beim Zurückziehen: ${f1(r.neu, 2)} m daneben (${r.n} Vorhersagen)`);
     ok(r.ohne > 0.3, `Vorschau beim Zurückziehen, Gegenprobe (ohne das Maß, wie weit er zurückkann): nur ${f1(r.ohne, 2)} m daneben – die Lage unterscheidet die beiden Rechnungen nicht`);
@@ -2554,7 +2556,7 @@ function teil4() {
   // Mini Adam bremst, sobald der Hintermann nach links zieht (#541). Nach 2,15 s traf der Sportwagen
   // noch die Ecke seines Hecks. Der Lkw muss nach der Vollbremsung wieder loskommen.
   {
-    const ausweichen = (Verkehr, lkw, fern = false) => {
+    const ausweichen = (Verkehr, lkw, fern = false, bremse = 0.65) => {
       const kmh = lkw ? 60 : 65;
       const spur = lkw ? 3 : 1;
       const fps = lkw ? 60 : 20;
@@ -2570,7 +2572,7 @@ function teil4() {
         const t = i / fps;
         const s = c.s;
         const v = c.speed - c.vz;
-        p.update(1 / fps, { steer: 0, brake: t <= 0.8 ? 0 : fern ? 0.2 : lkw ? 1 : 0.65 }, { wet: 0 });
+        p.update(1 / fps, { steer: 0, brake: t <= 0.8 ? 0 : fern ? 0.2 : lkw ? 1 : bremse }, { wet: 0 });
         const ev = B.tr.update(1 / fps, t, p, B.env);
         sprung = Math.max(sprung, Math.abs(c.s - s - (v + c.speed - c.vz) / (2 * fps)));
         if (ev.some(e => e.type === 'crash')) return { sprung, rempler: t };
@@ -2598,7 +2600,11 @@ function teil4() {
       zeige(meldung);
       ok(r.drueben < (lkw ? 60 : 7) && r.sprung < 0.05, meldung);
     }
-    ok(ausweichen(OhneBremsung, false).rempler > 0, 'Ausscheren ohne Reaktion auf die Bremsung: Der Sportwagen trifft Adam nicht');
+
+    const voll = ausweichen(LaborVerkehr, false, false, 1);
+    ok(voll.drueben < 7 && voll.sprung < 0.05, 'Ausscheren bei Vollbremsung');
+    ok(ausweichen(OhneBremsung, false).drueben < 7, 'Bei 65 Prozent Bremsung bleiben die Ecken frei');
+    ok(ausweichen(OhneBremsung, false, false, 1).rempler > 0, 'Ausscheren ohne Reaktion auf die Bremsung: Der Sportwagen trifft Adam nicht');
     // Mit 70 m Vorsprung und leichter Bremsung schafft Adam Platz, bevor der Sportwagen ihn einholt.
     const fern = ausweichen(LaborVerkehr, false, true);
     const frei = ausweichen(OhneBremsung, false, true);

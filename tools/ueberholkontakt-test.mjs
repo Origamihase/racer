@@ -11,6 +11,7 @@ import { UnsereStrasse } from '../src/world/xxl/mitverkehr.js';
 import { buchtOf, limitsFor } from '../src/world/xxl/plan.js';
 import { parkfahrt } from '../src/world/xxl/parkfahrt.js';
 import { CAR_TYPES } from '../src/models/autotypen.js';
+import { grundriss } from '../src/models/karosserie.js';
 import { form, L } from '../src/models/teslaForm.js';
 
 // Gegenrechnung aus der gezeichneten Lage des Nachbarn. In der Baustelle kommt
@@ -277,4 +278,129 @@ function amZiel(hz, raus) {
   assert.equal(p.cooldown, 0, lage);
 }
 for (const hz of [20, 30, 60]) for (const raus of [false, true]) amZiel(hz, raus);
+
+// Bremsen am Kompaktwagen. Beim ersten Versuch überdecken sich die Kästen,
+// aber selbst die gedachte äußere Ecke seines Hecks bleibt vor dem Blech.
+// Im zweiten Versuch berührt die Flanke 36 cm vor dem Heck den Kotflügel.
+function amHeck(hz, seite, ab, zaehlt) {
+  const p = fahrer(100, 2, 1000);
+  const b = buehne({ spieler: p, keim: 4 });
+  const c = b.auto(p.s + 8.2, 2, 80, { kind: 'kompakt' });
+  const typ = CAR_TYPES.kompakt;
+  const g = grundriss(typ.L, typ.half, typ.bug, typ.ende);
+  const flanke = g.bei(g.seite(typ.L - 0.36));
+  p.x += seite * ((p.w + c.w) / 2 - 0.1);
+  let tief = -Infinity, ecke = Infinity;
+  for (let i = 1; i <= 2 * hz; i++) {
+    p.update(1 / hz, { steer: 0, throttle: 0, brake: (i - 1) / hz >= ab ? 1 : 0 });
+    const e = b.tr.update(1 / hz, i / hz, p, b.env).find(ev => ev.type === 'crash');
+    const u = (p.len + c.len) / 2 - (c.s - p.s);
+    const x = Math.abs(p.x - c.x);
+    tief = Math.max(tief, u);
+    if (u > 0) {
+      // Die KI wechselt mitunter danach die Spur. Nur die enge Stelle muss gerade sein.
+      assert.ok(!p.yaw && !c.gier);
+      ecke = Math.min(ecke, form(u, x - typ.half, 0.55));
+    }
+    if (!e) continue;
+    assert.ok(ab === 0.6 && form(u - 0.36, x - flanke.x, 0.55) < 0, 'Schaden an der freien Ecke');
+    assert.equal(p.collide(e, zaehlt), zaehlt);
+    assert.equal(e.zone, seite > 0 ? 'left' : 'right');
+    assert.ok(luft(p, c) > 0.04);
+    return;
+  }
+  assert.equal(ab, 0.4, 'Streifer übersehen');
+  assert.ok(tief > 0.05 && ecke > 0.15);
+  assert.ok(c.s - p.s > (p.len + c.len) / 2 && c.speed > p.speed);
+  assert.equal(p.hits, 0);
+}
+
+for (const hz of [20, 30, 60, 120]) for (const seite of [-1, 1]) for (const zaehlt of [true, false]) {
+  amHeck(hz, seite, 0.4, zaehlt);
+  amHeck(hz, seite, 0.6, zaehlt);
+}
+
+// Dieselben beiden Richtungen der Seitenverschiebung beim Rückwärtsfahren.
+// Ein stehender Wagen 8 m dahinter ist versetzt frei, mittig trifft ihn das Heck.
+function amBug(hz, seite) {
+  const p = fahrer(0, 2, 1000);
+  const b = buehne({ spieler: p, keim: 4 });
+  const c = b.auto(p.s - 8, 2, 0, { kind: 'kompakt', bleibt: true });
+  p.x += seite * 1.78;
+  let tief = -Infinity;
+  for (let i = 1; i <= 4 * hz; i++) {
+    const zurueck = (i - 1) / hz < 2.5;
+    p.update(1 / hz, { steer: 0, throttle: zurueck ? 0 : 1, brake: zurueck ? 1 : 0 }, { reverse: true });
+    const e = b.tr.update(1 / hz, i / hz, p, b.env).find(ev => ev.type === 'crash');
+    const u = (p.len + c.len) / 2 - (p.s - c.s);
+    tief = Math.max(tief, u);
+    if (e) {
+      assert.equal(seite, 0, 'Heckschaden ohne Kontakt');
+      assert.ok(p.collide(e) && e.zone === 'rear');
+      assert.ok(luft(p, c) > 0.3);
+      return;
+    }
+    if (!zurueck && p.gear === 'D') break;
+  }
+  assert.notEqual(seite, 0, 'Heckschaden fehlt');
+  assert.ok(tief > 0.2 && tief < 0.27 && p.hits === 0);
+}
+
+for (const hz of [20, 30, 60, 120]) for (const seite of [-1, 0, 1]) amBug(hz, seite);
+
+// Dieselben 60 km/h Unterschied. Bei 1,48 m Versatz treffen sich die
+// Stoßfänger, bei 1,58 m streift der Kotflügel erst später die Flanke.
+function trefferseite(hz, seite, dx, zaehlt) {
+  const p = fahrer(140, 2, 1000);
+  const b = buehne({ spieler: p, keim: 4 });
+  const c = b.auto(p.s + 8.2, 2, 80, { kind: 'kompakt' });
+  p.x += seite * dx;
+  for (let i = 1; i <= hz; i++) {
+    p.update(1 / hz, { steer: 0, throttle: 0, brake: 0 });
+    const e = b.tr.update(1 / hz, i / hz, p, b.env).find(ev => ev.type === 'crash');
+    if (!e) continue;
+    assert.ok(!c.gier && !p.yaw);
+    assert.equal(p.collide(e, zaehlt), zaehlt);
+    assert.ok(luft(p, c) > 0.04);
+    assert.equal(p.hits, Number(zaehlt));
+    return [e.zone, Math.round(p.kmh * 10) / 10];
+  }
+  assert.fail('Kein Kontakt');
+}
+
+for (const seite of [1, -1]) for (const zaehlt of [true, false]) {
+  const seitenzone = seite > 0 ? 'left' : 'right';
+  for (const hz of [20, 30, 60, 120]) {
+    assert.deepEqual(trefferseite(hz, seite, 1.48, zaehlt), ['front', zaehlt ? 65.6 : 80]);
+    assert.deepEqual(trefferseite(hz, seite, 1.58, zaehlt), [seitenzone, zaehlt ? 130.2 : 140]);
+  }
+}
+
+// Dieselbe Spuränderung bei 60 Hz ist mit 93 m Vorsprung knapp zu spät.
+// Zwei Meter mehr reichen. Die Gegenrechnung benutzt den gezeichneten Winkel.
+for (const seite of [-1, 1]) for (const zaehlt of [true, false]) for (const vor of [93, 95]) {
+  const spur = seite === 1 ? 2 : 3;
+  const p = fahrer(140, spur, 1000);
+  const b = buehne({ spieler: p, keim: 4 });
+  const c = b.auto(p.s + vor, spur, 60, { kind: 'lkw', bleibt: true, wunsch: 60 });
+  b.wechsle(c, spur + seite, { blinken: 1, dauer: 4.75 });
+  let frei = Infinity, treffer = 0;
+  for (let i = 1; i <= 420; i++) {
+    p.update(1 / 60, { steer: 0, brake: treffer ? 1 : 0, throttle: 0 });
+    const ev = b.tr.update(1 / 60, i / 60, p, b.env);
+    const d = luft(p, c);
+    if (treffer) assert.ok(d > 0.04);
+    frei = Math.min(frei, d);
+    for (const e of ev) if (e.type === 'crash') {
+      treffer++;
+      assert.ok(d < -0.08 && !p.yaw && c.gier);
+      assert.equal(p.collide(e, zaehlt), zaehlt);
+      assert.equal(e.zone, 'front');
+      assert.ok(luft(p, c) > 0.04);
+    }
+  }
+  assert.equal(treffer, Number(vor === 93));
+  assert.equal(p.hits, zaehlt ? treffer : 0);
+  if (!treffer) assert.ok(frei > 0 && p.s > c.s + 10);
+}
 console.log('Überholen, Baustelle, Megafon, Zielort und Ausparken geprüft');

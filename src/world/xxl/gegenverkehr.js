@@ -38,7 +38,7 @@ import * as THREE from 'three';
 import { planenZeichnen, Vehicle } from '../../models/vehicles.js';
 import { PROFILES } from '../../game/trip.js';
 import { XXL_BEHIND, SQUARE, squareOf } from './plan.js';
-import { bogenKontakt } from './gegenbogen.js';
+import { fahrzeugKontakt, KONTAKT } from './gegenbogen.js';
 import { abbiegen, abbiegerVorschau, kurvenRand, setzeAbbieger } from './abbiegen.js';
 import { appearScale, augenAbstand, brakeLight } from '../traffic.js';
 import { VIEW_BEHIND } from '../road.js';
@@ -479,29 +479,15 @@ export class Gegenverkehr {
     for (const c of this.cars) {
       const dx = c.x - player.x;
       const ds = c.s - sP;
-      const half = (c.len + player.len) / 2;
-      const breit = (c.w + player.w) / 2;
-      let latOverlap = breit - Math.abs(dx);
-      let lonOverlap = half - Math.abs(ds);
-      // Beim Ausweichen steht auch auf gerader Straße einer der Wagen schräg.
-      // Für Bug und Heck zählt dann derselbe Umriss wie am Brunnenplatz.
-      if (c.m || player.yaw) {
-        const nah = Math.abs(ds) < half + breit && Math.abs(dx) < half + breit;
-        const kontakt = nah && bogenKontakt(player, c, dx, ds);
-        if (!kontakt) {
-          c.hit = false;
-          continue;
-        }
-        ({ latOverlap, lonOverlap } = kontakt);
-      }
-      if (latOverlap > 0.08 && lonOverlap > 0.05) {
-        // von vorn: Ein Bild zuvor war er noch voraus und lag der Länge nach nicht über dem Wagen
-        const before = c.sPrev - sPrev;
-        // Beim Ausholen können sich die Rechtecke vor den runden Stoßfängern
-        // überdecken. Kommen die Wagen noch aufeinander zu und ist zwischen
-        // Gegenverkehr und Leitplanke kein Platz, müssen sie längs anhalten.
-        const amRand = c.bogen?.weg < 0 && dx > 0 && player.x - latOverlap < player.limits?.left;
-        const headOn = before > 0 && (half - before <= 0.05 || (amRand && ds > 0 && before > ds && !c.hit));
+      const before = c.sPrev - sPrev;
+      const kontakt = fahrzeugKontakt(player, c, dx, ds, before);
+      if (kontakt) {
+        // Im Bogen mit belegtem Straßenrand bleibt nur Platz zum Anhalten.
+        const amRand = c.bogen?.weg < 0 && dx > 0 && player.x - kontakt.latOverlap < player.limits?.left;
+        const naehert = ds > 0 && before > ds && !c.hit;
+        const headOn = naehert && kontakt.sideHit !== undefined
+          ? !kontakt.sideHit
+          : before > 0 && ((c.len + player.len) / 2 - before <= KONTAKT.laengs || (amRand && naehert));
         // (wer zurücksetzt, kommt ihm nicht entgegen: zählt das Tempo längs mit Richtung, Player.v – speed ist im Spiel
         // der Betrag. Audit 11, R36-V2, 20.12.2026: Bis dahin zählte der Rückwärtsgang als Annäherung, die Werkstatt
         // rechnete den Frontal-Rempler um bis zu 15 km/h zu teuer, und ab 75 km/h des anderen kostete er zwei Punkte)
@@ -520,7 +506,7 @@ export class Gegenverkehr {
         c.speed = 0;
         if (!c.hit) this.stats.crashes++;
         c.hit = true;
-        this.events.push({ type: 'crash', car: proxy, ds, dx, latOverlap, lonOverlap, headOn, closing });
+        this.events.push({ type: 'crash', car: proxy, ds, dx, ...kontakt, headOn, closing });
       } else c.hit = false;
     }
     this.place(trip, sP, shears);
