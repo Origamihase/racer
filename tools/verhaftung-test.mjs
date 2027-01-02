@@ -126,7 +126,12 @@ const crash = (g, behavior) => {
           g.player.cooldown = 0;
           g.player.speed = P.speed;
           hit.car.s = g.player.s + hit.ds;
-          const vorn = hit.car.speed > P.speed && hit.ds < 0 && hit.lonOverlap <= hit.latOverlap * 1.6;
+          // Traf er in diesem Bild zuerst das Heck, zählt das, auch wenn der Zeitschritt ihn schon tiefer hineinträgt als
+          // die Grenze zum Streifer (sideHit, xxl/gegenbogen.js, #541). Mehr als ein Bild Vorsprung erklärt das nicht.
+          const tief = hit.lonOverlap - hit.latOverlap * 1.6;
+          const streift = hit.sideHit ?? tief > 0;
+          if (streift !== tief > 0 && tief > (hit.car.speed - P.speed) / 60 + 0.02) falsch.push(`${kmh} km/h, ab ${T0} s in ${dur} s: ${tief.toFixed(2)} m über der Grenze zum Streifer, trotzdem als Auffahren gezählt`);
+          const vorn = hit.car.speed > P.speed && hit.ds < 0 && !streift;
           g.onCrash(hit);
           const verhaftet = !!(g.over && g.over.reason === 'verhaftet');
           if (vorn) hinten++;
