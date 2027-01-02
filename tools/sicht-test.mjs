@@ -2,7 +2,7 @@
 // einzige Ausnahme und die drei Sprachdurchsagen des 19.11. Aufruf: node tools/sicht-test.mjs (Teil von „npm test“).
 // Der Browser-Teil (jede Einblendung gegen dasselbe Rechteck gemessen) ist tools/sicht-check.js.
 import { gameSource } from './lib/main-source.mjs';
-import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W, wertungPlatz, touchTop, NIEDRIG_H, QUER_H, seitenMass } from '../src/ui/sicht.js';
+import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W, wertungPlatz, touchTop, NIEDRIG_H, KLEINSTE, seitenMass } from '../src/ui/sicht.js';
 import { bindSeitenMass } from '../src/ui/seitenmass.js';
 import { BOARD, STUDIO, MEGAFON_WUENSCHE, BRUNNEN_MEGAFON, BRUNNEN_NOMI, DURCHSAGEN, DURCHSAGEN_REGEN, DURCHSAGEN_SCHNEE, RAHMEN, RAHMEN_GAP } from '../src/data.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
@@ -121,12 +121,11 @@ console.log('Handy quer: Info-Feld, Knöpfe und Kerbe');
   check(/name="viewport"/.test(html) && !/viewport-fit\s*=\s*cover/.test(html), 'index.html: ohne viewport-fit=cover, die Seite reicht nicht unter die Kerbe');
 }
 
-// Noch niedriger ist ein Handy quer im Browser mit seiner Leiste (308 px auf Pixel 9 und 10), mit vergrößerter Anzeige
-// (iPhone SE: 270) und wenn der Browser jede Seite auf 150 Prozent stellt (225 bis 275 px). Dann legt er die Seite in
-// wenigstens QUER_H aus und verkleinert sie als Ganzes (src/ui/seitenmass.js; Code-Audit 11 R84-A222: Kamera, Pause und
-// Megafon lagen auf der untersten Zeile des Info-Felds, ein langer Untertitel auf dem Navi). Hier an einem nachgebauten
-// Browser, im echten misst es die Browser-Probe
-console.log('Handy quer, niedriger als jede Anzeige: Der Browser verkleinert die Seite');
+// Kleiner als jedes Fenster, für das Anzeigen, Knöpfe und Menüs gezeichnet sind: Auf einem Handy legt der Browser die Seite
+// in der kleinsten solchen Größe aus (sicht.js KLEINSTE) und verkleinert sie als Ganzes (src/ui/seitenmass.js). Code-Audit 11
+// R84-A222, quer: Kamera, Pause und Megafon lagen auf dem Info-Feld. R84-A223, hochkant und fast quadratisch: Herrn
+// Schönnbruns Wertung lag auf Navi-Zeile und Info-Feld, ein Untertitel lief als Säule aus Buchstaben durchs ganze Bild.
+console.log('Sehr kleine Fenster am Handy: Der Browser verkleinert die Seite');
 {
   const aussen = { document: globalThis.document, window: globalThis.window, matchMedia: globalThis.matchMedia };
   // Ein Handy: Es legt die Seite nach der Angabe „viewport“ aus, auf ganze Pixel gerundet, und meldet jede neue Größe.
@@ -162,43 +161,65 @@ console.log('Handy quer, niedriger als jede Anzeige: Der Browser verkleinert die
     bindSeitenMass();
     return g;
   };
-  // (quer, wie Handys sie melden: Pixel 9 und 10, Pixel 5, iPhone SE vergrößert, 390, 412 und 360 px breite Handys auf 125
-  // und 150 Prozent, im Vollbild und mit Leiste; danach höhere und hochkant)
-  const niedrig = [[756, 308], [802, 293], [568, 270], [605, 272], [563, 260], [610, 275], [533, 240], [698, 270], [582, 225], [499, 205], [320, 300]];
-  const genug = [[568, 320], [712, 325], [844, 390], [1180, 820], [390, 844], [360, 560], [260, 563], [1024, 1366]];
+  // (wie Handys sie melden. Quer: Pixel 9 und 10, Pixel 5, iPhone SE vergrößert, 390, 412 und 360 px breite Handys auf 125
+  // und 150 Prozent, im Vollbild und mit Leiste. Hochkant: iPhone SE vergrößert in Safari, 360 × 640 mit Leiste, 390 × 844
+  // auf 125, 150 und 200 Prozent. Und die halbe Höhe eines geteilten Bildschirms, auch genau quadratisch)
+  const klein = [
+    [756, 308], [802, 293], [568, 270], [605, 272], [563, 260], [610, 275], [533, 240], [698, 270], [582, 225], [499, 205],
+    [320, 454], [360, 512], [260, 563], [260, 443], [312, 531], [195, 332], [280, 653],
+    [412, 390], [390, 350], [360, 330], [320, 300], [480, 400], [392, 388], [390, 390], [388, 392], [411, 411], [300, 300], [390, 420],
+  ];
+  const genug = [[568, 320], [712, 325], [844, 390], [1180, 820], [390, 844], [360, 560], [320, 568], [375, 553], [360, 640], [700, 700], [1024, 1366]];
   const auf = ([w, h]) => infoBottom(w, h) > h - touchTop(w, h) + 8;
   for (const sofort of [true, false]) {
     const wo = sofort ? 'Maße gleich neu (Chrome)' : 'Maße erst später neu (Safari)';
     const g = geraet({ sofort });
     const falsch = [];
     let most = 0;
-    // (jede Größe nach jeder anderen: gedreht, Leiste auf und zu, Vollbild)
-    for (const von of [...niedrig, ...genug]) for (const nach of [...niedrig, ...genug]) {
+    // (jede Größe nach jeder anderen: gedreht, Leiste auf und zu, Vollbild, der Bildschirm geteilt)
+    for (const von of [...klein, ...genug]) for (const nach of [...klein, ...genug]) {
       g.stelle(...von);
       g.stelle(...nach);
       most = Math.max(most, g.runden);
-      const klein = niedrig.includes(nach);
-      const ist = [g.W(), g.H()];
+      const [w, h] = [g.W(), g.H()];
+      const wird = `${von} → ${nach}: ausgelegt in ${w} × ${h}, Maßstab ${g.mass()}`;
       if (g.runden > 6) falsch.push(`${von} → ${nach}: kommt nicht zur Ruhe`);
-      else if (klein ? ist[1] < QUER_H || ist[1] > QUER_H + 8 || g.mass() >= 1 : g.mass() !== 1 || ist[1] !== nach[1]) falsch.push(`${von} → ${nach}: ausgelegt in ${ist.join(' × ')}, Maßstab ${g.mass()}`);
-      else if (klein && ist[0] >= 600 && auf(ist)) falsch.push(`${nach}: in ${ist.join(' × ')} liegen Knöpfe auf dem Info-Feld`);
+      else if (!klein.includes(nach)) { if (g.mass() !== 1 || w !== nach[0] || h !== nach[1]) falsch.push(wird); continue; }
+      // (groß genug, und nicht größer als nötig: An einer Seite ist es knapp; halb so groß ist das Kleinste)
+      const [b, t] = nach[1] >= nach[0] ? KLEINSTE.hoch : KLEINSTE.quer;
+      if (g.mass() >= 1 || (g.mass() > 0.5 && (w < b || h < t || (w > b + 8 && h > t + 8)))) falsch.push(wird);
+      else if (w > h && w >= 600 && auf([w, h])) falsch.push(`${nach}: in ${w} × ${h} liegen Knöpfe auf dem Info-Feld`);
     }
-    check(!falsch.length, `${wo}: ${niedrig.length} niedrige Fenster werden wenigstens ${QUER_H} px hoch ausgelegt, ${genug.length} andere bleiben, wie sie sind, nach höchstens ${most} Runden${falsch.length ? ' – ' + falsch.slice(0, 4).join('; ') : ''}`);
+    check(!falsch.length, `${wo}: ${klein.length} kleine Fenster werden wenigstens ${KLEINSTE.quer.join(' × ')} oder ${KLEINSTE.hoch.join(' × ')} groß ausgelegt, ${genug.length} andere bleiben, wie sie sind, nach höchstens ${most} Runden${falsch.length ? ' – ' + falsch.slice(0, 5).join('; ') : ''}`);
     // (derselbe Bescheid noch einmal, etwa weil eine andere Leiste kommt: Die Angabe bleibt, sonst legte der Browser die
     // Seite mitten in der Fahrt neu aus)
-    g.stelle(563, 260);
-    const vorher = g.gesetzt;
-    for (let i = 0; i < 5; i++) g.stelle(563, 260);
-    check(g.gesetzt === vorher, `${wo}: ohne neue Größe wird nichts neu ausgelegt`);
+    for (const f of [[563, 260], [390, 390], [260, 563]]) {
+      g.stelle(...f);
+      const vorher = g.gesetzt;
+      for (let i = 0; i < 5; i++) g.stelle(...f);
+      check(g.gesetzt === vorher, `${wo}, ${f.join(' × ')}: ohne neue Größe wird nichts neu ausgelegt`);
+    }
   }
   // (Gegenprobe: unverkleinert lägen sie dort auf dem Info-Feld)
-  const ohne = niedrig.filter((f) => f[0] >= 560 && f[1] < 290);
+  const ohne = klein.filter((f) => f[0] >= 560 && f[1] < 290);
   check(ohne.length > 4 && ohne.every(auf), `unverkleinert lägen die Knöpfe in ${ohne.length} dieser Fenster auf dem Info-Feld`);
-  const maus = geraet({ sofort: true, touch: false }).stelle(700, 250);
+  const maus = geraet({ sofort: true, touch: false }).stelle(700, 250).stelle(260, 443);
   check(maus.gesetzt === 0, 'ohne Touch bleibt die Angabe unberührt');
   const masse = [];
-  for (let H = 100; H <= QUER_H - 2; H++) if (!(seitenMass(900, H) < 1 && seitenMass(900, H) >= 0.5)) masse.push(H);
-  check(!masse.length && seitenMass(900, QUER_H) === 1 && seitenMass(300, 300) === 1, 'der Maßstab liegt quer unter 320 px zwischen 0,5 und 1, sonst ist er 1');
+  for (let b = 100; b <= 1400; b += 7) for (let h = 100; h <= 1400; h += 7) {
+    const m = seitenMass(b, h);
+    const [w0, h0] = h >= b ? KLEINSTE.hoch : KLEINSTE.quer;
+    if (b > w0 - 2 && h > h0 - 2 ? m !== 1 : !(m < 1 && m >= 0.5)) masse.push(`${b} × ${h}: ${m}`);
+  }
+  check(!masse.length, `der Maßstab liegt in zu kleinen Fenstern zwischen 0,5 und 1, sonst ist er 1${masse.length ? ' – ' + masse.slice(0, 4).join(', ') : ''}`);
+  // (fast quadratisch: Höher als 560 px gälten große Knöpfe und die Liste der Aufträge, für die es dort zu schmal ist; gemessen
+  // in 562 × 561: 48 Befunde statt keinem)
+  const hoch = [];
+  for (let b = 280; b < KLEINSTE.quer[0] - 1; b++) for (const h of [b - 1, b - 2, b - 5]) {
+    const m = seitenMass(b, h);
+    if (Math.floor(h / m) > 560) hoch.push(`${b} × ${h}: ausgelegt in ${Math.floor(b / m)} × ${Math.floor(h / m)}`);
+  }
+  check(!hoch.length, `fast quadratische Fenster werden höchstens 560 px hoch ausgelegt${hoch.length ? ' – ' + hoch.slice(0, 4).join(', ') : ''}`);
   // main.js stellt ihn, bevor es die Größe des Fensters das erste Mal liest: Das erste Bild hat gleich die richtige
   const haupt = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const ruf = haupt.indexOf('\nbindSeitenMass();');

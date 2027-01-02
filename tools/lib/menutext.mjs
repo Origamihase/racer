@@ -131,10 +131,49 @@ export function menuTextMessen() {
  * 320 × 568 ist ein iPhone mit vergrößerter Anzeige, und 260 × 563 bleibt von 390 × 844, wenn der Browser jede Seite auf 150
  * Prozent vergrößert; dazwischen 280 × 653, so führen die Entwicklerwerkzeuge von Chrome ein Falthandy von außen (Code-Audit 11
  * R84-A221, 2.1.2027: Im Album stand „Uhr“ neben der Karte, im Titel, im Shop und im Abspann waren Knöpfe und Kästen rechts
- * abgeschnitten).
+ * abgeschnitten). Diese beiden legt der Browser seit R84-A223 in gut 320 px Breite aus (src/ui/seitenmass.js); gemessen
+ * werden sie so und wie in einem Browser, der den Maßstab nicht annimmt (inFenstern).
  */
 export const MENUS = ['title', 'update', 'karte', 'shop', 'about', 'settings', 'controls', 'album'];
 export const FORMATE = [[260, 563], [280, 653], [320, 568], [360, 640], [375, 553], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
+
+/**
+ * Ohne den Maßstab aus src/ui/seitenmass.js (an = false) wird ein kleines Fenster ausgelegt, wie es ist, wie in einem Browser,
+ * der ihn nicht annimmt: Die Angabe steht dann auf 1, und die, die seitenmass.js stellt, ist nicht mehr in der Seite.
+ */
+const massstab = (page, an) =>
+  page.evaluate((an) => {
+    const da = document.querySelector('meta[name="viewport"]');
+    if (!an && !window.__massstab) {
+      window.__massstab = da;
+      const fest = da.cloneNode();
+      fest.content = 'width=device-width, initial-scale=1';
+      da.replaceWith(fest);
+    } else if (an && window.__massstab) {
+      da.replaceWith(window.__massstab);
+      delete window.__massstab;
+    }
+    window.dispatchEvent(new Event('resize'));
+  }, an);
+
+/**
+ * Jedes Format aus FORMATE, schmaler als 320 px auch ohne Maßstab: stellt das Fenster und sagt, welches es ist. Ist es nicht so
+ * breit ausgelegt, wie es soll, steht das in den Befunden.
+ */
+async function* inFenstern(page, befunde) {
+  for (const [width, height] of FORMATE) {
+    for (const mass of width < 320 ? [true, false] : [true]) {
+      await page.setViewportSize({ width, height });
+      await massstab(page, mass);
+      await page.waitForTimeout(300);
+      const wo = `${width} × ${height}${mass ? '' : ' ohne Maßstab'}`;
+      const breit = await page.evaluate(() => innerWidth);
+      if (mass && width < 320 ? breit < 320 || breit > 326 : breit !== width) befunde.push(`${wo}: ausgelegt in ${breit} px Breite`);
+      yield wo;
+    }
+  }
+  await massstab(page, true);
+}
 
 /**
  * Was der Abspann im längsten Fall trägt (Code-Audit 11 R47-E1/E2, 20.12.2026: Mit der Schrift der CI ragte
@@ -280,6 +319,8 @@ export async function titelInFenstern(page) {
   }, lang);
   const befunde = [];
   let n = 0;
+  // (alle so ausgelegt, wie sie sind: Mit dem Maßstab wären die kleinsten nur andere aus derselben Liste)
+  await massstab(page, false);
   for (const width of KLEIN.breit) {
     for (const height of KLEIN.hoch) {
       await page.setViewportSize({ width, height });
@@ -312,6 +353,7 @@ export async function titelInFenstern(page) {
     delete window.__radioImTitel;
   });
   if (vorher) await page.setViewportSize(vorher);
+  await massstab(page, true);
   return { befunde, n };
 }
 
@@ -339,12 +381,10 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
     for (const m of MENUS) {
       if (m !== 'title') await page.evaluate((m) => __MA.menus.action(m, null), m);
       await page.waitForFunction((m) => __MA.menus.current === m, m, { timeout: 30_000 });
-      for (const [w, h] of FORMATE) {
-        await page.setViewportSize({ width: w, height: h });
-        await page.waitForTimeout(300);
+      for await (const wo of inFenstern(page, befunde)) {
         const p = await page.evaluate(menuTextMessen);
-        gemessen.push(`${m} ${w} × ${h}`);
-        for (const x of p) befunde.push(`${w} × ${h} ${x}`);
+        gemessen.push(`${m} ${wo}`);
+        for (const x of p) befunde.push(`${wo} ${x}`);
       }
       if (m === 'title') {
         const klein = await titelInFenstern(page);
@@ -358,25 +398,21 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
     for (const tab of ['folgen', 'fehlen', 'kaugummi']) {
       await page.evaluate(([save, tab]) => __MA.menus.push('album', { save, pics: new Map(), tab }), [al.save, tab]);
       await page.waitForFunction(() => __MA.menus.current === 'album', null, { timeout: 30_000 });
-      for (const [w, h] of FORMATE) {
-        await page.setViewportSize({ width: w, height: h });
-        await page.waitForTimeout(300);
+      for await (const wo of inFenstern(page, befunde)) {
         const p = await page.evaluate(menuTextMessen);
-        gemessen.push(`album/${tab} (lang) ${w} × ${h}`);
-        for (const x of p) befunde.push(`${w} × ${h} ${x}`);
+        gemessen.push(`album/${tab} (lang) ${wo}`);
+        for (const x of p) befunde.push(`${wo} ${x}`);
       }
       await page.evaluate(() => __MA.menus.back());
       await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
     }
     await page.evaluate(() => __MA.menus.action('karte', null));
     await page.waitForFunction(() => __MA.menus.current === 'karte', null, { timeout: 30_000 });
-    for (const [w, h] of FORMATE) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.waitForTimeout(300);
+    for await (const wo of inFenstern(page, befunde)) {
       await page.evaluate((i) => __MA.menus.mapScreen.select(i, true), al.lang);
       const p = await page.evaluate(menuTextMessen);
-      gemessen.push(`karte (Ortskarte) ${w} × ${h}`);
-      for (const x of p) befunde.push(`${w} × ${h} ${x}`);
+      gemessen.push(`karte (Ortskarte) ${wo}`);
+      for (const x of p) befunde.push(`${wo} ${x}`);
     }
     await page.evaluate(() => __MA.menus.back());
     await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
@@ -393,12 +429,10 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
       __MA.menus.show('over', d);
     }, lang);
     await page.waitForFunction(() => __MA.menus.current === 'over', null, { timeout: 30_000 });
-    for (const [w, h] of FORMATE) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.waitForTimeout(300);
+    for await (const wo of inFenstern(page, befunde)) {
       const p = await page.evaluate(menuTextMessen);
-      gemessen.push(`over ${w} × ${h}`);
-      for (const x of p) befunde.push(`${w} × ${h} ${x}`);
+      gemessen.push(`over ${wo}`);
+      for (const x of p) befunde.push(`${wo} ${x}`);
     }
   } finally {
     await ctx.close();

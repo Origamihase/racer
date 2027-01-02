@@ -27,6 +27,7 @@ import { fillTemplate, JOB_TEMPLATES } from '../src/data.js';
 import { STAPEL } from '../src/game/durchsagen.js';
 import { AKTIV_JOBS } from '../src/game/fivejobs.js';
 import { cleanStream } from '../src/save.js';
+import { KLEINSTE } from '../src/ui/sicht.js';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -1009,8 +1010,9 @@ try {
   // der Navi-Zeile, Herrn Schönnbruns Wertung auf dem Hinweis, und in der Drohnenansicht fehlte das Glücksrad, R64-A14.
   // Und quer noch niedriger, 756 × 308 wie Pixel 9 und 10, 568 × 270 wie ein iPhone SE mit vergrößerter Anzeige, 563 × 260,
   // wenn der Browser jede Seite auf 150 Prozent stellt: Er legt die Seite dort wenigstens 320 px hoch aus,
-  // src/ui/seitenmass.js, R84-A222)
-  for (const [touch, formate] of [[true, [[390, 844], [360, 740], [375, 553], [844, 390], [667, 375], [712, 325], [873, 337], [756, 308], [568, 270], [563, 260]]], [false, [[360, 740], [390, 844], [481, 854], [768, 1024], [1280, 720], [1024, 600], [667, 375]]]]) {
+  // src/ui/seitenmass.js, R84-A222. Ebenso hochkant in 320 × 454, iPhone SE mit vergrößerter Anzeige in Safari, und fast
+  // quadratisch in 412 × 390, der halben Höhe eines geteilten Bildschirms: R84-A223)
+  for (const [touch, formate] of [[true, [[390, 844], [360, 740], [375, 553], [844, 390], [667, 375], [712, 325], [873, 337], [756, 308], [568, 270], [563, 260], [320, 454], [412, 390]]], [false, [[360, 740], [390, 844], [481, 854], [768, 1024], [1280, 720], [1024, 600], [667, 375]]]]) {
     const ctxH = await browser.newContext({ viewport: { width: formate[0][0], height: formate[0][1] }, ...(touch ? { isMobile: true, hasTouch: true } : {}) });
     const pH = await ctxH.newPage();
     pH.on('pageerror', (e) => fehler.push(`Seitenfehler (So steuerst du): ${e.message}`));
@@ -1052,7 +1054,10 @@ try {
         window.dispatchEvent(new Event('resize'));
         return [innerWidth, innerHeight];
       });
-      pruefe(h < 320 && w > h ? ausgelegt[1] >= 320 && ausgelegt[1] <= 330 && Math.abs(ausgelegt[0] / ausgelegt[1] - w / h) < 0.02 : ausgelegt[0] === w && ausgelegt[1] === h, `${w} × ${h}: ausgelegt in ${ausgelegt.join(' × ')}`);
+      const [minB, minH] = w > h ? KLEINSTE.quer : KLEINSTE.hoch;
+      const knapp = Math.min(ausgelegt[0] - minB, ausgelegt[1] - minH); // so viel größer als das kleinste Fenster
+      const passt = touch && (w < minB || h < minH) ? knapp >= 0 && knapp <= 4 && Math.abs(ausgelegt[0] / ausgelegt[1] - w / h) < 0.02 : ausgelegt[0] === w && ausgelegt[1] === h;
+      pruefe(passt, `${w} × ${h}: ausgelegt in ${ausgelegt.join(' × ')}`);
       // (auf dem iPhone SE passt die Wertung mit den längsten Werten gerade so. DejaVu Sans, die Schrift der CI, ist gut ein
       // Zehntel breiter als die des iPhones und bräche ihre Zeilen um: Hier stehen die Buchstaben so eng wie dort)
       await pH.evaluate((eng) => (document.body.style.letterSpacing = eng ? '-0.06em' : ''), h > w && h < 600);

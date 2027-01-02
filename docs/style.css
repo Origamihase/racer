@@ -831,8 +831,13 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .rahmen.corner-only .strip-bottom { width: var(--pk); height: var(--pk); font-size: calc(var(--pk) * 0.78); right: 12px; bottom: calc(var(--touch-top) + 4px); }
 }
 /* schmale Handys quer: rechts ist zwischen Chat, Rahmen-Hinweis und Hupe kein Platz – dann links über den kleinen Knöpfen */
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   .rahmen.corner-only .strip-bottom { right: auto; left: 14px; }
+}
+/* (fast quadratisch, wie im geteilten Bildschirm: im Rand neben der freien Sicht wie hochkant, siehe unten) */
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (min-height: 431px) and (max-height: 560px) {
+  :root { --pk: min(13vmin, 88px, calc(7.5vh - 8px)); }
+  .rahmen.corner-only .strip-bottom { left: 12px; }
 }
 /* hochkant stehen Untertitel und Rahmen-Hinweis unten in der Mitte: so lange der Kürbis da ist, links daneben. Der
    Kürbis selbst bleibt im Rand neben der freien Sicht (sicht.js freeView: 7,5 % der Höhe + 4 px), auch auf Tablets */
@@ -915,7 +920,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 /* Handy quer: unten rechts liegt im Cockpit der Mittelbildschirm – Pfeile und Pedale kleiner und tiefer, rechts nur so
    viele kleine Knöpfe, wie neben den Bildschirm passen: das Megafon steht links, auf schmalen Handys auch der Scheibenwischer.
    --touch-top: Oberkante der kleinen Knöpfe (+ Abstand), darüber steht der Kürbis-Rahmen */
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   :root { --touch-top: 170px; }
   .touch .t-left, .touch .t-right, .touch .t-brake { width: 78px; height: 78px; bottom: 10px; }
   .touch .t-gas { width: 84px; height: 84px; right: 14px; bottom: 10px; }
@@ -927,7 +932,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-camera { left: 14px; } .touch .t-pause { left: 76px; } .touch .t-megafon { right: auto; left: 138px; }
   .touch .t-aktion { left: 200px; bottom: 108px; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   :root { --touch-top: 152px; }
   .touch .t-gas { width: 80px; height: 80px; }
   .touch .t-brake { width: 76px; height: 76px; right: 104px; }
@@ -983,12 +988,12 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
      die Aufschrift wuchs beim Einschalten auf 15 px. Code-Audit 11 R50-D1) */
   .touch.tc-cruise .t-gas.tc-pedal { font-size: 12px; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   .tc-hint { left: 14px; bottom: 22px; width: 168px; height: 52px; font-size: 14px; }
   .touch .t-brake.tc-pedal { right: 102px; width: 84px; height: 84px; bottom: 10px; }
   .touch .t-gas.tc-pedal { right: 14px; width: 78px; height: 78px; bottom: 10px; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   .tc-hint { width: 160px; height: 48px; }
   /* („Bremse“ in 17 px stieß in DejaVu Sans links und rechts an den Rand des Kreises, 72 px Schrift im 76 px weiten
      Kreis; ebenso brach „⛲ BrunnenTV hier“ in 12 px dreizeilig um und stand oben und unten über der 44 px hohen Pille,
@@ -1053,7 +1058,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
   body.folge .hud.wertung-ecke ~ .touch .t-pause { left: 14px; }
   body.folge .hud.wertung-ecke ~ .touch .t-horn { left: 76px; right: auto; }
 }
-@media (pointer: coarse) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (max-height: 359px) {
+@media (pointer: coarse) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (max-height: 359px), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   .hud.wertung-ecke { --folge-links: 116px; }
   body.folge .hud.wertung-ecke ~ .touch .t-horn { left: 64px; }
 }
@@ -1775,7 +1780,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (pointer: coarse) and (orientation: landscape) {
   .bottom-strip { max-width: min(680px, calc(100vw - 432px)); }
 }
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   .bottom-strip, .rahmen-caption { max-width: calc(100vw - 396px); }
 }
 /* Bei wenig Platz weichen zuerst Mikrofon und Überschrift. Den Spender nennt auch der Chat.
@@ -1862,7 +1867,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .touch .t-gas.tc-pedal { right: 14px; width: 78px; height: 78px; }
   .tc-hint { left: 14px; width: 168px; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (min-width: 500px) and (max-height: 500px) {
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 500px) and (max-height: 500px), (pointer: coarse) and (orientation: landscape) and (min-width: 500px) and (max-width: 640px) and (max-height: 560px) {
   /* Bei 568 × 320 liegt die Navi-Zeile unter den Feldern auf Pause, Megafon und Wischer.
      Zwischen den Feldern bleiben links 14 + 220 × 0,85 px, rechts 14 px und 30 vw für den Chat. */
   .hud-narrow:not(.kg-an) .top-strip { left: 214px; right: calc(30vw + 18px); top: 14px; width: auto; }
