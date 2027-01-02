@@ -250,7 +250,25 @@ fahrer(1.875, 130);
   ok(camera.near === K.NAH.szene, `In einer Szene beginnt das Bild bei ${camera.near} m`);
   bild(0.05, []);
   ok(camera.near < 0.3, `Im ersten Bild nach einer Szene schon ${camera.near.toFixed(3)} m`);
-  for (let i = 0; i < 40; i++) bild(0.05, [], { drohne: 'follow' });
+  // Beim Wechsel aus der Szene oder aus dem engen Cockpit gilt die Grenze der Drohne sofort (Gegenprüfung von Codex, 2.1.2027: 29 und 31 Bilder darunter)
+  K.setFov(44);
+  K.fahrtBeginn(0.05, { faehrt: true });
+  let tief = Infinity;
+  for (let i = 0; i < 40; i++) { bild(0.05, [], { drohne: 'follow' }); tief = Math.min(tief, camera.near); }
+  ok(tief >= BEGINN.drohne, `Aus der Szene in die Drohne: Bildbeginn ${tief.toFixed(3)} m`);
+  for (const form of ['16:9', '21:9', '32:9']) for (const hz of [20, 60, 120]) for (const regen of [false, true]) {
+    fenster(form);
+    fahrer(1.875, 130);
+    for (let i = 0; i < 2 * hz; i++) bild(1 / hz, [], { regen });
+    bild(1 / hz, [wagen('lkw', 0.05, -1, 0)], { regen });
+    const eng = camera.near;
+    tief = Infinity;
+    for (let i = 0; i < hz; i++) { bild(1 / hz, [], { regen, drohne: 'follow' }); tief = Math.min(tief, camera.near); }
+    ok(eng < BEGINN.drohne && tief >= BEGINN.drohne, `${form} mit ${hz} Bildern${regen ? ' im Regen' : ''}, vom Cockpit neben dem Lkw (${eng.toFixed(3)} m) in die Drohne: Bildbeginn ${tief.toFixed(3)} m`);
+  }
+  fenster('16:9');
+  fahrer(0, 130);
+  for (let i = 0; i < 60; i++) bild(0.05, [], { drohne: 'follow' });
   ok(camera.near === BEGINN.frei, `In der Drohne beginnt das Bild bei freier Fahrt bei ${camera.near.toFixed(3)} m`);
   const c = wagen('lkw', -1.8, 1, 9 + 8.25);
   for (let i = 0; i < 40; i++) {

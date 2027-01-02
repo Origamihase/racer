@@ -80,6 +80,8 @@ export function freierBeginn(camera, platz, wagen, drohne = false) {
 
 /** Der Beginn dieses Bilds: jetzt der des letzten, soll: freierBeginn, regen: Es fallen Tropfen oder Flocken. */
 export function gleite(jetzt, soll, dt, { regen = false, drohne = false } = {}) {
-  const ziel = clamp(soll, drohne ? BEGINN.drohne : BEGINN.eng, regen ? BEGINN.nass : BEGINN.frei);
-  return Math.min(ziel, jetzt + BEGINN.hoch * dt);
+  const grenze = drohne ? BEGINN.drohne : BEGINN.eng;
+  const ziel = clamp(soll, grenze, regen ? BEGINN.nass : BEGINN.frei);
+  // Beim Wechsel aus dem engen Cockpit oder aus einer Szene springt die Drohne gleich auf ihre Grenze und gleitet erst von dort
+  return Math.min(ziel, Math.max(grenze, jetzt + BEGINN.hoch * dt));
 }
