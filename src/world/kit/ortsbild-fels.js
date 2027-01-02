@@ -5,7 +5,7 @@ import { BLUMEN, DECKE, FASSADE, HOLZ, LACK, PAL as P, STEIN } from './palette.j
 import { mix } from './citycore.js';
 import { SURF } from './brunnen-formen.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
-import { spruce } from './parts.js';
+import { jahresbaum, spruce } from './parts.js';
 import { RINDE } from '../../curve.js';
 
 const { sin, cos, abs, min, max, floor, round, PI } = Math;
@@ -16,7 +16,12 @@ export const fels = {
 };
 export const zufall = (i, j) => { const x = sin(i * 12.9898 + j * 78.233) * 43758.5453; return x - floor(x); };
 const bergwald = [mix(P.crown[1], LACK.oliv, 0.45), mix(P.crown[1], FASSADE.blech, 0.3), mix(P.crown[2], LACK.oliv, 0.4)]; // Bergwald aus der Ferne
-const bewachsen = new Set([P.grass[1], P.grass[2], fels.moos, ...bergwald]);
+// Unter kahlen Bäumen liegt der Hang offen da. In den drei Grüntönen vom Sommer sähe er aus wie eine Flickendecke, deshalb ist er
+// dann fast einfarbig, etwas braun vom Laub.
+const winterboden = new Map([P.grass[1], P.grass[2], fels.moos].map(c => [c, mix(c, mix(mix(P.grass[2], fels.moos, 0.45), HOLZ.braun, 0.15), 0.8)]));
+/** Der Boden unter Bäumen (krone): ton ist sein Grün in diesem Feld. */
+export const hanggrund = (b, ton) => (b.ortslaub?.buche < 0.5 && winterboden.get(ton) || ton);
+const bewachsen = new Set([...winterboden.keys(), ...winterboden.values(), ...bergwald]);
 const gruen = c => bewachsen.has(c); // hier bleibt im Winter der Schnee liegen
 
 /**
@@ -85,7 +90,12 @@ function felsturm(b, { x, z, rx, rz, h, ringe, saat, n, farbe, kuppe }) {
   else oben();
 }
 
-export const busch = (b, x, y, z, r) => b.organisch(() => b.F.ball(x, y, z, r, P.crown[1], { sy: 0.8, ws: b.lod ? 6 : 8, hs: b.lod ? 4 : 5 }), true);
+export const busch = (b, x, y, z, r, ton = P.crown[1], form = true) => b.organisch(() => b.F.ball(x, y, z, r, ton, { laub: true, sy: 0.8, ws: b.lod ? 6 : 8, hs: b.lod ? 4 : 5 }), form);
+/**
+ * Laubbaum am Hang oder hinter einer Mauer, von dem nur die Krone zu sehen ist: Mitte y, Halbmesser r. Anders als ein Busch folgt er dem
+ * Laub am Ort (b.ortslaub, dafür braucht das Teil laub: true), im Winter steht dort das Holz.
+ */
+export const krone = (b, x, y, z, r) => jahresbaum(b, x, y - 0.8 * r, z, r, 1.75 * r, ({ ton, form }) => busch(b, x, y, z, r, ton, form), true);
 
 /** Linie durch Stützpunkte [u, Wert]. */
 const linie = (punkte, u) => {
@@ -164,7 +174,7 @@ export const externsteine = davorFrei(teil(34, 12, 24, b => {
 // ==== Hohentwiel ==========================================================================================================================
 const phonolith = [mix(STEIN.granit, STEIN.grauwacke, 0.5), mix(FASSADE.beton, STEIN.schiefer, 0.4), mix(STEIN.feldstein, FASSADE.schiefer, 0.35)];
 const mauer = mix(STEIN.grauwacke, STEIN.kalk, 0.35);
-export const hohentwiel = davorFrei(teil(28, 12, 25, b => {
+export const hohentwiel = Object.assign(davorFrei(teil(28, 12, 25, b => {
   const { F, lod } = b;
   const h = 20;
   const hoehe = berg(b, {
@@ -173,7 +183,7 @@ export const hohentwiel = davorFrei(teil(28, 12, 25, b => {
     hang: [[0, 0], [0.16, 0.24], [0.36, 0.42], [0.48, 0.92], [0.6, 1], [0.78, 1], [0.9, 0.55], [1, 0]],
     us: lod ? [-1, -0.9, -0.76, -0.45, -0.1, 0.2, 0.5, 0.78, 1] : [-1, -0.93, -0.84, -0.74, -0.6, -0.46, -0.3, -0.14, 0.02, 0.16, 0.3, 0.44, 0.58, 0.72, 0.86, 1],
     vs: lod ? [0, 0.16, 0.36, 0.5, 0.78, 1] : [0, 0.09, 0.18, 0.28, 0.37, 0.43, 0.5, 0.6, 0.78, 0.9, 1],
-    farbe: (steil, y, i, j) => (steil > 0.42 && y > 3.4 ? phonolith[floor(zufall(i, floor(j / 2)) * 2.99)] : P.grass[1 + (i + j) % 2]),
+    farbe: (steil, y, i, j) => (steil > 0.42 && y > 3.4 ? phonolith[floor(zufall(i, floor(j / 2)) * 2.99)] : hanggrund(b, P.grass[1 + (i + j) % 2])),
   });
   // Oben die Ruine der Festung: hohe Mauern mit leeren Fenstern und ausgebrochenem Rand
   const ruine = (x, z, w, hoch, zinken, drehen = 0) => {
@@ -195,10 +205,10 @@ export const hohentwiel = davorFrei(teil(28, 12, 25, b => {
     const x = -11.6 + 24 * ((i * 0.618) % 1);
     const z = -1.3 - 2.9 * zufall(i, 4);
     const r = 0.75 + 0.55 * zufall(i, 6);
-    busch(b, x, hoehe(x, z) + r * 0.35, z, r);
+    krone(b, x, hoehe(x, z) + r * 0.35, z, r);
   }
-  for (const [x, z] of [[5.4, -6.4], [8, -5.4], [10.4, -4.6], [3.6, -5.2]]) busch(b, x, hoehe(x, z) + 0.4, z, 1.2);
-}));
+  for (const [x, z] of [[5.4, -6.4], [8, -5.4], [10.4, -4.6], [3.6, -5.2]]) krone(b, x, hoehe(x, z) + 0.4, z, 1.2);
+})), { laub: true });
 
 // ==== Monte Kali ==========================================================================================================================
 const salz = [mix(P.chalk, FASSADE.kiesel, 0.45), mix(FASSADE.kiesel, FASSADE.travertin, 0.4), mix(P.chalk, FASSADE.nebel, 0.3), mix(FASSADE.travertin, FASSADE.kiesel, 0.75)];
@@ -344,7 +354,7 @@ export const petra = davorFrei(teil(37, 12, 31, b => {
 const dolomit = [mix(FASSADE.travertin, FASSADE.kiesel, 0.6), mix(STEIN.kalk, FASSADE.kiesel, 0.5), mix(STEIN.grauwacke, FASSADE.travertin, 0.5)];
 const stiege = { stein: mix(STEIN.kalk, STEIN.grauwacke, 0.45), gelaender: mix(DECKE.blechgruen, STEIN.granit, 0.4), bastei: mix(STEIN.tufflicht, FASSADE.travertin, 0.5) };
 /** Der bewaldete Schlossberg: oben der Uhrturm (uhr) neben der langen Mauer der Bastei, vorn am hellen Fels die Stiege im Zickzack. */
-export const schlossberg = uhr => teil(42, 14, 43.5, b => {
+export const schlossberg = uhr => Object.assign(teil(42, 14, 43.5, b => {
   const { F, lod } = b;
   const hoehe = berg(b, {
     w: 42, tief: 13.4, vorn: -0.4, h: 25, rauh: lod ? 0.4 : 0.8,
@@ -352,7 +362,7 @@ export const schlossberg = uhr => teil(42, 14, 43.5, b => {
     hang: [[0, 0], [0.12, 0.2], [0.3, 0.6], [0.42, 0.9], [0.5, 1], [0.82, 1], [1, 0]],
     us: lod ? teilung(10, -1) : teilung(20, -1), vs: lod ? [0, 0.12, 0.32, 0.5, 0.82, 1] : [0, 0.07, 0.15, 0.24, 0.33, 0.42, 0.5, 0.66, 0.82, 1],
     // Fels schaut nur um die Stiege hervor, sonst ist der ganze Hang bewaldet
-    farbe: (steil, y, i, j) => (steil > 0.3 && i > (lod ? 3 : 7) && i < (lod ? 7 : 14) && zufall(i, j) > 0.3 ? dolomit[floor(zufall(i, j) * 2.99)] : P.grass[1 + (i + j) % 2]),
+    farbe: (steil, y, i, j) => (steil > 0.3 && i > (lod ? 3 : 7) && i < (lod ? 7 : 14) && zufall(i, j) > 0.3 ? dolomit[floor(zufall(i, j) * 2.99)] : hanggrund(b, P.grass[1 + (i + j) % 2])),
   });
   // Die Bastei: eine lange, leicht geneigte Mauer unter dem Turm
   const oben = 25;
@@ -378,7 +388,7 @@ export const schlossberg = uhr => teil(42, 14, 43.5, b => {
     const z = -1.6 - 5.6 * ((i * 0.387) % 1);
     if (x > -5 && x < 9.6 && z > -6) continue;
     const r = 1.1 + 0.8 * zufall(i, 6);
-    busch(b, x, hoehe(x, z) + r * 0.3, z, r);
+    krone(b, x, hoehe(x, z) + r * 0.3, z, r);
   }
-  for (const [x, r] of [[-14, 1.6], [-11.4, 1.9], [-8.6, 1.5], [16.6, 1.6]]) busch(b, x, hoehe(x, -8.6) + r * 0.5, -8.6, r);
-});
+  for (const [x, r] of [[-14, 1.6], [-11.4, 1.9], [-8.6, 1.5], [16.6, 1.6]]) krone(b, x, hoehe(x, -8.6) + r * 0.5, -8.6, r);
+}), { laub: true });

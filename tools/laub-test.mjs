@@ -79,7 +79,7 @@ const ORT = [3.21, 1.13, 7.45];
  * Ein Bildpunkt auf einer Fläche mit der Normalen n: { farbe, orte: wo er die Karte liest }. karte: ihre vier Kanäle.
  * grad: das Kennzeichen (curve.js formWert), ton: Farbe der Fläche, ort: Ort im Modell mal KORN.
  */
-const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, schnee = 0, oben = n[1], karte = [0.5, 0.5, 0.5, 0.5] } = {}) => {
+const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, schnee = 0, oben = n[1], karte = [0.5, 0.5, 0.5, 0.5], wiese = [1, 1, 1, 0] } = {}) => {
   const a = normalize(cross(n, Math.abs(n[1]) < 0.9 * Math.hypot(...n) ? [0, 1, 0] : [1, 0, 0]));
   const b = normalize(cross(n, a));
   const orte = [];
@@ -91,7 +91,7 @@ const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, schnee = 0, oben = n[1], 
     cwSchneeflecken: () => flecken({ vCwSchnee: schnee, vCwGerade: ort, uSchneeWeg: 0, uCloudTex: () => karte }),
     cwSteine: (f) => f, // (Ziegel und Backsteine: steine-test)
     uLaub: [1, 1, 1], // (Sommer; das junge Laub und die Wiesen übers Jahr: licht-test)
-    uWiese: [1, 1, 1, 0],
+    uWiese: wiese,
     vCwOrt: steht ? ort : [0, 0, 0],
     dFdx: () => a.map((v) => (steht ? v * 1e-3 : 0)),
     dFdy: () => b.map((v) => (steht ? v * 1e-3 : 0)),
@@ -136,6 +136,14 @@ const KUGEL = Array.from({ length: 1500 }, (_, i) => {
     const soll = bedeckt ? weiss : punkt(grad, oben, o).farbe;
     const ist = punkt(grad, oben, { ...o, schnee: 1 }).farbe;
     ok(ist.every((v, i) => Math.abs(v - soll[i]) < 1e-6), `${was}: bei Schneedecke ${ist} statt ${soll}`);
+  }
+  // Der Rasen ist im Winter strohig (uWiese), Schnee trägt er trotzdem: Ob er grün ist, sagt die Farbe des Modells. Um die
+  // Kirche in Elend blieb eine etwas gelbere Wiese im Januar grün (2.1.2027).
+  for (const ton of [[0.29, 0.57, 0.11], [0.21, 0.46, 0.08], [0.46, 0.64, 0.18]]) for (const wiese of [[1, 1, 1, 0], [1.25, 0.94, 1.15, 0.97], [1.6, 0.9, 1.3, 1.08]]) {
+    const o = { ton, wiese, karte: [0.5, 0.5, 0.5, 0.5] };
+    const ist = punkt(RINDE, [0, 1, 0], { ...o, schnee: 1 }).farbe;
+    ok(ist.every((v, i) => Math.abs(v - weiss[i]) < 1e-6), `Rasen ${ton} bei Wintertönung ${wiese}: unter der Schneedecke ${ist.map((v) => v.toFixed(2))}`);
+    ok(punkt(RINDE, [1, 0, 0], { ...o, schnee: 1 }).farbe.every((v, i) => v === punkt(RINDE, [1, 0, 0], o).farbe[i]), 'Schnee an der senkrechten Kante des Rasens');
   }
   // Auf dem Dach darf die Taukarte keine roten Löcher hinterlassen. Die Wiese
   // darunter behält ihre Inseln. Je ein heller und dunkler Punkt derselben Kachel.

@@ -207,6 +207,33 @@ for (const [art, tuts] of Object.entries(ARTEN).filter(([a]) => a.startsWith('ad
   ok(offen < 0.008, `${art} (${tut}, Wurf ${figur.w.seed}, Form ${lod}): bis zu ${(offen * 100).toFixed(1)} % durchsichtig`);
 }
 
+// Auf den Schachteln am Tresen liegt das Herz aus Zuckerguss mitten im Rahmen. (Es war 5,5 cm verschoben, seine Spitze lag auf dem
+// Rand. Auf dem Laptop gesehen, 2.1.2027)
+{
+  const teile = dreieckeVon(city.street.build('xmasLebkuchen')).map((t) => t.slice(0, 3));
+  // (obenauf: waagerechte Dreiecke knapp über der obersten Lage, nach Schachteln getrennt)
+  const oben = teile.filter((p) => p.every((q) => q[1] > MK_STAND.tresen + 0.1 && q[1] < MK_STAND.tresen + 0.24 && Math.abs(q[1] - p[0][1]) < 1e-4 && q[2] > 0.95 && q[2] < 1.5));
+  const hoehe = (p) => Math.round(p[0][1] * 1e4) / 1e4;
+  const schachteln = new Map();
+  for (const d of oben) {
+    const x = Math.round((d[0][0] + 1.04) / 0.52) * 0.52 - 1.04;
+    const s = `${x.toFixed(2)}`;
+    if (!schachteln.has(s)) schachteln.set(s, new Map());
+    const e = schachteln.get(s);
+    if (!e.has(hoehe(d))) e.set(hoehe(d), []);
+    e.get(hoehe(d)).push(...d);
+  }
+  let herzen = 0;
+  for (const [x, ebenen] of schachteln) {
+    const [herz, rahmen] = [...ebenen].sort((a, b) => b[0] - a[0]).map(([, p]) => p);
+    if (!rahmen) continue;
+    const mitte = (l, k) => (Math.min(...l.map((q) => q[k])) + Math.max(...l.map((q) => q[k]))) / 2;
+    herzen++;
+    for (const k of [0, 2]) ok(Math.abs(mitte(herz, k) - mitte(rahmen, k)) < 0.01, `Lebkuchenschachtel bei ${x}: Das Herz liegt ${(Math.abs(mitte(herz, k) - mitte(rahmen, k)) * 100).toFixed(1)} cm neben der Mitte`);
+  }
+  ok(herzen === 5, `${herzen} Lebkuchenschachteln mit Herz gefunden statt 5`);
+}
+
 // --- 3. und 4. Jeder Platz -------------------------------------------------------------------------------------------
 /** Was aus dem Ort dem Markt gewichen ist (nur das darf fehlen). */
 const WEICHT = /^(stallFruit|stallFlowers|stallBakery|cafeSet|maypole)$/;

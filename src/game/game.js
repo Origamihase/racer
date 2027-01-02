@@ -322,7 +322,7 @@ export class Game {
     this.billDue = null;
     // der Ladestrom des Streams (Abrechnung im Abspann: „Ladestrom (N Ladestopps · X kWh à 0,52 €/kWh)“, payCharge);
     // preis: der Preis der Säulen, solange alle Stopps denselben hatten, sonst leer
-    this.ladeBill = { n: 0, kwh: 0, amount: 0, preis: '' };
+    this.ladeBill = { n: 0, kwh: 0, amount: 0, preis: '', cur: '' };
     this.viewersUpT = -1;
     this.over = null;
     this.running = true;

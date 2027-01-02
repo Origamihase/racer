@@ -11,6 +11,7 @@ import { KG, KG_WETTEN, AUTOMATEN_TV, heftOf } from '../src/game/kaugummi.js';
 import { KG_KAPUTT } from '../src/game/kaugummiwetten.js';
 import { REDE, KG_REDE, bilanz } from '../src/game/automatenrede.js';
 import { tafelFrei } from '../src/ui/sicht.js';
+import { readFileSync } from 'node:fs';
 import { fmtEuro, smoothstep } from '../src/util.js';
 
 let fails = 0;
@@ -287,7 +288,7 @@ for (const stumm of [true, false]) {
 installDom();
 const THREE = await import('three');
 const { setSceneContext } = await import('../src/scenes/context.js');
-const { kgRun, kgBegin, kgPlace, kgStop } = await import('../src/scenes/kaugummi.js');
+const { kgRun, kgBegin, kgPlace, kgStop, kgLicht } = await import('../src/scenes/kaugummi.js');
 const { setFov } = await import('../src/main/kameras.js');
 const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
 {
@@ -303,9 +304,11 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
 {
   const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.25, 3000);
   const imAuto = new THREE.Group();
+  // (die Innenraumleuchte, models/tesla.js: userData.woanders holt sie aus dem Wagen)
+  const cabinLight = new THREE.SpotLight(0xfff1dd, 0, 2.2, 0.62, 0.6, 1.5);
   const nix = () => {};
   /** Die Szene am Automaten A im Spiel g (sonst setzt main.js den Kontext). */
-  const buehne = (g, A) => setSceneContext({ game: g, camera, setFov, view: 'drone', drone: {}, fxState: {}, audio: null, UP_AXIS: new THREE.Vector3(0, 1, 0), get worldT() { return g.t; }, xxl: { signs: { automat: () => A } }, tesla: { adam: { root: imAuto } }, updateCarMatrix: nix, placeDrone: nix, placeInterior: nix, cockpit: {} });
+  const buehne = (g, A) => setSceneContext({ game: g, camera, setFov, view: 'drone', drone: {}, fxState: {}, audio: null, UP_AXIS: new THREE.Vector3(0, 1, 0), get worldT() { return g.t; }, xxl: { signs: { automat: () => A } }, tesla: { adam: { root: imAuto }, cabinLight }, updateCarMatrix: nix, placeDrone: nix, placeInterior: nix, cockpit: {} });
   const fenster = (w, h) => (globalThis.window = { ...globalThis.window, innerWidth: w, innerHeight: h });
   const kopf = () => kgRun.adam.root.getObjectByName('headMesh').getWorldPosition(new THREE.Vector3());
   /** Der Punkt p der Welt im Fenster (Pixel). */
@@ -319,6 +322,22 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
     const c = B.getCenter(new THREE.Vector3());
     return [B.max.y, c.y, B.min.y].map((y) => bild(c.clone().setY(y)));
   };
+
+  /**
+   * Wie viel von der Lampe auf sein Gesicht fällt: 0 nichts … 1 mitten im Lichtkegel, von vorn. (2.1.2027: Nachts stand er als
+   * Umriss vor dem Automaten, die Lampe blieb im Wagen)
+   */
+  const hellt = () => {
+    const [von, zu] = [cabinLight.userData.woanders, cabinLight.target.userData.woanders];
+    if (!von || !zu) return 0;
+    const gesicht = kgRun.adam.root.getObjectByName('eyes').getWorldPosition(new THREE.Vector3());
+    const weg = gesicht.clone().sub(von);
+    const kegel = 1 - smoothstep(cabinLight.angle * (1 - cabinLight.penumbra), cabinLight.angle, weg.angleTo(zu.clone().sub(von)));
+    const vorn = new THREE.Vector3(0, 0, 1).applyQuaternion(kgRun.adam.root.getWorldQuaternion(new THREE.Quaternion()));
+    return weg.length() < 0.95 * cabinLight.distance ? kegel * Math.max(0, -weg.normalize().dot(vorn)) : 0;
+  };
+  ok(kgLicht(0) === 0 && kgLicht(1) > 3, `Die Lampe am Automaten: am Tag ${kgLicht(0)}, nachts ${kgLicht(1)}`);
+  ok(/kgRun\.on \? kgLicht\(phase\.nacht\)/.test(readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')), 'main.js stellt die Lampe am Automaten nicht ein');
 
   // Jede Kammer jeder Bauart, um die gewettet wird, in Fenstern vom kleinen Handy bis zum großen Bildschirm: Mini Adams Augen
   // liegen ganz frei neben Tafel, Info-Feld, Hinweis und Untertitel (sicht.js tafelFrei), vor dem Ziehen sieht man auch das
@@ -389,6 +408,7 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
         ok(F.bottom - F.top < 100 ? drin(mitte) : E.every((e) => drin(e, 0.06 * Math.min(w, h))), `${wo}: ${wann} ist das Fenster der Kammer verdeckt: ${E.map(px).join(' · ')}`);
         ok(E.every((e) => e.frei), `${wo}: ${wann} steht Mini Adam vor dem Fenster der Kammer`);
         ok(augen().every((p) => drin(p, 8)), `${wo}: ${wann} liegt etwas auf Mini Adams Augen: ${augen().map(px).join(' · ')}`);
+        ok(hellt() > 0.5, `${wo}: ${wann} fällt das Licht nicht auf Mini Adams Gesicht (${hellt().toFixed(2)})`);
       }
       for (const phase of ['ziehen', 'fertig']) {
         for (const sek of [0.5, 2.5]) {
@@ -400,6 +420,7 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
       ok(sprung < 0.12, `${wo}: Die Kamera springt mitten in einer Einstellung um ${sprung.toFixed(2)} m`);
       g.automat = null;
       kgStop();
+      ok(!cabinLight.userData.woanders && !cabinLight.target.userData.woanders, `${wo}: Nach der Runde leuchtet die Lampe weiter am Automaten statt im Wagen`);
     }
     A.dispose();
   }

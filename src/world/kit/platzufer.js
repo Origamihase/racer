@@ -2,6 +2,8 @@
 // Eigentümer, 30.12.2026: „Geh bitte nochmal jede Stadt durch.“ Dort war vom Wasser, das den Ort ausmacht, nichts zu sehen.
 // Vorlagen sind die Fotos in plan/ORTE.md, Abschnitt „Wasser am Platz“. x längs der Promenade, z < 0 hinaus.
 import { HAFEN, PLATZUFER as U, UFER } from './palette.js';
+import { mix } from './citycore.js';
+import { uferbaum } from './uferrand.js';
 
 const { weiss: WEISS, blau: GLAS, eisen: EISEN, planken: PLANKEN } = HAFEN;
 const { holz: HOLZ, bruchstein: BRUCH } = U;
@@ -66,10 +68,13 @@ function grachthaus(b, x, y, z, w, ton, dach, stufen) {
   }
 }
 
-function linde(F, x, y, z, r, i, ton = UFER.laub) {
-  F.cyl(x, y, z, 0.2, 0.14, 2.7, UFER.stamm, { seg: 5 });
-  F.ball(x, y + 2.3 + r * 0.8, z, r, ton, { laub: true, ws: 7, hs: 5, sy: 1.12 });
-  F.ball(x + 0.5 * r * (i % 2 ? 1 : -1), y + 2.2 + r * 0.45, z + 0.3, r * 0.68, UFER.busch[1], { laub: true, ws: 6, hs: 4 });
+function linde(b, x, y, z, r, i, gruen = UFER.laub) {
+  const { F } = b;
+  uferbaum(b, x, y, z, r, 2.3 + r * 1.9, ({ ton, form }) => {
+    F.cyl(x, y, z, 0.2, 0.14, 2.7, UFER.stamm, { seg: 5 });
+    F.ball(x, y + 2.3 + r * 0.8, z, r, ton ?? gruen, { laub: true, ws: 7, hs: 5, sy: 1.12, form });
+    F.ball(x + 0.5 * r * (i % 2 ? 1 : -1), y + 2.2 + r * 0.45, z + 0.3, r * 0.68, ton ?? UFER.busch[1], { laub: true, ws: 6, hs: 4, form });
+  });
 }
 
 /** Friedrichstadt, Mittelburggraben: Rasen bis an die Holzkante, Linden, niedrige Giebelhäuser, eine Steinbrücke. */
@@ -94,14 +99,20 @@ export function* gracht(b) {
     x += w;
     yield;
   }
-  for (const [i, px] of [-22.5, -15.5, -8, -1, 6, 24].entries()) linde(F, px, 1.05, -26.6 - (i % 2) * 0.7, 1.75 + 0.2 * (i % 3), i);
-  // Die Weide lässt ihre Zweige bis über das Wasser hängen.
-  F.cyl(10.4, 0.5, -23.1, 0.3, 0.2, 3, UFER.stamm, { seg: 6 });
-  F.ball(10.4, 4.6, -23.1, 2.5, U.weide, { laub: true, ws: 8, hs: 5, sy: 0.8 });
-  for (let i = 0; i < 9; i++) {
-    const w = i * Math.PI * 2 / 9;
-    F.cyl(10.4 + 2.1 * Math.cos(w), 1.5 + 0.4 * (i % 3), -23.1 + 2 * Math.sin(w), 0.3, 0.72, 3.3 - 0.4 * (i % 3), i % 2 ? U.weideTief : U.weideHell, { seg: 5, top: false });
-  }
+  for (const [i, px] of [-22.5, -15.5, -8, -1, 6, 24].entries()) linde(b, px, 1.05, -26.6 - (i % 2) * 0.7, 1.75 + 0.2 * (i % 3), i);
+  // Die Weide lässt ihre Zweige bis über das Wasser hängen, im Winter nur die gelblichen Ruten.
+  const ruten = (unten, oben, farbe) => {
+    for (let i = 0; i < 9; i++) {
+      const w = i * Math.PI * 2 / 9;
+      F.cyl(10.4 + 2.1 * Math.cos(w), 1.5 + 0.4 * (i % 3), -23.1 + 2 * Math.sin(w), unten, oben, 3.3 - 0.4 * (i % 3), farbe(i), { seg: 5, top: false });
+    }
+  };
+  uferbaum(b, 10.4, 0.5, -23.1, 2.5, 6.1, ({ ton, form }) => {
+    F.cyl(10.4, 0.5, -23.1, 0.3, 0.2, 3, UFER.stamm, { seg: 6 });
+    F.ball(10.4, 4.6, -23.1, 2.5, ton ?? U.weide, { laub: true, ws: 8, hs: 5, sy: 0.8, form });
+    ruten(0.3, 0.72, (i) => ton ?? (i % 2 ? U.weideTief : U.weideHell));
+  });
+  if (b.ortslaub?.buche < 0.5) ruten(0.03, 0.06, () => mix(U.weideTief, UFER.stamm, 0.45));
 }
 
 /** Umriss eines Amsterdamer Giebels über der Traufe, Breite w, Höhe h: Treppe, Hals, Glocke, Tüte oder gerades Gesims. */
@@ -183,7 +194,7 @@ export function* grachtenguertel(b) {
     x += w;
     yield;
   }
-  for (const [i, px] of [-21.5, -13, -4, 5, 12.4, 24.4].entries()) linde(F, px, 1.2, -28.2, 1.95 + 0.2 * (i % 3), i, i % 2 ? U.ulme : UFER.laub);
+  for (const [i, px] of [-21.5, -13, -4, 5, 12.4, 24.4].entries()) linde(b, px, 1.2, -28.2, 1.95 + 0.2 * (i % 3), i, i % 2 ? U.ulme : UFER.laub);
   yield;
   for (const [i, px] of [-17.6, -16.6, -9, -8.1, 0.6].entries()) fahrrad(F, px, 0.12, -1.0, 1.2 + 0.25 * (i % 2), [U.radBlau, U.radRot, U.radSchwarz, U.radGruen, U.radGelb][i]);
 }

@@ -74,22 +74,23 @@ function kurs(la1, lo1, la2, lo2) {
 const winkel = (a, b) => Math.abs(((b - a + 540) % 360) - 180);
 
 // --- Dekodieren (erster Abruf jedes Verlaufs) --------------------------------------------------------------
-// Geprüft wird die Rechenzeit dieses Prozesses (process.cpuUsage), nicht die Wanduhr: auf einer geteilten,
-// ausgelasteten Maschine wartet der Prozess sonst auf einen freien Kern, und der Test fiele zufällig durch.
-const cpu0 = process.cpuUsage();
+// Geprüft wird die Rechenzeit dieses Threads, nicht die Wanduhr: auf einer geteilten, ausgelasteten Maschine wartet der
+// Prozess sonst auf einen freien Kern, und der Test fiele zufällig durch. (Der ganze Prozess zählte seine Hintergrundarbeit
+// mit: 72 statt 40 ms. Gemessen von Codex, 2.1.2027. Ältere Node-Versionen kennen nur ihn.)
+const rechenzeit = (process.threadCpuUsage ?? process.cpuUsage).bind(process);
+const cpu0 = rechenzeit();
 const t0 = performance.now();
 const shapes = [];
 for (let i = 0; i < shapeCount; i++) shapes.push(edgeShape(i));
 const wandMs = performance.now() - t0;
-const cpu = process.cpuUsage(cpu0);
+const cpu = rechenzeit(cpu0);
 const erste = { ms: (cpu.user + cpu.system) / 1000, wandMs };
 if (process.argv[2] === '--dekodierzeit') {
   writeSync(1, JSON.stringify(erste));
   process.exit(0);
 }
 
-// Der Prozess zählt auch seine Hintergrundarbeit. Einen Ausreißer zweimal
-// nachmessen, je mit leerem Cache. Im selben Prozess käme nur der zweite Abruf.
+// Einen Ausreißer zweimal nachmessen, je mit leerem Cache. Im selben Prozess käme nur der zweite Abruf.
 function dekodierzeit(start, nachmessen) {
   const reihe = start.ms < DEKODIEREN_MS ? [start] : [start, nachmessen(), nachmessen()];
   const ms = reihe.map((m) => m.ms).sort((a, b) => a - b)[Math.floor(reihe.length / 2)];

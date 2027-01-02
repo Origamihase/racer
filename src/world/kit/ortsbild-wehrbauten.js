@@ -8,6 +8,7 @@ import { arch } from './haus-bau.js';
 import { bruchstein, davorFrei, klinker, teil } from './ortsbild-bau.js';
 import { busch, zufall } from './ortsbild-fels.js';
 import { circle, loft } from './wahrzeichen-formen.js';
+import { kastenton } from './winterblumen.js';
 
 const { cos, sin, hypot, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
@@ -261,7 +262,7 @@ export const zentturm = davorFrei(bruchstein(teil(29, 17, 34, b => {
     for (const u of [-1.85, -0.72, 0.72, 1.85]) balk(u, 7.8, u, u > -1 && u < 1 ? 11.1 : 10.7, 0.26);
     for (const s of [-1, 1]) { balk(s * 5.1, 7.6, s * 4, 4.5, 0.24, 0.06); balk(s * 3.5, 7.9, s * 2.5, 9.2, 0.22, 0.06); balk(s * 1.2, 11.1, 0, 12.2, 0.22, 0.06); }
     balk(-5.1, 4, -4, 0.8, 0.24, 0.06); balk(3.1, 4, 0.9, 0.8, 0.24, 0.06);
-    const kasten = (u, y) => { F.box(u, y - 0.62, 0.22, 1.75, 0.34, 0.52, LACK.salbei, { bottom: true }); for (let i = 0; i < (lod ? 3 : 7); i++) F.ball(u - 0.72 + i * (lod ? 0.72 : 0.24), y - 0.16, 0.34, 0.2, i % 3 === 1 ? LACK.geranie : P.crown[0], { ws: 5, hs: 4, laub: false }); };
+    const kasten = (u, y) => { F.box(u, y - 0.62, 0.22, 1.75, 0.34, 0.52, LACK.salbei, { bottom: true }); for (let i = 0; i < (lod ? 3 : 7); i++) F.ball(u - 0.72 + i * (lod ? 0.72 : 0.24), y - 0.16, 0.34, 0.2, kastenton(b, i % 3 === 1 ? LACK.geranie : P.crown[0], i), { ws: 5, hs: 4, laub: false }); };
     b.at(0, 0, 0.07, 0, () => {
       for (const u of [-2.93, 0, 2.85]) { kleinfenster(b, u, 5.95, 1.05, 1.25, LACK.taube, 2); kasten(u, 5.95); }
       for (const u of [-2.93, -0.2]) { kleinfenster(b, u, 2.3, 1.05, 1.25, LACK.taube, 2); kasten(u, 2.3); }

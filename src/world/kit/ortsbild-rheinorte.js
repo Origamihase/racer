@@ -6,18 +6,15 @@ import { mix } from './citycore.js';
 import { arch, clock } from './haus-bau.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
 import { fachwerk } from './ortsbild-fachwerk.js';
-import { busch } from './ortsbild-fels.js';
+import { krone } from './ortsbild-fels.js';
 import { ufer } from './ortsbild-hafenstadt.js';
-import { circle, loft, ngon, rrect } from './wahrzeichen-formen.js';
+import { acht, circle, loft, rrect, vier } from './wahrzeichen-formen.js';
 
-const { cos, max, abs, PI } = Math;
+const { cos, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const nacht = mix(P.ink, P.glassDark, 0.35);
 const schiefer = mix(DECKE.schiefer, DECKE.schieferhell, 0.35);
-const acht = (r, x, z) => ngon(8, r / cos(PI / 8), PI / 8, 0, 0, x, z);
-/** Viereck, dessen acht Punkte zu denen von acht passen. */
-const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => { const k = r / max(abs(u), abs(v)); return [x + u * k, z + v * k]; });
 const weiss = FASSADE.weiss;
 
 /** Haus am Rand, die Traufe zum Platz: Putz, zwei Reihen Fenster, Satteldach. m: Mitte [x, z], w × d, Traufe h, Dach rh hoch. */
@@ -90,7 +87,7 @@ const gelb = mix(LACK.ocker, PUTZ.daenisch[0], 0.55);
 const lahnrot = mix(LACK.weinrot, HOLZ.falun, 0.4);
 const wirt = fachwerk(lahnrot, weiss);
 
-export const wirtshausLahn = davorFrei(teil(44, 17.4, 20, b => {
+export const wirtshausLahn = Object.assign(davorFrei(teil(44, 17.4, 20, b => {
   const { F, lod } = b;
   // Vorn die Lahn, dahinter die Gartenmauer in der Farbe des Hauses
   ufer(b, 43, -4.6, { mauer: STEIN.feldstein, kante: STEIN.granit, wasser: mix(LACK.see, STEIN.bruch, 0.3) });
@@ -139,8 +136,8 @@ export const wirtshausLahn = davorFrei(teil(44, 17.4, 20, b => {
   F.box(16.9, 3.4, -7.2, 9, 0.2, 0.85, schiefer, { bottom: true });
   F.box(17.4, 0, -6.86, 3.6, 2.5, 0.12, lahnrot, { skip: 'bk' });
   // Im Garten hinter der Mauer
-  for (const [u, v, r] of [[-18.4, -11.4, 3], [-13.2, -12.8, 3.4], [-15.6, -8.6, 1.9], [17.6, -13.4, 2.9]]) busch(b, u, r * 0.75, v, r);
-}));
+  for (const [u, v, r] of [[-18.4, -11.4, 3], [-13.2, -12.8, 3.4], [-15.6, -8.6, 1.9], [17.6, -13.4, 2.9]]) krone(b, u, r * 0.75, v, r);
+})), { laub: true });
 
 // ==== Stiftskirche St. Goar ===============================================================================================================
 const stiftrot = mix(LACK.weinrot, STEIN.rotsand, 0.5);

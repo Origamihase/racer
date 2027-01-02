@@ -235,15 +235,20 @@ export function createCityKit(F, { bend = null } = {}) {
       if (!lebt(info(neu)) && stumm(() => kitOf(neu).geo(neu))) yield* vorrat(neu);
     }
   }
-  /** Ein Wahrzeichen (landmarks.build) in Teilen: erst seine Geometrie (ein Berg selbst in Teilen; hold: bis es dasteht, bleibt sie im Cache), dann es selbst. */
-  function* wahrzeichenRaten(bausatz, name, far) {
+  /** Ein Wahrzeichen (landmarks.build) in Teilen: erst seine Geometrie (ein Berg selbst in Teilen; hold: bis es dasteht, bleibt sie im Cache), dann es selbst. winter: wie form in aufbau. */
+  function* wahrzeichenRaten(bausatz, name, far, winter) {
     bausatz.hold(name);
     try {
       yield* bausatz.vorbauen(name, far);
-      const g = stumm(() => bausatz.geo(name, far));
+      let g = stumm(() => bausatz.geo(name, far));
       yield;
+      if (winter && g?.bepflanzt) {
+        yield* bausatz.vorbauen(name, far, true);
+        g = stumm(() => bausatz.geo(name, far, true));
+        yield;
+      }
       if (g) yield* vorrechnen(g);
-      return bausatz.build(name, { far });
+      return bausatz.build(name, { far, winter });
     } finally {
       bausatz.unref(name);
     }
@@ -519,6 +524,14 @@ export function createCityKit(F, { bend = null } = {}) {
         const ci = Math.floor(-it.z / CHUNK);
         if (!chunks.has(ci)) chunks.set(ci, []);
         chunks.get(ci).push(it);
+        // Bäume, die zu einem Baustein gehören, stehen in seinem Rahmen daneben und folgen dem Laub des Orts (rest.js
+        // ladepark_baeume). Der Plan kennt sie nicht, ihr Platz gehört dem Baustein.
+        const { baeume } = info(it.name);
+        if (baeume) {
+          const q = { ...it, name: baeume, extras: undefined };
+          mitgebracht.add(q);
+          chunks.get(ci).push(q);
+        }
       }
       // was über der Straße hängt und keinen Grundriss belegt: Wuppertals Schwebebahn (schwebebahn-plan.js)
       marks.push(...(plan.ueber ?? []));
@@ -548,7 +561,7 @@ export function createCityKit(F, { bend = null } = {}) {
       }
       if (plan.platzseite) {
         farJobs.push(function* () {
-          const seite = yield* inHuelle(ohneWurf, platzseite(core, plan.platzseite, winter));
+          const seite = yield* inHuelle(ohneWurf, platzseite(core, plan.platzseite, winter, laub));
           padBounds(seite);
           root.platzseite = seite;
           root.add(seite);
@@ -671,7 +684,7 @@ export function createCityKit(F, { bend = null } = {}) {
         };
         const bausatz = ortsWahrzeichen(F, landmarks, it.name, plan.place, laub);
         const steht = function* (far, at) {
-          moving(level(lod, yield* wahrzeichenRaten(bausatz, it.name, far), at));
+          moving(level(lod, yield* wahrzeichenRaten(bausatz, it.name, far, winter), at));
         };
         farJobs.push(() => steht(true, farAt));
         nearJobs.push(() => steht(false, 0));

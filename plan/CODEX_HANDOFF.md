@@ -1,5 +1,21 @@
 # Übergabe für Claude Code
 
+## Zwei Tabs, F5 und die Zurück-Taste · #543
+
+Auf `6b4018a0` verdrängten acht spätere Teilbuchungen in Tab B den Beleg für die angehaltene Fahrt in A. Bei der Rückkehr machte das Spiel aus 64,51 € insgesamt 120,14 €. Ebenso zählte es Verluste, Fahrten, Kilometer, Ziele und Schäden doppelt. Nachgestellt mit den Spielmodulen in Chromium [beim Neuladen](https://github.com/Origamihase/racer/issues/543#issuecomment-8301553907) und [beim Navigieren über den Zurück-Cache](https://github.com/Origamihase/racer/issues/543#issuecomment-8302252502).
+
+`src/save.js` behält die letzten 500 offenen Teilbuchungen (`lk`). Für abgemeldete Seiten, abgerechnete Streams und frühere Teilbuchungen ohne Kennzeichen bleiben je acht Belege. Beim Zusammenführen wandert eine geänderte Buchung wie bei der direkten Abrechnung ans Ende. Vorher fiel gerade der neue Abschluss aus der vollen Liste. Traf danach der veraltete Zwischenstand wieder ein, wurden aus 30 € und neun Fahrten 50 € und zehn Fahrten.
+
+Ältere Tabs schreiben nur die jüngsten acht Teilbuchungen zurück. Deshalb liegt die vollständige Liste zusätzlich in `settledV2`, solange es offene oder abgemeldete Seiten gibt. Beim Einlesen werden spätere Buchungen aus dem alten Format übernommen. Im Spiel bleibt es bei einer Liste. Geprüft mit den Lesern und Schreibern beider Versionen, auch nach einem Zurücksetzen. Schon verlorene Belege lassen sich nicht rekonstruieren. Das betrifft auch eine ältere Fassung, die selbst außerhalb ihrer acht Belege abrechnet, und die älteste von mehr als 500 unbestätigten Fahrten.
+
+`tabs-test` prüft das Neuladen und die Rückkehr mehrerer Seiten bei vier Varianten der Web Locks. `save-test` prüft zusätzlich die Grenze, den Versionswechsel, die Freigabe und das Zusammenführen bei gleichem Zeitstempel. Alle drei Wege sind mit Einnahmen und Verlusten abgedeckt. Die Prüfung im gemeinsamen Lauf steht noch aus.
+
+## Ladestrom auf halbe Cent prüfen · #543
+
+Bei 78 % Rest im 75-kWh-Akku kostete das Vollladen in Auerswalde 8,08 € statt 8,09 €. Bei der Umrechnung in Cent wurde aus 808,5 durch Gleitkommaarithmetik ein Wert knapp darunter. Das betraf auch den Zwischenstand. `ladeKosten` und `ladeBetrag` gleichen diese Ungenauigkeit beim Runden der Energiemenge und der Beträge in Euro und Landeswährung aus. Bisher gebuchte Beträge bleiben erhalten.
+
+`ladepreis-test` rechnet unabhängig mit ganzen Einheiten. Auf `6b4018a0` scheiterten sieben Prüfungen, darunter die Abrechnung beim Beenden und James’ Nachricht in Franken. Mit der Korrektur stimmen 134.000 Rechnungen zu 125 Tarifen. [Reproduktion](https://github.com/Origamihase/racer/issues/543#issuecomment-8302860232). Offen bleibt die getrennt gemeldete [Anzeige im Abspann bei einem Wechsel zwischen NOK und SEK](https://github.com/Origamihase/racer/issues/543#issuecomment-8302937602).
+
 ## Vier Wohnmobile im Chat · #541
 
 [Die Wohnmobile](https://github.com/Origamihase/racer/issues/541#issuecomment-8297977789) verschwinden einzeln, wenn ihr Vorsprung zu groß wird. Jetzt bleibt die ganze Gruppe gespeichert. Vor der Ankündigung und vor jeder Chatzeile prüft das Spiel, ob die Gruppe noch vollständig ist und nach der Ausfahrt mitfährt.
@@ -24,11 +40,43 @@
 
 `bezahlt` prüft mit zwei Zufallsfolgen das Verschwinden, die Abfahrt, zwei verlorene Versuche, eine schon gehörte Runde, einen normalen Einsatz und den Neustart. Im Funkloch bleibt der Ersatz aus. Im Prüffall mit voller Spur fährt die Streife nach der Freigabe jetzt bis in Hörweite. Offen bleibt der gemeinsame Prüflauf.
 
+## Streifer oder Frontalstoß beim Lenken · #541
+
+Bei 85 km/h in Kassel, Pfeil links von 10.050 bis 10.500 ms, wurde aus dem Streifer bei 20 Bildern je Sekunde ein Frontalstoß. Der erste Kontakt liegt beim Lenken zwischen zwei Bildern, gewertet wurde die Lage danach. Auf gerader Gegenspur grenzt `streiferBeimLenken` in `gegenverkehr.js` die erste Berührung jetzt durch zwölf Halbierungen ein. Zum Trennen der Wagen zählt weiter die volle Überdeckung am Ende des Schritts. Die Lenkung ist unverändert.
+
+Von 48 Reihen mit je zehn Bildfolgen werten noch drei unterschiedlich, vorher 28. Der Rest kommt aus der Glättung des Winkels, die je Bild rechnet. Sie bleibt, wie sie ist ([Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8307447377), [Übergabe](https://github.com/Origamihase/racer/issues/541#issuecomment-8308588678)).
+
+`gegenabbiegen` prüft den Streifer und den echten Frontalstoß bei 20, 30, 60 und 120 Hz mit und ohne Wertung auf Schaden, Rechnung und Weiterfahrt. Auf dem Stand davor schlägt der Streifer bei 20 Hz an. Für jede Wiederholung der Abbiegeprobe beginnen die Fahrzeuggewichte wieder bei null.
+
 ## Schaden bei gerader Fahrt · #541
 
 [Auftrag für Lauf 80](https://github.com/Origamihase/racer/issues/541#issuecomment-8299711192). Die rechteckigen Kästen meldeten schon vor dem Kontakt der Stoßfänger Schaden. Lenkte nur der Nachbar, fehlte sein Winkel. Außerdem konnte ein langer Zeitschritt die Grenze zwischen Auffahren und Streifen überspringen. Jetzt prüfen Verkehr und Gegenverkehr dieselben Umrisse. Bei gerader Annäherung entscheidet der Kontakt an dieser Grenze über die Trefferseite. Zum Trennen zählt weiterhin die tatsächliche Überdeckung.
 
 `gegenabbiegen` prüft 72 Begegnungen in Hanau und Kassel mit Schadenspunkten und Rechnung. `ueberholkontakt` prüft Bremsen, Rückwärtsfahrt, beide Seiten und den schrägen Lkw. `verkehrski` misst den Abstand am gedrehten Lkw und prüft beim Sportwagen leichte und volle Bremsung. Zusätzlich 4.704 Auffahrversuche mit festen und wechselnden Bildzeiten gegen 1-ms-Schritte verglichen, alle Trefferseiten stimmen überein. Offen bleibt der gemeinsame Prüflauf.
+
+## Erste Abfahrt nach dem Start oder dem Brunnen · #541 und #680
+
+Die Fahrt legte in Mannheim die A6 vor dem ersten Gebot fest. Von Worms kommend ging es nach dem Brunnen über das Viernheimer Dreieck nach Heidelberg, 50,26 statt 22,56 km. Der längere Zubringer hält den Knoten bis zum Gebot außer Sicht. Fahrt, Vorschau und Ladestopps planen mit den bisherigen Sperren. Eine Durchfahrt oder ein bekannter Zwischenstopp braucht den zusätzlichen Weg nicht.
+
+[Wie vereinbart](https://github.com/Origamihase/racer/issues/541#issuecomment-8303853921) bleibt der kurze Start überall erhalten, wo keine kürzere Fahrt über eine andere Straße nachgewiesen ist. Von 402 Startorten bekommen 32 dafür 1,50 km mehr Zubringer. An 31 davon war mindestens ein bisheriges Gebot betroffen. Von Heidelberg aus steht Mannheim erst jetzt zur Wahl. In Flensburg bleibt der Start kurz, weil das erste Gebot den Autozug nach Sylt ausschließt. Nach dem Brunnen kann hier und an den 32 Orten der Weg zur nächsten Landstraße 1,85 km zusätzlich kosten.
+
+`weiterfahrt` vergleicht jeden der längeren Starts mit dem kurzen Weg und prüft sechs Richtungen aus je 24 Orten. `trip` prüft die Grenze und die sichtbare Auffahrt. Die Zielauswahl bei schon festgelegter Richtung steht im nächsten Abschnitt ([Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8303394672)).
+
+## Kein großer Umweg beim ersten Gebot · #541
+
+Steht die Richtung schon vor dem ersten Gebot fest, konnte es von Binz nach Prora über Stralsund gehen. In Elend und Reutte ist es der zweite Knoten. `freierStart` rechnet jetzt auf einer Kopie, wie lang der Weg ohne diese Bindung wäre. Ziele mit mindestens 50 % und mehr als 8 km Umweg fallen aus der ersten Wahl, wenn zwei andere in der verbleibenden Zeit erreichbar sind. Die Straße, das Überbieten und Ladestopps bleiben unverändert.
+
+An 402 Startorten entfallen so 73 große Umwege, zwölf Ziele kommen als Ersatz dazu. An acht Orten bleibt es beim alten Ziel, weil zwei Alternativen fehlen. [Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8305987626).
+
+`zielwahl` prüft sieben Starts samt den Grenzen von Zeit und Weg, auf dem Stand davor mit sechs Fehlern. `weiterfahrt` nennt Orte beim Namen, denen ein längerer Zubringer fehlt oder die ihn nicht mehr brauchen. Das hilft bei neuen Straßen.
+
+## Bezahlte Ziehung im Kaugummi-Heft · #543
+
+Bei F5 oder Neustart während der 360 ms zwischen Einwurf und Landung fehlte im Heft genau die bezahlte Ziehung. In Alsfeld standen zwar 104,80 € im Guthaben, aber weder die leere Ausgabe noch die gewonnene Wette im Heft. Beim normalen Beenden holte `cutShort` beides nach. [Reproduktion](https://github.com/Origamihase/racer/issues/543#issuecomment-8302757166).
+
+`Kaugummi.zieh` zählt den Einwurf jetzt einmalig für das Heft. Für eine bereits entschiedene Runde prüft es dasselbe Ergebnis wie `offenGeld` an einer Kopie. Tafel, Schale, Reaktionen und Auszahlung warten wie bisher auf die Landung.
+
+`kaugummi-test` prüft eine Doppelziehung mit beiden Tipps und ohne Tipp, `zwischenstand-test` vergleicht das wieder eingelesene Heft vor und nach dem Beenden. Auf `6b4018a0` schlugen neun und 58 Prüfungen fehl. In 80 simulierten Abläufen stimmen nach der Änderung Guthaben und Heft bei Neustart, Neuladen, Fortsetzen und Beenden überein. Das Neuladen lief über die Speichermodule mit nachgebildetem Browserspeicher. Die Browserprüfung im gemeinsamen Lauf steht aus.
 
 ## Liedwechsel und Empfang im Radio · #541
 
@@ -88,7 +136,6 @@ Auf der Landstraße stand der Transporter nach dem Platzmachen noch schräg. Wen
 - Beim Spurwechsel beider Wagen rechnete der Verkehr mit der Lage entlang der Straßenachsen. So zählte trotz 36 cm Luft zum Lkw ein Treffer. In der Baustelle fehlte der Winkel der Gasse, dort blieben bei einem Treffer noch 26 cm Platz.
 - Beim gemeinsamen Einlenken auf der Autobahn und in der Verschwenkung prüft `bogenKontakt` die Lage beider Wagen zur Straße. Die Ausrichtung des Lkw kommt wie beim Zeichnen aus `carYaw`. Der Gegenverkehr behält seinen Winkel am Brunnenplatz.
 - `ueberholkontakt` misst den Abstand an der gezeichneten Lage des Nachbarn. Beide Seiten bei 20, 30 und 60 Bildern/s, rechtzeitiges und spätes Lenken, ein einziger Treffer bis zur Weiterfahrt. Bei 20 Bildern/s bleiben 7,7 cm seitliche Überdeckung knapp unter der Toleranz.
-
 
 ## Beim Überholen neben dem Spurhalter · #541
 
@@ -176,7 +223,6 @@ Bei strengem Schutz im Firefox kann die Uhr während des Straßenbaus denselben 
 - `railStrip` versetzt eine gemeinsame Vorlage und sucht die Querschnitte der Reihe nach. Den Grenzpfosten stellt das nächste Stück. Der rechte am Übergang zur Autobahn bleibt bei der Auffahrt.
 - `XxlWorld.sync` baut zuerst das neue Ende und im nächsten Bild den Anfang der Auffahrt, auch im Stand. Entscheidend ist, ob der Vorgänger im selben Bild entstanden ist. Damit klappt die Aufteilung auch bei grober Browseruhr. Das gilt nur in der Ferne. Nahbereich, bereits vorhandene Straße und sofortiger Aufbau bleiben lückenlos.
 - `raten` prüft die beiden Schritte mit 330 und 164 Pfosten, die Übergänge und den fertigen Bau gegen den sofortigen. Bei 130 km/h müssen die freigegebenen Asphaltstücke in jedem Bild bis zum Ende des Nebels reichen, auch wenn ein Bild am Übergang eine halbe Sekunde braucht. Der Vergleich der Puffer über 30 Plankenabschnitte ergab dieselben Werte bis auf die doppelten Pfosten. Offen bleibt die Messung der ganzen Bilddauer auf dem Laptop.
-
 
 ## Kurze Hänger auf der Anfahrt · #549
 

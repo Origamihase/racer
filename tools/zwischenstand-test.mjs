@@ -7,6 +7,7 @@
 // startRun) zählt das mit.
 // node tools/zwischenstand-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { parseSave } from '../src/save.js';
 import { automatIn } from './lib/kaugummirunde.mjs';
 
 let fails = 0;
@@ -92,7 +93,15 @@ for (let seed = 1; seed <= 30 || (seed <= 90 && entschieden < 3); seed++) {
   if (!mitten) continue;
   ziehungen++;
   const vorher = g.breakdown.Wetten || 0;
+  // #543. Bei F5 und Neustart wird der Stand vor cutShort geladen. Das Heft muss dann
+  // schon denselben Inhalt haben wie nach dem Beenden, auch bei einer noch offenen Wette.
+  const heft = () => JSON.stringify(parseSave(JSON.stringify(g.save)).kaugummi);
+  const bezahlt = heft();
+  const anzahl = g.kaugummi.run.faellt.i;
+  g.interim();
+  ok(heft() === bezahlt && g.save.kaugummi.z === anzahl, `Kaugummi ${seed} fehlt beim Einwurf oder interim() ändert das Heft`);
   compare(sim, `Kaugummi ${seed} mitten in der Ziehung`);
+  ok(heft() === bezahlt, `Kaugummi ${seed} nach Neustart anderes Heft als nach dem Beenden`);
   if ((g.over.breakdown.Wetten || 0) > vorher) entschieden++;
 }
 ok(ziehungen >= 20 && entschieden >= 3, `Kaugummi: nur ${ziehungen} Ziehungen mit Wette geprüft, ${entschieden} davon entscheiden sie`);

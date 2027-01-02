@@ -9,6 +9,7 @@ import { STRIDE, TYPES } from '../src/world/xxl/forest.js';
 import { pflanzGeo } from '../src/world/xxl/pflanzen.js';
 import { XxlWorld } from '../src/world/xxl/world.js';
 import { Player } from '../src/game/player.js';
+import { SteerKeys } from '../src/input.js';
 import { Trip } from '../src/game/trip.js';
 import { findPlace } from '../src/map/graph.js';
 import { secLinks } from '../src/map/linksverkehr.js';
@@ -333,10 +334,12 @@ function fahrweg(name, art, los) {
 }
 
 const summe = GEGEN.kinds.land.reduce((s, [, w]) => s + w, 0);
-let gewicht = 0;
-for (const [art, w] of GEGEN.kinds.land) {
-  for (const name of ['Hanau', 'London']) fahrweg(name, art, (gewicht + w / 2) / summe);
-  gewicht += w;
+{
+  let gewicht = 0;
+  for (const [art, w] of GEGEN.kinds.land) {
+    for (const name of ['Hanau', 'London']) fahrweg(name, art, (gewicht + w / 2) / summe);
+    gewicht += w;
+  }
 }
 
 // Am Straßenende bleiben die Büsche niedrig. Auch bei kahlen Laubbäumen
@@ -488,3 +491,53 @@ for (const hz of [20, 40, 60, 120]) {
   }
 }
 console.log('72 Begegnungen mit Werkstattrechnung in Hanau und Kassel geprüft.');
+
+// Auch während noch gelenkt wird, muss derselbe Tastendruck bei 20, 30,
+// 60 und 120 Bildern pro Sekunde gleich gewertet werden. Das spätere,
+// kürzere Lenken streift nur den Kotflügel.
+function lenktreffer(hz, von, bis, frontal, zaehlt) {
+  const { t, g } = ausfahrt('Kassel', 182, 85, 23);
+  const { game } = makeStream({ seed: 4, endless: true });
+  const p = game.player, lim = {}, dt = 1 / hz;
+  p.reset({ boost: 0 });
+  p.configure({ laneAssist: 'aus', curveAssist: 'aus', cruise: true });
+  p.s = p.sFar = t.s;
+  p.x = 9;
+  p.speed = p.cruiseSet = 85 / 3.6;
+  limitsFor(t, lim);
+  p.setLimits(lim);
+  g.update(0, t, p, t.shears(), 0);
+  assert.equal(g.cars[0].kind, 'klein');
+  g.next = Infinity;
+  const keys = new SteerKeys(), steerLog = [];
+  keys.press('ArrowLeft', -1, von);
+  keys.release('ArrowLeft', bis);
+  const lage = hz + ' Hz, Pfeil links von ' + von + ' bis ' + bis + ' ms';
+  for (let i = 1; i <= 20 * hz; i++) {
+    keys.take((i - 1) * 1000 / hz, i * 1000 / hz, steerLog);
+    p.update(dt, { steer: keys.taken, steerKey: keys.taken, steerLog, throttle: 0, brake: 0 }, { wet: 0, reverse: true });
+    assert.ok(!p.events.some((e) => e.type === 'rail'), lage);
+    t.update(p.s, p.x, p.speed);
+    limitsFor(t, lim);
+    p.setLimits(lim);
+    const [e] = g.update(dt, t, p, t.shears(), i * dt);
+    if (!e) continue;
+    assert.ok(Math.abs(p.yaw) * p.len >= 0.01 && e.closing * 3.6 >= 90, lage);
+    assert.ok(bogenKontakt(p, g.cars[0], e.dx, e.ds), lage);
+    assert.equal(e.headOn, frontal, lage);
+    const vorher = game.interim().money;
+    gegenRempler(game, p, [e], zaehlt);
+    const preis = frontal ? frontalCost(e.closing * 3.6) : REPARATUR.bump;
+    assert.equal(vorher - game.interim().money, zaehlt ? preis : 0, lage);
+    assert.equal(e.zone, frontal ? 'front' : 'left', lage);
+    assert.equal(p.hits, zaehlt ? (frontal ? 2 : 1) : 0, lage);
+    assert.equal(p.speed === 0, frontal, lage);
+    return;
+  }
+  assert.fail('Kein Kontakt bei ' + lage);
+}
+for (const hz of [20, 30, 60, 120]) for (const zaehlt of [true, false]) {
+  lenktreffer(hz, 10000, 10600, true, zaehlt);
+  lenktreffer(hz, 10050, 10500, false, zaehlt);
+}
+console.log('16 Begegnungen beim Lenken in den Gegenverkehr mit und ohne Wertung geprüft.');

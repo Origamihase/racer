@@ -502,7 +502,7 @@ export class WorldNavi {
     const scan = trip.stop >= 0 || trip.post >= 0 ? O.pool : pool.length;
     for (let i = 0; i < Math.min(pool.length, scan) && (i < O.pool || rows.length < O.min); i++) {
       const r = trip.whatIf(pool[i].place, true);
-      if (isFinite(r.secs) && !r.wende) rows.push({ place: pool[i].place, secs: r.secs });
+      if (isFinite(r.secs) && !r.wende) rows.push({ place: pool[i].place, secs: r.secs, km: r.km });
     }
     // (im Band from … secs; liegen dort weniger als min Orte, die min, die ihm am nächsten liegen)
     const top = Math.min(O.secs, this.budget);
@@ -512,6 +512,21 @@ export class WorldNavi {
     rows.forEach((r, i) => {
       if (off(r) === 0 || i < O.min) near.set(r.place, r.secs);
     });
+    // Nur beim ersten Gebot. Eine fest gebaute Abfahrt kann auch am zweiten Knoten einen
+    // großen Umweg erzwingen. Den ganzen Weg ohne die Sperre gegenrechnen, aber niemals
+    // die gebaute Straße ändern. Wie bisher auf zwei Ziele auffüllen, solange die Zeit reicht.
+    if (this.opening && !this.changes && !this.target && trip.stop < 0 && trip.post < 0 && rows.length > O.min) {
+      const zeit = Math.min(this.budget, TAKT.erste);
+      const direkt = new Map();
+      let umweg = false;
+      for (const r of rows) {
+        if (!near.has(r.place) && (!umweg || direkt.size >= O.min)) break;
+        const kurz = trip.freierStart(r.place);
+        if (r.km >= 1.5 * kurz.km && r.km > kurz.km + 8) umweg = true;
+        else if (r.secs <= zeit) direkt.set(r.place, r.secs);
+      }
+      if (umweg && direkt.size >= O.min) return direkt;
+    }
     return near;
   }
 

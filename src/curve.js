@@ -533,6 +533,17 @@ for (const lib of [THREE.ShaderLib.depth, THREE.ShaderLib.distance]) {
   THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(ibl, ibl.replace(' || defined( LAMBERT ) || defined( PHONG )', ''));
 }
 
+// Eckfarben nur aus dem Inneren der Form (Code-Audit 11, R84-A226 und A234, 02.01.2027). Mit Kantenglättung zeichnet die
+// Grafikkarte einen Bildpunkt auch dort, wo ein Dreieck ihn nur streift, liest die Eckwerte aber in seiner Mitte, also neben
+// dem Dreieck. Wechseln sie steil, steht dort eine Farbe, die es auf der Form gar nicht gibt: An Mini Adams Wimpernlinie
+// blitzte ein schwarzer Punkt auf, am Arm einer Laterne und an einer Heckenblüte saßen knallblaue (auf Bildschirmfotos vom
+// Laptop). „centroid“ nimmt eine Stelle, die das Dreieck wirklich deckt. Im Inneren und ohne Kantenglättung bleibt alles gleich.
+for (const stueck of ['color_pars_vertex', 'color_pars_fragment']) {
+  const eckfarbe = 'varying vec4 vColor;';
+  if (!THREE.ShaderChunk[stueck].includes(eckfarbe)) throw new Error(`curve.js: three.js hat ${stueck} geändert`);
+  THREE.ShaderChunk[stueck] = THREE.ShaderChunk[stueck].replace(eckfarbe, 'centroid ' + eckfarbe);
+}
+
 // Schattenabfrage beider Karten (getShadow in world/sky.js, SUN_FAR unten).
 //
 // cwShadow: dx und dy sagen, wie weit die Abfrage bis zum Bildpunkt rechts und darüber rückt, zusammen also, welche
@@ -1247,6 +1258,9 @@ const WEICH_FUSS = /* glsl */ `
   float maserung = cwS > 0.0 ? dot( texture2D( uCloudTex, cwU ) * cwA.x + texture2D( uCloudTex, cwV ) * cwA.y + texture2D( uCloudTex, cwW ) * cwA.z, cwWas ) / cwS - 0.5 : 0.0;
   // Die Jahreszeit (naturUniforms)
   vec3 cwNatur = diffuseColor.rgb;
+  // (ob etwas grün ist, entscheidet die Farbe des Modells: Im Winter färbt uWiese den Rasen so strohig, dass der Schnee ihn
+  // nicht mehr als Rasen erkannte. Um die Kirche in Elend blieb er im Januar grün, 2.1.2027)
+  bool cwGruen = diffuseColor.g > 1.07 * max( diffuseColor.r, diffuseColor.b );
   if ( blatt > 0.0 && abs( vCw.x - ${NADEL} ) >= .005 ) {
     // junges Laub (eine Birke ist schon im Sommer hell und gelblich grün, gelb wird sie davon nicht)
     cwNatur = cwNatur * mix( uLaub, vec3( 1.0 ), smoothstep( 0.2, 0.55, diffuseColor.g ) );
@@ -1254,7 +1268,7 @@ const WEICH_FUSS = /* glsl */ `
   } else if ( uWiese.w > 0.0 && ( cwRinde || abs( vCw.x - ${HANG} ) < .004 || abs( vCw.x - ${WIESE} ) < .004 ) ) {
     // Rasen der Orte, Halme und die Wiesen an den Bergen: alles Grüne, das nach oben schaut. Gemähter Rasen im Ort bleibt
     // grüner als die Weide draußen
-    if ( diffuseColor.g > 1.07 * max( diffuseColor.r, diffuseColor.b ) && ( ! cwRinde || cwFlaeche.y > .08 * length( cwFlaeche ) ) ) {
+    if ( cwGruen && ( ! cwRinde || cwFlaeche.y > .08 * length( cwFlaeche ) ) ) {
       cwNatur = cwNatur * mix( vec3( 1.0 ), uWiese.rgb, cwRinde ? 0.7 : 1.0 );
       cwNatur.r = min( cwNatur.r, cwNatur.g * max( uWiese.w, diffuseColor.r / diffuseColor.g ) );
     }
@@ -1292,7 +1306,7 @@ const WEICH_FUSS = /* glsl */ `
       bool wiese = abs(vCw.x - ${WIESE}) < .004;
       bool pflanze = cwLaubMuster > .79 && vCw.x <= 1.0;
       // Grüne Halme auch an der Böschung des Tunnelportals, nie auf der Unterseite.
-      bool rasen = cwRinde && ny > .08 && diffuseColor.g > 1.07 * max(diffuseColor.r, diffuseColor.b);
+      bool rasen = cwRinde && ny > .08 && cwGruen;
       if (nadeln || pflanze || wiese || rasen) {
         float decke = cwSchneeflecken();
         float oben = 1.;

@@ -1,14 +1,14 @@
 // Die Einschaltquote im Abspann der Reise: die Zuschauerzahl über die ganze Sendezeit (Game.quote, alle dt Sekunden
 // ein Wert mit seiner Sendezeit, der Reiseuhr wie in der Abrechnung daneben) – gezeichnet wie die Route des Tages
-// daneben (routemap.js): heller Kartengrund, die Kurve im Blau und mit dem Rand der Route, darunter wie Wasser ihre
-// Fläche, jede BrunnenTV-Folge als blaue Marke mit ihrer Nummer, die Spitze beschriftet. Während der Fahrt zeigt das
+// daneben (routemap.js): heller Kartengrund, die Kurve in der Farbe und mit dem Rand der Route, darunter wie Wasser ihre
+// Fläche, jede BrunnenTV-Folge als Marke mit ihrer Nummer, die Spitze beschriftet. Während der Fahrt zeigt das
 // HUD nur die Zahl (👁), nie eine Kurve.
 import { THEMES } from '../map/mapview.js';
 import { FONT } from '../map/symbols.js';
 import { fmtNum } from '../util.js';
+import { TV_COLOR } from './routemap.js';
 
 const T = THEMES.light;
-const TV_BLUE = '#1f8fd8'; // wie die Folgen auf der Route des Tages
 const PAD = { l: 46, r: 16, t: 28, b: 26 };
 
 /**
@@ -89,7 +89,7 @@ export function drawQuote(canvas, q, w, h, dpr = 1) {
   ctx.textAlign = 'right';
   ctx.fillText(clock(span, span < 600), x1, h - 8);
 
-  // die Kurve: Fläche wie Wasser, Linie wie die Route (Schein, Rand, Blau)
+  // die Kurve: Fläche wie Wasser, Linie wie die Route (Schein, Rand, Farbe)
   const path = new Path2D();
   v.forEach((n, i) => (i ? path.lineTo(X(Math.min(a[i], span)), Y(n)) : path.moveTo(X(0), Y(n))));
   const area = new Path2D(path);
@@ -109,7 +109,7 @@ export function drawQuote(canvas, q, w, h, dpr = 1) {
     ctx.stroke(path);
   }
 
-  // die Folgen: blaue Marken mit Nummer auf der Kurve (wie auf der Route des Tages)
+  // die Folgen: Marken mit Nummer auf der Kurve, in der Farbe der Route des Tages und der Bilder daneben
   // (der Wert, dessen Sendezeit der Folge am nächsten liegt)
   const at = (t) => {
     let k = 0;
@@ -123,7 +123,7 @@ export function drawQuote(canvas, q, w, h, dpr = 1) {
     const r = label.length > 2 ? 10 : 8.5;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = TV_BLUE;
+    ctx.fillStyle = TV_COLOR;
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#ffffff';

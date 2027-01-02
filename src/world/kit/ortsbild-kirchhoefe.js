@@ -10,9 +10,10 @@ import { davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
 import { langdach } from './ortsbild-landkirchen.js';
 import { sprossenfenster, walmdach } from './ortsbild-tuerme.js';
-import { acht, bogen, golduhr, seiten, vier } from './ortsbild-turmkirchen.js';
+import { bogen, golduhr, seiten } from './ortsbild-turmkirchen.js';
 import { ballTree } from './parts.js';
-import { loft } from './wahrzeichen-formen.js';
+import { acht, loft, vier } from './wahrzeichen-formen.js';
+import { blueht, kastenton } from './winterblumen.js';
 
 const { PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
@@ -372,7 +373,7 @@ export const kircheMogendorf = Object.assign(davorFrei(teil(34, 18.6, 24, b => {
     F.box(3.9, 0, -2.4, 2.4, 1.4, 0.7, mogenstein, { skip: 'b' });
   }, BRUCHSTEIN);
   const schale = mix(HOLZ.dunkel, LACK.graphit, 0.4);
-  for (const x of [-2.6, 2.2]) { F.lathe(x, 2.1, -2.3, [[0.24, 0], [0.5, 0.25], [0.52, 0.5], [0.42, 0.56]], schale, { seg: lod ? 7 : 12 }); b.organisch(() => F.ball(x, 2.75, -2.3, 0.46, P.crown[1], { sy: 0.55, ws: 7, hs: 4 }), RINDE); if (!lod) for (let i = 0; i < 5; i++) F.ball(x + 0.34 * Math.cos(i * 1.26), 2.92, -2.3 + 0.34 * Math.sin(i * 1.26), 0.1, BLUMEN.rot, { ws: 5, hs: 3 }); }
+  for (const x of [-2.6, 2.2]) { F.lathe(x, 2.1, -2.3, [[0.24, 0], [0.5, 0.25], [0.52, 0.5], [0.42, 0.56]], schale, { seg: lod ? 7 : 12 }); b.organisch(() => F.ball(x, 2.75, -2.3, 0.46, P.crown[1], { sy: 0.55, ws: 7, hs: 4 }), RINDE); if (!lod) for (let i = 0; i < 5; i++) F.ball(x + 0.34 * Math.cos(i * 1.26), 2.92, -2.3 + 0.34 * Math.sin(i * 1.26), 0.1, kastenton(b, BLUMEN.rot, i), { ws: 5, hs: 3 }); }
   // Stufen zwischen den beiden Pfeilern, oben ein breiter Absatz bis zum Turm. Beide enden vorn am Saalsockel (vs).
   const vs = zf + 0.06;
   const n = lod ? 4 : 9;
@@ -389,5 +390,5 @@ export const kircheMogendorf = Object.assign(davorFrei(teil(34, 18.6, 24, b => {
   for (let i = 1; i < 3; i++) F.rod([-1.86, ...lauf[i - 1]], [-1.86, ...lauf[i]], 0.035, FASSADE.zink, { seg: 4 });
   for (const [y, z] of lauf) F.rod([-1.86, y - 0.96, z], [-1.86, y, z], 0.03, FASSADE.zink, { seg: 4 });
   ballTree(b, -10, 0.95, -4.5, 1.6, 5.8);
-  for (const [x, r1, farbe] of [[-6.6, 0.75, BLUMEN.magenta], [-5.2, 0.6, BLUMEN.lila]]) { busch(b, x, 1 + r1 * 0.5, -3.6, r1); if (!lod) for (let i = 0; i < 7; i++) F.ball(x + r1 * 0.78 * Math.cos(i * 0.9), 1.15 + r1 * 0.5 + 0.22 * Math.sin(i * 2.1), -3.6 + r1 * 0.78 * Math.sin(i * 0.9), 0.17, farbe, { ws: 5, hs: 3 }); }
+  for (const [x, r1, farbe] of [[-6.6, 0.75, BLUMEN.magenta], [-5.2, 0.6, BLUMEN.lila]]) { busch(b, x, 1 + r1 * 0.5, -3.6, r1); if (!lod && blueht(b)) for (let i = 0; i < 7; i++) F.ball(x + r1 * 0.78 * Math.cos(i * 0.9), 1.15 + r1 * 0.5 + 0.22 * Math.sin(i * 2.1), -3.6 + r1 * 0.78 * Math.sin(i * 0.9), 0.17, farbe, { ws: 5, hs: 3 }); }
 })), { laub: true });

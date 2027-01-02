@@ -8,15 +8,13 @@ import { mix } from './citycore.js';
 import { arch } from './haus-bau.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
-import { loft, ngon } from './wahrzeichen-formen.js';
+import { acht, loft, vier } from './wahrzeichen-formen.js';
 
 const { abs, cos, sin, max, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const dunkel = mix(P.ink, P.glassDark, 0.4);
 const ring = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-const acht = (r, x, z) => ngon(8, r / cos(PI / 8), PI / 8, 0, 0, x, z);
-const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => { const k = r / max(abs(u), abs(v)); return [x + u * k, z + v * k]; });
 
 /** Fenster in einem Gewände aus Stein, mit Kreuz und Sprossen. o.bogen: oben rund, o.rahmen: Farbe der Flügel. */
 function steinfenster(b, x, y, w, h, stein, o = {}) {
@@ -240,16 +238,16 @@ export const rathausBuehl = davorFrei(teil(32, 18, 31.5, b => {
   b.hip(xm, h + 0.16, zm, w, d, 7.4, mix(DECKE.rot, DECKE.dunkelrot, 0.55), { oe: 0.6 });
   const seite = (breite, n) => {
     beide(s => F.box(s * (breite / 2 - 0.83), 1.5, 0.04, 1.7, 7.9, 0.26, buntsand, { skip: 'kb' }));
-    if (!lod) beide(s => { for (let i = 0; i < 9; i++) if (i !== 4) F.box(s * (breite / 2 - 0.84), 2.3 + i * 0.84, 0.172, 1.66, 0.06, 0.01, mix(buntsand, STEIN.bruch, 0.55), { skip: 'k', bottom: true }); });
+    if (!lod) beide(s => { for (let i = 0; i < 9; i++) if (i !== 4) F.box(s * (breite / 2 - 0.84), 2.3 + i * 0.84, 0.185, 1.66, 0.06, 0.01, mix(buntsand, STEIN.bruch, 0.55), { skip: 'k', bottom: true }); });
     for (let i = 0; i < n; i++) {
       const x = (i - (n - 1) / 2) * (breite - 4) / max(1, n - 1) * (n > 1 ? 0.9 : 0);
       F.box(x, 1.5, 0.03, 2.3, 0.5, 0.2, buntsand, { skip: 'k' });
       F.extrude(arch(x, 1.95, 1.9, 3.3, lod ? 5 : 9), 0, 0.12, buntsand, { caps: 'f' });
-      for (const u of [-0.36, 0.36]) F.box(x + u, 2.05, 0.1, 0.56, 1.85, 0.06, dunkel, { skip: 'k', bottom: true });
-      F.disc(x, 4.45, 0.125, 0.4, dunkel, { seg: lod ? 7 : 12 });
+      for (const u of [-0.36, 0.36]) F.box(x + u, 2.05, 0.115, 0.56, 1.85, 0.06, dunkel, { skip: 'k', bottom: true });
+      F.disc(x, 4.45, 0.145, 0.4, dunkel, { seg: lod ? 7 : 12 });
       F.box(x, 5.6, 0.02, 2, 0.75, 0.14, buntsand, { skip: 'k', bottom: true });
       F.box(x, 6.3, 0.03, 1.75, 2.3, 0.18, buntsand, { skip: 'k', bottom: true });
-      for (const u of [-0.34, 0.34]) F.box(x + u, 6.45, 0.1, 0.5, 1.9, 0.06, dunkel, { skip: 'k', bottom: true });
+      for (const u of [-0.34, 0.34]) F.box(x + u, 6.45, 0.115, 0.5, 1.9, 0.06, dunkel, { skip: 'k', bottom: true });
       F.extrude([[x - 1.15, 8.5], [x + 1.15, 8.5], [x + 1.15, 8.68], [x, 9.25], [x - 1.15, 8.68]], 0, 0.3, buntsand, { caps: 'f' });
       if (!lod) { F.box(x + 2.25, 1, 0.16, 0.13, 9.2, 0.13, LACK.graphit, { skip: 'kb' }); }
     }
@@ -259,7 +257,7 @@ export const rathausBuehl = davorFrei(teil(32, 18, 31.5, b => {
   const gaube = (x, y) => {
     const z = vorn + 0.45 - (y - h) * 1.03;
     F.box(x, y, z - 0.9, 0.95, 0.95, 1.9, LACK.graphit, { skip: 'b' });
-    F.box(x, y + 0.18, z + 0.03, 0.56, 0.8, 0.08, FASSADE.zink, { skip: 'k', bottom: true }); F.rect(x, y + 0.26, z + 0.075, 0.4, 0.62, dunkel);
+    F.box(x, y + 0.18, z + 0.03, 0.56, 0.8, 0.08, FASSADE.zink, { skip: 'k', bottom: true }); F.rect(x, y + 0.26, z + 0.09, 0.4, 0.62, dunkel);
     b.dach(() => F.extrude([[x - 0.6, y + 0.9], ...Array.from({ length: 6 }, (_, i) => { const a = PI - PI * i / 5; return [x + cos(a) * 0.6, y + 0.95 + sin(a) * 0.45]; }), [x + 0.6, y + 0.9]], z - 2, z + 0.16, LACK.graphit));
     F.rod([x, y + 1.3, z], [x, y + 1.9, z], 0.05, LACK.graphit, { seg: 4 });
   };
@@ -283,8 +281,8 @@ export const rathausBuehl = davorFrei(teil(32, 18, 31.5, b => {
   for (let i = 0; i < 8; i++) b.at(tx, 0, zm, i * PI / 4, () => {
     const n = lod ? 5 : 8;
     F.extrude(arch(0, 1.3, 22.6, 3.9, n, true), 2.72, 2.86, mix(turmrot, STEIN.tuff, 0.4), { caps: 'f' });
-    F.extrude(arch(0, 0.86, 22.8, 3.4, n, true), 2.865, 2.875, dunkel, EBEN);
-    if (!lod) { F.box(0, 22.8, 2.88, 0.1, 2.9, 0.06, turmrot, { skip: 'kb' }); F.box(0, 24.4, 2.88, 0.86, 0.1, 0.05, turmrot, { skip: 'k', bottom: true }); }
+    F.extrude(arch(0, 0.86, 22.8, 3.4, n, true), 2.865, 2.885, dunkel, EBEN);
+    if (!lod) { F.box(0, 22.8, 2.89, 0.1, 2.9, 0.06, turmrot, { skip: 'kb' }); F.box(0, 24.4, 2.885, 0.86, 0.1, 0.05, turmrot, { skip: 'k', bottom: true }); }
     // Brüstung mit Maßwerk, auf jeder Ecke eine Fiale
     for (const y of [27.5, 28.65]) F.box(0, y, 3.02, 2.5, 0.2, 0.26, turmrot, { bottom: true });
     if (!lod) for (let k = 0; k < 5; k++) F.box((k - 2) * 0.5, 27.7, 3.02, 0.13, 0.96, 0.16, turmrot, { skip: 'b' });
@@ -302,11 +300,11 @@ export const rathausBuehl = davorFrei(teil(32, 18, 31.5, b => {
   fassade(vorn - (d / 2 - r) / 2, d / 2 - r); fassade(hinten + (d / 2 - r) / 2, d / 2 - r);
   b.at(tx + r, 0, zm, PI / 2, () => {
     const n = lod ? 5 : 9;
-    F.extrude(arch(0, 2.3, 0.05, 4, n, true), 0, 0.18, turmrot, { caps: 'f' }); F.extrude(arch(0, 1.6, 0.06, 3.4, n, true), 0.185, 0.19, mix(HOLZ.dunkel, P.ink, 0.4), EBEN);
-    F.extrude(arch(0, 1.5, 3.9, 2.7, n), 0, 0.12, turmrot, { caps: 'f' }); F.extrude(arch(0, 1.05, 4.1, 2.2, n), 0.125, 0.13, dunkel, EBEN);
-    for (const [u, y, ww, hh] of [[0.2, 7.9, 0.62, 1.3], [-0.3, 13.6, 0.5, 1.4]]) { F.box(u, y - 0.15, 0.01, ww + 0.34, hh + 0.3, 0.1, turmrot, { skip: 'k', bottom: true }); F.rect(u, y, 0.066, ww, hh, dunkel); }
+    F.extrude(arch(0, 2.3, 0.05, 4, n, true), 0, 0.18, turmrot, { caps: 'f' }); F.extrude(arch(0, 1.6, 0.06, 3.4, n, true), 0.185, 0.205, mix(HOLZ.dunkel, P.ink, 0.4), EBEN);
+    F.extrude(arch(0, 1.5, 3.9, 2.7, n), 0, 0.12, turmrot, { caps: 'f' }); F.extrude(arch(0, 1.05, 4.1, 2.2, n), 0.125, 0.145, dunkel, EBEN);
+    for (const [u, y, ww, hh] of [[0.2, 7.9, 0.62, 1.3], [-0.3, 13.6, 0.5, 1.4]]) { F.box(u, y - 0.15, 0.01, ww + 0.34, hh + 0.3, 0.1, turmrot, { skip: 'k', bottom: true }); F.rect(u, y, 0.085, ww, hh, dunkel); }
   });
-  b.at(tx, 0, zm + r, 0, () => { F.box(0, 13.45, 0.01, 0.84, 1.7, 0.1, turmrot, { skip: 'k', bottom: true }); F.rect(0, 13.6, 0.066, 0.5, 1.4, dunkel); });
+  b.at(tx, 0, zm + r, 0, () => { F.box(0, 13.45, 0.01, 0.84, 1.7, 0.1, turmrot, { skip: 'k', bottom: true }); F.rect(0, 13.6, 0.085, 0.5, 1.4, dunkel); });
 }));
 
 // ==== Rathaus und Schule in Burnhaupt-le-Haut =============================================================================================

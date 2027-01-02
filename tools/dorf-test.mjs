@@ -716,7 +716,7 @@ console.log('9. In der Welt');
     }
     return out;
   };
-  for (const [von, nach] of [['Traben-Trarbach', 'Trier'], ['Buxtehude', 'Bremerhaven'], ['Eltville am Rhein', 'Wiesbaden'], ['Kranenburg', 'Arnhem'], ['Dautphetal', 'Köln'], ['Houston', 'Brenham (Texas)'], ['Miami', 'Key West'], ['Mailand', 'Sondrio']]) {
+  for (const [von, nach] of [['Traben-Trarbach', 'Trier'], ['Buxtehude', 'Bremerhaven'], ['Eltville am Rhein', 'Wiesbaden'], ['Kranenburg', 'Arnhem'], ['Dautphetal', 'Köln'], ['Houston', 'Brenham (Texas)'], ['Kissimmee', 'Miami'], ['Sirmione', 'Mailand']]) {
     if (!ort(von) || !ort(nach)) {
       fehlt.push(`Ort ${von} oder ${nach}`);
       continue;

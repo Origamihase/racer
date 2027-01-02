@@ -19,8 +19,8 @@
 //      hätten Schilder das Korn des Asphalts bekommen).
 //   5. Kein Shader rechnet etwas, dessen Ergebnis die Norm offen lässt (GLSL ES 3.00): smoothstep mit vertauschten Kanten
 //      und pow mit einer Basis, die unter 0 rutschen kann.
-//   6. Springt in der Facecam die Eckfarbe auf einem einzigen Dreieck steil, liest der Shader sie mit centroid. Sonst rechnet
-//      die Kantenglättung sie am Umriss bis unter null weiter, und ein schwarzer Punkt blitzt auf.
+//   6. Jeder Shader mit Eckfarben liest sie mit centroid. Sonst rechnet die Kantenglättung sie am Umriss über die Form hinaus
+//      weiter, und wo sie steil wechseln, sitzt dort ein schwarzer oder knallbunter Punkt.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as espree from 'espree';
@@ -158,7 +158,7 @@ ok(hintermann.material === lack, 'Lkw behält nach dem Hauptbild das durchschein
 const { Cockpit } = await import('../src/cockpit/cockpit.js');
 new Cockpit();
 const { Facecam } = await import('../src/cockpit/facecam.js');
-const facecam = new Facecam();
+new Facecam();
 const { RearCam } = await import('../src/cockpit/rearcam.js');
 const rueck = new RearCam();
 rueck.attach(new THREE.Group(), 0.2, 0.1, 0);
@@ -323,35 +323,22 @@ for (const [text, soll] of [
   ['pow( max( dot( n, h ), 0.0 ), 8.0 )', 0], ['pow(c, 2.0 * p - 1.0)', 0],
 ]) ok(!!suche(text)[0].was === !!soll, `Gegenprobe „${text}“ ${soll ? 'fällt nicht auf' : 'gilt als offen'}`);
 
-// --- 6. Steile Eckfarben nur aus dem Inneren der Form -----------------------------------------------------------------
-// (Code-Audit 11, R84-A226, 02.01.2027: Ein Bildpunkt am Rand gehört dem Dreieck schon, wenn es nur einen seiner Teilpunkte
-// trifft. Gelesen wird die Eckfarbe trotzdem in der Mitte des Bildpunkts, neben dem Dreieck: An Mini Adams Wimpernlinie lag
-// sie dort bei −0,4, und am Augenwinkel blitzte ein schwarzer Punkt auf. Die Facecam hat nur zwei Teilpunkte je Bildpunkt,
-// da fällt einer davon voll ins Gewicht. Steil heißt hier: Ein Dreieck weiter läge die Farbe unter null.)
-const MITTIG = /^[ \t]*centroid varying vec4 vColor;/m;
-/** Wie viele Dreiecke eines Netzes steil gefärbt sind. */
-function steil({ attributes: { color, position }, index }) {
-  let n = 0;
-  for (let i = 0; i + 2 < (index ?? position).count; i += 3) {
-    const e = [0, 1, 2].map((k) => (index ? index.getX(i + k) : i + k));
-    n += ['getX', 'getY', 'getZ'].some((g) => {
-      const c = e.map((k) => color[g](k));
-      return 2 * Math.min(...c) - Math.max(...c) < -0.05;
-    });
-  }
-  return n;
-}
-const steile = new Map();
-facecam.scene.traverse((o) => {
-  if (!o.isMesh || !o.material.vertexColors || !o.geometry.attributes.color) return;
-  const n = steil(o.geometry);
-  if (!n) return;
-  const name = o.name || o.parent.name || '?';
-  steile.set(name, n);
-  const s = fertig.get(o.material);
-  ok(s && MITTIG.test(s.vertexShader) && MITTIG.test(s.fragmentShader), `Facecam, ${name}: Auf ${n} Dreiecken springt die Eckfarbe steil, aber der Shader liest sie ohne centroid (schwarze Punkte am Umriss)`);
-});
-ok(steile.get('lidUpper') > 20 && steile.get('headMesh') > 20, `Mini Adams Wimpernlinie und Gesicht sind nirgends steil gefärbt (${JSON.stringify([...steile])}): Prüft das hier noch etwas?`);
+// --- 6. Eckfarben nur aus dem Inneren der Form --------------------------------------------------------------------------
+// (Code-Audit 11, R84-A226 und A234, 02.01.2027: Ein Bildpunkt am Rand gehört dem Dreieck schon, wenn es nur einen seiner
+// Teilpunkte trifft. Gelesen wird die Eckfarbe trotzdem in der Mitte des Bildpunkts, neben dem Dreieck: An Mini Adams
+// Wimpernlinie lag sie dort bei −0,4, und am Augenwinkel blitzte ein schwarzer Punkt auf. An einer Heckenblüte, innen gelb
+// und außen weiß, kam Blau heraus. curve.js stellt darum den Baustein um, den jeder Shader von three.js einbindet.)
+const ECKFARBE = /^[ \t]*(centroid[ \t]+)?varying vec4 vColor;/gm;
+/** Legt der Text eines Shaders (samt Baustein) die Eckfarbe genau einmal und mit centroid an? */
+const innen = (text) => {
+  const f = [...text.replace(/#include <(color_pars_\w+)>/g, (_, b) => THREE.ShaderChunk[b]).matchAll(ECKFARBE)];
+  return f.length === 1 && !!f[0][1];
+};
+const bunt = [...fertig].filter(([m]) => m.vertexColors && !m.isShaderMaterial);
+for (const [m, s] of bunt) ok(innen(s.vertexShader) && innen(s.fragmentShader), `${materialien.get(m)}: ${m.type} liest die Eckfarben nicht mit centroid (bunte Punkte am Umriss)`);
+ok(bunt.length >= 30, `nur ${bunt.length} Materialien mit Eckfarben: Prüft das hier noch etwas?`);
+// (Gegenproben: so stand es da, und so ist es richtig)
+ok(!innen('\tvarying vec4 vColor;') && !innen('\tcentroid centroid varying vec4 vColor;') && innen('\tcentroid varying vec4 vColor;'), 'Gegenprobe: Der Prüfstand erkennt centroid nicht');
 
 if (failed) {
   console.error(`shadermuster-test: ${failed} Fehler`);

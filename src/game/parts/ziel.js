@@ -1,7 +1,7 @@
 // Teil der Regie einer Fahrt (Game, game.js): Navi-Ziel: Ausfahrten, die Auktion ums Ziel, Ankunft, Halt am Brunnen,
 // Rechnung und BrunnenTV.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, fmtBetrag, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
+import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, fmtBetrag, ladeKosten, ladeBetrag, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
 import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus, fmtClock } from '../../util.js';
 import { J, RUEBER } from '../trip.js';
 import { FRIST } from '../frist.js';
@@ -15,7 +15,7 @@ import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte, zwischenUmweg } from '../zwische
 import { merkGebot } from '../gluecksrad.js';
 import { DS } from '../durchsagen.js';
 import { SYNC_CODE } from '../synccode.js';
-import { fmtWaehrung } from '../../map/ladepreis.js';
+import { fmtWaehrung, WAEHRUNG } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
 import { aussprache, estimateSpeech, SATZ_PAUSE, SPEECH_SLACK, GONG } from '../../speech.js';
 import { TROEDEL } from './stream.js';
@@ -1192,8 +1192,10 @@ export class ZielPart {
     this.money -= euro;
     this.breakdown.Ladestrom = (this.breakdown.Ladestrom || 0) - euro;
     const L = this.ladeBill;
-    // (der Abspann nennt den Preis, solange alle Stopps des Streams denselben hatten, sonst den Schnitt)
-    L.preis = L.n === 0 || L.preis === price.label ? price.label : '';
+    // (der Abspann nennt den Preis, solange alle Stopps des Streams denselben hatten, sonst den Schnitt. „8,00 kr/kWh“
+    // steht an Säulen in Norwegen und in Schweden: gleiche Zahl, anderes Geld)
+    L.preis = L.n === 0 || (L.preis === price.label && L.cur === price.cur) ? price.label : '';
+    L.cur = price.cur;
     L.n++;
     L.kwh += kwh;
     L.amount = Math.round((L.amount + euro) * 100) / 100;
@@ -1207,7 +1209,7 @@ export class ZielPart {
     const left = kontoMinus(this.money) ? ` – die Stream-Kasse steht jetzt bei ${fmtKonto(this.money)}.` : ' – auf die Stream-Rechnung.';
     const where = name ? ` (${name})` : '';
     // im Ausland in der Währung der Säule und umgerechnet: „71,3 kWh × 0,72 CHF/kWh = 51,30 CHF ≈ 55,16 €“
-    const sum = price.cur === 'EUR' ? fmtCent(euro) : `${fmtWaehrung(kwh * price.local, price.cur)} ≈ ${fmtCent(euro)}`;
+    const sum = price.cur === 'EUR' ? fmtCent(euro) : `${fmtWaehrung(ladeBetrag(kwh, price.local, WAEHRUNG[price.cur].dec), price.cur)} ≈ ${fmtCent(euro)}`;
     this.later(0.8, () => this.bot('james', `Ladestrom${where}: ${fmtKwh(kwh)} × ${price.label} = ${sum}${left}`));
     if (chance(0.35)) this.later(2.2, () => this.chat(this.chatLine(CHAT.ladestrom)));
     return { kwh, euro };

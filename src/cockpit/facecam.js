@@ -21,6 +21,9 @@ import { KABINE_NACHT } from '../game/tageszeit.js';
 // Gesicht und Schultern, unten der Lenkradkranz
 const CAM_LOOK = new THREE.Vector3(0.015, 0.69, 0);
 const CAM_FOV = 54;
+// Die Scheibe der Fahrertür vom Auge der Facecam aus: so weit daneben, so tief ihre Unterkante (m), und bis hierher nach
+// vorn (z) ist sie im Bild
+const SEITE = { weit: 0.58 - GAZE.camera[0], tief: GAZE.camera[1] - 0.5, vorn: 0.2 };
 // Breite des Zielbilds in Bildpunkten je Qualitätsstufe (die Höhe folgt dem Seitenverhältnis des Rahmens)
 const RT_WIDTH = { hoch: 448, mittel: 384, niedrig: 320 };
 
@@ -60,135 +63,6 @@ function gradientTexture(stops) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
-}
-
-/** Kleiner Zufallsgenerator mit festem Startwert (die Landschaft sieht jedes Mal gleich aus). */
-function rng(seed) {
-  let s = seed;
-  return () => (s = (s * 16807) % 2147483647) / 2147483647;
-}
-
-/** Zeichnet fn dreimal waagerecht versetzt (−W, 0, +W): so bleibt die Kachel an den Rändern nahtlos. */
-function wrapDraw(W, fn) {
-  for (const dx of [-W, 0, W]) fn(dx);
-}
-
-/**
- * Blick aus dem Seitenfenster in zwei Ebenen, die verschieden schnell vorbeiziehen (Parallaxe): hinten Himmel mit
- * Wolken, Hügel und ferner Waldrand, vorn Wiese, Büsche, Bäume und Weidezaun. Die Webcam belichtet aufs Gesicht,
- * draußen ist alles hell und weich. Beide Ebenen sind waagerecht kachelbar.
- */
-function windowTextures() {
-  const W = 512;
-  const H = 128;
-  const canvas = () => {
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    return c;
-  };
-  // --- hinten ---
-  const far = canvas();
-  let ctx = far.getContext('2d');
-  const sky = ctx.createLinearGradient(0, 0, 0, H * 0.62);
-  sky.addColorStop(0, '#a9c8ea');
-  sky.addColorStop(1, '#e6eef4');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, H);
-  let rnd = rng(11);
-  ctx.filter = 'blur(4px)';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-  for (let i = 0; i < 6; i++) {
-    const x = rnd() * W;
-    const y = H * (0.1 + rnd() * 0.22);
-    const r = 10 + rnd() * 14;
-    wrapDraw(W, (dx) => {
-      for (let k = 0; k < 4; k++) {
-        ctx.beginPath();
-        ctx.ellipse(dx + x + (k - 1.5) * r * 0.9, y + Math.abs(k - 1.5) * r * 0.18, r, r * 0.55, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
-  }
-  ctx.filter = 'blur(2px)';
-  // Hügel: zwei Reihen, die hintere bläulich
-  const hills = [
-    ['#a7bcb9', 0.5, 0.05, 3, 0.4],
-    ['#8fae7f', 0.56, 0.04, 5, 1.7],
-  ];
-  for (const [col, base, amp, f, ph] of hills) {
-    ctx.fillStyle = col;
-    wrapDraw(W, (dx) => {
-      ctx.beginPath();
-      ctx.moveTo(dx, H);
-      for (let x = 0; x <= W; x += 8) ctx.lineTo(dx + x, H * (base - amp * Math.sin((x / W) * Math.PI * 2 * f + ph) - amp * 0.4 * Math.sin((x / W) * Math.PI * 2 * (f * 2 + 1) + ph * 2)));
-      ctx.lineTo(dx + W, H);
-      ctx.fill();
-    });
-  }
-  // ferner Waldrand: kleine runde Kronen dicht an dicht
-  rnd = rng(23);
-  for (let i = 0; i < 90; i++) {
-    const x = rnd() * W;
-    const r = 3 + rnd() * 5;
-    const y = H * 0.58 - rnd() * 4;
-    ctx.fillStyle = rnd() > 0.5 ? '#5f8455' : '#6b8f5c';
-    wrapDraw(W, (dx) => {
-      ctx.beginPath();
-      ctx.ellipse(dx + x, y, r, r * 1.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  }
-  ctx.fillStyle = '#88a86b';
-  ctx.fillRect(0, H * 0.6, W, H * 0.4);
-  ctx.filter = 'none';
-  // --- vorn (durchsichtig über dem Himmel) ---
-  const near = canvas();
-  ctx = near.getContext('2d');
-  rnd = rng(5);
-  ctx.filter = 'blur(1.5px)';
-  const grass = ctx.createLinearGradient(0, H * 0.66, 0, H);
-  grass.addColorStop(0, '#9cbc72');
-  grass.addColorStop(1, '#6f9550');
-  ctx.fillStyle = grass;
-  ctx.fillRect(0, H * 0.66, W, H * 0.34);
-  // Bäume mit Stamm und Krone, dazwischen Büsche
-  for (let i = 0; i < 7; i++) {
-    const x = (i + 0.2 + rnd() * 0.6) * (W / 7);
-    const big = rnd() > 0.45;
-    const r = big ? 15 + rnd() * 9 : 8 + rnd() * 5;
-    const top = big ? H * (0.3 + rnd() * 0.08) : H * (0.56 + rnd() * 0.04);
-    const hue = rnd();
-    wrapDraw(W, (dx) => {
-      if (big) {
-        ctx.fillStyle = '#5b4a3b';
-        ctx.fillRect(dx + x - 2, top + r, 4, H * 0.7 - top - r);
-      }
-      const g = ctx.createRadialGradient(dx + x - r * 0.35, top + r * 0.5, r * 0.15, dx + x, top + r * 0.9, r * 1.25);
-      g.addColorStop(0, hue > 0.5 ? '#86ad5f' : '#78a35a');
-      g.addColorStop(1, '#46703b');
-      ctx.fillStyle = g;
-      for (let k = 0; k < 3; k++) {
-        ctx.beginPath();
-        ctx.ellipse(dx + x + (k - 1) * r * 0.55, top + r * (0.9 - 0.25 * (k === 1)), r * 0.75, r * 0.85, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
-  }
-  // Weidezaun: Pfosten und zwei Latten
-  ctx.fillStyle = 'rgba(232, 226, 212, 0.95)';
-  for (let x = 0; x < W; x += 64) {
-    wrapDraw(W, (dx) => ctx.fillRect(dx + x, H * 0.62, 5, H * 0.3));
-  }
-  ctx.fillRect(0, H * 0.68, W, 3);
-  ctx.fillRect(0, H * 0.78, W, 3);
-  ctx.filter = 'none';
-  return [far, near].map((c) => {
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = THREE.RepeatWrapping;
-    return t;
-  });
 }
 
 // --- Sitze als weiche Polster (Abstandsfunktionen wie bei der Figur, Stoff mit Nähten) ------------------------------
@@ -290,13 +164,12 @@ export class Facecam {
     this.roofMat = new THREE.MeshBasicMaterial({ map: gradientTexture([[0, '#6f88a3'], [0.5, '#5a7799'], [1, '#4b6990']]), side: THREE.DoubleSide, toneMapped: true });
     scene.add(new THREE.Mesh(pane(vec(-0.31, 1.055, -0.5), vec(0.87, 0, 0), vec(0, 0, -1.08)), this.roofMat));
     // Seitenfenster vorn und hinten: draußen die echte Welt – das Bild der Seitenkamera am Kopf des Fahrers (setSideView:
-    // Autobahn, Ort, Ladepark, Brunnen, dasselbe Wetter); ohne sie (Qualität „niedrig“) zieht eine gemalte Landschaft
-    // vorbei (zwei Ebenen, die vordere schneller). Bei Regen sitzen Tropfen auf dem Glas, und es wird matt.
-    const [far, near] = windowTextures();
+    // Autobahn, Ort, Ladepark, Brunnen, dasselbe Wetter). Ohne sie (Qualität „niedrig“) steht dort ein Stück aus dem Bild
+    // des Rückspiegels (setRearView). Bei Regen sitzen Tropfen auf dem Glas, und es wird matt.
     this.winMat = new THREE.ShaderMaterial({
       uniforms: {
-        tFar: { value: far }, tNear: { value: near }, uScroll: { value: new THREE.Vector2() }, uLight: { value: 1 },
-        tWorld: { value: null }, uWorld: { value: 0 }, uRain: { value: 0 }, uFlocken: { value: 0 }, uDrift: { value: 0 }, uTag: sunUniforms.uTag,
+        tWorld: { value: null }, uWorld: { value: 0 }, tSpiegel: { value: null }, uSpiegel: { value: new THREE.Vector3(1, 1, 0) },
+        uRain: { value: 0 }, uFlocken: { value: 0 }, uDrift: { value: 0 }, uTag: sunUniforms.uTag,
       },
       vertexShader: /* glsl */ `
         varying vec2 vUv;
@@ -305,11 +178,9 @@ export class Facecam {
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D tFar;
-        uniform sampler2D tNear;
         uniform sampler2D tWorld;
-        uniform vec2 uScroll;
-        uniform float uLight;
+        uniform sampler2D tSpiegel;
+        uniform vec3 uSpiegel;
         uniform float uWorld;
         uniform float uRain;
         uniform float uFlocken;
@@ -333,15 +204,18 @@ export class Facecam {
           vec2 dv = (fract(g) - 0.5 - (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * mix(0.4, 1.0 - 2.0 * r, uFlocken)) * vec2(1.0, 1.3);
           float drop = step(1.0 - viele * uRain, hash(id)) * (1.0 - smoothstep(r * mix(0.55, 0.35, uFlocken), r, length(dv)));
           vec2 bend = dv * drop * 0.04 * (1.0 - uFlocken);
-          // u läuft in Fahrtrichtung nach hinten: die Landschaft wandert mit wachsendem uScroll nach hinten
-          vec3 c = texture2D(tFar, vec2(vUv.x * 0.6 - uScroll.x, vUv.y) + bend).rgb;
-          vec4 n = texture2D(tNear, vec2(vUv.x - uScroll.y, vUv.y) + bend);
-          vec3 col = mix(c, n.rgb, n.a) * uLight;
+          vec3 col;
           if (uWorld > 0.5) {
             // die Seitenkamera: links im Bild hinten, rechts vorn. Ihr Bild ist die Scheibe von z = 0,2 (weiter vorn sieht
             // man sie nicht) bis hinten und vom Dach bis zur Brüstung (SIDE, main.js) – leicht getöntes Glas
             vec2 w = vec2((1.35 - 1.2 * vUv.x) / 1.55, vUv.y);
             col = texture2D(tWorld, clamp(w + bend * vec2(0.6, 1.0), 0.0, 1.0)).rgb * 0.9;
+          } else {
+            // der Rückspiegel: Er schaut gerade nach hinten und sieht nicht, was neben dem Wagen ist, wohl aber, woran er
+            // eben vorbeigefahren ist. Also steht hier, was man durch eine Scheibe uSpiegel.z Meter weiter hinten sähe:
+            // Leitplanken und Hauswände laufen so waagerecht und so hoch vorbei wie am Wagen
+            vec2 w = 0.5 + 0.5 * vec2(${SEITE.weit.toFixed(3)}, 0.52 * vUv.y - ${SEITE.tief.toFixed(3)}) / ((${GAZE.camera[2].toFixed(3)} + 1.2 * vUv.x + uSpiegel.z) * uSpiegel.xy);
+            col = texture2D(tSpiegel, clamp(w + bend * 0.5, 0.0, 1.0)).rgb * 0.9;
           }
           // Regen: das Glas wird matt und grauer, die Tropfen dunkeln ab und glänzen am Rand (im Tageslicht: uTag, curve.js)
           col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 0.92 + 0.02 * uTag, 0.3 * uRain * (1.0 - 0.6 * uFlocken));
@@ -495,24 +369,33 @@ export class Facecam {
 
   /**
    * Seitenfenster: Bild der Seitenkamera am Kopf des Fahrers (Blick zum Fahrerfenster hinaus, links hinten, rechts
-   * vorn) – oder null: dann zieht die gemalte Landschaft vorbei. Gefilmt wird sie nur, wenn update world meldet.
+   * vorn) – oder null: dann zeigt es das Bild des Rückspiegels. Gefilmt wird sie nur, wenn update world meldet.
    */
   setSideView(tex) {
     this.winMat.uniforms.tWorld.value = tex;
   }
 
-  /** Heckscheibe: Bild der Rückspiegel-Kamera (oder null: nur getöntes Glas). */
-  setRearView(tex) {
+  /**
+   * Heckscheibe: Bild der Rückspiegel-Kamera cam (oder null: nur getöntes Glas). Gibt es keins der Seitenkamera, zeigt auch
+   * das Seitenfenster ein Stück davon: was man durch eine Scheibe weiter hinten sähe, so weit, dass es bis zu ihrer
+   * Unterkante reicht.
+   */
+  setRearView(tex, cam = null) {
+    const { tSpiegel, uSpiegel } = this.winMat.uniforms;
+    tSpiegel.value = tex;
+    if (cam) {
+      const hoch = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+      uSpiegel.value.set(hoch * cam.aspect, hoch, SEITE.tief / hoch - (GAZE.camera[2] - SEITE.vorn));
+    }
     this.rearMat.map = tex;
     this.rearMat.color.set(tex ? 0xd2d8de : 0x9aa7b8);
     this.rearMat.needsUpdate = true;
   }
 
   /**
-   * Pro Bild: Lenkrad mitdrehen, Licht ans Wetter anpassen, Landschaft vorbeiziehen lassen, die Kamera zittert kaum
-   * merklich mit der Fahrbahn. rain 0 … 1: Regen auf den Seitenscheiben (dieselbe Stärke wie auf der Frontscheibe);
-   * world: das Seitenfenster zeigt das Bild der Seitenkamera (setSideView), sonst die gemalte Landschaft; nacht 0 … 1
-   * (game/tageszeit.js): Himmel über dem Glasdach, Kabine und gemalte Landschaft werden so dunkel wie im Cockpit.
+   * Pro Bild: Lenkrad mitdrehen, Licht ans Wetter anpassen, die Kamera zittert kaum merklich mit der Fahrbahn. rain 0 … 1: Regen auf den Seitenscheiben (dieselbe Stärke wie auf der Frontscheibe);
+   * world: das Seitenfenster zeigt das Bild der Seitenkamera (setSideView), sonst das des Rückspiegels; nacht 0 … 1
+   * (game/tageszeit.js): Himmel über dem Glasdach und Kabine werden so dunkel wie im Cockpit.
    * @param {{t:number, dt?:number, steer?:number, overcast?:number, sun?:number, nacht?:number, speed?:number, shake?:number, rain?:number, flocken?:number, world?:boolean}} s speed in m/s
    */
   update({ t, dt = 0, steer = 0, overcast = 0, sun = 1, nacht = 0, speed = 0, shake = 0, rain = 0, flocken = 0, world = false }) {
@@ -528,19 +411,15 @@ export class Facecam {
     this.hemi.intensity = (0.95 - o * 0.15) * kabine;
     this.scene.environmentIntensity = himmel;
     const sky = (1 - o * 0.45) * himmel;
-    this.roofMat.color.setScalar(sky);
+    // (unter Wolken und bei Regen ist auch der Himmel über dem Glasdach grau. Bis zum 2.1.2027 blieb er blau)
+    this.roofMat.color.setRGB(sky * (1 + 0.6 * o), sky, sky * (1 - 0.34 * o));
     this.linerMat.emissiveIntensity = (1 - o * 0.45) * kabine;
     const U = this.winMat.uniforms;
-    U.uLight.value = 1.3 * sky;
     U.uWorld.value = world && U.tWorld.value ? 1 : 0;
     U.uRain.value = Math.min(1, Math.max(0, rain));
     U.uFlocken.value = flocken;
     // die Tropfen kriechen im Fahrtwind langsam nach hinten
     U.uDrift.value = (U.uDrift.value + Math.min(speed, 40) * dt * 0.004) % 100;
-    // die Landschaft im Seitenfenster zieht nach hinten: die nahe Ebene etwa eine Kachel (1,2 m Scheibe) je Sekunde
-    // bei Autobahntempo, die ferne kaum
-    const sc = this.winMat.uniforms.uScroll.value;
-    sc.set((sc.x + speed * dt * 0.0035) % 1, (sc.y + speed * dt * 0.03) % 1);
     const v = Math.min(1, speed / 40) * 0.0012 + shake * 0.01;
     this.shakeE.set(Math.sin(t * 23.1) * v + Math.sin(t * 7.3) * v * 0.6, Math.sin(t * 17.7 + 1) * v * 0.7, Math.sin(t * 13.3 + 2) * v * 0.5);
     this.camera.quaternion.copy(this.camQ).multiply(this.shakeQ.setFromEuler(this.shakeE));

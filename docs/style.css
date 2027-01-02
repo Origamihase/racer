@@ -2050,7 +2050,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .eps-kind { font-size: 12px; color: #a2f9ef; overflow-wrap: anywhere; }
 /* Einschaltquote (src/ui/quotechart.js): niedriger als die Karte, die Linie wie die Route */
 .quote-wrap { height: 170px; background: #ebe8e1; }
-.lg-quote { width: 18px !important; height: 5px !important; border-radius: 3px !important; background: #2f6fe4; box-shadow: 0 0 0 1.5px #1e4fb0; }
+.lg-quote { width: 18px !important; height: 5px !important; border-radius: 3px !important; background: #007874; box-shadow: 0 0 0 1.5px #034f5d; }
 .lg-park::after { content: ''; width: 6px; height: 7px; border-radius: 1px 1px 3px 3px; background: #fff; box-shadow: -2px -3px 0 -1.5px #fff, 2px -3px 0 -1.5px #fff; }
 .route-totals { display: flex; flex-direction: column; gap: 8px; }
 .rt { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; column-gap: 8px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 7px 12px; }

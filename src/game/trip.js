@@ -189,6 +189,16 @@ function wegZu(place, road) {
 /** Die letzten Entfernungen (Trip.distances): Zustand und Straßen-Schalter → graph.js routeFrom. */
 const WEIT = new Map();
 
+// Nur dort den ersten Knoten offen halten, wo die feste Straße wirklich einen Umweg verursacht
+// (#541). weiterfahrt-test vergleicht jeden dieser Starts mit dem kurzen Zubringer. Die Liste
+// erspart beim Losfahren die Routensuche für alle Gebote. Bestehende Brücken bleiben unverändert.
+const WAHL_AM_START = new Set([
+  'Altdorf bei Nürnberg', 'Arnhem', 'Bacharach', 'Bad Hersfeld', 'Bamberg', 'Bergen', 'Erlangen', 'Feucht',
+  'Friedrichshafen', 'Friedrichstadt', 'Fulda', 'Hanau', 'Heidelberg', 'Kiel', 'Kleve', 'Kreuzlingen', 'Laboe',
+  'Mailand', 'Mannheim', 'Miami', 'Orlando', 'Petersberg', 'Saarbrücken', 'Salzburg', 'Seesen', 'Singen (Hohentwiel)',
+  'Stralsund', 'Trondheim', 'Uelzen', 'Wetzlar', 'Zernez', 'Zürich',
+]);
+
 export class Trip {
   /**
    * @param {{start?: number, place?: number, rng?: () => number}} opts start: Knoten, in dessen Ort die Fahrt beginnt;
@@ -235,8 +245,10 @@ export class Trip {
     // führt er über Wasser (jeder Ort kann Startort sein, starts.js), so lang, dass die
     // Brücke Platz hat (map/crossings.js), und dann mindestens J.back wie hinter jedem Ort: die erste Autobahn erscheint
     // im Waldstück auf dem Zubringer (bei einem mittellangen läge es noch im Startort)
+    // An einer Verzweigung braucht schon das erste Gebot die freie Wahl. Mit dem kurzen Zubringer lag
+    // etwa in Mannheim die A6 schon beim Ausparken im Bild und fest, noch vor dem Gebot auf Heidelberg.
     const wl = pl >= 0 ? zubWaterLen(pl, startNode, true) : 0;
-    this.add(path, 'zub', wl > J.feed ? Math.max(wl, J.back) : J.feed, { node: startNode, place: pl, back: true, start: true });
+    this.add(path, 'zub', wl > J.feed || WAHL_AM_START.has(places[pl]?.key) ? Math.max(wl, J.back) : J.feed, { node: startNode, place: pl, back: true, start: true });
     path.frontier = { t: 'node', n: startNode, via: -1 };
     this.country = nd.cc;
     this.extendAll();
@@ -598,6 +610,16 @@ export class Trip {
       sec.spotS = sec.s0 + spotIn(tl);
       sec.postAt = postAt(town.place, tl, spotIn(tl));
       sec.postS = sec.s0 + sec.postAt.halt - PARK_STOP_AFTER;
+      // Endet die Runde an dieser Ortsdurchfahrt, gehört der Rückweg bis zum Knoten noch zum Ort,
+      // wie bei addVisits. Hinter dem Brunnen bleiben so alle Richtungen bis zum nächsten Gebot offen,
+      // ohne eine sichtbare Straße auszutauschen. Durchfahrt und bekannter Zwischenstopp bleiben kurz.
+      // Der Autozug nach Sylt kommt erst nach der ersten Runde infrage. Flensburg braucht den
+      // längeren Zubringer deshalb nur nach der Ankunft, nicht schon beim Start.
+      const ort = places[town.place].key;
+      if (town.place === this.target && (WAHL_AM_START.has(ort) || ort === 'Flensburg') &&
+          !this.planAb(path, path.sections.length) && !(this.asIf && this.onward)) {
+        this.add(path, 'zub', J.back, { node: h, place: town.place, back: true });
+      }
     }
     path.frontier = { t: 'node', n: h, via: de };
   }
@@ -1289,7 +1311,7 @@ export class Trip {
       if (i < path.sections.length) {
         const c = path.sections[i];
         const lv = neu && !own && i > 0 ? c.leave : null;
-        if (lv && c.s0 - this.s >= J.lockNode + weit && dry.pickLeave(lv.n, lv.via).key !== lv.key) {
+        if (lv && c.s0 - this.s >= (this.freieAbfahrt ? 0 : J.lockNode + weit) && dry.pickLeave(lv.n, lv.via).key !== lv.key) {
           const next = new Path(c.s0, lv.frame);
           next.sections.push(path.sections[i - 1]); // leave() schaut auf den Abschnitt davor
           next.frontier = { t: 'node', n: lv.n, via: lv.via };
@@ -1402,6 +1424,15 @@ export class Trip {
       else realM += len;
     }
     return { km, m: Math.max(to - s, 0), real, realM, secs, clock, hop };
+  }
+  /**
+   * Vergleich für das erste Gebot. Welche Strecke wäre es, wenn die Abfahrten vor dem Wagen
+   * noch frei wären? Nur die Kopie plant ohne die Sperre, auch am zweiten Knoten.
+   */
+  freierStart(place) {
+    const t = this.shadow();
+    t.freieAbfahrt = true;
+    return t.whatIf(place, true);
   }
   /**
    * Was wäre, wenn das Navi-Ziel jetzt place hieße? Die Entfernung dorthin wie reach() nach setTarget(place, road),

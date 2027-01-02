@@ -109,6 +109,45 @@ for (const [monat, grad, kalt, wo = plan] of [[11, -2, true], [11, 12, true], [1
 tubKit.geo = geo;
 stelleTag(null);
 
+// Die Beete am Rand des Platzes haben ihre Winterform auch von weitem. Bis zum 2.1.2027 (Code-Audit 11) war der Weinberg aus der
+// Ferne grün und wurde erst 260 m vor dem Platz kahl.
+for (const art of ['beet', 'staude', 'heide', 'lavendel', 'reben']) for (const fern of [false, true]) {
+  const name = 'rand:' + art;
+  const k = kit.kitOf(name);
+  assert.ok(k.geo(name, fern, true) !== k.geo(name, fern), name + (fern ? ' fern' : ' nah') + ': keine Winterform');
+}
+// Und die Wahrzeichen: Der Ort stellte sie das ganze Jahr in der Sommerform auf, in Rattenberg hingen im Januar Geranien an den
+// Fenstern, in Jettingen blühten die Rosen. Vier andere hatten gar keine Winterform.
+const { lin } = await import('../src/world/kit/citycore.js');
+const { BLUMEN, LACK } = await import('../src/world/kit/palette.js');
+const richtung = (v) => v.map((x) => x / Math.hypot(...v));
+const blumen = [LACK.geranie, BLUMEN.rosa, BLUMEN.magenta, BLUMEN.lila].map((c) => richtung(lin(c)));
+const blueten = (g) => {
+  const { count, array, itemSize } = g.attributes.color;
+  let n = 0;
+  for (let i = 0; i < count; i++) {
+    const [r, q, b] = richtung([...array.slice(i * itemSize, i * itemSize + 3)]);
+    if (blumen.some((t) => Math.abs(r - t[0]) + Math.abs(q - t[1]) + Math.abs(b - t[2]) < 0.03)) n++;
+  }
+  return n;
+};
+const mitBlumen = ['platz-Bischofsheim in der Rhön', 'platz-Gmund am Tegernsee', 'platz-Jettingen', 'platz-Mogendorf', 'platz-Rattenberg'];
+for (const name of mitBlumen) for (const fern of [false, true]) {
+  const [warm, kalt] = [false, true].map((w) => blueten(kit.landmarks.geo(name, fern, w).fixed));
+  assert.ok(fern && name === 'platz-Mogendorf' ? warm === 0 : warm > 100, name + ': im Sommer nur ' + warm + ' Blüten');
+  assert.equal(kalt, 0, name + (fern ? ' fern' : ' nah') + ': Blumen im Januar');
+}
+for (const [monat, grad, blueht] of [[0, -2, false], [6, 21, true]]) {
+  stelleTag(+new Date(2027, monat, 10, 12));
+  const gebaut = kit.buildTown(planVon('Rattenberg'), { grad });
+  const wz = gebaut.getObjectByName('Wahrzeichen platz-Rattenberg');
+  const n = [];
+  wz.traverse((o) => { if (o.isMesh && o.geometry.attributes.cwForm) n.push(blueten(o.geometry)); });
+  assert.ok(n.length >= 2 && n.some((m) => m > 0) === blueht, `Rattenberg, Monat ${monat + 1}: ${n.join(', ')} Blüten am Wahrzeichen`);
+  kit.release(gebaut);
+}
+stelleTag(null);
+
 // Der Garten auf der Verkehrsinsel wird getrennt vom Ort gebaut. Vorab und beim
 // Aufstellen müssen dieselben Beete entstehen, auch wenn derselbe Ort wiederkommt.
 const { Towns } = await import('../src/world/xxl/towns.js');

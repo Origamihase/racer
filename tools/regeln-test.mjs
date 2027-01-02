@@ -465,10 +465,11 @@ REGELN.forEach((r, i) => {
 // Die Werte 0xRRGGBB angehoben am 23.12.2026 mit den neuen Menschen (kit/garderobe.js): Außerhalb liegen sieben weniger als
 // vorher, dazu stehen 21 Werte der Palette nicht mehr als Zahl da, sondern als PAL.…: Die zählen hier nicht mehr mit.
 // Beide nachgezogen am 24.12.2026 mit den Dörfern am Straßenrand: Putz, Holz, Stein, Dächer und Blumen stehen als Tafeln in
-// palette.js.
+// palette.js. Die Zeichnungen auf Canvas noch einmal nachgezogen am 2.1.2027: Die gemalte Wiese im Seitenfenster der Facecam
+// (15 eigene Farben) gibt es nicht mehr.
 export const STAND = {
   '0x': { ausserhalb: 3807, von: 4545 }, // 83,8 % außerhalb
-  '#': { ausserhalb: 371, von: 571 }, // 65,0 % außerhalb (Zeichnungen auf Canvas)
+  '#': { ausserhalb: 356, von: 556 }, // 64,0 % außerhalb (Zeichnungen auf Canvas)
 };
 const farben = inventur();
 const pa = palettenAnteil(farben);

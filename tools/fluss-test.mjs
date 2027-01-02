@@ -5,8 +5,8 @@
 // Gerechnet wird mit dem Text der Shader, mit dem Himmel des Spiels und an echten Brücken, Flüssen neben der Straße und Orten:
 //  1. Jedes Wasser weiß, wo sein Ufer liegt und wie hoch und steil es ist. Das Spiegelbild des Ufers ist so hoch wie das Ufer.
 //  2. Gespiegelt wird quer zum Fluss und längs zu ihm, wohin die Kamera auch schaut und wie auch immer der Fluss liegt.
-//  3. Das Bild: am Tag blau statt blass und vor dem anderen Ufer grün, im Regen grau, nachts dunkel. Nur in der Stadt ziehen
-//     dann die Fenster an der Straße helle Streifen übers Wasser.
+//  3. Das Bild: am Tag blau statt blass und vor dem anderen Ufer grün, im Schnee weiß, im Regen grau, nachts dunkel. Nur in der
+//     Stadt ziehen dann die Fenster an der Straße helle Streifen übers Wasser.
 //  4. Nichts flimmert: Was kleiner ist als ein Bildpunkt, wird zu Unschärfe, und kein Bildpunkt springt von Bild zu Bild.
 //  5. Kies liegt am Wasser und nur dort, an jeder Böschung und an jedem runden Ende.
 //  6. Schilf und Steine stehen am Ufer auf dem Boden, nicht unter der Brücke, nicht hinter dem Ende des Wassers. Die einfache
@@ -14,6 +14,7 @@
 //     Zufallsfolge des Spiels.
 import { THREE, G } from './lib/xxlwelt.mjs';
 import { rechner, bildpunkt, bildVon, GLSL } from './lib/glsl.mjs';
+import { readFileSync } from 'node:fs';
 
 const { W, sunUniforms, CLOUD } = await import('../src/curve.js');
 const { Sky } = await import('../src/world/sky.js');
@@ -110,6 +111,7 @@ Sky.prototype.updateEnv = () => {};
 const sky = new Sky({ getRenderTarget: () => null, setRenderTarget() {}, compile() {}, domElement: { addEventListener() {} } }, new THREE.Scene());
 const FARBE = new THREE.Color(RIVER_WATER).toArray();
 const WOLKEN = bildVon(sunUniforms.uCloudTex.value);
+const WEISS = /const vec3 cwWeiss = vec3\(([^)]*)\)/.exec(readFileSync(new URL('../src/curve.js', import.meta.url), 'utf8'))[1].split(',').map(Number);
 /** Himmel und Licht des Spiels zur Uhrzeit (Minuten), regen 0 … 1. */
 function licht(uhr, regen) {
   const phase = tageslicht(uhr);
@@ -129,7 +131,7 @@ const zurueck = (d, m) => normalize(mul([...d, 0], m).slice(0, 3)); // (inverseT
  * Eine Kamera vor dem Ufer: auge Meter über dem Wasser, vor Meter vor der Wasserlinie, kurs (Grad) gegen quer zum Fluss,
  * lage (Grad): So liegt der Fluss in der Welt. punkt(x, y, rechner) → Farbe, null außerhalb des Wassers.
  */
-function kamera({ ufer, auge = 6, vor = 8, kurs = 0, lage = 0, uhr = 780, regen = 0, zeit = 0, fahrt = 0, B = 1920, H = 1080 }) {
+function kamera({ ufer, auge = 6, vor = 8, kurs = 0, lage = 0, uhr = 780, regen = 0, schnee = 0, zeit = 0, fahrt = 0, B = 1920, H = 1080 }) {
   const cam = new THREE.PerspectiveCamera(49, B / H, 0.1, 3000);
   const [c, s] = [Math.cos(lage * RAD), Math.sin(lage * RAD)];
   const X = new THREE.Vector3(c, 0, -s);
@@ -139,7 +141,7 @@ function kamera({ ufer, auge = 6, vor = 8, kurs = 0, lage = 0, uhr = 780, regen 
   cam.lookAt(cam.position.clone().addScaledVector(D, Math.cos(kurs * RAD) * 100).addScaledVector(X, Math.sin(kurs * RAD) * 100).add(new THREE.Vector3(0, -7, 0)));
   cam.updateMatrixWorld();
   const V = new THREE.Matrix4().copy(cam.matrixWorld).invert();
-  const U = { ...licht(uhr, regen), farbe: FARBE, uCloudTex: WOLKEN, vUfer: ufer, viewMatrix: spalten(V), cameraPosition: cam.position.toArray(), inverseTransformDirection: zurueck };
+  const U = { ...licht(uhr, regen), cwWeiss: WEISS, vCwSchnee: schnee, farbe: FARBE, uCloudTex: WOLKEN, vUfer: ufer, viewMatrix: spalten(V), cameraPosition: cam.position.toArray(), inverseTransformDirection: zurueck };
   U.directionalLights = [{ ...U.directionalLights[0], direction: new THREE.Vector3(...U.directionalLights[0].direction).transformDirection(V).toArray() }];
   U.uWater = [zeit, regen];
   const auf = (x, y) => {
@@ -265,6 +267,18 @@ const KAI = [112, 4.2, 0];
   }
   ok(m.Tag.blau > 2.5 && m.Regen.blau < m.Tag.blau * 0.6, `Blau gegen Rot: am Tag ${f2(m.Tag.blau)}, im Regen ${f2(m.Regen.blau)}: Der Himmel spiegelt sich nicht, wie er ist`);
   ok(m.Tag.hell > 3 * m.Abend.hell && m.Abend.hell > 1.5 * m.Nacht.hell, `Das Wasser ist abends ${m.Abend.hell.toFixed(3)} und nachts ${m.Nacht.hell.toFixed(3)} hell, am Tag ${m.Tag.hell.toFixed(3)}`);
+  // Liegt Schnee, spiegelt sich ein weißes Ufer (auf dem Laptop an der Elbe gesehen, 2.1.2027: Darin stand eine grüne Wiese). An
+  // der Kaimauer und auf dem Meer ändert der Schnee nichts
+  for (const [name, ufer] of [['Main', MAIN], ['Rhein', RHEIN], ['Kai', KAI], ['Meer', uferlos]]) for (const [wann, uhr] of [['mittags', 780], ['nachts', 1320]]) {
+    const [ohne, halb, ganz] = [0, 0.5, 1].map((schnee) => {
+      const k = kamera({ ufer, uhr, schnee });
+      return farbmittel([-24, -11, 0, 7, 19, 31].flatMap((x) => [1, 2, 3].map((d) => k.punkt(...k.ort(x, Math.min(ufer[0], 400) - d)))).filter(Boolean));
+    });
+    if (ufer[2] > 0) {
+      ok(ganz[1] / ganz[2] < (0.85 * ohne[1]) / ohne[2], `${name}, ${wann}: Im Schnee spiegelt sich ein grünes Ufer (Grün gegen Blau ${f2(ganz[1] / ganz[2])}, ohne Schnee ${f2(ohne[1] / ohne[2])})`);
+      ok(hell(ganz) > 1.2 * hell(ohne) && hell(halb) > hell(ohne) && hell(halb) < hell(ganz), `${name}, ${wann}: Das verschneite Ufer spiegelt sich nicht heller als die Wiese (${[ohne, halb, ganz].map((c) => hell(c).toFixed(3)).join(' ')})`);
+    } else ok(String(ohne) === String(ganz), `${name}, ${wann}: Schnee ändert das Spiegelbild, obwohl dort keine Wiese liegt`);
+  }
   // Fenster der Stadt: warme Streifen, nur nachts, nur so weit am Ufer Häuser stehen (ufer-plan.js), nur hinter einer Kaimauer
   const streifen = ({ ufer, uhr }) => {
     const r = [0, 40, -40, 65, -65].flatMap((kurs) => kamera({ ufer, uhr, kurs }).raster(24));

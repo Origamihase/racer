@@ -114,8 +114,8 @@ export function registerWienRomAmerika(T) {
           for (let i = 0; i < n; i++) lancet(b, -(L1 - L0) / 2 + 2 + ((i + 0.5) * (L1 - L0 - 4)) / n, 4, 3.4, 15, C.pane);
         });
       }
-      // Traufgesims unter dem Dachüberstand (das Dach selbst hat keine Unterseite)
-      F.box((L0 + L1) / 2, eh - 0.4, zc, L1 - L0, 0.4, wd + 1.2, C.stone);
+      // Traufgesims unter dem Dachüberstand (das Dach selbst hat keine Unterseite). Im Westen steht es 20 cm vor der Wand, nicht in ihrer Ebene.
+      F.box((L0 + L1) / 2 - 0.1, eh - 0.4, zc, L1 - L0 + 0.2, 0.4, wd + 1.2, C.stone);
       // das steile Dach mit dem Zickzackband auf beiden Seiten
       const rh = 34;
       const cols = [C.roofY, C.roofG, C.roofK, C.roofW, C.roofG];
@@ -134,7 +134,8 @@ export function registerWienRomAmerika(T) {
         // zwei Dreiecke mit gemeinsamer waagrechter Kante bilden eine Raute.
         const n = 2 * nv;
         const punkt = (i, j) => [L0 + (first - L0) * j / n, eh + rh * j / n, zc + halb * i / n];
-        const farben = [mix(C.roofW, C.roofY, 0.2), C.roofK];
+        // Helles und dunkles Grau, nach dem Foto: Schwarz auf Weiß war zu hart (#680)
+        const farben = [mix(C.roofW, C.stone, 0.45), mix(C.roofK, C.roofW, 0.22)];
         for (let j = 0; j < n; j++) for (let i = j - n; i < n - j; i += 2) {
           const links = punkt(i, j);
           const rechts = punkt(i + 2, j);
@@ -167,66 +168,83 @@ export function registerWienRomAmerika(T) {
       F.kuppel(nx, 60, nz, [[6.5, 0], [6.5, 2], [4.2, 6], [1.2, 9], [0.2, 11]], C.copper, { seg: near ? 12 : 8 });
       // Westfront mit Riesentor und zwei Heidentürmchen
       b.at(L0, 0, zc, -Math.PI / 2, () => {
-        F.box(0, 0, 1.5, 20, 30, 3, C.stone, { g: [0.85, 1.02] });
+        F.box(0, 0, 1.5, 21.4, 30, 3, C.stone, { g: [0.85, 1.02] });
         // Westseite vom Stephansplatz (#532). Das zurückgesetzte Rundtor liegt
         // im spitzen Gewände, darüber das hohe, vierteilige Maßwerkfenster.
         const hell = mix(C.stone, C.cream, 0.6);
         const bogen = (x, y, z, w, h, farbe, spitz = false) => G.extrude(arch(x, w, y, h, near ? 8 : 4, spitz),
           z - 0.02, z, farbe, { caps: 'f', sides: false });
+        // Vom Wagen aus steht der Dom 330 bis 560 m entfernt, eine Tiefenstufe ist dort bis zu 4 cm groß. Lagen mit 2 cm Abstand flimmerten (#680).
+        // Darum liegt ein Rahmen als Ring um seine Scheibe statt als Platte dahinter, und jede Lage steht weit genug vor der nächsten.
+        const fensterring = (aussen, innen, z, farbe) => F.extrude(aussen, z - 0.3, z, farbe, { caps: 'f', holes: [innen] });
+        const rund = (x, y, r, seg) => Array.from({ length: seg }, (_, i) => [x + r * Math.cos(i * TAU / seg), y + r * Math.sin(i * TAU / seg)]);
         F.box(0, 0, 3.5, 9.4, 9.3, 1.4, C.stoneDark, { skip: 'bk' });
         F.box(0, 9.2, 3.6, 10, 0.42, 1.8, C.pane);
-        bogen(0, 0.08, 4.26, 4.9, 8.1, 0x514840, true);
-        bogen(0, 0.08, 4.29, 4.4, 7.1, 0x29272b);
-        F.rect(0, 3.9, 4.32, 4.5, 0.24, C.stoneDark);
-        bogen(0, 10, 3.04, 5.5, 16.8, C.stoneDark, true);
-        bogen(0, 10.4, 3.07, 4.7, 15.7, C.pane, true);
+        bogen(0, 0.08, 4.34, 4.9, 8.1, 0x514840, true);
+        bogen(0, 0.08, 4.54, 4.4, 7.1, 0x29272b);
+        F.box(0, 3.9, 4.6, 4.5, 0.24, 0.7, C.stoneDark, { skip: 'k', bottom: true });
+        const n = near ? 8 : 4;
+        fensterring(arch(0, 5.5, 10, 16.8, n, true), arch(0, 4.7, 10.4, 15.7, n, true), 3.3, C.stoneDark);
+        bogen(0, 10.4, 3.14, 4.7, 15.7, C.pane, true);
         if (near) {
-          for (const x of [-1.17, 0, 1.17]) F.rect(x, 10.4, 3.1, 0.18, 12, hell);
-          G.disc(0, 23.7, 3.12, 1.2, hell, { seg: 12 });
-          G.disc(0, 23.7, 3.15, 0.95, C.pane, { seg: 12 });
-          for (const x of [-3.9, 3.9]) for (const y of [16, 23]) G.rect(x, y, 3.04, 0.35, 1.2, C.pane);
+          for (const x of [-1.17, 0, 1.17]) F.rect(x, 10.4, 3.46, 0.18, 12, hell);
+          fensterring(rund(0, 23.7, 1.2, 12), rund(0, 23.7, 0.95, 12), 3.46, hell);
+          for (const x of [-3.9, 3.9]) for (const y of [16, 23]) G.rect(x, y, 3.14, 0.35, 1.2, C.pane);
         }
         F.box(0, 28.7, 3.05, 11, 0.5, 0.6, hell);
         // Die Brüstung vor dem Rautendach und die äußeren Fensterpaare.
-        F.box(0, 29.84, 2.73, 10.1, 1.28, 0.68, C.stoneDark);
-        F.box(0, 31.08, 2.73, 10.38, 0.24, 0.94, hell);
-        if (near) for (let i = -5; i <= 5; i++) F.rect(i * 0.87, 30, 3.11, 0.65, 0.94, C.stone);
+        F.box(0, 29.84, 2.79, 11.5, 1.24, 0.68, C.stoneDark);
+        F.box(0, 31.08, 2.79, 11.5, 0.24, 0.94, hell);
+        if (near) for (let i = -6; i <= 6; i++) F.rect(i * 0.87, 30, 3.27, 0.65, 0.94, C.stone);
         for (const x of [-13.5, 13.5]) {
           const seg = near ? 20 : 10;
-          F.disc(x, 9.5, 0.05, 2.05, C.stoneDark, { seg });
-          F.disc(x, 9.5, 0.1, 1.72, C.pane, { seg });
-          F.extrude(arch(x, 1.9, 15.6, 5.55, near ? 8 : 4, true), 0, 0.06, C.pane, { caps: 'f', sides: false });
+          fensterring(rund(x, 9.5, 2.05, seg), rund(x, 9.5, 1.72, seg), 0.3, C.stoneDark);
+          F.disc(x, 9.5, 0.2, 1.72, C.pane, { seg });
+          F.extrude(arch(x, 1.9, 15.6, 5.55, near ? 8 : 4, true), 0, 0.15, C.pane, { caps: 'f', sides: false });
           if (near) {
             for (let i = 0; i < 10; i++) {
-              b.xf([x, 9.5, 0.14], [0, 0, i * TAU / 10], 1, () => F.rect(0, 0.3, 0, 0.13, 1.4, C.stone));
+              b.xf([x, 9.5, 0.35], [0, 0, i * TAU / 10], 1, () => F.rect(0, 0.3, 0, 0.13, 1.4, C.stone));
             }
-            F.disc(x, 9.5, 0.18, 0.36, hell, { seg: 10 });
-            F.rect(x, 15.6, 0.1, 0.15, 4.6, hell);
+            F.disc(x, 9.5, 0.5, 0.36, hell, { seg: 10 });
+            F.rect(x, 15.6, 0.3, 0.15, 4.6, hell);
           }
         }
         for (const s of [-1, 1]) {
           const x = s * 7.5;
           // Rundfenster und Giebel vor den beiden Türmen.
-          G.disc(x, 11.6, 3.04, 1.55, hell, { seg: near ? 16 : 8 });
-          G.disc(x, 11.6, 3.07, 1.16, C.pane, { seg: near ? 16 : 8 });
+          fensterring(rund(x, 11.6, 1.55, near ? 16 : 8), rund(x, 11.6, 1.16, near ? 16 : 8), 3.3, hell);
+          G.disc(x, 11.6, 3.14, 1.16, C.pane, { seg: near ? 16 : 8 });
           for (const y of [7.4, 14.8]) F.box(x, y, 3.05, 4.82, 0.35, 0.55, hell);
-          bogen(x, 15.5, 3.04, 1.4, 3.3, C.pane);
+          bogen(x, 15.5, 3.14, 1.4, 3.3, C.pane);
           F.extrude([[x - 2.5, 19.1], [x + 2.5, 19.1], [x, 22.1]], 2.95, 3.32, C.stoneDark);
-          if (near) F.extrude([[x - 2.1, 19], [x + 2.1, 19], [x, 21.5]], 3.3, 3.35, C.stone);
-          for (const y of [23, 26.5]) bogen(x, y, 3.04, 1.1, 2.3, C.pane);
-          prism(F, ngon(8, 2.6, Math.PI / 8, 0, 0, x, 1.5), 30, 44, C.stone);
+          if (near) F.extrude([[x - 2.1, 19], [x + 2.1, 19], [x, 21.5]], 3.3, 3.53, C.stone);
+          for (const y of [23, 26.5]) bogen(x, y, 3.14, 1.1, 2.3, C.pane);
+          // Die Heidentürme überragen den First (58): sechs Geschosse, ein steinerner Helm mit Giebeln, oben ein Kranz mit kleiner Spitze (#680).
+          const r = 3.35;
+          const mz = 0.06;
+          const ring = (q) => ngon(8, q, Math.PI / 8, 0, 0, x, mz);
+          prism(F, ring(r), 29.9, 51.2, C.stone);
           // Je eine Öffnung in den zum Platz gewandten Flächen des Achtecks.
-          const apothem = 2.6 * Math.cos(Math.PI / 8);
-          for (let i = 0; i < 4; i++) {
+          const apothem = r * Math.cos(Math.PI / 8);
+          const seiten = (fn) => { for (const a of [-Math.PI / 2, -Math.PI / 4, 0, Math.PI / 4, Math.PI / 2]) b.at(x + Math.sin(a) * apothem, 0, mz + Math.cos(a) * apothem, a, fn); };
+          for (let i = 0; i < 6; i++) {
             const y = 30 + 3.5 * i;
-            if (near) prism(F, ngon(8, 2.76, Math.PI / 8, 0, 0, x, 1.5), y - 0.12, y + 0.2, hell);
-            for (const a of [-Math.PI / 4, 0, Math.PI / 4]) {
-              b.at(x + Math.sin(a) * apothem, 0, 1.5 + Math.cos(a) * apothem, a, () => {
-                bogen(0, y + 0.65, 0.035, 1.05, 2.3, C.pane);
-              });
-            }
+            if (near || !i) prism(F, ring(r + 0.17), y - (i ? 0.12 : 0.3), y + 0.2, hell);
+            seiten(() => bogen(0, y + 0.65, 0.14, 1.15, 2.3, C.pane));
           }
-          spire(F, ngon(8, 2.6, Math.PI / 8, 0, 0, s * 7.5, 1.5), 44, 52, C.stoneDark, { ax: s * 7.5, az: 1.5 });
+          prism(F, ring(r + 0.22), 51, 51.5, hell, { bottom: true });
+          loft(F, [[ring(r - 0.05), 51.4], [ring(1.7), 60.4]], C.stone, { smooth: 2, top: false });
+          seiten(() => {
+            F.extrude([[-1.28, 51.4], [1.28, 51.4], [0, 55.6]], -1.4, 0.06, C.stone);
+            if (near) F.extrude([[-0.42, 52], [0.42, 52], [0, 53.4]], 0.06, 0.21, C.pane, { caps: 'f', sides: false });
+          });
+          prism(F, ring(1.9), 60.1, 60.9, C.stoneDark, { bottom: true });
+          prism(F, ring(2.2), 60.8, 62.3, C.stone, { bottom: true });
+          if (near) for (let k = 0; k < 8; k++) {
+            const a = (k + 0.5) * TAU / 8;
+            pinnacle(b, x + Math.sin(a) * 2.1, mz + Math.cos(a) * 2.1, 61.4, 62.9, 0.42, 1.7, C.stone);
+          }
+          spire(F, ring(1.25), 62.2, 69, C.stone, { ax: x, az: mz });
         }
       });
     });

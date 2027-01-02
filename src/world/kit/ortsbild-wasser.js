@@ -6,7 +6,7 @@ import { mix } from './citycore.js';
 import { SURF } from './brunnen-formen.js';
 import { loft } from './wahrzeichen-formen.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
-import { busch, fels, felsblock, felswand, findling, zufall } from './ortsbild-fels.js';
+import { fels, felsblock, felswand, findling, krone, zufall } from './ortsbild-fels.js';
 import { spruce } from './parts.js';
 
 const { sin, cos, hypot, min, max, PI } = Math;
@@ -197,7 +197,7 @@ function staubbach(b, w, h) {
     const x = (-0.72 + 1.44 * i / (n - 1)) * r;
     if (Math.abs(x - xw) > 1.2) spruce(b, x, (h - 3) * (Math.abs(x) > r * 0.6 ? 0.88 : 0.97), -6.6 - zufall(i, 1) * 0.9, 1 + 0.3 * zufall(i, 2), 2.7 + 1.2 * zufall(i, 4));
   }
-  for (const [x, z, k] of [[-0.8, -1.2, 1.1], [-0.55, -1.6, 0.9], [-0.42, -0.9, 0.7], [0.22, -1.5, 1], [0.42, -1.1, 0.8], [0.62, -1.6, 1.1], [0.82, -1, 0.9]]) busch(b, x * r, 1 + 0.6 * k, z - 0.3, k);
+  for (const [x, z, k] of [[-0.8, -1.2, 1.1], [-0.55, -1.6, 0.9], [-0.42, -0.9, 0.7], [0.22, -1.5, 1], [0.42, -1.1, 0.8], [0.62, -1.6, 1.1], [0.82, -1, 0.9]]) krone(b, x * r, 1 + 0.6 * k, z - 0.3, k);
   for (const [x, z, g] of [[-0.66, -1.9, 5.2], [0.5, -2.1, 5.6], [0.74, -1.7, 4.6]]) spruce(b, x * r, 1.6, z, 1.5, g);
 }
 
@@ -230,7 +230,7 @@ function kaskade(b, w, h) {
     F.extrude([[-3.6, 0], [-1.7, 0], ...bogen.reverse(), [1.7, 0], [3.6, 0], [3.6, 2.3], [-3.6, 2.3]], -0.6, 0.6, STEIN.rotsand, { bottom: true });
     F.box(0, 2.3, 0, 7.4, 0.22, 1.4, STEIN.kalk, { bottom: true });
   });
-  for (const [x, z, k] of [[-0.86, -2.4, 1], [-0.72, -4.4, 1.2], [-0.56, -7.6, 1.1], [0.55, -7.6, 1.2], [0.6, -3.4, 1.1], [0.74, -5.2, 1.2], [0.88, -2.6, 0.9]]) busch(b, x * r, hoeheAuf(kante, reihen, x, z) * (h - 1.6) + 0.3 * k, z, k);
+  for (const [x, z, k] of [[-0.86, -2.4, 1], [-0.72, -4.4, 1.2], [-0.56, -7.6, 1.1], [0.55, -7.6, 1.2], [0.6, -3.4, 1.1], [0.74, -5.2, 1.2], [0.88, -2.6, 0.9]]) krone(b, x * r, hoeheAuf(kante, reihen, x, z) * (h - 1.6) + 0.3 * k, z, k);
   for (const [x, z, g] of [[-0.7, -6.4, 4.4], [0.7, -7, 4.8], [0.82, -4.6, 3.8]]) spruce(b, x * r, hoeheAuf(kante, reihen, x, z) * (h - 1.6) - 0.3, z, 1.3, g);
 }
 
@@ -266,7 +266,7 @@ function stufen(b, w, h) {
   for (const [i, [x, t, z]] of [[-3.5, 0.62, -4.6], [0.4, 0.68, -5], [3.6, 0.62, -4.6], [-2.6, 0.86, -6.1], [2.6, 0.84, -6]].entries()) findling(b, [x, oben * t, z], 0.75, i % 2 ? fels.moos : fels.nass, i + 3);
   tosbecken(b, 0, -0.2, [r * 0.66, 1.3], [fels.moos, fels.gneis, fels.nass]);
   gischt(b, [[-2, 0.4, -0.9, 0.9], [1.9, 0.4, -0.9, 0.8], [-1.4, oben * 0.47 + 0.2, -3.4, 0.7], [2, oben * 0.47 + 0.2, -3.4, 0.6]]);
-  for (const [x, y, z, k] of [[-0.8, 0.46, -3, 0.9], [-0.72, 0.85, -7.6, 1.1], [0.76, 0.6, -4.2, 1], [0.66, 0.92, -8, 1.2], [-0.3, 0.95, -8.6, 0.9]]) busch(b, x * r, y * H, z, k);
+  for (const [x, y, z, k] of [[-0.8, 0.46, -3, 0.9], [-0.72, 0.85, -7.6, 1.1], [0.76, 0.6, -4.2, 1], [0.66, 0.92, -8, 1.2], [-0.3, 0.95, -8.6, 0.9]]) krone(b, x * r, y * H, z, k);
   if (!lod) for (const s of [-1, 1]) F.rod([s * r * 0.62, H * 0.9, -8.6], [s * r * 0.66, H * 0.9 + 0.8, -8.7], 0.06, HOLZ.grau, { caps: true });
 }
 
@@ -299,16 +299,16 @@ function rheinfall(b, w, h) {
     // Bäume und Sträucher wachsen auf beiden Felsen, auf dem breiteren rechts bis zum Wasser
     const gruen = [[0, 0.1, 1.02, 1.15], [-0.7, 0.15, 0.9, 1], [0.75, 0.2, 0.86, 0.95], [0.15, 0.85, 0.78, 0.8], [-0.35, 0.7, 0.62, 0.7], [0.95, 0.5, 0.62, 0.75]];
     if (x > 0) gruen.push([-1, 0.3, 0.66, 0.95], [0.45, 0.95, 0.5, 0.85], [-0.5, 1, 0.42, 0.75]);
-    for (const [dx, dz, y, g] of gruen) busch(b, x + dx * k, hoch * y, -4.2 + dz * k, g);
+    for (const [dx, dz, y, g] of gruen) krone(b, x + dx * k, hoch * y, -4.2 + dz * k, g);
   }
   const x = -r * 0.235;
   F.cyl(x - 0.5, h - 3.6, -4.2, 0.06, 0.05, 3.55, P.chalk, { seg: 6 });
   F.quad([x - 0.5, h - 0.15, -4.2], [x - 0.5, h - 1.35, -4.2], [x + 0.7, h - 1.42, -4.05], [x + 0.7, h - 0.22, -4.05], P.red, { beide: true });
   if (!lod) for (const [bx, by] of [[0.7, 0.2], [0.2, 0.7]]) for (const s of [-0.05, 0.05]) b.at(x + 0.1, h - 0.785, -4.125 + s, 0, () => F.box(0, -by / 2, 0, bx, by, 0.02, P.chalk));
-  for (const s of [-1, 1]) for (const [dx, z, k] of [[0.9, -4.4, 1.2], [0.94, -6.6, 1.3], [0.89, -8.6, 1.2]]) busch(b, s * dx * r, H * 0.75, z, k);
+  for (const s of [-1, 1]) for (const [dx, z, k] of [[0.9, -4.4, 1.2], [0.94, -6.6, 1.3], [0.89, -8.6, 1.2]]) krone(b, s * dx * r, H * 0.75, z, k);
 }
 
 /** Ein Wasserfall nach seinem Vorbild (Fotos in plan/ORTE.md). */
 export function wasserfall(art, w, h) {
-  return davorFrei(teil(w, 12, h, b => ({ staubbach, kaskade, stufen, rheinfall })[art](b, w, h)));
+  return Object.assign(davorFrei(teil(w, 12, h, b => ({ staubbach, kaskade, stufen, rheinfall })[art](b, w, h))), { laub: true });
 }

@@ -145,9 +145,11 @@ const SPIEGEL = /* glsl */ `
   float wald = ckWald( steil, d, ckUfer.y, baum, rau );
   vec3 hell = fogColor * 0.5 + licht * 0.14;
   if ( ckUfer.z > 0.0 ) {
-    // Böschung: unten Kies, darüber Gras, dahinter Bäume
-    bild = mix( bild, vec3( 0.055, 0.12, 0.06 ) * hell, 0.8 * wald );
-    bild = mix( bild, mix( vec3( 0.30, 0.27, 0.16 ), vec3( 0.13, 0.22, 0.045 ), smoothstep( 0.08, 0.3, u.y ) ) * hell, u.x );
+    // Böschung: unten Kies, darüber Gras, dahinter Bäume. Liegt Schnee, dann auch auf dem gespiegelten Gras, und die Bäume
+    // sind kahl (bis zum 2.1.2027 spiegelte sich im verschneiten Ufer der Elbe eine grüne Wiese)
+    vec3 gras = mix( vec3( 0.13, 0.22, 0.045 ), cwWeiss * 0.7, vCwSchnee );
+    bild = mix( bild, mix( vec3( 0.055, 0.12, 0.06 ), vec3( 0.13, 0.135, 0.15 ), vCwSchnee ) * hell, 0.8 * wald );
+    bild = mix( bild, mix( vec3( 0.30, 0.27, 0.16 ), gras, smoothstep( 0.08, 0.3, u.y ) ) * hell, u.x );
   } else {
     // Kaimauer aus hellem Stein, dahinter Häuser
     bild = mix( bild, vec3( 0.10, 0.28, 0.34 ) * hell, 0.55 * wald );

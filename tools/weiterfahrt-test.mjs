@@ -21,6 +21,8 @@
 //   node tools/weiterfahrt-test.mjs [gewürfelte Zwischenstopps (300)]
 import * as G from '../src/map/graph.js';
 import { Trip, J } from '../src/game/trip.js';
+import { startbar } from '../src/game/starts.js';
+import { zubWaterLen } from '../src/map/crossings.js';
 import { WorldNavi } from '../src/game/navi.js';
 import { ZWISCHEN, zwischenOrte, zwischenUmweg } from '../src/game/zwischenstopp.js';
 import { MapPlanner } from '../src/game/course.js';
@@ -107,6 +109,102 @@ const land = G.places.filter((p) => G.nodes[p.node].edges.some((de) => G.deKind(
   ok(r.faelle > 300, `nur ${r.faelle} Ankünfte`);
   checks += r.faelle;
   console.log(`  ${r.faelle} Ankünfte an ${land.length} Orten mit Landstraße, ${r.schleifen.length} Schleifen`);
+}
+
+// --- 1b. Erstes Gebot nach dem Start oder einem Brunnen (#541, #680) ----------------------------------------------------------
+// Vor dem ersten Gebot stand in Mannheim schon die A6 fest. Nach Heidelberg ging es am Start 47,55 km weit,
+// aus Worms kommend 50,26 km. Durch das Festlegen vor dem Halt hing der Umweg von der Anfahrt ab.
+{
+  const von = [
+    'Worms', 'Bingen am Rhein', 'Saarbrücken', 'Straßburg', 'Scharbeutz', 'Wyk auf Föhr', 'Karlsruhe', 'Lübeck',
+    'Hamburg', 'Hannover', 'Koblenz', 'Mainz', 'Bonn', 'Berlin', 'Köln', 'Dresden', 'Aachen', 'München',
+    'Freiburg im Breisgau', 'Nürnberg', 'Leipzig', 'Basel', 'Kassel', 'Bayreuth',
+  ].map(ort);
+  const paare = [['Mannheim', 'Heidelberg', 24], ['Kiel', 'Malente', 47], ['Flensburg', 'Sylt', 87]];
+  let ankuenfte = 0;
+  for (const [a, b, max] of paare) for (const [A, B] of [[ort(a), ort(b)], [ort(b), ort(a)]]) {
+    const st = G.stateOfNode(A.node);
+    const direkt = G.routeTo(B.i).next[st].de;
+    for (const start of [null, ...von]) {
+      const wo = `${start?.name ?? 'Start'} → ${A.name} → ${B.name}`;
+      const p = start || A;
+      const trip = new Trip({ start: p.node, place: p.i, rng: mulberry32(2) });
+      const nv = new WorldNavi({ trip: () => trip });
+      // Keine Überfahrt als erstes Gebot. Sylt nur nach Ankunft, am Start gesondert die Rechnung prüfen.
+      nv.opening = !start;
+      const gebot = (q) => nv.overbid(trip.s, 'Test', 10, nv.targets.find((t) => t.place === q.i));
+      if (start) {
+        gebot(A);
+        if (!fahre(trip, an)) {
+          ok(false, wo + ': erster Brunnen fehlt');
+          continue;
+        }
+        ankuenfte++;
+      } else {
+        trip.update(83.47, J.L0, 14);
+        if (A.name === 'Sylt' || B.name === 'Sylt') {
+          if (A.name === 'Sylt') ok(trip.whatIf(B.i).km < max, wo + ': Umweg mit Autozug');
+          if (B.name === 'Sylt') ok(!isFinite(trip.whatIf(B.i, true).km), wo + ': Autozug zum Start angeboten');
+          continue;
+        }
+      }
+      const s = trip.s;
+      const km = trip.km;
+      const nah = trip.cur.sections.filter((c) => c.s1 >= s && c.s0 < s + J.lockNode);
+      const frame = trip.autobahnView()?.frame;
+      const w = trip.whatIf(B.i, nv.opening);
+      ok(trip.anschluss(null, 0).st === st, wo + ': Ladestopps rechnen erst ab dem falschen Anschluss');
+      gebot(B);
+      const r = trip.reach();
+      ok(r.km < max && trip.plan().legs.find((l) => l.sec.de >= 0)?.sec.de === direkt, `${wo}: Umweg, ${fmt(r.km, 2)} km`);
+      ok(w.km === r.km && w.m === r.m && w.secs === r.secs, wo + ': Vorschau weicht ab');
+      ok(trip.s === s && trip.autobahnView()?.frame === frame && nah.every((c) => trip.cur.sections.includes(c)), wo + ': sichtbare Straße ersetzt');
+      ok(fahre(trip, an) && Math.abs(trip.km - km + r.hop - r.km) < 0.011, wo + ': weiter gefahren als angesagt');
+    }
+  }
+  ok(ankuenfte === 144, `nur ${ankuenfte} Ankünfte`);
+  console.log(`  Gebot am Start und nach ${ankuenfte} Ankünften in sechs Richtungen`);
+}
+
+// Würde der kurze Start ein Gebot auf eine andere Straße zwingen? Beide Längen miteinander
+// vergleichen, damit ein neues Stück Straße fehlende wie überflüssige Orte beim Namen nennt.
+{
+  class Gegenprobe extends Trip {
+    add(path, kind, len, extra) {
+      if (kind === 'zub' && extra?.start) len = len === J.feed ? J.back : J.feed;
+      return super.add(path, kind, len, extra);
+    }
+  }
+  const fehlt = [];
+  const zuViel = [];
+  for (const p of G.places.filter((q) => startbar(q.i))) {
+    if (zubWaterLen(p.i, p.node, true) > J.feed) continue; // Brücke braucht die Länge ohnehin
+    const start = (Fahrt) => new Fahrt({ start: p.node, place: p.i, rng: mulberry32(2) });
+    const echt = start(Trip);
+    const lang = echt.cur.sections.find((c) => c.start && c.kind === 'zub').len > J.feed;
+    const strassen = G.nodes[p.node].edges.filter((de) => ['land', 'ab'].includes(G.deKind(de)));
+    if (!lang && new Set(strassen.map(G.deRoad)).size < 2) continue;
+    const probe = start(Gegenprobe);
+    const [kurz, frei] = lang ? [probe, echt] : [echt, probe];
+    for (const t of [kurz, frei]) t.update(83.47, J.L0, 14);
+    const nv = new WorldNavi({ trip: () => kurz });
+    // Die ungekürzte Auswahl prüfen, bevor das Navi Ziele mit großen Umwegen ausblendet.
+    nv.changes = 1;
+    const voraus = kurz.cur.sections.filter((c) => c.kind === 'stadt' && !c.spotDone && c.s1 > kurz.s).map((c) => c.place);
+    const ziele = [...nv.nearby(kurz, kurz.distances(true), voraus).keys()];
+    // Mannheim kommt von Heidelberg aus erst mit der kürzeren Strecke ins Zeitfenster.
+    if (p.key === 'Heidelberg') ziele.push(ort('Mannheim').i);
+    const erste = (r) => r.legs.find((l) => l.sec.de >= 0)?.sec.de;
+    const lohnt = ziele.some((i) => {
+      const a = kurz.whatIf(i, true);
+      const b = frei.whatIf(i, true);
+      return b.km < a.km && b.secs < a.secs && erste(a) >= 0 && erste(b) >= 0 && G.deRoad(erste(a)) !== G.deRoad(erste(b));
+    });
+    if (lohnt && !lang) fehlt.push(p.key);
+    if (!lohnt && lang) zuViel.push(p.key);
+  }
+  ok(!fehlt.length, 'Längerer Zubringer fehlt in ' + fehlt.join(', '));
+  ok(!zuViel.length, 'Längerer Zubringer überflüssig in ' + zuViel.join(', '));
 }
 
 // --- 2. Zwischenstopps -----------------------------------------------------------------------------------------------------

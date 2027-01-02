@@ -80,7 +80,7 @@ import { setSceneContext } from './scenes/context.js';
 import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, chargeGreet } from './scenes/start.js';
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
 import { tvRun, tvTick, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
-import { kgRun, kgBegin, kgTick, kgPlace } from './scenes/kaugummi.js';
+import { kgRun, kgBegin, kgTick, kgPlace, kgLicht } from './scenes/kaugummi.js';
 import { mkRun, mkBegin, mkTick, mkPlace, mkLicht } from './scenes/marktkauf.js';
 import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, resetKameras, setFov, NAH, fitFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
 import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
@@ -356,9 +356,9 @@ cockpit.setLiveTexture(worldRT.texture);
 const mirrorRT = bildZiel(768, 226, { samples: 4, stencilBuffer: true });
 cockpit.setMirrorTexture(mirrorRT.texture);
 // durch die Heckscheibe der Facecam sieht man, was hinter dem Auto ist
-facecam.setRearView(mirrorRT.texture);
+facecam.setRearView(mirrorRT.texture, rearCam);
 // … und durchs Seitenfenster, was links neben ihm ist: eine Kamera am Kopf des Fahrers schaut zum Fahrerfenster hinaus
-// (gefilmt nur mit der Facecam, auf „niedrig“ gar nicht: dann zieht dort die gemalte Landschaft vorbei)
+// (gefilmt nur mit der Facecam, auf „niedrig“ gar nicht: dann steht dort ein Stück aus dem Bild des Rückspiegels)
 // Takt des ABS-Pulsierens am Gamepad (s bis zum nächsten)
 let absPulse = 0;
 // Fahrbahn unter den Rädern (game/fahrbahn.js): Fugen, Kanaldeckel, Brückenübergänge, rauer Standstreifen; die
@@ -1168,7 +1168,7 @@ function cockpitBlick(p, speed, dt) {
 /**
  * Qualität „Auto“ (autoquality.js): Wird das Bild zu langsam (unter 45 Bildern je Sekunde), spart das Spiel zuerst, wo
  * man es kaum sieht – die Welt im Rückspiegel nur jedes zweite, dann jedes dritte Bild (AUTO_MIRROR) und das
- * Seitenfenster der Facecam gemalt statt gefilmt (sideOn) –, und erst danach an der Schärfe des ganzen Bilds
+ * Seitenfenster der Facecam ohne eigene Kamera (sideOn) –, und erst danach an der Schärfe des ganzen Bilds
  * (pixelRatio). Läuft es wieder flüssig, kommt alles Schritt für Schritt in umgekehrter Reihenfolge zurück. Bilder mit
  * und ohne Cockpit haben je ihren eigenen Stand: Beim Wechsel der Ansicht kann die Schärfe springen.
  *
@@ -1721,8 +1721,8 @@ function step(dt, { render = true, t } = {}) {
     facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, nacht: phase.nacht, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, flocken, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || (mkRun.on && !mkRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     // (nachts gedimmt: Dann ist sie das einzige Licht im Wagen, und Mini Adams Nase war weiß)
-    // (beim Einkauf leuchtet sie Mini Adam an, scenes/marktkauf.js)
-    tesla.cabinLight.intensity = cockpitOn ? 0 : mkRun.on ? mkLicht(phase.nacht) : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
+    // (beim Einkauf und am Kaugummiautomaten leuchtet sie draußen Mini Adam an, scenes/marktkauf.js und kaugummi.js)
+    tesla.cabinLight.intensity = cockpitOn ? 0 : mkRun.on ? mkLicht(phase.nacht) : kgRun.on ? kgLicht(phase.nacht) : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
     sky.cloudShade = showcase ? 0 : 1;
     // Der weiche Schatten unter den Autos ist kräftiger, wo die Sonne keinen wirft: unter Wolken, bei Regen, nachts und auf der
     // niedrigen Grafikstufe (nachts und dort schwebten sie)

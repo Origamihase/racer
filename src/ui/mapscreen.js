@@ -8,7 +8,7 @@
 // für die ganze Welt gesetzt), darüber je Bild nur Fahrt, Herzen, Abzeichen und Auswahl. Ein neues Bild entsteht nur,
 // wenn sich etwas bewegt oder noch Kacheln fehlen.
 import {
-  MapPainter, View, THEMES, PLACE_BY_INDEX, bucketOf, bucketScale, worldBucket, dotRadius, menuLayoutOf, pickPlace, project,
+  MapPainter, View, THEMES, PLACE_BY_INDEX, bucketOf, bucketScale, worldBucket, dotRadius, menuLayoutOf, drawLabel, pickPlace, project,
   countryName, badgesAt, badgeTotals, badgesVersion,
 } from '../map/mapview.js';
 import { drawMapLabels, travelAreas, tripLabels } from './maplabels.js';
@@ -28,6 +28,7 @@ import { startNode, startName, startKey, startPlace, besucht } from '../game/sta
 const MIN_SCALE = 2.6; // auf dem Handy ggf. weiter hinaus (resize)
 const MAX_SCALE = 9000; // Straßen in den Orten
 const HOME = 'Erlensee'; // Start, falls keiner genannt ist: von hier misst die Ortskarte ohne laufende Fahrt
+const OBENAUF = new Set(['place', 'shield', 'faehre', 'zug', 'flug']); // steht auch über der Route (relabel)
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 /** Höchstens zwei Bildpunkte je CSS-Bildpunkt: Auf Handys mit DPR 3 reicht das und hält 60 Bilder je Sekunde. */
 const punktdichte = () => clamp(window.devicePixelRatio || 1, 1, 2);
@@ -46,12 +47,21 @@ function el(tag, cls, parent, text) {
  */
 const RIVER_PX = { size: 12, room: 14 };
 const CELL = 64;
+/**
+ * Merkt sich die Strecke in den Feldern (CELL Bildpunkte), die sie berührt. Ganz nah herangezoomt ist ein Stück der Route
+ * länger als der Bildschirm: Solche stehen einmal unter 'lang' statt in Tausenden Feldern. Bis zum 2.1.2027 fehlten sie
+ * ganz, und die Nummer der Autobahn verschwand unter der Linie.
+ */
 function addSeg(map, ax, ay, bx, by) {
   const i0 = Math.floor(Math.min(ax, bx) / CELL);
   const i1 = Math.floor(Math.max(ax, bx) / CELL);
   const j0 = Math.floor(Math.min(ay, by) / CELL);
   const j1 = Math.floor(Math.max(ay, by) / CELL);
-  if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) return; // weit außerhalb des Bilds
+  if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) {
+    if (!map.has('lang')) map.set('lang', []);
+    map.get('lang').push(ax, ay, bx, by);
+    return;
+  }
   for (let i = i0; i <= i1; i++) {
     for (let j = j0; j <= j1; j++) {
       const k = i * 4096 + j;
@@ -79,14 +89,43 @@ function segHitsBox(ax, ay, bx, by, x0, y0, x1, y1) {
   return true;
 }
 function hitsSegs(map, x0, y0, x1, y1) {
+  const trifft = (L) => {
+    if (L) for (let k = 0; k < L.length; k += 4) if (segHitsBox(L[k], L[k + 1], L[k + 2], L[k + 3], x0, y0, x1, y1)) return true;
+    return false;
+  };
   for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) {
-    for (let j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j++) {
-      const L = map.get(i * 4096 + j);
-      if (!L) continue;
-      for (let k = 0; k < L.length; k += 4) if (segHitsBox(L[k], L[k + 1], L[k + 2], L[k + 3], x0, y0, x1, y1)) return true;
-    }
+    for (let j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j++) if (trifft(map.get(i * 4096 + j))) return true;
   }
-  return false;
+  return trifft(map.get('lang'));
+}
+
+/** So groß ist der kleine Kaugummiautomat neben dem Punkt eines Orts (halbe Höhe, Bildpunkte), und so viel Luft bleibt daneben. */
+const AUTOMAT = { r: 6, luft: 1.5 };
+const automatSeiten = new Map(); // Stufe der Karte → (Ort → Seite)
+/**
+ * Auf welcher Seite des Punkts der Automat steht: oben links, denn rechts steht meist der Name. Steht er links oder kommt ein
+ * anderer Name dorthin, weicht der Automat aus. Gerechnet je Stufe einmal. Ergebnis: [x, y] in
+ * Abständen vom Punkt, an vollen Stellen etwas weiter weg.
+ * (2.1.2027, auf dem Laptop gesehen: In Gifhorn, Potsdam, Aachen und Monheim stand er auf dem letzten Buchstaben)
+ */
+export function automatSeite(b, i) {
+  if (!automatSeiten.has(b)) automatSeiten.set(b, new Map());
+  const S = automatSeiten.get(b);
+  if (!S.has(i)) {
+    const p = PLACE_BY_INDEX[i];
+    const bs = bucketScale(b);
+    const d = Math.max(4, dotRadius(p, bs)) + 4;
+    const g = AUTOMAT.r + AUTOMAT.luft;
+    const frei = ([sx, sy]) => !menuLayoutOf(b).labels.some((l) => {
+      if (l.kind !== 'place' && l.kind !== 'shield') return false;
+      const x = (l.x - p.x) * bs + l.dx - sx * d;
+      const y = (l.y - p.y) * bs + l.dy - sy * d;
+      return x < g && x + l.w > -g && y < g && y + l.h > -g;
+    });
+    const orte = [1, 1.4, 1.8, 2.2].flatMap((k) => [[-k, -k], [k, -k], [-k, k], [k, k], [0, -1.4 * k], [0, 1.4 * k], ...[0, 0.35, -0.35].flatMap((y) => [[-1.4 * k, y], [1.4 * k, y]])]);
+    S.set(i, orte.find(frei) ?? orte[0]);
+  }
+  return S.get(i);
 }
 
 /** Einen Besuch zählen (Spielstand: Wiki-Name → Zahl der Besuche). Liefert die neue Zahl. */
@@ -918,7 +957,7 @@ export class MapScreen {
       }
     }
     const avoid = [];
-    if (!world) this.relabel(ctx, v, T, avoid);
+    if (!world) this.relabel(ctx, v, T, avoid, w / 2 + 5);
     for (const r of m.rivers) drawWaterLabel(ctx, v, T, r, RIVER_PX, avoid);
     if (m.trip && m.trip.target >= 0) {
       const q = PLACE_BY_INDEX[m.trip.target];
@@ -937,34 +976,34 @@ export class MapScreen {
   }
 
   /**
-   * Platz für sichtbare Ortsnamen freihalten, und die Namen nachzeichnen, durch die der gefahrene Weg oder die Route läuft.
+   * Platz für sichtbare Ortsnamen freihalten, und nachzeichnen, was der gefahrene Weg oder die Route zudeckt: Ortsnamen,
+   * Autobahnschilder und die Bildzeichen der Überfahrten. Namen von Ländern und Landschaften bleiben darunter. rand: halbe
+   * Breite der Route samt hellem Saum.
    * (2.1.2027: In der Übersicht, mit der die Karte aus der Pause aufgeht, blieb das aus. Auf jeder zweiten Fahrt lief die
-   * Route dort mitten durch den Namen einer großen Stadt, aus Offenbach am Main wurde „Offe   ch am Main“.)
+   * Route dort mitten durch den Namen einer großen Stadt, aus Offenbach am Main wurde „Offe   ch am Main“. Die Schilder
+   * sitzen mitten auf ihrer Straße, also lag gerade die Nummer der Autobahn, auf der man fährt, unter der Route, und wo
+   * nur ihr Rand einen Namen streifte, fehlte den Buchstaben der Fuß.)
    */
-  relabel(ctx, v, T, avoid) {
+  relabel(ctx, v, T, avoid, rand) {
     const b = bucketOf(v.scale);
     const f = v.scale / bucketScale(b);
     const o = [0, 0];
     const ps = this.ps;
     ctx.save();
     ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
     ctx.lineJoin = 'round';
     for (const l of menuLayoutOf(b).labels) {
-      if (l.kind !== 'place' || !this.painter.showPlaceName(l.i, b)) continue;
+      if (!OBENAUF.has(l.kind) || !this.painter.showLabel(l, b)) continue;
       v.toScreen(l.x, l.y, o);
       const x0 = o[0] + l.dx * f;
       const y0 = o[1] + l.dy * f;
-      if (x0 > this.w || y0 > this.h || x0 + l.w * f < 0 || y0 + l.h * f < 0) continue;
-      avoid.push([x0, y0, x0 + l.w * f, y0 + l.h * f]);
-      if (!hitsSegs(this.segs, x0, y0, x0 + l.w * f, y0 + l.h * f)) continue;
+      const x1 = x0 + l.w * f;
+      const y1 = y0 + l.h * f;
+      if (x0 > this.w || y0 > this.h || x1 < 0 || y1 < 0) continue;
+      if (l.kind === 'place') avoid.push([x0, y0, x1, y1]);
+      if (!hitsSegs(this.segs, x0 - rand, y0 - rand, x1 + rand, y1 + rand)) continue;
       ctx.setTransform(ps * f, 0, 0, ps * f, ps * x0, ps * y0);
-      ctx.font = l.font;
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = T.halo;
-      ctx.strokeText(l.text, 1, l.h / 2);
-      ctx.fillStyle = T.text;
-      ctx.fillText(l.text, 1, l.h / 2);
+      drawLabel(ctx, l, T);
     }
     ctx.restore();
   }
@@ -996,14 +1035,15 @@ export class MapScreen {
       if (!inside()) continue;
       drawHeart(ctx, o[0], o[1], Math.max(4.5, dotRadius(p, bs) * f * 1.25), T.heart, '#ffffff');
     }
-    // Orte mit Kaugummiautomat: oben links neben dem Punkt ein kleiner Automat (rechts steht meist der Name)
+    // Orte mit Kaugummiautomat: neben dem Punkt ein kleiner Automat, wo kein Name steht
     for (const i of details ? shown : []) {
       if (!hatAutomat(places[i])) continue;
       const p = PLACE_BY_INDEX[i];
       v.toScreen(p.x, p.y, o);
       if (!inside()) continue;
       const d = Math.max(4, dotRadius(p, bs) * f) + 4;
-      drawKaugummi(ctx, o[0] - d, o[1] - d, 6);
+      const [sx, sy] = automatSeite(b, i);
+      drawKaugummi(ctx, o[0] + sx * d, o[1] + sy * d, AUTOMAT.r);
     }
     if (this.sel >= 0) {
       const p = PLACE_BY_INDEX[this.sel];

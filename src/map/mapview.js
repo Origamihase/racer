@@ -757,6 +757,26 @@ export function menuLayout(bucket, measure) {
 /** menuLayout mit der Schriftmessung des Browsers (große Karte). */
 export const menuLayoutOf = (bucket) => menuLayout(bucket, measureText);
 
+/** Einen Eintrag der Beschriftung (menuLayout) zeichnen, die linke obere Ecke seines Kastens im Ursprung. T: Farben (THEMES). */
+export function drawLabel(ctx, l, T) {
+  if (l.kind === 'shield') drawShield(ctx, l.text, l.w / 2, l.h / 2, l.h, 'ab');
+  else if (l.kind === 'faehre' || l.kind === 'zug' || l.kind === 'flug') drawTransitBadge(ctx, l.kind, l.w / 2, l.h / 2, BADGE_R, T.badge);
+  else {
+    ctx.font = l.font;
+    ctx.letterSpacing = l.kind === 'country' ? '2px' : l.kind === 'sea' ? '1px' : l.kind === 'land' ? `${l.sp}px` : '0px';
+    ctx.textAlign = l.kind === 'place' ? 'left' : 'center';
+    const x = l.kind === 'place' ? 1 : l.w / 2;
+    if (l.kind === 'place' || l.kind === 'land') {
+      ctx.lineWidth = l.kind === 'land' ? 2.5 : 3;
+      ctx.strokeStyle = l.kind === 'land' ? T.landHalo : T.halo;
+      ctx.strokeText(l.text, x, l.h / 2);
+    }
+    ctx.fillStyle = l.kind === 'country' ? T.countryText : l.kind === 'sea' ? T.seaText : l.kind === 'land' ? T.landText : T.text;
+    ctx.fillText(l.text, x, l.h / 2);
+    ctx.letterSpacing = '0px';
+  }
+}
+
 /** Ort unter dem Bildpunkt (sx, sy): der nächste sichtbare innerhalb von radius Bildpunkten, sonst −1. */
 export function pickPlace(view, sx, sy, radius = 22, vis = visiblePlaces(bucketOf(view.scale))) {
   const p = [0, 0];
@@ -1313,6 +1333,11 @@ export class MapPainter {
   showPlaceName(i, b) {
     return this.detailed(b) || PLACE_BY_INDEX[i].pop >= 90000;
   }
+  /** Steht dieser Eintrag der Beschriftung (menuLayout) auf dieser Karte? Im Atlas nur die Flüge des gewählten Gebiets. */
+  showLabel(l, b) {
+    if (l.kind === 'place') return this.showPlaceName(l.i, b);
+    return !(this.atlas && l.kind === 'flug' && !this.flights?.has(l.edge));
+  }
   get T() {
     return THEMES[this.theme];
   }
@@ -1540,8 +1565,7 @@ export class MapPainter {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     for (const l of [...menuLayout(b, measureText).labels, ...extra]) {
-      if (l.kind === 'place' && !this.showPlaceName(l.i, b)) continue;
-      if (this.atlas && l.kind === 'flug' && !this.flights?.has(l.edge)) continue;
+      if (!this.showLabel(l, b)) continue;
       let x0 = (l.x - wx) * s + l.dx * ps;
       let y0 = (l.y - wy) * s + l.dy * ps;
       if (x0 > cw || y0 > ch || x0 + l.w * ps < 0 || y0 + l.h * ps < 0) continue;
@@ -1551,22 +1575,7 @@ export class MapPainter {
         [x0, y0] = q;
       }
       ctx.setTransform(ps, 0, 0, ps, dx + x0, dy + y0);
-      if (l.kind === 'shield') drawShield(ctx, l.text, l.w / 2, l.h / 2, l.h, 'ab');
-      else if (l.kind === 'faehre' || l.kind === 'zug' || l.kind === 'flug') drawTransitBadge(ctx, l.kind, l.w / 2, l.h / 2, BADGE_R, T.badge);
-      else {
-        ctx.font = l.font;
-        ctx.letterSpacing = l.kind === 'country' ? '2px' : l.kind === 'sea' ? '1px' : l.kind === 'land' ? `${l.sp}px` : '0px';
-        ctx.textAlign = l.kind === 'place' ? 'left' : 'center';
-        const x = l.kind === 'place' ? 1 : l.w / 2;
-        if (l.kind === 'place' || l.kind === 'land') {
-          ctx.lineWidth = l.kind === 'land' ? 2.5 : 3;
-          ctx.strokeStyle = l.kind === 'land' ? T.landHalo : T.halo;
-          ctx.strokeText(l.text, x, l.h / 2);
-        }
-        ctx.fillStyle = l.kind === 'country' ? T.countryText : l.kind === 'sea' ? T.seaText : l.kind === 'land' ? T.landText : T.text;
-        ctx.fillText(l.text, x, l.h / 2);
-        ctx.letterSpacing = '0px';
-      }
+      drawLabel(ctx, l, T);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }

@@ -106,17 +106,28 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   f.setRearView(new THREE.Texture()); // (Heckscheibe und Seitenfenster zeigen Bilder der Welt, die dunkelt selbst)
   const stand = (nacht) => {
     f.update({ t: 1, overcast: 0, sun: 1 - 0.9 * nacht, nacht });
-    const U = f.winMat.uniforms;
     return {
       ...Object.fromEntries(['key', 'rim', 'fill', 'hemi'].map((k) => ['Licht ' + k, f[k].intensity])),
       Umgebungsbild: f.scene.environmentIntensity, Glasdach: hell(f.roofMat.color), Dachhimmel: f.linerMat.emissiveIntensity,
-      'gemalte Landschaft': U.uLight.value,
     };
   };
   const tag = stand(0);
   const nacht = stand(1);
   for (const [k, v] of Object.entries(tag)) ok(nacht[k] <= 0.5 * v, `Facecam, ${k}: nachts ${nacht[k].toFixed(3)}, am Tag ${v.toFixed(3)} – es bleibt taghell`);
-  ok(Math.abs(tag['Licht hemi'] - 0.95) < 1e-9 && tag.Umgebungsbild === 1 && Math.abs(tag.Glasdach - 1) < 1e-9 && tag['gemalte Landschaft'] === 1.3, 'Facecam am Tag: Licht wie vor dem Tag-Nacht-Wechsel');
+  // Unter Wolken ist der Himmel über dem Glasdach grau wie vorn (auf dem Laptop gesehen, 2.1.2027: Bei Regen blieb er blau).
+  // Gemessen an der Mitte seines Verlaufs: So viel mehr Blau als Rot ist darin
+  {
+    const mitte = new THREE.Color('#5a7799');
+    const blau = (wolken) => {
+      f.update({ t: 0, overcast: wolken });
+      const c = f.roofMat.color.clone().multiply(mitte);
+      return c.b / c.r;
+    };
+    const [heiter, halb, trueb] = [0, 0.5, 1].map(blau);
+    ok(heiter > 2.5 && halb < heiter && trueb < halb && trueb < 1.5, `Glasdach der Facecam, Blau gegen Rot: heiter ${heiter.toFixed(2)}, halb bedeckt ${halb.toFixed(2)}, bei Regen ${trueb.toFixed(2)}`);
+    f.update({ t: 0 });
+  }
+  ok(Math.abs(tag['Licht hemi'] - 0.95) < 1e-9 && tag.Umgebungsbild === 1 && Math.abs(tag.Glasdach - 1) < 1e-9, 'Facecam am Tag: Licht wie vor dem Tag-Nacht-Wechsel');
   // nichts anderes ohne Beleuchtung: Neues muss hier dazu
   const ohne = [...materialien(f.scene).keys()].filter((m) => !m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && ![f.roofMat, f.winMat, f.rearMat].includes(m));
   const adam = new Set(materialien(f.adam.root).keys());
@@ -517,7 +528,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     terminal: ['faehre_heck', 'faehre_bug', 'terminalhaus', 'checkin_kabine'],
     landmarks: ['ffmSkyline', 'nycSkyline', 'chicagoSkyline', 'elbphilharmonie', 'dortmunderU', 'kielFaehre', 'neuesRathaus', 'operaOslo', 'pragerBurg', 'schloss', 'bremerRathaus', 'kurhaus',
       'fernsehturmBerlin', 'rheinturm', 'fernsehturmStuttgart', 'olympiaturm', 'eiffelturm', 'tokioTurm', 'atomium',
-      'platz-Bilbao', 'platz-Malmö', 'platz-Osaka', 'platz-Vancouver', 'platz-Warschau', 'platz-Friedrichshafen', 'platz-Alsdorf', 'platz-Seattle'],
+      'platz-Bilbao', 'platz-Malmö', 'platz-Osaka', 'platz-Vancouver', 'platz-Warschau', 'platz-Friedrichshafen', 'platz-Seattle'],
   };
   // (Bei Türmen, Foyers und am Rasthaus ist nur die eine Glasfront da, und die leuchtet ganz.)
   const GANZ = new Set(['rasthof_pavilion', 'operaOslo', 'fernsehturmBerlin', 'rheinturm', 'fernsehturmStuttgart', 'olympiaturm', 'eiffelturm', 'atomium', 'platz-Bilbao']);
@@ -791,7 +802,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   /** Hellster Wert (ein Kanal) des Shaders vor einer schwarzen Welt; tag: Wert von uTag und uHimmel. */
   const glanz = (text, tag) => {
     // (Blitz, Frosch, Störung und Überblendung sind Effekte des Spiels, hier aus)
-    const fest = { uTag: tag, uHimmel: tag, uLight: tag, uFlash: 0, uGreen: 0, uFade: 0, uPost: 0 };
+    const fest = { uTag: tag, uHimmel: tag, uFlash: 0, uGreen: 0, uFade: 0, uPost: 0 };
     const rumpf = text.slice(text.indexOf('void main()')).replace(/\/\/.*$/gm, '');
     const zeilen = [...rumpf.matchAll(/^\s*(?:vec[34] |float )?(col|c|n|l|acc|head|trail|sky|sharp|soft|wide|gl|weiss)(?:\.rgb)? (=|\+=|\*=)\s([^;]+);/gm)]
       .map(([, ziel, op, rechnung]) => ({ ziel, op, f: new Function('S', `with (S) { return (${rechnung.replace(/\.(xyzw|xyz|rgb|xy|zw|[xyzwrgba])\b/g, '')}); }`) }));

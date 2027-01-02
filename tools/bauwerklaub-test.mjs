@@ -5,9 +5,9 @@ import { rechner } from './lib/glsl.mjs';
 import assert from 'node:assert/strict';
 import { installDom } from './lib/fakedom.mjs';
 installDom();
-const { W, weich, weichheit, STANDBILD, BUNTLAUB } = await import('../src/curve.js');
-const { Bau } = await import('../src/world/kit/citycore.js');
-const { ballTree } = await import('../src/world/kit/parts.js');
+const { W, weich, weichheit, STANDBILD, BUNTLAUB, RINDE } = await import('../src/curve.js');
+const { Bau, lin } = await import('../src/world/kit/citycore.js');
+const { KAHLHOLZ, ballTree } = await import('../src/world/kit/parts.js');
 const { baum } = await import('../src/world/kit/ortsbild-bau.js');
 const { places } = await import('../src/map/graph.js');
 const { loadLandscape } = await import('../src/map/landscape.js');
@@ -57,7 +57,8 @@ for (const ort of places) for (const { name } of landmarkFor(ort)) {
   }
 }
 for (const ort of [...kugel, 'Königsbrunn', 'Bad Salzig', 'Bonn', 'Bayreuth', 'Witzenhausen', 'Warder', 'Norderstedt', 'Illertissen',
-  'Lahnau', 'Langgöns', 'Lügde', 'Mogendorf', 'Monheim', 'Mülheim an der Ruhr', 'Neustadt-Glewe']) {
+  'Lahnau', 'Langgöns', 'Lügde', 'Mogendorf', 'Monheim', 'Mülheim an der Ruhr', 'Neustadt-Glewe', 'Bad Homburg vor der Höhe', 'Elend',
+  'Elmshorn', 'Gründau', 'Schlüchtern', 'Schneverdingen', 'Wächtersbach']) {
   assert.ok(gewechselt.has(ort), ort + ' fehlt der Blattfall');
 }
 
@@ -72,6 +73,74 @@ for (const [key, name] of [['Königsbrunn', 'platz-Königsbrunn'], ['Bonn', 'hin
     assert.ok(!gleich(blume, gruen, 'color') && !gleich(bunt, gruen, 'color'), key);
     if (key !== 'Warder') assert.ok(gleich(blume, gruen, 'position'), key);
   }
+}
+
+// Am Hang unter der Festung in Würzburg leuchteten die kahlen Bäume im Januar orange wie Korallen, und der Weinberg daneben war
+// grün wie im Juli (Code-Audit 11, 2.1.2027). Kahles Holz hat an jedem Hang die Farbe der Bäume am Platz, von den Blättern bleibt
+// im Januar nur das dunkle Grün der Fichten, und im Juli steht alles im Laub.
+const ton = (g, art) => {
+  const { color: c, cwForm: f } = g.fixed.attributes;
+  const t = [0, 0, 0, 0];
+  for (let i = 0; i < c.count; i++) if (weichheit(f.getX(i)) === art) {
+    t[0]++;
+    t[1] += c.getX(i);
+    t[2] += c.getY(i);
+    t[3] += c.getZ(i);
+  }
+  return { n: t[0], rot: t[1] / t[2], blau: t[3] / t[2] };
+};
+const holz = lin(KAHLHOLZ);
+for (const [key, name] of [['Würzburg', 'festungMarienberg'], ['Heidelberg', 'heidelbergerSchloss'], ['Kassel', 'herkules']]) {
+  const p = places.find(o => o.key === key);
+  const [winter, sommer] = [tage[0], tage[2]].map(k => amOrt(name, p, k));
+  for (const fern of [false, true]) {
+    const wo = name + ' fern=' + fern;
+    const [w, s] = [winter, sommer].map(k => k.geo(name, fern));
+    const [rinde, blaetter] = [ton(w, RINDE), ton(w, 1)];
+    assert.ok(rinde.n > 3000 && Math.abs(rinde.rot - holz[0] / holz[1]) < 0.05 && Math.abs(rinde.blau - holz[2] / holz[1]) < 0.05, wo + ': kahles Holz ' + JSON.stringify(rinde));
+    assert.ok(!blaetter.n || blaetter.rot < 0.28, wo + ': im Januar noch Laub oder Reben ' + JSON.stringify(blaetter));
+    assert.ok(ton(s, 1).n > 3 * blaetter.n && ton(s, 1).rot > 0.28 && ton(s, RINDE).n < rinde.n / 3, wo + ': im Juli nicht belaubt ' + JSON.stringify(ton(s, 1)));
+  }
+}
+
+// An 13 Wahrzeichen hing im Januar noch das Laub vom Juli: am Schlossberg in Graz, an der Godesburg, über dem Rheinfall (Code-Audit 11,
+// 2.1.2027). Wo die Buchen am 15. Januar kahl sind, trägt kein Wahrzeichen über 3 m noch Blätter, nah und fern. Gemessen wird die
+// Form, die der Ort dann zeigt. Nadelbäume zählen nicht, ihr Grün ist dunkler. Was sonst das ganze Jahr grün bleibt, steht hier.
+const immergruen = new Set(['mittelmeerDorf', 'zitadelle', 'platz-Èze', 'platz-Béziers', // (Pinien, Zypressen, Ölbäume, der Hang unter der Kathedrale)
+  'goldenGate', 'skylineLetters', 'platz-Inglewood', // (Kalifornien mit seinen Palmen)
+  'platz-Bielefeld', 'platz-Hagen', 'platz-Rattenberg', // (Efeu an der Mauer, Tannenzweige in den Fensterkästen)
+  'platz-Haverslev', 'platz-Helgoland', 'platz-Dettelbach', 'platz-Neustadt-Glewe']); // (Wacholder, der Oberland-Rand und Sträucher)
+const offen = new Set(['platz-Büsingen am Hochrhein', 'platz-Romanshorn']); // (zwei Bäume, die noch kahl werden sollen)
+const belaubt = new Set();
+const geprueft = new Set();
+for (const ort of places) {
+  if (!(laub(ort, tage[0])?.buche < 0.5)) continue;
+  for (const { name } of landmarkFor(ort)) for (const fern of [false, true]) {
+    const k = amOrt(name, ort, tage[0]);
+    let g = k.geo(name, fern);
+    if (g?.bepflanzt) g = k.geo(name, fern, true);
+    if (!g || geprueft.has(g)) continue;
+    geprueft.add(g);
+    for (const netz of ['tint', 'fixed', 'gloss', 'light', 'roof']) {
+      const { position: p, color: c, cwForm: f } = g[netz]?.attributes ?? {};
+      for (let i = 0; f && i < f.count; i++) {
+        const w = weichheit(f.getX(i));
+        if ((w === 1 || w === BUNTLAUB) && p.getY(i) > 3 && c.getX(i) > 0.28 * c.getY(i)) belaubt.add(name);
+      }
+    }
+  }
+}
+assert.ok(geprueft.size > 1000, 'nur ' + geprueft.size + ' Formen geprüft');
+assert.deepEqual([...belaubt].filter((n) => !immergruen.has(n) && !offen.has(n)), [], 'grüne Bäume im Januar');
+assert.deepEqual([...immergruen].filter((n) => !belaubt.has(n)), [], 'gehört nicht mehr auf die Liste der immergrünen');
+// Der Hang unter den kahlen Bäumen wechselt dabei die Farbe. Er bleibt Wiese, auf Fels bliebe kein Schnee liegen.
+for (const [key, name] of [['Bad Godesberg', 'platz-Bad Godesberg'], ['Bielefeld', 'platz-Bielefeld'], ['Bottrop', 'platz-Bottrop'],
+  ['Singen (Hohentwiel)', 'platz-Singen (Hohentwiel)'], ['Thun', 'platz-Thun'], ['Graz', 'hinten-Graz']]) for (const fern of [false, true]) {
+  const p = places.find(o => o.name === key);
+  const [winter, sommer] = [tage[0], tage[2]].map(k => amOrt(name, p, k).geo(name, fern));
+  const wo = name + ' fern=' + fern;
+  assert.ok(ton(winter, RINDE).n > ton(sommer, RINDE).n && !gleich(winter, sommer, 'color'), wo + ': im Januar ohne Holz');
+  assert.equal(ton(winter, 0).n, ton(sommer, 0).n, wo + ': Wiese als Fels gezeichnet');
 }
 
 // Auch bei einer gemischten Zeile darf die Tanne nicht mit der Linde kahl werden.

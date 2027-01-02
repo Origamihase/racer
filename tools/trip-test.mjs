@@ -211,6 +211,31 @@ function drive(trip, metres, decide, opts = {}) {
   ok(nv.km === Infinity && nv.distance === '' && nv.driveSecs() === 0 && nv.clockSecs() === 0, 'Navi: Restweg ohne Ziel');
 }
 
+// Beim ersten Gebot bleibt die Wahl offen. Später darf auch ein neues Ziel die sichtbare Autobahn
+// samt ihrem Verkehr nicht ersetzen. Den gleichen Zeitpunkt muss die Suche nach Ladestopps kennen.
+{
+  const p = G.places[G.findPlace('Mannheim')];
+  const trip = new Trip({ start: p.node, place: p.i, rng: rng(2) });
+  const worms = G.findPlace('Worms');
+  const st = G.stateOfNode(p.node);
+  const zu = (name) => G.routeTo(G.findPlace(name), true).next[st].de;
+  const autobahn = zu('Heidelberg');
+  const land = zu('Worms');
+  trip.setTarget(G.findPlace('Heidelberg'), true);
+  const knoten = trip.cur.sections.find((c) => c.start && c.kind === 'zub').s1;
+  trip.update(knoten - J.lockNode - 25, J.L0, 20);
+  const rampe = trip.cur.sections.find((c) => c.kind === 'auf');
+  ok(rampe?.de === autobahn && !trip.autobahnView(), 'Mannheim: Auffahrt zur A656 fehlt oder ist zu früh zu sehen');
+  ok(trip.anschluss(null, 25).st === st && trip.anschluss(null, 26).st === autobahn, 'Mannheim: Ladestopp vor und hinter der Sperre');
+  ok(trip.whatIf(worms, true).legs.find((l) => l.sec.de >= 0)?.sec.de === land, 'Mannheim: Landstraße vor der Sperre fehlt');
+  trip.update(knoten + J.auf - J.show + 10, J.L0, 20);
+  const frame = trip.autobahnView()?.frame;
+  const w = trip.whatIf(worms, true);
+  trip.setTarget(worms, true);
+  ok(frame !== undefined && trip.autobahnView()?.frame === frame && trip.cur.sections.includes(rampe), 'Mannheim: sichtbare Auffahrt ersetzt');
+  ok(w.km === trip.reach().km && w.legs.find((l) => l.sec.de >= 0)?.sec.de === autobahn, 'Mannheim: Vorschau wechselt trotz Sperre die Straße');
+}
+
 // --- Fahrt 1: von Erlensee nach Hanau, immer dem Navi nach ------------------------------
 {
   const trip = new Trip({ rng: rng(1) });
