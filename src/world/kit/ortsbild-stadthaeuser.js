@@ -166,8 +166,8 @@ export const hafenbahnhofFriedrichshafen = davorFrei(teil(46.4, 17.8, 28.6, b =>
     band(-19.6, 9.6, 5.5, 1.75, lod ? 14 : 28);
     band(-19.6, -7.8, 8.6, 1.9, lod ? 6 : 12);
     // Weiter rechts nur kleine Fenster, viele hinter weißen Blenden
-    for (let i = 0; i < 14; i++) { const x = -6.1 + i * 2.14; F.box(x, 8.9, 0.02, 1.35, 1.2, 0.12, i === 13 ? LACK.graphit : mix(museumsweiss, FASSADE.zink, 0.3), { skip: 'k', bottom: true }); if (i === 13) G.rect(x, 8.96, 0.085, 1.2, 1.08, museumsglas, { licht: true }); }
-    for (const [x, an] of [[12.1, 1], [14.6, 0], [17.1, 0], [19.6, 0]]) { F.box(x, 5.7, 0.02, 1.35, 1.2, 0.12, an ? LACK.graphit : mix(museumsweiss, FASSADE.zink, 0.3), { skip: 'k', bottom: true }); if (an) G.rect(x, 5.76, 0.085, 1.2, 1.08, museumsglas, { licht: true }); }
+    for (let i = 0; i < 14; i++) { const x = -6.1 + i * 2.14; F.box(x, 8.9, 0.02, 1.35, 1.2, 0.12, i === 13 ? LACK.graphit : mix(museumsweiss, FASSADE.zink, 0.3), { skip: 'k', bottom: true }); if (i === 13) G.rect(x, 8.96, 0.095, 1.2, 1.08, museumsglas, { licht: true }); }
+    for (const [x, an] of [[12.1, 1], [14.6, 0], [17.1, 0], [19.6, 0]]) { F.box(x, 5.7, 0.02, 1.35, 1.2, 0.12, an ? LACK.graphit : mix(museumsweiss, FASSADE.zink, 0.3), { skip: 'k', bottom: true }); if (an) G.rect(x, 5.76, 0.095, 1.2, 1.08, museumsglas, { licht: true }); }
     // Die lange Terrasse im ersten Stock mit roten Markisen
     F.box(-6.2, 4.15, 1.45, 33.6, 0.95, 2.9, museumsweiss, { skip: 'k', bottom: true });
     b.at(-13.2, 0, 0, PI / 2, () => F.extrude([[0, 7.95], [-2.1, 7.25], [-2.1, 7.02], [0, 7.72]], -6.3, 6.3, mix(LACK.weinrot, FASSADE.rosenstein, 0.35)));
@@ -232,7 +232,7 @@ export const rathausGmund = davorFrei(teil(27, 18.4, 16, b => {
     const an = b.brennt(x, y);
     (an ? G : F).extrude(bo(w, 0), 0.06, 0.07, dunkel, { ...EBEN, licht: an });
     if (!lod) { F.box(x, y, 0.075, 0.08, h - 0.02, 0.05, FASSADE.weiss, { skip: 'kb' }); for (const t of [0.34, 0.66]) F.box(x, y + h * t, 0.075, w, 0.06, 0.05, FASSADE.weiss, { skip: 'k', bottom: true }); }
-    if (lade) beide(s => F.box(x + s * (w / 2 + 0.42), y - 0.06, 0.03, 0.52, h + 0.06, 0.1, gmundladen, { skip: 'k', bottom: true }));
+    if (lade) beide(s => F.box(x + s * (w / 2 + 0.42), y - 0.06, 0.03, 0.48, h + 0.06, 0.1, gmundladen, { skip: 'k', bottom: true }));
     if (!blumen) return;
     F.box(x, y - 0.42, 0.22, w + 0.3, 0.22, 0.34, HOLZ.braun, { skip: 'k', bottom: true });
     b.organisch(() => { for (let i = 0; i < (lod ? 2 : 4); i++) F.ball(x + (i - (lod ? 0.5 : 1.5)) * (w + 0.2) / (lod ? 2 : 4), y - 0.16 - (i % 2) * 0.07, 0.34, lod ? 0.38 : 0.27, (i + blumen) % 3 ? LACK.geranie : BLUMEN.rosa, { sy: 0.8, ws: lod ? 5 : 7, hs: lod ? 3 : 5 }); }, false);
