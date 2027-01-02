@@ -675,7 +675,7 @@ const menus = new Menus(app, {
   },
   back: () => {},
   radioLabel: () => radioButtonLabel(),
-  radioStand: () => ({ text: radio.label ?? 'aus', an: !!radio.station && radio.status !== 'kein Empfang' }),
+  radioStand: () => ({ text: radio.label ?? 'aus', an: !!radio.station && radio.status !== 'kein Empfang' && radio.status !== 'angehalten' }),
   // ohne Grafik-Kontext: 'warten' (eben verloren), 'neu' (kommt seit GRAFIK_WARTEN nicht wieder), sonst null
   grafikWeg: () => (ctxLost ? (ctxAlt ? 'neu' : 'warten') : null),
   dataFor: (name, data) => {
@@ -2044,6 +2044,8 @@ loadLandscape()
 /** Weiterschalten (Taste R, Knopf im Titel und in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
 function radioCycle() {
   audio.init();
+  // (von außen angehalten, mit der Pausetaste oder weil der Kopfhörer weg ist: erst einmal weiter mit demselben Sender)
+  if (radio.weiter()) return void ui.toast(`📻 ${radio.station.name}`, 'info', 'radio', null, FRIST.antwort);
   // im Stream sagt das Sprachstudio ein Lied (Bananensaft Boost, Push Don’t Blush) erst an, es beginnt danach
   // (radio.release, nur für genau dieses Umschalten: radio.tuned). In der Pause schweigt das Studio (speech.pause), dort
   // beginnt das Lied sofort und ohne Ansage (der Eigentümer, 16.12.2026: „Im Pausenmenü funktioniert auch der
@@ -2108,7 +2110,7 @@ function abspannAnsage(id, done = null, tuned = radio.tuned) {
 
 /** Beschriftung des Radio-Knopfs in der Pause. */
 function radioButtonLabel() {
-  return '📻 ' + (radio.station ? radio.station.name : 'Radio aus');
+  return '📻 ' + (radio.status === 'angehalten' ? radio.label : radio.station ? radio.station.name : 'Radio aus');
 }
 radio.onChange = (r) => {
   // der Knopf in der Pause sagt bei jedem Wechsel den Sender, der jetzt läuft – ob Klick, Taste R oder das Ende eines
