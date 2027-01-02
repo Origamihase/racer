@@ -432,7 +432,7 @@ function koenigsbrunn(b) {
     F.rod([x * 0.5, 2.02, z * 0.5], [0, 2.16, 0], 0.024, IRON, { seg: 6 });
     if (!b.lod) b.at(x * 0.78, 1.4, z * 0.78, a + PI / 2, () => b.xf([0, 0, 0], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.13, 0.016, IRON, { seg: 14, tube: 4 })));
   }, PI / 4);
-  F.lathe(0, 2.1, 0, [[0.05, 0], [0.12, 0.1], [0.04, 0.2], [0.015, 0.42]], IRON, { seg: 8 });
+  F.lathe(0, 2.1, 0, [[0.05, 0], [0.12, 0.1], [0.04, 0.2], [0.015, 0.42]], IRON, { seg: 8, bottom: true });
   const R = 2.75;
   roh(b, () => {
     ecken(b, 8, R, () => {
@@ -532,7 +532,7 @@ function krausnick(b) {
   const { F } = b;
   const wy = 0.42;
   const zb = 0.62;
-  F.lathe(0, 0, zb, [[2.12, 0.09], [2.12, 0.4], [2.04, 0.5], [1.86, 0.5], [1.82, 0.2]], STONE, { seg: b.lod ? 16 : 32, sx: 1.18, sz: 0.94, top: false, ks: [0.8, 0.95, 1.05, 1, 0.85] });
+  F.lathe(0, 0, zb, [[2.12, 0.09], [2.12, 0.4], [2.04, 0.5], [1.86, 0.5], [1.8, 0.185]], STONE, { seg: b.lod ? 16 : 32, sx: 1.18, sz: 0.94, top: false, ks: [0.8, 0.95, 1.05, 1, 0.85] });
   roh(b, () => F.lathe(0, 0.19, zb, [[1.84, 0], [0.02, 0.006]], PAL.petrol, { seg: 20, sx: 1.18, sz: 0.94, k: 2.4 }));
   b.W.pool(0, wy, zb, 1.83, SURF, { seg: b.lod ? 16 : 32, sx: 1.18, sz: 0.94, hit: 1.2, c: [0, zb] });
   // das Felsband

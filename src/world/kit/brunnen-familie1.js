@@ -665,7 +665,7 @@ defs.fountainBoss = {
     // Helm mit goldener Krone
     F.lathe(0, y, 0, [[0.56, 0], [0.2, 1.5], [0.12, 1.9]], accent[0], { seg: 8, facet: true, g: [0.9, 1.1] });
     const cy = y + 1.9;
-    F.lathe(0, cy, 0, [[0.14, 0], [0.34, 0.1], [0.36, 0.3]], CITY.gold, { seg: 12, top: false, ks: [0.85, 1, 1.05] });
+    F.lathe(0, cy, 0, [[0.1, 0], [0.34, 0.1], [0.36, 0.3]], CITY.gold, { seg: 12, top: false, ks: [0.85, 1, 1.05] });
     for (let i = 0; i < 8; i++) F.cyl(Math.sin((i / 8) * TAU) * 0.35, cy + 0.28, Math.cos((i / 8) * TAU) * 0.35, 0.07, 0.01, 0.24, CITY.gold, { seg: 5 });
     F.ball(0, cy + 0.2, 0, 0.16, PAL.red, { ws: 8, hs: 5 });
     // Wasser: aus jedem Stockwerk Röhren ins Becken, vom Rand acht hohe Bögen zum Turm

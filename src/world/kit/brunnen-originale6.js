@@ -273,7 +273,7 @@ function koeln(b) {
   // Schneidersfrau mit Laterne, Baldachin aus Eisen, purzelnde Heinzelmännchen
   erz(b, 'stein', () => mensch(b, 0, oben + 0.62, -0.5, 0, 1.36, { dress: true, hair: { style: 'bun', col: CITY.hair[0] }, pose: { ar: [0.7, 0.18, 0.68], al: [-0.5, -0.7, 0.3], fr: [0.1, 0.064, 0.01], fl: [-0.1, 0.064, 0.01] } }, (bb, P) => {
     const [x, y, z] = P.hands[0];
-    bb.F.lathe(0, 0.02, 0, [[0.3, 0], [0.22, 0.5]], grau(255), { seg: 12, top: false });
+    bb.F.lathe(0, 0.02, 0, [[0.3, 0], [0.22, 0.5]], grau(255), { seg: 12, top: false, bottom: true });
     bb.F.box(x, y - 0.34, z, 0.15, 0.24, 0.15, grau(110), { bottom: true });
     bb.F.frust(x, y - 0.1, z, 0.2, 0.2, 0.04, 0.04, 0.12, grau(110), { bottom: true });
   }));
@@ -328,7 +328,7 @@ function detroit(b, pass, rnd) {
   // Block mit Masken und kleinen Figuren trägt die Schale
   F.box(0, 2.4, 0, 1.2, 0.14, 1.2, STONE, { k: 0.95 });
   F.box(0, 2.54, 0, 0.78, 0.6, 0.78, STONE);
-  F.lathe(0, 3.14, 0, [[0.5, 0], [0.42, 0.08], [0.46, 0.16]], STONE, { seg: 16, k: 0.95 });
+  F.lathe(0, 3.14, 0, [[0.5, 0], [0.42, 0.08], [0.46, 0.16]], STONE, { seg: 16, k: 0.95, bottom: true });
   for (let i = 0; i < 4; i++) {
     b.at(0, 0, 0, i * PI / 2, () => maske(b, 2.86, 0.41, 1.1));
     const a = PI / 4 + i * PI / 2;
