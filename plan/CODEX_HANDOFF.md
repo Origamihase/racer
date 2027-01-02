@@ -33,6 +33,15 @@
 - Bei schon begonnenem Wechsel und gleichem Tempo fehlten mit einem Zentimeter Abstand bis zu 72 Sekunden lang ein paar Zentimeter zum Lenken. Der Vordermann darf bei freier Strecke sein Wunschtempo kurz um 0,5 km/h erhöhen. Die Grenzen für Kurven, Sperren und Vorderleute bleiben bestehen.
 - `verkehrski` prüft 14 Situationen bei 20, 30 und 60 Bildern pro Sekunde, darunter Abbruch, Überholen, Megafon, Baustelle und Ausfahrt. In jedem Schritt zählen die gedrehten Umrisse. Mit der ersten Korrektur allein blieb der Lkw bei allen drei Bildraten nach 15 Sekunden im Wechsel. Auf dem neuen Stand sind alle 403 Prüfungen in Teil 4 grün.
 
+## Gleichzeitiges Lenken und Baustellengasse · #541
+
+[Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8294635942) und [Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8294945336).
+
+- Beim Spurwechsel beider Wagen rechnete der Verkehr mit der Lage entlang der Straßenachsen. So zählte trotz 36 cm Luft zum Lkw ein Treffer. In der Baustelle fehlte der Winkel der Gasse, dort blieben bei einem Treffer noch 26 cm Platz.
+- Beim gemeinsamen Einlenken auf der Autobahn und in der Verschwenkung prüft `bogenKontakt` die Lage beider Wagen zur Straße. Die Ausrichtung des Lkw kommt wie beim Zeichnen aus `carYaw`. Der Gegenverkehr behält seinen Winkel am Brunnenplatz.
+- `ueberholkontakt` misst den Abstand an der gezeichneten Lage des Nachbarn. Beide Seiten bei 20, 30 und 60 Bildern/s, rechtzeitiges und spätes Lenken, ein einziger Treffer bis zur Weiterfahrt. Bei 20 Bildern/s bleiben 7,7 cm seitliche Überdeckung knapp unter der Toleranz.
+
+
 ## Beim Überholen neben dem Spurhalter · #541
 
 [16 Fahrten mit Tempomat und enge Fälle mit Sonderfahrzeugen](https://github.com/Origamihase/racer/issues/541#issuecomment-8286031584)

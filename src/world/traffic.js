@@ -886,9 +886,11 @@ export class Traffic {
       const ds = c.s - player.s;
       const breite = (c.w + player.w) / 2, laenge = (c.len + player.len) / 2;
       let latOverlap = breite - dx, lonOverlap = laenge - Math.abs(ds);
-      // Beim Ausscheren kann das Heck schon neben dem Nachbarn sein, der Bug noch in seiner Spur.
-      if (player.yaw && !c.gier && Math.abs(ds) < laenge + breite && dx < laenge + breite) {
-        const kontakt = bogenKontakt(player, c, cx - player.x, ds, true);
+      // Lenken beide auf der Autobahn, zählen auch die Ecken des Nachbarn.
+      // In der Baustelle dreht die Gasse den ganzen Wagen, auch ohne Spurwechsel.
+      const drift = this.work && !c.weg ? bauShiftRate(c.s - this.work.s0) : 0;
+      if (((player.yaw && (!c.gier || !c.weg)) || drift) && Math.abs(ds) < laenge + breite && dx < laenge + breite) {
+        const kontakt = bogenKontakt(player, c, cx - player.x, ds, true, -carYaw(c, drift));
         if (kontakt) ({ latOverlap, lonOverlap } = kontakt);
         else latOverlap = 0;
       }
