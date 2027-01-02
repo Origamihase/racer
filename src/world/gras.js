@@ -76,7 +76,7 @@ export const HALM = 3; // Farbe des Bodens ohne den Ton der Instanz (Halme zwisc
 /**
  * Zwei Formen je Pflanze (rowcull.js): nah alle Halme, weiter weg nur ein paar breitere an derselben Stelle. Schwellen je
  * Durchgang wie dort [zweite Form ab, nichts mehr ab]: im Hauptbild bis FERN (und etwas darüber), der Rückspiegel zeigt nur
- * die zweite, das Seitenfenster der Facecam (72 Zeilen hoch) keine. Einen Schatten werfen sie nicht.
+ * die zweite, das Seitenfenster der Facecam (125 Zeilen hoch) keine. Einen Schatten werfen sie nicht.
  */
 export const FORMEN = { bild: [22, FERN + 8], schatten: [0, 0], spiegel: [0, 48], seite: [0, 0], weit: [0, 0] };
 

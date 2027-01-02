@@ -421,7 +421,16 @@ function renderSide() {
   // Gegenfahrbahn statt Seitenstreifen, und die Landschaft lief rückwärts durchs Fenster.)
   const sx = SPIEGEL.on ? -1 : 1;
   sideCam.position.copy(localToWorld(tmpV2.set(sx * EYE.x, EYE.y, EYE.z)));
-  sideCam.lookAt(localToWorld(tmpV2.set(sx * (EYE.x - 30), EYE.y - 1.6, EYE.z)));
+  // (waagerecht: Dann steht der Horizont im Fenster so hoch wie in der Heckscheibe, und Hauswände stehen gerade)
+  sideCam.lookAt(localToWorld(tmpV2.set(sx * (EYE.x - 30), EYE.y, EYE.z)));
+  // Der Ausschnitt liegt neben der Bildmitte (weiter nach hinten als nach vorn, main.js SIDE). Im Linksverkehr dreht
+  // spiegel.js das Bild an der Mitte um, also liegt er dort auf der anderen Seite
+  const { view } = sideCam;
+  const ab = sx < 0 ? view.fullWidth - view.width : 0;
+  if (view.offsetX !== ab) {
+    view.offsetX = ab;
+    sideCam.updateProjectionMatrix();
+  }
   m.tesla.root.visible = false;
   // die Innenraumleuchte bleibt in der Szene (gleiche Zahl Lichter, models/tesla.js), leuchtet hier aber nicht
   const licht = m.tesla.cabinLight.intensity;

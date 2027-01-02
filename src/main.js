@@ -377,8 +377,16 @@ function bridgeJoints(sec) {
 }
 // Takt des Zitterns an der Haftgrenze am Gamepad
 let gripPulse = 0;
-const SIDE = { w: 384, h: 72, hfov: 100 };
-const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
+// Seitenfenster der Facecam: Das Bild ist die Scheibe der Fahrertür selbst, 240 Bildpunkte je Meter. Sie steht 0,67 m neben
+// dem Auge, wie im Bild der Facecam, und reicht von 0,3 m vor bis 1,25 m hinter dem Blick zur Seite (weiter vorn sieht die
+// Facecam sie nicht) und von der Brüstung der Tür, 0,32 m unter dem Auge, bis zum Dach, 0,2 m darüber. So steht der Horizont
+// dort so hoch wie in der Heckscheibe. Die Kamera selbst schaut waagerecht zur Seite (main/bild.js), von ihren `breit` mal
+// `hoch` Bildpunkten nimmt sie nur diesen Ausschnitt. (Bis zum 2.1.2027 waren es 72 Zeilen um einen Blick nach unten, und
+// darunter zog der Shader die letzte bis zur Tür hinunter: Statt Straße oder Wiese stand dort eine Wand aus senkrechten
+// Streifen. tools/seitenfenster-test.mjs)
+const SIDE = { w: 372, h: 125, breit: 600, hoch: 154, weit: 0.67 * 240 };
+const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(SIDE.hoch / 2 / SIDE.weit) * 180) / Math.PI, SIDE.breit / SIDE.hoch, 0.4, 700);
+sideCam.setViewOffset(SIDE.breit, SIDE.hoch, 0, SIDE.hoch - SIDE.h, SIDE.w, SIDE.h);
 sideCam.userData.rowLod = 'seite'; // (Formen der Ferne, world/rowcull.js)
 // (4 Proben wie Hauptbild, Rückspiegel und Rückfahrkamera: Für jede andere Zahl baut die Grafikkarte die Programme der
 // Welt noch einmal, tools/bildziele-test.mjs)
