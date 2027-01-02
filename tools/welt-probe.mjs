@@ -46,14 +46,18 @@
 //    im Cockpit zeichnet sich das Weltbild nach dem Innenraum (main/bild.js renderCockpit). An jedem Halt derselbe Stand
 //    mit allem und in der alten Reihenfolge: Jedes Bild muss Punkt für Punkt gleich sein, auch im Rückspiegel, im
 //    Seitenfenster, in der Facecam und im Regen (tools/lib/blickfeld.mjs). Fehlt etwas, nennt die Probe das Netz.
+// 12. Karge Grafik: Jedes Programm der Rundfahrt passt in seiner sparsamen Fassung (src/karg.js) in acht Übergabewerte und
+//    acht Texturen, und der Browser bindet es. Mehr erlaubt Firefox mit strengem Schutz vor Fingerabdrücken nicht: Dort war
+//    die Welt schwarz (Code-Audit 11, A204, 1.1.2027). Dass sie dasselbe rechnet, prüft tools/karg-test.mjs.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
-import { grafikMitschreiben, grafikGrenzen } from './lib/grafikgrenzen.mjs';
+import { bedarf, grafikMitschreiben, grafikGrenzen } from './lib/grafikgrenzen.mjs';
 import { rundfahrt, KAMERA } from './lib/rundfahrt.mjs';
 import { stuetzFehler } from './lib/stuetzpunkte.mjs';
 import { einrichten } from './lib/bildpunkte.mjs';
 import { RANG_PUNKTE, blickVergleich, rangVergleich } from './lib/blickfeld.mjs';
+import { schlank } from '../src/karg.js';
 
 const arg = (name) => {
   const i = process.argv.indexOf('--' + name);
@@ -664,6 +668,18 @@ if (!NUR_BILDER) {
   const { hoch, fehler } = grafikGrenzen(messung, GRENZEN.grafik);
   for (const f of fehler) ok(false, f);
   console.log(`Grafik: ${messung.liste.length} Programme, bis ${hoch.sampler} Sampler, ${hoch.varyings} Varyings und ${hoch.uniforms} Uniform-Vektoren je Programm, Texturkante bis ${messung.kante} px, Texturfeld ${messung.feld} px, Navi ${messung.karte} px`);
+  // --- 12. Karge Grafik: dieselben Programme, wie Firefox mit strengem Schutz vor Fingerabdrücken sie bekommt -------------
+  const karg = messung.texte.map(({ name, ecke, text }) => {
+    const punkt = schlank(text, { fragment: true, aussen: ecke.includes('#define CW_WEICH_AUSSEN') });
+    return { name, paar: [schlank(ecke, { fragment: false }), punkt], ...bedarf(punkt) };
+  });
+  for (const { name, zeilen, texturen } of karg) ok(zeilen <= 8 && texturen <= 8, `Karge Grafik, ${name}: ${zeilen} Zeilen Übergabewerte und ${texturen} Texturen, erlaubt sind je acht (src/karg.js)`);
+  for (let i = 0; i < karg.length; i += 10) {
+    const teil = karg.slice(i, i + 10);
+    const meldungen = await s.ev((paare) => window.__grafikBinden(paare), teil.map(({ paar }) => paar));
+    meldungen.forEach((m, k) => ok(!m, `Karge Grafik, ${teil[k].name}: ${m.slice(0, 300)}`));
+  }
+  console.log(`Karge Grafik: ${karg.length} Programme, bis ${Math.max(...karg.map((k) => k.zeilen))} Zeilen Übergabewerte und ${Math.max(...karg.map((k) => k.texturen))} Texturen`);
 }
 ok(!s.fehler.length, `Die Seite meldet Fehler:\n    ${s.fehler.slice(0, 8).join('\n    ')}`);
 await s.zu();

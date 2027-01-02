@@ -68,10 +68,10 @@ if (hoerer && pauseFn) {
   };
   try {
     for (const state of ZUSTAENDE) {
-      // die Sprachausgabe des Browsers: spricht einen Satz nach dem anderen; angehalten (pause) spricht sie nicht zu Ende
+      // die Sprachausgabe des Browsers: spricht einen Satz nach dem anderen. Anhalten kann sie nicht (speech.js pause)
       const log = [];
       const engine = {
-        cur: null, q: [], paused: false, hidden: false,
+        cur: null, q: [], hidden: false,
         getVoices: () => [{ name: 'Anna', lang: 'de-DE' }],
         speak(u) {
           if (this.hidden) log.push(`spricht im Hintergrund „${u.text}“`);
@@ -79,7 +79,7 @@ if (hoerer && pauseFn) {
           this.next();
         },
         next() {
-          if (this.cur || this.paused || !this.q.length) return;
+          if (this.cur || !this.q.length) return;
           this.cur = this.q.shift();
         },
         cancel() {
@@ -88,17 +88,10 @@ if (hoerer && pauseFn) {
           this.q = [];
           for (const u of alle) u.onerror?.();
         },
-        pause() {
-          this.paused = true;
-        },
-        resume() {
-          this.paused = false;
-          this.next();
-        },
-        /** sekunden lang sprechen: Was dran ist und nicht angehalten, spricht zu Ende (im Hintergrund wie im Browser). */
+        /** sekunden lang sprechen: Was dran ist, spricht zu Ende (im Hintergrund wie im Browser). */
         sprich(sekunden) {
           for (let i = 0; i < sekunden * 4; i++) {
-            if (this.cur && !this.paused) {
+            if (this.cur) {
               if (this.hidden) log.push(`spricht im Hintergrund „${this.cur.text}“`);
               const u = this.cur;
               this.cur = null;
@@ -162,9 +155,9 @@ if (hoerer && pauseFn) {
       lauf(scope);
       ok(ctx.state === 'running', `${state}: Audio-Kontext nach der Rückkehr nicht fortgesetzt (${ctx.state})`);
       if (scope.paused) {
-        ok(engine.paused && speech.paused, `${state}: In der Pause spricht die Sprachausgabe nach der Rückkehr weiter`);
+        ok(!engine.cur && speech.paused, `${state}: In der Pause spricht die Sprachausgabe nach der Rückkehr weiter`);
         speech.pause(false);
-      } else ok(!engine.paused && !speech.paused, `${state}: Die Sprachausgabe spricht nach der Rückkehr nicht weiter`);
+      } else ok(engine.cur && !speech.paused, `${state}: Die Sprachausgabe spricht nach der Rückkehr nicht weiter`);
       engine.sprich(5);
       ok(!el.paused && radio.status !== 'ansage', `${state}: Nach der Ansage beginnt das Lied nicht (Radio ${radio.status})`);
       speech.stopAll();

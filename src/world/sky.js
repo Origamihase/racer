@@ -148,7 +148,7 @@ const kette = { value: new Float32Array(12) };
 /** Dunst der nahen Kette in der Höhe hoch (wie HILL_FRAG): 0,07 in der Luft, dazu der Bodendunst. */
 const KETTE_DUNST = { luft: 0.07, boden: 0.45, hoehe: 32 };
 const g1 = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
-const FERN_GLSL = /* glsl */ `
+export const FERN_GLSL = /* glsl */ `
 	uniform vec4 uCwFern[ ${FERN.n / 2 + 2} ];
 	// d: von der Kamera zum Punkt, weit: waagerecht, hinten: so weit deckt der Rückwärts-Nebel am Platz
 	vec3 cwFern( vec3 d, float weit, float hinten ) {

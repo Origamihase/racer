@@ -268,7 +268,17 @@ for (const scale of SCALES) {
   useEdgeShapes(null);
   ok(nan === 0, 'Navi-Lage nicht endlich: ' + nan);
   ok(jumps === 0, 'Kurs dreht schneller als 150°/s: ' + jumps);
-  ok(demo.visits.length > 0 || demo.trip.target !== 0, 'Prüffahrt kommt nicht voran');
+  ok(places[demo.visits[0]]?.name === 'Würzburg', 'Prüffahrt kommt nicht in Würzburg an: ' + demo.visits.join(', '));
+  // (Codex, 1.1.2027: In wegweiser-test begannen vier von neun Fahrten in Erlensee, weil es den genannten Startknoten nicht gab)
+  for (const [was, tut] of [['Start', () => new MapDemo({ start: 'Nirgendwo' })], ['Ziel', () => demo.target('Nirgendwo')]]) {
+    let gemeldet = false;
+    try {
+      tut();
+    } catch {
+      gemeldet = true;
+    }
+    ok(gemeldet, `Prüffahrt nimmt als ${was} einen Ort hin, den es auf der Karte nicht gibt`);
+  }
 }
 
 // --- Verbindungsfahrbahnen: im Bogen auf die nächste Autobahn, nicht erst geradeaus weg und dann zurück ---------

@@ -37,8 +37,11 @@ function fakeAudio(fail = () => false) {
       this.played.push(this.src);
       return fail(this.src) ? Promise.reject(new Error('nein')) : Promise.resolve();
     },
+    // (wie ein echtes Gerät: angehalten gleich, gemeldet danach, und nur, wenn es lief)
     pause() {
+      if (this.paused) return;
       this.paused = true;
+      queueMicrotask(() => this.emit('pause'));
     },
     removeAttribute(k) {
       if (k === 'src') this.src = '';
@@ -494,6 +497,86 @@ for (const [i, S] of RADIO.stations.entries()) {
   e.r.laeuft();
   e.lauf(RADIO.still + 2);
   ok(e.r.status === 'an', `${S.name}: Nach dem Umschalten gilt das Warten des alten Senders weiter (${e.r.status})`);
+}
+
+// Hält jemand anderes das Gerät an – die Pausetaste der Tastatur oder des Headsets gilt dem Radio, am Handy der Browser, wenn
+// der Kopfhörer weg ist –, sagt das Display es, und R macht mit demselben Sender weiter. (Code-Audit 11 R84-A206, 2.1.2027:
+// Das Radio blieb stumm, das Display nannte weiter den Sender, und R schaltete zum nächsten.)
+for (const [i, S] of RADIO.stations.entries()) {
+  const neu = () => {
+    let el = null;
+    const r = new Radio(() => (el = fakeAudio()));
+    r.tune(i);
+    el.emit('playing');
+    const meldungen = [];
+    r.onChange = (x) => meldungen.push(x.status);
+    const lauf = (sek) => {
+      for (let k = 0; k < sek * 30; k++) r.update(1 / 30, { sound: true });
+    };
+    lauf(20);
+    el.currentTime = 20;
+    return { r, el, meldungen, lauf };
+  };
+  // die Wiedergabetaste: Das Gerät spielt von selbst weiter
+  const a = neu();
+  a.el.pause();
+  await tick();
+  ok(a.r.status === 'angehalten' && a.r.label === S.name + ' · angehalten' && a.r.index === i, `${S.name}, Pausetaste: ${a.r.label}`);
+  a.lauf(RADIO.lief + RADIO.wait + 5);
+  ok(a.r.status === 'angehalten' && a.el.paused && a.el.played.length === 1 && a.el.volume < 0.01, `${S.name}, Pausetaste: nach gut einer Minute ${a.r.status}, ${a.el.played.length} Starts, Lautstärke ${a.el.volume.toFixed(2)}`);
+  a.r.hold(true);
+  a.r.hold(false);
+  await tick();
+  ok(a.r.status === 'angehalten' && a.el.paused, `${S.name}, Pausetaste, kurz in einem anderen Tab: ${a.r.status}`);
+  a.el.play();
+  a.el.emit('playing');
+  a.lauf(3);
+  ok(a.r.status === 'an' && a.el.volume > 0.5 * RADIO.vol && a.meldungen.join() === 'angehalten,an', `${S.name}, Wiedergabetaste: ${a.r.status}, Lautstärke ${a.el.volume.toFixed(2)}, gemeldet ${a.meldungen}`);
+  // R (main.js radioCycle fragt zuerst weiter): derselbe Sender, ein Lied dort, wo es stand
+  const b = neu();
+  b.el.pause();
+  await tick();
+  ok(b.r.weiter() === true && !b.el.paused && b.r.index === i && b.r.url === 0 && b.el.src === S.urls[0] && b.r.status === 'sucht', `${S.name}, Pausetaste, dann R: ${b.r.label}, ${b.el.src}`);
+  await tick();
+  b.el.emit('playing');
+  b.lauf(3);
+  ok(b.r.status === 'an' && b.el.currentTime === 20, `${S.name}, Pausetaste, dann R: danach ${b.r.status}, Stelle ${b.el.currentTime}`);
+  ok(b.r.weiter() === false && b.r.status === 'an', `${S.name}: weiter() ohne Pause davor setzt etwas fort`);
+  // solange es noch sucht, ebenso (sonst spränge es nach RADIO.wait auf die nächste Adresse und spielte los)
+  const c = neu();
+  c.r.tune(i);
+  c.el.pause();
+  await tick();
+  c.lauf(RADIO.wait + 5);
+  ok(c.r.status === 'angehalten' && c.el.paused && c.r.url === 0, `${S.name}, Pausetaste beim Suchen: ${c.r.status}, Adresse ${c.r.url}`);
+  // was das Radio selbst anhält, gilt nicht: Hintergrund, Ausschalten, Umschalten, kein Empfang, das Warten auf die Ansage
+  for (const [name, tun, soll] of [
+    ['Hintergrund', (r) => r.hold(true), 'an'],
+    ['Ausschalten', (r) => r.tune(-1), 'aus'],
+    ['Umschalten', (r) => r.tune((i + 1) % RADIO.stations.length), 'sucht'],
+    ['kein Empfang', (r) => S.urls.forEach(() => r.failed()), 'kein Empfang'],
+    ['Ansage', (r) => r.tune(RADIO.stations.findIndex((x) => x.song), { cue: true }), 'ansage'],
+  ]) {
+    const d = neu();
+    tun(d.r);
+    await tick();
+    ok(d.r.status === soll && !d.meldungen.includes('angehalten'), `${S.name}, ${name}: ${d.r.status} statt ${soll}, gemeldet ${d.meldungen}`);
+  }
+  // zu Ende: Das Gerät meldet erst pause, dann ended
+  const e = neu();
+  e.el.ended = true;
+  e.el.pause();
+  await tick();
+  ok(e.r.status === 'an' && !e.meldungen.length, `${S.name} zu Ende: erst ${e.r.status}, gemeldet ${e.meldungen}`);
+}
+// … und die Taste R und der Knopf gehen diesen Weg, der Knopf sagt es
+{
+  const m = mainSource();
+  const fn = m.slice(m.indexOf('\nfunction radioCycle('), m.indexOf('\n}', m.indexOf('\nfunction radioCycle(')));
+  ok(fn.indexOf('radio.weiter()') > 0 && fn.indexOf('radio.weiter()') < fn.indexOf('radio.cycle('), 'main.js radioCycle: schaltet um, statt ein angehaltenes Radio fortzusetzen');
+  const knopf = /\nfunction radioButtonLabel\(\) \{[\s\S]*?\n\}/.exec(m)?.[0] ?? '';
+  const text = (status) => new Function('radio', `${knopf}; return radioButtonLabel();`)({ status, station: { name: 'JAM FM' }, label: 'JAM FM · ' + status });
+  ok(text('angehalten') === '📻 JAM FM · angehalten' && text('an') === '📻 JAM FM', `Knopf in der Pause: „${text('angehalten')}“, „${text('an')}“`);
 }
 
 // Rückkehr zum Tab, während ein Lied läuft: Startet der Browser es nicht wieder, meldet das Radio „kein Empfang“. (Codex,
@@ -1099,9 +1182,13 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
   lauf.push(liest(x));
   el.emit('playing');
   lauf.push(liest(x));
+  el.pause();
+  await tick();
+  lauf.push(liest(x));
+  x.weiter();
   RADIO.stations[0].urls.forEach(() => el.emit('error'));
   lauf.push(liest(x));
-  ok(lauf.join() === '{"text":"aus","an":false},{"text":"JAM FM · sucht …","an":true},{"text":"JAM FM","an":true},{"text":"JAM FM · kein Empfang","an":false}', `main.js radioStand: ${lauf.join(' ')}`);
+  ok(lauf.join() === '{"text":"aus","an":false},{"text":"JAM FM · sucht …","an":true},{"text":"JAM FM","an":true},{"text":"JAM FM · angehalten","an":false},{"text":"JAM FM · kein Empfang","an":false}', `main.js radioStand: ${lauf.join(' ')}`);
   const schreiber = [...mainSource().matchAll(/(?<!function )radioButtonLabel\(\)/g)].length;
   ok(schreiber === 2, `main.js: radioButtonLabel() an ${schreiber} Stellen statt 2 (radioLabel fürs Zeichnen, radio.onChange) – ein eigener Weg zum Knopf?`);
 }

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from './util.js';
 import { schildLeinwand, schriftTextur } from './schrift.js';
+import { leinwandLesbar } from './lesbar.js';
 import { farbfeld } from './world/oberflaeche.js';
 import { PAL } from './world/kit/palette.js';
 
@@ -217,6 +218,7 @@ export function grassTexture() {
   ctx.fillRect(0, 0, S, S);
   blotches(ctx, S, S, 40, 24, 70, [grasston(1.25, 0.13), grasston(0.68, 0.12)], 3);
   // Kurzes Gras unter der Leitplanke. Dasselbe weiche Korn wie auf der Wiese dahinter.
+  if (!leinwandLesbar()) return tex(c, { repeat: true });
   const bild = ctx.getImageData(0, 0, S, S);
   const gras = farbfeld(S, S, 28, 26, 12);
   const halm = farbfeld(S, S, 120, 84, 16);

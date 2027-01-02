@@ -13,13 +13,23 @@ const browser = await firefox.launch({ headless: false });
 const fehler = new Set();
 const NAV = { waitUntil: 'commit', timeout: 90_000 };
 const bisTitel = { timeout: 180_000, polling: 500 };
-try {
-  const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
+const neueSeite = async (b, width, height) => {
+  const page = await b.newPage({ viewport: { width, height } });
   page.on('pageerror', (e) => fehler.add(e.message));
   page.on('console', (m) => { if (zeigtFehler(m)) fehler.add(m.text()); });
   page.on('crash', () => fehler.add('Seite abgestürzt'));
-  const pruefe = async (wo) => {
-    assert.equal(await page.locator('.errbox').isVisible(), false, wo + ' mit Fehlerkasten');
+  return page;
+};
+const losfahren = async (page) => {
+  await page.click('.screen-title [data-action="start"]', { timeout: bisTitel.timeout });
+  await page.waitForFunction(() => ['charge', 'drive'].includes(__MA.state), null, bisTitel);
+  await page.evaluate(() => __MA.skipIntro());
+  await page.waitForFunction(() => __MA.state === 'drive', null, bisTitel);
+};
+try {
+  const page = await neueSeite(browser, 800, 450);
+  const pruefe = async (wo, p = page) => {
+    assert.equal(await p.locator('.errbox').isVisible(), false, wo + ' mit Fehlerkasten');
     assert.equal(fehler.size, 0, wo + ' mit Fehlern');
     console.log('✓ ' + wo);
   };
@@ -39,10 +49,7 @@ try {
   await page.locator('.screen-karte:not(.hidden) canvas').first().waitFor({ state: 'visible' });
   assert.equal(await page.evaluate(() => __MA.menus.current), 'karte');
   await page.keyboard.press('Escape');
-  await page.click('.screen-title [data-action="start"]', { timeout: bisTitel.timeout });
-  await page.waitForFunction(() => ['charge', 'drive'].includes(__MA.state), null, bisTitel);
-  await page.evaluate(() => __MA.skipIntro());
-  await page.waitForFunction(() => __MA.state === 'drive', null, bisTitel);
+  await losfahren(page);
   const start = await page.evaluate(() => __MA.game.odometer);
   await page.keyboard.down('ArrowUp');
   await page.waitForFunction((d) => __MA.game.odometer > d + 5, start, bisTitel);
@@ -108,6 +115,43 @@ try {
   assert.ok(!neu.pending, 'Stream noch offen');
   assert.equal(Math.round(neu.wallet * 100), Math.round((alt.wallet + alt.pending.money) * 100), 'Guthaben in Cent');
   await pruefe('Neuladen und genau eine Buchung');
+
+  // Strenger Schutz vor Fingerabdrücken (im Mullvad- und im Tor-Browser immer an): viel kleinere Grenzen für die Grafik. Im
+  // breiten Fenster war die Welt dort ganz schwarz, im schmalen fehlten Wiese, Häuser und Bäume (#697, src/karg.js).
+  // Das fertige Bild darf dort niemand lesen, der Browser gibt nur Rauschen heraus. Also zählt, was er beim Zeichnen ablehnt.
+  const streng = await firefox.launch({ headless: false, firefoxUserPrefs: { 'privacy.resistFingerprinting': true } });
+  try {
+    const eng = await neueSeite(streng, 1920, 600);
+    await eng.goto(server.origin + '/index.html?debug', NAV);
+    await eng.waitForFunction(() => window.__MA && __MA.state === 'title', null, bisTitel);
+    const [werte, texturen, kante] = await eng.evaluate(() => {
+      __MA.tips?.stop?.();
+      const c = __MA.renderer.getContext();
+      return [c.MAX_VARYING_VECTORS, c.MAX_TEXTURE_IMAGE_UNITS, c.MAX_TEXTURE_SIZE].map((k) => c.getParameter(k));
+    });
+    assert.ok(werte < 15 && texturen < 16, `Der Schutz begrenzt die Grafik nicht mehr: ${werte} Übergabewerte, ${texturen} Texturen`);
+    await losfahren(eng);
+    const bild = await eng.evaluate(() => {
+      const r = __MA.renderer;
+      const c = r.getContext();
+      __MA.frozen = true;
+      __MA.step(1, 1 / 30, false);
+      for (let i = 0; i < 9 && c.getError(); i++);
+      __MA.step(1 / 30);
+      return {
+        fehler: c.getError(),
+        kante: Math.max(c.drawingBufferWidth, c.drawingBufferHeight),
+        programme: r.info.programs.length,
+        kaputt: r.info.programs.filter((p) => !c.getProgramParameter(p.program, c.LINK_STATUS)).map((p) => p.name || p.type),
+      };
+    });
+    assert.deepEqual(bild.kaputt, [], 'Strenger Schutz: Diese Shader nimmt der Browser nicht');
+    assert.equal(bild.fehler, 0, 'Strenger Schutz: Fehler beim Zeichnen');
+    assert.ok(bild.kante <= kante, `Strenger Schutz: Das Bild ist ${bild.kante} Punkte breit, erlaubt sind ${kante}`);
+    await pruefe(`Strenger Schutz vor Fingerabdrücken: ${bild.programme} Shader mit höchstens ${werte} Übergabewerten und ${texturen} Texturen, Bild ${bild.kante} von ${kante} Punkten`, eng);
+  } finally {
+    await streng.close();
+  }
 } finally {
   for (const e of fehler) console.error(e);
   server.close();

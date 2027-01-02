@@ -222,7 +222,82 @@ for (const device of ['keyboard', 'gamepad']) {
     ok(weit.every((w) => Math.abs(w - soll) <= 1), `Rechter Stick auf ${ry}: Die Karte rollt je Sekunde ${weit.join(' / ')} Pixel (30 / 60 / 144 / 240 Bilder)`);
   }
   ok(!/function pollMenuPad[^]*?\n}\n/.exec(mainSource())?.[0].includes('for ('), 'main.js pollMenuPad: liest die Pads außerhalb von menuPadState');
-  ok(mainSource().includes('const now = menuPadState(input.pads);') && !mainSource().includes('getGamepads'), 'Menü und Fahrt müssen dieselbe Gamepad-Abfrage verwenden');
+  ok(mainSource().includes('const now = menuPadState(input.pads, input.ruhe);') && !mainSource().includes('getGamepads'), 'Menü und Fahrt müssen dieselbe Gamepad-Abfrage verwenden');
+}
+// Geräte, deren Belegung der Browser nicht kennt (mapping ''). Chrome zeigt sie der Seite schon, wenn eine Achse weit weg von
+// der Mitte steht, also ohne dass jemand sie anfasst. (Code-Audit 11 R84-A211, 02.01.2027: Ein Lenkrad rollte mit seiner
+// losgelassenen Bremse jede lange Karte ans Ende, ein Ganghebel im ersten Gang gab Strom, und eine Maus, die sich unter Linux
+// als Joystick meldet, lenkte für immer nach links.)
+{
+  const geraet = (mapping, axes, n, unten = []) => ({ index: 0, connected: true, mapping, timestamp: 0, axes, buttons: Array.from({ length: n }, (_, i) => ({ pressed: unten.includes(i), value: +unten.includes(i) })) });
+  const druecke = (pad, i, an) => (pad.buttons[i] = { pressed: an, value: +an });
+  const mit = (pad) => {
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
+    const input = new Input();
+    let t = 1000;
+    return (n = 2) => {
+      let r;
+      for (let i = 0; i < n; i++) {
+        input.poll((t += 16));
+        const m = menuPadState(input.pads, input.ruhe);
+        r = { lenkt: input.steer, strom: input.throttle, bremst: input.brake, rollt: padRoll(m.ry, 1 / 60), menue: ['up', 'down', 'left', 'right'].filter((k) => m[k]).join(' '), a: m.a, geraet: input.lastDevice };
+        input.endFrame();
+      }
+      return r;
+    };
+  };
+  const ruhig = (r) => !r.lenkt && !r.strom && !r.bremst && !r.rollt && !r.menue;
+  try {
+    // ein Lenkrad: Achse 0 das Rad, 1 bis 3 Kupplung, Strom und Bremse, losgelassen am Anschlag; 12 bis 17 die Gänge
+    for (const los of [1, -1]) {
+      for (const gang of [[], [12], [13], [14], [15], [17]]) {
+        const rad = geraet('', [0.01, los, los, los], 25, gang);
+        const lauf = mit(rad);
+        const wo = `Lenkrad, Pedale losgelassen auf ${los}, ${gang.length ? 'Ganghebel auf Knopf ' + gang : 'Leerlauf'}`;
+        let r = lauf(60);
+        ok(ruhig(r), `${wo}: fährt oder blättert von allein (${JSON.stringify(r)})`);
+        // (einmal auf die Bremse und wieder herunter: Danach rollt die Karte immer noch nicht)
+        for (const k of [0.5, 0, -0.5, -1, 0, 1]) {
+          rad.axes[3] = los * k;
+          r = lauf();
+        }
+        ok(ruhig(r), `${wo}: Nach einem Tritt auf die Bremse rollt die Karte (${JSON.stringify(r)})`);
+        rad.axes[0] = -0.7;
+        r = lauf();
+        ok(r.lenkt < -0.2 && !r.strom && !r.bremst, `${wo}: Das Rad lenkt nicht (${JSON.stringify(r)})`);
+      }
+    }
+    // eine Maus oder Tastatur, die sich als Joystick meldet: alle Achsen für immer am Rand
+    for (const rand of [-1, 1, -0.9921]) {
+      const r = mit(geraet('', Array(6).fill(rand), 8))(60);
+      ok(ruhig(r) && r.geraet !== 'gamepad', `Falscher Joystick, Achsen auf ${rand}: fährt oder blättert von allein (${JSON.stringify(r)})`);
+    }
+    // ein echtes Gamepad ohne bekannte Belegung: Wer es mit gekipptem Stick oder gedrücktem Steuerkreuz anschließt, lässt
+    // einmal los, dann lenkt es. Seine anderen Knöpfe gelten gleich
+    const pad = geraet('', [0.8, 0.8, 0, 0], 16, [0, PAD_DRIVE.left]);
+    const lauf = mit(pad);
+    let r = lauf();
+    ok(ruhig(r) && r.a, `Gamepad ohne Belegung, beim Anschließen gedrückt: ${JSON.stringify(r)}`);
+    pad.axes.fill(0);
+    druecke(pad, PAD_DRIVE.left, false);
+    ok(ruhig(lauf()), 'Gamepad ohne Belegung, losgelassen: fährt oder blättert');
+    pad.axes[0] = 0.8;
+    pad.axes[1] = -0.8;
+    r = lauf();
+    ok(r.lenkt > 0.3 && r.menue === 'up right', `Gamepad ohne Belegung: Der Stick wirkt nicht (${JSON.stringify(r)})`);
+    for (const [i, soll] of [[PAD_DRIVE.left, 'lenkt'], [PAD_DRIVE.gas[0], 'strom'], [PAD_DRIVE.brake[0], 'bremst']]) {
+      druecke(pad, i, true);
+      r = lauf();
+      ok(Math.abs(r[soll]) === 1, `Gamepad ohne Belegung: Knopf ${i} wirkt nicht (${JSON.stringify(r)})`);
+      druecke(pad, i, false);
+      lauf();
+    }
+    // mit bekannter Belegung gilt alles sofort, auch der rechte Stick
+    r = mit(geraet('standard', [0.8, 0, 0, 1], 17, [PAD_DRIVE.gas[0]]))();
+    ok(r.lenkt > 0.3 && r.strom === 1 && r.rollt > 0 && r.geraet === 'gamepad', `Gamepad mit Standardbelegung: wirkt nicht sofort (${JSON.stringify(r)})`);
+  } finally {
+    delete navigator.getGamepads;
+  }
 }
 // Ein gesperrtes Gamepad darf weder die Fahrt noch das Menü anhalten. Fällt die Abfrage während der Fahrt
 // aus, muss ein gehaltener Knopf loslassen. Die Tastatur bleibt bedienbar.
@@ -672,6 +747,13 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
     // die Fahrtasten bleiben auch beim Halten dem Browser genommen (kein Scrollen)
     const a = ACTIONS[code];
     if (['left', 'right', 'gas', 'brake', 'horn'].includes(a)) ok(r2.defaultPrevented, `Fahrt: Wiederholung von ${code} scrollt`);
+    // und ebenso jeder Buchstabe, auf den das Spiel hört, auch an einem gewählten Knopf: Firefox öffnet mit „Beim Tippen
+    // auf der Seite suchen“ sonst bei jedem X, H oder V die Suchleiste, und sie nimmt dem Wagen die Tastatur (Audit 11,
+    // R84-A212, 2.1.2027). Esc, Enter und alles, worauf das Spiel nicht hört, behält der Browser
+    const knopf = key(code, { target: { tagName: 'BUTTON', offsetParent: body } });
+    new Input().onKey(knopf, true);
+    if (a && code.startsWith('Key')) ok(r.defaultPrevented && r2.defaultPrevented && knopf.defaultPrevented, `Fahrt: ${code} bleibt dem Browser, Firefox öffnet damit die Suchleiste`);
+    if (!a || a === 'confirm' || code === 'Escape') ok(!r.defaultPrevented && !r2.defaultPrevented && !knopf.defaultPrevented, `Fahrt: ${code} nimmt das Spiel dem Browser weg`);
   }
   // an einem gewählten Regler (die einzigen Eingabefelder des Spiels): Ton, Chat und Radio wirken wie überall, alles
   // andere behält der Regler (keine Spielaktion, nichts gehalten, kein preventDefault) – in einem Textfeld wirkt nichts
@@ -688,7 +770,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
         input.onKey(e, true);
         const soll = type === 'range' && GLOBAL_KEYS.has(ACTIONS[code]);
         const ist = input.pressed.has(ACTIONS[code]);
-        ok(ist === soll && (input.keys.size > 0) === soll && !e.defaultPrevented && !input.sk.edges.length, `Regler (${type}): ${code} ${ist ? 'löst ' + ACTIONS[code] + ' aus' : 'wirkt nicht'}${e.defaultPrevented ? ', preventDefault' : ''}${input.sk.edges.length ? ', lenkt' : ''}`);
+        ok(ist === soll && (input.keys.size > 0) === soll && e.defaultPrevented === soll && !input.sk.edges.length, `Regler (${type}): ${code} ${ist ? 'löst ' + ACTIONS[code] + ' aus' : 'wirkt nicht'}${e.defaultPrevented ? ', preventDefault' : ''}${input.sk.edges.length ? ', lenkt' : ''}`);
       }
     }
   }

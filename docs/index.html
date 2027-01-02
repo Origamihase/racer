@@ -197,29 +197,73 @@
     // (in einer Funktion: keine globalen Namen neben dem Spiel)
     (function () {
       var geladen = false;
+      var versuche = 0;
+      var anfang;
+      function feld() {
+        return document.querySelector('.load-status');
+      }
+      function marke(name) {
+        return self.performance && performance.getEntriesByName && performance.getEntriesByName(name).length;
+      }
+      function melde(text) {
+        feld().setAttribute('data-fehler', '1');
+        feld().textContent = text;
+      }
+      // Reißt die Verbindung beim Laden ab (im Zug, im Funkloch), versucht es die Seite selbst noch einmal, nach 2, 4 und
+      // 8 Sekunden und sobald das Netz wieder da ist. (Audit 11, R84-A213, 2.1.2027: Nach dem ersten Abriss stand hier
+      // für immer „(game.js fehlt)“. Firefox hält ein abgerissenes Skript für geladen und kann es dann nicht lesen; dort
+      // riet das Ladebild, den Browser auf den neuesten Stand zu bringen.)
+      function nochmal(hoechstens) {
+        if (versuche >= hoechstens) return false;
+        versuche++;
+        geladen = false;
+        feld().textContent = 'Die Verbindung hakt. OMI versucht es gleich noch einmal …';
+        setTimeout(laden, 1000 * Math.pow(2, versuche));
+        return true;
+      }
+      function riss() {
+        if (nochmal(3)) return;
+        melde('Das Spiel konnte nicht geladen werden. Bitte die Internetverbindung prüfen und die Seite neu laden.');
+        geladen = false;
+      }
       function laden() {
         if (geladen) return;
         geladen = true;
+        if (!versuche) anfang = feld().textContent;
+        feld().removeAttribute('data-fehler');
+        feld().textContent = anfang;
+        // Auch style.css kann abgerissen sein. Dann liefe das Spiel ohne jede Gestaltung: erst sie noch einmal holen
+        if (location.protocol === 'file:' || getComputedStyle(document.documentElement).getPropertyValue('--font')) return hole();
+        var alt = document.querySelector('link[rel="stylesheet"]');
+        var neu = alt.cloneNode();
+        neu.onload = hole;
+        neu.onerror = riss;
+        alt.parentNode.replaceChild(neu, alt);
+      }
+      function hole() {
         var s = document.createElement('script');
         if (self.performance && performance.mark) performance.mark('ma:inject');
         s.src = 'game.js';
         s.onerror = function () {
-          var st = document.querySelector('.load-status');
-          st.setAttribute('data-fehler', '1');
-          st.textContent = 'Das Spiel konnte nicht geladen werden (game.js fehlt).';
+          // (von der eigenen Platte geöffnet: Dort fehlt die Datei wirklich, sie entsteht erst mit npm run build)
+          if (location.protocol === 'file:') melde('Das Spiel konnte nicht geladen werden (game.js fehlt).');
+          else riss();
         };
         // Geladen, aber nie gelaufen: Versteht der Browser eine einzige Stelle in game.js nicht, verwirft er das ganze
         // Skript, auch den Fehlerkasten darin – das Ladebild stand dann für immer (Audit 9, Befund LF5, 16.12.2026).
         // ma:main setzt main.js, sobald alle Module gelaufen sind; was danach schiefgeht, meldet der Fehlerkasten
-        // (data-fehler), und dessen Meldung bleibt stehen.
+        // (data-fehler), und dessen Meldung bleibt stehen. Ohne ma:run hat der Browser nicht einmal angefangen: Dann war
+        // das Skript vielleicht nur abgerissen, und zwei weitere Versuche klären es.
         s.onload = function () {
-          var st = document.querySelector('.load-status');
-          if (!st || st.getAttribute('data-fehler') || (self.performance && performance.getEntriesByName && performance.getEntriesByName('ma:main').length)) return;
-          st.setAttribute('data-fehler', '1');
-          st.textContent = 'Das Spiel startet in diesem Browser nicht. Bitte die Seite neu laden; hilft das nicht, den Browser auf den neuesten Stand bringen (am iPhone und iPad mit einem Update von iOS).';
+          if (!feld() || feld().getAttribute('data-fehler') || marke('ma:main')) return;
+          if (!marke('ma:run') && location.protocol !== 'file:' && nochmal(2)) return;
+          melde('Das Spiel startet in diesem Browser nicht. Bitte die Seite neu laden; hilft das nicht, den Browser auf den neuesten Stand bringen (am iPhone und iPad mit einem Update von iOS).');
         };
         document.body.appendChild(s);
       }
+      addEventListener('online', function () {
+        if (versuche) laden();
+      });
       requestAnimationFrame(function () {
         setTimeout(laden, 40);
       });

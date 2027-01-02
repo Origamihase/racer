@@ -15,6 +15,7 @@ import { laternenSpiegeln, Spiegelungen } from '../fx/spiegelung.js';
 import { nassUniforms } from '../world/road.js';
 import { platzDunst } from '../world/sky.js';
 import { ohneWurf } from '../util.js';
+import { leinwandLesbar } from '../lesbar.js';
 import { NAH, carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
 import { vorVerfolgerbild, nachVerfolgerbild } from '../camera/verfolger.js';
 import { m } from '../scenes/context.js';
@@ -521,9 +522,11 @@ function takeSelfie({ selfie, fertig }) {
 /**
  * Leinwand als data:-URL, ohne das laufende Bild aufzuhalten: toBlob kodiert im Hintergrund (der Inhalt gilt ab dem
  * Aufruf), FileReader macht daraus die URL. Ohne toBlob wie früher mit toDataURL. Klappt es nicht: null.
- * Ein Browser ohne WebP liefert PNG; dann bleibt es bei null, und der Aufrufer nimmt JPEG.
+ * Ein Browser ohne WebP liefert PNG; dann bleibt es bei null, und der Aufrufer nimmt JPEG. Gibt er nur Rauschen heraus
+ * (lesbar.js), ebenso: kein Foto statt eines bunten Vierecks.
  */
 function encodePicture(canvas, type, q) {
+  if (!leinwandLesbar()) return Promise.resolve(null);
   return new Promise((done) => {
     try {
       if (!canvas.toBlob) {
@@ -545,6 +548,7 @@ function encodePicture(canvas, type, q) {
 
 /** Leinwand als data:-URL, sofort (toDataURL hält das Bild auf, solange es kodiert): Klappt es nicht, null. */
 function encodeNow(canvas, type, q) {
+  if (!leinwandLesbar()) return null;
   try {
     const url = canvas.toDataURL(type, q);
     return url.startsWith('data:' + type) ? url : null;
