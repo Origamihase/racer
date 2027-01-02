@@ -6,7 +6,7 @@
 // durchsicht-test sieht ganze fehlende Wände, aus etwas Abstand und mit 72 Zeilen je Bild. Hier sieht man genau hin:
 // 1. jede Figur auf einem Sockel aus vier Richtungen, 2 mm je Zeile, von unten und aus Augenhöhe
 // 2. jeder Ortsbrunnen aus vier Richtungen, alles über 1,5 m, 1 bis 6 mm je Zeile, auch im Festschmuck
-// 3. zwei Stäbe im Winkel, von 8° bis 96°: eine geschlossene Haut
+// 3. zwei Stäbe im Winkel, von 8° bis 96°, in jeder Lage: eine geschlossene Haut
 // Gezählt wird, wo mitten im Umriss Himmel steht, obwohl dort eine (von hinten gesehene, also weggelassene) Fläche ist.
 import { installDom } from './lib/fakedom.mjs';
 
@@ -110,14 +110,21 @@ for (const p of jedesKleid(places)) {
 }
 // --- 3. Knie (kit/knie.js): Zwei Stäbe, auf Gehrung zusammengefügt, sind eine geschlossene Haut -------------------------
 // Jede Kante gehört genau zwei Dreiecken. Bis zum 2.1.2027 bekam bei wenigen Ecken manchmal eine kein Gegenüber, und dort
-// klaffte ein Dreieck: am Flügel des großen Raben in Frankfurt (Oder), an den Rohren in Neustadt-Glewe und Volkmarsen.
+// klaffte ein Dreieck: am Flügel des großen Raben in Frankfurt (Oder), an den Rohren in Neustadt-Glewe und Volkmarsen. Steht
+// der erste Stab fast senkrecht, liegen die Ecken beider Stäbe gleich herum und der Fehler zeigt sich nie: darum auch liegende.
 let knie = 0;
 const offen = [];
+const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const eins = (a) => a.map((x) => x / Math.hypot(...a));
+for (const von of [[0.2, -0.9, 0.1], [-0.9, -0.2, 0.15], [0.1, 0.3, -0.9], [0.6, -0.5, 0.6], [-0.5, 0.7, 0.5]])
 for (const seg of [5, 6, 7, 8]) for (let w = 8; w <= 96; w += 11) for (let d = 0; d < 360; d += 24) {
   const b = new Bau({ lod: 0, zu: true });
   const [k, q] = [(w * Math.PI) / 180, (d * Math.PI) / 180];
-  const hin = [Math.sin(k) * Math.cos(q), Math.cos(k), Math.sin(k) * Math.sin(q)];
-  b.F.rod([0.2, -0.9, 0.1], [0, 0, 0], 0.1, 0x888888, { seg });
+  const u = eins(von.map((x) => -x));
+  const q0 = eins(kreuz(u, [0, 1, 0]));
+  const q1 = kreuz(u, q0);
+  const hin = u.map((x, i) => x * Math.cos(k) + Math.sin(k) * (q0[i] * Math.cos(q) + q1[i] * Math.sin(q)));
+  b.F.rod(von, [0, 0, 0], 0.1, 0x888888, { seg });
   b.F.rod([0, 0, 0], hin, 0.1, 0x888888, { r1: 0.05, seg });
   const [netz] = [b.done({}).fixed];
   const P = netz.attributes.position;
@@ -134,7 +141,7 @@ for (const seg of [5, 6, 7, 8]) for (let w = 8; w <= 96; w += 11) for (let d = 0
   }
   knie++;
   for (const [kante, m] of kanten) if (kanten.get(kante.split('|').reverse().join('|')) !== m) {
-    offen.push(`${seg} Ecken, Knick ${w}°, Richtung ${d}°`);
+    offen.push(`erster Stab von ${von.join(' ')}, ${seg} Ecken, Knick ${w}°, Richtung ${d}°`);
     break;
   }
 }
