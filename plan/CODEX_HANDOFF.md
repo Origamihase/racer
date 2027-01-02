@@ -46,6 +46,14 @@ Bei 78 % Rest im 75-kWh-Akku kostete das Vollladen in Auerswalde 8,08 € statt 
 
 `gegenabbiegen` prüft 72 Begegnungen in Hanau und Kassel mit Schadenspunkten und Rechnung. `ueberholkontakt` prüft Bremsen, Rückwärtsfahrt, beide Seiten und den schrägen Lkw. `verkehrski` misst den Abstand am gedrehten Lkw und prüft beim Sportwagen leichte und volle Bremsung. Zusätzlich 4.704 Auffahrversuche mit festen und wechselnden Bildzeiten gegen 1-ms-Schritte verglichen, alle Trefferseiten stimmen überein. Offen bleibt der gemeinsame Prüflauf.
 
+## Erste Abfahrt nach dem Start oder dem Brunnen · #541 und #680
+
+Die Fahrt legte in Mannheim die A6 vor dem ersten Gebot fest. Von Worms kommend ging es nach dem Brunnen über das Viernheimer Dreieck nach Heidelberg, 50,26 statt 22,56 km. Der längere Zubringer hält den Knoten bis zum Gebot außer Sicht. Fahrt, Vorschau und Ladestopps planen mit den bisherigen Sperren. Eine Durchfahrt oder ein bekannter Zwischenstopp braucht den zusätzlichen Weg nicht.
+
+[Wie vereinbart](https://github.com/Origamihase/racer/issues/541#issuecomment-8303853921) bleibt der kurze Start überall erhalten, wo keine kürzere Fahrt über eine andere Straße nachgewiesen ist. Von 402 Startorten bekommen 32 dafür 1,50 km mehr Zubringer. An 31 davon war mindestens ein bisheriges Gebot betroffen. Von Heidelberg aus steht Mannheim erst jetzt zur Wahl. In Flensburg bleibt der Start kurz, weil das erste Gebot den Autozug nach Sylt ausschließt. Nach dem Brunnen kann hier und an den 32 Orten der Weg zur nächsten Landstraße 1,85 km zusätzlich kosten.
+
+`weiterfahrt` vergleicht jeden der längeren Starts mit dem kurzen Weg und prüft sechs Richtungen aus je 24 Orten. `trip` prüft die Grenze und die sichtbare Auffahrt. Offen sind die Zielauswahl bei schon festgelegter Richtung ([Messung](https://github.com/Origamihase/racer/issues/541#issuecomment-8303394672)) und der gemeinsame Lauf.
+
 ## Liedwechsel und Empfang im Radio · #541
 
 Wenn der Stream während der Abschlussansage endete oder neu begann, konnte der Rückruf die Ansage des nächsten Liedes noch für den alten Stream planen. Das Radio wartete dann bis zu 45 Sekunden. Beim Streamwechsel gibt der Rückruf das Lied jetzt direkt frei. Nach genau einer Minute Empfang bleibt die Adresse eines Live-Senders trotz Rundungsfehler erhalten.
@@ -104,7 +112,6 @@ Auf der Landstraße stand der Transporter nach dem Platzmachen noch schräg. Wen
 - Beim Spurwechsel beider Wagen rechnete der Verkehr mit der Lage entlang der Straßenachsen. So zählte trotz 36 cm Luft zum Lkw ein Treffer. In der Baustelle fehlte der Winkel der Gasse, dort blieben bei einem Treffer noch 26 cm Platz.
 - Beim gemeinsamen Einlenken auf der Autobahn und in der Verschwenkung prüft `bogenKontakt` die Lage beider Wagen zur Straße. Die Ausrichtung des Lkw kommt wie beim Zeichnen aus `carYaw`. Der Gegenverkehr behält seinen Winkel am Brunnenplatz.
 - `ueberholkontakt` misst den Abstand an der gezeichneten Lage des Nachbarn. Beide Seiten bei 20, 30 und 60 Bildern/s, rechtzeitiges und spätes Lenken, ein einziger Treffer bis zur Weiterfahrt. Bei 20 Bildern/s bleiben 7,7 cm seitliche Überdeckung knapp unter der Toleranz.
-
 
 ## Beim Überholen neben dem Spurhalter · #541
 
@@ -192,7 +199,6 @@ Bei strengem Schutz im Firefox kann die Uhr während des Straßenbaus denselben 
 - `railStrip` versetzt eine gemeinsame Vorlage und sucht die Querschnitte der Reihe nach. Den Grenzpfosten stellt das nächste Stück. Der rechte am Übergang zur Autobahn bleibt bei der Auffahrt.
 - `XxlWorld.sync` baut zuerst das neue Ende und im nächsten Bild den Anfang der Auffahrt, auch im Stand. Entscheidend ist, ob der Vorgänger im selben Bild entstanden ist. Damit klappt die Aufteilung auch bei grober Browseruhr. Das gilt nur in der Ferne. Nahbereich, bereits vorhandene Straße und sofortiger Aufbau bleiben lückenlos.
 - `raten` prüft die beiden Schritte mit 330 und 164 Pfosten, die Übergänge und den fertigen Bau gegen den sofortigen. Bei 130 km/h müssen die freigegebenen Asphaltstücke in jedem Bild bis zum Ende des Nebels reichen, auch wenn ein Bild am Übergang eine halbe Sekunde braucht. Der Vergleich der Puffer über 30 Plankenabschnitte ergab dieselben Werte bis auf die doppelten Pfosten. Offen bleibt die Messung der ganzen Bilddauer auf dem Laptop.
-
 
 ## Kurze Hänger auf der Anfahrt · #549
 
