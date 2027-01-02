@@ -1297,7 +1297,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 @media (min-width: 1000px) and (min-height: 561px) {
   .pause-card > .menu.row .btn { padding-inline: 13px; }
 }
-.summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 14px 0; }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 10px; margin: 14px 0; }
 .sum { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .sum .k { font-size: 12px; color: var(--sub); }
 .sum .v { font-weight: 700; font-size: 16px; }
@@ -1315,7 +1315,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 .over-card { max-width: 1040px; }
 .abspann-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; }
 .over-big { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0 4px; }
-.over-dist, .over-money { background: rgba(255,255,255,0.05); border-radius: 14px; padding: 12px 18px; display: flex; flex-direction: column; min-width: 240px; }
+.over-dist, .over-money { background: rgba(255,255,255,0.05); border-radius: 14px; padding: 12px 18px; display: flex; flex-direction: column; min-width: min(240px, 100%); }
 /* (hochkant schmaler: In 360 px ragte „+27.496,45 €“ – das Geld eines Streams von 40 Minuten – rechts aus seinem Kasten;
    9vw lässt fünf Stellen vor dem Komma in 360 px Platz. Code-Audit 11 R47-E2, 20.12.2026) */
 .over-dist .num, .over-money .num { font-size: min(40px, 9vw); font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -1349,7 +1349,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 .over-photos figure:nth-child(2) { transform: rotate(2deg); }
 .over-photos img { width: 100%; display: block; }
 .over-photos figcaption { font-size: 12px; font-weight: 700; margin-top: 3px; }
-.crew { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.crew { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 4px 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .crew-row .k { color: var(--sub); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; display: block; }
 .crew-row .v { font-weight: 700; display: block; }
 /* eine lange Zeile (die Moderation der Reise) über die ganze Breite statt vier Zeilen in einer Spalte */
@@ -1373,7 +1373,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 .shop-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
 .wallet { font-size: 22px; font-weight: 800; color: #6dff9c; background: rgba(53, 200, 106, 0.12); padding: 6px 14px; border-radius: 10px; white-space: nowrap; }
 .wallet.minus { color: #ff8a80; background: rgba(255, 90, 79, 0.14); }
-.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 10px; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 12px; margin-top: 10px; }
 .shop-item { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 7px; }
 .shop-item.maxed { border-color: rgba(53, 200, 106, 0.45); }
 .shop-top { display: flex; gap: 10px; align-items: center; }
@@ -1886,6 +1886,30 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   /* „Heinzelmännchenbrunnen, Köln“ lag in halber Breite auf der Zahl daneben (30.12.2026) */
   .sum.breit { grid-column: 1 / -1; }
 }
+/* Schmaler als 320 px wird ein Fenster, wenn der Browser jede Seite vergrößert: Auf 150 Prozent bleiben von 390 × 844 noch
+   260 × 563. Im Titel ragten die Knöpfe rechts aus dem Bild, im Shop und im Abspann die Kästen aus der Karte, und „Vollbild
+   beenden“ lag auf dem Schild LIVE. Jetzt stehen die Knöpfe untereinander (nur „Radio“ und „Feedback“ teilen sich weiter eine
+   Zeile), und „Mini Adam“ und „Navi ferngesteuert“ werden mit dem Fenster kleiner. Ihre Zeilen bleiben so hoch, wie sie waren:
+   „Beta“ steht fest daneben und läge sonst auf „Live-Eskalationen“ (Code-Audit 11 R84-A221, 2.1.2027) */
+@media (max-width: 319px) {
+  .btn.fs-corner { padding: 13px 7px; font-size: 12px; }
+  .title-card h1 { font-size: min(44px, 14.8vw); line-height: 42px; }
+  .title-card h2 { font-size: 5.2vw; line-height: 21px; }
+  .title-card .menu .btn:not(.primary, .radio, .feedback) { grid-column: 1 / -1; }
+  .title-card .menu .btn:is(.radio, .feedback) { padding-inline: 6px; font-size: 15px; }
+  .card h2 { font-size: 20px; }
+  .wallet { font-size: 16px; }
+  .shop-title { min-width: 0; }
+  .shop-name { font-size: 13.5px; hyphens: auto; overflow-wrap: anywhere; }
+  .over-cols { grid-template-columns: minmax(0, 1fr); }
+  .job-text, .bd span:first-child { min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
+  .route-legend .lg, .miss-names .miss-name { white-space: normal; }
+  .map-chip { padding: 3px 6px; font-size: 11px; }
+  .ckey { padding-inline: 4px; font-size: 12px; }
+  .route-row .rt { grid-template-columns: 22px minmax(0, 1fr); column-gap: 6px; padding-inline: 6px; }
+  .route-row .rt-k { font-size: 11px; hyphens: auto; overflow-wrap: anywhere; }
+}
+@media (max-width: 319px) and (min-height: 761px) { .title-card h1 { line-height: 51px; } }
 
 /* --- BrunnenTV-Album der Reise (src/ui/album.js) ---------------------------------------------------------------- */
 .album-card { max-width: 1040px; }
@@ -1922,7 +1946,9 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
    „Folge 4.978 · unterwegs“, „Folge 301 · 🏆 Staffelfinale“ und „Heinzelmännchenbrunnen“ rechts aus der Karte.
    Code-Audit 11 R48-T1, 20.12.2026) */
 .ep-n { font-size: 14px; font-weight: 800; color: #5fd0ff; }
-.ep-when { font-size: 12px; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* (Datum und Uhr ebenso: In 320 px, einem iPhone mit vergrößerter Anzeige, stand „Uhr“ neben der Karte. Code-Audit 11
+   R84-A221, 2.1.2027) */
+.ep-when { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
 /* lange Ortsnamen brechen um („Bad Homburg vor der Höhe“, „Krausnick (Tropical Islands)“), etwas kleiner gesetzt */
 .ep-place { font-size: 17px; font-weight: 800; line-height: 1.22; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .ep-place.long { font-size: 15.5px; }
@@ -1930,7 +1956,8 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .ep-intl { color: #9fe0ff; white-space: nowrap; }
 .ep-chat { grid-column: 1 / -1; font-size: 13px; line-height: 1.38; color: #e3e8f0; background: rgba(95, 208, 255, 0.08);
   border-left: 3px solid rgba(95, 208, 255, 0.7); border-radius: 6px; padding: 5px 9px; }
-.ep-chat-k { font-weight: 700; color: #9fe0ff; margin-right: 6px; white-space: nowrap; }
+/* (inline-block: Hinter dem Namen darf die Zeile umbrechen, auch ohne Leerzeichen; in 260 px ragte „„BrunnenTV“ sonst hinaus) */
+.ep-chat-k { display: inline-block; font-weight: 700; color: #9fe0ff; margin-right: 6px; white-space: nowrap; }
 /* Reiter „Fehlen noch“: die Orte je Land als fortlaufende Zeile */
 .album-miss-sub { max-width: 760px; font-size: 14px; }
 .miss-group h3 { margin: 12px 0 4px; }
@@ -1959,6 +1986,15 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .ep { grid-template-columns: 128px minmax(0, 1fr); gap: 6px 10px; }
   .ep-pic { width: 128px; height: 72px; }
   .ep-place { font-size: 16px; }
+}
+/* (320 px: Neben dem Bild fehlten „🏆 Staffelfinale“ drei Pixel. Noch schmaler steht der Text unter dem Bild) */
+@media (max-width: 343px) {
+  .ep { grid-template-columns: 112px minmax(0, 1fr); }
+  .ep-pic { width: 112px; height: 63px; }
+}
+@media (max-width: 319px) {
+  .ep { grid-template-columns: minmax(0, 1fr); }
+  .ep-pic { width: 100%; height: auto; aspect-ratio: 16 / 9; }
 }
 /* Abspann der Reise: die Route des Tages (src/ui/routemap.js), daneben die Summen; schmal untereinander */
 .over-route h3 { margin-top: 20px; }

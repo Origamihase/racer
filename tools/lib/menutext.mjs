@@ -128,9 +128,13 @@ export function menuTextMessen() {
 /**
  * Die Menüs, die menuTextProbe öffnet (aus dem Titel), und die Formate: Handys hoch und quer, Tablet quer, Desktop.
  * 375 × 553 ist das iPhone SE (auch 6, 7 und 8) in Safari: Dessen Leisten bleiben stehen, weil die Seite nicht rollt.
+ * 320 × 568 ist ein iPhone mit vergrößerter Anzeige, und 260 × 563 bleibt von 390 × 844, wenn der Browser jede Seite auf 150
+ * Prozent vergrößert; dazwischen 280 × 653, so führen die Entwicklerwerkzeuge von Chrome ein Falthandy von außen (Code-Audit 11
+ * R84-A221, 2.1.2027: Im Album stand „Uhr“ neben der Karte, im Titel, im Shop und im Abspann waren Knöpfe und Kästen rechts
+ * abgeschnitten).
  */
 export const MENUS = ['title', 'update', 'karte', 'shop', 'about', 'settings', 'controls', 'album'];
-export const FORMATE = [[360, 640], [375, 553], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
+export const FORMATE = [[260, 563], [280, 653], [320, 568], [360, 640], [375, 553], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
 
 /**
  * Was der Abspann im längsten Fall trägt (Code-Audit 11 R47-E1/E2, 20.12.2026: Mit der Schrift der CI ragte
@@ -231,17 +235,17 @@ export function radioImTitel(s) {
 
 /**
  * Der Titel in kleinen Fenstern mit Touch, jede Breite mit jeder Höhe: Handys hochkant und quer im Browser, mit geteiltem
- * Bildschirm, ein Klapphandy von außen (344 px), dazu die Ränder in style.css. In fünf Lagen, die wechseln, was in ihm
- * steht: Der Knopf in der Ecke heißt „Vollbild“ oder „Vollbild beenden“, auf dem iPhone fehlt er, und unter den Zahlen steht
- * „Ohne Leisten spielen“. Die Zahlen sind kurz wie am Anfang oder so lang, wie sie werden, mit dem Startort des längsten
- * Namens, dazu die Zeile „Voriger Stream …“.
+ * Bildschirm, ein Klapphandy von außen (344 px), eine Seite auf 150 Prozent (260 px), dazu die Ränder in style.css. In fünf
+ * Lagen, die wechseln, was in ihm steht: Der Knopf in der Ecke heißt „Vollbild“ oder „Vollbild beenden“, auf dem iPhone fehlt
+ * er, und unter den Zahlen steht „Ohne Leisten spielen“. Die Zahlen sind kurz wie am Anfang oder so lang, wie sie werden, mit
+ * dem Startort des längsten Namens, dazu die Zeile „Voriger Stream …“.
  * (Code-Audit 11 R69-H3 bis H5, 23.12.2026: Gemessen waren elf Handys in der ersten Lage. Codex fand „Vollbild beenden“ auf
  * „Mini Adam“ in 500 × 550. Auf dem iPhone SE lag „Beta“ auf „Ohne Leisten spielen“, auf vielen anderen Handys auf „Voriger
  * Stream …“.)
  * Ergebnis: Liste der Befunde (leer = gut) und wie viele Lagen es waren.
  */
 export const KLEIN = {
-  breit: [320, 344, 360, 375, 390, 412, 430, 480, 500, 520, 568, 640, 667, 844],
+  breit: [260, 280, 319, 320, 344, 360, 375, 390, 412, 430, 480, 500, 520, 568, 640, 667, 844],
   hoch: [300, 320, 331, 360, 390, 414, 454, 485, 512, 553, 568, 576, 600, 640, 664, 700, 760, 761, 800, 860, 882, 915],
 };
 export async function titelInFenstern(page) {
