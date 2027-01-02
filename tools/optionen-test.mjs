@@ -11,6 +11,10 @@
 import { fileURLToPath } from 'node:url';
 import { leereOptionen } from './lib/optionen.mjs';
 import { dateien } from './lib/quelltexte.mjs';
+import { PUTZ } from '../src/world/xxl/dorf.js';
+import { VORN } from '../src/world/xxl/vorgarten.js';
+import { PUTZ as PUTZFARBEN, GARTENFARBEN } from '../src/world/kit/palette.js';
+import { stil } from '../src/world/kit/stil.js';
 
 const NUR = process.argv[2] ?? '';
 
@@ -63,6 +67,18 @@ for (const [was, texte, soll] of [
   ['Array.from', { '/a.js': 'const los = (v, k = 2) => k;\nArray.from({ length: 3 }, los);' }, 'from(los).k'],
   ['gleicher Name in einem anderen Block', { '/a.js': '{ const p = (a, b = 1) => a * b; p(1); }\n{ const p = (a) => a; [1].map(p); }' }, ''],
 ]) ok(index(texte) === soll, `Gegenprobe Platz „${was}“: gefunden „${index(texte)}“, erwartet „${soll}“`);
+
+// A194. Ein heller Putz wird auch an erster Stelle abgedunkelt. Eine
+// helle Blüte bleibt auch weiter hinten in der Liste eine Blüte.
+// Auch ein ausdrücklich vertauschter Wert für „wand“ fällt am Ergebnis auf.
+for (const [name, roh, wand, ist] of [
+  ['Dorfputz hell[0]', PUTZFARBEN.hell[0], true, PUTZ.hell[0]],
+  ['Blumenbeet Mitte[4]', GARTENFARBEN.blumen[4], false, VORN.mitte.bluete[4]],
+]) {
+  const soll = stil(roh, wand);
+  ok(soll !== stil(roh, !wand), `${name} unterscheidet Wand und Blüte nicht mehr`);
+  ok(ist === soll, `${name} hat #${ist?.toString(16)} statt #${soll.toString(16)}`);
+}
 
 // ---------- 2. und 3. ganz src/ ----------
 const WURZEL = fileURLToPath(new URL('../', import.meta.url));
