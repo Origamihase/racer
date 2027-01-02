@@ -2,7 +2,6 @@
 import { PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { archWin, clock } from './haus-bau.js';
-import { chamfer, prism } from './wahrzeichen-formen.js';
 import { teil, boegen, klinker } from './ortsbild-bau.js';
 import { cargoPlane, wheelRotor, wheelStand } from './wahrzeichen-kueste-alpen-sammel.js';
 
@@ -150,23 +149,6 @@ export function halle(w, h, farbe) {
   });
 }
 
-// Einzelstücke mit eigener Silhouette
-export const zeppelin = teil(32, 13, 23, b => {
-  const { F, G, lod } = b;
-  F.box(0, 0, -6.5, 2.2, 16, 2.2, P.steel);
-  F.box(0, 0, -6.5, 28, 8, 11, P.chalk);
-  F.box(0, 8, -6.5, 29, 0.5, 12, P.steel);
-  for (const y of [2, 5]) {
-    G.box(0, y, -6.5, 27, 1.65, 11.24, P.petrol, { skip: 'f' });
-    b.glasband(0, y, -0.88, 27, 1.65, P.petrol, 13);
-    if (!lod) for (let x = -12; x <= 12; x += 2) F.box(x, y - 0.01, -6.5, 0.16, 1.67, 11.46, P.chalk);
-  }
-  F.ball(0, 17.4, -6.5, 5.4, P.chalk, { sx: 2.9, ws: lod ? 12 : 24, hs: 10 });
-  F.extrude([[9, 17], [14, 23], [15, 23], [15, 12], [13, 12]], -6.9, -6.1, P.marine);
-  G.box(-3, 11.15, -6.5, 8, 1.9, 4.6, P.glassDark, { licht: true });
-  F.box(-3, 11, -6.5, 8.3, 0.42, 4.8, P.brick);
-});
-
 export const rakete = teil(15, 13, 37, ({ F }) => {
   F.lathe(0, 0, -6, [[3.5, 0], [3.1, 23], [2.4, 27], [2.4, 31], [0.2, 37]], [P.chalk, P.ink, P.chalk, P.red], { seg: 12 });
   for (const s of [-1, 1]) {
@@ -177,35 +159,7 @@ export const rakete = teil(15, 13, 37, ({ F }) => {
   F.cyl(0, 15, -6, 3.36, 3.31, 2, P.ink);
 });
 
-// Rückingen. Gebrochene Hausecke mit Fenster, roter Bogenfries und Tor zur Hofmauer.
-export const wasserburg = teil(16, 13, 16, b => {
-  const { F } = b;
-  prism(F, chamfer(15, 11, 1.65, 0, -6.5), 0, 10.3, P.chalk);
-  b.dach(() => F.frust(0, 10.3, -6.5, 16, 12, 6, 0.6, 5.6, P.roof[4]));
-  b.at(0, 0, -1, 0, () => b.sides(15, 11, (w, seite) => {
-    w -= 3.3;
-    F.box(0, 10, 0.04, w, 0.32, 0.32, P.rust);
-    const n = seite === 'f' ? 3 : 1;
-    for (let i = 0; i < n; i++) {
-      const x = (i - (n - 1) / 2) * 4.65;
-      b.win(x, 6.8, 1.65, 2.1, { frame: P.rust, cross: 2 });
-      b.G.rect(x, 3.2, 0.02, 0.63, 0.94, P.walnut);
-    }
-    const steine = Math.floor(w / 1.35);
-    for (let i = 0; i < steine; i++) {
-      const x = (i + 0.5) * w / steine - w / 2;
-      F.box(x, 4.8, 0, 0.55, 0.47, 0.26, P.rust);
-      if (!b.lod) F.ball(x, 5.22, 0, 0.51, P.concrete, { sy: 0.64, sz: 0.4 });
-    }
-  }, 'frl'));
-  for (const s of [-1, 1]) b.at(s * 6.675, 0, -1.825, s * Math.PI / 4, () => {
-    F.box(0, 10, 0.04, 2.37, 0.32, 0.32, P.rust);
-    b.win(0, 6.8, 1.25, 2.1, { frame: P.rust });
-    F.box(0, 4.8, 0, 0.55, 0.47, 0.26, P.rust);
-  });
-  F.box(3.2, 11.6, -6, 1.1, 4.4, 1.2, P.stone);
-});
-
+// Einzelstücke mit eigener Silhouette
 export const hexenturm = teil(11, 12, 35, b => {
   const { F } = b;
   F.lathe(0, 0, -6, [[4.8, 0], [4.6, 20], [5.1, 20.7], [5.1, 22.2], [3.05, 22.3], [3.05, 28.7], [3.56, 29], [0.14, 35]],
