@@ -6,6 +6,7 @@ import { curveAt, curveOffset } from '../curve.js';
 import { Chassis, CHASSIS } from '../game/chassis.js';
 import { ORBIT, createOrbitCam } from '../camera/orbit.js';
 import { hebeBlick, resetVerfolger } from '../camera/verfolger.js';
+import { freierBeginn, gleite } from '../camera/bildbeginn.js';
 import { crossSection } from '../world/xxl/roadkit.js';
 import { squareOf } from '../world/xxl/plan.js';
 import { clamp, easeInOut } from '../util.js';
@@ -90,6 +91,7 @@ export function resetKameras() {
   lookAhead.yaw = 0;
   lookAhead.pitch = 0;
   drone.init = false;
+  beginn = NAH.szene;
 }
 
 /** So breit ist der Blick beim Fahren mindestens (Grad). */
@@ -101,11 +103,12 @@ let querWant = QUER;
 /**
  * Ab hier zeichnet die Hauptkamera (m). Je weiter vorn sie beginnt, desto gröber trennt die Tiefe in der Ferne: Mit 0,25 m
  * tauschten auf 250 m zwei Flächen im Abstand von 15 mm die Plätze, Plakate und Fenster flackerten (Portland und Warschau,
- * auf der Adreno gemessen, 31.12.2026). Beim Fahren kommt nichts näher als einen halben Meter. In den Szenen schon: ein
- * Kunde an Kasse 2, die Theke bei Ed Debbie’s.
+ * auf der Adreno gemessen, 31.12.2026). In den Szenen kommt manches so nah: ein Kunde an Kasse 2, die Theke bei
+ * Ed Debbie’s. Beim Fahren richtet sich der Beginn nach dem freien Platz (fahrtBeginn), fahrt gilt im Abspann.
  */
 export const NAH = { szene: 0.25, fahrt: 0.5 };
 let nahWant = NAH.szene;
+let beginn = NAH.szene; // der des letzten Bilds beim Fahren
 /**
  * Bildwinkel der Hauptkamera: vfovCockpit Grad hoch, aber mindestens quer Grad breit (im Hochformat also höher), höchstens
  * 78 Grad hoch. Beim Fahren nie schmaler als QUER und 50 Grad hoch; eine Szene, die nah herangeht, nennt ihr quer selbst
@@ -121,6 +124,21 @@ export function setFov(vfovCockpit, quer = QUER, nah = NAH.szene) {
   m.camera.fov = clamp(THREE.MathUtils.radToDeg(v), quer < QUER ? 20 : 50, 78);
   m.camera.near = nah;
   m.camera.aspect = aspect;
+  m.camera.updateProjectionMatrix();
+}
+
+/**
+ * Beim Fahren, in jedem Bild zuletzt (main.js): Die Kamera und alle Fahrzeuge stehen, jetzt zählt, wie viel Platz neben
+ * ihr ist (camera/bildbeginn.js). In den Szenen und im Abspann bleibt es bei dem, was setFov gesetzt hat.
+ * faehrt: Es wird gefahren, regen: Es fallen Tropfen oder Flocken, drohne: Blick von hinten statt aus dem Cockpit.
+ */
+export function fahrtBeginn(dt, { faehrt, platz, wagen, regen, drohne }) {
+  if (!faehrt || nahWant !== NAH.fahrt) {
+    beginn = NAH.szene;
+    return;
+  }
+  beginn = gleite(beginn, freierBeginn(m.camera, platz, wagen, drohne), dt, { regen, drohne });
+  m.camera.near = beginn;
   m.camera.updateProjectionMatrix();
 }
 

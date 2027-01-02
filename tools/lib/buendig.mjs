@@ -99,7 +99,7 @@ export function buendig(tris, { von = -1, tol = 0.0004, ab = 0.06, stoff = false
 export const BILDPUNKT = (2 * Math.tan((29 * Math.PI) / 180)) / 1080;
 /**
  * Flächen dicht voreinander, die auf ihrer Entfernung (ab … bis Meter) die Plätze tauschen können, weil die Tiefe der Grafikkarte sie dort nicht mehr
- * trennt: { px (Bildpunkte zusammen), groesste, wo }. beginn: Dort fängt das Bild an (NAH.fahrt), blicke: Richtungen zum Auge.
+ * trennt: { px (Bildpunkte zusammen), groesste, wo }. beginn: Dort fängt das Bild an (camera/bildbeginn.js), blicke: Richtungen zum Auge.
  */
 export function tauscht(tris, { ab, bis, beginn, blicke }) {
   let [px, wo, groesste] = [0, '', 0];

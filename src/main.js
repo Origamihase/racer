@@ -82,7 +82,7 @@ import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop }
 import { tvRun, tvTick, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
 import { kgRun, kgBegin, kgTick, kgPlace } from './scenes/kaugummi.js';
 import { mkRun, mkBegin, mkTick, mkPlace, mkLicht } from './scenes/marktkauf.js';
-import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, resetKameras, setFov, NAH, fitFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
+import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, resetKameras, setFov, NAH, fitFov, fahrtBeginn, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
 import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
 import { restartTips, tipsTick } from './main/tipps.js';
 import { initBild, ALBUM_PIC, requestPhoto, setFacecamBox, renderFrame, takeAlbumShot } from './main/bild.js';
@@ -1154,6 +1154,11 @@ function onResize() {
 window.addEventListener('resize', onResize);
 onResize();
 
+// Was neben dem Wagen Platz lässt (fahrtBeginn): die Grenzen der letzten Bewegung, daraus die Querlage der Wände, und alle
+// Fahrzeuge
+const grenzen = { links: -Infinity, rechts: Infinity };
+const platz = { links: -Infinity, rechts: Infinity };
+const nachbarn = [];
 /**
  * Kamera im Cockpit während der Fahrt: Kopf am Fahrwerk, Blick in die Kurve (lookAhead), Kopfruck (jolt). Die Pause
  * stellt sie genauso (mit speed 0 und dt 0: ohne Zittern, der Kopf bleibt, wo er war), sonst springt der Blick.
@@ -1559,6 +1564,9 @@ function step(dt, { render = true, t } = {}) {
       updateCarMatrix();
       updateLookAhead(dt, p);
       jolt.update(dt);
+      // (die Grenzen dieser Bewegung, an der Baustelle die Baken: xxlStep setzt gleich die der nächsten)
+      grenzen.links = p.limits.left;
+      grenzen.rechts = p.limits.right;
       if (view === 'cockpit') {
         cockpitBlick(p, p.speed, dt);
         setFov(58 + speedFov(p.kmh, dt), undefined, NAH.fahrt);
@@ -1818,6 +1826,13 @@ function step(dt, { render = true, t } = {}) {
   // (09.12.2026) nahmen die Wolken 0,25 weg; mit AgX war das zu viel (bewölkt und im Regen grau statt farbig)
   U.uSat.value = 1.08 - cloud * 0.15;
 
+  // Wo das Bild beginnt: erst hier, wo Kamera, Verkehr und Gegenverkehr dieses Bilds stehen
+  platz.links = Math.max(grenzen.links, p.limits.left) - p.w / 2;
+  platz.rechts = Math.min(grenzen.rechts, p.limits.right) + p.w / 2;
+  nachbarn[0] = traffic.cars;
+  nachbarn[1] = traffic.oncoming;
+  nachbarn[2] = gegen.cars;
+  fahrtBeginn(paused ? 0 : dt, { faehrt: state === 'drive', platz, wagen: nachbarn, regen: w > 0, drohne: !cockpitOn });
   if (DEBUG && window.__MA && window.__MA.camHook) window.__MA.camHook(camera, carMatrix);
   document.body.classList.toggle('playing', state === 'drive' && !paused);
   // (in BrunnenTV tun nur Pause und Hupe etwas, am Kaugummiautomaten ist das ganze Bild die Taste, sonst nur die Pause)

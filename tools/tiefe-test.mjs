@@ -3,8 +3,9 @@
 // Riesenplakat an der Hauswand ab 180 m immer wieder ein Stück, es lag 15 mm vor seiner dunklen Platte, und in Solingen, Graz und Wilhelmshaven
 // sprangen Gardinen und Rollos ab 100 m vor die Scheibe und zurück, sie lagen 4 mm davor. buendig-test sucht zwei Flächen in derselben Ebene, hier
 // geht es um die knapp voreinander. Geprüft ohne Bild:
-//   1. Beim Fahren beginnt das Bild 0,5 m vor der Kamera, im Cockpit und in der Drohne. In den Szenen bleiben es 0,25 m: Bei Ed Debbie’s und an Kasse 2
-//      steht jemand näher. Nach dem Einrichten einer Szene (merkeKamera) und nach einer neuen Fenstergröße (fitFov) gilt wieder, was vorher galt.
+//   1. Beim Fahren richtet sich der Beginn des Bilds nach dem freien Platz (bildbeginn-test), bei freier Fahrt 1 m vor der Kamera. Damit rechnet hier alles
+//      Weitere. Im Abspann sind es 0,5 m, in den Szenen 0,25 m: Bei Ed Debbie’s und an Kasse 2 steht jemand näher. Nach dem Einrichten einer Szene
+//      (merkeKamera) und nach einer neuen Fenstergröße (fitFov) gilt wieder, was vorher galt.
 //   2. Jedes Haus und jedes Wahrzeichen: Wie viele Bildpunkte zweier Flächen im Bild (1080 Zeilen) die Plätze tauschen können, nah bis 260 m, die
 //      Fernform bis 500 m. Aus dieser Entfernung schaut man die Straße entlang fast nur auf Seitenwände, die Front daneben steht flach im Bild und
 //      behält ihren Abstand. Was gedreht in der zweiten Reihe, am Ufer oder in der Vorstadt steht, zeigt sich von allen Seiten. Glänzende Flächen vor
@@ -34,6 +35,7 @@ const { Bau, FRONT, GLAS_FERN } = await import('../src/world/kit/citycore.js');
 const { META } = await import('../src/world/kit/wahrzeichen-liste.js');
 const { NAH, fitFov, merkeKamera, setFov } = await import('../src/main/kameras.js');
 const { setSceneContext } = await import('../src/scenes/context.js');
+const { BEGINN } = await import('../src/camera/bildbeginn.js');
 
 let fehler = 0; // (einzeln: Die Suche nach Glück findet den Zähler am Namen, lib/abschnitte.mjs)
 let geprueft = 0;
@@ -48,7 +50,7 @@ const nur = process.argv[2];
   const nah = (soll, wann) => ok(Math.abs(beginn() - soll) < 1e-3, `Das Bild beginnt ${wann} bei ${beginn().toFixed(3)} m statt ${soll} m`);
   ok(NAH.fahrt === 0.5 && NAH.szene === 0.25, `Beginn des Bilds: Fahrt ${NAH.fahrt} m, Szene ${NAH.szene} m`);
   setFov(58, undefined, NAH.fahrt);
-  nah(0.5, 'beim Fahren');
+  nah(0.5, 'im Abspann');
   const zurueck = merkeKamera();
   setFov(44);
   nah(0.25, 'in einer Szene');
@@ -105,7 +107,7 @@ function glasVorn(tris, stufen) {
       if (mal(m.n, n) < 0.9995) continue;
       const d = mal(n, m.p[0]) - mal(n, p[0]);
       if (d < 0.01 || d > 1.5) continue; // (weiter vorn ist es ein anderer Bauteil)
-      const ab = Math.max(260, Math.sqrt((d * NAH.fahrt * 2 ** 24) / stufen));
+      const ab = Math.max(260, Math.sqrt((d * BEGINN.frei * 2 ** 24) / stufen));
       if (ab > DUNST) continue;
       const teil = (schnitt(glas, m.p.map(eben))?.a ?? 0) / (ab * BILDPUNKT) ** 2;
       px += teil;
@@ -138,12 +140,12 @@ for (const teil of [kit.town, kit.landmarks]) for (const name of teil.list()) {
   if (teil === kit.landmarks && META[name]?.far) {
     weite++;
     for (const [g, hoechstens, was] of [[1, GRENZE, 'Glas vor Glas'], [0, GRENZE_MATT, 'eine matte Fläche vor der anderen']]) {
-      const { px, wo } = tauscht(flaechen(teil.geo(name, true)).filter((t) => t.g === g), { ab: 350, bis: DUNST, beginn: NAH.fahrt, blicke: STRASSE });
+      const { px, wo } = tauscht(flaechen(teil.geo(name, true)).filter((t) => t.g === g), { ab: 350, bis: DUNST, beginn: BEGINN.frei, blicke: STRASSE });
       ok(px <= hoechstens, `${name} (fern): Auf ${px.toFixed(0)} Bildpunkten kann ${was} springen, am meisten bei ${wo}`);
     }
   }
   for (const form of ['nah', 'fern']) {
-    const { px, wo } = springt(flaechen(teil.geo(name, form === 'fern')), form === 'fern' && teil === kit.landmarks ? 'bauwerk' : form, NAH.fahrt, GEDREHT.test(name) ? RUNDUM : STRASSE);
+    const { px, wo } = springt(flaechen(teil.geo(name, form === 'fern')), form === 'fern' && teil === kit.landmarks ? 'bauwerk' : form, BEGINN.frei, GEDREHT.test(name) ? RUNDUM : STRASSE);
     if (grenze === GRENZE) schlimm.push([px, `${name} ${form}`]);
     ok(px <= grenze, `${name} (${form}): ${px.toFixed(0)} Bildpunkte können springen, am meisten bei ${wo}`);
     if (nur) console.log(name, form, px.toFixed(1), wo);
@@ -166,7 +168,7 @@ FORMEN.rand2 = [300, 500];
 const zahl = { rand: 0, teile: 0 };
 for (const [was, liste] of [['rand', strassenrand(nur)], ['teile', bauteile(kit, nur)]]) for await (const { name, form, fern, tris } of liste) {
   zahl[was]++;
-  const { px, wo } = springt(tris, form === undefined ? (fern ? 'fern' : 'nah') : `rand${form}`, NAH.fahrt, RUNDUM);
+  const { px, wo } = springt(tris, form === undefined ? (fern ? 'fern' : 'nah') : `rand${form}`, BEGINN.frei, RUNDUM);
   ok(px <= GRENZE, `${name} (Form ${form ?? (fern ? 'fern' : 'nah')}): ${px.toFixed(0)} Bildpunkte können springen, am meisten bei ${wo}`);
   if (nur) console.log(name, 'Form', form ?? (fern ? 'fern' : 'nah'), px.toFixed(0), 'Bildpunkte', wo);
 }
