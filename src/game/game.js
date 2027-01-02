@@ -1495,14 +1495,14 @@ export class Game {
     // (ansagen false: in der Pause umgeschaltet, das Lied läuft schon – keine Ansage hinterher über das Lied)
     const ansage = ansagen ? RADIO_ANSAGE[id] : null;
     if (ansage) {
-      // done kommt genau einmal: nach der Ansage, wenn sie entfällt – oder wenn der Stream endet oder neu beginnt, solange
-      // sie noch wartet (radioFrei: Game.start leert game.later, speech.stopAll die Warteschlange, beide ohne onDrop;
-      // sonst blieb das Lied bis RADIO.cueMax stumm. Audit 10, Befund P5, 18.12.2026)
-      const fertig = () => {
+      // done kommt genau einmal, auch wenn stopAll die Ansage später noch abmeldet.
+      // Beim Streamwechsel entfällt auch die nächste Ansage. Ihre Verzögerung
+      // in game.later würde sonst mit dem alten Stream verloren gehen (#541).
+      const fertig = (streamVorbei = false) => {
         if (this.radioDone === fertig) this.radioDone = null;
         const d = done;
         done = null;
-        d?.();
+        d?.(streamVorbei);
       };
       if (done) this.radioDone = fertig;
       this.later(0.6, () => {
@@ -1542,7 +1542,7 @@ export class Game {
    * schon: in der Pause geendet). tuned: radio.tuned nach dem Ende – beides gehört zu diesem einen Umschalten (onRadio).
    */
   onRadioEnde(song, next, { tuned, release = null } = {}) {
-    if (next && release) this.onRadio(song + 'Ende', () => this.onRadio(next, release, { tuned }), { tuned });
+    if (next && release) this.onRadio(song + 'Ende', (vorbei) => vorbei ? release() : this.onRadio(next, release, { tuned }), { tuned });
     else {
       this.onRadio(song + 'Ende', null, { tuned });
       if (next) this.onRadio(next, null, { ansage: false, tuned });
@@ -1551,7 +1551,7 @@ export class Game {
 
   /** Die Ansage beim Einschalten entfällt (Streamende, Neustart): Das wartende Lied beginnt (onRadio done). */
   radioFrei() {
-    this.radioDone?.();
+    this.radioDone?.(true);
   }
 
   /**
