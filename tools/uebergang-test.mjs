@@ -35,7 +35,8 @@ const BLIND = [
   ['Villa San Giovanni', 'die Straße von Messina: Fähre'],
   ['Berchtesgaden', 'der Kehlstein und der Königssee: Über die Berge zur Tauernautobahn führt keine Straße der Karte'],
 ];
-/** [von, nach, echte Strecke in km nach dem Straßennetz aus OpenStreetMap, höchstens so viel Mal so lang im Navi]. */
+/** [von, nach, echte Strecke in km nach dem Straßennetz aus OpenStreetMap, höchstens so viel Mal so lang im Navi, auch auf
+ *  der Schiene]. */
 const STRECKEN = [
   // hier fehlte ein Übergang (dahinter, wie lang es vorher war)
   ['Stuttgart', 'Karlsruhe', 80, 1.25], // 242
@@ -53,6 +54,26 @@ const STRECKEN = [
   ['Hamburg', 'Norderstedt', 23, 1.75], // 69
   ['Hamburg', 'Wacken', 75, 1.25], // 119
   ['Braunschweig', 'Torfhaus', 57, 1.5], // 97
+  // hier fehlte die Straße selbst (R84-A181, dahinter die Straße und wie lang es vorher war)
+  ['Rendsburg', 'Friedrichstadt', 45, 1.2], // B202: 206
+  ['Rendsburg', 'Heide', 45, 1.2], // B203: 184
+  ['Sylt', 'Flensburg', 80, 1.15, 'mit dem Autozug'], // B199: 351
+  ['Kiel', 'Malente', 41, 1.25], // B76: 157
+  ['Kiel', 'Scharbeutz', 61, 1.15], // B76: 127
+  ['Siegen', 'Meschede', 78, 1.25], // B55: 156
+  ['Friedrichshafen', 'Bad Hindelang', 90, 1.15], // B308: 187
+  ['Bacharach', 'Traben-Trarbach', 64, 1.15], // L224 und B50: 129
+  ['Cochem', 'Nürburg', 44, 1.25], // B259: 130
+  ['Beverungen', 'Bad Arolsen', 48, 1.2], // B241: 119
+  ['Meschede', 'Paderborn', 70, 1.15], // B480: 123
+  ['Kleve', 'Dinxperlo', 40, 1.15], // B220: 103
+  ['Mannheim', 'Heidelberg', 20, 1.25], // A656: 48
+  ['Mannheim', 'Ludwigshafen', 3.8, 1.5], // B37: 48
+  ['Bensheim', 'Worms', 21, 1.2], // B47: 95
+  ['Leipzig', 'Markkleeberg', 8.2, 1.5], // B2: 49
+  ['Gera', 'Netzschkau', 41, 1.2], // B92: 128
+  ['Köln', 'Neuwied', 85, 1.2], // B256: 122
+  ['Bad Windsheim', 'Nürnberg', 52, 1.3], // B470 und B8: 143
   // und hier war alles da
   ['Hannover', 'Berlin', 286, 1.15],
   ['Köln', 'Frankfurt am Main', 189, 1.15],
@@ -63,7 +84,8 @@ const STRECKEN = [
   ['Freiburg im Breisgau', 'Basel', 73, 1.15],
 ];
 /** Die Knoten aus uebergaenge.py, an denen zwei Straßen zusammenkommen. */
-const NEU = ['Freyming-Merlebach', 'Kreuz Werl', 'AS Schweich', 'AS Hamburg-Heimfeld', 'Rijkevoort', 'Køge', 'Tortona', 'Toledo (Ohio)', 'AS Ulm-West', 'Dreieck Braunschweig-Südwest'];
+const NEU = ['Freyming-Merlebach', 'Kreuz Werl', 'AS Schweich', 'AS Hamburg-Heimfeld', 'Rijkevoort', 'Køge', 'Tortona', 'Toledo (Ohio)', 'AS Ulm-West', 'Dreieck Braunschweig-Südwest',
+  'AS Olpe', 'AS Rheinböllen', 'AS Ulmen', 'AS Emmerich', 'AS Lorsch', 'AS Neuwied (A3)', 'Neustadt an der Aisch'];
 
 const fehler = [];
 const ok = (gut, text) => gut || fehler.push(text);
@@ -138,10 +160,10 @@ console.log(`1. Kreuzungen: ${linien.length} Etappen, ${gefunden.size} Straßenp
 // --- 3. Bekannte Strecken -----------------------------------------------------------------------------------------------
 {
   const ort = (name) => places.find((p) => p.name === name);
-  for (const [a, b, km, mal] of STRECKEN) {
+  for (const [a, b, km, mal, schiene] of STRECKEN) {
     const [A, B] = [ort(a), ort(b)];
     assert(A && B, `Ort fehlt: ${a} oder ${b}`);
-    const navi = routeTo(B.i, true).km[stateOfNode(A.node)] + (A.zubKm || 0);
+    const navi = routeTo(B.i, !schiene).km[stateOfNode(A.node)] + (A.zubKm || 0);
     ok(navi <= km * mal && navi >= km * 0.8, `${a} → ${b}: im Navi ${navi.toFixed(0)} km, in Wirklichkeit ${km}`);
   }
   console.log(`3. Strecken: ${STRECKEN.length} gegen das echte Straßennetz`);

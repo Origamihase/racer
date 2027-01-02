@@ -12,11 +12,11 @@
 // Knopfaugen mit zwei Lichtern, rosige Backen, ein gesticktes Lächeln, runde Ohren, kurze dicke Beine. Damit das nicht mehr
 // kostet, gibt es dafür eine vierte Form ganz nah (bis 40 m, wie bei den Laubbäumen: shapes.js formen, userData.fein; im Code
 // N.fein): Nur sie hat die runden Flächen und das Gesicht, die Form danach ist so sparsam wie vorher.
-import { amStueck, mulberry32, ohneWurf } from '../../util.js';
+import { amStueck, inHuelle, mulberry32, ohneWurf } from '../../util.js';
 import { FACH } from './figur.js';
 import { PAL } from './palette.js';
 import { formen } from './shapes.js';
-import { auf, auge, backe, blatt, filz, laecheln, naehe, norm, plus, rundblatt, rundum, tierGeometrie, weich, wulst } from './tiere.js';
+import { auf, auge, backe, blatt, filz, laecheln, naeheRaten, norm, plus, rundblatt, rundum, tierGeometrie, weich, wulst } from './tiere.js';
 
 const F = FACH;
 const TAU = Math.PI * 2;
@@ -100,9 +100,9 @@ function leib(N, stufe, R, winkel, fach, o = {}) {
  * Kopfs, sein Ansatz im Ursprung), kopf (wo er je Haltung sitzt), bein (Reihen von oben nach unten), beine (wo sie ansetzen),
  * mund (Mitte, um die er läuft, und wie tief), klein: im Bild so klein, dass weniger Ecken genügen, kurz: so viel kürzer sind die Beine als in echt (29.12.2026, „knuffiger Plüschstil“).
  * dazu(N, stufe, haltung, f) näht an, was nur diese Art hat, amKopf dasselbe am Kopf, bevor er seinen Platz bekommt. f sagt je
- * Körperteil die Farbe: f.rumpf(o, a), f.kopf(o, a), f.bein(o, vorn, sx).
+ * Körperteil die Farbe: f.rumpf(o, a), f.kopf(o, a), f.bein(o, vorn, sx). Ein Generator: Nach dem Kopf und nach dem Rumpf darf das Bild weiterlaufen.
  */
-function vierbeiner(N, stufe, A, haltung, f, { dreh = 0, schritt = 0 } = {}) {
+function* vierbeiner(N, stufe, A, haltung, f, { dreh = 0, schritt = 0 } = {}) {
   const fein = N.fein && (A.klein ? FEIN_KLEIN : FEIN);
   // Kopf
   leib(N, stufe, A.schaedel.map((r) => [0, ...r]), fein || KOPF[stufe], f.kopf, { anfang: 0.03, ende: A.schnauze });
@@ -126,8 +126,10 @@ function vierbeiner(N, stufe, A, haltung, f, { dreh = 0, schritt = 0 } = {}) {
   if (N.fein) laecheln(N, A.mund.slice(0, 3), 0.62, A.mund[3], 0.26, A.auge[0] * 0.12, 4);
   A.amKopf?.(N, stufe, haltung, f);
   setze(N, 0, [0, ...A.kopf[haltung].slice(0, 2)], A.kopf[haltung][2], dreh);
+  yield;
   // Rumpf und Hals sind ein Stück, der Bauch ist angenäht
   leib(N, stufe, [...A.rumpf[haltung], ...A.hals[haltung]].map((r) => [0, ...r]), fein || (A.klein && !stufe ? RUND_KLEIN : RUND[stufe]), f.rumpf, { anfang: 0.05, ende: 0.02, naht: true, wackel: f.wackel, fleck: f.fleck });
+  yield;
   if (haltung !== 'liegt') {
     const reihen = N.fein ? weich(A.bein, 2) : stufe === 0 ? A.bein : stufe === 1 ? [A.bein[0], A.bein[Math.ceil(A.bein.length / 2)], A.bein.at(-1)] : [A.bein[0], A.bein.at(-1)];
     const o = N.fein ? (i) => i / 2 : stufe === 0 ? (i) => i : (i) => (i * (A.bein.length - 1)) / (reihen.length - 1);
@@ -571,22 +573,23 @@ export const HERDEN = {
 
 const fertig = new Map();
 /**
- * Eine Herde in Teilen nähen, nach jedem Tier darf das Bild weiterlaufen (xxl/raten.js): Am Stück dauert eine bis zu
+ * Eine Herde in Teilen nähen, in jedem Tier und danach darf das Bild weiterlaufen (xxl/raten.js): Am Stück dauert eine bis zu
  * 40 ms, so lange stockte es an der ersten Weide einer Gegend. Ist sie inzwischen fertig, bleibt es bei der.
  */
 export function* herdeRaten(name) {
   const { art, farben, tiere, f, mass = 2.6 } = HERDEN[name];
   const bau = (stufe, haltung, dreh, jung, nr, fein) => (N) => {
     N.fein = fein;
-    if (art.bau) art.bau(N, stufe, haltung);
-    else vierbeiner(N, stufe, art, haltung, { ...f(nr), jung }, { dreh: dreh * D, schritt: haltung === 'frisst' ? 0.16 : 0.07 });
+    if (art.bau) return art.bau(N, stufe, haltung);
+    return vierbeiner(N, stufe, art, haltung, { ...f(nr), jung }, { dreh: dreh * D, schritt: haltung === 'frisst' ? 0.16 : 0.07 });
   };
   const stuecke = [];
   for (const [stufe, fein] of [[0], [1], [2], [0, true]]) {
     stuecke.push([]);
     for (const [haltung, x, z, ry, dreh, s, nr, y = 0] of tiere) {
       if (fertig.has(name)) return;
-      stuecke.at(-1).push(ohneWurf(() => ({ netz: naehe({ mass, bau: bau(stufe, haltung, dreh, s < 0.7, nr, fein) }), x, y, z, ry: ry * D, s, farben })));
+      const netz = yield* inHuelle(ohneWurf, naeheRaten({ mass, bau: bau(stufe, haltung, dreh, s < 0.7, nr, fein) }));
+      stuecke.at(-1).push({ netz, x, y, z, ry: ry * D, s, farben });
       yield;
     }
   }

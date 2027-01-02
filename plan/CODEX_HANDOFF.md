@@ -1,11 +1,37 @@
 # Übergabe für Claude Code
 
+## Blinker im Gegenverkehr und am Heck · #541
+
+[Messung am Laptop](https://github.com/Origamihase/racer/issues/680#issuecomment-8288407067) und [Auftrag für alle Fahrzeuge](https://github.com/Origamihase/racer/issues/541#issuecomment-8291173651).
+
+- Beim Wechsel der Form um 40 m schrumpfte der vordere Blinker des Transporters von 496 auf 108 cm². Jetzt wächst die sichtbare Fläche von 580 auf 605 cm². Beide Formen verwenden denselben Rahmen oder Ring. Hinten bleiben Bremslicht und Rückfahrlicht frei, vorn die Linsen. In der Ferne bleibt das große Feld.
+- `autobau` misst am fertigen Wagen beide Seiten vorn und hinten. Auf dem alten Stand scheiterten 106 der 144 neuen Prüfungen. Jetzt bestehen alle, ebenso die 138 Prüfungen in `fernverkehr`. Zusätzlich 216 Vergleiche von −12° bis +12° im Abstand von 3° auf einer Fahrzeugseite. Offen bleibt der Vergleich auf der Grafikkarte des Laptops.
+
 ## Kirchen an der Straße und am Platz · #532
+
+### Nach dem Fotovergleich in Lauf 78
+
+[Auftrag](https://github.com/Origamihase/racer/issues/532#issuecomment-8291173489) und [Fotos](ORTE.md#vier-kirchen-an-der-straße-und-am-platz-532).
+
+- Am Grossmünster zeigte das Spiel ein Tor zur Limmat. Dort sitzen zwei Fenster und darüber ein großer Rundbogen. Die hellen Helme sind jetzt höher als breit. Der gemeinsame Baukasten liefert für Basel in beiden Entfernungen dieselben Geometrie- und Farbdaten wie zuvor.
+- Helsinki hat ein Gesims an allen drei Vorhallen. Nur dieser Dom benutzt die geänderte Funktion. In Wien sieht man über der Brüstung das geneigte Rautendach und außen zwei Fensterpaare. Das Riesentor hat einen dunkleren Rand.
+- In Mainz standen die beiden westlichen Treppentürme am Langhaus. Sie stehen jetzt als schlanke Achtecke neben der Chorgalerie. Die Westwand des Querhauses hat Rundfenster. Die Osttürme bleiben rund.
+- `domfront` prüft die sichtbaren Flächen in beiden Entfernungen. Die neuen Proben schlugen am alten Stand in allen vier Orten an. Die Anfahrt und eine nähere Ansicht aller vier Orte wurden vor und nach dem Umbau im gebauten Spiel verglichen. Offen bleiben die Durchsicht und der gemeinsame Lauf.
+
+### Stand in Lauf 77
 
 [Aufteilung](https://github.com/Origamihase/racer/issues/532#issuecomment-8284906436) und [Fotos der Bauteile](ORTE.md#vier-kirchen-an-der-straße-und-am-platz-532).
 
 - In Wien waren Riesentor, Westfenster und Heidentürme kaum zu erkennen. Der Mainzer Westchor zeigte eine kahle Rundung. Am Grossmünster in Zürich saßen zwei Uhren vor den Türmen. Helsinki fehlten die Tür, die seitlichen Fenster und die Uhr über dem Eingang. Die vier Kirchen haben die sichtbaren Details in beiden Entfernungsstufen bekommen.
 - `domfront` prüft durch Strahlen auf das fertige Modell, ob Bögen, Fenster, Gesimse und die Uhr tatsächlich zu sehen sind. Gegenprobe an den alten Modellen und Vergleich von Geometrie, Farben und Maßen des Basler Münsters, das den Zürcher Baukasten nutzt. Der gemeinsame Lauf mit den übrigen Ortsänderungen steht noch aus.
+
+## Abstand beim Spurwechsel · #541
+
+[Auftrag und Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8291173651)
+
+- Beim Einlenken konnte das Heck eines Lkw Mini Adam streifen. Beim Zurückziehen konnte die Nase schon auf der alten Spur sein, obwohl die Wagenmitte noch Platz hatte. Die Lenkung berücksichtigt jetzt beide Ecken und beim ersten Einschlagen das Aufschließen von hinten. Vor einer Sperrung setzt bei engem Heck die Bremse früher ein.
+- Bei schon begonnenem Wechsel und gleichem Tempo fehlten mit einem Zentimeter Abstand bis zu 72 Sekunden lang ein paar Zentimeter zum Lenken. Der Vordermann darf bei freier Strecke sein Wunschtempo kurz um 0,5 km/h erhöhen. Die Grenzen für Kurven, Sperren und Vorderleute bleiben bestehen.
+- `verkehrski` prüft 14 Situationen bei 20, 30 und 60 Bildern pro Sekunde, darunter Abbruch, Überholen, Megafon, Baustelle und Ausfahrt. In jedem Schritt zählen die gedrehten Umrisse. Mit der ersten Korrektur allein blieb der Lkw bei allen drei Bildraten nach 15 Sekunden im Wechsel. Auf dem neuen Stand sind alle 403 Prüfungen in Teil 4 grün.
 
 ## Beim Überholen neben dem Spurhalter · #541
 
@@ -13,6 +39,13 @@
 
 - Beim Ausscheren zählte ein SUV mit knapp 39 cm Luft als Frontschaden. Umgekehrt blieb ein echter Streifer am Transporter aus. Neben einem geradeaus fahrenden Nachbarn zählt jetzt der gedrehte Umriss des Spielers. Die schnelle Abstandsschranke bleibt davor.
 - `ueberholkontakt` prüft die Trennung entlang der vier Fahrzeugachsen, einen Punkt an der Transporterflanke im Kotflügel und den Abstand nach dem Stoß. Beide Seiten mit und ohne Wertung. Wie viel Platz die KI selbst beim Spurwechsel lässt, gehört in den nächsten Verkehrsschritt.
+
+## Ladenzeichen im Hof und Wandfarben · #541
+
+[Auftrag für Lauf 78](https://github.com/Origamihase/racer/issues/541#issuecomment-8291173651) und [Gegenprobe zu A194](https://github.com/Origamihase/racer/issues/541#issuecomment-8288474616).
+
+- `hausteile` ließ die 13 Hofvarianten aus, damit sie ihre Grundformen beim Zählen nicht verdoppeln. Jetzt prüft eine eigene Gruppe alle 23 Zeichen auf Kollisionen und vergleicht jede Halterung mit der Grundform. Ein Zentimeter Versatz am Reisebüro genügt für einen Treffer.
+- Die Quelltextsuche in `optionen` erkennt, wenn der Listenplatz die Wandfarbe bestimmt. Auch ein ausdrücklich falsches Argument fällt jetzt auf. Der Test vergleicht den ersten hellen Dorfputz mit der Wandfarbe und die fünfte Blüte im Beet mit der Blumenfarbe. Die Änderungen betreffen nur die Prüfstände.
 
 ## Fenster an 15 Ladenwänden und beidseitige Ladetafeln · #532
 
@@ -22,6 +55,14 @@
 - Über dem Ladedach beginnt ein Teil der Fenster erst ein Stockwerk höher. Die Glasflächen der Rundbögen in Jerewan haben nah und fern denselben Ursprung. Die Apotheke in Chicago behält ihr dunkles Erdgeschoss.
 - Hinter der Ladetafel war nur der graue Rücken zu sehen. Vorn und hinten liegt nun dieselbe Textur, der Pfosten endet darunter. Im Linksverkehr drehte die Schriftkorrektur auch den Pfeil um. Sie erfasst jetzt nur die beiden Schriftzeilen.
 - `ladenwand` prüft die Platzierung bei Start und Durchfahrt, die Sicht am Dach, das Glas und den Wein in Siegen. `ladestele` prüft beide Seiten in allen Orten, im Linksverkehr zusätzlich Schrift und Pfeil. `grossstadt` zählt die neuen Varianten beim Vergleich zur Breite der jeweiligen Bauweise. Sonst fehlen etwa in Chicago 30,3 m der Ladenzeile. Die vier Kirchen und der Vergleich der Laufzeiten je Ort bleiben eigene Schritte.
+
+## Ortsname im kleinen Querformat · #688
+
+[Freigabe für die letzte Kürzungsstufe](https://github.com/Origamihase/racer/issues/541#issuecomment-8285871341)
+
+- Bei 500 × 320 blieben mit Ausfahrt, Wette und 7.035 km Entfernung noch 35 Pixel für den Ort. Vom neuen Ziel sah man häufig nur „📍 …“. Jetzt entfällt bei Überlauf zuerst die Stecknadel. Sobald wieder Platz ist, kehrt sie zurück.
+- Die Klick-Probe stellt diese Kombination für Meldorf (Dithmarschen) und Würzburg her, prüft die Entfernung und räumt den Hinweis wieder ab. Auf dem alten Stand blieb die Stecknadel vor beiden abgeschnittenen Namen. Im Zusammenspiel mit der Farbregel aus A199 bleibt der Ortsname im neuen Stand golden.
+- Beim Tippen am Kaugummiautomaten wartete Playwright auf langsamer Softwaregrafik länger als 30 Sekunden auf eine stabile Taste. Die drei Eingaben per Touch und Maus bekommen [wie abgesprochen](https://github.com/Origamihase/racer/issues/541#issuecomment-8292538178) das Zeitlimit des Startknopfs. Alle 19 Eingaben und die Prüfungen ihrer Wirkung bleiben erhalten. Offen bleibt die gemeinsame Prüfung mit A199 in Lauf 78.
 
 ## Gegenverkehr hinter der Ausfahrt · #541
 

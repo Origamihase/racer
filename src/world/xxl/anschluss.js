@@ -256,9 +256,9 @@ function railInto(B, run, sRef) {
 // --- Brücke ------------------------------------------------------------------------------------------------------
 /**
  * Überbau, Pfeiler, Böschungen und Geländer der Brücke des Plans a (Bezug z = −(s − sc)), als Teile für fuse(); die
- * Böschungskegel aus Gras kommen in B.grass.
+ * Böschungskegel aus Gras kommen in B.grass. Ein Generator: Zwischen den Teilen darf das Bild weiterlaufen (raten.js).
  */
-function bridgeParts(a, B) {
+function* bridgeParts(a, B) {
   const br = a.bridge;
   const parts = [];
   const Y = DECK_Y;
@@ -339,6 +339,7 @@ function bridgeParts(a, B) {
     pr = row;
   }
   B.deck = deck;
+  yield;
   // Stahlbalken unter der dünnen Platte
   if (br.type === 'balken') {
     const nG = br.kreuz ? 6 : 3;
@@ -380,6 +381,7 @@ function bridgeParts(a, B) {
       parts.push(bar([x, yA(x), -(half - 0.55)], [x, yA(x), half - 0.55], 0.22, { seg: 6, col: tone(steel, 0.95), ao: 0 }));
     }
   }
+  yield;
   // Pfeiler neben den Fahrbahnen (nicht beim Stabbogen): runde Stützen mit Kopf, beim Kreuz mehr
   if (br.type !== 'stabbogen') {
     const nC = br.kreuz ? 4 : 2;
@@ -398,12 +400,14 @@ function bridgeParts(a, B) {
   // Geländer auf beiden Kappen über die ganze Brücke: Pfosten alle 2,5 m, Handlauf, Knieholm
   const rc = br.rail;
   for (const sg of [1, -1]) {
+    yield;
     const zz = sg * (half - 0.25);
     const hs = Math.ceil((x1 - x0) / 5);
     parts.push(bar([x0, Y + 1.25, zz], [x1, Y + 1.25, zz], 0.05, { seg: 6, hs, col: tone(rc, 1.08), ao: 0 }));
     parts.push(bar([x0, Y + 0.75, zz], [x1, Y + 0.75, zz], 0.03, { seg: 5, hs, col: rc, ao: 0 }));
     for (let x = x0; x <= x1 + 1e-6; x += 2.5) parts.push(box(0.07, 1.06, 0.07, { at: [x, Y + 0.2, zz], col: rc, ao: 0 }));
   }
+  yield;
   // Mittelstreifen der kreuzenden Autobahn auf der Brücke: Betonschutzwand
   if (br.kreuz) parts.push(sweep([[Y - 0.03, -0.35, 0, -1, cap], [Y + 0.85, -0.12, 0, -1, cap], [Y + 0.85, 0.12, 1, 0, cap], [Y + 0.85, 0.12, 0, 1, cap], [Y - 0.03, 0.35, 0, 1, cap]], x0, x1, nx));
   // Widerlager: Auflagerbank unter dem Ende des Überbaus, davor die gepflasterte Böschung hinunter zum Pfeiler,
@@ -589,7 +593,7 @@ export class Anschluesse {
     }
     // das Feste in Stücken, die für sich verschmelzen: die Brücke, Lichtmasten; die Pfosten der Planken eigens, sie
     // werfen keinen Schatten (warum: road.js)
-    const fest = [bridgeParts(a, B)];
+    const fest = [yield* bridgeParts(a, B)];
     yield;
     const post = box(0.1, 0.82, 0.08, { col: POST, ao: 0 });
     const pfosten = [];
@@ -598,7 +602,10 @@ export class Anschluesse {
       yield;
     }
     const licht = [];
-    if (a.lamps.length) this.kit ??= makeKit(W, LEUCHTE);
+    if (a.lamps.length && !this.kit) {
+      this.kit = makeKit(W, LEUCHTE);
+      yield;
+    }
     for (let i = 0; i < a.lamps.length; i += 8) {
       const maste = [];
       const scheiben = [];

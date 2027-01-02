@@ -2,6 +2,7 @@
 // node tools/wegweiser-test.mjs
 //   1. Stadt: Jede Etappe nennt einen Ort, nie ein Kreuz, einen Rasthof oder eine Anschlussstelle (bis zum Code-Audit 11,
 //      R84-A177, 1.1.2027, stand auf 159 von 1.782 Etappen der Autobahn „Dreieck Werder“ oder „Hannover-Herrenhausen“).
+//      Und nie den Ort, aus dem man gerade kommt (R84-A181: hinter Dresden auf der A17 weiter „Dresden“).
 //   2. Voraus: Solange dasselbe Ziel auf den Schildern steht, kommt man ihm näher, und keines liegt schon im Rücken.
 //   3. Großstädte am Ring: Hängt eine Stadt an einer Anschlussstelle ihres Autobahnrings (tools/map/quelle/ringe.py), ist
 //      sie trotzdem Fernziel (Hamburg, Köln, Frankfurt … kamen seit dem 26.11.2026 auf keinem Schild mehr vor).
@@ -22,6 +23,9 @@ const ok = (c, t) => {
 const kurz = (L, n = 8) => (L.length > n ? `${L.slice(0, n).join('; ')} … (${L.length})` : L.join('; ')) || 'keine';
 const weg = (de) => `${deLabel(de)} ${nodes[deFrom(de)].name} → ${nodes[deTo(de)].name}`;
 const namen = new Set(places.map((p) => p.name));
+// Hier endet eine Bundesstraße an einer Ausfahrt, die wie ihre Stadt heißt, und die Stadt steht so auf den echten Wegweisern
+// (OpenStreetMap, tools/map/quelle/fernziele.py): B55, B50 und L224, B259, B220, B256
+const STADT_DER_AUSFAHRT = new Set(['Olpe', 'Rheinböllen', 'Ulmen', 'Emmerich', 'Plaidt']);
 
 /** Alle Etappen einer Straße in Fahrtrichtung (gerichtete Kanten); hin: wie in ROADS. */
 function kette(r, hin = true) {
@@ -39,14 +43,19 @@ const alle = straßen.flatMap((r) => [kette(r), kette(r, false)]);
 console.log('1. Jedes Fernziel ist ein Ort');
 {
   const falsch = new Set();
+  const zurueck = new Set();
   let etappen = 0;
   for (const de of alle.flat()) {
     const t = deTowards(de);
+    const von = nodes[deFrom(de)];
     etappen++;
+    // (auf dem Zubringer zur Autobahn heißt die Ausfahrt noch wie der Ort voraus: „Neuwied“ an der A3)
+    if ((von.name === t.name && von !== t && von.kind !== 'as') || von.places.some((p) => places[p.place].name === t.name)) zurueck.add(`${weg(de)}: ${t.name}`);
     // (die Anschlussstelle „Darmstadt“ heißt wie ihre Stadt)
-    if (!namen.has(t.name) && t.kind !== 'ort' && t.kind !== 'via') falsch.add(`${weg(de)}: ${t.name}`);
+    if (!namen.has(t.name) && t.kind !== 'ort' && t.kind !== 'via' && !STADT_DER_AUSFAHRT.has(t.name)) falsch.add(`${weg(de)}: ${t.name}`);
   }
   ok(etappen > 2000 && !falsch.size, `auf ${etappen} Etappen (falsch: ${kurz([...falsch])})`);
+  ok(!zurueck.size, `keines nennt den Ort, aus dem man kommt (sonst: ${kurz([...zurueck])})`);
 }
 
 // --- 2. Voraus -----------------------------------------------------------------------------------------------------------
@@ -115,11 +124,14 @@ console.log('5. Gefahren: Auffahrt, Wegweiser und Navi');
   let wegweiser = 0;
   let abschnitte = 0;
   for (const [start, ziel] of [
-    ['Flensburg', 'Kassel'], ['Lübeck', 'Köln'], ['Gütersloh', 'Berlin'], ['Hannover-Herrenhausen', 'Dortmund'], ['Köln-Mülheim', 'Würzburg'],
-    ['Karlsruhe', 'München'], ['München', 'Leipzig'], ['Dresden-Südvorstadt', 'Erfurt'], ['Saarbrücken', 'Nürnberg'],
+    ['Flensburg', 'Kassel'], ['Lübeck', 'Köln'], ['AS Bielefeld-Zentrum', 'Berlin'], ['AS Hannover-Herrenhausen', 'Dortmund'], ['AS Köln-Mülheim', 'Würzburg'],
+    ['Karlsruhe', 'München'], ['München', 'Leipzig'], ['AS Dresden-Südvorstadt', 'Erfurt'], ['Saarbrücken', 'Nürnberg'],
   ]) {
     const demo = new MapDemo({ start, rng: () => 0.5 });
+    // (Codex, 1.1.2027: Vier der neun Fahrten begannen unbemerkt in Erlensee, weil es den Startknoten nicht gab)
+    ok(nodes[demo.trip.section.node]?.id === start, `${start} → ${ziel}, beginnt am genannten Ort (${nodes[demo.trip.section.node]?.id})`);
     const ort = demo.target(ziel);
+    ok(ort >= 0, `${start} → ${ziel}, das Ziel steht auf der Karte`);
     const trip = demo.trip;
     const gelesen = new Set();
     for (let k = 0; k < 9000 && !demo.visits.includes(ort); k++) {
@@ -166,6 +178,12 @@ for (const [id, hin, soll] of [
   ['A24', false, 'Hamburg'],
   ['E40', false, 'Gent, Brüssel, Lüttich, Aachen, Düsseldorf'],
   ['B217', false, 'Hannover'],
+  ['D8', false, 'Dresden, Chemnitz'],
+  ['B76', false, 'Kiel, Lübeck'],
+  ['B256', false, 'Neuwied, Köln'],
+  ['B470', true, 'Bad Windsheim, Neustadt an der Aisch'],
+  ['B470', false, 'Bad Windsheim, Würzburg'],
+  ['B480', false, 'Paderborn'],
 ]) {
   const ist = kette(roads.find((r) => r.id === id), hin).map((de) => deTowards(de).name).filter((n, k, L) => n !== L[k - 1]).join(', ');
   ok(ist === soll, `${id} ab ${nodes[roads.find((r) => r.id === id).nodes.at(hin ? 0 : -1)].name}: ${ist}${ist === soll ? '' : ` (soll: ${soll})`}`);

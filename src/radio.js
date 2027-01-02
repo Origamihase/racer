@@ -55,6 +55,10 @@ export const RADIO = {
   duck: 0.3,
   fade: 0.25,
   wait: 12,
+  // (Code-Audit 11 R84-A201) Reißt ein Sender ab, der schon lief: Nach still Sekunden ohne neue Daten sucht das Radio wieder,
+  // und endet der Strom, steigt es neu ein – mit derselben Adresse, wenn sie mindestens lief Sekunden gespielt hat
+  still: 3,
+  lief: 60,
   // so lange wartet ein Lied höchstens auf seine Ansage (falls die Freigabe ausbleibt; die Ansage zu Push Don’t Blush
   // dauert gut 20 Sekunden, nach Bananensaft Boost kommt noch dessen Abschlussansage davor)
   cueMax: 45,
@@ -91,6 +95,9 @@ export class Radio {
     this.cueNext = false; // true: das nächste Lied nach einem Lied wartet auf seine Ansage (im laufenden Stream, main.js)
     this.tuned = 0; // zählt jedes Umschalten (tune): release(tuned) gilt nur für das Lied, dessen Ansage es war
     this.held = false; // die Seite ist im Hintergrund (hold): Kein Weg startet das Gerät, hold(false) steigt ein
+    this.steht = false; // dem Gerät fehlen gerade Daten (waiting; bis playing)
+    this.still = 0; // … so viele Sekunden schon (für RADIO.still)
+    this.gespielt = 0; // so viele Sekunden kam auf dieser Adresse Ton (für RADIO.lief; since ist die Suchfrist und beginnt öfter neu)
   }
 
   /** Der Sender, der läuft (oder null). */
@@ -227,11 +234,11 @@ export class Radio {
     // (ein Fehler kommt oft doppelt: als Ereignis und als abgelehntes play(); er zählt einmal je Versuch)
     this.el.addEventListener?.('error', () => this.failed(this.attempt));
     // ein Lied ist zu Ende: Kommt danach noch ein Lied, ist es dran (nach seiner Ansage, cueNext), sonst schaltet sich
-    // das Radio aus (ein Live-Strom endet nie, bricht er ab, meldet er error). Der Eigentümer, 16.12.2026: „Nach dem
-    // Song Bananensaft Boost und der nachträglichen Ansage, startet leider der nächste Song nicht.“
+    // das Radio aus. Der Eigentümer, 16.12.2026: „Nach dem Song Bananensaft Boost und der nachträglichen Ansage, startet
+    // leider der nächste Song nicht.“
     this.el.addEventListener?.('ended', () => {
       const song = this.station;
-      if (!song?.song) return;
+      if (!song?.song) return this.zuEnde();
       const next = RADIO.stations[this.index + 1]?.song ? this.index + 1 : -1;
       this.tune(next, { cue: next >= 0 && this.cueNext });
       this.endedSong = song;
@@ -243,11 +250,29 @@ export class Radio {
       this.justEnded = false;
     });
     this.el.addEventListener?.('playing', () => this.laeuft());
+    this.el.addEventListener?.('waiting', () => (this.steht = true));
     return this.el;
+  }
+
+  /**
+   * Ein Live-Strom ist zu Ende: Der Sender hat die Verbindung geschlossen, der Browser meldet das wie das Ende eines Lieds
+   * (ended) und keinen Fehler. Gleich wieder einsteigen; war nach ein paar Sekunden schon Schluss, taugt die Adresse nicht.
+   * (Code-Audit 11 R84-A201, 1.1.2027, in Chromium nachgestellt: Das Radio blieb stumm, und das Display nannte weiter JAM FM.)
+   */
+  zuEnde() {
+    if (this.index < 0 || this.status === 'kein Empfang') return;
+    if (this.gespielt < RADIO.lief) {
+      this.failed();
+      return;
+    }
+    this.play();
+    this.onChange?.(this);
   }
 
   /** Das Gerät spielt: Der Sender ist da. */
   laeuft() {
+    this.steht = false;
+    this.still = 0;
     if (this.status === 'an' || this.status === 'ansage' || this.index < 0) return;
     this.status = 'an';
     this.onChange?.(this);
@@ -289,6 +314,9 @@ export class Radio {
     this.geraet();
     this.status = 'sucht';
     this.since = 0;
+    this.steht = false;
+    this.still = 0;
+    this.gespielt = 0;
     this.el.muted = this.stumm;
     this.el.volume = this.level = 0;
     this.el.src = S.urls[this.url];
@@ -351,6 +379,14 @@ export class Radio {
       return;
     }
     this.since += dt;
+    if (this.status === 'an' && !this.steht && !this.held) this.gespielt += dt;
+    // Es lief schon, und jetzt kommt nichts mehr nach (das Netz ist weg, der Sender schweigt): Davon meldet der Browser keinen
+    // Fehler, manchmal minutenlang. Das Radio sucht wieder, wie beim Umschalten. (R84-A201, siehe zuEnde)
+    if (this.status === 'an' && this.steht && (this.still += dt) > RADIO.still) {
+      this.status = 'sucht';
+      this.since = 0;
+      this.onChange?.(this);
+    }
     if (this.status === 'sucht' && this.since > RADIO.wait) {
       this.failed();
       return;

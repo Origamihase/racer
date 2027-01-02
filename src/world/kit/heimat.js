@@ -1267,11 +1267,11 @@ export function registerHeimat(T) {
       if (near) for (let x = -72; x <= 72; x += 12) F.box(x, 0, z, 0.6, 7, 0.6, C.steelDark);
       for (const dy of [0.7, 1.4]) F.rod([-75, 7 + dy, z], [75, 7 + dy, z], 0.35, dy > 1 ? C.yellow : C.pipe, { seg: 5, caps: true });
     }
-    // hoher Schornstein, rot-weiß
+    // hoher Schornstein, rot-weiß: ein Mantel, der seine Farbe wechselt. Rote Ringe 5 cm vor dem weißen sprangen ab 470 m (#680)
     const sx = -70;
     const sz = -64;
-    F.cyl(sx, 0, sz, 4.2, 2.6, 110, C.white, { seg, g: [0.88, 1.04] });
-    for (const y of [86, 96, 106]) F.cyl(sx, y, sz, 4.2 - 1.6 * (y / 110) + 0.05, 4.2 - 1.6 * ((y + 4) / 110) + 0.05, 4, C.red, { seg, top: false });
+    const wechsel = [0, 86, 90, 96, 100, 106, 110];
+    F.lathe(sx, 0, sz, wechsel.map((y) => [4.2 - 1.6 * (y / 110), y]), wechsel.map((_, i) => (i % 2 ? C.red : C.white)), { seg, g: [0.88, 1.04] });
     for (const y of [58, 109]) for (let k = 0; k < 3; k++) {
       const a = 0.4 + (k / 3) * TAU;
       const r = 4.2 - (1.6 * y) / 110 + 0.3;

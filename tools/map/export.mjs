@@ -347,7 +347,9 @@ function zielliste(road, angaben, kette) {
   let bisher = 0;
   return angaben.map((angabe, j) => {
     const [name, bis] = angabe.split(' bis ');
-    const unterwegs = kette.find((n) => NODES[n][1] === name);
+    // (Bad Windsheim hat einen Ort und eine Ausfahrt mit seinem Namen: gemeint ist der Ort)
+    const gleich = kette.filter((n) => NODES[n][1] === name);
+    const unterwegs = gleich.find((n) => NODE_KINDS[NODES[n][4]] !== 'as') ?? gleich[0];
     const irgendwo = NODES.findIndex((n) => n[1] === name);
     const ziel = unterwegs ?? ortNamens.get(name) ?? (irgendwo < 0 ? undefined : irgendwo);
     if (ziel === undefined) throw new Error(`fernziele.mjs: ${road}, ${name} gibt es nicht`);

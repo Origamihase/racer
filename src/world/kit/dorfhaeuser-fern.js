@@ -124,7 +124,7 @@ export const HAEUSER_FERN = {
     dach: DECKE.schiefer, mass: [14.5, 7],
     baue(b) {
       const m = hof(b, {
-        w: 14, d: 6.2, h: [2.6, 0.5], sockel: 0.2, sockelCol: FASSADE.schiefer, wand: [{ col: WEISS }], dach: { first: 'x', rh: 3.3, oe: 0.2, og: 0.02 }, v: ['F.T.F'], s: ['f'], k: ['f.f'], fen: { w: 0.95, h: 1.2, rahmen: FASSADE.schiefer, kreuz: 2 }, tuer: { col: HOLZ.falun, rahmen: FASSADE.schiefer },
+        w: 14, d: 6.2, h: [2.6, 0.5], sockel: 0.2, sockelCol: FASSADE.schiefer, wand: [{ col: WEISS }], dach: { first: 'x', rh: 3.3, oe: 0.2, og: 0.06 }, v: ['F.T.F'], s: ['f'], k: ['f.f'], fen: { w: 0.95, h: 1.2, rahmen: FASSADE.schiefer, kreuz: 2 }, tuer: { col: HOLZ.falun, rahmen: FASSADE.schiefer },
         schorn: [[-0.96, 0, WEISS], [0.96, 0, WEISS]],
       });
       gauben(b, m, [-4.4, 4.4], 0.12, { w: 1.4, h: 1.3, wand: WEISS, rahmen: FASSADE.schiefer });

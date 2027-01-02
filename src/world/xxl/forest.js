@@ -73,7 +73,7 @@ function hideGeo() {
   const top = new THREE.BoxGeometry(2.0, 0.08, 2.0);
   parts.push(part(top, roof, 0, 4.75, 0, 0, 0, 0.12));
   for (const [x, z] of [[0.82, 0.82], [0.82, -0.82], [-0.82, 0.82], [-0.82, -0.82]]) {
-    const pole = new THREE.BoxGeometry(0.06, 1.3, 0.06);
+    const pole = new THREE.BoxGeometry(0.085, 1.3, 0.085); // (dicker als die Wände: Gleich dick lägen ihre Seiten in derselben Ebene und flimmerten, buendig-test)
     parts.push(part(pole, wood, x, 4.1, z));
   }
   for (const z of [-0.3, 0.3]) {

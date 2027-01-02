@@ -111,16 +111,27 @@ const farbe = (d, hex) => {
     return false;
   };
   const LAEDEN = ['Bakery', 'Ice', 'Kiosk', 'Doner', 'Pharmacy', 'Books', 'Bank', 'Flowers', 'Veg', 'Cafe', 'Hair', 'Toys', 'Electro', 'Driving', 'Pizza', 'Travel'];
+  // Nur die Seitenwand ändert sich bei -hof. Erst die Grundformen bauen (geo
+  // lädt sie sonst beim ersten Hof mit), dann die Zeichen einzeln vergleichen.
+  const grundform = new Map();
+  const stadt = Object.keys(STADTHAEUSER).filter((n) => !/-platz|-kai|-stufe/.test(n));
   const gruppen = {
-    großstadt: [Object.keys(STADTHAEUSER).filter((n) => !/-platz|-kai|-hof|-stufe/.test(n)), 663], // (für 20 Zeichen ist nirgends Platz, ohne vor einem Ladenschild zu hängen)
+    großstadt: [stadt.filter((n) => !n.endsWith('-hof')), 663], // (für 20 Zeichen ist nirgends Platz, ohne vor einem Ladenschild zu hängen)
+    hof: [stadt.filter((n) => n.endsWith('-hof')), 23],
     kleinstadt: [LAEDEN.flatMap((s) => ['shop' + s, ...REGIONS.map((r) => `shop${s}@${r}`)]), 384],
   };
+  ok(gruppen.hof[0].length === 13, `${gruppen.hof[0].length} Hofvarianten statt 13`);
   for (const [wo, [namen, soll]] of Object.entries(gruppen)) {
     let n = 0;
     for (const name of namen) {
       lagen = [];
       geo(name);
       n += lagen.length;
+      if (wo === 'großstadt') grundform.set(name, lagen);
+      if (wo === 'hof') {
+        const alt = grundform.get(STADTHAEUSER[name].statt);
+        ok(alt?.length === lagen.length && lagen.every((M, i) => M.equals(alt[i])), `${name}: Ladenzeichen anders als an der Grundform`);
+      }
       for (const M of lagen) ok(!steckt(M), `${name}: das Ladenzeichen steckt in einem Bauteil`);
     }
     ok(n === soll, `${wo}: ${n} Ladenzeichen statt ${soll}`);

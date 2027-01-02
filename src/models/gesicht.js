@@ -229,23 +229,12 @@ export function tafeln(n, { vorn: [yv, zv], hinten: [yh, zh] }) {
   });
 }
 
-/**
- * Blinker einer Seite (s: 1 rechts, −1 links): vorn das Tagfahrlicht in Orange, hinten ein Feld der Rückleuchte, dazu
- * ein Streifen außen am Spiegel. Ein eigenes Netz, das nur zu sehen ist, solange er leuchtet (models/vehicles.js). Für
- * die mittlere und die ferne Form (stufe 1, 2) sind die Felder größer (blinkerWeit).
- */
+/** Blinker einer Seite (s: 1 rechts, −1 links). In der Nähe kommt der Streifen am Spiegel dazu. */
 export function blinker(K, s, stufe) {
   const n = new Netz();
   const g = K.p.gesicht;
-  const R = g.rueckleuchten;
-  if (stufe > 0) {
-    const [auf, e] = leuchtenOrt(K, R);
-    blinkerWeit(n, K, g.scheinwerfer, [auf, e, K.mitte + 0.03], stufe);
-    return n.einzeln(s);
-  }
-  blinkerVorn(n, K, g.scheinwerfer);
-  const [grund, e, glatt] = leuchtenOrt(K, R);
-  for (const q of R.blinker ?? [[0.34, 0.86, 0.2, 0.62]]) grund.auflegen(n, rundeck(teilfeld(e, ...q), 0.016, 2), 'blinker', { ueber: 0.012, lage: 0, glatt });
+  blinkLeuchten(n, K, g.scheinwerfer, g.rueckleuchten, K.mitte + 0.03, stufe);
+  if (stufe > 0) return n.einzeln(s);
   // am Spiegel um das Gehäuse herum, vier Millimeter davor (quer und längs die Punkte seiner Schichten, siehe spiegel)
   const m = spiegelMitte(K);
   const streifen = [[0.012, -0.077], [0.0753, -0.0656], [0.0995, -0.0263], [0.1016, 0.01]].map(([x, z]) => [-0.012, 0.01].map((y) => [m[0] + x, m[1] + y, m[2] + z]));
@@ -257,32 +246,36 @@ export function blinker(K, s, stufe) {
 }
 
 /**
- * Blinker, die man von weitem sieht (wer am Ende eines Staus warnt, soll auf 300 m auffallen): In echter Größe wären sie
- * dort kleiner als ein Bildpunkt. Mittel leuchten rund zwei Drittel der Leuchte, fern ein Feld von gut einem halben Meter
- * davor. S: Scheinwerfer; heck: worauf die Rückleuchte liegt, ihre Ecken darauf und z der Rückseite des Wagens.
+ * Vorn und hinten dieselben Felder für die nahe und die mittlere Form. Der schmale Rand der mittleren
+ * gleicht die größere Fläche in den Ecken aus. So verschwindet kein Licht, wenn man näher kommt (#541).
+ * Fern auf 300 m wäre der Blinker kleiner als ein Bildpunkt. Dort bleibt das große Feld vor dem Wagen.
  */
-export function blinkerWeit(n, K, S, heck, stufe) {
+export function blinkLeuchten(n, K, S, R, zHinten, stufe) {
+  const [grund, e, glatt] = leuchtenOrt(K, R);
+  const { haut } = K.auf;
   const [a, b] = S.oval ? ort(K, S.oval) : [];
   const vorne = S.oval ? [[a - S.r[0], b - S.r[1]], [a + S.r[0], b - S.r[1]], [a + S.r[0], b + S.r[1]], [a - S.r[0], b + S.r[1]]] : S.ecken.map((q) => ort(K, q));
-  for (const [grund, e, zz, d] of [[K.auf.haut, vorne, K.z(0) - 0.03, -1], [...heck, 1]]) {
-    if (stufe === 1) {
-      grund.auflegen(n, d < 0 ? teilfeld(e, 0.2, 1, -0.15, 0.6) : teilfeld(e, 0.32, 1.02, -0.12, 1.12), 'blinker', { ueber: 0.014, lage: 0 });
-      continue;
+  if (stufe === 2) {
+    for (const [auf, feld, zz, d] of [[haut, vorne, K.z(0) - 0.03, -1], [grund, e, zHinten, 1]]) {
+      const [x, y] = auf.zuschnitt(teilfeld(feld, 0.45, 0.55, 0.45, 0.55))[0][0];
+      n.quad([x - 0.27, y - 0.2, zz], [x + 0.27, y - 0.2, zz], [x + 0.27, y + 0.2, zz], [x - 0.27, y + 0.2, zz], 'blinker', [0, 0, d]);
     }
-    const [x, y] = grund.zuschnitt(teilfeld(e, 0.45, 0.55, 0.45, 0.55))[0][0];
-    n.quad([x - 0.27, y - 0.2, zz], [x + 0.27, y - 0.2, zz], [x + 0.27, y + 0.2, zz], [x - 0.27, y + 0.2, zz], 'blinker', [0, 0, d]);
+    return;
   }
-}
-
-/** Vorderer Blinker: das Tagfahrlicht des Scheinwerfers S in Orange. */
-export function blinkerVorn(n, K, S) {
-  const { haut } = K.auf;
-  const o = { ueber: 0.012, lage: 0, glatt: K.glasig };
-  if (S.oval) for (const u of augenRing(K, S, 0.9, 0.24, 16)) haut.auflegen(n, u, 'blinker', o);
-  else {
-    const e = S.ecken.map((q) => ort(K, q));
-    haut.alle(n, band((S.tag ?? TAG).map((q) => imFeld(e, q)), (S.tagBreit ?? 0.016) * 1.5), 'blinker', o);
-  }
+  const nah = stufe === 0;
+  const auflage = (f) => ({ ueber: nah ? 0.012 : 0.014, lage: 0, glatt: nah ? f : null });
+  const rahmen = (auf, feld, teile, radius, f) => {
+    const rand = 0.006;
+    for (const [x0, x1, y0, y1] of teile) {
+      const umriss = nah ? rundeck(teilfeld(feld, x0, x1, y0, y1), radius, 2) : teilfeld(feld, x0 + rand, x1 - rand, y0 + rand, y1 - rand);
+      auf.auflegen(n, umriss, 'blinker', auflage(f));
+    }
+  };
+  if (S.oval) {
+    const [radius, breitNah, breitMittel] = S.blinkring;
+    for (const u of augenRing(K, S, radius, nah ? breitNah : breitMittel, nah ? 16 : 12)) haut.auflegen(n, u, 'blinker', auflage(K.glasig));
+  } else rahmen(haut, vorne, S.blinkrahmen, 0.012, K.glasig);
+  rahmen(grund, e, R.blinkrahmen, 0.016, glatt);
 }
 
 // ---------------------------------------------------------------------------

@@ -30,7 +30,16 @@ for (const p of places) {
     const blick = new THREE.Raycaster(new THREE.Vector3(z * (u - 0.5) * w, y + v * h, z), new THREE.Vector3(0, 0, -z));
     const [treffer] = blick.intersectObject(schild);
     assert.ok(schild.material[treffer?.face.materialIndex] === teil.mat, p.key + (z > 0 ? ' vorn' : ' hinten'));
-    assert.ok(Math.abs(treffer.uv.x - u) < 1e-6 && Math.abs(treffer.uv.y - v) < 1e-6, p.key + ' Spiegelschrift');
+    // (unten das Feld mit dem Pfeil: hinten seitenverkehrt, siehe gleich)
+    const soll = z < 0 && v < 0.12 ? 1 - u : u;
+    assert.ok(Math.abs(treffer.uv.x - soll) < 1e-6 && Math.abs(treffer.uv.y - v) < 1e-6, p.key + ' Spiegelschrift');
+  }
+  // Der Pfeil zeigt von beiden Seiten zur Einfahrt, sie liegt auf der Seite der Stele, die von der Straße weg zeigt (+x).
+  // Seine Spitze steht auf der Leinwand rechts unten, bei 0,75 der Breite (Code-Audit 11, R84-A198)
+  for (const z of [1, -1]) {
+    const blick = new THREE.Raycaster(new THREE.Vector3(0.25 * w, y + w / 3, z), new THREE.Vector3(0, 0, -z));
+    const [treffer] = blick.intersectObject(schild);
+    assert.ok(Math.abs(treffer.uv.x - 0.75) < 1e-6, p.key + (z > 0 ? ' vorn' : ' hinten') + ' zeigt der Pfeil von der Einfahrt weg');
   }
   if (linksIn(p.cc)) {
     links++;

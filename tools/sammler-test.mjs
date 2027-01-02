@@ -120,7 +120,7 @@ ok(namen.length > 250 && hoechste > 10000, `nur ${namen.length} Bausteine geprü
 }
 
 // --- 5. Geteilte Ecken -----------------------------------------------------------------------------------------------
-const ECKEN_JE_TEIL = 20000; // mehr darf ein Teil nicht durchsuchen (citycore.js ECKEN_RATE)
+const ECKEN_JE_TEIL = 6000; // mehr darf ein Teil nicht durchsuchen (citycore.js ECKEN_RATE: 5.000, bis R84-A197 waren es 12.000)
 let gross = 0;
 {
   const neu = createCityKit(W); // (noch hat keiner seine Ecken geteilt)

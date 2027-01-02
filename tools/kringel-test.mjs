@@ -155,7 +155,7 @@ const drehung = (S, a = 0, b = S.length - 1) => S.slice(a + 1, b + 1).reduce((w,
       kreuz = null;
     }
   }
-  for (let k = 0; k < 14; k++) fahrt(100 + k);
+  for (let k = 0; k < 24; k++) fahrt(100 + k);
   // im Linksverkehr führt nur ein Weg zu einem Ort durch eine Schleife: am Kreuz Warrington von der M6 auf die M62
   fahrt(1, ['Perth (Schottland)', 'Liverpool']);
   assert(abstand.length > 100 && schleifen > 20, `zu wenig gefahren: ${abstand.length} Wechsel, ${schleifen} Schleifen`);

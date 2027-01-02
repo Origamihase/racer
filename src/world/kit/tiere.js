@@ -10,7 +10,7 @@
 // Die Tiere der Weiden (weidetiere.js) näht ein eigenes Modul aus denselben Teilen.
 import * as THREE from 'three';
 import { FIGUR } from '../../curve.js';
-import { ohneWurf } from '../../util.js';
+import { amStueck, ohneWurf } from '../../util.js';
 import { FAR_LAYER } from '../farshadow.js';
 import { CITY, PAL, lin, mix, rng } from './citycore.js';
 import { FACH, Netz } from './figur.js';
@@ -689,9 +689,15 @@ const SCHNITTE = {
 export const TIERE = Object.keys(SCHNITTE);
 
 /** Das fertige Netz (figur.js Netz.fertig) eines Schnitts bau(N); mass: so viel gröber sind Flor und Stiche. */
-export function naehe({ bau, mass = 1 }) {
+export const naehe = (schnitt) => amStueck(naeheRaten(schnitt));
+/** naehe in Teilen (xxl/raten.js), wo bau ein Generator ist (weidetiere.js vierbeiner). */
+export function* naeheRaten({ bau, mass = 1 }) {
   const N = new Netz([[0, 0, 0]]);
-  bau(N);
+  const teile = bau(N);
+  if (teile?.next) {
+    yield* teile;
+    yield;
+  }
   // Der Stoff liegt im Maß eines Stofftiers zum Mitnehmen, das Tier steht in seiner eigenen Größe da
   N.p = N.p.map((v) => v / mass);
   N.naht = N.naht.map((v, i) => (i % 3 && v >= NAHT.keine ? v : v / mass));

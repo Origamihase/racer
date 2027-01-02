@@ -1410,7 +1410,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       // (nach dem Lied fragt nur, wer eins hört: Code-Audit 11 R76-A2, 24.12.2026)
       [/\b(läuft|spielt)\b.*\bRadio\?/, ['radio']],
       // (der Chat bietet gerade – offen heißt nur, dass er darf: Code-Audit 11 R76-A6, 24.12.2026)
-      [/\bbietet schon wieder\b|\bGebote laufen\b|^Neues Gebot\b|\bnicht retten vor Vorschlägen\b/, ['offen', 'geboten']],
+      [/\bbietet schon wieder\b|\bGebote laufen\b|^Neues Gebot\b|\bnicht retten vor Vorschlägen\b|\beng da oben\b/, ['offen', 'geboten']],
       [/^Keine Ideen\?/, ['offen', 'ungeboten']],
       // (den Anlass, unter dem das Sprachstudio das sagt, tragen auch gewöhnliches Überholen und die Leitplanke: Code-Audit
       // 11 R78-A12 und R78-A13, 24.12.2026)

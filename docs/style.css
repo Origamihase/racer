@@ -206,7 +206,7 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
 .top-strip:has(> .notice > .toast) .navi-line.wrap > .navi-bid { display: none; }
 /* neues Ziel oder Ankunft: Die Zeile sagt es selbst und leuchtet dafür kurz golden (ui.js naviNews) */
 .navi-line.news { border-color: rgba(255, 215, 106, 0.9); box-shadow: 0 0 18px rgba(255, 200, 80, 0.45); animation: newsin 0.5s cubic-bezier(.2,1.5,.4,1); }
-.navi-line.news > .navi-target { color: #ffe9ad; font-weight: 700; }
+.navi-line.news .navi-target { color: #ffe9ad; }
 @keyframes newsin { from { transform: scale(0.92); } }
 /* zweite Reihe: Navi-Ansage der Ansichten ohne Mittelbildschirm und der Balken der linken Spur, nebeneinander – passen
    beide nicht in eine Zeile, rückt der Balken unter die Ansage (Code-Audit 11 R55-G1, 20.12.2026: In 722 bis 850 px
