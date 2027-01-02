@@ -1,5 +1,11 @@
 # Übergabe für Claude Code
 
+## Ladestrom auf halbe Cent prüfen · #543
+
+Bei 78 % Rest im 75-kWh-Akku kostete das Vollladen in Auerswalde 8,08 € statt 8,09 €. Bei der Umrechnung in Cent wurde aus 808,5 durch Gleitkommaarithmetik ein Wert knapp darunter. Das betraf auch den Zwischenstand. `ladeKosten` und `ladeBetrag` gleichen diese Ungenauigkeit beim Runden der Energiemenge und der Beträge in Euro und Landeswährung aus. Bisher gebuchte Beträge bleiben erhalten.
+
+`ladepreis-test` rechnet unabhängig mit ganzen Einheiten. Auf `6b4018a0` scheiterten sieben Prüfungen, darunter die Abrechnung beim Beenden und James’ Nachricht in Franken. Mit der Korrektur stimmen 134.000 Rechnungen zu 125 Tarifen. [Reproduktion](https://github.com/Origamihase/racer/issues/543#issuecomment-8302860232). Offen bleibt die getrennt gemeldete [Anzeige im Abspann bei einem Wechsel zwischen NOK und SEK](https://github.com/Origamihase/racer/issues/543#issuecomment-8302937602).
+
 ## Liedwechsel und Empfang im Radio · #541
 
 Wenn der Stream während der Abschlussansage endete oder neu begann, konnte der Rückruf die Ansage des nächsten Liedes noch für den alten Stream planen. Das Radio wartete dann bis zu 45 Sekunden. Beim Streamwechsel gibt der Rückruf das Lied jetzt direkt frei. Nach genau einer Minute Empfang bleibt die Adresse eines Live-Senders trotz Rundungsfehler erhalten.
