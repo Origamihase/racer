@@ -4,7 +4,7 @@
 //
 // Gemessen wird die mittlere Dauer von 40 Bildern. Ist sie länger als 1/45 s, spart das Spiel zuerst, wo man es kaum
 // sieht – die Welt im Rückspiegel nur jedes zweite, dann jedes dritte Bild (AUTO_MIRROR), ab Stufe 2 das Seitenfenster
-// der Facecam gemalt statt gefilmt (main.js sideOn) –, und erst danach an der Schärfe des ganzen Bilds (pixelRatio, in
+// der Facecam ohne eigene Kamera (main.js sideOn) –, und erst danach an der Schärfe des ganzen Bilds (pixelRatio, in
 // Schritten von 0,12 bis hinab auf 0,55).
 //
 // Zurück kommt alles in umgekehrter Reihenfolge. Früher erst über 75 Bildern je Sekunde: Das erreicht ein Bildschirm

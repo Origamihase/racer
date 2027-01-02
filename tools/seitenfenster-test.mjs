@@ -11,6 +11,9 @@
 // 4. Vorn am Wagen ist vorn im Bild.
 // 5. Im Linksverkehr (die Welt ist dann gespiegelt) zeigt es dasselbe, seitenverkehrt zurückgedreht.
 // 6. Die Kabine ist dicht: Oberhalb der Rückbank geht kein Blick an ihr vorbei ins Leere.
+// 7. Ohne Seitenkamera (Qualität „niedrig“, „Auto“ auf langsamen Geräten) steht dort ein Stück aus dem Bild des Rückspiegels,
+//    und auch das füllt die Scheibe, ist nicht verzerrt und hat seinen Horizont auf Augenhöhe. (Bis zum 2.1.2027 zog dann eine
+//    gemalte Wiese mit Weidezaun vorbei, auch mitten in der Stadt, nachts und im Schnee.)
 import { readFileSync } from 'node:fs';
 import { THREE } from './lib/xxlwelt.mjs'; // (samt Zeichenflächen mit Bilddaten für die Texturen)
 import { bildpunkt } from './lib/glsl.mjs';
@@ -41,17 +44,22 @@ const stellen = new Function('sideCam', 'localToWorld', 'tmpV2', 'EYE', 'SPIEGEL
 const welt = {};
 const grafik = { render: (_, k) => (grafik.projektion = k.projectionMatrix.clone()), renderBufferDirect() {}, state: { setMaterial() {} } };
 installSpiegelRender(grafik, welt);
+/** Die Richtung in der Welt an der Stelle [x, y] (0 … 1) des Bilds einer Kamera. */
+const durch = (kamera) => {
+  kamera.updateMatrixWorld(true);
+  grafik.render(welt, kamera);
+  const zurueck = kamera.matrixWorld.clone().multiply(grafik.projektion.clone().invert());
+  const ort = kamera.position.clone();
+  return ([x, y]) => new THREE.Vector3(2 * x - 1, 2 * y - 1, 0.5).applyMatrix4(zurueck).sub(ort).normalize();
+};
 /** Die Seitenkamera stellen wie im Spiel. Zurück: Richtung in der Welt an der Stelle [x, y] (0 … 1) ihres Bilds. */
 const seite = (links) => {
   const vorher = SPIEGEL.on;
   SPIEGEL.on = links;
   stellen(sideCam, (v) => v, new THREE.Vector3(), { x: -0.38, y: 1.2, z: 0.3 }, SPIEGEL);
-  sideCam.updateMatrixWorld(true);
-  grafik.render(welt, sideCam);
+  const r = durch(sideCam);
   SPIEGEL.on = vorher;
-  const zurueck = sideCam.matrixWorld.clone().multiply(grafik.projektion.clone().invert());
-  const ort = sideCam.position.clone();
-  return ([x, y]) => new THREE.Vector3(2 * x - 1, 2 * y - 1, 0.5).applyMatrix4(zurueck).sub(ort).normalize();
+  return r;
 };
 const richtung = seite(false);
 
@@ -64,10 +72,12 @@ f.scene.traverse((o) => {
   if (o.isMesh && o.material === f.winMat) scheibe = o;
 });
 const shader = bildpunkt(f.winMat.fragmentShader.replace(/^\s+/gm, '')); // (Funktionen sucht er am Zeilenanfang)
-/** Welche Stelle des Bilds der Seitenkamera steht an der Stelle [u, v] der Scheibe? (Das Bild zeigt hier seine eigenen Maße.) */
-const stelle = ([u, v]) => {
+const ORT = ([x, y]) => [x, y, 1, 1]; // (ein Bild, das seine eigenen Maße zeigt)
+const LEER = () => [NaN, NaN, NaN, 1];
+/** Welche Stelle des Bilds der Seitenkamera (ohne sie: des Rückspiegels) steht an der Stelle [u, v] der Scheibe? */
+const stelle = ([u, v], uWorld = 1) => {
   const c = shader({
-    vUv: [u, v], tWorld: ([x, y]) => [x, y, 1, 1], tFar: () => [0, 0, 0, 1], tNear: () => [0, 0, 0, 0], uScroll: [0, 0], uLight: 1, uWorld: 1, uRain: 0, uFlocken: 0, uDrift: 0, uTag: 1,
+    vUv: [u, v], tWorld: uWorld ? ORT : LEER, uWorld, tSpiegel: uWorld ? LEER : ORT, uSpiegel: f.winMat.uniforms.uSpiegel.value.toArray(), uRain: 0, uFlocken: 0, uDrift: 0, uTag: 1,
   });
   return [c[0] / c[2], c[1] / c[2]];
 };
@@ -129,12 +139,13 @@ ok(gesehen.length > 250 && gesehen.some((g) => g.ort.y < 0.56) && gesehen.some((
 }
 
 // --- 3. Der Horizont, 4. vorn ist vorn ---------------------------------------------------------------------------------------
-{
-  const auge = f.camera.position.y;
-  const [y0, v0] = [P.getY(0), UV.getY(0)];
+const auge = f.camera.position.y;
+const uv = (y, z) => {
   const [z0, u0] = [P.getZ(0), UV.getX(0)];
   const su = Math.sign((UV.getX(P.count - 1) - u0) * (P.getZ(P.count - 1) - z0)) || -1;
-  const uv = (y, z) => [u0 + (su * (z - z0)) / mU, v0 + (y - y0) / mV];
+  return [u0 + (su * (z - z0)) / mU, UV.getY(0) + (y - P.getY(0)) / mV];
+};
+{
   ok(gesehen.every((g) => Math.hypot(...uv(g.ort.y, g.ort.z).map((w, k) => w - g.uv[k])) < 1e-3), 'Der Maßstab der Scheibe stimmt nicht mit ihren Ecken überein');
   for (const z of [0.1, -0.3, -0.8]) {
     const r = richtung(stelle(uv(auge, z)));
@@ -171,6 +182,46 @@ ok(gesehen.length > 250 && gesehen.some((g) => g.ort.y < 0.56) && gesehen.some((
     return o.y + (d.y * (-1.26 - o.z)) / d.z > bank;
   });
   ok(!oben.length, `${oben.length} Strahlen gehen an der Kabine vorbei ins Leere, etwa bei Bildpunkt ${oben[0]} von ${B} × ${H}`);
+}
+
+// --- 7. Ohne Seitenkamera: der Rückspiegel -----------------------------------------------------------------------------------
+{
+  const [wie] = main.match(/const rearCam = new THREE\.PerspectiveCamera\(.*?\);/);
+  const rearCam = new Function('THREE', `${wie}\nreturn rearCam;`)(THREE);
+  const stelleSpiegel = bild.match(/rearCam\.position\.copy\(.*\n\s*rearCam\.lookAt\(.*/)[0];
+  new Function('rearCam', 'localToWorld', 'tmpV2', stelleSpiegel)(rearCam, (v) => v, new THREE.Vector3());
+  ok(/facecam\.setRearView\(mirrorRT\.texture, rearCam\)/.test(main), 'main.js: Die Facecam bekommt das Bild des Rückspiegels ohne seine Kamera');
+  f.setRearView(new THREE.Texture(), rearCam);
+  const r = durch(rearCam);
+  const rand = gesehen.filter((g) => !stelle(g.uv, 0).every((w) => w > 0 && w < 1));
+  ok(!rand.length, `Ohne Seitenkamera ist auf ${rand.length} von ${gesehen.length} Stellen der Scheibe das Bild des Rückspiegels zu Ende`);
+  // eine Hauswand längs der Straße, 10 m links vom Wagen: wo trifft sie der Blick durch die Scheibe?
+  const wand = (p) => {
+    const d = r(stelle(p, 0));
+    const weit = (-10 - rearCam.position.x) / d.x;
+    return weit > 0 ? [rearCam.position.z + d.z * weit, rearCam.position.y + d.y * weit] : [NaN, NaN];
+  };
+  const e = 1e-3;
+  let min = Infinity;
+  let max = 0;
+  for (const { uv: [u, v] } of gesehen) {
+    const breit = Math.abs(wand([u + e, v])[0] - wand([u - e, v])[0]) / mU;
+    const hoch = Math.abs(wand([u, v + e])[1] - wand([u, v - e])[1]) / mV;
+    min = Math.min(min, hoch / breit);
+    max = Math.max(max, hoch / breit);
+  }
+  ok(min > 0.95 && max < 1.05, `Ohne Seitenkamera sind Hauswände im Seitenfenster verzerrt: ${min.toFixed(2)}- bis ${max.toFixed(2)}-mal so hoch wie breit`);
+  for (const z of [0.1, -0.3, -0.8]) {
+    const h = grad(Math.asin(r(stelle(uv(auge, z), 0)).y));
+    ok(Math.abs(h) < 0.6, `Ohne Seitenkamera zeigt das Seitenfenster auf Augenhöhe (z = ${z}) nicht den Horizont, sondern ${h.toFixed(1)}° davon`);
+  }
+  const [vorn, hinten] = [0.1, -0.8].map((z) => wand(uv(auge, z))[0]);
+  ok(vorn > 0 && vorn < hinten, `Ohne Seitenkamera steht im Seitenfenster vorn, was ${vorn?.toFixed(1)} m hinter dem Wagen ist, und hinten ${hinten?.toFixed(1)} m`);
+  SPIEGEL.on = true;
+  const l = durch(rearCam);
+  SPIEGEL.on = false;
+  ok(gesehen.every((g) => l(stelle(g.uv, 0)).x > 0), 'Im Linksverkehr zeigt das Seitenfenster ohne Seitenkamera die falsche Straßenseite');
+  ok(!/gemalt|tFar|tNear/.test(f.winMat.fragmentShader), 'Im Seitenfenster zieht wieder eine gemalte Landschaft vorbei');
 }
 
 console.log(fails ? `${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `${checks} Prüfungen, alles in Ordnung`);
