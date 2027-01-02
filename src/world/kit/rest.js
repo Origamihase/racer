@@ -1214,10 +1214,10 @@ function baeumchen(b) {
   });
 }
 defs.ladepark_baeume = {
-  kind: 'rest', far: true,
+  // (ein Teil des Parks, ohne w und d: Der Ortsplan kennt ihn nicht)
+  kind: 'part', far: true,
   make(b) {
     baeumchen(b);
-    // (ohne w und d: Der Ortsplan kennt ihn nicht, sein Platz gehört dem Park)
     return { h: 3.6, laubform: baeumchen };
   },
 };
