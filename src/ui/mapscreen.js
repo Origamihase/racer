@@ -557,7 +557,9 @@ export class MapScreen {
     e.preventDefault();
     const [x, y] = this.local(e);
     const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
-    this.zoomBy(Math.exp(-clamp(d, -400, 400) * 0.0022), x, y);
+    // Zwei Finger auf dem Touchpad meldet jeder Browser als Rad mit Strg, und zwar hundertmal den Logarithmus ihrer Spreizung:
+    // Die Karte folgt ihnen genau. (Eine Maus mit gedrückter Strg-Taste meldet je Raste weit mehr, darum höchstens 40.)
+    this.zoomBy(Math.exp(e.ctrlKey ? -clamp(d, -40, 40) / 100 : -clamp(d, -400, 400) * 0.0022), x, y);
   }
   /** Tasten (von Menus.onKey weitergereicht). Liefert true, wenn die Karte die Taste genommen hat. */
   onKey(e) {

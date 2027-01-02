@@ -198,6 +198,30 @@ assert.ok(durchquert.size >= 3, 'Nur ' + durchquert.size + ' Namen auf den Route
   assert.deepEqual(breit, [1280, 1920, 2560, 2560, 1280], 'Karte folgt der Punktdichte nicht');
 }
 
+// Zwei Finger auf dem Touchpad: Der doppelte Abstand vergrößert die Karte aufs Doppelte, egal in wie vielen Schritten. So meldet
+// es Chromium, als Rad mit Strg (Audit 11, R84-A217, 2.1.2027: Sie wuchs nur um ein Sechstel). Die Maus zoomt wie bisher.
+{
+  const rad = (folge, extra) => {
+    const m = new MapScreen();
+    m.canvas = node('canvas');
+    m.root = { getBoundingClientRect: () => ({ width: 1280, height: 720 }) };
+    m.updateTripLabels();
+    m.resize();
+    const vorher = m.scale;
+    m.local = () => [640, 420];
+    for (const deltaY of folge) m.wheel({ deltaY, deltaMode: 0, preventDefault() {}, ...extra });
+    return m.zoom.target / vorher;
+  };
+  for (const schritte of [4, 15, 60]) {
+    for (const k of [2, 0.7]) {
+      const ist = rad(Array.from({ length: schritte }, () => (-100 * Math.log(k)) / schritte), { ctrlKey: true });
+      assert.ok(Math.abs(ist / k - 1) < 1e-9, `Finger auf das ${k}-fache in ${schritte} Schritten: Karte × ${ist.toFixed(3)}`);
+    }
+  }
+  assert.ok(Math.abs(rad([-100], {}) - Math.exp(0.22)) < 1e-9);
+  assert.ok(rad([-120], { ctrlKey: true }) < 1.5, 'Maus mit Strg zoomt zu weit');
+}
+
 const navi = new NaviScreen();
 const p = { x: 3, y: 1 };
 assert.equal(navi.routeDistance2({ pts: [0, 0, 5, 0] }, p), 1);
