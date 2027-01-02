@@ -515,7 +515,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     terminal: ['faehre_heck', 'faehre_bug', 'terminalhaus', 'checkin_kabine'],
     landmarks: ['ffmSkyline', 'nycSkyline', 'chicagoSkyline', 'elbphilharmonie', 'dortmunderU', 'kielFaehre', 'neuesRathaus', 'operaOslo', 'pragerBurg', 'schloss', 'bremerRathaus', 'kurhaus',
       'fernsehturmBerlin', 'rheinturm', 'fernsehturmStuttgart', 'olympiaturm', 'eiffelturm', 'tokioTurm', 'atomium',
-      'platz-Bilbao', 'platz-Malmö', 'platz-Osaka', 'platz-Vancouver', 'platz-Warschau', 'platz-Friedrichshafen', 'platz-Alsdorf', 'platz-Seattle'],
+      'platz-Bilbao', 'platz-Malmö', 'platz-Osaka', 'platz-Vancouver', 'platz-Warschau', 'platz-Friedrichshafen', 'platz-Seattle'],
   };
   // (Bei Türmen, Foyers und am Rasthaus ist nur die eine Glasfront da, und die leuchtet ganz.)
   const GANZ = new Set(['rasthof_pavilion', 'operaOslo', 'fernsehturmBerlin', 'rheinturm', 'fernsehturmStuttgart', 'olympiaturm', 'eiffelturm', 'atomium', 'platz-Bilbao']);

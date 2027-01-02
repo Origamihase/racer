@@ -57,7 +57,8 @@ for (const ort of places) for (const { name } of landmarkFor(ort)) {
   }
 }
 for (const ort of [...kugel, 'Königsbrunn', 'Bad Salzig', 'Bonn', 'Bayreuth', 'Witzenhausen', 'Warder', 'Norderstedt', 'Illertissen',
-  'Lahnau', 'Langgöns', 'Lügde', 'Mogendorf', 'Monheim', 'Mülheim an der Ruhr', 'Neustadt-Glewe']) {
+  'Lahnau', 'Langgöns', 'Lügde', 'Mogendorf', 'Monheim', 'Mülheim an der Ruhr', 'Neustadt-Glewe', 'Bad Homburg vor der Höhe', 'Elend',
+  'Elmshorn', 'Gründau', 'Schlüchtern', 'Schneverdingen', 'Wächtersbach']) {
   assert.ok(gewechselt.has(ort), ort + ' fehlt der Blattfall');
 }
 

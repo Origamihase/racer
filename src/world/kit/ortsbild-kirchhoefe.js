@@ -10,9 +10,9 @@ import { davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
 import { langdach } from './ortsbild-landkirchen.js';
 import { sprossenfenster, walmdach } from './ortsbild-tuerme.js';
-import { acht, bogen, golduhr, seiten, vier } from './ortsbild-turmkirchen.js';
+import { bogen, golduhr, seiten } from './ortsbild-turmkirchen.js';
 import { ballTree } from './parts.js';
-import { loft } from './wahrzeichen-formen.js';
+import { acht, loft, vier } from './wahrzeichen-formen.js';
 import { blueht, kastenton } from './winterblumen.js';
 
 const { PI } = Math;

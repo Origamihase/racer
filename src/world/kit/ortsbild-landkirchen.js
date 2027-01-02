@@ -7,15 +7,12 @@ import { mix } from './citycore.js';
 import { arch, clock } from './haus-bau.js';
 import { davorFrei, teil } from './ortsbild-bau.js';
 import { busch } from './ortsbild-fels.js';
-import { loft, ngon } from './wahrzeichen-formen.js';
+import { acht, loft, vier } from './wahrzeichen-formen.js';
 
-const { abs, cos, sin, max, min, PI } = Math;
+const { abs, cos, sin, min, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const dunkel = mix(P.ink, P.glassDark, 0.35);
-const acht = (r, x, z) => ngon(8, r / cos(PI / 8), PI / 8, 0, 0, x, z);
-/** Viereck, dessen acht Punkte zu denen von acht passen. */
-const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => { const k = r / max(abs(u), abs(v)); return [x + u * k, z + v * k]; });
 
 // ==== Marktkirche zum Heiligen Geist, Clausthal ===========================================================================================
 const blau = mix(HAFEN.tuerkis, P.skyTop, 0.42);
@@ -29,21 +26,21 @@ const sockelstein = mix(STEIN.gelbsand, STEIN.bruch, 0.45);
 function sprossen(b, x, y, w, h, n, m) {
   const { F, G, lod } = b;
   F.box(x, y - 0.12, 0.02, w + 0.3, h + 0.24, 0.1, FASSADE.weiss, { skip: 'k', bottom: true });
-  G.rect(x, y, 0.075, w, h, dunkel, { licht: b.brennt(x, y) });
-  for (let i = 1; i < n; i++) F.rect(x - w / 2 + i * w / n, y, 0.085, n > 4 && i === n / 2 ? 0.2 : 0.07, h, FASSADE.weiss);
-  if (!lod) for (let i = 1; i < m; i++) F.rect(x, y + i * h / m - 0.03, 0.09, w, 0.06, FASSADE.weiss);
+  G.rect(x, y, 0.08, w, h, dunkel, { licht: b.brennt(x, y) });
+  for (let i = 1; i < n; i++) F.rect(x - w / 2 + i * w / n, y, 0.111, n > 4 && i === n / 2 ? 0.2 : 0.07, h, FASSADE.weiss);
+  if (!lod) for (let i = 1; i < m; i++) F.rect(x, y + i * h / m - 0.03, 0.115, w, 0.06, FASSADE.weiss);
 }
 /** Wand aus waagrechten Brettern: je Lage eine dunkle Fuge. */
 function bretterwand(b, x, y0, y1, w, z, d) {
   b.F.box(x, y0, z - d / 2, w, y1 - y0, d, blau, { skip: 'b' });
-  if (!b.lod) for (let y = y0 + 0.42; y < y1 - 0.1; y += 0.42) b.F.rect(x, y, z + 0.012, w, 0.035, fuge);
+  if (!b.lod) for (let y = y0 + 0.42; y < y1 - 0.1; y += 0.42) b.F.rect(x, y, z + 0.02, w, 0.035, fuge);
 }
 /** Gaube mit kleinem Satteldach, ihr Fenster bei z. */
 function gaube(b, x, y, z, w = 1.05) {
   const { F } = b;
   F.box(x, y, z - 0.9, w, 1.05, 1.8, grauholz, { skip: 'b' });
   F.box(x, y + 0.28, z + 0.01, w * 0.66, 0.66, 0.06, FASSADE.weiss, { skip: 'k', bottom: true });
-  if (!b.lod) { F.rect(x - w * 0.15, y + 0.33, z + 0.05, w * 0.24, 0.56, dunkel); F.rect(x + w * 0.15, y + 0.33, z + 0.05, w * 0.24, 0.56, dunkel); }
+  if (!b.lod) { F.rect(x - w * 0.15, y + 0.33, z + 0.06, w * 0.24, 0.56, dunkel); F.rect(x + w * 0.15, y + 0.33, z + 0.06, w * 0.24, 0.56, dunkel); }
   b.dach(() => F.extrude([[x - w * 0.75, y + 0.98], [x + w * 0.75, y + 0.98], [x, y + 1.62]], z - 1.6, z + 0.2, zinkdach));
 }
 /** Bauchige Haube über einer offenen Laterne, oben die goldene Kugel mit der Fahne. */
@@ -89,7 +86,7 @@ export const marktkircheClausthal = davorFrei(teil(43, 17, 21.5, b => {
   };
   b.dach(() => dach());
   bretterwand(b, -3.45, 9, 10.75, 17.1, vorn - 2.35, 0.6);
-  F.box(-3.45, 10.5, vorn - 2.3, 17.1, 0.24, 0.3, FASSADE.weiss, { skip: 'k', bottom: true });
+  F.box(-3.45, 10.5, vorn - 2.3, 17.3, 0.24, 0.3, FASSADE.weiss, { skip: 'k', bottom: true });
   F.box(links - 0.02, traufe, vorn - 1.5, 0.14, 2.2, 3, grauholz, { skip: 'b' });
   // Stehfalze laufen von der Traufe zum First
   if (!lod) for (let i = 0; i < 27; i++) {
@@ -103,7 +100,7 @@ export const marktkircheClausthal = davorFrei(teil(43, 17, 21.5, b => {
     // Die hohen Fenster, links einzeln, rechts zu zweit
     for (const x of [-11.1, -8.5, -6.3, -3.9, -1.3, 0.9]) sprossen(b, x, 3.2, 0.9, 3.5, 2, 6);
     for (const [x, w] of [[-16.2, 1.5], [6.7, 2.2], [11.7, 1], [14.3, 1], [17.6, 2.3]]) sprossen(b, x, 3.2, w, 3.4, w > 2 ? 6 : w > 1.2 ? 4 : 2, 6);
-    b.at(0, 0, -2.33, 0, () => { for (const [x, n] of [[-9.2, 2], [-7, 2], [-4, 4], [-0.9, 2], [1.1, 1]]) for (let i = 0; i < n; i++) { F.box(x + (i - (n - 1) / 2) * 0.72, 9.45, 0.02, 0.58, 0.7, 0.06, FASSADE.weiss, { skip: 'k', bottom: true }); F.rect(x + (i - (n - 1) / 2) * 0.72, 9.53, 0.06, 0.42, 0.54, dunkel); } });
+    b.at(0, 0, -2.33, 0, () => { for (const [x, n] of [[-9.2, 2], [-7, 2], [-4, 4], [-0.9, 2], [1.1, 1]]) for (let i = 0; i < n; i++) { F.box(x + (i - (n - 1) / 2) * 0.72, 9.45, 0.02, 0.58, 0.7, 0.06, FASSADE.weiss, { skip: 'k', bottom: true }); F.rect(x + (i - (n - 1) / 2) * 0.72, 9.53, 0.075, 0.42, 0.54, dunkel); } });
     for (const x of lod ? [] : [-10.1, 0.1, 12.95]) F.cyl(x, 1, 0.16, 0.07, 0.07, 6, DECKE.blech, { seg: 5 });
   });
   // Zwei Treppenhäuser mit dem Obergeschoss aus dunklem Holz und dem runden Dach, davor Stufen
@@ -116,7 +113,7 @@ export const marktkircheClausthal = davorFrei(teil(43, 17, 21.5, b => {
     b.dach(() => F.extrude([...bogen, [x - 2.1, 9.35], [x + 2.1, 9.35]], z - 4.6, z + 0.32, grauholz));
     F.ball(x, 11.12, z + 0.1, 0.17, P.gold, { ws: 6, hs: 5 });
     b.at(x, 0, z, 0, () => {
-      for (const u of [-0.65, 0.65]) { F.box(u, 7.85, 0.12, 0.86, 1.25, 0.08, FASSADE.weiss, { skip: 'k', bottom: true }); F.rect(u, 7.95, 0.17, 0.66, 1.05, dunkel); if (!lod) { F.rect(u, 7.95, 0.18, 0.07, 1.05, FASSADE.weiss); F.rect(u, 8.45, 0.18, 0.66, 0.07, FASSADE.weiss); } }
+      for (const u of [-0.65, 0.65]) { F.box(u, 7.85, 0.12, 0.86, 1.25, 0.08, FASSADE.weiss, { skip: 'k', bottom: true }); F.rect(u, 7.95, 0.18, 0.66, 1.05, dunkel); if (!lod) { F.rect(u, 7.95, 0.2, 0.07, 1.05, FASSADE.weiss); F.rect(u, 8.45, 0.2, 0.66, 0.07, FASSADE.weiss); } }
       sprossen(b, x < 0 ? 0.6 : -0.7, 5.2, 0.75, 1.1, 2, 2);
     });
     for (let i = 0; i < 5; i++) F.box(x - 1.1, 0, z + 0.3 + (4 - i) * 0.34, 1.8, 0.24 * (i + 1), 0.36, sockelstein, { skip: 'bk' });
@@ -135,13 +132,13 @@ export const marktkircheClausthal = davorFrei(teil(43, 17, 21.5, b => {
   // Der Dachreiter mit der Uhr
   const rx = -12.7;
   F.box(rx, 11.6, mitte + 1, 2.7, 4, 2.7, grauholz, { skip: 'b' });
-  b.at(rx, 0, mitte + 2.36, 0, () => { F.box(0, 12.95, 0, 1.45, 1.45, 0.08, P.ink, { skip: 'k', bottom: true }); b.at(0, 0, 0.05, 0, () => { F.extrude(Array.from({ length: 12 }, (_, i) => { const a = i * PI / 6; return [cos(a) * 0.6, 13.68 + sin(a) * 0.6]; }), 0, 0.01, P.gold, { ...EBEN, holes: [Array.from({ length: 12 }, (_, i) => { const a = i * PI / 6; return [cos(a) * 0.48, 13.68 + sin(a) * 0.48]; })] }); F.rod([0, 13.68, 0.03], [0, 14.1, 0.03], 0.035, P.gold, { seg: 4 }); F.rod([0, 13.68, 0.03], [-0.26, 13.84, 0.03], 0.035, P.gold, { seg: 4 }); }); for (const u of [-0.8, -0.27, 0.27, 0.8]) { F.box(u, 14.7, 0.01, 0.42, 0.55, 0.05, FASSADE.weiss, { skip: 'k', bottom: true }); F.rect(u, 14.78, 0.045, 0.28, 0.39, dunkel); } });
+  b.at(rx, 0, mitte + 2.36, 0, () => { F.box(0, 12.95, 0, 1.45, 1.45, 0.08, P.ink, { skip: 'k', bottom: true }); b.at(0, 0, 0.05, 0, () => { F.extrude(Array.from({ length: 12 }, (_, i) => { const a = i * PI / 6; return [cos(a) * 0.6, 13.68 + sin(a) * 0.6]; }), 0, 0.01, P.gold, { ...EBEN, holes: [Array.from({ length: 12 }, (_, i) => { const a = i * PI / 6; return [cos(a) * 0.48, 13.68 + sin(a) * 0.48]; })] }); F.rod([0, 13.68, 0.03], [0, 14.1, 0.03], 0.035, P.gold, { seg: 4 }); F.rod([0, 13.68, 0.03], [-0.26, 13.84, 0.03], 0.035, P.gold, { seg: 4 }); }); for (const u of [-0.8, -0.27, 0.27, 0.8]) { F.box(u, 14.7, 0.01, 0.42, 0.55, 0.05, FASSADE.weiss, { skip: 'k', bottom: true }); F.rect(u, 14.78, 0.056, 0.28, 0.39, dunkel); } });
   laterne(b, rx, 15.55, mitte + 1, 1.15, 1.9);
   // Der Glockenturm steht links hinter dem Schiff, sein breiter Bauch ist mit Zink gedeckt
   const [tx, tz] = [-18.3, -8.6];
   bretterwand(b, tx, 0, 10.9, 5.6, tz + 2.8, 5.6);
   bretterwand(b, -21, 0, 9.4, 0.9, tz + 2.2, 4);
-  for (const u of [-1.2, 1.2]) F.rect(tx + u, 9.6, tz + 2.83, 0.9, 0.7, FASSADE.weiss);
+  for (const u of [-1.2, 1.2]) F.rect(tx + u, 9.6, tz + 2.84, 0.9, 0.7, FASSADE.weiss);
   b.dach(() => loft(F, [[vier(3.05, tx, tz), 10.9], [acht(2.72, tx, tz), 11.3], [acht(3.02, tx, tz), 12.2], [acht(3, tx, tz), 13.1], [acht(2.5, tx, tz), 14.2], [acht(1.8, tx, tz), 15], [acht(1.35, tx, tz), 15.6]], zinkdach, { smooth: 2, bottom: true }));
   laterne(b, tx, 15.55, tz, 1.25, 1.85);
 }));
@@ -202,18 +199,18 @@ export const marienmuenster = davorFrei(teil(38, 17, 44.5, b => {
       F.extrude(oval(1.35), 0, 0.14, muensterweiss, { caps: 'f' });
       G.extrude(oval(1.08), 0.145, 0.15, mix(dunkel, FASSADE.schiefer, 0.55), { ...EBEN, licht: b.brennt(s, 5) });
       F.box(0, 1, 0.04, 1.5, 1.6, 0.1, feldgrau, { skip: 'k', bottom: true });
-      if (!lod) for (let i = 1; i < 5; i++) F.rect(0, 8.1 + i * 0.92, 0.13, 1.45, 0.06, feldgrau);
+      if (!lod) for (let i = 1; i < 5; i++) F.rect(0, 8.1 + i * 0.92, 0.15, 1.45, 0.06, feldgrau);
     });
   });
   b.at(0, 0, z, 0, () => {
     // Das mittlere Fenster, darunter das Portal aus rötlichem Stein mit dem gebogenen Giebel
     F.box(0, 7.6, 0.04, 2.9, 5.8, 0.14, muensterweiss, { skip: 'k', bottom: true });
     G.rect(0, 7.9, 0.14, 2.3, 5.3, mix(dunkel, FASSADE.schiefer, 0.55), { licht: true });
-    if (!lod) { for (let i = 1; i < 6; i++) F.rect(0, 7.9 + i * 0.88, 0.15, 2.3, 0.06, feldgrau); for (const u of [-0.5, 0.5]) F.rect(u, 7.9, 0.15, 0.06, 5.3, feldgrau); }
+    if (!lod) { for (let i = 1; i < 6; i++) F.rect(0, 7.9 + i * 0.88, 0.17, 2.3, 0.06, feldgrau); for (const u of [-0.5, 0.5]) F.rect(u, 7.9, 0.17, 0.06, 5.3, feldgrau); }
     const n = lod ? 5 : 10;
     F.extrude([[-1.75, 0], [1.75, 0], [1.75, 5.5], ...arch(0, 3.5, 5, 2.4, n).slice(2), [-1.75, 5.5]], 0, 0.42, rosastein, { caps: 'f' });
     F.extrude([...arch(0, 4.1, 6.6, 1.5, n).slice(2), ...arch(0, 3.7, 6.35, 1.4, n).slice(2).reverse()], 0, 0.75, muensterweiss, { caps: 'f' });
-    F.extrude(arch(0, 2.35, 0.25, 4.5, n), 0.425, 0.43, mix(dunkel, FASSADE.schiefer, 0.3), EBEN);
+    F.extrude(arch(0, 2.35, 0.25, 4.5, n), 0.425, 0.44, mix(dunkel, FASSADE.schiefer, 0.3), EBEN);
     F.box(0, 0.25, 0.44, 2.1, 3, 0.06, mix(LACK.graphit, FASSADE.blech, 0.35), { skip: 'k' });
     F.box(0, 0.25, 0.5, 0.08, 3, 0.03, P.ink, { skip: 'k' });
     F.ball(0, 6, 0.45, 0.55, muensterweiss, { ws: 9, hs: 7, laub: false });
@@ -273,7 +270,7 @@ export const marienmuenster = davorFrei(teil(38, 17, 44.5, b => {
     beide(s => { F.box(s * 1.85, 26, 0.08, 0.85, 6.1, 0.34, muensterweiss, { skip: 'k' }); F.box(s * 1.85, 31.2, 0.12, 1.1, 0.5, 0.44, muensterweiss, { skip: 'k', bottom: true }); });
     F.box(0, 26.1, 0.01, 2.6, 5.9, 0.08, feldgrau, { skip: 'k', bottom: true });
     F.extrude(arch(0, 1.75, 26.3, 3.9, lod ? 4 : 8), 0.05, 0.14, muensterweiss, { caps: 'f' });
-    F.extrude(arch(0, 1.3, 26.4, 3.6, lod ? 4 : 8), 0.145, 0.15, mix(HOLZ.dunkel, dunkel, 0.4), EBEN);
+    F.extrude(arch(0, 1.3, 26.4, 3.6, lod ? 4 : 8), 0.145, 0.165, mix(HOLZ.dunkel, dunkel, 0.4), EBEN);
     b.at(0, 0, 0.16, 0, () => clock(b, 0, 31.35, 0.95));
     F.extrude([[-2.9, 32.2], [-1.7, 32.2], [0, 33.5], [1.7, 32.2], [2.9, 32.2], [2.9, 32.75], [1.5, 32.9], [0, 34], [-1.5, 32.9], [-2.9, 32.75]], -0.1, 0.5, muensterweiss, { caps: 'f' });
   }));

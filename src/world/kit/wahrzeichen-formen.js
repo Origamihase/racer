@@ -67,6 +67,13 @@ export function ngon(n, R, a0 = 0, rc = 0, k = 2, cx = 0, cz = 0) {
   }
   return out;
 }
+/** Achteck um (x, z) mit einer Seite nach vorn, r von der Mitte bis zur Seite. */
+export const acht = (r, x, z) => ngon(8, r / Math.cos(Math.PI / 8), Math.PI / 8, 0, 0, x, z);
+/**
+ * Quadrat mit halber Seite r, dessen acht Punkte zu denen von acht passen: So geht ein quadratischer Turm in einen achteckigen Helm über.
+ * Je zwei Punkte liegen an einer Ecke, 2 % auseinander, damit keine Fläche entartet.
+ */
+export const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => [x + r * Math.sign(u) * (Math.abs(u) > Math.abs(v) ? 1 : 0.98), z + r * Math.sign(v) * (Math.abs(v) > Math.abs(u) ? 1 : 0.98)]);
 export const circle = (r, n, cx = 0, cz = 0) => ngon(n, r, 0, 0, 0, cx, cz);
 /** Halbkreisscheibe um (cx, cz): die gerade Seite liegt bei z = cz, der Bogen wölbt sich nach dir·z (±1). */
 export const halfDisc = (r, n, cx, cz, dir) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos((i / n) * Math.PI) * r, cz + dir * Math.sin((i / n) * Math.PI) * r]);

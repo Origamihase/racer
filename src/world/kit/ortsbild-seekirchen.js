@@ -7,17 +7,14 @@ import { arch, archWin, clock } from './haus-bau.js';
 import { bruchstein, davorFrei, klinker, sockelMitTor, teil } from './ortsbild-bau.js';
 import { fachwerk } from './ortsbild-fachwerk.js';
 import { ufer } from './ortsbild-hafenstadt.js';
-import { loft, ngon } from './wahrzeichen-formen.js';
+import { acht, loft, ngon, vier } from './wahrzeichen-formen.js';
 
-const { sin, cos, max, abs, PI } = Math;
+const { sin, cos, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const nacht = mix(P.ink, P.glassDark, 0.35);
 const schiefer = mix(DECKE.schiefer, P.ink, 0.12);
 const eck = (w, d, x, z) => [[x - w / 2, z + d / 2], [x + w / 2, z + d / 2], [x + w / 2, z - d / 2], [x - w / 2, z - d / 2]];
-const acht = (r, x, z) => ngon(8, r / cos(PI / 8), PI / 8, 0, 0, x, z);
-/** Viereck, dessen acht Punkte zu denen von acht passen. */
-const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => { const k = r / max(abs(u), abs(v)); return [x + u * k, z + v * k]; });
 /** Achteckige Haube aus Ringen [halbe Breite, Höhe] um (x, z), unten und oben geschlossen. */
 const haube = (b, [x, z], ringe, farbe) => b.dach(() => loft(b.F, ringe.map(([r, y]) => [acht(r, x, z), y]), farbe, { bottom: true, smooth: 1.2 }));
 /** An jeder der vier Seiten eines quadratischen Turms (halbe Breite r) außer hinten. */
@@ -210,7 +207,7 @@ export const pfarrkircheMellieha = davorFrei(teil(33, 17, 37, b => {
     F.box(m[0], y2 + 0.68, m[1], 5.4, 6.6, 5.4, kalk, { skip: 'b' });
     ringsum(b, m, 2.7, () => {
       F.extrude(arch(0, 2.6, y2 + 1.3, 4.7, lod ? 6 : 12), 0, 0.14, kalkhell, { caps: 'f' });
-      F.extrude(arch(0, 1.9, y2 + 1.31, 4.2, lod ? 6 : 12), 0.145, 0.155, nacht, EBEN);
+      F.extrude(arch(0, 1.9, y2 + 1.31, 4.2, lod ? 6 : 12), 0.145, 0.165, nacht, EBEN);
       if (!lod) F.lathe(0, y2 + 2.8, 0.22, [[0.55, 0], [0.42, 0.4], [0.32, 0.95], [0.1, 1.2]], P.brass, { seg: 8, bottom: true });
       for (const u of [-2.25, 2.25]) F.box(u, y2 + 0.7, 0.1, 0.7, 6.4, 0.24, kalkhell, { skip: 'kbt' });
     });

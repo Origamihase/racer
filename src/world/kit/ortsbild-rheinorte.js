@@ -8,16 +8,13 @@ import { davorFrei, teil } from './ortsbild-bau.js';
 import { fachwerk } from './ortsbild-fachwerk.js';
 import { krone } from './ortsbild-fels.js';
 import { ufer } from './ortsbild-hafenstadt.js';
-import { circle, loft, ngon, rrect } from './wahrzeichen-formen.js';
+import { acht, circle, loft, rrect, vier } from './wahrzeichen-formen.js';
 
-const { cos, max, abs, PI } = Math;
+const { cos, PI } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const nacht = mix(P.ink, P.glassDark, 0.35);
 const schiefer = mix(DECKE.schiefer, DECKE.schieferhell, 0.35);
-const acht = (r, x, z) => ngon(8, r / cos(PI / 8), PI / 8, 0, 0, x, z);
-/** Viereck, dessen acht Punkte zu denen von acht passen. */
-const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => { const k = r / max(abs(u), abs(v)); return [x + u * k, z + v * k]; });
 const weiss = FASSADE.weiss;
 
 /** Haus am Rand, die Traufe zum Platz: Putz, zwei Reihen Fenster, Satteldach. m: Mitte [x, z], w × d, Traufe h, Dach rh hoch. */

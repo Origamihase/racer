@@ -414,7 +414,8 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
     pruefe('baslerMuenster', 'Zickzackdach', p => p.every(([x, y, z]) => Math.abs(x) < 10.61 && y >= 19.49 && y < 29 && z < -47.7), 1000);
     pruefe('elbphilharmonie', 'Wellendach', p => p.every(([, y]) => y > 67.9), 1200);
     pruefe('flughafen', 'Halle', p => p.every(([x, y]) => x < 27 && y >= 11 && y < 15), 850);
-    pruefe('platz-Alsdorf', 'Sheddach', p => p.every(([x, y]) => x < -2.5 && y > 11.5 && y < 14), 145);
+    // Die Werkshalle mit Sheddach stand bis Runde 11 auch in Alsdorf. Hennigsdorf hat dieselbe.
+    pruefe('platz-Hennigsdorf', 'Sheddach', p => p.every(([x, y]) => x > -10.6 && x < 7.6 && y > 12.5 && y < 14.9), 170);
     pruefe('bremerRathaus', 'Kupferdach', p => p.every(([, y, z]) => y >= 15 && z <= -11) && p.some(([, y]) => y > 24), 1100);
     pruefe('kurhaus', 'Dach über den Säulen', p => p.every(([x, y, z]) => Math.abs(x) < 10.24 && y > 12.82 && y < 17.01 && z > -6.46), 105);
     pruefe('kurhaus', 'Eckpavillons', p => p.every(([x, y]) => Math.abs(x) > 28 && y > 11), 270);
