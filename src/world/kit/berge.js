@@ -11,6 +11,7 @@
 import { HANG, RINDE } from '../../curve.js';
 import { inHuelle } from '../../util.js';
 import { PAL, wurfAn } from './citycore.js';
+import { KAHLHOLZ } from './parts.js';
 import { frei } from './stil.js';
 import { landmarkBuilding } from './wahrzeichen-liste.js';
 import { terrainEdges } from './wahrzeichen-formen.js';
@@ -424,7 +425,7 @@ function winterholz(b, netz, liste) {
       ast(x + dx * 0.54, fuss + dy * 0.54, z + dz * 0.54, r * 0.05, dz * 0.28, h * 0.36, -dx * 0.28);
     }
   }
-  b.organisch(() => b.F._tris(P, null, I, PAL.trunk), RINDE);
+  b.organisch(() => b.F._tris(P, null, I, KAHLHOLZ), RINDE);
 }
 
 /**
@@ -593,7 +594,8 @@ export function* schlossfelsen(b, { top, x0, x1, z0, z1, halb, tief, wand: [klei
 
 /**
  * Weinberg auf dem Hang: Zeilen quer zum Gefälle von x0 bis x1, die erste bei z0, dann alle weite Meter bis z1; jede eine
- * grüne Hecke, die dem Boden folgt.
+ * grüne Hecke, die dem Boden folgt. Wenn der Mischwald daneben kahl ist (berglaub), sind es nur noch Stöcke und Drähte:
+ * schmal, niedriger und braun.
  */
 export function reben(b, netz, x0, x1, z0, z1, weite, farbe) {
   const fern = b.lod > 0;
@@ -602,11 +604,12 @@ export function reben(b, netz, x0, x1, z0, z1, weite, farbe) {
   const N = [];
   const K = [];
   const I = [];
-  const d = weite * 0.3;
+  const kahl = b.berglaub < 0.5;
+  const d = weite * (kahl ? 0.045 : 0.3);
   for (let z = z0; z > z1; z -= weite) {
     for (let i = 0; i <= n; i++) {
       const x = x0 + ((x1 - x0) * i) / n;
-      const hoch = weite * (0.42 + 0.12 * wurfAn(i, z, 41));
+      const hoch = weite * (0.42 + 0.12 * wurfAn(i, z, 41)) * (kahl ? 0.6 : 1);
       const s = K.length;
       P.push(x, netz.hoehe(x, z + d) - 0.3, z + d, x, netz.hoehe(x, z) + hoch, z, x, netz.hoehe(x, z - d) - 0.3, z - d);
       N.push(0, 0.35, 0.94, 0, 1, 0, 0, 0.35, -0.94);
@@ -615,5 +618,5 @@ export function reben(b, netz, x0, x1, z0, z1, weite, farbe) {
       if (!i || i === n) I.push(s, s + (i ? 2 : 1), s + (i ? 1 : 2)); // die Enden der Zeile
     }
   }
-  b.organisch(() => b.F._tris(P, N, I, farbe, { umlauf: true, laub: true }, K), true);
+  b.organisch(() => b.F._tris(P, N, I, kahl ? KAHLHOLZ : farbe, { umlauf: true, laub: !kahl }, K), kahl ? RINDE : true);
 }

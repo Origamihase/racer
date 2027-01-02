@@ -5,9 +5,9 @@ import { rechner } from './lib/glsl.mjs';
 import assert from 'node:assert/strict';
 import { installDom } from './lib/fakedom.mjs';
 installDom();
-const { W, weich, weichheit, STANDBILD, BUNTLAUB } = await import('../src/curve.js');
-const { Bau } = await import('../src/world/kit/citycore.js');
-const { ballTree } = await import('../src/world/kit/parts.js');
+const { W, weich, weichheit, STANDBILD, BUNTLAUB, RINDE } = await import('../src/curve.js');
+const { Bau, lin } = await import('../src/world/kit/citycore.js');
+const { KAHLHOLZ, ballTree } = await import('../src/world/kit/parts.js');
 const { baum } = await import('../src/world/kit/ortsbild-bau.js');
 const { places } = await import('../src/map/graph.js');
 const { loadLandscape } = await import('../src/map/landscape.js');
@@ -71,6 +71,34 @@ for (const [key, name] of [['Königsbrunn', 'platz-Königsbrunn'], ['Bonn', 'hin
     assert.ok(gleich(kahl, wieder, 'position') && gleich(kahl, wieder, 'color'), key);
     assert.ok(!gleich(blume, gruen, 'color') && !gleich(bunt, gruen, 'color'), key);
     if (key !== 'Warder') assert.ok(gleich(blume, gruen, 'position'), key);
+  }
+}
+
+// Am Hang unter der Festung in Würzburg leuchteten die kahlen Bäume im Januar orange wie Korallen, und der Weinberg daneben war
+// grün wie im Juli (Code-Audit 11, 2.1.2027). Kahles Holz hat an jedem Hang die Farbe der Bäume am Platz, von den Blättern bleibt
+// im Januar nur das dunkle Grün der Fichten, und im Juli steht alles im Laub.
+const ton = (g, art) => {
+  const { color: c, cwForm: f } = g.fixed.attributes;
+  const t = [0, 0, 0, 0];
+  for (let i = 0; i < c.count; i++) if (weichheit(f.getX(i)) === art) {
+    t[0]++;
+    t[1] += c.getX(i);
+    t[2] += c.getY(i);
+    t[3] += c.getZ(i);
+  }
+  return { n: t[0], rot: t[1] / t[2], blau: t[3] / t[2] };
+};
+const holz = lin(KAHLHOLZ);
+for (const [key, name] of [['Würzburg', 'festungMarienberg'], ['Heidelberg', 'heidelbergerSchloss'], ['Kassel', 'herkules']]) {
+  const p = places.find(o => o.key === key);
+  const [winter, sommer] = [tage[0], tage[2]].map(k => amOrt(name, p, k));
+  for (const fern of [false, true]) {
+    const wo = name + ' fern=' + fern;
+    const [w, s] = [winter, sommer].map(k => k.geo(name, fern));
+    const [rinde, blaetter] = [ton(w, RINDE), ton(w, 1)];
+    assert.ok(rinde.n > 3000 && Math.abs(rinde.rot - holz[0] / holz[1]) < 0.05 && Math.abs(rinde.blau - holz[2] / holz[1]) < 0.05, wo + ': kahles Holz ' + JSON.stringify(rinde));
+    assert.ok(!blaetter.n || blaetter.rot < 0.28, wo + ': im Januar noch Laub oder Reben ' + JSON.stringify(blaetter));
+    assert.ok(ton(s, 1).n > 3 * blaetter.n && ton(s, 1).rot > 0.28 && ton(s, RINDE).n < rinde.n / 3, wo + ': im Juli nicht belaubt ' + JSON.stringify(ton(s, 1)));
   }
 }
 

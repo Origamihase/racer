@@ -249,6 +249,9 @@ function baumpaar(art) {
   return paar;
 }
 
+/** Farbe der Laubbäume ohne Laub, am Platz wie an den Hängen der Wahrzeichen (berge.js). */
+export const KAHLHOLZ = mix(PAL.timber, PAL.rindeTot[0], 0.25);
+
 /** Straßenseite und Wahrzeichen benutzen dasselbe Winterholz. */
 export function kahlerBaum(b, art, radius, hoehe) {
   // Auf die im Plan reservierte Breite und Höhe beschränken, auch bei gedrehten Bäumen.
@@ -262,7 +265,7 @@ export function kahlerBaum(b, art, radius, hoehe) {
   // Die dünnen Reiser liegen zweimal mit entgegengesetztem Umlauf vor.
   // Richtet der Bau beide nach der Beleuchtungsnormalen aus, fehlt die Rückseite.
   b.organisch(() => b.F.mesh(p.array, holz.attributes.normal.array, holz.index.array,
-    birke ? PAL.birch : mix(PAL.timber, PAL.rindeTot[0], 0.25), { umlauf: true }, null, licht), RINDE);
+    birke ? PAL.birch : KAHLHOLZ, { umlauf: true }, null, licht), RINDE);
 }
 
 // Nur ein Herbstton je Art. Auch bei einer langen Reise bleibt der Vorrat von
