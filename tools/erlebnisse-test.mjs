@@ -33,7 +33,7 @@ const { tafelFrei } = await import('../src/ui/sicht.js');
 const { m } = await import('../src/scenes/context.js');
 const { mkBegin, mkPlace, mkStop } = await import('../src/scenes/marktkauf.js');
 const { SZENEN, erlebnisLicht } = await import('../src/scenes/erlebnis.js');
-const { GESTURES } = await import('../src/models/adamMimic.js');
+const { GESTURES, MOODS, Mimic } = await import('../src/models/adamMimic.js');
 const { ERLEBNIS_BAU } = await import('../src/world/xxl/erlebnisse.js');
 const { KASSE } = await import('../src/world/kit/kasse.js');
 const { KINDERLENKRAD } = await import('../src/world/kit/lafamila.js');
@@ -52,6 +52,17 @@ const { THEKE: KEKSTHEKE, TONNE, WAND } = await import('../src/world/kit/kekse.j
 const { KARTON } = await import('../src/world/xxl/kekse.js');
 const { SCHILD, schildMass } = await import('../src/world/xxl/keksgaeste.js');
 const { BAUM, CAFE, KISSEN, REGALE, STUEHLE, THEKE, TISCH } = await import('../src/world/kit/katzencafe.js');
+
+// Welche Mienen die Szenen bei Mini Adam bestellen, die es nicht gibt (adamMimic.js MOODS), mit dem Satz dazu. setMood tut dann nichts
+// (Code-Audit 11 R84-A224, 2.1.2027: „sad“ gab es nicht. In 15 Schritten von sechs Erlebnissen lächelte er weiter, auch zu „Schade,
+// das ist dann leider eine Niete.“)
+const ohneMiene = new Map();
+const { setMood } = Mimic.prototype;
+Mimic.prototype.setMood = function bestellt(name, ...rest) {
+  const R = m.game?.markt?.run;
+  if (!Object.hasOwn(MOODS, name)) ohneMiene.set(`${name} (${R?.laden}, ${R?.schritt?.tut})`, R?.schritt?.t ?? '');
+  return setMood.call(this, name, ...rest);
+};
 
 let fehler = 0;
 let geprueft = 0;
@@ -1234,6 +1245,7 @@ for (const [key, E, tag] of ZEITEN) {
   ok(Object.keys(E.leute).every((w) => gesehen.has(w)) && gesehen.has('adam'), `${key}: gesehen ${[...gesehen]}`);
 }
 
+ok(!ohneMiene.size, `Diese Mienen gibt es nicht, Mini Adam schaut dort wie immer: ${[...ohneMiene].map(([n, t]) => `${n} „${t}“`).join(', ')}`);
 console.log(`Erlebnisse: ${ALLE.map(([key]) => key).join(', ')}; ${[...dauern].map(([w, s]) => `${w} ${s.toFixed(0)} s`).join(', ')}; ${schoten} Bilder angesehen`);
 console.log(`erlebnisse-test: ${geprueft} Punkte geprüft, ${fehler} Fehler`);
 process.exit(fehler ? 1 : 0);
