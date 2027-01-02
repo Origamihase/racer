@@ -25,9 +25,9 @@ export function walmdach(b, [x0, x1, z0, z1], traufe, first, farbe, { ueber = 0.
   b.dach(() => loft(b.F, [[rand, traufe - 0.12], [rand, traufe + 0.06], [recht(x0 + (links ?? halb), x1 - (rechts ?? halb), zm - 0.06, zm + 0.06), first]], farbe, { smooth: 2, bottom: true }));
 }
 /** Fenster, das 8 cm vor der Wand steht: Rahmen, Scheibe und aus der Nähe die Sprossen. */
-export function sprossenfenster(b, x, y, w, h, rahmen, { teile = 2, quer = [0.5], rand = 0.1, glas = dunkel } = {}) {
+export function sprossenfenster(b, x, y, w, h, rahmen, { teile = 2, quer = [0.5], rand = 0.1, glas = dunkel, tiefe = 0.12 } = {}) {
   const { F, G, lod } = b;
-  F.box(x, y - rand, 0.02, w + 2 * rand, h + 2 * rand, 0.12, rahmen, { skip: 'k', bottom: true });
+  F.box(x, y - rand, 0.08 - tiefe / 2, w + 2 * rand, h + 2 * rand, tiefe, rahmen, { skip: 'k', bottom: true });
   const an = b.brennt(x, y);
   (an ? G : F).rect(x, y, 0.095, w, h, glas, { licht: an });
   if (lod) return;

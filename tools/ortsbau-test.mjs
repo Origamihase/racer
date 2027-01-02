@@ -81,7 +81,8 @@ for (const n of namen) {
 // Tortürme in den Maßen der Ortsbilder: Vorn glänzen nur Torbogen und Uhr, dazwischen liegt ein Streifen Wand.
 const quelle = readFileSync(new URL('../src/world/kit/ortsbilder.js', import.meta.url), 'utf8');
 const tore = new Set([...quelle.matchAll(/\btor\((\d[\d.]*), (\d[\d.]*)/g)].map((m) => m[1] + ' ' + m[2]));
-ok(tore.size > 3, `nur ${tore.size} Tortürme gefunden`);
+// (Mit jedem Ort, der nach seinen Fotos gebaut ist, werden es weniger.)
+ok(tore.size > 0, 'keine Tortürme gefunden');
 for (const t of tore) {
   const [w, h] = t.split(' ').map(Number);
   const b = new Bau({ lod: 0 });

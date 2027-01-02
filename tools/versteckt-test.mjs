@@ -15,7 +15,7 @@ merken(Bau);
 // Hier darf etwas verdeckt sein (Zahl der Zeilen): Wände, Fenster und Sockel, vor denen in diesem einen Ort ein Nachbar, eine Bastion oder eine Blende steht,
 // die Rückseite eines Giebels unter dem Dach, der Kern einer Figur oder eines Koffers und Halter, die ganz zwischen Schild und Wand liegen
 const VERDECKT = {
-  herkules: 1, 'platz-Basel': 2, 'platz-Berchtesgaden': 1, 'platz-Binz': 1, 'hinten-Graz': 1, 'platz-Hilpoltstein': 1, 'platz-Monheim': 1,
+  herkules: 1, 'platz-Basel': 2, 'platz-Berchtesgaden': 1, 'platz-Binz': 1, 'hinten-Graz': 1, 'platz-Hilpoltstein': 1,
   'platz-Narbonne': 2, 'platz-Teplice': 1, 'platz-Wetzlar': 1, flughafen: 1, 'platz-Bad Hersfeld': 4, 'platz-Feldkirch': 1, 'platz-Genf': 1,
   'platz-Graz': 1, 'platz-Heidelberg': 1, 'platz-Ludwigshafen': 4, 'platz-München': 1, 'platz-Neuwied': 1, 'platz-Rendsburg': 1,
   'platz-Salzburg': 2, 'platz-Schweinfurt': 2, 'platz-Wüstenrot': 1,
