@@ -147,45 +147,55 @@ for (const fern of [false, true]) {
   assert.ok(limmat(0, 14.8).rot < 0.2 && limmat(0, 21.7).rot < 0.2 && limmat(1.7, 21.7).rot > 0.4, 'Zürich ohne großen Rundbogen');
   if (!fern) assert.ok(limmat(0.9, 14.8).rot > 0.4 && limmat(-0.9, 14.8).rot > 0.4, 'Zürich ohne Rauten im Rundbogen');
 
-  const platz = front('helsinkiDom', fern, (x, y) => new Vector3(x, y, 0), new Vector3(0, 0, -1));
-  const giebel = (blick, breite) => {
-    const feld = blick(0, 22.35);
+  // Helsinki steht 0,837-mal so groß wie in Wirklichkeit da, die Terrasse liegt 6,45 m hoch, die Kuppel über z = -51,5 (#680)
+  const [hx, hy] = [v => 0.837 * v, v => 6.45 + 0.837 * v];
+  const platz = front('helsinkiDom', fern, (x, y) => new Vector3(hx(x), hy(y), 0), new Vector3(0, 0, -1));
+  const giebel = (blick) => {
+    const feld = blick(0, 16.5);
     const rand = (x, y) => blick(x, y).ab < feld.ab - 0.25;
-    assert.ok(rand(0, 21.7), 'Helsinki ohne Gesims über den Säulen');
-    for (const s of [-1, 1]) {
-      const x = s * (breite / 2 + 0.3) / 2;
-      assert.ok(rand(x, 21.6 + breite * 0.09 - 0.1), 'Helsinki ohne schräges Gesims');
-      assert.ok(!rand(x, 22.15), 'Helsinki mit verdecktem Giebelfeld');
+    assert.ok(rand(0, 14.6), 'Helsinki ohne Gesims über den Säulen');
+    for (const x of [-5.85, 5.85]) {
+      assert.ok(rand(x, 16.46), 'Helsinki ohne schräges Gesims');
+      assert.ok(!rand(x, 15.8), 'Helsinki mit verdecktem Giebelfeld');
     }
   };
-  giebel(platz, 16);
-  for (const s of [-1, 1]) {
-    const seite = front('helsinkiDom', fern, (z, y) => new Vector3(s * 35, y, z - 50), new Vector3(-s, 0, 0));
-    giebel(seite, 12);
-  }
-  assert.ok(!platz(0.45, 10).glas && platz(0.45, 13.1).glas, 'Helsinki ohne Tür und Oberlicht');
-  for (const x of [-13.7, 13.7]) {
-    assert.ok(platz(x, 9.5).glas && platz(x, 15).glas, 'Helsinki ohne beide Fensterreihen');
-    assert.ok(platz(x, 12.85).ab < platz(x, 15).ab - 0.25, 'Gesims zwischen den Fenstern fehlt');
+  giebel(platz);
+  for (const s of [-1, 1]) giebel(front('helsinkiDom', fern, (z, y) => new Vector3(s * 35, hy(y), hx(z) - 51.5), new Vector3(-s, 0, 0)));
+  assert.ok(!platz(0.5, 2.5).glas && platz(0.5, 4.6).glas, 'Helsinki ohne Tür und Oberlicht');
+  for (const x of [-19, 19]) {
+    assert.ok(platz(x, 2.5).glas && platz(x, 8.9).glas, 'Helsinki ohne beide Fensterreihen');
+    assert.ok(platz(x, 6.1).ab < platz(x, 8.9).ab - 0.25, 'Gesims zwischen den Fenstern fehlt');
   }
   // Im Tambour sitzt das Zifferblatt über dem mittleren Fenster. Auf beiden
   // Seiten daneben ist ein kleines Oberfenster anstelle einer zweiten Uhr.
-  const uhr = platz(0.45, 35.5);
-  assert.ok(!uhr.glas && uhr.ab > 41.4 && uhr.ab < 41.6 && platz(0.45, 30).glas, 'Uhr oder Fenster von einer Säule verdeckt');
-  for (const x of [-3.45, 3.45]) assert.ok(platz(x, 35.5).glas, 'Oberfenster neben der Uhr fehlt');
+  const uhr = platz(0.5, 38.1);
+  assert.ok(!uhr.glas && uhr.ab > 45.8 && uhr.ab < 46 && platz(0.5, 32.9).glas, 'Uhr oder Fenster von einer Säule verdeckt');
+  for (const x of [-2.93, 2.93]) assert.ok(platz(x, 37.2).glas, 'Oberfenster neben der Uhr fehlt');
   // Vier eckige Türmchen: ihre Wand ist eben. Auf der großen Kuppel sitzen Kugel und Kreuz aus Gold, keine weiße Laterne (#680)
   const dom = blick('helsinkiDom', fern);
-  const davor = (x, y) => dom([x, y, 0], [0, 0, -1]);
+  const davor = (x, y) => dom([hx(x), hy(y), 0], [0, 0, -1]);
   for (const s of [-1, 1]) {
-    const wand = [-2.4, -0.3, 2.4].map(u => davor(13.5 * s + u, 28.8));
+    const wand = [-2.4, -0.3, 2.4].map(u => davor(13.05 * s + u, 27.5));
     assert.ok(wand.every(w => w && Math.abs(w.ab - wand[0].ab) < 0.3), 'Helsinki mit runden Ecktürmen');
   }
-  for (const y of [53.1, 54.4]) {
+  for (const y of [56.5, 58]) {
     const gold = davor(0, y)?.rgb;
     assert.ok(gold && gold[0] > 2.5 * gold[2], `Helsinki ohne goldene Kugel mit Kreuz (${gold?.map(v => v.toFixed(2))})`);
   }
+  // Grundriss wie in Wirklichkeit: ein Kreuz, 57 m von Säule zu Säule, mit vier gleichen Vorhallen, der Tambour nur 15 m dick.
+  // Bis zum 2.1.2027 war der Dom im Spiel 41 m breit und sein Tambour 18 m dick, das Verhältnis passte nicht zum Foto.
+  for (const s of [-1, 1]) {
+    assert.ok(davor(28.2 * s, 6) && !davor(30.5 * s, 6), 'Helsinki: Die Vorhallen an den Seiten stehen nicht 28 m neben der Kuppel');
+    assert.ok(davor(10.2 * s, 6).ab < 51.5 - hx(28), 'Helsinki: Die Vorhalle am Platz ist nicht 20 m breit');
+    assert.ok(davor(7.2 * s, 36) && !davor(8.4 * s, 36), 'Helsinki: Der Tambour ist zu dick oder zu dünn');
+  }
+  const seiten = [0, 1, 2, 3].map(k => [[0.5, 2.5], [10.2, 6], [8.3, 6], [19, 2.5], [28.2, 6], [5, 16.46], [13, 20], [0.5, 38.1]].map(([u, y]) => {
+    const [s, c] = [Math.sin(k * Math.PI / 2), Math.cos(k * Math.PI / 2)];
+    return dom([hx(u) * c + 60 * s, hy(y), -51.5 + 60 * c - hx(u) * s], [-s, 0, -c])?.ab ?? 0;
+  }));
+  assert.ok(seiten.every(l => l.every((v, i) => v > 0 && Math.abs(v - seiten[0][i]) < 0.05)), `Helsinki: Die vier Seiten sind verschieden (${seiten.map(l => l.map(v => v.toFixed(1)).join(' ')).join(' | ')})`);
   // Gegenprobe an der geschlossenen Mauer neben dem Fenster.
-  assert.ok(!platz(14.9, 15).glas && !west(9.5, 11.6).glas, 'Stein fälschlich als Fenster erkannt');
+  assert.ok(!platz(20.9, 8.9).glas && !west(9.5, 11.6).glas, 'Stein fälschlich als Fenster erkannt');
 }
 // Die Brüstung vor dem Wiener Rautendach endet unter ihrem hellen Gesims. Steckte sie 4 cm darin, lagen ihre beiden Enden
 // auf einem 2,5 cm hohen Streifen genau in der Ebene des Gesimses (gefunden von Codex, 2.1.2027, #680)
