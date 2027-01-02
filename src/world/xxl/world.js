@@ -463,7 +463,7 @@ export class XxlWorld {
     }
     for (const p of alte) this.offeneBrunnen.delete(p);
     // Erst jetzt steht fest, wie viel Zeit für die Ferne bleibt. Auch baueVoraus kann über neu sofort loslegen.
-    this.bautakt(sofort, strassenzeit);
+    this.bautakt(sofort, strassenzeit, neue.length > 0);
     this.baueVoraus(hi + VORAUS);
     this.towns.sweep();
     // Brücken: auf allen gezeichneten Straßen (fremde Wege eingeschlossen: ihr Wasser endet vor unserer Straße)
@@ -653,17 +653,20 @@ export class XxlWorld {
 
   // Ein Brunnen kann allein eine ganze Rate brauchen. Weit voraus bekommt er das erste Bild ohne
   // Straßenbau. Die Nahgrenze gilt auch zwischen zwei Abgleichen, Start und Sprung bleiben vollständig.
-  bautakt(sofort, zeit = 0) {
+  // Bei grober Uhr kann der Bau ganz zwischen zwei Uhrschlägen liegen (#549).
+  // Auch eine gemessene Dauer von 0 ms belegt dann das Bild.
+  bautakt(sofort, zeit = 0, gebaut = zeit > 0) {
     for (const p of this.offeneBrunnen) {
-      if (!sofort && p.a - this.s > NAH && this.raten.ms !== Infinity && (zeit > 0 || !this.raten.ms)) continue;
+      if (!sofort && p.a - this.s > NAH && this.raten.ms !== Infinity && (gebaut || !this.raten.ms)) continue;
       zeit += this.baueBrunnen(p);
+      gebaut = true;
       this.offeneBrunnen.delete(p);
       // Bei einem neuen Stück kommt er mit dessen Gruppe, bei einem späteren Bau einzeln.
       if (p.group.parent) this.raten.netze.vormerken(p.fountain, p.a);
     }
     // Wo gerade Straße entstand, beginnt in der Ferne kein Teil mehr: Vor Celle kam nach 3,6 ms Straße noch ein ganzer
     // Brunnen von 6 ms dazu. Was eilt, ist davon nicht betroffen (NAH), und wer nicht in Raten baut (ms unendlich), auch nicht.
-    this.raten.takt(zeit > 0 && this.raten.ms !== Infinity ? Math.max(zeit, this.raten.ms) : zeit);
+    this.raten.takt(gebaut && this.raten.ms !== Infinity ? Math.max(zeit, this.raten.ms) : zeit);
   }
 
   baueBrunnen(p) {
