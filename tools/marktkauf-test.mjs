@@ -40,6 +40,7 @@ const { VOICES } = await import('../src/data.js');
 const { aussprache, estimateSpeech, SATZ_PAUSE, Speech } = await import('../src/speech.js');
 const { aktion } = await import('../src/game/aktion.js');
 const { makeStream } = await import('./stream-sim.mjs');
+const { mitStimme } = await import('./lib/stimme.mjs');
 
 let fehler = 0;
 let geprueft = 0;
@@ -340,6 +341,36 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     // der nächste Stream beginnt ohne sie
     g.start({ upgrades: {}, best: {}, wallet: 0 });
     ok(!g.automat && !g.markt.done.has(sec), `${wann}: Der nächste Stream beginnt mitten in der Szene`);
+  }
+  // Wer das Menü schon kennt, dem erklärt es das Studio nicht noch einmal. Dann bittet Mini Adam den Chat um seine Meinung,
+  // jedes zweite Mal, und zwar bevor er am Stand etwas sagt. (Code-Audit 11, R84, 2.1.2027: In keinem Prüfstand kam er dazu,
+  // weil in der Warteschlange noch OMIs Akku-Warnung stand.)
+  for (const dran of [true, false]) {
+    mitStimme(({ spricht, takt }) => {
+      const S = makeStream({ seed: 1 });
+      const g = S.game;
+      const saetze = spricht(g);
+      const schritt = () => { S.step(S.DT); takt(); };
+      while (g.t < 20 || g.speech.busy || g.speech.queue.length) schritt();
+      g.world.town = (s) => (s === sec ? { plan } : null);
+      g.world.hold = () => {};
+      g.money = 60;
+      g.save.kenntKaufmenue = true;
+      g.markt.wahl.fragen = dran;
+      Object.assign(g.player, { x: 9, s: (b.s0 + b.s1) / 2, speed: 0 });
+      const ab = saetze.length;
+      const run = g.markt.start({ sec, b });
+      const { frage } = run.wahl;
+      let rede = null;
+      for (let t = 0; g.automat && t < 60; t += S.DT) {
+        if (run.phase === 'wahl' && run.wahl.fertig && !run.what) nimmtWunsch(g);
+        if (run.phase === 'rede') rede ??= g.t;
+        schritt();
+      }
+      const [erster, zweiter] = saetze.slice(ab);
+      if (dran) ok(frage && erster.text === frage && erster.voice === 'adam' && erster.ganz && erster.bis <= rede && zweiter.von >= rede, `Mini Adam fragt den Chat nicht, was er kaufen soll: „${erster.text}“`);
+      else ok(!frage && erster.von >= rede && !saetze.slice(ab).some((s) => s.text === KAUF_TEXT.menue), `Ohne Frage kommt am Menü trotzdem jemand zu Wort: „${erster.text}“`);
+    });
   }
   // Der letzte Tipp zählt (Codex, 26.12.2026): Hat der Spieler schon während der Abstimmung etwas genommen, darf er bis zu ihrem
   // letzten Bild noch wechseln. Erst einmal zählen, in welchem Schritt es sich entscheidet, dann genau dort tippen
