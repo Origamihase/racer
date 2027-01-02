@@ -1836,6 +1836,11 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   body.folge .hud.wertung-ecke .sub-nomi { padding: 3px 5px; gap: 4px; }
   body.folge .hud.wertung-ecke .sub-nomi .sub-words { font-size: clamp(11px, calc(5vw - 16px), 12px); line-height: 1.1; }
 }
+/* Daneben, 633 bis 684 px breit wie ein iPhone SE im Browser, ragte der Hinweis in der Folge bis zu 16 px unter die Wertung:
+   Er endet jetzt neben ihr. (Code-Audit 11 R84-A222) */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 633px) and (max-width: 689px) and (min-height: 320px) and (max-height: 359px) {
+  body.folge .hud.wertung-ecke .notice { align-self: flex-start; max-width: calc(100vw - 453px); }
+}
 /* Bei 640 × 360 ragt der Umbruch auch noch in die Bauchbinde neben der Wertung. */
 @media (pointer: coarse) and (orientation: landscape) and (min-width: 633px) and (max-width: 760px) and (min-height: 360px) and (max-height: 384px) {
   body.folge .hud.wertung-ecke :is(.stat:has(> .cruise-badge), .stat-sub) { display: none; }

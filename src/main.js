@@ -46,6 +46,7 @@ import { aktion } from './game/aktion.js';
 import { TouchControls, TOUCH_BUTTONS, zeigeAktion } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
 import { speicherAnzeige, speicherToast } from './ui/speicherhinweis.js';
+import { bindSeitenMass } from './ui/seitenmass.js';
 import { emojisErsetzen } from './ui/emoji.js';
 import { showDriveHint, driveHintTick, kurzTipp, showTip } from './ui/drive-hint.js';
 import { Jolt } from './fx/jolt.js';
@@ -110,6 +111,9 @@ let settings = null;
 // Scheitert Speichern, sagt es auf Handy und Tablet außerhalb der Menüs ein kurzer Hinweis oben statt der Zeile unten
 // rechts, wo dort die Pedale liegen (src/ui/speicherhinweis.js; schon vor dem ersten Schreibvorgang gleich hier)
 speicherAnzeige({ touch: IS_TOUCH });
+// quer im Browser ist ein Handy oft zu niedrig für die Anzeigen (ui/seitenmass.js; vor allem, was die Größe des Fensters
+// liest oder auf resize hört: Es rechnet dann gleich mit der richtigen)
+bindSeitenMass();
 // Windows 10 und ältere Handys kennen die neueren Emojis nicht
 emojisErsetzen();
 // dieser Tab: Zwei Tabs teilen sich den Spielstand, und eine Seite kann mitten im Stream enden (main/tabs.js; die

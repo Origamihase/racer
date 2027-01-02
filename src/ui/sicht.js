@@ -49,6 +49,24 @@ const INFO = { jobs: 276, plain: 220, small: 0.85 };
  */
 export const NIEDRIG_H = 359;
 const infoKlein = (W, H) => W <= 760 || H <= NIEDRIG_H;
+/**
+ * Quer ist alles für mindestens diese Höhe gezeichnet, so hoch ist das kleinste iPhone. Im Browser mit seiner Leiste
+ * bleiben einem Handy aber auch 308 px (Pixel 9 und 10), einem iPhone SE mit vergrößerter Anzeige 270, und mit 225 bis
+ * 275 px rechnet ein Browser, der jede Seite auf 150 Prozent stellt. Dort lagen Kamera, Pause und Megafon auf der
+ * untersten Zeile des Info-Felds, Herrn Schönnbruns Wertung auf dem Chat, und ein langer Untertitel deckte das Navi zu
+ * (Code-Audit 11 R84-A222).
+ */
+export const QUER_H = 320;
+/**
+ * So stark verkleinert der Browser eines Handys die ganze Seite, damit ein Fenster W × H quer wenigstens QUER_H hoch ist
+ * (initial-scale, seitenmass.js); 1: gar nicht.
+ */
+export function seitenMass(W, H) {
+  // (je zwei Pixel Spiel: Aus der verkleinerten Seite zurückgerechnet fehlt der Höhe beim Runden bis zu einer, und damit die
+  // Regeln ab 320 px gelten, darf sie danach auch nicht knapp darunter liegen)
+  if (portrait(W, H) || H > QUER_H - 2) return 1;
+  return Math.max(0.5, Math.floor((H / (QUER_H + 2)) * 1000) / 1000);
+}
 // Höhe des oberen Streifens mit allen Reihen (Navi-Zeile, Ansage und Spur-Balken, ein Hinweis) samt Abstand zum
 // Rand. wide: Zwischen den Feldern ist Platz für einzeilige Reihen (ab WIDE_MID); normal: Ansage und Hinweis brechen
 // dort in zwei Zeilen um; compact: Ansage und Spur-Balken stehen untereinander, und einem Hinweis weicht der Balken;

@@ -2,7 +2,8 @@
 // einzige Ausnahme und die drei Sprachdurchsagen des 19.11. Aufruf: node tools/sicht-test.mjs (Teil von „npm test“).
 // Der Browser-Teil (jede Einblendung gegen dasselbe Rechteck gemessen) ist tools/sicht-check.js.
 import { gameSource } from './lib/main-source.mjs';
-import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W, wertungPlatz, touchTop, NIEDRIG_H } from '../src/ui/sicht.js';
+import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W, wertungPlatz, touchTop, NIEDRIG_H, QUER_H, seitenMass } from '../src/ui/sicht.js';
+import { bindSeitenMass } from '../src/ui/seitenmass.js';
 import { BOARD, STUDIO, MEGAFON_WUENSCHE, BRUNNEN_MEGAFON, BRUNNEN_NOMI, DURCHSAGEN, DURCHSAGEN_REGEN, DURCHSAGEN_SCHNEE, RAHMEN, RAHMEN_GAP } from '../src/data.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -118,6 +119,91 @@ console.log('Handy quer: Info-Feld, Knöpfe und Kerbe');
   check(css.includes(`@media (max-width: 760px), (max-height: ${NIEDRIG_H}px) {`) && css.includes(`(orientation: landscape) and (max-height: ${NIEDRIG_H}px) {`), `style.css: Info-Feld und Knöpfe werden bis ${NIEDRIG_H} px Höhe kleiner, wie sicht.js rechnet`);
   const html = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
   check(/name="viewport"/.test(html) && !/viewport-fit\s*=\s*cover/.test(html), 'index.html: ohne viewport-fit=cover, die Seite reicht nicht unter die Kerbe');
+}
+
+// Noch niedriger ist ein Handy quer im Browser mit seiner Leiste (308 px auf Pixel 9 und 10), mit vergrößerter Anzeige
+// (iPhone SE: 270) und wenn der Browser jede Seite auf 150 Prozent stellt (225 bis 275 px). Dann legt er die Seite in
+// wenigstens QUER_H aus und verkleinert sie als Ganzes (src/ui/seitenmass.js; Code-Audit 11 R84-A222: Kamera, Pause und
+// Megafon lagen auf der untersten Zeile des Info-Felds, ein langer Untertitel auf dem Navi). Hier an einem nachgebauten
+// Browser, im echten misst es die Browser-Probe
+console.log('Handy quer, niedriger als jede Anzeige: Der Browser verkleinert die Seite');
+{
+  const aussen = { document: globalThis.document, window: globalThis.window, matchMedia: globalThis.matchMedia };
+  // Ein Handy: Es legt die Seite nach der Angabe „viewport“ aus, auf ganze Pixel gerundet, und meldet jede neue Größe.
+  // sofort: Chrome, die Maße gelten gleich nach dem Setzen. Sonst wie Safari, erst wenn das Ereignis vorbei ist.
+  const geraet = ({ sofort, touch = true }) => {
+    const hoert = [];
+    const g = { w: 390, h: 844, gilt: 1, text: 'width=device-width, initial-scale=1', gesetzt: 0 };
+    const verlangt = () => Number(/^width=device-width, initial-scale=([\d.]+)$/.exec(g.text)[1]);
+    const breite = () => Math.floor(g.w / g.gilt);
+    globalThis.window = { addEventListener: (was, f) => was === 'resize' && hoert.push(f) };
+    globalThis.matchMedia = (q) => ({ matches: q === '(pointer: coarse)' && touch });
+    globalThis.document = {
+      querySelector: (q) => (q === 'meta[name="viewport"]' ? {
+        get content() { return g.text; },
+        set content(t) { g.text = t; g.gesetzt++; if (sofort) g.gilt = verlangt(); },
+      } : null),
+      documentElement: { get clientWidth() { return breite(); }, get clientHeight() { return Math.floor((g.h * breite()) / g.w); } },
+    };
+    g.mass = verlangt;
+    g.W = breite;
+    g.H = () => document.documentElement.clientHeight;
+    // (bis nichts mehr neu ausgelegt wird; die Runden zählen)
+    g.stelle = (w, h) => {
+      Object.assign(g, { w, h });
+      for (g.runden = 1; g.runden < 20; g.runden++) {
+        const vor = [g.gilt, g.text].join();
+        for (const f of hoert) f();
+        g.gilt = verlangt();
+        if ([g.gilt, g.text].join() === vor) break;
+      }
+      return g;
+    };
+    bindSeitenMass();
+    return g;
+  };
+  // (quer, wie Handys sie melden: Pixel 9 und 10, Pixel 5, iPhone SE vergrößert, 390, 412 und 360 px breite Handys auf 125
+  // und 150 Prozent, im Vollbild und mit Leiste; danach höhere und hochkant)
+  const niedrig = [[756, 308], [802, 293], [568, 270], [605, 272], [563, 260], [610, 275], [533, 240], [698, 270], [582, 225], [499, 205], [320, 300]];
+  const genug = [[568, 320], [712, 325], [844, 390], [1180, 820], [390, 844], [360, 560], [260, 563], [1024, 1366]];
+  const auf = ([w, h]) => infoBottom(w, h) > h - touchTop(w, h) + 8;
+  for (const sofort of [true, false]) {
+    const wo = sofort ? 'Maße gleich neu (Chrome)' : 'Maße erst später neu (Safari)';
+    const g = geraet({ sofort });
+    const falsch = [];
+    let most = 0;
+    // (jede Größe nach jeder anderen: gedreht, Leiste auf und zu, Vollbild)
+    for (const von of [...niedrig, ...genug]) for (const nach of [...niedrig, ...genug]) {
+      g.stelle(...von);
+      g.stelle(...nach);
+      most = Math.max(most, g.runden);
+      const klein = niedrig.includes(nach);
+      const ist = [g.W(), g.H()];
+      if (g.runden > 6) falsch.push(`${von} → ${nach}: kommt nicht zur Ruhe`);
+      else if (klein ? ist[1] < QUER_H || ist[1] > QUER_H + 8 || g.mass() >= 1 : g.mass() !== 1 || ist[1] !== nach[1]) falsch.push(`${von} → ${nach}: ausgelegt in ${ist.join(' × ')}, Maßstab ${g.mass()}`);
+      else if (klein && ist[0] >= 600 && auf(ist)) falsch.push(`${nach}: in ${ist.join(' × ')} liegen Knöpfe auf dem Info-Feld`);
+    }
+    check(!falsch.length, `${wo}: ${niedrig.length} niedrige Fenster werden wenigstens ${QUER_H} px hoch ausgelegt, ${genug.length} andere bleiben, wie sie sind, nach höchstens ${most} Runden${falsch.length ? ' – ' + falsch.slice(0, 4).join('; ') : ''}`);
+    // (derselbe Bescheid noch einmal, etwa weil eine andere Leiste kommt: Die Angabe bleibt, sonst legte der Browser die
+    // Seite mitten in der Fahrt neu aus)
+    g.stelle(563, 260);
+    const vorher = g.gesetzt;
+    for (let i = 0; i < 5; i++) g.stelle(563, 260);
+    check(g.gesetzt === vorher, `${wo}: ohne neue Größe wird nichts neu ausgelegt`);
+  }
+  // (Gegenprobe: unverkleinert lägen sie dort auf dem Info-Feld)
+  const ohne = niedrig.filter((f) => f[0] >= 560 && f[1] < 290);
+  check(ohne.length > 4 && ohne.every(auf), `unverkleinert lägen die Knöpfe in ${ohne.length} dieser Fenster auf dem Info-Feld`);
+  const maus = geraet({ sofort: true, touch: false }).stelle(700, 250);
+  check(maus.gesetzt === 0, 'ohne Touch bleibt die Angabe unberührt');
+  const masse = [];
+  for (let H = 100; H <= QUER_H - 2; H++) if (!(seitenMass(900, H) < 1 && seitenMass(900, H) >= 0.5)) masse.push(H);
+  check(!masse.length && seitenMass(900, QUER_H) === 1 && seitenMass(300, 300) === 1, 'der Maßstab liegt quer unter 320 px zwischen 0,5 und 1, sonst ist er 1');
+  // main.js stellt ihn, bevor es die Größe des Fensters das erste Mal liest: Das erste Bild hat gleich die richtige
+  const haupt = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const ruf = haupt.indexOf('\nbindSeitenMass();');
+  check(ruf > 0 && ruf < haupt.indexOf('renderer.setSize(') && ruf < haupt.indexOf('new UI('), 'main.js stellt den Maßstab vor dem ersten Bild und vor dem HUD');
+  Object.assign(globalThis, aussen);
 }
 
 // In der Folge BrunnenTV gehört das Bild dem Brunnen: Herrn Schönnbruns Wertung steht nur unter dem Chat, wo sie dort über
