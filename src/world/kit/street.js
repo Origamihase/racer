@@ -1532,7 +1532,7 @@ prop('chargeCanopy', 'charge', (b) => {
   b.xf([0, 3.7, -d / 2], [0.05, 0, 0], 1, () => {
     F.rbox(0, 0, 0, w, 0.3, d, 0.3, PAL.frame, { seg: 3, bottom: true });
     for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) G.box(-4 + i * 2, 0.3, -1.9 + k * 1.9, 1.85, 0.04, 1.75, mix(PAL.glassDark, CITY.ink, 0.3));
-    F.box(0, -0.06, d / 2 - 0.04, w - 0.6, 0.37, 0.1, PAL.signGreen);
+    F.box(0, -0.06, d / 2 - 0.02, w - 0.6, 0.37, 0.1, PAL.signGreen);
   });
   for (let i = 0; i < 4; i++) {
     const x = -3.75 + i * 2.5;

@@ -72,6 +72,9 @@ export const RADIO = {
  */
 const unterbrochen = (e) => !!e && e.name === 'AbortError';
 
+// Sekunden. 1.800 Bilder zu 1/30 s ergeben aufsummiert knapp weniger als 60 s.
+const EMPFANG_TOLERANZ = 1e-8;
+
 export class Radio {
   /** make: baut das Abspielgerät (im Browser ein <audio>-Element; die Prüfstände geben eine Attrappe). */
   constructor(make = () => new window.Audio()) {
@@ -79,7 +82,7 @@ export class Radio {
     this.el = null;
     this.index = -1; // -1: aus, sonst RADIO.stations[index]
     this.url = 0; // welche Adresse des Senders gerade versucht wird
-    this.status = 'aus'; // 'aus' | 'ansage' (ein Lied wartet auf seine Ansage) | 'sucht' | 'an' | 'kein Empfang'
+    this.status = 'aus'; // 'aus' | 'ansage' (ein Lied wartet auf seine Ansage) | 'sucht' | 'an' | 'angehalten' | 'kein Empfang'
     this.playing = null; // das Versprechen des letzten play() (cue hält danach an)
     this.level = 0; // aktuelle Lautstärke (blendet weich)
     this.since = 0; // Sekunden seit dem Umschalten (für RADIO.wait)
@@ -109,7 +112,7 @@ export class Radio {
   get label() {
     const S = this.station;
     if (!S) return null;
-    return this.status === 'kein Empfang' ? S.name + ' · kein Empfang' : this.status === 'sucht' ? S.name + ' · sucht …' : this.status === 'ansage' ? S.name + ' · gleich …' : S.name;
+    return this.status === 'kein Empfang' ? S.name + ' · kein Empfang' : this.status === 'sucht' ? S.name + ' · sucht …' : this.status === 'ansage' ? S.name + ' · gleich …' : this.status === 'angehalten' ? S.name + ' · angehalten' : S.name;
   }
 
   /**
@@ -197,9 +200,33 @@ export class Radio {
     this.held = !!on;
     if (this.index < 0 || !this.el) return;
     if (on) this.el.pause?.();
-    else if (this.status === 'kein Empfang' || this.status === 'ansage') return;
-    // ein Lied spielt dort weiter, wo es angehalten hat; ein Live-Strom steigt neu ein
-    else if (this.station.song && this.el.src) {
+    // (von außen angehalten: Wer auf Pause gedrückt hat, will bei der Rückkehr nicht plötzlich Musik)
+    else if (this.status !== 'kein Empfang' && this.status !== 'ansage' && this.status !== 'angehalten') this.fortsetzen();
+  }
+
+  /**
+   * Das Gerät hat angehalten, und das Radio war es nicht: Die Pausetaste der Tastatur oder des Headsets gilt dem Radio, und
+   * am Handy hält der Browser an, wenn der Kopfhörer weg ist. Das Display sagt es, mit der Wiedergabetaste (playing) oder R
+   * (weiter) spielt es wieder. (Code-Audit 11 R84-A206, 2.1.2027: Es blieb stumm, das Display nannte weiter den Sender, und R
+   * schaltete zum nächsten.) Ein Lied oder ein Strom, der zu Ende ist, meldet sich davor auch mit pause: Das ist zuEnde.
+   */
+  angehalten() {
+    if ((this.status !== 'an' && this.status !== 'sucht') || this.held || !this.el.paused || this.el.ended) return;
+    this.status = 'angehalten';
+    this.level = 0;
+    this.onChange?.(this);
+  }
+
+  /** Von außen angehalten: denselben Sender weiterspielen. Liefert, ob es etwas fortzusetzen gab. */
+  weiter() {
+    if (this.status !== 'angehalten') return false;
+    this.fortsetzen();
+    return true;
+  }
+
+  /** Wieder los nach dem Anhalten: ein Lied dort, wo es stand, ein Live-Strom steigt neu ein. */
+  fortsetzen() {
+    if (this.station.song && this.el.src) {
       // (ein neuer Versuch wie in play, nur ohne neue Adresse: Lehnt der Browser ihn ab oder bleibt er hängen, heißt es
       // „kein Empfang“. Codex, 22.12.2026: Die Ablehnung verfiel, das Radio stand stumm auf „an“.)
       this.status = 'sucht';
@@ -251,6 +278,7 @@ export class Radio {
     });
     this.el.addEventListener?.('playing', () => this.laeuft());
     this.el.addEventListener?.('waiting', () => (this.steht = true));
+    this.el.addEventListener?.('pause', () => this.angehalten());
     return this.el;
   }
 
@@ -261,7 +289,7 @@ export class Radio {
    */
   zuEnde() {
     if (this.index < 0 || this.status === 'kein Empfang') return;
-    if (this.gespielt < RADIO.lief) {
+    if (this.gespielt + EMPFANG_TOLERANZ < RADIO.lief) {
       this.failed();
       return;
     }

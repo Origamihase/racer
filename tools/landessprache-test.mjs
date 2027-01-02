@@ -41,6 +41,7 @@ const { GEWAESSER } = await import('../src/aufschriften/strasse.js');
 const { WOERTER, centWort, eintragWort, gewaesser, inSprache, spracheVon, uebersetzt } = await import('../src/aufschriften/sprachen.js');
 const { SCHILD_FELDER, zeichneBanner } = await import('../src/world/kit/schilder.js');
 const { schriftSpiegeln } = await import('../src/schrift.js');
+const { LEINWAND } = await import('../src/lesbar.js');
 const { atlasFelder, cityCore } = await import('../src/world/kit/citycore.js');
 const { LETTERN } = await import('../src/world/kit/ladenlettern.js');
 const { ladenWunsch } = await import('../src/world/kit/ladenwahl.js');
@@ -543,6 +544,7 @@ function liesBild(bild, lang, wo) {
     return q;
   };
   ok(male('pl') === b && gelesenes.length === felder.length, `${gelesenes.length} von ${felder.length} Feldern gleich ausgeführt`);
+  LEINWAND.lesbar = true; // (diese hier malt nur zum Schein. Liest ein Browser Rauschen zurück: karg-test)
   schriftSpiegeln(true);
   const kopie = b.tex.image.getContext('2d');
   ok(b.tex.image !== cv, 'Im Linksverkehr hat das Blatt keine gespiegelte Kopie');

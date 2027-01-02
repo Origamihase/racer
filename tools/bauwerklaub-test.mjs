@@ -56,7 +56,7 @@ for (const ort of places) for (const { name } of landmarkFor(ort)) {
     paare++;
   }
 }
-for (const ort of [...kugel, 'Königsbrunn', 'Bad Salzig', 'Bonn', 'Bayreuth', 'Witzenhausen', 'Warder', 'Norderstedt']) {
+for (const ort of [...kugel, 'Königsbrunn', 'Bad Salzig', 'Bonn', 'Bayreuth', 'Witzenhausen', 'Warder', 'Norderstedt', 'Illertissen']) {
   assert.ok(gewechselt.has(ort), ort + ' fehlt der Blattfall');
 }
 

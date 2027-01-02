@@ -226,17 +226,22 @@ function ok(cond, msg) {
       ok(saetze.length === 4 && saetze[3].text.startsWith('Akku 25 Prozent'), 'Nach dem zugefrorenen Brunnen fehlt die Akku-Ansage');
       // Ein Start ohne Fortschritt darf die Schlange nicht dauerhaft blockieren. Späte Meldungen
       // zum vorigen Satz und eine Pause dürfen weder abbrechen noch das Netz immer weiter schieben.
+      // (Seit Code-Audit 11 R84-A207 verstummt die Stimme in der Pause, das ist der eine Abbruch, und liest den Satz
+      // danach neu: saetze[4]. Was seine erste Fassung noch meldet, hört niemand mehr.)
       saetze[3]?.onstart?.();
       g.speech.pause(true);
       weiter(30000);
-      ok(!abbruch && g.speech.busy, 'Das Sicherheitsnetz lief in der Pause');
+      ok(abbruch === 1 && saetze.length === 4 && g.speech.busy, `Das Sicherheitsnetz lief in der Pause (${abbruch} Abbrüche, ${saetze.length} Sätze)`);
       g.speech.pause(false);
+      ok(saetze.length === 5 && saetze[4].text === saetze[3].text && g.speech.current?.u === saetze[4], `Nach der Pause liest OMI die Akku-Ansage nicht neu (${saetze.length} Sätze)`);
+      saetze[4]?.onstart?.();
       for (let i = 0; i < 10; i++) {
         eis.onboundary?.({ charIndex: 55 + i });
-        saetze[3]?.onboundary?.({ charIndex: 1 });
+        saetze[3]?.onboundary?.({ charIndex: 20 + i });
+        saetze[4]?.onboundary?.({ charIndex: 1 });
         weiter(3000);
       }
-      ok(abbruch === 1 && !g.speech.busy, 'Eine hängende Stimme hält die Warteschlange auf');
+      ok(abbruch === 2 && !g.speech.busy, `Eine hängende Stimme hält die Warteschlange auf (${abbruch} Abbrüche)`);
       g.speech.stopAll();
     } finally {
       globalThis.window = alt.window;

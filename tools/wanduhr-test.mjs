@@ -171,7 +171,8 @@ const dateien = (dir) =>
       const t = f.wann('Gleich die Ausfahrt.');
       ok(t !== null && t <= 2000 && !f.log.length, `Systemuhr eine Stunde vor: Der wartende Satz ${t === null ? 'kommt nie' : `kommt nach ${t} ms`} (${f.log.join(' / ') || 'nichts verfallen'})`);
     }
-    // c) in der Pause eine Stunde zurück: Nach „Weiter“ kommt, was vorher zeitnah gewesen wäre
+    // c) in der Pause eine Stunde zurück: Nach „Weiter“ kommt, was vorher zeitnah gewesen wäre (nach dem laufenden Satz:
+    // Er liest seinen Satzteil noch einmal, 1,5 s, dann die kleine Pause)
     {
       const f = fall('Pause', (sp, say) => {
         say('Vor der Pause.');
@@ -187,7 +188,7 @@ const dateien = (dir) =>
         return t0;
       });
       const t = f.wann('Danach die Ausfahrt.');
-      ok(t !== null && t - f.erg <= 1500 && !f.log.length, `Systemuhr in der Pause eine Stunde zurück: Die Ausfahrt ${t === null ? 'kommt nie' : `kommt ${t - f.erg} ms nach „Weiter“`} (${f.log.join(' / ') || 'nichts verfallen'})`);
+      ok(t !== null && t - f.erg <= 1800 && !f.log.length, `Systemuhr in der Pause eine Stunde zurück: Die Ausfahrt ${t === null ? 'kommt nie' : `kommt ${t - f.erg} ms nach „Weiter“`} (${f.log.join(' / ') || 'nichts verfallen'})`);
     }
     // d) Gegenprobe ohne Sprung: Die gestellte Uhr treibt die Fristen wirklich – hängt die Sprachausgabe (kein onend,
     // das Sicherheitsnetz bricht erst nach geschätzter Dauer + 4 s ab), verfällt die Ausfahrt dahinter (Frist 4 s)

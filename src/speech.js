@@ -53,6 +53,12 @@ const jetzt = () => performance.now();
 /** So viele Millisekunden wartet unlock, bis eine neue Geste es wieder versuchen darf (der leere Satz meldete sich nicht). */
 const FREIGABE_WARTEN = 1000;
 /**
+ * Verlangt dieses Gerät speak() in einer Nutzer-Geste (unlock)? Das tun nur iPhone und iPad, dort aber in jedem Browser
+ * (WebKit, SpeechSynthesis.cpp: PLATFORM(IOS_FAMILY)). Ihr Kennzeichen ist -webkit-touch-callout: Das kennt kein anderer,
+ * auch Safari am Mac nicht, als der sich ein iPad ausgibt.
+ */
+const nurNachGeste = () => !!globalThis.CSS?.supports?.('-webkit-touch-callout', 'none') || /iP(hone|ad|od)/.test(globalThis.navigator?.userAgent ?? '');
+/**
  * Eine Folge BrunnenTV gehört der Sprachausgabe allein (Besitzer, 21.11.2026: Sie beginnt sofort, ihre Sätze kommen der
  * Reihe nach und ohne Unterbrechung, alles andere wartet dahinter). polite: so viele Sekunden darf ein Satz, der beim
  * Beginn einer Folge spricht, noch zu Ende sprechen – dann endet er; stale: wer so lange (Sekunden seit say) hinter
@@ -83,6 +89,23 @@ export const FOLGE_HALTEN = { vorlauf: 3, max: 30 };
 export const SATZ_PAUSE = 0.25;
 /** So viel langsamer als geschätzt (estimateSpeech) sprechen echte Stimmen höchstens. */
 export const SPEECH_SLACK = 1.35;
+/**
+ * So viele Sekunden (geschätzt) liest eine Netzstimme höchstens an einem Stück: „Google Deutsch“ in Chrome bricht ein
+ * speak() nach etwa 14 s ab, ohne onend (readium.org/speech/docs/WebSpeech.html; der Fehler ist über zehn Jahre alt,
+ * caktusgroup.com/blog/2025/11/03/the-halting-problem). Mit SPEECH_SLACK bleibt ein Stück darunter.
+ */
+export const STUECK = 10;
+/** Das erste Stück von text für eine Netzstimme (STUECK): bis zu einem Satzende, sonst einem Komma, sonst einem Wort. */
+export function stueck(text, rate = 1) {
+  const max = Math.floor(STUECK * 14 * rate);
+  if (text.length <= max) return text;
+  for (const re of [/[.!?…][“”"]?\s+/g, /[,;:–]\s+/g, /\s+/g]) {
+    let bis = 0;
+    for (const m of text.slice(0, max).matchAll(re)) bis = m.index + m[0].length;
+    if (bis > max / 4) return text.slice(0, bis);
+  }
+  return text.slice(0, max);
+}
 /**
  * So viele Sekunden nach ihrem Gong beginnt OMIs Satz (Game.say, opts.gong): omi ihr Satz, navi die Navi-Durchsage. Der
  * Gong klingt erst, wenn der Satz dran ist (pump) – wer einen Satz OMIs hinter einem anderen einplant, rechnet ihn mit
@@ -149,7 +172,9 @@ export class Speech {
     if (this.supported) {
       const load = () => {
         const all = window.speechSynthesis.getVoices();
-        this.voices = all.filter((v) => /^de(-|_|$)/i.test(v.lang));
+        // („de-DE“, auf Android „de_DE“, in Firefox dort „deu-DEU-f00“: readium.org/speech/docs/WebSpeech.html.
+        // Code-Audit 11 R84-A208, 02.01.2027: Firefox auf Android hatte damit keine deutsche Stimme und blieb stumm)
+        this.voices = all.filter((v) => /^(de|deu|ger)(-|_|$)/i.test(v.lang));
       };
       load();
       window.speechSynthesis.onvoiceschanged = load;
@@ -664,7 +689,6 @@ export class Speech {
 
   /** Der Satz item beginnt jetzt zu sprechen (Untertitel: onStart), bis er fertig ist (done) oder abgebrochen wird. */
   beginne(item) {
-    const v = VOICES[item.voiceKey] || VOICES.board;
     this.busy = true;
     this.current = item;
     item.start = jetzt();
@@ -695,62 +719,129 @@ export class Speech {
       let gesagt = (this.wort && rufe(this.wort, 'Sprache', item.text)) || item.text;
       // (der Sync-Code zuerst: „Gebt mir eine 1050.“ ist keine Zahl am Ende eines Satzes, sondern vier Ziffern)
       if (item.opts.ziffernEinzeln) gesagt = gesagt.replace(/\d+/g, ziffern);
-      gesagt = aussprache(gesagt);
-      try {
-        const u = new SpeechSynthesisUtterance(gesagt);
-        u.lang = 'de-DE';
-        const voice = this.pickVoice(item.voiceKey);
-        if (voice) u.voice = voice;
-        u.pitch = this.pitchFor(item.voiceKey);
-        u.rate = v.rate;
-        u.volume = Math.max(0, Math.min(1, (v.volume ?? 1) * this.volume));
-        u.onend = () => done();
-        u.onerror = () => done(false);
-        // festhalten, bis er fertig ist: Sammelt Chrome den Satz vorher ein, kommt sein onend nie, und die Warteschlange
-        // stünde bis zum Sicherheitsnetz – der nächste Satz käme Sekunden zu spät
-        item.u = u;
-        // speak() kann der Stimme um Sekunden voraus sein (Netzstimmen in Chrome). Erst ab dem
-        // tatsächlichen Start zählt die Sprechdauer. Bei Ziffern und Namen kann sie deutlich länger
-        // ausfallen. Solange neue Wörter kommen, bleiben wenigstens vier Sekunden bis zum Abbruch.
-        // Manche Stimmen melden weder Start noch Wörter. Auch dann bleibt die Wartezeit begrenzt.
-        // Gerechnet wird mit dem, was die Stimme sagt: Aus „1965“ in einem Namen wird „neunzehnhundertfünfundsechzig“.
-        const sprechzeit = Math.max(item.dur, estimateSpeech(gesagt, v.rate));
-        const hakt = () => {
-          if (this.current === item) this.cancelCurrent();
-        };
-        let begonnen = false;
-        let zeichen = -1;
-        const fortschritt = (index) => {
-          if (this.current !== item || index <= zeichen) return;
-          zeichen = index;
-          const rest = this.paused ? item.left : (item.due - jetzt()) / 1000;
-          const zeit = begonnen ? 4 : 2 * sprechzeit + 4;
-          begonnen = true;
-          if (rest >= zeit) return;
-          if (this.paused) item.left = zeit;
-          else {
-            clearTimeout(item.timer);
-            this.arm(item, hakt, zeit);
-          }
-        };
-        u.onstart = () => fortschritt(0);
-        u.onboundary = (e) => {
-          if (!Number.isInteger(e.charIndex) || e.charIndex >= gesagt.length) return;
-          fortschritt(e.charIndex);
-          item.gesagt = gesagt;
-          item.wort = Math.max(item.wort ?? 0, e.charIndex);
-        };
-        // Schon vor speak scharfstellen. Manche Stimmen melden sich synchron. Ohne Rückmeldung
-        // bleibt der bisherige Schutz gegen eine festhängende Sprachausgabe erhalten.
-        this.arm(item, hakt, sprechzeit + 4);
-        window.speechSynthesis.speak(u);
-        return;
-      } catch (e) {
-        clearTimeout(item.timer);
-        /* weiter ohne Ton */
-      }
+      item.gesagt = aussprache(gesagt);
+      if (this.lies(item)) return;
     }
     this.arm(item, done, item.dur);
+  }
+
+  /**
+   * Die Stimme des Geräts liest den Satz item vor, ab Zeichen ab von item.gesagt (so, wie sie ihn spricht). Eine Netzstimme
+   * bekommt einen langen Satz in Stücken (STUECK). Gibt false zurück, wenn das Gerät es verweigert. (Code-Audit 11
+   * R84-A209, 02.01.2027: Die Ansage von Push Don’t Blush, 20 bis 25 s, endete auf Geräten, deren einzige deutsche Stimme
+   * „Google Deutsch“ ist, nach 14 s, und bis zum Sicherheitsnetz schwieg alles.)
+   */
+  lies(item, ab = 0) {
+    const v = VOICES[item.voiceKey] || VOICES.board;
+    try {
+      const voice = this.pickVoice(item.voiceKey);
+      const rest = item.gesagt.slice(ab);
+      const gesagt = voice?.localService === false ? stueck(rest, v.rate) : rest;
+      const bis = ab + gesagt.length;
+      const u = new SpeechSynthesisUtterance(gesagt);
+      u.lang = 'de-DE';
+      if (voice) u.voice = voice;
+      u.pitch = this.pitchFor(item.voiceKey);
+      u.rate = v.rate;
+      u.volume = Math.max(0, Math.min(1, (v.volume ?? 1) * this.volume));
+      u.onend = () => {
+        if (bis >= item.gesagt.length) item.fertig();
+        else if (this.current === item && item.u === u) this.liesWeiter(item, bis);
+      };
+      u.onerror = () => item.fertig(false);
+      // festhalten, bis er fertig ist: Sammelt Chrome den Satz vorher ein, kommt sein onend nie, und die Warteschlange
+      // stünde bis zum Sicherheitsnetz – der nächste Satz käme Sekunden zu spät
+      item.u = u;
+      // (ab wo und seit wann die Stimme liest, für die Pause: unterbrich)
+      item.von = ab;
+      item.seit = null;
+      // speak() kann der Stimme um Sekunden voraus sein (Netzstimmen in Chrome). Erst ab dem
+      // tatsächlichen Start zählt die Sprechdauer. Bei Ziffern und Namen kann sie deutlich länger
+      // ausfallen. Solange neue Wörter kommen, bleiben wenigstens vier Sekunden bis zum Abbruch.
+      // Manche Stimmen melden weder Start noch Wörter. Auch dann bleibt die Wartezeit begrenzt.
+      // Gerechnet wird mit dem, was die Stimme sagt: Aus „1965“ in einem Namen wird „neunzehnhundertfünfundsechzig“.
+      const sprechzeit = Math.max((item.dur * gesagt.length) / (item.gesagt.length || 1), estimateSpeech(gesagt, v.rate));
+      const hakt = () => {
+        if (this.current !== item) return;
+        // (ein Stück meldet sein Ende nicht: weiter mit dem nächsten)
+        if (bis < item.gesagt.length) {
+          this.stimmeWeg(item);
+          this.liesWeiter(item, bis);
+        } else this.cancelCurrent();
+      };
+      let begonnen = false;
+      let zeichen = -1;
+      const fortschritt = (index) => {
+        if (this.current !== item || index <= zeichen) return;
+        zeichen = index;
+        const zeit = begonnen ? 4 : 2 * sprechzeit + 4;
+        begonnen = true;
+        if ((item.due - jetzt()) / 1000 >= zeit) return;
+        clearTimeout(item.timer);
+        this.arm(item, hakt, zeit);
+      };
+      u.onstart = () => {
+        item.seit ??= jetzt();
+        fortschritt(0);
+      };
+      u.onboundary = (e) => {
+        if (!Number.isInteger(e.charIndex) || e.charIndex >= gesagt.length) return;
+        fortschritt(e.charIndex);
+        item.wort = Math.max(item.wort ?? 0, ab + e.charIndex);
+      };
+      // Schon vor speak scharfstellen. Manche Stimmen melden sich synchron. Ohne Rückmeldung
+      // bleibt der bisherige Schutz gegen eine festhängende Sprachausgabe erhalten.
+      this.arm(item, hakt, sprechzeit + 4);
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) {
+      clearTimeout(item.timer);
+      item.u = null;
+      return false; /* weiter ohne Ton */
+    }
+  }
+
+  /** Die Stimme des Satzes item bricht ab, und was sie noch meldet, zählt nicht mehr. */
+  stimmeWeg(item) {
+    if (item.u) item.u.onstart = item.u.onboundary = item.u.onend = item.u.onerror = null;
+    item.u = null;
+    this.schweig();
+  }
+
+  /**
+   * Die Pause beginnt mitten in Satz c: Seine Stimme verstummt, und c.ab merkt sich, wo sie danach weiterliest – am Anfang
+   * des Satzteils, in dem sie gerade war. Wo sie war, sagen ihre Wörter (wort). Meldet sie keine, rechnet es die Zeit, seit
+   * sie liest (seit), für die langsamste Stimme (SPEECH_SLACK) und eine Sekunde zu früh: Lieber hört man etwas zweimal, als
+   * dass ein Wort fehlt. Und hat sie noch gar nicht angefangen, liest sie danach alles.
+   */
+  unterbrich(c) {
+    const v = VOICES[c.voiceKey] || VOICES.board;
+    const gelesen = c.seit === null ? 0 : ((jetzt() - c.seit) / 1000 / SPEECH_SLACK - 1) * 14 * v.rate;
+    const wo = c.wort > c.von ? c.wort : c.von + gelesen;
+    c.ab = c.von;
+    for (const m of c.gesagt.matchAll(/[.!?…,;:–][“”"]?\s+/g)) {
+      const i = m.index + m[0].length;
+      if (i > c.ab && i <= wo && i < c.gesagt.length) c.ab = i;
+    }
+    this.stimmeWeg(c);
+  }
+
+  /**
+   * Der laufende Satz c liest ab Zeichen ab weiter: nach der Pause (unterbrich) oder mit seinem nächsten Stück (lies). Sein
+   * Beginn (start) rückt so, dass noch bleibt, was noch zu lesen ist (hoeflich).
+   */
+  liesWeiter(c, ab) {
+    clearTimeout(c.timer);
+    c.start = jetzt() - (c.dur * 1000 * ab) / (c.gesagt.length || 1);
+    const los = () => {
+      c.ab = undefined;
+      if (!this.lies(c, ab)) c.fertig(false);
+    };
+    // (gleich nach cancel() verschluckt Chrome den nächsten Satz, pump; kommt in diesem Augenblick die Pause, gilt c.ab)
+    const warte = CANCEL_GAP - (jetzt() - this.cancelAt);
+    c.ab = ab;
+    if (warte > 0) c.timer = setTimeout(los, warte);
+    else los();
   }
 
   /** Uhr eines Satzes: done nach sec Sekunden (die Pause hält sie an). */
@@ -767,9 +858,16 @@ export class Speech {
    * onStart, der laufende Satz bleibt, und wartet einer, wartet der leere hinter ihm. (Audit 9, Befund BR2, 16.12.2026:
    * Das Spiel rief speak() nur aus der Spielschleife und aus Zeitgebern – auf dem iPhone blieben OMI, das Sprachstudio
    * und BrunnenTV stumm, und jeder Satz hielt die Warteschlange bis zum Sicherheitsnetz auf.)
+   * Nur dort (nurNachGeste), nie anderswo: Chrome unter Linux lehnt einen leeren Satz ab („synthesis-failed“), und danach
+   * bleibt jede Stimme stumm und meldet sich nicht mehr. (Code-Audit 11 R84-A215, 02.01.2027: Der leere Satz kam in jedem
+   * Browser. Mit einem echten Sprachdienst am echten Chrome 158 war vom ganzen Spiel kein Wort zu hören.)
    */
   unlock() {
     if (!this.supported || this.frei === true) return;
+    if (!nurNachGeste()) {
+      this.frei = true;
+      return;
+    }
     // (einer zur Zeit; meldet er sich nicht – auf dem iPhone, wenn diese Geste nicht als Geste zählte –, darf es eine
     // spätere Geste nach FREIGABE_WARTEN wieder versuchen)
     if (this.frei !== null && jetzt() - this.frei < FREIGABE_WARTEN) return;
@@ -807,9 +905,8 @@ export class Speech {
    */
   verstumme(item) {
     clearTimeout(item.timer);
-    item.u.onstart = item.u.onboundary = item.u.onend = item.u.onerror = null;
-    item.u = null;
-    this.schweig();
+    item.ab = undefined;
+    this.stimmeWeg(item);
     this.arm(item, item.fertig, Math.max(0, item.start + item.dur * 1000 - jetzt()) / 1000);
   }
 
@@ -826,12 +923,12 @@ export class Speech {
     this.politeTimer = null;
     clearTimeout(this.satzPause);
     this.satzPause = null;
-    // Neustart oder Ende aus der Pause: cancel() hebt die Pause der Sprachausgabe nicht auf, sonst bliebe sie stumm
-    if (this.paused) this.pause(false);
     // (… ebenso ein Satz, dessen Gong gerade klingt: Er hat noch nicht gesprochen. Code-Audit 11 R35-D2, 20.12.2026: Er
     // endete ohne onDrop, und sein Aufrufer hielt ihn für gesagt – OMIs Akku-Warnung, akku.js warned, kam nach „Sprache
     // aus“ bis zur nächsten Stufe nicht wieder)
     this.cancelCurrent(!!this.current?.imGong);
+    // (Neustart oder Ende aus der Pause)
+    this.pause(false);
   }
 
   /**
@@ -841,6 +938,12 @@ export class Speech {
    * stale), und was in der Pause dazukam, wartet erst ab dann. (Audit 8, Befund UT-3, 16.12.2026: Die Pause zählte mit
    * – danach verfielen die Ausfahrt-Ansage (Frist 4 s) und die Blitzer-Warnung (3 s) schon nach wenigen Sekunden
    * Pause, OMIs Warnungen und das Studio nach jeder längeren, obwohl Meter und Ereignis noch stimmten.)
+   * Anhalten heißt hier: Der Satz bricht ab, und nach „Weiter“ liest die Stimme vom Anfang seines Satzteils weiter
+   * (unterbrich, liesWeiter). pause() und resume() des Browsers ruft das Spiel nie, sie halten nur auf manchem Gerät, was
+   * sie versprechen. (Code-Audit 11 R84-A207 und -A210, 02.01.2027. Android kennt keine Pause, sie beendet den Satz und
+   * meldet nichts: Der Rest fehlte, und bis zum Sicherheitsnetz schwieg alles, bei einer Navi-Durchsage 28 s lang. Und
+   * sprach beim Beginn der Pause gerade niemand, blieb in Chrome und Edge der erste Satz danach stumm: Ihr resume() tut ohne
+   * laufenden Satz nichts, die Pause galt weiter. In Firefox unter Linux sprach die Stimme in der Pause zu Ende.)
    */
   pause(p) {
     if (!!p === this.paused) return;
@@ -861,8 +964,13 @@ export class Speech {
       if (this.current && this.current.start !== undefined) this.current.start += now - from;
     }
     const c = this.current;
-    if (!p && c?.u && this.volume <= 0) this.verstumme(c);
-    else if (c?.timer) {
+    if (p && c?.u) this.unterbrich(c);
+    if (c?.ab !== undefined) {
+      clearTimeout(c.timer);
+      // (in einer Folge fängt er nicht noch einmal an: Was immer kommen muss, kommt nach ihr ganz, hoeflich)
+      if (!p && this.volume <= 0) this.verstumme(c);
+      else if (!p && (!this.inEpisode || c.opts.episode)) this.liesWeiter(c, c.ab);
+    } else if (c?.timer) {
       clearTimeout(c.timer);
       if (p) c.left = Math.max(0, c.due - jetzt()) / 1000;
       else this.arm(c, c.done, c.left ?? 0);
@@ -873,12 +981,5 @@ export class Speech {
       this.politeTimer = null;
     } else if (this.inEpisode && c && !c.opts.episode && !c.imGong) this.hoeflich(c);
     if (!p) this.pump();
-    if (!this.supported) return;
-    try {
-      if (p) window.speechSynthesis.pause();
-      else window.speechSynthesis.resume();
-    } catch (e) {
-      /* egal */
-    }
   }
 }

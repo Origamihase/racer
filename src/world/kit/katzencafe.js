@@ -113,7 +113,7 @@ function kuchen(b, x, y, z) {
 
 /** Ein Pfotenabdruck, flach nach +z: Ballen und vier Zehen. */
 function pfote(b, x, y, z, r, col) {
-  const kreis = (cx, cy, rx, ry) => b.F.extrude(Array.from({ length: 14 }, (_, i) => [x + cx + Math.cos((i / 14) * Math.PI * 2) * rx, y + cy + Math.sin((i / 14) * Math.PI * 2) * ry]), z, z + 0.006, col, { caps: 'f' });
+  const kreis = (cx, cy, rx, ry) => b.F.extrude(Array.from({ length: 14 }, (_, i) => [x + cx + Math.cos((i / 14) * Math.PI * 2) * rx, y + cy + Math.sin((i / 14) * Math.PI * 2) * ry]), z, z + 0.015, col, { caps: 'f' });
   kreis(0, -0.2 * r, 0.52 * r, 0.42 * r);
   for (const [cx, cy] of [[-0.68, 0.28], [-0.25, 0.66], [0.25, 0.66], [0.68, 0.28]]) kreis(cx * r, cy * r, 0.19 * r, 0.25 * r);
 }
@@ -128,8 +128,10 @@ function huelle(b) {
   // hinten und rechts eine Wand (alles ein Stück versetzt: Zwei Flächen in derselben Ebene flimmern)
   F.box(0, boden, -Z + 0.06, w - 0.06, h - boden, 0.08, C.wand, { skip: 'b' });
   F.box(X - 0.06, boden, 0.05, 0.08, h - boden, d - 0.16, C.wand, { skip: 'b' });
-  G.rect(-0.05, boden, -Z + 0.106, w - 0.24, h - boden - 0.05, C.wand, { licht: true });
-  b.at(X - 0.106, 0, 0.05, -Math.PI / 2, () => G.rect(0, boden, 0, d - 0.24, h - boden - 0.05, C.wand, { licht: true, k: 0.95 }));
+  // (die helle Wand beginnt erst über der Verkleidung: Dahinter läge sie 6 mm davon entfernt und schimmerte aus der Ferne durch)
+  const ab = boden + 0.77;
+  G.rect(-0.05, ab, -Z + 0.106, w - 0.24, h - ab - 0.05, C.wand, { licht: true });
+  b.at(X - 0.106, 0, 0.05, -Math.PI / 2, () => G.rect(0, ab, 0, d - 0.24, h - ab - 0.05, C.wand, { licht: true, k: 0.95 }));
   // unten herum eine Holzverkleidung
   const sockel = mix(C.petrol, C.hell, 0.42);
   G.rect(-0.05, boden, -Z + 0.112, w - 0.24, 0.78, sockel, { licht: true });
@@ -190,8 +192,8 @@ function huelle(b) {
   b.at(X - 0.12, 0, 0, -Math.PI / 2, () => {
     for (const [i, u] of [-0.55, 0.2].entries()) {
       F.rbox(u, 1.55, 0, 0.5, 0.56, 0.024, 0.012, C.dunkel, { seg: 1, bottom: true });
-      F.rect(u, 1.59, 0.0135, 0.42, 0.48, i ? C.rosa : PAL.skyHorizon);
-      pfote(b, u, 1.8, 0.014, 0.13, C.dunkel);
+      F.rect(u, 1.59, 0.022, 0.42, 0.48, i ? C.rosa : PAL.skyHorizon);
+      pfote(b, u, 1.8, 0.022, 0.13, C.dunkel);
     }
   });
   // Lampen über Tisch und Theke

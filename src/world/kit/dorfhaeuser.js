@@ -360,7 +360,7 @@ export const HAEUSER = {
         w: 9, d: 14, h: [2.6], sockel: 0.5, sockelCol: ROTBRAUN, wand: [holz], giebel: { art: 'holz', col: HOLZ.laerche, brett: 'auf' }, dach: { first: 'z', rh: 6.2, oe: 0.5, og: 0.45, t: 0.45 }, v: ['F.F'], s: ['F.T.F'], k: ['F.F'], gv: ['F'],
         fen: { w: 1, h: 1.1, rahmen: HOLZ.weiss, laden: HOLZ.blau }, tuer: { col: HOLZ.blau, rahmen: HOLZ.weiss }, schorn: [[0, -0.1, ROT]],
       });
-      windbretter(b, m, 7.44, 0x4f3a2b, 0.5);
+      windbretter(b, m, 7.5, 0x4f3a2b, 0.5);
     },
   },
   // --- Süddeutschland und Alpen ----------------------------------------------------------------------------------------------
@@ -622,7 +622,8 @@ function windbretter(b, m, z, col, ueber) {
     const [x0, x1] = [s * (m.S + 0.4), -s * ueber];
     const y = (x) => m.H + m.rh - Math.abs(x) * steil + 0.02;
     const y1 = m.H + m.rh + ueber * steil;
-    b.F.quad([x0, y(x0) - 0.36, z], [x0, y(x0), z], [x1, y1, z], [x1, y1 - 0.36, z], col, { beide: true });
+    const v = z + (s > 0 ? 0.03 : 0); // (am First kreuzen sich die Bretter, eines liegt vorn)
+    b.F.quad([x0, y(x0) - 0.36, v], [x0, y(x0), v], [x1, y1, v], [x1, y1 - 0.36, v], col, { beide: true });
   }
 }
 

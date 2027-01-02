@@ -160,14 +160,11 @@ const UNTERTITEL = DAUER + 1.5;
   ok(nah(S.ende, 8) && nah(S.weg, S.ende), `Beginn einer Folge nach 8 s: Der Satz endet nach ${S.ende} s, der Untertitel nach ${S.weg} s`);
 }
 {
-  // Pause mitten im Satz: Untertitel und Stimme warten
+  // Pause eine Sekunde nach Beginn der Stimme: Untertitel und Stimme warten, und danach liest sie ihn noch einmal (wieder
+  // mit 4 s Anlauf)
   const lang = DAUER * 1.5;
-  const pause = (u, S) => {
-    S.in(4, () => u.onstart?.());
-    S.in(4 + lang + 10, () => u.onend?.());
-  };
-  const S = satz({ stimme: pause, tun: (Q) => (Q.in(5, () => Q.sp.pause(true)), Q.in(15, () => Q.sp.pause(false))) });
-  ok(nah(S.ende, 14 + lang) && nah(S.weg, S.ende + NACHKLANG), `Pause: Der Satz endet nach ${S.ende} s, der Untertitel nach ${S.weg} s`);
+  const S = satz({ stimme: liest(4, lang), tun: (Q) => (Q.in(5, () => Q.sp.pause(true)), Q.in(15, () => Q.sp.pause(false))) });
+  ok(nah(S.ende, 15 + 4 + lang) && nah(S.weg, S.ende + NACHKLANG), `Pause: Der Satz endet nach ${S.ende} s, der Untertitel nach ${S.weg} s`);
 }
 
 // --- 2. OMI redet, solange ihre Stimme spricht ------------------------------------------------------------------------------

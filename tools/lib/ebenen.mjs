@@ -198,13 +198,13 @@ function schneide(poly, wert) {
   return neu;
 }
 
-/** Was die Dreiecke s und t gemeinsam haben (Achsen i, j: ihre Ebene von vorn) und wo sie höchstens 0,3 mm auseinander liegen. */
-function gemeinsam(s, t, i, j) {
+/** Was die Dreiecke s und t gemeinsam haben (Achsen i, j: ihre Ebene von vorn) und wo sie höchstens spalt auseinander liegen. */
+function gemeinsam(s, t, i, j, spalt) {
   const [a, b, c] = t.p;
   const m = (b[i] - a[i]) * (c[j] - a[j]) - (b[j] - a[j]) * (c[i] - a[i]) > 0 ? 1 : -1;
   let poly = s.p;
   for (const [e, f] of [[a, b], [b, c], [c, a]]) if (poly.length) poly = schneide(poly, (q) => m * ((f[i] - e[i]) * (q[j] - e[j]) - (f[j] - e[j]) * (q[i] - e[i])));
-  for (const v of [-1, 1]) if (poly.length) poly = schneide(poly, (q) => 0.0003 - v * dot(t.n, sub(q, a)));
+  for (const v of [-1, 1]) if (poly.length) poly = schneide(poly, (q) => spalt - v * dot(t.n, sub(q, a)));
   return poly;
 }
 
@@ -212,9 +212,10 @@ function gemeinsam(s, t, i, j) {
  * Flimmern ohne Bild, schnell genug für viele Bauteile: alle Stellen, an denen zwei Flächen in derselben Ebene liegen
  * (bis 0,3 mm, gleiche Seite, verschiedene Farben, Wasser nur gegen Wasser) und sich überdecken, und wie viele Bildpunkte davon
  * ein Auge sieht (1080 Zeilen, 60 Grad; je Stück bis zu sieben Strahlen zum Auge, die nichts verdecken darf). Unter der
- * Höhe boden liegt der Gehweg, dort sieht man nichts. Gibt für das ungünstigste Auge { px, wo } zurück.
+ * Höhe boden liegt der Gehweg, dort sieht man nichts. Gibt für das ungünstigste Auge { px, wo } zurück. Mit spalt (in Metern, unter
+ * 1 cm) zählen auch Lagen, die zwar nicht in einer Ebene liegen, aber so dicht, dass sie aus der Ferne flimmern.
  */
-export function flimmern(tris, augen, boden = 0) {
+export function flimmern(tris, augen, boden = 0, spalt = 0.0003) {
   // Paare suchen: Wände und Böden je Richtung und Abstand in ein Fach, Schrägen je ungefährer Richtung (die Ringe eines
   // Kegels sind nicht ganz gleich geneigt wie er selbst). Zwei um ein halbes Fach versetzte Raster, damit keine Grenze trennt.
   const faecher = [new Map(), new Map()];
@@ -228,10 +229,10 @@ export function flimmern(tris, augen, boden = 0) {
     }
   }
   const stellen = [];
-  // liegt u ganz auf einer Seite der Ebene von t, mehr als 0,3 mm weg?
+  // liegt u ganz auf einer Seite der Ebene von t, mehr als spalt weg?
   const weit = (t, u) => {
     const l = u.p.map((q) => dot(t.n, sub(q, t.p[0])));
-    return Math.min(...l) > 0.0003 || Math.max(...l) < -0.0003;
+    return Math.min(...l) > spalt || Math.max(...l) < -spalt;
   };
   for (const [raster, fach] of faecher.entries()) for (const l of fach.values()) {
     if (l.length < 2) continue;
@@ -245,7 +246,7 @@ export function flimmern(tris, augen, boden = 0) {
       if (s.r[2] > t.r[3] - 1e-4 || t.r[2] > s.r[3] - 1e-4 || dot(s.n, t.n) < 0.9995 || (raster && s.fach[0] === t.fach[0])) continue;
       if (weit(s, t) || weit(t, s)) continue;
       if (s.c.every((v, k) => Math.abs(v - t.c[k]) < 0.002)) continue;
-      const p = gemeinsam(s, t, i, j);
+      const p = gemeinsam(s, t, i, j, spalt);
       if (p.length < 3) continue;
       const mitte = [0, 1, 2].map((k) => p.reduce((m, q) => m + q[k], 0) / p.length);
       let f = 0;

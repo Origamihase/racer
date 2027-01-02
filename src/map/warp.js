@@ -92,6 +92,8 @@ export class Warp {
     const gl = this.gl;
     this.ok = false;
     this.voll = [false, false];
+    // (Firefox mit Schutz vor Fingerabdrücken erlaubt nur 2048 Punkte: Die Ausschnitte passten nicht hinein, die Karte blieb leer, src/karg.js)
+    if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < SEITE) return;
     const sh = (type, src) => {
       const s = gl.createShader(type);
       gl.shaderSource(s, src);

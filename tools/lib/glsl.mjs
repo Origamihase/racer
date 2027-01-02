@@ -1,7 +1,7 @@
 // Kleiner Rechner für GLSL: macht aus dem Text einer Shader-Funktion eine Funktion für Node. Ein Prüfstand rechnet damit
 // die Formel nach, die im Spiel wirklich läuft, statt sie abzuschreiben; ändert sich der Shader, ändert sich die
 // Rechnung mit. Er kann, was solche Funktionen brauchen: Zahlen, Vektoren und Matrizen (Felder von Spalten, wie in GLSL),
-// + − * /, Vergleiche, ? :, if, Swizzles (a.xz, t.rgb; schreiben nur eine Stelle: p.y = …), Felder (a[i]), einfache
+// + − * /, Vergleiche, ? :, if, Swizzles (a.xz, t.rgb; auch schreiben: p.y = …, f.yzw = …), Felder (a[i]), einfache
 // Zählschleifen (for ( int i = 0; i < N; i++ )) mit break, die üblichen Funktionen und textureLod auf einer DataTexture
 // aus Bytes. Ein Vertex-Shader schreibt seine Varyings in die Umgebung.
 //
@@ -11,6 +11,83 @@
 //
 // Ruft sie eine andere Funktion des Shaders, steht diese als JavaScript mit in der Umgebung. Was er nicht kennt
 // (out-Parameter), meldet er mit einem Fehler. bildpunkt(text) rechnet den ganzen Shader eines Bildpunkts.
+
+/**
+ * Was der Übersetzer vor dem Übersetzen tut: #ifdef und #if entscheiden, #define einsetzen. Zurück kommt der Text, der wirklich
+ * gilt, ohne Kommentare und ohne Zeilen mit #. (rechner und bildpunkt lassen diese Zeilen nur weg, hier zählt, was sie sagen.)
+ */
+export function vorab(text) {
+  const makros = new Map();
+  const klammer = (t, i) => {
+    for (let tief = 0; i < t.length; i++) if (t[i] === '(') tief++;
+    else if (t[i] === ')' && !--tief) return i;
+    throw new Error('Im Shader fehlt eine Klammer');
+  };
+  const einsetzen = (t, gesperrt = new Set()) => {
+    let aus = '';
+    const re = /[A-Za-z_]\w*/g;
+    let bis = 0;
+    for (let m = re.exec(t); m; m = re.exec(t)) {
+      const M = makros.get(m[0]);
+      if (!M || gesperrt.has(m[0])) continue;
+      let ende = re.lastIndex;
+      let wert = M.wert;
+      if (M.namen) {
+        const auf = /^\s*\(/.exec(t.slice(ende));
+        if (!auf) continue;
+        const zu = klammer(t, ende);
+        const werte = [''];
+        let tief = 0;
+        for (const c of t.slice(ende + auf[0].length, zu)) {
+          if (c === ',' && !tief) werte.push('');
+          else {
+            tief += c === '(' ? 1 : c === ')' ? -1 : 0;
+            werte[werte.length - 1] += c;
+          }
+        }
+        wert = wert.replace(/[A-Za-z_]\w*/g, (n) => (M.namen.includes(n) ? einsetzen(werte[M.namen.indexOf(n)].trim(), gesperrt) : n));
+        ende = zu + 1;
+      }
+      aus += t.slice(bis, m.index) + einsetzen(wert, new Set([...gesperrt, m[0]]));
+      re.lastIndex = bis = ende;
+    }
+    return aus + t.slice(bis);
+  };
+  const gilt = (e) => {
+    const t = einsetzen(e.replace(/\bdefined\s*(?:\(\s*(\w+)\s*\)|(\w+))/g, (_, a, b) => (makros.has(a ?? b) ? '1' : '0'))).replace(/[A-Za-z_]\w*/g, '0');
+    if (!/^[\d\s()<>=!&|+\-*/%.]+$/.test(t)) throw new Error(`#if verstehe ich nicht: ${e}`);
+    return !!new Function(`return (${t})`)();
+  };
+  const ebenen = []; // je #if: [gilt dieser Zweig, galt schon einer]
+  const an = () => ebenen.every((e) => e[0]);
+  let aus = '';
+  let offen = '';
+  for (const zeile of text.replace(/\/\*[^]*?\*\//g, (k) => k.replace(/[^\n]/g, '')).replace(/\/\/.*/g, '').split('\n')) {
+    const m = /^\s*#\s*(\w+)\s*(.*?)\s*$/.exec(zeile);
+    if (!m) {
+      if (an()) offen += zeile + '\n';
+      continue;
+    }
+    aus += einsetzen(offen);
+    offen = '';
+    const [, was, rest] = m;
+    const oben = ebenen.at(-1);
+    if (was === 'ifdef' || was === 'ifndef' || was === 'if') {
+      const ja = an() && (was === 'if' ? gilt(rest) : makros.has(rest) === (was === 'ifdef'));
+      ebenen.push([ja, ja]);
+    } else if (was === 'elif' || was === 'else') {
+      oben[0] = false;
+      oben[0] = !oben[1] && ebenen.slice(0, -1).every((e) => e[0]) && (was === 'else' || gilt(rest));
+      oben[1] ||= oben[0];
+    } else if (was === 'endif') ebenen.pop();
+    else if (an() && was === 'define') {
+      const [, name, namen, wert] = /^(\w+)(?:\(([^)]*)\))?\s*([^]*)$/.exec(rest);
+      makros.set(name, { namen: namen === undefined ? null : namen.split(',').map((n) => n.trim()), wert });
+    } else if (an() && was === 'undef') makros.delete(rest);
+  }
+  if (ebenen.length) throw new Error('Im Shader fehlt ein #endif');
+  return aus + einsetzen(offen);
+}
 
 const paar = (f) => (a, b) => {
   if (typeof a === 'number' && typeof b === 'number') return f(a, b);
@@ -48,7 +125,8 @@ export const GLSL = {
   cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
   vec2: vec(2), vec3: vec(3), vec4: vec(4), mat3: mat(3), mat4: mat(4), float: Number, int: Math.trunc,
   textureLod: (bild, uv, stufe) => bild(uv, stufe), texture2D: (bild, uv, stufe = 0) => bild(uv, stufe),
-  setze: (a, i, x) => a.map((alt, k) => (k === i ? x : alt)), // (p.y = …: ein neues Feld, denn vec3 a = b ist in GLSL eine Kopie)
+  // (p.y = …, f.yzw = …: ein neues Feld, denn vec3 a = b ist in GLSL eine Kopie)
+  setze: (a, stellen, x) => a.map((alt, k) => (!stellen.includes(k) ? alt : stellen.length > 1 ? x[stellen.indexOf(k)] : x)),
 };
 const SWIZZLE = { x: 0, y: 1, z: 2, w: 3, r: 0, g: 1, b: 2, a: 3, s: 0, t: 1, p: 2, q: 3 };
 const TYP = /^(float|int|bool|vec[234]|mat[34])$/;
@@ -127,7 +205,9 @@ export function rechner(text, name) {
   const frei = new Set();
   const eigen = new Set(kopf[1].split(',').map((p) => p.trim().split(/\s+/).pop()).filter(Boolean));
   if (name === 'main') for (const v of ['gl_FragColor', 'gl_FragDepth']) eigen.add(v);
-  const varyings = new Set([...text.matchAll(/^\s*(?:flat\s+)?varying\s+\w+\s+(\w+)\s*;/gm)].map((m) => m[1]));
+  // schreiben darf er die Varyings (hinter vorab heißen sie out) und was der Shader außerhalb der Funktionen anlegt
+  // (gleichnamige eigene Werte gehen vor)
+  const varyings = new Set([...text.matchAll(/^\s*(?:(?:flat\s+)?(?:varying|out)\s+\w+|float|vec[234])\s+(\w+)\s*(?:\[[^\]]*\])?\s*;/gm)].map((m) => m[1]));
   const geschrieben = new Set();
   const nimm = (was) => {
     if (Z[i] !== was) throw new Error(`${name}: „${was}“ erwartet statt „${Z[i]}“ (hinter „${Z.slice(Math.max(0, i - 6), i).join(' ')}“)`);
@@ -244,23 +324,28 @@ export function rechner(text, name) {
     if (neu) i++;
     let v = Z[i++];
     if (neu) eigen.add(v);
-    else if (varyings.has(v)) {
+    else if (!eigen.has(v) && varyings.has(v)) {
       geschrieben.add(v);
       v = `U.${v}`;
     } else if (!eigen.has(v)) throw new Error(`${name}: „${v}“ verstehe ich nicht`);
-    let stelle = null; // (p.y = …)
+    let stelle = null; // (p.y = …, f.yzw = …, a[ 0 ] = …)
     if (Z[i] === '.') {
-      stelle = SWIZZLE[Z[i + 1]];
+      stelle = [...Z[i + 1]].map((c) => SWIZZLE[c]);
       i += 2;
+    } else if (Z[i] === '[') {
+      i++;
+      stelle = [ausdruck()];
+      nimm(']');
     }
     const op = Z[i++];
     if (neu && op === ';') return `let ${v}; `;
     let e = ausdruck();
     nimm(';');
     const f = { '=': '', '+=': 'add', '-=': 'sub', '*=': 'mul', '/=': 'div' }[op];
-    if (f === undefined || stelle === undefined) throw new Error(`${name}: „${v} ${op}“ verstehe ich nicht`);
-    if (f) e = `G.${f}(${v}${stelle === null ? '' : `[${stelle}]`}, ${e})`;
-    return `${neu ? 'let ' : ''}${v} = ${stelle === null ? e : `G.setze(${v}, ${stelle}, ${e})`}; `;
+    if (f === undefined || stelle?.includes(undefined)) throw new Error(`${name}: „${v} ${op}“ verstehe ich nicht`);
+    const alt = stelle === null ? v : stelle.length > 1 ? `[${stelle.map((k) => `${v}[${k}]`).join(', ')}]` : `${v}[${stelle[0]}]`;
+    if (f) e = `G.${f}(${alt}, ${e})`;
+    return `${neu ? 'let ' : ''}${v} = ${stelle === null ? e : `G.setze(${v}, [${stelle.join(', ')}], ${e})`}; `;
   };
   let code = name === 'main' ? 'let gl_FragColor, gl_FragDepth; ' : '';
   while (i < Z.length) code += satz();

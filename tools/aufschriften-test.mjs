@@ -56,6 +56,7 @@ const { SPEDITIONEN, HECKZEILEN, TRANSPORTER, WOHNMOBILE, AUFKLEBER, KENNZEICHEN
 const { FELDER, folie, folien, FREMDE_WAGEN, fremdeFolien, HECK_PX, PLANE_PX, PLANEN_ARTEN, zeichneHeck, zeichnePlane } = await import('../src/models/aufschriften.js');
 const { PIKTOGRAMME } = await import('../src/models/piktogramme.js');
 const { schriftSpiegeln, schriftZahl } = await import('../src/schrift.js');
+const { LEINWAND } = await import('../src/lesbar.js');
 const { inSprache, spracheVon, uebersetzt, WOERTER } = await import('../src/aufschriften/sprachen.js');
 const { LINKS, seitenTausch } = await import('../src/map/linksverkehr.js');
 const { FAHRZEUGE } = await import('../src/aufschriften/fahrzeuge.js');
@@ -477,6 +478,7 @@ const { istZeit, stelleTag } = await import('../src/game/festzeit.js');
   schriftSpiegeln(true);
   const g = blaetter.nimm('da');
   g.ctx.getImageData = (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+  LEINWAND.lesbar = true; // (diese hier malt nur zum Schein. Liest ein Browser Rauschen zurück: karg-test)
   const zellen = [];
   g.tex.image.getContext('2d').putImageData = (b, x, y) => zellen.push([x, y, b.width, b.height].join());
   lauf(blaetter.malen(g));

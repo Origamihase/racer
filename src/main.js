@@ -41,7 +41,7 @@ import { Rain } from './fx/rain.js';
 import { Daecher, TROCKEN_SICHT } from './world/dach.js';
 import { Audio } from './audio.js';
 import { Speech } from './speech.js';
-import { Input, stepTimes, menuPadState, padRoll } from './input.js';
+import { Input, bildDauer, stepTimes, menuPadState, padRoll } from './input.js';
 import { aktion } from './game/aktion.js';
 import { TouchControls, TOUCH_BUTTONS, zeigeAktion } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
@@ -91,6 +91,7 @@ import { installPruefstand } from './main/pruefstand.js';
 import { Tabs } from './main/tabs.js';
 import { Wach } from './main/wach.js';
 import { farbpufferPruefen, bildZiel } from './farbpuffer.js';
+import { kargeGrafik } from './karg.js';
 
 // Ladezeit: Marken für die Messung (performance.mark ma:…, zu lesen mit performance.getEntriesByType('mark')): alle
 // Module ausgewertet
@@ -151,12 +152,15 @@ const app = document.getElementById('app');
 const loadingEl = document.getElementById('loading');
 let tempoFeel = true; // Tempo-Gefühl aus den Fahr-Einstellungen (applyDrive, speedFov)
 
+// Das Bild der Welt entsteht in einer Textur. Ist es größer, als der Browser sie erlaubt (karg.js), bleibt die Welt schwarz:
+// Dort zählt höchstens die Punktdichte, mit der es hineinpasst. Jedes echte Gerät erlaubt genug.
+let kante = Infinity;
+const dichte = () => Math.min(window.devicePixelRatio || 1, kante / Math.max(window.innerWidth, window.innerHeight));
 function qualityPreset() {
   const q = settings.quality;
-  if (q === 'auto') return { ...QUALITY.hoch, pr: Math.min(window.devicePixelRatio || 1, 1.25), auto: true };
-  return { ...(QUALITY[q] || QUALITY.mittel), pr: Math.min(window.devicePixelRatio || 1, (QUALITY[q] || QUALITY.mittel).pr) };
+  if (q === 'auto') return { ...QUALITY.hoch, pr: Math.min(dichte(), 1.25), auto: true };
+  return { ...(QUALITY[q] || QUALITY.mittel), pr: Math.min(dichte(), (QUALITY[q] || QUALITY.mittel).pr) };
 }
-let quality = qualityPreset();
 
 let renderer;
 try {
@@ -167,6 +171,9 @@ try {
   if (e instanceof Error) e.gemeldet = true;
   throw e;
 }
+if (kargeGrafik(renderer)) console.warn('Mini Adam: Der Browser begrenzt die Grafik (Schutz vor Fingerabdrücken), die Shader rechnen sparsamer');
+kante = renderer.capabilities.maxTextureSize;
+let quality = qualityPreset();
 let pixelRatio = quality.pr;
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -668,7 +675,7 @@ const menus = new Menus(app, {
   },
   back: () => {},
   radioLabel: () => radioButtonLabel(),
-  radioStand: () => ({ text: radio.label ?? 'aus', an: !!radio.station && radio.status !== 'kein Empfang' }),
+  radioStand: () => ({ text: radio.label ?? 'aus', an: !!radio.station && radio.status !== 'kein Empfang' && radio.status !== 'angehalten' }),
   // ohne Grafik-Kontext: 'warten' (eben verloren), 'neu' (kommt seit GRAFIK_WARTEN nicht wieder), sonst null
   grafikWeg: () => (ctxLost ? (ctxAlt ? 'neu' : 'warten') : null),
   dataFor: (name, data) => {
@@ -1110,12 +1117,12 @@ hookTv();
 
 // --- Fenstergröße & Auflösung -----------------------------------------------------
 // die Punktdichte, mit der die Schärfe (quality.pr) zuletzt bestimmt wurde
-let dprNow = window.devicePixelRatio || 1;
+let dprNow = dichte();
 function onResize() {
   // die Punktdichte hat sich geändert (Browser-Zoom, Fenster auf einem anderen Bildschirm): Schärfe neu wie beim Laden
   // der Seite, fest wie „Auto“ (applySettings). (Audit 8, Befund UT-4, 16.12.2026: Sie blieb auf dem Wert des Starts –
   // von 1 auf 2 zeichnete „Hoch“ mit halber Auflösung, von 2 auf 1 mit 2,25-fachen Bildpunkten)
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = dichte();
   if (dpr !== dprNow) {
     dprNow = dpr;
     quality = qualityPreset();
@@ -1164,7 +1171,7 @@ function adaptResolution(dt) {
   // Cockpit ohne die Facecam, die beim Fahren dazugehört (Startszene, Ende der Fahrt, ein Hinweis liegt auf ihrem
   // Platz): leichter als sonst, also nur sparen, nichts zurückholen
   const light = shownInside && (state !== 'drive' || ui.facecamAway);
-  if (auto.tick(dt, Math.min(window.devicePixelRatio || 1, 1.5), shownInside, light, drawn) && auto.pixelRatio !== pixelRatio) {
+  if (auto.tick(dt, Math.min(dichte(), 1.5), shownInside, light, drawn) && auto.pixelRatio !== pixelRatio) {
     pixelRatio = auto.pixelRatio;
     onResize();
   }
@@ -1176,6 +1183,7 @@ let shownInside = false; // das letzte Bild war eines mit Cockpit (für die Qual
 
 // --- Hauptschleife ----------------------------------------------------------------------
 let last = performance.now();
+const dauerAus = bildDauer();
 // simT läuft in jedem Schritt (Kamera, Titel, Szenenbilder, Bildtakt). Die Weltuhr worldT zählt nur die Schritte, in
 // denen die Welt fortgeschrieben wird: In der Pause steht sie wie die Welt (Audit 9, Befund ZT7, 16.12.2026: Orte,
 // Gegenverkehr, Wagen, Figuren, OMIs Gruß und die Bildeffekte liefen auf simT – nach „Weiter“ sprangen die Gehenden an
@@ -1188,7 +1196,7 @@ const menuPad = { prev: {} };
  * (sonst schließt der Start-Knopf, der gerade pausiert hat, das Pausenmenü im nächsten Bild wieder). */
 function pollMenuPad(active, dt) {
   // (alle verbundenen Pads zusammen, wie in der Fahrt – input.js menuPadState, Audit 11 R9-I1)
-  const now = menuPadState(input.pads);
+  const now = menuPadState(input.pads, input.ruhe);
   // (← →: Steuerkreuz oder linker Stick, je Druck ein Schritt am gewählten Regler – Audit 8, Befund UT-5, 16.12.2026)
   const edge = (k) => now[k] && !menuPad.prev[k];
   let dir = 0;
@@ -1217,7 +1225,7 @@ function frame(now) {
   let dt = (now - last) / 1000;
   last = now;
   if (DEBUG && window.__MA && window.__MA.frozen) return;
-  if (!(dt > 0)) dt = 1 / 60;
+  dt = dauerAus(dt);
   const dauer = dt * 1000; // so lange dauerte das Bild davor
   // Ein Schritt rechnet höchstens 1/20 s (Lenkung, Physik und Kurs sind darauf abgestimmt). Dauert ein Bild länger
   // (schwache Grafik, unter 20 Bildern je Sekunde), rechnet es mehrere solche Schritte und zeichnet nur den letzten –
@@ -1279,7 +1287,7 @@ function step(dt, { render = true, t } = {}) {
   stateT += dt;
   // (ein Wechsel der Punktdichte meldet nicht immer ein resize – Chromium mit emulierter Punktdichte etwa weder resize
   // noch matchMedia: Jeder Schritt sieht nach, onResize stellt die Schärfe neu)
-  if ((window.devicePixelRatio || 1) !== dprNow) onResize();
+  if (dichte() !== dprNow) onResize();
   // (t: Zeit des Teilschritts aus frame; ohne sie – Prüfstand __MA.step – jetzt)
   input.poll(t);
   pollMenuPad(menus.open, dt);
@@ -2036,6 +2044,8 @@ loadLandscape()
 /** Weiterschalten (Taste R, Knopf im Titel und in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
 function radioCycle() {
   audio.init();
+  // (von außen angehalten, mit der Pausetaste oder weil der Kopfhörer weg ist: erst einmal weiter mit demselben Sender)
+  if (radio.weiter()) return void ui.toast(`📻 ${radio.station.name}`, 'info', 'radio', null, FRIST.antwort);
   // im Stream sagt das Sprachstudio ein Lied (Bananensaft Boost, Push Don’t Blush) erst an, es beginnt danach
   // (radio.release, nur für genau dieses Umschalten: radio.tuned). In der Pause schweigt das Studio (speech.pause), dort
   // beginnt das Lied sofort und ohne Ansage (der Eigentümer, 16.12.2026: „Im Pausenmenü funktioniert auch der
@@ -2100,7 +2110,7 @@ function abspannAnsage(id, done = null, tuned = radio.tuned) {
 
 /** Beschriftung des Radio-Knopfs in der Pause. */
 function radioButtonLabel() {
-  return '📻 ' + (radio.station ? radio.station.name : 'Radio aus');
+  return '📻 ' + (radio.status === 'angehalten' ? radio.label : radio.station ? radio.station.name : 'Radio aus');
 }
 radio.onChange = (r) => {
   // der Knopf in der Pause sagt bei jedem Wechsel den Sender, der jetzt läuft – ob Klick, Taste R oder das Ende eines

@@ -869,7 +869,7 @@ export const KUPPEL = -STOFFDACH;
 // die geschnittene Hecke trägt Schnee auf der Oberseite.
 export const HANG = -0.03;
 export const HECKE = -0.04;
-const HART = 0.105;
+export const HART = 0.105;
 /**
  * Dachziegel und Backsteine, in Metern: breit, hoch (die sichtbare Höhe einer Reihe), jede zweite Reihe um einen halben
  * Stein versetzt. Größer als in Wirklichkeit, wie an einem Modellhaus, sonst sähe man sie nur aus nächster Nähe.

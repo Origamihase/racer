@@ -326,7 +326,7 @@ export const liobakirchePetersberg = davorFrei(teil(44, 18.4, 34, b => {
   const grund = (rx, rz, y) => [Array.from({ length: 16 }, (_, i) => { const a = i * 2 * PI / 16; const [c, s] = [cos(a), sin(a)]; return [Math.sign(c) * abs(c) ** 0.6 * rx, -9.9 + Math.sign(s) * abs(s) ** 0.6 * rz]; }), y];
   b.organisch(() => loft(F, [grund(21.6, 8.5, 0), grund(20.8, 8.1, 1.2), grund(20, 7.6, 2)], P.grass[1], { smooth: 0.6 }), RINDE);
   const y0 = 3.2;
-  b.mauerwerk([rhoenmauer], () => { F.box(0.4, 0.8, -10.6, 38, y0 - 0.8, 13.4, rhoenmauer, { skip: 'tb' }); F.box(0.4, y0 - 0.02, -10.6, 38.2, 0.16, 13.6, mix(rhoenmauer, STEIN.hellsand, 0.3)); }, BRUCHSTEIN);
+  b.mauerwerk([rhoenmauer], () => { F.box(0.1, 0.8, -10.6, 38.6, y0 - 0.8, 13.4, rhoenmauer, { skip: 'tb' }); F.box(0.1, y0 - 0.02, -10.6, 38.8, 0.16, 13.6, mix(rhoenmauer, STEIN.hellsand, 0.3)); }, BRUCHSTEIN);
   b.at(0, y0, 0, 0, () => {
     const zm = -11.2;
     // Langhaus mit steilem rotem Dach

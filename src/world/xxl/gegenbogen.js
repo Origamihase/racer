@@ -38,9 +38,10 @@ function amBlech(art, x, u, cos, sin) {
   return false;
 }
 
-// Beim Überholen gilt diese Prüfung für einen geradeaus fahrenden Nachbarn (#541).
-export function bogenKontakt(p, c, dx, ds, gleicheRichtung = false) {
-  const a = p.yaw || 0, b = gleicheRichtung ? 0 : Math.atan(c.m);
+// Beim Überholen zählt der Winkel des Nachbarn zur Straße, einschließlich der
+// Verschwenkung in der Baustelle. Beim Gegenverkehr gibt ihn die Spur am Platz vor.
+export function bogenKontakt(p, c, dx, ds, gleicheRichtung = false, nachbarWinkel = 0) {
+  const a = p.yaw || 0, b = gleicheRichtung ? nachbarWinkel : Math.atan(c.m);
   const cos = Math.cos(b - a), sin = Math.sin(b - a);
   let latOverlap = Infinity, lonOverlap = Infinity;
   // Die Achse (x, s) sieht die beiden halben Wagen zusammen mit der Ausdehnung r.

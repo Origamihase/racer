@@ -248,7 +248,7 @@ export const pierSantaMonica = davorFrei(teil(46, 18.4, 31, b => {
 function pier(b) {
   const { F, G, L, lod } = b;
   // Der Strand, darüber der Pier auf dunklen Pfählen
-  b.organisch(() => { F.box(0, 0, -2.1, 45.8, 0.3, 4.2, UFER.sand, { skip: 'b' }); F.box(0, 0, -10.6, 45.8, 0.2, 13, mix(UFER.sand, STEIN.bruch, 0.55), { skip: 'bf' }); }, RINDE);
+  b.organisch(() => { F.box(0, 0, -2.1, 45.8, 0.3, 4.2, UFER.sand, { skip: 'b' }); F.box(0, 0, -10.6, 45.7, 0.2, 13, mix(UFER.sand, STEIN.bruch, 0.55), { skip: 'bf' }); }, RINDE);
   const deck = 3.8;
   F.box(0, deck - 0.5, -10.6, 45.8, 0.5, 14, pierholz, { bottom: true });
   F.box(0, deck - 1, -3.9, 45.8, 0.5, 0.4, mix(pierholz, P.ink, 0.35), { bottom: true });

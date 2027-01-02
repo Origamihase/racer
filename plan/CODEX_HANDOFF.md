@@ -1,5 +1,11 @@
 # Übergabe für Claude Code
 
+## Liedwechsel und Empfang im Radio · #541
+
+Wenn der Stream während der Abschlussansage endete oder neu begann, konnte der Rückruf die Ansage des nächsten Liedes noch für den alten Stream planen. Das Radio wartete dann bis zu 45 Sekunden. Beim Streamwechsel gibt der Rückruf das Lied jetzt direkt frei. Nach genau einer Minute Empfang bleibt die Adresse eines Live-Senders trotz Rundungsfehler erhalten.
+
+`radio-test` prüft 24 Wechsel einschließlich ausgeschaltetem Radio und Hintergrund sowie genau 60 Sekunden Empfang mit und ohne Pause. [Auftrag für Lauf 79](https://github.com/Origamihase/racer/issues/541#issuecomment-8296539646). Offen bleibt der gemeinsame Prüflauf.
+
 ## Blinker im Gegenverkehr und am Heck · #541
 
 [Messung am Laptop](https://github.com/Origamihase/racer/issues/680#issuecomment-8288407067) und [Auftrag für alle Fahrzeuge](https://github.com/Origamihase/racer/issues/541#issuecomment-8291173651).
@@ -32,6 +38,21 @@
 - Beim Einlenken konnte das Heck eines Lkw Mini Adam streifen. Beim Zurückziehen konnte die Nase schon auf der alten Spur sein, obwohl die Wagenmitte noch Platz hatte. Die Lenkung berücksichtigt jetzt beide Ecken und beim ersten Einschlagen das Aufschließen von hinten. Vor einer Sperrung setzt bei engem Heck die Bremse früher ein.
 - Bei schon begonnenem Wechsel und gleichem Tempo fehlten mit einem Zentimeter Abstand bis zu 72 Sekunden lang ein paar Zentimeter zum Lenken. Der Vordermann darf bei freier Strecke sein Wunschtempo kurz um 0,5 km/h erhöhen. Die Grenzen für Kurven, Sperren und Vorderleute bleiben bestehen.
 - `verkehrski` prüft 14 Situationen bei 20, 30 und 60 Bildern pro Sekunde, darunter Abbruch, Überholen, Megafon, Baustelle und Ausfahrt. In jedem Schritt zählen die gedrehten Umrisse. Mit der ersten Korrektur allein blieb der Lkw bei allen drei Bildraten nach 15 Sekunden im Wechsel. Auf dem neuen Stand sind alle 403 Prüfungen in Teil 4 grün.
+
+## Einscheren nach dem Megafonruf · #541
+
+Auf der Landstraße stand der Transporter nach dem Platzmachen noch schräg. Wenn beide Wagen lenkten, rechnete der Verkehr dort mit geraden Kästen. Jetzt gelten die Winkel auch abseits der Autobahn. Die Vorprüfung auf Nähe bleibt erhalten.
+
+`ueberholkontakt` lässt Adam bei Tempo 100 nach 1,8 s ohne Schaden vorbeifahren. 0,2 s früher streift er wirklich rechts. Bei 20, 30 und 60 Bildern/s mit und ohne Wertung geprüft. Am Ziel in Hanau und beim Ausparken zählt der Kontakt mit einem stehenden Wagen auch nach Ablauf der Schonfrist genau einmal. [Auftrag für Lauf 79](https://github.com/Origamihase/racer/issues/541#issuecomment-8296539646). Offen bleibt der gemeinsame Prüflauf.
+
+## Gleichzeitiges Lenken und Baustellengasse · #541
+
+[Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8294635942) und [Gegenproben](https://github.com/Origamihase/racer/issues/541#issuecomment-8294945336).
+
+- Beim Spurwechsel beider Wagen rechnete der Verkehr mit der Lage entlang der Straßenachsen. So zählte trotz 36 cm Luft zum Lkw ein Treffer. In der Baustelle fehlte der Winkel der Gasse, dort blieben bei einem Treffer noch 26 cm Platz.
+- Beim gemeinsamen Einlenken auf der Autobahn und in der Verschwenkung prüft `bogenKontakt` die Lage beider Wagen zur Straße. Die Ausrichtung des Lkw kommt wie beim Zeichnen aus `carYaw`. Der Gegenverkehr behält seinen Winkel am Brunnenplatz.
+- `ueberholkontakt` misst den Abstand an der gezeichneten Lage des Nachbarn. Beide Seiten bei 20, 30 und 60 Bildern/s, rechtzeitiges und spätes Lenken, ein einziger Treffer bis zur Weiterfahrt. Bei 20 Bildern/s bleiben 7,7 cm seitliche Überdeckung knapp unter der Toleranz.
+
 
 ## Beim Überholen neben dem Spurhalter · #541
 
@@ -104,6 +125,22 @@
 Build, ESLint und alle elf von `--geaendert` ermittelten Prüfstände grün. Geprüft sind ausklang, betroffen, geaendert, laden2, ladevorlauf, radio, shape, simzeilen, stream-leck, verkehr und verkehrski. `shape` brauchte im Abschlusslauf 38,5 ms. Die zusätzlichen Quelltextleser haben den Fehler im Test für den Neustart aufgedeckt.
 
 Beim breiteren lokalen Lauf erreichten die vier Teile von `citykit-orte` und `platzladen-orte` unter paralleler Last die Grenze von 900 Sekunden. `startorte` war nach der Wiederholung in 797 Sekunden grün. [Abgesprochen](https://github.com/Origamihase/racer/issues/541#issuecomment-8263288076) ist der vollständige Lauf im gemeinsamen PR. Vor dem Merge auch Browser, Safari, Szenen, Dauerfahrt und Rüttel-Probe abwarten. Die Verfolgerkamera beim Einscheren ist für Lauf 72 vorgesehen. Der noch offene Fall an der Einmündung nach der Ausfahrt ist in [#541](https://github.com/Origamihase/racer/issues/541#issuecomment-8257741367) beschrieben.
+
+## Uelzen bei grober Uhr · #549
+
+Bei strengem Schutz im Firefox kann die Uhr während des Straßenbaus denselben Wert zeigen. Dann begann im selben Bild der Brunnen. Jetzt meldet der Straßenbau, ob er ein Stück gebaut hat. Auch ein Brunnen belegt mit 0 ms seine Rate. Die gemessene Dauer bleibt für das Zeitbudget erhalten.
+
+`raten-test` fährt die Strecke zweimal, auch mit unverändertem Zeitstempel. Beide Bilder sind für weitere Arbeiten in der Ferne gesperrt. Die Gegenproben umfassen die Nahgrenze, unbegrenzte Bauzeit, den Nachbarwechsel und den Neustart. [Auftrag für Lauf 79](https://github.com/Origamihase/racer/issues/541#issuecomment-8296539646). Die gemeinsame Prüfung vor dem Merge bleibt offen.
+
+## Leitplanken und Auffahrt bei Erlensee · #549
+
+[Messung](https://github.com/Origamihase/racer/issues/549#issuecomment-8294927947) und [Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8294635942).
+
+- Auf der Fahrt nach Petersberg wird bei 2.500 m die Auffahrt bekannt. Das letzte Stück der Verbindungsfahrbahn braucht dafür ein neues Ende. Mit der Auffahrt kamen 496 Pfosten im selben Bild zusammen.
+- `railStrip` versetzt eine gemeinsame Vorlage und sucht die Querschnitte der Reihe nach. Den Grenzpfosten stellt das nächste Stück. Der rechte am Übergang zur Autobahn bleibt bei der Auffahrt.
+- `XxlWorld.sync` baut zuerst das neue Ende und im nächsten Bild den Anfang der Auffahrt, auch im Stand. Entscheidend ist, ob der Vorgänger im selben Bild entstanden ist. Damit klappt die Aufteilung auch bei grober Browseruhr. Das gilt nur in der Ferne. Nahbereich, bereits vorhandene Straße und sofortiger Aufbau bleiben lückenlos.
+- `raten` prüft die beiden Schritte mit 330 und 164 Pfosten, die Übergänge und den fertigen Bau gegen den sofortigen. Bei 130 km/h müssen die freigegebenen Asphaltstücke in jedem Bild bis zum Ende des Nebels reichen, auch wenn ein Bild am Übergang eine halbe Sekunde braucht. Der Vergleich der Puffer über 30 Plankenabschnitte ergab dieselben Werte bis auf die doppelten Pfosten. Offen bleibt die Messung der ganzen Bilddauer auf dem Laptop.
+
 
 ## Kurze Hänger auf der Anfahrt · #549
 

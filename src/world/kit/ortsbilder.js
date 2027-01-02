@@ -6,7 +6,7 @@ import { PAL } from './palette.js';
 import { platz, haus, turm, baum, boegen, klinker, bruchstein, quader } from './ortsbild-bau.js';
 import {
   schlot, speicher, rad, steg, aussicht, pyramide, halle, maisonCarree,
-  rathausStralsund, mole, canadaPlace, palastWarschau, museum, pappe, obereversand, porta, kran, tribuene, flugzeug, spodek, grazerUhr, bahnhofsturm, rakete, hexenturm, burgOsaka, torso,
+  rathausStralsund, mole, canadaPlace, palastWarschau, museum, pappe, obereversand, porta, kran, tribuene, spodek, grazerUhr, bahnhofsturm, rakete, burgOsaka, torso,
 } from './ortsbild-motive.js';
 import { cerroSilla, externsteine, eze, hohentwiel, monteKali, petra, schlossberg } from './ortsbild-fels.js';
 import { belt, einschienenbahn, goeltzschtal, haengesteg, hochbruecke, kaiserWilhelm, muengsten, pontDuDiable, regnitz, stJohns } from './ortsbild-bruecken.js';
@@ -34,6 +34,9 @@ import { badehausSalzig, mairieBurnhaupt, rathausBuehl, schlossArolsen, vichyCat
 import { pontVieuxBeziers, renaissanceCenter, seenotkreuzerBuesum } from './ortsbild-uferbilder.js';
 import { eusebiuskerk, schoenenbergkirche } from './ortsbild-grosskirchen.js';
 import { alteKircheRomanshorn, liobakirchePetersberg, nikolaikircheSiegen, stGallusFloersheim } from './ortsbild-turmkirchen.js';
+import { schlossDyck, schlossIllertissen, schlossIsmaning, schlossJettingen } from './ortsbild-schlosshoefe.js';
+import { concordeHermeskeil } from './ortsbild-concorde.js';
+import { hexenturmIdstein, kircheHemmoor, kirchturmKehrig, leuchtturmHirtshals, muehlenturmKranenburg } from './ortsbild-tuerme.js';
 import { gerichtFredericksburg, hafenbahnhofFriedrichshafen, kircheHaunetal, rathausGmund, rathausturmHagen } from './ortsbild-stadthaeuser.js';
 import { donutInglewood, doppelbockZollverein, pierSantaMonica, seiletMolde } from './ortsbild-stahlglas.js';
 import { burgEltville, kircheFraenkischCrumbach, kircheHaverslev, stBurkardGeiselwind, wasserburgRueckingen } from './ortsbild-weissbauten.js';
@@ -383,31 +386,31 @@ export function ortsbilder() {
   platz('Helgoland', 'Lange Anna vor der Steilküste', langeAnna);
   platz('Hellesylt', 'Wasserfall zwischen den Fjordhäusern', giebel(8, 7, weiss, schiefer), wasserfall('kaskade', 24, 15), giebel(8, 7, rot, schiefer));
   platz('Helsinki', 'Rathaus mit der Halle am Marktplatz', rathausHelsinki);
-  platz('Hemmoor', 'Backsteinkirche an der Oste', tanne(12), klinker(kirche(12, 9, ziegel, rot)), klinker(spitz(6, 22, ziegel)));
+  platz('Hemmoor', 'St. Ansgar in Warstade', linde(14), kircheHemmoor);
   platz('Hennigsdorf', 'Stahlwerk an der Havel', schlot(30, stahl), werk(18, 12, grau), speicher('tank', 8, 18, stahl));
   dahinter('Herford', 'Rote Hallen des Marta', halle(12, 13, rot), speicher('tank', 8, 24, stahl), halle(14, 17, ziegel));
   platz('Herford', 'Johanniskirche und Wulferthaus am Neuen Markt', neuerMarktHerford);
-  platz('Hermeskeil', 'Flugausstellung', flugzeug, tanne(16));
+  platz('Hermeskeil', 'Concorde der Flugausstellung', concordeHermeskeil);
   platz('Hilpoltstein', 'Rathaus mit Fachwerkgiebel am Marktplatz', marktHilpoltstein);
-  platz('Hirtshals', 'Weißer Leuchtturm an der Nordsee', giebel(9, 7, weiss), turm('feuer', 7, 26, weiss, schiefer), giebel(9, 7, weiss));
+  platz('Hirtshals', 'Weißer Leuchtturm an der Nordsee', leuchtturmHirtshals);
   platz('Horn-Bad Meinberg', 'Externsteine', tanne(14), externsteine);
   platz('Houston', 'Raumfahrtzentrum', halle(17, 12, stahl), rakete);
-  platz('Idstein', 'Hexenturm und Fachwerk am König-Adolf-Platz', bruchstein(hexenturm, stein, grau), fach(11, 12, hellblau, schiefer), fach(9, 11, lachs));
-  platz('Illertissen', 'Vöhlinschloss', turm('haube', 6, 25, weiss), land(18, 14, weiss, rot), linde(12));
+  platz('Idstein', 'Hexenturm und Burg', hexenturmIdstein);
+  platz('Illertissen', 'Vöhlinschloss auf dem Schlossberg', schlossIllertissen);
   platz('Inglewood', 'Der Riesendonut', donutInglewood);
   platz('Ingolstadt', 'Kreuztor mit seinem roten Helm', kreuztor);
-  platz('Ismaning', 'Schloss im Englischen Garten', linde(16), palais(21, 12, lachs, ton), linde(13));
+  platz('Ismaning', 'Schloss am Park', schlossIsmaning);
   platz('Jakobsbad', 'Appenzeller Giebel am Kronberg', giebel(12, 11, weiss, holz), alm(12, 10, weiss), tanne(16));
   platz('Jerewan', 'Museumsgebäude am Platz der Republik', museumJerewan);
-  platz('Jettingen', 'Schloss Jettingen', rund(6, 20, weiss, schiefer), land(16, 12, weiss, schiefer), rund(6, 20, weiss, schiefer));
+  platz('Jettingen', 'Schloss Jettingen', schlossJettingen);
   platz('Jämsän seutukunta', 'Holzhäuser am Päijänne', giebel(12, 8, rot, grau), tanne(14), giebel(9, 7, gelb, schiefer));
-  platz('Jüchen', 'Gelbes Wasserschloss Dyck', uhr(6, 21, gelb), palais(17, 14, gelb), uhr(6, 21, gelb));
+  platz('Jüchen', 'Gelbes Wasserschloss Dyck', schlossDyck);
   platz('Kajaanin seutukunta', 'Burgruine im Kajaaninjoki', bruchstein(zinnen(9, 11, grau)), bruchstein(boegen(2, 14, 6, grau)), bruchstein(zinnen(8, 14, stein)));
   platz('Kappeln', 'Hafen an der Schlei', segel(18, rot), giebel(9, 10, weiss), haus('speicher', 11, 12.2, ziegel));
   platz('Karlsruhe', 'Evangelische Stadtkirche', stadtkircheKarlsruhe);
   dahinter('Karlsruhe', 'Pyramide auf dem Marktplatz', lauben(11, 12, gelb), pyramide(12, 13, ziegel), lauben(11, 12, gelb));
   platz('Katowice', 'Flache Schüssel der Spodek-Arena', spodek);
-  platz('Kehrig', 'Heller Kirchturm mit Schieferhelm', spitz(6, 22, sand), kirche(11, 9, stein), tanne(12));
+  platz('Kehrig', 'Kirchturm von St. Kastor', tanne(20), kirchturmKehrig);
   platz('Key West', 'Die bunte Boje am südlichsten Punkt, daneben Veranden', hotel(12, 8, mint), palme(15), suedlichsteBoje);
   platz('Kiel', 'Rathaus mit seinem Turm', rathausKiel);
   platz('Kirchheim', 'Fachwerk am Kirchheimer Dreieck', fach(11, 9, weiss, ton), haus('flach', 14, 8, sand, rot), tanne(15));
@@ -416,7 +419,7 @@ export function ortsbilder() {
   platz('Koblenz', 'Rathaushof mit den Arkaden', rathaushofKoblenz);
   dahinter('Koblenz', 'Rhein und Mosel am Deutschen Eck', segel(14, weiss), boegen(3, 16, 8, grau, turm('wehr', 9, 11, grau)), segel(17, gelb));
   platz('Kopenhagen', 'St. Alban’s Church neben dem Gefionbrunnen', albanKopenhagen);
-  platz('Kranenburg', 'Stadtmauer und Mühlenturm', linde(15), rund(9, 22, rot, schiefer), boegen(2, 12, 6, ziegel));
+  platz('Kranenburg', 'Mühlenturm an der Stadtmauer', muehlenturmKranenburg);
   platz('Krausnick', 'Luftschiffhalle am Spreewald', luftschiffhalle);
   platz('Kreuzlingen', 'Ehemaliges Kloster mit dem Portal von 1761', klosterKreuzlingen);
   dahinter('Kreuzlingen', 'Klosterkirche St. Ulrich', ulrichKreuzlingen);

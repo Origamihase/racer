@@ -7,6 +7,8 @@
 // seitenverkehrt sind. So liest sich die Schrift im Bild richtig herum, und was nicht in einem Feld liegt (der Pfeil
 // einer Ausfahrt-Tafel), bleibt mitgespiegelt: Die Ausfahrt geht im Linksverkehr nach links ab.
 
+import { leinwandLesbar } from './lesbar.js';
+
 /**
  * Leinwand für ein Bild, das einmal gemalt wird und dann auf die Grafikkarte geht: Schilder, Tafeln, Planen. Sie liegt im
  * Hauptspeicher (willReadFrequently). Sonst malt Chromium auf der Grafikkarte und liest das Bild für eine sRGB-Textur erst
@@ -62,7 +64,7 @@ function spiegelFeld(ctx, src, [x, y, w, h]) {
  */
 function spiegelZelle(ctx, src, [x, y, w, h]) {
   const von = src.getContext('2d');
-  if (!von.getImageData || !ctx.putImageData) return spiegelFeld(ctx, src, [x, y, w, h]);
+  if (!von.getImageData || !ctx.putImageData || !leinwandLesbar()) return spiegelFeld(ctx, src, [x, y, w, h]);
   const x0 = Math.max(0, Math.floor(x));
   const y0 = Math.max(0, Math.floor(y));
   const breit = Math.min(src.width, Math.ceil(x + w)) - x0;

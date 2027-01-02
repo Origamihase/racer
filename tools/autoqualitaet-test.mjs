@@ -562,7 +562,7 @@ const OUTSIDE = { inside: false };
   const main = mainSource();
   ok(main.includes('const auto = new AutoViews(quality.pr);') && /auto\.reset\(quality\.pr\);\s*pixelRatio = quality\.pr;/.test(main), 'main.js: Start und neue Einstellung (Stand und Schärfe von vorn)');
   ok(/function adaptResolution\(dt\) \{\s*(\/\/[^\n]*\n\s*)*if \(!quality\.auto \|\| state === 'loading' \|\| !warmFertig\(\) \|\| paused\) return false;/.test(main), 'main.js: gemessen wird nur in „Auto“, nicht beim Laden, nicht solange noch Programme entstehen, nicht in der Pause');
-  ok(main.includes("const light = shownInside && (state !== 'drive' || ui.facecamAway);") && main.includes('if (auto.tick(dt, Math.min(window.devicePixelRatio || 1, 1.5), shownInside, light, drawn) && auto.pixelRatio !== pixelRatio) {'), 'main.js: tick in jedem Bild mit der gezeigten Ansicht; Cockpit ohne Facecam zählt als leichter');
+  ok(main.includes("const light = shownInside && (state !== 'drive' || ui.facecamAway);") && main.includes('if (auto.tick(dt, Math.min(dichte(), 1.5), shownInside, light, drawn) && auto.pixelRatio !== pixelRatio) {'), 'main.js: tick in jedem Bild mit der gezeigten Ansicht; Cockpit ohne Facecam zählt als leichter');
   ok(/&& auto\.pixelRatio !== pixelRatio\) \{\s*pixelRatio = auto\.pixelRatio;\s*onResize\(\);/.test(main), 'main.js: neue Schärfe über onResize');
   ok(main.includes('const mirrorEvery = () => (quality.auto ? AUTO_MIRROR[auto.level] : quality.mirrorEvery);') && main.includes("const sideOn = () => settings.quality !== 'niedrig' && !(quality.auto && auto.level >= 2);"), 'main.js: Rückspiegel-Takt und Seitenfenster folgen in „Auto“ der Stufe des Cockpits, sonst der Einstellung');
   ok(/if \(render\) renderFrame\(\(shownInside = cockpitOn\)\);/.test(main), 'main.js: shownInside ist das gezeichnete Bild');
@@ -577,12 +577,12 @@ const OUTSIDE = { inside: false };
   };
   ok(
     body('adaptResolution') ===
-      "if (!quality.auto || state === 'loading' || !warmFertig() || paused) return false; const light = shownInside && (state !== 'drive' || ui.facecamAway); if (auto.tick(dt, Math.min(window.devicePixelRatio || 1, 1.5), shownInside, light, drawn) && auto.pixelRatio !== pixelRatio) { pixelRatio = auto.pixelRatio; onResize(); } return auto.still;",
+      "if (!quality.auto || state === 'loading' || !warmFertig() || paused) return false; const light = shownInside && (state !== 'drive' || ui.facecamAway); if (auto.tick(dt, Math.min(dichte(), 1.5), shownInside, light, drawn) && auto.pixelRatio !== pixelRatio) { pixelRatio = auto.pixelRatio; onResize(); } return auto.still;",
     'main.js: adaptResolution tut genau das und nichts sonst',
   );
   ok(
     body('frame') ===
-      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const dauer = dt * 1000; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { const bereit = warmTitel(); if (!warmFertig()) { if (losWartet && menus.current !== 'title') losWartet = false; if (losWartet) warmSchritt(clamp(dauer, 400, 2000)); else if (!bereit) { if (gerechnet) warmSchritt(dauer > 600 ? dauer / 2 : 30); } else if (titelFrei || mapOpen) warmSchritt(clamp(dauer / 2, 8, 1000)); } if (losWartet && warmFertig()) { losWartet = false; startRun(); } const leer = mapOpen || !bereit; let still = (drawn || auto.still) && !leer && adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) { if (still && stopRun.hindernisse && game.akku.sceneT() < stopRun.c.plan.c + STOP.shift) { auto.stop(); still = false; } step(dt, { render: !leer && !still && i === steps - 1, t: pollAt[i] }); } gerechnet = true; drawn = !leer && !still; messeBild(now, drawn); if (drawn && !titelDa) titelSteht(); } catch (e) { reportError(e, 'Bild'); }",
+      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; dt = dauerAus(dt); const dauer = dt * 1000; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { const bereit = warmTitel(); if (!warmFertig()) { if (losWartet && menus.current !== 'title') losWartet = false; if (losWartet) warmSchritt(clamp(dauer, 400, 2000)); else if (!bereit) { if (gerechnet) warmSchritt(dauer > 600 ? dauer / 2 : 30); } else if (titelFrei || mapOpen) warmSchritt(clamp(dauer / 2, 8, 1000)); } if (losWartet && warmFertig()) { losWartet = false; startRun(); } const leer = mapOpen || !bereit; let still = (drawn || auto.still) && !leer && adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) { if (still && stopRun.hindernisse && game.akku.sceneT() < stopRun.c.plan.c + STOP.shift) { auto.stop(); still = false; } step(dt, { render: !leer && !still && i === steps - 1, t: pollAt[i] }); } gerechnet = true; drawn = !leer && !still; messeBild(now, drawn); if (drawn && !titelDa) titelSteht(); } catch (e) { reportError(e, 'Bild'); }",
     'main.js: frame rechnet in Schritten von höchstens 1/20 s (keine Zeitlupe), zeichnet nur den letzten und ruft die Regel vor dem Zeichnen',
   );
   // An der Säule kann ein einziges Bild den Schnitt abdecken. Die Taktprobe will ausgerechnet
@@ -591,7 +591,7 @@ const OUTSIDE = { inside: false };
     const DEBUG = false, window = {}, input = {}, pollAt = [], quality = { auto: true };
     const paused = false, shownInside = true, state = 'drive', ui = {};
     const messeBild = () => {}, requestAnimationFrame = () => {}, reportError = e => { throw e; };
-    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), dichte = () => 1, dauerAus = (dt) => dt;
     let last = 0, drawn = !zeige, titelFrei = !zeige, pixelRatio = 1, losWartet = false, titelDa = !zeige, gerechnet = !zeige;
     const titelSteht = () => (titelDa = true, zeige());
     function adaptResolution(dt) { ${body('adaptResolution')} }

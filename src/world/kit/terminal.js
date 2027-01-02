@@ -906,7 +906,7 @@ defs.shuttle_wagen = {
     F.rbox(0, y0, 0, 4.0, 4.9, l - 0.6, 0.5, ZUG.shuttle, { seg: near ? 2 : 1, ks: [0.92, 1] });
     F.box(0, y0 + 4.9, 0, 3.2, 0.25, l - 1.2, ZUG.roofGrey);
     for (const s of [-1, 1]) {
-      F.box(s * 2.0, y0 + 0.75, 0, 0.04, 0.35, l - 1.4, ZUG.shuttleBand);
+      F.box(s * 2.02, y0 + 0.75, 0, 0.04, 0.35, l - 1.4, ZUG.shuttleBand);
       // (die untere Reihe über dem Band, nicht dahinter)
       if (near) for (const y of [2.0, 4.0]) windowsX(b, s, 2.0, l / 2 - 1.2, -l / 2 + 1.2, y0 + y - 0.75, 0.5, near, 0.9, false);
     }

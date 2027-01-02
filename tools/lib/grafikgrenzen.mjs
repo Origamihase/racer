@@ -1,3 +1,5 @@
+import { vorab } from './glsl.mjs';
+
 // Welt-Probe, vor dem ersten Script. Nur im Prüfbrowser. Auch das größte Bild aus dem Ladepark und die
 // inzwischen freigegebenen Programme der Fahrt zählen. Keine neue Zeichnung, kein Lesen von Bildpunkten.
 export function grafikMitschreiben() {
@@ -61,11 +63,10 @@ export function grafikMitschreiben() {
 
   function lesen(gl, p) {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error('Shader-Programm nicht gebunden');
-    const frag = gl.getAttachedShaders(p).find((s) => gl.getShaderParameter(s, gl.SHADER_TYPE) === gl.FRAGMENT_SHADER);
-    const text = gl.getShaderSource(frag);
+    const [ecke, text] = [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].map((art) => gl.getShaderSource(gl.getAttachedShaders(p).find((s) => gl.getShaderParameter(s, gl.SHADER_TYPE) === art)));
     const typ = text.match(/#define SHADER_NAME[ \t]+(\S+)/)?.[1] || text.match(/#define SHADER_TYPE[ \t]+(\S+)/)?.[1] || 'Shader';
     const name = einsatz.has(p) ? typ + ' an ' + einsatz.get(p) : typ;
-    return { name, text, werte: werte(gl, p) };
+    return { name, ecke, text, werte: werte(gl, p) };
   }
   function werte(gl, p) {
     const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
@@ -125,8 +126,59 @@ export function grafikMitschreiben() {
       return { name: name + ' Nr. ' + (i + 1), werte, neu };
     });
     const { kante, feld } = stand(haupt);
-    return { liste, kante, feld, karte };
+    // die Programme des Spielbilds, jedes einmal, mit ihren beiden Shadern (für die karge Fassung, src/karg.js)
+    const texte = [...new Map(programme.filter(({ name }) => !name.startsWith('Navi ')).map(({ name, ecke, text }) => [ecke + text, { name, ecke, text }])).values()];
+    return { liste, kante, feld, karte, texte };
   };
+
+  // Programme in dieser Fassung binden, in einem eigenen Kontext: je Paar die Meldung des Browsers, '' wenn es passt
+  window.__grafikBinden = (paare) => {
+    const gl = (probe ??= document.createElement('canvas').getContext('webgl2'));
+    return paare.map((paar) => {
+      const p = gl.createProgram();
+      const teile = paar.map((text, i) => {
+        const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER);
+        gl.shaderSource(s, text);
+        gl.compileShader(s);
+        gl.attachShader(p, s);
+        return s;
+      });
+      gl.linkProgram(p);
+      const meldung = gl.getProgramParameter(p, gl.LINK_STATUS) ? '' : [...teile.map((s) => gl.getShaderInfoLog(s)), gl.getProgramInfoLog(p)].filter(Boolean).join(' ') || 'nicht gebunden';
+      for (const s of teile) gl.deleteShader(s);
+      gl.deleteProgram(p);
+      return meldung;
+    });
+  };
+}
+
+const BREIT = { float: [1, 1], int: [1, 1], uint: [1, 1], vec2: [2, 1], vec3: [3, 1], vec4: [4, 1], mat2: [2, 2], mat3: [3, 3], mat4: [4, 4] };
+
+/**
+ * So viele Zeilen zu vier Zahlen füllen die Übergabewerte eines Fragment-Shaders, und so viele Texturen liest er. Gepackt wird
+ * nach der Regel von GLSL ES (Anhang A.7): das Breite zuerst, vec2 links oder rechts, einzelne Zahlen in die Lücken. Wie in
+ * Firefox zählt jeder Name, der hinter seiner Erklärung noch irgendwo steht. (Für die karge Grafik, src/karg.js)
+ */
+export function bedarf(text) {
+  const q = vorab(text);
+  const benutzt = (name) => q.match(new RegExp(`\\b${name}\\b`, 'g')).length > 1;
+  const lies = (wort, art) => Array.from(q.matchAll(new RegExp(`^\\s*(?:flat\\s+|smooth\\s+|centroid\\s+)*${wort}\\s+(?:(?:lowp|mediump|highp)\\s+)?(${art})\\s+(\\w+)\\s*(?:\\[\\s*(\\d+)\\s*\\])?\\s*;`, 'gm')), (m) => ({ art: m[1], name: m[2], zahl: Number(m[3] ?? 1) })).filter((w) => benutzt(w.name));
+  const werte = lies('(?:in|varying)', '\\w+');
+  const sampler = lies('uniform', '[iu]?sampler\\w+');
+  const belegt = [];
+  const frei = (z, s, breit, hoch) => Array.from({ length: hoch }, (_, k) => belegt[z + k] ?? []).every((r) => Array.from({ length: breit }, (_, i) => !r[s + i]).every(Boolean));
+  const teile = werte.map((w) => [BREIT[w.art][0], BREIT[w.art][1] * w.zahl]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  for (const [breit, hoch] of teile) {
+    const spalten = { 1: [3, 2, 1, 0], 2: [0, 2], 3: [0], 4: [0] }[breit];
+    let z = -1;
+    let s;
+    while (s === undefined) {
+      const zeile = ++z;
+      s = spalten.find((i) => frei(zeile, i, breit, hoch));
+    }
+    for (let k = 0; k < hoch; k++) for (let i = 0; i < breit; i++) (belegt[z + k] ??= [])[s + i] = true;
+  }
+  return { zeilen: belegt.length, texturen: sampler.reduce((n, w) => n + w.zahl, 0), werte: werte.map((w) => w.name), namen: sampler.map((w) => w.name) };
 }
 
 // Sampler zählen je Textur, Matrizen je Spalte, Felder je Element. Eine Zahl belegt hier vorsorglich

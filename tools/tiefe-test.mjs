@@ -16,11 +16,14 @@
 //      aus 1.100 m die Fensterbänder vor die grünen Gärten, 9 von 189 Proben auf der Adreno (#680, 01.01.2027).
 //   5. Ebenso matte Flächen untereinander: In Leuna standen die roten Ringe des Schornsteins 5 cm vor dem weißen Mantel und sprangen zwischen 470
 //      und 1.100 m, 69 von 336 Proben (#680, 01.01.2027). Am Mantel selbst darf deshalb gar nichts knapp vor etwas anderem liegen.
+//   6. Auch alles andere neben der Straße: Sachen und Dorfhäuser am Rand der Landstraßen, Rasthof und Ladepark, Brunnen, Terminal und die
+//      SkylineTV-LIVE-Stadt. Die Bildschirme der Lade- und Zapfsäulen lagen 2 mm voreinander, das reichte nur bis 130 m (02.01.2027).
 //   node tools/tiefe-test.mjs [Name]
 import { PerspectiveCamera } from 'three';
 import { installDom } from './lib/fakedom.mjs';
 import { flaechen } from './lib/ebenen.mjs';
 import { BILDPUNKT, schnitt, tauscht } from './lib/buendig.mjs';
+import { bauteile, strassenrand } from './lib/strassenrand.mjs';
 
 installDom();
 globalThis.window ??= {};
@@ -155,8 +158,21 @@ if (!nur || nur === 'chemiepark') for (const fern of [false, true]) {
   const ringe = [...new Set(mantel.map((t) => [Math.min(...t.p.map((p) => p[1])), Math.max(...t.p.map((p) => p[1]))].map((y) => y.toFixed(0)).join('–')))];
   ok(['86–90', '96–100', '106–110'].every((r) => ringe.includes(r)), `Schornstein in Leuna (${fern ? 'fern' : 'nah'}): Abschnitte ${ringe.join(', ')} m`);
 }
-ok(haeuser, `Ein Haus oder Wahrzeichen „${nur}“ gibt es nicht`);
+
+// 6. Was sonst neben der Straße steht. Am Rand der Landstraßen wechselt die Form bei 120 und 300 m (FORMEN.bild in rowcull.js)
+FORMEN.rand0 = [20, 120];
+FORMEN.rand1 = [120, 300];
+FORMEN.rand2 = [300, 500];
+const zahl = { rand: 0, teile: 0 };
+for (const [was, liste] of [['rand', strassenrand(nur)], ['teile', bauteile(kit, nur)]]) for await (const { name, form, fern, tris } of liste) {
+  zahl[was]++;
+  const { px, wo } = springt(tris, form === undefined ? (fern ? 'fern' : 'nah') : `rand${form}`, NAH.fahrt, RUNDUM);
+  ok(px <= GRENZE, `${name} (Form ${form ?? (fern ? 'fern' : 'nah')}): ${px.toFixed(0)} Bildpunkte können springen, am meisten bei ${wo}`);
+  if (nur) console.log(name, 'Form', form ?? (fern ? 'fern' : 'nah'), px.toFixed(0), 'Bildpunkte', wo);
+}
+ok(nur || (zahl.rand > 400 && zahl.teile > 1300), `Nur ${zahl.rand} Formen am Straßenrand und ${zahl.teile} Bauteile geprüft`);
+ok(haeuser + zahl.rand + zahl.teile, `„${nur}“ gibt es weder als Haus oder Wahrzeichen noch als Bauteil`);
 ok(nur || weite > 60, `Nur ${weite} Wahrzeichen sind vom Anfang des Orts an zu sehen`);
 if (fehler) { console.error(`${fehler} von ${geprueft} Prüfungen fehlgeschlagen`); process.exit(1); }
 for (const L of [schlimm, glasig]) L.sort((a, b) => b[0] - a[0]);
-console.log(`Tiefe: ${geprueft} Prüfungen grün, ${haeuser} Häuser und Wahrzeichen nah und fern, am knappsten ${schlimm.slice(0, 3).map(([px, n]) => `${n} (${px.toFixed(0)} Bildpunkte)`).join(', ')}, hinter dem Glas ${glasig.slice(0, 3).map(([px, n]) => `${n} (${px.toFixed(0)})`).join(', ')}`);
+console.log(`Tiefe: ${geprueft} Prüfungen grün, ${haeuser} Häuser und Wahrzeichen nah und fern, ${zahl.rand} Formen am Straßenrand und ${zahl.teile} Bauteile, am knappsten ${schlimm.slice(0, 3).map(([px, n]) => `${n} (${px.toFixed(0)} Bildpunkte)`).join(', ')}, hinter dem Glas ${glasig.slice(0, 3).map(([px, n]) => `${n} (${px.toFixed(0)})`).join(', ')}`);

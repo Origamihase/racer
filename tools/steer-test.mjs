@@ -332,6 +332,7 @@ for (const wet of [0, 1]) {
     const game = { akku: { sceneT: () => 0.02 } }, STOP = { shift: 0.4 };
     const requestAnimationFrame = () => {}, messeBild = () => {}, reportError = e => { throw e; };
     const warmFertig = () => true, warmTitel = () => true, losWartet = false, titelDa = true; // (alle Programme sind da, main/aufwaermen.js)
+    const dauerAus = (dt) => dt, dichte = () => 1; // (gerundete Zeitmarken: input.js bildDauer, karg-test)
     let simT = 0, stateT = 0, last = 1000, drawn = true;
     ${frame}
     ${step}

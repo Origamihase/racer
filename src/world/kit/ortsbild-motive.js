@@ -3,7 +3,7 @@ import { PAL as P, STEIN } from './palette.js';
 import { mix } from './citycore.js';
 import { archWin, clock } from './haus-bau.js';
 import { teil, boegen, klinker } from './ortsbild-bau.js';
-import { cargoPlane, wheelRotor, wheelStand } from './wahrzeichen-kueste-alpen-sammel.js';
+import { wheelRotor, wheelStand } from './wahrzeichen-kueste-alpen-sammel.js';
 
 const TAU = Math.PI * 2;
 
@@ -160,16 +160,6 @@ export const rakete = teil(15, 13, 37, ({ F }) => {
 });
 
 // Einzelstücke mit eigener Silhouette
-export const hexenturm = teil(11, 12, 35, b => {
-  const { F } = b;
-  F.lathe(0, 0, -6, [[4.8, 0], [4.6, 20], [5.1, 20.7], [5.1, 22.2], [3.05, 22.3], [3.05, 28.7], [3.56, 29], [0.14, 35]],
-    [P.stone, P.granite, P.stone, P.darkMetal, P.stone, P.granite, P.darkMetal], { seg: b.lod ? 12 : 24 });
-  for (let i = 0; i < 12; i++) b.at(0, 0, -6, i * TAU / 12, () => {
-    F.box(0, 19.5, 4.64, 0.7, 1.36, 0.64, P.granite);
-    if (i % 2 === 0) F.box(0, 25.2, 3.02, 0.59, 1.7, 0.18, P.walnut);
-  });
-});
-
 export const burgOsaka = teil(30, 21, 33, b => {
   const { F, G } = b;
   F.frust(0, 0, -10.5, 30, 21, 23, 16, 8, P.granite);
@@ -195,8 +185,6 @@ export const torso = teil(17, 18, 54, b => {
     for (const s of [-1, 1]) b.F.box(4.76 * s, 0, 0, 0.47, 6, 9.96, P.chalk);
   });
 });
-
-export const flugzeug = teil(26, 28, 12, b => b.xf([0, 0, -14], [0, 0, 0], 0.8, () => cargoPlane(b, 0, 0, 0)));
 
 /**
  * Der Grazer Uhrturm: heller Schaft mit einem Zifferblatt von sieben Metern, darüber der Wehrgang aus Holz mit einem Erker an jeder Ecke
