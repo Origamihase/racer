@@ -114,6 +114,16 @@ Build, ESLint und alle elf von `--geaendert` ermittelten Prüfstände grün. Gep
 
 Beim breiteren lokalen Lauf erreichten die vier Teile von `citykit-orte` und `platzladen-orte` unter paralleler Last die Grenze von 900 Sekunden. `startorte` war nach der Wiederholung in 797 Sekunden grün. [Abgesprochen](https://github.com/Origamihase/racer/issues/541#issuecomment-8263288076) ist der vollständige Lauf im gemeinsamen PR. Vor dem Merge auch Browser, Safari, Szenen, Dauerfahrt und Rüttel-Probe abwarten. Die Verfolgerkamera beim Einscheren ist für Lauf 72 vorgesehen. Der noch offene Fall an der Einmündung nach der Ausfahrt ist in [#541](https://github.com/Origamihase/racer/issues/541#issuecomment-8257741367) beschrieben.
 
+## Leitplanken und Auffahrt bei Erlensee · #549
+
+[Messung](https://github.com/Origamihase/racer/issues/549#issuecomment-8294927947) und [Auftrag](https://github.com/Origamihase/racer/issues/541#issuecomment-8294635942).
+
+- Auf der Fahrt nach Petersberg wird bei 2.500 m die Auffahrt bekannt. Das letzte Stück der Verbindungsfahrbahn braucht dafür ein neues Ende. Mit der Auffahrt kamen 496 Pfosten im selben Bild zusammen.
+- `railStrip` versetzt eine gemeinsame Vorlage und sucht die Querschnitte der Reihe nach. Den Grenzpfosten stellt das nächste Stück. Der rechte am Übergang zur Autobahn bleibt bei der Auffahrt.
+- `XxlWorld.sync` baut zuerst das neue Ende und im nächsten Bild den Anfang der Auffahrt, auch im Stand. Entscheidend ist, ob der Vorgänger im selben Bild entstanden ist. Damit klappt die Aufteilung auch bei grober Browseruhr. Das gilt nur in der Ferne. Nahbereich, bereits vorhandene Straße und sofortiger Aufbau bleiben lückenlos.
+- `raten` prüft die beiden Schritte mit 330 und 164 Pfosten, die Übergänge und den fertigen Bau gegen den sofortigen. Bei 130 km/h müssen die freigegebenen Asphaltstücke in jedem Bild bis zum Ende des Nebels reichen, auch wenn ein Bild am Übergang eine halbe Sekunde braucht. Der Vergleich der Puffer über 30 Plankenabschnitte ergab dieselben Werte bis auf die doppelten Pfosten. Offen bleibt die Messung der ganzen Bilddauer auf dem Laptop.
+
+
 ## Kurze Hänger auf der Anfahrt · #549
 
 [Auftrag](https://github.com/Origamihase/racer/issues/549#issuecomment-8265737160) und [Messung auf dem Laptop](https://github.com/Origamihase/racer/issues/680#issuecomment-8264887779). Zweig `codex/haenger-3` auf `c32f547c` für Lauf 76.

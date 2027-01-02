@@ -406,6 +406,14 @@ export class XxlWorld {
         drawnSecs.add(sec);
         const p = this.pieces.get(key);
         if (!p) {
+          // Wird die Auffahrt bekannt, ändert sich erst das Ende des Zubringers.
+          // Nur den neuen Anfang der Auffahrt weit voraus um ein Bild verschieben.
+          if (!sofort && this.raten.ms !== Infinity && sec.kind === 'auf'
+              && ch.a === sec.s0 && ch.a - s > NAH && neue.some((q) => q.sec === prev && q.b === ch.a)
+              && ![...this.pieces.values()].some((q) => q.a < ch.b && q.b > ch.a)) {
+            this.nextSync = -Infinity;
+            return;
+          }
           const anfang = performance.now();
           const q = this.buildPiece(key, path, sec, prev, next, ch, forest);
           strassenzeit += performance.now() - anfang;
