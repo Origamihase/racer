@@ -229,22 +229,23 @@ for (const device of ['keyboard', 'gamepad']) {
 // losgelassenen Bremse jede lange Karte ans Ende, ein Ganghebel im ersten Gang gab Strom, und eine Maus, die sich unter Linux
 // als Joystick meldet, lenkte für immer nach links.)
 {
-  const geraet = (mapping, axes, n, unten = []) => ({ index: 0, connected: true, mapping, timestamp: 0, axes, buttons: Array.from({ length: n }, (_, i) => ({ pressed: unten.includes(i), value: +unten.includes(i) })) });
+  const geraet = (mapping, axes, n, unten = [], id = 'Gerät', index = 0) => ({ id, index, connected: true, mapping, timestamp: 0, axes, buttons: Array.from({ length: n }, (_, i) => ({ pressed: unten.includes(i), value: +unten.includes(i) })) });
   const druecke = (pad, i, an) => (pad.buttons[i] = { pressed: an, value: +an });
-  const mit = (pad) => {
-    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
+  const mit = (...pads) => {
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => pads });
     const input = new Input();
     let t = 1000;
-    return (n = 2) => {
+    const lauf = (n = 2) => {
       let r;
       for (let i = 0; i < n; i++) {
         input.poll((t += 16));
         const m = menuPadState(input.pads, input.ruhe);
-        r = { lenkt: input.steer, strom: input.throttle, bremst: input.brake, rollt: padRoll(m.ry, 1 / 60), menue: ['up', 'down', 'left', 'right'].filter((k) => m[k]).join(' '), a: m.a, geraet: input.lastDevice };
+        r = { lenkt: input.steer, strom: input.throttle, bremst: input.brake, rollt: padRoll(m.ry, 1 / 60), menue: ['up', 'down', 'left', 'right'].filter((k) => m[k]).join(' '), a: m.a, geraet: input.lastDevice, neu: [...input.pressed].join(' '), abbruch: input.steerCancelled };
         input.endFrame();
       }
       return r;
     };
+    return Object.assign(lauf, { pads, input });
   };
   const ruhig = (r) => !r.lenkt && !r.strom && !r.bremst && !r.rollt && !r.menue;
   try {
@@ -291,6 +292,56 @@ for (const device of ['keyboard', 'gamepad']) {
       ok(Math.abs(r[soll]) === 1, `Gamepad ohne Belegung: Knopf ${i} wirkt nicht (${JSON.stringify(r)})`);
       druecke(pad, i, false);
       lauf();
+    }
+    // In Ruhe ist nur, was auch den Wagen in Ruhe lässt: Steht das Rad oder ein Abzug beim Anschließen auf einem Viertel des Wegs,
+    // geschieht nichts. Einmal losgelassen, wirkt beides genau wie mit bekannter Belegung. (Codex, 2.1.2027: Es fuhr los)
+    const teil = (g, was, an) => (was === 'lenkt' ? (g.axes[0] = an) : (g.buttons[PAD_DRIVE[was === 'strom' ? 'gas' : 'brake'][0]] = { pressed: false, value: an }));
+    for (const [was, wege] of [['lenkt', [0.13, 0.25, -0.29]], ['strom', [0.06, 0.25, 0.49]], ['bremst', [0.06, 0.25, 0.49]]]) {
+      for (const weg of wege) {
+        const g = geraet('', [0, 0, 0, 0], 16);
+        teil(g, was, weg);
+        const gang = mit(g);
+        ok(ruhig(gang(60)), `Gerät ohne Belegung, beim Anschließen auf ${weg}: ${was} von allein`);
+        teil(g, was, 0);
+        ok(ruhig(gang()), `Gerät ohne Belegung, ${was} losgelassen`);
+        teil(g, was, weg);
+        const bekannt = geraet('standard', [0, 0, 0, 0], 16);
+        const ist = gang()[was];
+        teil(bekannt, was, weg);
+        const soll = mit(bekannt)()[was];
+        ok(soll !== 0 && ist === soll, `Gerät ohne Belegung, ${was} nach dem Loslassen auf ${weg}: ${ist} statt ${soll}`);
+      }
+    }
+    // Ein anderes Gerät auf demselben Platz, getauscht, ohne dass ein Bild dazwischen den Platz leer sah: Es erbt nichts vom alten,
+    // und was das alte noch hielt, ist los. Ein zweites Pad merkt davon nichts. (Codex, 2.1.2027: Es lenkte und gab Strom)
+    for (const platz of [0, 1, 3]) {
+      for (const seite of [-1, 1]) {
+        const alt = geraet('', [0, 0, 0, 0], 16, [], 'altes Gerät', platz);
+        const gang = mit(alt);
+        gang();
+        druecke(alt, PAD_DRIVE.left, true);
+        druecke(alt, 0, true);
+        ok(gang().lenkt === -1, `Platz ${platz}: Das Steuerkreuz des alten Geräts lenkt nicht`);
+        const neu = geraet('', [seite, seite, 0, 0], 16, [0, PAD_DRIVE.gas[0], PAD_DRIVE.right], 'neues Gerät', platz);
+        gang.pads[0] = neu;
+        r = gang(1);
+        ok(ruhig(r) && r.abbruch && r.neu === 'horn', `Platz ${platz}, getauscht: Das neue Gerät erbt etwas vom alten (${JSON.stringify(r)})`);
+        ok(ruhig(gang(30)), `Platz ${platz}, getauscht: Das neue Gerät fährt danach von allein`);
+        neu.axes.fill(0);
+        for (const i of [0, PAD_DRIVE.gas[0], PAD_DRIVE.right]) druecke(neu, i, false);
+        gang();
+        neu.axes[0] = seite;
+        druecke(neu, PAD_DRIVE.gas[0], true);
+        r = gang();
+        ok(r.lenkt === seite && r.strom === 1, `Platz ${platz}, getauscht: Das neue Gerät wirkt nach dem Loslassen nicht (${JSON.stringify(r)})`);
+      }
+      const zweites = geraet('standard', [0, 0, 0, 0], 17, [PAD_DRIVE.right, PAD_DRIVE.gas[0]], 'zweites Pad', platz + 1);
+      const gang = mit(geraet('', [0, 0, 0, 0], 16, [], 'altes Gerät', platz), zweites);
+      r = gang();
+      ok(r.lenkt === 1 && r.strom === 1, 'Das zweite Pad wirkt nicht');
+      gang.pads[0] = geraet('', [-1, 0, 0, 0], 16, [], 'neues Gerät', platz);
+      r = gang(1);
+      ok(r.lenkt === 1 && r.strom === 1 && !r.abbruch && !r.neu, `Platz ${platz}, getauscht: Das zweite Pad lässt los (${JSON.stringify(r)})`);
     }
     // mit bekannter Belegung gilt alles sofort, auch der rechte Stick
     r = mit(geraet('standard', [0.8, 0, 0, 1], 17, [PAD_DRIVE.gas[0]]))();

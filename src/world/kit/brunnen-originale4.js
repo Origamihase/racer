@@ -324,8 +324,8 @@ function luxemburg(b) {
   mensch(b, [0, y1 + 0.12, -0.38], PI, 1.6, 'dunkel', { hat: huts, pose: { ar: [-0.3, -0.1, 0.9], al: [0.2, 0.2, 0.95] } }, (bb) => {
     bb.F.rod([0, 1.02, 0.3], [0.42, 1.28, 0.1], 0.07, grau(180), { r1: 0.11, seg: 8, caps: true });
     bb.F.rod([0.42, 1.28, 0.1], [0.3, 1.86, -0.22], 0.11, grau(180), { r1: 0.17, seg: 8 });
-    bb.F.rod([0.3, 1.86, -0.22], [0.24, 2.12, -0.34], 0.17, grau(185), { r1: 0.46, seg: b.lod ? 9 : 18, caps: 'end' });
-    bb.F.rod([0.238, 2.128, -0.344], [0.236, 2.136, -0.348], 0.38, grau(60), { seg: b.lod ? 9 : 18, caps: 'end' });
+    bb.F.rod([0.3, 1.86, -0.22], [0.24, 2.12, -0.34], 0.17, grau(185), { r1: 0.46, seg: b.lod ? 9 : 18, caps: true });
+    bb.F.rod([0.238, 2.128, -0.344], [0.236, 2.136, -0.348], 0.38, grau(60), { seg: b.lod ? 9 : 18, caps: true });
   });
   // unter dem Regenschirm kichern zwei Kinder
   b.at(sin(0.95) * 1.12, 0, cos(0.95) * 1.12, 0.95, () => {

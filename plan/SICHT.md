@@ -18,7 +18,15 @@ kleiner (`ui.js fitStrips`), statt in die Mitte zu wachsen.
 (390 × 844) und Tablets hochkant (768 × 1024 bis 1024 × 1366). Auf schmalen Hochformaten steht der Streifen unter den
 Feldern statt dazwischen. Die vollständige Liste mit Touch und Streifen steht in `FORMATS` im Prüfstand selbst. Quer im
 Browser mit seiner Leiste sind Handys nur 308 bis 356 px hoch: Bis 359 px (`NIEDRIG_H`) sind Info-Feld, Knöpfe und Pedale
-kleiner, gemessen in der Browser-Probe in 712 × 325 und 873 × 337.
+kleiner, gemessen in der Browser-Probe in 712 × 325 und 873 × 337. Ebenso klein sind Knöpfe und Pedale in fast
+quadratischen Fenstern mit Touch (bis 640 px breit und 560 px hoch, `engQuer`).
+
+Mit Touch ist alles für Fenster ab 558 × 320 (quer) und 320 × 553 (hochkant) gezeichnet (`KLEINSTE`). Ist eines kleiner,
+legt der Browser die Seite in dieser Größe aus und verkleinert sie als Ganzes (`src/ui/seitenmass.js`). Gemessen ist das
+quer in 756 × 308 (Pixel 9 und 10), 568 × 270 (iPhone SE mit vergrößerter Anzeige) und 563 × 260 (der Browser stellt jede
+Seite auf 150 Prozent), hochkant in 320 × 454 und 260 × 443 und im geteilten Bildschirm in 412 × 390. Browser, die den
+Maßstab nicht annehmen (manche App öffnet Seiten in einem eigenen Fenster), zeigen das Fenster, wie es ist: Für sie gelten
+in `style.css` die Regeln unter 320 px Breite.
 
 `tools/sicht-check.js` misst dasselbe im Browser, in der Welt-Probe (`tools/welt-probe.mjs`, `GROESSEN`) ohne Touch in
 1920 × 1080, 1280 × 720, 1024 × 768, 1024 × 600, 844 × 390 und 667 × 375, je im Cockpit und in der Drohnenansicht und

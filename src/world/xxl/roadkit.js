@@ -13,7 +13,7 @@ import { W } from '../../curve.js';
 import { J, BETA, R as rampR, taperLen } from '../../game/trip.js';
 import { GRASS_RGB, ROAD, asphaltBase, guardrailTexture } from '../../textures.js';
 import { mulberry32 } from '../../util.js';
-import { ASPHALT, RAIL, asphaltKorn, pfuetzen, wetAsphalt, wetRail } from '../road.js';
+import { ASPHALT, RAIL, RAIL_KANTE, asphaltKorn, pfuetzen, wetAsphalt, wetRail } from '../road.js';
 import { LAYER, UNTER_Y, blendGround, feldSchnee, meadowTexture } from './ground.js';
 import { STREET, profileOf } from '../kit/layout.js';
 import { PAVES } from '../kit/steckbrief.js';
@@ -1568,8 +1568,8 @@ function railStrip(rails, posts, ss, X, O, side, s0, s1, endA, endB, sRef, bisAu
     const u = s / 4 - Math.floor(sRef / 4);
     const a = rails.vert(x, ya, z, facing, 0, 0, u, 0);
     const b = rails.vert(x, yb, z, facing, 0, 0, u, 1);
-    const c = rails.vert(x - 0.08 * facing, yb, z, 0, 1, 0, u, 0);
-    const d = rails.vert(x, yb + 0.01, z, 0, 1, 0, u, 1);
+    const c = rails.vert(x - RAIL_KANTE.tief * facing, yb - RAIL_KANTE.hinab, z, 0, 1, 0, u, 0);
+    const d = rails.vert(x, yb, z, 0, 1, 0, u, 1);
     if (prev) {
       if (side > 0) {
         rails.quad(prev.a, a, b, prev.b);

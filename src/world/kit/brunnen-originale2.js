@@ -306,7 +306,7 @@ function berchtesgaden(b) {
   const wy = y0 + 0.86;
   wanne(b, 2.02, y0 - 0.02, wy, { n: 8, t: 0.2 });
   seiten(b, 8, 2.02, (i, w) => F.box(0, y0 + 0.28, 0.01, w * 0.7, 0.36, 0.04, STONE, { k: 1.06, bottom: true }));
-  F.cyl(0, y0 + 0.3, 0, 0.46, 0.4, 0.75, STONE, { seg: 8, facet: true });
+  F.cyl(0, y0 + 0.3, 0, 0.46, 0.44, 0.75, STONE, { seg: 8, facet: true });
   schaft(b, y0 + 1.05, 0.27, 0.23, 1.5, STONE, { aus: 1.5, kh: 0.26 });
   const yk = y0 + 2.55;
   F.cyl(0, yk, 0, 0.42, 0.46, 0.16, STONE, { seg: 16, bottom: true });

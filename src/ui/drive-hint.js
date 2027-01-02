@@ -102,12 +102,12 @@ export function showDriveHint(ui, device, ds) {
   el('div', 'hint-title', card, '🎮 So steuerst du');
   for (const [k, text, sub, ...more] of hintRows(device, ds)) {
     const r = el('div', 'hint-row', card);
-    if (k.length) keys(r, k);
-    el('span', 'hint-text', r, text);
-    for (const [k2, t2] of more) {
-      const g = el('span', 'hint-more', r);
-      keys(g, k2);
-      el('span', 'hint-text', g, t2);
+    // (stehen mehrere Gruppen in der Zeile, ist auch die erste eine: So hält der Abstand jede von der nächsten, und keine rückt
+    // ein, wenn sie in eine neue Zeile bricht)
+    for (const [tasten, was] of [[k, text], ...more]) {
+      const g = more.length ? el('span', 'hint-more', r) : r;
+      if (tasten.length) keys(g, tasten);
+      el('span', 'hint-text', g, was);
     }
     if (sub) el('div', 'hint-sub', card, sub);
   }

@@ -179,6 +179,38 @@ export function rastere(tris, v, w = 96, h = 72, mitBild = false) {
 }
 
 /**
+ * Zählt in einem Bild von rastere (mitBild) nur die Löcher mitten im Umriss: Was vom Bildrand aus über Himmel und andere
+ * Löcher zu erreichen ist, verändert bloß die Silhouette. Im Bild bleiben sie 2, alles außerhalb wird 3.
+ */
+export function nurInnen(bild, w, h) {
+  const rand = [];
+  const geh = (k) => {
+    if (bild[k] !== 0 && bild[k] !== 2) return;
+    bild[k] = 3;
+    rand.push(k);
+  };
+  for (let x = 0; x < w; x++) {
+    geh(x);
+    geh((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    geh(y * w);
+    geh(y * w + w - 1);
+  }
+  while (rand.length) {
+    const k = rand.pop();
+    const x = k % w;
+    if (x > 0) geh(k - 1);
+    if (x < w - 1) geh(k + 1);
+    if (k >= w) geh(k - w);
+    if (k < (h - 1) * w) geh(k + w);
+  }
+  let n = 0;
+  for (let k = 0; k < w * h; k++) if (bild[k] === 2) n++;
+  return n;
+}
+
+/**
  * Durchsicht eines Bauteils aus allen Blicken: { anteil, loch, flaeche, schlimmster: vw, hoehe }. Die Schauseite
  * blickt nach +z. vorn: nur die Blicke von vorn und von der Seite (Wahrzeichen hinter der Häuserzeile oder als
  * Rückwand des Platzes: Man sieht sie nur von der Straße aus). strasse: nur die Blicke von vor der Vorderkante

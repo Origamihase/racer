@@ -583,7 +583,8 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
   border-radius: 12px; padding: 9px 14px 11px; font-weight: 600; animation: toastin 0.3s; z-index: 4; }
 .hint-title { font-size: 16px; font-weight: 800; text-align: center; margin-bottom: 2px; }
 .hint-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px; margin-top: 7px; font-size: 14.5px; }
-.hint-more { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; }
+.hint-more { display: inline-flex; align-items: center; gap: 6px; }
+.hint-more:not(:last-child) { margin-right: 10px; }
 .hint-sub { font-size: 12.5px; font-weight: 500; color: #c9d2e3; margin: 3px 0 0 2px; }
 .hint-or { font-size: 12.5px; font-weight: 600; color: var(--sub); }
 .hint-key { display: inline-flex; align-items: center; justify-content: center; min-width: 25px; height: 25px; padding: 0 6px; border-radius: 7px;
@@ -609,10 +610,9 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
    so lange unter die Karte (ui.js placeStrip) */
 .hud.hud-narrow > .hint-card { left: auto; bottom: auto; top: 14px; right: 14px; width: min(310px, 30vw); max-width: none; z-index: 6; background: rgb(18, 19, 23); }
 .hud.hud-narrow:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
-/* (in der schmalen Karte rückt eine Tastengruppe, die in eine neue Zeile bricht, nicht um ihren Abstand ein: In 360 × 740
-   stand „Hupe“ sonst 3 px rechts über dem Rand der Karte – Code-Audit 11 R38-R2; der Abstand zwischen zwei Gruppen in
-   einer Zeile ist dann der der Zeile) */
-.hud.hud-narrow > .hint-card .hint-more { margin-left: 0; }
+/* (in der schmalen Karte ist der Abstand zwischen zwei Tastengruppen nur der der Zeile: In 360 × 740 stand „Hupe“ sonst
+   3 px rechts über dem Rand der Karte – Code-Audit 11 R38-R2) */
+.hud.hud-narrow > .hint-card .hint-more { margin-right: 0; }
 @media (max-width: 480px), (max-height: 500px) {
   .hint-card { padding: 6px 11px 8px; }
   .hint-title { font-size: 14px; }
@@ -629,7 +629,8 @@ noscript .load-card { position: fixed; inset: 0; z-index: 61; background: #090f2
   .hint-sub { font-size: 10.5px; margin-top: 2px; }
   .hint-key { min-width: 19px; height: 19px; font-size: 11px; padding: 0 4px; }
   .hint-key.wide { padding: 0 6px; font-size: 11px; }
-  .hint-more { margin-left: 6px; gap: 5px; }
+  .hint-more { gap: 5px; }
+  .hint-more:not(:last-child) { margin-right: 6px; }
 }
 @media (max-height: 500px) and (max-width: 760px) and (pointer: fine) {
   .hint-card { max-width: 187px; }
@@ -830,8 +831,13 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .rahmen.corner-only .strip-bottom { width: var(--pk); height: var(--pk); font-size: calc(var(--pk) * 0.78); right: 12px; bottom: calc(var(--touch-top) + 4px); }
 }
 /* schmale Handys quer: rechts ist zwischen Chat, Rahmen-Hinweis und Hupe kein Platz – dann links über den kleinen Knöpfen */
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   .rahmen.corner-only .strip-bottom { right: auto; left: 14px; }
+}
+/* (fast quadratisch, wie im geteilten Bildschirm: im Rand neben der freien Sicht wie hochkant, siehe unten) */
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (min-height: 431px) and (max-height: 560px) {
+  :root { --pk: min(13vmin, 88px, calc(7.5vh - 8px)); }
+  .rahmen.corner-only .strip-bottom { left: 12px; }
 }
 /* hochkant stehen Untertitel und Rahmen-Hinweis unten in der Mitte: so lange der Kürbis da ist, links daneben. Der
    Kürbis selbst bleibt im Rand neben der freien Sicht (sicht.js freeView: 7,5 % der Höhe + 4 px), auch auf Tablets */
@@ -914,7 +920,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 /* Handy quer: unten rechts liegt im Cockpit der Mittelbildschirm – Pfeile und Pedale kleiner und tiefer, rechts nur so
    viele kleine Knöpfe, wie neben den Bildschirm passen: das Megafon steht links, auf schmalen Handys auch der Scheibenwischer.
    --touch-top: Oberkante der kleinen Knöpfe (+ Abstand), darüber steht der Kürbis-Rahmen */
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   :root { --touch-top: 170px; }
   .touch .t-left, .touch .t-right, .touch .t-brake { width: 78px; height: 78px; bottom: 10px; }
   .touch .t-gas { width: 84px; height: 84px; right: 14px; bottom: 10px; }
@@ -926,7 +932,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-camera { left: 14px; } .touch .t-pause { left: 76px; } .touch .t-megafon { right: auto; left: 138px; }
   .touch .t-aktion { left: 200px; bottom: 108px; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   :root { --touch-top: 152px; }
   .touch .t-gas { width: 80px; height: 80px; }
   .touch .t-brake { width: 76px; height: 76px; right: 104px; }
@@ -982,12 +988,12 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
      die Aufschrift wuchs beim Einschalten auf 15 px. Code-Audit 11 R50-D1) */
   .touch.tc-cruise .t-gas.tc-pedal { font-size: 12px; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   .tc-hint { left: 14px; bottom: 22px; width: 168px; height: 52px; font-size: 14px; }
   .touch .t-brake.tc-pedal { right: 102px; width: 84px; height: 84px; bottom: 10px; }
   .touch .t-gas.tc-pedal { right: 14px; width: 78px; height: 78px; bottom: 10px; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   .tc-hint { width: 160px; height: 48px; }
   /* („Bremse“ in 17 px stieß in DejaVu Sans links und rechts an den Rand des Kreises, 72 px Schrift im 76 px weiten
      Kreis; ebenso brach „⛲ BrunnenTV hier“ in 12 px dreizeilig um und stand oben und unten über der 44 px hohen Pille,
@@ -1052,7 +1058,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
   body.folge .hud.wertung-ecke ~ .touch .t-pause { left: 14px; }
   body.folge .hud.wertung-ecke ~ .touch .t-horn { left: 76px; right: auto; }
 }
-@media (pointer: coarse) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (max-height: 359px) {
+@media (pointer: coarse) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (max-height: 359px), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   .hud.wertung-ecke { --folge-links: 116px; }
   body.folge .hud.wertung-ecke ~ .touch .t-horn { left: 64px; }
 }
@@ -1296,7 +1302,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 @media (min-width: 1000px) and (min-height: 561px) {
   .pause-card > .menu.row .btn { padding-inline: 13px; }
 }
-.summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 14px 0; }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 10px; margin: 14px 0; }
 .sum { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .sum .k { font-size: 12px; color: var(--sub); }
 .sum .v { font-weight: 700; font-size: 16px; }
@@ -1314,7 +1320,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 .over-card { max-width: 1040px; }
 .abspann-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; }
 .over-big { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0 4px; }
-.over-dist, .over-money { background: rgba(255,255,255,0.05); border-radius: 14px; padding: 12px 18px; display: flex; flex-direction: column; min-width: 240px; }
+.over-dist, .over-money { background: rgba(255,255,255,0.05); border-radius: 14px; padding: 12px 18px; display: flex; flex-direction: column; min-width: min(240px, 100%); }
 /* (hochkant schmaler: In 360 px ragte „+27.496,45 €“ – das Geld eines Streams von 40 Minuten – rechts aus seinem Kasten;
    9vw lässt fünf Stellen vor dem Komma in 360 px Platz. Code-Audit 11 R47-E2, 20.12.2026) */
 .over-dist .num, .over-money .num { font-size: min(40px, 9vw); font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -1348,7 +1354,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 .over-photos figure:nth-child(2) { transform: rotate(2deg); }
 .over-photos img { width: 100%; display: block; }
 .over-photos figcaption { font-size: 12px; font-weight: 700; margin-top: 3px; }
-.crew { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.crew { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 4px 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .crew-row .k { color: var(--sub); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; display: block; }
 .crew-row .v { font-weight: 700; display: block; }
 /* eine lange Zeile (die Moderation der Reise) über die ganze Breite statt vier Zeilen in einer Spalte */
@@ -1372,7 +1378,7 @@ body.szene-automat .touch .tc-tipp:not([hidden]) { display: block; }
 .shop-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
 .wallet { font-size: 22px; font-weight: 800; color: #6dff9c; background: rgba(53, 200, 106, 0.12); padding: 6px 14px; border-radius: 10px; white-space: nowrap; }
 .wallet.minus { color: #ff8a80; background: rgba(255, 90, 79, 0.14); }
-.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 10px; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 12px; margin-top: 10px; }
 .shop-item { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 7px; }
 .shop-item.maxed { border-color: rgba(53, 200, 106, 0.45); }
 .shop-top { display: flex; gap: 10px; align-items: center; }
@@ -1774,7 +1780,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (pointer: coarse) and (orientation: landscape) {
   .bottom-strip { max-width: min(680px, calc(100vw - 432px)); }
 }
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (orientation: landscape) and (max-width: 640px) and (max-height: 560px) {
   .bottom-strip, .rahmen-caption { max-width: calc(100vw - 396px); }
 }
 /* Bei wenig Platz weichen zuerst Mikrofon und Überschrift. Den Spender nennt auch der Chat.
@@ -1835,6 +1841,11 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   body.folge .hud.wertung-ecke .sub-nomi { padding: 3px 5px; gap: 4px; }
   body.folge .hud.wertung-ecke .sub-nomi .sub-words { font-size: clamp(11px, calc(5vw - 16px), 12px); line-height: 1.1; }
 }
+/* Daneben, 633 bis 684 px breit wie ein iPhone SE im Browser, ragte der Hinweis in der Folge bis zu 16 px unter die Wertung:
+   Er endet jetzt neben ihr. (Code-Audit 11 R84-A222) */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 633px) and (max-width: 689px) and (min-height: 320px) and (max-height: 359px) {
+  body.folge .hud.wertung-ecke .notice { align-self: flex-start; max-width: calc(100vw - 453px); }
+}
 /* Bei 640 × 360 ragt der Umbruch auch noch in die Bauchbinde neben der Wertung. */
 @media (pointer: coarse) and (orientation: landscape) and (min-width: 633px) and (max-width: 760px) and (min-height: 360px) and (max-height: 384px) {
   body.folge .hud.wertung-ecke :is(.stat:has(> .cruise-badge), .stat-sub) { display: none; }
@@ -1856,7 +1867,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .touch .t-gas.tc-pedal { right: 14px; width: 78px; height: 78px; }
   .tc-hint { left: 14px; width: 168px; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (min-width: 500px) and (max-height: 500px) {
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 500px) and (max-height: 500px), (pointer: coarse) and (orientation: landscape) and (min-width: 500px) and (max-width: 640px) and (max-height: 560px) {
   /* Bei 568 × 320 liegt die Navi-Zeile unter den Feldern auf Pause, Megafon und Wischer.
      Zwischen den Feldern bleiben links 14 + 220 × 0,85 px, rechts 14 px und 30 vw für den Chat. */
   .hud-narrow:not(.kg-an) .top-strip { left: 214px; right: calc(30vw + 18px); top: 14px; width: auto; }
@@ -1885,6 +1896,30 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   /* „Heinzelmännchenbrunnen, Köln“ lag in halber Breite auf der Zahl daneben (30.12.2026) */
   .sum.breit { grid-column: 1 / -1; }
 }
+/* Schmaler als 320 px wird ein Fenster, wenn der Browser jede Seite vergrößert: Auf 150 Prozent bleiben von 390 × 844 noch
+   260 × 563. Im Titel ragten die Knöpfe rechts aus dem Bild, im Shop und im Abspann die Kästen aus der Karte, und „Vollbild
+   beenden“ lag auf dem Schild LIVE. Jetzt stehen die Knöpfe untereinander (nur „Radio“ und „Feedback“ teilen sich weiter eine
+   Zeile), und „Mini Adam“ und „Navi ferngesteuert“ werden mit dem Fenster kleiner. Ihre Zeilen bleiben so hoch, wie sie waren:
+   „Beta“ steht fest daneben und läge sonst auf „Live-Eskalationen“ (Code-Audit 11 R84-A221, 2.1.2027) */
+@media (max-width: 319px) {
+  .btn.fs-corner { padding: 13px 7px; font-size: 12px; }
+  .title-card h1 { font-size: min(44px, 14.8vw); line-height: 42px; }
+  .title-card h2 { font-size: 5.2vw; line-height: 21px; }
+  .title-card .menu .btn:not(.primary, .radio, .feedback) { grid-column: 1 / -1; }
+  .title-card .menu .btn:is(.radio, .feedback) { padding-inline: 6px; font-size: 15px; }
+  .card h2 { font-size: 20px; }
+  .wallet { font-size: 16px; }
+  .shop-title { min-width: 0; }
+  .shop-name { font-size: 13.5px; hyphens: auto; overflow-wrap: anywhere; }
+  .over-cols { grid-template-columns: minmax(0, 1fr); }
+  .job-text, .bd span:first-child { min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
+  .route-legend .lg, .miss-names .miss-name { white-space: normal; }
+  .map-chip { padding: 3px 6px; font-size: 11px; }
+  .ckey { padding-inline: 4px; font-size: 12px; }
+  .route-row .rt { grid-template-columns: 22px minmax(0, 1fr); column-gap: 6px; padding-inline: 6px; }
+  .route-row .rt-k { font-size: 11px; hyphens: auto; overflow-wrap: anywhere; }
+}
+@media (max-width: 319px) and (min-height: 761px) { .title-card h1 { line-height: 51px; } }
 
 /* --- BrunnenTV-Album der Reise (src/ui/album.js) ---------------------------------------------------------------- */
 .album-card { max-width: 1040px; }
@@ -1921,7 +1956,9 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
    „Folge 4.978 · unterwegs“, „Folge 301 · 🏆 Staffelfinale“ und „Heinzelmännchenbrunnen“ rechts aus der Karte.
    Code-Audit 11 R48-T1, 20.12.2026) */
 .ep-n { font-size: 14px; font-weight: 800; color: #5fd0ff; }
-.ep-when { font-size: 12px; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* (Datum und Uhr ebenso: In 320 px, einem iPhone mit vergrößerter Anzeige, stand „Uhr“ neben der Karte. Code-Audit 11
+   R84-A221, 2.1.2027) */
+.ep-when { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
 /* lange Ortsnamen brechen um („Bad Homburg vor der Höhe“, „Krausnick (Tropical Islands)“), etwas kleiner gesetzt */
 .ep-place { font-size: 17px; font-weight: 800; line-height: 1.22; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .ep-place.long { font-size: 15.5px; }
@@ -1929,7 +1966,8 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .ep-intl { color: #9fe0ff; white-space: nowrap; }
 .ep-chat { grid-column: 1 / -1; font-size: 13px; line-height: 1.38; color: #e3e8f0; background: rgba(95, 208, 255, 0.08);
   border-left: 3px solid rgba(95, 208, 255, 0.7); border-radius: 6px; padding: 5px 9px; }
-.ep-chat-k { font-weight: 700; color: #9fe0ff; margin-right: 6px; white-space: nowrap; }
+/* (inline-block: Hinter dem Namen darf die Zeile umbrechen, auch ohne Leerzeichen; in 260 px ragte „„BrunnenTV“ sonst hinaus) */
+.ep-chat-k { display: inline-block; font-weight: 700; color: #9fe0ff; margin-right: 6px; white-space: nowrap; }
 /* Reiter „Fehlen noch“: die Orte je Land als fortlaufende Zeile */
 .album-miss-sub { max-width: 760px; font-size: 14px; }
 .miss-group h3 { margin: 12px 0 4px; }
@@ -1958,6 +1996,15 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .ep { grid-template-columns: 128px minmax(0, 1fr); gap: 6px 10px; }
   .ep-pic { width: 128px; height: 72px; }
   .ep-place { font-size: 16px; }
+}
+/* (320 px: Neben dem Bild fehlten „🏆 Staffelfinale“ drei Pixel. Noch schmaler steht der Text unter dem Bild) */
+@media (max-width: 343px) {
+  .ep { grid-template-columns: 112px minmax(0, 1fr); }
+  .ep-pic { width: 112px; height: 63px; }
+}
+@media (max-width: 319px) {
+  .ep { grid-template-columns: minmax(0, 1fr); }
+  .ep-pic { width: 100%; height: auto; aspect-ratio: 16 / 9; }
 }
 /* Abspann der Reise: die Route des Tages (src/ui/routemap.js), daneben die Summen; schmal untereinander */
 .over-route h3 { margin-top: 20px; }

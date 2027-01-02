@@ -37,6 +37,7 @@ export const MOODS = {
   happy: { lidU: 0.06, lidL: -0.34, brow: 0.005, browIn: -0.05, smile: 0.24, jaw: 0.13, pupil: 0.1, pitch: -0.05, bounce: 1, dur: 2.6 },
   startled: { lidU: 0.36, lidL: 0.1, brow: 0.005, browIn: 0.2, smile: -0.11, jaw: 0.15, pupil: -0.28, pitch: -0.06, jump: 1, blink: 0, dur: 1.4 },
   ouch: { lidU: -1.02, lidL: -0.84, brow: -0.003, browIn: 0.28, smile: -0.17, jaw: 0.02, roll: 0.06, blink: 0, dur: 0.9 },
+  sad: { lidU: -0.3, lidL: -0.04, brow: -0.004, browIn: 0.3, smile: -0.3, pupil: 0.08, pitch: 0.03, roll: 0.05, blink: 1.5, dur: 2.6 },
   proud: { lidU: -0.14, lidL: -0.2, brow: 0.003, browIn: -0.04, smile: 0.15, jaw: 0.025, pitch: -0.1, dur: 3 },
   sleepy: { lidU: -0.5, lidL: -0.06, brow: -0.002, browIn: 0.08, smile: -0.02, pitch: 0.07, roll: 0.04, blink: 2.6, dur: 8 },
   curious: { lidU: 0.1, brow: 0.004, browIn: -0.06, browTilt: 0.12, roll: -0.12, gaze: 'screen', dur: 2.4 },

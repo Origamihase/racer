@@ -359,10 +359,13 @@ export class Radio {
     if (p && p.catch) p.catch((e) => unterbrochen(e) || this.failed(n));
   }
 
-  /** Diese Adresse geht nicht: die nächste, sonst „kein Empfang“. */
+  /**
+   * Diese Adresse geht nicht: die nächste, sonst „kein Empfang“. Von außen angehalten bleibt es still, auch wenn die Adresse erst
+   * jetzt ihren Fehler meldet: R versucht sie noch einmal (weiter). (Codex, 2.1.2027: Die Ersatzadresse spielte trotz Pause los.)
+   */
   failed(n = this.attempt) {
     const S = this.station;
-    if (!S || this.status === 'kein Empfang' || this.status === 'ansage' || n !== this.attempt || this.failedAt === n) return;
+    if (!S || ['kein Empfang', 'ansage', 'angehalten'].includes(this.status) || n !== this.attempt || this.failedAt === n) return;
     this.failedAt = n;
     if (this.url + 1 < S.urls.length) {
       this.url++;

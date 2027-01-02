@@ -262,6 +262,9 @@ export class Facecam {
     tp.push(rbox(0.08, 0.46, 0.8, 0.035, DOOR + 0.01, 0.22, -0.86)); // hinten
     tp.push(rbox(0.12, 0.05, 2.0, 0.022, DOOR - 0.01, 0.47, -0.36)); // Fensterbrüstung
     tp.push(rbox(1.66, 0.05, 0.36, 0.02, -0.31, 0.64, -1.5)); // Heckablage
+    // C-Säule der Beifahrerseite, neben der Rückbank: Sie steht links im Bild hinter der Kopfstütze (dort war bis zum
+    // 2.1.2027 nichts, man sah an der Kabine vorbei ins Schwarze)
+    tp.push(rbox(0.1, 0.62, 0.8, 0.03, -1.17, 0.72, -1.2));
     for (const [x, y, z] of [[0, 0.82, -0.36], [-0.66, 0.82, -0.36]]) {
       for (const s of [-1, 1]) {
         const post = new THREE.CylinderGeometry(0.0065, 0.0065, 0.09, 8);
@@ -335,10 +338,10 @@ export class Facecam {
           vec4 n = texture2D(tNear, vec2(vUv.x - uScroll.y, vUv.y) + bend);
           vec3 col = mix(c, n.rgb, n.a) * uLight;
           if (uWorld > 0.5) {
-            // die Seitenkamera: links im Bild hinten, rechts vorn; die Scheiben reichen von z = 0,7 (vorn) bis −0,9,
-            // y von 0,76 bis 1,02 – leicht getöntes Glas
-            vec2 w = vec2((0.9 - 1.2 * vUv.x) / 1.6, (vUv.y * 0.52 - 0.26) / 0.26);
-            col = texture2D(tWorld, clamp(w + bend * vec2(0.6, 2.0), 0.0, 1.0)).rgb * 0.9;
+            // die Seitenkamera: links im Bild hinten, rechts vorn. Ihr Bild ist die Scheibe von z = 0,2 (weiter vorn sieht
+            // man sie nicht) bis hinten und vom Dach bis zur Brüstung (SIDE, main.js) – leicht getöntes Glas
+            vec2 w = vec2((1.35 - 1.2 * vUv.x) / 1.55, vUv.y);
+            col = texture2D(tWorld, clamp(w + bend * vec2(0.6, 1.0), 0.0, 1.0)).rgb * 0.9;
           }
           // Regen: das Glas wird matt und grauer, die Tropfen dunkeln ab und glänzen am Rand (im Tageslicht: uTag, curve.js)
           col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 0.92 + 0.02 * uTag, 0.3 * uRain * (1.0 - 0.6 * uFlocken));
