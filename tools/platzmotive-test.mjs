@@ -1233,6 +1233,9 @@ for (const lod of [0, 1]) {
     // seit dem 2.1.2027 auch diese fünf, einige haben mehrere Türme oder zwei Dächer übereinander
     rathausSchriesheim: [[-1.2, -7.1, 1.42, 19.82], [-1.2, -7.1, 0.86, 21.72]], stiftskirche: [-9.4, -9.6, 3.1, 24.65], wendalinus: [[-5.1, -5.4, 1.95, 22.2], [5.1, -5.4, 1.95, 22.2], [0, -5.4, 3.35, 27.7]],
     kirchenBurghaun: [[8.1, -14.2, 3.35, 23.05], [-9.4, -13.4, 3, 15.45]], pfarrkircheMellieha: [-8.4, 8.4].flatMap(x => [[x, -5.1, 2.3, 24.54], [x, -5.1, 1.3, 27.75]]),
+    // und die übrigen, die immer vier Ecken hatten
+    bergkircheGruendau: [-14.9, -11.25, 4.45, 20.95], klosterSchluechtern: [[-2.6, -9.4, 3.94, 27.6], [-19.2, -14.7, 2.84, 18.5]], holzkircheElend: [10.3, -7.6, 2.45, 13.2],
+    kircheSchneverdingen: [-11.7, -11.3, 3.95, 9.3], muensterNeustadt: [[-1.6, -12.95, 0.72, 19.9], [17.1, -9.2, 3.62, 29.66]],
   };
   const strich = new THREE.Ray();
   const [A, B, C, ziel] = [0, 1, 2, 3].map(() => new THREE.Vector3());
@@ -1257,12 +1260,13 @@ for (const lod of [0, 1]) {
       }
       return bester;
     };
+    // nur das Dach selbst: In St. Goar traf der Strahl sonst das Gesims daneben, und das alte Achteck blieb unbemerkt (Codex, 2.1.2027)
+    const dach = dreiecke.filter(d => d.every(([u, v, w]) => v > y0 - 0.06 && Math.abs(u - x) < halb + 0.05 && Math.abs(w - z) < halb + 0.05)); // (ohne die Zinnen davor)
     for (const a of [-1, 1]) for (const c of [-1, 1]) {
-      const oben = treffer(dreiecke, [x + a * halb * 0.98, 90, z + c * halb * 0.98], [0, -1, 0]);
-      pruefe(oben?.vorn && oben.y > y0 - 0.02, `${lage}: An der Ecke ${a} / ${c} ist kein Dach, der Strahl endet bei ${oben?.y.toFixed(2)} statt über ${y0} m`);
+      const oben = treffer(dach, [x + a * halb * 0.98, 90, z + c * halb * 0.98], [0, -1, 0]);
+      pruefe(oben?.vorn && oben.y > y0 - 0.02, `${lage}: An der Ecke ${a} / ${c} ist kein Dach, der Strahl ${oben ? `endet bei ${oben.y.toFixed(2)}` : 'trifft keins'} statt über ${y0} m`);
     }
     // Übergang zum Achteck: ringsum geschlossen, überall die Außenseite, kein entartetes Dreieck
-    const dach = dreiecke.filter(d => d.every(([u, v, w]) => v > y0 - 0.06 && Math.abs(u - x) < halb + 0.05 && Math.abs(w - z) < halb + 0.05)); // (ohne die Zinnen davor)
     const klein = dach.filter(d => { [A, B, C].forEach((q, k) => q.set(...d[k])); return B.sub(A).cross(C.sub(A)).length() < 2e-6; });
     pruefe(!klein.length, `${lage}: ${klein.length} entartete Dreiecke im Dach`);
     const offen = [];
