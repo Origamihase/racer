@@ -193,7 +193,7 @@ export function registerWienRomAmerika(T) {
         }
         F.box(0, 28.7, 3.05, 11, 0.5, 0.6, hell);
         // Die Brüstung vor dem Rautendach und die äußeren Fensterpaare.
-        F.box(0, 29.84, 2.79, 11.5, 1.28, 0.68, C.stoneDark);
+        F.box(0, 29.84, 2.79, 11.5, 1.24, 0.68, C.stoneDark);
         F.box(0, 31.08, 2.79, 11.5, 0.24, 0.94, hell);
         if (near) for (let i = -6; i <= 6; i++) F.rect(i * 0.87, 30, 3.27, 0.65, 0.94, C.stone);
         for (const x of [-13.5, 13.5]) {
