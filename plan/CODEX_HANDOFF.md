@@ -1,5 +1,21 @@
 # Übergabe für Claude Code
 
+## Zwei Tabs, F5 und die Zurück-Taste · #543
+
+Auf `6b4018a0` verdrängten acht spätere Teilbuchungen in Tab B den Beleg für die angehaltene Fahrt in A. Bei der Rückkehr machte das Spiel aus 64,51 € insgesamt 120,14 €. Ebenso zählte es Verluste, Fahrten, Kilometer, Ziele und Schäden doppelt. Nachgestellt mit den Spielmodulen in Chromium [beim Neuladen](https://github.com/Origamihase/racer/issues/543#issuecomment-8301553907) und [beim Navigieren über den Zurück-Cache](https://github.com/Origamihase/racer/issues/543#issuecomment-8302252502).
+
+`src/save.js` behält die letzten 500 offenen Teilbuchungen (`lk`). Für abgemeldete Seiten, abgerechnete Streams und frühere Teilbuchungen ohne Kennzeichen bleiben je acht Belege. Beim Zusammenführen wandert eine geänderte Buchung wie bei der direkten Abrechnung ans Ende. Vorher fiel gerade der neue Abschluss aus der vollen Liste. Traf danach der veraltete Zwischenstand wieder ein, wurden aus 30 € und neun Fahrten 50 € und zehn Fahrten.
+
+Ältere Tabs schreiben nur die jüngsten acht Teilbuchungen zurück. Deshalb liegt die vollständige Liste zusätzlich in `settledV2`, solange es offene oder abgemeldete Seiten gibt. Beim Einlesen werden spätere Buchungen aus dem alten Format übernommen. Im Spiel bleibt es bei einer Liste. Geprüft mit den Lesern und Schreibern beider Versionen, auch nach einem Zurücksetzen. Schon verlorene Belege lassen sich nicht rekonstruieren. Das betrifft auch eine ältere Fassung, die selbst außerhalb ihrer acht Belege abrechnet, und die älteste von mehr als 500 unbestätigten Fahrten.
+
+`tabs-test` prüft das Neuladen und die Rückkehr mehrerer Seiten bei vier Varianten der Web Locks. `save-test` prüft zusätzlich die Grenze, den Versionswechsel, die Freigabe und das Zusammenführen bei gleichem Zeitstempel. Alle drei Wege sind mit Einnahmen und Verlusten abgedeckt. Die Prüfung im gemeinsamen Lauf steht noch aus.
+
+## Ladestrom auf halbe Cent prüfen · #543
+
+Bei 78 % Rest im 75-kWh-Akku kostete das Vollladen in Auerswalde 8,08 € statt 8,09 €. Bei der Umrechnung in Cent wurde aus 808,5 durch Gleitkommaarithmetik ein Wert knapp darunter. Das betraf auch den Zwischenstand. `ladeKosten` und `ladeBetrag` gleichen diese Ungenauigkeit beim Runden der Energiemenge und der Beträge in Euro und Landeswährung aus. Bisher gebuchte Beträge bleiben erhalten.
+
+`ladepreis-test` rechnet unabhängig mit ganzen Einheiten. Auf `6b4018a0` scheiterten sieben Prüfungen, darunter die Abrechnung beim Beenden und James’ Nachricht in Franken. Mit der Korrektur stimmen 134.000 Rechnungen zu 125 Tarifen. [Reproduktion](https://github.com/Origamihase/racer/issues/543#issuecomment-8302860232). Offen bleibt die getrennt gemeldete [Anzeige im Abspann bei einem Wechsel zwischen NOK und SEK](https://github.com/Origamihase/racer/issues/543#issuecomment-8302937602).
+
 ## Vier Wohnmobile im Chat · #541
 
 [Die Wohnmobile](https://github.com/Origamihase/racer/issues/541#issuecomment-8297977789) verschwinden einzeln, wenn ihr Vorsprung zu groß wird. Jetzt bleibt die ganze Gruppe gespeichert. Vor der Ankündigung und vor jeder Chatzeile prüft das Spiel, ob die Gruppe noch vollständig ist und nach der Ausfahrt mitfährt.

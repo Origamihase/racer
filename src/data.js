@@ -391,8 +391,19 @@ export const frontalCost = (kmh) => Math.round((REPARATUR.bump * (FRONTAL.base +
  * – „74,7 kWh × 0,52 €/kWh = 38,86 €“, nachgerechnet 38,84 €. Jetzt ist der Betrag gezeigte kWh × Preis.)
  */
 export function ladeKosten(pct, capacity, euroPerKwh) {
-  const kwh = Math.round((Math.max(0, pct) / 100) * capacity * 10) / 10;
-  return { kwh, euro: Math.round(kwh * euroPerKwh * 100) / 100 };
+  const kwh = rundeLaden(Math.max(0, pct) * capacity / 10) / 10;
+  return { kwh, euro: ladeBetrag(kwh, euroPerKwh) };
+}
+
+// Exakte Hälften aufrunden, auch wenn z. B. 16,5 × 0,49 als 808,4999999999999 Cent ankommt.
+// Die Toleranz gilt in Zehntel-kWh bzw. der kleinsten Geldeinheit. Bei den Tarifen der Karte
+// liegt der nächste echte Abstand zum halben Cent über 0,00029 Cent (#543).
+const rundeLaden = (n) => Math.round(n + 1e-10);
+
+/** Euro und Landeswährung jeweils aus der angezeigten Energiemenge berechnen. */
+export function ladeBetrag(kwh, preis, stellen = 2) {
+  const faktor = 10 ** stellen;
+  return rundeLaden(kwh * preis * faktor) / faktor;
 }
 /**
  * „1 Ladestopp · 71,3 kWh à 0,52 €/kWh“: was der Ladestrom einer Abrechnung zählt (Abspann); preis: ladePreisText.

@@ -375,6 +375,96 @@ for (const kaputt of [null, 3, 'kinderauto', [2]]) {
   settleStream(voll, zs(50, 100, 0, 0, { tab: 'jetzt', since: 300 }));
   const jetzt = voll.settled.find((e) => e.tab === 'jetzt');
   ok(jetzt && jetzt.fin && voll.settled.filter((e) => !e.fin).length === SETTLED_MAX, `Volle Liste der Teilbuchungen: ${JSON.stringify(voll.settled.map((e) => e.tab + (e.fin ? 'F' : '')))}`);
+  // #543: Ein Neustart schließt die alte Seite endgültig (gone). Die Buchungen dieser Seiten dürfen weder
+  // die eines eingefrorenen Tabs noch fertige Abrechnungen verdrängen. Beim nächsten Laden gilt dasselbe.
+  const gemischt = structuredClone(DEFAULT_SAVE);
+  gemischt.pending = zs(30, 400, 1, 0);
+  settlePending(gemischt);
+  settleStream(gemischt, zs(4, 100, 0, 0, { tab: 'fertig' }));
+  for (let i = 0; i < SETTLED_MAX + 2; i++) {
+    gemischt.pending = zs(1, 10, 0, 0, { tab: 'neu' + i, since: 2000 + i, gone: true });
+    settlePending(gemischt);
+  }
+  put(gemischt);
+  const neu = loadSave();
+  const verlassen = neu.settled.filter((e) => e.gone);
+  ok(verlassen.length === SETTLED_MAX && verlassen[0].tab === 'neu2', 'Beim Laden bleiben die letzten Buchungen verlassener Seiten nicht getrennt erhalten');
+  ok(neu.settled.some((e) => e.tab === 'fertig' && e.fin), 'Nach dem Neuladen fehlt die fertige Buchung');
+  settleStream(neu, zs(32, 500, 1, 0));
+  ok(neu.wallet === gemischt.wallet + 2 && neu.stats.runs === gemischt.stats.runs, 'Nach vielen Neuladungen zählt die Fahrt des eingefrorenen Tabs doppelt');
+  // Der Zurück-Cache kann viele noch nicht abgemeldete Seiten enthalten. Auch weit jenseits
+  // der Listenlänge muss nach Neuladen und Fortsetzen der jeweils richtige Rest bleiben.
+  const offen = structuredClone(DEFAULT_SAVE);
+  const anzahl = 8 * SETTLED_MAX + 1;
+  const seite = (i) => zs(i % 2 ? -3 : 7, 1000, 1, 0, { tab: 'seite' + i, since: 5000 + i, at: 6000 + i, lk: 1 });
+  for (let i = 0; i < anzahl; i++) {
+    offen.pending = seite(i);
+    settlePending(offen);
+  }
+  put(offen);
+  const zurueck = loadSave();
+  ok(zurueck.settled.length === anzahl && zurueck.stats.runs === anzahl, 'Offene Teilbuchungen sind beim Buchen oder Laden verschwunden');
+  const vorher = structuredClone(zurueck);
+  for (let i = 0; i < anzahl; i++) {
+    const p = seite(i);
+    if (i % 2) {
+      zurueck.pending = { ...p, gone: true };
+      settlePending(zurueck);
+    } else settleStream(zurueck, { ...p, money: p.money + 1 });
+  }
+  ok(zurueck.wallet === vorher.wallet + Math.ceil(anzahl / 2) && zurueck.stats.runs === anzahl && zurueck.stats.reiseKm === anzahl && zurueck.stats.naviReached === anzahl, 'Nach der Rückkehr wurden Geld oder Zähler doppelt gebucht');
+  ok(zurueck.settled.length === 2 * SETTLED_MAX && zurueck.settled.every((e) => !e.lk && (e.fin || e.gone)), 'Die abgemeldeten und fertigen Seiten belegen noch Plätze für offene Teilbuchungen');
+  // #543: Hart geschlossene Seiten ohne pagehide dürfen den Spielstand nicht unbegrenzt vergrößern.
+  // Nur die Belege haben eine Grenze. Geld, Zahl der Streams und die übrigen Gruppen bleiben erhalten.
+  const hart = structuredClone(zurueck);
+  const anfang = hart.wallet;
+  for (let i = 0; i < 502; i++) {
+    hart.pending = seite(anzahl + i);
+    settlePending(hart);
+  }
+  const letzte = hart.settled.filter((x) => x.lk);
+  ok(letzte.length === 500 && letzte[0].tab === seite(anzahl + 2).tab && letzte.at(-1).tab === seite(anzahl + 501).tab, 'Nicht die letzten 500 offenen Belege erhalten');
+  ok(hart.settled.length === 500 + 2 * SETTLED_MAX && hart.wallet === anfang + 251 * 4 && hart.stats.runs === anzahl + 502, 'Beleggrenze verändert Geld, Streamzahl oder abgeschlossene Buchungen');
+  const kopie = parseSave(JSON.stringify(hart));
+  ok(kopie && same(kopie.settled, hart.settled) && kopie.wallet === hart.wallet, 'Belege an der Obergrenze nicht wieder lesbar');
+  const rand = seite(anzahl + 2);
+  settleStream(kopie, { ...rand, money: rand.money + 2 });
+  ok(kopie.wallet === hart.wallet + 2 && kopie.stats.runs === hart.stats.runs, 'Am ältesten erhaltenen Beleg wird mehr als der Rest gebucht');
+  // Der alte Leser darf höchstens seine acht Teilbuchungen und acht Abrechnungen sehen.
+  // Auch eine beschädigte zweite Liste darf den kurzen Ausschnitt nicht unlesbar machen.
+  const text = JSON.parse(storeSave({ ...hart, settled: [null, ...hart.settled, { lk: 1 }] }));
+  ok(text.settled.length === 2 * SETTLED_MAX && text.settledV2?.length === hart.settled.length, 'Fehlerhafte Belege im Speicherformat');
+  const kurz = parseSave(JSON.stringify({ ...text, settledV2: [null, { lk: 1 }] }));
+  ok(kurz && same(kurz.settled, text.settled), 'Rückfall auf die kurze Liste misslungen');
+  // #543: Der Stand vor dieser Änderung vergisst beim Speichern alle bis auf acht Teilbuchungen
+  // und ihre Kennzeichen, auch wenn dort nur ein Ortsbesuch dazukam. Unbekannte Felder gibt er weiter.
+  for (const sign of [-1, 1]) {
+    const s = structuredClone(hart);
+    const alt = JSON.parse(storeSave(s));
+    const teil = alt.settled.filter((e) => !e.fin).slice(-SETTLED_MAX);
+    alt.settled = alt.settled.filter((e) => e.fin || teil.includes(e)).map(({ lk, gone, ...e }) => e);
+    alt.visits.Mannheim = 1;
+    put(alt);
+    const wieder = loadSave();
+    ok(same(wieder.settled, s.settled) && wieder.visits.Mannheim === 1, 'Ein älterer Tab hat beim Speichern offene Belege verdrängt');
+    settleStream(wieder, { ...rand, money: rand.money + sign });
+    ok(wieder.wallet === s.wallet + sign && wieder.stats.runs === s.stats.runs && wieder.stats.reiseKm === s.stats.reiseKm, 'Ältester Tab nach Versionswechsel doppelt gebucht');
+    // Auch ein neuerer Zwischenstand und die Abrechnung aus dem alten Tab müssen gelten.
+    const gestern = alt.settled.at(-1);
+    const neu = { ...gestern, money: gestern.money + sign, distance: gestern.distance + 100, at: gestern.at + 1 };
+    alt.settled[alt.settled.length - 1] = neu;
+    alt.wallet += sign;
+    alt.stats.reiseKm += 0.1;
+    put(alt);
+    const neuer = loadSave();
+    settleStream(neuer, { ...neu, money: neu.money + sign });
+    ok(neuer.wallet === s.wallet + 2 * sign && neuer.stats.runs === s.stats.runs, 'Neuere Teilbuchung aus dem alten Tab verworfen');
+    neu.fin = true;
+    put(alt);
+    const fertig = loadSave();
+    settleStream(fertig, gestern);
+    ok(fertig.wallet === s.wallet + sign && fertig.stats.runs === s.stats.runs, 'Abrechnung des alten Tabs wieder geöffnet');
+  }
   // die Zeitregel
   const mit = (at, extra = {}) => ({ ...DEFAULT_SAVE, pending: zs(1, 1, 0, 0, { tab: 'b', at, since: at, ...extra }) });
   ok(livePending(mit(1000), 'a', 1000 + PENDING_LIVE_MS - 1) && !livePending(mit(1000), 'a', 1000 + PENDING_LIVE_MS), 'Zeitregel: Ein Zwischenstand gilt nicht 45 s lang als laufend');
@@ -699,10 +789,42 @@ const { startMemory } = await import('../src/game/gedaechtnis.js');
     const b1 = applyDelta(rest, applyDelta(teilbuchung, ohneTeil));
     ok(b1.wallet === 170 && b1.stats.runs === 4 && b1.settled[0].fin, `Teilbuchung zuerst, dann der Rest: ${b1.wallet} €, ${b1.stats.runs} Streams`);
   }
+  // Gleiche Strecke und Zeit bei pagehide und visibilitychange. Auch wenn der andere Tab erst später
+  // von der Buchung erfährt, muss die Abmeldung in beiden Reihenfolgen erhalten bleiben.
+  const abgemeldet = structuredClone(basis);
+  abgemeldet.pending = zs(30, 400, 3, { gone: true });
+  settlePending(abgemeldet, { note: false });
+  for (const [o, t] of [[abgemeldet, teil], [teil, abgemeldet]]) {
+    const m = applyDelta(saveDelta(basis, o), t);
+    ok(m.wallet === teil.wallet && m.settled.length === 1 && m.settled[0].gone, 'Beim Zusammenführen geht die Abmeldung eines Tabs verloren');
+  }
+  // #543: Der älteste Zwischenstand ist die neueste Abrechnung. Beim Nachtragen über
+  // saveDelta muss der Beleg wie beim direkten Buchen ans Ende der schon vollen Gruppe.
+  for (const [gone, sign] of [[false, 1], [false, -1], [true, 1], [true, -1]]) {
+    const start = structuredClone(DEFAULT_SAVE);
+    const alt = zs(sign * 20, 1352, 23, { lk: 1 });
+    start.pending = alt;
+    settlePending(start);
+    const buchen = (s, p) => {
+      if (gone) {
+        s.pending = { ...p, gone: true };
+        settlePending(s);
+      } else settleStream(s, p);
+    };
+    for (let i = 0; i < SETTLED_MAX; i++) buchen(start, zs(1, 1000, 40 + i, { tab: 'b' + i, since: 60 + i, lk: 1 }));
+    const direkt = structuredClone(start);
+    buchen(direkt, zs(sign * 22, 1700, 777, { lk: 1 }));
+    const delta = saveDelta(start, direkt);
+    const nachtrag = applyDelta(delta, start);
+    ok(JSON.stringify(nachtrag.settled) === JSON.stringify(direkt.settled), 'Der neueste Beleg fehlt nach dem Zusammenführen oder steht an der falschen Stelle');
+    nachtrag.pending = alt;
+    settlePending(nachtrag);
+    ok(nachtrag.wallet === SETTLED_MAX + sign * 22 && nachtrag.stats.runs === SETTLED_MAX + 1, 'Ein später eintreffender Zwischenstand zählt nach dem Zusammenführen doppelt');
+  }
   // ein Eintrag, der drüben aus der vollen Liste gefallen ist (SETTLED_MAX neuere Teilbuchungen): Der Tab, der den Stream
   // abrechnete, trägt den Rest nach (er lag lange eingefroren) – drüben zählt der Stream schon, seine Teilbuchung stand
   // dort, bevor sie fiel: Nur der Rest kommt dazu, und der Stream zählt nicht noch einmal
-  {
+  for (const gone of [false, true]) {
     const mitTeil = JSON.parse(JSON.stringify(basis));
     mitTeil.pending = zs(30, 400, 3);
     settlePending(mitTeil, { note: false });
@@ -710,8 +832,12 @@ const { startMemory } = await import('../src/game/gedaechtnis.js');
     settleStream(abgerechnet, zs(70, 1000, 5));
     const rest = saveDelta(mitTeil, abgerechnet);
     const danach = JSON.parse(JSON.stringify(mitTeil));
+    if (gone) {
+      danach.pending = zs(30, 400, 4, { gone });
+      settlePending(danach, { note: false });
+    }
     for (let i = 0; i < SETTLED_MAX; i++) {
-      danach.pending = zs(5, 10, 1, { tab: 'neu' + i, since: 60 + i });
+      danach.pending = zs(5, 10, 1, { tab: 'neu' + i, since: 60 + i, gone });
       settlePending(danach, { note: false });
     }
     ok(!danach.settled.some((x) => x.tab === 'a'), 'Gefallen: Die Teilbuchung steht noch in der Liste – der Fall prüft nichts');
