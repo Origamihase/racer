@@ -7,16 +7,13 @@ import { arch, clock } from './haus-bau.js';
 import { RINDE } from '../../curve.js';
 import { davorFrei, klinker, quader, teil } from './ortsbild-bau.js';
 import { busch, zufall } from './ortsbild-fels.js';
-import { loft, ngon } from './wahrzeichen-formen.js';
+import { acht, loft, vier } from './wahrzeichen-formen.js';
 
-const { cos, sin, PI, abs, max } = Math;
+const { cos, sin, PI, abs } = Math;
 const beide = fn => { fn(-1); fn(1); };
 const EBEN = { caps: 'f', sides: false };
 const dunkel = mix(P.ink, P.glassDark, 0.35);
 const holztor = mix(HOLZ.dunkel, HOLZ.laerche, 0.45);
-const acht = (r, x, z) => ngon(8, r / cos(PI / 8), PI / 8, 0, 0, x, z);
-/** Viereck, dessen acht Punkte zu denen von acht passen. */
-const vier = (r, x, z) => acht(1, 0, 0).map(([u, v]) => { const k = r / max(abs(u), abs(v)); return [x + u * k, z + v * k]; });
 
 /** Spitzbogenfenster: Gewände, dunkles Glas, ein Pfosten. */
 function fenster(b, x, y, w, h, gewaende) {

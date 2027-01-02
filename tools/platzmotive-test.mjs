@@ -1215,7 +1215,7 @@ for (const lod of [0, 1]) {
 }
 
 // ---- 17. Dachecken -------------------------------------------------------------------------------------------------------------
-// vier war in neun Dateien ein Achteck: Zwölf Türmen fehlten die Dachecken, 17 % der Fläche. Jetzt gibt es acht und vier einmal
+// vier war in neun Dateien ein Achteck: Siebzehn Orten fehlten am Turm die Dachecken, 17 % der Fläche. Jetzt gibt es acht und vier einmal
 {
   const { acht, vier } = await import('../src/world/kit/wahrzeichen-formen.js');
   const flaeche = ring => ring.reduce((s, [x, z], i) => { const [u, v] = ring[(i + 1) % ring.length]; return s + x * v - u * z; }, 0) / 2;
@@ -1230,11 +1230,14 @@ for (const lod of [0, 1]) {
     burgEltville: [7, -9.2, 5.5, 27.56], kircheFraenkischCrumbach: [-5.6, -12.6, 2.85, 15.15], stBurkardGeiselwind: [-7.8, -15, 3.05, 20.17], kircheHemmoor: [9.7, -6.1, 2.78, 17.44],
     kircheHaunetal: [14.8, -9.2, 3.9, 15.1], rathausBuehl: [9.4, -9.3, 2.95, 17.3], marktkircheClausthal: [-18.3, -8.6, 3.05, 10.9], marienmuenster: [8.4, -13.2, 2.95, 32.95],
     nikolaikircheSiegen: [0, -6.5, 4.2, 34.04], stGallusFloersheim: [-11.4, -10.2, 3.95, 29.62], liobakirchePetersberg: [-14.6, -11.2, 4.2, 19.74], kircheLanggoens: [6.6, -13, 4.5, 15.7],
+    // seit dem 2.1.2027 auch diese fünf, einige haben mehrere Türme oder zwei Dächer übereinander
+    rathausSchriesheim: [[-1.2, -7.1, 1.42, 19.82], [-1.2, -7.1, 0.86, 21.72]], stiftskirche: [-9.4, -9.6, 3.1, 24.65], wendalinus: [[-5.1, -5.4, 1.95, 22.2], [5.1, -5.4, 1.95, 22.2], [0, -5.4, 3.35, 27.7]],
+    kirchenBurghaun: [[8.1, -14.2, 3.35, 23.05], [-9.4, -13.4, 3, 15.45]], pfarrkircheMellieha: [-8.4, 8.4].flatMap(x => [[x, -5.1, 2.3, 24.54], [x, -5.1, 1.3, 27.75]]),
   };
   const strich = new THREE.Ray();
   const [A, B, C, ziel] = [0, 1, 2, 3].map(() => new THREE.Vector3());
-  for (const [name, [x, z, halb, y0]] of Object.entries(tuerme)) for (const lod of [0, 1]) {
-    const lage = `${name}, ${lod ? 'fern' : 'nah'}`;
+  for (const [name, orte17] of Object.entries(tuerme)) for (const [x, z, halb, y0] of Array.isArray(orte17[0]) ? orte17 : [orte17]) for (const lod of [0, 1]) {
+    const lage = `${name} (${x}), ${lod ? 'fern' : 'nah'}`;
     const b = new Bau({ lod });
     nachFoto[name].bau(b);
     // die fertigen Dreiecke, wie sie auf die Grafikkarte gehen
@@ -1259,7 +1262,7 @@ for (const lod of [0, 1]) {
       pruefe(oben?.vorn && oben.y > y0 - 0.02, `${lage}: An der Ecke ${a} / ${c} ist kein Dach, der Strahl endet bei ${oben?.y.toFixed(2)} statt über ${y0} m`);
     }
     // Übergang zum Achteck: ringsum geschlossen, überall die Außenseite, kein entartetes Dreieck
-    const dach = dreiecke.filter(d => d.every(([u, v, w]) => v > y0 - 0.06 && Math.abs(u - x) < halb + 0.7 && Math.abs(w - z) < halb + 0.7));
+    const dach = dreiecke.filter(d => d.every(([u, v, w]) => v > y0 - 0.06 && Math.abs(u - x) < halb + 0.05 && Math.abs(w - z) < halb + 0.05)); // (ohne die Zinnen davor)
     const klein = dach.filter(d => { [A, B, C].forEach((q, k) => q.set(...d[k])); return B.sub(A).cross(C.sub(A)).length() < 2e-6; });
     pruefe(!klein.length, `${lage}: ${klein.length} entartete Dreiecke im Dach`);
     const offen = [];
