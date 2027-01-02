@@ -6,11 +6,21 @@
 // scheint alles durch. Das Becken verdeckt seinen Fuß, als stiege er aus dem Wasser.
 import * as THREE from 'three';
 
+/** So viel Meter näher je Meter neben der Mitte (VERT). */
+export const VOR = 1.2;
+
 const VERT = /* glsl */ `
 varying vec2 vUv;
 void main() {
   vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vec4 p = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * p;
+  // Zu den Seiten hin gilt er als so viel näher an der Kamera, wie er dort neben dem Becken steht (nur für die Tiefe, im
+  // Bild bleibt er, wo er ist). Sonst steckte er, schräg gesehen, seitlich in der Rückwand eines Brunnens und endete dort
+  // an einer senkrechten Kante (Höchster Frosch in Gelnhausen, 2.1.2027)
+  float weg = length(p.xyz);
+  vec4 nah = projectionMatrix * vec4(p.xyz * (1.0 - min(VOR * abs(position.x), 0.5 * weg) / weg), 1.0);
+  gl_Position.z = nah.z / nah.w * gl_Position.w;
 }`;
 
 // u: quer über das Band (0 innen … 1 außen), v: entlang des Bogens (0 … 1)
@@ -65,7 +75,7 @@ export function makeRegenbogen(top) {
   const { r, w } = bogenMass(top);
   const mat = new THREE.ShaderMaterial({
     uniforms: { uAlpha: { value: 0 } },
-    vertexShader: VERT,
+    vertexShader: VERT.replace('VOR', VOR.toFixed(1)),
     fragmentShader: FRAG,
     transparent: true,
     depthWrite: false,

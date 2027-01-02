@@ -50,6 +50,8 @@ const { zustandFor, UNSICHTBAR, UNSICHTBAR_ORT, unsichtbar, ZUSTAND_TEXTE } = aw
 const { folgeTexte, OHNE_BECKEN, BECKEN_WORT } = await import('../src/game/brunnentexte.js');
 const { MASSE } = await import('../src/game/brunnenmasse.js');
 const { ZUSTAND } = await import('../src/game/wertung.js');
+const { VOR, bogenMass, makeRegenbogen } = await import('../src/world/xxl/regenbogen.js');
+const { rechner } = await import('./lib/glsl.mjs');
 const { ZielPart } = await import('../src/game/parts/ziel.js');
 const { CHAT, SCHOENER_BRUNNEN } = await import('../src/data.js');
 const { mulberry32 } = await import('../src/util.js');
@@ -733,6 +735,72 @@ JE_ORT.push((p, pass, obj) => {
   }
 });
 
+// --- 2e. Der Regenbogen endet nicht an einer Mauer ----------------------------------------------------------------
+// Er steht in einer Ebene durch die Mitte des Beckens, zur Kamera gedreht. An einem Brunnen mit Rückwand steckte er, schräg
+// gesehen, seitlich in der Wand und hörte dort an einer senkrechten Kante auf (Gelnhausen, auf dem Laptop gesehen,
+// 2.1.2027). Zu den Seiten hin gilt er deshalb als VOR Meter näher je Meter neben der Mitte (regenbogen.js).
+const wandbrunnen = { orte: 0, flach: 0, jetzt: 0 };
+JE_ORT.push((p, pass, obj, tris) => {
+  const { r, h, water, oneSided } = obj.userData.info;
+  const top = (MASSE[kleidKey(p.key, pass)] ?? [0])[0];
+  if (!oneSided || !(top > 0)) return;
+  wandbrunnen.orte++;
+  const len = townLen(p.pop);
+  const sq = squareOf({ kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) });
+  const f = { x: sq.x - J.L0, z: -(sq.s - sq.stop) };
+  const d = Math.hypot(f.x, f.z);
+  const shots = tvShots(f, sq.r, { r, h, water, oneSided: true, posts: zierPlan(pass), spitzen: brunnenSpitzen(obj, r) }, CLASSIC, ['brunnen', 'schwenk', 'gegenschwenk', 'heran']);
+  const { r: R } = bogenMass(top);
+  const fuss = water > 0 ? water : 0.5;
+  /** So viele Stellen des Bands (ohne seine weichen Enden) verdeckt der Brunnen, wenn es seitlich vor-mal näher zählt. */
+  const verdeckt = (k, vor) => {
+    const s = Math.hypot(k[0], k[2]);
+    const quer = [k[2] / s, -k[0] / s];
+    let n = 0;
+    for (const v of [0.16, 0.2, 0.24, 0.28, 0.32, 0.68, 0.72, 0.76, 0.8, 0.84]) {
+      const x = R * Math.cos(v * Math.PI);
+      const q = [quer[0] * x, fuss + R * Math.sin(v * Math.PI), quer[1] * x];
+      const o = [q[0] - k[0], q[1] - k[1], q[2] - k[2]];
+      const bis = 1 - Math.min(0.5, (vor * Math.abs(x)) / Math.hypot(...o));
+      const strahl = o.map((c) => c * bis);
+      if (tris.some((t) => trifft(k, strahl, t))) n++;
+    }
+    return n;
+  };
+  for (const name of ['brunnen', 'schwenk', 'gegenschwenk', 'heran']) for (const u of [0, 0.5, 1]) {
+    if (!shots[name]) continue;
+    const { pos } = shotPose({ ...shots[name], t: [0, 1] }, u);
+    const [X, Z] = [pos[0] - f.x, pos[2] - f.z];
+    const k = [(f.x * Z - f.z * X) / d, pos[1] - 0.12, -(f.x * X + f.z * Z) / d];
+    wandbrunnen.flach += verdeckt(k, 0);
+    const jetzt = verdeckt(k, VOR);
+    wandbrunnen.jetzt += jetzt;
+    if (p.key === 'Gelnhausen') ok(!jetzt, `Gelnhausen, „${name}“ bei ${u}: Der Regenbogen steckt an ${jetzt} Stellen in der Mauer`);
+  }
+});
+{
+  // Der Shader rückt ihn nur in der Tiefe vor, im Bild bleibt jede Stelle, wo sie ist
+  const bogen = makeRegenbogen(2);
+  const cam = new THREE.PerspectiveCamera(50, 16 / 9, 0.25, 3000);
+  cam.updateProjectionMatrix();
+  const spalten = (m) => [0, 4, 8, 12].map((i) => m.elements.slice(i, i + 4));
+  const V = new THREE.Matrix4().makeTranslation(0.4, -0.3, -6);
+  const punkt = (x, y) => {
+    const U = { projectionMatrix: spalten(cam.projectionMatrix), modelViewMatrix: spalten(V), position: [x, y, 0], uv: [0.5, 0.5], ort: [0, 0, 0, 0] };
+    rechner('varying vec4 ort;\n' + bogen.material.vertexShader.replaceAll('gl_Position', 'ort'), 'main')(U);
+    return new THREE.Vector4(...U.ort);
+  };
+  for (const [x, y] of [[0, 1.8], [1.2, 1.3], [-1.7, 0.6]]) {
+    const ist = punkt(x, y);
+    const p = new THREE.Vector3(x, y, 0).applyMatrix4(V);
+    const nah = p.clone().multiplyScalar(1 - (VOR * Math.abs(x)) / p.length()).project(cam);
+    p.project(cam);
+    ok(Math.hypot(ist.x / ist.w - p.x, ist.y / ist.w - p.y) < 1e-6, `Regenbogen bei ${x}: Im Bild verschoben`);
+    ok(Math.abs(ist.z / ist.w - nah.z) < 1e-6, `Regenbogen bei ${x}: Tiefe ${ist.z / ist.w} statt ${nah.z}`);
+  }
+  bogen.userData.dispose();
+}
+
 // --- Jeder Ort ----------------------------------------------------------------------------------------------------
 // Ein Durchgang für alle Prüfungen: obj hält den Brunnen im Cache des Baukastens (kit.hold), die Zustände oben bekommen
 // ihn von dort. (Audit 11 R59-D2, 22.12.2026: Jede Prüfung hatte ihren eigenen Durchgang und baute alle Brunnen neu,
@@ -752,6 +820,8 @@ ok(schuhOben > 50 && schuhRand > 50, `Der Schuh liegt an ${schuhOben} Brunnen ob
 for (const l of ['mega', 'chat', 'omi'].flatMap((k) => ZUSTAND_TEXTE.kaputt[k])) ok(!/\b(oben|obendrauf|droben|hoch|hängt|Rand|unten)\b/i.test(l), `Kaputter Brunnen: „${l}“ – der Schuh liegt nicht überall dort`);
 ok(rinnsale > 350, `Rinnsal nur an ${rinnsale} Brunnen geprüft`);
 ok(strahlen > 1500, `nur ${strahlen} Strahlen geprüft`);
+ok(wandbrunnen.orte >= 20 && wandbrunnen.flach > 4 * wandbrunnen.jetzt, `Regenbogen an ${wandbrunnen.orte} Brunnen mit Rückwand: an ${wandbrunnen.jetzt} Stellen verdeckt, ohne den Vorsprung an ${wandbrunnen.flach}`);
+console.log(`Regenbogen an ${wandbrunnen.orte} Brunnen mit Rückwand: an ${wandbrunnen.jetzt} Stellen verdeckt, ohne den Vorsprung an ${wandbrunnen.flach}`);
 ok(fahrten >= 4 * places.length, `Spitze im Bild: nur ${fahrten} Fahrten geprüft`);
 ok(/spitzen: brunnenSpitzen\(/.test(readFileSync(new URL('../src/scenes/tv.js', import.meta.url), 'utf8')), 'scenes/tv.js gibt den Kamerafahrten die Spitzen des gebauten Brunnens nicht mit');
 console.log(`Rinnsal: ${rinnsale} Brunnen, Strahlen: ${strahlen} landen im Wasser`);

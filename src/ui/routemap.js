@@ -17,7 +17,7 @@ const MIN_B = 0;
 const MAX_B = 19; // feinste Stufe: auch eine kurze Route zeigt noch die Gegend
 const START = project(50.2276, 8.9576); // Erlensee, falls der Weg leer ist und kein Startort dabei steht
 // Farben der Marken: Petrol wie in der Bilderleiste, Grün wie der Ladestopp im Navi
-const TV_COLOR = '#007670';
+export const TV_COLOR = '#007670'; // (auch an der Kurve der Einschaltquote, quotechart.js)
 const PARK_GREEN = '#2f8f4e';
 
 let painter = null;

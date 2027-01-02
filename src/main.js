@@ -80,7 +80,7 @@ import { setSceneContext } from './scenes/context.js';
 import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, chargeGreet } from './scenes/start.js';
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
 import { tvRun, tvTick, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
-import { kgRun, kgBegin, kgTick, kgPlace } from './scenes/kaugummi.js';
+import { kgRun, kgBegin, kgTick, kgPlace, kgLicht } from './scenes/kaugummi.js';
 import { mkRun, mkBegin, mkTick, mkPlace, mkLicht } from './scenes/marktkauf.js';
 import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, resetKameras, setFov, NAH, fitFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
 import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
@@ -1721,8 +1721,8 @@ function step(dt, { render = true, t } = {}) {
     facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, nacht: phase.nacht, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, flocken, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || (mkRun.on && !mkRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     // (nachts gedimmt: Dann ist sie das einzige Licht im Wagen, und Mini Adams Nase war weiß)
-    // (beim Einkauf leuchtet sie Mini Adam an, scenes/marktkauf.js)
-    tesla.cabinLight.intensity = cockpitOn ? 0 : mkRun.on ? mkLicht(phase.nacht) : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
+    // (beim Einkauf und am Kaugummiautomaten leuchtet sie draußen Mini Adam an, scenes/marktkauf.js und kaugummi.js)
+    tesla.cabinLight.intensity = cockpitOn ? 0 : mkRun.on ? mkLicht(phase.nacht) : kgRun.on ? kgLicht(phase.nacht) : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
     sky.cloudShade = showcase ? 0 : 1;
     // Der weiche Schatten unter den Autos ist kräftiger, wo die Sonne keinen wirft: unter Wolken, bei Regen, nachts und auf der
     // niedrigen Grafikstufe (nachts und dort schwebten sie)

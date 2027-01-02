@@ -105,6 +105,21 @@ for (const S of STREAMS) {
   console.log(`2. Zuschauer-Spitze: ${[...runs, ...kurz].map((R) => `Keim ${R.seed} ${fmtNum(R.o.peakViewers)}`).join(' · ')}`);
 }
 
+// --- 2b. Die Legende hat die Farben der Kurve ---------------------------------------------------------------------------
+// (Auf dem Laptop gesehen, 2.1.2027: Unter dem Diagramm stand die Linie als blau und die Folge als grün, gezeichnet war es
+// umgekehrt. Die Farben der Route hatten gewechselt, die Legende und die Marken der Folgen nicht mit.)
+{
+  const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8');
+  const grund = (klasse) => new RegExp(`^\\.${klasse} \\{[^}]*?background: (#[0-9a-f]{6})`, 'm').exec(css)?.[1];
+  const ctx = { linien: [], kreise: [], arc() { this.kreis = true; }, beginPath() { this.kreis = false; } };
+  const P = new Proxy(ctx, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 60 }) : k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : k === 'stroke' ? () => t.linien.push([t.strokeStyle, t.lineWidth]) : k === 'fill' ? () => t.kreis && t.kreise.push(t.fillStyle) : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+  drawQuote({ getContext: () => P }, { dt: 60, v: [100, 100, 100, 100, 400], t: 240, tv: [{ t: 60, n: 1 }] }, 420, 170, 1);
+  const linie = ctx.linien.find(([, b]) => b === 3.2)?.[0];
+  const [folge] = ctx.kreise;
+  ok(linie && grund('lg-quote') === linie, `Die Legende nennt die Kurve ${grund('lg-quote')}, gezeichnet ist sie ${linie}`);
+  ok(folge && grund('lg-tv') === folge && grund('eps-n') === folge, `Die Legende nennt die Folge ${grund('lg-tv')} und die Bilderleiste ${grund('eps-n')}, gezeichnet ist sie ${folge}`);
+}
+
 // --- 3. Geld, das schon feststeht, bucht auch ein Stream, der gleich danach endet ---------------------------------------
 // (Code-Audit 11 R26-Z3, 19.12.2026: Nach end() läuft die Warteschlange des Spiels nicht mehr. Die Rundenzeile am Ziel
 // nannte „Einnahmen +3.034 €“ samt der Ortsspenden, die in den Sekunden danach kommen – „Stream beenden“ in der Folge,

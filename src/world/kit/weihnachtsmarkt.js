@@ -259,7 +259,7 @@ const lebkuchen = (b) => {
     const [w, d] = [0.32 - (n - 1) * 0.03, 0.26 - (n - 1) * 0.03];
     b.xf([x, TRESEN + n * 0.07 - 0.005, 0.14], [-Math.PI / 2, 0, 0], 1, () => {
       F.extrude(rahmen(w, d), 0, 0.006, SCHNEE, { caps: 'f', holes: [rahmen(w - 0.036, d - 0.036)], sides: false });
-      b.at(0, -0.055, 0, 0, () => F.extrude(herz(0.12, 14), 0, 0.007, [PAL.red, SCHNEE, 0xf4a6c0][i % 3], { caps: 'f', sides: false }));
+      F.extrude(herz(0.12, 14), 0, 0.007, [PAL.red, SCHNEE, 0xf4a6c0][i % 3], { caps: 'f', sides: false });
     });
   });
   for (const y of REGAL) reihe(6, 2.5, (x, i) => F.box(x, y, REGAL_Z, 0.3, 0.16 + (i % 3) * 0.05, 0.18, [PAL.red, 0xf6e3b8, 0x3f7d55, 0xf4a6c0][(i + (y > 1.5 ? 2 : 0)) % 4], { skip: 'b' }));

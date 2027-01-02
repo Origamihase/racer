@@ -47,6 +47,14 @@ const AUGEN = 1.15;
 export const KG_STAND = { z: 0.27, dx: 0.075, neben: 0.32 };
 /** So weit steht er vom Automaten weggedreht (rad): zu den Partypeople, und wenn er auf die Kammer zeigt. */
 export const KG_DREH = { rede: 2.1, zeigt: 1.9 };
+/**
+ * Licht auf Mini Adam und den Automaten, wenn es dunkel ist (Stärke bei Nacht, woher und wohin wie bei den Kameras): die
+ * Innenraumleuchte des Wagens wie beim Einkauf (scenes/marktkauf.js MK_LICHT). Bis zum 2.1.2027 blieb sie im Wagen, und er
+ * stand nachts als Umriss da.
+ */
+export const KG_LICHT = { nacht: 4.5, von: [0.72, 1.9, 1.3], zu: [-0.12, 0.95, 0.16] };
+/** Wie hell die Leuchte des Wagens (main.js cabinLight) am Automaten ist, nacht: 0 Tag … 1 Nacht. */
+export const kgLicht = (nacht) => KG_LICHT.nacht * nacht;
 /** So zügig (1/s) dreht er sich, und gleitet die Kamera: solange die Wette offen ist und am Ende näher an ihn heran. */
 const KG_TEMPO = { dreh: 7, wette: 2.6, ende: 1.1 };
 
@@ -102,8 +110,12 @@ export function kgBegin(run) {
   r.karton.visible = false;
   A.group.add(r.karton, r.adam.root);
   shot(KG_SHOTS.totale, k.x);
+  for (const o of leuchte()) o.userData.woanders = new THREE.Vector3();
   return true;
 }
+
+/** Die Leuchte des Wagens und die Stelle, auf die sie zeigt. */
+const leuchte = () => [m.tesla.cabinLight, m.tesla.cabinLight.target];
 
 /** Nach game.update: Ist die Runde vorbei, ist auch die Szene vorbei (Figur zurück ins Auto). */
 export function kgTick() {
@@ -123,6 +135,7 @@ export function kgStop() {
     r.A.kammer(i).flap.rotation.x = 0;
   }
   r.A = null;
+  for (const o of leuchte()) o.userData.woanders = null;
   m.tesla.adam.root.visible = true;
 }
 
@@ -158,6 +171,9 @@ function stelleKamera() {
   if (portrait(window.innerWidth, window.innerHeight)) L.y = AUGEN;
   camera.lookAt(L.applyMatrix4(M));
   insFreie(kam.fov, kam.quer);
+  // nachts leuchtet die Lampe aus dem Wagen schräg von vorn auf ihn (main.js cabinLight)
+  const { x } = kgRun.A.kammer(kgRun.run.col);
+  for (const [o, [lx, ly, lz]] of [[leuchte()[0], KG_LICHT.von], [leuchte()[1], KG_LICHT.zu]]) o.userData.woanders.set(x + lx * kgRun.sg, ly, lz).applyMatrix4(M);
 }
 
 /** Mini Adam und sein Karton: vor der Kammer (er zieht) oder daneben, zu den Partypeople gedreht. */
