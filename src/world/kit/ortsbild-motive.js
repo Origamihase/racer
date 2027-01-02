@@ -42,24 +42,21 @@ export function speicher(art, w, h, farbe) {
 }
 
 export function rad(art, r, farbe) {
-  const fest = art === 'riesenrad';
-  const zeche = art === 'foerderturm';
-  const y = fest ? r + 3 : zeche ? r * 4 : r + 0.8;
-  return teil((zeche ? 3.8 : 2) * r + 3, 10, y + r + (fest ? 1.6 : 0.7), b => {
+  const fest = art === 'riesenrad'; // sonst ein Förderturm
+  const y = fest ? r + 3 : r * 4;
+  return teil((fest ? 2 : 3.8) * r + 3, 10, y + r + (fest ? 1.6 : 0.7), b => {
     const { F } = b;
     if (fest) {
       wheelStand(b, 0, -5, y, 1.3, P.steel);
       b.at(0, y, -5, 0, () => wheelRotor(b, r, 12, { col: farbe }));
       return;
     }
-    if (zeche) {
-      for (const s of [-1, 1]) for (const z of [-8, -3]) {
-        F.rod([s * r * 1.84, 0, z], [s * r * 0.62, y + r * 0.54, z], 0.42, farbe, { caps: true });
-        F.box(s * r * 0.62, 0, z, 0.66, y, 0.66, farbe);
-      }
-      for (let i = 1; i < 5; i++) F.box(0, y * i / 5, -5.5, r * 1.5, 0.46, 6, farbe);
+    for (const s of [-1, 1]) for (const z of [-8, -3]) {
+      F.rod([s * r * 1.84, 0, z], [s * r * 0.62, y + r * 0.54, z], 0.42, farbe, { caps: true });
+      F.box(s * r * 0.62, 0, z, 0.66, y, 0.66, farbe);
     }
-    const z = zeche ? -2.35 : -4;
+    for (let i = 1; i < 5; i++) F.box(0, y * i / 5, -5.5, r * 1.5, 0.46, 6, farbe);
+    const z = -2.35;
     F.rod([0, y, -8.7], [0, y, z + 1.86], 0.65, P.darkMetal, { caps: true });
     for (const dz of [-1.4, 1.4]) b.xf([0, y, z + dz], [Math.PI / 2, 0, 0], 1, () => {
       F.torus(0, 0, 0, r, 0.38, farbe, { seg: b.lod ? 14 : 24, tube: 5 });
@@ -67,10 +64,8 @@ export function rad(art, r, farbe) {
         const x = r * Math.cos(i * TAU / 10);
         const t = r * Math.sin(i * TAU / 10);
         F.rod([0, 0, 0], [x, 0, t], 0.16, farbe);
-        if (!zeche && dz > 0) F.rod([x, -2.85, t], [x, 0, t], 0.36, P.wood, { caps: true });
       }
     });
-    if (!zeche) for (const zz of [-6.5, -1.6]) F.box(0, 0, zz, 0.68, y, 0.6, P.timber);
   });
 }
 
