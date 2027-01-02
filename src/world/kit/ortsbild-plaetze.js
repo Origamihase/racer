@@ -353,7 +353,7 @@ export const kolonnadenVatikan = bauwerk(42, 17, 20.6, b => {
   for (let i = 0; i < 3; i++) winkel.push(am + halb + ((weit - 0.012 - am - halb) * i) / 2);
   const [boden, oben, sims] = [0.3, 7.4, 9.1];
   band(R - 0.95, R + 6.2, 0, boden, travertin);
-  band(R + 5.4, R + 6, boden - 0.05, oben - boden + 0.1, schatten);
+  band(R + 5.4, R + 6, boden, oben - boden, schatten);
   winkel.forEach((a, i) => auf(a, R, () => {
     saeule(0, 0, boden, oben, true);
     // Sockel auf der Balustrade mit dem Heiligen

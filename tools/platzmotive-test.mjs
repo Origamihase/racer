@@ -1038,6 +1038,13 @@ for (const lod of [0, 1]) {
       pruefe(px < grenze, `${ort}, ${fern ? 'fern' : 'nah'}: Zwei Farben ${was}, ${px.toFixed(1)} Bildpunkte, die größte Stelle bei ${wo}`);
     }
   }
+
+  // Die älteren Ortsbilder aus #680 prüfen wir hier auf Farben in derselben Ebene. Dünne Farbschichten kommen dort noch vor.
+  for (const ort of ['Langen', 'Warschau', 'Schweinfurt', 'Wurzen', 'Arles', 'Vatikanstadt', 'Bischofsheim in der Rhön', 'Koblenz', 'Gera', 'Bocholt', 'Bayreuth', 'Paderborn']) for (const fern of [false, true]) {
+    const tris = gesetzt(flaechen(kit.landmarks.geo('platz-' + ort, fern)), { x: 32, ry: -Math.PI / 2 });
+    const { px, wo } = flimmern(tris, augen, STREET.top, 0.0003);
+    pruefe(px < 1, `${ort}, ${fern ? 'fern' : 'nah'}: Zwei Farben liegen in derselben Ebene, ${px.toFixed(1)} Bildpunkte, die größte Stelle bei ${wo}`);
+  }
 }
 // ---- 17. Quelltext -------------------------------------------------------------------------------------------------------------
 const lies = name => readFileSync(new URL(`../src/world/kit/${name}`, import.meta.url), 'utf8');

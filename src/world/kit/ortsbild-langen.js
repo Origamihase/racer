@@ -351,16 +351,16 @@ const ECKE = [[0, 0], [CB, 0], [CB + 2.2, -2.6], [CB + 2.2, -CT], [0, -CT]]; // 
 function eckhaus(b) {
   const { F, lod } = b;
   const { putz, rotdach, laden, rinne, rahmen, markise, tief, schiefer, eisen, kante, sockel } = FARBE;
-  const ring = (e, y) => { const q = [[0, e], [CB + e * 0.45, e], [CB + 2.2 + e, -2.6 + e * 0.5], [CB + 2.2 + e, -CT - e], [0, -CT - e]]; return [e ? q : ECKE, y]; };
+  const ring = (e, y, links = 0) => { const q = [[links, e], [CB + e * 0.45, e], [CB + 2.2 + e, -2.6 + e * 0.5], [CB + 2.2 + e, -CT - e], [links, -CT - e]]; return [e ? q : ECKE, y]; };
   loft(F, [ring(0, 0), ring(0, CTR - 0.05)], putz, { top: false });
-  loft(F, [ring(0.1, CTR - 0.42), ring(0.34, CTR - 0.16), ring(0.34, CTR)], rahmen, { bottom: true, top: false });
-  loft(F, [ring(0.5, CTR - 0.05), ring(0.5, CTR + 0.1)], rinne, { bottom: true, top: false });
+  loft(F, [ring(0.1, CTR - 0.42, -0.02), ring(0.34, CTR - 0.16, -0.02), ring(0.34, CTR, -0.02)], rahmen, { bottom: true, top: false });
+  loft(F, [ring(0.5, CTR - 0.05, -0.04), ring(0.5, CTR + 0.1, -0.04)], rinne, { bottom: true, top: false });
   // das Dach: vorn und hinten steil, rechts abgewalmt; links stößt es an das weiße Haus
   const [zf, x1] = [-CT / 2, CB - 1.6];
   const [A, B, C, D, E] = ring(0.44, 0)[0].map(([x, z]) => [x, CTR + 0.06, z]);
   const [L, R] = [[0, CFI, zf], [x1, CFI, zf]];
   b.dach(() => { F.quad(A, B, R, L, rotdach); F.tri(B, C, R, rotdach); F.tri(C, D, R, rotdach); F.quad(D, E, L, R, rotdach); }, DACH);
-  F.poly([[0, 0, 0], [0, CTR, 0], [0, CFI - 0.1, zf], [0, CTR, -CT], [0, 0, -CT]], putz);
+  F.tri(A, L, E, putz); // Das Wandstück darunter ist bereits im Mauerring enthalten.
   b.dach(() => { for (const [p, q] of [[B, R], [C, R]]) F.rod([p[0], p[1] + 0.04, p[2]], [q[0], q[1] + 0.02, q[2]], 0.1, mix(rotdach, FASSADE.lehm, 0.3), { seg: 4 }); F.rod([0, CFI, zf], [x1, CFI, zf], 0.12, mix(rotdach, FASSADE.lehm, 0.3), { seg: 4 }); });
   // zwei Gauben mit Schiefer an den Wangen
   const steil = (CFI - CTR) / (0.44 - zf);
@@ -406,7 +406,7 @@ function eckhaus(b) {
   F.quad([8.1, m1[0] - 0.05, m1[1]], [0.3, m1[0] - 0.05, m1[1]], [0.3, m0[0] - 0.05, m0[1]], [8.1, m0[0] - 0.05, m0[1]], markise);
   F.box(4.2, m1[0] - 0.34, m1[1] + 0.02, 7.86, 0.36, 0.05, kante, { bottom: true });
   for (const x of [0.32, 8.08]) b.at(x, 0, 0, -Math.PI / 2, () => F.extrude(outward([[m0[1], m0[0] + 0.03], [m0[1], m0[0] - 0.09], [m1[1] + 0.01, m1[0] - 0.09], [m1[1] + 0.01, m1[0] + 0.03]]), -0.03, 0.03, kante));
-  F.box(-0.06, 0.2, 0.16, 0.12, CTR - 0.4, 0.12, rinne, { skip: 'tb' });
+  F.box(-0.06, 0.2, 0.18, 0.12, CTR - 0.4, 0.12, rinne, { skip: 'tb' });
 }
 
 // ---- Das Fachwerkhaus ---------------------------------------------------------------------------------------------------------------------------
@@ -431,17 +431,20 @@ function fachwerkhaus(b) {
   F.extrude(giebel, -FT, 0, gefach);
   F.box(0, 0, -FT / 2 + 0.03, 2 * FH + 0.1, EG, FT + 0.06, fuss, { skip: 'b' });
   const w = 0.2;
+  // Die Stirnseiten von Pfosten und Riegeln enden 2 cm vor der benachbarten Wand.
+  const ende = FH - 0.02;
+  const aussen = ende - w / 2;
   const P1 = (x, y0, y1) => pfosten(b, x, y0, y1, balken, w);
   const R1 = (x0, x1, y, h = 0.2) => riegel(b, x0, x1, y, h, balken, 0.06);
   const S1 = (x0, y0, x1, y1) => b.at(0, 0, 0.012, 0, () => strebe(b, x0, y0, x1, y1, balken, 0.18));
   // Erdgeschoss
-  for (const x of [-4, -1.75, -1.15, 0.55, 1.05, 2.85, 4]) P1(x, EG, OG);
+  for (const x of [-aussen, -1.75, -1.15, 0.55, 1.05, 2.85, aussen]) P1(x, EG, OG);
   R1(-1.75, -1.15, 1.9); R1(2.85, 4, 1.9); R1(-4, -3.2, 1.9); R1(0.55, 1.05, 1.9);
   if (!lod) { P1(3.4, 1.95, OG); S1(3, 0.6, 3.6, 1.9); }
   for (const x of [-2.5, -0.3, 1.95]) fachfenster(b, x, 1.25, 0.98, 1.6, { gitter: true, wo: 50 });
   // Obergeschoss: links ein Fenster, in der Mitte zwei
-  R1(-FH, FH, OG - 0.1, 0.24); R1(-FH, FH, OG + 0.36, 0.16);
-  for (const x of [-4, -3.25, -2.02, -1.35, -0.55, 2.38, 3.1, 4]) P1(x, OG + 0.4, TRAUFE - 0.15);
+  R1(-ende, ende, OG - 0.1, 0.24); R1(-ende, ende, OG + 0.36, 0.16);
+  for (const x of [-aussen, -3.25, -2.02, -1.35, -0.55, 2.38, 3.1, aussen]) P1(x, OG + 0.4, TRAUFE - 0.15);
   for (const [a, e] of [[-4, -3.25], [-2.02, -1.35], [-1.35, -0.55], [2.38, 3.1], [3.1, 4]]) { R1(a, e, 4.5, 0.17); if (!lod) R1(a, e, 5.35, 0.17); }
   R1(-3.25, -2.02, 4.3, 0.17); R1(-0.55, 2.38, 4.3, 0.17);
   S1(3.9, 3.7, 3.2, 5.4); S1(-3.9, 3.7, -3.4, 5.4);
@@ -450,7 +453,7 @@ function fachwerkhaus(b) {
   if (!lod) for (const x of [-2.9, 0.4, 1.4]) P1(x, OG + 0.42, 4.3);
   // im Giebel
   const breit = y => FH - (y - TRAUFE) / k - 0.12;
-  R1(-FH, FH, TRAUFE - 0.2, 0.26);
+  R1(-ende, ende, TRAUFE - 0.2, 0.26);
   for (const y of [7.6, 9]) R1(-breit(y + 0.2), breit(y + 0.2), y, 0.2);
   R1(-1.95, 1.95, WALM - 0.24, 0.24);
   for (const x of [-1.9, -0.75, 0.15, 1.3]) P1(x, TRAUFE, x < -1.5 ? 8.6 : WALM - 0.2);
@@ -459,7 +462,7 @@ function fachwerkhaus(b) {
   fachfenster(b, -0.3, 8.1, 0.62, 0.95, { wo: 58 });
   // die lange Seite nach rechts, links ist sie glatt
   b.at(FH, 0, -FT / 2, Math.PI / 2, () => {
-    const h = FT / 2;
+    const h = FT / 2 - 0.02;
     R1(-h, h, OG - 0.1, 0.24); R1(-h, h, OG + 0.36, 0.16); R1(-h, h, TRAUFE - 0.2, 0.2);
     for (const x of [-h + 0.1, -4.3, -3.7, -1.86, -1.2, 0.1, 1.4, 2, 3.8, 4.6, h - 0.1]) { P1(x, OG + 0.4, TRAUFE - 0.15); if (!lod || Math.round(x) % 2) P1(x, EG, OG); }
     for (const [a, e] of [[-h, -3.7], [-1.86, 2], [3.8, h]]) { R1(a, e, 4.5, 0.17); R1(a, e, 1.9, 0.17); }

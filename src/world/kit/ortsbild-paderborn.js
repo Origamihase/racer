@@ -248,8 +248,8 @@ function langhaus(b) {
       F.quad([x, GIEBEL + 0.35, NZ + 0.34], [x + A / 2, KEHLE + 0.2, NZ + 0.34], [x + A / 2, KEHLE + 0.2, v], [x, GIEBEL + 0.35, e - 0.4], dach);
     }
   });
-  for (const x of JOCHE) F.extrude([[x - A / 2, KEHLE - 0.35], [x - A / 2, KEHLE + 0.3], [x, GIEBEL + 0.45], [x + A / 2, KEHLE + 0.3], [x + A / 2, KEHLE - 0.35], [x, GIEBEL - 0.25]], NZ - 0.02, NZ + 0.4, kante, { caps: 'f' });
-  F.box((x0 + x1) / 2, GURT, NZ + 0.1, x1 - x0, 0.3, 0.3, rand, { skip: 'k', bottom: true });
+  for (const x of JOCHE) F.extrude([[x - A / 2, KEHLE - 0.35], [x - A / 2, KEHLE + 0.3], [x, GIEBEL + 0.45], [x + A / 2, KEHLE + 0.3], [x + A / 2, KEHLE - 0.35], [x, GIEBEL - 0.25]], NZ, NZ + 0.4, kante, { caps: 'f' });
+  F.box((x0 + x1) / 2, GURT, NZ + 0.15, x1 - x0, 0.3, 0.3, rand, { skip: 'k', bottom: true });
   for (const [i, x] of JOCHE.entries()) b.at(x, 0, NZ, 0, () => { giebelschmuck(b, i); if (i) langhausfenster(b, i); });
   for (let i = 1; i < 5; i++) b.at(x0 + i * A, 0, NZ, 0, () => {
     strebepfeiler(b, [[2.1, 0], [2.1, 9.4], [1.6, 10.3], [1.6, 12.8], [0.95, 14.2], [0.95, 16.9], [0, 16.9]], 1.55, pfeiler);
@@ -258,7 +258,7 @@ function langhaus(b) {
     // Wasserspeier, daneben das Regenrohr mit seinem Trichter
     F.box(0, 17.2, 0.5, 0.62, 0.72, 1.3, eisen, { bottom: true }); F.box(0, 17.5, 1.4, 0.4, 0.5, 0.7, eisen, { bottom: true });
     F.box(0, 12.72, 1.32, 1.65, 0.16, 0.7, grau, { skip: 'k', bottom: true });
-    F.cyl(-1.2, 5.5, 0.24, 0.13, 0.13, 12.2, eisen, { seg: 5 }); F.box(-1.2, 17.6, 0.3, 0.5, 0.7, 0.5, eisen, { bottom: true });
+    F.cyl(-1.2, 5.5, 0.24, 0.13, 0.13, 12.2, eisen, { seg: 5 }); F.box(-1.2, 17.56, 0.3, 0.5, 0.74, 0.5, eisen, { bottom: true });
   });
 }
 /** Kleines Fenster der Anbauten: schmale Bahn mit einem Kreis darüber. */
@@ -285,7 +285,7 @@ function anbau(b, x0, x1, wappen) {
     for (const p of [-0.75, 0, 0.75]) F.extrude(arch(p, 0.58, 0.85, p ? 2.1 : 2.8, lod ? 3 : 5), 0.12, 0.14, tief, FLACH);
     if (lod) return;
     for (const p of [-0.52, 0.52]) flach(b, circle(0.18, 6), p, 3.35, 0.14, tief);
-    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) F.box(s * (w / 2 - (i % 2 ? 0.3 : 0.42)), i * 0.76, 0.015, i % 2 ? 0.6 : 0.84, 0.72, 0.1, gelb, { skip: 'k' });
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) F.box(s * (w / 2 - 0.04 - (i % 2 ? 0.3 : 0.42)), i * 0.76, 0.015, i % 2 ? 0.6 : 0.84, 0.72, 0.1, gelb, { skip: 'k' });
     if (wappen) F.box(0, 4.12, 0.1, 0.6, 0.5, 0.2, gelb, { skip: 'k', bottom: true });
   });
 }
@@ -333,7 +333,7 @@ function querfront(b) {
       F.box(0, 3.35, 0.05, 2.9, 3.5, 0.14, blende, { skip: 'k' });
       F.frust(0, 6.95, 0.4, 3.3, 1.2, 2.8, 0.5, 0.75, kante, { skip: 'k', bottom: true });
       if (lod) return;
-      for (const y of [3.45, 5.2]) { for (let i = 0; i < 6; i++) figur(b, -1.15 + i * 0.46, y, 0.2, 1.12, stein); F.box(0, y + 1.25, 0.2, 2.9, 0.3, 0.3, rand, { skip: 'k', bottom: true }); }
+      for (const y of [3.45, 5.2]) { for (let i = 0; i < 6; i++) figur(b, -1.15 + i * 0.46, y, 0.2, 1.12, stein); F.box(0, y + 1.25, 0.2, 2.94, 0.3, 0.3, rand, { skip: 'k', bottom: true }); }
     });
     // Strebepfeiler nach vorn, oben ein Dach aus Steinplatten und davor eine Nische mit Figur
     b.at(s * (QB - 0.95), 0, 0, 0, () => {
@@ -455,7 +455,7 @@ function chor(b) {
   const { wand, pfeiler, dach, kante, rand, grau, eisen, hell } = FARBE;
   const [x0, x1] = [QUER + QB, CHOR];
   F.quad([x0, 0, CZ], [x1, 0, CZ], [x1, QH, CZ], [x0, QH, CZ], wand);
-  F.box((x0 + x1) / 2, QH - 0.7, CZ + 0.12, x1 - x0, 0.6, 0.4, rand, { skip: 'k', bottom: true });
+  F.box((x0 + x1) / 2, QH - 0.7, CZ + 0.2, x1 - x0, 0.6, 0.4, rand, { skip: 'k', bottom: true });
   for (const x of [37.3, 47.5]) b.at(x, 0, CZ, 0, () => fenster(b, [0, 7.8, 3.1, 8.6], 0.42, [...bahnen(8, [[-0.77, 1.36, 13], [0.77, 1.36, 13]]), lod ? kreis(0, 14.4, 0.95, 6) : bluete(0, 14.2, 1.24, 3, 5)]));
   b.at(42.4, 0, CZ, 0, () => {
     strebepfeiler(b, [[1.8, 0], [1.8, 12], [1.3, 12.6], [1.3, 16.2], [0, 16.2]], 1.6, pfeiler);
@@ -472,7 +472,7 @@ function chor(b) {
   F.box((KAPELLE + u) / 2, 3.35, KZ + 0.12, u - KAPELLE + 0.3, 0.3, 0.4, rand, { skip: 'k', bottom: true });
   for (const [i, x] of mitten.entries()) {
     b.dach(() => { F.quad([x - KW / 2, k + 0.12, KZ + 0.3], [x, g + 0.25, KZ + 0.3], [x, g + 0.25, CZ], [x - KW / 2, k + 0.12, CZ], dach); F.quad([x, g + 0.25, KZ + 0.3], [x + KW / 2, k + 0.12, KZ + 0.3], [x + KW / 2, k + 0.12, CZ], [x, g + 0.25, CZ], dach); });
-    F.extrude([[x - KW / 2, k - 0.25], [x - KW / 2, k + 0.2], [x, g + 0.33], [x + KW / 2, k + 0.2], [x + KW / 2, k - 0.25], [x, g - 0.2]], KZ - 0.02, KZ + 0.35, kante, { caps: 'f' });
+    F.extrude([[x - KW / 2, k - 0.25], [x - KW / 2, k + 0.2], [x, g + 0.33], [x + KW / 2, k + 0.2], [x + KW / 2, k - 0.25], [x, g - 0.2]], KZ, KZ + 0.35, kante, { caps: 'f' });
     b.at(x, 0, KZ, 0, () => kapelle(b, i));
   }
   b.at(u, 0, (KZ + CZ) / 2, Math.PI / 2, () => { for (const x of [-1.6, 1.6]) rose(b, x, 5.6, 0.95, 6, 0.4); F.box(0, 3.35, 0.12, 6.6, 0.3, 0.3, rand, { skip: 'k', bottom: true }); });
